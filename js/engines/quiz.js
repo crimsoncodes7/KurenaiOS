@@ -177,7 +177,28 @@
           : st.attempts ? " · best " + (own ? st.best + "/" + items.length : (bestPct(sid, ref, st) || 0) + "%") : " · first attempt");
         meta.textContent = meta.textContent.replace(/^ · /, "");
       }
-      var card = null, next = null;
+      var card = null, next = null, inSummary = false;
+      function errPayload(qi, oi) {
+        var item = items[qi];
+        var tNode = (KOS.spec && KOS.spec.node && sid && ref) ? KOS.spec.node(sid + ":" + ref) : null;
+        /* the title is one line: a question's fenced code and line breaks stay in the quiz */
+        var qPlain = String(item.q || "").split(/\n\s*```/)[0].replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
+        var pickTxt = (item.opts && item.opts[oi] != null) ? String(item.opts[oi]).replace(/<[^>]+>/g, "").trim() : "";
+        var rightTxt = (item.opts && item.opts[item.ans] != null) ? String(item.opts[item.ans]).replace(/<[^>]+>/g, "").trim() : "";
+        var ctxLine = [pickTxt ? "Picked: " + pickTxt : "", rightTxt ? "Correct: " + rightTxt : ""].filter(Boolean).join(" · ");
+        return {
+          subject: sid || "general",
+          space: (KOS.errorLog.SUBJ_MAP && KOS.errorLog.SUBJ_MAP[sid] && KOS.errorLog.SUBJ_MAP[sid].exam) ? "study" : (sid || "general"),
+          topicRef: ref || null,
+          topicTitle: (tNode && tNode.title) || "",
+          source: "quiz",
+          title: qPlain || "Quiz question",
+          context: ctxLine,
+          ruleNote: String(item.why || "").replace(/<[^>]+>/g, "").trim().slice(0, 240),
+          dedupeKey: "quiz:" + (sid || "gen") + ":" + (ref || "") + ":" + qi + ":" + qPlain.slice(0, 48),
+          deepLink: sid && ref ? { view: "ref", arg: { subject: sid, ref: ref } } : null
+        };
+      }
       function show() {
         var qi = order[at], item = items[qi];
         stage.innerHTML = "";
@@ -223,7 +244,7 @@
         if (!own && QS && qkeys[qi]) QS.answer(qkeys[qi], { kind: "quiz", ok: oi === item.ans });
         marked(qi, oi);
         paintHead();
-        if (Object.keys(answered).length === items.length) finish();
+        if (Object.keys(answered).length === items.length) finish(false);
         else keep(false);
       }
       /* the answered state of the question on screen */
@@ -244,25 +265,8 @@
         card.insertBefore(why, card.lastChild);
         KOS.content.typeset(why);
         if (!ok && KOS.errorLog && KOS.errorLog.inlinePill) {
-          var tNode = (KOS.spec && KOS.spec.node && sid && ref) ? KOS.spec.node(sid + ":" + ref) : null;
-          /* the title is one line: a question's fenced code and line breaks stay in the quiz */
-          var qPlain = String(item.q || "").split(/\n\s*```/)[0].replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
-          var pickTxt = (item.opts && item.opts[oi] != null) ? String(item.opts[oi]).replace(/<[^>]+>/g, "").trim() : "";
-          var rightTxt = (item.opts && item.opts[item.ans] != null) ? String(item.opts[item.ans]).replace(/<[^>]+>/g, "").trim() : "";
-          var ctxLine = [pickTxt ? "Picked: " + pickTxt : "", rightTxt ? "Correct: " + rightTxt : ""].filter(Boolean).join(" · ");
           var errRow = el("div", { class: "k-el-inline-row" }, [
-            KOS.errorLog.inlinePill({
-              subject: sid || "general",
-              space: (KOS.errorLog.SUBJ_MAP && KOS.errorLog.SUBJ_MAP[sid] && KOS.errorLog.SUBJ_MAP[sid].exam) ? "study" : (sid || "general"),
-              topicRef: ref || null,
-              topicTitle: (tNode && tNode.title) || "",
-              source: "quiz",
-              title: qPlain || "Quiz question",
-              context: ctxLine,
-              ruleNote: String(item.why || "").replace(/<[^>]+>/g, "").trim().slice(0, 240),
-              dedupeKey: "quiz:" + (sid || "gen") + ":" + (ref || "") + ":" + qi + ":" + qPlain.slice(0, 48),
-              deepLink: sid && ref ? { view: "ref", arg: { subject: sid, ref: ref } } : null
-            }, {
+            KOS.errorLog.inlinePill(errPayload(qi, oi), {
               hook: "quiz.log-error",
               undoHook: "quiz.log-undo",
               auto: KOS.errorLog.getSetting("autoLogQuiz", false)
@@ -270,13 +274,53 @@
           ]);
           card.insertBefore(errRow, card.lastChild);
         }
-        next.hidden = false;
+        if (!opts.bare) next.hidden = false;
+      }
+      function showSummary() {
+        inSummary = true;
+        stage.hidden = true;
+        result.hidden = false;
+        result.innerHTML = "";
+        var retryMissed = function () {
+          var ix = items.map(function (_, i) { return i; }).filter(function (i) { return answered[i] != null && answered[i] !== items[i].ans; });
+          KOS.quiz.mountMCQ(holder, sid, ref, ix.map(function (i) { return items[i]; }), { keys: ix.map(function (i) { return qkeys[i]; }), practice: true, afterLog: opts.afterLog });
+        };
+        if (KOS.quiz._renderSummary) {
+          KOS.quiz._renderSummary(result, {
+            sid: sid, ref: ref, items: items, order: order, answered: answered,
+            correct: correct, missed: missed, st: st, own: own, opts: opts, QS: QS,
+            bestPct: bestPct, errPayload: errPayload,
+            again: again,
+            shuffleRetry: function () { if (RUN) RR.drop(RUN); shuffle(order); restart(); },
+            retryMissed: retryMissed,
+            reviewQuestions: function () { inSummary = false; result.hidden = true; stage.hidden = false; at = 0; show(); },
+            history: function () { history(true); }
+          });
+        } else {
+          var verdict = correct === items.length ? "Full marks ★" :
+            correct >= items.length * 0.7 ? "Solid — review the misses." :
+            "Worth another pass over the notes.";
+          result.appendChild(el("div", { class: "k-qz-score" }, [
+            el("b", { text: correct + " / " + items.length }),
+            el("span", { text: verdict })
+          ]));
+          var acts = el("div", { class: "k-qz-foot" }, [
+            el("button", { type: "button", class: "k-btn", text: "Retry", onclick: again })
+          ]);
+          if (missed.length && missed.length < items.length) {
+            acts.appendChild(el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", text: "Retry the " + missed.length + " missed", onclick: retryMissed }));
+          }
+          result.appendChild(acts);
+        }
+        result.setAttribute("tabindex", "-1");
+        if (result.focus) result.focus();
+        if (result.scrollIntoView) result.scrollIntoView({ block: "nearest" });
       }
       function advance() {
-        if (at < order.length - 1) { at++; keep(!result.hidden); show(); if (card.scrollIntoView) card.scrollIntoView({ block: "nearest" }); }
-        else if (!result.hidden && result.scrollIntoView) result.scrollIntoView({ block: "nearest" });
+        if (at < order.length - 1) { at++; keep(false); show(); if (card.scrollIntoView) card.scrollIntoView({ block: "nearest" }); }
+        else if (Object.keys(answered).length === items.length) showSummary();
       }
-      function restart() { if (RUN) RR.drop(RUN); at = 0; correct = 0; answered = {}; missed = []; result.hidden = true; show(); }
+      function restart() { if (RUN) RR.drop(RUN); inSummary = false; at = 0; correct = 0; answered = {}; missed = []; stage.hidden = false; result.hidden = true; show(); }
       bindKeys(holder, function (e) {
         var qi = order[at];
         if (e.key >= "1" && e.key <= "9") {
@@ -326,29 +370,6 @@
              best, attempts) reads what was just logged */
           if (typeof opts.afterLog === "function") setTimeout(opts.afterLog, 0);
         }
-        var verdict = correct === items.length ? "Full marks ★" :
-          correct >= items.length * 0.7 ? "Solid — review the misses." :
-          "Worth another pass over the notes.";
-        result.innerHTML = "";
-        result.appendChild(el("div", { class: "k-qz-score" }, [
-          el("b", { text: correct + " / " + items.length }),
-          el("span", { text: verdict })
-        ]));
-        var acts = el("div", { class: "k-qz-foot" }, [
-          el("button", { type: "button", class: "k-btn", text: "Retry", onclick: again })
-        ]);
-        /* the misses are the only questions worth a second pass right now;
-           the full retry stays for a clean score */
-        if (missed.length && missed.length < items.length) {
-          acts.appendChild(el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", text: "Retry the " + missed.length + " missed",
-            onclick: function () {
-              var ix = items.map(function (_, i) { return i; }).filter(function (i) { return answered[i] != null && answered[i] !== items[i].ans; });
-              KOS.quiz.mountMCQ(holder, sid, ref, ix.map(function (i) { return items[i]; }), { keys: ix.map(function (i) { return qkeys[i]; }), practice: true, afterLog: opts.afterLog });
-            } }));
-        }
-        result.appendChild(acts);
-        result.hidden = false;
-        next.textContent = "See your score →";
         paintHead();
       }
       /* Quiz history, weakest first (5.19 item 4, design 44c): each item's
@@ -359,9 +380,9 @@
       function history(on) {
         if (!histBtn) return;
         histBtn.setAttribute("aria-pressed", String(on));
-        stage.hidden = on; result.hidden = on || result.hidden;
         histBox.hidden = !on;
-        if (!on) { if (Object.keys(answered).length === items.length) result.hidden = false; return; }
+        if (on) { stage.hidden = true; result.hidden = true; }
+        else { stage.hidden = inSummary; result.hidden = !inSummary; return; }
         var rows = QS.quizHistory(sid, ref, items.map(function (it, i) { return Object.assign({}, it, { qk: qkeys[i].split(":").pop() }); }));
         var seen = rows.filter(function (r) { return r.tries.length; });
         var best = bestPct(sid, ref, st);
@@ -393,7 +414,7 @@
         ].filter(Boolean)));
       }
       show();
-      if (replay) finish(true);
+      if (replay) { finish(true); if (!own) showSummary(); }
       if (opts.view === "history") history(true);
     }
   };

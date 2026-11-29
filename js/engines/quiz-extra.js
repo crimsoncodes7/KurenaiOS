@@ -81,7 +81,7 @@
        "explain" items and the extended 6+ responses train different
        skills, and a reader revising for a 12-marker wants only those */
     var FILTERS = [["all", "All"], ["short", "1–2 marks"], ["mid", "3–5 marks"], ["long", "6+ marks"]];
-    var filter = "all", shuffled = false, at = 0, shown = norm;
+    var filter = "all", shuffled = false, at = 0, order = norm.map(function (n) { return n.i; }), shown = norm;
     function tariff(n) { return n.total <= 2 ? "short" : n.total <= 5 ? "mid" : "long"; }
 
     var chips = el("div", { class: "k-qz-chips", role: "group", "aria-label": "Filter by tariff" });
@@ -91,7 +91,14 @@
       chips.appendChild(pill(f[1] + " · " + n, function () { filter = f[0]; at = 0; keepNow(); render(); },
         { "aria-pressed": String(f[0] === filter), "data-f": f[0], title: n + (n === 1 ? " question" : " questions") }));
     });
-    var shuffleBtn = pill("Shuffle", function () { shuffled = !shuffled; shuffleBtn.setAttribute("aria-pressed", String(shuffled)); at = 0; render(); }, { "aria-pressed": "false" });
+    var shuffleBtn = pill("Shuffle", function () {
+      shuffled = !shuffled;
+      shuffleBtn.setAttribute("aria-pressed", String(shuffled));
+      order = norm.map(function (n) { return n.i; });
+      if (shuffled) shuffle(order);
+      at = 0;
+      render();
+    }, { "aria-pressed": "false" });
     chips.appendChild(shuffleBtn);
     var counter = el("span", { class: "k-qz-meta", "data-ui": "quiz.counter" });
     var prevBtn = el("button", { type: "button", class: "k-iconbtn k-iconbtn--sm", "data-ui": "quiz.prev", "aria-label": "Previous question", text: "‹", onclick: function () { at--; keepNow(); render(); } });
@@ -382,8 +389,7 @@
     }
 
     function render() {
-      shown = norm.filter(function (n) { return filter === "all" || tariff(n) === filter; });
-      if (shuffled) shown = shuffle(shown.slice());
+      shown = order.map(function (i) { return norm[i]; }).filter(function (n) { return filter === "all" || tariff(n) === filter; });
       at = Math.max(0, Math.min(shown.length - 1, at));
       chips.querySelectorAll("[data-f]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.f === filter)); });
       pads.splice(0).forEach(function (p) { p.destroy(); });
@@ -476,11 +482,100 @@
     updateTally();
   }
 
+  function renderSummary(result, c) {
+    var total = c.items.length, pct = total ? Math.round(100 * c.correct / total) : 0;
+    var verdict = c.correct === total ? "Full marks ★" :
+      c.correct >= total * 0.7 ? "Solid — review the misses." :
+      "Worth another pass over the notes.";
+    var best = !c.own && c.bestPct ? c.bestPct(c.sid, c.ref, c.st) : (c.own && c.st.attempts ? Math.round(100 * c.st.best / total) : null);
+    var metaTxt = c.opts.practice ? "Practice run · topic score unchanged"
+      : best != null ? "Best " + best + "% · " + c.st.attempts + (c.st.attempts === 1 ? " attempt" : " attempts")
+      : "First attempt";
+    result.appendChild(el("div", { class: "k-qz-sumhead", "data-ui": "quiz.sumhead" }, [
+      el("div", { class: "k-qz-score" }, [
+        el("b", { text: c.correct + " / " + total }),
+        el("span", { class: "k-chip", "data-tone": c.correct === total ? "teal" : c.correct >= total * 0.7 ? "muted" : "danger", text: pct + "%" }),
+        el("span", { class: "k-qz-verdict-line", text: verdict })
+      ]),
+      el("span", { class: "k-qz-meta", text: metaTxt })
+    ]));
+
+    var missedIdx = [], rightIdx = [];
+    c.order.forEach(function (qi, pos) {
+      if (c.answered[qi] === c.items[qi].ans) rightIdx.push({ qi: qi, pos: pos });
+      else missedIdx.push({ qi: qi, pos: pos });
+    });
+
+    function buildRow(entry, isWrong) {
+      var item = c.items[entry.qi], oi = c.answered[entry.qi];
+      var richQ = KOS.content.isBlockText && KOS.content.isBlockText(item.q);
+      var row = el("li", { class: "k-qz-bitem", "data-ui": "quiz.breakdown-item", "data-state": isWrong ? "wrong" : "right" }, [
+        el("div", { class: "k-qz-bitem-q" + (richQ ? " k-prose" : ""), html: "<span class='k-mono k-muted'>Q" + (entry.pos + 1) + " · </span>" + KOS.content.rich(item.q) })
+      ]);
+      if (isWrong) {
+        row.appendChild(el("div", { class: "k-qz-bitem-ans" }, [
+          el("div", { class: "k-qz-opt", "data-state": "wrong" }, [
+            el("span", { class: "k-qz-verdict", text: "Your answer" }),
+            el("span", { class: "k-qz-opt-t", html: KOS.content.inline(item.opts[oi] || "") })
+          ]),
+          el("div", { class: "k-qz-opt", "data-state": "right" }, [
+            el("span", { class: "k-qz-verdict", text: "Correct" }),
+            el("span", { class: "k-qz-opt-t", html: KOS.content.inline(item.opts[item.ans] || "") })
+          ])
+        ]));
+      } else {
+        row.appendChild(el("div", { class: "k-qz-bitem-ok" }, [
+          el("span", { class: "k-qz-opt-t", html: "✓ " + KOS.content.inline(item.opts[item.ans] || "") })
+        ]));
+      }
+      if (item.why) {
+        var richWhy = KOS.content.isBlockText && KOS.content.isBlockText(item.why);
+        row.appendChild(el(richWhy ? "div" : "p", { class: "k-qz-why" + (richWhy ? " k-prose" : ""), html: KOS.content.rich(item.why) }));
+      }
+      if (isWrong && KOS.errorLog && KOS.errorLog.inlinePill && c.errPayload) {
+        row.appendChild(el("div", { class: "k-el-inline-row" }, [
+          KOS.errorLog.inlinePill(c.errPayload(entry.qi, oi), { hook: "quiz.log-error", undoHook: "quiz.log-undo" })
+        ]));
+      }
+      return row;
+    }
+
+    if (missedIdx.length) {
+      result.appendChild(el("h3", { class: "k-kicker k-qz-bhead", text: missedIdx.length + (missedIdx.length === 1 ? " question to review" : " questions to review") }));
+      var mList = el("ol", { class: "k-qz-breakdown", "data-ui": "quiz.breakdown" });
+      missedIdx.forEach(function (e) { mList.appendChild(buildRow(e, true)); });
+      result.appendChild(mList);
+    }
+    if (rightIdx.length) {
+      var rList = el("ol", { class: "k-qz-breakdown", "data-ui": "quiz.breakdown-right" });
+      rightIdx.forEach(function (e) { rList.appendChild(buildRow(e, false)); });
+      if (missedIdx.length) {
+        result.appendChild(el("details", { class: "k-qz-right-fold" }, [
+          el("summary", { class: "k-kicker", text: rightIdx.length + " answered correctly ▾" }),
+          rList
+        ]));
+      } else {
+        result.appendChild(rList);
+      }
+    }
+
+    var acts = el("div", { class: "k-qz-foot" }, [
+      el("button", { type: "button", class: "k-btn", "data-ui": "quiz.review-qs", text: "Review questions", onclick: c.reviewQuestions }),
+      !c.own && c.QS ? el("button", { type: "button", class: "k-btn", "data-ui": "quiz.summary-history", text: "History", onclick: c.history }) : null,
+      el("button", { type: "button", class: "k-btn", "data-ui": "quiz.shuffle-retry", text: "Shuffle & retry", onclick: c.shuffleRetry }),
+      el("button", { type: "button", class: c.missed.length && c.missed.length < total ? "k-btn" : "k-btn k-btn--primary",
+        "data-intent": c.missed.length && c.missed.length < total ? null : "primary", "data-ui": "quiz.retry", text: "Retry", onclick: c.again }),
+      c.missed.length && c.missed.length < total ? el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary",
+        "data-ui": "quiz.retry-missed", text: "Retry the " + c.missed.length + " missed", onclick: c.retryMissed }) : null
+    ].filter(Boolean));
+    result.appendChild(acts);
+    KOS.content.typeset(result);
+  }
+
   Object.assign(KOS.quiz, {
     splitPoints: splitPoints,
     weightOf: weightOf,
     mountExam: mountExam,
-    /* hook for T2's rich end-of-run quiz summary screen */
-    _renderSummary: null
+    _renderSummary: renderSummary
   });
 })();
