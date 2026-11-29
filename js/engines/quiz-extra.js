@@ -164,10 +164,12 @@
     }
     function partBlock(part, label, marks, onMark, item, title) {
       var wrap = el("section", { class: "k-qz-part", "data-ui": "quiz.part" });
+      var partQ = String(part.q || "").replace(/\s*\[\d+(?:\s*marks?)?\]\s*$/i, "");
+      var richPart = KOS.content.isBlockText && KOS.content.isBlockText(partQ);
       wrap.appendChild(el("div", { class: "k-qz-part-q" }, [
         label ? el("span", { class: "k-mono k-muted", "data-ui": "quiz.part-l", text: label }) : null,
         /* CC-25: the tariff is the chip beside it; a trailing "[4]" is not repeated */
-        el("div", { class: "k-qz-part-t k-prose", html: KOS.content.rich(String(part.q || "").replace(/\s*\[\d+(?:\s*marks?)?\]\s*$/i, "")) }),
+        el("div", { class: "k-qz-part-t" + (richPart ? " k-prose" : ""), html: KOS.content.rich(partQ) }),
         /* a single-part item already carries its total in the header */
         label ? el("span", { class: "k-qz-marks", text: "[" + part.marks + (part.marks === 1 ? " mark" : " marks") + "]" }) : null
       ].filter(Boolean)));
@@ -530,7 +532,7 @@
       }
       if (item.why) {
         var richWhy = KOS.content.isBlockText && KOS.content.isBlockText(item.why);
-        row.appendChild(el(richWhy ? "div" : "p", { class: "k-qz-why" + (richWhy ? " k-prose" : ""), html: KOS.content.rich(item.why) }));
+        row.appendChild(el(richWhy ? "div" : "p", { class: "k-qz-why" + (richWhy ? " k-prose" : ""), "data-ui": "quiz.why", html: KOS.content.rich(item.why) }));
       }
       if (isWrong && KOS.errorLog && KOS.errorLog.inlinePill && c.errPayload) {
         row.appendChild(el("div", { class: "k-el-inline-row" }, [

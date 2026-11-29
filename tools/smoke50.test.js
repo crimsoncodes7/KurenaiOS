@@ -106,7 +106,8 @@ step("every enriched CS and maths leaf grew — flashcards, quiz and exam items"
     if (!/^(compsci|maths):/.test(k)) continue;
     const c = C[k], b = baseSizes[k];
     checked++;
-    assert((c.flashcards || []).length >= b.fc && (c.quiz || []).length >= b.quiz && (c.exam || []).length >= b.exam, "a bank shrank " + k);
+    const moved = (window.KOS_MOVED_CARDS && window.KOS_MOVED_CARDS[k]) ? window.KOS_MOVED_CARDS[k].length : 0;
+    assert((c.flashcards || []).length + moved >= b.fc && (c.quiz || []).length >= b.quiz && (c.exam || []).length >= b.exam, "a bank shrank " + k);
     /* CC-05: a CS bank item that repeats a worked card's question is
        dropped at load; the bank still added it (`_examN` counts it) */
     if (Math.max((c.exam || []).length, c._examN || 0) > b.exam) grew++;

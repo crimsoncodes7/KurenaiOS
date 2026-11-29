@@ -178,7 +178,7 @@ step("MCQ instant feedback + scoring", () => {
   if (!(total >= 4)) throw new Error("quiz too small");
   for (let i = 0; i < total; i++) {
     click($("[data-ui~='quiz.card'] [data-ui~='quiz.option']"));
-    if (i < total - 1) click($("[data-ui~='quiz.next']"));
+    click($("[data-ui~='quiz.next']"));
   }
   if (!$("[data-ui~='quiz.result']") || $("[data-ui~='quiz.result']").hidden) throw new Error("no result");
   if (!$$("[data-ui~='quiz.why']").length) throw new Error("no explanations");

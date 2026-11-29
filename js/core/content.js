@@ -439,7 +439,7 @@
           '<figcaption class="k-n-worked-head"><span class="k-chip" data-tone="teal">' + esc(tagLabel) + "</span>" +
           (w.title ? '<span class="k-n-worked-title">' + inline(w.title) + "</span>" : "") +
           (w.src ? '<span class="k-n-worked-src">' + inline(w.src) + "</span>" : "") + "</figcaption>" +
-          (w.q ? '<div class="k-n-wrow"><span class="k-n-wlabel">Given</span><div class="k-n-wbody">' + (typeof w.q === "string" ? rich(w.q) : renderBlocks(w.q)) +
+          (w.q ? '<div class="k-n-wrow"><span class="k-n-wlabel">Given</span><div class="k-n-wbody">' + (typeof w.q === "string" ? '<div class="k-n-wq">' + rich(w.q) + "</div>" : renderBlocks(w.q)) +
             /* the question's own figure (5.19, 43a): a graph, a diagram, a table */
             (w.fig && window.KOS.figures ? KOS.figures.render(w.fig) : "") + "</div></div>" : "") +
           '<ol class="k-n-wsteps">' + (w.steps || []).map(function (st, i) {
