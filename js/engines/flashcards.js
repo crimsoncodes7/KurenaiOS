@@ -472,6 +472,7 @@
     /* ↺ Restart and Start fresh begin a NEW session (its own ledger entry);
        the one left behind stays as it was logged */
     function restart() {
+      if (opts.onRestart && opts.onRestart() === true) return;
       if (RUN) R.drop(RUN);
       heldLine.setAttribute("data-run-line", "");
       seen0 = {}; mine = {};
@@ -631,16 +632,24 @@
   function mount(holder, sid, ref, opts) {
     opts = opts || {};
     holder.innerHTML = "";
+    var srs = opts.srs || KOS.srs;
     function readCards() {
       return typeof opts.cards === "function" ? opts.cards() : Array.isArray(opts.cards) ? opts.cards : KOS.srs.cardsFor(sid, ref);
     }
+    function freshCards(list) {
+      return list.filter(function (c) { var m = srs.peek(c.key); return !m || !m.due; });
+    }
     var cards = readCards();
     var mode = "study";
+    var newMemo = KOS.view && KOS.view.memo ? KOS.view.memo("fcNew", { on: false }, sid + ":" + ref) : { on: false };
 
     var studyTab = el("button", { type: "button", class: "k-seg-item", "data-ui": "fc.mode", role: "tab", text: "Study", onclick: function () { mode = "study"; render(); } });
     var deckTab = el("button", { type: "button", class: "k-seg-item", "data-ui": "fc.mode", role: "tab", text: "Deck (" + cards.length + ")", onclick: function () { mode = "manage"; render(); } });
+    var newBtn = el("button", { type: "button", class: "k-seg-item k-fc-new-only", "data-ui": "fc.new-only", "aria-pressed": String(!!newMemo.on),
+      onclick: function () { newMemo.on = !newMemo.on; render(); } });
     var bar = el("div", { class: "k-fc-modes" }, [
       el("div", { class: "k-seg k-seg--loose", role: "tablist", "aria-label": "Flashcards" }, [studyTab, deckTab]),
+      newBtn,
       /* a topic page writes cards in the study editor; a deck with no page
          adds them in the deck browser's own form */
       opts.noCrud || opts.editing || !opts.onEdit ? null : el("button", { type: "button", class: "k-seg-item k-fc-new", "data-ui": "fc.new", text: "+ New card",
@@ -652,6 +661,12 @@
 
     function render() {
       cards = readCards();
+      var fresh = freshCards(cards);
+      if (!fresh.length) newMemo.on = false;
+      var newOnly = !!newMemo.on && fresh.length > 0;
+      newBtn.hidden = mode !== "study" || fresh.length === 0;
+      newBtn.textContent = "New only (" + fresh.length + ")";
+      newBtn.setAttribute("aria-pressed", String(newOnly));
       [studyTab, deckTab].forEach(function (b, i) {
         var on = (i === 0) === (mode === "study");
         KOS.ui.state(b, "active", on);
@@ -662,10 +677,21 @@
       if (mode === "study") {
         var holder2 = el("div", { class: "k-fc" });
         body.appendChild(holder2);
-        session(holder2, cards, { sid: sid, ref: ref, type: "flashcards",
-          runKey: opts.runKey === null ? null : opts.runKey || "fc:" + sid + ":" + ref,
+        var activeCards = newOnly ? fresh : cards;
+        var baseRun = opts.runKey === null ? null : opts.runKey || "fc:" + sid + ":" + ref;
+        session(holder2, activeCards, { sid: sid, ref: ref, type: "flashcards",
+          runKey: baseRun ? baseRun + (newOnly ? ":new" : "") : null,
           srs: opts.srs, noSessionLog: opts.noSessionLog, noTally: opts.noTally,
           requeueAgain: opts.requeueAgain, onRate: opts.onRate,
+          onRestart: function () {
+            if (newOnly && freshCards(readCards()).length === 0) { newMemo.on = false; render(); return true; }
+            return false;
+          },
+          onFinish: function () {
+            var left = freshCards(readCards()).length;
+            if (newOnly && left === 0) { newMemo.on = false; newBtn.hidden = true; newBtn.setAttribute("aria-pressed", "false"); }
+            if (opts.onFinish) opts.onFinish();
+          },
           emptyText: opts.emptyText || (opts.onEdit ? "No cards on this topic yet — press Edit to write the first one." : "No cards yet — add the first one under Deck.") });
       } else {
         managePanel(body, sid, ref, render, opts);
