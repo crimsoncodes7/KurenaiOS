@@ -167,8 +167,8 @@
     ],
     quiz: [
       { q: "`\"WHERE name = '\" + name + \"'\"` with name `x' OR '1'='1` returns…", opts: ["nothing", "every row", "an error always", "one row"], ans: 1, why: "The text closes the quote and adds OR true." },
-      { q: "Which is safe?", opts: ["$\"WHERE id = {id}\" with a string id", "string.Format(\"WHERE id = {0}\", id)", "\"WHERE id = $id\" with AddWithValue", "\"WHERE id = '\" + id + \"'\""], ans: 2, why: "Only the parameter keeps the value out of the SQL." },
-      { q: "`WHERE name = '$name'` finds…", opts: ["rows whose name is the parameter's value", "rows whose name is the text $name", "an error: $name is not bound", "every row, since $name matches anything"], ans: 1, why: "Quoted, it is a string, not a placeholder." }
+      { q: "Which is safe?", opts: ["`$\"WHERE id = {id}\"` with a string id", "`string.Format(\"WHERE id = {0}\", id)`", "`\"WHERE id = $id\"` with AddWithValue", "`\"WHERE id = '\" + id + \"'\"`"], ans: 2, why: "Only the parameter keeps the value out of the SQL." },
+      { q: "`WHERE name = '$name'` finds…", opts: ["rows whose name is the parameter's value", "rows whose name is the text `$name`", "an error: `$name` is not bound", "every row, since `$name` matches anything"], ans: 1, why: "Quoted, it is a string, not a placeholder." }
     ]
   });
 

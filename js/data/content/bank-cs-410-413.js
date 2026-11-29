@@ -127,12 +127,10 @@ X("compsci:4.10.4", {
     { callout: { t: "warn", body: "Semicolons at the end of **each clause** are penalised; one at the very end is fine. Never put the field name after the table name (`Surname.Athlete`)." }}
   ],
   flashcards: [
-    ["Write the general form of a SELECT with a join and ordering.", "```sql\nSELECT fields\nFROM TableA, TableB\nWHERE TableA.Key = TableB.Key\n  AND condition\nORDER BY field [DESC]\n```", 12],
     ["What is the alternative join syntax?", "`FROM TableA INNER JOIN TableB ON TableA.Key = TableB.Key`", 13],
     ["Write an INSERT that adds student 1042, 'Kai Sato' to Student(StudentID, Name).", "`INSERT INTO Student (StudentID, Name) VALUES (1042, 'Kai Sato')`", 14],
     ["Write an UPDATE that reduces QuantityInStock by 3 for ProductID 77.", "`UPDATE Product SET QuantityInStock = QuantityInStock − 3 WHERE ProductID = 77`", 15],
     ["Write a DELETE removing bookings dated 29/03/2023.", "`DELETE FROM Booking WHERE BookingDate = '29/03/2023'`", 16],
-    ["Write a CREATE TABLE for Merit(MeritID, StudentID, TeacherID, MeritDate).", "```sql\nCREATE TABLE Merit (\n  MeritID INTEGER PRIMARY KEY,\n  StudentID INTEGER,\n  TeacherID INTEGER,\n  MeritDate DATE,\n  FOREIGN KEY (StudentID) REFERENCES Student(StudentID),\n  FOREIGN KEY (TeacherID) REFERENCES Teacher(TeacherID)\n)\n```", 17],
     ["Which three errors are commonly planted in an SQL question?", "Missing quotes around a string, missing join condition, type before field name / missing type in CREATE TABLE.", 19],
     ["How do you express a date range?", "`WHERE ShowDate >= '01/06/2025' AND ShowDate <= '30/06/2025'` (or `BETWEEN`).", 20]
   ],
@@ -172,9 +170,9 @@ X("compsci:4.10.5", {
   ],
   flashcards: [
     ["What is a client–server database?", "A DBMS running on a server that many clients access over a network, with the server managing the data, integrity, security and concurrent access.", 10],
-    ["Describe the lost update problem.", "Two users read and edit the same record at the same time; one saves, then the other saves — the second save overwrites the first, so the first update is lost.", 11],
-    ["Describe record locking.", "When a transaction begins to edit a record, an exclusive lock is set on that record; other transactions cannot edit it until the lock is released when the first edit is completed.", 12],
-    ["Describe timestamp ordering.", "Every transaction gets a timestamp; each record keeps its last read and write timestamps; the DBMS aborts a transaction that would read or write a record a later transaction has already read or written.", 13],
+    ["What causes the lost update problem in concurrent database access?", "Two users read and edit the same record at the same time; one saves, then the other saves — the second save overwrites the first, so the first update is lost.", 11],
+    ["How does exclusive record locking prevent concurrent update conflicts?", "When a transaction begins to edit a record, an exclusive lock is set on that record; other transactions cannot edit it until the lock is released when the first edit is completed.", 12],
+    ["How does timestamp ordering resolve concurrent transaction conflicts?", "Every transaction gets a timestamp; each record keeps its last read and write timestamps; the DBMS aborts a transaction that would read or write a record a later transaction has already read or written.", 13],
     ["Give one disadvantage of record locking.", "A record can be locked for a long time, blocking other users; deadlock can occur if two transactions each wait for the other's lock.", 16],
     ["Give one advantage of a client–server DBMS over shared files.", "Central control of integrity, security and concurrent access; consistent data for all clients.", 17]
   ],
@@ -209,7 +207,7 @@ X("compsci:4.11.1", {
     ["State the three characteristics of Big Data.", "Volume (too much for one server), velocity (must be processed at high speed), variety (many forms, often unstructured).", 13],
     ["Why can Big Data often not be stored in a relational database?", "It is unstructured or semi-structured — video, images, text, sensor streams — which cannot be represented as rows in tables.", 14],
     ["What is a fact-based model?", "A model in which each immutable fact is stored separately — atomic, timestamped and never updated — suited to append-only distributed storage.", 15],
-    ["Describe the graph schema notation.", "Nodes (entities) as ovals; relationships as solid labelled lines between nodes; properties as rectangles joined to their node by dashed lines.", 16],
+    ["In Big Data graph schemas, what do ovals, solid lines, and dashed lines represent?", "Nodes (entities) as ovals; relationships as solid labelled lines between nodes; properties as rectangles joined to their node by dashed lines.", 16],
     ["Why are functional languages suited to Big Data processing?", "Immutable data and pure functions without side-effects mean functions can be distributed across many machines and their results combined safely — map-reduce.", 17],
     ["Why does statelessness help distribution?", "A function's output depends only on its inputs, so it can run on any server with no shared state to synchronise.", 19]
   ],

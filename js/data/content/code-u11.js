@@ -520,7 +520,7 @@
     ],
     quiz: [
       { q: "`static async Task<string> GetAsync()` must return…", opts: ["a Task<string>", "a string", "void", "a Task"], ans: 1, why: "The compiler wraps the string in the Task." },
-      { q: "Without await, `var x = GetAsync();` makes x…", opts: ["the string result", "a Task<string>", "null until it ends", "an error (CS4032)"], ans: 1, why: "The call returns the Task at once." },
+      { q: "Without await, `var x = GetAsync();` makes x…", opts: ["the string result", "a Task<string>", "null until it ends", "a compile error"], ans: 1, why: "The call returns the Task at once." },
       { q: "Which loops over an IAsyncEnumerable<T>?", opts: ["foreach", "await foreach", "for", "while (await)"], ans: 1, why: "Each item may need awaiting." }
     ]
   });
@@ -810,10 +810,10 @@
     },
     flashcards: [
       ["Why avoid async void?", "It cannot be awaited and its exceptions are not observed by the caller.", 0],
-      ["What is fire and forget?", "Calling an async method without awaiting it; errors are lost (warning CS4014).", 2],
+      ["What is fire and forget?", "Calling an async method without awaiting it; any exceptions it throws are lost.", 2],
       ["Why never .Result or .Wait()?", "They block the thread and can deadlock a UI; await instead.", 3],
       ["What is wrong with list.ForEach(async x => …)?", "ForEach takes an Action: the async lambdas are async void and nobody waits for them.", 4],
-      ["What does CS4008 mean?", "You tried to await a method that returns void.", 5]
+      ["Why can't you `await` a method whose return type is `void`?", "`await` needs a `Task` or `Task<T>` to track completion; `async void` gives no handle to wait on.", 5]
     ],
     quiz: [
       { q: "`SaveAsync();` with no await…", opts: ["waits for the save to finish first", "starts it and moves on; errors are lost", "is a compile error in an async method", "runs it twice, once now and once later"], ans: 1, why: "Fire and forget (CS4014)." },

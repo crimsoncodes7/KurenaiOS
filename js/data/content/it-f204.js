@@ -1111,7 +1111,7 @@ C["it:F204.2.4"] = {
     ["Give two limitations of on-site storage.", "Fixed capacity that needs procurement to expand, and you carry full responsibility for RAID, backups and disaster recovery."],
     ["Why is mobile storage a security concern?", "Phones and tablets are easily lost or stolen, so any data held on them needs encryption and remote-wipe capability."],
     ["Why is 'the data is in the cloud so it is backed up' wrong?", "Cloud replication protects availability, but an accidental deletion or corruption replicates too — a backup is a separate, restorable copy, ideally in another account or region."],
-    ["Describe a typical three-layer IoE storage design.", "A short buffer in the device's system storage, an operational copy on-site/at the edge for recent data and offline working, and the long-term archive in the cloud."],
+    ["Name the three layers in a typical IoE storage design and what each holds.", "A short buffer in the device's system storage, an operational copy on-site/at the edge for recent data and offline working, and the long-term archive in the cloud."],
     ["Which factor most strongly pushes health data towards on-site or private cloud storage?", "Its sensitivity as special-category personal data, plus retention and data-sovereignty obligations requiring demonstrable control."]
   ],
   quiz: [
@@ -1574,7 +1574,7 @@ C["it:F204.3.3"] = {
     ["Why are IoE networks usually multi-hop?", "A short low-power link carries data from the device to a nearby gateway, and a long-range link carries it onward — so each hop uses the cheapest, lowest-power technology that can do its job."],
     ["What happens if the transmission rate is too low for the data being produced?", "A backlog builds up, the device's buffer eventually overflows, and readings are lost or delayed."],
     ["Which transmission consideration has the biggest effect on battery life?", "Frequency of transmission — the radio is the largest power draw, so each extra message costs significant energy."],
-    ["Describe exception-based transmission.", "Nothing is sent while readings are normal; a message is sent immediately when a threshold is crossed — giving urgent alerts at near-zero routine cost."],
+    ["When does an IoE device send a message under exception-based transmission?", "Nothing is sent while readings are normal; a message is sent immediately when a threshold is crossed — giving urgent alerts at near-zero routine cost."],
     ["Why must data size and frequency be considered together?", "Small data sent constantly can create a greater load than large data sent rarely — it is the product that determines the demand on the link."],
     ["How does transmission range affect power consumption?", "Reaching further requires more transmit energy per message, so a long-range link forces a lower transmission frequency on a battery-powered device."],
     ["What is the most effective way to overcome a transmission constraint?", "Send less — process at the device or edge and transmit a summary or exception rather than the raw stream, which also improves privacy."],
@@ -1984,7 +1984,7 @@ C["it:F204.4.2"] = {
     ["Why must colour never be the only indicator of state?", "About one in twelve men has a colour-vision deficiency, so a red/green indicator with no other cue is unreadable; add an icon, word, position or pattern."],
     ["Which formats work when a user's eyes are busy?", "Audio and movement (haptic) — both reach the user without requiring a glance."],
     ["Which format carries the least detail and why does that matter?", "Movement — it signals that something needs attention but cannot explain what, so it must be paired with a detailed format."],
-    ["Describe the layered approach to choosing formats.", "Use a glanceable format (colour or sound) to say 'look here now', then a detailed format (text, number or chart) to explain exactly what is wrong."],
+    ["How does the layered approach combine IoE output formats?", "Use a glanceable format (colour or sound) to say 'look here now', then a detailed format (text, number or chart) to explain exactly what is wrong."],
     ["Which format should be chosen for spatial information such as where a fault is?", "A visual map or floor plan — far faster to interpret than a list of coordinates or a text description."]
   ],
   quiz: [

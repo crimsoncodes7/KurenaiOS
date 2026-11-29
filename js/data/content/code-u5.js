@@ -114,7 +114,7 @@
     quiz: [
       { q: "`string s = \"abc\"; s.ToUpper(); Console.WriteLine(s);` prints…", opts: ["ABC", "abc", "an error", "Abc"], ans: 1, why: "The result was not kept." },
       { q: "`\"hello\".Substring(1, 3)` is…", opts: ["hel", "ell", "ello", "el"], ans: 1, why: "Three letters from index 1." },
-      { q: "`s[0] = 'x';` gives…", opts: ["the new string", "CS0200", "a runtime error", "nothing"], ans: 1, why: "A string's indexer is read-only." },
+      { q: "`s[0] = 'x';` gives…", opts: ["the new string", "a compile error", "a runtime error", "nothing"], ans: 1, why: "A string's indexer is read-only." },
       { q: "`\"Kurenai\"[^2]` is…", opts: ["a", "i", "n", "K"], ans: 0, why: "^1 is i, ^2 is a." }
     ]
   });
@@ -301,7 +301,7 @@
       ["Why does `{s:F2}` on a string do nothing?", "Format strings apply to numbers; parse it first."]
     ],
     quiz: [
-      { q: "`$\"{1234.5:C}\"` here prints…", opts: ["$1,234.50", "£1,234.50", "1234.50", "1,234.5"], ans: 1, why: "The culture is en-GB." },
+      { q: "`$\"{1234.5:C}\"` here prints…", opts: ["`$1,234.50`", "`£1,234.50`", "`1234.50`", "`1,234.5`"], ans: 1, why: "The culture is en-GB." },
       { q: "To show 0.75 as 75%:", opts: ["{x:F0}%", "{x:P0}", "{x*100}", "{x:D2}"], ans: 1, why: "P multiplies by 100." },
       { q: "`{\"Tea\",-6}|` gives…", opts: ["   Tea|", "Tea   |", "Tea|", "an error"], ans: 1, why: "Negative width pads on the right." }
     ]
@@ -492,7 +492,7 @@
     quiz: [
       { q: "Building a 10,000-line report in a loop, use…", opts: ["+=", "StringBuilder", "string.Concat each time", "Split"], ans: 1, why: "Appends without copying everything each time." },
       { q: "`sb.Append(\"a\").Append(\"b\")` works because Append returns…", opts: ["a new string", "the builder", "void, like Add", "a copy of it"], ans: 1, why: "Calls chain." },
-      { q: "`new StringBuilder()` without `using System.Text;` gives…", opts: ["CS0246", "it works", "a runtime error", "CS0103"], ans: 0, why: "The type is not found." }
+      { q: "`new StringBuilder()` without `using System.Text;` gives…", opts: ["a compile error", "it works", "a runtime error", "a warning only"], ans: 0, why: "The type is not found." }
     ]
   });
   K.add({ tasks: {
@@ -679,7 +679,7 @@
     quiz: [
       { q: "`(char)('a' + 1)` is…", opts: ["98", "b", "a1", "an error"], ans: 1, why: "The next code." },
       { q: "`'5' + 1` (as an int) is…", opts: ["6", "54", "51", "an error"], ans: 1, why: "'5' is code 53." },
-      { q: "`char c = 'ab';` gives…", opts: ["a", "CS1012", "ab", "a runtime error"], ans: 1, why: "Too many characters in a char literal." }
+      { q: "`char c = 'ab';` gives…", opts: ["a", "a compile error", "ab", "a runtime error"], ans: 1, why: "Too many characters in a char literal." }
     ]
   });
   K.add({ tasks: {
@@ -772,7 +772,7 @@
     ],
     quiz: [
       { q: "`Regex.IsMatch(\"ab12\", @\"\\d\")` is…", opts: ["True", "False", "an error", "12"], ans: 0, why: "There is a digit somewhere." },
-      { q: "Which accepts exactly two capital letters?", opts: ["[A-Z]{2}", "^[A-Z]{2}$", "^[A-Z]+$", "\\w{2}"], ans: 1, why: "Anchored, exactly two." },
+      { q: "Which accepts exactly two capital letters?", opts: ["`[A-Z]{2}`", "`^[A-Z]{2}$`", "`^[A-Z]+$`", "`\\w{2}`"], ans: 1, why: "Anchored, exactly two." },
       { q: "`Regex.Replace(\"a  b\", @\"\\s+\", \"_\")` is…", opts: ["a__b", "a_b", "a b", "_"], ans: 1, why: "One run of spaces, one underscore." }
     ]
   });

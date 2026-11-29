@@ -1540,7 +1540,7 @@ C["it:F201.2.5"] = {
     ["How could a hospital use data analytics and data science?", "Analytics: waiting-time and bed-occupancy dashboards. Science: AI that reads scans; predicting which patients will deteriorate.", 103],
     ["How could a retailer use data analytics and data science?", "Analytics: best and worst sellers, stock levels. Science: product recommendations, demand forecasting, dynamic pricing.", 104],
     ["How could an energy company use data science?", "Forecast demand using weather data, and predict faults in the network before they happen.", 105],
-    ["What does each produce as its main output?", "Data analytics: reports, dashboards and insights. Data science: models, algorithms and automated products.", 107]
+    ["What is the main output of data analytics compared with data science?", "Data analytics: reports, dashboards and insights. Data science: models, algorithms and automated products.", 107]
   ],
   quiz: [
     { q: "Which task is data science rather than data analytics?", opts: ["A report of last month's sales", "A dashboard of waiting times", "A model predicting fraud live", "A chart of exam results by class"], ans: 2, why: "Building a model that predicts and automates is data science.", oi: 1 },

@@ -501,7 +501,7 @@ C["compsci:4.6.1.4"] = {
   flashcards: [
     ["Main role of the OS besides resource management?", "To hide the complexities of the hardware (provide a virtual machine)."],
     ["Describe processor management.", "The OS schedules processes — decides which process uses the processor/core next and for how long (time slices).", 2],
-    ["Describe memory management.", "Allocates areas of memory to processes, moves pages to/from a paging file, and stops a process writing outside its allocation.", 3],
+    ["What are the OS memory management's three main jobs?", "Allocates areas of memory to processes, moves pages to/from a paging file, and stops a process writing outside its allocation.", 3],
     ["Describe I/O management.", "Allocates devices to processes and manages communication through device drivers.", 4],
     ["Is \"memory management\" enough?", "No — NE.; describe what is allocated and why.", 6],
     ["Is the scheduler a hardware resource?", "No — the scheduler is OS software that shares out the processor, which is the hardware resource (R.).", 7],

@@ -290,10 +290,10 @@ C["compsci:4.1.1.10"] = {
     ["What is a function?", "A subroutine that returns a value."],
     ["What is a procedure?", "A subroutine that does not return a value (void in C#)."],
     ["How does a built-in subroutine differ from a user-defined one?", "Provided by the language/library vs written by the programmer."],
-    ["Advantage: testing — how?", "Each subroutine can be tested separately."],
-    ["Advantage: reuse — how?", "A subroutine is independent of the rest of the program, so it can be called again or used in another program."],
-    ["Advantage: maintenance — how?", "A change is made once, in one place."],
-    ["Advantage: team working — how?", "Different programmers write different subroutines at the same time."],
+    ["How do subroutines improve testing?", "Each subroutine can be tested separately."],
+    ["How do subroutines enable code reuse?", "A subroutine is independent of the rest of the program, so it can be called again or used in another program."],
+    ["How do subroutines simplify maintenance?", "A change is made once, in one place."],
+    ["How do subroutines support team working?", "Different programmers write different subroutines at the same time."],
     ["What is a method?", "A subroutine belonging to a class."]
   ],
   quiz: [
@@ -501,7 +501,6 @@ C["compsci:4.1.1.12"] = {
   flashcards: [
     ["What does return do?", "Sends a value back to the caller AND ends the subroutine."],
     ["Return several values in C#?", "A tuple/record, or out/ref parameters.", 2],
-    ["What does the C# error CS0161 mean?", "\"Not all code paths return a value\" — every path of a function must return.", 3],
     ["What does int.TryParse return?", "A bool (success) and the number through an out parameter.", 4],
     ["\"1G\" with ToDecimal returning −1?", "1 × 16 − 1 = 15 — misleading.", 6],
     ["What is ASCII(\"1\") − 48, and why subtract 48?", "49 − 48 = 1 — the digit characters '0'–'9' have codes 48–57, so subtracting 48 gives the digit's value.", 7]
@@ -706,7 +705,7 @@ C["compsci:4.1.1.14"] = {
   flashcards: [
     ["How is a global variable made in C#?", "A static field of a class.", 1],
     ["How does the scope of a global variable differ from a local's?", "Global: whole program. Local: only its subroutine/block.", 2],
-    ["Difference: where declared?", "Global: main block/outside subroutines. Local: inside a subroutine.", 4],
+    ["Where are global vs local variables declared?", "Global: main block/outside subroutines. Local: inside a subroutine.", 4],
     ["What is a side-effect?", "A subroutine changing data outside itself (e.g. a global) — not visible at the call.", 5],
     ["Why are globals harder to debug?", "Any subroutine might have changed the value.", 6],
     ["Which kind of global is acceptable, and why?", "A named constant — it cannot change.", 7]
@@ -819,7 +818,7 @@ C["compsci:4.1.1.15"] = {
     ["What is a stack overflow, and what usually causes it?", "The call stack runs out of space — usually recursion with no reachable base case.", 5],
     ["Can C# catch a StackOverflowException?", "No — since .NET 2.0 a stack overflow terminates the process, so no catch block ever runs.", 6],
     ["Why can recursion keep separate values per call?", "Each call has its own frame with its own locals and parameters.", 7],
-    ["Mnemonic for the components?", "RPLR — Return address, Parameters, Locals, Registers.", 8]
+    ["What is the mnemonic for the four components of a stack frame?", "RPLR — Return address, Parameters, Locals, Registers.", 8]
   ],
   quiz: [
     { q: "Which is NOT stored in a stack frame?", opts: ["the subroutine's program code", "the return address of the call", "the parameters passed to it", "the subroutine's local variables"], ans: 0, why: "Code lives elsewhere in memory." },
@@ -1014,7 +1013,7 @@ C["compsci:4.1.1.16"] = {
     ["What is the base case of a recursive factorial?", "n ≤ 1 returns 1.", 5],
     ["What does TreeSearch(Olivia, Norbert) output?", "Visited Norbert, Visited Phil — then returns False.", 6],
     ["What does G(0, −1) do on edges 0–1, 0–2, 0–3, 1–3?", "Calls G(1, 0) then G(3, 1); returns True (a cycle).", 7],
-    ["Fix for repeated work?", "Memoisation — store each result the first time (or iterate).", 9],
+    ["How do you avoid repeated work in overlapping recursive calls?", "Memoisation — store each result the first time (or iterate).", 9],
     ["Recursion vs iteration memory?", "Recursion: a frame per call. Iteration: one frame.", 10],
     ["total (x:xs) = x + total xs — base case?", "total [] = 0, the empty list.", 11]
   ],

@@ -291,12 +291,10 @@ X("compsci:4.6.5.1", {
   ],
   flashcards: [
     ["State De Morgan's laws.", "¬(A + B) = ¬A . ¬B and ¬(A . B) = ¬A + ¬B.", 13],
-    ["Simplify (A + B) . (B + C.(D + ¬D)).", "= (A + B).(B + C) = A.B + A.C + B + B.C = B + A.C.", 17],
     ["Simplify ¬(¬(¬B . A) . ¬B) + A.B.", "De Morgan: ¬B.A + B; then + A.B is absorbed into B; ¬B.A + B = A + B by the redundancy theorem.", 18],
     ["Why does A . ¬A = 0?", "One of A and ¬A is always 0, and an AND gate outputs 1 only when both inputs are 1.", 19],
     ["What is the distributive law?", "A . (B + C) = A.B + A.C, and dually A + B.C = (A + B).(A + C).", 20],
-    ["Simplify A.B + A.¬B.", "A (factor A out: A.(B + ¬B) = A.1).", 21],
-    ["Simplify ¬(A + B) . ¬(C.D).", "¬A . ¬B . (¬C + ¬D).", 22]
+    ["Simplify A.B + A.¬B.", "A (factor A out: A.(B + ¬B) = A.1).", 21]
   ],
   quiz: [
     { q: "¬(A . B) equals:", opts: ["¬A . ¬B", "¬A + ¬B", "A + B", "¬A"], ans: 1, why: "De Morgan's law: the negation of an AND is the OR of the negations, so ¬(A . B) = ¬A + ¬B." },

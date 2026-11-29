@@ -426,13 +426,12 @@ C["compsci:4.5.4.7"] = {
   ],
   flashcards: [
     ["Advantage of floating point over fixed?", "Greater range in the same number of bits."],
-    ["Advantages of fixed point over floating?", "Faster calculation; constant precision; some numbers more precise."],
-    ["What is the most negative normalised mantissa?", "1.000…0 (−1)."],
-    ["What is the smallest positive normalised mantissa?", "0.100…0 (½)."],
-    ["What is the smallest positive normalised value in (8,4)?", "01000000 1000 = 1/512."],
-    ["What is the highest value in (7,5) floating point?", "32 256."],
-    ["How to get more precision without more bits?", "Move bits from the exponent to the mantissa."],
-    ["Which field controls range?", "The exponent."]
+    ["What is the most negative normalised mantissa?", "1.000…0 (−1).", 2],
+    ["What is the smallest positive normalised mantissa?", "0.100…0 (½).", 3],
+    ["What is the smallest positive normalised value in (8,4)?", "01000000 1000 = 1/512.", 4],
+    ["What is the highest value in (7,5) floating point?", "32 256.", 5],
+    ["How to get more precision without more bits?", "Move bits from the exponent to the mantissa.", 6],
+    ["Which field controls range?", "The exponent.", 7]
   ],
   quiz: [
     { q: "In the same bits, floating point offers", opts: ["a greater range", "faster arithmetic", "constant precision", "no rounding"], ans: 0, why: "With the same number of bits, floating point can reach much larger and smaller numbers than fixed point." },

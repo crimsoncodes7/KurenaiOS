@@ -217,7 +217,7 @@
     ],
     quiz: [
       { q: "`var xs = new List<int>(); xs.Add(3); xs.Add(4);` — `xs[1]` is…", opts: ["3", "4", "1", "an error"], ans: 1, why: "Items are indexed from 0." },
-      { q: "Removing items inside `foreach (var x in xs)` gives…", opts: ["the new list without those items", "InvalidOperationException", "a compile error (CS1656)", "IndexOutOfRangeException"], ans: 1, why: "A collection cannot change while it is enumerated." },
+      { q: "Removing items inside `foreach (var x in xs)` gives…", opts: ["the new list without those items", "InvalidOperationException", "a compile error: read-only", "IndexOutOfRangeException"], ans: 1, why: "A collection cannot change while it is enumerated." },
       { q: "Which is O(n) on a list?", opts: ["xs[5]", "xs.Add(x) usually", "xs.Contains(x)", "xs.Count"], ans: 2, why: "Contains checks each item." },
       { q: "`xs.Remove(42)` when 42 is not there…", opts: ["throws", "returns false", "removes the last item", "returns -1"], ans: 1, why: "It reports that nothing was removed." }
     ]
@@ -410,7 +410,7 @@
     },
     flashcards: [
       ["What does `set.Add(x)` return?", "true if x was new, false if it was already there."],
-      ["Can you write `set[0]`?", "No — a set has no index (CS0021)."],
+      ["Can you write `set[0]`?", "No — a HashSet has no positional index."],
       ["Cost of `Contains` on a HashSet vs a List?", "O(1) on average vs O(n)."],
       ["`IntersectWith` keeps…", "only the items in both sets."],
       ["How do you keep order and remove duplicates?", "A HashSet to check, a List to keep, adding when seen.Add(x) is true."],
@@ -603,7 +603,7 @@
       ["`Length` of an `int[3, 4]`?", "12 — every cell."],
       ["Jagged array indexing?", "`j[r][c]` — each row is its own array."],
       ["Why can a jagged row be null?", "Each row is created separately; until then it is null."],
-      ["CS0022 on `g[0][1]`?", "A 2-D array takes `g[0, 1]`."],
+      ["How do you index a 2-D rectangular array `int[,] g`?", "`g[row, col]` with one pair of brackets — `g[0][1]` is jagged-array syntax."],
       ["`int[,,] c = new int[2, 3, 4];` — Rank and Length?", "Rank 3; Length 24 (2 × 3 × 4)."]
     ],
     quiz: [
@@ -698,7 +698,7 @@
       ["Swap two variables in one line?", "`(x, y) = (y, x);`"],
       ["Is a tuple copied or shared?", "Copied — it is a value type."],
       ["When should a tuple become a class?", "When it has many parts or travels far from where it is made."],
-      ["CS8132?", "Deconstructing into the wrong number of variables."]
+      ["When deconstructing a tuple `(int, int, int)`, what must match on the left-hand side?", "The number of variables (three) — or use `_` to discard unwanted elements."]
     ],
     quiz: [
       { q: "`var t = (1, 2); var u = t; u.Item1 = 9;` — `t.Item1` is…", opts: ["1", "9", "an error", "2"], ans: 0, why: "u is a copy." },

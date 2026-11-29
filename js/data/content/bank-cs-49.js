@@ -108,8 +108,8 @@ X("compsci:4.9.2.1", {
   flashcards: [
     ["Define physical topology.", "The physical layout / arrangement of the cabling and connections between the devices on a network.", 8],
     ["Define logical topology.", "How data flows around the network — the architecture of the communication mechanism, independent of the cabling.", 9],
-    ["Describe a physical star topology.", "Each device has its own cable to a central switch; the switch forwards each frame only to the port of the destination device.", 10],
-    ["Describe a logical bus topology.", "All devices share one communication channel; every frame is broadcast to all devices and only the addressed device processes it; collisions can occur.", 11],
+    ["How are devices connected and frames forwarded in a physical star topology?", "Each device has its own cable to a central switch; the switch forwards each frame only to the port of the destination device.", 10],
+    ["How do devices share the medium and receive frames in a logical bus topology?", "All devices share one communication channel; every frame is broadcast to all devices and only the addressed device processes it; collisions can occur.", 11],
     ["How can a physical star operate as a logical bus?", "If the central device is a hub rather than a switch, it repeats every frame to every port, so all devices see all traffic as on a bus.", 12],
     ["Give two advantages of a physical star.", "A cable fault affects only one device; a switch sends traffic only where needed, so fewer collisions and better security.", 13],
     ["Give one disadvantage of a physical star.", "More cabling and a central switch are needed; the switch is a single point of failure.", 14],
@@ -150,8 +150,8 @@ X("compsci:4.9.2.2", {
     { callout: { t: "tip", h: "Which suits whom?", body: "**Peer-to-peer** for a home / student house / small trusting group: few devices, users trust each other, no confidential data, no server cost, no expertise needed; and for **large file-sharing** networks where the load is spread across peers. **Client–server** for a school / bank: many users, some untrustworthy, confidential data, complex access rights, centralised backup and control of Internet/printing." }}
   ],
   flashcards: [
-    ["Describe client–server networking.", "One or more computers act as servers holding resources; the other computers are clients that request services / resources from the servers, with centralised security and administration.", 8],
-    ["Describe peer-to-peer networking.", "Every computer has equal status and can act as both client and server; resources are stored on and shared from any machine; there is no central server or centralised security.", 9],
+    ["How do roles and resources work in client–server networking?", "One or more computers act as servers holding resources; the other computers are clients that request services / resources from the servers, with centralised security and administration.", 8],
+    ["How do roles and resources work in peer-to-peer networking?", "Every computer has equal status and can act as both client and server; resources are stored on and shared from any machine; there is no central server or centralised security.", 9],
     ["Give one disadvantage of client–server.", "Resources are unavailable if the server fails; a server and expertise to configure it cost money.", 12],
     ["Give one disadvantage of peer-to-peer.", "No central security or backup; each machine must be on for its resources to be available; management is harder as the network grows.", 13],
     ["Why does peer-to-peer suit a large file-sharing network?", "The load is spread across many peers rather than one server; the same file can be shared from many machines.", 14],
@@ -535,7 +535,7 @@ X("compsci:4.9.4.7", {
   flashcards: [
     ["What is the purpose of DHCP?", "To automate the configuration of hosts connecting to a TCP/IP network by allocating an IP address, subnet mask, default gateway and DNS server.", 11],
     ["Give two reasons DHCP is used.", "No expert knowledge or time needed to configure each host; efficient use of a limited pool of addresses through reuse; avoids errors such as duplicate addresses or wrong subnet masks.", 12],
-    ["Describe the DHCP exchange.", "The host broadcasts a discover message; DHCP servers offer a configuration; the host requests (accepts) one; the server acknowledges the allocation with a lease.", 13],
+    ["What are the four steps of the DHCP DORA exchange?", "The host broadcasts a discover message; DHCP servers offer a configuration; the host requests (accepts) one; the server acknowledges the allocation with a lease.", 13],
     ["What is a DHCP lease?", "The period for which an allocated address is valid; the host must renew it or the address returns to the pool.", 14],
     ["Why should a web server not use DHCP?", "Its IP address might change, so port forwarding rules and DNS entries would no longer reach it — it needs a static (or reserved) address.", 15],
     ["What information besides the IP address does DHCP provide?", "Subnet mask, default gateway address, DNS server address, lease time.", 17],

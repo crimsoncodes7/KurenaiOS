@@ -172,7 +172,7 @@
       ["What are top-level statements?", "Statements at the top of one file that C# wraps in a hidden `Main` method: the program's entry point."],
       ["Why does a compile error print nothing at all?", "The whole program is checked before any of it runs, so nothing runs."],
       ["What does `//` do?", "Starts a comment: the compiler ignores the rest of the line."],
-      ["What is error CS1002?", "A semicolon is expected."]
+      ["What must end every C# statement?", "A semicolon `;` (blocks `{}` do not need one after `}`)."]
     ],
     quiz: [
       { q: "What does `Console.WriteLine(4 + 4);` print?", opts: ["4 + 4", "8", "44", "Nothing: it needs quotes"], ans: 1, why: "Without quotes the sum is worked out before printing." },
@@ -317,7 +317,7 @@
       ["What does `7 / 2` give in C#?", "3 — both are ints, so the fraction is dropped."],
       ["How do you get 3.5 from 7 and 2?", "Make one a double: `7.0 / 2` or `7 / 2.0`."],
       ["How does `true` print?", "`True`, with a capital T."],
-      ["What is error CS0029?", "Cannot implicitly convert one type to another — e.g. a string into an int."],
+      ["What does C# do if you assign a `string` directly to an `int` variable?", "Refuses to compile — there is no implicit conversion between `string` and `int`."],
       ["How many bits in an `int`, and its range?", "32 bits: −2,147,483,648 to 2,147,483,647."],
       ["What number is the char `'A'` underneath?", "65 (its UTF-16 code)."]
     ],
@@ -451,7 +451,7 @@
       ["Declare vs assign?", "Declaring gives a name and a type once (`int x = 0;`); assigning changes the value (`x = 5;`)."],
       ["What does `var` do?", "Lets the compiler infer the type from the value; the type is still fixed."],
       ["What is a `const`?", "A value fixed at compile time that can never be assigned."],
-      ["What is error CS0165?", "Use of an unassigned local variable — it was read before it had a value."],
+      ["Can you read a local variable in C# before assigning it a value?", "No — C# requires definite assignment before any local variable is read."],
       ["How do you swap a and b without a temporary?", "`(a, b) = (b, a);`"],
       ["Why does `a = b; b = a;` not swap?", "After the first line a's old value is gone, so both hold b."],
       ["Naming style for local variables? For constants?", "camelCase for locals (`totalPrice`); PascalCase for constants (`VatRate`)."]
@@ -461,7 +461,7 @@
       { q: "Which line declares a constant?", opts: ["static int Max = 10;", "final int Max = 10;", "const int Max = 10;", "Max = 10;"], ans: 2, why: "`const` makes it fixed." },
       { q: "`var x = 2.5;` — what type is x?", opts: ["var", "int", "double", "string"], ans: 2, why: "The compiler infers double from 2.5." },
       { q: "What is printed? `int s = 1; s = s + s; s = s + s; Console.WriteLine(s);`", opts: ["2", "3", "4", "8"], ans: 2, why: "1 → 2 → 4." },
-      { q: "`int total; Console.WriteLine(total);` gives…", opts: ["0", "an empty line", "CS0165", "null"], ans: 2, why: "Local variables must be assigned before they are read." }
+      { q: "`int total; Console.WriteLine(total);` gives…", opts: ["0", "an empty line", "a compile error", "null"], ans: 2, why: "Local variables must be assigned before they are read." }
     ]
   });
   K.add({ tasks: {
@@ -688,8 +688,8 @@
       ["Does `:F2` change the stored value?", "No, only how it is shown."]
     ],
     quiz: [
-      { q: "What prints? `Console.WriteLine(\"Hi {1 + 1}\");`", opts: ["Hi 2", "Hi {1 + 1}", "Hi 11", "An error"], ans: 1, why: "Without $, braces are ordinary characters." },
-      { q: "Which prints 7.50?", opts: ["$\"{7.5}\"", "$\"{7.5:F2}\"", "$\"{7.5:N0}\"", "\"7.5:F2\""], ans: 1, why: "F2 means two decimal places." },
+      { q: "What prints? `Console.WriteLine(\"Hi {1 + 1}\");`", opts: ["Hi 2", "Hi {1 + 1}", "Hi 11", "An error"], ans: 1, why: "Without `$`, braces are ordinary characters." },
+      { q: "Which prints 7.50?", opts: ["`$\"{7.5}\"`", "`$\"{7.5:F2}\"`", "`$\"{7.5:N0}\"`", "`\"7.5:F2\"`"], ans: 1, why: "F2 means two decimal places." },
       { q: "`\"ab\".Length` is…", opts: ["1", "2", "3", "0"], ans: 1, why: "Two characters." },
       { q: "Which escape gives a backslash?", opts: ["\\b", "\\\\", "\\/", "//"], ans: 1, why: "Two backslashes make one." },
       { q: "`\"x\" + 2 * 3` gives…", opts: ["x6", "x23", "x2 * 3", "An error"], ans: 0, why: "* first (6), then join." }
@@ -802,7 +802,7 @@
       ["`Convert.ToInt32(7.9)`?", "8 — Convert rounds."],
       ["What is banker's rounding?", "A .5 rounds to the even neighbour: 2.5 → 2, 3.5 → 4."],
       ["Which conversions need a cast?", "Ones that might lose information, like double → int."],
-      ["What is error CS0266?", "Cannot implicitly convert — an explicit cast exists (e.g. double to int)."]
+      ["Why won't `int n = 3.7;` compile without a cast?", "Converting `double` to `int` loses the fractional part, so C# requires an explicit `(int)` cast."]
     ],
     quiz: [
       { q: "Input is `5` then `6` on two lines. What does `Console.WriteLine(Console.ReadLine() + Console.ReadLine());` print?", opts: ["11", "56", "5 6", "An error"], ans: 1, why: "Both are strings, so + joins them." },
@@ -936,7 +936,7 @@
     quiz: [
       { q: "Which type for a bank balance?", opts: ["int", "double", "decimal", "float"], ans: 2, why: "Money must be exact in pennies.", oi: 0 },
       { q: "`int.MaxValue + 1` at run time gives…", opts: ["an OverflowException", "int.MinValue", "2147483648", "0"], ans: 1, why: "Unchecked int arithmetic wraps.", oi: 1 },
-      { q: "`decimal d = 2.5;` gives…", opts: ["2.5, as a decimal", "CS0664 — needs 2.5m", "2, rounded down to fit", "a warning only, then 2.5"], ans: 1, why: "2.5 is a double literal.", oi: 2 },
+      { q: "`decimal d = 2.5;` gives…", opts: ["2.5, as a decimal", "a compile error — needs 2.5m", "2, rounded down to fit", "a warning only, then 2.5"], ans: 1, why: "2.5 is a double literal.", oi: 2 },
       { q: "What range does an int have?", opts: ["±32,767, like a short", "±2,147,483,647 roughly", "±9.2 quintillion, like a long", "0 to about 4.3 billion, unsigned"], ans: 1, why: "32-bit two's complement.", oi: 3 }
     ]
   });

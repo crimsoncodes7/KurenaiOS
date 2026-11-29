@@ -168,7 +168,6 @@ X("compsci:4.1.1.7", {
   ],
   flashcards: [
     ["How do you get the character code of 'A' and what is it in ASCII?", "CHAR_TO_CODE('A') → 65.", 9],
-    ["Write pseudo-code to reverse a string `s`.", "```pseudo\nr ← \"\"\nFOR i ← LEN(s) − 1 TO 0 STEP −1\n  r ← r + s[i]\nENDFOR\n```", 10],
     ["Outline an algorithm to test whether a string is a palindrome.", "Normalise case (and strip non-letters), then compare character i with character LEN−1−i for i from 0 to LEN DIV 2 − 1; any mismatch → not a palindrome.", 11],
     ["What does SUBSTRING(2, 4, \"computer\") return (inclusive indices from 0)?", "\"mpu\".", 12],
     ["What is concatenation?", "Joining two strings end to end, e.g. \"data\" + \"base\" → \"database\".", 13],

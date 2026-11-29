@@ -395,7 +395,7 @@
       ]
     },
     flashcards: [
-      ["Does C# let one case fall into the next?", "No — a non-empty section must end with break/return/throw (CS0163)."],
+      ["Does C# let one case fall into the next?", "No — a non-empty section must end with break, return or throw."],
       ["What catches all other values in a switch statement? In a switch expression?", "`default:` and `_ =>`."],
       ["How do two cases share code?", "Stack empty labels: `case 6: case 7:`."],
       ["Write a range arm in a switch expression.", "`>= 12 and < 24 => \"mild\"`."],
@@ -499,7 +499,7 @@
       ["The three parts of a loop?", "A start, a test and a step."],
       ["What does `while (x < 3);` do?", "Loops on an empty statement — usually for ever."],
       ["How do you sum the digits of n?", "`while (n > 0) { sum += n % 10; n /= 10; }`"],
-      ["Can you use a variable declared inside a loop after it?", "No — it is out of scope (CS0103)."]
+      ["Can you use a variable declared inside a loop after it?", "No — its scope ends with the loop block."]
     ],
     quiz: [
       { q: "`int i = 5; while (i < 5) i++;` runs the body…", opts: ["0 times", "1 time", "5 times", "for ever"], ans: 0, why: "The test is false at the start." },
@@ -599,7 +599,7 @@
       ["The three parts of a for header?", "Start; test; step — e.g. `int i = 0; i < n; i++`."],
       ["foreach vs for?", "foreach visits every item with no index; for counts and gives the position."],
       ["Last valid index of a string s?", "`s.Length - 1`."],
-      ["Can you assign to a foreach variable?", "No — it is read-only (CS1656)."],
+      ["Can you assign to a foreach variable?", "No — the iteration variable is read-only."],
       ["Count down from 10 in steps of 3.", "`for (int i = 10; i > 0; i -= 3)`"],
       ["Does a for counter exist after the loop?", "No — its scope is the loop."]
     ],
@@ -700,7 +700,7 @@
     quiz: [
       { q: "`for (i 1..5) { if (i == 4) continue; Write(i); }` prints…", opts: ["1234", "1235", "123", "12345"], ans: 1, why: "4 is skipped." },
       { q: "A triangle's inner loop runs to…", opts: ["a fixed number", "the outer counter", "0", "Length"], ans: 1, why: "Row r has r stars." },
-      { q: "`break` outside any loop or switch is…", opts: ["ignored", "CS0139", "a runtime error", "allowed in if"], ans: 1, why: "No enclosing loop." }
+      { q: "`break` outside any loop or switch is…", opts: ["ignored", "a compile error", "a runtime error", "allowed in if"], ans: 1, why: "No enclosing loop." }
     ]
   });
   K.add({ tasks: {
@@ -797,7 +797,7 @@
       ["Can `?:` replace any if/else?", "Only one that chooses a value; actions need if."],
       ["What is a guard clause?", "An early check that handles a bad case and leaves, keeping the main path unindented."],
       ["What does `return` do in top-level code?", "Ends the program early."],
-      ["What is CS0173?", "The ternary's two results have no common type."],
+      ["What must the two result expressions of a ternary `?:` share?", "A single common target type (or an implicit conversion between them)."],
       ["Why bracket a ternary inside +?", "Otherwise + binds first and changes the meaning."],
       ["What does `Console.ReadLine()` return when the input has run out?", "`null` — not `\"\"`. Check it, or use `string.IsNullOrWhiteSpace`."]
     ],

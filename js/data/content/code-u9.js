@@ -210,7 +210,7 @@
       ["Why does `a > b` fail for an unconstrained T?", "Not every type has >; the compiler only allows what all T support."],
       ["What does `where T : IComparable<T>` allow?", "Calling CompareTo on T values."],
       ["What does `where T : new()` allow?", "Writing `new T()`."],
-      ["What is CS0311?", "The type argument does not satisfy the method's constraint."]
+      ["What happens if a generic type argument does not satisfy the method's `where` constraint?", "The code fails to compile at the call site because the type constraint is not met."]
     ],
     quiz: [
       { q: "`static T Max<T>(T a, T b) where T : IComparable<T>`; `Max(\"b\", \"a\")` returns…", opts: ["a", "b", "an error", "null"], ans: 1, why: "\"b\".CompareTo(\"a\") > 0." },
@@ -314,7 +314,7 @@
     quiz: [
       { q: "A method `bool Check(string s)` fits…", opts: ["Func<bool, string>", "Func<string, bool>", "Action<string>", "Action<bool>"], ans: 1, why: "Parameters first, return type last." },
       { q: "In AQA terms, being able to pass a function as an argument makes it…", opts: ["a static member", "a first-class object", "a recursive function", "a pure function"], ans: 1, why: "First-class: usable like any other value." },
-      { q: "`Action<int> a = Print; a += Log; a(3);` runs…", opts: ["Print only", "Log then Print", "Print then Log", "CS0029 error"], ans: 2, why: "A multicast delegate calls each in order." }
+      { q: "`Action<int> a = Print; a += Log; a(3);` runs…", opts: ["Print only", "Log then Print", "Print then Log", "a compile error"], ans: 2, why: "A multicast delegate calls each in order." }
     ]
   });
   K.add({ tasks: {
@@ -1119,7 +1119,7 @@
       ["How does an iterator end early?", "`yield break;`"],
       ["Why is an endless iterator safe?", "Items are produced on demand; Take or TakeWhile stops asking."],
       ["What makes a class usable in foreach?", "Implementing IEnumerable<T> (GetEnumerator), often with yield."],
-      ["Can an iterator have a ref parameter?", "No (CS1623)."]
+      ["Can an iterator have a ref parameter?", "No — iterators cannot have ref or out parameters."]
     ],
     quiz: [
       { q: "`Naturals().Take(3)` with an endless Naturals…", opts: ["never finishes", "gives 1 2 3", "throws", "gives an empty sequence"], ans: 1, why: "Only three items are ever requested." },

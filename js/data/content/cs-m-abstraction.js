@@ -88,7 +88,7 @@ C["compsci:4.4.1.3"] = {
     ["What do the abstracted values become?","Parameters.","compsci:4.4.1.5:4"],
     ["What is a computational method?","A sequence of operations that achieves a result — what a procedure encapsulates.","compsci:4.4.1.5:14"],
     ["Two procedures, one function?","SumTo by loop and by formula compute the same mapping.","compsci:4.4.1.6:4"],
-    ["Link to functional programming?","A function is a mapping from a domain to a co-domain (4.12.1.1).","compsci:4.4.1.6:7"],
+    ["How does abstraction in functions link to functional programming?","A function is a mapping from a domain to a co-domain (4.12.1.1).","compsci:4.4.1.6:7"],
     ["How does a caller use a functionally abstracted component?","By what it returns for given inputs — without knowing or caring how.","compsci:4.4.1.6:9"],
     ["What is meant by a function's 'signature'?","Its name, parameter types and return type — the visible part after functional abstraction.","compsci:4.4.1.6:15"],
     ["What is data abstraction?","Hiding how data are represented, allowing new data objects to be built from previously defined types.","compsci:4.4.1.7:0"],

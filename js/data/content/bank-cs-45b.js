@@ -158,7 +158,7 @@ X("compsci:4.5.6.9", {
     ["Define lossy compression.", "Compression that permanently discards some (less important) data, so the original cannot be recovered.", 12],
     ["RLE the row: B B G G G R R R R W.", "(B, 2) (G, 3) (R, 4) (W, 1).", 14],
     ["Why can RLE increase file size?", "Each run needs two values; if runs are mostly length 1 (varied colours) the counts add more than they save.", 15],
-    ["Describe dictionary-based compression.", "Build a dictionary mapping recurring substrings/words to short tokens; replace each occurrence in the text with its token; store the dictionary with the data.", 16],
+    ["How does dictionary-based compression encode recurring substrings?", "Build a dictionary mapping recurring substrings/words to short tokens; replace each occurrence in the text with its token; store the dictionary with the data.", 16],
     ["Why suit RLE to images and dictionaries to text?", "Images often have adjacent pixels of the same colour; text repeats words spread throughout rather than adjacent identical characters.", 18],
     ["Give one problem with lossy compression of audio.", "The original cannot be recovered — quality is reduced and later editing is limited.", 19]
   ],
@@ -200,7 +200,7 @@ X("compsci:4.5.6.10", {
     ["Encrypt `HELLO` with a Caesar shift of 3.", "KHOOR.", 12],
     ["Why is a Caesar cipher easy to crack?", "Only 25 keys to try, and letter frequencies of the ciphertext match those of the plaintext (frequency analysis).", 13],
     ["Why is a general substitution cipher harder to crack than Caesar?", "There are 26! possible keys and no pattern — learning one letter's replacement reveals nothing about the others.", 14],
-    ["Describe the Vernam cipher.", "Convert plaintext and a random key of equal length to binary; XOR them bit by bit; the result is the ciphertext; XOR with the key again recovers the plaintext.", 15],
+    ["How does the Vernam cipher encrypt plaintext?", "Convert plaintext and a random key of equal length to binary; XOR them bit by bit; the result is the ciphertext; XOR with the key again recovers the plaintext.", 15],
     ["Conditions for the Vernam cipher to be perfectly secure?", "The key is truly random, at least as long as the plaintext, used only once, and kept secret.", 16],
     ["Symmetric vs asymmetric encryption?", "Symmetric: the same key encrypts and decrypts. Asymmetric: a pair of different but related keys — one encrypts, the other decrypts.", 18],
     ["What is the key exchange problem?", "With symmetric encryption the key must be passed to the receiver securely, without interception.", 19],

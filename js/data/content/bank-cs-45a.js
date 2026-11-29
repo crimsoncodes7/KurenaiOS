@@ -101,8 +101,8 @@ X("compsci:4.5.4.4", {
   ],
   flashcards: [
     ["In AQA floating point, where is the binary point?", "Immediately after the first (sign) bit of the mantissa; value = mantissa × 2^exponent, both two's complement.", 10],
-    ["Advantages of floating point over fixed point?", "Greater range in the same number of bits; can represent numbers much closer to zero and much larger.", 18],
-    ["Advantages of fixed point over floating point?", "Faster/simpler arithmetic; some numbers represented more precisely; constant (guaranteed) absolute precision.", 19]
+    ["Give two advantages of floating-point over fixed-point representation.", "Greater range in the same number of bits; can represent numbers much closer to zero and much larger.", 18],
+    ["Give two advantages of fixed-point over floating-point representation.", "Faster/simpler arithmetic; some numbers represented more precisely; constant (guaranteed) absolute precision.", 19]
   ],
   quiz: [
     { q: "Which mantissa is normalised?", opts: ["00110000", "01100000", "11100000", "00000000"], ans: 1, why: "Starts 01 (positive) — 10 would be negative normalised." },
