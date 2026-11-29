@@ -119,7 +119,8 @@
         /* esc() ran already, so undo it on the href before validating */
         var href = safeHref(h.replace(/&amp;/g, "&").replace(/&quot;/g, '"'));
         return href ? '<a href="' + esc(href) + '" target="_blank" rel="noopener">' + t + "</a>" : m;
-      });
+      })
+      .replace(/([.?!:;,\s])\s*((?:<strong>)?\((?:[a-h]|i{1,3}|iv|vi{0,3})\)(?:<\/strong>)?)(?=\s)/g, '$1<span class="k-subpart-br" aria-hidden="true"></span>$2');
     return out.replace(/\u0003(\d+)\u0004/g, function (_, i) { return esc(math[+i]); })
       .replace(/\u0005(\d+)\u0006/g, function (_, i) { return "<code>" + esc(codes[+i]) + "</code>"; });
   }
@@ -438,14 +439,14 @@
           '<figcaption class="k-n-worked-head"><span class="k-chip" data-tone="teal">' + esc(tagLabel) + "</span>" +
           (w.title ? '<span class="k-n-worked-title">' + inline(w.title) + "</span>" : "") +
           (w.src ? '<span class="k-n-worked-src">' + inline(w.src) + "</span>" : "") + "</figcaption>" +
-          (w.q ? '<div class="k-n-wrow"><span class="k-n-wlabel">Given</span><div class="k-n-wbody">' + renderBlocks(typeof w.q === "string" ? [w.q] : w.q) +
+          (w.q ? '<div class="k-n-wrow"><span class="k-n-wlabel">Given</span><div class="k-n-wbody">' + (typeof w.q === "string" ? rich(w.q) : renderBlocks(w.q)) +
             /* the question's own figure (5.19, 43a): a graph, a diagram, a table */
             (w.fig && window.KOS.figures ? KOS.figures.render(w.fig) : "") + "</div></div>" : "") +
           '<ol class="k-n-wsteps">' + (w.steps || []).map(function (st, i) {
             if (typeof st === "string") st = { m: st };
             return '<li class="k-n-wrow"><span class="k-n-wlabel">Step ' + (i + 1) + '</span><div class="k-n-wbody">' +
               (st.h ? '<div class="k-n-wh">' + inline(st.h) + "</div>" : "") +
-              (st.m != null ? '<div class="k-n-wm">' + para(st.m) + "</div>" : "") +
+              (st.m != null ? '<div class="k-n-wm">' + rich(st.m) + "</div>" : "") +
               (st.fig && window.KOS.figures ? KOS.figures.render(st.fig) : "") +
               (st.n ? '<div class="k-n-wn">' + inline(aqaWords(st.n)) + "</div>" : "") + "</div>" +
               (st.mk ? '<span class="k-n-wmk" title="Mark">' + esc(st.mk) + "</span>" : "") + "</li>";
@@ -662,7 +663,8 @@
         /* a mark-scheme bullet keeps fenced code / tables intact; plain prose
            collapses single line wraps and converts display fractions */
         var raw = String(st.m || "").replace(/\\dfrac/g, "\\frac").replace(/\\displaystyle\s*/g, "");
-        var body = isBlockText(raw) ? raw : raw.replace(/\n+/g, "; ");
+        var hasSubparts = /(?:^|\n)\s*(?:\*\*)?\((?:[a-h]|i{1,3}|iv|vi{0,3})\)/.test(raw);
+        var body = isBlockText(raw) || hasSubparts ? raw : raw.replace(/\n+/g, "; ");
         var line = (st.h ? "**" + st.h + "** " : "") + body;
         if (st.mk) line += (isBlockText(raw) ? "\n[" : " [") + st.mk + "]";
         return line;

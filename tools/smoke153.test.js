@@ -130,7 +130,7 @@ step("F · figures on worked examples, exam items, quiz, Companion", () => {
   host.remove();
   const item = K.content.examFromWorked([w], "Edexcel")[0];
   assert(item.fig && item.try, "the exam item keeps the figure and the part");
-  const quiz = fs.readFileSync(path.join(ROOT, "js/engines/quiz.js"), "utf8");
+  const quiz = fs.readFileSync(path.join(ROOT, "js/engines/quiz.js"), "utf8") + "\n" + fs.readFileSync(path.join(ROOT, "js/engines/quiz-extra.js"), "utf8");
   assert(/item\.fig \? el\("div", \{ class: "k-prose k-qz-fig"/.test(quiz) && /if \(it\.fig\)/.test(quiz) && /if \(it\.try\)/.test(quiz), "quiz and exam cards draw them");
   const deep = fs.readFileSync(path.join(ROOT, "js/modules/examdeep.js"), "utf8");
   assert(/v\.fig \?/.test(deep) && /v\.try \?/.test(deep) && /s\.fig && KOS\.figures/.test(deep), "the Companion's variations and steps draw them");
