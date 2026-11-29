@@ -204,7 +204,7 @@ C["maths:S5.1"] = {
       steps: [
         { h: "(c) \"A correlation\" — no direction", m: "$H_0: \\rho = 0$, $\\; H_1: \\rho \\ne 0$", mk: "B1" },
         { h: "Two-tailed 5%: the 2.5% column", m: "$n = 30$: critical values $\\pm 0.3610$", mk: "M1" },
-        { m: "$-0.377 < -0.3610$: significant. There is evidence of a correlation between sunshine and humidity.", mk: "A1", fig: rFig(-0.361, 0.361, -0.377, "Two-tailed, $n = 30$: both tails beyond $\pm 0.3610$; $r = -0.377$ is just inside the lower one.") },
+        { m: "$-0.377 < -0.3610$: significant. There is evidence of a correlation between sunshine and humidity.", mk: "A1", fig: rFig(-0.361, 0.361, -0.377, "Two-tailed, $n = 30$: both tails beyond $\\pm 0.3610$; $r = -0.377$ is just inside the lower one.") },
         { h: "(d)", m: "97% is very high humidity, and the correlation is negative, so expect **fewer** hours of sunshine than average for Heathrow.", mk: "B1" }
       ], result: "(c) significant (d) lower than average sunshine" } },
     { worked: { tag: "exam", title: "Testing with a given p-value", src: "A-level June 2025 · P3 Q4(e) · 2 marks",
@@ -225,7 +225,7 @@ C["maths:S5.1"] = {
       steps: [
         { h: "Hypotheses", m: "$H_0: \\rho = 0$, $\\; H_1: \\rho < 0$", mk: "B1" },
         { h: "Critical value", m: "$n = 8$, 5% one-tail: $-0.6215$", mk: "M1" },
-        { m: "$-0.915 < -0.6215$: significant — evidence of negative correlation between sales and temperature.", mk: "A1", fig: rFig(-0.6215, null, -0.915, "$n = 8$ needs $r \le -0.6215$; $-0.915$ is well beyond it.") }
+        { m: "$-0.915 < -0.6215$: significant — evidence of negative correlation between sales and temperature.", mk: "A1", fig: rFig(-0.6215, null, -0.915, "$n = 8$ needs $r \\le -0.6215$; $-0.915$ is well beyond it.") }
       ], result: "Significant: evidence of negative correlation" } },
     { worked: { tag: "exam", title: "A 10% test for positive correlation from seven places", src: "A-level Specimen · P3 Q2(b) · 3 marks",
       q: "For the 7 northern-hemisphere places in the large data set, the PMCC between the July mean temperature and mean rainfall is $r = 0.658$. Stating your hypotheses, test at the 10% level whether the population correlation coefficient is greater than zero.",

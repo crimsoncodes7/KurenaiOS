@@ -534,7 +534,7 @@ C["maths:S3.2"] = {
   ],
   flashcards: [
     ["State the conditional probability formula.", "$P(A \\mid B) = \\frac{P(A \\cap B)}{P(B)}$."],
-    ["Multiplication rule from it?", "$P(A \\cap B) = P(B)P(A \\mid B) = P(A)P(B \\mid A)$."],
+    ["State the general multiplication rule derived from conditional probability.", "$P(A \\cap B) = P(B)P(A \\mid B) = P(A)P(B \\mid A)$."],
     ["In $P(A \\mid B')$, the denominator is…", "$P(B') = 1 - P(B)$."],
     ["What are the two rules for using a tree diagram?", "Multiply along paths; add the paths that make the event."],
     ["At least one — fastest route?", "$1 - P(\\text{none})$."],
