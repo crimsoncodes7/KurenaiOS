@@ -15,7 +15,25 @@ the service-worker version). Git holds the rest.
   `5bece3e`). `ai-chat` is deployed as version 6 (images for Gemini, 26 October 2026); the
   `kos_reports` migration `20261012000001` is applied; so is `kos_money`
   (`20261019000001`, 19 October 2026), live since the Money and Goals release.
-- Latest release: sw `kos-qol-5` (27 November 2026, `release/kos-qol-5`
+- Latest release: sw `kos-qol-6` (29 November 2026, `release/kos-qol-6`
+  into main; immutable URL IMMUTABLE_URL): mock-revision polish and the
+  Carbon-verified fixes. Neon's `neon/mock-study-polish-1` (user-authorised,
+  T1–T9b): the exam-question engine and the quiz's score screen moved to the
+  lazy `quiz-extra` bundle (boot 5.12 MB, invariant 168); "See your score →"
+  opens a full summary (score, best, every miss with its explanation, Log
+  mistake, Retry / Retry missed / Shuffle / Review); flashcard spacing and a
+  "New only (N)" filter; sub-part line breaks and rich worked examples; 172
+  several-step Maths cards moved to their topic's exam questions with their
+  schedules, 12 CS/Maths cards removed and 19 Code error-code cards replaced
+  in place, every other schedule key unchanged (checked against `0c93408a`:
+  no shift, no duplicate); keyboard Next in Due's questions, Notes paging
+  with [ and ], Exams › Questions logging in place. With them
+  `fix/2026-12-small` (GO-28, ST-47/EX-57/AP-22, CARBON-1-1, MI-91) and two
+  Carbon P1s: CARBON-1-3, a card's schedule (`srs`, Code's cards) merges
+  whole by the later review; CARBON-SWEEP2-5, the personal deck loads the
+  answer pad and Write falls back to Think without it. Gate 184 (smoke202
+  H). No server change.
+- Previous release: sw `kos-qol-5` (27 November 2026, `release/kos-qol-5`
   into main `b115a85a`; immutable https://7a10f634.kurenai-os.pages.dev):
   the December audit's Batch 1 hotfixes, verified by Gemini 4 Carbon.
   SY-38 (P0) and DI-33: a pull or another tab that re-keys a record an
@@ -27,7 +45,7 @@ the service-worker version). Git holds the rest.
   templates, so the curriculum's stand-ins exist from the first moment and
   due counts are right at boot, under Save-Data too (invariant 168;
   smoke142 A). Gate 183. No server change.
-- Previous release: sw `kos-qol-4` (26 November 2026, `integrate/qol-6`
+- Before it: sw `kos-qol-4` (26 November 2026, `integrate/qol-6`
   into main `51befd87`; immutable https://6e0fa0f7.kurenai-os.pages.dev):
   Neon's four branches, user-authorised, merged and reviewed together.
   The Study clean-up (`KOS.content.rich` for cards, quizzes and mark
