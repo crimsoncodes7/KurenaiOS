@@ -338,7 +338,7 @@ step("F · opening a lesson shows Loading…, fetches only its subject, then dra
   await app.settle(); await app.settle();
   assert(!waiting(app), "the wait is over");
   eq(redrawAtDraw, false, "the page's first draw is a first draw, not a redraw");
-  eq(app.lazy.loaded.slice().sort(), B["content-maths"].concat(B.labs, B.intel, B["page-topic"], B["ink-ui"]).sort(), "only Maths, the labs, the examiner's notes, the topic page and the ink layer were fetched (1F)");
+  eq(app.lazy.loaded.slice().sort(), B["content-maths"].concat(B.labs, B.intel, B["page-topic"], B["ink-ui"], B["quiz-extra"]).sort(), "only Maths, the labs, the examiner's notes, the topic page, the ink layer and quiz-extra were fetched (1F)");
   eq(app.lazy.misses, [], "nothing read early");
   const h1 = app.document.querySelector("#main h1");
   assert(h1 && h1.textContent.trim(), "the lesson has its title");

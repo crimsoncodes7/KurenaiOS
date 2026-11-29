@@ -336,7 +336,7 @@
   }
   var CODE = ["content-code"];
   /* the reworked pages and their engine ride their own bundle (design 45–47) */
-  var EXAMS = ["exam-index", "exams-deep", "exams-pages", "labs", "ink-ui"];
+  var EXAMS = ["exam-index", "exams-deep", "exams-pages", "labs", "ink-ui", "quiz-extra"];
   /* the bundles holding the words of the cards a review page shows: the
      ones due and the ones set aside, by the subject each belongs to */
   function reviewBundles(arg) {
@@ -370,8 +370,8 @@
     },
     tracker: function () { return ["exam-index", "exams-pages", "ink-ui"]; },
     /* a card's Write mode and a written answer are the answer pad (ink-ui, 1F) */
-    review: function (arg) { return reviewBundles(arg).concat(["ink-ui"]); },
-    due: function (arg) { return reviewBundles(arg).concat(["ink-ui"]); },
+    review: function (arg) { return reviewBundles(arg).concat(arg && arg.run === "questions" ? ["ink-ui", "quiz-extra"] : ["ink-ui"]); },
+    due: function (arg) { return reviewBundles(arg).concat(arg && arg.run === "questions" ? ["ink-ui", "quiz-extra"] : ["ink-ui"]); },
     cardstats: function (arg) { return reviewBundles(arg).concat(["page-cardstats"]); }
   };
   /* W8 (AP-01 stage 2): PAGE MODULES on first use. A page whose module
@@ -380,7 +380,7 @@
      space's bundle too. Until the bundle is in, KOS.views.<view> is a
      stand-in (below), so a route to it is valid from the first moment. */
   var PAGES = {
-    money: ["page-money"], governor: ["page-governor", "page-achievements"], code: ["page-code"],
+    money: ["page-money"], governor: ["page-governor", "page-achievements"], code: ["page-code", "quiz-extra"],
     mind: ["page-mind", "ink-ui"], japanese: ["page-ja"], help: ["page-help"],
     /* the share card and export (reportshare.js) serve Reports and the
        Shrine's poster only: page-share comes with both */
@@ -396,7 +396,7 @@
     /* the Labs page (1F, 20 Nov 2026: the labs left boot) */
     sims: ["labs"],
     /* the topic page (topic.js, editor.js, inktab.js: 1F) */
-    ref: ["page-topic", "ink-ui"],
+    ref: ["page-topic", "ink-ui", "quiz-extra"],
     /* the exams hub and the tracker (1F: their modules joined exams-pages) */
     exams: ["exams-pages", "ink-ui"], tracker: ["exams-pages", "ink-ui"],
     /* the Assistant's page and the tools it shows (1F; the drawer stays at boot) */
