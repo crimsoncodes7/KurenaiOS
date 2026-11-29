@@ -267,7 +267,7 @@ background-size: calc(var(--ink-square) * 2) calc(var(--ink-square) * 2), calc(v
 /* the flashcard's answer modes (30o) */
 .k-fc-modes { display: flex; justify-content: center; }
 .k-fc-modes:empty { display: none; }
-.k-fc-answer { inline-size: 100%; max-inline-size: var(--ink-strip-max); margin-inline: auto; display: flex; flex-direction: column; gap: var(--sp-8); }
+.k-fc-answer { inline-size: 100%; max-inline-size: var(--ink-strip-max); margin-inline: auto; margin-block-start: var(--sp-20); display: flex; flex-direction: column; gap: var(--sp-8); }
 .k-fc-answer[hidden] { display: none; }
 .k-fc-answer-foot { display: flex; justify-content: flex-end; }
 .k-fc-typed { inline-size: 100%; }
