@@ -479,7 +479,12 @@ Read this file before editing or testing anything in its domain.
     picture), Japanese's writing square, voices and topic page (`page-ja`),
     Code's and Mind's topic modules (`page-code`, `page-mind`; a topic
     page of Japanese, Code, Mind or Creatives loads its space's bundle),
-    Reminders (`page-reminders`; the one tick and the alert ticker stay)
+    Reminders (`page-reminders`; the one tick and the alert ticker stay),
+    the exam-question engine and the quiz's score screen (`quiz-extra`:
+    `KOS.quiz.mountExam`, `splitPoints`, `weightOf` and `_renderSummary`;
+    `quiz.js` keeps the MCQ engine, a `mountExam` stand-in that waits for
+    the bundle and a plain score until it is in; the topic page, Code, the
+    exams pages and Due's questions run load it)
     and the Badge Wall (`page-achievements`, which the Governor's page loads
     too; the medal, the earned toasts and the Wall card stay). A boot part
     keeps every TICKER, LISTENER and REGISTRATION its module had at load (a

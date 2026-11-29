@@ -9,6 +9,7 @@
      E · T5: Sub-part line breaks (.k-subpart-br), worked-example rich(), & examFromWorked newline preservation
      F · T6+T7: Moved Maths cards (250), zero broken LaTeX, zero Code/CS error-code trivia, zero odd-$, & zero SRS key shift
      G · T8: Friction P2–P5 (Due keyboard next, Exams › Questions in-place log, Topic onLog, Notes [ / ] paging)
+     H · kos-qol-6: a card's schedule merges whole (CARBON-1-3); the personal deck's Write needs the pad (CARBON-SWEEP2-5)
 
    Run: node tools/smoke202.test.js */
 "use strict";
@@ -274,6 +275,42 @@ step("G · T8: Due keyboard next, Exams › Questions in-place log, Topic onLog,
   click(q("[data-ui~='quiz.log']", cardBefore));
   await app.settle();
   assert(q("[data-ui~='exams.q-card']") === cardBefore, "Logging self-mark updates in place without full rerender");
+  eq(app.errors, [], "no errors");
+});
+
+/* ---------------- H · kos-qol-6: CARBON-1-3 and CARBON-SWEEP2-5 ---------------- */
+step("H · a card's schedule merges whole (CARBON-1-3); the personal deck's Write needs the pad (CARBON-SWEEP2-5)", async () => {
+  const M = K.cloudmerge;
+  const card = (s, d, due, last) => ({ s, d, due, last, ivl: 3, reps: 2, lapses: 0 });
+  const key = "compsci:4.1.1.7:10";
+  /* a Mac review and an iPad review of one card: the later review wins WHOLE,
+     never the Mac's stability with the iPad's due */
+  const base = { srs: { [key]: card(2, 5, "2026-11-30", "2026-11-27") }, code: { cards: { "u1-swap": card(2, 5, "2026-11-30", "2026-11-27") } } };
+  const mac = { srs: { [key]: card(4.1, 5.2, "2026-12-03", "2026-11-28") }, code: { cards: { "u1-swap": card(4.1, 5.2, "2026-12-03", "2026-11-28") } } };
+  const ipad = { srs: { [key]: Object.assign(card(1.2, 6.8, "2026-12-01", "2026-11-29"), { lapses: 1 }) },
+    code: { cards: { "u1-swap": Object.assign(card(1.2, 6.8, "2026-12-01", "2026-11-29"), { lapses: 1 }) } } };
+  const a = M.merge(base, mac, ipad).doc, b = M.merge(base, ipad, mac).doc;
+  eq(a.srs[key], ipad.srs[key], "the later review wins the whole flashcard schedule");
+  eq(b.srs[key], ipad.srs[key], "whichever side is local");
+  eq(a.code.cards["u1-swap"], ipad.code.cards["u1-swap"], "a Code card's schedule merges whole too");
+  /* one side only moved: still taken as it is */
+  eq(M.merge(base, mac, base).doc.srs[key], mac.srs[key], "an unchanged remote leaves the local review");
+
+  /* the personal deck asks for the answer pad, and Write without it falls back to Think */
+  const lz = await boot({ lazy: true, clock: "2026-11-29T00:00:00" });
+  assert(lz.window.KOS.lazy.needsFor("personaldeck").indexOf("ink-ui") >= 0, "on a lazy boot the personal deck asks for ink-ui");
+  lz.window.close();
+  const pad = K.inkPad;
+  K.store.state.ui.fcMode = "write";
+  try {
+    K.inkPad = undefined;
+    const h = doc.createElement("div"); doc.body.appendChild(h);
+    K.flashcards.mount(h, "compsci", "4.4.2.1");
+    await app.settle();
+    assert(!q("[data-ui~='pad']", h), "no pad mounted without ink-ui");
+    assert(q("[data-ui~='fc.typed']", h) === null && q("[data-ui~='fc.show']", h) === null, "Think: no answer box");
+    h.remove();
+  } finally { K.inkPad = pad; K.store.state.ui.fcMode = "think"; }
   eq(app.errors, [], "no errors");
 });
 

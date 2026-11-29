@@ -138,7 +138,11 @@
   /* a Mind concept card (state.mind.cards["<concept>:<i>"], roadmap 5.9) is the same: one FSRS
      memory, merged whole by the later review. A position's versions are a keyed map, so two
      devices' revisions both survive (invariant 138). */
-  var FACET_PATH = /^(japanese\.facets|mind\.cards)\.[^.]+$/;
+  /* CARBON-1-3: a flashcard's or a question's schedule (state.srs[key]; a key
+     holds dots, "compsci:4.1.1.7:10") and a Code card's (state.code.cards[id])
+     are the same one FSRS memory: field by field, a Mac review and an iPad
+     review mixed one card's stability with the other's due (invariant 111). */
+  var FACET_PATH = /^(?:(?:japanese\.facets|mind\.cards|code\.cards)\.[^.]+|srs\..+)$/;
   /* an earned badge (state.achievements.earned[id], roadmap 5.16) and a month
      of the ledger's rollup (state.achievements.months[m]) only ever go UP
      (invariant 162): merged field by field, numbers by the larger — times

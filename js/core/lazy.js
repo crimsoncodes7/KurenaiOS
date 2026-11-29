@@ -372,7 +372,9 @@
     /* a card's Write mode and a written answer are the answer pad (ink-ui, 1F) */
     review: function (arg) { return reviewBundles(arg).concat(arg && arg.run === "questions" ? ["ink-ui", "quiz-extra"] : ["ink-ui"]); },
     due: function (arg) { return reviewBundles(arg).concat(arg && arg.run === "questions" ? ["ink-ui", "quiz-extra"] : ["ink-ui"]); },
-    cardstats: function (arg) { return reviewBundles(arg).concat(["page-cardstats"]); }
+    cardstats: function (arg) { return reviewBundles(arg).concat(["page-cardstats"]); },
+    /* CARBON-SWEEP2-5: the personal deck's Write mode is the answer pad */
+    personaldeck: function () { return ["ink-ui"]; }
   };
   /* W8 (AP-01 stage 2): PAGE MODULES on first use. A page whose module
      (and the modules only it uses) rides its own bundle names it here; a

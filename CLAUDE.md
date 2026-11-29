@@ -24,7 +24,7 @@ chronological diary here.
   [`docs/RELEASES.md`](docs/RELEASES.md), newest first; a new release adds
   its entry there and changes only this line and the next here.
 - Service-worker version: `kos-qol-5`
-- Required smoke gate: 183 / 183 suites (`""`, 2–156, 160–164 and 180–201) — `npm test`;
+- Required smoke gate: 184 / 184 suites (`""`, 2–156, 160–164 and 180–202) — `npm test`;
   what each suite holds: [`docs/SMOKE.md`](docs/SMOKE.md). New suites on this
   account are numbered from 180 (see `docs/HANDOFF.md`).
 - Backend as deployed (20 November 2026, the server-function clean-ups

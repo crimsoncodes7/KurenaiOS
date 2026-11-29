@@ -251,6 +251,9 @@
     var FC_MODES = [["type", "Type"], ["write", "Write"], ["think", "Think"]];
     var ui = KOS.store.state.ui;
     var mode = FC_MODES.some(function (m) { return m[0] === ui.fcMode; }) ? ui.fcMode : "think";
+    /* CARBON-SWEEP2-5: Write is the answer pad (ink-ui); a page that drew
+       before it loaded falls back to Think instead of failing on mount */
+    if (mode === "write" && !KOS.inkPad) mode = "think";
     var modeRow = el("div", { class: "k-fc-modes", "data-ui": "fc.modes" });
     var answerBox = el("div", { class: "k-fc-answer", "data-ui": "fc.answer" });
     var pad = null, typed = null, showBtn = null;
