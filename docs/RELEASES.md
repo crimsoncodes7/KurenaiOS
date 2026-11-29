@@ -16,7 +16,7 @@ the service-worker version). Git holds the rest.
   `kos_reports` migration `20261012000001` is applied; so is `kos_money`
   (`20261019000001`, 19 October 2026), live since the Money and Goals release.
 - Latest release: sw `kos-qol-6` (29 November 2026, `release/kos-qol-6`
-  into main; immutable URL IMMUTABLE_URL): mock-revision polish and the
+  into main `548c81d7`; immutable https://de7f005c.kurenai-os.pages.dev): mock-revision polish and the
   Carbon-verified fixes. Neon's `neon/mock-study-polish-1` (user-authorised,
   T1–T9b): the exam-question engine and the quiz's score screen moved to the
   lazy `quiz-extra` bundle (boot 5.12 MB, invariant 168); "See your score →"
