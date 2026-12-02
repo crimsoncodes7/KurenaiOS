@@ -1,0 +1,303 @@
+{
+ "area": "content-maths",
+ "summary": "content-maths on kos-qol-6 (slot 2, dense/sample/empty). Correctness: the seven Phase 1 deep leaves (8.4, 8.1, 6.1, 6.2, 4.3, 7.2, 8.6) recomputed in full with no error; all 250 moved cards read and their values checked; ~300 numeric Pure quiz keys recomputed (3 wrong, CM-34); 67 binomial values beside a B(n, p) in Statistics recomputed (one wrong test, twice, CM-32); Statistics normal and Mechanics moved-card values recomputed. Rendering: every Maths leaf's notes pages, cards, quiz and exam items rendered and scanned: 0 KaTeX errors, 0 raw $, 0 raw macros, 0 fences, 0 control characters; 4 raw pipe tables + 1 raw list in exam stems (CM-29); 23 sub-part breaks inside sentences (CM-30). The P1: no worked past-paper card becomes an Exam question on a real (lazy) boot — 593 Maths questions missing (CM-31, the Maths half of CC-29).",
+ "coverage": {
+  "routes": [
+   "#/ref/maths/<ref> for all 89 leaves (scripted render of every notes page, worked example, flashcard, quiz and exam item)",
+   "#/ref/maths/8.6, 8.4, 4.1, S2.1, 7.2, M7.3 by hand"
+  ],
+  "tabs": [
+   "Specification",
+   "Notes (pages, worked, Total row, figures, tables)",
+   "Flashcards",
+   "Quiz",
+   "Exam questions (reveal, tick, needs-M toast, log, schedule)"
+  ],
+  "sizes": [
+   "mac",
+   "ipadl",
+   "ipad",
+   "iphone",
+   "split",
+   "slide (8.6 notes worked + every tab at all six)",
+   "deep-leaf overflow scan at iphone and ipad"
+  ],
+  "accounts": [
+   "dense (mine)",
+   "sample (7.2 quiz/exam, mac+iphone)",
+   "empty (7.2 quiz/exam, mac+iphone)"
+  ],
+  "phase1": {
+   "bk:content-maths#1": "8.4, 8.1, 6.1, 6.2, 4.3, 7.2, 8.6 read and recomputed: no mathematical error",
+   "content-maths#2": "Total row: 612 shown; 0 mismatches with src marks on 599; 4 with non-Edexcel codes (M1dd, ddM1, M1d) show none by design",
+   "content-maths#4": "step label above the working at iphone/split/slide, beside it at mac/ipad",
+   "neon/study-cleanup-1": "Statistics ctx tables (CM-29); duplicates: card_lint 0; S3.2[1] reads well",
+   "kos-qol-6 T6": "250 moved: render, mark exactly, schedule copies to e:<topic>:c<pos> and comes back due (migr.js); wording CM-33; S5.2 card CM-32",
+   "kos-qol-6 T5": "sub-part breaks CM-30; worked via rich(): 0 raw fences/pipes in notes",
+   "kos-qol-6 LaTeX": "raw-source scan of every Maths file: 0 single-backslash letter escapes"
+  },
+  "carbon": {
+   "CARBON-3-pre-1": "confirmed fixed for Maths (0 raw fences/pipe tables/lists in notes worked stems and steps)",
+   "CARBON-3-pre-2": "confirmed fixed (raw-source scan 0; rendered 0 control chars, 0 bare macros, 0 KaTeX errors)",
+   "CARBON-3-pre-3": "does not reproduce for Maths: 0 of 599 worked totals disagree with [N marks]"
+  },
+  "tools": "fill_check OK; card_lint 0 flagged; gen_moved_cards --check current (250); smoke50, smoke155, smoke202 pass",
+  "notCovered": [
+   "Save-Data: the headless override of navigator.connection.saveData did not take, so loading under Save-Data was not exercised (cold reload straight onto #/ref/maths/8.4 and S2.1 worked, 0 misses)",
+   "the copy account (the lead's pass)",
+   "Mechanics and Statistics notes read only by sample (all rendered by script)",
+   "the Maths labs/generators (CM-16/22/23) not re-run",
+   "practice papers built from Maths items (EX area) — only noted under CM-29/CM-31"
+  ]
+ },
+ "findings": [
+  {
+   "id": "CM-29",
+   "severity": "P2",
+   "category": "content",
+   "title": "Five Statistics exam questions print their data table or list as raw Markdown on Exam questions: the frequency table needed to answer reads '| Time | 0 ≤ t < 5 | … | --- | --- | …' on one line",
+   "detail": "Topic › Exam questions on maths:S2.1 Q2 and Q4 and maths:S2.3 Q1 and Q4 (grouped-frequency tables) and maths:S5.1 Q2 (Julie's two-line working as a bullet list). Their `ctx` (the stem above the parts) is a multi-line Markdown string — a pipe table or a list — but the exam card renders ctx through inline() inside a <p>, so the newlines collapse and every pipe, '---' divider and '-' bullet prints as text (measured over every Maths exam item: 4 items with a literal '| --- |' and one with ' - H₀ … - P(X = 8)' run together; 0 KaTeX errors, so a .katex-error count does not see it). The table is the data the question asks you to draw a histogram from or estimate with. Reproduced twice at mac on the dense account (#/ref/maths/S2.1 › Exam questions › Q2). The same inline(ctx) is used by the practice-paper view (js/modules/exampaperview.js:245,404) and the Exam deep page (js/modules/examdeep.js:196,295), so the tables also break there when a paper draws these items (not reachable from the Pure-only December mock).",
+   "rootCause": "js/engines/quiz-extra.js:412 renders a string ctx as '<p>' + KOS.content.inline(it.ctx) + '</p>' (never rich()); Phase 1 f7ee006b (neon/study-cleanup-1, Maths Statistics pass) rewrote these ctx strings from inline 'a: 6, b: 14' runs into pipe tables / bullet lists (js/data/content/bank-maths-stats.js:96,107,206,223 and the S5.1 item).",
+   "evidence": "/Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/content-maths/exam-S21-q2-ctx-table-mac-mine.png; sweep /Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/content-maths/sweep-mine.json (exam.pipe = 4); eval: S2.1 exam[1,3], S2.3 exam[0,3], S5.1 exam[1] are the only Maths ctx strings holding a newline",
+   "fix": "Render a string ctx through KOS.content.rich() in a k-prose div at quiz-extra.js:412, and the same at exampaperview.js:245,404 and examdeep.js:196,295 — rich() already turns pipe tables and lists into blocks; no content change needed.",
+   "effort": "S",
+   "devices": [
+    "mac",
+    "ipadl",
+    "ipad",
+    "iphone",
+    "split",
+    "slide"
+   ],
+   "accounts": [
+    "dense",
+    "sample",
+    "empty"
+   ],
+   "phase1": "neon/study-cleanup-1 f7ee006b (Maths Statistics pass)",
+   "regressionOf": null,
+   "invariants": [
+    "25"
+   ]
+  },
+  {
+   "id": "CM-30",
+   "severity": "P3",
+   "category": "ui",
+   "title": "The sub-part line break fires inside sentences that only mention a part: 'exactly what part ⏎ (b) of the real question', 'the answer to ⏎ (a) is unlikely' — about 23 times in 13 Maths leaves (8 in 4.1)",
+   "detail": "kos-qol-6 T5 puts a block break before every '(a)'…'(h)', '(i)'…'(viii)' that follows a space or punctuation and precedes a space, so an exam stem's parts start on new lines. A sweep that rendered every Maths leaf's notes pages, worked examples, cards, quiz and exam items (1,673 breaks in all: 1,664 in notes, 9 in exam stems) found the rule right for stems and answer lists ('(a) k = 5/2 ⏎ (b) S∞ = 364.5') but wrong where prose refers back to a part: 4.1 (×8: 'exactly what part ⏎ (b) of the real question then asks', 'Using the answer to part ⏎ (a) and without…', 'why part ⏎ (a) asked for four terms', 'an error in ⏎ (a) need not cost', 'the method in ⏎ (b) is shown'; one of them also on the derived Exam question Q4), 5.6 ('the expression from ⏎ (a) — that is why ⏎ (a) was asked'), 5.8 ('(b) Use ⏎ (a) with θ = 2x', 'Substitute ⏎ (a) for 1 − cos 2x'), 5.1, 6.7, 7.1 ('the answers to ⏎ (a) and (b)'), 7.4, 7.6, 8.4, 9.4, 2.3, S4.2 (×2) and M6.1. Each break is display:block plus an 8px gap, so the sentence visibly splits mid-clause. Reproduced twice (4.1 notes page 3 at mac, dense account).",
+   "rootCause": "js/core/content.js:123 — inline()'s sub-part rule matches any '(letter)' after [.?!:;,\\s] and before whitespace; it cannot tell a part label from a reference to one ('part (b)', 'in (a)', 'to (a)').",
+   "evidence": "/Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/content-maths/notes41-p3-mac-mine.png; /Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/content-maths/sweep-mine.json (samples of kind subbrMid)",
+   "fix": "Skip the break when the word before the label is a referring word (part/parts, in, from, to, of, on, use/using, substitute, between, why, answer(s) to) or when the text after it continues the sentence (of, and, is, was, need, —); simplest: break only after sentence punctuation or at the start of the text, plus after a closing maths span (the answer-list case).",
+   "effort": "S",
+   "devices": [
+    "mac",
+    "ipadl",
+    "ipad",
+    "iphone",
+    "split",
+    "slide"
+   ],
+   "accounts": [
+    "dense",
+    "sample",
+    "empty"
+   ],
+   "phase1": "kos-qol-6 T5 (sub-part line breaks, .k-subpart-br)",
+   "regressionOf": null,
+   "invariants": []
+  },
+  {
+   "id": "CM-31",
+   "severity": "P1",
+   "category": "bug",
+   "title": "In the browser 593 Maths exam questions never appear: no worked past-paper card becomes an Exam question on a lazy boot, so every Maths leaf shows only its bank and moved-card items (533 of 1,126; 1.1 shows 14 of 44, 4.1 11 of 37)",
+   "detail": "Each Maths content file ends by turning its exam-tagged worked cards (the real past-paper questions with Edexcel M/A/B schemes, CM-14/CM-15/CM-21's subject) into the topic's self-marked Exam questions, but only for the keys it did not find already in KOS_CONTENT. On a real (lazy) boot js/data/lazy-index.js has already installed a stand-in under every Maths key, so the guard skips every key. Measured in slot 2 after KOS.lazy.need('content-maths'): for each of the 89 Maths leaves, KOS.content.examFromWorked(notes) yields 593 qualifying items and 0 of them are in the leaf's exam list; 88 leaves are short of lazy-index's own eager count (1,126 expected, 533 present: 283 bank + 250 moved cards). Every Pure leaf is affected, so the Pure-only December mock's topic practice, the Exam questions tab count (S2.1 shows 'Exam questions 4' beside 9 exam-style worked cards), Due's questions, the Exams hub's Companion/practice papers and readiness all read the shorter list. Tests load eagerly (no stand-ins), so smoke50/155/200 pass. Same root cause as CC-29 (CS and IT); this is the Maths half. Reproduced twice (fresh reset and the dense account). Not Phase 1: it dates from W2's lazy content (6b19b4bb, 15 Nov); November's CM-14/CM-15/CM-21 fixes are invisible in the browser because their items are gone. Second effect: the bank items' `oi` (the key a typed answer, its ink and its question history/schedule e:maths:<ref>:<oi> are stored under) starts at 0 in the browser but after the derived items in an eager boot, because the real file replaces the stand-in (losing its _examN) and nothing was derived first.",
+   "rootCause": "js/data/content/maths-pure-p1.js … maths-mech-m9.js, maths-stats-s1.js … s5.js: `var before = Object.keys(C);` at the top (e.g. maths-pure-p8.js:5) and `if (before.indexOf(k) >= 0 …) return;` in the derive loop (maths-pure-p8.js:907-909, and the same lines in every Maths file); js/core/lazy.js:213-221 install() puts a stub at every content key before the bundle runs, so `before` holds every key.",
+   "evidence": "/Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/content-maths/scripts/derived.js (qualifying 593, present 0, per leaf); eval of KOS_LAZY_INDEX.content e vs KOS_CONTENT[key].exam.length after load: maths 1,126 vs 533 (88 of 89 leaves short), compsci 981 vs 380, it 194 vs 102; /Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/content-maths/exam-S21-q2-ctx-table-mac-mine.png (tab 'Exam questions 4')",
+   "fix": "As CC-29: make the guard ignore stand-ins (`Object.keys(C).filter(k => !(KOS.lazy && KOS.lazy.isStub(C[k])))`) or derive only for the keys the file assigns, and add a smoke that boots lazy, loads content-maths and compares every key's exam count with the eager boot. Before shipping, migrate stored keys: questions answered since 16 Nov are recorded under the lazy positions (bank oi 0…n−1); once derived items return first, a derived item at place i takes key e:maths:<ref>:i and would inherit a bank item's history, schedule, typed answer and ink. Either give derived items their own qk (e.g. 'w<i>') so bank oi can stay as stored, or move each stored e:maths:<ref>:<oi> to the new oi in one consented repair.",
+   "effort": "M",
+   "devices": [
+    "mac",
+    "ipadl",
+    "ipad",
+    "iphone",
+    "split",
+    "slide"
+   ],
+   "accounts": [
+    "dense",
+    "sample",
+    "empty"
+   ],
+   "phase1": null,
+   "regressionOf": null,
+   "invariants": [
+    "168",
+    "130",
+    "111c",
+    "124"
+   ]
+  },
+  {
+   "id": "CM-32",
+   "severity": "P2",
+   "category": "content",
+   "title": "S5.2: the B(200, 0.015) two-tailed test is answered wrongly twice — the Exam question's scheme says P(X ≥ 7) = 1 − 0.9887 = 0.0113 and 'reject H₀' (truly 0.0324, do not reject), and the moved card gives the upper critical region as X ≥ 7 (it is X ≥ 8)",
+   "detail": "maths:S5.2 › Exam questions, 'Edexcel 2025 · P3 Q3' part (b): 7 defective in a sample of 200, H₁: p ≠ 0.015. The scheme's M1 is 'P(X ≥ 7) = 1 − 0.9887 = 0.0113', A1 '0.0113 < 0.025 so reject H₀', A1 'evidence that the proportion … is not 1.5%'. 0.9887 is P(X ≤ 7), so the line computes P(X ≥ 8) — the classic off-by-one the topic warns about — and the conclusion flips: P(X ≥ 7) = 1 − P(X ≤ 6) = 1 − 0.9676 = 0.0324 > 0.025, so H₀ is NOT rejected. A learner self-marking a correct answer would untick three of the four marks. The same slip is in the moved card (now an exam question, e:maths:S5.2:c…): 'B(200, 0.015), two-tailed 5%: critical region?' → 'upper X ≥ 7 (0.0113)'; the upper critical region is X ≥ 8 (P = 0.0113), P(X ≥ 7) = 0.0324. Checked by script (exact binomial sums) against every 'P(X ≤/≥ k) = value' beside a B(n, p) in the Statistics leaves: 67 values, these two the only errors. Not Phase 1 (9f4ca59d, Sept); missed in November.",
+   "rootCause": "js/data/content/bank-maths-stats.js:678 (part (b)'s ms) and :652 (the card's answer), both taking 1 − P(X ≤ 7) for P(X ≥ 7).",
+   "evidence": "/Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/content-maths/scripts/binchk.py; python: B(200,0.015) P(X≤6)=0.9676, P(X≤7)=0.9887, P(X≥7)=0.0324, P(X≥8)=0.0113; /Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/content-maths/moved-list.txt",
+   "fix": "bank-maths-stats.js:678: 'P(X ≥ 7) = 1 − P(X ≤ 6) = 1 − 0.9676 = 0.0324', 'A1: 0.0324 > 0.025 so do not reject H₀', 'A1: insufficient evidence that the proportion differs from 1.5%'; :652: 'upper X ≥ 8 (0.0113)'. (Or change the observed count to 8 to keep the original 'reject' story.)",
+   "effort": "S",
+   "devices": [
+    "mac",
+    "ipadl",
+    "ipad",
+    "iphone",
+    "split",
+    "slide"
+   ],
+   "accounts": [
+    "dense",
+    "sample",
+    "empty"
+   ],
+   "phase1": null,
+   "regressionOf": null,
+   "invariants": [
+    "25"
+   ]
+  },
+  {
+   "id": "CM-33",
+   "severity": "P2",
+   "category": "content",
+   "title": "About 20 of the 250 moved cards are flashcard prompts, not exam questions ('…what first step?', '— set-up?', '…how do you set it up?', '…gives…'), three ask you to estimate from a table that is not there, and one (4.2) is impossible as asked",
+   "detail": "kos-qol-6 T6 moved 250 several-step Maths cards to their topics' Exam questions with a generic scheme (M1 A correct method / A1 The correct answer / Answer). All 250 render (0 KaTeX errors) and mark exactly (sum of weights = marks), their arithmetic checked out on the sample read (all 250 answers read; the Statistics and Mechanics values recomputed), and a stored card schedule migrates to e:<topic>:c<pos> and comes back on Due. But read as exam questions: (1) prompts that only ask for a step — 2.1 'Solve 3^(x−2) × 4 = 2√2… what first step?', 5.7 '…first step?', 5.8 '…by contradiction, the key step?', 7.5 'Prove a normal meets the curve only at P: method?', 8.1 '…what do you get from each condition?', 8.3 '…how do you set it up?', 8.5 '…set-up?', 8.6 ×3 ('— the key step?', '— set-up?', 'after splitting it?'), 8.7 '— final form?', 9.4 '…how do you solve?', S4.1 '…how do you find m, n?', 2.3 '— where do you test?', and truncated stems 3.3 '…meets x² + y² = 66 where…', 8.2 '…= 4 gives…', 8.3 '…meets it again at…', 10.1 '…check.'; (2) no data: 9.4 'Estimate the integral with h = 0.5:', 9.4 'Estimate the distance from this speed table (h = 5 s):', 9.5 'Estimate the area of a lake from width measurements every 10 m:' — the ordinates appear only in the answer; (3) 4.2 'a₁ = 2, a_{n+1} = (a_n − 3)/(a_n − 2). Find a₂, a₃, a₄' — a₂ is −1/0, and the model answer changes the question to a₁ = 4; 4.2 'u₃ = u₁ … find k' rejects k = 0 though the stem never excludes it (k = 0 also gives u₃ = 1). Also 5.6 'Show cos 3A ≡ 4cos³A − 3cos A' stops one line short of the result, and 5.7 sin(2θ + 10°) = −0.6 gives θ = 156.5° (156.57° → 156.6°). Each is a 2-mark question whose only marks are 'a correct method' and 'the correct answer'.",
+   "rootCause": "js/data/moved-cards.js (tools/gen_moved_cards.mjs picks the cards by shape, not wording) and js/core/questions.js:246-256 (moveCards copies the card's front as q unchanged); the wording is the cards' own in js/data/content/maths-*.js and bank-maths-*.js.",
+   "evidence": "/Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/content-maths/moved-list.txt (all 250, question => answer); /Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/content-maths/scripts/schemes.js (887 parts exact); /Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/content-maths/scripts/migr.js (schedule copied, 1 due)",
+   "fix": "Rewrite the ~20 fronts as exam stems (an imperative with the data: 'Solve … for 0 ≤ θ < 360°', 'Find the exact value of …', the trapezium tables as a pipe table rendered by rich()), give 4.2 a₁ = 4 and 'k ≠ 0', finish 5.6's identity and round 5.7 to 156.6°; or take the step-prompts back out of KOS_MOVED_CARDS (they are recall cards) — a removed position's schedule key stays valid (invariant 87).",
+   "effort": "M",
+   "devices": [
+    "mac",
+    "ipadl",
+    "ipad",
+    "iphone",
+    "split",
+    "slide"
+   ],
+   "accounts": [
+    "dense",
+    "sample",
+    "empty"
+   ],
+   "phase1": "kos-qol-6 T6 (172 more cards moved; 250 in all)",
+   "regressionOf": null,
+   "invariants": [
+    "87",
+    "111c"
+   ]
+  },
+  {
+   "id": "CM-34",
+   "severity": "P2",
+   "category": "content",
+   "title": "Three Pure quiz items mark the wrong option right: 4.2 'sum of 50 terms of 2, 5, −1' keys 102 (its own working gives 103, not an option), 4.5 '2 × 1.05^(n−1) > 10' keys 35 (its working gives n = 34), 9.2 x₁ = e^(8/3.5 − 1) keys 3.61 (3.617 → 3.62)",
+   "detail": "Read every Pure quiz item with a number in it (about 300 of 586 lines in /Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/content-maths/quiz-pure.txt) and recomputed them. (1) maths:4.2 quiz Q3: options 96 / 102 / 98 / 100, ans 102, why '16 × 6 + 2 + 5' = 103 — 50 = 3·16 + 2, so the sum is 103 and no option is right; a student who works it out is told they are wrong. (2) maths:4.5 quiz Q6: options 33 / 34 / 35 / 32, ans 35, why 'n − 1 > ln5/ln1.05 = 32.99, so n − 1 = 33' — i.e. n = 34 (2 × 1.05³³ = 10.006 > 10; 2 × 1.05³² = 9.53). (3) maths:9.2 bank quiz (oi 7): options 3.55 / 3.60 / 3.61 / 3.72, ans 3.61, why 'e^1.2857 = 3.617' — 3.617 rounds to 3.62; 3.61 is a truncation. Every other numeric key checked held (the remaining ~300, and the 8.4/8.1/6.1/6.2/4.3/7.2/8.6 deep pages in full). Not Phase 1 (e9c63502 and 9f4ca59d, Sept).",
+   "rootCause": "js/data/content/maths-pure-p4.js:711 (4.2: ans 1 = '102'), js/data/content/maths-pure-p4.js:1059 (4.5: ans 2 = '35'), js/data/content/bank-maths-pure-c.js:648 (9.2: ans 2 = '3.61').",
+   "evidence": "/Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/content-maths/quiz-pure.txt; python: 16*6+2+5 = 103; log(5)/log(1.05) = 32.99, 2*1.05**33 = 10.006; exp(8/3.5-1) = 3.6173",
+   "fix": "4.2: make the options 96 / 103 / 98 / 100 with ans '103'; 4.5: ans 1 ('34'); 9.2: change the options to 3.55 / 3.60 / 3.62 / 3.72 with ans '3.62'. Keep each item's position so its question key (q:maths:<ref>:<id>) is unchanged.",
+   "effort": "S",
+   "devices": [
+    "mac",
+    "ipadl",
+    "ipad",
+    "iphone",
+    "split",
+    "slide"
+   ],
+   "accounts": [
+    "dense",
+    "sample",
+    "empty"
+   ],
+   "phase1": null,
+   "regressionOf": null,
+   "invariants": [
+    "111c"
+   ]
+  }
+ ],
+ "novRecheck": [
+  {
+   "id": "CM-01",
+   "verdict": "fixed",
+   "note": "M7.3 Specification tab reads clean spec wording and guidance with KaTeX (spec-M73-mac-mine.png)"
+  },
+  {
+   "id": "CM-02",
+   "verdict": "fixed",
+   "note": "authored keys still lean to A/B (532/356/38/2 of 928) but every attempt shuffles the options (quiz.js:106-117)"
+  },
+  {
+   "id": "CM-14",
+   "verdict": "not reproducible",
+   "note": "the worked-derived items it concerned never appear in the browser (CM-31); the 887 parts that do (bank + moved) all have scheme weights equal to their marks, and an A mark needs its M (exercised on 8.4 Q3)"
+  },
+  {
+   "id": "CM-03",
+   "verdict": "still open",
+   "note": "open (Phase 3): 'Write it out' still sits over the src line ('4 marks') at mac (notes41-p3-mac-mine.png); not worse"
+  },
+  {
+   "id": "CM-05",
+   "verdict": "fixed",
+   "note": "card_lint: maths 1,158 cards, 0 flagged"
+  },
+  {
+   "id": "CM-06",
+   "verdict": "fixed",
+   "note": "the seven Phase 1 deep leaves read in full; every Pure leaf has 3-8 note pages"
+  },
+  {
+   "id": "CM-07",
+   "verdict": "fixed",
+   "note": "no Maths leaf title over 60 characters"
+  },
+  {
+   "id": "CM-08",
+   "verdict": "fixed",
+   "note": "9.3 Newton-Raphson card rewritten (x0 = 0 does not fail)"
+  },
+  {
+   "id": "CM-13",
+   "verdict": "fixed",
+   "note": "0 Maths quiz items with fewer than 4 options"
+  },
+  {
+   "id": "CM-15",
+   "verdict": "fixed",
+   "note": "Total row equals the src marks on all 599 worked examples that carry both (CARBON-3-pre-3 does not reproduce for Maths)"
+  },
+  {
+   "id": "CM-19",
+   "verdict": "still open",
+   "note": "open (Phase 3): on the deep leaves at iPhone only 7.2 page 2 has one line 15px past its column; not worse"
+  },
+  {
+   "id": "CM-21",
+   "verdict": "fixed",
+   "note": "examFromWorked sums every tariff (content.js:658), though the derived items are absent in the browser (CM-31)"
+  },
+  {
+   "id": "CM-27",
+   "verdict": "fixed",
+   "note": "Pure quiz 'why' lines read: working shown on the items sampled"
+  },
+  {
+   "id": "CM-28",
+   "verdict": "fixed",
+   "note": "no caret notation in any Maths leaf title"
+  }
+ ]
+}
