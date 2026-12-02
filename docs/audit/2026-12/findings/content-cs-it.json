@@ -1,0 +1,469 @@
+{
+ "area": "content-cs-it",
+ "summary": "content-cs-it on kos-qol-6: 10 new findings (P1 1, P2 3, P3 6). The big one is CC-29: on every real (lazy) boot the exam items derived from worked cards are skipped, so 601 of CS's 981 and all 92 of F201's Exam questions never appear and F201's level tables render blank; the smoke gate boots eagerly and is green. Content accuracy is high in the ~50 leaves sampled; errors found are a Dijkstra contradiction with AQA 2022 (CC-35), F201 LoR answers marked per point (CC-30), 13 F201 recall cards removed by Phase 1 de-duplication (CC-31), and smaller items.",
+ "coverage": {
+  "slot": 1,
+  "build": "audit/2026-12 @ 9fa733c6 (main ca3f878c, sw kos-qol-6; fetch('sw.js') confirmed kos-qol-6 after reset)",
+  "accounts": [
+   "dense (seeded)",
+   "sample",
+   "empty"
+  ],
+  "sizes": [
+   "mac",
+   "ipadl",
+   "ipad",
+   "iphone",
+   "split",
+   "slide"
+  ],
+  "routes": [
+   "#/ref/compsci/<ref> Notes, Flashcards, Quiz (run + score screen), Exam questions (tariff chips, Q n of N, reveal, self-mark)",
+   "#/ref/it/<ref> same tabs + Specification",
+   "#/subject/it desk (Continue)",
+   "search"
+  ],
+  "leavesSampled": "≈50 for correctness: IT F201.1.1–5.2 (all 15: cards, quiz, exam schemes), F204.3.3, F206.4.3; CS 4.1.1.3, 4.1.1.16, 4.1.2.3, 4.2.2.1, 4.2.3.1, 4.2.4.1, 4.2.6.1, 4.2.7.1, 4.3.4.3, 4.3.6.1, 4.4.2.1, 4.4.2.3, 4.4.4.1, 4.4.4.3, 4.4.5.1, 4.5.4.3, 4.5.4.8, 4.5.5.3, 4.6.5.1, 4.7.3.2, 4.7.3.5, 4.9.3.2, 4.9.4.3, 4.9.4.6, 4.9.4.9, 4.10.3, 4.12.1.3, 4.13.1.5, NEA.1, NEA.4 (cards + quiz keys), plus 14 derived exam items across 4.2.1.1, 4.4.1.3, 4.4.2.3, 4.5.6.7, 4.5.6.9, 4.6.1.2, 4.6.1.3, 4.7.3.6, 4.9.4.4, 4.12.3.1 …; AQA 2022 P1 MS (user's own copy) used to settle 4.3.6.1",
+  "scripted": "all 180 CS/IT keys: subpart breaks (28,500 strings), raw fences/pipe tables in rendered notes/cards/quiz/schemes (0), leftover **, quiz answer positions/duplicates/short whys, card near-duplicates and schedule keys vs f479433b, src label shapes, worked totals vs src marks, eager-vs-browser counts",
+  "tools": "fill_check OK; quiz_bias CS 0 flagged (IT 130 = known ratchet, F204/F206); card_lint 0; smoke65/66/200/202 pass (eager — blind to CC-29)",
+  "carbon": {
+   "CARBON-3-pre-1": "fixed — confirmed: 0 raw ``` fences and 0 pipe-table rows in rendered Notes, cards, quiz and schemes across all 180 CS/IT keys (scripts/rawcheck.js)",
+   "CARBON-3-pre-3": "reproduces on kos-qol-6 — exactly 10 CS worked cards whose Total contradicts src marks (4.1.1.9 ×2, 4.1.1.11, 4.1.1.14, 4.1.1.16, 4.1.2.3, 4.6.2.1, 4.7.3.5 ×2, 4.10.5); open, not re-filed",
+   "CARBON-SWEEP2-1": "not in this area's routes; Notes' 'Open simulation' buttons go to #/sims, not #/trace/#/oop — not re-checked"
+  },
+  "notCovered": "Save-Data (no harness switch; cold routes load the content bundle on need and were checked), the copy account (slot 7), Maths (CC-29's cause also empties Maths' derived exam items — content-maths's to measure), a full read of every leaf's notes prose, the Handwritten/ink tab and the exam papers engine"
+ },
+ "findings": [
+  {
+   "id": "CC-29",
+   "severity": "P1",
+   "category": "bug",
+   "title": "In the browser 693 CS/IT exam questions never appear: every exam item derived from a worked card is skipped on a lazy boot (all 92 of F201's, 601 of CS's 981), and F201's levels-of-response tables render as nothing",
+   "detail": "Every content file that derives its Exam questions from its worked cards guards the derivation with `var before = Object.keys(C)` taken when the file starts and `if (before.indexOf(k) >= 0) return` (65 files: cs-p1-*, cs-p2-*, cs-m-*, it-f201a/b/c, and Maths). Since W2 (AP-01, 6b19b4bb, 15 Nov) js/data/lazy-index.js puts a stand-in for EVERY topic into KOS_CONTENT at boot, so when the bundle loads every key is already in `before` and the derivation is skipped for every leaf. Measured in the harness (slot 1, Chrome, lazy boot, kos-qol-6) after KOS.lazy.need(['content-compsci','content-it']) against the eager test loader (tools/lib/app-harness eager:true, which the smoke gate uses, so the gate is green): compsci exam items 981 eager vs 380 in the browser (601 missing, 113 of 131 leaves short; 4.5.6.4 and 4.5.6.1 have none); it 194 vs 102 (all 92 F201 items missing: every F201 leaf's Exam questions tab says 'No exam questions on this topic yet'). The same guard in it-f201b.js:1891-1894 and it-f201c.js:1641-1644 skips the one-level flatten of the notes, so the levels-of-response helper's [callout, table] pair stays a nested array that renderBlocks draws as nothing: the 'How a 6-mark Analyse answer is levelled' / 9-mark Discuss level tables are missing from 11 F201 leaves (F201.2.1–5.2; 13 blocks). Bank items still load, but their `oi` is taken from the shrunken list (4.5.2.1's 'AQA 2019 · P2 Q02' is oi 11 eager, oi 0 in the browser), so any typed answer, ink or question history saved under the eager numbering before W2 now sits on another question. The lazy index itself still says 4.5.2.1 has 12 exam items (\"e\":12) while the loaded topic has 3. Reproduced twice: warm (eval after need) and cold (shot straight onto #/ref/compsci/4.5.6.4 at iphone, Exam questions tab empty; #/ref/it/F201.1.2 at mac).",
+   "rootCause": "js/data/content/it-f201a.js:10 + :1693, it-f201b.js:11 + :1892/:1897, it-f201c.js:10 + :1642/:1647, and the same `before` guard in every cs-*.js file (e.g. cs-m-errors.js:9/:106) — the guard was meant to touch only the keys this file adds, but js/core/lazy.js stub() entries from js/data/lazy-index.js (W2) are already present, so `before` holds them all. Tests load eagerly (no stand-ins), so smoke65/66/156/200 never see it.",
+   "evidence": "/Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/content-cs-it/cs-4564-exam-empty-iphone-dense.png; /Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/content-cs-it/scripts/browser-counts.json vs /Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/content-cs-it/scripts/dump.json (scripts/dump.js eager); eval KOS_CONTENT['it:F201.1.2'] keys ['notes','flashcards','quiz'] (no exam) in the browser; renderBlocks([notes[41]]) of it:F201.2.1 → '' (a nested [callout, table])",
+   "fix": "Make the guard ignore stand-ins: `var before = Object.keys(C).filter(function (k) { return !(KOS.lazy && KOS.lazy.isStub(C[k])); })` in every file that uses it (or drop `before` and derive for the keys the file itself assigns); keep the stub's `_examN` (lazy-index already records it) so bank `oi` stay as eager. Add a smoke142 case that boots lazy, loads each content bundle and compares exam/notes counts per key with the eager boot.",
+   "effort": "S",
+   "devices": [
+    "mac",
+    "ipadl",
+    "ipad",
+    "iphone",
+    "split",
+    "slide"
+   ],
+   "accounts": [
+    "dense",
+    "sample",
+    "empty"
+   ],
+   "phase1": "W2 AP-01 (6b19b4bb) content stand-ins; not Phase 1 — Phase 1's own CS/IT exam work (content-cs-it#2–#7) is invisible in the browser because of it",
+   "regressionOf": null,
+   "invariants": [
+    "168",
+    "111c",
+    "124"
+   ]
+  },
+  {
+   "id": "CC-30",
+   "severity": "P2",
+   "category": "content",
+   "title": "F201's 17 levels-of-response answers (6-mark Analyse, 9-mark Discuss) are marked a mark per indicative point: each point carries a '1' chip, a 'Total 9 marks' footer, and the Exam questions tally gives 9/9 for nine ticks",
+   "detail": "Every F201 worked exam card for a 6- or 9-mark Analyse/Discuss question (17 cards, one or two per leaf: F201.1.1 'How the six steps help a decision', F201.1.2 'Should the chain use IoE devices in its shops?' …) lists its indicative content as steps with mk '1' each, so Notes draws a '1' mark chip on every point and workedTotal adds a 'Total 6/9 marks' row; examFromWorked turns each into a scheme line ending '[1]', so quiz-extra's partBlock finds the weights add up to the marks (exact) and awards one mark per tick with no stepper. OCR marks these by level (the notes' own lor6/lor9 tables, it-f201b.js:31-40: 'A list of points with no explanation stays in Level 1–2 however long it is'; Level 3 needs benefits AND limitations and a supported recommendation), and the authored F201 papers mark the same shapes with `levels` descriptors (js/data/exams/papers/ocr-f201-1.js:25-31, L6/L9). So the topic page teaches one rule and marks by another: six bare points with no chain of reasoning tick to 6/6. Measured over the eager content (the items are also hidden in the browser by CC-29): 17 of 17 F201 items with marks ≥ 6 have every point '[1]'. Reproduced on #/ref/it/F201.1.2 notes page 6 (nine '1' chips + '9 marks') and in the jsdom render of the exam item.",
+   "rootCause": "js/data/content/it-f201a.js / it-f201b.js / it-f201c.js — the LoR worked cards give each indicative step mk: \"1\" (e.g. it-f201a.js, F201.1.1's 'How the six steps help a decision'); js/core/content.js:348-359 workedTotal sums them; content.js:663-671 examFromWorked appends ' [1]'; js/engines/quiz-extra.js:197-206 treats a scheme whose weights equal the marks as one tick a mark.",
+   "evidence": "/Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/content-cs-it/it-f2012-notes-lor-worked-mac-dense.png; /Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/content-cs-it/scripts/dump.json (it:F201.*.exam with marks>=6: 17 items, all points '[1]')",
+   "fix": "Author LoR steps with no mk (they are indicative content) and give the card `levels` (the lor6/lor9 rows) so Notes shows the band table instead of a Total; have examFromWorked carry `levels` and quiz-extra mark a levels item by choosing a level and a mark inside it (as the authored papers do, smoke181), the ticks only as a checklist.",
+   "effort": "M",
+   "devices": [
+    "mac",
+    "ipadl",
+    "ipad",
+    "iphone",
+    "split",
+    "slide"
+   ],
+   "accounts": [
+    "dense",
+    "sample",
+    "empty"
+   ],
+   "phase1": null,
+   "regressionOf": null,
+   "invariants": [
+    "127",
+    "130"
+   ]
+  },
+  {
+   "id": "CC-31",
+   "severity": "P2",
+   "category": "content",
+   "title": "Phase 1's IT de-duplication removed 13 F201 recall flashcards as 'duplicates' of quiz questions that only test recognising one option (Data Ethics Framework principles, the four social developments, the maximum fine, the SAR deadline …)",
+   "detail": "Batch 6 of neon/study-cleanup-1 (2184b83e) deleted 25 IT flashcards; its ledger (docs/qol/neon/WALKTHROUGH-STUDY-CLEANUP.md:602-628) pairs 13 F201 cards with a QUIZ item, not another card: it:F201.1.2:103/:106, F201.2.1:104, F201.2.2:101, F201.2.3:102, F201.2.4:103, F201.2.5:100, F201.2.6:10, F201.4.1:7 ('State the maximum UK GDPR fine'), F201.4.1:105 ('How long … subject access request?'), F201.4.2:6 ('Name the three principles of the Data Ethics Framework'), F201.4.2:101 ('State the three inclusive data principles the SAM credits'), F201.5.2:4 ('Name the four emerging social developments driven by big data'). The kept items are 4-option MCQs such as 'Which is one of the spec's four emerging social developments?' — recognising one option, not recalling the list the 'State/Identify' questions ask for; quiz items return on the schedule only after a first answer and under a daily cap (invariant 111c), while the cards were already scheduled. A scan of the F201 decks after the change finds no card left on the Data Ethics Framework's three principles, the inclusive data principles, the four social developments, the maximum fine (only 'Why does the SAM quote €20 million…' remains) or the SAR deadline. Each removed card's FSRS record is orphaned. Same pattern in F204 (2) and F206 (2), units already sat or NEA.",
+   "rootCause": "js/data/content/it-f201a.js, it-f201b.js, it-f201c.js flashcards arrays after 2184b83e (the card/quiz pairs in the Batch 6 ledger).",
+   "evidence": "/Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/content-cs-it/scripts/dump-f479433b.json vs /Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/content-cs-it/scripts/dump.json (key-by-key comparison: no key handed to another card; 188 CS/IT cards removed); git show 2184b83e (the 13 '-' card lines); ledger rows docs/qol/neon/WALKTHROUGH-STUDY-CLEANUP.md:603-620",
+   "fix": "Restore the 13 F201 cards under their own keys (third element as before: 103, 106, 104, 101, 102, 103, 100, 10, 7, 105, 6, 101, 4 in their leaves), rewording any front that card_lint flags; a card and a quiz item on the same fact are not duplicates.",
+   "effort": "S",
+   "devices": [
+    "mac",
+    "ipadl",
+    "ipad",
+    "iphone",
+    "split",
+    "slide"
+   ],
+   "accounts": [
+    "dense",
+    "sample",
+    "empty"
+   ],
+   "phase1": "neon/study-cleanup-1 Batch 6 (2184b83e)",
+   "regressionOf": null,
+   "invariants": [
+    "87",
+    "111c"
+   ]
+  },
+  {
+   "id": "CC-32",
+   "severity": "P3",
+   "category": "content",
+   "title": "31 CS quiz questions are never shuffled because the 'options refer to each other' test is too broad, and 23 of them have the answer at A every time (e.g. 'A half adder's carry output is' → A AND B)",
+   "detail": "quiz.js keeps the authored order when any option matches refersToPositions(). The regex is case-insensitive, so Boolean options like 'A AND B' / 'A OR (B AND C)' match `\\b[A-D] (and|or) [A-D]\\b`, and self-contained 'both' / 'neither' options match `^\\s*(both|neither)\\b`. 35 CS/IT items match (31 CS); in 23 of the 31 CS ones the right answer is the first option, so it is always shown as A / key 1: 4.6.4.1 Q2 'A half adder's carry output is' and Q3 'A + B·C means', 4.10.4 'A AND B OR C is evaluated as', 4.1.1.3 'NOT (A OR B) equals', 4.3.4.1 'Which needs the data sorted?', 4.6.3.1, 4.7.1.1, 4.9.2.3, 4.10.1, 4.12.1.5 ×2, 4.2.8.1, 4.3.5.2, 4.4.4.1, 4.5.1.1, 4.5.4.3, 4.5.4.7, 4.6.1.1, 4.10.2, 4.1.1.8, 4.1.1.14, 4.1.2.2, 4.1.2.3. CC-03's shuffle is otherwise working (the other 1,350 CS items are permuted per attempt). Reproduced in the harness at mac (#/ref/compsci/4.6.4.1 Quiz: Q2 options in authored order, A = 'A AND B'; Q3 A = 'A OR (B AND C)') and by running the regex over the content.",
+   "rootCause": "js/engines/quiz.js:33-37 refersToPositions — /i flag on the letter test and the bare ^(both|neither) alternative; js/engines/quiz.js:117 keeps those items unshuffled.",
+   "evidence": "/Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/content-cs-it/scripts/dump.json (35 items matching; answer index counts {0: 23, 1: 8, 2: 1} in CS); harness eval on #/ref/compsci/4.6.4.1 quiz",
+   "fix": "Make the letter test case-sensitive with lower-case joiners ('A and B', 'B or C' meaning options) and drop the bare both/neither alternative (a 'both'/'neither' option stands on its own); or shuffle the other options and keep only a 'both/neither/all of these' option last.",
+   "effort": "S",
+   "devices": [
+    "mac",
+    "ipadl",
+    "ipad",
+    "iphone",
+    "split",
+    "slide"
+   ],
+   "accounts": [
+    "dense",
+    "sample",
+    "empty"
+   ],
+   "phase1": null,
+   "regressionOf": null,
+   "invariants": []
+  },
+  {
+   "id": "CC-33",
+   "severity": "P3",
+   "category": "copy",
+   "title": "'Exam source labels in one shape' missed the merged leaves: 33 CS exam items still read 'AQA 2019 P1 Q3' and 11 'AS 2023 P2 Q2.2' (no board, no separator, no two-digit number)",
+   "detail": "content-cs-it#3 (bfc5ca4b) rewrote 656 labels in 17 files to 'AQA 2019 · P1 Q02', but not the cs-m-*.js merged-leaf files, whose items keep the old forms: 4.4.1.3 (7), 4.1.1.3 (7), 4.4.1.9 (4), 4.4.4.6 (4), 4.5.1.1 (4), 4.4.4.4 (2), 4.5.3.1 (2), 4.5.5.1, 4.4.4.6, 4.5.4.5, 4.5.4.1 … — 33 items, 11 of them 'AS yyyy …' with no board name. The Exam questions card prints 'modelled on AQA 2019 P1 Q3' beside neighbours reading 'modelled on AQA 2019 · P1 Q03'. Counted over all CS exam items: 19 label shapes remain; the derived 'AQA June 2019 · P1 Q02.1' (with month, by design) and the bank 'AQA 2019 · P1 Q02' are the intended two.",
+   "rootCause": "js/data/content/cs-m-abstraction.js:120 (and the other cs-m-*.js exam arrays) — not in bfc5ca4b's file list.",
+   "evidence": "/Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/content-cs-it/scripts/dump.json src shape count: 'AQA 9999 P9 Q9' 20, 'AS 9999 P9 Q9.9' 6, 'AQA 9999 P9 Q9.9' 3, 'AS 9999 P9 Q9' 3, 'AS 9999 P9 Q99.9' 1; grep 'src\":\"AQA 2019 P1 Q3' js/data/content/cs-m-abstraction.js",
+   "fix": "Apply bfc5ca4b's rewrite to cs-m-*.js (src only; keys are qk/oi/position, never src) and add a smoke check that every CS src matches /^AQA (June )?\\d{4} · P[12] Q\\d{2}/.",
+   "effort": "S",
+   "devices": [
+    "mac",
+    "ipadl",
+    "ipad",
+    "iphone",
+    "split",
+    "slide"
+   ],
+   "accounts": [
+    "dense",
+    "sample",
+    "empty"
+   ],
+   "phase1": "content-cs-it#3 (bfc5ca4b)",
+   "regressionOf": null,
+   "invariants": []
+  },
+  {
+   "id": "CC-34",
+   "severity": "P3",
+   "category": "content",
+   "title": "F201 notes print literal ** in five step blocks ('a **training set**', '**urban data platform**') and the data-masking example renders as '**  ** 1234'",
+   "detail": "A notes `steps` block draws its m line with esc() (it is the monospace working line), so markdown inside it shows raw: it:F201.3.1 the supervised/k-means steps ('learns patterns from a **training set**', '**test set**', '**nearest** centroid', '**mean**') and it:F201.5.2 '2 · Share' ('**urban data platform** … **APIs**'). In it:F201.4.2 the anonymisation table row 'Data masking — Hide part of a value (**** **** **** 1234)' goes through inline(), which reads '** **' as an empty bold, so the page shows '(**  ** 1234)'. Found by rendering every CS/IT leaf's notes and scanning the text for leftover ** (these 7 and CC-09's three F204 callouts are the only ones); seen on #/ref/it/F201.3.1 notes.",
+   "rootCause": "js/core/content.js:483 (steps: esc(st.m)); js/data/content/it-f201c.js:163-166, :1431 (prose with ** in steps[].m), :890 (literal asterisks not in a code span).",
+   "evidence": "/Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/content-cs-it/scripts/rawcheck.json (lit entries with **); js/data/content/it-f201c.js:163, :890, :1431",
+   "fix": "Move the prose to the step's n (rendered through inline) or drop the ** in those five steps; write the mask as `**** **** **** 1234`. validate_content could refuse markdown in steps[].m (CC-06's rule).",
+   "effort": "S",
+   "devices": [
+    "mac",
+    "ipadl",
+    "ipad",
+    "iphone",
+    "split",
+    "slide"
+   ],
+   "accounts": [
+    "dense",
+    "sample",
+    "empty"
+   ],
+   "phase1": null,
+   "regressionOf": null,
+   "invariants": [
+    "25"
+   ]
+  },
+  {
+   "id": "CC-35",
+   "severity": "P2",
+   "category": "content",
+   "title": "4.3.6.1 Dijkstra contradicts itself and AQA: a flashcard and the notes' past-paper summary say it works on unweighted graphs, while AQA June 2022 P1 Q04.1 (and the leaf's own worked card and quiz) mark that False",
+   "detail": "AQA's mark scheme for 7517/1 June 2022 Q04.1 marks 'Can be used with both weighted and unweighted graphs' False (the user's own copy, Past Papers/Computer Science (AQA)/A-level/Paper 1/2022-06 MS.pdf). On compsci:4.3.6.1 the worked card 'AQA June 2022 · P1 Q04.1' and the quiz item 'Which is FALSE for Dijkstra (AQA 2022)?' agree with it, but three other places teach the opposite: flashcard 13 'Can Dijkstra's algorithm be used on directed graphs? Unweighted graphs?' → 'Yes to both (treat unweighted edges as weight 1)'; the notes' 'Past-paper patterns' paragraph '2022 true/false: works on directed and undirected, weighted and unweighted graphs; cannot prove the halting problem'; and the quiz item oi 6 'Dijkstra's algorithm CANNOT be used when:' offers 'the graph is unweighted' as a wrong option. A learner revising from the card or the summary loses the mark AQA has already set. Read twice in the content dump and on the rendered topic.",
+   "rootCause": "js/data/content/bank-cs-43.js:319 (the 'Past-paper patterns' line), :326 (card 'Can Dijkstra's algorithm be used on … Unweighted graphs?' → 'Yes to both'), :333 (quiz oi 6 with 'the graph is unweighted' as a wrong option) — against the leaf's own worked card for AQA June 2022 P1 Q04.1 and its quiz item.",
+   "evidence": "/Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/content-cs-it/scripts/dump.json compsci:4.3.6.1 (flashcards[13], notes 'Past-paper patterns', quiz q 'Which is FALSE…' and oi 6); AQA 7517/1 June 2022 MS lines 385-390 ('Can be used with both weighted and unweighted graphs — False')",
+   "fix": "Reword card 13's back to AQA's position (keep its key): 'Directed: yes. AQA marks \"weighted and unweighted\" False — Dijkstra is for weighted graphs; BFS finds shortest paths in an unweighted one'; correct the past-paper summary line; replace oi 6's 'the graph is unweighted' distractor with another clearly wrong option.",
+   "effort": "S",
+   "devices": [
+    "mac",
+    "ipadl",
+    "ipad",
+    "iphone",
+    "split",
+    "slide"
+   ],
+   "accounts": [
+    "dense",
+    "sample",
+    "empty"
+   ],
+   "phase1": null,
+   "regressionOf": null,
+   "invariants": [
+    "87",
+    "111c"
+   ]
+  },
+  {
+   "id": "CC-36",
+   "severity": "P3",
+   "category": "content",
+   "title": "Three F201 mark schemes make a 'Do not accept: … [0]' line a tickable mark point, so ticking the rejected answer scores a mark",
+   "detail": "it:F201.2.1 (State two other examples of structured data), F201.2.4 and F201.2.6 each end their scheme with 'Do not accept: <answer> … [0]'. quiz-extra's weightOf reads '[0]' as no weight code and gives the line weight 1, and the line is drawn as a checkbox like every other point; with 'any two from' the award is min(marks, ticks), so ticking the 'Do not accept' line plus one real point gives 2/2. Reproduced twice in the eager harness (tick0.js: F201.2.1 shows five checkboxes including 'Do not accept: transactional data…'; ticking all awards 2). Hidden in the browser today by CC-29; appears once that is fixed.",
+   "rootCause": "js/engines/quiz-extra.js:46-57 weightOf (a '[0]' tail is not read as zero) and :249-254 (every scheme line is a checkbox); js/data/content/it-f201b.js (the three 'Do not accept … [0]' steps).",
+   "evidence": "/Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/content-cs-it/scripts/tick0.js output; /Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/content-cs-it/scripts/dump.json (3 matching lines)",
+   "fix": "Render a zero-weight / 'Do not accept' / 'Reject' line as a note under the scheme, not a point (weightOf returns 0 for '[0]' and partBlock skips weight-0 points), or move the text into the step's n.",
+   "effort": "S",
+   "devices": [
+    "mac",
+    "ipadl",
+    "ipad",
+    "iphone",
+    "split",
+    "slide"
+   ],
+   "accounts": [
+    "dense",
+    "sample",
+    "empty"
+   ],
+   "phase1": null,
+   "regressionOf": null,
+   "invariants": [
+    "124"
+   ]
+  },
+  {
+   "id": "CC-37",
+   "severity": "P3",
+   "category": "ui",
+   "title": "T5's sub-part line break also fires mid-sentence: 'AQA's answer to ⏎ (d) is False' in 4.3.6.1, and '(a) True · ⏎ (b) False ·' answer lines leave an orphan '·' on every line",
+   "detail": "Measured by rendering every CS/IT string the way the app does (rich() for stems, steps, schemes, cards and quiz; inline() for notes): 330 breaks over 28,500 strings; 222 follow punctuation as designed; 108 follow a word. Of those 108, ~97 are space-separated part lists ('(a) 192.168.70.9 (b) 192.168.79.255 …'), where a break per part reads well; the wrong ones are (1) a cross-reference: 4.3.6.1's step note 'AQA's answer to (d) is False' breaks before '(d)' (seen on #/ref/compsci/4.3.6.1 notes page 6 at mac); (2) eight '·'-separated answers — 4.3.6.1 '(a) True · (b) False · (c) True · (d) False', 4.4.2.4 '(a) True · (b) False', it:F201.2.5's result — draw one part a line with a dangling '·' at each line end (same page); (3) two stems split after 'and' ('State the purpose of ⏎ (a) the start bit and ⏎ (b) the stop bit in asynchronous serial transmission', 4.9.1.1, seen at iphone). No quiz option, card or quiz stem fires wrongly (0).",
+   "rootCause": "js/core/content.js:123 — the regex breaks before any '(a)'…'(viii)' preceded by whitespace and followed by a space, whatever comes before it.",
+   "evidence": "/Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/content-cs-it/cs-4361-subpart-xref-mac-dense.png; /Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/content-cs-it/cs-4911-subpart-break-iphone-dense.png; /Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/content-cs-it/scripts/subpart2.js → /Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/content-cs-it/scripts/subpart-rich.json",
+   "fix": "Break only before a marker that starts a part: after sentence punctuation or a line start, or before the 2nd+ marker of a run that began with (a)/(i) — and never when the marker is followed by is/was/are or preceded by to/of/and; strip a trailing ' ·' before an inserted break.",
+   "effort": "S",
+   "devices": [
+    "mac",
+    "ipadl",
+    "ipad",
+    "iphone",
+    "split",
+    "slide"
+   ],
+   "accounts": [
+    "dense",
+    "sample",
+    "empty"
+   ],
+   "phase1": "kos-qol-6 T5 (2565948d)",
+   "regressionOf": null,
+   "invariants": []
+  },
+  {
+   "id": "CC-38",
+   "severity": "P3",
+   "category": "content",
+   "title": "Two CS quiz answers rest on a convention the leaf contradicts: a 4.7.3.5 item uses BLE (not in AQA's instruction set, which the notes list as EQ/NE/GT/LT), and 4.1.1.16's 'Fib(5) makes how many calls?' keys 9 while the leaf's own AQA question defines Fib(0)=0, Fib(1)=1 (15 calls, offered as a wrong option)",
+   "detail": "(1) bank-cs-47.js:271 'SUB R1, R1, #26 after CMP R1, #90 / BLE skip implements:' — AQA's assembly language has B<condition> with EQ, NE, GT, LT only (the leaf's own table, cs-p2-47b.js:56, and its 'a ≤ b needs BLT + BEQ' table at :316-318), so the item shows an instruction a candidate must not write. (2) 4.1.1.16 quiz 'Fib(5) with naive recursion makes how many calls?' keys '9' (why: '1 + 5 + 3'), true only for base case n ≤ 2 as in the notes' C# (cs-p1-411b.js:895); the stem states no base case, and the same leaf's exam item (bank-cs-41.js:496, AQA 2025 P2 Q11.3) defines Fib(0) = 0, Fib(1) = 1, under which Fib(5) makes 15 calls — one of the 'wrong' options. Read in the content and checked by hand twice.",
+   "rootCause": "js/data/content/bank-cs-47.js:271; js/data/content/cs-p1-411b.js (4.1.1.16 quiz 'Fib(5) …' item).",
+   "evidence": "/Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/content-cs-it/scripts/dump.json (compsci:4.7.3.5 quiz, compsci:4.1.1.16 quiz); js/data/content/cs-p2-47b.js:56, :316-318; js/data/content/bank-cs-41.js:496",
+   "fix": "Rewrite the 4.7.3.5 item with BGT (CMP R1, #90 / BGT wrap …) or BLT + BEQ; state the base case in the Fib stem ('with Fib(n) = 1 for n ≤ 2') or re-key it to 15 with AQA's base cases (keep qk/oi).",
+   "effort": "S",
+   "devices": [
+    "mac",
+    "ipadl",
+    "ipad",
+    "iphone",
+    "split",
+    "slide"
+   ],
+   "accounts": [
+    "dense",
+    "sample",
+    "empty"
+   ],
+   "phase1": null,
+   "regressionOf": null,
+   "invariants": [
+    "111c"
+   ]
+  }
+ ],
+ "novRecheck": [
+  {
+   "id": "CC-01",
+   "verdict": "fixed",
+   "note": "No IT spec string ≥ 300 chars; F201/F206 Spec tabs clean. Residue in F200.2.4 (a sat unit): 'To 2.4.1 Data Wrangling' and bare 'not' lines on the Spec tab."
+  },
+  {
+   "id": "CC-02",
+   "verdict": "fixed",
+   "note": "85 IT leaves, no duplicate ref; F206.6.1 opens 'Ways to reflect'."
+  },
+  {
+   "id": "CC-03",
+   "verdict": "fixed",
+   "note": "Options shuffle per attempt; residual: 31 CS items never shuffled (23 with the answer at A) — CC-32."
+  },
+  {
+   "id": "CC-04",
+   "verdict": "still open",
+   "note": "open (Phase 3); 'Write it out' still over the worked title at iphone (cs-4911-subpart-break-iphone-dense.png). Not re-filed."
+  },
+  {
+   "id": "CC-05",
+   "verdict": "fixed",
+   "note": "extend() drops a CS bank item repeating a worked card's paperKey (content.js:620-626)."
+  },
+  {
+   "id": "CC-06",
+   "verdict": "fixed",
+   "note": "No CS steps[].m with markdown prose; the same misuse now in F201 notes — CC-34."
+  },
+  {
+   "id": "CC-07",
+   "verdict": "fixed",
+   "note": "0 exact duplicate fronts, 14 near pairs all genuinely different questions; no schedule key collision."
+  },
+  {
+   "id": "CC-08",
+   "verdict": "fixed",
+   "note": "Every F201 leaf has paged notes, ≥5 worked OCR answers incl. a 6/9-mark LoR, 8–10 quiz items — but the derived exam items are invisible in the browser (CC-29) and LoR marking is per point (CC-30)."
+  },
+  {
+   "id": "CC-09",
+   "verdict": "still open",
+   "note": "KOS.content.inline('a **b *c* d** e') → 'a **b <em>c</em> d** e'; the three F204 callouts (it-f204.js:148, :740, :2734) still print literal **. No commit cites CC-09."
+  },
+  {
+   "id": "CC-10",
+   "verdict": "fixed",
+   "note": "Sampled: no misfiled card found in the 30 CS decks read."
+  },
+  {
+   "id": "CC-11",
+   "verdict": "partly",
+   "note": "CS: 0 errors (45 files). IT: 47 errors remain (F204 bare paragraphs; it-core.js registers no key)."
+  },
+  {
+   "id": "CC-12",
+   "verdict": "fixed",
+   "note": "aqaWords: 'I. … A. … R. … DPT' → Ignore/Accept/Reject/(don't penalise twice); applied to steps' notes and schemes."
+  },
+  {
+   "id": "CC-13",
+   "verdict": "fixed",
+   "note": "haskell → 'Haskell', asm → 'AQA assembly' labels."
+  },
+  {
+   "id": "CC-14",
+   "verdict": "fixed",
+   "note": "quiz-extra shows the Answer line as 'Model answer', not a point (quiz-extra.js:191-193, :255-258)."
+  },
+  {
+   "id": "CC-15",
+   "verdict": "fixed",
+   "note": "foldRecord merge documented (study.md) and in store; not exercised in the browser."
+  },
+  {
+   "id": "CC-17",
+   "verdict": "fixed",
+   "note": "weightOf reads [n marks]/codes/(n); exact weights tick to full marks. Residual: '[0]' lines weigh 1 — CC-36."
+  },
+  {
+   "id": "CC-18",
+   "verdict": "fixed",
+   "note": "KOS.view.keep('notePage') per topic (topic.js:582)."
+  },
+  {
+   "id": "CC-19",
+   "verdict": "fixed",
+   "note": "Washi Morning no longer exists (legacy ids map to the default); Dawn carries its --syn-* block."
+  },
+  {
+   "id": "CC-21",
+   "verdict": "fixed",
+   "note": "IT desk 'Continue' points at F201.4.1 on the sample account (it-desk-ipad-sample.png)."
+  },
+  {
+   "id": "CC-22",
+   "verdict": "fixed",
+   "note": "0 identical stems within a leaf (CS 1,385, IT 341 items)."
+  },
+  {
+   "id": "CC-23",
+   "verdict": "partly",
+   "note": "CS 48 'why' lines under 16 chars remain (502 before): 'Definition.' ×5, 'Spec wording.' ×2, 'Mark point 2.', …; IT 0."
+  },
+  {
+   "id": "CC-25",
+   "verdict": "fixed",
+   "note": "splitPoints splits a line with two '(n)' marks; IT schemes carry [n]."
+  },
+  {
+   "id": "CC-28",
+   "verdict": "fixed",
+   "note": "Search 'k-means' / 'vendor lock-in' return F201 leaves with 'Notes match' / 'Flashcard match'."
+  },
+  {
+   "id": "CC-16",
+   "verdict": "still open",
+   "note": "open (Phase 3); not re-checked in depth."
+  },
+  {
+   "id": "CC-20",
+   "verdict": "still open",
+   "note": "open (Phase 3); not re-checked."
+  },
+  {
+   "id": "CC-24",
+   "verdict": "still open",
+   "note": "open (Phase 3); not re-checked."
+  },
+  {
+   "id": "CC-26",
+   "verdict": "still open",
+   "note": "open (Phase 3); not re-checked."
+  },
+  {
+   "id": "CC-27",
+   "verdict": "still open",
+   "note": "open (Phase 3); not re-checked."
+  }
+ ]
+}
