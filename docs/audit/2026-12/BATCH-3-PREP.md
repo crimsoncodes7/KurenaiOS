@@ -24,11 +24,28 @@ Known limit (MG-61): what a replace removed is kept on the device that
 imported, so Undo of a replacing import on ANOTHER device removes the new
 entries without restoring the old ones.
 
-## Still to file
+## Carbon's pause reports (filed 2 December)
 
-Carbon's three pause reports (Batch 2 verdicts with the omission hunt,
-Horizontal Sweep 2 with the Batch 3 pre-hunt, the Batch 4 pre-hunt) did not
-reach the lead: file them as `carbon/verdicts-2.json`,
-`carbon/sweep-2.json`, `carbon/prehunt-3.json`, `carbon/prehunt-4.json`
-(all `{id: {verdict, severity?, note, finding?}}`; NEW findings carry
-`finding`) and re-run `harness/consolidate.py`.
+- `carbon/verdicts-2.json` + `report-2.md`: Batch 2, 67 of 67 verified (61
+  CONFIRMED; RECLASSIFY MG-61 → P0, MG-57 / MG-60 / GO-30 → P1, MG-50 → P2;
+  MG-47 REJECTED as a duplicate of GO-36), the SY-38 follow-up CONFIRMED
+  CLOSED, GO-28 and the small-fixes branch APPROVED; NEW CARBON-2-1 (P1,
+  Transactions' Select all keeps hidden rows for bulk Delete), CARBON-2-2,
+  CARBON-2-3.
+- `carbon/verdicts-sweep2.json` + `report-sweep2-3pre.md`: Horizontal Sweep
+  2, CARBON-SWEEP2-1 (P1, Trace Lab and OOP Sandbox open unlocked for 0 gold
+  on a lazy boot; cold deep links bounce home), -2, -3, -4 (P1, the header
+  bell is missing until warm-up, never under Save-Data), -5 (fixed in
+  kos-qol-6), -6.
+- `carbon/verdicts-3pre.json`: Batch 3 pre-hunt, CARBON-3-pre-1 and -2
+  (both fixed in kos-qol-6, checked on main), -3 (worked-example totals),
+  -4 (Hide amounts on Home's goal rows). Batch 3's auditors VERIFY these
+  rather than find them again.
+- `carbon/verdicts-4pre.json` + `report-4pre.md`: Batch 4 pre-hunt,
+  CARBON-4-pre-1 … -8 (P1: VN/Games "Where I play it" unreachable on saved
+  entries; Writing Desk restore Undo; gov-gold goal after buying the item).
+
+Carbon's residual notes, not filed as findings: `assignments.js:345` (Focus
+on this) still passes the row's id, not `rid()`; GO-28's follow-ups
+(numeric goal ids in notification and Google Calendar ids, a second toast
+when `liveId` returns null); EX-57's second half stays open.

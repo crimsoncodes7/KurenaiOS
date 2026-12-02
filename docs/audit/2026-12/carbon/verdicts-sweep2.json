@@ -1,0 +1,198 @@
+{
+ "CARBON-SWEEP2-1": {
+  "verdict": "NEW",
+  "finding": {
+   "id": "CARBON-SWEEP2-1",
+   "severity": "P1",
+   "category": "bug",
+   "title": "Lazy `labs` views `trace`, `oop` and `worked` are missing from `KOS.lazy` `PAGES`: cold deep links bounce to Home and both 180-gold labs (`Trace Lab`, `OOP Sandbox`) open unlocked for 0 gold",
+   "detail": "Sweep 2 Axis 1 & Axis 3: Phase 1 1F (`66888f60`) moved `js/labs/*` into `<template data-lazy=\"labs\">` (`index.html:682-698`), including `KOS.views.trace` (`js/labs/trace.js:353`), `KOS.views.oop` (`js/labs/oop.js:398`) and `KOS.views.worked` (`js/labs/worked.js:1058`), while `js/core/lazy.js:397` added only `sims: [\"labs\"]` to `PAGES`. Two reproduced failures occur in every browser (`lazy: true`): (1) Cold deep links, reloads, PWA launches, or pre-warmup/`Save-Data` navigations to `#/trace`, `#/oop`, or `#/worked` find `!KOS.views[viewId]` (`js/core/router.js:217,275,434`) and silently replace the route with `#/home`. (2) `KOS.governor.installGates()` (`js/core/governor.js:728-744`) runs once at boot (`js/main.js:180`) when `KOS.views.trace` and `KOS.views.oop` are `undefined`, returning early at `:733` (`if (!orig) return;`). Once `labs` loads, `trace.js:353` and `oop.js:398` assign unwrapped views onto `KOS.views`, so both 180-gold labs open completely unlocked for 0 gold (`[data-ui~=\"gov.lock\"]` is absent on lazy boot vs present on eager boot).",
+   "rootCause": "js/core/lazy.js:397 (`PAGES` lists `sims: [\"labs\"]` only, omitting `trace`, `oop` and `worked`); js/core/governor.js:728-744 (`installGates()` runs once at boot before `labs` defines `KOS.views.trace` and `KOS.views.oop`, and `js/labs/trace.js:353` / `js/labs/oop.js:398` later assign unwrapped views).",
+   "evidence": "Reproduced in Node via `tools/lib/app-harness.js` (`sweep2_axis1_views.mjs`): cold boot `{ lazy: true, lazyWarm: false, hash: \"#/trace\" }` landed on `location.hash === \"#/home\"` (same for `#/oop` and `#/worked`); after `await KOS.lazy.need([\"labs\"])` with 0 gold and `unlocked: {}`, `KOS.show(\"trace\")` and `KOS.show(\"oop\")` rendered the full labs with `!!document.querySelector('[data-ui~=\"gov.lock\"]') === false` (vs `true` when `lazy: false`).",
+   "fix": "Add `trace: [\"labs\"]`, `oop: [\"labs\"]` and `worked: [\"labs\"]` to `PAGES` in `js/core/lazy.js:397`, and re-run `KOS.governor.installGates()` from `KOS.lazy.on` whenever `name === \"labs\"` (making `installGates` idempotent via a `_gated` flag on the wrapper so it never double-wraps `sims`).",
+   "effort": "S",
+   "devices": [
+    "mac",
+    "ipadl",
+    "ipad",
+    "iphone",
+    "split",
+    "slide"
+   ],
+   "accounts": [
+    "dense",
+    "sample",
+    "empty",
+    "copy"
+   ],
+   "phase1": "1F (66888f60) — moved `js/labs/*` into `<template data-lazy=\"labs\">`",
+   "regressionOf": null,
+   "invariants": [
+    "2",
+    "64",
+    "65",
+    "168"
+   ]
+  }
+ },
+ "CARBON-SWEEP2-2": {
+  "verdict": "NEW",
+  "finding": {
+   "id": "CARBON-SWEEP2-2",
+   "severity": "P2",
+   "category": "arch",
+   "title": "Direct `KOS.show(\"tasks\")` calls bypass `router.js`'s `\"routines\"` canonicalisation, leaving the subnav unlit, pushing `#/tasks` history, reading stale `READS.tasks`, and escaping `view-surfaces.js`",
+   "detail": "Sweep 2 Axis 1: `parse()` in `js/core/router.js:216` canonicalises incoming `#/tasks` URLs to `{ viewId: \"routines\" }`, and `js/modules/routines.js:294` keeps `KOS.views.tasks = KOS.views.routines` as a compatibility alias. However, `KOS.show(\"tasks\")` (`js/core/router.js:271-276`) does not map `\"tasks\"` to `\"routines\"`, and two live callers still invoke `KOS.show(\"tasks\")` directly: `js/modules/goals.js:289` (`todos-done` and `habit-streak` goal action buttons) and `js/core/aitools.js:2796` (`app_navigate`). Navigating via `KOS.show(\"tasks\")` sets `navCur.viewId = \"tasks\"` and `location.hash = \"#/tasks\"`, leaves every Productivity subnav pill inactive (`js/core/ui.js:1579-1598` checks `view === \"routines\"`), pushes a duplicate history entry when clicking `Routines`, subscribes to stale `READS.tasks` (`js/core/redraw.js:82`, missing `focus`, `goals`, `code`, `japanese`, `srs`, `artSlots`, `art` declared on `READS.routines` at `:83`), and has no surface in `tools/lib/view-surfaces.js`.",
+   "rootCause": "js/core/router.js:271-276 (`KOS.show` wrapper does not canonicalise `viewId === \"tasks\"` to `\"routines\"`), called by js/modules/goals.js:289 and js/core/aitools.js:2796; js/core/redraw.js:82 (`READS.tasks` drifted from `READS.routines`).",
+   "evidence": "Reproduced in Node (`sweep2_axis1_views.mjs`): `await KOS.show(\"tasks\")` set `location.hash === \"#/tasks\"`, `KOS.router.current().viewId === \"tasks\"`, and `document.querySelectorAll('#subnav [aria-current=\"page\"]').length === 0` (vs `1` on `KOS.show(\"routines\")`).",
+   "fix": "Canonicalise `if (viewId === \"tasks\") viewId = \"routines\";` at the top of `KOS.show` in `js/core/router.js:272` (and update `js/modules/goals.js:289` and `js/core/aitools.js:2796` to pass `\"routines\"`), or alias `READS.tasks = READS.routines` in `js/core/redraw.js:82`.",
+   "effort": "S",
+   "devices": [
+    "mac",
+    "ipadl",
+    "ipad",
+    "iphone",
+    "split",
+    "slide"
+   ],
+   "accounts": [
+    "dense",
+    "sample",
+    "empty",
+    "copy"
+   ],
+   "phase1": "1F (e4b97462) — `page-routines` split preserved `tasks: [\"page-routines\"]` without canonicalising `KOS.show(\"tasks\")`",
+   "regressionOf": null,
+   "invariants": [
+    "27",
+    "64",
+    "164"
+   ]
+  }
+ },
+ "CARBON-SWEEP2-3": {
+  "verdict": "NEW",
+  "finding": {
+   "id": "CARBON-SWEEP2-3",
+   "severity": "P2",
+   "category": "perf",
+   "title": "Render-scoped listeners and timers leak across navigations and redraws in `codeui.bindRun`, `#/data`, `#/mind/daily`, touch `keydown` handlers, and `#/exams/<id>/room`",
+   "detail": "Sweep 2 Axis 2 (static + JSDOM runtime probe across 102 surfaces for invariant 166) reproduced five lifecycle leaks where render-created listeners, timers or wake locks outlive `#main` teardown: (1) `js/core/codeui.js:285-312` (`bindRun`, added in `9ab6d4d8` across 10 sites in `codeui.js`, `code.js`, `codetopic.js`, `codecap.js`) runs `apply()` synchronously before the new `<button>` is inserted into the DOM (`btn.isConnected === false`), leaving `seen === false`; if the user leaves the lesson or task without running code, `else if (seen && off)` (`:286`) never fires, permanently leaking every visited Run/Check closure inside `coderun.js` `statusListeners` (and `codeui.js:413` `runtimeDialog` omits `onClose: close` on `KOS.ui.openDialog`, leaking `R.onRuntime` and `window` `online` on Escape). (2) `js/modules/cloudui.js:184,331` and `js/modules/dataview.js:47` (`#/data`) attach `window.addEventListener(\"kos-sidesync\", ...)` and two `KOS.cloudsync.onStatus(...)` callbacks on every render with no unsubscribe or `KOS.view.onDispose`, retaining detached `#/data` DOM subtrees per visit/redraw. (3) `js/modules/mind.js:895` (`#/mind/daily`) attaches `window.addEventListener(\"pagehide\", ..., { once: true })` per render without `KOS.view.onDispose`. (4) `js/engines/flashcards.js:500`, `js/modules/mind.js:576,624` and `js/modules/mindtopic.js:119` attach `document.addEventListener(\"keydown\", onKey)` directly and only self-remove when a key fires, leaking forever on touch-only iPad/iPhone sessions. (5) `js/modules/examroom.js:139-154` starts 4 s and 60 s `setInterval`s and `navigator.wakeLock.request(\"screen\")` with no `KOS.view.onDispose`, holding the screen wake lock for up to 60 s after leaving the room.",
+   "rootCause": "js/core/codeui.js:285-312,413; js/modules/cloudui.js:184,331 and js/modules/dataview.js:47; js/modules/mind.js:576,624,895 and js/modules/mindtopic.js:119; js/engines/flashcards.js:500; js/modules/examroom.js:139-154 — missing `KOS.view.onDispose` / `KOS.view.listen` cleanup.",
+   "evidence": "Reproduced in Node (`sweep2_axis2_lifecycle.mjs` + pubsub probes): calling `KOS.codeUI.bindRun` on 3 buttons and navigating away without clicking Run left all 3 listeners active in `coderun.js` even after `emitStatus` fired; visiting `#/data` 3 times accumulated +3 `window` `kos-sidesync` listeners and +6 `cloudsync.onStatus` closures; visiting `#/mind/daily` 3 times accumulated +3 `window` `pagehide` listeners; mounting flashcards/Mind checks without pressing a key accumulated `document` `keydown` listeners across navigations.",
+   "fix": "Register `KOS.view.onDispose(function () { if (off) off(); })` in `codeui.js:bindRun` and pass `onClose: close` in `codeui.js:413`; return an unsubscribe function from `KOS.cloudsync.onStatus` and wrap both `onStatus` and `kos-sidesync` in `KOS.view.onDispose` / `KOS.view.listen`; replace raw `window`/`document` `addEventListener` calls in `mind.js:576,624,895`, `mindtopic.js:119` and `flashcards.js:500` with `KOS.view.listen(...)`; add `KOS.view.onDispose(stop)` in `examroom.js:154` to clear both intervals and release `wake` immediately.",
+   "effort": "S",
+   "devices": [
+    "mac",
+    "ipadl",
+    "ipad",
+    "iphone",
+    "split",
+    "slide"
+   ],
+   "accounts": [
+    "dense",
+    "sample",
+    "empty",
+    "copy"
+   ],
+   "phase1": "bk:code-space#1 (9ab6d4d8), 1C page-data (e2ef9255), and T3 Mind session rework (29ee1108)",
+   "regressionOf": "AP-08",
+   "invariants": [
+    "166"
+   ]
+  }
+ },
+ "CARBON-SWEEP2-4": {
+  "verdict": "NEW",
+  "finding": {
+   "id": "CARBON-SWEEP2-4",
+   "severity": "P1",
+   "category": "bug",
+   "title": "Moving `js/modules/notifications.js` into `<template data-lazy=\"page-notifications\">` removed `mountBell()` from boot, leaving `#notify-mount` empty before warm-up and permanently missing under `Save-Data`",
+   "detail": "Sweep 2 Axis 3 (also Batch 3 `SH`/`AA`): Commit `3515b8cf` moved the entire `js/modules/notifications.js` into `<template data-lazy=\"page-notifications\">` (`index.html:701-703`) while `js/core/lazy.js:412` commented `/* the full notification feed (the header bell stays at boot): 1C's ink */`. In reality, `mountBell()` (`js/modules/notifications.js:63-122,354-355`) lives inside `js/modules/notifications.js`, not `js/core/notify.js`. On every real browser boot (`lazy: true`), `#notify-mount` in the global topbar has 0 children (`[data-ui~='notify.bell']` is completely absent) until `page-notifications` finishes near the end of idle warm-up, and under `Save-Data` (`navigator.connection.saveData === true`, where `KOS.lazy.warm()` is skipped by invariant 168) or an offline uncached start the notification bell never mounts at all unless the user manually navigates to `#/notifications`.",
+   "rootCause": "index.html:701-703 and js/core/lazy.js:412-413 — `js/modules/notifications.js` (which owns `mountBell()` at `:63-122,354-355`) was moved whole into `<template data-lazy=\"page-notifications\">` instead of keeping the header bell mount at boot.",
+   "evidence": "Reproduced in Node (`sweep2_axis3_lazy_split.mjs`): on `boot({ lazy: true, lazyWarm: false, hash: \"#/home\" })`, `document.getElementById(\"notify-mount\").children.length === 0` and `document.querySelector('[data-ui~=\"notify.bell\"]') === null` (vs `1` child button on eager boot or after `KOS.lazy.need([\"page-notifications\"])`).",
+   "fix": "Split `mountBell()` (`~65` lines) into a small boot script (or into `js/core/topbar.js` / `js/core/notify.js`) that lazy-loads `page-notifications` only when \"See all notifications\" is clicked, leaving `KOS.views.notifications` in `js/modules/notifications.js`.",
+   "effort": "S",
+   "devices": [
+    "mac",
+    "ipadl",
+    "ipad",
+    "iphone",
+    "split",
+    "slide"
+   ],
+   "accounts": [
+    "dense",
+    "sample",
+    "empty",
+    "copy"
+   ],
+   "phase1": "1C (3515b8cf) — moved `js/modules/notifications.js` into `page-notifications` to stay under the boot budget",
+   "regressionOf": null,
+   "invariants": [
+    "97",
+    "168"
+   ]
+  }
+ },
+ "CARBON-SWEEP2-5": {
+  "verdict": "NEW",
+  "finding": {
+   "id": "CARBON-SWEEP2-5",
+   "severity": "P1",
+   "category": "bug",
+   "title": "`#/personaldeck` omits `\"ink-ui\"` from `KOS.lazy` `NEEDS`, throwing `TypeError` in `flashcards.js:272` when `fcMode === \"write\"` and hiding the `Type | Write | Think` mode bar on cold boot",
+   "detail": "Sweep 2 Axis 3: Phase 1 1F (`2c5d57b0`) moved `js/modules/answerpad.js` (`KOS.answerPad`) into `<template data-lazy=\"ink-ui\">` and added `\"ink-ui\"` to `NEEDS.review` and `NEEDS.due` (`js/core/lazy.js:373-374`), but omitted `personaldeck` (`js/modules/due.js:444-477`), which mounts the exact same `KOS.flashcards.mount` engine when practising personal cards. Before `ink-ui` warms (and permanently under `Save-Data`), two failures occur on `#/personaldeck`: (1) if `state.ui.fcMode === \"write\"` (persisted per device from any earlier Write-mode review), `KOS.flashcards.mount` calls `KOS.answerPad.mount(...)` unguarded at `js/engines/flashcards.js:272`, throwing uncaught `TypeError: Cannot read properties of undefined (reading 'mount')` (bouncing cold `#/personaldeck` deep links to `#/home` or crashing in-app navigation); (2) when `fcMode` is `\"think\"` or `\"type\"`, `paintModes()` (`js/engines/flashcards.js:259`) checks `if (!KOS.answerPad) return;` and silently omits the entire `Type | Write | Think` mode switcher.",
+   "rootCause": "js/core/lazy.js:373-375 (`NEEDS` includes `review` and `due` with `\"ink-ui\"` but omits `personaldeck`); js/engines/flashcards.js:272 (`KOS.answerPad.mount` called without guarding `KOS.answerPad`).",
+   "evidence": "Reproduced in Node (`sweep2_axis3_lazy_split.mjs`): on `boot({ lazy: true, lazyWarm: false })` with 1 personal card via `KOS.srs.addCustom(\"personal\", \"vn\", ...)` and `state.ui.fcMode = \"write\"`, `KOS.show(\"personaldeck\")` threw `TypeError: Cannot read properties of undefined (reading 'mount')` at `js/engines/flashcards.js:272`; with `fcMode = \"think\"`, `[data-ui~=\"fc.modes\"].children.length` was `0` (vs `1` after `ink-ui` loaded).",
+   "fix": "Add `personaldeck: function () { return [\"ink-ui\"]; }` to `NEEDS` in `js/core/lazy.js:375`, and guard `if (mode === \"write\" && !KOS.answerPad) mode = \"think\";` in `js/engines/flashcards.js:271`.",
+   "effort": "S",
+   "devices": [
+    "mac",
+    "ipadl",
+    "ipad",
+    "iphone",
+    "split",
+    "slide"
+   ],
+   "accounts": [
+    "dense",
+    "sample",
+    "empty",
+    "copy"
+   ],
+   "phase1": "1F (2c5d57b0) — moved `answerpad.js` into `<template data-lazy=\"ink-ui\">`",
+   "regressionOf": null,
+   "invariants": [
+    "168"
+   ]
+  }
+ },
+ "CARBON-SWEEP2-6": {
+  "verdict": "NEW",
+  "finding": {
+   "id": "CARBON-SWEEP2-6",
+   "severity": "P2",
+   "category": "docs",
+   "title": "Contract drift across `docs/invariants/{study,ui}.md`, `CLAUDE.md`, `docs/ownership.md` and `docs/SMOKE.md` (private functions cited as public `KOS.*` APIs, missing IndexedDB stores, stale 1F ownership, and truncated `SMOKE.md`)",
+   "detail": "Sweep 2 Axis 4 (`sweep2_axis4_docs.mjs`, excluding the file-count drift already filed under `AP-25`) verified four concrete doc-to-code mismatches: (1) `docs/invariants/study.md:14` cites `KOS.srs.curriculumCards()`, which is module-private in `js/core/srs.js:417` (not exported on `KOS.srs`, which already misled Batch 1's `ST-50` fix text), and `docs/invariants/ui.md:511` cites `KOS.edits.shippedFlashcards`, which is module-private in `js/core/edits.js:105`. (2) `CLAUDE.md:165-203` (§ Persistence) lists 13 IndexedDB databases but omits 2 of the 15 registered in `KOS.stores` (`js/core/stores.js:63,69`): `kurenai-os-creatives` and `kurenai-os-reports`; `CLAUDE.md:19-20` also links non-existent `docs/audit/2026-11/REMEDIATION_PLAN.md` and describes `docs/exams-rework-plan.md` as on unmerged `feat/exams-plan`. (3) `docs/ownership.md:59` still states `js/modules/achievements.js` owns `KOS.views.achievements` (`#/achievements[...]`), contradicting row 71 and the 1F split to `js/modules/achievementspage.js:14`, and leaves 71 of 292 shipped JS/CSS files unmapped (including `store.js`, `stores.js`, `notify.js`, `ai.js`, `aiorchestrator.js`, `attempts.js`, `repairs.js`, `focus.js`, `review.js`, `shrine.js`, `matrix.js`, `help.js`). (4) `docs/SMOKE.md` (`CLAUDE.md:28`: 'what each suite holds') omits 94 of the 183 suites (`\"\"`, `2–79`, `84–98`), lists `201` out of descending order below `200`/`199`/`198` (`:18`), and ends mid-sentence at line 39 (`... 112 Google Calendar, Google Tasks and Todoist`).",
+   "rootCause": "docs/invariants/study.md:14; docs/invariants/ui.md:511; CLAUDE.md:19-20,165-203; docs/ownership.md:59; docs/SMOKE.md:18,39.",
+   "evidence": "Verified by `sweep2_axis4_docs.mjs` against runtime `KOS` exports, `KOS.stores` (15 DBs), `tools/smoke*.test.js` (183 files), and shipped `js/` + `css/` trees (292 files; invariant index parity `210/210` passed).",
+   "fix": "Name `srs.js` `curriculumCards` and `edits.js` `shippedFlashcards` accurately as internal helpers in `docs/invariants/{study,ui}.md`; add `kurenai-os-creatives` and `kurenai-os-reports` and fix the two stale doc pointers in `CLAUDE.md`; update `docs/ownership.md:59` and map the 71 unowned files; complete and sort `docs/SMOKE.md`.",
+   "effort": "S",
+   "devices": [
+    "mac"
+   ],
+   "accounts": [
+    "empty"
+   ],
+   "phase1": "1F splits (05f7de85) and Phase 1 suite additions (770a5ed1, f96a32e9)",
+   "regressionOf": null,
+   "invariants": [
+    "7"
+   ]
+  }
+ }
+}

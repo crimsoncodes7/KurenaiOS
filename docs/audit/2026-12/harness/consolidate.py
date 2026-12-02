@@ -97,7 +97,7 @@ def carbon_group(vid):
     parts = vid.split("-")
     if parts[1].upper().startswith("SWEEP"):
         k = parts[1][5:] or "?"
-        return ("carbon-sweep%s" % k, 90 + (int(k) if k.isdigit() else 0), "Horizontal Sweep %s (Carbon)" % k)
+        return ("carbon-sweep%s" % k, "S" + k, "Horizontal Sweep %s (Carbon)" % k)
     b = int(parts[1])
     if len(parts) > 2 and parts[2].lower() == "pre":
         return ("carbon-%d-pre" % b, b, "Batch %d pre-hunt (Carbon, before the batch's auditors)" % b)
@@ -120,7 +120,7 @@ def main():
             g = carbon_group(vid)
             groups[g[0]] = g
             extra.setdefault(g[0], []).append(f)
-    areas = list(AREAS) + [(g[0], "CARBON", g[2], g[1]) for g in sorted(groups.values(), key=lambda g: (g[1], g[0]))]
+    areas = list(AREAS) + [(g[0], "CARBON", g[2], g[1]) for g in sorted(groups.values(), key=lambda g: ((0, g[1]) if isinstance(g[1], int) else (1, 0), g[0]))]
     for area, pre, label, batch in areas:
         if area.startswith("carbon-"):
             st, summary, cov, fs = "complete", "", "", extra[area]

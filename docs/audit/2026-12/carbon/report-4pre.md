@@ -1,0 +1,12 @@
+# Report 3 — Batch 4 Pre-Hunt (`f479433b..0c93408a`)
+
+| Area | Phase 1 Delta Surfaces Checked | Clean-Bill Notes | Reproduced P0–P2 Hits |
+| --- | --- | --- | --- |
+| **CL** (`collection`) | `watchlink.js`, external links, vault delete Undo (`medview.js:1314-1337` + `mediadb.js:772-782`), Wishlist Mark purchased Undo (`wishlistpage.js:537-621`), Clear filters, `bulkUpsert` + Sync & Import summary (`mediasync.js:171-246`, `autosync.js:104-136`), `1F` `page-vaults` lazy split. | Offline/no-favicon icon resolution, external links, vault delete Undo, Clear filters, and `1F` `page-vaults` split are clean. | **`CARBON-4-pre-1` (P1)**, **`CARBON-4-pre-2` (P2)**, **`CARBON-4-pre-3` (P2)** |
+| **CR** (`creatives`) | Writing Desk `pagehide` autosave flush (`crwrite.js:125-140`), Version restore + Undo (`crwrite.js:214-225`), Practice Log thumbnails/filters/60-row batching (`creatives.js:544-699`), Portfolio Undo, Project milestone links, References seed navigation, `page-creatives` lazy split. | `pagehide` flush, 60-row batching + blob disposal, Portfolio Undo, Project links, and References seed navigation are clean. (Review Pack held back in `BRIEF-6.md`.) | **`CARBON-4-pre-4` (P1)**, **`CARBON-4-pre-5` (P2)** |
+| **AG** (`achievements-governor`) | Shop purchase confirmation (`governor-ui.js:1043-1065`), Recent tier grouping (`achievementspage.js:244-275`), Showcase reorder/autosave/Undo (`achievementspage.js:294-374`), Titles detail, 192 px `sm/` badge art, `1F` `page-achievements` split. | Purchase confirmation (W5 42d), Recent tier grouping, 192 px badge art, and `1F` `page-achievements` split are clean. | **`CARBON-4-pre-6` (P2)** |
+| **SC** (`shop-cosmetics`) | Owned chips `+N more`, `"Save gold for X"` (`gov-gold`) goal wiring, Preview sheet `Unpin`, Outfits grid, Edit-seat `:only-child` upload tile, Hero `By condition` modal & tabs. | Owned `+N more`, preview `Unpin`, Outfits grid, Edit-seat `:only-child`, and Hero `By condition` are clean. | **`CARBON-4-pre-7` (P1)** |
+| **AX** (`a11y-hci` — Phase 1) | Toast queue (`ui.js:76-140`, `components.css:423-455`), Reset everything cancel focus (`dataview.js:315-334`), coarse-pointer `/` hiding, route-scoped hold-`⌘` sheet, tab strip `revealSelected`. | Reset everything focus restore, `/` hiding, hold-`⌘` scoping, and `revealSelected` are clean. | **`CARBON-4-pre-8` (P2)** |
+
+*(JSON filed as `carbon/verdicts-*.json`.)*
+</pasted_content id="1e61">

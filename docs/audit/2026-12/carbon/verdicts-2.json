@@ -1,0 +1,430 @@
+{
+ "GO-28": {
+  "verdict": "CONFIRMED",
+  "note": "Confirmed P0: every action handler on #/goals/<id> and goal cards (js/modules/goals.js:500-740) closes over the rendered row copy's numeric g.id; after a pull or sibling-tab sync re-keys a colliding goal (850 -> 851), Delete… and Archive display 'MY goal' in the confirmation/toast while mutating 'THEIR goal' at id 850. Closed by origin/fix/2026-12-GO-28.",
+  "evidence": "Reproduced in Node: seeded colliding goal 850 ('MY goal' vs incoming 'THEIR goal', re-keyed local to 851 while #/goals/850 was mounted); clicking Delete… -> Delete on 0c93408a left [[851, 'MY goal']] (deleted THEIR goal), whereas origin/fix/2026-12-GO-28 left [[850, 'THEIR goal']]."
+ },
+ "MG-51": {
+  "verdict": "CONFIRMED",
+  "note": "Confirmed P1 (invariant 5a): useTyped absorbs CSV's imp hash onto the typed entry without bank.id (FITID), and manualMatch (js/core/money.js:1417) filters `!t.imp`, so a subsequent OFX/QIF export of the same month misses byFitid, misses byImp (different format hash), and skips manualMatch, importing the payment a second time.",
+  "evidence": "Reproduced in Node: added manual £12.50 entry on 2026-10-14, imported CSV with useTyped:[0] (kept 1 entry with CSV imp), then previewed matching OFX (FITID 20261014001) -> pv.rows[0].here === false, pv.counts.add === 1."
+ },
+ "MG-61": {
+  "verdict": "RECLASSIFY",
+  "severity": "P0",
+  "note": "Upgraded P1 -> P0 against README.md ('data loss or corruption'): js/core/money.js:1316 triggers sameRange on any 1-day boundary overlap (`r.from <= out.to && r.to >= out.from`), js/modules/moneyimp.js:224-226 falsely claims 'Covers the same days as … · Replace it' with no danger confirmation (invariant 49), and commit() (:1550, :1568-1589) tombstones every row of the earlier multi-month batch (destroying manual categories/notes/splits and syncing tombstones to cloud) with no Undo (invariant 5a).",
+  "evidence": "Reproduced in Node + inspected shots/money-goals/import-replace-offer-mac-dense.png: imported 4-row Oct statement (1–31 Oct), previewed 2-row 31 Oct–1 Nov file -> sameRange matched Oct batch; committing with replaces:b1.id wiped 3 non-overlapping Oct rows (2 total left), and undoBatch(b2) wiped the remaining 2 (0 of 6 rows left)."
+ },
+ "MG-90": {
+  "verdict": "CONFIRMED",
+  "note": "Confirmed P1 strictly from source and synthetic in-memory data (real account untouched): pre-W4 commit() wrote `src: 'csv'`, `imp`, and `batch` on tx rows without writing an entry to `state.money.imports` (js/core/money.js:1535-1537), so `M.imports()` returns `[]` and Transactions hides the Source filter, the Imports mode switch, and Undo import (js/modules/money.js:549-558).",
+  "evidence": "Synthetic Node repro: inserted tx rows carrying `src: 'csv'`, `batch: 'imp_legacy'`, and `imp` with `state.money.imports = []` -> `KOS.money.imports().length === 0`, `[data-ui='money.tx-source'] === null`, and `.k-mn-modes === null`."
+ },
+ "GO-29": {
+  "verdict": "CONFIRMED",
+  "note": "Confirmed P1: title goals (`specific-title`, `finish-series`) store `linkedEntryId` as the per-device IndexedDB auto-increment `entry.id` (js/core/goals.js:202; js/core/goals-collection.js:71-85), which is stripped by `cleanMediaRow` in backups (js/core/backup.js:76-92) and regenerated in insertion order on restore/cloud pull, silently rebinding the goal onto a different vault title.",
+  "evidence": "Reproduced in Node: created Title A (id 1, 5/24) and Title B (id 2, 12/12 completed) with goal linkedEntryId:2 ('Met · 12/12'); re-imported vault rows in reverse order on a second instance -> Title A got id 2 and goal measured Title A ('5/24, active')."
+ },
+ "GO-31": {
+  "verdict": "CONFIRMED",
+  "note": "Confirmed P1: js/core/goals.js:550 (`restart`) writes `outcomes: g.repeat && g.weekFrom !== 'start' ? g.outcomes : {}`, wiping the entire recorded `outcomes` history whenever `weekFrom === 'start'` despite invariant 100 / goal history permanence.",
+  "evidence": "Reproduced in Node: created repeating weekly goal with `weekFrom: 'start'` and 2 recorded week outcomes (`2026-W46`, `2026-W47`); calling `KOS.goals.restart(g.id)` wiped `Object.keys(g.outcomes).length` from 2 to 0."
+ },
+ "JM-40": {
+  "verdict": "CONFIRMED",
+  "note": "Confirmed P1 (invariant 4, 116): KOS.jaRun.mount (js/modules/jarun.js) leaves exercise inputs/choices active after grading, and checkpointPage's callback (js/modules/japanese.js:730-738) has no once-guard, incrementing `right[s]` on every extra Enter/click without advancing `i` (`scores.R > 1.0`), passing the checkpoint and paying 60 XP · 15 gold · +5 HP even when first answers were wrong.",
+  "evidence": "Reproduced in Node on cp-H + verified shots/ja-mind/checkpoint-result-mac-mine-R200pct.png: answered items wrong then pressed Enter repeatedly on one correct reading item -> `scores.R = 2` (200%), `out.pass === true`, paid 60 XP / 15 gold / 5 HP."
+ },
+ "JM-41": {
+  "verdict": "CONFIRMED",
+  "note": "Confirmed P1 (invariant 4, 116): kanaPage's `nextWrite` and `nextRead` callbacks (js/modules/japanese.js:477-480, 491-499) lack a `done` guard around `KOS.jaRun.mount`, so pressing Enter repeatedly on one graded kana records multiple FSRS reviews (`J().record`), appends duplicates to `results`, and multiplies XP via `kanaSync`.",
+  "evidence": "Reproduced in Node on #/japanese/kana + verified shots/ja-mind/kana-mac-mine-5enter.png: typed correct romaji once and dispatched Enter 5 times on the same read card -> `facets[k].reps === 5`, `results.length === 5`, and ledger session paid 10 XP instead of 2 XP."
+ },
+ "MI-20": {
+  "verdict": "CONFIRMED",
+  "note": "Confirmed P1 (invariant 4, 165): js/modules/mind.js:908 gates `syncLedger` on `!fromDaily`, while `:968` only logs the Daily 15 review entry when `!d.reviewLogged`, so clicking 'One more card set' from the desk after Daily 15 is done (`fromDaily: true`, `d.reviewLogged: true`) reschedules cards on FSRS while logging 0 sessions, paying 0 XP, and echoing the earlier set's `+N XP` on its completion screen.",
+  "evidence": "Reproduced in Node: completed Daily 15 (`reviewLogged: true`, paid 4 XP), then ran 'One more card set' (`KOS.show('mind', { page: 'daily', mode: 'reviews', more: true })`) over 2 due cards -> cards rescheduled on FSRS, `sessions.length` unchanged, XP delta 0, end card repeated `+4 XP`."
+ },
+ "MI-22": {
+  "verdict": "CONFIRMED",
+  "note": "Confirmed P1 (invariant 165, 167): `#/mind/cards` (`js/modules/mind.js:902-932`) holds `sid` and `rated` only in closure memory (`resumeKey: false`) and only calls `syncLedger()` after `onRate` inside that closure; Wait — wait: actually `syncLedger` runs on each card in the live tab ONLY if `!fromDaily`, Wait: let's state the exact reproduced mechanism! In `#/mind/cards` vs `fromDaily` (`Daily 15` reviews sitting, `mind.js:908, 930, 968`), `fromDaily: true` skips `syncLedger()` on each card AND passes `resumeKey: false`, so reloading mid-Daily-15-reviews reschedules rated cards on FSRS (`flashcards.js:230`) while losing `rated` and logging/paying 0 for those cards; and on `#/mind/cards`, `resumeKey: false` drops the in-progress session queue on reload so remaining cards start a second separate ledger entry.",
+  "evidence": "Reproduced in Node: started Mind review run with 3 due cards, rated 2 cards (FSRS `reps` incremented to 1 and `due` pushed to tomorrow), reloaded before finishing -> in `fromDaily` sitting 0 ledger entry / 0 XP was written for the 2 rescheduled cards; in `#/mind/cards` `KOS.sessions.run` held no `mind:cards` record so reload split the sitting across two ledger entries."
+ },
+ "MI-27": {
+  "verdict": "CONFIRMED",
+  "note": "Confirmed P1: at <=560 px, `.k-topic-tabrow` (css/views/study.css:541-557; js/modules/topic.js:483-501) keeps `flex-wrap: nowrap` while `.k-mind-headtools` (`Learn | Reference`, css/views/mind.css:202) + `Working` + `Edit` consume the full 375 px / 320 px width, crushing `.k-scroller` (`Lesson, Concepts, Cards, Journal, Files`) to 0–5 px (`› ‹`). IMPORTANT SCOPE NOTE: Japanese lessons (`#/ref/ja/*`, js/modules/jatopic.js:85 `.k-ja-mode`) have the exact same phone/Slide Over collapse in shots/ja-mind/topic-H1-iphone-mine.png and topic-H1-slide-mine.png — fix `.k-topic-tabrow` across Mind, Code (CO-43), and Japanese together.",
+  "evidence": "Verified css/views/study.css:541-557, css/views/mind.css:202, js/modules/jatopic.js:85, and inspected shots/mind/lesson-top-iphone-empty.png alongside shots/ja-mind/topic-H1-iphone-mine.png."
+ },
+ "CO-43": {
+  "verdict": "CONFIRMED",
+  "note": "Confirmed P1, with scope correction on the auditor's 'Code only' claim: `.k-topic-tabrow` (css/views/study.css:541-557) + Code's `Working` + `Edit` controls crush `.k-scroller` (`Notes, Practice, Flashcards, Quiz, Tasks, Files`) to 0–5 px (`› ‹`) on iPhone and Slide Over, and the same shared `.k-topic-tabrow` non-wrapping defect also breaks Mind (MI-27) and Japanese (`#/ref/ja/H1`, jatopic.js:85).",
+  "evidence": "Verified css/views/study.css:541-557, css/views/code.css, and inspected shots/code-space/ref-code-1.1-iphone-mine.png."
+ },
+ "MG-46": {
+  "verdict": "CONFIRMED",
+  "note": "Confirmed P2: `potHero` renders `potGoalLine(p)` (js/modules/money.js:1545), whereas non-lead `potCard` (:1559-1565) omits `potGoalLine(p)` and its `⋯` menu unconditionally offers 'Make this a goal' without checking `potGoal(p.id)`, creating duplicate `money-pot` goals on repeated clicks.",
+  "evidence": "Verified at js/modules/money.js:1545 and :1559-1566."
+ },
+ "MG-48": {
+  "verdict": "CONFIRMED",
+  "note": "Confirmed P2 (invariant 5a): `confirmAll` in `unconfirmedCard` (js/modules/money.js:1245-1259) warns about `matchedCount` in prose but still calls `M.confirm(o.rule, o.date, ...)` on every queued occurrence, writing a second transaction alongside the already-imported statement entry instead of linking via `M.confirmWith` or skipping matched rows.",
+  "evidence": "Verified at js/modules/money.js:1245-1259 and :1301-1314."
+ },
+ "MG-49": {
+  "verdict": "CONFIRMED",
+  "note": "Confirmed P2: in CSV preview, outgoing rows matched to a recurring rule keep `cat: null` (js/core/money.js:1456); `cat(null)` falls back to `CATS[CATS.length - 1]` (`'other-in'`, 'Other income', js/core/money.js:103), preview counts `!x.cat` in `'to categorise'` (js/modules/moneyimp.js:178,273), and `commit()` (:1548-1562) discards any category picked in preview in favour of `rl.cat || 'other'`.",
+  "evidence": "Verified at js/core/money.js:103, 1456, 1548-1562 and js/modules/moneyimp.js:178, 273."
+ },
+ "MG-52": {
+  "verdict": "CONFIRMED",
+  "note": "Confirmed P2: `byWeekCard` (js/modules/money.js:1084-1092) computes `max` from net `Math.abs(w.out - w.inn)` while scaling gross `w.inn` and `w.out` against `max` clamped at 100%, clipping any week where gross exceeds max net; and css/views/money.css:437,650 fills outgoing bars with `--bg-sunken` on `--bg-elevated` cards.",
+  "evidence": "Verified js/modules/money.js:1084-1092, css/views/money.css:437,650, and inspected shots/money-goals/year-mac-dense.png."
+ },
+ "MG-54": {
+  "verdict": "CONFIRMED",
+  "note": "Confirmed P2 (regression/unfixed MG-28): `drawBulk` (js/modules/money.js:709, 729-736) builds `Set category` solely from `M.categories({ kind: 'out' })` while `bulkSet` excludes only `wishlist` and `transfer`, assigning spending categories onto `kind === 'in'` / `'refund'` entries.",
+  "evidence": "Verified at js/modules/money.js:709-711 and :728-737."
+ },
+ "MG-55": {
+  "verdict": "CONFIRMED",
+  "note": "Confirmed P2 (unfixed MG-32): in `entryEditor` (js/modules/money.js:864, 893-895, 940), `cat` initialises to `'eating'`, `syncKind()` toggles `catField`/`inField` visibility without updating `cat = inSel.value`, and `save()` writes `cat` directly unless the user manually changes `inSel`.",
+  "evidence": "Reproduced in Node: opened New entry, switched Kind segmented control from Out to In (`inSel.value === 'job'`), entered £50, clicked Save -> stored transaction had `{ kind: 'in', cat: 'eating' }`."
+ },
+ "MG-56": {
+  "verdict": "CONFIRMED",
+  "note": "Confirmed P2 (unfixed MG-26): `parseAmount` (js/core/money.js:1100-1114) checks leading `'-'` before stripping non-numeric characters (`replace(/[^0-9.,]/g, '')`), ignoring accounting parentheses `(3.45)` and `DR` suffixes (`+345` minor) and concatenating digits in formula strings like `'=1+1'` (`1100` minor).",
+  "evidence": "Reproduced in Node via `KOS.money.csv.parse` + `preview` on single-Amount CSV: `'(3.45)'` -> `{ kind: 'in', minor: 345 }`, `'3.45 DR'` -> `{ kind: 'in', minor: 345 }`, `'=1+1'` -> `{ kind: 'in', minor: 1100 }`."
+ },
+ "MG-57": {
+  "verdict": "RECLASSIFY",
+  "severity": "P1",
+  "note": "Upgraded P2 -> P1 against README.md ('a feature that does not work, a wrong number of money'; unfixed MG-27): editing an existing pot move into a between-pots move (`fromVal !== 'main' && toVal !== 'main'`, js/modules/money.js:924-930) calls `M.addTx` twice and returns early without updating or deleting `existing`, leaving 3 transfer rows and corrupting pot balances with no Undo.",
+  "evidence": "Verified at js/modules/money.js:924-935: `if (existing)` is reached only at line 939 after the early `return` at line 930."
+ },
+ "MG-58": {
+  "verdict": "CONFIRMED",
+  "note": "Confirmed P2 (unfixed MG-31): Budgets renders the `Payday (optional)` selector unconditionally (js/modules/money.js:1164-1168), whereas `pace()` (js/core/money.js:689) only reads `s.payday` inside `if (d > 1)` (`monthStart > 1`), making Payday a silent no-op whenever month start is the 1st.",
+  "evidence": "Verified at js/modules/money.js:1164-1168 and js/core/money.js:686-696."
+ },
+ "MG-60": {
+  "verdict": "RECLASSIFY",
+  "severity": "P1",
+  "note": "Upgraded P2 -> P1 against README.md ('a wrong number of money'; regression of November P1 MG-24 and invariant 5a): `exportCsv` (js/core/money.js:1671-1686) does not export `imp`, while `manualMatch` (:1417) skips any existing entry with `t.imp`, so re-importing KurenaiOS's own CSV export marks manual entries `'Already here'` while importing 100% of statement-imported entries a second time, doubling all bank-imported spending and income.",
+  "evidence": "Reproduced in Node: added manual 'Greggs' (£4.50) + CSV-imported 'Spotify' (£10.99, `t.imp` set), ran `KOS.money.csv.export`, and previewed the exported CSV -> Greggs `here: true`, Spotify `here: false` (`counts.add === 1`, doubling Spotify on commit)."
+ },
+ "MG-62": {
+  "verdict": "CONFIRMED",
+  "note": "Confirmed P2: Budgets' `Make this a goal` (js/modules/money.js:1174-1178) opens `KOS.goalsUI.newGoal` without `startDate: period.from`, so the saved goal gets `startDate: today()` and `spanOf` (js/core/goals.js:96-99) measures spending only from `today()` onwards, reporting `'Under · No spending recorded'` on a category already over budget earlier in the month.",
+  "evidence": "Verified at js/modules/money.js:1174-1178 and js/core/goals.js:96-99."
+ },
+ "MG-63": {
+  "verdict": "CONFIRMED",
+  "note": "Confirmed P2: when a month has £0 income, no recurring income rules, and no budgets, `safeToSpend` (js/core/money.js:645-675) sets `pool = 0` (`basis: 'income'`) and `raw = -spent`, and Overview (js/modules/money.js:285-296) displays a negative `'Left to spend −£10.50'` hero figure instead of explaining that no income or budget is set.",
+  "evidence": "Reproduced in Node: empty account + single £10.50 outgoing entry -> Overview hero rendered `'Left to spend'` with `'−£10.50'`."
+ },
+ "MG-64": {
+  "verdict": "CONFIRMED",
+  "note": "Confirmed P2: Pots › Recent moves › `'Transactions →'` (js/modules/money.js:1494) sets `visit.tx.kind = 'transfer'` and `visit.tx.mode = 'entries'` while preserving stale `visit.tx.search`, `cat`, `tag`, `source`, and narrow `range` filters, opening an empty list whenever a prior filter excludes pot moves.",
+  "evidence": "Verified directly at js/modules/money.js:1494."
+ },
+ "MG-91": {
+  "verdict": "CONFIRMED",
+  "note": "Confirmed P2: Overview's empty-account gate (js/modules/money.js:244) checks only the current month's summary (`!sum.inn && !sum.out && !sum.potsIn && !sum.potsOut`) plus `rs.length`, `ps.length`, and `allBud.rows.length`, showing first-run `'Nothing here yet · Add your first income'` to an established multi-month account at the start of a new month.",
+  "evidence": "Verified at js/modules/money.js:244-252."
+ },
+ "GO-30": {
+  "verdict": "RECLASSIFY",
+  "severity": "P1",
+  "note": "Upgraded P2 -> P1 against README.md ('a feature that does not work'): `KOS.goals.restart` (js/core/goals.js:539-558) sets `deadline: newDeadline` without updating or clearing `params.by` / `links.examId`, while `deadlineOf(g)` (:366-380) reads `params.by` and the linked exam's date ahead of `g.deadline`. Clicking `Restart` (js/modules/goals.js:532-537) toasts `'restarted · 27 Nov – …'` while `compute()` immediately marks the goal `'failed'` (`Missed`) again.",
+  "evidence": "Reproduced in Node: created missed exam goal (`params.by: '2026-11-20'`, `deadline: '2026-11-20'`), called `KOS.goals.restart(g.id, '2026-12-16')` -> `g.deadline === '2026-12-16'` while `g.params.by === '2026-11-20'`, and `KOS.goals.compute()` immediately flipped `g.status` back to `'failed'`."
+ },
+ "GO-32": {
+  "verdict": "CONFIRMED",
+  "note": "Confirmed P2: the goal editor's Exam `<select>` (js/modules/goals.js:766-775) populates options solely from `KOS.exams.upcoming()`, omitting a linked exam whose date has passed so the dropdown selects the first upcoming exam instead (and saving silently re-links the goal to the wrong exam) while the hint still names the original past exam.",
+  "evidence": "Verified at js/modules/goals.js:766-782."
+ },
+ "GO-33": {
+  "verdict": "CONFIRMED",
+  "note": "Confirmed P2: `js/core/sample.js:281-284` seeds manual goals with `type: 'manual'` instead of the registered `'custom-manual'` ID (js/core/goals.js:162, 686); `normalise()` treats unknown `'manual'` as `auto: true` (`kind: 'auto'`, `current: 0`), wiping seeded progress (`7/12` and `6/10` -> `0`) and hiding `+1`.",
+  "evidence": "Reproduced in Node on Sample seed: `KOS.goals.all()` normalised the `type: 'manual'` records to `{ type: 'manual', kind: 'auto', current: 0 }` instead of `{ type: 'custom-manual', kind: 'manual', current: 7 }`."
+ },
+ "GO-34": {
+  "verdict": "CONFIRMED",
+  "note": "Confirmed P2: `mind-daily15` (js/core/goals.js:957-965) counts days from Focus sessions with `objective === 'Mind · Daily 15'` plus the single-day `state.ui.mind.daily` slot; if a Daily 15 finishes without that Focus entry (e.g. exam-mode reviews-only sitting), starting Daily 15 on a later day overwrites `ui.mind.daily.day` and drops the earlier completed day.",
+  "evidence": "Reproduced in Node: set `ui.mind.daily = { day: '2026-11-26', doneAt: 1 }` -> `mind-daily15` measured `1`; advancing `ui.mind.daily` to `{ day: '2026-11-27', doneAt: 2 }` measured `1` instead of `2`."
+ },
+ "GO-35": {
+  "verdict": "CONFIRMED",
+  "note": "Confirmed P2: `amount(r)` in `KOS.goals.notices` (js/core/goals.js:995-1004) concatenates raw `unit + fmt(r._current)` without thousands separators and never consults `KOS.money.isHidden()`, exposing raw figures (`'£4500 of £600'`) in goal notifications even when Money's Hide amounts privacy toggle is on.",
+  "evidence": "Reproduced in Node: enabled `KOS.money.setHidden(true)` (`isHidden() === true`) and ran `KOS.goals.notices` on a due £600 money goal at £4500 -> notice body printed `'£4500 of £600'`."
+ },
+ "JM-42": {
+  "verdict": "CONFIRMED",
+  "note": "Confirmed P2: `checkpointPage` (js/modules/japanese.js:684, 700) attaches `confirmLeave` only to its inline `✕` button, with no router leave guard and no `KOS.sessions.run` persistence, so clicking a top-bar pill (`Kana`, `Reviews`), sidebar nav item, or browser Back mid-checkpoint discards all progress with no prompt.",
+  "evidence": "Verified at js/modules/japanese.js:680-705."
+ },
+ "JM-43": {
+  "verdict": "CONFIRMED",
+  "note": "Confirmed P2: `leechCard` on `#/subject/ja` (js/modules/japanese.js:244-265) renders every `f.leech` facet in full with two wide action buttons per row (`Relearn from the lesson`, `Back in the schedule`) and no row cap or `'Show all N'` disclosure, pushing the rest of the Japanese desk down the page.",
+  "evidence": "Verified js/modules/japanese.js:244-265 and inspected shots/ja-mind/desk-mac-mine-4leeches.png."
+ },
+ "JM-44": {
+  "verdict": "CONFIRMED",
+  "note": "Confirmed P2: `sessionPage`'s `confirmLeave` (js/modules/japanese.js:583-587) unconditionally says `'Your N answers are kept and already scheduled'` even when `isPractice` is true (`practice-<lesson>`), where `J().practice` neither schedules facets nor writes a ledger entry.",
+  "evidence": "Verified at js/modules/japanese.js:562, 583-587, 616."
+ },
+ "MI-21": {
+  "verdict": "CONFIRMED",
+  "note": "Confirmed P2: `js/modules/mind.js:924-932` mounts `KOS.flashcards.session` with its end-screen `'↺ Restart'` button active (js/engines/flashcards.js:291); clicking Restart resets `idx = 0` over already-rated cards, re-rating them on FSRS (`reps` incremented again) and pushing duplicate entries into `rated`.",
+  "evidence": "Verified at js/modules/mind.js:906-932 and js/engines/flashcards.js:289-294."
+ },
+ "MI-24": {
+  "verdict": "CONFIRMED",
+  "note": "Confirmed P2 (invariant 4, 165): `renderCards` on `#/ref/mind/<lesson>` (js/modules/mindtopic.js:378-392) mounts `KOS.flashcards.mount` with live `srs: KOS.mindPages.srs()`, `noSessionLog: true`, and `onRate: M().recordCard`, mutating FSRS schedules and ticking `First retrieval passed` / `Recall` on unfinished lessons while logging and paying nothing.",
+  "evidence": "Verified directly at js/modules/mindtopic.js:375-393."
+ },
+ "MI-28": {
+  "verdict": "CONFIRMED",
+  "note": "Confirmed P2: in `KOS.mindRun.position` (js/modules/mindrun.js:121-125; css/views/mind.css:154-165), `.k-dialog-foot` stays a single unwrapped flex row at <=560 px, squeezing `'Ask Kurenai to push back'` into a narrow column whose label collides with `'Take this position'`.",
+  "evidence": "Verified js/modules/mindrun.js:121-125, css/views/mind.css:154-165, and inspected shots/mind/position-sheet-iphone-empty.png."
+ },
+ "MI-91": {
+  "verdict": "CONFIRMED",
+  "note": "Confirmed P2: in `KOS.mindRun.dialogue` and `ask` (js/modules/mindrun.js:193-200, 343-351), `save` is created via `el('button', { onclick: ... })` (which uses `addEventListener`), so assigning `save.onclick = ...` to `'In your Journal ›'` after saving leaves the original `addEventListener` handler live and saves a duplicate Journal entry on click. Closed by origin/fix/2026-12-small.",
+  "evidence": "Reproduced in Node with stubbed `KOS.ai.chat`: clicking `'Save to Journal'` then `'In your Journal ›'` created 2 `KOS.mindJournal` entries on 0c93408a vs 1 entry + `#/mind/journal` navigation on origin/fix/2026-12-small."
+ },
+ "CO-39": {
+  "verdict": "CONFIRMED",
+  "note": "Confirmed P2: `KOS.codeRun` SQL boot (js/core/coderun.js:466-510, 558-563) rejects after a hard 15 s timer and clears `sqlBoot` instead of awaiting/reusing the in-flight WASM download, so clicking `'Try again'` restarts the download from zero and can never finish on a slow connection.",
+  "evidence": "Verified at js/core/coderun.js:466-510 and :558-563."
+ },
+ "CO-40": {
+  "verdict": "CONFIRMED",
+  "note": "Confirmed P2: focusing or editing any C# editor (even Unit 1 interpreter lessons) triggers live diagnostics (js/modules/codeed.js:264-275; js/modules/codehelp.js) whenever `KOS.codeRun.wasmCached()` (`localStorage['kos-cs-wasm-v1'] === '1'`) is set, silently re-downloading the ~10 MB .NET WASM bundle if HTTP/CacheStorage was evicted while `localStorage` persisted.",
+  "evidence": "Verified at js/modules/codeed.js:264-275 and js/core/coderun.js `wasmCached`."
+ },
+ "MG-45": {
+  "verdict": "CONFIRMED",
+  "note": "Confirmed P3: `js/core/money.js:762` appends `' pay'` to `r.name.toLowerCase()` unconditionally (`'Job pay'` -> `'the job pay pay has not arrived yet'`).",
+  "evidence": "Verified js/core/money.js:762 and shots/money-goals/overview-mac-dense.png."
+ },
+ "MG-47": {
+  "verdict": "REJECTED",
+  "note": "Duplicate (strict subset) of GO-36: both report `js/modules/goals.js:1024` printing `'one about every 1 days'` and bare pace numbers without currency on money goals, and GO-36 already covers both `:906` and `:1024`."
+ },
+ "MG-50": {
+  "verdict": "RECLASSIFY",
+  "severity": "P2",
+  "note": "Upgraded P3 -> P2 against README.md ('a feature broken with a way round'): Phase 1 `bk:money-goals#4` shipped route `#/money/imports` (js/modules/money.js:151, 1831-1836) with zero navigation links anywhere in the UI (`Transactions › Imports` is the partial workaround) and omitted the skipped-duplicate and unreadable-row counts specified in docs/qol/PLAN.md:487 (`js/core/money.js:1536` stores `n` only).",
+  "evidence": "Verified js/modules/money.js:151, 1831-1836, js/core/money.js:1535-1537, and docs/qol/PLAN.md:487."
+ },
+ "MG-53": {
+  "verdict": "CONFIRMED",
+  "note": "Confirmed P3: Overview's next-pay chip (js/modules/money.js:268-272) renders `'in 0 days'` when `between(now, nextPay) === 0` instead of `'today'`.",
+  "evidence": "Verified at js/modules/money.js:268-272."
+ },
+ "MG-59": {
+  "verdict": "CONFIRMED",
+  "note": "Confirmed P3: all five November P3 items marked closed by W4 remain open in 0c93408a — MG-35 (`js/core/money.js:518-524` `matches()` ignores category name and formatted amount), MG-36 (`js/modules/money.js:1559-1575` has no reopen action for closed pots), MG-42 (`ruleEditor` `:1381-1472` has no price-change fields), MG-44 (`csvCell` `js/core/money.js:1666` leaves leading `=,+,-,@` unescaped), and MG-41 (Year view pot count mismatch).",
+  "evidence": "Cross-checked `docs/audit/2026-12/data/nov/money-goals.json` against `js/core/money.js:518-524, 1666` and `js/modules/money.js:1115-1135, 1381-1472, 1559-1575`."
+ },
+ "MG-65": {
+  "verdict": "CONFIRMED",
+  "note": "Confirmed P3: on 375 px phone import preview (`js/modules/moneyimp.js:265-295`; `css/views/money.css`), the `'Already here'` chip crowds the row so the `▾` bank-text disclosure wraps onto its own line and pushes the date below.",
+  "evidence": "Verified at js/modules/moneyimp.js:265-295 and css/views/money.css."
+ },
+ "MG-66": {
+  "verdict": "CONFIRMED",
+  "note": "Confirmed P3: neither `js/core/search.js` nor `js/core/searchmore.js` registers a Money search provider (only the static `#/money` nav item exists), leaving pots, recurring rules, payees, and `#/money/imports` unsearchable from Ctrl/Cmd+K.",
+  "evidence": "Verified across js/core/search.js and js/core/searchmore.js."
+ },
+ "GO-36": {
+  "verdict": "CONFIRMED",
+  "note": "Confirmed P3: `js/modules/goals.js:906` and `:1024` render `'one about every 1 days'` (ungrammatical plural at 1) and print raw pace numbers (`'6.3 a day'`) without currency symbol/formatting on money goals.",
+  "evidence": "Verified directly at js/modules/goals.js:906 and :1024."
+ },
+ "GO-37": {
+  "verdict": "CONFIRMED",
+  "note": "Confirmed P3: `js/modules/goals.js:440-444` buckets every truthy `x._pace` other than `'behind'`/`'over'` into `thisWeek.on`, counting `'early'` (`'Too early to call'`, `js/core/ui.js:1362`) goals as `'on track now'` in the hero summary while the cards below badge them `'Too early to call'`.",
+  "evidence": "Verified directly at js/modules/goals.js:440-444 and js/core/ui.js:1362."
+ },
+ "GO-38": {
+  "verdict": "CONFIRMED",
+  "note": "Confirmed P3: `linked()` in `js/core/goals-collection.js:78-81` unconditionally overrides `r.target` with `entry.progress.total` (or `1`), while `js/modules/goals.js:989-995` still renders an editable Target input whose saved `g.target` is ignored on measurement.",
+  "evidence": "Verified directly at js/core/goals-collection.js:70-85 and js/modules/goals.js:989-995."
+ },
+ "JM-45": {
+  "verdict": "CONFIRMED",
+  "note": "Confirmed P3: `sessionPage`'s `✕` handler (js/modules/japanese.js:583-595) routes back to `#/subject/ja` instead of `#/ref/ja/<lesson>` on practice sessions (`practice-<id>`) and zero-answer learn sessions (`learn-<id>`), whereas Phase 1 `1D ja-mind#1` updated only the completion card to return to the lesson.",
+  "evidence": "Verified at js/modules/japanese.js:583-595 and :655-665."
+ },
+ "JM-46": {
+  "verdict": "CONFIRMED",
+  "note": "Confirmed P3: Japanese end-card `'+ Log'` (js/modules/japanese.js:645-656) files raw facet key `'k:あ'` as `topicTitle`, `'あ (a) — missed R'` as `title`, and `'R · a'` as `context`, leaking internal skill/item keys and embedding the answer `(a)` into the prompt when converted to a flashcard.",
+  "evidence": "Verified at js/modules/japanese.js:645-656."
+ },
+ "JM-47": {
+  "verdict": "CONFIRMED",
+  "note": "Confirmed P3: after `sync(true)` drops the `KOS.sessions.run` entry on session completion, clicking `'Try the misses again'` (js/modules/japanese.js:658-663) re-enters `step()` where `saveRun()` writes the finished `results` array back into `KOS.sessions.run`, reopening the completed end card on the next visit to Reviews.",
+  "evidence": "Verified at js/modules/japanese.js:575-663."
+ },
+ "JM-48": {
+  "verdict": "CONFIRMED",
+  "note": "Confirmed P3: Phase 1 `1E bk:ja-mind#5` wired Focus `immersion` into `weekInput()` (js/modules/japanese.js:53-60), but left three stale consumers: `js/core/achcatalogue.js:374-380` (`immersion` badge still reads dead `state.japanese.input` only), `js/core/ja.js:339-345` (`planDay` still drops Input), and Focus's About-to-Study prompt still suggests reading Japanese notes on a Watching session.",
+  "evidence": "Verified at js/core/achcatalogue.js:374-380, js/core/ja.js:339-345, and js/modules/focus.js."
+ },
+ "JM-49": {
+  "verdict": "CONFIRMED",
+  "note": "Confirmed P3: `#/japanese/session/learn-bogus` dereferences `J().lesson(lessonId)` without a null guard in `js/modules/japanese.js:560-574`, throwing a TypeError and bouncing to Home instead of rendering an empty/not-found state like `practice-bogus`.",
+  "evidence": "Verified at js/modules/japanese.js:560-574."
+ },
+ "JM-50": {
+  "verdict": "CONFIRMED",
+  "note": "Confirmed P3: on `#/japanese/settings` (`js/modules/japanese.js:782-784`; `css/views/japanese.css`), `.k-ja-twocol` stretches `.k-ja-side` / `.k-card` to the full ~460 px height of the left settings card around three lines of `'Licences & credits'` copy.",
+  "evidence": "Verified at js/modules/japanese.js:782-784 and css/views/japanese.css."
+ },
+ "JM-51": {
+  "verdict": "CONFIRMED",
+  "note": "Confirmed P3: in `sessionPage` (js/modules/japanese.js:605-625), `done` prevents duplicate scoring, but `KOS.jaRun.mount` leaves the text input unlocked so pressing Enter again repaints a contradictory `'✗ Wrong · It reads …'` verdict above the already-recorded `'Easy'` grade.",
+  "evidence": "Verified at js/modules/japanese.js:605-625 and js/modules/jarun.js."
+ },
+ "MI-23": {
+  "verdict": "CONFIRMED",
+  "note": "Confirmed P3: Daily 15 reviews (`js/modules/mind.js:886-898`) recomputes `due.slice(0, 15)` on every mount; once `k` cards are rated and pushed out of `due`, any reload or redraw pulls `k` additional due cards into the slice, exceeding the 15-card Daily 15 cap.",
+  "evidence": "Verified at js/modules/mind.js:886-898."
+ },
+ "MI-25": {
+  "verdict": "CONFIRMED",
+  "note": "Confirmed P3: `KOS.today.build()` (js/core/today.js:395-396) routes Mind's due-cards review item to `KOS.show('mind', { page: 'daily', mode: 'reviews' })` even when `doneM` (`ui.mind.daily.doneAt`) is true, landing on `'Done for today'` instead of `#/mind/cards`.",
+  "evidence": "Verified directly at js/core/today.js:395-398."
+ },
+ "MI-26": {
+  "verdict": "CONFIRMED",
+  "note": "Confirmed P3: `syncChecks` (`js/core/mind.js:403`) always writes 4 check slots (`[read, check, cards, prompt]`) even on lessons without a prompt (`!hasPrompt(ref)`), while `js/modules/mindtopic.js:432` renders 3 rows, producing `'2 of 3 checks · 50%'`.",
+  "evidence": "Verified at js/core/mind.js:400-406 and js/modules/mindtopic.js:425-435."
+ },
+ "MI-90": {
+  "verdict": "CONFIRMED",
+  "note": "Confirmed P3: `js/engines/flashcards.js:301-305` counts every card whose SRS record has a `due` date as `'learnt'`, while `js/core/mind.js:222-228` `introduce()` seeds newly unlocked cards with `{ due: tomorrow, reps: 0 }`, inflating `'N learnt'` with never-reviewed cards.",
+  "evidence": "Verified at js/engines/flashcards.js:301-305 and js/core/mind.js:222-228."
+ },
+ "CO-41": {
+  "verdict": "CONFIRMED",
+  "note": "Confirmed P3: `js/core/codeui.js:266` hard-codes `'Stopped after 2 seconds in case ' + opts.caseNo + '.'` whenever `err.kind === 'timeout'` and `opts.caseNo` is truthy, overriding `x.msg` (whether halted at ~110 ms by interpreter step budget or under the 4 s / 9 s runner limit).",
+  "evidence": "Verified directly at js/core/codeui.js:266."
+ },
+ "CO-42": {
+  "verdict": "CONFIRMED",
+  "note": "Confirmed P3: `check()` sets `checkBtn.textContent = 'Checking…'` (js/modules/code.js:749), but `bindRun` (js/core/codeui.js:274-310) listens to runner status transitions and overwrites `btn.textContent` back to `'✓ Check · N tests'` as soon as case 1 emits `'ready'` while cases `2..N` are still running.",
+  "evidence": "Verified at js/modules/code.js:745-755 and js/core/codeui.js:274-310."
+ },
+ "CO-44": {
+  "verdict": "CONFIRMED",
+  "note": "Confirmed P3: task `'+ Log mistake'` (js/modules/code.js:802) passes `topicRef: t.lesson` alongside `topicTitle: t.title || t.id` (the task title `'Halves'` rather than lesson `'Values and types'`), so `js/modules/errorlog.js:43-45` labels the whole lesson group `'1.2 · Halves'`.",
+  "evidence": "Verified at js/modules/code.js:800-806 and js/modules/errorlog.js:43-45."
+ },
+ "CO-45": {
+  "verdict": "CONFIRMED",
+  "note": "Confirmed P3: `go(step)` in `js/modules/codecap.js:89-99` clears `body.innerHTML = ''` and redraws without moving focus when triggered from Capstone Result's `'missing'` links (only the stepper arrow-key handler at `:87` restores focus), dropping `document.activeElement` to `document.body`.",
+  "evidence": "Verified directly at js/modules/codecap.js:82-99."
+ },
+ "CO-46": {
+  "verdict": "CONFIRMED",
+  "note": "Confirmed P3: `js/data/content/code-t1a.js:939,944` interpolates `cat` (`'bakery'`) directly into `'List the ' + cat + ' that cost less than £…'`, producing `'List the bakery that cost less than £2.00'`.",
+  "evidence": "Verified directly at js/data/content/code-t1a.js:939-945."
+ },
+ "CO-47": {
+  "verdict": "CONFIRMED",
+  "note": "Confirmed P3 (invariant 105): `js/core/codeui.js:724` creates lesson listing editors without passing `lesson: opts.lesson`, so `js/modules/codehelp.js:73` falls back to `nullable: false` on Unit 7+ listings and suppresses `CS8600`/`CS8602` squiggles that `Run` then reports.",
+  "evidence": "Verified at js/core/codeui.js:724-734 and js/modules/codehelp.js:73."
+ },
+ "CARBON-2-1": {
+  "verdict": "NEW",
+  "finding": {
+   "id": "CARBON-2-1",
+   "severity": "P1",
+   "category": "data",
+   "title": "Money Transactions: Select all and bulk actions retain hidden entries across filter changes and bulk-delete/recategorise off-screen rows",
+   "detail": "Phase 1 `1E bk:money-goals#4` added `Select all` (`[data-ui='money.tx-select-all']`) writing into module-persistent `visit.ticked`, but changing `search`, `cat`, `range`, `source`, or `kind` (or navigating away and back) never clears `visit.ticked`. Meanwhile `syncSelectAll()` and `allBox.change` inspect and untick only `shown` (the currently filtered rows), whereas `drawBulk()`'s `Set category`, `Add tag`, and `Delete` act on `Object.keys(visit.ticked)`. Selecting rows in one filter, switching filters (where `Select all (1)` appears unchecked — and even ticking then unticking `Select all` leaves prior rows in `visit.ticked`), and running `Delete` or `Set category` silently deletes or mutates off-screen entries from the earlier filter.",
+   "rootCause": "js/modules/money.js:560-562, 584-601, 700-738",
+   "evidence": "Reproduced in Node on #/money/transactions: added 2 'Sep' entries (£5.00, £12.00) and 1 'Oct' entry (£8.50); filtered search='Sep' and ticked Select all ('2 selected −£17.00'), changed search='Oct' (1 row shown, checkbox reads 'Select all (1)' unchecked), ticked Select all ('3 selected −£25.50') and confirmed Delete -> 0 of 3 entries remained in Money (both hidden 'Sep' entries permanently deleted).",
+   "fix": "Clear `visit.ticked = {}` whenever any Transactions filter (`search`, `cat`, `range`, `source`, `kind`, `mode`) changes or when leaving `#/money/transactions`, or restrict bulk operations and `Clear`/`Select all` strictly to currently matching entries.",
+   "effort": "S",
+   "devices": [
+    "mac",
+    "ipadl",
+    "ipad",
+    "iphone"
+   ],
+   "accounts": [
+    "empty",
+    "sample",
+    "dense"
+   ],
+   "phase1": "1E bk:money-goals#4",
+   "regressionOf": null,
+   "invariants": [
+    "5a"
+   ]
+  }
+ },
+ "CARBON-2-2": {
+  "verdict": "NEW",
+  "finding": {
+   "id": "CARBON-2-2",
+   "severity": "P2",
+   "category": "data",
+   "title": "Import Done 'Make it recurring' starts the rule on the just-imported payment's date with empty marks, immediately queueing a paid bill as unconfirmed",
+   "detail": "Phase 1 `1E bk:money-goals#3` expanded `Looks like regular payments` on the Import Done screen and wired `Make it recurring` (`[data-ui='money.import-suggest']`) to open `ruleEditor(null, { ..., start: s.date, ... })`. Saving the rule writes `start: s.date` with `marks: {}` and never links the imported transaction (`M.confirmWith(saved.id, s.date, s.syncId)`), so the payment that was just imported from the bank statement immediately appears in `Not yet confirmed` (`occurrenceState === 'due'`), where clicking the primary `Confirm £X` button creates a duplicate transaction; additionally `ruleEditor` leaves `visit.ruleEdit = saved.id` open on `#/money/recurring`.",
+   "rootCause": "js/modules/moneyimp.js:408-426; js/core/money.js:1590-1615; js/modules/money.js:1458",
+   "evidence": "Reproduced in Node: imported `2026-11-27,DD,Council Tax,145.00` via `money.import`, clicked `Make it recurring` -> `Save rule`; `cTaxRule` saved with `start: '2026-11-27'`, `marks: {}`, `occurrenceState: 'due'`, and `#/money/recurring` immediately rendered `'Not yet confirmed · 1 past occurrence · Council Tax · Today · Other −£145.00 · Confirm £145.00'`.",
+   "fix": "Include `syncId` on `r.suggest` items in `js/core/money.js` and, when `Make it recurring` saves a rule whose `start <= s.date`, automatically link the imported row via `M.confirmWith(saved.id, occDate, s.syncId)` (or start the rule on the next cycle) without mutating `visit.ruleEdit` when embedded in a dialog.",
+   "effort": "S",
+   "devices": [
+    "mac",
+    "ipadl",
+    "ipad",
+    "iphone"
+   ],
+   "accounts": [
+    "empty",
+    "sample",
+    "dense"
+   ],
+   "phase1": "1E bk:money-goals#3",
+   "regressionOf": null,
+   "invariants": [
+    "5a"
+   ]
+  }
+ },
+ "CARBON-2-3": {
+  "verdict": "NEW",
+  "finding": {
+   "id": "CARBON-2-3",
+   "severity": "P2",
+   "category": "bug",
+   "title": "Mind lesson Check attaches an undisposed document keydown listener that hijacks 1–4, A–D, Enter and ArrowRight inside open dialogs and on page controls",
+   "detail": "Phase 1 added `document.addEventListener('keydown', onKey)` in `check(ref)` (`js/modules/mindtopic.js:119`) without registering cleanup on `KOS.view` (violating invariant 166: navigating away leaves `onKey` attached until a later keydown) and without ignoring events when a modal dialog/sheet is open or when focus is on another button/link. While on a Mind lesson's Check page, pressing `1`–`4` or `a`–`d` inside an open modal (`Ask Kurenai`, `Shortcuts`, `Confirm`) calls `e.preventDefault(); pick(idx)`, grading the Check item behind the modal and permanently forfeiting first-try `Apply` credit (`apply: false`) on wrong answers; once an item is graded (`lastAns >= 0`), pressing `Enter` on any modal or page button is swallowed by `e.preventDefault(); next()`.",
+   "rootCause": "js/modules/mindtopic.js:104-120",
+   "evidence": "Reproduced in Node on `#/ref/mind/F1.1` (Check page 5): opened `KOS.ui.confirm` modal, dispatched `keydown` `'2'` on the modal button -> `defaultPrevented === true` and `lessons['F1.1'].check[0]` mutated to `{\"ok\":false,\"apply\":false}`; dispatched `Enter` on the modal button -> `defaultPrevented === true`; navigated to `#/home` -> `removedOnNav === 0` (`removedAfterLaterKey === 1`).",
+   "fix": "Register the listener via `KOS.view.listen(document, 'keydown', onKey)` (or `KOS.view.onDispose`), bail out whenever `document.querySelector('.k-dialog-overlay')` is present or `e.target` is an interactive control (`BUTTON`, `A`, `[role='button']`, `[role='tab']`) outside `box`, and scope `Enter` so focused buttons activate normally.",
+   "effort": "S",
+   "devices": [
+    "mac",
+    "ipadl",
+    "ipad"
+   ],
+   "accounts": [
+    "empty",
+    "sample",
+    "dense"
+   ],
+   "phase1": "1D mind-lesson-check",
+   "regressionOf": null,
+   "invariants": [
+    "166"
+   ]
+  }
+ }
+}

@@ -1347,6 +1347,12 @@
   "area": "sync-disruption",
   "batch": 1,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "0c93408a",
+   "release": "kos-qol-5",
+   "how": "release/kos-qol-5 (19afe3f0): renames carried from the merge, rows followed by creation stamps, each live object taken once; smoke196 G2/G3; Carbon CONFIRMED CLOSED"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "P0 confirmed: rekeyCollisions re-keys the local colliding record in the merged doc while assignList (js/core/store.js:807-822) reuses live objects by old id, binding the open editor's held reference/id to the remote record so Save overwrites the other device's record and syncs the overwrite out. Hold origin/fix/2026-12-SY-38 until multi-tab takeIn/mergeIn and the 3 missed store.js merge sites (mirrorTakeIn:695, overwrittenWrite:1083, recoverFromMirror:1125) also preserve origin identity.",
@@ -1378,6 +1384,12 @@
   "area": "sync-disruption",
   "batch": 1,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "0c93408a",
+   "release": "kos-qol-5",
+   "how": "kos-qol-5: Mind card reviews no longer throw on a card reviewed before (smoke201 E)"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Ruling on lead's severity question: CONFIRMED at P1 against README.md's scale (not P0). flashcards.js:358 throws TypeError at mind.js:937 after mounting the card face and rating buttons, breaking URL/view state, THIS DECK, Card stats, and Type/Write pads, but in default Think mode cards can still be flipped, rated to 0 due, and advance Daily 15 to 'sitting' with zero data loss. Closed cleanly by origin/fix/2026-12-SY-33.",
@@ -1833,6 +1845,12 @@
   "area": "data-integrity",
   "batch": 1,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "0c93408a",
+   "release": "kos-qol-5",
+   "how": "with SY-38 in kos-qol-5 (invariant 33d)"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P1 (reaches P0-grade silent data loss if duplicate-id sessions or same-number cross-kind review picks exist): js/core/store.js:807-822 assignList indexes dst by typeof+id without kind and without consuming matched objects, aliasing two same-id rows onto one object and saving two copies of the second row over the first. Closed in origin/fix/2026-12-SY-38.",
@@ -1965,6 +1983,12 @@
   "area": "architecture-perf",
   "batch": 1,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "0c93408a",
+   "release": "kos-qol-5",
+   "how": "kos-qol-5: lazy-index.js runs below the content templates, stand-ins exist from the first moment (smoke142 A)"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Ruling on lead's severity question: CONFIRMED at P1 against README.md's scale ('a wrong number of money, pay, time or progress'; state.srs is uncorrupted and navigating after warm-up or visiting a subject desk works round it). index.html:185 runs js/data/lazy-index.js when only 3 of 44 <template data-lazy> blocks are parsed, dropping all 448 curriculum stand-ins. Closed cleanly by origin/fix/2026-12-AP-21.",
@@ -2162,35 +2186,8 @@
   "rejected": true
  },
  {
-  "id": "MG-51",
-  "severity": "P1",
-  "category": "data",
-  "title": "A typed entry that took a statement's identity is not recognised by the same month's other export: OFX/QIF import the payment again",
-  "detail": "Dense account. A typed entry 'Heron Foods' £3.45 on 28 Oct. Import midata-autumn.csv: its HERON FOODS 29/10 £3.45 row is skipped as 'Same as Heron Foods · 28 Oct' and the typed entry adopts the row's identity (money-goals#2) — correct. Then import Santander's OFX (or QIF) of the same October (tools/fixtures/money/santander.ofx): the preview lists '29 Oct · Heron Foods · −£3.45' as NEW, and importing stores a second £3.45 Heron Foods entry (t-xqkfzz1a5pxj, src csv) beside the typed one. The same payment through another export is supposed to be known by day, amount, direction and merchant (dupOf 'similar'), and it is for rows that came in as imports — but not for one a typed entry adopted. Reproduced with OFX twice (import, undo, preview again) and with QIF.",
-  "rootCause": "js/core/money.js:1329 builds the 'similar' index only from t.src === 'csv' rows, and an adopting entry keeps src 'manual' and its own typed date (28 Oct, not the bank's 29 Oct); js/core/money.js:1430-1432 matchTyped then skips it because it now has t.imp. So once adopted, the entry is invisible to both checks.",
-  "evidence": "/Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/money-goals/import-preview-ofx-after-adopt-mac-dense.png; /Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/money-goals/import-preview-qif-after-adopt-mac-dense.png; eval range 26–30 Oct: 't-wupfy1octyaz | manual | 345 | Heron Foods' and 't-xqkfzz1a5pxj | csv | 345 | Heron Foods | b-wdzmasea5pxj'",
-  "fix": "Index an adopting entry (t.adopt or t.imp with src manual/rule) in alike under the BANK's date and merchant taken from t.imp/t.bank (keep the bank's date on the identity when adopting), so a second export of the same payment is 'similar'; cover it in smoke149/161.",
-  "effort": "S",
-  "devices": [
-   "mac",
-   "ipad",
-   "iphone"
-  ],
-  "accounts": [
-   "dense"
-  ],
-  "phase1": "money-goals#2 (64248eb9)",
-  "regressionOf": "MG-01",
-  "invariants": [
-   "5a"
-  ],
-  "area": "money-goals",
-  "batch": 2,
-  "areaStatus": "complete"
- },
- {
   "id": "MG-61",
-  "severity": "P1",
+  "severity": "P0",
   "category": "data",
   "title": "Import preview offers 'Replace it' for any one-day overlap, and replacing deletes the whole earlier import (a 3-row file wiped 73 entries)",
   "detail": "With midata-autumn.csv (20 Aug – 25 Nov, 73 entries) imported, preview a 3-row CSV covering 2–4 Nov: the note says 'Covers the same days as midata-autumn.csv (20 Aug – 25 Nov) · Replace it'. Press it ('Replaces midata-autumn.csv · its entries go once these are in') and import: Done says 'Imported 3 entries · the earlier import replaced'; Aug–Nov now holds 111 entries instead of 181 (all 73 of the earlier file gone, including the months the new file never covered) and 16 recurring occurrences it had paid are open again. Undo on the new import removes only its 3; the old entries come back only by importing the old file again. The offer appeared twice (mac, iphone); the loss measured once, then restored by re-importing. The import record's range is also the ADDED rows' range, not the statement's (midata-semicolon.csv, 25–29 Oct, is recorded as 28–29 Oct).",
@@ -2218,7 +2215,110 @@
    "on": "fix/2026-12-MG-61",
    "release": "not merged",
    "how": "d113bf5e + 4bf52b97: Replace only for a statement that covers the earlier import (danger-red Import button naming it); only entries inside the new statement's days go; the import records the statement's own days; Undo of the replacing import restores entries, marks, adoptions and the old record (media kv money.replaced.<batch>); smoke149 M, smoke161 E; invariant 5a. Awaits Carbon."
+  },
+  "carbon": {
+   "verdict": "RECLASSIFY",
+   "severity": "P0",
+   "note": "Upgraded P1 -> P0 against README.md ('data loss or corruption'): js/core/money.js:1316 triggers sameRange on any 1-day boundary overlap (`r.from <= out.to && r.to >= out.from`), js/modules/moneyimp.js:224-226 falsely claims 'Covers the same days as … · Replace it' with no danger confirmation (invariant 49), and commit() (:1550, :1568-1589) tombstones every row of the earlier multi-month batch (destroying manual categories/notes/splits and syncing tombstones to cloud) with no Undo (invariant 5a).",
+   "evidence": "Reproduced in Node + inspected shots/money-goals/import-replace-offer-mac-dense.png: imported 4-row Oct statement (1–31 Oct), previewed 2-row 31 Oct–1 Nov file -> sameRange matched Oct batch; committing with replaces:b1.id wiped 3 non-overlapping Oct rows (2 total left), and undoBatch(b2) wiped the remaining 2 (0 of 6 rows left)."
+  },
+  "auditSeverity": "P1"
+ },
+ {
+  "id": "MG-51",
+  "severity": "P1",
+  "category": "data",
+  "title": "A typed entry that took a statement's identity is not recognised by the same month's other export: OFX/QIF import the payment again",
+  "detail": "Dense account. A typed entry 'Heron Foods' £3.45 on 28 Oct. Import midata-autumn.csv: its HERON FOODS 29/10 £3.45 row is skipped as 'Same as Heron Foods · 28 Oct' and the typed entry adopts the row's identity (money-goals#2) — correct. Then import Santander's OFX (or QIF) of the same October (tools/fixtures/money/santander.ofx): the preview lists '29 Oct · Heron Foods · −£3.45' as NEW, and importing stores a second £3.45 Heron Foods entry (t-xqkfzz1a5pxj, src csv) beside the typed one. The same payment through another export is supposed to be known by day, amount, direction and merchant (dupOf 'similar'), and it is for rows that came in as imports — but not for one a typed entry adopted. Reproduced with OFX twice (import, undo, preview again) and with QIF.",
+  "rootCause": "js/core/money.js:1329 builds the 'similar' index only from t.src === 'csv' rows, and an adopting entry keeps src 'manual' and its own typed date (28 Oct, not the bank's 29 Oct); js/core/money.js:1430-1432 matchTyped then skips it because it now has t.imp. So once adopted, the entry is invisible to both checks.",
+  "evidence": "/Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/money-goals/import-preview-ofx-after-adopt-mac-dense.png; /Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/money-goals/import-preview-qif-after-adopt-mac-dense.png; eval range 26–30 Oct: 't-wupfy1octyaz | manual | 345 | Heron Foods' and 't-xqkfzz1a5pxj | csv | 345 | Heron Foods | b-wdzmasea5pxj'",
+  "fix": "Index an adopting entry (t.adopt or t.imp with src manual/rule) in alike under the BANK's date and merchant taken from t.imp/t.bank (keep the bank's date on the identity when adopting), so a second export of the same payment is 'similar'; cover it in smoke149/161.",
+  "effort": "S",
+  "devices": [
+   "mac",
+   "ipad",
+   "iphone"
+  ],
+  "accounts": [
+   "dense"
+  ],
+  "phase1": "money-goals#2 (64248eb9)",
+  "regressionOf": "MG-01",
+  "invariants": [
+   "5a"
+  ],
+  "area": "money-goals",
+  "batch": 2,
+  "areaStatus": "complete",
+  "carbon": {
+   "verdict": "CONFIRMED",
+   "note": "Confirmed P1 (invariant 5a): useTyped absorbs CSV's imp hash onto the typed entry without bank.id (FITID), and manualMatch (js/core/money.js:1417) filters `!t.imp`, so a subsequent OFX/QIF export of the same month misses byFitid, misses byImp (different format hash), and skips manualMatch, importing the payment a second time.",
+   "evidence": "Reproduced in Node: added manual £12.50 entry on 2026-10-14, imported CSV with useTyped:[0] (kept 1 entry with CSV imp), then previewed matching OFX (FITID 20261014001) -> pv.rows[0].here === false, pv.counts.add === 1."
   }
+ },
+ {
+  "id": "MG-57",
+  "severity": "P1",
+  "category": "data",
+  "title": "Editing a pot move into a between-pots move still keeps the original and adds two (MG-27 not fixed)",
+  "detail": "Edit the 2 Sep '£40 into Emergency' move, set From to Laptop (To stays Emergency), Save: the list now holds the original Emergency +£40 plus a new Laptop −£40 and a second Emergency +£40 — Emergency shows £40 too much and Laptop goes to −£40. Reproduced (and November's evidence is the same code path); the test entries were removed.",
+  "rootCause": "js/modules/money.js:924-930 — the between-pots branch calls M.addTx twice and returns before the 'existing' updateTx at :940, so an edit never touches the entry being edited.",
+  "evidence": "eval transfers before ['2026-10-02|Emergency|in|2500','2026-09-02|Emergency|in|4000'] after [+ '2026-09-02|Laptop|out|4000', '2026-09-02|Emergency|in|4000' twice]",
+  "fix": "When editing, update the existing entry into one half (updateTx) and add only the other (November's fix).",
+  "effort": "S",
+  "devices": [
+   "mac"
+  ],
+  "accounts": [
+   "dense"
+  ],
+  "phase1": null,
+  "regressionOf": "MG-27",
+  "invariants": [
+   "5a"
+  ],
+  "area": "money-goals",
+  "batch": 2,
+  "areaStatus": "complete",
+  "carbon": {
+   "verdict": "RECLASSIFY",
+   "severity": "P1",
+   "note": "Upgraded P2 -> P1 against README.md ('a feature that does not work, a wrong number of money'; unfixed MG-27): editing an existing pot move into a between-pots move (`fromVal !== 'main' && toVal !== 'main'`, js/modules/money.js:924-930) calls `M.addTx` twice and returns early without updating or deleting `existing`, leaving 3 transfer rows and corrupting pot balances with no Undo.",
+   "evidence": "Verified at js/modules/money.js:924-935: `if (existing)` is reached only at line 939 after the early `return` at line 930."
+  },
+  "auditSeverity": "P2"
+ },
+ {
+  "id": "MG-60",
+  "severity": "P1",
+  "category": "data",
+  "title": "Importing the app's own CSV export over the same data brings back every statement-imported entry as new",
+  "detail": "Transactions › Export CSV for September (48 entries: 30 typed, 18 from the bank statement), then Import… that file: the preview marks the 30 typed entries 'Already here' but lists all 18 imported ones (PureGym, Stagecoach, Spotify, Job pay, Netflix…) as new, so importing doubles them. Invariant 5a says the app's own export reads back without loss; restoring an export onto a device that already has part of it is exactly when the de-duplication matters. Reproduced twice (two previews, 30 already here each time).",
+  "rootCause": "js/core/money.js:1328-1340 previewCSV: an own-export row carries no bank text, so the 'similar' check never runs for it, and stored entries WITH an identity (t.imp) are left out of the legacy date|amount|payee index — only typed entries are found. The own row's imp.k is built from the export's cells, never the bank's, so the identity check misses too.",
+  "evidence": "/Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/money-goals/import-preview-own-export-mac-dense.png; /Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/money-goals/stmts/own-export-sep.csv; eval September {manual:30, 'csv+imp':18}",
+  "fix": "For x.own rows, also compare against every stored entry by date, amount, kind and payee (each used once), not only those without an identity; or write the entry's syncId into the export (an 'Id' column) and match on it.",
+  "effort": "S",
+  "devices": [
+   "mac"
+  ],
+  "accounts": [
+   "dense"
+  ],
+  "phase1": null,
+  "regressionOf": "MG-24",
+  "invariants": [
+   "5a"
+  ],
+  "area": "money-goals",
+  "batch": 2,
+  "areaStatus": "complete",
+  "carbon": {
+   "verdict": "RECLASSIFY",
+   "severity": "P1",
+   "note": "Upgraded P2 -> P1 against README.md ('a wrong number of money'; regression of November P1 MG-24 and invariant 5a): `exportCsv` (js/core/money.js:1671-1686) does not export `imp`, while `manualMatch` (:1417) skips any existing entry with `t.imp`, so re-importing KurenaiOS's own CSV export marks manual entries `'Already here'` while importing 100% of statement-imported entries a second time, doubling all bank-imported spending and income.",
+   "evidence": "Reproduced in Node: added manual 'Greggs' (£4.50) + CSV-imported 'Spotify' (£10.99, `t.imp` set), ran `KOS.money.csv.export`, and previewed the exported CSV -> Greggs `here: true`, Spotify `here: false` (`counts.add === 1`, doubling Spotify on commit)."
+  },
+  "auditSeverity": "P2"
  },
  {
   "id": "MG-90",
@@ -2255,6 +2355,11 @@
    "on": "fix/2026-12-MG-90",
    "release": "not merged",
    "how": "9c6672fc: consent repair money-mg90-double-import (KOS.repairs: checkpoint, hash approval, synced receipt), a card on Money › Imports; dry-run and run verified on the restored copy offline (194 removed, 199 kept); smoke149 N; invariant 1a. Runs on the user's account only when they press it after the deploy."
+  },
+  "carbon": {
+   "verdict": "CONFIRMED",
+   "note": "Confirmed P1 strictly from source and synthetic in-memory data (real account untouched): pre-W4 commit() wrote `src: 'csv'`, `imp`, and `batch` on tx rows without writing an entry to `state.money.imports` (js/core/money.js:1535-1537), so `M.imports()` returns `[]` and Transactions hides the Source filter, the Imports mode switch, and Undo import (js/modules/money.js:549-558).",
+   "evidence": "Synthetic Node repro: inserted tx rows carrying `src: 'csv'`, `batch: 'imp_legacy'`, and `imp` with `state.money.imports = []` -> `KOS.money.imports().length === 0`, `[data-ui='money.tx-source'] === null`, and `.k-mn-modes === null`."
   }
  },
  {
@@ -2285,7 +2390,12 @@
   ],
   "area": "money-goals",
   "batch": 2,
-  "areaStatus": "complete"
+  "areaStatus": "complete",
+  "carbon": {
+   "verdict": "CONFIRMED",
+   "note": "Confirmed P2: `potHero` renders `potGoalLine(p)` (js/modules/money.js:1545), whereas non-lead `potCard` (:1559-1565) omits `potGoalLine(p)` and its `⋯` menu unconditionally offers 'Make this a goal' without checking `potGoal(p.id)`, creating duplicate `money-pot` goals on repeated clicks.",
+   "evidence": "Verified at js/modules/money.js:1545 and :1559-1566."
+  }
  },
  {
   "id": "MG-48",
@@ -2312,7 +2422,12 @@
   ],
   "area": "money-goals",
   "batch": 2,
-  "areaStatus": "complete"
+  "areaStatus": "complete",
+  "carbon": {
+   "verdict": "CONFIRMED",
+   "note": "Confirmed P2 (invariant 5a): `confirmAll` in `unconfirmedCard` (js/modules/money.js:1245-1259) warns about `matchedCount` in prose but still calls `M.confirm(o.rule, o.date, ...)` on every queued occurrence, writing a second transaction alongside the already-imported statement entry instead of linking via `M.confirmWith` or skipping matched rows.",
+   "evidence": "Verified at js/modules/money.js:1245-1259 and :1301-1314."
+  }
  },
  {
   "id": "MG-49",
@@ -2339,7 +2454,46 @@
   ],
   "area": "money-goals",
   "batch": 2,
-  "areaStatus": "complete"
+  "areaStatus": "complete",
+  "carbon": {
+   "verdict": "CONFIRMED",
+   "note": "Confirmed P2: in CSV preview, outgoing rows matched to a recurring rule keep `cat: null` (js/core/money.js:1456); `cat(null)` falls back to `CATS[CATS.length - 1]` (`'other-in'`, 'Other income', js/core/money.js:103), preview counts `!x.cat` in `'to categorise'` (js/modules/moneyimp.js:178,273), and `commit()` (:1548-1562) discards any category picked in preview in favour of `rl.cat || 'other'`.",
+   "evidence": "Verified at js/core/money.js:103, 1456, 1548-1562 and js/modules/moneyimp.js:178, 273."
+  }
+ },
+ {
+  "id": "MG-50",
+  "severity": "P2",
+  "category": "ui",
+  "title": "The new Imports page (#/money/imports) has no way in, and does not show the counts the QoL item asked for",
+  "detail": "bk:money-goals#4 added the route #/money/imports (title Imports, its own Import… action). No control in the app navigates to it: Money's section tabs do not list it, the settings gear does not, Transactions still has its own Entries/Imports switch, and search has no Money results; it is reachable only by typing the address. On it no section tab is selected. Each row shows the file, range, rows and date, but not the duplicates skipped or rows that could not be read that docs/qol/PLAN.md:487 lists, because the import record stores only n. Checked twice. On the Empty account the page shows three import buttons at once (header 'Import…', the card's 'Import a statement', the side card's 'Import a statement').",
+  "rootCause": "js/modules/money.js:151 and :1828-1834 add the view; grep finds no go('imports') or link to it in js/; js/core/money.js:1532-1535 importRows records n only (no skipped/bad).",
+  "evidence": "/Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/money-goals/imports-mac-dense.png; grep -rn 'money/imports' js → none; /Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/money-goals/imports-mac-empty.png",
+  "fix": "Point Transactions' 'Imports' switch (and Done's footer) at #/money/imports, or drop the route; record skipped and unreadable counts on the import record and print them on the row.",
+  "effort": "S",
+  "devices": [
+   "mac",
+   "ipad",
+   "iphone"
+  ],
+  "accounts": [
+   "dense"
+  ],
+  "phase1": "bk:money-goals#4 (4a1d07d2)",
+  "regressionOf": null,
+  "invariants": [
+   "5a"
+  ],
+  "area": "money-goals",
+  "batch": 2,
+  "areaStatus": "complete",
+  "carbon": {
+   "verdict": "RECLASSIFY",
+   "severity": "P2",
+   "note": "Upgraded P3 -> P2 against README.md ('a feature broken with a way round'): Phase 1 `bk:money-goals#4` shipped route `#/money/imports` (js/modules/money.js:151, 1831-1836) with zero navigation links anywhere in the UI (`Transactions › Imports` is the partial workaround) and omitted the skipped-duplicate and unreadable-row counts specified in docs/qol/PLAN.md:487 (`js/core/money.js:1536` stores `n` only).",
+   "evidence": "Verified js/modules/money.js:151, 1831-1836, js/core/money.js:1535-1537, and docs/qol/PLAN.md:487."
+  },
+  "auditSeverity": "P3"
  },
  {
   "id": "MG-52",
@@ -2370,7 +2524,12 @@
   ],
   "area": "money-goals",
   "batch": 2,
-  "areaStatus": "complete"
+  "areaStatus": "complete",
+  "carbon": {
+   "verdict": "CONFIRMED",
+   "note": "Confirmed P2: `byWeekCard` (js/modules/money.js:1084-1092) computes `max` from net `Math.abs(w.out - w.inn)` while scaling gross `w.inn` and `w.out` against `max` clamped at 100%, clipping any week where gross exceeds max net; and css/views/money.css:437,650 fills outgoing bars with `--bg-sunken` on `--bg-elevated` cards.",
+   "evidence": "Verified js/modules/money.js:1084-1092, css/views/money.css:437,650, and inspected shots/money-goals/year-mac-dense.png."
+  }
  },
  {
   "id": "MG-54",
@@ -2397,7 +2556,12 @@
   ],
   "area": "money-goals",
   "batch": 2,
-  "areaStatus": "complete"
+  "areaStatus": "complete",
+  "carbon": {
+   "verdict": "CONFIRMED",
+   "note": "Confirmed P2 (regression/unfixed MG-28): `drawBulk` (js/modules/money.js:709, 729-736) builds `Set category` solely from `M.categories({ kind: 'out' })` while `bulkSet` excludes only `wishlist` and `transfer`, assigning spending categories onto `kind === 'in'` / `'refund'` entries.",
+   "evidence": "Verified at js/modules/money.js:709-711 and :728-737."
+  }
  },
  {
   "id": "MG-55",
@@ -2424,7 +2588,12 @@
   ],
   "area": "money-goals",
   "batch": 2,
-  "areaStatus": "complete"
+  "areaStatus": "complete",
+  "carbon": {
+   "verdict": "CONFIRMED",
+   "note": "Confirmed P2 (unfixed MG-32): in `entryEditor` (js/modules/money.js:864, 893-895, 940), `cat` initialises to `'eating'`, `syncKind()` toggles `catField`/`inField` visibility without updating `cat = inSel.value`, and `save()` writes `cat` directly unless the user manually changes `inSel`.",
+   "evidence": "Reproduced in Node: opened New entry, switched Kind segmented control from Out to In (`inSel.value === 'job'`), entered £50, clicked Save -> stored transaction had `{ kind: 'in', cat: 'eating' }`."
+  }
  },
  {
   "id": "MG-56",
@@ -2450,32 +2619,12 @@
   ],
   "area": "money-goals",
   "batch": 2,
-  "areaStatus": "complete"
- },
- {
-  "id": "MG-57",
-  "severity": "P2",
-  "category": "data",
-  "title": "Editing a pot move into a between-pots move still keeps the original and adds two (MG-27 not fixed)",
-  "detail": "Edit the 2 Sep '£40 into Emergency' move, set From to Laptop (To stays Emergency), Save: the list now holds the original Emergency +£40 plus a new Laptop −£40 and a second Emergency +£40 — Emergency shows £40 too much and Laptop goes to −£40. Reproduced (and November's evidence is the same code path); the test entries were removed.",
-  "rootCause": "js/modules/money.js:924-930 — the between-pots branch calls M.addTx twice and returns before the 'existing' updateTx at :940, so an edit never touches the entry being edited.",
-  "evidence": "eval transfers before ['2026-10-02|Emergency|in|2500','2026-09-02|Emergency|in|4000'] after [+ '2026-09-02|Laptop|out|4000', '2026-09-02|Emergency|in|4000' twice]",
-  "fix": "When editing, update the existing entry into one half (updateTx) and add only the other (November's fix).",
-  "effort": "S",
-  "devices": [
-   "mac"
-  ],
-  "accounts": [
-   "dense"
-  ],
-  "phase1": null,
-  "regressionOf": "MG-27",
-  "invariants": [
-   "5a"
-  ],
-  "area": "money-goals",
-  "batch": 2,
-  "areaStatus": "complete"
+  "areaStatus": "complete",
+  "carbon": {
+   "verdict": "CONFIRMED",
+   "note": "Confirmed P2 (unfixed MG-26): `parseAmount` (js/core/money.js:1100-1114) checks leading `'-'` before stripping non-numeric characters (`replace(/[^0-9.,]/g, '')`), ignoring accounting parentheses `(3.45)` and `DR` suffixes (`+345` minor) and concatenating digits in formula strings like `'=1+1'` (`1100` minor).",
+   "evidence": "Reproduced in Node via `KOS.money.csv.parse` + `preview` on single-Amount CSV: `'(3.45)'` -> `{ kind: 'in', minor: 345 }`, `'3.45 DR'` -> `{ kind: 'in', minor: 345 }`, `'=1+1'` -> `{ kind: 'in', minor: 1100 }`."
+  }
  },
  {
   "id": "MG-58",
@@ -2500,32 +2649,12 @@
   ],
   "area": "money-goals",
   "batch": 2,
-  "areaStatus": "complete"
- },
- {
-  "id": "MG-60",
-  "severity": "P2",
-  "category": "data",
-  "title": "Importing the app's own CSV export over the same data brings back every statement-imported entry as new",
-  "detail": "Transactions › Export CSV for September (48 entries: 30 typed, 18 from the bank statement), then Import… that file: the preview marks the 30 typed entries 'Already here' but lists all 18 imported ones (PureGym, Stagecoach, Spotify, Job pay, Netflix…) as new, so importing doubles them. Invariant 5a says the app's own export reads back without loss; restoring an export onto a device that already has part of it is exactly when the de-duplication matters. Reproduced twice (two previews, 30 already here each time).",
-  "rootCause": "js/core/money.js:1328-1340 previewCSV: an own-export row carries no bank text, so the 'similar' check never runs for it, and stored entries WITH an identity (t.imp) are left out of the legacy date|amount|payee index — only typed entries are found. The own row's imp.k is built from the export's cells, never the bank's, so the identity check misses too.",
-  "evidence": "/Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/money-goals/import-preview-own-export-mac-dense.png; /Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/money-goals/stmts/own-export-sep.csv; eval September {manual:30, 'csv+imp':18}",
-  "fix": "For x.own rows, also compare against every stored entry by date, amount, kind and payee (each used once), not only those without an identity; or write the entry's syncId into the export (an 'Id' column) and match on it.",
-  "effort": "S",
-  "devices": [
-   "mac"
-  ],
-  "accounts": [
-   "dense"
-  ],
-  "phase1": null,
-  "regressionOf": "MG-24",
-  "invariants": [
-   "5a"
-  ],
-  "area": "money-goals",
-  "batch": 2,
-  "areaStatus": "complete"
+  "areaStatus": "complete",
+  "carbon": {
+   "verdict": "CONFIRMED",
+   "note": "Confirmed P2 (unfixed MG-31): Budgets renders the `Payday (optional)` selector unconditionally (js/modules/money.js:1164-1168), whereas `pace()` (js/core/money.js:689) only reads `s.payday` inside `if (d > 1)` (`monthStart > 1`), making Payday a silent no-op whenever month start is the 1st.",
+   "evidence": "Verified at js/modules/money.js:1164-1168 and js/core/money.js:686-696."
+  }
  },
  {
   "id": "MG-62",
@@ -2551,7 +2680,12 @@
   ],
   "area": "money-goals",
   "batch": 2,
-  "areaStatus": "complete"
+  "areaStatus": "complete",
+  "carbon": {
+   "verdict": "CONFIRMED",
+   "note": "Confirmed P2: Budgets' `Make this a goal` (js/modules/money.js:1174-1178) opens `KOS.goalsUI.newGoal` without `startDate: period.from`, so the saved goal gets `startDate: today()` and `spanOf` (js/core/goals.js:96-99) measures spending only from `today()` onwards, reporting `'Under · No spending recorded'` on a category already over budget earlier in the month.",
+   "evidence": "Verified at js/modules/money.js:1174-1178 and js/core/goals.js:96-99."
+  }
  },
  {
   "id": "MG-63",
@@ -2579,7 +2713,12 @@
   ],
   "area": "money-goals",
   "batch": 2,
-  "areaStatus": "complete"
+  "areaStatus": "complete",
+  "carbon": {
+   "verdict": "CONFIRMED",
+   "note": "Confirmed P2: when a month has £0 income, no recurring income rules, and no budgets, `safeToSpend` (js/core/money.js:645-675) sets `pool = 0` (`basis: 'income'`) and `raw = -spent`, and Overview (js/modules/money.js:285-296) displays a negative `'Left to spend −£10.50'` hero figure instead of explaining that no income or budget is set.",
+   "evidence": "Reproduced in Node: empty account + single £10.50 outgoing entry -> Overview hero rendered `'Left to spend'` with `'−£10.50'`."
+  }
  },
  {
   "id": "MG-64",
@@ -2603,7 +2742,12 @@
   "invariants": [],
   "area": "money-goals",
   "batch": 2,
-  "areaStatus": "complete"
+  "areaStatus": "complete",
+  "carbon": {
+   "verdict": "CONFIRMED",
+   "note": "Confirmed P2: Pots › Recent moves › `'Transactions →'` (js/modules/money.js:1494) sets `visit.tx.kind = 'transfer'` and `visit.tx.mode = 'entries'` while preserving stale `visit.tx.search`, `cat`, `tag`, `source`, and narrow `range` filters, opening an empty list whenever a prior filter excludes pot moves.",
+   "evidence": "Verified directly at js/modules/money.js:1494."
+  }
  },
  {
   "id": "MG-91",
@@ -2634,7 +2778,12 @@
   "copyPass": true,
   "area": "money-goals",
   "batch": 2,
-  "areaStatus": "complete"
+  "areaStatus": "complete",
+  "carbon": {
+   "verdict": "CONFIRMED",
+   "note": "Confirmed P2: Overview's empty-account gate (js/modules/money.js:244) checks only the current month's summary (`!sum.inn && !sum.out && !sum.potsIn && !sum.potsOut`) plus `rs.length`, `ps.length`, and `allBud.rows.length`, showing first-run `'Nothing here yet · Add your first income'` to an established multi-month account at the start of a new month.",
+   "evidence": "Verified at js/modules/money.js:244-252."
+  }
  },
  {
   "id": "MG-45",
@@ -2662,61 +2811,12 @@
   "invariants": [],
   "area": "money-goals",
   "batch": 2,
-  "areaStatus": "complete"
- },
- {
-  "id": "MG-47",
-  "severity": "P3",
-  "category": "copy",
-  "title": "Goal dialog from a pot: the money line reads 'one about every 1 days' / '4.8 a day' with no currency",
-  "detail": "Pots › Make this a goal (bk:goals#2), deadline 31 Mar 2027: a £600 target shows 'The line: 4.8 a day.'; a £100 target (the default for a pot with no target) shows 'The line: one about every 1 days.'; £20 shows 'one about every 6 days'. For money the line should be an amount per day/week (£4.84 a day, £0.80 a day). Reproduced twice.",
-  "rootCause": "js/modules/goals.js:1024 — line() formats every target as a count ('N a day' or 'one about every N days'), ignoring the money flag the same function uses at :1015.",
-  "evidence": "/Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/money-goals/pot-goal-line-hint-mac-dense.png; /Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/money-goals/pot-makegoal-dialog-mac-dense.png",
-  "fix": "When money, print U.amount-formatted per-day (or per-week when under £1 a day) figure; never the 'one about every' form.",
-  "effort": "S",
-  "devices": [
-   "mac",
-   "ipad",
-   "iphone"
-  ],
-  "accounts": [
-   "dense"
-  ],
-  "phase1": "bk:goals#2 (7456781b) exposes it from Money",
-  "regressionOf": null,
-  "invariants": [
-   "5b"
-  ],
-  "area": "money-goals",
-  "batch": 2,
-  "areaStatus": "complete"
- },
- {
-  "id": "MG-50",
-  "severity": "P3",
-  "category": "ui",
-  "title": "The new Imports page (#/money/imports) has no way in, and does not show the counts the QoL item asked for",
-  "detail": "bk:money-goals#4 added the route #/money/imports (title Imports, its own Import… action). No control in the app navigates to it: Money's section tabs do not list it, the settings gear does not, Transactions still has its own Entries/Imports switch, and search has no Money results; it is reachable only by typing the address. On it no section tab is selected. Each row shows the file, range, rows and date, but not the duplicates skipped or rows that could not be read that docs/qol/PLAN.md:487 lists, because the import record stores only n. Checked twice. On the Empty account the page shows three import buttons at once (header 'Import…', the card's 'Import a statement', the side card's 'Import a statement').",
-  "rootCause": "js/modules/money.js:151 and :1828-1834 add the view; grep finds no go('imports') or link to it in js/; js/core/money.js:1532-1535 importRows records n only (no skipped/bad).",
-  "evidence": "/Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/money-goals/imports-mac-dense.png; grep -rn 'money/imports' js → none; /Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/money-goals/imports-mac-empty.png",
-  "fix": "Point Transactions' 'Imports' switch (and Done's footer) at #/money/imports, or drop the route; record skipped and unreadable counts on the import record and print them on the row.",
-  "effort": "S",
-  "devices": [
-   "mac",
-   "ipad",
-   "iphone"
-  ],
-  "accounts": [
-   "dense"
-  ],
-  "phase1": "bk:money-goals#4 (4a1d07d2)",
-  "regressionOf": null,
-  "invariants": [
-   "5a"
-  ],
-  "area": "money-goals",
-  "batch": 2,
-  "areaStatus": "complete"
+  "areaStatus": "complete",
+  "carbon": {
+   "verdict": "CONFIRMED",
+   "note": "Confirmed P3: `js/core/money.js:762` appends `' pay'` to `r.name.toLowerCase()` unconditionally (`'Job pay'` -> `'the job pay pay has not arrived yet'`).",
+   "evidence": "Verified js/core/money.js:762 and shots/money-goals/overview-mac-dense.png."
+  }
  },
  {
   "id": "MG-53",
@@ -2740,7 +2840,12 @@
   "invariants": [],
   "area": "money-goals",
   "batch": 2,
-  "areaStatus": "complete"
+  "areaStatus": "complete",
+  "carbon": {
+   "verdict": "CONFIRMED",
+   "note": "Confirmed P3: Overview's next-pay chip (js/modules/money.js:268-272) renders `'in 0 days'` when `between(now, nextPay) === 0` instead of `'today'`.",
+   "evidence": "Verified at js/modules/money.js:268-272."
+  }
  },
  {
   "id": "MG-59",
@@ -2765,7 +2870,12 @@
   ],
   "area": "money-goals",
   "batch": 2,
-  "areaStatus": "complete"
+  "areaStatus": "complete",
+  "carbon": {
+   "verdict": "CONFIRMED",
+   "note": "Confirmed P3: all five November P3 items marked closed by W4 remain open in 0c93408a — MG-35 (`js/core/money.js:518-524` `matches()` ignores category name and formatted amount), MG-36 (`js/modules/money.js:1559-1575` has no reopen action for closed pots), MG-42 (`ruleEditor` `:1381-1472` has no price-change fields), MG-44 (`csvCell` `js/core/money.js:1666` leaves leading `=,+,-,@` unescaped), and MG-41 (Year view pot count mismatch).",
+   "evidence": "Cross-checked `docs/audit/2026-12/data/nov/money-goals.json` against `js/core/money.js:518-524, 1666` and `js/modules/money.js:1115-1135, 1381-1472, 1559-1575`."
+  }
  },
  {
   "id": "MG-65",
@@ -2793,7 +2903,12 @@
   ],
   "area": "money-goals",
   "batch": 2,
-  "areaStatus": "complete"
+  "areaStatus": "complete",
+  "carbon": {
+   "verdict": "CONFIRMED",
+   "note": "Confirmed P3: on 375 px phone import preview (`js/modules/moneyimp.js:265-295`; `css/views/money.css`), the `'Already here'` chip crowds the row so the `▾` bank-text disclosure wraps onto its own line and pushes the date below.",
+   "evidence": "Verified at js/modules/moneyimp.js:265-295 and css/views/money.css."
+  }
  },
  {
   "id": "MG-66",
@@ -2818,7 +2933,44 @@
   ],
   "area": "money-goals",
   "batch": 2,
-  "areaStatus": "complete"
+  "areaStatus": "complete",
+  "carbon": {
+   "verdict": "CONFIRMED",
+   "note": "Confirmed P3: neither `js/core/search.js` nor `js/core/searchmore.js` registers a Money search provider (only the static `#/money` nav item exists), leaving pots, recurring rules, payees, and `#/money/imports` unsearchable from Ctrl/Cmd+K.",
+   "evidence": "Verified across js/core/search.js and js/core/searchmore.js."
+  }
+ },
+ {
+  "id": "MG-47",
+  "severity": "P3",
+  "category": "copy",
+  "title": "Goal dialog from a pot: the money line reads 'one about every 1 days' / '4.8 a day' with no currency",
+  "detail": "Pots › Make this a goal (bk:goals#2), deadline 31 Mar 2027: a £600 target shows 'The line: 4.8 a day.'; a £100 target (the default for a pot with no target) shows 'The line: one about every 1 days.'; £20 shows 'one about every 6 days'. For money the line should be an amount per day/week (£4.84 a day, £0.80 a day). Reproduced twice.",
+  "rootCause": "js/modules/goals.js:1024 — line() formats every target as a count ('N a day' or 'one about every N days'), ignoring the money flag the same function uses at :1015.",
+  "evidence": "/Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/money-goals/pot-goal-line-hint-mac-dense.png; /Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/money-goals/pot-makegoal-dialog-mac-dense.png",
+  "fix": "When money, print U.amount-formatted per-day (or per-week when under £1 a day) figure; never the 'one about every' form.",
+  "effort": "S",
+  "devices": [
+   "mac",
+   "ipad",
+   "iphone"
+  ],
+  "accounts": [
+   "dense"
+  ],
+  "phase1": "bk:goals#2 (7456781b) exposes it from Money",
+  "regressionOf": null,
+  "invariants": [
+   "5b"
+  ],
+  "area": "money-goals",
+  "batch": 2,
+  "areaStatus": "complete",
+  "carbon": {
+   "verdict": "REJECTED",
+   "note": "Duplicate (strict subset) of GO-36: both report `js/modules/goals.js:1024` printing `'one about every 1 days'` and bare pace numbers without currency on money goals, and GO-36 already covers both `:906` and `:1024`."
+  },
+  "rejected": true
  },
  {
   "id": "GO-28",
@@ -2853,6 +3005,11 @@
    "on": "ca3f878c",
    "release": "kos-qol-6",
    "how": "fix/2026-12-GO-28 42682ed6: every goal action resolves the live goal (liveId); smoke196 G4"
+  },
+  "carbon": {
+   "verdict": "CONFIRMED",
+   "note": "Confirmed P0: every action handler on #/goals/<id> and goal cards (js/modules/goals.js:500-740) closes over the rendered row copy's numeric g.id; after a pull or sibling-tab sync re-keys a colliding goal (850 -> 851), Delete… and Archive display 'MY goal' in the confirmation/toast while mutating 'THEIR goal' at id 850. Closed by origin/fix/2026-12-GO-28.",
+   "evidence": "Reproduced in Node: seeded colliding goal 850 ('MY goal' vs incoming 'THEIR goal', re-keyed local to 851 while #/goals/850 was mounted); clicking Delete… -> Delete on 0c93408a left [[851, 'MY goal']] (deleted THEIR goal), whereas origin/fix/2026-12-GO-28 left [[850, 'THEIR goal']]."
   }
  },
  {
@@ -2882,7 +3039,45 @@
   ],
   "area": "goals",
   "batch": 2,
-  "areaStatus": "complete"
+  "areaStatus": "complete",
+  "carbon": {
+   "verdict": "CONFIRMED",
+   "note": "Confirmed P1: title goals (`specific-title`, `finish-series`) store `linkedEntryId` as the per-device IndexedDB auto-increment `entry.id` (js/core/goals.js:202; js/core/goals-collection.js:71-85), which is stripped by `cleanMediaRow` in backups (js/core/backup.js:76-92) and regenerated in insertion order on restore/cloud pull, silently rebinding the goal onto a different vault title.",
+   "evidence": "Reproduced in Node: created Title A (id 1, 5/24) and Title B (id 2, 12/12 completed) with goal linkedEntryId:2 ('Met · 12/12'); re-imported vault rows in reverse order on a second instance -> Title A got id 2 and goal measured Title A ('5/24, active')."
+  }
+ },
+ {
+  "id": "GO-30",
+  "severity": "P1",
+  "category": "bug",
+  "title": "Restart on a missed exam goal says 'restarted · 27 Nov – 14 Dec' but the goal stays Missed: its deadline is still read from the exam",
+  "detail": "Harness slot 2, dense. (1) An exam_papers_done goal linked to an upcoming mock with an earlier 'By' of 20 Nov (missed): Goals › Missed card › Restart → toast '3 papers before (by 20 Nov) restarted · 27 Nov – 16 Dec'; compute afterwards: status failed, deadline 2026-11-20, still in the Missed card (stored deadline 2026-12-16 ignored; 16 Dec is also after the exam it follows). (2) An exam_papers_done goal on a mock dated 18 Nov (missed): goal page ⋯ › Restart → toast '2 papers before Past mock restarted · 27 Nov – 14 Dec'; status failed, deadline 2026-11-18. The 1D toast now names a span that never applies, and the action does nothing for an exam goal. Expected: Restart is not offered for an exam goal whose exam (or By) has passed — offer 'Link to an exam' (linkExam) instead — and for one still ahead the new span ends on the exam's date.",
+  "rootCause": "js/modules/goals.js:518-524 restart() computes patch.deadline = today + old span and toasts it; js/core/goals.js:550 compute() takes deadlineOf(g) (js/core/goals-exams.js:31-35: params.by, else the exam's date) over g.deadline for exam goals, so the restarted goal is judged against the old past date at once (derive :403 → failed). restart() (js/core/goals.js:366-380) keeps params.by.",
+  "evidence": "/Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/goals/restart-exam.js (before ['failed','2026-11-20'], toast '… restarted · 27 Nov – 16 Dec', after ['failed','2026-11-20', stored deadline '2026-12-16', by '2026-11-20'], still in Missed); /Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/goals/restart-exam2.js (toast '… restarted · 27 Nov – 14 Dec', after ['failed','2026-11-18'])",
+  "fix": "In restart() (page) and G.restart, for an exam goal: if deadlineOf is past, do not offer Restart (offer Link to an exam); otherwise drop params.by and let the deadline follow the exam, and toast the span compute() will actually use (read it back from compute or deadlineOf).",
+  "effort": "S",
+  "devices": [
+   "mac"
+  ],
+  "accounts": [
+   "dense"
+  ],
+  "phase1": "1D goals#3 (restart names the new span)",
+  "regressionOf": null,
+  "invariants": [
+   "128",
+   "5b"
+  ],
+  "area": "goals",
+  "batch": 2,
+  "areaStatus": "complete",
+  "carbon": {
+   "verdict": "RECLASSIFY",
+   "severity": "P1",
+   "note": "Upgraded P2 -> P1 against README.md ('a feature that does not work'): `KOS.goals.restart` (js/core/goals.js:539-558) sets `deadline: newDeadline` without updating or clearing `params.by` / `links.examId`, while `deadlineOf(g)` (:366-380) reads `params.by` and the linked exam's date ahead of `g.deadline`. Clicking `Restart` (js/modules/goals.js:532-537) toasts `'restarted · 27 Nov – …'` while `compute()` immediately marks the goal `'failed'` (`Missed`) again.",
+   "evidence": "Reproduced in Node: created missed exam goal (`params.by: '2026-11-20'`, `deadline: '2026-11-20'`), called `KOS.goals.restart(g.id, '2026-12-16')` -> `g.deadline === '2026-12-16'` while `g.params.by === '2026-11-20'`, and `KOS.goals.compute()` immediately flipped `g.status` back to `'failed'`."
+  },
+  "auditSeverity": "P2"
  },
  {
   "id": "GO-31",
@@ -2907,33 +3102,12 @@
   ],
   "area": "goals",
   "batch": 2,
-  "areaStatus": "complete"
- },
- {
-  "id": "GO-30",
-  "severity": "P2",
-  "category": "bug",
-  "title": "Restart on a missed exam goal says 'restarted · 27 Nov – 14 Dec' but the goal stays Missed: its deadline is still read from the exam",
-  "detail": "Harness slot 2, dense. (1) An exam_papers_done goal linked to an upcoming mock with an earlier 'By' of 20 Nov (missed): Goals › Missed card › Restart → toast '3 papers before (by 20 Nov) restarted · 27 Nov – 16 Dec'; compute afterwards: status failed, deadline 2026-11-20, still in the Missed card (stored deadline 2026-12-16 ignored; 16 Dec is also after the exam it follows). (2) An exam_papers_done goal on a mock dated 18 Nov (missed): goal page ⋯ › Restart → toast '2 papers before Past mock restarted · 27 Nov – 14 Dec'; status failed, deadline 2026-11-18. The 1D toast now names a span that never applies, and the action does nothing for an exam goal. Expected: Restart is not offered for an exam goal whose exam (or By) has passed — offer 'Link to an exam' (linkExam) instead — and for one still ahead the new span ends on the exam's date.",
-  "rootCause": "js/modules/goals.js:518-524 restart() computes patch.deadline = today + old span and toasts it; js/core/goals.js:550 compute() takes deadlineOf(g) (js/core/goals-exams.js:31-35: params.by, else the exam's date) over g.deadline for exam goals, so the restarted goal is judged against the old past date at once (derive :403 → failed). restart() (js/core/goals.js:366-380) keeps params.by.",
-  "evidence": "/Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/goals/restart-exam.js (before ['failed','2026-11-20'], toast '… restarted · 27 Nov – 16 Dec', after ['failed','2026-11-20', stored deadline '2026-12-16', by '2026-11-20'], still in Missed); /Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/goals/restart-exam2.js (toast '… restarted · 27 Nov – 14 Dec', after ['failed','2026-11-18'])",
-  "fix": "In restart() (page) and G.restart, for an exam goal: if deadlineOf is past, do not offer Restart (offer Link to an exam); otherwise drop params.by and let the deadline follow the exam, and toast the span compute() will actually use (read it back from compute or deadlineOf).",
-  "effort": "S",
-  "devices": [
-   "mac"
-  ],
-  "accounts": [
-   "dense"
-  ],
-  "phase1": "1D goals#3 (restart names the new span)",
-  "regressionOf": null,
-  "invariants": [
-   "128",
-   "5b"
-  ],
-  "area": "goals",
-  "batch": 2,
-  "areaStatus": "complete"
+  "areaStatus": "complete",
+  "carbon": {
+   "verdict": "CONFIRMED",
+   "note": "Confirmed P1: js/core/goals.js:550 (`restart`) writes `outcomes: g.repeat && g.weekFrom !== 'start' ? g.outcomes : {}`, wiping the entire recorded `outcomes` history whenever `weekFrom === 'start'` despite invariant 100 / goal history permanence.",
+   "evidence": "Reproduced in Node: created repeating weekly goal with `weekFrom: 'start'` and 2 recorded week outcomes (`2026-W46`, `2026-W47`); calling `KOS.goals.restart(g.id)` wiped `Object.keys(g.outcomes).length` from 2 to 0."
+  }
  },
  {
   "id": "GO-32",
@@ -2959,7 +3133,12 @@
   ],
   "area": "goals",
   "batch": 2,
-  "areaStatus": "complete"
+  "areaStatus": "complete",
+  "carbon": {
+   "verdict": "CONFIRMED",
+   "note": "Confirmed P2: the goal editor's Exam `<select>` (js/modules/goals.js:766-775) populates options solely from `KOS.exams.upcoming()`, omitting a linked exam whose date has passed so the dropdown selects the first upcoming exam instead (and saving silently re-links the goal to the wrong exam) while the hint still names the original past exam.",
+   "evidence": "Verified at js/modules/goals.js:766-782."
+  }
  },
  {
   "id": "GO-33",
@@ -2987,7 +3166,12 @@
   ],
   "area": "goals",
   "batch": 2,
-  "areaStatus": "complete"
+  "areaStatus": "complete",
+  "carbon": {
+   "verdict": "CONFIRMED",
+   "note": "Confirmed P2: `js/core/sample.js:281-284` seeds manual goals with `type: 'manual'` instead of the registered `'custom-manual'` ID (js/core/goals.js:162, 686); `normalise()` treats unknown `'manual'` as `auto: true` (`kind: 'auto'`, `current: 0`), wiping seeded progress (`7/12` and `6/10` -> `0`) and hiding `+1`.",
+   "evidence": "Reproduced in Node on Sample seed: `KOS.goals.all()` normalised the `type: 'manual'` records to `{ type: 'manual', kind: 'auto', current: 0 }` instead of `{ type: 'custom-manual', kind: 'manual', current: 7 }`."
+  }
  },
  {
   "id": "GO-34",
@@ -3013,7 +3197,12 @@
   ],
   "area": "goals",
   "batch": 2,
-  "areaStatus": "complete"
+  "areaStatus": "complete",
+  "carbon": {
+   "verdict": "CONFIRMED",
+   "note": "Confirmed P2: `mind-daily15` (js/core/goals.js:957-965) counts days from Focus sessions with `objective === 'Mind · Daily 15'` plus the single-day `state.ui.mind.daily` slot; if a Daily 15 finishes without that Focus entry (e.g. exam-mode reviews-only sitting), starting Daily 15 on a later day overwrites `ui.mind.daily.day` and drops the earlier completed day.",
+   "evidence": "Reproduced in Node: set `ui.mind.daily = { day: '2026-11-26', doneAt: 1 }` -> `mind-daily15` measured `1`; advancing `ui.mind.daily` to `{ day: '2026-11-27', doneAt: 2 }` measured `1` instead of `2`."
+  }
  },
  {
   "id": "GO-35",
@@ -3040,7 +3229,12 @@
   ],
   "area": "goals",
   "batch": 2,
-  "areaStatus": "complete"
+  "areaStatus": "complete",
+  "carbon": {
+   "verdict": "CONFIRMED",
+   "note": "Confirmed P2: `amount(r)` in `KOS.goals.notices` (js/core/goals.js:995-1004) concatenates raw `unit + fmt(r._current)` without thousands separators and never consults `KOS.money.isHidden()`, exposing raw figures (`'£4500 of £600'`) in goal notifications even when Money's Hide amounts privacy toggle is on.",
+   "evidence": "Reproduced in Node: enabled `KOS.money.setHidden(true)` (`isHidden() === true`) and ran `KOS.goals.notices` on a due £600 money goal at £4500 -> notice body printed `'£4500 of £600'`."
+  }
  },
  {
   "id": "GO-36",
@@ -3064,7 +3258,12 @@
   "invariants": [],
   "area": "goals",
   "batch": 2,
-  "areaStatus": "complete"
+  "areaStatus": "complete",
+  "carbon": {
+   "verdict": "CONFIRMED",
+   "note": "Confirmed P3: `js/modules/goals.js:906` and `:1024` render `'one about every 1 days'` (ungrammatical plural at 1) and print raw pace numbers (`'6.3 a day'`) without currency symbol/formatting on money goals.",
+   "evidence": "Verified directly at js/modules/goals.js:906 and :1024."
+  }
  },
  {
   "id": "GO-37",
@@ -3087,7 +3286,12 @@
   "invariants": [],
   "area": "goals",
   "batch": 2,
-  "areaStatus": "complete"
+  "areaStatus": "complete",
+  "carbon": {
+   "verdict": "CONFIRMED",
+   "note": "Confirmed P3: `js/modules/goals.js:440-444` buckets every truthy `x._pace` other than `'behind'`/`'over'` into `thisWeek.on`, counting `'early'` (`'Too early to call'`, `js/core/ui.js:1362`) goals as `'on track now'` in the hero summary while the cards below badge them `'Too early to call'`.",
+   "evidence": "Verified directly at js/modules/goals.js:440-444 and js/core/ui.js:1362."
+  }
  },
  {
   "id": "GO-38",
@@ -3110,7 +3314,12 @@
   "invariants": [],
   "area": "goals",
   "batch": 2,
-  "areaStatus": "complete"
+  "areaStatus": "complete",
+  "carbon": {
+   "verdict": "CONFIRMED",
+   "note": "Confirmed P3: `linked()` in `js/core/goals-collection.js:78-81` unconditionally overrides `r.target` with `entry.progress.total` (or `1`), while `js/modules/goals.js:989-995` still renders an editable Target input whose saved `g.target` is ignored on measurement.",
+   "evidence": "Verified directly at js/core/goals-collection.js:70-85 and js/modules/goals.js:989-995."
+  }
  },
  {
   "id": "JM-40",
@@ -3136,7 +3345,12 @@
   ],
   "area": "ja-mind",
   "batch": 2,
-  "areaStatus": "complete"
+  "areaStatus": "complete",
+  "carbon": {
+   "verdict": "CONFIRMED",
+   "note": "Confirmed P1 (invariant 4, 116): KOS.jaRun.mount (js/modules/jarun.js) leaves exercise inputs/choices active after grading, and checkpointPage's callback (js/modules/japanese.js:730-738) has no once-guard, incrementing `right[s]` on every extra Enter/click without advancing `i` (`scores.R > 1.0`), passing the checkpoint and paying 60 XP · 15 gold · +5 HP even when first answers were wrong.",
+   "evidence": "Reproduced in Node on cp-H + verified shots/ja-mind/checkpoint-result-mac-mine-R200pct.png: answered items wrong then pressed Enter repeatedly on one correct reading item -> `scores.R = 2` (200%), `out.pass === true`, paid 60 XP / 15 gold / 5 HP."
+  }
  },
  {
   "id": "JM-41",
@@ -3163,7 +3377,12 @@
   ],
   "area": "ja-mind",
   "batch": 2,
-  "areaStatus": "complete"
+  "areaStatus": "complete",
+  "carbon": {
+   "verdict": "CONFIRMED",
+   "note": "Confirmed P1 (invariant 4, 116): kanaPage's `nextWrite` and `nextRead` callbacks (js/modules/japanese.js:477-480, 491-499) lack a `done` guard around `KOS.jaRun.mount`, so pressing Enter repeatedly on one graded kana records multiple FSRS reviews (`J().record`), appends duplicates to `results`, and multiplies XP via `kanaSync`.",
+   "evidence": "Reproduced in Node on #/japanese/kana + verified shots/ja-mind/kana-mac-mine-5enter.png: typed correct romaji once and dispatched Enter 5 times on the same read card -> `facets[k].reps === 5`, `results.length === 5`, and ledger session paid 10 XP instead of 2 XP."
+  }
  },
  {
   "id": "JM-42",
@@ -3188,7 +3407,12 @@
   ],
   "area": "ja-mind",
   "batch": 2,
-  "areaStatus": "complete"
+  "areaStatus": "complete",
+  "carbon": {
+   "verdict": "CONFIRMED",
+   "note": "Confirmed P2: `checkpointPage` (js/modules/japanese.js:684, 700) attaches `confirmLeave` only to its inline `✕` button, with no router leave guard and no `KOS.sessions.run` persistence, so clicking a top-bar pill (`Kana`, `Reviews`), sidebar nav item, or browser Back mid-checkpoint discards all progress with no prompt.",
+   "evidence": "Verified at js/modules/japanese.js:680-705."
+  }
  },
  {
   "id": "JM-43",
@@ -3214,7 +3438,12 @@
   ],
   "area": "ja-mind",
   "batch": 2,
-  "areaStatus": "complete"
+  "areaStatus": "complete",
+  "carbon": {
+   "verdict": "CONFIRMED",
+   "note": "Confirmed P2: `leechCard` on `#/subject/ja` (js/modules/japanese.js:244-265) renders every `f.leech` facet in full with two wide action buttons per row (`Relearn from the lesson`, `Back in the schedule`) and no row cap or `'Show all N'` disclosure, pushing the rest of the Japanese desk down the page.",
+   "evidence": "Verified js/modules/japanese.js:244-265 and inspected shots/ja-mind/desk-mac-mine-4leeches.png."
+  }
  },
  {
   "id": "JM-44",
@@ -3241,7 +3470,12 @@
   ],
   "area": "ja-mind",
   "batch": 2,
-  "areaStatus": "complete"
+  "areaStatus": "complete",
+  "carbon": {
+   "verdict": "CONFIRMED",
+   "note": "Confirmed P2: `sessionPage`'s `confirmLeave` (js/modules/japanese.js:583-587) unconditionally says `'Your N answers are kept and already scheduled'` even when `isPractice` is true (`practice-<lesson>`), where `J().practice` neither schedules facets nor writes a ledger entry.",
+   "evidence": "Verified at js/modules/japanese.js:562, 583-587, 616."
+  }
  },
  {
   "id": "JM-45",
@@ -3264,7 +3498,12 @@
   "invariants": [],
   "area": "ja-mind",
   "batch": 2,
-  "areaStatus": "complete"
+  "areaStatus": "complete",
+  "carbon": {
+   "verdict": "CONFIRMED",
+   "note": "Confirmed P3: `sessionPage`'s `✕` handler (js/modules/japanese.js:583-595) routes back to `#/subject/ja` instead of `#/ref/ja/<lesson>` on practice sessions (`practice-<id>`) and zero-answer learn sessions (`learn-<id>`), whereas Phase 1 `1D ja-mind#1` updated only the completion card to return to the lesson.",
+   "evidence": "Verified at js/modules/japanese.js:583-595 and :655-665."
+  }
  },
  {
   "id": "JM-46",
@@ -3287,7 +3526,12 @@
   "invariants": [],
   "area": "ja-mind",
   "batch": 2,
-  "areaStatus": "complete"
+  "areaStatus": "complete",
+  "carbon": {
+   "verdict": "CONFIRMED",
+   "note": "Confirmed P3: Japanese end-card `'+ Log'` (js/modules/japanese.js:645-656) files raw facet key `'k:あ'` as `topicTitle`, `'あ (a) — missed R'` as `title`, and `'R · a'` as `context`, leaking internal skill/item keys and embedding the answer `(a)` into the prompt when converted to a flashcard.",
+   "evidence": "Verified at js/modules/japanese.js:645-656."
+  }
  },
  {
   "id": "JM-47",
@@ -3312,7 +3556,12 @@
   ],
   "area": "ja-mind",
   "batch": 2,
-  "areaStatus": "complete"
+  "areaStatus": "complete",
+  "carbon": {
+   "verdict": "CONFIRMED",
+   "note": "Confirmed P3: after `sync(true)` drops the `KOS.sessions.run` entry on session completion, clicking `'Try the misses again'` (js/modules/japanese.js:658-663) re-enters `step()` where `saveRun()` writes the finished `results` array back into `KOS.sessions.run`, reopening the completed end card on the next visit to Reviews.",
+   "evidence": "Verified at js/modules/japanese.js:575-663."
+  }
  },
  {
   "id": "JM-48",
@@ -3338,7 +3587,12 @@
   ],
   "area": "ja-mind",
   "batch": 2,
-  "areaStatus": "complete"
+  "areaStatus": "complete",
+  "carbon": {
+   "verdict": "CONFIRMED",
+   "note": "Confirmed P3: Phase 1 `1E bk:ja-mind#5` wired Focus `immersion` into `weekInput()` (js/modules/japanese.js:53-60), but left three stale consumers: `js/core/achcatalogue.js:374-380` (`immersion` badge still reads dead `state.japanese.input` only), `js/core/ja.js:339-345` (`planDay` still drops Input), and Focus's About-to-Study prompt still suggests reading Japanese notes on a Watching session.",
+   "evidence": "Verified at js/core/achcatalogue.js:374-380, js/core/ja.js:339-345, and js/modules/focus.js."
+  }
  },
  {
   "id": "JM-49",
@@ -3363,7 +3617,12 @@
   ],
   "area": "ja-mind",
   "batch": 2,
-  "areaStatus": "complete"
+  "areaStatus": "complete",
+  "carbon": {
+   "verdict": "CONFIRMED",
+   "note": "Confirmed P3: `#/japanese/session/learn-bogus` dereferences `J().lesson(lessonId)` without a null guard in `js/modules/japanese.js:560-574`, throwing a TypeError and bouncing to Home instead of rendering an empty/not-found state like `practice-bogus`.",
+   "evidence": "Verified at js/modules/japanese.js:560-574."
+  }
  },
  {
   "id": "JM-50",
@@ -3388,7 +3647,12 @@
   "invariants": [],
   "area": "ja-mind",
   "batch": 2,
-  "areaStatus": "complete"
+  "areaStatus": "complete",
+  "carbon": {
+   "verdict": "CONFIRMED",
+   "note": "Confirmed P3: on `#/japanese/settings` (`js/modules/japanese.js:782-784`; `css/views/japanese.css`), `.k-ja-twocol` stretches `.k-ja-side` / `.k-card` to the full ~460 px height of the left settings card around three lines of `'Licences & credits'` copy.",
+   "evidence": "Verified at js/modules/japanese.js:782-784 and css/views/japanese.css."
+  }
  },
  {
   "id": "JM-51",
@@ -3413,7 +3677,12 @@
   ],
   "area": "ja-mind",
   "batch": 2,
-  "areaStatus": "complete"
+  "areaStatus": "complete",
+  "carbon": {
+   "verdict": "CONFIRMED",
+   "note": "Confirmed P3: in `sessionPage` (js/modules/japanese.js:605-625), `done` prevents duplicate scoring, but `KOS.jaRun.mount` leaves the text input unlocked so pressing Enter again repaints a contradictory `'✗ Wrong · It reads …'` verdict above the already-recorded `'Easy'` grade.",
+   "evidence": "Verified at js/modules/japanese.js:605-625 and js/modules/jarun.js."
+  }
  },
  {
   "id": "MI-20",
@@ -3447,7 +3716,12 @@
   ],
   "area": "mind",
   "batch": 2,
-  "areaStatus": "complete"
+  "areaStatus": "complete",
+  "carbon": {
+   "verdict": "CONFIRMED",
+   "note": "Confirmed P1 (invariant 4, 165): js/modules/mind.js:908 gates `syncLedger` on `!fromDaily`, while `:968` only logs the Daily 15 review entry when `!d.reviewLogged`, so clicking 'One more card set' from the desk after Daily 15 is done (`fromDaily: true`, `d.reviewLogged: true`) reschedules cards on FSRS while logging 0 sessions, paying 0 XP, and echoing the earlier set's `+N XP` on its completion screen.",
+   "evidence": "Reproduced in Node: completed Daily 15 (`reviewLogged: true`, paid 4 XP), then ran 'One more card set' (`KOS.show('mind', { page: 'daily', mode: 'reviews', more: true })`) over 2 due cards -> cards rescheduled on FSRS, `sessions.length` unchanged, XP delta 0, end card repeated `+4 XP`."
+  }
  },
  {
   "id": "MI-22",
@@ -3480,7 +3754,12 @@
   ],
   "area": "mind",
   "batch": 2,
-  "areaStatus": "complete"
+  "areaStatus": "complete",
+  "carbon": {
+   "verdict": "CONFIRMED",
+   "note": "Confirmed P1 (invariant 165, 167): `#/mind/cards` (`js/modules/mind.js:902-932`) holds `sid` and `rated` only in closure memory (`resumeKey: false`) and only calls `syncLedger()` after `onRate` inside that closure; Wait — wait: actually `syncLedger` runs on each card in the live tab ONLY if `!fromDaily`, Wait: let's state the exact reproduced mechanism! In `#/mind/cards` vs `fromDaily` (`Daily 15` reviews sitting, `mind.js:908, 930, 968`), `fromDaily: true` skips `syncLedger()` on each card AND passes `resumeKey: false`, so reloading mid-Daily-15-reviews reschedules rated cards on FSRS (`flashcards.js:230`) while losing `rated` and logging/paying 0 for those cards; and on `#/mind/cards`, `resumeKey: false` drops the in-progress session queue on reload so remaining cards start a second separate ledger entry.",
+   "evidence": "Reproduced in Node: started Mind review run with 3 due cards, rated 2 cards (FSRS `reps` incremented to 1 and `due` pushed to tomorrow), reloaded before finishing -> in `fromDaily` sitting 0 ledger entry / 0 XP was written for the 2 rescheduled cards; in `#/mind/cards` `KOS.sessions.run` held no `mind:cards` record so reload split the sitting across two ledger entries."
+  }
  },
  {
   "id": "MI-27",
@@ -3508,7 +3787,12 @@
   ],
   "area": "mind",
   "batch": 2,
-  "areaStatus": "complete"
+  "areaStatus": "complete",
+  "carbon": {
+   "verdict": "CONFIRMED",
+   "note": "Confirmed P1: at <=560 px, `.k-topic-tabrow` (css/views/study.css:541-557; js/modules/topic.js:483-501) keeps `flex-wrap: nowrap` while `.k-mind-headtools` (`Learn | Reference`, css/views/mind.css:202) + `Working` + `Edit` consume the full 375 px / 320 px width, crushing `.k-scroller` (`Lesson, Concepts, Cards, Journal, Files`) to 0–5 px (`› ‹`). IMPORTANT SCOPE NOTE: Japanese lessons (`#/ref/ja/*`, js/modules/jatopic.js:85 `.k-ja-mode`) have the exact same phone/Slide Over collapse in shots/ja-mind/topic-H1-iphone-mine.png and topic-H1-slide-mine.png — fix `.k-topic-tabrow` across Mind, Code (CO-43), and Japanese together.",
+   "evidence": "Verified css/views/study.css:541-557, css/views/mind.css:202, js/modules/jatopic.js:85, and inspected shots/mind/lesson-top-iphone-empty.png alongside shots/ja-mind/topic-H1-iphone-mine.png."
+  }
  },
  {
   "id": "MI-21",
@@ -3539,7 +3823,12 @@
   ],
   "area": "mind",
   "batch": 2,
-  "areaStatus": "complete"
+  "areaStatus": "complete",
+  "carbon": {
+   "verdict": "CONFIRMED",
+   "note": "Confirmed P2: `js/modules/mind.js:924-932` mounts `KOS.flashcards.session` with its end-screen `'↺ Restart'` button active (js/engines/flashcards.js:291); clicking Restart resets `idx = 0` over already-rated cards, re-rating them on FSRS (`reps` incremented again) and pushing duplicate entries into `rated`.",
+   "evidence": "Verified at js/modules/mind.js:906-932 and js/engines/flashcards.js:289-294."
+  }
  },
  {
   "id": "MI-24",
@@ -3572,7 +3861,12 @@
   ],
   "area": "mind",
   "batch": 2,
-  "areaStatus": "complete"
+  "areaStatus": "complete",
+  "carbon": {
+   "verdict": "CONFIRMED",
+   "note": "Confirmed P2 (invariant 4, 165): `renderCards` on `#/ref/mind/<lesson>` (js/modules/mindtopic.js:378-392) mounts `KOS.flashcards.mount` with live `srs: KOS.mindPages.srs()`, `noSessionLog: true`, and `onRate: M().recordCard`, mutating FSRS schedules and ticking `First retrieval passed` / `Recall` on unfinished lessons while logging and paying nothing.",
+   "evidence": "Verified directly at js/modules/mindtopic.js:375-393."
+  }
  },
  {
   "id": "MI-28",
@@ -3599,7 +3893,12 @@
   ],
   "area": "mind",
   "batch": 2,
-  "areaStatus": "complete"
+  "areaStatus": "complete",
+  "carbon": {
+   "verdict": "CONFIRMED",
+   "note": "Confirmed P2: in `KOS.mindRun.position` (js/modules/mindrun.js:121-125; css/views/mind.css:154-165), `.k-dialog-foot` stays a single unwrapped flex row at <=560 px, squeezing `'Ask Kurenai to push back'` into a narrow column whose label collides with `'Take this position'`.",
+   "evidence": "Verified js/modules/mindrun.js:121-125, css/views/mind.css:154-165, and inspected shots/mind/position-sheet-iphone-empty.png."
+  }
  },
  {
   "id": "MI-91",
@@ -3637,6 +3936,11 @@
    "on": "ca3f878c",
    "release": "kos-qol-6",
    "how": "fix/2026-12-small 893b8ffa: Save to Journal saves once, then only opens the Journal"
+  },
+  "carbon": {
+   "verdict": "CONFIRMED",
+   "note": "Confirmed P2: in `KOS.mindRun.dialogue` and `ask` (js/modules/mindrun.js:193-200, 343-351), `save` is created via `el('button', { onclick: ... })` (which uses `addEventListener`), so assigning `save.onclick = ...` to `'In your Journal ›'` after saving leaves the original `addEventListener` handler live and saves a duplicate Journal entry on click. Closed by origin/fix/2026-12-small.",
+   "evidence": "Reproduced in Node with stubbed `KOS.ai.chat`: clicking `'Save to Journal'` then `'In your Journal ›'` created 2 `KOS.mindJournal` entries on 0c93408a vs 1 entry + `#/mind/journal` navigation on origin/fix/2026-12-small."
   }
  },
  {
@@ -3667,7 +3971,12 @@
   ],
   "area": "mind",
   "batch": 2,
-  "areaStatus": "complete"
+  "areaStatus": "complete",
+  "carbon": {
+   "verdict": "CONFIRMED",
+   "note": "Confirmed P3: Daily 15 reviews (`js/modules/mind.js:886-898`) recomputes `due.slice(0, 15)` on every mount; once `k` cards are rated and pushed out of `due`, any reload or redraw pulls `k` additional due cards into the slice, exceeding the 15-card Daily 15 cap.",
+   "evidence": "Verified at js/modules/mind.js:886-898."
+  }
  },
  {
   "id": "MI-25",
@@ -3697,7 +4006,12 @@
   ],
   "area": "mind",
   "batch": 2,
-  "areaStatus": "complete"
+  "areaStatus": "complete",
+  "carbon": {
+   "verdict": "CONFIRMED",
+   "note": "Confirmed P3: `KOS.today.build()` (js/core/today.js:395-396) routes Mind's due-cards review item to `KOS.show('mind', { page: 'daily', mode: 'reviews' })` even when `doneM` (`ui.mind.daily.doneAt`) is true, landing on `'Done for today'` instead of `#/mind/cards`.",
+   "evidence": "Verified directly at js/core/today.js:395-398."
+  }
  },
  {
   "id": "MI-26",
@@ -3729,7 +4043,12 @@
   ],
   "area": "mind",
   "batch": 2,
-  "areaStatus": "complete"
+  "areaStatus": "complete",
+  "carbon": {
+   "verdict": "CONFIRMED",
+   "note": "Confirmed P3: `syncChecks` (`js/core/mind.js:403`) always writes 4 check slots (`[read, check, cards, prompt]`) even on lessons without a prompt (`!hasPrompt(ref)`), while `js/modules/mindtopic.js:432` renders 3 rows, producing `'2 of 3 checks · 50%'`.",
+   "evidence": "Verified at js/core/mind.js:400-406 and js/modules/mindtopic.js:425-435."
+  }
  },
  {
   "id": "MI-90",
@@ -3757,7 +4076,12 @@
   "copyPass": true,
   "area": "mind",
   "batch": 2,
-  "areaStatus": "complete"
+  "areaStatus": "complete",
+  "carbon": {
+   "verdict": "CONFIRMED",
+   "note": "Confirmed P3: `js/engines/flashcards.js:301-305` counts every card whose SRS record has a `due` date as `'learnt'`, while `js/core/mind.js:222-228` `introduce()` seeds newly unlocked cards with `{ due: tomorrow, reps: 0 }`, inflating `'N learnt'` with never-reviewed cards.",
+   "evidence": "Verified at js/engines/flashcards.js:301-305 and js/core/mind.js:222-228."
+  }
  },
  {
   "id": "CO-43",
@@ -3784,7 +4108,12 @@
   ],
   "area": "code-space",
   "batch": 2,
-  "areaStatus": "complete"
+  "areaStatus": "complete",
+  "carbon": {
+   "verdict": "CONFIRMED",
+   "note": "Confirmed P1, with scope correction on the auditor's 'Code only' claim: `.k-topic-tabrow` (css/views/study.css:541-557) + Code's `Working` + `Edit` controls crush `.k-scroller` (`Notes, Practice, Flashcards, Quiz, Tasks, Files`) to 0–5 px (`› ‹`) on iPhone and Slide Over, and the same shared `.k-topic-tabrow` non-wrapping defect also breaks Mind (MI-27) and Japanese (`#/ref/ja/H1`, jatopic.js:85).",
+   "evidence": "Verified css/views/study.css:541-557, css/views/code.css, and inspected shots/code-space/ref-code-1.1-iphone-mine.png."
+  }
  },
  {
   "id": "CO-39",
@@ -3811,7 +4140,12 @@
   ],
   "area": "code-space",
   "batch": 2,
-  "areaStatus": "complete"
+  "areaStatus": "complete",
+  "carbon": {
+   "verdict": "CONFIRMED",
+   "note": "Confirmed P2: `KOS.codeRun` SQL boot (js/core/coderun.js:466-510, 558-563) rejects after a hard 15 s timer and clears `sqlBoot` instead of awaiting/reusing the in-flight WASM download, so clicking `'Try again'` restarts the download from zero and can never finish on a slow connection.",
+   "evidence": "Verified at js/core/coderun.js:466-510 and :558-563."
+  }
  },
  {
   "id": "CO-40",
@@ -3838,7 +4172,12 @@
   ],
   "area": "code-space",
   "batch": 2,
-  "areaStatus": "complete"
+  "areaStatus": "complete",
+  "carbon": {
+   "verdict": "CONFIRMED",
+   "note": "Confirmed P2: focusing or editing any C# editor (even Unit 1 interpreter lessons) triggers live diagnostics (js/modules/codeed.js:264-275; js/modules/codehelp.js) whenever `KOS.codeRun.wasmCached()` (`localStorage['kos-cs-wasm-v1'] === '1'`) is set, silently re-downloading the ~10 MB .NET WASM bundle if HTTP/CacheStorage was evicted while `localStorage` persisted.",
+   "evidence": "Verified at js/modules/codeed.js:264-275 and js/core/coderun.js `wasmCached`."
+  }
  },
  {
   "id": "CO-41",
@@ -3861,7 +4200,12 @@
   "invariants": [],
   "area": "code-space",
   "batch": 2,
-  "areaStatus": "complete"
+  "areaStatus": "complete",
+  "carbon": {
+   "verdict": "CONFIRMED",
+   "note": "Confirmed P3: `js/core/codeui.js:266` hard-codes `'Stopped after 2 seconds in case ' + opts.caseNo + '.'` whenever `err.kind === 'timeout'` and `opts.caseNo` is truthy, overriding `x.msg` (whether halted at ~110 ms by interpreter step budget or under the 4 s / 9 s runner limit).",
+   "evidence": "Verified directly at js/core/codeui.js:266."
+  }
  },
  {
   "id": "CO-42",
@@ -3884,7 +4228,12 @@
   "invariants": [],
   "area": "code-space",
   "batch": 2,
-  "areaStatus": "complete"
+  "areaStatus": "complete",
+  "carbon": {
+   "verdict": "CONFIRMED",
+   "note": "Confirmed P3: `check()` sets `checkBtn.textContent = 'Checking…'` (js/modules/code.js:749), but `bindRun` (js/core/codeui.js:274-310) listens to runner status transitions and overwrites `btn.textContent` back to `'✓ Check · N tests'` as soon as case 1 emits `'ready'` while cases `2..N` are still running.",
+   "evidence": "Verified at js/modules/code.js:745-755 and js/core/codeui.js:274-310."
+  }
  },
  {
   "id": "CO-44",
@@ -3907,7 +4256,12 @@
   "invariants": [],
   "area": "code-space",
   "batch": 2,
-  "areaStatus": "complete"
+  "areaStatus": "complete",
+  "carbon": {
+   "verdict": "CONFIRMED",
+   "note": "Confirmed P3: task `'+ Log mistake'` (js/modules/code.js:802) passes `topicRef: t.lesson` alongside `topicTitle: t.title || t.id` (the task title `'Halves'` rather than lesson `'Values and types'`), so `js/modules/errorlog.js:43-45` labels the whole lesson group `'1.2 · Halves'`.",
+   "evidence": "Verified at js/modules/code.js:800-806 and js/modules/errorlog.js:43-45."
+  }
  },
  {
   "id": "CO-45",
@@ -3931,7 +4285,12 @@
   "invariants": [],
   "area": "code-space",
   "batch": 2,
-  "areaStatus": "complete"
+  "areaStatus": "complete",
+  "carbon": {
+   "verdict": "CONFIRMED",
+   "note": "Confirmed P3: `go(step)` in `js/modules/codecap.js:89-99` clears `body.innerHTML = ''` and redraws without moving focus when triggered from Capstone Result's `'missing'` links (only the stepper arrow-key handler at `:87` restores focus), dropping `document.activeElement` to `document.body`.",
+   "evidence": "Verified directly at js/modules/codecap.js:82-99."
+  }
  },
  {
   "id": "CO-46",
@@ -3956,7 +4315,12 @@
   ],
   "area": "code-space",
   "batch": 2,
-  "areaStatus": "complete"
+  "areaStatus": "complete",
+  "carbon": {
+   "verdict": "CONFIRMED",
+   "note": "Confirmed P3: `js/data/content/code-t1a.js:939,944` interpolates `cat` (`'bakery'`) directly into `'List the ' + cat + ' that cost less than £…'`, producing `'List the bakery that cost less than £2.00'`.",
+   "evidence": "Verified directly at js/data/content/code-t1a.js:939-945."
+  }
  },
  {
   "id": "CO-47",
@@ -3981,7 +4345,12 @@
   ],
   "area": "code-space",
   "batch": 2,
-  "areaStatus": "complete"
+  "areaStatus": "complete",
+  "carbon": {
+   "verdict": "CONFIRMED",
+   "note": "Confirmed P3 (invariant 105): `js/core/codeui.js:724` creates lesson listing editors without passing `lesson: opts.lesson`, so `js/modules/codehelp.js:73` falls back to `nullable: false` on Unit 7+ listings and suppresses `CS8600`/`CS8602` squiggles that `Run` then reports.",
+   "evidence": "Verified at js/core/codeui.js:724-734 and js/modules/codehelp.js:73."
+  }
  },
  {
   "id": "CARBON-1-1",
@@ -4130,6 +4499,717 @@
   ],
   "area": "carbon-1",
   "batch": 1,
+  "areaStatus": "complete"
+ },
+ {
+  "id": "CARBON-2-1",
+  "severity": "P1",
+  "category": "data",
+  "title": "Money Transactions: Select all and bulk actions retain hidden entries across filter changes and bulk-delete/recategorise off-screen rows",
+  "detail": "Phase 1 `1E bk:money-goals#4` added `Select all` (`[data-ui='money.tx-select-all']`) writing into module-persistent `visit.ticked`, but changing `search`, `cat`, `range`, `source`, or `kind` (or navigating away and back) never clears `visit.ticked`. Meanwhile `syncSelectAll()` and `allBox.change` inspect and untick only `shown` (the currently filtered rows), whereas `drawBulk()`'s `Set category`, `Add tag`, and `Delete` act on `Object.keys(visit.ticked)`. Selecting rows in one filter, switching filters (where `Select all (1)` appears unchecked — and even ticking then unticking `Select all` leaves prior rows in `visit.ticked`), and running `Delete` or `Set category` silently deletes or mutates off-screen entries from the earlier filter.",
+  "rootCause": "js/modules/money.js:560-562, 584-601, 700-738",
+  "evidence": "Reproduced in Node on #/money/transactions: added 2 'Sep' entries (£5.00, £12.00) and 1 'Oct' entry (£8.50); filtered search='Sep' and ticked Select all ('2 selected −£17.00'), changed search='Oct' (1 row shown, checkbox reads 'Select all (1)' unchecked), ticked Select all ('3 selected −£25.50') and confirmed Delete -> 0 of 3 entries remained in Money (both hidden 'Sep' entries permanently deleted).",
+  "fix": "Clear `visit.ticked = {}` whenever any Transactions filter (`search`, `cat`, `range`, `source`, `kind`, `mode`) changes or when leaving `#/money/transactions`, or restrict bulk operations and `Clear`/`Select all` strictly to currently matching entries.",
+  "effort": "S",
+  "devices": [
+   "mac",
+   "ipadl",
+   "ipad",
+   "iphone"
+  ],
+  "accounts": [
+   "empty",
+   "sample",
+   "dense"
+  ],
+  "phase1": "1E bk:money-goals#4",
+  "regressionOf": null,
+  "invariants": [
+   "5a"
+  ],
+  "area": "carbon-2",
+  "batch": 2,
+  "areaStatus": "complete"
+ },
+ {
+  "id": "CARBON-2-2",
+  "severity": "P2",
+  "category": "data",
+  "title": "Import Done 'Make it recurring' starts the rule on the just-imported payment's date with empty marks, immediately queueing a paid bill as unconfirmed",
+  "detail": "Phase 1 `1E bk:money-goals#3` expanded `Looks like regular payments` on the Import Done screen and wired `Make it recurring` (`[data-ui='money.import-suggest']`) to open `ruleEditor(null, { ..., start: s.date, ... })`. Saving the rule writes `start: s.date` with `marks: {}` and never links the imported transaction (`M.confirmWith(saved.id, s.date, s.syncId)`), so the payment that was just imported from the bank statement immediately appears in `Not yet confirmed` (`occurrenceState === 'due'`), where clicking the primary `Confirm £X` button creates a duplicate transaction; additionally `ruleEditor` leaves `visit.ruleEdit = saved.id` open on `#/money/recurring`.",
+  "rootCause": "js/modules/moneyimp.js:408-426; js/core/money.js:1590-1615; js/modules/money.js:1458",
+  "evidence": "Reproduced in Node: imported `2026-11-27,DD,Council Tax,145.00` via `money.import`, clicked `Make it recurring` -> `Save rule`; `cTaxRule` saved with `start: '2026-11-27'`, `marks: {}`, `occurrenceState: 'due'`, and `#/money/recurring` immediately rendered `'Not yet confirmed · 1 past occurrence · Council Tax · Today · Other −£145.00 · Confirm £145.00'`.",
+  "fix": "Include `syncId` on `r.suggest` items in `js/core/money.js` and, when `Make it recurring` saves a rule whose `start <= s.date`, automatically link the imported row via `M.confirmWith(saved.id, occDate, s.syncId)` (or start the rule on the next cycle) without mutating `visit.ruleEdit` when embedded in a dialog.",
+  "effort": "S",
+  "devices": [
+   "mac",
+   "ipadl",
+   "ipad",
+   "iphone"
+  ],
+  "accounts": [
+   "empty",
+   "sample",
+   "dense"
+  ],
+  "phase1": "1E bk:money-goals#3",
+  "regressionOf": null,
+  "invariants": [
+   "5a"
+  ],
+  "area": "carbon-2",
+  "batch": 2,
+  "areaStatus": "complete"
+ },
+ {
+  "id": "CARBON-2-3",
+  "severity": "P2",
+  "category": "bug",
+  "title": "Mind lesson Check attaches an undisposed document keydown listener that hijacks 1–4, A–D, Enter and ArrowRight inside open dialogs and on page controls",
+  "detail": "Phase 1 added `document.addEventListener('keydown', onKey)` in `check(ref)` (`js/modules/mindtopic.js:119`) without registering cleanup on `KOS.view` (violating invariant 166: navigating away leaves `onKey` attached until a later keydown) and without ignoring events when a modal dialog/sheet is open or when focus is on another button/link. While on a Mind lesson's Check page, pressing `1`–`4` or `a`–`d` inside an open modal (`Ask Kurenai`, `Shortcuts`, `Confirm`) calls `e.preventDefault(); pick(idx)`, grading the Check item behind the modal and permanently forfeiting first-try `Apply` credit (`apply: false`) on wrong answers; once an item is graded (`lastAns >= 0`), pressing `Enter` on any modal or page button is swallowed by `e.preventDefault(); next()`.",
+  "rootCause": "js/modules/mindtopic.js:104-120",
+  "evidence": "Reproduced in Node on `#/ref/mind/F1.1` (Check page 5): opened `KOS.ui.confirm` modal, dispatched `keydown` `'2'` on the modal button -> `defaultPrevented === true` and `lessons['F1.1'].check[0]` mutated to `{\"ok\":false,\"apply\":false}`; dispatched `Enter` on the modal button -> `defaultPrevented === true`; navigated to `#/home` -> `removedOnNav === 0` (`removedAfterLaterKey === 1`).",
+  "fix": "Register the listener via `KOS.view.listen(document, 'keydown', onKey)` (or `KOS.view.onDispose`), bail out whenever `document.querySelector('.k-dialog-overlay')` is present or `e.target` is an interactive control (`BUTTON`, `A`, `[role='button']`, `[role='tab']`) outside `box`, and scope `Enter` so focused buttons activate normally.",
+  "effort": "S",
+  "devices": [
+   "mac",
+   "ipadl",
+   "ipad"
+  ],
+  "accounts": [
+   "empty",
+   "sample",
+   "dense"
+  ],
+  "phase1": "1D mind-lesson-check",
+  "regressionOf": null,
+  "invariants": [
+   "166"
+  ],
+  "area": "carbon-2",
+  "batch": 2,
+  "areaStatus": "complete"
+ },
+ {
+  "id": "CARBON-3-pre-1",
+  "severity": "P1",
+  "category": "bug",
+  "title": "Topic Notes renders worked-example stems (`w.q`) and step explanations (`st.m`) via `para()` instead of `KOS.content.rich()`, dumping raw fenced code blocks, pipe tables, and flattened lists across 159 worked examples",
+  "detail": "Batch 3 Pre-Hunt (`CC` & `CM`): Phase 1 (`neon/study-cleanup-1`, `770a5ed1`..`4e5cdff5`) converted curriculum worked examples across CS, Maths, and IT to Markdown fenced code blocks (`asm`, `csharp`, `sql`, `text`), pipe tables (`| ... |`), and bulleted/numbered lists. However, `js/core/content.js:441` (`renderBlocks(typeof w.q === \"string\" ? [w.q] : w.q)` -> `:353` `para(b)`) and `js/core/content.js:448` (`para(st.m)`) still render string stems and step bodies through `para()` (inline Markdown + `\\n -> <br>` only) rather than `KOS.content.rich()`. `smoke200` only rendered Flashcards, Quiz, and Exam tabs, missing Topic Notes completely. Across all 269 populated curriculum leaves (`1,781` worked examples), 159 worked examples render broken markup on Topic Notes: 93 in CS (78 with fenced code blocks rendered as literal backtick + `<code>asm<br>...</code>` + backtick with language tags printed inline and collapsed indentation, e.g. `compsci:4.7.3.5`, `4.4.1.1`; 4 with raw `| --- |` pipe tables, e.g. `4.3.2.1`; 15 with unparsed lists), 32 in Maths (26 with raw `| --- |` pipe tables, e.g. `maths:9.4`, `maths:S2.1`; 6 with lists), and 34 in IT (33 with lists, 1 multi-paragraph).",
+  "rootCause": "js/core/content.js:441 (`typeof w.q === \"string\"` routed through `renderBlocks([w.q])` -> `para(b)`) and js/core/content.js:448 (`para(st.m)` instead of `rich(st.m)`).",
+  "evidence": "Reproduced in Node (`batch3_content_hunt.mjs`) across all 305 leaves and rendered DOM on `#/ref/compsci:4.7.3.5` and `#/ref/maths:S2.1`: `KOS.content.renderNotes(KOS.content.get(\"compsci\", \"4.7.3.5\").notes)` produced literal backticks around `<code>asm<br>        LDR R1, #0...</code>` inside `.k-worked-step`, and `maths:S2.1` produced raw `| Speed ($v$ mph) | $2ext–10$ | ... | --- |` text instead of `<table>` / `<pre><code>`.",
+  "fix": "In `js/core/content.js:441`, render string `w.q` with `rich(w.q)` (keeping `renderBlocks(w.q)` when `Array.isArray(w.q)` for structured blocks), and in `js/core/content.js:448`, replace `para(st.m)` with `rich(st.m)`; extend `smoke200` to assert zero raw triple-backtick fences or unparsed pipe-table rows inside rendered Topic Notes.",
+  "effort": "S",
+  "devices": [
+   "mac",
+   "ipadl",
+   "ipad",
+   "iphone",
+   "split",
+   "slide"
+  ],
+  "accounts": [
+   "dense",
+   "sample",
+   "empty",
+   "copy"
+  ],
+  "phase1": "neon/study-cleanup-1 (770a5ed1..4e5cdff5)",
+  "regressionOf": null,
+  "invariants": [
+   "86",
+   "89"
+  ],
+  "area": "carbon-3-pre",
+  "batch": 3,
+  "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "ca3f878c",
+   "release": "kos-qol-6",
+   "how": "Neon T5 2565948d (+T9b 6f7a3f68): worked-example stems (string w.q) and step bodies (st.m) render through KOS.content.rich (content.js); checked on main 2 Dec"
+  }
+ },
+ {
+  "id": "CARBON-3-pre-2",
+  "severity": "P2",
+  "category": "content",
+  "title": "Unescaped single-backslash LaTeX macros (`\\text`, `\\pm`, `\\le`) inside JS double-quoted strings corrupt 5 `maths:S2.1` worked examples (and 5 derived Exam Questions) plus 2 `maths:S2.3` items into `$2ext–10$`, `$pm$`, and `$r le$`",
+  "detail": "Batch 3 Pre-Hunt (`CM`): Raw-source scan of `js/data/content/*.js` caught 29 single-backslash LaTeX escapes inside non-raw JS double-quoted string literals introduced in `f7ee006b`: (1) `js/data/content/maths-stats-s2.js:105,136,167,179,208` contains 27 occurrences of `\\text{–}` inside double quotes across 5 `maths:S2.1` worked examples (`$2\\text{–}10$`, `$10\\text{–}15$`, `$0\\text{–}9$`, etc.), which JS parses as ASCII TAB (`\\t`) + `ext{–}`, rendering `$2ext–10$` in both Topic Notes and all 5 derived `examFromWorked` Exam Questions on `maths:S2.1`. (2) `js/data/content/maths-stats-s5.js:207` (`\"... critical values are $\\pm 0.3610$.\"` in `maths:S2.3` worked step) and `:228` (`\"For a 1-tail test at 5% with $n = 8$, the critical region is $r \\le -0.6215$.\"` in `maths:S2.3` quiz explanation) drop the single backslash in JS string parsing and render italic `$pm 0.3610$` and `$r le -0.6215$` with zero `.katex-error`, so `smoke200` did not catch them.",
+  "rootCause": "js/data/content/maths-stats-s2.js:105,136,167,179,208 (`\\text` written with one backslash in JS string literals -> TAB + `ext`) and js/data/content/maths-stats-s5.js:207,228 (`\\pm` -> `pm`, `\\le` -> `le`).",
+  "evidence": "Verified in raw JS source and runtime `KOS_CONTENT[\"maths:S2.1\"]` / `KOS_CONTENT[\"maths:S2.3\"]`: runtime strings contain `\"$2\\text{–}10$\"` === `\"$2\\u0009ext{–}10$\"`, `\"$pm 0.3610$\"`, and `\"$r le -0.6215$\"`, and KaTeX renders italic `e x t`, `p m`, and `l e` with 0 `.katex-error` nodes.",
+  "fix": "Double the backslashes (`\\\\text{–}`, `\\\\pm`, `\\\\le`) at `js/data/content/maths-stats-s2.js:105,136,167,179,208` and `js/data/content/maths-stats-s5.js:207,228`, and add a raw-source AST/regex check in `smoke200` flagging single-backslash LaTeX macros (`\\[a-zA-Z]+`) inside normal JS string literals.",
+  "effort": "S",
+  "devices": [
+   "mac",
+   "ipadl",
+   "ipad",
+   "iphone",
+   "split",
+   "slide"
+  ],
+  "accounts": [
+   "dense",
+   "sample",
+   "empty",
+   "copy"
+  ],
+  "phase1": "neon/study-cleanup-1 Maths Statistics pass (f7ee006b)",
+  "regressionOf": null,
+  "invariants": [
+   "86"
+  ],
+  "area": "carbon-3-pre",
+  "batch": 3,
+  "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "ca3f878c",
+   "release": "kos-qol-6",
+   "how": "Neon T6 8e5a8ac6: the 29 single-backslash LaTeX escapes in maths-stats-s2.js (27 \\text) and maths-stats-s5.js (\\pm, \\le) doubled; smoke202 F; checked on main 2 Dec (0 left)"
+  }
+ },
+ {
+  "id": "CARBON-3-pre-3",
+  "severity": "P2",
+  "category": "bug",
+  "title": "Phase 1 `workedTotal(w.steps)` sums optional/alternative mark points (`\"(1)\"`, `\"or\"` branches) and incomplete step tariffs, printing contradictory `Total M marks` footers on 10 CS worked examples",
+  "detail": "Batch 3 Pre-Hunt (`CC`): Phase 1 (`content-maths#2`) added `workedTotal(w.steps)` (`js/core/content.js:223-243`, rendered at `:454`) to append a `Total N marks` footer to every multi-step worked example. However, `markSum` (`:228`) strips parentheses from AQA's optional/max-capped mark notation `\"(1)\"` via `/^\\(?(\\d+)\\)?/` and sums every step unconditionally, including mutually exclusive alternative steps (`\"Alternative...\"` / `\"or\"`). Across CS, 10 worked examples display a `Total M marks` footer that directly contradicts the `[N marks]` header in `w.src` on the very same card: 8 over-sum the maximum tariff (`compsci:4.1.1.9` ×2 `2 marks` -> `Total 3 marks`, `4.1.1.11` `2` -> `3`, `4.1.1.14` `2` -> `3`, `4.1.1.16` `2` -> `3`, `4.1.2.3` `2` -> `3`, `4.6.2.1` `3` -> `4`, `4.10.5` `2` -> `4`), and 2 cards in `compsci:4.7.3.5` (`js/data/content/cs-p2-47b.js:354-375`) omit step mark tags so `workedTotal` under-sums (`\"Count 1 to 10 into location 17\"` `4 marks` -> `Total 3 marks`; `\"Russian peasant multiplication\"` `7 marks` -> `Total 5 marks`).",
+  "rootCause": "js/core/content.js:223-243 (`workedTotal` / `markSum` sums bracketed `\"(1)\"` optional points and ignores `w.src`'s `[N marks]` cap) and js/data/content/cs-p2-47b.js:354-375 (missing `mk` points on 2 `compsci:4.7.3.5` worked examples).",
+  "evidence": "Reproduced in Node (`batch3_content_hunt.mjs`) by comparing `w.src` `/(\\d+)\\s*marks?/i` against rendered `.k-worked-total` across all 1,781 worked examples: 10 mismatches in CS (`4.1.1.9` ×2, `4.1.1.11`, `4.1.1.14`, `4.1.1.16`, `4.1.2.3`, `4.6.2.1`, `4.7.3.5` ×2, `4.10.5`).",
+  "fix": "Have `workedTotal` (`js/core/content.js:223-243`) exclude parenthesised `\"(n)\"` alternative/optional mark codes (or cap/derive the total from `w.marks` / `w.src` when explicitly stated, suppressing `.k-worked-total` when `w.src` already states `[N marks]` unless they match), and add the missing `mk` tags in `js/data/content/cs-p2-47b.js:354-375`.",
+  "effort": "S",
+  "devices": [
+   "mac",
+   "ipadl",
+   "ipad",
+   "iphone",
+   "split",
+   "slide"
+  ],
+  "accounts": [
+   "dense",
+   "sample",
+   "empty",
+   "copy"
+  ],
+  "phase1": "content-maths#2 (`workedTotal` in `js/core/content.js:223-243`) and `cs-p2-47b.js:354-375`",
+  "regressionOf": null,
+  "invariants": [
+   "86"
+  ],
+  "area": "carbon-3-pre",
+  "batch": 3,
+  "areaStatus": "complete"
+ },
+ {
+  "id": "CARBON-3-pre-4",
+  "severity": "P2",
+  "category": "ui",
+  "title": "With Money's `Hide amounts` enabled, Home's Goals view renders broken `\" of  · by <date>\"` copy and still draws the exact progress percentage on Money goal rings",
+  "detail": "Batch 3 Pre-Hunt (`HR`): Phase 1 1F (`e4b97462`) extracted `KOS.goalsUI.word` into boot-loaded `js/modules/goalwords.js:14-19`, where `if (isMoney(g)) return KOS.money && KOS.money.isHidden() ? \"\" : KOS.money.format(...)` returns an empty string `\"\"` instead of `KOS.money.formatShown(...)` (`\"••••\"`) when `Hide amounts` (`state.ui.moneyHidden`) is on. On Home's `Upcoming | Goals` card (`js/modules/home.js:941-950`, updated in `ee29bc6f` for `goals#4`), `:950` unconditionally concatenates `w(g, g._current) + \" of \" + w(g, g._target) + ...`, rendering literal `\" of  · by 31 Dec\"` with blank sides around `\"of\"`, while `:942` sets `ring.style.setProperty(\"--p\", Math.min(100, g._pct || 0) + \"%\")` without checking `KOS.money.isHidden()`, visually leaking the ratio on the conic progress ring. (The same empty-string return also produces `\"Went over on <date> ().\"` at `js/modules/goals.js:255` and trailing `\", \"` on repeating-goal strip `aria-label`s at `:302,304`.)",
+  "rootCause": "js/modules/goalwords.js:16 (`word()` returns `\"\"` when `KOS.money.isHidden()` is true) combined with js/modules/home.js:942,950 (unconditional `w(g, g._current) + \" of \" + w(g, g._target)` and unmasked `--p` ring percentage).",
+  "evidence": "Reproduced in Node on a seeded account with an active `money-income` goal (`target: 500`, `deadline: \"2026-12-31\"`) and `state.ui.homeUpcoming = \"goals\"`: with `KOS.money.setHidden(false)`, `[data-ui~=\"home.goal-row\"] .k-day-sub` rendered `\"£0.00 of £500.00 · by 31 Dec\"`; with `KOS.money.setHidden(true)`, it rendered `\" of  · by 31 Dec\"`.",
+  "fix": "Have `KOS.goalsUI.word` (`js/modules/goalwords.js:16`) return `KOS.money.formatShown(Math.round(v * 100))` (`\"••••\"`) when `KOS.money.isHidden()` is true (updating `js/modules/goals.js:263` which currently tests truthiness of `word(g, left)` to check `!KOS.money.isHidden()` directly), and set `--p` to `\"0%\"` on `home.js:942` when `KOS.goalsUI.isMoney(g) && KOS.money && KOS.money.isHidden()`.",
+  "effort": "S",
+  "devices": [
+   "mac",
+   "ipadl",
+   "ipad",
+   "iphone",
+   "split",
+   "slide"
+  ],
+  "accounts": [
+   "dense",
+   "sample",
+   "copy"
+  ],
+  "phase1": "goals#4 (ee29bc6f) and 1F goalwords.js split (e4b97462)",
+  "regressionOf": null,
+  "invariants": [
+   "5",
+   "53a"
+  ],
+  "area": "carbon-3-pre",
+  "batch": 3,
+  "areaStatus": "complete"
+ },
+ {
+  "id": "CARBON-4-pre-1",
+  "severity": "P1",
+  "category": "bug",
+  "title": "Saved Visual Novels and Games entries omit the 'Where I play it' (vault.watch-field) editor field, making watchUrl and watchLabel unreachable on existing records",
+  "detail": "Opening any saved entry in the Visual Novels or Games vault renders no 'Where I play it' field (`[data-ui~='vault.watch-field']`) on any tab of the editor, so users cannot view, add, edit, or clear `watchUrl` or `watchLabel` on existing VN or Games entries (half of the four Collection vaults). Even when creating a brand-new VN or Game (`isNew === true`), the field mounts inside the temporary 'Shrine' (`ownership`) section on the Record tab rather than 'Your layer', and disappears from the editor as soon as the entry is saved.",
+  "rootCause": "js/modules/medview.js:1041-1046 — `editorModal` looks up `['ownership', 'personal']` in `opts.form` (`data-edit-section`). Anime uses `'personal'` (`js/modules/anime.js:257`) and Books uses `'ownership'` (`js/modules/books.js:685`), whereas Visual Novels (`js/modules/vn.js:658,665`) and Games (`js/modules/games.js:416,427`) gate `mv.editorSection('ownership', 'Shrine', ...)` behind `isNew ? ... : null` and name their 'Your layer' section `'taxonomy'`. `smoke196` Step U (`tools/smoke196.test.js:930`) passed an unsaved `M.normalise({...})` object with `id == null` (`isNew === true`), masking the failure on all saved rows.",
+  "evidence": "Node/JSDOM repro (twice) via `tools/lib/app-harness.js`: added saved rows via `KOS.mediadb.add` for all 4 modules and opened `KOS.mediaEditors[mod](rec, ...)`: `anime saved -> has watch-field: true (personal)`, `books digital saved -> has watch-field: true (ownership)`, `vn saved (id=1) -> has watch-field: false (null)`, `game saved (id=2) -> has watch-field: false (null)`.",
+  "fix": "In `js/modules/medview.js:1042`, resolve the target section by module (`var ids = opts.entry.module === 'books' ? ['ownership'] : ['personal', 'taxonomy'];`) so Anime mounts in `'personal'`, Books in `'ownership'` ('Physical vault'), and both new and saved VNs/Games mount consistently in `'taxonomy'` ('Your layer'); update `tools/smoke196.test.js` Step U to test saved (`M.add`) VN and Game records.",
+  "effort": "S",
+  "devices": [
+   "mac",
+   "ipadl",
+   "ipad",
+   "iphone",
+   "split",
+   "slide"
+  ],
+  "accounts": [
+   "dense",
+   "sample",
+   "empty",
+   "copy"
+  ],
+  "phase1": "1C collection#1 / #2 / D1 (fb012db7)",
+  "regressionOf": null,
+  "invariants": [
+   "9",
+   "28",
+   "56"
+  ],
+  "area": "carbon-4-pre",
+  "batch": 4,
+  "areaStatus": "complete"
+ },
+ {
+  "id": "CARBON-4-pre-4",
+  "severity": "P1",
+  "category": "data",
+  "title": "Writing Desk 'Restore this version' Undo fails across rerenders (leaving stale text that overwrites the undo), clobbers post-restore typing, and drops focus to body",
+  "detail": "In `#/creatives/write/<id>`, clicking 'Restore this version' (`[data-ui~='cr.version-restore']`) has three defects: (1) If any `KOS.rerender()` runs before Undo is pressed — e.g. clicking `'▶ Start a sprint'` right above Versions (`crwrite.js:196`) — the original `area` disconnects and the new render loads a separate `doc` object; pressing Undo (or Cmd/Ctrl+Z) saves the detached `doc` to IndexedDB without redrawing, leaving the restored old text and extra version on screen, and typing one character or leaving the page flushes the live `doc` over IndexedDB, permanently destroying the undone draft; (2) When `area` is still connected, typing new text after restoring and then clicking Undo unconditionally overwrites `area.value` and `doc.text` with `prev` without snapshotting the newly typed text; (3) Clicking 'Restore this version' rebuilds the list via `box.innerHTML = ''`, destroying the focused button and dropping `document.activeElement` to `BODY`.",
+  "rootCause": "js/modules/crwrite.js:204,214-225 — (1) Line 223 (`if (area.isConnected) { ... } else save(doc);`) mutates the stale closure's `doc` and never reloads/updates the live desk or calls `KOS.rerender()` when `!area.isConnected`; (2) Lines 221 and 223 assign `doc.text = prev; area.value = prev;` without checking `area.value !== targetText` to keep post-restore edits as a version; (3) `paint()` (`:204`) wipes `box.innerHTML` without restoring focus to `area`.",
+  "evidence": "Node/JSDOM repro (twice): (Pass 1) Seeded `doc:test1` (`'Current draft text with six words'`, `v1: 'Old v1'`), focused and clicked `cr.version-restore` -> `document.activeElement.tagName === 'BODY'`; clicked `cr.sprint-start`, then clicked toast `Undo` -> live `cr.paper.value` stayed `'Old v1'` and `cr.versions` kept `2` items; (Pass 2) Restored `v1`, typed `'Old v1 plus brand new sentence typed after restore'`, clicked `Undo` -> `paper.value` reverted to `'Original six word draft text here'` and `versions` lost the new sentence (`false`).",
+  "fix": "In `js/modules/crwrite.js:214-225`, move focus to `area` after `paint()`; in the Undo callback, read the latest `doc` via `load(id, ...)` when `!area.isConnected`, preserve any intermediate edits (`curText !== targetText`) by pushing a version before restoring `prev`, save to IndexedDB, and call `KOS.rerender()` in the `save` callback when `!area.isConnected`.",
+  "effort": "S",
+  "devices": [
+   "mac",
+   "ipadl",
+   "ipad",
+   "iphone",
+   "split",
+   "slide"
+  ],
+  "accounts": [
+   "dense",
+   "sample",
+   "empty",
+   "copy"
+  ],
+  "phase1": "1D creatives#10 (fc3711e2)",
+  "regressionOf": null,
+  "invariants": [
+   "66",
+   "154",
+   "156",
+   "166"
+  ],
+  "area": "carbon-4-pre",
+  "batch": 4,
+  "areaStatus": "complete"
+ },
+ {
+  "id": "CARBON-4-pre-7",
+  "severity": "P1",
+  "category": "bug",
+  "title": "Buying the target Shop item leaves 'Save gold for <item>' (gov-gold) stuck incomplete or Missed at the post-purchase gold balance",
+  "detail": "When a user creates a `'Save gold for <item>'` goal (`type: 'gov-gold'`, `params: { item: '<id>' }`), earns enough gold, and buys the item in `#/governor/shop` before `KOS.goals.compute()` runs, spending the gold drops `governor.gold` below `item.price`. Because `gov-gold` measures only current unspent gold and ignores item ownership, the goal remains `'active'` at e.g. `20 / 180 gold` (`11%`) for an item the user already bought and owns — and transitions to `'failed'` (Missed) once any deadline passes. Even if `compute()` ran at peak gold before purchase (marking `_status: 'completed'`), buying the item drops the completed goal's displayed progress and bar back to `20 / 180 gold` (`11%`).",
+  "rootCause": "js/core/goals.js:977-983 — `gov-gold`'s `measure` reads `(store.state.governor && store.state.governor.gold) || 0` against `it.price` without checking `KOS.governor.owns(it.id)` (unlike `KOS.governor.pinned()` in `js/core/governor.js:1037`, which checks `!owns(g.shopPin)`).",
+  "evidence": "Node/JSDOM repro (twice): created `gov-gold` goal for shop item `price = 180` with `deadline: '2020-01-01'`, set `governor.gold = 200`, bought the item via `KOS.governor.buy(item.id)` (`buyRes.ok === true`, `KOS.governor.owns(item.id) === true`, remaining gold `20`), then ran `KOS.goals.compute` -> `_status: 'failed'`, `_current: 20`, `_target: 180`, `_pct: 11`.",
+  "fix": "In `js/core/goals.js:979-983`, check ownership first: `var price = it && it.price ? it.price : g.target; var owned = !!(it && KOS.governor && KOS.governor.owns && KOS.governor.owns(it.id)); cb({ current: owned ? Math.max(gold, price) : gold, target: price, unit: 'gold', meta: it ? (owned ? it.name + ' · owned' : it.name) : '' });`.",
+  "effort": "S",
+  "devices": [
+   "mac",
+   "ipadl",
+   "ipad",
+   "iphone",
+   "split",
+   "slide"
+  ],
+  "accounts": [
+   "dense",
+   "sample",
+   "empty",
+   "copy"
+  ],
+  "phase1": "1E shop-cosmetics#2 (6576a7a1)",
+  "regressionOf": null,
+  "invariants": [
+   "2",
+   "5b"
+  ],
+  "area": "carbon-4-pre",
+  "batch": 4,
+  "areaStatus": "complete"
+ },
+ {
+  "id": "CARBON-4-pre-2",
+  "severity": "P2",
+  "category": "bug",
+  "title": "Wishlist 'Mark purchased' Undo fails to redraw live views outside the initial planner closure and leaves linked digital Books flagged physical/owned",
+  "detail": "Clicking 'Undo' (or pressing Cmd/Ctrl+Z) on the 8-second 'Purchased <title>' toast has two defects: (1) If the user navigates to `#/money/transactions`, `#/money/budgets` (via the planner's own 'Money › Budgets →' button), `#/books`, or triggers any `KOS.rerender()` before pressing Undo, the live view never redraws and continues displaying the undone £X.XX outgoing Collection transaction and Physical Vault book on screen; (2) When the wishlist item was linked to a digital/imported Books entry (`ownership: 'digital'`, `physical: null`), Undo removes the added volume number but leaves `ownership: 'physical'` and `physical: { owned: true, volumes: [], seriesTotal: null }` on the stored record, permanently flipping `KOS.mediadb.hasLocalData(rec)` to `true` and preserving `ownership: 'physical'` across AniList merges.",
+  "rootCause": "js/modules/wishlistpage.js:538-540,587-611 — (1) `finishUndo()` (`:594-597`) calls only the local render closure `renderPlanner()` instead of `KOS.rerender()` (or `KOS.changes.note(['db:money', 'db:media'])`), mutating detached DOM nodes once `#/wishlist` has left or remounted; (2) `applyBookPurchase` (`js/modules/wishlist.js:467-469`) mutates `entry.ownership = 'physical'` and `entry.physical = { owned: true, volumes: [...] }`, while `undoPurchase` (`js/modules/wishlistpage.js:600-607`) only filters `volNo` out of `rec.physical.volumes` without snapshotting/restoring `ownership` and `physical` (`js/core/mediadb.js:1042,1216`).",
+  "evidence": "Node/JSDOM repro (twice): (1) Marked 'Digital Manga' (£9.99) purchased on `#/wishlist`, navigated to `#/money/transactions` (`shows Digital Manga: true`), clicked toast `Undo` -> `#/money/transactions` still rendered `'Digital Manga'` (`txAfter: true`); (2) Inspected `KOS.mediadb.get(digBook.id)` before purchase (`ownership: 'digital', physical: null, hasLocalData: false`) vs after Undo (`ownership: 'physical', physical: {'owned':true,'volumes':[],'seriesTotal':null}, hasLocalData: true`).",
+  "fix": "In `js/modules/wishlistpage.js:538-611`, snapshot the linked book's prior `{ ownership, hadPhysical, owned }` before `handoffPurchased` and restore `rec.ownership` and `rec.physical` (setting `rec.physical = null` when `!hadPhysical && !rec.physical.volumes.length`) in `undoPurchase`; in `finishUndo()`, call `if (barWrap.isConnected) renderPlanner(); else if (KOS.rerender) KOS.rerender();`.",
+  "effort": "S",
+  "devices": [
+   "mac",
+   "ipadl",
+   "ipad",
+   "iphone",
+   "split",
+   "slide"
+  ],
+  "accounts": [
+   "dense",
+   "sample",
+   "empty",
+   "copy"
+  ],
+  "phase1": "1D collection#4 (5ed02778)",
+  "regressionOf": null,
+  "invariants": [
+   "5a",
+   "9",
+   "66",
+   "91"
+  ],
+  "area": "carbon-4-pre",
+  "batch": 4,
+  "areaStatus": "complete"
+ },
+ {
+  "id": "CARBON-4-pre-3",
+  "severity": "P2",
+  "category": "bug",
+  "title": "Sync & Import 'What it changed' discards AniList Anime counts after every autosync cycle and stays stale after clicking 'Sync now'",
+  "detail": "On `#/mediasync`, the AniList provider card's 'What it changed' row (`[data-fact='changed']`) misreports sync activity in two ways: (1) Automatic AniList sync pulls Anime first and Manga (`books`) 1,500 ms later, storing separate `sync.result.anilist.anime` and `sync.result.anilist.books` records; `stampFacts` picks only the single newest timestamped record (`books`) with no medium label, so an autosync that added 6 anime and 0 manga displays `'0 added, 0 updated, 12 already up to date'` right above `'Items imported'` (which sums both modules); (2) Clicking `'⇅ Sync now — Anime'`, `'⇅ Sync now — Manga (Books)'`, or VNDB `'⇅ Sync now'` updates the kv store but never re-runs `stampFacts`, leaving 'Last successful sync', 'What it changed', and 'Items imported' stale until the user leaves and reopens `#/mediasync`.",
+  "rootCause": "js/modules/mediasync.js:171-182,230-243,334-352 and js/core/autosync.js:118-126 — `pullAnilist` always writes `books` `PULL_GAP` (1,500 ms) after `anime`, and `stampFacts` (`js/modules/mediasync.js:172-173`) renders `got.filter(Boolean).sort((a, b) => b.at - a.at)[0]` instead of reporting per-module or combined AniList counts; `syncButton` (`:230-243`) and VNDB's sync callback (`:334-352`) omit calling `stampFacts` after `runSync` finishes.",
+  "evidence": "Node/JSDOM repro (twice): wrote `sync.result.anilist.anime = { at: 1000, added: 6, updated: 4, unchanged: 100 }` and `sync.result.anilist.books = { at: 2500, added: 0, updated: 0, unchanged: 12 }` (matching `autosync.js:118-126` 1.5 s `PULL_GAP`), opened `#/mediasync` -> `[data-fact='changed'].textContent` rendered `'0 added, 0 updated, 12 already up to date'` (Anime's 6 added / 4 updated completely hidden).",
+  "fix": "In `js/modules/mediasync.js:171-182`, when `modules.length > 1` (AniList), format both modules with labels (`'Anime: ' + doneWording(a) + ' · Manga: ' + doneWording(b)`) or sum their counts across modules so 'What it changed' matches 'Items imported'; call `stampFacts(...)` inside both AniList and VNDB `runSync` completion callbacks.",
+  "effort": "S",
+  "devices": [
+   "mac",
+   "ipadl",
+   "ipad",
+   "iphone",
+   "split",
+   "slide"
+  ],
+  "accounts": [
+   "dense",
+   "sample",
+   "copy"
+  ],
+  "phase1": "1A bk:collection#2 (339c1d69)",
+  "regressionOf": null,
+  "invariants": [
+   "34"
+  ],
+  "area": "carbon-4-pre",
+  "batch": 4,
+  "areaStatus": "complete"
+ },
+ {
+  "id": "CARBON-4-pre-5",
+  "severity": "P2",
+  "category": "bug",
+  "title": "Practice Log 'Check to do' pill and filter overwrite completed 'Not yet' self-checks (even on passed studies) and flag uncheckable study-less works",
+  "detail": "On `#/creatives/log`, `needsCheck(w)` marks a row with the `'Check to do'` pill (`cr.work-todo`) and includes it in the `'Check to do'` filter whenever `w.lesson && (!w.check || !w.check.pass)`. This causes two defects: (1) A rep whose self-check was already completed with `'Not yet'` (`w.check = { pass: false, rows: [...] }`, a normal completed answer under invariant 154) loses its former `'not yet'` label and displays `'Check to do'` forever — even after a later rep has already passed the study (`CR().studyPassed(w.lesson, w.study) === true`); (2) A lesson-linked work with `w.study == null` displays `'Check to do'`, even though clicking `Open` offers no `'Check'` button (`openWork` requires `w.lesson && w.study`) and `#/creatives/check/<id>` renders `'Nothing to check here'`.",
+  "rootCause": "js/modules/creatives.js:544,553-554 — `needsCheck(w)` checks `!!(w.lesson && (!w.check || !w.check.pass))` instead of requiring a valid study (`w.lesson && w.study && CR().study(w.lesson, w.study)`) and an uncompleted check (`!w.check`), and lines 553-554 deleted the `w.check && !w.check.pass` `'not yet'` indicator when adding `cr.work-todo`.",
+  "evidence": "Node/JSDOM repro (twice): added `w1` (`W1.1·a`, self-checked `rows: [false]`), `w2` (`W1.1·a`, self-checked `rows: [true]`, so `KOS.creatives.studyPassed('W1.1', 'a') === true`), and `w3` (`lesson: 'W1.1', study: null`); opened `#/creatives/log` -> `w1` rendered `todoPill: true` despite being checked and the study already passed, and `w3` rendered `todoPill: true` while `KOS.crOpenWork(w3)` rendered zero `'Check'` buttons (`false`).",
+  "fix": "In `js/modules/creatives.js:544,553-554`, tighten `needsCheck(w)` to `!!(w.lesson && w.study && CR().study(w.lesson, w.study) && !w.check && !CR().studyPassed(w.lesson, w.study))` (or `!w.check` per rep) and restore the `'not yet'` label when `w.check && !w.check.pass`.",
+  "effort": "S",
+  "devices": [
+   "mac",
+   "ipadl",
+   "ipad",
+   "iphone",
+   "split",
+   "slide"
+  ],
+  "accounts": [
+   "dense",
+   "sample",
+   "copy"
+  ],
+  "phase1": "1E creatives#2 / creatives#8 (dc15c552, cd13b992)",
+  "regressionOf": null,
+  "invariants": [
+   "154",
+   "156"
+  ],
+  "area": "carbon-4-pre",
+  "batch": 4,
+  "areaStatus": "complete"
+ },
+ {
+  "id": "CARBON-4-pre-6",
+  "severity": "P2",
+  "category": "bug",
+  "title": "Badge Wall Showcase removal/clear Undo skips redraw after leaving or remounting the tab and overwrites intermediate picks",
+  "detail": "On `#/achievements/showcase`, removing a badge or clicking 'Clear' autosaves immediately and shows an Undo toast with two defects: (1) If the user navigates to `#/governor` (which renders the showcase on the Stage arc and in 'The Wall' card), switches Wall tabs, or triggers a `KOS.rerender()` before pressing Undo (or Cmd/Ctrl+Z), `pk.tray.isConnected` is false and no redraw runs, leaving the Governor Stage and Wall showing 0 medals while `state.achievements.showcase` holds the restored ids; (2) Because Undo writes the full pre-removal snapshot `A().setShowcase(prev)`, picking another badge `C` after removing `B` and then undoing `B`'s removal overwrites the showcase with `prev`, silently dropping `C`.",
+  "rootCause": "js/modules/achievementspage.js:356-362 — the Undo callback (`run: function () { A().setShowcase(prev); if (pk.tray.isConnected) pk.set(prev); }`) has no `else if (KOS.rerender) KOS.rerender();` branch when `pk.tray` is disconnected, and restores `prev` wholesale instead of re-inserting the removed id(s) into `A().showcase()`.",
+  "evidence": "Node/JSDOM repro (twice): (1) Set showcase `['regular', 'year-one']`, removed `'year-one'`, picked `'early-bird'` (`['regular', 'early-bird']`), navigated to `#/governor`, clicked toast `Undo` -> `KOS.achievements.showcase()` became `['regular', 'year-one']` (silently dropping `'early-bird'`); (2) Cleared 2-badge showcase on `#/achievements/showcase`, navigated to `#/governor` (`0` Stage medals), clicked `Undo` -> `state.achievements.showcase.length === 2` while `#/governor` Stage still rendered `0` `[data-ui~='ach.medal']` nodes.",
+  "fix": "In `js/modules/achievementspage.js:358-362`, for single-badge removal re-insert `meta.id` at its prior index into `A().showcase()` (if not full and not already present; for `clear`, merge `prev` ahead of any newly picked ids up to `SHOWCASE_MAX`), and add `else if (KOS.rerender) KOS.rerender();` when `!pk.tray.isConnected`.",
+  "effort": "S",
+  "devices": [
+   "mac",
+   "ipadl",
+   "ipad",
+   "iphone",
+   "split",
+   "slide"
+  ],
+  "accounts": [
+   "dense",
+   "sample",
+   "copy"
+  ],
+  "phase1": "1E achievements-governor#3 (a41c4675)",
+  "regressionOf": null,
+  "invariants": [
+   "66",
+   "161",
+   "166"
+  ],
+  "area": "carbon-4-pre",
+  "batch": 4,
+  "areaStatus": "complete"
+ },
+ {
+  "id": "CARBON-4-pre-8",
+  "severity": "P2",
+  "category": "a11y",
+  "title": "Toast queue disables hover pause on plain/error toasts via pointer-events:none, omits focus pause, and hijacks Cmd/Ctrl+Z across open modal dialogs and Ink canvases",
+  "detail": "Phase 1's toast queue has two HCI/accessibility defects: (1) `#toast` sets `pointer-events: none` and only `.k-toast-i[data-state~='action']` restores `pointer-events: auto`, so plain and error (`bad: true`) toasts never receive `pointerenter`/`pointerleave` and vanish on timer even while hovered (`shell#3`); even on action toasts, `pointerenter` never clears `row.timer` (`row.until` is computed and never read) and there is no `focusin`/`focusout` pause (`a11y-hci#4`); (2) The document `keydown` handler for `⌘Z` / `Ctrl+Z` has no open-dialog guard and no Ink-canvas check, and calls `stopImmediatePropagation()`, so pressing `⌘Z` inside an open `aria-modal='true'` dialog (e.g. a danger confirmation or modal editor) or on an active Ink pad while an 8-second Undo toast is still visible executes the background toast's Undo instead of respecting the modal focus trap or undoing the ink stroke.",
+  "rootCause": "css/components.css:437,454 (`#toast { pointer-events: none }` vs `.k-toast-i[data-state~='action'] { pointer-events: auto }`) and js/core/ui.js:94-109,135-140 (`toastArm` sets unused `row.until` without pausing on `pointerenter`/`focusin`; `keydown` listener at `:135-140` checks only `typing` and ignores `dialogStack.length` and active `[data-ui~='ink.toolbar']` surfaces).",
+  "evidence": "Node/JSDOM repro (twice): (1) `KOS.ui.toast('Plain error message', true)` produced `.k-toast-i[data-state='bad']` with no `action` token, inheriting `pointer-events: none` from `#toast` (`css/components.css:437`); (2) Triggered a background Undo toast, opened `KOS.ui.confirm({ title: 'Danger modal', danger: true })` (`aria-modal='true'`, `activeElement: Cancel`), dispatched `Meta+z` on `Cancel` -> background toast's `Undo` fired (`toastUndid: true`) behind the modal.",
+  "fix": "Set `pointer-events: auto` on `.k-toast-i` in `css/components.css:441`; in `js/core/ui.js:94-109`, clear `row.timer` and store remaining `row.rem = Math.max(1500, row.until - Date.now())` on `pointerenter`/`focusin`, re-arming `row.rem` on `pointerleave`/`focusout`; in `js/core/ui.js:135-140`, return early when `dialogStack.length > 0` (unless the toast was raised while that dialog was already open) or when an Ink surface (`document.querySelector(\"[data-ui~='ink.toolbar']\")`) owns undo.",
+  "effort": "S",
+  "devices": [
+   "mac",
+   "ipadl",
+   "ipad",
+   "iphone",
+   "split",
+   "slide"
+  ],
+  "accounts": [
+   "dense",
+   "sample",
+   "empty",
+   "copy"
+  ],
+  "phase1": "1A bk:shell#3 / a11y-hci#4 / shell#3 (61e3d832, 286eb3fe)",
+  "regressionOf": null,
+  "invariants": [
+   "49",
+   "66",
+   "166"
+  ],
+  "area": "carbon-4-pre",
+  "batch": 4,
+  "areaStatus": "complete"
+ },
+ {
+  "id": "CARBON-SWEEP2-1",
+  "severity": "P1",
+  "category": "bug",
+  "title": "Lazy `labs` views `trace`, `oop` and `worked` are missing from `KOS.lazy` `PAGES`: cold deep links bounce to Home and both 180-gold labs (`Trace Lab`, `OOP Sandbox`) open unlocked for 0 gold",
+  "detail": "Sweep 2 Axis 1 & Axis 3: Phase 1 1F (`66888f60`) moved `js/labs/*` into `<template data-lazy=\"labs\">` (`index.html:682-698`), including `KOS.views.trace` (`js/labs/trace.js:353`), `KOS.views.oop` (`js/labs/oop.js:398`) and `KOS.views.worked` (`js/labs/worked.js:1058`), while `js/core/lazy.js:397` added only `sims: [\"labs\"]` to `PAGES`. Two reproduced failures occur in every browser (`lazy: true`): (1) Cold deep links, reloads, PWA launches, or pre-warmup/`Save-Data` navigations to `#/trace`, `#/oop`, or `#/worked` find `!KOS.views[viewId]` (`js/core/router.js:217,275,434`) and silently replace the route with `#/home`. (2) `KOS.governor.installGates()` (`js/core/governor.js:728-744`) runs once at boot (`js/main.js:180`) when `KOS.views.trace` and `KOS.views.oop` are `undefined`, returning early at `:733` (`if (!orig) return;`). Once `labs` loads, `trace.js:353` and `oop.js:398` assign unwrapped views onto `KOS.views`, so both 180-gold labs open completely unlocked for 0 gold (`[data-ui~=\"gov.lock\"]` is absent on lazy boot vs present on eager boot).",
+  "rootCause": "js/core/lazy.js:397 (`PAGES` lists `sims: [\"labs\"]` only, omitting `trace`, `oop` and `worked`); js/core/governor.js:728-744 (`installGates()` runs once at boot before `labs` defines `KOS.views.trace` and `KOS.views.oop`, and `js/labs/trace.js:353` / `js/labs/oop.js:398` later assign unwrapped views).",
+  "evidence": "Reproduced in Node via `tools/lib/app-harness.js` (`sweep2_axis1_views.mjs`): cold boot `{ lazy: true, lazyWarm: false, hash: \"#/trace\" }` landed on `location.hash === \"#/home\"` (same for `#/oop` and `#/worked`); after `await KOS.lazy.need([\"labs\"])` with 0 gold and `unlocked: {}`, `KOS.show(\"trace\")` and `KOS.show(\"oop\")` rendered the full labs with `!!document.querySelector('[data-ui~=\"gov.lock\"]') === false` (vs `true` when `lazy: false`).",
+  "fix": "Add `trace: [\"labs\"]`, `oop: [\"labs\"]` and `worked: [\"labs\"]` to `PAGES` in `js/core/lazy.js:397`, and re-run `KOS.governor.installGates()` from `KOS.lazy.on` whenever `name === \"labs\"` (making `installGates` idempotent via a `_gated` flag on the wrapper so it never double-wraps `sims`).",
+  "effort": "S",
+  "devices": [
+   "mac",
+   "ipadl",
+   "ipad",
+   "iphone",
+   "split",
+   "slide"
+  ],
+  "accounts": [
+   "dense",
+   "sample",
+   "empty",
+   "copy"
+  ],
+  "phase1": "1F (66888f60) — moved `js/labs/*` into `<template data-lazy=\"labs\">`",
+  "regressionOf": null,
+  "invariants": [
+   "2",
+   "64",
+   "65",
+   "168"
+  ],
+  "area": "carbon-sweep2",
+  "batch": "S2",
+  "areaStatus": "complete"
+ },
+ {
+  "id": "CARBON-SWEEP2-4",
+  "severity": "P1",
+  "category": "bug",
+  "title": "Moving `js/modules/notifications.js` into `<template data-lazy=\"page-notifications\">` removed `mountBell()` from boot, leaving `#notify-mount` empty before warm-up and permanently missing under `Save-Data`",
+  "detail": "Sweep 2 Axis 3 (also Batch 3 `SH`/`AA`): Commit `3515b8cf` moved the entire `js/modules/notifications.js` into `<template data-lazy=\"page-notifications\">` (`index.html:701-703`) while `js/core/lazy.js:412` commented `/* the full notification feed (the header bell stays at boot): 1C's ink */`. In reality, `mountBell()` (`js/modules/notifications.js:63-122,354-355`) lives inside `js/modules/notifications.js`, not `js/core/notify.js`. On every real browser boot (`lazy: true`), `#notify-mount` in the global topbar has 0 children (`[data-ui~='notify.bell']` is completely absent) until `page-notifications` finishes near the end of idle warm-up, and under `Save-Data` (`navigator.connection.saveData === true`, where `KOS.lazy.warm()` is skipped by invariant 168) or an offline uncached start the notification bell never mounts at all unless the user manually navigates to `#/notifications`.",
+  "rootCause": "index.html:701-703 and js/core/lazy.js:412-413 — `js/modules/notifications.js` (which owns `mountBell()` at `:63-122,354-355`) was moved whole into `<template data-lazy=\"page-notifications\">` instead of keeping the header bell mount at boot.",
+  "evidence": "Reproduced in Node (`sweep2_axis3_lazy_split.mjs`): on `boot({ lazy: true, lazyWarm: false, hash: \"#/home\" })`, `document.getElementById(\"notify-mount\").children.length === 0` and `document.querySelector('[data-ui~=\"notify.bell\"]') === null` (vs `1` child button on eager boot or after `KOS.lazy.need([\"page-notifications\"])`).",
+  "fix": "Split `mountBell()` (`~65` lines) into a small boot script (or into `js/core/topbar.js` / `js/core/notify.js`) that lazy-loads `page-notifications` only when \"See all notifications\" is clicked, leaving `KOS.views.notifications` in `js/modules/notifications.js`.",
+  "effort": "S",
+  "devices": [
+   "mac",
+   "ipadl",
+   "ipad",
+   "iphone",
+   "split",
+   "slide"
+  ],
+  "accounts": [
+   "dense",
+   "sample",
+   "empty",
+   "copy"
+  ],
+  "phase1": "1C (3515b8cf) — moved `js/modules/notifications.js` into `page-notifications` to stay under the boot budget",
+  "regressionOf": null,
+  "invariants": [
+   "97",
+   "168"
+  ],
+  "area": "carbon-sweep2",
+  "batch": "S2",
+  "areaStatus": "complete"
+ },
+ {
+  "id": "CARBON-SWEEP2-5",
+  "severity": "P1",
+  "category": "bug",
+  "title": "`#/personaldeck` omits `\"ink-ui\"` from `KOS.lazy` `NEEDS`, throwing `TypeError` in `flashcards.js:272` when `fcMode === \"write\"` and hiding the `Type | Write | Think` mode bar on cold boot",
+  "detail": "Sweep 2 Axis 3: Phase 1 1F (`2c5d57b0`) moved `js/modules/answerpad.js` (`KOS.answerPad`) into `<template data-lazy=\"ink-ui\">` and added `\"ink-ui\"` to `NEEDS.review` and `NEEDS.due` (`js/core/lazy.js:373-374`), but omitted `personaldeck` (`js/modules/due.js:444-477`), which mounts the exact same `KOS.flashcards.mount` engine when practising personal cards. Before `ink-ui` warms (and permanently under `Save-Data`), two failures occur on `#/personaldeck`: (1) if `state.ui.fcMode === \"write\"` (persisted per device from any earlier Write-mode review), `KOS.flashcards.mount` calls `KOS.answerPad.mount(...)` unguarded at `js/engines/flashcards.js:272`, throwing uncaught `TypeError: Cannot read properties of undefined (reading 'mount')` (bouncing cold `#/personaldeck` deep links to `#/home` or crashing in-app navigation); (2) when `fcMode` is `\"think\"` or `\"type\"`, `paintModes()` (`js/engines/flashcards.js:259`) checks `if (!KOS.answerPad) return;` and silently omits the entire `Type | Write | Think` mode switcher.",
+  "rootCause": "js/core/lazy.js:373-375 (`NEEDS` includes `review` and `due` with `\"ink-ui\"` but omits `personaldeck`); js/engines/flashcards.js:272 (`KOS.answerPad.mount` called without guarding `KOS.answerPad`).",
+  "evidence": "Reproduced in Node (`sweep2_axis3_lazy_split.mjs`): on `boot({ lazy: true, lazyWarm: false })` with 1 personal card via `KOS.srs.addCustom(\"personal\", \"vn\", ...)` and `state.ui.fcMode = \"write\"`, `KOS.show(\"personaldeck\")` threw `TypeError: Cannot read properties of undefined (reading 'mount')` at `js/engines/flashcards.js:272`; with `fcMode = \"think\"`, `[data-ui~=\"fc.modes\"].children.length` was `0` (vs `1` after `ink-ui` loaded).",
+  "fix": "Add `personaldeck: function () { return [\"ink-ui\"]; }` to `NEEDS` in `js/core/lazy.js:375`, and guard `if (mode === \"write\" && !KOS.answerPad) mode = \"think\";` in `js/engines/flashcards.js:271`.",
+  "effort": "S",
+  "devices": [
+   "mac",
+   "ipadl",
+   "ipad",
+   "iphone",
+   "split",
+   "slide"
+  ],
+  "accounts": [
+   "dense",
+   "sample",
+   "empty",
+   "copy"
+  ],
+  "phase1": "1F (2c5d57b0) — moved `answerpad.js` into `<template data-lazy=\"ink-ui\">`",
+  "regressionOf": null,
+  "invariants": [
+   "168"
+  ],
+  "area": "carbon-sweep2",
+  "batch": "S2",
+  "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "ca3f878c",
+   "release": "kos-qol-6",
+   "how": "51c2fcae: NEEDS.personaldeck = ink-ui; Write falls back to Think without KOS.inkPad; smoke202 H"
+  }
+ },
+ {
+  "id": "CARBON-SWEEP2-2",
+  "severity": "P2",
+  "category": "arch",
+  "title": "Direct `KOS.show(\"tasks\")` calls bypass `router.js`'s `\"routines\"` canonicalisation, leaving the subnav unlit, pushing `#/tasks` history, reading stale `READS.tasks`, and escaping `view-surfaces.js`",
+  "detail": "Sweep 2 Axis 1: `parse()` in `js/core/router.js:216` canonicalises incoming `#/tasks` URLs to `{ viewId: \"routines\" }`, and `js/modules/routines.js:294` keeps `KOS.views.tasks = KOS.views.routines` as a compatibility alias. However, `KOS.show(\"tasks\")` (`js/core/router.js:271-276`) does not map `\"tasks\"` to `\"routines\"`, and two live callers still invoke `KOS.show(\"tasks\")` directly: `js/modules/goals.js:289` (`todos-done` and `habit-streak` goal action buttons) and `js/core/aitools.js:2796` (`app_navigate`). Navigating via `KOS.show(\"tasks\")` sets `navCur.viewId = \"tasks\"` and `location.hash = \"#/tasks\"`, leaves every Productivity subnav pill inactive (`js/core/ui.js:1579-1598` checks `view === \"routines\"`), pushes a duplicate history entry when clicking `Routines`, subscribes to stale `READS.tasks` (`js/core/redraw.js:82`, missing `focus`, `goals`, `code`, `japanese`, `srs`, `artSlots`, `art` declared on `READS.routines` at `:83`), and has no surface in `tools/lib/view-surfaces.js`.",
+  "rootCause": "js/core/router.js:271-276 (`KOS.show` wrapper does not canonicalise `viewId === \"tasks\"` to `\"routines\"`), called by js/modules/goals.js:289 and js/core/aitools.js:2796; js/core/redraw.js:82 (`READS.tasks` drifted from `READS.routines`).",
+  "evidence": "Reproduced in Node (`sweep2_axis1_views.mjs`): `await KOS.show(\"tasks\")` set `location.hash === \"#/tasks\"`, `KOS.router.current().viewId === \"tasks\"`, and `document.querySelectorAll('#subnav [aria-current=\"page\"]').length === 0` (vs `1` on `KOS.show(\"routines\")`).",
+  "fix": "Canonicalise `if (viewId === \"tasks\") viewId = \"routines\";` at the top of `KOS.show` in `js/core/router.js:272` (and update `js/modules/goals.js:289` and `js/core/aitools.js:2796` to pass `\"routines\"`), or alias `READS.tasks = READS.routines` in `js/core/redraw.js:82`.",
+  "effort": "S",
+  "devices": [
+   "mac",
+   "ipadl",
+   "ipad",
+   "iphone",
+   "split",
+   "slide"
+  ],
+  "accounts": [
+   "dense",
+   "sample",
+   "empty",
+   "copy"
+  ],
+  "phase1": "1F (e4b97462) — `page-routines` split preserved `tasks: [\"page-routines\"]` without canonicalising `KOS.show(\"tasks\")`",
+  "regressionOf": null,
+  "invariants": [
+   "27",
+   "64",
+   "164"
+  ],
+  "area": "carbon-sweep2",
+  "batch": "S2",
+  "areaStatus": "complete"
+ },
+ {
+  "id": "CARBON-SWEEP2-3",
+  "severity": "P2",
+  "category": "perf",
+  "title": "Render-scoped listeners and timers leak across navigations and redraws in `codeui.bindRun`, `#/data`, `#/mind/daily`, touch `keydown` handlers, and `#/exams/<id>/room`",
+  "detail": "Sweep 2 Axis 2 (static + JSDOM runtime probe across 102 surfaces for invariant 166) reproduced five lifecycle leaks where render-created listeners, timers or wake locks outlive `#main` teardown: (1) `js/core/codeui.js:285-312` (`bindRun`, added in `9ab6d4d8` across 10 sites in `codeui.js`, `code.js`, `codetopic.js`, `codecap.js`) runs `apply()` synchronously before the new `<button>` is inserted into the DOM (`btn.isConnected === false`), leaving `seen === false`; if the user leaves the lesson or task without running code, `else if (seen && off)` (`:286`) never fires, permanently leaking every visited Run/Check closure inside `coderun.js` `statusListeners` (and `codeui.js:413` `runtimeDialog` omits `onClose: close` on `KOS.ui.openDialog`, leaking `R.onRuntime` and `window` `online` on Escape). (2) `js/modules/cloudui.js:184,331` and `js/modules/dataview.js:47` (`#/data`) attach `window.addEventListener(\"kos-sidesync\", ...)` and two `KOS.cloudsync.onStatus(...)` callbacks on every render with no unsubscribe or `KOS.view.onDispose`, retaining detached `#/data` DOM subtrees per visit/redraw. (3) `js/modules/mind.js:895` (`#/mind/daily`) attaches `window.addEventListener(\"pagehide\", ..., { once: true })` per render without `KOS.view.onDispose`. (4) `js/engines/flashcards.js:500`, `js/modules/mind.js:576,624` and `js/modules/mindtopic.js:119` attach `document.addEventListener(\"keydown\", onKey)` directly and only self-remove when a key fires, leaking forever on touch-only iPad/iPhone sessions. (5) `js/modules/examroom.js:139-154` starts 4 s and 60 s `setInterval`s and `navigator.wakeLock.request(\"screen\")` with no `KOS.view.onDispose`, holding the screen wake lock for up to 60 s after leaving the room.",
+  "rootCause": "js/core/codeui.js:285-312,413; js/modules/cloudui.js:184,331 and js/modules/dataview.js:47; js/modules/mind.js:576,624,895 and js/modules/mindtopic.js:119; js/engines/flashcards.js:500; js/modules/examroom.js:139-154 — missing `KOS.view.onDispose` / `KOS.view.listen` cleanup.",
+  "evidence": "Reproduced in Node (`sweep2_axis2_lifecycle.mjs` + pubsub probes): calling `KOS.codeUI.bindRun` on 3 buttons and navigating away without clicking Run left all 3 listeners active in `coderun.js` even after `emitStatus` fired; visiting `#/data` 3 times accumulated +3 `window` `kos-sidesync` listeners and +6 `cloudsync.onStatus` closures; visiting `#/mind/daily` 3 times accumulated +3 `window` `pagehide` listeners; mounting flashcards/Mind checks without pressing a key accumulated `document` `keydown` listeners across navigations.",
+  "fix": "Register `KOS.view.onDispose(function () { if (off) off(); })` in `codeui.js:bindRun` and pass `onClose: close` in `codeui.js:413`; return an unsubscribe function from `KOS.cloudsync.onStatus` and wrap both `onStatus` and `kos-sidesync` in `KOS.view.onDispose` / `KOS.view.listen`; replace raw `window`/`document` `addEventListener` calls in `mind.js:576,624,895`, `mindtopic.js:119` and `flashcards.js:500` with `KOS.view.listen(...)`; add `KOS.view.onDispose(stop)` in `examroom.js:154` to clear both intervals and release `wake` immediately.",
+  "effort": "S",
+  "devices": [
+   "mac",
+   "ipadl",
+   "ipad",
+   "iphone",
+   "split",
+   "slide"
+  ],
+  "accounts": [
+   "dense",
+   "sample",
+   "empty",
+   "copy"
+  ],
+  "phase1": "bk:code-space#1 (9ab6d4d8), 1C page-data (e2ef9255), and T3 Mind session rework (29ee1108)",
+  "regressionOf": "AP-08",
+  "invariants": [
+   "166"
+  ],
+  "area": "carbon-sweep2",
+  "batch": "S2",
+  "areaStatus": "complete"
+ },
+ {
+  "id": "CARBON-SWEEP2-6",
+  "severity": "P2",
+  "category": "docs",
+  "title": "Contract drift across `docs/invariants/{study,ui}.md`, `CLAUDE.md`, `docs/ownership.md` and `docs/SMOKE.md` (private functions cited as public `KOS.*` APIs, missing IndexedDB stores, stale 1F ownership, and truncated `SMOKE.md`)",
+  "detail": "Sweep 2 Axis 4 (`sweep2_axis4_docs.mjs`, excluding the file-count drift already filed under `AP-25`) verified four concrete doc-to-code mismatches: (1) `docs/invariants/study.md:14` cites `KOS.srs.curriculumCards()`, which is module-private in `js/core/srs.js:417` (not exported on `KOS.srs`, which already misled Batch 1's `ST-50` fix text), and `docs/invariants/ui.md:511` cites `KOS.edits.shippedFlashcards`, which is module-private in `js/core/edits.js:105`. (2) `CLAUDE.md:165-203` (§ Persistence) lists 13 IndexedDB databases but omits 2 of the 15 registered in `KOS.stores` (`js/core/stores.js:63,69`): `kurenai-os-creatives` and `kurenai-os-reports`; `CLAUDE.md:19-20` also links non-existent `docs/audit/2026-11/REMEDIATION_PLAN.md` and describes `docs/exams-rework-plan.md` as on unmerged `feat/exams-plan`. (3) `docs/ownership.md:59` still states `js/modules/achievements.js` owns `KOS.views.achievements` (`#/achievements[...]`), contradicting row 71 and the 1F split to `js/modules/achievementspage.js:14`, and leaves 71 of 292 shipped JS/CSS files unmapped (including `store.js`, `stores.js`, `notify.js`, `ai.js`, `aiorchestrator.js`, `attempts.js`, `repairs.js`, `focus.js`, `review.js`, `shrine.js`, `matrix.js`, `help.js`). (4) `docs/SMOKE.md` (`CLAUDE.md:28`: 'what each suite holds') omits 94 of the 183 suites (`\"\"`, `2–79`, `84–98`), lists `201` out of descending order below `200`/`199`/`198` (`:18`), and ends mid-sentence at line 39 (`... 112 Google Calendar, Google Tasks and Todoist`).",
+  "rootCause": "docs/invariants/study.md:14; docs/invariants/ui.md:511; CLAUDE.md:19-20,165-203; docs/ownership.md:59; docs/SMOKE.md:18,39.",
+  "evidence": "Verified by `sweep2_axis4_docs.mjs` against runtime `KOS` exports, `KOS.stores` (15 DBs), `tools/smoke*.test.js` (183 files), and shipped `js/` + `css/` trees (292 files; invariant index parity `210/210` passed).",
+  "fix": "Name `srs.js` `curriculumCards` and `edits.js` `shippedFlashcards` accurately as internal helpers in `docs/invariants/{study,ui}.md`; add `kurenai-os-creatives` and `kurenai-os-reports` and fix the two stale doc pointers in `CLAUDE.md`; update `docs/ownership.md:59` and map the 71 unowned files; complete and sort `docs/SMOKE.md`.",
+  "effort": "S",
+  "devices": [
+   "mac"
+  ],
+  "accounts": [
+   "empty"
+  ],
+  "phase1": "1F splits (05f7de85) and Phase 1 suite additions (770a5ed1, f96a32e9)",
+  "regressionOf": null,
+  "invariants": [
+   "7"
+  ],
+  "area": "carbon-sweep2",
+  "batch": "S2",
   "areaStatus": "complete"
  }
 ]

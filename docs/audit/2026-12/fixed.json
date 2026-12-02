@@ -52,13 +52,13 @@
   "status": "fixed",
   "on": "ca3f878c",
   "release": "kos-qol-6",
-  "how": "closed by kos-qol-6 per the user (29 Nov); confirm against Carbon's Batch 3 pre-hunt text when it is filed"
+  "how": "Neon T5 2565948d (+T9b 6f7a3f68): worked-example stems (string w.q) and step bodies (st.m) render through KOS.content.rich (content.js); checked on main 2 Dec"
  },
  "CARBON-3-pre-2": {
   "status": "fixed",
   "on": "ca3f878c",
   "release": "kos-qol-6",
-  "how": "closed by kos-qol-6 per the user (29 Nov); confirm against Carbon's Batch 3 pre-hunt text when it is filed"
+  "how": "Neon T6 8e5a8ac6: the 29 single-backslash LaTeX escapes in maths-stats-s2.js (27 \\text) and maths-stats-s5.js (\\pm, \\le) doubled; smoke202 F; checked on main 2 Dec (0 left)"
  },
  "ST-56": {
   "status": "fixed",
@@ -77,5 +77,29 @@
   "on": "fix/2026-12-MG-90",
   "release": "not merged",
   "how": "9c6672fc: consent repair money-mg90-double-import (KOS.repairs: checkpoint, hash approval, synced receipt), a card on Money › Imports; dry-run and run verified on the restored copy offline (194 removed, 199 kept); smoke149 N; invariant 1a. Runs on the user's account only when they press it after the deploy."
+ },
+ "SY-38": {
+  "status": "fixed",
+  "on": "0c93408a",
+  "release": "kos-qol-5",
+  "how": "release/kos-qol-5 (19afe3f0): renames carried from the merge, rows followed by creation stamps, each live object taken once; smoke196 G2/G3; Carbon CONFIRMED CLOSED"
+ },
+ "DI-33": {
+  "status": "fixed",
+  "on": "0c93408a",
+  "release": "kos-qol-5",
+  "how": "with SY-38 in kos-qol-5 (invariant 33d)"
+ },
+ "SY-33": {
+  "status": "fixed",
+  "on": "0c93408a",
+  "release": "kos-qol-5",
+  "how": "kos-qol-5: Mind card reviews no longer throw on a card reviewed before (smoke201 E)"
+ },
+ "AP-21": {
+  "status": "fixed",
+  "on": "0c93408a",
+  "release": "kos-qol-5",
+  "how": "kos-qol-5: lazy-index.js runs below the content templates, stand-ins exist from the first moment (smoke142 A)"
  }
 }

@@ -1,0 +1,277 @@
+{
+ "CARBON-4-pre-1": {
+  "verdict": "NEW",
+  "finding": {
+   "id": "CARBON-4-pre-1",
+   "severity": "P1",
+   "category": "bug",
+   "title": "Saved Visual Novels and Games entries omit the 'Where I play it' (vault.watch-field) editor field, making watchUrl and watchLabel unreachable on existing records",
+   "detail": "Opening any saved entry in the Visual Novels or Games vault renders no 'Where I play it' field (`[data-ui~='vault.watch-field']`) on any tab of the editor, so users cannot view, add, edit, or clear `watchUrl` or `watchLabel` on existing VN or Games entries (half of the four Collection vaults). Even when creating a brand-new VN or Game (`isNew === true`), the field mounts inside the temporary 'Shrine' (`ownership`) section on the Record tab rather than 'Your layer', and disappears from the editor as soon as the entry is saved.",
+   "rootCause": "js/modules/medview.js:1041-1046 — `editorModal` looks up `['ownership', 'personal']` in `opts.form` (`data-edit-section`). Anime uses `'personal'` (`js/modules/anime.js:257`) and Books uses `'ownership'` (`js/modules/books.js:685`), whereas Visual Novels (`js/modules/vn.js:658,665`) and Games (`js/modules/games.js:416,427`) gate `mv.editorSection('ownership', 'Shrine', ...)` behind `isNew ? ... : null` and name their 'Your layer' section `'taxonomy'`. `smoke196` Step U (`tools/smoke196.test.js:930`) passed an unsaved `M.normalise({...})` object with `id == null` (`isNew === true`), masking the failure on all saved rows.",
+   "evidence": "Node/JSDOM repro (twice) via `tools/lib/app-harness.js`: added saved rows via `KOS.mediadb.add` for all 4 modules and opened `KOS.mediaEditors[mod](rec, ...)`: `anime saved -> has watch-field: true (personal)`, `books digital saved -> has watch-field: true (ownership)`, `vn saved (id=1) -> has watch-field: false (null)`, `game saved (id=2) -> has watch-field: false (null)`.",
+   "fix": "In `js/modules/medview.js:1042`, resolve the target section by module (`var ids = opts.entry.module === 'books' ? ['ownership'] : ['personal', 'taxonomy'];`) so Anime mounts in `'personal'`, Books in `'ownership'` ('Physical vault'), and both new and saved VNs/Games mount consistently in `'taxonomy'` ('Your layer'); update `tools/smoke196.test.js` Step U to test saved (`M.add`) VN and Game records.",
+   "effort": "S",
+   "devices": [
+    "mac",
+    "ipadl",
+    "ipad",
+    "iphone",
+    "split",
+    "slide"
+   ],
+   "accounts": [
+    "dense",
+    "sample",
+    "empty",
+    "copy"
+   ],
+   "phase1": "1C collection#1 / #2 / D1 (fb012db7)",
+   "regressionOf": null,
+   "invariants": [
+    "9",
+    "28",
+    "56"
+   ]
+  }
+ },
+ "CARBON-4-pre-2": {
+  "verdict": "NEW",
+  "finding": {
+   "id": "CARBON-4-pre-2",
+   "severity": "P2",
+   "category": "bug",
+   "title": "Wishlist 'Mark purchased' Undo fails to redraw live views outside the initial planner closure and leaves linked digital Books flagged physical/owned",
+   "detail": "Clicking 'Undo' (or pressing Cmd/Ctrl+Z) on the 8-second 'Purchased <title>' toast has two defects: (1) If the user navigates to `#/money/transactions`, `#/money/budgets` (via the planner's own 'Money › Budgets →' button), `#/books`, or triggers any `KOS.rerender()` before pressing Undo, the live view never redraws and continues displaying the undone £X.XX outgoing Collection transaction and Physical Vault book on screen; (2) When the wishlist item was linked to a digital/imported Books entry (`ownership: 'digital'`, `physical: null`), Undo removes the added volume number but leaves `ownership: 'physical'` and `physical: { owned: true, volumes: [], seriesTotal: null }` on the stored record, permanently flipping `KOS.mediadb.hasLocalData(rec)` to `true` and preserving `ownership: 'physical'` across AniList merges.",
+   "rootCause": "js/modules/wishlistpage.js:538-540,587-611 — (1) `finishUndo()` (`:594-597`) calls only the local render closure `renderPlanner()` instead of `KOS.rerender()` (or `KOS.changes.note(['db:money', 'db:media'])`), mutating detached DOM nodes once `#/wishlist` has left or remounted; (2) `applyBookPurchase` (`js/modules/wishlist.js:467-469`) mutates `entry.ownership = 'physical'` and `entry.physical = { owned: true, volumes: [...] }`, while `undoPurchase` (`js/modules/wishlistpage.js:600-607`) only filters `volNo` out of `rec.physical.volumes` without snapshotting/restoring `ownership` and `physical` (`js/core/mediadb.js:1042,1216`).",
+   "evidence": "Node/JSDOM repro (twice): (1) Marked 'Digital Manga' (£9.99) purchased on `#/wishlist`, navigated to `#/money/transactions` (`shows Digital Manga: true`), clicked toast `Undo` -> `#/money/transactions` still rendered `'Digital Manga'` (`txAfter: true`); (2) Inspected `KOS.mediadb.get(digBook.id)` before purchase (`ownership: 'digital', physical: null, hasLocalData: false`) vs after Undo (`ownership: 'physical', physical: {'owned':true,'volumes':[],'seriesTotal':null}, hasLocalData: true`).",
+   "fix": "In `js/modules/wishlistpage.js:538-611`, snapshot the linked book's prior `{ ownership, hadPhysical, owned }` before `handoffPurchased` and restore `rec.ownership` and `rec.physical` (setting `rec.physical = null` when `!hadPhysical && !rec.physical.volumes.length`) in `undoPurchase`; in `finishUndo()`, call `if (barWrap.isConnected) renderPlanner(); else if (KOS.rerender) KOS.rerender();`.",
+   "effort": "S",
+   "devices": [
+    "mac",
+    "ipadl",
+    "ipad",
+    "iphone",
+    "split",
+    "slide"
+   ],
+   "accounts": [
+    "dense",
+    "sample",
+    "empty",
+    "copy"
+   ],
+   "phase1": "1D collection#4 (5ed02778)",
+   "regressionOf": null,
+   "invariants": [
+    "5a",
+    "9",
+    "66",
+    "91"
+   ]
+  }
+ },
+ "CARBON-4-pre-3": {
+  "verdict": "NEW",
+  "finding": {
+   "id": "CARBON-4-pre-3",
+   "severity": "P2",
+   "category": "bug",
+   "title": "Sync & Import 'What it changed' discards AniList Anime counts after every autosync cycle and stays stale after clicking 'Sync now'",
+   "detail": "On `#/mediasync`, the AniList provider card's 'What it changed' row (`[data-fact='changed']`) misreports sync activity in two ways: (1) Automatic AniList sync pulls Anime first and Manga (`books`) 1,500 ms later, storing separate `sync.result.anilist.anime` and `sync.result.anilist.books` records; `stampFacts` picks only the single newest timestamped record (`books`) with no medium label, so an autosync that added 6 anime and 0 manga displays `'0 added, 0 updated, 12 already up to date'` right above `'Items imported'` (which sums both modules); (2) Clicking `'⇅ Sync now — Anime'`, `'⇅ Sync now — Manga (Books)'`, or VNDB `'⇅ Sync now'` updates the kv store but never re-runs `stampFacts`, leaving 'Last successful sync', 'What it changed', and 'Items imported' stale until the user leaves and reopens `#/mediasync`.",
+   "rootCause": "js/modules/mediasync.js:171-182,230-243,334-352 and js/core/autosync.js:118-126 — `pullAnilist` always writes `books` `PULL_GAP` (1,500 ms) after `anime`, and `stampFacts` (`js/modules/mediasync.js:172-173`) renders `got.filter(Boolean).sort((a, b) => b.at - a.at)[0]` instead of reporting per-module or combined AniList counts; `syncButton` (`:230-243`) and VNDB's sync callback (`:334-352`) omit calling `stampFacts` after `runSync` finishes.",
+   "evidence": "Node/JSDOM repro (twice): wrote `sync.result.anilist.anime = { at: 1000, added: 6, updated: 4, unchanged: 100 }` and `sync.result.anilist.books = { at: 2500, added: 0, updated: 0, unchanged: 12 }` (matching `autosync.js:118-126` 1.5 s `PULL_GAP`), opened `#/mediasync` -> `[data-fact='changed'].textContent` rendered `'0 added, 0 updated, 12 already up to date'` (Anime's 6 added / 4 updated completely hidden).",
+   "fix": "In `js/modules/mediasync.js:171-182`, when `modules.length > 1` (AniList), format both modules with labels (`'Anime: ' + doneWording(a) + ' · Manga: ' + doneWording(b)`) or sum their counts across modules so 'What it changed' matches 'Items imported'; call `stampFacts(...)` inside both AniList and VNDB `runSync` completion callbacks.",
+   "effort": "S",
+   "devices": [
+    "mac",
+    "ipadl",
+    "ipad",
+    "iphone",
+    "split",
+    "slide"
+   ],
+   "accounts": [
+    "dense",
+    "sample",
+    "copy"
+   ],
+   "phase1": "1A bk:collection#2 (339c1d69)",
+   "regressionOf": null,
+   "invariants": [
+    "34"
+   ]
+  }
+ },
+ "CARBON-4-pre-4": {
+  "verdict": "NEW",
+  "finding": {
+   "id": "CARBON-4-pre-4",
+   "severity": "P1",
+   "category": "data",
+   "title": "Writing Desk 'Restore this version' Undo fails across rerenders (leaving stale text that overwrites the undo), clobbers post-restore typing, and drops focus to body",
+   "detail": "In `#/creatives/write/<id>`, clicking 'Restore this version' (`[data-ui~='cr.version-restore']`) has three defects: (1) If any `KOS.rerender()` runs before Undo is pressed — e.g. clicking `'▶ Start a sprint'` right above Versions (`crwrite.js:196`) — the original `area` disconnects and the new render loads a separate `doc` object; pressing Undo (or Cmd/Ctrl+Z) saves the detached `doc` to IndexedDB without redrawing, leaving the restored old text and extra version on screen, and typing one character or leaving the page flushes the live `doc` over IndexedDB, permanently destroying the undone draft; (2) When `area` is still connected, typing new text after restoring and then clicking Undo unconditionally overwrites `area.value` and `doc.text` with `prev` without snapshotting the newly typed text; (3) Clicking 'Restore this version' rebuilds the list via `box.innerHTML = ''`, destroying the focused button and dropping `document.activeElement` to `BODY`.",
+   "rootCause": "js/modules/crwrite.js:204,214-225 — (1) Line 223 (`if (area.isConnected) { ... } else save(doc);`) mutates the stale closure's `doc` and never reloads/updates the live desk or calls `KOS.rerender()` when `!area.isConnected`; (2) Lines 221 and 223 assign `doc.text = prev; area.value = prev;` without checking `area.value !== targetText` to keep post-restore edits as a version; (3) `paint()` (`:204`) wipes `box.innerHTML` without restoring focus to `area`.",
+   "evidence": "Node/JSDOM repro (twice): (Pass 1) Seeded `doc:test1` (`'Current draft text with six words'`, `v1: 'Old v1'`), focused and clicked `cr.version-restore` -> `document.activeElement.tagName === 'BODY'`; clicked `cr.sprint-start`, then clicked toast `Undo` -> live `cr.paper.value` stayed `'Old v1'` and `cr.versions` kept `2` items; (Pass 2) Restored `v1`, typed `'Old v1 plus brand new sentence typed after restore'`, clicked `Undo` -> `paper.value` reverted to `'Original six word draft text here'` and `versions` lost the new sentence (`false`).",
+   "fix": "In `js/modules/crwrite.js:214-225`, move focus to `area` after `paint()`; in the Undo callback, read the latest `doc` via `load(id, ...)` when `!area.isConnected`, preserve any intermediate edits (`curText !== targetText`) by pushing a version before restoring `prev`, save to IndexedDB, and call `KOS.rerender()` in the `save` callback when `!area.isConnected`.",
+   "effort": "S",
+   "devices": [
+    "mac",
+    "ipadl",
+    "ipad",
+    "iphone",
+    "split",
+    "slide"
+   ],
+   "accounts": [
+    "dense",
+    "sample",
+    "empty",
+    "copy"
+   ],
+   "phase1": "1D creatives#10 (fc3711e2)",
+   "regressionOf": null,
+   "invariants": [
+    "66",
+    "154",
+    "156",
+    "166"
+   ]
+  }
+ },
+ "CARBON-4-pre-5": {
+  "verdict": "NEW",
+  "finding": {
+   "id": "CARBON-4-pre-5",
+   "severity": "P2",
+   "category": "bug",
+   "title": "Practice Log 'Check to do' pill and filter overwrite completed 'Not yet' self-checks (even on passed studies) and flag uncheckable study-less works",
+   "detail": "On `#/creatives/log`, `needsCheck(w)` marks a row with the `'Check to do'` pill (`cr.work-todo`) and includes it in the `'Check to do'` filter whenever `w.lesson && (!w.check || !w.check.pass)`. This causes two defects: (1) A rep whose self-check was already completed with `'Not yet'` (`w.check = { pass: false, rows: [...] }`, a normal completed answer under invariant 154) loses its former `'not yet'` label and displays `'Check to do'` forever — even after a later rep has already passed the study (`CR().studyPassed(w.lesson, w.study) === true`); (2) A lesson-linked work with `w.study == null` displays `'Check to do'`, even though clicking `Open` offers no `'Check'` button (`openWork` requires `w.lesson && w.study`) and `#/creatives/check/<id>` renders `'Nothing to check here'`.",
+   "rootCause": "js/modules/creatives.js:544,553-554 — `needsCheck(w)` checks `!!(w.lesson && (!w.check || !w.check.pass))` instead of requiring a valid study (`w.lesson && w.study && CR().study(w.lesson, w.study)`) and an uncompleted check (`!w.check`), and lines 553-554 deleted the `w.check && !w.check.pass` `'not yet'` indicator when adding `cr.work-todo`.",
+   "evidence": "Node/JSDOM repro (twice): added `w1` (`W1.1·a`, self-checked `rows: [false]`), `w2` (`W1.1·a`, self-checked `rows: [true]`, so `KOS.creatives.studyPassed('W1.1', 'a') === true`), and `w3` (`lesson: 'W1.1', study: null`); opened `#/creatives/log` -> `w1` rendered `todoPill: true` despite being checked and the study already passed, and `w3` rendered `todoPill: true` while `KOS.crOpenWork(w3)` rendered zero `'Check'` buttons (`false`).",
+   "fix": "In `js/modules/creatives.js:544,553-554`, tighten `needsCheck(w)` to `!!(w.lesson && w.study && CR().study(w.lesson, w.study) && !w.check && !CR().studyPassed(w.lesson, w.study))` (or `!w.check` per rep) and restore the `'not yet'` label when `w.check && !w.check.pass`.",
+   "effort": "S",
+   "devices": [
+    "mac",
+    "ipadl",
+    "ipad",
+    "iphone",
+    "split",
+    "slide"
+   ],
+   "accounts": [
+    "dense",
+    "sample",
+    "copy"
+   ],
+   "phase1": "1E creatives#2 / creatives#8 (dc15c552, cd13b992)",
+   "regressionOf": null,
+   "invariants": [
+    "154",
+    "156"
+   ]
+  }
+ },
+ "CARBON-4-pre-6": {
+  "verdict": "NEW",
+  "finding": {
+   "id": "CARBON-4-pre-6",
+   "severity": "P2",
+   "category": "bug",
+   "title": "Badge Wall Showcase removal/clear Undo skips redraw after leaving or remounting the tab and overwrites intermediate picks",
+   "detail": "On `#/achievements/showcase`, removing a badge or clicking 'Clear' autosaves immediately and shows an Undo toast with two defects: (1) If the user navigates to `#/governor` (which renders the showcase on the Stage arc and in 'The Wall' card), switches Wall tabs, or triggers a `KOS.rerender()` before pressing Undo (or Cmd/Ctrl+Z), `pk.tray.isConnected` is false and no redraw runs, leaving the Governor Stage and Wall showing 0 medals while `state.achievements.showcase` holds the restored ids; (2) Because Undo writes the full pre-removal snapshot `A().setShowcase(prev)`, picking another badge `C` after removing `B` and then undoing `B`'s removal overwrites the showcase with `prev`, silently dropping `C`.",
+   "rootCause": "js/modules/achievementspage.js:356-362 — the Undo callback (`run: function () { A().setShowcase(prev); if (pk.tray.isConnected) pk.set(prev); }`) has no `else if (KOS.rerender) KOS.rerender();` branch when `pk.tray` is disconnected, and restores `prev` wholesale instead of re-inserting the removed id(s) into `A().showcase()`.",
+   "evidence": "Node/JSDOM repro (twice): (1) Set showcase `['regular', 'year-one']`, removed `'year-one'`, picked `'early-bird'` (`['regular', 'early-bird']`), navigated to `#/governor`, clicked toast `Undo` -> `KOS.achievements.showcase()` became `['regular', 'year-one']` (silently dropping `'early-bird'`); (2) Cleared 2-badge showcase on `#/achievements/showcase`, navigated to `#/governor` (`0` Stage medals), clicked `Undo` -> `state.achievements.showcase.length === 2` while `#/governor` Stage still rendered `0` `[data-ui~='ach.medal']` nodes.",
+   "fix": "In `js/modules/achievementspage.js:358-362`, for single-badge removal re-insert `meta.id` at its prior index into `A().showcase()` (if not full and not already present; for `clear`, merge `prev` ahead of any newly picked ids up to `SHOWCASE_MAX`), and add `else if (KOS.rerender) KOS.rerender();` when `!pk.tray.isConnected`.",
+   "effort": "S",
+   "devices": [
+    "mac",
+    "ipadl",
+    "ipad",
+    "iphone",
+    "split",
+    "slide"
+   ],
+   "accounts": [
+    "dense",
+    "sample",
+    "copy"
+   ],
+   "phase1": "1E achievements-governor#3 (a41c4675)",
+   "regressionOf": null,
+   "invariants": [
+    "66",
+    "161",
+    "166"
+   ]
+  }
+ },
+ "CARBON-4-pre-7": {
+  "verdict": "NEW",
+  "finding": {
+   "id": "CARBON-4-pre-7",
+   "severity": "P1",
+   "category": "bug",
+   "title": "Buying the target Shop item leaves 'Save gold for <item>' (gov-gold) stuck incomplete or Missed at the post-purchase gold balance",
+   "detail": "When a user creates a `'Save gold for <item>'` goal (`type: 'gov-gold'`, `params: { item: '<id>' }`), earns enough gold, and buys the item in `#/governor/shop` before `KOS.goals.compute()` runs, spending the gold drops `governor.gold` below `item.price`. Because `gov-gold` measures only current unspent gold and ignores item ownership, the goal remains `'active'` at e.g. `20 / 180 gold` (`11%`) for an item the user already bought and owns — and transitions to `'failed'` (Missed) once any deadline passes. Even if `compute()` ran at peak gold before purchase (marking `_status: 'completed'`), buying the item drops the completed goal's displayed progress and bar back to `20 / 180 gold` (`11%`).",
+   "rootCause": "js/core/goals.js:977-983 — `gov-gold`'s `measure` reads `(store.state.governor && store.state.governor.gold) || 0` against `it.price` without checking `KOS.governor.owns(it.id)` (unlike `KOS.governor.pinned()` in `js/core/governor.js:1037`, which checks `!owns(g.shopPin)`).",
+   "evidence": "Node/JSDOM repro (twice): created `gov-gold` goal for shop item `price = 180` with `deadline: '2020-01-01'`, set `governor.gold = 200`, bought the item via `KOS.governor.buy(item.id)` (`buyRes.ok === true`, `KOS.governor.owns(item.id) === true`, remaining gold `20`), then ran `KOS.goals.compute` -> `_status: 'failed'`, `_current: 20`, `_target: 180`, `_pct: 11`.",
+   "fix": "In `js/core/goals.js:979-983`, check ownership first: `var price = it && it.price ? it.price : g.target; var owned = !!(it && KOS.governor && KOS.governor.owns && KOS.governor.owns(it.id)); cb({ current: owned ? Math.max(gold, price) : gold, target: price, unit: 'gold', meta: it ? (owned ? it.name + ' · owned' : it.name) : '' });`.",
+   "effort": "S",
+   "devices": [
+    "mac",
+    "ipadl",
+    "ipad",
+    "iphone",
+    "split",
+    "slide"
+   ],
+   "accounts": [
+    "dense",
+    "sample",
+    "empty",
+    "copy"
+   ],
+   "phase1": "1E shop-cosmetics#2 (6576a7a1)",
+   "regressionOf": null,
+   "invariants": [
+    "2",
+    "5b"
+   ]
+  }
+ },
+ "CARBON-4-pre-8": {
+  "verdict": "NEW",
+  "finding": {
+   "id": "CARBON-4-pre-8",
+   "severity": "P2",
+   "category": "a11y",
+   "title": "Toast queue disables hover pause on plain/error toasts via pointer-events:none, omits focus pause, and hijacks Cmd/Ctrl+Z across open modal dialogs and Ink canvases",
+   "detail": "Phase 1's toast queue has two HCI/accessibility defects: (1) `#toast` sets `pointer-events: none` and only `.k-toast-i[data-state~='action']` restores `pointer-events: auto`, so plain and error (`bad: true`) toasts never receive `pointerenter`/`pointerleave` and vanish on timer even while hovered (`shell#3`); even on action toasts, `pointerenter` never clears `row.timer` (`row.until` is computed and never read) and there is no `focusin`/`focusout` pause (`a11y-hci#4`); (2) The document `keydown` handler for `⌘Z` / `Ctrl+Z` has no open-dialog guard and no Ink-canvas check, and calls `stopImmediatePropagation()`, so pressing `⌘Z` inside an open `aria-modal='true'` dialog (e.g. a danger confirmation or modal editor) or on an active Ink pad while an 8-second Undo toast is still visible executes the background toast's Undo instead of respecting the modal focus trap or undoing the ink stroke.",
+   "rootCause": "css/components.css:437,454 (`#toast { pointer-events: none }` vs `.k-toast-i[data-state~='action'] { pointer-events: auto }`) and js/core/ui.js:94-109,135-140 (`toastArm` sets unused `row.until` without pausing on `pointerenter`/`focusin`; `keydown` listener at `:135-140` checks only `typing` and ignores `dialogStack.length` and active `[data-ui~='ink.toolbar']` surfaces).",
+   "evidence": "Node/JSDOM repro (twice): (1) `KOS.ui.toast('Plain error message', true)` produced `.k-toast-i[data-state='bad']` with no `action` token, inheriting `pointer-events: none` from `#toast` (`css/components.css:437`); (2) Triggered a background Undo toast, opened `KOS.ui.confirm({ title: 'Danger modal', danger: true })` (`aria-modal='true'`, `activeElement: Cancel`), dispatched `Meta+z` on `Cancel` -> background toast's `Undo` fired (`toastUndid: true`) behind the modal.",
+   "fix": "Set `pointer-events: auto` on `.k-toast-i` in `css/components.css:441`; in `js/core/ui.js:94-109`, clear `row.timer` and store remaining `row.rem = Math.max(1500, row.until - Date.now())` on `pointerenter`/`focusin`, re-arming `row.rem` on `pointerleave`/`focusout`; in `js/core/ui.js:135-140`, return early when `dialogStack.length > 0` (unless the toast was raised while that dialog was already open) or when an Ink surface (`document.querySelector(\"[data-ui~='ink.toolbar']\")`) owns undo.",
+   "effort": "S",
+   "devices": [
+    "mac",
+    "ipadl",
+    "ipad",
+    "iphone",
+    "split",
+    "slide"
+   ],
+   "accounts": [
+    "dense",
+    "sample",
+    "empty",
+    "copy"
+   ],
+   "phase1": "1A bk:shell#3 / a11y-hci#4 / shell#3 (61e3d832, 286eb3fe)",
+   "regressionOf": null,
+   "invariants": [
+    "49",
+    "66",
+    "166"
+   ]
+  }
+ }
+}

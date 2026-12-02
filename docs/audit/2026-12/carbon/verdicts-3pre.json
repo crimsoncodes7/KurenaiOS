@@ -1,0 +1,135 @@
+{
+ "CARBON-3-pre-1": {
+  "verdict": "NEW",
+  "finding": {
+   "id": "CARBON-3-pre-1",
+   "severity": "P1",
+   "category": "bug",
+   "title": "Topic Notes renders worked-example stems (`w.q`) and step explanations (`st.m`) via `para()` instead of `KOS.content.rich()`, dumping raw fenced code blocks, pipe tables, and flattened lists across 159 worked examples",
+   "detail": "Batch 3 Pre-Hunt (`CC` & `CM`): Phase 1 (`neon/study-cleanup-1`, `770a5ed1`..`4e5cdff5`) converted curriculum worked examples across CS, Maths, and IT to Markdown fenced code blocks (`asm`, `csharp`, `sql`, `text`), pipe tables (`| ... |`), and bulleted/numbered lists. However, `js/core/content.js:441` (`renderBlocks(typeof w.q === \"string\" ? [w.q] : w.q)` -> `:353` `para(b)`) and `js/core/content.js:448` (`para(st.m)`) still render string stems and step bodies through `para()` (inline Markdown + `\\n -> <br>` only) rather than `KOS.content.rich()`. `smoke200` only rendered Flashcards, Quiz, and Exam tabs, missing Topic Notes completely. Across all 269 populated curriculum leaves (`1,781` worked examples), 159 worked examples render broken markup on Topic Notes: 93 in CS (78 with fenced code blocks rendered as literal backtick + `<code>asm<br>...</code>` + backtick with language tags printed inline and collapsed indentation, e.g. `compsci:4.7.3.5`, `4.4.1.1`; 4 with raw `| --- |` pipe tables, e.g. `4.3.2.1`; 15 with unparsed lists), 32 in Maths (26 with raw `| --- |` pipe tables, e.g. `maths:9.4`, `maths:S2.1`; 6 with lists), and 34 in IT (33 with lists, 1 multi-paragraph).",
+   "rootCause": "js/core/content.js:441 (`typeof w.q === \"string\"` routed through `renderBlocks([w.q])` -> `para(b)`) and js/core/content.js:448 (`para(st.m)` instead of `rich(st.m)`).",
+   "evidence": "Reproduced in Node (`batch3_content_hunt.mjs`) across all 305 leaves and rendered DOM on `#/ref/compsci:4.7.3.5` and `#/ref/maths:S2.1`: `KOS.content.renderNotes(KOS.content.get(\"compsci\", \"4.7.3.5\").notes)` produced literal backticks around `<code>asm<br>        LDR R1, #0...</code>` inside `.k-worked-step`, and `maths:S2.1` produced raw `| Speed ($v$ mph) | $2ext–10$ | ... | --- |` text instead of `<table>` / `<pre><code>`.",
+   "fix": "In `js/core/content.js:441`, render string `w.q` with `rich(w.q)` (keeping `renderBlocks(w.q)` when `Array.isArray(w.q)` for structured blocks), and in `js/core/content.js:448`, replace `para(st.m)` with `rich(st.m)`; extend `smoke200` to assert zero raw triple-backtick fences or unparsed pipe-table rows inside rendered Topic Notes.",
+   "effort": "S",
+   "devices": [
+    "mac",
+    "ipadl",
+    "ipad",
+    "iphone",
+    "split",
+    "slide"
+   ],
+   "accounts": [
+    "dense",
+    "sample",
+    "empty",
+    "copy"
+   ],
+   "phase1": "neon/study-cleanup-1 (770a5ed1..4e5cdff5)",
+   "regressionOf": null,
+   "invariants": [
+    "86",
+    "89"
+   ]
+  }
+ },
+ "CARBON-3-pre-2": {
+  "verdict": "NEW",
+  "finding": {
+   "id": "CARBON-3-pre-2",
+   "severity": "P2",
+   "category": "content",
+   "title": "Unescaped single-backslash LaTeX macros (`\\text`, `\\pm`, `\\le`) inside JS double-quoted strings corrupt 5 `maths:S2.1` worked examples (and 5 derived Exam Questions) plus 2 `maths:S2.3` items into `$2ext–10$`, `$pm$`, and `$r le$`",
+   "detail": "Batch 3 Pre-Hunt (`CM`): Raw-source scan of `js/data/content/*.js` caught 29 single-backslash LaTeX escapes inside non-raw JS double-quoted string literals introduced in `f7ee006b`: (1) `js/data/content/maths-stats-s2.js:105,136,167,179,208` contains 27 occurrences of `\\text{–}` inside double quotes across 5 `maths:S2.1` worked examples (`$2\\text{–}10$`, `$10\\text{–}15$`, `$0\\text{–}9$`, etc.), which JS parses as ASCII TAB (`\\t`) + `ext{–}`, rendering `$2ext–10$` in both Topic Notes and all 5 derived `examFromWorked` Exam Questions on `maths:S2.1`. (2) `js/data/content/maths-stats-s5.js:207` (`\"... critical values are $\\pm 0.3610$.\"` in `maths:S2.3` worked step) and `:228` (`\"For a 1-tail test at 5% with $n = 8$, the critical region is $r \\le -0.6215$.\"` in `maths:S2.3` quiz explanation) drop the single backslash in JS string parsing and render italic `$pm 0.3610$` and `$r le -0.6215$` with zero `.katex-error`, so `smoke200` did not catch them.",
+   "rootCause": "js/data/content/maths-stats-s2.js:105,136,167,179,208 (`\\text` written with one backslash in JS string literals -> TAB + `ext`) and js/data/content/maths-stats-s5.js:207,228 (`\\pm` -> `pm`, `\\le` -> `le`).",
+   "evidence": "Verified in raw JS source and runtime `KOS_CONTENT[\"maths:S2.1\"]` / `KOS_CONTENT[\"maths:S2.3\"]`: runtime strings contain `\"$2\\text{–}10$\"` === `\"$2\\u0009ext{–}10$\"`, `\"$pm 0.3610$\"`, and `\"$r le -0.6215$\"`, and KaTeX renders italic `e x t`, `p m`, and `l e` with 0 `.katex-error` nodes.",
+   "fix": "Double the backslashes (`\\\\text{–}`, `\\\\pm`, `\\\\le`) at `js/data/content/maths-stats-s2.js:105,136,167,179,208` and `js/data/content/maths-stats-s5.js:207,228`, and add a raw-source AST/regex check in `smoke200` flagging single-backslash LaTeX macros (`\\[a-zA-Z]+`) inside normal JS string literals.",
+   "effort": "S",
+   "devices": [
+    "mac",
+    "ipadl",
+    "ipad",
+    "iphone",
+    "split",
+    "slide"
+   ],
+   "accounts": [
+    "dense",
+    "sample",
+    "empty",
+    "copy"
+   ],
+   "phase1": "neon/study-cleanup-1 Maths Statistics pass (f7ee006b)",
+   "regressionOf": null,
+   "invariants": [
+    "86"
+   ]
+  }
+ },
+ "CARBON-3-pre-3": {
+  "verdict": "NEW",
+  "finding": {
+   "id": "CARBON-3-pre-3",
+   "severity": "P2",
+   "category": "bug",
+   "title": "Phase 1 `workedTotal(w.steps)` sums optional/alternative mark points (`\"(1)\"`, `\"or\"` branches) and incomplete step tariffs, printing contradictory `Total M marks` footers on 10 CS worked examples",
+   "detail": "Batch 3 Pre-Hunt (`CC`): Phase 1 (`content-maths#2`) added `workedTotal(w.steps)` (`js/core/content.js:223-243`, rendered at `:454`) to append a `Total N marks` footer to every multi-step worked example. However, `markSum` (`:228`) strips parentheses from AQA's optional/max-capped mark notation `\"(1)\"` via `/^\\(?(\\d+)\\)?/` and sums every step unconditionally, including mutually exclusive alternative steps (`\"Alternative...\"` / `\"or\"`). Across CS, 10 worked examples display a `Total M marks` footer that directly contradicts the `[N marks]` header in `w.src` on the very same card: 8 over-sum the maximum tariff (`compsci:4.1.1.9` ×2 `2 marks` -> `Total 3 marks`, `4.1.1.11` `2` -> `3`, `4.1.1.14` `2` -> `3`, `4.1.1.16` `2` -> `3`, `4.1.2.3` `2` -> `3`, `4.6.2.1` `3` -> `4`, `4.10.5` `2` -> `4`), and 2 cards in `compsci:4.7.3.5` (`js/data/content/cs-p2-47b.js:354-375`) omit step mark tags so `workedTotal` under-sums (`\"Count 1 to 10 into location 17\"` `4 marks` -> `Total 3 marks`; `\"Russian peasant multiplication\"` `7 marks` -> `Total 5 marks`).",
+   "rootCause": "js/core/content.js:223-243 (`workedTotal` / `markSum` sums bracketed `\"(1)\"` optional points and ignores `w.src`'s `[N marks]` cap) and js/data/content/cs-p2-47b.js:354-375 (missing `mk` points on 2 `compsci:4.7.3.5` worked examples).",
+   "evidence": "Reproduced in Node (`batch3_content_hunt.mjs`) by comparing `w.src` `/(\\d+)\\s*marks?/i` against rendered `.k-worked-total` across all 1,781 worked examples: 10 mismatches in CS (`4.1.1.9` ×2, `4.1.1.11`, `4.1.1.14`, `4.1.1.16`, `4.1.2.3`, `4.6.2.1`, `4.7.3.5` ×2, `4.10.5`).",
+   "fix": "Have `workedTotal` (`js/core/content.js:223-243`) exclude parenthesised `\"(n)\"` alternative/optional mark codes (or cap/derive the total from `w.marks` / `w.src` when explicitly stated, suppressing `.k-worked-total` when `w.src` already states `[N marks]` unless they match), and add the missing `mk` tags in `js/data/content/cs-p2-47b.js:354-375`.",
+   "effort": "S",
+   "devices": [
+    "mac",
+    "ipadl",
+    "ipad",
+    "iphone",
+    "split",
+    "slide"
+   ],
+   "accounts": [
+    "dense",
+    "sample",
+    "empty",
+    "copy"
+   ],
+   "phase1": "content-maths#2 (`workedTotal` in `js/core/content.js:223-243`) and `cs-p2-47b.js:354-375`",
+   "regressionOf": null,
+   "invariants": [
+    "86"
+   ]
+  }
+ },
+ "CARBON-3-pre-4": {
+  "verdict": "NEW",
+  "finding": {
+   "id": "CARBON-3-pre-4",
+   "severity": "P2",
+   "category": "ui",
+   "title": "With Money's `Hide amounts` enabled, Home's Goals view renders broken `\" of  · by <date>\"` copy and still draws the exact progress percentage on Money goal rings",
+   "detail": "Batch 3 Pre-Hunt (`HR`): Phase 1 1F (`e4b97462`) extracted `KOS.goalsUI.word` into boot-loaded `js/modules/goalwords.js:14-19`, where `if (isMoney(g)) return KOS.money && KOS.money.isHidden() ? \"\" : KOS.money.format(...)` returns an empty string `\"\"` instead of `KOS.money.formatShown(...)` (`\"••••\"`) when `Hide amounts` (`state.ui.moneyHidden`) is on. On Home's `Upcoming | Goals` card (`js/modules/home.js:941-950`, updated in `ee29bc6f` for `goals#4`), `:950` unconditionally concatenates `w(g, g._current) + \" of \" + w(g, g._target) + ...`, rendering literal `\" of  · by 31 Dec\"` with blank sides around `\"of\"`, while `:942` sets `ring.style.setProperty(\"--p\", Math.min(100, g._pct || 0) + \"%\")` without checking `KOS.money.isHidden()`, visually leaking the ratio on the conic progress ring. (The same empty-string return also produces `\"Went over on <date> ().\"` at `js/modules/goals.js:255` and trailing `\", \"` on repeating-goal strip `aria-label`s at `:302,304`.)",
+   "rootCause": "js/modules/goalwords.js:16 (`word()` returns `\"\"` when `KOS.money.isHidden()` is true) combined with js/modules/home.js:942,950 (unconditional `w(g, g._current) + \" of \" + w(g, g._target)` and unmasked `--p` ring percentage).",
+   "evidence": "Reproduced in Node on a seeded account with an active `money-income` goal (`target: 500`, `deadline: \"2026-12-31\"`) and `state.ui.homeUpcoming = \"goals\"`: with `KOS.money.setHidden(false)`, `[data-ui~=\"home.goal-row\"] .k-day-sub` rendered `\"£0.00 of £500.00 · by 31 Dec\"`; with `KOS.money.setHidden(true)`, it rendered `\" of  · by 31 Dec\"`.",
+   "fix": "Have `KOS.goalsUI.word` (`js/modules/goalwords.js:16`) return `KOS.money.formatShown(Math.round(v * 100))` (`\"••••\"`) when `KOS.money.isHidden()` is true (updating `js/modules/goals.js:263` which currently tests truthiness of `word(g, left)` to check `!KOS.money.isHidden()` directly), and set `--p` to `\"0%\"` on `home.js:942` when `KOS.goalsUI.isMoney(g) && KOS.money && KOS.money.isHidden()`.",
+   "effort": "S",
+   "devices": [
+    "mac",
+    "ipadl",
+    "ipad",
+    "iphone",
+    "split",
+    "slide"
+   ],
+   "accounts": [
+    "dense",
+    "sample",
+    "copy"
+   ],
+   "phase1": "goals#4 (ee29bc6f) and 1F goalwords.js split (e4b97462)",
+   "regressionOf": null,
+   "invariants": [
+    "5",
+    "53a"
+   ]
+  }
+ }
+}
