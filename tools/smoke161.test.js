@@ -209,16 +209,22 @@ step("E · Transactions › Imports, Source, Replace", async () => {
   const rows = $$('[data-ui="money.batch"]');
   eq(rows.length, 1, "each import a row");
   assert(/midata-comma\.csv/.test(text(rows[0])) && /25 Oct – 29 Oct · 4 rows/.test(text(rows[0])), "its file, days and rows");
-  /* an overlapping file offers to replace the import of the same days */
+  /* MG-61: a file over only SOME of its days (27–29 Oct of 25–29 Oct) names
+     the overlap and offers no Replace — replacing would lose the 25th */
   dlg = await openWith(fixture("santander-online-excel.csv"));
   dlg = await toPreview();
-  assert(/Covers the same days as midata-comma\.csv/.test(text($('[data-ui="money.import-overlap"]', dlg))), "the overlap is named");
+  assert(/Overlaps midata-comma\.csv/.test(text($('[data-ui="money.import-overlap"]', dlg))) && !$('[data-ui="money.import-replace-offer"]'), "a partial overlap is named, with no Replace (MG-61)");
+  K.ui.closeDialogs(); await app.settle();
+  /* a file over every one of its days offers to replace it */
+  dlg = await openWith(file("whole-october.csv", new TextEncoder().encode("Date,Description,Amount\n24/10/2026,CORNER SHOP,-2.20\n29/10/2026,HERON FOODS,-3.45\n30/10/2026,BUS FARE,-1.80\n")));
+  dlg = await toPreview();
+  assert(/Covers every day of midata-comma\.csv/.test(text($('[data-ui="money.import-overlap"]', dlg))), "the overlap is named, and this file covers it (MG-61)");
   $('[data-ui="money.import-replace-offer"]').click(); await app.settle();
   assert(/Replaces midata-comma\.csv/.test(text($('[data-ui="money.import-replacing"]'))), "Replace it");
   $$('[data-ui="money.import-dup"]').forEach((b) => b.click()); await app.settle();
   dlg = await doImport();
-  assert(/the earlier import replaced/.test(text(dlg)), "Done says so");
-  eq(M.imports().map((b) => b.file), ["santander-online-excel.csv"], "the old import is gone");
+  assert(/the earlier import's \d+ entr(y|ies) replaced/.test(text(dlg)), "Done says so");
+  eq(M.imports().map((b) => b.file), ["whole-october.csv"], "the old import is gone");
   K.ui.closeDialogs(); await app.settle();
   /* Undo… asks first */
   K.rerender(); await app.settle();
@@ -228,8 +234,8 @@ step("E · Transactions › Imports, Source, Replace", async () => {
   const confirm = $('[role="alertdialog"]');
   assert(confirm && /Undo this import\?/.test(text(confirm)), "Undo asks");
   $$("button", confirm).find((b) => /Undo import/.test(text(b))).click();
-  await until(() => M.imports().length === before - 1);
-  eq(M.imports().length, before - 1, "and undoes");
+  await until(() => M.imports().some((b) => b.file === "midata-comma.csv"));
+  eq([M.imports().length, M.imports().map((b) => b.file)], [before, ["midata-comma.csv"]], "and undoes: the import it replaced comes back (MG-61)");
 });
 
 step("F · Money settings › Rules", async () => {
