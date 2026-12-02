@@ -1,12 +1,14 @@
 ---
 name: project-branch-and-release-state
-description: "Which git branch is live, what is deployed — check git before trusting this; prod kos-qol-6 (main ca3f878c, 29 Nov); Phase 2 audit: Batches 1–2 done on audit/2026-12; Carbon P0 + rest wait for Thursday reset"
+description: "Which git branch is live, what is deployed — check git before trusting this; prod kos-qol-6 (main ca3f878c, 29 Nov); Phase 2 audit: Batches 1–2 done on audit/2026-12; 2 Dec: main merged into audit (9fa733c6); fix/2026-12-MG-61 + fix/2026-12-MG-90 await Carbon; Carbon pause reports not yet filed"
 metadata:
   node_type: memory
   type: project
   originSessionId: 2e2dc728-9366-4708-9ad8-6718d38edac2
   modified: 2026-11-17T21:04:49.853Z
 ---
+
+**2 Dec 2026: main (kos-qol-6) merged into audit/2026-12 (9fa733c6); docs/audit/2026-12/fixed.json + consolidate.py mark findings closed on main (Fixed column; on-branch status). fix/2026-12-MG-61 (d113bf5e+4bf52b97, from ca3f878c; 184/184): Replace only for a covering statement, only inside its days, Undo restores (media kv money.replaced.<batch>, device-local). fix/2026-12-MG-90 (9c6672fc, worktree ../KurenaiOS-mg90; 184/184): consent repair money-mg90-double-import + Money › Imports card; verified on the restored copy offline (194 removed, 199 kept). User's real account NOT touched — the repair runs when they press it after a deploy. Carbon's three pause reports (B2 verdicts, Sweep 2 + B3 pre-hunt, B4 pre-hunt) never arrived in the message — ask for them; see BATCH-3-PREP.md. Harness gotchas: pgrep -f run_smoke.mjs matches its own wait loop (wait on "passed in" in the log instead); slot 7's SW serves stale files across worktrees of the same sw VERSION (unregister + clear caches); the copy slot profile can be emptied — re-restore from ~/Downloads backup via audit-evidence/ (ignored) and delete the copy after.**
 
 **29 Nov 2026: RELEASED sw kos-qol-6 (main 548c81d7 + docs ca3f878c; immutable https://de7f005c.kurenai-os.pages.dev; branch release/kos-qol-6): Neon's neon/mock-study-polish-1 (quiz-extra lazy bundle, quiz score screen, New only filter, 172 Maths cards moved to exam questions, CS/Code card cleanup; keys verified vs 0c93408a: no shift) + fix/2026-12-small (incl. GO-28) + CARBON-1-3 (cloudmerge FACET_PATH: srs.* and code.cards.* merge whole by `last`) + CARBON-SWEEP2-5 (NEEDS.personaldeck ink-ui; Write→Think without KOS.inkPad). Gate 184 (smoke202 H). Left for Thursday: Carbon's P0 and other audit findings, filing Carbon's B2 verdicts, MG-90 real-data repair (user's go-ahead), Batch 3. Audit branch audit/2026-12 does not yet hold main's kos-qol-6 — merge main in before Batch 3.**
 
