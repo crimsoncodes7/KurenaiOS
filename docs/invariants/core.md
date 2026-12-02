@@ -43,7 +43,13 @@ Read this file before editing or testing anything in its domain.
    again after the first good cycle and after any cycle that brought a
    document in. A file the browser can no longer read rides a backup by its
    record alone and the checkpoint names it (`unreadable`); it never fails
-   the backup.
+   the backup. A CONSENT repair is offered where its data lives and runs
+   only from its own preview: `money-mg90-double-import`
+   (`js/modules/moneyrepair.js`, page-money) shows a card on Money ›
+   Imports while two record-less CSV imports hold the same statement (every
+   row of one partnered in the other by date, amount and kind), and its
+   danger confirm runs it with the previewed hash; a row a Confirm points
+   at stays, and a category given to a removed row moves to its twin.
 2. Gold gates only labs and simulations (one-time unlocks) and, since
    roadmap 5.14, UPLOADING a picture of your own ("Your own picture", per
    area or all; a picture set before keeps showing) — the profile banner

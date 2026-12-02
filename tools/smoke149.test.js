@@ -528,6 +528,50 @@ step("L · a statement row meets an entry you typed: \"Same as …\", and the Bo
   eq([!!(b2.imp && b2.imp.k), b2.adopt || null], [false, null], "undone: the typed entry is as you typed it");
 });
 
+step("N · MG-90: a statement imported twice before W4 is found, previewed and removed only with approval", async () => {
+  await wipe();
+  const R = K.moneyRepair, ID = R.ID;
+  assert(R && K.repairs, "the repair is registered with page-money");
+  const t0 = Date.parse("2026-10-31T15:45:00Z"), t1 = t0 + 60000;
+  const day = (i) => "2026-0" + (5 + (i % 5)) + "-" + String(1 + i).padStart(2, "0");
+  const A = [], B = [], D = [];
+  for (let i = 0; i < 12; i++) {
+    const kind = i % 4 === 0 ? "in" : "out", minor = 100 + i * 7;
+    A.push({ syncId: "ta" + i, date: day(i), minor, kind, cat: kind === "in" ? "other-in" : "other", payee: "", note: "BANK TEXT " + i, src: "csv", batch: "b-first", createdAt: t0, updatedAt: t0 });
+    B.push({ syncId: "tb" + i, date: day(i), minor, kind, cat: kind === "in" ? "other-in" : "other", payee: "Shop " + i, src: "csv", batch: "b-second", createdAt: t1, updatedAt: t1 });
+    D.push({ syncId: "td" + i, date: day(i), minor: 9000 + i, kind: "out", cat: "other", payee: "Elsewhere", src: "csv", batch: "b-other", createdAt: t0, updatedAt: t0 });
+  }
+  /* the second import holds one more (a same-day payment the first collapsed) */
+  B.push({ syncId: "tb12", date: day(3), minor: A[3].minor, kind: A[3].kind, cat: "other", payee: "Shop 3", src: "csv", batch: "b-second", createdAt: t1, updatedAt: t1 });
+  /* a first-import row you categorised later; and one a recurring payment's Confirm points at */
+  A[5].cat = "food"; A[5].updatedAt = t0 + 86400000;
+  const ph = phone();
+  A[7].rule = { id: ph.id, date: A[7].date };
+  await cb((c) => M.importAll({ tx: A.concat(B, D), del: [] }, c));
+  /* the card on Transactions › Imports */
+  K.show("money", "imports"); await app.settle();
+  for (let i = 0; i < 40 && !app.document.querySelector('[data-ui="money.repair-mg90"]'); i++) await app.settle();
+  const cardEl = app.document.querySelector('[data-ui="money.repair-mg90"]');
+  assert(cardEl && /11 entries were imported a second time/.test(cardEl.textContent), "Imports shows the repair, with its count: " + (cardEl ? cardEl.textContent : "none"));
+  const pv = await K.repairs.preview(ID);
+  eq([pv.needed, pv.summary.remove, pv.summary.held, pv.summary.carried, pv.summary.groups.map((g) => [g.batch, g.keep, g.kept])],
+    [true, 11, 1, 1, [["b-first", "b-second", 13]]], "the copy is the first import; one row stays (Confirm points at it); one category moves");
+  eq((await all()).length, 37, "the preview changed nothing");
+  const no = await K.repairs.run(ID, { approved: "not-the-hash" });
+  assert(!no.ok && (await all()).length === 37, "without the approved preview nothing changes");
+  const r = await K.repairs.run(ID, { approved: pv.hash });
+  assert(r.ok && r.checkpoint, "it ran after a verified checkpoint");
+  const left = await all();
+  eq([left.length, left.filter((t) => t.batch === "b-first").map((t) => t.syncId), left.filter((t) => t.batch === "b-second").length, left.filter((t) => t.batch === "b-other").length],
+    [26, ["ta7"], 13, 12], "the first import's copies went; the linked one, the second import and the unrelated one stay");
+  eq(left.find((t) => t.syncId === "tb5").cat, "food", "the category you gave the copy is on its twin");
+  eq((await K.repairs.preview(ID)).needed, false, "nothing left to do");
+  assert(K.store.state.repairs[ID], "a synced receipt, so no other device runs it");
+  eq((await cb((c) => M.exportAll(c))).del.length, 11, "each removal is a tombstone, so sync carries it");
+  K.show("money", "imports"); await app.settle(); await app.settle();
+  assert(!app.document.querySelector('[data-ui="money.repair-mg90"]'), "and the card is gone");
+});
+
 step("K · no Governor traffic, no session, no request, no error", async () => {
   const g = K.store.state.governor;
   eq(JSON.stringify({ xp: g.xp, gold: g.gold, hp: g.hp }), gov0, "Governor untouched");
