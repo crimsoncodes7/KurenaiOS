@@ -1,0 +1,14 @@
+{
+  "_": "Findings closed on main, read by harness/consolidate.py: {id: {status: fixed|partial, on, release, how}}. A finding still open has no row. An id whose finding is not filed yet (a Carbon report still to come) waits here and applies once it is.",
+  "GO-28": {"status": "fixed", "on": "ca3f878c", "release": "kos-qol-6", "how": "fix/2026-12-GO-28 42682ed6: every goal action resolves the live goal (liveId); smoke196 G4"},
+  "ST-47": {"status": "fixed", "on": "ca3f878c", "release": "kos-qol-6", "how": "fix/2026-12-small 893b8ffa: openCapture calls KOS.lazy.need(['page-errorlog'])"},
+  "AP-22": {"status": "fixed", "on": "ca3f878c", "release": "kos-qol-6", "how": "fix/2026-12-small 893b8ffa: KOS.lazy.ensure (absent) replaced by KOS.lazy.need"},
+  "EX-57": {"status": "partial", "on": "ca3f878c", "release": "kos-qol-6", "how": "the lazy half (the first press opens the sheet) fixed by 893b8ffa; still open: the exam Review's capture saves topicRef null and the paper title as topicTitle, with no a:<uid> in the deep link"},
+  "CARBON-1-1": {"status": "fixed", "on": "ca3f878c", "release": "kos-qol-6", "how": "fix/2026-12-small 893b8ffa: searchmore examsDomain reads KOS.exams.all()"},
+  "MI-91": {"status": "fixed", "on": "ca3f878c", "release": "kos-qol-6", "how": "fix/2026-12-small 893b8ffa: Save to Journal saves once, then only opens the Journal"},
+  "CARBON-1-3": {"status": "fixed", "on": "ca3f878c", "release": "kos-qol-6", "how": "51c2fcae: cloudmerge FACET_PATH merges state.srs[key] and state.code.cards[id] whole by the later review; smoke202 H"},
+  "CARBON-SWEEP2-5": {"status": "fixed", "on": "ca3f878c", "release": "kos-qol-6", "how": "51c2fcae: NEEDS.personaldeck = ink-ui; Write falls back to Think without KOS.inkPad; smoke202 H"},
+  "CARBON-3-pre-1": {"status": "fixed", "on": "ca3f878c", "release": "kos-qol-6", "how": "closed by kos-qol-6 per the user (29 Nov); confirm against Carbon's Batch 3 pre-hunt text when it is filed"},
+  "CARBON-3-pre-2": {"status": "fixed", "on": "ca3f878c", "release": "kos-qol-6", "how": "closed by kos-qol-6 per the user (29 Nov); confirm against Carbon's Batch 3 pre-hunt text when it is filed"},
+  "ST-56": {"status": "fixed", "on": "ca3f878c", "release": "kos-qol-6", "how": "Neon T2 d6227b56 + T8 fe819c69: a bare run draws no 'See your score →'; Enter / → press the run's own Next (smoke202 B, G)"}
+}

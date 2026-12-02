@@ -603,6 +603,12 @@
   "area": "exams-files-ink",
   "batch": 1,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "partial",
+   "on": "ca3f878c",
+   "release": "kos-qol-6",
+   "how": "the lazy half (the first press opens the sheet) fixed by 893b8ffa; still open: the exam Review's capture saves topicRef null and the paper title as topicTitle, with no a:<uid> in the deep link"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P2: two distinct bugs verified — (1) js/core/errorlog.js:166 calls non-existent KOS.lazy.ensure (shared with ST-47), dropping cold '+ Log error' taps on Handwritten and Exam Review; (2) js/modules/examreview.js:116-124 passes no topicRef and sets topicTitle to the paper title with deepLink missing `sub: 'a:' + e.uid`.",
@@ -987,6 +993,12 @@
   "area": "study-core",
   "batch": 1,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "ca3f878c",
+   "release": "kos-qol-6",
+   "how": "fix/2026-12-small 893b8ffa: openCapture calls KOS.lazy.need(['page-errorlog'])"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P2: js/core/errorlog.js:166 guards and calls `KOS.lazy.ensure(['page-errorlog'], openNow)`, which does not exist on KOS.lazy (`need` is the promise API), turning every openCapture tap before page-errorlog warms into a silent no-op (permanent under Save-Data until #/errorlog is visited).",
@@ -1082,6 +1094,12 @@
   "area": "study-core",
   "batch": 1,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "ca3f878c",
+   "release": "kos-qol-6",
+   "how": "Neon T2 d6227b56 + T8 fe819c69: a bare run draws no 'See your score →'; Enter / → press the run's own Next (smoke202 B, G)"
+  },
   "carbon": {
    "verdict": "RECLASSIFY",
    "severity": "P2",
@@ -2131,6 +2149,12 @@
   "area": "architecture-perf",
   "batch": 1,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "ca3f878c",
+   "release": "kos-qol-6",
+   "how": "fix/2026-12-small 893b8ffa: KOS.lazy.ensure (absent) replaced by KOS.lazy.need"
+  },
   "carbon": {
    "verdict": "REJECTED",
    "note": "Duplicate of ST-47 (and the lazy-load half of EX-57): identical defect, root cause, and 1-line fix at js/core/errorlog.js:166 (`KOS.lazy.ensure` -> `KOS.lazy.need`). AP's 168-callsite xref sweep is valuable negative verification that no other page-part caller has this bug, but it should not be double-counted as a separate remediation item."
@@ -2811,7 +2835,13 @@
   ],
   "area": "goals",
   "batch": 2,
-  "areaStatus": "complete"
+  "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "ca3f878c",
+   "release": "kos-qol-6",
+   "how": "fix/2026-12-GO-28 42682ed6: every goal action resolves the live goal (liveId); smoke196 G4"
+  }
  },
  {
   "id": "GO-29",
@@ -3589,7 +3619,13 @@
   "copyPass": true,
   "area": "mind",
   "batch": 2,
-  "areaStatus": "complete"
+  "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "ca3f878c",
+   "release": "kos-qol-6",
+   "how": "fix/2026-12-small 893b8ffa: Save to Journal saves once, then only opens the Journal"
+  }
  },
  {
   "id": "MI-23",
@@ -3967,7 +4003,13 @@
   ],
   "area": "carbon-1",
   "batch": 1,
-  "areaStatus": "complete"
+  "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "ca3f878c",
+   "release": "kos-qol-6",
+   "how": "fix/2026-12-small 893b8ffa: searchmore examsDomain reads KOS.exams.all()"
+  }
  },
  {
   "id": "CARBON-1-3",
@@ -4002,7 +4044,13 @@
   ],
   "area": "carbon-1",
   "batch": 1,
-  "areaStatus": "complete"
+  "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "ca3f878c",
+   "release": "kos-qol-6",
+   "how": "51c2fcae: cloudmerge FACET_PATH merges state.srs[key] and state.code.cards[id] whole by the later review; smoke202 H"
+  }
  },
  {
   "id": "CARBON-1-2",
