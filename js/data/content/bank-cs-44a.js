@@ -57,9 +57,7 @@ X("compsci:4.4.1.2", {
   flashcards: [
     ["Define the term algorithm.", "A sequence of unambiguous steps that can be followed to solve a problem or complete a task, and which terminates.", 8],
     ["What is a trace table?", "A table recording the values of every variable (and any output) after each statement or iteration, used to follow an algorithm by hand.", 9],
-    ["Trace this pseudocode — what is the final value of `t`?\n\n```pseudo\nt ← 0\nFOR i ← 1 TO 3\n  t ← t + i × i\nENDFOR\n```", "1 + 4 + 9 = 14.", 10],
     ["What does `Total ← Total × 16 + Value` inside a loop over hex digits compute?", "The denary value of a hexadecimal string, one digit at a time (Horner's method).", 11],
-    ["What is a sentinel value?", "A special input (e.g. −1) that signals the end of data and terminates a loop.", 12],
     ["Why might an algorithm keep looping after it has found its answer?", "The loop condition only checks the counter, not a Found/Done flag — an inefficiency examiners ask you to identify.", 13],
     ["Describe the purpose of `IF n MOD d = 0 THEN Prime ← FALSE` for d from 2 to n − 1.", "A primality test: any divisor found means n is not prime.", 14],
     ["What should you write in a trace table cell when a value does not change?", "Leave it blank (or repeat only if the scheme says 'I. repeated values').", 15]

@@ -114,12 +114,24 @@
       U().muted(q.written ? "✎ Written by KurenaiOS, not a board paper" : "Modelled on " + q.item.src),
       U().linkBtn("Topic ›", function () { KOS.show("ref", { subject: q.sid, ref: q.ref, tab: "exam" }); })]);
     var holder = el("div", { class: "k-topic-engine k-xq-engine", "data-ui": "exams.q-engine" });
-    content.appendChild(el("section", { class: "k-card k-xq-card", "data-ui": "exams.q-card", "data-q": q.qk }, [label, holder,
-      q.last ? U().muted("Last time " + q.last.got + "/" + q.last.max + (q.last.d ? " · " + U().pretty(q.last.d, { dow: false }) : "")) : null].filter(Boolean)));
+    var lastLine = U().muted(q.last ? "Last time " + q.last.got + "/" + q.last.max + (q.last.d ? " · " + U().pretty(q.last.d, { dow: false }) : "") : "");
+    if (!q.last) lastLine.hidden = true;
+    content.appendChild(el("section", { class: "k-card k-xq-card", "data-ui": "exams.q-card", "data-q": q.qk }, [label, holder, lastLine]));
     var item = Object.assign({}, q.item, { qk: q.qk.split(":").pop() });
     KOS.quiz.mountExam(holder, q.sid, q.ref, [item], { runKey: "xq:" + a.id + ":" + q.qk, onLog: function (r) {
+      var sc = r.got + "/" + r.max;
+      lastLine.textContent = "Last time " + sc + " · today";
+      lastLine.hidden = false;
+      if (!many) {
+        var pip = nav.querySelectorAll(".k-xq-pip")[at];
+        if (pip) {
+          pip.setAttribute("aria-label", "Question " + (at + 1) + ", last " + sc);
+          var sp = pip.querySelectorAll("span.k-mono")[0];
+          if (sp) sp.textContent = sc;
+          else pip.appendChild(el("span", { class: "k-mono", text: sc }));
+        }
+      }
       U().announce("Logged " + r.got + " of " + r.max + "." + (at < list.items.length - 1 ? " Question " + (at + 2) + " next." : " That's the set."));
-      setTimeout(function () { KOS.rerender(); }, 0);
     } });
   }
 

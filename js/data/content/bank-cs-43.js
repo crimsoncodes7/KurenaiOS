@@ -326,7 +326,6 @@ X("compsci:4.3.6.1", {
     ["Can Dijkstra's algorithm be used on directed graphs? Unweighted graphs?", "Yes to both (treat unweighted edges as weight 1).", 13],
     ["What restriction does Dijkstra's algorithm have?", "Edge weights must be non-negative.", 14],
     ["Which node is processed next at each step?", "The unvisited node with the smallest current distance (a priority queue).", 15],
-    ["What is a heuristic?", "A method of finding a solution that might not be the best, used to cut down the search space — e.g. A* preferring nodes nearer the goal.", 16],
     ["How does Dijkstra relate to BFS?", "BFS is the special case where all edges have equal weight; Dijkstra uses a priority queue instead of a plain queue.", 17]
   ],
   quiz: [

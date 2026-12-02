@@ -114,7 +114,7 @@
     quiz: [
       { q: "`var d = new Dictionary<string,int>(); d[\"x\"]++;` throws…", opts: ["NullReferenceException", "KeyNotFoundException", "IndexOutOfRangeException", "nothing"], ans: 1, why: "Reading a missing key." },
       { q: "An uncaught exception…", opts: ["is ignored", "ends the program", "returns 0", "prints a warning and continues"], ans: 1, why: "It stops the program." },
-      { q: "`int x = 5 / 0;` with a literal 0 gives…", opts: ["DivideByZeroException", "a compile error (CS0020)", "infinity", "0"], ans: 1, why: "The compiler sees a constant division by zero." }
+      { q: "`int x = 5 / 0;` with a literal 0 gives…", opts: ["DivideByZeroException", "a compile error", "infinity", "0"], ans: 1, why: "The compiler sees a constant division by zero." }
     ]
   });
   K.add({ tasks: {
@@ -398,7 +398,7 @@
       ["Why not `catch { }`?", "It hides every problem, including real bugs."]
     ],
     quiz: [
-      { q: "`catch (Exception)` then `catch (FormatException)` gives…", opts: ["it works", "CS0160", "the second always runs", "a runtime error"], ans: 1, why: "The second can never be reached." },
+      { q: "`catch (Exception)` then `catch (FormatException)` gives…", opts: ["it works", "a compile error: unreachable", "the second always runs", "a runtime error"], ans: 1, why: "The second can never be reached." },
       { q: "Best response to a file that might be missing, when you can check?", opts: ["catch every Exception", "File.Exists first", "an empty catch { }", "a finally block"], ans: 1, why: "Prevent the expected." },
       { q: "Which runs even if the try returns early?", opts: ["catch", "finally", "neither", "both"], ans: 1, why: "finally always runs." }
     ]
@@ -493,7 +493,7 @@
     ],
     quiz: [
       { q: "`Pop()` on an empty stack of your own should throw…", opts: ["ArgumentOutOfRangeException", "InvalidOperationException", "IndexOutOfRangeException", "nothing; return default"], ans: 1, why: "The object is in the wrong state." },
-      { q: "`throw new ArgumentException;` gives…", opts: ["an empty message", "CS1526", "a runtime error", "nothing"], ans: 1, why: "new needs ()." },
+      { q: "`throw new ArgumentException;` gives…", opts: ["an empty message", "a compile error", "a runtime error", "nothing"], ans: 1, why: "new needs ()." },
       { q: "When should a user typing \"abc\" for a number throw?", opts: ["always, so bad input stops the program", "never — TryParse it", "only inside a loop that asks again", "only when the program is a console app"], ans: 1, why: "Expected input problems are handled, not thrown." }
     ]
   });
@@ -962,7 +962,7 @@
     },
     flashcards: [
       ["What range does a `byte` hold?", "0 to 255 (8 bits)."],
-      ["`byte c = a + b;` with two bytes gives…", "CS0266: byte arithmetic is an int. Write `(byte)(a + b)`."],
+      ["`byte c = a + b;` with two bytes gives…", "A compile error: byte arithmetic promotes to int. Write `(byte)(a + b)`."],
       ["How many bytes does `BinaryWriter.Write(int)` write?", "4, least significant byte first (little-endian)."],
       ["What must a `BinaryReader` do to read a file back?", "Read the same types in the same order they were written."],
       ["Text to bytes?", "`Encoding.UTF8.GetBytes(s)`; back with `Encoding.UTF8.GetString(bytes)`."],

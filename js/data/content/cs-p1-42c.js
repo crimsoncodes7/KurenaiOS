@@ -305,7 +305,7 @@ C["compsci:4.2.5.1"] = {
     ["Two reasons a graph may not be a tree?", "It has a cycle; it is not connected (or it is directed).", 6],
     ["−1 in a Left/Right array?", "No child in that direction.", 7],
     ["What is the worst-case shape of a BST, and what does it do to search?", "A chain (sorted insertion order) — search becomes O(n).", 8],
-    ["Uses of rooted trees?", "BSTs, expression/syntax trees, file systems, Huffman coding, decision trees.", 9]
+    ["Name three common computer science uses of rooted trees.", "BSTs, expression/syntax trees, file systems, Huffman coding, decision trees.", 9]
   ],
   quiz: [
     { q: "Which is NOT required for a tree?", opts: ["a root", "connected", "undirected", "no cycles"], ans: 0, why: "Only ROOTED trees need one." },

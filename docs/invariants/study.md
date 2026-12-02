@@ -101,7 +101,11 @@ Read this file before editing or testing anything in its domain.
     and the log holds 1,000. Nothing changes until the preview's "Use these
     parameters"; the fit is `state.srsCfg.fit` (synced; its `w` merges
     whole, `ATOMIC_PREFIX`), applies from each card's next review, moves no
-    due date, and "Back to the defaults" undoes it. A card's memory is `s` (days until recall falls to 90%)
+    due date, and "Back to the defaults" undoes it. A card's schedule
+    (`state.srs[key]`, Code's `state.code.cards[id]`) merges WHOLE across
+    devices, as a Japanese facet and a Mind card do: changed on both, the
+    later review (`last`) wins every field, so one card never mixes two
+    devices' stability and due (CARBON-1-3, `cloudmerge.js` `FACET_PATH`). A card's memory is `s` (days until recall falls to 90%)
     and `d` (1–10); a review under a day after the last takes the
     short-term rule. The flashcard target retention is
     `state.srsCfg.retention` (synced, 0.80–0.95, default 0.90, set on Card

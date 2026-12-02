@@ -5,9 +5,11 @@ Moved out of `CLAUDE.md` on 17 November 2026 (W8, AP-20). The gate is
 holds in full. Add a new suite to this list and to the count and loop in
 `CLAUDE.md`.
 
-Gate: 183 / 183 suites (`""`, 2–156, 160–164 and 180–201).
+Gate: 184 / 184 suites (`""`, 2–156, 160–164 and 180–202).
 
 What the suites hold, newest first, as recorded at each release:
+
+202 (with its step H added in `kos-qol-6`: a card's schedule merges whole, CARBON-1-3, and the personal deck's Write needs the answer pad, CARBON-SWEEP2-5) is the Mock Study Polish & Content Quality branch (`neon/mock-study-polish-1`, user-authorised): `quiz-extra` lazy bundle split (`mountExam` & `_renderSummary` off boot, `< 5.15 MB` with zero misses); Quiz `"See your score →"` transitioning to a dedicated summary screen (score, %, best, missed-question breakdown with `+ Log mistake`, `Retry` / `Retry missed` / `Shuffle & retry` / `Review questions`, `replay` without double-logging, `bare` hiding `next`, and `mountExam` Shuffle stability); flashcard `.k-fc-modes`, `.k-held-line`, and `.k-fc-answer` token spacing; Topic Flashcards `"New only (N)"` filter (`KOS.view.memo`, `:new` `runKey`, auto-hide at 0); sub-part line breaks (`.k-subpart-br`), worked-example `rich()`, and `examFromWorked` newline preservation; 250 moved Maths cards, 29 LaTeX escape fixes in `maths:S2.1`/`S2.3`, and CS/IT/Code content cleanup with zero SRS key shifts; plus `Due › Questions back` keyboard advance, `Exams › Questions` in-place self-mark update, Topic `Exam questions` `onLog`, and multi-page Notes `[`/`]` paging.
 
 200 is the Study clean-up (`neon/study-cleanup-1`, user-authorised): flashcards, quizzes, exam prompts and mark schemes draw fenced code, tables and lists through `KOS.content.rich` instead of raw text; a wide trace table scrolls inside its own frame and drops below its code at five columns or more; an exam item derived from a worked example carries no lab and no Notes-only "Your turn"; and the 504 duplicate cards, quiz items and exam items removed across every subject and space leave every remaining item on its old schedule key (invariants 87, 111c).
 

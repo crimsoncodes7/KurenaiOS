@@ -11,28 +11,28 @@
       "surface": "home",
       "hooks": "ui.tab",
       "from": "^Review$",
-      "to": "Review 179",
-      "why": "Design turn 40 + Study cleanup Batches 2-8: Up next's Review tab counts every queue it splits, so after cross-subject deduplication the seeded account's tab reads Review 179."
+      "to": "Review 176",
+      "why": "Design turn 40 + Study cleanup Batches 2-8 + T6/T7: Up next's Review tab counts every queue it splits, so after T6/T7 card moves/removals the seeded account's tab reads Review 176."
     },
     {
       "surface": "home",
       "hooks": "home.fact",
       "from": "^198 cards due$",
-      "to": "179 cards due",
-      "why": "W6 (CC-07) + Study cleanup Batches 2-8: duplicate flashcards were removed across subjects, so the seeded account's due flashcards fall from 198 to 179 (154 -> 143 overdue)."
+      "to": "176 cards due",
+      "why": "W6 (CC-07) + Study cleanup Batches 2-8 + T6/T7: after T6/T7 card moves/removals, the seeded account's due flashcards fall from 179 to 176 (143 -> 141 overdue)."
     },
     {
       "surface": "home",
       "hooks": "habit.tick",
       "from": "^Open: Clear 198 due flashcards \\(154 overdue\\)$",
-      "to": "Open: Clear 179 due flashcards (143 overdue)",
-      "why": "W6 (CC-07) + Study cleanup Batches 2-8: duplicate flashcards were removed across subjects, so the seeded account's due flashcards fall from 198 to 179 (154 -> 143 overdue)."
+      "to": "Open: Clear 176 due flashcards (141 overdue)",
+      "why": "W6 (CC-07) + Study cleanup Batches 2-8 + T6/T7: after T6/T7 card moves/removals, the seeded account's due flashcards fall from 179 to 176 (143 -> 141 overdue)."
     },
     {
       "hooks": "shell.rail-item",
       "from": "^学Study198$",
-      "to": "学Study179",
-      "why": "W6 (CC-07) + Study cleanup Batches 2-8: duplicate flashcards were removed across subjects, so the seeded account's due flashcards fall from 198 to 179 (154 -> 143 overdue)."
+      "to": "学Study176",
+      "why": "W6 (CC-07) + Study cleanup Batches 2-8 + T6/T7: after T6/T7 card moves/removals, the seeded account's due flashcards fall from 179 to 176 (143 -> 141 overdue)."
     },
     {
       "surface": "home",

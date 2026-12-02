@@ -20,11 +20,16 @@ const { boot } = require("./lib/app-harness.js");
 
 const VERB = /^(Find|Solve|Show|Prove|Integrate|Differentiate|Calculate|Evaluate|Work out|Expand|Factorise|Simplify|Determine)\b/i;
 const STEP = /=|\\Rightarrow|\\implies|;|\bthen\b|\bso\b/g;
+/* Additional multi-step / pen-and-paper / calculator / sketching Maths cards
+   identified by the T6 active-recall audit that fall outside the narrow
+   VERB + steps >= 3 heuristic above. */
+const EXTRA_MOVE = {"maths:1.1":[8,11],"maths:2.3":[8,9,10,13,18,19],"maths:2.5":[2,13,15,17],"maths:2.6":[2,13],"maths:2.7":[4,12,13,17,18],"maths:2.8":[12,15],"maths:2.10":[10,12,16],"maths:2.11":[12],"maths:3.1":[7,9],"maths:3.2":[13,19,21],"maths:3.3":[9,19],"maths:3.4":[9,10],"maths:4.1":[20,27,28],"maths:4.2":[10,11],"maths:4.3":[12],"maths:4.4":[9,15],"maths:4.5":[12,15,17],"maths:5.1":[12],"maths:5.6":[10],"maths:5.7":[9,12,13,16],"maths:6.1":[3,8,9,101],"maths:6.3":[5],"maths:6.4":[2,3],"maths:6.6":[8,9],"maths:6.7":[9,12,14,15,16],"maths:7.1":[14],"maths:7.3":[9,10,15],"maths:7.4":[17,19],"maths:7.5":[4,11,12,16],"maths:8.1":[7,10,11,101,102],"maths:8.2":[7,9,11,15,18],"maths:8.3":[5,6,10,11,12,13,14,16],"maths:8.4":[4],"maths:8.5":[4,10,12,14,15,16],"maths:8.6":[7,8,9,10,101],"maths:8.8":[1],"maths:9.2":[8],"maths:9.4":[5,8,13,15],"maths:9.5":[11],"maths:10.1":[7],"maths:10.4":[6,7,9,11],"maths:M7.1":[13],"maths:M7.2":[13],"maths:M7.4":[12,15,18],"maths:M7.5":[15],"maths:M8.1":[13,14],"maths:M8.2":[16],"maths:M8.4":[12,15,17,18],"maths:M8.5":[10,14,15],"maths:M8.6":[9,13,16],"maths:M9.1":[14,16],"maths:S3.1":[8,18],"maths:S3.2":[14,16],"maths:S3.3":[10,14],"maths:S4.1":[18,19,24],"maths:S4.2":[14,15,16,17,19,20],"maths:S4.3":[6],"maths:S5.1":[6,7,8,21],"maths:S5.2":[6,7,8,9,10,12,13,14,15,16,17],"maths:S5.3":[11,12,14]};
 const app = await boot({ clock: "2026-11-16T10:00:00" });
 const C = app.window.KOS_CONTENT;
 const was = app.window.KOS_MOVED_CARDS || {};
 const out = {};
 Object.keys(was).forEach((t) => { out[t] = was[t].slice(); });
+Object.keys(EXTRA_MOVE).forEach((t) => { (out[t] = out[t] || []).push(...EXTRA_MOVE[t]); });
 for (const key of Object.keys(C).filter((k) => k.startsWith("maths:")).sort()) {
   (C[key].flashcards || []).forEach((c, i) => {
     const pos = c[2] == null ? i : c[2];

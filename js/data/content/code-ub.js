@@ -153,12 +153,12 @@
       ["Build in the Release configuration?", "`dotnet build -c Release`."],
       ["Pass the arguments `a b` to your program?", "`dotnet run -- a b`."],
       ["What are `bin/` and `obj/`?", "Build output: never edited, never committed."],
-      ["MSB1003 means…", "There is no project or solution in the current folder."],
+      ["What does `dotnet run` need in the current folder (or via `--project`)?", "A `.csproj` or `.sln` file — otherwise MSBuild stops because there is no project to build."],
       ["Run a single .cs file with no project?", "`dotnet run file.cs` (.NET 10)."]
     ],
     quiz: [
       { q: "`dotnet run` in a folder with a project…", opts: ["builds if needed, then runs it", "only runs the last build it finds", "only builds; run it with dotnet exec", "creates a project, then runs it"], ans: 0, why: "It builds first when anything changed." },
-      { q: "`Program.cs(3,19): error CS0103` points at…", opts: ["line 3, column 19 of Program.cs", "line 19, column 3 of Program.cs", "the 3rd error of 19 in Program.cs", "a runtime crash on line 3"], ans: 0, why: "File(line,column)." },
+      { q: "`Program.cs(3,19): error ...` points at…", opts: ["line 3, column 19 of Program.cs", "line 19, column 3 of Program.cs", "the 3rd error of 19 in Program.cs", "a runtime crash on line 3"], ans: 0, why: "File(line,column)." },
       { q: "Which belongs in Git?", opts: ["Grades.csproj", "bin/Debug/", "obj/", "all of them"], ans: 0, why: "The project file is source; bin and obj are rebuilt." }
     ]
   });
@@ -215,12 +215,12 @@
       ["Let App use the library Lib?", "`dotnet add App reference Lib`."],
       ["Add version 3.0.10 of Humanizer.Core to Lib?", "`dotnet add Lib package Humanizer.Core --version 3.0.10`."],
       ["Why can't the library reference the app back?", "References are one way; a cycle will not build."],
-      ["NU1101 means…", "No package with that id was found (often a typo)."],
+      ["What does `dotnet add package` report if a package ID has a typo or does not exist on NuGet?", "That no packages exist with that ID in the configured NuGet sources."],
       ["Which members can another project use?", "`public` ones."]
     ],
     quiz: [
       { q: "A solution file holds…", opts: ["the list of projects", "the code", "the packages", "the build output"], ans: 0, why: "Projects hold everything else." },
-      { q: "The app uses `Greeter.Greetings` but says CS0246. Most likely…", opts: ["`using Greeter;` is missing", "the package is too new", "the SDK is too old", "bin/ was deleted"], ans: 0, why: "The type lives in the library's namespace." },
+      { q: "The app uses `Greeter.Greetings` but the compiler says the type is not found. Most likely…", opts: ["`using Greeter;` is missing", "the package is too new", "the SDK is too old", "bin/ was deleted"], ans: 0, why: "The type lives in the library's namespace." },
       { q: "Why give a package an exact version?", opts: ["so every machine builds the same thing", "it restores faster than a version range", "NuGet refuses a package without one", "so dotnet can skip restore on each build"], ans: 0, why: "A new version can change or break the build." }
     ]
   });

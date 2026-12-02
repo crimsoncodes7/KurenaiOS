@@ -415,7 +415,7 @@
     quiz: [
       { q: "`Student.Created` is reached through…", opts: ["an object", "the class name", "this", "a namespace"], ans: 1, why: "Static members are reached through the type." },
       { q: "Which should be static?", opts: ["a student's name, set per student", "the pass mark for every student", "an account's balance, which changes", "a lamp's on/off switch for each lamp"], ans: 1, why: "It is the same for every object." },
-      { q: "`new Grades()` for a static class gives…", opts: ["an object", "CS0712", "null", "a warning"], ans: 1, why: "A static class cannot be created." }
+      { q: "`new Grades()` for a static class gives…", opts: ["an object", "a compile error", "a null value", "a warning"], ans: 1, why: "A static class cannot be created." }
     ]
   });
   K.add({ tasks: {
@@ -508,14 +508,14 @@
       ["What is a namespace?", "A name that groups types, so School.Student and Game.Student can both exist."],
       ["What does `using X;` do?", "Lets the file use X's types by their short names."],
       ["The order of a file with top-level statements?", "usings, then statements, then types and namespaces."],
-      ["CS0104 means…", "Two usings offer the same type name — ambiguous."],
+      ["What happens when two `using` directives both define a type with the same name?", "Ambiguous reference — qualify it with its namespace or add a `using` alias."],
       ["Rider convention for a class file?", "One type per file, named after it, file-scoped namespace following the folder."],
       ["A class with no access modifier is…", "internal — visible inside its own project."]
     ],
     quiz: [
       { q: "Where must a class go in a file with top-level statements?", opts: ["first", "after the statements", "anywhere", "in another file only"], ans: 1, why: "CS8803 otherwise." },
       { q: "`Kurenai.School.Student` is…", opts: ["a method", "a full type name", "a folder path only", "an error"], ans: 1, why: "Namespace path plus the type." },
-      { q: "Two usings both contain Logger. You write `new Logger()`…", opts: ["the first wins", "CS0104 ambiguous", "the last wins", "a warning"], ans: 1, why: "The compiler will not guess." }
+      { q: "Two usings both contain Logger. You write `new Logger()`…", opts: ["the first wins", "a compile error", "the last wins", "a warning"], ans: 1, why: "The compiler will not guess." }
     ]
   });
   K.add({ tasks: {
@@ -704,14 +704,14 @@
     },
     flashcards: [
       ["`string` vs `string?` with nullable on?", "string: never null. string?: may be null."],
-      ["What does CS8602 warn about?", "Using a member of something that may be null."],
-      ["What does CS8618 warn about?", "A non-nullable field or property not set by the end of the constructor."],
+      ["What does the nullable compiler warning flag when you dereference a `T?` without checking?", "Using a member of something that may be null (risk of `NullReferenceException`)."],
+      ["What must happen to every non-nullable field or property by the end of a constructor?", "It must be given a non-null value (or marked `required`)."],
       ["Do nullable warnings stop the program compiling?", "No — they are warnings; treat them as bugs found early."],
       ["What is flow analysis?", "The compiler follows checks like `if (x != null)` and knows x is not null after them."],
       ["Why `Console.ReadLine() ?? \"\"`?", "ReadLine returns string?: null at the end of input."]
     ],
     quiz: [
-      { q: "`string? s = null; Console.WriteLine(s.Length);` gives…", opts: ["a compile error, CS8602, and no program", "a CS8602 warning, then NullReferenceException", "a CS8602 warning, then it prints 0", "no warning, then NullReferenceException"], ans: 1, why: "A warning at compile time, a crash at run time." },
+      { q: "`string? s = null; Console.WriteLine(s.Length);` gives…", opts: ["a compile error and no program", "a nullable warning, then NullReferenceException", "a nullable warning, then it prints 0", "no warning, then NullReferenceException"], ans: 1, why: "A warning at compile time, a crash at run time." },
       { q: "Which is the right type for \"a middle name that may not exist\"?", opts: ["string", "string?", "string!", "object"], ans: 1, why: "Null means something here." },
       { q: "After `if (x != null)`, inside the branch x is…", opts: ["still maybe null", "known not null", "an int", "copied"], ans: 1, why: "Flow analysis." }
     ]
@@ -910,7 +910,7 @@
     ],
     quiz: [
       { q: "`enum S { A, B, C }` — `(int)S.C` is…", opts: ["1", "2", "3", "C"], ans: 1, why: "A is 0." },
-      { q: "`Status s = 2;` gives…", opts: ["Shipped", "CS0266", "0", "a warning"], ans: 1, why: "An int needs an explicit cast to an enum." },
+      { q: "`Status s = 2;` gives…", opts: ["Shipped", "a compile error", "0", "a warning only"], ans: 1, why: "An int needs an explicit cast to an enum." },
       { q: "With [Flags] Read=1, Write=2: `(Read | Write).ToString()` is…", opts: ["3", "\"Read, Write\"", "\"Read | Write\"", "\"ReadWrite\""], ans: 1, why: "[Flags] prints the set names." }
     ]
   });

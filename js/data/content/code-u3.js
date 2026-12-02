@@ -114,7 +114,7 @@
       { q: "How many lines does `A(); A();` print if `void A() => Console.WriteLine(\"x\");`?", opts: ["0", "1", "2", "an error"], ans: 2, why: "Each call runs the body once." },
       { q: "Which line calls the method?", opts: ["void Show()", "Show;", "Show();", "Show() => …"], ans: 2, why: "A call is the name with brackets and a semicolon." },
       { q: "A good method name?", opts: ["DoStuff", "MenuThing", "PrintMenu", "m"], ans: 2, why: "A PascalCase verb phrase that says the job." },
-      { q: "`banner();` when only `Banner` exists gives…", opts: ["CS0103", "nothing", "a warning", "Banner's output"], ans: 0, why: "Names are case-sensitive, so banner does not exist." }
+      { q: "`banner();` when only `Banner` exists gives…", opts: ["a compile error", "nothing", "a warning", "Banner's output"], ans: 0, why: "Names are case-sensitive, so banner does not exist." }
     ]
   });
   K.add({ tasks: {
@@ -206,7 +206,7 @@
       ["Parameter or argument: `n` in `int Square(int n)`?", "Parameter — the variable in the declaration."],
       ["Parameter or argument: `4` in `Square(4)`?", "Argument — the value passed in a call."],
       ["What does `return` do?", "Ends the method and hands its value back to the caller."],
-      ["What is CS0161?", "Not all code paths return a value: some path ends without a return."],
+      ["What must every execution path of a non-void method do?", "Return a value of the declared return type (or throw an exception)."],
       ["Does changing a parameter change the caller's variable?", "No — arguments are copied in (unless ref, 3.5)."],
       ["Why return a value rather than print it?", "The caller can use it — store, compare, print or pass it on."]
     ],
@@ -214,7 +214,7 @@
       { q: "`int F(int x) => x + 1;` — what is `F(F(1))`?", opts: ["2", "3", "4", "an error"], ans: 1, why: "F(1) = 2; F(2) = 3." },
       { q: "Which can be printed with Console.WriteLine?", opts: ["a void method's call", "an int method's call", "neither", "both"], ans: 1, why: "A void method has no value to print." },
       { q: "`double Avg(int a, int b) => (a + b) / 2;` — Avg(1, 2)?", opts: ["1.5", "1", "2", "an error"], ans: 1, why: "The division is between ints." },
-      { q: "A method returns only inside an if. The compiler says…", opts: ["CS0161", "CS0103", "nothing", "CS0029"], ans: 0, why: "The other path has no return." }
+      { q: "A method returns only inside an if. The compiler says…", opts: ["missing return on some path", "unknown variable name", "nothing — compiles fine", "type mismatch on return"], ans: 0, why: "The other path has no return." }
     ]
   });
   K.add({ tasks: {
@@ -307,13 +307,13 @@
       ["What is a variable's scope?", "The block it is declared in, from the declaration to the closing brace.", 0],
       ["Why does a method's local start fresh on every call?", "Each call gets a new stack frame; the old one is discarded on return.", 2],
       ["What does `static` on a local method forbid?", "Using the program's variables: it may use only its parameters and its own locals.", 3],
-      ["What is CS0136?", "Declaring a name inside a block where that name is already in use.", 4],
+      ["Can an inner block redeclare a variable name already in an enclosing local scope?", "No — C# forbids shadowing an enclosing local or parameter name.", 4],
       ["Local vs global (AQA)?", "Local: declared in a subroutine, lives for one call. Global: visible to the whole program.", 5]
     ],
     quiz: [
-      { q: "Two `for (int i …)` loops one after the other…", opts: ["compile fine", "give CS0136", "share one i", "give CS0103"], ans: 0, why: "Each loop's i is scoped to that loop." },
+      { q: "Two `for (int i …)` loops one after the other…", opts: ["compile fine", "collide in scope", "share one i", "fail to compile"], ans: 0, why: "Each loop's i is scoped to that loop." },
       { q: "A method declares `int c = 0; c++;` and prints c. Called 3 times, it prints…", opts: ["1 2 3", "1 1 1", "0 0 0", "3"], ans: 1, why: "A local is created again each call." },
-      { q: "`static int F() => total;` where total is a program variable…", opts: ["works", "CS8421", "CS0161", "prints 0"], ans: 1, why: "A static local method cannot use outside variables." },
+      { q: "`static int F() => total;` where total is a program variable…", opts: ["works", "a compile error", "a warning only", "prints 0"], ans: 1, why: "A static local method cannot use outside variables." },
       { q: "The smallest scope that works is good because…", opts: ["it makes the program run faster", "fewer places can change the variable", "it saves memory, which is its only gain", "the compiler requires the smallest scope"], ans: 1, why: "Less code can touch it, so it is easier to reason about." }
     ]
   });
@@ -404,11 +404,11 @@
     },
     flashcards: [
       ["What is an optional parameter?", "One with a default value, `int n = 10`, which a call may leave out."],
-      ["Where must optional parameters go?", "After all the required ones (otherwise CS1737)."],
+      ["Where must optional parameters go?", "After all the required ones."],
       ["What does a named argument look like?", "`Line(n: 3)` — the parameter's name, a colon, the value."],
       ["What is an overload?", "Another method with the same name and a different parameter list."],
       ["Can two overloads differ only in return type?", "No — the parameters must differ."],
-      ["Why can't top-level local methods be overloaded?", "Local methods share one scope of names; overloads live in a class (CS0128)."]
+      ["Why can't top-level local methods be overloaded?", "Local methods share one scope of names; overloads live in a class."]
     ],
     quiz: [
       { q: "`void P(int a, int b = 5)` — which call is valid?", opts: ["P()", "P(1)", "P(b: 2)", "P(1, 2, 3)"], ans: 1, why: "a is required; b may be left out." },
@@ -505,11 +505,11 @@
       ["Where is the keyword written?", "In the declaration and at every call."],
       ["What does `out _` do?", "Discards that result."],
       ["What does `int.TryParse(s, out int n)` return?", "true and the number in n if s is a whole number; false and 0 otherwise."],
-      ["What is CS0177?", "An out parameter was not assigned before the method returned."],
+      ["What must a method do to every `out` parameter before returning?", "Assign a value to it on every execution path."],
       ["When is `out` worth it?", "Two results, or the Try- pattern; for one result, return it."]
     ],
     quiz: [
-      { q: "`void F(ref int x)` is called as `F(n)`. Result?", opts: ["works", "CS1620", "n unchanged", "CS0177"], ans: 1, why: "The call needs ref too." },
+      { q: "`void F(ref int x)` is called as `F(n)`. Result?", opts: ["works", "compile error: missing ref", "n unchanged", "compile error: unassigned"], ans: 1, why: "The call needs ref too." },
       { q: "Which can be passed uninitialised?", opts: ["a ref argument", "an out argument", "both", "neither"], ans: 1, why: "out promises the method assigns it." },
       { q: "`int.TryParse(\"7\", out int n)` — n is…", opts: ["\"7\"", "7", "0", "true"], ans: 1, why: "It parsed." },
       { q: "A method that returns one value should…", opts: ["use out", "use ref", "use return", "print it"], ans: 2, why: "return is the clearest for one result." }
@@ -597,7 +597,7 @@
       ["Bad user input: throw or re-ask?", "Re-ask or report — the user can fix it."],
       ["A bad argument from code: throw or re-ask?", "Throw — the programmer has to fix the call."],
       ["Which exception for a value outside a range?", "`ArgumentOutOfRangeException`."],
-      ["Why does `if (a) return; if (!a) return;` give CS0161?", "The compiler does not reason that the two conditions cover everything; end with a plain return."],
+      ["Why does `if (a) return; if (!a) return;` fail definite-return analysis in C#?", "The compiler does not reason that the two conditions cover everything; end with a plain return."],
       ["What does `nameof(age)` give?", "The text \"age\" — the parameter's name, kept right if it is renamed."]
     ],
     quiz: [

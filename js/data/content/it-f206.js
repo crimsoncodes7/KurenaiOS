@@ -1951,7 +1951,7 @@ C["it:F206.4.1"] = {
   ],
   flashcards: [
     ["Name the four content formats in the F206 spec.", "Imagery, video, audio and text."],
-    ["What does the spec say is NOT included in this topic?", "Publishing on social media and finished content — you produce prototypes, not polished published assets."],
+    ["For social-media/marketing planning (F206.4.1), what does the spec say is NOT included?", "Publishing on social media and finished content — you produce prototypes, not polished published assets."],
     ["Why does imagery connect with audiences?", "It is processed almost instantly, stops the scroll, conveys mood and quality without being read, and crosses language barriers."],
     ["Give two strengths and two weaknesses of video content.", "Strengths: it holds attention longest and shows rather than tells, building trust. Weaknesses: it is the costliest and slowest to make, and needs subtitles as most social video plays muted."],
     ["Which channels suit video content?", "TikTok, Instagram Reels, YouTube, Facebook, short native video on LinkedIn, plus landing pages and email as a linked thumbnail."],

@@ -363,8 +363,21 @@
     function next() {
       foot.innerHTML = "";
       foot.appendChild(el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", "data-ui": "review.q-next",
+        "aria-keyshortcuts": "Enter", title: "Enter",
         text: at < list.length - 1 ? "Next question →" : "Finish", onclick: function () { at++; show(); } }));
     }
+    var onKey = function (e) {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.key !== "Enter" && e.key !== "ArrowRight") return;
+      var t = e.target;
+      if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(t.tagName || ""))) return;
+      if (document.querySelector(".k-dialog, [role='dialog']")) return;
+      var btn = foot.querySelector("[data-ui~='review.q-next']");
+      if (!btn) return;
+      e.preventDefault();
+      btn.click();
+    };
+    if (KOS.view && KOS.view.listen) KOS.view.listen(holder, document, "keydown", onKey);
     function show() {
       head.innerHTML = ""; holder.innerHTML = ""; foot.innerHTML = "";
       if (at >= list.length) {
@@ -385,6 +398,10 @@
           QS.answer(q.key, { kind: "quiz", ok: correct === 1, back: true });
           next();
         } });
+      } else if (KOS.lazy && KOS.lazy.ready && !KOS.lazy.ready("quiz-extra")) {
+        KOS.lazy.need(["quiz-extra"]).then(function () {
+          if (holder.isConnected) KOS.quiz.mountExam(holder, h.sid, h.ref, [item], { back: true, onLog: next });
+        });
       } else {
         KOS.quiz.mountExam(holder, h.sid, h.ref, [item], { back: true, onLog: next });
       }

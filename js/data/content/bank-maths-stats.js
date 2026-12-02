@@ -497,9 +497,7 @@ X("maths:S4.2", {
     ["Female heights $N(162, 6.5^2)$: 90th percentile?", "$162 + 1.2816 \\times 6.5 = 170.3$ cm.", 19],
     ["For $H \\sim N(162, 6.5^2)$, find $P(H > 170 \\mid H > 165)$.", "$\\dfrac{P(Z > 1.231)}{P(Z > 0.4615)} = \\dfrac{0.1092}{0.3222} = 0.339$.", 20],
     ["Expected number out of 500 rods with $P(\\text{reject}) = 0.1$?", "50.", 23],
-    ["Parameters of the approximation to $B(200, 0.3)$?", "$N(60, 42)$: $\\mu = np = 60$, $\\sigma^2 = np(1-p) = 42$.", "maths:S4.3:10"],
-    ["Continuity correction for $P(65 \\le X \\le 70)$?", "$P(64.5 < Y < 70.5)$.", "maths:S4.3:13"],
-    ["$P(X \\ge 70)$ for $B(200, 0.3)$ via the approximation?", "$P\\left(Z > \\dfrac{69.5 - 60}{\\sqrt{42}}\\right) = P(Z > 1.466) = 0.0713$.", "maths:S4.3:14"]
+    ["Continuity correction for $P(65 \\le X \\le 70)$?", "$P(64.5 < Y < 70.5)$.", "maths:S4.3:13"]
   ],
   quiz: [
     { q: "$X \\sim N(50, 5^2)$: $P(X < 60) =$", opts: ["0.9772", "0.8413", "0.5", "0.0228"], ans: 0, why: "$z = 2$." },

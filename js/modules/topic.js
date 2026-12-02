@@ -692,14 +692,14 @@
             /* one calm way through a note: previous / the named page /
                next, and where you are in the whole */
             var stepPrev = el("button", { type: "button", class: "k-iconbtn k-iconbtn--sm", "data-ui": "topic.reader-step",
-              "aria-label": "Previous note page", text: "‹", onclick: function () { showPage(cur - 1, true); } });
+              "aria-label": "Previous note page", "aria-keyshortcuts": "[", title: "Previous page ([)", text: "‹", onclick: function () { showPage(cur - 1, true); } });
             var pageSelect = el("select", { class: "k-topic-page-select", "data-ui": "topic.reader-page-select", "aria-label": "Choose note page",
               onchange: function () { showPage(Number(pageSelect.value), true); } });
             pages.forEach(function (pg, i) {
               pageSelect.appendChild(el("option", { value: String(i), text: "Page " + (i + 1) + " of " + pages.length + " — " + pg.title }));
             });
             var stepNext = el("button", { type: "button", class: "k-iconbtn k-iconbtn--sm", "data-ui": "topic.reader-step",
-              "aria-label": "Next note page", text: "›", onclick: function () { showPage(cur + 1, true); } });
+              "aria-label": "Next note page", "aria-keyshortcuts": "]", title: "Next page (])", text: "›", onclick: function () { showPage(cur + 1, true); } });
             var dots = el("span", { class: "k-topic-dots", "aria-hidden": "true" }, pages.map(function () { return el("span"); }));
             var foot = el("nav", { class: "k-note-foot", "data-ui": "topic.note-foot", "aria-label": "Note pages" });
             pagerSlot.appendChild(el("div", { class: "k-topic-reader", "data-ui": "topic.pager" }, [
@@ -730,6 +730,17 @@
             panel.appendChild(article);
             panel.appendChild(foot);
             showPage(cur);
+            if (KOS.view && KOS.view.listen) {
+              KOS.view.listen(article, document, "keydown", function (e) {
+                if (e.metaKey || e.ctrlKey || e.altKey) return;
+                if (e.key !== "[" && e.key !== "]") return;
+                var t = e.target;
+                if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName || ""))) return;
+                if (document.querySelector(".k-dialog, [role='dialog']")) return;
+                if (e.key === "[" && cur > 0) { e.preventDefault(); showPage(cur - 1, true); }
+                else if (e.key === "]" && cur < pages.length - 1) { e.preventDefault(); showPage(cur + 1, true); }
+              });
+            }
           } else {
             noteMemo.n = 0;
             article.innerHTML = KOS.content.renderBlocks(noteBlocks);
@@ -786,7 +797,7 @@
         if (content && content.exam && content.exam.length) {
           var eHolder = el("div", { class: "k-topic-engine" });
           panel.appendChild(eHolder);
-          KOS.quiz.mountExam(eHolder, sid, ref, content.exam, { runKey: "exam:" + sid + ":" + ref });
+          KOS.quiz.mountExam(eHolder, sid, ref, content.exam, { runKey: "exam:" + sid + ":" + ref, onLog: KOS.view.redrawIfStill() });
         } else {
           panel.appendChild(KOS.ui.emptyState({
             compact: true, mark: "試", title: "No exam questions on this topic yet",

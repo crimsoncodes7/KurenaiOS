@@ -261,6 +261,7 @@ step("F · SY-04: a quiz keeps its place, picks and shuffles; a finished one is 
   eq(ofType("quiz").length, n0, "nothing logged yet");
   /* finish it */
   for (let i = 2; i < items.length; i++) { q("[data-ui~='quiz.next']", h).click(); qq("[data-ui~='quiz.option']", h)[0].click(); }
+  q("[data-ui~='quiz.next']", h).click();
   await app.settle();
   assert(!q("[data-ui~='quiz.result']", h).hidden, "the result");
   const total = q("[data-ui~='quiz.result'] b", h).textContent;

@@ -307,7 +307,7 @@
       ]
     },
     flashcards: [
-      ["Can you write `new Shape()` when Shape is abstract?", "No — CS0144. Only derived, concrete classes can be created."],
+      ["Can you write `new Shape()` when Shape is abstract?", "No — only derived, concrete classes can be created."],
       ["What does an abstract method look like?", "A signature ending in `;`, no body: `public abstract double Area();`"],
       ["What must a concrete derived class do?", "Override every abstract member it inherits."],
       ["Can an abstract class have fields and constructors?", "Yes — and ordinary methods that call the abstract ones."],
@@ -623,7 +623,7 @@
       ["What design smell does polymorphism remove?", "if/switch chains on a type code, repeated around the program."]
     ],
     quiz: [
-      { q: "`Shape s = new Circle(2); s.Radius` gives…", opts: ["2, the circle's radius", "CS1061: Shape has no Radius", "0, the default for double", "InvalidCastException at run time"], ans: 1, why: "The declared type limits what you may call." },
+      { q: "`Shape s = new Circle(2); s.Radius` gives…", opts: ["2, the circle's radius", "compile error: Shape has no Radius", "0, the default for double", "InvalidCastException at run time"], ans: 1, why: "The declared type limits what you may call." },
       { q: "Adding a Hexagon : Shape to a polymorphic program means changing…", opts: ["every loop over shapes", "nothing but the new class", "the base class only", "Main"], ans: 1, why: "Callers only use Shape's members." },
       { q: "Choosing between overloads by parameter types happens…", opts: ["at run time", "at compile time", "never", "only for interfaces"], ans: 1, why: "Overloads are resolved by the compiler; overrides at run time." }
     ]
@@ -719,7 +719,7 @@
       ["What does `==` compare for records?", "Every property's value."],
       ["What does `x with { A = 1 }` do?", "Makes a new record copying x, with A changed."],
       ["What does a positional record give you?", "A constructor, init-only properties, equality, deconstruction and ToString."],
-      ["Can you set a positional property after creation?", "No — it is init-only (CS8852)."],
+      ["Can you set a positional property after creation?", "No — it is init-only."],
       ["When to choose a record over a class?", "For data compared by value that does not change."],
       ["Why can records be Dictionary keys?", "Equal values give equal hash codes."]
     ],
@@ -1032,10 +1032,10 @@
       ["How do you test and name a type in one step?", "`if (o is string s)`."],
       ["What does `when` add to an arm?", "An extra condition (a guard)."],
       ["Write a pattern for 10 to 19.", "`>= 10 and < 20`."],
-      ["What does CS8509 warn about?", "The switch expression does not cover every value."]
+      ["What does a non-exhaustive `switch` expression warn about?", "The switch expression does not cover every possible input value (add `_ => …`)."]
     ],
     quiz: [
-      { q: "`s switch { >= 50 => \"p\", >= 70 => \"m\", _ => \"f\" }` is…", opts: ["fine: arms are tried best match first", "CS8510: the >= 70 arm can never match", "a warning only; the code still runs", "SwitchExpressionException at run time"], ans: 1, why: "Arms are tried in order; >= 50 catches every value >= 70." },
+      { q: "`s switch { >= 50 => \"p\", >= 70 => \"m\", _ => \"f\" }` is…", opts: ["fine: arms are tried best match first", "a compile error: the >= 70 arm is unreachable", "a warning only; the code still runs", "SwitchExpressionException at run time"], ans: 1, why: "Arms are tried in order; >= 50 catches every value >= 70." },
       { q: "`o is { Age: >= 18 }` tests…", opts: ["the type of o only", "a property's value", "a list's elements", "a constant's name"], ans: 1, why: "A property pattern." },
       { q: "`[var first, .., var last]` matches…", opts: ["any list, even an empty one", "lists with at least two elements", "lists with exactly two elements", "lists with at least three elements"], ans: 1, why: "first and last must be different positions." }
     ]

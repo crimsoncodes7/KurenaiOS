@@ -87,7 +87,7 @@
     ],
     flashcards: [
       ["What is an automated test?", "Code that runs your code with known inputs and checks the outputs."],
-      ["Two jobs tests do", "A safety net for change, and a precise specification."],
+      ["What are the two main jobs automated tests do?", "A safety net for change, and a precise specification."],
       ["What makes a test good?", "Fast, repeatable, independent, and able to fail."],
       ["What is a regression test?", "A test added with a bug fix, so the bug cannot return unnoticed."],
       ["Test behaviour or implementation?", "Behaviour — what comes out for what goes in."],
