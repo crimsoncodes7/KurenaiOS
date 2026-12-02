@@ -210,8 +210,15 @@ Read this file before editing or testing anything in its domain.
    file, format, the days it covers, how many it added, the statement's
    fingerprint and its closing balance — one figure per import): Undo
    removes exactly its entries and its record, re-opens the occurrences it
-   paid and takes back what it gave an adopted entry; Replace writes the
-   new import first and only then undoes the old. THE APP'S OWN EXPORT
+   paid and takes back what it gave an adopted entry. REPLACE (MG-61) is
+   offered only for an import the new statement COVERS (its first and last
+   day around every day of the old one; a record's days are the
+   statement's own); it writes the new import first and only then removes
+   the old import's entries dated INSIDE the new statement's days (the
+   rest stay, the old record counting them), keeping what it removed on
+   this device (media kv `money.replaced.<batch>`, in the full backup), and
+   Undo of the replacing import puts it back: entries, the occurrences they
+   paid, adopted identities and the old record. THE APP'S OWN EXPORT
    reads back without loss (MG-24): the kind from Type, the category and
    the pot by name (made when this device has none, and named in the
    preview), a transfer's `Pot direction`, and a split's lines joined

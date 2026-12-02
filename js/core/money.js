@@ -1313,7 +1313,10 @@
     out.rows.forEach(function (x) { x.imp.stmt = out.statement; });
     var dates = out.rows.map(function (x) { return x.date; }).sort();
     out.from = dates[0]; out.to = dates[dates.length - 1];
-    out.overlaps = importList().filter(function (r) { return r.stmt !== out.statement && r.from && r.to && r.from <= out.to && r.to >= out.from; });
+    /* MG-61: an overlap says whether this file COVERS it (every day of it):
+       only then can it replace it */
+    out.overlaps = importList().filter(function (r) { return r.stmt !== out.statement && r.from && r.to && r.from <= out.to && r.to >= out.from; })
+      .map(function (r) { return Object.assign({}, r, { covers: out.from <= r.from && out.to >= r.to }); });
     /* three days either side: an entry you typed may sit a day or two from the bank's date */
     range(addDays(dates[0], -MATCH_DAYS), addDays(dates[dates.length - 1], MATCH_DAYS), function (err, have) {
       var stored = {}, legacy = {}, alike = {}, used = {};
@@ -1533,7 +1536,10 @@
       if (txs.length) {
         var dates = txs.map(function (t) { return t.date; }).sort();
         if (!Array.isArray(m.imports)) m.imports = [];
-        m.imports.push(normaliseImport({ id: batch, file: opts.file, format: opts.format, from: dates[0], to: dates[dates.length - 1],
+        /* MG-61: the days the STATEMENT covers (its first and last row, the
+           ones already stored included), else the entries this import added */
+        var own = isISO(opts.from) && isISO(opts.to) && opts.from <= opts.to;
+        m.imports.push(normaliseImport({ id: batch, file: opts.file, format: opts.format, from: own ? opts.from : dates[0], to: own ? opts.to : dates[dates.length - 1],
           n: txs.length, at: Date.now(), stmt: take[0] && take[0].imp ? take[0].imp.stmt : null, closing: opts.closing || null,
           replaced: opts.replaces || null }));
         if (m.imports.length > MAX_IMPORTS) m.imports = m.imports.slice(-MAX_IMPORTS);
@@ -1547,8 +1553,11 @@
         var result = { added: txs.length, skipped: rows.length - txs.length, batch: batch, linked: marks.length, adopted: adopted || 0,
           created: created, suggest: Object.keys(suggest).map(function (k) { return suggest[k]; }) };
         function done() { soonSync(); if (KOS.achievements) KOS.achievements.touch("money"); cb && cb(null, result); }
-        if (opts.replaces && txs.length) undoBatch(opts.replaces, function () { done(); });
-        else done();
+        if (opts.replaces && txs.length) {
+          var dd = txs.map(function (t) { return t.date; }).sort();
+          var rf = isISO(opts.from) ? opts.from : dd[0], rt = isISO(opts.to) ? opts.to : dd[dd.length - 1];
+          replaceIn(opts.replaces, rf, rt, batch, function (e3, n3) { result.replaced = n3 || 0; done(); });
+        } else done();
       });
     });
   }
@@ -1560,6 +1569,91 @@
       var n = {};
       (rows || []).forEach(function (t) { if (t.batch) n[t.batch] = (n[t.batch] || 0) + 1; });
       cb(err || null, n);
+    });
+  }
+  /* MG-61: a REPLACE removes only the earlier import's entries dated inside
+     the new statement's days (a covering file replaces all of them; Imports ›
+     Replace… with a shorter file leaves the rest on record, its range and
+     count made from what is left), re-opens the occurrences those entries
+     paid and takes back what they gave an adopted entry, as Undo does. What
+     it removed is kept on this device (media kv "money.replaced.<batch>", in
+     the full backup) so that Undo of the REPLACING import puts it all back:
+     the entries, their marks, the adopted identities and the old record. */
+  var KV_REPLACED = "money.replaced.";
+  function replaceIn(oldId, from, to, by, cb) {
+    allTx(function (err, rows) {
+      if (err) { cb && cb(err, 0); return; }
+      function inside(t) { return t.date >= from && t.date <= to; }
+      var mine = rows.filter(function (t) { return t.batch === oldId && inside(t); });
+      var adopted = rows.filter(function (t) { return t.adopt === oldId && t.batch !== oldId && inside(t); });
+      var rest = rows.filter(function (t) { return t.batch === oldId && !inside(t); });
+      var m = data(), marks = [], rec = null, now = Date.now();
+      mine.forEach(function (t) {
+        var r = t.rule ? rule(t.rule.id) : null, mk = r ? r.marks[t.rule.date] : null;
+        if (mk && mk.s === "done" && mk.tx === t.syncId) {
+          marks.push({ rule: r.id, date: t.rule.date, mark: JSON.parse(JSON.stringify(mk)) });
+          delete r.marks[t.rule.date]; r.updatedAt = now;
+        }
+      });
+      var list = Array.isArray(m.imports) ? m.imports : [];
+      for (var i = 0; i < list.length; i++) {
+        if (list[i].id !== oldId) continue;
+        rec = JSON.parse(JSON.stringify(list[i]));
+        if (rest.length) {
+          var ds = rest.map(function (t) { return t.date; }).sort();
+          list[i] = normaliseImport(Object.assign({}, list[i], { from: ds[0], to: ds[ds.length - 1], n: rest.length, updatedAt: now }));
+        } else list.splice(i, 1);
+        break;
+      }
+      store.save();
+      var keep = { at: now, from: from, to: to, old: rec, rows: mine, adopted: adopted, marks: marks };
+      var kv = KOS.mediadb && KOS.mediadb.setKV ? KOS.mediadb.setKV : function (k, v, c) { c && c(null); };
+      kv(KV_REPLACED + by, keep, function () {
+        deleteRaw(mine.map(function (t) { return t.syncId; }), true, function (e2) {
+          if (e2) { cb && cb(e2, 0); return; }
+          putRaw(adopted.map(function (t) {
+            return normaliseTx(Object.assign({}, t, { imp: null, raw: null, bank: null, adopt: null, updatedAt: now }));
+          }).filter(Boolean), function (e3) { soonSync(); cb && cb(e3 || null, mine.length); });
+        });
+      });
+    });
+  }
+  /* Undo of a replacing import: what its replace removed comes back — an
+     entry only while nothing stands under its id, an adopted identity only
+     on an entry still here without one, a mark only on an occurrence still
+     open, and the old import's record as it was */
+  function restoreReplaced(by, cb) {
+    if (!KOS.mediadb || !KOS.mediadb.getKV) { cb(null, 0); return; }
+    KOS.mediadb.getKV(KV_REPLACED + by, function (e, keep) {
+      if (e || !keep || !Array.isArray(keep.rows)) { cb(null, 0); return; }
+      allTx(function (e1, rows) {
+        if (e1) { cb(e1, 0); return; }
+        var here = {}, now = Date.now();
+        (rows || []).forEach(function (t) { here[t.syncId] = t; });
+        var back = keep.rows.filter(function (t) { return !here[t.syncId]; })
+          .map(function (t) { return normaliseTx(Object.assign({}, t, { updatedAt: now })); }).filter(Boolean);
+        var again = (keep.adopted || []).filter(function (t) { var h = here[t.syncId]; return h && !h.imp && !h.adopt; })
+          .map(function (t) { return normaliseTx(Object.assign({}, here[t.syncId], { imp: t.imp, raw: t.raw, bank: t.bank, adopt: t.adopt, updatedAt: now })); })
+          .filter(Boolean);
+        putRaw(back.concat(again), function (e2) {
+          if (e2) { cb(e2, 0); return; }
+          var m = data();
+          (keep.marks || []).forEach(function (k) {
+            var r = rule(k.rule);
+            if (r && !r.marks[k.date]) { r.marks[k.date] = k.mark; r.updatedAt = now; }
+          });
+          if (keep.old && keep.old.id) {
+            if (!Array.isArray(m.imports)) m.imports = [];
+            var at = -1;
+            m.imports.forEach(function (r, i) { if (r.id === keep.old.id) at = i; });
+            var old = normaliseImport(Object.assign({}, keep.old, { updatedAt: now }));
+            if (old) { if (at >= 0) m.imports[at] = old; else m.imports.push(old); }
+          }
+          store.save();
+          var del = KOS.mediadb.delKV || function (k, c) { KOS.mediadb.setKV(k, null, c); };
+          del(KV_REPLACED + by, function () { soonSync(); cb(null, back.length); });
+        });
+      });
     });
   }
   /* remove exactly one import: its entries (tombstoned like any deletion),
@@ -1584,7 +1678,11 @@
         if (e2) { cb && cb(e2); return; }
         putRaw(adopted.map(function (t) {
           return normaliseTx(Object.assign({}, t, { imp: null, raw: null, bank: null, adopt: null, updatedAt: Date.now() }));
-        }).filter(Boolean), function (e3) { soonSync(); cb && cb(e3 || null, mine.length); });
+        }).filter(Boolean), function (e3) {
+          if (e3) { soonSync(); cb && cb(e3, mine.length, 0); return; }
+          /* MG-61: undoing a replacing import brings back what it replaced */
+          restoreReplaced(batch, function (e4, back) { soonSync(); cb && cb(e4 || null, mine.length, back || 0); });
+        });
       });
     });
   }
