@@ -8,7 +8,9 @@
    DHCP are 4.9.4.3–4.9.4.9. Past-paper banks stay in bank-cs-49.js. */
 window.KOS_CONTENT = window.KOS_CONTENT || {};
 (function (C) {
-var before = Object.keys(C);
+/* CC-29: a lazy boot has put a stand-in at every key (js/data/lazy-index.js); a stand-in is not
+   an entry this file found, so its exam items are still derived from the worked cards */
+var before = Object.keys(C).filter(function (k) { return !(window.KOS && KOS.lazy && KOS.lazy.isStub && KOS.lazy.isStub(C[k])); });
 
 function boxAt(x, y, w, h, label, col, sub) {
   var it = [{ poly: [[x, y], [x + w, y], [x + w, y + h], [x, y + h]], fill: col || "accent", alpha: 0.16, c: col || "accent", w: 1.6 }];
@@ -506,7 +508,7 @@ C["compsci:4.9.4.2"] = {
 };
 
 Object.keys(C).forEach(function (k) {
-  if (before.indexOf(k) >= 0 || !window.KOS || !KOS.content) return;
+  if (before.indexOf(k) >= 0 || !window.KOS || !KOS.content || (KOS.lazy && KOS.lazy.isStub && KOS.lazy.isStub(C[k]))) return;
   C[k].exam = (C[k].exam || []).concat(KOS.content.examFromWorked(C[k].notes, "AQA"));
 });
 })(window.KOS_CONTENT);

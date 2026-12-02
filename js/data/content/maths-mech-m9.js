@@ -9,7 +9,9 @@
    Past-paper item banks stay in bank-maths-mech.js. */
 window.KOS_CONTENT = window.KOS_CONTENT || {};
 (function (C) {
-var before = Object.keys(C);
+/* CC-29: a lazy boot has put a stand-in at every key (js/data/lazy-index.js); a stand-in is not
+   an entry this file found, so its exam items are still derived from the worked cards */
+var before = Object.keys(C).filter(function (k) { return !(window.KOS && KOS.lazy && KOS.lazy.isStub && KOS.lazy.isStub(C[k])); });
 
 /* ---- figure helpers (free diagrams in pixels, y downwards) ---- */
 function rad(d) { return d * Math.PI / 180; }
@@ -353,7 +355,7 @@ C["maths:M9.1"] = {
 /* the exam-tagged worked cards above are this section's past-paper
    practice: derive the self-marking exam items from them once */
 Object.keys(C).forEach(function (k) {
-  if (before.indexOf(k) >= 0 || !window.KOS || !KOS.content) return;
+  if (before.indexOf(k) >= 0 || !window.KOS || !KOS.content || (KOS.lazy && KOS.lazy.isStub && KOS.lazy.isStub(C[k]))) return;
   C[k].exam = (C[k].exam || []).concat(KOS.content.examFromWorked(C[k].notes));
 });
 })(window.KOS_CONTENT);

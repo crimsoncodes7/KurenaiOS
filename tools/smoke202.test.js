@@ -9,6 +9,7 @@
      E · T5: Sub-part line breaks (.k-subpart-br), worked-example rich(), & examFromWorked newline preservation
      F · T6+T7: Moved Maths cards (250), zero broken LaTeX, zero Code/CS error-code trivia, zero odd-$, & zero SRS key shift
      G · T8: Friction P2–P5 (Due keyboard next, Exams › Questions in-place log, Topic onLog, Notes [ / ] paging)
+     I · CC-29: exam answers written while worked items were missing move to their question, once
      H · kos-qol-6: a card's schedule merges whole (CARBON-1-3); the personal deck's Write needs the pad (CARBON-SWEEP2-5)
 
    Run: node tools/smoke202.test.js */
@@ -311,6 +312,39 @@ step("H · a card's schedule merges whole (CARBON-1-3); the personal deck's Writ
     assert(q("[data-ui~='fc.typed']", h) === null && q("[data-ui~='fc.show']", h) === null, "Think: no answer box");
     h.remove();
   } finally { K.inkPad = pad; K.store.state.ui.fcMode = "think"; }
+  eq(app.errors, [], "no errors");
+});
+
+/* ---------------- I · CC-29: answers given in the short layout find their questions ---------------- */
+step("I · CC-29: exam answers written while worked items were missing move to their question, once", async () => {
+  const C = app.window.KOS_CONTENT, Q = K.questions;
+  /* a topic with derived items and a bank after them */
+  const k = Object.keys(C).find((x) => /^maths:/.test(x) && (C[x].exam || []).some((it) => it.oi != null) && K.content.examFromWorked(C[x].notes || []).length > 0);
+  assert(k, "a Maths topic with worked items and a bank");
+  const [sid, ...rr] = k.split(":"), ref = rr.join(":"), list = C[k].exam;
+  const D = K.content.examFromWorked(C[k].notes).length, A = list.filter((it) => it.oi == null && it.qk == null).length - D;
+  const bank = list.find((it) => it.oi != null), X = bank.oi - D;
+  const short = "e:" + sid + ":" + ref + ":" + X, full = Q.keyOf("exam", sid, ref, bank, list.indexOf(bank));
+  eq(full, "e:" + sid + ":" + ref + ":" + (X + D), "the bank item's key is D places on");
+  assert(X >= A, "the short-layout key sits where a derived item now is");
+  /* one answer in the window (no stamp), one from before it */
+  const st = K.store.state;
+  st.questions = st.questions || {}; st.questions.items = st.questions.items || {};
+  st.questions.items[short] = { tries: { t1: { d: "2026-11-20", ts: 1, got: 2, max: 3 }, t0: { d: "2026-11-10", ts: 0, got: 1, max: 3 } } };
+  st.srs[short] = { due: "2026-12-05", last: "2026-11-20", s: 4, d: 5, reps: 1, lapses: 0 };
+  const pv = await K.repairs.preview("exam-keys-full-layout");
+  eq([pv.needed, pv.summary.moved, pv.summary.tries], [true, 1, 1], "one record, one answer to move");
+  const r = await K.repairs.run("exam-keys-full-layout");
+  assert(r.ok, "it ran after a checkpoint: " + (r.reason || ""));
+  const I = st.questions.items;
+  eq([Object.keys(I[full].tries), I[full].tries.t1.v, Object.keys(I[short].tries), st.srs[full].last], [["t1"], 2, ["t0"], "2026-11-20"],
+    "the window's answer and its schedule went to the bank item; the older answer stayed");
+  eq((await K.repairs.preview("exam-keys-full-layout")).needed, false, "nothing left: it settles");
+  /* a new answer is stamped, so it is never moved */
+  Q.answer(full, { kind: "exam", got: 1, max: 3 });
+  assert(Object.values(I[full].tries).every((t) => t.v === 2), "every answer at the full key is stamped");
+  eq((await K.repairs.preview("exam-keys-full-layout")).needed, false, "and still nothing to do");
+  delete I[short]; delete I[full]; delete st.srs[short]; delete st.srs[full];
   eq(app.errors, [], "no errors");
 });
 

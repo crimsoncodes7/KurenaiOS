@@ -178,7 +178,11 @@ Read this file before editing or testing anything in its domain.
     (the item's `qk`, else its `oi`, else a fork row's number or id, else
     its place), so edits and reorders keep it. Its HISTORY is
     `state.questions.items[key].tries`, a keyed map (a random key a try,
-    so devices' tries union; the newest 30 kept): a quiz answer's `ok`, an
+    so devices' tries union; the newest 30 kept; each try stamped `v: 2`,
+    the full layout — CC-29: from 16 Nov until the fix a lazy boot left out
+    the worked cards' exam items, so a bank item's place was D lower; the
+    automatic `exam-keys-full-layout` repair, js/core/repair-examkeys.js,
+    moves an unstamped try of that window to X + D): a quiz answer's `ok`, an
     exam self-mark's `got`/`max` and the points ticked per part (`pts`).
     Its SCHEDULE is an ordinary FSRS record in `state.srs[key]`, rated by
     `KOS.srs.rate` from the marks — under 50% Again, 50–79 Hard, 80–99

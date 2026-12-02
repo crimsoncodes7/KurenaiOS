@@ -563,6 +563,24 @@ step("L · after boot the bundles arrive in idle moments, the last subject first
   eq(out, [], "the saved state after warming up");
 });
 
+step("M · CC-29: once its bundle is in, every content key holds what the eager boot has", async () => {
+  const fx = await seed();
+  const app = await lazyBoot(fx);
+  const K = app.KOS, rows = app.window.KOS_LAZY_INDEX.content;
+  await K.lazy.need(K.lazy.names().filter((n) => /^content-/.test(n)));
+  for (let i = 0; i < 6; i++) await app.settle();
+  const C = app.window.KOS_CONTENT, short = [], nested = [];
+  rows.forEach(([k, , s]) => {
+    const e = C[k];
+    if (!e || K.lazy.isStub(e)) { short.push(k + " still a stand-in"); return; }
+    if (s && s.e != null && (e.exam || []).length !== s.e) short.push(k + " " + (e.exam || []).length + " of " + s.e);
+    if ((e.notes || []).some(Array.isArray)) nested.push(k);
+  });
+  eq(short, [], "every exam list is the eager one: the worked cards' exam items are derived on a lazy boot too");
+  eq(nested, [], "no notes left nested (F201's level tables draw)");
+  eq(app.errors.concat(app.consoleErrors), [], "no errors");
+});
+
 (async () => {
   let failed = 0;
   for (const [name, fn] of steps) {
