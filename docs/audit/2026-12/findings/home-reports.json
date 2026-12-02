@@ -1,0 +1,498 @@
+{
+ "area": "home-reports",
+ "summary": "Home and Reports on kos-qol-6: no P0, no P1. Every figure checked against its source agreed (Home Study hours = Reports' Focus minutes per day and per week; 16 saved weeks/months rebuilt from the ledger match their saved facts; month day charts, subject balance, Oct comparisons, story quiz answers). Found: the iPad-portrait hero overflow (HR-32), a routine-tick toast understating a milestone pay (HR-33), phone title-bar empty h1 on report pages (HR-34), HR-26's mixed day/Focus sentence surviving in the story, month words and persona (HR-35), copy and count slips (HR-36, HR-37, HR-39), Sample account's 100% recall (HR-38), habit week counts out of 7 regardless of schedule (HR-40), the week Study card hiding topic names on iPad (HR-41) and a tile chip overflow (HR-42). CARBON-3-pre-4 reproduces on kos-qol-6; CARBON-SWEEP2-4 (no bell under Save-Data) reproduces on Home. Cold loads and Save-Data: Home draws complete at boot (report card, plan card, goals, routines, numbers identical); every Reports route opens cold under Save-Data.",
+ "coverage": {
+  "routes": [
+   "#/home",
+   "#/reports",
+   "#/reports/week|month|term|year",
+   "#/reports/week/<start>",
+   "#/reports/week/<start>/study|focus|collection",
+   "#/reports/month/<start>"
+  ],
+  "sizes": {
+   "home dense": [
+    "mac",
+    "ipadl",
+    "ipad",
+    "iphone",
+    "split",
+    "slide"
+   ],
+   "reports dense": [
+    "mac",
+    "ipadl",
+    "ipad",
+    "iphone",
+    "split",
+    "slide"
+   ],
+   "home sample": [
+    "mac"
+   ],
+   "reports sample": [
+    "mac"
+   ],
+   "home empty": [
+    "mac",
+    "ipad",
+    "iphone"
+   ],
+   "reports empty": [
+    "mac"
+   ]
+  },
+  "states": [
+   "hero healthy and Critical (Recovery)",
+   "Daily goal",
+   "Up next Focus/Review",
+   "Routines with a due routine + 6 habits (U3, home-reports#1), tick + Undo",
+   "Reminders (3 rows)",
+   "Today",
+   "Upcoming + Money row with Hide amounts",
+   "Goals tab with Hide amounts (CARBON-3-pre-4)",
+   "Study hours with study spaces",
+   "report card New / read / next new",
+   "Week's plan",
+   "Continue desks",
+   "links out (11)",
+   "Reports tiles, Activity, Full overviews, Earlier reports swap (no write)",
+   "story: play, pause, speed (state.ui.reportSpeed), close, quiz slides",
+   "Share/Export dialog (titles off by default)",
+   "What is sent",
+   "term/year empty states",
+   "cold routes + Save-Data (home, 9 reports routes)"
+  ],
+  "carbon": {
+   "CARBON-3-pre-4": "CONFIRMED on kos-qol-6: ' of  · by 31 Dec' and ring --p 30% with Hide amounts on (goalwords.js:16, home.js:942,950)",
+   "CARBON-SWEEP2-4": "reproduces on Home: Save-Data cold #/home has no bell at 10 s; without Save-Data it appears only by 15 s",
+   "CARBON-3-pre-1/-2/-3": "content areas (CC/CM), not Home/Reports"
+  },
+  "notCovered": [
+   "the copy account (the lead's pass)",
+   "Kurenai words for a report or the story (model call, forbidden)",
+   "actual PDF/Text/CSV/PNG export files",
+   "term and year reports with data (none saved on any account)",
+   "Today's three from a Morning Review on Home",
+   "Home on the Sample account below mac"
+  ]
+ },
+ "findings": [
+  {
+   "id": "HR-32",
+   "severity": "P2",
+   "category": "layout",
+   "title": "iPad portrait (701–1080 px): the hero's folded Daily goal list is wider than the hero — its count is clipped to '0 /' and a long directive runs off the card instead of ending in …",
+   "detail": "Dense account, #/home at ipad (820x1180), reproduced twice. Below 1080 the day list folds under the greeting (40b). The list (.k-home-goal) measures 116–816 px while the hero is 88–804 px (content edge 776): it overflows the hero's padding by 40 px and the hero itself by 12 px. The count at the right of 'DAILY GOAL' ends at x=816, so it reads '0 /' (the '3' is cut by the hero's clip), and the second directive ('Revise for: AQA 7517 Paper 2 — Data structures … mock — 4d away', scrollWidth 674 vs 634) is cut mid-word at the hero edge with no ellipsis. The overflow is exactly the longest directive's width: with short directives it does not show, so it comes and goes with the day's data. Not at mac/ipadl (side column) nor ≤700 (grid). Today's three (the same slot after a Morning Review) uses the same container.",
+   "rootCause": "css/views/home.css:251 — at ≤1080 .k-home-goal becomes `flex: 1 1 100%; inline-size: auto` inside the wrapping flex row .k-home-hero-body (:250) but keeps min-inline-size:auto, so its min-content (the nowrap .k-goal-text, home.css:57) sets its width. Setting min-inline-size:0 in the page brought its right edge from 816 to 776 and the text ellipsised.",
+   "evidence": "/Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/home-reports/home-ipad-dense-hero.png; eval at ipad: hero [88,804], .k-home-goal [116,816], count right 816; mac/ipadl/iphone/split/slide inside (-28/-20 px)",
+   "fix": "Add min-inline-size: 0 to .k-home-goal in the 1080 tier (css/views/home.css:251).",
+   "effort": "S",
+   "devices": [
+    "ipad"
+   ],
+   "accounts": [
+    "dense"
+   ],
+   "phase1": null,
+   "regressionOf": null,
+   "invariants": [
+    "53a",
+    "47"
+   ]
+  },
+  {
+   "id": "HR-33",
+   "severity": "P2",
+   "category": "bug",
+   "title": "A habit or routine ticked on Home that also pays a streak milestone toasts '+1 gold' while 31 were paid: the routine toast overwrites the Governor's '+31 gold · 30-day streak'",
+   "detail": "Dense account, #/home (mac), reproduced twice (Drink water, then Stretch after clearing governor.milestones.streak30 in the harness). The 36-day streak had no streak30 receipt, so the tick was the entry that paid the 30-day milestone. Ledger entry award {xp:5, gold:31, ms:30, hp:2}; gold balance +31. Toasts in order: '+5 XP · +31 gold · 30-day streak' (governor.onSession) then, at once, 'Stretch kept · +5 XP · 1 gold · +2 HP' with Undo (rtkit), which replaces it in the one #toast. The user is told 1 gold and never sees the milestone. On a real account this happens whenever a habit or routine tick is the first activity of the day the streak reaches 3, 7, 14, 30, 60 or 100 (the governor comment at governor.js:368-374 names exactly this case: 'a habit tick … logs first'). Same path on #/routines and in the player.",
+   "rootCause": "js/core/routines.js:648 (pay) and :659 (topUp) return KOS.governor.routineAward(m), the nominal price, not the logged entry's award (lastPaid.award, which carries the milestone gold and ms); js/modules/rtkit.js:76 toasts that nominal figure right after governor.js:421 toasted the real one.",
+   "evidence": "eval hooking KOS.ui.toast: log ['+5 XP · +31 gold · 30-day streak', 'Stretch kept · +5 XP · 1 gold · +2 HP']; shown '#toast' = the second; last ledger entry award {xp:5,gold:31,ms:30,hp:2}; governor.js:385-408, routines.js:639-651, rtkit.js:64-76",
+   "fix": "Have pay/topUp return the logged entry's award (lastPaid.award, with ms and the HP actually restored) and rewardText name the milestone ('… · +31 gold · 30-day streak'), so the one toast that stays says what was paid.",
+   "effort": "S",
+   "devices": [
+    "mac",
+    "ipadl",
+    "ipad",
+    "iphone",
+    "split",
+    "slide"
+   ],
+   "accounts": [
+    "dense"
+   ],
+   "phase1": null,
+   "regressionOf": null,
+   "invariants": [
+    "1",
+    "143"
+   ]
+  },
+  {
+   "id": "HR-34",
+   "severity": "P3",
+   "category": "a11y",
+   "title": "Phone (≤700 px): every saved report and Full overview page opens with an EMPTY h1 in the shell's title bar, and #/reports shows the 'HOME' kicker twice",
+   "detail": "Dense account, iphone/split/slide, reproduced twice. On #/reports/week/2026-11-16 (and /2026-11-23, its /study /focus /collection overviews, #/reports/month, month/term/year pages) the phone title bar (.k-ptitle, data-ui shell.phone-title) holds <h1 class=k-ptitle-h></h1> with no text, ahead of the page's own sr-only h1 'Weekly report, Mon 16 – Sun 22 Nov 2026'; a screen reader's first heading is an empty level 1 and the bar shows only 'HOME' with nothing beside it. On #/reports itself the bar's kicker 'HOME' sits directly above the page header's own kicker 'HOME' (k-kicker@71 and ui.page-kicker@112 at split), so the page reads HOME / HOME / Reports. Other pages give the page header a distinct kicker (Goals '標 · The intentions', Reminders '祝 · The standing list').",
+   "rootCause": "js/modules/mobile-shell.js:550 takes the title from [data-phone-title-text], a current subnav/tab destination or the first h1 at the moment the view is shown; KOS.views.reports (js/modules/reports.js:1567-1578) draws its pages after KOS.reportStore.list answers, so there is no h1 yet and the key (:551) never changes again. js/modules/reports.js:666 and :1573 pass kicker 'Home', the same word the phone bar's sectionLabel() prints.",
+   "evidence": "/Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/home-reports/reports-week-slide-dense.png; /Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/home-reports/reports-split-dense.png; eval at iphone: #main h1 = ['k-ptitle-h:\"\"', 'sr-only:\"Weekly report, Mon 16 – Sun 22 Nov 2026\"']",
+   "fix": "Have the Reports view set data-phone-title-text synchronously on its holder (e.g. 'Week of 23 Nov', 'November 2026', 'Study'), or re-run syncTitleBar after the async paint; leave the h1 out of the bar when the title is empty. Give the Reports page header its own kicker (e.g. '録 · Your reports') or none.",
+   "effort": "S",
+   "devices": [
+    "iphone",
+    "split",
+    "slide"
+   ],
+   "accounts": [
+    "dense"
+   ],
+   "phase1": "shell#5 (05f7de85) — Home current on Reports pages",
+   "regressionOf": null,
+   "invariants": [
+    "50a",
+    "68"
+   ]
+  },
+  {
+   "id": "HR-35",
+   "severity": "P3",
+   "category": "data",
+   "title": "The 'on 7 of 7 days' sentence HR-26 removed from the week's words is still in the story, the month narrative and the Steady Climber persona, beside charts with zero-Focus days",
+   "detail": "Dense account. Week 23–29 Nov: Focus on 5 days (Tue and Sat zero; the Activity chart marks them with a dot), studied on 7 of 7 by the card/quiz definition. The week's narrative now keeps one measure a sentence (HR-26), but the story's 'Study time' slide still says 'You studied for 2h 37m · across 6 sessions, on 7 of 7 days' (the November sentence verbatim). November's month report: narrative 'You studied on 30 of 30 days for 6h: Mathematics 2h 15m, IT · Data Analytics 2h, and Computer Science 1h 46m.' and the persona 'Steady Climber — You studied on 30 of 30 days, never more than 49m in one day', with stats '30 study days · 12m daily average', while the month's day chart has Focus on 13 of 30 days (17 zero days). The days are any study entry; the hours and 'never more than 49m' are Focus only, so the sentence joins two measures again. Same on 2–8 Nov ('across 4 sessions, on 7 of 7 days', Focus on 4 days).",
+   "rootCause": "js/modules/reportstory.js:104 (unit joins s.sessions with s.days/s.of); js/core/reportwords.js:101 (longTemplate: 'You studied on N of M days for <Focus hours>'); js/core/report.js:988 (climber fact pairs s.days with the Focus maxDay). HR-26's fix touched only reportwords.js:148-154 (the week template).",
+   "evidence": "eval KOS.reportStory.slides(rep) for week:2026-11-23 and week:2026-11-02 (unit 'across 6 sessions, on 7 of 7 days'); month:2026-11 slides (persona fact, stats) and narrative; facts.study.dayMins (13 non-zero of 30); cold #/reports/month text 'You studied on 30 of 30 days for 6h…'",
+   "fix": "Apply HR-26's rule everywhere the days and the Focus time meet: the story's unit 'across 6 Focus sessions' with the days as its own line ('study on 7 of 7 days'), the month's 'You studied on 30 of 30 days. Focus came to 6h: …', and the climber fact read Focus days (or say 'study on 30 of 30 days; your longest Focus day was 49m').",
+   "effort": "S",
+   "devices": [
+    "mac",
+    "ipadl",
+    "ipad",
+    "iphone",
+    "split",
+    "slide"
+   ],
+   "accounts": [
+    "dense"
+   ],
+   "phase1": null,
+   "regressionOf": null,
+   "invariants": [
+    "102",
+    "26d"
+   ]
+  },
+  {
+   "id": "HR-36",
+   "severity": "P3",
+   "category": "copy",
+   "title": "Week words say 'Most Focus came around 01:00' when that hour held 24% of the week's Focus (every block in a different hour)",
+   "detail": "Dense account, week 23–29 Nov, saved report and #/reports narrative: 'Most Focus came around 01:00, with the longest block at 38 minutes.' The six blocks start at 07:41, 02:27, 08:27, 06:35, 01:22 and 04:49; the peak hour is simply the one holding the longest block (38 of 156 min, facts.focus.peakShare 24). The same page's persona says '45% of your Focus came between 21:00 and 04:00', so the word 'Most' is the only claim on the page that no figure supports. Reproduced on every week with distinct-hour blocks (2–8 Nov 'peaking 05:00–06:00').",
+   "rootCause": "js/core/reportwords.js:168 prints 'Most Focus came around HH:00' whenever fo.blocks and fo.peakHour exist; js/core/report.js:376-382 computes peakShare but the words never read it.",
+   "evidence": "/Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/home-reports/reports-mac-dense.png; eval facts.focus {peakHour:1, blocks:6, longest:38, list starts 07:41/02:27/08:27/06:35/01:22/04:49}",
+   "fix": "Say 'Most Focus came around …' only when peakShare ≥ 50 (or ≥ 2 blocks share the hour); otherwise 'Your busiest Focus hour was 01:00' — or drop the clause under that threshold.",
+   "effort": "S",
+   "devices": [
+    "mac",
+    "ipadl",
+    "ipad",
+    "iphone",
+    "split",
+    "slide"
+   ],
+   "accounts": [
+    "dense"
+   ],
+   "phase1": null,
+   "regressionOf": null,
+   "invariants": [
+    "102"
+   ]
+  },
+  {
+   "id": "HR-37",
+   "severity": "P3",
+   "category": "data",
+   "title": "Home's Week's plan says '81 more this week' when 75 of them are rows carried from earlier weeks; its own header reads '0 of 11'",
+   "detail": "Dense account, #/home every size. KOS.pacing.dueThisWeek(): 11 rows this week, 0 done, 75 carried from 6 earlier weeks. Header: '75 behind · 0 of 11 · w/c 30 Nov'. Five rows shown (all carried, '7 weeks behind'), then the foot '81 more this week' — 81 = 75 carried + 11 this week − 5 shown. The three figures on one card disagree about what 'this week' holds; the 81 mostly counts other weeks' rows.",
+   "rootCause": "js/modules/pacecard.js:71-73 (more = d.carried.length + d.rows.length − shown, worded 'N more this week'); unchanged from js/modules/pacing.js:738-740 before 1F moved it.",
+   "evidence": "/Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/home-reports/home-mac-dense.png; eval KOS.pacing.dueThisWeek() {rows:11, done:0, carried:75, weeks carried from:6}",
+   "fix": "Split the foot: 'N more behind · M more this week' (or '81 more to tick'), counting the carried and the week's own rows separately.",
+   "effort": "S",
+   "devices": [
+    "mac",
+    "ipadl",
+    "ipad",
+    "iphone",
+    "split",
+    "slide"
+   ],
+   "accounts": [
+    "dense"
+   ],
+   "phase1": "1F pacecard.js split (e4b97462), moved unchanged",
+   "regressionOf": null,
+   "invariants": [
+    "82b"
+   ]
+  },
+  {
+   "id": "HR-38",
+   "severity": "P3",
+   "category": "data",
+   "title": "Sample account: every report with 50+ reviews says 'Recall 100%' (and Home's card '100% recall') because the sample's card sessions carry no 'again' count",
+   "detail": "Sample account (KOS.dataMode 'sample'), reproduced on two loads. Saved reports: month:2026-11 recall 100 over 185 reviews, month:2026-10 100/192, month:2026-09 100/312, weeks 9 Nov, 2 Nov, 19 Oct, 12 Oct, 28 Sep, 21 Sep, 14 Sep, 31 Aug all 100%. The month page prints 'RECALL 100% · 185 reviews · same as Oct' and the words 'Recall was 100% across 185 reviews'. Every flashcards/due-review entry the sample writes is {cards: N, complete: true} with no 'again', so (cards − again)/cards is always 1. The sample's review log is empty for November (KOS.reviewLog.range → 0 rows), so Card stats shows nothing while Reports claim 185 reviews at 100%. The Sample account is the one the app offers to show itself with; a perfect recall on every month is the figure a viewer would doubt first.",
+   "rootCause": "js/core/sample.js:118 (rec.metrics = { cards: 8 + rnd·25, complete: true } — no again/hard/good/easy, unlike js/engines/flashcards.js:159); js/core/report.js:207 sums m.again || 0.",
+   "evidence": "eval in sample: KOS.reportStore.list → 'month:2026-11 m355 … rec100 rev185' and ten more at rec100; KOS.sessions flashcards metrics {cards:32, complete:true}; /Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/home-reports/reports-month-mac-sample.png",
+   "fix": "Have the sample write the engine's metric shape (again/hard/good/easy summing to cards, again ≈ 10–20%) and the matching review-log rows, so Reports, Card stats and Home agree on the sample.",
+   "effort": "S",
+   "devices": [
+    "mac",
+    "ipadl",
+    "ipad",
+    "iphone",
+    "split",
+    "slide"
+   ],
+   "accounts": [
+    "sample"
+   ],
+   "phase1": null,
+   "regressionOf": null,
+   "invariants": [
+    "26d",
+    "102"
+   ]
+  },
+  {
+   "id": "HR-39",
+   "severity": "P3",
+   "category": "copy",
+   "title": "Month reports name the PREVIOUS month in a 'new' chip: November's 'Reminders done 2 · new this Oct'",
+   "detail": "Sample account, #/reports/month/2026-11-01 (mac), reproduced twice: the Plan, tasks and Governor card reads 'Reminders done · new this Oct · 2' — October had none, November has 2. Any month figure whose previous month was 0 gets 'new this <previous month>'; a week says 'new this wk' correctly because its label is 'last wk'.",
+   "rootCause": "js/core/reportwords.js:48 builds 'new this ' + label.replace(/^last /, ''), and for a month the label is the previous month's short name (prevLabel :65-66; reportlong.js:38 cmp → prevName).",
+   "evidence": "DOM: leaf 'new this Oct' inside 'Reminders donenew this Oct2'; reportlong.js:227",
+   "fix": "Pass the period's own noun for the 'new' case ('new this month', or 'none in Oct'), e.g. compare(now, before, label, kind, noun).",
+   "effort": "S",
+   "devices": [
+    "mac",
+    "ipadl",
+    "ipad",
+    "iphone",
+    "split",
+    "slide"
+   ],
+   "accounts": [
+    "sample"
+   ],
+   "phase1": null,
+   "regressionOf": null,
+   "invariants": [
+    "102"
+   ]
+  },
+  {
+   "id": "HR-40",
+   "severity": "P2",
+   "category": "data",
+   "title": "Home's habit rows count every habit's week out of 7, whatever its schedule: a Mon/Wed/Fri habit kept today reads '1 of 7 this week'",
+   "detail": "Sample account, #/home (mac), reproduced twice. A habit scheduled on days [1,3,5] (Routines' own schedule) and kept on Wednesday reads '✓ Gym (Mon Wed Fri) · 1 of 7 this week'; an every-2-days habit has the same 7. The week can hold at most 3 kept days for it, so the row understates progress on every non-daily habit, and on a habit created mid-week. The Routines page's History grid reads the schedule (off days shown as off); Home's caption does not.",
+   "rootCause": "js/modules/home.js:459-460 counts kept days Monday→today and js/modules/home.js:472 prints weekKept + ' of 7' — no KOS.routines.scheduledOn(h, iso) in the denominator.",
+   "evidence": "eval: KOS.routines.addHabit + update({days:[1,3,5]}), tick on 2 Dec → row text '✓Gym (Mon Wed Fri)1 of 7 this week'; home.js:457-473",
+   "fix": "Count the denominator as the days of this week the habit is scheduled (Rt.scheduledOn over Monday–Sunday, from its start day), e.g. '1 of 3 this week'.",
+   "effort": "S",
+   "devices": [
+    "mac",
+    "ipadl",
+    "ipad",
+    "iphone",
+    "split",
+    "slide"
+   ],
+   "accounts": [
+    "sample",
+    "dense"
+   ],
+   "phase1": "U3 (af6f8bea) rotation; caption unchanged since W8",
+   "regressionOf": null,
+   "invariants": [
+    "142",
+    "147"
+   ]
+  },
+  {
+   "id": "HR-41",
+   "severity": "P2",
+   "category": "layout",
+   "title": "A week report's Study card hides its top topics' names on the iPad: the title column gets 0 px at 1180 and 16 px at 820 ('4.5.4.1 32m' with no name)",
+   "detail": "Dense account, #/reports/week/2026-11-23, reproduced twice. The Study card's TOP TOPICS row is a 5-column grid whose last three columns are fixed (time 60, reviews 44, band 72 px) and kept even when the week has no reviews or band for the row. In the three-card row (ipadl, row 286 px wide) the name cell gets 60 px, the mono ref '4.5.4.1' takes 48 of it and .k-rp-topic-t ('Unsigned binary and binary arithmetic', 231 px) gets 0 px — the row reads '1 · 4.5.4.1 32m'. ipad 16 px ('U..'), mac 96 px, iphone 150, split 231. The same grid serves Code's lessons (reports.js:982-985) and the month and overview topic lists.",
+   "rootCause": "css/views/reports.css:214 (grid-template-columns 18px minmax(0,1fr) var(--rp-topic-time) var(--rp-topic-rev) var(--rp-topic-st), tokens.css:1110-1112 = 60/44/72 px) with the name cell holding dot + non-shrinking ref + title (reports.css:217-218; reports.js:805-807); only the ≤700 tier (reports.css:790) drops a column.",
+   "evidence": "/Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/home-reports/reports-week-ipadl-dense.png; /Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/home-reports/reports-week-ipad-dense.png; eval ipadl: row 286 px, columns '18px 59.6px 60px 44px 72px', .k-rp-topic-t width 0 (scrollWidth 231); widths mac 96, ipad 16, iphone 150, slide 123, split 231",
+   "fix": "Let the empty reviews/band cells collapse (auto columns, or omit the cells and the columns when the week has none), or in a narrow card (container query on the Study card) move time/band under the title as a second line, so the title keeps at least ~50% of the row.",
+   "effort": "S",
+   "devices": [
+    "ipadl",
+    "ipad",
+    "mac"
+   ],
+   "accounts": [
+    "dense"
+   ],
+   "phase1": null,
+   "regressionOf": null,
+   "invariants": [
+    "47",
+    "50"
+   ]
+  },
+  {
+   "id": "HR-42",
+   "severity": "P3",
+   "category": "layout",
+   "title": "iPad portrait: the Studied tile's comparison chip ('▲ 1h 43m on last wk') runs 20 px out of its tile and is cut at the next tile",
+   "detail": "Dense account, #/reports/week/2026-11-23 at ipad (820), reproduced twice. In the five-tile row each tile is 135 px; the chip .k-rp-cmp (white-space: nowrap) is 141 px wide, from x=102 to 243 while the tile ends at 223 and the Topics tile starts at 233. Inside the 141 px the last word is clipped at the tile edge in the screenshot. Fits at mac (−79), ipadl (−21), iphone (−25), slide (−11).",
+   "rootCause": "css/views/reports.css:74 (.k-rp-cmp nowrap, align-self flex-start, no max-inline-size) inside .k-rp-tile (reports.css:67, flex 1 1 var(--rp-tile-min), min-inline-size 0).",
+   "evidence": "/Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/home-reports/reports-week-ipad-dense.png; eval ipad: chip [102,243] scrollWidth 141, tile [88,223]",
+   "fix": "Give .k-rp-cmp max-inline-size: 100% with overflow: hidden; text-overflow: ellipsis (or allow it to wrap), or shorten the week's label to '▲ 1h 43m'.",
+   "effort": "S",
+   "devices": [
+    "ipad"
+   ],
+   "accounts": [
+    "dense"
+   ],
+   "phase1": null,
+   "regressionOf": null,
+   "invariants": [
+    "47"
+   ]
+  }
+ ],
+ "novRecheck": [
+  {
+   "id": "HR-01",
+   "verdict": "fixed",
+   "note": "Continue desks ordered by last study (dense: IT, Maths, CS, Collection); spaces join once started"
+  },
+  {
+   "id": "HR-02",
+   "verdict": "fixed",
+   "note": "reportstore.js:328-337 rebuilds a saved empty week once Focus exists; dense rebuild of 6 weeks equals the saved facts"
+  },
+  {
+   "id": "HR-04",
+   "verdict": "fixed",
+   "note": "Money speaks in Upcoming (rule 'Phone contract is due on Fri 4 Dec', masked under Hide amounts); spaces via KOS.today.spaces"
+  },
+  {
+   "id": "HR-05",
+   "verdict": "fixed",
+   "note": "Home Study hours and Reports agree: week 30 Nov 17 min both; week 23 Nov 157 min = Home's per-day sums"
+  },
+  {
+   "id": "HR-16",
+   "verdict": "fixed",
+   "note": "a tick after the 30-day milestone was recorded paid 1 gold (no repeat); see HR-33 for the toast"
+  },
+  {
+   "id": "HR-17",
+   "verdict": "fixed",
+   "note": "code 60 + ja 30 min week: 'Code took the largest share, 1h of 1h 47m'; Home legend Code/Japanese with hues"
+  },
+  {
+   "id": "HR-18",
+   "verdict": "fixed",
+   "note": "Daily goal directives are links (home.js:627-640), no pay"
+  },
+  {
+   "id": "HR-31",
+   "verdict": "fixed",
+   "note": "report.js:473-488 reads KOS.mediadb.activeEvent"
+  },
+  {
+   "id": "HR-08",
+   "verdict": "fixed",
+   "note": "heat grid spans 01–23 (week 23 Nov shows 01:22 and 02:27 blocks)"
+  },
+  {
+   "id": "HR-09",
+   "verdict": "fixed",
+   "note": "Share dialog closes on Back (0 overlays after history.back)"
+  },
+  {
+   "id": "HR-13",
+   "verdict": "fixed",
+   "note": "Focus overview headline 'many of them late at night' beside Night Owl"
+  },
+  {
+   "id": "HR-21",
+   "verdict": "fixed",
+   "note": "habit tick Undo writes one correction (−5 XP −1 gold −2 HP)"
+  },
+  {
+   "id": "HR-22",
+   "verdict": "fixed",
+   "note": "Empty account: 0 reports saved, 0 report notifications, Reports shows 'first weekly report arrives on Monday'"
+  },
+  {
+   "id": "HR-23",
+   "verdict": "fixed",
+   "note": "Home split and Reports keys include study spaces"
+  },
+  {
+   "id": "HR-24",
+   "verdict": "fixed",
+   "note": "home.js:191-193 skips an exam already sat (KOS.todo.examSat) — code read"
+  },
+  {
+   "id": "HR-26",
+   "verdict": "still open",
+   "note": "the week template is fixed, but the story, month narrative and climber persona keep 'on N of M days' beside Focus time — filed as HR-35"
+  },
+  {
+   "id": "HR-29",
+   "verdict": "not reproducible",
+   "note": "examMins reads KOS.todo.minsFor (one definition); not exercised with a renamed exam"
+  },
+  {
+   "id": "HR-30",
+   "verdict": "fixed",
+   "note": "#stage scrollTop 781 kept across a background rerender"
+  },
+  {
+   "id": "HR-03",
+   "verdict": "still open",
+   "note": "Phase 3; W7 now folds the day list under the greeting on iPad portrait but it overflows the hero — HR-32"
+  },
+  {
+   "id": "HR-06",
+   "verdict": "still open",
+   "note": "Phase 3: 'Daily goal 0 / 4' shows 3 (Sample)"
+  },
+  {
+   "id": "HR-07",
+   "verdict": "still open",
+   "note": "Phase 3: season chip still covers the Daily goal count at ipadl"
+  },
+  {
+   "id": "HR-11",
+   "verdict": "still open",
+   "note": "Phase 3: '3 overdue' with 2 shown"
+  },
+  {
+   "id": "HR-12",
+   "verdict": "fixed",
+   "note": "goals#4: ring has a visible 'days left' caption and is no longer aria-hidden"
+  },
+  {
+   "id": "HR-27",
+   "verdict": "still open",
+   "note": "Phase 3: Upcoming still prints 'compsci'"
+  },
+  {
+   "id": "HR-28",
+   "verdict": "still open",
+   "note": "Phase 3, partly improved by U3 (4 habits, open first); still no 'N more'"
+  }
+ ]
+}
