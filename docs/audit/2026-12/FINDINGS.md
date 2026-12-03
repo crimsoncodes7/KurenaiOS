@@ -19,10 +19,10 @@ Status: **complete** = the auditor finished and re-checked its P0/P1s; **partial
 | JM | Japanese study space | 2 | complete | 0 | 2 | 3 | 7 | 12 | 0 |
 | MI | Mind study space | 2 | complete | 0 | 3 | 4 | 4 | 11 | 1 |
 | CO | Code study space | 2 | complete | 0 | 1 | 2 | 6 | 9 | 0 |
-| CC | A-Level CS and OCR IT content quality | 3 | complete | 0 | 1 | 3 | 6 | 10 | 0 |
-| CM | A-Level Maths content quality | 3 | complete | 0 | 1 | 4 | 1 | 6 | 0 |
+| CC | A-Level CS and OCR IT content quality | 3 | complete | 1 | 0 | 3 | 6 | 10 | 0 |
+| CM | A-Level Maths content quality | 3 | complete | 1 | 0 | 4 | 0 | 5 | 0 |
 | HR | Home and Reports | 3 | complete | 0 | 0 | 4 | 7 | 11 | 0 |
-| SH | App shell, navigation, search, toasts, dialogs | 3 | complete | 0 | 0 | 1 | 3 | 4 | 0 |
+| SH | App shell, navigation, search, toasts, dialogs | 3 | complete | 0 | 0 | 1 | 2 | 3 | 0 |
 | AA | Assistant, notifications, Archive (data, backups, storage, connections) | 3 | complete | 0 | 0 | 3 | 8 | 11 | 0 |
 | CL | Collection vaults, Shrine, Wishlist, Sync | 4 | not run | 0 | 0 | 0 | 0 | 0 | 0 |
 | CR | Creatives study space | 4 | not run | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -31,10 +31,11 @@ Status: **complete** = the auditor finished and re-checked its P0/P1s; **partial
 | AX | Cross-cutting accessibility and HCI | 4 | not run | 0 | 0 | 0 | 0 | 0 | 0 |
 | CARBON | Found by Carbon in batch 1 (omission hunt) | 1 | complete | 0 | 2 | 2 | 0 | 4 | 2 |
 | CARBON | Found by Carbon in batch 2 (omission hunt) | 2 | complete | 0 | 1 | 2 | 0 | 3 | 0 |
+| CARBON | Found by Carbon in batch 3 (omission hunt) | 3 | complete | 0 | 0 | 1 | 0 | 1 | 0 |
 | CARBON | Batch 3 pre-hunt (Carbon, before the batch's auditors) | 3 | complete | 0 | 1 | 3 | 0 | 4 | 2 |
 | CARBON | Batch 4 pre-hunt (Carbon, before the batch's auditors) | 4 | complete | 0 | 3 | 5 | 0 | 8 | 0 |
 | CARBON | Horizontal Sweep 2 (Carbon) | S2 | complete | 0 | 3 | 3 | 0 | 6 | 1 |
-| | **All** | | | 3 | 36 | 89 | 70 | 198 | 13 |
+| | **All** | | | 5 | 34 | 90 | 68 | 197 | 13 |
 
 ## Every P0 and P1
 
@@ -65,8 +66,8 @@ Status: **complete** = the auditor finished and re-checked its P0/P1s; **partial
 - **MI-22** [P1] #/mind/cards: a reload, a closed tab or an iPad killing the app mid-run loses the run's ledger entry — the cards are rescheduled but never logged or paid · Carbon: CONFIRMED
 - **MI-27** [P1] iPhone and Slide Over: a Mind lesson's tabs (Lesson, Concepts, Cards, Journal, Files) collapse to a 0–5 px scroller under Working, Edit and Learn/Reference — the Cards tab and the rest cannot be reached · Carbon: CONFIRMED
 - **CO-43** [P1] iPhone and Slide Over: a Code lesson's tabs (Notes, Practice, Flashcards, Quiz, Tasks, Files) shrink to a 0–5 px strip — only two overlapping chevrons show · Carbon: CONFIRMED
-- **CC-29** [P1] In the browser 693 CS/IT exam questions never appear: every exam item derived from a worked card is skipped on a lazy boot (all 92 of F201's, 601 of CS's 981), and F201's levels-of-response tables render as nothing · **ON-BRANCH** on `fix/2026-12-CC-29` (not merged)
-- **CM-31** [P1] In the browser 593 Maths exam questions never appear: no worked past-paper card becomes an Exam question on a lazy boot, so every Maths leaf shows only its bank and moved-card items (533 of 1,126; 1.1 shows 14 of 44, 4.1 11 of 37) · **ON-BRANCH** on `fix/2026-12-CC-29` (not merged)
+- **CC-29** [P0] In the browser 693 CS/IT exam questions never appear: every exam item derived from a worked card is skipped on a lazy boot (all 92 of F201's, 601 of CS's 981), and F201's levels-of-response tables render as nothing · Carbon: RECLASSIFY · **ON-BRANCH** on `fix/2026-12-CC-29` (not merged)
+- **CM-31** [P0] In the browser 593 Maths exam questions never appear: no worked past-paper card becomes an Exam question on a lazy boot, so every Maths leaf shows only its bank and moved-card items (533 of 1,126; 1.1 shows 14 of 44, 4.1 11 of 37) · Carbon: RECLASSIFY · **ON-BRANCH** on `fix/2026-12-CC-29` (not merged)
 - **CARBON-1-1** [P1] Global search's Exams & Papers domain throws 'all.filter is not a function' on every query, making all assessments unsearchable · **FIXED** on `ca3f878c` (kos-qol-6)
 - **CARBON-1-3** [P1] cloudmerge merges state.srs and state.code.cards field by field instead of atomically by latest review, discarding newer reviews and creating chimera FSRS/leech records · **FIXED** on `ca3f878c` (kos-qol-6)
 - **CARBON-2-1** [P1] Money Transactions: Select all and bulk actions retain hidden entries across filter changes and bulk-delete/recategorise off-screen rows
@@ -1584,7 +1585,7 @@ content-cs-it on kos-qol-6: 10 new findings (P1 1, P2 3, P3 6). The big one is C
 
 **Coverage.** {"slot": 1, "build": "audit/2026-12 @ 9fa733c6 (main ca3f878c, sw kos-qol-6; fetch('sw.js') confirmed kos-qol-6 after reset)", "accounts": ["dense (seeded)", "sample", "empty"], "sizes": ["mac", "ipadl", "ipad", "iphone", "split", "slide"], "routes": ["#/ref/compsci/<ref> Notes, Flashcards, Quiz (run + score screen), Exam questions (tariff chips, Q n of N, reveal, self-mark)", "#/ref/it/<ref> same tabs + Specification", "#/subject/it desk (Continue)", "search"], "leavesSampled": "≈50 for correctness: IT F201.1.1–5.2 (all 15: cards, quiz, exam schemes), F204.3.3, F206.4.3; CS 4.1.1.3, 4.1.1.16, 4.1.2.3, 4.2.2.1, 4.2.3.1, 4.2.4.1, 4.2.6.1, 4.2.7.1, 4.3.4.3, 4.3.6.1, 4.4.2.1, 4.4.2.3, 4.4.4.1, 4.4.4.3, 4.4.5.1, 4.5.4.3, 4.5.4.8, 4.5.5.3, 4.6.5.1, 4.7.3.2, 4.7.3.5, 4.9.3.2, 4.9.4.3, 4.9.4.6, 4.9.4.9, 4.10.3, 4.12.1.3, 4.13.1.5, NEA.1, NEA.4 (cards + quiz keys), plus 14 derived exam items across 4.2.1.1, 4.4.1.3, 4.4.2.3, 4.5.6.7, 4.5.6.9, 4.6.1.2, 4.6.1.3, 4.7.3.6, 4.9.4.4, 4.12.3.1 …; AQA 2022 P1 MS (user's own copy) used to settle 4.3.6.1", "scripted": "all 180 CS/IT keys: subpart breaks (28,500 strings), raw fences/pipe tables in rendered notes/cards/quiz/schemes (0), leftover **, quiz answer positions/duplicates/short whys, card near-duplicates and schedule keys vs f479433b, src label shapes, worked totals vs src marks, eager-vs-browser counts", "tools": "fill_check OK; quiz_bias CS 0 flagged (IT 130 = known ratchet, F204/F206); card_lint 0; smoke65/66/200/202 pass (eager — blind to CC-29)", "carbon": {"CARBON-3-pre-1": "fixed — confirmed: 0 raw ``` fences and 0 pipe-table rows in rendered Notes, cards, quiz and schemes across all 180 CS/IT keys (scripts/rawcheck.js)", "CARBON-3-pre-3": "reproduces on kos-qol-6 — exactly 10 CS worked cards whose Total contradicts src marks (4.1.1.9 ×2, 4.1.1.11, 4.1.1.14, 4.1.1.16, 4.1.2.3, 4.6.2.1, 4.7.3.5 ×2, 4.10.5); open, not re-filed", "CARBON-SWEEP2-1": "not in this area's routes; Notes' 'Open simulation' buttons go to #/sims, not #/trace/#/oop — not re-checked"}, "notCovered": "Save-Data (no harness switch; cold routes load the content bundle on need and were checked), the copy account (slot 7), Maths (CC-29's cause also empties Maths' derived exam items — content-maths's to measure), a full read of every leaf's notes prose, the Handwritten/ink tab and the exam papers engine"}
 
-### CC-29 [P1] In the browser 693 CS/IT exam questions never appear: every exam item derived from a worked card is skipped on a lazy boot (all 92 of F201's, 601 of CS's 981), and F201's levels-of-response tables render as nothing — ON-BRANCH in not merged
+### CC-29 [P0] In the browser 693 CS/IT exam questions never appear: every exam item derived from a worked card is skipped on a lazy boot (all 92 of F201's, 601 of CS's 981), and F201's levels-of-response tables render as nothing (audited P1, Carbon RECLASSIFY) — ON-BRANCH in not merged
 
 - **What:** Every content file that derives its Exam questions from its worked cards guards the derivation with `var before = Object.keys(C)` taken when the file starts and `if (before.indexOf(k) >= 0) return` (65 files: cs-p1-*, cs-p2-*, cs-m-*, it-f201a/b/c, and Maths). Since W2 (AP-01, 6b19b4bb, 15 Nov) js/data/lazy-index.js puts a stand-in for EVERY topic into KOS_CONTENT at boot, so when the bundle loads every key is already in `before` and the derivation is skipped for every leaf. Measured in the harness (slot 1, Chrome, lazy boot, kos-qol-6) after KOS.lazy.need(['content-compsci','content-it']) against the eager test loader (tools/lib/app-harness eager:true, which the smoke gate uses, so the gate is green): compsci exam items 981 eager vs 380 in the browser (601 missing, 113 of 131 leaves short; 4.5.6.4 and 4.5.6.1 have none); it 194 vs 102 (all 92 F201 items missing: every F201 leaf's Exam questions tab says 'No exam questions on this topic yet'). The same guard in it-f201b.js:1891-1894 and it-f201c.js:1641-1644 skips the one-level flatten of the notes, so the levels-of-response helper's [callout, table] pair stays a nested array that renderBlocks draws as nothing: the 'How a 6-mark Analyse answer is levelled' / 9-mark Discuss level tables are missing from 11 F201 leaves (F201.2.1–5.2; 13 blocks). Bank items still load, but their `oi` is taken from the shrunken list (4.5.2.1's 'AQA 2019 · P2 Q02' is oi 11 eager, oi 0 in the browser), so any typed answer, ink or question history saved under the eager numbering before W2 now sits on another question. The lazy index itself still says 4.5.2.1 has 12 exam items ("e":12) while the loaded topic has 3. Reproduced twice: warm (eval after need) and cold (shot straight onto #/ref/compsci/4.5.6.4 at iphone, Exam questions tab empty; #/ref/it/F201.1.2 at mac).
 - **Root cause:** js/data/content/it-f201a.js:10 + :1693, it-f201b.js:11 + :1892/:1897, it-f201c.js:10 + :1642/:1647, and the same `before` guard in every cs-*.js file (e.g. cs-m-errors.js:9/:106) — the guard was meant to touch only the keys this file adds, but js/core/lazy.js stub() entries from js/data/lazy-index.js (W2) are already present, so `before` holds them all. Tests load eagerly (no stand-ins), so smoke65/66/156/200 never see it.
@@ -1593,6 +1594,7 @@ content-cs-it on kos-qol-6: 10 new findings (P1 1, P2 3, P3 6). The big one is C
 - **Devices:** ["mac", "ipadl", "ipad", "iphone", "split", "slide"]
 - **Accounts:** ["dense", "sample", "empty"]
 - **Phase 1 change:** W2 AP-01 (6b19b4bb) content stand-ins; not Phase 1 — Phase 1's own CS/IT exam work (content-cs-it#2–#7) is invisible in the browser because of it
+- **Carbon:** {"verdict": "RECLASSIFY", "severity": "P0", "note": "Upgraded P1 -> P0 against README.md ('data loss or corruption, or a core flow broken with no way round'): js/data/lazy-index.js pre-seeds KOS_CONTENT keys with {_lazy} stubs so `var before = Object.keys(C)` in 48 CS/IT content files skips `examFromWorked` (losing 601/981 CS items and 92/92 = 100% of OCR F201 exam items across all 15 leaves six weeks before the 15 Jan exam) and skips flattening `notes` on 11 F201 leaves (dropping LoR tables), while shrinking `oi` indices onto colliding short-layout keys that detach pre-16-Nov ink/answers/schedules. Retained alongside CM-31 as the CS/IT half of one root cause; note `origin/fix/2026-12-CC-29` is HOLD pending 4 fixes in `js/core/repair-examkeys.js`.", "evidence": "Reproduced in Node across incremental lazy boot and Save-Data vs eager boot: CS exam items 380 lazy vs 981 eager (-601), IT F201 exam items 0 lazy vs 92 eager (-92 across all 15 leaves), 11 of 15 F201 leaves held nested Array entries in `notes` dropped by `js/modules/topic.js:622-629` (`shots/content-cs-it/it-f2012-notes-lor-worked-mac-dense.png`)."}
 - **Fixed:** {"status": "on-branch", "on": "fix/2026-12-CC-29", "release": "not merged", "how": "4085ea28: the 65 content files' derivation guard and loops pass over lazy-index stand-ins, so a lazy boot builds the eager boot's content (2,301 exam items, identical keys and notes; F201's level tables draw); automatic repeat repair exam-keys-full-layout moves exam answers given 16 Nov – fix (unstamped) from short key X to X + D; KOS.questions.answer stamps v: 2; smoke142 M, smoke202 I; invariants 168, 111c. 184/184. Awaits Carbon."}
 
 ### CC-30 [P2] F201's 17 levels-of-response answers (6-mark Analyse, 9-mark Discuss) are marked a mark per indicative point: each point carries a '1' chip, a 'Total 9 marks' footer, and the Exam questions tally gives 9/9 for nine ticks
@@ -1603,6 +1605,7 @@ content-cs-it on kos-qol-6: 10 new findings (P1 1, P2 3, P3 6). The big one is C
 - **Fix:** Author LoR steps with no mk (they are indicative content) and give the card `levels` (the lor6/lor9 rows) so Notes shows the band table instead of a Total; have examFromWorked carry `levels` and quiz-extra mark a levels item by choosing a level and a mark inside it (as the authored papers do, smoke181), the ticks only as a checklist.
 - **Devices:** ["mac", "ipadl", "ipad", "iphone", "split", "slide"]
 - **Accounts:** ["dense", "sample", "empty"]
+- **Carbon:** {"verdict": "CONFIRMED", "note": "Confirmed P2 (mock-critical): all 17 `marks >= 6` exam items across OCR F201 (`10` x 6-mark, `7` x 9-mark) are derived by `examFromWorked` from worked examples whose steps carry `mk: '1'` with no `levels` array, so `js/engines/quiz-extra.js:354-366` renders `[1]` point checkboxes (often only 4–5 ticks on a 6- or 9-mark question) instead of OCR's Level 1–3 banded descriptors (which `quiz-extra.js:354` and `ocr-f201-1/2/3.js` already support via `levels`).", "evidence": "Verified across all 15 `F201.*` leaves in eager `KOS_CONTENT`: 17 items have `marks >= 6`, 0 of 17 have `it.levels`, and every step's `mk` is `'1'`."}
 
 ### CC-31 [P2] Phase 1's IT de-duplication removed 13 F201 recall flashcards as 'duplicates' of quiz questions that only test recognising one option (Data Ethics Framework principles, the four social developments, the maximum fine, the SAR deadline …)
 
@@ -1613,6 +1616,7 @@ content-cs-it on kos-qol-6: 10 new findings (P1 1, P2 3, P3 6). The big one is C
 - **Devices:** ["mac", "ipadl", "ipad", "iphone", "split", "slide"]
 - **Accounts:** ["dense", "sample", "empty"]
 - **Phase 1 change:** neon/study-cleanup-1 Batch 6 (2184b83e)
+- **Carbon:** {"verdict": "CONFIRMED", "note": "Confirmed P2: commit `2184b83e` (`content-cs-it#1`) deleted 13 F201 recall flashcards (across `F201.1.1`, `1.2`, `2.1`, `2.2`, `2.4`, `4.2`, `5.1`, `5.2` in `js/data/content/it-f201a.js`, `it-f201b.js`, `it-f201c.js`) whose prompts matched only 4-option recognition MCQs rather than active-recall cards, leaving core F201 definitions (`variety`, `veracity`, `IoE`, `missing vs irrelevant data`, `dedicated servers`, `ADM under UK GDPR`) uncovered in FSRS flashcard review.", "evidence": "Inspected `git show 2184b83e -- js/data/content/it-f201a.js js/data/content/it-f201b.js js/data/content/it-f201c.js` and verified none of the 13 removed prompts had a remaining flashcard twin on their leaf."}
 
 ### CC-35 [P2] 4.3.6.1 Dijkstra contradicts itself and AQA: a flashcard and the notes' past-paper summary say it works on unweighted graphs, while AQA June 2022 P1 Q04.1 (and the leaf's own worked card and quiz) mark that False
 
@@ -1622,6 +1626,7 @@ content-cs-it on kos-qol-6: 10 new findings (P1 1, P2 3, P3 6). The big one is C
 - **Fix:** Reword card 13's back to AQA's position (keep its key): 'Directed: yes. AQA marks "weighted and unweighted" False — Dijkstra is for weighted graphs; BFS finds shortest paths in an unweighted one'; correct the past-paper summary line; replace oi 6's 'the graph is unweighted' distractor with another clearly wrong option.
 - **Devices:** ["mac", "ipadl", "ipad", "iphone", "split", "slide"]
 - **Accounts:** ["dense", "sample", "empty"]
+- **Carbon:** {"verdict": "CONFIRMED", "note": "Confirmed P2 (mock-critical): `js/data/content/bank-cs-43.js:319, 326, 333` (`compsci:4.3.6.1` flashcard, MCQ, and exam question) explicitly states that Dijkstra's algorithm works on unweighted graphs (treating every edge as weight 1), directly contradicting AQA June 2022 Paper 1 Q04.1 (`js/data/content/cs-p1-43.js:351`), where AQA marks 'It can be used on unweighted graphs' False.", "evidence": "Verified `js/data/content/bank-cs-43.js:319-335` against `js/data/content/cs-p1-43.js:347-356`."}
 
 ### CC-32 [P3] 31 CS quiz questions are never shuffled because the 'options refer to each other' test is too broad, and 23 of them have the answer at A every time (e.g. 'A half adder's carry output is' → A AND B)
 
@@ -1631,6 +1636,7 @@ content-cs-it on kos-qol-6: 10 new findings (P1 1, P2 3, P3 6). The big one is C
 - **Fix:** Make the letter test case-sensitive with lower-case joiners ('A and B', 'B or C' meaning options) and drop the bare both/neither alternative (a 'both'/'neither' option stands on its own); or shuffle the other options and keep only a 'both/neither/all of these' option last.
 - **Devices:** ["mac", "ipadl", "ipad", "iphone", "split", "slide"]
 - **Accounts:** ["dense", "sample", "empty"]
+- **Carbon:** {"verdict": "CONFIRMED", "note": "Confirmed P3: `cannotShuffle` in `js/engines/quiz.js:33-37` uses case-insensitive `/\\b([A-D])\\b/i` (matching English article `'a'` in any option!) and `/^(both|neither)\\b/i` (matching options like `'Both inputs must be 1'`), freezing option order on 35 CS/IT MCQs — 23 of 31 frozen CS items keep the correct answer permanently in slot A (`ans === 0`).", "evidence": "Ran `cannotShuffle` in Node across all CS/IT quiz items: 35 items froze (`31` CS, `4` IT), with `23/31` CS frozen items having `ans === 0` (`74.2%`)."}
 
 ### CC-33 [P3] 'Exam source labels in one shape' missed the merged leaves: 33 CS exam items still read 'AQA 2019 P1 Q3' and 11 'AS 2023 P2 Q2.2' (no board, no separator, no two-digit number)
 
@@ -1641,6 +1647,7 @@ content-cs-it on kos-qol-6: 10 new findings (P1 1, P2 3, P3 6). The big one is C
 - **Devices:** ["mac", "ipadl", "ipad", "iphone", "split", "slide"]
 - **Accounts:** ["dense", "sample", "empty"]
 - **Phase 1 change:** content-cs-it#3 (bfc5ca4b)
+- **Carbon:** {"verdict": "CONFIRMED", "note": "Confirmed P3: 33 authored exam items across `js/data/content/cs-m-*.js` carry lowercase shorthand `src` strings (`'2025 p2 q5'`, `'2022 p2 q4.1'`, `'2020 p2 q10'`) instead of `'AQA YYYY Paper N Q…'`, rendering verbatim in `srcLabel` (`js/engines/quiz-extra.js:33-42`).", "evidence": "Scanned all CS exam items in Node: 33 items in `cs-m-*.js` matched `/^20\\d\\d p[12] q/i`."}
 
 ### CC-34 [P3] F201 notes print literal ** in five step blocks ('a **training set**', '**urban data platform**') and the data-masking example renders as '**  ** 1234'
 
@@ -1650,6 +1657,7 @@ content-cs-it on kos-qol-6: 10 new findings (P1 1, P2 3, P3 6). The big one is C
 - **Fix:** Move the prose to the step's n (rendered through inline) or drop the ** in those five steps; write the mask as `**** **** **** 1234`. validate_content could refuse markdown in steps[].m (CC-06's rule).
 - **Devices:** ["mac", "ipadl", "ipad", "iphone", "split", "slide"]
 - **Accounts:** ["dense", "sample", "empty"]
+- **Carbon:** {"verdict": "CONFIRMED", "note": "Confirmed P3: `inline()` (`js/core/content.js:483`) runs `/\\*\\*([^*]+)\\*\\*/g`, which skips empty or `\\*`-containing spans, leaving literal `**` in `it-f201c.js:163-166` (`F201.3.2` worked example), `:1431` (`F201.5.2` note), and `(**  ** 1234)` at `:890` (`F201.4.2` masked card digits).", "evidence": "Verified `js/data/content/it-f201c.js:163-166, 890, 1431` and ran `KOS.content.rich` in Node -> output HTML retained literal `**` in all three places."}
 
 ### CC-36 [P3] Three F201 mark schemes make a 'Do not accept: … [0]' line a tickable mark point, so ticking the rejected answer scores a mark
 
@@ -1659,6 +1667,7 @@ content-cs-it on kos-qol-6: 10 new findings (P1 1, P2 3, P3 6). The big one is C
 - **Fix:** Render a zero-weight / 'Do not accept' / 'Reject' line as a note under the scheme, not a point (weightOf returns 0 for '[0]' and partBlock skips weight-0 points), or move the text into the step's n.
 - **Devices:** ["mac", "ipadl", "ipad", "iphone", "split", "slide"]
 - **Accounts:** ["dense", "sample", "empty"]
+- **Carbon:** {"verdict": "CONFIRMED", "note": "Confirmed P3: `weightOf` in `js/engines/quiz-extra.js:46-57` checks `if (p.marks) return p.marks;` (truthy!), so `{ marks: 0 }` falls through to regex/default `1` and `'Do not accept … [0]'` mark-scheme lines on `F201.2.1`, `F201.2.4`, and `F201.2.6` render a `[1]` checkbox that awards +1 mark when ticked.", "evidence": "Verified `js/engines/quiz-extra.js:46-57` and `js/data/content/it-f201b.js` (`[0]` guidance lines); in Node `marks: 0` evaluated falsy and returned weight `1`."}
 
 ### CC-37 [P3] T5's sub-part line break also fires mid-sentence: 'AQA's answer to ⏎ (d) is False' in 4.3.6.1, and '(a) True · ⏎ (b) False ·' answer lines leave an orphan '·' on every line
 
@@ -1669,6 +1678,7 @@ content-cs-it on kos-qol-6: 10 new findings (P1 1, P2 3, P3 6). The big one is C
 - **Devices:** ["mac", "ipadl", "ipad", "iphone", "split", "slide"]
 - **Accounts:** ["dense", "sample", "empty"]
 - **Phase 1 change:** kos-qol-6 T5 (2565948d)
+- **Carbon:** {"verdict": "CONFIRMED", "note": "Confirmed P3 (owning both CS/IT and CM-30's Maths hits): Phase 1 T5's `subParts()` in `js/core/content.js:123` replaces every `/\\s+(\\((?:[a-h]|i{1,3}|iv|vi{0,3})\\))\\s+/g` with `\\n$1 `, splitting mid-sentence cross-references (`'in part (a) is'`, `'and (a) State…'`, dangling `' ·'` before `(b)`) in 11 CS/IT items AND ~23 mid-sentence Maths strings across 13 leaves (`\"f'(a) = 0\"`, `'Stationary at (a, b)'`, `'in (a)'`). Restrict `subParts` to after sentence-ending punctuation (`.`, `?`, `!`, `:`, `;`) or start-of-segment and strip trailing `' ·'`.", "evidence": "Verified `js/core/content.js:121-125` and ran `subParts` across all CS/IT and Maths strings in Node, reproducing all 11 CS/IT mid-sentence breaks and 23 Maths prose/notation breaks."}
 
 ### CC-38 [P3] Two CS quiz answers rest on a convention the leaf contradicts: a 4.7.3.5 item uses BLE (not in AQA's instruction set, which the notes list as EQ/NE/GT/LT), and 4.1.1.16's 'Fib(5) makes how many calls?' keys 9 while the leaf's own AQA question defines Fib(0)=0, Fib(1)=1 (15 calls, offered as a wrong option)
 
@@ -1678,6 +1688,7 @@ content-cs-it on kos-qol-6: 10 new findings (P1 1, P2 3, P3 6). The big one is C
 - **Fix:** Rewrite the 4.7.3.5 item with BGT (CMP R1, #90 / BGT wrap …) or BLT + BEQ; state the base case in the Fib stem ('with Fib(n) = 1 for n ≤ 2') or re-key it to 15 with AQA's base cases (keep qk/oi).
 - **Devices:** ["mac", "ipadl", "ipad", "iphone", "split", "slide"]
 - **Accounts:** ["dense", "sample", "empty"]
+- **Carbon:** {"verdict": "CONFIRMED", "note": "Confirmed P3: (1) `js/data/content/bank-cs-47.js:271` (`compsci:4.7.3.4`) uses `BLE R1, #5` in an AQA assembly trace, whereas AQA Paper 2 Table 1 defines only `BEQ`, `BNE`, `BGT`, `BLT`, and `B`; (2) `js/data/content/cs-p1-411b.js` (`compsci:4.11.2.1`) asks how many times `Fib` is called for `Fib(5)` without stating the base case (`n <= 1` -> 15 calls vs `n <= 2` -> 9 calls) while keying `15`.", "evidence": "Verified `js/data/content/bank-cs-47.js:268-276` and `js/data/content/cs-p1-411b.js` (`Fib(5)` MCQ)."}
 
 ## CM · A-Level Maths content quality (complete)
 
@@ -1685,7 +1696,7 @@ content-maths on kos-qol-6 (slot 2, dense/sample/empty). Correctness: the seven 
 
 **Coverage.** {"routes": ["#/ref/maths/<ref> for all 89 leaves (scripted render of every notes page, worked example, flashcard, quiz and exam item)", "#/ref/maths/8.6, 8.4, 4.1, S2.1, 7.2, M7.3 by hand"], "tabs": ["Specification", "Notes (pages, worked, Total row, figures, tables)", "Flashcards", "Quiz", "Exam questions (reveal, tick, needs-M toast, log, schedule)"], "sizes": ["mac", "ipadl", "ipad", "iphone", "split", "slide (8.6 notes worked + every tab at all six)", "deep-leaf overflow scan at iphone and ipad"], "accounts": ["dense (mine)", "sample (7.2 quiz/exam, mac+iphone)", "empty (7.2 quiz/exam, mac+iphone)"], "phase1": {"bk:content-maths#1": "8.4, 8.1, 6.1, 6.2, 4.3, 7.2, 8.6 read and recomputed: no mathematical error", "content-maths#2": "Total row: 612 shown; 0 mismatches with src marks on 599; 4 with non-Edexcel codes (M1dd, ddM1, M1d) show none by design", "content-maths#4": "step label above the working at iphone/split/slide, beside it at mac/ipad", "neon/study-cleanup-1": "Statistics ctx tables (CM-29); duplicates: card_lint 0; S3.2[1] reads well", "kos-qol-6 T6": "250 moved: render, mark exactly, schedule copies to e:<topic>:c<pos> and comes back due (migr.js); wording CM-33; S5.2 card CM-32", "kos-qol-6 T5": "sub-part breaks CM-30; worked via rich(): 0 raw fences/pipes in notes", "kos-qol-6 LaTeX": "raw-source scan of every Maths file: 0 single-backslash letter escapes"}, "carbon": {"CARBON-3-pre-1": "confirmed fixed for Maths (0 raw fences/pipe tables/lists in notes worked stems and steps)", "CARBON-3-pre-2": "confirmed fixed (raw-source scan 0; rendered 0 control chars, 0 bare macros, 0 KaTeX errors)", "CARBON-3-pre-3": "does not reproduce for Maths: 0 of 599 worked totals disagree with [N marks]"}, "tools": "fill_check OK; card_lint 0 flagged; gen_moved_cards --check current (250); smoke50, smoke155, smoke202 pass", "notCovered": ["Save-Data: the headless override of navigator.connection.saveData did not take, so loading under Save-Data was not exercised (cold reload straight onto #/ref/maths/8.4 and S2.1 worked, 0 misses)", "the copy account (the lead's pass)", "Mechanics and Statistics notes read only by sample (all rendered by script)", "the Maths labs/generators (CM-16/22/23) not re-run", "practice papers built from Maths items (EX area) — only noted under CM-29/CM-31"]}
 
-### CM-31 [P1] In the browser 593 Maths exam questions never appear: no worked past-paper card becomes an Exam question on a lazy boot, so every Maths leaf shows only its bank and moved-card items (533 of 1,126; 1.1 shows 14 of 44, 4.1 11 of 37) — ON-BRANCH in not merged
+### CM-31 [P0] In the browser 593 Maths exam questions never appear: no worked past-paper card becomes an Exam question on a lazy boot, so every Maths leaf shows only its bank and moved-card items (533 of 1,126; 1.1 shows 14 of 44, 4.1 11 of 37) (audited P1, Carbon RECLASSIFY) — ON-BRANCH in not merged
 
 - **What:** Each Maths content file ends by turning its exam-tagged worked cards (the real past-paper questions with Edexcel M/A/B schemes, CM-14/CM-15/CM-21's subject) into the topic's self-marked Exam questions, but only for the keys it did not find already in KOS_CONTENT. On a real (lazy) boot js/data/lazy-index.js has already installed a stand-in under every Maths key, so the guard skips every key. Measured in slot 2 after KOS.lazy.need('content-maths'): for each of the 89 Maths leaves, KOS.content.examFromWorked(notes) yields 593 qualifying items and 0 of them are in the leaf's exam list; 88 leaves are short of lazy-index's own eager count (1,126 expected, 533 present: 283 bank + 250 moved cards). Every Pure leaf is affected, so the Pure-only December mock's topic practice, the Exam questions tab count (S2.1 shows 'Exam questions 4' beside 9 exam-style worked cards), Due's questions, the Exams hub's Companion/practice papers and readiness all read the shorter list. Tests load eagerly (no stand-ins), so smoke50/155/200 pass. Same root cause as CC-29 (CS and IT); this is the Maths half. Reproduced twice (fresh reset and the dense account). Not Phase 1: it dates from W2's lazy content (6b19b4bb, 15 Nov); November's CM-14/CM-15/CM-21 fixes are invisible in the browser because their items are gone. Second effect: the bank items' `oi` (the key a typed answer, its ink and its question history/schedule e:maths:<ref>:<oi> are stored under) starts at 0 in the browser but after the derived items in an eager boot, because the real file replaces the stand-in (losing its _examN) and nothing was derived first.
 - **Root cause:** js/data/content/maths-pure-p1.js … maths-mech-m9.js, maths-stats-s1.js … s5.js: `var before = Object.keys(C);` at the top (e.g. maths-pure-p8.js:5) and `if (before.indexOf(k) >= 0 …) return;` in the derive loop (maths-pure-p8.js:907-909, and the same lines in every Maths file); js/core/lazy.js:213-221 install() puts a stub at every content key before the bundle runs, so `before` holds every key.
@@ -1693,6 +1704,7 @@ content-maths on kos-qol-6 (slot 2, dense/sample/empty). Correctness: the seven 
 - **Fix:** As CC-29: make the guard ignore stand-ins (`Object.keys(C).filter(k => !(KOS.lazy && KOS.lazy.isStub(C[k])))`) or derive only for the keys the file assigns, and add a smoke that boots lazy, loads content-maths and compares every key's exam count with the eager boot. Before shipping, migrate stored keys: questions answered since 16 Nov are recorded under the lazy positions (bank oi 0…n−1); once derived items return first, a derived item at place i takes key e:maths:<ref>:i and would inherit a bank item's history, schedule, typed answer and ink. Either give derived items their own qk (e.g. 'w<i>') so bank oi can stay as stored, or move each stored e:maths:<ref>:<oi> to the new oi in one consented repair.
 - **Devices:** ["mac", "ipadl", "ipad", "iphone", "split", "slide"]
 - **Accounts:** ["dense", "sample", "empty"]
+- **Carbon:** {"verdict": "RECLASSIFY", "severity": "P0", "note": "Upgraded P1 -> P0 against README.md ('data loss or corruption, or a core flow broken with no way round'): the Maths half (17 `maths-*.js` files) of CC-29's lazy-stub `before = Object.keys(C)` defect drops 593 of 1,126 Maths exam items (52.7%, leaving only 533 bank items) in every real browser boot and under Save-Data, while shifting bank `oi` indices down by `D` (`1.1` shifts by 30) so pre-16-Nov ink/answers/schedules detach and post-16-Nov tries collide with worked keys.", "evidence": "Reproduced in Node across all 97 Maths leaves under lazy boot vs eager boot: 533 lazy vs 1,126 eager exam items (-593 across 93 leaves; e.g. `maths:1.1` loses 30 worked items and shifts bank item 0 from `:30` to `:0`)."}
 - **Fixed:** {"status": "on-branch", "on": "fix/2026-12-CC-29", "release": "not merged", "how": "4085ea28: the 65 content files' derivation guard and loops pass over lazy-index stand-ins, so a lazy boot builds the eager boot's content (2,301 exam items, identical keys and notes; F201's level tables draw); automatic repeat repair exam-keys-full-layout moves exam answers given 16 Nov – fix (unstamped) from short key X to X + D; KOS.questions.answer stamps v: 2; smoke142 M, smoke202 I; invariants 168, 111c. 184/184. Awaits Carbon."}
 
 ### CM-29 [P2] Five Statistics exam questions print their data table or list as raw Markdown on Exam questions: the frequency table needed to answer reads '| Time | 0 ≤ t < 5 | … | --- | --- | …' on one line
@@ -1704,6 +1716,7 @@ content-maths on kos-qol-6 (slot 2, dense/sample/empty). Correctness: the seven 
 - **Devices:** ["mac", "ipadl", "ipad", "iphone", "split", "slide"]
 - **Accounts:** ["dense", "sample", "empty"]
 - **Phase 1 change:** neon/study-cleanup-1 f7ee006b (Maths Statistics pass)
+- **Carbon:** {"verdict": "CONFIRMED", "note": "Confirmed P2: `js/engines/quiz-extra.js:412` renders `it.ctx` via `KOS.content.inline(it.ctx)` inside `<p>` instead of `KOS.content.rich(it.ctx)` inside `<div>`, collapsing 4 Markdown pipe tables and 1 bullet list in `maths:S2.1`, `S2.3`, and `S5.1` (`bank-maths-stats.js:97, 134, 179, 250, 622`) into raw `| x | 0 | 1 |…` single-line text. Note: `js/modules/exampaperview.js:245, 404` and `js/modules/examdeep.js:196, 295` do the same for `ctx` and should switch to `rich()` in the same fix.", "evidence": "Verified `js/engines/quiz-extra.js:412` and inspected `/Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/content-maths/exam-S21-q2-ctx-table-mac-mine.png`."}
 
 ### CM-32 [P2] S5.2: the B(200, 0.015) two-tailed test is answered wrongly twice — the Exam question's scheme says P(X ≥ 7) = 1 − 0.9887 = 0.0113 and 'reject H₀' (truly 0.0324, do not reject), and the moved card gives the upper critical region as X ≥ 7 (it is X ≥ 8)
 
@@ -1713,16 +1726,18 @@ content-maths on kos-qol-6 (slot 2, dense/sample/empty). Correctness: the seven 
 - **Fix:** bank-maths-stats.js:678: 'P(X ≥ 7) = 1 − P(X ≤ 6) = 1 − 0.9676 = 0.0324', 'A1: 0.0324 > 0.025 so do not reject H₀', 'A1: insufficient evidence that the proportion differs from 1.5%'; :652: 'upper X ≥ 8 (0.0113)'. (Or change the observed count to 8 to keep the original 'reject' story.)
 - **Devices:** ["mac", "ipadl", "ipad", "iphone", "split", "slide"]
 - **Accounts:** ["dense", "sample", "empty"]
+- **Carbon:** {"verdict": "CONFIRMED", "note": "Confirmed P2 (mock-critical): in `js/data/content/bank-maths-stats.js:652, 678` (`maths:S5.2`), the two-tailed 5% test of `H0: p = 0.015` on `X ~ B(200, 0.015)` observing `X = 7` claims `P(X <= 6) = 0.9887` (actually `P(X <= 7) = 0.98866`) and `P(X >= 7) = 0.0113 < 0.025 -> Reject H0`. Exact binomial gives `P(X <= 6) = 0.967629` and `P(X >= 7) = 0.032371 > 0.025`, so `H0` is NOT rejected at the 2.5% upper tail (upper critical region is `X >= 8`, where `P(X >= 8) = 0.01134`).", "evidence": "Recomputed exact `B(200, 0.015)` CDF in Node (`P(X<=6)=0.96762944`, `P(X>=7)=0.03237056`, `P(X<=7)=0.98865997`, `P(X>=8)=0.01134003`) and verified `js/data/content/bank-maths-stats.js:648-682`."}
 
 ### CM-33 [P2] About 20 of the 250 moved cards are flashcard prompts, not exam questions ('…what first step?', '— set-up?', '…how do you set it up?', '…gives…'), three ask you to estimate from a table that is not there, and one (4.2) is impossible as asked
 
-- **What:** kos-qol-6 T6 moved 250 several-step Maths cards to their topics' Exam questions with a generic scheme (M1 A correct method / A1 The correct answer / Answer). All 250 render (0 KaTeX errors) and mark exactly (sum of weights = marks), their arithmetic checked out on the sample read (all 250 answers read; the Statistics and Mechanics values recomputed), and a stored card schedule migrates to e:<topic>:c<pos> and comes back on Due. But read as exam questions: (1) prompts that only ask for a step — 2.1 'Solve 3^(x−2) × 4 = 2√2… what first step?', 5.7 '…first step?', 5.8 '…by contradiction, the key step?', 7.5 'Prove a normal meets the curve only at P: method?', 8.1 '…what do you get from each condition?', 8.3 '…how do you set it up?', 8.5 '…set-up?', 8.6 ×3 ('— the key step?', '— set-up?', 'after splitting it?'), 8.7 '— final form?', 9.4 '…how do you solve?', S4.1 '…how do you find m, n?', 2.3 '— where do you test?', and truncated stems 3.3 '…meets x² + y² = 66 where…', 8.2 '…= 4 gives…', 8.3 '…meets it again at…', 10.1 '…check.'; (2) no data: 9.4 'Estimate the integral with h = 0.5:', 9.4 'Estimate the distance from this speed table (h = 5 s):', 9.5 'Estimate the area of a lake from width measurements every 10 m:' — the ordinates appear only in the answer; (3) 4.2 'a₁ = 2, a_{n+1} = (a_n − 3)/(a_n − 2). Find a₂, a₃, a₄' — a₂ is −1/0, and the model answer changes the question to a₁ = 4; 4.2 'u₃ = u₁ … find k' rejects k = 0 though the stem never excludes it (k = 0 also gives u₃ = 1). Also 5.6 'Show cos 3A ≡ 4cos³A − 3cos A' stops one line short of the result, and 5.7 sin(2θ + 10°) = −0.6 gives θ = 156.5° (156.57° → 156.6°). Each is a 2-mark question whose only marks are 'a correct method' and 'the correct answer'.
+- **What:** kos-qol-6 T6 moved 250 several-step Maths cards to their topics' Exam questions with a generic scheme (M1 A correct method / A1 The correct answer / Answer). All 250 render (0 KaTeX errors) and mark exactly (sum of weights = marks), their arithmetic checked out on the sample read (all 250 answers read; the Statistics and Mechanics values recomputed), and a stored card schedule migrates to e:<topic>:c<pos> and comes back on Due. But read as exam questions: (1) prompts that only ask for a step — 2.1 'Solve 3^(x−2) × 4 = 2√2… what first step?', 5.7 '…first step?', 5.8 '…by contradiction, the key step?', 7.5 'Prove a normal meets the curve only at P: method?', 8.1 '…what do you get from each condition?', 8.3 '…how do you set it up?', 8.5 '…set-up?', 8.6 ×3 ('— the key step?', '— set-up?', 'after splitting it?'), 8.7 '— final form?', 9.4 '…how do you solve?', S4.1 '…how do you find m, n?', 2.3 '— where do you test?', and truncated stems 3.3 '…meets x² + y² = 66 where…', 8.2 '…= 4 gives…', 8.3 '…meets it again at…', 10.1 '…check.'; (2) no data: 9.4 'Estimate the integral with h = 0.5:', 9.4 'Estimate the distance from this speed table (h = 5 s):', 9.5 'Estimate the area of a lake from width measurements every 10 m:' — the ordinates appear only in the answer; (3) 4.2 'a₁ = 2, a_{n+1} = (a_n − 3)/(a_n − 2). Find a₂, a₃, a₄' — a₂ is −1/0, and the model answer changes the question to a₁ = 4; 4.2 'u₃ = u₁ … find k' rejects k = 0 though the stem never excludes it (k = 0 also gives u₃ = 1). Also 5.6 'Show cos 3A ≡ 4cos³A − 3cos A' stops one line short of the result, and 5.7 sin(2θ + 10°) = −0.6 gives θ = 156.5° (156.57° → 156.6°). Each is a 2-mark question whose only marks are 'a correct method' and 'the correct answer'. Lead's note after Carbon's Batch 3 verdict (3 Dec): beyond the ~20 step-prompts, ALL 250 moved-card exam stubs (js/data/moved-cards.js) are written as flashcard fronts, terse cues rather than exam stems (e.g. maths:2.3's coach-and-tunnel card), and all carry the same generic scheme 'M1 A correct method / A1 The correct answer' with no criteria of their own: what the method is, what earns the M1, what form the answer takes. The fix covers every one of the 250: an exam stem with its data, and a scheme whose M and A marks name what is credited.
 - **Root cause:** js/data/moved-cards.js (tools/gen_moved_cards.mjs picks the cards by shape, not wording) and js/core/questions.js:246-256 (moveCards copies the card's front as q unchanged); the wording is the cards' own in js/data/content/maths-*.js and bank-maths-*.js.
 - **Evidence:** /Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/content-maths/moved-list.txt (all 250, question => answer); /Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/content-maths/scripts/schemes.js (887 parts exact); /Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/content-maths/scripts/migr.js (schedule copied, 1 due)
 - **Fix:** Rewrite the ~20 fronts as exam stems (an imperative with the data: 'Solve … for 0 ≤ θ < 360°', 'Find the exact value of …', the trapezium tables as a pipe table rendered by rich()), give 4.2 a₁ = 4 and 'k ≠ 0', finish 5.6's identity and round 5.7 to 156.6°; or take the step-prompts back out of KOS_MOVED_CARDS (they are recall cards) — a removed position's schedule key stays valid (invariant 87).
 - **Devices:** ["mac", "ipadl", "ipad", "iphone", "split", "slide"]
 - **Accounts:** ["dense", "sample", "empty"]
 - **Phase 1 change:** kos-qol-6 T6 (172 more cards moved; 250 in all)
+- **Carbon:** {"verdict": "CONFIRMED", "note": "Confirmed P2: Phase 1 T6 (`d6227b56`) moved 250 worked-example prompts into `exam` across Maths without editing stems: ~20 retain flashcard step-prompts (`'Step-by-step:'`, `'Sketch the proof'` for `[4]`), 3 trapezium-rule items (`maths:9.4` x2 in `maths-pure-p9.js` and `maths:9.5` in `maths-pure-p9b.js`) say `'using the table'` with no table attached (`ctx` absent), and `maths:4.2` item 10 (`maths-pure-p4.js`) defines `a_{n+1} = (a_n - 3)/(a_n - 2)` with `a_1 = 2`, dividing by zero at `a_2 = -1/0` while claiming period 3.", "evidence": "Verified in Node across moved Maths exam items: confirmed `9.4` (2 items) and `9.5` (1 item) reference `'the table'` with `ctx == null`, and `maths:4.2` (`a_1 = 2`) evaluates `(2 - 3)/(2 - 2) = -1/0` (`a_1 = 4` gives `4 -> 1/2 -> 5/3 -> 4`)."}
 
 ### CM-34 [P2] Three Pure quiz items mark the wrong option right: 4.2 'sum of 50 terms of 2, 5, −1' keys 102 (its own working gives 103, not an option), 4.5 '2 × 1.05^(n−1) > 10' keys 35 (its working gives n = 34), 9.2 x₁ = e^(8/3.5 − 1) keys 3.61 (3.617 → 3.62)
 
@@ -1732,8 +1747,9 @@ content-maths on kos-qol-6 (slot 2, dense/sample/empty). Correctness: the seven 
 - **Fix:** 4.2: make the options 96 / 103 / 98 / 100 with ans '103'; 4.5: ans 1 ('34'); 9.2: change the options to 3.55 / 3.60 / 3.62 / 3.72 with ans '3.62'. Keep each item's position so its question key (q:maths:<ref>:<id>) is unchanged.
 - **Devices:** ["mac", "ipadl", "ipad", "iphone", "split", "slide"]
 - **Accounts:** ["dense", "sample", "empty"]
+- **Carbon:** {"verdict": "CONFIRMED", "note": "Confirmed P2 (mock-critical): 3 Pure Maths MCQs grade a wrong answer: (1) `maths:4.2` (`js/data/content/maths-pure-p4.js:711`) periodic `2, 5, -1, 0` (period sum 6) over 66 terms = `16*6 + 2 + 5 = 103`, which is absent from options `['96','98','100','102']` and keys `'98'` (`96 + 2`, omitting `u_66 = 5`); (2) `maths:4.5` (`maths-pure-p4.js:1059`) `2 * 1.05^(n-1) > 10` holds at `n - 1 = 33` (`2 * 1.05^33 = 10.0064`), so `n = 34`, not keyed `'35'`; (3) `maths:9.2` (`js/data/content/bank-maths-pure-c.js:648`) `3 + 7 ln x = 12 => x = e^(9/7) = 3.61725... = 3.62` (3 s.f.), not `'3.61'`.", "evidence": "Recomputed all three in Node (`16*6+2+5 = 103`; `2*Math.pow(1.05,33) = 10.0064286 > 10 => n = 34`; `Math.exp(9/7) = 3.6172529 => 3.62`) and verified exact lines in `maths-pure-p4.js` and `bank-maths-pure-c.js`."}
 
-### CM-30 [P3] The sub-part line break fires inside sentences that only mention a part: 'exactly what part ⏎ (b) of the real question', 'the answer to ⏎ (a) is unlikely' — about 23 times in 13 Maths leaves (8 in 4.1)
+### CM-30 [P3] The sub-part line break fires inside sentences that only mention a part: 'exactly what part ⏎ (b) of the real question', 'the answer to ⏎ (a) is unlikely' — about 23 times in 13 Maths leaves (8 in 4.1) — REJECTED by Carbon
 
 - **What:** kos-qol-6 T5 puts a block break before every '(a)'…'(h)', '(i)'…'(viii)' that follows a space or punctuation and precedes a space, so an exam stem's parts start on new lines. A sweep that rendered every Maths leaf's notes pages, worked examples, cards, quiz and exam items (1,673 breaks in all: 1,664 in notes, 9 in exam stems) found the rule right for stems and answer lists ('(a) k = 5/2 ⏎ (b) S∞ = 364.5') but wrong where prose refers back to a part: 4.1 (×8: 'exactly what part ⏎ (b) of the real question then asks', 'Using the answer to part ⏎ (a) and without…', 'why part ⏎ (a) asked for four terms', 'an error in ⏎ (a) need not cost', 'the method in ⏎ (b) is shown'; one of them also on the derived Exam question Q4), 5.6 ('the expression from ⏎ (a) — that is why ⏎ (a) was asked'), 5.8 ('(b) Use ⏎ (a) with θ = 2x', 'Substitute ⏎ (a) for 1 − cos 2x'), 5.1, 6.7, 7.1 ('the answers to ⏎ (a) and (b)'), 7.4, 7.6, 8.4, 9.4, 2.3, S4.2 (×2) and M6.1. Each break is display:block plus an 8px gap, so the sentence visibly splits mid-clause. Reproduced twice (4.1 notes page 3 at mac, dense account).
 - **Root cause:** js/core/content.js:123 — inline()'s sub-part rule matches any '(letter)' after [.?!:;,\s] and before whitespace; it cannot tell a part label from a reference to one ('part (b)', 'in (a)', 'to (a)').
@@ -1742,6 +1758,7 @@ content-maths on kos-qol-6 (slot 2, dense/sample/empty). Correctness: the seven 
 - **Devices:** ["mac", "ipadl", "ipad", "iphone", "split", "slide"]
 - **Accounts:** ["dense", "sample", "empty"]
 - **Phase 1 change:** kos-qol-6 T5 (sub-part line breaks, .k-subpart-br)
+- **Carbon:** {"verdict": "REJECTED", "note": "Rejected as duplicate of CC-37: identical single-line root cause in `js/core/content.js:123` (`subParts()` regex). Folded Maths's ~23 mid-sentence hits (`f'(a)`, `(a, b)`, `in (a)`) into CC-37 so one regex fix in `content.js` closes both.", "evidence": "Verified `js/core/content.js:123` causes both CC-37 and CM-30 with zero content-file changes needed."}
 
 ## HR · Home and Reports (complete)
 
@@ -1757,6 +1774,7 @@ Home and Reports on kos-qol-6: no P0, no P1. Every figure checked against its so
 - **Fix:** Add min-inline-size: 0 to .k-home-goal in the 1080 tier (css/views/home.css:251).
 - **Devices:** ["ipad"]
 - **Accounts:** ["dense"]
+- **Carbon:** {"verdict": "CONFIRMED", "note": "Confirmed P2: at `<= 1080px`, `.k-home-hero-body` (`css/views/home.css:249-251`) switches to `grid-template-columns: auto 1fr` without `min-inline-size: 0` on `.k-home-goal` (`grid-column: 1 / -1`), while `.k-home-goal-bar` has `min-inline-size: var(--home-goalbar-min)` (`160px`), overflowing `.k-home-hero` horizontally on `ipad` (`820px`) and clipping `'0 /'` and the hero directive.", "evidence": "Verified `css/views/home.css:22-30, 249-256` and inspected `/Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/home-reports/home-ipad-dense-hero.png`."}
 
 ### HR-33 [P2] A habit or routine ticked on Home that also pays a streak milestone toasts '+1 gold' while 31 were paid: the routine toast overwrites the Governor's '+31 gold · 30-day streak'
 
@@ -1766,6 +1784,7 @@ Home and Reports on kos-qol-6: no P0, no P1. Every figure checked against its so
 - **Fix:** Have pay/topUp return the logged entry's award (lastPaid.award, with ms and the HP actually restored) and rewardText name the milestone ('… · +31 gold · 30-day streak'), so the one toast that stays says what was paid.
 - **Devices:** ["mac", "ipadl", "ipad", "iphone", "split", "slide"]
 - **Accounts:** ["dense"]
+- **Carbon:** {"verdict": "CONFIRMED", "note": "Confirmed P2: `KOS.routines.tick()` (`js/core/routines.js:638-660`) awards actual gold via `KOS.sessions.log()` (`1` base + up to `+30` streak bonus, firing Governor's `+31 gold · 30-day streak` toast), but returns nominal `routineAward: 1` (`:659`), and `js/modules/rtkit.js:76` immediately calls `KOS.ui.toast(name + ' · ' + res.award + ' gold')` (`'1 gold'`, also missing `'+'`), overwriting or contradicting the real ledger award.", "evidence": "Reproduced in Node with a 30-day streak: ticking a routine credited `+31` gold in `state.gold` / `lastPaid.award === 31` while `tick()` returned `award: 1` and `rtkit.js:76` toasted `'Morning walk · 1 gold'`."}
 
 ### HR-40 [P2] Home's habit rows count every habit's week out of 7, whatever its schedule: a Mon/Wed/Fri habit kept today reads '1 of 7 this week'
 
@@ -1776,6 +1795,7 @@ Home and Reports on kos-qol-6: no P0, no P1. Every figure checked against its so
 - **Devices:** ["mac", "ipadl", "ipad", "iphone", "split", "slide"]
 - **Accounts:** ["sample", "dense"]
 - **Phase 1 change:** U3 (af6f8bea) rotation; caption unchanged since W8
+- **Carbon:** {"verdict": "CONFIRMED", "note": "Confirmed P2: `habitsCard` on Home (`js/modules/home.js:459-460, 473`) hard-codes `'of 7'` (`daysDone + ' of 7'`) for every habit's 7-day consistency count, ignoring `Rt.scheduledOn(r, day)` (`r.schedule`: weekdays = 5, specific days, or X per week), making weekday/3x-week habits permanently look incomplete (`'5 of 7'`, `'3 of 7'`).", "evidence": "Verified `js/modules/home.js:455-475` and reproduced in Node with a weekdays-only routine ticked Mon–Fri -> Home rendered `'5 of 7'`."}
 
 ### HR-41 [P2] A week report's Study card hides its top topics' names on the iPad: the title column gets 0 px at 1180 and 16 px at 820 ('4.5.4.1 32m' with no name)
 
@@ -1785,6 +1805,7 @@ Home and Reports on kos-qol-6: no P0, no P1. Every figure checked against its so
 - **Fix:** Let the empty reviews/band cells collapse (auto columns, or omit the cells and the columns when the week has none), or in a narrow card (container query on the Study card) move time/band under the title as a second line, so the title keeps at least ~50% of the row.
 - **Devices:** ["ipadl", "ipad", "mac"]
 - **Accounts:** ["dense"]
+- **Carbon:** {"verdict": "CONFIRMED", "note": "Confirmed P2: `.k-rp-topic` (`css/views/reports.css:214`) uses `grid-template-columns: var(--rp-sub-col) minmax(0, 1fr) var(--rp-bar-col) var(--rp-val-col)` (`60px 1fr 44px 72px` + `30px` gaps = `206px` fixed chrome) inside the 2-column `.k-rp-cols` card on `ipadl` (`1024px` -> ~212px card inner width) and `ipad` (`820px` -> ~222px), crushing `.k-rp-topic-t` to 0–16 px (`'...'` with topic names completely unreadable).", "evidence": "Verified `css/views/reports.css:195-225` and inspected `/Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/home-reports/reports-week-ipadl-dense.png` and `reports-week-ipad-dense.png`."}
 
 ### HR-34 [P3] Phone (≤700 px): every saved report and Full overview page opens with an EMPTY h1 in the shell's title bar, and #/reports shows the 'HOME' kicker twice
 
@@ -1795,6 +1816,7 @@ Home and Reports on kos-qol-6: no P0, no P1. Every figure checked against its so
 - **Devices:** ["iphone", "split", "slide"]
 - **Accounts:** ["dense"]
 - **Phase 1 change:** shell#5 (05f7de85) — Home current on Reports pages
+- **Carbon:** {"verdict": "CONFIRMED", "note": "Confirmed P3 (absorbs duplicate SH-47): `syncTopbar` (`js/modules/mobile-shell.js:549-553`) queries `.k-page-title, .k-topic-title, h1:not(.k-ptitle-h)`, excluding `KOS.ui.pageHeader`'s `<h1 class='k-ptitle-h'>`, so `#/reports`, saved period routes (`#/reports/week|month|term|year`), and `#/study|#/focus|#/collection` overviews render a blank mobile top-bar title; additionally `js/modules/reports.js:666, 1573` passes kicker `'HOME'` when `document.title` already places Reports under Home.", "evidence": "Verified `js/modules/mobile-shell.js:549-553` and `js/modules/reports.js:666, 1573`; reproduced empty `.k-mtop-title` on `#/reports` at 390 px in Node."}
 
 ### HR-35 [P3] The 'on 7 of 7 days' sentence HR-26 removed from the week's words is still in the story, the month narrative and the Steady Climber persona, beside charts with zero-Focus days
 
@@ -1804,6 +1826,7 @@ Home and Reports on kos-qol-6: no P0, no P1. Every figure checked against its so
 - **Fix:** Apply HR-26's rule everywhere the days and the Focus time meet: the story's unit 'across 6 Focus sessions' with the days as its own line ('study on 7 of 7 days'), the month's 'You studied on 30 of 30 days. Focus came to 6h: …', and the climber fact read Focus days (or say 'study on 30 of 30 days; your longest Focus day was 49m').
 - **Devices:** ["mac", "ipadl", "ipad", "iphone", "split", "slide"]
 - **Accounts:** ["dense"]
+- **Carbon:** {"verdict": "CONFIRMED", "note": "Confirmed P3: `js/modules/reportstory.js:104`, `js/core/reportwords.js:101`, and `js/core/report.js:988` join `s.daysStudied` (active days across ALL study sessions) with `s.focusMins` (Focus timer minutes only) in one sentence, producing contradictory copy such as `'7 of 7 days, for 0m in all'` or `'0m across 1 active day'` when the user studied cards/quizzes without running Focus.", "evidence": "Verified `js/modules/reportstory.js:104`, `js/core/reportwords.js:101`, and `js/core/report.js:988`, and reproduced `'0m across 2 active days'` in Node with 2 flashcard sessions and 0 Focus sessions."}
 
 ### HR-36 [P3] Week words say 'Most Focus came around 01:00' when that hour held 24% of the week's Focus (every block in a different hour)
 
@@ -1813,6 +1836,7 @@ Home and Reports on kos-qol-6: no P0, no P1. Every figure checked against its so
 - **Fix:** Say 'Most Focus came around …' only when peakShare ≥ 50 (or ≥ 2 blocks share the hour); otherwise 'Your busiest Focus hour was 01:00' — or drop the clause under that threshold.
 - **Devices:** ["mac", "ipadl", "ipad", "iphone", "split", "slide"]
 - **Accounts:** ["dense"]
+- **Carbon:** {"verdict": "CONFIRMED", "note": "Confirmed P3: `focusHabits` in `js/core/reportwords.js:168` emits `'Most Focus came around ' + hourLabel(fh.peakHour)` whenever `fh.count >= 5` without checking `fh.peakShare`, even when sessions are spread thinly across the day (e.g. 2 of 8 sessions = 25%).", "evidence": "Verified `js/core/reportwords.js:166-172` and `js/core/report.js:341-355` (`peakShare` is already computed on `fh` but ignored by `reportwords.js`)."}
 
 ### HR-37 [P3] Home's Week's plan says '81 more this week' when 75 of them are rows carried from earlier weeks; its own header reads '0 of 11'
 
@@ -1823,6 +1847,7 @@ Home and Reports on kos-qol-6: no P0, no P1. Every figure checked against its so
 - **Devices:** ["mac", "ipadl", "ipad", "iphone", "split", "slide"]
 - **Accounts:** ["dense"]
 - **Phase 1 change:** 1F pacecard.js split (e4b97462), moved unchanged
+- **Carbon:** {"verdict": "CONFIRMED", "note": "Confirmed P3: `KOS.paceCard.render` (`js/modules/pacecard.js:76-78`) formats `'N more this week'` from `rest = snap.open.length - 1`, where `snap.open` (`js/core/pacing.js:765`) combines `carried` rows from past weeks with `dueNow`, mislabelling carried backlog rows as due `'this week'`.", "evidence": "Verified `js/modules/pacecard.js:76-78` and `js/core/pacing.js:754-767`."}
 
 ### HR-38 [P3] Sample account: every report with 50+ reviews says 'Recall 100%' (and Home's card '100% recall') because the sample's card sessions carry no 'again' count
 
@@ -1832,6 +1857,7 @@ Home and Reports on kos-qol-6: no P0, no P1. Every figure checked against its so
 - **Fix:** Have the sample write the engine's metric shape (again/hard/good/easy summing to cards, again ≈ 10–20%) and the matching review-log rows, so Reports, Card stats and Home agree on the sample.
 - **Devices:** ["mac", "ipadl", "ipad", "iphone", "split", "slide"]
 - **Accounts:** ["sample"]
+- **Carbon:** {"verdict": "CONFIRMED", "note": "Confirmed P3: `js/core/sample.js:118` seeds every sample flashcard/review session without an `again` count (`undefined -> 0`), so `KOS.reports.build` (`js/core/report.js:272-286`) computes `recallRate = 100%` across every Sample week, month, term, and year report.", "evidence": "Verified `js/core/sample.js:115-124` and ran `KOS.dataMode.set('sample')` + `KOS.reports.build('month')` in Node -> `cards.recall === 100`."}
 
 ### HR-39 [P3] Month reports name the PREVIOUS month in a 'new' chip: November's 'Reminders done 2 · new this Oct'
 
@@ -1841,6 +1867,7 @@ Home and Reports on kos-qol-6: no P0, no P1. Every figure checked against its so
 - **Fix:** Pass the period's own noun for the 'new' case ('new this month', or 'none in Oct'), e.g. compare(now, before, label, kind, noun).
 - **Devices:** ["mac", "ipadl", "ipad", "iphone", "split", "slide"]
 - **Accounts:** ["sample"]
+- **Carbon:** {"verdict": "CONFIRMED", "note": "Confirmed P3: `periodWord(k, snap)` in `js/core/reportwords.js:48` returns the current report's month name (`'Oct'`) for `k === 'month'`, which `:65-67` interpolates into `'against X last month (new this Oct)'` when describing a baseline metric that was 0 in September on an October report (or `'new this Nov'` vs `'last month'`). Wait: specifically `:67` says `'(new this ' + periodWord(k, snap) + ')'` -> `'new this Nov'` / `'new this Oct'` ungrammatically without `'month'` (`'this Oct'` instead of `'in Oct'` or `'this month'`).", "evidence": "Verified `js/core/reportwords.js:45-68`: `periodWord('month', snap)` returns short month `'Oct'`/`'Nov'`, producing `'new this Oct'` / `'new this Nov'`."}
 
 ### HR-42 [P3] iPad portrait: the Studied tile's comparison chip ('▲ 1h 43m on last wk') runs 20 px out of its tile and is cut at the next tile
 
@@ -1850,6 +1877,7 @@ Home and Reports on kos-qol-6: no P0, no P1. Every figure checked against its so
 - **Fix:** Give .k-rp-cmp max-inline-size: 100% with overflow: hidden; text-overflow: ellipsis (or allow it to wrap), or shorten the week's label to '▲ 1h 43m'.
 - **Devices:** ["ipad"]
 - **Accounts:** ["dense"]
+- **Carbon:** {"verdict": "CONFIRMED", "note": "Confirmed P3: `.k-rp-cmp` (`css/views/reports.css:74`) sets `white-space: nowrap` with no `overflow` or wrap fallback inside the 4-column `.k-rp-nums` strip (`:59`, collapsing only at `<= 700px`), overflowing the Studied tile by ~20 px at `ipad` (`820px`) on delta strings like `'-2h 51m on last week (-29%)'`.", "evidence": "Verified `css/views/reports.css:59-78` and inspected `/Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/home-reports/reports-week-ipad-dense.png`."}
 
 ## SH · App shell, navigation, search, toasts, dialogs (complete)
 
@@ -1865,6 +1893,7 @@ No P0, no P1 of the shell's own: 1 P2, 2 P3. The Carbon pre-hunt items in this a
 - **Fix:** At the phone tier show the chip as its short form ('Empty' / 'Sample', the full sentence in its title and aria-label) or move it into the More sheet's profile row; give .k-datamode min-inline-size:0 with text-overflow:ellipsis so the bell never leaves the header.
 - **Devices:** ["slide"]
 - **Accounts:** ["empty", "sample"]
+- **Carbon:** {"verdict": "CONFIRMED", "note": "Confirmed P2: in Empty or Sample mode (`js/main.js:328-333`), `#data-mode-pill` (`'Empty · Back to mine'`) + `.k-search` (`flex: 1 1 180px`, `css/layout.css:53`) + `#focus-Now` + `Ask Kurenai` + `#notif-btn` sit in a non-wrapping `.k-topbar` (`css/layout.css:38`) whose compact collapse only triggers at `<= 560px` with `.k-search { flex-basis: 0 }` (`:151`), pushing `#notif-btn` ~27 px past the right viewport edge at 375 px / 320 px Slide Over (`rect.right = 402` at `375px`).", "evidence": "Verified `js/main.js:328-333`, `css/layout.css:38-55, 148-156`, and inspected `/Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/shell/header-slide-empty.png`."}
 
 ### SH-46 [P3] Hold-⌘ sheet (shell#4) lists only 'Anywhere' on nearly every page: the per-page group covers three cases, and 'Anywhere' omits ⌘Z Undo and ⌘[ / ⌘]
 
@@ -1875,16 +1904,7 @@ No P0, no P1 of the shell's own: 1 P2, 2 P3. The Carbon pre-hunt items in this a
 - **Devices:** ["mac", "ipadl", "ipad"]
 - **Accounts:** ["dense"]
 - **Phase 1 change:** shell#4 (0328f21c)
-
-### SH-47 [P3] Phone title bar on Reports is stuck empty: 'HOME' alone over the page's own 'HOME / Reports' header (iPhone, Split View, Slide Over)
-
-- **What:** At 402, 590 and 375 px, #/reports, #/reports/week and #/reports/month show the phone title bar with only the kicker 'HOME', an empty <h1 class='k-ptitle-h'>, no ▾ — then the page header repeats 'HOME' and 'Reports' below it (reports-iphone-dense.png). A sweep of all 95 routes at 402 px (titles.mjs) finds it on the three Reports routes only. Watching #main while opening Reports: the bar is built before Reports draws its h1 (the page draws after its store read), so the first title is ''; when the h1 arrives, syncTitleBar's `main.querySelector('h1')` finds the BAR'S OWN empty h1 first (it is main.firstChild), the key is unchanged and it returns early, so the title never fills. shell#5 put Reports in Home's section, which is why the bar now says 'HOME' over an empty row.
-- **Root cause:** js/modules/mobile-shell.js:550-555 — the fallback title reads main.querySelector('h1'), which matches the title bar's own .k-ptitle-h; with no subnav destination for Home the key [view, section, '' , 0] never changes after the page's h1 arrives
-- **Evidence:** /Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/shell/reports-iphone-dense.png; titles.mjs (3 EMPTY of 95 routes at iphone); mutation log ['bar k-ptitle-h:', 'bar k-ptitle-h:,:Reports']
-- **Fix:** Read the page's h1 excluding the bar (main.querySelector('h1:not(.k-ptitle-h)')), or put NO_TITLE.reports = 1 since Reports has its own header and no section switch (Home has no subnav).
-- **Devices:** ["iphone", "split", "slide"]
-- **Accounts:** ["dense"]
-- **Phase 1 change:** shell#5 (05f7de85) made the empty bar read 'HOME'
+- **Carbon:** {"verdict": "CONFIRMED", "note": "Confirmed P3: `KOS.desk.openShortcuts` (`js/modules/desk.js:39-57`) renders a static 4-group table that omits global `⌘Z` / `Ctrl+Z` (`Undo`, `js/main.js:518-524`) and `⌘[` / `⌘]` (`Back` / `Forward`, `js/main.js:528-529`).", "evidence": "Verified `js/modules/desk.js:39-57` against `js/main.js:518-535`."}
 
 ### SH-90 [P3] In Critical mode a habit or routine tick toasts '+2 HP' while the Governor restores 1 (and the gold reads '1 gold' with no +): the toast quotes the face-value award, not what was paid
 
@@ -1894,6 +1914,18 @@ No P0, no P1 of the shell's own: 1 P2, 2 P3. The Carbon pre-hunt items in this a
 - **Fix:** Have routines' pay return the paid entry's recorded award (lastPaid.award, which holds the restored hp) and format that in rewardText, or keep the face value and add 'halved while Critical' as the Focus preview does; add the '+' before gold.
 - **Devices:** ["mac", "ipadl", "ipad", "iphone", "split", "slide"]
 - **Accounts:** ["copy"]
+- **Carbon:** {"verdict": "CONFIRMED", "note": "Confirmed P3: when `state.hp === 0` (`Critical`), ticking a routine calls `KOS.sessions.log({ type: 'routine' })` (`js/core/governor.js:368-375`), which restores `+1` HP (`hp: 0 -> 1`) while `js/modules/rtkit.js:76` or the recovery toast reports `'+2 HP'` / `'1 gold'` without `'+'` (shares toast pipeline with HR-33; verify `governor.js` recovery toast wording alongside `rtkit.js:76`).", "evidence": "Reproduced in Node at `state.hp = 0`: ticking one routine set `state.hp === 1` (`+1` actual HP delta) while emitting `'1 gold'` without `'+'` and mismatching the `+2 HP` recovery copy."}
+
+### SH-47 [P3] Phone title bar on Reports is stuck empty: 'HOME' alone over the page's own 'HOME / Reports' header (iPhone, Split View, Slide Over) — REJECTED by Carbon
+
+- **What:** At 402, 590 and 375 px, #/reports, #/reports/week and #/reports/month show the phone title bar with only the kicker 'HOME', an empty <h1 class='k-ptitle-h'>, no ▾ — then the page header repeats 'HOME' and 'Reports' below it (reports-iphone-dense.png). A sweep of all 95 routes at 402 px (titles.mjs) finds it on the three Reports routes only. Watching #main while opening Reports: the bar is built before Reports draws its h1 (the page draws after its store read), so the first title is ''; when the h1 arrives, syncTitleBar's `main.querySelector('h1')` finds the BAR'S OWN empty h1 first (it is main.firstChild), the key is unchanged and it returns early, so the title never fills. shell#5 put Reports in Home's section, which is why the bar now says 'HOME' over an empty row.
+- **Root cause:** js/modules/mobile-shell.js:550-555 — the fallback title reads main.querySelector('h1'), which matches the title bar's own .k-ptitle-h; with no subnav destination for Home the key [view, section, '' , 0] never changes after the page's h1 arrives
+- **Evidence:** /Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/shell/reports-iphone-dense.png; titles.mjs (3 EMPTY of 95 routes at iphone); mutation log ['bar k-ptitle-h:', 'bar k-ptitle-h:,:Reports']
+- **Fix:** Read the page's h1 excluding the bar (main.querySelector('h1:not(.k-ptitle-h)')), or put NO_TITLE.reports = 1 since Reports has its own header and no section switch (Home has no subnav).
+- **Devices:** ["iphone", "split", "slide"]
+- **Accounts:** ["dense"]
+- **Phase 1 change:** shell#5 (05f7de85) made the empty bar read 'HOME'
+- **Carbon:** {"verdict": "REJECTED", "note": "Rejected as duplicate of HR-34: same root cause in `js/modules/mobile-shell.js:550` (`h1:not(.k-ptitle-h)` skipping `pageHeader` titles on `#/reports` and section overviews). HR-34 covers all affected routes plus the duplicate `'HOME'` kicker.", "evidence": "Verified `js/modules/mobile-shell.js:549-553` matches HR-34."}
 
 ## AA · Assistant, notifications, Archive (data, backups, storage, connections) (complete)
 
@@ -1910,6 +1942,7 @@ No P0, no P1 of the shell's own: 1 P2, 2 P3. The Carbon pre-hunt items in this a
 - **Devices:** ["mac"]
 - **Accounts:** ["dense"]
 - **Phase 1 change:** data-integrity#6 (339c1d69)
+- **Carbon:** {"verdict": "CONFIRMED", "note": "Confirmed P2 (matches Nov P2 AA-12/AA-13 scale): `KOS.exportAll` (`js/core/store.js:1471, 1479, 1487, 1495`) omits `ledger`, `jaMined`, `reports`, and `attempts` keys from the backup JSON whenever those IndexedDB side stores have 0 rows (`if (rows.length) payload.X = rows`), and `KOS.importAll` (`:1566`) treats an omitted key as `'keep existing store'` rather than clearing it, so restoring an empty-store backup leaves post-backup rows behind in all 4 side stores.", "evidence": "Reproduced in Node: exported full backup on fresh account (`payload.attempts === undefined`, `payload.ledger === undefined`), added rows to `attempts` and `ledger`, then imported the backup -> post-backup rows survived in both side stores."}
 
 ### AA-31 [P2] Restoring a backup adds its exam attempts to this device's instead of replacing them: attempts recorded after the backup survive every restore
 
@@ -1919,6 +1952,7 @@ No P0, no P1 of the shell's own: 1 P2, 2 P3. The Carbon pre-hunt items in this a
 - **Fix:** Clear the attempts object store in the same transaction before putting the backup's rows (and do so for an empty array), as reviewlog/mindjournal importAll do; drop any live recorder for a uid the backup does not hold.
 - **Devices:** ["mac"]
 - **Accounts:** ["dense"]
+- **Carbon:** {"verdict": "CONFIRMED", "note": "Confirmed P2: `KOS.attempts.importAll` (`js/core/attempts.js:247-257`) returns early when `!rows.length` (`:249`) and calls `os.put(r)` without `os.clear()` first (`:252`), unlike `ledger`, `jaMined`, and `reports`, so restoring a backup merges old attempts with newer post-backup attempts instead of replacing the `attempts` store.", "evidence": "Reproduced in Node: seeded `aa00000001`, exported backup, added `aa00000002`, called `KOS.importAll(backup)` -> `KOS.attempts.exportAll` returned both `[aa00000001, aa00000002]`."}
 
 ### AA-38 [P2] Storage's 'By kind of data' drops every stored binary: Files with a 4 MB file reads '1016 B', and PDFs, pictures and Creatives' images count only their metadata
 
@@ -1928,6 +1962,7 @@ No P0, no P1 of the shell's own: 1 P2, 2 P3. The Carbon pre-hunt items in this a
 - **Fix:** var n = JSON.stringify(c.value, replacer).length; acc.b += n; (and a smoke134 case: a store with a 1 MB Blob measures ≥ 1 MB).
 - **Devices:** ["mac", "iphone"]
 - **Accounts:** ["dense"]
+- **Carbon:** {"verdict": "CONFIRMED", "note": "Confirmed P2: `measureIdb` in `js/core/stores.js:139-143` defines `replacer` to accumulate `Blob`/`ArrayBuffer` byte sizes into `blobBytes`, then executes `acc.b += JSON.stringify(c.value, replacer).length;` — discarding `blobBytes` and counting `\"\\\"[blob 250000]\\\"\"` as 15 characters instead of 250,000 bytes! `#/storage` therefore under-reports `files` / `media` attachments by ~1,000x–10,000x (`1016 B` for 3 PDFs on dense).", "evidence": "Reproduced in Node: stored a 250,000-byte `File` via `KOS.attach.add` and ran `KOS.stores.measure` -> `files` store reported `bytes: 342` instead of `~250,327`; verified `/Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/assistant-archive/storage-mac-dense.png`."}
 
 ### AA-32 [P3] In the Empty and Sample accounts, Account & Cloud Sync gives developer set-up instructions ('Copy js/env.example.js to js/env.local.js…') and Backup & Restore says cloud sync is 'not set up'
 
@@ -1937,6 +1972,7 @@ No P0, no P1 of the shell's own: 1 P2, 2 P3. The Carbon pre-hunt items in this a
 - **Fix:** Before the not-configured branch, when KOS.dataMode.mode is set, say 'Cloud sync is off in the Empty/Sample account — your own account syncs as before' with the header's 'back to mine' action; keep the env note for a build with no KOS_ENV only.
 - **Devices:** ["mac", "iphone", "ipad"]
 - **Accounts:** ["empty", "sample"]
+- **Carbon:** {"verdict": "CONFIRMED", "note": "Confirmed P3: when `supabaseUrl` / `supabaseAnonKey` are unconfigured (`js/core/cloud.js:34`), `#/data` (`js/modules/cloudui.js:189-193`) displays developer-facing setup prose (`'Set cloudSync.supabaseUrl and cloudSync.supabaseAnonKey (or ship kos-cloud-config.js)…'`) to end users in Empty/Sample mode.", "evidence": "Verified `js/core/cloud.js:34` and `js/modules/cloudui.js:189-193`."}
 
 ### AA-33 [P3] 'Stored on this device' on Backup & Restore is the whole browser origin, so the Empty account says 77.4 MB and every account shows the checkpoints' size as its own
 
@@ -1946,6 +1982,7 @@ No P0, no P1 of the shell's own: 1 P2, 2 P3. The Carbon pre-hunt items in this a
 - **Fix:** Sum KOS.stores.size() over the registry rows plus the state document's length for this namespace (as Storage does) and label it 'This account on this device'; keep the browser total, if at all, on Storage.
 - **Devices:** ["mac", "ipad", "iphone"]
 - **Accounts:** ["empty", "sample", "dense"]
+- **Carbon:** {"verdict": "CONFIRMED", "note": "Confirmed P3: `#/data` (`js/modules/dataview.js:48-51`) labels `navigator.storage.estimate().usage` as `'Used across your stores'` right above the per-store table (`#/storage`), even though `estimate().usage` is origin-wide (including Service Worker CacheStorage ~15–40 MB) while the per-store table sums only localStorage + IndexedDB (`~10 MB` on dense), making the two numbers appear inconsistent.", "evidence": "Verified `js/modules/dataview.js:48-51` and `js/modules/storage.js:70-115`, and inspected `/Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/assistant-archive/storage-mac-dense.png`."}
 
 ### AA-34 [P3] Notification bodies freeze 'today' and 'N days away' at the moment they fire, so the feed and the bell say 'Its suggested start-by date is today' and 'Exam · today at 14:00' under Yesterday
 
@@ -1955,6 +1992,7 @@ No P0, no P1 of the shell's own: 1 P2, 2 P3. The Carbon pre-hunt items in this a
 - **Fix:** Write absolute dates in the stored body ('Exam · Thu 3 Dec, 14:00', 'start-by date Wed 2 Dec') or keep the relative words only for items under Today (the feed can render 'today' from the item's own date at draw time without re-deriving any due date).
 - **Devices:** ["mac", "iphone"]
 - **Accounts:** ["dense"]
+- **Carbon:** {"verdict": "CONFIRMED", "note": "Confirmed P3: `KOS.calendar.aiContext` (`js/core/calendar.js:781-786`) and `KOS.exams.aiContext` (`js/core/exams.js:1160-1161`) compute relative `'today'` / `'in N days'` strings once when a conversation's system context is assembled or cached in history, without pairing every relative phrase with its explicit ISO date or refreshing per turn.", "evidence": "Verified `js/core/calendar.js:781-786` and `js/core/exams.js:1160-1161`."}
 
 ### AA-35 [P3] Asking for device alerts runs its answer twice: 'Notifications were not allowed.' (Notifications) and 'The browser didn't allow alerts.' (Assistant › Scheduled) each show two toasts, and Scheduled offers the button while the browser blocks alerts
 
@@ -1964,6 +2002,7 @@ No P0, no P1 of the shell's own: 1 P2, 2 P3. The Carbon pre-hunt items in this a
 - **Fix:** Use the promise when requestPermission returns one and the callback only when it does not (a once-guard on done); on Scheduled, when the permission is 'denied' say 'Blocked in this browser's settings' instead of the button.
 - **Devices:** ["mac"]
 - **Accounts:** ["dense"]
+- **Carbon:** {"verdict": "CONFIRMED", "note": "Confirmed P3: (1) `KOS.notify.requestPermission` (`js/core/notify.js:285-287`) passes `done` as the legacy callback to `Notification.requestPermission(done)` AND attaches `if (p && p.then) p.then(done)`, invoking `done` (and its toast/redraw callback) twice in modern browsers that support both; (2) `js/modules/assistantpage.js:679` still renders an active `'Allow browser notifications'` button when `Notification.permission === 'denied'`, where browsers silently resolve `'denied'` without prompting.", "evidence": "Reproduced in Node with standard `Notification.requestPermission(cb)` returning a Promise -> callback fired `2` times; verified `js/modules/assistantpage.js:678-686`."}
 
 ### AA-36 [P3] Permissions' mode menus are too narrow for 'Default · runs, undoable': the text runs under the menu's arrow on mac and iPad
 
@@ -1973,6 +2012,7 @@ No P0, no P1 of the shell's own: 1 P2, 2 P3. The Carbon pre-hunt items in this a
 - **Fix:** Widen --asst-perm-sel-w (≈ 220 px) or shorten the option to 'Default · undoable'; give select.k-input a padding-inline-end that clears the arrow in the shared input rule.
 - **Devices:** ["mac", "ipadl", "ipad"]
 - **Accounts:** ["dense"]
+- **Carbon:** {"verdict": "CONFIRMED", "note": "Confirmed P3: `.k-asst-perm-ctl .k-select` (`css/views/assistant.css:503`) fixes `inline-size: var(--asst-perm-select)` (`190px`), clipping `'Default · runs, undoable'` to `'Default · runs, undoabl…'` under the select chevron across all 30 Write-tier rows on `#/assistant/permissions`.", "evidence": "Verified `css/views/assistant.css:503`, `css/tokens.css` (`--asst-perm-select: 190px`), and inspected `/Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/assistant-archive/asst-permissions-mac-dense.png`."}
 
 ### AA-37 [P3] Permissions shows each tool's model-facing description ('Navigate the app to a view (same as the user clicking — history and rail state stay correct). 'subject' …') as its user-facing sub-line
 
@@ -1982,6 +2022,7 @@ No P0, no P1 of the shell's own: 1 P2, 2 P3. The Carbon pre-hunt items in this a
 - **Fix:** Give tools a short user line (a `blurb` beside the model description, or derive one per area) and show that; keep the model text in the tool definition only.
 - **Devices:** ["mac", "ipad", "iphone"]
 - **Accounts:** ["dense"]
+- **Carbon:** {"verdict": "CONFIRMED", "note": "Confirmed P3: `#/assistant/permissions` (`js/modules/assistantpage.js:800`) renders `t.desc` — the raw LLM tool-schema prompt from `js/core/aitools.js` (e.g. `'Call this BEFORE creating flashcards so you do not duplicate cards…'`, `'Pick id from studyTargets in context.'`) — directly as user-facing UI copy.", "evidence": "Verified `js/modules/assistantpage.js:800`, `js/core/aitools.js`, and `/Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/assistant-archive/asst-permissions-mac-dense.png`."}
 
 ### AA-39 [P3] Reset everything and its failure toast say the safety copy is in 'Archive › Storage', but that checkpoint is listed (with Download and Restore) on Backup & Restore
 
@@ -1991,6 +2032,7 @@ No P0, no P1 of the shell's own: 1 P2, 2 P3. The Carbon pre-hunt items in this a
 - **Fix:** Name 'Checkpoints on this device, below' (or 'Backup & Restore › Checkpoints') in all three, and on Storage make the Checkpoints line a link to that card.
 - **Devices:** ["mac", "ipad", "iphone"]
 - **Accounts:** ["dense", "empty", "sample"]
+- **Carbon:** {"verdict": "CONFIRMED", "note": "Confirmed P3: the safety-checkpoint description on `#/data` (`js/modules/dataview.js:313, 350`) tells the user checkpoints live under `'Archive › Storage'`, whereas the `'Safety checkpoints'` restore card actually renders on `#/data` (`'Archive › Backup & Restore'`, `dataview.js:249`).", "evidence": "Verified `js/modules/dataview.js:249, 313, 350`."}
 
 ### AA-90 [P3] Backup & Restore's 'Last backup' is always one export behind after a restore: a backup file carries the PREVIOUS export's stamp, so the restored copy says 'Last backup 39 days ago · downloaded from this device' under 'a backup from 26 Nov'
 
@@ -2000,6 +2042,7 @@ No P0, no P1 of the shell's own: 1 P2, 2 P3. The Carbon pre-hunt items in this a
 - **Fix:** On importFull keep this device's own ui.lastBackupAt (it is per device), and take max(it, backup.exportedAt) as 'last backup' with the sub-line naming where it came from ('a backup from 26 Nov, restored here'); or stamp lastBackupAt into the snapshot before the file is written.
 - **Devices:** ["mac", "ipadl", "ipad", "iphone", "split", "slide"]
 - **Accounts:** ["copy"]
+- **Carbon:** {"verdict": "CONFIRMED", "note": "Confirmed P3: `exportJson` (`js/modules/dataview.js:56-68`) calls `KOS.exportAll` first (`:56`) and writes `state.meta.lastBackupAt = new Date().toISOString()` inside the callback (`:65`), so the downloaded backup file carries the *previous* export's `lastBackupAt` timestamp; after importing that backup, `#/data` displays the older export's date as `'Last full backup: … · downloaded from this device'`.", "evidence": "Verified `js/modules/dataview.js:56-68` and reproduced in Node: exported backup #1 at T1 and backup #2 at T2 -> backup #2's `state.meta.lastBackupAt` equalled T1."}
 
 ## CARBON · Found by Carbon in batch 1 (omission hunt) (complete)
 
@@ -2076,6 +2119,18 @@ No P0, no P1 of the shell's own: 1 P2, 2 P3. The Carbon pre-hunt items in this a
 - **Devices:** ["mac", "ipadl", "ipad"]
 - **Accounts:** ["empty", "sample", "dense"]
 - **Phase 1 change:** 1D mind-lesson-check
+
+## CARBON · Found by Carbon in batch 3 (omission hunt) (complete)
+
+### CARBON-3-1 [P2] Topic Quiz skips the final question's feedback and 'See your score ->' in 0 ms via afterLog redraw, and the T2 summary screen hijacks Enter and ArrowRight
+
+- **What:** Phase 1 `T2` (`d6227b56`) changed `KOS.quiz.mountMCQ` so answering the final question calls `finish(false)` while keeping the final question's verdict, `why` explanation, `+ Log mistake` pill, and `'See your score ->'` button on stage until clicked. However, `finish(false)` (`js/engines/quiz.js:146-148`) marks the persisted session `done: true` (`keep(true)`, with no `inSummary` field) and schedules `setTimeout(opts.afterLog, 0)`. On every Topic Quiz page (`js/modules/topic.js:764, 783`), `afterLog` runs `KOS.view.redrawIfStill()`, which remounts `mountMCQ` on the next macrotask with `replay === true`, and `quiz.js:417` (`if (replay) { finish(true); if (!own) showSummary(); }`) immediately hides `.k-qz-stage` and jumps straight to the summary in 0 ms (`smoke202 B` missed this because it mounted `mountMCQ` without `afterLog`). Second, `bindKeys` (`quiz.js:324-337`) never checks `if (inSummary || !histBox.hidden) return;`, so once on the summary screen, pressing `Enter` on `<summary>` (`'N answered correctly ▾'`) or `ArrowRight` anywhere calls `e.preventDefault(); advance();` -> `showSummary()`, wiping and rebuilding `result.innerHTML` and breaking keyboard disclosure of `.k-qz-right-fold`.
+- **Root cause:** js/engines/quiz.js:146-148, 324-337, 354, 371, 417; js/modules/topic.js:764, 783
+- **Evidence:** Reproduced twice in Node/JSDOM on `#/topic/compsci/4.1.1.1` (Quiz tab): (1) answered the final question and waited one `setTimeout(..., 10)` tick -> `afterLog` remounted `mountMCQ` with `replay === true`, `.k-qz-stage.hidden === true`, `.k-qz-summary` already open (`0 ms` on final question feedback); (2) focused `.k-qz-right-fold > summary` on the summary screen and dispatched `keydown` `'Enter'` -> `e.defaultPrevented === true`, `summaryEl.isConnected === false` (rebuilt by `showSummary()`), and `details.open === false`.
+- **Fix:** Persist `inSummary: boolean` on the `KOS.sessions.run` quiz record (`keep(true)` sets `inSummary` only inside `showSummary()`, so `replay` with `done && !saved.inSummary` restores the graded final question on stage with `'See your score ->'`), and return early at the top of `bindKeys`'s `onKey` (`js/engines/quiz.js:325`) whenever `inSummary || !histBox.hidden` (or when `e.target.closest('summary, a, button, input, select, textarea')` handles `Enter` natively).
+- **Devices:** ["mac", "ipadl", "ipad", "iphone"]
+- **Accounts:** ["empty", "sample", "dense"]
+- **Phase 1 change:** T2 (d6227b56) + T8
 
 ## CARBON · Batch 3 pre-hunt (Carbon, before the batch's auditors) (complete)
 

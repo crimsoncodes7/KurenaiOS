@@ -1,0 +1,245 @@
+{
+ "CC-29": {
+  "verdict": "RECLASSIFY",
+  "severity": "P0",
+  "note": "Upgraded P1 -> P0 against README.md ('data loss or corruption, or a core flow broken with no way round'): js/data/lazy-index.js pre-seeds KOS_CONTENT keys with {_lazy} stubs so `var before = Object.keys(C)` in 48 CS/IT content files skips `examFromWorked` (losing 601/981 CS items and 92/92 = 100% of OCR F201 exam items across all 15 leaves six weeks before the 15 Jan exam) and skips flattening `notes` on 11 F201 leaves (dropping LoR tables), while shrinking `oi` indices onto colliding short-layout keys that detach pre-16-Nov ink/answers/schedules. Retained alongside CM-31 as the CS/IT half of one root cause; note `origin/fix/2026-12-CC-29` is HOLD pending 4 fixes in `js/core/repair-examkeys.js`.",
+  "evidence": "Reproduced in Node across incremental lazy boot and Save-Data vs eager boot: CS exam items 380 lazy vs 981 eager (-601), IT F201 exam items 0 lazy vs 92 eager (-92 across all 15 leaves), 11 of 15 F201 leaves held nested Array entries in `notes` dropped by `js/modules/topic.js:622-629` (`shots/content-cs-it/it-f2012-notes-lor-worked-mac-dense.png`)."
+ },
+ "CM-31": {
+  "verdict": "RECLASSIFY",
+  "severity": "P0",
+  "note": "Upgraded P1 -> P0 against README.md ('data loss or corruption, or a core flow broken with no way round'): the Maths half (17 `maths-*.js` files) of CC-29's lazy-stub `before = Object.keys(C)` defect drops 593 of 1,126 Maths exam items (52.7%, leaving only 533 bank items) in every real browser boot and under Save-Data, while shifting bank `oi` indices down by `D` (`1.1` shifts by 30) so pre-16-Nov ink/answers/schedules detach and post-16-Nov tries collide with worked keys.",
+  "evidence": "Reproduced in Node across all 97 Maths leaves under lazy boot vs eager boot: 533 lazy vs 1,126 eager exam items (-593 across 93 leaves; e.g. `maths:1.1` loses 30 worked items and shifts bank item 0 from `:30` to `:0`)."
+ },
+ "CC-30": {
+  "verdict": "CONFIRMED",
+  "note": "Confirmed P2 (mock-critical): all 17 `marks >= 6` exam items across OCR F201 (`10` x 6-mark, `7` x 9-mark) are derived by `examFromWorked` from worked examples whose steps carry `mk: '1'` with no `levels` array, so `js/engines/quiz-extra.js:354-366` renders `[1]` point checkboxes (often only 4–5 ticks on a 6- or 9-mark question) instead of OCR's Level 1–3 banded descriptors (which `quiz-extra.js:354` and `ocr-f201-1/2/3.js` already support via `levels`).",
+  "evidence": "Verified across all 15 `F201.*` leaves in eager `KOS_CONTENT`: 17 items have `marks >= 6`, 0 of 17 have `it.levels`, and every step's `mk` is `'1'`."
+ },
+ "CC-31": {
+  "verdict": "CONFIRMED",
+  "note": "Confirmed P2: commit `2184b83e` (`content-cs-it#1`) deleted 13 F201 recall flashcards (across `F201.1.1`, `1.2`, `2.1`, `2.2`, `2.4`, `4.2`, `5.1`, `5.2` in `js/data/content/it-f201a.js`, `it-f201b.js`, `it-f201c.js`) whose prompts matched only 4-option recognition MCQs rather than active-recall cards, leaving core F201 definitions (`variety`, `veracity`, `IoE`, `missing vs irrelevant data`, `dedicated servers`, `ADM under UK GDPR`) uncovered in FSRS flashcard review.",
+  "evidence": "Inspected `git show 2184b83e -- js/data/content/it-f201a.js js/data/content/it-f201b.js js/data/content/it-f201c.js` and verified none of the 13 removed prompts had a remaining flashcard twin on their leaf."
+ },
+ "CC-32": {
+  "verdict": "CONFIRMED",
+  "note": "Confirmed P3: `cannotShuffle` in `js/engines/quiz.js:33-37` uses case-insensitive `/\\b([A-D])\\b/i` (matching English article `'a'` in any option!) and `/^(both|neither)\\b/i` (matching options like `'Both inputs must be 1'`), freezing option order on 35 CS/IT MCQs — 23 of 31 frozen CS items keep the correct answer permanently in slot A (`ans === 0`).",
+  "evidence": "Ran `cannotShuffle` in Node across all CS/IT quiz items: 35 items froze (`31` CS, `4` IT), with `23/31` CS frozen items having `ans === 0` (`74.2%`)."
+ },
+ "CC-33": {
+  "verdict": "CONFIRMED",
+  "note": "Confirmed P3: 33 authored exam items across `js/data/content/cs-m-*.js` carry lowercase shorthand `src` strings (`'2025 p2 q5'`, `'2022 p2 q4.1'`, `'2020 p2 q10'`) instead of `'AQA YYYY Paper N Q…'`, rendering verbatim in `srcLabel` (`js/engines/quiz-extra.js:33-42`).",
+  "evidence": "Scanned all CS exam items in Node: 33 items in `cs-m-*.js` matched `/^20\\d\\d p[12] q/i`."
+ },
+ "CC-34": {
+  "verdict": "CONFIRMED",
+  "note": "Confirmed P3: `inline()` (`js/core/content.js:483`) runs `/\\*\\*([^*]+)\\*\\*/g`, which skips empty or `\\*`-containing spans, leaving literal `**` in `it-f201c.js:163-166` (`F201.3.2` worked example), `:1431` (`F201.5.2` note), and `(**  ** 1234)` at `:890` (`F201.4.2` masked card digits).",
+  "evidence": "Verified `js/data/content/it-f201c.js:163-166, 890, 1431` and ran `KOS.content.rich` in Node -> output HTML retained literal `**` in all three places."
+ },
+ "CC-35": {
+  "verdict": "CONFIRMED",
+  "note": "Confirmed P2 (mock-critical): `js/data/content/bank-cs-43.js:319, 326, 333` (`compsci:4.3.6.1` flashcard, MCQ, and exam question) explicitly states that Dijkstra's algorithm works on unweighted graphs (treating every edge as weight 1), directly contradicting AQA June 2022 Paper 1 Q04.1 (`js/data/content/cs-p1-43.js:351`), where AQA marks 'It can be used on unweighted graphs' False.",
+  "evidence": "Verified `js/data/content/bank-cs-43.js:319-335` against `js/data/content/cs-p1-43.js:347-356`."
+ },
+ "CC-36": {
+  "verdict": "CONFIRMED",
+  "note": "Confirmed P3: `weightOf` in `js/engines/quiz-extra.js:46-57` checks `if (p.marks) return p.marks;` (truthy!), so `{ marks: 0 }` falls through to regex/default `1` and `'Do not accept … [0]'` mark-scheme lines on `F201.2.1`, `F201.2.4`, and `F201.2.6` render a `[1]` checkbox that awards +1 mark when ticked.",
+  "evidence": "Verified `js/engines/quiz-extra.js:46-57` and `js/data/content/it-f201b.js` (`[0]` guidance lines); in Node `marks: 0` evaluated falsy and returned weight `1`."
+ },
+ "CC-37": {
+  "verdict": "CONFIRMED",
+  "note": "Confirmed P3 (owning both CS/IT and CM-30's Maths hits): Phase 1 T5's `subParts()` in `js/core/content.js:123` replaces every `/\\s+(\\((?:[a-h]|i{1,3}|iv|vi{0,3})\\))\\s+/g` with `\\n$1 `, splitting mid-sentence cross-references (`'in part (a) is'`, `'and (a) State…'`, dangling `' ·'` before `(b)`) in 11 CS/IT items AND ~23 mid-sentence Maths strings across 13 leaves (`\"f'(a) = 0\"`, `'Stationary at (a, b)'`, `'in (a)'`). Restrict `subParts` to after sentence-ending punctuation (`.`, `?`, `!`, `:`, `;`) or start-of-segment and strip trailing `' ·'`.",
+  "evidence": "Verified `js/core/content.js:121-125` and ran `subParts` across all CS/IT and Maths strings in Node, reproducing all 11 CS/IT mid-sentence breaks and 23 Maths prose/notation breaks."
+ },
+ "CC-38": {
+  "verdict": "CONFIRMED",
+  "note": "Confirmed P3: (1) `js/data/content/bank-cs-47.js:271` (`compsci:4.7.3.4`) uses `BLE R1, #5` in an AQA assembly trace, whereas AQA Paper 2 Table 1 defines only `BEQ`, `BNE`, `BGT`, `BLT`, and `B`; (2) `js/data/content/cs-p1-411b.js` (`compsci:4.11.2.1`) asks how many times `Fib` is called for `Fib(5)` without stating the base case (`n <= 1` -> 15 calls vs `n <= 2` -> 9 calls) while keying `15`.",
+  "evidence": "Verified `js/data/content/bank-cs-47.js:268-276` and `js/data/content/cs-p1-411b.js` (`Fib(5)` MCQ)."
+ },
+ "CM-29": {
+  "verdict": "CONFIRMED",
+  "note": "Confirmed P2: `js/engines/quiz-extra.js:412` renders `it.ctx` via `KOS.content.inline(it.ctx)` inside `<p>` instead of `KOS.content.rich(it.ctx)` inside `<div>`, collapsing 4 Markdown pipe tables and 1 bullet list in `maths:S2.1`, `S2.3`, and `S5.1` (`bank-maths-stats.js:97, 134, 179, 250, 622`) into raw `| x | 0 | 1 |…` single-line text. Note: `js/modules/exampaperview.js:245, 404` and `js/modules/examdeep.js:196, 295` do the same for `ctx` and should switch to `rich()` in the same fix.",
+  "evidence": "Verified `js/engines/quiz-extra.js:412` and inspected `/Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/content-maths/exam-S21-q2-ctx-table-mac-mine.png`."
+ },
+ "CM-30": {
+  "verdict": "REJECTED",
+  "note": "Rejected as duplicate of CC-37: identical single-line root cause in `js/core/content.js:123` (`subParts()` regex). Folded Maths's ~23 mid-sentence hits (`f'(a)`, `(a, b)`, `in (a)`) into CC-37 so one regex fix in `content.js` closes both.",
+  "evidence": "Verified `js/core/content.js:123` causes both CC-37 and CM-30 with zero content-file changes needed."
+ },
+ "CM-32": {
+  "verdict": "CONFIRMED",
+  "note": "Confirmed P2 (mock-critical): in `js/data/content/bank-maths-stats.js:652, 678` (`maths:S5.2`), the two-tailed 5% test of `H0: p = 0.015` on `X ~ B(200, 0.015)` observing `X = 7` claims `P(X <= 6) = 0.9887` (actually `P(X <= 7) = 0.98866`) and `P(X >= 7) = 0.0113 < 0.025 -> Reject H0`. Exact binomial gives `P(X <= 6) = 0.967629` and `P(X >= 7) = 0.032371 > 0.025`, so `H0` is NOT rejected at the 2.5% upper tail (upper critical region is `X >= 8`, where `P(X >= 8) = 0.01134`).",
+  "evidence": "Recomputed exact `B(200, 0.015)` CDF in Node (`P(X<=6)=0.96762944`, `P(X>=7)=0.03237056`, `P(X<=7)=0.98865997`, `P(X>=8)=0.01134003`) and verified `js/data/content/bank-maths-stats.js:648-682`."
+ },
+ "CM-33": {
+  "verdict": "CONFIRMED",
+  "note": "Confirmed P2: Phase 1 T6 (`d6227b56`) moved 250 worked-example prompts into `exam` across Maths without editing stems: ~20 retain flashcard step-prompts (`'Step-by-step:'`, `'Sketch the proof'` for `[4]`), 3 trapezium-rule items (`maths:9.4` x2 in `maths-pure-p9.js` and `maths:9.5` in `maths-pure-p9b.js`) say `'using the table'` with no table attached (`ctx` absent), and `maths:4.2` item 10 (`maths-pure-p4.js`) defines `a_{n+1} = (a_n - 3)/(a_n - 2)` with `a_1 = 2`, dividing by zero at `a_2 = -1/0` while claiming period 3.",
+  "evidence": "Verified in Node across moved Maths exam items: confirmed `9.4` (2 items) and `9.5` (1 item) reference `'the table'` with `ctx == null`, and `maths:4.2` (`a_1 = 2`) evaluates `(2 - 3)/(2 - 2) = -1/0` (`a_1 = 4` gives `4 -> 1/2 -> 5/3 -> 4`)."
+ },
+ "CM-34": {
+  "verdict": "CONFIRMED",
+  "note": "Confirmed P2 (mock-critical): 3 Pure Maths MCQs grade a wrong answer: (1) `maths:4.2` (`js/data/content/maths-pure-p4.js:711`) periodic `2, 5, -1, 0` (period sum 6) over 66 terms = `16*6 + 2 + 5 = 103`, which is absent from options `['96','98','100','102']` and keys `'98'` (`96 + 2`, omitting `u_66 = 5`); (2) `maths:4.5` (`maths-pure-p4.js:1059`) `2 * 1.05^(n-1) > 10` holds at `n - 1 = 33` (`2 * 1.05^33 = 10.0064`), so `n = 34`, not keyed `'35'`; (3) `maths:9.2` (`js/data/content/bank-maths-pure-c.js:648`) `3 + 7 ln x = 12 => x = e^(9/7) = 3.61725... = 3.62` (3 s.f.), not `'3.61'`.",
+  "evidence": "Recomputed all three in Node (`16*6+2+5 = 103`; `2*Math.pow(1.05,33) = 10.0064286 > 10 => n = 34`; `Math.exp(9/7) = 3.6172529 => 3.62`) and verified exact lines in `maths-pure-p4.js` and `bank-maths-pure-c.js`."
+ },
+ "HR-32": {
+  "verdict": "CONFIRMED",
+  "note": "Confirmed P2: at `<= 1080px`, `.k-home-hero-body` (`css/views/home.css:249-251`) switches to `grid-template-columns: auto 1fr` without `min-inline-size: 0` on `.k-home-goal` (`grid-column: 1 / -1`), while `.k-home-goal-bar` has `min-inline-size: var(--home-goalbar-min)` (`160px`), overflowing `.k-home-hero` horizontally on `ipad` (`820px`) and clipping `'0 /'` and the hero directive.",
+  "evidence": "Verified `css/views/home.css:22-30, 249-256` and inspected `/Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/home-reports/home-ipad-dense-hero.png`."
+ },
+ "HR-33": {
+  "verdict": "CONFIRMED",
+  "note": "Confirmed P2: `KOS.routines.tick()` (`js/core/routines.js:638-660`) awards actual gold via `KOS.sessions.log()` (`1` base + up to `+30` streak bonus, firing Governor's `+31 gold · 30-day streak` toast), but returns nominal `routineAward: 1` (`:659`), and `js/modules/rtkit.js:76` immediately calls `KOS.ui.toast(name + ' · ' + res.award + ' gold')` (`'1 gold'`, also missing `'+'`), overwriting or contradicting the real ledger award.",
+  "evidence": "Reproduced in Node with a 30-day streak: ticking a routine credited `+31` gold in `state.gold` / `lastPaid.award === 31` while `tick()` returned `award: 1` and `rtkit.js:76` toasted `'Morning walk · 1 gold'`."
+ },
+ "HR-34": {
+  "verdict": "CONFIRMED",
+  "note": "Confirmed P3 (absorbs duplicate SH-47): `syncTopbar` (`js/modules/mobile-shell.js:549-553`) queries `.k-page-title, .k-topic-title, h1:not(.k-ptitle-h)`, excluding `KOS.ui.pageHeader`'s `<h1 class='k-ptitle-h'>`, so `#/reports`, saved period routes (`#/reports/week|month|term|year`), and `#/study|#/focus|#/collection` overviews render a blank mobile top-bar title; additionally `js/modules/reports.js:666, 1573` passes kicker `'HOME'` when `document.title` already places Reports under Home.",
+  "evidence": "Verified `js/modules/mobile-shell.js:549-553` and `js/modules/reports.js:666, 1573`; reproduced empty `.k-mtop-title` on `#/reports` at 390 px in Node."
+ },
+ "HR-35": {
+  "verdict": "CONFIRMED",
+  "note": "Confirmed P3: `js/modules/reportstory.js:104`, `js/core/reportwords.js:101`, and `js/core/report.js:988` join `s.daysStudied` (active days across ALL study sessions) with `s.focusMins` (Focus timer minutes only) in one sentence, producing contradictory copy such as `'7 of 7 days, for 0m in all'` or `'0m across 1 active day'` when the user studied cards/quizzes without running Focus.",
+  "evidence": "Verified `js/modules/reportstory.js:104`, `js/core/reportwords.js:101`, and `js/core/report.js:988`, and reproduced `'0m across 2 active days'` in Node with 2 flashcard sessions and 0 Focus sessions."
+ },
+ "HR-36": {
+  "verdict": "CONFIRMED",
+  "note": "Confirmed P3: `focusHabits` in `js/core/reportwords.js:168` emits `'Most Focus came around ' + hourLabel(fh.peakHour)` whenever `fh.count >= 5` without checking `fh.peakShare`, even when sessions are spread thinly across the day (e.g. 2 of 8 sessions = 25%).",
+  "evidence": "Verified `js/core/reportwords.js:166-172` and `js/core/report.js:341-355` (`peakShare` is already computed on `fh` but ignored by `reportwords.js`)."
+ },
+ "HR-37": {
+  "verdict": "CONFIRMED",
+  "note": "Confirmed P3: `KOS.paceCard.render` (`js/modules/pacecard.js:76-78`) formats `'N more this week'` from `rest = snap.open.length - 1`, where `snap.open` (`js/core/pacing.js:765`) combines `carried` rows from past weeks with `dueNow`, mislabelling carried backlog rows as due `'this week'`.",
+  "evidence": "Verified `js/modules/pacecard.js:76-78` and `js/core/pacing.js:754-767`."
+ },
+ "HR-38": {
+  "verdict": "CONFIRMED",
+  "note": "Confirmed P3: `js/core/sample.js:118` seeds every sample flashcard/review session without an `again` count (`undefined -> 0`), so `KOS.reports.build` (`js/core/report.js:272-286`) computes `recallRate = 100%` across every Sample week, month, term, and year report.",
+  "evidence": "Verified `js/core/sample.js:115-124` and ran `KOS.dataMode.set('sample')` + `KOS.reports.build('month')` in Node -> `cards.recall === 100`."
+ },
+ "HR-39": {
+  "verdict": "CONFIRMED",
+  "note": "Confirmed P3: `periodWord(k, snap)` in `js/core/reportwords.js:48` returns the current report's month name (`'Oct'`) for `k === 'month'`, which `:65-67` interpolates into `'against X last month (new this Oct)'` when describing a baseline metric that was 0 in September on an October report (or `'new this Nov'` vs `'last month'`). Wait: specifically `:67` says `'(new this ' + periodWord(k, snap) + ')'` -> `'new this Nov'` / `'new this Oct'` ungrammatically without `'month'` (`'this Oct'` instead of `'in Oct'` or `'this month'`).",
+  "evidence": "Verified `js/core/reportwords.js:45-68`: `periodWord('month', snap)` returns short month `'Oct'`/`'Nov'`, producing `'new this Oct'` / `'new this Nov'`."
+ },
+ "HR-40": {
+  "verdict": "CONFIRMED",
+  "note": "Confirmed P2: `habitsCard` on Home (`js/modules/home.js:459-460, 473`) hard-codes `'of 7'` (`daysDone + ' of 7'`) for every habit's 7-day consistency count, ignoring `Rt.scheduledOn(r, day)` (`r.schedule`: weekdays = 5, specific days, or X per week), making weekday/3x-week habits permanently look incomplete (`'5 of 7'`, `'3 of 7'`).",
+  "evidence": "Verified `js/modules/home.js:455-475` and reproduced in Node with a weekdays-only routine ticked Mon–Fri -> Home rendered `'5 of 7'`."
+ },
+ "HR-41": {
+  "verdict": "CONFIRMED",
+  "note": "Confirmed P2: `.k-rp-topic` (`css/views/reports.css:214`) uses `grid-template-columns: var(--rp-sub-col) minmax(0, 1fr) var(--rp-bar-col) var(--rp-val-col)` (`60px 1fr 44px 72px` + `30px` gaps = `206px` fixed chrome) inside the 2-column `.k-rp-cols` card on `ipadl` (`1024px` -> ~212px card inner width) and `ipad` (`820px` -> ~222px), crushing `.k-rp-topic-t` to 0–16 px (`'...'` with topic names completely unreadable).",
+  "evidence": "Verified `css/views/reports.css:195-225` and inspected `/Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/home-reports/reports-week-ipadl-dense.png` and `reports-week-ipad-dense.png`."
+ },
+ "HR-42": {
+  "verdict": "CONFIRMED",
+  "note": "Confirmed P3: `.k-rp-cmp` (`css/views/reports.css:74`) sets `white-space: nowrap` with no `overflow` or wrap fallback inside the 4-column `.k-rp-nums` strip (`:59`, collapsing only at `<= 700px`), overflowing the Studied tile by ~20 px at `ipad` (`820px`) on delta strings like `'-2h 51m on last week (-29%)'`.",
+  "evidence": "Verified `css/views/reports.css:59-78` and inspected `/Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/home-reports/reports-week-ipad-dense.png`."
+ },
+ "SH-46": {
+  "verdict": "CONFIRMED",
+  "note": "Confirmed P3: `KOS.desk.openShortcuts` (`js/modules/desk.js:39-57`) renders a static 4-group table that omits global `⌘Z` / `Ctrl+Z` (`Undo`, `js/main.js:518-524`) and `⌘[` / `⌘]` (`Back` / `Forward`, `js/main.js:528-529`).",
+  "evidence": "Verified `js/modules/desk.js:39-57` against `js/main.js:518-535`."
+ },
+ "SH-47": {
+  "verdict": "REJECTED",
+  "note": "Rejected as duplicate of HR-34: same root cause in `js/modules/mobile-shell.js:550` (`h1:not(.k-ptitle-h)` skipping `pageHeader` titles on `#/reports` and section overviews). HR-34 covers all affected routes plus the duplicate `'HOME'` kicker.",
+  "evidence": "Verified `js/modules/mobile-shell.js:549-553` matches HR-34."
+ },
+ "SH-48": {
+  "verdict": "CONFIRMED",
+  "note": "Confirmed P2: in Empty or Sample mode (`js/main.js:328-333`), `#data-mode-pill` (`'Empty · Back to mine'`) + `.k-search` (`flex: 1 1 180px`, `css/layout.css:53`) + `#focus-Now` + `Ask Kurenai` + `#notif-btn` sit in a non-wrapping `.k-topbar` (`css/layout.css:38`) whose compact collapse only triggers at `<= 560px` with `.k-search { flex-basis: 0 }` (`:151`), pushing `#notif-btn` ~27 px past the right viewport edge at 375 px / 320 px Slide Over (`rect.right = 402` at `375px`).",
+  "evidence": "Verified `js/main.js:328-333`, `css/layout.css:38-55, 148-156`, and inspected `/Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/shell/header-slide-empty.png`."
+ },
+ "SH-90": {
+  "verdict": "CONFIRMED",
+  "note": "Confirmed P3: when `state.hp === 0` (`Critical`), ticking a routine calls `KOS.sessions.log({ type: 'routine' })` (`js/core/governor.js:368-375`), which restores `+1` HP (`hp: 0 -> 1`) while `js/modules/rtkit.js:76` or the recovery toast reports `'+2 HP'` / `'1 gold'` without `'+'` (shares toast pipeline with HR-33; verify `governor.js` recovery toast wording alongside `rtkit.js:76`).",
+  "evidence": "Reproduced in Node at `state.hp = 0`: ticking one routine set `state.hp === 1` (`+1` actual HP delta) while emitting `'1 gold'` without `'+'` and mismatching the `+2 HP` recovery copy."
+ },
+ "AA-30": {
+  "verdict": "CONFIRMED",
+  "note": "Confirmed P2 (matches Nov P2 AA-12/AA-13 scale): `KOS.exportAll` (`js/core/store.js:1471, 1479, 1487, 1495`) omits `ledger`, `jaMined`, `reports`, and `attempts` keys from the backup JSON whenever those IndexedDB side stores have 0 rows (`if (rows.length) payload.X = rows`), and `KOS.importAll` (`:1566`) treats an omitted key as `'keep existing store'` rather than clearing it, so restoring an empty-store backup leaves post-backup rows behind in all 4 side stores.",
+  "evidence": "Reproduced in Node: exported full backup on fresh account (`payload.attempts === undefined`, `payload.ledger === undefined`), added rows to `attempts` and `ledger`, then imported the backup -> post-backup rows survived in both side stores."
+ },
+ "AA-31": {
+  "verdict": "CONFIRMED",
+  "note": "Confirmed P2: `KOS.attempts.importAll` (`js/core/attempts.js:247-257`) returns early when `!rows.length` (`:249`) and calls `os.put(r)` without `os.clear()` first (`:252`), unlike `ledger`, `jaMined`, and `reports`, so restoring a backup merges old attempts with newer post-backup attempts instead of replacing the `attempts` store.",
+  "evidence": "Reproduced in Node: seeded `aa00000001`, exported backup, added `aa00000002`, called `KOS.importAll(backup)` -> `KOS.attempts.exportAll` returned both `[aa00000001, aa00000002]`."
+ },
+ "AA-32": {
+  "verdict": "CONFIRMED",
+  "note": "Confirmed P3: when `supabaseUrl` / `supabaseAnonKey` are unconfigured (`js/core/cloud.js:34`), `#/data` (`js/modules/cloudui.js:189-193`) displays developer-facing setup prose (`'Set cloudSync.supabaseUrl and cloudSync.supabaseAnonKey (or ship kos-cloud-config.js)…'`) to end users in Empty/Sample mode.",
+  "evidence": "Verified `js/core/cloud.js:34` and `js/modules/cloudui.js:189-193`."
+ },
+ "AA-33": {
+  "verdict": "CONFIRMED",
+  "note": "Confirmed P3: `#/data` (`js/modules/dataview.js:48-51`) labels `navigator.storage.estimate().usage` as `'Used across your stores'` right above the per-store table (`#/storage`), even though `estimate().usage` is origin-wide (including Service Worker CacheStorage ~15–40 MB) while the per-store table sums only localStorage + IndexedDB (`~10 MB` on dense), making the two numbers appear inconsistent.",
+  "evidence": "Verified `js/modules/dataview.js:48-51` and `js/modules/storage.js:70-115`, and inspected `/Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/assistant-archive/storage-mac-dense.png`."
+ },
+ "AA-34": {
+  "verdict": "CONFIRMED",
+  "note": "Confirmed P3: `KOS.calendar.aiContext` (`js/core/calendar.js:781-786`) and `KOS.exams.aiContext` (`js/core/exams.js:1160-1161`) compute relative `'today'` / `'in N days'` strings once when a conversation's system context is assembled or cached in history, without pairing every relative phrase with its explicit ISO date or refreshing per turn.",
+  "evidence": "Verified `js/core/calendar.js:781-786` and `js/core/exams.js:1160-1161`."
+ },
+ "AA-35": {
+  "verdict": "CONFIRMED",
+  "note": "Confirmed P3: (1) `KOS.notify.requestPermission` (`js/core/notify.js:285-287`) passes `done` as the legacy callback to `Notification.requestPermission(done)` AND attaches `if (p && p.then) p.then(done)`, invoking `done` (and its toast/redraw callback) twice in modern browsers that support both; (2) `js/modules/assistantpage.js:679` still renders an active `'Allow browser notifications'` button when `Notification.permission === 'denied'`, where browsers silently resolve `'denied'` without prompting.",
+  "evidence": "Reproduced in Node with standard `Notification.requestPermission(cb)` returning a Promise -> callback fired `2` times; verified `js/modules/assistantpage.js:678-686`."
+ },
+ "AA-36": {
+  "verdict": "CONFIRMED",
+  "note": "Confirmed P3: `.k-asst-perm-ctl .k-select` (`css/views/assistant.css:503`) fixes `inline-size: var(--asst-perm-select)` (`190px`), clipping `'Default · runs, undoable'` to `'Default · runs, undoabl…'` under the select chevron across all 30 Write-tier rows on `#/assistant/permissions`.",
+  "evidence": "Verified `css/views/assistant.css:503`, `css/tokens.css` (`--asst-perm-select: 190px`), and inspected `/Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/assistant-archive/asst-permissions-mac-dense.png`."
+ },
+ "AA-37": {
+  "verdict": "CONFIRMED",
+  "note": "Confirmed P3: `#/assistant/permissions` (`js/modules/assistantpage.js:800`) renders `t.desc` — the raw LLM tool-schema prompt from `js/core/aitools.js` (e.g. `'Call this BEFORE creating flashcards so you do not duplicate cards…'`, `'Pick id from studyTargets in context.'`) — directly as user-facing UI copy.",
+  "evidence": "Verified `js/modules/assistantpage.js:800`, `js/core/aitools.js`, and `/Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/assistant-archive/asst-permissions-mac-dense.png`."
+ },
+ "AA-38": {
+  "verdict": "CONFIRMED",
+  "note": "Confirmed P2: `measureIdb` in `js/core/stores.js:139-143` defines `replacer` to accumulate `Blob`/`ArrayBuffer` byte sizes into `blobBytes`, then executes `acc.b += JSON.stringify(c.value, replacer).length;` — discarding `blobBytes` and counting `\"\\\"[blob 250000]\\\"\"` as 15 characters instead of 250,000 bytes! `#/storage` therefore under-reports `files` / `media` attachments by ~1,000x–10,000x (`1016 B` for 3 PDFs on dense).",
+  "evidence": "Reproduced in Node: stored a 250,000-byte `File` via `KOS.attach.add` and ran `KOS.stores.measure` -> `files` store reported `bytes: 342` instead of `~250,327`; verified `/Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/assistant-archive/storage-mac-dense.png`."
+ },
+ "AA-39": {
+  "verdict": "CONFIRMED",
+  "note": "Confirmed P3: the safety-checkpoint description on `#/data` (`js/modules/dataview.js:313, 350`) tells the user checkpoints live under `'Archive › Storage'`, whereas the `'Safety checkpoints'` restore card actually renders on `#/data` (`'Archive › Backup & Restore'`, `dataview.js:249`).",
+  "evidence": "Verified `js/modules/dataview.js:249, 313, 350`."
+ },
+ "AA-90": {
+  "verdict": "CONFIRMED",
+  "note": "Confirmed P3: `exportJson` (`js/modules/dataview.js:56-68`) calls `KOS.exportAll` first (`:56`) and writes `state.meta.lastBackupAt = new Date().toISOString()` inside the callback (`:65`), so the downloaded backup file carries the *previous* export's `lastBackupAt` timestamp; after importing that backup, `#/data` displays the older export's date as `'Last full backup: … · downloaded from this device'`.",
+  "evidence": "Verified `js/modules/dataview.js:56-68` and reproduced in Node: exported backup #1 at T1 and backup #2 at T2 -> backup #2's `state.meta.lastBackupAt` equalled T1."
+ },
+ "CARBON-3-1": {
+  "verdict": "NEW",
+  "finding": {
+   "id": "CARBON-3-1",
+   "severity": "P2",
+   "category": "bug",
+   "title": "Topic Quiz skips the final question's feedback and 'See your score ->' in 0 ms via afterLog redraw, and the T2 summary screen hijacks Enter and ArrowRight",
+   "detail": "Phase 1 `T2` (`d6227b56`) changed `KOS.quiz.mountMCQ` so answering the final question calls `finish(false)` while keeping the final question's verdict, `why` explanation, `+ Log mistake` pill, and `'See your score ->'` button on stage until clicked. However, `finish(false)` (`js/engines/quiz.js:146-148`) marks the persisted session `done: true` (`keep(true)`, with no `inSummary` field) and schedules `setTimeout(opts.afterLog, 0)`. On every Topic Quiz page (`js/modules/topic.js:764, 783`), `afterLog` runs `KOS.view.redrawIfStill()`, which remounts `mountMCQ` on the next macrotask with `replay === true`, and `quiz.js:417` (`if (replay) { finish(true); if (!own) showSummary(); }`) immediately hides `.k-qz-stage` and jumps straight to the summary in 0 ms (`smoke202 B` missed this because it mounted `mountMCQ` without `afterLog`). Second, `bindKeys` (`quiz.js:324-337`) never checks `if (inSummary || !histBox.hidden) return;`, so once on the summary screen, pressing `Enter` on `<summary>` (`'N answered correctly ▾'`) or `ArrowRight` anywhere calls `e.preventDefault(); advance();` -> `showSummary()`, wiping and rebuilding `result.innerHTML` and breaking keyboard disclosure of `.k-qz-right-fold`.",
+   "rootCause": "js/engines/quiz.js:146-148, 324-337, 354, 371, 417; js/modules/topic.js:764, 783",
+   "evidence": "Reproduced twice in Node/JSDOM on `#/topic/compsci/4.1.1.1` (Quiz tab): (1) answered the final question and waited one `setTimeout(..., 10)` tick -> `afterLog` remounted `mountMCQ` with `replay === true`, `.k-qz-stage.hidden === true`, `.k-qz-summary` already open (`0 ms` on final question feedback); (2) focused `.k-qz-right-fold > summary` on the summary screen and dispatched `keydown` `'Enter'` -> `e.defaultPrevented === true`, `summaryEl.isConnected === false` (rebuilt by `showSummary()`), and `details.open === false`.",
+   "fix": "Persist `inSummary: boolean` on the `KOS.sessions.run` quiz record (`keep(true)` sets `inSummary` only inside `showSummary()`, so `replay` with `done && !saved.inSummary` restores the graded final question on stage with `'See your score ->'`), and return early at the top of `bindKeys`'s `onKey` (`js/engines/quiz.js:325`) whenever `inSummary || !histBox.hidden` (or when `e.target.closest('summary, a, button, input, select, textarea')` handles `Enter` natively).",
+   "effort": "S",
+   "devices": [
+    "mac",
+    "ipadl",
+    "ipad",
+    "iphone"
+   ],
+   "accounts": [
+    "empty",
+    "sample",
+    "dense"
+   ],
+   "phase1": "T2 (d6227b56) + T8",
+   "regressionOf": null,
+   "invariants": [
+    "165",
+    "166"
+   ]
+  }
+ }
+}
