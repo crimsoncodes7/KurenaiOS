@@ -3,7 +3,7 @@
 The user's full backup of 26 Nov restored into harness slot 7 (offline,
 signed out, default namespace, 527 sessions), now served `kos-qol-6`
 (main `ca3f878c`, the worker active, cache `kos-static-kos-qol-6`) over data
-last saved under `kos-qol-4`. Measured 2-3 Dec 2026. Shapes only: no titles,
+last saved under `kos-qol-4`. Measured 2-3 Dec 2026, at mac and at least one touch size per area. Shapes only: no titles,
 notes, Journal text, messages or amounts. New findings are in
 `<area>.copy.jsonl` (CC-90, CM-90, HR-90, SH-90, AA-90 up). The pre-upgrade
 state was read from the backup file's first line (the state document as
@@ -53,7 +53,8 @@ Maths, and no ink doc is keyed to an exam question.
   card or a quiz item by position.
 - **Topic pages the user studies** (19 leaves: the 9 most-reviewed CS
   leaves, 4.1.2.3/4.5.4.4 by Focus time, F201.1.1-1.2, 7 Maths incl. the
-  forked M7.3) open in 8-54 ms each with no exception, no `.katex-error`
+  forked M7.3) open in 8-54 ms each at mac and 16-37 ms at iphone (no
+  horizontal overflow at 402 px) with no exception, no `.katex-error`
   and no literal `**`. Their Maths formulas show as raw `$…$` on the copy
   ONLY because KaTeX is loaded from cdn.jsdelivr.net (index.html:49-51) and
   the copy's Chrome is offline by design and never cached it — not a
