@@ -195,3 +195,67 @@ while 1 is restored; '1 gold' without its +).
   (routine log back to its byte length) — but the toast over-states the HP
   in Critical mode: SH-90. The copy keeps the extra ledger entries (4 ticks
   and 4 corrections, net zero).
+
+## Archive and the Assistant on the real account
+
+New: **AA-90** (P3: 'Last backup' is one export behind after a restore —
+the file carries the previous export's stamp; the copy says 'Last backup
+39 days ago · downloaded from this device' under 'a backup from 26 Nov').
+
+- **Storage per database** (`KOS.stores`, count / measured size): media
+  1,960 titles / 4.1 MB, ink 140 pages / 30.8 MB, reports 16 / 326 KB,
+  money 395 / 138 KB, reviews 481 / 96 KB, files 23 (+ profile picture and
+  banner) / 9 KB measured, mind 4 / 2 KB, filetext 106 KB, statemirror
+  761 KB; creatives, ledger archive, mined lines, attempts and the Paper
+  library 0. State document 662 KB in localStorage (13% of ~5 MB). The
+  origin uses 153.2 MB (IndexedDB 89.8, caches 63.4); storage is not
+  persisted (`navigator.storage.persisted()` false).
+- **The full backup** built in memory (`KOS.backupFile.write`, not saved):
+  56.7 MB, 25 files, 326-379 ms, `missing` [] and `unreadable` []. Its head
+  carries state, mediaEntries, mediaKV, creatives, mind, money, reports,
+  reviews, ink and the files; `ledger`, `jaMined` and `attempts` are left
+  out because each is empty (store.js:1471, :1479, :1495) — see AA-30.
+  No store with data is missing from the file. The coverage card's counts
+  ('What a backup covers') match the stores exactly; its '293 scheduled
+  cards' counts every schedule key, including the 57 orphaned card
+  schedules and the 25 question schedules (see Content).
+- **Checkpoints:** one, 'repair:money-mg90-double-import' of 2 Dec 16:17
+  (56.7 MB, verifies in 462 ms) — taken on the copy by the lead's MG-90
+  measurement, after which the copy was restored from the backup again
+  (Last restore 2 Dec 16:27; Money still holds 395 transactions). The
+  user's own checkpoints are not in a backup (by design), so their count
+  on the real device cannot be read here. I did not run any repair.
+- **Notifications:** 200 items (the cap), oldest 7 Nov, newest 3 Dec, 22
+  unread (178 in the synced read map). By kind: review 62, airing 36,
+  calendar 25, routine 27, focus 17, achievement 12, goal 8, reports 5,
+  pacing 4, exam 3, assignment 1. 18 arrived on the copy since the
+  backup.
+- **Assistant:** chat history is kept in the cloud only (signed out it is
+  in memory), so the copy holds none; 0 scheduled messages
+  (`state.assistant.schedules` absent); 0 queued audit rows
+  (`assistant.auditQueue`); the tally holds 2 keys (counts only).
+
+### Existing findings, measured on the copy
+
+- **AA-30** (a restore keeps this device's older sessions, mined lines,
+  Reports and attempts when the file has none): the user's own backup is
+  exactly such a file — it carries no `ledger`, `jaMined` or `attempts`
+  key (0 rows each). Restoring it today on a device holding any of them
+  would keep them; the copy holds none, so no impact yet.
+- **AA-31** (attempts merge instead of replace): 0 attempts on the copy —
+  no impact yet.
+- **AA-33** ('Stored on this device' is the whole origin): it reads
+  153.3 MB on the copy, of which 57.9 MB is the one checkpoint and 63.4 MB
+  the service worker's caches; the account's own databases and state come
+  to about 37 MB.
+- **AA-34** (notification words frozen at firing): 67 of the 200 items
+  fired before today still say 'today', 'tomorrow' or 'N days away'
+  (review 34, calendar 25, goal 5, exam 3); 1 of them is in the bell's
+  five.
+- **AA-38** (Storage drops stored binaries): it bites. Storage's 'By kind
+  of data' reads Files 9 KB while the 25 stored files hold 18.4 MB (the
+  biggest 3.6 MB, listed on the same page); Checkpoints 57.9 MB and ink
+  30.8 MB lead the list.
+- **AA-32, AA-35, AA-36, AA-37, AA-39:** wording and layout, not data
+  dependent; the copy (mine namespace, signed out) shows the sign-in form,
+  not AA-32's set-up text.
