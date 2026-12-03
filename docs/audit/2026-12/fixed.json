@@ -101,5 +101,17 @@
   "on": "0c93408a",
   "release": "kos-qol-5",
   "how": "kos-qol-5: lazy-index.js runs below the content templates, stand-ins exist from the first moment (smoke142 A)"
+ },
+ "CC-29": {
+  "status": "on-branch",
+  "on": "fix/2026-12-CC-29",
+  "release": "not merged",
+  "how": "4085ea28: the 65 content files' derivation guard and loops pass over lazy-index stand-ins, so a lazy boot builds the eager boot's content (2,301 exam items, identical keys and notes; F201's level tables draw); automatic repeat repair exam-keys-full-layout moves exam answers given 16 Nov – fix (unstamped) from short key X to X + D; KOS.questions.answer stamps v: 2; smoke142 M, smoke202 I; invariants 168, 111c. 184/184. Awaits Carbon."
+ },
+ "CM-31": {
+  "status": "on-branch",
+  "on": "fix/2026-12-CC-29",
+  "release": "not merged",
+  "how": "4085ea28: the 65 content files' derivation guard and loops pass over lazy-index stand-ins, so a lazy boot builds the eager boot's content (2,301 exam items, identical keys and notes; F201's level tables draw); automatic repeat repair exam-keys-full-layout moves exam answers given 16 Nov – fix (unstamped) from short key X to X + D; KOS.questions.answer stamps v: 2; smoke142 M, smoke202 I; invariants 168, 111c. 184/184. Awaits Carbon."
  }
 }
