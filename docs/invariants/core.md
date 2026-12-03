@@ -213,9 +213,16 @@ Read this file before editing or testing anything in its domain.
    paid and takes back what it gave an adopted entry. REPLACE (MG-61) is
    offered only for an import the new statement COVERS (its first and last
    day around every day of the old one; a record's days are the
-   statement's own); it writes the new import first and only then removes
-   the old import's entries dated INSIDE the new statement's days (the
-   rest stay, the old record counting them), keeping what it removed on
+   statement's own; Imports › Replace… with a file that does not cover it
+   says so and replaces nothing). With Replace on, the preview reads the
+   file against what STAYS (`ignoreBatch`): a row that is the same bank
+   entry (identity and place) as one of the old import's TAKES OVER that
+   entry in place — the same id, your category, note, tags and recurring
+   link, only the bank's fields new — and an occurrence a replaced entry
+   paid that nothing takes over is open again for the new rows. It writes
+   the new import first and only then removes the old import's entries
+   left, dated INSIDE the new statement's days (the rest stay, the old
+   record counting them), keeping what it removed or took over on
    this device (media kv `money.replaced.<batch>`, in the full backup), and
    Undo of the replacing import puts it back: entries, the occurrences they
    paid, adopted identities and the old record. THE APP'S OWN EXPORT

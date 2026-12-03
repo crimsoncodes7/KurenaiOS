@@ -1320,6 +1320,20 @@
     /* three days either side: an entry you typed may sit a day or two from the bank's date */
     range(addDays(dates[0], -MATCH_DAYS), addDays(dates[dates.length - 1], MATCH_DAYS), function (err, have) {
       var stored = {}, legacy = {}, alike = {}, used = {};
+      /* MG-61: with Replace on (opts.ignoreBatch), the import being replaced
+         is not "already here": its entries inside this file's days are
+         left out of every comparison. A row that is the same bank entry as
+         one of them (its identity and place) TAKES OVER that entry (`keep`):
+         the same id, with your category, note, tags and recurring link. */
+      var ign = {}, ignK = {};
+      if (opts.ignoreBatch) {
+        have = (have || []).filter(function (t) {
+          if (t.batch !== opts.ignoreBatch || t.date < out.from || t.date > out.to) return true;
+          ign[t.syncId] = t;
+          if (t.imp && t.imp.k) ignK[t.imp.k + "#" + (t.imp.occ || 1)] = t;
+          return false;
+        });
+      }
       /* the same payment through ANOTHER export (the month as CSV, then as
          OFX): the bank's words differ, so the identity does not know it.
          Its day, amount, direction and merchant do. Counted like the
@@ -1368,7 +1382,19 @@
         list.splice(at, 1);
         x.duplicate = true; x.dupOf = "similar"; out.duplicates++;
       });
-      matchRules(out);
+      var free = {};
+      if (opts.ignoreBatch) {
+        out.rows.forEach(function (x) {
+          var o = x.duplicate ? null : ignK[x.imp.k + "#" + x.imp.occ];
+          if (!o || o.keptBy) return;
+          o.keptBy = x.line; x.keep = o.syncId;
+          if (o.cat) { x.cat = o.cat; x.catFrom = "kept"; }
+        });
+        /* an occurrence paid by a replaced entry nothing takes over is open again */
+        Object.keys(ign).forEach(function (id) { if (!ign[id].keptBy) free[id] = true; delete ign[id].keptBy; });
+        out.replacing = { batch: opts.ignoreBatch, n: Object.keys(ign).length, kept: out.rows.filter(function (x) { return x.keep; }).length };
+      }
+      matchRules(out, free);
       matchTyped(out, (have || []).filter(function (t) { return !used[t.syncId]; }));
       cb(err || null, out);
     });
@@ -1387,18 +1413,19 @@
     var hay = [" " + payeeKey(x.bank ? x.bank.text : "") + " ", " " + payeeKey(x.payee) + " "];
     return keys.some(function (k) { return hay[0].indexOf(" " + k + " ") !== -1 || hay[1].indexOf(" " + k + " ") !== -1; });
   }
-  function matchRules(out) {
+  function matchRules(out, free) {
     var active = rules().filter(function (r) { return r.kind === "out" || r.kind === "in"; });
     if (!active.length) return;
+    free = free || {};
     var cands = [], perRow = {}, perOcc = {};
     out.rows.forEach(function (x, xi) {
-      if (x.duplicate || x.own || (x.kind !== "out" && x.kind !== "in")) return;
+      if (x.duplicate || x.own || x.keep || (x.kind !== "out" && x.kind !== "in")) return;
       active.forEach(function (r) {
         if (r.kind !== x.kind) return;
         occurrences(r, addDays(x.date, -MATCH_DAYS), addDays(x.date, MATCH_DAYS)).forEach(function (d) {
           var m = r.marks[d];
           if (m && m.s === "skip") return;
-          var done = !!(m && m.s === "done");
+          var done = !!(m && m.s === "done") && !free[m.tx];
           if ((done && m.minor ? m.minor : amountOn(r, d)) !== x.minor) return;
           var key = r.id + "|" + d;
           cands.push({ xi: xi, key: key, rule: r, date: d, named: nameHit(r, x), dist: Math.abs(daysBetween(d, x.date)), done: done, tx: done ? m.tx : null });
@@ -1483,6 +1510,16 @@
      replaces undone. A failed write leaves everything as it was. */
   function importRows(rows, opts, cb) {
     opts = opts || {};
+    if (!opts.replaces) { importGo(rows, opts, {}, cb); return; }
+    /* MG-61: the entries of the import being replaced, as they are now */
+    allTx(function (err, all) {
+      if (err) { cb && cb(err, { added: 0, skipped: rows.length }); return; }
+      var old = {};
+      (all || []).forEach(function (t) { if (t.batch === opts.replaces) old[t.syncId] = t; });
+      importGo(rows, opts, old, cb);
+    });
+  }
+  function importGo(rows, opts, old, cb) {
     var take = rows.filter(function (x) { return opts.includeDuplicates || !x.duplicate; });
     var left = rows.filter(function (x) { return !(opts.includeDuplicates || !x.duplicate); });
     var batch = rid("b"), m = data(), created = { cats: 0, pots: 0 }, madeCat = {}, madePot = {};
@@ -1500,8 +1537,24 @@
       if (!hit) { hit = addPot({ name: name }); created.pots++; }
       return (madePot[key] = hit.id);
     }
-    var txs = [], marks = [], suggest = {};
+    var txs = [], marks = [], suggest = {}, over = [], kept = {}, prior = [], now = Date.now();
+    take.forEach(function (x) { if (x.keep && old[x.keep]) kept[x.keep] = true; });
+    /* every occurrence a replaced entry paid, as it was (Undo puts it back) */
+    Object.keys(old).forEach(function (id) {
+      var t = old[id], r = t.rule ? rule(t.rule.id) : null, mk = r ? r.marks[t.rule.date] : null;
+      if (mk && mk.s === "done" && mk.tx === t.syncId) prior.push({ rule: r.id, date: t.rule.date, mark: JSON.parse(JSON.stringify(mk)) });
+    });
     take.forEach(function (x) {
+      var o = x.keep && old[x.keep];
+      if (o) {
+        /* the same bank entry: it takes over the old one in place */
+        var nt = Object.assign({}, o, { batch: batch, imp: x.imp, raw: x.raw, bank: x.bank, src: "csv", updatedAt: now });
+        if (x.cat && x.cat !== o.cat) { nt.cat = x.cat; delete nt.splits; }
+        if (opts.tag && (nt.tags || []).indexOf(opts.tag) === -1) nt.tags = (nt.tags || []).concat([opts.tag]);
+        var kt = normaliseTx(nt);
+        if (kt) { txs.push(kt); over.push(o); }
+        return;
+      }
       var f = { date: x.date, minor: x.minor, kind: x.kind, cat: x.cat, payee: x.payee, note: x.note,
         tags: (x.tags || []).concat(opts.tag ? [opts.tag] : []), src: "csv", batch: batch, imp: x.imp, raw: x.raw, bank: x.bank };
       if (!f.cat && x.catName) f.cat = catId(x.catName, x.kind);
@@ -1510,8 +1563,10 @@
       var mt = x.match, r = mt && mt.state === "open" ? rule(mt.rule) : null;
       if (r) {
         var mk = r.marks[mt.date];
-        if (mk && mk.s === "done") return;   // confirmed since the preview: already in the books
-        if (!mk) {
+        /* (paid by a replaced entry nothing takes over: open again) */
+        var freed = !!(mk && mk.s === "done" && old[mk.tx] && !kept[mk.tx]);
+        if (mk && mk.s === "done" && !freed) return;   // confirmed since the preview: already in the books
+        if (!mk || freed) {
           f.syncId = ruleTxId(r.id, mt.date); f.kind = r.kind; f.cat = r.cat; f.payee = r.payee || r.name; f.rule = { id: r.id, date: mt.date };
           marks.push({ rule: r, date: mt.date, tx: f.syncId, minor: x.minor, alias: mt.strength === "amount" ? payeeKey(x.payee) : "" });
         }
@@ -1520,7 +1575,10 @@
         if (!suggest[sk]) suggest[sk] = { name: x.payee, minor: x.minor, cat: x.cat, type: x.bank.type, date: x.date, kind: "out" };
       }
       var t = normaliseTx(f);
-      if (t) txs.push(t);
+      if (t) {
+        txs.push(t);
+        if (old[t.syncId] && over.indexOf(old[t.syncId]) === -1) over.push(old[t.syncId]);
+      }
     });
     /* a skipped row that IS an entry here gives that entry its identity:
        a confirmed occurrence's, or one you typed (`same`) */
@@ -1556,7 +1614,9 @@
         if (opts.replaces && txs.length) {
           var dd = txs.map(function (t) { return t.date; }).sort();
           var rf = isISO(opts.from) ? opts.from : dd[0], rt = isISO(opts.to) ? opts.to : dd[dd.length - 1];
-          replaceIn(opts.replaces, rf, rt, batch, function (e3, n3) { result.replaced = n3 || 0; done(); });
+          replaceIn(opts.replaces, rf, rt, batch, { over: over, marks: prior }, function (e3, n3) {
+            result.replaced = (n3 || 0) + over.length; result.kept = over.length; done();
+          });
         } else done();
       });
     });
@@ -1580,7 +1640,11 @@
      the full backup) so that Undo of the REPLACING import puts it all back:
      the entries, their marks, the adopted identities and the old record. */
   var KV_REPLACED = "money.replaced.";
-  function replaceIn(oldId, from, to, by, cb) {
+  /* prior: {over, marks} — the replaced entries the new rows took over in
+     place (their old versions) and every occurrence the old import paid, as
+     they were before the import, so Undo restores them too */
+  function replaceIn(oldId, from, to, by, prior, cb) {
+    prior = prior || {};
     allTx(function (err, rows) {
       if (err) { cb && cb(err, 0); return; }
       function inside(t) { return t.date >= from && t.date <= to; }
@@ -1606,7 +1670,10 @@
         break;
       }
       store.save();
-      var keep = { at: now, from: from, to: to, old: rec, rows: mine, adopted: adopted, marks: marks };
+      var had = {};
+      marks.forEach(function (k) { had[k.rule + "|" + k.date] = true; });
+      (prior.marks || []).forEach(function (k) { if (!had[k.rule + "|" + k.date]) { had[k.rule + "|" + k.date] = true; marks.push(k); } });
+      var keep = { at: now, from: from, to: to, old: rec, rows: mine.concat(prior.over || []), adopted: adopted, marks: marks };
       var kv = KOS.mediadb && KOS.mediadb.setKV ? KOS.mediadb.setKV : function (k, v, c) { c && c(null); };
       kv(KV_REPLACED + by, keep, function () {
         deleteRaw(mine.map(function (t) { return t.syncId; }), true, function (e2) {

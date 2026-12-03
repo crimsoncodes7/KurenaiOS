@@ -570,7 +570,7 @@ step("M · MG-61: Replace only for a file that covers the earlier one, only insi
   offer.click(); await app.settle();
   const go = dlg.querySelector('[data-ui="money.import-go"]');
   assert(/and replace typed\.csv/.test(go.textContent) && go.classList.contains("k-btn--danger"), "Import names what it replaces, in red");
-  assert(/its 5 entries/.test(dlg.querySelector('[data-ui~="money.import-replacing"]').textContent), "and how many go");
+  assert(/5 entries removed/.test(dlg.querySelector('[data-ui~="money.import-replacing"]').textContent), "and how many go");
   K.ui.closeDialogs(); await app.settle();
   eq((await all()).length, 5, "closing the dialog changed nothing");
   /* Imports › Replace… with the SHORT file: only the earlier entries inside its days go */
@@ -593,6 +593,53 @@ step("M · MG-61: Replace only for a file that covers the earlier one, only insi
   now = await all();
   eq([now.length, now.map((t) => t.payee).sort(), M.imports().map((r) => [r.id, r.n, r.from, r.to])],
     [5, ["Aug Shop", "Late Shop", "Nov Shop", "Oct Shop", "Sept Shop"], [[a.res.batch, 5, "2026-08-20", "2026-11-25"]]], "every earlier entry and its record are back");
+
+  /* (Carbon, HOLD) the covering file holds the SAME bank entries: with
+     Replace on, the preview reads them against what stays (ignoreBatch), so
+     none is "already here", and each takes over its old entry in place — the
+     same id, your category, note and tags, its recurring link — instead of
+     the replace deleting them all and the import skipping them all */
+  await wipe();
+  const g = google();
+  const mid = await importFile("midata-comma.csv");
+  let tx = await all();
+  const heron = tx.find((t) => /Heron/i.test(t.payee)), gone = tx.find((t) => t.minor === 159);
+  eq(gone.syncId, "r:" + g.id + ":2026-10-27", "the Google row pays its occurrence");
+  await cb((c) => M.updateTx(heron.syncId, { note: "kept note", cat: "fun", tags: ["mine"] }, c));
+  const HEAD = "Date,Type,Merchant/Description,Debit/Credit,Balance\n";
+  const MID = fs.readFileSync(path.join(FIX, "midata-comma.csv"), "utf8").split("\n").slice(1, 5).join("\n") + "\n";
+  const FULL = HEAD + "30/10/2026,DEB,BUS FARE,-£1.80,£118.30\n" + MID + "24/10/2026,DEB,CORNER SHOP,-£2.20,-£1,099.42\n";
+  const fp = M.csv.parse(FULL, "oct-full.csv");
+  const plain = await preview(fp);
+  eq([plain.duplicates, plain.overlaps.map((o) => [o.id, o.covers])], [4, [[mid.res.batch, true]]], "without Replace its four are already here, and it covers the old import");
+  const rp = await preview(fp, null, { ignoreBatch: mid.res.batch });
+  eq([rp.duplicates, rp.rows.filter((r) => r.keep).length, rp.replacing], [0, 4, { batch: mid.res.batch, n: 4, kept: 4 }], "with Replace on none is already here: four take over their entries");
+  const hr = rp.rows.find((r) => r.keep === heron.syncId);
+  eq([hr.cat, hr.catFrom], ["fun", "kept"], "the preview shows the category you set");
+  let res2 = await cb((c) => M.csv.import(rp.rows, { file: "oct-full.csv", format: "csv", replaces: mid.res.batch, from: rp.from, to: rp.to }, c));
+  tx = await all();
+  const h2 = tx.find((t) => t.syncId === heron.syncId), g2 = tx.find((t) => t.syncId === gone.syncId);
+  eq([res2.added, res2.replaced, res2.kept, tx.length, M.imports().map((r) => r.file)], [6, 4, 4, 6, ["oct-full.csv"]], "six entries, the four old ones replaced in place");
+  eq([h2.note, h2.cat, h2.tags, h2.batch, h2.imp.stmt === rp.statement], ["kept note", "fun", ["mine"], res2.batch, true], "your note, category and tags carried over, under the new import");
+  eq([g2.rule, M.rule(g.id).marks["2026-10-27"].s, M.rule(g.id).marks["2026-10-27"].tx], [{ id: g.id, date: "2026-10-27" }, "done", gone.syncId], "the recurring link and its occurrence stay");
+  eq(await cb((c) => M.undoBatch(res2.batch, c)), 6, "Undo removes the six");
+  tx = await all();
+  eq([tx.length, tx.find((t) => t.syncId === heron.syncId).note, tx.find((t) => t.syncId === heron.syncId).batch, M.imports().map((r) => r.file),
+    M.rule(g.id).marks["2026-10-27"].tx], [4, "kept note", mid.res.batch, ["midata-comma.csv"], gone.syncId], "and brings back the four as they were, the occurrence still paid");
+  /* the bank words the payment differently this time: no identity to take
+     over, so the occurrence the old entry paid is open again for the new row */
+  const RE = HEAD + MID.replace("GOOGLE *Google One, ON 27-10-2026", "GOOGLE ONE SUBSCRIPTION") + "24/10/2026,DEB,CORNER SHOP,-£2.20,-£1,099.42\n";
+  const rp2 = await preview(M.csv.parse(RE, "oct-re.csv"), null, { ignoreBatch: mid.res.batch });
+  const gr = rp2.rows.find((r) => r.minor === 159);
+  eq([gr.keep || null, gr.duplicate, gr.match && gr.match.state], [null, false, "open"], "the reworded row pays the occurrence again");
+  res2 = await cb((c) => M.csv.import(rp2.rows, { file: "oct-re.csv", format: "csv", replaces: mid.res.batch, from: rp2.from, to: rp2.to }, c));
+  tx = await all();
+  eq([tx.length, tx.filter((t) => t.minor === 159).map((t) => [t.syncId, t.batch]), M.rule(g.id).marks["2026-10-27"].tx], [5, [[gone.syncId, res2.batch]], gone.syncId],
+    "one £1.59, the occurrence's own entry, now the new import's");
+  eq(await cb((c) => M.undoBatch(res2.batch, c)), 5, "Undo removes the five");
+  tx = await all();
+  eq([tx.length, tx.filter((t) => t.minor === 159).map((t) => [t.syncId, t.batch, t.bank.text]), M.rule(g.id).marks["2026-10-27"].tx],
+    [4, [[gone.syncId, mid.res.batch, "GOOGLE *Google One, ON 27-10-2026"]], gone.syncId], "and the old entry is back as it was, its occurrence paid");
 });
 
 step("K · no Governor traffic, no session, no request, no error", async () => {

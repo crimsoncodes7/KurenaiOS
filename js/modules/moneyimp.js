@@ -50,7 +50,7 @@
     opts = opts || {};
     var p = P();
     var S = { step: 0, parsed: null, mapping: null, byHand: false, dateFmt: "dmy", sign: "signed", pv: null, take: {}, filter: "all",
-      raw: {}, learn: null, result: null, file: "", size: 0, replaces: opts.replaces || null, all: false, busy: false };
+      raw: {}, learn: null, result: null, file: "", size: 0, replaces: null, refused: null, asked: false, all: false, busy: false };
     var body = el("div", { class: "k-mn-import" });
     var foot = el("div", { class: "k-dialog-foot" });
     var ov = p.dialogBox("Import a statement", "入", [body], null, { hook: "money.import-dialog", cls: "k-mn-import-dialog k-msheet--full" });
@@ -188,14 +188,24 @@
 
     /* ---- step 2: the preview ---- */
     function preview() {
-      M.csv.preview(S.parsed, mappingFor(), { dateFormat: S.dateFmt === "iso" ? "dmy" : S.dateFmt }, function (err, out) {
+      /* MG-61: with Replace on, the import being replaced is not "already
+         here" (ignoreBatch): its rows are this file's to take over */
+      M.csv.preview(S.parsed, mappingFor(), { dateFormat: S.dateFmt === "iso" ? "dmy" : S.dateFmt, ignoreBatch: S.replaces || null }, function (err, out) {
         if (err) { fail(err.message + "."); return; }
         S.pv = out; S.step = 1; S.take = {}; S.learn = null; S.filter = "all";
-        if (!S.replaces && out.overlaps && out.overlaps.length === 1 && opts.replaces === out.overlaps[0].id) S.replaces = out.overlaps[0].id;
+        /* Imports › Replace…: only a file that covers every day of that import replaces it */
+        if (opts.replaces && !S.asked) {
+          S.asked = true;
+          var o = (out.overlaps || []).filter(function (x) { return x.id === opts.replaces; })[0];
+          if (o && o.covers) { setReplaces(o.id); return; }
+          S.refused = M.imports().filter(function (r) { return r.id === opts.replaces; })[0] || null;
+        }
         p.announce(plural(out.rows.length, "row") + " read. " + out.duplicates + " already here, " + out.errors.length + " cannot be read.");
         draw();
       });
     }
+    /* turning Replace on or off reads the file again against what stays */
+    function setReplaces(id) { S.replaces = id || null; if (id) S.refused = null; preview(); }
     function balCol() {
       var m = mappingFor();
       return m.balance != null ? m.balance : null;
@@ -222,19 +232,22 @@
          import brings them back. */
       var span = function (a, b) { return a ? p2.shortDate(a) + " – " + p2.shortDate(b) : ""; };
       if (S.replaces) {
-        var was = M.imports().filter(function (r) { return r.id === S.replaces; })[0];
-        var whole = was && pv.from <= was.from && pv.to >= was.to;
+        var was = M.imports().filter(function (r) { return r.id === S.replaces; })[0], rp = pv.replacing || { n: 0, kept: 0 };
         if (was) body.appendChild(el("div", { class: "k-mn-note", "data-ui": "money.import-replacing" }, [el("span", { class: "k-mn-grow",
-          text: "Replaces " + was.file + " · " + (whole ? "its " + plural(was.n, "entry", "entries") + " (" + span(was.from, was.to) + ")"
-            : "its entries from " + span(pv.from, pv.to) + " (the rest stay)") + " go once these are in · Undo on this import brings them back" }),
-          p2.btn("Keep both", "k-btn--sm k-btn--quiet", function () { S.replaces = null; draw(); }, "money.import-keepboth")]));
+          text: "Replaces " + was.file + " (" + span(was.from, was.to) + ") · " + (rp.kept ? plural(rp.kept, "entry", "entries") + " carried over with your categories and notes"
+            + (rp.n > rp.kept ? ", " + plural(rp.n - rp.kept, "other") + " removed" : "") : plural(rp.n, "entry", "entries") + " removed")
+            + " · Undo on this import brings them back" }),
+          p2.btn("Keep both", "k-btn--sm k-btn--quiet", function () { setReplaces(null); }, "money.import-keepboth")]));
+      } else if (S.refused) {
+        body.appendChild(el("div", { class: "k-mn-note", "data-ui": "money.import-refused" }, [el("span", { class: "k-mn-grow",
+          text: "This file does not cover every day of " + S.refused.file + " (" + span(S.refused.from, S.refused.to) + "), so it cannot replace it · its rows already here are marked" })]));
       } else if (pv.overlaps && pv.overlaps.length) {
         var cov = pv.overlaps.filter(function (x) { return x.covers; })[0], o = cov || pv.overlaps[0];
         body.appendChild(el("div", { class: "k-mn-note", "data-ui": "money.import-overlap" }, [
           el("span", { class: "k-mn-grow", text: cov
             ? "Covers every day of " + o.file + " (" + span(o.from, o.to) + ")"
             : "Overlaps " + o.file + " (" + span(o.from, o.to) + ") · its rows already here are marked; nothing of it is replaced" }),
-          cov ? p2.btn("Replace it", "k-btn--sm", function () { S.replaces = o.id; draw(); }, "money.import-replace-offer") : null].filter(Boolean)));
+          cov ? p2.btn("Replace it", "k-btn--sm", function () { setReplaces(o.id); }, "money.import-replace-offer") : null].filter(Boolean)));
       }
       var row = el("div", { class: "k-mn-counts", "data-ui": "money.import-counts" }, [
         countBtn(n.neu, "new", null), countBtn(n.here, "already here", "muted"),
