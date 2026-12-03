@@ -101,3 +101,46 @@ In this order:
    HR-40, HR-41, SH-48, AA-30, AA-31 and AA-38.
 4. Then the P3s, and the omission hunt over `f479433b..ca3f878c` for these
    five areas.
+
+## 6. Carbon's HOLD defects, patched (3 Dec)
+
+Carbon's report (`carbon/report-3.md`) held all three branches. Each is
+patched on the same branch with a regression test per defect, passes the
+full gate (184/184) and is pushed. None is merged.
+
+- **`fix/2026-12-CC-29`** (`f29fcfad`): the repair reads the layout
+  `KOS.content.extend` RECORDS instead of inferring it. That layout is
+  `_examBase`, `_examD` (items tagged `_derived`) and `_examDrop`, each
+  dropped CS twin by its `qk` or place. None of these fields is enumerable,
+  so nothing saves or copies them.
+  - The negative `A` is gone: 4.5.5.1 and 4.5.4.5 have no bank, so they
+    never move.
+  - The 200 dropped twins go to their twin. Some of them carry their own
+    `qk`, which never shifted.
+  - A schedule moves only when no older try is left and its last rating is
+    in the window.
+  - Every inspected try is stamped, so the repair settles.
+  - Under Save-Data it waits until the words are in, and it fetches nothing.
+  - Checked against the REAL short layout (`ca3f878c` booted lazily, every
+    content bundle): of 765 numeric short keys with a window answer, 568
+    land on their own question and 160 on its paper twin. 0 are wrong and
+    0 unplaced, and the repair settles. smoke202 I covers the five cases.
+- **`fix/2026-12-MG-61`** (`bde47290`): with Replace on, the preview reads the file
+  against what stays (`ignoreBatch`).
+  - A row that is the same bank entry as an old one TAKES OVER that entry
+    in place: the same id, the user's category, note and tags, and its
+    recurring link.
+  - An occurrence paid by a replaced entry that nothing takes over is open
+    again for the new rows.
+  - Undo restores the old versions and their occurrences.
+  - Replace and Keep both re-run the preview.
+  - Imports › Replace… with a file that does not cover the import says so
+    and replaces nothing.
+  - smoke149 M covers the shared rows, the reworded row and both Undos.
+    smoke161 E runs the real flow with no "Import anyway".
+- **`fix/2026-12-MG-90`** (`76296def`):
+  - The card is also at the top of Money's Overview and Transactions, so an
+    account with no import record reaches it. It shows on the copy (194
+    entries) at mac and iphone.
+  - A pair with only held rows left is not pushed, so ten or more held rows
+    settle and write the receipt (smoke149 N).
