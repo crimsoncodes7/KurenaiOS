@@ -1,0 +1,195 @@
+{
+ "area": "shell",
+ "summary": "No P0, no P1 of the shell's own: 1 P2, 2 P3. The Carbon pre-hunt items in this area reproduce on kos-qol-6 (SWEEP2-1 with a cold #/trace opening the stored last page and the labs missing from search, SWEEP2-2, SWEEP2-4: no header bell for ~5.4 s on every cold boot and never under Save-Data; CARBON-1-4's search half); CARBON-1-1 is fixed. 1A's toast queue, shell#2, shell#5 and revealSelected work; shell#4 is partial (SH-46) and shell#5 left an empty phone title bar on Reports (SH-47).",
+ "coverage": "Code: the Phase 1 diff f479433b..9fa733c6 of ui.js (toast queue, revealSelected, SECTION_OF/SUBNAV, scrollTop), router.js (errorlog codec), searchmore.js, lazy.js (PAGES/NEEDS/placeholder), components.css (toast), layout.css (shell#2), desk.js (shell#4); mobile-shell.js title bar/destinations; static scan of every KOS.views registration in a lazy bundle against lazy.js PAGES (trace/oop/worked the only ones without stand-ins) and of KOS.views against SECTION_OF (none unmapped). Cold routes (coldroutes.mjs): all 79 view-surfaces routes + 17 sub-routes cold-loaded on a LAZY boot with no warm-up — mac under Save-Data (2.5 s) and iphone default (2 s): no console error, no page left on 'Loading…', no lazy miss; every route lands on itself except trace/oop/worked (CARBON-SWEEP2-1), the canonical aliases (#/tasks, #/planner, #/exams/readiness -> All exams, #/reports/week -> #/reports) and #/nonsense (-> stored last page); the subnav lights the right pill on every sectioned route (none by design on Governor, Achievements, Assistant, Home/Reports, Labs, Personal deck); the rail lights the right section everywhere, Home on Reports. Lazy first use: Loading… then the real page, focus moves to #main and the page is named only after the draw (money, Save-Data); offline with the bundle uncached the page says it could not be loaded, and a redraw once online loads it. Toasts: three-row stack at all six sizes (geometry and screenshots), Undo by tap (iphone, ipad touch) and by ⌘Z, the spoken half. Hold-⌘ sheet on 12 routes. '/' focuses search on mac; badge hidden at every touch size. Tab strips reveal the picked tab (topic tabs at 402). Search: exams, Error Log, pages, ranking, sub-lines, the phone sheet and chips. Header at six sizes on dense, empty and sample; bell popover at slide and ipad; phone title bar on all 95 routes at 402 (titles.mjs). November P1s and a sample of fixed P2/P3s re-checked (novRecheck). Accounts: dense (mine), empty, sample. Sizes: mac, ipadl, ipad, iphone, split, slide. Not covered: the copy account (slot 7, the lead's pass); iPad rail overlay and the collapsed-rail toggle beyond tooltips; Pencil/keyboard on a real iPad (the hold-⌘ sheet and '/' badge are emulated only); Assistant app_navigate (needs a model call).",
+ "carbonVerified": {
+  "CARBON-SWEEP2-1": "REPRODUCES on kos-qol-6 (mac + iphone, dense, Save-Data and default). trace/oop/worked are still not in lazy.js PAGES (static scan: the only three lazy-only views with no stand-in). A cold #/trace, #/oop or #/worked does NOT reach Home: router.boot (router.js:425-438) treats the unparsable hash as no hash and opens the STORED last view (landed on #/sims after a #/sims load, on #/home after #/home). After KOS.lazy.need(['labs']) with 0 of 180 gold paid (unlocked {}), KOS.show('trace') and ('oop') draw the full labs with no gov.lock though KOS.governor.viewAccess('trace') = {ok:false}. Extra symptom in this area: global search's Pages domain skips views that are not registered (searchmore.js:85), so 'trace lab', 'oop' and 'worked examples' find nothing before the labs bundle loads (probe on a Save-Data boot).",
+  "CARBON-SWEEP2-2": "REPRODUCES: KOS.show('tasks') -> #/tasks, currentNav 'tasks', 0 subnav pills lit; pressing Routines then pushes a second history entry (depth +1). Caller still at js/modules/goals.js:303.",
+  "CARBON-SWEEP2-4": "REPRODUCES: on a cold lazy boot the header bell is absent until ~5.4 s (mac 5400 ms, iphone 5418 ms, when the warm-up reaches page-notifications); under Save-Data it never appears (20 s, and 95 of 96 cold routes — present only on #/notifications). Seen in screenshots money-ipad-dense.png, toast-stack-iphone-dense.png.",
+  "CARBON-1-1": "FIXED: an assessment title ('Revision block 11') is found under Exams & Papers on a Save-Data boot.",
+  "CARBON-1-4": "REPRODUCES (search part, the part in this area): an Error Log entry added with a unique title ('Zebrafish quadrature…') is not found; 'error log' finds only the page row. The Assistant/tally/merge/Undo parts were not re-checked here.",
+  "CARBON-4-pre-8": "Cited, not re-filed (Batch 4 a11y owns it). Observed: ⌘Z ran the newest Undo (2 of 2) and the live region said 'Two · Command Z to undo.'",
+  "CARBON-3-pre-1..4": "Not in this area (content and Home); not re-checked."
+ },
+ "findings": [
+  {
+   "id": "SH-46",
+   "severity": "P3",
+   "category": "a11y",
+   "title": "Hold-⌘ sheet (shell#4) lists only 'Anywhere' on nearly every page: the per-page group covers three cases, and 'Anywhere' omits ⌘Z Undo and ⌘[ / ⌘]",
+   "detail": "Held ⌘ for 1 s on 12 routes (mac, dense, keys.mjs). The sheet showed 'Anywhere' alone on #/home, #/personaldeck, #/ref/compsci/4.2.3.1, #/focus, #/money/transactions, #/calendar, #/files, #/pen and #/exams/practice; 'Anywhere, Flashcards' on #/review and #/due; 'Anywhere, Ink' on #/creatives/sketch. Pages with their own keys list none of them: the topic page's [ / ] page turn and ←/→ tabs (topic.js:338,740), the quiz's Enter/→ next (quiz.js:332), Money's ←/→/Home/End/Enter day strip and ↑/↓ rows (money.js:386-389,691), Focus's ↑/↓ steppers (focus.js:2389), the exam room's Esc (examroom.js:92). The 'Anywhere' group says '/' and '⌥← ⌥→' but not ⌘Z (1A's keyboard Undo, the only keyboard route to a toast's Undo, invariant 66) nor ⌘[ / ⌘] (main.js:28-31). shell#4 asked that each view list its own keys; the change only filters the fixed four groups.",
+   "rootCause": "js/core/desk.js:39-57 — SHORTCUTS is still one fixed table of four groups, and activeGroups() only adds Ink (sketch/ink toolbar), A PDF (viewer) or Flashcards (review/fc.card); no view can declare its keys",
+   "evidence": "/Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/shell/keys.mjs output (12 routes); js/core/desk.js:39-57; js/core/ui.js:136-141 (⌘Z); js/main.js:28-31",
+   "fix": "Let a view declare its keys (KOS.desk.keys(viewId, [[key, what]]) or a `keys` property beside KOS.views.<id>.reads) and show that group under 'This page'; add ['⌘Z', 'Undo the last change (while its toast shows)'] and ['⌘[  ⌘]', 'Back and forward'] to 'Anywhere'.",
+   "effort": "S",
+   "devices": [
+    "mac",
+    "ipadl",
+    "ipad"
+   ],
+   "accounts": [
+    "dense"
+   ],
+   "phase1": "shell#4 (0328f21c)",
+   "regressionOf": null,
+   "invariants": [
+    "66"
+   ]
+  },
+  {
+   "id": "SH-47",
+   "severity": "P3",
+   "category": "ui",
+   "title": "Phone title bar on Reports is stuck empty: 'HOME' alone over the page's own 'HOME / Reports' header (iPhone, Split View, Slide Over)",
+   "detail": "At 402, 590 and 375 px, #/reports, #/reports/week and #/reports/month show the phone title bar with only the kicker 'HOME', an empty <h1 class='k-ptitle-h'>, no ▾ — then the page header repeats 'HOME' and 'Reports' below it (reports-iphone-dense.png). A sweep of all 95 routes at 402 px (titles.mjs) finds it on the three Reports routes only. Watching #main while opening Reports: the bar is built before Reports draws its h1 (the page draws after its store read), so the first title is ''; when the h1 arrives, syncTitleBar's `main.querySelector('h1')` finds the BAR'S OWN empty h1 first (it is main.firstChild), the key is unchanged and it returns early, so the title never fills. shell#5 put Reports in Home's section, which is why the bar now says 'HOME' over an empty row.",
+   "rootCause": "js/modules/mobile-shell.js:550-555 — the fallback title reads main.querySelector('h1'), which matches the title bar's own .k-ptitle-h; with no subnav destination for Home the key [view, section, '' , 0] never changes after the page's h1 arrives",
+   "evidence": "/Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/shell/reports-iphone-dense.png; titles.mjs (3 EMPTY of 95 routes at iphone); mutation log ['bar k-ptitle-h:', 'bar k-ptitle-h:,:Reports']",
+   "fix": "Read the page's h1 excluding the bar (main.querySelector('h1:not(.k-ptitle-h)')), or put NO_TITLE.reports = 1 since Reports has its own header and no section switch (Home has no subnav).",
+   "effort": "S",
+   "devices": [
+    "iphone",
+    "split",
+    "slide"
+   ],
+   "accounts": [
+    "dense"
+   ],
+   "phase1": "shell#5 (05f7de85) made the empty bar read 'HOME'",
+   "regressionOf": null,
+   "invariants": [
+    "72"
+   ]
+  },
+  {
+   "id": "SH-48",
+   "severity": "P2",
+   "category": "layout",
+   "title": "Slide Over (375 px) in the Empty or Sample account: the 'Empty account · back to mine' chip pushes the header bell 27 px off-screen (badge invisible, sync dot gone)",
+   "detail": "Empty account, 375×796 touch, every route: header actions measure data-mode chip 62–240, search 250–294, review pill 304–348, bell 358–402 — the bell's right 27 px of 44 and its unread badge (at x≈395) are past the 375 px edge (header-slide-empty.png); the sync dot is display:none. At 402 px (iPhone) the row ends exactly at 402 with no gap. Measured twice (sizes.mjs empty, then kos.mjs eval --size slide). .k-topbar-end is flex: 0 0 auto and .k-datamode is nowrap, so nothing gives way; the chip's text is 178 px wide. Sample account at 375: chip 62–224 ('Sample data · back to mine'), bell 342–386, 11 px off (header-slide-sample.png).",
+   "rootCause": "js/main.js:328-333 inserts the nowrap 'k-datamode' chip first in .k-topbar-end; css/layout.css:38 (.k-topbar-end { flex: 0 0 auto }) and css/layout.css:151 (.k-datamode { white-space: nowrap }) leave no shrink at the phone tier",
+   "evidence": "/Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/shell/header-slide-empty.png; eval {vw:375, kids:['shell.data-mode 62-240','mobile-search-trigger 250-294','review.chip-mount 304-348','notify-mount 358-402']}; /Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/shell/header-slide-sample.png",
+   "fix": "At the phone tier show the chip as its short form ('Empty' / 'Sample', the full sentence in its title and aria-label) or move it into the More sheet's profile row; give .k-datamode min-inline-size:0 with text-overflow:ellipsis so the bell never leaves the header.",
+   "effort": "S",
+   "devices": [
+    "slide"
+   ],
+   "accounts": [
+    "empty",
+    "sample"
+   ],
+   "phase1": null,
+   "regressionOf": null,
+   "invariants": [
+    "69",
+    "72"
+   ]
+  }
+ ],
+ "novRecheck": [
+  {
+   "id": "SH-02",
+   "verdict": "fixed",
+   "note": "Backspace on #/money/transactions leaves the hash and opens no dialog (main.js:15-31: Alt+←/→ and ⌘[ / ⌘] only)"
+  },
+  {
+   "id": "SH-20",
+   "verdict": "fixed",
+   "note": "Enter on the focused Cancel of a non-danger confirm did not confirm"
+  },
+  {
+   "id": "SH-21",
+   "verdict": "fixed",
+   "note": "Skip link from #/calendar: hash stays, focus on #main"
+  },
+  {
+   "id": "SH-05",
+   "verdict": "fixed",
+   "note": "#stage at 700 stays 700 after KOS.rerender() on mac and iphone (redraw.js:353-385); a navigation resets to 0. Back does not restore the old position (returns at 0) — the part of the old fix text that was not done"
+  },
+  {
+   "id": "SH-22",
+   "verdict": "still open",
+   "note": "iphone/split/slide: #/money shows 2 of 8 tabs, #/goals 0 of 4"
+  },
+  {
+   "id": "SH-01",
+   "verdict": "fixed",
+   "note": "the toast stack is full-width at 402 (row 370 px) and centred"
+  },
+  {
+   "id": "SH-28",
+   "verdict": "fixed",
+   "note": "⌘Z runs the newest Undo and the spoken half says how (1A)"
+  },
+  {
+   "id": "SH-36",
+   "verdict": "fixed",
+   "note": "three rows stack; an Undo row survives a later plain toast"
+  },
+  {
+   "id": "SH-23",
+   "verdict": "fixed",
+   "note": "KOS.show of the page on screen adds no history entry (depth +0)"
+  },
+  {
+   "id": "SH-25",
+   "verdict": "fixed",
+   "note": "an open confirm is closed by navigation (0 overlays left)"
+  },
+  {
+   "id": "SH-41",
+   "verdict": "fixed",
+   "note": "KOS.show('nonsense') -> #/home"
+  },
+  {
+   "id": "SH-06",
+   "verdict": "fixed",
+   "note": "phone search chips by section: All, Pages, Study, Governor, Productivity (Goals' items under Productivity)"
+  },
+  {
+   "id": "SH-07",
+   "verdict": "fixed",
+   "note": "'settings', 'notifications', 'bell', 'error' find their pages"
+  },
+  {
+   "id": "SH-18",
+   "verdict": "fixed",
+   "note": "reminder sub-line 'Overdue · Sat 28 Nov'"
+  },
+  {
+   "id": "SH-29",
+   "verdict": "fixed",
+   "note": "'binary' ranks Binary search, Binary tree search, Trees first"
+  },
+  {
+   "id": "SH-43",
+   "verdict": "fixed",
+   "note": "Home is lit on #/reports at all six sizes (shell#5)"
+  },
+  {
+   "id": "SH-40",
+   "verdict": "still open",
+   "note": "partly: shell#4 filters the four fixed groups; see SH-46"
+  },
+  {
+   "id": "SH-17",
+   "verdict": "still open",
+   "note": "collapsed and tile rail: 0 of 7 rail items carry a title (shell#1 is Phase 3)"
+  },
+  {
+   "id": "SH-26",
+   "verdict": "still open",
+   "note": "the bell popover opens with focus on '✓ Mark all as read' (slide, ipad)"
+  },
+  {
+   "id": "SH-16",
+   "verdict": "still open",
+   "note": "and on a COLD boot an unknown or not-yet-registered hash (#/nonsense, #/trace) opens the stored last page, not Home (router.js:425-438); Phase 1 made it reachable from three real routes (CARBON-SWEEP2-1)"
+  },
+  {
+   "id": "SH-39",
+   "verdict": "still open",
+   "note": "#node-count still announces the bare number at boot"
+  }
+ ]
+}
