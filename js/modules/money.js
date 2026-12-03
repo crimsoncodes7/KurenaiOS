@@ -166,6 +166,9 @@
       return;
     }
     RENDER[view](page);
+    /* MG-90: the double-import repair, where an account with no import
+       record can find it (Transactions › Imports shows its own) */
+    if (KOS.moneyRepair && (view === "overview" || (view === "transactions" && !(visit.tx.mode === "imports" && M.imports && M.imports().length)))) KOS.moneyRepair.banner(page);
     /* the phone's round add button (27q): the header's Add entry, above the tab bar */
     if (view === "overview" || view === "transactions" || view === "recurring") {
       page.appendChild(el("button", { type: "button", class: "k-mn-fab", "data-ui": "money.fab", "aria-label": "Add entry", text: "＋",

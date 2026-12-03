@@ -548,6 +548,18 @@ step("N · MG-90: a statement imported twice before W4 is found, previewed and r
   const ph = phone();
   A[7].rule = { id: ph.id, date: A[7].date };
   await cb((c) => M.importAll({ tx: A.concat(B, D), del: [] }, c));
+  /* (Carbon, HOLD) an account from before W4 has no import record, so no
+     Entries | Imports switch: the card is at the top of Overview and
+     Transactions too */
+  eq(M.imports().length, 0, "no import on record");
+  const findCard = async () => { for (let i = 0; i < 40 && !app.document.querySelector('[data-ui="money.repair-mg90"]'); i++) await app.settle(); return app.document.querySelector('[data-ui="money.repair-mg90"]'); };
+  K.show("money"); await app.settle();
+  let top = await findCard();
+  assert(top && top.parentNode.matches('[data-ui="money.page"]') && top.parentNode.firstElementChild === top, "Overview opens with the repair card");
+  K.show("money", "transactions"); await app.settle();
+  top = await findCard();
+  assert(top && top.parentNode.firstElementChild === top && !app.document.querySelector('[data-ui~="money.tx-toolbar"] .k-mn-modes'), "Transactions too, with no Imports switch to find it under");
+  eq(app.document.querySelectorAll('[data-ui="money.repair-mg90"]').length, 1, "once");
   /* the card on Transactions › Imports */
   K.show("money", "imports"); await app.settle();
   for (let i = 0; i < 40 && !app.document.querySelector('[data-ui="money.repair-mg90"]'); i++) await app.settle();
@@ -570,6 +582,27 @@ step("N · MG-90: a statement imported twice before W4 is found, previewed and r
   eq((await cb((c) => M.exportAll(c))).del.length, 11, "each removal is a tombstone, so sync carries it");
   K.show("money", "imports"); await app.settle(); await app.settle();
   assert(!app.document.querySelector('[data-ui="money.repair-mg90"]'), "and the card is gone");
+  K.show("money"); await app.settle(); await app.settle();
+  assert(!app.document.querySelector('[data-ui="money.repair-mg90"]'), "from Overview too");
+
+  /* (Carbon, HOLD) a copy whose rows a Confirm holds, ten or more of them:
+     after the run only held rows are left, which is nothing to do — it
+     settles and records its receipt instead of reading "0 entries" */
+  await wipe();
+  delete K.store.state.repairs[ID];
+  const ph2 = phone(), H = [], J = [];
+  for (let i = 0; i < 14; i++) {
+    const minor = 300 + i * 11;
+    H.push({ syncId: "th" + i, date: day(i), minor, kind: "out", cat: "other", payee: "", src: "csv", batch: "b-held", createdAt: t0, updatedAt: t0 });
+    J.push({ syncId: "tj" + i, date: day(i), minor, kind: "out", cat: "other", payee: "Shop " + i, src: "csv", batch: "b-twin", createdAt: t1, updatedAt: t1 });
+    if (i < 11) H[i].rule = { id: ph2.id, date: H[i].date };
+  }
+  await cb((c) => M.importAll({ tx: H.concat(J), del: [] }, c));
+  const pv2 = await K.repairs.preview(ID);
+  eq([pv2.needed, pv2.summary.remove, pv2.summary.held], [true, 3, 11], "three to remove, eleven held");
+  const r2 = await K.repairs.run(ID, { approved: pv2.hash });
+  assert(r2.ok, "it ran and settled: " + (r2.reason || ""));
+  eq([(await all()).length, (await K.repairs.preview(ID)).needed, !!K.store.state.repairs[ID]], [25, false, true], "the held eleven stay, nothing is left to do, and the receipt is written");
 });
 
 step("K · no Governor traffic, no session, no request, no error", async () => {

@@ -45,11 +45,14 @@ Read this file before editing or testing anything in its domain.
    record alone and the checkpoint names it (`unreadable`); it never fails
    the backup. A CONSENT repair is offered where its data lives and runs
    only from its own preview: `money-mg90-double-import`
-   (`js/modules/moneyrepair.js`, page-money) shows a card on Money ›
-   Imports while two record-less CSV imports hold the same statement (every
-   row of one partnered in the other by date, amount and kind), and its
-   danger confirm runs it with the previewed hash; a row a Confirm points
-   at stays, and a category given to a removed row moves to its twin.
+   (`js/modules/moneyrepair.js`, page-money) shows a card at the top of
+   Money's Overview and Transactions and on Transactions › Imports (an
+   account from before W4 has no import record, so no Imports view) while
+   two record-less CSV imports hold the same statement (every row of one
+   partnered in the other by date, amount and kind), and its danger
+   confirm runs it with the previewed hash; a row a Confirm points at
+   stays (a pair with only such rows left is nothing to do, so it
+   settles), and a category given to a removed row moves to its twin.
 2. Gold gates only labs and simulations (one-time unlocks) and, since
    roadmap 5.14, UPLOADING a picture of your own ("Your own picture", per
    area or all; a picture set before keeps showing) — the profile banner

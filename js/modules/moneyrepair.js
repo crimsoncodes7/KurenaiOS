@@ -72,7 +72,9 @@
         gone[x] = true;
         var held = [], take = [];
         pairs.forEach(function (p) { if (p[0].rule || p[0].adopt) held.push(p[0]); else take.push(p); });
-        out.push({ batch: x, keep: y, pairs: take, held: held });
+        /* (only rows a Confirm or another import holds are left: nothing to
+           do, so the repair settles once it has run — Carbon, HOLD) */
+        if (take.length) out.push({ batch: x, keep: y, pairs: take, held: held });
       });
     });
     return { drop: out };
@@ -144,14 +146,19 @@
   }
   if (!reg()) setTimeout(reg, 0);
 
-  /* ---- the card on Transactions › Imports, while the data needs it ---- */
-  function card(side) {
+  /* ---- the card, while the data needs it ---- */
+  /* Shown on Transactions › Imports (in its side column) AND at the top of
+     Money's Overview and Transactions: an account from before W4 has no
+     import record, so it has no Imports view to find it on (Carbon, HOLD).
+     Each draw asks afresh: a sync can bring the rows in after the first. */
+  function card(side) { show(side, function (sec) { side.insertBefore(sec, side.firstChild); }); }
+  function banner(page) { show(page, function (sec) { page.insertBefore(sec, page.firstChild); }); }
+  function show(host, put) {
     if (!reg() || !KOS.repairs.preview) return;
     var U = KOS.ui, el = U.el;
-    var slot = el("div", { "data-ui": "money.repair-slot" });
-    side.insertBefore(slot, side.firstChild);
     KOS.repairs.preview(ID).then(function (pv) {
-      if (!pv.needed || !slot.isConnected) return;
+      if (!pv.needed) return;
+      if (!host.isConnected || host.querySelector('[data-ui="money.repair-mg90"]')) return;
       var s = pv.summary, fmt = function (v) { return M().format ? M().format(v) : String(v / 100); };
       var short = function (d) { return d ? new Date(d + "T12:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : ""; };
       var lines = s.groups.map(function (g) {
@@ -161,7 +168,7 @@
       var body = lines.join(" ") + (s.held ? " " + s.held + " of them stay, because a recurring payment's Confirm points at them." : "") +
         (s.carried ? " A category or tag you gave " + s.carried + " of them moves to its twin." : "") +
         " A verified checkpoint of this device is taken first (Backup & Restore lists it), and your other devices follow on their next sync.";
-      slot.appendChild(el("section", { class: "k-card", "data-ui": "money.repair-mg90" }, [
+      put(el("section", { class: "k-card", "data-ui": "money.repair-mg90" }, [
         el("div", { class: "k-card-head" }, [el("span", { class: "k-card-title", text: "A statement imported twice" })]),
         el("p", { class: "k-muted k-mn-small", text: s.remove + " entries were imported a second time before imports kept a record, so those months count them twice and there is no Undo." }),
         el("button", { type: "button", class: "k-btn k-btn--sm", "data-ui": "money.repair-review", text: "Review the fix…", onclick: function () {
@@ -178,5 +185,5 @@
     }, function () { /* a preview that cannot be made shows nothing */ });
   }
 
-  KOS.moneyRepair = { ID: ID, find: find, plan: plan, card: card, register: reg };
+  KOS.moneyRepair = { ID: ID, find: find, plan: plan, card: card, banner: banner, register: reg };
 })();
