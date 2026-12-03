@@ -1,0 +1,351 @@
+{
+ "area": "assistant-archive",
+ "summary": "10 findings (0 P0, 0 P1, 3 P2, 7 P3). The full round trip on the dense account restores every store exactly; restores are not authoritative for four stores (AA-30, AA-31), Storage drops blob bytes (AA-38). November's P1s (AA-01, AA-02, AA-11) are fixed. CARBON-SWEEP2-4, -3 (2) and -6 (2) confirmed.",
+ "coverage": {
+  "accounts": [
+   "dense (seeded + every store filled: 3 files incl. 4 MB, 5 money tx, 7 reviews, 2 ink pages, 4 Journal entries, 2 Creatives pieces, 3 archived sessions, 2 mined lines, 2 attempts)",
+   "sample",
+   "empty"
+  ],
+  "sizes": "#/data: all six (mac, ipadl, ipad, iphone, split, slide) on dense, mac+iphone on empty, ipad on sample. #/notifications: mac, ipad, iphone, slide (dense), mac (empty). Bell panel: mac, iphone. Assistant: all seven tabs at mac; chat at ipadl, ipad, iphone, split, slide; drawer at mac, ipad, iphone, slide; numeric overflow and touch-size sweep of every tab and every Archive route at iphone and ipad. Storage, Connections: mac, iphone.",
+  "roundTrip": "Export full backup (lines layout, 8.8 MB, 85 ms) → Reset everything (typed RESET; verified checkpoint; reload, every store 0, plan reseeded 252) → Import (confirm; 322 ms to the report toast) → every count equal before and after: state tally (600 sessions, 595 cards, 16 assignments, 34 reminders, 46 events, 16 exams, 9 goals, 252 plan rows, 19 wishlist), xp 71,802, gold 12,476, media 1,880, files 3 (4,194,304 B intact), money 5, reviews 7, ink 2, mind 4, creatives 2, ledger 3, jaMined 2, reports 16, attempts 2. Checkpoint restores: empty-device checkpoint 525 ms (found AA-30), full checkpoint back 404 ms. Partial backup (money read failure simulated): export toast 'Backup saved without: money.', the file's missing:[{part:'money'}]; its restore says 'Not restored: money …' and keeps this device's 5 transactions.",
+  "dialogs": "Reset everything: Cancel, Escape and scrim each return focus to 'Reset everything…' (assistant-archive#4 works), Enter never confirms, alertdialog + aria-modal. Import confirm and checkpoint Restore confirm: danger, Cancel focused. Welcome after Reset (cloud configured).",
+  "coldAndSaveData": "Cold reload under Save-Data onto #/data, #/assistant/scheduled, #/assistant/permissions, #/notifications, #/storage, #/connections: every page draws (no wait, no failure, 0 misses); all backup modules present at boot; revision summary export prints 619 rows cold.",
+  "assistant": "Chat send path with KOS.ai.chat stubbed (never a model call): tool call ran, Undo offered and worked; a scheduled message created, listed and deleted (Run now never pressed); Permissions, Settings, Memory, History, Activity drawn (no 'Check availability & usage' press).",
+  "notifications": "Bell: five newest, row opens its view and marks read (18 → 17 unread); filters keep focus; device alerts toggle against a denied permission (AA-35); closed-app card signed out and in review namespaces.",
+  "notCovered": "Signed-in paths (never signed in): cloud first link, the 'Download a copy of this device first' button's real link, closed-app push, Connections connect. Device alerts with a granted permission (headless Chrome kept 'denied' after the first prompt). Consent repairs di27-phantom-sync / reports-rebuild-di27 have no UI (console-run one-offs), not run. The copy account (slot 7) is the lead's pass. Export revision summary printed only via a stubbed window.open.",
+  "phase1Notes": "The brief lists assistant-archive#3 and bk:assistant-archive#1/#3 as Phase 1 changes; docs/qol/PLAN.md moved #3 to W9 (AA-03) and the bk helpers to Phase 5. On kos-qol-6 there is no 'state replaced' event (afterRestore does the AA-17 refresh on the Data page only)."
+ },
+ "carbon": {
+  "CARBON-SWEEP2-4": "CONFIRMED on kos-qol-6 (lazy boot, mac, dense): no [data-ui~='notify.bell'] until page-notifications lands at 5.8–6.0 s, DOMContentLoaded at 0.40–0.55 s (two runs); under Save-Data the bell never mounts (9 s, two runs; cold #/data, #/assistant/*, #/storage, #/connections all bell:false, only #/notifications mounts it). Evidence: /Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/assistant-archive/bell-results.txt, data-mac-dense-report.png (no bell in the header).",
+  "CARBON-SWEEP2-3 (2)": "CONFIRMED on kos-qol-6: 5 visits to #/data added 5 'kos-sidesync' window listeners and 10 cloudsync.onStatus callbacks, none removed; each KOS.rerender of #/data adds one more listener and two callbacks (3 redraws: +3/+6). Evidence: /Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/assistant-archive/leak.js.",
+  "CARBON-SWEEP2-6 (part 2)": "CONFIRMED: CLAUDE.md § Persistence still omits kurenai-os-creatives and kurenai-os-reports (grep count 0), both in KOS.stores and in the full backup.",
+  "CARBON-3-pre-1..4": "Not in this area (content, Home); not verified here."
+ },
+ "findings": [
+  {
+   "id": "AA-30",
+   "severity": "P2",
+   "category": "data",
+   "title": "A restore keeps this device's older sessions, mined Japanese lines, saved Reports and exam attempts whenever the backup or checkpoint was made with none of them",
+   "detail": "Dense account with 3 archived sessions, 2 mined lines and 2 recorded attempts; Archive › Checkpoints › 'Before importing a backup' (taken on the freshly reset device) › Restore. Every other store went to 0 (sessions 600→0, media 1,880→0, files 3→0, money 5→0, ink, mind, reviews, creatives) but ledger 3, jaMined 2 and attempts 2 stayed, and Backup & Restore's report says 'Not in the file, so this device's own were kept: older sessions, mined Japanese lines, recorded attempts'. The file did speak about them: the device it was taken from had none. So undoing an import by restoring the 'Before importing a backup' checkpoint leaves the imported backup's archived sessions, mined lines and attempts behind (a mixed device), and moving a backup from a device that never mined a line onto one that did keeps the second device's lines. Reproduced twice: checkpoint restore through the UI, and KOS.store.importFull on a snapshot with the empty parts absent (ledger 3→3, jaMined 2→2, kept ['older sessions','mined Japanese lines']). Saved Reports behave the same when the source had no report and no snapshot.",
+   "rootCause": "js/core/store.js:1471,1479,1487,1495 — snapshotFull writes `ledger`, `jaMined`, `reports` and `attempts` only when they hold rows, so an empty store is ABSENT from the file; js/core/store.js:1566 (keep(), added by 339c1d69 for data-integrity#6) reads an absent part as 'this backup predates the store' and leaves the device's own. The two meanings (older file vs empty store) are written the same way.",
+   "evidence": "/Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/assistant-archive/cprestore.js, repro2.js (output in the audit log): lastReport.kept ['older sessions','mined Japanese lines','recorded attempts'] after restoring the empty-device checkpoint; counts.js before/after",
+   "fix": "Always write every registry part in snapshotFull, as an empty array/dump when empty (as mediaEntries/attachments already are), so absent means only 'older file'; keep() then stays right for pre-store backups. Add the case to smoke150 (empty part replaces, absent part keeps).",
+   "effort": "S",
+   "devices": [
+    "mac"
+   ],
+   "accounts": [
+    "dense"
+   ],
+   "phase1": "data-integrity#6 (339c1d69)",
+   "regressionOf": null,
+   "invariants": [
+    "1a",
+    "7"
+   ]
+  },
+  {
+   "id": "AA-31",
+   "severity": "P2",
+   "category": "data",
+   "title": "Restoring a backup adds its exam attempts to this device's instead of replacing them: attempts recorded after the backup survive every restore",
+   "detail": "Dense account, backup exported with 2 recorded attempts; then a third attempt recorded; Import backup… › Replace with this backup. The report says 'recorded attempts (2)' but KOS.attempts holds 3 (aa00000003 'after backup', 02, 01). Same through a checkpoint restore and through KOS.store.importFull with a file carrying 1 attempt (3→4). Every other store's importAll clears first (money, reviews, ink since AA-12, mind, ledger, jaMined, reports, creatives, files); attempts alone merges, so a restore (or 'undo' via a checkpoint) cannot remove an attempt, and an attempt's marks feed the exam readiness and analytics.",
+   "rootCause": "js/core/attempts.js:247-257 — importAll only puts rows (no os.clear()), and returns early without touching the store when the backup has none",
+   "evidence": "/Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/assistant-archive/confirmimport.js output (toast 'Restored a backup…', exportAll uids [aa00000003, aa00000002, aa00000001]); repro2.js (att 3→4)",
+   "fix": "Clear the attempts object store in the same transaction before putting the backup's rows (and do so for an empty array), as reviewlog/mindjournal importAll do; drop any live recorder for a uid the backup does not hold.",
+   "effort": "S",
+   "devices": [
+    "mac"
+   ],
+   "accounts": [
+    "dense"
+   ],
+   "phase1": null,
+   "regressionOf": null,
+   "invariants": [
+    "1a",
+    "130a"
+   ]
+  },
+  {
+   "id": "AA-32",
+   "severity": "P3",
+   "category": "copy",
+   "title": "In the Empty and Sample accounts, Account & Cloud Sync gives developer set-up instructions ('Copy js/env.example.js to js/env.local.js…') and Backup & Restore says cloud sync is 'not set up'",
+   "detail": "Switch to the Empty (or Sample) account, open Archive › Backup & Restore. The cloud card's chip says 'Not set up' and its body tells the user to copy js/env.example.js to js/env.local.js and fill in the Supabase project URL and key; the Keep it safe facts say 'Cloud sync: not set up'. Cloud sync IS set up on this device: the review namespaces switch it off on purpose (cloud.js env() returns null in a data mode). On 'mine' the same card shows the sign-in form. Reproduced on Empty (mac, iphone) and Sample (ipad).",
+   "rootCause": "js/core/cloud.js:34 makes configured() false in a review namespace; js/modules/cloudui.js:189-193 and js/modules/dataview.js:37 read configured() as 'not set up' and print the developer note",
+   "evidence": "/Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/assistant-archive/data-mac-empty.png, data-iphone-empty.png, data-ipad-sample.png",
+   "fix": "Before the not-configured branch, when KOS.dataMode.mode is set, say 'Cloud sync is off in the Empty/Sample account — your own account syncs as before' with the header's 'back to mine' action; keep the env note for a build with no KOS_ENV only.",
+   "effort": "S",
+   "devices": [
+    "mac",
+    "iphone",
+    "ipad"
+   ],
+   "accounts": [
+    "empty",
+    "sample"
+   ],
+   "phase1": null,
+   "regressionOf": null,
+   "invariants": [
+    "31"
+   ]
+  },
+  {
+   "id": "AA-33",
+   "severity": "P3",
+   "category": "data",
+   "title": "'Stored on this device' on Backup & Restore is the whole browser origin, so the Empty account says 77.4 MB and every account shows the checkpoints' size as its own",
+   "detail": "Empty account (nothing in it): Keep it safe › Stored on this device 77.4 MB; Sample 77.8 MB; dense 77.4 MB. The figure is navigator.storage.estimate().usage: every namespace, the five checkpoints (8.4 MB each here), caches and the service worker. Archive › Storage, by contrast, measures each database of this namespace (KOS.stores.size). A user in Empty reads 77 MB 'stored' and nothing to account for it.",
+   "rootCause": "js/modules/dataview.js:48-51 (sizeFact from navigator.storage.estimate, origin-wide)",
+   "evidence": "/Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/assistant-archive/data-mac-empty.png; eval facts ['not set up','77.8 MB','3 Dec 2026'] on Sample",
+   "fix": "Sum KOS.stores.size() over the registry rows plus the state document's length for this namespace (as Storage does) and label it 'This account on this device'; keep the browser total, if at all, on Storage.",
+   "effort": "S",
+   "devices": [
+    "mac",
+    "ipad",
+    "iphone"
+   ],
+   "accounts": [
+    "empty",
+    "sample",
+    "dense"
+   ],
+   "phase1": null,
+   "regressionOf": null,
+   "invariants": [
+    "7"
+   ]
+  },
+  {
+   "id": "AA-34",
+   "severity": "P3",
+   "category": "copy",
+   "title": "Notification bodies freeze 'today' and 'N days away' at the moment they fire, so the feed and the bell say 'Its suggested start-by date is today' and 'Exam · today at 14:00' under Yesterday",
+   "detail": "Dense account, notices raised on 2 Dec, read on 3 Dec: the bell's five newest include 'Start today: Revision block 24 — Its suggested start-by date is today… · 20h ago'; #/notifications lists under YESTERDAY 'Revision block 28 — Exam · today at 14:00' and 'Revision block 6 — Event · 1 day away' (that event is today now). Seen on mac and iphone, two days' feeds. The ledger rightly keeps the item (invariant 95), but its words are relative to a day that has passed.",
+   "rootCause": "js/modules/calendar.js:781-786 (alertNotice body 'Exam · today at HH:MM' / 'N days away' stored in the item); js/core/exams.js:1161 ('Start today: …', 'Its suggested start-by date is today.')",
+   "evidence": "/Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/assistant-archive/bell-iphone-dense.png, notif-mac-dense.png",
+   "fix": "Write absolute dates in the stored body ('Exam · Thu 3 Dec, 14:00', 'start-by date Wed 2 Dec') or keep the relative words only for items under Today (the feed can render 'today' from the item's own date at draw time without re-deriving any due date).",
+   "effort": "S",
+   "devices": [
+    "mac",
+    "iphone"
+   ],
+   "accounts": [
+    "dense"
+   ],
+   "phase1": null,
+   "regressionOf": null,
+   "invariants": [
+    "95"
+   ]
+  },
+  {
+   "id": "AA-35",
+   "severity": "P3",
+   "category": "bug",
+   "title": "Asking for device alerts runs its answer twice: 'Notifications were not allowed.' (Notifications) and 'The browser didn't allow alerts.' (Assistant › Scheduled) each show two toasts, and Scheduled offers the button while the browser blocks alerts",
+   "detail": "#/notifications › Device alerts › This computer, permission 'default', answered denied: two identical toasts ['Notifications were not allowed.' ×2]. #/assistant/scheduled › 'Alert me on this device' with the permission now denied: ['The browser didn't allow alerts.' ×2] and render() runs twice. On 'granted' the callbacks likewise run twice. Chrome both calls the legacy callback and resolves the promise. Scheduled also keeps offering the button when Notification.permission is 'denied' (Notifications says 'Blocked in this site's browser settings' and disables its switch). Reproduced on both surfaces.",
+   "rootCause": "js/core/notify.js:286-287 — Notification.requestPermission(done) AND r.then(done): done and the caller's cb run once per path; js/modules/assistantpage.js:679 offers the button whenever alerts are off, whatever the permission",
+   "evidence": "eval on #/notifications and #/assistant/scheduled (mac): toasts ×2 each; js/modules/notifications.js:236-237; js/modules/assistantpage.js:682-683",
+   "fix": "Use the promise when requestPermission returns one and the callback only when it does not (a once-guard on done); on Scheduled, when the permission is 'denied' say 'Blocked in this browser's settings' instead of the button.",
+   "effort": "S",
+   "devices": [
+    "mac"
+   ],
+   "accounts": [
+    "dense"
+   ],
+   "phase1": null,
+   "regressionOf": null,
+   "invariants": [
+    "98"
+   ]
+  },
+  {
+   "id": "AA-36",
+   "severity": "P3",
+   "category": "layout",
+   "title": "Permissions' mode menus are too narrow for 'Default · runs, undoable': the text runs under the menu's arrow on mac and iPad",
+   "detail": "#/assistant/permissions, every 'Undoable action' tool: the select is 190 px with 14 px padding each side (162 px of content), the label measures 149 px at the menu's font and Chrome's native arrow takes ~20 px of that, so the label is cut ('Default · runs, undoabl…') — mac, ipadl and ipad (phone widths stack the row and are fine, 326 px). Reproduced on two loads at mac and ipad.",
+   "rootCause": "css/views/assistant.css:503 (.k-asst-perm third column var(--asst-perm-sel-w)) with the select a native-appearance .k-input (js/modules/assistantpage.js:787) whose padding-inline-end does not reserve the arrow",
+   "evidence": "/Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/assistant-archive/asst-permissions-mac-dense.png; eval {text:149, box:190, padL:14px, padR:14px, avail:162}",
+   "fix": "Widen --asst-perm-sel-w (≈ 220 px) or shorten the option to 'Default · undoable'; give select.k-input a padding-inline-end that clears the arrow in the shared input rule.",
+   "effort": "S",
+   "devices": [
+    "mac",
+    "ipadl",
+    "ipad"
+   ],
+   "accounts": [
+    "dense"
+   ],
+   "phase1": null,
+   "regressionOf": null,
+   "invariants": []
+  },
+  {
+   "id": "AA-37",
+   "severity": "P3",
+   "category": "copy",
+   "title": "Permissions shows each tool's model-facing description ('Navigate the app to a view (same as the user clicking — history and rail state stay correct). 'subject' …') as its user-facing sub-line",
+   "detail": "#/assistant/permissions, App area: 'Open an app page — Navigate the app to a view (same as the user clicking — history and rail state stay correct). 'subject' …'; 'Read schedule — List the user's scheduled messages (a prompt Kurenai sends for them at a time on chosen days, ans…'. These are the instructions written for the model (parameter names in quotes, 'the user' in the third person), cut by an ellipsis on every row at every size. The title above each is already in words.",
+   "rootCause": "js/modules/assistantpage.js:800 (the sub-line is t.desc, the tool definition's model description from js/core/aitools.js)",
+   "evidence": "/Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/assistant-archive/asst-permissions-mac-dense.png",
+   "fix": "Give tools a short user line (a `blurb` beside the model description, or derive one per area) and show that; keep the model text in the tool definition only.",
+   "effort": "M",
+   "devices": [
+    "mac",
+    "ipad",
+    "iphone"
+   ],
+   "accounts": [
+    "dense"
+   ],
+   "phase1": null,
+   "regressionOf": null,
+   "invariants": [
+    "71a"
+   ]
+  },
+  {
+   "id": "AA-38",
+   "severity": "P2",
+   "category": "bug",
+   "title": "Storage's 'By kind of data' drops every stored binary: Files with a 4 MB file reads '1016 B', and PDFs, pictures and Creatives' images count only their metadata",
+   "detail": "Dense account with files of 11 B, 4 MB and 13 B: Archive › Storage › By kind of data says 'Files (topics, assignments, Files) 1016 B' while 'The biggest files' lists aa-big.bin 4 MB on the same page. Adding a 2 MB file moves the figure by 348 B (1,016 → 1,364). Every database whose records hold Blobs is under-measured the same way (the Paper library's PDFs, Money's pot pictures, ink pictures, Creatives' images, your profile picture), so the list ranks Checkpoints (21.5 MB) first and tells the user the files that actually fill the device are bytes. Reproduced twice (the 4 MB file, then a 2 MB one).",
+   "rootCause": "js/core/stores.js:141 — `acc.b += JSON.stringify(c.value, replacer).length`: the compound assignment reads acc.b BEFORE the replacer (blobBytes, :122-128, added by W1 3584e4ed for DI-15) adds each blob's size to acc.b, then writes old + JSON length, discarding the blob bytes (eval: acc.b+=(()=>{acc.b+=5;return 1})() → 1)",
+   "evidence": "/Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/assistant-archive/storage-mac-dense.png, storage-iphone-dense.png; eval {before:1016, after:1364, delta:348} for a 2 MB file; KOS.stores.size('files') 1016 with a Blob 4194304 in the store",
+   "fix": "var n = JSON.stringify(c.value, replacer).length; acc.b += n; (and a smoke134 case: a store with a 1 MB Blob measures ≥ 1 MB).",
+   "effort": "S",
+   "devices": [
+    "mac",
+    "iphone"
+   ],
+   "accounts": [
+    "dense"
+   ],
+   "phase1": null,
+   "regressionOf": null,
+   "invariants": [
+    "7"
+   ]
+  },
+  {
+   "id": "AA-39",
+   "severity": "P3",
+   "category": "copy",
+   "title": "Reset everything and its failure toast say the safety copy is in 'Archive › Storage', but that checkpoint is listed (with Download and Restore) on Backup & Restore",
+   "detail": "Reset everything's dialog: 'A checked copy of this device is saved first and kept (Archive › Storage)'; a reset that stops part-way: 'Your copy is in Archive › Storage.'. The copy is the 'Before Reset everything' checkpoint (KOS.backup.checkpoint('before-reset')). Archive › Storage shows only a size line 'Checkpoints 21.5 MB' with no way to download or restore it; the checkpoints card with Download and Restore is on Backup & Restore, the page the dialog is on. (Account & Cloud Sync's '(Archive › Storage)' is right: it means the pre-link copy of the study record, which Storage does offer.) A user recovering from a bad reset is sent to the wrong page.",
+   "rootCause": "js/modules/dataview.js:313 and :350 — the pointer predates RC4's checkpoints card on Backup & Restore",
+   "evidence": "/Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/assistant-archive/data-mac-dense.png, storage-mac-dense.png; resetcancel.js dialog text",
+   "fix": "Name 'Checkpoints on this device, below' (or 'Backup & Restore › Checkpoints') in all three, and on Storage make the Checkpoints line a link to that card.",
+   "effort": "S",
+   "devices": [
+    "mac",
+    "ipad",
+    "iphone"
+   ],
+   "accounts": [
+    "dense",
+    "empty",
+    "sample"
+   ],
+   "phase1": null,
+   "regressionOf": null,
+   "invariants": [
+    "1a"
+   ]
+  }
+ ],
+ "novRecheck": [
+  {
+   "id": "AA-01",
+   "verdict": "fixed",
+   "note": "KOS.ai.chat stubbed: todo_add_task ran, the receipt offered '↶ Undo', which removed the reminder (state no longer holds it)."
+  },
+  {
+   "id": "AA-02",
+   "verdict": "fixed",
+   "note": "Reopening the drawer lands at the end of the thread; after a send the view follows the user's message and a 'New message ↓' pill marks the reply below (chat-stub2-mac.png, drawer-iphone-dense.png)."
+  },
+  {
+   "id": "AA-11",
+   "verdict": "fixed",
+   "note": "Import reads the first line, opens a danger confirm (Cancel focused) with the backup's date and counts against this device, then takes a verified checkpoint before replacing (import-confirm-mac-dense.png)."
+  },
+  {
+   "id": "AA-12",
+   "verdict": "fixed",
+   "note": "Restoring the empty-device checkpoint took handwriting 2 pages → 0 (ink replaced, not merged)."
+  },
+  {
+   "id": "AA-13",
+   "verdict": "fixed",
+   "note": "Saved reports (16) and Money's pics ride the file and come back; the registry names every store."
+  },
+  {
+   "id": "AA-15",
+   "verdict": "fixed",
+   "note": "Toggling the Calendar filter keeps focus on the same connected switch."
+  },
+  {
+   "id": "AA-17",
+   "verdict": "fixed",
+   "note": "After the restore the rail card reads Level 53 / ◆12,476 and KOS.files.all() holds 3 at once (afterRestore)."
+  },
+  {
+   "id": "AA-26",
+   "verdict": "fixed",
+   "note": "'What a backup covers' lists every registry store with its count and a 'Not in the file' line."
+  },
+  {
+   "id": "AA-27",
+   "verdict": "fixed",
+   "note": "Storage prints '13 B', '11 B' for small files (one formatter). But see AA-38: the per-database figures drop blob bytes."
+  },
+  {
+   "id": "AA-29",
+   "verdict": "fixed",
+   "note": "A fresh Empty account's feed holds only today's review notice; no backdated carry-over."
+  },
+  {
+   "id": "AA-03",
+   "verdict": "still open",
+   "note": "Open (Phase 3, W9 via assistant-archive#3 → AA-03 in docs/qol/PLAN.md). On kos-qol-6 the hint is hidden only under 700 px; on ipadl and ipad (touch, no hover) 'Shift + Enter for a new line' still shows (css/views/assistant.css:589). Not re-filed."
+  },
+  {
+   "id": "AA-14",
+   "verdict": "fixed",
+   "note": "Day toggles are 44×44 circles on touch (asst-scheduled-iphone-dense.png; css/views/assistant.css:606-608)."
+  },
+  {
+   "id": "AA-20",
+   "verdict": "still open",
+   "note": "ipad: 'Conversation project' 93×21, 'Pin current conversation' 45×21. Phase 3; not re-filed."
+  },
+  {
+   "id": "AA-22",
+   "verdict": "still open",
+   "note": "iphone Permissions: the area chevron (.k-asst-chev) still overflows the viewport. Phase 3; not re-filed."
+  },
+  {
+   "id": "AA-18",
+   "verdict": "still open",
+   "note": "'Simple data requests · Ollama · no model set' still shown. Phase 3."
+  },
+  {
+   "id": "AA-21",
+   "verdict": "still open",
+   "note": "Morning review still reads '… 10 days away.. A good first task'. Phase 3."
+  },
+  {
+   "id": "AA-28",
+   "verdict": "still open",
+   "note": "Kickers still differ: 'The archive · 蔵/通' vs 'Settings · 庫/繋'. Phase 3."
+  }
+ ]
+}
