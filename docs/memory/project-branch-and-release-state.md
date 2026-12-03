@@ -1,12 +1,14 @@
 ---
 name: project-branch-and-release-state
-description: "Which git branch is live, what is deployed — check git before trusting this; prod kos-qol-6 (main ca3f878c, 29 Nov); Phase 2 audit: Batches 1–2 done on audit/2026-12; 2 Dec: main merged into audit (9fa733c6); fix/2026-12-MG-61 + fix/2026-12-MG-90 await Carbon; Carbon pause reports filed (156 findings, 13 fixed); Batch 3 awaits user approval"
+description: "Which git branch is live, what is deployed — check git before trusting this; prod kos-qol-6 (main ca3f878c, 29 Nov); Phase 2 audit: Batches 1–2 done on audit/2026-12; 2 Dec: main merged into audit (9fa733c6); fix/2026-12-MG-61 + fix/2026-12-MG-90 await Carbon; Carbon pause reports filed (156 findings, 13 fixed); Batch 3 DONE 3 Dec (42 findings), BATCH-3.md for Carbon; fix branches CC-29, MG-61, MG-90 unmerged"
 metadata:
   node_type: memory
   type: project
   originSessionId: 2e2dc728-9366-4708-9ad8-6718d38edac2
   modified: 2026-11-17T21:04:49.853Z
 ---
+
+**3 Dec 2026: Batch 3 (CC CM HR SH AA) complete on audit/2026-12 + copy pass; BATCH-3.md written; stopped for Carbon. 42 findings (0 P0, 2 P1, 15 P2, 25 P3). CC-29/CM-31 (lead proposes P0): since kos-integrity-12 (16 Nov) a lazy boot never derived worked-card exam items (65 content files' `before` guard saw lazy-index stubs) — 1,286 items missing in the browser incl. all F201; FIXED on fix/2026-12-CC-29 (4085ea28, worktree ../KurenaiOS-cc29, 184/184) + automatic repair exam-keys-full-layout (moves unstamped tries dated >= 16 Nov from X to X+D; answer() stamps v:2). Wrong-answer content to fix before mocks: CM-32, CM-34, CC-35, CC-30. Next: Carbon verifies Batch 3 + the 3 fix branches; then deploy (kos-qol-7, go-ahead) and Batch 4 (CL CR AG SC AX).**
 
 **2 Dec 2026: main (kos-qol-6) merged into audit/2026-12 (9fa733c6); docs/audit/2026-12/fixed.json + consolidate.py mark findings closed on main (Fixed column; on-branch status). fix/2026-12-MG-61 (d113bf5e+4bf52b97, from ca3f878c; 184/184): Replace only for a covering statement, only inside its days, Undo restores (media kv money.replaced.<batch>, device-local). fix/2026-12-MG-90 (9c6672fc, worktree ../KurenaiOS-mg90; 184/184): consent repair money-mg90-double-import + Money › Imports card; verified on the restored copy offline (194 removed, 199 kept). User's real account NOT touched — the repair runs when they press it after a deploy. Carbon's three pause reports filed 2 Dec as carbon/verdicts-{2,sweep2,3pre,4pre}.json + report-*.md (Batch 2: 67/67, MG-61 P0, MG-47 rejected; new P1s CARBON-2-1, SWEEP2-1, SWEEP2-4, 4-pre-1/4/7). Batch 3 (CC CM HR SH AA) waits for the user's approval. Harness gotchas: pgrep -f run_smoke.mjs matches its own wait loop (wait on "passed in" in the log instead); slot 7's SW serves stale files across worktrees of the same sw VERSION (unregister + clear caches); the copy slot profile can be emptied — re-restore from ~/Downloads backup via audit-evidence/ (ignored) and delete the copy after.**
 
