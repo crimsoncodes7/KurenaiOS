@@ -88,3 +88,70 @@ Maths, and no ink doc is keyed to an exam question.
 - **CM-33** (moved cards that read as flashcard prompts): measured on the
   copy: 0 of the 250 had a schedule, so none carries review history into
   an exam question; the user meets them only as new exam questions.
+
+## Home and Reports on the real account
+
+What the copy holds: 16 saved reports (12 weeks 31 Aug – 23 Nov, months
+Sep, Oct, Nov; 14 came in the backup, the week of 23 Nov and November were
+saved on the copy on 2 Dec, their first morning after the boundary) and 9
+snapshots. 9 reports carry the DI-27 rebuild (`fix.di27`, `factsRev` 1);
+one (October) has Kurenai's words, the rest the template's. No new finding.
+
+- **Every saved figure against today's ledger:** each report was rebuilt
+  with `KOS.report.build` over the live state and compared with what is
+  saved — study minutes, reviews, sessions, study days, XP, gold, study
+  streak, best streak and rest streak are identical for all 16, and Focus
+  minutes equal the ledger's Focus `dur` sum in every period with Focus
+  entries. One designed exception: gold in the weeks of 19 Oct (saved 666,
+  a fresh build 570) and 26 Oct (596 / 568). Root cause: the DI-27 clean-up
+  removed phantom sync-reward entries but by design kept the
+  streak-milestone gold that rode on them (repair-di27.js:132-146); the
+  reports rebuild subtracted only the priced phantom pay
+  (repair-reports.js:84, :207-211), so the saved figure keeps the genuine
+  96 and 28 gold whose ledger entries no longer exist. The audit record
+  confirms it: the phantom entries of 19-25 Oct carried 3,216 gold, the
+  rebuild took 3,120. Saved reports are never refreshed (invariant 101), so
+  this stays as designed; a re-derivation would under-count.
+- **Every saved report opens** at #/reports/<period>/<start> (mac): a
+  non-empty h1, no NaN/undefined, no exception (only Chrome's benign
+  ResizeObserver notices); #/reports lists them.
+- **Story and share card on real data:** every report gives 4-9 story
+  slides and a 1080×1350 card. The Share dialog opens with Collection titles
+  and Showcase badges unticked; with titles off, the text, CSV and card
+  paths carry 0 of the reports' Collection titles (2-72 per report), with
+  them on, all of them — the default is private.
+- **Home:** the hero matches the Governor (Level 77, 1,409 XP to 78, HP 0
+  'Critical' — the copy has been idle since 26 Nov — and the gold chip);
+  Reminders '3 of 53 · 2 overdue' = 53 open of 60, 2 overdue; Routines
+  shows the 3 habits the user made, each scheduled every day; Due today
+  'Review 51' = 36 + 5 + 10 (see Content).
+- **Hide amounts** (`state.ui.moneyHidden` on, then restored): the October
+  month and the week of 26 Oct each draw 3 money figures, all masked
+  (`data-state=hidden`, 0 unmasked); Home has no money figure on this
+  account; story slides and Text/CSV exports carry no amount either way.
+
+### Existing findings, measured on the copy
+
+- **HR-41** (week report's top-topic names squeezed on iPad): it bites.
+  Week of 16 Nov: the six top-topic name cells measure 0, 0, 18, 18, 18,
+  18 px at ipadl and 9, 16, 43, 43, 43, 43 px at ipad — the user's top
+  two topics show no name at all on the iPad landscape.
+- **HR-37** (Week's plan 'N more this week' counts carried rows): it
+  bites. Home reads '58 behind · 0 of 11 · w/c 30 Nov' and '64 more this
+  week' — 58 of the 64 are rows carried from earlier weeks.
+- **HR-35** ('on 7 of 7 days' still in the story): every one of the 12
+  saved weeks' stories carries the sentence (8 of them '7 of 7' or '6 of
+  7'; the empty first week reads 'on 0 of 7 days').
+- **HR-39** (month 'new' chip names the previous month): both month
+  reports with a reminders section say 'new this Oct' (November) and 'new
+  this Sep' (October).
+- **HR-40** (habit rows out of 7 whatever the schedule): no impact here —
+  the user's 3 habits are all every-day.
+- **HR-32** (folded Daily goal wider than the hero on iPad portrait): not
+  visible on the copy today — the account is in Critical mode, so the hero
+  holds the Recovery list (116-776 px inside the 804 px hero). It returns
+  with the Daily goal once HP recovers.
+- **HR-36** (peak-hour sentence): no saved report on the copy prints 'Most
+  Focus came around' — not measurable here.
+- **CARBON-3-pre-4** (Hide amounts on Home's goal rows): no money goal on
+  this account, so nothing to mask.
