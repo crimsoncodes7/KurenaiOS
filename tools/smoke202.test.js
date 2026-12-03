@@ -317,34 +317,101 @@ step("H · a card's schedule merges whole (CARBON-1-3); the personal deck's Writ
 
 /* ---------------- I · CC-29: answers given in the short layout find their questions ---------------- */
 step("I · CC-29: exam answers written while worked items were missing move to their question, once", async () => {
-  const C = app.window.KOS_CONTENT, Q = K.questions;
-  /* a topic with derived items and a bank after them */
-  const k = Object.keys(C).find((x) => /^maths:/.test(x) && (C[x].exam || []).some((it) => it.oi != null) && K.content.examFromWorked(C[x].notes || []).length > 0);
-  assert(k, "a Maths topic with worked items and a bank");
-  const [sid, ...rr] = k.split(":"), ref = rr.join(":"), list = C[k].exam;
-  const D = K.content.examFromWorked(C[k].notes).length, A = list.filter((it) => it.oi == null && it.qk == null).length - D;
-  const bank = list.find((it) => it.oi != null), X = bank.oi - D;
-  const short = "e:" + sid + ":" + ref + ":" + X, full = Q.keyOf("exam", sid, ref, bank, list.indexOf(bank));
-  eq(full, "e:" + sid + ":" + ref + ":" + (X + D), "the bank item's key is D places on");
-  assert(X >= A, "the short-layout key sits where a derived item now is");
-  /* one answer in the window (no stamp), one from before it */
+  const C = app.window.KOS_CONTENT, Q = K.questions, X = K.repairExamKeys, ID = "exam-keys-full-layout";
   const st = K.store.state;
   st.questions = st.questions || {}; st.questions.items = st.questions.items || {};
-  st.questions.items[short] = { tries: { t1: { d: "2026-11-20", ts: 1, got: 2, max: 3 }, t0: { d: "2026-11-10", ts: 0, got: 1, max: 3 } } };
-  st.srs[short] = { due: "2026-12-05", last: "2026-11-20", s: 4, d: 5, reps: 1, lapses: 0 };
-  const pv = await K.repairs.preview("exam-keys-full-layout");
-  eq([pv.needed, pv.summary.moved, pv.summary.tries], [true, 1, 1], "one record, one answer to move");
-  const r = await K.repairs.run("exam-keys-full-layout");
-  assert(r.ok, "it ran after a checkpoint: " + (r.reason || ""));
   const I = st.questions.items;
-  eq([Object.keys(I[full].tries), I[full].tries.t1.v, Object.keys(I[short].tries), st.srs[full].last], [["t1"], 2, ["t0"], "2026-11-20"],
-    "the window's answer and its schedule went to the bank item; the older answer stayed");
-  eq((await K.repairs.preview("exam-keys-full-layout")).needed, false, "nothing left: it settles");
+  const run = async () => { const r = await K.repairs.run(ID); assert(r.ok, "it ran after a checkpoint: " + (r.reason || "")); return r; };
+  const ekey = (k, id) => "e:" + k + ":" + id;
+  /* the layout is recorded where nothing saves it */
+  const k = "maths:1.1", e = C[k];
+  assert(e && e._examBase != null && e._examD > 0, "maths:1.1 recorded its bank layout");
+  const D = e._examD, base = e._examBase;
+  eq(e.exam.filter(K.content.isDerived).length, D, "the derived items are tagged");
+  assert(!/_examBase|_examD|_examDrop|_derived/.test(JSON.stringify(e)), "the layout and tags are never saved or copied");
+  assert(!("_derived" in Object.assign({}, e.exam.find(K.content.isDerived))), "a copy of a derived item drops the tag");
+  const sh = base - D;                         /* the short list's first bank key */
+
+  /* 1 · a window answer beside an older one: the answer moves, the schedule
+     (rated before the window, so the older question's) stays */
+  I[ekey(k, sh)] = { tries: { t1: { d: "2026-11-20", ts: 1, got: 2, max: 3 }, t0: { d: "2026-11-10", ts: 0, got: 1, max: 3 } } };
+  st.srs[ekey(k, sh)] = { due: "2026-12-05", last: "2026-11-10", s: 4, d: 5, reps: 1, lapses: 0 };
+  /* 2 · a window-only answer whose schedule the window rated: both move */
+  I[ekey(k, sh + 1)] = { tries: { t2: { d: "2026-11-21", ts: 2, got: 3, max: 3 } } };
+  st.srs[ekey(k, sh + 1)] = { due: "2026-12-09", last: "2026-11-21", s: 6, d: 5, reps: 1, lapses: 0 };
+  /* 3 · (Carbon) a window answer that rated nothing at a key whose schedule is
+     from before the window, over a bank item with its own older schedule:
+     neither schedule moves or is overwritten */
+  I[ekey(k, sh + 2)] = { tries: { t3: { d: "2026-11-22", ts: 3, got: 0, max: 3 } } };
+  st.srs[ekey(k, sh + 2)] = { due: "2026-12-15", last: "2026-11-10", s: 35, d: 5, reps: 3, lapses: 0 };
+  st.srs[ekey(k, sh + 2 + D)] = { due: "2026-11-25", last: "2026-11-05", s: 20, d: 5, reps: 2, lapses: 0 };
+  const keep3 = JSON.stringify(st.srs[ekey(k, sh + 2 + D)]);
+  /* 4 · (Carbon) an authored item on a leaf whose derived items carry their
+     own `oi` and which has no bank: never moved, only stamped */
+  const ka = "compsci:4.5.5.1";
+  assert(C[ka] && C[ka].exam.some(K.content.isDerived), "4.5.5.1's derived items keep their tag through their oi");
+  I[ekey(ka, 0)] = { tries: { t4: { d: "2026-11-23", ts: 4, got: 1, max: 4 } } };
+  /* 5 · (Carbon) a CS bank item dropped as a worked card's twin: its answer
+     goes to the twin, never to whatever question now has its short key —
+     one keyed by its place (D places back), one by its own `qk` (5b) */
+  const twinCase = (pick) => {
+    const kd = Object.keys(C).find((x) => /^compsci:/.test(x) && C[x]._examDrop && Object.keys(C[x]._examDrop).some(pick));
+    assert(kd, "a CS topic with such a dropped twin");
+    const ed = C[kd], dk = Object.keys(ed._examDrop).find(pick);
+    const shortKey = ekey(kd, /^qk:/.test(dk) ? dk.slice(3) : +dk - ed._examD);
+    const ti = ed.exam.findIndex((it) => K.content.paperKey(it) === ed._examDrop[dk]);
+    assert(ti >= 0, "the twin is in the list");
+    return { shortKey, twinKey: Q.keyOf("exam", "compsci", kd.slice(8), ed.exam[ti], ti) };
+  };
+  const t5 = twinCase((d) => /^\d+$/.test(d)), t5b = twinCase((d) => /^qk:/.test(d));
+  I[t5.shortKey] = { tries: { t5: { d: "2026-11-24", ts: 5, got: 2, max: 2 } } };
+  I[t5b.shortKey] = { tries: { t5b: { d: "2026-11-24", ts: 7, got: 1, max: 2 } } };
+  const drops = Object.keys(C).filter((x) => /^compsci:/.test(x) && C[x]._examDrop).reduce((n, x) => n + Object.keys(C[x]._examDrop).length, 0);
+  assert(drops >= 150, "the CS banks' dropped twins are all recorded: " + drops);
+
+  const pv = await K.repairs.preview(ID);
+  eq([pv.needed, pv.summary.moved, pv.summary.toTwin, pv.summary.stamped, pv.summary.unplaced], [true, 5, 2, 1, 0],
+    "five records move (two to their twins), one is stamped where it is");
+  await run();
+  eq([Object.keys(I[ekey(k, sh + D)].tries), I[ekey(k, sh + D)].tries.t1.v, Object.keys(I[ekey(k, sh)].tries)], [["t1"], 2, ["t0"]],
+    "1 · the window's answer went to the bank item; the older answer stayed");
+  eq([st.srs[ekey(k, sh)].last, st.srs[ekey(k, sh + D)]], ["2026-11-10", undefined], "1 · the older question's schedule stayed with it");
+  eq([I[ekey(k, sh + 1)], Object.keys(I[ekey(k, sh + 1 + D)].tries), st.srs[ekey(k, sh + 1)], st.srs[ekey(k, sh + 1 + D)].last],
+    [undefined, ["t2"], undefined, "2026-11-21"], "2 · answer and schedule moved together");
+  eq([st.srs[ekey(k, sh + 2)].last, JSON.stringify(st.srs[ekey(k, sh + 2 + D)])], ["2026-11-10", keep3], "3 · no schedule moved or overwritten");
+  eq([I[ekey(ka, 0)].tries.t4.v, I[ekey(ka, 8)]], [2, undefined], "4 · the authored item kept its answer, stamped");
+  eq([I[t5.shortKey] && I[t5.shortKey].tries.t5, I[t5.twinKey].tries.t5.v], [undefined, 2], "5 · the dropped item's answer went to its twin");
+  eq([I[t5b.shortKey] && I[t5b.shortKey].tries.t5b, I[t5b.twinKey].tries.t5b.v], [undefined, 2], "5b · and one keyed by its own qk");
+  eq((await K.repairs.preview(ID)).needed, false, "nothing left: it settles");
   /* a new answer is stamped, so it is never moved */
-  Q.answer(full, { kind: "exam", got: 1, max: 3 });
-  assert(Object.values(I[full].tries).every((t) => t.v === 2), "every answer at the full key is stamped");
-  eq((await K.repairs.preview("exam-keys-full-layout")).needed, false, "and still nothing to do");
-  delete I[short]; delete I[full]; delete st.srs[short]; delete st.srs[full];
+  Q.answer(ekey(k, sh + D), { kind: "exam", got: 1, max: 3 });
+  assert(Object.values(I[ekey(k, sh + D)].tries).every((t) => t.v === 2), "every answer at the full key is stamped");
+  eq((await K.repairs.preview(ID)).needed, false, "and still nothing to do");
+  /* 6 · (Carbon) Save-Data never fetches the curriculum for it */
+  I[ekey(k, sh + 3)] = { tries: { t6: { d: "2026-11-25", ts: 6, got: 1, max: 3 } } };
+  const nav = app.window.navigator, had = Object.getOwnPropertyDescriptor(nav, "connection"), isStub = K.lazy.isStub;
+  let fetched = 0;
+  const need = K.lazy.need, settled = K.cloudsync && K.cloudsync.settled;
+  if (K.cloudsync) K.cloudsync.settled = () => true;   /* (a test boot never starts the engine) */
+  try {
+    Object.defineProperty(nav, "connection", { value: { saveData: true }, configurable: true });
+    K.lazy.isStub = (o) => o === e || isStub(o);        /* maths:1.1's words not in yet */
+    K.lazy.need = (x) => { fetched++; return need(x); };
+    eq(X.ready(), false, "Save-Data with the words not in: it waits");
+    await K.repairs.runAuto();
+    eq([fetched, I[ekey(k, sh + 3)].tries.t6.v], [0, undefined], "and the automatic run fetched nothing and changed nothing");
+    K.lazy.isStub = isStub;
+    eq(X.ready(), true, "Save-Data with the words in: it runs");
+  } finally {
+    K.lazy.isStub = isStub; K.lazy.need = need;
+    if (K.cloudsync) K.cloudsync.settled = settled;
+    if (had) Object.defineProperty(nav, "connection", had); else delete nav.connection;
+  }
+  await run();
+  eq(X.ready(), false, "after the run it is not due");
+  eq(I[ekey(k, sh + 3 + D)].tries.t6.v, 2, "6 · the waiting answer moved once the words were in");
+  for (const x of [ekey(k, sh), ekey(k, sh + D), ekey(k, sh + 1 + D), ekey(k, sh + 2), ekey(k, sh + 3), ekey(k, sh + 3 + D), ekey(ka, 0), t5.shortKey, t5.twinKey, t5b.shortKey, t5b.twinKey]) delete I[x];
+  for (const x of [ekey(k, sh), ekey(k, sh + 1 + D), ekey(k, sh + 2), ekey(k, sh + 2 + D)]) delete st.srs[x];
   eq(app.errors, [], "no errors");
 });
 

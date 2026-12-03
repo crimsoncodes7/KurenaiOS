@@ -106,6 +106,6 @@ C["compsci:4.5.4.5"] = {
 /* the exam-tagged worked cards above are this topic's past-paper practice */
 Object.keys(C).forEach(function (k) {
   if (before.indexOf(k) >= 0 || !window.KOS || !KOS.content || (KOS.lazy && KOS.lazy.isStub && KOS.lazy.isStub(C[k]))) return;
-  C[k].exam = (C[k].exam || []).concat(KOS.content.examFromWorked(C[k].notes, "AQA").map(function (it, i) { return Object.assign({}, it, { oi: i + 2 }); }));
+  C[k].exam = (C[k].exam || []).concat(KOS.content.examFromWorked(C[k].notes, "AQA").map(function (it, i) { it.oi = i + 2; return it; }));
 });
 })(window.KOS_CONTENT);
