@@ -155,3 +155,43 @@ one (October) has Kurenai's words, the rest the template's. No new finding.
   Focus came around' — not measurable here.
 - **CARBON-3-pre-4** (Hide amounts on Home's goal rows): no money goal on
   this account, so nothing to mask.
+
+## Shell on the real account
+
+New: **SH-90** (P3: in Critical mode a habit/routine tick toasts '+2 HP'
+while 1 is restored; '1 gold' without its +).
+
+- **Cold boot** (Page.reload at #/home, page in front, twice each): mac
+  kos-boot 159 / 165 ms, interactive 207-210 ms, DOMContentLoaded 220 ms,
+  first paint 52-64 ms; iphone 155-168 / 190-210 / 222-241 / 48-68 ms. The
+  lazy content is all in at `kos-ready` 5.5 s on both. The real data does
+  not slow the boot (same as Batch 1's 135-362 ms).
+- **First route, cold deep link** (reload straight into the route, mac and
+  iphone): a topic page (CS and Maths), Review, the November report and
+  Exams are fully drawn at the harness's first look (~1.3 s after the
+  reload, its own overhead). Eight real-id hashes reloaded cold (a goal,
+  a reminder, an assessment, a saved week, a topic, a Code task, a Pacing
+  week, a Badge set) each stay on their own address and draw an h1 — no
+  bounce to Home.
+- **Search over real data** (15 queries): the first answer in 2-44 ms, the
+  whole answer (Collection and the lazy domains) in 17-64 ms. Every domain
+  that has records on the account returns: pages, spec, Code/Japanese/Mind/
+  Creatives lessons, Code tasks, reminders, assignments, files, reports,
+  achievements, Collection, Wishlist, goals, exams, calendar. Notes,
+  personal cards, Creatives portfolio and Writing Desk drafts return
+  nothing because the copy holds none (0 topic notes, 0 custom cards, 0
+  pieces). Nothing private is searched: search.js/searchmore.js read no
+  Journal, Money, ledger, Assistant history or credential (search.js:17-18).
+- **Every route the real records produce:** 361 search results opened
+  through their own `open()`: 224 distinct addresses, each entered again
+  directly from Home lands on the same hash with an h1, 0 exceptions.
+  Assignments (12), files (15), Collection titles (33), calendar events
+  (20) and badges (55) open as dialogs over the page (no address of their
+  own), by design.
+- **Toasts and Undo on real actions:** ticking the first reminder on Home
+  pays +5 XP, +1 gold, +1 HP (toast '… · done · +5 XP · +1 gold', Undo);
+  Undo restores XP, gold, HP and the reminder exactly through one
+  correction entry. Ticking a habit pays and Undo restores the same way
+  (routine log back to its byte length) — but the toast over-states the HP
+  in Critical mode: SH-90. The copy keeps the extra ledger entries (4 ticks
+  and 4 corrections, net zero).
