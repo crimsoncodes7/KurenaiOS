@@ -86,7 +86,9 @@
     var keys = due() ? candidates() : [];
     if (!keys.length) return Promise.resolve({ needed: false, summary: { moved: 0 }, items: [], apply: function () {} });
     var P = KOS.questions, bundles = bundlesOf(keys);
-    var ready = KOS.lazy && KOS.lazy.need && bundles.length ? KOS.lazy.need(bundles) : Promise.resolve();
+    /* Save-Data never fetches the curriculum for this (invariant 168), even
+       for a topic that is gone and so never counts as waiting */
+    var ready = !saveData() && KOS.lazy && KOS.lazy.need && bundles.length ? KOS.lazy.need(bundles) : Promise.resolve();
     return Promise.resolve(ready).then(function () {
       var C = window.KOS_CONTENT || {}, I = items(), moves = [], stamps = [], notIn = 0, lost = 0, twins = 0;
       keys.forEach(function (k) {
@@ -94,7 +96,8 @@
         if (stubbed(e)) { notIn++; return; }                 /* its words did not load: next time */
         /* a topic that is gone keeps its answers where they are */
         var at = e ? place(e, p) : { lost: true }, n = shortTries(I[k]).length;
-        if (at.to) { moves.push({ from: k, to: at.to, tries: n, twin: !!at.twin }); if (at.twin) twins++; }
+        /* a dropped twin may sit at its own short key: nothing to move */
+        if (at.to && at.to !== k) { moves.push({ from: k, to: at.to, tries: n, twin: !!at.twin }); if (at.twin) twins++; }
         else { stamps.push({ key: k, tries: n, lost: !!at.lost }); if (at.lost) lost++; }
       });
       return inkCount().then(function (ink) {
@@ -116,22 +119,31 @@
       return (docs || []).filter(function (d) { return /^answer:[^:]+:exam:/.test(d.key || "") && (d.at || 0) >= from; }).length;
     }, function () { return 0; });
   }
+  /* Two phases: every move's answers (and the schedule that goes with them)
+     are lifted out of the store first, then written to their new keys. One
+     move's destination can be another's source (a chain :0 -> :3 -> :9, or a
+     swap :0 <-> :1), so writing as we go would carry one question's answers
+     on to the next key, or delete what a move just wrote. */
   function applyAll(moves, stamps) {
     var I = items(), srs = st().srs = st().srs || {};
-    moves.forEach(function (m) {
+    var staged = moves.map(function (m) {
       var rec = I[m.from];
-      if (!rec) return;
-      var ids = shortTries(rec), dst = I[m.to] = I[m.to] && typeof I[m.to] === "object" ? I[m.to] : {};
-      dst.tries = dst.tries && typeof dst.tries === "object" ? dst.tries : {};
-      ids.forEach(function (id) { dst.tries[id] = Object.assign({}, rec.tries[id], { v: LAYOUT }); delete rec.tries[id]; });
-      var keepOld = Object.keys(rec.tries).length > 0, s = srs[m.from];
+      if (!rec || !rec.tries) return null;
+      var lifted = {};
+      shortTries(rec).forEach(function (id) { lifted[id] = Object.assign({}, rec.tries[id], { v: LAYOUT }); delete rec.tries[id]; });
+      var keepOld = Object.keys(rec.tries).length > 0, s = srs[m.from], sched = null;
       /* the schedule goes with the moved answers only when they alone rated
          it: nothing left at the old key, and its last rating in the window */
-      if (s && !keepOld && String(s.last || "") >= FROM) {
-        if (!srs[m.to] || String(s.last || "") > String(srs[m.to].last || "")) srs[m.to] = JSON.parse(JSON.stringify(s));
-        delete srs[m.from];
-      }
+      if (s && !keepOld && String(s.last || "") >= FROM) { sched = JSON.parse(JSON.stringify(s)); delete srs[m.from]; }
       if (!keepOld && Object.keys(rec).every(function (f) { return f === "tries"; })) delete I[m.from];
+      return { to: m.to, tries: lifted, srs: sched };
+    });
+    staged.forEach(function (x) {
+      if (!x) return;
+      var dst = I[x.to] = I[x.to] && typeof I[x.to] === "object" ? I[x.to] : {};
+      dst.tries = dst.tries && typeof dst.tries === "object" ? dst.tries : {};
+      Object.keys(x.tries).forEach(function (id) { dst.tries[id] = x.tries[id]; });
+      if (x.srs && (!srs[x.to] || String(x.srs.last || "") > String(srs[x.to].last || ""))) srs[x.to] = x.srs;
     });
     stamps.forEach(function (s) {
       var rec = I[s.key];

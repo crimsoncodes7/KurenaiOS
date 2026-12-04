@@ -415,6 +415,58 @@ step("I · CC-29: exam answers written while worked items were missing move to t
   eq(app.errors, [], "no errors");
 });
 
+step("J · CC-29 (Carbon's sign-off): a twin at its own key, chained and swapped moves, Save-Data and a topic that is gone", async () => {
+  const Q = K.questions, X = K.repairExamKeys, ID = "exam-keys-full-layout", st = K.store.state, I = st.questions.items;
+  const ek = (r, id) => "e:compsci:" + r + ":" + id;
+  const tries = (id, d) => ({ tries: { [id]: { d, ts: 1, got: 1, max: 2 } } });
+  const sched = (last) => ({ due: "2026-12-20", last, s: 9, d: 5, reps: 1, lapses: 0 });
+  /* a self-move: a dropped twin whose twin sits at the short key itself */
+  const self = ek("4.5.4.4", 4);
+  I[self] = tries("ts", "2026-11-20"); st.srs[self] = sched("2026-11-20");
+  /* a chain :0 -> :3 -> :9 and a swap :0 <-> :1 */
+  const c0 = ek("4.5.4.3", 0), c3 = ek("4.5.4.3", 3), c9 = ek("4.5.4.3", 9);
+  I[c0] = tries("ta", "2026-11-21"); st.srs[c0] = sched("2026-11-21");
+  I[c3] = tries("tb", "2026-11-22"); st.srs[c3] = sched("2026-11-22");
+  const s0 = ek("4.6.1.3", 0), s1 = ek("4.6.1.3", 1);
+  I[s0] = tries("tc", "2026-11-23"); st.srs[s0] = sched("2026-11-23");
+  I[s1] = tries("td", "2026-11-24"); st.srs[s1] = sched("2026-11-24");
+  const pv = await X.plan();
+  const edge = (f) => (pv.items.find((m) => m.from === f) || {}).to;
+  eq([edge(self), pv.items.some((m) => m.key === self)], [undefined, true], "the twin at its own key is stamped, not moved onto itself");
+  eq([edge(c0), edge(c3), edge(s0), edge(s1)], [c3, c9, s1, s0], "the real layout chains :0 -> :3 -> :9 and swaps 4.6.1.3's :0 and :1");
+  const r = await K.repairs.run(ID);
+  assert(r.ok, "it ran: " + (r.reason || ""));
+  eq([Object.keys(I[self].tries), I[self].tries.ts.v, st.srs[self] && st.srs[self].last], [["ts"], 2, "2026-11-20"],
+    "the self-move kept its answer, stamped, and its schedule");
+  eq([I[c0], Object.keys(I[c3].tries), Object.keys(I[c9].tries), st.srs[c0], st.srs[c3].last, st.srs[c9].last],
+    [undefined, ["ta"], ["tb"], undefined, "2026-11-21", "2026-11-22"], "each answer moved one step along the chain, with its own schedule");
+  eq([Object.keys(I[s0].tries), Object.keys(I[s1].tries), st.srs[s0].last, st.srs[s1].last], [["td"], ["tc"], "2026-11-24", "2026-11-23"],
+    "the swap exchanged both answers and both schedules");
+  eq((await X.plan()).needed, false, "and it settles");
+  /* Save-Data: a topic that is gone never makes the plan fetch the curriculum */
+  const gone = ek("9.9.9.9", 3);
+  I[gone] = tries("tg", "2026-11-25");
+  const nav = app.window.navigator, had = Object.getOwnPropertyDescriptor(nav, "connection"), need = K.lazy.need;
+  const settled = K.cloudsync && K.cloudsync.settled;
+  if (K.cloudsync) K.cloudsync.settled = () => true;   /* (a test boot never starts the engine) */
+  let fetched = 0;
+  try {
+    Object.defineProperty(nav, "connection", { value: { saveData: true }, configurable: true });
+    K.lazy.need = (x) => { fetched++; return need(x); };
+    eq(X.ready(), true, "a gone topic has no words to wait for");
+    const p = await X.plan();
+    eq([fetched, p.summary.unplaced], [0, 1], "under Save-Data the plan fetched nothing and kept the gone topic's answer where it is");
+    await p.apply();
+    eq(I[gone].tries.tg.v, 2, "stamped, so it settles");
+  } finally {
+    K.lazy.need = need;
+    if (K.cloudsync) K.cloudsync.settled = settled;
+    if (had) Object.defineProperty(nav, "connection", had); else delete nav.connection;
+  }
+  for (const x of [self, c0, c3, c9, s0, s1, gone]) { delete I[x]; delete st.srs[x]; }
+  eq(app.errors, [], "no errors");
+});
+
 (async () => {
   let failed = 0;
   for (const [name, fn] of steps) {
