@@ -454,7 +454,7 @@
         srcLine(it),
         el("span", { class: "k-qz-marks", text: n.total + (n.total === 1 ? " mark" : " marks") })
       ].filter(Boolean)));
-      if (it.ctx) card.appendChild(el("div", { class: "k-prose k-qz-stem", html: Array.isArray(it.ctx) ? KOS.content.renderBlocks(it.ctx) : "<p>" + KOS.content.inline(it.ctx) + "</p>" }));
+      if (it.ctx) card.appendChild(el("div", { class: "k-prose k-qz-stem", html: Array.isArray(it.ctx) ? KOS.content.renderBlocks(it.ctx) : KOS.content.rich(it.ctx) }));
       if (it.code) card.appendChild(el("div", { class: "k-prose k-qz-stem", html: KOS.content.renderBlocks([{ code: it.code }]) }));
       /* the question's figure above the parts; an interactive part sits right
          below the question stem so the learner reads the prompt first (5.19, 43) */

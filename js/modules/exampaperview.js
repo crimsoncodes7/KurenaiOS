@@ -25,6 +25,7 @@
   function G() { return KOS.examGuide; }
   function html(tag, cls, str) { var n = el(tag, { class: cls }); n.innerHTML = str; return n; }
   function inline(t) { return KOS.content && KOS.content.inline ? KOS.content.inline(String(t || "")) : KOS.ui.esc(String(t || "")); }
+  function rich(t) { return KOS.content && KOS.content.rich ? KOS.content.rich(String(t || "")) : inline(t); }
   function typeset(n) { if (KOS.content && KOS.content.typeset) { try { KOS.content.typeset(n); } catch (e) { /* no KaTeX */ } } return n; }
   function hm(mins) { var m = Math.max(0, Math.round(mins)); return Math.floor(m / 60) ? Math.floor(m / 60) + " h" + (m % 60 ? " " + m % 60 + " min" : "") : m + " min"; }
   function clock(ms) {
@@ -242,7 +243,7 @@
     if (paper.context) units.push({ est: 90, build: function () { return el("p", { class: "k-ex-pcontext", "data-ui": "exams.pcontext", text: paper.context }); } });
     paper.questions.forEach(function (q) {
       var lead = true;
-      if (q.ctx) { units.push({ est: 50, build: function () { return el("div", { class: "k-ex-su" }, [el("b", { class: "k-ex-pq-n", text: String(q.n) }), html("p", "k-ex-pq-ctx", inline(q.ctx))]); } }); lead = false; }
+      if (q.ctx) { units.push({ est: 50, build: function () { return el("div", { class: "k-ex-su" }, [el("b", { class: "k-ex-pq-n", text: String(q.n) }), html("div", "k-ex-pq-ctx k-prose", rich(q.ctx))]); } }); lead = false; }
       q.parts.forEach(function (p, j) {
         var num = lead && j === 0 ? String(q.n) : "", last = j === q.parts.length - 1;
         var total = last && !(paper.format === "ocr-case" || paper.format === "aqa") ? function () { return el("div", { class: "k-ex-pq-total", text: "(Total for Question " + q.n + " is " + q.marks + (q.marks === 1 ? " mark)" : " marks)") }); } : null;
@@ -401,7 +402,7 @@
       col.appendChild(el("div", { class: "k-ex-inline k-ex-sitq" }, [el("b", { class: "k-mono k-ex-tq-n", text: paper.format === "aqa" ? ("0" + q.n).slice(-2) : String(q.n) }),
         u.muted(q.title + " · " + u.plural(q.marks, "mark") + " · budget " + Math.round(budget) + " min" + (spent > 60000 ? " · " + Math.floor(spent / 60000) + " min so far" : "")), el("span", { class: "k-ex-grow" }),
         u.btn(s.flags[q.n] ? "⚑ Flagged" : "⚑ Flag", "quiet sm", flag, { "aria-pressed": s.flags[q.n] ? "true" : "false", "data-ui": "exams.tflag" })]));
-      if (q.ctx) col.appendChild(html("p", "k-ex-tq-ctx", inline(q.ctx)));
+      if (q.ctx) col.appendChild(html("div", "k-ex-tq-ctx k-prose", rich(q.ctx)));
       if (q.table) col.appendChild(tableEl(q.table));
       col.appendChild(el("div", { class: "k-ex-tq-parts" }, q.parts.map(function (p, j) {
         return el("div", { class: "k-ex-tq-part", "data-ui": "exams.tpart" }, [partLabel(paper, q, p, j), partBody(p), el("span", { class: "k-mono k-ex-muted k-ex-tq-mk", text: marksTag(paper, p.marks) }),
@@ -469,7 +470,7 @@
     var stem = q.ctx || null;
     var ans = el("div", { class: "k-ex-mans", "data-ui": "exams.mark-answer" }, [
       el("div", { class: "k-ex-inline" }, [el("b", { class: "k-mono", text: pname(q, p) }), html("span", "k-ex-muted k-ex-small", inline(String(p.q || "").slice(0, 160)) + " " + KOS.ui.esc(marksTag(paper, p.marks))), el("span", { class: "k-ex-grow" }), u.muted("Your answer")])]);
-    if (stem) ans.appendChild(html("p", "k-ex-mstem", inline(String(stem))));
+    if (stem) ans.appendChild(html("div", "k-ex-mstem k-prose", rich(stem)));
     var sheet = el("div", { class: "k-ex-msheet" });
     ans.appendChild(sheet);
     if (typed && String(typed).trim()) sheet.appendChild(el("pre", { class: "k-ex-mtyped", text: typed }));

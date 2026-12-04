@@ -24,6 +24,7 @@
   function G() { return KOS.examGuide; }
   function html(tag, cls, str) { var n = el(tag, { class: cls }); n.innerHTML = str; return n; }
   function inline(t) { return KOS.content && KOS.content.inline ? KOS.content.inline(String(t || "")) : KOS.ui.esc(String(t || "")); }
+  function rich(t) { return KOS.content && KOS.content.rich ? KOS.content.rich(String(t || "")) : inline(t); }
   function typeset(n) { if (KOS.content && KOS.content.typeset) { try { KOS.content.typeset(n); } catch (e) { /* no KaTeX */ } } return n; }
   function chip(t, tone) { return el("span", { class: "k-ex-mk", "data-tone": tone || null, text: t }); }
   function chips(marks) { return el("span", { class: "k-ex-mks" }, DD().tokens(marks).map(function (t) { return chip(t); })); }
@@ -193,7 +194,7 @@
     return u.card([
       el("div", { class: "k-ex-inline k-ex-vhead" }, [el("span", { class: "k-ex-vkey", "aria-hidden": "true", text: v.v }), el("h2", { class: "k-ex-vtitle", text: "Variation " + v.v + " · " + v.t }), el("span", { class: "k-ex-grow" }),
         u.muted(u.plural(v.m, "mark") + " · " + (v.levels ? "levels of response" : board === "AQA" ? "AQA mark points" : (board || "") + " conventions"))]),
-      el("div", { class: "k-ex-vq" }, [v.ctx ? html("p", "", inline(v.ctx)) : null, v.code ? code(v.code) : null, html("p", "", inline(v.q) + " <span class=\"k-mono k-ex-muted\">(" + v.m + ")</span>"),
+      el("div", { class: "k-ex-vq" }, [v.ctx ? html("div", "k-prose", rich(v.ctx)) : null, v.code ? code(v.code) : null, html("p", "", inline(v.q) + " <span class=\"k-mono k-ex-muted\">(" + v.m + ")</span>"),
         /* the variation's figure, and its part to fill in (5.19, 43) */
         v.fig ? html("div", "k-prose", KOS.content.renderBlocks([{ fig: v.fig }])) : null].filter(Boolean)),
       v.try ? el("div", { class: "k-prose k-n-wtry", "data-ui": "exams.deep-try" }, [el("span", { class: "k-kicker", text: "Your turn" }), html("div", "", KOS.content.renderBlocks(v.try))]) : null,
@@ -292,7 +293,7 @@
       list.textContent = "";
       all.forEach(function (p, i) {
         list.appendChild(el("li", { class: "k-ex-pq-row" }, [el("span", { class: "k-mono", text: String(i + 1) }),
-          el("div", {}, [p.ctx ? html("p", "", inline(p.ctx)) : null, p.code ? code(p.code) : null, html("div", "", inline(p.q)), showMs ? html("div", "k-ex-ms", p.ms.map(inline).join("<br>")) : null].filter(Boolean)),
+          el("div", {}, [p.ctx ? html("div", "k-prose", rich(p.ctx)) : null, p.code ? code(p.code) : null, html("div", "", inline(p.q)), showMs ? html("div", "k-ex-ms", p.ms.map(inline).join("<br>")) : null].filter(Boolean)),
           el("span", { class: "k-ex-pq-meta" }, [diff(p.d), el("span", { class: "k-mono k-ex-muted", text: "(" + p.marks + ")" })])]));
       });
       typeset(list);
