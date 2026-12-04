@@ -601,6 +601,10 @@
     if (!y || !pq) return null;
     return (it.level === "AS" || /\bAS\b/.test(src) ? "AS" : "AL") + "|" + y[1] + "|" + pq[1] + "|" + pq[2] + pq[3].replace(/\s+/g, "");
   }
+  /* a field no save, fork or copy carries (Object.assign and JSON skip it) */
+  function hide(o, k, v) { Object.defineProperty(o, k, { value: v, enumerable: false, configurable: true, writable: true }); }
+  /* an exam item examFromWorked() made from a worked card (CC-29) */
+  function isDerived(it) { return !!(it && it._derived); }
   function extend(key, patch) {
     /* (a stand-in for a bundle still loading is not an entry to add to:
        js/core/lazy.js) */
@@ -614,7 +618,14 @@
         /* each item keeps the position it would have had (`oi`): a typed
            answer, its handwriting and its marks are keyed by it, so dropping
            a duplicate never hands one question's work to the next */
-        if (e._examN == null) e._examN = (e.exam || []).length;
+        if (e._examN == null) {
+          e._examN = (e.exam || []).length;
+          /* CC-29: the layout the banks were laid over, for
+             js/core/repair-examkeys.js (never saved: not enumerable) */
+          hide(e, "_examBase", e._examN);
+          hide(e, "_examD", (e.exam || []).filter(isDerived).length);
+          hide(e, "_examDrop", {});
+        }
         var base = e._examN, have = {};
         e._examN += add.length;
         /* only Computer Science's banks repeat its worked cards' questions
@@ -623,7 +634,14 @@
         var dedupe = /^compsci:/.test(key);
         (e.exam || []).forEach(function (it) { var pk = paperKey(it); if (pk) have[pk] = true; });
         add = add.map(function (it, j) { return Object.assign({}, it, { oi: base + j }); })
-          .filter(function (it) { if (!dedupe) return true; var pk = paperKey(it); if (pk && have[pk]) return false; if (pk) have[pk] = true; return true; });
+          .filter(function (it) {
+            if (!dedupe) return true;
+            var pk = paperKey(it);
+            /* (by its key: an item's own `qk`, else its place) */
+            if (pk && have[pk]) { if (e._examDrop) e._examDrop[it.qk != null ? "qk:" + it.qk : String(it.oi)] = pk; return false; }
+            if (pk) have[pk] = true;
+            return true;
+          });
       }
       e[k] = (e[k] || []).concat(add);
     });
@@ -687,6 +705,7 @@
         if (examTry.length) item.try = examTry;
       }
       if (lvl) item.level = lvl;
+      hide(item, "_derived", true);
       out.push(item);
     });
     return out;
@@ -697,6 +716,7 @@
     get: function (sid, ref) { return window.KOS_CONTENT[sid + ":" + ref] || null; },
     extend: extend,
     examFromWorked: examFromWorked,
+    isDerived: isDerived,
     has: function (sid, ref) { return !!window.KOS_CONTENT[sid + ":" + ref]; },
     renderBlocks: renderBlocks,
     splitPages: splitPages,

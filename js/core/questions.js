@@ -122,6 +122,9 @@
       grade = gradeOf(row.got, row.max);
     }
     if (o.back) row.back = 1;
+    /* CC-29: written in the full layout (worked-card items derived on every
+       boot); js/core/repair-examkeys.js moves the unstamped ones of 16 Nov on */
+    row.v = 2;
     t[rid()] = row;
     var ids = Object.keys(t).sort(function (a, b) { return (t[a].ts || 0) - (t[b].ts || 0); });
     while (ids.length > KEEP) delete t[ids.shift()];

@@ -10,7 +10,9 @@
    shunting-yard conversion) was compiled and run under .NET 10. */
 window.KOS_CONTENT = window.KOS_CONTENT || {};
 (function (C) {
-var before = Object.keys(C);
+/* CC-29: a lazy boot has put a stand-in at every key (js/data/lazy-index.js); a stand-in is not
+   an entry this file found, so its exam items are still derived from the worked cards */
+var before = Object.keys(C).filter(function (k) { return !(window.KOS && KOS.lazy && KOS.lazy.isStub && KOS.lazy.isStub(C[k])); });
 
 function txt(x, y, t, o) { o = o || {}; return { text: [x, y], t: t, size: o.size || 11, c: o.c || "muted", b: !!o.b, pos: o.pos || "c", off: o.off }; }
 function node(x, y, label, col, r) {
@@ -381,7 +383,7 @@ C["compsci:4.3.3.1"] = {
 };
 
 Object.keys(C).forEach(function (k) {
-  if (before.indexOf(k) >= 0 || !window.KOS || !KOS.content) return;
+  if (before.indexOf(k) >= 0 || !window.KOS || !KOS.content || (KOS.lazy && KOS.lazy.isStub && KOS.lazy.isStub(C[k]))) return;
   C[k].exam = (C[k].exam || []).concat(KOS.content.examFromWorked(C[k].notes, "AQA"));
 });
 })(window.KOS_CONTENT);

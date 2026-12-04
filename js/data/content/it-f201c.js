@@ -7,7 +7,9 @@
    mark scheme marks (identify + apply, "any two from", levels of response). */
 window.KOS_CONTENT = window.KOS_CONTENT || {};
 (function (C) {
-var before = Object.keys(C);
+/* CC-29: a lazy boot has put a stand-in at every key (js/data/lazy-index.js); a stand-in is not
+   an entry this file found, so its exam items are still derived from the worked cards */
+var before = Object.keys(C).filter(function (k) { return !(window.KOS && KOS.lazy && KOS.lazy.isStub && KOS.lazy.isStub(C[k])); });
 
 /* ---------- small figure helpers (pixel coordinates) ---------- */
 function txt(x, y, t, o) { o = o || {}; return { text: [x, y], t: t, size: o.size || 11, c: o.c || "muted", b: !!o.b, pos: o.pos || "c", off: o.off }; }
@@ -1639,12 +1641,12 @@ C["it:F201.5.2"] = {
 /* the exam tab's items derive from the worked exam cards above */
 /* the levels helpers return two blocks: the notes are flattened one level */
 Object.keys(C).forEach(function (k) {
-  if (before.indexOf(k) >= 0 || !Array.isArray(C[k].notes)) return;
+  if (before.indexOf(k) >= 0 || (window.KOS && KOS.lazy && KOS.lazy.isStub && KOS.lazy.isStub(C[k])) || !Array.isArray(C[k].notes)) return;
   C[k].notes = [].concat.apply([], C[k].notes);
 });
 
 Object.keys(C).forEach(function (k) {
-  if (before.indexOf(k) >= 0 || !window.KOS || !KOS.content) return;
+  if (before.indexOf(k) >= 0 || !window.KOS || !KOS.content || (KOS.lazy && KOS.lazy.isStub && KOS.lazy.isStub(C[k]))) return;
   C[k].exam = KOS.content.examFromWorked(C[k].notes, "OCR");
 });
 
