@@ -1,0 +1,251 @@
+{
+ "area": "collection",
+ "summary": "No P0, no P1 of my own. All three Carbon leads reproduced in real Chrome and stand (CARBON-4-pre-1 P1, -2 P2, -3 P2). Six new P3s, all on Phase 1 surfaces: Clear filters drops focus (CL-46), the Spotlight hero crushed by the watch icon on phones (CL-47), Sample provider links to placeholder ids (CL-48), the purchase toast shows the price under Hide amounts and no longer mentions Money (CL-49), the 'kept' wording of What it changed (CL-50), an invalid watch-link edit silently deletes the link (CL-51). The 1F page-vaults split is clean.",
+ "coverage": {
+  "build": "main 98fb4205 (sw kos-qol-7) on audit/2026-12; harness slot 1, reset first (fetch('sw.js') → kos-qol-7)",
+  "accounts": [
+   "dense (seeded)",
+   "sample",
+   "empty"
+  ],
+  "sizes": [
+   "mac",
+   "ipadl",
+   "ipad",
+   "iphone",
+   "split",
+   "slide"
+  ],
+  "routes": {
+   "#/matrix (Overview)": "dense, sample, empty × 6 sizes",
+   "#/anime, #/books (Digital + Physical Vault), #/vn, #/game": "dense, sample, empty × 6 sizes; editors on every module (saved and new), list and grid layouts, filtered empty state",
+   "#/shrine": "dense, sample, empty × 6 sizes; tied-order merge (CL-17) checked in code",
+   "#/wishlist": "dense, sample, empty × 6 sizes; Mark purchased dialog, Undo (toast, after navigating to Money and to Books), Hide amounts",
+   "#/mediasync": "dense, sample, empty × 6 sizes; AniList card with a fake connection and stubbed KOS.anilist.syncList behind a fetch/XHR guard (0 requests left 127.0.0.1): Sync now — Anime/Manga, autosync runOnce, reopen",
+   "#/mangaka, #/seasonal": "dense × 6 sizes; #/aniprofile, #/vndbprofile cold-loaded only (not connected)"
+  },
+  "phase1": {
+   "1C collection#1/#2 watch link (fb012db7)": "field on Anime (Your layer) and Books (Physical vault) saved entries, VN/Games new entries only (CARBON-4-pre-1); card (phone), list row, Spotlight, editor action row; service detection on 12 hosts; provider links on Sample (AniList, VNDB) and synthetic ids (MAL, Steam); watchUrl kept through a bulkUpsert pull; invalid input (CL-51); hero squeeze (CL-47); Sample ids (CL-48)",
+   "1D collection#4 Mark purchased Undo (5ed02778)": "linked digital Book (twice), created Game, Hide amounts; Undo after navigating to #/books and #/money/transactions (CARBON-4-pre-2, CL-49)",
+   "1D collection#5 Clear filters (0abd74a7)": "all four vaults, search filter; rerender; focus (CL-46)",
+   "1A bk:collection#2 What it changed (339c1d69)": "CARBON-4-pre-3 reproduced in Chrome; kept wording (CL-50)",
+   "1F page-vaults split (9bb62ce5, e4b97462)": "cold reload onto all 10 collection routes (all render, no stand-in left, no errors); KOS.mediaEditor from a cold #/home loads the bundle and opens the VN editor; no boot module draws medview pieces outside routes that load the bundle",
+   "bk:goals#2 Make this a goal (7456781b)": "from the Anime editor with and without a total: the goal dialog opens pre-filled and linked"
+  },
+  "carbonLeads": {
+   "CARBON-4-pre-1": "CONFIRMED (P1 stands). Real Chrome, dense and Sample: saved Anime → field in 'personal', saved Books (manual and AniList) → 'ownership', saved VN (1801; all 5 Sample VNs) and Game (1811; 3 Sample games) → no field on any tab. New VN/Game: the field mounts in the 'Shrine' (ownership) section of the Record tab and is gone once saved. Root cause medview.js:1041-1047 as stated. Reach: every saved VN and Game on every size; a link set at creation (or by put) still shows on the card, list row, Spotlight and editor head but can never be changed or cleared.",
+   "CARBON-4-pre-2": "CONFIRMED (P2 stands). Both halves in Chrome: (1) after Mark purchased → #/money/transactions → Undo, the page still lists the purchase (awayHas/awayAfter true); (2) linked AniList Books 1004 and 1005: Undo leaves ownership 'physical' and physical {owned:true, volumes:[]} (before: 'unset', owned:false). Correction: the row drops out of the Physical Vault lens (it needs volumes) but keeps the 'physical' ownership and the owned flag that hasLocalData reads. Related new: CL-49 (the toast's amount and lost Money wording).",
+   "CARBON-4-pre-3": "CONFIRMED (P2 stands). Sample with stubbed provider: Sync now — Anime ('6 added, 4 updated, 7 already up to date') and autosync runOnce left 'Last successful sync' 'Not yet', 'What it changed' '—' and 'Items imported' 18 until the page was reopened; then 'What it changed' showed Manga's '0 added, 0 updated, 7 already up to date, 2 kept …' (anime 6 added/4 updated hidden). Related new: CL-50."
+  },
+  "notCovered": [
+   "the copy account (the lead's copy pass)",
+   "Find new / Steam / XML import file flows (need a provider or a user file)",
+   "VNDB 'Sync now' run (same code path as AniList's, read only)",
+   "Shrine order dialog drag in the browser (merge checked in code)",
+   "seasonal / profile pages connected"
+  ]
+ },
+ "findings": [
+  {
+   "id": "CL-46",
+   "severity": "P3",
+   "category": "a11y",
+   "title": "Clear filters (the filtered empty state's primary action) drops keyboard focus to <body> on all four vaults, with nothing announced",
+   "detail": "Type a search that matches nothing on #/anime, #/books, #/vn or #/game, Tab to the new primary 'Clear filters' and press it. The filters clear and the grid comes back (692 / 738 / 11 / 70 items), but the button you pressed is removed with the empty state and focus falls to document.body on every vault (measured twice: activeElement BODY on all four). A keyboard or switch user restarts from the top of the page, and screen-reader users hear nothing about the cleared filters or the new count. It should land on the vault's search field (or the results' count line) and announce the new count once.",
+   "rootCause": "js/modules/anime.js:395-397, js/modules/books.js:1308-1310, js/modules/vn.js:866-868, js/modules/games.js:748-750 (0abd74a7) — the onclick clears and calls refresh(); refresh() runs area.clear()/area.start(rows), which removes the focused button, and nothing moves focus or calls KOS.a11y.announce.",
+   "evidence": "/Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/collection/anime-filtered-empty-mac-dense.png; eval t12.js (audit-evidence/2026-12/shots/collection/t12.js): {#/anime: focus BODY, 692 titles; #/books: BODY, 738 series; #/vn: BODY, 11; #/game: BODY, 70}",
+   "fix": "In each vault's Clear filters onclick, after refresh() focus the vault's search input (search.focus()) and KOS.a11y.announce('Filters cleared · ' + count) — or give medview a shared clearFilters(rail, selects, search) helper that does both, so the four copies stop drifting.",
+   "effort": "S",
+   "devices": [
+    "mac",
+    "ipadl",
+    "ipad",
+    "iphone",
+    "split",
+    "slide"
+   ],
+   "accounts": [
+    "dense"
+   ],
+   "phase1": "1D collection#5 (0abd74a7)",
+   "regressionOf": null,
+   "invariants": [
+    "66"
+   ]
+  },
+  {
+   "id": "CL-47",
+   "severity": "P3",
+   "category": "layout",
+   "title": "Spotlight hero on a phone/Slide Over: the watch-link icon squeezes '+1' and 'Open entry' below their content width (text runs into the button edges)",
+   "detail": "Give the Spotlight title a 'Where I read it' link (Books, 1001 here) and open #/books at Slide Over (375) or iPhone (402). The hero's action row now holds +1, Open entry, the 44px service icon and Spotlight ▾ on one line; the two flex:1 buttons shrink from 98/94px (the same row without a link, #/anime) to 72/68px at 375 and 86/82px at 402. 'Open entry' needs ~94px: at 375 its text overflows its 16px padding (scrollWidth 69 > clientWidth 68) and touches both edges of the pill (screenshot). Nothing wraps, because the row is a single flex line with the icon outside the .k-btn flex rule.",
+   "rootCause": "js/modules/medview.js:1547 (fb012db7) adds KOS.watchLink.link(e) into .k-vhero-actions; css/views/collection.css:1030 (≤700px) gives only .k-btn children flex:1 1 0 and min-block-size, with no min-inline-size or wrap point, so the extra 44px is taken from the two text buttons.",
+   "evidence": "/Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/collection/books-hero-watch-slide-dense.png; eval at slide: ['+1 ch w72','Open entry w68 sw69 cw68 pad16px','Read on Kobo w44','Spotlight▾ w98']; iphone: +1 w86, Open entry w82; #/anime (no link) at slide: +1 w98, Open entry w94",
+   "fix": "At ≤700px put the service icon on the hero's chip/title line (or before Spotlight ▾ as an icon-only button inside a wrapping row), or give .k-vhero-actions > .k-btn a min-inline-size: max-content with flex-wrap so the row breaks instead of crushing the labels.",
+   "effort": "S",
+   "devices": [
+    "iphone",
+    "slide"
+   ],
+   "accounts": [
+    "dense"
+   ],
+   "phase1": "1C collection#1/#2 (fb012db7)",
+   "regressionOf": null,
+   "invariants": [
+    "69"
+   ]
+  },
+  {
+   "id": "CL-48",
+   "severity": "P3",
+   "category": "content",
+   "title": "Sample account: 'Open on AniList / VNDB' icons link to placeholder ids, so every Sample title opens a page that is not that title",
+   "detail": "Since 1C the editor's action row turns a record's provider ids into live links. The Sample account's rows carry made-up ids (Anime anilistId 900100+i, Books 910100+i, VNs vndbId 'v'+(2000+i)), so on Sample 'Blue Period' links to https://anilist.co/anime/900110, 'Chainsaw Man' to /manga/910107, and 'Clannad', 'Fate/stay night' and 'Muv-Luv Alternative' to vndb.org/v2004, v2002 and v2003 — ids that belong to other visual novels or to nothing. Measured on all 11 Anime, 7 linked Books and 5 VNs of Sample (eval t14.js, twice). The Sample account is the app's own showcase, so the first thing a visitor who taps the AniList/VNDB icon sees is a wrong or missing page. Before 1C these ids were identity only and never shown.",
+   "rootCause": "js/core/sample.js:296, 318, 329 — placeholder externalIds; js/modules/watchlink.js:108-115 (providers) makes a link from any id present.",
+   "evidence": "eval /Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/collection/t14.js on Sample: anime links ['https://anilist.co/anime/900110'], books ['https://anilist.co/manga/910107'], vn ['https://vndb.org/v2004','https://vndb.org/v2002','https://vndb.org/v2003']",
+   "fix": "Give the Sample rows their titles' real AniList/VNDB ids in sample.js (they are public catalogue ids, nothing personal), or mark sample rows (dataMode 'sample') so KOS.watchLink.providers draws no provider links for them.",
+   "effort": "S",
+   "devices": [
+    "mac",
+    "ipadl",
+    "ipad",
+    "iphone",
+    "split",
+    "slide"
+   ],
+   "accounts": [
+    "sample"
+   ],
+   "phase1": "1C collection#2 (fb012db7)",
+   "regressionOf": null,
+   "invariants": []
+  },
+  {
+   "id": "CL-49",
+   "severity": "P3",
+   "category": "copy",
+   "title": "Mark purchased's new Undo toast prints and speaks the price with Hide amounts on, and no longer says the outgoing went to Money (the 'View in Transactions' shortcut was dropped)",
+   "detail": "(1) Turn on Hide amounts, open #/wishlist and Mark purchased a £12.50 game. The planner hides every amount (••), but the toast reads 'Purchased AUDIT game buy (£12.50) · added to Collection › Games.' and the live region speaks it with '· Command Z to undo.'; the dialog's 'This will' list also prints '£12.50' beside the dotted figures. (2) Before 5ed02778 the purchase confirmed 'Added to Money · Collection › Games · £x' with a 'View in Transactions' action (CL-20 asked that it stop being overwritten); 5ed02778 replaced both with the one Undo toast, so nothing now says a Money outgoing was made, and the only route to it is Money › Transactions by hand. Reproduced twice (Sample).",
+   "rootCause": "js/modules/wishlistpage.js:583 — amt = M.format(...) (not M.formatShown, which honours Hide amounts) feeds the toast at :612-619; :549 drawWill uses M.format too. The old Money toast and its View in Transactions action were removed in 5ed02778.",
+   "evidence": "eval /Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/collection/t17.js (Sample, Hide amounts on): toasts ['Purchased AUDIT game buy (£12.50) · added to Collection › Games.Undo'], live ['… (£12.50) … · Command Z to undo.'], dialog ['£12.50','••','••',…]; git show 5ed02778 (removed 'Added to Money · … ' toast and 'View in Transactions')",
+   "fix": "Format with M.formatShown in afterPurchase and drawWill; word the toast 'Purchased X · £y to Money › Collection · added to …' and keep Undo as its action (the Transactions route stays on the page, e.g. the hero's Money link).",
+   "effort": "S",
+   "devices": [
+    "mac",
+    "ipadl",
+    "ipad",
+    "iphone",
+    "split",
+    "slide"
+   ],
+   "accounts": [
+    "sample",
+    "dense"
+   ],
+   "phase1": "1D collection#4 (5ed02778)",
+   "regressionOf": null,
+   "invariants": [
+    "5a",
+    "66"
+   ]
+  },
+  {
+   "id": "CL-50",
+   "severity": "P3",
+   "category": "copy",
+   "title": "Sync & Import's 'What it changed' after a Manga pull says 'N kept because they have your own data attached' for every shelf-only or unlinked Book, every time",
+   "detail": "The Books mirror counts every Book it may not touch as 'kept': rows with physical volumes AND every row with no AniList identity, even one with no data of yours at all. doneWording turns that into 'N kept because they have your own data attached', and since bk:collection#2 (339c1d69) the sentence is kept as the card's standing 'What it changed' fact. Sample: a stubbed Manga pull that changes nothing reports '0 added, 0 updated, 7 already up to date, 2 kept because they have your own data attached' (the two hand-added shelf books) after every cycle (autosync runOnce and Sync now, twice). Dense: '… 517 kept because they have your own data attached', of which 295 are manual rows with no volumes, notes or tags. The phrase reads as if the pull found a conflict to protect; these rows were never AniList's (invariant 91).",
+   "rootCause": "js/core/mediadb.js:1422 — kept++ for rp.module 'books' when hasPhysical(v) || !identified (not hasLocalData); js/modules/mediasync.js:60 words every kept row as 'kept because they have your own data attached'; :166-176 shows it as the persistent fact.",
+   "evidence": "eval /Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/collection/t15g.js (Sample): s3.changed '0 added, 0 updated, 7 already up to date, 2 kept because they have your own data attached'; t21g.js (dense): status '… 517 kept because they have your own data attached …' with 369 non-AniList Books (stubbed syncList, network guard: 0 requests out)",
+   "fix": "Count mirror-exempt Books separately (bulkUpsert res.shelf = books outside AniList's reach) and word it 'your shelf untouched' or leave it out of the fact; keep 'kept because they have your own data attached' for rows that hasLocalData() protects.",
+   "effort": "S",
+   "devices": [
+    "mac",
+    "ipadl",
+    "ipad",
+    "iphone",
+    "split",
+    "slide"
+   ],
+   "accounts": [
+    "sample",
+    "dense"
+   ],
+   "phase1": "1A bk:collection#2 (339c1d69)",
+   "regressionOf": null,
+   "invariants": [
+    "91"
+   ]
+  },
+  {
+   "id": "CL-51",
+   "severity": "P3",
+   "category": "bug",
+   "title": "Editing a saved 'Where I watch it' link into anything that is not a full web address and pressing Save deletes the link and toasts 'Saved.'",
+   "detail": "Anime 10 holds https://www.crunchyroll.com/series/GXYZ. Open it, change the field to 'crunchyroll/series/x' (a dropped '.com') or 'https://crunchyroll .com/x' (a stray space) and press Save: the red hint 'That isn't a web address' shows, but Save is accepted, the toast says 'Saved.', and the stored watchUrl and watchLabel are now null — the old link is gone and the bad text too (reproduced twice, both inputs). A half-typed edit should block Save on that field (like the title's 'A title is needed.') or keep the previous link.",
+   "rootCause": "js/modules/watchlink.js:156 — paint() writes e.watchUrl = clean(raw) on every input, and clean() returns null for anything normalise() rejects, so the draft loses the old value as soon as the text is invalid; no vault save() checks the field.",
+   "evidence": "eval /Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/collection/t22.js (dense): [{typed:'crunchyroll/series/x', note:'That isn't a web address…', stored:null, toast:'Saved.'},{typed:'https://crunchyroll .com/x', stored:null, toast:'Saved.'}]",
+   "fix": "In watchLink.field keep e.watchUrl unchanged while raw is non-empty and invalid (only an empty field clears it), and expose a validity check that the shared editor's Save honours (focus the field and toast 'Check the link address') — one place, so all four vaults get it.",
+   "effort": "S",
+   "devices": [
+    "mac",
+    "ipadl",
+    "ipad",
+    "iphone",
+    "split",
+    "slide"
+   ],
+   "accounts": [
+    "dense"
+   ],
+   "phase1": "1C collection#1 (fb012db7)",
+   "regressionOf": null,
+   "invariants": [
+    "9"
+   ]
+  }
+ ],
+ "novRecheck": [
+  {
+   "id": "CL-45",
+   "verdict": "fixed",
+   "note": "a metadata-only pull (genres, cover) on Book 1001 left activityAt unchanged; 'recently updated' order follows activityAt"
+  },
+  {
+   "id": "CL-08",
+   "verdict": "fixed",
+   "note": "editor open on #/anime, history.back() → #/matrix with no editor left"
+  },
+  {
+   "id": "CL-09",
+   "verdict": "fixed",
+   "note": "Physical Vault lens: rail All 222 = 222 series"
+  },
+  {
+   "id": "CL-10",
+   "verdict": "fixed",
+   "note": "Hide amounts: no amounts on #/wishlist or #/mangaka (see CL-49 for the new purchase toast)"
+  },
+  {
+   "id": "CL-17",
+   "verdict": "fixed",
+   "note": "shrine.js:806-813 mergeOrder refills only the shown titles' slots (code; dialog not dragged)"
+  },
+  {
+   "id": "CL-24",
+   "verdict": "fixed",
+   "note": "+1 on the 6th row keeps index 5 after the save"
+  },
+  {
+   "id": "CL-25",
+   "verdict": "fixed",
+   "note": "medview.js:1314-1337 delete toast has Undo and restores Wishlist links (code; Carbon found it clean)"
+  },
+  {
+   "id": "CL-32",
+   "verdict": "fixed",
+   "note": "sync report says '7 already up to date' for matched-unchanged rows"
+  }
+ ]
+}
