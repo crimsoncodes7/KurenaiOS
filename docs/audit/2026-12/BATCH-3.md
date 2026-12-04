@@ -144,3 +144,38 @@ full gate (184/184) and is pushed. None is merged.
     entries) at mac and iphone.
   - A pair with only held rows left is not pushed, so ten or more held rows
     settle and write the receipt (smoke149 N).
+
+## 7. Released as `kos-qol-7` (4 Dec)
+
+Carbon's pre-deploy sign-off approved MG-61, MG-90 and Neon's
+`neon/mock-content-fixes-1`, and held CC-29 on three points. All three are
+patched on `fix/2026-12-CC-29` (`ac3b4cff`), each with a smoke202 J
+assertion that fails on the previous code:
+
+- A dropped twin that sits at its own short key (37 CS keys, e.g.
+  `e:compsci:4.5.4.4:4`) is stamped, never moved onto itself.
+- `applyAll` is two-phase: it lifts out every move's window answers and
+  eligible schedule, then writes them. The chain `4.5.4.3` :0 → :3 → :9
+  and the swap `4.6.1.3` :0 ↔ :1 each move one step.
+- Under Save-Data the plan never calls `KOS.lazy.need`, even for a topic
+  that is gone.
+
+The four branches were merged onto main with the conflict resolutions
+Carbon named. `content.js` keeps both `item.levels` and the hidden
+`_derived`. F201 keeps CC-29's `before` with Neon's `L6`/`L9`. smoke149
+keeps M and N. Also on main is the optional guard, `df7e2462`: the Notes
+draw an F201 levels card without point chips or a Total (smoke203 D).
+
+- **Gate:** 185/185 (smoke75 passed alone after a timeout under load).
+- **Boot:** 5,391,737 bytes (5.142 MB, under 5.15 MB; `kos-qol-6` was
+  5,370,588).
+- **Main:** `98fb4205`.
+- **Immutable:** https://9b79591a.kurenai-os.pages.dev.
+- **Fresh-origin headless check** on the immutable URL and production:
+  - sw `kos-qol-7`, no console errors;
+  - a lazy load of the CS, IT and Maths content gives 2,301 exam items, 17
+    of them F201 levels items;
+  - 4.3.6.1 no longer claims Dijkstra works on unweighted graphs.
+
+`fixed.json` closes CC-29, CM-31, MG-61, MG-90, CM-32, CM-34, CC-35, CC-30,
+CM-29 and CARBON-3-1. The ledger now holds 202 findings, 23 of them fixed.

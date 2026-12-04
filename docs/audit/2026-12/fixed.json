@@ -67,16 +67,16 @@
   "how": "Neon T2 d6227b56 + T8 fe819c69: a bare run draws no 'See your score →'; Enter / → press the run's own Next (smoke202 B, G)"
  },
  "MG-61": {
-  "status": "on-branch",
-  "on": "fix/2026-12-MG-61",
-  "release": "not merged",
-  "how": "d113bf5e + 4bf52b97: Replace only for a statement that covers the earlier import (danger-red Import button naming it); only entries inside the new statement's days go; the import records the statement's own days; Undo of the replacing import restores entries, marks, adoptions and the old record (media kv money.replaced.<batch>); smoke149 M, smoke161 E; invariant 5a. Awaits Carbon."
+  "status": "fixed",
+  "on": "98fb4205",
+  "release": "kos-qol-7",
+  "how": "fix/2026-12-MG-61 d113bf5e..bde47290: Replace only for a covering statement and only inside its days; the preview ignores the replaced batch and the same bank entries take over their old ones in place with category, note, tags and recurring link; Undo restores them; smoke149 M, smoke161 E"
  },
  "MG-90": {
-  "status": "on-branch",
-  "on": "fix/2026-12-MG-90",
-  "release": "not merged",
-  "how": "9c6672fc: consent repair money-mg90-double-import (KOS.repairs: checkpoint, hash approval, synced receipt), a card on Money › Imports; dry-run and run verified on the restored copy offline (194 removed, 199 kept); smoke149 N; invariant 1a. Runs on the user's account only when they press it after the deploy."
+  "status": "fixed",
+  "on": "98fb4205",
+  "release": "kos-qol-7",
+  "how": "fix/2026-12-MG-90 9c6672fc, 76296def: the consent repair for the statement imported twice, its card on Money's Overview and Transactions as well as Imports; held-only pairs not pushed, so it settles; smoke149 N"
  },
  "SY-38": {
   "status": "fixed",
@@ -103,15 +103,51 @@
   "how": "kos-qol-5: lazy-index.js runs below the content templates, stand-ins exist from the first moment (smoke142 A)"
  },
  "CC-29": {
-  "status": "on-branch",
-  "on": "fix/2026-12-CC-29",
-  "release": "not merged",
-  "how": "4085ea28: the 65 content files' derivation guard and loops pass over lazy-index stand-ins, so a lazy boot builds the eager boot's content (2,301 exam items, identical keys and notes; F201's level tables draw); automatic repeat repair exam-keys-full-layout moves exam answers given 16 Nov – fix (unstamped) from short key X to X + D; KOS.questions.answer stamps v: 2; smoke142 M, smoke202 I; invariants 168, 111c. 184/184. Awaits Carbon."
+  "status": "fixed",
+  "on": "98fb4205",
+  "release": "kos-qol-7",
+  "how": "fix/2026-12-CC-29 4085ea28, f29fcfad, ac3b4cff: every content file skips lazy-index's stand-ins, so a lazy boot derives all 2,301 exam items again (checked on the immutable deploy); the automatic repair exam-keys-full-layout moves window answers from the recorded layout, two-phase, a twin at its own key stamped, settling, no fetch under Save-Data; smoke142 M, smoke202 I-J"
  },
  "CM-31": {
-  "status": "on-branch",
-  "on": "fix/2026-12-CC-29",
-  "release": "not merged",
-  "how": "4085ea28: the 65 content files' derivation guard and loops pass over lazy-index stand-ins, so a lazy boot builds the eager boot's content (2,301 exam items, identical keys and notes; F201's level tables draw); automatic repeat repair exam-keys-full-layout moves exam answers given 16 Nov – fix (unstamped) from short key X to X + D; KOS.questions.answer stamps v: 2; smoke142 M, smoke202 I; invariants 168, 111c. 184/184. Awaits Carbon."
+  "status": "fixed",
+  "on": "98fb4205",
+  "release": "kos-qol-7",
+  "how": "the Maths half of CC-29: the same fix (fix/2026-12-CC-29); 593 Maths exam items back on a lazy boot; smoke142 M"
+ },
+ "CM-32": {
+  "status": "fixed",
+  "on": "98fb4205",
+  "release": "kos-qol-7",
+  "how": "neon/mock-content-fixes-1: maths:S5.2 B(200, 0.015) P(X >= 7) = 0.0324 > 0.025, do not reject; smoke203"
+ },
+ "CM-34": {
+  "status": "fixed",
+  "on": "98fb4205",
+  "release": "kos-qol-7",
+  "how": "neon/mock-content-fixes-1: maths:4.2, 4.5 and 9.2 key the right option, with whys; smoke203"
+ },
+ "CC-35": {
+  "status": "fixed",
+  "on": "98fb4205",
+  "release": "kos-qol-7",
+  "how": "neon/mock-content-fixes-1: compsci:4.3.6.1 Dijkstra on weighted graphs with non-negative weights, BFS for unweighted (AQA 2022 P1 Q04.1); smoke203"
+ },
+ "CC-30": {
+  "status": "fixed",
+  "on": "98fb4205",
+  "release": "kos-qol-7",
+  "how": "neon/mock-content-fixes-1: all 17 F201 six- and nine-mark items carry OCR levels and quiz-extra marks them by level; on main df7e2462 and in the merge 6de27b74: the Notes draw a levels card without point chips or a Total; smoke203 D"
+ },
+ "CM-29": {
+  "status": "fixed",
+  "on": "98fb4205",
+  "release": "kos-qol-7",
+  "how": "neon/mock-content-fixes-1: Markdown tables and lists in exam contexts drawn through KOS.content.rich() in quiz-extra, exampaperview and examdeep; smoke203"
+ },
+ "CARBON-3-1": {
+  "status": "fixed",
+  "on": "98fb4205",
+  "release": "kos-qol-7",
+  "how": "neon/mock-content-fixes-1 ba03377a: the Topic Quiz's afterLog redraw keeps the graded last question with See your score; the summary's Enter and the History view ignore quiz keys; smoke203"
  }
 }
