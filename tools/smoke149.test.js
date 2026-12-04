@@ -326,7 +326,11 @@ step("F · MG-05: an import is listed, filtered, undone exactly and replaced", a
   eq([now.length, now.filter((t) => t.batch === a.res.batch).length, now.filter((t) => t.batch === res.batch).length], [6, 0, 4], "exactly the old import's rows went");
   /* undo: exactly its rows and its record; the occurrence it paid is open again; the earlier import is untouched */
   eq(await cb((c) => M.undoBatch(res.batch, c)), 4, "four removed");
-  eq([(await all()).map((t) => t.payee).sort(), M.imports().map((r) => r.id), M.rule(ph.id).marks], [["Old Cafe", "Old Shop"], [first.res.batch], {}], "the earlier import stands, the phone bill is due again");
+  /* MG-61: undoing a REPLACING import brings back what it replaced — the
+     three entries left of the first file, its record and the phone bill it paid */
+  const back = await all();
+  eq([back.length, back.filter((t) => t.batch === a.res.batch).length, M.imports().map((r) => r.id).sort(), M.rule(ph.id).marks["2026-10-25"].s],
+    [5, 3, [a.res.batch, first.res.batch].sort(), "done"], "the replaced import is back, with the bill it paid");
   eq(await cb((c) => M.undoBatch("b-nothing", c)), 0, "undoing an import that is not there removes nothing");
 });
 
@@ -526,6 +530,116 @@ step("L · a statement row meets an entry you typed: \"Same as …\", and the Bo
   rows = await all();
   const b2 = rows.find((t) => t.payee === "Bobs Bike Shed" && t.src === "manual");
   eq([!!(b2.imp && b2.imp.k), b2.adopt || null], [false, null], "undone: the typed entry is as you typed it");
+});
+
+step("M · MG-61: Replace only for a file that covers the earlier one, only inside its days, and Undo brings it back", async () => {
+  await wipe();
+  const w = app.window, d = app.document;
+  const LONG = "Date,Description,Amount\n20/08/2026,AUG SHOP,-5.00\n15/09/2026,SEPT SHOP,-6.00\n03/10/2026,OCT SHOP,-4.00\n03/11/2026,NOV SHOP,-7.00\n25/11/2026,LATE SHOP,-8.00\n";
+  const SHORT = "Date,Description,Amount\n02/11/2026,BAKERY,-1.00\n03/11/2026,KIOSK,-2.00\n04/11/2026,NEWSAGENT,-3.00\n";
+  const COVER = "Date,Description,Amount\n19/08/2026,EARLY SHOP,-1.50\n10/10/2026,MID SHOP,-2.50\n30/11/2026,END SHOP,-3.50\n";
+  const a = await importFile(LONG);
+  eq([M.imports()[0].from, M.imports()[0].to, M.imports()[0].n], ["2026-08-20", "2026-11-25", 5], "the long statement on record");
+  /* a 3-day file inside it overlaps but does not cover it: no Replace on offer */
+  const sp = await preview(M.csv.parse(SHORT, "short.csv"));
+  eq(sp.overlaps.map((o) => [o.id, o.covers]), [[a.res.batch, false]], "it overlaps, and does not cover");
+  const cp = await preview(M.csv.parse(COVER, "cover.csv"));
+  eq(cp.overlaps.map((o) => [o.id, o.covers]), [[a.res.batch, true]], "a file over every day of it covers it");
+  assert(!("covers" in M.imports()[0]), "the record itself is not written to");
+  /* the dialog: a partial overlap says so with no Replace; a covering one offers it, and the Import button turns red */
+  K.show("money", "transactions");
+  await app.settle();
+  async function choose(name, data) {
+    K.moneyUI.importDialog();
+    await app.settle();
+    const input = d.querySelector('[data-ui~="money.import-dialog"] input[type="file"]');
+    Object.defineProperty(input, "files", { configurable: true, value: [new w.File([data], name)] });
+    input.dispatchEvent(new w.Event("change"));
+    for (let i = 0; i < 40 && !d.querySelector('[data-ui="money.import-preview"]'); i++) await app.settle();
+    d.querySelector('[data-ui="money.import-preview"]').click();
+    for (let i = 0; i < 40 && !d.querySelector('[data-ui="money.import-go"]'); i++) await app.settle();
+    return d.querySelector('[data-ui~="money.import-dialog"]');
+  }
+  let dlg = await choose("short.csv", SHORT);
+  assert(dlg.querySelector('[data-ui~="money.import-overlap"]') && !dlg.querySelector('[data-ui="money.import-replace-offer"]'), "a partial overlap is named, with no Replace");
+  assert(/nothing of it is replaced/.test(dlg.textContent), "and it says nothing is replaced");
+  K.ui.closeDialogs(); await app.settle();
+  dlg = await choose("cover.csv", COVER);
+  const offer = dlg.querySelector('[data-ui="money.import-replace-offer"]');
+  assert(offer && /Covers every day of typed\.csv/.test(dlg.textContent), "a covering file offers Replace");
+  offer.click(); await app.settle();
+  const go = dlg.querySelector('[data-ui="money.import-go"]');
+  assert(/and replace typed\.csv/.test(go.textContent) && go.classList.contains("k-btn--danger"), "Import names what it replaces, in red");
+  assert(/5 entries removed/.test(dlg.querySelector('[data-ui~="money.import-replacing"]').textContent), "and how many go");
+  K.ui.closeDialogs(); await app.settle();
+  eq((await all()).length, 5, "closing the dialog changed nothing");
+  /* Imports › Replace… with the SHORT file: only the earlier entries inside its days go */
+  let res = await cb((c) => M.csv.import(sp.rows, { file: "short.csv", format: "csv", replaces: a.res.batch, from: sp.from, to: sp.to }, c));
+  let now = await all();
+  eq([res.added, res.replaced, now.length, now.filter((t) => t.batch === a.res.batch).map((t) => t.payee).sort()],
+    [3, 1, 7, ["Aug Shop", "Late Shop", "Oct Shop", "Sept Shop"]], "only the 3 Nov entry went; August to October and the 25th stay");
+  const kept = M.imports().find((r) => r.id === a.res.batch);
+  eq([kept.n, kept.from, kept.to], [4, "2026-08-20", "2026-11-25"], "the earlier record counts what is left");
+  eq([M.imports().find((r) => r.id === res.batch).from, M.imports().find((r) => r.id === res.batch).to], ["2026-11-02", "2026-11-04"], "the new record holds its statement's own days");
+  eq(await cb((c) => M.undoBatch(res.batch, c)), 3, "Undo removes the short file's three");
+  now = await all();
+  eq([now.length, now.filter((t) => t.batch === a.res.batch).length, M.imports().find((r) => r.id === a.res.batch).n], [5, 5, 5], "and puts the Nov entry and the record back");
+  eq(await cb((c) => K.mediadb.getKV("money.replaced." + res.batch, c)), null, "what it kept is let go");
+  /* a covering file replaces all of it; Undo brings all of it back */
+  res = await cb((c) => M.csv.import(cp.rows, { file: "cover.csv", format: "csv", replaces: a.res.batch, from: cp.from, to: cp.to }, c));
+  now = await all();
+  eq([res.replaced, now.length, now.filter((t) => t.batch === a.res.batch).length, M.imports().map((r) => r.id)], [5, 3, 0, [res.batch]], "all five go, and the earlier record");
+  eq(await cb((c) => M.undoBatch(res.batch, c)), 3, "Undo removes the new three");
+  now = await all();
+  eq([now.length, now.map((t) => t.payee).sort(), M.imports().map((r) => [r.id, r.n, r.from, r.to])],
+    [5, ["Aug Shop", "Late Shop", "Nov Shop", "Oct Shop", "Sept Shop"], [[a.res.batch, 5, "2026-08-20", "2026-11-25"]]], "every earlier entry and its record are back");
+
+  /* (Carbon, HOLD) the covering file holds the SAME bank entries: with
+     Replace on, the preview reads them against what stays (ignoreBatch), so
+     none is "already here", and each takes over its old entry in place — the
+     same id, your category, note and tags, its recurring link — instead of
+     the replace deleting them all and the import skipping them all */
+  await wipe();
+  const g = google();
+  const mid = await importFile("midata-comma.csv");
+  let tx = await all();
+  const heron = tx.find((t) => /Heron/i.test(t.payee)), gone = tx.find((t) => t.minor === 159);
+  eq(gone.syncId, "r:" + g.id + ":2026-10-27", "the Google row pays its occurrence");
+  await cb((c) => M.updateTx(heron.syncId, { note: "kept note", cat: "fun", tags: ["mine"] }, c));
+  const HEAD = "Date,Type,Merchant/Description,Debit/Credit,Balance\n";
+  const MID = fs.readFileSync(path.join(FIX, "midata-comma.csv"), "utf8").split("\n").slice(1, 5).join("\n") + "\n";
+  const FULL = HEAD + "30/10/2026,DEB,BUS FARE,-£1.80,£118.30\n" + MID + "24/10/2026,DEB,CORNER SHOP,-£2.20,-£1,099.42\n";
+  const fp = M.csv.parse(FULL, "oct-full.csv");
+  const plain = await preview(fp);
+  eq([plain.duplicates, plain.overlaps.map((o) => [o.id, o.covers])], [4, [[mid.res.batch, true]]], "without Replace its four are already here, and it covers the old import");
+  const rp = await preview(fp, null, { ignoreBatch: mid.res.batch });
+  eq([rp.duplicates, rp.rows.filter((r) => r.keep).length, rp.replacing], [0, 4, { batch: mid.res.batch, n: 4, kept: 4 }], "with Replace on none is already here: four take over their entries");
+  const hr = rp.rows.find((r) => r.keep === heron.syncId);
+  eq([hr.cat, hr.catFrom], ["fun", "kept"], "the preview shows the category you set");
+  let res2 = await cb((c) => M.csv.import(rp.rows, { file: "oct-full.csv", format: "csv", replaces: mid.res.batch, from: rp.from, to: rp.to }, c));
+  tx = await all();
+  const h2 = tx.find((t) => t.syncId === heron.syncId), g2 = tx.find((t) => t.syncId === gone.syncId);
+  eq([res2.added, res2.replaced, res2.kept, tx.length, M.imports().map((r) => r.file)], [6, 4, 4, 6, ["oct-full.csv"]], "six entries, the four old ones replaced in place");
+  eq([h2.note, h2.cat, h2.tags, h2.batch, h2.imp.stmt === rp.statement], ["kept note", "fun", ["mine"], res2.batch, true], "your note, category and tags carried over, under the new import");
+  eq([g2.rule, M.rule(g.id).marks["2026-10-27"].s, M.rule(g.id).marks["2026-10-27"].tx], [{ id: g.id, date: "2026-10-27" }, "done", gone.syncId], "the recurring link and its occurrence stay");
+  eq(await cb((c) => M.undoBatch(res2.batch, c)), 6, "Undo removes the six");
+  tx = await all();
+  eq([tx.length, tx.find((t) => t.syncId === heron.syncId).note, tx.find((t) => t.syncId === heron.syncId).batch, M.imports().map((r) => r.file),
+    M.rule(g.id).marks["2026-10-27"].tx], [4, "kept note", mid.res.batch, ["midata-comma.csv"], gone.syncId], "and brings back the four as they were, the occurrence still paid");
+  /* the bank words the payment differently this time: no identity to take
+     over, so the occurrence the old entry paid is open again for the new row */
+  const RE = HEAD + MID.replace("GOOGLE *Google One, ON 27-10-2026", "GOOGLE ONE SUBSCRIPTION") + "24/10/2026,DEB,CORNER SHOP,-£2.20,-£1,099.42\n";
+  const rp2 = await preview(M.csv.parse(RE, "oct-re.csv"), null, { ignoreBatch: mid.res.batch });
+  const gr = rp2.rows.find((r) => r.minor === 159);
+  eq([gr.keep || null, gr.duplicate, gr.match && gr.match.state], [null, false, "open"], "the reworded row pays the occurrence again");
+  res2 = await cb((c) => M.csv.import(rp2.rows, { file: "oct-re.csv", format: "csv", replaces: mid.res.batch, from: rp2.from, to: rp2.to }, c));
+  tx = await all();
+  eq([tx.length, tx.filter((t) => t.minor === 159).map((t) => [t.syncId, t.batch]), M.rule(g.id).marks["2026-10-27"].tx], [5, [[gone.syncId, res2.batch]], gone.syncId],
+    "one £1.59, the occurrence's own entry, now the new import's");
+  eq(await cb((c) => M.undoBatch(res2.batch, c)), 5, "Undo removes the five");
+  tx = await all();
+  eq([tx.length, tx.filter((t) => t.minor === 159).map((t) => [t.syncId, t.batch, t.bank.text]), M.rule(g.id).marks["2026-10-27"].tx],
+    [4, [[gone.syncId, mid.res.batch, "GOOGLE *Google One, ON 27-10-2026"]], gone.syncId], "and the old entry is back as it was, its occurrence paid");
 });
 
 step("K · no Governor traffic, no session, no request, no error", async () => {
