@@ -642,6 +642,83 @@ step("M · MG-61: Replace only for a file that covers the earlier one, only insi
     [4, [[gone.syncId, mid.res.batch, "GOOGLE *Google One, ON 27-10-2026"]], gone.syncId], "and the old entry is back as it was, its occurrence paid");
 });
 
+step("N · MG-90: a statement imported twice before W4 is found, previewed and removed only with approval", async () => {
+  await wipe();
+  const R = K.moneyRepair, ID = R.ID;
+  assert(R && K.repairs, "the repair is registered with page-money");
+  const t0 = Date.parse("2026-10-31T15:45:00Z"), t1 = t0 + 60000;
+  const day = (i) => "2026-0" + (5 + (i % 5)) + "-" + String(1 + i).padStart(2, "0");
+  const A = [], B = [], D = [];
+  for (let i = 0; i < 12; i++) {
+    const kind = i % 4 === 0 ? "in" : "out", minor = 100 + i * 7;
+    A.push({ syncId: "ta" + i, date: day(i), minor, kind, cat: kind === "in" ? "other-in" : "other", payee: "", note: "BANK TEXT " + i, src: "csv", batch: "b-first", createdAt: t0, updatedAt: t0 });
+    B.push({ syncId: "tb" + i, date: day(i), minor, kind, cat: kind === "in" ? "other-in" : "other", payee: "Shop " + i, src: "csv", batch: "b-second", createdAt: t1, updatedAt: t1 });
+    D.push({ syncId: "td" + i, date: day(i), minor: 9000 + i, kind: "out", cat: "other", payee: "Elsewhere", src: "csv", batch: "b-other", createdAt: t0, updatedAt: t0 });
+  }
+  /* the second import holds one more (a same-day payment the first collapsed) */
+  B.push({ syncId: "tb12", date: day(3), minor: A[3].minor, kind: A[3].kind, cat: "other", payee: "Shop 3", src: "csv", batch: "b-second", createdAt: t1, updatedAt: t1 });
+  /* a first-import row you categorised later; and one a recurring payment's Confirm points at */
+  A[5].cat = "food"; A[5].updatedAt = t0 + 86400000;
+  const ph = phone();
+  A[7].rule = { id: ph.id, date: A[7].date };
+  await cb((c) => M.importAll({ tx: A.concat(B, D), del: [] }, c));
+  /* (Carbon, HOLD) an account from before W4 has no import record, so no
+     Entries | Imports switch: the card is at the top of Overview and
+     Transactions too */
+  eq(M.imports().length, 0, "no import on record");
+  const findCard = async () => { for (let i = 0; i < 40 && !app.document.querySelector('[data-ui="money.repair-mg90"]'); i++) await app.settle(); return app.document.querySelector('[data-ui="money.repair-mg90"]'); };
+  K.show("money"); await app.settle();
+  let top = await findCard();
+  assert(top && top.parentNode.matches('[data-ui="money.page"]') && top.parentNode.firstElementChild === top, "Overview opens with the repair card");
+  K.show("money", "transactions"); await app.settle();
+  top = await findCard();
+  assert(top && top.parentNode.firstElementChild === top && !app.document.querySelector('[data-ui~="money.tx-toolbar"] .k-mn-modes'), "Transactions too, with no Imports switch to find it under");
+  eq(app.document.querySelectorAll('[data-ui="money.repair-mg90"]').length, 1, "once");
+  /* the card on Transactions › Imports */
+  K.show("money", "imports"); await app.settle();
+  for (let i = 0; i < 40 && !app.document.querySelector('[data-ui="money.repair-mg90"]'); i++) await app.settle();
+  const cardEl = app.document.querySelector('[data-ui="money.repair-mg90"]');
+  assert(cardEl && /11 entries were imported a second time/.test(cardEl.textContent), "Imports shows the repair, with its count: " + (cardEl ? cardEl.textContent : "none"));
+  const pv = await K.repairs.preview(ID);
+  eq([pv.needed, pv.summary.remove, pv.summary.held, pv.summary.carried, pv.summary.groups.map((g) => [g.batch, g.keep, g.kept])],
+    [true, 11, 1, 1, [["b-first", "b-second", 13]]], "the copy is the first import; one row stays (Confirm points at it); one category moves");
+  eq((await all()).length, 37, "the preview changed nothing");
+  const no = await K.repairs.run(ID, { approved: "not-the-hash" });
+  assert(!no.ok && (await all()).length === 37, "without the approved preview nothing changes");
+  const r = await K.repairs.run(ID, { approved: pv.hash });
+  assert(r.ok && r.checkpoint, "it ran after a verified checkpoint");
+  const left = await all();
+  eq([left.length, left.filter((t) => t.batch === "b-first").map((t) => t.syncId), left.filter((t) => t.batch === "b-second").length, left.filter((t) => t.batch === "b-other").length],
+    [26, ["ta7"], 13, 12], "the first import's copies went; the linked one, the second import and the unrelated one stay");
+  eq(left.find((t) => t.syncId === "tb5").cat, "food", "the category you gave the copy is on its twin");
+  eq((await K.repairs.preview(ID)).needed, false, "nothing left to do");
+  assert(K.store.state.repairs[ID], "a synced receipt, so no other device runs it");
+  eq((await cb((c) => M.exportAll(c))).del.length, 11, "each removal is a tombstone, so sync carries it");
+  K.show("money", "imports"); await app.settle(); await app.settle();
+  assert(!app.document.querySelector('[data-ui="money.repair-mg90"]'), "and the card is gone");
+  K.show("money"); await app.settle(); await app.settle();
+  assert(!app.document.querySelector('[data-ui="money.repair-mg90"]'), "from Overview too");
+
+  /* (Carbon, HOLD) a copy whose rows a Confirm holds, ten or more of them:
+     after the run only held rows are left, which is nothing to do — it
+     settles and records its receipt instead of reading "0 entries" */
+  await wipe();
+  delete K.store.state.repairs[ID];
+  const ph2 = phone(), H = [], J = [];
+  for (let i = 0; i < 14; i++) {
+    const minor = 300 + i * 11;
+    H.push({ syncId: "th" + i, date: day(i), minor, kind: "out", cat: "other", payee: "", src: "csv", batch: "b-held", createdAt: t0, updatedAt: t0 });
+    J.push({ syncId: "tj" + i, date: day(i), minor, kind: "out", cat: "other", payee: "Shop " + i, src: "csv", batch: "b-twin", createdAt: t1, updatedAt: t1 });
+    if (i < 11) H[i].rule = { id: ph2.id, date: H[i].date };
+  }
+  await cb((c) => M.importAll({ tx: H.concat(J), del: [] }, c));
+  const pv2 = await K.repairs.preview(ID);
+  eq([pv2.needed, pv2.summary.remove, pv2.summary.held], [true, 3, 11], "three to remove, eleven held");
+  const r2 = await K.repairs.run(ID, { approved: pv2.hash });
+  assert(r2.ok, "it ran and settled: " + (r2.reason || ""));
+  eq([(await all()).length, (await K.repairs.preview(ID)).needed, !!K.store.state.repairs[ID]], [25, false, true], "the held eleven stay, nothing is left to do, and the receipt is written");
+});
+
 step("K · no Governor traffic, no session, no request, no error", async () => {
   const g = K.store.state.governor;
   eq(JSON.stringify({ xp: g.xp, gold: g.gold, hp: g.hp }), gov0, "Governor untouched");

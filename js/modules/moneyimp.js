@@ -474,6 +474,8 @@
   /* ================= 39d · Transactions › Imports ================= */
   function importsView(host, side) {
     var p = P(), list = M.imports();
+    /* MG-90: a statement imported twice before imports kept a record */
+    if (KOS.moneyRepair && side) KOS.moneyRepair.card(side);
     var holder = p.card([p.head("Imports", list.length ? plural(list.length, "file") : null, null)], "k-mn-imports", "money.imports");
     host.appendChild(holder);
     if (!list.length) {
