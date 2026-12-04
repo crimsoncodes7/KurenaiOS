@@ -16,7 +16,7 @@ the service-worker version). Git holds the rest.
   `kos_reports` migration `20261012000001` is applied; so is `kos_money`
   (`20261019000001`, 19 October 2026), live since the Money and Goals release.
 - Latest release: sw `kos-qol-7` (4 December 2026, four branches merged
-  into main; immutable IMMUTABLE_URL): the December audit's Batch 3 fixes,
+  into main; immutable https://9b79591a.kurenai-os.pages.dev): the December audit's Batch 3 fixes,
   each signed off by Gemini 4 Carbon. CC-29 / CM-31 (P0): since
   `kos-integrity-12` a real (lazy) boot never derived the worked cards'
   exam items (1,286 of 2,301 missing, every F201 leaf among them); the
