@@ -1,0 +1,349 @@
+{
+ "area": "creatives",
+ "summary": "Creatives on kos-qol-7 (dense account built with 134 pieces, drafts, a paid project; Sample and Empty have no Creatives data, so Empty covers the empty states). Pay holds to invariant 154 to the unit: a study's first pass 8 XP + 1 gold once (double tap, Not yet and re-pass pay nothing), a drill batch 6 XP once a day and only when a control moved (CR-32 fixed), a project 150 XP / 40 gold / +10 HP once with work attached, bare 'Mark done' and undo/redo pay nothing. Critique: 'What is sent' lists piece, brief, unit, bar, instruction and names what is not sent; Cancel is first and focused; never sent. Phase 1: pagehide/leave flush (creatives#6), Practice Log filters + 60-row batches + thumbnails (#1/#2/#8), deep link once (CR-01), empty-state actions (#3), strip and gear highlight (#7), project links (#4), References Previous/seed (#11), Sketchbook brief (#12) and the page-creatives lazy split (cold routes and Save-Data) all work. Carbon leads: CARBON-4-pre-4 confirmed with a correction (no permanent loss in its item 1; P2 suggested); CARBON-4-pre-5 confirmed (its study-less half is latent). New: 0 P0, 0 P1, 4 P2, 4 P3 — a sketch thrown off the page by leaving or a redraw (CR-45), the Portfolio Undo re-promoting today (CR-43), a 'Not yet' still shown as 'check to do' on the Daily Creative and study card (CR-47), the phone Practice Log rows (CR-40), and focus/duplicate-button polish. 14 lessons sampled across Art, Design and Writing: notes, cards, checks and beginner outputs are correct.",
+ "coverage": {
+  "accounts": [
+   "dense (mine, seeded + Creatives data made through KOS.creatives' own calls)",
+   "empty",
+   "sample (no Creatives data: same as empty for this area)"
+  ],
+  "sizes": [
+   "mac",
+   "ipadl",
+   "ipad",
+   "iphone",
+   "split",
+   "slide"
+  ],
+  "routes": [
+   "#/subject/creatives (desk; phone tier hides log link, Continue, path, units per inv 156)",
+   "#/creatives/tracks",
+   "#/creatives/write",
+   "#/creatives/write/<id>",
+   "#/creatives/log",
+   "#/creatives/log/<id> (deep link, index 100)",
+   "#/creatives/portfolio",
+   "#/creatives/project/A1, A2",
+   "#/creatives/check/<art>, <writing>",
+   "#/creatives/sketch/A1.1.a, A1.1.b, A1.2.b",
+   "#/creatives/drills (+ kerning, grid)",
+   "#/creatives/refs",
+   "#/creatives/add/W1.1.a",
+   "#/creatives/settings",
+   "#/ref/creatives/A1.1, W1.1, A2.1 (Notes, Micro-studies)"
+  ],
+  "sixSizes": "every route above at all six sizes on dense; write, log, portfolio, drills, refs, settings, desk, tracks at all six on empty",
+  "flows": [
+   "Writing study end to end: Start -> type -> Save -> check -> pass (+8 XP +1 gold) -> double tap -> Change to Not yet -> re-pass (0)",
+   "CR-10: untouched setup refused",
+   "Restore this version + Undo: in place, after KOS.rerender, after leaving, after leaving and returning, typing between",
+   "Keep this version",
+   "pagehide, leave and rerender flush of text and title",
+   "Practice Log: 60 + Show 60 more, thumbnails, track and check filters, filter over rerender and over navigation, deep link to a piece past the first batch, dialog count over rerender, close drops the id, Escape returns focus, delete confirm focuses Cancel",
+   "Portfolio: promote, take out, Undo (timestamp)",
+   "Project A1: attach three works, pay once, ✓ work saved link, Undo + re-mark, ‹ Art 1 lessons; A2: three bare Mark done",
+   "Drills: untouched batch, worked batch, second worked batch",
+   "Sketchbook: draw (CDP mouse), save -> check with picture; leave and Back; KOS.rerender",
+   "Critique: What is sent dialog opened and cancelled (no Send)",
+   "References: Next, Next, Previous, rerender, seed typed, 0 and 3.7, nav away and back",
+   "Daily Creative: exam pause, rest days off, after a Not yet",
+   "Search: Portfolio piece and draft found (CR-37)",
+   "Theory card rated -> fourth check (CR-25)",
+   "Cold reload onto 9 routes (lazy page-creatives); Save-Data reload (no warm, each route loads on use)"
+  ],
+  "content": "14 lessons read in full (notes, theory cards, check rows, beginner output): A2.1, A2.3, A3.1, A3.2, A3.3, D1.1, D1.3, D2.1, D2.2, D2.3, W1.2, W2.1, W2.3, W3.2; drills' pass rules checked against the notes (palette 4.5:1 / 3:1, measure 45–75 and 1.35–1.7)",
+  "carbonLeads": {
+   "CARBON-4-pre-4": "CONFIRMED, with a correction. All three reproduced twice in the harness (mac, ipad): (1) after KOS.rerender — and also after leaving and coming back — Undo writes the detached doc to IndexedDB and the screen keeps the restored text; the next keystroke saves over the undo. Undo after leaving WITHOUT coming back works. Correction: nothing is destroyed for good — the pre-restore text is always kept as a version (pushed as v(n) by the restore, or already the last version), so Restore can bring it back. (2) Real loss: text typed after Restore and before Undo (8 s toast) is overwritten with no version kept (reproduced: newTextKept false). (3) Focus drops to BODY. Root cause crwrite.js:203-225 confirmed. Severity: P2 suggested (a broken Undo; loss bounded to seconds of typing inside the toast's 8 s), lead to decide. Built on it: CR-41 (Keep this version drops focus too).",
+   "CARBON-4-pre-5": "CONFIRMED. A 'Not yet' rep shows 'Check to do' and stays in the filter even after another rep passed the study (reproduced mac twice). The study-less half reproduces only with a record no current flow creates (every addWork caller sets lesson and study together or neither: crwrite.js:166, crsketch.js:69, crdrills.js:95 with ctx validated at :39, creatives.js:780), so it is latent (a study removed from content, an older record). Root cause creatives.js:544,553-554 confirmed. Built on it: CR-47 (Daily Creative and the lesson's study card treat a Not yet as a check still to do), CR-40 (the pill squeezes phone rows)."
+  },
+  "notCovered": [
+   "Kurenai's critique reply path (never sent, by the rules)",
+   "the copy account (slot 7) — the lead's copy pass",
+   "real iPad Pencil input (strokes simulated with CDP mouse)",
+   "Editing track (no released lessons)",
+   "Add your work with a real file chooser (link path only via code reading; CR-19/CR-36 open in Phase 3)"
+  ]
+ },
+ "findings": [
+  {
+   "id": "CR-40",
+   "severity": "P2",
+   "category": "layout",
+   "title": "Practice Log on iPhone and Slide Over: the new 'Check to do' pill (plus 'In Portfolio') squeezes a row's title to 0-26 px, one word per line",
+   "detail": "#/creatives/log, dense account with 133 pieces. Each row is thumb + title column + status chip(s) + Open in one flex line. Since creatives#8 every unchecked or 'Not yet' row carries a 'Check to do' chip, and a promoted one also 'In Portfolio'. Measured title column (.k-cr-work-t) width: Slide Over 375 px: 73-88 px with one chip, 0 px with two chips (row 190 px tall, 'Seed 125 A2.3·b' and its meta stacked a word per line); iPhone 402 px: 100-115 px with one chip, 26 px with two (row 154 px). Split View 590 px: 214-303 px, fine. A real title ('A1.1·a Twenty ghosted lines · Momentum') wraps to 5-8 lines. Reproduced twice (eval and screenshot).",
+   "rootCause": "css/views/creatives.css:144,147 — .k-cr-work is a single non-wrapping flex row and .k-cr-work-t has flex:1; min-inline-size:0, so the fixed-width chips and the Open button take the line first; js/modules/creatives.js:553-555 add up to two chips per row with no compact form at the phone tier.",
+   "evidence": "/Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/creatives/log-slide-dense-twochips.png; /Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/creatives/sheet-log-dense.png; eval .k-cr-work-t widths: slide [183,73,88,88,73,0,...], iphone [210,100,115,115,100,26,...], split [398,288,303,...]",
+   "fix": "At the 560/700 tier let .k-cr-work wrap (chips to a second line under the title, flex-basis 100%) or fold the chips into the meta line as text; keep the title column at least ~60% of the row.",
+   "effort": "S",
+   "devices": [
+    "iphone",
+    "slide"
+   ],
+   "accounts": [
+    "dense"
+   ],
+   "phase1": "creatives#8 (cd13b992, dc15c552)",
+   "regressionOf": null,
+   "invariants": [
+    "47",
+    "50"
+   ]
+  },
+  {
+   "id": "CR-41",
+   "severity": "P3",
+   "category": "a11y",
+   "title": "Writing Desk 'Keep this version' drops keyboard focus to the page body (same repaint as CARBON-4-pre-4's Restore)",
+   "detail": "#/creatives/write/<id>: focus 'Keep this version' ([data-ui~='cr.version-save']) and press it with a changed draft. The Versions card repaints (box.innerHTML = '') and the focused button is destroyed: document.activeElement is BODY (mac and ipad, twice). A keyboard or Switch Control user lands at the top of the document after every kept version. CARBON-4-pre-4 reported the same for 'Restore this version' only; this is the older, more used button. Possible duplicate of CARBON-4-pre-4 (item 3) — same root cause, different control.",
+   "rootCause": "js/modules/crwrite.js:204-208 — paint() empties the card and rebuilds every button, and the Keep handler calls paint() without restoring focus.",
+   "evidence": "/Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/creatives/rp4b.js (keepFocus: 'BODY|' on mac and ipad)",
+   "fix": "After paint(), focus the new [data-ui~='cr.version-save'] (or the new version's row) — one helper shared with Restore's fix.",
+   "effort": "S",
+   "devices": [
+    "mac",
+    "ipadl",
+    "ipad",
+    "iphone",
+    "split",
+    "slide"
+   ],
+   "accounts": [
+    "dense"
+   ],
+   "phase1": null,
+   "regressionOf": null,
+   "invariants": [
+    "66"
+   ]
+  },
+  {
+   "id": "CR-42",
+   "severity": "P3",
+   "category": "ui",
+   "title": "Empty Writing Desk shows two identical 'New draft' primary buttons a few pixels apart",
+   "detail": "#/creatives/write on any account with no drafts: the Drafts card head has a primary 'New draft' (cr.draft-new) and creatives#3 added a second primary 'New draft' (cr.draft-empty-new) in the empty state right under it. On iPad and Mac they sit stacked in the same right column 47 px apart; on phones one is right, one left. Two equal primaries doing the same thing; the empty state's action duplicates the head's.",
+   "rootCause": "js/modules/crwrite.js:72-75 and 83-85 — the head's button is always drawn and the empty state adds its own copy.",
+   "evidence": "/Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/creatives/sheet-write-empty.png; /Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/creatives/write-ipad-empty.png; /Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/creatives/write-mac-empty.png",
+   "fix": "When there are no drafts, draw only the empty state's button (or keep the head's and drop the empty state's action).",
+   "effort": "S",
+   "devices": [
+    "mac",
+    "ipadl",
+    "ipad",
+    "iphone",
+    "split",
+    "slide"
+   ],
+   "accounts": [
+    "empty",
+    "dense"
+   ],
+   "phase1": "creatives#3 (7fdcd926)",
+   "regressionOf": null,
+   "invariants": [
+    "50"
+   ]
+  },
+  {
+   "id": "CR-43",
+   "severity": "P2",
+   "category": "data",
+   "title": "Portfolio 'Taken out' Undo re-promotes the piece today: its promotion date, Portfolio order and the report's 'promoted' count change",
+   "detail": "Open a promoted piece (promoted 40 days ago), 'Take out of Portfolio', then the toast's Undo. The piece is back, but w.portfolio is now Date.now(): it jumps from last to first in the Portfolio (index 5 -> 0), its card says today's date, and the current week's/month's report tally counts it as promoted in this period (report.js:695 inP(w.portfolio)) and lists it in promotedIds for this month. An Undo should leave everything as it was. Reproduced twice (mac, ipad).",
+   "rootCause": "js/modules/creatives.js:577-579 — the Undo calls CR().promote(wid, true), and js/core/creatives.js:153-158 promote() stamps portfolio = Date.now(); the original timestamp is not kept.",
+   "evidence": "/Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/creatives/tools/undo-port.js -> {oldDays:40, afterDays:0, idxBefore:5, idxAfter:0}; js/core/report.js:695",
+   "fix": "Capture w.portfolio before taking out and restore it on Undo (promote(id, on, at) or a restorePortfolio(id, at) in KOS.creatives).",
+   "effort": "S",
+   "devices": [
+    "mac",
+    "ipadl",
+    "ipad",
+    "iphone",
+    "split",
+    "slide"
+   ],
+   "accounts": [
+    "dense"
+   ],
+   "phase1": "creatives#9 (75771307)",
+   "regressionOf": null,
+   "invariants": [
+    "156",
+    "102"
+   ]
+  },
+  {
+   "id": "CR-44",
+   "severity": "P3",
+   "category": "layout",
+   "title": "Project page on iPhone and Slide Over: each milestone's text gets a 68-95 px column beside 'Add your work' and 'Mark done'",
+   "detail": "#/creatives/project/A1 (dense): every milestone row lays its title, 'Add your work' and 'Mark done' on one line. Measured .k-cr-ms-t width: Slide Over 68 px (rows 102-123 px tall), iPhone 95 px (82-102 px); Split View 283 px is fine. 'The three objects placed with light ellipses and lines' reads one or two words per line.",
+   "rootCause": "css/views/creatives.css (.k-cr-milestones li is one flex row with no phone-tier wrap); js/modules/creatives.js:731-743 puts two buttons on every undone row.",
+   "evidence": "/Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/creatives/sheet-project-dense.png; /Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/creatives/project-slide-dense.png; eval widths iphone [95,95,95] slide [68,68,68] split [283,283,283]",
+   "fix": "At the 560 tier let the row wrap so the buttons sit under the milestone text (flex-wrap, text flex-basis 100%).",
+   "effort": "S",
+   "devices": [
+    "iphone",
+    "slide"
+   ],
+   "accounts": [
+    "dense"
+   ],
+   "phase1": null,
+   "regressionOf": null,
+   "invariants": [
+    "47"
+   ]
+  },
+  {
+   "id": "CR-45",
+   "severity": "P2",
+   "category": "bug",
+   "title": "Sketchbook: leaving a sketch (Back to the lesson, Back) or any redraw throws the drawing off the page; it can no longer be saved to the Practice Log",
+   "detail": "#/creatives/sketch/A1.1.b on iPad landscape and Mac: draw a stroke (Save to Practice Log enables, Momentum locks). Go to the lesson ('Back to the lesson' or #/ref/creatives/A1.1) and come back with Back: the page is blank, 'Save to Practice Log' is disabled again, Momentum is unlocked again, and the drawing survives only under the pad's 'Earlier answers · 1' menu, read-only — there is no way to save it as the study's work. The same happens on an explicit KOS.rerender() (twice: mac and ipadl). The lesson's steps live on the lesson page, so going to look at them mid-drawing is a natural move; the timer also restarts from full.",
+   "rootCause": "js/modules/crsketch.js:57-63 mounts the pad without opts.resume, and js/core/inkpad.js:86 makes a NEW doc key (prefix:uid:q) on every mount, so each render starts a fresh page; the earlier page is not offered back (the answer() path's 'Continue your answer' offer, inkpad.js:170-185, is not used here).",
+   "evidence": "/Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/creatives/sketch-ipadl-dense-afterback.png; eval before {saveEnabled:true, momDis:true} -> after Back {saveEnabled:false, momDisabled:false, foot:'Earlier answers · 1'}; after KOS.rerender() {saveEnabled:false, foot:'Earlier answers · 1'}; tools: /Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/creatives/tools/draw.mjs",
+   "fix": "Resume the newest unsaved sketch page of this study (the item 'sketch:<lesson>.<study>' not yet saved as a work) with opts.resume, as KOS.inkPad.answer offers 'Continue', and keep Momentum locked when it has ink.",
+   "effort": "M",
+   "devices": [
+    "mac",
+    "ipadl",
+    "ipad",
+    "iphone",
+    "split",
+    "slide"
+   ],
+   "accounts": [
+    "dense"
+   ],
+   "phase1": null,
+   "regressionOf": null,
+   "invariants": [
+    "132",
+    "156",
+    "166"
+   ]
+  },
+  {
+   "id": "CR-46",
+   "severity": "P3",
+   "category": "a11y",
+   "title": "Practice Log 'Show 60 more' removes itself on press and drops focus to the page",
+   "detail": "#/creatives/log with 133 pieces: focus 'Show 60 more · 60 of 133 shown' (cr.log-more) and press it. The button is removed and re-added after the new rows; document.activeElement becomes MAIN (mac) / BODY (ipad). A keyboard user must tab from the top through 60 rows again to reach the new ones. Reproduced twice.",
+   "rootCause": "js/modules/creatives.js:677-684 — more() removes the old button (old.remove()) and appends a new one, never moving focus to the first new row or the new button.",
+   "evidence": "/Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/creatives/tools/log1.js (focus1: 'MAIN||Creatives Practice Log…'); ipad eval 'BODY||'",
+   "fix": "After appending, focus the first newly shown row's Open button (or the new 'Show more' button).",
+   "effort": "S",
+   "devices": [
+    "mac",
+    "ipadl",
+    "ipad",
+    "iphone",
+    "split",
+    "slide"
+   ],
+   "accounts": [
+    "dense"
+   ],
+   "phase1": "creatives#2 (dc15c552)",
+   "regressionOf": null,
+   "invariants": [
+    "66"
+   ]
+  },
+  {
+   "id": "CR-47",
+   "severity": "P2",
+   "category": "bug",
+   "title": "After a 'Not yet', the Daily Creative and the lesson's study card still say the check is to do, and Start / 'Do the check' reopen that answered check instead of a new rep",
+   "detail": "Dense account, exam pause off: the next study is A1.1·b with one saved rep. Answer its check 'Not yet' and save (the check page offers 'One more rep'). Back on the desk the Daily Creative still reads 'Saved; its check is still to do.' and ▶ Start opens #/creatives/check/<that rep> again ('Checked 4 Dec · not yet'), so the card loops on a finished check; the next rep is only reachable by saving the check a second time. Twice (mac, ipad). Same family as CARBON-4-pre-5 (a 'Not yet' treated as no check) on a surface Carbon did not name. Same on the lesson's Micro-studies tab (#/ref/creatives/A1.1): the A1.1·b card reads '✓ Saved · check to do' with a 'Do the check' button that opens the answered check (js/modules/crtopic.js:56,68-69: state 'saved' and last && !passed).",
+   "rootCause": "js/modules/creatives.js:179-182 — the card's line and its Start read only p.study.saved (js/core/creatives.js:325, any work saved) and open studyWorks(...)[0], never looking at whether that rep was already checked.; js/modules/crtopic.js:56,68-69 (studyCard: works.length → 'Saved · check to do', 'Do the check' on the newest rep whatever its check).",
+   "evidence": "/Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/creatives/desk-mac-dense-notyet-daily.png; eval {card:'… Saved; its check is still to do. … ▶ Start', afterStart:'#/creatives/check/wmx8z7ozl3iush7', earlier:'Checked 4 Dec · not yet'}",
+   "fix": "In dailyCard: if the newest rep has a check (not passed), say 'Not yet last time · one more rep' and Start a new rep (KOS.crStartStudy); keep 'check still to do' only for a rep with no check.",
+   "effort": "S",
+   "devices": [
+    "mac",
+    "ipadl",
+    "ipad",
+    "iphone",
+    "split",
+    "slide"
+   ],
+   "accounts": [
+    "dense"
+   ],
+   "phase1": null,
+   "regressionOf": null,
+   "invariants": [
+    "154"
+   ]
+  }
+ ],
+ "novRecheck": [
+  {
+   "id": "CR-01",
+   "verdict": "fixed",
+   "note": "After an action and KOS.rerender() one dialog stays (count 1); closing replaces #/creatives/log/<id> with #/creatives/log."
+  },
+  {
+   "id": "CR-25",
+   "verdict": "fixed",
+   "note": "KOS.srs.rate('creatives:W1.1:0') -> progress check [false,false,false,true] (srs.js:345-351 hook + boot syncAll)."
+  },
+  {
+   "id": "CR-03",
+   "verdict": "fixed",
+   "note": "Work dialog open, history.back() -> 0 dialogs."
+  },
+  {
+   "id": "CR-10",
+   "verdict": "fixed",
+   "note": "Untouched setup saved -> toast, 0 works added."
+  },
+  {
+   "id": "CR-15",
+   "verdict": "fixed",
+   "note": "Reopened check shows 'Checked 4 Dec · passed', answers pre-filled; a pass->Not yet says 'Change to Not yet'."
+  },
+  {
+   "id": "CR-20",
+   "verdict": "fixed",
+   "note": "Three bare Mark done on A2 -> 0 sessions; line asks for work on each milestone."
+  },
+  {
+   "id": "CR-23",
+   "verdict": "fixed",
+   "note": "Tracks head 'n / 9 lessons done · x% of checks'; Editing 'Coming later' with no bar."
+  },
+  {
+   "id": "CR-31",
+   "verdict": "fixed",
+   "note": "Undo and re-mark of a paid milestone: 'Paid on 4 Dec · no further reward', 0 XP."
+  },
+  {
+   "id": "CR-32",
+   "verdict": "fixed",
+   "note": "Untouched kerning batch: 'nothing was changed', 0 sessions; worked batch +6 XP once; later batches 0."
+  },
+  {
+   "id": "CR-33",
+   "verdict": "fixed",
+   "note": "Continue A1.1 'Next: read the notes'; hero and unit cards mark A1."
+  },
+  {
+   "id": "CR-37",
+   "verdict": "fixed",
+   "note": "Search finds a Portfolio piece ('Seed 125') and a draft ('Flush')."
+  },
+  {
+   "id": "CR-17",
+   "verdict": "still open",
+   "note": "Phone sub-pages still read 'Creatives' (project, check, settings) — open (Phase 3), not re-filed."
+  },
+  {
+   "id": "CR-08",
+   "verdict": "still open",
+   "note": "Start makes a new draft each time — open (Phase 3), not re-filed."
+  }
+ ]
+}
