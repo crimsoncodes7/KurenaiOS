@@ -649,7 +649,7 @@ X("maths:S5.2", {
     ["Actual significance level of the two-tailed 5% test of $H_0: p = 0.1$ with $X \\sim B(20, 0.1)$?", "$0.0113$ (1.13%)."],
     ["$X \\sim B(40, 0.25)$, two-tailed 5%: critical region?", "$X \\le 4$ ($0.0160$) or $X \\ge 17$ ($0.0116$); actual level 2.76%."],
     ["$B(30, 0.15)$, observed 8, H₁: $p > 0.15$: p-value?", "$P(X \\ge 8) = 1 - 0.9302 = 0.0698 > 0.05$ — do not reject."],
-    ["$B(200, 0.015)$, two-tailed 5%: critical region?", "Lower: none ($P(0) = 0.0487$); upper $X \\ge 7$ ($0.0113$)."],
+    ["$B(200, 0.015)$, two-tailed 5%: critical region?", "Lower: none ($P(0) = 0.0487$); upper $X \\ge 8$ ($0.0113$; $P(X \\ge 7) = 0.0324 > 0.025$)."],
     ["Why must the tail probability be ≤ the tail level, not 'closest to'?", "Edexcel's convention: the critical region cannot have probability greater than the significance level.", 19]
   ],
   quiz: [
@@ -675,7 +675,7 @@ X("maths:S5.2", {
     { src: "Edexcel 2025 · P3 Q3", ctx: "A manufacturer claims that 1.5% of its components are defective. A quality inspector takes a random sample of 200 components.",
       parts: [
         { q: "Assuming the claim is true, find the probability that the sample contains at most 2 defective components.", marks: 2, ms: ["M1: $B(200, 0.015)$, $P(X \\le 2)$", "A1: $0.4215$"] },
-        { q: "The sample contains 7 defective components. Test, at the 5% level, whether the proportion of defective components differs from 1.5%.", marks: 4, ms: ["B1: H₀: $p = 0.015$, H₁: $p \\ne 0.015$", "M1: $P(X \\ge 7) = 1 - 0.9887 = 0.0113$", "A1: $0.0113 < 0.025$ so reject H₀", "A1: evidence that the proportion of defective components is not 1.5% (it appears higher)"] }
+        { q: "The sample contains 7 defective components. Test, at the 5% level, whether the proportion of defective components differs from 1.5%.", marks: 4, ms: ["B1: H₀: $p = 0.015$, H₁: $p \\ne 0.015$", "M1: $P(X \\ge 7) = 1 - P(X \\le 6) = 1 - 0.9676 = 0.0324$", "A1: $0.0324 > 0.025$ so do not reject H₀", "A1: insufficient evidence at the 5% level that the proportion of defective components differs from 1.5%"] }
       ] },
     { level: "AS", src: "Edexcel AS 2022 · P2 Q2", ctx: "Supplier $A$ delivers sugar in bags of which 12% are damp. A shop switches to supplier $B$ and, in a random sample of 30 bags from $B$, finds 1 damp bag. The manager claims supplier $B$ has a lower proportion of damp bags.",
       parts: [
