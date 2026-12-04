@@ -645,7 +645,7 @@ X("maths:9.2", {
   ],
   quiz: [
     { q: "$x^2 - 3x + 1 = 0$ rearranged as $x = g(x)$:", opts: ["$x = \\dfrac{x^2 + 1}{3}$", "$x = \\dfrac{x^2 - 1}{3}$", "$x = \\dfrac{3}{x^2 + 1}$", "$x = 3x^2 + 1$"], ans: 0, why: "Isolate $3x$." },
-    { q: "$x_{n+1} = e^{8/x_n - 1}$ with $x_0 = 3.5$: $x_1 =$", opts: ["3.55", "3.60", "3.61", "3.72"], ans: 2, why: "$e^{1.2857} = 3.617$.", oi: 7 },
+    { q: "$x_{n+1} = e^{8/x_n - 1}$ with $x_0 = 3.5$: $x_1 =$", opts: ["3.55", "3.60", "3.62", "3.72"], ans: 2, why: "$e^{9/7} = 3.617\\dots = 3.62$ to 3 s.f.", oi: 7 },
     { q: "Working to 3 d.p. during iteration:", opts: ["is fine, as the answer is to 3 d.p.", "risks rounding errors — keep more figures", "speeds up convergence to the root", "is required, as the answer is given to 3 d.p."], ans: 1, why: "Rounding each step adds error; keep full figures and round at the end.", oi: 8 },
     { q: "A staircase diagram shows:", opts: ["divergence whenever $-1 < g'(\\alpha) < 1$", "monotone convergence when $0 < g'(\\alpha) < 1$", "oscillating convergence when $-1 < g'(\\alpha) < 0$", "monotone convergence when $g'(\\alpha) > 1$"], ans: 1, why: "Same side each step.", oi: 9 }
   ],
