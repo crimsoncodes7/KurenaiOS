@@ -11,6 +11,18 @@ window.KOS_CONTENT = window.KOS_CONTENT || {};
 /* CC-29: a lazy boot has put a stand-in at every key (js/data/lazy-index.js); a stand-in is not
    an entry this file found, so its exam items are still derived from the worked cards */
 var before = Object.keys(C).filter(function (k) { return !(window.KOS && KOS.lazy && KOS.lazy.isStub && KOS.lazy.isStub(C[k])); });
+var L6 = [
+  "Level 3 (5–6 marks): a thorough analysis. Detailed knowledge, with well-developed points that are applied to the organisation throughout; the reasoning is clear and logically structured.",
+  "Level 2 (3–4 marks): an adequate analysis. Sound knowledge with some development; points are partly applied to the organisation; the reasoning is mostly clear.",
+  "Level 1 (1–2 marks): a basic analysis. Limited knowledge; points are listed rather than developed and are mostly generic.",
+  "0 marks: nothing worthy of credit."
+];
+var L9 = [
+  "Level 3 (7–9 marks): a thorough discussion. Detailed knowledge; benefits AND limitations are developed and applied to the organisation; a recommendation is made and supported by the points discussed.",
+  "Level 2 (4–6 marks): an adequate discussion. Sound knowledge; benefits and/or limitations with some development and some application; a recommendation may be given with limited support.",
+  "Level 1 (1–3 marks): a basic discussion. Limited knowledge; points are mostly generic and undeveloped; no recommendation, or one with no support.",
+  "0 marks: nothing worthy of credit."
+];
 
 /* ---------- small figure helpers (pixel coordinates, y down) ---------- */
 function txt(x, y, t, o) { o = o || {}; return { text: [x, y], t: t, size: o.size || 11, c: o.c || "muted", b: !!o.b, pos: o.pos || "c", off: o.off }; }
@@ -327,7 +339,7 @@ C["it:F201.2.1"] = {
         { m: "Unstructured: social media posts during the event can be analysed for complaints (a crush at a stage, a broken water point), so staff respond in minutes.", mk: "1", n: "Real-time use of unstructured data is a strong Level 3 point." },
         { m: "Unstructured: weather data (satellite and radar) warns of storms or heat, so Skyline can secure structures or add shade and water.", mk: "1" },
         { m: "Weighed: unstructured data needs AI tools and is less reliable (fake posts), so it should trigger a check rather than a decision on its own; combining all three types gives the fullest picture.", mk: "1", n: "Level 3: a range of uses across all three types, explained in chains, with subject terms (structured, unstructured, sentiment, real time)." }
-      ], result: "Level 3: uses of each type, each explained in context, weighed with a limitation" } },
+      ], result: "Level 3: uses of each type, each explained in context, weighed with a limitation", levels: L6 } },
 
     { page: "Exam toolkit" },
     { h: "The spec's lists — word for word" },
@@ -669,7 +681,7 @@ C["it:F201.2.2"] = {
         { m: "Translating Welsh-language notes includes the Welsh practices, so the regional picture is complete.", mk: "1" },
         { m: "The cost: wrangling is time-consuming and needs skilled staff, so the analysis starts later, and filling or removing records can bias the results if done badly.", mk: "1", n: "Weighing a limitation lifts the answer: analysis means impacts both ways." },
         { m: "Overall: reliable results depend on it — mining dirty data would give wrong patterns and poor decisions (garbage in, garbage out), so the time is worth spending.", mk: "1", n: "Level 3: a range of techniques, each with a clear impact on PawsCare, terminology throughout, and a reasoned view." }
-      ], result: "Level 3: several techniques, each with its impact on PawsCare, weighed against the time and risk" } },
+      ], result: "Level 3: several techniques, each with its impact on PawsCare, weighed against the time and risk", levels: L6 } },
 
     { page: "Exam toolkit" },
     { callout: { t: "memorise", h: "The eight cleaning techniques — the spec's words", body: [
@@ -933,7 +945,7 @@ C["it:F201.2.3"] = {
         { m: "Limitation: an automated decision with a significant effect on a person triggers UK GDPR rights (to human intervention and an explanation), and the reasons can be hard to explain.", mk: "1", n: "Synoptic with F201 4.1–4.2: strong Level 3 terminology." },
         { m: "Limitation: it needs specialist staff, good clean data and time to build and monitor.", mk: "1" },
         { m: "Conclusion: recommend it, with conditions — use prescriptive mining to recommend offers, with a human check on unusual cases, regular bias testing and a clear explanation for customers; the benefits at BrightVolt's scale outweigh the risks if these controls are in place.", mk: "1", n: "Level 3 needs a clear, justified conclusion that follows from the points made. “It depends” with no decision cannot reach the top." }
-      ], result: "Level 3: benefits and limitations in BrightVolt's context, then a justified, conditional recommendation" } },
+      ], result: "Level 3: benefits and limitations in BrightVolt's context, then a justified, conditional recommendation", levels: L9 } },
     { worked: { tag: "example", title: "Model Level 3 answer (summary)", q: "What a full-mark answer to the BrightVolt question reads like, in short lines.",
       steps: [
         { m: "**Benefits:** tailored offers for two million customers at scale and on time; evidence-based offers cut switching; automation cuts cost and improves over time." },
@@ -1242,7 +1254,7 @@ C["it:F201.2.4"] = {
         { m: "Security and compliance: health records are special category data under UK GDPR; a dedicated server is isolated and easier to control, a cluster has many more machines to secure.", mk: "1" },
         { m: "Staff skills: a cluster needs distributed-systems expertise the trust may not have; dedicated servers are simpler to run.", mk: "1" },
         { m: "Weighed: for a fast, growing, must-not-fail monitoring system the cluster's scalability and fault tolerance matter most, provided the trust has (or hires) the skills to secure it.", mk: "1", n: "Level 3: a range of factors, each analysed in the trust's context, with terminology and a reasoned view." }
-      ], result: "Level 3: several factors, each explained for the trust, weighed to a view" } },
+      ], result: "Level 3: several factors, each explained for the trust, weighed to a view", levels: L6 } },
     lor9("public cloud storage"),
     { worked: { tag: "exam", title: "Should the trust move to a public cloud?", src: "OCR-style · Discuss · 9 marks",
       q: "Weyford is running out of space for scan images in its private cloud and is considering moving them to a public cloud. Discuss whether Weyford should store its scan images in a public cloud.\n\nIn your answer you must write about:\n- any benefits to Weyford\n- any limitations to Weyford\n- whether you would recommend that Weyford uses a public cloud and your reasons.",
@@ -1256,7 +1268,7 @@ C["it:F201.2.4"] = {
         { m: "Limitation: large image files take time to upload and download, which may slow clinicians compared with local storage.", mk: "1" },
         { m: "Alternative weighed: keep current patient records in the private cloud and move only older scans (an archive) to the public cloud, encrypted, with UK data centres in the contract.", mk: "1" },
         { m: "Conclusion: recommend a public cloud for the scan archive only, with encryption, UK-based storage and access controls; keep live records private. This gains the scalability without putting the most sensitive, most-used data at the greatest risk.", mk: "1", n: "Level 3: a clear, justified recommendation that answers the question and follows from the points." }
-      ], result: "Level 3: benefits and limitations in the trust's context, then a justified recommendation" } },
+      ], result: "Level 3: benefits and limitations in the trust's context, then a justified recommendation", levels: L9 } },
 
     { page: "Exam toolkit" },
     { h: "The spec's lists" },
@@ -1495,7 +1507,7 @@ C["it:F201.2.5"] = {
         { m: "Limitation: it relies on personal viewing data — StreamBox must meet UK GDPR (transparency, a lawful basis, security), and a breach or misuse would damage trust.", mk: "1" },
         { m: "Limitation: the model's choices can be hard to explain to managers, who may not trust it.", mk: "1" },
         { m: "Conclusion: recommend it — at StreamBox's scale personalisation is the most effective way to keep subscribers — but keep analytics reports to check the model, mix in new series deliberately, and be open with subscribers about how their data is used.", mk: "1", n: "Level 3: a clear recommendation with reasons that follow from the benefits and limitations." }
-      ], result: "Level 3: both sides in StreamBox's context, then a justified recommendation" } },
+      ], result: "Level 3: both sides in StreamBox's context, then a justified recommendation", levels: L9 } },
 
     { page: "Exam toolkit" },
     { h: "Purposes — learn these" },
@@ -1811,7 +1823,7 @@ C["it:F201.2.6"] = {
         { m: "A month far above the forecast can be spotted quickly as an anomaly — a storm, or a sign of fraud — and investigated.", mk: "1" },
         { m: "Limitation: it assumes past patterns continue; a one-off event (a major flood, a change in the law) would make the forecast wrong, so plans need slack.", mk: "1" },
         { m: "Limitation: it shows when claims rise, not why — ShieldDrive would need other techniques (e.g. regression with weather data) to explain the causes.", mk: "1", n: "Level 3: a range of uses explained in the department's context, weighed with limitations, using terms such as trend, seasonality and forecast." }
-      ], result: "Level 3: trend, season, forecast and anomalies — each tied to staffing and budgets — weighed with limitations" } },
+      ], result: "Level 3: trend, season, forecast and anomalies — each tied to staffing and budgets — weighed with limitations", levels: L6 } },
     lor9("Monte Carlo simulation"),
     { worked: { tag: "exam", title: "Should ShieldDrive use Monte Carlo simulation?", src: "OCR-style · Discuss · 9 marks",
       q: "ShieldDrive must decide how much money to keep in reserve to pay storm-damage claims next winter. Discuss whether ShieldDrive should use Monte Carlo simulation to make this decision.\n\nIn your answer you must write about:\n- any benefits to ShieldDrive\n- any limitations to ShieldDrive\n- whether you would recommend that ShieldDrive uses Monte Carlo simulation and your reasons.",
@@ -1825,7 +1837,7 @@ C["it:F201.2.6"] = {
         { m: "Limitation: it needs skilled analysts and a lot of computing power, and its precise-looking output can give managers false confidence.", mk: "1" },
         { m: "Limitation: past storm data may not reflect a changing climate, so the model must be updated each year.", mk: "1" },
         { m: "Conclusion: recommend it — the decision is about uncertainty, which is exactly what Monte Carlo measures — provided the inputs come from good historical and weather data, are reviewed each year, and the result is used with managers' judgement and a safety margin.", mk: "1", n: "Level 3: a clear, justified recommendation that follows from the points." }
-      ], result: "Level 3: benefits and limitations for ShieldDrive's reserve, then a justified recommendation" } },
+      ], result: "Level 3: benefits and limitations for ShieldDrive's reserve, then a justified recommendation", levels: L9 } },
 
     { page: "Exam toolkit" },
     { callout: { t: "memorise", h: "The six techniques — the spec's names", body: [

@@ -122,7 +122,7 @@
          place — so a redraw, another page and back, or a reload finds the
          quiz as it was left, a finished one with its score (never logged a
          second time). Retry and Shuffle start a new attempt. */
-      var RUN = !own && opts.runKey ? opts.runKey : null, RR = KOS.sessions.run, replay = false;
+      var RUN = !own && opts.runKey ? opts.runKey : null, RR = KOS.sessions.run, replay = false, wantSummary = false, inSummary = false;
       var sig = items.map(function (it) { return String(it.q || "").length + ":" + (it.opts || []).length + ":" + it.ans; }).join(",");
       function isPerm(a, n) {
         return Array.isArray(a) && a.length === n && a.slice().sort(function (x, y) { return x - y; }).every(function (v, i) { return v === i; });
@@ -141,10 +141,11 @@
         });
         at = Math.max(0, Math.min(items.length - 1, rec.at || 0));
         replay = !!rec.done && Object.keys(answered).length === items.length;
+        wantSummary = replay && !!rec.inSummary;
       })();
       function keep(done) {
         if (RUN) RR.put(RUN, { kind: "quiz", sig: sig, order: order.slice(), perm: perm.map(function (p) { return p.slice(); }),
-          at: at, answered: Object.assign({}, answered), done: !!done });
+          at: at, answered: Object.assign({}, answered), done: !!done, inSummary: !!inSummary });
       }
       function again() { if (RUN) RR.drop(RUN); KOS.quiz.mountMCQ(holder, sid, ref, items, opts); }
 
@@ -177,7 +178,7 @@
           : st.attempts ? " · best " + (own ? st.best + "/" + items.length : (bestPct(sid, ref, st) || 0) + "%") : " · first attempt");
         meta.textContent = meta.textContent.replace(/^ · /, "");
       }
-      var card = null, next = null, inSummary = false;
+      var card = null, next = null;
       function errPayload(qi, oi) {
         var item = items[qi];
         var tNode = (KOS.spec && KOS.spec.node && sid && ref) ? KOS.spec.node(sid + ":" + ref) : null;
@@ -276,8 +277,9 @@
         }
         if (!opts.bare) next.hidden = false;
       }
-      function showSummary() {
+      function showSummary(persist) {
         inSummary = true;
+        if (persist !== false && !own) keep(Object.keys(answered).length === items.length);
         stage.hidden = true;
         result.hidden = false;
         result.innerHTML = "";
@@ -293,7 +295,7 @@
             again: again,
             shuffleRetry: function () { if (RUN) RR.drop(RUN); shuffle(order); restart(); },
             retryMissed: retryMissed,
-            reviewQuestions: function () { inSummary = false; result.hidden = true; stage.hidden = false; at = 0; show(); },
+            reviewQuestions: function () { inSummary = false; keep(true); result.hidden = true; stage.hidden = false; at = 0; show(); },
             history: function () { history(true); }
           });
         } else {
@@ -322,6 +324,7 @@
       }
       function restart() { if (RUN) RR.drop(RUN); inSummary = false; at = 0; correct = 0; answered = {}; missed = []; stage.hidden = false; result.hidden = true; show(); }
       bindKeys(holder, function (e) {
+        if (inSummary || !histBox.hidden) return;
         var qi = order[at];
         if (e.key >= "1" && e.key <= "9") {
           if (answered[qi] != null) return;               /* an answered question stays answered */
@@ -330,7 +333,7 @@
           e.preventDefault();
           answer(perm[qi][Number(e.key) - 1]);
         } else if ((e.key === "Enter" || e.key === "ArrowRight") && answered[qi] != null) {
-          if (e.key === "Enter" && e.target && e.target.tagName === "BUTTON") return;   /* the button's own Enter */
+          if (e.key === "Enter" && e.target && e.target.closest && e.target.closest("summary,a,button,input,select,textarea")) return;
           e.preventDefault();
           advance();
         }
@@ -414,7 +417,7 @@
         ].filter(Boolean)));
       }
       show();
-      if (replay) { finish(true); if (!own) showSummary(); }
+      if (replay) { finish(true); if (!own && wantSummary) showSummary(false); }
       if (opts.view === "history") history(true);
     }
   };

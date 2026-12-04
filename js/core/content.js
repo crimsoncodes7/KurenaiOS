@@ -345,6 +345,7 @@
     var n = /^\(?(\d+)\)?(?:\s*marks?)?$/i.exec(String(str).trim());
     return n ? +n[1] : null;
   }
+  function lvlMarked(w) { return Array.isArray(w.levels) && w.levels.length > 0; }
   function workedTotal(steps) {
     var sum = 0, any = 0;
     for (var i = 0; i < (steps || []).length; i++) {
@@ -449,8 +450,9 @@
               (st.m != null ? '<div class="k-n-wm">' + rich(st.m) + "</div>" : "") +
               (st.fig && window.KOS.figures ? KOS.figures.render(st.fig) : "") +
               (st.n ? '<div class="k-n-wn">' + inline(aqaWords(st.n)) + "</div>" : "") + "</div>" +
-              (st.mk ? '<span class="k-n-wmk" title="Mark">' + esc(st.mk) + "</span>" : "") + "</li>";
-          }).join("") + workedTotal(w.steps) + "</ol>" +
+              /* a levels-of-response card (F201) is marked by level, not point by point */
+              (st.mk && !lvlMarked(w) ? '<span class="k-n-wmk" title="Mark">' + esc(st.mk) + "</span>" : "") + "</li>";
+          }).join("") + (lvlMarked(w) ? "" : workedTotal(w.steps)) + "</ol>" +
           (w.result ? '<div class="k-n-answer"><b>Answer</b><span>' + inline(w.result) + "</span></div>" : "") +
           /* "Your turn" (5.19, 43): a part to fill in that the app marks —
              a trace table, SQL that runs, a circuit, predict-then-Run */
@@ -705,6 +707,7 @@
         if (examTry.length) item.try = examTry;
       }
       if (lvl) item.level = lvl;
+      if (Array.isArray(w.levels) && w.levels.length) item.levels = w.levels.slice();
       hide(item, "_derived", true);
       out.push(item);
     });

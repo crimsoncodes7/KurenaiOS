@@ -10,6 +10,18 @@ window.KOS_CONTENT = window.KOS_CONTENT || {};
 /* CC-29: a lazy boot has put a stand-in at every key (js/data/lazy-index.js); a stand-in is not
    an entry this file found, so its exam items are still derived from the worked cards */
 var before = Object.keys(C).filter(function (k) { return !(window.KOS && KOS.lazy && KOS.lazy.isStub && KOS.lazy.isStub(C[k])); });
+var L6 = [
+  "Level 3 (5–6 marks): a thorough analysis. Detailed knowledge, with well-developed points that are applied to the organisation throughout; the reasoning is clear and logically structured.",
+  "Level 2 (3–4 marks): an adequate analysis. Sound knowledge with some development; points are partly applied to the organisation; the reasoning is mostly clear.",
+  "Level 1 (1–2 marks): a basic analysis. Limited knowledge; points are listed rather than developed and are mostly generic.",
+  "0 marks: nothing worthy of credit."
+];
+var L9 = [
+  "Level 3 (7–9 marks): a thorough discussion. Detailed knowledge; benefits AND limitations are developed and applied to the organisation; a recommendation is made and supported by the points discussed.",
+  "Level 2 (4–6 marks): an adequate discussion. Sound knowledge; benefits and/or limitations with some development and some application; a recommendation may be given with limited support.",
+  "Level 1 (1–3 marks): a basic discussion. Limited knowledge; points are mostly generic and undeveloped; no recommendation, or one with no support.",
+  "0 marks: nothing worthy of credit."
+];
 
 /* ---- small figure helpers (the style of cs-p1-42b.js) ---- */
 function txt(x, y, t, o) { o = o || {}; return { text: [x, y], t: t, size: o.size || 11, c: o.c || "muted", b: !!o.b, pos: o.pos || "c", off: o.off }; }
@@ -452,7 +464,7 @@ C["it:F201.1.1"] = {
         { m: "Mining: patterns are found, e.g. spin classes full at 6 am in city gyms but empty in rural ones.", mk: "1", n: "An example in context supports Level 2." },
         { m: "Analysis: the patterns are interpreted against costs (instructor hours, room space) to rank classes by value at each gym.", mk: "1", n: "Links the step to the decision: Level 3." },
         { m: "Consumption: managers see a dashboard per gym and set the timetable; the next term's data shows whether it worked.", mk: "1", n: "A limitation (results only as good as the data; patterns change — variability) gives the balance a Level 3 analysis has." }
-      ], result: "Level 3: every step explained in PulseGym's context, each linked to the timetable decision, with consistent terms." } },
+      ], result: "Level 3: every step explained in PulseGym's context, each linked to the timetable decision, with consistent terms.", levels: L6 } },
     { worked: { tag: "example", title: "Model answer (Level 3)", q: "The 6-mark answer above, written out.",
       steps: [
         { m: "PulseGym would first **collect** bookings, turnstile check-ins and app ratings from all 110 gyms, so it sees real demand rather than guesses. This data is a large **volume**, so it would be **stored** in scalable cloud storage that managers can reach securely." },
@@ -773,7 +785,7 @@ C["it:F201.1.2"] = {
         { m: "Limitation: tracking members as they arrive raises privacy concerns; some customers may object or leave the scheme.", mk: "1", n: "Supports Level 2–3." },
         { m: "Limitation: cheap sensors can give inaccurate readings (veracity), and devices need a reliable connection.", mk: "1", n: "Supports Level 2–3." },
         { m: "Conclusion: recommend it, starting with smart shelves and footfall sensors in a few shops (clear benefit, low privacy risk), with security tested and the greeting feature opt-in only — then roll out if stock losses fall.", mk: "1", n: "A justified recommendation that weighs the points is required for Level 3. Credit a reasoned recommendation either way." }
-      ], result: "Level 3: several benefits and limitations in Paige & Quill's context, IoE terms used, and a clear, justified recommendation." } },
+      ], result: "Level 3: several benefits and limitations in Paige & Quill's context, IoE terms used, and a clear, justified recommendation.", levels: L9 } },
     { worked: { tag: "example", title: "Model conclusion (the part most answers miss)", q: "Write a Level 3 conclusion for the 9-mark question above.",
       steps: [
         { m: "I would recommend that Paige & Quill uses IoE devices, but in stages. Smart shelves and footfall sensors give clear benefits — fewer lost sales and better staffing — and they collect little personal data, so the privacy risk is small." },
@@ -1211,7 +1223,7 @@ C["it:F201.1.3"] = {
         { m: "Limitation: sensors drift or fail, giving inaccurate readings (veracity), which could lead the council to wrong conclusions about the zone unless they are calibrated and checked.", mk: "1", n: "Limitations explained, not just listed, for Level 3." },
         { m: "Limitation: cost of buying, powering, connecting and maintaining hundreds of devices, plus storing the large volume of readings.", mk: "1" },
         { m: "Limitation: connected devices can be hacked or lose connection, leaving gaps in the data; sensors show what the air is like but not why.", mk: "1", n: "Balance across benefits and limitations is needed for Level 3." }
-      ], result: "Level 3: benefits and limitations both explained with impacts on the council, using terms such as velocity, veracity and structured data." } },
+      ], result: "Level 3: benefits and limitations both explained with impacts on the council, using terms such as velocity, veracity and structured data.", levels: L6 } },
 
     { page: "Exam toolkit" },
     { steps: [
@@ -1619,7 +1631,7 @@ C["it:F201.1.4"] = {
         { m: "Limitation: bias — if some groups are under-represented in past data, the model may under-predict their risk, which is unfair.", mk: "1", n: "Use of terms (veracity, bias) supports Level 3." },
         { m: "Limitation: cost of software, analysts and training, and nurses may over-rely on the score instead of their judgement.", mk: "1" },
         { m: "Conclusion: recommend it as decision support, not a replacement for clinical judgement — with data cleaned, patients informed, the model tested for bias and its results monitored.", mk: "1", n: "A clear recommendation with detailed reasons is needed for Level 3. Credit a reasoned recommendation either way." }
-      ], result: "Level 3: purpose, several benefits and limitations in the trust's context, terms used, and a justified recommendation with conditions." } },
+      ], result: "Level 3: purpose, several benefits and limitations in the trust's context, terms used, and a justified recommendation with conditions.", levels: L9 } },
     { worked: { tag: "example", title: "Model answer (Level 3)", q: "The 9-mark answer above, written out in four paragraphs.",
       steps: [
         { m: "The trust would analyse past patient records — age, condition, medicines and earlier visits — to find the patterns that came before a readmission. Community nurses could then visit the patients the model rates most at risk." },
