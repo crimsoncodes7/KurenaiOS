@@ -8,6 +8,18 @@
 window.KOS_CONTENT = window.KOS_CONTENT || {};
 (function (C) {
 var before = Object.keys(C);
+var L6 = [
+  "Level 3 (5–6 marks): a thorough analysis. Detailed knowledge, with well-developed points that are applied to the organisation throughout; the reasoning is clear and logically structured.",
+  "Level 2 (3–4 marks): an adequate analysis. Sound knowledge with some development; points are partly applied to the organisation; the reasoning is mostly clear.",
+  "Level 1 (1–2 marks): a basic analysis. Limited knowledge; points are listed rather than developed and are mostly generic.",
+  "0 marks: nothing worthy of credit."
+];
+var L9 = [
+  "Level 3 (7–9 marks): a thorough discussion. Detailed knowledge; benefits AND limitations are developed and applied to the organisation; a recommendation is made and supported by the points discussed.",
+  "Level 2 (4–6 marks): an adequate discussion. Sound knowledge; benefits and/or limitations with some development and some application; a recommendation may be given with limited support.",
+  "Level 1 (1–3 marks): a basic discussion. Limited knowledge; points are mostly generic and undeveloped; no recommendation, or one with no support.",
+  "0 marks: nothing worthy of credit."
+];
 
 /* ---------- small figure helpers (pixel coordinates) ---------- */
 function txt(x, y, t, o) { o = o || {}; return { text: [x, y], t: t, size: o.size || 11, c: o.c || "muted", b: !!o.b, pos: o.pos || "c", off: o.off }; }
@@ -401,7 +413,7 @@ C["it:F201.3.1"] = {
         { m: "Limitation: if the history is biased (e.g. few older subscribers), every tree learns the same bias — accuracy for those groups stays poor.", mk: "1", n: "L3: links to data quality/ethics." },
         { m: "Recommendation: yes — use the random forest for scoring because accuracy saves money at this scale…", mk: "1", n: "A conclusion is needed for Level 3." },
         { m: "…but keep a simple tree (or the forest's feature importance) to explain the main reasons to the marketing team, and monitor accuracy for each customer group.", mk: "1", n: "A justified, conditional judgement is the top of Level 3. Credit the opposite recommendation if justified." }
-      ], result: "Level 3: several benefits AND limitations applied to TuneWave, ending in a justified recommendation" } },
+      ], result: "Level 3: several benefits AND limitations applied to TuneWave, ending in a justified recommendation", levels: L9 } },
     { worked: { tag: "example", title: "Model Level 3 answer (opening and conclusion)", q: "Write the opening and conclusion of a Level 3 answer to the 9-mark question.",
       steps: [
         { m: "**Opening**: \"A random forest trains many decision trees on random samples of TuneWave's subscriber history and lets them vote. Because the trees make different errors, the vote is usually more accurate than TuneWave's single tree, so fewer subscribers who are about to leave would be missed…\"" },
@@ -726,7 +738,7 @@ C["it:F201.4.1"] = {
         { m: "Increased costs: retraining staff at 120 gyms, new security, consultants — expensive because of the number of sites.", mk: "1", n: "Scale of the business used — L3." },
         { m: "Business disruption: the ICO could order PulseFit to stop processing, e.g. halt its marketing texts or app sign-ups until fixed.", mk: "1", n: "L3." },
         { m: "Regulatory investigation: an ICO audit takes management time and can lead to further sanctions.", mk: "1", n: "L2." }
-      ], result: "Level 3: a range of impacts, each explained and tied to PulseFit (scale, health data), using correct terms" } },
+      ], result: "Level 3: a range of impacts, each explained and tied to PulseFit (scale, health data), using correct terms", levels: L6 } },
 
     { page: "Exam toolkit" },
     { callout: { t: "tip", h: "How OCR marks it", body: [
@@ -1017,7 +1029,7 @@ C["it:F201.4.2"] = {
         { m: "Ethics: Data Ethics Framework — is it fair, transparent, accountable? Inclusive data — are all groups in the training data?", mk: "1", n: "Uses the frameworks — L3." },
         { m: "Recommendation: use it to sort and prioritise, not to reject — a recruiter makes every rejection…", mk: "1", n: "A conclusion is needed for Level 3." },
         { m: "…with regular bias audits by group, a DPIA and clear information to candidates; switch off if outcomes differ between groups.", mk: "1", n: "Justified, conditional judgement — top of Level 3. Credit a justified 'no'." }
-      ], result: "Level 3: benefits and risks for Brightpath and candidates, law and ethics applied, a justified recommendation" } },
+      ], result: "Level 3: benefits and risks for Brightpath and candidates, law and ethics applied, a justified recommendation", levels: L9 } },
 
     { page: "Exam toolkit" },
     { callout: { t: "tip", h: "How OCR marks it", body: [
@@ -1292,7 +1304,7 @@ C["it:F201.5.1"] = {
         { m: "Limitation: sensors, models and analysts are costly for a district council's budget.", mk: "1", n: "L2." },
         { m: "Limitation: false alarms cause warning fatigue — residents may ignore the warning that matters.", mk: "1", n: "L3 with the consequence." },
         { m: "Limitation: data can fail when most needed (networks down) or be unreliable (unverified social media), so decisions may be based on poor data.", mk: "1", n: "Veracity — L3." }
-      ], result: "Level 3: a range of benefits and limitations, each explained and applied to Eastwold's flooding, using correct terms" } },
+      ], result: "Level 3: a range of benefits and limitations, each explained and applied to Eastwold's flooding, using correct terms", levels: L6 } },
 
     { page: "Exam toolkit" },
     { callout: { t: "tip", h: "How OCR marks it", body: [
@@ -1578,7 +1590,7 @@ C["it:F201.5.2"] = {
         { m: "Limitation: high installation and maintenance cost for a council budget; residents without smartphones are excluded.", mk: "1", n: "L2/L3." },
         { m: "Recommendation: yes, but phased — start with traffic and lighting where savings are measurable…", mk: "1", n: "Conclusion needed for Level 3." },
         { m: "…with strong security, anonymised data, published rules on data use, and non-digital ways to use services so no resident is left out.", mk: "1", n: "Justified, conditional judgement — top of Level 3. Credit a justified 'no'." }
-      ], result: "Level 3: a range of uses, benefits AND limitations for council and residents, with a justified recommendation" } },
+      ], result: "Level 3: a range of uses, benefits AND limitations for council and residents, with a justified recommendation", levels: L9 } },
     { worked: { tag: "example", title: "Model Level 3 conclusion", q: "Write the conclusion of a Level 3 answer to the smart-city question.",
       steps: [
         { m: "\"Overall I would recommend Harbourton becomes a smart city, because sharing traffic, bus and lighting data should cut congestion, pollution and the council's energy costs, which benefits every resident. However, the council should introduce it in stages, starting where savings can be measured, anonymise data before it is shared or published, and keep phone and face-to-face services so residents without smartphones are not excluded. Without strong cyber security the risks would outweigh the benefits.\"" }

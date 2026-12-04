@@ -687,6 +687,7 @@
         if (examTry.length) item.try = examTry;
       }
       if (lvl) item.level = lvl;
+      if (Array.isArray(w.levels) && w.levels.length) item.levels = w.levels.slice();
       out.push(item);
     });
     return out;

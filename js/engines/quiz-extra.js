@@ -55,6 +55,12 @@
     if (codes.length) return codes.reduce(function (n, c) { return n + (+c.replace(/\D/g, "")); }, 0);
     return 1;
   }
+  function levelsOf(p) {
+    return (p && p.levels || []).map(function (t) {
+      var m = /^(Level\s*\d+)\s*\((\d+)\s*[–-]\s*(\d+)\s*marks?\)\s*:?\s*(.*)$/i.exec(String(t));
+      return m ? { name: m[1], lo: +m[2], hi: +m[3], text: m[4] } : null;
+    }).filter(Boolean);
+  }
 
   /* Exam-style questions. An item is
        { q, marks, ms:[..] }                      one-part question
@@ -69,7 +75,7 @@
     holder.innerHTML = "";
     if (!items || !items.length) return;
     var norm = items.map(function (it, i) {
-      var parts = it.parts && it.parts.length ? it.parts : [{ q: it.q, marks: it.marks, ms: it.ms || [], code: it.partCode }];
+      var parts = it.parts && it.parts.length ? it.parts : [{ q: it.q, marks: it.marks, ms: it.ms || [], code: it.partCode, levels: it.levels }];
       var total = parts.reduce(function (a, p) { return a + (Number(p.marks) || 0); }, 0);
       return { i: i, item: it, parts: parts, total: total };
     });
@@ -202,13 +208,15 @@
       var weights = points.map(weightOf);
       var sumW = weights.reduce(function (a, b) { return a + b; }, 0);
       var weighted = weights.some(function (w) { return w !== 1; });
+      var lv = levelsOf(part);
       var exact = points.length && sumW === total;
       var ticks = (ticksBy && ticksBy.get(part)) || (function () {
-        var left = exact ? (marks || 0) : 0;
+        var left = (exact && !lv.length) ? (marks || 0) : 0;
         return points.map(function (p, i) { var on = left >= weights[i] && weights[i] > 0; if (on) left -= weights[i]; return on; });
       })();
       if (ticksBy) ticksBy.set(part, ticks);
       var award = marks != null ? marks : null;
+      function curAward() { return award == null ? (lv.length ? 0 : fromTicks()) : award; }
       function fromTicks() {
         var w = 0, n = 0;
         ticks.forEach(function (on, i) { if (on) { w += weights[i]; n++; } });
@@ -221,7 +229,41 @@
         ms.appendChild(el("h3", { class: "k-kicker", text: "Mark scheme · self-mark" }));
         var self = el("div", { class: "k-qz-self", "data-ui": "quiz.selfmark" });
         var figure = el("span", { class: "k-qz-award-n", "data-ui": "quiz.award" });
-        function show() { figure.textContent = String(award == null ? fromTicks() : award); }
+        function show() { figure.textContent = String(curAward()); }
+        var lvBox = lv.length ? el("div", { class: "k-qz-self" }) : null;
+        function setLevel(m) {
+          award = m;
+          paintLevels();
+          show();
+          onMark(award);
+          KOS.a11y.announce(award + " of " + total + ".");
+        }
+        function paintLevels() {
+          if (!lvBox) return;
+          lvBox.innerHTML = "";
+          var curL = award != null ? lv.filter(function (L) { return award >= L.lo && award <= L.hi; })[0] || null : null;
+          lv.forEach(function (L) {
+            var on = curL === L;
+            lvBox.appendChild(el("button", { type: "button", class: "k-ex-mlevel", "data-ui": "quiz.level", "aria-pressed": on ? "true" : "false",
+              onclick: function () { setLevel(L.hi); } }, [el("b", { text: L.name + " · " + L.lo + "–" + L.hi }), el("span", { text: L.text })]));
+            if (on) {
+              var chipsRow = el("div", { class: "k-ex-inline k-ex-mmarks" }, [el("span", { class: "k-muted", text: "Mark in band" })]);
+              for (var m = L.lo; m <= L.hi; m++) {
+                (function (mv) {
+                  chipsRow.appendChild(el("button", { type: "button", class: "k-ex-mchip", "data-ui": "quiz.level-mark",
+                    "aria-pressed": mv === award ? "true" : "false", "aria-label": "Mark " + mv, text: String(mv),
+                    onclick: function () { setLevel(mv); } }));
+                })(m);
+              }
+              lvBox.appendChild(chipsRow);
+            }
+          });
+          lvBox.appendChild(el("button", { type: "button", class: "k-ex-mlevel", "data-ui": "quiz.level",
+            "aria-pressed": award === 0 ? "true" : "false", onclick: function () { setLevel(0); } },
+            [el("b", { text: "0 marks" }), el("span", { text: "Nothing worthy of credit." })]));
+        }
+        if (lvBox) { paintLevels(); self.appendChild(lvBox); }
+        if (lv.length && points.length) self.appendChild(el("div", { class: "k-kicker", text: "Indicative content · ticks are evidence, not a sum" }));
         var boxes = [], sugSlots = [];
         function setTick(i, on) {
           var mi = needsM(points, i);
@@ -234,6 +276,7 @@
           ticks[i] = on; boxes[i].checked = on;
           /* unticking an M unticks the A marks that hang on it */
           if (!on) points.forEach(function (_, j) { if (needsM(points, j) === i && ticks[j]) { ticks[j] = false; boxes[j].checked = false; } });
+          if (lv.length) { KOS.a11y.announce(on ? "Ticked." : "Unticked."); return true; }
           award = fromTicks();
           show();
           onMark(award);
@@ -247,10 +290,11 @@
           var mi = needsM(points, i);
           var sug = el("span", { class: "k-qz-point-sug" });
           sugSlots.push(sug);
-          var richPt = KOS.content.isBlockText && KOS.content.isBlockText(m);
-          self.appendChild(el("label", { class: "k-qz-point" }, [cb, el("span", { class: "k-qz-point-t" + (richPt ? " k-prose" : "") }, [el("span", { html: KOS.content.rich(KOS.content.aqaWords(m)) }),
+          var dispM = lv.length ? String(m).replace(/\s*\[\s*\d+(?:\s*marks?)?\s*\]\s*$/i, "") : m;
+          var richPt = KOS.content.isBlockText && KOS.content.isBlockText(dispM);
+          self.appendChild(el("label", { class: "k-qz-point" }, [cb, el("span", { class: "k-qz-point-t" + (richPt ? " k-prose" : "") }, [el("span", { html: KOS.content.rich(KOS.content.aqaWords(dispM)) }),
             mi >= 0 && !ticks[mi] ? el("span", { class: "k-qz-needs", text: "needs " + ((String(points[mi]).match(/M\d/) || ["M"])[0]) }) : null, sug].filter(Boolean)),
-            exact || weighted ? el("span", { class: "k-mono k-muted", "data-ui": "quiz.point-w", text: String(weights[i]) }) : null].filter(Boolean)));
+            !lv.length && (exact || weighted) ? el("span", { class: "k-mono k-muted", "data-ui": "quiz.point-w", text: String(weights[i]) }) : null].filter(Boolean)));
         });
         answers.forEach(function (m) {
           var bodyM = String(m).replace(/^\s*\*\*Answer:\*\*\s*/, "");
@@ -281,15 +325,16 @@
           self.appendChild(el("div", { class: "k-qz-kurenai" }, [mk]));
         }
         function step(d) {
-          award = Math.max(0, Math.min(total, (award == null ? fromTicks() : award) + d));
+          award = Math.max(0, Math.min(total, curAward() + d));
+          paintLevels();
           show();
           onMark(award);
         }
         self.appendChild(el("div", { class: "k-qz-award", role: "group", "aria-label": "Marks awarded out of " + total }, [
           el("span", { class: "k-kicker", text: "Awarded" }),
-          exact ? null : el("button", { type: "button", class: "k-qz-step", "data-ui": "quiz.award-down", "aria-label": "One mark fewer", text: "−", onclick: function () { step(-1); } }),
+          exact && !lv.length ? null : el("button", { type: "button", class: "k-qz-step", "data-ui": "quiz.award-down", "aria-label": "One mark fewer", text: "−", onclick: function () { step(-1); } }),
           figure,
-          exact ? null : el("button", { type: "button", class: "k-qz-step", "data-ui": "quiz.award-up", "aria-label": "One mark more", text: "+", onclick: function () { step(1); } }),
+          exact && !lv.length ? null : el("button", { type: "button", class: "k-qz-step", "data-ui": "quiz.award-up", "aria-label": "One mark more", text: "+", onclick: function () { step(1); } }),
           el("span", { class: "k-mono k-muted", text: "/ " + total })
         ].filter(Boolean)));
         if (KOS.errorLog && KOS.errorLog.inlinePill) {
@@ -297,7 +342,7 @@
           var exPlain = String(part.q || title || "").split(/\n\s*```/)[0].replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
           self.appendChild(el("div", { class: "k-el-inline-row" }, [
             KOS.errorLog.inlinePill(function () {
-              var got = award == null ? fromTicks() : award;
+              var got = curAward();
               return {
                 subject: sid || "general",
                 space: "study",
