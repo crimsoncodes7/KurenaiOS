@@ -50,7 +50,7 @@
     opts = opts || {};
     var p = P();
     var S = { step: 0, parsed: null, mapping: null, byHand: false, dateFmt: "dmy", sign: "signed", pv: null, take: {}, filter: "all",
-      raw: {}, learn: null, result: null, file: "", size: 0, replaces: opts.replaces || null, all: false, busy: false };
+      raw: {}, learn: null, result: null, file: "", size: 0, replaces: null, refused: null, asked: false, all: false, busy: false };
     var body = el("div", { class: "k-mn-import" });
     var foot = el("div", { class: "k-dialog-foot" });
     var ov = p.dialogBox("Import a statement", "入", [body], null, { hook: "money.import-dialog", cls: "k-mn-import-dialog k-msheet--full" });
@@ -188,14 +188,24 @@
 
     /* ---- step 2: the preview ---- */
     function preview() {
-      M.csv.preview(S.parsed, mappingFor(), { dateFormat: S.dateFmt === "iso" ? "dmy" : S.dateFmt }, function (err, out) {
+      /* MG-61: with Replace on, the import being replaced is not "already
+         here" (ignoreBatch): its rows are this file's to take over */
+      M.csv.preview(S.parsed, mappingFor(), { dateFormat: S.dateFmt === "iso" ? "dmy" : S.dateFmt, ignoreBatch: S.replaces || null }, function (err, out) {
         if (err) { fail(err.message + "."); return; }
         S.pv = out; S.step = 1; S.take = {}; S.learn = null; S.filter = "all";
-        if (!S.replaces && out.overlaps && out.overlaps.length === 1 && opts.replaces === out.overlaps[0].id) S.replaces = out.overlaps[0].id;
+        /* Imports › Replace…: only a file that covers every day of that import replaces it */
+        if (opts.replaces && !S.asked) {
+          S.asked = true;
+          var o = (out.overlaps || []).filter(function (x) { return x.id === opts.replaces; })[0];
+          if (o && o.covers) { setReplaces(o.id); return; }
+          S.refused = M.imports().filter(function (r) { return r.id === opts.replaces; })[0] || null;
+        }
         p.announce(plural(out.rows.length, "row") + " read. " + out.duplicates + " already here, " + out.errors.length + " cannot be read.");
         draw();
       });
     }
+    /* turning Replace on or off reads the file again against what stays */
+    function setReplaces(id) { S.replaces = id || null; if (id) S.refused = null; preview(); }
     function balCol() {
       var m = mappingFor();
       return m.balance != null ? m.balance : null;
@@ -215,15 +225,29 @@
     }
     function drawPreview() {
       var pv = S.pv, n = counts(), p2 = P();
+      /* MG-61: Replace is offered only for an import this file COVERS (every
+         day of it); a partial overlap is said, and its rows already here are
+         simply marked. Replacing removes only the earlier entries inside this
+         file's days, the Import button says so in red, and Undo on this
+         import brings them back. */
+      var span = function (a, b) { return a ? p2.shortDate(a) + " – " + p2.shortDate(b) : ""; };
       if (S.replaces) {
-        var was = M.imports().filter(function (r) { return r.id === S.replaces; })[0];
-        if (was) body.appendChild(el("div", { class: "k-mn-note", "data-ui": "money.import-replacing" }, [el("span", { class: "k-mn-grow", text: "Replaces " + was.file + " · its entries go once these are in" }),
-          p2.btn("Keep both", "k-btn--sm k-btn--quiet", function () { S.replaces = null; draw(); }, "money.import-keepboth")]));
+        var was = M.imports().filter(function (r) { return r.id === S.replaces; })[0], rp = pv.replacing || { n: 0, kept: 0 };
+        if (was) body.appendChild(el("div", { class: "k-mn-note", "data-ui": "money.import-replacing" }, [el("span", { class: "k-mn-grow",
+          text: "Replaces " + was.file + " (" + span(was.from, was.to) + ") · " + (rp.kept ? plural(rp.kept, "entry", "entries") + " carried over with your categories and notes"
+            + (rp.n > rp.kept ? ", " + plural(rp.n - rp.kept, "other") + " removed" : "") : plural(rp.n, "entry", "entries") + " removed")
+            + " · Undo on this import brings them back" }),
+          p2.btn("Keep both", "k-btn--sm k-btn--quiet", function () { setReplaces(null); }, "money.import-keepboth")]));
+      } else if (S.refused) {
+        body.appendChild(el("div", { class: "k-mn-note", "data-ui": "money.import-refused" }, [el("span", { class: "k-mn-grow",
+          text: "This file does not cover every day of " + S.refused.file + " (" + span(S.refused.from, S.refused.to) + "), so it cannot replace it · its rows already here are marked" })]));
       } else if (pv.overlaps && pv.overlaps.length) {
-        var o = pv.overlaps[0];
+        var cov = pv.overlaps.filter(function (x) { return x.covers; })[0], o = cov || pv.overlaps[0];
         body.appendChild(el("div", { class: "k-mn-note", "data-ui": "money.import-overlap" }, [
-          el("span", { class: "k-mn-grow", text: "Covers the same days as " + o.file + (o.from ? " (" + p2.shortDate(o.from) + " – " + p2.shortDate(o.to) + ")" : "") }),
-          p2.btn("Replace it", "k-btn--sm", function () { S.replaces = o.id; draw(); }, "money.import-replace-offer")]));
+          el("span", { class: "k-mn-grow", text: cov
+            ? "Covers every day of " + o.file + " (" + span(o.from, o.to) + ")"
+            : "Overlaps " + o.file + " (" + span(o.from, o.to) + ") · its rows already here are marked; nothing of it is replaced" }),
+          cov ? p2.btn("Replace it", "k-btn--sm", function () { setReplaces(o.id); }, "money.import-replace-offer") : null].filter(Boolean)));
       }
       var row = el("div", { class: "k-mn-counts", "data-ui": "money.import-counts" }, [
         countBtn(n.neu, "new", null), countBtn(n.here, "already here", "muted"),
@@ -257,7 +281,9 @@
         text: "The balance does not follow at row" + (rec.breaks.length === 1 ? " " : "s ") + rec.breaks.slice(0, 6).join(", ") }));
       else if (rec && rec.closing) foot.appendChild(el("span", { class: "k-muted k-mn-small k-mn-recon" }, ["Closing balance ", p2.amt(rec.closing.minor, { size: "12-5" })]));
       foot.appendChild(el("span", { class: "k-mn-spacer" }));
-      foot.appendChild(p2.btn("Import " + plural(take, "entry", "entries"), "k-btn--primary", doImport, "money.import-go", take && !S.busy ? {} : { disabled: "" }));
+      var replacing = S.replaces && M.imports().filter(function (r) { return r.id === S.replaces; })[0];
+      foot.appendChild(p2.btn(replacing ? "Import " + plural(take, "entry", "entries") + " and replace " + replacing.file : "Import " + plural(take, "entry", "entries"),
+        replacing ? "k-btn--danger" : "k-btn--primary", doImport, "money.import-go", take && !S.busy ? {} : { disabled: "" }));
     }
     function countBtn(n, label, tone) {
       return el("span", { class: "k-mn-icount", "data-tone": tone || null }, [el("b", { class: "k-mono", text: String(n) }), el("span", { text: label })]);
@@ -368,12 +394,12 @@
       S.busy = true;
       var take = S.pv.rows.map(function (r) { return Object.assign({}, r, { duplicate: r.duplicate && !S.take[r.line] }); });
       var rec = S.pv.reconcile, closing = rec && rec.closing ? Object.assign({}, rec.closing, typeof rec.ok === "boolean" ? { ok: rec.ok } : {}) : null;
-      M.csv.import(take, { file: S.file, format: S.parsed.format, closing: closing, replaces: S.replaces }, function (err, out) {
+      M.csv.import(take, { file: S.file, format: S.parsed.format, closing: closing, replaces: S.replaces, from: S.pv.from, to: S.pv.to }, function (err, out) {
         S.busy = false;
         if (err) { fail(err.message + "."); return; }
         var leftOther = take.filter(function (r) { return !r.duplicate && r.catFrom === "default" && !(r.match && r.match.state === "open"); }).length;
         S.result = { added: out.added, here: take.filter(function (r) { return r.duplicate; }).length, bad: S.pv.errors.length, batch: out.batch,
-          linked: out.linked, created: out.created, suggest: (out.suggest || []).slice(), other: leftOther, replaced: !!S.replaces };
+          linked: out.linked, created: out.created, suggest: (out.suggest || []).slice(), other: leftOther, replaced: !!S.replaces, gone: out.replaced || 0 };
         S.step = 2; p2.announce("Imported " + plural(out.added, "entry", "entries") + "."); draw(); KOS.rerender();
         monthlyCardRepeats(take, S.pv && S.pv.from, S.pv && S.pv.to, S.result.suggest, function (extra) {
           if (!extra.length || !body.isConnected || S.step !== 2 || !S.result || S.result.batch !== out.batch) return;
@@ -390,7 +416,7 @@
       body.appendChild(el("div", { class: "k-mn-done", "data-ui": "money.import-done" }, [el("span", { class: "k-mn-iok k-mn-iok--lg", "aria-hidden": "true", text: "✓" }),
         el("h3", { class: "k-mn-result-h", text: r.added ? "Imported " + plural(r.added, "entry", "entries") : "Nothing was imported" }),
         el("p", { class: "k-muted k-mn-small", text: [S.file, S.pv && S.pv.from ? p2.shortDate(S.pv.from) + " – " + p2.shortDate(S.pv.to) : null,
-          rec && rec.ok === true ? "the balances add up" : null, r.replaced ? "the earlier import replaced" : null].filter(Boolean).join(" · ") })]));
+          rec && rec.ok === true ? "the balances add up" : null, r.replaced ? "the earlier import's " + plural(r.gone || 0, "entry", "entries") + " replaced" : null].filter(Boolean).join(" · ") })]));
       body.appendChild(el("div", { class: "k-mn-counts" }, [
         r.here ? countBtn(r.here, "skipped · already here", "muted") : null,
         r.linked ? countBtn(r.linked, r.linked === 1 ? "recurring bill counted" : "recurring bills counted", "teal") : null,
@@ -427,7 +453,7 @@
         })), "k-mn-suggest", "money.import-suggestions"));
       }
       foot.appendChild(p2.btn("Undo import", "k-btn--quiet", function () {
-        M.undoBatch(r.batch, function (e, n2) { ov.close(); p2.announce("Import undone · " + plural(n2 || 0, "entry", "entries") + " removed"); KOS.rerender(); });
+        M.undoBatch(r.batch, function (e, n2, back) { ov.close(); p2.announce("Import undone · " + plural(n2 || 0, "entry", "entries") + " removed" + (back ? " · " + plural(back, "earlier entry", "earlier entries") + " back" : "")); KOS.rerender(); });
       }, "money.import-undo"));
       foot.appendChild(el("span", { class: "k-mn-spacer" }));
       foot.appendChild(r.other
@@ -448,6 +474,8 @@
   /* ================= 39d · Transactions › Imports ================= */
   function importsView(host, side) {
     var p = P(), list = M.imports();
+    /* MG-90: a statement imported twice before imports kept a record */
+    if (KOS.moneyRepair && side) KOS.moneyRepair.card(side);
     var holder = p.card([p.head("Imports", list.length ? plural(list.length, "file") : null, null)], "k-mn-imports", "money.imports");
     host.appendChild(holder);
     if (!list.length) {
@@ -466,10 +494,11 @@
           var when = new Date(b.at), whenS = isNaN(when) ? "" : when.getDate() + " " + ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][when.getMonth()];
           var undo = function () {
             U.confirm({ title: "Undo this import?", danger: true, confirm: "Undo import", mark: "入",
-              body: b.file + ": " + plural(n, "entry", "entries") + " leave every total, and any recurring payment it counted is due again." }, function () {
-              M.undoBatch(b.id, function (e, m) {
+              body: b.file + ": " + plural(n, "entry", "entries") + " leave every total, and any recurring payment it counted is due again." +
+                (b.replaced ? " What it replaced comes back." : "") }, function () {
+              M.undoBatch(b.id, function (e, m, back) {
                 if (e) { U.toast(e.message, true); return; }
-                p.announce("Import undone · " + plural(m || 0, "entry", "entries") + " removed");
+                p.announce("Import undone · " + plural(m || 0, "entry", "entries") + " removed" + (back ? " · " + plural(back, "earlier entry", "earlier entries") + " back" : ""));
                 if (p.visit.tx.source === b.id) p.visit.tx.source = "";
                 KOS.rerender();
               });
@@ -490,7 +519,7 @@
       });
     }
     side.appendChild(p.card([p.head("Undo or replace"),
-      el("p", { class: "k-muted k-mn-small", text: "Undo removes every entry of that file. Replace reads a newer file over the same days; its entries go only once the new ones are in." }),
+      el("p", { class: "k-muted k-mn-small", text: "Undo removes every entry of that file. Replace reads a newer file over its days: only its entries inside the new file's days go, once the new ones are in, and Undo on the new one brings them back." }),
       p.btn("Import a statement", "k-btn--sm", function () { importDialog(); }, "money.imports-new")], "", "money.imports-help"));
   }
 

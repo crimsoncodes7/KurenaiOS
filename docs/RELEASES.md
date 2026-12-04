@@ -15,7 +15,26 @@ the service-worker version). Git holds the rest.
   `5bece3e`). `ai-chat` is deployed as version 6 (images for Gemini, 26 October 2026); the
   `kos_reports` migration `20261012000001` is applied; so is `kos_money`
   (`20261019000001`, 19 October 2026), live since the Money and Goals release.
-- Latest release: sw `kos-qol-6` (29 November 2026, `release/kos-qol-6`
+- Latest release: sw `kos-qol-7` (4 December 2026, four branches merged
+  into main; immutable https://9b79591a.kurenai-os.pages.dev): the December audit's Batch 3 fixes,
+  each signed off by Gemini 4 Carbon. CC-29 / CM-31 (P0): since
+  `kos-integrity-12` a real (lazy) boot never derived the worked cards'
+  exam items (1,286 of 2,301 missing, every F201 leaf among them); the
+  content files skip lazy-index's stand-ins again, and the automatic repair
+  `exam-keys-full-layout` (`js/core/repair-examkeys.js`, invariant 111c)
+  moves answers given in the window to their question from the layout
+  `KOS.content.extend` records, two-phase, settling, and never fetching
+  under Save-Data (smoke142 M, smoke202 I–J). MG-61 (P0): Replace only for
+  a covering statement; the preview reads it against what stays and the
+  same bank entries take over their old ones in place with their category,
+  note, tags and recurring link; Undo restores them (smoke149 M, smoke161
+  E). MG-90: the consent repair for the statement imported twice, its card
+  on Money's Overview and Transactions too (smoke149 N). Neon's
+  `neon/mock-content-fixes-1` (user-authorised): CM-32, CM-34, CC-35, CC-30
+  (F201's 17 six- and nine-mark answers marked by level, the Notes without
+  point chips), CM-29, CARBON-3-1 and the CM-33 moved-card clean-up, with
+  0 key shifts (smoke203). Gate 185. No server change.
+- Previous release: sw `kos-qol-6` (29 November 2026, `release/kos-qol-6`
   into main `548c81d7`; immutable https://de7f005c.kurenai-os.pages.dev): mock-revision polish and the
   Carbon-verified fixes. Neon's `neon/mock-study-polish-1` (user-authorised,
   T1–T9b): the exam-question engine and the quiz's score screen moved to the
@@ -33,7 +52,7 @@ the service-worker version). Git holds the rest.
   whole by the later review; CARBON-SWEEP2-5, the personal deck loads the
   answer pad and Write falls back to Think without it. Gate 184 (smoke202
   H). No server change.
-- Previous release: sw `kos-qol-5` (27 November 2026, `release/kos-qol-5`
+- Before it: sw `kos-qol-5` (27 November 2026, `release/kos-qol-5`
   into main `b115a85a`; immutable https://7a10f634.kurenai-os.pages.dev):
   the December audit's Batch 1 hotfixes, verified by Gemini 4 Carbon.
   SY-38 (P0) and DI-33: a pull or another tab that re-keys a record an

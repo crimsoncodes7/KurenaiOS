@@ -345,6 +345,7 @@
     var n = /^\(?(\d+)\)?(?:\s*marks?)?$/i.exec(String(str).trim());
     return n ? +n[1] : null;
   }
+  function lvlMarked(w) { return Array.isArray(w.levels) && w.levels.length > 0; }
   function workedTotal(steps) {
     var sum = 0, any = 0;
     for (var i = 0; i < (steps || []).length; i++) {
@@ -449,8 +450,9 @@
               (st.m != null ? '<div class="k-n-wm">' + rich(st.m) + "</div>" : "") +
               (st.fig && window.KOS.figures ? KOS.figures.render(st.fig) : "") +
               (st.n ? '<div class="k-n-wn">' + inline(aqaWords(st.n)) + "</div>" : "") + "</div>" +
-              (st.mk ? '<span class="k-n-wmk" title="Mark">' + esc(st.mk) + "</span>" : "") + "</li>";
-          }).join("") + workedTotal(w.steps) + "</ol>" +
+              /* a levels-of-response card (F201) is marked by level, not point by point */
+              (st.mk && !lvlMarked(w) ? '<span class="k-n-wmk" title="Mark">' + esc(st.mk) + "</span>" : "") + "</li>";
+          }).join("") + (lvlMarked(w) ? "" : workedTotal(w.steps)) + "</ol>" +
           (w.result ? '<div class="k-n-answer"><b>Answer</b><span>' + inline(w.result) + "</span></div>" : "") +
           /* "Your turn" (5.19, 43): a part to fill in that the app marks —
              a trace table, SQL that runs, a circuit, predict-then-Run */
@@ -601,6 +603,10 @@
     if (!y || !pq) return null;
     return (it.level === "AS" || /\bAS\b/.test(src) ? "AS" : "AL") + "|" + y[1] + "|" + pq[1] + "|" + pq[2] + pq[3].replace(/\s+/g, "");
   }
+  /* a field no save, fork or copy carries (Object.assign and JSON skip it) */
+  function hide(o, k, v) { Object.defineProperty(o, k, { value: v, enumerable: false, configurable: true, writable: true }); }
+  /* an exam item examFromWorked() made from a worked card (CC-29) */
+  function isDerived(it) { return !!(it && it._derived); }
   function extend(key, patch) {
     /* (a stand-in for a bundle still loading is not an entry to add to:
        js/core/lazy.js) */
@@ -614,7 +620,14 @@
         /* each item keeps the position it would have had (`oi`): a typed
            answer, its handwriting and its marks are keyed by it, so dropping
            a duplicate never hands one question's work to the next */
-        if (e._examN == null) e._examN = (e.exam || []).length;
+        if (e._examN == null) {
+          e._examN = (e.exam || []).length;
+          /* CC-29: the layout the banks were laid over, for
+             js/core/repair-examkeys.js (never saved: not enumerable) */
+          hide(e, "_examBase", e._examN);
+          hide(e, "_examD", (e.exam || []).filter(isDerived).length);
+          hide(e, "_examDrop", {});
+        }
         var base = e._examN, have = {};
         e._examN += add.length;
         /* only Computer Science's banks repeat its worked cards' questions
@@ -623,7 +636,14 @@
         var dedupe = /^compsci:/.test(key);
         (e.exam || []).forEach(function (it) { var pk = paperKey(it); if (pk) have[pk] = true; });
         add = add.map(function (it, j) { return Object.assign({}, it, { oi: base + j }); })
-          .filter(function (it) { if (!dedupe) return true; var pk = paperKey(it); if (pk && have[pk]) return false; if (pk) have[pk] = true; return true; });
+          .filter(function (it) {
+            if (!dedupe) return true;
+            var pk = paperKey(it);
+            /* (by its key: an item's own `qk`, else its place) */
+            if (pk && have[pk]) { if (e._examDrop) e._examDrop[it.qk != null ? "qk:" + it.qk : String(it.oi)] = pk; return false; }
+            if (pk) have[pk] = true;
+            return true;
+          });
       }
       e[k] = (e[k] || []).concat(add);
     });
@@ -687,6 +707,8 @@
         if (examTry.length) item.try = examTry;
       }
       if (lvl) item.level = lvl;
+      if (Array.isArray(w.levels) && w.levels.length) item.levels = w.levels.slice();
+      hide(item, "_derived", true);
       out.push(item);
     });
     return out;
@@ -697,6 +719,7 @@
     get: function (sid, ref) { return window.KOS_CONTENT[sid + ":" + ref] || null; },
     extend: extend,
     examFromWorked: examFromWorked,
+    isDerived: isDerived,
     has: function (sid, ref) { return !!window.KOS_CONTENT[sid + ":" + ref]; },
     renderBlocks: renderBlocks,
     splitPages: splitPages,

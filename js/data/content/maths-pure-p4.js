@@ -7,7 +7,9 @@
    Statistical Tables booklet. Past-paper item banks stay in bank-maths-pure-b.js. */
 window.KOS_CONTENT = window.KOS_CONTENT || {};
 (function (C) {
-var before = Object.keys(C);
+/* CC-29: a lazy boot has put a stand-in at every key (js/data/lazy-index.js); a stand-in is not
+   an entry this file found, so its exam items are still derived from the worked cards */
+var before = Object.keys(C).filter(function (k) { return !(window.KOS && KOS.lazy && KOS.lazy.isStub && KOS.lazy.isStub(C[k])); });
 
 /* =====================================================================
    4.1  Binomial expansion — positive integer n (AS) and any rational n
@@ -708,7 +710,7 @@ C["maths:4.2"] = {
   quiz: [
     { q: "$u_n = \\frac{1}{3n + 1}$ is", opts: ["increasing", "decreasing", "periodic", "constant"], ans: 1, why: "As $n$ grows, $3n + 1$ grows, so $\\frac{1}{3n + 1}$ falls." },
     { q: "$u_1 = 3$, $u_{n+1} = \\frac{1}{u_n}$ has order", opts: ["1", "2", "3", "not periodic"], ans: 1, why: "$3, \\frac13, 3, \\ldots$" },
-    { q: "Sum of 50 terms of a period-3 sequence with cycle $2, 5, -1$:", opts: ["96", "102", "98", "100"], ans: 1, why: "$16 \\times 6 + 2 + 5$." },
+    { q: "Sum of 50 terms of a period-3 sequence with cycle $2, 5, -1$:", opts: ["96", "103", "98", "100"], ans: 1, why: "$16 \\times 6 + 2 + 5 = 103$." },
     { q: "$u_{n+1} = u_n + 7\\cos\\frac{n\\pi}{2}$: $\\cos\\frac{n\\pi}{2}$ for $n = 1, 2, 3, 4$ is", opts: ["$1, 0, -1, 0$", "$0, -1, 0, 1$", "$0, 1, 0, -1$", "$1, -1, 1, -1$"], ans: 1, why: "Radians: $\\cos\\frac{\\pi}{2} = 0$, $\\cos\\pi = -1$, …" },
     { q: "A recurrence gives $k^2 + k - 2 = 0$ and the sequence must have order 3. $k =$", opts: ["1", "$-2$", "2", "$-1$"], ans: 1, why: "$k = 1$ makes it constant." },
     { q: "$u_n = (-1)^n n$ is", opts: ["increasing", "decreasing", "periodic with period 2", "none of these"], ans: 3, why: "$-1, 2, -3, 4, \\ldots$ alternates and grows." }
@@ -1056,7 +1058,7 @@ C["maths:4.5"] = {
     { q: "Which ratio gives a convergent series?", opts: ["$r = 1.01$", "$r = -0.9$", "$r = -1$", "$r = 2$"], ans: 1, why: "$|r| < 1$." },
     { q: "8% growth per year for 5 years multiplies by", opts: ["$1.4$", "$1.08^5$", "$1.08 \\times 5$", "$5^{1.08}$"], ans: 1, why: "Each year multiplies by $1.08$: five years give $1.08^5$." },
     { q: "In the proof of $S_n$, subtracting $rS_n$ from $S_n$ leaves", opts: ["$a - ar^n$", "$a + ar^n$", "$ar^n$", "$a$"], ans: 0, why: "First term of one, last of the other." },
-    { q: "$2 \\times 1.05^{n-1} > 10$ first holds for $n =$", opts: ["33", "34", "35", "32"], ans: 2, why: "$n - 1 > \\frac{\\ln5}{\\ln1.05} = 32.99$, so $n - 1 = 33$." }
+    { q: "$2 \\times 1.05^{n-1} > 10$ first holds for $n =$", opts: ["33", "34", "35", "32"], ans: 1, why: "$n - 1 > \\frac{\\ln5}{\\ln1.05} = 32.99$, so $n - 1 = 33$ and $n = 34$." }
   ]
 };
 
@@ -1137,7 +1139,7 @@ C["maths:4.6"] = {
 /* the exam-tagged worked cards above are this section's past-paper
    practice: derive the self-marking exam items from them once */
 Object.keys(C).forEach(function (k) {
-  if (before.indexOf(k) >= 0 || !window.KOS || !KOS.content) return;
+  if (before.indexOf(k) >= 0 || !window.KOS || !KOS.content || (KOS.lazy && KOS.lazy.isStub && KOS.lazy.isStub(C[k]))) return;
   C[k].exam = (C[k].exam || []).concat(KOS.content.examFromWorked(C[k].notes));
 });
 })(window.KOS_CONTENT);

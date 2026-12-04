@@ -316,21 +316,21 @@ X("compsci:4.3.6.1", {
   notes: [
     { page: "Past-paper patterns" },
     { h: "Dijkstra — 2018, 2022, 2025" },
-    "The 2018 trace (7 marks) was marked by column: the order of nodes taken from the queue (*A* column), the distance entries being set and then **not changing** once final, and the final **predecessor array P**. Follow-ups: *what the output represents* — **the shortest distance / time** between the two nodes (\"shortest route\" is rejected — that is what P gives); *purpose of P* — stores the previous node on the shortest path to each node so the **path can be recreated**. 2022 true/false: works on **directed and undirected**, **weighted and unweighted** graphs; cannot prove the halting problem.",
+    "The 2018 trace (7 marks) was marked by column: the order of nodes taken from the queue (*A* column), the distance entries being set and then **not changing** once final, and the final **predecessor array P**. Follow-ups: *what the output represents* — **the shortest distance / time** between the two nodes (\"shortest route\" is rejected — that is what P gives); *purpose of P* — stores the previous node on the shortest path to each node so the **path can be recreated**. 2022 true/false: works on **directed and undirected** graphs, **weighted graphs only** (non-negative edge weights; use BFS for unweighted graphs); cannot prove the halting problem.",
     { callout: { t: "memorise", h: "State the purpose (2025, 1 mark)", body: "*Find the shortest / lowest-cost path from one node to every other node (or between two nodes) in a graph.*" }},
     { callout: { t: "tip", body: "The 2017 heuristic question: a **heuristic** finds a solution that *might not be the best*, using knowledge of the domain to cut the search space — e.g. A* visiting cells nearer the goal first." }}
   ],
   flashcards: [
     ["State the purpose of Dijkstra's algorithm.", "To find the shortest (lowest-cost) path from a start node to every other node — or to a particular node — in a weighted graph.", 10],
     ["What does the distance array hold at the end?", "The shortest distance from the start node to each node.", 11],
-    ["Can Dijkstra's algorithm be used on directed graphs? Unweighted graphs?", "Yes to both (treat unweighted edges as weight 1).", 13],
+    ["Can Dijkstra's algorithm be used on directed graphs? Unweighted graphs?", "Directed graphs: yes. Unweighted graphs: no (AQA 2022) — Dijkstra requires weighted graphs with non-negative edge weights; use BFS for unweighted graphs.", 13],
     ["What restriction does Dijkstra's algorithm have?", "Edge weights must be non-negative.", 14],
     ["Which node is processed next at each step?", "The unvisited node with the smallest current distance (a priority queue).", 15],
     ["How does Dijkstra relate to BFS?", "BFS is the special case where all edges have equal weight; Dijkstra uses a priority queue instead of a plain queue.", 17]
   ],
   quiz: [
     { q: "The final distance array of Dijkstra's algorithm represents:", opts: ["the shortest route from the start to each node", "the shortest distance from the start to each node", "the number of edges from the start to each node", "the order in which the nodes were visited"], ans: 1, why: "'Shortest route' is what the predecessor array reconstructs." },
-    { oi: 6, q: "Dijkstra's algorithm CANNOT be used when:", opts: ["the graph is directed", "edges have negative weights", "the graph is unweighted", "the graph has over 1000 nodes"], ans: 1, why: "Negative weights break the greedy assumption." },
+    { oi: 6, q: "Dijkstra's algorithm CANNOT be used when:", opts: ["the graph is directed", "edges have negative weights", "the graph is undirected", "the graph has over 1000 nodes"], ans: 1, why: "Negative weights break the greedy assumption (Dijkstra requires weighted graphs with non-negative weights)." },
     { oi: 7, q: "A heuristic approach:", opts: ["always finds the optimum, but faster than brute force", "may not find the best solution but reduces the search", "is a data structure for storing the best solution", "is exponential, as it tries every possible route"], ans: 1, why: "The 2017 mark-scheme definition." },
     { oi: 8, q: "In a trace, a node's distance stops changing once:", opts: ["it is dequeued/visited", "the trace ends", "its predecessor is set", "it has two edges"], ans: 0, why: "Visited nodes have final distances." },
     { oi: 9, q: "True or false: Dijkstra's algorithm can be used to prove the halting problem cannot be solved.", opts: ["True", "False"], ans: 1, why: "Unrelated — the 2022 true/false row." }
@@ -343,7 +343,7 @@ X("compsci:4.3.6.1", {
         { q: "State what `D[5]` represents, and explain how `P` can be used to find the route from node 1 to node 5.", marks: 2, ms: ["The shortest distance / lowest cost from node 1 to node 5 (1)", "Follow P backwards from 5: 5 ← 4 ← 2 ← 3 ← 1, giving the path 1, 3, 2, 4, 5 (1)"] }
       ] },
     { src: "AQA 2022 · P1 Q04.1", q: "State whether each statement about Dijkstra's algorithm is true or false: (i) it calculates the shortest path between a node and other nodes in a graph; (ii) it can be used to prove that the halting problem cannot be solved; (iii) it can be used with directed and undirected graphs; (iv) it can only be used with weighted graphs.", marks: 2,
-      ms: ["(i) True, (ii) False (1)", "(iii) True, (iv) False (1)"] },
+      ms: ["(i) True, (ii) False (1)", "(iii) True, (iv) True (1) — Dijkstra requires weighted graphs with non-negative weights; BFS handles unweighted graphs."] },
     { src: "AQA 2017 · P1 Q05.4", q: "A route-finding program uses a heuristic approach rather than Dijkstra's algorithm. Explain what is meant by a heuristic approach and why it might be chosen.", marks: 2,
       ms: ["A heuristic employs a method of finding a solution that might not be the best (1)", "It uses knowledge of the domain to cut down the search space / consider fewer nodes / consider promising nodes first, so it is faster (1)"] }
   ]

@@ -447,7 +447,11 @@ Read this file before editing or testing anything in its domain.
     boot and injected, in order, the first time something needs them. The
     tags ARE the manifest: the service worker's precache and every test
     loader read the same tags, so nothing else lists the files, and a file
-    is in one bundle or at boot, never both. PAGE MODULES ride bundles too
+    is in one bundle or at boot, never both. A content file that works on
+    what it adds (exam items derived from worked cards, F201's notes
+    flattened) passes over a key that is a stand-in (`KOS.lazy.isStub`), so
+    a lazy boot builds exactly the eager boot's content (CC-29; smoke142 M
+    compares every key with lazy-index's eager counts). PAGE MODULES ride bundles too
     (W8, AP-01 stage 2): `exams-pages`, and `page-money`, `page-governor`,
     `page-code`, `page-mind`, `page-ja`, `page-help`, `page-shrine`,
     `page-reports`, `page-sync`, `page-data` (Backup & Restore) and `page-creatives` (Creatives' Writing
