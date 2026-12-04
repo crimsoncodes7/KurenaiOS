@@ -100,6 +100,16 @@ step("D · CC-30: all 17 F201 6/9-mark items carry OCR levels and quiz-extra ren
   big.forEach((x) => {
     assert(Array.isArray(x.e.levels) && x.e.levels.length === 4, x.k + " has 4-entry levels");
   });
+  /* the Notes draw a levels card as levels too: no point chips, no Total */
+  const lvCards = [];
+  f201.forEach((k) => (app.window.KOS_CONTENT[k].notes || []).forEach((b) => { if (b && b.worked && b.worked.levels) lvCards.push(b); }));
+  eq(lvCards.length, 17, "17 F201 worked cards carry levels");
+  const nh = doc.createElement("div");
+  nh.innerHTML = K.content.renderBlocks(lvCards);
+  eq([qa(".k-n-wsteps .k-n-wmk", nh).length, qa("[data-ui='content.worked-total']", nh).length], [0, 0], "Notes show no [1] chips or Total on a levels card");
+  const pointCard = Object.values(app.window.KOS_CONTENT).map((e) => (Array.isArray(e.notes) ? e.notes : []).find((b) => b && b.worked && !b.worked.levels && (b.worked.steps || []).some((s) => s && s.mk))).find(Boolean);
+  nh.innerHTML = K.content.renderBlocks([pointCard]);
+  assert(qa(".k-n-wmk", nh).length > 0, "a point-marked card still shows its chips");
 
   for (const targetMarks of [6, 9]) {
     const sample = big.find((x) => x.m === targetMarks);
