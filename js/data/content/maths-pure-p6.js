@@ -89,13 +89,12 @@ C["maths:6.1"] = {
     { callout: { t: "mnemonic", h: "\"Through one, never zero, $c$ is the floor\"", body: "$a^x$ passes through $(0, 1)$, is never zero, and adding $c$ lifts the asymptote to $y = c$." } }
   ],
   flashcards: [
-    ["Key features of $y = a^x$, $a > 1$?", "Through $(0, 1)$, positive, increasing, asymptote $y = 0$."],
-    ["What is special about $y = e^x$?", "Its gradient equals its value: $\\frac{d}{dx}e^x = e^x$."],
-    ["Asymptote and $y$-intercept of $y = 3e^{-0.5x} + 2$?", "$y = 2$; $(0, 5)$."],
-    ["Solve $4^x = 100$.", "$x = \\frac{\\ln100}{\\ln4} = 3.32$."],
-    ["$y = (\\frac12)^x$ compared with $y = 2^x$?", "Reflection in the $y$-axis (since $(\\frac12)^x = 2^{-x}$); decreasing."],
-    ["Write $2^x$ with base $e$.", "$e^{x\\ln 2}$."],
-    ["Where does $y = 4 - e^x$ cross the $x$-axis?", "$x = \\ln 4$."]
+    ["Key features of $y = a^x$, $a > 1$?", "Through $(0, 1)$, positive, increasing, asymptote $y = 0$.", 0],
+    ["What is special about $y = e^x$?", "Its gradient equals its value: $\\frac{d}{dx}e^x = e^x$.", 1],
+    ["Asymptote and $y$-intercept of $y = 3e^{-0.5x} + 2$?", "$y = 2$; $(0, 5)$.", 2],
+    ["$y = (\\frac12)^x$ compared with $y = 2^x$?", "Reflection in the $y$-axis (since $(\\frac12)^x = 2^{-x}$); decreasing.", 4],
+    ["Write $2^x$ with base $e$.", "$e^{x\\ln 2}$.", 5],
+    ["Where does $y = 4 - e^x$ cross the $x$-axis?", "$x = \\ln 4$.", 6]
   ],
   quiz: [
     { q: "$y = e^{x} + 3$ has asymptote", opts: ["$y = 3$", "$y = 0$", "$x = 3$", "$y = 1$"], ans: 0, why: "$e^x \\to 0$." },
@@ -262,11 +261,10 @@ C["maths:6.3"] = {
     { callout: { t: "mnemonic", h: "\"Log is the power\"", body: "$\\log_a x$ answers the question: $a$ to what power gives $x$? Say it to yourself and $\\log_2 8 = 3$ is automatic." } }
   ],
   flashcards: [
-    ["$\\log_a x = y$ means…", "$a^y = x$."],
+    ["$\\log_a x = y$ means…", "$a^y = x$.", 0],
     ["Graph of $y = \\ln x$: key features?", "Through $(1, 0)$, asymptote $x = 0$, only for $x > 0$, increasing.", 2],
     ["Solve $e^{2x+1} = 7$.", "$x = \\frac{\\ln7 - 1}{2}$.", 3],
     ["Solve $\\ln(3x - 2) = 4$.", "$x = \\frac{e^4 + 2}{3}$.", 4],
-    ["Solve $4^{3p-1} = 5^{210}$.", "$(3p-1)\\ln4 = 210\\ln5$, $p = 81.6$.", 5],
     ["Why can $18 + 65e^{-t/8}$ never be 15?", "$e^{-t/8} > 0$ so the value always exceeds 18.", 6],
     ["$\\log_a 1$ and $\\log_a a$?", "0 and 1.", 7],
     ["Time for $25 + 50e^{-0.03t}$ to reach 60?", "$e^{-0.03t} = 0.7$, $t = 11.9$.", 8]
@@ -354,13 +352,11 @@ C["maths:6.4"] = {
     { callout: { t: "mnemonic", h: "\"Add → times, subtract → divide, coefficient → power\"", body: "The three laws in the direction you use them to combine. Read backwards to split." } }
   ],
   flashcards: [
-    ["State the three laws of logarithms.", "$\\log xy = \\log x + \\log y$; $\\log\\frac xy = \\log x - \\log y$; $\\log x^k = k\\log x$."],
-    ["Is $\\log(a - b) = \\log a - \\log b$?", "No — the difference of logs is the log of the quotient."],
-    ["Solve $2\\log_3(x+1) = 1 + \\log_3(x+7)$.", "$(x+1)^2 = 3(x+7)$, $x = 5$ ($-4$ rejected)."],
-    ["Solve $2\\log_4(2 - x) - \\log_4(x + 5) = 1$.", "$(2-x)^2 = 4(x+5)$, $x = 4 - 4\\sqrt2$ (need $x < 2$)."],
-    ["$a = \\log_2 x$, $b = \\log_2(x+8)$: $\\log_2(8 + \\frac{64}{x})$?", "$\\log_2\\frac{8(x+8)}{x} = 3 + b - a$."],
-    ["How do you write the number 2 as a log base 5?", "$2 = \\log_5 25$."],
-    ["Why must you check roots of a log equation?", "Log arguments must be positive; the algebra can create roots that make them negative."],
+    ["State the three laws of logarithms.", "$\\log xy = \\log x + \\log y$; $\\log\\frac xy = \\log x - \\log y$; $\\log x^k = k\\log x$.", 0],
+    ["Is $\\log(a - b) = \\log a - \\log b$?", "No — the difference of logs is the log of the quotient.", 1],
+    ["$a = \\log_2 x$, $b = \\log_2(x+8)$: $\\log_2(8 + \\frac{64}{x})$?", "$\\log_2\\frac{8(x+8)}{x} = 3 + b - a$.", 4],
+    ["How do you write the number 2 as a log base 5?", "$2 = \\log_5 25$.", 5],
+    ["Why must you check roots of a log equation?", "Log arguments must be positive; the algebra can create roots that make them negative.", 6]
   ],
   quiz: [
     { q: "$\\log_2 12 - \\log_2 3 =$", opts: ["2", "$\\log_2 9$", "4", "$\\log_2 36$"], ans: 0, why: "$\\log_2 4$." },
@@ -433,13 +429,13 @@ C["maths:6.5"] = {
     { callout: { t: "mnemonic", h: "\"Isolate, log, drop, divide\"", body: "Isolate the power; take logs; drop the exponent as a multiplier; divide." } }
   ],
   flashcards: [
-    ["Solve $a^x = b$.", "$x = \\frac{\\log b}{\\log a} = \\log_a b$."],
-    ["Change of base formula?", "$\\log_a b = \\frac{\\log_c b}{\\log_c a}$."],
-    ["$3 \\times 2^x = 15 - 2^{x+1}$: exact $x$?", "$2^x = 3$, $x = \\log_2 3$."],
-    ["$e^{2x} - 5e^x + 6 = 0$?", "$e^x = 2, 3$: $x = \\ln2, \\ln3$."],
-    ["$Ap^4 = 32000$, $Ap^{11} = 50000$: $p$?", "$p^7 = 1.5625$, $p = 1.0658$."],
-    ["$1.08^{n-1} > 3.25$: $n$?", "$n - 1 > 15.3$, so $n \\ge 17$."],
-    ["When does dividing by $\\ln a$ flip an inequality?", "When $0 < a < 1$ ($\\ln a < 0$)."]
+    ["Solve $a^x = b$.", "$x = \\frac{\\log b}{\\log a} = \\log_a b$.", 0],
+    ["Change of base formula?", "$\\log_a b = \\frac{\\log_c b}{\\log_c a}$.", 1],
+    ["$3 \\times 2^x = 15 - 2^{x+1}$: exact $x$?", "$2^x = 3$, $x = \\log_2 3$.", 2],
+    ["$e^{2x} - 5e^x + 6 = 0$?", "$e^x = 2, 3$: $x = \\ln2, \\ln3$.", 3],
+    ["$Ap^4 = 32000$, $Ap^{11} = 50000$: $p$?", "$p^7 = 1.5625$, $p = 1.0658$.", 4],
+    ["$1.08^{n-1} > 3.25$: $n$?", "$n - 1 > 15.3$, so $n \\ge 17$.", 5],
+    ["When does dividing by $\\ln a$ flip an inequality?", "When $0 < a < 1$ ($\\ln a < 0$).", 6]
   ],
   quiz: [
     { q: "$5^x = 40$: $x =$", opts: ["$\\tfrac{\\ln 40}{\\ln 5}$", "$\\tfrac{\\ln 5}{\\ln 40}$", "$\\ln 40 - \\ln 5$", "$\\tfrac{\\log 40}{\\ln 5}$"], ans: 0, why: "Logs of both sides." },
@@ -524,14 +520,14 @@ C["maths:6.6"] = {
     { callout: { t: "mnemonic", h: "\"Power law → log both; exponential → log $y$ only\"", body: "And the intercept is always the log of the front constant." } }
   ],
   flashcards: [
-    ["$y = ax^n$ linearised?", "$\\log y = n\\log x + \\log a$: plot $\\log y$ vs $\\log x$."],
-    ["$y = kb^x$ linearised?", "$\\log y = x\\log b + \\log k$: plot $\\log y$ vs $x$."],
-    ["Line $\\log V = -0.021t + 3$: $a$ and $b$ in $V = ab^t$?", "$a = 10^3 = 1000$, $b = 10^{-0.021} = 0.953$."],
-    ["$\\log T$ vs $\\log l$ through $(-0.7, 0)$ and $(0.21, 0.45)$: $b$?", "$\\frac{0.45}{0.91} \\approx 0.49$."],
-    ["$\\log_{10}V = 0.072t + 2.379$ → $V = $?", "$10^{2.379} \\times (10^{0.072})^t = 239 \\times 1.18^t$."],
-    ["Meaning of $b$ in $V = ab^t$?", "The factor by which $V$ multiplies each unit of $t$."],
-    ["$h^2 = at + b$ from $(2, 2.6)$ and $(10, 5.1)$?", "$a = 2.41$, $b = 1.95$ (use $h^2$)."],
-    ["Intercept of a $\\ln y$ vs $x$ plot is 3.95: $a$?", "$e^{3.95} \\approx 52$."]
+    ["$y = ax^n$ linearised?", "$\\log y = n\\log x + \\log a$: plot $\\log y$ vs $\\log x$.", 0],
+    ["$y = kb^x$ linearised?", "$\\log y = x\\log b + \\log k$: plot $\\log y$ vs $x$.", 1],
+    ["Line $\\log V = -0.021t + 3$: $a$ and $b$ in $V = ab^t$?", "$a = 10^3 = 1000$, $b = 10^{-0.021} = 0.953$.", 2],
+    ["$\\log T$ vs $\\log l$ through $(-0.7, 0)$ and $(0.21, 0.45)$: $b$?", "$\\frac{0.45}{0.91} \\approx 0.49$.", 3],
+    ["$\\log_{10}V = 0.072t + 2.379$ → $V = $?", "$10^{2.379} \\times (10^{0.072})^t = 239 \\times 1.18^t$.", 4],
+    ["Meaning of $b$ in $V = ab^t$?", "The factor by which $V$ multiplies each unit of $t$.", 5],
+    ["$h^2 = at + b$ from $(2, 2.6)$ and $(10, 5.1)$?", "$a = 2.41$, $b = 1.95$ (use $h^2$).", 6],
+    ["Intercept of a $\\ln y$ vs $x$ plot is 3.95: $a$?", "$e^{3.95} \\approx 52$.", 7]
   ],
   quiz: [
     { q: "A straight line on a $\\log y$ vs $\\log x$ plot means", opts: ["$y = ax^n$", "$y = kb^x$", "$y = mx + c$", "$y = a\\ln x$"], ans: 0, why: "$\\log y = \\log a + n\\log x$ is a line in $\\log x$, so $y = ax^n$." },
@@ -650,11 +646,11 @@ C["maths:6.7"] = {
     { callout: { t: "mnemonic", h: "\"Zero for the start, infinity for the limit, logs for the time, differentiate for the rate\"", body: "Four question types, four moves." } }
   ],
   flashcards: [
-    ["Initial value of $V = c + Ae^{-kt}$? Limit?", "$c + A$; $c$ (approached, never reached)."],
-    ["$h = 31 - Ae^{-kt}$ with $h(10) = 6$, $h(20) = 11$: $k$?", "$e^{-10k} = \\frac{20}{25} = 0.8$, $k = -\\frac{\\ln0.8}{10} = 0.0223$."],
-    ["Coffee: $H = Ae^{-Bt} + 30$, initially 85 °C cooling at 7.5 °C/min: $A$, $B$?", "$A = 55$; $-55B = -7.5$, $B = 0.136$."],
-    ["Why is $A = 0.2e^{0.3t}$ unrealistic long-term?", "Unbounded growth — the pond has a finite area; growth slows."],
-    ["Ethanol model limit 69.6 °C but it boiled at 78 °C: verdict?", "Model unsuitable — it never reaches the boiling point."],
+    ["Initial value of $V = c + Ae^{-kt}$? Limit?", "$c + A$; $c$ (approached, never reached).", 0],
+    ["$h = 31 - Ae^{-kt}$ with $h(10) = 6$, $h(20) = 11$: $k$?", "$e^{-10k} = \\frac{20}{25} = 0.8$, $k = -\\frac{\\ln0.8}{10} = 0.0223$.", 1],
+    ["Coffee: $H = Ae^{-Bt} + 30$, initially 85 °C cooling at 7.5 °C/min: $A$, $B$?", "$A = 55$; $-55B = -7.5$, $B = 0.136$.", 2],
+    ["Why is $A = 0.2e^{0.3t}$ unrealistic long-term?", "Unbounded growth — the pond has a finite area; growth slows.", 3],
+    ["Ethanol model limit 69.6 °C but it boiled at 78 °C: verdict?", "Model unsuitable — it never reaches the boiling point.", 4],
     ["Sales modelled by $N = 5000 - 5000e^{-0.075t}$. Refinement when sales will now cap at 6500?", "$N = 6500 - 6500e^{-0.075t}$.", 6],
     ["Rates equal in magnitude: $0.8e^{0.04T} = 4.8e^{-0.02T}$ gives…", "$e^{0.06T} = 6$, $T = \\frac{\\ln 6}{0.06} = 29.9$.", 7]
   ],

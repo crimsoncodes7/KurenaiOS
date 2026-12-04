@@ -543,31 +543,30 @@ C["maths:4.1"] = {
     ] }
   ],
   flashcards: [
-    ["Binomial theorem for a positive integer $n$?", "$(a + b)^n = a^n + \\binom{n}{1}a^{n-1}b + \\binom{n}{2}a^{n-2}b^2 + \\ldots + b^n$; $n + 1$ terms, valid for all $x$."],
-    ["Binomial series for any rational $n$?", "$(1 + x)^n = 1 + nx + \\frac{n(n-1)}{2!}x^2 + \\frac{n(n-1)(n-2)}{3!}x^3 + \\ldots$, valid for $|x| < 1$."],
-    ["$\\binom{n}{r}$ in factorials?", "$\\frac{n!}{r!\\,(n-r)!}$; also written $^nC_r$. $\\binom{n}{r} = \\binom{n}{n-r}$."],
-    ["The general term of $(a + b)^n$ — the term in $b^r$?", "$\\binom{n}{r}a^{n-r}b^r$, which is term number $r + 1$."],
-    ["Why does the positive-integer expansion terminate?", "$\\binom{n}{r} = 0$ for $r > n$ — equivalently the factor $(n - n) = 0$ appears in every coefficient after $x^n$. For non-integer $n$ that factor never appears."],
-    ["Why does $(1 + x)^n$ need $|x| < 1$ for rational $n$?", "The tail is eventually geometric with ratio of size $|x|$ (e.g. $n = -1$ gives $1 - x + x^2 - \\ldots$); it diverges for $|x| \\ge 1$."],
-    ["How do you expand $(a + bx)^n$ for rational $n$?", "Take out $a^n$: $a^n\\left(1 + \\frac{b}{a}x\\right)^n$, expand the bracket with $X = \\frac{b}{a}x$, multiply **every** term by $a^n$."],
-    ["Range of validity of $(a + bx)^n$, rational $n$?", "$\\left|\\frac{b}{a}x\\right| < 1 \\Rightarrow |x| < \\left|\\frac{a}{b}\\right|$. Independent of $n$ and of the sign of $b$."],
-    ["Validity of a product or sum of two expansions?", "The intersection — the tighter of the two ranges."],
-    ["$(1 + x)^{-1}$, $(1 - x)^{-1}$, $(1 + x)^{-2}$, $(1 + x)^{\\frac12}$ to $x^3$?", "$1 - x + x^2 - x^3$; $1 + x + x^2 + x^3$; $1 - 2x + 3x^2 - 4x^3$; $1 + \\frac12 x - \\frac18 x^2 + \\frac{1}{16}x^3$."],
-    ["Expand $(1 - 9x)^{\\frac12}$ to $x^3$ and give the validity.", "$1 - \\frac92 x - \\frac{81}{8}x^2 - \\frac{729}{16}x^3 + \\ldots$, $|x| < \\frac19$."],
-    ["$(4 + 5x)^{\\frac12}$ to $x^2$?", "$2\\left(1 + \\frac54 x\\right)^{\\frac12} = 2 + \\frac54 x - \\frac{25}{64}x^2 + \\ldots$, $|x| < \\frac45$."],
-    ["$(3 + x)^{-2}$ to $x^2$?", "$\\frac19\\left(1 + \\frac x3\\right)^{-2} = \\frac19 - \\frac{2}{27}x + \\frac{1}{27}x^2 + \\ldots$, $|x| < 3$."],
-    ["Coefficient of $x^4$ in $(a + 2x)^7$?", "$\\binom{7}{4}a^3 \\cdot 2^4 = 560a^3$."],
-    ["Coefficient of $x^2$ in $(1 + p_1x + p_2x^2)(1 + q_1x + q_2x^2)$?", "$p_2 + p_1q_1 + q_2$ — three contributions."],
-    ["Coefficient of $x^2$ in $\\left(\\frac12 - \\frac{1}{2x}\\right)(6561 - 3888x + 1008x^2 - \\frac{448}{3}x^3)$?", "$\\frac12(1008) + \\left(-\\frac{1}{2}\\right)\\left(-\\frac{448}{3}\\right) = \\frac{1736}{3}$ — the $\\frac1x$ reaches the $x^3$ term."],
-    ["Method: \"use your expansion to estimate $1.925^6$\" from $(2 + \\frac{3x}{4})^6$?", "Solve $2 + \\frac{3x}{4} = 1.925 \\Rightarrow x = -0.1$; substitute $x = -0.1$ into the expansion $64 + 144x + 135x^2$."],
-    ["$(4 + 5x)^{\\frac12}$ at $x = \\frac{1}{10}$ gives what surd, and how do you get $\\sqrt2$?", "$\\sqrt{4.5} = \\frac{3\\sqrt2}{2}$; evaluate the series ($\\frac{543}{256}$) and multiply by $\\frac23$: $\\sqrt2 \\approx \\frac{181}{128}$."],
-    ["Given several valid values of $x$, which gives the best approximation?", "The one with the smallest $|x|$ — later terms shrink fastest."],
-    ["How do you decide over- or under-estimate without calculating?", "Sign of the omitted terms at that $x$: negative omitted terms → overestimate; positive → underestimate."],
-    ["Why must $x = -\\frac29$ not be used in $(1 - 9x)^{\\frac12}$ to find $\\sqrt3$?", "Valid only for $|x| < \\frac19$ and $\\frac29 > \\frac19$ — the series does not converge there, even though the bracket equals 3."],
-    ["Order of work for a partial-fractions + binomial question?", "Divide if improper → decompose → write each fraction as const$\\times(1 + \\ldots)^{-k}$ → expand each → add → validity = tightest range."],
-    ["Partial fraction form for a repeated factor $(5x + 2)^2(1 - 2x)$?", "$\\frac{A}{5x + 2} + \\frac{B}{(5x + 2)^2} + \\frac{C}{1 - 2x}$; find $B$ and $C$ by substituting roots, $A$ by comparing coefficients or $x = 0$."],
-    ["fx-991CW key sequence for $\\binom{8}{3}$?", "8 → CATALOG → Probability → nCr → 3 → EXE (gives 56)."],
-    ["Link between $\\binom{n}{r}$ and $B(n, p)$?", "$(q + p)^n = \\sum\\binom{n}{r}q^{n-r}p^r$: each term is $P(X = r)$, and the sum is $1^n = 1$."]
+    ["Binomial theorem for a positive integer $n$?", "$(a + b)^n = a^n + \\binom{n}{1}a^{n-1}b + \\binom{n}{2}a^{n-2}b^2 + \\ldots + b^n$; $n + 1$ terms, valid for all $x$.", 0],
+    ["Binomial series for any rational $n$?", "$(1 + x)^n = 1 + nx + \\frac{n(n-1)}{2!}x^2 + \\frac{n(n-1)(n-2)}{3!}x^3 + \\ldots$, valid for $|x| < 1$.", 1],
+    ["$\\binom{n}{r}$ in factorials?", "$\\frac{n!}{r!\\,(n-r)!}$; also written $^nC_r$. $\\binom{n}{r} = \\binom{n}{n-r}$.", 2],
+    ["The general term of $(a + b)^n$ — the term in $b^r$?", "$\\binom{n}{r}a^{n-r}b^r$, which is term number $r + 1$.", 3],
+    ["Why does the positive-integer expansion terminate?", "$\\binom{n}{r} = 0$ for $r > n$ — equivalently the factor $(n - n) = 0$ appears in every coefficient after $x^n$. For non-integer $n$ that factor never appears.", 4],
+    ["Why does $(1 + x)^n$ need $|x| < 1$ for rational $n$?", "The tail is eventually geometric with ratio of size $|x|$ (e.g. $n = -1$ gives $1 - x + x^2 - \\ldots$); it diverges for $|x| \\ge 1$.", 5],
+    ["How do you expand $(a + bx)^n$ for rational $n$?", "Take out $a^n$: $a^n\\left(1 + \\frac{b}{a}x\\right)^n$, expand the bracket with $X = \\frac{b}{a}x$, multiply **every** term by $a^n$.", 6],
+    ["Range of validity of $(a + bx)^n$, rational $n$?", "$\\left|\\frac{b}{a}x\\right| < 1 \\Rightarrow |x| < \\left|\\frac{a}{b}\\right|$. Independent of $n$ and of the sign of $b$.", 7],
+    ["Validity of a product or sum of two expansions?", "The intersection — the tighter of the two ranges.", 8],
+    ["$(1 + x)^{-1}$, $(1 - x)^{-1}$, $(1 + x)^{-2}$, $(1 + x)^{\\frac12}$ to $x^3$?", "$1 - x + x^2 - x^3$; $1 + x + x^2 + x^3$; $1 - 2x + 3x^2 - 4x^3$; $1 + \\frac12 x - \\frac18 x^2 + \\frac{1}{16}x^3$.", 9],
+    ["Expand $(1 - 9x)^{\\frac12}$ to $x^3$ and give the validity.", "$1 - \\frac92 x - \\frac{81}{8}x^2 - \\frac{729}{16}x^3 + \\ldots$, $|x| < \\frac19$.", 10],
+    ["$(4 + 5x)^{\\frac12}$ to $x^2$?", "$2\\left(1 + \\frac54 x\\right)^{\\frac12} = 2 + \\frac54 x - \\frac{25}{64}x^2 + \\ldots$, $|x| < \\frac45$.", 11],
+    ["$(3 + x)^{-2}$ to $x^2$?", "$\\frac19\\left(1 + \\frac x3\\right)^{-2} = \\frac19 - \\frac{2}{27}x + \\frac{1}{27}x^2 + \\ldots$, $|x| < 3$.", 12],
+    ["Coefficient of $x^4$ in $(a + 2x)^7$?", "$\\binom{7}{4}a^3 \\cdot 2^4 = 560a^3$.", 13],
+    ["Coefficient of $x^2$ in $(1 + p_1x + p_2x^2)(1 + q_1x + q_2x^2)$?", "$p_2 + p_1q_1 + q_2$ — three contributions.", 14],
+    ["Coefficient of $x^2$ in $\\left(\\frac12 - \\frac{1}{2x}\\right)(6561 - 3888x + 1008x^2 - \\frac{448}{3}x^3)$?", "$\\frac12(1008) + \\left(-\\frac{1}{2}\\right)\\left(-\\frac{448}{3}\\right) = \\frac{1736}{3}$ — the $\\frac1x$ reaches the $x^3$ term.", 15],
+    ["Method: \"use your expansion to estimate $1.925^6$\" from $(2 + \\frac{3x}{4})^6$?", "Solve $2 + \\frac{3x}{4} = 1.925 \\Rightarrow x = -0.1$; substitute $x = -0.1$ into the expansion $64 + 144x + 135x^2$.", 16],
+    ["$(4 + 5x)^{\\frac12}$ at $x = \\frac{1}{10}$ gives what surd, and how do you get $\\sqrt2$?", "$\\sqrt{4.5} = \\frac{3\\sqrt2}{2}$; evaluate the series ($\\frac{543}{256}$) and multiply by $\\frac23$: $\\sqrt2 \\approx \\frac{181}{128}$.", 17],
+    ["Given several valid values of $x$, which gives the best approximation?", "The one with the smallest $|x|$ — later terms shrink fastest.", 18],
+    ["How do you decide over- or under-estimate without calculating?", "Sign of the omitted terms at that $x$: negative omitted terms → overestimate; positive → underestimate.", 19],
+    ["Order of work for a partial-fractions + binomial question?", "Divide if improper → decompose → write each fraction as const$\\times(1 + \\ldots)^{-k}$ → expand each → add → validity = tightest range.", 21],
+    ["Partial fraction form for a repeated factor $(5x + 2)^2(1 - 2x)$?", "$\\frac{A}{5x + 2} + \\frac{B}{(5x + 2)^2} + \\frac{C}{1 - 2x}$; find $B$ and $C$ by substituting roots, $A$ by comparing coefficients or $x = 0$.", 22],
+    ["fx-991CW key sequence for $\\binom{8}{3}$?", "8 → CATALOG → Probability → nCr → 3 → EXE (gives 56).", 23],
+    ["Link between $\\binom{n}{r}$ and $B(n, p)$?", "$(q + p)^n = \\sum\\binom{n}{r}q^{n-r}p^r$: each term is $P(X = r)$, and the sum is $1^n = 1$.", 24]
   ],
   quiz: [
     { q: "$\\binom{9}{2} =$", opts: ["18", "36", "72", "81"], ans: 1, why: "$\\frac{9 \\times 8}{2!} = 36$." },
@@ -698,14 +697,14 @@ C["maths:4.2"] = {
     { callout: { t: "mnemonic", h: "\"Terms, cycle, count, leftover\"", body: "Generate terms until they repeat; note the cycle sum; count complete cycles; add the leftover terms one by one." } }
   ],
   flashcards: [
-    ["Definition of a periodic sequence of order $p$?", "$u_{n+p} = u_n$ for all $n$; $p$ is the smallest such repeat length."],
-    ["What makes a sequence increasing?", "$u_{n+1} > u_n$ for all $n$."],
-    ["$a_1 = 3$, $a_{n+1} = 8 - a_n$: order and $\\sum_{n=1}^{88} a_n$?", "Order 2 ($3, 5$); $44 \\times 8 = 352$."],
-    ["$a_1 = 3$, $a_{n+1} = \\frac{a_n - 3}{a_n - 2}$: first three terms and $\\sum_{r=1}^{100}$?", "$3, 0, \\frac32$; $33 \\times \\frac92 + 3 = \\frac{303}{2}$."],
-    ["$u_{n+1} = ku_n - 5$, $u_1 = 6$, $u_3 = -1$: equation in $k$?", "$6k^2 - 5k - 4 = 0$, $k = \\frac43$ ($k > 0$)."],
-    ["$a_{n+1} = \\frac{k(a_n + 2)}{a_n}$, $a_1 = 2$, order 3: why not $k = 1$?", "Then every term is 2 — order 1."],
-    ["$u_1 = 35$, $u_{n+1} = u_n + 7\\cos\\frac{n\\pi}{2} - 5(-1)^n$: cycle?", "$35, 40, 28, 33$; $\\sum_{r=1}^{25} = 6 \\times 136 + 35 = 851$."],
-    ["How many terms are left over in $\\sum_{r=1}^{80}$ of an order-3 sequence?", "$80 = 26 \\times 3 + 2$: two, namely $a_1$ and $a_2$."]
+    ["Definition of a periodic sequence of order $p$?", "$u_{n+p} = u_n$ for all $n$; $p$ is the smallest such repeat length.", 0],
+    ["What makes a sequence increasing?", "$u_{n+1} > u_n$ for all $n$.", 1],
+    ["$a_1 = 3$, $a_{n+1} = 8 - a_n$: order and $\\sum_{n=1}^{88} a_n$?", "Order 2 ($3, 5$); $44 \\times 8 = 352$.", 2],
+    ["$a_1 = 3$, $a_{n+1} = \\frac{a_n - 3}{a_n - 2}$: first three terms and $\\sum_{r=1}^{100}$?", "$3, 0, \\frac32$; $33 \\times \\frac92 + 3 = \\frac{303}{2}$.", 3],
+    ["$u_{n+1} = ku_n - 5$, $u_1 = 6$, $u_3 = -1$: equation in $k$?", "$6k^2 - 5k - 4 = 0$, $k = \\frac43$ ($k > 0$).", 4],
+    ["$a_{n+1} = \\frac{k(a_n + 2)}{a_n}$, $a_1 = 2$, order 3: why not $k = 1$?", "Then every term is 2 — order 1.", 5],
+    ["$u_1 = 35$, $u_{n+1} = u_n + 7\\cos\\frac{n\\pi}{2} - 5(-1)^n$: cycle?", "$35, 40, 28, 33$; $\\sum_{r=1}^{25} = 6 \\times 136 + 35 = 851$.", 6],
+    ["How many terms are left over in $\\sum_{r=1}^{80}$ of an order-3 sequence?", "$80 = 26 \\times 3 + 2$: two, namely $a_1$ and $a_2$.", 7]
   ],
   quiz: [
     { q: "$u_n = \\frac{1}{3n + 1}$ is", opts: ["increasing", "decreasing", "periodic", "constant"], ans: 1, why: "As $n$ grows, $3n + 1$ grows, so $\\frac{1}{3n + 1}$ falls." },
@@ -813,13 +812,13 @@ C["maths:4.3"] = {
     { callout: { t: "mnemonic", h: "\"Bottom to top, add them up; upper minus lower plus one\"", body: "What sigma means, and how many terms it has." } }
   ],
   flashcards: [
-    ["$\\sum_{r=1}^{n} 1 = $?", "$n$."],
-    ["$\\sum_{r=1}^{n} r = $?", "$\\frac{n(n+1)}{2}$."],
-    ["Number of terms in $\\sum_{r=4}^{20}$?", "17."],
-    ["$\\sum_{r=1}^{16} 2^r = $?", "$2(2^{16} - 1) = 131\\,070$."],
-    ["$\\sum_{r=4}^{\\infty} 20(\\frac12)^r = $?", "$\\frac{5/4}{1/2} = \\frac52$."],
-    ["$\\sum_{n=1}^{48}\\log_5\\frac{n+2}{n+1} = $?", "$\\log_5\\frac{50}{2} = 2$ (telescoping)."],
-    ["$\\cos(180n)°$ equals…", "$(-1)^n$."]
+    ["$\\sum_{r=1}^{n} 1 = $?", "$n$.", 0],
+    ["$\\sum_{r=1}^{n} r = $?", "$\\frac{n(n+1)}{2}$.", 1],
+    ["Number of terms in $\\sum_{r=4}^{20}$?", "17.", 2],
+    ["$\\sum_{r=1}^{16} 2^r = $?", "$2(2^{16} - 1) = 131\\,070$.", 3],
+    ["$\\sum_{r=4}^{\\infty} 20(\\frac12)^r = $?", "$\\frac{5/4}{1/2} = \\frac52$.", 4],
+    ["$\\sum_{n=1}^{48}\\log_5\\frac{n+2}{n+1} = $?", "$\\log_5\\frac{50}{2} = 2$ (telescoping).", 5],
+    ["$\\cos(180n)°$ equals…", "$(-1)^n$.", 6]
   ],
   quiz: [
     { q: "$\\sum_{r=1}^{5} (2r + 1) =$", opts: ["35", "30", "25", "11"], ans: 0, why: "$3 + 5 + 7 + 9 + 11$." },
@@ -926,12 +925,11 @@ C["maths:4.4"] = {
     { callout: { t: "mnemonic", h: "\"Half $n$ times first plus last\"", body: "$S_n = \\frac n2(a + l)$ — the average term times the number of terms. The $[2a + (n-1)d]$ version is the same thing with $l$ written out." } }
   ],
   flashcards: [
-    ["$n$th term and sum of an arithmetic series?", "$u_n = a + (n-1)d$; $S_n = \\frac n2[2a + (n-1)d] = \\frac n2(a + l)$."],
-    ["Prove $S_n = \\frac n2[2a + (n-1)d]$.", "Write $S_n$ forwards and backwards, add: $n$ pairs each $2a + (n-1)d$, so $2S_n = n[2a + (n-1)d]$."],
-    ["First term 16, 21st term 24: $d$?", "$16 + 20d = 24 \\Rightarrow d = 0.4$."],
-    ["$6k$, $10$, $2k$ arithmetic: $k$?", "$k = \\frac52$ (middle term is the mean)."],
-    ["Savings £10, £9.20, £8.40… total £64: equation in $n$?", "$n^2 - 26n + 160 = 0$; $n = 10$ (16 rejected — negative savings)."],
-    ["Why reject the larger root in a repayment question?", "By then the payments would have become negative — impossible in context."],
+    ["$n$th term and sum of an arithmetic series?", "$u_n = a + (n-1)d$; $S_n = \\frac n2[2a + (n-1)d] = \\frac n2(a + l)$.", 0],
+    ["First term 16, 21st term 24: $d$?", "$16 + 20d = 24 \\Rightarrow d = 0.4$.", 2],
+    ["$6k$, $10$, $2k$ arithmetic: $k$?", "$k = \\frac52$ (middle term is the mean).", 3],
+    ["Savings £10, £9.20, £8.40… total £64: equation in $n$?", "$n^2 - 26n + 160 = 0$; $n = 10$ (16 rejected — negative savings).", 4],
+    ["Why reject the larger root in a repayment question?", "By then the payments would have become negative — impossible in context.", 5],
     ["Second, third, fourth terms $2k$, $5k-10$, $7k-14$: $S_n$?", "$k = 6$, $a = 4$, $d = 8$, $S_n = 4n^2$.", 7]
   ],
   quiz: [
@@ -1043,7 +1041,7 @@ C["maths:4.5"] = {
     { callout: { t: "mnemonic", h: "\"Multiply by $r$, subtract, the middle melts\"", body: "The proof of $S_n$ in one line: shifting the series by one term and subtracting leaves only the ends." } }
   ],
   flashcards: [
-    ["$n$th term, $S_n$ and $S_\\infty$ of a geometric series?", "$ar^{n-1}$; $\\frac{a(1 - r^n)}{1 - r}$; $\\frac{a}{1 - r}$ for $|r| < 1$."],
+    ["$n$th term, $S_n$ and $S_\\infty$ of a geometric series?", "$ar^{n-1}$; $\\frac{a(1 - r^n)}{1 - r}$; $\\frac{a}{1 - r}$ for $|r| < 1$.", 0],
     ["Why does $S_\\infty$ need $|r| < 1$?", "Only then does $r^n \\to 0$, so $S_n \\to \\frac{a}{1-r}$.", 2],
     ["Three terms geometric ⇒ which equation?", "$u_2^2 = u_1 u_3$.", 3],
     ["$3k + 4$, $12 - 3k$, $k + 16$ geometric and convergent: $k$ and $S_\\infty$?", "$k = 20$ ($r = -\\frac34$); $S_\\infty = \\frac{256}{7}$.", 4],

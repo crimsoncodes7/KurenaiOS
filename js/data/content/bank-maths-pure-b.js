@@ -33,10 +33,8 @@ X("maths:4.1", {
     { callout: { t: "tip", h: "What the pattern says", body: "**AS**: always a positive-integer bracket with a constant $a \\neq 1$ or an unknown $k$, three or four terms, then a follow-on — a product with a linear or $\\frac1x$ factor, a constant from a given coefficient, or an estimate. **A-level**: always a square root or negative power with $a \\neq 1$ (so the $a^n$ B1 is on every paper), three or four terms, then either an approximation question about a surd (validity, choice of $x$, over/under) or a combination — a product of two series, a partial-fraction decomposition, or an integral. The validity mark has appeared in some form on **every** A-level sitting." } }
   ],
   flashcards: [
-    ["Expand $\\left(2 - \\dfrac{x}{16}\\right)^9$ to the $x^2$ term.", "$512 - 144x + 18x^2 + \\ldots$"],
-    ["Coefficient of $x^3$ in $(1 + kx)^{10}$?", "$\\binom{10}{3}k^3 = 120k^3$."],
-    ["$(1 + kx)^{10}$: the $x^3$ coefficient is three times the $x$ coefficient. Find $k$.", "$120k^3 = 30k \\Rightarrow k^2 = \\tfrac14 \\Rightarrow k = \\pm\\tfrac12$ ($k \\ne 0$)."],
-    ["Coefficient of $x^4$ in $(a + 2x)^7$ is $15\\,120$. Find $a$.", "$560a^3 = 15\\,120 \\Rightarrow a^3 = 27 \\Rightarrow a = 3$."],
+    ["Expand $\\left(2 - \\dfrac{x}{16}\\right)^9$ to the $x^2$ term.", "$512 - 144x + 18x^2 + \\ldots$", 25],
+    ["Coefficient of $x^3$ in $(1 + kx)^{10}$?", "$\\binom{10}{3}k^3 = 120k^3$.", 26],
     ["Expand $\\sqrt{4 - 9x}$ to the $x^2$ term.", "$2\\left(1 - \\tfrac94 x\\right)^{1/2} = 2 - \\tfrac94 x - \\tfrac{81}{64}x^2 + \\ldots$, $|x| < \\tfrac49$.", 30],
     ["Using $\\sqrt{4 - 9x}$ with $x = \\tfrac19$ to estimate $\\sqrt3$: over- or under-estimate?", "Overestimate — every term after the first is negative and $x > 0$, so the omitted terms are negative.", 31],
     ["Coefficient of $x^2$ in $(3 + 2x)(1 - 4x + 10x^2)$?", "$3 \\times 10 + 2 \\times(-4) = 22$.", 33],
@@ -103,8 +101,6 @@ X("maths:4.2", {
     { callout: { t: "warn", body: "$\\sum_{n=1}^{50}$ of a period-3 sequence: $50 = 16 \\times 3 + 2$ — sixteen full cycles **plus $a_1 + a_2$**. Show the split explicitly." }}
   ],
   flashcards: [
-    ["$a_1 = 2$, $a_{n+1} = \\dfrac{a_n - 3}{a_n - 2}$. Find $a_2, a_3, a_4$.", "$a_2 = \\dfrac{-1}{0}$ — undefined; start instead with $a_1 = 4$: $a_2 = \\tfrac12$, $a_3 = \\dfrac{-2.5}{-1.5} = \\tfrac53$, $a_4 = \\dfrac{-4/3}{-1/3} = 4$: order 3.", 10],
-    ["$u_{n+1} = k - \\dfrac{2}{u_n}$ with $u_1 = 1$ and $u_3 = u_1$. Find $k$.", "$u_2 = k - 2$, $u_3 = k - \\dfrac{2}{k-2} = 1 \\Rightarrow (k-1)(k-2) = 2 \\Rightarrow k^2 - 3k = 0 \\Rightarrow k = 3$ ($k \\ne 0$).", 11],
     ["$a_n = 5 + 3\\cos\\left(\\dfrac{n\\pi}{2}\\right)$: first four terms and order?", "$5, 2, 5, 8$; order 4.", 14],
     ["Is $u_n = \\dfrac{n}{n + 1}$ increasing, decreasing or periodic?", "Increasing (towards 1).", 15],
     ["$a_{n+1} = \\dfrac{k a_n + 2}{a_n}$, $a_1 = 1$, order 3 with $a_2 = k + 2$… what equation gives $k$?", "$a_3 = \\dfrac{k(k+2) + 2}{k + 2}$; setting $a_4 = a_1 = 1$ leads to a quadratic in $k$ — solve and reject any $k$ that makes a term undefined.", 16],
@@ -139,13 +135,9 @@ X("maths:4.2", {
 
 X("maths:4.3", {
   flashcards: [
-    ["Evaluate $\\displaystyle\\sum_{r=1}^{4} (2r + 1)$.", "$3 + 5 + 7 + 9 = 24$."],
-    ["Write $5 + 8 + 11 + \\ldots + 32$ in sigma notation.", "$\\displaystyle\\sum_{r=1}^{10} (3r + 2)$."],
-    ["Evaluate $\\displaystyle\\sum_{r=1}^{20} (4r - 3)$.", "Arithmetic: $a = 1$, $l = 77$, $n = 20$: $\\tfrac{20}{2}(1 + 77) = 780$."],
-    ["Evaluate $\\displaystyle\\sum_{r=1}^{\\infty} 6\\left(\\tfrac13\\right)^{r-1}$.", "Geometric $a = 6$, $r = \\tfrac13$: $\\dfrac{6}{1 - 1/3} = 9$."],
-    ["Evaluate $\\displaystyle\\sum_{r=5}^{10} (2r)$.", "$\\sum_{1}^{10} 2r - \\sum_{1}^{4} 2r = 110 - 20 = 90$.", 12],
+    ["Evaluate $\\displaystyle\\sum_{r=1}^{4} (2r + 1)$.", "$3 + 5 + 7 + 9 = 24$.", 7],
+    ["Write $5 + 8 + 11 + \\ldots + 32$ in sigma notation.", "$\\displaystyle\\sum_{r=1}^{10} (3r + 2)$.", 8],
     ["Simplify $\\displaystyle\\sum_{r=1}^{n} (\\log_2 r - \\log_2(r+1))$… telescoping.", "$\\log_2 1 - \\log_2(n+1) = -\\log_2(n + 1)$.", 13],
-    ["Evaluate $\\displaystyle\\sum_{n=1}^{\\infty} 5\\left(\\tfrac25\\right)^n \\cos(180n)°$.", "$\\cos(180n)° = (-1)^n$: geometric with $a = -2$, $r = -\\tfrac25$: $\\dfrac{-2}{1 + 2/5} = -\\tfrac{10}{7}$.", 14],
     ["General term for an alternating geometric series $5 - 10 + 20 - \\cdots$?", "$5(-2)^{r-1}$.", 101],
     ["$\\sum_{r=1}^{k}(4r + 1)$ in terms of $k$?", "$2k^2 + 3k$.", 102]
   ],
@@ -187,12 +179,9 @@ X("maths:4.4", {
     { callout: { t: "memorise", body: "$u_n = a + (n-1)d$ · $S_n = \\dfrac n2(2a + (n-1)d) = \\dfrac n2(a + l)$ · three consecutive terms $p, q, r$ satisfy $2q = p + r$." }}
   ],
   flashcards: [
-    ["Arithmetic series: $u_5 = 17$, $u_{12} = 38$. Find $a$ and $d$.", "$7d = 21 \\Rightarrow d = 3$, $a = 5$.", 9],
     ["Sum of the first 500 terms with $a = 4$, $d = 3$?", "$\\tfrac{500}{2}(8 + 499 \\times 3) = 250 \\times 1505 = 376\\,250$.", 10],
     ["Repayments of £100, £110, £120, … total £2550. How many payments?", "$\\dfrac N2(200 + 10(N-1)) = 2550 \\Rightarrow N^2 + 19N - 510 = 0 \\Rightarrow (N + 34)(N - 15) = 0 \\Rightarrow N = 15$.", 12],
-    ["Show the sum of the first $n$ odd numbers is a square.", "$a = 1, d = 2$: $S_n = \\tfrac n2(2 + 2(n-1)) = n^2$.", 13],
-    ["How many terms of $3 + 7 + 11 + \\ldots$ are needed for the sum to exceed 1000?", "$\\tfrac n2(6 + 4(n-1)) > 1000 \\Rightarrow 2n^2 + n - 1000 > 0 \\Rightarrow n \\ge 23$ ($n = 22$ gives 990).", 14],
-    ["$S_n = 3n^2 + 2n$. Find $u_n$.", "$u_n = S_n - S_{n-1} = 6n - 1$.", 15]
+    ["How many terms of $3 + 7 + 11 + \\ldots$ are needed for the sum to exceed 1000?", "$\\tfrac n2(6 + 4(n-1)) > 1000 \\Rightarrow 2n^2 + n - 1000 > 0 \\Rightarrow n \\ge 23$ ($n = 22$ gives 990).", 14]
   ],
   quiz: [
     { q: "$3, x, 15$ are consecutive arithmetic terms. $x =$", opts: ["6", "9", "12", "45"], ans: 1, why: "$x - 3 = 15 - x$, so $x = \\tfrac{3 + 15}{2} = 9$.", oi: 8 },
@@ -232,12 +221,8 @@ X("maths:4.5", {
     { callout: { t: "warn", body: "$S_{10} = 4S_5$ (Oct 2020): $\\dfrac{1 - r^{10}}{1 - r} = 4\\dfrac{1 - r^5}{1 - r} \\Rightarrow 1 + r^5 = 4 \\Rightarrow r = 3^{1/5}$ — factorise $1 - r^{10} = (1 - r^5)(1 + r^5)$ rather than expanding." }}
   ],
   flashcards: [
-    ["Prove $S_n = \\dfrac{a(1 - r^n)}{1 - r}$.", "$S_n = a + ar + \\ldots + ar^{n-1}$; $rS_n = ar + \\ldots + ar^n$; subtract: $S_n(1 - r) = a - ar^n$.", 10],
-    ["$k + 4$, $2k$, $3k - 4$… find $k$ if these are consecutive geometric terms.", "$(2k)^2 = (k+4)(3k-4) \\Rightarrow 4k^2 = 3k^2 + 8k - 16 \\Rightarrow k^2 - 8k + 16 = 0 \\Rightarrow k = 4$ (terms 8, 8, 8).", 12],
     ["Total profit over 20 years for £40 000 growing 8% a year?", "$S_{20} = \\dfrac{40000(1.08^{20} - 1)}{0.08} \\approx £1\\,830\\,000$.", 14],
-    ["$S_{10} = 4S_5$. Find $r$.", "$1 + r^5 = 4 \\Rightarrow r = 3^{1/5} \\approx 1.246$.", 15],
     ["Runner: each km takes 5% longer than the previous; first km 4 minutes. Time for the 10th km and total for 10 km?", "$4 \\times 1.05^9 = 6.21$ min; total $\\dfrac{4(1.05^{10} - 1)}{0.05} = 50.3$ min.", 16],
-    ["Geometric series with $a = 12$, $S_\\infty = 16$. Find $r$.", "$\\dfrac{12}{1 - r} = 16 \\Rightarrow r = \\tfrac14$.", 17],
     ["Sum of $3 + 6 + 12 + \\ldots$ to 10 terms?", "$\\dfrac{3(2^{10} - 1)}{1} = 3069$.", 18],
     ["Why does a series with ratio $\\sin\\theta$ ($0 < \\theta < \\tfrac\\pi2$) always converge?", "$0 < \\sin\\theta < 1$ so $|r| < 1$.", 19]
   ],
@@ -322,7 +307,6 @@ X("maths:5.1", {
   ],
   flashcards: [
     ["Arc length and sector area for $r = 6$, $\\theta = \\tfrac{2\\pi}{3}$?", "$s = 4\\pi$, $A = 12\\pi$.", 11],
-    ["A sector has area 11 and perimeter equal to 4 times the arc length. Find $r$.", "$2r + r\\theta = 4r\\theta \\Rightarrow \\theta = \\tfrac23$; $\\tfrac12 r^2 \\cdot \\tfrac23 = 11 \\Rightarrow r^2 = 33 \\Rightarrow r = \\sqrt{33}$.", 12],
     ["Segment area for $r = 4$, $\\theta = \\tfrac\\pi3$?", "$\\tfrac12 \\cdot 16(\\tfrac\\pi3 - \\tfrac{\\sqrt3}{2}) = \\tfrac{8\\pi}{3} - 4\\sqrt3$.", 15],
     ["Convert $150°$ to radians and $\\tfrac{3\\pi}{4}$ to degrees.", "$\\tfrac{5\\pi}{6}$; $135°$.", 16],
     ["What error does a student make computing $\\tfrac12 \\cdot 8^2 \\cdot 40$ for a sector with a $40°$ angle?", "The angle must be in radians: $40° = \\tfrac{2\\pi}{9}$, area $= 32 \\cdot \\tfrac{2\\pi}{9} = \\tfrac{64\\pi}{9}$.", 17],
@@ -456,13 +440,9 @@ X("maths:5.5", {
     { callout: { t: "memorise", body: "$\\sin^2 + \\cos^2 = 1$ · $1 + \\tan^2 = \\sec^2$ · $1 + \\cot^2 = \\csc^2$ · $\\tan = \\dfrac{\\sin}{\\cos}$. **Convert everything to $\\sin$ and $\\cos$** when stuck; multiply by a conjugate ($1 + \\sin\\theta$) to clear a denominator." }}
   ],
   flashcards: [
-    ["Prove $\\dfrac{1}{\\cos\\theta} + \\tan\\theta \\equiv \\dfrac{\\cos\\theta}{1 - \\sin\\theta}$.", "LHS $= \\dfrac{1 + \\sin\\theta}{\\cos\\theta} = \\dfrac{(1+\\sin\\theta)(1-\\sin\\theta)}{\\cos\\theta(1 - \\sin\\theta)} = \\dfrac{\\cos^2\\theta}{\\cos\\theta(1-\\sin\\theta)} = \\dfrac{\\cos\\theta}{1 - \\sin\\theta}$.", 8],
-    ["Prove $\\csc\\theta - \\sin\\theta \\equiv \\cos\\theta\\cot\\theta$.", "$\\dfrac{1}{\\sin\\theta} - \\sin\\theta = \\dfrac{1 - \\sin^2\\theta}{\\sin\\theta} = \\dfrac{\\cos^2\\theta}{\\sin\\theta} = \\cos\\theta\\cdot\\dfrac{\\cos\\theta}{\\sin\\theta}$.", 9],
     ["Simplify $\\dfrac{\\sin^2\\theta}{1 - \\cos\\theta}$.", "$\\dfrac{(1-\\cos\\theta)(1+\\cos\\theta)}{1 - \\cos\\theta} = 1 + \\cos\\theta$.", 10],
     ["Write $\\tan^2\\theta$ in terms of $\\sec\\theta$.", "$\\sec^2\\theta - 1$.", 11],
-    ["Show $\\dfrac{\\cos\\theta}{1 + \\sin\\theta} + \\dfrac{\\cos\\theta}{1 - \\sin\\theta} \\equiv 2\\sec\\theta$.", "Common denominator $1 - \\sin^2\\theta = \\cos^2\\theta$: numerator $2\\cos\\theta$, so $\\dfrac{2\\cos\\theta}{\\cos^2\\theta} = 2\\sec\\theta$.", 12],
     ["Rewrite $4\\cos\\theta - 1 = 2\\sin\\theta\\tan\\theta$ as a quadratic in $\\cos\\theta$.", "$4\\cos^2\\theta - \\cos\\theta = 2\\sin^2\\theta = 2 - 2\\cos^2\\theta \\Rightarrow 6\\cos^2\\theta - \\cos\\theta - 2 = 0$.", 13],
-    ["Prove $(\\sin\\theta + \\cos\\theta)^2 \\equiv 1 + \\sin 2\\theta$.", "$\\sin^2 + 2\\sin\\cos + \\cos^2 = 1 + \\sin 2\\theta$.", 14],
     ["Simplify $\\sec^2\\theta\\cos^2\\theta + \\cot^2\\theta\\sin^2\\theta$.", "$1 + \\cos^2\\theta$.", 15]
   ],
   quiz: [
@@ -503,12 +483,9 @@ X("maths:5.6", {
     { callout: { t: "warn", body: "Give $\\alpha$ to **at least 3 decimal places in radians** (or 2 d.p. in degrees) and carry the unrounded value; the final answer is usually asked to 1 d.p. State the maximum **and the value of $\\theta$/$t$ at which it occurs** — both marks." }}
   ],
   flashcards: [
-    ["Express $\\sin x + 2\\cos x$ as $R\\sin(x + \\alpha)$.", "$R = \\sqrt5$, $\\tan\\alpha = 2$, $\\alpha = 1.107$: $\\sqrt5\\sin(x + 1.107)$.", 10],
     ["Maximum of $12 + \\sqrt5\\sin(t + 1.107)$ and when?", "$12 + \\sqrt5$ when $t + 1.107 = \\tfrac\\pi2$, i.e. $t = 0.464$.", 12],
-    ["Show $\\cos 3A \\equiv 4\\cos^3 A - 3\\cos A$.", "$\\cos(2A + A) = \\cos 2A\\cos A - \\sin 2A\\sin A = (2\\cos^2 A - 1)\\cos A - 2\\sin^2 A\\cos A = 2\\cos^3 A - \\cos A - 2(1 - \\cos^2 A)\\cos A$.", 14],
     ["Expand $\\sin(x + 30°)$.", "$\\sin x\\cos 30° + \\cos x\\sin 30° = \\dfrac{\\sqrt3}{2}\\sin x + \\tfrac12\\cos x$.", 15],
     ["Show $\\sin(x + 30°) + \\sqrt3\\cos(x + 30°) \\equiv 2\\cos x$.", "$\\dfrac{\\sqrt3}{2}\\sin x + \\tfrac12\\cos x + \\sqrt3\\left(\\dfrac{\\sqrt3}{2}\\cos x - \\tfrac12\\sin x\\right) = \\tfrac12\\cos x + \\tfrac32\\cos x = 2\\cos x$.", 16],
-    ["Solve $5\\sin x - 5\\cos x = 2$ for $0 \\le x < 360°$.", "$5\\sqrt2\\sin(x - 45°) = 2 \\Rightarrow \\sin(x - 45°) = 0.2828 \\Rightarrow x = 61.4°, 208.6°$.", 17],
     ["Minimum of $140\\cos\\theta - 480\\sin\\theta$?", "$R = 500$; minimum $-500$ when $\\cos(\\theta + \\alpha) = -1$.", 19]
   ],
   quiz: [
@@ -555,16 +532,7 @@ X("maths:5.7", {
     ] },
     { callout: { t: "warn", body: "**Never divide by $\\cos\\theta$ or $\\sin\\theta$** — factorise so $\\cos\\theta = 0$ solutions survive. For $\\cos 3x = k$ with $0 \\le x < 120°$, the range of $3x$ is $0 \\le 3x < 360°$; for $0 \\le x < 360°$ it is three full turns." }}
   ],
-  flashcards: [
-    ["Solve $2\\sin^2\\theta - \\sin\\theta - 1 = 0$, $0 \\le \\theta < 360°$.", "$(2\\sin\\theta + 1)(\\sin\\theta - 1) = 0$: $\\sin\\theta = -\\tfrac12 \\Rightarrow 210°, 330°$; $\\sin\\theta = 1 \\Rightarrow 90°$."],
-    ["Solve $\\sin^2 3x = 4\\cos^2 3x$, $0 \\le x < 180°$.", "$\\tan 3x = \\pm 2$: $3x = 63.4°, 116.6°, 243.4°, 296.6°, 423.4°, 476.6°$ → $x = 21.1°, 38.9°, 81.1°, 98.9°, 141.1°, 158.9°$."],
-    ["Solve $\\sin(2\\theta + 10°) = -0.6$, $0 \\le \\theta < 180°$.", "$2\\theta + 10° \\in [10°, 370°)$: $216.9°, 323.1°$ → $\\theta = 103.4°, 156.5°$."],
-    ["Solve $5\\cos^2\\theta = 6\\sin\\theta$, $0 \\le \\theta < 360°$.", "$5 - 5\\sin^2 = 6\\sin \\Rightarrow 5\\sin^2 + 6\\sin - 5 = 0 \\Rightarrow \\sin\\theta = \\dfrac{-6 + \\sqrt{136}}{10} = 0.566$: $34.5°, 145.5°$."],
-    ["Solve $\\tan(\\theta - 30°) = \\sqrt3$, $0 \\le \\theta < 360°$.", "$\\theta - 30° = 60°, 240°$ → $90°, 270°$.", 12],
-    ["Solve $3\\tan^2\\theta - 4\\tan\\theta - 4 = 0$.", "$(3\\tan\\theta + 2)(\\tan\\theta - 2) = 0$: $\\tan\\theta = 2$ or $-\\tfrac23$.", 13],
-    ["Solve $4\\tan x = 5\\cos x$ as a quadratic in $\\sin x$.", "$4\\sin x = 5\\cos^2 x = 5 - 5\\sin^2 x \\Rightarrow 5\\sin^2 x + 4\\sin x - 5 = 0$.", 14],
-    ["Solve $2\\sin 2\\theta = \\cos(2\\theta + 30°)$… first step?", "Expand the right-hand side, collect $\\sin 2\\theta$ and $\\cos 2\\theta$, divide by $\\cos 2\\theta$ to get $\\tan 2\\theta = \\dfrac{\\sqrt3}{5}$.", 16]
-  ],
+  flashcards: [],
   quiz: [
     { q: "$\\sin\\theta = -\\tfrac12$ in $0 \\le \\theta < 360°$:", opts: ["$30°, 150°$", "$210°, 330°$", "$150°, 210°$", "$30°, 330°$"], ans: 1, why: "Third and fourth quadrants." },
     { q: "$\\cos 2x = 0.5$ for $0 \\le x < 360°$ has:", opts: ["2 solutions", "4 solutions", "1 solution", "8 solutions"], ans: 1, why: "$2x \\in [0, 720°)$." },
@@ -591,14 +559,7 @@ X("maths:5.7", {
 });
 
 X("maths:5.8", {
-  flashcards: [
-    ["Prove $\\dfrac{1 - \\cos 2\\theta}{\\sin 2\\theta} \\equiv \\tan\\theta$.", "$\\dfrac{2\\sin^2\\theta}{2\\sin\\theta\\cos\\theta} = \\dfrac{\\sin\\theta}{\\cos\\theta}$.", 7],
-    ["Prove $\\csc 2x + \\cot 2x \\equiv \\cot x$.", "$\\dfrac{1 + \\cos 2x}{\\sin 2x} = \\dfrac{2\\cos^2 x}{2\\sin x\\cos x} = \\cot x$.", 8],
-    ["Prove $\\dfrac{\\cos 3\\theta}{\\sin\\theta} + \\dfrac{\\sin 3\\theta}{\\cos\\theta} \\equiv 2\\cot 2\\theta$.", "Common denominator: $\\dfrac{\\cos 3\\theta\\cos\\theta + \\sin 3\\theta\\sin\\theta}{\\sin\\theta\\cos\\theta} = \\dfrac{\\cos 2\\theta}{\\tfrac12\\sin 2\\theta} = 2\\cot 2\\theta$.", 9],
-    ["Prove $\\dfrac{1 - \\cos 2t + \\sin 2t}{1 + \\cos 2t + \\sin 2t} \\equiv \\tan t$.", "Numerator $2\\sin^2 t + 2\\sin t\\cos t = 2\\sin t(\\sin t + \\cos t)$; denominator $2\\cos^2 t + 2\\sin t\\cos t = 2\\cos t(\\cos t + \\sin t)$; ratio $\\tan t$.", 10],
-    ["Prove $\\sin x - \\cos x \\ge 1$ for obtuse $x$ — by contradiction, the key step?", "Assume $\\sin x - \\cos x < 1$; for $90° < x < 180°$, $\\sin x > 0$ and $-\\cos x > 0$; squaring the (positive) expression: $1 - \\sin 2x < 1 \\Rightarrow \\sin 2x > 0$, but $180° < 2x < 360°$ gives $\\sin 2x < 0$ — contradiction.", 11],
-    ["Prove $\\tan\\theta + \\cot\\theta \\equiv 2\\csc 2\\theta$.", "$\\dfrac{\\sin^2\\theta + \\cos^2\\theta}{\\sin\\theta\\cos\\theta} = \\dfrac{1}{\\tfrac12\\sin 2\\theta}$.", 12]
-  ],
+  flashcards: [],
   quiz: [
     { q: "$1 - \\cos 2\\theta \\equiv$", opts: ["$2\\cos^2\\theta$", "$2\\sin^2\\theta$", "$\\sin^2\\theta$", "$1 - \\cos^2\\theta$"], ans: 1, why: "From $\\cos 2\\theta = 1 - 2\\sin^2\\theta$." },
     { q: "$1 + \\cos 2\\theta \\equiv$", opts: ["$2\\sin^2\\theta$", "$2\\cos^2\\theta$", "$\\cos^2\\theta$", "$2$"], ans: 1, why: "From $\\cos 2\\theta = 2\\cos^2\\theta - 1$." },
@@ -656,12 +617,9 @@ X("maths:5.9", {
 
 X("maths:6.1", {
   flashcards: [
-    ["Sketch $y = e^{-x}$.", "Through $(0, 1)$, decreasing, asymptote $y = 0$.", 8],
-    ["Sketch $y = e^x - 3$.", "Through $(0, -2)$, asymptote $y = -3$, crosses the $x$-axis at $x = \\ln 3$.", 9],
     ["Why is $y = a^x$ only defined for $a > 0$?", "For negative $a$, non-integer powers are undefined in the reals.", 11],
     ["Describe $y = 3e^{x}$ relative to $y = e^x$.", "Stretch parallel to the $y$-axis, scale factor 3; $y$-intercept $(0, 3)$.", 14],
     ["$y = Ae^{kx}$ through $(0, 5)$ and $(2, 20)$: $A$ and $k$?", "$A = 5$, $k = \\ln 2$.", 100],
-    ["Solve $e^{2x} - 3e^x + 2 = 0$.", "$(e^x - 1)(e^x - 2) = 0$: $x = 0$ or $\\ln 2$.", 101],
     ["Range of $f(x) = 3 - 2e^{-x}$?", "$f(x) < 3$.", 102]
   ],
   quiz: [
@@ -720,9 +678,7 @@ X("maths:6.3", {
   flashcards: [
     ["Evaluate $\\log_2 32$, $\\log_3 \\tfrac19$, $\\log_5 1$.", "5, $-2$, 0.", 10],
     ["Relationship between $y = \\ln x$ and $y = e^x$?", "Inverse functions — reflections in $y = x$.", 12],
-    ["Solve $\\ln(2x - 1) = 3$.", "$2x - 1 = e^3 \\Rightarrow x = \\dfrac{e^3 + 1}{2}$.", 13],
     ["Write $4^{3/2} = 8$ in log form.", "$\\log_4 8 = \\tfrac32$.", 14],
-    ["Solve $\\log_3(12y + 5) - \\log_3(1 - 3y) = 2$.", "$\\dfrac{12y + 5}{1 - 3y} = 9 \\Rightarrow 12y + 5 = 9 - 27y \\Rightarrow y = \\tfrac{4}{39}$.", 15],
     ["Domain of $y = \\ln(x + 4)$?", "$x > -4$.", 16]
   ],
   quiz: [
@@ -758,8 +714,6 @@ X("maths:6.4", {
     { callout: { t: "memorise", body: "$\\log xy = \\log x + \\log y$ · $\\log\\dfrac xy = \\log x - \\log y$ · $\\log x^k = k\\log x$ · $\\log_a a = 1$ · $\\log_a 1 = 0$ · $\\log_a b = \\dfrac{\\ln b}{\\ln a}$." }}
   ],
   flashcards: [
-    ["Solve $2\\log(4 - x) = \\log(x + 8)$.", "$(4-x)^2 = x + 8 \\Rightarrow x^2 - 9x + 8 = 0 \\Rightarrow x = 1$ or $8$; $x = 8$ makes $\\log(4 - x)$ undefined, so $x = 1$.", 8],
-    ["Solve $\\log(x+3) + \\log(x+10) = 2 + 2\\log x$ (base 10).", "$2 = \\log 100$, so $(x+3)(x+10) = 100x^2 \\Rightarrow 99x^2 - 13x - 30 = 0 \\Rightarrow x = \\dfrac{13 \\pm \\sqrt{169 + 11880}}{198}$; take the positive root $x = 0.620$.", 9],
     ["Express $\\log\\left(\\dfrac{x^2}{x + 8}\\right)$ in terms of $a = \\log x$, $b = \\log(x + 8)$.", "$2a - b$.", 10],
     ["Express $\\log\\sqrt{x(x+8)}$ in terms of $a$ and $b$.", "$\\tfrac12(a + b)$.", 11],
     ["Given $\\log a - \\log b = \\log(a - b)$, show $a = \\dfrac{b^2}{b - 1}$.", "$\\dfrac ab = a - b \\Rightarrow a = ab - b^2 \\Rightarrow a(b - 1) = b^2$; need $b > 1$ for $a > 0$.", 14],
@@ -795,14 +749,7 @@ X("maths:6.4", {
 
 X("maths:6.5", {
   flashcards: [
-    ["Solve $4^{3p - 1} = 52^{10}$ to 3 s.f.", "$(3p - 1)\\ln 4 = 10\\ln 52 \\Rightarrow 3p - 1 = 28.5 \\Rightarrow p = 9.83$."],
-    ["Solve $3 \\times 2^x = 15$.", "$2^x = 5 \\Rightarrow x = \\log_2 5 = 2.32$."],
-    ["Solve $4^x = 15 - 2^{x+1}$ exactly.", "Let $u = 2^x$: $u^2 + 2u - 15 = (u + 5)(u - 3) = 0$, so $2^x = 3$ and $x = \\log_2 3$."],
-    ["Solve $5^{2x} - 6 \\cdot 5^x + 5 = 0$.", "$u = 5^x$: $(u - 1)(u - 5) = 0 \\Rightarrow x = 0, 1$."],
-    ["Solve $e^{2x} - 4e^x + 3 = 0$.", "$e^x = 1, 3 \\Rightarrow x = 0, \\ln 3$."],
-    ["Solve $3^{x - 2} \\times 4 = 2\\sqrt2$ exactly.", "$3^{x-2} = 2^{-1/2} \\Rightarrow x = 2 - \\dfrac{\\ln 2}{2\\ln 3}$."],
-    ["Solve $7^x = 3^{x + 1}$.", "$x\\ln 7 = (x + 1)\\ln 3 \\Rightarrow x = \\dfrac{\\ln 3}{\\ln 7 - \\ln 3} = 1.30$."],
-    ["Why take logs of both sides of $a^x = b$?", "The power law brings $x$ down: $x\\ln a = \\ln b$."],
+    ["Why take logs of both sides of $a^x = b$?", "The power law brings $x$ down: $x\\ln a = \\ln b$.", 14],
     ["Solve $e^{2x} = 5$.", "$x = \\tfrac12\\ln 5$.", "maths:6.1:10"]
   ],
   quiz: [
@@ -836,8 +783,6 @@ X("maths:6.6", {
     { callout: { t: "warn", body: "Use the **same base** as the graph — if the axis is $\\log_{10}$, then $a = 10^{\\text{intercept}}$, not $e^{\\text{intercept}}$. And **show the derivation**: \"taking logs of both sides, $\\log y = \\log a + t\\log b$, which is of the form $Y = mt + c$\" — that sentence is the 'show' mark." }}
   ],
   flashcards: [
-    ["Show that $V = pq^t$ gives a straight line when $\\log V$ is plotted against $t$.", "$\\log V = \\log p + t\\log q$ — linear in $t$ with gradient $\\log q$ and intercept $\\log p$."],
-    ["Show that $T = al^b$ gives a straight line when $\\log T$ is plotted against $\\log l$.", "$\\log T = \\log a + b\\log l$ — gradient $b$, intercept $\\log a$."],
     ["Interpret $b = 1.18$ in $V = 239 \\times 1.18^t$.", "The value increases by 18% each unit of time.", 11],
     ["A log–log graph has gradient 0.5 and intercept 0.3. Model?", "$y = 10^{0.3}x^{0.5} \\approx 2.0\\sqrt x$.", 12],
     ["Why might a prediction from the linearised model be unreliable?", "It is an extrapolation beyond the data; the constants are read from a rounded line; the real process may change.", 14],
@@ -890,13 +835,8 @@ X("maths:6.7", {
   ],
   flashcards: [
     ["$\\theta = 18 + 65e^{-t/8}$: temperature at $t = 0$ and the long-term temperature?", "83 °C and 18 °C.", 8],
-    ["For $\\theta = 18 + 65e^{-t/8}$, find $t$ when $\\theta = 35$.", "$e^{-t/8} = \\tfrac{17}{65} \\Rightarrow t = -8\\ln\\tfrac{17}{65} = 10.7$ min.", 9],
     ["$V = 15700e^{-0.25t} + 2300$: rate of decrease at $t = 2$?", "$\\dfrac{dV}{dt} = -3925e^{-0.5} = -£2381$ per year.", 11],
-    ["$A = 80 - 45e^{ct}$ with $A = 50$ at $t = 5$. Find $c$.", "$e^{5c} = \\tfrac{30}{45} \\Rightarrow c = \\tfrac15\\ln\\tfrac23 = -0.081$.", 12],
-    ["Limiting value of $N = 5000 - 5000e^{-0.075t}$ and its meaning?", "5000 — the total sales approach but never exceed 5000.", 13],
-    ["$P = k + 1.4e^{-0.5t}$ with $P \\to 2$ as $t \\to \\infty$. State $k$ and find $t$ when $P = 2.7$.", "$k = 2$; $e^{-0.5t} = 0.5 \\Rightarrow t = 2\\ln 2 = 1.39$.", 14],
-    ["$h = 31 - Ae^{-kt}$ with $h(0) = 6$, $h(5) = 16$. Find $A$ and $k$.", "$A = 25$; $e^{-5k} = \\tfrac{15}{25} \\Rightarrow k = \\tfrac15\\ln\\tfrac53 = 0.102$.", 15],
-    ["In $V = Ap^t$ with $V(0) = 20000$, $V(3) = 10240$: find $p$.", "$p^3 = 0.512 \\Rightarrow p = 0.8$.", 16]
+    ["Limiting value of $N = 5000 - 5000e^{-0.075t}$ and its meaning?", "5000 — the total sales approach but never exceed 5000.", 13]
   ],
   quiz: [
     { q: "$\\dfrac{d}{dt}(65e^{-t/8}) =$", opts: ["$-\\tfrac{65}{8}e^{-t/8}$", "$65e^{-t/8}$", "$-8e^{-t/8}$", "$\\tfrac{65}{8}e^{-t/8}$"], ans: 0, why: "$\\tfrac{d}{dt}e^{-t/8} = -\\tfrac18 e^{-t/8}$, times 65.", oi: 8 },

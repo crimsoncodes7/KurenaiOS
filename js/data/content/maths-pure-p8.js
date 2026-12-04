@@ -73,11 +73,11 @@ C["maths:8.1"] = {
     { callout: { t: "mnemonic", h: "\"Up one, divide, plus $c$\"", body: "Power up by one, divide by the new power, add the constant — and differentiate back to check." } }
   ],
   flashcards: [
-    ["Fundamental Theorem of Calculus?", "If $F' = f$: $\\int f\\,dx = F + c$ and $\\int_a^b f\\,dx = F(b) - F(a)$."],
-    ["Why does an indefinite integral need $+c$?", "Any constant differentiates to zero, so the antiderivative is fixed only up to a constant."],
-    ["How is the constant $c$ found when integrating $f'(x)$ to get $f(x)$?", "From a point on the curve."],
-    ["How do you check an integral?", "Differentiate the answer."],
-    ["$f'(x) = 6x^2 + ax - 23$, $f(0) = -12$, $(x+4)$ a factor: $f$?", "$2x^3 + 3x^2 - 23x - 12$."]
+    ["Fundamental Theorem of Calculus?", "If $F' = f$: $\\int f\\,dx = F + c$ and $\\int_a^b f\\,dx = F(b) - F(a)$.", 0],
+    ["Why does an indefinite integral need $+c$?", "Any constant differentiates to zero, so the antiderivative is fixed only up to a constant.", 1],
+    ["How is the constant $c$ found when integrating $f'(x)$ to get $f(x)$?", "From a point on the curve.", 2],
+    ["How do you check an integral?", "Differentiate the answer.", 3],
+    ["$f'(x) = 6x^2 + ax - 23$, $f(0) = -12$, $(x+4)$ a factor: $f$?", "$2x^3 + 3x^2 - 23x - 12$.", 4]
   ],
   quiz: [
     { q: "$\\int 3x^2\\,dx =$", opts: ["$x^3 + c$", "$6x + c$", "$x^3$", "$\\tfrac{3}{2}x^3 + c$"], ans: 0, why: "Reverse of $\\frac{d}{dx}x^3$." },
@@ -163,12 +163,11 @@ C["maths:8.2"] = {
     { callout: { t: "mnemonic", h: "\"Sine down to minus cos, cos up to sine; $e$ stays, over the $k$\"", body: "$\\int \\sin = -\\cos$, $\\int \\cos = \\sin$, $\\int e^{kx} = \\frac{e^{kx}}{k}$." } }
   ],
   flashcards: [
-    ["$\\int x^n\\,dx$ and the exception?", "$\\frac{x^{n+1}}{n+1} + c$; for $n = -1$, $\\ln|x| + c$."],
-    ["$\\int \\sin kx$, $\\int \\cos kx$, $\\int e^{kx}$?", "$-\\frac1k\\cos kx$; $\\frac1k\\sin kx$; $\\frac1k e^{kx}$."],
-    ["$\\int \\sec^2 3x\\,dx$?", "$\\frac13\\tan 3x + c$."],
-    ["$\\int \\frac{2}{3x - k}dx$?", "$\\frac23\\ln|3x - k| + c$."],
-    ["$\\int (2x + 5)^4 dx$?", "$\\frac{(2x + 5)^5}{10} + c$."],
-    ["$\\int_1^k (\\frac{5}{2\\sqrt x} + 3)dx = 4$ gives…", "$3k + 5\\sqrt k - 12 = 0$, $k = \\frac{16}{9}$.", 7],
+    ["$\\int x^n\\,dx$ and the exception?", "$\\frac{x^{n+1}}{n+1} + c$; for $n = -1$, $\\ln|x| + c$.", 0],
+    ["$\\int \\sin kx$, $\\int \\cos kx$, $\\int e^{kx}$?", "$-\\frac1k\\cos kx$; $\\frac1k\\sin kx$; $\\frac1k e^{kx}$.", 1],
+    ["$\\int \\sec^2 3x\\,dx$?", "$\\frac13\\tan 3x + c$.", 2],
+    ["$\\int \\frac{2}{3x - k}dx$?", "$\\frac23\\ln|3x - k| + c$.", 3],
+    ["$\\int (2x + 5)^4 dx$?", "$\\frac{(2x + 5)^5}{10} + c$.", 4],
     ["Booklet integral of $\\tan x$?", "$\\ln|\\sec x| + c$.", 8]
   ],
   quiz: [
@@ -297,14 +296,12 @@ C["maths:8.3"] = {
     { callout: { t: "mnemonic", h: "\"Sketch, cut, top minus bottom\"", body: "Sketch the region; find where the boundaries cut; integrate upper minus lower between those cuts." } }
   ],
   flashcards: [
-    ["What does a negative definite integral mean?", "The region is below the $x$-axis; the area is the modulus."],
-    ["Area between $f$ (upper) and $g$ (lower) from $a$ to $b$?", "$\\int_a^b [f(x) - g(x)]\\,dx$."],
-    ["Region between $y = 4x^2 + 3$, the $y$-axis and $y = 23$: method?", "Rectangle $23\\sqrt5$ minus $\\int_0^{\\sqrt5}$: $\\frac{40\\sqrt5}{3}$."],
-    ["$y = x(x+2)(x-4)$: area of the region from $-2$ to 0?", "$\\frac{20}{3}$."],
-    ["Equal areas $R_1$ (above) and $R_2$ (below): relation of the integrals?", "$\\int_{R_2} = -\\int_{R_1}$."],
-    ["Tangent to $y = x^3 - 14x + 23$ at $(2, 3)$ meets it again at…", "$(-4, 15)$: $(x-2)^2(x+4) = 0$; area between = 108."],
-    ["$\\int_1^a \\sqrt x\\,dx = 10$: $a$?", "$a^{3/2} = 16$, $a = 2^{8/3}$."],
-    ["Region under a curve and a tangent that cuts the axis: strategy?", "Area under curve minus (or plus) the triangle under the line."]
+    ["What does a negative definite integral mean?", "The region is below the $x$-axis; the area is the modulus.", 0],
+    ["Area between $f$ (upper) and $g$ (lower) from $a$ to $b$?", "$\\int_a^b [f(x) - g(x)]\\,dx$.", 1],
+    ["Region between $y = 4x^2 + 3$, the $y$-axis and $y = 23$: method?", "Rectangle $23\\sqrt5$ minus $\\int_0^{\\sqrt5}$: $\\frac{40\\sqrt5}{3}$.", 2],
+    ["$y = x(x+2)(x-4)$: area of the region from $-2$ to 0?", "$\\frac{20}{3}$.", 3],
+    ["Equal areas $R_1$ (above) and $R_2$ (below): relation of the integrals?", "$\\int_{R_2} = -\\int_{R_1}$.", 4],
+    ["Region under a curve and a tangent that cuts the axis: strategy?", "Area under curve minus (or plus) the triangle under the line.", 7]
   ],
   quiz: [
     { q: "$\\int_0^2 (x^2 - 4)\\,dx =$", opts: ["$-\\tfrac{16}{3}$", "$\\tfrac{16}{3}$", "0", "$-4$"], ans: 0, why: "Region below the axis; area is $\\frac{16}{3}$." },
@@ -445,10 +442,10 @@ C["maths:8.4"] = {
     { callout: { t: "mnemonic", h: "\"Sum of strips → integral; $\\delta x$ → $dx$; the $x$-range → the limits\"", body: "Three substitutions and the notation is converted." } }
   ],
   flashcards: [
-    ["$\\int_a^b f(x)\\,dx$ as a limit?", "$\\lim_{\\delta x \\to 0}\\sum_{x=a}^{b} f(x)\\,\\delta x$."],
-    ["What does $f(x)\\,\\delta x$ represent?", "The area of one thin rectangular strip of height $f(x)$ and width $\\delta x$."],
-    ["$\\lim\\sum_{x=4}^{9}\\sqrt x\\,\\delta x = $?", "$\\int_4^9\\sqrt x\\,dx = \\frac{38}{3}$."],
-    ["$\\lim\\sum_{2.1}^{6.3}\\frac2x\\delta x = $?", "$2\\ln 3 = \\ln 9$."]
+    ["$\\int_a^b f(x)\\,dx$ as a limit?", "$\\lim_{\\delta x \\to 0}\\sum_{x=a}^{b} f(x)\\,\\delta x$.", 0],
+    ["What does $f(x)\\,\\delta x$ represent?", "The area of one thin rectangular strip of height $f(x)$ and width $\\delta x$.", 1],
+    ["$\\lim\\sum_{x=4}^{9}\\sqrt x\\,\\delta x = $?", "$\\int_4^9\\sqrt x\\,dx = \\frac{38}{3}$.", 2],
+    ["$\\lim\\sum_{2.1}^{6.3}\\frac2x\\delta x = $?", "$2\\ln 3 = \\ln 9$.", 3]
   ],
   quiz: [
     { q: "$\\lim_{\\delta x\\to0}\\sum_{x=1}^{3} x^2\\,\\delta x =$", opts: ["$\\tfrac{26}{3}$", "9", "$\\tfrac{27}{3}$", "8"], ans: 0, why: "$\\int_1^3 x^2 = \\frac{27 - 1}{3}$." },
@@ -562,10 +559,9 @@ C["maths:8.5"] = {
     { callout: { t: "mnemonic", h: "\"Sub, $dx$, limits, all-$u$\"", body: "Substitution checklist: choose $u$, replace $dx$, change the limits, make sure nothing but $u$ remains." } }
   ],
   flashcards: [
-    ["Integration by parts formula?", "$\\int u\\frac{dv}{dx}dx = uv - \\int v\\frac{du}{dx}dx$."],
-    ["$\\int \\ln x\\,dx = $?", "$x\\ln x - x + c$."],
-    ["Which factor is $u$ in $\\int x^3\\ln x$?", "$u = \\ln x$ (LATE)."],
-    ["Substitution $u = x + 2$ in $\\int_0^2 2x\\sqrt{x+2}$: new limits and integrand?", "$2 \\to 4$; $\\int (2u^{3/2} - 4u^{1/2})du$.", 4],
+    ["Integration by parts formula?", "$\\int u\\frac{dv}{dx}dx = uv - \\int v\\frac{du}{dx}dx$.", 0],
+    ["$\\int \\ln x\\,dx = $?", "$x\\ln x - x + c$.", 1],
+    ["Which factor is $u$ in $\\int x^3\\ln x$?", "$u = \\ln x$ (LATE).", 2],
     ["Why substitute $x = a\\sin^2\\theta$ in $\\int x^{1/2}\\sqrt{a - x}$?", "$\\sqrt{a - a\\sin^2\\theta} = \\sqrt a\\cos\\theta$ removes the root.", 5],
     ["$\\int \\frac{f'(x)}{f(x)}dx = $?", "$\\ln|f(x)| + c$.", 6],
     ["$\\int_0^1 8x^2 e^{-3x}dx$ needs parts how many times?", "Twice; result $\\frac{16}{27} - \\frac{136}{27}e^{-3}$.", 7],
@@ -711,13 +707,13 @@ C["maths:8.6"] = {
     { callout: { t: "mnemonic", h: "\"Linear below → log; squared below → power; top is the derivative → log of the bottom\"", body: "Decides the integral of every rational piece." } }
   ],
   flashcards: [
-    ["$\\int\\frac{A}{ax + b}dx = $?", "$\\frac Aa\\ln|ax + b| + c$."],
-    ["$\\int\\frac{B}{(ax + b)^2}dx = $?", "$-\\frac{B}{a(ax + b)} + c$."],
-    ["$\\int\\frac{x}{x^2 + 5}dx = $?", "$\\frac12\\ln(x^2 + 5) + c$."],
-    ["$\\int_0^6\\frac{x^2 + 8x - 3}{x + 2}dx = $?", "$54 - 30\\ln 2$."],
-    ["$\\int_{-3}^{1}\\left(\\frac{2k+3}{x+4} + \\frac{k-3}{x-2}\\right)dx = $?", "$(k + 6)\\ln 5$."],
-    ["$\\frac{15 - 3x}{(2x-4)(x+3)}$ decomposed?", "$\\frac{9/5}{2x - 4} - \\frac{12/5}{x + 3}$."],
-    ["Why must you check the sign inside $\\ln|\\ldots|$ at the limits?", "The modulus can flip a negative argument: $\\ln|-3 - 2| = \\ln 5$."]
+    ["$\\int\\frac{A}{ax + b}dx = $?", "$\\frac Aa\\ln|ax + b| + c$.", 0],
+    ["$\\int\\frac{B}{(ax + b)^2}dx = $?", "$-\\frac{B}{a(ax + b)} + c$.", 1],
+    ["$\\int\\frac{x}{x^2 + 5}dx = $?", "$\\frac12\\ln(x^2 + 5) + c$.", 2],
+    ["$\\int_0^6\\frac{x^2 + 8x - 3}{x + 2}dx = $?", "$54 - 30\\ln 2$.", 3],
+    ["$\\int_{-3}^{1}\\left(\\frac{2k+3}{x+4} + \\frac{k-3}{x-2}\\right)dx = $?", "$(k + 6)\\ln 5$.", 4],
+    ["$\\frac{15 - 3x}{(2x-4)(x+3)}$ decomposed?", "$\\frac{9/5}{2x - 4} - \\frac{12/5}{x + 3}$.", 5],
+    ["Why must you check the sign inside $\\ln|\\ldots|$ at the limits?", "The modulus can flip a negative argument: $\\ln|-3 - 2| = \\ln 5$.", 6]
   ],
   quiz: [
     { q: "$\\int\\frac{3}{2x + 1}dx =$", opts: ["$\\tfrac32\\ln|2x+1| + c$", "$3\\ln|2x+1| + c$", "$\\tfrac{3}{2(2x+1)^2}$", "$6\\ln|2x+1|$"], ans: 0, why: "Divide by the inner coefficient." },
@@ -814,11 +810,11 @@ C["maths:8.7"] = {
     { callout: { t: "mnemonic", h: "\"$y$'s left, $x$'s right, integrate, one $c$, condition\"", body: "The five beats of every separable equation." } }
   ],
   flashcards: [
-    ["General solution of $\\frac{dy}{dx} = ky$?", "$y = Ae^{kx}$."],
-    ["Separate $\\frac{dr}{dt} = -\\frac{k}{r^2}$.", "$r^2\\,dr = -k\\,dt \\Rightarrow \\frac{r^3}{3} = -kt + c$."],
-    ["$\\int\\frac{20}{9 - 6V}dV = $?", "$-\\frac{10}{3}\\ln|9 - 6V| + c$."],
-    ["$\\ln V = \\ln(2t-1) - \\ln(t+1) + c$ rearranged?", "$V = \\frac{A(2t-1)}{t+1}$."],
-    ["$\\frac{dV}{dt} = \\frac{1}{10}V(25 - V)$: first step?", "Partial fractions on $\\frac{1}{V(25-V)}$, then separate."],
+    ["General solution of $\\frac{dy}{dx} = ky$?", "$y = Ae^{kx}$.", 0],
+    ["Separate $\\frac{dr}{dt} = -\\frac{k}{r^2}$.", "$r^2\\,dr = -k\\,dt \\Rightarrow \\frac{r^3}{3} = -kt + c$.", 1],
+    ["$\\int\\frac{20}{9 - 6V}dV = $?", "$-\\frac{10}{3}\\ln|9 - 6V| + c$.", 2],
+    ["$\\ln V = \\ln(2t-1) - \\ln(t+1) + c$ rearranged?", "$V = \\frac{A(2t-1)}{t+1}$.", 3],
+    ["$\\frac{dV}{dt} = \\frac{1}{10}V(25 - V)$: first step?", "Partial fractions on $\\frac{1}{V(25-V)}$, then separate.", 4],
     ["Limit of $V = \\frac{100}{e^{-2.5t} + 4}$?", "25.", 6],
     ["Why can $\\frac{dy}{dx}$ be 'split' in separation?", "It is the chain rule: $\\int\\frac{1}{g(y)}\\frac{dy}{dx}dx = \\int\\frac{1}{g(y)}dy$.", 7]
   ],
@@ -888,12 +884,11 @@ C["maths:8.8"] = {
     { callout: { t: "mnemonic", h: "\"Start, end, when, where it breaks\"", body: "Initial value, limit, time to a target, limits of validity — the four interpretation questions." } }
   ],
   flashcards: [
-    ["Long-term value of $\\frac{900}{3 + 7e^{-0.25t}}$?", "300."],
-    ["When is the growth rate $\\frac{N(300 - N)}{1200}$ greatest?", "At $N = 150$ — half the limit."],
-    ["$r^3 = 125 - \\frac{49}{2}t$: when does the mint dissolve?", "$r = 0$: $t = \\frac{250}{49} \\approx 5.10$ min."],
-    ["Tank: $1200\\frac{dh}{dt} = 24 - 5h$, empty at $t = 0$: $h(t)$?", "$4.8(1 - e^{-t/240})$; limit 4.8."],
-    ["Why does the tank not overflow?", "The limiting depth (inflow = outflow) is below the top."],
-    ["$\\frac{dv}{dt} = -0.2v$, $v(0) = 10$: $v$ and total distance?", "$v = 10e^{-0.2t}$; distance $\\to 50$."]
+    ["Long-term value of $\\frac{900}{3 + 7e^{-0.25t}}$?", "300.", 0],
+    ["$r^3 = 125 - \\frac{49}{2}t$: when does the mint dissolve?", "$r = 0$: $t = \\frac{250}{49} \\approx 5.10$ min.", 2],
+    ["Tank: $1200\\frac{dh}{dt} = 24 - 5h$, empty at $t = 0$: $h(t)$?", "$4.8(1 - e^{-t/240})$; limit 4.8.", 3],
+    ["Why does the tank not overflow?", "The limiting depth (inflow = outflow) is below the top.", 4],
+    ["$\\frac{dv}{dt} = -0.2v$, $v(0) = 10$: $v$ and total distance?", "$v = 10e^{-0.2t}$; distance $\\to 50$.", 5]
   ],
   quiz: [
     { q: "$N = \\frac{900}{3 + 7e^{-0.25t}}$ at $t = 0$:", opts: ["90", "300", "900", "10"], ans: 0, why: "$\\frac{900}{10}$." },

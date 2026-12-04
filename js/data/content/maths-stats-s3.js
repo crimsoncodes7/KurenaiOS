@@ -295,19 +295,18 @@ C["maths:S3.1"] = {
     { callout: { t: "mnemonic", h: "\"Exclusive: add. Independent: multiply.\"", body: "$P(A \\cup B) = P(A) + P(B)$ for exclusive events; $P(A \\cap B) = P(A)P(B)$ for independent events." } }
   ],
   flashcards: [
-    ["Mutually exclusive — definition and rule?", "Cannot both happen: $P(A \\cap B) = 0$, so $P(A \\cup B) = P(A) + P(B)$."],
-    ["Independent — definition and rule?", "One does not affect the other: $P(A \\cap B) = P(A)P(B)$."],
-    ["Two other tests for independence?", "$P(A \\mid B) = P(A)$; $P(B \\mid A) = P(B)$."],
-    ["State the general addition rule for probability.", "$P(A \\cup B) = P(A) + P(B) - P(A \\cap B)$."],
-    ["$A \\cap B'$ in words?", "$A$ and not $B$ ($A$ only, in a two-set diagram)."],
-    ["$(A \\cup B)'$ in words?", "Neither $A$ nor $B$."],
-    ["Order for filling a Venn diagram?", "Middle outwards; total = 1 last."],
-    ["Can two events with non-zero probabilities be both exclusive and independent?", "No: exclusive gives $P(A \\cap B) = 0$ but independence needs $P(A)P(B) > 0$."],
-    ["$P(D) = 0.25$, $P(S) = 0.2$, $P(D \\cap S) = 0.05$. Independent?", "Yes: $P(D)P(S) = 0.25 \\times 0.2 = 0.05 = P(D \\cap S)$, so the product rule for independence holds."],
-    ["Art 25 of 45, both 12. Music count for independence?", "$x = 21.6$ — impossible, so not independent."],
-    ["If $A$, $B$ independent, what about $A$ and $B'$?", "Also independent."],
-    ["What is probability for a continuous variable?", "Area under the curve between two values; total area 1."],
-    ["$P(X = a)$ for a continuous variable?", "0."]
+    ["Mutually exclusive — definition and rule?", "Cannot both happen: $P(A \\cap B) = 0$, so $P(A \\cup B) = P(A) + P(B)$.", 0],
+    ["Independent — definition and rule?", "One does not affect the other: $P(A \\cap B) = P(A)P(B)$.", 1],
+    ["Two other tests for independence?", "$P(A \\mid B) = P(A)$; $P(B \\mid A) = P(B)$.", 2],
+    ["State the general addition rule for probability.", "$P(A \\cup B) = P(A) + P(B) - P(A \\cap B)$.", 3],
+    ["$A \\cap B'$ in words?", "$A$ and not $B$ ($A$ only, in a two-set diagram).", 4],
+    ["$(A \\cup B)'$ in words?", "Neither $A$ nor $B$.", 5],
+    ["Order for filling a Venn diagram?", "Middle outwards; total = 1 last.", 6],
+    ["Can two events with non-zero probabilities be both exclusive and independent?", "No: exclusive gives $P(A \\cap B) = 0$ but independence needs $P(A)P(B) > 0$.", 7],
+    ["Art 25 of 45, both 12. Music count for independence?", "$x = 21.6$ — impossible, so not independent.", 9],
+    ["If $A$, $B$ independent, what about $A$ and $B'$?", "Also independent.", 10],
+    ["What is probability for a continuous variable?", "Area under the curve between two values; total area 1.", 11],
+    ["$P(X = a)$ for a continuous variable?", "0.", 12]
   ],
   quiz: [
     { q: "$P(A) = 0.3$, $P(B) = 0.5$, independent. $P(A \\cap B) =$", opts: ["0.15", "0.80", "0.65", "0.20"], ans: 0, why: "Independent: $0.3 \\times 0.5 = 0.15$." },
@@ -535,18 +534,18 @@ C["maths:S3.2"] = {
     { callout: { t: "mnemonic", h: "\"Given goes underneath\"", body: "In $P(A \\mid B)$, the event after the bar is the denominator." } }
   ],
   flashcards: [
-    ["State the conditional probability formula.", "$P(A \\mid B) = \\frac{P(A \\cap B)}{P(B)}$."],
-    ["State the general multiplication rule derived from conditional probability.", "$P(A \\cap B) = P(B)P(A \\mid B) = P(A)P(B \\mid A)$."],
-    ["In $P(A \\mid B')$, the denominator is…", "$P(B') = 1 - P(B)$."],
-    ["What are the two rules for using a tree diagram?", "Multiply along paths; add the paths that make the event."],
-    ["At least one — fastest route?", "$1 - P(\\text{none})$."],
-    ["$P(B) = 0.6$, $P(A \\cap B) = 0.25$. $P(A \\mid B)$?", "$0.417$."],
-    ["$P(B' \\mid C) = \\frac{r}{r + 0.09} = 0.64$. $r$?", "$0.16$."],
-    ["$P(S \\mid E) = \\frac{r}{0.14 + r} = \\frac{5}{12}$. $r$?", "$0.1$."],
-    ["Bag A 5R 4Y 3G; $P(YY) = \\frac{3}{16}$. $P(Y \\text{ from B})$?", "$\\frac{9}{16}$."],
-    ["From a two-way table, $P(\\text{row} \\mid \\text{column})$?", "Cell ÷ column total."],
-    ["Without replacement — what changes?", "Both the count of that type and the total drop by 1."],
-    ["Factory: $P(A) = 0.1$, $P(F \\mid A) = 0.09$, $P(F) = 0.06$. $P(A \\mid F)$?", "$\\frac{0.009}{0.06} = 0.15$."]
+    ["State the conditional probability formula.", "$P(A \\mid B) = \\frac{P(A \\cap B)}{P(B)}$.", 0],
+    ["State the general multiplication rule derived from conditional probability.", "$P(A \\cap B) = P(B)P(A \\mid B) = P(A)P(B \\mid A)$.", 1],
+    ["In $P(A \\mid B')$, the denominator is…", "$P(B') = 1 - P(B)$.", 2],
+    ["What are the two rules for using a tree diagram?", "Multiply along paths; add the paths that make the event.", 3],
+    ["At least one — fastest route?", "$1 - P(\\text{none})$.", 4],
+    ["$P(B) = 0.6$, $P(A \\cap B) = 0.25$. $P(A \\mid B)$?", "$0.417$.", 5],
+    ["$P(B' \\mid C) = \\frac{r}{r + 0.09} = 0.64$. $r$?", "$0.16$.", 6],
+    ["$P(S \\mid E) = \\frac{r}{0.14 + r} = \\frac{5}{12}$. $r$?", "$0.1$.", 7],
+    ["Bag A 5R 4Y 3G; $P(YY) = \\frac{3}{16}$. $P(Y \\text{ from B})$?", "$\\frac{9}{16}$.", 8],
+    ["From a two-way table, $P(\\text{row} \\mid \\text{column})$?", "Cell ÷ column total.", 9],
+    ["Without replacement — what changes?", "Both the count of that type and the total drop by 1.", 10],
+    ["Factory: $P(A) = 0.1$, $P(F \\mid A) = 0.09$, $P(F) = 0.06$. $P(A \\mid F)$?", "$\\frac{0.009}{0.06} = 0.15$.", 11]
   ],
   quiz: [
     { q: "$P(A \\cap B) = 0.12$, $P(B) = 0.4$. $P(A \\mid B) =$", opts: ["0.3", "0.048", "0.12", "0.52"], ans: 0, why: "$0.12 / 0.4$." },
@@ -662,16 +661,16 @@ C["maths:S3.3"] = {
     { callout: { t: "mnemonic", h: "\"Fair, Free, Fixed\"", body: "The three assumptions to check: outcomes **fair** (equally likely as claimed), trials **free** of each other (independent), probability **fixed** (constant)." } }
   ],
   flashcards: [
-    ["What is a probability model?", "A simplified mathematical description of a real situation, resting on assumptions."],
-    ["Three assumptions to critique?", "Fairness/equally likely; independence; constant probability."],
-    ["How is relative frequency calculated?", "Number of times the event happened ÷ number of trials; an estimate of the probability."],
-    ["Expected frequency of an event in $n$ trials?", "$n \\times P(\\text{event})$."],
-    ["Cloud cover uniform model: $P(C = c)$?", "$\\frac19$ for $c = 0, 1, \\ldots, 8$."],
-    ["Uniform cloud model: $P(\\text{cover} < 50\\%)$?", "$P(C \\le 3) = \\frac49$."],
-    ["Why might consecutive LDS days not be independent?", "Weather comes in spells."],
-    ["Spinner model $P(X = x) \\propto x$ for 20, 50, 80, 100. $P(X = 100)$?", "$\\frac{100}{250} = \\frac25$."],
-    ["How can you prove a probability model fails?", "Show it gives a probability outside $[0, 1]$, or a value that contradicts the data."],
-    ["Teacher believes Dawn late when Sergei late; $D$, $S$ independent. Verdict?", "Belief not supported."]
+    ["What is a probability model?", "A simplified mathematical description of a real situation, resting on assumptions.", 0],
+    ["Three assumptions to critique?", "Fairness/equally likely; independence; constant probability.", 1],
+    ["How is relative frequency calculated?", "Number of times the event happened ÷ number of trials; an estimate of the probability.", 2],
+    ["Expected frequency of an event in $n$ trials?", "$n \\times P(\\text{event})$.", 3],
+    ["Cloud cover uniform model: $P(C = c)$?", "$\\frac19$ for $c = 0, 1, \\ldots, 8$.", 4],
+    ["Uniform cloud model: $P(\\text{cover} < 50\\%)$?", "$P(C \\le 3) = \\frac49$.", 5],
+    ["Why might consecutive LDS days not be independent?", "Weather comes in spells.", 6],
+    ["Spinner model $P(X = x) \\propto x$ for 20, 50, 80, 100. $P(X = 100)$?", "$\\frac{100}{250} = \\frac25$.", 7],
+    ["How can you prove a probability model fails?", "Show it gives a probability outside $[0, 1]$, or a value that contradicts the data.", 8],
+    ["Teacher believes Dawn late when Sergei late; $D$, $S$ independent. Verdict?", "Belief not supported.", 9]
   ],
   quiz: [
     { q: "A die shows 72 sixes in 300 rolls. Relative frequency of a six:", opts: ["0.24", "0.167", "0.72", "0.3"], ans: 0, why: "$72 / 300$." },

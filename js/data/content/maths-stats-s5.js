@@ -266,14 +266,11 @@ C["maths:S5.1"] = {
     { callout: { t: "mnemonic", h: "\"Hypotheses, model, probability, compare, context\"", body: "The five moves of every test, each worth a mark." } }
   ],
   flashcards: [
-    ["What is the null hypothesis?", "The assumed claim of no change, with \"=\": e.g. $H_0: p = 0.15$."],
-    ["Alternative hypothesis — one- vs two-tailed?", "$>$ or $<$ is one-tailed; $\\ne$ is two-tailed."],
-    ["What does the significance level mean?", "The probability of incorrectly rejecting $H_0$ (when it is true)."],
-    ["What is the critical region?", "The values of the test statistic that lead to rejecting $H_0$."],
-    ["What is a p-value?", "The probability, under $H_0$, of a result at least as extreme as the observed one."],
-    ["$B(30, 0.15)$, upper 5% CR?", "$X \\ge 9$ ($P = 0.0278$; $P(X \\ge 8) = 0.0698$).", 6],
-    ["$B(50, 0.25)$ two-tailed 5%, tails closest to 2.5%?", "$X \\le 6$ (0.0194) or $X \\ge 19$ (0.0287).", 7],
-    ["$B(40, 0.1)$ two-tailed 5%?", "$X = 0$ (0.0148) or $X \\ge 9$ (0.0155); actual 0.0303.", 8],
+    ["What is the null hypothesis?", "The assumed claim of no change, with \"=\": e.g. $H_0: p = 0.15$.", 0],
+    ["Alternative hypothesis — one- vs two-tailed?", "$>$ or $<$ is one-tailed; $\\ne$ is two-tailed.", 1],
+    ["What does the significance level mean?", "The probability of incorrectly rejecting $H_0$ (when it is true).", 2],
+    ["What is the critical region?", "The values of the test statistic that lead to rejecting $H_0$.", 3],
+    ["What is a p-value?", "The probability, under $H_0$, of a result at least as extreme as the observed one.", 4],
     ["What are the hypotheses for a PMCC test?", "$H_0: \\rho = 0$; $H_1: \\rho > 0$, $< 0$ or $\\ne 0$.", 9],
     ["Critical value: $n = 16$, 5% one-tail?", "0.4259.", 10],
     ["Critical value: $n = 30$, 5% two-tail?", "0.3610 (the 2.5% column).", 11],
@@ -429,17 +426,12 @@ C["maths:S5.2"] = {
     { callout: { t: "mnemonic", h: "\"Equals in the null, the claim in the alternative\"", body: "$H_0$ keeps the old value with =; $H_1$ is what the person in the question believes." } }
   ],
   flashcards: [
-    ["Five moves of a test?", "Hypotheses; model under $H_0$; probability of observed-or-more-extreme; compare; conclude in context."],
-    ["Claim \"proportion has increased\": $H_1$?", "$p > p_0$."],
-    ["Claim \"proportion has changed\": $H_1$?", "$p \\ne p_0$."],
-    ["$P(X \\ge 16)$ in cumulative form?", "$1 - P(X \\le 15)$."],
-    ["Two-tailed test at 5%: compare a tail probability with…", "0.025."],
-    ["Two-tailed p-value from a tail probability $q$?", "$2q$."],
-    ["Eggs: $B(40, 0.25)$, 16 observed. $P(Y \\ge 16)$?", "0.0262 — significant at 5%, not at 1%."],
-    ["Beads: $B(75, 0.14)$, 4 observed, two-tailed. Verdict?", "$P(X \\le 4) = 0.0151 < 0.025$: significant; p-value 0.0301."],
-    ["Defects: $B(60, 0.12)$, 3 observed, decrease. Verdict?", "$P(D \\le 3) = 0.0601 > 0.05$: not significant."],
-    ["Acceptance region for $B(40, 0.2)$, upper 5%?", "$X \\le 12$."],
-    ["Components: $B(260, 0.015)$, 8 observed, two-tailed.", "$P(X \\ge 8) = 0.0441 > 0.025$: not significant."]
+    ["Five moves of a test?", "Hypotheses; model under $H_0$; probability of observed-or-more-extreme; compare; conclude in context.", 0],
+    ["Claim \"proportion has increased\": $H_1$?", "$p > p_0$.", 1],
+    ["Claim \"proportion has changed\": $H_1$?", "$p \\ne p_0$.", 2],
+    ["$P(X \\ge 16)$ in cumulative form?", "$1 - P(X \\le 15)$.", 3],
+    ["Two-tailed test at 5%: compare a tail probability with…", "0.025.", 4],
+    ["Two-tailed p-value from a tail probability $q$?", "$2q$.", 5]
   ],
   quiz: [
     { q: "$H_0: p = 0.4$, $H_1: p < 0.4$, $X \\sim B(20, 0.4)$, observed 4. The test probability is", opts: ["$P(X \\le 4)$", "$P(X \\ge 4)$", "$P(X = 4)$", "$1 - P(X \\le 4)$"], ans: 0, why: "Lower tail, observed or less." },
@@ -563,16 +555,16 @@ C["maths:S5.3"] = {
     { callout: { t: "mnemonic", h: "\"Divide the variance by $n$, root for the sd\"", body: "$\\text{Var}(\\bar{X}) = \\frac{\\sigma^2}{n}$, $\\; \\text{sd}(\\bar{X}) = \\frac{\\sigma}{\\sqrt{n}}$." } }
   ],
   flashcards: [
-    ["Distribution of $\\bar{X}$ for samples of size $n$ from $N(\\mu, \\sigma^2)$?", "$N\\left(\\mu, \\frac{\\sigma^2}{n}\\right)$."],
-    ["Test statistic for a Normal mean?", "$z = \\frac{\\bar{x} - \\mu_0}{\\sigma/\\sqrt{n}}$."],
-    ["Hypotheses for \"the mean has increased from 10\"?", "$H_0: \\mu = 10$, $H_1: \\mu > 10$."],
-    ["5% one-tail critical $z$?", "1.6449."],
-    ["5% two-tail critical $z$?", "±1.9600."],
-    ["$\\sigma = 4$, $n = 20$: standard deviation of $\\bar{X}$?", "$\\frac{4}{\\sqrt{20}} = 0.894$."],
-    ["Alice: CR for $\\bar{L}$, $H_1: \\mu > 18$, $\\sigma = 4$, $n = 20$?", "$\\bar{L} > 19.47$."],
-    ["Doctor: $\\bar{x} = 11.5$, $n = 20$, $\\sigma = 4$, $\\mu_0 = 10$. p-value?", "0.0468 — significant at 5%."],
-    ["Region B: one tail 0.0281, two-tailed. p-value and verdict at 5%?", "0.0563; not significant."],
-    ["Which mean goes in the model?", "$\\mu_0$ from $H_0$, never $\\bar{x}$."]
+    ["Distribution of $\\bar{X}$ for samples of size $n$ from $N(\\mu, \\sigma^2)$?", "$N\\left(\\mu, \\frac{\\sigma^2}{n}\\right)$.", 0],
+    ["Test statistic for a Normal mean?", "$z = \\frac{\\bar{x} - \\mu_0}{\\sigma/\\sqrt{n}}$.", 1],
+    ["Hypotheses for \"the mean has increased from 10\"?", "$H_0: \\mu = 10$, $H_1: \\mu > 10$.", 2],
+    ["5% one-tail critical $z$?", "1.6449.", 3],
+    ["5% two-tail critical $z$?", "±1.9600.", 4],
+    ["$\\sigma = 4$, $n = 20$: standard deviation of $\\bar{X}$?", "$\\frac{4}{\\sqrt{20}} = 0.894$.", 5],
+    ["Alice: CR for $\\bar{L}$, $H_1: \\mu > 18$, $\\sigma = 4$, $n = 20$?", "$\\bar{L} > 19.47$.", 6],
+    ["Doctor: $\\bar{x} = 11.5$, $n = 20$, $\\sigma = 4$, $\\mu_0 = 10$. p-value?", "0.0468 — significant at 5%.", 7],
+    ["Region B: one tail 0.0281, two-tailed. p-value and verdict at 5%?", "0.0563; not significant.", 8],
+    ["Which mean goes in the model?", "$\\mu_0$ from $H_0$, never $\\bar{x}$.", 9]
   ],
   quiz: [
     { q: "$X \\sim N(50, 6^2)$, $n = 9$. $\\bar{X} \\sim$", opts: ["$N(50, 4)$", "$N(50, 36)$", "$N(50, 2)$", "$N(50, \\tfrac{6}{9})$"], ans: 0, why: "$36 / 9 = 4$." },

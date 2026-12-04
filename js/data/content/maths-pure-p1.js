@@ -330,14 +330,14 @@ C["maths:1.1"] = {
     ] }
   ],
   flashcards: [
-    ["General form of an odd number?", "$2k + 1$, $k \\in \\mathbb{Z}$ (a different letter for a second, unrelated odd number)."],
-    ["Structure of a contradiction proof?", "Assume the negation; deduce; reach an impossibility; conclude the original is true."],
-    ["Negation of \"at least one of $p$, $q$ is even\"?", "Both are odd."],
-    ["To disprove \"for all $x$, $P(x)$\"?", "One counter-example with its arithmetic shown."],
-    ["What evidence shows a statement is \"sometimes true\"?", "One case where it holds and one where it fails."],
-    ["Key step in the $\\sqrt3$ irrationality proof?", "$3 \\mid p^2 \\Rightarrow 3 \\mid p$ (justify), then $q$ too, contradicting lowest terms."],
-    ["Why is $n(n+1)(n+2)$ divisible by 6?", "Among three consecutive integers there is a multiple of 2 and a multiple of 3."],
-    ["Euclid's primes proof: what is $N$?", "$p_1 p_2 \\cdots p_n + 1$ — no listed prime divides it, so a new prime exists."]
+    ["General form of an odd number?", "$2k + 1$, $k \\in \\mathbb{Z}$ (a different letter for a second, unrelated odd number).", 0],
+    ["Structure of a contradiction proof?", "Assume the negation; deduce; reach an impossibility; conclude the original is true.", 1],
+    ["Negation of \"at least one of $p$, $q$ is even\"?", "Both are odd.", 2],
+    ["To disprove \"for all $x$, $P(x)$\"?", "One counter-example with its arithmetic shown.", 3],
+    ["What evidence shows a statement is \"sometimes true\"?", "One case where it holds and one where it fails.", 4],
+    ["Key step in the $\\sqrt3$ irrationality proof?", "$3 \\mid p^2 \\Rightarrow 3 \\mid p$ (justify), then $q$ too, contradicting lowest terms.", 5],
+    ["Why is $n(n+1)(n+2)$ divisible by 6?", "Among three consecutive integers there is a multiple of 2 and a multiple of 3.", 6],
+    ["Euclid's primes proof: what is $N$?", "$p_1 p_2 \\cdots p_n + 1$ — no listed prime divides it, so a new prime exists.", 7]
   ],
   quiz: [
     { q: "Which proves \"$n^2 + n$ is even for all $n$\"?", opts: ["$n(n + 1)$ is a product of consecutive integers, one of which is even", "$1 + 1 = 2$, $4 + 2 = 6$, $9 + 3 = 12$", "$n^2 + n$ is even because $n^2$ and $n$ have the same parity, e.g. $n = 3$", "it is obvious"], ans: 0, why: "A general argument, not examples." },
