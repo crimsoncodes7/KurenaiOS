@@ -173,10 +173,10 @@
     var hook = opts.hook || "errorlog.inline-add";
     var undoHook = opts.undoHook || "errorlog.inline-undo";
     function readSeed() { return typeof seedOrFn === "function" ? (seedOrFn() || {}) : (seedOrFn || {}); }
-    var initSeed = readSeed();
+    var initSeed = readSeed(), own = false;
     var entry = initSeed.dedupeKey ? rawItems().filter(function (x) { return x.dedupeKey === initSeed.dedupeKey && x.status !== "resolved"; })[0] || null : null;
     if (!entry && opts.auto) {
-      entry = quickLog(initSeed).entry;
+      var r0 = quickLog(initSeed); entry = r0.entry; own = !r0.existed;
       if (KOS.refreshRailCounters) KOS.refreshRailCounters();
     }
     var box = el("span", { class: "k-el-inline", "data-ui": "errorlog.inline" });
@@ -187,28 +187,17 @@
         primary = el("button", {
           type: "button", class: "k-el-inline-btn", "data-state": "logged", "data-ui": hook,
           text: "✓ Logged · Tag reason",
-          onclick: function () { openCapture(get(entry.id) || entry, function () { paint(); }); }
+          onclick: function () { openCapture(get(entry.id) || entry, function () { own = false; paint(); }); }
         });
         box.appendChild(primary);
-        box.appendChild(el("button", {
-          type: "button", class: "k-el-inline-undo", "data-ui": undoHook,
-          text: "Undo",
-          onclick: function () {
-            remove(entry.id);
-            entry = null;
-            if (KOS.refreshRailCounters) KOS.refreshRailCounters();
-            paint(true);
-          }
+        if (own) box.appendChild(el("button", {
+          type: "button", class: "k-el-inline-undo", "data-ui": undoHook, text: "Undo",
+          onclick: function () { remove(entry.id); entry = null; own = false; if (KOS.refreshRailCounters) KOS.refreshRailCounters(); paint(true); }
         }));
       } else {
         primary = el("button", {
-          type: "button", class: "k-el-inline-btn", "data-ui": hook,
-          text: label,
-          onclick: function () {
-            entry = quickLog(readSeed()).entry;
-            if (KOS.refreshRailCounters) KOS.refreshRailCounters();
-            paint(true);
-          }
+          type: "button", class: "k-el-inline-btn", "data-ui": hook, text: label,
+          onclick: function () { var r = quickLog(readSeed()); entry = r.entry; own = !r.existed; if (KOS.refreshRailCounters) KOS.refreshRailCounters(); paint(true); }
         });
         box.appendChild(primary);
       }
