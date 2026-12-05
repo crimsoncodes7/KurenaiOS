@@ -297,6 +297,7 @@
       if (!mi.xp && !mi.gold && !mi.hp) {
         lastAward = { xp: 0, gold: 0, hp: 0, notes: [], levelUp: false };
         e.award = { xp: 0, gold: 0 };
+        if (m.sid) e.receipt = { xp: 0, gold: 0, hp: 0 };
         store.save();
         if (KOS.refreshHUD) KOS.refreshHUD();
         return;
@@ -435,6 +436,8 @@
       return part ? { xp: c * 2, gold: 0, hp: 0 } : { xp: 20 + c * 2, gold: 5 + (m.cleared ? 20 : 0), hp: 6 + (m.cleared ? 6 : 0) };
     }
     if (type === "ja" && m.kind === "session") return KOS.ja && KOS.ja.award ? KOS.ja.award(m) : { xp: 0, gold: 0, hp: 0 };
+    /* MI-22: a Mind card run in progress pays its capped XP as it goes */
+    if (type === "mind" && m.kind === "reviews") return KOS.mind && KOS.mind.award ? KOS.mind.award(m) : { xp: 0, gold: 0, hp: 0 };
     return null;
   }
   /* an entry KOS.sessions.upsert brought up to date: pay the difference

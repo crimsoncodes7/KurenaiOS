@@ -32,6 +32,9 @@
                 repaints the verdict nor reports again
      Q · JM-41  the kana page: five Enters on one answer are one review
      R · JM-40  a checkpoint scores each question's first answer only
+     S · MI-22 (SY-34)  a #/mind/cards run is one entry from its first
+                rating, paid as it goes, picked up after a redraw or leaving
+     T · MI-20  "One more card set" from the desk is its own entry and pay
 
    Run: node tools/smoke205.test.js */
 "use strict";
@@ -559,6 +562,76 @@ step("R · JM-40: a checkpoint scores each question's FIRST answer; wrong then r
   if (rec.last.R != null) eq(rec.last.R, 0, "Reading: every first answer was wrong");
   assert(!rec.passAt, "not passed");
   eq([K.store.state.governor.xp, K.store.state.governor.gold], [gov0.xp, gov0.gold], "nothing paid");
+  eq(app.errors, [], "errors");
+});
+
+/* ---------------- S–T · Mind ---------------- */
+const mindReviews = () => K.sessions.all().filter((e) => e.type === "mind" && e.metrics && e.metrics.kind === "reviews");
+async function rateGood(n, wrap) {
+  for (let i = 0; i < n; i++) {
+    const card = doc.querySelector("[data-ui~='" + wrap + "'] [data-ui~='fc.card']");
+    assert(card, "card " + (i + 1));
+    card.click(); await app.settle();
+    doc.querySelector("[data-ui~='fc.r'][data-kind='good']").click(); await app.settle();
+  }
+}
+function seedMind(n) {
+  K.store.state.mind = K.mind.normalise({});
+  if (K.store.state.ui && K.store.state.ui.mind) delete K.store.state.ui.mind.daily;
+  K.mind.concepts().slice(0, n).forEach((c) => K.mind.introduce(c.id, "2026-12-03"));
+  K.store.save();
+}
+
+step("S · MI-22: a Mind card run is one entry from its first rating, paid as it goes, picked up after a redraw and a return", async () => {
+  await fresh();
+  seedMind(3);
+  const due = K.mind.due("2026-12-05", true).length;
+  assert(due >= 4, "four or more cards due: " + due);
+  const xp0 = K.store.state.governor.xp;
+  K.show("mind", { page: "cards" }); await app.settle();
+  await rateGood(2, "mind.review-card");
+  eq(mindReviews().length, 1, "one entry after two ratings, before any finish");
+  eq([mindReviews()[0].metrics.cards, mindReviews()[0].metrics.done, K.store.state.governor.xp - xp0], [2, false, 2], "two cards, in progress, +2 XP");
+  /* a redraw (SY-34) and leaving and coming back (a reload's path) keep the run */
+  K.rerender(); await app.settle();
+  assert(doc.querySelector("[data-ui~='mind.cards-resumed']"), "picked up after a redraw");
+  K.show("home"); await app.settle();
+  K.show("mind", { page: "cards" }); await app.settle();
+  assert(doc.querySelector("[data-ui~='mind.cards-resumed']"), "picked up after coming back");
+  eq(mindReviews().length, 1, "still one entry");
+  const left = K.mind.due("2026-12-05", true).length;
+  eq(left, due - 2, "the rated two are not asked again");
+  await rateGood(left, "mind.review-card");
+  assert(doc.querySelector("[data-ui~='mind.cards-done']"), "finished");
+  const e = mindReviews()[0];
+  eq([mindReviews().length, e.metrics.cards, e.metrics.done], [1, due, true], "one entry holds the whole run");
+  const pay = Math.min(K.mind.REVIEW_CAP, due);
+  eq([e.metrics.pay, e.award.xp, K.store.state.governor.xp - xp0], [pay, pay, pay], "paid once, by difference, under the cap");
+  assert(!K.sessions.run.get("mind:cards"), "nothing left to pick up");
+  eq(app.errors, [], "errors");
+});
+
+step("T · MI-20: One more card set from the desk is its own entry, paid, and a redraw keeps its place", async () => {
+  seedMind(3);
+  const ui = K.mind.ui();
+  ui.daily = { day: "2026-12-05", step: "done", doneAt: Date.now(), parts: { reviews: true }, results: [{ key: "x", grade: 3 }], logged: true, paid: 4 };
+  K.store.save();
+  const n0 = mindReviews().length, xp0 = K.store.state.governor.xp;
+  K.show("subject", "mind"); await app.settle();
+  const more = doc.querySelector("[data-ui~='mind.daily-start']");
+  assert(more && /One more card set/.test(more.textContent), "the desk offers One more card set");
+  more.click(); await app.settle();
+  await rateGood(1, "mind.daily-card");
+  K.rerender(); await app.settle();
+  eq(K.mind.ui().daily.results.length, 1, "a redraw keeps the set's rating");
+  await rateGood(1, "mind.daily-card");
+  for (let i = 0; i < 40 && doc.querySelector("[data-ui~='mind.daily-card'] [data-ui~='fc.card']"); i++) await rateGood(1, "mind.daily-card");
+  for (let i = 0; i < 6; i++) await app.settle();
+  eq(mindReviews().length, n0 + 1, "the extra set is its own entry");
+  const e = mindReviews().pop();
+  assert(e.metrics.cards >= 2 && e.award.xp === e.metrics.pay && e.metrics.pay > 0, "and it is paid: " + JSON.stringify(e.metrics));
+  eq(K.store.state.governor.xp - xp0, e.metrics.pay, "XP moved by its pay");
+  eq(K.mind.ui().daily.paid, e.metrics.pay, "its end screen names its own pay, not the first set's");
   eq(app.errors, [], "errors");
 });
 

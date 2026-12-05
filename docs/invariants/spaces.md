@@ -390,7 +390,10 @@ Read this file before editing or testing anything in its domain.
     an exam subject (`KOS.subjects`, hue `--mind`, Fuji), and has NO
     streak of its own: it feeds the study streak only. PAY ONCE
     (`KOS.mind.award`, type `mind`): a review block is ONE entry paying +1
-    XP a passed card, at most 15 a day; a lesson's first finish 12 XP, 2
+    XP a passed card, at most 15 a day — a card run outside the Daily 15
+    (`#/mind/cards`) from its first rating, kept up to date and paid by
+    difference (`KOS.mind.syncReviews`, invariant 167; MI-22), and each
+    "One more card set" its own entry (MI-20); a lesson's first finish 12 XP, 2
     gold, +2 HP; a unit checkpoint 50/12/+4 on its FIRST PASS only (at least two thirds of
     the scenarios right and half the rubric in one attempt, `KOS.mind.cpRule`, stated on the
     page; the record keeps the best of every attempt, so a retake never lowers a rung); a path 120/30/+8. Writing —
