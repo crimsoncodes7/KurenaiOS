@@ -1158,7 +1158,7 @@
         pin ? el("div", { class: "k-gv-glass k-gv-shop-pin", "data-ui": "shop.pin" }, [
           el("div", { class: "k-gv-glass-kick", text: "Saving for" }),
           el("div", { class: "k-gv-shop-pin-t" }, [el("b", { text: pin.name }), el("span", { class: "k-mono", text: goldN(Math.max(0, pin.price - g.gold)) + " more" })]),
-          el("span", { class: "k-bar", style: "--p: " + Math.min(100, Math.round(100 * g.gold / pin.price)) + "%; --bar-c: var(--gold)" }),
+          el("span", { class: "k-bar", role: "img", "aria-label": goldN(g.gold) + " of " + goldN(pin.price) + " gold", style: "--p: " + Math.min(100, Math.round(100 * g.gold / pin.price)) + "%; --bar-c: var(--gold)" }, [el("i")]),
           el("div", { class: "k-cluster" }, [
             el("button", { type: "button", class: "k-link", "data-ui": "shop.pin-add-goal", text: pinGoal ? "In Goals →" : "Add to Goals", onclick: function () { openShopGoal(pin); } }),
             el("button", { type: "button", class: "k-link", text: "Unpin", onclick: function () { KOS.governor.setPinned(null); render(); } })
@@ -1169,8 +1169,8 @@
       /* an avatar, frame or seal being tried shows on your portrait, here */
       var TG = KOS.governor.tried;
       if (TG("avatar") || TG("frame") || TG("seal")) { var tp = ring(88, g.hp, KOS.governor.hpState(), "span", { "data-ui": "shop.try-portrait" }); tp.classList.add("k-gv-try-portrait"); left.insertBefore(tp, left.firstChild); }
-      /* what shows on another page is tried here as a sample */
-      var SAMPLE = { shelfskin: 1, shrinestyle: 1, finish: 1, paper: 1, penset: 1 };
+      /* what shows on another page is tried here as a sample (outfits too when the mannequin hides <= 1080px) */
+      var SAMPLE = { outfit: 1, shelfskin: 1, shrinestyle: 1, finish: 1, paper: 1, penset: 1 };
       var toBuy = tried.filter(function (c) { return !KOS.governor.owns(c.id); });
       var sum = toBuy.reduce(function (a, c) { return a + c.price; }, 0);
       var tryPanel = el("div", { class: "k-gv-glass k-gv-shop-try", "data-ui": "shop.try-panel", "aria-live": "polite" }, tried.length ? [
@@ -1282,7 +1282,7 @@
           ].filter(Boolean)) : null,
           (st === "buy" || st === "try") && !afford ? el("div", { class: "k-gv-sheet-goal", "data-ui": "shop.goal" }, [
             el("div", { class: "k-mono", text: goldN(it.price - g.gold) + " more" }),
-            el("span", { class: "k-bar", style: "--p: " + Math.round(100 * g.gold / it.price) + "%; --bar-c: var(--gold)" }),
+            el("span", { class: "k-bar", role: "img", "aria-label": goldN(g.gold) + " of " + goldN(it.price) + " gold", style: "--p: " + Math.round(100 * g.gold / it.price) + "%; --bar-c: var(--gold)" }, [el("i")]),
             el("p", { class: "k-muted", text: isPinned ? "Pinned on the Stage; no reminders." : "Not enough gold yet. Pin it and it waits on the Stage; no reminders." })
           ]) : null
         ].filter(Boolean))

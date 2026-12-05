@@ -90,7 +90,7 @@
 .k-mn-key[data-k="nospend"] { inline-size: var(--mn-dot); block-size: var(--mn-dot); border-radius: 50%; background: var(--teal); }
 .k-mn-key[data-k="future"] { inline-size: var(--sp-12); block-size: var(--mn-dot); border-radius: var(--sp-3); border: var(--hairline) dashed var(--line); }
 .k-mn-key[data-k="coll"] { inline-size: var(--sp-14); block-size: var(--sp-10); border-radius: var(--sp-3); background: repeating-linear-gradient(135deg, color-mix(in oklch, var(--collection-hue) 55%, transparent) 0 var(--sp-3), transparent var(--sp-3) var(--sp-6)); }
-.k-mn-key[data-k="full"] { inline-size: var(--sp-14); block-size: var(--sp-10); border-radius: var(--sp-3); background: var(--s2); }
+.k-mn-key[data-k="full"] { inline-size: var(--sp-14); block-size: var(--sp-10); border-radius: var(--sp-3); background: color-mix(in oklch, var(--text) 26%, transparent); }
 .k-mn-key[data-k="in"] { inline-size: var(--sp-14); block-size: var(--sp-10); border-radius: var(--sp-3); background: var(--green); }
 .k-mn-key[data-k="now"] { inline-size: var(--sp-14); block-size: var(--sp-10); border-radius: var(--sp-3); background: var(--crimson); }
 .k-mn-legend-end { margin-inline-start: auto; }
@@ -114,6 +114,11 @@
 .k-mn-selbar { display: flex; align-items: center; padding: var(--sp-2) var(--sp-12); border-block-end: var(--hairline) solid var(--line); }
 .k-mn-selbar[hidden] { display: none; }
 .k-mn-selall { display: inline-flex; align-items: center; gap: var(--sp-12); min-block-size: var(--hit); cursor: pointer; }
+.k-mn-tickwrap { display: grid; place-items: center; inline-size: var(--hit); block-size: var(--hit); margin: calc((var(--box) - var(--hit)) / 2); cursor: pointer; }
+@media (pointer: coarse) {
+.k-mn-selall { min-block-size: var(--hit-coarse); }
+.k-mn-tickwrap { inline-size: var(--hit-coarse); block-size: var(--hit-coarse); margin: calc((var(--box) - var(--hit-coarse)) / 2); }
+}
 .k-mn-bulk { display: flex; align-items: center; flex-wrap: wrap; gap: var(--sp-8); padding: var(--sp-6) var(--sp-6) var(--sp-12); margin-block-end: var(--sp-6); border-block-end: var(--hairline) solid var(--line); }
 .k-mn-bulk[hidden] { display: none; }
 .k-mn-txdate { padding: var(--sp-12) var(--sp-12) var(--sp-4); font-size: var(--fs-12); font-weight: var(--weight-semibold); color: var(--muted); }
@@ -311,7 +316,7 @@ button.k-mn-cmp:hover { background: var(--s2); }
 .k-mn-yfig { font-size: var(--fs-11); white-space: nowrap; }
 .k-mn-yfig--in { color: var(--green); }
 .k-mn-ybars { display: flex; align-items: flex-end; gap: var(--sp-2); inline-size: 100%; block-size: var(--mn-year-bar); }
-.k-mn-ybar { display: block; flex: 1 1 0; block-size: calc(var(--mn-year-bar) * var(--hv, 0.01)); min-block-size: var(--sp-2); border-radius: var(--r-8) var(--r-8) var(--sp-4) var(--sp-4); background: var(--s2); }
+.k-mn-ybar { display: block; flex: 1 1 0; block-size: calc(var(--mn-year-bar) * var(--hv, 0.01)); min-block-size: var(--sp-2); border-radius: var(--r-8) var(--r-8) var(--sp-4) var(--sp-4); background: color-mix(in oklch, var(--text) 26%, transparent); }
 .k-mn-ymonth[data-state="coll"] .k-mn-ybar { background: repeating-linear-gradient(135deg, color-mix(in oklch, var(--collection-hue) 55%, transparent) 0 var(--sp-5), transparent var(--sp-5) var(--sp-9)); }
 .k-mn-ymonth[data-state="now"] .k-mn-ybar { background: linear-gradient(180deg, var(--crimson), var(--crimson-lo)); }
 .k-mn-ymonth[data-state="now"] { color: var(--text); }
@@ -488,7 +493,7 @@ button.k-mn-cmp:hover { background: var(--s2); }
 .k-mn-statn { font-size: var(--fs-18); }
 .k-mn-weeks { display: flex; align-items: flex-end; gap: var(--sp-8); block-size: var(--mn-wk-h); margin-block-start: var(--sp-14); }
 .k-mn-wk { flex: 1 1 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: var(--sp-4); block-size: 100%; min-inline-size: 0; }
-.k-mn-wkbar { inline-size: 100%; block-size: var(--h); min-block-size: var(--sp-2); border-radius: var(--r-6) var(--r-6) 0 0; background: var(--s3); }
+.k-mn-wkbar { inline-size: 100%; flex: 0 0 auto; block-size: calc(var(--h) * 0.65); min-block-size: var(--sp-2); border-radius: var(--r-6) var(--r-6) 0 0; background: color-mix(in oklch, var(--text) 26%, transparent); }
 .k-mn-wk[data-state~="now"] .k-mn-wkbar { background: var(--crimson); }
 .k-mn-wkl { font-size: var(--fs-11); color: var(--muted); white-space: nowrap; }
 .k-mn-wkv { display: flex; min-block-size: var(--sp-16); }

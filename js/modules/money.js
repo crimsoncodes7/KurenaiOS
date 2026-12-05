@@ -658,6 +658,7 @@
     function txRow(t) {
       var c = cat(t.cat), split = t.splits && t.splits.length > 1;
       var box = el("input", { type: "checkbox", class: "k-box", "data-ui": "money.tx-tick", "aria-label": "Select " + (t.payee || "entry") });
+      var tickWrap = el("label", { class: "k-mn-tickwrap" }, [box]);
       box.checked = !!visit.ticked[t.syncId];
       box.addEventListener("change", function () {
         if (box.checked) visit.ticked[t.syncId] = t; else delete visit.ticked[t.syncId];
@@ -669,7 +670,7 @@
       var potName = t.pot && M.pot(t.pot) ? M.pot(t.pot).name : "a pot";
       var row = el("div", { class: "k-mn-txrow", "data-ui": "money.tx-row", role: "listitem", tabindex: "0", "data-id": t.syncId,
         "aria-label": (t.payee || (t.kind === "transfer" ? "Transfer" : "Entry")) + ", " + (M.isHidden() ? "" : money(signed, { sign: true }) + ", ") + dayLabel(t.date) }, [
-        box,
+        tickWrap,
         el("span", { class: "k-mn-txcat" }, [dot(split ? "muted" : t.kind === "transfer" ? "jade" : c.tone),
           el("span", { class: "k-ellipsis", text: split ? "Split · " + t.splits.length : t.kind === "transfer" ? "Transfer" : collName(t) || c.name })]),
         el("div", { class: "k-mn-txmain" }, [
@@ -694,7 +695,7 @@
         if (KOS.moneyImp && KOS.moneyImp.narrow()) { KOS.moneyImp.openEntry(t); return; }
         drawSide();
       }
-      row.addEventListener("click", function (e) { if (e.target === box) return; open(); });
+      row.addEventListener("click", function (e) { if (tickWrap.contains(e.target)) return; open(); });
       row.addEventListener("keydown", function (e) {
         var rows = Array.prototype.slice.call(list.querySelectorAll(".k-mn-txrow")), i = rows.indexOf(row);
         if (e.key === "ArrowDown" && rows[i + 1]) { e.preventDefault(); rows[i + 1].focus(); }

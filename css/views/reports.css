@@ -211,7 +211,16 @@ button.k-rp-crumb:hover { background: none; color: var(--text); }
 .k-rp-masonry[data-state~="measure"] { align-items: start; }
 .k-rp-masonry[data-state~="measure"] .k-rp-masonry-col > :last-child { flex: 0 0 auto; }
 .k-rp-topics, .k-rp-plan, .k-rp-done, .k-rp-highs, .k-rp-flow, .k-rp-next, .k-rp-creators, .k-rp-dna, .k-rp-tlist, .k-rp-genres, .k-rp-decks { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+.k-rp-topics { container-type: inline-size; }
 .k-rp-topic { display: grid; grid-template-columns: var(--sp-18) minmax(0, 1fr) var(--rp-topic-time) var(--rp-topic-rev) var(--rp-topic-st); align-items: center; gap: var(--sp-8); inline-size: 100%; min-block-size: var(--sp-32); padding: 0; border-block-start: var(--hairline) solid var(--line); border-radius: 0; background: none; box-shadow: none; text-align: start; font-size: var(--fs-13); }
+@container (max-width: 24rem) {
+.k-rp-topic { grid-template-columns: var(--sp-18) auto auto minmax(0, 1fr); gap: var(--sp-2) var(--sp-8); padding-block: var(--sp-6); }
+.k-rp-topic-name { grid-column: 2 / -1; }
+.k-rp-topic-m { grid-column: 2; }
+.k-rp-topic-r { grid-column: 3; }
+.k-rp-topic-s { grid-column: 4; }
+.k-rp-topic-m:empty, .k-rp-topic-r:empty, .k-rp-topic-s:empty { display: none; }
+}
 .k-rp-topic:hover { background: none; color: var(--text); }
 .k-rp-topic:hover .k-rp-topic-t { text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: var(--sp-3); }
 .k-rp-topic-name { display: flex; align-items: center; gap: var(--sp-7); min-inline-size: 0; }
@@ -787,8 +796,6 @@ button.k-rp-crumb:hover { background: none; color: var(--text); }
 .k-rp-covers { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .k-rp-covers[data-state~="collapsed"] > li:nth-child(n + 10) { display: none; }
 .k-rp-showall { display: block; }
-.k-rp-topic { grid-template-columns: var(--sp-18) minmax(0, 1fr) var(--rp-topic-time) var(--rp-topic-st); }
-.k-rp-topic .k-rp-ref, .k-rp-topic .k-rp-topic-r { display: none; }
 .k-rp-done--two { grid-template-columns: minmax(0, 1fr); }
 .k-rp-periods { inline-size: 100%; }
 .k-dialog-overlay.k-rp-st-overlay { place-items: center; padding: 0; background: var(--rp-stage-bg); }

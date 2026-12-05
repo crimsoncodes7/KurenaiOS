@@ -582,8 +582,9 @@ button.k-gv-row[aria-expanded="true"] { background: var(--s2); border-radius: va
 .k-gv-shop-tried li:first-child { border-block-start: 0; }
 .k-gv-shop-tried li > .k-muted { flex: 1 1 0; font-size: var(--fs-12); }
 .k-gv-shop-tried li { align-items: center; }
-/* a sample of what shows on another page (a shelf, a card, a finish, a paper, pens) */
+/* a sample of what shows on another page (a shelf, a card, a finish, a paper, pens, or outfit below 1080px) */
 .k-gv-shop-tried-pv { flex: none; inline-size: var(--sp-64); block-size: var(--sp-40); border-radius: var(--r-6); overflow: hidden; }
+.k-gv-shop-tried-pv:has(> [data-kind="outfit"]) { inline-size: var(--sp-48); block-size: var(--sp-64); }
 .k-gv-shop-tried-pv > .k-gv-pv { inline-size: 100%; block-size: 100%; min-block-size: 0; aspect-ratio: auto; }
 /* the portrait being tried on */
 .k-gv-shop-purse > .k-gv-try-portrait { align-self: flex-start; margin-block-end: var(--sp-8); }
@@ -685,6 +686,9 @@ button.k-gv-row[aria-expanded="true"] { background: var(--s2); border-radius: va
 .k-gv-shopstage-grid { grid-template-columns: minmax(0, 1fr); padding: var(--sp-18) var(--sp-20); gap: var(--sp-14); }
 .k-gv-shop-bal { font-size: var(--fs-36); }
 .k-gv-sheet { grid-template-columns: minmax(0, 1fr); }
+.k-gv-sheet-dlg .k-dialog-foot { flex-wrap: wrap; }
+.k-gv-sheet-note { flex: 1 1 100%; margin: 0; }
+.k-gv-sheet-dlg .k-dialog-foot > .k-btn { flex: 1 1 auto; min-inline-size: max-content; }
 .k-gv-ware > .k-gv-ware-foot > .k-btn { min-block-size: var(--hit-coarse); }
 }
 
