@@ -1134,15 +1134,16 @@
 .k-bk-band--3 > :first-child { grid-column: 1 / -1; }
 /* a route row on two lines: status, name and Details; then its ending,
    facts and the moves */
-.k-vn-rt-row { display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto auto auto; grid-template-areas: "grip st name name name det" ". . end up down rm"; row-gap: var(--sp-6); }
+.k-vn-rt-row { display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto auto auto; grid-template-areas: "grip st name name det det" ". . end up down rm"; row-gap: var(--sp-6); }
 .k-vn-rt-row > .k-grip { grid-area: grip; }
 .k-vn-rt-row > .k-vn-rt-stbtn { grid-area: st; }
 .k-vn-rt-row > .k-vn-rt-sw { display: none; }
 .k-vn-rt-row > .k-vn-rt-namecol { grid-area: name; }
+.k-vn-rt-row .k-vn-rt-meta { white-space: normal; }
 .k-vn-rt-row > .k-vn-rt-endsel { grid-area: end; justify-self: start; }
 .k-vn-rt-row > .k-vn-rt-up { grid-area: up; }
 .k-vn-rt-row > .k-vn-rt-down { grid-area: down; }
-.k-vn-rt-row > .k-vn-rt-detail { grid-area: det; }
+.k-vn-rt-row > .k-vn-rt-detail { grid-area: det; justify-self: end; }
 .k-vn-rt-row > .k-vn-rt-rm { grid-area: rm; }
 .k-mgrid[data-layout="list"] { padding-inline: var(--sp-6); }
 /* frame 15j: search and one Filters button, then the count and the
@@ -1220,6 +1221,7 @@
 @media (max-width: 560px) {
 .k-vn-chmode { grid-template-columns: minmax(0, 1fr); }
 .k-bk-band--3 { grid-template-columns: minmax(0, 1fr); }
+.k-vn-rt-row { grid-template-areas: "grip st name name det det" "end end end up down rm"; }
 .k-vn-rmap-head > .k-vn-chs-cover { display: none; }
 .k-fs-row { grid-template-columns: var(--pl-thumb-col) minmax(0, 1fr); }
 .k-fs-act { grid-column: 1 / -1; align-items: flex-start; }
