@@ -1257,6 +1257,8 @@
         KOS.mediadb.put(merged, function (e3, recSaved) {
           if (e3 || !recSaved) { next(); return; }
           out.applied++;
+          /* GO-29 / CL-90: links to the losing syncId follow the winner */
+          if (KOS.mediaLink) KOS.mediaLink.repoint({ syncId: loser, id: loser === dup.syncId ? dup.id : null }, recSaved);
           /* either way the merged row differs from what the cloud holds,
              so it is left DIRTY (no cleanLocal) and pushes next cycle; the
              losing remote row is remembered as deleted so its echo is

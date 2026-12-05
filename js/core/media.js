@@ -355,6 +355,8 @@
         KOS.mediadb.put(merged, function (err3) {
           if (err3) { next(err3); return; }
           var losers = rows.filter(function (r) { return r.id !== merged.id; });
+          /* GO-29 / CL-90: a goal or Wishlist link to a folded row follows the row kept */
+          if (KOS.mediaLink) losers.forEach(function (l) { KOS.mediaLink.repoint(l, merged); });
           var li = 0;
           (function del(err4) {
             if (err4) { next(err4); return; }

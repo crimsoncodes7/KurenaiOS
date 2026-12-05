@@ -89,8 +89,13 @@
      planned or past any list's end never moves its link.
      → {node, value} — `value` is the picked entry id as a string, "" for none. */
   var LINK_MOD = { anime: "Anime", books: "Books", vn: "Visual novel", game: "Game" };
-  function titlePicker(currentId) {
+  function titlePicker(currentId, rec) {
     var out = { value: currentId != null && currentId !== "" ? String(currentId) : "" };
+    if (rec && KOS.mediaLink) KOS.mediaLink.resolve("goal", rec, function (entry) {
+      if (!entry || out.value) return;   /* nothing found, or a title was picked meanwhile */
+      out.value = String(entry.id);
+      paint(entry);
+    });
     var lid = "gl-linked-" + Math.random().toString(36).slice(2, 8);
     var search = el("input", { type: "search", class: "k-input", "data-ui": "goal.link-search",
       placeholder: "Search your whole vault…", "aria-label": "Search your vault for the linked title" });
@@ -349,8 +354,8 @@
     host.appendChild(U.wash(mark === "C#" && g.type === "code-capstone" ? "4" : mark, tone(g), { mono: mark === "C#" }));
     if (g.type === "money-save" && g.links && g.links.pot && KOS.money) {
       KOS.money.getPic(g.links.pot, function (pic) { if (pic) { host.textContent = ""; host.appendChild(U.pictureSlot({ pic: pic, alt: "" })); } });
-    } else if (g.linkedEntryId && KOS.mediadb) {
-      KOS.mediadb.get(g.linkedEntryId, function (e, entry) {
+    } else if ((g.linkedEntryId || g.linkedSyncId) && KOS.mediaLink) {
+      KOS.mediaLink.resolve("goal", g, function (entry) {
         var src = entry && (entry.coverImage || entry.cover || entry.coverUrl);
         if (src) { host.textContent = ""; host.appendChild(U.pictureSlot({ pic: { src: src, crop: entry.coverCrop || null }, alt: "" })); }
       });
@@ -762,7 +767,7 @@
       var c = KOS.money && KOS.money.category(links.category);
       row("円", c ? c.name : "A category", c ? "Money category · its spend this month" : "Category · gone", !!c, function () { KOS.show("money", "budgets"); }, "category");
     }
-    if (g.linkedEntryId) row(markOf(g), g._meta || "A title", "Title · Collection", !/no longer/.test(g._meta || ""), function () { KOS.show(g.module || "matrix"); });
+    if (g.linkedEntryId || g.linkedSyncId) row(markOf(g), g._meta || "A title", "Title · Collection", !/no longer/.test(g._meta || ""), function () { KOS.show(g.module || "matrix"); });
     if (!rows.length) rows.push(el("p", { class: "k-muted k-gl-small", text: "Nothing linked; it counts from its own rule." }));
     return card([head("Linked", "what it counts and what it is for")].concat(rows), "", "goal.links");
   }
@@ -961,7 +966,8 @@
         form.appendChild(field("Media", extra.module));
       }
       if (def.fields.linked) {
-        extra.linked = titlePicker(g.linkedEntryId != null ? g.linkedEntryId : seed.linkedEntryId);
+        /* GO-29: a goal linked by syncId opens on this device's row for it */
+        extra.linked = g.linkedSyncId ? titlePicker(null, g) : titlePicker(g.linkedEntryId != null ? g.linkedEntryId : seed.linkedEntryId);
         form.appendChild(extra.linked.node);
       }
       if (def.fields.filter) {
@@ -1004,7 +1010,10 @@
         el("button", { type: "button", class: "k-iconbtn", "aria-label": "Less", text: "−", onclick: function () { countIn.value = Math.max(0, (+countIn.value || 0) - (def.unit === "hours" ? 1 : 1)); line(); } }),
         countIn, el("button", { type: "button", class: "k-iconbtn", "aria-label": "More", text: "＋", onclick: function () { countIn.value = (+countIn.value || 0) + 1; line(); } }),
         el("span", { class: "k-muted k-gl-small", text: def.unit && def.unit !== "£" ? def.unit : "" })]);
-      var row1 = [field(def.direction === "under" ? "Stay under" : "Target", target)];
+      /* GO-38: a title goal is judged against the title's own total, so
+         no Target is offered that the measure would ignore */
+      var row1 = [def.fields.linked ? field("Target", el("span", { class: "k-muted", "data-ui": "goal.target-follows", text: "The title's own total" }))
+        : field(def.direction === "under" ? "Stay under" : "Target", target)];
       if (def.repeat) row1.push(field("Repeats", seg([["", "Once"], ["week", "Every week"], ["month", "Every month"]], repeat, function (v) { repeat = v; draw(); }, "Repeats", "k-seg--fill")));
       form.appendChild(el("div", { class: "k-gl-tworow" }, row1));
       if (repeat === "week") form.appendChild(field("The week runs", seg([["start", "From the day it starts · " + DAY3[parse(start.value || now).getDay()] + "–" + DAY3[(parse(start.value || now).getDay() + 6) % 7]], ["monday", "Monday to Sunday"]], weekFrom, function (v) { weekFrom = v; draw(); }, "The week runs", "k-seg--fill")));
@@ -1086,7 +1095,7 @@
         fields.params.routine = extra.routine.value;
         delete fields.params.habit;
       }
-      if (def.linked && !fields.linkedEntryId) { err.hidden = false; err.textContent = "✕ Choose the title this goal follows"; return; }
+      if (def.fields.linked && !fields.linkedEntryId) { err.hidden = false; err.textContent = "✕ Choose the title this goal follows"; return; }
       var saved = existing ? G.update(existing.id, fields) : G.add(fields);
       ov.remove();
       announce("Goal saved · " + saved.title);

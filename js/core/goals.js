@@ -200,6 +200,8 @@
       metric: auto ? type : null,
       module: module || null,
       linkedEntryId: raw.linkedEntryId == null || raw.linkedEntryId === "" ? null : Number(raw.linkedEntryId),
+      /* GO-29: the title's cross-device identity (KOS.mediaLink) */
+      linkedSyncId: raw.linkedEntryId == null || raw.linkedEntryId === "" || typeof raw.linkedSyncId !== "string" || !raw.linkedSyncId ? null : raw.linkedSyncId,
       filterKind: ["genre", "tag", "list"].indexOf(filterKind) !== -1 ? filterKind : null,
       filterValue: String(filterValue || "").trim().slice(0, 100),
       genre: filterKind === "genre" ? String(filterValue || "").trim().slice(0, 100) : null,
@@ -279,6 +281,7 @@
     if (def && def.onCreate) def.onCreate(g);
     s.items.push(g);
     store.save();
+    if (g.linkedEntryId != null && !g.linkedSyncId && KOS.mediaLink) KOS.mediaLink.fill("goal", g);   /* GO-29 */
     return g;
   }
   /* the params a goal's measure reads, without what the engine itself
@@ -293,7 +296,8 @@
   function sourceChanged(a, b) {
     return a.type === b.type && (JSON.stringify(a.links || {}) !== JSON.stringify(b.links || {}) || (a.module || null) !== (b.module || null) ||
       (a.filterKind || null) !== (b.filterKind || null) || (a.filterValue || "") !== (b.filterValue || "") ||
-      (a.linkedEntryId || null) !== (b.linkedEntryId || null) || readParams(a) !== readParams(b));
+      (a.linkedEntryId || null) !== (b.linkedEntryId || null) || (a.linkedSyncId || null) !== (b.linkedSyncId || null) ||
+      readParams(a) !== readParams(b));
   }
   /* …or what it is judged against? */
   function judgedChanged(a, b) {
@@ -306,6 +310,15 @@
     patch = Object.assign({}, patch || {});
     if (patch.detail !== undefined && patch.description === undefined) patch.description = patch.detail;
     var prev = s.items[idx];
+    /* GO-29: an editor hands back this device's row id; the same title keeps
+       its link, another one is linked afresh (its syncId read from the row) */
+    var relink = false;
+    if (KOS.mediaLink && patch.linkedEntryId !== undefined && patch.linkedSyncId === undefined) {
+      var want = patch.linkedEntryId == null || patch.linkedEntryId === "" ? null : Number(patch.linkedEntryId);
+      var cur = KOS.mediaLink.localId(prev);
+      if (want != null && (want === cur || (cur == null && prev.linkedSyncId && want === prev.linkedEntryId))) delete patch.linkedEntryId;
+      else { patch.linkedSyncId = null; relink = want != null; }
+    }
     var next = normalise(Object.assign({}, prev, patch, { id: prev.id, updatedAt: Date.now() }));
     next.completionRecordedAt = prev.completionRecordedAt || next.completionRecordedAt;
     /* the past is not rewritten: outcomes survive an edit of the target */
@@ -346,6 +359,7 @@
     }
     s.items[idx] = next;
     store.save();
+    if (relink) KOS.mediaLink.fill("goal", next);
     return next;
   }
   function remove(id) {

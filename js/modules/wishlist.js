@@ -102,8 +102,10 @@
      lookup used by the vault editor ("on your wishlist") */
   function forEntry(entryId) {
     if (entryId == null) return [];
+    /* CL-90: this device's row for each link (KOS.mediaLink) */
     return items().filter(function (it) {
-      return it.linkedEntryId === entryId && it.status !== "cancelled";
+      if (it.status === "cancelled") return false;
+      return KOS.mediaLink ? KOS.mediaLink.localId(it) === entryId : it.linkedEntryId === entryId;
     });
   }
   function nextPriority(status) {
@@ -130,6 +132,7 @@
       releaseDate: d.releaseDate || null,
       status: status,
       linkedEntryId: d.linkedEntryId != null ? d.linkedEntryId : null,
+      linkedSyncId: d.linkedEntryId != null && typeof d.linkedSyncId === "string" ? d.linkedSyncId : null,
       notes: String(d.notes || ""),
       addedAt: now(),
       purchasedAt: null,
@@ -147,6 +150,7 @@
     if (status === "purchased") { it.purchasedAt = now(); archive(it, it.purchasedAt); }
     w.items.push(it);
     store.save();
+    if (it.linkedEntryId != null && !it.linkedSyncId && KOS.mediaLink) KOS.mediaLink.fill("wish", it);
     return it;
   }
 
@@ -154,7 +158,16 @@
     var it = get(id);
     if (!it) return null;
     var wasStatus = it.status;
-    Object.keys(patch || {}).forEach(function (k) {
+    /* CL-90: a link set here is to this device's row; clearing it clears both */
+    var relink = false;
+    patch = Object.assign({}, patch || {});
+    if (patch.linkedEntryId !== undefined && patch.linkedSyncId === undefined) {
+      var want = patch.linkedEntryId == null || patch.linkedEntryId === "" ? null : Number(patch.linkedEntryId);
+      var cur = KOS.mediaLink ? KOS.mediaLink.localId(it) : it.linkedEntryId;
+      if (want != null && (want === cur || (cur == null && it.linkedSyncId && want === it.linkedEntryId))) delete patch.linkedEntryId;
+      else { patch.linkedSyncId = null; relink = want != null; }
+    }
+    Object.keys(patch).forEach(function (k) {
       if (k === "id" || k === "addedAt" || k === "purchasedAt") return;
       if (k === "module") { it.module = normModule(patch.module); return; }
       if (k === "price") { it.price = cleanPrice(patch.price); return; }
@@ -175,6 +188,7 @@
       if (it.status === "purchased") archive(it, it.purchasedAt || now());
       store.save();
     }
+    if (relink && KOS.mediaLink) KOS.mediaLink.fill("wish", it);
     return it;
   }
 
@@ -417,8 +431,9 @@
     }
     return rec;
   }
-  function rememberCollectionLink(it, entryId, applied) {
-    it.linkedEntryId = entryId;
+  function rememberCollectionLink(it, entry, applied) {
+    it.linkedEntryId = entry.id;
+    if (entry.syncId) it.linkedSyncId = entry.syncId;
     if (applied) it.collectionAppliedAt = now();
     it.collectionHandoffError = null;
     store.save();
@@ -439,15 +454,15 @@
     /* Anime and digital Books mirror AniList 1:1: a planned row made here
        would be removed by the next pull. Books still join the Collection
        through the purchase handoff, which puts the volume on the shelf. */
-    if (it.linkedEntryId == null && (it.module === "anime" || it.module === "books")) {
+    if (it.linkedEntryId == null && !it.linkedSyncId && (it.module === "anime" || it.module === "books")) {
       done && done(new Error(it.module === "anime"
         ? "Anime mirrors your AniList list — plan it there and the next sync brings it over."
         : "Digital reading mirrors AniList — plan it there; a confirmed purchase here still puts the volume on your shelf."));
       return;
     }
-    if (it.linkedEntryId != null) {
-      KOS.mediadb.get(it.linkedEntryId, function (err, entry) {
-        if (err || !entry) { done && done(err || new Error("The linked collection entry is missing.")); return; }
+    if (it.linkedEntryId != null || it.linkedSyncId) {
+      KOS.mediaLink.resolve("wish", it, function (entry) {
+        if (!entry) { done && done(new Error("The linked collection entry is missing.")); return; }
         done && done(null, entry, true);
       });
       return;
@@ -458,7 +473,7 @@
         done && done(err2 || new Error("Could not create the collection entry."));
         return;
       }
-      rememberCollectionLink(it, entry2.id, false);
+      rememberCollectionLink(it, entry2, false);
       done && done(null, entry2, false);
     });
   }
@@ -490,7 +505,7 @@
     if (it.collectionAppliedAt) { done && done(null, null, { alreadyApplied: true }); return; }
     function finish(err, entry, detail) {
       if (err) handoffError(it, err);
-      else if (entry) rememberCollectionLink(it, entry.id, true);
+      else if (entry) rememberCollectionLink(it, entry, true);
       done && done(err || null, entry || null, detail || {});
     }
     function updateExisting(entry) {
@@ -508,11 +523,13 @@
       if (!applied.changed) { finish(null, entry, { duplicateVolume: true }); return; }
       KOS.mediadb.put(entry, function (err, saved) { finish(err, saved || entry, { physicalVolume: true }); });
     }
-    if (it.linkedEntryId != null) {
-      KOS.mediadb.get(it.linkedEntryId, function (err, entry) {
-        if (err || !entry) { finish(err || new Error("The linked Collection entry is missing.")); return; }
+    /* CL-90: the purchase lands on the title the link names on EVERY
+       device (its syncId), never on whatever row has the same local id */
+    if (it.linkedEntryId != null || it.linkedSyncId) {
+      KOS.mediaLink.resolve("wish", it, function (entry) {
+        if (!entry) { finish(new Error("The linked Collection entry is missing.")); return; }
         updateExisting(entry);
-      });
+      }, { strict: true });
       return;
     }
     var draft = collectionDraft(it, it.module === "books");

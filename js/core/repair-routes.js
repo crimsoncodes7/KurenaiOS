@@ -82,7 +82,8 @@
     });
     return (registered = true);
   }
-  reg();
+  /* KOS.repairs loads after the Wall's bundle in an eager boot */
+  if (!reg()) setTimeout(reg, 0);
 
   /* ---- the card on the Wall, while the data needs it ---- */
   function roman(n) { return ["", "I", "II", "III", "IV", "V"][n] || String(n); }
