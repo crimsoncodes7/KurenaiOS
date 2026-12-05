@@ -968,11 +968,50 @@ step("U · the Collection: where you watch it, as the service's icon, and the ti
   const card = K.medview.card(saved, () => {}, { open: () => {} });
   const cl = card.querySelector("[data-ui~='vault.quickrow'] [data-ui~='vault.watch']");
   assert(cl && cl.getAttribute("data-size") === "sm" && cl.getAttribute("aria-label") === "Watch on Netflix UK (opens in a new tab)", "the card links it from its hover row");
-  /* the other vaults hold it on their Shelf */
-  K.mediaEditors.game(M.normalise({ module: "game", title: "QA Game", status: "inProgress" }), () => {});
+  /* saved Game and VN hold it in Your layer (taxonomy), Books in Physical vault (ownership) */
+  const addRec = (row) => new Promise((r) => M.add(M.normalise(row), (err, rec) => r(rec.id)));
+  const gId = await addRec({ module: "game", title: "QA Saved Game", status: "inProgress" });
+  K.mediaEditors.game(await get(gId), () => {});
   await app.settle();
   dlg = [...D.querySelectorAll("[data-ui~='vault.editor']")].pop();
-  assert(dlg.querySelector("[data-edit-section='ownership'] [data-ui~='vault.watch-field']") && /Where I play it/.test(dlg.textContent), "Games: the Shelf, 'Where I play it'");
+  const gFld = dlg.querySelector("[data-edit-section='taxonomy'] [data-ui~='vault.watch-field']");
+  assert(gFld && /Where I play it/.test(gFld.textContent), "saved Game: Your layer, 'Where I play it'");
+  gFld.querySelector("[data-ui~='vault.watch-url']").value = "https://store.steampowered.com/app/413150";
+  gFld.querySelector("[data-ui~='vault.watch-url']").dispatchEvent(new W.Event("input"));
+  gFld.querySelector("[data-ui~='vault.watch-label']").value = "Steam Deck";
+  gFld.querySelector("[data-ui~='vault.watch-label']").dispatchEvent(new W.Event("input"));
+  dlg.querySelector("[data-ui~='vault.save-actions'] button[data-intent~='primary']").click();
+  await app.settle();
+  const savedGame = await get(gId);
+  eq([savedGame.watchUrl, savedGame.watchLabel], ["https://store.steampowered.com/app/413150", "Steam Deck"], "saved Game watchUrl/watchLabel round-trip");
+
+  const vId = await addRec({ module: "vn", title: "QA Saved VN", status: "inProgress" });
+  K.mediaEditors.vn(await get(vId), () => {});
+  await app.settle();
+  dlg = [...D.querySelectorAll("[data-ui~='vault.editor']")].pop();
+  const vFld = dlg.querySelector("[data-edit-section='taxonomy'] [data-ui~='vault.watch-field']");
+  assert(vFld && /Where I play it/.test(vFld.textContent), "saved VN: Your layer, 'Where I play it'");
+  vFld.querySelector("[data-ui~='vault.watch-url']").value = "https://vndb.org/v17";
+  vFld.querySelector("[data-ui~='vault.watch-url']").dispatchEvent(new W.Event("input"));
+  vFld.querySelector("[data-ui~='vault.watch-label']").value = "VNDB";
+  vFld.querySelector("[data-ui~='vault.watch-label']").dispatchEvent(new W.Event("input"));
+  dlg.querySelector("[data-ui~='vault.save-actions'] button[data-intent~='primary']").click();
+  await app.settle();
+  const savedVn = await get(vId);
+  eq([savedVn.watchUrl, savedVn.watchLabel], ["https://vndb.org/v17", "VNDB"], "saved VN watchUrl/watchLabel round-trip");
+
+  K.mediaEditors.game(M.normalise({ module: "game", title: "QA New Game", status: "inProgress" }), () => {});
+  await app.settle();
+  dlg = [...D.querySelectorAll("[data-ui~='vault.editor']")].pop();
+  assert(dlg.querySelector("[data-edit-section='taxonomy'] [data-ui~='vault.watch-field']") && !dlg.querySelector("[data-edit-section='ownership'] [data-ui~='vault.watch-field']"), "new Game: Your layer, not Shrine");
+  [...dlg.querySelectorAll("button")].find((b) => b.textContent === "Cancel").click();
+  await app.settle();
+
+  const bId = await addRec({ module: "books", title: "QA Saved Book", status: "inProgress", volumesOwned: 1 });
+  K.mediaEditors.books(await get(bId), () => {});
+  await app.settle();
+  dlg = [...D.querySelectorAll("[data-ui~='vault.editor']")].pop();
+  assert(dlg.querySelector("[data-edit-section='ownership'] [data-ui~='vault.watch-field']"), "saved Book: Physical vault (ownership)");
   [...dlg.querySelectorAll("button")].find((b) => b.textContent === "Cancel").click();
   await app.settle();
 });
@@ -981,13 +1020,24 @@ step("V · speed: a small medal reads the 192 px badge art, a large one the full
   const fs = require("fs"), path = require("path"), cp = require("child_process");
   const out = cp.execFileSync("python3", [path.join(__dirname, "gen_badge_small.py"), "--check"], { encoding: "utf8" });
   assert(/all \d+ badges have a 192 px copy/.test(out), "every square badge has its small copy: " + out);
-  const A = K.achievements, d = A.defs().filter((x) => x.art && !x.hidden && fs.existsSync(path.join(__dirname, "..", "assets/app/img", x.art + ".webp")))[0];
+  const A = K.achievements, artSet = new Set(app.window.KOS_ACH_ART || []);
+  const artDefs = A.defs().filter((x) => x.art && artSet.has(x.art));
+  assert(artDefs.length >= 254, "all listed badge defs found: " + artDefs.length);
+  const missingSm = artDefs.filter((x) => !fs.existsSync(path.join(__dirname, "..", "assets/app/img/sm", x.art + ".webp")));
+  eq(missingSm.map((x) => x.art), [], "every def listed in KOS_ACH_ART has a sm/ copy on disk");
+  const d = artDefs.filter((x) => !x.hidden)[0];
   const v = d ? A.viewOf(d, A.makeCtx(), 0) : null;
   assert(v, "a badge with art to draw");
   const src = (o) => { const m = K.achUI.medal(v, o).querySelector("img"); return m ? m.getAttribute("src") : null; };
   const small = src({ size: "base" }), large = src({ size: "lg" }), laid = src({ px: 64 });
   eq([small, large, laid], ["assets/app/img/sm/" + v.def.art + ".webp", "assets/app/img/" + v.def.art + ".webp", "assets/app/img/sm/" + v.def.art + ".webp"], "88 and 64 px read the copy, 208 px the full art");
   assert(fs.existsSync(path.join(__dirname, "..", small)), "the copy is on disk");
+  const fallbackImg = K.achUI.medal(v, { size: "base" }).querySelector("img");
+  fallbackImg.dispatchEvent(new app.window.Event("error"));
+  eq(fallbackImg.getAttribute("src"), "assets/app/img/" + v.def.art + ".webp", "small medal error falls back once to full art");
+  fallbackImg.setAttribute("src", "sentinel.webp");
+  fallbackImg.dispatchEvent(new app.window.Event("error"));
+  eq(fallbackImg.getAttribute("src"), "sentinel.webp", "fallback is one-shot (no error loop)");
 });
 
 step("W · Home stays lit on Reports, and an event of a type the calendar does not know still has a hue (shell#5, productivity#6)", async () => {
