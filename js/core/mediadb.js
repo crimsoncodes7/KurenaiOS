@@ -1,94 +1,36 @@
 /* Kurenai OS — core/mediadb.js
-   The Collection Matrix storage layer (Build 3a).
+   The Collection's storage (IndexedDB "kurenai-os-media", never
+   localStorage): filters run on real indexes (module, status, genre, tag,
+   [module,status]). Its kv store holds provider credentials, which never
+   enter a backup. The contracts are docs/invariants/media.md (6–23, 90–94).
 
-   Media entries live in IndexedDB ("kurenai-os-media"), NOT localStorage —
-   650 real anime entries exist today and this grows across four modules.
-   Filters run against real indexes (module, status, genre, tag, and the
-   [module,status] pair), not an in-memory scan of everything.
-
-   The same DB carries a small key-value store for the AniList connection
-   (client ID, bearer token, viewer identity). The token NEVER goes into
-   localStorage — it would end up inside the exported backup JSON.
-
-   Shared media schema (every module uses this one shape):
-     { id, module: "anime"|"books"|"vn"|"game",
-       title, status: "planned"|"inProgress"|"onHold"|"completed"|"dropped",
-       progress: { current, total,            // total null = unknown/ongoing
-                   volumes, totalVolumes },   // books only, null elsewhere
-       ownership: "physical"|"digital"|"steam"|"unset",
-       score: 0-10 (0 = unrated), tags: [], genres: [],
-       dates: { started: "YYYY-MM-DD"|null, finished: null },
-       externalIds: { anilistId, malId, steamAppId },   // null when absent
-       coverUrl: null|url, coverCrop: null|{x,y,zoom},
-       coverCropSource: null|url,       // source fingerprint paired to crop
-       notes, favourite: bool,
-       syncSource: "anilist"|"manual"|"import",
-       lastSyncedAt: ms|null,                 // null for manual/imported
-       createdAt, updatedAt,
-       extra: { format, season, seasonYear, studio, titleEnglish },
-
-       -- Build 3b, Books dual-tracking. The top-level list-state fields
-          above ARE the digital half (status, progress, score, externalIds,
-          syncSource); "physical" is the independent ownership half. One
-          entry can carry both, either, or neither. --
-       author:  "",          manual field, kept regardless of sync source
-       format:  "manga"|"lightNovel"|"oneShot"|null (books only),
-       mood:    [],          its own axis, separate from genre
-       shelves: [],          user-defined shelf names
-       dnf:     { isDnf, reason },   did-not-finish, orthogonal to status
-       physical: null | { owned, seriesTotal (volumes in print, or null),
-                  volumes: [{ number,
-                  condition: "mint"|"good"|"worn"|"damaged",
-                  purchaseDate, price, coverUrl, coverCrop (per-volume override) }] },
-
-       -- Build 3c, Visual Novels. VNDB sync populates the metadata half
-          (title, developer, cover, tags-as-genres, length estimate); the
-          route/CG/quote layer is MANUAL tracking the user builds up —
-          VNDB has no clean structured route data to sync. --
-       developer: "",        filled by VNDB sync, editable by hand
-       contentWarnings: [],  manual axis — never auto-filled from tags
-       routes:  [{ name, cleared: bool, completedAt: "YYYY-MM-DD"|null }],
-       cgGallery: { totalKnown: n|null, unlockedCount: n },  counter only,
-                  never actual CG artwork (copyright; VNDB doesn't expose it)
-       quotes:  [{ text, context, loggedAt: ms }],
-       chapters: [{ name, status, notes, owned, coverUrl, coverCrop,
-                   platform, purchaseDate, price, playtimeHours, score,
-                   started, finished }],   user-defined parts (Build 3j; review B)
-       chaptersTotal: n|null,  the work's chapter count as the user gave it
+   One schema for every module (normalise() is the gate):
+     { id, syncId, module: "anime"|"books"|"vn"|"game", title,
+       status: "planned"|"inProgress"|"onHold"|"completed"|"dropped",
+       progress: { current, total, volumes, totalVolumes } (DERIVED for VN
+         and Games), ownership, score 0–10, tags, genres, dates {started,
+         finished}, externalIds { anilistId, malId, vndbId, steamAppId },
+       coverUrl, coverCrop, coverCropSource, notes, favourite, syncSource,
+       lastSyncedAt, createdAt, updatedAt, extra {…provider metadata},
+     Books: author, format, mood, shelves, dnf, physical { owned,
+       seriesTotal, volumes: [normVolume] } — the shelf no sync touches.
+     VN (manual layer; VNDB fills only the metadata): developer,
+       contentWarnings, cgGallery { totalKnown, unlockedCount } (a counter,
+       never artwork), quotes, chaptersTotal, playtimeHours,
+       routes: [{ name, status: "not_started"|"playing"|"cleared",
+         cleared (= status is cleared), completedAt (= finished), ending:
+         "true"|"good"|"normal"|"bad"|"other"|null, hours, score, started,
+         finished, coverUrl, coverCrop, notes }],
+       chapters: [{ code ("Prologue", "5", "Ep 5"; null = its place), name,
+         status, notes, owned, coverUrl, coverCrop, platform, purchaseDate,
+         price, playtimeHours, score, started, finished }],
+       chapterMode: null (= "episodic", releases you own) | "ingame",
        progressMode: null|"routes"|"chapters"|"time"|"percent",
-       progressPercent: 0–100|null,
-       playtimeHours: n|null   (shared with Games; a VN's hours played)
-       externalIds.vndbId: "v123"|null
-       For module:"vn", progress is DERIVED from ONE of four sources —
-       the routes list (cleared / named), the chapters list (completed /
-       named), hours played against VNDB's length estimate, or a
-       percentage the user sets — chosen by progressMode, or when that
-       is null by what the entry carries (routes, chapters, time, then
-       the percentage). A kinetic novel counts by chapters; a first
-       playthrough with no structure counts its hours against the
-       crowd-sourced length (extra.lengthMinutes, or the 1–5 length
-       bucket as a rough figure, flagged `estimate`); the percentage is
-       for when nothing else fits. The derived shape is the shared one
-       plus `unit` ("route"|"ch"|"hr"|"%"), so the cross-media UI reads
-       VNs with zero special-casing.
-
-       -- Build 3e, Games. MANUAL-ENTRY ONLY, permanently by design: Steam's
-          data API blocks browser CORS (no workaround), and Steam OpenID
-          sign-in was tested live 2026-07-03 and abandoned — the
-          check_authentication verification response carries no CORS
-          headers, so a browser can never read is_valid (see mediasync.js).
-          steamAppId is a hand-entered future-proofing id + store link. --
-       publisher: "",
-       completionTier: "notStarted"|"storyComplete"|"fullCompletion"|
-                       "platinum"|"abandoned",
-       platform: "pc"|"playstation"|"xbox"|"switch"|"other" (game only,
-                 null elsewhere),
-       playtimeHours: n|null (manual — nothing exists to pull it from),
-       backlogPriority: "low"|"medium"|"high"|null,
-       externalIds.steamAppId (schema day one, hand-entered)
-       For module:"game", progress is DERIVED from playtimeHours
-       (current = hours, total = null) — the cross-media UI reads games
-       exactly like everything else, unit "hr".                              */
+       progressPercent. Progress derives from ONE source (vnSource,
+       invariant 10): the mode, else routes, chapters, hours against
+       VNDB's length, then the percentage.
+     Games (manual only — Steam blocks the browser): publisher,
+       completionTier, platform, playtimeHours (progress), backlogPriority. */
 (function () {
   "use strict";
   window.KOS = window.KOS || {};
@@ -284,9 +226,15 @@
      (which has no structured chapter data). status reuses the shared enum.
      Chapters drive progress when they are the entry's progress source
      (see vnProgress). */
+  /* a chapter's own badge ("Prologue", "0", "Ep 5"); null = its place */
+  function normCode(v) {
+    var s = v == null ? "" : String(v).trim().slice(0, 16);
+    return s || null;
+  }
   function normChapter(c) {
     c = c || {};
     return {
+      code: normCode(c.code),
       name: String(c.name || "Chapter"),
       status: STATUSES.indexOf(c.status) !== -1 ? c.status : "planned",
       notes: String(c.notes || ""),
@@ -304,14 +252,32 @@
     };
   }
 
-  /* one manual VN route record (Build 3c) */
+  /* one manual VN route record (Build 3c; the routes overhaul). `cleared`
+     is always status === "cleared" and `completedAt` always `finished`:
+     an older record ({name, done} or {cleared, completedAt}) and an older
+     writer that flips only `cleared` both read right. */
+  var CHAPTER_MODES = ["episodic", "ingame"];
+  var ROUTE_STATUSES = ["not_started", "playing", "cleared"];
+  var ROUTE_ENDINGS = ["true", "good", "normal", "bad", "other"];
+  function isoDate(v) {
+    if (typeof v === "number" && isFinite(v)) return new Date(v).toISOString().slice(0, 10);
+    return v ? String(v).trim() || null : null;
+  }
   function normRoute(r) {
     r = r || {};
-    var cleared = !!r.cleared;
+    var st = ROUTE_STATUSES.indexOf(r.status) !== -1 ? r.status : "not_started";
+    if (r.cleared === true || (r.cleared == null && r.done === true)) st = "cleared";
+    else if (r.cleared === false && st === "cleared") st = "not_started";
+    var fin = st === "cleared" ? isoDate(r.finished || r.completedAt) : null;
     return {
       name: String(r.name || "Route"),
-      cleared: cleared,
-      completedAt: cleared ? (r.completedAt || null) : null
+      status: st, cleared: st === "cleared", completedAt: fin,
+      ending: ROUTE_ENDINGS.indexOf(r.ending) !== -1 ? r.ending : null,
+      hours: numOrNull(r.hours != null ? r.hours : r.playtimeHours),
+      score: numOrNull(r.score, 10),
+      started: isoDate(r.started), finished: fin,
+      coverUrl: r.coverUrl || null, coverCrop: normCrop(r.coverCrop),
+      notes: String(r.notes || "")
     };
   }
   /* one logged VN quote (Build 3c) */
@@ -662,6 +628,8 @@
       chapters: (Array.isArray(e.chapters) ? e.chapters : []).map(normChapter),
       /* how many chapters the work has, as the user gave it — the "of 4" */
       chaptersTotal: e.chaptersTotal > 0 ? Math.min(999, Math.floor(e.chaptersTotal)) : null,
+      /* releases you own (null = episodic) or chapters inside one title */
+      chapterMode: CHAPTER_MODES.indexOf(e.chapterMode) !== -1 ? e.chapterMode : null,
       /* which of routes / chapters / a set percentage counts as the VN's
          progress (null = whichever it carries, routes first) */
       progressMode: VN_MODES.indexOf(e.progressMode) !== -1 ? e.progressMode : null,
@@ -1042,7 +1010,7 @@
       (e.physical && ((e.physical.volumes && e.physical.volumes.length) || e.physical.owned)) ||
       (e.routes && e.routes.length) ||
       (e.chapters && e.chapters.length) ||
-      e.progressPercent != null || !!e.progressMode ||
+      e.progressPercent != null || !!e.progressMode || !!e.chapterMode ||
       (e.module === "vn" && e.playtimeHours != null) ||
       (e.quotes && e.quotes.length) ||
       (e.cgGallery && (e.cgGallery.totalKnown != null || e.cgGallery.unlockedCount > 0)) ||
@@ -1088,6 +1056,7 @@
       if ((!into[k] || !into[k].length) && from[k] && from[k].length) into[k] = from[k];
     });
     if (into.progressMode == null && from.progressMode) into.progressMode = from.progressMode;
+    if (into.chapterMode == null && from.chapterMode) into.chapterMode = from.chapterMode;
     if (into.progressPercent == null && from.progressPercent != null) into.progressPercent = from.progressPercent;
     if (into.playtimeHours == null && from.playtimeHours != null) into.playtimeHours = from.playtimeHours;
     if (from.dnf && from.dnf.isDnf && !(into.dnf && into.dnf.isDnf)) into.dnf = from.dnf;
@@ -1238,8 +1207,9 @@
            survives a merge. Developer prefers the richer value (sync fills
            it; a manual entry keeps its own). Progress re-derives from the
            surviving routes so a sync can't zero a route count. */
-        inc.routes = old.routes && old.routes.length ? old.routes : inc.routes;
-        inc.chapters = old.chapters && old.chapters.length ? old.chapters : inc.chapters;
+        inc.routes = old.routes && old.routes.length ? old.routes.map(normRoute) : inc.routes;
+        inc.chapters = old.chapters && old.chapters.length ? old.chapters.map(normChapter) : inc.chapters;
+        if (inc.chapterMode == null) inc.chapterMode = old.chapterMode || null;
         if (inc.chaptersTotal == null) inc.chaptersTotal = old.chaptersTotal != null ? old.chaptersTotal : null;
         if (inc.progressMode == null) inc.progressMode = old.progressMode || null;
         if (inc.progressPercent == null) inc.progressPercent = old.progressPercent != null ? old.progressPercent : null;
@@ -1582,7 +1552,8 @@
     PRIORITIES: PRIORITIES,
     BOOK_TYPES: BOOK_TYPES,
     normVolume: normVolume,
-    normRoute: normRoute,
+    normRoute: normRoute, normCode: normCode,
+    CHAPTER_MODES: CHAPTER_MODES, ROUTE_STATUSES: ROUTE_STATUSES, ROUTE_ENDINGS: ROUTE_ENDINGS,
     normQuote: normQuote,
     normChapter: normChapter,
     vnProgress: vnProgress,

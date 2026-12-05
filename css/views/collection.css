@@ -424,6 +424,118 @@
 .k-bk-remove { align-self: end; inline-size: auto; padding-inline: var(--sp-14); color: var(--red); }
 .k-bk-range-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)) auto; gap: var(--sp-10); align-items: end; margin-block-end: var(--sp-14); padding: var(--sp-14); border-radius: var(--r-14); background: var(--s1); }
 .k-bk-range-go { display: flex; align-items: flex-end; }
+/* the VN routes overhaul — the chapter style, both chapter kinds' bands
+   and rows, the Routes tab, a route's tab, and the Routes map */
+.k-vn-chmode-bar { display: flex; flex-direction: column; gap: var(--sp-8); }
+.k-vn-chmode { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-10); }
+.k-vn-chmode-opt { display: flex; align-items: flex-start; gap: var(--sp-10); padding: var(--sp-10) var(--sp-12); border-radius: var(--r-12); background: var(--s2); box-shadow: inset 0 0 0 var(--hairline) var(--line); cursor: pointer; }
+.k-vn-chmode-opt:has(:checked) { background: color-mix(in oklch, var(--vn) 8%, var(--s2)); box-shadow: inset 0 0 0 var(--ring-1-5) var(--vn); }
+.k-vn-chmode-opt > .k-vn-mode-in { flex: 0 0 auto; margin-block-start: var(--sp-2); }
+.k-vn-chmode-t { display: flex; flex-direction: column; gap: var(--sp-2); min-inline-size: 0; }
+.k-vn-chmode-t > b { font-size: var(--fs-13-5); font-weight: var(--weight-semibold); }
+.k-vn-chmode-t > small { font-size: var(--fs-11-5); }
+.k-bk-band--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.k-bk-range-grid--vn { grid-template-columns: repeat(6, minmax(0, 1fr)) auto; }
+.k-bk-range-grid--ingame { grid-template-columns: repeat(3, minmax(0, 1fr)) auto; }
+.k-vn-chrec--ingame { grid-template-columns: var(--bk-volrec-n-w) minmax(0, 1fr) auto auto; }
+.k-bk-vol-n[data-state~="wide"] { max-inline-size: calc(100% - var(--sp-16)); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-11); }
+.k-vn-chs-no[data-state~="wide"] { max-inline-size: 100%; padding-inline: var(--sp-8); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-17); }
+
+/* an ending's colour, on a row, a lane or a node */
+.k-vn-rt-row, .k-vn-rt-lane, .k-vn-rt-node { --rt-c: var(--vn); }
+.k-vn-rt-row[data-ending="true"], .k-vn-rt-lane[data-ending="true"], .k-vn-rt-finale-item, .k-vn-rt-node[data-ending="true"] { --rt-c: var(--gold); }
+.k-vn-rt-row[data-ending="good"], .k-vn-rt-lane[data-ending="good"], .k-vn-rt-node[data-ending="good"] { --rt-c: var(--green); }
+.k-vn-rt-row[data-ending="normal"], .k-vn-rt-lane[data-ending="normal"], .k-vn-rt-node[data-ending="normal"] { --rt-c: var(--teal); }
+.k-vn-rt-row[data-ending="bad"], .k-vn-rt-lane[data-ending="bad"], .k-vn-rt-node[data-ending="bad"] { --rt-c: var(--red); }
+.k-vn-rt-row[data-ending="none"][data-rstatus="not_started"], .k-vn-rt-lane[data-ending="none"][data-rstatus="not_started"], .k-vn-rt-node[data-ending="none"][data-rstatus="not_started"] { --rt-c: var(--muted); }
+
+/* the Routes tab */
+.k-vn-rt-summary { display: flex; flex-direction: column; gap: var(--sp-8); margin-block-end: var(--sp-10); }
+.k-vn-rt-summary > .k-vn-head { padding-block-end: 0; }
+.k-vn-rt-summary > .k-field-hint { margin: 0; }
+.k-vn-rt-list { display: flex; flex-direction: column; }
+.k-vn-rt-row { gap: var(--sp-8); padding-inline: var(--sp-4); }
+.k-vn-rt-row[data-state~="selected"] { background: color-mix(in oklch, var(--vn) 7%, transparent); }
+.k-vn-rt-stbtn { flex: 0 0 auto; display: grid; place-items: center; inline-size: var(--hit); block-size: var(--hit); padding: 0; border: 0; border-radius: 50%; background: none; box-shadow: inset 0 0 0 var(--ring-1-5) var(--muted); font-size: var(--fs-12); font-weight: var(--weight-bold); line-height: 1; color: var(--muted); cursor: pointer; }
+.k-vn-rt-stbtn:hover { background: var(--s2); color: var(--text); }
+.k-vn-rt-row[data-rstatus="playing"] .k-vn-rt-stbtn { box-shadow: inset 0 0 0 var(--ring-1-5) var(--vn); color: var(--vn); }
+.k-vn-rt-row[data-rstatus="cleared"] .k-vn-rt-stbtn { background: var(--rt-c); box-shadow: none; color: var(--bg); }
+.k-vn-rt-sw { position: relative; flex: 0 0 auto; inline-size: var(--vn-rt-thumb-w); block-size: var(--vn-rt-thumb-h); border-radius: var(--r-6); overflow: hidden; background: var(--s3); }
+.k-vn-rt-sw > img, .k-vn-rt-thumb > img, .k-vn-rt-art > img { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: cover; }
+.k-vn-rt-sw--dot { inline-size: var(--sp-10); block-size: var(--sp-10); margin-inline: var(--sp-8); border-radius: 50%; background: var(--rt-c); }
+.k-vn-rt-row[data-state~="cleared"] .k-vn-name { color: var(--text-2); }
+.k-vn-rt-endsel { flex: 0 0 var(--vn-rt-endsel-w); inline-size: var(--vn-rt-endsel-w); min-inline-size: 0; }
+.k-vn-rt-row:not([data-ending="none"]) .k-vn-rt-endsel { color: var(--rt-c); }
+.k-vn-rt-namecol { display: flex; flex: 1 1 auto; flex-direction: column; min-inline-size: 0; }
+.k-vn-rt-namecol > .k-vn-name { flex: 0 0 auto; padding-block: var(--sp-2); }
+.k-vn-rt-meta { font-size: var(--fs-11-5); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.k-vn-rt-meta:empty { display: none; }
+.k-vn-rt-detail { flex: 0 0 auto; }
+.k-vn-rt-move:disabled { opacity: 0.35; }
+.k-vn-rt-add > .k-vn-name { flex: 1 1 auto; }
+
+/* a route's own tab */
+.k-vn-rt-artrow { display: flex; align-items: center; gap: var(--sp-10); }
+.k-vn-rt-artrow > .k-btn { flex: 1 1 auto; }
+.k-vn-rt-thumb { position: relative; flex: 0 0 auto; inline-size: var(--vn-rt-thumb-w); block-size: var(--vn-rt-thumb-h); border-radius: var(--r-6); overflow: hidden; background: var(--s3); }
+
+/* the Routes map: trunk → lanes → (finale) */
+.k-mgrid[data-layout="routes"] { display: flex; flex-direction: column; gap: var(--sp-16); }
+.k-vn-rmap { display: flex; flex-direction: column; gap: var(--sp-16); padding: var(--sp-18) var(--sp-20); border-radius: var(--r-24); background: var(--s1); }
+.k-vn-rmap-head { display: flex; align-items: center; gap: var(--sp-14); }
+.k-vn-rmap-head > .k-vn-chs-id { flex: 1 1 auto; }
+.k-vn-rmap-prog { flex: 0 0 auto; display: flex; flex-direction: column; align-items: flex-end; gap: var(--sp-6); inline-size: var(--vn-rt-finale-w); }
+.k-vn-rmap-prog > .k-bar { display: block; inline-size: 100%; }
+.k-vn-rmap-frac { flex: 0 0 auto; font-size: var(--fs-15); font-weight: var(--weight-semibold); white-space: nowrap; }
+.k-vn-rmap-flow { display: grid; grid-template-columns: var(--vn-rt-trunk-w) minmax(0, 1fr); align-items: center; }
+.k-vn-rmap-flow[data-has-finale="true"] { grid-template-columns: var(--vn-rt-trunk-w) minmax(0, 1fr) var(--vn-rt-finale-w); }
+.k-vn-rt-trunk { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: var(--sp-2); padding: var(--sp-12) var(--sp-14); border: 0; border-radius: var(--r-14); background: var(--s2); box-shadow: inset 0 0 0 var(--hairline) var(--line); font: inherit; color: var(--text); text-align: start; cursor: pointer; }
+.k-vn-rt-trunk:hover { background: var(--s3); box-shadow: inset 0 0 0 var(--ring-1-5) var(--vn); }
+.k-vn-rt-trunk::after { content: ""; position: absolute; inset-inline-start: 100%; inset-block-start: 50%; inline-size: var(--vn-rt-stem); block-size: var(--ring-1-5); background: var(--line); transform: translateY(-50%); }
+.k-vn-rt-trunk-n { font-size: var(--fs-15); font-weight: var(--weight-semibold); }
+.k-vn-rt-trunk-sub { font-size: var(--fs-11-5); color: var(--muted); }
+.k-vn-rt-lanes, .k-vn-rt-finales { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+.k-vn-rt-lanes { margin-inline-start: var(--vn-rt-stem); }
+/* each lane draws its own piece of the rail: the elbow down from the
+   first, the full rail and a branch through the middle ones, the elbow up
+   into the last, a straight branch for one alone */
+.k-vn-rt-lane { --rt-line: var(--line); --rt-stub: linear-gradient(var(--rt-line), var(--rt-line)) no-repeat 0 50% / 100% var(--ring-1-5); position: relative; padding-block: var(--sp-4); padding-inline-start: var(--vn-rt-rail); }
+.k-vn-rt-lane[data-rstatus="cleared"] { --rt-line: color-mix(in oklch, var(--rt-c) 55%, var(--line)); }
+.k-vn-rt-lane[data-rstatus="playing"] { --rt-line: var(--vn); }
+.k-vn-rt-lane::before, .k-vn-rt-lane::after { content: ""; position: absolute; inset-block: 0; inline-size: var(--vn-rt-rail); pointer-events: none; }
+.k-vn-rt-lane::before { inset-inline-start: 0; border-inline-start: var(--ring-1-5) solid var(--line); background: var(--rt-stub); }
+.k-vn-rt-lane:first-child::before { inset-block-start: 50%; border-block-start: var(--ring-1-5) solid var(--rt-line); border-start-start-radius: var(--r-10); background: none; }
+.k-vn-rt-lane:last-child::before { inset-block-end: 50%; border-block-end: var(--ring-1-5) solid var(--rt-line); border-end-start-radius: var(--r-10); background: none; }
+.k-vn-rt-lane:only-child::before { inset-block: 0; border: 0; border-radius: 0; background: var(--rt-stub); }
+.k-vn-rt-lane::after { display: none; }
+/* with a finale the branches converge again on its side */
+.k-vn-rmap-flow[data-has-finale="true"] .k-vn-rt-lane { padding-inline-end: var(--vn-rt-rail); }
+.k-vn-rmap-flow[data-has-finale="true"] .k-vn-rt-lane::after { display: block; inset-inline-end: 0; border-inline-end: var(--ring-1-5) solid var(--line); background: linear-gradient(var(--rt-line), var(--rt-line)) no-repeat 100% 50% / 100% var(--ring-1-5); }
+.k-vn-rmap-flow[data-has-finale="true"] .k-vn-rt-lane:first-child::after { inset-block-start: 50%; border-block-start: var(--ring-1-5) solid var(--rt-line); border-start-end-radius: var(--r-10); background: none; }
+.k-vn-rmap-flow[data-has-finale="true"] .k-vn-rt-lane:last-child::after { inset-block-end: 50%; border-block-end: var(--ring-1-5) solid var(--rt-line); border-end-end-radius: var(--r-10); background: none; }
+.k-vn-rmap-flow[data-has-finale="true"] .k-vn-rt-lane:only-child::after { inset-block: 0; border: 0; border-radius: 0; background: linear-gradient(var(--rt-line), var(--rt-line)) no-repeat 100% 50% / 100% var(--ring-1-5); }
+.k-vn-rt-finales { position: relative; margin-inline-start: var(--vn-rt-stem); }
+.k-vn-rt-finales::before { content: ""; position: absolute; inset-inline-end: 100%; inset-block-start: 50%; inline-size: var(--vn-rt-stem); block-size: var(--ring-1-5); background: color-mix(in oklch, var(--gold) 55%, var(--line)); transform: translateY(-50%); }
+.k-vn-rt-finale-item + .k-vn-rt-finale-item { margin-block-start: var(--sp-8); }
+.k-vn-rt-node { display: flex; align-items: center; gap: var(--sp-10); inline-size: 100%; min-block-size: var(--hit); padding: var(--sp-8) var(--sp-12); border: 0; border-radius: var(--r-12); background: var(--s2); box-shadow: inset 0 0 0 var(--hairline) var(--line); font: inherit; color: var(--text); text-align: start; cursor: pointer; }
+.k-vn-rt-node:hover { background: var(--s3); box-shadow: inset 0 0 0 var(--ring-1-5) var(--rt-c); }
+.k-vn-rt-node[data-rstatus="cleared"] { box-shadow: inset var(--sp-3) 0 0 var(--rt-c), inset 0 0 0 var(--hairline) var(--line); }
+.k-vn-rt-node[data-rstatus="playing"] { background: color-mix(in oklch, var(--vn) 14%, var(--s2)); box-shadow: inset 0 0 0 var(--ring-1-5) var(--vn); }
+.k-vn-rt-node[data-rstatus="not_started"] .k-vn-rt-name { color: var(--text-2); font-weight: var(--weight-medium); }
+.k-vn-rt-dot { flex: 0 0 auto; display: grid; place-items: center; inline-size: var(--vn-rt-dot); block-size: var(--vn-rt-dot); border-radius: 50%; box-shadow: inset 0 0 0 var(--ring-1-5) var(--rt-c); font-size: var(--fs-11); font-weight: var(--weight-bold); line-height: 1; color: var(--rt-c); }
+.k-vn-rt-node[data-rstatus="cleared"] .k-vn-rt-dot { background: var(--rt-c); box-shadow: none; color: var(--bg); }
+.k-vn-rt-art { position: relative; flex: 0 0 auto; inline-size: var(--vn-rt-thumb-w); block-size: var(--vn-rt-thumb-h); border-radius: var(--r-6); overflow: hidden; }
+.k-vn-rt-body { display: flex; flex: 1 1 auto; flex-direction: column; gap: var(--sp-2); min-inline-size: 0; }
+.k-vn-rt-top { display: flex; align-items: center; gap: var(--sp-8); min-inline-size: 0; }
+.k-vn-rt-name { min-inline-size: 0; font-size: var(--fs-13-5); font-weight: var(--weight-semibold); }
+.k-vn-rt-pill { flex: 0 0 auto; margin-inline-start: auto; padding: var(--sp-2) var(--sp-8); border-radius: var(--r-pill); background: color-mix(in oklch, var(--rt-c) 16%, transparent); font-size: var(--fs-11); font-weight: var(--weight-semibold); color: var(--rt-c); }
+.k-vn-rt-pill--on { background: var(--vn); color: var(--bg); }
+.k-vn-rt-node .k-vn-rt-meta { font-size: var(--fs-11-5); color: var(--muted); }
+.k-vn-rt-node--finale { flex-direction: column; align-items: flex-start; gap: var(--sp-4); padding: var(--sp-14) var(--sp-16); background: color-mix(in oklch, var(--gold) 10%, var(--s2)); box-shadow: inset 0 0 0 var(--hairline) color-mix(in oklch, var(--gold) 45%, transparent); }
+.k-vn-rt-node--finale:hover { background: color-mix(in oklch, var(--gold) 14%, var(--s2)); box-shadow: inset 0 0 0 var(--ring-1-5) var(--gold); }
+.k-vn-rt-node--finale[data-rstatus="cleared"] { box-shadow: inset 0 0 0 var(--ring-1-5) var(--gold); }
+.k-vn-rt-node--finale .k-vn-rt-name { font-size: var(--fs-15); }
+.k-vn-rt-finale-kicker { font-size: var(--fs-11); font-weight: var(--weight-bold); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--gold); }
 .k-bk-lookup { display: flex; flex-direction: column; gap: var(--sp-10); }
 .k-bk-isbn > .k-input { flex: 1 1 12rem; }
 .k-bk-scan[hidden] { display: none; }
@@ -967,6 +1079,21 @@
 }
 
 @media (max-width: 860px) {
+/* the Routes map as a vertical metro line: the trunk on top, the rail down
+   the left, the finale where it ends */
+.k-vn-rmap-flow, .k-vn-rmap-flow[data-has-finale="true"] { grid-template-columns: minmax(0, 1fr); gap: var(--sp-8); }
+.k-vn-rt-trunk { flex-direction: row; align-items: baseline; gap: var(--sp-12); }
+.k-vn-rt-trunk-sub { margin-inline-start: auto; }
+.k-vn-rt-trunk::after { inset-inline-start: var(--sp-20); inset-block-start: 100%; inline-size: var(--ring-1-5); block-size: var(--sp-8); transform: none; }
+.k-vn-rt-lanes, .k-vn-rt-finales { margin-inline-start: var(--sp-20); }
+.k-vn-rt-lane:first-child::before { inset-block-start: calc(-1 * var(--sp-8)); border-block-start: 0; border-radius: 0; background: var(--rt-stub); }
+.k-vn-rt-lane:last-child::before, .k-vn-rt-lane:only-child::before { inset-block-end: 50%; border-inline-start: var(--ring-1-5) solid var(--line); border-block-end: var(--ring-1-5) solid var(--rt-line); border-end-start-radius: var(--r-10); background: none; }
+.k-vn-rt-lane:only-child::before { inset-block-start: calc(-1 * var(--sp-8)); }
+.k-vn-rmap-flow[data-has-finale="true"] .k-vn-rt-lane:last-child::before { inset-block-end: calc(-1 * var(--sp-8)); border-block-end: 0; border-radius: 0; background: var(--rt-stub); }
+.k-vn-rmap-flow[data-has-finale="true"] .k-vn-rt-lane { padding-inline-end: 0; }
+.k-vn-rmap-flow[data-has-finale="true"] .k-vn-rt-lane::after { display: none; }
+.k-vn-rt-finale-item { position: relative; padding-inline-start: var(--vn-rt-rail); }
+.k-vn-rt-finales::before { inset-inline-start: 0; inset-inline-end: auto; inset-block: 0 50%; inline-size: var(--vn-rt-rail); block-size: auto; border-inline-start: var(--ring-1-5) solid var(--line); border-block-end: var(--ring-1-5) solid color-mix(in oklch, var(--gold) 55%, var(--line)); border-end-start-radius: var(--r-10); background: none; transform: none; }
 .k-pf-cols { grid-template-columns: minmax(0, 1fr); }
 .k-mrow { --mrow-cols: var(--mrow-cover-w) minmax(0, 1fr) var(--mrow-status-w) minmax(0, 0.8fr) var(--mrow-act-w); }
 .k-mrow-c2, .k-mrow-score { display: none; }
@@ -997,6 +1124,27 @@
 }
 
 @media (max-width: 700px) {
+.k-vn-rmap { padding: var(--sp-14); }
+.k-vn-rmap-head { flex-wrap: wrap; }
+.k-vn-rmap-head > .k-vn-chs-id { flex: 1 1 0; }
+.k-vn-rmap-prog { flex-direction: row; align-items: center; inline-size: 100%; }
+.k-vn-rmap-prog > .k-bar { flex: 1 1 auto; }
+.k-vn-rt-node { min-block-size: var(--hit-coarse); }
+.k-vn-rt-lanes, .k-vn-rt-finales { margin-inline-start: var(--sp-16); }
+.k-bk-band--3 > :first-child { grid-column: 1 / -1; }
+/* a route row on two lines: status, name and Details; then its ending,
+   facts and the moves */
+.k-vn-rt-row { display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto auto auto; grid-template-areas: "grip st name name det det" ". . end up down rm"; row-gap: var(--sp-6); }
+.k-vn-rt-row > .k-grip { grid-area: grip; }
+.k-vn-rt-row > .k-vn-rt-stbtn { grid-area: st; }
+.k-vn-rt-row > .k-vn-rt-sw { display: none; }
+.k-vn-rt-row > .k-vn-rt-namecol { grid-area: name; }
+.k-vn-rt-row .k-vn-rt-meta { white-space: normal; }
+.k-vn-rt-row > .k-vn-rt-endsel { grid-area: end; justify-self: start; }
+.k-vn-rt-row > .k-vn-rt-up { grid-area: up; }
+.k-vn-rt-row > .k-vn-rt-down { grid-area: down; }
+.k-vn-rt-row > .k-vn-rt-detail { grid-area: det; justify-self: end; }
+.k-vn-rt-row > .k-vn-rt-rm { grid-area: rm; }
 .k-mgrid[data-layout="list"] { padding-inline: var(--sp-6); }
 /* frame 15j: search and one Filters button, then the count and the
    layout; Actions and the primary wait in ⋯ */
@@ -1071,6 +1219,10 @@
 }
 
 @media (max-width: 560px) {
+.k-vn-chmode { grid-template-columns: minmax(0, 1fr); }
+.k-bk-band--3 { grid-template-columns: minmax(0, 1fr); }
+.k-vn-rt-row { grid-template-areas: "grip st name name det det" "end end end up down rm"; }
+.k-vn-rmap-head > .k-vn-chs-cover { display: none; }
 .k-fs-row { grid-template-columns: var(--pl-thumb-col) minmax(0, 1fr); }
 .k-fs-act { grid-column: 1 / -1; align-items: flex-start; }
 .k-fs-picker { justify-content: flex-start; }
@@ -1088,6 +1240,7 @@
    A round control grows as a circle; a tiny inline mark keeps the
    documented dense size (invariant 69) instead of stretching. */
 @media (pointer: coarse) {
+.k-vn-rt-stbtn { inline-size: var(--hit-coarse); block-size: var(--hit-coarse); }
 .k-svc-link { min-inline-size: var(--hit-coarse); min-block-size: var(--hit-coarse); }
 .k-mfav, .k-mscore, .k-mlayout .k-seg-item { min-inline-size: var(--hit-coarse); min-block-size: var(--hit-coarse); }
 .k-mlayout .k-seg-item { padding-inline: 0; justify-content: center; }
