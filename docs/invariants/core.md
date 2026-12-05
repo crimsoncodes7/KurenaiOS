@@ -326,6 +326,11 @@ Read this file before editing or testing anything in its domain.
     the sum over months of the larger of the stored and the live figure),
     the showcase (six) and the title. A badge pays no XP, gold or HP and
     logs no session; a title is cosmetic. Pages only read (smoke113 I).
+    The ledger pass skips a correction AND an entry an Undo reversed
+    (`KOS.sessions.undone`, AG-32): undone work is no work. A month already
+    folded into the rollup with undone entries keeps its high-water mark
+    (162). A Collection badge reads a figure in its own unit: Route master
+    counts routes only from a VN counted by its routes (AG-36, invariant 10).
 162. EARNED ONLY GOES UP. A tier once earned is never taken back — not by
     deleting its evidence, not by a new unit or shop item raising an "all"
     target (a fully earned badge draws at p = 1). The cloud merge treats
@@ -339,6 +344,12 @@ Read this file before editing or testing anything in its domain.
     getter tiers earned by Collection goals the whole vault met on the day
     they were made (GO-02), once, after a verified checkpoint; the lowered
     tier travels by the three-way merge, since only that side moved it.
+    THE SECOND (AG-36, Phase 3 Wave 1, December 2026): the CONSENT repair
+    `route-master-units` (`js/core/repair-routes.js`, its card on the Wall)
+    takes Route master back to the tier the corrected count reaches — it
+    had summed hours, percent and chapters as routes — and takes the badge
+    off the showcase if no tier is left; only with the user's approval of
+    its preview, after a verified checkpoint, once per account.
 163. QUIET, AND ONCE. Owner events re-measure only the badges that read
     that domain (`touch`, 400 ms); the full sweep is the boot's (2.5 s) and
     the 30-minute tick's. An owner name is one of `KOS.achievements.DOMAINS`,
