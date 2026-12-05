@@ -1,0 +1,434 @@
+{
+ "area": "achievements-governor",
+ "summary": "achievements-governor on kos-qol-7: 11 new findings (P1 3, P2 3, P3 5). Two wrong badge counts (AG-32 undone work counted, AG-36 Route master counts hours/percent as routes) and 153 of 254 badges broken at small sizes after 1F (AG-39) are the P1s. CARBON-4-pre-6 confirmed. The showcase reorder's drag lands one short going down (AG-33, a shared KOS.ui.reorder bug). No P0.",
+ "coverage": {
+  "routes": [
+   "#/governor (Status: the Stage, the Wall glass card, cadence, milestone ledger, five states, recovery dispatch)",
+   "#/governor/edit (Showcase, Background, Title, Sigil; leave guard)",
+   "#/governor/history (Session Log)",
+   "#/achievements (Sets, grid and list view, filter)",
+   "#/achievements/recent",
+   "#/achievements/showcase (tray, order card, earned grid, Clear, Undo)",
+   "#/achievements/titles (filter, detail, Equip / Take it off)",
+   "#/achievements/set/<id>[/<badge>] (the carousel dialog, cold and on redraw)"
+  ],
+  "sizes": [
+   "mac",
+   "ipadl",
+   "ipad",
+   "iphone",
+   "split",
+   "slide"
+  ],
+  "accounts": {
+   "dense": "every route at all six sizes",
+   "sample": "Seat, Edit seat, set dialog and Showcase at all six; Session Log mac; badge values against the ledger",
+   "empty": "every route at mac and iphone (empty states)",
+   "copy": "not covered (the lead's copy pass)"
+  },
+  "phase1": {
+   "achievements-governor#2 Recent tier grouping (fe8e43f0)": "works: same-sweep tiers group as 'Regular I–III', one row, newest date; Recent cold route OK",
+   "achievements-governor#3 Showcase autosave + Undo (a41c4675)": "autosave works; Undo defects are CARBON-4-pre-6 (confirmed)",
+   "rm:showcase-reorder (545fa7a6)": "keyboard path works (focus returns to the grip, numbers update, Stage arc follows); pointer/touch drag downward lands one short -> AG-33",
+   "achievements-governor#4 Titles detail focus (d4a9b204)": "tap path works at iphone/split (detail scrolled into view and focused) and mac (focus to the new plaque); Equip path drops focus -> AG-34",
+   "1F page-achievements split (05f7de85)": "cold reload of every Wall/Seat route lands right (set dialog opens once, closes back to the tab, a redraw never reopens it); an unwarmed load (Save-Data path: page-achievements not ready at boot) loads on demand from #/governor, #/governor/edit and #/achievements; misses []",
+   "1F 192 px sm/ badge art (05f7de85)": "copies exist for the 101 app.ach badges only; 153 app.badge.* medals 404 -> AG-39",
+   "money-goals#7 Bookkeeper distinct entries (64248eb9)": "read; no Money rows on dense/sample to measure (money-goals' area)",
+   "ja-mind#4 Hiragana checkpoint name (94f99ee8)": "catalogue change read, name shows",
+   "shop-cosmetics items in governor-ui (6576a7a1 etc.)": "left to SC"
+  },
+  "carbonLeads": {
+   "CARBON-4-pre-6": "CONFIRMED on kos-qol-7, root cause as filed (js/modules/achievementspage.js:356-362). Repro 1 (mac, dense): showcase [regular, early-bird], remove Early bird, go to #/governor (1 medal), press the toast's Undo -> state [regular, early-bird] while the Stage still draws 1 medal until a KOS.rerender() (then 2). Repro 2: remove Early bird, pick Night owl ([regular, night-owl]), Undo -> [regular, early-bird]: Night owl silently dropped. Reach: every size; also the ⌘Z path (toastUndoNewest runs the same run()). Related new defects filed as AG-33 (drag) and AG-34 (Titles focus)."
+  },
+  "badgeNumbers": "Checked against owners: Regular/Days journeyed = distinct ledger dates (138 dense, 139 sample); Hours of focus = sum of sessions.parts secs (31 h); In the zone/Unbroken/Kept going against the ledger and streaks(); Bookshelf/Reader/Player/Shrine against the vault tally; Level against the Governor. Wrong: AG-32 (undone entries), AG-36 (Route master), AG-37 (Sample Gold).",
+  "evaluation163": "first sweep silent (Empty account switch: no overlay, no ping); after the silent window 10 Focus sessions earned four badges -> one notification per change record (ach:<id>:<tier>), a second evaluate adds none, overlay shown once; a jump of two tiers in one sweep notifies the top tier only (consistent with Recent grouping; not filed). Earned never taken back: route-master II stays.",
+  "notCovered": [
+   "the copy account (lead's pass)",
+   "cloud merge of achievements (MONO_PATH) beyond reading DI-31",
+   "the Gold Shop and Avatar tabs (shop-cosmetics)",
+   "VoiceOver itself (ARIA and focus read from the DOM only)",
+   "real Save-Data: navigator.connection could not be overridden in headless Chrome, so the unwarmed path was exercised by loading before the warm-up"
+  ]
+ },
+ "findings": [
+  {
+   "id": "AG-32",
+   "severity": "P1",
+   "category": "data",
+   "title": "Badges count work that was Undone: the ledger scan ignores metrics.undone, so Routine, Done and dusted, Gold, Regular and The witching hour climb on every tick-and-Undo",
+   "detail": "Invariant 1 (RC21): an entry an Undo reversed is marked metrics.undone and 'is neither the day's activity nor counted against a daily cap'. The Badge Wall's one ledger pass counts it anyway. Repro 1 (dense, slot 3): a new reminder ticked with KOS.reminders.completeUndoable and Undone three times -> three todo entries, all metrics.undone, three correction entries; KOS.achievements.lifetime().reminders went 0 -> 3 and .todo 0 -> 3 although the reminder is not done. Repro 2: a new habit (KOS.routines.addHabit) kept with tickAll and undone with KOS.routines.undoTick three times -> lifetime().routine 0 -> 3 (the Routine badge, 'Routines completed', reads it; 30/100/365/1000 with the title 'the Steadfast'), with 0 routines kept. Each Undo frees the day's reward cap, so tick/Undo can be repeated without limit and every pass adds one. Gold: lifetime().gold = 36 while the ledger's awards net of corrections sum to 30 (the undone entries' gold is counted, their corrections are not) - the 'Gold earned, in all' badge over-counts by every undone pay. A day whose only entries were undone still counts for Regular ('Days you did anything'), and an undone 03:00 tick for The witching hour. Because a tier once earned is never taken back (162) and the month rollup is max-merged (MONO_PATH), an inflated count becomes permanent once the month folds or a tier is crossed.",
+   "rootCause": "js/core/achievements.js:146 - scanLedger skips only type 'correction' (and the DI-27 rule) and never checks KOS.sessions.undone(e) (js/core/sessions.js:218); :151 adds award.gold of undone entries; :152-171 count days, witch, todo, routine and reminders for them. Undo itself is js/core/sessions.js:224-232 (reminders.js:281, routines.js:582 are the callers).",
+   "evidence": "eval slot 3 dense: reminder r-hkmhgkn5ib75 completeUndoable+undo x3 -> {life:{rem:3,todo:3,gold:33}, entries: 3 x {type:'todo', undone:true}}; habit r_lhqh5oucz tickAll+undoTick x3 -> {r0:0, r1:3, undone:3}; ledger award gold net 30 vs lifetime().gold 36",
+   "fix": "In scanLedger skip an undone entry entirely (`if (KOS.sessions.undone && KOS.sessions.undone(e)) return;` next to the correction test, :146) (the cache key already moves, since Undo appends its correction). The stored months rollup is max-merged, so months already folded with undone entries keep their high-water mark - acceptable (162) but say so in core.md 161.",
+   "effort": "S",
+   "devices": [
+    "mac",
+    "ipadl",
+    "ipad",
+    "iphone",
+    "split",
+    "slide"
+   ],
+   "accounts": [
+    "dense",
+    "sample",
+    "copy"
+   ],
+   "phase1": null,
+   "regressionOf": null,
+   "invariants": [
+    "1",
+    "161",
+    "162"
+   ]
+  },
+  {
+   "id": "AG-33",
+   "severity": "P2",
+   "category": "bug",
+   "title": "Dragging a row DOWN lands one place short in every KOS.ui.reorder list: the Wall's new Showcase order cannot be dragged down one place, nor to the last place",
+   "detail": "Phase 1 (rm:showcase-reorder) gave the Showcase an order card dragged with the shared KOS.ui.reorder. Its pointer path miscounts any move downward. Showcase [Regular, Early bird, Night owl] on #/achievements/showcase, mouse at mac and touch at iphone, each twice: drag Regular's grip to the gap between Early bird and Night owl -> nothing moves (showcase stays [regular, early-bird, night-owl], no announcement); drag it below Night owl -> [early-bird, regular, night-owl], one place short of the end. Dragging UP lands correctly, and the keyboard path (Space, Down, Down, Space) gives [early-bird, night-owl, regular] with focus back on the grip, so the keyboard is the only way to move a badge to the last slot. The defect is in the primitive, so the same off-by-one hits every list that uses it: the study editor's blocks and rows (editor.js:382,461,541,605,707), the Shrine's tie order (shrine.js:835), routine steps and habits (routines.js:197,983), the Daily Review rows (dayreview.js:308), Mind claims (mindui.js:215) and ink pages (inktab.js:372). Possible duplicate of a shell or study-core finding if one names KOS.ui.reorder; none was filed by 4 Dec.",
+   "rootCause": "js/core/ui.js:1186-1188 - move() computes target.index among the list's rows WITH THE DRAGGED ROW TAKEN OUT (:1163 rs = rowsIn(l).filter(r !== row)), but up() then subtracts one more when the row started above the gap ('if (target.list === p.list && p.index < idx) idx--'), so a downward drop inserts one row early and a drop one place down equals p.index and returns as a no-op. The pointer path has no test (the comment at :1050 says tests drive the keyboard path).",
+   "evidence": "/Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/achievements-governor/scripts/drag.mjs (run.mjs): TARGET=mid mouse/touch -> sc [regular,early-bird,night-owl] (unchanged); TARGET=end mouse/touch -> [early-bird,regular,night-owl]; keyboard -> [early-bird,night-owl,regular]; showcase-mac-dense.png",
+   "fix": "Drop the second adjustment in up(): target.index is already the index with the row taken out, so `var idx = target.index; if (target.list === p.list && idx === p.index) return;` and insert before rs[idx]. Add a pointer-path case to the reorder smoke (a synthetic pointerdown/move/up on the jsdom rows with stubbed getBoundingClientRect).",
+   "effort": "S",
+   "devices": [
+    "mac",
+    "ipadl",
+    "ipad",
+    "iphone",
+    "split",
+    "slide"
+   ],
+   "accounts": [
+    "dense",
+    "sample",
+    "copy"
+   ],
+   "phase1": "rm:showcase-reorder (545fa7a6) exposes it on the Wall; the primitive dates from c3fe5b78",
+   "regressionOf": null,
+   "invariants": [
+    "89a"
+   ]
+  },
+  {
+   "id": "AG-34",
+   "severity": "P2",
+   "category": "a11y",
+   "title": "Titles: Equip and 'Take it off' rebuild the detail panel and drop keyboard focus to <body>",
+   "detail": "On #/achievements/titles, select an unlocked title (Bookworm, dense), focus its Equip button and press it: the title is set and announced, but paint() rebuilds the grid and the detail panel without the fromTap path, so the pressed button is gone and document.activeElement is <body> (mac and iphone, twice each; the same for 'Take it off'). A keyboard or switch user is thrown to the top of the page after every equip. Phase 1's achievements-governor#4 (d4a9b204) added focus handling for a plaque tap only. Same class as AG-22 (Edit seat, open Phase 3), but on the Wall.",
+   "rootCause": "js/modules/achievementspage.js:466-467 - the Equip onclick calls A().setTitle(...) then paint() with no argument; paint (:420-443) empties the grid and detail() (:444-446) empties the side panel, and only paint(true) restores focus.",
+   "evidence": "eval slot 3 dense, --size mac and iphone: {name:'Bookworm, unlocked', afterEquip:'BODY', title:'Bookworm', btnNow:'Take it off'}",
+   "fix": "After the Equip paint, focus the new [data-ui~='ach.title-equip'] button in the side panel (it is rebuilt with the same hook), e.g. paint(); var b = side.querySelector(\"[data-ui~='ach.title-equip']\"); if (b) b.focus();",
+   "effort": "S",
+   "devices": [
+    "mac",
+    "ipadl",
+    "ipad",
+    "iphone",
+    "split",
+    "slide"
+   ],
+   "accounts": [
+    "dense",
+    "sample"
+   ],
+   "phase1": "achievements-governor#4 (d4a9b204) - focus handled for the tap path only",
+   "regressionOf": null,
+   "invariants": [
+    "66"
+   ]
+  },
+  {
+   "id": "AG-35",
+   "severity": "P3",
+   "category": "ui",
+   "title": "Titles: filtering to Unlocked (or Locked) keeps showing the detail of a title the filter hid, with no plaque pressed",
+   "detail": "On #/achievements/titles (mac, dense), tap a locked title (the Unbroken), then choose 'Unlocked' in the All/Unlocked/Locked switch: the grid shows only Bookworm and the Early Riser, neither pressed, while the detail panel still describes 'the Unbroken'. Reproduced twice. The detail should follow the filter: keep the selection if it is shown, else select the first shown title (or show nothing when the filter is empty).",
+   "rootCause": "js/modules/achievementspage.js:412-413 and :433 - the filter's onSelect only sets f and repaints; sel is reset only when it is null (:433), never when the filtered rows no longer hold it.",
+   "evidence": "eval slot 3 dense mac: {grid:['Bookworm, unlocked pressed=false','the Early Riser, unlocked pressed=false'], detail:'the Unbroken'}",
+   "fix": "In paint(), if sel is not among rows, set sel = rows[0] ? rows[0].t.id : null before drawing (and clear the detail when rows is empty).",
+   "effort": "S",
+   "devices": [
+    "mac",
+    "ipadl",
+    "ipad",
+    "iphone",
+    "split",
+    "slide"
+   ],
+   "accounts": [
+    "dense",
+    "sample"
+   ],
+   "phase1": null,
+   "regressionOf": null,
+   "invariants": []
+  },
+  {
+   "id": "AG-36",
+   "severity": "P1",
+   "category": "data",
+   "title": "Route master counts a VN's hours, percent or chapters as routes cleared: one VN tracked by time at 40 h adds 40 'routes'",
+   "detail": "Route master ('Visual-novel routes cleared', tiers 10 and 50) sums progress.current over every VN row, whatever its unit. A VN's progress is derived from ONE source (invariant 10: routes, chapters, time or percent), so progress.current is routes only for a routes-mode VN. Repro (dense, slot 3): Route master read 16 (the 16 cleared routes of the 11 seeded routes-mode VNs); adding one VN with progressMode 'percent' at 80 % and one with progressMode 'time' at 40 h (both 'playing', no routes) made it 136. Stored progress of the two probes: {current: 80, unit: '%'} and {current: 40, unit: 'hr'}. Reproduced twice (list() re-measured after each put). Since a tier once earned is never taken back (162), one long VN tracked by time or percent earns both Route master tiers (and its Wall progress, ring and pings) for routes that were never cleared. In the harness the two probe VNs did exactly that: Route master II (50) was earned at once and stays (earned['route-master'].tier 2).",
+   "rootCause": "js/core/achcatalogue.js:122 - tally() adds `pr.current` for every module 'vn' row; it never checks KOS.mediadb.vnSource(v) === 'routes' (js/core/mediadb.js:330) or progress.unit === 'route' (vnProgress, mediadb.js:349).",
+   "evidence": "eval slot 3 dense: route-master value before 16, after two probe VNs 136; probe rows {t:'AG probe VN percent', progress:{current:80,unit:'%'}}, {t:'AG probe VN time', progress:{current:40,unit:'hr'}}",
+   "fix": "Count routes only from a routes-mode VN: `if (v.module === 'vn') { if (KOS.mediadb.vnSource(v) === 'routes') out.routes += (v.routes || []).filter(function (r) { return r.cleared; }).length; if (done2) out.vn++; }` (or test progress.unit === 'route'). Add a smoke case with a time-mode and a percent-mode VN.",
+   "effort": "S",
+   "devices": [
+    "mac",
+    "ipadl",
+    "ipad",
+    "iphone",
+    "split",
+    "slide"
+   ],
+   "accounts": [
+    "dense",
+    "copy"
+   ],
+   "phase1": null,
+   "regressionOf": null,
+   "invariants": [
+    "10",
+    "161",
+    "162"
+   ]
+  },
+  {
+   "id": "AG-37",
+   "severity": "P3",
+   "category": "data",
+   "title": "Sample account: no ledger entry carries an award, so the Gold badge reads 0 earned beside a 640-gold balance and Level 26",
+   "detail": "On the Sample account (KOS.dataMode 'sample') the Seat shows 640 gold and Level 26 (18,460 XP), but all 283 sample sessions have no `award` (invariant 100), so KOS.achievements.lifetime().gold is 0 and the Gold badge ('Gold earned, in all') lists 0 / 10,000; the Session Log falls back to re-pricing Focus entries by rule ('+40 XP · +5 ◆') and shows nothing for the rest. The demo account therefore contradicts itself on the Seat versus the Wall. Same family as HR-38, GO-33 and ST-51 (the Sample generator writes records in an older shape); possible duplicate of a Reports 'earned' finding on Sample if home-reports filed one.",
+   "rootCause": "js/core/sample.js:33 sets governor.xp/gold/hp directly and :106-120 builds each session with no `award` object, so every reader that sums awards (achievements.js:151, Reports' earned) reads 0.",
+   "evidence": "eval slot 3 sample: {gold:640, xp:18460, sessions:283, awardsGold:0, lifeGold:0}; /Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/achievements-governor/sessionlog-mac-sample.png",
+   "fix": "In sample.js give each built entry the award the Governor would have paid (KOS.governor.focusAward for Focus, the per-type rule for the rest) and derive the opening xp/gold from their sum, or at least scale gold to the awards so the two agree.",
+   "effort": "S",
+   "devices": [
+    "mac",
+    "ipadl",
+    "ipad",
+    "iphone",
+    "split",
+    "slide"
+   ],
+   "accounts": [
+    "sample"
+   ],
+   "phase1": null,
+   "regressionOf": null,
+   "invariants": [
+    "100",
+    "161"
+   ]
+  },
+  {
+   "id": "AG-38",
+   "severity": "P3",
+   "category": "ui",
+   "title": "Titles detail: the requirement line names the title's tier but the count under it is the progress to the badge's NEXT tier ('Shipped III · 13 projects' over '0 / 1 projects')",
+   "detail": "On #/achievements/titles the detail panel prints the title's requirement (e.g. Architect: 'Shipped III · 13 projects') and under it progressText(v), which is the badge's progress toward its next tier, not toward the title's tier. Empty account, mac and iphone: Architect reads 'Shipped III · 13 projects' / '0 / 1 projects'; every locked title whose badge is two or more tiers short shows a target that is not the one named above it (Master of the Spine: 'Into the green IV' over the tier-I count). The bar beside it is 0 (titleInfo p is 0 unless the badge is one tier short), so text and bar disagree too. Reproduced on Empty and Sample.",
+   "rootCause": "js/modules/achievementspage.js:461 - the requirement's sub-line uses progressText(v) (achievements.js:108-114, value / v.next) while :459 prints x.need (the threshold of the title's tier) and :384 sets p for the title tier only.",
+   "evidence": "/Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/achievements-governor/achievements-titles-mac-empty.png",
+   "fix": "For a locked title print the value against the title's own threshold: numText(v.value || 0) + ' / ' + numText(x.need) + unit (keeping 'n earned' for the tier held).",
+   "effort": "S",
+   "devices": [
+    "mac",
+    "ipadl",
+    "ipad",
+    "iphone",
+    "split",
+    "slide"
+   ],
+   "accounts": [
+    "empty",
+    "sample",
+    "dense"
+   ],
+   "phase1": null,
+   "regressionOf": null,
+   "invariants": []
+  },
+  {
+   "id": "AG-39",
+   "severity": "P1",
+   "category": "ui",
+   "title": "Every Units-and-paths badge (153 of 254) draws a broken image at 96 px and under: 1F's 192 px copies were made for app.ach.* art only, but the medal asks sm/ for app.badge.* too",
+   "detail": "Phase 1 1F (05f7de85) made a medal of 96 CSS px or less read a 192 px copy at assets/app/img/sm/<art>.webp. tools/gen_badge_small.py only copies files named app.ach.*, so the 153 badges whose art is app.badge.* (every CS unit, Maths section, IT unit, Code unit/stage/track, Japanese stage, Mind and Creatives badge - all of 'Units and paths') have no copy, and every small medal of theirs 404s. Measured on dense at mac: of 253 medal <img> on #/achievements, 153 are complete with naturalWidth 0, all sm/app.badge.*; fetching sm/ for every def with listed art: 101 found (192x192 or 190x192), 153 missing. Visible as a black disc with the browser's broken-image glyph on every Units-and-paths panel (64-88 px), the list view (52 px), the set dialog's strip (32 px), Recent, the Showcase tray and grid, Edit seat's picker (44 px), the Seat's arc (80 px) and the progress ping. The 120 and 208 px medals (the set carousel, the unlock overlay) still read the full 384 px art, so the same badge shows fine large and broken small. Production serves the same files (sw kos-qol-7). Carbon's 4-pre clean bill for the 192 px art (report-4pre.md, AG row) missed it, since the one smoke assertion (smoke196 V, tools/smoke196.test.js:985-990) checks a single app.ach badge.",
+   "rootCause": "tools/gen_badge_small.py:31-37 - badges() keeps only names starting 'app.ach.' (146 files, 101 square badges), never 'app.badge.' (153 files); js/modules/achievements.js:37-40 artSrc() takes sm/ for ANY listed art at px <= 96 with no existence check and no onerror fallback in medal() (:62).",
+   "evidence": "/Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/achievements-governor/sets-units-mac-dense.png; /Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/achievements-governor/setdlg-ucs-iphone-dense.png; eval {total:253, broken:153, brokenSrc:['assets/app/img/sm/app.badge.cs.41.webp', ...]}; ls assets/app/img/sm | wc -l = 101 vs 153 app.badge.*.webp",
+   "fix": "Make gen_badge_small.py copy app.badge.* as well (and --check them), regenerate the 153 copies, and extend smoke196 V to assert a copy exists for every def whose art is listed in KOS_ACH_ART. Belt and braces: an img error handler in medal() that falls back to the full art once.",
+   "effort": "S",
+   "devices": [
+    "mac",
+    "ipadl",
+    "ipad",
+    "iphone",
+    "split",
+    "slide"
+   ],
+   "accounts": [
+    "dense",
+    "sample",
+    "empty",
+    "copy"
+   ],
+   "phase1": "1F 192 px badge art (05f7de85)",
+   "regressionOf": null,
+   "invariants": [
+    "168"
+   ]
+  },
+  {
+   "id": "AG-40",
+   "severity": "P2",
+   "category": "data",
+   "title": "The Seat's 'Study cadence' counts days with only a habit/reminder tick or an abandoned Focus as study days",
+   "detail": "The Seat's heatmap is titled Study cadence, with Study / Rest rhythm tabs, and prints 'N active days'. In Study mode it counts every non-media, non-correction entry, so a day whose only entries are todo ticks (habits, reminders, routines), Focus sessions ended early, or entries since undone is drawn and counted as a study day. Invariant 4: a todo tick is activity, never study, and only completed Focus keeps the study streak. Sample (twice): 127 active days shown, 120 days with study by the streak's own rule (KOS.sessions studyEntry), so 7 of the 127 are not study. Dense: 137 shown vs 136 (2026-10-29 holds only two Focus sessions ended early). The same panel's 'this week' hours also add the durations of early-ended Focus. The Study streak beside it (36 days) uses the stricter rule, so the two readouts disagree on what a study day is.",
+   "rootCause": "js/modules/governor-ui.js:675-677 - cadence() buckets realSessions (:368: everything but sync rewards and corrections) by `(s.type === 'media') === rest`, with no test for todo, metrics.complete === false or metrics.undone; the streak rule is js/core/sessions.js:242-245 (studyEntry).",
+   "evidence": "eval slot 3 sample: {nonMedia:127, study:120, extra:7, shown:'127 active days in the last 26 weeks'}; dense: {nonMedia:137, study:136, onlyNonStudy:['2026-10-29'] (two focus complete:false)}; /Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/achievements-governor/governor-mac-sample.png",
+   "fix": "In Study mode count only entries KOS.sessions counts for the streak (expose studyEntry, or reuse the badge engine's isStudy, achievements.js:136-140) and skip undone entries; or rename the tab 'Activity' if every entry is meant.",
+   "effort": "S",
+   "devices": [
+    "mac",
+    "ipadl",
+    "ipad",
+    "iphone",
+    "split",
+    "slide"
+   ],
+   "accounts": [
+    "dense",
+    "sample",
+    "copy"
+   ],
+   "phase1": null,
+   "regressionOf": null,
+   "invariants": [
+    "4",
+    "26d"
+   ]
+  },
+  {
+   "id": "AG-41",
+   "severity": "P3",
+   "category": "ui",
+   "title": "The Seat's Milestone ledger fills with undone ticks: each tick-and-Undo becomes a 'milestone' row reading 'undone'",
+   "detail": "After ticking a habit or reminder and pressing Undo three times each (dense), the Seat's Milestone ledger (its five newest 'meaningful milestones') showed five rows of 'Habit kept: AG probe habit / AG probe reminder · undone', pushing every real milestone (the Focus sessions, reviews) out of the card. A reversed tick is not a milestone; the Session Log is the place that should still list it. Reproduced on mac at both visits (4 and 5 Dec).",
+   "rootCause": "js/modules/governor-ui.js:368-369 - realSessions/meaningfulSessions drop corrections and sync rewards but not entries with metrics.undone; activityInfo() (:147-149) marks every todo meaningful.",
+   "evidence": "/Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/achievements-governor/governor-recovery-mac-dense.png; /Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/achievements-governor/governor-mac-dense.png",
+   "fix": "Exclude KOS.sessions.undone(s) from meaningfulSessions (keep them in the Session Log with their 'undone' tag).",
+   "effort": "S",
+   "devices": [
+    "mac",
+    "ipadl",
+    "ipad",
+    "iphone",
+    "split",
+    "slide"
+   ],
+   "accounts": [
+    "dense",
+    "sample",
+    "copy"
+   ],
+   "phase1": null,
+   "regressionOf": null,
+   "invariants": [
+    "1"
+   ]
+  },
+  {
+   "id": "AG-42",
+   "severity": "P3",
+   "category": "layout",
+   "title": "iPad landscape Titles: the 'LOCKED · <BADGE> III' line runs under the plaque's glyph disc on 14 of 16 plaques",
+   "detail": "At ipadl (1180x820, dense, twice) the Titles grid is two narrow columns beside the detail panel; each locked plaque's nowrap lock line is centred across the whole plaque and overlaps the 44 px glyph disc on its left by 14-25 px (the Unbroken 25 px, Night Owl 21 px, Architect and Archivist 14 px; 14 plaques), and 'the Unbroken' wraps to two lines. Measured overlap 0 at mac, ipad and split.",
+   "rootCause": "css/views/achievements.css:194 and :197 - .k-ach-plaque-t is inset: 0 with padding-inline var(--ach-plaque-pad) and centres its text, while the glyph (:190) sits absolutely at inset-inline-start sp-18; the lock line is white-space: nowrap, so on a plaque narrower than about 250 px it spreads under the glyph.",
+   "evidence": "/Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/achievements-governor/titles-ipadl-dense.png; eval --size ipadl {overlaps:14, sample:['the Unbroken, locked k-ach-plaque-lock 25px','Night Owl, locked k-ach-plaque-lock 21px',...]}",
+   "fix": "Reserve the glyph's room in .k-ach-plaque-t (padding-inline-start: calc(var(--sp-18) + var(--ach-hit) + var(--sp-8))) or let the lock line wrap/ellipsis on narrow plaques; a container query on the plaque width keeps the five breakpoints untouched (invariant 47).",
+   "effort": "S",
+   "devices": [
+    "ipadl"
+   ],
+   "accounts": [
+    "dense",
+    "sample",
+    "empty"
+   ],
+   "phase1": null,
+   "regressionOf": null,
+   "invariants": [
+    "47"
+   ]
+  }
+ ],
+ "novRecheck": [
+  {
+   "id": "AG-03",
+   "verdict": "fixed",
+   "note": "#/achievements/<tab> and set/<id>/<badge> open cold"
+  },
+  {
+   "id": "AG-07",
+   "verdict": "fixed",
+   "note": "Seat, Wall header and panels all count earned (any tier): 20 / 254 dense"
+  },
+  {
+   "id": "AG-10",
+   "verdict": "fixed",
+   "note": "Edit seat Background shows the locked 'Your own banner' tile without the unlock"
+  },
+  {
+   "id": "AG-14",
+   "verdict": "fixed",
+   "note": "First day 18 Jul 2026 = KOS.sessions.since()"
+  },
+  {
+   "id": "AG-19",
+   "verdict": "fixed",
+   "note": "Session Log reads each entry's award; re-prices only entries with none (the Sample's, AG-37)"
+  },
+  {
+   "id": "AG-20",
+   "verdict": "fixed",
+   "note": "recovery tasks are Focus, review/quiz, an overdue task"
+  },
+  {
+   "id": "AG-25",
+   "verdict": "fixed",
+   "note": "Wall autosaves; Edit seat asks 'Leave without saving?' (Stay/Leave)"
+  },
+  {
+   "id": "AG-17",
+   "verdict": "not re-checked here",
+   "note": "Gold Shop (SC); Carbon 4-pre found the confirm clean"
+  },
+  {
+   "id": "AG-31",
+   "verdict": "not re-checked here",
+   "note": "Gold Shop (SC)"
+  },
+  {
+   "id": "AG-28",
+   "verdict": "still open",
+   "note": "open (Phase 3): date drops to its own line on slide/iphone Recent; Phase 1 grouping reduced the row count, not worse"
+  },
+  {
+   "id": "AG-09",
+   "verdict": "still open",
+   "note": "open (Phase 3): Edit seat picker medals unnamed"
+  },
+  {
+   "id": "AG-16",
+   "verdict": "still open",
+   "note": "open (Phase 3): partial showcase fills the arc from bottom-left"
+  },
+  {
+   "id": "AG-27",
+   "verdict": "still open",
+   "note": "open (Phase 3): 'current access state', 'Healthy · all open'"
+  }
+ ]
+}
