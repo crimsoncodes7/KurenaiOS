@@ -161,5 +161,17 @@
   "on": "58355d82",
   "release": "kos-qol-8",
   "how": "932c6b08: the Topic exam tab's onLog moves the inspector's two counts in place instead of redrawing; mountExam keeps the log and a shuffled order before onLog; redraw.js never restores focus to a hidden or disabled control; smoke204 G"
+ },
+ "ST-52": {
+  "status": "fixed",
+  "on": "0c93408a",
+  "release": "kos-qol-5",
+  "how": "8fe56a19: the lazy index runs below the content templates, so the curriculum's stand-ins exist from the first moment and a cold start's due queue is full"
+ },
+ "ST-51": {
+  "status": "partial",
+  "on": "0c93408a",
+  "release": "kos-qol-5",
+  "how": "8fe56a19 makes a fresh Sample seed build its flashcard schedules; still open: a Sample account seeded before kos-qol-5 is never re-seeded, so it keeps no schedules"
  }
 }

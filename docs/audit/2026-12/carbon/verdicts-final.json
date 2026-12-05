@@ -1,0 +1,10 @@
+{
+  "SY-34": {
+    "verdict": "REJECTED",
+    "note": "Cross-batch duplicate of MI-22 [P1]: identical root cause in js/modules/mind.js:957-965. MI-22 explicitly closes SY-34."
+  },
+  "SH-90": {
+    "verdict": "REJECTED",
+    "note": "Duplicate of HR-33 [P2]: identical root cause in js/core/routines.js:648,659 and js/modules/rtkit.js:66-76. Fold '+' prefix and Critical-mode HP check into HR-33."
+  }
+}

@@ -898,6 +898,12 @@
   "area": "study-core",
   "batch": 1,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "0c93408a",
+   "release": "kos-qol-5",
+   "how": "8fe56a19: the lazy index runs below the content templates, so the curriculum's stand-ins exist from the first moment and a cold start's due queue is full"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P1 symptom of AP-21 (index.html:185 parser-order bug): cold boot on #/review, #/due, #/review/stats, or #/home sees 0 curriculum stand-ins, reviewBundles() requests only ['ink-ui'], and the mounted page never redraws when warm-up finishes. Closed by origin/fix/2026-12-AP-21.",
@@ -1065,6 +1071,12 @@
   "area": "study-core",
   "batch": 1,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "partial",
+   "on": "0c93408a",
+   "release": "kos-qol-5",
+   "how": "8fe56a19 makes a fresh Sample seed build its flashcard schedules; still open: a Sample account seeded before kos-qol-5 is never re-seeded, so it keeps no schedules"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P2, with root-cause correction: sample.js:67 does NOT need the heavy content-* bundles loaded before seeding — KOS.srs.cardsFor() only needs c.key from the stand-ins. The true root cause for fresh Sample boots is AP-21 (index.html:185), closed by origin/fix/2026-12-AP-21 (442 srs keys seeded with 0 content-* bundles loaded). Only sample.js:353's early exit on existing sampleSeeded:true profiles remains if an already-broken Sample namespace is not reset.",
@@ -1655,37 +1667,6 @@
   }
  },
  {
-  "id": "SY-34",
-  "severity": "P3",
-  "category": "bug",
-  "title": "A redraw in the middle of 'Review my Mind cards' logs the run so far and starts a new one: two ledger entries for one sitting, and the progress restarts",
-  "detail": "Mind's card page (KOS.show('mind',{page:'cards'})) with 12 due cards: rate 3 (Question · 9 left of 12, no ledger entry yet), then any redraw of the page (KOS.rerender(): the Journal-ready redraw mind.js:231 after a fresh load, or a Refresh) → the page logs a 'mind' reviews entry for the 3 (ledger +1) and draws a new run 'Question · 9 left of 9'; rate 2 more and leave → a second entry (cards 2). One sitting = 2 entries {cards:3},{cards:2}. Pay is per passed card under the daily cap, so the XP total is right, but the run's pips and 'N cards rated' restart and the ledger shows two sessions. The Daily 15 keeps its results in state.ui and does not split. Reproduced twice at ipad.",
-  "rootCause": "js/modules/mind.js:958-965 — cardsPage keeps results/logged in the render's closure and registers finishOnce with KOS.view.onDispose, which runs on every render end including a redraw (js/core/redraw.js:126-133, endRender), not only on leaving; no KOS.sessions.run record is kept, unlike the Daily 15 (mind.js:692, ui.daily).",
-  "evidence": "/Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/sync-disruption/m7.js (ipad): {c3:'Question · 9 left of 12', l3:0, cAfter:'Question · 9 left of 9', lAfter:1, lEnd:2, entries:[{cards:3},{cards:2}]}",
-  "fix": "Keep the run's results in KOS.view.memo('mind.cards') (or state.ui like the Daily 15) and log in onDispose only when {leaving: true}; or use KOS.sessions.upsert with a sid as the other runs do (invariant 167).",
-  "effort": "S",
-  "devices": [
-   "ipad"
-  ],
-  "accounts": [
-   "dense"
-  ],
-  "phase1": "mind#3 (328e6856) / T3 (29ee1108) — Mind cards outside the Daily 15",
-  "regressionOf": null,
-  "invariants": [
-   "5",
-   "167"
-  ],
-  "area": "sync-disruption",
-  "batch": 1,
-  "areaStatus": "complete",
-  "carbon": {
-   "verdict": "CONFIRMED",
-   "note": "Confirmed P3 (invariant 167): js/modules/mind.js:958-965 keeps `results` in `cardsPage`'s render closure and registers `finishOnce` via `KOS.view.onDispose`, which fires on every redraw (not only navigation away), logging a partial session and restarting the run counter.",
-   "evidence": "Verified at js/modules/mind.js:958-965 and js/core/redraw.js:126-133."
-  }
- },
- {
   "id": "SY-35",
   "severity": "P3",
   "category": "ui",
@@ -1747,6 +1728,37 @@
    "note": "Confirmed P3: js/modules/crwrite.js:28 loads the draft asynchronously from IndexedDB, mounting the textarea after `redraw.js:388` `restore(cap)` has already attempted synchronous focus restoration (`again()` only retries scroll), and `:196-197` calls `area.focus()` on the detached pre-rerender textarea.",
    "evidence": "Verified at js/modules/crwrite.js:28,195-197 and js/core/redraw.js:388-401."
   }
+ },
+ {
+  "id": "SY-34",
+  "severity": "P3",
+  "category": "bug",
+  "title": "A redraw in the middle of 'Review my Mind cards' logs the run so far and starts a new one: two ledger entries for one sitting, and the progress restarts",
+  "detail": "Mind's card page (KOS.show('mind',{page:'cards'})) with 12 due cards: rate 3 (Question · 9 left of 12, no ledger entry yet), then any redraw of the page (KOS.rerender(): the Journal-ready redraw mind.js:231 after a fresh load, or a Refresh) → the page logs a 'mind' reviews entry for the 3 (ledger +1) and draws a new run 'Question · 9 left of 9'; rate 2 more and leave → a second entry (cards 2). One sitting = 2 entries {cards:3},{cards:2}. Pay is per passed card under the daily cap, so the XP total is right, but the run's pips and 'N cards rated' restart and the ledger shows two sessions. The Daily 15 keeps its results in state.ui and does not split. Reproduced twice at ipad.",
+  "rootCause": "js/modules/mind.js:958-965 — cardsPage keeps results/logged in the render's closure and registers finishOnce with KOS.view.onDispose, which runs on every render end including a redraw (js/core/redraw.js:126-133, endRender), not only on leaving; no KOS.sessions.run record is kept, unlike the Daily 15 (mind.js:692, ui.daily).",
+  "evidence": "/Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/sync-disruption/m7.js (ipad): {c3:'Question · 9 left of 12', l3:0, cAfter:'Question · 9 left of 9', lAfter:1, lEnd:2, entries:[{cards:3},{cards:2}]}",
+  "fix": "Keep the run's results in KOS.view.memo('mind.cards') (or state.ui like the Daily 15) and log in onDispose only when {leaving: true}; or use KOS.sessions.upsert with a sid as the other runs do (invariant 167).",
+  "effort": "S",
+  "devices": [
+   "ipad"
+  ],
+  "accounts": [
+   "dense"
+  ],
+  "phase1": "mind#3 (328e6856) / T3 (29ee1108) — Mind cards outside the Daily 15",
+  "regressionOf": null,
+  "invariants": [
+   "5",
+   "167"
+  ],
+  "area": "sync-disruption",
+  "batch": 1,
+  "areaStatus": "complete",
+  "carbon": {
+   "verdict": "REJECTED",
+   "note": "Cross-batch duplicate of MI-22 [P1]: identical root cause in js/modules/mind.js:957-965. MI-22 explicitly closes SY-34."
+  },
+  "rejected": true
  },
  {
   "id": "DI-29",
@@ -5440,6 +5452,39 @@
   }
  },
  {
+  "id": "SH-47",
+  "severity": "P3",
+  "category": "ui",
+  "title": "Phone title bar on Reports is stuck empty: 'HOME' alone over the page's own 'HOME / Reports' header (iPhone, Split View, Slide Over)",
+  "detail": "At 402, 590 and 375 px, #/reports, #/reports/week and #/reports/month show the phone title bar with only the kicker 'HOME', an empty <h1 class='k-ptitle-h'>, no ▾ — then the page header repeats 'HOME' and 'Reports' below it (reports-iphone-dense.png). A sweep of all 95 routes at 402 px (titles.mjs) finds it on the three Reports routes only. Watching #main while opening Reports: the bar is built before Reports draws its h1 (the page draws after its store read), so the first title is ''; when the h1 arrives, syncTitleBar's `main.querySelector('h1')` finds the BAR'S OWN empty h1 first (it is main.firstChild), the key is unchanged and it returns early, so the title never fills. shell#5 put Reports in Home's section, which is why the bar now says 'HOME' over an empty row.",
+  "rootCause": "js/modules/mobile-shell.js:550-555 — the fallback title reads main.querySelector('h1'), which matches the title bar's own .k-ptitle-h; with no subnav destination for Home the key [view, section, '' , 0] never changes after the page's h1 arrives",
+  "evidence": "/Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/shell/reports-iphone-dense.png; titles.mjs (3 EMPTY of 95 routes at iphone); mutation log ['bar k-ptitle-h:', 'bar k-ptitle-h:,:Reports']",
+  "fix": "Read the page's h1 excluding the bar (main.querySelector('h1:not(.k-ptitle-h)')), or put NO_TITLE.reports = 1 since Reports has its own header and no section switch (Home has no subnav).",
+  "effort": "S",
+  "devices": [
+   "iphone",
+   "split",
+   "slide"
+  ],
+  "accounts": [
+   "dense"
+  ],
+  "phase1": "shell#5 (05f7de85) made the empty bar read 'HOME'",
+  "regressionOf": null,
+  "invariants": [
+   "72"
+  ],
+  "area": "shell",
+  "batch": 3,
+  "areaStatus": "complete",
+  "carbon": {
+   "verdict": "REJECTED",
+   "note": "Rejected as duplicate of HR-34: same root cause in `js/modules/mobile-shell.js:550` (`h1:not(.k-ptitle-h)` skipping `pageHeader` titles on `#/reports` and section overviews). HR-34 covers all affected routes plus the duplicate `'HOME'` kicker.",
+   "evidence": "Verified `js/modules/mobile-shell.js:549-553` matches HR-34."
+  },
+  "rejected": true
+ },
+ {
   "id": "SH-90",
   "severity": "P3",
   "category": "copy",
@@ -5471,41 +5516,8 @@
   "batch": 3,
   "areaStatus": "complete",
   "carbon": {
-   "verdict": "CONFIRMED",
-   "note": "Confirmed P3: when `state.hp === 0` (`Critical`), ticking a routine calls `KOS.sessions.log({ type: 'routine' })` (`js/core/governor.js:368-375`), which restores `+1` HP (`hp: 0 -> 1`) while `js/modules/rtkit.js:76` or the recovery toast reports `'+2 HP'` / `'1 gold'` without `'+'` (shares toast pipeline with HR-33; verify `governor.js` recovery toast wording alongside `rtkit.js:76`).",
-   "evidence": "Reproduced in Node at `state.hp = 0`: ticking one routine set `state.hp === 1` (`+1` actual HP delta) while emitting `'1 gold'` without `'+'` and mismatching the `+2 HP` recovery copy."
-  }
- },
- {
-  "id": "SH-47",
-  "severity": "P3",
-  "category": "ui",
-  "title": "Phone title bar on Reports is stuck empty: 'HOME' alone over the page's own 'HOME / Reports' header (iPhone, Split View, Slide Over)",
-  "detail": "At 402, 590 and 375 px, #/reports, #/reports/week and #/reports/month show the phone title bar with only the kicker 'HOME', an empty <h1 class='k-ptitle-h'>, no ▾ — then the page header repeats 'HOME' and 'Reports' below it (reports-iphone-dense.png). A sweep of all 95 routes at 402 px (titles.mjs) finds it on the three Reports routes only. Watching #main while opening Reports: the bar is built before Reports draws its h1 (the page draws after its store read), so the first title is ''; when the h1 arrives, syncTitleBar's `main.querySelector('h1')` finds the BAR'S OWN empty h1 first (it is main.firstChild), the key is unchanged and it returns early, so the title never fills. shell#5 put Reports in Home's section, which is why the bar now says 'HOME' over an empty row.",
-  "rootCause": "js/modules/mobile-shell.js:550-555 — the fallback title reads main.querySelector('h1'), which matches the title bar's own .k-ptitle-h; with no subnav destination for Home the key [view, section, '' , 0] never changes after the page's h1 arrives",
-  "evidence": "/Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/shell/reports-iphone-dense.png; titles.mjs (3 EMPTY of 95 routes at iphone); mutation log ['bar k-ptitle-h:', 'bar k-ptitle-h:,:Reports']",
-  "fix": "Read the page's h1 excluding the bar (main.querySelector('h1:not(.k-ptitle-h)')), or put NO_TITLE.reports = 1 since Reports has its own header and no section switch (Home has no subnav).",
-  "effort": "S",
-  "devices": [
-   "iphone",
-   "split",
-   "slide"
-  ],
-  "accounts": [
-   "dense"
-  ],
-  "phase1": "shell#5 (05f7de85) made the empty bar read 'HOME'",
-  "regressionOf": null,
-  "invariants": [
-   "72"
-  ],
-  "area": "shell",
-  "batch": 3,
-  "areaStatus": "complete",
-  "carbon": {
    "verdict": "REJECTED",
-   "note": "Rejected as duplicate of HR-34: same root cause in `js/modules/mobile-shell.js:550` (`h1:not(.k-ptitle-h)` skipping `pageHeader` titles on `#/reports` and section overviews). HR-34 covers all affected routes plus the duplicate `'HOME'` kicker.",
-   "evidence": "Verified `js/modules/mobile-shell.js:549-553` matches HR-34."
+   "note": "Duplicate of HR-33 [P2]: identical root cause in js/core/routines.js:648,659 and js/modules/rtkit.js:66-76. Fold '+' prefix and Critical-mode HP check into HR-33."
   },
   "rejected": true
  },

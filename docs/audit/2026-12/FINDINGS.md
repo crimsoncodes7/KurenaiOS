@@ -10,8 +10,8 @@ Status: **complete** = the auditor finished and re-checked its P0/P1s; **partial
 |---|---|---|---|---|---|---|---|---|---|
 | PR | Focus, Reminders, Routines, Daily Review, Calendar, Pacing | 1 | complete | 0 | 0 | 8 | 2 | 10 | 0 |
 | EX | Exams hub, Files, ink/Pencil surfaces | 1 | complete | 0 | 4 | 9 | 3 | 16 | 0 |
-| ST | Study desks, topic page, Review, Assignments, the Error Log | 1 | complete | 0 | 2 | 6 | 6 | 14 | 2 |
-| SY | Background redraws / cloud sync disrupting work | 1 | complete | 1 | 1 | 7 | 4 | 13 | 2 |
+| ST | Study desks, topic page, Review, Assignments, the Error Log | 1 | complete | 0 | 2 | 6 | 6 | 14 | 3 |
+| SY | Background redraws / cloud sync disrupting work | 1 | complete | 1 | 1 | 7 | 3 | 12 | 2 |
 | DI | Reliability and data integrity (store, merge, sync, IndexedDB, integrations) | 1 | complete | 0 | 3 | 1 | 2 | 6 | 1 |
 | AP | Architecture, maintainability, performance, loading, docs drift | 1 | complete | 0 | 1 | 2 | 3 | 6 | 1 |
 | MG | Money; Goals pages only | 2 | complete | 1 | 4 | 13 | 5 | 23 | 2 |
@@ -22,7 +22,7 @@ Status: **complete** = the auditor finished and re-checked its P0/P1s; **partial
 | CC | A-Level CS and OCR IT content quality | 3 | complete | 1 | 0 | 3 | 6 | 10 | 3 |
 | CM | A-Level Maths content quality | 3 | complete | 1 | 0 | 4 | 0 | 5 | 5 |
 | HR | Home and Reports | 3 | complete | 0 | 0 | 4 | 7 | 11 | 0 |
-| SH | App shell, navigation, search, toasts, dialogs | 3 | complete | 0 | 0 | 1 | 2 | 3 | 0 |
+| SH | App shell, navigation, search, toasts, dialogs | 3 | complete | 0 | 0 | 1 | 1 | 2 | 0 |
 | AA | Assistant, notifications, Archive (data, backups, storage, connections) | 3 | complete | 0 | 0 | 3 | 8 | 11 | 0 |
 | CL | Collection vaults, Shrine, Wishlist, Sync | 4 | complete | 0 | 1 | 0 | 6 | 7 | 0 |
 | CR | Creatives study space | 4 | complete | 0 | 0 | 4 | 3 | 7 | 0 |
@@ -36,7 +36,7 @@ Status: **complete** = the auditor finished and re-checked its P0/P1s; **partial
 | CARBON | Found by Carbon in batch 4 (omission hunt) | 4 | complete | 0 | 0 | 1 | 0 | 1 | 1 |
 | CARBON | Batch 4 pre-hunt (Carbon, before the batch's auditors) | 4 | complete | 0 | 2 | 6 | 0 | 8 | 0 |
 | CARBON | Horizontal Sweep 2 (Carbon) | S2 | complete | 0 | 3 | 3 | 0 | 6 | 1 |
-| | **All** | | | 5 | 37 | 106 | 91 | 239 | 25 |
+| | **All** | | | 5 | 37 | 106 | 89 | 237 | 26 |
 
 ## Every P0 and P1
 
@@ -45,7 +45,7 @@ Status: **complete** = the auditor finished and re-checked its P0/P1s; **partial
 - **EX-59** [P1] Ink Text tool: tapping the next table cell (or another spot) with the pen or mouse throws away what was typed in the open box — filling a table keeps only the last cell · Carbon: CONFIRMED
 - **EX-63** [P1] Once a past paper with the same bytes joins a written-on file, Files stops seeing its writing: the ✎ badge and 'Has my writing' drop it and 'Download with my writing' silently gives the original · Carbon: CONFIRMED
 - **ST-44** [P1] Error Log: the inline pill's 'Undo' beside a re-shown question permanently deletes an older entry, notes and all, with no confirm or Undo · Carbon: CONFIRMED
-- **ST-52** [P1] Cold start: the curriculum stand-ins are never installed, so the due queue is empty until the content bundles land — Review says 'Queue clear', Card stats 'No review history', Home ticks 'Clear the due flashcards' · Carbon: CONFIRMED
+- **ST-52** [P1] Cold start: the curriculum stand-ins are never installed, so the due queue is empty until the content bundles land — Review says 'Queue clear', Card stats 'No review history', Home ticks 'Clear the due flashcards' · Carbon: CONFIRMED · **FIXED** on `0c93408a` (kos-qol-5)
 - **SY-38** [P0] A pull that re-keys a colliding record while its editor is open makes Save overwrite the OTHER device's record (goals, assignments and every counter-id record edited by object) · Carbon: CONFIRMED · **FIXED** on `0c93408a` (kos-qol-5)
 - **SY-33** [P1] Mind's card reviews (#/mind cards page and the Daily 15) throw 'KOS.fsrs.recall is not a function' on every card already reviewed once: the page is half drawn and the address stays on the previous page · Carbon: CONFIRMED · **FIXED** on `0c93408a` (kos-qol-5)
 - **DI-29** [P1] A first link drops this device's Pacing row customisations (U4 hidden, order, day): pacingTouched does not see them, so the account's plan replaces it · regression of DI-03 · Carbon: RECLASSIFY
@@ -388,7 +388,7 @@ Study-core on fa4264d0: 14 findings (P0 0, P1 2, P2 5, P3 7). The Phase 1 Error 
 - **Phase 1 change:** U7/U8 Error Log (Neon user-custom)
 - **Carbon:** {"verdict": "CONFIRMED", "note": "Confirmed P1: js/core/errorlog.js:176 adopts any open entry matching dedupeKey, and the inline pill's Undo button (:195-196) calls remove(entry.id) unconditionally with no confirmation and no Undo toast, permanently deleting older user-written wrongNote/ruleNote/mistakeTypes.", "evidence": "Node repro: created entry with wrongNote/ruleNote/mistakeTypes, mounted KOS.errorLog.inlinePill with matching dedupeKey, clicked .k-el-inline-undo -> KOS.errorLog.get(id) became null with no Undo toast."}
 
-### ST-52 [P1] Cold start: the curriculum stand-ins are never installed, so the due queue is empty until the content bundles land — Review says 'Queue clear', Card stats 'No review history', Home ticks 'Clear the due flashcards'
+### ST-52 [P1] Cold start: the curriculum stand-ins are never installed, so the due queue is empty until the content bundles land — Review says 'Queue clear', Card stats 'No review history', Home ticks 'Clear the due flashcards' — FIXED in kos-qol-5
 
 - **What:** With 44 cards due (KOS.srs.dueCount() = 44 once the bundles are in), reload the app on #/review, #/review/due/all, #/review/stats or #/home and wait 9-10 s: Review shows '0 cards due · Queue clear', the review run 'Queue clear. Nothing is due', Card stats 'Cards in scope 123 · No review history in this scope', the Study rail has no due badge, and Home's Daily goal shows 'Clear the due flashcards' ticked and struck through. None of these pages redraws when the warm-up loads the bundles; only navigating away and back (or any rerender) shows the 44. Right after boot Object.keys(KOS_CONTENT) holds 52 keys (Japanese and Creatives only) — none of the 448 CS/Maths/IT/Code stand-ins of js/data/lazy-index.js — so KOS.srs.allCards()/dueCards() (built on Object.keys(KOS_CONTENT)) return nothing and KOS.lazy.needsFor('review') asks only for ['ink-ui'], never the content. Reproduced on Sample three times (#/review/due/all twice, #/review, #/review/stats, #/home). Every Home Screen relaunch of the PWA lands here. Pre-dates Phase 1 (same in f479433b).
 - **Root cause:** index.html:185 runs js/data/lazy-index.js (→ KOS.lazy.install) while the parser is still above the content templates (first content <template data-lazy> at index.html:352); js/core/lazy.js:211 install() takes `known = files()`, which querySelectorAll's only the templates parsed so far (lazy.js:62-76), so `if (!known[bundle]) return;` (lazy.js:218) skips every content row; reviewBundles (lazy.js:342-355) then finds no pend bundles to wait for (invariant 168)
@@ -397,6 +397,7 @@ Study-core on fa4264d0: 14 findings (P0 0, P1 2, P2 5, P3 7). The Phase 1 Error 
 - **Devices:** ["mac", "ipadl", "ipad", "iphone", "split", "slide"]
 - **Accounts:** ["sample"]
 - **Carbon:** {"verdict": "CONFIRMED", "note": "Confirmed P1 symptom of AP-21 (index.html:185 parser-order bug): cold boot on #/review, #/due, #/review/stats, or #/home sees 0 curriculum stand-ins, reviewBundles() requests only ['ink-ui'], and the mounted page never redraws when warm-up finishes. Closed by origin/fix/2026-12-AP-21.", "evidence": "Incremental lazy boot in Node with 5 curriculum schedules due: KOS.srs.dueCount() === 0 at boot on fa4264d0 vs exact count at boot on origin/fix/2026-12-AP-21; #/cardstats under Save-Data renders 442 scheduled / 5,092 in scope with 0 misses on fix branch."}
+- **Fixed:** {"status": "fixed", "on": "0c93408a", "release": "kos-qol-5", "how": "8fe56a19: the lazy index runs below the content templates, so the curriculum's stand-ins exist from the first moment and a cold start's due queue is full"}
 
 ### ST-45 [P2] Auto-log quiz misses re-creates entries on every redraw: Undo does not stick and a resolved miss comes back as a new open duplicate
 
@@ -443,7 +444,7 @@ Study-core on fa4264d0: 14 findings (P0 0, P1 2, P2 5, P3 7). The Phase 1 Error 
 - **Phase 1 change:** 1A bk:study-core#1 (review counts from the review log)
 - **Carbon:** {"verdict": "CONFIRMED", "note": "Confirmed P2: js/core/reviewlog.js:99 defines `isCard(r)` as `!/^(code|ja|mind):/.test(String(r.key))`, letting `q:`, `e:`, and `x:` question/redo schedule rows through into js/modules/due.js:268's 'Today so far · Reviewed' and 'Accuracy' figures.", "evidence": "Verified at js/core/reviewlog.js:99 and js/modules/due.js:265-271."}
 
-### ST-51 [P2] The Sample account is built with no flashcard schedules: Due today, Card stats and every desk's Cards strip read empty (0 / 1,894)
+### ST-51 [P2] The Sample account is built with no flashcard schedules: Due today, Card stats and every desk's Cards strip read empty (0 / 1,894) — PARTIAL in kos-qol-5
 
 - **What:** Since 1A the sample builder is its own lazy bundle and runs as soon as it arrives, before the curriculum bundles: KOS.srs.cardsFor() returns no cards then, so the ~40 studied topics' card records (sample.js:66-73) are never written. Rebuilt from scratch on slot 3 (sample localStorage + every -sample IndexedDB deleted, switched back to Sample): sampleSeeded true, 283 sessions (72 flashcard sessions claiming 1,468 cards), but state.srs has 0 keys, while KOS.srs.cardsFor('compsci','4.1.1.1') returns 15 a few seconds later. Result on Sample: Due today '0 cards due', Card stats 'No review history in this scope', the CS desk's Review strip '0 due · — recall · 0 / 1894', topic inspectors 'Cards scheduled 0 / 17' on topics marked studied — the demo account the audits judge 'full' cannot show a review queue.
 - **Root cause:** js/main.js:347-352 lazy.need('sample') then KOS.sample.ensure() with no wait for the content bundles; js/core/sample.js:67 KOS.srs.cardsFor(...) reads the not-yet-loaded curriculum (invariant 168: anything computed or saved must not miss). Introduced by 0c281eb7 (1A, 'the sample account leaves boot').
@@ -453,6 +454,7 @@ Study-core on fa4264d0: 14 findings (P0 0, P1 2, P2 5, P3 7). The Phase 1 Error 
 - **Accounts:** ["sample"]
 - **Phase 1 change:** 1A (0c281eb7) sample.js as a lazy bundle
 - **Carbon:** {"verdict": "CONFIRMED", "note": "Confirmed P2, with root-cause correction: sample.js:67 does NOT need the heavy content-* bundles loaded before seeding — KOS.srs.cardsFor() only needs c.key from the stand-ins. The true root cause for fresh Sample boots is AP-21 (index.html:185), closed by origin/fix/2026-12-AP-21 (442 srs keys seeded with 0 content-* bundles loaded). Only sample.js:353's early exit on existing sampleSeeded:true profiles remains if an already-broken Sample namespace is not reset.", "evidence": "Incremental lazy boot with kurenai-os-data-mode='sample': state.srs keys = 0 on fa4264d0 vs 442 on origin/fix/2026-12-AP-21 with lazy.loaded containing js/core/sample.js and zero content-* bundles."}
+- **Fixed:** {"status": "partial", "on": "0c93408a", "release": "kos-qol-5", "how": "8fe56a19 makes a fresh Sample seed build its flashcard schedules; still open: a Sample account seeded before kos-qol-5 is never re-seeded, so it keeps no schedules"}
 
 ### ST-56 [P2] Due today › Questions back: after answering, the primary button reads 'See your score →' and does nothing; the working 'Next question →' sits below it (audited P3, Carbon RECLASSIFY) — FIXED in kos-qol-6
 
@@ -651,17 +653,6 @@ Background changes mostly land well now: pulls and other tabs name their keys, t
 - **Phase 1 change:** U4 (25a1b650) — the 2-step Shift preview
 - **Carbon:** {"verdict": "CONFIRMED", "note": "Confirmed P3: js/modules/pacing.js:779 (`pace.shift-go`) calls `KOS.pacing.shiftPlan(n, shiftOpts())`, recomputing `shiftPreview` against live `state.pacing` rather than shifting the exact row IDs shown in Step 2's preview or refreshing Step 2 when `pacing` changes during the open dialog.", "evidence": "Verified at js/modules/pacing.js:183-188,777-784."}
 
-### SY-34 [P3] A redraw in the middle of 'Review my Mind cards' logs the run so far and starts a new one: two ledger entries for one sitting, and the progress restarts
-
-- **What:** Mind's card page (KOS.show('mind',{page:'cards'})) with 12 due cards: rate 3 (Question · 9 left of 12, no ledger entry yet), then any redraw of the page (KOS.rerender(): the Journal-ready redraw mind.js:231 after a fresh load, or a Refresh) → the page logs a 'mind' reviews entry for the 3 (ledger +1) and draws a new run 'Question · 9 left of 9'; rate 2 more and leave → a second entry (cards 2). One sitting = 2 entries {cards:3},{cards:2}. Pay is per passed card under the daily cap, so the XP total is right, but the run's pips and 'N cards rated' restart and the ledger shows two sessions. The Daily 15 keeps its results in state.ui and does not split. Reproduced twice at ipad.
-- **Root cause:** js/modules/mind.js:958-965 — cardsPage keeps results/logged in the render's closure and registers finishOnce with KOS.view.onDispose, which runs on every render end including a redraw (js/core/redraw.js:126-133, endRender), not only on leaving; no KOS.sessions.run record is kept, unlike the Daily 15 (mind.js:692, ui.daily).
-- **Evidence:** /Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/sync-disruption/m7.js (ipad): {c3:'Question · 9 left of 12', l3:0, cAfter:'Question · 9 left of 9', lAfter:1, lEnd:2, entries:[{cards:3},{cards:2}]}
-- **Fix:** Keep the run's results in KOS.view.memo('mind.cards') (or state.ui like the Daily 15) and log in onDispose only when {leaving: true}; or use KOS.sessions.upsert with a sid as the other runs do (invariant 167).
-- **Devices:** ["ipad"]
-- **Accounts:** ["dense"]
-- **Phase 1 change:** mind#3 (328e6856) / T3 (29ee1108) — Mind cards outside the Daily 15
-- **Carbon:** {"verdict": "CONFIRMED", "note": "Confirmed P3 (invariant 167): js/modules/mind.js:958-965 keeps `results` in `cardsPage`'s render closure and registers `finishOnce` via `KOS.view.onDispose`, which fires on every redraw (not only navigation away), logging a partial session and restarting the run counter.", "evidence": "Verified at js/modules/mind.js:958-965 and js/core/redraw.js:126-133."}
-
 ### SY-35 [P3] A redraw of a Japanese session renumbers it ('4 / 10' becomes '1 / 7') and says 'Picked up · 3 answered', as if the reader had left
 
 - **What:** #/japanese/session/learn-H2: answer three (4 / 10, せ on screen), then a redraw (the chip's Refresh, KOS.changes.apply). The same question comes back with the typed answer kept (SY-09 is fixed: nothing is lost, one ledger entry), but the counter restarts at '1 / 7' and a 'Picked up · 3 answered' chip appears. Invariant 167: a redraw of the page says nothing; the counter should keep counting the session. Reproduced at ipad and split (j6.js).
@@ -681,6 +672,17 @@ Background changes mostly land well now: pulls and other tabs name their keys, t
 - **Devices:** ["ipad", "mac"]
 - **Accounts:** ["dense"]
 - **Carbon:** {"verdict": "CONFIRMED", "note": "Confirmed P3: js/modules/crwrite.js:28 loads the draft asynchronously from IndexedDB, mounting the textarea after `redraw.js:388` `restore(cap)` has already attempted synchronous focus restoration (`again()` only retries scroll), and `:196-197` calls `area.focus()` on the detached pre-rerender textarea.", "evidence": "Verified at js/modules/crwrite.js:28,195-197 and js/core/redraw.js:388-401."}
+
+### SY-34 [P3] A redraw in the middle of 'Review my Mind cards' logs the run so far and starts a new one: two ledger entries for one sitting, and the progress restarts — REJECTED by Carbon
+
+- **What:** Mind's card page (KOS.show('mind',{page:'cards'})) with 12 due cards: rate 3 (Question · 9 left of 12, no ledger entry yet), then any redraw of the page (KOS.rerender(): the Journal-ready redraw mind.js:231 after a fresh load, or a Refresh) → the page logs a 'mind' reviews entry for the 3 (ledger +1) and draws a new run 'Question · 9 left of 9'; rate 2 more and leave → a second entry (cards 2). One sitting = 2 entries {cards:3},{cards:2}. Pay is per passed card under the daily cap, so the XP total is right, but the run's pips and 'N cards rated' restart and the ledger shows two sessions. The Daily 15 keeps its results in state.ui and does not split. Reproduced twice at ipad.
+- **Root cause:** js/modules/mind.js:958-965 — cardsPage keeps results/logged in the render's closure and registers finishOnce with KOS.view.onDispose, which runs on every render end including a redraw (js/core/redraw.js:126-133, endRender), not only on leaving; no KOS.sessions.run record is kept, unlike the Daily 15 (mind.js:692, ui.daily).
+- **Evidence:** /Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/sync-disruption/m7.js (ipad): {c3:'Question · 9 left of 12', l3:0, cAfter:'Question · 9 left of 9', lAfter:1, lEnd:2, entries:[{cards:3},{cards:2}]}
+- **Fix:** Keep the run's results in KOS.view.memo('mind.cards') (or state.ui like the Daily 15) and log in onDispose only when {leaving: true}; or use KOS.sessions.upsert with a sid as the other runs do (invariant 167).
+- **Devices:** ["ipad"]
+- **Accounts:** ["dense"]
+- **Phase 1 change:** mind#3 (328e6856) / T3 (29ee1108) — Mind cards outside the Daily 15
+- **Carbon:** {"verdict": "REJECTED", "note": "Cross-batch duplicate of MI-22 [P1]: identical root cause in js/modules/mind.js:957-965. MI-22 explicitly closes SY-34."}
 
 ## DI · Reliability and data integrity (store, merge, sync, IndexedDB, integrations) (complete)
 
@@ -1916,16 +1918,6 @@ No P0, no P1 of the shell's own: 1 P2, 2 P3. The Carbon pre-hunt items in this a
 - **Phase 1 change:** shell#4 (0328f21c)
 - **Carbon:** {"verdict": "CONFIRMED", "note": "Confirmed P3: `KOS.desk.openShortcuts` (`js/modules/desk.js:39-57`) renders a static 4-group table that omits global `⌘Z` / `Ctrl+Z` (`Undo`, `js/main.js:518-524`) and `⌘[` / `⌘]` (`Back` / `Forward`, `js/main.js:528-529`).", "evidence": "Verified `js/modules/desk.js:39-57` against `js/main.js:518-535`."}
 
-### SH-90 [P3] In Critical mode a habit or routine tick toasts '+2 HP' while the Governor restores 1 (and the gold reads '1 gold' with no +): the toast quotes the face-value award, not what was paid
-
-- **What:** Copy account (the user's real data, HP 0, Critical since the copy went idle), #/home at mac, reproduced twice: tick the first habit on Home's Routines card. The toast reads '<habit> kept · +5 XP · 1 gold · +2 HP'; the Governor's HP goes 0 → 1 and the ledger entry the tick logs records award {xp 5, gold 1, hp 1}. Undo takes back exactly 1 (HP back to 0), so the books are right and only the words are wrong. Whenever HP is Critical (below 30) every routine/habit tick over-states its HP by up to double — and Critical is exactly when the Recovery checklist sends the user to tick things. The same toast drops the '+' on gold ('1 gold' beside '+5 XP' and '+2 HP'). A reminder tick on the same card toasts '+5 XP · +1 gold' and is silent about the +1 HP it restored.
-- **Root cause:** js/modules/rtkit.js:66 rewardText(a) formats the award js/core/routines.js:648/:659 return — KOS.governor.routineAward(m), the face value (governor.js:141: hp 2 for a one-step habit) — while governor.js:76-79 restoreHp halves HP in Critical and governor.js:409-411 records the HP actually restored in the entry's award.hp. rtkit.js:66 also writes ' · ' + a.gold + ' gold' without the '+'.
-- **Evidence:** /Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/copy/b3/hp.js (the probe: hpBefore 0, hpAfter 1, toast '+2 HP', entry award.hp 1, Undo back to 0), /Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/copy/b3/undo.js; js/modules/rtkit.js:66, js/core/governor.js:76-79, :409-411
-- **Fix:** Have routines' pay return the paid entry's recorded award (lastPaid.award, which holds the restored hp) and format that in rewardText, or keep the face value and add 'halved while Critical' as the Focus preview does; add the '+' before gold.
-- **Devices:** ["mac", "ipadl", "ipad", "iphone", "split", "slide"]
-- **Accounts:** ["copy"]
-- **Carbon:** {"verdict": "CONFIRMED", "note": "Confirmed P3: when `state.hp === 0` (`Critical`), ticking a routine calls `KOS.sessions.log({ type: 'routine' })` (`js/core/governor.js:368-375`), which restores `+1` HP (`hp: 0 -> 1`) while `js/modules/rtkit.js:76` or the recovery toast reports `'+2 HP'` / `'1 gold'` without `'+'` (shares toast pipeline with HR-33; verify `governor.js` recovery toast wording alongside `rtkit.js:76`).", "evidence": "Reproduced in Node at `state.hp = 0`: ticking one routine set `state.hp === 1` (`+1` actual HP delta) while emitting `'1 gold'` without `'+'` and mismatching the `+2 HP` recovery copy."}
-
 ### SH-47 [P3] Phone title bar on Reports is stuck empty: 'HOME' alone over the page's own 'HOME / Reports' header (iPhone, Split View, Slide Over) — REJECTED by Carbon
 
 - **What:** At 402, 590 and 375 px, #/reports, #/reports/week and #/reports/month show the phone title bar with only the kicker 'HOME', an empty <h1 class='k-ptitle-h'>, no ▾ — then the page header repeats 'HOME' and 'Reports' below it (reports-iphone-dense.png). A sweep of all 95 routes at 402 px (titles.mjs) finds it on the three Reports routes only. Watching #main while opening Reports: the bar is built before Reports draws its h1 (the page draws after its store read), so the first title is ''; when the h1 arrives, syncTitleBar's `main.querySelector('h1')` finds the BAR'S OWN empty h1 first (it is main.firstChild), the key is unchanged and it returns early, so the title never fills. shell#5 put Reports in Home's section, which is why the bar now says 'HOME' over an empty row.
@@ -1936,6 +1928,16 @@ No P0, no P1 of the shell's own: 1 P2, 2 P3. The Carbon pre-hunt items in this a
 - **Accounts:** ["dense"]
 - **Phase 1 change:** shell#5 (05f7de85) made the empty bar read 'HOME'
 - **Carbon:** {"verdict": "REJECTED", "note": "Rejected as duplicate of HR-34: same root cause in `js/modules/mobile-shell.js:550` (`h1:not(.k-ptitle-h)` skipping `pageHeader` titles on `#/reports` and section overviews). HR-34 covers all affected routes plus the duplicate `'HOME'` kicker.", "evidence": "Verified `js/modules/mobile-shell.js:549-553` matches HR-34."}
+
+### SH-90 [P3] In Critical mode a habit or routine tick toasts '+2 HP' while the Governor restores 1 (and the gold reads '1 gold' with no +): the toast quotes the face-value award, not what was paid — REJECTED by Carbon
+
+- **What:** Copy account (the user's real data, HP 0, Critical since the copy went idle), #/home at mac, reproduced twice: tick the first habit on Home's Routines card. The toast reads '<habit> kept · +5 XP · 1 gold · +2 HP'; the Governor's HP goes 0 → 1 and the ledger entry the tick logs records award {xp 5, gold 1, hp 1}. Undo takes back exactly 1 (HP back to 0), so the books are right and only the words are wrong. Whenever HP is Critical (below 30) every routine/habit tick over-states its HP by up to double — and Critical is exactly when the Recovery checklist sends the user to tick things. The same toast drops the '+' on gold ('1 gold' beside '+5 XP' and '+2 HP'). A reminder tick on the same card toasts '+5 XP · +1 gold' and is silent about the +1 HP it restored.
+- **Root cause:** js/modules/rtkit.js:66 rewardText(a) formats the award js/core/routines.js:648/:659 return — KOS.governor.routineAward(m), the face value (governor.js:141: hp 2 for a one-step habit) — while governor.js:76-79 restoreHp halves HP in Critical and governor.js:409-411 records the HP actually restored in the entry's award.hp. rtkit.js:66 also writes ' · ' + a.gold + ' gold' without the '+'.
+- **Evidence:** /Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/copy/b3/hp.js (the probe: hpBefore 0, hpAfter 1, toast '+2 HP', entry award.hp 1, Undo back to 0), /Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/copy/b3/undo.js; js/modules/rtkit.js:66, js/core/governor.js:76-79, :409-411
+- **Fix:** Have routines' pay return the paid entry's recorded award (lastPaid.award, which holds the restored hp) and format that in rewardText, or keep the face value and add 'halved while Critical' as the Focus preview does; add the '+' before gold.
+- **Devices:** ["mac", "ipadl", "ipad", "iphone", "split", "slide"]
+- **Accounts:** ["copy"]
+- **Carbon:** {"verdict": "REJECTED", "note": "Duplicate of HR-33 [P2]: identical root cause in js/core/routines.js:648,659 and js/modules/rtkit.js:66-76. Fold '+' prefix and Critical-mode HP check into HR-33."}
 
 ## AA · Assistant, notifications, Archive (data, backups, storage, connections) (complete)
 
