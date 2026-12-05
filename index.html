@@ -140,8 +140,9 @@
 </div>
 
 <!-- the toast is the VISIBLE notice only; KOS.a11y owns the spoken copy
-     (Phase F), so this node must not be a second live region -->
-<div id="toast" data-ui="shell.toast" aria-hidden="true"></div>
+     (Phase F), so this node must not be a second live region (no aria-live);
+     left exposed so touch screen readers can focus Undo buttons (AX-47) -->
+<div id="toast" data-ui="shell.toast"></div>
 
 <!-- data (generated from the official specification PDFs) -->
 <!-- Loading on first use (W2, AP-01): the scripts inside a template

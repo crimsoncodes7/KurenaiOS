@@ -104,10 +104,14 @@
     function onKey(e) {
       if (!box.isConnected) { document.removeEventListener("keydown", onKey); return; }
       if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (document.querySelector("[data-ui~='ui.dialog-overlay'], [aria-modal='true']")) return;
       var t = e.target; if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName || ""))) return;
+      var inter = t && t.closest ? t.closest("button, a[href], [role='button'], [role='tab'], [role='menuitem'], summary") : null;
+      if (inter && !box.contains(inter)) return;
       if (firstOpen() < 0 && lastAns == null) return;
       if (lastAns != null && lastAns >= 0) {
-        if (e.key === "Enter" || e.key === "ArrowRight") { e.preventDefault(); next(); }
+        if (e.key === "ArrowRight") { e.preventDefault(); next(); }
+        else if (e.key === "Enter" && !inter) { e.preventDefault(); next(); }
         return;
       }
       var it = items[cur];
@@ -116,7 +120,8 @@
       if (idx < 0) idx = "abcd".indexOf(String(e.key || "").toLowerCase());
       if (idx >= 0 && idx < it.options.length) { e.preventDefault(); pick(idx); }
     }
-    document.addEventListener("keydown", onKey);
+    if (KOS.view && KOS.view.listen) KOS.view.listen(box, document, "keydown", onKey);
+    else document.addEventListener("keydown", onKey);
     function draw(answer) {
       lastAns = answer != null ? answer : null;
       box.innerHTML = "";
