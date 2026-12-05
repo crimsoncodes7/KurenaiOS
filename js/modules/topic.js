@@ -797,7 +797,18 @@
         if (content && content.exam && content.exam.length) {
           var eHolder = el("div", { class: "k-topic-engine" });
           panel.appendChild(eHolder);
-          KOS.quiz.mountExam(eHolder, sid, ref, content.exam, { runKey: "exam:" + sid + ":" + ref, onLog: KOS.view.redrawIfStill() });
+          KOS.quiz.mountExam(eHolder, sid, ref, content.exam, { runKey: "exam:" + sid + ":" + ref, onLog: function () {
+            /* CARBON-4-1: the inspector's two counts move in place; a whole
+               redraw would close the mark scheme under the reader */
+            var t = topicStats(sid, ref);
+            [["topic.insp-exam", t.examLogged, String(t.examLogged)],
+             ["topic.insp-sessions", t.sessions, t.sessions + (t.minutes ? " · " + t.minutes + " min" : "")]].forEach(function (r) {
+              var row = main.querySelector("[data-ui~='" + r[0] + "']"), v = row && row.querySelector("strong");
+              if (!v) return;
+              v.textContent = r[1] ? r[2] : "—";
+              if (r[1]) row.removeAttribute("data-state"); else row.setAttribute("data-state", "na");
+            });
+          } });
         } else {
           panel.appendChild(KOS.ui.emptyState({
             compact: true, mark: "試", title: "No exam questions on this topic yet",
@@ -919,6 +930,7 @@
         el("span", { text: k }), el("strong", { text: empty ? "—" : v })]);
     }
     function count(k, n) { return li(k, String(n), !n); }
+    function hook(node, ui) { node.setAttribute("data-ui", ui); return node; }
     function sec(title, items) {
       return el("section", { class: "k-insp-sec", "aria-label": title }, [
         el("h2", { class: "k-kicker", text: title }),
@@ -944,7 +956,7 @@
           onclick: function () { tabAsk = { key: sid + ":" + ref, tab: "quiz", view: "history" }; KOS.show("ref", { subject: sid, ref: ref }); } }, [el("strong", { text: pctText(qzBest) }), " →"])])
         : li("Quiz best", qzBest != null ? pctText(qzBest) : "", qzBest == null),
       count("Quiz attempts", qz ? qz.attempts || 0 : 0),
-      count("Exam questions logged", t.examLogged),
+      hook(count("Exam questions logged", t.examLogged), "topic.insp-exam"),
       inkRow(sid, ref)
     ].filter(Boolean)));
     var nextTxt = t.due ? t.due + " due now" : t.next ? t.next : t.reviewed ? "all scheduled" : "";
@@ -952,7 +964,7 @@
       li("Review queue", nextTxt, !nextTxt),
       li("Cards scheduled", ratioText(t.reviewed, t.cards), !t.cards),
       t.memory.held ? count("Held for an exam", t.memory.held) : null,
-      li("Sessions here", t.sessions + (t.minutes ? " · " + t.minutes + " min" : ""), !t.sessions)
+      hook(li("Sessions here", t.sessions + (t.minutes ? " · " + t.minutes + " min" : ""), !t.sessions), "topic.insp-sessions")
     ].filter(Boolean)));
     /* frame 23a: the quick note — always open, no Save. What is typed is
        a draft for this device (KOS.edits.setDraft); leaving the topic files

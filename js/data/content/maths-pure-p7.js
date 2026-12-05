@@ -119,14 +119,13 @@ C["maths:7.1"] = {
     { callout: { t: "mnemonic", h: "\"Con-cave: caves in\"", body: "Concave ($f'' < 0$) curves like the roof of a cave; convex ($f'' > 0$) like a cup holding water." } }
   ],
   flashcards: [
-    ["Definition of $f'(x)$?", "$\\lim_{h \\to 0}\\frac{f(x+h) - f(x)}{h}$."],
-    ["Prove $\\frac{d}{dx}x^2 = 2x$ from first principles.", "$\\frac{(x+h)^2 - x^2}{h} = 2x + h \\to 2x$ as $h \\to 0$."],
-    ["Key step in proving $\\frac{d}{dx}\\sin x = \\cos x$?", "Expand $\\sin(x+h)$, then group as $\\sin x\\frac{\\cos h - 1}{h} + \\cos x\\frac{\\sin h}{h}$ and use the two limits."],
-    ["What does $f''(x) > 0$ tell you?", "The gradient is increasing — the curve is convex."],
-    ["Condition for a point of inflection?", "$f''$ changes sign there ($f'' = 0$ alone is not enough)."],
-    ["$f'(a) = 0$ and $f''(a) = 0$: what next?", "Inconclusive — check the sign of $f'$ on either side."],
-    ["$f = x^3 + 2x^2 - 8x + 5$: where concave?", "$f'' = 6x + 4 < 0$: $x < -\\frac23$."],
-    ["Chord gradient $2 + h$ and tangent gradient 2 — relationship?", "The chord gradient tends to the tangent gradient as $h \\to 0$."]
+    ["Definition of $f'(x)$?", "$\\lim_{h \\to 0}\\frac{f(x+h) - f(x)}{h}$.", 0],
+    ["Key step in proving $\\frac{d}{dx}\\sin x = \\cos x$?", "Expand $\\sin(x+h)$, then group as $\\sin x\\frac{\\cos h - 1}{h} + \\cos x\\frac{\\sin h}{h}$ and use the two limits.", 2],
+    ["What does $f''(x) > 0$ tell you?", "The gradient is increasing — the curve is convex.", 3],
+    ["Condition for a point of inflection?", "$f''$ changes sign there ($f'' = 0$ alone is not enough).", 4],
+    ["$f'(a) = 0$ and $f''(a) = 0$: what next?", "Inconclusive — check the sign of $f'$ on either side.", 5],
+    ["$f = x^3 + 2x^2 - 8x + 5$: where concave?", "$f'' = 6x + 4 < 0$: $x < -\\frac23$.", 6],
+    ["Chord gradient $2 + h$ and tangent gradient 2 — relationship?", "The chord gradient tends to the tangent gradient as $h \\to 0$.", 7]
   ],
   quiz: [
     { q: "$\\frac{(x+h)^2 - x^2}{h}$ simplifies to", opts: ["$2x + h$", "$2x$", "$x + h$", "$2xh$"], ans: 0, why: "Expand and divide by $h$." },
@@ -404,7 +403,7 @@ C["maths:7.3"] = {
     { callout: { t: "mnemonic", h: "\"Constraint, express, eliminate, differentiate, justify, evaluate\"", body: "The six steps of every optimisation question. Say them before you start writing." } }
   ],
   flashcards: [
-    ["Gradient of the normal at a point where $f'(a) = 2$?", "$-\\frac12$."],
+    ["Gradient of the normal at a point where $f'(a) = 2$?", "$-\\frac12$.", 0],
     ["Nature test when $f''(a) = 0$?", "Check the sign of $f'$ on either side of $a$.", 2],
     ["$y = 2x^3 - 2x^2 - 2x + 8$ increasing where?", "$6x^2 - 4x - 2 > 0$: $x < -\\frac13$ or $x > 1$.", 3],
     ["Tank: $\\pi r^2 h + \\frac23\\pi r^3 = 6$; surface area in $r$?", "$S = \\frac{12}{r} + \\frac53\\pi r^2$.", 4],
@@ -521,15 +520,15 @@ C["maths:7.4"] = {
     { callout: { t: "mnemonic", h: "\"Outside, keep the inside, times inside's derivative\"", body: "The chain rule as three movements: $\\frac{d}{dx}(\\ldots)^n = n(\\ldots)^{n-1} \\times (\\ldots)'$." } }
   ],
   flashcards: [
-    ["State the product rule.", "$(uv)' = u'v + uv'$."],
-    ["State the quotient rule.", "$\\left(\\frac uv\\right)' = \\frac{u'v - uv'}{v^2}$ (in the booklet)."],
-    ["State the chain rule.", "$\\frac{dy}{dx} = \\frac{dy}{du}\\cdot\\frac{du}{dx}$: outside derivative × inside derivative."],
-    ["$\\frac{d}{dx}(\\cos^2 x) = $?", "$-2\\cos x\\sin x = -\\sin 2x$."],
-    ["$\\frac{d}{dx}\\left(\\frac{5x^2 + 10x}{(x+1)^2}\\right) = $?", "$\\frac{10}{(x+1)^3}$."],
-    ["$f = \\frac{2x - 3}{x^2 + 4}$: numerator of $f'$?", "$-2x^2 + 6x + 8$."],
-    ["$\\frac{d}{dx}(\\sec x)$, $(\\text{cosec}\\,x)$, $(\\cot x)$?", "$\\sec x\\tan x$; $-\\text{cosec}\\,x\\cot x$; $-\\text{cosec}^2 x$."],
-    ["What formula links connected rates of change?", "$\\frac{dV}{dt} = \\frac{dV}{dr}\\cdot\\frac{dr}{dt}$."],
-    ["$x = \\sin y$: $\\frac{dy}{dx}$?", "$\\frac{1}{\\cos y} = \\frac{1}{\\sqrt{1 - x^2}}$."],
+    ["State the product rule.", "$(uv)' = u'v + uv'$.", 0],
+    ["State the quotient rule.", "$\\left(\\frac uv\\right)' = \\frac{u'v - uv'}{v^2}$ (in the booklet).", 1],
+    ["State the chain rule.", "$\\frac{dy}{dx} = \\frac{dy}{du}\\cdot\\frac{du}{dx}$: outside derivative × inside derivative.", 2],
+    ["$\\frac{d}{dx}(\\cos^2 x) = $?", "$-2\\cos x\\sin x = -\\sin 2x$.", 3],
+    ["$\\frac{d}{dx}\\left(\\frac{5x^2 + 10x}{(x+1)^2}\\right) = $?", "$\\frac{10}{(x+1)^3}$.", 4],
+    ["$f = \\frac{2x - 3}{x^2 + 4}$: numerator of $f'$?", "$-2x^2 + 6x + 8$.", 5],
+    ["$\\frac{d}{dx}(\\sec x)$, $(\\text{cosec}\\,x)$, $(\\cot x)$?", "$\\sec x\\tan x$; $-\\text{cosec}\\,x\\cot x$; $-\\text{cosec}^2 x$.", 6],
+    ["What formula links connected rates of change?", "$\\frac{dV}{dt} = \\frac{dV}{dr}\\cdot\\frac{dr}{dt}$.", 7],
+    ["$x = \\sin y$: $\\frac{dy}{dx}$?", "$\\frac{1}{\\cos y} = \\frac{1}{\\sqrt{1 - x^2}}$.", 8],
     ["$\\frac{x - 4}{2 + \\sqrt x}$ simplifies to…", "$\\sqrt x - 2$ (difference of two squares) — derivative $\\frac{1}{2\\sqrt x}$.", 10]
   ],
   quiz: [
@@ -624,12 +623,10 @@ C["maths:7.5"] = {
     { callout: { t: "mnemonic", h: "\"Every $y$ term earns a $\\frac{dy}{dx}$\"", body: "Differentiate as normal, then tag each $y$-derivative with $\\frac{dy}{dx}$; collect, factorise, divide." } }
   ],
   flashcards: [
-    ["$\\frac{d}{dx}(y^2)$ and $\\frac{d}{dx}(xy)$?", "$2y\\frac{dy}{dx}$; $y + x\\frac{dy}{dx}$."],
+    ["$\\frac{d}{dx}(y^2)$ and $\\frac{d}{dx}(xy)$?", "$2y\\frac{dy}{dx}$; $y + x\\frac{dy}{dx}$.", 0],
     ["Furthest west point on an implicit curve: condition?", "$\\frac{dx}{dy} = 0$ — the denominator of $\\frac{dy}{dx}$ is zero.", 2],
     ["For a parametric curve, what is the condition for a horizontal tangent?", "Numerator of $\\frac{dy}{dx}$ is zero (and denominator non-zero).", 3],
-    ["Turning point of $y = x^x$?", "$\\ln y = x\\ln x$; $y' = x^x(1 + \\ln x) = 0$; $x = e^{-1}$.", 4],
-    ["$\\frac{d}{dx}(x^2\\tan y)$?", "$2x\\tan y + x^2\\sec^2 y\\frac{dy}{dx}$.", 5],
-    ["Prove a normal meets the curve only at $P$: method?", "Substitute the line, factor out the known root, show the remaining factor has no real roots.", 6],
+    ["$\\frac{d}{dx}(x^2\\tan y)$?", "$2x\\tan y + x^2\\sec^2 y\\frac{dy}{dx}$.", 5]
   ],
   quiz: [
     { q: "$\\frac{d}{dx}(3y^2) =$", opts: ["$6y\\frac{dy}{dx}$", "$6y$", "$3y\\frac{dy}{dx}$", "$6\\frac{dy}{dx}$"], ans: 0, why: "Chain rule: $\\frac{d}{dy}(3y^2) \\times \\frac{dy}{dx} = 6y\\frac{dy}{dx}$." },

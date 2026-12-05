@@ -243,25 +243,27 @@
     Object.keys(M).forEach(function (topic) {
       var e = C[topic];
       if (!e || !Array.isArray(e.flashcards) || e._moved) return;
-      var want = {}, add = [];
+      var want = {}, add = [], has = {};
       M[topic].forEach(function (i) { want[i] = true; });
+      (e.exam || []).forEach(function (x) { if (x && x.qk) has[x.qk] = true; });
       var kept = [];
       e.flashcards.forEach(function (c, i) {
         var pos = c[2] == null ? i : c[2];
         if (want[pos] && typeof pos === "number") {
-          var a = String(c[1]), proof = /^\s*Prove\b/i.test(String(c[0]));
-          add.push({ q: String(c[0]), marks: proof ? 3 : 2, qk: "c" + pos, moved: topic + ":" + pos,
-            ms: proof
-              ? ["M1 A correct first step", "M1 The argument carried through", "A1 A complete, correct conclusion", "**Answer:** " + a]
-              : ["M1 A correct method", "A1 The correct answer", "**Answer:** " + a] });
+          if (!has["c" + pos]) {
+            var a = String(c[1]), proof = /^\s*Prove\b/i.test(String(c[0]));
+            add.push({ q: String(c[0]), marks: proof ? 3 : 2, qk: "c" + pos, moved: topic + ":" + pos,
+              ms: proof
+                ? ["M1 A correct first step", "M1 The argument carried through", "A1 A complete, correct conclusion", "**Answer:** " + a]
+                : ["M1 A correct method", "A1 The correct answer", "**Answer:** " + a] });
+          }
           return;
         }
         kept.push(c[2] == null ? [c[0], c[1], i] : c);
       });
-      if (!add.length) return;
       e.flashcards = kept;
       e._moved = add.length;
-      KOS.content.extend(topic, { exam: add });
+      if (add.length) KOS.content.extend(topic, { exam: add });
     });
   }
   /* boot: a moved card's schedule goes to its question, once */

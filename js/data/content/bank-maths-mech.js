@@ -60,7 +60,6 @@ X("maths:M7.1", {
     { callout: { t: "warn", h: "Bearings from vectors", body: "$\\mathbf v = 4\\mathbf i - 3\\mathbf j$ points east-and-south: bearing $= 90° + \\arctan\\tfrac34 = 126.9°$. Sketch the vector before reaching for arctan." } }
   ],
   flashcards: [
-    ["$\\mathbf r_0 = 2\\mathbf i + \\mathbf j$, $\\mathbf a = \\mathbf i - 2\\mathbf j$, $\\mathbf r(3) = 14\\mathbf i - 11\\mathbf j$. Find $\\mathbf u$.", "$3\\mathbf u = 14\\mathbf i - 11\\mathbf j - (2\\mathbf i + \\mathbf j) - 4.5(\\mathbf i - 2\\mathbf j) = 7.5\\mathbf i - 3\\mathbf j$; $\\mathbf u = 2.5\\mathbf i - \\mathbf j$.", 13],
     ["Bearing of the velocity $4\\mathbf i - 3\\mathbf j$?", "$126.9°$ (east then south).", 14],
     ["A stone thrown up at 14.7 m/s returns to the hand after 3 s. Displacement and distance?", "Displacement 0; distance $2 \\times 11.025 = 22.05$ m.", 15],
     ["Distance of the particle from $O$ when $\\mathbf r = 6\\mathbf i - 8\\mathbf j$?", "10 m.", 17]
@@ -107,7 +106,6 @@ X("maths:M7.2", {
     { callout: { t: "warn", h: "Label the sketch", body: "Axes ($v$ m/s, $t$ s), the value $V$ on the $v$-axis, and each time on the $t$-axis. An unlabelled sketch scores at most the shape mark." } }
   ],
   flashcards: [
-    ["Train: accelerates from rest for 60 s to $V$, constant for 500 s, decelerates to rest in 140 s; total 12 km. Find $V$.", "$\\tfrac12(700 + 500)V = 12000 \\Rightarrow 600V = 12000$, $V = 20$ m/s.", 13],
     ["Car: accelerates at 2 m/s² to $V$ then immediately decelerates at 3 m/s² to rest, covering 240 m. $V$?", "$\\tfrac{V^2}{4} + \\tfrac{V^2}{6} = 240 \\Rightarrow \\tfrac{5V^2}{12} = 240$, $V = 24$ m/s.", 14],
     ["Runner: accelerates uniformly from rest to 8 m/s in 5 s then keeps 8 m/s; 400 m total. Time $T$?", "$20 + 8(T - 5) = 400 \\Rightarrow T = 52.5$ s.", 15],
     ["What does a negative gradient on a $v$–$t$ graph show?", "Deceleration (acceleration in the negative direction).", 18]
@@ -224,13 +222,10 @@ X("maths:M7.4", {
     { callout: { t: "warn", h: "Constant of integration", body: "$\\mathbf r = \\int \\mathbf v\\,dt + \\mathbf c$ — evaluate $\\mathbf c$ from the position at $t = 0$. Forgetting it is the most common lost accuracy mark in Paper 3." } }
   ],
   flashcards: [
-    ["$s = 2t^3 - 12t^2 + 18t$: when is the particle at rest?", "$v = 6t^2 - 24t + 18 = 6(t - 1)(t - 3)$: $t = 1, 3$."],
-    ["$s = 2t^3 - 12t^2 + 18t$: total distance for $0 \\le t \\le 4$?", "$s(0) = 0, s(1) = 8, s(3) = 0, s(4) = 8$: $8 + 8 + 8 = 24$ m."],
-    ["$s = 2t^3 - 12t^2 + 18t$: maximum speed for $0 \\le t \\le 4$?", "$a = 12t - 24 = 0$ at $t = 2$ gives $v = -6$; endpoints $v = 18$: max speed 18 m/s."],
-    ["$v = 15 - 2t - t^2$: time at rest and acceleration then?", "$(5 + t)(3 - t) = 0 \\Rightarrow t = 3$; $a = -2 - 2t = -8$ m/s²."],
-    ["$v = 15 - 2t - t^2$: distance in the first 3 s?", "$\\int_0^3 (15 - 2t - t^2)dt = 45 - 9 - 9 = 27$ m."],
-    ["$\\mathbf v = (t^2 - 3t + 7)\\mathbf i + (2t^2 - 3)\\mathbf j$: when parallel to $\\mathbf i + \\mathbf j$?", "$t^2 - 3t + 7 = 2t^2 - 3 \\Rightarrow t^2 + 3t - 10 = 0$, $t = 2$."],
-    ["$\\mathbf v = (t^2 - 3t + 7)\\mathbf i + (2t^2 - 3)\\mathbf j$: acceleration at $t = 2$?", "$\\mathbf a = (2t - 3)\\mathbf i + 4t\\mathbf j = \\mathbf i + 8\\mathbf j$; $|\\mathbf a| = \\sqrt{65}$."],
+    ["$s = 2t^3 - 12t^2 + 18t$: total distance for $0 \\le t \\le 4$?", "$s(0) = 0, s(1) = 8, s(3) = 0, s(4) = 8$: $8 + 8 + 8 = 24$ m.", 13],
+    ["$s = 2t^3 - 12t^2 + 18t$: maximum speed for $0 \\le t \\le 4$?", "$a = 12t - 24 = 0$ at $t = 2$ gives $v = -6$; endpoints $v = 18$: max speed 18 m/s.", 14],
+    ["$v = 15 - 2t - t^2$: distance in the first 3 s?", "$\\int_0^3 (15 - 2t - t^2)dt = 45 - 9 - 9 = 27$ m.", 16],
+    ["$\\mathbf v = (t^2 - 3t + 7)\\mathbf i + (2t^2 - 3)\\mathbf j$: when parallel to $\\mathbf i + \\mathbf j$?", "$t^2 - 3t + 7 = 2t^2 - 3 \\Rightarrow t^2 + 3t - 10 = 0$, $t = 2$.", 17],
     ["$\\mathbf r = ct^2\\mathbf i + t^{3/2}\\mathbf j$ is on bearing 045 at $t = 4$, with $c = \\tfrac12$. Speed at $t = 4$?", "$\\mathbf v = 2ct\\,\\mathbf i + \\tfrac32 t^{1/2}\\mathbf j = 4\\mathbf i + 3\\mathbf j$: 5 m/s.", 20],
     ["$x = t^2(t - 1)^2$: why is $x$ never negative, and when is it at rest?", "It is a product of squares; $v = 2t(2t - 1)(t - 1) = 0$ at $t = 0, \\tfrac12, 1$.", 21]
   ],
@@ -288,7 +283,6 @@ X("maths:M7.5", {
   ],
   flashcards: [
     ["$U = 28$, passes through $(40, 20)$: show the tan equation.", "$20 = 40\\tan\\alpha - \\tfrac{9.8 \\cdot 1600}{2 \\cdot 784}(1 + \\tan^2\\alpha) = 40\\tan\\alpha - 10(1 + \\tan^2\\alpha)$, so $\\tan^2\\alpha - 4\\tan\\alpha + 3 = 0$.", 14],
-    ["Solve $\\tan^2\\alpha - 4\\tan\\alpha + 3 = 0$ for the launch angles ($U = 28$, through $(40, 20)$).", "$\\tan\\alpha = 1$ or $3$: $\\alpha = 45°$ or $71.6°$.", 15],
     ["Ball from a 25 m cliff at 45° lands 100 m from the base: show $U = 28$.", "$-25 = 100 - \\tfrac{9.8 \\cdot 10^4}{2U^2} \\cdot 2 \\Rightarrow U^2 = 784$.", 16],
     ["Ball from a 25 m cliff at 45° with $U = 28$ m/s. Greatest height above the sea?", "$25 + \\dfrac{(28\\sin 45°)^2}{2g} = 25 + 20 = 45$ m.", 17],
     ["Stone at 14 m/s, $\\tan\\alpha = \\tfrac34$, from a cliff of height 44.8 m. Maximum height above the sea?", "$44.8 + \\dfrac{8.4^2}{19.6} = 48.4$ m.", 19],
@@ -343,8 +337,6 @@ X("maths:M8.1", {
   ],
   flashcards: [
     ["State Newton's first law.", "A body remains at rest or in uniform motion in a straight line unless acted on by a resultant force.", 9],
-    ["Particle of 4 kg on a rough horizontal plane, horizontal force $P$, limiting equilibrium, $\\mu = 0.5$. $P$?", "$P = \\mu mg = 0.5 \\times 39.2 = 19.6$ N.", 13],
-    ["A particle hangs from two strings at 30° and 60° to the horizontal; weight 10 N. Tensions?", "Horizontal: $T_1\\cos30° = T_2\\cos60°$; vertical: $T_1\\sin30° + T_2\\sin60° = 10$ → $T_1 = 5$ N, $T_2 = 8.66$ N.", 14],
     ["Direction of tension in a string?", "Along the string, pulling toward the string (away from the particle).", 16]
   ],
   quiz: [
@@ -385,7 +377,6 @@ X("maths:M8.2", {
     ["$\\mathbf F_1 = 3\\mathbf i + \\mathbf j$, $\\mathbf F_2 = p\\mathbf i + 5\\mathbf j$; particle from rest moves in direction $\\mathbf i + 3\\mathbf j$. $p$?", "Resultant $(3 + p)\\mathbf i + 6\\mathbf j \\parallel \\mathbf i + 3\\mathbf j \\Rightarrow 3(3 + p) = 6$, $p = -1$.", 12],
     ["$\\mathbf F_1 = 3\\mathbf i + \\mathbf j$ and $\\mathbf F_2 = -\\mathbf i + 5\\mathbf j$ act on a 0.5 kg particle from rest. Acceleration, and distance in 2 s?", "$\\mathbf a = 4\\mathbf i + 12\\mathbf j$, $|\\mathbf a| = 4\\sqrt{10}$; $s = \\tfrac12 \\times 4\\sqrt{10} \\times 4 = 8\\sqrt{10} = 25.3$ m.", 13],
     ["Lift cage 300 kg carrying a 50 kg block accelerates up at 0.8 m/s². Cable tension?", "$T - 350g = 350 \\times 0.8 \\Rightarrow T = 3710$ N.", 14],
-    ["2 kg particle, $\\mathbf u = 3\\mathbf i - \\mathbf j$, after 4 s $\\mathbf v = 11\\mathbf i + 7\\mathbf j$ under constant $\\mathbf F$. Find $\\mathbf F$.", "$\\mathbf a = 2\\mathbf i + 2\\mathbf j$, $\\mathbf F = 4\\mathbf i + 4\\mathbf j$ N.", 16],
     ["Why can a resultant force have two possible $c$ values in a magnitude question?", "Squaring loses the sign — both roots satisfy $|\\mathbf a| = 5$; reject one only if the question restricts it.", 17]
   ],
   quiz: [
@@ -475,11 +466,7 @@ X("maths:M8.4", {
     { callout: { t: "warn", h: "Two equations, not one", body: "The system equation $(m_1 - m_2)g = (m_1 + m_2)a$ gives $a$ but never scores the tension marks. Write both particle equations explicitly." } }
   ],
   flashcards: [
-    ["3 kg on a smooth table, string over a smooth pulley to a hanging 2 kg. Acceleration and tension?", "$2g - T = 2a$, $T = 3a$: $a = 3.92$ m/s², $T = 11.8$ N.", 12],
-    ["2 kg and 3 kg over a pulley, 3 kg 1 m above the floor, released. Speed when it lands?", "$a = 1.96$; $v^2 = 2(1.96)(1) \\Rightarrow v = 1.98$ m/s.", 15],
-    ["2 kg and 3 kg over a pulley, 3 kg 1 m above the floor, released; the 3 kg lands at 1.98 m/s and the string goes slack. How much further does the 2 kg rise?", "String slack, free motion: $\\dfrac{1.98^2}{19.6} = 0.2$ m.", 16],
-    ["Car 1200 kg tows trailer 400 kg, resistances 500 N and 200 N, driving force 2100 N. $a$ and tension?", "$a = (2100 - 700)/1600 = 0.875$; trailer: $T - 200 = 400(0.875)$, $T = 550$ N.", 17],
-    ["Car 1200 kg tows a 400 kg trailer, resistances 500 N and 200 N. The car brakes with 1500 N (no driving force). Force in the tow-bar?", "$a = -2200/1600 = -1.375$; trailer: $-200 - X = 400(-1.375) \\Rightarrow X = 350$ N thrust.", 18]
+    ["2 kg and 3 kg over a pulley, 3 kg 1 m above the floor, released; the 3 kg lands at 1.98 m/s and the string goes slack. How much further does the 2 kg rise?", "String slack, free motion: $\\dfrac{1.98^2}{19.6} = 0.2$ m.", 16]
   ],
   quiz: [
     { q: "Two 4 kg masses hang over a smooth pulley. Acceleration:", opts: ["9.8", "4.9", "0", "2"], ans: 2, why: "Equal weights: $4g - 4g = 0$, so $a = 0$." },
@@ -525,11 +512,8 @@ X("maths:M8.5", {
     { callout: { t: "tip", h: "Component checklist", body: "Weight on a slope: $mg\\sin\\theta$ *down the slope*, $mg\\cos\\theta$ *into the slope*. If $\\theta$ is the slope angle, the sine goes with the slope-parallel component — sketch the triangle each time rather than memorising." } }
   ],
   flashcards: [
-    ["Force of 20 N at 30° above horizontal pulls a 5 kg block on a smooth floor. $a$ and $R$?", "$a = 20\\cos30°/5 = 3.46$ m/s²; $R = 49 - 10 = 39$ N.", 10],
     ["Why does an upward-angled pull reduce the normal reaction?", "Its vertical component supports part of the weight.", 11],
     ["Rope at 30° to a 20° rough slope, $T = 80$ N, 10 kg box: $R$?", "$R = 98\\cos20° - 80\\sin30° = 52.1$ N.", 13],
-    ["A $10$ kg box is pulled up a $20°$ rough slope ($\\mu = 0.3$, $R = 52.1$ N) by a rope of tension $80$ N at $30°$ to the slope. Find its acceleration.", "$80\\cos30° - 98\\sin20° - 0.3(52.1) = 10a \\Rightarrow a = 2.01$ m/s².", 14],
-    ["Particle 0.5 kg on a smooth slope held by a horizontal force $H$ at angle 30°: $H$?", "$H\\cos30° = 0.5g\\sin30° \\Rightarrow H = 2.83$ N.", 15],
     ["What is meant by 'resolving'?", "Splitting a force into perpendicular components so each direction can be treated separately.", 16]
   ],
   quiz: [
@@ -574,9 +558,7 @@ X("maths:M8.6", {
   ],
   flashcards: [
     ["4 kg pulled by a horizontal 30 N on a rough plane accelerates at 2.5 m/s². $\\mu$?", "$30 - F = 10 \\Rightarrow F = 20$; $R = 39.2$; $\\mu = 0.51$.", 11],
-    ["Particle on a rough slope with $\\tan\\alpha = \\tfrac5{12}$ has $a = \\dfrac{g(5 - 12\\mu)}{13}$. If $a = 1.4$, find $\\mu$.", "$5 - 12\\mu = \\tfrac{1.4 \\times 13}{9.8} = 1.857 \\Rightarrow \\mu = 0.262$.", 13],
     ["5 kg block on a rough 30° slope held by a horizontal 20 N force; friction?", "Down-slope weight $24.5$, up-slope from the force $17.3$: friction $7.18$ N *up* the slope.", 15],
-    ["A $5$ kg block on a $30°$ rough slope ($\\mu = 0.4$) is held by a horizontal $20$ N force (requiring $F = 7.18$ N). Is equilibrium possible?", "$R = 49\\cos30° + 20\\sin30° = 52.4$; $\\mu R = 21 > 7.18$ — yes.", 16],
     ["30 kg box dragged at constant speed by a rope at 20° above horizontal, $\\mu = 0.5$. $T$?", "$T\\cos20° = 0.5(294 - T\\sin20°) \\Rightarrow T = 132$ N; $R = 249$ N.", 17],
     ["Coefficient of friction is a property of…", "The pair of surfaces in contact (dimensionless).", 19]
   ],
@@ -633,8 +615,6 @@ X("maths:M9.1", {
     { callout: { t: "mnemonic", h: "Three equations of a rigid body", body: "Resolve horizontally, resolve vertically, take moments about one point. Any extra moment equation is a combination of these, so if you are stuck, take moments about a *different* point instead of resolving." } }
   ],
   flashcards: [
-    ["Uniform ladder 20 kg at 60° against a smooth wall, man 80 kg $\\tfrac34$ up, ladder limiting (wall reaction 396 N). Find $\\mu$.", "$F = N = 396$, $R = 100g = 980$: $\\mu = 0.404$.", 14],
-    ["Rod $AB$, 4 m, 10 kg, hinged at $A$ at 30° to horizontal, particle 5 kg at 3 m from $A$, held by a string at $B$ perpendicular to the rod. $T$?", "$4T = 10g(2\\cos30°) + 5g(3\\cos30°) \\Rightarrow T = 74.3$ N.", 16],
     ["Plank 6 m, 30 kg, centre of mass 2.5 m from $A$, supports at 1 m and 4 m from $A$. Boy 40 kg walks toward $B$: where does it tilt?", "Tilts about the 4 m support when $R_C = 0$: $30g(1.5) = 40g\\,x \\Rightarrow x = 1.125$ m beyond it, i.e. 5.125 m from $A$.", 17],
     ["Plank 6 m, 30 kg, centre of mass 2.5 m from $A$, supports $C$ and $D$ at 1 m and 4 m from $A$. Boy 40 kg stands 3 m from $A$: reactions?", "About $C$ (1 m): $3R_D = 30g(1.5) + 40g(2) = 125g \\Rightarrow R_D = 408$ N; $R_C = 70g - 408 = 278$ N.", 18],
     ["Non-uniform 20 kg plank, 5 m, on supports at its ends with $R_A = 2R_B$. Distance of the centre of mass from $A$?", "$R_B = \\tfrac{20g}{3}$; about $A$: $20g\\,x = 5R_B \\Rightarrow x = \\tfrac53$ m.", 19],

@@ -131,15 +131,14 @@ C["maths:3.1"] = {
     { callout: { t: "mnemonic", h: "\"Flip and flop\" for perpendicular", body: "Flip the fraction, flop the sign: $\\frac35 \\to -\\frac53$." } }
   ],
   flashcards: [
-    ["Gradient of $4y - 3x = 10$?", "$\\frac34$."],
-    ["Gradient perpendicular to $\\frac35$?", "$-\\frac53$ (negative reciprocal)."],
-    ["Line through $(5, -1)$ and $(-1, 8)$: gradient?", "$\\frac{9}{-6} = -\\frac32$."],
-    ["Perpendicular to $y = \\frac35 x + 6$ through $(8, 0)$?", "$5x + 3y = 40$."],
-    ["Linear model from $(24, 4)$ and $(60, 2.8)$?", "$V = 4.8 - \\frac{t}{30}$; empties at $t = 144$."],
-    ["How do you judge a linear model against a third data point?", "Predict with the model, compare with the actual value, state the direction of the error and a reason."],
-    ["Meaning of the gradient in $V = 50 - \\frac{d}{8}$?", "Fuel used per km: $\\frac18$ litre per km."],
-    ["Area of a triangle with base on the $x$-axis from $A(-10, 0)$ to $B(8, 0)$ and apex $y = \\frac{135}{17}$?", "$\\frac12 \\times 18 \\times \\frac{135}{17} = \\frac{1215}{17}$."],
-    ["Why is $m_1 m_2 = -1$ for perpendicular lines?", "Rotating the gradient triangle by $90°$ turns $\\frac{b}{a}$ into $-\\frac{a}{b}$."]
+    ["Gradient of $4y - 3x = 10$?", "$\\frac34$.", 0],
+    ["Gradient perpendicular to $\\frac35$?", "$-\\frac53$ (negative reciprocal).", 1],
+    ["Line through $(5, -1)$ and $(-1, 8)$: gradient?", "$\\frac{9}{-6} = -\\frac32$.", 2],
+    ["Perpendicular to $y = \\frac35 x + 6$ through $(8, 0)$?", "$5x + 3y = 40$.", 3],
+    ["Linear model from $(24, 4)$ and $(60, 2.8)$?", "$V = 4.8 - \\frac{t}{30}$; empties at $t = 144$.", 4],
+    ["How do you judge a linear model against a third data point?", "Predict with the model, compare with the actual value, state the direction of the error and a reason.", 5],
+    ["Meaning of the gradient in $V = 50 - \\frac{d}{8}$?", "Fuel used per km: $\\frac18$ litre per km.", 6],
+    ["Why is $m_1 m_2 = -1$ for perpendicular lines?", "Rotating the gradient triangle by $90°$ turns $\\frac{b}{a}$ into $-\\frac{a}{b}$.", 8]
   ],
   quiz: [
     { q: "Gradient of the line through $(2, 3)$ and $(6, 11)$:", opts: ["2", "$\\tfrac12$", "4", "8"], ans: 0, why: "$\\frac{8}{4}$." },
@@ -372,18 +371,18 @@ C["maths:3.2"] = {
     { callout: { t: "mnemonic", h: "\"Complete, then read; tangent flips; chord halves; semicircle squares\"", body: "Complete the square and read off centre/radius; tangent gradient is the flipped, negated radius gradient; the perpendicular from the centre halves a chord; the angle in a semicircle is a right angle." } }
   ],
   flashcards: [
-    ["Centre and radius of $x^2 + y^2 - 10x + 4y + 11 = 0$?", "$(5, -2)$, $r = \\sqrt{18} = 3\\sqrt2$."],
-    ["General $x^2 + y^2 + 2fx + 2gy + c = 0$: centre and $r^2$?", "$(-f, -g)$; $r^2 = f^2 + g^2 - c$."],
-    ["Tangent at $P$ on a circle with centre $C$: gradient?", "$-\\frac{1}{m_{CP}}$ — perpendicular to the radius."],
-    ["Chord of length 20 in a circle of radius 15: distance from centre?", "$\\sqrt{225 - 100} = 5\\sqrt5$."],
-    ["How to show $PQ$ is a diameter?", "Midpoint of $PQ$ equals the centre (or $|PQ| = 2r$)."],
-    ["Line $y = mx + k$ tangent to a circle — two methods?", "Substitute and set $b^2 - 4ac = 0$; or distance from centre to line $= r$."],
-    ["Circle centre $(3, -5)$ not cutting the $x$-axis: condition on $r$?", "$0 < r < 5$."],
-    ["Second tangent parallel to a known tangent at $P$: fastest route?", "Reflect $P$ through the centre and use that point."],
-    ["Two circles with centres $d$ apart and radii $r_1, r_2$ meet twice iff…", "$|r_1 - r_2| < d < r_1 + r_2$."],
-    ["Point furthest from $O$ on a circle with centre $C$?", "Along $OC$ extended: $|OC| + r$."],
-    ["Is $(0, 0)$ inside $(x + 3)^2 + (y - 4)^2 = 24$?", "$9 + 16 = 25 > 24$: outside."],
-    ["Common chord of two circles?", "Subtract their equations — the squared terms cancel, leaving a line."]
+    ["Centre and radius of $x^2 + y^2 - 10x + 4y + 11 = 0$?", "$(5, -2)$, $r = \\sqrt{18} = 3\\sqrt2$.", 0],
+    ["General $x^2 + y^2 + 2fx + 2gy + c = 0$: centre and $r^2$?", "$(-f, -g)$; $r^2 = f^2 + g^2 - c$.", 1],
+    ["Tangent at $P$ on a circle with centre $C$: gradient?", "$-\\frac{1}{m_{CP}}$ — perpendicular to the radius.", 2],
+    ["Chord of length 20 in a circle of radius 15: distance from centre?", "$\\sqrt{225 - 100} = 5\\sqrt5$.", 3],
+    ["How to show $PQ$ is a diameter?", "Midpoint of $PQ$ equals the centre (or $|PQ| = 2r$).", 4],
+    ["Line $y = mx + k$ tangent to a circle — two methods?", "Substitute and set $b^2 - 4ac = 0$; or distance from centre to line $= r$.", 5],
+    ["Circle centre $(3, -5)$ not cutting the $x$-axis: condition on $r$?", "$0 < r < 5$.", 6],
+    ["Second tangent parallel to a known tangent at $P$: fastest route?", "Reflect $P$ through the centre and use that point.", 7],
+    ["Two circles with centres $d$ apart and radii $r_1, r_2$ meet twice iff…", "$|r_1 - r_2| < d < r_1 + r_2$.", 8],
+    ["Point furthest from $O$ on a circle with centre $C$?", "Along $OC$ extended: $|OC| + r$.", 9],
+    ["Is $(0, 0)$ inside $(x + 3)^2 + (y - 4)^2 = 24$?", "$9 + 16 = 25 > 24$: outside.", 10],
+    ["Common chord of two circles?", "Subtract their equations — the squared terms cancel, leaving a line.", 11]
   ],
   quiz: [
     { q: "Centre of $(x + 2)^2 + (y - 7)^2 = 50$:", opts: ["$(2, -7)$", "$(-2, 7)$", "$(-2, -7)$", "$(2, 7)$"], ans: 1, why: "Opposite signs to the brackets." },
@@ -517,15 +516,14 @@ C["maths:3.3"] = {
     { callout: { t: "mnemonic", h: "\"Eliminate, then limit\"", body: "Get rid of $t$ — then ask what values of $x$ and $y$ the range of $t$ actually reaches." } }
   ],
   flashcards: [
-    ["$x = 3\\cos t$, $y = 3\\sin t$ describes…", "the circle $x^2 + y^2 = 9$."],
-    ["$x = 2 + 5\\cos t$, $y = -4 + 5\\sin t$?", "Circle centre $(2, -4)$, radius 5."],
-    ["$x = 5t$, $y = \\frac5t$ — Cartesian?", "$xy = 25$."],
+    ["$x = 3\\cos t$, $y = 3\\sin t$ describes…", "the circle $x^2 + y^2 = 9$.", 0],
+    ["$x = 2 + 5\\cos t$, $y = -4 + 5\\sin t$?", "Circle centre $(2, -4)$, radius 5.", 1],
+    ["$x = 5t$, $y = \\frac5t$ — Cartesian?", "$xy = 25$.", 2],
     ["Why is a parametric curve often only part of its Cartesian curve?", "The parameter's range limits $x$ and $y$ (e.g. $|\\sin t| \\le 1$).", 4],
     ["$\\frac{dy}{dx}$ for a parametric curve?", "$\\frac{dy/dt}{dx/dt}$.", 5],
     ["$x = 4\\cos(t + \\frac{\\pi}{6})$, $y = 2\\sin t$ → Cartesian?", "$(x + y)^2 + 3y^2 = 12$.", 6],
     ["$x = t^2 + 6t - 16$, $y = 6\\ln(t + 3)$ → Cartesian?", "$y = 3\\ln(x + 25)$.", 7],
-    ["Which identity for $x = 2\\tan t + 1$, $y = 2\\sec^2 t + 3$?", "$\\sec^2 t = 1 + \\tan^2 t$.", 8],
-    ["$x = 10\\cos t$, $y = 4\\sqrt2\\sin t$ meets $x^2 + y^2 = 66$ where…", "$\\sin^2 t = \\frac12$; 4th-quadrant point $(5\\sqrt2, -4)$.", 9]
+    ["Which identity for $x = 2\\tan t + 1$, $y = 2\\sec^2 t + 3$?", "$\\sec^2 t = 1 + \\tan^2 t$.", 8]
   ],
   quiz: [
     { q: "$x = t + 1$, $y = t^2$ is the curve", opts: ["$y = (x - 1)^2$", "$y = (x + 1)^2$", "$y = x^2 - 1$", "$y = x - 1$"], ans: 0, why: "$t = x - 1$." },
@@ -601,12 +599,12 @@ C["maths:3.4"] = {
     { callout: { t: "mnemonic", h: "\"$y$ times $dx/dt$, $t$-limits\"", body: "The parametric area recipe in five words." } }
   ],
   flashcards: [
-    ["Parametric equations for constant velocity from $(1, 8)$ at $t = 0$ to $(6, 20)$ at $t = 5$?", "$x = 1 + t$, $y = 8 + 2.4t$."],
-    ["Area under a parametric curve?", "$\\int y\\,\\frac{dx}{dt}\\,dt$ between the $t$-limits."],
-    ["Greatest height of a slide $y = 1 - t^3$, $-2 \\le t \\le 1$?", "At $t = -2$: 9 m (an endpoint)."],
-    ["$x = 6\\sin t$, $y = 5\\sin 2t$, $0 \\le t \\le \\frac{\\pi}{2}$: width and height of the dam?", "Width 6 (range of $x$), height 5 (max of $y$ at $t = \\frac{\\pi}{4}$)."],
-    ["Circular motion centre $(a, b)$, radius $r$, period $T$?", "$x = a + r\\cos\\frac{2\\pi t}{T}$, $y = b + r\\sin\\frac{2\\pi t}{T}$."],
-    ["Why keep the parametric form of a motion rather than convert?", "It records *when* the object is at each point, not just the path."]
+    ["Parametric equations for constant velocity from $(1, 8)$ at $t = 0$ to $(6, 20)$ at $t = 5$?", "$x = 1 + t$, $y = 8 + 2.4t$.", 0],
+    ["Area under a parametric curve?", "$\\int y\\,\\frac{dx}{dt}\\,dt$ between the $t$-limits.", 1],
+    ["Greatest height of a slide $y = 1 - t^3$, $-2 \\le t \\le 1$?", "At $t = -2$: 9 m (an endpoint).", 2],
+    ["$x = 6\\sin t$, $y = 5\\sin 2t$, $0 \\le t \\le \\frac{\\pi}{2}$: width and height of the dam?", "Width 6 (range of $x$), height 5 (max of $y$ at $t = \\frac{\\pi}{4}$).", 3],
+    ["Circular motion centre $(a, b)$, radius $r$, period $T$?", "$x = a + r\\cos\\frac{2\\pi t}{T}$, $y = b + r\\sin\\frac{2\\pi t}{T}$.", 4],
+    ["Why keep the parametric form of a motion rather than convert?", "It records *when* the object is at each point, not just the path.", 5]
   ],
   quiz: [
     { q: "$x = 2t$, $y = 3t$ from $t = 0$ describes", opts: ["a line through $O$ with gradient $\\tfrac32$", "a parabola with its vertex at $O$", "a circle of radius $\\sqrt{13}$", "a line through $O$ with gradient $\\tfrac23$"], ans: 0, why: "$y = \\frac32 x$." },

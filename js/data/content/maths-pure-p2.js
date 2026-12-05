@@ -133,18 +133,16 @@ C["maths:2.1"] = {
     { callout: { t: "mnemonic", h: "\"Flower power\": $x^{m/n}$ — the root is the flower's base, the power is on top", body: "Denominator = root (do it first, it is at the bottom); numerator = power (on top, do it after). $8^{2/3}$: cube root then square." } }
   ],
   flashcards: [
-    ["$a^m \\times a^n$, $a^m \\div a^n$, $(a^m)^n$?", "$a^{m+n}$, $a^{m-n}$, $a^{mn}$ — same base only."],
-    ["$a^0$, $a^{-n}$, $a^{1/n}$, $a^{m/n}$?", "$1$; $\\frac{1}{a^n}$; $\\sqrt[n]{a}$; $(\\sqrt[n]{a})^m$."],
-    ["Evaluate $27^{-2/3}$.", "$\\frac{1}{(\\sqrt[3]{27})^2} = \\frac19$."],
-    ["Evaluate $\\left(\\frac{4}{9}\\right)^{-3/2}$.", "Flip then root then cube: $\\left(\\frac{3}{2}\\right)^3 = \\frac{27}{8}$."],
-    ["Write $\\frac{4}{\\sqrt{x}}$ and $x\\sqrt{x}$ in index form.", "$4x^{-1/2}$ and $x^{3/2}$."],
-    ["Solve $4^{3x-2} = \\frac{1}{2\\sqrt2}$.", "$2^{6x-4} = 2^{-3/2} \\Rightarrow x = \\frac{5}{12}$."],
-    ["$\\frac{9^{x-1}}{3^{y+2}} = 81$: $y$ in terms of $x$?", "$3^{2x-2-y-2} = 3^4 \\Rightarrow y = 2x - 8$."],
-    ["$2^x \\times 4^y = \\frac{1}{2\\sqrt2}$: $y$ as a function of $x$?", "$x + 2y = -\\frac32 \\Rightarrow y = -\\frac{x}{2} - \\frac34$."],
-    ["$3^x = 7^y$: exact $\\frac{x}{y}$?", "$\\frac{\\ln 7}{\\ln 3}$ — different primes need logs."],
-    ["Why can you equate indices in $2^p = 2^q$?", "$2^t$ is one-to-one (strictly increasing), so equal outputs need equal inputs."],
-    ["Write $\\frac{x^5 - 12\\sqrt{x}}{4x}$ as $ax^p + bx^q$.", "$\\frac14 x^4 - 3x^{-1/2}$."],
-    ["$\\frac{1}{2\\sqrt2}$ as a power of 2?", "$2^{-3/2}$."]
+    ["$a^m \\times a^n$, $a^m \\div a^n$, $(a^m)^n$?", "$a^{m+n}$, $a^{m-n}$, $a^{mn}$ — same base only.", 0],
+    ["$a^0$, $a^{-n}$, $a^{1/n}$, $a^{m/n}$?", "$1$; $\\frac{1}{a^n}$; $\\sqrt[n]{a}$; $(\\sqrt[n]{a})^m$.", 1],
+    ["Evaluate $27^{-2/3}$.", "$\\frac{1}{(\\sqrt[3]{27})^2} = \\frac19$.", 2],
+    ["Write $\\frac{4}{\\sqrt{x}}$ and $x\\sqrt{x}$ in index form.", "$4x^{-1/2}$ and $x^{3/2}$.", 4],
+    ["$\\frac{9^{x-1}}{3^{y+2}} = 81$: $y$ in terms of $x$?", "$3^{2x-2-y-2} = 3^4 \\Rightarrow y = 2x - 8$.", 6],
+    ["$2^x \\times 4^y = \\frac{1}{2\\sqrt2}$: $y$ as a function of $x$?", "$x + 2y = -\\frac32 \\Rightarrow y = -\\frac{x}{2} - \\frac34$.", 7],
+    ["$3^x = 7^y$: exact $\\frac{x}{y}$?", "$\\frac{\\ln 7}{\\ln 3}$ — different primes need logs.", 8],
+    ["Why can you equate indices in $2^p = 2^q$?", "$2^t$ is one-to-one (strictly increasing), so equal outputs need equal inputs.", 9],
+    ["Write $\\frac{x^5 - 12\\sqrt{x}}{4x}$ as $ax^p + bx^q$.", "$\\frac14 x^4 - 3x^{-1/2}$.", 10],
+    ["$\\frac{1}{2\\sqrt2}$ as a power of 2?", "$2^{-3/2}$.", 11]
   ],
   quiz: [
     { q: "$8^{2/3} =$", opts: ["4", "$\\tfrac{16}{3}$", "16", "$\\tfrac{1}{4}$"], ans: 0, why: "$(\\sqrt[3]{8})^2 = 4$." },
@@ -255,17 +253,15 @@ C["maths:2.2"] = {
     { callout: { t: "mnemonic", h: "\"Largest square out, conjugate below\"", body: "Two moves cover the topic: pull the largest square factor out of every root; multiply by the conjugate under every fraction." } }
   ],
   flashcards: [
-    ["State the three surd rules.", "$(\\sqrt x)^2 = x$; $\\sqrt{xy} = \\sqrt x\\sqrt y$; $(\\sqrt x + \\sqrt y)(\\sqrt x - \\sqrt y) = x - y$."],
-    ["Simplify $\\sqrt{72}$.", "$\\sqrt{36 \\times 2} = 6\\sqrt2$."],
-    ["Simplify $\\sqrt{50} - \\sqrt{18}$.", "$5\\sqrt2 - 3\\sqrt2 = 2\\sqrt2$."],
-    ["Rationalise $\\frac{6}{\\sqrt3}$.", "$\\frac{6\\sqrt3}{3} = 2\\sqrt3$."],
-    ["Rationalise $\\frac{1}{3 + \\sqrt2}$.", "$\\frac{3 - \\sqrt2}{7}$."],
-    ["Expand $(2 + \\sqrt3)^2$.", "$7 + 4\\sqrt3$."],
-    ["Solve $x\\sqrt2 - \\sqrt{18} = x$.", "$x(\\sqrt2 - 1) = 3\\sqrt2 \\Rightarrow x = 6 + 3\\sqrt2$."],
-    ["Solve $6x - 7\\sqrt x - 20 = 0$.", "$u = \\sqrt x$: $(3u + 4)(2u - 5) = 0$; $u = \\frac52$ only; $x = \\frac{25}{4}$."],
-    ["Why does multiplying by the conjugate remove the surd?", "$(a + \\sqrt b)(a - \\sqrt b) = a^2 - b$: the cross terms cancel."],
-    ["Is $\\sqrt{9 + 16} = \\sqrt9 + \\sqrt{16}$?", "No: $5 \\neq 7$. There is no rule for the root of a sum."],
-    ["$\\frac{4}{\\sqrt5 - \\sqrt3}$ simplified?", "$\\frac{4(\\sqrt5 + \\sqrt3)}{2} = 2\\sqrt5 + 2\\sqrt3$."]
+    ["State the three surd rules.", "$(\\sqrt x)^2 = x$; $\\sqrt{xy} = \\sqrt x\\sqrt y$; $(\\sqrt x + \\sqrt y)(\\sqrt x - \\sqrt y) = x - y$.", 0],
+    ["Simplify $\\sqrt{72}$.", "$\\sqrt{36 \\times 2} = 6\\sqrt2$.", 1],
+    ["Simplify $\\sqrt{50} - \\sqrt{18}$.", "$5\\sqrt2 - 3\\sqrt2 = 2\\sqrt2$.", 2],
+    ["Rationalise $\\frac{6}{\\sqrt3}$.", "$\\frac{6\\sqrt3}{3} = 2\\sqrt3$.", 3],
+    ["Rationalise $\\frac{1}{3 + \\sqrt2}$.", "$\\frac{3 - \\sqrt2}{7}$.", 4],
+    ["Expand $(2 + \\sqrt3)^2$.", "$7 + 4\\sqrt3$.", 5],
+    ["Why does multiplying by the conjugate remove the surd?", "$(a + \\sqrt b)(a - \\sqrt b) = a^2 - b$: the cross terms cancel.", 8],
+    ["Is $\\sqrt{9 + 16} = \\sqrt9 + \\sqrt{16}$?", "No: $5 \\neq 7$. There is no rule for the root of a sum.", 9],
+    ["$\\frac{4}{\\sqrt5 - \\sqrt3}$ simplified?", "$\\frac{4(\\sqrt5 + \\sqrt3)}{2} = 2\\sqrt5 + 2\\sqrt3$.", 10]
   ],
   quiz: [
     { q: "$\\sqrt{48} =$", opts: ["$4\\sqrt3$", "$2\\sqrt{12}$", "$16\\sqrt3$", "$3\\sqrt4$"], ans: 0, why: "$48 = 16 \\times 3$." },
@@ -473,18 +469,13 @@ C["maths:2.3"] = {
     { callout: { t: "mnemonic", h: "The formula: \"minus $b$, plus or minus root, $b$ squared minus four $a$ $c$, all over two $a$\"", body: "Not in the booklet. Say it, write it, every time — and remember the whole numerator is divided by $2a$." } }
   ],
   flashcards: [
-    ["State the quadratic formula.", "$x = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}$ (not in the booklet)."],
-    ["Discriminant conditions for two distinct / repeated / no real roots?", "$b^2 - 4ac > 0$ / $= 0$ / $< 0$."],
-    ["Complete the square: $2x^2 + 4x + 9$.", "$2(x + 1)^2 + 7$."],
-    ["Complete the square: $-3x^2 + 12x + 8$.", "$-3(x - 2)^2 + 20$; maximum 20 at $x = 2$."],
-    ["Vertex and line of symmetry of $y = a(x + b)^2 + c$?", "Vertex $(-b, c)$; symmetry $x = -b$; min if $a > 0$, max if $a < 0$."],
-    ["How do you show a line is a tangent to a curve algebraically?", "Substitute, collect into a quadratic, show $b^2 - 4ac = 0$."],
-    ["Solve $b^4 + 7b^2 - 18 = 0$.", "$u = b^2$: $(u + 9)(u - 2) = 0$; $b^2 = 2 \\Rightarrow b = \\pm\\sqrt2$ (reject $b^2 = -9$)."],
-    ["$3x - 2y = k$ meets $y = 2x^2 - 5$ twice: range of $k$?", "$4x^2 - 3x + k - 10 = 0$, $9 - 16(k - 10) > 0 \\Rightarrow k < \\frac{169}{16}$.", 8],
-    ["Range of $h(x) = \\frac{21}{2x^2 + 4x + 9}$?", "Denominator $= 2(x+1)^2 + 7 \\ge 7$, so $0 < h(x) \\le 3$.", 9],
-    ["Fit $H = a - b(x - 9)^2$ through $(0, 2)$ and $(20, 0.8)$.", "$2 = a - 81b$, $0.8 = a - 121b \\Rightarrow b = 0.03$, $a = 4.43$.", 10],
-    ["What must a stated \"limitation\" be?", "An assumption of the model that may fail in reality, phrased in the context of the question.", 12],
-    ["Tunnel $y = 5 - \\frac59 x^2$; coach 2.4 wide, 4.1 high — where do you test?", "At $x = \\pm1.2$ (the half-width): $y = 4.2 > 4.1$, it fits.", 13]
+    ["State the quadratic formula.", "$x = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}$ (not in the booklet).", 0],
+    ["Discriminant conditions for two distinct / repeated / no real roots?", "$b^2 - 4ac > 0$ / $= 0$ / $< 0$.", 1],
+    ["Complete the square: $2x^2 + 4x + 9$.", "$2(x + 1)^2 + 7$.", 2],
+    ["Complete the square: $-3x^2 + 12x + 8$.", "$-3(x - 2)^2 + 20$; maximum 20 at $x = 2$.", 3],
+    ["Vertex and line of symmetry of $y = a(x + b)^2 + c$?", "Vertex $(-b, c)$; symmetry $x = -b$; min if $a > 0$, max if $a < 0$.", 4],
+    ["How do you show a line is a tangent to a curve algebraically?", "Substitute, collect into a quadratic, show $b^2 - 4ac = 0$.", 5],
+    ["What must a stated \"limitation\" be?", "An assumption of the model that may fail in reality, phrased in the context of the question.", 12]
   ],
   quiz: [
     { q: "$x^2 - 6x + 2$ in completed-square form:", opts: ["$(x - 3)^2 - 7$", "$(x - 3)^2 + 2$", "$(x - 6)^2 - 34$", "$(x + 3)^2 - 7$"], ans: 0, why: "$(x - 3)^2 - 9 + 2$." },
@@ -620,15 +611,15 @@ C["maths:2.4"] = {
     { callout: { t: "mnemonic", h: "\"Linear in, quadratic out, linear back\"", body: "Substitute the linear equation *in*; solve the quadratic that comes *out*; put each root *back* into the linear equation." } }
   ],
   flashcards: [
-    ["Method for a linear and a non-linear pair?", "Rearrange the linear to $y = \\ldots$, substitute, solve the quadratic, back-substitute into the **linear** equation, give coordinate pairs."],
-    ["How do you verify that two curves intersect at $x = a$?", "Evaluate **both** curves at $x = a$ and show the $y$-values are equal."],
-    ["Root $x = \\frac12$ of a cubic → which factor?", "$(2x - 1)$."],
-    ["$2x^3 + 15x^2 - 42x + 17 = 0$ with root $\\frac12$: other roots?", "$(2x-1)(x^2 + 8x - 17)$: $x = -4 \\pm \\sqrt{33}$."],
-    ["$x^3 - 5x^2 - 2x + 6 = 0$ with root 1: exact negative root?", "$(x-1)(x^2 - 4x - 6)$: $x = 2 - \\sqrt{10}$."],
-    ["$3x - 2\\sqrt x = 8x - 16$: $x$?", "$u = \\sqrt x$: $5u^2 + 2u - 16 = 0$, $u = \\frac85$, $x = \\frac{64}{25}$."],
-    ["$\\frac6x + 3 = 3x^2 - 4x - 10$ as a cubic?", "$3x^3 - 4x^2 - 13x - 6 = 0$."],
-    ["Why substitute back into the linear equation, not the quadratic one?", "The quadratic equation can pair each $x$ with two $y$ values, creating false solutions; the line gives exactly one."],
-    ["How many intersections does a line have with a parabola?", "0, 1 or 2 — the sign of the discriminant of the substituted quadratic."]
+    ["Method for a linear and a non-linear pair?", "Rearrange the linear to $y = \\ldots$, substitute, solve the quadratic, back-substitute into the **linear** equation, give coordinate pairs.", 0],
+    ["How do you verify that two curves intersect at $x = a$?", "Evaluate **both** curves at $x = a$ and show the $y$-values are equal.", 1],
+    ["Root $x = \\frac12$ of a cubic → which factor?", "$(2x - 1)$.", 2],
+    ["$2x^3 + 15x^2 - 42x + 17 = 0$ with root $\\frac12$: other roots?", "$(2x-1)(x^2 + 8x - 17)$: $x = -4 \\pm \\sqrt{33}$.", 3],
+    ["$x^3 - 5x^2 - 2x + 6 = 0$ with root 1: exact negative root?", "$(x-1)(x^2 - 4x - 6)$: $x = 2 - \\sqrt{10}$.", 4],
+    ["$3x - 2\\sqrt x = 8x - 16$: $x$?", "$u = \\sqrt x$: $5u^2 + 2u - 16 = 0$, $u = \\frac85$, $x = \\frac{64}{25}$.", 5],
+    ["$\\frac6x + 3 = 3x^2 - 4x - 10$ as a cubic?", "$3x^3 - 4x^2 - 13x - 6 = 0$.", 6],
+    ["Why substitute back into the linear equation, not the quadratic one?", "The quadratic equation can pair each $x$ with two $y$ values, creating false solutions; the line gives exactly one.", 7],
+    ["How many intersections does a line have with a parabola?", "0, 1 or 2 — the sign of the discriminant of the substituted quadratic.", 8]
   ],
   quiz: [
     { q: "Solving $y = x + 1$, $y = x^2 - 5$ gives the quadratic", opts: ["$x^2 - x - 6 = 0$", "$x^2 + x - 4 = 0$", "$x^2 - x - 4 = 0$", "$x^2 - 6 = 0$"], ans: 0, why: "$x^2 - 5 = x + 1$." },
@@ -756,7 +747,6 @@ C["maths:2.5"] = {
   ],
   flashcards: [
     ["Solve $x^2 \\le 9$.", "$-3 \\le x \\le 3$ (between the roots).", 1],
-    ["Solve $\\frac{16}{x} \\le 2$.", "$x < 0$ or $x \\ge 8$ — sketch $y = 16/x$ against $y = 2$.", 2],
     ["Why not multiply $\\frac{16}{x} \\le 2$ by $x$?", "The sign of $x$ is unknown; multiply by $x^2$ or use a sketch.", 3],
     ["When does an inequality sign flip?", "Multiplying or dividing both sides by a negative number.", 4],
     ["Set notation for $2 < x < 7$?", "$\\{x : 2 < x < 7\\}$ or $\\{x : x > 2\\} \\cap \\{x : x < 7\\}$.", 5],
@@ -964,18 +954,17 @@ C["maths:2.6"] = {
     { callout: { t: "mnemonic", h: "\"Ends first, middle checks\"", body: "Inspection: the outer terms of the quadratic factor are forced by the cubic's leading and constant terms; the middle is found from one coefficient and **checked** with the other." } }
   ],
   flashcards: [
-    ["State the factor theorem.", "$(x - a)$ is a factor of $f(x)$ $\\iff$ $f(a) = 0$; $(ax - b)$ is a factor $\\iff$ $f(\\frac{b}{a}) = 0$."],
-    ["$(x + 3)$ is a factor of $3x^3 + 2ax^2 - 4x + 5a$: $a$?", "$f(-3) = 0 \\Rightarrow 23a = 69 \\Rightarrow a = 3$."],
-    ["Divide $2x^3 + 3x^2 - 16x + 16$ by $(x + 4)$.", "$2x^2 - 5x + 4$ (discriminant $-7$: no further real factors)."],
-    ["How do you prove a cubic has exactly one real root?", "Factor out the known linear factor; show the quadratic factor has $b^2 - 4ac < 0$."],
-    ["Roots of $f(x) = 0$ are $-3, 2, 4$. Roots of $f(x - 5) = 0$? Of $f(2x) = 0$?", "$2, 7, 9$ (shift right 5); $-\\frac32, 1, 2$ (halve)."],
-    ["Why does a repeated factor $(2x - 5)^2$ make the curve touch the axis?", "The factor is a square, so it is $\\ge 0$ on both sides of $x = \\frac52$ — the sign of $f$ does not change there."],
-    ["Factorise completely $9x - x^3$.", "$x(3 - x)(3 + x)$."],
-    ["$\\frac{(x+3)(x-2)(x+2)}{x(x+2)(x+3)}$ simplified?", "$\\frac{x - 2}{x} = 1 - \\frac2x$."],
-    ["$g(x) = (x + 2)(2x - 5)^2$: solve $g(x) \\le 0$.", "$x \\le -2$, or $x = \\frac52$."],
-    ["Why is the remainder on dividing by $(x - a)$ equal to $f(a)$?", "$f(x) = (x - a)Q(x) + R$; put $x = a$ to get $f(a) = R$."],
-    ["$4x^3 + 5x^2 - 10x + 4a$ has factor $(x - a)$: what equation in $a$?", "$f(a) = 0 \\Rightarrow a(4a^2 + 5a - 6) = 0$."],
-    ["Number of solutions of $\\tan\\theta = 2$ for $7\\pi \\le \\theta < 10\\pi$?", "3 — one per period of $\\tan$, and the interval is $3\\pi$ long."]
+    ["State the factor theorem.", "$(x - a)$ is a factor of $f(x)$ $\\iff$ $f(a) = 0$; $(ax - b)$ is a factor $\\iff$ $f(\\frac{b}{a}) = 0$.", 0],
+    ["$(x + 3)$ is a factor of $3x^3 + 2ax^2 - 4x + 5a$: $a$?", "$f(-3) = 0 \\Rightarrow 23a = 69 \\Rightarrow a = 3$.", 1],
+    ["How do you prove a cubic has exactly one real root?", "Factor out the known linear factor; show the quadratic factor has $b^2 - 4ac < 0$.", 3],
+    ["Roots of $f(x) = 0$ are $-3, 2, 4$. Roots of $f(x - 5) = 0$? Of $f(2x) = 0$?", "$2, 7, 9$ (shift right 5); $-\\frac32, 1, 2$ (halve).", 4],
+    ["Why does a repeated factor $(2x - 5)^2$ make the curve touch the axis?", "The factor is a square, so it is $\\ge 0$ on both sides of $x = \\frac52$ — the sign of $f$ does not change there.", 5],
+    ["Factorise completely $9x - x^3$.", "$x(3 - x)(3 + x)$.", 6],
+    ["$\\frac{(x+3)(x-2)(x+2)}{x(x+2)(x+3)}$ simplified?", "$\\frac{x - 2}{x} = 1 - \\frac2x$.", 7],
+    ["$g(x) = (x + 2)(2x - 5)^2$: solve $g(x) \\le 0$.", "$x \\le -2$, or $x = \\frac52$.", 8],
+    ["Why is the remainder on dividing by $(x - a)$ equal to $f(a)$?", "$f(x) = (x - a)Q(x) + R$; put $x = a$ to get $f(a) = R$.", 9],
+    ["$4x^3 + 5x^2 - 10x + 4a$ has factor $(x - a)$: what equation in $a$?", "$f(a) = 0 \\Rightarrow a(4a^2 + 5a - 6) = 0$.", 10],
+    ["Number of solutions of $\\tan\\theta = 2$ for $7\\pi \\le \\theta < 10\\pi$?", "3 — one per period of $\\tan$, and the interval is $3\\pi$ long.", 11]
   ],
   quiz: [
     { q: "$(x - 2)$ is a factor of $f(x)$ means", opts: ["$f(2) = 0$", "$f(-2) = 0$", "$f(0) = 2$", "$f'(2) = 0$"], ans: 0, why: "Factor theorem: $(x - a)$ is a factor $\\iff f(a) = 0$, so $f(2) = 0$." },
@@ -1153,18 +1142,17 @@ C["maths:2.7"] = {
     { callout: { t: "mnemonic", h: "\"Inside zero, that's the vertex; drop the bars, then flip the bars\"", body: "Vertex where the inside is zero; branch 1 drops the modulus bars, branch 2 negates what was inside." } }
   ],
   flashcards: [
-    ["Effect of a squared factor $(x - a)^2$ on a sketch?", "The curve touches the axis at $x = a$ without crossing."],
-    ["Asymptotes of $y = \\frac{2}{x + 3} - 1$?", "$x = -3$ and $y = -1$."],
-    ["Vertex of $y = 2|x + 4| - 5$?", "$(-4, -5)$."],
-    ["Solve $|2x - 5| > 7$.", "$x > 6$ or $x < -1$."],
-    ["Solve $|3 - 2x| = 7 + x$.", "$x = -\\frac43$ or $x = 10$ (both check)."],
-    ["Cubic through $O$ with max $(2, 8)$ and min $(6, 0)$?", "$y = \\frac14 x(x - 6)^2$."],
-    ["Quartic with maxima $(-1, 0)$, $(5, 0)$ and $y$-intercept $-75$?", "$y = -3(x + 1)^2(x - 5)^2$."],
-    ["$y = 3|x - 2| + 5$ and $y = kx + 4$ meet twice for…", "$\\frac12 < k < 3$: between the vertex line and the arm's gradient."],
-    ["How do you test a modulus branch solution?", "Check it satisfies the branch condition (inside $\\ge 0$ or $< 0$), or substitute back."],
-    ["$y \\propto \\frac1x$ — what graph, and what is constant?", "A reciprocal curve; $xy = k$."],
-    ["Where is a cubic $f'(x) < 0$?", "Strictly between its maximum and minimum turning points."],
-    ["Range of $gf(x)$ where $f(x) = 4|x - 3| - 5$, $g(x) = 2x + 17$?", "$f \\ge -5$ so $gf \\ge 7$."]
+    ["Effect of a squared factor $(x - a)^2$ on a sketch?", "The curve touches the axis at $x = a$ without crossing.", 0],
+    ["Asymptotes of $y = \\frac{2}{x + 3} - 1$?", "$x = -3$ and $y = -1$.", 1],
+    ["Vertex of $y = 2|x + 4| - 5$?", "$(-4, -5)$.", 2],
+    ["Solve $|2x - 5| > 7$.", "$x > 6$ or $x < -1$.", 3],
+    ["Cubic through $O$ with max $(2, 8)$ and min $(6, 0)$?", "$y = \\frac14 x(x - 6)^2$.", 5],
+    ["Quartic with maxima $(-1, 0)$, $(5, 0)$ and $y$-intercept $-75$?", "$y = -3(x + 1)^2(x - 5)^2$.", 6],
+    ["$y = 3|x - 2| + 5$ and $y = kx + 4$ meet twice for…", "$\\frac12 < k < 3$: between the vertex line and the arm's gradient.", 7],
+    ["How do you test a modulus branch solution?", "Check it satisfies the branch condition (inside $\\ge 0$ or $< 0$), or substitute back.", 8],
+    ["$y \\propto \\frac1x$ — what graph, and what is constant?", "A reciprocal curve; $xy = k$.", 9],
+    ["Where is a cubic $f'(x) < 0$?", "Strictly between its maximum and minimum turning points.", 10],
+    ["Range of $gf(x)$ where $f(x) = 4|x - 3| - 5$, $g(x) = 2x + 17$?", "$f \\ge -5$ so $gf \\ge 7$.", 11]
   ],
   quiz: [
     { q: "$y = (x + 2)(x - 1)^2$ meets the $x$-axis", opts: ["crossing at both", "crossing at −2, touching at 1", "touching at −2, crossing at 1", "touching at both"], ans: 1, why: "$(x + 2)$ crosses at $-2$; $(x - 1)^2$ touches at 1." },
@@ -1302,16 +1290,16 @@ C["maths:2.8"] = {
     { callout: { t: "mnemonic", h: "\"Inside out, swap and solve, domain from range\"", body: "Composites: inside first. Inverse: swap $x$ and $y$, solve for $y$. The inverse's domain is the original's range." } }
   ],
   flashcards: [
-    ["$fg(x)$ means…", "$f(g(x))$: apply $g$ first."],
-    ["Domain of $f^{-1}$ equals…", "the range of $f$."],
-    ["$g(x) = \\frac{2x + 5}{x - 3}$, $x \\ge 5$: range?", "$2 < g(x) \\le \\frac{15}{2}$ (decreasing towards the asymptote $y = 2$)."],
-    ["Inverse of $y = \\frac{ax + b}{cx + d}$?", "$x = \\frac{dy - b}{a - cy}$."],
-    ["$f(x) = 3 + \\sqrt{x - 2}$, $x > 2$: $f^{-1}$?", "$(x - 3)^2 + 2$ with domain $x > 3$."],
-    ["Why has $g(x) = x^2 - 3x$ on $[0, 5]$ no inverse?", "Many-to-one: $g(0) = g(3) = 0$."],
-    ["Quick way to find $f^{-1}(7)$?", "Solve $f(x) = 7$."],
-    ["Range of $g(x) = x^2 - 3x$, $0 \\le x \\le 5$?", "$-\\frac94 \\le g \\le 10$ (vertex at $\\frac32$ is inside the domain)."],
-    ["Range of $-\\frac{5}{1 + 6x^2}$?", "$-5 \\le y < 0$."],
-    ["$ff(x)$ for $f(x) = \\frac{3x - 7}{x - 2}$?", "$\\frac{2x - 7}{x - 3}$ — multiply top and bottom by $(x - 2)$."],
+    ["$fg(x)$ means…", "$f(g(x))$: apply $g$ first.", 0],
+    ["Domain of $f^{-1}$ equals…", "the range of $f$.", 1],
+    ["$g(x) = \\frac{2x + 5}{x - 3}$, $x \\ge 5$: range?", "$2 < g(x) \\le \\frac{15}{2}$ (decreasing towards the asymptote $y = 2$).", 2],
+    ["Inverse of $y = \\frac{ax + b}{cx + d}$?", "$x = \\frac{dy - b}{a - cy}$.", 3],
+    ["$f(x) = 3 + \\sqrt{x - 2}$, $x > 2$: $f^{-1}$?", "$(x - 3)^2 + 2$ with domain $x > 3$.", 4],
+    ["Why has $g(x) = x^2 - 3x$ on $[0, 5]$ no inverse?", "Many-to-one: $g(0) = g(3) = 0$.", 5],
+    ["Quick way to find $f^{-1}(7)$?", "Solve $f(x) = 7$.", 6],
+    ["Range of $g(x) = x^2 - 3x$, $0 \\le x \\le 5$?", "$-\\frac94 \\le g \\le 10$ (vertex at $\\frac32$ is inside the domain).", 7],
+    ["Range of $-\\frac{5}{1 + 6x^2}$?", "$-5 \\le y < 0$.", 8],
+    ["$ff(x)$ for $f(x) = \\frac{3x - 7}{x - 2}$?", "$\\frac{2x - 7}{x - 3}$ — multiply top and bottom by $(x - 2)$.", 9],
     ["$\\sqrt{a^2} = $?", "$|a|$, not $a$.", 11]
   ],
   quiz: [
@@ -1544,9 +1532,9 @@ C["maths:2.10"] = {
     { callout: { t: "mnemonic", h: "\"Degrees, form, clear, roots, rest, check\"", body: "Compare the degrees; write the form; clear the denominator; substitute the roots; find the rest by coefficients; check with a spare value." } }
   ],
   flashcards: [
-    ["Form for $\\frac{px + q}{(x + a)(x + b)^2}$?", "$\\frac{A}{x + a} + \\frac{B}{x + b} + \\frac{C}{(x + b)^2}$."],
-    ["When do you need a polynomial part?", "When the numerator's degree is at least the denominator's (improper)."],
-    ["How do you find the $A$ over the single power of a repeated factor?", "Compare a coefficient (e.g. $x^2$) or substitute a spare value like $x = 0$."],
+    ["Form for $\\frac{px + q}{(x + a)(x + b)^2}$?", "$\\frac{A}{x + a} + \\frac{B}{x + b} + \\frac{C}{(x + b)^2}$.", 0],
+    ["When do you need a polynomial part?", "When the numerator's degree is at least the denominator's (improper).", 1],
+    ["How do you find the $A$ over the single power of a repeated factor?", "Compare a coefficient (e.g. $x^2$) or substitute a spare value like $x = 0$.", 2],
     ["$\\frac{x^2 + 8x - 3}{x + 2}$ as $Ax + B + \\frac{C}{x + 2}$?", "$x + 6 - \\frac{15}{x + 2}$.", 4],
     ["$\\frac{1 + 11x - 6x^2}{(x-3)(1-2x)}$ as $A + \\frac{B}{x-3} + \\frac{C}{1-2x}$?", "$3 + \\frac{4}{x - 3} - \\frac{2}{1 - 2x}$.", 5],
     ["Why decompose before integrating $\\frac{x^2 + 8x - 3}{x + 2}$?", "Each piece integrates directly: polynomial terms and $\\ln|x + 2|$.", 6],
@@ -1644,14 +1632,14 @@ C["maths:2.11"] = {
     { callout: { t: "mnemonic", h: "\"Number, meaning, units, context\"", body: "Every interpretation sentence has all four. \"0.84: the cost (meaning) in £ (units) of each extra bar of soap (context).\"" } }
   ],
   flashcards: [
-    ["What makes an answer an \"interpretation\" of a constant?", "The quantity it represents, in context, with units."],
-    ["Acceptable limitation of a projectile model?", "Air resistance / spin / wind ignored; the ball is treated as a particle."],
-    ["Why can $N = Ae^{kt}$ not model a population for ever?", "Unbounded growth is impossible — resources limit it; refine with a model that levels off."],
-    ["Linear cost model: meaning of $m$ and $c$ in $y = mx + c$?", "$m$ = cost per extra item; $c$ = fixed cost."],
-    ["Soap factory: profit at 800 bars is £500 with £2 each — cost that day?", "$1600 - 500 = £1100$."],
-    ["Roller coaster $H = 60 - 0.145(t - 20)^2$: why is a cosine model better for 2 minutes?", "It repeats every 40 s — multiple circuits; the quadratic only describes one and then goes below ground."],
-    ["Chair profit $P = 450 - (x - 130)^2$: max profit and price?", "£450 000 at £130."],
-    ["\"Least number of bars for a profit\" — how do you round?", "Up: the first whole number that satisfies the inequality."]
+    ["What makes an answer an \"interpretation\" of a constant?", "The quantity it represents, in context, with units.", 0],
+    ["Acceptable limitation of a projectile model?", "Air resistance / spin / wind ignored; the ball is treated as a particle.", 1],
+    ["Why can $N = Ae^{kt}$ not model a population for ever?", "Unbounded growth is impossible — resources limit it; refine with a model that levels off.", 2],
+    ["Linear cost model: meaning of $m$ and $c$ in $y = mx + c$?", "$m$ = cost per extra item; $c$ = fixed cost.", 3],
+    ["Soap factory: profit at 800 bars is £500 with £2 each — cost that day?", "$1600 - 500 = £1100$.", 4],
+    ["Roller coaster $H = 60 - 0.145(t - 20)^2$: why is a cosine model better for 2 minutes?", "It repeats every 40 s — multiple circuits; the quadratic only describes one and then goes below ground.", 5],
+    ["Chair profit $P = 450 - (x - 130)^2$: max profit and price?", "£450 000 at £130.", 6],
+    ["\"Least number of bars for a profit\" — how do you round?", "Up: the first whole number that satisfies the inequality.", 7]
   ],
   quiz: [
     { q: "In $y = 0.84x + 428$ for daily cost, 428 represents", opts: ["cost of each bar in £", "fixed daily cost in £", "number of bars made a day", "daily profit in £"], ans: 1, why: "Cost when $x = 0$." },

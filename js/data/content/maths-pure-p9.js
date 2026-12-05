@@ -163,12 +163,12 @@ C["maths:9.1"] = {
     ] }
   ],
   flashcards: [
-    ["Change-of-sign test — the two conditions?", "$f$ continuous on $[a,b]$ and $f(a)$, $f(b)$ of opposite sign $\\Rightarrow$ a root in $(a,b)$."],
-    ["Show $\\alpha = 2.37$ to 2 d.p. — which interval?", "$[2.365, 2.375]$: the numbers that round to $2.37$."],
-    ["Change of sign but no root — why?", "Discontinuity: an asymptote between $a$ and $b$."],
-    ["Root but no change of sign — why?", "An even number of roots (or a repeated root) in the interval."],
-    ["\"Suitable function that should be stated\" means?", "Write $f(x) = 0$ form explicitly — not the iteration $x = g(x)$; if needed use $x - g(x)$."],
-    ["Trig in a root question: mode?", "Radians."]
+    ["Change-of-sign test — the two conditions?", "$f$ continuous on $[a,b]$ and $f(a)$, $f(b)$ of opposite sign $\\Rightarrow$ a root in $(a,b)$.", 0],
+    ["Show $\\alpha = 2.37$ to 2 d.p. — which interval?", "$[2.365, 2.375]$: the numbers that round to $2.37$.", 1],
+    ["Change of sign but no root — why?", "Discontinuity: an asymptote between $a$ and $b$.", 2],
+    ["Root but no change of sign — why?", "An even number of roots (or a repeated root) in the interval.", 3],
+    ["\"Suitable function that should be stated\" means?", "Write $f(x) = 0$ form explicitly — not the iteration $x = g(x)$; if needed use $x - g(x)$.", 4],
+    ["Trig in a root question: mode?", "Radians.", 5]
   ],
   quiz: [
     { q: "$f(1.2) = -0.3$, $f(1.3) = 0.4$, $f$ continuous. Conclusion?", opts: ["A root lies in $(1.2, 1.3)$", "$\\alpha = 1.25$", "There is exactly one root", "Nothing"], ans: 0, why: "Sign change + continuity gives at least one root; not its exact value nor uniqueness." },
@@ -304,7 +304,7 @@ C["maths:9.2"] = {
     ] }
   ],
   flashcards: [
-    ["Fixed-point iteration finds a root of $f(x) = 0$ how?", "Rearrange to $x = g(x)$; iterate $x_{n+1} = g(x_n)$; the limit satisfies $g(\\alpha) = \\alpha$."],
+    ["Fixed-point iteration finds a root of $f(x) = 0$ how?", "Rearrange to $x = g(x)$; iterate $x_{n+1} = g(x_n)$; the limit satisfies $g(\\alpha) = \\alpha$.", 0],
     ["Converges when?", "$|g'(\\alpha)| < 1$ near the root.", 2],
     ["Two moves of the diagram?", "Vertical to the curve $y = g(x)$, horizontal to the line $y = x$.", 3],
     ["From $x_1$, how many calculator presses to $x_4$?", "Three.", 4],
@@ -551,11 +551,10 @@ C["maths:9.4"] = {
     ] }
   ],
   flashcards: [
-    ["State the trapezium rule.", "$\\int_a^b y\\,dx \\approx \\frac12 h[(y_0 + y_n) + 2(y_1 + \\cdots + y_{n-1})]$, $h = \\frac{b-a}{n}$."],
-    ["$n$ is the number of?", "Strips. Ordinates $= n + 1$."],
-    ["Does the trapezium rule over- or under-estimate on a convex curve?", "An over-estimate (chords above the arc)."],
-    ["Does the trapezium rule over- or under-estimate on a concave curve?", "An under-estimate (chords below the arc)."],
-    ["From $\\int_3^9 \\log_3 2x \\approx 13.3$, $\\int_3^9 \\log_3 18x \\approx$?", "$\\log_3 18x = 2 + \\log_3 2x$: $12 + 13.3 = 25.3$.", 5]
+    ["State the trapezium rule.", "$\\int_a^b y\\,dx \\approx \\frac12 h[(y_0 + y_n) + 2(y_1 + \\cdots + y_{n-1})]$, $h = \\frac{b-a}{n}$.", 0],
+    ["$n$ is the number of?", "Strips. Ordinates $= n + 1$.", 1],
+    ["Does the trapezium rule over- or under-estimate on a convex curve?", "An over-estimate (chords above the arc).", 2],
+    ["Does the trapezium rule over- or under-estimate on a concave curve?", "An under-estimate (chords below the arc).", 3]
   ],
   quiz: [
     { q: "Five ordinates from $x = 1$ to $x = 3$: $h =$", opts: ["0.5", "0.4", "2", "0.25"], ans: 0, why: "Four strips: $2/4$." },
@@ -638,11 +637,11 @@ C["maths:9.5"] = {
     ] }
   ],
   flashcards: [
-    ["Model $v(t)$, \"the car stops at $t = T$\": equation?", "$v(T) = 0$."],
-    ["\"Maximum speed occurs when…\": equation?", "$\\frac{dv}{dt} = 0$, rearranged to the printed $t = g(t)$."],
-    ["June 2022 P1 Q8: $v = (10 - 0.4t)\\ln(t+1)$, $T = $?", "25 s."],
-    ["June 2025 P1 Q9: $v = 15t - te^{0.2t}$, $T =$?", "$5\\ln 15 \\approx 13.5$ s."],
-    ["A table of speeds at equal times: distance?", "Trapezium rule — area under the $v$–$t$ graph."]
+    ["Model $v(t)$, \"the car stops at $t = T$\": equation?", "$v(T) = 0$.", 0],
+    ["\"Maximum speed occurs when…\": equation?", "$\\frac{dv}{dt} = 0$, rearranged to the printed $t = g(t)$.", 1],
+    ["June 2022 P1 Q8: $v = (10 - 0.4t)\\ln(t+1)$, $T = $?", "25 s.", 2],
+    ["June 2025 P1 Q9: $v = 15t - te^{0.2t}$, $T =$?", "$5\\ln 15 \\approx 13.5$ s.", 3],
+    ["A table of speeds at equal times: distance?", "Trapezium rule — area under the $v$–$t$ graph.", 4]
   ],
   quiz: [
     { q: "$v = t(12 - e^{0.3t})$ stops when", opts: ["$t = \\frac{\\ln 12}{0.3}$", "$t = \\frac{0.3}{\\ln 12}$", "$t = \\frac{\\ln 12}{3}$", "$t = 0.3\\ln 12$"], ans: 0, why: "$e^{0.3t} = 12$." },

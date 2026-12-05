@@ -213,11 +213,11 @@ C["maths:5.1"] = {
     { callout: { t: "mnemonic", h: "\"Two sides and the angle between — cosine; a side facing its angle — sine\"", body: "Decides the rule in one glance. And \"$\\pi$ is a straight line\": $180° = \\pi$, so $60° = \\frac{\\pi}{3}$ because $180 \\div 3 = 60$." } }
   ],
   flashcards: [
-    ["State the cosine rule and the sine rule.", "$a^2 = b^2 + c^2 - 2bc\\cos A$; $\\frac{a}{\\sin A} = \\frac{b}{\\sin B}$."],
-    ["Area of a triangle from two sides and the included angle?", "$\\frac12 ab\\sin C$."],
-    ["Arc length, sector area, segment area (radians)?", "$r\\theta$; $\\frac12 r^2\\theta$; $\\frac12 r^2(\\theta - \\sin\\theta)$."],
-    ["Why does the sine rule have an ambiguous case?", "$\\sin\\theta = \\sin(180° - \\theta)$; the cosine rule does not because $\\cos$ is one-to-one on $[0°, 180°]$."],
-    ["$60°$, $45°$, $30°$ in radians?", "$\\frac{\\pi}{3}$, $\\frac{\\pi}{4}$, $\\frac{\\pi}{6}$."],
+    ["State the cosine rule and the sine rule.", "$a^2 = b^2 + c^2 - 2bc\\cos A$; $\\frac{a}{\\sin A} = \\frac{b}{\\sin B}$.", 0],
+    ["Area of a triangle from two sides and the included angle?", "$\\frac12 ab\\sin C$.", 1],
+    ["Arc length, sector area, segment area (radians)?", "$r\\theta$; $\\frac12 r^2\\theta$; $\\frac12 r^2(\\theta - \\sin\\theta)$.", 2],
+    ["Why does the sine rule have an ambiguous case?", "$\\sin\\theta = \\sin(180° - \\theta)$; the cosine rule does not because $\\cos$ is one-to-one on $[0°, 180°]$.", 3],
+    ["$60°$, $45°$, $30°$ in radians?", "$\\frac{\\pi}{3}$, $\\frac{\\pi}{4}$, $\\frac{\\pi}{6}$.", 4],
     ["Major sector 135 cm$^2$, reflex angle 4.8: minor arc?", "$r = 7.5$; $7.5(2\\pi - 4.8) = 15\\pi - 36$.", 6],
     ["Perimeter of a sector?", "$2r + r\\theta$ — do not forget the two radii.", 7],
     ["Area 15, sides 10 and 5: $\\cos\\theta$?", "$\\sin\\theta = 0.6$, $\\cos\\theta = \\pm0.8$.", 8],
@@ -625,7 +625,7 @@ C["maths:5.5"] = {
     { callout: { t: "mnemonic", h: "\"One function, then a quadratic\"", body: "The goal of every substitution: an equation in a single trig function, which is then a quadratic in disguise." } }
   ],
   flashcards: [
-    ["The Pythagorean identity and its two divided forms?", "$\\sin^2 + \\cos^2 = 1$; $1 + \\tan^2 = \\sec^2$; $1 + \\cot^2 = \\text{cosec}^2$."],
+    ["The Pythagorean identity and its two divided forms?", "$\\sin^2 + \\cos^2 = 1$; $1 + \\tan^2 = \\sec^2$; $1 + \\cot^2 = \\text{cosec}^2$.", 0],
     ["$\\sin\\theta(7\\sin\\theta - 4\\cos\\theta) = 4$ as a quadratic in $\\tan$?", "Write $4 = 4(\\sin^2 + \\cos^2)$, divide by $\\cos^2$: $3\\tan^2\\theta - 4\\tan\\theta - 4 = 0$.", 2],
     ["Why never divide an equation by $\\sin x$?", "It discards the solutions where $\\sin x = 0$.", 4],
     ["Solutions of $\\cos 3x = -\\frac12$ for $0 \\le x < 90°$?", "$3x = 120°, 240°$: $x = 40°, 80°$.", 5],
@@ -724,14 +724,14 @@ C["maths:5.6"] = {
     { callout: { t: "mnemonic", h: "\"Sine: sin-cos, cos-sin, same sign. Cosine: cos-cos, sin-sin, sign flips.\"", body: "The addition formulae in one breath." } }
   ],
   flashcards: [
-    ["$\\sin(A + B)$ and $\\cos(A + B)$?", "$\\sin A\\cos B + \\cos A\\sin B$; $\\cos A\\cos B - \\sin A\\sin B$."],
-    ["Three forms of $\\cos 2A$?", "$\\cos^2 A - \\sin^2 A = 2\\cos^2 A - 1 = 1 - 2\\sin^2 A$."],
-    ["$\\sin 2A$, $\\tan 2A$?", "$2\\sin A\\cos A$; $\\frac{2\\tan A}{1 - \\tan^2 A}$."],
-    ["$a\\cos\\theta + b\\sin\\theta = R\\cos(\\theta - \\alpha)$: $R$ and $\\alpha$?", "$R = \\sqrt{a^2 + b^2}$, $\\tan\\alpha = \\frac{b}{a}$."],
-    ["Maximum of $2\\cos\\theta + 8\\sin\\theta$?", "$2\\sqrt{17}$."],
-    ["$\\cos 3A$ in terms of $\\cos A$?", "$4\\cos^3 A - 3\\cos A$."],
+    ["$\\sin(A + B)$ and $\\cos(A + B)$?", "$\\sin A\\cos B + \\cos A\\sin B$; $\\cos A\\cos B - \\sin A\\sin B$.", 0],
+    ["Three forms of $\\cos 2A$?", "$\\cos^2 A - \\sin^2 A = 2\\cos^2 A - 1 = 1 - 2\\sin^2 A$.", 1],
+    ["$\\sin 2A$, $\\tan 2A$?", "$2\\sin A\\cos A$; $\\frac{2\\tan A}{1 - \\tan^2 A}$.", 2],
+    ["$a\\cos\\theta + b\\sin\\theta = R\\cos(\\theta - \\alpha)$: $R$ and $\\alpha$?", "$R = \\sqrt{a^2 + b^2}$, $\\tan\\alpha = \\frac{b}{a}$.", 3],
+    ["Maximum of $2\\cos\\theta + 8\\sin\\theta$?", "$2\\sqrt{17}$.", 4],
+    ["$\\cos 3A$ in terms of $\\cos A$?", "$4\\cos^3 A - 3\\cos A$.", 5],
     ["$5\\sin\\theta - 5\\cos\\theta$ in $R$-form?", "$5\\sqrt2\\sin(\\theta - 45°)$.", 7],
-    ["Why $R = \\sqrt{a^2 + b^2}$?", "$R\\cos\\alpha = a$, $R\\sin\\alpha = b$; square and add using $\\cos^2 + \\sin^2 = 1$.", 8],
+    ["Why $R = \\sqrt{a^2 + b^2}$?", "$R\\cos\\alpha = a$, $R\\sin\\alpha = b$; square and add using $\\cos^2 + \\sin^2 = 1$.", 8]
   ],
   quiz: [
     { q: "$\\cos(A - B) =$", opts: ["$\\cos A\\cos B + \\sin A\\sin B$", "$\\cos A\\cos B - \\sin A\\sin B$", "$\\sin A\\cos B - \\cos A\\sin B$", "$\\cos A - \\cos B$"], ans: 0, why: "Sign flips for cosine." },
@@ -925,9 +925,9 @@ C["maths:5.8"] = {
     { callout: { t: "mnemonic", h: "\"Sin-cos everything, one fraction, Pythagoras, doubles, factorise\"", body: "The five moves. If you are stuck, do the next one on the list." } }
   ],
   flashcards: [
-    ["Rule for proving an identity?", "Transform one side into the other (or both into the same thing); never move terms across $\\equiv$."],
-    ["$1 + \\cos 2\\theta$ and $1 - \\cos 2\\theta$?", "$2\\cos^2\\theta$; $2\\sin^2\\theta$."],
-    ["How do you turn $\\frac{1 + \\sin\\theta}{\\cos\\theta}$ into $\\frac{\\cos\\theta}{1 - \\sin\\theta}$?", "Multiply top and bottom by $1 - \\sin\\theta$; $1 - \\sin^2 = \\cos^2$; cancel a $\\cos\\theta$."],
+    ["Rule for proving an identity?", "Transform one side into the other (or both into the same thing); never move terms across $\\equiv$.", 0],
+    ["$1 + \\cos 2\\theta$ and $1 - \\cos 2\\theta$?", "$2\\cos^2\\theta$; $2\\sin^2\\theta$.", 1],
+    ["How do you turn $\\frac{1 + \\sin\\theta}{\\cos\\theta}$ into $\\frac{\\cos\\theta}{1 - \\sin\\theta}$?", "Multiply top and bottom by $1 - \\sin\\theta$; $1 - \\sin^2 = \\cos^2$; cancel a $\\cos\\theta$.", 2],
     ["$\\text{cosec}^2\\theta - 1 = $?", "$\\cot^2\\theta$.", 4],
     ["$\\tan\\theta\\sin 2\\theta \\equiv$?", "$2\\sin^2\\theta = 1 - \\cos 2\\theta$.", 5],
     ["First move in any proof with tan, sec, cosec, cot?", "Rewrite everything in $\\sin$ and $\\cos$.", 6]

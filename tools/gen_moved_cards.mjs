@@ -1,52 +1,50 @@
 #!/usr/bin/env node
 /* tools/gen_moved_cards.mjs — writes js/data/moved-cards.js (roadmap 5.19
-   item 4): the Maths flashcards that are several-step problems, which are
-   not quick recall (under about 30 seconds a card) and so live as exam
-   questions instead (KOS.questions.moveCards). A card moves when its
-   question asks for work (Find, Solve, Show, Prove, Integrate, …) and its
-   answer takes three steps or more (=, ⇒, ;, "then", "so"), or it is a
-   proof. The list only grows: a card once moved stays moved, so its
-   schedule (copied to the question at boot) is never orphaned.
+   item 4, CM-33): the curated Maths flashcards upgraded to self-contained
+   exam questions in js/data/content/maths-moved-exam.js. Keeping their
+   "c<i>" positions in KOS_MOVED_CARDS lets KOS.questions.migrate() copy
+   any unmigrated flashcard FSRS schedules to their exam-question keys at boot.
      node tools/gen_moved_cards.mjs           write
      node tools/gen_moved_cards.mjs --check   exit 1 when the file is stale */
-import { createRequire } from "node:module";
 import fs from "node:fs";
 import path from "node:path";
+import vm from "node:vm";
 import { fileURLToPath } from "node:url";
-const require = createRequire(import.meta.url);
-const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
-const OUT = path.join(ROOT, "js/data/moved-cards.js");
-const { boot } = require("./lib/app-harness.js");
 
-const VERB = /^(Find|Solve|Show|Prove|Integrate|Differentiate|Calculate|Evaluate|Work out|Expand|Factorise|Simplify|Determine)\b/i;
-const STEP = /=|\\Rightarrow|\\implies|;|\bthen\b|\bso\b/g;
-/* Additional multi-step / pen-and-paper / calculator / sketching Maths cards
-   identified by the T6 active-recall audit that fall outside the narrow
-   VERB + steps >= 3 heuristic above. */
-const EXTRA_MOVE = {"maths:1.1":[8,11],"maths:2.3":[8,9,10,13,18,19],"maths:2.5":[2,13,15,17],"maths:2.6":[2,13],"maths:2.7":[4,12,13,17,18],"maths:2.8":[12,15],"maths:2.10":[10,12,16],"maths:2.11":[12],"maths:3.1":[7,9],"maths:3.2":[13,19,21],"maths:3.3":[9,19],"maths:3.4":[9,10],"maths:4.1":[20,27,28],"maths:4.2":[10,11],"maths:4.3":[12],"maths:4.4":[9,15],"maths:4.5":[12,15,17],"maths:5.1":[12],"maths:5.6":[10],"maths:5.7":[9,12,13,16],"maths:6.1":[3,8,9,101],"maths:6.3":[5],"maths:6.4":[2,3],"maths:6.6":[8,9],"maths:6.7":[9,12,14,15,16],"maths:7.1":[14],"maths:7.3":[9,10,15],"maths:7.4":[17,19],"maths:7.5":[4,11,12,16],"maths:8.1":[7,10,11,101,102],"maths:8.2":[7,9,11,15,18],"maths:8.3":[5,6,10,11,12,13,14,16],"maths:8.4":[4],"maths:8.5":[4,10,12,14,15,16],"maths:8.6":[7,8,9,10,101],"maths:8.8":[1],"maths:9.2":[8],"maths:9.4":[5,8,13,15],"maths:9.5":[11],"maths:10.1":[7],"maths:10.4":[6,7,9,11],"maths:M7.1":[13],"maths:M7.2":[13],"maths:M7.4":[12,15,18],"maths:M7.5":[15],"maths:M8.1":[13,14],"maths:M8.2":[16],"maths:M8.4":[12,15,17,18],"maths:M8.5":[10,14,15],"maths:M8.6":[9,13,16],"maths:M9.1":[14,16],"maths:S3.1":[8,18],"maths:S3.2":[14,16],"maths:S3.3":[10,14],"maths:S4.1":[18,19,24],"maths:S4.2":[14,15,16,17,19,20],"maths:S4.3":[6],"maths:S5.1":[6,7,8,21],"maths:S5.2":[6,7,8,9,10,12,13,14,15,16,17],"maths:S5.3":[11,12,14]};
-const app = await boot({ clock: "2026-11-16T10:00:00" });
-const C = app.window.KOS_CONTENT;
-const was = app.window.KOS_MOVED_CARDS || {};
+const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
+const SRC = path.join(ROOT, "js/data/content/maths-moved-exam.js");
+const OUT = path.join(ROOT, "js/data/moved-cards.js");
+
 const out = {};
-Object.keys(was).forEach((t) => { out[t] = was[t].slice(); });
-Object.keys(EXTRA_MOVE).forEach((t) => { (out[t] = out[t] || []).push(...EXTRA_MOVE[t]); });
-for (const key of Object.keys(C).filter((k) => k.startsWith("maths:")).sort()) {
-  (C[key].flashcards || []).forEach((c, i) => {
-    const pos = c[2] == null ? i : c[2];
-    if (typeof pos !== "number") return;
-    const q = String(c[0]), a = String(c[1]);
-    const steps = (a.match(STEP) || []).length;
-    if (VERB.test(q) && (steps >= 3 || /^Prove\b/i.test(q))) (out[key] = out[key] || []).push(pos);
-  });
-}
+const ctx = {
+  KOS: {
+    content: {
+      extend(topic, data) {
+        if (!topic || !topic.startsWith("maths:") || !data || !Array.isArray(data.exam)) return;
+        for (const item of data.exam) {
+          const m = item && typeof item.qk === "string" ? /^c(\d+)$/.exec(item.qk) : null;
+          if (m) (out[topic] = out[topic] || []).push(Number(m[1]));
+        }
+      }
+    }
+  }
+};
+vm.runInNewContext(fs.readFileSync(SRC, "utf8"), ctx);
+
 const keys = Object.keys(out).sort((a, b) => a.localeCompare(b, "en", { numeric: true }));
 let n = 0;
-const body = keys.map((k) => { const v = [...new Set(out[k])].sort((a, b) => a - b); n += v.length; return "  " + JSON.stringify(k) + ": " + JSON.stringify(v); }).join(",\n");
+const body = keys.map((k) => {
+  const v = [...new Set(out[k])].sort((a, b) => a - b);
+  n += v.length;
+  return "  " + JSON.stringify(k) + ": " + JSON.stringify(v);
+}).join(",\n");
 const text = "/* GENERATED by tools/gen_moved_cards.mjs — do not edit by hand.\n   The Maths flashcards moved to their topic's exam questions (roadmap 5.19\n   item 4, js/core/questions.js): \"<topic>\": [card positions]. " + n + " cards. */\nwindow.KOS_MOVED_CARDS = {\n" + body + "\n};\n";
+
 if (process.argv.includes("--check")) {
   const cur = fs.existsSync(OUT) ? fs.readFileSync(OUT, "utf8") : "";
   if (cur !== text) { console.log("gen_moved_cards: js/data/moved-cards.js is stale"); process.exit(1); }
-  console.log("gen_moved_cards: current (" + n + " cards)"); process.exit(0);
+  console.log("gen_moved_cards: current (" + n + " cards)");
+  process.exit(0);
 }
 fs.writeFileSync(OUT, text);
 console.log("gen_moved_cards: " + n + " cards in " + keys.length + " topics");

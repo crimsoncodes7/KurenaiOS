@@ -190,8 +190,9 @@ step("G · Maths' several-step cards moved to exam questions", async () => {
   const t = topics[0], C = app.window.KOS_CONTENT[t];
   const keys = K.srs.cardsFor("maths", t.slice(6)).filter((c) => !c.custom && !c.redo).map((c) => c.key);
   M[t].forEach((i) => assert(keys.indexOf(t + ":" + i) < 0, "card " + i + " left the deck"));
-  const want = []; for (let i = 0; i < C.flashcards.length + M[t].length; i++) if (M[t].indexOf(i) < 0) want.push(t + ":" + i);
+  const want = C.flashcards.map((c, i) => t + ":" + (c[2] != null ? c[2] : i));
   eq(keys, want, "every other card keeps its key (invariant 87)");
+  assert(new Set(keys).size === keys.length && keys.some((k) => Number(k.slice(t.length + 1)) > M[t][0]), "pinned trailing keys survive past removed cards");
   const moved = C.exam.filter((e) => e.qk && /^c\d+$/.test(e.qk));
   eq(moved.map((e) => e.qk), M[t].map((i) => "c" + i), "they are the topic's exam questions");
   assert(moved.every((e) => e.marks >= 2 && e.ms.some((m) => /^\*\*Answer:\*\*/.test(m))), "each with marks and its model answer");

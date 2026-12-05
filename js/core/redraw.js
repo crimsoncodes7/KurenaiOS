@@ -342,6 +342,8 @@
     });
     if (cap.focus && (!document.activeElement || document.activeElement === document.body || document.activeElement === m)) {
       var t = findAgain(m, cap.focus);
+      /* CARBON-4-1: never onto a control that is hidden or switched off */
+      if (t && (t.hidden || t.disabled || (t.closest && t.closest("[hidden]")))) t = null;
       if (t) {
         try { t.focus({ preventScroll: true }); } catch (e) { try { t.focus(); } catch (e2) { /* detached */ } }
         if (cap.focus.s != null && isField(t) && t.value === cap.focus.value) {

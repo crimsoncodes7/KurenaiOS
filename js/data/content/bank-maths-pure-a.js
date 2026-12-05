@@ -21,16 +21,7 @@ X("maths:1.1", {
     { callout: { t: "tip", h: "Standard set-ups", body: "Odd: $2k+1$ · consecutive integers: $n, n+1$ · consecutive even: $2k, 2k+2$ · any integer is one of $3m, 3m+1, 3m+2$ · rational: $\\frac{p}{q}$ in lowest terms · the product of two consecutive integers is even." }}
   ],
   flashcards: [
-    ["Disprove: 'if $x^2 > 9$ then $x > 3$'.", "Counter-example $x = -4$: $x^2 = 16 > 9$ but $-4 < 3$, so the statement is false."],
-    ["Prove $n^2 + 5n$ is even for every natural number $n$.", "$n^2 + 5n = n(n+5)$. If $n$ is even the product is even; if $n$ is odd then $n + 5$ is even, so the product is even. Hence even for all $n$."],
-    ["Prove $(n+1)^3 - n^3$ is odd for all natural $n$.", "$(n+1)^3 - n^3 = 3n^2 + 3n + 1 = 3n(n+1) + 1$; $n(n+1)$ is even so $3n(n+1)$ is even, and adding 1 gives an odd number."],
-    ["Outline the proof by contradiction that $\\sqrt 2$ is irrational.", "Assume $\\sqrt 2 = p/q$ in lowest terms. Then $p^2 = 2q^2$ so $p$ is even, $p = 2m$; then $q^2 = 2m^2$ so $q$ is even — contradicting lowest terms. Hence $\\sqrt 2$ is irrational."],
-    ["Prove by exhaustion that the square of any integer is of the form $3k$ or $3k+1$.", "Every integer is $3m$, $3m+1$ or $3m+2$: squares are $9m^2 = 3(3m^2)$, $9m^2+6m+1 = 3(3m^2+2m)+1$, $9m^2+12m+4 = 3(3m^2+4m+1)+1$. All cases give $3k$ or $3k+1$."],
-    ["Prove: if $pq$ is even then at least one of $p$, $q$ is even.", "Assume both odd: $p = 2a+1$, $q = 2b+1$, so $pq = 4ab + 2a + 2b + 1$ which is odd — contradiction. So at least one is even."],
-    ["Prove $n^3 - n$ is a multiple of 4 for odd $n$.", "$n = 2k+1$: $n^3 - n = n(n-1)(n+1) = (2k+1)(2k)(2k+2) = 4k(k+1)(2k+1)$, a multiple of 4."],
-    ["Why does 'try $n = 1, 2, 3$ and it works' not prove a statement for all $n$?", "Checking cases proves only those cases; a general proof needs a general argument valid for every $n$."],
-    ["Prove there are no positive integers $p, q$ with $4p^2 - q^2 = 25$.", "$(2p - q)(2p + q) = 25$ with $2p + q > 2p - q > 0$ forces $2p+q = 25, 2p - q = 1$ giving $p = 6.5$ — not an integer. Contradiction."],
-    ["Prove that for positive $a, b$: $a + b \\ge 2\\sqrt{ab}$.", "$(\\sqrt a - \\sqrt b)^2 \\ge 0 \\Rightarrow a - 2\\sqrt{ab} + b \\ge 0 \\Rightarrow a + b \\ge 2\\sqrt{ab}$."]
+    ["Why does 'try $n = 1, 2, 3$ and it works' not prove a statement for all $n$?", "Checking cases proves only those cases; a general proof needs a general argument valid for every $n$.", 15]
   ],
   quiz: [
     { q: "Which is a valid counter-example to 'all primes are odd'?", opts: ["9", "2", "1", "15"], ans: 1, why: "2 is prime and even." },
@@ -69,12 +60,9 @@ X("maths:1.1", {
 
 X("maths:2.1", {
   flashcards: [
-    ["Simplify $\\dfrac{(2x^3)^2 \\times 4x^{-1}}{8x^2}$.", "$\\dfrac{4x^6 \\cdot 4x^{-1}}{8x^2} = \\dfrac{16x^5}{8x^2} = 2x^3$."],
-    ["Solve $9^{x-1} = 3^{y+2}$ for $y$ in terms of $x$.", "$3^{2x-2} = 3^{y+2} \\Rightarrow y = 2x - 4$.", 14],
+    ["Simplify $\\dfrac{(2x^3)^2 \\times 4x^{-1}}{8x^2}$.", "$\\dfrac{4x^6 \\cdot 4x^{-1}}{8x^2} = \\dfrac{16x^5}{8x^2} = 2x^3$.", 12],
     ["Write $\\dfrac{3x^2 - 5}{\\sqrt x}$ as a sum of powers of $x$.", "$3x^{3/2} - 5x^{-1/2}$.", 15],
-    ["Evaluate $16^{-3/4}$.", "$(16^{1/4})^{-3} = 2^{-3} = \\tfrac18$.", 16],
-    ["Solve $3^{x-2} \\times 4 = 2\\sqrt 2$… what first step?", "Write $2\\sqrt2 = 2^{3/2}$ and $4 = 2^2$: $3^{x-2} = 2^{-1/2}$, then take logs: $x = 2 - \\dfrac{\\ln 2}{2\\ln 3}$.", 17],
-    ["Solve $16a^2 = 2\\sqrt a$.", "$a^{3/2} = \\tfrac18 \\Rightarrow a = (\\tfrac18)^{2/3} = \\tfrac14$ (and $a = 0$).", 18]
+    ["Evaluate $16^{-3/4}$.", "$(16^{1/4})^{-3} = 2^{-3} = \\tfrac18$.", 16]
   ],
   quiz: [
     { q: "$27^{-2/3} =$", opts: ["$\\tfrac19$", "$-\\tfrac19$", "$-18$", "$9$"], ans: 0, why: "$27^{-2/3} = 1/(\\sqrt[3]{27})^2 = 1/3^2 = \\tfrac19$." },
@@ -102,7 +90,6 @@ X("maths:2.2", {
     ["Rationalise $\\dfrac{5}{2 - \\sqrt 3}$.", "Multiply by $\\dfrac{2 + \\sqrt3}{2 + \\sqrt3}$: $\\dfrac{5(2+\\sqrt3)}{4 - 3} = 10 + 5\\sqrt3$.", 13],
     ["Expand $(3 - \\sqrt 2)^2$.", "$9 - 6\\sqrt2 + 2 = 11 - 6\\sqrt 2$.", 14],
     ["Write $\\dfrac{\\sqrt{50} + \\sqrt 8}{\\sqrt 2}$ as an integer.", "$\\dfrac{5\\sqrt2 + 2\\sqrt2}{\\sqrt2} = 7$.", 15],
-    ["Solve $x\\sqrt 2 = 4 - x$, giving $x$ in the form $a + b\\sqrt2$.", "$x(\\sqrt2 + 1) = 4 \\Rightarrow x = \\dfrac{4}{\\sqrt2+1} = 4(\\sqrt2 - 1) = -4 + 4\\sqrt 2$.", 16],
     ["Why rationalise a denominator?", "To write the number in the standard exact form $a + b\\sqrt c$ with a rational denominator — required for 'exact' answers.", 17],
     ["Simplify $\\sqrt{18} \\times \\sqrt 8$.", "$\\sqrt{144} = 12$.", 18]
   ],
@@ -144,10 +131,6 @@ X("maths:2.3", {
     ["Complete the square: $x^2 - 8x + 17$.", "$(x - 4)^2 + 1$ — minimum value 1 at $x = 4$, so $x^2 - 8x + 17 > 0$ for all $x$.", 14],
     ["Complete the square: $2x^2 + 12x + 5$.", "$2(x+3)^2 - 13$.", 15],
     ["The profit model $P = 100 - 6.25(x - 9)^2$: what price gives maximum profit and what is it?", "$x = 9$ gives the maximum profit $P = 100$.", 16],
-    ["Find $k$ if $x^2 + kx + 9 = 0$ has equal roots.", "$k^2 - 36 = 0 \\Rightarrow k = \\pm 6$.", 17],
-    ["Line $y = kx - 2$ meets $y = x^2 + 2$ at two distinct points. Find the range of $k$.", "$x^2 - kx + 4 = 0$; $k^2 - 16 > 0 \\Rightarrow k < -4$ or $k > 4$.", 18],
-    ["Sketch $y = -2(x-3)^2 + 8$: vertex, direction, intercepts.", "Maximum at $(3, 8)$, opens downward, $y$-intercept $-10$, roots $x = 1, 5$.", 19],
-    ["Solve $x - 3\\sqrt x + 2 = 0$.", "Let $u = \\sqrt x$: $u^2 - 3u + 2 = 0 \\Rightarrow u = 1, 2 \\Rightarrow x = 1, 4$.", 20],
     ["A ball's path is $H = 2.5 - 0.1(x - 4)^2$… height of release and maximum?", "At $x = 0$: $H = 2.5 - 1.6 = 0.9$ m; maximum height 2.5 m at $x = 4$.", 21],
     ["Why is $P = 100 - 6.25(x-9)^2$ unrealistic for large $x$?", "It predicts unlimited negative profit; real profit is bounded and the price would be limited by what customers pay.", 22],
     ["Show $x^2 + 4x + 7 > 0$ for all real $x$.", "$(x+2)^2 + 3 \\ge 3 > 0$.", 23]
@@ -188,11 +171,7 @@ X("maths:2.3", {
 
 X("maths:2.4", {
   flashcards: [
-    ["Solve $y = 2x - 1$ and $x^2 + y^2 = 13$.", "$x^2 + (2x-1)^2 = 13 \\Rightarrow 5x^2 - 4x - 12 = 0 \\Rightarrow (5x + 6)(x - 2) = 0$: $(2, 3)$ and $(-1.2, -3.4)$."],
-    ["Solve $x + y = 5$, $xy = 6$.", "$x(5-x) = 6 \\Rightarrow x^2 - 5x + 6 = 0$: $(2, 3)$ and $(3, 2)$."],
-    ["Line meets curve at exactly one point means…", "The resulting quadratic has equal roots — discriminant zero — the line is a tangent."],
-    ["Find where $y = 3x - 2$ meets $y = x^2 - x + 1$.", "$x^2 - 4x + 3 = 0 \\Rightarrow x = 1, 3$: points $(1, 1)$ and $(3, 7)$."],
-    ["Solve $2x - y = 4$ and $x^2 + xy = 12$.", "$y = 2x - 4$: $x^2 + 2x^2 - 4x = 12 \\Rightarrow 3x^2 - 4x - 12 = 0$; $x = \\dfrac{4 \\pm \\sqrt{160}}{6} = \\dfrac{2 \\pm 2\\sqrt{10}}{3}$.", 14],
+    ["Line meets curve at exactly one point means…", "The resulting quadratic has equal roots — discriminant zero — the line is a tangent.", 11],
     ["Line $y = mx$ and circle $(x-4)^2 + y^2 = 4$: condition for two intersections?", "$(1 + m^2)x^2 - 8x + 12 = 0$, discriminant $64 - 48(1 + m^2) > 0 \\Rightarrow m^2 < \\tfrac13$.", 15]
   ],
   quiz: [
@@ -235,10 +214,7 @@ X("maths:2.5", {
   flashcards: [
     ["Solve $x^2 - x > 20$ in set notation.", "$(x-5)(x+4) > 0$: $\\{x : x < -4\\} \\cup \\{x : x > 5\\}$.", 11],
     ["Solve $3 - 2x \\ge 4x + 9$.", "$-6 \\ge 6x \\Rightarrow x \\le -1$.", 12],
-    ["Solve $x^2 + 3x - 10 \\le 0$.", "$(x+5)(x-2) \\le 0 \\Rightarrow -5 \\le x \\le 2$.", 13],
-    ["Solve $|2x - 5| < 3$.", "$-3 < 2x - 5 < 3 \\Rightarrow 1 < x < 4$.", 15],
     ["Solve $|x + 1| > 2$.", "$x + 1 > 2$ or $x + 1 < -2$: $x > 1$ or $x < -3$.", 16],
-    ["Solve $\\dfrac{3}{x} > 1$ for $x \\ne 0$.", "Sketch or cases: $0 < x < 3$ (for $x < 0$ the LHS is negative so never $> 1$).", 17],
     ["Solve simultaneously $x^2 - 4 < 0$ and $2x + 1 > 0$.", "$-2 < x < 2$ and $x > -\\tfrac12$: $-\\tfrac12 < x < 2$.", 18]
   ],
   quiz: [
@@ -277,10 +253,8 @@ X("maths:2.6", {
     { callout: { t: "tip", body: "Write the remainder-theorem line explicitly: \"$(x + 3)$ is a factor so $f(-3) = 0$\". When dividing by inspection, write $f(x) = (x + 3)(ax^2 + bx + c)$ and compare **the $x^3$ and constant coefficients first**, then one middle coefficient." }}
   ],
   flashcards: [
-    ["$(x + 3)$ is a factor of $f(x) = 2x^3 + ax^2 - 5x + 6$. Find $a$.", "$f(-3) = -54 + 9a + 15 + 6 = 0 \\Rightarrow a = \\tfrac{33}{9} = \\tfrac{11}{3}$.", 13],
     ["Factorise $2x^3 - 24x^2 + 40x$ completely.", "$2x(x^2 - 12x + 20) = 2x(x-2)(x-10)$.", 14],
     ["Given $f(-4) = 0$ for $f(x) = x^3 + 2x^2 - 5x + 12$, write $f(x) = (x+4)Q(x)$.", "$Q(x) = x^2 - 2x + 3$ (check: constant $12 = 4 \\times 3$, $x^2$: $-2 + 4 = 2$).", 15],
-    ["Solve $3x^3 - 17x^2 - 6x = 0$, hence solve $3(y-2)^3 - 17(y-2)^2 - 6(y-2) = 0$.", "$x(3x + 1)(x - 6) = 0 \\Rightarrow x = 0, -\\tfrac13, 6$; hence $y = 2, \\tfrac53, 8$.", 17],
     ["Remainder when $f(x) = x^3 - 2x + 1$ is divided by $(x - 2)$?", "$f(2) = 8 - 4 + 1 = 5$.", 18],
     ["Divide $x^3 - 7x - 6$ by $(x + 1)$.", "$x^2 - x - 6 = (x - 3)(x + 2)$; so $x^3 - 7x - 6 = (x+1)(x+2)(x-3)$.", 20]
   ],
@@ -330,11 +304,7 @@ X("maths:2.7", {
     { callout: { t: "tip", body: "A sketch scores for **shape**, **intercepts** and **asymptotes** — label each with its coordinates. For $y = (x-2)^2(x+3)$: touches at 2, crosses at $-3$, $y$-intercept 12." }}
   ],
   flashcards: [
-    ["Sketch $y = x(x - 3)(x + 2)$: intercepts and shape.", "Crosses at $-2, 0, 3$; positive cubic (rises to the right); passes through the origin."],
-    ["Sketch $y = (x - 2)^2(x + 3)$.", "Touches the $x$-axis at $x = 2$, crosses at $x = -3$, $y$-intercept 12, positive cubic shape."],
     ["$y = 9x - x^3$: for which $k$ does $y = k$ meet the curve at three points?", "Turning points at $x = \\pm\\sqrt3$ with $y = \\pm 6\\sqrt3$: $-6\\sqrt3 < k < 6\\sqrt3$.", 16],
-    ["$y$ is inversely proportional to $x^2$ and $y = 4$ when $x = 3$. Find $y$ when $x = 6$.", "$y = \\dfrac{36}{x^2}$, so $y = 1$.", 17],
-    ["Sketch $y = \\dfrac{1}{x^2}$.", "Both branches above the $x$-axis, asymptotes $x = 0$, $y = 0$, symmetric about the $y$-axis.", 18],
     ["Where does $y = x^3 - 4x$ cross the axes?", "$x(x-2)(x+2)$: at $-2, 0, 2$.", 19]
   ],
   quiz: [
@@ -378,10 +348,7 @@ X("maths:2.8", {
     { callout: { t: "memorise", body: "Domain of $f^{-1}$ = range of $f$; range of $f^{-1}$ = domain of $f$. $f^{-1}(7)$ is the value $x$ with $f(x) = 7$ — solve, don't invert. A function must be **one-to-one** to have an inverse; restrict the domain (e.g. $x \\ge 0$ for $x^2$) to make it so." }}
   ],
   flashcards: [
-    ["$f(x) = \\dfrac{2x + 1}{x - 3}$, $x \\ne 3$. Find $f^{-1}(x)$.", "$y(x-3) = 2x + 1 \\Rightarrow x(y - 2) = 3y + 1 \\Rightarrow f^{-1}(x) = \\dfrac{3x + 1}{x - 2}$, $x \\ne 2$.", 12],
     ["Range of $f(x) = 3 + \\sqrt{x - 2}$, $x \\ge 2$?", "$f(x) \\ge 3$.", 13],
-    ["$f(x) = 2x - 1$, $g(x) = x^2 + 3$. Find $gf(x)$ and $fg(x)$.", "$gf(x) = (2x-1)^2 + 3 = 4x^2 - 4x + 4$; $fg(x) = 2x^2 + 5$.", 15],
-    ["Find $f^{-1}(7)$ for $f(x) = \\dfrac{5x - 2}{x + 1}$.", "Solve $\\dfrac{5x-2}{x+1} = 7$: $5x - 2 = 7x + 7 \\Rightarrow x = -4.5$.", 17],
     ["Relationship between the graphs of $f$ and $f^{-1}$?", "Reflections of each other in the line $y = x$.", 18],
     ["$f(x) = \\dfrac{4x + 3}{2x - 1}$: express in the form $A + \\dfrac{B}{2x - 1}$ and state the range.", "$2 + \\dfrac{5}{2x - 1}$; range $f(x) \\ne 2$.", 19],
     ["$f(x) = e^{2x} + 1$. Find $f^{-1}$ and its domain.", "$f^{-1}(x) = \\tfrac12\\ln(x - 1)$, domain $x > 1$.", 20],
@@ -490,11 +457,8 @@ X("maths:2.10", {
     { callout: { t: "tip", body: "Check your constants by substituting one further value (e.g. $x = 0$) into the identity before integrating — a wrong constant costs every later mark." }}
   ],
   flashcards: [
-    ["Express $\\dfrac{5x + 7}{(x+1)(x+3)}$ in partial fractions.", "$\\dfrac{1}{x+1} + \\dfrac{4}{x+3}$ ($x = -1$: $2 = 2A$; $x = -3$: $-8 = -2B$).", 10],
     ["Express $\\dfrac{3x + 1}{(x - 1)^2}$ in partial fractions.", "$\\dfrac{3}{x - 1} + \\dfrac{4}{(x-1)^2}$.", 11],
-    ["Express $\\dfrac{2x^2 + 5x + 6}{(x+1)(x+2)}$ in partial fractions.", "Improper: $2 + \\dfrac{-x + 2}{(x+1)(x+2)} = 2 + \\dfrac{3}{x+1} - \\dfrac{4}{x+2}$.", 12],
-    ["How do you find $B$ in $\\dfrac{A}{x-1} + \\dfrac{B}{(x-1)^2}$?", "Substitute $x = 1$ into the identity $N(x) = A(x-1) + B$.", 15],
-    ["Express $\\dfrac{x}{(2x + 1)(x - 3)}$ in partial fractions.", "$x = 3$: $3 = 7B \\Rightarrow B = \\tfrac37$; $x = -\\tfrac12$: $-\\tfrac12 = -\\tfrac72 A \\Rightarrow A = \\tfrac17$: $\\dfrac{1}{7(2x+1)} + \\dfrac{3}{7(x-3)}$.", 16]
+    ["How do you find $B$ in $\\dfrac{A}{x-1} + \\dfrac{B}{(x-1)^2}$?", "Substitute $x = 1$ into the identity $N(x) = A(x-1) + B$.", 15]
   ],
   quiz: [
     { q: "$\\dfrac{1}{(x+1)(x+2)} =$", opts: ["$\\dfrac{1}{x+1} - \\dfrac{1}{x+2}$", "$\\dfrac{1}{x+1} + \\dfrac{1}{x+2}$", "$\\dfrac{2}{x+1} - \\dfrac{1}{x+2}$", "$\\dfrac{1}{x+2} - \\dfrac{1}{x+1}$"], ans: 0, why: "$x = -1$: $A = 1$; $x = -2$: $B = -1$." },
@@ -518,13 +482,12 @@ X("maths:2.10", {
 
 X("maths:2.11", {
   flashcards: [
-    ["A quadratic model $H = 5.85 - 0.05(x - 9)^2$ gives $H < 0$ for $x > 19.8$. What does this say about the model?", "It is only valid for $0 \\le x \\le 19.8$ — beyond the landing point the model has no meaning."],
-    ["What is meant by a limitation of a model?", "A way in which the model's assumptions or predictions differ from reality — e.g. treating an object as a particle, ignoring air resistance, predicting negative values."],
-    ["What is meant by a refinement of a model?", "A change that makes it more realistic, e.g. adding an air-resistance term or restricting the domain."],
-    ["Linear model for CO₂ emissions predicts a negative value in 2050. Comment.", "Extrapolation far beyond the data is unreliable; emissions cannot be negative, so the model breaks down."],
-    ["A tunnel is modelled by $y = 6 - 0.15x^2$. Does a coach 4 m wide and 4.2 m tall fit?", "At $x = 2$, $y = 5.4 > 4.2$, so yes — the edges of the coach clear the tunnel."],
-    ["Why give the domain of a model?", "The model is only justified where data exists or the situation makes sense (e.g. $0 \\le t \\le 20$)."],
-    ["Interpret the constant 100 in $P = 100 - 6.25(x - 9)^2$.", "The maximum profit (£10 000) achieved at the optimal price $x = 9$."]
+    ["A quadratic model $H = 5.85 - 0.05(x - 9)^2$ gives $H < 0$ for $x > 19.8$. What does this say about the model?", "It is only valid for $0 \\le x \\le 19.8$ — beyond the landing point the model has no meaning.", 8],
+    ["What is meant by a limitation of a model?", "A way in which the model's assumptions or predictions differ from reality — e.g. treating an object as a particle, ignoring air resistance, predicting negative values.", 9],
+    ["What is meant by a refinement of a model?", "A change that makes it more realistic, e.g. adding an air-resistance term or restricting the domain.", 10],
+    ["Linear model for CO₂ emissions predicts a negative value in 2050. Comment.", "Extrapolation far beyond the data is unreliable; emissions cannot be negative, so the model breaks down.", 11],
+    ["Why give the domain of a model?", "The model is only justified where data exists or the situation makes sense (e.g. $0 \\le t \\le 20$).", 13],
+    ["Interpret the constant 100 in $P = 100 - 6.25(x - 9)^2$.", "The maximum profit (£10 000) achieved at the optimal price $x = 9$.", 14]
   ],
   quiz: [
     { q: "A model gives a negative height for a ball. This indicates:", opts: ["a calculation error in the working", "the model is outside its valid domain", "the ball has gone below the ground", "nothing — negative heights are fine"], ans: 1, why: "Physical impossibility marks the domain limit." },
@@ -565,14 +528,13 @@ X("maths:3.1", {
     { callout: { t: "memorise", body: "Gradient $m = \\dfrac{y_2 - y_1}{x_2 - x_1}$ · $y - y_1 = m(x - x_1)$ · perpendicular gradient $-\\dfrac1m$ · distance $\\sqrt{(x_2-x_1)^2 + (y_2-y_1)^2}$ · midpoint $\\left(\\dfrac{x_1+x_2}{2}, \\dfrac{y_1+y_2}{2}\\right)$." }}
   ],
   flashcards: [
-    ["Equation of the line through $(2, -1)$ and $(6, 7)$ in the form $ax + by + c = 0$?", "$m = 2$: $y + 1 = 2(x - 2) \\Rightarrow 2x - y - 5 = 0$."],
-    ["Line perpendicular to $3x + 2y = 6$ through $(4, 1)$?", "Gradient of given line $-\\tfrac32$, so perpendicular $\\tfrac23$: $y - 1 = \\tfrac23(x - 4) \\Rightarrow 2x - 3y - 5 = 0$."],
-    ["Are $2x + 3y = 7$ and $3x - 2y = 1$ parallel, perpendicular or neither?", "Gradients $-\\tfrac23$ and $\\tfrac32$: product $-1$, perpendicular."],
-    ["Distance between $(1, 2)$ and $(7, 10)$?", "$\\sqrt{36 + 64} = 10$."],
-    ["A tree is 1.4 m tall at age 2 and 3.5 m at age 8. Linear model?", "$m = \\tfrac{2.1}{6} = 0.35$: $h = 0.35t + 0.7$; the gradient is the growth rate 0.35 m per year."],
-    ["Interpret $c$ in a linear model $V = 250 - 12t$ for fuel remaining.", "250 litres was the fuel at the start ($t = 0$); fuel falls by 12 litres per unit time."],
-    ["Area of the triangle formed by $2x + 3y = 12$ and the axes?", "Intercepts $(6, 0)$, $(0, 4)$: area $12$."],
-    ["Where does $y = 2x + 3$ meet $y = -\\tfrac12 x + 8$?", "$2x + 3 = -\\tfrac12 x + 8 \\Rightarrow x = 2$, point $(2, 7)$."]
+    ["Line perpendicular to $3x + 2y = 6$ through $(4, 1)$?", "Gradient of given line $-\\tfrac32$, so perpendicular $\\tfrac23$: $y - 1 = \\tfrac23(x - 4) \\Rightarrow 2x - 3y - 5 = 0$.", 10],
+    ["Are $2x + 3y = 7$ and $3x - 2y = 1$ parallel, perpendicular or neither?", "Gradients $-\\tfrac23$ and $\\tfrac32$: product $-1$, perpendicular.", 11],
+    ["Distance between $(1, 2)$ and $(7, 10)$?", "$\\sqrt{36 + 64} = 10$.", 12],
+    ["A tree is 1.4 m tall at age 2 and 3.5 m at age 8. Linear model?", "$m = \\tfrac{2.1}{6} = 0.35$: $h = 0.35t + 0.7$; the gradient is the growth rate 0.35 m per year.", 13],
+    ["Interpret $c$ in a linear model $V = 250 - 12t$ for fuel remaining.", "250 litres was the fuel at the start ($t = 0$); fuel falls by 12 litres per unit time.", 14],
+    ["Area of the triangle formed by $2x + 3y = 12$ and the axes?", "Intercepts $(6, 0)$, $(0, 4)$: area $12$.", 15],
+    ["Where does $y = 2x + 3$ meet $y = -\\tfrac12 x + 8$?", "$2x + 3 = -\\tfrac12 x + 8 \\Rightarrow x = 2$, point $(2, 7)$.", 16]
   ],
   quiz: [
     { q: "Midpoint of $(2, 5)$ and $(-4, 1)$:", opts: ["$(-1, 3)$", "$(3, 2)$", "$(-2, 4)$", "$(1, 3)$"], ans: 0, why: "$\\left(\\tfrac{2 - 4}{2}, \\tfrac{5 + 1}{2}\\right) = (-1, 3)$.", oi: 9 },
@@ -618,13 +580,10 @@ X("maths:3.2", {
     ]}}
   ],
   flashcards: [
-    ["Tangent to $(x-1)^2 + (y-2)^2 = 25$ at $(4, 6)$?", "Radius gradient $\\tfrac43$, tangent gradient $-\\tfrac34$: $y - 6 = -\\tfrac34(x - 4) \\Rightarrow 3x + 4y = 36$.", 13],
     ["Line $y = k$ cuts $x^2 + y^2 - 4x - 2y - 4 = 0$ at two points. Range of $k$?", "Centre $(2, 1)$, $r = 3$: $-2 < k < 4$.", 16],
     ["Equation of the circle with diameter endpoints $(1, 2)$ and $(7, 10)$?", "Centre $(4, 6)$, radius 5: $(x-4)^2 + (y-6)^2 = 25$.", 17],
     ["Shortest distance from $(7, 8)$ to the circle centre $(1, 0)$, radius 4?", "Distance to centre $10$, minus $r$: 6.", 18],
-    ["Two circles with radii 3 and $k$, centres 5 apart, intersect at two points. Range of $k$?", "$|3 - k| < 5 < 3 + k \\Rightarrow 2 < k < 8$.", 19],
-    ["Circle through $(0, 0)$ with centre $(3, 4)$: equation?", "$r = 5$: $(x-3)^2 + (y-4)^2 = 25$.", 20],
-    ["$y = mx$ is a tangent to $(x - 4)^2 + y^2 = 4$. Find $m$.", "$(1 + m^2)x^2 - 8x + 12 = 0$, discriminant zero: $64 = 48(1 + m^2) \\Rightarrow m = \\pm\\dfrac{1}{\\sqrt3}$.", 21]
+    ["Circle through $(0, 0)$ with centre $(3, 4)$: equation?", "$r = 5$: $(x-3)^2 + (y-4)^2 = 25$.", 20]
   ],
   quiz: [
     { q: "Centre of $x^2 + y^2 + 8x - 2y + 1 = 0$:", opts: ["$(4, -1)$", "$(-4, 1)$", "$(8, -2)$", "$(-8, 2)$"], ans: 1, why: "Half the coefficients, sign changed." },
@@ -686,8 +645,7 @@ X("maths:3.3", {
     ["Convert $x = \\tan\\theta$, $y = \\sec^2\\theta$.", "$y = 1 + x^2$.", 15],
     ["Point on $x = t^2 - 4$, $y = 6\\ln(t + 3)$ where $t = 1$?", "$(-3, 6\\ln 4)$.", 16],
     ["How do you find where a parametric curve crosses the $x$-axis?", "Solve $y(t) = 0$ for $t$, then substitute into $x(t)$.", 17],
-    ["Convert $x = \\dfrac{2t}{1 + t^2}$, $y = \\dfrac{1 - t^2}{1 + t^2}$.", "$x^2 + y^2 = \\dfrac{4t^2 + 1 - 2t^2 + t^4}{(1+t^2)^2} = 1$: the unit circle.", 18],
-    ["Tangent to $x = t^2$, $y = 2t$ at $t = 3$?", "$\\dfrac{dy}{dx} = \\dfrac{2}{2t} = \\tfrac13$ at $(9, 6)$: $y - 6 = \\tfrac13(x - 9)$.", 19]
+    ["Convert $x = \\dfrac{2t}{1 + t^2}$, $y = \\dfrac{1 - t^2}{1 + t^2}$.", "$x^2 + y^2 = \\dfrac{4t^2 + 1 - 2t^2 + t^4}{(1+t^2)^2} = 1$: the unit circle.", 18]
   ],
   quiz: [
     { q: "$x = 2t$, $y = t^2 - 1$ in Cartesian form is:", opts: ["$y = \\dfrac{x^2}{4} - 1$", "$y = \\dfrac{x^2}{2} - 1$", "$y = 4x^2 - 1$", "$y = \\dfrac{x^2 - 1}{4}$"], ans: 0, why: "$t = \\tfrac x2$, so $y = \\tfrac{x^2}{4} - 1$." },
@@ -720,10 +678,8 @@ X("maths:3.3", {
 
 X("maths:3.4", {
   flashcards: [
-    ["A dam's curved wall is $x = 6\\sin t$, $y = 5\\sin 2t$, $0 \\le t \\le \\tfrac\\pi2$. Where does it meet the $x$-axis?", "$y = 0 \\Rightarrow \\sin 2t = 0 \\Rightarrow t = 0, \\tfrac\\pi2$: $x = 0$ and $x = 6$."],
-    ["Why use parametric equations in a model?", "The parameter (often time) drives both coordinates; motion, curves that fail the vertical-line test, and shapes like ellipses are easier to express."],
-    ["A projectile has $x = 20t$, $y = 15t - 5t^2$. Find the Cartesian path.", "$t = \\dfrac{x}{20}$: $y = \\dfrac{3x}{4} - \\dfrac{x^2}{80}$.", 9],
-    ["Range of the projectile $x = 20t$, $y = 15t - 5t^2$?", "$y = 0 \\Rightarrow t = 3$: $x = 60$.", 10],
+    ["A dam's curved wall is $x = 6\\sin t$, $y = 5\\sin 2t$, $0 \\le t \\le \\tfrac\\pi2$. Where does it meet the $x$-axis?", "$y = 0 \\Rightarrow \\sin 2t = 0 \\Rightarrow t = 0, \\tfrac\\pi2$: $x = 0$ and $x = 6$.", 6],
+    ["Why use parametric equations in a model?", "The parameter (often time) drives both coordinates; motion, curves that fail the vertical-line test, and shapes like ellipses are easier to express.", 7],
     ["Greatest height of a parametric path $y = 15t - 5t^2$?", "$\\dfrac{dy}{dt} = 15 - 10t = 0 \\Rightarrow t = 1.5$, $y = 11.25$.", 11],
     ["A curve $x = 4\\cos t$, $y = 3\\sin t$ models a running track. Its Cartesian form and shape?", "$\\dfrac{x^2}{16} + \\dfrac{y^2}{9} = 1$ — an ellipse.", 12],
     ["What does $t$ often represent in a parametric model, and what limitation follows?", "Time; the model applies only for the stated interval of $t$ (e.g. until the object lands).", 13]

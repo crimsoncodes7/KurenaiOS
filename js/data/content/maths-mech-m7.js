@@ -447,7 +447,7 @@ C["maths:M7.1"] = {
     ] } }
   ],
   flashcards: [
-    ["How does displacement differ from distance?", "Displacement is the change in position (signed); distance is the total path length (never negative)."],
+    ["How does displacement differ from distance?", "Displacement is the change in position (signed); distance is the total path length (never negative).", 0],
     ["When are distance and |displacement| equal?", "When the object never turns round.", 2],
     ["Where can an object change direction?", "Where its velocity is zero.", 3],
     ["Average velocity of a round trip?", "Zero — the displacement is zero.", 4],
@@ -668,16 +668,16 @@ C["maths:M7.2"] = {
     ] } }
   ],
   flashcards: [
-    ["Gradient of a displacement-time graph?", "Velocity."],
-    ["Gradient of a velocity-time graph?", "Acceleration."],
-    ["Area under a velocity-time graph?", "Displacement."],
-    ["Area below the $t$-axis on a velocity-time graph?", "Negative displacement (moving backwards)."],
-    ["Area of an accelerate–cruise–decelerate journey with top speed $V$, total time $T$, cruise $c$?", "$\\frac12(T + c)V$."],
-    ["Horizontal line on a displacement-time graph?", "At rest."],
-    ["How does a distance-time graph look while the object accelerates from rest?", "A curve with increasing gradient."],
-    ["Train: 0.3 m s$^{-2}$ for 80 s. Top speed?", "24 m s$^{-1}$."],
-    ["Why can one suvat equation not be used for a whole journey?", "The acceleration changes between stages."],
-    ["A triangle journey: 120 s, 1500 m. Top speed?", "25 m s$^{-1}$."]
+    ["Gradient of a displacement-time graph?", "Velocity.", 0],
+    ["Gradient of a velocity-time graph?", "Acceleration.", 1],
+    ["Area under a velocity-time graph?", "Displacement.", 2],
+    ["Area below the $t$-axis on a velocity-time graph?", "Negative displacement (moving backwards).", 3],
+    ["Area of an accelerate–cruise–decelerate journey with top speed $V$, total time $T$, cruise $c$?", "$\\frac12(T + c)V$.", 4],
+    ["Horizontal line on a displacement-time graph?", "At rest.", 5],
+    ["How does a distance-time graph look while the object accelerates from rest?", "A curve with increasing gradient.", 6],
+    ["Train: 0.3 m s$^{-2}$ for 80 s. Top speed?", "24 m s$^{-1}$.", 7],
+    ["Why can one suvat equation not be used for a whole journey?", "The acceleration changes between stages.", 8],
+    ["A triangle journey: 120 s, 1500 m. Top speed?", "25 m s$^{-1}$.", 9]
   ],
   quiz: [
     { q: "On a velocity-time graph the area under the line gives", opts: ["displacement", "acceleration", "velocity", "time"], ans: 0, why: "Area $=$ velocity $\\times$ time $=$ displacement." },
@@ -1311,18 +1311,18 @@ C["maths:M7.4"] = {
     ] } }
   ],
   flashcards: [
-    ["$v$ from $s$?", "$v = \\dfrac{ds}{dt}$."],
-    ["$a$ from $v$?", "$a = \\dfrac{dv}{dt}$."],
-    ["$s$ from $v$?", "$s = \\int v\\,dt$ + a constant."],
-    ["When is calculus needed instead of suvat?", "When the acceleration varies with time."],
-    ["Condition for instantaneous rest?", "$v = 0$."],
-    ["Condition for maximum velocity (or \"stops accelerating\")?", "$a = 0$."],
-    ["What does $\\int_a^b v\\,dt$ give?", "The displacement from $t = a$ to $t = b$."],
-    ["How do you get a total distance with calculus?", "Split at each $v = 0$, integrate each piece, add the sizes."],
-    ["Moving perpendicular to $\\mathbf i$?", "The $\\mathbf i$-component of $\\mathbf v$ is zero."],
-    ["Moving parallel to $\\mathbf i + \\mathbf j$?", "The two components of $\\mathbf v$ are equal."],
-    ["Distance of $P$ from $O$?", "$|\\mathbf r|$."],
-    ["Force from a velocity vector?", "Differentiate to get $\\mathbf a$, then $\\mathbf F = m\\mathbf a$."]
+    ["$v$ from $s$?", "$v = \\dfrac{ds}{dt}$.", 0],
+    ["$a$ from $v$?", "$a = \\dfrac{dv}{dt}$.", 1],
+    ["$s$ from $v$?", "$s = \\int v\\,dt$ + a constant.", 2],
+    ["When is calculus needed instead of suvat?", "When the acceleration varies with time.", 3],
+    ["Condition for instantaneous rest?", "$v = 0$.", 4],
+    ["Condition for maximum velocity (or \"stops accelerating\")?", "$a = 0$.", 5],
+    ["What does $\\int_a^b v\\,dt$ give?", "The displacement from $t = a$ to $t = b$.", 6],
+    ["How do you get a total distance with calculus?", "Split at each $v = 0$, integrate each piece, add the sizes.", 7],
+    ["Moving perpendicular to $\\mathbf i$?", "The $\\mathbf i$-component of $\\mathbf v$ is zero.", 8],
+    ["Moving parallel to $\\mathbf i + \\mathbf j$?", "The two components of $\\mathbf v$ are equal.", 9],
+    ["Distance of $P$ from $O$?", "$|\\mathbf r|$.", 10],
+    ["Force from a velocity vector?", "Differentiate to get $\\mathbf a$, then $\\mathbf F = m\\mathbf a$.", 11]
   ],
   quiz: [
     { q: "$s = t^3 - 6t$. Then $v$ is", opts: ["$3t^2 - 6$", "$6t$", "$\\frac14 t^4 - 3t^2$", "$3t^2$"], ans: 0, why: "$v = \\frac{ds}{dt} = 3t^2 - 6$." },
@@ -1565,18 +1565,18 @@ C["maths:M7.5"] = {
     ] } }
   ],
   flashcards: [
-    ["Horizontal acceleration of a projectile?", "Zero — the horizontal velocity is constant."],
-    ["Vertical acceleration of a projectile?", "$g$ downwards."],
-    ["Velocity components at launch?", "$U\\cos\\alpha$ horizontal, $U\\sin\\alpha$ vertical."],
-    ["Condition at the greatest height?", "Vertical velocity zero."],
-    ["Greatest height on level ground?", "$\\dfrac{U^2\\sin^2\\alpha}{2g}$."],
-    ["Time of flight on level ground?", "$\\dfrac{2U\\sin\\alpha}{g}$."],
-    ["Range on level ground?", "$\\dfrac{U^2\\sin2\\alpha}{g}$."],
-    ["Angle for the greatest range?", "45°."],
-    ["Equation of the path?", "$y = x\\tan\\alpha - \\dfrac{gx^2(1 + \\tan^2\\alpha)}{2U^2}$."],
-    ["Speed at any instant?", "$\\sqrt{\\dot x^2 + \\dot y^2}$."],
-    ["Landing point 70 m below the launch point, up positive?", "$y = -70$."],
-    ["$\\tan\\alpha = \\frac34$, $U = 35$: components?", "28 horizontal, 21 vertical."]
+    ["Horizontal acceleration of a projectile?", "Zero — the horizontal velocity is constant.", 0],
+    ["Vertical acceleration of a projectile?", "$g$ downwards.", 1],
+    ["Velocity components at launch?", "$U\\cos\\alpha$ horizontal, $U\\sin\\alpha$ vertical.", 2],
+    ["Condition at the greatest height?", "Vertical velocity zero.", 3],
+    ["Greatest height on level ground?", "$\\dfrac{U^2\\sin^2\\alpha}{2g}$.", 4],
+    ["Time of flight on level ground?", "$\\dfrac{2U\\sin\\alpha}{g}$.", 5],
+    ["Range on level ground?", "$\\dfrac{U^2\\sin2\\alpha}{g}$.", 6],
+    ["Angle for the greatest range?", "45°.", 7],
+    ["Equation of the path?", "$y = x\\tan\\alpha - \\dfrac{gx^2(1 + \\tan^2\\alpha)}{2U^2}$.", 8],
+    ["Speed at any instant?", "$\\sqrt{\\dot x^2 + \\dot y^2}$.", 9],
+    ["Landing point 70 m below the launch point, up positive?", "$y = -70$.", 10],
+    ["$\\tan\\alpha = \\frac34$, $U = 35$: components?", "28 horizontal, 21 vertical.", 11]
   ],
   quiz: [
     { q: "At the top of its path a projectile's velocity is", opts: ["horizontal, $U\\cos\\alpha$", "zero, as the particle stops", "vertical, $U\\sin\\alpha$", "horizontal, $U\\sin\\alpha$"], ans: 0, why: "Only the vertical part is zero." },

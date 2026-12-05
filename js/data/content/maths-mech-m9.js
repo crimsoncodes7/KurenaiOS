@@ -332,11 +332,11 @@ C["maths:M9.1"] = {
     ] } }
   ],
   flashcards: [
-    ["Moment of a force about a point?", "Force × perpendicular distance from the point to its line of action (N m)."],
-    ["Conditions for equilibrium of a rigid body?", "Resultant force zero and total moment zero about any point."],
-    ["Where does the weight of a uniform rod act?", "At its midpoint."],
-    ["On the point of tilting about one support?", "The reaction at the other support is zero."],
-    ["Reaction of a smooth wall on a ladder?", "Horizontal (perpendicular to the wall)."],
+    ["Moment of a force about a point?", "Force × perpendicular distance from the point to its line of action (N m).", 0],
+    ["Conditions for equilibrium of a rigid body?", "Resultant force zero and total moment zero about any point.", 1],
+    ["Where does the weight of a uniform rod act?", "At its midpoint.", 2],
+    ["On the point of tilting about one support?", "The reaction at the other support is zero.", 3],
+    ["Reaction of a smooth wall on a ladder?", "Horizontal (perpendicular to the wall).", 4],
     ["Best point to take moments about for a ladder on rough ground?", "The foot $A$ — it removes $R$ and $F$.", 6],
     ["Uniform ladder, smooth wall, angle $\\theta$ to the ground: $S$?", "$\\frac12 W\\cot\\theta$.", 7],
     ["Which way does friction act at the foot of a ladder against a smooth wall?", "Towards the wall.", 8],

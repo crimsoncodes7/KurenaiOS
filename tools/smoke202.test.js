@@ -207,10 +207,10 @@ step("E · T5: Sub-part line breaks, worked-example rich(), & examFromWorked new
 });
 
 /* ---------------- F · T6+T7 Content & Zero-SRS-Key-Shift checks ---------------- */
-step("F · T6+T7: Moved Maths cards (250), clean LaTeX, clean Code/CS cards, & zero SRS key shifts", () => {
+step("F · T6+T7: Moved Maths cards (28 curated keepers, CM-33), clean LaTeX, clean Code/CS cards, & zero SRS key shifts", () => {
   const moved = app.window.KOS_MOVED_CARDS || {};
   const movedTotal = Object.keys(moved).reduce((n, k) => n + (moved[k] || []).length, 0);
-  assert(movedTotal >= 250, "moved-cards.js has >= 250 entries, got " + movedTotal);
+  assert(movedTotal === 28, "moved-cards.js has 28 curated keepers (CM-33), got " + movedTotal);
   const C = app.window.KOS_CONTENT;
   const s21 = JSON.stringify(C["maths:S2.1"] || {}), s23 = JSON.stringify(C["maths:S2.3"] || {});
   assert(!/(^|[^\\])\\t/.test(s21 + s23) && !/(^|[^t])ext–/.test(s21 + s23), "no broken single-backslash LaTeX in maths:S2.1 / S2.3");
