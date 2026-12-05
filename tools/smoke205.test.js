@@ -18,6 +18,11 @@
                 lab (lazy boot), and the two paid labs stay locked
      H · CARBON-SWEEP2-4  the header bell mounts at boot with no bundle
                 (Save-Data); subject.js left boot; the boot budget fell
+     I · MG-51  a typed entry that adopted a statement row is known to the
+                same month's OFX
+     J · MG-60  the app's own CSV export, read back, is all already here
+     K · MG-57  a pot move edited into a between-pots move is two rows
+     L · CARBON-2-1  a selection is dropped when the filter changes
 
    Run: node tools/smoke205.test.js */
 "use strict";
@@ -278,6 +283,120 @@ step("H · CARBON-SWEEP2-4: the bell is at boot; a subject desk loads on first u
     assert(lz.document.querySelector("#main [data-ui~='notify.row'], #main .k-empty, #main [data-ui~='ui.empty']"), "the full feed draws with the shared row");
     eq(lz.errors, [], "errors after the feed");
   } finally { lz.window.close(); }
+});
+
+/* ---------------- I–L · Money ---------------- */
+const fs = require("fs"), path = require("path");
+const MFIX = path.join(__dirname, "fixtures", "money");
+function settled(promise) {
+  return (async () => {
+    let done = false, val, err;
+    promise.then((v) => { done = true; val = v; }, (e) => { done = true; err = e; });
+    for (let i = 0; i < 2000 && !done; i++) await app.settle();
+    if (!done) throw new Error("a promise never settled");
+    if (err) throw err;
+    return val;
+  })();
+}
+const mcb = (fn) => settled(new Promise((res, rej) => fn((e, v) => e ? rej(e) : res(v))));
+const mread = (name) => K.money.csv.parse(K.money.csv.decode(new Uint8Array(fs.readFileSync(path.join(MFIX, name)))), name);
+const mpreview = (parsed) => mcb((c) => K.money.csv.preview(parsed, K.money.csv.guess(parsed.header), {}, c));
+const mall = async () => (await mcb((c) => K.money.exportAll(c))).tx;
+async function mwipe() {
+  await mcb((c) => K.money.importAll({ tx: [], del: [] }, c));
+  K.store.state.money = K.money.normalise({});
+  K.store.save();
+}
+
+step("I · MG-51: a typed entry that took the CSV's row is known to the OFX of the same month", async () => {
+  await fresh();
+  const M = K.money;
+  await mwipe();
+  await mcb((c) => M.addTx({ kind: "out", minor: 345, date: "2026-10-28", payee: "Heron Foods", cat: "food" }, c));
+  const parsed = mread("midata-comma.csv");
+  const pv = await mpreview(parsed);
+  const heron = pv.rows.filter((r) => r.same)[0];
+  assert(heron && heron.dupOf === "typed", "the CSV's Heron Foods row is the typed entry");
+  await mcb((c) => M.csv.import(pv.rows, { file: parsed.fileName, format: parsed.format, closing: pv.closing }, c));
+  const typed = (await mall()).filter((t) => t.src === "manual" && t.minor === 345)[0];
+  assert(typed && typed.imp && typed.adopt, "the typed entry adopted the row");
+  eq(typed.bank && typed.bank.date, "2026-10-29", "it keeps the bank's own day");
+  const before = (await mall()).length;
+  const ofx = await mpreview(mread("santander.ofx"));
+  const row = ofx.rows.filter((r) => r.minor === 345)[0];
+  assert(row && row.duplicate, "the OFX's Heron Foods is already here: " + JSON.stringify(row && { dup: row.duplicate, of: row.dupOf }));
+  await mcb((c) => M.csv.import(ofx.rows, { file: "santander.ofx", format: "ofx" }, c));
+  eq((await mall()).filter((t) => t.minor === 345).length, 1, "one £3.45 Heron Foods, not two");
+  assert((await mall()).length <= before + 1, "only the row the OFX cut short can be new");
+});
+
+step("J · MG-60: the app's own CSV export, imported over the same data, is all already here", async () => {
+  const M = K.money;
+  await mwipe();
+  await mcb((c) => M.addTx({ kind: "out", minor: 450, date: "2026-10-14", payee: "Greggs", cat: "food" }, c));
+  const parsed = mread("midata-comma.csv");
+  const pv = await mpreview(parsed);
+  await mcb((c) => M.csv.import(pv.rows, { file: parsed.fileName, format: parsed.format, closing: pv.closing }, c));
+  const stored = await mall();
+  assert(stored.some((t) => t.imp && t.src === "csv"), "some entries came from the statement");
+  const text = await mcb((c) => M.csv.export(null, null, c));
+  const own = await mpreview(M.csv.parse(text, "kurenai.csv"));
+  eq([own.rows.length, own.rows.filter((r) => !r.duplicate).length], [stored.length, 0], "every row of the export is already here");
+  /* each stored entry is used once: the same file with one more line has exactly one new row */
+  const extra = text + text.trim().split("\n").slice(-1)[0] + "\n";
+  const twice = await mpreview(M.csv.parse(extra, "kurenai.csv"));
+  eq(twice.rows.filter((r) => !r.duplicate).length, 1, "a second copy of a line is new");
+});
+
+step("K · MG-57: editing a pot move into a between-pots move updates it and adds one", async () => {
+  const M = K.money;
+  await mwipe();
+  const laptop = M.addPot({ name: "Laptop" }), emergency = M.addPot({ name: "Emergency" });
+  K.store.save();
+  await mcb((c) => M.addTx({ kind: "transfer", minor: 4000, date: "2026-12-02", pot: emergency.id, dir: "in", payee: "" }, c));
+  const t = (await mall())[0];
+  K.show("money", "transactions");
+  await app.settle();
+  K.moneyUI.entryEditor(t);
+  await app.settle();
+  const from = doc.querySelector("select[aria-label='From']"), to = doc.querySelector("select[aria-label='To']");
+  assert(from && to, "the move's From and To");
+  eq(to.value, emergency.id, "To is Emergency");
+  from.value = laptop.id; from.dispatchEvent(new app.window.Event("change", { bubbles: true }));
+  doc.querySelector("[data-ui~='money.ed-save']").click();
+  for (let i = 0; i < 20; i++) await app.settle();
+  const rows = (await mall()).filter((x) => x.kind === "transfer").map((x) => [x.pot === laptop.id ? "laptop" : "emergency", x.dir, x.minor]).sort();
+  eq(rows, [["emergency", "in", 4000], ["laptop", "out", 4000]], "two moves: out of Laptop, into Emergency");
+  assert((await mall()).some((x) => x.syncId === t.syncId), "the edited entry is one of them");
+  eq(app.errors, [], "errors");
+});
+
+step("L · CARBON-2-1: a selection made under one filter is dropped when the filter changes", async () => {
+  const M = K.money;
+  await mwipe();
+  await mcb((c) => M.addTx({ kind: "out", minor: 100, date: "2026-12-01", payee: "Cafe", cat: "food" }, c));
+  await mcb((c) => M.addTx({ kind: "out", minor: 200, date: "2026-12-02", payee: "Bus", cat: "transport" }, c));
+  K.show("money", "transactions");
+  for (let i = 0; i < 10; i++) await app.settle();
+  const allBox = doc.querySelector("[data-ui~='money.tx-select-all']");
+  assert(allBox, "Select all");
+  allBox.checked = true; allBox.dispatchEvent(new app.window.Event("change", { bubbles: true }));
+  assert(!doc.querySelector("[data-ui~='money.bulk']").hidden, "the bulk bar shows two selected");
+  const cat = doc.querySelector("[data-ui~='money.tx-cat']");
+  cat.value = "food"; cat.dispatchEvent(new app.window.Event("change", { bubbles: true }));
+  for (let i = 0; i < 10; i++) await app.settle();
+  assert(doc.querySelector("[data-ui~='money.bulk']").hidden, "another filter starts with nothing selected");
+  cat.value = ""; cat.dispatchEvent(new app.window.Event("change", { bubbles: true }));
+  for (let i = 0; i < 10; i++) await app.settle();
+  eq([...doc.querySelectorAll("[data-ui~='money.tx-tick']")].filter((b) => b.checked).length, 0, "and back: still none");
+  /* leaving the page and coming back is a new visit */
+  doc.querySelector("[data-ui~='money.tx-select-all']").checked = true;
+  doc.querySelector("[data-ui~='money.tx-select-all']").dispatchEvent(new app.window.Event("change", { bubbles: true }));
+  K.show("home"); await app.settle();
+  K.show("money", "transactions");
+  for (let i = 0; i < 10; i++) await app.settle();
+  assert(doc.querySelector("[data-ui~='money.bulk']").hidden, "a new visit starts with nothing selected");
+  eq(app.errors, [], "errors");
 });
 
 (async () => {
