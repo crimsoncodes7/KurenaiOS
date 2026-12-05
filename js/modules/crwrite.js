@@ -69,11 +69,10 @@
 
   /* ---------------- the drafts page ---------------- */
   function listPage(main) {
-    var box = el("section", { class: "k-card k-cr-drafts", "data-ui": "cr.drafts", "aria-label": "Your drafts" }, [
-      el("div", { class: "k-card-head" }, [el("span", { class: "k-card-title", text: "Drafts" }), el("span", { class: "k-card-meta", text: "on this device" }),
-        el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", "data-ui": "cr.draft-new", text: "New draft",
-          onclick: function () { create({ title: "Untitled" }, function (id) { if (id) KOS.show("creatives", { page: "write", id: id }); }); } })])
-    ]);
+    var newBtn = el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", "data-ui": "cr.draft-new", text: "New draft",
+      onclick: function () { create({ title: "Untitled" }, function (id) { if (id) KOS.show("creatives", { page: "write", id: id }); }); } });
+    var head = el("div", { class: "k-card-head" }, [el("span", { class: "k-card-title", text: "Drafts" }), el("span", { class: "k-card-meta", text: "on this device" })]);
+    var box = el("section", { class: "k-card k-cr-drafts", "data-ui": "cr.drafts", "aria-label": "Your drafts" }, [head]);
     var rows = el("div", { class: "k-cr-draftlist", role: "list" });
     box.appendChild(rows);
     main.appendChild(box);
@@ -85,6 +84,7 @@
             onclick: function () { create({ title: "Untitled" }, function (id) { if (id) KOS.show("creatives", { page: "write", id: id }); }); } }) }));
         return;
       }
+      head.appendChild(newBtn);
       docs.forEach(function (d) {
         rows.appendChild(el("button", { type: "button", class: "k-cr-draftrow", role: "listitem", "data-ui": "cr.draft-row", onclick: function () { KOS.show("creatives", { page: "write", id: d.id.slice(4) }); } }, [
           el("span", { class: "k-cr-draftrow-t", text: d.title }),
@@ -99,13 +99,20 @@
   function deskPage(main, id) {
     var holder = el("div", { class: "k-cr-write", "data-ui": "cr.writing-desk" });
     main.appendChild(holder);
+    var cache = KOS.view && KOS.view.memo ? KOS.view.memo("crWrite:" + id, function () { return { doc: null }; }) : null;
+    if (cache && cache.doc) {
+      build(holder, cache.doc, cache);
+      return;
+    }
+    var still = KOS.view && KOS.view.token ? KOS.view.token() : function () { return holder.isConnected; };
     load(id, function (doc) {
-      if (!holder.isConnected) return;
+      if (!still() || !holder.isConnected) return;
       if (!doc) { holder.appendChild(KOS.ui.emptyState({ mark: "文", title: "This draft is not on this device", body: "Drafts stay where they were written.", action: el("button", { type: "button", class: "k-btn", text: "All drafts", onclick: function () { KOS.show("creatives", { page: "write" }); } }) })); return; }
-      build(holder, doc);
+      if (cache) cache.doc = doc;
+      build(holder, doc, cache);
     });
   }
-  function build(holder, doc) {
+  function build(holder, doc, cache) {
     var s = doc.lesson ? CR().study(doc.lesson, doc.study) : null, target = s && s.target ? s.target : 0;
     var proj = doc.unit != null ? CR().project(doc.unit) : null;
     var timer = null;
@@ -127,6 +134,7 @@
        before you leave the desk, is written at once rather than after the
        600 ms pause it never reaches */
     function flush() { if (!timer) return; clearTimeout(timer); timer = null; save(doc); }
+    if (cache) cache.cancel = function () { clearTimeout(timer); timer = null; };
     function onHide() { if (document.visibilityState === "hidden") flush(); }
     window.addEventListener("pagehide", flush);
     document.addEventListener("visibilitychange", onHide);
@@ -194,7 +202,8 @@
           KOS.focus.start({ mode: "custom", workMin: +mins.value, breakMin: 0, subject: SID, ref: doc.lesson || null,
             objective: "Sprint: " + (+tgt.value || 150) + " words · " + doc.title });
           KOS.rerender();
-          area.focus();
+          var livePaper = document.querySelector('[data-ui~="cr.paper"]');
+          if (livePaper) livePaper.focus();
         } })
     ]);
   }
@@ -205,7 +214,10 @@
       box.appendChild(el("div", { class: "k-cr-versions-h" }, [el("span", { class: "k-kicker", text: "Versions" }),
         el("button", { type: "button", class: "k-btn k-btn--sm", "data-ui": "cr.version-save", text: "Keep this version", onclick: function () {
           var t = area.value; if (doc.versions.length && doc.versions[doc.versions.length - 1].text === t) { KOS.ui.toast("Nothing changed since the last version."); return; }
-          doc.versions.push({ at: Date.now(), text: t, words: words(t) }); later(); paint(); KOS.a11y.announce("Version " + doc.versions.length + " kept.");
+          doc.versions.push({ at: Date.now(), text: t, words: words(t) }); later(); paint();
+          var keepBtn = box.querySelector('[data-ui~="cr.version-save"]');
+          if (keepBtn) keepBtn.focus();
+          KOS.a11y.announce("Version " + doc.versions.length + " kept.");
         } })]));
       if (!doc.versions.length) { box.appendChild(el("p", { class: "k-muted", text: "None yet." })); return; }
       box.appendChild(el("ol", { class: "k-cr-verlist" }, doc.versions.map(function (v, i) {
@@ -217,10 +229,31 @@
             var prevLen = doc.versions.length, pushed = false;
             if (!prevLen || doc.versions[prevLen - 1].text !== prev) { doc.versions.push({ at: Date.now(), text: prev, words: words(prev) }); pushed = true; }
             doc.text = targetText; area.value = targetText; paintCount(); later(); paint();
+            area.focus();
             KOS.ui.toast("Restored " + label + (pushed ? " · previous text kept as v" + doc.versions.length : ""), false, { label: "Undo", run: function () {
-              doc.text = prev;
-              if (pushed && doc.versions.length === prevLen + 1 && doc.versions[prevLen].text === prev) doc.versions.pop();
-              if (area.isConnected) { area.value = prev; paintCount(); later(); paint(); } else save(doc);
+              function applyUndo(targetDoc, curText, live) {
+                targetDoc.versions = targetDoc.versions || [];
+                if (pushed && targetDoc.versions.length === prevLen + 1 && targetDoc.versions[prevLen].text === prev) targetDoc.versions.pop();
+                if (curText !== targetText && (!targetDoc.versions.length || targetDoc.versions[targetDoc.versions.length - 1].text !== curText)) {
+                  targetDoc.versions.push({ at: Date.now(), text: curText, words: words(curText) });
+                }
+                targetDoc.text = prev;
+                if (live) { area.value = prev; paintCount(); later(); paint(); area.focus(); return; }
+                var docId = String(targetDoc.id || "").replace(/^doc:/, "");
+                var cache = document.querySelector('[data-ui~="cr.writing-desk"]') && KOS.view && KOS.view.memo ? KOS.view.memo("crWrite:" + docId) : null;
+                if (cache) { if (cache.cancel) cache.cancel(); if (cache.doc && cache.doc.id === targetDoc.id) cache.doc = targetDoc; }
+                save(targetDoc, function () { if (KOS.rerender) KOS.rerender(); });
+              }
+              if (area.isConnected) {
+                applyUndo(doc, area.value, true);
+              } else {
+                var docId = String(doc.id || "").replace(/^doc:/, "");
+                load(docId, function (latest) {
+                  var targetDoc = latest || doc;
+                  var liveArea = document.querySelector('[data-ui~="cr.writing-desk"] [data-ui~="cr.paper"]');
+                  applyUndo(targetDoc, liveArea ? liveArea.value : targetDoc.text, false);
+                });
+              }
             } });
           } })]);
       }).reverse()));

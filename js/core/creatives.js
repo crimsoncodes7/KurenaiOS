@@ -150,10 +150,10 @@
     if (files.available()) files.del(id);
   }
   /* promotion is a separate, deliberate tap, never automatic (invariant 156) */
-  function promote(id, on) {
+  function promote(id, on, at) {
     if (KOS.achievements) KOS.achievements.touch("creatives");   // the Badge Wall (roadmap 5.16)
     var w = S().works[id]; if (!w) return;
-    w.portfolio = on ? Date.now() : null;
+    w.portfolio = on ? (typeof at === "number" && at > 0 ? at : Date.now()) : null;
     if (on) first("promoted");
     store.save();
   }

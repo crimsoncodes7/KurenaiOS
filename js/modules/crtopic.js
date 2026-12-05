@@ -52,7 +52,9 @@
   function studyCard(L, s, o) {
     o = o || {};
     var works = CR().studyWorks(L.id, s.id), passed = CR().studyPassed(L.id, s.id), last = works[0];
-    var state = passed ? "passed" : works.length ? "saved" : null;
+    var unchecked = last && !last.check ? last : null;
+    var notYet = !passed && last && last.check && !last.check.pass;
+    var state = passed ? "passed" : unchecked ? "saved" : notYet ? "notyet" : null;
     return el("article", { class: "k-cr-study", "data-ui": "cr.study", "data-state": state || (o.next ? "next" : null) }, [
       el("div", { class: "k-cr-study-top" }, [
         el("span", { class: "k-mono k-cr-study-id", text: L.id + "·" + s.id }),
@@ -65,11 +67,13 @@
       ]),
       tipLine(L.id, s.id),
       el("div", { class: "k-cr-study-foot" }, [
-        state ? el("span", { class: "k-cr-done", "data-tone": passed ? "done" : "now" }, [passed ? "✓ Check passed" : "✓ Saved · check to do"]) : null,
+        passed ? el("span", { class: "k-cr-done", "data-tone": "done", text: "✓ Check passed" })
+          : unchecked ? el("span", { class: "k-cr-done", "data-tone": "now", text: "✓ Saved · check to do" })
+          : notYet ? el("span", { class: "k-muted", text: "Not yet · try another rep" }) : null,
         el("span", { class: "k-cr-grow" }),
-        last && !passed ? el("button", { type: "button", class: "k-btn", "data-ui": "cr.check-open", text: "Do the check", onclick: function () { KOS.show("creatives", { page: "check", id: last.id }); } }) : null,
+        unchecked ? el("button", { type: "button", class: "k-btn", "data-ui": "cr.check-open", text: "Do the check", onclick: function () { KOS.show("creatives", { page: "check", id: unchecked.id }); } }) : null,
         last ? el("button", { type: "button", class: "k-btn", "data-ui": "cr.log-open", text: "Open in Practice Log", onclick: function () { KOS.show("creatives", { page: "log", id: last.id }); } }) : null,
-        el("button", { type: "button", class: !works.length && o.next ? "k-btn k-btn--primary" : "k-btn", "data-intent": !works.length && o.next ? "primary" : null, "data-ui": "cr.study-start",
+        el("button", { type: "button", class: (!works.length && o.next) || notYet ? "k-btn k-btn--primary" : "k-btn", "data-intent": (!works.length && o.next) || notYet ? "primary" : null, "data-ui": "cr.study-start",
           text: works.length ? "Another rep" : "▶ Start", onclick: function () { startStudy(L.id, s.id); } })
       ].filter(Boolean))
     ]);
