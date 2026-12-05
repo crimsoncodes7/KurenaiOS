@@ -1768,14 +1768,16 @@
         var missing = [];
         (args.add || []).forEach(function (n) {
           if (!entry.routes.some(function (r) { return r.name === n; })) {
-            entry.routes.push({ name: n, cleared: false, completedAt: null });
+            entry.routes.push(KOS.mediadb.normRoute({ name: n }));
           }
         });
         (args.setCleared || []).forEach(function (op) {
           var r = entry.routes.find(function (x) { return x.name === op.name; });
           if (!r) { missing.push(op.name); return; }
-          r.cleared = op.cleared;
-          r.completedAt = op.cleared ? Date.now() : null;
+          if (!!r.cleared === op.cleared) return;
+          var day = op.cleared ? KOS.srs.todayISO() : null;
+          r.cleared = op.cleared; r.status = op.cleared ? "cleared" : "not_started";
+          r.completedAt = r.finished = day;
         });
         (args.remove || []).forEach(function (n) {
           entry.routes = entry.routes.filter(function (r) { return r.name !== n; });
