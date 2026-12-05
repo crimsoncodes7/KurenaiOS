@@ -466,16 +466,18 @@
 .k-vn-rt-row[data-state~="cleared"] .k-vn-name { color: var(--text-2); }
 .k-vn-rt-endsel { flex: 0 0 var(--vn-rt-endsel-w); inline-size: var(--vn-rt-endsel-w); min-inline-size: 0; }
 .k-vn-rt-row:not([data-ending="none"]) .k-vn-rt-endsel { color: var(--rt-c); }
-.k-vn-rt-meta { flex: 0 0 auto; font-size: var(--fs-11-5); white-space: nowrap; }
+.k-vn-rt-namecol { display: flex; flex: 1 1 auto; flex-direction: column; min-inline-size: 0; }
+.k-vn-rt-namecol > .k-vn-name { flex: 0 0 auto; padding-block: var(--sp-2); }
+.k-vn-rt-meta { font-size: var(--fs-11-5); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .k-vn-rt-meta:empty { display: none; }
 .k-vn-rt-detail { flex: 0 0 auto; }
 .k-vn-rt-move:disabled { opacity: 0.35; }
 .k-vn-rt-add > .k-vn-name { flex: 1 1 auto; }
 
 /* a route's own tab */
-.k-vn-rt-bar { display: flex; align-items: flex-end; gap: var(--sp-12); }
-.k-vn-rt-bar > .k-field { flex: 1 1 auto; min-inline-size: 0; }
-.k-vn-rt-thumb { position: relative; flex: 0 0 auto; inline-size: var(--vn-rt-thumb-lg-w); block-size: var(--vn-rt-thumb-lg-h); border-radius: var(--r-8); overflow: hidden; background: var(--s3); }
+.k-vn-rt-artrow { display: flex; align-items: center; gap: var(--sp-10); }
+.k-vn-rt-artrow > .k-btn { flex: 1 1 auto; }
+.k-vn-rt-thumb { position: relative; flex: 0 0 auto; inline-size: var(--vn-rt-thumb-w); block-size: var(--vn-rt-thumb-h); border-radius: var(--r-6); overflow: hidden; background: var(--s3); }
 
 /* the Routes map: trunk → lanes → (finale) */
 .k-mgrid[data-layout="routes"] { display: flex; flex-direction: column; gap: var(--sp-16); }
@@ -484,7 +486,7 @@
 .k-vn-rmap-head > .k-vn-chs-id { flex: 1 1 auto; }
 .k-vn-rmap-prog { flex: 0 0 auto; display: flex; flex-direction: column; align-items: flex-end; gap: var(--sp-6); inline-size: var(--vn-rt-finale-w); }
 .k-vn-rmap-prog > .k-bar { display: block; inline-size: 100%; }
-.k-vn-rmap-frac { font-size: var(--fs-15); font-weight: var(--weight-semibold); }
+.k-vn-rmap-frac { flex: 0 0 auto; font-size: var(--fs-15); font-weight: var(--weight-semibold); white-space: nowrap; }
 .k-vn-rmap-flow { display: grid; grid-template-columns: var(--vn-rt-trunk-w) minmax(0, 1fr); align-items: center; }
 .k-vn-rmap-flow[data-has-finale="true"] { grid-template-columns: var(--vn-rt-trunk-w) minmax(0, 1fr) var(--vn-rt-finale-w); }
 .k-vn-rt-trunk { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: var(--sp-2); padding: var(--sp-12) var(--sp-14); border: 0; border-radius: var(--r-14); background: var(--s2); box-shadow: inset 0 0 0 var(--hairline) var(--line); font: inherit; color: var(--text); text-align: start; cursor: pointer; }
@@ -1080,7 +1082,8 @@
 /* the Routes map as a vertical metro line: the trunk on top, the rail down
    the left, the finale where it ends */
 .k-vn-rmap-flow, .k-vn-rmap-flow[data-has-finale="true"] { grid-template-columns: minmax(0, 1fr); gap: var(--sp-8); }
-.k-vn-rt-trunk { flex-direction: row; align-items: center; justify-content: space-between; }
+.k-vn-rt-trunk { flex-direction: row; align-items: baseline; gap: var(--sp-12); }
+.k-vn-rt-trunk-sub { margin-inline-start: auto; }
 .k-vn-rt-trunk::after { inset-inline-start: var(--sp-20); inset-block-start: 100%; inline-size: var(--ring-1-5); block-size: var(--sp-8); transform: none; }
 .k-vn-rt-lanes, .k-vn-rt-finales { margin-inline-start: var(--sp-20); }
 .k-vn-rt-lane:first-child::before { inset-block-start: calc(-1 * var(--sp-8)); border-block-start: 0; border-radius: 0; background: var(--rt-stub); }
@@ -1131,13 +1134,12 @@
 .k-bk-band--3 > :first-child { grid-column: 1 / -1; }
 /* a route row on two lines: status, name and Details; then its ending,
    facts and the moves */
-.k-vn-rt-row { display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto auto auto; grid-template-areas: "grip st name name name det" "end end meta up down rm"; row-gap: var(--sp-6); }
+.k-vn-rt-row { display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto auto auto; grid-template-areas: "grip st name name name det" ". . end up down rm"; row-gap: var(--sp-6); }
 .k-vn-rt-row > .k-grip { grid-area: grip; }
 .k-vn-rt-row > .k-vn-rt-stbtn { grid-area: st; }
 .k-vn-rt-row > .k-vn-rt-sw { display: none; }
-.k-vn-rt-row > .k-vn-name { grid-area: name; }
-.k-vn-rt-row > .k-vn-rt-endsel { grid-area: end; inline-size: 100%; }
-.k-vn-rt-row > .k-vn-rt-meta { grid-area: meta; display: block; overflow: hidden; text-overflow: ellipsis; }
+.k-vn-rt-row > .k-vn-rt-namecol { grid-area: name; }
+.k-vn-rt-row > .k-vn-rt-endsel { grid-area: end; justify-self: start; }
 .k-vn-rt-row > .k-vn-rt-up { grid-area: up; }
 .k-vn-rt-row > .k-vn-rt-down { grid-area: down; }
 .k-vn-rt-row > .k-vn-rt-detail { grid-area: det; }

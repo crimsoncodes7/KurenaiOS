@@ -265,7 +265,7 @@
       return rtKeys.get(r);
     }
     function endingSelect(value, aria, hook, long) {
-      var sel = el("select", { class: "k-input k-vn-rt-endsel", "data-ui": "ui.status-select " + hook, "aria-label": aria },
+      var sel = el("select", { class: long ? "k-input" : "k-input k-vn-rt-endsel", "data-ui": "ui.status-select " + hook, "aria-label": aria },
         [el("option", { value: "", text: "—" })].concat(KOS.mediadb.ROUTE_ENDINGS.map(function (k) {
           return el("option", { value: k, text: long ? ENDING_LONG[k] : ENDING_TXT[k] });
         })));
@@ -341,8 +341,8 @@
           stBtn,
           r.coverUrl ? el("span", { class: "k-vn-rt-sw", "aria-hidden": "true" }, [KOS.imageCrop.image(r.coverUrl, { alt: "", loading: "lazy" }, r.coverCrop)])
             : el("span", { class: "k-vn-rt-sw k-vn-rt-sw--dot", "aria-hidden": "true" }),
-          name, end,
-          el("span", { class: "k-vn-rt-meta k-mono k-muted", text: routeMeta(r) }),
+          el("span", { class: "k-vn-rt-namecol" }, [name, el("span", { class: "k-vn-rt-meta k-mono k-muted", text: routeMeta(r) })]),
+          end,
           el("button", { type: "button", class: "k-iconbtn k-iconbtn--sm k-vn-rt-move k-vn-rt-up", "data-ui": "vn.route-up", "aria-label": "Move route " + r.name + " up", text: "↑",
             disabled: i === 0 ? "" : null, onclick: function (ev) { ev.preventDefault(); moveRoute(r, -1); } }),
           el("button", { type: "button", class: "k-iconbtn k-iconbtn--sm k-vn-rt-move k-vn-rt-down", "data-ui": "vn.route-down", "aria-label": "Move route " + r.name + " down", text: "↓",
@@ -440,12 +440,11 @@
       var rn = bind(el("textarea", { class: "k-input", "data-ui": "ui.note-area vn.rt-detail-notes", rows: 3, placeholder: "Notes on this route…", "aria-label": "Notes on " + r.name }),
         "notes", function (i) { return i.value; });
       rn.value = r.notes || "";
-      [el("div", { class: "k-medit-wide k-vn-rt-bar" }, [
-          r.coverUrl ? el("span", { class: "k-vn-rt-thumb", "aria-hidden": "true" }, [KOS.imageCrop.image(r.coverUrl, { alt: "" }, r.coverCrop)]) : null,
-          field("Route", pick), art
-        ].filter(Boolean)),
-        field("Name", nm), field("Status", st), field("Ending", en), field("Hours played", hr),
-        field("Score", sc), field("Started", rs), field("Finished", rf),
+      [field("Route", pick), field("Name", nm), field("Status", st),
+        field("Ending", en), field("Hours played", hr), field("Score", sc),
+        field("Started", rs), field("Finished", rf),
+        el("div", { class: "k-field k-vn-rt-artcell" }, [el("span", { class: "k-field-label", text: "Art" }), el("span", { class: "k-vn-rt-artrow" }, [
+          r.coverUrl ? el("span", { class: "k-vn-rt-thumb", "aria-hidden": "true" }, [KOS.imageCrop.image(r.coverUrl, { alt: "" }, r.coverCrop)]) : null, art].filter(Boolean))]),
         field("Notes", rn, "med-span-2")
       ].forEach(function (n) { rtHost.appendChild(n); });
     }
@@ -771,9 +770,10 @@
       var cn = bind(el("textarea", { class: "k-input", "data-ui": "ui.note-area vn.chapter-note", rows: 3, placeholder: "Notes on this chapter…", "aria-label": "Notes on " + c.name }),
         "notes", function (i) { return i.value; });
       cn.value = c.notes || "";
+      var notesF = field("Notes", cn);
+      notesF.classList.add("k-medit-span2");
       [field("Badge / code", cd), field("Name", nm), field("Status", st), field("Hours played", hrs),
-        field("Score", sc), field("Started", cs), field("Finished", cf),
-        field("Notes", cn, "med-span-2")
+        field("Score", sc), field("Started", cs), field("Finished", cf), notesF
       ].forEach(function (n) { chHost.appendChild(n); });
     }
     renderChapters();
@@ -1014,9 +1014,12 @@
     return fin.length && rest.length ? { branches: rest, finales: fin } : { branches: all, finales: [] };
   }
   function routeMapCard(e, rerender) {
-    var rp = routeProgress(e), part = partitionRoutes(e.routes);
-    var playing = e.routes.filter(function (r) { return r.status === "playing"; });
-    var hrs = e.routes.reduce(function (a, r) { return a + (r.hours || 0); }, 0);
+    /* a stored row is read as it was written: an older one's routes are
+       read through today's schema (status, ending) before they are drawn */
+    var routes = (e.routes || []).map(KOS.mediadb.normRoute);
+    var rp = routeProgress({ routes: routes }), part = partitionRoutes(routes);
+    var playing = routes.filter(function (r) { return r.status === "playing"; });
+    var hrs = routes.reduce(function (a, r) { return a + (r.hours || 0); }, 0);
     function open(idx) { return function () { vnEditor(e, rerender, { route: idx }); }; }
     function node(x, finale) {
       var r = x.r, end = r.ending || "none";
