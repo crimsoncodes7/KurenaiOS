@@ -149,5 +149,17 @@
   "on": "98fb4205",
   "release": "kos-qol-7",
   "how": "neon/mock-content-fixes-1 ba03377a: the Topic Quiz's afterLog redraw keeps the graded last question with See your score; the summary's Enter and the History view ignore quiz keys; smoke203"
+ },
+ "CM-33": {
+  "status": "fixed",
+  "on": "58355d82",
+  "release": "kos-qol-8",
+  "how": "neon/moved-cards-cleanup-1 bf2c8c61 (Carbon APPROVE, Report 4): the 250 moved Maths flashcards pruned with c[2] pinned, 222 generic exam stand-ins removed, 28 authored Edexcel questions kept in lazy maths-moved-exam.js; 0 SRS key shifts across 89 Maths leaves; smoke204 A–F"
+ },
+ "CARBON-4-1": {
+  "status": "fixed",
+  "on": "58355d82",
+  "release": "kos-qol-8",
+  "how": "932c6b08: the Topic exam tab's onLog moves the inspector's two counts in place instead of redrawing; mountExam keeps the log and a shuffled order before onLog; redraw.js never restores focus to a hidden or disabled control; smoke204 G"
  }
 }

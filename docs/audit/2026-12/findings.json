@@ -4907,6 +4907,12 @@
   "area": "content-maths",
   "batch": 3,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "58355d82",
+   "release": "kos-qol-8",
+   "how": "neon/moved-cards-cleanup-1 bf2c8c61 (Carbon APPROVE, Report 4): the 250 moved Maths flashcards pruned with c[2] pinned, 222 generic exam stand-ins removed, 28 authored Edexcel questions kept in lazy maths-moved-exam.js; 0 SRS key shifts across 89 Maths leaves; smoke204 A–F"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P2: Phase 1 T6 (`d6227b56`) moved 250 worked-example prompts into `exam` across Maths without editing stems: ~20 retain flashcard step-prompts (`'Step-by-step:'`, `'Sketch the proof'` for `[4]`), 3 trapezium-rule items (`maths:9.4` x2 in `maths-pure-p9.js` and `maths:9.5` in `maths-pure-p9b.js`) say `'using the table'` with no table attached (`ctx` absent), and `maths:4.2` item 10 (`maths-pure-p4.js`) defines `a_{n+1} = (a_n - 3)/(a_n - 2)` with `a_1 = 2`, dividing by zero at `a_2 = -1/0` while claiming period 3.",
@@ -7832,7 +7838,13 @@
   ],
   "area": "carbon-4",
   "batch": 4,
-  "areaStatus": "complete"
+  "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "58355d82",
+   "release": "kos-qol-8",
+   "how": "932c6b08: the Topic exam tab's onLog moves the inspector's two counts in place instead of redrawing; mountExam keeps the log and a shuffled order before onLog; redraw.js never restores focus to a hidden or disabled control; smoke204 G"
+  }
  },
  {
   "id": "CARBON-4-pre-1",

@@ -20,7 +20,7 @@ Status: **complete** = the auditor finished and re-checked its P0/P1s; **partial
 | MI | Mind study space | 2 | complete | 0 | 3 | 4 | 4 | 11 | 1 |
 | CO | Code study space | 2 | complete | 0 | 1 | 2 | 6 | 9 | 0 |
 | CC | A-Level CS and OCR IT content quality | 3 | complete | 1 | 0 | 3 | 6 | 10 | 3 |
-| CM | A-Level Maths content quality | 3 | complete | 1 | 0 | 4 | 0 | 5 | 4 |
+| CM | A-Level Maths content quality | 3 | complete | 1 | 0 | 4 | 0 | 5 | 5 |
 | HR | Home and Reports | 3 | complete | 0 | 0 | 4 | 7 | 11 | 0 |
 | SH | App shell, navigation, search, toasts, dialogs | 3 | complete | 0 | 0 | 1 | 2 | 3 | 0 |
 | AA | Assistant, notifications, Archive (data, backups, storage, connections) | 3 | complete | 0 | 0 | 3 | 8 | 11 | 0 |
@@ -33,10 +33,10 @@ Status: **complete** = the auditor finished and re-checked its P0/P1s; **partial
 | CARBON | Found by Carbon in batch 2 (omission hunt) | 2 | complete | 0 | 1 | 2 | 0 | 3 | 0 |
 | CARBON | Found by Carbon in batch 3 (omission hunt) | 3 | complete | 0 | 0 | 1 | 0 | 1 | 1 |
 | CARBON | Batch 3 pre-hunt (Carbon, before the batch's auditors) | 3 | complete | 0 | 1 | 3 | 0 | 4 | 2 |
-| CARBON | Found by Carbon in batch 4 (omission hunt) | 4 | complete | 0 | 0 | 1 | 0 | 1 | 0 |
+| CARBON | Found by Carbon in batch 4 (omission hunt) | 4 | complete | 0 | 0 | 1 | 0 | 1 | 1 |
 | CARBON | Batch 4 pre-hunt (Carbon, before the batch's auditors) | 4 | complete | 0 | 2 | 6 | 0 | 8 | 0 |
 | CARBON | Horizontal Sweep 2 (Carbon) | S2 | complete | 0 | 3 | 3 | 0 | 6 | 1 |
-| | **All** | | | 5 | 37 | 106 | 91 | 239 | 23 |
+| | **All** | | | 5 | 37 | 106 | 91 | 239 | 25 |
 
 ## Every P0 and P1
 
@@ -1736,7 +1736,7 @@ content-maths on kos-qol-6 (slot 2, dense/sample/empty). Correctness: the seven 
 - **Carbon:** {"verdict": "CONFIRMED", "note": "Confirmed P2 (mock-critical): in `js/data/content/bank-maths-stats.js:652, 678` (`maths:S5.2`), the two-tailed 5% test of `H0: p = 0.015` on `X ~ B(200, 0.015)` observing `X = 7` claims `P(X <= 6) = 0.9887` (actually `P(X <= 7) = 0.98866`) and `P(X >= 7) = 0.0113 < 0.025 -> Reject H0`. Exact binomial gives `P(X <= 6) = 0.967629` and `P(X >= 7) = 0.032371 > 0.025`, so `H0` is NOT rejected at the 2.5% upper tail (upper critical region is `X >= 8`, where `P(X >= 8) = 0.01134`).", "evidence": "Recomputed exact `B(200, 0.015)` CDF in Node (`P(X<=6)=0.96762944`, `P(X>=7)=0.03237056`, `P(X<=7)=0.98865997`, `P(X>=8)=0.01134003`) and verified `js/data/content/bank-maths-stats.js:648-682`."}
 - **Fixed:** {"status": "fixed", "on": "98fb4205", "release": "kos-qol-7", "how": "neon/mock-content-fixes-1: maths:S5.2 B(200, 0.015) P(X >= 7) = 0.0324 > 0.025, do not reject; smoke203"}
 
-### CM-33 [P2] About 20 of the 250 moved cards are flashcard prompts, not exam questions ('…what first step?', '— set-up?', '…how do you set it up?', '…gives…'), three ask you to estimate from a table that is not there, and one (4.2) is impossible as asked
+### CM-33 [P2] About 20 of the 250 moved cards are flashcard prompts, not exam questions ('…what first step?', '— set-up?', '…how do you set it up?', '…gives…'), three ask you to estimate from a table that is not there, and one (4.2) is impossible as asked — FIXED in kos-qol-8
 
 - **What:** kos-qol-6 T6 moved 250 several-step Maths cards to their topics' Exam questions with a generic scheme (M1 A correct method / A1 The correct answer / Answer). All 250 render (0 KaTeX errors) and mark exactly (sum of weights = marks), their arithmetic checked out on the sample read (all 250 answers read; the Statistics and Mechanics values recomputed), and a stored card schedule migrates to e:<topic>:c<pos> and comes back on Due. But read as exam questions: (1) prompts that only ask for a step — 2.1 'Solve 3^(x−2) × 4 = 2√2… what first step?', 5.7 '…first step?', 5.8 '…by contradiction, the key step?', 7.5 'Prove a normal meets the curve only at P: method?', 8.1 '…what do you get from each condition?', 8.3 '…how do you set it up?', 8.5 '…set-up?', 8.6 ×3 ('— the key step?', '— set-up?', 'after splitting it?'), 8.7 '— final form?', 9.4 '…how do you solve?', S4.1 '…how do you find m, n?', 2.3 '— where do you test?', and truncated stems 3.3 '…meets x² + y² = 66 where…', 8.2 '…= 4 gives…', 8.3 '…meets it again at…', 10.1 '…check.'; (2) no data: 9.4 'Estimate the integral with h = 0.5:', 9.4 'Estimate the distance from this speed table (h = 5 s):', 9.5 'Estimate the area of a lake from width measurements every 10 m:' — the ordinates appear only in the answer; (3) 4.2 'a₁ = 2, a_{n+1} = (a_n − 3)/(a_n − 2). Find a₂, a₃, a₄' — a₂ is −1/0, and the model answer changes the question to a₁ = 4; 4.2 'u₃ = u₁ … find k' rejects k = 0 though the stem never excludes it (k = 0 also gives u₃ = 1). Also 5.6 'Show cos 3A ≡ 4cos³A − 3cos A' stops one line short of the result, and 5.7 sin(2θ + 10°) = −0.6 gives θ = 156.5° (156.57° → 156.6°). Each is a 2-mark question whose only marks are 'a correct method' and 'the correct answer'. Lead's note after Carbon's Batch 3 verdict (3 Dec): beyond the ~20 step-prompts, ALL 250 moved-card exam stubs (js/data/moved-cards.js) are written as flashcard fronts, terse cues rather than exam stems (e.g. maths:2.3's coach-and-tunnel card), and all carry the same generic scheme 'M1 A correct method / A1 The correct answer' with no criteria of their own: what the method is, what earns the M1, what form the answer takes. The fix covers every one of the 250: an exam stem with its data, and a scheme whose M and A marks name what is credited.
 - **Root cause:** js/data/moved-cards.js (tools/gen_moved_cards.mjs picks the cards by shape, not wording) and js/core/questions.js:246-256 (moveCards copies the card's front as q unchanged); the wording is the cards' own in js/data/content/maths-*.js and bank-maths-*.js.
@@ -1746,6 +1746,7 @@ content-maths on kos-qol-6 (slot 2, dense/sample/empty). Correctness: the seven 
 - **Accounts:** ["dense", "sample", "empty"]
 - **Phase 1 change:** kos-qol-6 T6 (172 more cards moved; 250 in all)
 - **Carbon:** {"verdict": "CONFIRMED", "note": "Confirmed P2: Phase 1 T6 (`d6227b56`) moved 250 worked-example prompts into `exam` across Maths without editing stems: ~20 retain flashcard step-prompts (`'Step-by-step:'`, `'Sketch the proof'` for `[4]`), 3 trapezium-rule items (`maths:9.4` x2 in `maths-pure-p9.js` and `maths:9.5` in `maths-pure-p9b.js`) say `'using the table'` with no table attached (`ctx` absent), and `maths:4.2` item 10 (`maths-pure-p4.js`) defines `a_{n+1} = (a_n - 3)/(a_n - 2)` with `a_1 = 2`, dividing by zero at `a_2 = -1/0` while claiming period 3.", "evidence": "Verified in Node across moved Maths exam items: confirmed `9.4` (2 items) and `9.5` (1 item) reference `'the table'` with `ctx == null`, and `maths:4.2` (`a_1 = 2`) evaluates `(2 - 3)/(2 - 2) = -1/0` (`a_1 = 4` gives `4 -> 1/2 -> 5/3 -> 4`)."}
+- **Fixed:** {"status": "fixed", "on": "58355d82", "release": "kos-qol-8", "how": "neon/moved-cards-cleanup-1 bf2c8c61 (Carbon APPROVE, Report 4): the 250 moved Maths flashcards pruned with c[2] pinned, 222 generic exam stand-ins removed, 28 authored Edexcel questions kept in lazy maths-moved-exam.js; 0 SRS key shifts across 89 Maths leaves; smoke204 A–F"}
 
 ### CM-34 [P2] Three Pure quiz items mark the wrong option right: 4.2 'sum of 50 terms of 2, 5, −1' keys 102 (its own working gives 103, not an option), 4.5 '2 × 1.05^(n−1) > 10' keys 35 (its working gives n = 34), 9.2 x₁ = e^(8/3.5 − 1) keys 3.61 (3.617 → 3.62) — FIXED in kos-qol-7
 
@@ -2671,7 +2672,7 @@ a11y-hci on kos-qol-7: 5 new findings (0 P0, 0 P1, 3 P2, 2 P3). The app's names,
 
 ## CARBON · Found by Carbon in batch 4 (omission hunt) (complete)
 
-### CARBON-4-1 [P2] Topic Exam Questions: T8's synchronous onLog redraw fires before keepNow(), collapsing the mark scheme, trapping focus on a hidden button (or BODY), wiping Shuffle, and leaving Log self-mark re-enabled to double-log/double-pay
+### CARBON-4-1 [P2] Topic Exam Questions: T8's synchronous onLog redraw fires before keepNow(), collapsing the mark scheme, trapping focus on a hidden button (or BODY), wiping Shuffle, and leaving Log self-mark re-enabled to double-log/double-pay — FIXED in kos-qol-8
 
 - **What:** Commit `fe819c69` (`T8`, inside `0c93408a..98fb4205`) removed `KOS.rerender()` from `Exams › Questions` (`examquestions.js:121-139`) so logging updates in place, yet simultaneously added `onLog: KOS.view.redrawIfStill()` to every Topic page's `Exam questions` tab (`js/modules/topic.js:800`). In `KOS.quiz.mountExam` (`js/engines/quiz-extra.js:514-518`), `opts.onLog(...)` is called SYNCHRONOUSLY on line 514 BEFORE `keepNow()` on line 515 writes `logged[n.i]` and un-flushed `marksBy` to `KOS.sessions.run`. Consequently, clicking `'Log self-mark'` on any Topic `Exam questions` page immediately tears down and remounts `mountExam` from the stale run record (and `store.save()` triggers no second redraw): (1) the open mark scheme, model answer, and `+ Log mistake` pill collapse immediately (`[data-ui='quiz.ms'].hidden === true`); (2) `redraw.js:346` restores focus onto the remounted `[data-ui='quiz.log']` button while it is `[hidden]` (`activeElement` stuck on an invisible hidden element on Q1, or dropped to `BODY` on later/shuffled questions); (3) `[data-ui='quiz.logged']` stays blank (`''`), visit tally omits the logged question, and reopening `'Reveal mark scheme'` leaves `'Log self-mark'` enabled (`disabled === false`), so clicking it again logs a duplicate `exam` session and pays XP + gold a second time; (4) if `Shuffle` was active, `keepNow()` does not persist `shuffled`/`order`, resetting Shuffle to off and jumping to a different question.
 - **Root cause:** js/modules/topic.js:800 (`onLog: KOS.view.redrawIfStill()`); js/engines/quiz-extra.js:124-135, 514-518 (`opts.onLog` called synchronously before `keepNow()`, and `keepNow` omits `shuffled`/`order`); js/core/redraw.js:344-346 (`restore` focuses `[hidden]` elements)
@@ -2680,6 +2681,7 @@ a11y-hci on kos-qol-7: 5 new findings (0 P0, 0 P1, 3 P2, 2 P3). The app's names,
 - **Devices:** ["mac", "ipadl", "ipad", "iphone", "split", "slide"]
 - **Accounts:** ["dense", "sample", "empty", "copy"]
 - **Phase 1 change:** T8 (fe819c69, in 0c93408a..98fb4205)
+- **Fixed:** {"status": "fixed", "on": "58355d82", "release": "kos-qol-8", "how": "932c6b08: the Topic exam tab's onLog moves the inspector's two counts in place instead of redrawing; mountExam keeps the log and a shuffled order before onLog; redraw.js never restores focus to a hidden or disabled control; smoke204 G"}
 
 ## CARBON · Batch 4 pre-hunt (Carbon, before the batch's auditors) (complete)
 
