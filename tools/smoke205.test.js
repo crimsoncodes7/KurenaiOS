@@ -28,6 +28,10 @@
      N · GO-31  Restart on a week that runs from its start day keeps
                 every recorded week
      O · CARBON-4-pre-7  a gold goal whose item was bought is reached
+     P · JM-51  a graded exercise is locked: a second press neither
+                repaints the verdict nor reports again
+     Q · JM-41  the kana page: five Enters on one answer are one review
+     R · JM-40  a checkpoint scores each question's first answer only
 
    Run: node tools/smoke205.test.js */
 "use strict";
@@ -468,6 +472,93 @@ step("O · CARBON-4-pre-7: a gold goal whose item was bought is reached, never m
   K.show("goals", { id: g.id });
   for (let i = 0; i < 6; i++) await app.settle();
   assert(!/Open Shop/.test(doc.querySelector("#main").textContent), "Open Shop is not offered for an item you own");
+  eq(app.errors, [], "errors");
+});
+
+/* ---------------- P–R · Japanese ---------------- */
+const enter = (inp) => inp.dispatchEvent(new app.window.KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+function seedKana(chars) {
+  const j = K.store.state.japanese;
+  j.facets = j.facets || {};
+  chars.forEach((c) => { j.facets["k:" + c + "|R"] = { due: "2026-12-12", reps: 1, s: 1.2, d: 5, last: "2026-12-01" }; });
+  K.store.save();
+}
+
+step("P · JM-51: a graded exercise is locked; a second press repaints nothing and reports nothing", async () => {
+  await fresh();
+  seedKana(["あ"]);
+  const host = doc.createElement("div"); doc.body.appendChild(host);
+  const ex = K.jaRun.exercise("k:あ|R");
+  const got = [];
+  K.jaRun.mount(host, ex, (r) => got.push(r.verdict));
+  await app.settle();
+  const inp = host.querySelector("[data-ui~='ja.answer']");
+  inp.value = "a"; enter(inp);
+  const said = host.querySelector("[data-ui~='ja.exercise-out']").textContent;
+  inp.value = "zzq"; enter(inp);
+  host.querySelector("[data-ui~='ja.check']").click();
+  eq(got, ["correct"], "one report");
+  eq(host.querySelector("[data-ui~='ja.exercise-out']").textContent, said, "the verdict is not repainted");
+  assert(inp.disabled && host.querySelector("[data-ui~='ja.check']").disabled, "the answer and Check are locked");
+  host.remove();
+});
+
+step("Q · JM-41: five Enters and two Checks on one kana are one review, one result, one Next", async () => {
+  seedKana(["あ", "い", "う", "え", "お"]);
+  const log0 = (await p((c) => K.reviewLog && K.reviewLog.all ? K.reviewLog.all(c) : c(null, []))).length;
+  K.show("japanese", { page: "kana" });
+  for (let i = 0; i < 4; i++) await app.settle();
+  const host = doc.querySelector("[data-ui~='ja.kana-read']");
+  assert(host, "the Read it card");
+  const inp = host.querySelector("[data-ui~='ja.answer']");
+  const ch = inp.getAttribute("aria-label").replace("Type the reading of ", "");
+  const key = "k:" + ch + "|R", reps0 = K.store.state.japanese.facets[key].reps;
+  inp.value = K.ja.item("k:" + ch).r;
+  for (let i = 0; i < 5; i++) enter(inp);
+  host.querySelector("[data-ui~='ja.check']").click(); host.querySelector("[data-ui~='ja.check']").click();
+  await app.settle();
+  eq(K.store.state.japanese.facets[key].reps - reps0, 1, "one review of the facet");
+  assert(/^1 of \d+$/.test(doc.querySelector("[data-ui~='ja.kana-set'] .k-mono").textContent), "the set counts one");
+  eq([...host.querySelectorAll("button")].filter((b) => /^Next/.test(b.textContent)).length, 1, "one Next");
+  if (K.reviewLog && K.reviewLog.all) {
+    const log1 = await p((c) => K.reviewLog.all(c));
+    eq(log1.length - log0, 1, "one review-log row");
+  }
+  eq(app.errors, [], "errors");
+});
+
+step("R · JM-40: a checkpoint scores each question's FIRST answer; wrong then right is wrong", async () => {
+  const cps = app.window.KOS_JA.CHECKPOINTS, id = cps["cp-H"] ? "cp-H" : Object.keys(cps)[0];
+  const gov0 = Object.assign({}, K.store.state.governor);
+  K.show("japanese", { page: "checkpoints", id: id }); await app.settle();
+  const run = doc.querySelector("[data-ui~='ja.checkpoint-run']");
+  assert(run, "the checkpoint runs");
+  for (let n = 0; n < 80; n++) {
+    const host = run.querySelector(".k-ja-run-host");
+    if (!host) break;
+    const choices = [...host.querySelectorAll(".k-ja-opts button")];
+    if (choices.length) { choices.forEach((b) => b.click()); choices.reverse().forEach((b) => b.click()); }
+    else {
+      const skip = host.querySelector("[data-ui~='ja.type-instead']");
+      if (skip) { skip.click(); await app.settle(); }
+      const inp = host.querySelector("input");
+      const label = inp.getAttribute("aria-label") || "";
+      const ch = label.replace("Type the reading of ", "");
+      const item = K.ja.item("k:" + ch);
+      inp.value = "zzq"; enter(inp);
+      if (item) { inp.value = item.r; enter(inp); enter(inp); }
+    }
+    await app.settle();
+    const nexts = [...host.querySelectorAll("button")].filter((b) => /^Next/.test(b.textContent));
+    eq(nexts.length, 1, "one Next on question " + (n + 1));
+    nexts[0].click(); await app.settle();
+  }
+  const rec = K.store.state.japanese.checkpoints[id];
+  assert(rec && rec.last, "the attempt is recorded");
+  assert(Object.values(rec.last).every((v) => v <= 1), "no skill above 100%: " + JSON.stringify(rec.last));
+  if (rec.last.R != null) eq(rec.last.R, 0, "Reading: every first answer was wrong");
+  assert(!rec.passAt, "not passed");
+  eq([K.store.state.governor.xp, K.store.state.governor.gold], [gov0.xp, gov0.gold], "nothing paid");
   eq(app.errors, [], "errors");
 });
 

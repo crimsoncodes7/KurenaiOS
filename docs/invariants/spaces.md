@@ -252,6 +252,10 @@ Read this file before editing or testing anything in its domain.
     checkpoint's Writing shows none; a checkpoint draws its questions per attempt (JM-16, JM-20).
     A facet merges WHOLE in the cloud merge: changed on both devices, the one
     reviewed later wins every field. Every rating writes one review-log row (`src: "ja"`).
+    ONE answer per exercise: `KOS.jaRun.mount` locks an exercise once it is graded (all but
+    a near still to retry), so a second press never repaints the verdict or reports again,
+    and a checkpoint scores, and the kana page records, each question's first answer only
+    (JM-40, JM-41, JM-51).
 114. Validators (`KOS.jaValid`) are pure and return one of four verdicts — correct, accepted,
     near, wrong — with a diagnosis; nothing is AI-graded. A new exercise ships only when its
     expected answers pass `tools/ja_valid_check.mjs`.
