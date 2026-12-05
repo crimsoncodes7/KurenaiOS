@@ -28,7 +28,7 @@ QUALITY = 82
 def badges():
     out = []
     for name in sorted(os.listdir(SRC)):
-        if not (name.startswith("app.ach.") and name.endswith(".webp")):
+        if not ((name.startswith("app.ach.") or name.startswith("app.badge.")) and name.endswith(".webp")):
             continue
         if name.startswith("app.ach.pano.") or name.startswith("app.ach.spot."):
             continue

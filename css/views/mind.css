@@ -174,7 +174,8 @@ button.k-mind-map-t { cursor: pointer; }
 .k-mind-sides li[data-state="done"] { color: var(--text); }
 
 /* ================= 32d–32f · a lesson ================= */
-.k-mind-headtools { display: inline-flex; align-items: center; gap: var(--sp-8); }
+.k-mind-headtools { display: inline-flex; align-items: center; gap: var(--sp-8); margin-inline-start: auto; }
+.k-mind-headtools:empty { display: none; }
 .k-mind-notes { max-inline-size: var(--measure, 72ch); }
 .k-mind-page { display: grid; gap: var(--sp-12); }
 .k-mind-page-t { margin: var(--sp-24) 0 var(--sp-8); font-size: var(--fs-18); }

@@ -1039,11 +1039,18 @@
     KOS.ui.state(overlay, "drawer", true);
     /* the watch link's field joins the Shelf (or Your layer) of every vault */
     if (KOS.watchLink && opts.entry) {
-      var home = ["ownership", "personal"].map(function (id) {
+      var targets = opts.entry.module === "books" ? ["ownership"] : ["personal", "taxonomy"];
+      var home = targets.map(function (id) {
         return opts.form.filter(function (n) { return n && n.getAttribute && n.getAttribute("data-edit-section") === id; })[0];
       }).filter(Boolean)[0];
       var grid = home && (home.querySelector("[data-ui~='vault.editor-grid']") || home.querySelector("[data-ui~='vault.editor-body']"));
-      if (grid) grid.appendChild(KOS.watchLink.field(opts.entry));
+      if (grid) {
+        var note = grid.querySelector("textarea[data-ui~='ui.note-area']");
+        var noteField = note && note.closest("[data-ui~='ui.field']");
+        var wf = KOS.watchLink.field(opts.entry);
+        if (noteField && noteField.parentNode === grid) grid.insertBefore(wf, noteField);
+        else grid.appendChild(wf);
+      }
     }
     var tabs = editorTabs(opts.form, opts.tabs);
     var name = (opts.isNew ? "Add to " : "Edit — ") + opts.label;

@@ -156,26 +156,23 @@
     KOS.show("calendar");
   }
   function inkPrefix(r) { return (r.store === "papers" || r.alsoPaper ? "paper:" : "file:") + (r.store === "papers" ? r.id : r.fileId) + ":"; }
-  /* "has my writing": any ink layer on it with a stroke */
+  function inkDocs(r) {
+    if (!KOS.ink || !KOS.ink.docsWith || !r) return [];
+    var p = [inkPrefix(r)], s = {}, o = [];
+    if (r.store !== "papers" && r.fileId) p.push("file:" + r.fileId + ":", "paper:" + r.fileId + ":");
+    if (r.alsoPaper) p.push("paper:" + r.alsoPaper + ":");
+    p.forEach(function (k) { KOS.ink.docsWith(k).forEach(function (d) { if (d && !s[d.key]) { s[d.key] = 1; o.push(d); } }); });
+    return o;
+  }
   function writing(r) {
-    if (!KOS.ink || !KOS.ink.docsWith) return 0;
     var n = 0;
-    KOS.ink.docsWith(inkPrefix(r)).concat(r.alsoPaper ? KOS.ink.docsWith("paper:" + r.alsoPaper + ":") : []).forEach(function (d) {
-      Object.keys(d.inked || {}).forEach(function (k) { if (d.inked[k]) n++; });
-    });
+    inkDocs(r).forEach(function (d) { Object.keys(d.inked || {}).forEach(function (k) { if (d.inked[k]) n++; }); });
     return n;
   }
-  /* INK TRAVELS WITH A FILE (the user, 18 November 2026; invariant 151
-     widened): a Download or Share of a file with writing on it gives the
-     file WITH the writing — a new PDF, the original untouched — unless
-     "Downloads include my writing" is off on this device
-     (state.ui.exportInk === false). The layer is the one written on most
-     recently (the file's own, or a past paper's attempt). */
+  /* invariant 151: Download/Share includes the latest written ink layer unless state.ui.exportInk === false */
   function exportsInk() { return KOS.store.state.ui.exportInk !== false; }
   function latestLayer(r) {
-    if (!KOS.ink || !KOS.ink.docsWith) return null;
-    var docs = KOS.ink.docsWith(inkPrefix(r)).concat(r.alsoPaper ? KOS.ink.docsWith("paper:" + r.alsoPaper + ":") : [])
-      .filter(function (d) { return Object.keys(d.inked || {}).some(function (k) { return d.inked[k]; }); });
+    var docs = inkDocs(r).filter(function (d) { return Object.keys(d.inked || {}).some(function (k) { return d.inked[k]; }); });
     docs.sort(function (a, b) { return (b.at || 0) - (a.at || 0); });
     return docs[0] || null;
   }

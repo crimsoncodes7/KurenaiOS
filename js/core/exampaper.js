@@ -255,8 +255,7 @@
     }
     return out;
   }
-  /* what a part scores from its ticked chips; a chip whose parent is not
-     ticked scores nothing (a dM or an A needs its M) */
+  /* a chip whose parent is not ticked scores nothing (dM/A needs M) */
   function partScore(part, ticks) {
     var on = function (c) { return !!ticks[c.id]; };
     return part.chips.reduce(function (s, c) {
@@ -265,13 +264,14 @@
       return s + c.value;
     }, 0);
   }
-  /* the tally: ticks[n][partIndex][chipId] → one attempt */
+  function partMarked(t) { return !!(t && Object.keys(t).some(function (k) { return t[k]; })); }
+  /* ticks[n][partIndex][chipId] → one attempt */
   function toAttempt(paper, ticks, meta) {
     meta = meta || {};
     var questions = [], total = 0, max = 0;
     paper.questions.forEach(function (q) {
       q.parts.forEach(function (p, j) {
-        var t = (ticks[q.n] && ticks[q.n][j]) || {}, marked = !!(ticks[q.n] && ticks[q.n][j]);
+        var t = (ticks && ticks[q.n] && ticks[q.n][j]) || {}, marked = partMarked(t);
         var got = marked ? partScore(p, t) : null;
         questions.push({ q: q.n + (p.label ? p.label : ""), max: p.marks, got: got, refs: [q.key] });
         if (got != null) total += got;
@@ -285,9 +285,9 @@
       assessmentId: paper.aid, role: "practice", source: { kind: "custom-mock", ref: paper.aid + ":" + paper.seed },
       timed: !!meta.timed, mins: meta.mins || null, conditions: meta.timed ? "exam" : "untimed",
       predicted: meta.predicted != null ? meta.predicted : null,
-      questions: questions, notes: meta.breaks ? "Rest breaks: " + meta.breaks : ""
+      questions: questions, notes: meta.notes || (meta.breaks ? "Rest breaks: " + meta.breaks : "")
     };
   }
 
-  KOS.examPaper = { blueprint: blueprint, build: build, authored: authored, authoredList: authoredList, chips: chips, partScore: partScore, toAttempt: toAttempt };
+  KOS.examPaper = { blueprint: blueprint, build: build, authored: authored, authoredList: authoredList, chips: chips, partScore: partScore, partMarked: partMarked, toAttempt: toAttempt };
 })();
