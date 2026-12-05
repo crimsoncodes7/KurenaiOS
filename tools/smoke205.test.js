@@ -10,6 +10,10 @@
                 pull in another order; its Target is not offered
      D · CL-90  a Wishlist link follows the syncId; Mark purchased never
                 writes to another title; a fold re-points the link
+     E · DI-29  a first link sees Pacing hides, order and weekdays and the
+                Daily Review's times as this device's own
+     F · DI-30  a schedule whose question is gone takes no cap slot and is
+                not counted; a lazy topic's is never judged gone
 
    Run: node tools/smoke205.test.js */
 "use strict";
@@ -172,6 +176,44 @@ step("D · CL-90: a Wishlist link follows the syncId; a purchase never lands on 
   const moved = K.mediaLink.repoint({ syncId: b2.syncId, id: b2.id }, a2);
   assert(moved >= 1, "repointed");
   eq(K.wishlist.get(it.id).linkedSyncId, a2.syncId, "the link follows the kept row");
+});
+
+/* ---------------- E · DI-29 ---------------- */
+step("E · DI-29: Pacing hides, order, weekdays and review times are user data", async () => {
+  await fresh();
+  const S = K.store.state, ud = () => K.cloudsync.userData(JSON.parse(JSON.stringify(S)));
+  eq(ud(), null, "a pristine boot holds no user data");
+  const rows = S.pacing.entries;
+  for (const [k, v] of [["hidden", true], ["order", 5], ["day", 4]]) {
+    const was = rows[2][k];
+    rows[2][k] = v;
+    eq(ud(), "pacing", "a row's " + k + " is the user's");
+    rows[2][k] = was;
+    eq(ud(), null, "and back to pristine without it");
+  }
+  K.dayReview.setConfig({ slots: { morning: { on: true, weekday: "06:30", weekend: "09:00" } } });
+  eq(ud(), "dayReview.config", "a changed review time is the user's");
+});
+
+/* ---------------- F · DI-30 ---------------- */
+step("F · DI-30: an orphaned question schedule is neither counted nor capped", async () => {
+  await fresh();
+  const S = K.store.state, Q = K.questions, t = K.srs.todayISO();
+  const C = K.content.get("compsci", "4.5.2.1");
+  assert(C && Array.isArray(C.quiz) && C.quiz.length >= 10, "4.5.2.1 has a quiz");
+  Object.keys(S.srs).filter((k) => /^[qe]:/.test(k)).forEach((k) => delete S.srs[k]);
+  const sched = { due: t, last: "2026-11-20", reps: 1, lapses: 0, s: 3, d: 5, ivl: 3, views: 1 };
+  const keys = C.quiz.slice(0, 10).map((it, i) => Q.keyOf("quiz", "compsci", "4.5.2.1", it, i));
+  keys.forEach((k) => { S.srs[k] = Object.assign({}, sched); });
+  /* a question the clean-up removed: its key is in no list */
+  const gone = "q:compsci:4.5.2.1:gone-999";
+  assert(Q.parse(gone) && !Q.itemOf(gone), "the probe key names no question");
+  S.srs[gone] = Object.assign({}, sched, { due: "2026-11-01" });
+  const d = Q.dueToday(t);
+  eq(d.by.compsci.due, 10, "the orphan is not counted");
+  eq(d.total, 10, "every real question is served");
+  eq(d.waiting, 0, "no real question waits behind the orphan");
+  assert(S.srs[gone], "the orphan's schedule is kept");
 });
 
 (async () => {

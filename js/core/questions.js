@@ -174,11 +174,20 @@
   /* the ones back today, capped per subject: answered back today count
      against the cap. {list, by: {sid: {due, cap, done, left}}, total, waiting} */
   function inScope(sid, ref) { return sid !== "it" || !KOS.itUnits || !KOS.itUnits.inReview || KOS.itUnits.inReview(ref); }
+  /* DI-30: a schedule whose question is gone (removed by a clean-up or a
+     fork's deletion) — judged only once its topic's material is loaded, so
+     a lazy topic is never taken for gone. The schedule itself is kept: a
+     restored question comes back with it. */
+  function orphan(q) {
+    var C = window.KOS_CONTENT || {}, raw = C[q.sid + ":" + q.ref];
+    if (!raw || (KOS.lazy && KOS.lazy.isStub && KOS.lazy.isStub(raw))) return false;
+    return !itemOf(q.key);
+  }
   function dueToday(t) {
     t = t || today();
     var by = {}, all = [];
     scheduled().forEach(function (q) {
-      if (q.meta.due > t || !inScope(q.sid, q.ref)) return;
+      if (q.meta.due > t || !inScope(q.sid, q.ref) || orphan(q)) return;
       q.overdue = KOS.srs.daysBetween(q.meta.due, t);
       all.push(q);
     });
