@@ -406,7 +406,8 @@ Read this file before editing or testing anything in its domain.
 
 167. A SESSION IN PROGRESS IS IN THE LEDGER AND CAN BE PICKED UP (W2, §A6,
     decision B3). A flashcard batch, a Due-today review, a Japanese review
-    or learn session and a kana set are ONE ledger entry from their FIRST
+    or learn session, a kana set and a Mind card run (`mind:cards`, MI-22)
+    are ONE ledger entry from their FIRST
     answer, found again by `metrics.sid`: `KOS.sessions.upsert(sid, entry)`
     makes it or brings its metrics up to date, and the Governor pays only
     the DIFFERENCE between what it is worth now (`KOS.governor.sessionPrice`,

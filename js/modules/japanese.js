@@ -474,7 +474,9 @@
       wHost.innerHTML = "";
       if (wi >= writeKeys.length) { wHost.appendChild(KOS.ui.emptyState({ compact: true, body: writeKeys.length ? "Writing done for this set." : "No kana to write yet: learn a kana lesson first." })); return; }
       var ex = KOS.jaRun.exercise(writeKeys[wi]);
+      var once = false;   /* JM-41: one answer, one review (the mount locks too) */
       KOS.jaRun.mount(wHost, ex, function (res) {
+        if (once) return; once = true;
         var rec = J().record(ex.key, res); results.push({ key: ex.key, grade: rec.grade, verdict: res.selfMarked ? null : res.verdict }); paintBar(); kanaSync(false);
         wHost.appendChild(el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", text: "Next ›", onclick: function () { wi++; nextWrite(); } }));
       });
@@ -488,7 +490,9 @@
       rHost.innerHTML = "";
       if (ri >= readKeys.length) { rHost.appendChild(KOS.ui.emptyState({ compact: true, body: readKeys.length ? "Reading done for this set." : "No kana to read yet: learn a kana lesson first." })); if (last.length) rHost.appendChild(lastSix()); return; }
       var ex = KOS.jaRun.exercise(readKeys[ri]);
+      var once = false;   /* JM-41 */
       KOS.jaRun.mount(rHost, ex, function (res) {
+        if (once) return; once = true;
         var rec = J().record(ex.key, res); results.push({ key: ex.key, grade: rec.grade, verdict: res.selfMarked ? null : res.verdict }); paintBar(); kanaSync(false);
         var ok = res.verdict === "correct";
         if (ok) J().noteSpeed("kana", res.ms);
@@ -729,7 +733,9 @@
       if (sec.pairs && sec.pairs[qi] && ex.kind === "minimal-pair") { ex.pair = sec.pairs[qi].pair; ex.target = sec.pairs[qi].target; }
       /* JM-20: a checkpoint's Writing is from memory — no model to copy */
       if (ex.kind === "kana-write") ex.noModel = true;
+      var once = false;   /* JM-40: the first verdict is the question's score */
       KOS.jaRun.mount(host, ex, function (res) {
+        if (once) return; once = true;
         answered++;
         if (res.verdict === "correct" || res.verdict === "accepted") right++;
         host.appendChild(el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", text: "Next ›", onclick: function () { qi++; step(); } }));

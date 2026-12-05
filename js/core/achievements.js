@@ -144,6 +144,9 @@
     }
     L.forEach(function (e) {
       if (!e || !e.date || e.type === "correction") return;   /* a clean-up entry is no activity (DI-27) */
+      /* AG-32: work an Undo reversed is no work (invariant 1, RC21) — its
+         pay, its day and its tick all go with it */
+      if (KOS.sessions && KOS.sessions.undone && KOS.sessions.undone(e)) return;
       var m = monthOf(e.date), r = M(m), x = e.metrics || {};
       var h = e.ts ? new Date(e.ts).getHours() : null;
       if (!dayAny[e.date]) { dayAny[e.date] = 1; r.days++; }

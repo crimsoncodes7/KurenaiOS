@@ -285,6 +285,7 @@
 <script src="js/core/governor.js"></script>
 <!-- Build 3a: Collection Matrix core (IndexedDB store → AniList client → domain) -->
 <script src="js/core/mediadb.js"></script>
+<script src="js/core/medialink.js"></script>
 <script src="js/core/anilist.js"></script>
 <script src="js/core/vndb.js"></script>
 <script src="js/core/bookapi.js"></script>
@@ -515,7 +516,10 @@
 <script src="js/modules/hub.js"></script>
 <script src="js/modules/searchui.js"></script>
 <script src="js/modules/home.js"></script>
+<!-- a subject's desk loads on first use (Wave 1: the boot headroom) -->
+<template data-lazy="page-subject">
 <script src="js/modules/subject.js"></script>
+</template>
 <!-- the topic page, its editor and its Handwritten tab load with it (1F) -->
 <template data-lazy="page-topic">
 <script src="js/modules/editor.js"></script>
@@ -703,6 +707,7 @@
 </template>
 <!-- Category 7 Phase E: responsive shell presentation only. Canonical
      routing/search listeners stay in ui.js, searchui.js and main.js. -->
+<script src="js/modules/notifybell.js"></script>
 <template data-lazy="page-notifications">
 <script src="js/modules/notifications.js"></script>
 </template>
@@ -723,6 +728,7 @@
 <script src="js/modules/achievements.js"></script>
 <template data-lazy="page-achievements">
 <script src="js/modules/achievementspage.js"></script>
+<script src="js/core/repair-routes.js"></script>
 </template>
 <!-- the backup-before-change safeguard (quality W0): a verified snapshotFull
      in its own IndexedDB, after every store it reads -->

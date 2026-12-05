@@ -10,6 +10,13 @@ Read this file before editing or testing anything in its domain.
     succeeds independently; signed-out/offline use remains complete.
 32. `syncId` and `fileId` are the cross-device identities. Every local deletion
     records a tombstone; applying a remote deletion never requeues it.
+    A synced record that follows a vault title (a title goal, a Wishlist
+    item) names it by `linkedSyncId`, resolved through `KOS.mediaLink`
+    (GO-29, CL-90); `linkedEntryId` is only the id it was made with on its
+    own device, never trusted elsewhere, and a fold of duplicate rows (the
+    dedupe, the cloud pull's identity match) re-points the links to the row
+    kept. A write through such a link (the purchase handoff) takes only a
+    row the syncId or the title vouches for.
 33. Remote timestamps are server-generated and no client ever compares wall
     clocks. Sync is push-then-pull. The state document is reconciled by a
     THREE-WAY MERGE (`js/core/cloudmerge.js`) against the last document this

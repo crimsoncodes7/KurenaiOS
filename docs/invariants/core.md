@@ -274,7 +274,14 @@ Read this file before editing or testing anything in its domain.
    and marked `partial`, and short of its target it is neither met nor
    missed (no run broken, no miss in Reports). A change of the period grid
    (the repeat, or the day the week runs from) keeps only outcomes on the
-   new grid and judges the rest again from the start (GO-04). An edit of
+   new grid and judges the rest again from the start (GO-04); a period
+   that ended before the goal's first period (the history before a
+   Restart, which starts it from today) is kept as recorded, so a Restart
+   never deletes a week or month (GO-31). An exam goal is judged on its
+   exam's date (or its own earlier By): a Restart drops the By and runs to
+   the exam, and once the exam has passed it is linked to another exam
+   instead of restarted (GO-30). A gold goal whose Shop item is owned is
+   reached (CARBON-4-pre-7). An edit of
    what a goal reads or is judged against (type, links, params, target,
    dates, a manual count) is a new judgement: a reached goal is reopened
    and its one receipt kept (GO-05), and a baseline taken at creation is
@@ -326,6 +333,11 @@ Read this file before editing or testing anything in its domain.
     the sum over months of the larger of the stored and the live figure),
     the showcase (six) and the title. A badge pays no XP, gold or HP and
     logs no session; a title is cosmetic. Pages only read (smoke113 I).
+    The ledger pass skips a correction AND an entry an Undo reversed
+    (`KOS.sessions.undone`, AG-32): undone work is no work. A month already
+    folded into the rollup with undone entries keeps its high-water mark
+    (162). A Collection badge reads a figure in its own unit: Route master
+    counts routes only from a VN counted by its routes (AG-36, invariant 10).
 162. EARNED ONLY GOES UP. A tier once earned is never taken back — not by
     deleting its evidence, not by a new unit or shop item raising an "all"
     target (a fully earned badge draws at p = 1). The cloud merge treats
@@ -339,6 +351,12 @@ Read this file before editing or testing anything in its domain.
     getter tiers earned by Collection goals the whole vault met on the day
     they were made (GO-02), once, after a verified checkpoint; the lowered
     tier travels by the three-way merge, since only that side moved it.
+    THE SECOND (AG-36, Phase 3 Wave 1, December 2026): the CONSENT repair
+    `route-master-units` (`js/core/repair-routes.js`, its card on the Wall)
+    takes Route master back to the tier the corrected count reaches — it
+    had summed hours, percent and chapters as routes — and takes the badge
+    off the showcase if no tier is left; only with the user's approval of
+    its preview, after a verified checkpoint, once per account.
 163. QUIET, AND ONCE. Owner events re-measure only the badges that read
     that domain (`touch`, 400 ms); the full sweep is the boot's (2.5 s) and
     the 30-minute tick's. An owner name is one of `KOS.achievements.DOMAINS`,

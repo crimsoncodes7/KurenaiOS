@@ -38,12 +38,13 @@
 
   /* ---------------- vault linking (both directions) ---------------- */
   /* forward: a wishlist item can open the vault entry it references */
-  function openLinkedEntry(entryId, after) {
-    KOS.mediadb.get(entryId, function (err, entry) {
-      if (err || !entry) {
+  function openLinkedEntry(item, after) {
+    /* CL-90: by the title's syncId, so every device opens the same title */
+    KOS.mediaLink.resolve("wish", item, function (entry) {
+      if (!entry) {
         /* CL-25: a link to a deleted entry is cleared, so the row offers
            linking again instead of a button that does nothing */
-        items().filter(function (it) { return it.linkedEntryId === entryId; }).forEach(function (it) { update(it.id, { linkedEntryId: null }); });
+        update(item.id, { linkedEntryId: null });
         KOS.ui.toast("That collection entry was deleted — the link is cleared.", true);
         if (after) after(); else if (KOS.rerender) KOS.rerender();
         return;
@@ -110,7 +111,9 @@
   function itemEditor(existing, onSaved) {
     var isNew = !existing;
     var e = existing ? JSON.parse(JSON.stringify(existing)) : { module: "books", status: "wantToBuy", physicalVolumeNumber: 1 };
-    var linkedId = e.linkedEntryId != null ? e.linkedEntryId : null;
+    /* CL-90: this device's row for the link; only a link changed here is
+       saved, so an editor opened before the link resolves cannot drop it */
+    var linkedId = KOS.mediaLink ? KOS.mediaLink.localId(e) : (e.linkedEntryId != null ? e.linkedEntryId : null), linkTouched = false;
     var overlay = KOS.medview.modalOverlay();
     var close = overlay.close;
     var field = KOS.medview.field;
@@ -144,7 +147,7 @@
     function buildLinker() {
       linkHolder.innerHTML = "";
       linkHolder.appendChild(linkPicker(moduleSel.value, linkedId, function (entry) {
-        linkedId = entry ? entry.id : null;
+        linkedId = entry ? entry.id : null; linkTouched = true;
         /* borrow the entry's cover/title if the item is otherwise blank */
         if (entry) {
           if (!coverU.value.trim() && entry.coverUrl) coverPosition.set(entry.coverUrl, entry.coverCrop);
@@ -153,8 +156,11 @@
       }));
     }
     buildLinker();
+    if (e.linkedSyncId && linkedId == null && KOS.mediaLink) KOS.mediaLink.resolve("wish", e, function (entry) {
+      if (entry && !linkTouched && linkedId == null) { linkedId = entry.id; buildLinker(); }
+    });
     syncModuleFields();
-    moduleSel.addEventListener("change", function () { linkedId = null; buildLinker(); syncModuleFields(); });
+    moduleSel.addEventListener("change", function () { linkedId = null; linkTouched = true; buildLinker(); syncModuleFields(); });
 
     function save() {
       if (!title.value.trim()) { KOS.ui.toast("A title is needed.", true); return; }
@@ -164,9 +170,10 @@
         retailer: retailer.value.trim(), retailerUrl: retailerUrl.value.trim(),
         releaseDate: release.value || null, coverUrl: coverPosition.sourceFor(),
         coverCrop: coverPosition.cropFor(coverPosition.sourceFor()),
-        notes: notes.value, linkedEntryId: linkedId, status: statusSel.value,
+        notes: notes.value, status: statusSel.value,
         physicalVolumeNumber: moduleSel.value === "books" ? volumeNumber.value : null
       };
+      if (isNew || linkTouched) payload.linkedEntryId = linkedId;
       var saved = isNew ? add(payload) : update(e.id, payload);
       KOS.ui.toast(isNew ? "Added to the planner." : "Saved.");
       close();
@@ -476,9 +483,9 @@
         lead = el("span", { class: "k-pl-grip", "aria-hidden": "true", text: draggable ? "⋮⋮" : "" });
       }
       var sub = [it.author, it.retailer].filter(Boolean).join(" · ");
-      var link = it.linkedEntryId != null
+      var link = it.linkedEntryId != null || it.linkedSyncId
         ? el("button", { type: "button", class: "k-pl-link", "data-state": "linked", title: "Open the linked Collection entry",
-          text: "⇄ Collection", onclick: function (ev) { ev.stopPropagation(); openLinkedEntry(it.linkedEntryId, renderPlanner); } })
+          text: "⇄ Collection", onclick: function (ev) { ev.stopPropagation(); openLinkedEntry(it, renderPlanner); } })
         : el("button", { type: "button", class: "k-pl-link", title: "Link this item to a vault entry",
           text: "Link to vault", onclick: function (ev) { ev.stopPropagation(); itemEditor(it, renderPlanner); } });
       var facts = [
@@ -536,7 +543,7 @@
     /* 27n: Mark purchased says exactly what it will do, then does it */
     function doPurchase(it) {
       var M = KOS.money, was = { status: it.status, price: it.price, priority: it.priority,
-        linkedEntryId: it.linkedEntryId != null ? it.linkedEntryId : null,
+        linkedEntryId: it.linkedEntryId != null ? it.linkedEntryId : null, linkedSyncId: it.linkedSyncId || null,
         collectionAppliedAt: it.collectionAppliedAt || null };
       var price = KOS.ui.amountField({ value: it.price ? Math.round(it.price * 100) : null, label: "Paid" });
       var on = el("input", { type: "date", class: "k-input", "aria-label": "On" });
@@ -589,7 +596,7 @@
           undone = true;
           setStatus(it.id, was.status);
           update(it.id, { price: was.price, priority: was.priority,
-            linkedEntryId: was.linkedEntryId, collectionAppliedAt: was.collectionAppliedAt,
+            linkedEntryId: was.linkedEntryId, linkedSyncId: was.linkedSyncId, collectionAppliedAt: was.collectionAppliedAt,
             collectionHandoffError: null });
           function finishUndo() {
             renderPlanner();

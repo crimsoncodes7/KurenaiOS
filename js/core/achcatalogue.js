@@ -119,7 +119,9 @@
               }
             }
             if (v.module === "books") { if (done2) out.books++; if (v.physical && v.physical.volumes) out.owned += v.physical.volumes.length; }
-            if (v.module === "vn") { out.routes += pr.current || 0; if (done2) out.vn++; }
+            /* AG-36: routes only from a VN counted by its routes; another
+               VN's progress is hours, percent or chapters (invariant 10) */
+            if (v.module === "vn") { if (KOS.mediadb.vnSource && KOS.mediadb.vnSource(v) === "routes") out.routes += pr.current || 0; if (done2) out.vn++; }
             if (v.module === "game") out.hours += pr.current || 0;
             if (v.favourite) out.favourites++;
             if (ex.anilistId) out.anilist++;

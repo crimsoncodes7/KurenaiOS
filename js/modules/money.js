@@ -576,6 +576,12 @@
   }
   function drawList(host, side) {
     var f = visit.tx, rng = txRange(), cursor = null, done = false, shown = [];
+    /* CARBON-2-1: a selection belongs to the list it was made on — another
+       filter, or another visit to the page, starts with none, so a bulk
+       action never reaches entries that are not on screen */
+    var mark = KOS.view && KOS.view.memo ? KOS.view.memo("money.ticks", function () { return { sig: null }; }) : visit;
+    var sig = JSON.stringify([f.search, f.cat, f.range, f.tag, f.kind, f.source, f.mode]);
+    if (mark.sig !== sig) { visit.ticked = {}; mark.sig = sig; }
     var allBox = el("input", { type: "checkbox", class: "k-box", "data-ui": "money.tx-select-all", "aria-label": "Select all loaded entries" });
     var allLabel = el("span", { class: "k-muted k-mn-small", text: "Select all" });
     var selBar = el("div", { class: "k-mn-selbar", hidden: "" }, [el("label", { class: "k-mn-selall" }, [allBox, allLabel])]);
@@ -925,8 +931,12 @@
       if (kind === "transfer") {
         if (potFrom === potTo) { err.hidden = false; err.textContent = "✕ Choose two different places"; return; }
         if (potFrom !== "main" && potTo !== "main") {
-          /* between pots: two moves, out of one and into the other */
-          M.addTx(Object.assign({}, rec, { kind: "transfer", pot: potFrom, dir: "out" }), function (e1) {
+          /* between pots: two moves, out of one and into the other. MG-57:
+             an edit turns the entry being edited into the first half and
+             adds only the second, so nothing is counted twice */
+          var first = Object.assign({}, rec, { kind: "transfer", pot: potFrom, dir: "out" });
+          var put1 = existing ? function (cb) { M.updateTx(existing.syncId, first, cb); } : function (cb) { M.addTx(first, cb); };
+          put1(function (e1) {
             if (e1) { err.hidden = false; err.textContent = "✕ " + e1.message; return; }
             M.addTx(Object.assign({}, rec, { kind: "transfer", pot: potTo, dir: "in" }), function (e2) { finish(e2, "Moved"); });
           });
