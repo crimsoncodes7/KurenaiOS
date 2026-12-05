@@ -1,0 +1,269 @@
+{
+ "area": "a11y-hci",
+ "summary": "a11y-hci on kos-qol-7: 5 new findings (0 P0, 0 P1, 3 P2, 2 P3). The app's names, roles, ids, dialogs, skip link, view focus and Phase 1's reorder/reveal/'/'-hiding are sound; the weak point is local redraws that throw keyboard focus to <body> across a dozen pages (AX-48), plus the toast's Undo for touch screen-reader users and its silence (AX-47, AX-50), Code's invisible focus on 15 cards (AX-46) and the Titles strip (AX-49). CARBON-4-pre-8 confirmed with a correction.",
+ "coverage": {
+  "harness": "slot 5 (CDP 9305), sw kos-qol-7 confirmed after reset; dense account seeded; Empty and Sample via KOS.dataMode. Real CDP key/mouse/touch events (cdp.mjs), an axe-style DOM scan of my own (scan.js: names, placeholder-as-name, duplicate ids, dangling aria refs, role=button cards with interactive children, nested interactive, focusables under aria-hidden, positive tabindex, hit areas, centre hit-test overlap, img alt, live regions, text contrast from computed styles via canvas sRGB), a per-control focus-indicator scan (ringscan.mjs), Tab walks, a dialog open/trap/Escape/restore runner, a Save-path runner and a focus-drop sweep that presses every in-page button by keyboard.",
+  "routes": "home, subject, ref (topic + all 7 tabs), review, due, cardstats, exams, assignments, pacing, focus, calendar, reminders, routines, money, goals, matrix, anime, books, vn, game, shrine, wishlist, mediasync, code, japanese, mind, creatives, achievements (+ /recent /titles /showcase), governor (+ /shop, /edit), data, storage, connections, notifications, reports, files, assistant, help, tracker, pen.",
+  "scans": {
+   "names/roles/ids/aria refs": "38 routes × mac (Graphite) on dense and Empty; 14 routes at slide on Sample — 0 unnamed controls, 0 placeholder-only names, 0 duplicate ids, 0 dangling aria refs, 0 role=button cards with interactive children (67), 0 nested interactive, 0 focusables under aria-hidden.",
+   "contrast": "38 routes in Graphite and Dawn (dense) + Empty: every failure found is an already-filed open item (AX-04 chips, AX-11 danger button in Dawn, AX-21 calendar fades, AX-28, AX-43 Files 55%); the toast (13.6–14.4:1) and its Undo (15.6–16.4:1) pass in both; the focus ring is 5.4–6.2:1 (Graphite) and 4.8–5.7:1 (Dawn).",
+   "focus indicator": "every focusable on 38 routes (Graphite) and 17 (Dawn): only AX-46 (Code branch cards) is new; text fields in AX-12.",
+   "keyboard/Tab walks": "17 routes; navigation by the rail focuses #main and names the view; skip link moves to #main; roving stones on Japanese; no traps.",
+   "dialogs": "24 dialogs/menus (Home picture, bell, Calendar Show/New event, Money, Goals, Exams ×3, Assignments, vault editor and hero menu, Reset everything, Import, Wishlist, topic menu, Governor shop…): focus enters, Tab never escapes in 25 presses, Escape closes, focus returns. Save paths: Money/Assignments/Wishlist restore focus; Calendar 'Add event' drops it (AX-48).",
+   "focus drops": "every in-page button on 32 routes (up to 18 each) by keyboard: AX-48.",
+   "hit areas": "coarse sweep at ipad (26 routes) and iphone (8): only known items (AX-05 pill selects/checkboxes, AX-06 portrait rail, AX-18 calendar +, rail toggle dense by design); Phase 1 controls pass (toast Undo 59×44 on touch, showcase grip 44×44 coarse / 32×32 fine).",
+   "reduced motion": "prefers-reduced-motion emulated: toast transition 0.01 ms, no running animation on the Wall; Phase 1's Titles scroll honours it.",
+   "phone/iPad shell (72)": "iphone: data-shell=ready; More sheet (trap holds, Escape restores), search sheet (restores), vault Filters sheet (moved rail, restores)."
+  },
+  "phase1": {
+   "toast queue 61e3d832 / 286eb3fe": "exercised at all six sizes: action rows hold under the pointer and leave 1.5 s after; plain/error rows do not (pointer-events none, dropped at 3.5 s while hovered); ⌘Z and Ctrl+Z run the newest Undo; across a navigation and a KOS.rerender the Undo still runs (correct, the row is still showing); after 8.6 s the key does nothing; toast sits above the phone tab bar. New: AX-47, AX-50; verified CARBON-4-pre-8.",
+   "Reset everything cancel focus": "clean: initial focus is the type-RESET field by design (initialFocus), Enter there confirms nothing, Escape returns focus to the trigger.",
+   "coarse-pointer '/' hiding": "clean: .k-search-key display none at ipadl/ipad, block at mac.",
+   "route-scoped hold-⌘ sheet": "scoping works (Review/Due show Flashcards; Home shows Anywhere); content gaps are SH-46. The headless timer occasionally fired after 1 s under load — harness timing, not filed.",
+   "revealSelected (topic tabs on phone)": "clean: Files, Quiz, Specification each end inside the strip at iphone.",
+   "showcase keyboard reorder 545fa7a6": "clean: Space lifts, ↓ moves, Space drops (announced '…dropped at 2 of 3'), focus returns to the moved row's grip, Escape puts back, no dialog interference.",
+   "Titles detail focus d4a9b204": "scroll+focus works at ≤1080 and respects reduced motion; problems around it in AX-49."
+  },
+  "notCovered": [
+   "copy account (slot 7) — the lead's copy pass",
+   "real VoiceOver/iOS Safari (the harness is headless Chrome; screen-reader behaviour inferred from DOM/ARIA and the live-region text)",
+   "Ink canvases beyond the ⌘Z check",
+   "the focus-drop sweep stops at 18 controls a page and skips destructive buttons",
+   "Save-Data lazy loads (cold reloads onto Calendar, Reminders, Card stats and Titles checked: focus on body after boot as on every page; document.title constant = AX-08/SH-15)"
+  ],
+  "carbon": {
+   "CARBON-4-pre-8": "CONFIRMED with one correction. Reproduced twice: (1) plain and error rows inherit pointer-events:none (components.css:437) and were dropped at 3.5 s while the mouse sat on them; (2) with a danger confirm open (focus on Cancel) ⌘Z ran the background toast's Undo and left the dialog open; on a topic's Handwritten desk with an Undo toast showing, ⌘Z ran the toast's Undo and the ink stroke stayed (inksurface.js:1507 never sees the key: ui.js:139 stopImmediatePropagation on the earlier document listener). Correction: on ACTION rows hover does hold (the timer checks row.hover, ui.js:96) — measured, still shown after 10 s hovered, gone 1.5 s after leaving; 'no focus pause' is moot because the buttons are tabindex -1 under aria-hidden. Build: the suggested fix ('pointer-events:auto on every row') would make plain toasts swallow taps on phone content beneath them (toast-iphone-dense.png: the pill sits over list rows) — keep plain rows pass-through on coarse pointers. Related new: AX-47 (touch screen-reader route), AX-50 (Undo silent)."
+  }
+ },
+ "findings": [
+  {
+   "id": "AX-46",
+   "severity": "P2",
+   "category": "a11y",
+   "title": "Code: the 15 Deepening and Track cards show no focus indicator at all — the card's own dashed outline overrides the shared focus ring",
+   "detail": "On #/code (mac, Graphite and Dawn, dense account) Tab into Deepening (D1–D6) and Tracks (T1–T9): the focused card looks exactly like the unfocused one. Measured with a scripted focus pass over every focusable on 38 routes (keyboard modality set by a real Tab first): code.branch is the only control family where focus changes nothing (outline stays `1px dashed var(--line)`, ring/background contrast 1.27:1; no box-shadow, background or colour change) — 15 of 61 controls on the page. Reproduced twice (ringscan-mac-atelier-dusk.json, the Tab walk). Every other page passes the same check, apart from the text fields AX-12 already lists. WCAG 2.4.7.",
+   "rootCause": "css/views/code.css:479 — `.k-cx-branch { … outline: var(--hairline) dashed var(--line); }` has the same specificity as css/base.css:71 `:focus-visible { outline: var(--focus-width) solid var(--focus-ring) }` and loads later, so it wins in the focused state too. The card is a <button> (js/modules/code.js:485). Same pattern on `.k-cx-later-units` (code.css:416) when drawn.",
+   "evidence": "/Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/a11y-hci/code-branch-focus-mac-dense.png; /Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/a11y-hci/ringscan-mac-atelier-dusk.json (#/code: 15 × button[code.branch] 'no change')",
+   "fix": "Draw the dashed frame with border (or box-shadow inset) instead of outline, or add `.k-cx-branch:focus-visible, .k-cx-later-units:focus-visible { outline: var(--focus-width) solid var(--focus-ring); outline-offset: var(--focus-offset); }` after the rule.",
+   "effort": "S",
+   "devices": [
+    "mac",
+    "ipadl",
+    "ipad",
+    "iphone",
+    "split",
+    "slide"
+   ],
+   "accounts": [
+    "dense",
+    "sample",
+    "empty"
+   ],
+   "phase1": null,
+   "regressionOf": null,
+   "invariants": [
+    "26"
+   ]
+  },
+  {
+   "id": "AX-47",
+   "severity": "P2",
+   "category": "a11y",
+   "title": "Toast Undo is still unreachable for VoiceOver on iPhone/iPad without a keyboard, and the spoken hint tells them to press 'Command Z'; the key works for 8 s only",
+   "detail": "Phase 1 (61e3d832) made ⌘Z / Ctrl+Z the keyboard route to a toast's Undo and appends '· Command Z to undo.' to the announcement. The visible Undo button stays aria-hidden (#toast) and tabindex=-1, so a VoiceOver user on a touch-only iPhone or iPad (no hardware keyboard) has no way to reach it, and is now told to press a key they do not have (isMac() matches iPhone|iPad). The window is fixed: measured, ⌘Z 8.6 s after the toast does nothing (toast2.mjs: undoAfter8600ms 0), with no way to extend it — WCAG 2.2.1 for anyone slower than 8 s (screen-reader users hear the whole sentence first). AX-02 was 'open (Phase 3)'; Phase 1 closed its keyboard half only. Reproduced twice in the harness (mac: the spoken string via KOS.a11y regions; touch sizes: button tabindex -1 under aria-hidden).",
+   "rootCause": "js/core/ui.js:105 (Undo button tabindex '-1' inside #toast, index.html:144 aria-hidden='true'); js/core/ui.js:122-124 (hint chooses 'Command' for /Mac|iPhone|iPad/ with no keyboard check); ui.js:111 (8000 ms fixed, the only hold is pointer hover).",
+   "evidence": "/Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/a11y-hci/toast2.mjs output {undoAfter8600ms:0}; js/core/ui.js:105,111,122,124; index.html:144",
+   "fix": "For an Undo toast, keep a reachable route on touch: either render the action row outside the aria-hidden host (a polite live row with a real, focusable Undo) or keep the last Undo for ~30 s in a header 'Undo …' control; speak the key hint only when a keyboard has been used this session (a keydown seen), otherwise 'Undo is in the toast' / nothing. Hold the toast while it or the page's focus sits in it.",
+   "effort": "M",
+   "devices": [
+    "iphone",
+    "ipad",
+    "ipadl",
+    "split",
+    "slide",
+    "mac"
+   ],
+   "accounts": [
+    "dense",
+    "sample",
+    "empty"
+   ],
+   "phase1": "1A 61e3d832 (a11y-hci#4, AX-02)",
+   "regressionOf": null,
+   "invariants": [
+    "66"
+   ]
+  },
+  {
+   "id": "AX-48",
+   "severity": "P2",
+   "category": "a11y",
+   "title": "In-place redraws throw keyboard focus to <body> across the app: Calendar's ‹ › / Today / Week·Month, every Reminders list, Card stats' scope tabs, Home's Up next tabs, vault status rails, Shrine filters, Goals' domains, Collection's tabs, Assignments' pin/status, Pacing's Move, Notifications' and Reports' tabs, Wishlist's tabs",
+   "detail": "With a keyboard (mac, and iPad with a keyboard: hover:none emulated), pressing Enter on any of these controls redraws part of the page and leaves document.activeElement = <body>; the next Tab starts again at 'Skip to content', so stepping through months, lists or scopes means tabbing back through the header, rail and page every time, and a screen reader hears nothing (Calendar's new month title is not announced). Measured by a scripted sweep (real CDP key events, dense account) and reproduced twice (drops2.mjs on mac and ipad): Calendar Next month / Previous month / Today / Week / Month (mac + iphone + ipad), Reminders sidebar (16 of 18 controls pressed: every smart list, list and tag), Card stats scope tabs (9/9), Home 'Up next' Focus/Review tabs, Assignments 'Pin to countdowns'/'Unpin' and the status buttons (7/9), Focus quick 'until' chips, Anime/Books/VN/Games status rail rows and the Lists fold (15/18), Shrine media filters (5/5), Goals domain filter, Collection Overview/Analytics, Pacing 'Move', and (second sweep) Notifications' filter tabs (7/8), Reports' Template/Kurenai switch and 'Try again', Wishlist's Waiting/Purchased tabs, Files' subject chips, Storage's 'Ask to keep this data'. Code, Japanese, Mind, Creatives, the Wall, Governor, Assistant, Help and the Tracker keep focus. Pages that navigate (Money's, Goals' and Review's tabs) are fine: KOS.show focuses the view. The dialog layer itself is clean (24 dialogs: trap holds, Escape closes, focus returns). Related narrower reports from this batch: CL-46 (vault Clear filters), CR-41, CR-46, CO-45 — the same missing helper; this finding is the app-wide one.",
+   "rootCause": "Local redraw functions replace the focused node and never restore it: js/modules/calpage.js:657-662 (setFocus/setMode → render() empties head and body); js/modules/reminderspage.js:52-62 + :563 (sideItem onclick → draw()); js/modules/cardstats.js:166 (KOS.show(…, {_nav:true}) without _route: router.js:299 skips focusView and the strip is rebuilt); js/modules/home.js:713-716 (paintUpNext rebuilds the strip); js/modules/goals.js:429 (redraw()); js/modules/assignments.js:229; js/modules/shrine.js:930; js/modules/pacing.js:1653. KOS.ui.tabs (js/core/ui.js:584-626) has no focus hand-back. The capture()/restore() pair in js/core/redraw.js:302-350 already does this for KOS.rerender (AP-10) but is private.",
+   "evidence": "/Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/a11y-hci/dropsweep-mac-part1.txt; drops2.mjs output (mac, ipad: 21 of 21 presses end on BODY); cal1.mjs (mac, iphone); /Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/a11y-hci/dropsweep-mac-part2.txt",
+   "fix": "Expose redraw.js's capture/restore as one helper (e.g. KOS.view.keepFocus(fn): capture, run the local redraw, restore by data-ui + label) and wrap these draw()/render()/paint() calls in it; in KOS.ui.tabs, after onSelect, refocus the strip's tab with the same label if focus fell to body. Calendar should also announce the new period (KOS.a11y.announce(titleText)).",
+   "effort": "M",
+   "devices": [
+    "mac",
+    "ipadl",
+    "ipad",
+    "iphone",
+    "split",
+    "slide"
+   ],
+   "accounts": [
+    "dense",
+    "sample"
+   ],
+   "phase1": null,
+   "regressionOf": null,
+   "invariants": [
+    "65",
+    "165"
+   ]
+  },
+  {
+   "id": "AX-49",
+   "severity": "P3",
+   "category": "a11y",
+   "title": "Wall › Titles: the All/Unlocked/Locked strip never changes its selection, Equip/Take it off drops focus to <body>, and the detail panel is a second live region read twice",
+   "detail": "#/achievements/titles (mac and ipad, dense). (1) Choose 'Locked': the grid shows the 14 locked titles but 'All' stays aria-selected=true and data-state=active; Unlocked/Locked never light (screenshot). (2) Enter on Equip or 'Take it off': paint() rebuilds the panel and focus lands on <body> (both sizes, twice). (3) The detail <aside> carries aria-live=polite, so every pick or equip re-reads the whole panel (name, set, what, requirement, buttons) on top of KOS.a11y.announce('Title set to …'); at ≤1080 px the Phase 1 change (d4a9b204) also moves focus into that same live aside, so it is read twice. Phase 1's scroll-into-view and reduced-motion handling are correct. Possibly overlaps the achievements-governor auditor's Titles notes.",
+   "rootCause": "js/modules/achievementspage.js:412-414 (the strip's onSelect sets f and calls paint() but the strip is built once and never re-marked); :465 (Equip → paint() with no focus target); :411 (aria-live on the panel, against invariant 66) with :440-441 (side.focus()).",
+   "evidence": "/Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/a11y-hci/titles-locked-filter-mac-dense.png; titles.mjs output (mac, ipad)",
+   "fix": "Rebuild or re-mark the strip in paint (aria-selected + data-state); after Equip refocus the new ach.title-equip button; drop aria-live from the aside (the announce already speaks the outcome).",
+   "effort": "S",
+   "devices": [
+    "mac",
+    "ipadl",
+    "ipad",
+    "iphone",
+    "split",
+    "slide"
+   ],
+   "accounts": [
+    "dense"
+   ],
+   "phase1": "d4a9b204 (achievements-governor#4)",
+   "regressionOf": null,
+   "invariants": [
+    "66",
+    "26"
+   ]
+  },
+  {
+   "id": "AX-50",
+   "severity": "P3",
+   "category": "a11y",
+   "title": "Undo by ⌘Z (or the toast button) says nothing: the action is announced with '· Command Z to undo', the undo itself is silent on most surfaces",
+   "detail": "Reminders (mac, dense): move 'Reminder 3' to tomorrow with Enter → spoken 'Reminder 3 · moved to tomorrow · Command Z to undo.'; press ⌘Z → the due date goes back (2026-12-06 → 2026-12-01) but KOS.a11y.announce is never called (instrumented: the only announcement in the run is the original one), so a screen-reader user cannot tell the key did anything; focus also stays on <body> (AX-48). Reproduced twice, the second time with a navigation to Home and back between the action and ⌘Z (the Undo still runs, correctly). Of the 35 Undo toasts in js/modules, about 20 run functions announce nothing (reminderspage.js:303/373, assignments.js:257, calpage.js:153/229, money.js:980/1255/1270/1298/1313, home.js:416, japanese.js:280, tracker.js:444, wishlistpage.js:619, dayreview.js:563/654/666, crwrite.js:220, pacing's five). Part of the Phase 1 keyboard Undo (61e3d832).",
+   "rootCause": "js/core/ui.js:128-133 (toastUndoNewest) and the toast button's onclick (ui.js:105-106) drop the row and call action.run() with no spoken confirmation; each run is left to announce for itself and most don't.",
+   "evidence": "/Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/a11y-hci/undo2.mjs output {saidOnUndo:[only the action's message]}; js/core/ui.js:128-133",
+   "fix": "In ui.js, after action.run(), KOS.a11y.announce('Undone · ' + row.msg) (one place, every Undo); optionally hand focus back to the control the page re-draws for the restored record.",
+   "effort": "S",
+   "devices": [
+    "mac",
+    "ipadl",
+    "ipad",
+    "iphone",
+    "split",
+    "slide"
+   ],
+   "accounts": [
+    "dense"
+   ],
+   "phase1": "1A 61e3d832 (a11y-hci#4)",
+   "regressionOf": null,
+   "invariants": [
+    "66"
+   ]
+  }
+ ],
+ "novRecheck": [
+  {
+   "id": "AX-07",
+   "verdict": "fixed",
+   "note": "Backspace on a button in the New goal dialog and on a page button: no navigation, dialog stays"
+  },
+  {
+   "id": "AX-22",
+   "verdict": "fixed",
+   "note": "Edit seat with a change → navigate: 'Leave without saving?' with Stay focused; Enter stays"
+  },
+  {
+   "id": "AX-23",
+   "verdict": "fixed",
+   "note": "Buy opens a confirm, gold unchanged"
+  },
+  {
+   "id": "AX-24",
+   "verdict": "fixed",
+   "note": "#/achievements/recent, /titles, /showcase each open their tab"
+  },
+  {
+   "id": "AX-27",
+   "verdict": "fixed",
+   "note": "leaving the Wall at once: no dialog over Money after 6 s"
+  },
+  {
+   "id": "AX-38",
+   "verdict": "fixed",
+   "note": "Money's New entry open, navigate to Home: no dialog left"
+  },
+  {
+   "id": "AX-32",
+   "verdict": "fixed",
+   "note": "header search finds 'Gold Shop' and 'Badge Wall' as pages, 'Night owl' under Governor"
+  },
+  {
+   "id": "AX-29",
+   "verdict": "fixed",
+   "note": "Seat '20 / 254 badges earned' = Wall 'Earned 20 / 254'"
+  },
+  {
+   "id": "AX-25",
+   "verdict": "fixed",
+   "note": "partly in Nov; the Wall now draws in ~120 ms on the dense account"
+  },
+  {
+   "id": "AX-39",
+   "verdict": "not reproducible",
+   "note": "the shop's recolour themes were retired (invariant 26a)"
+  },
+  {
+   "id": "AX-02",
+   "verdict": "still open",
+   "note": "keyboard half fixed by 61e3d832; touch screen-reader half and the 8 s limit → AX-47"
+  },
+  {
+   "id": "AX-14",
+   "verdict": "still open",
+   "note": "not worse: Phase 1's one new smooth scroll (Titles) honours reduced motion"
+  },
+  {
+   "id": "AX-12",
+   "verdict": "still open",
+   "note": "rem-quick and assistant composer still show no focus change; not worse"
+  },
+  {
+   "id": "AX-04",
+   "verdict": "still open",
+   "note": "chips 3.6–4.4:1 in both themes; not worse"
+  },
+  {
+   "id": "AX-21",
+   "verdict": "still open",
+   "note": "calendar faded events 1.7–2.4:1; not worse"
+  },
+  {
+   "id": "AX-33",
+   "verdict": "not re-checked",
+   "note": "sampled only (First day 18 Jul 2026 shown)"
+  },
+  {
+   "id": "AX-36",
+   "verdict": "not re-checked",
+   "note": ""
+  }
+ ]
+}
