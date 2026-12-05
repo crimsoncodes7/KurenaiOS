@@ -725,13 +725,21 @@
       ].filter(Boolean))
     ]));
   }
+  var gatesHooked = false;
   function installGates() {
+    /* CARBON-SWEEP2-1: the labs load on first use, after boot; each time
+       the bundle lands the real views are gated again. Idempotent: a
+       stand-in or a view already gated is left alone. */
+    if (!gatesHooked && KOS.lazy && KOS.lazy.on) {
+      gatesHooked = true;
+      KOS.lazy.on(function (name) { if (name === "labs") installGates(); });
+    }
     /* the sims view gates each lab itself: a locked lab keeps its shape
        with the price on its stage (frame 20i, labs/sims.js) */
     ["trace", "oop"].forEach(function (v) {
       var orig = KOS.views[v];
-      if (!orig) return;
-      KOS.views[v] = function (main, arg) {
+      if (!orig || orig.lazyStandIn || orig.gated) return;
+      var gated = KOS.views[v] = function (main, arg) {
         var acc = viewAccess(v);
         if (!acc.ok) {
           KOS.shell.tree("none");
@@ -740,6 +748,7 @@
         }
         orig(main, arg);
       };
+      gated.gated = true;
     });
   }
 

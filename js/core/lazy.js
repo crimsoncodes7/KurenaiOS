@@ -395,8 +395,10 @@
     /* Creatives' pages (the Writing Desk, Drills, References, Sketch) and
        its topic page; the space's router and nav stay at boot */
     creatives: ["page-creatives", "labs", "ink-ui"],
-    /* the Labs page (1F, 20 Nov 2026: the labs left boot) */
-    sims: ["labs"],
+    /* the Labs page (1F, 20 Nov 2026: the labs left boot), and the labs
+       it opens: a cold #/trace, #/oop or #/worked waits for the bundle
+       instead of falling back to Home (CARBON-SWEEP2-1) */
+    sims: ["labs"], trace: ["labs"], oop: ["labs"], worked: ["labs"],
     /* the topic page (topic.js, editor.js, inktab.js: 1F) */
     ref: ["page-topic", "ink-ui", "quiz-extra"],
     /* the exams hub and the tracker (1F: their modules joined exams-pages) */

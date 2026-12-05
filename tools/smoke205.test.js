@@ -14,6 +14,8 @@
                 Daily Review's times as this device's own
      F · DI-30  a schedule whose question is gone takes no cap slot and is
                 not counted; a lazy topic's is never judged gone
+     G · CARBON-SWEEP2-1  a cold #/trace, #/oop and #/worked land on their
+                lab (lazy boot), and the two paid labs stay locked
 
    Run: node tools/smoke205.test.js */
 "use strict";
@@ -214,6 +216,29 @@ step("F · DI-30: an orphaned question schedule is neither counted nor capped", 
   eq(d.total, 10, "every real question is served");
   eq(d.waiting, 0, "no real question waits behind the orphan");
   assert(S.srs[gone], "the orphan's schedule is kept");
+});
+
+/* ---------------- G · CARBON-SWEEP2-1 ---------------- */
+step("G · CARBON-SWEEP2-1: cold lab routes land and the paid labs stay gated", async () => {
+  if (app && app.window) app.window.close();
+  for (const v of ["trace", "oop", "worked"]) {
+    const lz = await boot({ lazy: true, clock: "2026-12-05T12:00:00" });
+    try {
+      await lz.settle();
+      lz.window.location.hash = "#/" + v;
+      lz.KOS.show(v);
+      for (let i = 0; i < 6; i++) { await lz.settle(); await wait(20); }
+      eq(lz.errors, [], v + ": errors");
+      eq(lz.KOS.lazy.misses(), [], v + ": lazy misses");
+      assert(/^#\/(trace|oop|worked)/.test(lz.window.location.hash), v + ": the route stays (" + lz.window.location.hash + ")");
+      const main = lz.document.querySelector("#main");
+      if (v !== "worked") {
+        assert(main.querySelector("[data-ui~='gov.lock']"), v + ": locked for 0 gold");
+        assert(lz.KOS.views[v].gated, v + ": the real view is gated");
+      } else assert(main.textContent.trim().length > 0 && !main.querySelector("[data-ui~='home.page'], [data-ui~='home']"), "worked: the lab drew");
+    } finally { lz.window.close(); }
+  }
+  app = null;
 });
 
 (async () => {
