@@ -46,6 +46,22 @@ Read this file before editing or testing anything in its domain.
     figure; the derived total is flagged `estimate`), then `progressPercent`
     — and the derived `progress` carries its `unit` (`route`/`ch`/`hr`/`%`).
     Games derive from playtime.
+    A route (`normRoute`, the routes overhaul, kos-qol-9) is a record:
+    `status` `not_started`/`playing`/`cleared`, `ending`
+    (`true`/`good`/`normal`/`bad`/`other`), `hours`, `score`, `started`,
+    `finished`, art and notes. `cleared` is ALWAYS `status === "cleared"`
+    and `completedAt` ALWAYS `finished`: they stay for older readers and
+    writers, an older `{name, done}` or `{cleared, completedAt}` record reads
+    right, and a writer that flips only `cleared` wins over a stale status.
+    Only `cleared` counts — progress, the journal and Route master (AG-36);
+    a playing route counts for nothing. A chapter carries a `code` (its
+    badge: "Prologue", "0", "Ep 5"; null = its place) and the entry a
+    `chapterMode` (null = episodic, releases you own; `ingame` = chapters
+    inside one title, which hides the shelf's fields without wiping them).
+    None of these is a query axis (no DB version). A pull keeps them and
+    normalises the stored routes and chapters first, so a no-op pull over
+    an older row stays unchanged (36a); `mergeRows` keeps the furthest route
+    status with its dates and fills gaps (smoke207).
 11. Upsert identity order is VNDB id, AniList id, MAL id, each matched ONLY within
     the incoming row's module (MAL numbers anime and manga separately; a match in
     another module is a different title, smoke114). Title claiming is VN-only
