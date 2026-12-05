@@ -274,7 +274,14 @@ Read this file before editing or testing anything in its domain.
    and marked `partial`, and short of its target it is neither met nor
    missed (no run broken, no miss in Reports). A change of the period grid
    (the repeat, or the day the week runs from) keeps only outcomes on the
-   new grid and judges the rest again from the start (GO-04). An edit of
+   new grid and judges the rest again from the start (GO-04); a period
+   that ended before the goal's first period (the history before a
+   Restart, which starts it from today) is kept as recorded, so a Restart
+   never deletes a week or month (GO-31). An exam goal is judged on its
+   exam's date (or its own earlier By): a Restart drops the By and runs to
+   the exam, and once the exam has passed it is linked to another exam
+   instead of restarted (GO-30). A gold goal whose Shop item is owned is
+   reached (CARBON-4-pre-7). An edit of
    what a goal reads or is judged against (type, links, params, target,
    dates, a manual count) is a new judgement: a reached goal is reopened
    and its one receipt kept (GO-05), and a baseline taken at creation is

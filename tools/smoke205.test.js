@@ -23,6 +23,11 @@
      J · MG-60  the app's own CSV export, read back, is all already here
      K · MG-57  a pot move edited into a between-pots move is two rows
      L · CARBON-2-1  a selection is dropped when the filter changes
+     M · GO-30  a restarted exam goal runs to its exam; one whose exam
+                passed is linked to another instead
+     N · GO-31  Restart on a week that runs from its start day keeps
+                every recorded week
+     O · CARBON-4-pre-7  a gold goal whose item was bought is reached
 
    Run: node tools/smoke205.test.js */
 "use strict";
@@ -396,6 +401,73 @@ step("L · CARBON-2-1: a selection made under one filter is dropped when the fil
   K.show("money", "transactions");
   for (let i = 0; i < 10; i++) await app.settle();
   assert(doc.querySelector("[data-ui~='money.bulk']").hidden, "a new visit starts with nothing selected");
+  eq(app.errors, [], "errors");
+});
+
+/* ---------------- M–O · Goals ---------------- */
+const gcompute = () => p((c) => K.goals.compute(c));
+async function grow(id) { return (await gcompute()).filter((r) => r.id === id)[0]; }
+
+step("M · GO-30: Restart on a missed exam goal is judged on its exam; a passed exam asks for another", async () => {
+  await fresh();
+  const G = K.goals;
+  const ahead = K.exams.add({ title: "Winter mock", tier: "mock", subject: "compsci", date: "2026-12-20" }, { quiet: true });
+  const past = K.exams.add({ title: "Past mock", tier: "mock", subject: "compsci", date: "2026-11-18" }, { quiet: true });
+  const a = G.add({ type: "exam_papers_done", title: "3 papers before (by 20 Nov)", target: 3, startDate: "2026-11-01",
+    links: { examId: ahead.id, subject: "compsci" }, params: { by: "2026-11-20" }, deadline: "2026-11-20" });
+  const b = G.add({ type: "exam_papers_done", title: "2 papers before Past mock", target: 2, startDate: "2026-11-01",
+    links: { examId: past.id, subject: "compsci" }, deadline: "2026-11-18" });
+  eq([(await grow(a.id))._status, (await grow(b.id))._status], ["failed", "failed"], "both missed");
+  eq([G.restartable(a.id).ok, G.restartable(b.id).ok], [true, false], "only the one whose exam is ahead can restart");
+  const next = G.restart(a.id, { deadline: "2026-12-30" });
+  eq([next.params.by, next.deadline, G.deadlineFor(next)], [undefined, "2026-12-20", "2026-12-20"], "its own By goes; it runs to the exam");
+  eq((await grow(a.id))._status, "active", "and it is not missed again at once");
+  eq(G.restart(b.id, {}), null, "the passed one does not restart");
+  K.show("goals");
+  for (let i = 0; i < 6; i++) await app.settle();
+  const relink = doc.querySelector("[data-ui~='goal.relink']");
+  assert(relink, "the Missed card offers Link to an exam for it");
+  relink.click(); await app.settle();
+  assert(doc.querySelector("[data-ui~='goal.link-dialog']"), "the link dialog opens");
+  G.linkExam(b.id, ahead.id);
+  eq((await grow(b.id))._status, "active", "linked to the coming exam it is live again");
+  eq(app.errors, [], "errors");
+});
+
+step("N · GO-31: Restart on a week from its start day keeps every recorded week", async () => {
+  const G = K.goals;
+  const g = G.add({ type: "focus-hours", title: "Focus 2h a week (from Wed)", target: 2, repeat: "week", weekFrom: "start", startDate: "2026-10-14" });
+  await gcompute();
+  const before = Object.keys(G.get(g.id).outcomes).sort();
+  assert(before.length >= 6, "six or more ended weeks judged: " + before.length);
+  G.restart(g.id);
+  const kept = Object.keys(G.get(g.id).outcomes).sort();
+  eq(kept, before, "every week is still there after Restart");
+  await gcompute();
+  const after = Object.keys(G.get(g.id).outcomes).sort();
+  eq(after.slice(0, before.length), before, "and after it is judged again");
+  /* an ordinary edit keeps them too */
+  G.update(g.id, { title: "Focus 2h a week" });
+  eq(Object.keys(G.get(g.id).outcomes).sort().slice(0, before.length), before, "an edit keeps them");
+  /* GO-04 still holds: a change of grid re-reads the history */
+  G.update(g.id, { repeat: "month" });
+  assert(Object.keys(G.get(g.id).outcomes).every((k) => k.length === 7), "a change to months keeps no week");
+});
+
+step("O · CARBON-4-pre-7: a gold goal whose item was bought is reached, never missed", async () => {
+  const G = K.goals, gov = K.store.state.governor;
+  const it = K.governor.catalog().filter((c) => c.price > 50 && !K.governor.owns(c.id))[0];
+  assert(it, "an item to save for");
+  const g = G.add({ type: "gov-gold", title: "Save gold for " + it.name, target: it.price, params: { item: it.id }, startDate: "2026-11-01", deadline: "2026-12-01" });
+  gov.gold = 20;
+  eq((await grow(g.id))._status, "failed", "not bought, short and past its deadline: missed");
+  G.reopen(g.id);
+  gov.owned = (gov.owned || []).concat([it.id]);
+  const row = await grow(g.id);
+  eq([row._status, row._current >= it.price, /owned/.test(row._meta || "")], ["completed", true, true], "bought: reached, at its price");
+  K.show("goals", { id: g.id });
+  for (let i = 0; i < 6; i++) await app.settle();
+  assert(!/Open Shop/.test(doc.querySelector("#main").textContent), "Open Shop is not offered for an item you own");
   eq(app.errors, [], "errors");
 });
 
