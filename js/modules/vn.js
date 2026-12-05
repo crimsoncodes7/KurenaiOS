@@ -69,6 +69,45 @@
     var done = e.chapters ? e.chapters.filter(function (c) { return c.status === "completed"; }).length : 0;
     return { done: done, total: total };
   }
+  /* the routes overhaul: a route's status and ending, in words and marks */
+  var ROUTE_STATUS_TXT = { not_started: "Not started", playing: "Playing", cleared: "Cleared" };
+  var ROUTE_GLYPH = { not_started: "○", playing: "▶", cleared: "✓" };
+  var ENDING_TXT = { "true": "True", good: "Good", normal: "Normal", bad: "Bad", other: "Other" };
+  var ENDING_LONG = { "true": "True End", good: "Good End", normal: "Normal End", bad: "Bad End", other: "Other" };
+  /* a status change keeps `cleared` and the dates in step: playing stamps
+     the start, cleared the finish, leaving cleared drops the finish */
+  function setRouteStatus(r, st) {
+    var today = KOS.srs.todayISO();
+    r.status = st;
+    r.cleared = st === "cleared";
+    if (st === "playing" && !r.started) r.started = today;
+    r.finished = r.completedAt = r.cleared ? (r.finished || r.completedAt || today) : null;
+  }
+  /* releases you own (episodic, the default) or chapters inside one title */
+  function chapterMode(e) { return e && e.chapterMode === "ingame" ? "ingame" : "episodic"; }
+  /* a chapter's badge — its own code, else its place */
+  function chapterBadge(c, i) { return c.code || String(i + 1); }
+  /* "Ch 5" / "Chapter 5" for a number, the code as written otherwise */
+  function chapterLabel(c, i, long) {
+    var k = chapterBadge(c, i);
+    return /^\d+$/.test(k) ? (long ? "Chapter " : "Ch ") + k : k;
+  }
+  /* the next chapter: one on from the LAST numbered one, read backwards
+     (a code's trailing number, else the name's, else an uncoded chapter's
+     place), so a Prologue is followed by Ch 1, 5–8 by Ch 9 and Ep 8 by
+     Ep 9; specials ("Interlude") are stepped over */
+  function nextChapter(chs) {
+    var num = 1, pre = "";
+    for (var i = (chs || []).length - 1; i >= 0; i--) {
+      var c = chs[i], m = /^(.*?)\s*(\d+)$/.exec(String(c.code || c.name || "").trim());
+      if (!m && c.code) continue;
+      if (m) { num = +m[2] + 1; pre = /^(chapter|ch\.?)$/i.test(m[1].trim()) ? "" : m[1].trim(); }
+      else num = i + 2;
+      break;
+    }
+    var code = pre ? pre + " " + num : String(num);
+    return { num: num, prefix: pre, code: code, name: pre ? code : "Chapter " + num, btn: pre ? code : "Ch " + num };
+  }
   function lengthText(extra) {
     if (!extra) return null;
     if (extra.lengthMinutes) return "~" + Math.round(extra.lengthMinutes / 60) + " h";
@@ -135,6 +174,8 @@
     bumpChapter: bumpChapter,
     bumpHour: bumpHour,
     quickBump: quickBump,
+    chapterMode: chapterMode, chapterBadge: chapterBadge, chapterLabel: chapterLabel,
+    nextChapter: nextChapter, setRouteStatus: setRouteStatus,
     cgText: cgText,
     lengthText: lengthText
   };
@@ -164,7 +205,8 @@
   }
 
   /* ================= the editor modal (shared medview shell) ================= */
-  /* opts.chapter: open on that chapter's own tab (Chapter select) */
+  /* opts.chapter / opts.route: open on that chapter's or route's own tab
+     (Chapter select, the Routes map); opts.section: open on that section */
   function vnEditor(entry, onSaved, opts) {
     opts = opts || {};
     var mv = KOS.medview;
@@ -207,55 +249,205 @@
     var notes = el("textarea", { class: "k-input", "data-ui": "ui.note-area", rows: 3, placeholder: "Notes…" });
     notes.value = e.notes || "";
 
-    /* --- routes (manual — VNDB gives no structured route data) --- */
+    /* --- routes (manual — VNDB gives no structured route data) ---
+       The routes overhaul: each route is a record of its own — a status
+       you step through (○ not started, ▶ playing, ✓ cleared), its ending,
+       hours, score, dates, art and notes. The list ranks them by hand
+       (invariant 89a: the ⠿ handle, or ↑ ↓); Details › opens the selected
+       route's own tab, as a chapter has. `cleared` stays the one thing
+       progress and Route master count. */
     var routesWrap = el("div", { class: "k-vn-list k-medit-wide", "data-ui": "vn.routes" });
+    var selectedRt = opts.route != null && e.routes[opts.route] ? e.routes[opts.route] : null;
+    var rtKeys = typeof WeakMap === "function" ? new WeakMap() : null, rtSeq = 0;
+    function rtKey(r) {
+      if (!rtKeys) return String(e.routes.indexOf(r));
+      if (!rtKeys.has(r)) rtKeys.set(r, "r" + (++rtSeq));
+      return rtKeys.get(r);
+    }
+    function endingSelect(value, aria, hook, long) {
+      var sel = el("select", { class: "k-input k-vn-rt-endsel", "data-ui": "ui.status-select " + hook, "aria-label": aria },
+        [el("option", { value: "", text: "—" })].concat(KOS.mediadb.ROUTE_ENDINGS.map(function (k) {
+          return el("option", { value: k, text: long ? ENDING_LONG[k] : ENDING_TXT[k] });
+        })));
+      sel.value = value || "";
+      return sel;
+    }
+    function routeMeta(r) {
+      return [r.hours ? r.hours + " h" : null, r.score ? "★ " + r.score : null, r.cleared && r.finished ? r.finished : null].filter(Boolean).join(" · ");
+    }
+    function moveRoute(r, by) {
+      var i = e.routes.indexOf(r), j = i + by;
+      if (i === -1 || j < 0 || j >= e.routes.length) return;
+      e.routes.splice(i, 1);
+      e.routes.splice(j, 0, r);
+      renderRoutes();
+      var b = routesWrap.querySelector("[data-rid='" + rtKey(r) + "'] [data-ui~='vn.route-" + (by < 0 ? "up" : "down") + "']");
+      if (b && b.disabled) b = routesWrap.querySelector("[data-rid='" + rtKey(r) + "'] [data-ui~='vn.route-status']");
+      if (b) b.focus();
+      if (KOS.a11y && KOS.a11y.announce) KOS.a11y.announce("Moved " + r.name + " to position " + (j + 1) + " of " + e.routes.length + ".");
+    }
+    function openRoute(r) {
+      selectedRt = r;
+      renderRoutes();
+      if (overlayRef) overlayRef.showSection("route");
+    }
     function renderRoutes() {
       routesWrap.innerHTML = "";
       var rp = routeProgress(e);
-      routesWrap.appendChild(el("div", { class: "k-vn-head" }, [
-        el("b", { text: "Routes" }),
-        el("span", { class: "k-mono k-muted", text: rp.total ? "Cleared: " + rp.cleared + " / " + rp.total : "" }),
+      if (selectedRt && e.routes.indexOf(selectedRt) === -1) selectedRt = null;
+      if (!selectedRt) selectedRt = e.routes[0] || null;
+      var playing = e.routes.filter(function (r) { return r.status === "playing"; }).length;
+      var hrs = e.routes.reduce(function (a, r) { return a + (r.hours || 0); }, 0);
+      var bar = el("div", { class: "k-bar k-bar--6", role: "img", "aria-label": "Routes cleared: " + rp.cleared + " of " + rp.total }, [el("i", { "data-ui": "media.bar-fill" })]);
+      bar.style.setProperty("--p", (rp.pct || 0) + "%");
+      bar.style.setProperty("--bar-c", "var(--vn)");
+      routesWrap.appendChild(el("div", { class: "k-bk-box k-vn-rt-summary", "data-ui": "vn.rt-summary" }, [
+        el("div", { class: "k-vn-head" }, [
+          el("b", { text: "Routes" }),
+          el("span", { class: "k-mono k-muted", text: rp.total ? "Cleared: " + rp.cleared + " / " + rp.total +
+            (playing ? " · " + playing + " playing" : "") + (hrs ? " · " + Math.round(hrs * 10) / 10 + " h" : "") : "" })
+        ]),
+        rp.total ? bar : null,
         el("p", { class: "k-field-hint", "data-ui": "part.sub", text: rp.total
-          ? rp.cleared + " of " + rp.total + " cleared — your own list; VNDB doesn't know a VN's routes"
-          : "none yet — add the routes as you meet them; a kinetic novel can leave this empty" })
-      ]));
-      e.routes.forEach(function (r) {
-        var done = el("input", { type: "checkbox", class: "k-vn-tick", "aria-label": "Cleared: " + r.name });
-        done.checked = r.cleared;
-        done.addEventListener("change", function () {
-          r.cleared = done.checked;
-          r.completedAt = done.checked ? (r.completedAt || KOS.srs.todayISO()) : null;
-          renderRoutes();
+          ? "Your own route list — VNDB doesn't track routes. Details › holds a route's hours, score, art and notes."
+          : "None yet — add the routes as you meet them; a kinetic novel can leave this empty." })
+      ].filter(Boolean)));
+      var list = el("div", { class: "k-vn-rt-list", role: "list", "aria-label": "Routes" });
+      e.routes.forEach(function (r, i) {
+        var stBtn = el("button", { type: "button", class: "k-vn-rt-stbtn", "data-ui": "vn.route-status",
+          "aria-label": "Status for " + r.name + ": " + ROUTE_STATUS_TXT[r.status], title: ROUTE_STATUS_TXT[r.status] + " · press to change",
+          text: ROUTE_GLYPH[r.status], onclick: function (ev) {
+            ev.preventDefault();
+            var order = KOS.mediadb.ROUTE_STATUSES;
+            setRouteStatus(r, order[(order.indexOf(r.status) + 1) % order.length]);
+            renderRoutes();
+            var again = routesWrap.querySelector("[data-rid='" + rtKey(r) + "'] [data-ui~='vn.route-status']");
+            if (again) again.focus();
+            if (KOS.a11y && KOS.a11y.announce) KOS.a11y.announce(r.name + ": " + ROUTE_STATUS_TXT[r.status] + ".");
+          } });
+        var name = el("input", { type: "text", class: "k-vn-name", "data-ui": "ui.quick-add vn.route-name", value: r.name, "aria-label": "Route name" });
+        name.addEventListener("focus", function () {
+          if (selectedRt === r) return;
+          selectedRt = r;
+          Array.prototype.forEach.call(list.children, function (row) { KOS.ui.state(row, "selected", row.getAttribute("data-rid") === rtKey(r)); });
+          renderRouteTab();
         });
-        var name = el("input", { type: "text", class: "k-vn-name", "data-ui": "ui.quick-add vn.route-name", value: r.name,
-          "aria-label": "Route name" });
-        name.addEventListener("change", function () { r.name = name.value.trim() || r.name; });
-        var rowR = el("div", { class: "k-vn-row", "data-ui": "vn.route-row" }, [
-          el("label", { class: "k-vn-tickwrap" }, [done]),
-          name,
-          el("span", { class: "k-mono k-muted k-vn-date", text: r.cleared ? (r.completedAt || "") : "" }),
-          el("button", { type: "button", class: "k-iconbtn k-iconbtn--sm", "aria-label": "Remove route " + r.name, text: "✕", onclick: function (ev) {
+        name.addEventListener("change", function () { r.name = name.value.trim() || r.name; renderRouteTab(); });
+        var end = endingSelect(r.ending, "Ending type for " + r.name, "vn.route-ending");
+        end.addEventListener("change", function () { r.ending = end.value || null; renderRoutes(); });
+        var row = el("div", { class: "k-vn-row k-vn-rt-row", role: "listitem", "data-ui": "vn.route-row", "data-rid": rtKey(r),
+          "data-ending": r.ending || "none", "data-rstatus": r.status }, [
+          el("button", { type: "button", class: "k-grip", "data-reorder": "", "aria-label": "Move " + r.name, title: "Drag to move · Space lifts it", text: "⠿" }),
+          stBtn,
+          r.coverUrl ? el("span", { class: "k-vn-rt-sw", "aria-hidden": "true" }, [KOS.imageCrop.image(r.coverUrl, { alt: "", loading: "lazy" }, r.coverCrop)])
+            : el("span", { class: "k-vn-rt-sw k-vn-rt-sw--dot", "aria-hidden": "true" }),
+          name, end,
+          el("span", { class: "k-vn-rt-meta k-mono k-muted", text: routeMeta(r) }),
+          el("button", { type: "button", class: "k-iconbtn k-iconbtn--sm k-vn-rt-move k-vn-rt-up", "data-ui": "vn.route-up", "aria-label": "Move route " + r.name + " up", text: "↑",
+            disabled: i === 0 ? "" : null, onclick: function (ev) { ev.preventDefault(); moveRoute(r, -1); } }),
+          el("button", { type: "button", class: "k-iconbtn k-iconbtn--sm k-vn-rt-move k-vn-rt-down", "data-ui": "vn.route-down", "aria-label": "Move route " + r.name + " down", text: "↓",
+            disabled: i === e.routes.length - 1 ? "" : null, onclick: function (ev) { ev.preventDefault(); moveRoute(r, 1); } }),
+          el("button", { type: "button", class: "k-btn k-btn--sm k-btn--quiet k-vn-rt-detail", "data-ui": "vn.route-open", "aria-label": "Details for route " + r.name, text: "Details ›",
+            onclick: function (ev) { ev.preventDefault(); openRoute(r); } }),
+          el("button", { type: "button", class: "k-iconbtn k-iconbtn--sm k-vn-rt-rm", "aria-label": "Remove route " + r.name, text: "✕", onclick: function (ev) {
             ev.preventDefault();
             e.routes = e.routes.filter(function (x) { return x !== r; });
             renderRoutes();
           } })
         ]);
-        if (r.cleared) KOS.ui.state(rowR, "cleared", true);
-        routesWrap.appendChild(rowR);
+        if (r.cleared) KOS.ui.state(row, "cleared", true);
+        if (r === selectedRt) KOS.ui.state(row, "selected", true);
+        list.appendChild(row);
       });
+      if (e.routes.length) {
+        routesWrap.appendChild(list);
+        KOS.ui.reorder(list, { rows: "[data-rid]",
+          label: function (row) { var r = e.routes.filter(function (x) { return rtKey(x) === row.getAttribute("data-rid"); })[0]; return r ? r.name : "Route"; },
+          onDrop: function (row, l, index) {
+            var r = e.routes.filter(function (x) { return rtKey(x) === row.getAttribute("data-rid"); })[0];
+            if (!r) return;
+            e.routes.splice(e.routes.indexOf(r), 1);
+            e.routes.splice(index, 0, r);
+            renderRoutes();
+          } });
+      }
       var newName = el("input", { type: "text", class: "k-vn-name", "data-ui": "ui.quick-add vn.route-name", "aria-label": "New route name", placeholder: "Route name — “Kurisu”, “True End”…" });
+      var newEnd = endingSelect("", "New route ending type", "vn.route-add-ending");
       function addRoute(ev) {
         ev.preventDefault();
         if (!newName.value.trim()) { KOS.ui.toast("Name the route first.", true); return; }
-        e.routes.push(KOS.mediadb.normRoute({ name: newName.value.trim() }));
+        e.routes.push(KOS.mediadb.normRoute({ name: newName.value.trim(), ending: newEnd.value || null }));
+        selectedRt = e.routes[e.routes.length - 1];
         renderRoutes();
+        var again = routesWrap.querySelector("[data-ui~='vn.route-add'] input");
+        if (again) again.focus();
       }
       newName.addEventListener("keydown", function (ev) { if (ev.key === "Enter") addRoute(ev); });
-      routesWrap.appendChild(el("div", { class: "k-vn-add", "data-ui": "vn.route-add" }, [
-        newName,
+      routesWrap.appendChild(el("div", { class: "k-vn-add k-vn-rt-add", "data-ui": "vn.route-add" }, [
+        newName, newEnd,
         el("button", { type: "button", class: "k-btn k-btn--sm", text: "+ Add route", onclick: addRoute })
       ]));
+      renderRouteTab();
       syncProgressUI();
+    }
+
+    /* the selected route's own record — its tab, as a chapter has */
+    var rtHost = el("div", { class: "k-medit-grid", "data-ui": "vn.rt-tab" });
+    function renderRouteTab() {
+      rtHost.innerHTML = "";
+      if (overlayRef) {
+        overlayRef.setTabHidden("route", !e.routes.length);
+        overlayRef.renameTab("route", selectedRt ? selectedRt.name.slice(0, 18) : "Route");
+      }
+      var r = selectedRt;
+      if (!r) { rtHost.appendChild(el("p", { class: "k-muted k-medit-wide", text: "Pick a route on the Routes tab." })); return; }
+      function bind(input, key, parse, after) {
+        input.addEventListener("change", function () { r[key] = parse ? parse(input) : (input.value || null); if (after) after(); renderRoutes(); });
+        return input;
+      }
+      var pick = el("select", { class: "k-input", "data-ui": "ui.status-select vn.rt-picker", "aria-label": "Selected route" },
+        e.routes.map(function (x, i) { return el("option", { value: String(i), text: (i + 1) + " · " + x.name }); }));
+      pick.value = String(e.routes.indexOf(r));
+      pick.addEventListener("change", function () { selectedRt = e.routes[+pick.value] || selectedRt; renderRoutes(); });
+      var art = el("button", { type: "button", class: "k-btn k-btn--sm", "data-ui": "vn.rt-art", text: r.coverUrl ? "Custom ⌖" : "Add art", onclick: function (ev) {
+        ev.preventDefault();
+        KOS.imageCrop.open({
+          title: "Art for " + r.name, description: "Nothing is saved until you save the VN.",
+          source: r.coverUrl || "", crop: r.coverCrop, aspect: 2 / 3, allowUpload: true, allowUrl: true,
+          fileOptions: { maxWidth: 900, maxHeight: 1350, maxBytes: 420 * 1024, quality: 0.84 },
+          removeLabel: "Remove route art", onRemove: function () { r.coverUrl = null; r.coverCrop = null; renderRoutes(); },
+          onSave: function (result) { r.coverUrl = result.source; r.coverCrop = result.crop; renderRoutes(); }
+        });
+      } });
+      var nm = bind(el("input", { type: "text", class: "k-input", "data-ui": "ui.quick-add vn.rt-detail-name", "aria-label": "Route name", value: r.name }),
+        "name", function (i) { return i.value.trim() || r.name; });
+      var st = el("select", { class: "k-input", "data-ui": "ui.status-select vn.rt-detail-status", "aria-label": "Route status" },
+        KOS.mediadb.ROUTE_STATUSES.map(function (x) { return el("option", { value: x, text: ROUTE_STATUS_TXT[x] }); }));
+      st.value = r.status;
+      st.addEventListener("change", function () { setRouteStatus(r, st.value); renderRoutes(); });
+      var en = bind(endingSelect(r.ending, "Ending type", "vn.rt-detail-ending", true), "ending");
+      var hr = bind(el("input", { type: "number", class: "k-input", "data-ui": "ui.quick-add vault.num vn.rt-detail-hours", min: "0", step: "0.5", placeholder: "0",
+        "aria-label": "Hours played on route", value: r.hours != null ? String(r.hours) : "" }), "hours", mv.readNum);
+      var sc = mv.scoreInput(r.score, "Score for " + r.name);
+      bind(sc.querySelector("input"), "score", function (i) { var n = mv.readNum(i); return n == null ? null : Math.min(10, n); });
+      var rs = bind(el("input", { type: "date", class: "k-input", "data-ui": "ui.quick-add vn.rt-detail-started", "aria-label": "Route started date", value: r.started || "" }), "started");
+      var rf = el("input", { type: "date", class: "k-input", "data-ui": "ui.quick-add vn.rt-detail-finished", "aria-label": "Route finished date", value: r.finished || "" });
+      rf.addEventListener("change", function () {
+        if (rf.value) { r.status = "cleared"; r.cleared = true; r.finished = r.completedAt = rf.value; }
+        else r.finished = r.completedAt = null;
+        renderRoutes();
+      });
+      var rn = bind(el("textarea", { class: "k-input", "data-ui": "ui.note-area vn.rt-detail-notes", rows: 3, placeholder: "Notes on this route…", "aria-label": "Notes on " + r.name }),
+        "notes", function (i) { return i.value; });
+      rn.value = r.notes || "";
+      [el("div", { class: "k-medit-wide k-vn-rt-bar" }, [
+          r.coverUrl ? el("span", { class: "k-vn-rt-thumb", "aria-hidden": "true" }, [KOS.imageCrop.image(r.coverUrl, { alt: "" }, r.coverCrop)]) : null,
+          field("Route", pick), art
+        ].filter(Boolean)),
+        field("Name", nm), field("Status", st), field("Ending", en), field("Hours played", hr),
+        field("Score", sc), field("Started", rs), field("Finished", rf),
+        field("Notes", rn, "med-span-2")
+      ].forEach(function (n) { rtHost.appendChild(n); });
     }
 
     /* --- the progress source ---
@@ -331,14 +523,16 @@
     renderRoutes();
 
     /* --- chapters/parts (Build 3j; review B: the Books shelf's grammar) ---
-       For VNs with internal structure the routes list doesn't capture —
-       Higurashi's question arcs, a kinetic novel's parts. Like a series'
-       volumes, a chapter is something you OWN (its art, where you have it,
-       what it cost) and something you PLAY (its own status, hours, score,
-       dates). The tab is the shelf: owned vs played on one scale, the
-       figures, a tile per chapter, the selected chapter's purchase row; a
-       second tab holds the selected chapter's play record. Never
-       auto-filled from VNDB. A kinetic novel counts its progress here. */
+       For VNs with internal structure the routes list doesn't capture.
+       Two kinds (the routes overhaul): EPISODIC releases you buy, one by
+       one, like a series' volumes (Higurashi's arcs, Umineko's episodes) —
+       owned vs played, platform, date, price; and IN-GAME chapters, the
+       story's own chapters inside one title (Steins;Gate), which you play
+       but never buy, so the shelf's fields are hidden (never wiped:
+       switching back shows them as they were). A chapter carries its own
+       badge ("Prologue", "0", "Ep 5"), and + Add next counts on from the
+       last numbered one. The selected chapter's play record is its own
+       tab. Never auto-filled from VNDB; a kinetic novel counts here. */
     var chaptersWrap = el("div", { class: "k-bk-phys", "data-ui": "vn.chapters" });
     var selectedCh = opts.chapter != null && e.chapters[opts.chapter] ? e.chapters[opts.chapter] : null, chRangeOpen = false;
     var chTotalIn = el("input", { type: "number", class: "k-input k-bk-of-in", "data-ui": "ui.quick-add vault.num", min: "1", placeholder: "?",
@@ -357,19 +551,35 @@
       sel.value = value || "";
       return sel;
     }
-    function nextChapterName() { return "Chapter " + (e.chapters.length + 1); }
+    var chModeName = "vn-chmode-" + Math.random().toString(36).slice(2, 8);
     function renderChapters() {
       chaptersWrap.innerHTML = "";
-      var chs = e.chapters;
+      var chs = e.chapters, ingame = chapterMode(e) === "ingame";
       var owned = chs.filter(function (c) { return c.owned; });
       var played = chs.filter(function (c) { return c.status === "completed"; });
       var total = e.chaptersTotal || chs.length;
       var spent = owned.reduce(function (a, c) { return a + (c.price || 0); }, 0);
+      var next = nextChapter(chs);
       if (selectedCh && chs.indexOf(selectedCh) === -1) selectedCh = null;
       if (!selectedCh) selectedCh = chs[0] || null;
 
-      /* owned vs played, ONE scale */
-      var cmp = el("div", { class: "k-bk-compare k-bk-box", "data-ui": "vn.ch-compare" }, [el("h4", { class: "k-bk-box-h", text: "Owned vs played" })]);
+      /* which kind of chapters these are */
+      chaptersWrap.appendChild(el("div", { class: "k-vn-chmode-bar k-bk-box" }, [
+        el("span", { class: "k-field-label", text: "Chapter style" }),
+        el("div", { class: "k-vn-chmode", role: "radiogroup", "aria-label": "Chapter structure", "data-ui": "vn.ch-mode" }, [
+          ["episodic", "Episodic / arcs", "Separate releases you buy (Higurashi, Umineko)"],
+          ["ingame", "In-game chapters", "Story chapters inside one title (Steins;Gate)"]
+        ].map(function (o) {
+          var r = el("input", { type: "radio", class: "k-vn-mode-in", name: chModeName, value: o[0] });
+          r.checked = chapterMode(e) === o[0];
+          r.addEventListener("change", function () { if (r.checked) { e.chapterMode = o[0]; renderChapters(); } });
+          return el("label", { class: "k-vn-chmode-opt", "data-ui": "vn.ch-mode-opt" }, [r, el("span", { class: "k-vn-chmode-t" }, [
+            el("b", { text: o[1] }), el("small", { class: "k-muted", text: o[2] })])]);
+        }))
+      ]));
+
+      /* owned vs played on ONE scale (episodic); played alone (in-game) */
+      var cmp = el("div", { class: "k-bk-compare k-bk-box", "data-ui": "vn.ch-compare" }, [el("h4", { class: "k-bk-box-h", text: ingame ? "Chapters played" : "Owned vs played" })]);
       function row(label, n, tone) {
         var pct = total ? Math.round(100 * n / total) : 0;
         var bar = el("div", { class: "k-bar k-bar--6", role: "img", "aria-label": label + ": " + n + " of " + total }, [el("i", { "data-ui": "media.bar-fill" })]);
@@ -380,36 +590,43 @@
           el("span", { class: "k-mono", text: total ? n + " of " + total + " · " + pct + "%" : "none yet" })
         ]);
       }
-      cmp.appendChild(row("Owned", owned.length, "var(--vn)"));
+      if (!ingame) cmp.appendChild(row("Owned", owned.length, "var(--vn)"));
       cmp.appendChild(row("Played", played.length, "var(--green)"));
       chaptersWrap.appendChild(cmp);
 
-      /* the figures — the shelf's own band */
-      chaptersWrap.appendChild(el("dl", { class: "k-bk-band k-bk-box" }, [
-        el("div", { class: "k-bk-fig" }, [el("dt", { text: "On the shelf" }),
-          el("dd", { class: "k-bk-of" }, [el("span", { text: String(owned.length) }), el("span", { class: "k-bk-of-w", text: "of" }), chTotalIn])])
-      ].concat([
+      /* the figures — the shelf's own band, or three for in-game chapters */
+      function ofFig(label, n) {
+        return el("div", { class: "k-bk-fig" }, [el("dt", { text: label }),
+          el("dd", { class: "k-bk-of" }, [el("span", { text: String(n) }), el("span", { class: "k-bk-of-w", text: "of" }), chTotalIn])]);
+      }
+      var hrs = chs.reduce(function (a, c) { return a + (c.playtimeHours || 0); }, 0);
+      var figs = ingame ? [
+        ["Remaining", String(Math.max(0, total - played.length))],
+        ["Chapter hours", hrs ? Math.round(hrs * 10) / 10 + " h" : "—"]
+      ] : [
         ["Played", String(played.length)],
         ["Owned, unplayed", String(owned.filter(function (c) { return c.status !== "completed"; }).length)],
         ["Shelf value", spent ? KOS.ui.amount(Math.round(spent * 100)) : "—"]
-      ].map(function (c) {
-        return el("div", { class: "k-bk-fig" }, [el("dt", { text: c[0] }), typeof c[1] === "string"
-          ? el("dd", { "data-tone": c[0] === "Owned, unplayed" && c[1] !== "0" ? "amber" : null, text: c[1] }) : el("dd", {}, [c[1]])]);
-      }))));
+      ];
+      chaptersWrap.appendChild(el("dl", { class: "k-bk-band k-bk-box" + (ingame ? " k-bk-band--3" : ""), "data-ui": "vn.ch-band" },
+        [ingame ? ofFig("Played", played.length) : ofFig("On the shelf", owned.length)].concat(figs.map(function (c) {
+          return el("div", { class: "k-bk-fig" }, [el("dt", { text: c[0] }),
+            el("dd", { "data-tone": c[0] === "Owned, unplayed" && c[1] !== "0" ? "amber" : null, text: c[1] })]);
+        }))));
       if (!chTotalIn.value) chTotalIn.placeholder = String(chs.length || "?");
 
       /* the chapters card: add the next one, or a run of them */
       var card = el("section", { class: "k-bk-box k-bk-volcard", "aria-label": "Chapters" }, [
         el("div", { class: "k-bk-box-head" }, [
           el("h4", { class: "k-bk-box-h", text: "Chapters" }),
-          el("span", { class: "k-bk-box-sub", text: "Owned vs played are tracked separately" }),
+          el("span", { class: "k-bk-box-sub", text: ingame ? "The story's own chapters, in play order" : "Owned vs played are tracked separately" }),
           el("div", { class: "k-cluster k-spacer" }, [
             el("button", { type: "button", class: "k-btn k-btn--sm", "data-ui": "vn.ch-range-toggle", "aria-expanded": String(chRangeOpen), text: "Add range",
               onclick: function (ev) { ev.preventDefault(); chRangeOpen = !chRangeOpen; renderChapters(); } }),
             el("button", { type: "button", class: "k-btn k-btn--sm k-btn--primary", "data-intent": "primary", "data-ui": "vn.route-add vn.ch-add",
-              text: "+ Add next · Ch " + (chs.length + 1), onclick: function (ev) {
+              text: "+ Add next · " + next.btn, onclick: function (ev) {
                 ev.preventDefault();
-                e.chapters.push(KOS.mediadb.normChapter({ name: nextChapterName(), owned: true, purchaseDate: KOS.srs.todayISO() }));
+                e.chapters.push(KOS.mediadb.normChapter({ code: next.code, name: next.name, owned: true, purchaseDate: ingame ? null : KOS.srs.todayISO() }));
                 selectedCh = e.chapters[e.chapters.length - 1];
                 renderChapters();
               } })
@@ -417,68 +634,62 @@
         ])
       ]);
       if (chRangeOpen) {
-        var rFrom = el("input", { type: "number", class: "k-input", "data-ui": "ui.quick-add vault.num", min: "1", value: String(chs.length + 1), "aria-label": "From chapter" });
-        var rTo = el("input", { type: "number", class: "k-input", "data-ui": "ui.quick-add vault.num", min: "1", placeholder: "to", "aria-label": "To chapter" });
-        var rPl = platformSelect("", "Platform for the range");
-        var rDate = el("input", { type: "date", class: "k-input", "data-ui": "ui.quick-add" });
-        var rPrice = el("input", { type: "number", class: "k-input", "data-ui": "ui.quick-add", min: "0", step: "0.01", placeholder: "£ each" });
-        card.appendChild(el("div", { class: "k-bk-range-grid", "data-ui": "vn.ch-range" }, [
-          field("From", rFrom), field("To", rTo), field("Platform", rPl), field("Purchase date", rDate), field("Price each", rPrice),
-          el("div", { class: "k-bk-range-go" }, [el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", text: "Add", onclick: function (ev) {
+        var rFrom = el("input", { type: "number", class: "k-input", "data-ui": "ui.quick-add vault.num vn.ch-range-from", min: "0", value: String(next.num), "aria-label": "Start at chapter number" });
+        var rTo = el("input", { type: "number", class: "k-input", "data-ui": "ui.quick-add vault.num vn.ch-range-to", min: "0", placeholder: String(next.num + 3), "aria-label": "To chapter number" });
+        var rPref = el("input", { type: "text", class: "k-input", "data-ui": "ui.quick-add vn.ch-range-prefix", maxlength: "10", value: next.prefix, placeholder: "Chapter / Ep / Act", "aria-label": "Badge prefix" });
+        var rPl = ingame ? null : platformSelect("", "Platform for the range");
+        var rDate = ingame ? null : el("input", { type: "date", class: "k-input", "data-ui": "ui.quick-add", "aria-label": "Purchase date for the range" });
+        var rPrice = ingame ? null : el("input", { type: "number", class: "k-input", "data-ui": "ui.quick-add", min: "0", step: "0.01", placeholder: "£ each", "aria-label": "Price of each chapter" });
+        card.appendChild(el("div", { class: "k-bk-range-grid " + (ingame ? "k-bk-range-grid--ingame" : "k-bk-range-grid--vn"), "data-ui": "vn.ch-range" }, [
+          field("Start at", rFrom), field("To", rTo), field("Prefix", rPref),
+          rPl ? field("Platform", rPl) : null, rDate ? field("Purchase date", rDate) : null, rPrice ? field("Price each", rPrice) : null,
+          el("div", { class: "k-bk-range-go" }, [el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", "data-ui": "vn.ch-range-add", text: "Add", onclick: function (ev) {
             ev.preventDefault();
             var a = parseInt(rFrom.value, 10), b = parseInt(rTo.value, 10);
-            if (isNaN(a) || isNaN(b) || b < a || b - a > 199) { KOS.ui.toast("Give the range as from ≤ to, e.g. 1 to 4.", true); return; }
-            var p = parseFloat(rPrice.value);
+            if (isNaN(a) || isNaN(b) || a < 0 || b < a || b - a > 199) { KOS.ui.toast("Give the range as start ≤ to, e.g. 1 to 4.", true); return; }
+            var p = rPrice ? parseFloat(rPrice.value) : NaN, pref = rPref.value.trim(), have = {};
+            e.chapters.forEach(function (c) { have[String(c.code || "").toLowerCase()] = 1; have[c.name.toLowerCase()] = 1; });
             for (var n = a; n <= b; n++) {
-              var nm = "Chapter " + n;
-              if (e.chapters.some(function (c) { return c.name === nm; })) continue;
-              e.chapters.push(KOS.mediadb.normChapter({ name: nm, owned: true, platform: rPl.value || null,
-                purchaseDate: rDate.value || null, price: isNaN(p) ? null : p }));
+              var code = pref ? pref + " " + n : String(n), nm = pref ? code : "Chapter " + n;
+              if (have[code.toLowerCase()] || have[nm.toLowerCase()]) continue;
+              e.chapters.push(KOS.mediadb.normChapter({ code: code, name: nm, owned: true, platform: rPl && rPl.value || null,
+                purchaseDate: rDate && rDate.value || null, price: isNaN(p) ? null : p }));
             }
             chRangeOpen = false;
             renderChapters();
           } })])
-        ]));
+        ].filter(Boolean)));
       }
       if (!chs.length) card.appendChild(el("p", { class: "k-bk-none", text: "No chapters yet — add the first, or a run of them. A kinetic novel counts its progress here." }));
       else {
         var grid = el("div", { class: "k-bk-vols", role: "list", "aria-label": "Chapters" });
         chs.forEach(function (c, i) {
-          var done = c.status === "completed";
+          var done = c.status === "completed", badge = chapterBadge(c, i);
+          var n = el("span", { class: "k-bk-vol-n k-mono", text: badge });
+          if (badge.length > 3) KOS.ui.state(n, "wide", true);
           var tile = el("button", { type: "button", class: "k-bk-vol", "data-ui": "books.vol vn.ch-tile", role: "listitem",
-            "aria-label": c.name + " — " + (c.owned ? "owned" : "not owned") + ", " + KOS.media.STATUS_LABEL[c.status],
+            "aria-label": c.name + " — " + (ingame ? "" : (c.owned ? "owned" : "not owned") + ", ") + KOS.media.STATUS_LABEL[c.status],
             "aria-pressed": c === selectedCh ? "true" : "false",
             onclick: function (ev) { ev.preventDefault(); selectedCh = c; renderChapters(); } }, [
             el("span", { class: "k-bk-vol-art", "aria-hidden": "true" }, [
               c.coverUrl ? KOS.imageCrop.image(c.coverUrl, { alt: "", loading: "lazy" }, c.coverCrop) : null,
-              el("span", { class: "k-bk-vol-n k-mono", text: String(i + 1) }),
+              n,
               done ? el("span", { class: "k-bk-vol-read", text: "✓" }) : null
             ].filter(Boolean)),
             el("span", { class: "k-bk-vol-l k-ellipsis", title: c.name, text: c.name })
           ]);
           tile.style.setProperty("--spine", KOS.books && KOS.books.spineColor ? KOS.books.spineColor((title.value || e.title) + i) : "var(--s3)");
-          if (!c.owned) KOS.ui.state(tile, "missing", true);
+          if (!c.owned && !ingame) KOS.ui.state(tile, "missing", true);
           grid.appendChild(tile);
         });
         card.appendChild(grid);
       }
       chaptersWrap.appendChild(card);
 
-      /* the selected chapter's purchase row: platform stands where a
-         volume's condition does */
+      /* the selected chapter's row: the purchase record (platform stands
+         where a volume's condition does), or just its badge and art */
       if (selectedCh) {
         var c = selectedCh;
-        var own = el("input", { type: "checkbox", class: "k-box", "aria-label": "Own " + c.name });
-        own.checked = c.owned;
-        own.addEventListener("change", function () { c.owned = own.checked; renderChapters(); });
-        var pl = platformSelect(c.platform, "Platform of " + c.name);
-        pl.addEventListener("change", function () { c.platform = pl.value || null; });
-        var date = el("input", { type: "date", class: "k-input", "data-ui": "ui.quick-add", "aria-label": "Purchase date of " + c.name });
-        date.value = c.purchaseDate || "";
-        date.addEventListener("change", function () { c.purchaseDate = date.value || null; });
-        var price = el("input", { type: "number", class: "k-input", "data-ui": "ui.quick-add", min: "0", step: "0.01", placeholder: KOS.money ? KOS.money.data().currency : "£", "aria-label": "Price of " + c.name });
-        if (c.price != null) price.value = String(c.price);
-        price.addEventListener("change", function () { var p = parseFloat(price.value); c.price = isNaN(p) ? null : p; });
         var cov = el("button", { type: "button", class: "k-input k-bk-cov", text: c.coverUrl ? "Custom ⌖" : "Add art", onclick: function (ev) {
           ev.preventDefault();
           KOS.imageCrop.open({
@@ -488,37 +699,63 @@
             onSave: function (result) { c.coverUrl = result.source; c.coverCrop = result.crop; renderChapters(); }
           });
         } });
-        chaptersWrap.appendChild(el("div", { class: "k-bk-volrec k-bk-box k-vn-chrec", "data-ui": "vn.ch-record" }, [
-          el("span", { class: "k-mono k-bk-volrec-n", text: "Ch " + (e.chapters.indexOf(c) + 1) }),
-          field("Owned", el("span", { class: "k-check" }, [own])),
-          field("Platform", pl), field("Purchase date", date), field("Price", price), field("Art", cov),
-          el("button", { type: "button", class: "k-btn k-btn--sm k-bk-remove", "data-intent": "danger", "aria-label": "Remove chapter " + c.name, text: "✕ Remove",
-            onclick: function (ev) {
-              ev.preventDefault();
-              e.chapters = e.chapters.filter(function (x) { return x !== c; });
-              selectedCh = null;
-              renderChapters();
-            } })
-        ]));
+        var remove = el("button", { type: "button", class: "k-btn k-btn--sm k-bk-remove", "data-intent": "danger", "aria-label": "Remove chapter " + c.name, text: "✕ Remove",
+          onclick: function (ev) {
+            ev.preventDefault();
+            e.chapters = e.chapters.filter(function (x) { return x !== c; });
+            selectedCh = null;
+            renderChapters();
+          } });
+        var lab = el("span", { class: "k-mono k-bk-volrec-n", text: chapterLabel(c, e.chapters.indexOf(c)) });
+        if (ingame) {
+          chaptersWrap.appendChild(el("div", { class: "k-bk-volrec k-bk-box k-vn-chrec k-vn-chrec--ingame", "data-ui": "vn.ch-record" }, [
+            lab, field("Art for " + c.name, cov),
+            el("button", { type: "button", class: "k-btn k-btn--sm k-btn--quiet", "data-ui": "vn.ch-open", "aria-label": "Details for " + c.name, text: "Details ›",
+              onclick: function (ev) { ev.preventDefault(); if (overlayRef) overlayRef.showSection("chapter"); } }),
+            remove
+          ]));
+        } else {
+          var own = el("input", { type: "checkbox", class: "k-box", "aria-label": "Own " + c.name });
+          own.checked = c.owned;
+          own.addEventListener("change", function () { c.owned = own.checked; renderChapters(); });
+          var pl = platformSelect(c.platform, "Platform of " + c.name);
+          pl.addEventListener("change", function () { c.platform = pl.value || null; });
+          var date = el("input", { type: "date", class: "k-input", "data-ui": "ui.quick-add", "aria-label": "Purchase date of " + c.name });
+          date.value = c.purchaseDate || "";
+          date.addEventListener("change", function () { c.purchaseDate = date.value || null; });
+          var price = el("input", { type: "number", class: "k-input", "data-ui": "ui.quick-add", min: "0", step: "0.01", placeholder: KOS.money ? KOS.money.data().currency : "£", "aria-label": "Price of " + c.name });
+          if (c.price != null) price.value = String(c.price);
+          price.addEventListener("change", function () { var p = parseFloat(price.value); c.price = isNaN(p) ? null : p; });
+          chaptersWrap.appendChild(el("div", { class: "k-bk-volrec k-bk-box k-vn-chrec", "data-ui": "vn.ch-record" }, [
+            lab,
+            field("Owned", el("span", { class: "k-check" }, [own])),
+            field("Platform", pl), field("Purchase date", date), field("Price", price), field("Art", cov),
+            remove
+          ]));
+        }
       }
       renderChapterTab();
       syncProgressUI();
     }
 
-    /* the selected chapter's own play record — its tab (review B) */
-    var chTab = e.chapters.length > 0;
+    /* the selected chapter's own play record — its tab (review B), shown
+       while there is a chapter to show */
     var chHost = el("div", { class: "k-medit-grid", "data-ui": "vn.ch-tab" });
     var overlayRef = null;
     function renderChapterTab() {
-      if (!chTab) return;
       chHost.innerHTML = "";
       var c = selectedCh;
-      if (overlayRef) overlayRef.renameTab("chapter", c ? "Ch " + (e.chapters.indexOf(c) + 1) : "Chapter");
+      if (overlayRef) {
+        overlayRef.setTabHidden("chapter", !e.chapters.length);
+        overlayRef.renameTab("chapter", c ? chapterLabel(c, e.chapters.indexOf(c)).slice(0, 14) : "Chapter");
+      }
       if (!c) { chHost.appendChild(el("p", { class: "k-muted k-medit-wide", text: "Pick a chapter on the Chapters tab." })); return; }
       function bind(input, key, parse) {
-        input.addEventListener("change", function () { c[key] = parse ? parse(input) : (input.value || null); if (key === "status" || key === "name") renderChapters(); });
+        input.addEventListener("change", function () { c[key] = parse ? parse(input) : (input.value || null); if (key === "status" || key === "name" || key === "code") renderChapters(); });
         return input;
       }
+      var cd = bind(el("input", { type: "text", class: "k-input", "data-ui": "ui.quick-add vn.chapter-code", maxlength: "16", "aria-label": "Chapter badge or code",
+        placeholder: "e.g. Prologue, 0, 5, Ep 5", value: c.code || "" }), "code", function (i) { return KOS.mediadb.normCode(i.value); });
       var nm = bind(el("input", { type: "text", class: "k-input", "data-ui": "ui.quick-add vn.route-name", "aria-label": "Chapter name", value: c.name }),
         "name", function (i) { return i.value.trim() || c.name; });
       var st = bind(el("select", { class: "k-input", "data-ui": "ui.status-select vn.chapter-status", "aria-label": "Status: " + c.name }, STATUSES.map(function (x) {
@@ -534,7 +771,7 @@
       var cn = bind(el("textarea", { class: "k-input", "data-ui": "ui.note-area vn.chapter-note", rows: 3, placeholder: "Notes on this chapter…", "aria-label": "Notes on " + c.name }),
         "notes", function (i) { return i.value; });
       cn.value = c.notes || "";
-      [field("Name", nm), field("Status", st), field("Hours played", hrs),
+      [field("Badge / code", cd), field("Name", nm), field("Status", st), field("Hours played", hrs),
         field("Score", sc), field("Started", cs), field("Finished", cf),
         field("Notes", cn, "med-span-2")
       ].forEach(function (n) { chHost.appendChild(n); });
@@ -596,9 +833,10 @@
       if (src === "routes") return {
         label: function () { return e.routes.some(function (r) { return !r.cleared; }) ? "+1 route" : null; },
         run: function () {
-          var r = e.routes.find(function (x) { return !x.cleared; });
+          /* the route you are playing, else the first not cleared */
+          var r = e.routes.find(function (x) { return x.status === "playing"; }) || e.routes.find(function (x) { return !x.cleared; });
           if (!r) return;
-          r.cleared = true; r.completedAt = KOS.srs.todayISO();
+          setRouteStatus(r, "cleared");
           renderRoutes();
         } };
       if (src === "chapters") return {
@@ -615,8 +853,9 @@
     var tabs = [
       { label: "Progress", ids: ["progress", "dates"] },
       { label: "Routes", ids: ["routes"] },
+      { label: "Route", ids: ["route"] },
       { label: "Chapters", ids: ["chapters"] },
-      chTab ? { label: "Chapter", ids: ["chapter"] } : null,
+      { label: "Chapter", ids: ["chapter"] },
       { label: "Quote log", ids: ["highlights"] },
       { label: "Your layer", ids: ["taxonomy", "lists", "structure", "notes"] },
       { label: "Record", ids: ["identity", "ownership"] }
@@ -653,8 +892,9 @@
           lengthNoteEl
         ]),
         mv.editorSection("routes", "Routes", "", [routesWrap]),
+        mv.editorSection("route", "One route", "", [rtHost], { raw: true }),
         mv.editorSection("chapters", "Chapters", "", [chaptersWrap], { raw: true }),
-        chTab ? mv.editorSection("chapter", "One chapter", "", [chHost], { raw: true }) : null,
+        mv.editorSection("chapter", "One chapter", "", [chHost], { raw: true }),
         isNew ? mv.editorSection("ownership", "Shrine", "", [
           field("Favourite ♥", el("span", { class: "k-check" }, [fav]))
         ]) : null,
@@ -680,8 +920,12 @@
       focus: isNew ? title : status
     });
     overlayRef = overlay;
+    renderRouteTab();
     renderChapterTab();
-    if (opts.chapter != null && chTab) overlay.showSection("chapter");
+    /* a deep link opens on its route, its chapter, or a named section */
+    if (opts.route != null && e.routes[opts.route]) overlay.showSection("route");
+    else if (opts.chapter != null && e.chapters[opts.chapter]) overlay.showSection("chapter");
+    else if (opts.section) overlay.showSection(opts.section);
     return overlay;
   }
   KOS.vnEditor = vnEditor;
@@ -722,20 +966,23 @@
     var chs = e.chapters || [];
     var next = chs.findIndex(function (c) { return c.status !== "completed"; });
     var done = chs.filter(function (c) { return c.status === "completed"; }).length;
+    var ingame = chapterMode(e) === "ingame";
     var strip = el("div", { class: "k-vn-chs-strip", role: "list", "aria-label": e.title + " chapters" }, chs.map(function (c, i) {
+      var badge = chapterBadge(c, i), no = el("span", { class: "k-vn-chs-no", text: badge });
+      if (badge.length > 3) KOS.ui.state(no, "wide", true);
       var card = el("button", { type: "button", class: "k-vn-chs-card", "data-ui": "vn.chs-card", role: "listitem",
-        "aria-label": c.name + " — " + KOS.media.STATUS_LABEL[c.status] + (c.owned ? "" : ", not owned") + (i === next ? ", next to play" : ""),
+        "aria-label": c.name + " — " + KOS.media.STATUS_LABEL[c.status] + (c.owned || ingame ? "" : ", not owned") + (i === next ? ", next to play" : ""),
         onclick: function () { vnEditor(e, rerender, { chapter: i }); } }, [
         el("span", { class: "k-vn-chs-art", "aria-hidden": "true" }, [
-          c.coverUrl ? KOS.imageCrop.image(c.coverUrl, { alt: "", loading: "lazy" }, c.coverCrop) : el("span", { class: "k-vn-chs-no", text: String(i + 1) }),
+          c.coverUrl ? KOS.imageCrop.image(c.coverUrl, { alt: "", loading: "lazy" }, c.coverCrop) : no,
           c.status === "completed" ? el("span", { class: "k-bk-vol-read", text: "✓" }) : null,
           i === next ? el("span", { class: "k-vn-chs-next", text: "▶ Next" }) : null
         ].filter(Boolean)),
-        el("span", { class: "k-vn-chs-n k-mono", text: "Chapter " + (i + 1) }),
+        el("span", { class: "k-vn-chs-n k-mono", text: chapterLabel(c, i, true) }),
         el("span", { class: "k-vn-chs-t k-ellipsis", title: c.name, text: c.name })
       ]);
       card.style.setProperty("--spine", KOS.books && KOS.books.spineColor ? KOS.books.spineColor(e.title + i) : "var(--s3)");
-      if (!c.owned) KOS.ui.state(card, "missing", true);
+      if (!c.owned && !ingame) KOS.ui.state(card, "missing", true);
       if (c.status === "completed") KOS.ui.state(card, "done", true);
       return card;
     }));
@@ -749,6 +996,80 @@
       ]),
       /* horizontal overflow is declared through the shared scroller (invariant 50) */
       KOS.ui.scroller(strip, { className: "k-vn-chs-scroll", label: e.title + " chapters", prevLabel: "Earlier chapters", nextLabel: "Later chapters" })
+    ]);
+  }
+
+  /* Routes map (the routes overhaul): the vault as each VN's branching
+     chart — the Common trunk, a lane per route coloured by its ending
+     (true gold, good green, normal teal, bad red, other in the VN accent),
+     the one you are playing lit, and when a True End sits beyond other
+     routes it is drawn as the finale they converge on ("N branches left").
+     The connectors are CSS only; at 860px and below the chart turns into a
+     vertical metro line. Every node opens its route's own tab; the trunk
+     opens the Routes list. Lists the VNs that have routes. */
+  function partitionRoutes(routes) {
+    var all = (routes || []).map(function (r, idx) { return { r: r, idx: idx }; });
+    var fin = all.filter(function (x) { return x.r.ending === "true"; });
+    var rest = all.filter(function (x) { return x.r.ending !== "true"; });
+    return fin.length && rest.length ? { branches: rest, finales: fin } : { branches: all, finales: [] };
+  }
+  function routeMapCard(e, rerender) {
+    var rp = routeProgress(e), part = partitionRoutes(e.routes);
+    var playing = e.routes.filter(function (r) { return r.status === "playing"; });
+    var hrs = e.routes.reduce(function (a, r) { return a + (r.hours || 0); }, 0);
+    function open(idx) { return function () { vnEditor(e, rerender, { route: idx }); }; }
+    function node(x, finale) {
+      var r = x.r, end = r.ending || "none";
+      var bits = [r.hours ? r.hours + " h" : null, r.score ? "★ " + r.score : null, r.cleared && r.finished ? r.finished : null];
+      var b = el("button", { type: "button", class: "k-vn-rt-node" + (finale ? " k-vn-rt-node--finale" : ""), "data-ui": "vn.rmap-node" + (finale ? " vn.rmap-finale" : ""),
+        "data-ending": end, "data-rstatus": r.status,
+        "aria-label": r.name + " — " + ROUTE_STATUS_TXT[r.status] + (r.ending ? ", " + ENDING_LONG[r.ending] : "") +
+          (r.hours ? ", " + r.hours + " h" : "") + (r.score ? ", score " + r.score : ""),
+        onclick: open(x.idx) }, finale ? [
+        el("span", { class: "k-vn-rt-finale-kicker", text: "★ " + ENDING_LONG["true"] }),
+        el("span", { class: "k-vn-rt-name", text: r.name }),
+        el("span", { class: "k-vn-rt-meta k-mono", text: r.cleared ? (r.finished || "Cleared")
+          : (function () { var left = part.branches.filter(function (y) { return !y.r.cleared; }).length;
+            return left ? left + (left === 1 ? " branch left" : " branches left") : "Every branch cleared"; })() })
+      ] : [
+        el("span", { class: "k-vn-rt-dot", "aria-hidden": "true", text: ROUTE_GLYPH[r.status] }),
+        r.coverUrl ? el("span", { class: "k-vn-rt-art", "aria-hidden": "true" }, [KOS.imageCrop.image(r.coverUrl, { alt: "", loading: "lazy" }, r.coverCrop)]) : null,
+        el("span", { class: "k-vn-rt-body" }, [
+          el("span", { class: "k-vn-rt-top" }, [
+            el("span", { class: "k-vn-rt-name k-ellipsis", text: r.name }),
+            r.status === "playing" ? el("span", { class: "k-vn-rt-pill k-vn-rt-pill--on", text: "▶ Playing" })
+              : r.ending ? el("span", { class: "k-vn-rt-pill", text: ENDING_TXT[r.ending] }) : null
+          ].filter(Boolean)),
+          bits.some(Boolean) ? el("span", { class: "k-vn-rt-meta k-mono", text: bits.filter(Boolean).join(" · ") }) : null
+        ].filter(Boolean))
+      ].filter(Boolean));
+      return el("li", { class: finale ? "k-vn-rt-finale-item" : "k-vn-rt-lane", "data-ending": end, "data-rstatus": r.status }, [b]);
+    }
+    var bar = el("span", { class: "k-bar k-bar--6", role: "img", "aria-label": "Routes cleared: " + rp.cleared + " of " + rp.total }, [el("i")]);
+    bar.style.setProperty("--p", (rp.pct || 0) + "%");
+    bar.style.setProperty("--bar-c", "var(--vn)");
+    var flow = el("div", { class: "k-vn-rmap-flow", "data-has-finale": String(!!part.finales.length) }, [
+      el("button", { type: "button", class: "k-vn-rt-trunk", "data-ui": "vn.rmap-trunk", "aria-label": e.title + " — manage " + rp.total + (rp.total === 1 ? " route" : " routes"),
+        onclick: function () { vnEditor(e, rerender, { section: "routes" }); } }, [
+        el("span", { class: "k-kicker", text: "Common" }),
+        el("span", { class: "k-vn-rt-trunk-n k-mono", text: rp.total + (rp.total === 1 ? " route" : " routes") }),
+        el("span", { class: "k-vn-rt-trunk-sub", text: "Edit list ›" })
+      ]),
+      el("ol", { class: "k-vn-rt-lanes", role: "list", "aria-label": e.title + " route branches" }, part.branches.map(function (x) { return node(x, false); })),
+      part.finales.length ? el("ol", { class: "k-vn-rt-finales", role: "list", "aria-label": e.title + " " + ENDING_LONG["true"] },
+        part.finales.map(function (x) { return node(x, true); })) : null
+    ].filter(Boolean));
+    return el("section", { class: "k-vn-rmap", "data-ui": "vault.card vn.rmap", "aria-label": e.title }, [
+      el("header", { class: "k-vn-rmap-head" }, [
+        el("span", { class: "k-vn-chs-cover" }, [KOS.medview.cover(e, mod().kanji)]),
+        el("span", { class: "k-vn-chs-id" }, [
+          el("button", { type: "button", class: "k-vn-chs-title", "data-ui": "vault.title", text: e.title, onclick: function () { vnEditor(e, rerender); } }),
+          el("span", { class: "k-vn-chs-sub", text: [e.developer, rp.cleared + " of " + rp.total + " cleared", hrs ? Math.round(hrs * 10) / 10 + " h" : null,
+            playing.length ? "▶ Playing: " + playing.map(function (r) { return r.name; }).join(", ") : null].filter(Boolean).join(" · ") })
+        ]),
+        el("span", { class: "k-vn-rmap-prog" }, [el("span", { class: "k-mono k-vn-rmap-frac", text: rp.cleared + " / " + rp.total }), bar])
+      ]),
+      flow
     ]);
   }
 
@@ -783,7 +1104,7 @@
     var devSel = mv.facetSelect("Filter by developer");
     var sortSel = mv.sortSelect(p.sort, { progress: "Progress" });
     var layoutBtn = mv.layoutToggle(p, function () { persist(p); refresh(); },
-      [{ id: "chapters", glyph: "章", label: "Chapter select" }]);
+      [{ id: "routes", glyph: "路", label: "Routes map" }, { id: "chapters", glyph: "章", label: "Chapter select" }]);
     var rail = mv.filterRail("vn", function () { refresh(); });
 
     /* the shared toolbar (Category 7 Phase D) — the same controls the
@@ -817,7 +1138,8 @@
     function refreshAll() { rail.reload(); refresh(); }
 
     var area = mv.resultsArea(page.mainCol, function (e) {
-      return p.layout === "list" ? listRow(e, refreshAll) : p.layout === "chapters" ? chapterSelect(e, refreshAll) : gridCard(e, refreshAll);
+      return p.layout === "list" ? listRow(e, refreshAll) : p.layout === "chapters" ? chapterSelect(e, refreshAll)
+        : p.layout === "routes" ? routeMapCard(e, refreshAll) : gridCard(e, refreshAll);
     }, { countHost: page.controls });
 
     /* Facet fills. VNDB content tags are written into `genres` by the sync
@@ -847,6 +1169,8 @@
         area.layout(p.layout, LIST_COLS);
         /* Chapter select lists the VNs you track by chapter */
         if (!err && p.layout === "chapters") rows = rows.filter(function (e) { return e.chapters && e.chapters.length; });
+        /* …and the Routes map the VNs with routes */
+        if (!err && p.layout === "routes") rows = rows.filter(function (e) { return e.routes && e.routes.length; });
         if (err) {
           area.clear();
           area.countLine.textContent = "Query failed: " + err.message;
@@ -861,6 +1185,8 @@
               ? "Nothing matches this filter."
               : p.layout === "chapters"
               ? "No visual novel is tracked by chapter yet — open one and add its chapters on the Chapters tab."
+              : p.layout === "routes"
+              ? "No visual novel has routes mapped yet — open a title and add its routes on the Routes tab."
               : "The VN vault is empty. Connect your VNDB (a personal token — one paste, no OAuth dance) or add a title by hand, then build its route list as you play.",
             filtered ? [
               el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", "data-ui": "vault.clear-filters", text: "Clear filters", onclick: function () {

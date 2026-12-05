@@ -951,7 +951,16 @@
       var i = indexOf(sectionId), t = bar.querySelectorAll("[role='tab']")[i];
       if (t) { t.textContent = text; panels[i].setAttribute("aria-label", text); }
     }
-    return { bar: tabItems.length > 1 ? bar : null, body: wrap, show: show, panels: panels, indexOf: indexOf, rename: rename };
+    /* a tab with nothing to show yet (a VN's Route or Chapter): hidden,
+       and back in sight the moment there is; hiding the open one opens
+       the tab before it */
+    function setHidden(sectionId, hide) {
+      var i = indexOf(sectionId), t = bar.querySelectorAll("[role='tab']")[i];
+      if (!t) return;
+      t.hidden = !!hide;
+      if (hide && !panels[i].hidden) show(Math.max(0, i - 1));
+    }
+    return { bar: tabItems.length > 1 ? bar : null, body: wrap, show: show, panels: panels, indexOf: indexOf, rename: rename, setHidden: setHidden };
   }
   function editorBanner(opts, overlay) {
     var e = opts.entry;
@@ -1086,6 +1095,7 @@
     overlay.showTab = tabs.show;
     overlay.showSection = function (id) { var i = tabs.indexOf(id); if (i !== -1) tabs.show(i); };
     overlay.renameTab = tabs.rename;
+    overlay.setTabHidden = tabs.setHidden;
     KOS.ui.openDialog(overlay);
     /* focus lands in the tab that holds it */
     if (opts.focus) {
