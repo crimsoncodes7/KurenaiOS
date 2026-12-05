@@ -173,5 +173,185 @@
   "on": "0c93408a",
   "release": "kos-qol-5",
   "how": "8fe56a19 makes a fresh Sample seed build its flashcard schedules; still open: a Sample account seeded before kos-qol-5 is never re-seeded, so it keeps no schedules"
+ },
+ "AG-32": {
+  "status": "fixed",
+  "on": "f9570a43",
+  "release": "kos-qol-9",
+  "how": "709b79a0: an Undone entry counts for no badge"
+ },
+ "AG-36": {
+  "status": "fixed",
+  "on": "f9570a43",
+  "release": "kos-qol-9",
+  "how": "709b79a0: Route master counts cleared routes only, with the consent repair route-master-units for earned tiers"
+ },
+ "GO-29": {
+  "status": "fixed",
+  "on": "f9570a43",
+  "release": "kos-qol-9",
+  "how": "1ae4efa2: a goal's title link follows the syncId"
+ },
+ "CL-90": {
+  "status": "fixed",
+  "on": "f9570a43",
+  "release": "kos-qol-9",
+  "how": "1ae4efa2: a Wishlist title link follows the syncId"
+ },
+ "GO-38": {
+  "status": "fixed",
+  "on": "f9570a43",
+  "release": "kos-qol-9",
+  "how": "1ae4efa2: no Target field that the goal type ignores"
+ },
+ "DI-29": {
+  "status": "fixed",
+  "on": "f9570a43",
+  "release": "kos-qol-9",
+  "how": "711bb2ef: a first link keeps this device's Pacing hides, order and days and the Daily Review times"
+ },
+ "DI-30": {
+  "status": "fixed",
+  "on": "f9570a43",
+  "release": "kos-qol-9",
+  "how": "711bb2ef: orphaned question schedules are neither counted nor take a cap slot"
+ },
+ "CARBON-SWEEP2-1": {
+  "status": "fixed",
+  "on": "f9570a43",
+  "release": "kos-qol-9",
+  "how": "757bf862: a cold lab route waits for the labs bundle, and paid labs are gated again when it lands"
+ },
+ "CARBON-SWEEP2-4": {
+  "status": "fixed",
+  "on": "f9570a43",
+  "release": "kos-qol-9",
+  "how": "a9b9610d: the header bell mounts at boot (notifybell.js)"
+ },
+ "MG-51": {
+  "status": "fixed",
+  "on": "f9570a43",
+  "release": "kos-qol-9",
+  "how": "984711df: Money import fix (smoke205)"
+ },
+ "MG-57": {
+  "status": "fixed",
+  "on": "f9570a43",
+  "release": "kos-qol-9",
+  "how": "984711df: Money import/edit fix (smoke205)"
+ },
+ "MG-60": {
+  "status": "fixed",
+  "on": "f9570a43",
+  "release": "kos-qol-9",
+  "how": "984711df: Money edit fix (smoke205)"
+ },
+ "CARBON-2-1": {
+  "status": "fixed",
+  "on": "f9570a43",
+  "release": "kos-qol-9",
+  "how": "984711df: Money fix (smoke205)"
+ },
+ "GO-30": {
+  "status": "fixed",
+  "on": "f9570a43",
+  "release": "kos-qol-9",
+  "how": "6be94a61: an exam goal restarts correctly"
+ },
+ "GO-31": {
+  "status": "fixed",
+  "on": "f9570a43",
+  "release": "kos-qol-9",
+  "how": "6be94a61: Restart keeps the recorded weeks"
+ },
+ "CARBON-4-pre-7": {
+  "status": "fixed",
+  "on": "f9570a43",
+  "release": "kos-qol-9",
+  "how": "6be94a61: an owned item's gold goal"
+ },
+ "JM-40": {
+  "status": "fixed",
+  "on": "f9570a43",
+  "release": "kos-qol-9",
+  "how": "3a74c904: one answer per Japanese exercise"
+ },
+ "JM-41": {
+  "status": "fixed",
+  "on": "f9570a43",
+  "release": "kos-qol-9",
+  "how": "3a74c904: one answer per Japanese exercise"
+ },
+ "JM-51": {
+  "status": "fixed",
+  "on": "f9570a43",
+  "release": "kos-qol-9",
+  "how": "3a74c904: one answer per Japanese exercise"
+ },
+ "MI-20": {
+  "status": "fixed",
+  "on": "f9570a43",
+  "release": "kos-qol-9",
+  "how": "85f43fd1: a Mind card run is paid as one resumable entry"
+ },
+ "MI-22": {
+  "status": "fixed",
+  "on": "f9570a43",
+  "release": "kos-qol-9",
+  "how": "85f43fd1: a Mind card run is paid as one resumable entry (closes SY-34)"
+ },
+ "EX-54": {
+  "status": "fixed",
+  "on": "bd4786e8",
+  "release": "kos-qol-9",
+  "how": "d0150a13 (smoke206)"
+ },
+ "EX-59": {
+  "status": "fixed",
+  "on": "bd4786e8",
+  "release": "kos-qol-9",
+  "how": "d0150a13 (smoke206)"
+ },
+ "EX-63": {
+  "status": "fixed",
+  "on": "bd4786e8",
+  "release": "kos-qol-9",
+  "how": "d0150a13 (smoke206)"
+ },
+ "ST-44": {
+  "status": "fixed",
+  "on": "bd4786e8",
+  "release": "kos-qol-9",
+  "how": "d0150a13 (smoke206)"
+ },
+ "MI-27": {
+  "status": "fixed",
+  "on": "bd4786e8",
+  "release": "kos-qol-9",
+  "how": "eb144fd7: phone and Slide Over layout (smoke206)"
+ },
+ "CO-43": {
+  "status": "fixed",
+  "on": "bd4786e8",
+  "release": "kos-qol-9",
+  "how": "eb144fd7: phone and Slide Over layout (smoke206)"
+ },
+ "EX-52": {
+  "status": "fixed",
+  "on": "bd4786e8",
+  "release": "kos-qol-9",
+  "how": "eb144fd7: phone and Slide Over layout (smoke206)"
+ },
+ "CARBON-4-pre-1": {
+  "status": "fixed",
+  "on": "bd4786e8",
+  "release": "kos-qol-9",
+  "how": "d521a60c: the vault watch field (smoke206)"
+ },
+ "AG-39": {
+  "status": "fixed",
+  "on": "bd4786e8",
+  "release": "kos-qol-9",
+  "how": "d521a60c: 192 px badge copies (smoke206)"
  }
 }

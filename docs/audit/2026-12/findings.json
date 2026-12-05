@@ -334,6 +334,12 @@
   "area": "exams-files-ink",
   "batch": 1,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "bd4786e8",
+   "release": "kos-qol-9",
+   "how": "eb144fd7: phone and Slide Over layout (smoke206)"
+  },
   "carbon": {
    "verdict": "RECLASSIFY",
    "severity": "P1",
@@ -370,6 +376,12 @@
   "area": "exams-files-ink",
   "batch": 1,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "bd4786e8",
+   "release": "kos-qol-9",
+   "how": "d0150a13 (smoke206)"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P1: js/modules/exampaperview.js:450,487 calls tk(q.n, j) when rendering a part, mutating M.ticks[q.n][j] = {}, and js/core/exampaper.js:274 treats any truthy ticks[q.n][j] object as marked (got: 0), so Finish and log records 0/60 (or partial marks out of 60) with no warning and pays a tracker session.",
@@ -402,6 +414,12 @@
   "area": "exams-files-ink",
   "batch": 1,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "bd4786e8",
+   "release": "kos-qol-9",
+   "how": "d0150a13 (smoke206)"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P1: js/core/inksurface.js:504 calls closeText(false) at the start of openText, while onDown (:586) calls e.preventDefault() so the active textarea never blurs before the next cell/spot opens — discarding every typed table cell or text box except the last.",
@@ -438,6 +456,12 @@
   "area": "exams-files-ink",
   "batch": 1,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "bd4786e8",
+   "release": "kos-qol-9",
+   "how": "d0150a13 (smoke206)"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P1 (violates invariant 151): js/core/files.js:158 switches inkPrefix(r) from 'file:<fileId>:' to 'paper:<fileId>:' whenever r.alsoPaper is truthy, so writing() (:163) and latestLayer() (:177) stop checking 'file:<fileId>:' and return 0 / null even though the strokes remain in kurenai-os-ink.",
@@ -862,6 +886,12 @@
   "area": "study-core",
   "batch": 1,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "bd4786e8",
+   "release": "kos-qol-9",
+   "how": "d0150a13 (smoke206)"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P1: js/core/errorlog.js:176 adopts any open entry matching dedupeKey, and the inline pill's Undo button (:195-196) calls remove(entry.id) unconditionally with no confirmation and no Undo toast, permanently deleting older user-written wrongNote/ruleNote/mistakeTypes.",
@@ -1786,6 +1816,12 @@
   "area": "data-integrity",
   "batch": 1,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "f9570a43",
+   "release": "kos-qol-9",
+   "how": "711bb2ef: a first link keeps this device's Pacing hides, order and days and the Daily Review times"
+  },
   "carbon": {
    "verdict": "RECLASSIFY",
    "severity": "P1",
@@ -1821,6 +1857,12 @@
   "area": "data-integrity",
   "batch": 1,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "f9570a43",
+   "release": "kos-qol-9",
+   "how": "711bb2ef: orphaned question schedules are neither counted nor take a cap slot"
+  },
   "carbon": {
    "verdict": "RECLASSIFY",
    "severity": "P1",
@@ -2262,6 +2304,12 @@
   "area": "money-goals",
   "batch": 2,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "f9570a43",
+   "release": "kos-qol-9",
+   "how": "984711df: Money import fix (smoke205)"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P1 (invariant 5a): useTyped absorbs CSV's imp hash onto the typed entry without bank.id (FITID), and manualMatch (js/core/money.js:1417) filters `!t.imp`, so a subsequent OFX/QIF export of the same month misses byFitid, misses byImp (different format hash), and skips manualMatch, importing the payment a second time.",
@@ -2292,6 +2340,12 @@
   "area": "money-goals",
   "batch": 2,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "f9570a43",
+   "release": "kos-qol-9",
+   "how": "984711df: Money import/edit fix (smoke205)"
+  },
   "carbon": {
    "verdict": "RECLASSIFY",
    "severity": "P1",
@@ -2324,6 +2378,12 @@
   "area": "money-goals",
   "batch": 2,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "f9570a43",
+   "release": "kos-qol-9",
+   "how": "984711df: Money edit fix (smoke205)"
+  },
   "carbon": {
    "verdict": "RECLASSIFY",
    "severity": "P1",
@@ -3052,6 +3112,12 @@
   "area": "goals",
   "batch": 2,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "f9570a43",
+   "release": "kos-qol-9",
+   "how": "1ae4efa2: a goal's title link follows the syncId"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P1: title goals (`specific-title`, `finish-series`) store `linkedEntryId` as the per-device IndexedDB auto-increment `entry.id` (js/core/goals.js:202; js/core/goals-collection.js:71-85), which is stripped by `cleanMediaRow` in backups (js/core/backup.js:76-92) and regenerated in insertion order on restore/cloud pull, silently rebinding the goal onto a different vault title.",
@@ -3083,6 +3149,12 @@
   "area": "goals",
   "batch": 2,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "f9570a43",
+   "release": "kos-qol-9",
+   "how": "6be94a61: an exam goal restarts correctly"
+  },
   "carbon": {
    "verdict": "RECLASSIFY",
    "severity": "P1",
@@ -3115,6 +3187,12 @@
   "area": "goals",
   "batch": 2,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "f9570a43",
+   "release": "kos-qol-9",
+   "how": "6be94a61: Restart keeps the recorded weeks"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P1: js/core/goals.js:550 (`restart`) writes `outcomes: g.repeat && g.weekFrom !== 'start' ? g.outcomes : {}`, wiping the entire recorded `outcomes` history whenever `weekFrom === 'start'` despite invariant 100 / goal history permanence.",
@@ -3327,6 +3405,12 @@
   "area": "goals",
   "batch": 2,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "f9570a43",
+   "release": "kos-qol-9",
+   "how": "1ae4efa2: no Target field that the goal type ignores"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P3: `linked()` in `js/core/goals-collection.js:78-81` unconditionally overrides `r.target` with `entry.progress.total` (or `1`), while `js/modules/goals.js:989-995` still renders an editable Target input whose saved `g.target` is ignored on measurement.",
@@ -3358,6 +3442,12 @@
   "area": "ja-mind",
   "batch": 2,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "f9570a43",
+   "release": "kos-qol-9",
+   "how": "3a74c904: one answer per Japanese exercise"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P1 (invariant 4, 116): KOS.jaRun.mount (js/modules/jarun.js) leaves exercise inputs/choices active after grading, and checkpointPage's callback (js/modules/japanese.js:730-738) has no once-guard, incrementing `right[s]` on every extra Enter/click without advancing `i` (`scores.R > 1.0`), passing the checkpoint and paying 60 XP · 15 gold · +5 HP even when first answers were wrong.",
@@ -3390,6 +3480,12 @@
   "area": "ja-mind",
   "batch": 2,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "f9570a43",
+   "release": "kos-qol-9",
+   "how": "3a74c904: one answer per Japanese exercise"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P1 (invariant 4, 116): kanaPage's `nextWrite` and `nextRead` callbacks (js/modules/japanese.js:477-480, 491-499) lack a `done` guard around `KOS.jaRun.mount`, so pressing Enter repeatedly on one graded kana records multiple FSRS reviews (`J().record`), appends duplicates to `results`, and multiplies XP via `kanaSync`.",
@@ -3690,6 +3786,12 @@
   "area": "ja-mind",
   "batch": 2,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "f9570a43",
+   "release": "kos-qol-9",
+   "how": "3a74c904: one answer per Japanese exercise"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P3: in `sessionPage` (js/modules/japanese.js:605-625), `done` prevents duplicate scoring, but `KOS.jaRun.mount` leaves the text input unlocked so pressing Enter again repaints a contradictory `'✗ Wrong · It reads …'` verdict above the already-recorded `'Easy'` grade.",
@@ -3729,6 +3831,12 @@
   "area": "mind",
   "batch": 2,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "f9570a43",
+   "release": "kos-qol-9",
+   "how": "85f43fd1: a Mind card run is paid as one resumable entry"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P1 (invariant 4, 165): js/modules/mind.js:908 gates `syncLedger` on `!fromDaily`, while `:968` only logs the Daily 15 review entry when `!d.reviewLogged`, so clicking 'One more card set' from the desk after Daily 15 is done (`fromDaily: true`, `d.reviewLogged: true`) reschedules cards on FSRS while logging 0 sessions, paying 0 XP, and echoing the earlier set's `+N XP` on its completion screen.",
@@ -3767,6 +3875,12 @@
   "area": "mind",
   "batch": 2,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "f9570a43",
+   "release": "kos-qol-9",
+   "how": "85f43fd1: a Mind card run is paid as one resumable entry (closes SY-34)"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P1 (invariant 165, 167): `#/mind/cards` (`js/modules/mind.js:902-932`) holds `sid` and `rated` only in closure memory (`resumeKey: false`) and only calls `syncLedger()` after `onRate` inside that closure; Wait — wait: actually `syncLedger` runs on each card in the live tab ONLY if `!fromDaily`, Wait: let's state the exact reproduced mechanism! In `#/mind/cards` vs `fromDaily` (`Daily 15` reviews sitting, `mind.js:908, 930, 968`), `fromDaily: true` skips `syncLedger()` on each card AND passes `resumeKey: false`, so reloading mid-Daily-15-reviews reschedules rated cards on FSRS (`flashcards.js:230`) while losing `rated` and logging/paying 0 for those cards; and on `#/mind/cards`, `resumeKey: false` drops the in-progress session queue on reload so remaining cards start a second separate ledger entry.",
@@ -3800,6 +3914,12 @@
   "area": "mind",
   "batch": 2,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "bd4786e8",
+   "release": "kos-qol-9",
+   "how": "eb144fd7: phone and Slide Over layout (smoke206)"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P1: at <=560 px, `.k-topic-tabrow` (css/views/study.css:541-557; js/modules/topic.js:483-501) keeps `flex-wrap: nowrap` while `.k-mind-headtools` (`Learn | Reference`, css/views/mind.css:202) + `Working` + `Edit` consume the full 375 px / 320 px width, crushing `.k-scroller` (`Lesson, Concepts, Cards, Journal, Files`) to 0–5 px (`› ‹`). IMPORTANT SCOPE NOTE: Japanese lessons (`#/ref/ja/*`, js/modules/jatopic.js:85 `.k-ja-mode`) have the exact same phone/Slide Over collapse in shots/ja-mind/topic-H1-iphone-mine.png and topic-H1-slide-mine.png — fix `.k-topic-tabrow` across Mind, Code (CO-43), and Japanese together.",
@@ -4121,6 +4241,12 @@
   "area": "code-space",
   "batch": 2,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "bd4786e8",
+   "release": "kos-qol-9",
+   "how": "eb144fd7: phone and Slide Over layout (smoke206)"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P1, with scope correction on the auditor's 'Code only' claim: `.k-topic-tabrow` (css/views/study.css:541-557) + Code's `Working` + `Edit` controls crush `.k-scroller` (`Notes, Practice, Flashcards, Quiz, Tasks, Files`) to 0–5 px (`› ‹`) on iPhone and Slide Over, and the same shared `.k-topic-tabrow` non-wrapping defect also breaks Mind (MI-27) and Japanese (`#/ref/ja/H1`, jatopic.js:85).",
@@ -5902,6 +6028,12 @@
   "area": "collection",
   "batch": 4,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "f9570a43",
+   "release": "kos-qol-9",
+   "how": "1ae4efa2: a Wishlist title link follows the syncId"
+  },
   "carbon": {
    "verdict": "RECLASSIFY",
    "severity": "P1",
@@ -6428,6 +6560,12 @@
   "area": "achievements-governor",
   "batch": 4,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "f9570a43",
+   "release": "kos-qol-9",
+   "how": "709b79a0: an Undone entry counts for no badge"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P1 (Invariant 1 / 161): `scanLedger()` in `js/core/achievements.js:146` skips `e.type === 'correction'` without skipping `KOS.sessions.undone(e)` (`e.metrics.undone`), while Undo frees the daily reward cap (`sessions.js:224-232`). Repeatedly ticking and undoing a reminder or habit inflates `reminders`, `todo`, `routine`, `gold` (counting the undone award while ignoring its negative correction), `days`, and `witch` without bound, permanently locking in monotonic rollup/tier gains (`Invariant 162`).",
@@ -6466,6 +6604,12 @@
   "area": "achievements-governor",
   "batch": 4,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "f9570a43",
+   "release": "kos-qol-9",
+   "how": "709b79a0: Route master counts cleared routes only, with the consent repair route-master-units for earned tiers"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P1 (Invariant 10): `tally()` in `js/core/achcatalogue.js:122` adds `pr.current || 0` to `out.routes` for every `module === 'vn'` row without checking `KOS.mediadb.vnSource(v) === 'routes'` (`pr.unit === 'route'`). Time-mode hours, percent-mode percentages, and chapter counts are summed as cleared routes, permanently awarding `Route master` tiers I (10) and II (50) (including on the real account: 111 vs 4 routes). Phase 3 may include a `consent: true` one-off `KOS.repairs` correction under `core.md:162`'s `goal-getter-whole-vault` precedent.",
@@ -6504,6 +6648,12 @@
   "area": "achievements-governor",
   "batch": 4,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "bd4786e8",
+   "release": "kos-qol-9",
+   "how": "d521a60c: 192 px badge copies (smoke206)"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P1: `tools/gen_badge_small.py:31-37` generates 192 px `assets/app/img/sm/` copies only for `app.ach.*.webp` (101 badges) and skips all 153 `app.badge.*.webp` files, while `artSrc()` (`js/modules/achievements.js:37-40`) requests `sm/<art>.webp` for every listed badge at `px <= 96` with no `onerror` fallback (`:62`). All 153 Units-and-paths medals 404 and render broken at `<= 96 px` across the Wall, dialogs, Showcase, Edit seat, and Stage.",
@@ -7573,7 +7723,13 @@
   ],
   "area": "carbon-2",
   "batch": 2,
-  "areaStatus": "complete"
+  "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "f9570a43",
+   "release": "kos-qol-9",
+   "how": "984711df: Money fix (smoke205)"
+  }
  },
  {
   "id": "CARBON-2-2",
@@ -7891,7 +8047,13 @@
   ],
   "area": "carbon-4-pre",
   "batch": 4,
-  "areaStatus": "complete"
+  "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "bd4786e8",
+   "release": "kos-qol-9",
+   "how": "d521a60c: the vault watch field (smoke206)"
+  }
  },
  {
   "id": "CARBON-4-pre-7",
@@ -7925,7 +8087,13 @@
   ],
   "area": "carbon-4-pre",
   "batch": 4,
-  "areaStatus": "complete"
+  "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "f9570a43",
+   "release": "kos-qol-9",
+   "how": "6be94a61: an owned item's gold goal"
+  }
  },
  {
   "id": "CARBON-4-pre-2",
@@ -8167,7 +8335,13 @@
   ],
   "area": "carbon-sweep2",
   "batch": "S2",
-  "areaStatus": "complete"
+  "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "f9570a43",
+   "release": "kos-qol-9",
+   "how": "757bf862: a cold lab route waits for the labs bundle, and paid labs are gated again when it lands"
+  }
  },
  {
   "id": "CARBON-SWEEP2-4",
@@ -8201,7 +8375,13 @@
   ],
   "area": "carbon-sweep2",
   "batch": "S2",
-  "areaStatus": "complete"
+  "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "f9570a43",
+   "release": "kos-qol-9",
+   "how": "a9b9610d: the header bell mounts at boot (notifybell.js)"
+  }
  },
  {
   "id": "CARBON-SWEEP2-5",
