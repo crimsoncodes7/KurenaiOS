@@ -159,8 +159,9 @@ rollup Sep-Nov. No new finding.
   are kept forever (162); the badge sits in the user's Showcase.
 - **AG-32 (P1, badges count undone work):** the user's own data holds
   0 undone entries (the copy's 3 are Batch 3's probes), so no badge is
-  inflated by an Undo today; on the copy those 3 probes add 3 to
-  Done and dusted / Regular's day.
+  inflated by an Undo today; on the copy those 3 probes are still
+  counted (3 more reminders ticked for Done and dusted, and 3 Dec as
+  one of Regular's 77 days).
 - **AG-39 (P1, small Units-and-paths medals 404):** it bites: on
   #/achievements, 153 of 253 medal images are `sm/app.badge.*`, every one
   404s (fetched: 0 of 153 found) and draws broken after scrolling; the
@@ -235,8 +236,9 @@ hit areas and ARIA buttons holding interactive children. New: **AX-90**
   (inline text).
 - **A real action and its toast:** ticking the first real reminder (then
   Undo through the toast, net 0 XP / 0 gold / 0 HP, two ledger entries
-  kept): two polite announcements for the one tick (the Critical-mode HP
-  line, then '… · done · +5 XP · +1 gold · Command Z to undo.'), and
+  kept): two polite announcements for the one tick (the Governor's pay
+  line '+5 XP · +1 gold', then the reminder's own '… · done · +5 XP ·
+  +1 gold · Command Z to undo.', which says the pay again), and
   '… · undone' after Undo, so AX-50's silent Undo does not apply to
   Reminders. Focus falls to `<body>` after the tick and again after the
   Undo (AX-48). `#toast` is aria-hidden with the Undo button inside it
@@ -253,3 +255,17 @@ hit areas and ARIA buttons holding interactive children. New: **AX-90**
   account has 140 ink pages and 23 files, so ⌘Z over an Ink canvas is a
   real path here; not exercised (it would write ink).
 - **AX-46 (Code cards' focus ring):** not data dependent.
+
+## What this pass wrote to the copy, and what it did not cover
+
+- Writes: one reminder tick and its Undo (AX section; net 0, two ledger
+  entries added, now 535). Nothing else was saved; no repair ran and the
+  MG-90 card was not pressed.
+- Not covered: CARBON-4-pre-2/4/6's Undo-across-a-redraw paths and
+  CARBON-4-pre-8's ⌘Z over Ink were not exercised (each would write the
+  user's Collection, drafts, Showcase or ink); the signed-in Sync & Import
+  card (CARBON-4-pre-3) cannot render offline and signed out, so its text
+  is derived from the stored facts; screen-reader output was measured
+  through `KOS.a11y.announce` and the DOM, not with VoiceOver itself; the
+  split and slide sizes were not run for this batch (mac, ipad and iphone
+  only).
