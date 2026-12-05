@@ -15,7 +15,22 @@ the service-worker version). Git holds the rest.
   `5bece3e`). `ai-chat` is deployed as version 6 (images for Gemini, 26 October 2026); the
   `kos_reports` migration `20261012000001` is applied; so is `kos_money`
   (`20261019000001`, 19 October 2026), live since the Money and Goals release.
-- Latest release: sw `kos-qol-7` (4 December 2026, four branches merged
+- Latest release: sw `kos-qol-8` (5 December 2026, Neon's
+  `neon/moved-cards-cleanup-1` merged into main; immutable IMMUTABLE_URL),
+  the last before the repo freezes for the December mocks. CM-33 (Neon,
+  user-authorised, Carbon APPROVE `bf2c8c61`): the 250 Maths flashcards
+  that moved to exam questions are pruned from the decks with their
+  schedule keys pinned, 222 generic exam stand-ins removed and 28 authored
+  Edexcel questions with full mark schemes kept (lazy
+  `js/data/content/maths-moved-exam.js`), 0 key shifts across all 89 Maths
+  leaves; boot 1.9 KB smaller (smoke204 A–F). CARBON-4-1: logging a
+  self-mark on a Topic's Exam questions tab no longer redraws the page (it
+  closed the mark scheme, lost Shuffle and left Log self-mark live for a
+  second, paid log); the inspector's two counts move in place, the exam
+  engine keeps the log before telling the page and keeps a shuffled order,
+  and a redraw never hands focus to a hidden or disabled control
+  (smoke204 G). Gate 186. No server change.
+- Previous release: sw `kos-qol-7` (4 December 2026, four branches merged
   into main; immutable https://9b79591a.kurenai-os.pages.dev): the December audit's Batch 3 fixes,
   each signed off by Gemini 4 Carbon. CC-29 / CM-31 (P0): since
   `kos-integrity-12` a real (lazy) boot never derived the worked cards'
@@ -34,7 +49,7 @@ the service-worker version). Git holds the rest.
   (F201's 17 six- and nine-mark answers marked by level, the Notes without
   point chips), CM-29, CARBON-3-1 and the CM-33 moved-card clean-up, with
   0 key shifts (smoke203). Gate 185. No server change.
-- Previous release: sw `kos-qol-6` (29 November 2026, `release/kos-qol-6`
+- Before it: sw `kos-qol-6` (29 November 2026, `release/kos-qol-6`
   into main `548c81d7`; immutable https://de7f005c.kurenai-os.pages.dev): mock-revision polish and the
   Carbon-verified fixes. Neon's `neon/mock-study-polish-1` (user-authorised,
   T1–T9b): the exam-question engine and the quiz's score screen moved to the
