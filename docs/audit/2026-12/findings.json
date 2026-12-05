@@ -5856,7 +5856,7 @@
  },
  {
   "id": "CL-90",
-  "severity": "P2",
+  "severity": "P1",
   "category": "data",
   "title": "Wishlist links name the vault's per-device row id: on the user's data both purchased items' '⇄ Collection' links point at rows that no longer exist (GO-29's defect, in the Wishlist)",
   "detail": "`state.wishlist.items[].linkedEntryId` rides the synced state document but holds the Collection row's local IndexedDB autoIncrement id, which mediadb.js says never leaves the device (syncId is the cross-device identity). Measured on the copy (twice, 5 Dec): 3 Wishlist items, all Books; 2 are Purchased (both 6 Aug, `collectionAppliedAt` set), and BOTH linkedEntryIds fall inside the vault's id range (1-2,024, 1,960 rows, 64 gaps) but resolve to no row (`KOS.mediadb.get` → undefined). The Purchased tab still offers '⇄ Collection' on both rows; pressing it clears the link with 'That collection entry was deleted' (CL-25's path), so neither purchase can reach its Collection title again. The likely cause is in the account's own history: the one-time AniList fold (`maint.dedupeAnilist`, 19 Sep) removed 40 duplicate rows that two devices had each pulled, keeping the other device's id, and nothing re-points Wishlist links when a row is folded, mirrored away or pulled under another id. The same id read on a second device, whose vault was pulled in a different order, can name a DIFFERENT title: '⇄ Collection' then opens the wrong title's editor, the vault editor's 'on your wishlist' marks the wrong title (forEntry), and Mark purchased on a linked Books item adds a physical volume and ownership 'physical' to that wrong title (applyBookPurchase). The remaining Want-to-buy item is unlinked today, so no wrong-title write has happened on this account.",
@@ -5883,7 +5883,14 @@
   "copyPass": true,
   "area": "collection",
   "batch": 4,
-  "areaStatus": "complete"
+  "areaStatus": "complete",
+  "carbon": {
+   "verdict": "RECLASSIFY",
+   "severity": "P1",
+   "note": "Upgraded P2 -> P1 against README.md ('a feature that does not work, a wrong number of money, pay, time or progress'), Invariant 5a ('Purchase handoff is exact, local and cannot downgrade Collection data'), and parity with `GO-29` [P1]. `state.wishlist.items[].linkedEntryId` (`js/modules/wishlist.js:103-107, 132, 448-461, 511-515`; `js/modules/wishlistpage.js:41-51, 113, 167`) syncs local IndexedDB `autoIncrement` IDs instead of `syncId`, and `dedupeVault` (`js/core/media.js:325-370`) removes folded duplicates without re-pointing Wishlist links. On the real account copy, 2 of 2 purchased items' `'⇄ Collection'` buttons fail (`'That collection entry was deleted'`); across two devices, `handoffPurchased` -> `applyBookPurchase` (`wishlist.js:465-480, 507-515`) flips an unrelated digital Book to `ownership: 'physical'` and appends the bought volume onto the wrong title. Keep open alongside `GO-29` and close both with one shared `linkedSyncId` helper + migration.",
+   "evidence": "Reproduced cross-device handoff in Node: seeded two digital AniList Books (`id=bookA`, `id=bookB`), linked a Vol. 3 wishlist purchase for `bookB`'s title to `bookA.id`, and ran `markPurchased` + `handoffPurchased` -> `bookA` mutated to `ownership: 'physical', volumes: [3]` while `bookB` stayed `'digital'`."
+  },
+  "auditSeverity": "P2"
  },
  {
   "id": "CL-46",
@@ -5913,7 +5920,12 @@
   ],
   "area": "collection",
   "batch": 4,
-  "areaStatus": "complete"
+  "areaStatus": "complete",
+  "carbon": {
+   "verdict": "CONFIRMED",
+   "note": "Confirmed P3 (distinct from `AX-48`): pressing the filtered empty state's primary `'Clear filters'` button across all four vaults (`js/modules/anime.js:395-397`, `books.js:1308-1310`, `vn.js:866-868`, `games.js:748-750`) destroys the empty state on `refresh()`, dropping `document.activeElement` to `BODY` with no announcement. Kept separate from `AX-48` because the clicked button ceases to exist after clearing, so generic `keepFocus` cannot restore it; focus must move explicitly to the vault search input with a count announcement.",
+   "evidence": "Verified `js/modules/anime.js:395-397`, `books.js:1308-1310`, `vn.js:866-868`, and `games.js:748-750`."
+  }
  },
  {
   "id": "CL-47",
@@ -5939,7 +5951,12 @@
   ],
   "area": "collection",
   "batch": 4,
-  "areaStatus": "complete"
+  "areaStatus": "complete",
+  "carbon": {
+   "verdict": "CONFIRMED",
+   "note": "Confirmed P3: at `<= 700 px` (`css/views/collection.css:1029-1030`), `.k-vhero-actions > .k-btn:not(.k-vhero-more)` uses `flex: 1 1 0` with no `min-inline-size: max-content`, so adding the 44 px `KOS.watchLink.link(e)` anchor (`js/modules/medview.js:1547`) compresses `+1` and `Open entry` to 68–86 px on `slide` (375 px) and `iphone` (402 px), overflowing `'Open entry'` into its pill borders without wrapping.",
+   "evidence": "Verified `css/views/collection.css:1029-1030` and `js/modules/medview.js:1547`."
+  }
  },
  {
   "id": "CL-48",
@@ -5967,7 +5984,12 @@
   "invariants": [],
   "area": "collection",
   "batch": 4,
-  "areaStatus": "complete"
+  "areaStatus": "complete",
+  "carbon": {
+   "verdict": "CONFIRMED",
+   "note": "Confirmed P3: `js/core/sample.js:296, 318, 329` seeds synthetic `anilistId` (`900100+i`, `910100+i`) and `vndbId` (`v2000+i`) values that `KOS.watchLink.providers` (`js/modules/watchlink.js:108-115`) now renders as live external links pointing to unrelated or 404 AniList/VNDB pages on the Sample showcase account.",
+   "evidence": "Verified `js/modules/watchlink.js:108-115` and `js/core/sample.js:296, 318, 329`."
+  }
  },
  {
   "id": "CL-49",
@@ -5999,7 +6021,12 @@
   ],
   "area": "collection",
   "batch": 4,
-  "areaStatus": "complete"
+  "areaStatus": "complete",
+  "carbon": {
+   "verdict": "CONFIRMED",
+   "note": "Confirmed P3 (Invariant 5a): `js/modules/wishlistpage.js:549` (`drawWill`) and `:583, 612-619` (`afterPurchase` toast + spoken live region) format the purchase price with `M.format(...)` instead of `M.formatShown(...)`, leaking the exact £ amount while `Hide amounts` is enabled, and `5ed02778` dropped any mention that a Money outgoing was created.",
+   "evidence": "Reproduced in Node with `KOS.money.setHidden(true)` and a £24.99 game purchase -> confirm dialog (`dlgLeaksPrice: true`) and `#toast` (`'Purchased Secret Game (£24.99) · added to Collection › Games.Undo'`) both exposed `24.99`."
+  }
  },
  {
   "id": "CL-50",
@@ -6030,7 +6057,12 @@
   ],
   "area": "collection",
   "batch": 4,
-  "areaStatus": "complete"
+  "areaStatus": "complete",
+  "carbon": {
+   "verdict": "CONFIRMED",
+   "note": "Confirmed P3 (Invariant 91): `js/core/mediadb.js:1422` increments `kept` on every Manga (`books`) mirror pull for all shelf-only or non-AniList rows (`hasPhysical(v) || !identified`), which `js/modules/mediasync.js:60, 166-176` persists in `'What it changed'` as `'N kept because they have your own data attached'` even for unlinked manual rows with zero local annotations.",
+   "evidence": "Verified `js/core/mediadb.js:1419-1424` and `js/modules/mediasync.js:60, 166-176`."
+  }
  },
  {
   "id": "CL-51",
@@ -6060,7 +6092,12 @@
   ],
   "area": "collection",
   "batch": 4,
-  "areaStatus": "complete"
+  "areaStatus": "complete",
+  "carbon": {
+   "verdict": "CONFIRMED",
+   "note": "Confirmed P3: `KOS.watchLink.field` (`js/modules/watchlink.js:160-161`) mutates `e.watchUrl = url` on every `input` event where `url = raw ? clean(raw) : null`, turning `e.watchUrl` into `null` whenever a non-empty edit is syntactically invalid, and no vault `save()` blocks saving while `vault.watch-note` is in its `bad` state — silently deleting the prior saved link on Save.",
+   "evidence": "Reproduced in Node: mounted `KOS.watchLink.field` on `{ watchUrl: 'https://www.crunchyroll.com/series/GXYZ' }` and typed `'crunchyroll/series/x'` -> `e.watchUrl` immediately became `null`."
+  }
  },
  {
   "id": "CR-40",
@@ -6087,7 +6124,12 @@
   ],
   "area": "creatives",
   "batch": 4,
-  "areaStatus": "complete"
+  "areaStatus": "complete",
+  "carbon": {
+   "verdict": "CONFIRMED",
+   "note": "Confirmed P2: `.k-cr-work` (`css/views/creatives.css:144, 147`) is a non-wrapping flex row where `.k-cr-work-t` has `flex: 1; min-inline-size: 0` beside fixed-width status chips (`Check to do` + `In Portfolio`, `js/modules/creatives.js:553-555`) and `Open`, crushing `.k-cr-work-t` to `0 px` at 375 px (`slide`) and `26 px` at 402 px (`iphone`) so titles stack vertically one word per line.",
+   "evidence": "Verified `css/views/creatives.css:144-148` and inspected `shots/creatives/log-slide-dense-twochips.png`."
+  }
  },
  {
   "id": "CR-43",
@@ -6118,7 +6160,12 @@
   ],
   "area": "creatives",
   "batch": 4,
-  "areaStatus": "complete"
+  "areaStatus": "complete",
+  "carbon": {
+   "verdict": "CONFIRMED",
+   "note": "Confirmed P2: undoing `'Take out of Portfolio'` (`js/modules/creatives.js:577-579`) calls `CR().promote(wid, true)` (`js/core/creatives.js:153-159`), stamping `w.portfolio = Date.now()` instead of restoring the original promotion timestamp — jumping the piece to index 0 of Portfolio and counting it as newly promoted in the current period's Report (`js/core/report.js:695`).",
+   "evidence": "Reproduced in Node: promoted piece stamped `2026-10-01` (`1790856000000`), clicked `'Take out of Portfolio'` then toast `Undo` -> `w.portfolio` became `1796385601540` (`2026-12-04`)."
+  }
  },
  {
   "id": "CR-45",
@@ -6150,7 +6197,12 @@
   ],
   "area": "creatives",
   "batch": 4,
-  "areaStatus": "complete"
+  "areaStatus": "complete",
+  "carbon": {
+   "verdict": "CONFIRMED",
+   "note": "Confirmed P2: `js/modules/crsketch.js:58-63` mounts `KOS.inkPad.mount` without `resume`, generating a fresh `sketch:<lid>.<sid>` page key on every navigation or `KOS.rerender()` (`js/core/inkpad.js:86`), stranding unsaved strokes under read-only `'Earlier answers'` where they cannot be saved to the Practice Log.",
+   "evidence": "Verified `js/modules/crsketch.js:58-64`."
+  }
  },
  {
   "id": "CR-47",
@@ -6180,37 +6232,12 @@
   ],
   "area": "creatives",
   "batch": 4,
-  "areaStatus": "complete"
- },
- {
-  "id": "CR-41",
-  "severity": "P3",
-  "category": "a11y",
-  "title": "Writing Desk 'Keep this version' drops keyboard focus to the page body (same repaint as CARBON-4-pre-4's Restore)",
-  "detail": "#/creatives/write/<id>: focus 'Keep this version' ([data-ui~='cr.version-save']) and press it with a changed draft. The Versions card repaints (box.innerHTML = '') and the focused button is destroyed: document.activeElement is BODY (mac and ipad, twice). A keyboard or Switch Control user lands at the top of the document after every kept version. CARBON-4-pre-4 reported the same for 'Restore this version' only; this is the older, more used button. Possible duplicate of CARBON-4-pre-4 (item 3) — same root cause, different control.",
-  "rootCause": "js/modules/crwrite.js:204-208 — paint() empties the card and rebuilds every button, and the Keep handler calls paint() without restoring focus.",
-  "evidence": "/Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/creatives/rp4b.js (keepFocus: 'BODY|' on mac and ipad)",
-  "fix": "After paint(), focus the new [data-ui~='cr.version-save'] (or the new version's row) — one helper shared with Restore's fix.",
-  "effort": "S",
-  "devices": [
-   "mac",
-   "ipadl",
-   "ipad",
-   "iphone",
-   "split",
-   "slide"
-  ],
-  "accounts": [
-   "dense"
-  ],
-  "phase1": null,
-  "regressionOf": null,
-  "invariants": [
-   "66"
-  ],
-  "area": "creatives",
-  "batch": 4,
-  "areaStatus": "complete"
+  "areaStatus": "complete",
+  "carbon": {
+   "verdict": "CONFIRMED",
+   "note": "Confirmed P2: after a micro-study rep is self-checked as `'Not yet'` (`w.check.pass === false`), `dailyCard` (`js/modules/creatives.js:179-183`) checks only `p.study.saved` / `studyWorks(...)[0]`, displaying `'Saved; its check is still to do.'` with `'▶ Start'` reopening the already-answered check (with no `'Another rep'` button on the card); likewise `studyCard` (`js/modules/crtopic.js:55, 68, 70`) shows `'✓ Saved · check to do'` and `'Do the check'` reopening that answered check alongside `'Another rep'`.",
+   "evidence": "Verified `js/modules/creatives.js:178-183` and `js/modules/crtopic.js:54-74`."
+  }
  },
  {
   "id": "CR-42",
@@ -6241,7 +6268,12 @@
   ],
   "area": "creatives",
   "batch": 4,
-  "areaStatus": "complete"
+  "areaStatus": "complete",
+  "carbon": {
+   "verdict": "CONFIRMED",
+   "note": "Confirmed P3: on `#/creatives/write` with zero drafts (`js/modules/crwrite.js:72-75, 83-85`), both the Drafts card header (`cr.draft-new`) and the empty state right below it (`cr.draft-empty-new`) render identical primary `'New draft'` buttons.",
+   "evidence": "Reproduced in Node on `#/creatives/write` with 0 drafts -> `newDraftBtns === 2`."
+  }
  },
  {
   "id": "CR-44",
@@ -6267,7 +6299,12 @@
   ],
   "area": "creatives",
   "batch": 4,
-  "areaStatus": "complete"
+  "areaStatus": "complete",
+  "carbon": {
+   "verdict": "CONFIRMED",
+   "note": "Confirmed P3: `.k-cr-milestones > li` (`css/views/creatives.css:165, 169`) is a single non-wrapping flex row holding `.k-cr-ms-t` plus `'Add your work'` and `'Mark done'` (`js/modules/creatives.js:731-743`), squeezing milestone text to 68–95 px wide at 375–402 px.",
+   "evidence": "Verified `css/views/creatives.css:165-170` and `js/modules/creatives.js:731-743`."
+  }
  },
  {
   "id": "CR-46",
@@ -6297,7 +6334,48 @@
   ],
   "area": "creatives",
   "batch": 4,
-  "areaStatus": "complete"
+  "areaStatus": "complete",
+  "carbon": {
+   "verdict": "CONFIRMED",
+   "note": "Confirmed P3 (distinct from `AX-48`): pressing `'Show 60 more'` (`cr.log-more`, `js/modules/creatives.js:677-684`) calls `old.remove()` and appends 60 rows (and either a relabelled button at the bottom or none on the final batch), dropping focus to `MAIN`/`BODY`. Kept separate from `AX-48` because focus must advance to the first newly revealed row's `Open` control rather than jumping past the 60 added rows or failing when the button disappears.",
+   "evidence": "Verified `js/modules/creatives.js:677-684`."
+  }
+ },
+ {
+  "id": "CR-41",
+  "severity": "P3",
+  "category": "a11y",
+  "title": "Writing Desk 'Keep this version' drops keyboard focus to the page body (same repaint as CARBON-4-pre-4's Restore)",
+  "detail": "#/creatives/write/<id>: focus 'Keep this version' ([data-ui~='cr.version-save']) and press it with a changed draft. The Versions card repaints (box.innerHTML = '') and the focused button is destroyed: document.activeElement is BODY (mac and ipad, twice). A keyboard or Switch Control user lands at the top of the document after every kept version. CARBON-4-pre-4 reported the same for 'Restore this version' only; this is the older, more used button. Possible duplicate of CARBON-4-pre-4 (item 3) — same root cause, different control.",
+  "rootCause": "js/modules/crwrite.js:204-208 — paint() empties the card and rebuilds every button, and the Keep handler calls paint() without restoring focus.",
+  "evidence": "/Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/creatives/rp4b.js (keepFocus: 'BODY|' on mac and ipad)",
+  "fix": "After paint(), focus the new [data-ui~='cr.version-save'] (or the new version's row) — one helper shared with Restore's fix.",
+  "effort": "S",
+  "devices": [
+   "mac",
+   "ipadl",
+   "ipad",
+   "iphone",
+   "split",
+   "slide"
+  ],
+  "accounts": [
+   "dense"
+  ],
+  "phase1": null,
+  "regressionOf": null,
+  "invariants": [
+   "66"
+  ],
+  "area": "creatives",
+  "batch": 4,
+  "areaStatus": "complete",
+  "carbon": {
+   "verdict": "REJECTED",
+   "note": "Rejected as duplicate of `CARBON-4-pre-4` (item 3) and `AX-48`: pressing `'Keep this version'` (`[data-ui='cr.version-save']`, `js/modules/crwrite.js:206-209`) calls the exact same `paint()` (`:204`, `box.innerHTML = ''`) as `'Restore this version'`, and the rebuilt button keeps the identical hook and label. Fold focus restoration for `cr.version-save` into `CARBON-4-pre-4`'s `versionsCard` fix.",
+   "evidence": "Verified `js/modules/crwrite.js:203-227`."
+  },
+  "rejected": true
  },
  {
   "id": "AG-32",
@@ -6331,7 +6409,12 @@
   ],
   "area": "achievements-governor",
   "batch": 4,
-  "areaStatus": "complete"
+  "areaStatus": "complete",
+  "carbon": {
+   "verdict": "CONFIRMED",
+   "note": "Confirmed P1 (Invariant 1 / 161): `scanLedger()` in `js/core/achievements.js:146` skips `e.type === 'correction'` without skipping `KOS.sessions.undone(e)` (`e.metrics.undone`), while Undo frees the daily reward cap (`sessions.js:224-232`). Repeatedly ticking and undoing a reminder or habit inflates `reminders`, `todo`, `routine`, `gold` (counting the undone award while ignoring its negative correction), `days`, and `witch` without bound, permanently locking in monotonic rollup/tier gains (`Invariant 162`).",
+   "evidence": "Reproduced in Node: created reminder and ran `completeUndoable` + `undo()` 3 times -> `reminder.done === false`, yet `KOS.achievements.lifetime()` increased by `remDelta: +3`, `todoDelta: +3`, `goldDelta: +3`."
+  }
  },
  {
   "id": "AG-36",
@@ -6364,7 +6447,12 @@
   ],
   "area": "achievements-governor",
   "batch": 4,
-  "areaStatus": "complete"
+  "areaStatus": "complete",
+  "carbon": {
+   "verdict": "CONFIRMED",
+   "note": "Confirmed P1 (Invariant 10): `tally()` in `js/core/achcatalogue.js:122` adds `pr.current || 0` to `out.routes` for every `module === 'vn'` row without checking `KOS.mediadb.vnSource(v) === 'routes'` (`pr.unit === 'route'`). Time-mode hours, percent-mode percentages, and chapter counts are summed as cleared routes, permanently awarding `Route master` tiers I (10) and II (50) (including on the real account: 111 vs 4 routes). Phase 3 may include a `consent: true` one-off `KOS.repairs` correction under `core.md:162`'s `goal-getter-whole-vault` precedent.",
+   "evidence": "Reproduced in Node: added one time-mode VN (`40 h`) and one percent-mode VN (`80%`), both `inProgress` with 0 routes -> `KOS.achievements.evaluate` set `route-master` to `value: 120, tier: 2`."
+  }
  },
  {
   "id": "AG-39",
@@ -6397,7 +6485,12 @@
   ],
   "area": "achievements-governor",
   "batch": 4,
-  "areaStatus": "complete"
+  "areaStatus": "complete",
+  "carbon": {
+   "verdict": "CONFIRMED",
+   "note": "Confirmed P1: `tools/gen_badge_small.py:31-37` generates 192 px `assets/app/img/sm/` copies only for `app.ach.*.webp` (101 badges) and skips all 153 `app.badge.*.webp` files, while `artSrc()` (`js/modules/achievements.js:37-40`) requests `sm/<art>.webp` for every listed badge at `px <= 96` with no `onerror` fallback (`:62`). All 153 Units-and-paths medals 404 and render broken at `<= 96 px` across the Wall, dialogs, Showcase, Edit seat, and Stage.",
+   "evidence": "Verified `assets/app/img/sm/` against all 254 `KOS.achievements` definitions in Node (`hasSm: 101`, `missSm: 153`, `missBadgePrefix: 153`) and inspected `shots/achievements-governor/sets-units-mac-dense.png`."
+  }
  },
  {
   "id": "AG-33",
@@ -6429,38 +6522,12 @@
   ],
   "area": "achievements-governor",
   "batch": 4,
-  "areaStatus": "complete"
- },
- {
-  "id": "AG-34",
-  "severity": "P2",
-  "category": "a11y",
-  "title": "Titles: Equip and 'Take it off' rebuild the detail panel and drop keyboard focus to <body>",
-  "detail": "On #/achievements/titles, select an unlocked title (Bookworm, dense), focus its Equip button and press it: the title is set and announced, but paint() rebuilds the grid and the detail panel without the fromTap path, so the pressed button is gone and document.activeElement is <body> (mac and iphone, twice each; the same for 'Take it off'). A keyboard or switch user is thrown to the top of the page after every equip. Phase 1's achievements-governor#4 (d4a9b204) added focus handling for a plaque tap only. Same class as AG-22 (Edit seat, open Phase 3), but on the Wall.",
-  "rootCause": "js/modules/achievementspage.js:466-467 - the Equip onclick calls A().setTitle(...) then paint() with no argument; paint (:420-443) empties the grid and detail() (:444-446) empties the side panel, and only paint(true) restores focus.",
-  "evidence": "eval slot 3 dense, --size mac and iphone: {name:'Bookworm, unlocked', afterEquip:'BODY', title:'Bookworm', btnNow:'Take it off'}",
-  "fix": "After the Equip paint, focus the new [data-ui~='ach.title-equip'] button in the side panel (it is rebuilt with the same hook), e.g. paint(); var b = side.querySelector(\"[data-ui~='ach.title-equip']\"); if (b) b.focus();",
-  "effort": "S",
-  "devices": [
-   "mac",
-   "ipadl",
-   "ipad",
-   "iphone",
-   "split",
-   "slide"
-  ],
-  "accounts": [
-   "dense",
-   "sample"
-  ],
-  "phase1": "achievements-governor#4 (d4a9b204) - focus handled for the tap path only",
-  "regressionOf": null,
-  "invariants": [
-   "66"
-  ],
-  "area": "achievements-governor",
-  "batch": 4,
-  "areaStatus": "complete"
+  "areaStatus": "complete",
+  "carbon": {
+   "verdict": "CONFIRMED",
+   "note": "Confirmed P2: in `KOS.ui.reorder` (`js/core/ui.js:1162, 1193-1197`), `move()` already filters `row` out of `rs` (`rowsIn(l).filter(r => r !== row)`) when computing `target.index`, and `up()` then decrements `idx--` a second time when `p.index < idx` (`:1194`), making every pointer/touch downward drag land one slot early (and turning a 1-slot downward move into `idx === p.index`, a complete no-op) across Showcase and all 7 other `KOS.ui.reorder` lists.",
+   "evidence": "Verified `js/core/ui.js:1161-1201` and reproduced in Node: dragging row `A` in `['A','B','C']` one slot down (`clientY = 79`) left `['A','B','C']` unchanged."
+  }
  },
  {
   "id": "AG-40",
@@ -6493,7 +6560,12 @@
   ],
   "area": "achievements-governor",
   "batch": 4,
-  "areaStatus": "complete"
+  "areaStatus": "complete",
+  "carbon": {
+   "verdict": "CONFIRMED",
+   "note": "Confirmed P2 (Invariant 4): `cadence()` on `#/governor` (`js/modules/governor-ui.js:368, 675-677`) buckets all `realSessions` with `(s.type === 'media') === rest` into `'Study cadence'`, counting days with only `todo` ticks, abandoned Focus (`metrics.complete === false`), or `metrics.undone` entries as `'active days'` (and adding incomplete Focus time to `'this week'`), disagreeing with `KOS.sessions.streaks().study` right beside it.",
+   "evidence": "Verified `js/modules/governor-ui.js:368, 675-677` and reproduced in Node (`todo` + `undone` + `complete: false` Focus counted in `'active days'`)."
+  }
  },
  {
   "id": "AG-35",
@@ -6522,7 +6594,12 @@
   "invariants": [],
   "area": "achievements-governor",
   "batch": 4,
-  "areaStatus": "complete"
+  "areaStatus": "complete",
+  "carbon": {
+   "verdict": "CONFIRMED",
+   "note": "Confirmed P3: in `drawTitles` (`js/modules/achievementspage.js:412-414, 422-434`), changing the `All / Unlocked / Locked` filter leaves `sel` pointing at a title hidden by the filter (`:433` only resets when `!sel`), rendering its detail on the right with zero pressed plaques in the grid.",
+   "evidence": "Verified `js/modules/achievementspage.js:420-435` and inspected `shots/a11y-hci/titles-locked-filter-mac-dense.png` (`Locked` grid shown while unlocked `Bookworm` stays in detail)."
+  }
  },
  {
   "id": "AG-37",
@@ -6553,7 +6630,12 @@
   ],
   "area": "achievements-governor",
   "batch": 4,
-  "areaStatus": "complete"
+  "areaStatus": "complete",
+  "carbon": {
+   "verdict": "CONFIRMED",
+   "note": "Confirmed P3: `js/core/sample.js:33, 106-120` sets `governor.gold = 640` and `xp = 18460` directly while seeding 283 sessions with no `award` object, so `KOS.achievements.lifetime().gold` (`js/core/achievements.js:151`) reads `0 / 10,000` on Sample and Session Log omits non-Focus awards.",
+   "evidence": "Verified `js/core/sample.js:33, 106-120` and `js/core/achievements.js:151`."
+  }
  },
  {
   "id": "AG-38",
@@ -6583,7 +6665,12 @@
   "invariants": [],
   "area": "achievements-governor",
   "batch": 4,
-  "areaStatus": "complete"
+  "areaStatus": "complete",
+  "carbon": {
+   "verdict": "CONFIRMED",
+   "note": "Confirmed P3: `drawTitles` `detail()` (`js/modules/achievementspage.js:459-461`) prints the locked title's required tier threshold (`x.need`, e.g. `'Shipped III · 13 projects'`) directly above `progressText(v)` (`achievements.js:108-114`), which prints progress toward the badge's *next* tier (`'0 / 1 projects'`), contradicting both the heading and the `x.p = 0` bar.",
+   "evidence": "Verified `js/modules/achievementspage.js:459-462`."
+  }
  },
  {
   "id": "AG-41",
@@ -6615,7 +6702,12 @@
   ],
   "area": "achievements-governor",
   "batch": 4,
-  "areaStatus": "complete"
+  "areaStatus": "complete",
+  "carbon": {
+   "verdict": "CONFIRMED",
+   "note": "Confirmed P3 (Invariant 1): `meaningfulSessions` (`js/modules/governor-ui.js:368-369`) does not exclude `KOS.sessions.undone(s)`, so undone habit/reminder ticks populate the Governor Seat's 5-row Milestone ledger as `'… · undone'` and push real milestones out.",
+   "evidence": "Reproduced in Node: ticked and undid `'Cadence probe'` -> `#/governor` Milestone ledger rendered `'Cadence probe … undone'` (`hasUndoneInMilestone: true`)."
+  }
  },
  {
   "id": "AG-42",
@@ -6642,7 +6734,49 @@
   ],
   "area": "achievements-governor",
   "batch": 4,
-  "areaStatus": "complete"
+  "areaStatus": "complete",
+  "carbon": {
+   "verdict": "CONFIRMED",
+   "note": "Confirmed P3: `.k-ach-plaque-t` (`css/views/achievements.css:194, 197`) spans `inset: 0` with symmetric `padding-inline: var(--ach-plaque-pad)` and `white-space: nowrap` on `.k-ach-plaque-lock`, while `.k-ach-plaque-glyph` (`:190`, `44 px`) sits absolutely at `inset-inline-start: var(--sp-18)`, overlapping centered lock text on narrow 2-column plaques at `ipadl` (1180 px).",
+   "evidence": "Verified `css/views/achievements.css:190-198`."
+  }
+ },
+ {
+  "id": "AG-34",
+  "severity": "P2",
+  "category": "a11y",
+  "title": "Titles: Equip and 'Take it off' rebuild the detail panel and drop keyboard focus to <body>",
+  "detail": "On #/achievements/titles, select an unlocked title (Bookworm, dense), focus its Equip button and press it: the title is set and announced, but paint() rebuilds the grid and the detail panel without the fromTap path, so the pressed button is gone and document.activeElement is <body> (mac and iphone, twice each; the same for 'Take it off'). A keyboard or switch user is thrown to the top of the page after every equip. Phase 1's achievements-governor#4 (d4a9b204) added focus handling for a plaque tap only. Same class as AG-22 (Edit seat, open Phase 3), but on the Wall.",
+  "rootCause": "js/modules/achievementspage.js:466-467 - the Equip onclick calls A().setTitle(...) then paint() with no argument; paint (:420-443) empties the grid and detail() (:444-446) empties the side panel, and only paint(true) restores focus.",
+  "evidence": "eval slot 3 dense, --size mac and iphone: {name:'Bookworm, unlocked', afterEquip:'BODY', title:'Bookworm', btnNow:'Take it off'}",
+  "fix": "After the Equip paint, focus the new [data-ui~='ach.title-equip'] button in the side panel (it is rebuilt with the same hook), e.g. paint(); var b = side.querySelector(\"[data-ui~='ach.title-equip']\"); if (b) b.focus();",
+  "effort": "S",
+  "devices": [
+   "mac",
+   "ipadl",
+   "ipad",
+   "iphone",
+   "split",
+   "slide"
+  ],
+  "accounts": [
+   "dense",
+   "sample"
+  ],
+  "phase1": "achievements-governor#4 (d4a9b204) - focus handled for the tap path only",
+  "regressionOf": null,
+  "invariants": [
+   "66"
+  ],
+  "area": "achievements-governor",
+  "batch": 4,
+  "areaStatus": "complete",
+  "carbon": {
+   "verdict": "REJECTED",
+   "note": "Rejected as duplicate of `AX-49` (upgraded to P2): `AG-34`'s entire scope (`Equip` / `'Take it off'` calling `paint()` with no focus restoration at `js/modules/achievementspage.js:466-467`, dropping `activeElement` to `BODY`) is identically covered by `AX-49` item (2) in the same `drawTitles` function.",
+   "evidence": "Verified `js/modules/achievementspage.js:465-468` matches `AX-49` item (2)."
+  },
+  "rejected": true
  },
  {
   "id": "SC-42",
@@ -6669,7 +6803,12 @@
   ],
   "area": "shop-cosmetics",
   "batch": 4,
-  "areaStatus": "complete"
+  "areaStatus": "complete",
+  "carbon": {
+   "verdict": "CONFIRMED",
+   "note": "Confirmed P2: in `shopSheet` (`js/modules/governor-ui.js:1317-1322`), unaffordable wares render `.k-gv-sheet-note` (`governor.css:678`, `margin: 0 auto 0 0`) plus three `.k-btn` pills (`Try on`, `Add to Goals`, `Pin as a goal`/`Unpin`) on one row; at `<= 700 px`, `css/components.css:747, 764` sets `flex: 1 1 0; min-inline-size: var(--hit-coarse)` (`44 px`), shrinking the buttons to 52–61 px so nowrap labels spill across adjacent pill borders on `iphone` and `slide`.",
+   "evidence": "Verified `js/modules/governor-ui.js:1317-1322`, `css/views/governor.css:678`, `css/components.css:747, 764`, and inspected `shots/shop-cosmetics/shop-sheet-gala-pinned-iphone-dense-foot.png`."
+  }
  },
  {
   "id": "SC-43",
@@ -6697,7 +6836,12 @@
   "invariants": [],
   "area": "shop-cosmetics",
   "batch": 4,
-  "areaStatus": "complete"
+  "areaStatus": "complete",
+  "carbon": {
+   "verdict": "CONFIRMED",
+   "note": "Confirmed P2: `css/views/governor.css:680-682` sets `.k-gv-shop-fig { display: none; }` at `<= 1080 px` while `SAMPLE` (`js/modules/governor-ui.js:1173, 1179`) omits `outfit`, so pressing `'Try on'` for an outfit (4,500–10,000 gold) on `ipad`, `split`, `slide`, or `iphone` shows only text (`'Winter · Outfits · 4,500'`) with no Kurenai preview anywhere.",
+   "evidence": "Verified `css/views/governor.css:680-683`, `js/modules/governor-ui.js:1173-1197`, and inspected `shots/shop-cosmetics/shop-tryon-outfit-ipad-dense.png`."
+  }
  },
  {
   "id": "SC-44",
@@ -6729,7 +6873,12 @@
   ],
   "area": "shop-cosmetics",
   "batch": 4,
-  "areaStatus": "complete"
+  "areaStatus": "complete",
+  "carbon": {
+   "verdict": "CONFIRMED",
+   "note": "Confirmed P2: both Shop `'Saving for'` progress bars (`js/modules/governor-ui.js:1161` Stage pin and `:1285` preview sheet) create `el('span', { class: 'k-bar', style: '--p: …' })` with zero children, whereas `css/components.css:213-214` paints the bar fill on `.k-bar > i` only, leaving both bars permanently empty at 0% fill (and missing `aria-hidden` / `role='img'`).",
+   "evidence": "Verified `js/modules/governor-ui.js:1161, 1285` and inspected `shots/shop-cosmetics/shop-sheet-gala-bar-mac-dense.png` (empty grey track at 8,526 / 10,000 gold = 85%)."
+  }
  },
  {
   "id": "SC-45",
@@ -6760,7 +6909,12 @@
   ],
   "area": "shop-cosmetics",
   "batch": 4,
-  "areaStatus": "complete"
+  "areaStatus": "complete",
+  "carbon": {
+   "verdict": "CONFIRMED",
+   "note": "Confirmed P3 (non-duplicate of `GO-35`): in `gov-gold` goals, `js/core/goals.js:981-982` ignores `g.target` whenever `params.item` is set even though `js/modules/goals.js:1003-1005` leaves the Target stepper editable; `:994` formats `<select>` options as `c.name + ' · ' + c.price + ' gold'` (ambiguous across duplicate names like `Sakura` / `First snow` / `Lantern` and ungrouped `10000 gold`); and `:224, 265` print ungrouped gold figures.",
+   "evidence": "Verified `js/core/goals.js:981-982` and `js/modules/goals.js:224, 265, 989-1005`."
+  }
  },
  {
   "id": "SC-46",
@@ -6791,7 +6945,12 @@
   ],
   "area": "shop-cosmetics",
   "batch": 4,
-  "areaStatus": "complete"
+  "areaStatus": "complete",
+  "carbon": {
+   "verdict": "CONFIRMED",
+   "note": "Confirmed P3: `KN` in `js/modules/governor-ui.js:1146, 1154-1157` hard-codes plural labels (`'1 seals'`, `'1 Shrine cards'`, `'1 frames'`), and the `+N more` overflow `<span>` exposes hidden kinds only via `title=`, which is inaccessible on touch (`hover: none`) and screen readers.",
+   "evidence": "Verified `js/modules/governor-ui.js:1146, 1154-1157` and inspected `shots/shop-cosmetics/shop-tryon-outfit-ipad-dense.png` (`'1 seals'`, `'1 Shrine cards'`, `'1 finishes'`, `'1 avatars'`, `'1 frames'`, `'+3 more'`)."
+  }
  },
  {
   "id": "SC-47",
@@ -6823,7 +6982,12 @@
   ],
   "area": "shop-cosmetics",
   "batch": 4,
-  "areaStatus": "complete"
+  "areaStatus": "complete",
+  "carbon": {
+   "verdict": "CONFIRMED",
+   "note": "Confirmed P3: `css/views/governor.css:288-289` scopes centered incomplete last rows to `.k-gv-ware-grid[data-kind='outfits']` only, leaving every other Shop department (`scenes`, `halls`, `finishes`, `banners`, `frames`, `themes`) left-aligned on the same page.",
+   "evidence": "Verified `css/views/governor.css:288-289`."
+  }
  },
  {
   "id": "SC-48",
@@ -6852,7 +7016,12 @@
   "invariants": [],
   "area": "shop-cosmetics",
   "batch": 4,
-  "areaStatus": "complete"
+  "areaStatus": "complete",
+  "carbon": {
+   "verdict": "CONFIRMED",
+   "note": "Confirmed P3: `js/modules/governor-ui.js:1163-1164, 1297-1299` pairs `'Add to Goals'` / `'View in Goals'` (`KOS.goals` record) right beside `'Pin as a goal'` / `'Unpin'` (`governor.shopPin` Stage pin), conflating two separate mechanisms under the word `'goal'`.",
+   "evidence": "Verified `js/modules/governor-ui.js:1163-1164, 1297-1299` and `shots/shop-cosmetics/shop-sheet-gala-bar-mac-dense.png`."
+  }
  },
  {
   "id": "SC-49",
@@ -6883,7 +7052,12 @@
   ],
   "area": "shop-cosmetics",
   "batch": 4,
-  "areaStatus": "complete"
+  "areaStatus": "complete",
+  "carbon": {
+   "verdict": "CONFIRMED",
+   "note": "Confirmed P3 (partial leftover of `SC-34`): `css/views/ink.css:31-32, 44-45` maps the 500-gold `exam` pen set's `accent` to `var(--red)` (within ~2.5 ΔE_ok of default `var(--crimson)` in Graphite) and leaves `ink` unmapped (`var(--text)` near-white), contradicting `js/core/governor.js:602` (`'Black pen, red pen and pencil'`).",
+   "evidence": "Verified `css/views/ink.css:31-32, 44-45`."
+  }
  },
  {
   "id": "SC-50",
@@ -6909,7 +7083,12 @@
   ],
   "area": "shop-cosmetics",
   "batch": 4,
-  "areaStatus": "complete"
+  "areaStatus": "complete",
+  "carbon": {
+   "verdict": "CONFIRMED",
+   "note": "Confirmed P3: clicking `'Upload a picture'` (`shop.upload`) on an owned `'Your own picture'` card calls `KOS.artSlot.open(area)` with no initial mode (`js/modules/governor-ui.js:1245-1248`), opening the drawer on its existing `Rotate` / `By condition` mode rather than `Your own`.",
+   "evidence": "Verified `js/modules/governor-ui.js:1245-1248`."
+  }
  },
  {
   "id": "SC-51",
@@ -6935,7 +7114,12 @@
   "invariants": [],
   "area": "shop-cosmetics",
   "batch": 4,
-  "areaStatus": "complete"
+  "areaStatus": "complete",
+  "carbon": {
+   "verdict": "CONFIRMED",
+   "note": "Confirmed P3: `shopSheet` (`js/modules/governor-ui.js:1272, 1278`) prints `'Shows: On the Assistant panel and the Stage'` (`WHERE.outfit`) and six lines later prints `'Shows on the Assistant panel.'` below the expression faces.",
+   "evidence": "Verified `js/modules/governor-ui.js:1272, 1278` and `shots/shop-cosmetics/shop-sheet-gala-bar-mac-dense.png`."
+  }
  },
  {
   "id": "SC-90",
@@ -6967,7 +7151,12 @@
   "copyPass": true,
   "area": "shop-cosmetics",
   "batch": 4,
-  "areaStatus": "complete"
+  "areaStatus": "complete",
+  "carbon": {
+   "verdict": "CONFIRMED",
+   "note": "Confirmed P3 (product policy call for the user): `RETIRED` in `js/core/repair-themes.js:29-45` lists the 27 November-retired themes and omits the 4 July-retired Build 3j themes (`theme-kin`, `theme-shinku`, `theme-aoi`, `theme-sumi`, 140 gold each at `e240dee0`), which remain in `governor.owned` on the real account with `KOS.repairThemes.due().length === 0`.",
+   "evidence": "Reproduced in Node: added `theme-kin`, `theme-shinku`, `theme-aoi`, `theme-sumi` to `governor.owned` -> `KOS.repairThemes.due().length === 0`."
+  }
  },
  {
   "id": "AX-46",
@@ -6999,7 +7188,12 @@
   ],
   "area": "a11y-hci",
   "batch": 4,
-  "areaStatus": "complete"
+  "areaStatus": "complete",
+  "carbon": {
+   "verdict": "CONFIRMED",
+   "note": "Confirmed P2 (WCAG 2.4.7): `.k-cx-branch` (`css/views/code.css:479`) and `.k-cx-later-units` (`:416`) declare `outline: var(--hairline) dashed var(--line)` at the same `(0,1,0)` specificity after `css/base.css:71`'s `:focus-visible` rule, completely suppressing the keyboard focus indicator on all 15 Deepening and Track `<button>` cards on `#/code`.",
+   "evidence": "Verified `css/views/code.css:416, 479` and inspected `shots/a11y-hci/code-branch-focus-mac-dense.png`."
+  }
  },
  {
   "id": "AX-47",
@@ -7031,7 +7225,12 @@
   ],
   "area": "a11y-hci",
   "batch": 4,
-  "areaStatus": "complete"
+  "areaStatus": "complete",
+  "carbon": {
+   "verdict": "CONFIRMED",
+   "note": "Confirmed P2 (WCAG 2.1.1 / 2.2.1): the toast Undo `<button>` (`js/core/ui.js:105`) renders with `tabindex='-1'` inside `#toast[aria-hidden='true']` (`index.html:144`), leaving touch-only VoiceOver users on iPhone/iPad with zero way to activate Undo while `ui.js:122-124` (`isMac()` matching `iPhone|iPad`) announces `'Command Z to undo.'` for a fixed 8 s window.",
+   "evidence": "Reproduced in Node: `KOS.ui.toast('Moved row', false, { label: 'Undo', run })` rendered `toastAriaHidden: 'true'`, `btnTabIndex: '-1'`, and announced `'Moved row · Control Z to undo.'`."
+  }
  },
  {
   "id": "AX-48",
@@ -7063,7 +7262,50 @@
   ],
   "area": "a11y-hci",
   "batch": 4,
-  "areaStatus": "complete"
+  "areaStatus": "complete",
+  "carbon": {
+   "verdict": "CONFIRMED",
+   "note": "Confirmed P2: partial in-page redraws across ~15 views (`calpage.js:657-662`, `reminderspage.js:52-62, 563`, `cardstats.js:166`, `home.js:713-716`, `goals.js:429`, `assignments.js:229`, `shrine.js:930`, `pacing.js:1653`, vault status rails, Notifications, Reports, Wishlist, Files, Storage, and `KOS.ui.tabs` in `js/core/ui.js:584-626`) replace the focused control without running `redraw.js:302-350`'s `capture()`/`restore()`, dropping `document.activeElement` to `BODY`. Owns same-control redraws (absorbing `CR-41`), while `CL-46`, `CR-46`, and `CO-45` remain separate instances for controls removed on click.",
+   "evidence": "Verified `js/core/ui.js:584-626`, `js/core/redraw.js:302-350`, `calpage.js:657-662`, `reminderspage.js:52-62`, and `cardstats.js:166`."
+  }
+ },
+ {
+  "id": "AX-49",
+  "severity": "P2",
+  "category": "a11y",
+  "title": "Wall › Titles: the All/Unlocked/Locked strip never changes its selection, Equip/Take it off drops focus to <body>, and the detail panel is a second live region read twice",
+  "detail": "#/achievements/titles (mac and ipad, dense). (1) Choose 'Locked': the grid shows the 14 locked titles but 'All' stays aria-selected=true and data-state=active; Unlocked/Locked never light (screenshot). (2) Enter on Equip or 'Take it off': paint() rebuilds the panel and focus lands on <body> (both sizes, twice). (3) The detail <aside> carries aria-live=polite, so every pick or equip re-reads the whole panel (name, set, what, requirement, buttons) on top of KOS.a11y.announce('Title set to …'); at ≤1080 px the Phase 1 change (d4a9b204) also moves focus into that same live aside, so it is read twice. Phase 1's scroll-into-view and reduced-motion handling are correct. Possibly overlaps the achievements-governor auditor's Titles notes.",
+  "rootCause": "js/modules/achievementspage.js:412-414 (the strip's onSelect sets f and calls paint() but the strip is built once and never re-marked); :465 (Equip → paint() with no focus target); :411 (aria-live on the panel, against invariant 66) with :440-441 (side.focus()).",
+  "evidence": "/Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/a11y-hci/titles-locked-filter-mac-dense.png; titles.mjs output (mac, ipad)",
+  "fix": "Rebuild or re-mark the strip in paint (aria-selected + data-state); after Equip refocus the new ach.title-equip button; drop aria-live from the aside (the announce already speaks the outcome).",
+  "effort": "S",
+  "devices": [
+   "mac",
+   "ipadl",
+   "ipad",
+   "iphone",
+   "split",
+   "slide"
+  ],
+  "accounts": [
+   "dense"
+  ],
+  "phase1": "d4a9b204 (achievements-governor#4)",
+  "regressionOf": null,
+  "invariants": [
+   "66",
+   "26"
+  ],
+  "area": "a11y-hci",
+  "batch": 4,
+  "areaStatus": "complete",
+  "carbon": {
+   "verdict": "RECLASSIFY",
+   "severity": "P2",
+   "note": "Upgraded P3 -> P2 (absorbing duplicate `AG-34`): in `drawTitles` (`js/modules/achievementspage.js:411-468`), (1) `KOS.ui.tabs` (`:412-414`) is built once outside `paint()`, so selecting `Unlocked` or `Locked` filters the grid while leaving `All` visually active and `aria-selected='true'`; (2) `Equip` / `'Take it off'` (`:466-467`) rebuilds `detail()` without refocusing `[data-ui~='ach.title-equip']`, dropping focus to `BODY` (`AG-34`); and (3) `side` carries `aria-live='polite'` (`:411`, violating Invariant 66) and double-speaks every selection/equip.",
+   "evidence": "Verified `js/modules/achievementspage.js:411-468` and inspected `shots/a11y-hci/titles-locked-filter-mac-dense.png` (`Locked` grid active while `All` pill stays lit)."
+  },
+  "auditSeverity": "P3"
  },
  {
   "id": "AX-90",
@@ -7094,38 +7336,12 @@
   "copyPass": true,
   "area": "a11y-hci",
   "batch": 4,
-  "areaStatus": "complete"
- },
- {
-  "id": "AX-49",
-  "severity": "P3",
-  "category": "a11y",
-  "title": "Wall › Titles: the All/Unlocked/Locked strip never changes its selection, Equip/Take it off drops focus to <body>, and the detail panel is a second live region read twice",
-  "detail": "#/achievements/titles (mac and ipad, dense). (1) Choose 'Locked': the grid shows the 14 locked titles but 'All' stays aria-selected=true and data-state=active; Unlocked/Locked never light (screenshot). (2) Enter on Equip or 'Take it off': paint() rebuilds the panel and focus lands on <body> (both sizes, twice). (3) The detail <aside> carries aria-live=polite, so every pick or equip re-reads the whole panel (name, set, what, requirement, buttons) on top of KOS.a11y.announce('Title set to …'); at ≤1080 px the Phase 1 change (d4a9b204) also moves focus into that same live aside, so it is read twice. Phase 1's scroll-into-view and reduced-motion handling are correct. Possibly overlaps the achievements-governor auditor's Titles notes.",
-  "rootCause": "js/modules/achievementspage.js:412-414 (the strip's onSelect sets f and calls paint() but the strip is built once and never re-marked); :465 (Equip → paint() with no focus target); :411 (aria-live on the panel, against invariant 66) with :440-441 (side.focus()).",
-  "evidence": "/Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/a11y-hci/titles-locked-filter-mac-dense.png; titles.mjs output (mac, ipad)",
-  "fix": "Rebuild or re-mark the strip in paint (aria-selected + data-state); after Equip refocus the new ach.title-equip button; drop aria-live from the aside (the announce already speaks the outcome).",
-  "effort": "S",
-  "devices": [
-   "mac",
-   "ipadl",
-   "ipad",
-   "iphone",
-   "split",
-   "slide"
-  ],
-  "accounts": [
-   "dense"
-  ],
-  "phase1": "d4a9b204 (achievements-governor#4)",
-  "regressionOf": null,
-  "invariants": [
-   "66",
-   "26"
-  ],
-  "area": "a11y-hci",
-  "batch": 4,
-  "areaStatus": "complete"
+  "areaStatus": "complete",
+  "carbon": {
+   "verdict": "CONFIRMED",
+   "note": "Confirmed P2 (Invariant 69): `js/modules/money.js:654` (`money.tx-tick`) and `:579` (`money.tx-select-all`) render bare `18x18` `input.k-box` checkboxes (`css/components.css:517`, `--box: 18px`) with no 44 px coarse / 32 px fine hit-target padding inside clickable `money.tx-row` (`:691`, `if (e.target === box) return; open();`), so tapping 8–12 px off-centre on touch opens the transaction editor instead of selecting.",
+   "evidence": "Verified `js/modules/money.js:579, 654, 691` and `css/components.css:517`."
+  }
  },
  {
   "id": "AX-50",
@@ -7155,7 +7371,12 @@
   ],
   "area": "a11y-hci",
   "batch": 4,
-  "areaStatus": "complete"
+  "areaStatus": "complete",
+  "carbon": {
+   "verdict": "CONFIRMED",
+   "note": "Confirmed P3 (Invariant 66): `toastUndoNewest()` (`js/core/ui.js:128-133`) and the toast button `onclick` (`:105-106`) invoke `action.run()` without calling `KOS.a11y.announce(...)`, leaving ~20 of 35 Undo callbacks completely silent to screen-reader users when `⌘Z`/`Ctrl+Z` or `Undo` is pressed.",
+   "evidence": "Reproduced in Node: clicking `.k-toast-act` on an Undo toast produced `saidOnUndo: []`."
+  }
  },
  {
   "id": "CARBON-1-1",
@@ -7578,6 +7799,42 @@
   "areaStatus": "complete"
  },
  {
+  "id": "CARBON-4-1",
+  "severity": "P2",
+  "category": "a11y",
+  "title": "Topic Exam Questions: T8's synchronous onLog redraw fires before keepNow(), collapsing the mark scheme, trapping focus on a hidden button (or BODY), wiping Shuffle, and leaving Log self-mark re-enabled to double-log/double-pay",
+  "detail": "Commit `fe819c69` (`T8`, inside `0c93408a..98fb4205`) removed `KOS.rerender()` from `Exams › Questions` (`examquestions.js:121-139`) so logging updates in place, yet simultaneously added `onLog: KOS.view.redrawIfStill()` to every Topic page's `Exam questions` tab (`js/modules/topic.js:800`). In `KOS.quiz.mountExam` (`js/engines/quiz-extra.js:514-518`), `opts.onLog(...)` is called SYNCHRONOUSLY on line 514 BEFORE `keepNow()` on line 515 writes `logged[n.i]` and un-flushed `marksBy` to `KOS.sessions.run`. Consequently, clicking `'Log self-mark'` on any Topic `Exam questions` page immediately tears down and remounts `mountExam` from the stale run record (and `store.save()` triggers no second redraw): (1) the open mark scheme, model answer, and `+ Log mistake` pill collapse immediately (`[data-ui='quiz.ms'].hidden === true`); (2) `redraw.js:346` restores focus onto the remounted `[data-ui='quiz.log']` button while it is `[hidden]` (`activeElement` stuck on an invisible hidden element on Q1, or dropped to `BODY` on later/shuffled questions); (3) `[data-ui='quiz.logged']` stays blank (`''`), visit tally omits the logged question, and reopening `'Reveal mark scheme'` leaves `'Log self-mark'` enabled (`disabled === false`), so clicking it again logs a duplicate `exam` session and pays XP + gold a second time; (4) if `Shuffle` was active, `keepNow()` does not persist `shuffled`/`order`, resetting Shuffle to off and jumping to a different question.",
+  "rootCause": "js/modules/topic.js:800 (`onLog: KOS.view.redrawIfStill()`); js/engines/quiz-extra.js:124-135, 514-518 (`opts.onLog` called synchronously before `keepNow()`, and `keepNow` omits `shuffled`/`order`); js/core/redraw.js:344-346 (`restore` focuses `[hidden]` elements)",
+  "evidence": "Reproduced twice in Node/JSDOM on `#/ref/maths/8.3` and `#/ref/compsci/4.1.1.1` (Exam questions tab): (1) revealed mark scheme, ticked point 0 (and also tested 0-mark log after 600 ms), focused and clicked `[data-ui='quiz.log']`, waited 600–700 ms -> `rerenders: 1`, `msHidden: true`, `liveLogged: ''`, `activeIsHiddenLogBtn: true` (`focusAfter: 'BODY'` on Q2/shuffled), and reopening Reveal showed `newLogBtnDisabled: false` (clicking it logged `sessionsCountAfter2: 2, goldEarned: 4`); (2) with `Shuffle` pressed (`shufBefore: 'true'`), clicking `Log self-mark` reset `shufAfter: 'false'` and switched questions (`sameQuestionShown: false`).",
+  "fix": "Drop the full-view `KOS.view.redrawIfStill()` from `js/modules/topic.js:800` (updating any topic band/header chip in place as `examquestions.js:121-139` does), move `keepNow()` above `opts.onLog` in `js/engines/quiz-extra.js:514-515` (and persist `shuffled`/`order` in `keepNow()`), and guard `js/core/redraw.js:344-346` against focusing `t.hidden || t.disabled || t.closest('[hidden]')`.",
+  "effort": "S",
+  "devices": [
+   "mac",
+   "ipadl",
+   "ipad",
+   "iphone",
+   "split",
+   "slide"
+  ],
+  "accounts": [
+   "dense",
+   "sample",
+   "empty",
+   "copy"
+  ],
+  "phase1": "T8 (fe819c69, in 0c93408a..98fb4205)",
+  "regressionOf": null,
+  "invariants": [
+   "1",
+   "5",
+   "166",
+   "167"
+  ],
+  "area": "carbon-4",
+  "batch": 4,
+  "areaStatus": "complete"
+ },
+ {
   "id": "CARBON-4-pre-1",
   "severity": "P1",
   "category": "bug",
@@ -7613,50 +7870,14 @@
   "areaStatus": "complete"
  },
  {
-  "id": "CARBON-4-pre-4",
-  "severity": "P1",
-  "category": "data",
-  "title": "Writing Desk 'Restore this version' Undo fails across rerenders (leaving stale text that overwrites the undo), clobbers post-restore typing, and drops focus to body",
-  "detail": "In `#/creatives/write/<id>`, clicking 'Restore this version' (`[data-ui~='cr.version-restore']`) has three defects: (1) If any `KOS.rerender()` runs before Undo is pressed — e.g. clicking `'▶ Start a sprint'` right above Versions (`crwrite.js:196`) — the original `area` disconnects and the new render loads a separate `doc` object; pressing Undo (or Cmd/Ctrl+Z) saves the detached `doc` to IndexedDB without redrawing, leaving the restored old text and extra version on screen, and typing one character or leaving the page flushes the live `doc` over IndexedDB, permanently destroying the undone draft; (2) When `area` is still connected, typing new text after restoring and then clicking Undo unconditionally overwrites `area.value` and `doc.text` with `prev` without snapshotting the newly typed text; (3) Clicking 'Restore this version' rebuilds the list via `box.innerHTML = ''`, destroying the focused button and dropping `document.activeElement` to `BODY`.",
-  "rootCause": "js/modules/crwrite.js:204,214-225 — (1) Line 223 (`if (area.isConnected) { ... } else save(doc);`) mutates the stale closure's `doc` and never reloads/updates the live desk or calls `KOS.rerender()` when `!area.isConnected`; (2) Lines 221 and 223 assign `doc.text = prev; area.value = prev;` without checking `area.value !== targetText` to keep post-restore edits as a version; (3) `paint()` (`:204`) wipes `box.innerHTML` without restoring focus to `area`.",
-  "evidence": "Node/JSDOM repro (twice): (Pass 1) Seeded `doc:test1` (`'Current draft text with six words'`, `v1: 'Old v1'`), focused and clicked `cr.version-restore` -> `document.activeElement.tagName === 'BODY'`; clicked `cr.sprint-start`, then clicked toast `Undo` -> live `cr.paper.value` stayed `'Old v1'` and `cr.versions` kept `2` items; (Pass 2) Restored `v1`, typed `'Old v1 plus brand new sentence typed after restore'`, clicked `Undo` -> `paper.value` reverted to `'Original six word draft text here'` and `versions` lost the new sentence (`false`).",
-  "fix": "In `js/modules/crwrite.js:214-225`, move focus to `area` after `paint()`; in the Undo callback, read the latest `doc` via `load(id, ...)` when `!area.isConnected`, preserve any intermediate edits (`curText !== targetText`) by pushing a version before restoring `prev`, save to IndexedDB, and call `KOS.rerender()` in the `save` callback when `!area.isConnected`.",
-  "effort": "S",
-  "devices": [
-   "mac",
-   "ipadl",
-   "ipad",
-   "iphone",
-   "split",
-   "slide"
-  ],
-  "accounts": [
-   "dense",
-   "sample",
-   "empty",
-   "copy"
-  ],
-  "phase1": "1D creatives#10 (fc3711e2)",
-  "regressionOf": null,
-  "invariants": [
-   "66",
-   "154",
-   "156",
-   "166"
-  ],
-  "area": "carbon-4-pre",
-  "batch": 4,
-  "areaStatus": "complete"
- },
- {
   "id": "CARBON-4-pre-7",
   "severity": "P1",
   "category": "bug",
   "title": "Buying the target Shop item leaves 'Save gold for <item>' (gov-gold) stuck incomplete or Missed at the post-purchase gold balance",
-  "detail": "When a user creates a `'Save gold for <item>'` goal (`type: 'gov-gold'`, `params: { item: '<id>' }`), earns enough gold, and buys the item in `#/governor/shop` before `KOS.goals.compute()` runs, spending the gold drops `governor.gold` below `item.price`. Because `gov-gold` measures only current unspent gold and ignores item ownership, the goal remains `'active'` at e.g. `20 / 180 gold` (`11%`) for an item the user already bought and owns — and transitions to `'failed'` (Missed) once any deadline passes. Even if `compute()` ran at peak gold before purchase (marking `_status: 'completed'`), buying the item drops the completed goal's displayed progress and bar back to `20 / 180 gold` (`11%`).",
-  "rootCause": "js/core/goals.js:977-983 — `gov-gold`'s `measure` reads `(store.state.governor && store.state.governor.gold) || 0` against `it.price` without checking `KOS.governor.owns(it.id)` (unlike `KOS.governor.pinned()` in `js/core/governor.js:1037`, which checks `!owns(g.shopPin)`).",
+  "detail": "When a user creates a `'Save gold for <item>'` goal (`type: 'gov-gold'`, `params: { item: '<id>' }`), earns enough gold, and buys the item in `#/governor/shop` before `KOS.goals.compute()` runs, spending the gold drops `governor.gold` below `item.price`. Because `gov-gold` measures only current unspent gold and ignores item ownership, the goal remains `'active'` at e.g. `20 / 180 gold` (`11%`) for an item the user already bought and owns — and transitions to `'failed'` (Missed) once any deadline passes. Even if `compute()` ran at peak gold before purchase (marking `_status: 'completed'`), buying the item drops the completed goal's displayed progress and bar back to `20 / 180 gold` (`11%`). Wider reach (Report 4, §2.C.1): once the deadline passes, `g.status === 'failed'` makes `goalFacts` in `js/core/report.js:772-774` record the already-bought item's goal in the period Report's `out.missed` (`state: 'missed'`), and the goal detail page (`js/modules/goals.js:289`) still offers 'Open Shop' as its primary action.",
+  "rootCause": "js/core/goals.js:977-983 — `gov-gold`'s `measure` reads `(store.state.governor && store.state.governor.gold) || 0` against `it.price` without checking `KOS.governor.owns(it.id)` (unlike `KOS.governor.pinned()` in `js/core/governor.js:1037`, which checks `!owns(g.shopPin)`). Also `js/core/report.js:772-774` (`goalFacts` counts it missed) and `js/modules/goals.js:289` ('Open Shop' offered for an owned item).",
   "evidence": "Node/JSDOM repro (twice): created `gov-gold` goal for shop item `price = 180` with `deadline: '2020-01-01'`, set `governor.gold = 200`, bought the item via `KOS.governor.buy(item.id)` (`buyRes.ok === true`, `KOS.governor.owns(item.id) === true`, remaining gold `20`), then ran `KOS.goals.compute` -> `_status: 'failed'`, `_current: 20`, `_target: 180`, `_pct: 11`.",
-  "fix": "In `js/core/goals.js:979-983`, check ownership first: `var price = it && it.price ? it.price : g.target; var owned = !!(it && KOS.governor && KOS.governor.owns && KOS.governor.owns(it.id)); cb({ current: owned ? Math.max(gold, price) : gold, target: price, unit: 'gold', meta: it ? (owned ? it.name + ' · owned' : it.name) : '' });`.",
+  "fix": "In `js/core/goals.js:979-983`, check ownership first: `var price = it && it.price ? it.price : g.target; var owned = !!(it && KOS.governor && KOS.governor.owns && KOS.governor.owns(it.id)); cb({ current: owned ? Math.max(gold, price) : gold, target: price, unit: 'gold', meta: it ? (owned ? it.name + ' · owned' : it.name) : '' });`. Hide 'Open Shop' on the goal detail page when the item is owned (`js/modules/goals.js:289`); with the measure fixed, Goals, Reports (`goalFacts`) and completed-goal bars all read owned as met.",
   "effort": "S",
   "devices": [
    "mac",
@@ -7751,6 +7972,42 @@
   "areaStatus": "complete"
  },
  {
+  "id": "CARBON-4-pre-4",
+  "severity": "P2",
+  "category": "data",
+  "title": "Writing Desk 'Restore this version' Undo fails across rerenders (leaving stale text that overwrites the undo), clobbers post-restore typing, and drops focus to body",
+  "detail": "In `#/creatives/write/<id>`, clicking 'Restore this version' (`[data-ui~='cr.version-restore']`) has three defects: (1) If any `KOS.rerender()` runs before Undo is pressed — e.g. clicking `'▶ Start a sprint'` right above Versions (`crwrite.js:196`) — the original `area` disconnects and the new render loads a separate `doc` object; pressing Undo (or Cmd/Ctrl+Z) saves the detached `doc` to IndexedDB without redrawing, leaving the restored old text and extra version on screen, and typing one character or leaving the page flushes the live `doc` over IndexedDB, permanently destroying the undone draft; (2) When `area` is still connected, typing new text after restoring and then clicking Undo unconditionally overwrites `area.value` and `doc.text` with `prev` without snapshotting the newly typed text; (3) Clicking 'Restore this version' rebuilds the list via `box.innerHTML = ''`, destroying the focused button and dropping `document.activeElement` to `BODY`.",
+  "rootCause": "js/modules/crwrite.js:204,214-225 — (1) Line 223 (`if (area.isConnected) { ... } else save(doc);`) mutates the stale closure's `doc` and never reloads/updates the live desk or calls `KOS.rerender()` when `!area.isConnected`; (2) Lines 221 and 223 assign `doc.text = prev; area.value = prev;` without checking `area.value !== targetText` to keep post-restore edits as a version; (3) `paint()` (`:204`) wipes `box.innerHTML` without restoring focus to `area`.",
+  "evidence": "Node/JSDOM repro (twice): (Pass 1) Seeded `doc:test1` (`'Current draft text with six words'`, `v1: 'Old v1'`), focused and clicked `cr.version-restore` -> `document.activeElement.tagName === 'BODY'`; clicked `cr.sprint-start`, then clicked toast `Undo` -> live `cr.paper.value` stayed `'Old v1'` and `cr.versions` kept `2` items; (Pass 2) Restored `v1`, typed `'Old v1 plus brand new sentence typed after restore'`, clicked `Undo` -> `paper.value` reverted to `'Original six word draft text here'` and `versions` lost the new sentence (`false`).",
+  "fix": "In `js/modules/crwrite.js:214-225`, move focus to `area` after `paint()`; in the Undo callback, read the latest `doc` via `load(id, ...)` when `!area.isConnected`, preserve any intermediate edits (`curText !== targetText`) by pushing a version before restoring `prev`, save to IndexedDB, and call `KOS.rerender()` in the `save` callback when `!area.isConnected`.",
+  "effort": "S",
+  "devices": [
+   "mac",
+   "ipadl",
+   "ipad",
+   "iphone",
+   "split",
+   "slide"
+  ],
+  "accounts": [
+   "dense",
+   "sample",
+   "empty",
+   "copy"
+  ],
+  "phase1": "1D creatives#10 (fc3711e2)",
+  "regressionOf": null,
+  "invariants": [
+   "66",
+   "154",
+   "156",
+   "166"
+  ],
+  "area": "carbon-4-pre",
+  "batch": 4,
+  "areaStatus": "complete"
+ },
+ {
   "id": "CARBON-4-pre-5",
   "severity": "P2",
   "category": "bug",
@@ -7825,7 +8082,7 @@
   "detail": "Phase 1's toast queue has two HCI/accessibility defects: (1) `#toast` sets `pointer-events: none` and only `.k-toast-i[data-state~='action']` restores `pointer-events: auto`, so plain and error (`bad: true`) toasts never receive `pointerenter`/`pointerleave` and vanish on timer even while hovered (`shell#3`); even on action toasts, `pointerenter` never clears `row.timer` (`row.until` is computed and never read) and there is no `focusin`/`focusout` pause (`a11y-hci#4`); (2) The document `keydown` handler for `⌘Z` / `Ctrl+Z` has no open-dialog guard and no Ink-canvas check, and calls `stopImmediatePropagation()`, so pressing `⌘Z` inside an open `aria-modal='true'` dialog (e.g. a danger confirmation or modal editor) or on an active Ink pad while an 8-second Undo toast is still visible executes the background toast's Undo instead of respecting the modal focus trap or undoing the ink stroke.",
   "rootCause": "css/components.css:437,454 (`#toast { pointer-events: none }` vs `.k-toast-i[data-state~='action'] { pointer-events: auto }`) and js/core/ui.js:94-109,135-140 (`toastArm` sets unused `row.until` without pausing on `pointerenter`/`focusin`; `keydown` listener at `:135-140` checks only `typing` and ignores `dialogStack.length` and active `[data-ui~='ink.toolbar']` surfaces).",
   "evidence": "Node/JSDOM repro (twice): (1) `KOS.ui.toast('Plain error message', true)` produced `.k-toast-i[data-state='bad']` with no `action` token, inheriting `pointer-events: none` from `#toast` (`css/components.css:437`); (2) Triggered a background Undo toast, opened `KOS.ui.confirm({ title: 'Danger modal', danger: true })` (`aria-modal='true'`, `activeElement: Cancel`), dispatched `Meta+z` on `Cancel` -> background toast's `Undo` fired (`toastUndid: true`) behind the modal.",
-  "fix": "Set `pointer-events: auto` on `.k-toast-i` in `css/components.css:441`; in `js/core/ui.js:94-109`, clear `row.timer` and store remaining `row.rem = Math.max(1500, row.until - Date.now())` on `pointerenter`/`focusin`, re-arming `row.rem` on `pointerleave`/`focusout`; in `js/core/ui.js:135-140`, return early when `dialogStack.length > 0` (unless the toast was raised while that dialog was already open) or when an Ink surface (`document.querySelector(\"[data-ui~='ink.toolbar']\")`) owns undo.",
+  "fix": "Touch-safe revision (Report 4, §2.C.2): (1) in `css/components.css:454` keep `#toast { pointer-events: none; }` and `.k-toast-i[data-state~='action'] { pointer-events: auto; }`, and add `@media (hover: hover) { .k-toast-i { pointer-events: auto; } }`, so hover-capable pointers (mac, iPad trackpad) pause plain and error toasts while coarse touch screens (`hover: none`) stay pass-through on non-action pills — setting `pointer-events: auto` unconditionally would block taps on list rows under plain toasts on phones; (2) in `js/core/ui.js:96-109` track `row.focus` via `focusin`/`focusout` alongside `row.hover` (`var held = row.hover || row.focus;`) so keyboard/VoiceOver focus on a focusable action toast (AX-47) holds the timer the same way; (3) in `js/core/ui.js:103-140` stamp `dialogDepth: dialogStack.length` on each row when created and skip `toastUndoNewest()` on ⌘Z/Ctrl+Z whenever `dialogStack.length > row.dialogDepth` or an Ink toolbar (`[data-ui~='ink.toolbar']`) is active on screen.",
   "effort": "S",
   "devices": [
    "mac",

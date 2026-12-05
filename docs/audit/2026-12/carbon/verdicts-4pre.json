@@ -106,7 +106,7 @@
   "verdict": "NEW",
   "finding": {
    "id": "CARBON-4-pre-4",
-   "severity": "P1",
+   "severity": "P2",
    "category": "data",
    "title": "Writing Desk 'Restore this version' Undo fails across rerenders (leaving stale text that overwrites the undo), clobbers post-restore typing, and drops focus to body",
    "detail": "In `#/creatives/write/<id>`, clicking 'Restore this version' (`[data-ui~='cr.version-restore']`) has three defects: (1) If any `KOS.rerender()` runs before Undo is pressed — e.g. clicking `'▶ Start a sprint'` right above Versions (`crwrite.js:196`) — the original `area` disconnects and the new render loads a separate `doc` object; pressing Undo (or Cmd/Ctrl+Z) saves the detached `doc` to IndexedDB without redrawing, leaving the restored old text and extra version on screen, and typing one character or leaving the page flushes the live `doc` over IndexedDB, permanently destroying the undone draft; (2) When `area` is still connected, typing new text after restoring and then clicking Undo unconditionally overwrites `area.value` and `doc.text` with `prev` without snapshotting the newly typed text; (3) Clicking 'Restore this version' rebuilds the list via `box.innerHTML = ''`, destroying the focused button and dropping `document.activeElement` to `BODY`.",
@@ -136,7 +136,8 @@
     "156",
     "166"
    ]
-  }
+  },
+  "note": "Severity lowered P1 -> P2 by Carbon's Report 4 (§2.A.4): the pre-restore draft is always kept as a version (crwrite.js:218), so item (1) never destroys work for good; item (2)'s overwrite is bounded to typing inside the 8-second Undo window. CR-41 (Keep this version's focus drop) folds into item (3)."
  },
  "CARBON-4-pre-5": {
   "verdict": "NEW",
@@ -212,10 +213,10 @@
    "severity": "P1",
    "category": "bug",
    "title": "Buying the target Shop item leaves 'Save gold for <item>' (gov-gold) stuck incomplete or Missed at the post-purchase gold balance",
-   "detail": "When a user creates a `'Save gold for <item>'` goal (`type: 'gov-gold'`, `params: { item: '<id>' }`), earns enough gold, and buys the item in `#/governor/shop` before `KOS.goals.compute()` runs, spending the gold drops `governor.gold` below `item.price`. Because `gov-gold` measures only current unspent gold and ignores item ownership, the goal remains `'active'` at e.g. `20 / 180 gold` (`11%`) for an item the user already bought and owns — and transitions to `'failed'` (Missed) once any deadline passes. Even if `compute()` ran at peak gold before purchase (marking `_status: 'completed'`), buying the item drops the completed goal's displayed progress and bar back to `20 / 180 gold` (`11%`).",
-   "rootCause": "js/core/goals.js:977-983 — `gov-gold`'s `measure` reads `(store.state.governor && store.state.governor.gold) || 0` against `it.price` without checking `KOS.governor.owns(it.id)` (unlike `KOS.governor.pinned()` in `js/core/governor.js:1037`, which checks `!owns(g.shopPin)`).",
+   "detail": "When a user creates a `'Save gold for <item>'` goal (`type: 'gov-gold'`, `params: { item: '<id>' }`), earns enough gold, and buys the item in `#/governor/shop` before `KOS.goals.compute()` runs, spending the gold drops `governor.gold` below `item.price`. Because `gov-gold` measures only current unspent gold and ignores item ownership, the goal remains `'active'` at e.g. `20 / 180 gold` (`11%`) for an item the user already bought and owns — and transitions to `'failed'` (Missed) once any deadline passes. Even if `compute()` ran at peak gold before purchase (marking `_status: 'completed'`), buying the item drops the completed goal's displayed progress and bar back to `20 / 180 gold` (`11%`). Wider reach (Report 4, §2.C.1): once the deadline passes, `g.status === 'failed'` makes `goalFacts` in `js/core/report.js:772-774` record the already-bought item's goal in the period Report's `out.missed` (`state: 'missed'`), and the goal detail page (`js/modules/goals.js:289`) still offers 'Open Shop' as its primary action.",
+   "rootCause": "js/core/goals.js:977-983 — `gov-gold`'s `measure` reads `(store.state.governor && store.state.governor.gold) || 0` against `it.price` without checking `KOS.governor.owns(it.id)` (unlike `KOS.governor.pinned()` in `js/core/governor.js:1037`, which checks `!owns(g.shopPin)`). Also `js/core/report.js:772-774` (`goalFacts` counts it missed) and `js/modules/goals.js:289` ('Open Shop' offered for an owned item).",
    "evidence": "Node/JSDOM repro (twice): created `gov-gold` goal for shop item `price = 180` with `deadline: '2020-01-01'`, set `governor.gold = 200`, bought the item via `KOS.governor.buy(item.id)` (`buyRes.ok === true`, `KOS.governor.owns(item.id) === true`, remaining gold `20`), then ran `KOS.goals.compute` -> `_status: 'failed'`, `_current: 20`, `_target: 180`, `_pct: 11`.",
-   "fix": "In `js/core/goals.js:979-983`, check ownership first: `var price = it && it.price ? it.price : g.target; var owned = !!(it && KOS.governor && KOS.governor.owns && KOS.governor.owns(it.id)); cb({ current: owned ? Math.max(gold, price) : gold, target: price, unit: 'gold', meta: it ? (owned ? it.name + ' · owned' : it.name) : '' });`.",
+   "fix": "In `js/core/goals.js:979-983`, check ownership first: `var price = it && it.price ? it.price : g.target; var owned = !!(it && KOS.governor && KOS.governor.owns && KOS.governor.owns(it.id)); cb({ current: owned ? Math.max(gold, price) : gold, target: price, unit: 'gold', meta: it ? (owned ? it.name + ' · owned' : it.name) : '' });`. Hide 'Open Shop' on the goal detail page when the item is owned (`js/modules/goals.js:289`); with the measure fixed, Goals, Reports (`goalFacts`) and completed-goal bars all read owned as met.",
    "effort": "S",
    "devices": [
     "mac",
@@ -249,7 +250,7 @@
    "detail": "Phase 1's toast queue has two HCI/accessibility defects: (1) `#toast` sets `pointer-events: none` and only `.k-toast-i[data-state~='action']` restores `pointer-events: auto`, so plain and error (`bad: true`) toasts never receive `pointerenter`/`pointerleave` and vanish on timer even while hovered (`shell#3`); even on action toasts, `pointerenter` never clears `row.timer` (`row.until` is computed and never read) and there is no `focusin`/`focusout` pause (`a11y-hci#4`); (2) The document `keydown` handler for `⌘Z` / `Ctrl+Z` has no open-dialog guard and no Ink-canvas check, and calls `stopImmediatePropagation()`, so pressing `⌘Z` inside an open `aria-modal='true'` dialog (e.g. a danger confirmation or modal editor) or on an active Ink pad while an 8-second Undo toast is still visible executes the background toast's Undo instead of respecting the modal focus trap or undoing the ink stroke.",
    "rootCause": "css/components.css:437,454 (`#toast { pointer-events: none }` vs `.k-toast-i[data-state~='action'] { pointer-events: auto }`) and js/core/ui.js:94-109,135-140 (`toastArm` sets unused `row.until` without pausing on `pointerenter`/`focusin`; `keydown` listener at `:135-140` checks only `typing` and ignores `dialogStack.length` and active `[data-ui~='ink.toolbar']` surfaces).",
    "evidence": "Node/JSDOM repro (twice): (1) `KOS.ui.toast('Plain error message', true)` produced `.k-toast-i[data-state='bad']` with no `action` token, inheriting `pointer-events: none` from `#toast` (`css/components.css:437`); (2) Triggered a background Undo toast, opened `KOS.ui.confirm({ title: 'Danger modal', danger: true })` (`aria-modal='true'`, `activeElement: Cancel`), dispatched `Meta+z` on `Cancel` -> background toast's `Undo` fired (`toastUndid: true`) behind the modal.",
-   "fix": "Set `pointer-events: auto` on `.k-toast-i` in `css/components.css:441`; in `js/core/ui.js:94-109`, clear `row.timer` and store remaining `row.rem = Math.max(1500, row.until - Date.now())` on `pointerenter`/`focusin`, re-arming `row.rem` on `pointerleave`/`focusout`; in `js/core/ui.js:135-140`, return early when `dialogStack.length > 0` (unless the toast was raised while that dialog was already open) or when an Ink surface (`document.querySelector(\"[data-ui~='ink.toolbar']\")`) owns undo.",
+   "fix": "Touch-safe revision (Report 4, §2.C.2): (1) in `css/components.css:454` keep `#toast { pointer-events: none; }` and `.k-toast-i[data-state~='action'] { pointer-events: auto; }`, and add `@media (hover: hover) { .k-toast-i { pointer-events: auto; } }`, so hover-capable pointers (mac, iPad trackpad) pause plain and error toasts while coarse touch screens (`hover: none`) stay pass-through on non-action pills — setting `pointer-events: auto` unconditionally would block taps on list rows under plain toasts on phones; (2) in `js/core/ui.js:96-109` track `row.focus` via `focusin`/`focusout` alongside `row.hover` (`var held = row.hover || row.focus;`) so keyboard/VoiceOver focus on a focusable action toast (AX-47) holds the timer the same way; (3) in `js/core/ui.js:103-140` stamp `dialogDepth: dialogStack.length` on each row when created and skip `toastUndoNewest()` on ⌘Z/Ctrl+Z whenever `dialogStack.length > row.dialogDepth` or an Ink toolbar (`[data-ui~='ink.toolbar']`) is active on screen.",
    "effort": "S",
    "devices": [
     "mac",
@@ -272,6 +273,7 @@
     "66",
     "166"
    ]
-  }
+  },
+  "note": "Fix revised by Carbon's Report 4 (§2.C.2): action rows already hold on hover (row.hover / row.wait, 1,500 ms after pointerleave); only plain and error rows fail to, because of pointer-events."
  }
 }
