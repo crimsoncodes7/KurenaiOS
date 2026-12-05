@@ -16,7 +16,7 @@ the service-worker version). Git holds the rest.
   `kos_reports` migration `20261012000001` is applied; so is `kos_money`
   (`20261019000001`, 19 October 2026), live since the Money and Goals release.
 - Latest release: sw `kos-qol-8` (5 December 2026, Neon's
-  `neon/moved-cards-cleanup-1` merged into main; immutable IMMUTABLE_URL),
+  `neon/moved-cards-cleanup-1` merged into main; immutable https://c348bd41.kurenai-os.pages.dev),
   the last before the repo freezes for the December mocks. CM-33 (Neon,
   user-authorised, Carbon APPROVE `bf2c8c61`): the 250 Maths flashcards
   that moved to exam questions are pruned from the decks with their
