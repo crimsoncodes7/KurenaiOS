@@ -10,6 +10,9 @@
      E · Zero flashcard SRS key shift across all 69 Maths topics vs 98fb4205
          & zero null-bloat entries in js/data/lazy-index.js
      F · migrate(), idempotent moveCards(), & lazy content-maths boot parity
+     G · CARBON-4-1: Log self-mark on a Topic's Exam questions tab keeps the
+         mark scheme open, disables Log self-mark, keeps Shuffle and never
+         focuses a hidden control, even through a later redraw
 
    Run: node tools/smoke204.test.js */
 "use strict";
@@ -272,6 +275,72 @@ step("F · migrate(), idempotent moveCards(), & lazy content-maths boot parity",
     assert(c11 && /<table\b/.test(lazyApp.KOS.content.rich(c11.ctx)), "lazy maths:9.5:c11 ctx table renders");
   } finally {
     if (lazyApp && lazyApp.window) lazyApp.window.close();
+  }
+});
+
+/* ---------------- G · CARBON-4-1 (Carbon's Report 4) ---------------- */
+step("G · CARBON-4-1: Log self-mark on a Topic Exam questions tab stays put", async () => {
+  const W = app.window, S = K.store.state;
+  const q = (sel) => doc.querySelector("#main " + sel);
+  const hiddenish = (n) => !!n && (n.hidden || !!n.closest("[hidden]"));
+  K.show("ref", { subject: "maths", ref: "8.3", tab: "exam" });
+  await app.settle();
+  let redraws = 0;
+  const realRerender = K.rerender;
+  K.rerender = function () { redraws++; return realRerender.apply(this, arguments); };
+  try {
+    const shuf = [...doc.querySelectorAll("#main [data-ui~='quiz.chip']")].find((b) => b.textContent === "Shuffle");
+    assert(shuf, "Shuffle pill drawn");
+    shuf.click();
+    eq(shuf.getAttribute("aria-pressed"), "true", "Shuffle on");
+    const prompt0 = q("[data-ui~='quiz.exam']").textContent;
+    q("[data-ui~='quiz.reveal']").click();
+    const ms = q("[data-ui~='quiz.ms']"), log = q("[data-ui~='quiz.log']");
+    assert(ms && !ms.hidden && log && !log.hidden, "mark scheme and Log self-mark shown");
+    const exams0 = S.sessions.filter((e) => e.type === "exam").length;
+    log.focus();
+    log.click();
+    await new Promise((r) => setTimeout(r, 700));
+    await app.settle();
+    eq(redraws, 0, "logging does not redraw the topic page");
+    assert(ms.isConnected && !ms.hidden, "the mark scheme stays open");
+    assert(log.isConnected && log.disabled, "Log self-mark is switched off once logged");
+    assert(/^Logged \d+\/\d+$/.test(q("[data-ui~='quiz.logged']").textContent), "the card says what was logged");
+    eq(shuf.getAttribute("aria-pressed"), "true", "Shuffle stays on");
+    eq(q("[data-ui~='quiz.exam']").textContent.slice(0, 80), prompt0.slice(0, 80), "the same question stays on screen");
+    eq(S.sessions.filter((e) => e.type === "exam").length, exams0 + 1, "one exam session logged");
+    const insp = q("[data-ui~='topic.insp-exam'] strong");
+    assert(insp && insp.textContent === String(exams0 + 1), "the inspector's count moves in place: " + (insp && insp.textContent));
+    assert(!hiddenish(doc.activeElement), "focus is not on a hidden control");
+
+    /* a later redraw (a sync, another tab) remounts from what was kept */
+    doc.activeElement && doc.activeElement.blur && doc.activeElement.blur();
+    q("[data-ui~='quiz.log']").removeAttribute("disabled");
+    q("[data-ui~='quiz.log']").focus();
+    realRerender.call(K);
+    await app.settle();
+    assert(!hiddenish(doc.activeElement), "a redraw never focuses the hidden Log self-mark");
+    const shuf2 = [...doc.querySelectorAll("#main [data-ui~='quiz.chip']")].find((b) => b.textContent === "Shuffle");
+    eq(shuf2.getAttribute("aria-pressed"), "true", "Shuffle survives a redraw");
+    eq(q("[data-ui~='quiz.exam']").textContent.slice(0, 80), prompt0.slice(0, 80), "the same question after a redraw");
+    assert(/^Logged /.test(q("[data-ui~='quiz.logged']").textContent), "logged survives a redraw");
+    q("[data-ui~='quiz.reveal']").click();
+    assert(q("[data-ui~='quiz.log']").disabled, "Log self-mark stays off after a redraw: no second log");
+
+    /* an unlogged question: its Log self-mark is drawn hidden again by a
+       redraw, so focus must not be handed back to it (redraw.js) */
+    q("[data-ui~='quiz.next']").click();
+    q("[data-ui~='quiz.reveal']").click();
+    const log2 = q("[data-ui~='quiz.log']");
+    assert(log2 && !log2.hidden && !log2.disabled, "the next question's Log self-mark is live");
+    log2.focus();
+    eq(doc.activeElement, log2, "Log self-mark focused");
+    realRerender.call(K);
+    await app.settle();
+    assert(q("[data-ui~='quiz.log']").hidden, "the remounted Log self-mark is hidden");
+    assert(!hiddenish(doc.activeElement), "a redraw never focuses a hidden control: " + (doc.activeElement && doc.activeElement.getAttribute("data-ui")));
+  } finally {
+    K.rerender = realRerender;
   }
 });
 

@@ -103,6 +103,7 @@
       order = norm.map(function (n) { return n.i; });
       if (shuffled) shuffle(order);
       at = 0;
+      keepNow();
       render();
     }, { "aria-pressed": "false" });
     chips.appendChild(shuffleBtn);
@@ -126,12 +127,17 @@
       if (!rec || rec.kind !== "exam" || rec.n !== norm.length) return;
       if (FILTERS.some(function (f) { return f[0] === rec.filter; })) filter = rec.filter;
       at = Math.max(0, rec.at || 0);
+      /* CARBON-4-1: a shuffled order is kept with the question you were on */
+      if (rec.shuffled && Array.isArray(rec.order) && rec.order.length === norm.length &&
+          rec.order.slice().sort(function (a, b) { return a - b; }).every(function (v, i) { return v === i; })) {
+        shuffled = true; order = rec.order.slice(); shuffleBtn.setAttribute("aria-pressed", "true");
+      }
       drafts = rec.drafts && typeof rec.drafts === "object" ? rec.drafts : {};
       if (rec.logDay === KOS.srs.todayISO()) { logged = rec.logged || {}; marksBy = rec.marks || {}; }
     })();
     function keepNow() {
       if (RUN) RR.put(RUN, { kind: "exam", ttl: 3, n: norm.length, filter: filter, at: at, drafts: drafts,
-        logDay: KOS.srs.todayISO(), logged: logged, marks: marksBy });
+        shuffled: shuffled, order: shuffled ? order : null, logDay: KOS.srs.todayISO(), logged: logged, marks: marksBy });
     }
     var keepSoon = KOS.ui.debounce ? KOS.ui.debounce(keepNow, 500) : keepNow;
 
@@ -511,11 +517,13 @@
           var fresh = examHistory(qk, n);
           hist.replaceWith(fresh); hist = fresh;
         }
-        if (typeof opts.onLog === "function") opts.onLog({ got: got, max: n.total, key: qk });
+        /* CARBON-4-1: kept and drawn as logged BEFORE the page hears of it,
+           so a listener that redraws remounts the logged question */
         keepNow();
         updateTally();
         done.textContent = "Logged " + got + "/" + n.total;
         logBtn.disabled = true;
+        if (typeof opts.onLog === "function") opts.onLog({ got: got, max: n.total, key: qk });
         KOS.ui.toast("Logged " + got + "/" + n.total + " — be a harsh marker, future-you benefits.");
       } });
       card.appendChild(el("div", { class: "k-qz-foot k-qz-exam-foot", "data-ui": "quiz.exam-foot" }, [sum, done, revealBtn, logBtn]));
