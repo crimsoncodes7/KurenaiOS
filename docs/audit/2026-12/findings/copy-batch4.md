@@ -77,3 +77,30 @@ links are per-device row ids; both purchased items' links point at nothing).
   watch link, so nothing to lose today.
 - **CL-46, CL-47, CL-48:** focus, phone layout and Sample-only; not data
   dependent (CL-47 needs a watch link, which the copy has none of).
+
+## Creatives on the real account
+
+What the copy holds: `state.creatives` v-stamped with 2 lessons opened
+(an Art lesson on 19 Nov, pages 0-1 read; a Writing lesson on 15 Nov, page
+0) and nothing else — 0 works (Practice Log), 0 projects, 0 `paid`, 0
+`firsts`. `kurenai-os-creatives` holds 0 records (`files` store), so 0
+Writing Desk drafts, 0 versions and 0 sketches. The ledger has 0 Creatives
+entries (session kinds: media 241, focus 129, due-review 48, todo 37, code
+35, exam 17, flashcards 10, quiz 7, correction 5, mind 3, tracker 1), so
+pay against evidence is 0 = 0 (invariant 154). No new finding.
+
+- Creatives home, Practice Log, Writing Desk and Portfolio open at mac and
+  iphone with an h1, no horizontal overflow and no exception; the last
+  three show their empty states.
+
+### Existing findings and Carbon leads, measured on the copy
+
+- **CARBON-4-pre-4** (Writing Desk Restore/Undo across a redraw):
+  measured on the copy: 0 drafts and 0 versions — no impact yet.
+- **CARBON-4-pre-5** (the 'Check to do' pill over a completed 'Not
+  yet'): measured on the copy: 0 Practice Log rows, so 0 mislabelled.
+- **CR-42** (two identical 'New draft' buttons on an empty Desk): it
+  bites — the user's Desk is empty and shows both (2 buttons).
+- **CR-40, CR-41, CR-43, CR-44, CR-45, CR-46, CR-47:** need a work, a
+  draft, a project, a sketch or a check; the copy has none — no impact
+  yet.
