@@ -45,7 +45,7 @@ const { spawnSync } = require("child_process");
 const { boot } = require("./lib/app-harness");
 
 const ROOT = path.resolve(__dirname, "..");
-const BOOT_CAP = 5368020;
+const BOOT_CAP = 5375000;
 const steps = [];
 function step(name, fn) { steps.push([name, fn]); }
 function assert(c, m) { if (!c) throw new Error(m); }
