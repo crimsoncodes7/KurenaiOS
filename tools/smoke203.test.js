@@ -264,17 +264,44 @@ step("G · Zero SRS key shift vs ca3f878c, boot cap <= 5.15 MB & run_smoke disco
       Object.keys(topics).forEach((k) => {
         const t = topics[k];
         out[k] = {
-          fcKeys: (t.flashcards || []).map((c) => c[2] != null ? c[2] : null),
+          fcPairs: (t.flashcards || []).map((c, i) => [c[0], c[1], c[2] != null ? c[2] : null, i]),
           quizOi: (t.quiz || []).map((x) => x.oi != null ? x.oi : null),
           examLen: (t.exam || []).length
         };
       });
       return out;
     };
+    const baseFilesFor = {
+      "js/data/content/bank-maths-stats.js": ["maths-stats-s1.js", "maths-stats-s2.js", "maths-stats-s3.js", "maths-stats-s4.js", "maths-stats-s5.js"],
+      "js/data/content/bank-maths-pure-c.js": ["maths-pure-p7.js", "maths-pure-p8.js", "maths-pure-p9.js", "maths-pure-p10.js"]
+    };
+    const oldBaseLens = (f) => {
+      const lens = {};
+      for (const bf of (baseFilesFor[f] || [])) {
+        let code = "";
+        try { code = execFileSync("git", ["show", "ca3f878c:js/data/content/" + bf], { cwd: ROOT, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }); } catch (e) { continue; }
+        const s = extractShape(code);
+        Object.keys(s).forEach((k) => { lens[k] = s[k].fcPairs.length; });
+      }
+      return lens;
+    };
     for (const f of edited) {
       const oldCode = execFileSync("git", ["show", "ca3f878c:" + f], { cwd: ROOT, encoding: "utf8" });
       const newCode = fs.readFileSync(path.join(ROOT, f), "utf8");
-      eq(extractShape(newCode), extractShape(oldCode), "zero SRS key shift in " + f);
+      const oldS = extractShape(oldCode), newS = extractShape(newCode), baseLens = oldBaseLens(f);
+      eq(Object.keys(newS), Object.keys(oldS), "same topics in " + f);
+      for (const k of Object.keys(oldS)) {
+        eq(newS[k].quizOi, oldS[k].quizOi, "zero quiz oi shift in " + f + " " + k);
+        eq(newS[k].examLen, oldS[k].examLen, "same examLen in " + f + " " + k);
+        const offset = baseLens[k] || 0;
+        const byText = new Map(oldS[k].fcPairs.map(([q, a, exp, i]) => [q + "\0" + a, exp != null ? exp : offset + i]));
+        for (const [q, a, exp, i] of newS[k].fcPairs) {
+          const newKey = exp != null ? exp : offset + i;
+          if (byText.has(q + "\0" + a)) {
+            eq(newKey, byText.get(q + "\0" + a), "zero SRS key shift on surviving card in " + f + " " + k);
+          }
+        }
+      }
     }
   }
 });

@@ -103,12 +103,12 @@ C["maths:10.1"] = {
     ] }
   ],
   flashcards: [
-    ["$\\overrightarrow{AB}$ in terms of position vectors?", "$\\mathbf{b} - \\mathbf{a}$ (end minus start)."],
-    ["When are two vectors parallel?", "One is a scalar multiple of the other."],
-    ["$A$, $B$, $C$ collinear — test?", "$\\overrightarrow{AB} = \\lambda\\overrightarrow{AC}$."],
-    ["$QS : SR = 3 : 2$: $\\overrightarrow{QS} =$?", "$\\frac35\\overrightarrow{QR}$."],
-    ["Trapezium test with vectors?", "One pair of opposite sides parallel (scalar multiple), not equal in length."],
-    ["How do you show a vector when handwriting?", "Underline it."]
+    ["$\\overrightarrow{AB}$ in terms of position vectors?", "$\\mathbf{b} - \\mathbf{a}$ (end minus start).", 0],
+    ["When are two vectors parallel?", "One is a scalar multiple of the other.", 1],
+    ["$A$, $B$, $C$ collinear — test?", "$\\overrightarrow{AB} = \\lambda\\overrightarrow{AC}$.", 2],
+    ["$QS : SR = 3 : 2$: $\\overrightarrow{QS} =$?", "$\\frac35\\overrightarrow{QR}$.", 3],
+    ["Trapezium test with vectors?", "One pair of opposite sides parallel (scalar multiple), not equal in length.", 4],
+    ["How do you show a vector when handwriting?", "Underline it.", 5]
   ],
   quiz: [
     { q: "$\\mathbf{a} = 2\\mathbf{i} - \\mathbf{j}$, $\\mathbf{b} = -\\mathbf{i} + 4\\mathbf{j}$: $\\overrightarrow{AB} =$", opts: ["$-3\\mathbf{i} + 5\\mathbf{j}$", "$3\\mathbf{i} - 5\\mathbf{j}$", "$\\mathbf{i} + 3\\mathbf{j}$", "$-2\\mathbf{i} - 4\\mathbf{j}$"], ans: 0, why: "$\\mathbf{b} - \\mathbf{a}$." },
@@ -336,10 +336,10 @@ C["maths:10.3"] = {
     ] }
   ],
   flashcards: [
-    ["What does the triangle law of vector addition say?", "Nose to tail: $\\mathbf{a} + \\mathbf{b}$ runs from the start of $\\mathbf{a}$ to the tip of $\\mathbf{b}$."],
-    ["Midpoint $M$ of $AB$: $\\overrightarrow{OM}$?", "$\\frac12(\\mathbf{a} + \\mathbf{b})$."],
-    ["Point $P$ on $AB$ with $AP : PB = m : n$?", "$\\overrightarrow{OP} = \\mathbf{a} + \\frac{m}{m+n}(\\mathbf{b} - \\mathbf{a})$."],
-    ["Unknown point on a line through $C$ in direction $\\overrightarrow{CM}$?", "$\\overrightarrow{OC} + \\lambda\\overrightarrow{CM}$."],
+    ["What does the triangle law of vector addition say?", "Nose to tail: $\\mathbf{a} + \\mathbf{b}$ runs from the start of $\\mathbf{a}$ to the tip of $\\mathbf{b}$.", 0],
+    ["Midpoint $M$ of $AB$: $\\overrightarrow{OM}$?", "$\\frac12(\\mathbf{a} + \\mathbf{b})$.", 1],
+    ["Point $P$ on $AB$ with $AP : PB = m : n$?", "$\\overrightarrow{OP} = \\mathbf{a} + \\frac{m}{m+n}(\\mathbf{b} - \\mathbf{a})$.", 2],
+    ["Unknown point on a line through $C$ in direction $\\overrightarrow{CM}$?", "$\\overrightarrow{OC} + \\lambda\\overrightarrow{CM}$.", 3]
   ],
   quiz: [
     { q: "$M$ is the midpoint of $AB$. $\\overrightarrow{OM} =$", opts: ["$\\frac12(\\mathbf{a} + \\mathbf{b})$", "$\\mathbf{a} + \\mathbf{b}$", "$\\frac12(\\mathbf{b} - \\mathbf{a})$", "$\\mathbf{a} - \\mathbf{b}$"], ans: 0, why: "$\\mathbf{a} + \\frac12(\\mathbf{b} - \\mathbf{a})$." },
@@ -410,9 +410,9 @@ C["maths:10.4"] = {
     ] }
   ],
   flashcards: [
-    ["Distance between $(x_1, y_1, z_1)$ and $(x_2, y_2, z_2)$?", "$\\sqrt{(x_1 - x_2)^2 + (y_1 - y_2)^2 + (z_1 - z_2)^2}$."],
+    ["Distance between $(x_1, y_1, z_1)$ and $(x_2, y_2, z_2)$?", "$\\sqrt{(x_1 - x_2)^2 + (y_1 - y_2)^2 + (z_1 - z_2)^2}$.", 0],
     ["$|\\overrightarrow{AC}| = 4$ with $\\overrightarrow{AC} = (a - 2)\\mathbf{i} + 2\\mathbf{j} + 2\\mathbf{k}$?", "$(a - 2)^2 + 8 = 16 \\Rightarrow a = 2 \\pm 2\\sqrt2$.", 2],
-    ["$P$ on $AB$ with $|AP| = 2|BP|$: parameter equation?", "$|t| = 2|t - 1|$: $t = 2$ or $t = \\frac23$.", 3],
+    ["$P$ on $AB$ with $|AP| = 2|BP|$: parameter equation?", "$|t| = 2|t - 1|$: $t = 2$ or $t = \\frac23$.", 3]
   ],
   quiz: [
     { q: "Distance from $(1, 2, 3)$ to $(3, 0, 6)$:", opts: ["$\\sqrt{17}$", "$\\sqrt{7}$", "17", "$\\sqrt{29}$"], ans: 0, why: "$4 + 4 + 9$." },

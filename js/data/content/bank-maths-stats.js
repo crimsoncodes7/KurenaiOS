@@ -286,7 +286,6 @@ X("maths:S3.1", {
   ],
   flashcards: [
     ["$P(A) = 0.25$, $P(C) = 0.4$, $A$ and $C$ independent: $P(A \\cap C)$?", "$0.1$.", 16],
-    ["Test: 60 students, 24 in Art, 30 in Music, 12 in both. Independent?", "$P(A)P(M) = 0.4 \\times 0.5 = 0.2 = \\tfrac{12}{60}$ — yes.", 18],
     ["60 students: 24 in Art, 30 in Music and 15 in both. Are Art and Music independent?", "$\\tfrac{15}{60} = 0.25 \\ne 0.2$ — not independent.", 19],
     ["Suppliers A (40%, 3% faulty), B (35%, 5%), C (25%, 2%). $P(\\text{faulty})$?", "$0.012 + 0.0175 + 0.005 = 0.0345$.", 20],
     ["Suppliers A (40%, 3% faulty), B (35%, 5%), C (25%, 2%). Why are 'faulty' and 'from A' not independent?", "$P(\\text{faulty}|A) = 0.03 \\ne P(\\text{faulty}) = 0.0345$.", 21],
@@ -338,9 +337,7 @@ X("maths:S3.2", {
   ],
   flashcards: [
     ["Two-way table: 120 employees, 60 work from home; 30 of those are full-time. $P(\\text{FT}|\\text{home})$?", "$\\tfrac{30}{60} = 0.5$.", 13],
-    ["120 employees, 60 work from home, 30 of those full-time (FT). If $P(\\text{FT}) = \\tfrac23$ overall, are FT and working from home independent?", "No: $P(\\text{FT} \\mid \\text{home}) = \\tfrac{30}{60} = 0.5$, which differs from $P(\\text{FT}) = \\tfrac23$, so working from home changes the chance.", 14],
     ["Bag A: 3 yellow, 5 blue; bag B: 4 yellow, 2 blue; one bead from each. $P(\\text{both yellow})$?", "$\\tfrac38 \\times \\tfrac46 = \\tfrac14$.", 15],
-    ["Bag A: 3 yellow, 5 blue; bag B: 4 yellow, 2 blue; one bead from each. $P(\\text{both yellow} \\mid \\text{same colour})$?", "$P(BB) = \\tfrac58 \\times \\tfrac26 = \\tfrac{5}{24}$; $\\dfrac{6/24}{6/24 + 5/24} = \\tfrac{6}{11}$.", 16],
     ["$P(A|B')$ in terms of Venn regions?", "$\\dfrac{P(A \\cap B')}{1 - P(B)}$.", 17],
     ["'Given that exactly one of $A$, $B$ occurs, find the probability it was $A$.'", "$\\dfrac{P(A \\cap B')}{P(A \\cap B') + P(A' \\cap B)}$.", 19],
     ["Tree diagram: second-branch probabilities are…", "Conditional on the first branch — they change when sampling without replacement.", 20]
@@ -388,10 +385,8 @@ X("maths:S3.3", {
     { callout: { t: "tip", h: "Explain / comment marks", body: "Give a specific reason tied to the context, not a generic 'it might be biased'. \"The probability of a sale might not be constant because customers late in the day are less likely to buy\" scores; \"it is only a model\" does not." } }
   ],
   flashcards: [
-    ["Bag A: 2 red, 3 green; bag B: 4 red, 1 green. One ball moved A→B, then one drawn from B. $P(\\text{green drawn})$?", "$\\tfrac35 \\times \\tfrac26 + \\tfrac25 \\times \\tfrac16 = \\tfrac{8}{30} = \\tfrac{4}{15}$."],
-    ["Bag A: 2 red, 3 green; bag B: 4 red, 1 green. One ball moved A→B, then one drawn from B and it is green. $P(\\text{the moved ball was green})$?", "$\\dfrac{6/30}{8/30} = \\tfrac34$."],
+    ["Bag A: 2 red, 3 green; bag B: 4 red, 1 green. One ball moved A→B, then one drawn from B and it is green. $P(\\text{the moved ball was green})$?", "$\\dfrac{6/30}{8/30} = \\tfrac34$.", 11],
     ["Why might it be unrealistic to model free throws as independent with a constant probability $p$?", "A player may gain confidence after a success (not independent) or tire (probability changes).", 13],
-    ["A spinner lands on $x$ with probability $\\tfrac x{10}$, $x = 1, 2, 3, 4$. Given $X = x$, a coin with $P(\\text{head}) = \\tfrac{k}{x}$ is tossed. Find $P(\\text{head})$ in terms of $k$.", "$\\sum \\tfrac{x}{10}\\cdot\\tfrac{k}{x} = \\tfrac{4k}{10} = 0.4k$.", 14],
     ["How do you bound $P(A|B)$ when a Venn region $x$ is unknown?", "Write it as a function of $x$ and substitute the extreme allowed values of $x$.", 17]
   ],
   quiz: [
@@ -440,12 +435,9 @@ X("maths:S4.1", {
   ],
   flashcards: [
     ["$P(X = x) = 0.1x$ for $x = 1, 2, 3, 4$. $P(X_1 + X_2 = 5)$ for two independent spins?", "$2(0.1 \\times 0.4 + 0.2 \\times 0.3) = 0.2$.", 17],
-    ["$P(X = x) = \\log_{10}\\dfrac{x + 1}{x}$, $x = 1, \\dots, 9$. Why is this a valid distribution?", "Sum telescopes: $\\log_{10}\\tfrac21 + \\dots + \\log_{10}\\tfrac{10}{9} = \\log_{10} 10 = 1$.", 18],
-    ["$P(X = x) = \\log_{10}\\dfrac{x + 1}{x}$, $x = 1, \\dots, 9$. $P(X > 4)$?", "$\\log_{10}\\tfrac{10}{5} = \\log_{10} 2 = 0.301$.", 19],
     ["Discrete uniform on $\\{1, \\dots, 5\\}$: $P(X = 2)$?", "$0.2$.", 20],
     ["Spin until the first 4, $P(4) = 0.3$. $P(N = 3)$?", "$0.7^2 \\times 0.3 = 0.147$.", 22],
-    ["Spin until the first 4, $P(4) = 0.3$. $P(N \\le 3)$?", "$1 - 0.7^3 = 0.657$.", 23],
-    ["Two biased spinners, $R$ and $G$; $X = mR + nG$ — how do you find $m$, $n$ from a given distribution of $X$?", "Match the smallest and largest values of $X$ to $m \\cdot \\min R + n \\cdot \\min G$ etc.", 24]
+    ["Spin until the first 4, $P(4) = 0.3$. $P(N \\le 3)$?", "$1 - 0.7^3 = 0.657$.", 23]
   ],
   quiz: [
     { q: "$P(X = x) = \\dfrac{k}{x}$ for $x = 1, 2, 4$: $k =$", opts: ["$\\tfrac47$", "$\\tfrac17$", "$\\tfrac74$", "1"], ans: 0, why: "$k(1 + \\tfrac12 + \\tfrac14) = 1$." },
@@ -490,12 +482,6 @@ X("maths:S4.2", {
     { callout: { t: "formula", h: "Common z-values (4 d.p.)", body: "$P(Z < z)$: 0.90 → 1.2816, 0.95 → 1.6449, 0.975 → 1.9600, 0.99 → 2.3263, 0.995 → 2.5758; 0.85 → 1.0364; 0.40 → −0.2533; 0.10 → −1.2816." } }
   ],
   flashcards: [
-    ["Battery life $\\sim N(18, 4^2)$ hours. $P(L > 16)$?", "$P(Z > -0.5) = 0.6915$."],
-    ["Battery life $\\sim N(18, 4^2)$ hours. A torch needs two such batteries both working. $P(\\text{works for 16 h})$?", "$0.6915^2 = 0.478$."],
-    ["$P(X < a) = 0.1$ for $N(200, \\sigma^2)$ with $a = 196$: find $\\sigma$.", "$\\dfrac{196 - 200}{\\sigma} = -1.2816 \\Rightarrow \\sigma = 3.12$."],
-    ["Heights: $P(H < 160) = 0.4$ and $P(H > 170) = 0.15$. Find $\\mu$ and $\\sigma$.", "$160 = \\mu - 0.2533\\sigma$ and $170 = \\mu + 1.0364\\sigma$; subtracting, $1.2897\\sigma = 10 \\Rightarrow \\sigma = 7.75$, $\\mu = 162.0$."],
-    ["Female heights $N(162, 6.5^2)$: 90th percentile?", "$162 + 1.2816 \\times 6.5 = 170.3$ cm.", 19],
-    ["For $H \\sim N(162, 6.5^2)$, find $P(H > 170 \\mid H > 165)$.", "$\\dfrac{P(Z > 1.231)}{P(Z > 0.4615)} = \\dfrac{0.1092}{0.3222} = 0.339$.", 20],
     ["Expected number out of 500 rods with $P(\\text{reject}) = 0.1$?", "50.", 23],
     ["Continuity correction for $P(65 \\le X \\le 70)$?", "$P(64.5 < Y < 70.5)$.", "maths:S4.3:13"]
   ],
@@ -604,7 +590,6 @@ X("maths:S5.1", {
   ],
   flashcards: [
     ["What is the actual significance level of a test?", "The probability, under H₀, of the test statistic lying in the critical region.", 18],
-    ["$r = -0.915$, $n = 8$, 5% one-tailed: conclusion?", "Critical value $-0.6215$; $-0.915 < -0.6215$ so reject H₀ — evidence of negative correlation.", 21],
     ["How should a conclusion be worded?", "'Reject H₀ (or not); there is (insufficient) evidence at the 5% level that … in context'.", 23],
     ["Why is 'H₀: the coin is fair' not acceptable?", "Hypotheses must be about a parameter: H₀: $p = 0.5$.", 24]
   ],
@@ -643,13 +628,7 @@ X("maths:S5.2", {
     { callout: { t: "tip", h: "Working that scores", body: "Write the distribution under H₀ ($X \\sim B(40, 0.25)$), the probability statements with their values ($P(X \\le 4) = 0.0160$, $P(X \\le 5) = 0.0433$), the critical region as inequalities ($X \\le 4$ or $X \\ge 17$), and the actual level ($0.0160 + 0.0116 = 0.0276$)." } }
   ],
   flashcards: [
-    ["Hypotheses for 'a dentist claims fewer than 10% of patients are late'?", "H₀: $p = 0.1$, H₁: $p < 0.1$."],
-    ["$X \\sim B(20, 0.1)$, two-tailed 5%: lower critical region?", "None — $P(X = 0) = 0.1216 > 0.025$."],
-    ["$X \\sim B(20, 0.1)$, two-tailed 5%: upper critical region?", "$P(X \\ge 6) = 0.0113 \\le 0.025$ (but $P(X \\ge 5) = 0.0432$): $X \\ge 6$."],
-    ["Actual significance level of the two-tailed 5% test of $H_0: p = 0.1$ with $X \\sim B(20, 0.1)$?", "$0.0113$ (1.13%)."],
-    ["$X \\sim B(40, 0.25)$, two-tailed 5%: critical region?", "$X \\le 4$ ($0.0160$) or $X \\ge 17$ ($0.0116$); actual level 2.76%."],
-    ["$B(30, 0.15)$, observed 8, H₁: $p > 0.15$: p-value?", "$P(X \\ge 8) = 1 - 0.9302 = 0.0698 > 0.05$ — do not reject."],
-    ["$B(200, 0.015)$, two-tailed 5%: critical region?", "Lower: none ($P(0) = 0.0487$); upper $X \\ge 8$ ($0.0113$; $P(X \\ge 7) = 0.0324 > 0.025$)."],
+    ["Hypotheses for 'a dentist claims fewer than 10% of patients are late'?", "H₀: $p = 0.1$, H₁: $p < 0.1$.", 11],
     ["Why must the tail probability be ≤ the tail level, not 'closest to'?", "Edexcel's convention: the critical region cannot have probability greater than the significance level.", 19]
   ],
   quiz: [
@@ -699,9 +678,6 @@ X("maths:S5.3", {
     { callout: { t: "formula", h: "Critical values of z", body: "One-tailed 5%: 1.6449; 1%: 2.3263. Two-tailed 5%: ±1.9600; 1%: ±2.5758; 10%: ±1.6449." } }
   ],
   flashcards: [
-    ["Doctor's consultation time $N(10, 3^2)$ min; sample of 20 has mean 11.5. Test statistic?", "$z = \\dfrac{11.5 - 10}{3/\\sqrt{20}} = 2.24$.", 11],
-    ["Consultation times are $N(10, 3^2)$; a sample of 20 gives $z = 2.24$. What does a one-tailed test for an increase conclude at 5%?", "$2.24 > 1.6449$ (p-value 0.0127) — reject H₀; evidence the mean time has increased.", 12],
-    ["Heights $N(177, 7.4^2)$; sample of 52 from region B has mean 175.2; two-tailed 5%?", "$z = \\dfrac{-1.8}{7.4/\\sqrt{52}} = -1.75$; $|z| < 1.96$ — do not reject H₀.", 14],
     ["Effect of increasing $n$ on the test?", "Smaller standard error, so the same difference in means gives a larger $|z|$ — more likely to be significant.", 16],
     ["What assumption about $\\sigma$ is made?", "The population standard deviation is known and unchanged under H₁.", 17]
   ],

@@ -5,9 +5,11 @@ Moved out of `CLAUDE.md` on 17 November 2026 (W8, AP-20). The gate is
 holds in full. Add a new suite to this list and to the count and loop in
 `CLAUDE.md`.
 
-Gate: 185 / 185 suites (`""`, 2–156, 160–164 and 180–203).
+Gate: 186 / 186 suites (`""`, 2–156, 160–164 and 180–204).
 
 What the suites hold, newest first, as recorded at each release:
+
+204 is the CM-33 Moved-Cards Cleanup suite (`neon/moved-cards-cleanup-1`, user-authorised): combined boot JS stays at or below the `98fb4205` baseline (`5,391,737` B, under `5.15 MB`) with `gen_moved_cards.mjs --check`, `gen_lazy_index.mjs --check`, and `run_smoke` discovery green; zero generic `"M1 A correct method"` / `"A1 The correct answer"` Maths exam auto-stubs remain and no non-Maths subject uses `KOS_MOVED_CARDS`; all 28 curated `qk: "c<i>"` keepers in lazy `js/data/content/maths-moved-exam.js` carry `moved`, explicit per-mark `M1`/`A1`/`B1` criteria summing to `marks`, `"**Answer:**"`, clean double-escaped LaTeX, `maths:9.5:c11` table in `ctx` rendered via `rich()`, `maths:2.4:c14` with both $(x, y)$ pairs, and `maths:S5.2:c17` preserved; broken/redundant stubs (`4.2:c10`, `9.4:c15`, `2.3:c13`, `S4.1:c24`, `5.7:c13`) pruned; zero flashcard SRS key shifts across all 69 Maths topics vs `98fb4205` with zero `null` bloat in `lazy-index.js`; and `migrate()`, idempotent `moveCards()`, and lazy `content-maths` boot parity.
 
 203 is the Mock Content Fixes & Quiz/Exam UI suite (`neon/mock-content-fixes-1`, user-authorised): CM-32 (`maths:S5.2` $B(200, 0.015)$ two-tailed 5% critical region $X \ge 8$ and Edexcel 2025 P3 Q3 part 2 $P(X \ge 7) = 0.0324 > 0.025$), CM-34 (`maths:4.2`, `4.5`, `9.2` MCQ options, `ans`, `oi: 7`, and `why`), CC-35 (`compsci:4.3.6.1` Dijkstra weighted/non-negative + BFS for unweighted alignment with AQA 2022 P1 Q04.1), CC-30 (all 17 F201 6/9-mark worked exam items carry 4-entry OCR `levels` and `quiz-extra` renders level bands, mark chips, and evidence-only indicative ticks), CM-29 (Markdown tables and lists in exam `ctx` rendered via `KOS.content.rich()` inside `<div>` in `quiz-extra`, `exampaperview`, and `examdeep`), CARBON-3-1 (Topic Quiz `afterLog` redraw preserves the graded final question with `"See your score →"`, summary `<details><summary>` `Enter` and History view ignore quiz hotkeys), zero SRS key shifts vs `ca3f878c`, boot cap `<= 5.15 MB`, and `run_smoke` discovery.
 

@@ -18,11 +18,7 @@ X("maths:7.1", {
     { callout: { t: "warn", body: "Writing $\\lim_{h \\to 0}$ only on the last line loses the A1. The limit notation must appear from the definition onwards, and the final line must say \"$= 2x$ as $h \\to 0$\" — not \"$= 2x + h$\"." }}
   ],
   flashcards: [
-    ["Prove from first principles that $\\dfrac{d}{dx}(x^3) = 3x^2$.", "$\\dfrac{(x+h)^3 - x^3}{h} = 3x^2 + 3xh + h^2 \\to 3x^2$.", 10],
-    ["Prove from first principles that $\\dfrac{d}{dx}(\\sin x) = \\cos x$.", "$\\dfrac{\\sin(x+h) - \\sin x}{h} = \\sin x\\dfrac{\\cos h - 1}{h} + \\cos x\\dfrac{\\sin h}{h} \\to \\sin x \\cdot 0 + \\cos x \\cdot 1$.", 11],
-    ["Prove from first principles that $\\dfrac{d}{d\\theta}(\\cos\\theta) = -\\sin\\theta$.", "$\\dfrac{\\cos\\theta\\cos h - \\sin\\theta\\sin h - \\cos\\theta}{h} = \\cos\\theta\\dfrac{\\cos h - 1}{h} - \\sin\\theta\\dfrac{\\sin h}{h} \\to -\\sin\\theta$.", 12],
-    ["Which two limits are quoted in trig first-principles proofs?", "$\\dfrac{\\sin h}{h} \\to 1$ and $\\dfrac{\\cos h - 1}{h} \\to 0$ as $h \\to 0$.", 13],
-    ["Gradient of the chord from $P(2, 4)$ to $Q(2 + h, (2+h)^2)$ on $y = x^2$?", "$\\dfrac{(2+h)^2 - 4}{h} = 4 + h$; as $h \\to 0$ the tangent gradient is 4.", 14]
+    ["Which two limits are quoted in trig first-principles proofs?", "$\\dfrac{\\sin h}{h} \\to 1$ and $\\dfrac{\\cos h - 1}{h} \\to 0$ as $h \\to 0$.", 13]
   ],
   quiz: [
     { q: "$\\displaystyle\\lim_{h \\to 0}\\dfrac{(x+h)^2 - x^2}{h} =$", opts: ["$x$", "$2x$", "$2x + h$", "$x^2$"], ans: 1, why: "Cancel then take the limit." },
@@ -95,14 +91,10 @@ X("maths:7.3", {
     { callout: { t: "warn", body: "In a 'show that $S = \\ldots$' the algebra must be complete and the given form reached exactly. Use the second derivative — not 'it is obviously a minimum' — and give the **value of the quantity**, not only $x$." }}
   ],
   flashcards: [
-    ["Tangent to $y = 2x^3 - 4x + 5$ at $P(2, 13)$?", "$\\dfrac{dy}{dx} = 6x^2 - 4 = 20$: $y - 13 = 20(x - 2)$, i.e. $y = 20x - 27$.", 9],
-    ["Normal to $y = x^2 - 3x$ at $x = 1$?", "Point $(1, -2)$, $\\dfrac{dy}{dx} = -1$, normal gradient 1: $y = x - 3$.", 10],
     ["Stationary points of $y = x^3 - 3x^2 - 9x + 1$ and their nature?", "$3x^2 - 6x - 9 = 0 \\Rightarrow x = -1, 3$; $y'' = 6x - 6$: max at $(-1, 6)$, min at $(3, -26)$.", 11],
     ["A closed cylinder has volume $500\\pi$. Show $S = 2\\pi r^2 + \\dfrac{1000\\pi}{r}$.", "$h = \\dfrac{500}{r^2}$; $S = 2\\pi r^2 + 2\\pi r h = 2\\pi r^2 + \\dfrac{1000\\pi}{r}$.", 12],
     ["Minimise $S = 2\\pi r^2 + \\dfrac{1000\\pi}{r}$.", "$S' = 4\\pi r - \\dfrac{1000\\pi}{r^2} = 0 \\Rightarrow r^3 = 250 \\Rightarrow r = 6.30$; $S'' = 4\\pi + \\dfrac{2000\\pi}{r^3} > 0$ so minimum; $S = 748$.", 13],
     ["For which $x$ is $y = 2x^3 - 15x^2 + 24x$ decreasing?", "$6x^2 - 30x + 24 < 0 \\Rightarrow (x - 1)(x - 4) < 0 \\Rightarrow 1 < x < 4$.", 14],
-    ["Verify that $x = 2$ is a stationary point of $y = x^3 - 12x$ and classify it.", "$y' = 3x^2 - 12 = 0$ at $x = 2$ ✓; $y'' = 6x = 12 > 0$: minimum.", 15],
-    ["Show $f(x) = x + \\dfrac{4}{x}$ ($x > 0$) has a minimum and find it.", "$f' = 1 - \\dfrac{4}{x^2} = 0 \\Rightarrow x = 2$; $f'' = \\dfrac{8}{x^3} > 0$; minimum value 4.", 17],
     ["A quartic has turning points at $x = -1, 0, 2$; $f'(x) = kx(x+1)(x-2)$. Where is $f'(x) \\ge 0$?", "For $k > 0$: $-1 \\le x \\le 0$ or $x \\ge 2$.", 18]
   ],
   quiz: [
@@ -150,11 +142,8 @@ X("maths:7.4", {
     ["Differentiate $y = \\dfrac{\\sin x}{x}$.", "$\\dfrac{x\\cos x - \\sin x}{x^2}$.", 12],
     ["Differentiate $y = (2x - 5)^6$.", "$12(2x - 5)^5$.", 13],
     ["Differentiate $y = \\ln(x^2 + 1)$.", "$\\dfrac{2x}{x^2 + 1}$.", 14],
-    ["Show $\\dfrac{d}{dx}\\left[4(x^2 - 2)e^{-2x}\\right] = -8e^{-2x}(x^2 - x - 2)$.", "$8xe^{-2x} - 8(x^2 - 2)e^{-2x} = -8e^{-2x}(x^2 - x - 2)$; stationary at $x = -1, 2$.", 15],
     ["$f(x) = 10e^{-0.25x}\\sin x$: show turning points satisfy $\\tan x = 4$.", "$f' = 10e^{-0.25x}(\\cos x - 0.25\\sin x) = 0 \\Rightarrow \\tan x = 4$.", 16],
-    ["$f(x) = \\dfrac{e^{3x}}{4x^2 + k}$: for which $k$ does $f$ have a stationary point?", "$f' = \\dfrac{e^{3x}(12x^2 - 8x + 3k)}{(4x^2+k)^2}$; need $64 - 144k \\ge 0 \\Rightarrow k \\le \\tfrac49$ (and $k > 0$ for a defined denominator).", 17],
     ["Differentiate $y = \\sqrt{1 + \\sin 2x}$.", "$\\dfrac{\\cos 2x}{\\sqrt{1 + \\sin 2x}}$.", 18],
-    ["Connected rates: $V = \\tfrac43\\pi r^3$, $\\dfrac{dV}{dt} = 10$. Find $\\dfrac{dr}{dt}$ when $r = 2$.", "$\\dfrac{dV}{dr} = 4\\pi r^2 = 16\\pi$; $\\dfrac{dr}{dt} = \\dfrac{10}{16\\pi} = \\dfrac{5}{8\\pi}$.", 19],
     ["Differentiate $y = \\dfrac{x + 2}{(x + 1)^2}$ into the form $\\dfrac{A}{(x+1)^n}$.", "$\\dfrac{(x+1)^2 - 2(x+2)(x+1)}{(x+1)^4} = \\dfrac{(x + 1) - 2(x + 2)}{(x+1)^3} = \\dfrac{-x - 3}{(x+1)^3}$.", 20]
   ],
   quiz: [
@@ -205,12 +194,8 @@ X("maths:7.5", {
     { callout: { t: "tip", body: "$y = x^x$ (2019): take logs, $\\ln y = x\\ln x$, differentiate implicitly: $\\dfrac1y\\dfrac{dy}{dx} = \\ln x + 1$; turning point at $x = e^{-1}$." }}
   ],
   flashcards: [
-    ["Differentiate $x^2 + y^2 = 25$ implicitly.", "$2x + 2y\\dfrac{dy}{dx} = 0 \\Rightarrow \\dfrac{dy}{dx} = -\\dfrac xy$.", 8],
-    ["$x^2 - 2xy + 3y^2 = 50$: find $\\dfrac{dy}{dx}$.", "$2x - 2y - 2x\\dfrac{dy}{dx} + 6y\\dfrac{dy}{dx} = 0 \\Rightarrow \\dfrac{dy}{dx} = \\dfrac{x - y}{x - 3y}$.", 11],
-    ["Where is the tangent to $x^2 - 2xy + 3y^2 = 50$ parallel to the $x$-axis?", "$x = y$: substitute: $2x^2 = 50 \\Rightarrow (5, 5)$ and $(-5, -5)$.", 12],
     ["$x^2\\tan y = 9$: show $\\dfrac{dy}{dx} = -\\dfrac{2\\tan y}{x\\sec^2 y}$… or in terms of $x$?", "$2x\\tan y + x^2\\sec^2 y\\dfrac{dy}{dx} = 0 \\Rightarrow \\dfrac{dy}{dx} = -\\dfrac{2\\tan y}{x\\sec^2 y} = -\\dfrac{18x}{x^4 + 81}$ using $\\tan y = 9/x^2$.", 14],
     ["$\\sin x + \\cos y = 0.5$: tangent parallel to the $x$-axis where?", "$\\cos x - \\sin y\\dfrac{dy}{dx} = 0$; $\\dfrac{dy}{dx} = 0 \\Rightarrow \\cos x = 0 \\Rightarrow x = \\tfrac\\pi2$; then $\\cos y = -0.5$, $y = \\tfrac{2\\pi}{3}$.", 15],
-    ["Normal at $P(-2, 3)$ to $x^3 + 2xy + 3y^2 = 7$?", "$3x^2 + 2y + 2x y' + 6y y' = 0$; at $P$: $12 + 6 + (-4 + 18)y' = 0 \\Rightarrow y' = -\\tfrac97$; normal gradient $\\tfrac79$: $y - 3 = \\tfrac79(x + 2)$.", 16],
     ["Why does implicit differentiation give $\\dfrac{dy}{dx}$ in terms of both $x$ and $y$?", "The relation is not solved for $y$; the gradient at a point needs both coordinates.", 17]
   ],
   quiz: [
@@ -280,14 +265,9 @@ X("maths:7.6", {
 X("maths:8.1", {
   flashcards: [
     ["$f'(x) = 6x^2 + ax - 23$ and $f(0) = 4$. Write $f(x)$.", "$f(x) = 2x^3 + \\tfrac a2 x^2 - 23x + 4$.", 6],
-    ["Given $\\dfrac{dy}{dx} = 3x^2 - 4$ and the curve passes through $(2, 5)$, find $y$.", "$y = x^3 - 4x + c$; $8 - 8 + c = 5 \\Rightarrow y = x^3 - 4x + 5$.", 7],
     ["$\\dfrac{d}{dx}\\left(\\int_1^x t^2\\,dt\\right) = ?$", "$x^2$ — differentiating the integral returns the integrand.", 9],
-    ["$f'(x) = 4x + a\\sqrt x + b$ with a stationary point at $x = 1$ and $f(0) = 3$… what do you get from each condition?", "$f'(1) = 0$ gives $4 + a + b = 0$; $f(0) = 3$ gives the constant of integration; a third condition is needed for $a, b$ separately.", 10],
-    ["Evaluate $\\displaystyle\\int_1^4 \\dfrac{1}{\\sqrt x}dx$.", "$[2\\sqrt x]_1^4 = 4 - 2 = 2$.", 11],
     ["What does a definite integral represent when $f(x) \\ge 0$?", "The area between the curve and the $x$-axis over the interval.", 12],
-    ["Why is there no $+c$ in a definite integral?", "It appears in both $F(b)$ and $F(a)$ and cancels.", 100],
-    ["$\\displaystyle\\int_1^4 \\left(3\\sqrt x - \\frac{2}{x^2}\\right) dx$?", "$\\big[2x^{3/2} + 2x^{-1}\\big]_1^4 = 16.5 - 4 = \\frac{25}{2}$.", 101],
-    ["$\\displaystyle\\int_1^k (2x + 3)\\,dx = 24$, $k > 1$: $k$?", "$k^2 + 3k - 4 = 24$: $k = 4$.", 102]
+    ["Why is there no $+c$ in a definite integral?", "It appears in both $F(b)$ and $F(a)$ and cancels.", 100]
   ],
   quiz: [
     { q: "$\\displaystyle\\int_0^2 3x^2\\,dx =$", opts: ["8", "12", "4", "6"], ans: 0, why: "$[x^3]_0^2$." },
@@ -314,12 +294,8 @@ X("maths:8.1", {
 
 X("maths:8.2", {
   flashcards: [
-    ["$\\int \\left(\\dfrac{2}{x^3} - 6\\sqrt x + 1\\right)dx$", "$-\\dfrac{1}{x^2} - 4x^{3/2} + x + c$.", 9],
     ["$\\int \\dfrac{3x^4 - 4}{2x^3}dx$", "$\\int\\left(\\tfrac32 x - 2x^{-3}\\right)dx = \\tfrac34 x^2 + x^{-2} + c$.", 10],
-    ["$\\int \\dfrac{2x - 3}{\\sqrt x}dx$", "$\\int(2x^{1/2} - 3x^{-1/2})dx = \\tfrac43 x^{3/2} - 6x^{1/2} + c$.", 11],
-    ["$\\int \\sin^2 x\\,dx$", "Use $\\sin^2 x = \\tfrac12(1 - \\cos 2x)$: $\\tfrac x2 - \\tfrac14\\sin 2x + c$.", 15],
-    ["$\\int \\dfrac{1}{x^4} + 6x^2 + 3\\,dx$", "$-\\dfrac{1}{3x^3} + 2x^3 + 3x + c$.", 16],
-    ["$\\int \\dfrac{x}{x^2 + 3}dx$", "$\\tfrac12\\ln(x^2 + 3) + c$ — the numerator is half the derivative of the denominator.", 18]
+    ["$\\int \\dfrac{1}{x^4} + 6x^2 + 3\\,dx$", "$-\\dfrac{1}{3x^3} + 2x^3 + 3x + c$.", 16]
   ],
   quiz: [
     { q: "$\\int x^{-1/2}dx =$", opts: ["$2x^{1/2} + c$", "$\\tfrac12 x^{1/2} + c$", "$-\\tfrac12 x^{-3/2} + c$", "$\\ln x + c$"], ans: 0, why: "Raise power to $\\tfrac12$, divide by $\\tfrac12$." },
@@ -353,16 +329,10 @@ X("maths:8.3", {
     { callout: { t: "warn", body: "Sketch first. If the region is between the curve and a **line**, the integrand is (upper $-$ lower); if part of the region is a triangle or trapezium, geometry is quicker than a second integral — but state what you are computing." }}
   ],
   flashcards: [
-    ["Area between $y = x^2$ and $y = 2x$?", "Intersections 0, 2: $\\int_0^2(2x - x^2)dx = 4 - \\tfrac83 = \\tfrac43$."],
-    ["Area bounded by $y = x(x - 2)(x + 1)$ and the $x$-axis?", "Positive on $(-1, 0)$: $\\int_{-1}^0 = \\tfrac{5}{12}$; negative on $(0, 2)$: $\\left|\\int_0^2\\right| = \\tfrac83$; total $\\tfrac{37}{12}$."],
-    ["$\\int_1^k \\left(\\dfrac{4}{x^3} + kx\\right)dx = 8$… how do you set it up?", "$\\left[-\\dfrac{2}{x^2} + \\dfrac{kx^2}{2}\\right]_1^k$, expand, solve the resulting equation in $k$."],
-    ["Area under $y = 4x^2 + 3$ from $x = -1$ to $x = 2$?", "$\\left[\\tfrac43 x^3 + 3x\\right]_{-1}^2 = (\\tfrac{32}{3} + 6) - (-\\tfrac43 - 3) = 21$."],
-    ["Region between $y = x^3 - 3x$ and its tangent at $x = 1$?", "Tangent $y = -2$ meets the curve again where $x^3 - 3x + 2 = (x-1)^2(x+2) = 0$, $x = -2$; area $= \\int_{-2}^{1}(x^3 - 3x + 2)dx = \\tfrac{27}{4}$."],
-    ["Exact area under $y = \\dfrac{(x-2)(x-4)}{x}$ between the roots?", "$\\int_2^4\\left(x - 6 + \\dfrac8x\\right)dx = [\\tfrac{x^2}{2} - 6x + 8\\ln x]_2^4 = -6 + 8\\ln 2$; area $6 - 8\\ln 2$."],
-    ["Area under $y = \\sqrt x$ from 0 to $a$ equals 18. Find $a$.", "$\\tfrac23 a^{3/2} = 18 \\Rightarrow a = 27^{2/3} = 9$."],
-    ["Why must you split $\\int_{-1}^{2} x(x-2)(x+1)\\,dx$?", "The curve is above the axis on part and below on the rest; the signed integral would cancel."],
-    ["Area of the region between $y = e^{2x}(2 - x)$ and the axes?", "Roots at $x = 2$; $\\int_0^2 (2 - x)e^{2x}dx$ by parts $= \\left[(2-x)\\tfrac{e^{2x}}{2} + \\tfrac{e^{2x}}{4}\\right]_0^2 = \\tfrac{e^4}{4} - \\tfrac54$."],
-    ["Area of a trapezium under a tangent line from $x = 0$ to $x = 3$ with heights 2 and 8?", "$\\tfrac12(2 + 8)\\times 3 = 15$."]
+    ["Area between $y = x^2$ and $y = 2x$?", "Intersections 0, 2: $\\int_0^2(2x - x^2)dx = 4 - \\tfrac83 = \\tfrac43$.", 8],
+    ["Area bounded by $y = x(x - 2)(x + 1)$ and the $x$-axis?", "Positive on $(-1, 0)$: $\\int_{-1}^0 = \\tfrac{5}{12}$; negative on $(0, 2)$: $\\left|\\int_0^2\\right| = \\tfrac83$; total $\\tfrac{37}{12}$.", 9],
+    ["Why must you split $\\int_{-1}^{2} x(x-2)(x+1)\\,dx$?", "The curve is above the axis on part and below on the rest; the signed integral would cancel.", 15],
+    ["Area of a trapezium under a tangent line from $x = 0$ to $x = 3$ with heights 2 and 8?", "$\\tfrac12(2 + 8)\\times 3 = 15$.", 17]
   ],
   quiz: [
     { q: "$\\int_0^3 (x^2 - 3x)dx$ is negative because:", opts: ["a mistake in the integration", "the curve is below the $x$-axis on $(0, 3)$", "the limits have been put in the wrong way round", "$x^2$ is negative between 0 and 3"], ans: 1, why: "$x^2 - 3x = x(x - 3) < 0$ for $0 < x < 3$: the curve is below the axis." },
@@ -393,7 +363,6 @@ X("maths:8.3", {
 
 X("maths:8.4", {
   flashcards: [
-    ["Express $\\displaystyle\\lim_{\\delta x \\to 0}\\sum_{x=1}^{4} \\dfrac{2}{x}\\,\\delta x$ as an integral and evaluate it.", "$\\int_1^4 \\dfrac2x dx = 2\\ln 4 = \\ln 16$."],
     ["Why does the limit as $\\delta x \\to 0$ give the exact area?", "The rectangles become infinitely thin so the overestimate/underestimate from the tops vanishes.", 6],
     ["Express $\\displaystyle\\lim_{\\delta x \\to 0}\\sum_{x=0}^{3} x^2\\,\\delta x$ as an integral.", "$\\int_0^3 x^2\\,dx = 9$.", 7],
     ["How is the trapezium rule related to integration as a limit of a sum?", "It approximates the area with a finite number of trapezia; the integral is the limit as the strip width tends to 0.", 8],
@@ -434,11 +403,6 @@ X("maths:8.5", {
     { callout: { t: "warn", body: "Change the **limits** when you change the variable — or substitute back before evaluating. $\\int\\ln x\\,dx$ is parts with $u = \\ln x$, $dv = 1$." }}
   ],
   flashcards: [
-    ["$\\int x e^{2x}dx$", "Parts, $u = x$: $\\tfrac x2 e^{2x} - \\tfrac14 e^{2x} + c$.", 10],
-    ["$\\int_1^{e^2} x^3\\ln x\\,dx$", "$\\left[\\tfrac{x^4}{4}\\ln x - \\tfrac{x^4}{16}\\right]_1^{e^2} = \\tfrac{e^8}{2} - \\tfrac{e^8}{16} + \\tfrac{1}{16} = \\tfrac{7e^8}{16} + \\tfrac{1}{16}$.", 12],
-    ["$\\int 2x(x^2 + 2)^{3/2}dx$", "$u = x^2 + 2$: $\\tfrac25(x^2 + 2)^{5/2} + c$.", 14],
-    ["$\\int_1^4 \\dfrac{1}{1 + \\sqrt x}dx$ with $u = 1 + \\sqrt x$", "$x = (u-1)^2$, $dx = 2(u-1)du$, limits $2 \\to 3$: $\\int_2^3 \\dfrac{2(u-1)}{u}du = [2u - 2\\ln u]_2^3 = 2 - 2\\ln\\tfrac32$.", 15],
-    ["$\\int_0^{a}\\sqrt{x(a - x)}\\,dx$ with $x = a\\sin^2\\theta$… set-up?", "$dx = 2a\\sin\\theta\\cos\\theta\\,d\\theta$, limits $0 \\to \\tfrac\\pi2$; integrand becomes $a\\sin\\theta\\cos\\theta \\cdot 2a\\sin\\theta\\cos\\theta = \\tfrac{a^2}{2}\\sin^2 2\\theta$; result $\\tfrac{\\pi a^2}{8}$.", 16],
     ["Which substitution for $\\int\\dfrac{1}{\\sqrt{4 - x^2}}dx$?", "$x = 2\\sin u$: gives $\\int du = u = \\arcsin\\tfrac x2$.", 18]
   ],
   quiz: [
@@ -463,15 +427,8 @@ X("maths:8.5", {
 
 X("maths:8.6", {
   flashcards: [
-    ["$\\int\\dfrac{5x + 7}{(x + 1)(x + 3)}dx$", "$\\int\\left(\\dfrac{1}{x+1} + \\dfrac{4}{x+3}\\right)dx = \\ln|x+1| + 4\\ln|x+3| + c$."],
-    ["$\\int\\dfrac{1}{(x - 1)(x + 2)}dx$", "$\\tfrac13\\ln\\left|\\dfrac{x - 1}{x + 2}\\right| + c$."],
-    ["$\\int_2^4\\dfrac{2x + 3}{x(x + 1)}dx$", "$\\dfrac{3}{x} - \\dfrac{1}{x+1}$: $[3\\ln x - \\ln(x+1)]_2^4 = 3\\ln 2 - \\ln 5 + \\ln 3 = \\ln\\tfrac{24}{5}$."],
-    ["$\\int\\dfrac{x^2 + 1}{x + 1}dx$", "Divide: $x - 1 + \\dfrac{2}{x+1}$: $\\tfrac{x^2}{2} - x + 2\\ln|x + 1| + c$."],
-    ["Solve $\\dfrac{dV}{dt} = \\dfrac{V}{(2t - 1)(t + 1)}$ — the key step?", "$\\int\\dfrac{dV}{V} = \\int\\left(\\dfrac{2/3}{2t - 1} - \\dfrac{1/3}{t + 1}\\right)dt$, so $\\ln V = \\tfrac13\\ln(2t-1) - \\tfrac13\\ln(t+1) + c$.", 12],
-    ["Solve $\\dfrac{dV}{dt} = \\tfrac{1}{10}V(25 - V)$ — set-up?", "$\\int\\dfrac{10}{V(25 - V)}dV = \\int dt$; $\\dfrac{10}{V(25-V)} = \\dfrac{2/5}{V} + \\dfrac{2/5}{25 - V}$.", 13],
     ["Why must an improper fraction be divided before integrating?", "Partial fractions apply only to proper fractions; the polynomial part integrates directly.", 14],
     ["$\\int\\dfrac{1}{1 - x}\\,dx$, with its sign?", "$-\\ln|1 - x| + c$: the coefficient of $x$ is $-1$.", 100],
-    ["$\\int\\dfrac{3x + 1}{(x + 1)^2}\\,dx$ after splitting it?", "$\\dfrac{3}{x + 1} - \\dfrac{2}{(x + 1)^2}$ integrates to $3\\ln|x + 1| + \\dfrac{2}{x + 1} + c$.", 101],
     ["$\\displaystyle\\int_{-3}^{-1}\\frac1x\\,dx$, and why that sign?", "$\\ln|-1| - \\ln|-3| = -\\ln 3$: the region lies below the $x$-axis.", 102]
   ],
   quiz: [
@@ -510,15 +467,10 @@ X("maths:8.7", {
     { callout: { t: "warn", body: "After $\\ln V = f(t) + c$, write $V = Ae^{f(t)}$ with $A = e^c$ **before** applying the condition — it avoids sign and log errors. A modulus in $\\ln|9 - 6V|$ can be dropped once the sign is known from the context." }}
   ],
   flashcards: [
-    ["Solve $\\dfrac{dy}{dx} = xy$ with $y = 2$ at $x = 0$.", "$\\ln y = \\tfrac{x^2}{2} + c \\Rightarrow y = 2e^{x^2/2}$.", 8],
-    ["Solve $\\dfrac{dH}{dt} = \\dfrac{H\\cos 0.25t}{40}$, $H = 5$ at $t = 0$.", "$\\ln H = \\tfrac{\\sin 0.25t}{10} + c$; $H = 5e^{0.1\\sin 0.25t}$.", 9],
     ["Maximum of $H = 5e^{0.1\\sin 0.25t}$ and when first reached?", "$5e^{0.1}$ when $\\sin 0.25t = 1$, $t = 2\\pi$.", 10],
-    ["Solve $\\dfrac{dr}{dt} = -\\dfrac{k}{r^2}$ with $r = 8$ at $t = 0$.", "$\\tfrac13 r^3 = -kt + \\tfrac{512}{3}$, so $r^3 = 512 - 3kt$.", 11],
     ["Solve $\\dfrac{dH}{dt} = -0.12e^{-0.2t}$, $H = 1.2$ at $t = 0$.", "$H = 0.6e^{-0.2t} + 0.6$.", 12],
     ["General solution of $\\dfrac{dy}{dx} = \\dfrac{y}{x}$?", "$\\ln y = \\ln x + c \\Rightarrow y = Ax$.", 13],
-    ["Solve $\\dfrac{dy}{dx} = \\dfrac{2x}{y}$.", "$\\int y\\,dy = \\int 2x\\,dx \\Rightarrow \\tfrac{y^2}{2} = x^2 + c$.", 15],
-    ["Why is the constant found after integrating, not before?", "The condition applies to the solution, which only exists once both sides are integrated.", 16],
-    ["Solve $\\dfrac{dV}{dt} = \\tfrac{1}{10}V(25 - V)$ with $V(0) = 5$ — final form?", "$\\tfrac{2}{5}\\ln\\dfrac{V}{25 - V} = t + c$; $V = \\dfrac{25}{1 + 4e^{-2.5t}}$.", 17]
+    ["Why is the constant found after integrating, not before?", "The condition applies to the solution, which only exists once both sides are integrated.", 16]
   ],
   quiz: [
     { q: "Separating $\\dfrac{dy}{dx} = \\dfrac{x^2}{y}$ gives:", opts: ["$\\int y\\,dy = \\int x^2\\,dx$", "$\\int\\dfrac{1}{y}dy = \\int x^2 dx$", "$\\int y\\,dx = \\int x^2 dy$", "$y = x^3$"], ans: 0, why: "Multiply by $y\\,dx$.", oi: 6 },
@@ -549,9 +501,8 @@ X("maths:8.7", {
 
 X("maths:8.8", {
   flashcards: [
-    ["$V = \\dfrac{25}{1 + 4e^{-2.5t}}$: what does the model say as $t \\to \\infty$?", "$V \\to 25$ — the reservoir fills towards a limit of 25 000 litres (an upper bound)."],
+    ["$V = \\dfrac{25}{1 + 4e^{-2.5t}}$: what does the model say as $t \\to \\infty$?", "$V \\to 25$ — the reservoir fills towards a limit of 25 000 litres (an upper bound).", 6],
     ["$N = 3 + 7e^{-0.25t}$ for a mouse population: long-term value and initial value?", "3 (thousand) and 10 (thousand).", 8],
-    ["Show $\\dfrac{dN}{dt} = -0.25(N - 3)$ for $N = 3 + 7e^{-0.25t}$.", "$\\dfrac{dN}{dt} = -1.75e^{-0.25t} = -0.25 \\times 7e^{-0.25t} = -0.25(N - 3)$.", 9],
     ["When is the rate of decrease of $N$ greatest?", "At $t = 0$ — $|\\dfrac{dN}{dt}|$ is largest when $e^{-0.25t}$ is largest.", 10],
     ["What is a limitation of $H = 5e^{0.1\\sin 0.25t}$ as a plant-height model?", "It predicts the plant shrinking periodically, which real plants do not do.", 11],
     ["Solution $h = (512 - 64t)^{1/3}$ — state the domain.", "$0 \\le t \\le 8$; beyond that $r$ would be negative.", 12],
@@ -592,8 +543,7 @@ X("maths:9.1", {
     { callout: { t: "tip", body: "To show a root is $3.27$ **to 2 d.p.**, test $f(3.265)$ and $f(3.275)$ — the interval that rounds to 3.27." }}
   ],
   flashcards: [
-    ["Show $x^3 - 5x + 1 = 0$ has a root between 2 and 3.", "$f(2) = -1 < 0$, $f(3) = 13 > 0$; change of sign and $f$ continuous, so a root lies in $(2, 3)$."],
-    ["Why must continuity be mentioned?", "A function like $\\dfrac1x$ changes sign across $x = 0$ without having a root there."],
+    ["Why must continuity be mentioned?", "A function like $\\dfrac1x$ changes sign across $x = 0$ without having a root there.", 7],
     ["$f(x) = 2\\ln(8 - x) - x$: show a root lies in $(3, 4)$.", "$f(3) = 2\\ln 5 - 3 = 0.22$, $f(4) = 2\\ln 4 - 4 = -1.23$; sign change, continuous, so a root in $(3, 4)$.", 10],
     ["What does 'sufficiently well behaved' mean in the spec?", "Continuous on the interval — no asymptotes or jumps.", 11],
     ["Show $\\tan x - x - 1 = 0$ has a root in $(1.1, 1.2)$… caution?", "Check $\\tan$ is continuous there (asymptote is at $\\pi/2 \\approx 1.57$, outside), then test the signs.", 12],
@@ -634,9 +584,7 @@ X("maths:9.2", {
     { callout: { t: "warn", body: "Use the **ANS** key and write $x_1, x_2, x_3$ to 4–5 d.p. even if the answer is wanted to 3 d.p. Give the final answer to the accuracy asked and **state the number of decimal places**." }}
   ],
   flashcards: [
-    ["Show $x^3 - 5x + 1 = 0$ can be written as $x = \\sqrt{5 - \\dfrac1x}$.", "$x^3 = 5x - 1 \\Rightarrow x^2 = 5 - \\dfrac1x \\Rightarrow x = \\sqrt{5 - \\dfrac1x}$.", 6],
     ["Iterate $x_{n+1} = \\sqrt{5 - 1/x_n}$ from $x_0 = 2$: $x_1, x_2$?", "$x_1 = \\sqrt{4.5} = 2.1213$, $x_2 = \\sqrt{5 - 0.4714} = 2.1281$.", 7],
-    ["Turning point of $y = (8 - x)\\ln x$: derive a convergent iteration.", "$\\dfrac{dy}{dx} = -\\ln x + \\dfrac{8 - x}{x} = 0 \\Rightarrow x(1 + \\ln x) = 8 \\Rightarrow x = \\dfrac{8}{1 + \\ln x}$.", 8],
     ["When does fixed-point iteration give a staircase, and when a cobweb?", "Staircase when $g'(\\alpha) > 0$ (monotone approach); cobweb when $g'(\\alpha) < 0$ (oscillating around the root).", 10],
     ["Does $x_{n+1} = 2\\ln(8 - x_n)$ converge near $\\alpha \\approx 3.13$?", "$g'(x) = -\\dfrac{2}{8 - x}$; $|g'(3.13)| = 0.41 < 1$ — converges (cobweb).", 11],
     ["$v = (10 - 0.4t)\\ln(t + 1)$: equation for maximum speed?", "$\\dfrac{dv}{dt} = -0.4\\ln(t + 1) + \\dfrac{10 - 0.4t}{t + 1} = 0$.", 12],
@@ -727,13 +675,10 @@ X("maths:9.4", {
   ],
   flashcards: [
     ["Five ordinates from $x = 1$ to $x = 3$: what is $h$?", "Four strips: $h = 0.5$.", 7],
-    ["Estimate the integral with $h = 0.5$:\n\n| $y_0$ | $y_1$ | $y_2$ | $y_3$ | $y_4$ |\n| --- | --- | --- | --- | --- |\n| $1$ | $1.5$ | $2.2$ | $3.1$ | $4.5$ |", "$\\tfrac{0.5}{2}[1 + 4.5 + 2(1.5 + 2.2 + 3.1)] = 0.25 \\times 19.1 = 4.775$.", 8],
     ["Given $\\int_1^3 f(x)dx \\approx 4.78$, deduce $\\int_1^3 (2f(x) + 1)dx$.", "$2 \\times 4.78 + 2 = 11.56$.", 9],
     ["Given $\\int_1^3 f(x)dx \\approx 4.78$, deduce $\\int_{0.5}^{1.5} f(2x)dx$.", "$\\tfrac12\\int_1^3 f(u)du = 2.39$.", 10],
     ["How can the estimate be improved?", "Use more strips (smaller $h$).", 12],
-    ["Estimate the distance from this speed table ($h = 5$ s):\n\n| $t$ (s) | $0$ | $5$ | $10$ | $15$ | $20$ |\n| --- | --- | --- | --- | --- | --- |\n| $v$ (m/s) | $0$ | $12$ | $21$ | $27$ | $31$ |", "$\\tfrac52[0 + 31 + 2(12 + 21 + 27)] = 2.5 \\times 151 = 377.5$ m.", 13],
-    ["Percentage error of an estimate 4.78 against the exact 4.62?", "$\\dfrac{0.16}{4.62} \\times 100 = 3.5\\%$.", 14],
-    ["Table with unknown $y$-values $a$, $b$: area 17.59 and $a + b = 7.2$… how do you solve?", "The rule gives a linear equation in $a$ and $b$; with the sum, solve simultaneously.", 15]
+    ["Percentage error of an estimate 4.78 against the exact 4.62?", "$\\dfrac{0.16}{4.62} \\times 100 = 3.5\\%$.", 14]
   ],
   quiz: [
     { q: "Six ordinates means how many strips?", opts: ["6", "5", "7", "3"], ans: 1, why: "$n$ strips need $n + 1$ ordinates." },
@@ -774,7 +719,6 @@ X("maths:9.5", {
     ["Turning point of $f(x) = 7xe^x/\\sqrt{e^{3x} - 2}$… why numerical?", "$f'(x) = 0$ gives a transcendental equation solvable only by iteration.", 8],
     ["How do you verify an iteration's answer is correct to 3 d.p.?", "Change of sign of the original equation over the interval $[\\alpha - 0.0005, \\alpha + 0.0005]$.", 9],
     ["What does 'interval bisection' involve?", "Repeatedly halving an interval containing a root, keeping the half with the sign change.", 10],
-    ["Estimate the area of a lake from width measurements every 10 m:\n\n| $x$ (m) | $0$ | $10$ | $20$ | $30$ | $40$ | $50$ |\n| --- | --- | --- | --- | --- | --- | --- |\n| $w$ (m) | $0$ | $12$ | $18$ | $21$ | $15$ | $0$ |", "$\\tfrac{10}{2}[0 + 0 + 2(12 + 18 + 21 + 15)] = 660$ m².", 11],
     ["Why give the number of decimal places when reporting an iteration?", "The value is an approximation; the accuracy claimed must be stated and justified.", 12]
   ],
   quiz: [
@@ -813,16 +757,13 @@ X("maths:10.1", {
     { callout: { t: "warn", body: "$\\overrightarrow{AB} = \\mathbf b - \\mathbf a$, **end minus start**. Parallel vectors are scalar multiples — write \"$\\overrightarrow{AD} = 2\\overrightarrow{BC}$, so $AD$ is parallel to $BC$ and twice as long\". Give surds simplified: $\\sqrt{50} = 5\\sqrt2$." }}
   ],
   flashcards: [
-    ["$\\mathbf a = 2\\mathbf i + 3\\mathbf j$, $\\mathbf b = 5\\mathbf i - \\mathbf j$. Find $\\overrightarrow{AB}$ and $|\\overrightarrow{AB}|$.", "$3\\mathbf i - 4\\mathbf j$, magnitude 5."],
-    ["$A(1, 2, -1)$, $B(3, -1, 4)$. Find $\\overrightarrow{AB}$ and its magnitude.", "$\\begin{pmatrix}2\\\\-3\\\\5\\end{pmatrix}$, $\\sqrt{38}$."],
-    ["Show $A, B, C$ are collinear when $\\overrightarrow{AB} = 2\\mathbf i - \\mathbf j$, $\\overrightarrow{AC} = 6\\mathbf i - 3\\mathbf j$.", "$\\overrightarrow{AC} = 3\\overrightarrow{AB}$ — parallel and share $A$."],
-    ["$P, Q, R$ collinear with $Q$ one third of the way from $P$ to $R$. Show $\\mathbf q = \\dfrac{2\\mathbf p + \\mathbf r}{3}$.", "$\\mathbf q = \\mathbf p + \\tfrac13(\\mathbf r - \\mathbf p) = \\tfrac23\\mathbf p + \\tfrac13\\mathbf r$."],
-    ["Show $OABC$ is a trapezium given $\\mathbf a = \\mathbf i + 2\\mathbf j$, $\\mathbf b = 4\\mathbf i + 5\\mathbf j$, $\\mathbf c = 2\\mathbf i + 2\\mathbf j$… check.", "$\\overrightarrow{OA} = \\mathbf i + 2\\mathbf j$, $\\overrightarrow{CB} = 2\\mathbf i + 3\\mathbf j$ — not parallel; $\\overrightarrow{OC} = 2\\mathbf i + 2\\mathbf j$, $\\overrightarrow{AB} = 3\\mathbf i + 3\\mathbf j = \\tfrac32\\overrightarrow{OC}$ — parallel, so a trapezium."],
-    ["Fourth vertex $D$ of parallelogram $ABCD$ given $\\mathbf a, \\mathbf b, \\mathbf c$?", "$\\mathbf d = \\mathbf a + \\mathbf c - \\mathbf b$ (since $\\overrightarrow{AD} = \\overrightarrow{BC}$)."],
-    ["Show triangle with $\\overrightarrow{PQ} = 3\\mathbf i + 4\\mathbf j$, $\\overrightarrow{QR} = 4\\mathbf i - 3\\mathbf j$ is right-angled and isosceles.", "$|PQ| = |QR| = 5$ and $\\overrightarrow{PR} = 7\\mathbf i + \\mathbf j$, $|PR|^2 = 50 = 25 + 25$ — Pythagoras holds, right angle at $Q$."],
-    ["Unit vector in the direction of $3\\mathbf i - 4\\mathbf j$?", "$\\tfrac15(3\\mathbf i - 4\\mathbf j)$."],
-    ["Exact area of a triangle with sides 5, 5 and included angle $90°$?", "$\\tfrac12 \\times 25 = 12.5$."],
-    ["Points on line $AB$ with $|AP| = 2|BP|$?", "Two: $P$ between $A$ and $B$ with $\\mathbf p = \\mathbf a + \\tfrac23(\\mathbf b - \\mathbf a)$, and $P$ beyond $B$ with $\\mathbf p = \\mathbf a + 2(\\mathbf b - \\mathbf a)$."]
+    ["$\\mathbf a = 2\\mathbf i + 3\\mathbf j$, $\\mathbf b = 5\\mathbf i - \\mathbf j$. Find $\\overrightarrow{AB}$ and $|\\overrightarrow{AB}|$.", "$3\\mathbf i - 4\\mathbf j$, magnitude 5.", 6],
+    ["Show $A, B, C$ are collinear when $\\overrightarrow{AB} = 2\\mathbf i - \\mathbf j$, $\\overrightarrow{AC} = 6\\mathbf i - 3\\mathbf j$.", "$\\overrightarrow{AC} = 3\\overrightarrow{AB}$ — parallel and share $A$.", 8],
+    ["$P, Q, R$ collinear with $Q$ one third of the way from $P$ to $R$. Show $\\mathbf q = \\dfrac{2\\mathbf p + \\mathbf r}{3}$.", "$\\mathbf q = \\mathbf p + \\tfrac13(\\mathbf r - \\mathbf p) = \\tfrac23\\mathbf p + \\tfrac13\\mathbf r$.", 9],
+    ["Fourth vertex $D$ of parallelogram $ABCD$ given $\\mathbf a, \\mathbf b, \\mathbf c$?", "$\\mathbf d = \\mathbf a + \\mathbf c - \\mathbf b$ (since $\\overrightarrow{AD} = \\overrightarrow{BC}$).", 11],
+    ["Unit vector in the direction of $3\\mathbf i - 4\\mathbf j$?", "$\\tfrac15(3\\mathbf i - 4\\mathbf j)$.", 13],
+    ["Exact area of a triangle with sides 5, 5 and included angle $90°$?", "$\\tfrac12 \\times 25 = 12.5$.", 14],
+    ["Points on line $AB$ with $|AP| = 2|BP|$?", "Two: $P$ between $A$ and $B$ with $\\mathbf p = \\mathbf a + \\tfrac23(\\mathbf b - \\mathbf a)$, and $P$ beyond $B$ with $\\mathbf p = \\mathbf a + 2(\\mathbf b - \\mathbf a)$.", 15]
   ],
   quiz: [
     { q: "$|2\\mathbf i - 3\\mathbf j + 6\\mathbf k| =$", opts: ["7", "11", "$\\sqrt{11}$", "5"], ans: 0, why: "$\\sqrt{4 + 9 + 36}$.", oi: 5 },
@@ -898,7 +839,6 @@ X("maths:10.3", {
     ["Line through $C$ and $M$ meets $OB$ at $N$. How do you find the ratio $ON : NB$?", "Write $\\overrightarrow{ON}$ two ways — as $\\lambda\\mathbf b$ and as $\\overrightarrow{OC} + \\mu\\overrightarrow{CM}$ — and equate coefficients of $\\mathbf a$ and $\\mathbf b$.", 11],
     ["Why can coefficients of $\\mathbf a$ and $\\mathbf b$ be equated?", "Because $\\mathbf a$ and $\\mathbf b$ are non-parallel, a vector has a unique expression $\\lambda\\mathbf a + \\mu\\mathbf b$.", 12],
     ["Parallelogram $PQRS$: $\\overrightarrow{PQ} = \\mathbf u$, $\\overrightarrow{PS} = \\mathbf v$. Diagonals?", "$\\overrightarrow{PR} = \\mathbf u + \\mathbf v$, $\\overrightarrow{QS} = \\mathbf v - \\mathbf u$.", 13],
-    ["Show $PQRS$ with $\\overrightarrow{PQ} = 3\\mathbf i + 4\\mathbf j$, $\\overrightarrow{PS} = 5\\mathbf j$ is a rhombus.", "$|PQ| = 5 = |PS|$ and it is a parallelogram, so all sides are 5.", 14],
     ["Exact area of that rhombus?", "$|PQ||PS|\\sin\\theta$ where $\\cos\\theta = \\tfrac45$ (angle between $3\\mathbf i + 4\\mathbf j$ and $\\mathbf j$): $25 \\times \\tfrac35 = 15$.", 15]
   ],
   quiz: [
@@ -925,12 +865,8 @@ X("maths:10.3", {
 
 X("maths:10.4", {
   flashcards: [
-    ["$\\overrightarrow{AB} = \\overrightarrow{BD}$ with $\\mathbf a = (1, 2, 3)$, $\\mathbf b = (4, 0, 5)$. Find $\\mathbf d$.", "$\\mathbf d = 2\\mathbf b - \\mathbf a = (7, -2, 7)$.", 6],
-    ["$|AC| = 4$ where $\\mathbf a = (1, 2, 3)$, $\\mathbf c = (a, 2, 3 + 2\\sqrt3)$: find $a$.", "$(a - 1)^2 + 12 = 16 \\Rightarrow a = 3$ or $-1$.", 7],
     ["Position vector of the point dividing $AB$ in the ratio $2 : 3$?", "$\\mathbf a + \\tfrac25(\\mathbf b - \\mathbf a) = \\tfrac35\\mathbf a + \\tfrac25\\mathbf b$.", 8],
-    ["A running track has vertices $A(0,0)$, $B(60, 0)$, $C(70, 30)$, $D(10, 30)$. Show $AD \\parallel BC$.", "$\\overrightarrow{AD} = 10\\mathbf i + 30\\mathbf j = \\overrightarrow{BC}$ — equal, so parallel.", 9],
     ["Average speed round that track (perimeter $60 + 2\\sqrt{1000} + 60$ m) in 40 s?", "$\\dfrac{120 + 20\\sqrt{10}}{40} \\approx 4.58$ m/s.", 10],
-    ["$A, B, C$ collinear with $\\mathbf a = (1, 1)$, $\\mathbf b = (3, 5)$, $\\mathbf c = (p, 13)$. Find $p$.", "$\\overrightarrow{AB} = (2, 4)$, $\\overrightarrow{AC} = (p - 1, 12) = 3(2, 4) \\Rightarrow p = 7$.", 11],
     ["Extend $OB$ to $D$ so that $CD \\parallel OA$… what condition?", "$\\mathbf d = k\\mathbf b$ and $\\mathbf d - \\mathbf c = \\lambda\\mathbf a$; equate components to find $k$.", 12]
   ],
   quiz: [

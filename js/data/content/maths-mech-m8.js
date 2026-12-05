@@ -817,17 +817,17 @@ C["maths:M8.4"] = {
     ] } }
   ],
   flashcards: [
-    ["State Newton's third law.", "If $A$ pushes or pulls $B$, then $B$ pushes or pulls $A$ with an equal and opposite force."],
-    ["Why don't third-law pairs cancel?", "They act on different bodies."],
-    ["What does \"inextensible\" give in a pulley problem?", "Both particles have the same speed and size of acceleration."],
-    ["What does \"smooth pulley\" give?", "The tension is the same either side."],
-    ["Masses $4m$ and $3m$ over a pulley: $a$?", "$\\frac{g}{7}$."],
-    ["Masses $4m$ and $3m$ over a smooth pulley: tension $T$?", "$\\frac{24mg}{7}$."],
-    ["Force on a pulley with both string parts vertical?", "$2T$."],
-    ["What happens to $T$ when the hanging particle hits the floor?", "It becomes zero (the string goes slack)."],
-    ["Mass on a smooth table after the string goes slack?", "Moves at constant speed."],
-    ["What is the quick way to find a car-and-trailer's acceleration?", "Whole system: external forces = total mass × $a$."],
-    ["Equilibrium of a particle?", "Resolve in two perpendicular directions; each sum is zero."]
+    ["State Newton's third law.", "If $A$ pushes or pulls $B$, then $B$ pushes or pulls $A$ with an equal and opposite force.", 0],
+    ["Why don't third-law pairs cancel?", "They act on different bodies.", 1],
+    ["What does \"inextensible\" give in a pulley problem?", "Both particles have the same speed and size of acceleration.", 2],
+    ["What does \"smooth pulley\" give?", "The tension is the same either side.", 3],
+    ["Masses $4m$ and $3m$ over a pulley: $a$?", "$\\frac{g}{7}$.", 4],
+    ["Masses $4m$ and $3m$ over a smooth pulley: tension $T$?", "$\\frac{24mg}{7}$.", 5],
+    ["Force on a pulley with both string parts vertical?", "$2T$.", 6],
+    ["What happens to $T$ when the hanging particle hits the floor?", "It becomes zero (the string goes slack).", 7],
+    ["Mass on a smooth table after the string goes slack?", "Moves at constant speed.", 8],
+    ["What is the quick way to find a car-and-trailer's acceleration?", "Whole system: external forces = total mass × $a$.", 9],
+    ["Equilibrium of a particle?", "Resolve in two perpendicular directions; each sum is zero.", 10]
   ],
   quiz: [
     { q: "A 3 kg and a 2 kg particle hang over a smooth pulley. The acceleration is", opts: ["$\\frac{g}{5}$", "$\\frac{g}{3}$", "$g$", "$\\frac{2g}{5}$"], ans: 0, why: "$(3 - 2)g / 5$." },
@@ -970,7 +970,7 @@ C["maths:M8.5"] = {
     ] } }
   ],
   flashcards: [
-    ["Resultant of $(2\\mathbf i + 3\\mathbf j)$ N and $(4\\mathbf i - 7\\mathbf j)$ N?", "$(6\\mathbf i - 4\\mathbf j)$ N."],
+    ["Resultant of $(2\\mathbf i + 3\\mathbf j)$ N and $(4\\mathbf i - 7\\mathbf j)$ N?", "$(6\\mathbf i - 4\\mathbf j)$ N.", 0],
     ["Condition for $a\\mathbf i + b\\mathbf j$ to be parallel to $3\\mathbf i + \\mathbf j$?", "$a = 3b$.", 2],
     ["A particle in equilibrium under $\\mathbf F_1$, $\\mathbf F_2$, $\\mathbf F_3$: $\\mathbf F_3$?", "$-(\\mathbf F_1 + \\mathbf F_2)$.", 3],
     ["Components of 10 N at 30° above $\\mathbf i$?", "$(8.66\\mathbf i + 5\\mathbf j)$ N.", 4],
@@ -1181,16 +1181,15 @@ C["maths:M8.6"] = {
     ] } }
   ],
   flashcards: [
-    ["State the friction model.", "$F \\le \\mu R$; $F = \\mu R$ when moving or on the point of moving."],
-    ["In which direction does friction act?", "Along the surface, opposing motion or the tendency to move."],
-    ["What is limiting equilibrium?", "At rest, with friction at its maximum $\\mu R$."],
-    ["On the point of sliding on a slope (no other forces): $\\mu$?", "$\\tan\\alpha$."],
-    ["Deceleration of a body sliding on a rough horizontal plane?", "$\\mu g$."],
-    ["What is the acceleration of a particle sliding down a rough slope?", "$g(\\sin\\alpha - \\mu\\cos\\alpha)$."],
-    ["Why is pushing at an angle worse than pulling?", "Pushing down increases $R$, so friction increases."],
-    ["When does a body at rest on a slope start sliding?", "When $\\tan\\alpha > \\mu$."],
-    ["Units of $\\mu$?", "None."],
-    ["5 kg block, $\\mu = 0.4$, pushed by 15 N. Friction?", "15 N (it stays at rest; $\\mu R = 19.6$)."]
+    ["State the friction model.", "$F \\le \\mu R$; $F = \\mu R$ when moving or on the point of moving.", 0],
+    ["In which direction does friction act?", "Along the surface, opposing motion or the tendency to move.", 1],
+    ["What is limiting equilibrium?", "At rest, with friction at its maximum $\\mu R$.", 2],
+    ["On the point of sliding on a slope (no other forces): $\\mu$?", "$\\tan\\alpha$.", 3],
+    ["Deceleration of a body sliding on a rough horizontal plane?", "$\\mu g$.", 4],
+    ["What is the acceleration of a particle sliding down a rough slope?", "$g(\\sin\\alpha - \\mu\\cos\\alpha)$.", 5],
+    ["Why is pushing at an angle worse than pulling?", "Pushing down increases $R$, so friction increases.", 6],
+    ["When does a body at rest on a slope start sliding?", "When $\\tan\\alpha > \\mu$.", 7],
+    ["Units of $\\mu$?", "None.", 8]
   ],
   quiz: [
     { q: "$\\mu = 0.4$, $R = 50$ N. The maximum friction is", opts: ["20 N", "125 N", "50 N", "0.4 N"], ans: 0, why: "$\\mu R$." },
