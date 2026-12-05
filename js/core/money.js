@@ -650,7 +650,9 @@
       raw: Array.isArray(raw.raw) ? raw.raw.slice(0, 16).map(function (c) { return String(c == null ? "" : c).slice(0, 160); }) : null,
       /* the bank's own words and its Type for an imported row (MG-08): the
          payee is the merchant made from them, and this is what it was */
-      bank: raw.bank && (raw.bank.text || raw.bank.type) ? { text: str(raw.bank.text, 240), type: str(raw.bank.type, 12) } : null,
+      bank: raw.bank && (raw.bank.text || raw.bank.type) ? Object.assign({ text: str(raw.bank.text, 240), type: str(raw.bank.type, 12) },
+        /* MG-51: the bank's own day, kept when a typed entry adopts the row */
+        /^\d{4}-\d{2}-\d{2}$/.test(raw.bank.date || "") ? { date: raw.bank.date } : {}) : null,
       /* an entry that was here BEFORE an import and took that import's
          identity (a confirmed occurrence the statement also listed): the
          batch that gave it, so undoing that import takes it off again */
@@ -1342,9 +1344,19 @@
          carry the bank's own id are never compared this way: their ids
          already say they are two payments. */
       function alikeKey(date, minor, kind, name) { return date + "|" + minor + "|" + kind + "|" + payeeKey(name); }
+      /* MG-60: a row of the app's own export carries no bank text; it is
+         known by its day, amount, direction and payee against EVERY stored
+         entry, imported ones too (each used once) */
+      var ownIdx = {};
+      function ownKey(date, minor, kind, payee) { return date + "|" + minor + "|" + kind + "|" + String(payee || "").trim().toLowerCase(); }
       (have || []).forEach(function (t) {
-        if (t.src === "csv" && t.bank && t.bank.text) {
-          var ak = alikeKey(t.date, t.minor, t.rule ? (t.kind === "in" ? "in" : "out") : t.kind, merchantOf(t.bank.text, t.bank.type).name);
+        var ok = ownKey(t.date, t.minor, t.kind, t.payee);
+        (ownIdx[ok] = ownIdx[ok] || []).push(t.syncId);
+        /* MG-51: an entry that ADOPTED a statement row is that bank entry
+           too: under the bank's day and words, so another export of the
+           same month (OFX after CSV) knows it */
+        if ((t.src === "csv" || t.adopt || t.imp) && t.bank && t.bank.text) {
+          var ak = alikeKey(t.src === "csv" ? t.date : (t.bank.date || t.date), t.minor, t.rule ? (t.kind === "in" ? "in" : "out") : t.kind, merchantOf(t.bank.text, t.bank.type).name);
           (alike[ak] = alike[ak] || []).push(!!(t.imp && t.imp.fitid));
         }
         if (t.imp && t.imp.k) {
@@ -1364,6 +1376,10 @@
             var lk = x.date + "|" + x.minor + "|" + keys[i].toLowerCase();
             if (legacy[lk] && legacy[lk].length) { used[legacy[lk].pop()] = true; dup = true; }
           }
+        }
+        if (!dup && x.own) {
+          var L = ownIdx[ownKey(x.date, x.minor, x.kind, x.payee)] || [];
+          while (L.length && !dup) { var sid = L.pop(); if (!used[sid]) { used[sid] = true; dup = true; } }
         }
         var ak = !x.own && x.bank && x.bank.text ? alikeKey(x.date, x.minor, x.kind, merchantOf(x.bank.text, x.bank.type).name) : null;
         if (dup) {
@@ -1606,7 +1622,7 @@
       patchTx(adopt.map(adoptOf), function (t) {
         if (t.imp && t.imp.k) return null;   // it has an identity already
         var x = adopt.filter(function (a) { return adoptOf(a) === t.syncId; })[0];
-        return normaliseTx(Object.assign({}, t, { imp: x.imp, raw: x.raw, bank: x.bank, adopt: batch, updatedAt: Date.now() }));
+        return normaliseTx(Object.assign({}, t, { imp: x.imp, raw: x.raw, bank: x.bank ? Object.assign({}, x.bank, { date: x.date }) : x.bank, adopt: batch, updatedAt: Date.now() }));
       }, function (e2, adopted) {
         var result = { added: txs.length, skipped: rows.length - txs.length, batch: batch, linked: marks.length, adopted: adopted || 0,
           created: created, suggest: Object.keys(suggest).map(function (k) { return suggest[k]; }) };

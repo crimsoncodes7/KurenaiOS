@@ -200,6 +200,8 @@
       metric: auto ? type : null,
       module: module || null,
       linkedEntryId: raw.linkedEntryId == null || raw.linkedEntryId === "" ? null : Number(raw.linkedEntryId),
+      /* GO-29: the title's cross-device identity (KOS.mediaLink) */
+      linkedSyncId: raw.linkedEntryId == null || raw.linkedEntryId === "" || typeof raw.linkedSyncId !== "string" || !raw.linkedSyncId ? null : raw.linkedSyncId,
       filterKind: ["genre", "tag", "list"].indexOf(filterKind) !== -1 ? filterKind : null,
       filterValue: String(filterValue || "").trim().slice(0, 100),
       genre: filterKind === "genre" ? String(filterValue || "").trim().slice(0, 100) : null,
@@ -279,6 +281,7 @@
     if (def && def.onCreate) def.onCreate(g);
     s.items.push(g);
     store.save();
+    if (g.linkedEntryId != null && !g.linkedSyncId && KOS.mediaLink) KOS.mediaLink.fill("goal", g);   /* GO-29 */
     return g;
   }
   /* the params a goal's measure reads, without what the engine itself
@@ -293,7 +296,8 @@
   function sourceChanged(a, b) {
     return a.type === b.type && (JSON.stringify(a.links || {}) !== JSON.stringify(b.links || {}) || (a.module || null) !== (b.module || null) ||
       (a.filterKind || null) !== (b.filterKind || null) || (a.filterValue || "") !== (b.filterValue || "") ||
-      (a.linkedEntryId || null) !== (b.linkedEntryId || null) || readParams(a) !== readParams(b));
+      (a.linkedEntryId || null) !== (b.linkedEntryId || null) || (a.linkedSyncId || null) !== (b.linkedSyncId || null) ||
+      readParams(a) !== readParams(b));
   }
   /* …or what it is judged against? */
   function judgedChanged(a, b) {
@@ -306,6 +310,15 @@
     patch = Object.assign({}, patch || {});
     if (patch.detail !== undefined && patch.description === undefined) patch.description = patch.detail;
     var prev = s.items[idx];
+    /* GO-29: an editor hands back this device's row id; the same title keeps
+       its link, another one is linked afresh (its syncId read from the row) */
+    var relink = false;
+    if (KOS.mediaLink && patch.linkedEntryId !== undefined && patch.linkedSyncId === undefined) {
+      var want = patch.linkedEntryId == null || patch.linkedEntryId === "" ? null : Number(patch.linkedEntryId);
+      var cur = KOS.mediaLink.localId(prev);
+      if (want != null && (want === cur || (cur == null && prev.linkedSyncId && want === prev.linkedEntryId))) delete patch.linkedEntryId;
+      else { patch.linkedSyncId = null; relink = want != null; }
+    }
     var next = normalise(Object.assign({}, prev, patch, { id: prev.id, updatedAt: Date.now() }));
     next.completionRecordedAt = prev.completionRecordedAt || next.completionRecordedAt;
     /* the past is not rewritten: outcomes survive an edit of the target */
@@ -315,9 +328,16 @@
        the rest are judged again from the start on the new one (the
        measure reads any past range), so weeks and months never overlap */
     if (next.repeat) {
+      /* GO-31: a period that ENDED before the goal's first period (the
+         history from before a Restart, or before Starts was moved on) is
+         kept as recorded — it overlaps nothing on the new grid and is never
+         read again */
+      var firstFrom = next.startDate ? periodOf(next, next.startDate).from : null, keyLen = next.repeat === "week" ? 10 : 7;
       Object.keys(next.outcomes).forEach(function (k) {
         var day = k.length === 7 ? (next.domain === "money" && KOS.money ? KOS.money.periodRange(k).from : k + "-01") : k;
-        if (periodOf(next, day).key !== k) delete next.outcomes[k];
+        if (periodOf(next, day).key === k) return;
+        if (k.length === keyLen && firstFrom && periodEnd(next, k) < firstFrom) return;
+        delete next.outcomes[k];
       });
     }
     var def = BY_ID[next.type];
@@ -346,6 +366,7 @@
     }
     s.items[idx] = next;
     store.save();
+    if (relink) KOS.mediaLink.fill("goal", next);
     return next;
   }
   function remove(id) {
@@ -362,16 +383,44 @@
     return update(id, { status: "active", completedAt: null, failedAt: null, failedManual: false });
   }
   function archive(id, on) { return update(id, { archived: on !== false }); }
+  /* the deadline a goal is judged against: an exam goal's is read from its
+     exam (and its own earlier By), every other goal's is its own */
+  function deadlineFor(g) {
+    var def = BY_ID[g.type];
+    return def && def.deadlineOf && !unlinked(g) ? (def.deadlineOf(g) || g.deadline) : g.deadline;
+  }
+  /* GO-30: can a Restart judge it again? An exam goal follows its exam, so
+     once the exam has passed a restart would be missed again at once: it
+     is linked to another exam instead */
+  function restartable(id) {
+    var g = get(id);
+    if (!g) return { ok: false };
+    var def = BY_ID[g.type];
+    if (!def || !def.deadlineOf || unlinked(g) || g.repeat) return { ok: true };
+    var probe = Object.assign({}, g, { params: Object.assign({}, g.params) });
+    delete probe.params.by;
+    var dl = def.deadlineOf(probe);
+    return dl && dl < todayISO() ? { ok: false, why: "exam-passed" } : { ok: true };
+  }
   /* a missed or finished goal starts again from today, its history kept */
   function restart(id, patch) {
     var g = get(id);
     if (!g) return null;
+    var exam = BY_ID[g.type] && BY_ID[g.type].deadlineOf && !unlinked(g) && !g.repeat;
+    if (exam && !restartable(id).ok) return null;
     var ledger = data().completionLedger;
     if (ledger[g.id]) delete ledger[g.id];
     var def = BY_ID[g.type];
     /* a restart is a fresh judgement: a recorded breach (GO-08) goes */
     var params = Object.assign({}, g.params);
     delete params.breach;
+    /* GO-30: an exam goal's own By is what it missed; the restarted goal
+       runs to its exam's date */
+    if (exam) {
+      delete params.by;
+      patch = Object.assign({}, patch || {});
+      patch.deadline = BY_ID[g.type].deadlineOf(Object.assign({}, g, { params: params })) || patch.deadline || null;
+    }
     var next = update(id, Object.assign({ status: "active", completedAt: null, failedAt: null, failedManual: false,
       completionRecordedAt: null, archived: false, startDate: todayISO(), params: params,
       current: g.kind === "manual" ? 0 : g.current }, patch || {}));
@@ -979,7 +1028,11 @@
     measure: function (g, ctx, cb) {
       var gold = (store.state.governor && store.state.governor.gold) || 0;
       var it = g.params && g.params.item && KOS.governor && KOS.governor.item ? KOS.governor.item(g.params.item) : null;
-      cb({ current: gold, target: it && it.price ? it.price : g.target, unit: "gold", meta: it ? it.name : "" });
+      var price = it && it.price ? it.price : g.target;
+      /* CARBON-4-pre-7: the item bought is the goal reached — spending the
+         gold on it is never a miss, in Goals or in a Report */
+      var owned = !!(it && KOS.governor.owns && KOS.governor.owns(it.id));
+      cb({ current: owned ? Math.max(gold, price) : gold, target: price, unit: "gold", meta: it ? (owned ? it.name + " · owned" : it.name) : "" });
     } });
 
   /* ================= notices (the `goal` notification kind) =================
@@ -1056,6 +1109,8 @@
     var g = get(id), a = KOS.exams && KOS.exams.get(examId);
     if (!g || !a) return null;
     var p = Object.assign({}, g.params); delete p.examGone;
+    /* GO-30: a By already passed belonged to the exam it was missed for */
+    if (p.by && p.by < todayISO()) delete p.by;
     var l = Object.assign({}, g.links, { examId: a.id });
     if (a.subject) l.subject = a.subject;
     return update(g.id, { links: l, params: p, archived: false, deadline: a.date || g.deadline });
@@ -1101,7 +1156,7 @@
     metrics: function () { return TYPES.filter(function (d) { return d.auto; }).map(function (d) { return { id: d.id, label: d.label }; }); },
     all: all, get: get, add: add, update: update, remove: remove, nudge: nudge, reopen: reopen,
     pin: pin, pinned: pinned, PIN_MAX: PIN_MAX,
-    archive: archive, restart: restart,
+    archive: archive, restart: restart, restartable: restartable, deadlineFor: deadlineFor,
     byExam: byExam, unlinkExam: unlinkExam, linkExam: linkExam, judgeUnlinked: judgeUnlinked, unlinked: unlinked,
     compute: compute, normalise: normalise, metricLabel: metricLabel,
     periodOf: periodOf, periodEnd: periodEnd, spanOf: spanOf, isMiss: isMiss, finished: finished, pace: pace, expectedOf: expectedOf, series: series, projected: projected, runOf: runOf,

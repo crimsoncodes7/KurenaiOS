@@ -396,8 +396,17 @@
       if (!o) return true;
       return !!e.done !== !!o.done || txt(e.note) !== txt(o.note) || list(e.sat) !== list(o.sat) ||
         days(e.lessonDays) !== days(o.lessonDays) || txt(e.tag) !== txt(o.tag) ||
-        txt(e.wb) !== txt(o.wb) || txt(e.title) !== txt(o.title);
+        txt(e.wb) !== txt(o.wb) || txt(e.title) !== txt(o.title) ||
+        /* DI-29: U4's per-row hide, order and weekday are the user's too */
+        !!e.hidden !== !!o.hidden || num(e.order) !== num(o.order) || num(e.day) !== num(o.day);
     });
+  }
+  function num(v) { return v == null || v === "" || isNaN(+v) ? null : +v; }
+  /* DI-29: the Daily Review's settings (U6's per-day slot times among them)
+     differ from the shipped ones — the record minus its days, normalised */
+  function reviewConfigured(dr) {
+    if (!dr || typeof dr !== "object" || !KOS.dayReview || !KOS.dayReview.normalise) return false;
+    return JSON.stringify(KOS.dayReview.normalise(dr)) !== JSON.stringify(KOS.dayReview.normalise({}));
   }
   function moneyTouched(m) {
     if (!m || typeof m !== "object") return false;
@@ -432,6 +441,7 @@
     })) return "exams.assessments";
     for (var j = 0; j < EVIDENCE_MAPS.length; j++) if (nonEmptyMap(at(s, EVIDENCE_MAPS[j]))) return EVIDENCE_MAPS[j];
     if (reviewActed(s.dayReview && s.dayReview.days)) return "dayReview.days";
+    if (reviewConfigured(s.dayReview)) return "dayReview.config";
     for (var q = 0; q < SETTINGS.length; q++) if (!shipped(at(s, SETTINGS[q][0]), SETTINGS[q][1])) return SETTINGS[q][0];
     if (pacingTouched(s.pacing)) return "pacing";
     if (moneyTouched(s.money)) return "money";
@@ -471,6 +481,11 @@
       if (a && isSeedTitle(a.title) && a.links && a.links.calendarId != null) delete as[k];
     });
     if (!pacingTouched(mine.pacing)) take("pacing");
+    /* DI-29: review settings still shipped here take the account's */
+    if (!reviewConfigured(mine.dayReview) && theirs && theirs.dayReview && typeof theirs.dayReview === "object") {
+      var dr = mine.dayReview = mine.dayReview && typeof mine.dayReview === "object" ? mine.dayReview : {};
+      Object.keys(theirs.dayReview).forEach(function (k) { if (k !== "days" && k !== "v") dr[k] = JSON.parse(JSON.stringify(theirs.dayReview[k])); });
+    }
     if (!moneyTouched(mine.money)) take("money");
     if (!itUnitsTouched(mine.itUnits) && shipped(at(mine, "itUnits.target"), "Distinction*") &&
         shipped(at(mine, "itUnits.year1"), { qualification: "H019", grade: "Distinction" })) take("itUnits");
@@ -1257,6 +1272,8 @@
         KOS.mediadb.put(merged, function (e3, recSaved) {
           if (e3 || !recSaved) { next(); return; }
           out.applied++;
+          /* GO-29 / CL-90: links to the losing syncId follow the winner */
+          if (KOS.mediaLink) KOS.mediaLink.repoint({ syncId: loser, id: loser === dup.syncId ? dup.id : null }, recSaved);
           /* either way the merged row differs from what the cloud holds,
              so it is left DIRTY (no cleanLocal) and pushes next cycle; the
              losing remote row is remembered as deleted so its echo is

@@ -176,7 +176,9 @@ step("D · the timed paper records, and the tally puts marks on it", async () =>
   app.document.querySelector("[data-ui~='ui.confirm-yes']").click(); await app.settle();
   const chip = app.document.querySelector("[data-ui~='exams.mchip']:not([disabled])");
   chip.click(); await app.settle();
-  app.document.querySelector("[data-ui~='exams.tally-log']").click();
+  app.document.querySelector("[data-ui~='exams.tally-log']").click(); await app.settle();
+  const confirmPartial = app.document.querySelector("[data-ui~='ui.confirm-yes']");
+  if (confirmPartial) { confirmPartial.click(); await app.settle(); }
   for (let i = 0; i < 60; i++) await app.settle();
   const r = await cb((c) => A.get(s.rec, c));
   eq(r.ev.map((x) => x[1]).join(""), "oofprz", "start opens Q1, next opens Q2, flag, pause, resume, end");

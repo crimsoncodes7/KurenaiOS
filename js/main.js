@@ -283,6 +283,11 @@
         });
       });
     }, 5000);
+    /* GO-29 / CL-90: every goal and Wishlist link that names a vault row by
+       this device's id is resolved to the row's syncId, once per boot,
+       after the fold above (KOS.mediaLink.migrate: a link is written back
+       only where the title agrees, or by the title where the id is gone) */
+    setTimeout(function () { if (KOS.mediaLink) KOS.mediaLink.migrate(); }, 6500);
   }
 
   /* ---- autonomous two-way sync (Build 3j) ----

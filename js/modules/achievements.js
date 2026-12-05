@@ -31,8 +31,7 @@
   function setPrefs(patch) { var ui = U(); ui.achView = Object.assign({}, prefs(), patch); store.save(); }
 
   /* ================= the medal ================= */
-  /* a medal of 96 CSS px or less reads the 192 px copy (1F; tools/gen_badge_small.py),
-     which covers it at a pixel ratio of 2; the 120 and 208 px medals the 384 px art */
+  /* <= 96 px reads 192 px sm/ copy (tools/gen_badge_small.py); larger reads 384 px */
   var SMALL_MAX = 96;
   function artSrc(d, px) {
     if (!(d && d.art && ART[d.art])) return null;
@@ -53,14 +52,15 @@
     }
     var size = o.px ? null : o.size || "md";
     var src = v.masked ? null : artSrc(d, o.px || SIZE_PX[size] || 88);
+    var img = src ? el("img", { src: src, alt: "", loading: "lazy", decoding: "async", draggable: "false" }) : null;
+    if (img && src.indexOf("/sm/") >= 0) img.addEventListener("error", function () { if (!img._f) { img._f = 1; img.setAttribute("src", artSrc(d, 97)); } });
     var node = el("span", { class: "k-ach-medal", "data-ui": "ach.medal", "data-state": state, "data-size": size, "data-rim": rimOf(o.px || SIZE_PX[size] || 88),
       "data-gold": d.gold ? "" : null, role: o.decorative ? null : "img",
       "aria-hidden": o.decorative ? "true" : null,
       "aria-label": o.decorative ? null : (o.label || medalLabel(v, o.tier)) }, [
       el("span", { class: "k-ach-ring", "aria-hidden": "true" }),
       el("span", { class: "k-ach-disc", "aria-hidden": "true" }, [
-        src ? el("img", { src: src, alt: "", loading: "lazy", decoding: "async", draggable: "false" })
-          : el("span", { class: "k-ach-glyph", lang: "ja", text: v.masked ? "?" : glyphOf(d) })
+        img || el("span", { class: "k-ach-glyph", lang: "ja", text: v.masked ? "?" : glyphOf(d) })
       ]),
       el("span", { class: "k-ach-sweep", "aria-hidden": "true" })
     ]);

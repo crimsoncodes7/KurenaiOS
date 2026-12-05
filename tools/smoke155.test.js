@@ -80,7 +80,10 @@ step("C · Due today's questions, capped per subject", () => {
   const Q = K.questions, S = K.store.state;
   Object.keys(S.srs).filter(Q.isKey).forEach((k) => delete S.srs[k]);
   S.questions.items = {};
-  for (let i = 0; i < 14; i++) S.srs["q:maths:1.1:" + i] = { due: K.srs.addDays(TODAY, -(i % 3)), last: "2026-11-01", views: 1, reps: 1, lapses: 0, s: 3, d: 5, ivl: 3, lastRating: 2, fl: "2026-11-01" };
+  /* fourteen REAL Maths questions (DI-30: a schedule whose item is gone is
+     never counted, and 1.1 has twelve): 1.1's twelve and two of 2.1's */
+  const mk = (i) => i < 12 ? "q:maths:1.1:" + i : "q:maths:2.1:" + (i - 12);
+  for (let i = 0; i < 14; i++) S.srs[mk(i)] = { due: K.srs.addDays(TODAY, -(i % 3)), last: "2026-11-01", views: 1, reps: 1, lapses: 0, s: 3, d: 5, ivl: 3, lastRating: 2, fl: "2026-11-01" };
   S.srs["e:compsci:4.1.1.1:0"] = { due: TODAY, last: "2026-11-01", views: 1, reps: 1, lapses: 0, s: 3, d: 5, ivl: 3, lastRating: 2, fl: "2026-11-01" };
   const F200 = K.spec.leaves("it", "F200")[0].ref;
   S.srs["e:it:" + F200 + ":0"] = { due: TODAY, last: "2026-11-01", views: 1, reps: 1, lapses: 0, s: 3, d: 5, ivl: 3, lastRating: 2, fl: "2026-11-01" };

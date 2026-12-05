@@ -19,12 +19,12 @@ chronological diary here.
   (`docs/audit/2026-11/REMEDIATION_PLAN.md`); the Exams & Papers rework is
   `docs/exams-rework-plan.md` (branch `feat/exams-plan` until it merges).
 - Production: https://kurenai-os.pages.dev
-- Latest release: sw `kos-qol-8` (5 December 2026). Every release
+- Latest release: sw `kos-qol-9` (5 December 2026). Every release
   before it, with what it shipped, its immutable URL and its branch, is in
   [`docs/RELEASES.md`](docs/RELEASES.md), newest first; a new release adds
   its entry there and changes only this line and the next here.
-- Service-worker version: `kos-qol-8`
-- Required smoke gate: 186 / 186 suites (`""`, 2–156, 160–164 and 180–204) — `npm test`;
+- Service-worker version: `kos-qol-9`
+- Required smoke gate: 189 / 189 suites (`""`, 2–156, 160–164 and 180–207) — `npm test`;
   what each suite holds: [`docs/SMOKE.md`](docs/SMOKE.md). New suites on this
   account are numbered from 180 (see `docs/HANDOFF.md`).
 - Backend as deployed (20 November 2026, the server-function clean-ups
@@ -59,7 +59,7 @@ from `file://`. Use HTTP for PWA, cloud and browser-audit work.
 python3 tools/dev_server.py 8765       # http.server with no-store, so edits show on one reload
 npm install jsdom fake-indexeddb       # test-only dependencies, once
 npm test                               # the whole smoke gate in parallel (tools/run_smoke.mjs; --skip, --repeat)
-for i in "" {2..156} {160..164} {180..201}; do node "tools/smoke${i}.test.js"; done   # the same, one at a time
+for i in "" {2..156} {160..164} {180..207}; do node "tools/smoke${i}.test.js"; done   # the same, one at a time
 node tools/fill_check.mjs              # every figure and part to fill in (5.19): figures compile, SQL runs, predicts run
 node tools/gen_moved_cards.mjs         # js/data/moved-cards.js: Maths' several-step cards that live as exam questions (5.19; --check)
 node tools/ja_valid_check.mjs          # Japanese: kana, conjugation, every validator, strokes on every kana
@@ -274,7 +274,7 @@ domain file AND its line here, in the same commit.
 
 *Cloud sync*
 - **31** Cloud sync is replication outside the Governor and media push; local save succeeds independently and offline use stays complete.
-- **32** `syncId` and `fileId` are the cross-device identities; every local deletion records a tombstone and a remote deletion is never requeued.
+- **32** `syncId` and `fileId` are the cross-device identities; every local deletion records a tombstone and a remote deletion is never requeued; goal and Wishlist title links are `linkedSyncId`.
 - **33** Sync is push-then-pull with server timestamps and no client clock comparison; the state document is reconciled by a three-way merge.
 - **33a** Assignments, reminders and events take random string ids (old numbers kept, read back by `KOS.store.idOf`); other colliding per-device ids are re-keyed locally and every known reference rewritten; any new record array or cross-reference must be registered there.
 - **33b** `focus.active` is per device and owned by one tab through the `kos-focus` lock; it must never land on another device.
@@ -296,7 +296,7 @@ domain file AND its line here, in the same commit.
 - **7** Every database uses its designated store with the data-namespace suffix and is listed in `KOS.stores`; backups exclude every credential.
 - **8** Vaults and search never read an unbounded collection; use indexes, cursor caps and 60-entry lazy batches.
 - **9** Pull sync owns list state but preserves the manual layer and local crop/source pairs; AniList-held lists follow the pull, app-only lists union.
-- **10** VN and Game progress is derived from one source via `mediadb.vnSource()`; never store a parallel progress value.
+- **10** VN and Game progress is derived from one source via `mediadb.vnSource()`; never store a parallel progress value; a route counts only when cleared.
 - **11** Upsert identity order is VNDB, AniList, MAL id, each matched only within the incoming row's module; title claiming is VN-only.
 - **12** Push only AniList-owned Anime/Books or VNDB-owned VNs; Games never push and the vault itself makes no provider request.
 - **13** Push payloads contain only list status, progress or volumes, and a non-zero score.

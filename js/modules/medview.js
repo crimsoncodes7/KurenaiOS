@@ -951,7 +951,16 @@
       var i = indexOf(sectionId), t = bar.querySelectorAll("[role='tab']")[i];
       if (t) { t.textContent = text; panels[i].setAttribute("aria-label", text); }
     }
-    return { bar: tabItems.length > 1 ? bar : null, body: wrap, show: show, panels: panels, indexOf: indexOf, rename: rename };
+    /* a tab with nothing to show yet (a VN's Route or Chapter): hidden,
+       and back in sight the moment there is; hiding the open one opens
+       the tab before it */
+    function setHidden(sectionId, hide) {
+      var i = indexOf(sectionId), t = bar.querySelectorAll("[role='tab']")[i];
+      if (!t) return;
+      t.hidden = !!hide;
+      if (hide && !panels[i].hidden) show(Math.max(0, i - 1));
+    }
+    return { bar: tabItems.length > 1 ? bar : null, body: wrap, show: show, panels: panels, indexOf: indexOf, rename: rename, setHidden: setHidden };
   }
   function editorBanner(opts, overlay) {
     var e = opts.entry;
@@ -1039,11 +1048,18 @@
     KOS.ui.state(overlay, "drawer", true);
     /* the watch link's field joins the Shelf (or Your layer) of every vault */
     if (KOS.watchLink && opts.entry) {
-      var home = ["ownership", "personal"].map(function (id) {
+      var targets = opts.entry.module === "books" ? ["ownership"] : ["personal", "taxonomy"];
+      var home = targets.map(function (id) {
         return opts.form.filter(function (n) { return n && n.getAttribute && n.getAttribute("data-edit-section") === id; })[0];
       }).filter(Boolean)[0];
       var grid = home && (home.querySelector("[data-ui~='vault.editor-grid']") || home.querySelector("[data-ui~='vault.editor-body']"));
-      if (grid) grid.appendChild(KOS.watchLink.field(opts.entry));
+      if (grid) {
+        var note = grid.querySelector("textarea[data-ui~='ui.note-area']");
+        var noteField = note && note.closest("[data-ui~='ui.field']");
+        var wf = KOS.watchLink.field(opts.entry);
+        if (noteField && noteField.parentNode === grid) grid.insertBefore(wf, noteField);
+        else grid.appendChild(wf);
+      }
     }
     var tabs = editorTabs(opts.form, opts.tabs);
     var name = (opts.isNew ? "Add to " : "Edit — ") + opts.label;
@@ -1079,6 +1095,7 @@
     overlay.showTab = tabs.show;
     overlay.showSection = function (id) { var i = tabs.indexOf(id); if (i !== -1) tabs.show(i); };
     overlay.renameTab = tabs.rename;
+    overlay.setTabHidden = tabs.setHidden;
     KOS.ui.openDialog(overlay);
     /* focus lands in the tab that holds it */
     if (opts.focus) {

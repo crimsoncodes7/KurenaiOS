@@ -68,8 +68,10 @@
   reg("chapters-read", "Read chapters", "頁", {}, function (g, ctx, cb) { inPeriod(ctx, function (p, m) { cb({ current: (m("books").progress || 0) + (m("books").chapter || 0), unit: "chapters" }); }); }, REPEAT);
   reg("volumes-read", "Read volumes", "冊", {}, function (g, ctx, cb) { inPeriod(ctx, function (p, m) { cb({ current: m("books").volumes || 0, unit: "volumes" }); }); }, REPEAT);
   function linked(g, ctx, cb) {
-    if (!g.linkedEntryId) { cb({ current: 0, unit: "title", meta: "No title linked" }); return; }
-    KOS.mediadb.get(g.linkedEntryId, function (err, entry) {
+    if (!g.linkedEntryId && !g.linkedSyncId) { cb({ current: 0, unit: "title", meta: "No title linked" }); return; }
+    /* GO-29: by the title's syncId, so every device measures the same title */
+    KOS.mediaLink.resolve("goal", g, function (entry) {
+      var err = null;
       var r = { current: 0, target: g.target, unit: "", meta: "" };
       if (!entry || err) { r.meta = "Linked title is no longer in the vault"; cb(r); return; }
       r.meta = entry.title;

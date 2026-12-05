@@ -688,12 +688,16 @@
   /* ======================================================================
      32z–32ab · the Daily 15: reviews · one sitting · one question
      ====================================================================== */
+  function extraSet(d) { d.step = "reviews"; d.extra = true; d.results = []; d.logged = false; d.paid = 0; }
   function daily(main, arg) {
     var ui = M().ui(), t = today();
     var d = ui.daily && ui.daily.day === t ? ui.daily : (ui.daily = { day: t, step: "intro", parts: {}, results: [] });
     var plan = M().planDay(t);
     if (arg.mode === "reviews" && d.step === "intro") { d.only = "reviews"; }
-    if (arg.mode === "cards" && d.doneAt) { d.step = "reviews"; d.extra = true; d.results = []; }
+    /* MI-20: "One more card set" starts a NEW set once — its own results,
+       its own entry, its own pay — never on a redraw of a set in progress */
+    var visit = KOS.view && KOS.view.memo ? KOS.view.memo("mind.extra-set", function () { return {}; }) : {};
+    if (arg.mode === "cards" && d.doneAt && !visit.started && (!d.extra || d.logged)) { visit.started = true; extraSet(d); }
     KOS.store.save();
     var frame = el("div", { class: "k-mind-run", "data-ui": "mind.daily-run" });
     main.appendChild(frame);
@@ -888,7 +892,7 @@
       if (rows.length) body.appendChild(el("dl", { class: "k-mind-dl" }, rows.map(function (r) { return el("div", {}, [el("dt", { text: r[0] }), el("dd", { text: r[1] })]); })));
       body.appendChild(el("div", { class: "k-mind-thumb" }, [
         el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", text: "Back to Mind", onclick: function () { KOS.show("subject", SID); } }),
-        M().due(t).length ? el("button", { type: "button", class: "k-btn", text: "One more card set", onclick: function () { d.step = "reviews"; d.extra = true; d.results = []; d.logged = false; save(); draw(); } }) : null
+        M().due(t).length ? el("button", { type: "button", class: "k-btn", text: "One more card set", onclick: function () { extraSet(d); save(); draw(); } }) : null
       ].filter(Boolean)));
     }
     /* leaving mid-sitting resumes with a welcome-back card */
@@ -955,14 +959,23 @@
      standalone Mind card review (#/mind/cards) — outside the Daily 15
      ====================================================================== */
   function cardsPage(main) {
-    var t = today(), results = [], logged = false, paid = 0;
-    function finishOnce() {
-      if (logged || !results.length) return;
-      logged = true;
-      var out = M().finishReviews(results);
+    /* MI-22 (and SY-34): the run is ONE ledger entry from its first rating,
+       kept up to date and paid by difference as each card is rated
+       (KOS.mind.syncReviews, invariant 167); where it stands is per device
+       (KOS.sessions.run "mind:cards"), so a redraw, leaving and coming back,
+       a reload or an iPad evicting the app picks it up — nothing is lost
+       and nothing is split in two */
+    var t = today(), RR = KOS.sessions.run, RKEY = "mind:cards", rec = RR.get(RKEY);
+    var resumed = !!(rec && rec.sid && Array.isArray(rec.results) && rec.results.length);
+    var sid = resumed ? rec.sid : null, results = resumed ? rec.results.slice() : [], paid = 0;
+    function keep(done) {
+      if (!results.length) return;
+      if (!sid) sid = RR.newId();
+      var out = M().syncReviews(sid, results, { done: done });
       paid = out ? out.paid : 0;
+      if (done) RR.drop(RKEY); else RR.put(RKEY, { kind: "mind-cards", sid: sid, results: results });
     }
-    if (KOS.view && KOS.view.onDispose) KOS.view.onDispose(finishOnce);
+    function finishOnce() { keep(true); }
     var frame = el("div", { class: "k-mind-run", "data-ui": "mind.cards-run" });
     var countEl = el("span", { class: "k-mono k-muted" });
     frame.appendChild(el("div", { class: "k-mind-run-h" }, [
@@ -976,6 +989,21 @@
     function draw() {
       body.innerHTML = "";
       var queue = M().due(t, true).filter(function (k) { return !results.some(function (r) { return r.key === k; }); });
+      if (!queue.length && results.length) {
+        /* picked up with nothing left: the run is finished, once */
+        finishOnce();
+        countEl.textContent = "";
+        body.appendChild(el("div", { class: "k-mind-done", "data-ui": "mind.cards-done" }, [
+          el("span", { class: "k-mind-emblem", lang: "ja", "aria-hidden": "true", text: "心" }),
+          el("div", {}, [el("b", { text: "All due cards reviewed." }),
+            el("p", { class: "k-mind-read", text: results.length + (results.length === 1 ? " card rated" : " cards rated") + (paid ? " · +" + paid + " XP" : "") + "." })])]));
+        return;
+      }
+      if (resumed) {
+        resumed = false;
+        body.appendChild(el("p", { class: "k-muted k-mind-small", "data-ui": "mind.cards-resumed", role: "status",
+          text: "Picked up where you left off · " + results.length + (results.length === 1 ? " card" : " cards") + " rated." }));
+      }
       if (!queue.length) {
         /* only on a fresh page: a run in progress ends in the session's onFinish */
         countEl.textContent = "";
@@ -994,6 +1022,7 @@
         requeueAgain: false,
         onRate: function (c, idx, rated) {
           results.push({ key: c.key, grade: idx + 1 });
+          keep(false);
           if (rated) announce(GRADE_LABELS[idx] + ". Back in " + rated.ivl + (rated.ivl === 1 ? " day." : " days."));
         },
         onFinish: function () {

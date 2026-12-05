@@ -252,6 +252,10 @@ Read this file before editing or testing anything in its domain.
     checkpoint's Writing shows none; a checkpoint draws its questions per attempt (JM-16, JM-20).
     A facet merges WHOLE in the cloud merge: changed on both devices, the one
     reviewed later wins every field. Every rating writes one review-log row (`src: "ja"`).
+    ONE answer per exercise: `KOS.jaRun.mount` locks an exercise once it is graded (all but
+    a near still to retry), so a second press never repaints the verdict or reports again,
+    and a checkpoint scores, and the kana page records, each question's first answer only
+    (JM-40, JM-41, JM-51).
 114. Validators (`KOS.jaValid`) are pure and return one of four verdicts — correct, accepted,
     near, wrong — with a diagnosis; nothing is AI-graded. A new exercise ships only when its
     expected answers pass `tools/ja_valid_check.mjs`.
@@ -386,7 +390,10 @@ Read this file before editing or testing anything in its domain.
     an exam subject (`KOS.subjects`, hue `--mind`, Fuji), and has NO
     streak of its own: it feeds the study streak only. PAY ONCE
     (`KOS.mind.award`, type `mind`): a review block is ONE entry paying +1
-    XP a passed card, at most 15 a day; a lesson's first finish 12 XP, 2
+    XP a passed card, at most 15 a day — a card run outside the Daily 15
+    (`#/mind/cards`) from its first rating, kept up to date and paid by
+    difference (`KOS.mind.syncReviews`, invariant 167; MI-22), and each
+    "One more card set" its own entry (MI-20); a lesson's first finish 12 XP, 2
     gold, +2 HP; a unit checkpoint 50/12/+4 on its FIRST PASS only (at least two thirds of
     the scenarios right and half the rubric in one attempt, `KOS.mind.cpRule`, stated on the
     page; the record keeps the best of every attempt, so a retake never lowers a rung); a path 120/30/+8. Writing —

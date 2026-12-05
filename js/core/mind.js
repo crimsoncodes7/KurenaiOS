@@ -282,6 +282,23 @@
     return { passed: passed, paid: paid, capped: paid < passed * REVIEW_XP };
   }
 
+  /* syncReviews(sid, results, {done}) — MI-22: a card run outside the Daily
+     15 is ONE ledger entry from its first rating (invariant 167), found
+     again by `sid` and paid by difference under the day's cap, counted
+     against the day's OTHER review entries; a pay never falls */
+  function syncReviews(sid, results, o) {
+    o = o || {};
+    var graded = (results || []).filter(function (r) { return r && r.grade; });
+    if (!graded.length || !sid) return { passed: 0, paid: 0, capped: false };
+    var passed = graded.filter(function (r) { return r.grade > 1; }).length;
+    var e = KOS.sessions.bySid(sid), own = e && e.award ? e.award.xp || 0 : 0;
+    var others = paidToday() - (e && e.date === today() ? own : 0);
+    var pay = Math.max(e && e.metrics ? e.metrics.pay || 0 : 0, Math.min(Math.max(0, REVIEW_CAP - others), passed * REVIEW_XP));
+    KOS.sessions.upsert(sid, { type: "mind", subject: SID, ref: null,
+      metrics: { kind: "reviews", cards: graded.length, passed: passed, pay: pay, done: !!o.done } });
+    return { passed: passed, paid: pay, capped: pay < passed * REVIEW_XP };
+  }
+
   /* ---------------- the ladder (invariant 137) ---------------- */
   /* MI-03: the rungs a concept CAN reach — read from the authored content,
      the same sources the ladder reads. A rung with no exercise behind it
@@ -710,7 +727,7 @@
     markPage: markPage, setVote: setVote, answerCheck: answerCheck, checkPassed: checkPassed, pagesRead: pagesRead,
     saveExplain: saveExplain, takePosition: takePosition, versions: versions, latest: latest, position: position, positions: positions,
     keepPosition: keepPosition, retirePosition: retirePosition, revisitsDue: revisitsDue, park: park, promptDone: promptDone, parkedList: parkedList,
-    introduce: introduce, preview: preview, rateCard: rateCard, due: due, finishReviews: finishReviews, paidToday: paidToday,
+    introduce: introduce, preview: preview, rateCard: rateCard, due: due, finishReviews: finishReviews, syncReviews: syncReviews, paidToday: paidToday,
     ladder: ladder, rung: rung, reach: reach, metConcepts: metConcepts, rungCounts: rungCounts, reachCounts: reachCounts, furthest: furthest,
     evidence: evidence, syncChecks: syncChecks, syncAll: syncAll, finished: finished, completed: completed, maybeFinish: maybeFinish, recordCheckpoint: recordCheckpoint, cpRule: cpRule, award: award,
     started: started, unitState: unitState, nextLesson: nextLesson, currentUnit: currentUnit, suggestedNext: suggestedNext, stats: stats,

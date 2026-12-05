@@ -100,11 +100,23 @@
   /* mount(host, ex, done(result)) — result: { key, verdict, hints, ms } */
   function mount(host, ex, done) {
     host.innerHTML = "";
-    var t0 = Date.now(), hints = 0, tries = 0;
+    var t0 = Date.now(), hints = 0, tries = 0, locked = false;
     var body = el("div", { class: "k-ja-ex", "data-ui": "ja.exercise", "data-kind": ex.kind });
     var out = el("div", { class: "k-ja-ex-out", "data-ui": "ja.exercise-out" });
     host.appendChild(body); host.appendChild(out);
+    /* JM-40, JM-41, JM-51: ONE answer per exercise. Once it is graded
+       (anything but a near that may still be retried) the answer, the
+       options, the pad's Check and its helpers are locked, and a second
+       press can neither repaint the verdict nor report it again — so no
+       caller (a session, a checkpoint, the kana page) counts it twice */
+    function lock() {
+      locked = true;
+      [].forEach.call(body.querySelectorAll("input, textarea, [data-ui~='ja.check'], [data-ui~='ja.option'], [data-ui~='ja.dont-know'], " +
+        "[data-ui~='ja.type-instead'], [data-ui~='ja.show-model'], [data-ui~='ja.undo'], [data-ui~='ja.clear']"), function (n) { n.disabled = true; });
+      KOS.ui.state(body, "answered", true);
+    }
     function finish(res) {
+      if (locked) return;
       res.key = ex.key; res.hints = hints; res.ms = Date.now() - t0; res.tries = tries;   // JM-17: Easy only on a first try
       out.innerHTML = "";
       out.appendChild(U().verdict(res));
@@ -114,6 +126,7 @@
           onclick: function () { out.innerHTML = ""; if (ex.retry) ex.retry(); } })]));
         return;
       }
+      lock();
       done(res);
     }
 

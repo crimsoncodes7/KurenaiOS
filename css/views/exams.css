@@ -1235,7 +1235,8 @@ button.k-ex-ptr { inline-size: 100%; border-inline: 0; border-block-end: 0; back
 @media (max-width: 700px) {
 .k-xs-days { padding-inline-start: 0; border-inline-start: 0; }
 .k-xs-days b { font-size: var(--fs-28); }
-.k-xs-head .k-ex-actions { display: none; }
+.k-xs-head[data-phone-menu] .k-ex-actions { display: none; }
+.k-xs-headr > .k-xs-headmore { display: inline-flex; grid-column: 1 / -1; justify-self: start; }
 .k-xs-uprow { grid-template-columns: var(--xs-date-row) var(--bar-4) minmax(0, 1fr) var(--ex-days-w); }
 .k-xs-uprow > .k-xs-upstate, .k-xs-uprow > .k-xs-chev { display: none; }
 /* the phone: the exam as a list of its sections, the open one's content
@@ -1249,10 +1250,14 @@ button.k-ex-ptr { inline-size: 100%; border-inline: 0; border-block-end: 0; back
 .k-xs-nav .k-xs-navitem[aria-current="page"] { background: var(--s1); color: var(--text); border-end-start-radius: 0; border-end-end-radius: 0; }
 .k-xs-nav .k-xs-navitem .k-xs-markfig, .k-xs-nav .k-xs-navitem:not([aria-current="page"]) .k-xs-markfig { display: inline; }
 .k-xs-navitem[data-section="today"] { --o: 1; }
+.k-xs-navitem[data-section="plan"] { --o: 3; }
 .k-xs-navitem[data-section="topics"] { --o: 5; }
 .k-xs-navitem[data-section="revise"] { --o: 7; }
-.k-xs-navitem[data-section="cards"] { --o: 9; }
+.k-xs-navitem[data-section="questions"] { --o: 9; }
+.k-xs-navitem[data-section="cards"] { --o: 10; }
+.k-xs-navitem[data-section="papers"] { --o: 11; }
 .k-xs-navitem[data-section="review"] { --o: 13; }
+.k-xs-navitem[data-section="day"] { --o: 15; }
 .k-xs-phonenote { display: block; order: 30; margin: 0; color: var(--muted); font-size: var(--fs-13); }
 .k-xs-content { order: var(--k-xs-order, 2); margin-block-start: calc(-1 * var(--sp-10)); padding: 0 var(--sp-16) var(--sp-16); border-end-start-radius: var(--r-16); border-end-end-radius: var(--r-16); background: var(--s1); }
 .k-xs-content > .k-xs-shead { display: none; }

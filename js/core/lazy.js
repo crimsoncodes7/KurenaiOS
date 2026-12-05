@@ -395,8 +395,10 @@
     /* Creatives' pages (the Writing Desk, Drills, References, Sketch) and
        its topic page; the space's router and nav stay at boot */
     creatives: ["page-creatives", "labs", "ink-ui"],
-    /* the Labs page (1F, 20 Nov 2026: the labs left boot) */
-    sims: ["labs"],
+    /* the Labs page (1F, 20 Nov 2026: the labs left boot), and the labs
+       it opens: a cold #/trace, #/oop or #/worked waits for the bundle
+       instead of falling back to Home (CARBON-SWEEP2-1) */
+    sims: ["labs"], trace: ["labs"], oop: ["labs"], worked: ["labs"],
     /* the topic page (topic.js, editor.js, inktab.js: 1F) */
     ref: ["page-topic", "ink-ui", "quiz-extra"],
     /* the exams hub and the tracker (1F: their modules joined exams-pages) */
@@ -411,8 +413,12 @@
     connections: ["page-connections"],
     /* the Matrix (1C, 20 Nov 2026: the plan's shift and the plan in blocks) */
     matrix: ["page-matrix", "page-vaults"],
-    /* the full notification feed (the header bell stays at boot): 1C's ink */
+    /* the full notification feed; the header bell stays at boot in
+       notifybell.js (CARBON-SWEEP2-4) */
     notifications: ["page-notifications"],
+    /* a subject's desk (Wave 1, the boot headroom); a study space's desk
+       adds its own bundle (SPACE_DESK, below) */
+    subject: ["page-subject"],
     /* the Pacing page and the braid (1F; Home's card stays at boot in pacecard.js) */
     pacing: ["page-pacing"],
     /* the Universal Error Log hub, Drill and Capture sheet (U7) */

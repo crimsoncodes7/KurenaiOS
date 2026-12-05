@@ -240,27 +240,37 @@
     return x.anilistId != null ? "a:" + x.anilistId
       : x.malId != null ? "m:" + x.malId : null;
   }
+  var RT_RANK = { not_started: 0, playing: 1, cleared: 2 };
   function mergeCluster(rows) {
     rows = rows.slice().sort(function (a, b) { return (a.createdAt || 0) - (b.createdAt || 0); });
     var keeper = rows.find(function (e) { return dedupKey(e) != null; }) || rows[0];
     var freshest = rows.slice().sort(function (a, b) {
       return (b.lastSyncedAt || b.updatedAt || 0) - (a.lastSyncedAt || a.updatedAt || 0);
     })[0];
-    var out = JSON.parse(JSON.stringify(keeper));
+    var out = JSON.parse(JSON.stringify(keeper)), nr = KOS.mediadb.normRoute;
+    out.routes = (out.routes || []).map(nr);
     rows.forEach(function (r) {
       if (r === keeper) return;
       Object.keys(r.externalIds || {}).forEach(function (k) {
         if (out.externalIds[k] == null && r.externalIds[k] != null) out.externalIds[k] = r.externalIds[k];
       });
-      (r.routes || []).forEach(function (rt) {
+      (r.routes || []).map(nr).forEach(function (rt) {
         var hit = (out.routes || []).find(function (x) { return x.name.toLowerCase() === rt.name.toLowerCase(); });
-        if (!hit) out.routes.push(rt);
-        else if (rt.cleared && !hit.cleared) { hit.cleared = true; hit.completedAt = rt.completedAt || null; }
+        if (!hit) { out.routes.push(rt); return; }
+        /* the further status wins with its dates; the rest fills gaps */
+        if ((RT_RANK[rt.status] || 0) > (RT_RANK[hit.status] || 0)) {
+          ["status", "cleared", "completedAt", "finished"].forEach(function (k) { hit[k] = rt[k] != null ? rt[k] : null; });
+        }
+        ["ending", "score", "started", "finished", "notes"].forEach(function (k) { if (!hit[k] && rt[k]) hit[k] = rt[k]; });
+        if (rt.hours > (hit.hours || 0)) hit.hours = rt.hours;
+        if (!hit.coverUrl && rt.coverUrl) { hit.coverUrl = rt.coverUrl; hit.coverCrop = rt.coverCrop || null; }
+        if (hit.cleared) hit.completedAt = hit.finished;
       });
       (r.chapters || []).forEach(function (ch) {
         var hitC = (out.chapters || []).find(function (x) { return x.name.toLowerCase() === ch.name.toLowerCase(); });
-        if (!hitC) out.chapters.push(ch);
-        else if ((KOS.mediadb.STATUS_RANK[ch.status] || 0) > (KOS.mediadb.STATUS_RANK[hitC.status] || 0)) hitC.status = ch.status;
+        if (!hitC) { out.chapters.push(ch); return; }
+        if ((KOS.mediadb.STATUS_RANK[ch.status] || 0) > (KOS.mediadb.STATUS_RANK[hitC.status] || 0)) hitC.status = ch.status;
+        if (!hitC.code && ch.code) hitC.code = ch.code;
       });
       (r.quotes || []).forEach(function (q) {
         if (!(out.quotes || []).some(function (x) { return x.text === q.text; })) out.quotes.push(q);
@@ -268,6 +278,7 @@
       /* the VN progress source: a chosen mode survives, the higher
          percentage wins (like the CG counter) */
       if (out.progressMode == null && r.progressMode) out.progressMode = r.progressMode;
+      if (out.chapterMode == null && r.chapterMode) out.chapterMode = r.chapterMode;
       if (r.progressPercent != null && (out.progressPercent == null || r.progressPercent > out.progressPercent)) {
         out.progressPercent = r.progressPercent;
       }
@@ -355,6 +366,8 @@
         KOS.mediadb.put(merged, function (err3) {
           if (err3) { next(err3); return; }
           var losers = rows.filter(function (r) { return r.id !== merged.id; });
+          /* GO-29 / CL-90: a goal or Wishlist link to a folded row follows the row kept */
+          if (KOS.mediaLink) losers.forEach(function (l) { KOS.mediaLink.repoint(l, merged); });
           var li = 0;
           (function del(err4) {
             if (err4) { next(err4); return; }

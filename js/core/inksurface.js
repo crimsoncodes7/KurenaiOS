@@ -501,7 +501,11 @@
       return bar;
     }
     function openText(at, existing, cell) {
-      closeText(false);
+      closeText(true);
+      if (cell) {
+        var curTbl = page.items.filter(function (x) { return x.id === cell.item.id; })[0];
+        if (curTbl) cell = { item: curTbl, r: cell.r, c: cell.c, w: cell.w };
+      }
       var ta = el("textarea", { class: "k-ink-text", "data-ui": "ink.text", rows: "2", "aria-label": cell ? "Table cell, row " + (cell.r + 1) + ", column " + (cell.c + 1) : "Text on the page" });
       ta.value = cell ? ((cell.item.c[cell.r] && cell.item.c[cell.r][cell.c]) || "") : existing ? existing.s : "";
       ta.style.setProperty("--ink-chip-x", Math.round(at.x * scale) + "px");

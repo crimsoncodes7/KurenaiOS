@@ -448,12 +448,14 @@
     var u = U(), M = s.marking, parts = flatParts(paper);
     M.ticks = M.ticks || {};
     var at = Math.max(0, Math.min(parts.length - 1, M.at || 0)), cur = parts[at], q = cur.q, p = cur.p, j = cur.j;
+    function getT(qn, jj) { return (M.ticks[qn] && M.ticks[qn][jj]) || null; }
     function tk(qn, jj) { M.ticks[qn] = M.ticks[qn] || {}; return (M.ticks[qn][jj] = M.ticks[qn][jj] || {}); }
     function scoreAll() {
       var t = 0;
-      parts.forEach(function (x) { var m = M.ticks[x.q.n] && M.ticks[x.q.n][x.j]; if (m) t += P().partScore(x.p, m); });
+      parts.forEach(function (x) { var m = getT(x.q.n, x.j); if (P().partMarked(m)) t += P().partScore(x.p, m); });
       return t;
     }
+    var markedCount = parts.filter(function (x) { return P().partMarked(getT(x.q.n, x.j)); }).length;
     function save() { saveSess(s); }
     function goPart(n) { M.at = n; save(); KOS.rerender(); }
     var predIn = el("input", { type: "number", class: "k-input k-ex-tally-pred", min: "0", max: String(paper.marks), "aria-label": "What you predicted before marking", placeholder: "—", value: M.predicted != null ? String(M.predicted) : "",
@@ -463,7 +465,7 @@
       el("div", { class: "k-ex-sittitle" }, [el("b", { text: "Marking · " + paper.title }), u.muted("Tick each mark you earned beside its line of the scheme", "k-ex-small")]),
       el("span", { class: "k-ex-grow" }),
       el("label", { class: "k-ex-inline k-ex-small" }, [el("span", { text: "You predicted" }), predIn]),
-      el("div", { class: "k-ex-tclockbox" }, [el("b", { class: "k-mono k-ex-tclock", text: scoreAll() + "/" + paper.marks }), u.muted("so far · " + (at + 1) + " of " + parts.length)]),
+      el("div", { class: "k-ex-tclockbox" }, [el("b", { class: "k-mono k-ex-tclock", text: (markedCount ? scoreAll() : "—") + "/" + paper.marks }), u.muted("marked " + markedCount + " of " + parts.length + " · " + (at + 1) + " of " + parts.length)]),
       u.btn("Mark later", "quiet sm", function () { KOS.show("exams", { id: a.id, tab: "papers" }); }, { "data-ui": "exams.mark-later" }), logB]);
     /* the answer */
     var typed = (s.typed || {})[cur.key];
@@ -485,13 +487,13 @@
     });
     if (!(typed && String(typed).trim()) && !docs.length) sheet.appendChild(u.muted("Nothing written here in the app: mark it from your paper."));
     /* the scheme */
-    var t = tk(q.n, j);
+    var t = getT(q.n, j) || {}, hasMark = P().partMarked(t);
     var scheme = el("div", { class: "k-ex-mscheme", "data-ui": "exams.tally exams.tally-row" });
     var lv = levelsOf(p);
     function chosenMark() { return P().partScore(p, t); }
     if (lv.length) {
-      var m0 = chosenMark(), curL = lv.filter(function (L) { return m0 >= L.lo && m0 <= L.hi; })[0] || null;
-      scheme.appendChild(el("div", { class: "k-ex-inline" }, [el("b", { text: "Choose the level" }), el("span", { class: "k-ex-grow" }), el("b", { class: "k-mono", text: m0 + " / " + p.marks })]));
+      var m0 = chosenMark(), curL = hasMark ? lv.filter(function (L) { return m0 >= L.lo && m0 <= L.hi; })[0] || null : null;
+      scheme.appendChild(el("div", { class: "k-ex-inline" }, [el("b", { text: "Choose the level" }), el("span", { class: "k-ex-grow" }), el("b", { class: "k-mono", text: (hasMark ? m0 : "—") + " / " + p.marks })]));
       lv.forEach(function (L) {
         var on = curL === L;
         scheme.appendChild(el("button", { type: "button", class: "k-ex-mlevel", "aria-pressed": on ? "true" : "false", "data-ui": "exams.mark-level",
@@ -500,7 +502,7 @@
           return el("button", { type: "button", class: "k-ex-mchip", "aria-pressed": m === m0 ? "true" : "false", "data-ui": "exams.mchip", "aria-label": "Mark " + m, text: String(m), onclick: function () { setMark(m); } });
         }))));
       });
-      scheme.appendChild(el("button", { type: "button", class: "k-ex-mlevel", "aria-pressed": m0 === 0 ? "true" : "false", onclick: function () { setMark(0); } }, [el("b", { text: "0 marks" }), el("span", { text: "Nothing worthy of credit." })]));
+      scheme.appendChild(el("button", { type: "button", class: "k-ex-mlevel", "aria-pressed": hasMark && m0 === 0 ? "true" : "false", onclick: function () { setMark(0); } }, [el("b", { text: "0 marks" }), el("span", { text: "Nothing worthy of credit." })]));
       if ((p.indicative || []).length) {
         M.ind = M.ind || {};
         scheme.appendChild(el("div", { class: "k-xs-celllabel", text: "Indicative content · the ticks are evidence, not a sum" }));
@@ -512,7 +514,7 @@
       }
     } else {
       var got = chosenMark();
-      scheme.appendChild(el("div", { class: "k-ex-inline" }, [el("b", { text: "The scheme" }), el("span", { class: "k-ex-grow" }), el("b", { class: "k-mono", "data-ui": "exams.mark-part-total", text: got + " / " + p.marks })]));
+      scheme.appendChild(el("div", { class: "k-ex-inline" }, [el("b", { text: "The scheme" }), el("span", { class: "k-ex-grow" }), el("b", { class: "k-mono", "data-ui": "exams.mark-part-total", text: (hasMark ? got : "—") + " / " + p.marks })]));
       var byLine = {}, loose = [];
       p.chips.forEach(function (c) { if (c.line == null) loose.push(c); else (byLine[c.line] = byLine[c.line] || []).push(c); });
       (p.ms || []).forEach(function (line, li) {
@@ -520,6 +522,17 @@
           html("span", "k-ex-tally-ms", KOS.content.inline(KOS.content.aqaWords(line)))]));
       });
       if (loose.length) scheme.appendChild(el("div", { class: "k-ex-chips" }, loose.map(chipBtn)));
+      scheme.appendChild(el("div", { class: "k-ex-chips" }, [
+        el("button", { type: "button", class: "k-ex-mchip", "data-zero": "", "data-ui": "exams.mzero", "aria-pressed": hasMark && got === 0 ? "true" : "false",
+          "aria-label": pname(q, p) + ", 0 marks", text: hasMark && got === 0 ? "✓ 0 marks" : "0 marks",
+          onclick: function () {
+            var curT = tk(q.n, j);
+            if (curT._zero) { delete M.ticks[q.n][j]; }
+            else { Object.keys(curT).forEach(function (k) { delete curT[k]; }); curT._zero = true; }
+            save(); KOS.rerender();
+            u.announce(pname(q, p) + (getT(q.n, j) ? ", 0 of " + p.marks + "." : ", unmarked."));
+          } })
+      ]));
       if (p.guide) scheme.appendChild(html("p", "k-ex-mguide", inline(p.guide)));
     }
     function chipBtn(c) {
@@ -528,15 +541,20 @@
       return el("button", { type: "button", class: "k-ex-mchip", "aria-pressed": on ? "true" : "false", disabled: blocked && !on ? "" : null, "data-ui": "exams.mchip",
         "aria-label": pname(q, p) + " " + c.label + (on ? ", earned" : "") + (need ? ", needs " + need.label : ""),
         onclick: function () {
-          if (t[c.id]) { delete t[c.id]; p.chips.forEach(function (d) { if (d.needs === c.id) delete t[d.id]; }); } else t[c.id] = true;
+          var curT = tk(q.n, j);
+          delete curT._zero;
+          if (curT[c.id]) { delete curT[c.id]; p.chips.forEach(function (d) { if (d.needs === c.id) delete curT[d.id]; }); } else curT[c.id] = true;
+          if (!P().partMarked(curT)) delete M.ticks[q.n][j];
           save(); KOS.rerender();
-          u.announce(pname(q, p) + ", " + P().partScore(p, t) + " of " + p.marks + ".");
+          u.announce(pname(q, p) + ", " + P().partScore(p, curT) + " of " + p.marks + ".");
         } }, [on ? "✓ " : "○ ", c.label, need ? el("span", { class: "k-ex-mneed", text: " · needs " + need.label }) : null].filter(Boolean));
     }
     function range(lo, hi) { var r = []; for (var m = lo; m <= hi; m++) r.push(m); return r; }
     function setMark(m) {
-      Object.keys(t).forEach(function (k) { delete t[k]; });
-      for (var k = 0; k < m; k++) t["m" + k] = true;
+      var curT = tk(q.n, j);
+      Object.keys(curT).forEach(function (k) { delete curT[k]; });
+      if (m === 0) curT._zero = true;
+      else for (var k = 0; k < m; k++) curT["m" + k] = true;
       save(); KOS.rerender();
       u.announce(pname(q, p) + ", " + m + " of " + p.marks + ".");
     }
@@ -548,14 +566,15 @@
       el("div", { class: "k-ex-msplit" }, [ans, right])]);
     main.appendChild(stage);
     typeset(stage);
-    function logIt() {
-      var fields = P().toAttempt(paper, M.ticks, { timed: !!M.timed, mins: M.mins || null, predicted: M.predicted == null ? null : M.predicted, breaks: s.breaks || 0 });
+    function commitLog(noteExtra) {
+      var notes = [s.breaks ? "Rest breaks: " + s.breaks : "", noteExtra || ""].filter(Boolean).join(" · ");
+      var fields = P().toAttempt(paper, M.ticks, { timed: !!M.timed, mins: M.mins || null, predicted: M.predicted == null ? null : M.predicted, breaks: s.breaks || 0, notes: notes });
       var e = KOS.tracker.add(fields);
       if (s.rec && KOS.attempts) {
         var byQ = {};
         paper.questions.forEach(function (qq) {
           var any = false, g = 0;
-          qq.parts.forEach(function (pp, jj) { var m = M.ticks[qq.n] && M.ticks[qq.n][jj]; if (m && Object.keys(m).length) { any = true; g += P().partScore(pp, m); } });
+          qq.parts.forEach(function (pp, jj) { var m = M.ticks[qq.n] && M.ticks[qq.n][jj]; if (P().partMarked(m)) { any = true; g += P().partScore(pp, m); } });
           if (any) byQ[String(qq.n)] = g;
         });
         KOS.attempts.setMarks(s.rec, byQ, "self", e && e.uid);
@@ -568,6 +587,24 @@
       clearSess();
       u.announce("Logged: " + (fields.marks != null ? fields.marks + " of " + fields.max : "not marked") + ".");
       KOS.show("exams", { id: a.id, tab: "review", sub: "a:" + e.uid });
+    }
+    function logIt() {
+      var markedN = 0, markedMax = 0;
+      parts.forEach(function (x) {
+        if (P().partMarked(getT(x.q.n, x.j))) { markedN++; markedMax += x.p.marks; }
+      });
+      var unmarkedN = parts.length - markedN;
+      if (!unmarkedN) { commitLog(); return; }
+      var title = markedN
+        ? unmarkedN + " of " + parts.length + " parts are not marked"
+        : "None of the " + parts.length + " parts are marked";
+      var body = markedN
+        ? "You have marked " + markedN + " of " + parts.length + " parts (" + scoreAll() + " of " + markedMax + " marked marks; paper total " + paper.marks + "). Logging now records an incomplete score — choose Keep marking, or Mark later in the bar to finish first."
+        : "Logging now saves this paper as not marked (no score recorded). Choose Keep marking, or Mark later in the bar to finish marking it.";
+      var noteExtra = markedN
+        ? "Partially marked (" + markedN + " of " + parts.length + " parts · " + scoreAll() + " of " + markedMax + " marked marks; " + unmarkedN + " unmarked)"
+        : "Not yet marked (" + parts.length + " parts unmarked)";
+      KOS.ui.confirm({ title: title, body: body, cancel: "Keep marking", confirm: markedN ? "Log anyway" : "Log unmarked", danger: true }, function () { commitLog(noteExtra); });
     }
   }
 
@@ -614,10 +651,10 @@
     var predIn = el("input", { type: "number", class: "k-input k-ex-tally-pred", min: "0", max: String(paper.marks), "aria-label": "What you predicted", placeholder: "—" });
     var timedBox = el("input", { type: "checkbox", class: "k-box", "aria-label": "Timed" }); timedBox.checked = !!o.timed;
     function score() {
-      var t = 0, marked = 0;
-      paper.questions.forEach(function (q) { q.parts.forEach(function (p, j) { if (ticks[q.n] && ticks[q.n][j]) { marked++; t += P().partScore(p, ticks[q.n][j]); } }); });
-      totalEl.textContent = String(t);
-      sumEl.textContent = "of " + paper.marks + (marked ? "" : " · nothing marked yet") + (predIn.value ? " · you predicted " + predIn.value : "");
+      var t = 0, marked = 0, totalParts = 0;
+      paper.questions.forEach(function (q) { q.parts.forEach(function (p, j) { totalParts++; var m = ticks[q.n] && ticks[q.n][j]; if (P().partMarked(m)) { marked++; t += P().partScore(p, m); } }); });
+      totalEl.textContent = marked ? String(t) : "—";
+      sumEl.textContent = "of " + paper.marks + (marked ? (marked < totalParts ? " · " + marked + " of " + totalParts + " parts marked" : "") : " · nothing marked yet") + (predIn.value ? " · you predicted " + predIn.value : "");
       return t;
     }
     paper.questions.forEach(function (q) {
@@ -633,7 +670,9 @@
             "aria-label": q.n + p.label + " " + c.label + (on ? ", earned" : ""), onclick: function () {
               ticks[q.n] = ticks[q.n] || {};
               var m = ticks[q.n][j] = ticks[q.n][j] || {};
+              delete m._zero;
               if (m[c.id]) { delete m[c.id]; p.chips.forEach(function (d) { if (d.needs === c.id) delete m[d.id]; }); } else m[c.id] = true;
+              if (!P().partMarked(m)) delete ticks[q.n][j];
               drawChips();
               var sc = P().partScore(p, m), tt = score();
               u.announce("Q" + q.n + " " + p.label + ", " + sc + " of " + p.marks + ". Total " + tt + ".");
@@ -644,7 +683,7 @@
           var t = (ticks[q.n] && ticks[q.n][j]) || null;
           var byLine = {}, loose = [];
           p.chips.forEach(function (c) { if (c.line == null) loose.push(c); else (byLine[c.line] = byLine[c.line] || []).push(c); });
-          var zero = el("button", { type: "button", class: "k-ex-mchip", "data-zero": "", "aria-label": q.n + p.label + " no marks", onclick: function () { ticks[q.n] = ticks[q.n] || {}; ticks[q.n][j] = {}; drawChips(); score(); } }, ["0"]);
+          var zero = el("button", { type: "button", class: "k-ex-mchip", "data-zero": "", "aria-label": q.n + p.label + " no marks", onclick: function () { ticks[q.n] = ticks[q.n] || {}; ticks[q.n][j] = { _zero: true }; drawChips(); score(); } }, ["0"]);
           var ms = p.ms || [];
           ms.forEach(function (line, li) {
             var mine = (byLine[li] || []).map(function (c) { return chipBtn(c, t); });
@@ -660,7 +699,7 @@
             tail.appendChild(zero);
             chipsEl.appendChild(tail);
           }
-          gotEl.textContent = t ? P().partScore(p, t) + " / " + p.marks : "— / " + p.marks;
+          gotEl.textContent = P().partMarked(t) ? P().partScore(p, t) + " / " + p.marks : "— / " + p.marks;
           typeset(chipsEl);
         }
         drawChips();
@@ -681,28 +720,41 @@
       [el("span", { class: "k-ex-grow" }),
         u.btn("Cancel", "", function () { ov.close(); }),
         u.btn("Log as an attempt", "primary", function () {
-          var fields = P().toAttempt(paper, ticks, { timed: timedBox.checked, mins: o.mins || null, predicted: predIn.value === "" ? null : +predIn.value, breaks: o.sess && o.sess.breaks ? o.sess.breaks : 0 });
-          var e = KOS.tracker.add(fields);
-          if (o.sess && o.sess.rec && KOS.attempts) {
-            var byQ = {};
-            paper.questions.forEach(function (q) {
-              var any = false, got = 0;
-              q.parts.forEach(function (p, j) { if (ticks[q.n] && ticks[q.n][j]) { any = true; got += P().partScore(p, ticks[q.n][j]); } });
-              if (any) byQ[String(q.n)] = got;
-            });
-            KOS.attempts.setMarks(o.sess.rec, byQ, "self", e && e.uid);
+          function commitTally() {
+            var fields = P().toAttempt(paper, ticks, { timed: timedBox.checked, mins: o.mins || null, predicted: predIn.value === "" ? null : +predIn.value, breaks: o.sess && o.sess.breaks ? o.sess.breaks : 0 });
+            var e = KOS.tracker.add(fields);
+            if (o.sess && o.sess.rec && KOS.attempts) {
+              var byQ = {};
+              paper.questions.forEach(function (q) {
+                var any = false, got = 0;
+                q.parts.forEach(function (p, j) { var m = ticks[q.n] && ticks[q.n][j]; if (P().partMarked(m)) { any = true; got += P().partScore(p, m); } });
+                if (any) byQ[String(q.n)] = got;
+              });
+              KOS.attempts.setMarks(o.sess.rec, byQ, "self", e && e.uid);
+            }
+            /* what was typed stays on this device with the attempt, for the
+               review pack's <typed_answer> (plan §8.3) */
+            if (o.sess && o.sess.rec && o.sess.typed && Object.keys(o.sess.typed).length) {
+              var ui = KOS.store.state.ui, tm = ui.examTyped = ui.examTyped && typeof ui.examTyped === "object" ? ui.examTyped : {};
+              tm[o.sess.rec] = o.sess.typed;
+              Object.keys(tm).slice(0, Math.max(0, Object.keys(tm).length - 12)).forEach(function (k) { delete tm[k]; });
+            }
+            if (o.sess) clearSess();
+            ov.close();
+            u.announce("Logged: " + (fields.marks != null ? fields.marks + " of " + fields.max : "not marked") + ".");
+            KOS.show("exams", { attempt: e.uid });
           }
-          /* what was typed stays on this device with the attempt, for the
-             review pack's <typed_answer> (plan §8.3) */
-          if (o.sess && o.sess.rec && o.sess.typed && Object.keys(o.sess.typed).length) {
-            var ui = KOS.store.state.ui, tm = ui.examTyped = ui.examTyped && typeof ui.examTyped === "object" ? ui.examTyped : {};
-            tm[o.sess.rec] = o.sess.typed;
-            Object.keys(tm).slice(0, Math.max(0, Object.keys(tm).length - 12)).forEach(function (k) { delete tm[k]; });
-          }
-          if (o.sess) clearSess();
-          ov.close();
-          u.announce("Logged: " + (fields.marks != null ? fields.marks + " of " + fields.max : "not marked") + ".");
-          KOS.show("exams", { attempt: e.uid });
+          var totalP = 0, markedP = 0, markedM = 0;
+          paper.questions.forEach(function (q) { q.parts.forEach(function (p, j) { totalP++; if (P().partMarked(ticks[q.n] && ticks[q.n][j])) { markedP++; markedM += p.marks; } }); });
+          var unmarkedP = totalP - markedP;
+          if (!unmarkedP) { commitTally(); return; }
+          KOS.ui.confirm({
+            title: markedP ? unmarkedP + " of " + totalP + " parts are not marked" : "None of the " + totalP + " parts are marked",
+            body: markedP
+              ? "You have marked " + markedP + " of " + totalP + " parts (" + score() + " of " + markedM + " marked marks; paper total " + paper.marks + "). Logging now records an incomplete score."
+              : "Logging now saves this paper as not marked (no score recorded).",
+            cancel: "Keep marking", confirm: markedP ? "Log anyway" : "Log unmarked", danger: true
+          }, commitTally);
         }, { "data-ui": "exams.tally-log" })], "exams.tally-dialog");
     predIn.addEventListener("input", score);
     score();

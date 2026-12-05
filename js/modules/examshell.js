@@ -261,7 +261,8 @@
       a.tier !== "deadline" ? btn("Edit scope", "quiet", function () { KOS.examScopeSheet ? KOS.examScopeSheet(a) : KOS.show("exams", { id: a.id, tab: "scope" }); }, { "data-ui": "exams.scope-btn" }) : null,
       btn("＋ Log a result", "", function () { KOS.trackerLog({ assessmentId: a.id }, function () { KOS.rerender(); }); }, { "data-ui": "exams.log" }),
       examMenu(a)];
-    main.appendChild(el("header", { class: "k-xs-head", "data-ui": "exams.ahead", style: "--s: " + U().hueOf(a) }, [
+    var phoneMore = !o.actions || o.phoneRevise ? examPhoneMenu(a, o.phoneRevise ? acts : null) : null;
+    main.appendChild(el("header", { class: "k-xs-head", "data-ui": "exams.ahead", "data-phone-menu": phoneMore ? "" : null, style: "--s: " + U().hueOf(a) }, [
       el("div", { class: "k-xs-headl" }, [
         U().backLink("All exams", function () { KOS.show("exams"); }),
         el("div", { class: "k-xs-headmain" }, [
@@ -269,7 +270,7 @@
           el("h1", { class: "k-xs-title", text: a.title }),
           el("div", { class: "k-xs-meta", text: [a.date ? U().pretty(a.date) : "No date yet", a.time, a.durationMins ? hm(a.durationMins).replace(" 00", "") : null,
             a.marks ? a.marks + " marks" : null, a.location || null].filter(Boolean).join(" · ") })])]),
-      el("div", { class: "k-xs-headr" }, [el("div", { class: "k-ex-actions" }, acts.filter(Boolean)),
+      el("div", { class: "k-xs-headr" }, [el("div", { class: "k-ex-actions" }, acts.filter(Boolean)), phoneMore,
         days != null && days >= 0 ? el("div", { class: "k-xs-days" }, [el("b", { class: "k-mono", text: days === 0 ? "Today" : String(days) }), days ? U().muted(days === 1 ? "day left" : "days left") : null].filter(Boolean)) : null].filter(Boolean))
     ]));
   }
@@ -277,7 +278,7 @@
     var list = el("nav", { class: "k-xs-nav", "data-ui": "exams.sections", "aria-label": "Sections of " + a.title, "data-folded": folded ? "" : null });
     sectionsFor(a).forEach(function (s) {
       var mk = m[s[0]];
-      var b = el("button", { type: "button", class: "k-xs-navitem", "data-ui": "exams.section", "data-section": s[0], "data-phone": PHONE[s[0]] ? "" : null,
+      var b = el("button", { type: "button", class: "k-xs-navitem", "data-ui": "exams.section", "data-section": s[0], "data-phone": (PHONE[s[0]] || cur === s[0]) ? "" : null,
         "aria-current": cur === s[0] ? "page" : null, "aria-label": s[2] + ", " + markWords(mk),
         onclick: function () { if (cur !== s[0]) KOS.show("exams", { id: a.id, tab: s[0] }); },
         onkeydown: function (e) {
@@ -332,7 +333,7 @@
     if (a.subject) main.style.setProperty("--accent", U().HUE[a.subject]);
     var m = S().marks(a);
     var folded = sec === "revise";
-    head(main, a, sec === "revise" && KOS.examRevise ? { actions: KOS.examRevise.headActions(a) } : null);
+    head(main, a, sec === "revise" && KOS.examRevise ? { actions: KOS.examRevise.headActions(a), phoneRevise: true } : null);
     var body = el("div", { class: "k-xs-body", "data-ui": "exams.body", "data-section": sec, "data-folded": folded ? "" : null, style: "--s: " + U().hueOf(a) });
     main.appendChild(body);
     body.appendChild(sectionsBtn(a, sec, m));
@@ -610,17 +611,33 @@
         }, { "data-ui": "exams.paper-log" })])]);
   }
   /* ⋯ on an exam (audit U11): its details, Archive, Delete */
-  function examMenu(a) {
-    var m = KOS.ui.menu({ label: "⋯", className: "k-btn--quiet", hint: "Edit, archive or delete " + a.title, align: "end", items: [
+  function examMenuItems(a) {
+    return [
       { label: "Edit details", onSelect: function () { KOS.examEditor(a, {}, function () { KOS.rerender(); }); } },
       { label: a.archived ? "Bring back from the archive" : "Archive", onSelect: function () {
         E().update(a.id, { archived: !a.archived });
         announce(a.archived ? a.title + " is back." : a.title + " archived: off the list and the plan, kept with its attempts.");
         KOS.rerender();
       } },
-      { label: "Delete…", onSelect: function () { if (KOS.examDelete) KOS.examDelete(a); } }] });
+      { label: "Delete…", onSelect: function () { if (KOS.examDelete) KOS.examDelete(a); } }];
+  }
+  function examMenu(a) {
+    var m = KOS.ui.menu({ label: "⋯", className: "k-btn--quiet", hint: "Edit, archive or delete " + a.title, align: "end", items: examMenuItems(a) });
     m.setAttribute("data-ui", "ui.menu-button exams.exam-more");
     m.setAttribute("aria-label", "More for " + a.title);
+    return m;
+  }
+  /* compact phone header menu (EX-52): houses scope, log, details and section actions at <= 700px */
+  function examPhoneMenu(a, secActs) {
+    var items = (secActs || []).filter(Boolean).map(function (b) {
+      return { label: b.textContent, onSelect: function () { b.click(); } };
+    }).concat([
+      a.tier !== "deadline" ? { label: "Edit scope", onSelect: function () { KOS.examScopeSheet ? KOS.examScopeSheet(a) : KOS.show("exams", { id: a.id, tab: "scope" }); } } : null,
+      { label: "Log a result", onSelect: function () { KOS.trackerLog({ assessmentId: a.id }, function () { KOS.rerender(); }); } }
+    ].filter(Boolean), examMenuItems(a));
+    var m = KOS.ui.menu({ label: "⋯", className: "k-btn--quiet k-xs-phoneonly k-xs-headmore", hint: "Actions for " + a.title, align: "start", items: items });
+    m.setAttribute("data-ui", "ui.menu-button exams.phone-more");
+    m.setAttribute("aria-label", "Actions for " + a.title);
     return m;
   }
   /* Print ▾ on a row: the paper on A4 sheets, with or without its scheme,

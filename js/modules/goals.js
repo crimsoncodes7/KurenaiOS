@@ -89,8 +89,13 @@
      planned or past any list's end never moves its link.
      → {node, value} — `value` is the picked entry id as a string, "" for none. */
   var LINK_MOD = { anime: "Anime", books: "Books", vn: "Visual novel", game: "Game" };
-  function titlePicker(currentId) {
+  function titlePicker(currentId, rec) {
     var out = { value: currentId != null && currentId !== "" ? String(currentId) : "" };
+    if (rec && KOS.mediaLink) KOS.mediaLink.resolve("goal", rec, function (entry) {
+      if (!entry || out.value) return;   /* nothing found, or a title was picked meanwhile */
+      out.value = String(entry.id);
+      paint(entry);
+    });
     var lid = "gl-linked-" + Math.random().toString(36).slice(2, 8);
     var search = el("input", { type: "search", class: "k-input", "data-ui": "goal.link-search",
       placeholder: "Search your whole vault…", "aria-label": "Search your vault for the linked title" });
@@ -304,7 +309,7 @@
     if (t === "no-overdue") return ["Assignments", function () { KOS.show("assignments"); }];
     if (t === "study-paper-score") return ["Exams & Papers", function () { KOS.show("tracker"); }];
     if (t === "custom-manual" && g._status === "active") return ["+1", function () { G.nudge(liveId(g), 1); announce(g.title + ", " + ((g.current || 0) + 1) + " of " + g.target); redraw(); }];
-    if (t === "gov-gold") return ["Open Shop", function () { KOS.show("governor", "shop"); }];
+    if (t === "gov-gold") return g.params && g.params.item && KOS.governor && KOS.governor.owns && KOS.governor.owns(g.params.item) ? null : ["Open Shop", function () { KOS.show("governor", "shop"); }];
     if (domainOf(g) === "collection") return ["Collection", function () { KOS.show(g.module ? (g.module === "game" ? "game" : g.module) : "matrix"); }];
     return null;
   }
@@ -349,8 +354,8 @@
     host.appendChild(U.wash(mark === "C#" && g.type === "code-capstone" ? "4" : mark, tone(g), { mono: mark === "C#" }));
     if (g.type === "money-save" && g.links && g.links.pot && KOS.money) {
       KOS.money.getPic(g.links.pot, function (pic) { if (pic) { host.textContent = ""; host.appendChild(U.pictureSlot({ pic: pic, alt: "" })); } });
-    } else if (g.linkedEntryId && KOS.mediadb) {
-      KOS.mediadb.get(g.linkedEntryId, function (e, entry) {
+    } else if ((g.linkedEntryId || g.linkedSyncId) && KOS.mediaLink) {
+      KOS.mediaLink.resolve("goal", g, function (entry) {
         var src = entry && (entry.coverImage || entry.cover || entry.coverUrl);
         if (src) { host.textContent = ""; host.appendChild(U.pictureSlot({ pic: { src: src, crop: entry.coverCrop || null }, alt: "" })); }
       });
@@ -525,16 +530,26 @@
         el("div", { class: "k-gl-inline" }, [el("span", { class: "k-gl-strong k-gl-grow", text: g.title }), U.paceChip("missed")]),
         el("p", { class: "k-muted k-gl-small", text: (g.deadline ? MONTHS[parse(g.deadline).getMonth()] + " · " : "") + word(g, g._current) + " of " + word(g, g._target) + (g.deadline ? " by " + shortDate(g.deadline) : "") }),
         el("div", { class: "k-gl-actions" }, [
-          btn("Restart", "k-btn--sm", function () { restart(g); }, "goal.restart"),
+          restartBtn(g),
           btn("Archive", "k-btn--sm k-btn--quiet", function () { G.archive(liveId(g), true); U.toast("Archived · " + g.title); redraw(); }, "goal.archive")])]);
     })), "", "goal.missed-card");
   }
   function restart(g) {
+    /* GO-30: an exam goal whose exam has passed is linked to another */
+    if (G.restartable && !G.restartable(liveId(g)).ok) { linkDialog(g); return; }
     var patch = {}, start = today();
     if (g.deadline) { var span = Math.max(1, between(g.startDate, g.deadline)); patch.deadline = addDays(start, span); }
-    G.restart(liveId(g), patch);
-    U.toast(g.title + " restarted" + (patch.deadline ? " · " + shortDate(start) + " – " + shortDate(patch.deadline) : " from " + shortDate(start)));
+    var next = G.restart(liveId(g), patch);
+    if (!next) return;
+    /* the span it will be judged on, read back (an exam goal's is its exam's) */
+    var dl = G.deadlineFor ? G.deadlineFor(next) : next.deadline;
+    U.toast(g.title + " restarted" + (dl && !next.repeat ? " · " + shortDate(start) + " – " + shortDate(dl) : " from " + shortDate(start)));
     redraw();
+  }
+  /* Restart, or — for an exam goal whose exam has passed — Link to an exam */
+  function restartBtn(g) {
+    if (G.restartable && !G.restartable(liveId(g)).ok) return btn("Link to an exam", "k-btn--sm", function () { linkDialog(g); }, "goal.relink");
+    return btn("Restart", "k-btn--sm", function () { restart(g); }, "goal.restart");
   }
   /* Done: met, missed, archived — kept for history */
   function done(page, rows) {
@@ -550,7 +565,7 @@
         acts ? el("div", { class: "k-gl-actions" }, acts) : null].filter(Boolean));
     }
     var groups = [["Met", "calmly noted; nothing is paid for a goal", met, function () { return null; }],
-      ["Missed", "", missed, function (g) { return [btn("Restart", "k-btn--sm", function () { restart(g); }, "goal.restart"), btn("Archive", "k-btn--sm k-btn--quiet", function () { G.archive(liveId(g), true); U.toast("Archived · " + g.title); redraw(); }, "goal.archive")]; }],
+      ["Missed", "", missed, function (g) { return [restartBtn(g), btn("Archive", "k-btn--sm k-btn--quiet", function () { G.archive(liveId(g), true); U.toast("Archived · " + g.title); redraw(); }, "goal.archive")]; }],
       ["Archived", "", archived, function (g) { return [btn("Restore", "k-btn--sm", function () { G.archive(liveId(g), false); announce("Restored · " + g.title); redraw(); }, "goal.restore")]; }]];
     var list = card(groups.filter(function (x) { return x[2].length; }).map(function (x) {
       return el("div", { class: "k-gl-group" }, [el("div", { class: "k-gl-grouphead" }, [el("span", { class: "k-gl-grouptitle", text: x[0] }), x[1] ? el("span", { class: "k-muted k-gl-small", text: x[1] }) : null].filter(Boolean))]
@@ -596,7 +611,7 @@
       var sub = g._period ? "This " + (g.repeat === "week" ? "week" : "month") + " runs " + dayLabel(g._period.from) + " – " + dayLabel(g._period.to) + (dl === 0 ? " · ends tonight" : dl === 1 ? " · ends tomorrow night" : "")
         : g.deadline ? "From " + dayLabel(g.startDate) + " to " + dayLabel(g.deadline) : "From " + dayLabel(g.startDate) + " · no deadline";
       var more = U.menu({ label: "⋯", className: "k-btn--quiet k-gl-more", items: [
-        { label: "Restart", onSelect: function () { restart(g); } },
+        { label: G.restartable && !G.restartable(liveId(g)).ok ? "Link to an exam" : "Restart", onSelect: function () { restart(g); } },
         { label: g.archived ? "Restore" : "Archive", onSelect: function () { G.archive(liveId(g), !g.archived); announce((g.archived ? "Restored · " : "Archived · ") + g.title); redraw(); } },
         { sep: true },
         { label: "Delete…", onSelect: function () {
@@ -762,7 +777,7 @@
       var c = KOS.money && KOS.money.category(links.category);
       row("円", c ? c.name : "A category", c ? "Money category · its spend this month" : "Category · gone", !!c, function () { KOS.show("money", "budgets"); }, "category");
     }
-    if (g.linkedEntryId) row(markOf(g), g._meta || "A title", "Title · Collection", !/no longer/.test(g._meta || ""), function () { KOS.show(g.module || "matrix"); });
+    if (g.linkedEntryId || g.linkedSyncId) row(markOf(g), g._meta || "A title", "Title · Collection", !/no longer/.test(g._meta || ""), function () { KOS.show(g.module || "matrix"); });
     if (!rows.length) rows.push(el("p", { class: "k-muted k-gl-small", text: "Nothing linked; it counts from its own rule." }));
     return card([head("Linked", "what it counts and what it is for")].concat(rows), "", "goal.links");
   }
@@ -961,7 +976,8 @@
         form.appendChild(field("Media", extra.module));
       }
       if (def.fields.linked) {
-        extra.linked = titlePicker(g.linkedEntryId != null ? g.linkedEntryId : seed.linkedEntryId);
+        /* GO-29: a goal linked by syncId opens on this device's row for it */
+        extra.linked = g.linkedSyncId ? titlePicker(null, g) : titlePicker(g.linkedEntryId != null ? g.linkedEntryId : seed.linkedEntryId);
         form.appendChild(extra.linked.node);
       }
       if (def.fields.filter) {
@@ -1004,12 +1020,19 @@
         el("button", { type: "button", class: "k-iconbtn", "aria-label": "Less", text: "−", onclick: function () { countIn.value = Math.max(0, (+countIn.value || 0) - (def.unit === "hours" ? 1 : 1)); line(); } }),
         countIn, el("button", { type: "button", class: "k-iconbtn", "aria-label": "More", text: "＋", onclick: function () { countIn.value = (+countIn.value || 0) + 1; line(); } }),
         el("span", { class: "k-muted k-gl-small", text: def.unit && def.unit !== "£" ? def.unit : "" })]);
-      var row1 = [field(def.direction === "under" ? "Stay under" : "Target", target)];
+      /* GO-38: a title goal is judged against the title's own total, so
+         no Target is offered that the measure would ignore */
+      var row1 = [def.fields.linked ? field("Target", el("span", { class: "k-muted", "data-ui": "goal.target-follows", text: "The title's own total" }))
+        : field(def.direction === "under" ? "Stay under" : "Target", target)];
       if (def.repeat) row1.push(field("Repeats", seg([["", "Once"], ["week", "Every week"], ["month", "Every month"]], repeat, function (v) { repeat = v; draw(); }, "Repeats", "k-seg--fill")));
       form.appendChild(el("div", { class: "k-gl-tworow" }, row1));
       if (repeat === "week") form.appendChild(field("The week runs", seg([["start", "From the day it starts · " + DAY3[parse(start.value || now).getDay()] + "–" + DAY3[(parse(start.value || now).getDay() + 6) % 7]], ["monday", "Monday to Sunday"]], weekFrom, function (v) { weekFrom = v; draw(); }, "The week runs", "k-seg--fill")));
       /* GO-04: a new period grid re-reads the history on it */
-      if (existing && existing.repeat && repeat && (repeat !== existing.repeat || (repeat === "week" && (weekFrom === "start") !== (existing.weekFrom === "start"))))
+      /* GO-31: so does a week run from the day it starts, when Starts moves
+         to another weekday (the periods that ended before it are kept) */
+      var moved = repeat === "week" && weekFrom === "start" && existing && existing.weekFrom === "start" && existing.startDate && start.value &&
+        parse(start.value).getDay() !== parse(existing.startDate).getDay();
+      if (existing && existing.repeat && repeat && (moved || repeat !== existing.repeat || (repeat === "week" && (weekFrom === "start") !== (existing.weekFrom === "start"))))
         form.appendChild(el("p", { class: "k-field-hint", "data-ui": "goal.grid-note", text: "The history restarts on the new " + (repeat === "week" ? "weeks" : "months") + ": every period since it began is read again from what you recorded." }));
       form.appendChild(el("div", { class: "k-mn-two" }, [field("Starts", start), repeat ? null : field("Deadline · optional", deadline)].filter(Boolean)));
       /* milestones */
@@ -1086,7 +1109,7 @@
         fields.params.routine = extra.routine.value;
         delete fields.params.habit;
       }
-      if (def.linked && !fields.linkedEntryId) { err.hidden = false; err.textContent = "✕ Choose the title this goal follows"; return; }
+      if (def.fields.linked && !fields.linkedEntryId) { err.hidden = false; err.textContent = "✕ Choose the title this goal follows"; return; }
       var saved = existing ? G.update(existing.id, fields) : G.add(fields);
       ov.remove();
       announce("Goal saved · " + saved.title);

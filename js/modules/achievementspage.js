@@ -27,6 +27,8 @@
     main.appendChild(root);
     var body = el("div", { class: "k-ach-body", "data-ui": "ach.body", "aria-busy": "true" }, [el("p", { class: "k-muted k-ach-wait", text: "Reading your records…" })]);
     root.appendChild(body);
+    /* AG-36: the consent card that corrects an over-counted Route master */
+    if (KOS.repairRoutes) KOS.repairRoutes.banner(root);
     /* W2 (AX-27, AP-17): the badges are measured asynchronously; a Wall
        that was left meanwhile draws nothing and opens no dialog over the
        page you moved to */

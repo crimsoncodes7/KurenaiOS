@@ -155,7 +155,10 @@ step("G · Papers, the attempt, Review, feedback and targets", async () => {
   assert(q("[data-ui~='exams.marking'] [data-ui~='exams.mark-answer']") && q("[data-ui~='exams.marking'] [data-ui~='exams.tally']"), "your answer beside the scheme (47d)");
   qa("[data-ui~='exams.mchip']").forEach((c, i) => { if (i % 2 === 0 && !c.disabled) c.click(); });
   const n0 = K.tracker.all().length;
-  q("[data-ui~='exams.tally-log']").click(); await app.settle(); await new Promise((r) => setTimeout(r, 200)); await app.settle();
+  q("[data-ui~='exams.tally-log']").click(); await app.settle();
+  const confirmPartial = q("[data-ui~='ui.confirm-yes']");
+  if (confirmPartial) { confirmPartial.click(); await app.settle(); }
+  await new Promise((r) => setTimeout(r, 200)); await app.settle();
   eq(K.tracker.all().length, n0 + 1, "ONE attempt logged (invariant 124)");
   eq(K.examSession.papers(F).sat, 1, "paper 1 counts as sat");
   /* the estimated grade from the IT unit boundaries */

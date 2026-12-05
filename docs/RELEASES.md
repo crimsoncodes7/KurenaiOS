@@ -15,7 +15,31 @@ the service-worker version). Git holds the rest.
   `5bece3e`). `ai-chat` is deployed as version 6 (images for Gemini, 26 October 2026); the
   `kos_reports` migration `20261012000001` is applied; so is `kos_money`
   (`20261019000001`, 19 October 2026), live since the Money and Goals release.
-- Latest release: sw `kos-qol-8` (5 December 2026, Neon's
+- Latest release: sw `kos-qol-9` (5 December 2026, `feat/vn-routes-chapters`
+  on top of Phase 3 Wave 1 merged into main; immutable
+  https://babb1d82.kurenai-os.pages.dev), the
+  last before development pauses until Thursday. Wave 1 of the December
+  audit's Phase 3, both branches approved by Carbon with no blockers: C1
+  (`fix/2026-12-wave1-c1`, smoke205) fixes 21 findings — badges skip Undone
+  entries (AG-32); Route master counts routes only, with the consent repair
+  `route-master-units` (AG-36); goals and Wishlist links follow a title's
+  `syncId` (GO-29, CL-90, GO-38); a first link keeps this device's Pacing
+  and Daily Review times (DI-29); orphan question schedules are neither
+  counted nor capped (DI-30); cold lab routes and the boot bell
+  (CARBON-SWEEP2-1, -4); Money import and edit fixes (MG-51, MG-57, MG-60,
+  CARBON-2-1); exam-goal restart, Restart keeping recorded weeks, an owned
+  item's gold goal (GO-30, GO-31, CARBON-4-pre-7); one answer per Japanese
+  exercise (JM-40, JM-41, JM-51); a Mind card run paid as one resumable
+  entry (MI-20, MI-22). N1 (`neon/phase3-wave1-n1`, smoke206) fixes 9 —
+  EX-54, EX-59, EX-63, ST-44, MI-27, CO-43, EX-52, CARBON-4-pre-1, AG-39 (192
+  px badge copies). Then the VN Routes & Chapters overhaul (Neon's design,
+  smoke207): Episodic / In-game chapter styles, chapter badges and counting
+  on from the last numbered chapter, routes as records (status, ending,
+  hours, score, dates, art, notes) with their own tab and reorder, and the
+  路 Routes map (a branching chart, a metro line at 860px and below).
+  Invariant 10 gains the route and chapter contract. Boot JS 5,367,368 B
+  (21.9 KB under kos-qol-8). Gate 189. No server change.
+- Previous release: sw `kos-qol-8` (5 December 2026, Neon's
   `neon/moved-cards-cleanup-1` merged into main; immutable https://c348bd41.kurenai-os.pages.dev),
   the last before the repo freezes for the December mocks. CM-33 (Neon,
   user-authorised, Carbon APPROVE `bf2c8c61`): the 250 Maths flashcards
@@ -30,7 +54,7 @@ the service-worker version). Git holds the rest.
   engine keeps the log before telling the page and keeps a shuffled order,
   and a redraw never hands focus to a hidden or disabled control
   (smoke204 G). Gate 186. No server change.
-- Previous release: sw `kos-qol-7` (4 December 2026, four branches merged
+- Before it: sw `kos-qol-7` (4 December 2026, four branches merged
   into main; immutable https://9b79591a.kurenai-os.pages.dev): the December audit's Batch 3 fixes,
   each signed off by Gemini 4 Carbon. CC-29 / CM-31 (P0): since
   `kos-integrity-12` a real (lazy) boot never derived the worked cards'
