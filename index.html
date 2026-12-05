@@ -516,7 +516,10 @@
 <script src="js/modules/hub.js"></script>
 <script src="js/modules/searchui.js"></script>
 <script src="js/modules/home.js"></script>
+<!-- a subject's desk loads on first use (Wave 1: the boot headroom) -->
+<template data-lazy="page-subject">
 <script src="js/modules/subject.js"></script>
+</template>
 <!-- the topic page, its editor and its Handwritten tab load with it (1F) -->
 <template data-lazy="page-topic">
 <script src="js/modules/editor.js"></script>
@@ -704,6 +707,7 @@
 </template>
 <!-- Category 7 Phase E: responsive shell presentation only. Canonical
      routing/search listeners stay in ui.js, searchui.js and main.js. -->
+<script src="js/modules/notifybell.js"></script>
 <template data-lazy="page-notifications">
 <script src="js/modules/notifications.js"></script>
 </template>

@@ -413,8 +413,12 @@
     connections: ["page-connections"],
     /* the Matrix (1C, 20 Nov 2026: the plan's shift and the plan in blocks) */
     matrix: ["page-matrix", "page-vaults"],
-    /* the full notification feed (the header bell stays at boot): 1C's ink */
+    /* the full notification feed; the header bell stays at boot in
+       notifybell.js (CARBON-SWEEP2-4) */
     notifications: ["page-notifications"],
+    /* a subject's desk (Wave 1, the boot headroom); a study space's desk
+       adds its own bundle (SPACE_DESK, below) */
+    subject: ["page-subject"],
     /* the Pacing page and the braid (1F; Home's card stays at boot in pacecard.js) */
     pacing: ["page-pacing"],
     /* the Universal Error Log hub, Drill and Capture sheet (U7) */

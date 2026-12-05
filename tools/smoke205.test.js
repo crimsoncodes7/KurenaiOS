@@ -16,6 +16,8 @@
                 not counted; a lazy topic's is never judged gone
      G · CARBON-SWEEP2-1  a cold #/trace, #/oop and #/worked land on their
                 lab (lazy boot), and the two paid labs stay locked
+     H · CARBON-SWEEP2-4  the header bell mounts at boot with no bundle
+                (Save-Data); subject.js left boot; the boot budget fell
 
    Run: node tools/smoke205.test.js */
 "use strict";
@@ -239,6 +241,43 @@ step("G · CARBON-SWEEP2-1: cold lab routes land and the paid labs stay gated", 
     } finally { lz.window.close(); }
   }
   app = null;
+});
+
+/* ---------------- H · CARBON-SWEEP2-4 and the boot headroom ---------------- */
+step("H · CARBON-SWEEP2-4: the bell is at boot; a subject desk loads on first use", async () => {
+  const fs = require("fs"), path = require("path"), ROOT = path.resolve(__dirname, "..");
+  const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
+  const held = new Set();
+  for (const m of html.matchAll(/<template data-lazy="[^"]+">([\s\S]*?)<\/template>/g)) for (const x of m[1].matchAll(/src="([^"]+)"/g)) held.add(x[1]);
+  assert(held.has("js/modules/subject.js"), "subject.js is lazy");
+  assert(!held.has("js/modules/notifybell.js"), "the bell is at boot");
+  const bootBytes = [...html.matchAll(/<script[^>]*\ssrc="([^"]+)"/g)].map((m) => m[1])
+    .filter((s) => !/^https?:/.test(s) && s !== "js/env.local.js" && !held.has(s))
+    .reduce((n, s) => n + fs.statSync(path.join(ROOT, s)).size, 0);
+  assert(bootBytes <= 5390002 - 20000, "boot fell well below kos-qol-8's 5,390,002 B: " + bootBytes);
+  const lz = await boot({ lazy: true, clock: "2026-12-05T12:00:00", before: (w) => {
+    Object.defineProperty(w.navigator, "connection", { value: { saveData: true }, configurable: true });
+  } });
+  try {
+    await lz.settle();
+    const bell = lz.document.querySelector("#notify-mount [data-ui~='notify.bell']");
+    assert(bell, "the bell is in the header before any bundle");
+    eq(lz.KOS.lazy.ready("page-notifications"), false, "the feed is not loaded");
+    bell.click();
+    await lz.settle();
+    assert(lz.document.querySelector("[data-ui~='notify.panel']"), "the bell's panel opens at boot");
+    lz.KOS.show("subject", "compsci");
+    for (let i = 0; i < 6; i++) { await lz.settle(); await wait(20); }
+    eq(lz.errors, [], "errors");
+    eq(lz.KOS.lazy.misses(), [], "lazy misses");
+    assert(lz.KOS.lazy.ready("page-subject"), "the desk's bundle loaded on first use");
+    assert(!lz.KOS.views.subject.lazyStandIn, "the real desk");
+    assert(/^#\/subject/.test(lz.window.location.hash), "the route stays: " + lz.window.location.hash);
+    lz.KOS.show("notifications");
+    for (let i = 0; i < 6; i++) { await lz.settle(); await wait(20); }
+    assert(lz.document.querySelector("#main [data-ui~='notify.row'], #main .k-empty, #main [data-ui~='ui.empty']"), "the full feed draws with the shared row");
+    eq(lz.errors, [], "errors after the feed");
+  } finally { lz.window.close(); }
 });
 
 (async () => {
