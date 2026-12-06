@@ -1,39 +1,8 @@
 /* Kurenai OS — modules/calendar.js
-   The integrated calendar (FR-4.2) + deadline tracking (FR-3.6), rebuilt for
-   Build 6.6.
-
-   ONE RECORD PER THING. A calendar event is the canonical record of a thing
-   that happens on a date. An assignment is the canonical record of work that
-   is owed — it lives in KOS.assignments and is NEVER copied into this store.
-   The grid and the Countdown rail READ assignments through
-   KOS.assignments.forDate()/countdownItems(); they hold no shadow event, so
-   deleting an assignment removes it from the calendar with nothing left
-   behind. The same rule already governs reminders: dated reminders render
-   here read-only and never enter deadlines().
-
-   ALERTS ARE PER RECORD. The page used to carry one global "remind me about
-   deadlines" threshold, which meant every deadline shouted on the same
-   schedule regardless of what it was. That control is gone: each event
-   carries its own alerts[] of minute offsets (the same vocabulary reminders
-   and assignments use), so a mock exam can warn a week out while a homework
-   deadline warns the night before. Legacy events carrying the old `notify`
-   day count are migrated once, on first access.
-
-   COUNTDOWNS ARE DERIVED. countdowns() composes upcoming exams/deadlines
-   (this store) with assignments explicitly marked major (that store) and
-   sorts the two together. Nothing is duplicated to make a countdown appear,
-   and hiding one is a field on the record, not a second copy.
-
-   THE ASSIGNMENT BOUNDARY (Build 6.4's model, honoured here):
-     · assignment chips keep the class .cal-asg (plus .overdue/.handed-in)
-       and the CSS that shipped with the tracker.
-     · clicking an assignment anywhere here calls KOS.assignmentDetail(id, cb)
-       when the tracker module is loaded, and falls back to a local read-only
-       card when it is not — the calendar never gains a second editor over an
-       assignment record.
-     · KOS.assignments.forDate / countdownItems / linkable are the only
-       assignment reads. A study block LINKS to an assignment by id; it never
-       copies its title, deadline or status.                                 */
+   Integrated calendar + deadlines. Canonical events in state.calendar;
+   assignments (KOS.assignments) and reminders are derived reads, never copied.
+   Alerts are per-event minute offsets; countdowns() composes events + major
+   assignments. */
 (function () {
   "use strict";
   var el = KOS.ui.el, store = KOS.store;
@@ -417,13 +386,14 @@
   /* ---------------- recurrence ----------------
      Occurrences are COMPUTED, never materialised into extra records — a
      weekly lesson is one event, so editing it edits every showing of it. */
+  function isSkipped(ev, d) {
+    return (ev.ext && ev.ext.g && Array.isArray(ev.ext.g.skip) && ev.ext.g.skip.indexOf(d) !== -1)
+      || (Array.isArray(ev.skip) && ev.skip.indexOf(d) !== -1);
+  }
   function occursOn(ev, dateISO) {
     if (!ev || !ev.date || dateISO < ev.date) return false;
     if (ev.recurUntil && dateISO > ev.recurUntil) return false;
-    /* a showing Google Calendar cancelled or moved (roadmap 5.15): the one
-       record keeps the dates it skips; a moved one is drawn from Google */
-    if (ev.ext && ev.ext.g && Array.isArray(ev.ext.g.skip) && ev.ext.g.skip.indexOf(dateISO) !== -1) return false;
-    if (Array.isArray(ev.skip) && ev.skip.indexOf(dateISO) !== -1) return false;
+    if (isSkipped(ev, dateISO)) return false;
     var r = ev.recur || "none";
     if (r === "none") return dateISO === ev.date;
     if (r === "daily") return true;
@@ -434,8 +404,6 @@
     if (r === "monthly") {
       var d = parseISO(dateISO), s = parseISO(ev.date);
       var last = daysInMonth(d.getFullYear(), d.getMonth());
-      /* the 31st in a 30-day month lands on the last day rather than
-         disappearing for that month */
       return d.getDate() === Math.min(s.getDate(), last);
     }
     if (r === "yearly") return ev.date.slice(5) === dateISO.slice(5);
@@ -444,21 +412,28 @@
   function nextOccurrence(ev, fromISO) {
     var from = fromISO || today();
     if (!ev || !ev.date) return null;
-    if ((ev.recur || "none") === "none") return ev.date >= from ? ev.date : null;
-    if (ev.date >= from) return ev.date;
+    var r = ev.recur || "none";
+    if (r === "none") return ev.date >= from && occursOn(ev, ev.date) ? ev.date : null;
     if (ev.recurUntil && ev.recurUntil < from) return null;
-    var r = ev.recur;
-    if (r === "daily") return from;
-    if (r === "weekly" || r === "fortnightly") {
-      var step = r === "weekly" ? 7 : 14;
-      var gap = KOS.srs.daysBetween(ev.date, from);
-      var next = KOS.srs.addDays(ev.date, Math.ceil(gap / step) * step);
-      return ev.recurUntil && next > ev.recurUntil ? null : next;
+    var cur, guard = 0;
+    if (r === "daily" || r === "weekly" || r === "fortnightly") {
+      var step = r === "daily" ? 1 : r === "weekly" ? 7 : 14;
+      var gap = ev.date >= from ? 0 : KOS.srs.daysBetween(ev.date, from);
+      cur = KOS.srs.addDays(ev.date, Math.ceil(gap / step) * step);
+      while ((!ev.recurUntil || cur <= ev.recurUntil) && guard++ < 400) {
+        if (!isSkipped(ev, cur)) return cur;
+        cur = KOS.srs.addDays(cur, step);
+      }
+      return null;
     }
     if (r === "monthly" || r === "yearly") {
-      var stepM = r === "monthly" ? 1 : 12, cur = ev.date, guard = 0;
-      while (cur < from && guard++ < 400) cur = addMonths(cur, stepM);
-      return ev.recurUntil && cur > ev.recurUntil ? null : (cur >= from ? cur : null);
+      var stepM = r === "monthly" ? 1 : 12;
+      cur = ev.date;
+      while ((cur < from || isSkipped(ev, cur)) && guard++ < 400) {
+        cur = addMonths(ev.date, guard * stepM);
+        if (ev.recurUntil && cur > ev.recurUntil) return null;
+      }
+      return (!ev.recurUntil || cur <= ev.recurUntil) && cur >= from && !isSkipped(ev, cur) ? cur : null;
     }
     return null;
   }
