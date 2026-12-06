@@ -33,6 +33,7 @@
       MARK_RE.lastIndex = 0;
       while ((x = MARK_RE.exec(t))) cuts.push(x.index + x[0].length);
       if (cuts.length < 2) { out.push(m); return; }
+      t = t.replace(/\s*\[\s*\d+(?:\s*marks?)?\s*\]\s*$/i, "");
       var from = 0;
       cuts.forEach(function (c, i) {
         var end = i === cuts.length - 1 ? t.length : c;
@@ -213,9 +214,10 @@
          marks with no weights ("any 3 from 5") still counts a tick a mark */
       var weights = points.map(weightOf);
       var sumW = weights.reduce(function (a, b) { return a + b; }, 0);
-      var weighted = weights.some(function (w) { return w !== 1; });
+      var realCount = weights.filter(function (w) { return w > 0; }).length;
+      var weighted = weights.some(function (w) { return w > 0 && w !== 1; });
       var lv = levelsOf(part);
-      var exact = points.length && sumW === total;
+      var exact = realCount > 0 && sumW === total;
       var ticks = (ticksBy && ticksBy.get(part)) || (function () {
         var left = (exact && !lv.length) ? (marks || 0) : 0;
         return points.map(function (p, i) { var on = left >= weights[i] && weights[i] > 0; if (on) left -= weights[i]; return on; });
@@ -227,7 +229,7 @@
         var w = 0, n = 0;
         ticks.forEach(function (on, i) { if (on) { w += weights[i]; n++; } });
         if (exact) return Math.min(total, w);
-        if (!weighted && points.length > total) return Math.min(total, n);
+        if (!weighted && realCount > total) return Math.min(total, n);
         return sumW ? Math.min(total, Math.round(total * w / sumW)) : 0;
       }
       function paint() {

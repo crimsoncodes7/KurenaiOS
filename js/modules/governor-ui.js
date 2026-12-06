@@ -1148,7 +1148,7 @@
       var owned = cat.filter(function (c) { return KOS.governor.owns(c.id) && c.price > 0; });
       var kinds = {};
       owned.forEach(function (c) { if (c.kind !== "lab") kinds[c.kind] = (kinds[c.kind] || 0) + 1; });
-      var KN = { outfit: ["outfit", "outfits"], scene: ["scene", "scenes"], hall: ["hall", "halls"], banner: ["banner", "banners"], theme: ["theme", "themes"], avatar: ["avatar", "avatars"], frame: ["frame", "frames"], seal: ["seal", "seals"], shelfskin: ["shelf", "shelves"], shrinestyle: ["Shrine card", "Shrine cards"], finish: ["finish", "finishes"], paper: ["paper", "papers"], penset: ["pen set", "pen sets"] };
+      var KN = { outfit: ["outfit", "outfits"], scene: ["scene", "scenes"], hall: ["hall", "halls"], banner: ["banner", "banners"], theme: ["theme", "themes"], avatar: ["avatar", "avatars"], frame: ["frame", "frames"], seal: ["seal", "seals"], shelfskin: ["shelf", "shelves"], shrinestyle: ["Shrine card", "Shrine cards"], finish: ["finish", "finishes"], paper: ["paper", "papers"], penset: ["pen set", "pen sets"], unlock: ["unlock", "unlocks"] };
       function kindLabel(k, n) { var p = KN[k]; return n + " " + (p ? (n === 1 ? p[0] : p[1]) : k); }
       var ks = Object.keys(kinds);
       var pin = KOS.governor.pinned();

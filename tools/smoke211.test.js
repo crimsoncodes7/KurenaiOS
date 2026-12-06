@@ -176,7 +176,7 @@ step("C · SC-46..SC-51: Shop singular/plural + expandable overflow, grid alignm
   moreChip.click();
   await app.settle();
   const expandedChips = chipLabels();
-  assert(moreChip.getAttribute("aria-expanded") === "true" && expandedChips.includes("1 pen set") && expandedChips.includes("1 seal"), "SC-46: clicking expands hidden singular kinds: " + JSON.stringify(expandedChips));
+  assert(moreChip.getAttribute("aria-expanded") === "true" && expandedChips.includes("1 pen set") && expandedChips.includes("1 seal") && expandedChips.includes("1 unlock"), "SC-46: clicking expands hidden singular kinds: " + JSON.stringify(expandedChips));
   assert(D.activeElement === moreChip, "SC-46: focus stays on toggle button");
 
   /* SC-47: unified .k-gv-ware-grid alignment in CSS */
@@ -239,14 +239,16 @@ step("D · CC-32, CC-33, CC-34, CC-36, CC-37, CC-38: CS/IT quiz shuffle, exam sr
     if (firstOpt) seenFirst.add(firstOpt.textContent.trim());
   }
   assert(seenFirst.size >= 2, "CC-32: Boolean MCQ ('A AND B') shuffles across attempts: " + JSON.stringify([...seenFirst]));
-  const posSeen = new Set();
-  for (let i = 0; i < 15; i++) {
-    const h = D.createElement("div");
-    K.quiz.mountMCQ(h, "compsci", "4.6.4.1", [{ q: "Pick:", opts: ["First", "Second", "Both A and B", "All of the above"], ans: 3 }], { shuffle: true, bare: true });
-    const firstOpt = h.querySelector(".k-qz-opt");
-    if (firstOpt) posSeen.add(firstOpt.textContent.trim());
+  for (const posOpt of ["All of the above", "All of them", "None of them"]) {
+    const posSeen = new Set();
+    for (let i = 0; i < 15; i++) {
+      const h = D.createElement("div");
+      K.quiz.mountMCQ(h, "compsci", "4.6.4.1", [{ q: "Pick:", opts: ["First", "Second", "Third", posOpt], ans: 3 }], { shuffle: true, bare: true });
+      const firstOpt = h.querySelector(".k-qz-opt");
+      if (firstOpt) posSeen.add(firstOpt.textContent.trim());
+    }
+    eq([...posSeen].length, 1, "CC-32: positional option '" + posOpt + "' stays unshuffled");
   }
-  eq([...posSeen].length, 1, "CC-32: genuine positional options stay unshuffled");
 
   /* CC-33: all cs-m-* authored exam src strings normalised */
   const csmFiles = fs.readdirSync(path.join(ROOT, "js/data/content")).filter((f) => /^cs-m-.*\.js$/.test(f));
@@ -277,20 +279,40 @@ step("D · CC-32, CC-33, CC-34, CC-36, CC-37, CC-38: CS/IT quiz shuffle, exam sr
     if (ref === "F201.4.2") assert(html.includes("<code>**** **** **** 1234</code>"), "CC-34: masked card digits rendered as code span");
   }
 
-  /* CC-36: [0] 'Do not accept' lines render as non-tickable note, never a checkbox */
-  const f20121 = K.content.get("it", "F201.2.1");
-  const structQ = (f20121.exam || []).find((x) => (x.parts || [x]).some((pt) => (pt.ms || []).some((l) => /Do not accept/i.test(l))));
-  assert(structQ, "CC-36: F201.2.1 exam item with Do not accept present");
-  const qHost = D.createElement("div");
-  K.quiz.mountExam(qHost, "it", "F201.2.1", [structQ]);
-  const reveal = Array.from(qHost.querySelectorAll("button")).find((b) => /mark scheme/i.test(b.textContent));
-  assert(reveal, "CC-36: Show mark scheme button present");
-  reveal.click();
+  /* CC-36: [0] 'Do not accept' lines render as non-tickable note AND real points score 0 -> 1 -> 2 accurately */
+  for (const ref of ["F201.2.1", "F201.2.4", "F201.2.6"]) {
+    const item = (K.content.get("it", ref).exam || [])[0];
+    assert(item, "CC-36: it:" + ref + " exam[0] present");
+    const qHost = D.createElement("div");
+    K.quiz.mountExam(qHost, "it", ref, [item]);
+    const reveal = Array.from(qHost.querySelectorAll("button")).find((b) => /mark scheme/i.test(b.textContent));
+    assert(reveal, "CC-36 (" + ref + "): Show mark scheme button present");
+    reveal.click();
+    await app.settle();
+    const noteEl = qHost.querySelector("[data-ui~='quiz.point-note']");
+    assert(noteEl && /Do not accept/i.test(noteEl.textContent), "CC-36 (" + ref + "): [0] Do not accept line rendered as non-tickable .k-qz-note");
+    const cbLabels = Array.from(qHost.querySelectorAll("label")).filter((l) => l.querySelector("input[type='checkbox']")).map((l) => l.textContent);
+    assert(cbLabels.every((t) => !/Do not accept/i.test(t)), "CC-36 (" + ref + "): no checkbox wraps Do not accept line");
+    const cbs = Array.from(qHost.querySelectorAll("input[type='checkbox']"));
+    const award = () => qHost.querySelector("[data-ui~='quiz.award']").textContent.trim();
+    eq(award(), "0", "CC-36 (" + ref + "): initial award 0");
+    cbs[0].checked = true; cbs[0].dispatchEvent(new W.Event("change"));
+    eq(award(), "1", "CC-36 (" + ref + "): 1 ticked point awards 1");
+    cbs[1].checked = true; cbs[1].dispatchEvent(new W.Event("change"));
+    eq(award(), "2", "CC-36 (" + ref + "): 2 ticked points award 2");
+  }
+  /* CC-36 / splitPoints: 4-mark Benefit + Limitation (F201.2.2 exam[3]) strips trailing [2] on split (1) bullets */
+  const blItem = (K.content.get("it", "F201.2.2").exam || [])[3];
+  assert(blItem, "CC-36: it:F201.2.2 exam[3] present");
+  const blHost = D.createElement("div");
+  K.quiz.mountExam(blHost, "it", "F201.2.2", [blItem]);
+  Array.from(blHost.querySelectorAll("button")).find((b) => /mark scheme/i.test(b.textContent)).click();
   await app.settle();
-  const noteEl = qHost.querySelector("[data-ui~='quiz.point-note']");
-  assert(noteEl && /Do not accept/i.test(noteEl.textContent), "CC-36: [0] Do not accept line rendered as non-tickable .k-qz-note");
-  const cbLabels = Array.from(qHost.querySelectorAll("label")).filter((l) => l.querySelector("input[type='checkbox']")).map((l) => l.textContent);
-  assert(cbLabels.every((t) => !/Do not accept/i.test(t)), "CC-36: no checkbox wraps Do not accept line");
+  const blCbs = Array.from(blHost.querySelectorAll("input[type='checkbox']"));
+  eq(blCbs.length, 4, "CC-36: F201.2.2 exam[3] splits into 4 single-mark checkboxes");
+  blCbs[0].checked = true; blCbs[0].dispatchEvent(new W.Event("change"));
+  blCbs[2].checked = true; blCbs[2].dispatchEvent(new W.Event("change"));
+  eq(blHost.querySelector("[data-ui~='quiz.award']").textContent.trim(), "2", "CC-36: ticking points [0, 2] on 4-mark Benefit + Limitation scores 2");
 
   /* CC-37: subParts avoids mid-sentence breaks & strips dangling · */
   const inl = K.content.inline;

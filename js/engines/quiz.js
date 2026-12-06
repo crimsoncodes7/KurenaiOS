@@ -32,7 +32,7 @@
      part of the question, so they are never shuffled */
   function refersToPositions(opts) {
     return (opts || []).some(function (o) {
-      return /\b(all|none|both|neither)\b[^.]{0,30}\b(above|these|options?)\b|^\s*(both|neither)\s*$/i.test(o) || /\b[A-D] (and|or|nor) [A-D]\b/.test(o);
+      return /\b(all|none|both|neither)\b[^.]{0,30}\b(above|these|options?|them)\b|^\s*(both|neither)\s*$/i.test(o) || /\b[A-D] (and|or|nor) [A-D]\b/.test(o);
     });
   }
   function shuffle(a) {
