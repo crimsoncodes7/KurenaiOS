@@ -200,13 +200,18 @@
     if (g.type === "exam_topics_green") return ["Topics", function () { KOS.show("exams", { id: a.id, tab: "topics" }); }];
     return ["Open the exam", function () { KOS.show("exams", a.id); }];
   }
-  /* the exams a type can link to: upcoming, of a tier the type offers */
+  /* the exams a type can link to: upcoming, of a tier the type offers (plus keep if past) */
   function examChoices(typeId, keep) {
     if (!KOS.exams || !KOS.goalsExams) return [];
     var tiers = G.typeDef(typeId).tiers || [];
-    return KOS.exams.upcoming().filter(function (a) {
+    var list = KOS.exams.upcoming().filter(function (a) {
       return a.id === keep || (tiers.indexOf(a.tier) !== -1 && (typeId !== "exam_checklist" || KOS.exams.checklist(a).length));
     });
+    if (keep && !list.some(function (a) { return a.id === keep; })) {
+      var past = KOS.exams.get(keep);
+      if (past) list.unshift(past);
+    }
+    return list;
   }
   function linkDialog(g) {
     var list = examChoices(g.type, null);
@@ -279,7 +284,7 @@
       var perDay = dl != null && dl >= 0 ? left / (dl + 1) : null;
       return hm(left) + " to go." + (perDay ? " About " + hm(Math.ceil(perDay * 6) / 6) + (dl === 0 ? " tonight" : dl === 1 ? " today and tomorrow" : " a day") + " gets you there." : "");
     }
-    if (isMoney(g)) return (word(g, left) ? word(g, left) + " to go." : "Some to go.") + (g._meta ? " Reads the " + g._meta + " pot." : "");
+    if (isMoney(g)) return (KOS.money && KOS.money.isHidden() ? "Some to go." : word(g, left) + " to go.") + (g._meta ? " Reads the " + g._meta + " pot." : "");
     var u = g._unit || "";
     var every = dl != null && dl > 0 && left ? Math.max(1, Math.floor((dl + 1) / left)) : null;
     return left + " to go" + (every && every > 1 ? ". One every " + every + " days keeps it." : ".");
@@ -890,7 +895,11 @@
       if (!list.length) { form.appendChild(el("p", { class: "k-muted k-gl-small", text: "No exam this goal can follow is coming up. Add one in Exams first." })); return; }
       var a = KOS.exams.get(xs.examId) || list[0];
       xs.examId = a.id;
-      var sel = select(list.map(function (x) { return [x.id, x.title + (x.date ? " · " + dayLabel(x.date) : "")]; }), a.id, { "aria-label": "Exam", "data-ui": "goal.exam" });
+      var upIds = {};
+      KOS.exams.upcoming().forEach(function (x) { upIds[x.id] = 1; });
+      var sel = select(list.map(function (x) {
+        return [x.id, x.title + (x.date ? " · " + dayLabel(x.date) : "") + (upIds[x.id] ? "" : " · passed")];
+      }), a.id, { "aria-label": "Exam", "data-ui": "goal.exam" });
       sel.addEventListener("change", function () { xs.examId = sel.value; autoTitle(); draw(); });
       var row = [field("Exam", sel)];
       if (typeId === "exam_grade") {

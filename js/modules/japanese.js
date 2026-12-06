@@ -259,7 +259,8 @@
       .filter(function (r) { return r.item; })
       .sort(function (a, b) { return b.lapses - a.lapses; });
   }
-  function leechRows(list, limit) {
+  var showAllRework = false;
+  function leechRows(list, limit, compact) {
     return list.slice(0, limit || list.length).map(function (r) {
       return el("div", { class: "k-day-row k-ja-leech-row", "data-ui": "ja.leech-row" }, [
         el("div", { class: "k-ja-leech-main" }, [
@@ -268,8 +269,8 @@
             el("span", { class: "k-day-title", lang: "ja", text: r.item.w }),
             el("span", { class: "k-day-sub" }, [UI().skill(r.skill, { label: false }), " " + (r.item.r || "")])
           ]),
-          el("span", { class: "k-chip", "data-tone": "amber", text: "Set aside" })
-        ]),
+          compact ? null : el("span", { class: "k-chip", "data-tone": "amber", text: "Set aside" })
+        ].filter(Boolean)),
         el("div", { class: "k-ja-leech-acts" }, [
           r.lesson ? el("button", { type: "button", class: "k-btn k-btn--sm", "data-ui": "ja.leech-lesson", text: "Relearn from the lesson",
             onclick: function () { KOS.show("ref", { subject: SID, ref: r.lesson.id }); } }) : null,
@@ -315,9 +316,17 @@
       ].filter(Boolean))
     ]);
     if (!setAside.length && !slip.length) { box.appendChild(KOS.ui.emptyState({ compact: true, body: "Nothing keeps slipping right now." })); return box; }
-    leechRows(setAside, 4).forEach(function (r) { box.appendChild(r); });
-    var left = Math.max(0, 4 - setAside.length);
+    var cap = showAllRework ? Math.max(4, setAside.length) : 2;
+    var shownAside = Math.min(setAside.length, cap);
+    leechRows(setAside, shownAside, true).forEach(function (r) { box.appendChild(r); });
+    var left = Math.max(0, cap - shownAside);
     if (left) reworkRows(slip, left).forEach(function (r) { box.appendChild(r); });
+    var total = setAside.length + slip.length;
+    if (total > 2) {
+      box.appendChild(el("button", { type: "button", class: "k-link k-ja-rework-more", "data-ui": "ja.rework-toggle", "aria-expanded": String(showAllRework),
+        text: showAllRework ? "Show fewer" : "Show all " + total + " →",
+        onclick: function () { showAllRework = !showAllRework; KOS.rerender(); } }));
+    }
     return box;
   }
   function nextStoneCard() {
