@@ -45,11 +45,11 @@
   }
   function weightOf(m) {
     var t = String(m || "");
-    var mk = /\[\s*(\d+)\s*marks?\s*\]\s*$/i.exec(t);
+    var mk = /\[\s*(\d+)(?:\s*marks?)?\s*\]\s*$/i.exec(t);
     if (mk) return +mk[1];
     /* a point ending in its own "(n)" is worth n (CC-25's split pieces) */
     var own = /\s\((\d)\)[.,;:]?\s*$/.exec(t);
-    if (own) return +own[1] || 1;
+    if (own) return +own[1];
     var tail = /\[([^\]]*)\]\s*$/.exec(t);
     var codes = tail ? (tail[1].match(/\b[dD]{0,2}[MABE](\d)/g) || []) : [];
     if (codes.length) return codes.reduce(function (n, c) { return n + (+c.replace(/\D/g, "")); }, 0);
@@ -290,6 +290,13 @@
           return true;
         }
         points.forEach(function (m, i) {
+          if (!weights[i]) {
+            boxes.push({ checked: false });
+            sugSlots.push(null);
+            var noteM = String(m).replace(/\s*\[\s*0(?:\s*marks?)?\s*\]\s*$/i, "");
+            self.appendChild(el("p", { class: "k-qz-note", "data-ui": "quiz.point-note", html: KOS.content.rich(KOS.content.aqaWords(noteM)) }));
+            return;
+          }
           var cb = el("input", { type: "checkbox", class: "k-box", onchange: function () { setTick(i, cb.checked); } });
           cb.checked = !!ticks[i];
           boxes.push(cb);

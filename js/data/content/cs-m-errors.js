@@ -99,7 +99,7 @@ C["compsci:4.5.4.5"] = {
     { qk: "150", q: "The closest normalised (8-bit mantissa, 4-bit exponent) value to 12.765625 is:", opts: ["01100111 0100", "01100110 0100", "01100110 0011", "00110011 0101"], ans: 1, why: "01100110 0100 = 0.1100110 × 2⁴ = 12.75, only 0.015625 away; 01100111 0100 is 12.875, further off." }
   ],
   exam: [
-    {"src":"AQA 2018 P2 Q6","q":"Explain why repeatedly adding 0.1 to a floating point total one hundred times may not give exactly 10.","marks":2,"ms":["0.1 cannot be represented exactly in binary (recurring expansion), so each stored value has a small rounding error (1)","The errors accumulate over the repeated additions so the total differs slightly from 10 (1)"]}
+    {"src":"AQA 2018 · P2 Q06","q":"Explain why repeatedly adding 0.1 to a floating point total one hundred times may not give exactly 10.","marks":2,"ms":["0.1 cannot be represented exactly in binary (recurring expansion), so each stored value has a small rounding error (1)","The errors accumulate over the repeated additions so the total differs slightly from 10 (1)"]}
   ]
 };
 

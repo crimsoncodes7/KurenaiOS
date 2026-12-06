@@ -174,8 +174,8 @@ C["it:F201.3.1"] = {
       { h: "1 · Define the problem", m: "What should the AI predict or decide? (e.g. which subscribers will cancel)", n: "A vague goal gives a useless model." },
       { h: "2 · Collect and prepare the data", m: "Gather big data from many sources, then clean, wrangle and label it (F201 1.2–1.3).", n: "Usually most of the work." },
       { h: "3 · Choose an algorithm", m: "Decision tree, random forest, k-means… to suit the task and the data.", n: "Labelled data → supervised; unlabelled → unsupervised." },
-      { h: "4 · Train", m: "The algorithm learns patterns from a **training set**.", n: "Needs computing power — often in the cloud." },
-      { h: "5 · Test and validate", m: "Check its accuracy on a **test set** it has never seen.", n: "Catches a model that has only memorised its training data." },
+      { h: "4 · Train", m: "The algorithm learns patterns from a training set.", n: "Needs computing power — often in the cloud." },
+      { h: "5 · Test and validate", m: "Check its accuracy on a test set it has never seen.", n: "Catches a model that has only memorised its training data." },
       { h: "6 · Deploy and monitor", m: "Put it into use; watch accuracy; retrain as behaviour changes.", n: "Patterns drift (Variability) — a model goes stale." }
     ] },
     { h: "How AI is used in data science" },
@@ -304,8 +304,8 @@ C["it:F201.3.1"] = {
     { steps: [
       { h: "1 · Choose k", m: "Decide how many clusters (e.g. 3).", n: "Often found by trying several k and seeing where adding a cluster stops helping (the 'elbow')." },
       { h: "2 · Place k centroids", m: "Start them at random points (or random records).", n: "Different starts can give different answers." },
-      { h: "3 · Assign", m: "Every record joins its **nearest** centroid.", n: "Distance on the features, e.g. hours and artists." },
-      { h: "4 · Update", m: "Move each centroid to the **mean** of the records in its cluster." },
+      { h: "3 · Assign", m: "Every record joins its nearest centroid.", n: "Distance on the features, e.g. hours and artists." },
+      { h: "4 · Update", m: "Move each centroid to the mean of the records in its cluster." },
       { h: "5 · Repeat", m: "Re-assign and update until no record changes cluster.", n: "Then the clusters are stable." }
     ] },
     kmeansFig(),
@@ -903,7 +903,7 @@ C["it:F201.4.2"] = {
       ["Pseudonymisation", "Replace names with codes; keep the key separately and secure. Still personal data."],
       ["Anonymisation", "Remove or generalise identifiers so a person can't reasonably be identified (age bands, area not address). No longer personal data."],
       ["Aggregation", "Publish totals and percentages, never single records; suppress very small counts."],
-      ["Data masking", "Hide part of a value (**** **** **** 1234)."],
+      ["Data masking", "Hide part of a value (`**** **** **** 1234`)."],
       ["Encryption", "In storage and in transit, so stolen data is unreadable."],
       ["Access control", "Role-based permissions; audit logs of who looked at what."],
       ["Secure sharing", "Data sharing agreements; share the minimum; trusted research environments where analysts work on data without taking it away."]
@@ -1446,7 +1446,7 @@ C["it:F201.5.2"] = {
     cityFig(),
     { steps: [
       { h: "1 · Collect", m: "Sensors, cameras, meters, vehicles, ticketing and residents' apps produce data continuously.", n: "High Volume, Velocity and Variety." },
-      { h: "2 · Share", m: "Data goes to a central **urban data platform** over secure networks; organisations exchange it through **APIs** and data-sharing agreements.", n: "Council, transport operator, police, energy and health share the same picture." },
+      { h: "2 · Share", m: "Data goes to a central urban data platform over secure networks; organisations exchange it through APIs and data-sharing agreements.", n: "Council, transport operator, police, energy and health share the same picture." },
       { h: "3 · Combine and analyse", m: "Sources are joined — bus GPS + traffic sensors + roadworks + weather — and analysed with dashboards and AI.", n: "Combining is where the value is." },
       { h: "4 · Act", m: "Automatic actions (re-time lights, dim lamps) or decisions by staff (send a crew, add a bus).", n: "Optimising operations." },
       { h: "5 · Publish", m: "Open data lets developers build apps (live bus times, parking).", n: "Personal data removed or aggregated first." }

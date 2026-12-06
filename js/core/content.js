@@ -111,6 +111,7 @@
       math.push(m);
       return "\u0003" + (math.length - 1) + "\u0004";
     });
+    var run = 0;
     var out = esc(src)
       .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
       .replace(/(?<![A-Za-z0-9)*])\*(?!\s)([^*\n]+?)(?<!\s)\*(?![A-Za-z0-9(*])/g, "<em>$1</em>")
@@ -120,7 +121,11 @@
         var href = safeHref(h.replace(/&amp;/g, "&").replace(/&quot;/g, '"'));
         return href ? '<a href="' + esc(href) + '" target="_blank" rel="noopener">' + t + "</a>" : m;
       })
-      .replace(/([.?!:;,\s])\s*((?:<strong>)?\((?:[a-h]|i{1,3}|iv|vi{0,3})\)(?:<\/strong>)?)(?=\s)/g, '$1<span class="k-subpart-br" aria-hidden="true"></span>$2');
+      .replace(/(\s*·|[.?!:;\n]|^|\s)\s*((?:<strong>)?\((?:[a-h]|i{1,3}|iv|vi{0,3})\)(?:<\/strong>)?)(?=\s+(\S+))/g, function(m,p,t,nw,off,s){
+        var b='<span class="k-subpart-br" aria-hidden="true"></span>'+t;
+        if(!off||/[.?!:;\n·]/.test(p)){run=1;return off?(/·/.test(p)?"":p)+b:m;}
+        return run&&!/^(?:<strong>)?\((?:a|i)\)/.test(t)&&!/^(is|was|are|were|=)$/i.test(nw)&&!/\b(?:to|of|and|in|at|from|or|part)\s*$/i.test(s.slice(off>9?off-9:0,off))?p+b:m;
+      });
     return out.replace(/\u0003(\d+)\u0004/g, function (_, i) { return esc(math[+i]); })
       .replace(/\u0005(\d+)\u0006/g, function (_, i) { return "<code>" + esc(codes[+i]) + "</code>"; });
   }
