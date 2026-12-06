@@ -395,7 +395,7 @@
     var lessonId = (o.kind === "learn" || practice) ? o.lesson : null;
     var L = lessonId ? KOS.ja.lesson(lessonId) : null;
     if (lessonId && !practice) {
-      if (!L) { KOS.show("subject", "ja"); return; }
+      if (!L) { setTimeout(function () { KOS.show("subject", "ja", { _nav: true }); }, 0); return; }
       KOS.ja.startLesson(lessonId);
     }
     var keys;

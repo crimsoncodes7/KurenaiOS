@@ -376,7 +376,7 @@
       var id = arg.id || "reviews";
       if (id.indexOf("learn-") === 0) {
         var lid = id.slice(6);
-        if (!J().lesson(lid)) { KOS.show("subject", "ja", { _nav: true }); return; }
+        if (!J().lesson(lid)) { setTimeout(function () { KOS.show("subject", "ja", { _nav: true }); }, 0); return; }
         KOS.jaRun.run(main, { kind: "learn", lesson: lid });
         return;
       }
