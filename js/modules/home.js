@@ -447,8 +447,6 @@
     }
     var rgrid = el("div", { class: "k-routines" });
     var weekStart = (function () { var d = new Date(today + "T12:00:00"); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return d; })();
-    /* U3: show up to 4 habits (2 rows), surfacing undone habits first and
-       backfilling remaining slots with settled habits so none stay hidden */
     var openH = [], doneH = [];
     habits.forEach(function (h) {
       var s0 = Rt.stateOn(h, day);
@@ -456,9 +454,8 @@
     });
     openH.concat(doneH).slice(0, 4).forEach(function (h) {
       var st = Rt.stateOn(h, day), on = st === "done" || st === "min";
-      var weekKept = 0;
-      for (var i = 0; i < 7; i++) { var d = new Date(weekStart); d.setDate(weekStart.getDate() + i); var iso = isoOf(d); if (iso <= today) { var s2 = Rt.stateOn(h, iso); if (s2 === "done" || s2 === "min") weekKept++; } }
-      /* a habit several times a day ticks its next time (roadmap 5.10) */
+      var weekKept = 0, weekSched = 0;
+      for (var i = 0; i < 7; i++) { var d = new Date(weekStart); d.setDate(weekStart.getDate() + i); var iso = isoOf(d); if (Rt.scheduledOn(h, iso)) weekSched++; if (iso <= today) { var s2 = Rt.stateOn(h, iso); if (s2 === "done" || s2 === "min") weekKept++; } }
       var he = Rt.entry(h.id, day), hs0 = h.times ? Rt.stepsFor(h, he) : null;
       var nextT = hs0 ? hs0.filter(function (x) { return !(he && he.steps && he.steps[x.id]); })[0] : null;
       var doneN = hs0 ? hs0.length - hs0.filter(function (x) { return !(he && he.steps && he.steps[x.id]); }).length : 0;
@@ -470,13 +467,12 @@
         } }, [
         el("span", { class: "k-dotcheck", "aria-hidden": "true", text: on ? "✓" : st === "rest" ? "休" : hs0 && doneN ? doneN + "/" + hs0.length : "" }),
         el("span", { class: "k-check-row-text", text: h.name + (nextT ? " · " + nextT.at : "") }),
-        el("span", { class: "k-check-row-meta", text: weekKept + " of 7" + (on ? " this week" : "") })
+        el("span", { class: "k-check-row-meta", text: weekKept + " of " + Math.max(1, weekKept, weekSched) + (on ? " this week" : "") })
       ]);
       if (on) KOS.ui.state(row, "done", true);
       rgrid.appendChild(row);
     });
     if (rgrid.children.length) card.appendChild(rgrid);
-    /* the next review, or the one waiting */
     var V = KOS.dayReview;
     if (V && V.enabled()) {
       var due = V.due(), mk = { morning: "朝", afternoon: "昼", evening: "夜" };
@@ -939,7 +935,8 @@
           var end = g._period ? g._period.to : g.deadline;
           var left = end ? Math.max(0, Math.round((new Date(end + "T12:00:00") - new Date(today + "T12:00:00")) / 86400000)) : null;
           var ring = el("span", { class: "k-home-goalnum", "data-ui": "home.goal-num", "aria-hidden": left == null ? "true" : null }, [el("span", { text: left == null ? "–" : String(left) })]);
-          ring.style.setProperty("--p", Math.min(100, g._pct || 0) + "%");
+          var hideM = KOS.goalsUI && KOS.goalsUI.isMoney(g) && KOS.money && KOS.money.isHidden();
+          ring.style.setProperty("--p", hideM ? "0%" : Math.min(100, g._pct || 0) + "%");
           var ringCol = el("span", { class: "k-home-goal-ringcol" }, left == null ? [ring] : [ring, " ", el("span", { class: "k-home-goalnum-lbl", text: left === 1 ? "day left" : "days left" })]);
           var chipKind = KOS.goalsUI ? KOS.goalsUI.paceKind(g) : g._pace;
           var w = KOS.goalsUI ? KOS.goalsUI.word : function (x, v) { return String(v); };
