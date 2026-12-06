@@ -30,7 +30,7 @@
     function pick(a) { return a[Math.floor(rnd() * a.length)]; }
 
     /* ---------- the Governor ---------- */
-    S.governor.xp = 18460; S.governor.gold = 640; S.governor.hp = 82;
+    S.governor.hp = 82;
     S.governor.status = "Paper 2 mock on Friday — heads down until then.";
     /* every lab is open, so each can be reviewed full; one frame and one
        banner are owned, and the rest of the shop is still for sale */
@@ -63,15 +63,7 @@
         note: i % 11 === 0 ? "Redo the worked example without looking — the second step is where marks go." : ""
       };
     });
-    studied.slice(0, 40).forEach(function (r, i) {
-      (KOS.srs.cardsFor(r[0], r[1]) || []).forEach(function (c, j) {
-        if ((i + j) % 4 === 3) return;
-        var ahead = ((i * 7 + j * 3) % 29) - 2;          /* a few overdue or due, most ahead */
-        S.srs[c.key] = { ef: 2.1 + ((i + j) % 8) / 10, ivl: 1 + ((i + j) % 24), reps: 1 + ((i + j) % 8),
-          due: day(ahead), last: day(-1 - ((i + j) % 10)), views: 2 + ((i + j) % 12),
-          lapses: (i + j) % 7 === 0 ? 1 : 0, lastRating: 2 + ((i + j) % 3) };
-      });
-    });
+    seedSrs(S, studied, day);
     [["compsci", "Two's complement of −37 in 8 bits", "11011011 — flip 00100101 and add 1."],
      ["compsci", "Why is a circular queue better than a linear one?", "Freed slots at the front are reused, so it never reports full while space remains."],
      ["maths", "d/dx (sin 3x)", "3 cos 3x"],
@@ -101,27 +93,44 @@
           var mins = pick([25, 25, 50, 45, 30]);
           rec.dur = mins * 60; rec.subject = subj;
           rec.metrics = { mode: "pomodoro", complete: rnd() > 0.1, mins: mins, pauses: Math.floor(rnd() * 2) };
+          var fa = KOS.governor.focusAward(rec.metrics);
+          rec.award = { xp: fa.xp, gold: fa.gold, hp: fa.hp };
         } else if (type === "media") {
           var mod = pick(["anime", "anime", "books", "vn", "game"]);
           rec.metrics = { module: mod, action: "progress", units: 1 + Math.floor(rnd() * 3), advances: 1 };
+          rec.award = { xp: 4, gold: 1, hp: 0 };
         } else if (type === "todo") {
           rec.metrics = { item: pick(["Habit kept: Read for 20 minutes", "Reminder done: Pack the calculator", "Habit kept: Walk before school"]) };
+          rec.award = { xp: 5, gold: 1, hp: 2 };
         } else if (type === "quiz") {
-          var q = 5 + Math.floor(rnd() * 6);
+          var q = 5 + Math.floor(rnd() * 6), sc = Math.max(2, q - Math.floor(rnd() * 4)), pct = Math.round((sc / q) * 100);
           rec.dur = 240 + Math.floor(rnd() * 400);
-          rec.metrics = { score: Math.max(2, q - Math.floor(rnd() * 4)), total: q };
+          rec.metrics = { score: sc, total: q, pct: pct };
+          rec.award = { xp: 10 + Math.round(pct / 10), gold: pct >= 80 ? 10 : 2, hp: 4 };
         } else if (type === "exam") {
           rec.dur = 600 + Math.floor(rnd() * 900);
           rec.metrics = { marks: 3 + Math.floor(rnd() * 6), max: 9 };
-        } else {
+          rec.award = { xp: 12, gold: 2, hp: 3 };
+        } else if (type === "notes") {
           rec.dur = 300 + Math.floor(rnd() * 1500);
           rec.metrics = { cards: 8 + Math.floor(rnd() * 25), complete: true };
+          rec.award = { xp: 0, gold: 0, hp: 0 };
+        } else {
+          var cards = 8 + Math.floor(rnd() * 25);
+          var again = Math.max(1, Math.round(cards * (0.1 + rnd() * 0.1)));
+          var hard = Math.round((cards - again) * (0.15 + rnd() * 0.1));
+          var easy = Math.round((cards - again - hard) * (0.2 + rnd() * 0.15));
+          rec.dur = 300 + Math.floor(rnd() * 1500);
+          rec.metrics = { cards: cards, again: again, hard: hard, good: Math.max(0, cards - again - hard - easy), easy: easy, complete: true };
+          rec.award = type === "due-review" ? { xp: 20 + cards * 2, gold: 5, hp: 6 } : { xp: 15 + cards, gold: 3, hp: 4 };
         }
         S.sessions.push(rec);
       }
     }
     S.sessions.sort(function (a, b) { return a.ts - b.ts; });
-    S.sessions.forEach(function (s, i) { s.id = i + 1; });
+    var totalXp = 0, totalGold = 0;
+    S.sessions.forEach(function (s, i) { s.id = i + 1; if (s.award) { totalXp += s.award.xp || 0; totalGold += s.award.gold || 0; } });
+    S.governor.xp = totalXp; S.governor.gold = totalGold;
 
     /* ---------- calendar: exams, deadlines, study blocks, lessons ---------- */
     S.calendar = { v: 2, nextId: 1, seeded: true, events: [], notified: {} };
@@ -243,10 +252,10 @@
 
     /* ---------- goals ---------- */
     S.goals = { v: 3, nextId: 1, items: [], completionLedger: {} };
-    [{ title: "Finish every light novel on the physical shelf", type: "manual", target: 12, current: 7, module: "books", deadline: day(60) },
-     { title: "Clear the anime backlog to under ten", type: "manual", target: 10, current: 6, module: "anime", deadline: day(30) },
-     { title: "Finish one visual novel this term", type: "manual", target: 1, current: 0, module: "vn", deadline: day(75) },
-     { title: "Read Witch Hat Atelier to the latest volume", type: "manual", target: 12, current: 12, module: "books", status: "completed", completedAt: today - 6 * DAY }
+    [{ title: "Finish every light novel on the physical shelf", type: "custom-manual", target: 12, current: 7, module: "books", deadline: day(60) },
+     { title: "Clear the anime backlog to under ten", type: "custom-manual", target: 10, current: 6, module: "anime", deadline: day(30) },
+     { title: "Finish one visual novel this term", type: "custom-manual", target: 1, current: 0, module: "vn", deadline: day(75) },
+     { title: "Read Witch Hat Atelier to the latest volume", type: "custom-manual", target: 12, current: 12, module: "books", status: "completed", completedAt: today - 6 * DAY }
     ].forEach(function (g) {
       g.id = S.goals.nextId++; g.createdAt = today - 30 * DAY; g.updatedAt = today;
       S.goals.items.push(KOS.goals.normalise(g));
@@ -293,7 +302,7 @@
      ["Blue Period", "dropped", 4, 12, 5, ["Drama", "Slice of Life"], false]
     ].forEach(function (a, i) {
       row({ module: "anime", title: a[0], status: a[1], progress: { current: a[2], total: a[3] }, score: a[4], genres: a[5], favourite: a[6],
-        ownership: "digital", syncSource: "anilist", externalIds: { anilistId: 900100 + i },
+        ownership: "digital", syncSource: "manual",
         customLists: i === 0 || i === 4 ? ["Rewatch someday"] : [], notes: i === 0 ? "The Himmel flashbacks land every single time." : "" });
     });
     [["Witch Hat Atelier", "manga", "Kamome Shirahama", "inProgress", 72, 78, 9, 12, true],
@@ -315,7 +324,7 @@
         progress: { current: b[4], total: b[5] || null, volumes: b[1] === "lightNovel" ? Math.min(vols.length, 18) : null, totalVolumes: b[7] || null },
         score: b[6], favourite: b[8], genres: ["Fantasy", "Drama"].slice(0, 1 + (i % 2)),
         ownership: shelf ? "physical" : "digital",
-        syncSource: i === 1 || i === 3 ? "manual" : "anilist", externalIds: { anilistId: i === 1 || i === 3 ? null : 910100 + i },
+        syncSource: "manual",
         physical: shelf ? { owned: true, volumes: vols } : null,
         shelves: shelf ? ["Bedroom shelf"] : [] });
     });
@@ -326,7 +335,7 @@
       var routes = [{ name: "Common route", cleared: v[1] !== "planned" }, { name: "Route A", cleared: v[1] === "completed" || (v[1] === "inProgress") },
         { name: "Route B", cleared: v[1] === "completed" }, { name: "True end", cleared: v[1] === "completed" }];
       row({ module: "vn", title: v[0], status: v[1], score: v[2], favourite: v[3], genres: ["Drama", "Mystery"].slice(0, 1 + (i % 2)),
-        syncSource: "vndb", externalIds: { vndbId: "v" + (2000 + i) }, routes: routes, developer: ["5pb.", "Novectacle", "Type-Moon", "âge", "Key"][i],
+        syncSource: "manual", routes: routes, developer: ["5pb.", "Novectacle", "Type-Moon", "âge", "Key"][i],
         extra: { lengthMinutes: v[4] },
         quotes: i === 0 ? [{ text: "I am mad scientist. It's so cool! Sonuvabitch!", context: "Okabe, common route" }] : [] });
     });
@@ -341,6 +350,31 @@
     return rows;
   }
 
+  function seedSrs(S, refs, day) {
+    var list = refs;
+    if (!list) {
+      list = Object.keys(S.progress || {}).map(function (k) { var i = k.indexOf(":"); return [k.slice(0, i), k.slice(i + 1)]; });
+      if (!list.length) {
+        Object.keys(window.KOS_DATA || {}).forEach(function (sid) {
+          (function walk(n) {
+            if (!n) return;
+            if (n.content && n.content.length) list.push([sid, n.ref]);
+            (n.children || []).forEach(walk);
+          })({ children: (window.KOS_DATA[sid] || {}).sections || [] });
+        });
+      }
+    }
+    list.slice(0, 40).forEach(function (r, i) {
+      (KOS.srs.cardsFor(r[0], r[1]) || []).forEach(function (c, j) {
+        if ((i + j) % 4 === 3) return;
+        var ahead = ((i * 7 + j * 3) % 29) - 2;          /* a few overdue or due, most ahead */
+        S.srs[c.key] = { ef: 2.1 + ((i + j) % 8) / 10, ivl: 1 + ((i + j) % 24), reps: 1 + ((i + j) % 8),
+          due: day(ahead), last: day(-1 - ((i + j) % 10)), views: 2 + ((i + j) % 12),
+          lapses: (i + j) % 7 === 0 ? 1 : 0, lastRating: 2 + ((i + j) % 3) };
+      });
+    });
+  }
+
   function seed(done) {
     try { seedState(); } catch (e) { console.warn("Kurenai OS: the sample account could not be built.", e); }
     if (!KOS.mediadb || !KOS.mediadb.available()) { if (done) done(); return; }
@@ -350,7 +384,19 @@
   KOS.sample = {
     /* runs once per Sample namespace; the real namespace never calls it */
     ensure: function (done) {
-      if (!KOS.dataMode || KOS.dataMode.mode !== "sample" || (KOS.store.state.ui || {}).sampleSeeded) { if (done) done(false); return; }
+      if (!KOS.dataMode || KOS.dataMode.mode !== "sample") { if (done) done(false); return; }
+      var S = KOS.store.state;
+      if ((S.ui || {}).sampleSeeded || (S.meta || {}).sampleSeeded) {
+        if (Object.keys(S.srs || {}).length === 0) {
+          S.srs = S.srs || {};
+          seedSrs(S, null, function (n) { return KOS.srs.addDays(KOS.srs.todayISO(), n); });
+          KOS.store.save();
+          if (done) done(true);
+          return;
+        }
+        if (done) done(false);
+        return;
+      }
       seed(function () { if (done) done(true); });
     }
   };
