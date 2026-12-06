@@ -112,11 +112,14 @@
   }
 
   /* hand a file to the share sheet, else download it */
-  function deliver(blob, name) {
+  function deliver(blob, name, opts) {
+    var touch = window.matchMedia && (matchMedia("(pointer: coarse)").matches || matchMedia("(hover: none)").matches);
     var file = null;
-    try { file = new File([blob], name, { type: blob.type }); } catch (e) { file = null; }
-    if (file && navigator.canShare && navigator.canShare({ files: [file] }) && navigator.share) {
-      return navigator.share({ files: [file], title: name }).catch(function (e) { if (e && e.name !== "AbortError") download(blob, name); });
+    if ((opts && opts.share) || touch) {
+      try { file = new File([blob], name, { type: blob.type }); } catch (e) { file = null; }
+      if (file && navigator.canShare && navigator.canShare({ files: [file] }) && navigator.share) {
+        return navigator.share({ files: [file], title: name }).catch(function (e) { if (e && e.name !== "AbortError") download(blob, name); });
+      }
     }
     download(blob, name);
     return Promise.resolve();

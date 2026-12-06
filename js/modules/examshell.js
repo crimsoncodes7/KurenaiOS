@@ -444,9 +444,10 @@
     var counts = { all: tops.length, r: 0, a: 0, g: 0, none: 0 };
     tops.forEach(function (t) { counts[t.rag || "none"]++; });
     var seg = function (items, label) { return KOS.ui.tabs(items, { variant: "card", label: label }); };
+    var weakMemo = KOS.view && KOS.view.memo ? KOS.view.memo("exams.weakOrder." + a.id, function () { return { order: null }; }) : { order: null };
     content.appendChild(el("div", { class: "k-xs-filters", "data-ui": "exams.topic-filters" }, [
-      seg([{ label: "Weakest first", active: sort === "weak", onSelect: function () { setF("sort", "weak"); announce("Sorted weakest first."); } },
-        { label: "Spec order", active: sort === "spec", onSelect: function () { setF("sort", "spec"); announce("Sorted in specification order."); } }], "Sort"),
+      seg([{ label: "Weakest first", active: sort === "weak", onSelect: function () { weakMemo.order = null; setF("sort", "weak"); announce("Sorted weakest first."); } },
+        { label: "Spec order", active: sort === "spec", onSelect: function () { weakMemo.order = null; setF("sort", "spec"); announce("Sorted in specification order."); } }], "Sort"),
       seg([["all", "All"], ["r", "Red"], ["a", "Amber"], ["g", "Green"], ["none", "Unrated"]].filter(function (x) { return x[0] === "all" || counts[x[0]]; }).map(function (x) {
         return { label: x[1], count: counts[x[0]], active: rag === x[0], onSelect: function () { setF("rag", x[0]); } };
       }), "Confidence"),
@@ -454,7 +455,16 @@
       multi ? seg([{ label: "Both papers", active: paper === "all", onSelect: function () { setF("paper", "all"); } }].concat(pp.map(function (p) {
         return { label: S().paperShort(p), active: paper === p, onSelect: function () { setF("paper", p); } };
       })), "Paper") : null].filter(Boolean)));
-    var rows = sort === "spec" ? tops.slice() : S().weakest(tops);
+    var rows;
+    if (sort === "spec") {
+      rows = tops.slice();
+    } else {
+      if (!weakMemo.order) weakMemo.order = S().weakest(tops).map(function (t) { return t.key; });
+      var byKey = {};
+      tops.forEach(function (t) { byKey[t.key] = t; });
+      rows = weakMemo.order.map(function (k) { return byKey[k]; }).filter(Boolean);
+      tops.forEach(function (t) { if (weakMemo.order.indexOf(t.key) === -1) rows.push(t); });
+    }
     rows = rows.filter(function (t) { return (rag === "all" || (t.rag || "none") === rag) && (paper === "all" || t.paper === paper); });
     var open = f.open || null;
     var table = el("div", { class: "k-card k-xs-plc", role: "table", "aria-label": "Topics", "data-ui": "exams.plc", "data-multi": multi ? "" : null }, [

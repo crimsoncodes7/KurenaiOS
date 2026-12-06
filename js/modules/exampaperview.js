@@ -102,20 +102,30 @@
     }
     draw();
     if (window.ResizeObserver) { var ro = new ResizeObserver(function () { fitSheets(pages); }); ro.observe(pages); if (KOS.view && KOS.view.onDispose) KOS.view.onDispose(function () { ro.disconnect(); }); }
+    var authored = paper.kind === "authored" && P().authoredList ? P().authoredList(a) : [];
     var side = el("div", { class: "k-ex-side" }, [
       u.card([u.chead("This paper", "seed " + paper.seed),
         u.kv("Marks", String(paper.marks)), u.kv("Questions", String(paper.questions.length)),
         u.kv("Time", hm(paper.mins) + (bp.extra ? " · " + hm(paper.allowed) + " with " + bp.extra + "% extra" : "")),
         u.kv("Budget", (Math.round(bp.perMark * 10) / 10) + " min a mark"),
-        bp.paper ? u.muted("Shaped like " + bp.title + ": " + bp.marks + " marks, about " + bp.questions + " questions a sitting, short to long.", "k-ex-small") : u.muted("Shaped to the assessment's marks.", "k-ex-small")], "", "exams.paper-bp"),
-      u.card([u.chead("Where the questions come from", "")].concat(paper.kind === "practice" ? [
+        paper.kind === "authored"
+          ? u.muted("Shaped like " + (bp.title || a.title) + ": " + paper.marks + " marks, " + paper.questions.length + " questions, short to long.", "k-ex-small")
+          : bp.paper
+            ? u.muted("Shaped like " + bp.title + ": " + bp.marks + " marks, about " + bp.questions + " questions a sitting, short to long.", "k-ex-small")
+            : u.muted("Shaped to the assessment's marks.", "k-ex-small")], "", "exams.paper-bp"),
+      u.card([u.chead("Where the questions come from", "")].concat(paper.kind === "authored" ? [
+        el("p", { class: "k-ex-small", text: "Written whole by KurenaiOS in the board's format — not a board paper." }),
+        el("p", { class: "k-ex-small k-ex-muted", text: paper.org ? "Scenario: " + paper.org + "." : "Every question is written for this paper's scenario." })]
+        : paper.kind === "practice" ? [
         el("p", { class: "k-ex-small", text: "Written by KurenaiOS from the topic banks for this scope, weighted to the paper's high-yield topics. Not a board paper." }),
         el("p", { class: "k-ex-small k-ex-muted", text: paper.questions.filter(function (q) { return q.src; }).length + " of " + paper.questions.length + " items are modelled on a past paper, named in the mark scheme." })] : [
         el("p", { class: "k-ex-small", text: leafRun ? "The original practice questions of " + paper.title.replace(/^\S+ \S+ /, "") + " " + paper.for + ", easiest first, written by KurenaiOS. Not a board paper." :
           "Original questions written by KurenaiOS for this paper's question shapes, weighted to its high-yield topics and to the shapes due by their pattern. Not a board paper, and not a prediction of one." }),
         el("p", { class: "k-ex-small k-ex-muted", text: "The mark scheme names each question's shape." })]), "", "exams.paper-src"),
-      u.card([u.chead("Another paper", leafRun ? "the whole scope" : "the same scope, a different draw")].concat([1, 2, 3, 4].filter(function (n) { return n !== paper.seed; }).slice(0, 3).map(function (n) {
-        return el("button", { type: "button", class: "k-ex-ptr k-link", "data-ui": "exams.paper-seed", onclick: function () { KOS.show("exams", { id: a.id, tab: "paper", sub: String(n) }); } }, [(paper.kind === "practice" ? "Practice paper " : "Predicted paper ") + n, el("span", { class: "k-ex-grow" }), "›"]);
+      u.card([u.chead("Another paper", leafRun ? "the whole scope" : paper.kind === "authored" ? "the other papers" : "the same scope, a different draw")].concat([1, 2, 3, 4].filter(function (n) { return String(n) !== String(paper.seed); }).slice(0, 3).map(function (n) {
+        var au = authored[n - 1];
+        var label = au ? au.title + (au.org ? " · " + au.org : "") : (paper.kind === "practice" ? "Practice paper " : "Predicted paper ") + n;
+        return el("button", { type: "button", class: "k-ex-ptr k-link", "data-ui": "exams.paper-seed", onclick: function () { KOS.show("exams", { id: a.id, tab: "paper", sub: String(n) }); } }, [label, el("span", { class: "k-ex-grow" }), "›"]);
       }), [el("span", { class: "k-ex-grow" }), u.btn("Exams settings", "quiet sm", function () { G().settings(); })]), "k-ex-fill", "exams.paper-more")]);
     /* the paper is long: the side rides along with it (no dead column) */
     side.setAttribute("data-sticky", "");
@@ -570,6 +580,16 @@
       var notes = [s.breaks ? "Rest breaks: " + s.breaks : "", noteExtra || ""].filter(Boolean).join(" · ");
       var fields = P().toAttempt(paper, M.ticks, { timed: !!M.timed, mins: M.mins || null, predicted: M.predicted == null ? null : M.predicted, breaks: s.breaks || 0, notes: notes });
       var e = KOS.tracker.add(fields);
+      function doneNav() {
+        clearSess();
+        u.announce("Logged: " + (fields.marks != null ? fields.marks + " of " + fields.max : "not marked") + ".");
+        KOS.show("exams", { id: a.id, tab: "review", sub: "a:" + e.uid });
+      }
+      if (s.rec && s.typed && Object.keys(s.typed).length) {
+        var ui = KOS.store.state.ui, tm = ui.examTyped = ui.examTyped && typeof ui.examTyped === "object" ? ui.examTyped : {};
+        tm[s.rec] = s.typed;
+        Object.keys(tm).slice(0, Math.max(0, Object.keys(tm).length - 12)).forEach(function (k) { delete tm[k]; });
+      }
       if (s.rec && KOS.attempts) {
         var byQ = {};
         paper.questions.forEach(function (qq) {
@@ -577,16 +597,10 @@
           qq.parts.forEach(function (pp, jj) { var m = M.ticks[qq.n] && M.ticks[qq.n][jj]; if (P().partMarked(m)) { any = true; g += P().partScore(pp, m); } });
           if (any) byQ[String(qq.n)] = g;
         });
-        KOS.attempts.setMarks(s.rec, byQ, "self", e && e.uid);
+        KOS.attempts.setMarks(s.rec, byQ, "self", e && e.uid, doneNav);
+        return;
       }
-      if (s.rec && s.typed && Object.keys(s.typed).length) {
-        var ui = KOS.store.state.ui, tm = ui.examTyped = ui.examTyped && typeof ui.examTyped === "object" ? ui.examTyped : {};
-        tm[s.rec] = s.typed;
-        Object.keys(tm).slice(0, Math.max(0, Object.keys(tm).length - 12)).forEach(function (k) { delete tm[k]; });
-      }
-      clearSess();
-      u.announce("Logged: " + (fields.marks != null ? fields.marks + " of " + fields.max : "not marked") + ".");
-      KOS.show("exams", { id: a.id, tab: "review", sub: "a:" + e.uid });
+      doneNav();
     }
     function logIt() {
       var markedN = 0, markedMax = 0;

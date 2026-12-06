@@ -1148,6 +1148,7 @@ button.k-ex-ptr { inline-size: 100%; border-inline: 0; border-block-end: 0; back
 .k-xs-plclast[data-tone="alarm"] { color: var(--alarm); }
 .k-xs-plcopen { display: flex; align-items: center; gap: var(--sp-8); flex-wrap: wrap; padding: var(--sp-4) var(--sp-8) var(--sp-12) calc(var(--xs-plc-ref) + var(--sp-20)); border-end-start-radius: var(--r-12); border-end-end-radius: var(--r-12); background: var(--s2); }
 .k-xs-rag { min-block-size: var(--sp-24); cursor: pointer; border: 0; font: inherit; font-size: var(--fs-12); }
+@media (pointer: coarse) { .k-xs-rag { min-block-size: var(--hit-coarse); } }
 
 /* Plan (45f) */
 .k-xs-hours { inline-size: auto; min-inline-size: var(--xs-plc-rag); }
