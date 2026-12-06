@@ -339,14 +339,15 @@
      "M1 A1", "B2", "1" or "(2) marks"); nothing when a code is not one */
   var MK_CODE = /^(?:d|D)?[MAB]\d+(?:ft|\*|cao|oe|cso|aef)?$/;
   function markSum(str) {
-    var toks = String(str).trim().split(/[\s,]+/).filter(Boolean);
+    var s = String(str).trim(), toks = s.split(/[\s,]+/).filter(Boolean);
     if (!toks.length) return null;
-    if (toks.every(function (t) { return MK_CODE.test(t); })) return toks.reduce(function (s, t) { return s + parseInt(/\d+/.exec(t)[0], 10); }, 0);
-    var n = /^\(?(\d+)\)?(?:\s*marks?)?$/i.exec(String(str).trim());
+    if (toks.every(function (t) { return MK_CODE.test(t); })) return toks.reduce(function (a, t) { return a + parseInt(/\d+/.exec(t)[0], 10); }, 0);
+    if (/^\(\d+\)(?:\s*marks?)?$/i.test(s)) return 0;
+    var n = /^(\d+)(?:\s*marks?)?$/i.exec(s);
     return n ? +n[1] : null;
   }
   function lvlMarked(w) { return Array.isArray(w.levels) && w.levels.length > 0; }
-  function workedTotal(steps) {
+  function workedTotal(steps, src) {
     var sum = 0, any = 0;
     for (var i = 0; i < (steps || []).length; i++) {
       var st = steps[i];
@@ -356,6 +357,8 @@
       sum += v; any++;
     }
     if (any < 2) return "";
+    var cap = /(\d+)\s*marks?/i.exec(String(src || ""));
+    if (cap && sum > +cap[1]) sum = +cap[1];
     return '<li class="k-n-wrow k-n-wtotal" data-ui="content.worked-total"><span class="k-n-wlabel">Total</span><div class="k-n-wbody"></div>' +
       '<span class="k-n-wmk" title="Total of the mark codes">' + sum + (sum === 1 ? " mark" : " marks") + "</span></li>";
   }
@@ -452,7 +455,7 @@
               (st.n ? '<div class="k-n-wn">' + inline(aqaWords(st.n)) + "</div>" : "") + "</div>" +
               /* a levels-of-response card (F201) is marked by level, not point by point */
               (st.mk && !lvlMarked(w) ? '<span class="k-n-wmk" title="Mark">' + esc(st.mk) + "</span>" : "") + "</li>";
-          }).join("") + (lvlMarked(w) ? "" : workedTotal(w.steps)) + "</ol>" +
+          }).join("") + (lvlMarked(w) ? "" : workedTotal(w.steps, w.src)) + "</ol>" +
           (w.result ? '<div class="k-n-answer"><b>Answer</b><span>' + inline(w.result) + "</span></div>" : "") +
           /* "Your turn" (5.19, 43): a part to fill in that the app marks —
              a trace table, SQL that runs, a circuit, predict-then-Run */

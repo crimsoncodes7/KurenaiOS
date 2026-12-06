@@ -447,7 +447,9 @@
   function addAward(a, b) {
     if (!a) return b || null;
     if (!b) return a;
-    return { xp: (a.xp || 0) + (b.xp || 0), gold: (a.gold || 0) + (b.gold || 0), hp: (a.hp || 0) + (b.hp || 0) };
+    var o = { xp: (a.xp || 0) + (b.xp || 0), gold: (a.gold || 0) + (b.gold || 0), hp: (a.hp || 0) + (b.hp || 0) };
+    if (a.ms || b.ms) o.ms = Math.max(a.ms || 0, b.ms || 0);
+    return o;
   }
   /* tick(id, stepId, on, {day, now, silent}) → {ok, why, state, award, undo}.
      A step that runs another routine ticks THAT routine's steps instead;
@@ -647,7 +649,7 @@
     e.paidAs = capped ? "capped" : m.min ? "min" : "done";
     var award = KOS.governor && KOS.governor.routineAward ? KOS.governor.routineAward(m) : { xp: 0, gold: 0, hp: 0 };
     lastPaid = KOS.sessions.log({ type: "todo", metrics: m });
-    return award;
+    return lastPaid && lastPaid.award ? lastPaid.award : award;
   }
   /* the minimum day now kept in full: ONE todo entry for the difference */
   function topUp(r, e, day, v, now) {
@@ -659,7 +661,7 @@
     var award = KOS.governor && KOS.governor.routineAward ? KOS.governor.routineAward(m) : { xp: 0, gold: 0, hp: 0 };
     if (!award.xp && !award.gold && !award.hp) return null;
     lastPaid = KOS.sessions.log({ type: "todo", metrics: m });
-    return award;
+    return lastPaid && lastPaid.award ? lastPaid.award : award;
   }
 
   /* ---------------- rest days (decision C) ---------------- */
