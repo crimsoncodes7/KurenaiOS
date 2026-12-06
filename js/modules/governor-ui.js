@@ -202,7 +202,7 @@
     return info;
   }
   function isMeaningful(s) {
-    return !isRoutine(s) && activityInfo(s).meaningful;
+    return !isRoutine(s) && !(KOS.sessions && KOS.sessions.undone && KOS.sessions.undone(s)) && activityInfo(s).meaningful;
   }
   /* what the record itself says it paid — see the header. AG-19: the
      entry's own `award` (invariant 100, written when the Governor paid
@@ -668,12 +668,17 @@
         });
         draw();
       }
+      function inCadence(s, rest) {
+        if (KOS.sessions && KOS.sessions.undone && KOS.sessions.undone(s)) return false;
+        if (rest) return s.type === "media";
+        return s.type !== "media" && s.type !== "todo" && !(s.type === "focus" && s.metrics && s.metrics.complete === false);
+      }
       function draw() {
         body.innerHTML = "";
         var rest = mode === "rest";
         var byDate = {};
         realSessions.forEach(function (s) {
-          if ((s.type === "media") === rest) byDate[s.date] = (byDate[s.date] || 0) + 1;
+          if (inCadence(s, rest)) byDate[s.date] = (byDate[s.date] || 0) + 1;
         });
         var days = [], today = KOS.srs.todayISO();
         for (var j = WEEKS * 7 - 1; j >= 0; j--) {
@@ -683,7 +688,7 @@
         var active = days.filter(function (d) { return d.value > 0; }).length;
         var weekStart = KOS.srs.addDays(today, -6), weekSecs = 0, weekN = 0;
         realSessions.forEach(function (s) {
-          if (s.date >= weekStart && (s.type === "media") === rest) { weekSecs += (s.dur || 0); weekN++; }
+          if (s.date >= weekStart && inCadence(s, rest)) { weekSecs += (s.dur || 0); weekN++; }
         });
         body.appendChild(el("div", { class: "k-gv-heat-chart", "data-ui": "chart.heatmap", role: "img",
           "aria-label": active + " active " + (rest ? "rest " : "") + "days in the last " + WEEKS + " weeks" },
