@@ -92,6 +92,11 @@
       ui.capStep[id] = step;
       KOS.store.save();
       draw();
+      var b = stepper.querySelector('[data-step="' + step + '"]');
+      if (b) {
+        b.focus();
+        if (b.scrollIntoView) b.scrollIntoView({ block: "nearest", inline: "nearest" });
+      }
     }
     function draw() {
       drawSteps();

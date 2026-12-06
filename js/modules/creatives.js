@@ -680,14 +680,20 @@
       var shown = 0;
       var idx = target ? rows.indexOf(target) : -1;
       var firstBatch = idx >= BATCH ? idx + 1 : BATCH;
-      function more(step) {
+      function more(step, focusNew) {
         var old = listHost.querySelector("[data-ui~='cr.log-more']");
         if (old) old.remove();
-        rows.slice(shown, shown + step).forEach(function (w) { listHost.appendChild(workRow(w, { open: w.id === wid, thumb: function (id, slot) { loadThumb(id, slot, gen); } })); });
+        var first = null;
+        rows.slice(shown, shown + step).forEach(function (w) {
+          var r = workRow(w, { open: w.id === wid, thumb: function (id, slot) { loadThumb(id, slot, gen); } });
+          if (!first) first = r;
+          listHost.appendChild(r);
+        });
         shown = Math.min(rows.length, shown + step);
         if (shown < rows.length) listHost.appendChild(el("button", { type: "button", class: "k-btn k-cr-logmore", "data-ui": "cr.log-more",
           text: "Show " + Math.min(BATCH, rows.length - shown) + " more · " + shown + " of " + rows.length + " shown",
-          onclick: function () { more(BATCH); announce(shown + " of " + rows.length + " pieces shown."); } }));
+          onclick: function () { more(BATCH, true); announce(shown + " of " + rows.length + " pieces shown."); } }));
+        if (focusNew && first) { var b = first.querySelector("[data-ui~='cr.work-open']"); if (b) b.focus(); }
       }
       more(firstBatch);
     }

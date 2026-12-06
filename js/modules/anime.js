@@ -365,7 +365,7 @@
       mv.fillFacetSel(tagSel, mv.tallyFacet(rows, "tags"), "All tags", { genreLabel: "Common tags", tagLabel: "Other tags" });
     });
 
-    function refresh() {
+    function refresh(cleared) {
       bar.sync();
       /* claim the render generation before the query so a slow result for a
          filter you already left can never paint over the current one */
@@ -393,15 +393,17 @@
               : "The vault is a mirror of your AniList anime list. Connect AniList and the whole list lands in one sync.",
             filtered ? [
               el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", "data-ui": "vault.clear-filters", text: "Clear filters", onclick: function () {
-                rail.clear(); genreSel.value = ""; tagSel.value = ""; search.value = ""; bar.sync(); refresh();
+                rail.clear(); genreSel.value = ""; tagSel.value = ""; search.value = ""; bar.sync(); search.focus(); refresh(true);
               } })
             ] : [
               el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", text: "⇅ Sync & Import", onclick: function () { KOS.show("mediasync"); } }),
               el("button", { type: "button", class: "k-btn", text: "⊕ Find new", onclick: function () { KOS.mediaSearch.open("anime", refreshAll); } })
             ]));
+          if (cleared === true) { search.focus(); KOS.a11y && KOS.a11y.announce && KOS.a11y.announce("Filters cleared · " + area.countLine.textContent); }
           return;
         }
         area.start(rows);
+        if (cleared === true) { search.focus(); KOS.a11y && KOS.a11y.announce && KOS.a11y.announce("Filters cleared · " + area.countLine.textContent); }
       });
     }
 
