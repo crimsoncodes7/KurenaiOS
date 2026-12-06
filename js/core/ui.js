@@ -90,61 +90,50 @@
     if (row.node.parentNode) row.node.parentNode.removeChild(row.node);
     toastPaint();
   }
-  function toastArm(row, ms) {
-    clearTimeout(row.timer);
-    row.until = Date.now() + ms;
-    row.timer = setTimeout(function () { if (row.hover || row.focus) row.wait = true; else toastDrop(row); }, ms);
+  function toastArm(r, ms) {
+    clearTimeout(r.timer);
+    r.until = Date.now() + ms;
+    r.timer = setTimeout(function () { if (r.hover || r.focus) r.wait = true; else toastDrop(r); }, ms);
   }
-  function runToastAct(row) {
-    if (!row || row.gone) return false;
-    var act = row.action, msg = row.msg, undo = !!(act && /^undo\b/i.test(act.label));
-    toastDrop(row);
-    var spoke = false, a = KOS.a11y, prev = undo && a && a.announce;
+  function isUndo(a) { return !!(a && /^undo\b/i.test(a.label)); }
+  function runToastAct(r) {
+    if (!r || r.gone) return false;
+    var act = r.action, msg = r.msg, u = isUndo(act), spoke = false, a = KOS.a11y, prev = u && a && a.announce;
+    toastDrop(r);
     if (prev) a.announce = function () { spoke = true; return prev.apply(this, arguments); };
     try { act && act.run && act.run(); } finally { if (prev) a.announce = prev; }
-    if (undo && !spoke && a) a.announce("Undone · " + msg);
+    if (u && !spoke && a) a.announce("Undone · " + msg);
     return true;
   }
   var seenKey = false;
-  function uaStr() { return (navigator.platform || "") + " " + (navigator.userAgent || ""); }
-  function isIOS() { var u = uaStr(); return /iPhone|iPad|iPod/.test(u) || (/Mac/.test(u) && (navigator.maxTouchPoints || 0) > 1); }
-  function isMac() { return /Mac/.test(uaStr()) && !isIOS(); }
   function toast(msg, bad, action) {
     var t = toastHost(); if (!t) return;
     msg = String(msg == null ? "" : msg);
     var act = action && action.label ? action : null;
     var node = el("div", { class: "k-toast-i", "data-ui": "shell.toast-row", "aria-hidden": act ? null : "true",
       "data-state": [bad ? "bad" : null, act ? "action" : null].filter(Boolean).join(" ") || null }, [el("span", { class: "k-toast-t", text: msg })]);
-    var row = { node: node, bad: !!bad, action: act, msg: msg, timer: null, hover: false, focus: false, wait: false, gone: false, dialogDepth: dialogStack.length };
-    if (act) {
-      node.appendChild(el("button", { type: "button", class: "k-btn k-btn--sm k-toast-act", text: act.label,
-        onclick: function () { runToastAct(row); } }));
-    }
-    function rel() { if (!(row.hover || row.focus) && row.wait) { row.wait = false; toastArm(row, 1500); } }
-    node.addEventListener("pointerenter", function () { row.hover = true; });
-    node.addEventListener("pointerleave", function () { row.hover = false; rel(); });
-    node.addEventListener("focusin", function () { row.focus = true; });
-    node.addEventListener("focusout", function (ev) { if (!node.contains(ev.relatedTarget)) { row.focus = false; rel(); } });
-    toastRows.filter(function (r) { return !r.action; }).forEach(toastDrop);
-    toastRows.unshift(row);
+    var r = { node: node, bad: !!bad, action: act, msg: msg, timer: null, hover: false, focus: false, wait: false, gone: false, dialogDepth: dialogStack.length };
+    if (act) node.appendChild(el("button", { type: "button", class: "k-btn k-btn--sm k-toast-act", text: act.label, onclick: function () { runToastAct(r); } }));
+    function rel() { if (!(r.hover || r.focus) && r.wait) { r.wait = false; toastArm(r, 1500); } }
+    function on(ev, fn) { node.addEventListener(ev, fn); }
+    on("pointerenter", function () { r.hover = true; });
+    on("pointerleave", function () { r.hover = false; rel(); });
+    on("focusin", function () { r.focus = true; });
+    on("focusout", function (ev) { if (!node.contains(ev.relatedTarget)) { r.focus = false; rel(); } });
+    toastRows.filter(function (x) { return !x.action; }).forEach(toastDrop);
+    toastRows.unshift(r);
     t.insertBefore(node, t.firstChild);
     while (toastRows.length > TOAST_MAX) toastDrop(toastRows[toastRows.length - 1]);
-    toastArm(row, act ? 8000 : Math.min(7000, Math.max(2600, 1200 + 45 * msg.length)));
+    toastArm(r, act ? 8000 : Math.min(7000, Math.max(2600, 1200 + 45 * msg.length)));
     toastPaint();
-    var undoable = act && /^undo\b/i.test(act.label);
-    var coarse = typeof window.matchMedia === "function" && window.matchMedia("(pointer: coarse)").matches;
-    var spoken = !undoable ? msg
-      : (isIOS() || coarse) && !seenKey ? msg + " · Undo is in the toast."
-      : msg + " · " + (isMac() || isIOS() ? "Command" : "Control") + " Z to undo.";
+    var u = (navigator.platform || "") + " " + (navigator.userAgent || ""), mac = /Mac/.test(u), ios = /iPhone|iPad|iPod/.test(u) || (mac && (navigator.maxTouchPoints || 0) > 1);
+    var spoken = !isUndo(act) ? msg : (ios || (window.matchMedia && window.matchMedia("(pointer: coarse)").matches)) && !seenKey ? msg + " · Undo is in the toast." : msg + " · " + (mac || ios ? "Command" : "Control") + " Z to undo.";
     if (KOS.a11y) KOS.a11y.announce(spoken, { assertive: !!bad });
   }
   function toastUndoNewest() {
-    var tb = document.querySelector("[data-ui~='ink.toolbar']");
-    if (tb && !(tb.closest && tb.closest("[hidden]"))) return false;
-    var row = toastRows.filter(function (r) {
-      return !r.gone && r.action && /^undo\b/i.test(r.action.label) && dialogStack.length <= (r.dialogDepth || 0);
-    })[0];
-    return row ? runToastAct(row) : false;
+    if ([].some.call(document.querySelectorAll("[data-ui~='ink.toolbar']"), function (n) { return !(n.closest && n.closest("[hidden]")); })) return false;
+    var r = toastRows.filter(function (x) { return !x.gone && isUndo(x.action) && dialogStack.length <= (x.dialogDepth || 0); })[0];
+    return r ? runToastAct(r) : false;
   }
   document.addEventListener("keydown", function (e) {
     seenKey = true;
@@ -598,18 +587,13 @@
      track and every group after a `sep` as loose pills beside it. */
   function refocusTab(root, strip, hook, label, short) {
     if (document.activeElement && document.activeElement !== document.body) return;
-    var sc = root && root.isConnected ? root : document;
-    var sel = strip ? '[aria-label="' + String(strip).replace(/[\\"]/g, "\\$&") + '"]' : '[data-ui~="ui.tabs"]';
-    var pool = sc.querySelectorAll(sel);
+    var sc = root && root.isConnected ? root : document, pool = sc.querySelectorAll(strip ? '[aria-label="' + String(strip).replace(/[\\"]/g, "\\$&") + '"]' : '[data-ui~="ui.tabs"]');
     if (!pool.length) pool = [sc];
     for (var i = 0; i < pool.length; i++) {
-      var btns = pool[i].querySelectorAll('button[data-ui~="' + hook + '"]');
-      for (var j = 0; j < btns.length; j++) {
-        var b = btns[j], tx = b.querySelector('[data-ui~="part.text"]');
-        if (b.getAttribute("aria-label") === label || (tx && (tx.textContent === label || (short && tx.textContent === short)))) {
-          try { b.focus({ preventScroll: true }); } catch (e) {}
-          return;
-        }
+      var bs = pool[i].querySelectorAll('button[data-ui~="' + hook + '"]');
+      for (var j = 0; j < bs.length; j++) {
+        var b = bs[j], tx = b.querySelector('[data-ui~="part.text"]');
+        if (b.getAttribute("aria-label") === label || (tx && (tx.textContent === label || (short && tx.textContent === short)))) { try { b.focus({ preventScroll: true }); } catch (e) {} return; }
       }
     }
   }
@@ -623,12 +607,9 @@
       "aria-label": (shape.nav || it.glyph || (it.short && it.short !== it.label)) ? it.label : null,
       "aria-describedby": it.countId || null,
       onclick: function (ev) {
-        var hadFocus = document.activeElement === btn;
-        var root = btn && btn.closest ? (btn.closest("#main") || document.body) : document.body;
+        var had = document.activeElement === btn, root = btn && btn.closest ? (btn.closest("#main") || document.body) : document.body;
         if (it.onSelect) it.onSelect(ev);
-        if (hadFocus && (!btn.isConnected || !document.activeElement || document.activeElement === document.body)) {
-          refocusTab(root, stripLabel, shape.hook, it.label, it.short);
-        }
+        if (had && (!btn.isConnected || !document.activeElement || document.activeElement === document.body)) refocusTab(root, stripLabel, shape.hook, it.label, it.short);
       } };
     if (!shape.nav) { attrs.role = "tab"; attrs["aria-selected"] = String(!!it.active); }
     else if (it.active) attrs["aria-current"] = "page";

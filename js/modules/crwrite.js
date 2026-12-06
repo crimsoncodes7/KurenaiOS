@@ -97,7 +97,7 @@
 
   /* ---------------- one draft ---------------- */
   function deskPage(main, id) {
-    var holder = el("div", { class: "k-cr-write", "data-ui": "cr.writing-desk" });
+    var holder = el("div", { class: "k-cr-write", "data-ui": "cr.writing-desk", "data-doc": id });
     main.appendChild(holder);
     var cache = KOS.view && KOS.view.memo ? KOS.view.memo("crWrite:" + id, function () { return { doc: null }; }) : null;
     if (cache && cache.doc) {
@@ -240,17 +240,21 @@
                 targetDoc.text = prev;
                 if (live) { area.value = prev; paintCount(); later(); paint(); area.focus(); return; }
                 var docId = String(targetDoc.id || "").replace(/^doc:/, "");
-                var cache = document.querySelector('[data-ui~="cr.writing-desk"]') && KOS.view && KOS.view.memo ? KOS.view.memo("crWrite:" + docId) : null;
+                var sel = '[data-ui~="cr.writing-desk"][data-doc="' + docId.replace(/[\\"]/g, "\\$&") + '"]';
+                var cache = document.querySelector(sel) && KOS.view && KOS.view.memo ? KOS.view.memo("crWrite:" + docId) : null;
                 if (cache) { if (cache.cancel) cache.cancel(); if (cache.doc && cache.doc.id === targetDoc.id) cache.doc = targetDoc; }
-                save(targetDoc, function () { if (KOS.rerender) KOS.rerender(); });
+                save(targetDoc, function () {
+                  if ((document.querySelector(sel) || document.querySelector('[data-ui~="cr.drafts"]')) && KOS.rerender) KOS.rerender();
+                });
               }
               if (area.isConnected) {
                 applyUndo(doc, area.value, true);
               } else {
                 var docId = String(doc.id || "").replace(/^doc:/, "");
+                var sel = '[data-ui~="cr.writing-desk"][data-doc="' + docId.replace(/[\\"]/g, "\\$&") + '"]';
                 load(docId, function (latest) {
                   var targetDoc = latest || doc;
-                  var liveArea = document.querySelector('[data-ui~="cr.writing-desk"] [data-ui~="cr.paper"]');
+                  var liveArea = document.querySelector(sel + ' [data-ui~="cr.paper"]');
                   applyUndo(targetDoc, liveArea ? liveArea.value : targetDoc.text, false);
                 });
               }

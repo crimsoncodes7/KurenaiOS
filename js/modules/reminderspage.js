@@ -381,12 +381,15 @@
         } }));
       return node;
     }
-    function select(id) {
-      selectedId = id; renderList(); renderInsp();
-      if (id != null && compactInsp.matches && !inspSheet) {
-        inspSheet = toSheet({ node: insp, eyebrow: "Reminders", title: "Reminder", slot: "rem-detail", tall: true,
+    function openInspSheet() {
+      if (selectedId != null && R().get(selectedId) && compactInsp.matches && !inspSheet) {
+        inspSheet = toSheet({ node: insp, eyebrow: "Reminders", title: "Reminder", slot: "rem-detail", tall: true, query: compactInsp,
           onClose: function () { inspSheet = null; if (selectedId != null) { selectedId = null; renderList(); renderInsp(); } } });
       }
+    }
+    function select(id) {
+      selectedId = id; renderList(); renderInsp();
+      openInspSheet();
     }
 
     /* ---------------- the detail panel ---------------- */
@@ -563,6 +566,7 @@
 
     function draw() { renderSide(); renderMid(); renderInsp(); }
     draw();
+    if (arg && arg.id != null) openInspSheet();
   };
 
 })();

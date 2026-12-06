@@ -146,18 +146,25 @@ step("B · CARBON-4-pre-8, AX-47, AX-50: toast exposure, focus hold, iOS hint, m
     cancelBtn.click();
     assert(!q("[data-ui~='ui.confirm']"), "modal closed cleanly");
 
-    /* ink.toolbar blocks ⌘Z */
-    const fakeInk = D.createElement("div");
-    fakeInk.setAttribute("data-ui", "ink.toolbar");
-    D.body.appendChild(fakeInk);
+    /* ink.toolbar blocks ⌘Z — including when Part 1 pad is hidden and Part 2 pad is visible */
+    const hidWrap = D.createElement("div");
+    hidWrap.hidden = true;
+    const part1Ink = D.createElement("div");
+    part1Ink.setAttribute("data-ui", "ink.toolbar");
+    hidWrap.appendChild(part1Ink);
+    const part2Ink = D.createElement("div");
+    part2Ink.setAttribute("data-ui", "ink.toolbar");
+    D.body.appendChild(hidWrap);
+    D.body.appendChild(part2Ink);
     D.body.dispatchEvent(new W.KeyboardEvent("keydown", { key: "z", ctrlKey: true, bubbles: true, cancelable: true }));
-    eq(ran, 0, "Ctrl+Z while ink.toolbar is active does NOT fire toast Undo");
-    fakeInk.remove();
+    eq(ran, 0, "Ctrl+Z while Part 1 ink.toolbar is hidden and Part 2 is visible does NOT fire toast Undo");
+    part2Ink.remove();
 
-    /* now ⌘Z fires and AX-50 announces "Undone · Deleted note" */
+    /* now only hidden Part 1 remains -> ⌘Z fires and AX-50 announces "Undone · Deleted note" */
     said.length = 0;
     D.body.dispatchEvent(new W.KeyboardEvent("keydown", { key: "z", ctrlKey: true, bubbles: true, cancelable: true }));
-    eq(ran, 1, "Ctrl+Z fires Undo once modal and ink toolbar are gone");
+    eq(ran, 1, "Ctrl+Z fires Undo once no visible ink toolbar remains");
+    hidWrap.remove();
     assert(said.includes("Undone · Deleted note"), "AX-50 silent Undo announces via KOS.a11y.announce: " + JSON.stringify(said));
 
     /* Undo callback that speaks for itself is not overwritten */
@@ -315,15 +322,27 @@ step("E · PR-52, EX-56/58, MI-28, HR-32/41, SH-48, CR-40, SC-42/43/44, AX-46/90
   const codeCss = readCss("css/views/code.css");
   assert(/\.k-cx-branch:focus-visible\s*\{\s*outline:\s*var\(--focus-width\)/.test(codeCss) && /\.k-cx-later-units:focus-visible\s*\{\s*outline:\s*var\(--focus-width\)/.test(codeCss), "AX-46: focus-visible outline on .k-cx-branch and .k-cx-later-units");
 
-  /* PR-52: iPad Reminders opens inspector in compact sheet at <=1240px */
+  /* PR-52: iPad landscape (1180px, 861–1240px) opens REAL compact sheet end-to-end, including deep-link arg.id */
   const prodCss = readCss("css/views/productivity.css");
   assert(/@media\s*\(max-width:\s*1240px\)[\s\S]*:root\[data-shell="ready"\]\s*\.k-rem\s*>\s*\.k-rem-insp\s*\{\s*display:\s*none/.test(prodCss), "PR-52: inline inspector hidden <=1240px when shell ready");
-  K.reminders.add({ title: "iPad test reminder" });
+  const remItem = K.reminders.add({ title: "iPad test reminder" });
   const origMM = W.matchMedia;
-  let movedSlot = null;
-  const origMove = K.mobileShell && K.mobileShell.moveToSheet;
-  W.matchMedia = (qStr) => ({ matches: /1240/.test(qStr), media: qStr, addEventListener() {}, removeEventListener() {} });
-  if (K.mobileShell) K.mobileShell.moveToSheet = (o) => { movedSlot = o.slot; return { close() { if (o.onClose) o.onClose(); } }; };
+  let simWidth = 1180;
+  const mqls = [];
+  W.matchMedia = (qStr) => {
+    const m = /max-width:\s*(\d+)px/.exec(qStr);
+    const lim = m ? Number(m[1]) : -1;
+    const listeners = [];
+    const obj = {
+      media: qStr,
+      get matches() { return lim > 0 && simWidth <= lim; },
+      addEventListener(ev, fn) { if (ev === "change") listeners.push(fn); },
+      removeEventListener(ev, fn) { const idx = listeners.indexOf(fn); if (idx >= 0) listeners.splice(idx, 1); },
+      _fire() { listeners.slice().forEach((fn) => fn({ matches: obj.matches, media: qStr })); }
+    };
+    mqls.push(obj);
+    return obj;
+  };
   try {
     K.show("reminders");
     await app.settle();
@@ -331,10 +350,26 @@ step("E · PR-52, EX-56/58, MI-28, HR-32/41, SH-48, CR-40, SC-42/43/44, AX-46/90
     assert(remRow, "reminder row rendered");
     remRow.click();
     await app.settle();
-    eq(movedSlot, "rem-detail", "PR-52: selecting reminder at <=1240px opens compact inspector sheet");
+    const sheet = q("[data-ui~='shell.compact-sheet']");
+    assert(sheet && sheet.querySelector("[data-slot='rem-detail'] [data-ui~='rem.insp']"),
+      "PR-52: selecting reminder at 1180px opens real compact sheet with inspector inside");
+    /* Resizing past 1240px closes the sheet via its own query listener and restores inspector */
+    simWidth = 1300;
+    mqls.forEach((m) => m._fire());
+    await app.settle();
+    assert(!q("[data-ui~='shell.compact-sheet']"), "PR-52: resizing >1240px closes inspector sheet");
+    assert(q("[data-ui~='rem.layout'] > [data-ui~='rem.insp']"), "PR-52: inspector restored to layout on resize >1240px");
+    /* Deep-link initial mount with arg.id at 1180px opens real sheet immediately */
+    simWidth = 1180;
+    K.show("reminders", { id: remItem.id });
+    await app.settle();
+    const deepSheet = q("[data-ui~='shell.compact-sheet']");
+    assert(deepSheet && deepSheet.querySelector("[data-slot='rem-detail'] [data-ui~='rem.insp']"),
+      "PR-52: initial mount with arg.id at 1180px opens real compact inspector sheet");
+    qa("[data-ui~='ui.dialog-overlay']").forEach((o) => o.close ? o.close() : o.remove());
+    await app.settle();
   } finally {
     W.matchMedia = origMM;
-    if (K.mobileShell) K.mobileShell.moveToSheet = origMove;
   }
 
   /* SC-43 & SC-44: Shop Stage & sheet .k-bar > i + aria-label, plus outfit try-on sample */
@@ -500,6 +535,37 @@ step("G · CARBON-4-pre-4, SY-36, CR-42: Writing Desk empty button, focus, sync 
   const savedDoc = await p((cb) => K.creatives.files.get("doc:" + docId, cb));
   assert((savedDoc.versions || []).some((v) => v.text === "Post restore sentence typed before undo"),
     "CARBON-4-pre-4: post-restore typing preserved as a version before Undo");
+
+  /* Cross-draft Undo leak check: Draft A -> Restore -> switch to Draft B -> Undo must NOT read Draft B into Draft A */
+  const docA = { id: "doc:n2draftA", title: "Draft A", text: "Draft A original text",
+    versions: [{ at: 1700000000000, text: "Draft A old v1", words: 4 }], createdAt: 1700000000000, updatedAt: 1700000001000 };
+  const docB = { id: "doc:n2draftB", title: "Draft B", text: "Draft B initial text",
+    versions: [], createdAt: 1700000002000, updatedAt: 1700000002000 };
+  await p((cb) => K.creatives.files.tx("readwrite", (os) => { os.put(docA); os.put(docB); }, () => cb(null)));
+  K.show("creatives", { page: "write", id: "n2draftA" });
+  for (let i = 0; i < 40 && !q("[data-ui~='cr.writing-desk'][data-doc='n2draftA'] [data-ui~='cr.paper']"); i++) await app.settle();
+  const restA = q("[data-ui~='cr.version-restore']");
+  assert(restA, "Draft A restore button rendered");
+  restA.click();
+  await app.settle();
+  /* Switch to Draft B and type in Draft B */
+  K.show("creatives", { page: "write", id: "n2draftB" });
+  for (let i = 0; i < 40 && !q("[data-ui~='cr.writing-desk'][data-doc='n2draftB'] [data-ui~='cr.paper']"); i++) await app.settle();
+  const paperB = q("[data-ui~='cr.writing-desk'][data-doc='n2draftB'] [data-ui~='cr.paper']");
+  paperB.value = "Draft B private sentence";
+  paperB.dispatchEvent(new W.Event("input", { bubbles: true }));
+  /* Click Draft A's Restore Undo toast while viewing Draft B */
+  const undoA = qa("[data-ui~='shell.toast-row'] button").find((b) => /Undo/i.test(b.textContent));
+  assert(undoA, "Draft A Undo toast button still showing on Draft B");
+  undoA.click();
+  await app.settle();
+  await app.settle();
+  eq(q("[data-ui~='cr.writing-desk'][data-doc='n2draftB'] [data-ui~='cr.paper']").value, "Draft B private sentence",
+    "CARBON-4-pre-4: Draft B paper stays untouched when undoing Draft A");
+  const afterA = await p((cb) => K.creatives.files.get("doc:n2draftA", cb));
+  eq(afterA.text, "Draft A original text", "CARBON-4-pre-4: Draft A text restored in storage");
+  assert(!(afterA.versions || []).some((v) => /Draft B/.test(v.text)),
+    "CARBON-4-pre-4: Draft B textarea never leaks into Draft A versions");
 });
 
 /* ---------------- H · CARBON-4-pre-5, CR-47, CR-43, CR-45 ---------------- */
