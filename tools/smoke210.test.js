@@ -346,13 +346,12 @@ step("F · EX-51, EX-55, EX-57, EX-61, EX-62: Exams & Files UI", async () => {
   assert(/@media\s*\(pointer:\s*coarse\)\s*\{[^}]*\.k-xs-rag\s*\{[^}]*min-block-size:\s*var\(--hit-coarse\)/.test(exCss), "EX-62: .k-xs-rag uses --hit-coarse on coarse pointers");
   K.show("exams", { id: f201.id, tab: "topics" });
   for (let i = 0; i < 4; i++) { await app.settle(); await wait(15); }
-  const orderBefore = qa("[data-ui~='exams.plc-row']").map((r) => r.getAttribute("data-ref") || r.textContent.slice(0, 20));
+  const orderBefore = qa("[data-ui~='exams.topic']").map((r) => r.getAttribute("data-ref") || r.textContent.slice(0, 20));
   const chip = q("[data-ui~='exams.rag']");
-  if (chip && orderBefore.length >= 2) {
-    chip.click(); await app.settle();
-    const orderAfter = qa("[data-ui~='exams.plc-row']").map((r) => r.getAttribute("data-ref") || r.textContent.slice(0, 20));
-    eq(orderAfter, orderBefore, "EX-62: tapping confidence chip preserves topic order for the visit");
-  }
+  assert(chip && orderBefore.length >= 2, "EX-62: exams.topic rows and confidence chip rendered (" + orderBefore.length + ")");
+  chip.click(); await app.settle();
+  const orderAfter = qa("[data-ui~='exams.topic']").map((r) => r.getAttribute("data-ref") || r.textContent.slice(0, 20));
+  eq(orderAfter, orderBefore, "EX-62: tapping confidence chip preserves topic order for the visit");
 });
 
 /* ---------------- G · Content & Routines Rewards ---------------- */
