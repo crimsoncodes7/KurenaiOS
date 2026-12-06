@@ -374,8 +374,13 @@
     var page = arg.page || "path";
     if (page === "session") {
       var id = arg.id || "reviews";
-      KOS.jaRun.run(main, id.indexOf("learn-") === 0 ? { kind: "learn", lesson: id.slice(6) }
-        : id.indexOf("practice-") === 0 ? { kind: "practice", lesson: id.slice(9) }
+      if (id.indexOf("learn-") === 0) {
+        var lid = id.slice(6);
+        if (!J().lesson(lid)) { KOS.show("subject", "ja", { _nav: true }); return; }
+        KOS.jaRun.run(main, { kind: "learn", lesson: lid });
+        return;
+      }
+      KOS.jaRun.run(main, id.indexOf("practice-") === 0 ? { kind: "practice", lesson: id.slice(9) }
         : { kind: "reviews" });
       return;
     }
