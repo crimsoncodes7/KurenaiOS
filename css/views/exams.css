@@ -757,7 +757,8 @@ button.k-ex-ptr { inline-size: 100%; border-inline: 0; border-block-end: 0; back
 .k-ex-pq-cont { grid-column: 2; color: var(--ex-paper-soft); font-family: Arial, Helvetica, sans-serif; }
 .k-ex-pq-q { display: grid; grid-template-columns: var(--sp-26) minmax(0, 1fr); gap: var(--sp-8); }
 .k-ex-pq-q p { margin: 0 0 var(--sp-6); }
-.k-ex-pq-part { display: grid; grid-template-columns: var(--sp-26) minmax(0, 1fr) var(--sp-40); gap: var(--sp-4); margin-block-end: var(--sp-8); }
+.k-ex-pq-part { display: grid; grid-template-columns: minmax(var(--sp-26), max-content) minmax(0, 1fr) var(--sp-40); gap: var(--sp-4); margin-block-end: var(--sp-8); }
+.k-ex-pq-part > span:first-child { white-space: nowrap; }
 .k-ex-pq-part > b { text-align: end; font-family: Arial, Helvetica, sans-serif; }
 .k-ex-lines { grid-column: 1 / -1; block-size: calc(var(--n, 4) * var(--ex-line-h)); background: repeating-linear-gradient(to bottom, transparent 0 calc(var(--ex-line-h) - var(--hairline)), var(--ex-paper-rule) calc(var(--ex-line-h) - var(--hairline)) var(--ex-line-h)); opacity: 0.8; }
 .k-ex-pq-total { align-self: flex-end; font: var(--weight-bold) var(--fs-11) Arial, Helvetica, sans-serif; }

@@ -224,6 +224,13 @@
     host.remove();
     return sheets;
   }
+  function fmtPartLabel(parts, j) {
+    var l = String((parts[j] && parts[j].label) || "");
+    var m = /^(\([a-z]+\))(\([ivx]+\))$/i.exec(l);
+    if (!m) return l;
+    var prev = j > 0 ? String((parts[j - 1] && parts[j - 1].label) || "") : "";
+    return prev.slice(0, m[1].length) === m[1] ? m[2] : m[1] + " " + m[2];
+  }
   function pageEls(a, paper, withMs, o) {
     o = o || {};
     var bp = paper.blueprint, pr = a.preset ? E().preset(a.preset) : null;
@@ -255,12 +262,12 @@
       var lead = true;
       if (q.ctx) { units.push({ est: 50, build: function () { return el("div", { class: "k-ex-su" }, [el("b", { class: "k-ex-pq-n", text: String(q.n) }), html("div", "k-ex-pq-ctx k-prose", rich(q.ctx))]); } }); lead = false; }
       q.parts.forEach(function (p, j) {
-        var num = lead && j === 0 ? String(q.n) : "", last = j === q.parts.length - 1;
+        var num = lead && j === 0 ? String(q.n) : "", last = j === q.parts.length - 1, lbl = fmtPartLabel(q.parts, j);
         var total = last && !(paper.format === "ocr-case" || paper.format === "aqa") ? function () { return el("div", { class: "k-ex-pq-total", text: "(Total for Question " + q.n + " is " + q.marks + (q.marks === 1 ? " mark)" : " marks)") }); } : null;
         var textLen = String(p.q || "").length + (p.table ? 260 : 0) + (p.fill ? 200 : 0) + (p.code ? p.code.length * 22 : 0);
         units.push({ lines: Math.min(18, p.marks * 2 + 2), est: 30 + Math.ceil(textLen / 80) * 21, build: function (n, cont, final) {
           var kids = cont ? [el("span"), el("div", { class: "k-ex-small k-ex-pq-cont", text: "Question " + q.n + p.label + " continued" }), el("b")]
-            : [el("span", { text: p.label }), partBody(p), el("b", { text: marksTag(paper, p.marks) })];
+            : [el("span", { text: lbl }), partBody(p), el("b", { text: marksTag(paper, p.marks) })];
           if (n) kids.push(el("div", { class: "k-ex-lines", style: "--n: " + n }));
           if (final && total) kids.push(total());
           return el("div", { class: "k-ex-su" }, [el("b", { class: "k-ex-pq-n", text: cont ? "" : num }), el("div", { class: "k-ex-pq-part" }, kids)]);
@@ -275,7 +282,7 @@
       paper.questions.forEach(function (q) {
         q.parts.forEach(function (p, j) {
           rows.push({ est: 40 + (p.ms || []).length * 20 + (p.levels ? p.levels.length * 40 : 0) + (p.indicative ? p.indicative.length * 20 : 0), build: function () {
-            return el("tr", {}, [el("td", { text: (j ? "" : String(q.n)) + p.label }), html("td", "", (p.ms || []).map(function (x) { return inline(KOS.content.aqaWords(x)); }).join("<br>")),
+            return el("tr", {}, [el("td", { text: (j ? "" : String(q.n)) + fmtPartLabel(q.parts, j) }), html("td", "", (p.ms || []).map(function (x) { return inline(KOS.content.aqaWords(x)); }).join("<br>")),
               el("td", { text: p.chips.map(function (c) { return c.label === "✓" || /^\d+$/.test(c.label) ? "" : c.label; }).filter(Boolean).join(" ") || String(p.marks) }),
               el("td", {}, [p.guide ? el("div", { text: p.guide }) : null,
                 p.levels ? el("div", { class: "k-ex-levels" }, p.levels.map(function (lv) { return el("div", { text: lv }); })) : null,
