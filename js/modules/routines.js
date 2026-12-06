@@ -715,23 +715,12 @@
             var o = c.slots[s];
             nextSlots[s] = { on: o.on, weekday: resolvedSlotDay(s, 1), weekend: resolvedSlotDay(s, 6), days: null };
           });
-          function applySimple() {
-            V().setConfig({ slots: nextSlots });
-            KOS.ui.toast("Switched to simple schedule.", false, {
-              label: "Undo",
-              run: function () { V().setConfig({ slots: prevSlots }); KOS.rerender(); }
-            });
-            KOS.rerender();
-          }
-          if (differs) {
-            KOS.ui.confirm({
-              title: "Switch to simple schedule?",
-              body: "Custom per-day times that differ from Monday and Saturday will be replaced with one weekday and one weekend time.",
-              danger: true, confirm: "Switch"
-            }, applySimple);
-          } else {
-            applySimple();
-          }
+          V().setConfig({ slots: nextSlots });
+          KOS.ui.toast(differs ? "Switched to simple schedule · custom per-day times replaced." : "Switched to simple schedule.", false, {
+            label: "Undo",
+            run: function () { V().setConfig({ slots: prevSlots }); KOS.rerender(); }
+          });
+          KOS.rerender();
         } });
       if (on) KOS.ui.state(b, "active", true);
       return b;

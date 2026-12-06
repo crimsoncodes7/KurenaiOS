@@ -266,10 +266,8 @@ step("E · PR-44, PR-46, PR-47, PR-48, PR-49, PR-90: Productivity fixes", async 
   assert(simpleBtn, "Simple button in Routines > Settings");
   simpleBtn.click();
   await app.settle();
-  const confirmBtn = q(".k-dialog-overlay [data-ui~='ui.confirm-ok'], .k-dialog-overlay .k-btn--danger");
-  assert(confirmBtn, "PR-48: switching Per-day -> Simple with custom weekday times asks confirmation");
-  confirmBtn.click();
-  await app.settle();
+  const toastTxt = q("#toast") ? q("#toast").textContent : "";
+  assert(/custom per-day times replaced/i.test(toastTxt), "PR-48: switching Per-day -> Simple warns when custom times replaced: " + toastTxt);
   const undoSimple = q("#toast button");
   assert(undoSimple, "PR-48: Undo toast appears after Simple switch");
   undoSimple.click();
