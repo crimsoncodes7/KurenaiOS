@@ -1148,25 +1148,47 @@
       var owned = cat.filter(function (c) { return KOS.governor.owns(c.id) && c.price > 0; });
       var kinds = {};
       owned.forEach(function (c) { if (c.kind !== "lab") kinds[c.kind] = (kinds[c.kind] || 0) + 1; });
-      var KN = { outfit: "outfits", scene: "scenes", hall: "halls", banner: "banners", theme: "themes", avatar: "avatars", frame: "frames", seal: "seals", shelfskin: "shelves", shrinestyle: "Shrine cards", finish: "finishes", paper: "papers", penset: "pen sets" };
+      var KN = { outfit: ["outfit", "outfits"], scene: ["scene", "scenes"], hall: ["hall", "halls"], banner: ["banner", "banners"], theme: ["theme", "themes"], avatar: ["avatar", "avatars"], frame: ["frame", "frames"], seal: ["seal", "seals"], shelfskin: ["shelf", "shelves"], shrinestyle: ["Shrine card", "Shrine cards"], finish: ["finish", "finishes"], paper: ["paper", "papers"], penset: ["pen set", "pen sets"] };
+      function kindLabel(k, n) { var p = KN[k]; return n + " " + (p ? (n === 1 ? p[0] : p[1]) : k); }
       var ks = Object.keys(kinds);
       var pin = KOS.governor.pinned();
       var pinGoal = pin ? goalForShopItem(pin.id) : null;
+      var ownedRow = null;
+      if (ks.length) {
+        var extraChips = ks.slice(5).map(function (k) { return el("span", { class: "k-chip", "data-tone": "muted", text: kindLabel(k, kinds[k]) }); });
+        var restText = ks.slice(5).map(function (k) { return kindLabel(k, kinds[k]); }).join(", ");
+        var moreOpen = false;
+        var moreBtn = extraChips.length ? el("button", { type: "button", class: "k-chip k-gv-owned-more", "data-tone": "muted", "data-ui": "shop.owned-more",
+          "aria-expanded": "false", "aria-label": "Show " + extraChips.length + " more: " + restText, text: "+" + extraChips.length + " more",
+          onclick: function () {
+            moreOpen = !moreOpen;
+            moreBtn.setAttribute("aria-expanded", String(moreOpen));
+            if (moreOpen) {
+              extraChips.forEach(function (ch) { ownedRow.insertBefore(ch, moreBtn); });
+              moreBtn.textContent = "Show less";
+              moreBtn.setAttribute("aria-label", "Show fewer owned categories");
+              KOS.a11y && KOS.a11y.announce && KOS.a11y.announce("Also owned: " + restText);
+            } else {
+              extraChips.forEach(function (ch) { ch.remove(); });
+              moreBtn.textContent = "+" + extraChips.length + " more";
+              moreBtn.setAttribute("aria-label", "Show " + extraChips.length + " more: " + restText);
+            }
+          } }) : null;
+        ownedRow = el("div", { class: "k-gv-shop-owned" }, ks.slice(0, 5).map(function (k) {
+          return el("span", { class: "k-chip", "data-tone": "muted", text: kindLabel(k, kinds[k]) });
+        }).concat(moreBtn ? [moreBtn] : []));
+      }
       var left = el("div", { class: "k-gv-shop-purse" }, [
         el("div", { class: "k-gv-stage-kick", text: "Your gold" }),
         el("div", { class: "k-gv-shop-bal k-mono", "data-ui": "shop.balance", text: goldN(g.gold) }),
-        ks.length ? el("div", { class: "k-gv-shop-owned" }, ks.slice(0, 5).map(function (k) {
-          return el("span", { class: "k-chip", "data-tone": "muted", text: kinds[k] + " " + (KN[k] || k) });
-        }).concat(ks.length > 5 ? [el("span", { class: "k-chip", "data-tone": "muted", "data-ui": "shop.owned-more",
-          title: ks.slice(5).map(function (k) { return kinds[k] + " " + (KN[k] || k); }).join(", "),
-          text: "+" + (ks.length - 5) + " more" })] : [])) : null,
+        ownedRow,
         pin ? el("div", { class: "k-gv-glass k-gv-shop-pin", "data-ui": "shop.pin" }, [
           el("div", { class: "k-gv-glass-kick", text: "Saving for" }),
           el("div", { class: "k-gv-shop-pin-t" }, [el("b", { text: pin.name }), el("span", { class: "k-mono", text: goldN(Math.max(0, pin.price - g.gold)) + " more" })]),
           el("span", { class: "k-bar", role: "img", "aria-label": goldN(g.gold) + " of " + goldN(pin.price) + " gold", style: "--p: " + Math.min(100, Math.round(100 * g.gold / pin.price)) + "%; --bar-c: var(--gold)" }, [el("i")]),
           el("div", { class: "k-cluster" }, [
             el("button", { type: "button", class: "k-link", "data-ui": "shop.pin-add-goal", text: pinGoal ? "In Goals →" : "Add to Goals", onclick: function () { openShopGoal(pin); } }),
-            el("button", { type: "button", class: "k-link", text: "Unpin", onclick: function () { KOS.governor.setPinned(null); render(); } })
+            el("button", { type: "button", class: "k-link", text: "Unpin from Stage", onclick: function () { KOS.governor.setPinned(null); render(); } })
           ])
         ]) : null
       ].filter(Boolean));
@@ -1249,7 +1271,7 @@
     var UPLOAD_SLOTS = [["home", "Home's hero"], ["focus", "Focus stage"], ["shrine", "Shrine hall"], ["banner", "Profile banner"]];
     function openUpload(area) {
       if (area === "vault") { KOS.show("anime"); return; }
-      KOS.artSlot && KOS.artSlot.open(area, function () { render(); });
+      KOS.artSlot && KOS.artSlot.open(area, function () { render(); }, { mode: "own" });
     }
     function uploadAction(it) {
       if (it.area === "all") return KOS.ui.menu({ label: "Upload a picture", className: "k-btn--sm k-gv-apply",
@@ -1280,7 +1302,6 @@
           it.kind === "outfit" ? el("div", { class: "k-gv-sheet-faces", "aria-hidden": "true" }, ["thinking", "working", "success", "concerned", "asking"].map(function (f) {
             return el("span", { class: "k-gv-sheet-face" }, [el("img", { src: artSrc("app.face.kurenai-" + it.outfit + "." + f), alt: "", loading: "lazy" })]);
           })) : null,
-          it.kind === "outfit" ? el("p", { class: "k-muted", text: "Shows on the Assistant panel." }) : null,
           st === "buy" || st === "try" ? el("div", { class: "k-gv-sheet-price" }, [
             el("b", { class: "k-mono", text: goldN(it.price) }),
             afford ? el("span", { class: "k-muted k-mono", text: KOS.ui.num(g.gold) + " → " + KOS.ui.num(g.gold - it.price) }) : null
@@ -1300,8 +1321,8 @@
         else {
           var existingGoal = goalForShopItem(it.id);
           actions.push({ label: existingGoal ? "View in Goals" : "Add to Goals", hook: "shop.add-goal", onClick: function () { openShopGoal(it); } });
-          if (isPinned) actions.push({ label: "Unpin", onClick: function () { KOS.governor.setPinned(null); render(); } });
-          else actions.push({ label: "Pin as a goal", primary: true, onClick: function () { KOS.governor.setPinned(it.id); render(); } });
+          if (isPinned) actions.push({ label: "Unpin from Stage", onClick: function () { KOS.governor.setPinned(null); render(); } });
+          else actions.push({ label: "Pin on Stage", primary: true, onClick: function () { KOS.governor.setPinned(it.id); render(); } });
         }
       } else if (it.kind === "unlock") {
         if (it.area !== "all") actions.push({ label: it.area === "vault" ? "Open a vault" : "Upload a picture", primary: true, onClick: function () { openUpload(it.area); } });

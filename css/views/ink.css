@@ -41,7 +41,8 @@
 /* the Study set (SC-09): ink, an amber mark and a green note */
 :is(:root[data-penset="study"] :is(.k-ink-dot, .k-ink-swatch), .k-ink-probe[data-penset="study"])[data-role="accent"] { --ink-c: var(--amber); }
 :is(:root[data-penset="study"] :is(.k-ink-dot, .k-ink-swatch), .k-ink-probe[data-penset="study"])[data-role="teal"] { --ink-c: var(--green); }
-:is(:root[data-penset="exam"] :is(.k-ink-dot, .k-ink-swatch), .k-ink-probe[data-penset="exam"])[data-role="accent"] { --ink-c: var(--red); }
+:is(:root[data-penset="exam"] :is(.k-ink-dot, .k-ink-swatch), .k-ink-probe[data-penset="exam"])[data-role="ink"] { --ink-c: color-mix(in oklch, var(--text) 55%, var(--anime)); }
+:is(:root[data-penset="exam"] :is(.k-ink-dot, .k-ink-swatch), .k-ink-probe[data-penset="exam"])[data-role="accent"] { --ink-c: var(--rag-r); }
 :is(:root[data-penset="exam"] :is(.k-ink-dot, .k-ink-swatch), .k-ink-probe[data-penset="exam"])[data-role="teal"] { --ink-c: var(--muted); }
 :is(:root[data-penset="sketch"] :is(.k-ink-dot, .k-ink-swatch), .k-ink-probe[data-penset="sketch"])[data-role="ink"] { --ink-c: var(--text-2); }
 :is(:root[data-penset="sketch"] :is(.k-ink-dot, .k-ink-swatch), .k-ink-probe[data-penset="sketch"])[data-role="accent"] { --ink-c: var(--bloom); }
