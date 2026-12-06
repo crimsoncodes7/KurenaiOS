@@ -102,7 +102,7 @@
     }
     draw();
     if (window.ResizeObserver) { var ro = new ResizeObserver(function () { fitSheets(pages); }); ro.observe(pages); if (KOS.view && KOS.view.onDispose) KOS.view.onDispose(function () { ro.disconnect(); }); }
-    var authored = paper.kind === "authored" && P().authoredList ? P().authoredList(a) : [];
+    var authored = P().authoredList ? P().authoredList(a) : [];
     var side = el("div", { class: "k-ex-side" }, [
       u.card([u.chead("This paper", "seed " + paper.seed),
         u.kv("Marks", String(paper.marks)), u.kv("Questions", String(paper.questions.length)),
@@ -124,7 +124,7 @@
         el("p", { class: "k-ex-small k-ex-muted", text: "The mark scheme names each question's shape." })]), "", "exams.paper-src"),
       u.card([u.chead("Another paper", leafRun ? "the whole scope" : paper.kind === "authored" ? "the other papers" : "the same scope, a different draw")].concat([1, 2, 3, 4].filter(function (n) { return String(n) !== String(paper.seed); }).slice(0, 3).map(function (n) {
         var au = authored[n - 1];
-        var label = au ? au.title + (au.org ? " · " + au.org : "") : (paper.kind === "practice" ? "Practice paper " : "Predicted paper ") + n;
+        var label = au ? au.title + (au.org ? " · " + au.org : "") : (paper.kind === "practice" || paper.kind === "authored" ? "Practice paper " : "Predicted paper ") + n;
         return el("button", { type: "button", class: "k-ex-ptr k-link", "data-ui": "exams.paper-seed", onclick: function () { KOS.show("exams", { id: a.id, tab: "paper", sub: String(n) }); } }, [label, el("span", { class: "k-ex-grow" }), "›"]);
       }), [el("span", { class: "k-ex-grow" }), u.btn("Exams settings", "quiet sm", function () { G().settings(); })]), "k-ex-fill", "exams.paper-more")]);
     /* the paper is long: the side rides along with it (no dead column) */

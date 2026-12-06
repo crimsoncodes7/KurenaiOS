@@ -316,12 +316,12 @@
       ].filter(Boolean))
     ]);
     if (!setAside.length && !slip.length) { box.appendChild(KOS.ui.emptyState({ compact: true, body: "Nothing keeps slipping right now." })); return box; }
-    var cap = showAllRework ? Math.max(4, setAside.length) : 2;
+    var total = setAside.length + slip.length;
+    var cap = showAllRework ? total : 2;
     var shownAside = Math.min(setAside.length, cap);
     leechRows(setAside, shownAside, true).forEach(function (r) { box.appendChild(r); });
     var left = Math.max(0, cap - shownAside);
     if (left) reworkRows(slip, left).forEach(function (r) { box.appendChild(r); });
-    var total = setAside.length + slip.length;
     if (total > 2) {
       box.appendChild(el("button", { type: "button", class: "k-link k-ja-rework-more", "data-ui": "ja.rework-toggle", "aria-expanded": String(showAllRework),
         text: showAllRework ? "Show fewer" : "Show all " + total + " →",
