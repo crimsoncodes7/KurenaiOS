@@ -391,6 +391,8 @@
 .k-cr-work { flex-wrap: wrap; gap: var(--sp-8) var(--sp-10); }
 .k-cr-work-t { flex: 1 1 60%; }
 .k-cr-work > .k-btn { margin-inline-start: auto; }
+.k-cr-milestones > li { flex-wrap: wrap; gap: var(--sp-8) var(--sp-10); padding-block: var(--sp-8); }
+.k-cr-ms-t { flex: 1 1 100%; }
 }
 
   /* attach a piece from the Practice Log to a project milestone (CR-20) */

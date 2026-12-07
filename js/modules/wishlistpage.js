@@ -553,7 +553,7 @@
       var willList = el("div", { class: "k-pl-will" });
       var monthNote = el("p", { class: "k-muted k-pl-guidance" });
       function drawWill() {
-        var v = price.value(), money2 = v != null ? (M ? M.format(v) : money(v / 100)) : "the price";
+        var v = price.value(), money2 = v != null ? (M ? M.formatShown(v) : money(v / 100)) : "the price";
         willList.textContent = "";
         willList.appendChild(el("div", { class: "k-field-label", text: "This will" }));
         [["円", "Add an outgoing of " + money2 + " to Money, in Collection › " + medium + ", on " + on.value.split("-").reverse().slice(0, 2).join("/")],
@@ -587,7 +587,7 @@
       KOS.ui.openDialog(overlay, { label: "Mark purchased", initialFocus: price.input });
     }
     function afterPurchase(it, was, v, medium) {
-      var M = KOS.money, amt = M ? M.format(Math.round(v * 100)) : money(v);
+      var M = KOS.money, amt = M ? M.formatShown(Math.round(v * 100)) : money(v);
       var preBook = null;
       function runHandoff() {
         handoffPurchased(it.id, function (err, entry, detail) {
@@ -629,13 +629,14 @@
               finishUndo();
             }
           }
+          var spend = v ? " · " + amt + " to Money › Collection" : "";
           var msg = err
-            ? "Purchased " + it.title + " (" + amt + "). Collection needs attention."
+            ? "Purchased " + it.title + spend + ". Collection needs attention."
             : detail && detail.duplicateVolume
-              ? "Purchased " + it.title + " (" + amt + ") — volume already on shelf."
+              ? "Purchased " + it.title + spend + " — volume already on shelf."
               : entry
-                ? "Purchased " + it.title + " (" + amt + ") · added to " + (it.module === "books" ? "Physical Vault" : "Collection › " + medium) + "."
-                : "Purchased " + it.title + " (" + amt + ").";
+                ? "Purchased " + it.title + spend + " · added to " + (it.module === "books" ? "Physical Vault" : "Collection › " + medium) + "."
+                : "Purchased " + it.title + spend + ".";
           KOS.ui.toast(msg, !!err, { label: "Undo", run: undoPurchase });
         });
       }

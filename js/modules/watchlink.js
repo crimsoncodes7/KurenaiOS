@@ -158,7 +158,8 @@
     var drop = el("button", { type: "button", class: "k-btn k-btn--sm k-btn--quiet", "data-ui": "vault.watch-icon-clear", text: "Use the default icon", hidden: "" });
     function paint() {
       var raw = input.value.trim(), url = raw ? clean(raw) : null, svc = url ? service(url) : null;
-      e.watchUrl = url; e.watchLabel = url && name.value.trim() ? name.value.trim().slice(0, 60) : null;
+      if (!raw) { e.watchUrl = null; e.watchLabel = null; }
+      else if (url) { e.watchUrl = url; e.watchLabel = name.value.trim() ? name.value.trim().slice(0, 60) : null; }
       preview.innerHTML = "";
       if (svc) preview.appendChild(icon(svc));
       name.placeholder = svc ? svc.name : "The site's name";
@@ -183,12 +184,15 @@
     input.addEventListener("input", paint);
     name.addEventListener("input", paint);
     customs(paint);
-    return el("div", { class: "k-field k-medit-wide k-svc-field", "data-ui": "ui.field vault.span-2 vault.watch-field" }, [
+    var wrap = el("div", { class: "k-field k-medit-wide k-svc-field", "data-ui": "ui.field vault.span-2 vault.watch-field" }, [
       el("span", { class: "k-field-label", "data-ui": "part.label", "aria-hidden": "true", text: "Where I " + v + " it" }),
       el("div", { class: "k-svc-in" }, [preview, input]),
       el("div", { class: "k-svc-more" }, [el("label", { class: "k-svc-as" }, [el("span", { class: "k-muted", text: "Shown as" }), name]), mine, drop, pick]),
       note
     ]);
+    wrap.valid = function () { var raw = input.value.trim(); return !raw || !!clean(raw); };
+    wrap.focus = function () { input.focus(); };
+    return wrap;
   }
 
   KOS.watchLink = { SERVICES: SERVICES, service: service, clean: clean, icon: icon, link: link, providers: providers, row: row, field: field, rasterise: rasterise };

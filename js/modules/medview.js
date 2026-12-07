@@ -1047,6 +1047,7 @@
     var overlay = modalOverlay();
     KOS.ui.state(overlay, "drawer", true);
     /* the watch link's field joins the Shelf (or Your layer) of every vault */
+    var watchField = null;
     if (KOS.watchLink && opts.entry) {
       var targets = opts.entry.module === "books" ? ["ownership"] : ["personal", "taxonomy"];
       var home = targets.map(function (id) {
@@ -1056,9 +1057,9 @@
       if (grid) {
         var note = grid.querySelector("textarea[data-ui~='ui.note-area']");
         var noteField = note && note.closest("[data-ui~='ui.field']");
-        var wf = KOS.watchLink.field(opts.entry);
-        if (noteField && noteField.parentNode === grid) grid.insertBefore(wf, noteField);
-        else grid.appendChild(wf);
+        watchField = KOS.watchLink.field(opts.entry);
+        if (noteField && noteField.parentNode === grid) grid.insertBefore(watchField, noteField);
+        else grid.appendChild(watchField);
       }
     }
     var tabs = editorTabs(opts.form, opts.tabs);
@@ -1086,7 +1087,15 @@
         ].filter(Boolean)),
         el("div", { class: "k-cluster", "data-ui": "vault.save-actions" }, [
           el("button", { type: "button", class: "k-btn", text: "Cancel", onclick: function () { overlay.close(); } }),
-          el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", text: opts.isNew ? "Add to collection" : "Save", onclick: opts.onSave })
+          el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", text: opts.isNew ? "Add to collection" : "Save", onclick: function () {
+            if (watchField && !watchField.valid()) {
+              tabs.panels.forEach(function (p, i) { if (p.contains(watchField)) tabs.show(i); });
+              watchField.focus();
+              KOS.ui.toast("Check the link address.", true);
+              return;
+            }
+            if (opts.onSave) opts.onSave();
+          } })
         ])
       ])
     ]);
