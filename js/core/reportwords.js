@@ -39,13 +39,11 @@
     if (items.length <= 1) return items.join("");
     return items.slice(0, -1).join(", ") + (items.length > 2 ? "," : "") + " and " + items[items.length - 1];
   }
-  /* a comparison against an earlier figure: {dir: "up"|"down"|"same"|"new",
-     text}. `kind` "mins" prints the difference as time, "pct" as points,
-     anything else as a percentage of the earlier figure. */
-  function compare(now, before, label, kind) {
+  /* compare(now, before, label, kind, noun) → {dir, text} */
+  function compare(now, before, label, kind, noun) {
     if (now == null || before == null) return null;
     if (now === before) return { dir: "same", text: "same as " + label };
-    if (!before) return now ? { dir: "new", text: "new this " + label.replace(/^last /, "") } : null;
+    if (!before) return now ? { dir: "new", text: "new this " + (noun || (MON3.indexOf(label) >= 0 ? "month" : label.replace(/^last /, ""))) } : null;
     var up = now > before, d = Math.abs(now - before);
     var amount = kind === "mins" ? hm(d) : kind === "pct" ? num(d) + " pts" : Math.round(100 * d / before) + "%";
     return { dir: up ? "up" : "down", text: (up ? "▲ " : "▼ ") + amount + " on " + label };
@@ -165,7 +163,10 @@
       out.push(greens.length ? list(greens) + (s.toGreen > greens.length ? " and " + (s.toGreen - greens.length) + " more" : "") + " moved to Green."
         : plural(s.toGreen, "topic") + " moved to Green.");
     }
-    if (fo.blocks && fo.peakHour != null) out.push("Most Focus came around " + (fo.peakHour < 10 ? "0" : "") + fo.peakHour + ":00, with the longest block at " + fo.longest + " minutes.");
+    if (fo.blocks && fo.peakHour != null) {
+      var hi = fo.peakHour - (fo.heatFrom != null ? fo.heatFrom : 7), pd = (fo.heat || []).filter(function (r) { return r[hi] > 0; }).length;
+      out.push((fo.peakShare >= 50 || pd >= 2 ? "Most Focus came around " : "Your busiest Focus hour was ") + (fo.peakHour < 10 ? "0" : "") + fo.peakHour + ":00, with the longest block at " + fo.longest + " minutes.");
+    }
     if (f.plan) {
       out.push(f.plan.carried
         ? f.plan.ticked + " of " + f.plan.planned + " plan rows ticked; " + plural(f.plan.carried, "row") + " carried on."

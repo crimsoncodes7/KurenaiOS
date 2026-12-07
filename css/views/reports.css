@@ -71,7 +71,7 @@
 .k-rp-tile-n { font-size: var(--fs-24); font-weight: var(--weight-medium); letter-spacing: -0.03em; line-height: 1.15; overflow: hidden; text-overflow: ellipsis; }
 .k-rp-tile-u { font-size: var(--fs-13); color: var(--muted); }
 .k-rp-tile-s { margin-block-start: var(--sp-4); font-size: var(--fs-12-5); line-height: 1.35; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.k-rp-cmp { align-self: flex-start; display: inline-flex; align-items: center; margin-block-start: var(--sp-8); padding: var(--sp-2) var(--sp-8); border-radius: var(--r-pill); background: var(--s2); font: var(--fs-11) var(--font-mono); color: var(--text-2); white-space: nowrap; }
+.k-rp-cmp { align-self: flex-start; display: inline-block; max-inline-size: 100%; overflow: hidden; text-overflow: ellipsis; margin-block-start: var(--sp-8); padding: var(--sp-2) var(--sp-8); border-radius: var(--r-pill); background: var(--s2); font: var(--fs-11) var(--font-mono); color: var(--text-2); white-space: nowrap; }
 .k-rp-cmp[data-tone="up"] { background: color-mix(in oklch, var(--teal) 16%, transparent); color: var(--teal); }
 
 /* ---------- breadcrumb, headings ---------- */

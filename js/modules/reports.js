@@ -56,16 +56,9 @@
   /* per-visit view state (never saved: a filter is not data) */
   var view = { selected: null, coll: { module: "all", layout: "covers", sort: "time", all: false }, activity: "time" };
 
-  /* ---------------- dates ---------------- */
-  function parse(s) { var p = String(s).split("-"); return new Date(+p[0], +p[1] - 1, +p[2]); }
-  function dm(s) { var d = parse(s); return d.getDate() + " " + MONTHS[d.getMonth()]; }
-  function range(start, end, year) {
-    var a = parse(start), b = parse(end);
-    var y = year ? " " + b.getFullYear() : "";
-    return a.getMonth() === b.getMonth()
-      ? a.getDate() + " – " + b.getDate() + " " + MONTHS[b.getMonth()] + y
-      : dm(start) + " – " + dm(end) + y;
-  }
+  /* ---------------- dates (AP-26: shared with boot reportcard.js via _k) ---------------- */
+  var RK = KOS.reportsHomeCard._k;
+  var parse = RK.parse, dm = RK.dm, range = RK.range, weekOf = RK.weekOf, mono = RK.mono;
   function longRange(start, end) {
     var a = parse(start), b = parse(end);
     if (days(start, end) === 6) return DOW[0] + " " + a.getDate() + (a.getMonth() === b.getMonth() ? "" : " " + MONTHS[a.getMonth()]) + " – " + DOW[6] + " " + dm(end);
@@ -75,14 +68,6 @@
   var MONTH_LONG = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
   var PERIODS = [["week", "Weekly"], ["month", "Monthly"], ["term", "Termly"], ["year", "Yearly"]];
   var PERIOD_KICKER = { week: "Weekly report", month: "Monthly report", term: "Termly report", year: "Yearly report" };
-  /* what a report is called: "Week of 5 Oct", "September 2026", the
-     term's name, "2025–26" */
-  function weekOf(rep) {
-    if (rep.period === "month") { var d = parse(rep.start); return MONTH_LONG[d.getMonth()] + " " + d.getFullYear(); }
-    if (rep.period === "term") return (rep.facts && rep.facts.label) || "Term from " + dm(rep.start);
-    if (rep.period === "year") return (rep.facts && rep.facts.label) || parse(rep.start).getFullYear() + "–" + String(parse(rep.start).getFullYear() + 1).slice(2);
-    return "Week of " + dm(rep.start);
-  }
   /* the kicker's span: "Mon 5 – Sun 11 Oct 2026", "September 2026" */
   function spanOf(rep) {
     if (rep.period === "week") return longRange(rep.start, rep.end) + " " + parse(rep.end).getFullYear();
@@ -99,7 +84,6 @@
   function pad2(n) { return (n < 10 ? "0" : "") + n; }
 
   /* ---------------- small parts ---------------- */
-  function mono(text, cls) { return el("span", { class: "k-mono" + (cls ? " " + cls : ""), text: text }); }
   function dot(hue) { return el("span", { class: "k-rp-dot", "aria-hidden": "true", style: "--c: " + hue }); }
   function more(label, go, name) {
     return el("button", { type: "button", class: "k-rp-more", "data-ui": "reports.overview-link", text: label || "Full overview ›",
@@ -663,7 +647,7 @@
   }
   function indexPage(holder, reps, period) {
     period = period || "week";
-    holder.appendChild(KOS.ui.pageHeader({ kicker: "Home", title: "Reports", actions: [periodSwitch(period)] }));
+    holder.appendChild(KOS.ui.pageHeader({ kicker: "録 · Your reports", title: "Reports", actions: [periodSwitch(period)] }));
     if (!reps.length) {
       holder.appendChild(KOS.ui.emptyState({ mark: "録", title: EMPTY[period][0], body: EMPTY[period][1] }));
       return;
@@ -1568,9 +1552,12 @@
     if (KOS.shell && KOS.shell.tree) KOS.shell.tree("none");
     arg = normArg(arg);
     var holder = el("div", { class: "k-rp", "data-ui": "reports.page" });
+    var phoneTitle = arg.start ? el("span", { class: "sr-only", "data-phone-title-text": "",
+      text: arg.section ? SECTIONS[arg.section] : weekOf({ period: arg.period, start: arg.start }) }) : null;
+    if (phoneTitle) holder.appendChild(phoneTitle);
     main.appendChild(holder);
     if (!KOS.reportStore || !KOS.reportStore.available()) {
-      holder.appendChild(KOS.ui.pageHeader({ kicker: "Home", title: "Reports" }));
+      holder.appendChild(KOS.ui.pageHeader({ kicker: "録 · Your reports", title: "Reports" }));
       holder.appendChild(KOS.ui.emptyState({ mark: "録", title: "Reports need this browser's storage", body: "This browser does not offer IndexedDB, where saved reports are kept." }));
       return;
     }
@@ -1587,6 +1574,7 @@
           body: "A report is saved when its period ends. This one has not been written yet, or this device was not open for it." }));
         return;
       }
+      if (phoneTitle) phoneTitle.textContent = arg.section ? SECTIONS[arg.section] : weekOf(rep);
       if (arg.section === "study") studyOverview(holder, rep);
       else if (arg.section === "focus") focusOverview(holder, rep);
       else if (arg.section === "collection") collectionOverview(holder, rep);

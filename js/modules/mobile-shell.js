@@ -550,31 +550,30 @@
         main.removeAttribute("data-phone-title");
         return;
       }
-      var list = destinations();
+      var list = destinations(), sl = [].slice;
       var cur = list.filter(function (d) { return d.current; })[0];
-      var h1 = main.querySelector("h1");
-      var title = (main.querySelector("[data-phone-title-text]") || {}).textContent || (cur ? cur.label : (h1 ? h1.textContent.trim() : ""));
+      var h1 = [].find.call(main.querySelectorAll("h1"), function (n) { return (!titleBar || !titleBar.contains(n)) && n.textContent.trim(); });
+      var title = ((main.querySelector("[data-phone-title-text]") || {}).textContent || "").trim() || (cur ? cur.label : (h1 ? h1.textContent.trim() : ""));
       var key = [nav.viewId, sectionLabel(), title, list.length].join("|");
-      /* a redraw can leave a fresh action behind the bar: move it too */
-      var stray = Array.prototype.some.call(main.querySelectorAll("[data-phone-action]"), function (n) { return !titleBar || !titleBar.contains(n); });
+      var stray = [].some.call(main.querySelectorAll("[data-phone-action]"), function (n) { return !titleBar || !titleBar.contains(n); });
       if (titleBar && titleBar.parentNode === main && main.firstChild === titleBar && titleBar.dataset.key === key && !stray) return;
       restoreMoved();
       if (titleBar) titleBar.remove();
       var tools = el("div", { class: "k-ptitle-tools" });
       var pageActions = document.getElementById("page-actions");
-      Array.prototype.slice.call(main.querySelectorAll("[data-phone-action]"))
-        .concat(pageActions ? Array.prototype.slice.call(pageActions.querySelectorAll("[data-phone-action]")) : []).forEach(function (n) {
+      sl.call(main.querySelectorAll("[data-phone-action]"))
+        .concat(pageActions ? sl.call(pageActions.querySelectorAll("[data-phone-action]")) : []).forEach(function (n) {
         tools.appendChild(moveOut(n));
       });
-      var more = Array.prototype.slice.call(main.querySelectorAll("[data-phone-more]"));
+      var more = sl.call(main.querySelectorAll("[data-phone-more]"));
       if (more.length) tools.appendChild(el("button", { type: "button", class: "k-iconbtn k-iconbtn--sm", "data-ui": "shell.page-tools",
-        "aria-label": title + " tools", "aria-haspopup": "dialog", text: "⋯",
-        onclick: function () { openTools(Array.prototype.slice.call(main.querySelectorAll("[data-phone-more]")), title); } }));
+        "aria-label": (title || sectionLabel()) + " tools", "aria-haspopup": "dialog", text: "⋯",
+        onclick: function () { openTools(sl.call(main.querySelectorAll("[data-phone-more]")), title); } }));
       titleBar = el("div", { class: "k-ptitle", "data-ui": "shell.phone-title", "data-key": key }, [
         el("div", { class: "k-ptitle-txt" }, [
           el("span", { class: "k-kicker", text: sectionLabel() }),
           el("div", { class: "k-ptitle-row" }, [
-            el("h1", { class: "k-ptitle-h", text: title }),
+            title ? el("h1", { class: "k-ptitle-h", text: title }) : null,
             list.length > 1 ? el("button", { type: "button", class: "k-iconbtn k-iconbtn--sm k-ptitle-switch", "data-ui": "shell.section-switch",
               "aria-label": "Switch within " + sectionLabel(), "aria-haspopup": "dialog", text: "▾", onclick: openSection }) : null
           ].filter(Boolean))
