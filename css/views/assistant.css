@@ -500,12 +500,12 @@ animation: asstDrawerIn var(--dur-drawer) var(--ease);
 .k-asst-chev::before { content: "▾"; }
 .k-asst-perm-group[open] .k-asst-chev::before { content: "▴"; }
 .k-asst-perm-rows { margin-block-start: var(--sp-10); }
-.k-asst-perm { display: grid; grid-template-columns: minmax(0, 1fr) var(--asst-perm-tier-w) var(--asst-perm-sel-w); gap: var(--sp-16); align-items: center; padding-block: var(--sp-10); border-block-start: var(--hairline) solid var(--line); }
+.k-asst-perm { --asst-perm-sel-w: 14.5rem; display: grid; grid-template-columns: minmax(0, 1fr) var(--asst-perm-tier-w) var(--asst-perm-sel-w); gap: var(--sp-16); align-items: center; padding-block: var(--sp-10); border-block-start: var(--hairline) solid var(--line); }
 .k-asst-perm .k-chip { justify-self: start; }
 .k-asst-perm-txt { min-inline-size: 0; }
 .k-asst-perm-t { font-size: var(--fs-14); font-weight: var(--weight-medium); }
 .k-asst-perm-d { font-size: var(--fs-12); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.k-asst-perm .k-input { inline-size: 100%; }
+.k-asst-perm .k-input { inline-size: 100%; padding-inline-end: var(--sp-28); }
 .k-asst-audit { display: grid; grid-template-columns: var(--asst-audit-when) var(--asst-audit-phase) minmax(0, 1fr) var(--asst-audit-tier) var(--asst-audit-out); gap: var(--sp-14); align-items: center; padding-block: var(--sp-12); border-block-start: var(--hairline) solid var(--line); }
 .k-asst-audit:first-child { border-block-start: 0; }
 .k-asst-audit .k-chip { justify-self: start; }

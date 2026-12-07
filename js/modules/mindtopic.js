@@ -420,6 +420,7 @@
       ];
       if (ev.prompt) rows.push([l.kind === "contested" ? "Position taken" : "Explain-back done", ev.parked && !ev.promptDone ? "parked for a Daily 15" : "the lesson's one prompt", ev.checks[2]]);
       rows.push(["First retrieval passed", ev.retrieval ? "a card held" : "cards from tomorrow", ev.checks[3]]);
+      if (!ev.prompt) rows.push(["All three done", "lesson complete", !!(ev.checks[0] && ev.checks[1] && ev.checks[3])]);
       var n = rows.filter(function (r) { return r[2]; }).length;
       /* JM-02: the shared status row every study space carries — the percentage the desk
          and the spine read (the shared record), the status select (invariant 107: it may
