@@ -804,8 +804,9 @@
       ]);
     }
 
-    function renderStep2(pv) {
+    function renderStep2(pv, stale) {
       step2Pane.innerHTML = "";
+      if (stale) step2Pane.appendChild(el("p", { class: "k-pace-prev-note", "data-ui": "pace.shift-stale", text: "The plan changed on another device — preview updated." }));
       var n = shiftDelta();
       var deltaChip = el("span", { class: "k-chip", text: (n > 0 ? "+" : "−") + Math.abs(n) + "w · " + (n > 0 ? "later" : "earlier") });
       var subjChip = pick.subject ? (function () {
@@ -970,10 +971,14 @@
         if (pick.source === "school") stay.push("My plan rows");
         if (!pick.includeDone) stay.push("ticked rows");
         if (!pick.includeExam && pick.source !== "school") stay.push("exam-planner rows");
+        var stayText = "";
+        if (stay.length) {
+          var joined = stay.length === 1 ? stay[0] : stay.slice(0, -1).join(", ") + " and " + stay[stay.length - 1];
+          stayText = " " + joined.charAt(0).toUpperCase() + joined.slice(1) + " stay anchored.";
+        }
         summary.textContent = "Moves " + plural(count, rowKind) + " (" + regWord() + subjPart + ") "
           + Math.abs(n) + (Math.abs(n) === 1 ? " week " : " weeks ") + (n > 0 ? "later" : "earlier")
-          + brkPart + addPart + "."
-          + (stay.length ? " " + stay.join(", ") + " stay anchored." : "");
+          + brkPart + addPart + "." + stayText;
       } else {
         summary.textContent = "No matching rows to move with these filters.";
       }
@@ -992,8 +997,25 @@
       el("div", { class: "k-dialog-foot", "data-ui": "pace.dlg-actions" }, [cancelBtn, backBtn, nextBtn, goBtn])
     ]));
 
+    var closed = false;
+    function onPlanChange(changed, source) {
+      if (closed || !overlay.isConnected) return;
+      if (source === "local") return;
+      if (changed && changed.indexOf("pacing") === -1 && changed.indexOf("*") === -1) return;
+      if (step === "preview") {
+        var pv = KOS.pacing.shiftPreview(shiftDelta(), shiftOpts());
+        renderStep2(pv, true);
+        goBtn.textContent = "Confirm shift (" + plural(pv.moves.length, "row") + ")";
+        goBtn.disabled = !pv.moves.length;
+        if (KOS.a11y && KOS.a11y.announce) KOS.a11y.announce("The plan changed on another device — preview updated.");
+      } else {
+        paint();
+      }
+    }
+    if (KOS.changes && KOS.changes.on) KOS.changes.on(onPlanChange);
+
     paint();
-    KOS.ui.openDialog(overlay, { label: "Shift the plan" });
+    KOS.ui.openDialog(overlay, { label: "Shift the plan", onClose: function () { closed = true; } });
   }
 
   function weekDialog(existing, onSaved) {

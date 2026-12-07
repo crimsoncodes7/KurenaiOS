@@ -522,7 +522,7 @@ textarea.k-input { min-block-size: calc(var(--hit) * 2.6); line-height: var(--lh
 .k-box:checked { background: var(--teal); box-shadow: none; }
 .k-box:checked::after { opacity: 1; }
 .k-check { display: inline-flex; align-items: center; gap: var(--sp-10); font-size: var(--fs-13-5); cursor: pointer; }
-.k-check input { inline-size: var(--sp-18); block-size: var(--sp-18); }
+.k-check input { inline-size: var(--sp-18); block-size: var(--sp-18); flex: none; }
 
 /* ---------- Money and Goals primitives (design 27, "Primitives") ---------- */
 /* category colour: a NAME (money.js TONES) on the calendar's hue tokens */
