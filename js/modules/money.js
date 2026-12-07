@@ -267,7 +267,10 @@
     var chips = el("div", { class: "k-mn-chips" });
     var nextPay = ins.expectedList.filter(function (o) { return o.date >= now; })[0];
     if (ins.late.length) chips.appendChild(chip("◷ Late · " + ins.late[0].name + ", " + ins.late[0].daysLate + (ins.late[0].daysLate === 1 ? " day" : " days"), "amber"));
-    else if (nextPay) chips.appendChild(chip("◷ Pay due " + dayLabel(nextPay.date) + " · in " + between(now, nextPay.date) + (between(now, nextPay.date) === 1 ? " day" : " days"), "amber"));
+    else if (nextPay) {
+      var daysAway = between(now, nextPay.date);
+      chips.appendChild(chip(daysAway === 0 ? "◷ Pay due today" : "◷ Pay due " + dayLabel(nextPay.date) + " · in " + daysAway + (daysAway === 1 ? " day" : " days"), "amber"));
+    }
     var overs = Object.keys(s.byCat).filter(function (id) { return s.byCat[id].over; });
     if (overs.length === 1) chips.appendChild(chip("▲ " + cat(overs[0]).name + " over by " + (said(-s.byCat[overs[0]].left) || "its budget"), "danger"));
     else if (overs.length > 1) chips.appendChild(chip("▲ " + overs.length + " categories over budget", "danger"));

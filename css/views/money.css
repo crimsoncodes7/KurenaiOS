@@ -448,7 +448,8 @@ button.k-mn-cmp:hover { background: var(--s2); }
 .k-mn-prow[data-state~="here"] .k-mn-pm > b { font-weight: var(--weight-medium); }
 .k-mn-prow[data-state~="bad"] { grid-template-columns: var(--mn-p-date) minmax(0, 1fr); }
 .k-mn-pm { display: flex; align-items: center; flex-wrap: wrap; gap: var(--sp-6); min-inline-size: 0; }
-.k-mn-pm > b { min-inline-size: 0; max-inline-size: 100%; }
+.k-mn-pm > b { min-inline-size: 0; max-inline-size: calc(100% - var(--sp-36)); }
+.k-mn-pm > .k-mn-rawbtn { flex: none; }
 .k-mn-chipbtn { cursor: pointer; }
 .k-mn-pc { display: flex; align-items: center; gap: var(--sp-6); min-inline-size: 0; }
 .k-mn-pcat { flex: 1 1 auto; min-inline-size: 0; }
@@ -521,7 +522,7 @@ button.k-mn-cmp:hover { background: var(--s2); }
 .k-dialog-overlay:has(> .k-mn-sheet) { place-items: end stretch; }
 .k-dialog.k-mn-sheet { inline-size: 100%; block-size: auto; max-block-size: calc(100dvh - var(--sp-24)); border-radius: var(--r-28) var(--r-28) 0 0; }
 .k-mn-phd { display: none; }
-.k-mn-prow, .k-mn-import[data-state~="balance"] .k-mn-prow { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "m a" "c c" "d b"; row-gap: var(--sp-6); }
+.k-mn-prow, .k-mn-import[data-state~="balance"] .k-mn-prow { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "d a" "m m" "c b"; row-gap: var(--sp-6); }
 .k-mn-prow > .k-mn-pdate { grid-area: d; }
 .k-mn-prow > .k-mn-pm { grid-area: m; }
 .k-mn-prow > .k-mn-pc { grid-area: c; }

@@ -293,8 +293,11 @@
       var signed = r.kind === "in" || r.kind === "refund" ? r.minor : -r.minor;
       var bal = balanceOf(r);
       var catCtl = here ? el("span") : catControl(r);
+      var rawBtn = r.bank && r.bank.text ? el("button", { type: "button", class: "k-iconbtn k-iconbtn--sm k-mn-rawbtn", "data-ui": "money.import-raw", "aria-expanded": S.raw[r.line] ? "true" : "false",
+        "aria-label": "The bank's text", text: S.raw[r.line] ? "▴" : "▾", onclick: function () { S.raw[r.line] = !S.raw[r.line]; draw(); } }) : null;
       var merch = el("span", { class: "k-mn-pm" }, [
         el("b", { class: "k-ellipsis", title: r.bank && r.bank.text ? r.bank.text : null, text: r.payee || "(no payee)" }),
+        rawBtn,
         r.bank ? typeChip(r.bank.type) : null,
         r.match && r.match.state === "open" ? el("button", { type: "button", class: "k-chip k-mn-chipbtn", "data-tone": "teal", "data-ui": "money.import-match", "aria-pressed": "true",
           title: "Counted as this recurring payment. Press to keep it a separate entry.", text: "↻ " + r.match.name + " · " + p2.shortDate(r.match.date),
@@ -303,9 +306,7 @@
           title: r.dupOf === "rule" ? "Already confirmed as " + (r.match && r.match.name) : r.same ? "The same as an entry you typed. Press to import it as a separate entry." : "Matches an entry you have",
           text: S.take[r.line] ? "Import anyway" : r.dupOf === "rule" ? "Already confirmed · skipped" :
             r.same ? "Same as " + (r.same.payee || "your entry") + " · " + p2.shortDate(r.same.date) + " · skipped" : "Already here · skipped",
-          onclick: function () { S.take[r.line] = !S.take[r.line]; draw(); } }) : null,
-        r.bank && r.bank.text ? el("button", { type: "button", class: "k-iconbtn k-iconbtn--sm k-mn-rawbtn", "data-ui": "money.import-raw", "aria-expanded": S.raw[r.line] ? "true" : "false",
-          "aria-label": "The bank's text", text: S.raw[r.line] ? "▴" : "▾", onclick: function () { S.raw[r.line] = !S.raw[r.line]; draw(); } }) : null
+          onclick: function () { S.take[r.line] = !S.take[r.line]; draw(); } }) : null
       ].filter(Boolean));
       var kids = [el("span", { class: "k-mono k-muted k-mn-pdate", text: p2.shortDate(r.date) }), merch, catCtl,
         el("span", { class: "k-mn-pamt" }, [p2.amt(signed, { size: "13", plus: true, tone: signed > 0 ? "in" : null })])];
