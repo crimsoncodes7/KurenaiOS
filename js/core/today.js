@@ -393,7 +393,7 @@
         if (l && l.unit) units[l.unit] = true;
       });
       base.review = mk.length ? { n: mk.length, label: "Mind", sub: (Object.keys(units).slice(0, 2).join(", ") || "Mind") + " cards",
-        go: function () { KOS.show("mind", { page: "daily", mode: "reviews" }); } } : null;
+        go: function () { KOS.show("mind", { page: "cards" }); } } : null;
       var d = safe(function () { return Mi.peekUi().daily; }, null);
       var doneM = !!(d && d.day === day && d.doneAt), rv = base.revisits = safe(function () { return Mi.revisitsDue(day).length; }, 0);
       if (!mp.total && !doneM) return Object.assign(base, { done: true });
