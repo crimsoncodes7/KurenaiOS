@@ -223,7 +223,7 @@ C["compsci:4.7.3.4"] = {
     { page: "In exam questions" },
     { worked: { tag: "exam", title: "Which mode in MOV R2, #0?", src: "AS June 2016 · P2 Q04.4 · 1 mark",
       q: "Shade one lozenge to indicate which addressing mode is being used with the second operand in MOV R2, #0: Direct / Immediate.",
-      steps: [{ m: "**Immediate**;", mk: "1 mark" }], result: "Immediate" } },
+      steps: [{ m: "**Immediate**;\n\n| Direct | Immediate |\n|---|---|\n| ○ | ● |", mk: "1 mark" }], result: "Immediate" } },
     { worked: { tag: "exam", title: "Direct vs immediate", src: "AS June 2017 · P2 Q07.3 · 1 mark",
       q: "Explain the difference between direct addressing and immediate addressing.",
       steps: [{ m: "Direct addressing means the operand is the (memory) address / register number of the datum, whereas immediate addressing means the operand is the datum;", mk: "1 mark", n: "It must be clear that it is the OPERAND being described." }], result: "Address of the datum vs the datum" } },

@@ -383,7 +383,7 @@ C["compsci:4.5.4.7"] = {
       ], result: "Float: range. Fixed: speed or precision." } },
     { worked: { tag: "exam", title: "True statements about the two forms", src: "A-level June 2024 · P2 Q04.1 · 2 marks",
       q: "Shade all the true statements: A A processor can usually carry out calculations on fixed point numbers more quickly than on floating point numbers. B Fixed point numbers represent data using a mantissa and an exponent. C In a given number of bits, a fixed point system can represent positive numbers closer to zero than a floating point system can. D In a given number of bits, a fixed point system can represent some numbers more precisely than a floating point system. E In a given number of bits, a floating point system can represent a bigger range of numbers.",
-      steps: [{ m: "True: **A, D, E**. False: B (that is floating point), C (floating point gets closer to zero).", mk: "2 marks", n: "2 marks for all five rows right; 1 mark for three or four." }], result: "A, D, E" } },
+      steps: [{ m: "True: **A, D, E**. False: B (that is floating point), C (floating point gets closer to zero).\n\n| A | B | C | D | E |\n|---|---|---|---|---|\n| ● | ○ | ○ | ● | ● |", mk: "2 marks", n: "2 marks for all five rows right; 1 mark for three or four." }], result: "A, D, E" } },
 
     { page: "Extreme values" },
     { callout: { t: "memorise", h: "Finding the extremes (normalised, two's complement)", body: [
@@ -475,8 +475,8 @@ C["compsci:4.5.4.8"] = {
     { worked: { tag: "exam", title: "Negative, smallest positive", src: "A-level June 2017 · P2 Q11.1–11.2 · 2 marks",
       q: "A computer uses a normalised floating point representation with an 8-bit mantissa and 4-bit exponent, both two's complement. Four stored bit patterns are: A 00110000 0011; B 01000000 1000; C 10010000 0010; D 01111111 0111. Shade one lozenge for (i) the pattern that represents a negative normalised value, (ii) the pattern that represents the smallest positive normalised value.",
       steps: [
-        { h: "(i)", m: "C — mantissa 10…: negative and normalised (−3.5)", mk: "1 mark" },
-        { h: "(ii)", m: "B — mantissa 0.1000000 (smallest normalised) with exponent −8 (most negative): 1/512", mk: "1 mark", n: "A is not normalised (00…), so it cannot be \"the smallest positive normalised value\"." }
+        { h: "(i)", m: "C — mantissa 10…: negative and normalised (−3.5)\n\n| A | B | C | D |\n|---|---|---|---|\n| ○ | ○ | ● | ○ |", mk: "1 mark" },
+        { h: "(ii)", m: "B — mantissa 0.1000000 (smallest normalised) with exponent −8 (most negative): 1/512\n\n| A | B | C | D |\n|---|---|---|---|\n| ○ | ● | ○ | ○ |", mk: "1 mark", n: "A is not normalised (00…), so it cannot be \"the smallest positive normalised value\"." }
       ], result: "C; B" } },
     { worked: { tag: "exam", title: "Complete the table of descriptions", src: "A-level June 2021 · P2 Q10.1 · 3 marks",
       q: "8-bit mantissa, 4-bit exponent, both two's complement. Patterns: A 10110000 0001; B 01000000 0000; C 11000000 0011; D 01111111 0111. Write the letter for (i) a negative value that is valid in the representation; (ii) the largest positive value that can be represented; (iii) a value that is not valid because it is not normalised. Do not use a letter more than once.",
@@ -487,7 +487,7 @@ C["compsci:4.5.4.8"] = {
       ], result: "A, D, C" } },
     { worked: { tag: "exam", title: "Five patterns with a 6-bit exponent", src: "A-level June 2025 · P2 Q12.1–12.2 · 2 marks",
       q: "8-bit mantissa, 6-bit exponent, both two's complement. Patterns: A 01011000 000101; B 10011000 111110; C 00101000 000011; D 10000000 011111; E 01111111 011111. Shade (i) the pattern that does not represent a normalised value, (ii) the most negative normalised value that can be represented.",
-      steps: [{ m: "(i) **C** — mantissa starts 00", mk: "1 mark" }, { m: "(ii) **D** — mantissa −1, largest exponent 31: −2³¹", mk: "1 mark" }], result: "C; D" } },
+      steps: [{ m: "(i) **C** — mantissa starts 00\n\n| A | B | C | D | E |\n|---|---|---|---|---|\n| ○ | ○ | ● | ○ | ○ |", mk: "1 mark" }, { m: "(ii) **D** — mantissa −1, largest exponent 31: −2³¹\n\n| A | B | C | D | E |\n|---|---|---|---|---|\n| ○ | ○ | ○ | ● | ○ |", mk: "1 mark" }], result: "C; D" } },
 
     { page: "Writing a decimal in normalised form" },
     { callout: { t: "memorise", h: "Decimal → normalised floating point", body: [

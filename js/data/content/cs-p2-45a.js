@@ -137,7 +137,7 @@ C["compsci:4.5.2.1"] = {
       q: "Shade one lozenge to indicate which of these unsigned numbers has the largest value: binary 101101001; hexadecimal 30A; decimal 396.",
       steps: [
         { h: "Put all three in decimal", m: "101101001₂ = 256 + 64 + 32 + 8 + 1 = 361; $\\;$ 30A₁₆ = 3×256 + 0×16 + 10 = 778; $\\;$ 396" },
-        { m: "**30A (hexadecimal)**", mk: "1 mark" }
+        { m: "**30A (hexadecimal)**\n\n| binary 101101001 | hexadecimal 30A | decimal 396 |\n|---|---|---|\n| ○ | ● | ○ |", mk: "1 mark" }
       ], result: "30A₁₆" } },
     { worked: { tag: "exam", title: "Convert, add in binary, convert back", src: "AS June 2018 · P2 Q02.2 · 2 marks",
       q: "Convert the hexadecimal numbers 27 and C9 into binary. Then, in binary, add them together to work out the total. Finally, convert the total back into hexadecimal. You must show your working.",
