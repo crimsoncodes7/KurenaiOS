@@ -102,9 +102,12 @@
   /* the exam items of a leaf, a multi-part item kept whole */
   function itemsOf(info) {
     return ((info.content && info.content.exam) || []).map(function (it, i) {
-      var parts = it.parts ? it.parts.map(function (pt) { return { q: pt.q, marks: pt.marks || 0, ms: pt.ms || [] }; })
-        : [{ q: it.q, marks: it.marks || 0, ms: it.ms || [] }];
-      return { id: info.key + "#" + i, key: info.key, sid: info.sid, ref: info.ref, title: info.title, ctx: it.ctx || null, parts: parts,
+      /* a part keeps what it prints and what its scheme draws (89c): its
+         code, its figure and the mark scheme's figure */
+      var parts = it.parts ? it.parts.map(function (pt, j) { return { q: pt.q, marks: pt.marks || 0, ms: pt.ms || [], code: pt.code || (j === 0 ? it.code || null : null), fig: pt.fig || null,
+          msFig: pt.msFig || (j === it.parts.length - 1 ? it.msFig || null : null) }; })
+        : [{ q: it.q, marks: it.marks || 0, ms: it.ms || [], code: it.code || it.partCode || null, msFig: it.msFig || null }];
+      return { id: info.key + "#" + i, key: info.key, sid: info.sid, ref: info.ref, title: info.title, ctx: it.ctx || null, fig: it.fig || null, parts: parts,
         marks: parts.reduce(function (s, p) { return s + (p.marks || 0); }, 0), src: it.src || null, level: it.level || null };
     });
   }
@@ -250,7 +253,8 @@
       });
       itemsOf(info).forEach(function (it) {
         if (it.parts.length === 1 && it.marks > 0 && it.marks <= 3 && it.parts[0].ms.length) {
-          short.push({ kind: "item", id: it.id, leaf: k, ref: info.ref, title: info.title, q: it.parts[0].q, marks: it.marks, ms: it.parts[0].ms, ctx: it.ctx });
+          short.push({ kind: "item", id: it.id, leaf: k, ref: info.ref, title: info.title, q: it.parts[0].q, marks: it.marks, ms: it.parts[0].ms, ctx: it.ctx,
+            code: it.parts[0].code || null, fig: it.fig || it.parts[0].fig || null, msFig: it.parts[0].msFig || null });
         }
       });
     });

@@ -406,6 +406,7 @@ domain file AND its line here, in the same commit.
 - **89** Only the study editor and the append-only quick note change a topic's material; the editor saves against what it loaded.
 - **89a** Every hand-ranked list uses `KOS.ui.reorder`, and a reorder is a move inside the fork that keeps the row id and schedule key.
 - **89b** Figures and fill-in parts are practice beside the notes: nothing stored, paid or rated, and each must pass `tools/fill_check.mjs`.
+- **89c** A question that points at a figure, table or code carries it, a drawing's scheme shows the drawing (`msFig`), and every surface draws both; `tools/fig_lint.mjs` is clean.
 *Spaced repetition*
 - **111** Every scheduled card schedules through the one pure `KOS.fsrs` (FSRS-6) with `KOS.srs.weights()`; renders never write and scheduling pays nothing.
 - **111a** Only a real exam, or a mock with its cap on, whose resolved scope holds a card's leaf can bring a review forward, and it only ever shortens; within 60 days no interval exceeds a third of the days left (3–21).

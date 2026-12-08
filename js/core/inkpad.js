@@ -131,6 +131,25 @@
     box.appendChild(foot);
     var early = opts.item ? earlierLink(opts.item, key) : null;
     if (early) foot.appendChild(early);
+    /* the question's figure onto the page (89c): a sketch "on the axes", a
+       region to shade, a diagram to complete — as a printed paper gives it */
+    var figs = KOS.figures && KOS.figures.list ? KOS.figures.list(opts.figs) : [];
+    if (figs.length && KOS.figures.toPNG) {
+      foot.appendChild(el("button", { type: "button", class: "k-btn k-btn--sm", "data-ui": "pad.place-fig",
+        text: figs.length > 1 ? "Draw on the figures" : "Draw on the figure",
+        onclick: function () {
+          var left = figs.slice();
+          (function next() {
+            var f = left.shift();
+            if (!f) return;
+            KOS.figures.toPNG(f, function (url, w, h) {
+              if (url) dk.placeImage(url, w, h);
+              else announce("The figure could not be put on the page.");
+              next();
+            });
+          })();
+        } }));
+    }
     dk.onChange(function () {
       if (inked || !page.items.length) return;
       inked = true;

@@ -26,6 +26,15 @@
   function html(tag, cls, str) { var n = el(tag, { class: cls }); n.innerHTML = str; return n; }
   function inline(t) { return KOS.content && KOS.content.inline ? KOS.content.inline(String(t || "")) : KOS.ui.esc(String(t || "")); }
   function rich(t) { return KOS.content && KOS.content.rich ? KOS.content.rich(String(t || "")) : inline(t); }
+  /* a question's figure, or what the answer should look like (89c) */
+  function figEl(f, hook, kicker) {
+    if (!f || !KOS.figures || !KOS.figures.list(f).length) return null;
+    var n = html("div", "k-ex-pfig k-prose", (kicker ? '<p class="k-kicker">' + kicker + "</p>" : "") + KOS.figures.renderAll(f));
+    n.setAttribute("data-ui", hook || "exams.pfig");
+    return n;
+  }
+  /* code on a paper is lines (authored), {lang, src} (a topic's) or text */
+  function codeText(c) { return Array.isArray(c) ? c.join("\n") : c && typeof c === "object" ? String(c.src || "") : String(c || ""); }
   function typeset(n) { if (KOS.content && KOS.content.typeset) { try { KOS.content.typeset(n); } catch (e) { /* no KaTeX */ } } return n; }
   function hm(mins) { var m = Math.max(0, Math.round(mins)); return Math.floor(m / 60) ? Math.floor(m / 60) + " h" + (m % 60 ? " " + m % 60 + " min" : "") : m + " min"; }
   function clock(ms) {
@@ -133,12 +142,14 @@
   function partBody(p) {
     var paras = String(p.q || "").split(/\n\n+/);
     var out = [];
-    if (p.code) out.push(el("pre", { class: "k-ex-pre k-mono", text: p.code.join("\n") }));
+    if (p.code) out.push(el("pre", { class: "k-ex-pre k-mono", text: codeText(p.code) }));
     /* a data table sits where the question says "the records above" */
     if (p.table && paras.length > 1) { out.push(html("p", "", inline(paras[0]))); out.push(tableEl(p.table)); paras = paras.slice(1); }
     paras.forEach(function (t) { out.push(html("p", "", inline(t).replace(/\n/g, "<br>"))); });
     if (p.table && !out.some(function (n) { return n.classList && n.classList.contains("k-scroll-x"); })) out.push(tableEl(p.table));
     if (p.fill) out.push(tableEl(p.fill, true));
+    var pf = figEl(p.fig);
+    if (pf) out.push(pf);
     return el("div", { class: "k-ex-pbody" }, out);
   }
   function marksTag(paper, m) {
@@ -243,11 +254,12 @@
     if (paper.context) units.push({ est: 90, build: function () { return el("p", { class: "k-ex-pcontext", "data-ui": "exams.pcontext", text: paper.context }); } });
     paper.questions.forEach(function (q) {
       var lead = true;
-      if (q.ctx) { units.push({ est: 50, build: function () { return el("div", { class: "k-ex-su" }, [el("b", { class: "k-ex-pq-n", text: String(q.n) }), html("div", "k-ex-pq-ctx k-prose", rich(q.ctx))]); } }); lead = false; }
+      if (q.ctx || q.fig) { units.push({ est: 50 + (q.fig ? 300 : 0), build: function () { return el("div", { class: "k-ex-su" }, [el("b", { class: "k-ex-pq-n", text: String(q.n) }),
+        el("div", { class: "k-ex-pq-ctx" }, [q.ctx ? html("div", "k-prose", rich(q.ctx)) : null, figEl(q.fig)].filter(Boolean))]); } }); lead = false; }
       q.parts.forEach(function (p, j) {
         var num = lead && j === 0 ? String(q.n) : "", last = j === q.parts.length - 1;
         var total = last && !(paper.format === "ocr-case" || paper.format === "aqa") ? function () { return el("div", { class: "k-ex-pq-total", text: "(Total for Question " + q.n + " is " + q.marks + (q.marks === 1 ? " mark)" : " marks)") }); } : null;
-        var textLen = String(p.q || "").length + (p.table ? 260 : 0) + (p.fill ? 200 : 0) + (p.code ? p.code.length * 22 : 0);
+        var textLen = String(p.q || "").length + (p.table ? 260 : 0) + (p.fill ? 200 : 0) + (p.code ? codeText(p.code).split("\n").length * 22 : 0) + (p.fig ? 1200 : 0);
         units.push({ lines: Math.min(18, p.marks * 2 + 2), est: 30 + Math.ceil(textLen / 80) * 21, build: function (n, cont, final) {
           var kids = cont ? [el("span"), el("div", { class: "k-ex-small k-ex-pq-cont", text: "Question " + q.n + p.label + " continued" }), el("b")]
             : [el("span", { text: p.label }), partBody(p), el("b", { text: marksTag(paper, p.marks) })];
@@ -264,8 +276,11 @@
       var rows = [];
       paper.questions.forEach(function (q) {
         q.parts.forEach(function (p, j) {
-          rows.push({ est: 40 + (p.ms || []).length * 20 + (p.levels ? p.levels.length * 40 : 0) + (p.indicative ? p.indicative.length * 20 : 0), build: function () {
-            return el("tr", {}, [el("td", { text: (j ? "" : String(q.n)) + p.label }), html("td", "", (p.ms || []).map(function (x) { return inline(KOS.content.aqaWords(x)); }).join("<br>")),
+          rows.push({ est: 40 + (p.ms || []).length * 20 + (p.levels ? p.levels.length * 40 : 0) + (p.indicative ? p.indicative.length * 20 : 0) + (p.msFig ? 300 : 0), build: function () {
+            var msTd = html("td", "", (p.ms || []).map(function (x) { return inline(KOS.content.aqaWords(x)); }).join("<br>"));
+            var mf = figEl(p.msFig, "exams.ms-fig");
+            if (mf) msTd.appendChild(mf);
+            return el("tr", {}, [el("td", { text: (j ? "" : String(q.n)) + p.label }), msTd,
               el("td", { text: p.chips.map(function (c) { return c.label === "✓" || /^\d+$/.test(c.label) ? "" : c.label; }).filter(Boolean).join(" ") || String(p.marks) }),
               el("td", {}, [p.guide ? el("div", { text: p.guide }) : null,
                 p.levels ? el("div", { class: "k-ex-levels" }, p.levels.map(function (lv) { return el("div", { text: lv }); })) : null,
@@ -404,6 +419,7 @@
         u.btn(s.flags[q.n] ? "⚑ Flagged" : "⚑ Flag", "quiet sm", flag, { "aria-pressed": s.flags[q.n] ? "true" : "false", "data-ui": "exams.tflag" })]));
       if (q.ctx) col.appendChild(html("div", "k-ex-tq-ctx k-prose", rich(q.ctx)));
       if (q.table) col.appendChild(tableEl(q.table));
+      if (q.fig) col.appendChild(figEl(q.fig));
       col.appendChild(el("div", { class: "k-ex-tq-parts" }, q.parts.map(function (p, j) {
         return el("div", { class: "k-ex-tq-part", "data-ui": "exams.tpart" }, [partLabel(paper, q, p, j), partBody(p), el("span", { class: "k-mono k-ex-muted k-ex-tq-mk", text: marksTag(paper, p.marks) }),
           answerPad(a, paper, q, p, j, s)]);
@@ -522,6 +538,8 @@
           html("span", "k-ex-tally-ms", KOS.content.inline(KOS.content.aqaWords(line)))]));
       });
       if (loose.length) scheme.appendChild(el("div", { class: "k-ex-chips" }, loose.map(chipBtn)));
+      var smf = figEl(p.msFig, "exams.ms-fig", "What it should look like");
+      if (smf) scheme.appendChild(smf);
       scheme.appendChild(el("div", { class: "k-ex-chips" }, [
         el("button", { type: "button", class: "k-ex-mchip", "data-zero": "", "data-ui": "exams.mzero", "aria-pressed": hasMark && got === 0 ? "true" : "false",
           "aria-label": pname(q, p) + ", 0 marks", text: hasMark && got === 0 ? "✓ 0 marks" : "0 marks",
@@ -637,7 +655,8 @@
       if (A && rec) A.keys(rec, String(q.n), 1);
       clearTimeout(keep); keep = setTimeout(function () { saveSess(s); }, 600);
     });
-    var ans = KOS.inkPad.answer(host, { textarea: ta, marks: p.marks, item: rec ? "attempt:" + rec + ":" + key : null, title: "Q" + q.n + " " + (p.label || ""), q: key });
+    var shownFigs = KOS.figures ? KOS.figures.list(q.fig).concat(q.parts.slice(0, j + 1).reduce(function (acc, x) { return acc.concat(KOS.figures.list(x.fig)); }, [])) : [];
+    var ans = KOS.inkPad.answer(host, { textarea: ta, marks: p.marks, item: rec ? "attempt:" + rec + ":" + key : null, title: "Q" + q.n + " " + (p.label || ""), q: key, figs: shownFigs });
     /* the doc is tied to the question before its first stroke lands */
     host.addEventListener("pointerdown", function () { var pd = ans.pad(); if (pd && A && rec) A.bindDoc(rec, pd.key, String(q.n)); }, true);
     return host;
@@ -706,7 +725,8 @@
         row.appendChild(el("span", { class: "k-mono k-ex-tally-q", text: q.n + p.label }));
         row.appendChild(el("div", { class: "k-ex-tally-main" }, [
           p.q ? el("p", { class: "k-ex-tally-stem", html: KOS.content.inline(String(p.q)) }) : null,
-          chipsEl
+          chipsEl,
+          figEl(p.msFig, "exams.ms-fig", "What it should look like")
         ].filter(Boolean)));
         row.appendChild(gotEl);
         body.appendChild(row);

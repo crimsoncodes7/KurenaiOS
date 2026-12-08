@@ -84,6 +84,34 @@ Read this file before editing or testing anything in its domain.
     every predict runs in the interpreter, every circuit resolves);
     smoke153.
 
+89c. EVERY QUESTION SHOWS WHAT IT POINTS AT (8 December 2026). A
+    question — a worked example, quiz item, flashcard front, exam item or
+    part, Companion variation or practice row, or a part of an authored
+    paper — that refers to a figure, graph, diagram, circuit, tree, table,
+    code or data ("Figure 3 shows…", "the table below", "the circuit
+    above", "Complete the truth table") CARRIES it: a `fig` (on the item,
+    the worked example — `worked.fig` — or the part), a markdown table, a
+    code block or `code`, or a part to fill in. The question's own figure
+    never prints the answer, and a worked question's figure is never only
+    on a step (the steps are the answer, shown after Reveal). "Figure N"
+    names a figure the item has; an item with one figure says "the
+    figure". A question that asks for a drawing ("Sketch", "Draw", "Shade",
+    "Complete the graph") has a scheme that SHOWS the drawing: `msFig` (one
+    figure or a list, on an item or a part, drawn under the scheme after
+    the answer — "What it should look like"), a worked step's `fig` (which
+    `examFromWorked` lifts into the derived item's `msFig`), or a table or
+    code in the scheme. Every surface that shows a question — the topic
+    page and Due (`mountExam`), Exam guide drills, the Companion, practice
+    papers on screen and in print, and the marking views — draws its
+    `fig`, part `fig` and `code`, and its `msFig` with the scheme; the
+    ink pad's "Draw on the figure" places the shown figures on the page
+    to write over. Diagrams use the declarative kinds in `KOS.figures`
+    (`circuit`, `tree`, `node`/`edge` for graphs, FSMs, class and E-R
+    diagrams, `bars`, `boxplot`), never an image of text. A deliberate
+    exception carries `figOk: "why"`. `node tools/fig_lint.mjs` finds no
+    problem and `tools/fill_check.mjs` renders every `fig` and `msFig`;
+    smoke208.
+
 ### Spaced repetition (111)
 
 111. ONE SCHEDULER. Every card that comes back on a schedule — flashcards

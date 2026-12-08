@@ -174,7 +174,11 @@
       for (var k = i - 1; k >= 0; k--) if (codesOf(points[k]).some(function (x) { return x.charAt(0) === "M"; })) return k;
       return -1;
     }
-    function partBlock(part, label, marks, onMark, item, title) {
+    /* figs: {q: what the part shows under its question (its own `fig`),
+       ms: what the answer looks like (`msFig`, 89c), pad: every figure the
+       question shows, offered to the Write pad to draw over} */
+    function partBlock(part, label, marks, onMark, item, title, figs) {
+      figs = figs || {};
       var wrap = el("section", { class: "k-qz-part", "data-ui": "quiz.part" });
       var partQ = String(part.q || "").replace(/\s*\[\d+(?:\s*marks?)?\]\s*$/i, "");
       var richPart = KOS.content.isBlockText && KOS.content.isBlockText(partQ);
@@ -186,6 +190,7 @@
         label ? el("span", { class: "k-qz-marks", text: "[" + part.marks + (part.marks === 1 ? " mark" : " marks") + "]" }) : null
       ].filter(Boolean)));
       if (part.code) wrap.appendChild(el("div", { class: "k-prose", html: KOS.content.renderBlocks([{ code: part.code }]) }));
+      if (part.fig) wrap.appendChild(el("div", { class: "k-prose k-qz-stem", "data-ui": "quiz.fig quiz.part-fig", html: KOS.content.renderBlocks([{ fig: part.fig }]) }));
       var ta = el("textarea", { class: "k-input k-qz-answer", "data-ui": "ui.note-area", rows: part.marks >= 6 ? 7 : part.marks >= 3 ? 4 : 2,
         "aria-label": "Your answer" + (label ? " to " + label : ""),
         placeholder: part.marks >= 6 ? "Plan the points first, then write it as a paragraph the way the mark scheme is banded…" : "Your answer…" });
@@ -197,7 +202,7 @@
       });
       ta.addEventListener("blur", function () { if (RUN && (drafts[item] || "") === ta.value && ta.value) keepNow(); });
       /* Type · Write · On paper (30f); Write is the answer pad */
-      var ans = KOS.inkPad ? KOS.inkPad.answer(wrap, { textarea: ta, marks: Number(part.marks) || 0, item: item, title: title, q: item }) : null;
+      var ans = KOS.inkPad ? KOS.inkPad.answer(wrap, { textarea: ta, marks: Number(part.marks) || 0, item: item, title: title, q: item, figs: figs.pad }) : null;
       if (ans) pads.push(ans); else wrap.appendChild(ta);
       var ms = el("div", { class: "k-qz-ms", "data-ui": "quiz.ms", hidden: "" });
       wrap.appendChild(ms);
@@ -307,6 +312,13 @@
           var richM = KOS.content.isBlockText && KOS.content.isBlockText(bodyM);
           self.appendChild(el(richM ? "div" : "p", { class: "k-qz-model" + (richM ? " k-prose" : ""), "data-ui": "quiz.model-answer", html: "<b>Model answer:</b> " + KOS.content.rich(bodyM) }));
         });
+        /* what the answer should look like (89c): the sketch, the finished
+           diagram, the shaded region — drawn under the points it earns */
+        if (figs.ms && KOS.figures && KOS.figures.list(figs.ms).length) {
+          self.appendChild(el("div", { class: "k-prose k-qz-msfig", "data-ui": "quiz.ms-fig" }, [
+            el("p", { class: "k-kicker", text: "What it should look like" }),
+            el("div", { html: KOS.figures.renderAll(figs.ms) })]));
+        }
         /* Mark with Kurenai (30g): only with the setting on, only on ink */
         if (ans && points.length && KOS.inkAI && KOS.inkAI.reads() && ans.mode() === "write") {
           var mk = el("button", { type: "button", class: "k-btn k-btn--sm", "data-ui": "quiz.mark-kurenai", text: KOS.inkAI.online() ? "Mark with Kurenai" : "Mark with Kurenai · needs a connection" });
@@ -474,7 +486,12 @@
       var revealed = false;
       var blocks = n.parts.map(function (p, pi) {
         var label = n.parts.length > 1 ? "(" + String.fromCharCode(97 + pi) + ")" : "";
-        var b = partBlock(p, label, marks[pi], function (v) { marks[pi] = v; paintSum(); keepSoon(); }, "exam:" + sid + ":" + ref + ":" + (it.oi != null ? it.oi : n.i) + ":" + pi, "Q" + (n.i + 1) + label);
+        /* the item's own scheme figure goes with its last part; every
+           figure printed above a part can go onto its Write pad */
+        var shown = KOS.figures ? KOS.figures.list(it.fig).concat(KOS.figures.list(p.fig), n.parts.slice(0, pi).reduce(function (a, q2) { return a.concat(KOS.figures.list(q2.fig)); }, [])) : [];
+        var msF = p.msFig || (pi === n.parts.length - 1 ? it.msFig : null);
+        var b = partBlock(p, label, marks[pi], function (v) { marks[pi] = v; paintSum(); keepSoon(); }, "exam:" + sid + ":" + ref + ":" + (it.oi != null ? it.oi : n.i) + ":" + pi, "Q" + (n.i + 1) + label,
+          { ms: msF, pad: shown });
         card.appendChild(b.node);
         return b;
       });

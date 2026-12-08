@@ -442,13 +442,13 @@
           (w.src ? '<span class="k-n-worked-src">' + inline(w.src) + "</span>" : "") + "</figcaption>" +
           (w.q ? '<div class="k-n-wrow"><span class="k-n-wlabel">Given</span><div class="k-n-wbody">' + (typeof w.q === "string" ? '<div class="k-n-wq">' + rich(w.q) + "</div>" : renderBlocks(w.q)) +
             /* the question's own figure (5.19, 43a): a graph, a diagram, a table */
-            (w.fig && window.KOS.figures ? KOS.figures.render(w.fig) : "") + "</div></div>" : "") +
+            (w.fig && window.KOS.figures ? KOS.figures.renderAll(w.fig) : "") + "</div></div>" : "") +
           '<ol class="k-n-wsteps">' + (w.steps || []).map(function (st, i) {
             if (typeof st === "string") st = { m: st };
             return '<li class="k-n-wrow"><span class="k-n-wlabel">Step ' + (i + 1) + '</span><div class="k-n-wbody">' +
               (st.h ? '<div class="k-n-wh">' + inline(st.h) + "</div>" : "") +
               (st.m != null ? '<div class="k-n-wm">' + rich(st.m) + "</div>" : "") +
-              (st.fig && window.KOS.figures ? KOS.figures.render(st.fig) : "") +
+              (st.fig && window.KOS.figures ? KOS.figures.renderAll(st.fig) : "") +
               (st.n ? '<div class="k-n-wn">' + inline(aqaWords(st.n)) + "</div>" : "") + "</div>" +
               /* a levels-of-response card (F201) is marked by level, not point by point */
               (st.mk && !lvlMarked(w) ? '<span class="k-n-wmk" title="Mark">' + esc(st.mk) + "</span>" : "") + "</li>";
@@ -471,7 +471,7 @@
       if (b.fig) {
         /* a declarative diagram — core/figures.js turns the spec into
            theme-coloured SVG; a missing engine degrades to nothing */
-        html += window.KOS.figures ? KOS.figures.render(b.fig) : ""; return;
+        html += window.KOS.figures ? KOS.figures.renderAll(b.fig) : ""; return;
       }
       if (b.svg) {
         html += '<figure class="k-n-fig">' + (b.svg.src || "") +
@@ -695,6 +695,11 @@
          it (5.19); embedded { lab } sandboxes and Notes-only "Your turn"
          variations never belong on Exam Questions */
       if (w.fig) item.fig = w.fig;
+      /* what the answer looks like (89c): a step's figure — the sketch, the
+         shaded region, the finished diagram — rides with the mark scheme */
+      var msFig = [];
+      (w.steps || []).forEach(function (st) { if (st && st.fig) msFig = msFig.concat(Array.isArray(st.fig) ? st.fig : [st.fig]); });
+      if (msFig.length) item.msFig = msFig;
       if (Array.isArray(w.try)) {
         var examTry = w.try.filter(function (tb) {
           if (!tb || typeof tb !== "object" || tb.lab || tb.notesOnly) return false;
