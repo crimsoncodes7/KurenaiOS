@@ -695,6 +695,7 @@ C["maths:2.5"] = {
     ] } },
     { worked: { tag: "exam", title: "Region between a quadratic and a line — equations not given", src: "AS June 2023 · P1 Q8 · 5 marks",
       q: "Figure 3 shows a curve $C$ and a straight line $l$. $C$ has equation $y = f(x)$ where $f(x)$ is a quadratic; $C$ cuts the $x$-axis at $0$ and $6$; $l$ cuts the $y$-axis at $60$ and intersects $C$ at $(10, 80)$. Use inequalities to define the region $R$ shaded between $l$ (above), $C$ (below) and the $y$-axis.",
+      fig: { x: [-3, 12], y: [-25, 100], axes: { xt: [6], yt: [60] }, items: [ { shade: { fn: "2*x+60", fn2: "2*x*x-12*x", from: 0, to: 10 }, c: "accent", alpha: 0.18 }, { fn: "2*x*x-12*x", label: "C", at: 11, pos: "w" }, { fn: "2*x+60", c: "accent3", label: "l", at: -2, pos: "n" }, { pt: [10, 80], label: "(10, 80)", pos: "se" }, { pt: [0, 60], label: "60", pos: "w" }, { text: [3, 40], t: "R", i: true, size: 14 } ], cap: "Figure 3: the curve $C$, the line $l$ and the shaded region $R$." },
       steps: [
         { h: "The curve from its roots and a point", m: "$y = ax(x - 6)$; at $(10, 80)$: $80 = 40a \\Rightarrow a = 2$\n$y = 2x(x - 6) = 2x^2 - 12x$", mk: "M1 A1", n: "Roots at 0 and 6 mean the factors $x$ and $(x - 6)$; the third point fixes the stretch $a$." },
         { h: "The line from two points", m: "gradient $= \\dfrac{80 - 60}{10 - 0} = 2$, so $y = 2x + 60$", mk: "B1" },
