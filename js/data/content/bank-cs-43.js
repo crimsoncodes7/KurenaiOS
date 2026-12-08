@@ -23,8 +23,8 @@ X("compsci:4.3.1.1", {
   ],
   quiz: [
     { q: "A recursive routine that marks a node visited then immediately recurses into each unvisited neighbour is:", opts: ["breadth-first", "depth-first", "Dijkstra's", "bubble sort"], ans: 1, why: "Recursion before finishing the neighbour list = DFS." },
-    { q: "BFS from A in the graph A–B, A–C, B–D, C–D visits in order (neighbours alphabetical):", opts: ["A B D C", "A B C D", "A C D B", "D C B A"], ans: 1, why: "Level by level: A, then its neighbours B and C, then D." },
-    { q: "DFS from A in the same graph visits:", opts: ["A B C D", "A B D C", "A C B D", "A D B C"], ans: 1, why: "A → B → D (deepest first), then back out to C." },
+    { q: "BFS from A in the graph in the figure visits in order (neighbours alphabetical):", fig: {"w":250,"h":151,"items":[{"node":"A","at":[30,70],"r":17},{"node":"B","at":[120,25],"r":17},{"node":"C","at":[120,115],"r":17},{"node":"D","at":[210,70],"r":17},{"edge":["A","B"]},{"edge":["A","C"]},{"edge":["B","D"]},{"edge":["C","D"]}]}, opts: ["A B D C", "A B C D", "A C D B", "D C B A"], ans: 1, why: "Level by level: A, then its neighbours B and C, then D." },
+    { q: "DFS from A in the same graph visits:", fig: {"w":250,"h":151,"items":[{"node":"A","at":[30,70],"r":17},{"node":"B","at":[120,25],"r":17},{"node":"C","at":[120,115],"r":17},{"node":"D","at":[210,70],"r":17},{"edge":["A","B"]},{"edge":["A","C"]},{"edge":["B","D"]},{"edge":["C","D"]}]}, opts: ["A B C D", "A B D C", "A C B D", "A D B C"], ans: 1, why: "A → B → D (deepest first), then back out to C." },
     { q: "A DFS that returns TRUE when it reaches an already-visited node (not its parent) is detecting:", opts: ["a shortest path", "a cycle", "a leaf", "an isolated node"], ans: 1, why: "Revisiting means a loop exists." },
     { q: "Shortest path by edge count in an unweighted graph is found by:", opts: ["DFS", "BFS", "in-order traversal", "bubble sort"], ans: 1, why: "BFS reaches nodes in increasing distance." },
     { q: "The Visited array in a traversal trace should:", opts: ["be reset to false at the start of each call", "have each flag set once and never changed", "be sorted into order after the traversal", "count the edges leading into each node"], ans: 1, why: "The mark scheme awards this specifically." }
@@ -230,7 +230,7 @@ X("compsci:4.3.4.3", {
       ms: ["O(log₂ n) (1)", "Every comparison halves the size of the binary tree that has to be looked at (1)"] },
     { src: "AQA 2023 · P1 Q03.4", q: "Explain why the time complexity of a binary tree search can degrade to O(n).", marks: 2,
       ms: ["If the tree is unbalanced — e.g. items inserted in sorted order so every node has one child (1)", "The tree becomes a chain and the search examines every node, like a linear search (1)"] },
-    { src: "AQA 2017 · P1 Q04", ctx: "A binary search tree has root 40; 40 has children 22 and 61; 22 has children 9 and 30; 61 has right child 75.",
+    { src: "AQA 2017 · P1 Q04", ctx: "The binary search tree in the figure is searched.", fig: {"items":[{"tree":["40",["22",["9"],["30"]],["61",null,["75"]]],"at":[10,8],"r":19,"dx":56,"dy":58}]},
       parts: [
         { q: "List the nodes visited when searching for 30, and when searching for 70.", marks: 2, ms: ["40, 22, 30 (1)", "40, 61, 75 — then not found (1)"] },
         { q: "State the maximum number of comparisons needed to search this tree, and explain what would happen to this number if 5, 6, 7 and 8 were inserted in that order.", marks: 2, ms: ["3 (1)", "5 becomes the left child of 9, then 6, 7 and 8 each become the right child of the previous one — a chain that makes the tree unbalanced and raises the maximum to 7 comparisons (1)"] }
@@ -336,7 +336,8 @@ X("compsci:4.3.6.1", {
     { oi: 9, q: "True or false: Dijkstra's algorithm can be used to prove the halting problem cannot be solved.", opts: ["True", "False"], ans: 1, why: "Unrelated — the 2022 true/false row." }
   ],
   exam: [
-    { src: "AQA 2018 · P1 Q03.5", ctx: "A weighted, undirected graph has nodes 1–5 with edges 1–2 (4), 1–3 (1), 3–2 (2), 2–4 (5), 3–4 (8), 4–5 (3). Dijkstra's algorithm is run from node 1, using arrays `D` (distance, initially ∞ except D[1] = 0) and `P` (predecessor, initially −1).",
+    { src: "AQA 2018 · P1 Q03.5", ctx: "The weighted, undirected graph in the figure has nodes 1–5. Dijkstra's algorithm is run from node 1, using arrays `D` (distance, initially ∞ except D[1] = 0) and `P` (predecessor, initially −1).",
+      fig: {"w":430,"h":196,"items":[{"node":"1","at":[30,90],"r":17},{"node":"2","at":[150,25],"r":17},{"node":"3","at":[150,160],"r":17},{"node":"4","at":[280,90],"r":17},{"node":"5","at":[390,90],"r":17},{"edge":[1,2],"label":"4"},{"edge":[1,3],"label":"1"},{"edge":[3,2],"label":"2"},{"edge":[2,4],"label":"5"},{"edge":[3,4],"label":"8"},{"edge":[4,5],"label":"3"}]},
       parts: [
         { q: "State the order in which nodes are removed from the priority queue.", marks: 2, ms: ["1, 3, 2 (1)", "4, 5 (1)"] },
         { q: "Give the final contents of `D` and `P`.", marks: 3, ms: ["D = [0, 3, 1, 8, 11] (1)", "D[2] set to 4 then changed to 3 and not changed again (1)", "P = [−1, 3, 1, 2, 4] (1)"] },
