@@ -118,19 +118,19 @@ X("maths:M7.2", {
   exam: [
     { level: "AS", src: "Edexcel AS 2022 · P2 Q2", ctx: "A train travels between two stations 12 km apart in 700 s. It accelerates uniformly from rest for 60 s to speed $V$ m/s, travels at $V$ for 500 s, then decelerates uniformly to rest.",
       parts: [
-        { q: "Sketch a speed–time graph for the journey.", marks: 2, ms: ["B1: trapezium shape starting and ending at $v = 0$", "B1: labelled 60, 560, 700 on the $t$-axis and $V$ on the $v$-axis"] },
+        { q: "Sketch a speed–time graph for the journey.", marks: 2, msFig: {"x": [0, 770.0000000000001], "y": [0, 25.0], "w": 500, "h": 230, "axes": {"x": "t (s)", "y": "v (m s⁻¹)", "xt": [60, 560, 700], "yt": [{"v": 20, "label": "V"}]}, "items": [{"line": [[0, 0], [60, 20]], "c": "accent", "w": 2.4}, {"line": [[60, 20], [560, 20]], "c": "accent", "w": 2.4}, {"line": [[560, 20], [700, 0]], "c": "accent", "w": 2.4}], "cap": "A trapezium: up to $V$ at 60 s, level until 560 s, down to rest at 700 s."}, ms: ["B1: trapezium shape starting and ending at $v = 0$", "B1: labelled 60, 560, 700 on the $t$-axis and $V$ on the $v$-axis"] },
         { q: "Find the value of $V$.", marks: 3, ms: ["M1: $\\tfrac12(700 + 500)V = 12000$", "A1: $600V = 12000$", "A1: $V = 20$"] },
         { q: "Find the deceleration of the train.", marks: 2, ms: ["M1: $\\tfrac{20}{140}$", "A1: $0.143$ m/s²"] }
       ] },
     { level: "AS", src: "Edexcel AS Specimen · P2 Q2", ctx: "A car starts from rest at a set of traffic lights, accelerates uniformly at 2 m/s² to a speed $V$ m/s, then immediately decelerates uniformly at 3 m/s² and comes to rest at the next set of lights 240 m away.",
       parts: [
-        { q: "Sketch a velocity–time graph for the motion.", marks: 2, ms: ["B1: triangle from the origin to $V$ then back to zero", "B1: times $\\tfrac V2$ and $\\tfrac V3$ (or $T_1$, $T_2$) labelled"] },
+        { q: "Sketch a velocity–time graph for the motion.", marks: 2, msFig: {"x": [0, 22.0], "y": [0, 30.0], "w": 500, "h": 230, "axes": {"x": "t (s)", "y": "v (m s⁻¹)", "xt": [{"v": 12, "label": "V/2"}, {"v": 20, "label": "V/2 + V/3"}], "yt": [{"v": 24, "label": "V"}]}, "items": [{"line": [[0, 0], [12, 24]], "c": "accent", "w": 2.4}, {"line": [[12, 24], [20, 0]], "c": "accent", "w": 2.4}], "cap": "A triangle: acceleration lasts $V/2$ s, deceleration $V/3$ s."}, ms: ["B1: triangle from the origin to $V$ then back to zero", "B1: times $\\tfrac V2$ and $\\tfrac V3$ (or $T_1$, $T_2$) labelled"] },
         { q: "Find $V$.", marks: 4, ms: ["M1: times $\\tfrac{V}{2}$ and $\\tfrac{V}{3}$", "M1: $\\tfrac12 V\\left(\\tfrac V2 + \\tfrac V3\\right) = 240$", "A1: $\\tfrac{5V^2}{12} = 240$", "A1: $V = 24$"] },
         { q: "Find the total time taken.", marks: 1, ms: ["B1: $12 + 8 = 20$ s"] }
       ] },
     { level: "AS", src: "Edexcel AS 2025 · P2 Q1", ctx: "A runner starts from rest at $A$, accelerates uniformly to 8 m/s in 5 s, then runs at 8 m/s until reaching $B$, 400 m from $A$, at time $T$ s.",
       parts: [
-        { q: "Sketch a speed–time graph.", marks: 2, ms: ["B1: line from origin to $(5, 8)$ then horizontal to $(T, 8)$", "B1: labels 5, $T$, 8"] },
+        { q: "Sketch a speed–time graph.", marks: 2, msFig: {"x": [0, 58], "y": [0, 10.0], "w": 500, "h": 230, "axes": {"x": "t (s)", "y": "v (m s⁻¹)", "xt": [5, {"v": 52.5, "label": "T"}], "yt": [8]}, "items": [{"line": [[0, 0], [5, 8]], "c": "accent", "w": 2.4}, {"line": [[5, 8], [52.5, 8]], "c": "accent", "w": 2.4}], "cap": "Up to 8 m/s at $t = 5$, then level until $t = T$."}, ms: ["B1: line from origin to $(5, 8)$ then horizontal to $(T, 8)$", "B1: labels 5, $T$, 8"] },
         { q: "Find $T$.", marks: 3, ms: ["M1: $\\tfrac12 \\times 5 \\times 8 + 8(T - 5) = 400$", "A1: $8T - 20 = 400$", "A1: $T = 52.5$"] }
       ] },
     { src: "Edexcel 2024 · P3 Q2", ctx: "A sprinter runs 200 m. She accelerates uniformly from rest to 11 m/s in 4 s, holds 11 m/s for 12 s, then decelerates uniformly to 9 m/s, crossing the line at $t = T$.",
@@ -138,7 +138,7 @@ X("maths:M7.2", {
         { q: "Find her acceleration in the first phase.", marks: 1, ms: ["B1: $2.75$ m/s²"] },
         { q: "Find the distance covered in the first 16 s.", marks: 2, ms: ["M1: $22 + 132$", "A1: $154$ m"] },
         { q: "Find $T$.", marks: 3, ms: ["M1: $\\tfrac12(11 + 9)(T - 16) = 46$", "A1: $10(T - 16) = 46$", "A1: $T = 20.6$ s"] },
-        { q: "Sketch a displacement–time graph for the whole run, describing its shape in each phase.", marks: 2, ms: ["B1: curve of increasing gradient, then straight line", "B1: curve of slightly decreasing gradient to 200 m at $T = 20.6$"] }
+        { q: "Sketch a displacement–time graph for the whole run, describing its shape in each phase.", marks: 2, msFig: {"x": [0, 23], "y": [0, 225], "axes": {"xt": [4, 16], "yt": [200], "x": "t (s)", "y": "s (m)"}, "items": [{"fn": "1.375*x^2", "from": 0, "to": 4, "c": "accent"}, {"line": [[4, 22], [16, 154]], "c": "accent"}, {"fn": "154+11*(x-16)-0.2174*(x-16)^2", "from": 16, "to": 20.6, "c": "accent"}, {"pt": [4, 22], "label": "(4, 22)", "pos": "nw"}, {"pt": [16, 154], "label": "(16, 154)", "pos": "nw"}, {"pt": [20.6, 200], "label": "(T, 200)", "pos": "sw"}], "cap": "Curve (increasing gradient), straight line, then a curve of slightly decreasing gradient to 200 m."}, ms: ["B1: curve of increasing gradient, then straight line", "B1: curve of slightly decreasing gradient to 200 m at $T = 20.6$"] }
       ] }
   ]
 });

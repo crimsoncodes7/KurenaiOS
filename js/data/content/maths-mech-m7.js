@@ -520,7 +520,7 @@ C["maths:M7.2"] = {
         { m: "$AB = 12.5 + 75 + 25 = 112.5$ m", mk: "A1" },
         { h: "(b) Three sections", m: "$0 \\le t \\le 5$: a curve, gradient increasing from 0 (to 12.5 m).", mk: "B1" },
         { m: "$5 \\le t \\le 20$: a straight line with positive gradient (to 87.5 m).", mk: "B1" },
-        { m: "$20 \\le t \\le 30$: a curve, gradient decreasing to zero, never going down; ends at (30, 112.5). Mark 5, 20, 30 and 112.5.", mk: "B1", n: "Joined smoothly. A vertical line at the end loses a mark." }
+        { m: "$20 \\le t \\le 30$: a curve, gradient decreasing to zero, never going down; ends at (30, 112.5). Mark 5, 20, 30 and 112.5.", mk: "B1", fig: {"x": [0, 33], "y": [0, 125], "axes": {"xt": [5, 20, 30], "yt": [112.5], "x": "t (s)", "y": "s (m)"}, "items": [{"fn": "x^2/2", "from": 0, "to": 5, "c": "accent"}, {"line": [[5, 12.5], [20, 87.5]], "c": "accent"}, {"fn": "87.5+5*(x-20)-0.25*(x-20)^2", "from": 20, "to": 30, "c": "accent"}, {"pt": [5, 12.5], "label": "(5, 12.5)", "pos": "se"}, {"pt": [20, 87.5], "label": "(20, 87.5)", "pos": "nw"}, {"pt": [30, 112.5], "label": "(30, 112.5)", "pos": "sw"}], "cap": "Distance-time: curve up, straight line, curve flattening to 112.5 m at $t = 30$."}, n: "Joined smoothly. A vertical line at the end loses a mark." }
       ], result: "(a) 112.5 m" } },
     { worked: { tag: "variation", title: "Reading velocities off a displacement-time graph", fig: { x: [0, 350], y: [0, 720], w: 480, h: 220, axes: { x: "t (s)", y: "s (m)", xt: [120, 200, 320], yt: [600] }, items: [
       { line: [[0, 0], [120, 600]], c: "accent", w: 2.4 }, { line: [[120, 600], [200, 600]], c: "accent", w: 2.4 }, { line: [[200, 600], [320, 0]], c: "accent", w: 2.4 },
@@ -567,7 +567,7 @@ C["maths:M7.2"] = {
     { worked: { tag: "exam", title: "Accelerate then decelerate: find $V$; why $T$ can vary", src: "AS Specimen · P2 Q2(a)–(c) · 6 marks",
       q: "A car travels along a straight horizontal road between two sets of traffic lights 1500 m apart. In a model, it accelerates uniformly from rest to a speed of $V$ m s$^{-1}$, then immediately decelerates uniformly to rest at the second lights, taking 120 s in total. **(a)** Sketch a velocity-time graph for the model. **(b)** Find $V$. It is given that the car accelerates uniformly for $T$ seconds. **(c)** Explain why there is a range of possible values for $T$ which satisfy the requirements of the model.",
       steps: [
-        { h: "(a) A triangle", m: "Starts at the origin, rises to a peak $V$, falls to the $t$-axis at 120.", mk: "B1 B1" },
+        { h: "(a) A triangle", m: "Starts at the origin, rises to a peak $V$, falls to the $t$-axis at 120.", mk: "B1 B1", fig: vtFig([[0, 0], [40, 25], [120, 0]], { xt: [{ v: 40, label: "T" }, 120], yt: [{ v: 25, label: "V" }], cap: "A triangle: rises to $V$ at time $T$, falls to rest at 120 s." }) },
         { h: "(b) Area = 1500", m: "$\\tfrac12 \\times 120 \\times V = 1500$", mk: "M1" },
         { m: "$V = 25$", mk: "A1" },
         { h: "(c) The area does not depend on $T$", m: "The area of a triangle with base 120 and height 25 is 1500 wherever the peak is,", mk: "B1" },
@@ -590,7 +590,7 @@ C["maths:M7.2"] = {
     { worked: { tag: "exam", title: "Decelerating for four times as long", src: "AS June 2022 · P2 Q2(a)–(d) · 7 marks",
       q: "A train travels from station $P$ to station $Q$. It starts from rest and accelerates uniformly to its maximum speed of 25 m s$^{-1}$, travels at this speed, then decelerates uniformly to rest at $Q$. The time spent decelerating is four times the time spent accelerating. The journey takes 700 s and the stations are 15 km apart. **(a)** Sketch a speed-time graph. **(b)** Show that the time spent accelerating is 40 s. **(c)** Find the acceleration. **(d)** Find the speed of the train 572 s after leaving $P$.",
       steps: [
-        { h: "(a)", m: "A trapezium from the origin to (700, 0), top at 25, with the falling side longer than the rising side.", mk: "B1" },
+        { h: "(a)", m: "A trapezium from the origin to (700, 0), top at 25, with the falling side longer than the rising side.", mk: "B1", fig: vtFig([[0, 0], [40, 25], [540, 25], [700, 0]], { xt: [700], yt: [25], x: [0, 760], cap: "A trapezium: the falling side (four times as long) is longer than the rising side." }) },
         { h: "(b) Accelerate $t$, cruise $700 - 5t$, decelerate $4t$", m: "$\\tfrac12\\big(700 + (700 - 5t)\\big) \\times 25 = 15\\,000$", mk: "M1 A1", n: "Convert 15 km to 15 000 m. Or triangle + rectangle + triangle: $\\frac12 \\cdot t \\cdot 25 + 25(700 - 5t) + \\frac12 \\cdot 4t \\cdot 25$." },
         { m: "$1400 - 5t = 1200 \\Rightarrow t = 40$ s", mk: "A1*" },
         { h: "(c)", m: "$\\dfrac{25}{40} = 0.625$ m s$^{-2}$", mk: "B1" },
@@ -612,7 +612,7 @@ C["maths:M7.2"] = {
       q: "At $t = 0$ a parachutist falls vertically from rest from a helicopter hovering 550 m above horizontal ground. She falls freely under gravity ($g = 10$ m s$^{-2}$) for 3 s, until her parachute opens. She then decelerates at 12 m s$^{-2}$ for 2 s, reaching a constant speed with which she reaches the ground. The total time is $T$ s. **(a)** Find her speed when the parachute opens. **(b)** Sketch a speed-time graph for $0 \\le t \\le T$. **(c)** Find $T$ to the nearest whole number.",
       steps: [
         { h: "(a)", m: "$v = 0 + 10 \\times 3 = 30$ m s$^{-1}$", mk: "B1" },
-        { h: "(b)", m: "From the origin up to (3, 30), straight down to (5, 6), then horizontal at 6 until $T$.", mk: "B1 B1ft", n: "Speed after braking: $30 - 12 \\times 2 = 6$. Mark 3, 5 and $T$; 3 must be the peak." },
+        { h: "(b)", m: "From the origin up to (3, 30), straight down to (5, 6), then horizontal at 6 until $T$.", mk: "B1 B1ft", fig: vtFig([[0, 0], [3, 30], [5, 6], [28, 6]], { xt: [3, 5], yt: [6, 30], yl: "speed (m s⁻¹)", x: [0, 31], cap: "Up to 30 at $t = 3$, down to 6 at $t = 5$, then level until $T$ (time axis cut short)." }), n: "Speed after braking: $30 - 12 \\times 2 = 6$. Mark 3, 5 and $T$; 3 must be the peak." },
         { h: "(c) Total area = 550", m: "$\\tfrac12 \\times 3 \\times 30 + \\tfrac12(30 + 6) \\times 2 + 6(T - 5) = 550$", mk: "M1 A2ft", n: "All three sections, each with the right shape — triangle, trapezium, rectangle." },
         { m: "$45 + 36 + 6T - 30 = 550 \\Rightarrow 6T = 499$", mk: "M1" },
         { m: "$T = 83.2 \\approx 83$", mk: "A1" }
