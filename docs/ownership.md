@@ -12,6 +12,7 @@ Which file owns which contract. Moved out of `CLAUDE.md` on 17 November
 | Hash URL/history | `js/core/router.js` |
 | Cross-domain search | `js/core/search.js` (the core domains and `run`) and `js/core/searchmore.js` (the lazy `search-more` bundle: Pages, Exams, Code projects, Creatives, the Wall, ranking and notes); presentation in `searchui.js`/`mobile-shell.js` |
 | Study content and engines | `content.js`, `hub.js` (the shared derivations, the spine, the spec renderers; `KOS.hub`) and its pages `home.js`, `subject.js`, `topic.js`, `dataview.js` (Backup & Restore) and `searchui.js` (split W8, AP-09), `js/engines/` |
+| Figures (invariants 89b, 89c) | `js/core/figures.js` (`KOS.figures`: curves, regions, geometry, at boot), `js/core/figdiagram.js` (the diagram kinds, auto-size and `toPNG`, in the ink-ui bundle; the whole figure language is listed at its top), `js/core/fillins.js` (parts to fill in); `tools/fill_check.mjs`, `tools/fig_lint.mjs`, `tools/fig_shot.mjs`; smoke153, smoke208 |
 | Specification tree queries and stored topic links (`refs`) | `js/core/spec.js` (`KOS.spec`) |
 | The topic picker (every form that names topics) | `js/core/topicpicker.js` (`KOS.topicPicker`) |
 | Exams & Papers record and its normaliser (the attempt, decision B) | `js/core/tracker.js` (`KOS.tracker`); page `js/modules/tracker.js` (Practice, `KOS.trackerLog`) |
