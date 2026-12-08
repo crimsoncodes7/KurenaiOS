@@ -129,12 +129,14 @@ X("compsci:4.4.2.1", {
         { q: "Draw a state transition diagram for the machine, labelling each transition with its event. Pressing Vend when less than 40p has been inserted has no effect.", marks: 5, ms: ["Four states with Idle as the start state (1)", "Idle –insert 20p→ 20p inserted; 20p inserted –insert 20p→ 40p inserted (1)", "40p inserted –press Vend→ Dispensing; Dispensing –item taken→ Idle (1)", "press Cancel from 20p inserted and from 40p inserted → Idle (1)", "press Vend in Idle and 20p inserted loops back to the same state / no other transitions (1)", "Max 4 if any errors"] },
         { q: "Explain why a finite state machine is a suitable model for this system.", marks: 1, ms: ["The machine has a small, fixed number of conditions it can be in and moves between them only in response to defined events (1)"] }
       ] },
-    { level: "AS", src: "AQA 2016 · P1 Q02", ctx: "An FSM has states S0 (start), S1 and S2 (accepting). Transitions: S0 on `a` → S0; S0 on `b` → S1; S1 on `b` → S1; S1 on `c` → S2; S2 on `c` → S2. Any undefined input causes rejection.",
+    { level: "AS", src: "AQA 2016 · P1 Q02", ctx: "The FSM in the figure has start state S0 and accepting states S1 and S2. Any undefined input causes rejection.",
+      fig: {"w":400,"h":150,"items":[{"node":"S0","at":[60,90],"shape":"circle","r":20,"start":true},{"node":"S1","at":[200,90],"shape":"double","r":20},{"node":"S2","at":[340,90],"shape":"double","r":20},{"edge":["S0","S0"],"label":"a","dir":true,"loop":"n"},{"edge":["S0","S1"],"label":"b","dir":true},{"edge":["S1","S1"],"label":"b","dir":true,"loop":"n"},{"edge":["S1","S2"],"label":"c","dir":true},{"edge":["S2","S2"],"label":"c","dir":true,"loop":"n"}]},
       parts: [
         { q: "State whether each string is accepted: (i) `aabbc` (ii) `abcb` (iii) `bcc` (iv) `aa`.", marks: 2, ms: ["(i) accepted, (ii) rejected (1)", "(iii) accepted, (iv) rejected — ends in S0, not accepting (1)"] },
         { q: "Describe the language accepted by the FSM.", marks: 3, ms: ["Strings that start with zero or more `a`s (1)", "followed by one or more `b`s (1)", "followed by one or more `c`s (1)"] }
       ] },
-    { src: "AQA 2021 · P1 Q06.1", ctx: "An FSM has states S0 (start) and S1, both accepting. From S0, input `a` goes to S1; from S1, input `b` goes to S0. No other transitions exist.",
+    { src: "AQA 2021 · P1 Q06.1", ctx: "The FSM in the figure has start state S0 and S1, both accepting. No other transitions exist.",
+      fig: {"w":300,"h":140,"items":[{"node":"S0","at":[70,60],"shape":"double","r":20,"start":true},{"node":"S1","at":[240,60],"shape":"double","r":20},{"edge":["S0","S1"],"label":"a","dir":true,"bend":-30},{"edge":["S1","S0"],"label":"b","dir":true,"bend":-30}]},
       parts: [
         { q: "Complete the state transition table for the machine.", marks: 2, ms: ["Row: current S0, input a, new S1 (1)", "Row: current S1, input b, new S0 (accept rows showing undefined inputs as reject) (1)"] },
         { q: "State two strings of length 3 or more that the machine accepts.", marks: 1, ms: ["e.g. `aba`, `abab`, `ababa` (any two) (1)"] }

@@ -146,12 +146,14 @@ C["compsci:4.4.2.1"] = {
     { page: "In exam questions" },
     { worked: { tag: "exam", title: "Accepted or not?", src: "AS June 2016 · P1 Q02.1 · 2 marks",
       q: "An FSM with alphabet 0, 1 and x accepts 0x and 1x. From start state S1: 1 loops back to S1, 0 goes to S2, x goes to the accepting state S3; from S2, x goes to S3 and 0 or 1 to S4; from S3 any symbol goes to S4; S4 loops on every symbol. Indicate whether each is accepted: 111011x, 1110x, 111001x.",
+      fig: Object.assign({}, FIG_AS16.fig, { cap: "An FSM with alphabet 0, 1 and x. A double ring marks the accepting state; S4 is a dead state." }),
       steps: [
         { m: "111011x: NO — the 0 goes to S2, then 1 sends it to S4;", mk: "1" },
         { m: "1110x: YES; 111001x: NO (a second 0 from S2 goes to S4);", mk: "1", n: "1 mark for one row correct, 2 for all rows. Checked in C#." }
       ], result: "NO · YES · NO" , "try": [{"notesOnly":true,"grid":{"cols":["String","Accepted?"],"rows":[["x","YES"],["0x","YES"],["11x0","NO"],["100x","NO"],["1111x","YES"],["01x","NO"]],"given":[[0,0],[1,0],[2,0],[3,0],[4,0],[5,0]],"cap":"Six more strings for the same machine: YES or NO."}}]} },
     { worked: { tag: "exam", title: "Describe the language", src: "AS June 2016 · P1 Q02.2 · 3 marks",
       q: "In words, describe the language (set of strings) that is accepted by the FSM above.",
+      fig: Object.assign({}, FIG_AS16.fig, { cap: "The FSM from the question: a double ring marks the accepting state." }),
       steps: [
         { m: "Strings that start with zero or more 1s;", mk: "1", n: "A. any number of 1s (BOD)." },
         { m: "which may or may not be followed by a 0 // at most one 0;", mk: "1" },
@@ -159,6 +161,7 @@ C["compsci:4.4.2.1"] = {
       ], result: "1*, optional 0, then x" } },
     { worked: { tag: "exam", title: "Label the parking meter", src: "AS June 2022 · P1 Q02 · 6 marks",
       q: "A parking meter starts in Idle Mode. Pressing + goes to Select Hours Mode (1 hour, £1.00); each further + adds an hour; Accept goes to Payment Due Mode; Cancel cancels the operation. In Payment Due Mode each coin except the last is deducted from the amount owed; the final coin goes to Paid Mode; inserting a payment card goes to a mode for entering the PIN, from which a correct PIN goes to Paid Mode and an incorrect one to Idle Mode. Using the diagram (states W–Z, events A–I), state which label(s) represent: Card Payment Mode, Enter correct PIN, Enter incorrect PIN, Insert a coin (except final), Insert final coin, Insert payment card, Paid Mode, Payment Due Mode, Press Accept, Press Cancel, Press +, Select Hours Mode.",
+      fig: Object.assign({}, FIG_AS22.fig, { cap: "The parking meter's state diagram: W, X, Y, Z are states; A–I are events." }),
       steps: [
         { m: "Card Payment Mode X; Select Hours Mode W;", mk: "1" },
         { m: "Enter correct PIN F; Enter incorrect PIN D;", mk: "1" },
@@ -169,6 +172,7 @@ C["compsci:4.4.2.1"] = {
       ], result: "W X Y Z = Select · Card · Paid · Due" } },
     { worked: { tag: "exam", title: "Label the security system", src: "AS June 2023 · P1 Q01 · 6 marks",
       q: "A security system starts off; switching it on goes to sensing mode; it can be switched off at any time by entering the correct code; movement detected in sensing mode goes to alert mode; after 10 seconds in alert mode it enters alarm-bell-ringing mode; an incorrect code, once on, leaves it in its current mode. Using the diagram (states X–Z, events A–I), state the label(s) for: Alarm bell ringing mode, Alert mode, Detect movement, Enter correct code, Enter incorrect code, Sensing mode, Switch on, 10 second delay elapsed.",
+      fig: Object.assign({}, FIG_AS23.fig, { cap: "The security system's state diagram: X, Y, Z are states; A–I are events." }),
       steps: [
         { m: "Alarm bell ringing mode Y; Alert mode Z;", mk: "1" },
         { m: "Sensing mode X; Switch on A;", mk: "1" },
@@ -178,7 +182,8 @@ C["compsci:4.4.2.1"] = {
         { m: "…the remaining pair correct;", mk: "1", n: "1 mark per two correct labels; R. any label used more than once; R. more than three labels for either code event. Max 5 if any errors." }
       ], result: "X sensing · Z alert · Y alarm" } },
     { worked: { tag: "exam", title: "Transition table rows for S2", src: "A-level June 2021 · P1 Q06.1 · 2 marks",
-      q: "An FSM (redrawn above from the mark scheme) has start state S0, accepting states S1 and S2 and transitions S0 —a→ S1, S0 —b→ S2, S1 —b→ S3, S3 —a→ S1, S2 —a→ S5, S5 —b→ S2, S2 —b→ S4 (a trap state). An FSM can also be represented as a state transition table. Complete the rows of the table (current state, input, new state) that involve state S2.",
+      q: "An FSM (shown in the figure) has start state S0, accepting states S1 and S2 and transitions S0 —a→ S1, S0 —b→ S2, S1 —b→ S3, S3 —a→ S1, S2 —a→ S5, S5 —b→ S2, S2 —b→ S4 (a trap state). An FSM can also be represented as a state transition table. Complete the rows of the table (current state, input, new state) that involve state S2.",
+      fig: Object.assign({}, FIG_AL21.fig, { cap: "The FSM from the question, redrawn from its mark scheme." }),
       steps: [
         { m: "Rows with current state S2: (S2, a, S5) and (S2, b, S4);", mk: "1" },
         { m: "Rows with new state S2: (S0, b, S2) and (S5, b, S2);", mk: "1", n: "I. order of rows." }
@@ -211,7 +216,7 @@ C["compsci:4.4.2.1"] = {
   ],
   quiz: [
     { q: "An FSM accepts a string if", opts: ["it ends in an accepting state", "it passes through an accepting state", "it never reaches a trap state", "it reads every symbol"], ans: 0, why: "An FSM accepts a string only if it is in an accepting state when the input has all been read." },
-    { q: "1110x on AS 2016's FSM is", opts: ["accepted", "rejected", "undefined", "outputs 1"], ans: 0, why: "1s, one 0, then x." },
+    { q: "1110x on AS 2016's FSM is", fig: Object.assign({}, FIG_AS16.fig, { cap: "AS 2016's FSM: a double ring marks the accepting state." }), opts: ["accepted", "rejected", "undefined", "outputs 1"], ans: 0, why: "1s, one 0, then x." },
     { q: "A Mealy machine's transitions are labelled", opts: ["input / output", "state / output", "input only", "output only"], ans: 0, why: "A Mealy machine produces output on its transitions, so each is labelled input / output." },
     { q: "\"An incorrect code leaves it in its current mode\" is drawn as", opts: ["a self-loop on each mode", "one arrow from each mode to Off", "an accepting state for each mode", "a new error state for wrong codes"], ans: 0, why: "Staying in the same mode is a transition from a state back to itself, a self-loop." }
   ],
@@ -633,7 +638,7 @@ C["compsci:4.4.3.1"] = {
     { worked: { tag: "exam", title: "BNF for a natural number", src: "A-level June 2017 · P1 Q01.2 · 2 marks",
       q: "In BNF a digit is defined as:\n\n```BNF\n<digit> ::= 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9\n```\n\nWrite a BNF production rule to define a natural number (one or more digits, drawn as a loop in the syntax diagram).",
       steps: [
-        { m: "Non-recursive case: <natural> ::= <digit> …", mk: "1" },
+        { m: "Non-recursive case: <natural> ::= <digit> …", mk: "1", fig: {"w":300,"h":120,"items":[{"line":[[10,50],[95,50]],"arrow":true},{"node":"D","at":[140,50],"shape":"box","w":90,"h":30,"t":"<digit>"},{"line":[[185,50],[290,50]],"arrow":true},{"poly":[[225,50],[225,95],[65,95]],"close":false,"c":"text2","w":1.6},{"line":[[65,95],[65,54]],"arrow":true},{"text":[145,108],"t":"loop back: one or more digits","size":11,"c":"muted","pos":"c"}]} },
         { m: "… | <digit><natural> — the recursive case;", mk: "1", n: "A. the cases swapped, or other names for <natural>. Max 1 if any errors, e.g. a missing |." }
       ], result: "<natural> ::= <digit> | <digit><natural>" } },
     { worked: { tag: "exam", title: "One rule for <sentence>", src: "A-level June 2020 · P1 Q02.2 · 1 mark",
