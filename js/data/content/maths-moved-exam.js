@@ -400,7 +400,8 @@
         qk: "c16",
         moved: "maths:M9.1:16",
         q: "A uniform rod $AB$ of length $4\\text{ m}$ and mass $10\\text{ kg}$ is smoothly hinged at $A$ and rests at an angle of $30^\\circ$ above the horizontal. A particle of mass $5\\text{ kg}$ is attached to the rod at a distance of $3\\text{ m}$ from $A$. The rod is held in equilibrium by a light inextensible string attached to $B$ and perpendicular to the rod. Taking $g = 9.8\\text{ m s}^{-2}$, find the tension $T$ in the string.",
-        marks: 4,
+        fig: {"w": 320, "h": 300, "items": [{"line": [[80, 30], [80, 280]], "c": "text2", "w": 4}, {"line": [[80, 270], [175.3, 215.0]], "c": "accent", "w": 4}, {"line": [[175.3, 215.0], [80, 50]], "c": "accent3", "w": 1.6}, {"circle": [151.4, 228.8, 5], "fill": "accent2", "c": "accent2", "w": 1}, {"text": [129.4, 212.8], "t": "5 kg", "size": 11.5, "c": "accent2", "b": true}, {"text": [68, 276], "t": "A", "size": 12.5, "c": "text", "b": true}, {"text": [187.3, 215.0], "t": "B", "size": 12.5, "c": "text", "b": true}, {"arc": [80, 270, 40, 0, 30], "label": "30°", "c": "accent3"}, {"text": [155.4, 246.8], "t": "C", "size": 12.5, "c": "text", "b": true}], "cap": "The light string is attached at $B$ perpendicular to the rod and fixed to the wall."},
+      marks: 4,
         ms: [
           "M1: takes moments about $A$ (clockwise = anticlockwise)",
           "A1: clockwise moments: $10g(2\\cos 30^\\circ) + 5g(3\\cos 30^\\circ)$",
