@@ -198,11 +198,11 @@
         traps: [],
         variations: [
           { v: "A", t: "Draw from an expression", m: 3, try: [{"gates":{"inputs":["A","B","C"],"gates":[{"id":"O","type":"OR","in":["A","B"]},{"id":"N","type":"NOT","in":["C"]},{"id":"Q","type":"AND","in":["O","N"]}],"out":"Q","pick":"Q","cap":"Q = (A + B)·C̄, drawn. Choose the last gate, then check it against every row."}}], q: "Draw a logic circuit for $Q = (A + B)\\cdot\\overline{C}$.",
-            steps: [["An OR gate with inputs A and B.", "MP1", ""], ["A NOT gate on C.", "MP2", ""], ["An AND gate taking the OR output and NOT C, giving Q.", "MP3", ""]] },
+            steps: [["An OR gate with inputs A and B.", "MP1", ""], ["A NOT gate on C.", "MP2", ""], ["An AND gate taking the OR output and NOT C, giving Q.", "MP3", "", {"items":[{"circuit":{"inputs":["A","B","C"],"gates":[{"id":"O","type":"OR","in":["A","B"]},{"id":"N","type":"NOT","in":["C"]},{"id":"Q","type":"AND","in":["O","N"]}],"outs":{"Q":"Q"}},"at":[10,10],"named":true}]}]] },
           { v: "B", t: "Draw from a description", m: 3, try: [{"gates":{"inputs":["H","D","W"],"gates":[{"id":"T","type":"AND","in":["H","D"]},{"id":"F","type":"OR","in":["T","W"]}],"out":"F","fill":true,"outName":"F","cap":"F = H·D + W. When does the fan run? Fill F for every row."}}], q: "A greenhouse fan F turns on when it is hot (H) and the door is closed (D), or when the humidity is high (W). Draw a circuit.",
-            steps: [["$F = H\\cdot D + W$.", "MP1", "The expression"], ["An AND gate for H and D.", "MP2", ""], ["An OR gate taking the AND output and W, giving F.", "MP3", ""]] },
+            steps: [["$F = H\\cdot D + W$.", "MP1", "The expression"], ["An AND gate for H and D.", "MP2", ""], ["An OR gate taking the AND output and W, giving F.", "MP3", "", {"items":[{"circuit":{"inputs":["H","D","W"],"gates":[{"id":"T","type":"AND","in":["H","D"]},{"id":"F","type":"OR","in":["T","W"]}],"outs":{"F":"F"}},"at":[10,10],"named":true}]}]] },
           { v: "C", t: "Two gates from a truth table", m: 3, try: [{"gates":{"inputs":["A","B"],"gates":[{"id":"S","type":"XOR","in":["A","B"]}],"out":"S","pick":"S","outName":"S","cap":"The sum output S: 0, 1, 1, 0. Choose its gate."}}], q: "Outputs S and C of a circuit are: inputs 00 → S0 C0, 01 → S1 C0, 10 → S1 C0, 11 → S0 C1. Draw the circuit.",
-            steps: [["S matches XOR.", "MP1", ""], ["C matches AND.", "MP2", ""], ["Both gates take A and B as inputs (a half adder).", "MP3", ""]] }
+            steps: [["S matches XOR.", "MP1", ""], ["C matches AND.", "MP2", ""], ["Both gates take A and B as inputs (a half adder).", "MP3", "", {"items":[{"circuit":{"inputs":["A","B"],"gates":[{"id":"GS","type":"XOR","in":["A","B"]},{"id":"GC","type":"AND","in":["A","B"]}],"outs":{"S":"GS","C":"GC"}},"at":[10,10],"named":true}]}]] }
         ] },
       { id: "cs.circuit-purpose",
         rules: ["Work out the truth table first, then recognise it: a half adder (S = XOR, C = AND), a full adder, a decoder (one output on per input pattern).",
@@ -233,10 +233,10 @@
     practice: [
       [1, 1, "Give the output of a NAND gate when both inputs are 1.", ["0 (1)"], { arch: "cs.truth-tables" }],
       [1, 1, "State when the output of an XOR gate is 1.", ["When the inputs are different (1)"], { arch: "cs.truth-tables" }],
-      [2, 3, "Draw a circuit for $Q = \\overline{A\\cdot B} + C$.", ["AND of A and B (1)", "NOT of its output / a NAND (1)", "OR with C (1)"], { arch: "cs.draw-circuit" }],
+      [2, 3, "Draw a circuit for $Q = \\overline{A\\cdot B} + C$.", ["AND of A and B (1)", "NOT of its output / a NAND (1)", "OR with C (1)"], { arch: "cs.draw-circuit", msFig: {"items":[{"circuit":{"inputs":["A","B","C"],"gates":[{"id":"G1","type":"AND","in":["A","B"]},{"id":"G2","type":"NOT","in":["G1"]},{"id":"Q","type":"OR","in":["G2","C"]}],"outs":{"Q":"Q"}},"at":[10,10],"named":true}]} }],
       [2, 2, "Explain what happens to Q in a D-type flip-flop when D changes while the clock stays low.", ["Nothing / Q keeps its value (1)", "It only updates on a rising edge (1)"], { arch: "cs.flip-flop" }],
       [3, 2, "Explain how full adders are combined to add two 4-bit numbers.", ["Four full adders, one per bit (1)", "The carry out of each feeds the carry in of the next (1)"], { arch: "cs.circuit-purpose" }],
-      [3, 3, "An alarm sounds (S) if a sensor (P) is triggered while the system is armed (R), unless the override (O) is on. Write the expression and draw the circuit.", ["$S = P\\cdot R\\cdot\\overline{O}$ (1)", "NOT gate on O (1)", "Three-input AND (or two ANDs) of P, R and NOT O (1)"], { arch: "cs.draw-circuit" }]
+      [3, 3, "An alarm sounds (S) if a sensor (P) is triggered while the system is armed (R), unless the override (O) is on. Write the expression and draw the circuit.", ["$S = P\\cdot R\\cdot\\overline{O}$ (1)", "NOT gate on O (1)", "Three-input AND (or two ANDs) of P, R and NOT O (1)"], { arch: "cs.draw-circuit", msFig: {"items":[{"circuit":{"inputs":["P","R","O"],"gates":[{"id":"N","type":"NOT","in":["O"]},{"id":"G1","type":"AND","in":["P","R"]},{"id":"S","type":"AND","in":["G1","N"]}],"outs":{"S":"S"}},"at":[10,10],"named":true}]} }]
     ]
   };
 
