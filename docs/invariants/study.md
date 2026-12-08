@@ -107,7 +107,10 @@ Read this file before editing or testing anything in its domain.
     ink pad's "Draw on the figure" places the shown figures on the page
     to write over. Diagrams use the declarative kinds in `KOS.figures`
     (`circuit`, `tree`, `node`/`edge` for graphs, FSMs, class and E-R
-    diagrams, `bars`, `boxplot`), never an image of text. A deliberate
+    diagrams, `bars`, `boxplot`), never an image of text; they are drawn
+    by `js/core/figdiagram.js` (the whole figure language is listed at its
+    top), which rides the ink-ui bundle, so a diagram drawn before it is
+    in misses and is drawn again (invariant 168). A deliberate
     exception carries `figOk: "why"`. `node tools/fig_lint.mjs` finds no
     problem and `tools/fill_check.mjs` renders every `fig` and `msFig`;
     smoke208.

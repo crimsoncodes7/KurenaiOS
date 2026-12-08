@@ -5,6 +5,8 @@
      A · the diagram kinds draw: circuit, tree, node/edge (FSM, class, E-R),
          bars, boxplot; a list renders every figure; a tree never leaves
          the page; no NaN or undefined in what they draw.
+     A2 · a lazy boot: the diagrams ride ink-ui; a circuit drawn before it
+         is in waits (a miss), and draws once it arrives.
      B · examFromWorked lifts a worked step's figure into the derived
          item's msFig, and keeps the question's own figure as fig.
      C · mountExam: a part's figure shows with the part, the scheme's
@@ -65,6 +67,17 @@ step("A · the diagram kinds draw", () => {
   eq(F.list(CURVE).length, 1, "list takes one figure");
   eq(F.list(null).length, 0, "and nothing");
   assert(typeof F.toPNG === "function", "toPNG exists for the ink pad");
+});
+
+step("A2 · before ink-ui is in, a diagram misses and is drawn when it arrives (invariant 168)", async () => {
+  const lz = await boot({ lazy: true, clock: "2026-12-08T10:00:00" });
+  const F = lz.KOS.figures;
+  assert(!F.toPNG, "figdiagram.js is not at boot");
+  assert(/<svg/.test(F.render(CURVE)), "a curve still draws at boot");
+  const wait = F.render(CIRCUIT);
+  assert(/data-ui="figures\.wait"/.test(wait) && !/<svg/.test(wait), "a circuit waits");
+  await lz.KOS.lazy.need(["ink-ui"]);
+  assert(/<svg/.test(F.render(CIRCUIT)) && typeof F.toPNG === "function", "and draws once ink-ui is in");
 });
 
 step("B · examFromWorked: step figures become msFig", () => {
