@@ -848,6 +848,7 @@ C["maths:2.6"] = {
     ], cap: "A repeated factor makes the curve **touch** the axis; a quadratic factor with negative discriminant contributes **no** crossing. Counting roots is counting crossings and touches." } },
     { worked: { tag: "exam", title: "Factorise fully; a repeated factor; deduce inequalities from the sketch", src: "AS June 2018 · P1 Q9 · 9 marks",
       q: "$g(x) = 4x^3 - 12x^2 - 15x + 50$. **(a)** Use the factor theorem to show that $(x + 2)$ is a factor of $g(x)$. **(b)** Hence show that $g(x)$ can be written as $(x + 2)(ax + b)^2$, where $a$ and $b$ are integers. Figure 2 shows a sketch of $y = g(x)$. **(c)** Use your answer to part (b), and the sketch, to deduce the values of $x$ for which **(i)** $g(x) \\le 0$; **(ii)** $g(2x) = 0$.",
+      fig: {"x": [-3, 4], "y": [-60, 80], "axes": {}, "items": [{"fn": "4*x^3-12*x^2-15*x+50", "from": -2.5, "to": 3.9, "label": "y = g(x)", "at": 3.6, "pos": "w"}, {"pt": [0, 50], "label": "50", "pos": "ne"}], "cap": "Figure 2: a sketch of $y = g(x)$."},
       steps: [
         { h: "(a)", m: "$g(-2) = -32 - 48 + 30 + 50 = 0$, so $(x + 2)$ is a factor.", mk: "M1 A1", n: "The A1 is for the zero **and** the conclusion in words." },
         { h: "(b) Divide", m: "$g(x) = (x + 2)(4x^2 - 20x + 25)$", mk: "M1 A1", n: "$4x^2$ and $25$ forced; middle: $8x^2 + px^2 = -12x^2 \\Rightarrow p = -20$; check $x$: $2(-20) + 25 = -15$ ✓" },
