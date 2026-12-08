@@ -344,8 +344,8 @@
       {
         qk: "c11",
         moved: "maths:9.5:11",
-        ctx: "The width $w$ metres of a lake is measured at $10\\text{ m}$ intervals from one end ($x = 0$) to the other ($x = 50$):\n\n| $x$ (m) | $0$ | $10$ | $20$ | $30$ | $40$ | $50$ |\n| --- | --- | --- | --- | --- | --- | --- |\n| $w$ (m) | $0$ | $12$ | $18$ | $21$ | $15$ | $0$ |",
-        q: "Use the trapezium rule with all the values in the table to estimate the surface area of the lake.",
+        ctx: "The width $w$ metres of a lake is measured at $10\\text{ m}$ intervals from one end ($x = 0$) to the other ($x = 50$).",
+        q: "| $x$ (m) | $0$ | $10$ | $20$ | $30$ | $40$ | $50$ |\n| --- | --- | --- | --- | --- | --- | --- |\n| $w$ (m) | $0$ | $12$ | $18$ | $21$ | $15$ | $0$ |\n\nUse the trapezium rule with all the values in the table to estimate the surface area of the lake.",
         marks: 3,
         ms: [
           "B1: strip width $h = 10$",
