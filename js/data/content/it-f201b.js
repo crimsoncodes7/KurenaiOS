@@ -216,7 +216,7 @@ C["it:F201.2.1"] = {
         "Needs **specialist skills and tools**, so it is harder to use."
       ]
     ] } },
-    { worked: { tag: "example", title: "Why does the festival buy weather data?", q: "Skyline Festivals buys detailed weather data for each site in the week before an event. Give two ways it could use the data.",
+    { worked: { tag: "example", title: "Why does the festival buy weather data?", q: "Skyline Festivals buys detailed weather data for each site in the week before an event. An extract of the data it receives:\n\n| Site | Day | Forecast wind (mph) | Rain chance | Temperature (°C) |\n|---|---|---|---|---|\n| Hillside | Fri | 12 | 10% | 27 |\n| Hillside | Sat | 38 | 70% | 16 |\n| Riverside | Fri | 8 | 20% | 31 |\n| Riverside | Sat | 15 | 60% | 19 |\n\nGive two ways it could use the data.",
       steps: [
         { m: "**Safety:** a forecast of high wind or storms can trigger a plan to secure stages or delay opening.", mk: "✓" },
         { m: "**Staffing and stock:** a heatwave forecast means more water points, more first-aid staff and more cold drinks at the bars; heavy rain means more trackway and fewer outdoor sales.", mk: "✓", n: "Each use names the data (identify) and what the festival does with it (apply) — the shape of a 2-mark Explain." }

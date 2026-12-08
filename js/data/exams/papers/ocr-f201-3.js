@@ -148,7 +148,7 @@
             ms: ["Max 1 from:", "To understand shoppers' buying behaviour (1)", "To personalise offers / recommendations (1)",
               "To plan stock so products are on the shelves when needed (1)", "To set prices (1)", "To reduce waste (1)"] },
           { label: "(b)", command: "Explain", ref: "F201.5.1", marks: 2,
-            q: "Explain how Freshway could use the data from its fridge and freezer sensors to improve energy efficiency.",
+            q: "An extract of the data from Freshway's fridge and freezer sensors:\n\n| Unit | Target (°C) | Reading (°C) | Door open (min) | Power used (kW) |\n|---|---|---|---|---|\n| Fridge 1 | 4 | 3 | 0 | 1.2 |\n| Fridge 2 | 4 | 9 | 35 | 2.6 |\n| Freezer 1 | -18 | -26 | 2 | 3.1 |\n| Freezer 2 | -18 | -12 | 0 | 2.4 |\n\nExplain how Freshway could use the data from its fridge and freezer sensors to improve energy efficiency.",
             ms: ["The readings show units running colder than needed, failing, or with doors left open (1)",
               "so settings can be changed or faults fixed, and the units use less electricity (1)"] },
           { label: "(c)", command: "Explain", ref: "F201.2.6", marks: 2,

@@ -109,8 +109,8 @@ C["compsci:4.5.2.1"] = {
     ] },
     { table: { head: ["193 DIV 16", "remainder (MOD 16)", "digit"], rows: [["193 ÷ 16 = 12", "1", "1 (rightmost)"], ["12 ÷ 16 = 0", "12", "C"]] } },
     { callout: { t: "info", h: "Key idea", body: "So 193₁₀ = **C1₁₆**. (Or subtract place values: 193 = 128 + 64 + 1 = 1100 0001₂ = C1₁₆.)" } },
-    { worked: { tag: "exam", title: "Binary → hexadecimal", src: "AS June 2016 · P2 Q02.1 · 1 mark",
-      q: "Figure 1 contains the bit pattern 0 0 1 1 1 0 0 1. What is the hexadecimal equivalent of the bit pattern?",
+    { worked: { tag: "exam", title: "Binary → hexadecimal", src: "AS June 2016 · P2 Q02.1 · 1 mark", fig: bitsFig("00111001".split("")),
+      q: "The figure shows a bit pattern. What is the hexadecimal equivalent of the bit pattern?",
       steps: [{ h: "Nibbles", m: "0011 | 1001 → 3 | 9", fig: bitsFig("00111001".split(""), [8, 4, 2, 1, 8, 4, 2, 1], { groups: [[0, 3, "0011 → 3"], [4, 7, "1001 → 9"]] }) }, { m: "**39**", mk: "1 mark", n: "A. #39." }], result: "39₁₆", try: [{ notesOnly: true, grid: { cols: ["Binary", "Hexadecimal"], rows: [["01011110", "5E"], ["11000011", "C3"], ["10101111", "AF"], ["00010100", "14"]], given: [[0, 0], [1, 0], [2, 0], [3, 0]], cap: "**Your turn.** Nibble by nibble: write each in hexadecimal." } }] } },
     { worked: { tag: "exam", title: "Another conversion to hexadecimal", src: "AS June 2024 · P2 Q02.1 · 1 mark",
       q: "Convert the bit pattern 10001010 to hexadecimal.",
@@ -137,7 +137,7 @@ C["compsci:4.5.2.1"] = {
       q: "Shade one lozenge to indicate which of these unsigned numbers has the largest value: binary 101101001; hexadecimal 30A; decimal 396.",
       steps: [
         { h: "Put all three in decimal", m: "101101001₂ = 256 + 64 + 32 + 8 + 1 = 361; $\\;$ 30A₁₆ = 3×256 + 0×16 + 10 = 778; $\\;$ 396" },
-        { m: "**30A (hexadecimal)**", mk: "1 mark" }
+        { m: "**30A (hexadecimal)**\n\n| binary 101101001 | hexadecimal 30A | decimal 396 |\n|---|---|---|\n| ○ | ● | ○ |", mk: "1 mark" }
       ], result: "30A₁₆" } },
     { worked: { tag: "exam", title: "Convert, add in binary, convert back", src: "AS June 2018 · P2 Q02.2 · 2 marks",
       q: "Convert the hexadecimal numbers 27 and C9 into binary. Then, in binary, add them together to work out the total. Finally, convert the total back into hexadecimal. You must show your working.",
@@ -171,7 +171,7 @@ C["compsci:4.5.2.1"] = {
     { code: { lang: "text", src: "FOR Count ← 1 TO 2\n  INPUT HexString\n  Number ← 0\n  FOR EACH HexDigit IN HexString     // left to right\n    Value ← ToDecimal(HexDigit)        // A→10 … F→15, '0'–'9' → ASCII − 48, else −1\n    Number ← Number * 16 + Value\n  ENDFOR\n  OUTPUT Number\nENDFOR", cap: "AS June 2017 Paper 1, Figures 3–4 (ToDecimal shown as a comment)." } },
     { callout: { t: "info", h: "Key idea", body: "The key line is **Number ← Number × 16 + Value** (Horner's method): each new digit shifts the running total one hexadecimal column left, then adds the digit. Left to right, it rebuilds the place values without powers." } },
     { worked: { tag: "exam", title: "Hand-trace the hex → decimal algorithm", src: "AS June 2017 · P1 Q02.1 · 5 marks",
-      q: "Complete a trace table (Count, HexString, Number, HexDigit, Value, Output) by hand-tracing the algorithm above with the input strings \"A2\" and \"1G\".",
+      q: "This algorithm converts a hexadecimal string to a decimal number. `ToDecimal` returns the value of a hex digit, or −1 for a character that is not one.\n\n```pseudo\nFOR Count ← 1 TO 2\n  INPUT HexString\n  Number ← 0\n  FOR EACH HexDigit IN HexString\n    Value ← ToDecimal(HexDigit)\n    Number ← Number * 16 + Value\n  ENDFOR\n  OUTPUT Number\nENDFOR\n```\n\nComplete a trace table (Count, HexString, Number, HexDigit, Value, Output) by hand-tracing the algorithm with the input strings \"A2\" and \"1G\".",
       steps: [
         { m: "Count 1, HexString \"A2\": Number 0 → HexDigit \"A\", Value 10, Number 0×16+10 = 10 → HexDigit \"2\", Value 2, Number 10×16+2 = 162 → Output **162**" },
         { m: "Count 2, HexString \"1G\": Number 0 → HexDigit \"1\", Value 1, Number 1 → HexDigit \"G\", Value **−1** (not a hex digit), Number 1×16 − 1 = 15 → Output **15**" },

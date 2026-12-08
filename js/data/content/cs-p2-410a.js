@@ -187,7 +187,7 @@ C["compsci:4.10.1"] = {
       ], result: "Four entities; Loan links Member and Copy" } },
 
     { page: "In exam questions" },
-    { worked: { tag: "exam", title: "Garage: three relationships", src: "A-level June 2017 · P2 Q10.3 · 2 marks",
+    { worked: { tag: "exam", title: "Garage: three relationships", src: "A-level June 2017 · P2 Q10.3 · 2 marks", fig: er([{ id: "Job", x: 20, y: 20 }, { id: "Car", x: 330, y: 20 }, { id: "Part", x: 20, y: 110 }, { id: "PartUsedForJob", x: 330, y: 110, w: 150 }], [], null, { w: 500, h: 160 }),
       q: "A garage database uses Job(JobID, CarRegNo, JobDate, InGarage, JobDuration), Car(CarRegNo, Make, Model, OwnerName, OwnerEmail, OwnerTelNo), Part(PartID, Description, Price, QuantityInStock) and PartUsedForJob(JobID, PartID, QuantityUsed). On an ER diagram of the four entities, show the degree of any three relationships that exist between them.",
       steps: [
         { m: "Car one-to-many Job (Job holds CarRegNo);" },
@@ -197,7 +197,7 @@ C["compsci:4.10.1"] = {
             [["Car", "Job", "1", "M"], ["Job", "PartUsedForJob", "1", "M"], ["Part", "PartUsedForJob", "1", "M"]], null, { w: 500, h: 160 }) },
         { m: "Do not draw a fourth line (e.g. Car–Part): MAX 1 if more than three are drawn and any is incorrect." }
       ], result: "Car 1:M Job; Job 1:M PartUsedForJob; Part 1:M PartUsedForJob" } },
-    { worked: { tag: "exam", title: "Athletics: three of the relationships", src: "A-level June 2018 · P2 Q07.1 · 2 marks",
+    { worked: { tag: "exam", title: "Athletics: three of the relationships", src: "A-level June 2018 · P2 Q07.1 · 2 marks", fig: er([{ id: "EventType", x: 20, y: 20 }, { id: "Fixture", x: 330, y: 20 }, { id: "EventEntry", x: 20, y: 120 }, { id: "EventAtFixture", x: 330, y: 120, w: 140 }], [], null, { w: 500, h: 170 }),
       q: "Athlete(AthleteID, Surname, Forename, DateOfBirth, Gender, TeamName), EventType(EventTypeID, Gender, Distance, AgeGroup), Fixture(FixtureID, FixtureDate, LocationName), EventAtFixture(FixtureID, EventTypeID), EventEntry(FixtureID, EventTypeID, AthleteID). Draw lines on an ER diagram of EventType, Fixture, EventEntry and EventAtFixture to show the degree of any three relationships that exist between the four entities.",
       steps: [
         { m: "EventType one-to-many EventAtFixture;" },
@@ -217,11 +217,11 @@ C["compsci:4.10.1"] = {
           fig: er([{ id: "PetOwner", x: 20, y: 20 }, { id: "Customer", x: 220, y: 20 }, { id: "Vet", x: 420, y: 20, ghost: true }, { id: "Pet", x: 20, y: 100, ghost: true }, { id: "Surgery", x: 420, y: 100, ghost: true }, { id: "Appointment", x: 220, y: 170 }],
             [["Customer", "PetOwner", "1", "M"], ["Pet", "PetOwner", "1", "M"], ["Pet", "Appointment", "1", "M"], ["Surgery", "Appointment", "1", "M"], ["Surgery", "Vet", "1", "M", { c: "muted" }]], "Dashed boxes were given; the three solid boxes and their lines earn the marks.", { w: 570, h: 220 }) }
       ], result: "Customer, PetOwner, Appointment with 1:M lines" } },
-    { worked: { tag: "exam", title: "Zoos: two relationships", src: "A-level June 2022 · P2 Q07.2 · 2 marks",
+    { worked: { tag: "exam", title: "Zoos: two relationships", src: "A-level June 2022 · P2 Q07.2 · 2 marks", fig: er([{ id: "Zoo", x: 20, y: 20 }, { id: "Animal", x: 330, y: 20 }, { id: "AnimalLocation", x: 175, y: 110, w: 150 }], [], null, { w: 500, h: 160 }),
       q: "Zoo(ZooName, Town, Country), AnimalLocation(AnimalID, ZooName, DateArrived, DateLeft), Animal(AnimalID, IndividualName, Species, DateOfBirth, Sex). Draw lines on an ER diagram of the three entities to indicate the degree of the two relationships between them.",
       steps: [
         { m: "Animal one-to-many AnimalLocation;", mk: "1 mark" },
-        { m: "Zoo one-to-many AnimalLocation;", mk: "1 mark" },
+        { m: "Zoo one-to-many AnimalLocation;", mk: "1 mark", fig: er([{ id: "Zoo", x: 20, y: 20 }, { id: "Animal", x: 330, y: 20 }, { id: "AnimalLocation", x: 175, y: 110, w: 150 }], [["Zoo", "AnimalLocation", "1", "M"], ["Animal", "AnimalLocation", "1", "M"]], null, { w: 500, h: 160 }) },
         { m: "If neither: 1 mark for a many-to-many between Animal and Zoo. MAX 1 if any incorrect relationship is drawn." }
       ], result: "Both feet on AnimalLocation" } },
     { worked: { tag: "exam", title: "Merits: the relationships", src: "A-level June 2025 · P2 Q06.2 · 1 mark",
