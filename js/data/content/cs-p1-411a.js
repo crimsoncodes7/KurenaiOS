@@ -287,11 +287,11 @@ C["compsci:4.1.1.2"] = {
       q: "In the persistence program, the calculations are inside WHILE Value > 9 … ENDWHILE. Explain why a WHILE repetition structure was chosen instead of a FOR repetition structure.",
       steps: [{ m: "The number of times the loop will run is not known at the start / is not predetermined (indefinite);", mk: "1 mark", n: "NE. \"loop until a condition is met\"." }], result: "Number of iterations unknown" } },
     { worked: { tag: "exam", title: "WHILE vs REPEAT with negatives", src: "AS June 2025 · P1 Q02 · 2 marks",
-      q: "**Figure 3:**\n\n```pseudo\nINPUT X\nWHILE X > 0\n  X ← X – 1\nENDWHILE\n```\n\n**Figure 4:**\n\n```pseudo\nINPUT X\nREPEAT\n  X ← X – 1\nUNTIL X ≤ 0\n```\n\nExplain why Figure 3 operates differently to Figure 4 when the inputs are negative numbers.",
+      q: "**Program A:**\n\n```pseudo\nINPUT X\nWHILE X > 0\n  X ← X – 1\nENDWHILE\n```\n\n**Program B:**\n\n```pseudo\nINPUT X\nREPEAT\n  X ← X – 1\nUNTIL X ≤ 0\n```\n\nExplain why Program A operates differently to Program B when the inputs are negative numbers.",
       steps: [
         { m: "The WHILE loop tests its condition at the START, so with a negative X its body is not executed and X stays the same;", mk: "1 mark" },
         { m: "The REPEAT loop tests at the END, so its body runs once and X decreases by 1;", mk: "1 mark", n: "Max 2." }
-      ], result: "Pre-condition vs post-condition" , "try": [{"notesOnly":true,"predict":{"code":"int x = -3;\nwhile (x > 0)\n{\n    x = x - 1;\n}\nConsole.WriteLine(x);\n\nint y = -3;\ndo\n{\n    y = y - 1;\n} while (y > 0);   // REPEAT … UNTIL y <= 0\nConsole.WriteLine(y);","expect":"-3\n-4","cap":"Figure 3 and Figure 4 in C#, both given −3. What does it print?"}}]} },
+      ], result: "Pre-condition vs post-condition" , "try": [{"notesOnly":true,"predict":{"code":"int x = -3;\nwhile (x > 0)\n{\n    x = x - 1;\n}\nConsole.WriteLine(x);\n\nint y = -3;\ndo\n{\n    y = y - 1;\n} while (y > 0);   // REPEAT … UNTIL y <= 0\nConsole.WriteLine(y);","expect":"-3\n-4","cap":"Programs A and B in C#, both given −3. What does it print?"}}]} },
     { worked: { tag: "exam", title: "Definite and indefinite", src: "AS June 2022 · P1 Q09.1 · 2 marks",
       q: "Explain the differences between definite and indefinite iteration.",
       steps: [
