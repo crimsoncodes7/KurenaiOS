@@ -118,19 +118,19 @@ X("maths:M7.2", {
   exam: [
     { level: "AS", src: "Edexcel AS 2022 · P2 Q2", ctx: "A train travels between two stations 12 km apart in 700 s. It accelerates uniformly from rest for 60 s to speed $V$ m/s, travels at $V$ for 500 s, then decelerates uniformly to rest.",
       parts: [
-        { q: "Sketch a speed–time graph for the journey.", marks: 2, ms: ["B1: trapezium shape starting and ending at $v = 0$", "B1: labelled 60, 560, 700 on the $t$-axis and $V$ on the $v$-axis"] },
+        { q: "Sketch a speed–time graph for the journey.", marks: 2, msFig: {"x": [0, 770.0000000000001], "y": [0, 25.0], "w": 500, "h": 230, "axes": {"x": "t (s)", "y": "v (m s⁻¹)", "xt": [60, 560, 700], "yt": [{"v": 20, "label": "V"}]}, "items": [{"line": [[0, 0], [60, 20]], "c": "accent", "w": 2.4}, {"line": [[60, 20], [560, 20]], "c": "accent", "w": 2.4}, {"line": [[560, 20], [700, 0]], "c": "accent", "w": 2.4}], "cap": "A trapezium: up to $V$ at 60 s, level until 560 s, down to rest at 700 s."}, ms: ["B1: trapezium shape starting and ending at $v = 0$", "B1: labelled 60, 560, 700 on the $t$-axis and $V$ on the $v$-axis"] },
         { q: "Find the value of $V$.", marks: 3, ms: ["M1: $\\tfrac12(700 + 500)V = 12000$", "A1: $600V = 12000$", "A1: $V = 20$"] },
         { q: "Find the deceleration of the train.", marks: 2, ms: ["M1: $\\tfrac{20}{140}$", "A1: $0.143$ m/s²"] }
       ] },
     { level: "AS", src: "Edexcel AS Specimen · P2 Q2", ctx: "A car starts from rest at a set of traffic lights, accelerates uniformly at 2 m/s² to a speed $V$ m/s, then immediately decelerates uniformly at 3 m/s² and comes to rest at the next set of lights 240 m away.",
       parts: [
-        { q: "Sketch a velocity–time graph for the motion.", marks: 2, ms: ["B1: triangle from the origin to $V$ then back to zero", "B1: times $\\tfrac V2$ and $\\tfrac V3$ (or $T_1$, $T_2$) labelled"] },
+        { q: "Sketch a velocity–time graph for the motion.", marks: 2, msFig: {"x": [0, 22.0], "y": [0, 30.0], "w": 500, "h": 230, "axes": {"x": "t (s)", "y": "v (m s⁻¹)", "xt": [{"v": 12, "label": "V/2"}, {"v": 20, "label": "V/2 + V/3"}], "yt": [{"v": 24, "label": "V"}]}, "items": [{"line": [[0, 0], [12, 24]], "c": "accent", "w": 2.4}, {"line": [[12, 24], [20, 0]], "c": "accent", "w": 2.4}], "cap": "A triangle: acceleration lasts $V/2$ s, deceleration $V/3$ s."}, ms: ["B1: triangle from the origin to $V$ then back to zero", "B1: times $\\tfrac V2$ and $\\tfrac V3$ (or $T_1$, $T_2$) labelled"] },
         { q: "Find $V$.", marks: 4, ms: ["M1: times $\\tfrac{V}{2}$ and $\\tfrac{V}{3}$", "M1: $\\tfrac12 V\\left(\\tfrac V2 + \\tfrac V3\\right) = 240$", "A1: $\\tfrac{5V^2}{12} = 240$", "A1: $V = 24$"] },
         { q: "Find the total time taken.", marks: 1, ms: ["B1: $12 + 8 = 20$ s"] }
       ] },
     { level: "AS", src: "Edexcel AS 2025 · P2 Q1", ctx: "A runner starts from rest at $A$, accelerates uniformly to 8 m/s in 5 s, then runs at 8 m/s until reaching $B$, 400 m from $A$, at time $T$ s.",
       parts: [
-        { q: "Sketch a speed–time graph.", marks: 2, ms: ["B1: line from origin to $(5, 8)$ then horizontal to $(T, 8)$", "B1: labels 5, $T$, 8"] },
+        { q: "Sketch a speed–time graph.", marks: 2, msFig: {"x": [0, 58], "y": [0, 10.0], "w": 500, "h": 230, "axes": {"x": "t (s)", "y": "v (m s⁻¹)", "xt": [5, {"v": 52.5, "label": "T"}], "yt": [8]}, "items": [{"line": [[0, 0], [5, 8]], "c": "accent", "w": 2.4}, {"line": [[5, 8], [52.5, 8]], "c": "accent", "w": 2.4}], "cap": "Up to 8 m/s at $t = 5$, then level until $t = T$."}, ms: ["B1: line from origin to $(5, 8)$ then horizontal to $(T, 8)$", "B1: labels 5, $T$, 8"] },
         { q: "Find $T$.", marks: 3, ms: ["M1: $\\tfrac12 \\times 5 \\times 8 + 8(T - 5) = 400$", "A1: $8T - 20 = 400$", "A1: $T = 52.5$"] }
       ] },
     { src: "Edexcel 2024 · P3 Q2", ctx: "A sprinter runs 200 m. She accelerates uniformly from rest to 11 m/s in 4 s, holds 11 m/s for 12 s, then decelerates uniformly to 9 m/s, crossing the line at $t = T$.",
@@ -138,7 +138,7 @@ X("maths:M7.2", {
         { q: "Find her acceleration in the first phase.", marks: 1, ms: ["B1: $2.75$ m/s²"] },
         { q: "Find the distance covered in the first 16 s.", marks: 2, ms: ["M1: $22 + 132$", "A1: $154$ m"] },
         { q: "Find $T$.", marks: 3, ms: ["M1: $\\tfrac12(11 + 9)(T - 16) = 46$", "A1: $10(T - 16) = 46$", "A1: $T = 20.6$ s"] },
-        { q: "Sketch a displacement–time graph for the whole run, describing its shape in each phase.", marks: 2, ms: ["B1: curve of increasing gradient, then straight line", "B1: curve of slightly decreasing gradient to 200 m at $T = 20.6$"] }
+        { q: "Sketch a displacement–time graph for the whole run, describing its shape in each phase.", marks: 2, msFig: {"x": [0, 23], "y": [0, 225], "axes": {"xt": [4, 16], "yt": [200], "x": "t (s)", "y": "s (m)"}, "items": [{"fn": "1.375*x^2", "from": 0, "to": 4, "c": "accent"}, {"line": [[4, 22], [16, 154]], "c": "accent"}, {"fn": "154+11*(x-16)-0.2174*(x-16)^2", "from": 16, "to": 20.6, "c": "accent"}, {"pt": [4, 22], "label": "(4, 22)", "pos": "nw"}, {"pt": [16, 154], "label": "(16, 154)", "pos": "nw"}, {"pt": [20.6, 200], "label": "(T, 200)", "pos": "sw"}], "cap": "Curve (increasing gradient), straight line, then a curve of slightly decreasing gradient to 200 m."}, ms: ["B1: curve of increasing gradient, then straight line", "B1: curve of slightly decreasing gradient to 200 m at $T = 20.6$"] }
       ] }
   ]
 });
@@ -190,7 +190,7 @@ X("maths:M7.3", {
         { q: "Find her speed when the parachute opens and the distance fallen in the first 3 s.", marks: 3, ms: ["M1: $v = 9.8 \\times 3$", "A1: $29.4$ m/s", "A1: $s = \\tfrac12 \\times 9.8 \\times 9 = 44.1$ m"] },
         { q: "Find her deceleration after the parachute opens.", marks: 3, ms: ["M1: $4^2 = 29.4^2 - 2a(250 - 44.1)$", "A1: $2a \\times 205.9 = 848.36$", "A1: $a = 2.06$ m/s²"] },
         { q: "Find the total time of the fall.", marks: 2, ms: ["M1: $4 = 29.4 - 2.06t$", "A1: $t = 12.3$ s, total $15.3$ s"] },
-        { q: "Sketch a velocity–time graph for the fall.", marks: 2, ms: ["B1: line from origin to (3, 29.4)", "B1: line down to (15.3, 4)"] }
+        { q: "Sketch a velocity–time graph for the fall.", marks: 2, msFig: {"x": [0, 17], "y": [0, 34], "w": 500, "h": 230, "axes": {"x": "t (s)", "y": "v (m s⁻¹)", "xt": [3, 15.3], "yt": [4, 29.4]}, "items": [{"line": [[0, 0], [3, 29.4]], "c": "accent", "w": 2.4}, {"line": [[3, 29.4], [15.3, 4]], "c": "accent", "w": 2.4}], "cap": "Up to 29.4 m/s at $t = 3$, then a straight line down to 4 m/s at $t = 15.3$."}, ms: ["B1: line from origin to (3, 29.4)", "B1: line down to (15.3, 4)"] }
       ] },
     { level: "AS", src: "Edexcel AS 2023 · P2 Q2", ctx: "A stone is projected vertically upwards from a point $O$ with speed 19.6 m/s. It hits the ground, vertically below $O$, 5 seconds later.",
       parts: [
@@ -352,7 +352,7 @@ X("maths:M8.1", {
       ] },
     { qk: "4", src: "Edexcel 2025 · P3 Q2", ctx: "A particle of weight 10 N hangs in equilibrium from two light strings $PA$ and $PB$. String $PA$ makes 30° with the horizontal and $PB$ makes 60° with the horizontal.",
       parts: [
-        { q: "Draw a diagram showing the forces on $P$.", marks: 1, ms: ["B1: weight down, two tensions along the strings"] },
+        { q: "Draw a diagram showing the forces on $P$.", marks: 1, msFig: {"w": 520, "h": 260, "items": [{"circle": [260, 150, 4], "c": "text"}, {"vec": [[260, 150], [164.7, 95.0]], "c": "accent2", "w": 2.2}, {"text": [144.6, 88.0], "t": "T_A", "b": true, "size": 12.5, "c": "accent2"}, {"vec": [[260, 150], [315.0, 54.7]], "c": "accent2", "w": 2.2}, {"text": [330.0, 42.6], "t": "T_B", "b": true, "size": 12.5, "c": "accent2"}, {"vec": [[260, 150], [260.0, 220.0]], "c": "accent3", "w": 2.2}, {"text": [282.0, 228.0], "t": "10 N", "b": true, "size": 12.5, "c": "accent3"}, {"text": [255, 135], "t": "P", "b": true, "size": 13, "c": "text"}], "cap": "Weight 10 N down; tensions $T_A$ (30° above the horizontal, left) and $T_B$ (60° above, right)."}, ms: ["B1: weight down, two tensions along the strings"] },
         { q: "Find the tensions in the two strings.", marks: 5, ms: ["M1: horizontal $T_A\\cos30° = T_B\\cos60°$", "M1: vertical $T_A\\sin30° + T_B\\sin60° = 10$", "A1: $T_B = \\sqrt3\\,T_A$", "A1: $T_A = 5$ N", "A1: $T_B = 8.66$ N"] }
       ] }
   ]
@@ -477,6 +477,7 @@ X("maths:M8.4", {
   ],
   exam: [
     { level: "AS", src: "Edexcel AS 2019 · P2 Q2", ctx: "A ball $A$ of mass 3 kg lies on a smooth horizontal table. It is connected by a light inextensible string passing over a smooth pulley at the edge of the table to a ball $B$ of mass 2 kg hanging freely. The system is released from rest.",
+      fig: {"w": 520, "h": 280, "items": [{"poly": [[30, 110], [330, 110], [330, 262], [30, 262]], "fill": "muted", "alpha": 0.08, "c": "text2", "w": 1.6}, {"line": [[20, 262], [500, 262]], "c": "text2", "w": 2}, {"poly": [[123, 80], [177, 80], [177, 110], [123, 110]], "fill": "accent", "alpha": 0.25, "c": "accent", "w": 1.6}, {"text": [150, 95], "t": "A 3 kg", "size": 11.5, "c": "text", "b": true}, {"circle": [345, 110, 15], "c": "text2", "w": 1.8}, {"line": [[177, 95], [345, 95]], "c": "text2", "w": 1.4}, {"line": [[360, 110], [360, 172]], "c": "text2", "w": 1.4}, {"poly": [[340, 172], [380, 172], [380, 202], [340, 202]], "fill": "accent2", "alpha": 0.25, "c": "accent2", "w": 1.6}, {"text": [360, 187], "t": "B 2 kg", "size": 11.5, "c": "text", "b": true}]},
       parts: [
         { q: "Write down an equation of motion for each ball.", marks: 2, ms: ["B1: $A$: $T = 3a$", "B1: $B$: $2g - T = 2a$"] },
         { q: "Find the acceleration of the system and the tension in the string.", marks: 3, ms: ["M1: adds: $2g = 5a$", "A1: $a = 3.92$ m/s²", "A1: $T = 11.8$ N"] },
@@ -484,6 +485,7 @@ X("maths:M8.4", {
         { q: "State how the answers would change if the table were rough.", marks: 1, ms: ["B1: friction on $A$ would reduce the acceleration and the tension would be larger (closer to $2g$)"] }
       ] },
     { level: "AS", src: "Edexcel AS Nov 2021 · P2 Q3", ctx: "Two particles $P$ (2 kg) and $Q$ (3 kg) are connected by a light inextensible string over a smooth fixed pulley. $Q$ is 1 m above the floor and the system is released from rest with the string taut.",
+      fig: {"w": 520, "h": 270, "items": [{"line": [[60, 250], [460, 250]], "c": "text2", "w": 2}, {"circle": [260, 40, 30], "c": "text2", "w": 1.8}, {"line": [[230, 40], [230, 160]], "c": "text2", "w": 1.4}, {"line": [[290, 40], [290, 160]], "c": "text2", "w": 1.4}, {"poly": [[208, 160], [252, 160], [252, 190], [208, 190]], "fill": "accent", "alpha": 0.25, "c": "accent", "w": 1.6}, {"text": [230, 175], "t": "P 2 kg", "size": 11.5, "c": "text", "b": true}, {"poly": [[268, 160], [312, 160], [312, 190], [268, 190]], "fill": "accent2", "alpha": 0.25, "c": "accent2", "w": 1.6}, {"text": [290, 175], "t": "Q 3 kg", "size": 11.5, "c": "text", "b": true}, {"line": [[330, 190], [330, 250]], "c": "muted", "w": 1.2, "arrow": "both"}, {"text": [350.0, 220.0], "t": "1 m", "size": 11.5, "c": "text2"}]},
       parts: [
         { q: "Find the acceleration and the tension.", marks: 4, ms: ["M1: $3g - T = 3a$ and $T - 2g = 2a$", "A1: $a = \\tfrac g5 = 1.96$ m/s²", "M1: $T = 2(9.8 + 1.96)$", "A1: $23.5$ N"] },
         { q: "Find the speed of $Q$ when it hits the floor.", marks: 2, ms: ["M1: $v^2 = 2 \\times 1.96 \\times 1$", "A1: $1.98$ m/s"] },
@@ -523,6 +525,7 @@ X("maths:M8.5", {
   ],
   exam: [
     { src: "Edexcel Specimen · P3 Q3", ctx: "A box of mass 10 kg is pulled up a rough plane inclined at 20° to the horizontal by a rope inclined at 30° to the plane. The tension in the rope is 80 N and the coefficient of friction is 0.3.",
+      fig: {"w": 460, "h": 260, "items": [{"poly": [[40, 230], [370, 230], [370, 109.9]], "fill": "muted", "alpha": 0.12, "c": "text2", "w": 1.6}, {"arc": [40, 230, 36, 0, 20], "label": "α", "c": "accent3"}, {"poly": [[171.6, 182.1], [227.9, 161.6], [216.3, 129.6], [159.9, 150.2]], "fill": "accent", "alpha": 0.25, "c": "accent", "w": 1.6}, {"text": [193.9, 155.9], "t": "10 kg", "b": true, "size": 11.5, "c": "text"}, {"vec": [[222.1, 145.6], [299.3, 53.7]], "c": "accent", "w": 2.2}, {"text": [310.8, 39.9], "t": "80 N", "size": 12.5, "c": "accent", "b": true}], "cap": "The rope makes 30° with the plane."},
       parts: [
         { q: "Find the normal reaction between the box and the plane.", marks: 3, ms: ["M1: perpendicular to plane: $R + 80\\sin30° = 10g\\cos20°$", "A1: $R = 92.09 - 40$", "A1: $52.1$ N"] },
         { q: "Find the acceleration of the box up the plane.", marks: 4, ms: ["M1: $F = 0.3R = 15.6$", "M1: $80\\cos30° - 10g\\sin20° - 15.6 = 10a$", "A1: $69.28 - 33.52 - 15.63 = 10a$", "A1: $a = 2.01$ m/s²"] },
@@ -534,6 +537,7 @@ X("maths:M8.5", {
         { q: "Find the acceleration of the crate.", marks: 4, ms: ["M1: $F = 0.3 \\times 153.7 = 46.1$", "M1: $100\\cos25° - 46.1 = 20a$", "A1: $90.6 - 46.1 = 20a$", "A1: $2.23$ m/s²"] }
       ] },
     { src: "Edexcel Oct 2021 · P3 Q2", ctx: "Two stones $A$ (2 kg) and $B$ (3 kg) are connected by a light inextensible string over a smooth pulley at the top of a smooth plane inclined at 30°. $A$ rests on the plane and $B$ hangs vertically. The system is released from rest.",
+      fig: {"w": 520, "h": 270, "items": [{"poly": [[40, 250], [370, 250], [370, 59.5]], "fill": "muted", "alpha": 0.12, "c": "text2", "w": 1.6}, {"arc": [40, 250, 36, 0, 30], "label": "α", "c": "accent3"}, {"poly": [[162.5, 179.3], [214.5, 149.3], [197.5, 119.8], [145.5, 149.8]], "fill": "accent", "alpha": 0.25, "c": "accent", "w": 1.6}, {"text": [180.0, 149.5], "t": "A 2 kg", "b": true, "size": 11.5, "c": "text"}, {"line": [[206.0, 134.5], [366.0, 42.2]], "c": "text2", "w": 1.4}, {"circle": [366.0, 42.153903091734776, 9], "c": "text2", "w": 1.8}, {"line": [[375.0, 42.2], [375.0, 102.2]], "c": "text2", "w": 1.4}, {"poly": [[355.0, 102.15390309173478], [395.0, 102.15390309173478], [395.0, 132.15390309173478], [355.0, 132.15390309173478]], "fill": "accent2", "alpha": 0.25, "c": "accent2", "w": 1.6}, {"text": [375.0, 117.2], "t": "B 3 kg", "size": 11.5, "c": "text", "b": true}]},
       parts: [
         { q: "Find the acceleration of the system.", marks: 4, ms: ["M1: $A$: $T - 2g\\sin30° = 2a$", "M1: $B$: $3g - T = 3a$", "A1: $3g - g = 5a$", "A1: $a = 3.92$ m/s²"] },
         { q: "Find the tension in the string.", marks: 2, ms: ["M1: $T = 3(9.8 - 3.92)$", "A1: $17.6$ N"] },
@@ -571,12 +575,14 @@ X("maths:M8.6", {
   ],
   exam: [
     { src: "Edexcel 2024 · P3 Q3", ctx: "A particle is released from rest on a rough plane inclined at angle $\\alpha$ to the horizontal, where $\\tan\\alpha = \\tfrac{5}{12}$. The coefficient of friction is $\\mu$, and the particle slides down the plane.",
+      fig: {"w": 400, "h": 260, "items": [{"poly": [[40, 230], [370, 230], [370, 92.5]], "fill": "muted", "alpha": 0.12, "c": "text2", "w": 1.6}, {"arc": [40, 230, 36, 0, 22.62], "label": "α", "c": "accent3"}, {"poly": [[169.2, 176.2], [224.6, 153.1], [211.5, 121.7], [156.2, 144.8]], "fill": "accent", "alpha": 0.25, "c": "accent", "w": 1.6}, {"text": [190.4, 148.9], "t": "P", "b": true, "size": 11.5, "c": "text"}], "cap": "The plane is rough; the particle slides down."},
       parts: [
         { q: "Show that the acceleration of the particle is $\\dfrac{g(5 - 12\\mu)}{13}$.", marks: 5, ms: ["B1: $R = mg\\cos\\alpha = \\tfrac{12}{13}mg$", "M1: $F = \\mu R$", "M1: $mg\\sin\\alpha - \\mu R = ma$", "A1: $\\tfrac{5}{13}mg - \\tfrac{12}{13}\\mu mg = ma$", "A1: $a = \\tfrac{g(5 - 12\\mu)}{13}$ (cso)"] },
         { q: "Given that the particle takes 2 seconds to slide 2.8 m from rest, find $\\mu$.", marks: 3, ms: ["M1: $2.8 = \\tfrac12 a(4) \\Rightarrow a = 1.4$", "M1: $5 - 12\\mu = \\tfrac{1.4 \\times 13}{9.8}$", "A1: $\\mu = 0.262$ (awrt 0.26)"] },
         { q: "State the largest value of $\\mu$ for which the particle would slide.", marks: 1, ms: ["B1: $\\mu < \\tfrac{5}{12}$"] }
       ] },
     { src: "Edexcel 2022 · P3 Q2", ctx: "A block of mass 5 kg rests on a rough plane inclined at 30° to the horizontal. It is held in equilibrium by a horizontal force of magnitude 20 N. The coefficient of friction is 0.4.",
+      fig: {"w": 420, "h": 260, "items": [{"poly": [[40, 240], [360, 240], [360, 55.2]], "fill": "muted", "alpha": 0.12, "c": "text2", "w": 1.6}, {"arc": [40, 240, 36, 0, 30], "label": "α", "c": "accent3"}, {"poly": [[161.2, 170.0], [213.2, 140.0], [196.2, 110.6], [144.2, 140.6]], "fill": "accent", "alpha": 0.25, "c": "accent", "w": 1.6}, {"text": [178.7, 140.3], "t": "5 kg", "b": true, "size": 11.5, "c": "text"}, {"vec": [[78.7, 140.3], [148.7, 140.3]], "c": "accent", "w": 2.2}, {"text": [53.7, 140.3], "t": "20 N", "size": 12.5, "c": "accent", "b": true}], "cap": "The 20 N force is horizontal."},
       parts: [
         { q: "Find the normal reaction.", marks: 2, ms: ["M1: $R = 5g\\cos30° + 20\\sin30°$", "A1: $52.4$ N"] },
         { q: "Find the magnitude and direction of the frictional force.", marks: 4, ms: ["M1: along the plane: $F + 20\\cos30° = 5g\\sin30°$ (taking $F$ up the plane)", "A1: $F = 24.5 - 17.32$", "A1: $7.18$ N", "A1: acting up the plane (the block would otherwise slide down)"] },
@@ -584,11 +590,12 @@ X("maths:M8.6", {
       ] },
     { src: "Edexcel 2025 · P3 Q2", ctx: "A box of mass 30 kg is dragged across a rough horizontal floor at constant speed by a rope inclined at 20° above the horizontal. The coefficient of friction is 0.5.",
       parts: [
-        { q: "Draw a diagram showing the forces on the box.", marks: 1, ms: ["B1: weight, $R$, $T$ at 20°, friction backward"] },
+        { q: "Draw a diagram showing the forces on the box.", marks: 1, msFig: {"w": 520, "h": 230, "items": [{"line": [[20, 200], [500, 200]], "c": "text2", "w": 2}, {"poly": [[210.0, 156.0], [290.0, 156.0], [290.0, 200.0], [210.0, 200.0]], "fill": "accent", "alpha": 0.25, "c": "accent", "w": 1.6}, {"vec": [[290, 168], [393.4, 130.4]], "c": "accent", "w": 2.2}, {"text": [406.5, 125.6], "t": "T", "b": true, "size": 12.5, "c": "accent"}, {"arc": [290, 168, 40, 0, 20], "label": "20°", "c": "accent3"}, {"vec": [[210, 178], [140.0, 178.0]], "c": "accent3", "w": 2.2}, {"text": [126.0, 178.0], "t": "F", "b": true, "size": 12.5, "c": "accent3"}, {"vec": [[250, 156], [250.0, 96.0]], "c": "text2", "w": 2.2}, {"text": [250.0, 82.0], "t": "R", "b": true, "size": 12.5, "c": "text2"}, {"vec": [[250, 200], [250.0, 234.0]], "c": "accent2", "w": 2.2}, {"text": [276.0, 240.0], "t": "30g", "b": true, "size": 12.5, "c": "accent2"}], "cap": "Weight $30g$ down, normal reaction $R$ up, rope tension $T$ at 20° above the horizontal, friction $F$ backwards."}, ms: ["B1: weight, $R$, $T$ at 20°, friction backward"] },
         { q: "Find the tension in the rope.", marks: 5, ms: ["M1: $R = 30g - T\\sin20°$", "M1: $T\\cos20° = 0.5R$ (constant speed)", "A1: $T(\\cos20° + 0.5\\sin20°) = 147$", "A1: $T = 132$ N (awrt 132)", "A1: $R = 249$ N"] },
         { q: "The rope is now pulled with tension 150 N at the same angle. Find the acceleration of the box.", marks: 3, ms: ["M1: $R = 294 - 150\\sin20° = 242.7$; $F = 121.3$", "M1: $150\\cos20° - 121.3 = 30a$", "A1: $a = 0.654$ m/s² (awrt 0.65)"] }
       ] },
     { src: "Edexcel Oct 2020 · P3 Q1", ctx: "A brick of mass 2 kg rests on a rough plane inclined at 20° to the horizontal and is on the point of sliding down the plane.",
+      fig: {"w": 420, "h": 250, "items": [{"poly": [[40, 230], [370, 230], [370, 109.9]], "fill": "muted", "alpha": 0.12, "c": "text2", "w": 1.6}, {"arc": [40, 230, 36, 0, 20], "label": "α", "c": "accent3"}, {"poly": [[171.6, 182.1], [227.9, 161.6], [216.3, 129.6], [159.9, 150.2]], "fill": "accent", "alpha": 0.25, "c": "accent", "w": 1.6}, {"text": [193.9, 155.9], "t": "2 kg", "b": true, "size": 11.5, "c": "text"}]},
       parts: [
         { q: "Find the normal reaction.", marks: 2, ms: ["M1: $R = 2g\\cos20°$", "A1: $18.4$ N"] },
         { q: "Find the coefficient of friction.", marks: 3, ms: ["M1: $F = 2g\\sin20°$ and $F = \\mu R$", "M1: $\\mu = \\tan20°$", "A1: $0.364$"] },
@@ -626,13 +633,15 @@ X("maths:M9.1", {
   ],
   exam: [
     { src: "Edexcel 2023 · P3 Q6", ctx: "A uniform ladder $AB$ of mass 20 kg and length $2a$ rests with $A$ on rough horizontal ground and $B$ against a smooth vertical wall, at 60° to the ground. A man of mass 80 kg stands on the ladder at the point $\\tfrac34$ of the way up from $A$, and the ladder is in limiting equilibrium.",
+      fig: {"w": 420, "h": 290, "items": [{"line": [[20, 250], [500, 250]], "c": "text2", "w": 2}, {"line": [[270.0, 30], [270.0, 250]], "c": "text2", "w": 4}, {"line": [[170, 250], [270.0, 76.8]], "c": "accent", "w": 4}, {"text": [158, 264], "t": "A", "size": 12.5, "c": "text", "b": true}, {"text": [282.0, 72.8], "t": "B", "size": 12.5, "c": "text", "b": true}, {"text": [198, 264], "t": "60°", "size": 12, "c": "accent3"}, {"circle": [245.0, 94.0961894323342, 6], "c": "accent2", "w": 1.6}, {"line": [[245.0, 100.1], [245.0, 120.1]], "c": "accent2", "w": 2}, {"text": [245.0, 76.1], "t": "80 kg", "size": 11.5, "c": "accent2", "b": true}], "cap": "The ladder rests on rough ground against a smooth wall; the man stands $\\frac34$ of the way up from $A$."},
       parts: [
-        { q: "Draw a diagram showing the forces acting on the ladder.", marks: 1, ms: ["B1: $20g$ at midpoint, $80g$ at $\\tfrac32 a$ from $A$, $N$ horizontal at $B$, $R$ up and $F$ toward the wall at $A$"] },
+        { q: "Draw a diagram showing the forces acting on the ladder.", marks: 1, msFig: {"w": 520, "h": 290, "items": [{"line": [[20, 250], [500, 250]], "c": "text2", "w": 2}, {"line": [[280.0, 30], [280.0, 250]], "c": "text2", "w": 3}, {"line": [[180, 250], [280.0, 76.79491924311228]], "c": "accent", "w": 4}, {"text": [168, 264], "t": "A", "b": true, "size": 13, "c": "text"}, {"text": [292.0, 72.79491924311228], "t": "B", "b": true, "size": 13, "c": "text"}, {"text": [208, 264], "t": "60°", "size": 12, "c": "accent3"}, {"vec": [[230.0, 163.4], [230.0, 223.4]], "c": "accent2", "w": 2.2}, {"text": [196.0, 231.4], "t": "20g", "b": true, "size": 12.5, "c": "accent2"}, {"vec": [[255.0, 120.1], [255.0, 190.1]], "c": "accent2", "w": 2.2}, {"text": [277.0, 198.1], "t": "80g", "b": true, "size": 12.5, "c": "accent2"}, {"vec": [[280.0, 76.8], [220.0, 76.8]], "c": "accent3", "w": 2.2}, {"text": [206.0, 70.8], "t": "N", "b": true, "size": 12.5, "c": "accent3"}, {"vec": [[180, 250], [180.0, 190.0]], "c": "text2", "w": 2.2}, {"text": [168.0, 176.0], "t": "R", "b": true, "size": 12.5, "c": "text2"}, {"vec": [[180, 250], [240.0, 250.0]], "c": "accent3", "w": 2.2}, {"text": [254.0, 266.0], "t": "F", "b": true, "size": 12.5, "c": "accent3"}], "cap": "$20g$ at the midpoint, $80g$ three-quarters of the way up, $N$ horizontal at $B$, $R$ up and $F$ towards the wall at $A$."}, ms: ["B1: $20g$ at midpoint, $80g$ at $\\tfrac32 a$ from $A$, $N$ horizontal at $B$, $R$ up and $F$ toward the wall at $A$"] },
         { q: "Show that the reaction at the wall is 396 N to 3 significant figures.", marks: 4, ms: ["M1: moments about $A$: $N \\times 2a\\sin60° = 20g \\times a\\cos60° + 80g \\times \\tfrac32 a\\cos60°$", "A1: $N\\sqrt3 = 10g + 60g$", "M1: $N = \\dfrac{70g}{\\sqrt3}$", "A1: $396$ N (cso)"] },
         { q: "Find the coefficient of friction between the ladder and the ground.", marks: 3, ms: ["M1: horizontal: $F = N = 396$; vertical: $R = 100g = 980$", "M1: $\\mu = F/R$", "A1: $0.404$"] },
         { q: "State one way the model could be refined.", marks: 1, ms: ["B1: treat the man as a particle at a point / include friction at the wall / the ladder may not be uniform"] }
       ] },
     { src: "Edexcel 2022 · P3 Q4", ctx: "A uniform rod $AB$ of mass 10 kg and length 4 m is freely hinged to a wall at $A$ and held at 30° above the horizontal by a light string attached at $B$ perpendicular to the rod. A particle of mass 5 kg is attached to the rod at $C$, where $AC = 3$ m.",
+      fig: {"w": 320, "h": 300, "items": [{"line": [[80, 30], [80, 280]], "c": "text2", "w": 4}, {"line": [[80, 270], [175.3, 215.0]], "c": "accent", "w": 4}, {"line": [[175.3, 215.0], [80, 50]], "c": "accent3", "w": 1.6}, {"circle": [151.4, 228.8, 5], "fill": "accent2", "c": "accent2", "w": 1}, {"text": [129.4, 212.8], "t": "5 kg", "size": 11.5, "c": "accent2", "b": true}, {"text": [68, 276], "t": "A", "size": 12.5, "c": "text", "b": true}, {"text": [187.3, 215.0], "t": "B", "size": 12.5, "c": "text", "b": true}, {"arc": [80, 270, 40, 0, 30], "label": "30°", "c": "accent3"}, {"text": [155.4, 246.8], "t": "C", "size": 12.5, "c": "text", "b": true}], "cap": "The light string is attached at $B$ perpendicular to the rod and fixed to the wall."},
       parts: [
         { q: "Find the tension in the string.", marks: 4, ms: ["M1: moments about $A$: $T \\times 4 = 10g \\times 2\\cos30° + 5g \\times 3\\cos30°$", "A1: $4T = 35g\\cos30°$", "M1: $T = \\dfrac{35 \\times 9.8 \\times 0.866}{4}$", "A1: $74.3$ N"] },
         { q: "Find the magnitude of the force exerted by the hinge on the rod.", marks: 4, ms: ["M1: horizontal: $X = T\\sin30° = 37.1$", "M1: vertical: $Y + T\\cos30° = 15g \\Rightarrow Y = 147 - 64.3 = 82.7$", "M1: $\\sqrt{X^2 + Y^2}$", "A1: $90.6$ N"] }

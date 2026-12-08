@@ -688,8 +688,7 @@ X("maths:9.4", {
     { q: "Doubling the number of strips generally:", opts: ["doubles the error", "reduces the error", "has no effect", "halves the area"], ans: 1, why: "Narrower strips follow the curve more closely, so the error falls.", oi: 9 }
   ],
   exam: [
-    { src: "Edexcel Oct 2021 · P2 Q11", ctx: "The curve $y = (\\ln x)^2$ and the region $R$ bounded by the curve, the $x$-axis and the line $x = 4$. The table gives values of $y$ to 3 decimal places.",
-      code: { lang: "pseudo", src: "x :  1     1.5    2      2.5    3      3.5    4\ny :  0     0.164  0.480  0.840  1.207  1.569  1.922" },
+    { src: "Edexcel Oct 2021 · P2 Q11", ctx: "The curve $y = (\\ln x)^2$ and the region $R$ bounded by the curve, the $x$-axis and the line $x = 4$. The table gives values of $y$ to 3 decimal places.\n\n| $x$ | $1$ | $1.5$ | $2$ | $2.5$ | $3$ | $3.5$ | $4$ |\n| --- | --- | --- | --- | --- | --- | --- | --- |\n| $y$ | $0$ | $0.164$ | $0.480$ | $0.840$ | $1.207$ | $1.569$ | $1.922$ |",
       parts: [
         { q: "Use the trapezium rule with all the values in the table to estimate the area of $R$, to 3 significant figures.", marks: 3, ms: ["M1: $h = 0.5$ and correct structure $\\tfrac{0.5}{2}[0 + 1.922 + 2(0.164 + 0.480 + 0.840 + 1.207 + 1.569)]$", "A1: $0.25 \\times 10.442$", "A1: $2.61$"] },
         { q: "Use integration by parts to find the exact area of $R$, and hence find the percentage error in the estimate.", marks: 5, ms: ["M1: $\\int(\\ln x)^2 dx = x(\\ln x)^2 - \\int 2\\ln x\\,dx$", "M1: $\\int\\ln x\\,dx = x\\ln x - x$", "A1: $x(\\ln x)^2 - 2x\\ln x + 2x$", "A1: $[\\ldots]_1^4 = 4(\\ln 4)^2 - 8\\ln 4 + 8 - 2 = 4(\\ln 4)^2 - 8\\ln 4 + 6 = 2.596$", "A1: error $\\approx 0.5\\%$ (the estimate is an overestimate — the curve is convex)"] }

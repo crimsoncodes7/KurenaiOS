@@ -415,7 +415,7 @@ X("maths:5.4", {
   ],
   exam: [
     { src: "Edexcel 2021 · P2 Q2", parts: [
-      { q: "Sketch the graph of $y = \\sec x$ for $-180° \\le x \\le 180°$, stating the equations of the asymptotes.", marks: 3, ms: ["B1: U-shape with minimum $(0, 1)$", "B1: two downward branches with maxima $(\\pm 180°, -1)$", "B1: asymptotes $x = \\pm 90°$"] },
+      { q: "Sketch the graph of $y = \\sec x$ for $-180° \\le x \\le 180°$, stating the equations of the asymptotes.", marks: 3, msFig: {"x": [-200, 200], "y": [-5, 5], "axes": {"xt": [-90, 90]}, "items": [{"fn": "1/cos(x*pi/180)", "from": -180, "to": -91, "label": "y = sec x", "at": -120, "pos": "n"}, {"fn": "1/cos(x*pi/180)", "from": -89, "to": 89}, {"fn": "1/cos(x*pi/180)", "from": 91, "to": 180}, {"vline": -90, "c": "accent3", "label": "x = −90°"}, {"vline": 90, "c": "accent3", "label": "x = 90°"}, {"pt": [0, 1], "label": "(0, 1)", "pos": "ne"}, {"pt": [-180, -1], "label": "(−180°, −1)", "pos": "ne"}, {"pt": [180, -1], "label": "(180°, −1)", "pos": "nw"}]}, ms: ["B1: U-shape with minimum $(0, 1)$", "B1: two downward branches with maxima $(\\pm 180°, -1)$", "B1: asymptotes $x = \\pm 90°$"] },
       { q: "Solve $\\sec x = -2$ for $-180° \\le x \\le 180°$.", marks: 2, ms: ["M1: $\\cos x = -\\tfrac12$", "A1: $x = \\pm 120°$"] }
     ] },
     { src: "Edexcel 2020 · P1 Q3", q: "Find the exact value of $\\arcsin\\left(\\sin\\dfrac{5\\pi}{6}\\right)$, explaining why it is not $\\dfrac{5\\pi}{6}$.", marks: 2,
@@ -633,7 +633,7 @@ X("maths:6.1", {
   ],
   exam: [
     { src: "Edexcel 2022 · P1 Q2", parts: [
-      { q: "Sketch the curve $y = 3e^{x} - 4$, showing the coordinates of any points where it meets the axes and the equation of the asymptote.", marks: 3, ms: ["B1: increasing exponential shape with asymptote $y = -4$", "B1: $y$-intercept $(0, -1)$", "B1: crosses the $x$-axis at $x = \\ln\\tfrac43$"] },
+      { q: "Sketch the curve $y = 3e^{x} - 4$, showing the coordinates of any points where it meets the axes and the equation of the asymptote.", marks: 3, msFig: {"x": [-4, 2], "y": [-6, 6], "axes": {}, "items": [{"fn": "3*exp(x)-4", "label": "y = 3eˣ − 4", "at": 1.2, "pos": "w"}, {"hline": -4, "c": "accent3", "label": "y = −4"}, {"pt": [0, -1], "label": "(0, −1)", "pos": "se"}, {"pt": [0.28768207245178085, 0], "label": "(ln 4/3, 0)", "pos": "nw"}]}, ms: ["B1: increasing exponential shape with asymptote $y = -4$", "B1: $y$-intercept $(0, -1)$", "B1: crosses the $x$-axis at $x = \\ln\\tfrac43$"] },
       { q: "Solve $3e^{x} - 4 = 8$, giving your answer in the form $\\ln k$.", marks: 2, ms: ["M1: $e^x = 4$", "A1: $x = \\ln 4$"] }
     ] }
   ]
@@ -692,7 +692,7 @@ X("maths:6.3", {
     { src: "Edexcel Oct 2021 · P2 Q3", q: "Solve $\\log_3(12y + 5) - \\log_3(1 - 3y) = 2$, giving your answer as an exact fraction.", marks: 3,
       ms: ["M1: $\\log_3\\dfrac{12y + 5}{1 - 3y} = 2$", "M1: $12y + 5 = 9(1 - 3y)$", "A1: $y = \\tfrac{4}{39}$"] },
     { src: "Edexcel 2020 · P2 Q1", q: "Sketch $y = \\ln(x - 2)$, stating the equation of the asymptote and the coordinates of the point where the curve crosses the $x$-axis.", marks: 3,
-      ms: ["B1: log shape, increasing, defined for $x > 2$", "B1: asymptote $x = 2$", "B1: crosses at $(3, 0)$"] }
+      msFig: {"x": [-1, 9], "y": [-5, 3], "axes": {"xt": [2]}, "items": [{"fn": "ln(x-2)", "from": 2.02, "to": 9, "label": "y = ln(x − 2)", "at": 7, "pos": "s"}, {"vline": 2, "c": "accent3", "label": "x = 2"}, {"pt": [3, 0], "label": "(3, 0)", "pos": "se"}]}, ms: ["B1: log shape, increasing, defined for $x > 2$", "B1: asymptote $x = 2$", "B1: crosses at $(3, 0)$"] }
   ]
 });
 
