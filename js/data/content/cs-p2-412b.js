@@ -130,8 +130,7 @@ C["compsci:4.12.2.1"] = {
       steps: [
         { m: "map square a = [1, 9, 25];", mk: "1 mark" },
         { m: "filter (<10) b = [1, 5];", mk: "1 mark", n: "A. [5, 1] this time." },
-        { m: "fold (+) 0 c = 0 + 9 + 7 + 2 = 18;", mk: "1 mark" }
-      ], result: "[1,9,25] · [1,5] · 18", try: [{ notesOnly: true, predict: { code: "Func<int, int> square = x => x * x;\nConsole.WriteLine(string.Join(\",\", new[] { 2, 4, 6 }.Select(square)));\nConsole.WriteLine(string.Join(\",\", new[] { 3, 12, 8, 15, 1 }.Where(x => x < 10)));\nConsole.WriteLine(new[] { 4, 5, 6 }.Aggregate(0, (acc, x) => acc + x));", expect: "4,16,36\n3,8,1\n15", cap: "**Your turn.** map, filter and fold in C# — Select, Where and Aggregate — on new lists. What does it print?" } }], fig: { w: 560, h: 190, items: (function () {
+        { m: "fold (+) 0 c = 0 + 9 + 7 + 2 = 18;", mk: "1 mark", fig: { w: 560, h: 190, items: (function () {
       var it = [];
       function cells(x, y, vals, col) { vals.forEach(function (v, i) { it.push({ poly: [[x + i * 38, y], [x + i * 38 + 38, y], [x + i * 38 + 38, y + 30], [x + i * 38, y + 30]], fill: col, alpha: 0.16, c: col, w: 1.3 }, { text: [x + i * 38 + 19, y + 15], t: String(v), b: true, size: 12.5, c: "text" }); }); }
       cells(20, 15, [1, 3, 5], "accent"); cells(390, 15, [1, 9, 25], "good");
@@ -141,7 +140,8 @@ C["compsci:4.12.2.1"] = {
       cells(20, 145, [9, 7, 2], "accent"); cells(390, 145, [18], "good");
       it.push({ line: [[150, 160], [380, 160]], arrow: true, c: "text2", w: 1.6 }, { text: [265, 148], t: "fold (+) 0", b: true, size: 11.5, c: "accent2" });
       return it;
-    })(), cap: "map keeps the length and changes each item; filter keeps the items that pass; fold combines them all into one value." } } },
+    })(), cap: "map keeps the length and changes each item; filter keeps the items that pass; fold combines them all into one value." } }
+      ], result: "[1,9,25] · [1,5] · 18", try: [{ notesOnly: true, predict: { code: "Func<int, int> square = x => x * x;\nConsole.WriteLine(string.Join(\",\", new[] { 2, 4, 6 }.Select(square)));\nConsole.WriteLine(string.Join(\",\", new[] { 3, 12, 8, 15, 1 }.Where(x => x < 10)));\nConsole.WriteLine(new[] { 4, 5, 6 }.Aggregate(0, (acc, x) => acc + x));", expect: "4,16,36\n3,8,1\n15", cap: "**Your turn.** map, filter and fold in C# — Select, Where and Aggregate — on new lists. What does it print?" } }] } },
     { worked: { tag: "exam", title: "What a higher-order function is", src: "A-level June 2017 · P2 Q06.3 · 1 mark",
       q: "map is an example of a higher-order function. Explain what a higher-order function is.",
       steps: [{ m: "A function that takes a function as an argument and/or returns a function as its result;", mk: "1 mark", n: "NE. \"a function that uses another function\"; R. an explanation of map only." }], result: "Takes or returns a function" } },

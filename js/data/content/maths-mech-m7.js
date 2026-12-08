@@ -524,10 +524,12 @@ C["maths:M7.2"] = {
       ], result: "(a) 112.5 m" } },
     { worked: { tag: "variation", title: "Reading velocities off a displacement-time graph", fig: { x: [0, 350], y: [0, 720], w: 480, h: 220, axes: { x: "t (s)", y: "s (m)", xt: [120, 200, 320], yt: [600] }, items: [
       { line: [[0, 0], [120, 600]], c: "accent", w: 2.4 }, { line: [[120, 600], [200, 600]], c: "accent", w: 2.4 }, { line: [[200, 600], [320, 0]], c: "accent", w: 2.4 },
-      { text: [52, 380], t: "gradient 5", c: "accent2", b: true, size: 11.5 }, { text: [160, 640], t: "at rest", c: "accent2", b: true, size: 11.5 }, { text: [282, 380], t: "gradient −5", c: "accent2", b: true, size: 11.5 }
-    ], cap: "Each straight stage has a constant velocity: its gradient." }, q: "A cyclist's displacement from home is 0 m at $t = 0$, 600 m at $t = 120$ s, stays 600 m until $t = 200$ s, then is 0 m at $t = 320$ s, each stage a straight line. Find the velocity in each stage and the average speed.",
+    ], cap: "The cyclist's displacement-time graph: three straight stages." }, q: "A cyclist's displacement from home is 0 m at $t = 0$, 600 m at $t = 120$ s, stays 600 m until $t = 200$ s, then is 0 m at $t = 320$ s, each stage a straight line. Find the velocity in each stage and the average speed.",
       steps: [
-        { h: "Gradients", m: "$\\frac{600}{120} = 5$ m s$^{-1}$; $\\;0$ (at rest); $\\;\\frac{0 - 600}{120} = -5$ m s$^{-1}$" },
+        { h: "Gradients", m: "$\\frac{600}{120} = 5$ m s$^{-1}$; $\\;0$ (at rest); $\\;\\frac{0 - 600}{120} = -5$ m s$^{-1}$", fig: { x: [0, 350], y: [0, 720], w: 480, h: 220, axes: { x: "t (s)", y: "s (m)", xt: [120, 200, 320], yt: [600] }, items: [
+          { line: [[0, 0], [120, 600]], c: "accent", w: 2.4 }, { line: [[120, 600], [200, 600]], c: "accent", w: 2.4 }, { line: [[200, 600], [320, 0]], c: "accent", w: 2.4 },
+          { text: [52, 380], t: "gradient 5", c: "accent2", b: true, size: 11.5 }, { text: [160, 640], t: "at rest", c: "accent2", b: true, size: 11.5 }, { text: [282, 380], t: "gradient −5", c: "accent2", b: true, size: 11.5 }
+        ], cap: "Each straight stage has a constant velocity: its gradient." } },
         { h: "Average speed", m: "$\\dfrac{1200}{320} = 3.75$ m s$^{-1}$", n: "The average velocity is 0 — the cyclist is back home." }
       ], result: "5, 0, −5 m s$^{-1}$; 3.75 m s$^{-1}$" } },
 

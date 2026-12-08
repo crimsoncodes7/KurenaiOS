@@ -471,7 +471,7 @@ C["maths:M8.3"] = {
       [{ line: [[150, 10], [150, 82]], c: "text2", w: 1.6 }, box(150, 110, 70, 56, 0), { text: [150, 110], t: "120 kg", b: true, size: 11.5, c: "text" }],
       [{ vec: [[176, 82], [176, 30]], c: "accent", w: 2.2 }, { text: [184, 44], t: "T", b: true, c: "accent", pos: "e", off: 0 }],
       F(150, 138, 270, 40, "120g", { c: "accent2", dx: 30, dy: -12 }),
-      [{ vec: [[270, 70], [270, 150]], c: "text2", w: 1.6 }, { text: [278, 110], t: "a = 0.5", pos: "e", size: 11.5, c: "text2", off: 0 }]
+      [{ vec: [[270, 70], [270, 150]], c: "text2", w: 1.6 }, { text: [278, 110], t: "a", pos: "e", size: 11.5, c: "text2", off: 0 }]
     ), cap: "Moving and accelerating downwards: the weight wins, so $T < 120g$." }, q: "A crate of mass 120 kg is lowered on a rope. Starting from rest, it reaches a speed of 2 m s$^{-1}$ in 4 s with constant acceleration. Find the tension in the rope.",
       steps: [
         { h: "Acceleration (down)", m: "$a = \\dfrac{2}{4} = 0.5$ m s$^{-2}$" },
