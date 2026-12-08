@@ -30,7 +30,7 @@ const argv = process.argv.slice(2);
 const jsonAt = argv.indexOf("--json");
 const jsonFile = jsonAt >= 0 ? argv[jsonAt + 1] : null;
 const suggest = argv.includes("--suggest");
-const only = argv.find((a, i) => !a.startsWith("--") && i !== jsonAt + 1) || null;
+const only = argv.find((a, i) => !a.startsWith("--") && (jsonAt < 0 || i !== jsonAt + 1)) || null;
 
 const app = await boot({ clock: "2026-12-08T10:00:00" });
 const C = app.window.KOS_CONTENT, E = app.window.KOS_EXAMS;
