@@ -292,18 +292,64 @@
           if (cc2.named) parts2.push(text(X(p3.x) - 4, Y(p3.y), g.type, { pos: "c", size: 9.5, c: "muted", halo: false }));
         });
         var outOf = function (src) { var p4 = lay.pos[src]; if (!p4) return null; return shapes[src] ? [shapes[src].outX, Y(p4.y)] : [X(p4.x) + 6, Y(p4.y)]; };
-        var fan = {};
+        /* wires: each vertical run gets its own track so no two nets
+           overlap; a net that fans out shares one bus, dotted at every
+           branch (the reader must see which wire goes where) */
+        var W2 = [], used = [], wsty = sty({ s: "var(--text-2)", w: 1.5, lj: "round" });
         (cc2.gates || []).forEach(function (g) {
           if (!shapes[g.id]) return;
           var k3 = (g.in || []).length, gy2 = Y(lay.pos[g.id].y);
           (g.in || []).forEach(function (src, j) {
             var o = outOf(src); if (!o) return;
-            var py2 = k3 === 1 ? gy2 : gy2 + (j - (k3 - 1) / 2) * 14, mxw = (o[0] + shapes[g.id].inX) / 2 + (j - (k3 - 1) / 2) * 6;
-            if (!shapes[src]) mxw = Math.min(mxw, o[0] + 14 + j * 5);
-            fan[src] = (fan[src] || 0) + 1;
-            wires.push('<path d="M' + o[0].toFixed(1) + "," + o[1].toFixed(1) + "H" + mxw.toFixed(1) + "V" + py2.toFixed(1) + "H" + shapes[g.id].inX.toFixed(1) + '"' + sty({ s: "var(--text-2)", w: 1.5, lj: "round" }) + "/>");
+            W2.push({ src: src, o: o, y: k3 === 1 ? gy2 : gy2 + (j - (k3 - 1) / 2) * (k3 > 2 ? 11 : 16), x1: shapes[g.id].inX, isIn: !shapes[src] });
           });
         });
+        /* every gate's box: no wire may run through one */
+        var boxes = (cc2.gates || []).filter(function (g) { return shapes[g.id]; }).map(function (g) {
+          var gy3 = Y(lay.pos[g.id].y); return { id: g.id, x0: shapes[g.id].inX - 6, x1: shapes[g.id].outX + 2, y0: gy3 - 21, y1: gy3 + 21 };
+        });
+        var hClear = function (y, xa, xb, w) { return !boxes.some(function (bx) { return bx.id !== w.src && bx.x1 > Math.min(xa, xb) + 1 && bx.x0 < Math.max(xa, xb) - 1 && y > bx.y0 && y < bx.y1 && !(bx.x0 >= w.x1 - 8); }); };
+        var vClear = function (x, ya, yb) { return !boxes.some(function (bx) { return x > bx.x0 && x < bx.x1 && bx.y1 > Math.min(ya, yb) && bx.y0 < Math.max(ya, yb); }); };
+        var clash = function (w, x, ya, yb) { return used.some(function (u) { return u.src !== w.src && Math.abs(u.x - x) < 9 && u.ylo - 5 < Math.max(ya, yb) && Math.min(ya, yb) < u.yhi + 5; }); };
+        var take = function (w, x, ya, yb) { used.push({ src: w.src, x: x, ylo: Math.min(ya, yb), yhi: Math.max(ya, yb) }); };
+        W2.slice().sort(function (a, b) { return Math.abs(b.y - b.o[1]) - Math.abs(a.y - a.o[1]); }).forEach(function (w) {
+          w.tx = null; w.lane = null;
+          var lo = w.o[0] + 8, hi = w.x1 - 8, oy = w.o[1];
+          if (Math.abs(w.y - oy) < 0.5 && hClear(oy, w.o[0], w.x1, w)) return;
+          var mid = w.isIn ? Math.min(lo + 8, (lo + hi) / 2) : (lo + hi) / 2, cands = [];
+          for (var k = 0; k < 120; k++) { var c = mid + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 10; if (c >= lo && c <= hi) cands.push(c); }
+          /* one turn: the same net's bus first, then the nearest free track */
+          var ok = function (x) { return hClear(oy, w.o[0], x, w) && hClear(w.y, x, w.x1, w) && vClear(x, oy, w.y); };
+          var mine = used.filter(function (u) { return u.src === w.src && u.x >= lo && u.x <= hi && ok(u.x) && !clash(w, u.x, oy, w.y); })[0];
+          if (mine) { w.tx = mine.x; take(w, mine.x, oy, w.y); return; }
+          for (var i = 0; i < cands.length && w.tx == null; i++) if (ok(cands[i]) && !clash(w, cands[i], oy, w.y)) w.tx = cands[i];
+          if (w.tx != null) { take(w, w.tx, oy, w.y); return; }
+          /* no straight way: out of the source, along a free lane, into the gate */
+          var t1 = cands.filter(function (x) { return x < (lo + hi) / 2; }).sort(function (a, b) { return a - b; }), t2 = cands.filter(function (x) { return x >= (lo + hi) / 2; }).sort(function (a, b) { return b - a; });
+          for (var d = 1; d < 40 && w.lane == null; d++) {
+            [oy - d * 12, w.y + d * 12, oy + d * 12, w.y - d * 12].forEach(function (L) {
+              if (w.lane != null) return;
+              var a1 = t1.filter(function (x) { return hClear(oy, w.o[0], x, w) && vClear(x, oy, L) && !clash(w, x, oy, L); })[0];
+              var a2 = t2.filter(function (x) { return hClear(w.y, x, w.x1, w) && vClear(x, L, w.y) && !clash(w, x, L, w.y); })[0];
+              if (a1 != null && a2 != null && hClear(L, a1, a2, w)) { w.tx = a1; w.tx2 = a2; w.lane = L; }
+            });
+          }
+          if (w.lane != null) { take(w, w.tx, oy, w.lane); take(w, w.tx2, w.lane, w.y); }
+          else { w.tx = mid; take(w, mid, oy, w.y); }
+        });
+        var dots = {};
+        W2.forEach(function (w) {
+          var o = w.o;
+          wires.push('<path d="M' + o[0].toFixed(1) + "," + o[1].toFixed(1) + (w.tx == null ? "" : w.lane != null ? "H" + w.tx.toFixed(1) + "V" + w.lane.toFixed(1) + "H" + w.tx2.toFixed(1) + "V" + w.y.toFixed(1) : "H" + w.tx.toFixed(1) + "V" + w.y.toFixed(1)) + "H" + w.x1.toFixed(1) + '"' + wsty + "/>");
+          if (w.tx == null || w.lane != null) return;
+          var net = W2.filter(function (v) { return v !== w && v.src === w.src; });
+          var dir = w.y > o[1] ? 1 : -1;
+          /* the shared line runs on past this turn: a branch */
+          if (net.some(function (v) { return (v.tx == null ? v.x1 : v.tx) > w.tx + 0.5 || (v.tx === w.tx && (v.y - o[1]) * dir < 0); })) dots[w.tx.toFixed(1) + "," + o[1].toFixed(1)] = 1;
+          /* the bus runs on past this wire's turn into its gate */
+          if (net.some(function (v) { return v.tx === w.tx && (v.y - o[1]) * dir > (w.y - o[1]) * dir + 0.5; })) dots[w.tx.toFixed(1) + "," + w.y.toFixed(1)] = 1;
+        });
+        Object.keys(dots).forEach(function (k) { var p6 = k.split(","); wires.push('<circle cx="' + p6[0] + '" cy="' + p6[1] + '" r="2.6"' + sty({ f: "var(--text-2)" }) + "/>"); });
         (cc2.inputs || []).forEach(function (n) {
           var p5 = lay.pos[n];
           parts2.push('<circle cx="' + (X(p5.x) + 6).toFixed(1) + '" cy="' + Y(p5.y).toFixed(1) + '" r="3"' + sty({ f: "var(--text-2)" }) + "/>");
