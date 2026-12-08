@@ -497,7 +497,7 @@ C["compsci:NEA.3"] = {
       "**Signposting**: each technique has its own numbered section in the report, so the assessor can find it — then the full code listing follows.",
       "**Honesty**: it states where code was adapted from online sources (a star-drawing class, an explosion animation) and what was changed. Do the same — reference anything you did not write."
     ] },
-    { worked: { tag: "example", title: "Which group?", q: "Place each in Table 1: (a) storing scores in a List<int> and finding the maximum (b) a SQL query joining three tables with a parameter for the user (c) a Dictionary<string, int> of word counts (d) your own merge sort of 10 000 records (e) a WinForms app with one Settings class.",
+    { worked: { tag: "example", title: "Which group?", q: "Place each in the technique groups summarised here:\n\n| Group | Typical techniques |\n|---|---|\n| A | hash tables, trees, graphs, recursion, cross-table parameterised SQL, merge sort, complex OOP |\n| B | 2–3 table database, dictionaries, bubble sort, binary search, file handling, simple OOP |\n| C | 1-D arrays, simple data types, linear search, single-table database |\n\n(a) storing scores in a List<int> and finding the maximum (b) a SQL query joining three tables with a parameter for the user (c) a Dictionary<string, int> of word counts (d) your own merge sort of 10 000 records (e) a WinForms app with one Settings class.",
       steps: [{ m: "(a) Group C — a 1-D list and a simple calculation", mk: "C" }, { m: "(b) Group A — cross-table parameterised SQL", mk: "A" }, { m: "(c) Group B — dictionaries", mk: "B" }, { m: "(d) Group A — merge sort or similarly efficient sort", mk: "A" }, { m: "(e) Group B at most — a simple OOP model", mk: "B" }], result: "C, A, B, A, B" } },
 
     { page: "Before you hand it in" },
@@ -519,7 +519,7 @@ C["compsci:NEA.3"] = {
     ["How do the technique levels map to groups A–C?", "Level 1 (1–9) Group C, level 2 (10–18) Group B, level 3 (19–27) Group A."],
     ["What decides the mark within a techniques level?", "Extent the criteria are met, coding style (Table 2) and effectiveness."],
     ["Name the six characteristics of excellent coding style.", "Good interfaces, loose coupling, cohesion, grouped modules, defensive programming, good exception handling."],
-    ["Is Table 2 cumulative?", "Yes — excellent assumes good and basic too."],
+    ["Are the NEA coding-style characteristics (excellent, good, basic) cumulative?", "Yes — excellent assumes good and basic too."],
     ["Is a planned but broken technique credited?", "No — only what the code demonstrates working."],
     ["Name four Group A algorithms.", "Graph/tree traversal, recursion, hashing, merge sort (also cross-table parameterised SQL, complex user-defined algorithms)."],
     ["What should the overview guide contain?", "How to run it (files, paths, database) and where the sophisticated code and hardest objectives are."],

@@ -160,8 +160,8 @@ C["compsci:4.5.4.3"] = {
         { m: "The (positive) number 00100111 must be converted to its negative equivalent, 11011001;", mk: "1 mark" },
         { m: "this negative number is then added to 01001001 (giving 00100010, discarding the carry);", mk: "1 mark", n: "\"Explain\": both the conversion and the addition must be described; working alone with no explanation earns only 1.", fig: addFig("01001001", "11011001", "00100010", "11011001", "01001001 + 11011001: the carry out of the left-hand column is discarded, leaving 00100010 (73 − 39 = 34).") }
       ], result: "Negate 00100111 → 11011001, then add" } },
-    { worked: { tag: "exam", title: "Using a two's complement circuit to subtract", src: "AS June 2016 · P2 Q05.5 · 1 mark",
-      q: "A logic circuit obtains the two's complement of a 3-bit binary number. Explain how this circuit could be used by a processor when subtracting one 3-bit binary number from another.",
+    { worked: { tag: "exam", title: "Using a two's complement circuit to subtract", src: "AS June 2016 · P2 Q05.5 · 1 mark", fig: { items: [{ circuit: { inputs: ["A2", "A1", "A0"], gates: [{ id: "O", type: "OR", in: ["A1", "A0"] }, { id: "X1", type: "XOR", in: ["A1", "A0"] }, { id: "X2", type: "XOR", in: ["A2", "O"] }], outs: { Q2: "X2", Q1: "X1" } } }], cap: "Inputs A2 A1 A0; outputs Q2 Q1 Q0 (Q0 is simply A0, unchanged)." },
+      q: "The logic circuit in the figure obtains the two's complement of a 3-bit binary number. Explain how this circuit could be used by a processor when subtracting one 3-bit binary number from another.",
       steps: [{ m: "Use the circuit on the number to be subtracted, then add the result to the other number.", mk: "1 mark", n: "R. \"the number to be added is negative\" — it is the circuit's output that is added." }], result: "Negate the subtrahend, then add" } },
 
     { page: "Range" },
@@ -255,8 +255,8 @@ C["compsci:4.5.4.4"] = {
     { worked: { tag: "exam", title: "Decimal → fixed point, four and four", src: "AS June 2025 · P2 Q02.6 · 2 marks",
       q: "Represent 5.75 as an 8-bit unsigned fixed point binary number with four bits before and four bits after the binary point.",
       steps: [{ m: "5 → **0101**", mk: "1 mark" }, { m: ".75 = ½ + ¼ → **.1100**", mk: "1 mark", n: "Max 1 if not in the correct format — all eight bits, four each side.", fig: bitsFig("01011100".split(""), ["8","4","2","1","1/2","1/4","1/8","1/16"], { point: 4 }) }], result: "0101.1100", try: [{ notesOnly: true, grid: { cols: ["Decimal", "8-bit pattern (4 . 4)"], rows: [["3.25", "00110100"], ["9.875", "10011110"], ["12.5625", "11001001"], ["0.6875", "00001011"]], given: [[0, 0], [1, 0], [2, 0], [3, 0]], cap: "**Your turn.** Write each as eight bits, four before and four after the point (no point in the answer)." } }] } },
-    { worked: { tag: "exam", title: "Where does the point go?", src: "AS June 2017 · P2 Q02.4 · 1 mark",
-      q: "Figure 2 shows the bit pattern 10011011. Indicate clearly where the binary point must be placed so that the value 19.375 is represented.",
+    { worked: { tag: "exam", title: "Where does the point go?", src: "AS June 2017 · P2 Q02.4 · 1 mark", fig: bitsFig("10011011".split("")),
+      q: "The figure shows the bit pattern 10011011. Indicate clearly where the binary point must be placed so that the value 19.375 is represented.",
       steps: [{ h: "19 = 10011; .375 = ¼ + ⅛ = .011", m: "**10011.011** — the point between the 5th and 6th bits", mk: "1 mark", fig: bitsFig("10011011".split(""), ["16","8","4","2","1","1/2","1/4","1/8"], { point: 5 }) }], result: "10011.011" } },
 
     { page: "Fixed point, two's complement" },
