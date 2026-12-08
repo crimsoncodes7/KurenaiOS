@@ -314,7 +314,8 @@ X("compsci:4.2.5.1", {
       ] },
     { src: "AQA 2024 · P1 Q06.3", q: "A recursive traversal of a five-node binary tree uses a stack. Describe the structure of a five-node tree for which the stack would need to reach its greatest depth.", marks: 2,
       ms: ["Every node has at most one child — the tree is a chain / no node has two children (1)", "e.g. each child is to the left of its parent, giving a depth of five (1)"] },
-    { src: "AQA 2017 · P1 Q04.3", ctx: "A recursive function `Find(Target, Node)` outputs the name at `Node`, returns if it equals `Target`, and otherwise calls itself on the left child if `Target` comes alphabetically before the node's name, else on the right child. A binary search tree has root `Molly`, left child `Dev`, right child `Rosa`; `Rosa` has left child `Omar`.",
+    { src: "AQA 2017 · P1 Q04.3", ctx: "A recursive function `Find(Target, Node)` outputs the name at `Node`, returns if it equals `Target`, and otherwise calls itself on the left child if `Target` comes alphabetically before the node's name, else on the right child. The binary search tree is shown in the figure.",
+      fig: {"items":[{"tree":["Molly",["Dev"],["Rosa",["Omar"],null]],"at":[10,8],"r":23,"dx":70,"dy":58}]},
       parts: [
         { q: "List the function calls and outputs produced by `Find(Omar, Molly)`.", marks: 3, ms: ["Find(Omar, Molly) → outputs Molly (1)", "Find(Omar, Rosa) → outputs Rosa (1)", "Find(Omar, Omar) → outputs Omar and stops (1)", "Max 2 if any additional calls or outputs after Omar"] },
         { q: "State the base case of `Find`.", marks: 1, ms: ["The node's name equals Target (or the node is a leaf / has no child in the required direction) (1)"] }

@@ -30,9 +30,9 @@
       traps: [],
       variations: [
         { v: "A", t: "Tick every set a number is in", m: 2, try: [{"grid":{"cols":["Number","Natural","Integer","Rational","Irrational","Real"],"rows":[["7","Y","Y","Y","N","Y"],["-2","N","Y","Y","N","Y"],["0.75","N","N","Y","N","Y"],["π","N","N","N","Y","Y"],["0","Y","Y","Y","N","Y"]],"given":[[0,0],[1,0],[2,0],[3,0],[4,0]],"cap":"Y or N in every box. AQA's natural numbers start at 0."}}],
-          q: "Copy and complete the table: tick every set each number belongs to. Numbers: $-6$, $0.4$, $\\sqrt{3}$, $12$. Sets: natural, integer, rational, irrational, real.",
+          q: "Copy and complete the table: tick every set each number belongs to. Sets: natural, integer, rational, irrational, real.\n\n| Number | Natural | Integer | Rational | Irrational | Real |\n|---|---|---|---|---|---|\n| $-6$ |  |  |  |  |  |\n| $0.4$ |  |  |  |  |  |\n| $\\sqrt{3}$ |  |  |  |  |  |\n| $12$ |  |  |  |  |  |",
           steps: [["$12$: natural, integer, rational, real. $-6$: integer, rational, real (not natural: it is negative).", "MP1", "Both whole numbers correct across the row"],
-            ["$0.4 = \\frac{2}{5}$: rational, real. $\\sqrt{3}$: irrational, real (it cannot be written as a fraction of integers).", "MP2", "Both non-integers correct, real ticked for both"]],
+            ["$0.4 = \\frac{2}{5}$: rational, real. $\\sqrt{3}$: irrational, real (it cannot be written as a fraction of integers).\n\nCompleted table (✓ = in the set):\n\n| Number | Natural | Integer | Rational | Irrational | Real |\n|---|---|---|---|---|---|\n| $-6$ |  | ✓ | ✓ |  | ✓ |\n| $0.4$ |  |  | ✓ |  | ✓ |\n| $\\sqrt{3}$ |  |  |  | ✓ | ✓ |\n| $12$ | ✓ | ✓ | ✓ |  | ✓ |", "MP2", "Both non-integers correct, real ticked for both"]],
           trap: "Every one of the four is real. Leaving the real column blank for $\\sqrt{3}$ loses the second mark." },
         { v: "B", t: "Give a number in one set but not another", m: 1,
           q: "Give an example of a number that is an integer and rational, but is not a natural number.",

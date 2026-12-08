@@ -212,7 +212,7 @@ C["compsci:4.3.2.1"] = {
       ["", "−1", "", "", "", "4", "U"], ["", "0", "4", "", "", "−1", ""], ["", "−1", "", "", "", "−1", "M"], ["True", "", "", "", "", "", ""]
     ] } },
     { worked: { tag: "exam", title: "Reverse the output", src: "A-level June 2024 · P1 Q06.5 · 1 mark",
-      q: "Describe the changes that need to be made to the algorithm above so that the order that the data values are output in is reversed. You should only describe changes to existing lines; you must not add lines.",
+      q: "A binary tree is stored in three arrays:\n\n| Index | 0 | 1 | 2 | 3 | 4 |\n|---|---|---|---|---|---|\n| `Data` | U | K | Y | H | M |\n| `Dir1` | 1 | 2 | −1 | −1 | −1 |\n| `Dir2` | 4 | 3 | −1 | −1 | −1 |\n\n```pseudo\nDone ← False\nPos ← −1\nCurrent ← 0\nWHILE Done = False\n  WHILE Current ≠ −1\n    Pos ← Pos + 1\n    Temp[Pos] ← Current\n    Current ← Dir1[Current]\n  ENDWHILE\n  IF Pos = −1 THEN\n    Done ← True\n  ELSE\n    OUTPUT Data[Temp[Pos]]\n    Current ← Dir2[Temp[Pos]]\n    Pos ← Pos − 1\n  ENDIF\nENDWHILE\n```\n\nDescribe the changes that need to be made to the algorithm above so that the order that the data values are output in is reversed. You should only describe changes to existing lines; you must not add lines.",
       steps: [{ m: "Change `Current ← Dir1[Current]` to `Current ← Dir2[Current]` AND change `Current ← Dir2[Temp[Pos]]` to `Current ← Dir1[Temp[Pos]]` // swap `Dir1` and `Dir2`;", mk: "1", n: "Right subtree, node, left subtree = descending: M U H K Y. Both lines must change for the mark." }],
       result: "Swap Dir1 and Dir2" } },
 

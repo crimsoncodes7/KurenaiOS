@@ -32,7 +32,7 @@
     practice: [
       [1, 1, "Which end of a relationship line carries the crow's foot?", ["The 'many' end (1)"]],
       [1, 1, "State the degree of the relationship between Country and Capital City.", ["One-to-one (1)"]],
-      [2, 2, "A hospital: each patient is assigned one ward; each ward has many patients. Draw (describe) the relationship and its degree.", ["Ward to Patient (1)", "One-to-many, crow's foot at Patient (1)"]],
+      [2, 2, "A hospital: each patient is assigned one ward; each ward has many patients. Draw (describe) the relationship and its degree.", ["Ward to Patient (1)", "One-to-many, crow's foot at Patient (1)"], { msFig: {"w":360,"h":110,"items":[{"node":"W","at":[70,55],"shape":"box","w":100,"h":40,"t":"Ward"},{"node":"P","at":[290,55],"shape":"box","w":100,"h":40,"t":"Patient"},{"edge":["W","P"],"ends":["1","M"],"label":"is assigned"}]} }],
       [2, 2, "Explain why a relational database cannot directly implement a many-to-many relationship.", ["A foreign key field holds one value (1)", "So a link table is needed (1)"]],
       [3, 3, "Students take many subjects and each subject has many students; each subject has one teacher who may teach several subjects. Describe the entities and relationships.", ["Student, Subject, Teacher, link entity Enrolment (1)", "Student–Enrolment and Subject–Enrolment one-to-many (1)", "Teacher–Subject one-to-many (1)"]],
       [3, 2, "Explain why entity identifiers are needed on an ER diagram.", ["They uniquely identify each entity occurrence (1)", "So relationships can be implemented with foreign keys (1)"]]
