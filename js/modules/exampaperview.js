@@ -255,7 +255,7 @@
     paper.questions.forEach(function (q) {
       var lead = true;
       if (q.ctx || q.fig) { units.push({ est: 50 + (q.fig ? 300 : 0), build: function () { return el("div", { class: "k-ex-su" }, [el("b", { class: "k-ex-pq-n", text: String(q.n) }),
-        el("div", { class: "k-ex-pq-ctx" }, [q.ctx ? html("div", "k-prose", rich(q.ctx)) : null, figEl(q.fig)].filter(Boolean))]); } }); lead = false; }
+        el("div", {}, [q.ctx ? html("div", "k-ex-pq-ctx k-prose", rich(q.ctx)) : null, figEl(q.fig)].filter(Boolean))]); } }); lead = false; }
       q.parts.forEach(function (p, j) {
         var num = lead && j === 0 ? String(q.n) : "", last = j === q.parts.length - 1;
         var total = last && !(paper.format === "ocr-case" || paper.format === "aqa") ? function () { return el("div", { class: "k-ex-pq-total", text: "(Total for Question " + q.n + " is " + q.marks + (q.marks === 1 ? " mark)" : " marks)") }); } : null;

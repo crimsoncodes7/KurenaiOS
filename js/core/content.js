@@ -695,8 +695,7 @@
          it (5.19); embedded { lab } sandboxes and Notes-only "Your turn"
          variations never belong on Exam Questions */
       if (w.fig) item.fig = w.fig;
-      /* what the answer looks like (89c): a step's figure — the sketch, the
-         shaded region, the finished diagram — rides with the mark scheme */
+      /* a step's figure is what the answer looks like (89c) */
       var msFig = [];
       (w.steps || []).forEach(function (st) { if (st && st.fig) msFig = msFig.concat(Array.isArray(st.fig) ? st.fig : [st.fig]); });
       if (msFig.length) item.msFig = msFig;
