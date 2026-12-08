@@ -411,6 +411,7 @@ X("maths:S3.3", {
         { q: "Comment on whether the model is likely to be realistic.", marks: 1, ms: ["B1: unrealistic — the coin's bias would not depend on the spinner (the events would be independent in practice)"] }
       ] },
     { src: "Edexcel 2024 · P3 Q6", ctx: "In a Venn diagram of events $A$ and $B$: $P(A \\cap B') = 0.3$, $P(A \\cap B) = x$, $P(A' \\cap B) = 0.2$ and $P(A' \\cap B') = 0.5 - x$.",
+      fig: {"w": 380, "h": 240, "items": [{"poly": [[10, 10], [370, 10], [370, 230], [10, 230]], "c": "muted", "w": 1.4}, {"circle": [140, 115, 70], "fill": "accent", "alpha": 0.09, "c": "accent", "w": 1.8}, {"text": [90, 53], "t": "A", "size": 14, "c": "accent", "b": true, "i": true}, {"circle": [230, 115, 70], "fill": "accent2", "alpha": 0.09, "c": "accent2", "w": 1.8}, {"text": [280, 53], "t": "B", "size": 14, "c": "accent2", "b": true, "i": true}, {"text": [100, 115], "t": "0.3", "size": 12.5, "c": "text"}, {"text": [185, 115], "t": "x", "size": 12.5, "c": "text"}, {"text": [270, 115], "t": "0.2", "size": 12.5, "c": "text"}, {"text": [34, 215], "t": "0.5 − x", "size": 12.5, "c": "text"}], "cap": "Venn diagram for $A$ and $B$."},
       parts: [
         { q: "Write down the range of possible values of $x$.", marks: 1, ms: ["B1: $0 \\le x \\le 0.5$"] },
         { q: "Find $P(A|B)$ in terms of $x$ and hence the range of possible values of $P(A|B)$.", marks: 3, ms: ["M1: $P(A|B) = \\dfrac{x}{x + 0.2}$", "A1: at $x = 0$ it is 0; at $x = 0.5$ it is $\\tfrac{5}{7}$", "A1: $0 \\le P(A|B) \\le \\tfrac57$"] },

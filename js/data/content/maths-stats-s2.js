@@ -256,6 +256,7 @@ C["maths:S2.1"] = {
       ], result: "$Q_1 = 1.81$, $Q_2 = 1.85$, $Q_3 = 1.92$, whiskers to 1.72 and 2.00" } },
     { worked: { tag: "exam", title: "Read a box plot; outliers by a standard-deviation rule", src: "A-level Oct 2020 · P3 Q3(a)–(e) · 6 marks",
       q: "The times, $x$ minutes, for 27 people to complete a puzzle are shown in a box plot: lower whisker 7, $Q_1 = 14$, median 20, $Q_3 = 25$, upper whisker 40, and outliers at 46 and 68. **(a)** Find the range. **(b)** Find the interquartile range. Also $\\sum x = 607.5$ and $\\sum x^2 = 17\\,623.25$. **(c)** Calculate the mean. **(d)** Calculate the standard deviation. Taruni defines an outlier as a value more than 3 standard deviations above the mean. **(e)** State how many outliers Taruni would say there are, giving a reason.",
+      fig: {"x": [0, 75], "y": [0, 3], "axes": {"xt": [7, 14, 20, 25, 40, 46, 68], "x": "x (minutes)", "y": "", "grid": false}, "items": [{"boxplot": {"min": 7, "q1": 14, "med": 20, "q3": 25, "max": 40, "out": [46, 68]}, "y": 1.5, "h": 0.9}], "cap": "Box plot of the 27 times."},
       steps: [
         { h: "(a) Range uses the extreme values, outliers included", m: "$68 - 7 = 61$ minutes", mk: "B1", n: "Not $40 - 7$: the whisker end is not the maximum when there are outliers." },
         { h: "(b)", m: "$25 - 14 = 11$ minutes", mk: "B1" },
