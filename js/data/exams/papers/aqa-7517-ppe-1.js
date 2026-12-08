@@ -156,7 +156,7 @@
 
       /* ---------- 5 · object-oriented programming (11) ---------- */
       { n: 5, title: "Object-oriented programming",
-        stem: "A cinema's booking system is written using object-oriented programming. Part of the definition of the class Ticket is shown below.",
+        stem: "A cinema's booking system is written using object-oriented programming. Part of the definition of the class Ticket is as follows.",
         parts: [
           { label: "05.1", command: "State", ref: "4.1.2.3", marks: 1,
             code: ["CLASS Ticket",
@@ -251,6 +251,7 @@
             ms: ["It contains a cycle, e.g. A–B–E–D–A (1)"],
             guide: "A. \"it has 8 edges; a tree with 7 vertices has 6\". R. \"it is not a binary tree\"." },
           { label: "07.2", command: "Complete", ref: "4.3.1.1", marks: 3,
+            msFig: {"w":380,"h":275,"items":[{"node":"A","at":[40,100],"r":17,"fill":"accent"},{"node":"B","at":[120,40],"r":17,"fill":"accent"},{"node":"D","at":[120,160],"r":17,"fill":"accent"},{"node":"E","at":[220,100],"r":17,"fill":"accent"},{"node":"C","at":[220,210],"r":17,"fill":"accent"},{"node":"G","at":[320,100],"r":17,"fill":"accent"},{"node":"F","at":[320,210],"r":17,"fill":"accent"},{"edge":["A","B"]},{"edge":["A","D"]},{"edge":["B","E"]},{"edge":["D","E"]},{"edge":["C","D"]},{"edge":["E","G"]},{"edge":["C","F"]},{"edge":["F","G"]},{"text":[57,83],"t":"1","size":11,"c":"accent2","b":true,"pos":"c"},{"text":[137,23],"t":"2","size":11,"c":"accent2","b":true,"pos":"c"},{"text":[137,143],"t":"3","size":11,"c":"accent2","b":true,"pos":"c"},{"text":[237,83],"t":"4","size":11,"c":"accent2","b":true,"pos":"c"},{"text":[237,193],"t":"5","size":11,"c":"accent2","b":true,"pos":"c"},{"text":[337,83],"t":"6","size":11,"c":"accent2","b":true,"pos":"c"},{"text":[337,193],"t":"7","size":11,"c":"accent2","b":true,"pos":"c"},{"text":[180,262],"t":"Numbers show the order the vertices are removed from the queue","size":11,"c":"muted","pos":"c"}]},
             q: "A breadth-first traversal is carried out on the graph, starting at vertex A. A vertex's unvisited neighbours are added to the queue in alphabetical order.\n\nComplete the table to show each vertex as it is removed from the queue and the contents of the queue after its unvisited neighbours have been added. The first row has been completed for you.",
             fill: { head: ["Vertex removed from the queue", "Queue after its neighbours are added (front first)"], rows: [
               ["A", "B, D"], ["", ""], ["", ""], ["", ""], ["", ""], ["", ""], ["", ""]] },
