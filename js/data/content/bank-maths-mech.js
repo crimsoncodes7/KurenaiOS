@@ -477,6 +477,7 @@ X("maths:M8.4", {
   ],
   exam: [
     { level: "AS", src: "Edexcel AS 2019 · P2 Q2", ctx: "A ball $A$ of mass 3 kg lies on a smooth horizontal table. It is connected by a light inextensible string passing over a smooth pulley at the edge of the table to a ball $B$ of mass 2 kg hanging freely. The system is released from rest.",
+      fig: {"w": 520, "h": 280, "items": [{"poly": [[30, 110], [330, 110], [330, 262], [30, 262]], "fill": "muted", "alpha": 0.08, "c": "text2", "w": 1.6}, {"line": [[20, 262], [500, 262]], "c": "text2", "w": 2}, {"poly": [[123, 80], [177, 80], [177, 110], [123, 110]], "fill": "accent", "alpha": 0.25, "c": "accent", "w": 1.6}, {"text": [150, 95], "t": "A 3 kg", "size": 11.5, "c": "text", "b": true}, {"circle": [345, 110, 15], "c": "text2", "w": 1.8}, {"line": [[177, 95], [345, 95]], "c": "text2", "w": 1.4}, {"line": [[360, 110], [360, 172]], "c": "text2", "w": 1.4}, {"poly": [[340, 172], [380, 172], [380, 202], [340, 202]], "fill": "accent2", "alpha": 0.25, "c": "accent2", "w": 1.6}, {"text": [360, 187], "t": "B 2 kg", "size": 11.5, "c": "text", "b": true}]},
       parts: [
         { q: "Write down an equation of motion for each ball.", marks: 2, ms: ["B1: $A$: $T = 3a$", "B1: $B$: $2g - T = 2a$"] },
         { q: "Find the acceleration of the system and the tension in the string.", marks: 3, ms: ["M1: adds: $2g = 5a$", "A1: $a = 3.92$ m/s²", "A1: $T = 11.8$ N"] },
@@ -484,6 +485,7 @@ X("maths:M8.4", {
         { q: "State how the answers would change if the table were rough.", marks: 1, ms: ["B1: friction on $A$ would reduce the acceleration and the tension would be larger (closer to $2g$)"] }
       ] },
     { level: "AS", src: "Edexcel AS Nov 2021 · P2 Q3", ctx: "Two particles $P$ (2 kg) and $Q$ (3 kg) are connected by a light inextensible string over a smooth fixed pulley. $Q$ is 1 m above the floor and the system is released from rest with the string taut.",
+      fig: {"w": 520, "h": 270, "items": [{"line": [[60, 250], [460, 250]], "c": "text2", "w": 2}, {"circle": [260, 40, 30], "c": "text2", "w": 1.8}, {"line": [[230, 40], [230, 160]], "c": "text2", "w": 1.4}, {"line": [[290, 40], [290, 160]], "c": "text2", "w": 1.4}, {"poly": [[208, 160], [252, 160], [252, 190], [208, 190]], "fill": "accent", "alpha": 0.25, "c": "accent", "w": 1.6}, {"text": [230, 175], "t": "P 2 kg", "size": 11.5, "c": "text", "b": true}, {"poly": [[268, 160], [312, 160], [312, 190], [268, 190]], "fill": "accent2", "alpha": 0.25, "c": "accent2", "w": 1.6}, {"text": [290, 175], "t": "Q 3 kg", "size": 11.5, "c": "text", "b": true}, {"line": [[330, 190], [330, 250]], "c": "muted", "w": 1.2, "arrow": "both"}, {"text": [350.0, 220.0], "t": "1 m", "size": 11.5, "c": "text2"}]},
       parts: [
         { q: "Find the acceleration and the tension.", marks: 4, ms: ["M1: $3g - T = 3a$ and $T - 2g = 2a$", "A1: $a = \\tfrac g5 = 1.96$ m/s²", "M1: $T = 2(9.8 + 1.96)$", "A1: $23.5$ N"] },
         { q: "Find the speed of $Q$ when it hits the floor.", marks: 2, ms: ["M1: $v^2 = 2 \\times 1.96 \\times 1$", "A1: $1.98$ m/s"] },
@@ -523,6 +525,7 @@ X("maths:M8.5", {
   ],
   exam: [
     { src: "Edexcel Specimen · P3 Q3", ctx: "A box of mass 10 kg is pulled up a rough plane inclined at 20° to the horizontal by a rope inclined at 30° to the plane. The tension in the rope is 80 N and the coefficient of friction is 0.3.",
+      fig: {"w": 460, "h": 260, "items": [{"poly": [[40, 230], [370, 230], [370, 109.9]], "fill": "muted", "alpha": 0.12, "c": "text2", "w": 1.6}, {"arc": [40, 230, 36, 0, 20], "label": "α", "c": "accent3"}, {"poly": [[171.6, 182.1], [227.9, 161.6], [216.3, 129.6], [159.9, 150.2]], "fill": "accent", "alpha": 0.25, "c": "accent", "w": 1.6}, {"text": [193.9, 155.9], "t": "10 kg", "b": true, "size": 11.5, "c": "text"}, {"vec": [[222.1, 145.6], [299.3, 53.7]], "c": "accent", "w": 2.2}, {"text": [310.8, 39.9], "t": "80 N", "size": 12.5, "c": "accent", "b": true}], "cap": "The rope makes 30° with the plane."},
       parts: [
         { q: "Find the normal reaction between the box and the plane.", marks: 3, ms: ["M1: perpendicular to plane: $R + 80\\sin30° = 10g\\cos20°$", "A1: $R = 92.09 - 40$", "A1: $52.1$ N"] },
         { q: "Find the acceleration of the box up the plane.", marks: 4, ms: ["M1: $F = 0.3R = 15.6$", "M1: $80\\cos30° - 10g\\sin20° - 15.6 = 10a$", "A1: $69.28 - 33.52 - 15.63 = 10a$", "A1: $a = 2.01$ m/s²"] },
@@ -534,6 +537,7 @@ X("maths:M8.5", {
         { q: "Find the acceleration of the crate.", marks: 4, ms: ["M1: $F = 0.3 \\times 153.7 = 46.1$", "M1: $100\\cos25° - 46.1 = 20a$", "A1: $90.6 - 46.1 = 20a$", "A1: $2.23$ m/s²"] }
       ] },
     { src: "Edexcel Oct 2021 · P3 Q2", ctx: "Two stones $A$ (2 kg) and $B$ (3 kg) are connected by a light inextensible string over a smooth pulley at the top of a smooth plane inclined at 30°. $A$ rests on the plane and $B$ hangs vertically. The system is released from rest.",
+      fig: {"w": 520, "h": 270, "items": [{"poly": [[40, 250], [370, 250], [370, 59.5]], "fill": "muted", "alpha": 0.12, "c": "text2", "w": 1.6}, {"arc": [40, 250, 36, 0, 30], "label": "α", "c": "accent3"}, {"poly": [[162.5, 179.3], [214.5, 149.3], [197.5, 119.8], [145.5, 149.8]], "fill": "accent", "alpha": 0.25, "c": "accent", "w": 1.6}, {"text": [180.0, 149.5], "t": "A 2 kg", "b": true, "size": 11.5, "c": "text"}, {"line": [[206.0, 134.5], [366.0, 42.2]], "c": "text2", "w": 1.4}, {"circle": [366.0, 42.153903091734776, 9], "c": "text2", "w": 1.8}, {"line": [[375.0, 42.2], [375.0, 102.2]], "c": "text2", "w": 1.4}, {"poly": [[355.0, 102.15390309173478], [395.0, 102.15390309173478], [395.0, 132.15390309173478], [355.0, 132.15390309173478]], "fill": "accent2", "alpha": 0.25, "c": "accent2", "w": 1.6}, {"text": [375.0, 117.2], "t": "B 3 kg", "size": 11.5, "c": "text", "b": true}]},
       parts: [
         { q: "Find the acceleration of the system.", marks: 4, ms: ["M1: $A$: $T - 2g\\sin30° = 2a$", "M1: $B$: $3g - T = 3a$", "A1: $3g - g = 5a$", "A1: $a = 3.92$ m/s²"] },
         { q: "Find the tension in the string.", marks: 2, ms: ["M1: $T = 3(9.8 - 3.92)$", "A1: $17.6$ N"] },
@@ -571,12 +575,14 @@ X("maths:M8.6", {
   ],
   exam: [
     { src: "Edexcel 2024 · P3 Q3", ctx: "A particle is released from rest on a rough plane inclined at angle $\\alpha$ to the horizontal, where $\\tan\\alpha = \\tfrac{5}{12}$. The coefficient of friction is $\\mu$, and the particle slides down the plane.",
+      fig: {"w": 400, "h": 260, "items": [{"poly": [[40, 230], [370, 230], [370, 92.5]], "fill": "muted", "alpha": 0.12, "c": "text2", "w": 1.6}, {"arc": [40, 230, 36, 0, 22.62], "label": "α", "c": "accent3"}, {"poly": [[169.2, 176.2], [224.6, 153.1], [211.5, 121.7], [156.2, 144.8]], "fill": "accent", "alpha": 0.25, "c": "accent", "w": 1.6}, {"text": [190.4, 148.9], "t": "P", "b": true, "size": 11.5, "c": "text"}], "cap": "The plane is rough; the particle slides down."},
       parts: [
         { q: "Show that the acceleration of the particle is $\\dfrac{g(5 - 12\\mu)}{13}$.", marks: 5, ms: ["B1: $R = mg\\cos\\alpha = \\tfrac{12}{13}mg$", "M1: $F = \\mu R$", "M1: $mg\\sin\\alpha - \\mu R = ma$", "A1: $\\tfrac{5}{13}mg - \\tfrac{12}{13}\\mu mg = ma$", "A1: $a = \\tfrac{g(5 - 12\\mu)}{13}$ (cso)"] },
         { q: "Given that the particle takes 2 seconds to slide 2.8 m from rest, find $\\mu$.", marks: 3, ms: ["M1: $2.8 = \\tfrac12 a(4) \\Rightarrow a = 1.4$", "M1: $5 - 12\\mu = \\tfrac{1.4 \\times 13}{9.8}$", "A1: $\\mu = 0.262$ (awrt 0.26)"] },
         { q: "State the largest value of $\\mu$ for which the particle would slide.", marks: 1, ms: ["B1: $\\mu < \\tfrac{5}{12}$"] }
       ] },
     { src: "Edexcel 2022 · P3 Q2", ctx: "A block of mass 5 kg rests on a rough plane inclined at 30° to the horizontal. It is held in equilibrium by a horizontal force of magnitude 20 N. The coefficient of friction is 0.4.",
+      fig: {"w": 420, "h": 260, "items": [{"poly": [[40, 240], [360, 240], [360, 55.2]], "fill": "muted", "alpha": 0.12, "c": "text2", "w": 1.6}, {"arc": [40, 240, 36, 0, 30], "label": "α", "c": "accent3"}, {"poly": [[161.2, 170.0], [213.2, 140.0], [196.2, 110.6], [144.2, 140.6]], "fill": "accent", "alpha": 0.25, "c": "accent", "w": 1.6}, {"text": [178.7, 140.3], "t": "5 kg", "b": true, "size": 11.5, "c": "text"}, {"vec": [[78.7, 140.3], [148.7, 140.3]], "c": "accent", "w": 2.2}, {"text": [53.7, 140.3], "t": "20 N", "size": 12.5, "c": "accent", "b": true}], "cap": "The 20 N force is horizontal."},
       parts: [
         { q: "Find the normal reaction.", marks: 2, ms: ["M1: $R = 5g\\cos30° + 20\\sin30°$", "A1: $52.4$ N"] },
         { q: "Find the magnitude and direction of the frictional force.", marks: 4, ms: ["M1: along the plane: $F + 20\\cos30° = 5g\\sin30°$ (taking $F$ up the plane)", "A1: $F = 24.5 - 17.32$", "A1: $7.18$ N", "A1: acting up the plane (the block would otherwise slide down)"] },
@@ -589,6 +595,7 @@ X("maths:M8.6", {
         { q: "The rope is now pulled with tension 150 N at the same angle. Find the acceleration of the box.", marks: 3, ms: ["M1: $R = 294 - 150\\sin20° = 242.7$; $F = 121.3$", "M1: $150\\cos20° - 121.3 = 30a$", "A1: $a = 0.654$ m/s² (awrt 0.65)"] }
       ] },
     { src: "Edexcel Oct 2020 · P3 Q1", ctx: "A brick of mass 2 kg rests on a rough plane inclined at 20° to the horizontal and is on the point of sliding down the plane.",
+      fig: {"w": 420, "h": 250, "items": [{"poly": [[40, 230], [370, 230], [370, 109.9]], "fill": "muted", "alpha": 0.12, "c": "text2", "w": 1.6}, {"arc": [40, 230, 36, 0, 20], "label": "α", "c": "accent3"}, {"poly": [[171.6, 182.1], [227.9, 161.6], [216.3, 129.6], [159.9, 150.2]], "fill": "accent", "alpha": 0.25, "c": "accent", "w": 1.6}, {"text": [193.9, 155.9], "t": "2 kg", "b": true, "size": 11.5, "c": "text"}]},
       parts: [
         { q: "Find the normal reaction.", marks: 2, ms: ["M1: $R = 2g\\cos20°$", "A1: $18.4$ N"] },
         { q: "Find the coefficient of friction.", marks: 3, ms: ["M1: $F = 2g\\sin20°$ and $F = \\mu R$", "M1: $\\mu = \\tan20°$", "A1: $0.364$"] },
