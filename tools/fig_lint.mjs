@@ -51,6 +51,9 @@ const REF = [
   new RegExp("\\b(?:this|these) (?:" + PICT + ")\\b(?! (?:is|are|has|have|can|will|would|should|must|uses?|works?|means?|makes?|runs?|gives?|takes?|was|were)\\b)", "i"),
   new RegExp("\\bin the (?:" + PICT + "|table)\\b", "i"),
   /\b(?:Table|Diagram|Graph|Source|Extract)\s+\d+\b/,
+  /* "A histogram shows…", "The graph of y = f(x) below…" (not "a truth
+     table shows that…", which states a fact rather than printing one) */
+  new RegExp("\\b(?:a|the|this) (?:" + PICT + "|curve|sketch|network|graph of [^.]{1,40}?) (?:shows(?! that)|represents|illustrates|summarises|displays|below|above|opposite)\\b", "i"),
   /\b(?:copy and )?complete the (?:table|trace table|truth table|diagram|graph|grid)\b/i,
   /\b(?:use|using|from|read off|refer to|look at|study) the (?:table|diagram|graph|figure|chart|code|pseudo-?code|algorithm|data|histogram|box ?plots?|tree|network|circuit|flowchart)\b/i
 ];
@@ -115,6 +118,8 @@ function figCount(x) {
 function kindNeeded(s) {
   if (/\b(?:pseudo-?code|code|algorithm|program|subroutine|trace table)\b/i.test(s)) return "code";
   if (/\btruth table\b/i.test(s)) return "table";
+  /* a picture noun needs a picture: a table of bar heights is not a histogram */
+  if (new RegExp("\\b(?:" + PICT.replace("|truth table|trace table", "") + "|curve|sketch|network|map)\\b", "i").test(s)) return "pict";
   if (/\btable|data|spreadsheet|extract\b/i.test(s)) return "table";
   return "fig";
 }
@@ -122,6 +127,7 @@ function satisfies(have, need) {
   if (have.has(need)) return true;
   if (need === "code") return have.has("trace") || have.has("predict") || have.has("sql") || have.has("fig");
   if (need === "table") return have.has("grid") || have.has("trace") || have.has("fig") || have.has("sql");
+  if (need === "pict") return have.has("fig") || have.has("gates") || have.has("lab");
   if (need === "fig") return have.has("gates") || have.has("lab") || have.has("table");
   return false;
 }

@@ -103,7 +103,7 @@ C["maths:S2.1"] = {
       "3. Every other frequency = its area × items per square.",
       "4. If the question asks for a percentage, you also need the **total** area."
     ] } },
-    { worked: { tag: "exam", title: "A histogram with no vertical scale — estimate a percentage", src: "AS June 2020 · P2 Q1 · 4 marks",
+    { worked: { tag: "exam", title: "A histogram with no vertical scale — estimate a percentage", src: "AS June 2020 · P2 Q1 · 4 marks", fig: histFig({ x: [0, 26], y: [0, 13], xl: "time (minutes)", yl: "frequency density", xt: [0, 5, 10, 15, 20, 25], yt: [], w: 460, h: 230, bars: [[2, 10, 1], [10, 12, 8], [12, 15, 4], [15, 18, 12], [18, 22, 3], [22, 24, 2]], cap: "The crossword times: no vertical scale is given." }),
       q: "A histogram shows the times taken by a random sample of students to complete a crossword (no vertical scale is given):\n\n| Time (minutes) | $2\\text{–}10$ | $10\\text{–}12$ | $12\\text{–}15$ | $15\\text{–}18$ | $18\\text{–}22$ | $22\\text{–}24$ |\n| --- | --- | --- | --- | --- | --- | --- |\n| Bar height (grid units) | $1$ | $8$ | $4$ | $12$ | $3$ | $2$ |\n\nThe number of students who took more than 15 minutes is 78. Estimate the percentage of students who took less than 11 minutes.",
       steps: [
         { fig: histFig({ x: [0, 26], y: [0, 13], xl: "minutes", yl: "fd", xt: [0, 5, 10, 15, 20, 25], yt: [], w: 460, h: 230,
@@ -113,7 +113,7 @@ C["maths:S2.1"] = {
         { h: "Area below 11 minutes", m: "$8 \\times 1 + 1 \\times 8 = 16$ squares (the whole 2–10 bar and one minute of the 10–12 bar), so $16 \\times 1.5 = 24$ students.", mk: "M1 A1", n: "M1 for using areas with the scale found from the 78; A1 for 24 (or for 16 squares out of 88)." },
         { h: "Total, then the percentage", m: "All bars: $8 + 16 + 12 + 36 + 12 + 4 = 88$ squares $= 132$ students.\n$\\dfrac{24}{132} \\times 100 = 18.2\\%$", mk: "M1 A1", n: "Part of a bar is taken in proportion to its width — the linear-interpolation assumption that values are spread evenly through the class." }
       ], result: "about 18%" } },
-    { worked: { tag: "exam", title: "Complete the histogram, then the median", src: "AS Nov 2021 · P2 Q2(a)(b) · 7 marks",
+    { worked: { tag: "exam", title: "Complete the histogram, then the median", src: "AS Nov 2021 · P2 Q2(a)(b) · 7 marks", fig: histFig({ x: [0, 92], y: [0, 6], xl: "age", xt: [0, 10, 20, 30, 40, 50, 60, 70, 80, 90], yt: [1, 2, 3, 4, 5, 6], w: 480, h: 240, bars: [[5, 20, 3], [40, 65, 5.2], [65, 80, 4], [80, 90, 0.1]], cap: "The histogram so far: the 0–5 and 20–40 bars are still to draw." }),
       q: "The ages of passengers on an airline are summarised below, together with the frequency densities already plotted on the histogram:\n\n| Age ($x$ years) | $0 \\le x < 5$ | $5 \\le x < 20$ | $20 \\le x < 40$ | $40 \\le x < 65$ | $65 \\le x < 80$ | $80 \\le x < 90$ |\n| --- | --- | --- | --- | --- | --- | --- |\n| Frequency | $5$ | $45$ | $90$ | $?$ | $?$ | $1$ |\n| Plotted frequency density | — | $3$ | — | $5.2$ | $4$ | $0.1$ |\n\n**(a)** Complete the histogram. **(b)** Use linear interpolation to estimate the median age.",
       steps: [
         { h: "(a) Find the scale from a known bar", m: "$5 \\le x < 20$: frequency 45, width 15, so frequency density $= \\dfrac{45}{15} = 3$ — which fixes the vertical scale.", mk: "M1" },
@@ -134,7 +134,7 @@ C["maths:S2.1"] = {
           extra: [{ text: [246.5, 5.7], t: "15", c: "accent2", b: true, size: 12 }, { text: [257.5, 2.5], t: "9", c: "accent2", b: true, size: 12 }],
           cap: "Frequency density = frequency ÷ width: the 255–260 bar is $\\frac{5}{3}$ as wide as the 245–248 one and holds $\\frac{9}{15}$ of its area." }) }
       ], result: "width 2 cm, height 3.6 cm" } },
-    { worked: { tag: "exam", title: "A probability from part of the histogram; is a Normal model suitable?", src: "A-level June 2023 · P3 Q6(a)(b) · 3 marks",
+    { worked: { tag: "exam", title: "A probability from part of the histogram; is a Normal model suitable?", src: "A-level June 2023 · P3 Q6(a)(b) · 3 marks", fig: histFig({ bars: [[0, 4, 2.5], [4, 7, 3], [7, 12, 4.2], [12, 16, 4], [16, 20, 3.5], [20, 40, 1]], x: [0, 42], y: [0, 5], w: 500, h: 230, xt: [4, 7, 12, 16, 20, 40], yt: [1, 2, 3, 4], xl: "T (hours)", cap: "How long the 90 patients stayed." }),
       q: "A histogram of the hours, $T$, that 90 patients stay in hospital has the following bars:\n\n| Stay ($T$ hours) | $0\\text{–}4$ | $4\\text{–}7$ | $7\\text{–}12$ | $12\\text{–}16$ | $16\\text{–}20$ | $20\\text{–}40$ |\n| --- | --- | --- | --- | --- | --- | --- |\n| Frequency density | $2.5$ | $3$ | $4.2$ | $4$ | $3.5$ | $1$ |\n\n**(a)** Use the histogram to estimate $P(10 < T < 30)$. The data have mean 14.9 hours and standard deviation 9.3 hours, and Tomas suggests modelling $T$ by $N(14.9, 9.3^2)$. **(b)** With reference to the histogram, state, giving a reason, whether or not Tomas' model could be suitable.",
       steps: [
         { h: "(a) Area between 10 and 30", m: "$\\underbrace{2 \\times 4.2}_{10\\text{–}12} + \\underbrace{4 \\times 4}_{12\\text{–}16} + \\underbrace{4 \\times 3.5}_{16\\text{–}20} + \\underbrace{10 \\times 1}_{20\\text{–}30} = 8.4 + 16 + 14 + 10 = 48.4$", mk: "M1", n: "Two partial bars: 2 of the 7–12 bar's 5 hours, and 10 of the 20–40 bar's 20 hours." },
@@ -165,7 +165,7 @@ C["maths:S2.1"] = {
       "A symmetrical curve has its median (and mean) on the line of symmetry.",
       "A model curve on a finite interval cannot describe values outside it — that is the usual limitation asked for."
     ] } },
-    { worked: { tag: "exam", title: "Interpolate a median, then fit a frequency-density curve", src: "AS June 2022 · P2 Q3 · 8 marks",
+    { worked: { tag: "exam", title: "Interpolate a median, then fit a frequency-density curve", src: "AS June 2022 · P2 Q3 · 8 marks", fig: histFig({ bars: [[0, 1, 15], [1, 2, 35], [2, 3.5, 50], [3.5, 4.5, 55], [4.5, 6.5, 26], [6.5, 8, 16]], x: [-0.3, 8.6], y: [0, 60], w: 480, h: 240, xt: [1, 2, 3.5, 4.5, 6.5, 8], yt: [15, 35, 50, 55], xl: "height x (cm)", cap: "The heights of the 256 seedlings." }),
       q: "A histogram shows the heights of 256 seedlings:\n\n| Height ($x$ cm) | $0\\text{–}1$ | $1\\text{–}2$ | $2\\text{–}3.5$ | $3.5\\text{–}4.5$ | $4.5\\text{–}6.5$ | $6.5\\text{–}8$ |\n| --- | --- | --- | --- | --- | --- | --- |\n| Frequency density | $15$ | $35$ | $50$ | $55$ | $26$ | $16$ |\n\n**(a)** Use linear interpolation to estimate the median height. Chris models the frequency density by $y = kx(8 - x)$, $0 \\le x \\le 8$. **(b)** Find the value of $k$. **(c)** Using this model, write down the median height.",
       steps: [
         { h: "(a) Frequencies = fd × width", m: "$15,\\ 35,\\ 50 \\times 1.5 = 75,\\ 55,\\ 26 \\times 2 = 52,\\ 16 \\times 1.5 = 24$ (total 256)\nCumulative: $15,\\ 50,\\ 125,\\ 180,\\ \\ldots$", mk: "M1 A1", n: "The 2–3.5 class is 1.5 wide: forgetting this (writing 50) is the commonest slip." },
@@ -177,7 +177,7 @@ C["maths:S2.1"] = {
           cap: "The model's area is 256, like the histogram's; it peaks at 48 halfway between its roots, so its median is 4 cm." }) },
         { h: "(c) Symmetry", m: "$y = 3x(8 - x)$ is symmetrical about $x = 4$, so the model median is **4 cm**.", mk: "B1", n: "No calculation needed — a parabola with roots 0 and 8 peaks halfway between them." }
       ], result: "(a) 3.55 cm (b) $k = 3$ (c) 4 cm" } },
-    { worked: { tag: "exam", title: "Complete a table and histogram; fit $y = \\frac{k}{x^2}$", src: "AS June 2024 · P2 Q3 · 7 marks",
+    { worked: { tag: "exam", title: "Complete a table and histogram; fit $y = \\frac{k}{x^2}$", src: "AS June 2024 · P2 Q3 · 7 marks", fig: histFig({ bars: [[1, 2, 64], [2, 3, 25], [3, 4, 13]], x: [0, 8.6], y: [0, 70], w: 480, h: 240, xt: [1, 2, 3, 4, 6, 8], yt: [13, 25, 64], xl: "time x (minutes)", cap: "The histogram so far: the 4–6 and 6–8 bars are still to draw." }),
       q: "The times, $x$ minutes, that 112 customers spent queuing are grouped below (no customer queued for less than 1 or more than 8 minutes):\n\n| Time ($x$ minutes) | $1\\text{–}2$ | $2\\text{–}3$ | $3\\text{–}4$ | $4\\text{–}6$ | $6\\text{–}8$ |\n| --- | --- | --- | --- | --- | --- |\n| Frequency | $64$ | $?$ | $13$ | $?$ | $3$ |\n| Plotted frequency density | $64$ | $25$ | $13$ | — | — |\n\n**(a)** Complete the table. **(b)** Complete the histogram. Ting models the frequency density by $y = \\dfrac{k}{x^2}$, $1 \\le x \\le 8$. **(c)** Find $k$.",
       steps: [
         { h: "(a) The 2–3 class from its bar", m: "Width 1, density 25, so frequency 25.", mk: "M1" },
