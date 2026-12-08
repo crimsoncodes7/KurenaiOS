@@ -44,7 +44,9 @@
          (BSTs draw in order); edges:"01" labels left 0 and right 1
      {circuit:{inputs:[…], gates:[{id, type, in:[…], label}], outs:{Q:id}},
          at:[x,y]}  a logic circuit laid out by depth (AND OR NOT NAND NOR
-         XOR XNOR); `label` names an intermediate point; outs names outputs
+         XOR XNOR); `label` names an intermediate point; outs names outputs;
+         named:true prints each gate's type (leave it off when the question
+         asks the reader to name a gate)
    With no w/h a free diagram sizes itself to what it draws.
    Expressions are a tiny whitelisted language (sin cos tan sec cosec cot
    exp ln log sqrt abs pi e, + - * / ^ and brackets) — nothing else runs. */
