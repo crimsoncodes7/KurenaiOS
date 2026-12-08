@@ -116,7 +116,14 @@ C["maths:M8.1"] = {
     ] },
     { worked: { tag: "example", title: "The forces on a box pulled at an angle", q: "A box of mass 2 kg is dragged along a rough horizontal floor by a force of 5 N at an angle $\\alpha$ above the horizontal, where $\\sin\\alpha = \\frac35$. Draw the force diagram and write the resolved equations, without solving.",
       steps: [
-        { h: "Forces", m: "Weight $2g$ down; normal reaction $R$ up; friction $F$ backwards; 5 N at $\\alpha$ above the horizontal." },
+        { h: "Forces", m: "Weight $2g$ down; normal reaction $R$ up; friction $F$ backwards; 5 N at $\\alpha$ above the horizontal.", fig: { w: 520, h: 210, items: [].concat(
+      [ground(20, 500, 160), box(250, 138, 80, 44, 0)],
+      F(290, 128, 36.87, 110, "5 N", { c: "accent" }),
+      [{ arc: [290, 128, 40, 0, 36.87], label: "α", c: "accent3" }],
+      F(210, 138, 180, 70, "F", { c: "accent3" }),
+      F(250, 116, 90, 60, "R", { c: "text2" }),
+      F(250, 160, 270, 34, "2g", { c: "accent2", dx: 22, dy: -10 })
+    ), cap: "The four forces on the box: the 5 N pull, weight $2g$, reaction $R$ and friction $F$." } },
         { h: "Resolve the 5 N", m: "Horizontal $5\\cos\\alpha = 4$; vertical $5\\sin\\alpha = 3$." },
         { h: "Vertical (no vertical motion)", m: "$R + 3 = 2g$" },
         { h: "Horizontal", m: "$4 - F = 2a$" }

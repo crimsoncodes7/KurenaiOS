@@ -813,7 +813,7 @@ C["maths:M7.3"] = {
         { h: "(c) $s = -1.2$", m: "$-1.2 = 5t - 5t^2$", mk: "M1 A1" },
         { m: "$5t^2 - 5t - 1.2 = 0 \\Rightarrow 25t^2 - 25t - 6 = 0 \\Rightarrow (5t + 1)(5t - 6) = 0$", mk: "DM1" },
         { m: "$t = 1.2$ s", mk: "A1", n: "The root $t = -0.2$ is before projection." },
-        { h: "(d)", m: "A straight line from $(0, 5)$ down to $(2.4, -19)$, crossing the axis at $t = 0.5$.", mk: "B1 B1ft", n: "A reflection (down positive) is also accepted, from $(0, -5)$ to $(2.4, 19)$." }
+        { h: "(d)", m: "A straight line from $(0, 5)$ down to $(2.4, -19)$, crossing the axis at $t = 0.5$.", mk: "B1 B1ft", fig: vtFig([[0, 5], [2.4, -19]], { xt: [0.5, 2.4], yt: [-19, 5], y: [-22, 8], marks: [[0, 5, "(0, 5)", "e"], [2.4, -19, "(2.4, −19)", "w"]], cap: "One straight line, gradient $-10$, for the whole flight." }), n: "A reflection (down positive) is also accepted, from $(0, -5)$ to $(2.4, 19)$." }
       ], result: "(b) 2.4 (c) 1.2 s" } },
     { fig: vtFig([[0, 5], [2.4, -19]], { xt: [0.5, 1.2, 2.4], yt: [-19, 5], y: [-22, 8],
       marks: [[0, 5, "(0, 5)", "e"], [2.4, -19, "(2.4, −19)", "w"]],
