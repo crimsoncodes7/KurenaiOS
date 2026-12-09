@@ -1,6 +1,6 @@
 ---
 name: project-branch-and-release-state
-description: "Which git branch is live, what is deployed — check git before trusting this; prod kos-qol-10 (main b4aa4861, 9 Dec, figures everywhere); 181 audit findings open, 0 P0/P1"
+description: "Which git branch is live, what is deployed — check git before trusting this; prod kos-qol-11 (9 Dec: figures everywhere + stacked Inspector row); 181 audit findings open, 0 P0/P1"
 metadata:
   node_type: memory
   type: project
