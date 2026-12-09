@@ -206,7 +206,7 @@
         { v: "E", t: "The tree that is as deep as it is long", m: 2,
           q: "Five different numbers are inserted into an empty binary search tree. Describe an insertion order that gives the tree the greatest possible height, and the shape that results.",
           steps: [["Insert them in ascending (or descending) order, for example 10, 15, 20, 25, 30.", "MP1", "Sorted order"],
-            ["Each new number becomes the only child of the one before, so the tree is a single chain of 5 levels, like a linked list.", "MP2", "One child each: height 5"]] }
+            ["Each new number becomes the only child of the one before, so the tree is a single chain of 5 levels, like a linked list.", "MP2", "One child each: height 5", {"items":[{"tree":["10",null,["15",null,["20",null,["25",null,["30"]]]]],"at":[10,8],"r":17,"dx":40,"dy":46}],"cap":"Inserted 10, 15, 20, 25, 30: a chain of height 5."}]] }
       ]
     }],
     practice: [
