@@ -16,7 +16,7 @@ the service-worker version). Git holds the rest.
   `kos_reports` migration `20261012000001` is applied; so is `kos_money`
   (`20261019000001`, 19 October 2026), live since the Money and Goals release.
 - Latest release: sw `kos-qol-10` (9 December 2026, `feat/figures-everywhere`;
-  immutable URL below). Figures everywhere (invariant 89c): every worked
+  immutable https://c71b8629.kurenai-os.pages.dev). Figures everywhere (invariant 89c): every worked
   example, exam question, quiz item, Companion variation and practice-paper
   question that points at a graph, table, diagram or code now carries it,
   and every question that asks for a sketch or drawing shows what a
