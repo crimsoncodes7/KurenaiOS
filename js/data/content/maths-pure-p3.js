@@ -324,6 +324,7 @@ C["maths:3.2"] = {
       ], result: "(a) $(5, 4)$, 3 (b) $\\frac{19\\sqrt5}{5} - 3 \\approx 5.50$" } },
     { worked: { tag: "exam", title: "Circle touching both axes; tangency gives $r$", src: "A-level Oct 2020 · P2 Q14 · 7 marks",
       q: "A circle $C$ of radius $r$ lies only in the first quadrant and touches both axes. $l$: $2x + y = 12$. **(a)** Show that the $x$-coordinates of the intersections of $l$ and $C$ satisfy $5x^2 + (2r - 48)x + (r^2 - 24r + 144) = 0$. **(b)** Given $l$ is a tangent to $C$, find the two possible values of $r$ as simplified surds.",
+      fig: {"x":[-1,14],"y":[-1,13],"aspect":"equal","w":360,"h":300,"axes":{"grid":false,"xt":[6],"yt":[12]},"items":[{"circle":[3,3,3]},{"fn":"12-2*x","from":0,"to":6.4,"c":"accent3","label":"l: 2x + y = 12","at":2,"pos":"ne"},{"line":[[3,3],[3,0]],"c":"muted","dash":true,"label":"r","lpos":0.5,"loff":10}],"cap":"Not to scale: $r$ is unknown; $C$ touches both axes."},
       steps: [
         { h: "(a) Touching both axes ⇒ centre $(r, r)$", m: "$(x - r)^2 + (y - r)^2 = r^2$ with $y = 12 - 2x$:\n$(x - r)^2 + (12 - 2x - r)^2 = r^2 \\Rightarrow 5x^2 + (2r - 48)x + (r^2 - 24r + 144) = 0$", mk: "B1 M1 A1*", n: "$(12 - r - 2x)^2 = (12 - r)^2 - 4(12 - r)x + 4x^2$; collect with $x^2 - 2rx + r^2 - r^2$." },
         { fig: { x: [-2, 33], y: [-2, 33], aspect: "equal", axes: { grid: false, xt: [6], yt: [12] }, items: [

@@ -134,6 +134,8 @@ C["maths:S3.1"] = {
     ] } },
     { worked: { tag: "exam", title: "A Venn diagram from bullet points", src: "AS June 2025 · P2 Q5 · 7 marks",
       q: "Events $A$, $B$ and $C$ are such that $P(A \\text{ or } C) = 0.55$; the probability that none of the events occurs is 0.23; the probability that exactly two occur is 0.18; $A$ and $B$ are independent; $P(B) = P(A) + 0.1$. In the Venn diagram $A$ and $C$ do not overlap, and $B$ overlaps both: the regions are $p$ ($A$ only), $q$ ($A \\cap B$), $r$ ($B$ only), $s$ ($B \\cap C$), $t$ ($C$ only) and $u$ (outside). **(a)** Write down $u$. **(b)** Find $r$. **(c)** Find $p$, $q$, $s$ and $t$.",
+      fig: venn({ w: 460, h: 190, circles: [[120, 95, 70, "A"], [230, 95, 70, "B", [0, -76]], [340, 95, 70, "C", [55, -55]]],
+        labels: [[95, 95, "p"], [175, 95, "q"], [230, 95, "r"], [285, 95, "s"], [365, 95, "t"], [420, 170, "u"]] }),
       steps: [
         { fig: venn({ w: 460, h: 190, circles: [[120, 95, 70, "A"], [230, 95, 70, "B", [0, -76]], [340, 95, 70, "C", [55, -55]]],
           labels: [[95, 95, "p"], [175, 95, "q"], [230, 95, "r"], [285, 95, "s"], [365, 95, "t"], [420, 170, "u"]] }),
@@ -475,6 +477,7 @@ C["maths:S3.2"] = {
     ] } },
     { worked: { tag: "exam", title: "A missing branch, at least one, and a reversed condition", src: "A-level June 2025 · P3 Q1 · 9 marks",
       q: "Bag A contains 5 red, 4 yellow and 3 green beads. Bag B contains only red and yellow beads. One bead is taken at random from each bag. The probability that both beads are yellow is $\\frac{3}{16}$. **(a)** (i) Find the probability of taking a yellow bead from bag B. (ii) Complete the tree diagram. **(b)** Find the exact probability that at least one of the beads is yellow. Let $X$ be the event that at least one bead is yellow and $W$ the event that a green bead is selected. **(c)** Find the exact value of $P(W \\mid X)$.",
+      fig: tree([["R", "5/12"], ["Y", "4/12"], ["G", "3/12"]], [[["R", "?"], ["Y", "?"]], [["R", "?"], ["Y", "?"]], [["R", "?"], ["Y", "?"]]], { heads: ["bag A", "bag B"] }),
       steps: [
         { h: "(a)(i) Use the given path", m: "$\\dfrac{4}{12} \\times y = \\dfrac{3}{16} \\;\\Rightarrow\\; y = \\dfrac{9}{16}$", mk: "M1 A1" },
         { h: "(a)(ii) The tree", m: "Bag A: red $\\frac{5}{12}$, yellow $\\frac{4}{12}$, green $\\frac{3}{12}$. Bag B (the same on every branch — the bags are independent): red $\\frac{7}{16}$, yellow $\\frac{9}{16}$.", mk: "B1 B1ft",
