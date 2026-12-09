@@ -15,7 +15,11 @@ the service-worker version). Git holds the rest.
   `5bece3e`). `ai-chat` is deployed as version 6 (images for Gemini, 26 October 2026); the
   `kos_reports` migration `20261012000001` is applied; so is `kos_money`
   (`20261019000001`, 19 October 2026), live since the Money and Goals release.
-- Latest release: sw `kos-qol-10` (9 December 2026, `feat/figures-everywhere`;
+- Latest release: sw `kos-qol-11` (9 December 2026, on main; immutable URL
+  below). The topic page's folded Inspector, stacked under the page below
+  1080px (iPad portrait), is a horizontal row again instead of the side
+  spine set on its end; its arrows point down and up there.
+- Previous release: sw `kos-qol-10` (9 December 2026, `feat/figures-everywhere`;
   immutable https://c71b8629.kurenai-os.pages.dev). Figures everywhere (invariant 89c): every worked
   example, exam question, quiz item, Companion variation and practice-paper
   question that points at a graph, table, diagram or code now carries it,
@@ -37,7 +41,7 @@ the service-worker version). Git holds the rest.
   0 problems; a picture noun needs a picture, not a table) and
   `tools/fig_shot.mjs`; smoke208. Keys, marks and step counts unchanged
   (structural signature identical).
-- Previous release: sw `kos-qol-9` (5 December 2026, `feat/vn-routes-chapters`
+- Before it: sw `kos-qol-9` (5 December 2026, `feat/vn-routes-chapters`
   on top of Phase 3 Wave 1 merged into main; immutable
   https://babb1d82.kurenai-os.pages.dev), the
   last before development pauses until Thursday. Wave 1 of the December
