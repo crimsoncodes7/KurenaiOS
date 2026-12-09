@@ -617,6 +617,7 @@ X("maths:3.2", {
         { q: "Given that $C_1$ and $C_2$ intersect at two distinct points, find the range of possible values of $k$.", marks: 4, ms: ["M1: distance between centres $\\sqrt{36 + 64} = 10$", "M1: two intersections when $|k - 3| < 10 < k + 3$", "A1: $k > 7$", "A1: $7 < k < 13$"] }
       ] },
     { level: "AS", src: "Edexcel AS 2020 · P1 Q11", ctx: "The circle $C$ has centre $(6, -5)$ and the point $P(3, -1)$ lies on $C$.",
+      fig: {"x":[-4,14],"y":[-12,3],"aspect":"equal","w":420,"h":300,"axes":{"grid":false,"xt":[3,6],"yt":[-5,-1]},"items":[{"circle":[6,-5,5]},{"pt":[6,-5],"label":"(6, −5)","pos":"s"},{"pt":[3,-1],"label":"P(3, −1)","pos":"nw"}],"cap":"$C$ has centre $(6, -5)$ and passes through $P$."},
       parts: [
         { q: "Find the equation of the tangent to $C$ at $P$, giving your answer in the form $ax + by + c = 0$.", marks: 4, ms: ["M1: gradient of radius $\\dfrac{-1 + 5}{3 - 6} = -\\tfrac43$", "M1: tangent gradient $\\tfrac34$", "M1: $y + 1 = \\tfrac34(x - 3)$", "A1: $3x - 4y - 13 = 0$"] },
         { q: "A second circle has centre $(6, -5)$ and radius $k$ and lies entirely in the fourth quadrant. Find the range of possible values of $k$.", marks: 2, ms: ["M1: must not reach the $y$-axis (distance 6) or the $x$-axis (distance 5)", "A1: $0 < k < 5$"] }
