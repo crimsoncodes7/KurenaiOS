@@ -15,8 +15,8 @@ the service-worker version). Git holds the rest.
   `5bece3e`). `ai-chat` is deployed as version 6 (images for Gemini, 26 October 2026); the
   `kos_reports` migration `20261012000001` is applied; so is `kos_money`
   (`20261019000001`, 19 October 2026), live since the Money and Goals release.
-- Latest release: sw `kos-qol-11` (9 December 2026, on main; immutable URL
-  below). The topic page's folded Inspector, stacked under the page below
+- Latest release: sw `kos-qol-11` (9 December 2026, on main; immutable
+  https://15f74b35.kurenai-os.pages.dev). The topic page's folded Inspector, stacked under the page below
   1080px (iPad portrait), is a horizontal row again instead of the side
   spine set on its end; its arrows point down and up there.
 - Previous release: sw `kos-qol-10` (9 December 2026, `feat/figures-everywhere`;
