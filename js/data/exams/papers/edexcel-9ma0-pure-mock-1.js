@@ -290,7 +290,7 @@
             guide: "The final A1 needs the constant of integration." },
           { label: "(b)", command: "Find", ref: "8.3", marks: 5,
             q: "The finite region $R$ is bounded by the curve with equation $y = 4x - x^2$ and the line with equation $y = x$.\n\nUse algebraic integration to find the exact area of $R$.",
-            fig: {"x": [-1, 5], "y": [-1, 5], "axes": {}, "items": [{"shade": {"fn": "x", "fn2": "4*x-x^2", "from": 0, "to": 3}, "c": "accent", "alpha": 0.2}, {"fn": "4*x-x^2", "from": -0.5, "to": 4.4, "label": "y = 4x − x²", "at": 4.1, "pos": "e"}, {"fn": "x", "from": -0.5, "to": 4.8, "c": "accent3", "label": "y = x", "at": 4.5, "pos": "se"}, {"text": [1.5, 2.2], "t": "R", "size": 14, "i": true}], "cap": "The finite region $R$ (not to scale)."},
+            fig: {"x": [-1, 5], "y": [-1, 5], "axes": {}, "items": [{"shade": {"fn": "x", "fn2": "4*x-x^2", "from": 0, "to": 3}, "c": "accent", "alpha": 0.2}, {"fn": "4*x-x^2", "from": -0.5, "to": 4.4, "label": "y = 4x − x²", "at": 3.55, "pos": "e"}, {"fn": "x", "from": -0.5, "to": 4.8, "c": "accent3", "label": "y = x", "at": 4.5, "pos": "se"}, {"text": [1.5, 2.2], "t": "R", "size": 14, "i": true}], "cap": "The finite region $R$."},
       ms: ["B1: the curve and the line meet where $x = 0$ and $x = 3$",
               "M1: integrates the curve or the difference: $\\int (4x - x^2)\\,dx = 2x^2 - \\frac{1}{3}x^3$ or $\\int (3x - x^2)\\,dx = \\frac{3}{2}x^2 - \\frac{1}{3}x^3$",
               "M1: a correct strategy for the area: curve minus line, or the area under the curve (9) minus the triangle ($\\frac{9}{2}$)",
