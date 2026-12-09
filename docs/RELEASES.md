@@ -15,7 +15,29 @@ the service-worker version). Git holds the rest.
   `5bece3e`). `ai-chat` is deployed as version 6 (images for Gemini, 26 October 2026); the
   `kos_reports` migration `20261012000001` is applied; so is `kos_money`
   (`20261019000001`, 19 October 2026), live since the Money and Goals release.
-- Latest release: sw `kos-qol-9` (5 December 2026, `feat/vn-routes-chapters`
+- Latest release: sw `kos-qol-10` (9 December 2026, `feat/figures-everywhere`;
+  immutable URL below). Figures everywhere (invariant 89c): every worked
+  example, exam question, quiz item, Companion variation and practice-paper
+  question that points at a graph, table, diagram or code now carries it,
+  and every question that asks for a sketch or drawing shows what a
+  full-marks drawing looks like after Reveal (`msFig`, a worked step's
+  `fig`, a Companion step's 4th element). The figure engine gained the
+  diagram kinds (circuits with routed wires and junction dots, trees,
+  node/edge graphs, FSMs, class and E-R diagrams, bars, box plots) in
+  `js/core/figdiagram.js`, loaded with ink-ui; "Draw on the figure" puts a
+  figure under the pen. About 1,600 figures across Maths, CS and IT,
+  including 46 added for questions whose type normally has one (pulleys,
+  slopes, rods, sectors, circles, scatter graphs, histograms, Venn and tree
+  diagrams, BSTs, class diagrams). Question figures never print the answer
+  (M7.2's gradients, MapReduce, map/filter/fold, the opcode split and RLE
+  runs moved to the scheme). Printed papers draw figures in paper ink and
+  give the scheme's drawing a full-width row; the AQA scheme's Q column no
+  longer doubles the number ("808.1"). Uncaptioned figures are named by
+  their labels for screen readers. `tools/fig_lint.mjs` (10,245 questions,
+  0 problems; a picture noun needs a picture, not a table) and
+  `tools/fig_shot.mjs`; smoke208. Keys, marks and step counts unchanged
+  (structural signature identical).
+- Previous release: sw `kos-qol-9` (5 December 2026, `feat/vn-routes-chapters`
   on top of Phase 3 Wave 1 merged into main; immutable
   https://babb1d82.kurenai-os.pages.dev), the
   last before development pauses until Thursday. Wave 1 of the December
@@ -39,7 +61,7 @@ the service-worker version). Git holds the rest.
   路 Routes map (a branching chart, a metro line at 860px and below).
   Invariant 10 gains the route and chapter contract. Boot JS 5,367,368 B
   (21.9 KB under kos-qol-8). Gate 189. No server change.
-- Previous release: sw `kos-qol-8` (5 December 2026, Neon's
+- Before it: sw `kos-qol-8` (5 December 2026, Neon's
   `neon/moved-cards-cleanup-1` merged into main; immutable https://c348bd41.kurenai-os.pages.dev),
   the last before the repo freezes for the December mocks. CM-33 (Neon,
   user-authorised, Carbon APPROVE `bf2c8c61`): the 250 Maths flashcards
