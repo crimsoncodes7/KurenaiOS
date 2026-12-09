@@ -27,11 +27,18 @@ function boxAt(x, y, w, h, label, col, sub) {
 function seg(x1, y1, x2, y2, col) { return { line: [[x1, y1], [x2, y2]], c: col || "text2", w: 1.5 }; }
 /* a state transition diagram.
    S: { id: [x, y, label, accepting, start, colour] }
-   E: [from, to, label, { off, lo, via:[[x,y]…], loop:"up"|"down" }] */
+   E: [from, to, label, { off, lo, via:[[x,y]…], loop:"up"|"down"|"right" }] */
 function fsm(S, E) {
   var r = 18, it = [];
   E.forEach(function (e) {
     var a = S[e[0]], b = S[e[1]], o = e[3] || {};
+    if (e[0] === e[1] && o.loop === "right") {
+      var cx = a[0] + r + 9;
+      it.push({ circle: [cx, a[1], 10], c: "text2", w: 1.3 });
+      it.push({ line: [[cx - 3, a[1] + 10], [a[0] + r - 1, a[1] + 7]], arrow: true, c: "text2", w: 1.3 });
+      it.push(txt(cx + 14, a[1] + 4, e[2], { size: 10.5, b: true, c: "accent2", pos: "e" }));
+      return;
+    }
     if (e[0] === e[1]) {
       var up = o.loop !== "down", cy = up ? a[1] - r - 9 : a[1] + r + 9;
       it.push({ circle: [a[0], cy, 10], c: "text2", w: 1.3 });
@@ -85,7 +92,7 @@ var FIG_AS23 = { fig: { w: 640, h: 235, items: fsm(
 var FIG_AL21 = { fig: { w: 640, h: 270, items: fsm(
   { S0: [70, 120, "S0", false, true], S1: [200, 50, "S1", true], S3: [360, 50, "S3"], S2: [200, 190, "S2", true], S5: [360, 190, "S5"], S4: [500, 120, "S4", false, false, "danger"] },
   [["S0", "S1", "a"], ["S0", "S2", "b", { lo: -12 }], ["S1", "S3", "b", { off: 6, lo: 6 }], ["S3", "S1", "a", { off: 6, lo: 6 }], ["S2", "S5", "a", { off: 6, lo: 6 }], ["S5", "S2", "b", { off: 6, lo: 6 }],
-   ["S3", "S4", "b"], ["S5", "S4", "a", { lo: -12 }], ["S2", "S4", "b", { via: [[200, 250], [500, 250]], lx: -150, ly: 10 }], ["S1", "S4", "a", { via: [[200, 14], [500, 14]], lx: -150, ly: 10 }], ["S4", "S4", "a,b", { loop: "down" }]]
+   ["S3", "S4", "b"], ["S5", "S4", "a", { lo: -12 }], ["S2", "S4", "b", { via: [[200, 250], [500, 250]], lx: -150, ly: 10 }], ["S1", "S4", "a", { via: [[200, 14], [500, 14]], lx: -150, ly: 10 }], ["S4", "S4", "a,b", { loop: "right" }]]
 ), cap: "A-level 2021's FSM, redrawn: the S2 transitions are exactly those in the mark scheme; it accepts odd-length strings that alternate a and b (checked against a(ba)*|b(ab)* in C#)." } };
 
 C["compsci:4.4.2.1"] = {
@@ -182,7 +189,7 @@ C["compsci:4.4.2.1"] = {
         { m: "…the remaining pair correct;", mk: "1", n: "1 mark per two correct labels; R. any label used more than once; R. more than three labels for either code event. Max 5 if any errors." }
       ], result: "X sensing · Z alert · Y alarm" } },
     { worked: { tag: "exam", title: "Transition table rows for S2", src: "A-level June 2021 · P1 Q06.1 · 2 marks",
-      q: "An FSM (shown in the figure) has start state S0, accepting states S1 and S2 and transitions S0 —a→ S1, S0 —b→ S2, S1 —b→ S3, S3 —a→ S1, S2 —a→ S5, S5 —b→ S2, S2 —b→ S4 (a trap state). An FSM can also be represented as a state transition table. Complete the rows of the table (current state, input, new state) that involve state S2.",
+      q: "The FSM in the figure has start state S0 and accepting states S1 and S2; S4 is a trap state. An FSM can also be represented as a state transition table. Complete the rows of the table (current state, input, new state) that involve state S2.",
       fig: Object.assign({}, FIG_AL21.fig, { cap: "The FSM from the question, redrawn from its mark scheme." }),
       steps: [
         { m: "Rows with current state S2: (S2, a, S5) and (S2, b, S4);", mk: "1" },

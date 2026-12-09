@@ -267,7 +267,7 @@ C["compsci:4.3.4.3"] = {
     bstFig(),
     { code: { lang: "csharp", src: "// iterative, on an array of records (A-level 2023)\nvar tree = new (int Data, int Left, int Right)[]\n{\n    (6, 1, 4), (3, 2, 3), (1, -1, -1), (4, -1, -1), (9, -1, -1)\n};\nbool BTS(int k)\n{\n    int current = 0;                                    // the root\n    while (current > -1)\n    {\n        if (tree[current].Data == k) return true;\n        else if (tree[current].Data < k) current = tree[current].Right;\n        else current = tree[current].Left;\n    }\n    return false;\n}\n\n// recursive, on linked nodes: class Node { public int Value; public Node Left, Right; }\nbool Search(Node n, int k) =>\n    n != null && (n.Value == k || Search(k < n.Value ? n.Left : n.Right, k));", cap: "Checked: BTS(4) True, BTS(5) False, BTS(9) True." } },
     { worked: { tag: "variation", title: "Trace BTS(5)", q: "Trace BTS(5) on the tree in the figure (stored as Data/Left/Right records with the root at index 0), giving Current and the comparison at each step.",
-      fig: {"items":[{"tree":["6",["3",["1"],["4"]],["9"]],"at":[10,8],"r":19,"dx":56,"dy":58}]},
+      fig: {"items":[{"tree":["0: 6",["1: 3",["2: 1"],["3: 4"]],["4: 9"]],"at":[10,8],"r":22,"dx":60,"dy":58}],"cap":"Each node as index: Data. The root is index 0; Left and Right hold a child's index, −1 for none."},
       steps: [
         { m: "Current 0: Data 6; 6 < 5? no → go left: Current ← Tree[0].Left = 1.", mk: "1" },
         { m: "Current 1: Data 3; 3 < 5 → go right: Current ← Tree[1].Right = 3.", mk: "1" },

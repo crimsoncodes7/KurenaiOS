@@ -200,7 +200,7 @@ C["compsci:4.1.2.2"] = {
       "Read a level left to right, roughly in the order the calls happen; keep breaking down until each box is one task.",
       "Unlike a flowchart it shows **no** selection, iteration or data flow — only the structure."
     ] },
-    { worked: { tag: "variation", title: "Draw the hierarchy chart", q: "A program's Main calls SetUpGame and PlayGame. PlayGame calls GetMove, MakeMove and CheckWin; MakeMove calls UpdateBoard. Describe the hierarchy chart.",
+    { worked: { tag: "variation", title: "Draw the hierarchy chart", q: "A program's Main calls SetUpGame and PlayGame. PlayGame calls GetMove, MakeMove and CheckWin; MakeMove calls UpdateBoard. Draw the hierarchy chart for this program.",
       steps: [
         { m: "Level 1: Main.", mk: "1" },
         { m: "Level 2 under Main: SetUpGame, PlayGame.", mk: "1" },
