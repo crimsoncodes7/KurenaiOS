@@ -27,6 +27,9 @@
   function inline(t) { return KOS.content && KOS.content.inline ? KOS.content.inline(String(t || "")) : KOS.ui.esc(String(t || "")); }
   function rich(t) { return KOS.content && KOS.content.rich ? KOS.content.rich(String(t || "")) : inline(t); }
   /* a question's figure, or what the answer should look like (89c) */
+  /* a scheme row's question label: AQA's parts carry their number
+     ("08.1"), Edexcel's a letter after it ("(a)" under 8) */
+  function qLab(q, p, j) { return /^\d/.test(p.label || "") ? p.label : (j ? "" : String(q.n)) + (p.label || ""); }
   function figEl(f, hook, kicker) {
     if (!f || !KOS.figures || !KOS.figures.list(f).length) return null;
     var n = html("div", "k-ex-pfig k-prose", (kicker ? '<p class="k-kicker">' + kicker + "</p>" : "") + KOS.figures.renderAll(f));
@@ -276,16 +279,19 @@
       var rows = [];
       paper.questions.forEach(function (q) {
         q.parts.forEach(function (p, j) {
-          rows.push({ est: 40 + (p.ms || []).length * 20 + (p.levels ? p.levels.length * 40 : 0) + (p.indicative ? p.indicative.length * 20 : 0) + (p.msFig ? 300 : 0), build: function () {
+          rows.push({ est: 40 + (p.ms || []).length * 20 + (p.levels ? p.levels.length * 40 : 0) + (p.indicative ? p.indicative.length * 20 : 0), build: function () {
             var msTd = html("td", "", (p.ms || []).map(function (x) { return inline(KOS.content.aqaWords(x)); }).join("<br>"));
-            var mf = figEl(p.msFig, "exams.ms-fig");
-            if (mf) msTd.appendChild(mf);
-            return el("tr", {}, [el("td", { text: (j ? "" : String(q.n)) + p.label }), msTd,
+            return el("tr", {}, [el("td", { text: qLab(q, p, j) }), msTd,
               el("td", { text: p.chips.map(function (c) { return c.label === "✓" || /^\d+$/.test(c.label) ? "" : c.label; }).filter(Boolean).join(" ") || String(p.marks) }),
               el("td", {}, [p.guide ? el("div", { text: p.guide }) : null,
                 p.levels ? el("div", { class: "k-ex-levels" }, p.levels.map(function (lv) { return el("div", { text: lv }); })) : null,
                 p.indicative ? el("div", { class: "k-ex-indic" }, [el("b", { text: "Indicative content" })].concat(p.indicative.map(function (t) { return el("div", { text: "• " + t }); }))) : null,
                 j === q.parts.length - 1 && q.src ? el("div", { text: "Modelled on " + q.src }) : null].filter(Boolean))]);
+          } });
+          /* what a drawn answer looks like gets the page's width, in a row
+             of its own under the scheme (a table cell would shrink it) */
+          if (p.msFig && KOS.figures && KOS.figures.list(p.msFig).length) rows.push({ est: 320, build: function () {
+            return el("tr", { class: "k-ex-ms-figrow", "data-ui": "exams.ms-figrow" }, [el("td", { colspan: "4" }, [figEl(p.msFig, "exams.ms-fig", "What it should look like · " + qLab(q, p, 0))])]);
           } });
         });
       });

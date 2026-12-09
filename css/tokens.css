@@ -1270,6 +1270,13 @@ color-scheme: dark;
 --ex-paper-soft: #444444;
 --ex-paper-rule: #9a9a9a;
 --ex-paper-edge: #c9c9c9;
+--ex-paper-accent: oklch(0.525 0.17 20);   /* a figure's hues on the paper: Dawn's, dark enough for white */
+--ex-paper-amber: oklch(0.51 0.13 70);
+--ex-paper-green: oklch(0.49 0.13 150);
+--ex-paper-red: oklch(0.525 0.18 25);
+--ex-paper-cs: oklch(0.485 0.1 195);
+--ex-paper-maths: oklch(0.515 0.15 275);
+--ex-paper-it: oklch(0.525 0.15 330);
 /* Exams & Papers, reworked around one exam (design turns 45–47) */
 --xs-nav-w: 216px;            /* an exam's sidebar of eight sections (45b) */
 --xs-nav-fold: 56px;          /* folded to its marks while Revise is open (46a) */

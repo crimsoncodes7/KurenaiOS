@@ -720,6 +720,10 @@ button.k-ex-ptr { inline-size: 100%; border-inline: 0; border-block-end: 0; back
 .k-ex-ppage h2 { font-size: var(--fs-14); }
 .k-ex-ppage-f, .k-ex-ppage-k { display: flex; justify-content: space-between; font: var(--fs-11) Arial, Helvetica, sans-serif; color: var(--ex-paper-soft); }
 .k-ex-ppage-f { margin-block-start: auto; padding-block-start: var(--sp-8); border-block-start: var(--hairline) solid var(--ex-paper-rule); }
+/* a figure on the paper paints in paper ink, black on white with darker
+   hues, in every theme (invariants 89c, 127): its tokens re-pointed here */
+.k-ex-ppage .k-ex-pfig { --s1: var(--ex-paper); --s2: var(--ex-paper-head); --line: var(--ex-paper-edge); --text: var(--ex-paper-ink); --text-2: var(--ex-paper-ink); --muted: var(--ex-paper-soft); --accent: var(--ex-paper-accent); --crimson: var(--ex-paper-accent); --amber: var(--ex-paper-amber); --green: var(--ex-paper-green); --red: var(--ex-paper-red); --cs: var(--ex-paper-cs); --maths: var(--ex-paper-maths); --it: var(--ex-paper-it); }
+.k-ex-ms-figrow td { padding: var(--sp-8); }
 .k-ex-cover-top { display: flex; justify-content: space-between; gap: var(--sp-12); font: var(--fs-11) Arial, Helvetica, sans-serif; letter-spacing: 0.04em; }
 .k-ex-cover-boxes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-10); font: var(--fs-11) Arial, Helvetica, sans-serif; }
 .k-ex-cover-boxes i { display: block; block-size: var(--sp-26); margin-block-start: var(--sp-3); border: var(--hairline) solid var(--ex-paper-ink); }
