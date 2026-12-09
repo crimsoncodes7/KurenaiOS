@@ -493,6 +493,7 @@ X("maths:M8.4", {
         { q: "State how you have used the fact that the pulley is smooth.", marks: 1, ms: ["B1: the tension is the same on both sides of the pulley"] }
       ] },
     { level: "AS", src: "Edexcel AS 2024 · P2 Q4", ctx: "A car of mass 1200 kg tows a trailer of mass 400 kg along a straight horizontal road by a light rigid tow-bar. Resistances to motion are 500 N on the car and 200 N on the trailer. The engine produces a driving force of 2100 N.",
+      fig: {"w":520,"h":200,"items":[{"line":[[20,150],[500,150]],"c":"text2","w":2},{"poly":[[245,148],[355,148],[355,108],[245,108]],"fill":"accent","alpha":0.25,"c":"accent","w":1.6},{"text":[300,128],"t":"car 1200 kg","b":true,"size":11,"c":"text"},{"poly":[[90,148],[170,148],[170,108],[90,108]],"fill":"accent2","alpha":0.25,"c":"accent","w":1.6},{"text":[130,128],"t":"trailer 400 kg","b":true,"size":10.5,"c":"text"},{"line":[[170,128],[245,128]],"c":"text2","w":2.4},{"text":[207,114],"t":"tow-bar","size":10.5,"c":"muted","i":true},{"vec":[[355,110],[425,110]],"c":"accent","w":2.2},{"text":[445,108],"t":"2100 N","b":true,"size":12.5,"c":"accent"},{"vec":[[320,170],[265,170]],"c":"danger","w":2.2},{"text":[293,184],"t":"500 N","size":11,"b":true,"c":"danger"},{"vec":[[145,170],[90,170]],"c":"danger","w":2.2},{"text":[118,184],"t":"200 N","size":11,"b":true,"c":"danger"}]},
       parts: [
         { q: "Find the acceleration of the car.", marks: 3, ms: ["M1: whole system $2100 - 700 = 1600a$", "A1: $1400 = 1600a$", "A1: $0.875$ m/s²"] },
         { q: "Find the tension in the tow-bar.", marks: 2, ms: ["M1: trailer: $T - 200 = 400 \\times 0.875$", "A1: $550$ N"] },
@@ -520,7 +521,7 @@ X("maths:M8.5", {
   ],
   quiz: [
     { q: "Component of 10 N at 60° to the horizontal, horizontally:", opts: ["5 N", "8.66 N", "10 N", "0"], ans: 0, why: "$10\\cos60°$." },
-    { q: "Normal reaction on a 4 kg particle on a smooth 30° slope:", opts: ["39.2 N", "33.9 N", "19.6 N", "0"], ans: 1, why: "$4g\\cos30°$." },
+    { fig: {"w":360,"h":230,"items":[{"poly":[[40,190],[290,190],[290,45.66243270259358]],"fill":"muted","alpha":0.12,"c":"text2","w":1.6},{"arc":[40,190,34,0,30],"label":"30°","c":"accent3"},{"poly":[[179.29611541307906,107.26794919243113],[227.79353802500765,79.26794919243113],[209.79353802500765,48.09103465619134],[161.29611541307906,76.09103465619134]],"fill":"accent","alpha":0.25,"c":"accent","w":1.6}]}, q: "Normal reaction on a 4 kg particle on a smooth 30° slope:", opts: ["39.2 N", "33.9 N", "19.6 N", "0"], ans: 1, why: "$4g\\cos30°$." },
     { q: "Pushing at an angle below horizontal makes $R$:", opts: ["larger", "smaller", "the same", "negative"], ans: 0, why: "$R = mg + P\\sin\\theta$: the push presses down, so $R$ is larger.", oi: 8 }
   ],
   exam: [
@@ -532,6 +533,7 @@ X("maths:M8.5", {
         { q: "The rope breaks. Find the deceleration of the box while it continues to move up the plane.", marks: 3, ms: ["M1: now $R = 10g\\cos20° = 92.1$, $F = 27.6$", "M1: $10a = -(33.5 + 27.6)$", "A1: deceleration $6.11$ m/s²"] }
       ] },
     { src: "Edexcel 2018 · P3 Q7", ctx: "A crate of mass 20 kg is pulled across a rough horizontal floor by a handle inclined at 25° above the horizontal. The force in the handle is 100 N and the coefficient of friction is 0.3.",
+      fig: {"w":420,"h":200,"items":[{"line":[[20,150],[400,150]],"c":"text2","w":2},{"text":[360,170],"t":"rough","size":11,"c":"muted","i":true},{"poly":[[145,150],[235,150],[235,106],[145,106]],"fill":"accent","alpha":0.25,"c":"accent","w":1.6},{"vec":[[235,120],[343.756934444398,69.28580859111607]],"c":"accent","w":2.2},{"text":[356.4452434629111,63.369152926746274],"t":"100 N","b":true,"size":12.5,"c":"accent"},{"arc":[235,120,50,0,25],"label":"25°","c":"accent3"},{"line":[[235,120],[330,120]],"c":"muted","dash":true,"w":1}]},
       parts: [
         { q: "Find the normal reaction.", marks: 2, ms: ["M1: $R + 100\\sin25° = 20g$", "A1: $R = 154$ N (awrt 154)"] },
         { q: "Find the acceleration of the crate.", marks: 4, ms: ["M1: $F = 0.3 \\times 153.7 = 46.1$", "M1: $100\\cos25° - 46.1 = 20a$", "A1: $90.6 - 46.1 = 20a$", "A1: $2.23$ m/s²"] }
@@ -653,6 +655,7 @@ X("maths:M9.1", {
         { q: "State how you used the fact that the plank was modelled as a rod.", marks: 1, ms: ["B1: it is rigid and has no thickness so the forces act along one line and it does not bend"] }
       ] },
     { src: "Edexcel 2024 · P3 Q6", ctx: "A uniform rod $AB$ of weight $W$ and length $2a$ has end $A$ on rough horizontal ground and rests on a smooth peg at $C$, where $AC = \\tfrac32 a$. The rod makes angle $\\theta$ with the ground, where $\\tan\\theta = \\tfrac34$, and is in equilibrium.",
+      fig: {"w":340,"h":240,"items":[{"line":[[20,210],[320,210]],"c":"text2","w":2},{"line":[[60,210],[220,90]],"c":"accent","w":4.5},{"line":[[180,210],[180,120]],"c":"muted","w":5},{"pt":[180,120],"r":3,"c":"text2"},{"text":[54,226],"t":"A","b":true,"size":12,"c":"text"},{"text":[230,86],"t":"B","b":true,"size":12,"c":"text","pos":"e"},{"text":[168,112],"t":"C","b":true,"size":12,"c":"text","pos":"nw"},{"arc":[60,210,34,0,36.86989764584402],"label":"θ","c":"accent3"},{"text":[50,180],"t":"rough","size":10.5,"c":"muted","i":true,"pos":"w"},{"text":[194,150],"t":"smooth peg","size":10.5,"c":"muted","i":true,"pos":"e"},{"vec":[[140,150],[140,188]],"c":"accent2","w":2.2},{"text":[154,202],"t":"W","b":true,"size":12.5,"c":"accent2"}]},
       parts: [
         { q: "Show that the reaction at the peg is $\\tfrac{8}{15}W$.", marks: 3, ms: ["M1: moments about $A$: $S \\times \\tfrac32 a = W \\times a\\cos\\theta$", "A1: $\\tfrac32 S = \\tfrac45 W$", "A1: $S = \\tfrac{8}{15}W$ (cso)"] },
         { q: "Find the frictional force and the normal reaction at $A$ in terms of $W$.", marks: 4, ms: ["M1: horizontal: $F = S\\sin\\theta$", "A1: $F = \\tfrac{8}{15} \\times \\tfrac35 W = 0.32W$", "M1: vertical: $R + S\\cos\\theta = W$", "A1: $R = W - \\tfrac{32}{75}W = 0.573W$"] },
