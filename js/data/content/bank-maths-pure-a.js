@@ -605,6 +605,7 @@ X("maths:3.2", {
         { q: "The line $y = k$ meets $C$ at two distinct points. Find the range of possible values of $k$.", marks: 3, ms: ["M1: horizontal line within $r$ of the centre: $|k + 3| < 4$", "A1: $-7 < k$", "A1: $-7 < k < 1$"] }
       ] },
     { src: "Edexcel 2018 · P2 Q6", ctx: "The circle $C$ has centre $(a, 3)$ and passes through $P(2, 5)$. The line $y = 2x + 1$ is a tangent to $C$ at $P$.",
+      fig: {"x":[-2,12],"y":[-1,12],"aspect":"equal","w":360,"h":300,"axes":{"grid":false,"xt":[2],"yt":[3,5]},"items":[{"fn":"2*x+1","from":-0.5,"to":5.2,"c":"accent3","label":"y = 2x + 1","at":4.2,"pos":"se"},{"hline":3,"c":"muted"},{"text":[9.2,3],"t":"centre on y = 3","size":11,"c":"muted","pos":"n"},{"pt":[2,5],"label":"P(2, 5)","pos":"nw"}],"cap":"The centre $(a, 3)$ lies on the dashed line; the tangent touches $C$ at $P$."},
       parts: [
         { q: "Show that $a = 6$.", marks: 3, ms: ["M1: radius $CP$ is perpendicular to the tangent, so has gradient $-\\tfrac12$", "M1: $\\dfrac{5 - 3}{2 - a} = -\\tfrac12$", "A1: $2 - a = -4 \\Rightarrow a = 6$"] },
         { q: "Find the equation of $C$.", marks: 2, ms: ["M1: $r^2 = (6-2)^2 + (3-5)^2 = 20$", "A1: $(x-6)^2 + (y-3)^2 = 20$"] },
