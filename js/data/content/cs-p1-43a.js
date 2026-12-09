@@ -177,7 +177,7 @@ C["compsci:4.3.2.1"] = {
 
     { page: "Recursive traversals in C#" },
     { code: { lang: "csharp", src: "string[] data = { \"C\", \"I\", \"E\", \"H\", \"B\", \"Y\", \"Q\" };\nint[] left  = { 1, 2, -1, -1, 5, -1, -1 };\nint[] right = { 4, 3, -1, -1, 6, -1, -1 };\n\nstring Pre(int n)  => n == -1 ? \"\" : data[n] + Pre(left[n]) + Pre(right[n]);\nstring In(int n)   => n == -1 ? \"\" : In(left[n]) + data[n] + In(right[n]);\nstring Post(int n) => n == -1 ? \"\" : Post(left[n]) + Post(right[n]) + data[n];\n\nConsole.WriteLine(Pre(0) + \" \" + In(0) + \" \" + Post(0));   // CIEHBYQ EIHCYBQ EHIYQBC", cap: "The only difference between the three is WHERE the node's own value is added. Checked by running." } },
-    { worked: { tag: "variation", title: "Copy, sort, delete", q: "A BST holds 50, 30, 70, 20, 40, 60, 80 (inserted in that order). Give the pre-order, in-order and post-order outputs and say what each is used for here.",
+    { worked: { tag: "variation", title: "Copy, sort, delete", fig: {"items":[{"tree":["50",["30",["20"],["40"]],["70",["60"],["80"]]],"at":[10,8],"r":19,"dx":56,"dy":58}],"cap":"The binary search tree."}, q: "A BST holds 50, 30, 70, 20, 40, 60, 80 (inserted in that order). Give the pre-order, in-order and post-order outputs and say what each is used for here.",
       steps: [
         { m: "Pre-order: 50, 30, 20, 40, 70, 60, 80 — inserting in this order into a new empty BST rebuilds exactly the same shape: a COPY.", mk: "1" },
         { m: "In-order: 20, 30, 40, 50, 60, 70, 80 — ascending: a BST's in-order is always sorted.", mk: "1" },
