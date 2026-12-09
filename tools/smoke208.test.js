@@ -117,6 +117,13 @@ step("D · a practice paper draws figures, and msFig in its scheme", () => {
   const paperFigs = host.querySelectorAll(".k-ex-pq [data-ui~='exams.pfig'] svg, .k-ex-pq-ctx svg");
   assert(paperFigs.length >= 2, "the question's and the part's figures are on the sheet: " + paperFigs.length);
   assert(host.querySelector("[data-ui~='exams.ms-page'] [data-ui~='exams.ms-fig'] svg"), "the scheme page draws msFig");
+  /* full width, in a row of its own under the part's scheme row, labelled
+     with the part (AQA's "1.1" style is not prefixed again) */
+  const row = host.querySelector("[data-ui~='exams.ms-figrow']");
+  assert(row && row.querySelector("td[colspan='4'] [data-ui~='exams.ms-fig']"), "msFig has a full-width row");
+  assert(/1\.2/.test(row.textContent) && !/11\.2/.test(row.textContent), "the row names its part once");
+  const qcells = [...host.querySelectorAll("[data-ui~='exams.ms-page'] tbody tr:not([data-ui]) td:first-child")].map((t) => t.textContent);
+  assert(qcells.includes("1.1") && !qcells.some((t) => /^11\./.test(t)), "the Q column does not double the number: " + qcells.join(","));
   host.remove();
 });
 
