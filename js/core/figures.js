@@ -298,7 +298,9 @@
 
     var body = (defs.length ? "<defs>" + defs.join("") + "</defs>" : "") + out.join("") +
       (clipped.length ? '<g clip-path="url(#' + id + 'c)">' + clipped.join("") + "</g>" : "") + under.join("") + free.join("");
-    var alt = spec.alt || spec.cap || "diagram";
+    /* uncaptioned: named by its words */
+    var wd = (spec.items || []).map(function (i) { return i && (i.t || i.label); }).filter(function (t) { return typeof t == "string"; });
+    var alt = String(spec.alt || spec.cap || "diagram" + (wd.length ? ": " + wd.slice(0, 12).join(", ") : "")).replace(/\$/g, "");
     var svg = '<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + esc(alt) + '" class="k-fig-svg" style="--fg-maxw:' + W + 'px">' + body + "</svg>";
     return '<figure class="k-n-fig">' + svg + (spec.cap ? "<figcaption>" + (window.KOS.content ? KOS.content.inline(spec.cap) : esc(spec.cap)) + "</figcaption>" : "") + "</figure>";
   }
