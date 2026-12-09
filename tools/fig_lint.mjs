@@ -203,7 +203,7 @@ function walkExamItem(area, where, it) {
       check(area, where + " (" + String.fromCharCode(97 + pi) + ")", textOf(it.ctx) + "\n" + textOf(p.q), have, nStem + (p.fig ? 1 : 0), sch, p.figOk || it.figOk);
     });
   } else {
-    const have = visualsIn(it.q);
+    const have = visualsIn(it.q); visualsIn(it.ctx, have);
     if (it.fig) have.add("fig"); if (it.code || it.partCode) have.add("code");
     visualsIn(it.try, have);
     ["grid", "trace", "sql", "gates", "predict"].forEach((k) => { if (it[k]) have.add(k); });
