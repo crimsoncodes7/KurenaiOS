@@ -125,7 +125,7 @@
       redraw();
     }, "money.privacy", { "aria-pressed": hide ? "true" : "false" });
     var tabs = U.tabs(VIEWS.map(function (v) {
-      return { label: v[1], active: v[0] === view, onSelect: function () { if (v[0] !== view) go(v[0]); } };
+      return { label: v[1], active: v[0] === view || (view === "imports" && v[0] === "transactions"), onSelect: function () { if (v[0] !== view) go(v[0]); } };
     }), { variant: "workspace", label: "Money views", className: "k-seg--quiet k-mn-views", edge: true });
     tabs.setAttribute("data-phone-tabs", "");
     var viewLabel = (VIEWS.filter(function (v) { return v[0] === view; })[0] || [0, "Money"])[1];
@@ -168,13 +168,22 @@
     RENDER[view](page);
     /* MG-90: the double-import repair, where an account with no import
        record can find it (Transactions › Imports shows its own) */
-    if (KOS.moneyRepair && (view === "overview" || (view === "transactions" && !(visit.tx.mode === "imports" && M.imports && M.imports().length)))) KOS.moneyRepair.banner(page);
+    if (KOS.moneyRepair && (view === "overview" || view === "transactions")) KOS.moneyRepair.banner(page);
     /* the phone's round add button (27q): the header's Add entry, above the tab bar */
     if (view === "overview" || view === "transactions" || view === "recurring") {
       page.appendChild(el("button", { type: "button", class: "k-mn-fab", "data-ui": "money.fab", "aria-label": "Add entry", text: "＋",
         onclick: function () { entryEditor(null); } }));
     }
   };
+
+  /* MG-50: Transactions' Entries / Imports switch; Imports is its own page, #/money/imports */
+  function txModes(on) {
+    return seg([["entries", "Entries"], ["imports", "Imports"]], on, function (m) {
+      if (m === on) return;
+      visit.tx.mode = "entries";
+      go(m === "imports" ? "imports" : "transactions");
+    }, "Entries or imports", "k-mn-modes");
+  }
 
   /* ================= 27b · Overview ================= */
   function overview(page) {
@@ -558,20 +567,19 @@
     var srcSel = imps.length ? select(srcOpts, f.source,
       { "data-ui": "money.tx-source", "aria-label": "Source", class: "k-input k-pill-select k-mn-srcsel" }) : null;
     if (srcSel) srcSel.addEventListener("change", function () { f.source = srcSel.value; if (f.source) f.range = "all"; redraw(); });
-    var modes = imps.length ? seg([["entries", "Entries"], ["imports", "Imports"]], f.mode || "entries", function (m) { f.mode = m; redraw(); }, "Entries or imports", "k-mn-modes") : null;
+    var modes = imps.length ? txModes("entries") : null;
     var debounced = U.debounce(function () { f.search = search.value; redrawList(); }, 400);
     search.addEventListener("input", debounced);
     catSel.addEventListener("change", function () { f.cat = catSel.value; redrawList(); });
     rangeSel.addEventListener("change", function () { var wasDay = f.range && f.range.indexOf("day:") === 0; f.range = rangeSel.value; if (wasDay) redraw(); else redrawList(); });
-    var importing = f.mode === "imports" && imps.length;
-    page.appendChild(el("div", { class: "k-mn-toolbar", "data-ui": "money.tx-toolbar" }, (importing ? [] : [search, catSel, rangeSel, srcSel, kinds]).concat([
+    page.appendChild(el("div", { class: "k-mn-toolbar", "data-ui": "money.tx-toolbar" }, [search, catSel, rangeSel, srcSel, kinds].concat([
       el("span", { class: "k-mn-spacer" }), modes,
       btn("Import…", "k-btn--sm", function () { importDialog(); }, "money.import"),
       btn("Export CSV", "k-btn--sm", function () { exportDialog(); }, "money.export")]).filter(Boolean)));
     var listHost = el("div", { class: "k-mn-txlist-host" });
     var side = el("div", { class: "k-mn-side" });
     page.appendChild(el("div", { class: "k-mn-cols k-mn-cols--sm" }, [listHost, side]));
-    function redrawList() { listHost.textContent = ""; side.textContent = ""; if (importing) KOS.moneyImp.importsView(listHost, side); else drawList(listHost, side); }
+    function redrawList() { listHost.textContent = ""; side.textContent = ""; drawList(listHost, side); }
     redrawList();
   }
   function drawList(host, side) {
@@ -1873,6 +1881,7 @@
     overview: overview, transactions: transactions, budgets: budgets, recurring: recurring, pots: pots, month: monthYear,
     settings: function (page) { KOS.moneyImp.settings(page); },
     imports: function (page) {
+      if (M.imports().length) page.appendChild(el("div", { class: "k-mn-toolbar", "data-ui": "money.tx-toolbar" }, [el("span", { class: "k-mn-spacer" }), txModes("imports")]));
       var listHost = el("div", { class: "k-mn-txlist-host" });
       var side = el("div", { class: "k-mn-side" });
       page.appendChild(el("div", { class: "k-mn-cols k-mn-cols--sm" }, [listHost, side]));

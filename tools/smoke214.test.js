@@ -11,6 +11,10 @@
      C · MG-49  a statement row that pays a rule shows the rule's category
                 (not "Other income", not "to categorise"), and a category
                 the reader picks for it is the one stored
+     D · MG-50  Transactions' Imports switch opens #/money/imports (with
+                Transactions marked), each import records and shows how many
+                rows it skipped as already here and could not read, and the
+                page has one Import button beside the empty state's
 
    Run: node tools/smoke214.test.js */
 "use strict";
@@ -155,6 +159,34 @@ step("C · MG-49: a row that pays a rule shows and stores the rule's category, o
   await mcb((c) => M.csv.import(pv.rows, { file: "bank.csv", format: parsed.format }, c));
   const by = (await mall()).map((t) => [t.date, t.syncId.split(":")[0], t.cat]).sort();
   eq(by, [["2026-10-25", "r", "subscriptions"], ["2026-11-14", "r", "allowance"], ["2026-11-21", "r", "job"]], "stored under the rule, with the reader's pick kept");
+  eq(app.errors, [], "errors");
+});
+
+/* ---------------- D · MG-50 ---------------- */
+step("D · MG-50: the Imports page is reached from Transactions and names what was skipped", async () => {
+  const M = K.money;
+  await mwipe();
+  K.show("money", "imports"); await settleN();
+  eq(qa("#main button").filter((b) => /Import/.test(b.textContent)).length, 2, "an empty Imports page: the header's Import… and the empty state's, no third");
+  await importText("Date,Description,Amount\n03/11/2026,TESCO STORES,-12.00\n");
+  const parsed = M.csv.parse("Date,Description,Amount\n03/11/2026,TESCO STORES,-12.00\n04/11/2026,GREGGS,-3.10\n31/02/2026,BROKEN,-1.00\n", "second.csv");
+  const pv = await mcb((c) => M.csv.preview(parsed, M.csv.guess(parsed.header), {}, c));
+  eq(pv.errors.length, 1, "one row cannot be read");
+  await mcb((c) => M.csv.import(pv.rows, { file: "second.csv", format: parsed.format, bad: pv.errors.length }, c));
+  const rec = M.imports().find((r) => r.file === "second.csv");
+  eq([rec.n, rec.dup, rec.bad], [1, 1, 1], "the record holds added, skipped and unreadable");
+  K.moneyUI.parts.visit.tx = { search: "", cat: "", range: "all", tag: "", kind: "", source: "", mode: "entries" };
+  K.show("money", "transactions"); await settleN();
+  const tab = qa("[role='tab']").find((t) => t.textContent.trim() === "Imports");
+  assert(tab, "Transactions offers Imports");
+  tab.click(); await settleN();
+  eq(q("[data-ui~='money.page']").getAttribute("data-view"), "imports", "it opens the Imports page");
+  const on = qa("[role='tab'][aria-selected='true']").map((t) => t.textContent.trim());
+  assert(on.includes("Transactions") && on.includes("Imports"), "Transactions stays marked, and Imports in the switch: " + on.join(", "));
+  const row = qa("[data-ui~='money.batch']").find((r) => /second\.csv/.test(r.textContent));
+  assert(row && /1 skipped · already here/.test(row.textContent) && /1 could not be read/.test(row.textContent), "the row says so: " + (row && row.textContent));
+  qa("[role='tab']").find((t) => t.textContent.trim() === "Entries").click(); await settleN();
+  eq(q("[data-ui~='money.page']").getAttribute("data-view"), "transactions", "Entries goes back");
   eq(app.errors, [], "errors");
 });
 

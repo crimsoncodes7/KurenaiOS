@@ -394,7 +394,7 @@
       S.busy = true;
       var take = S.pv.rows.map(function (r) { return Object.assign({}, r, { duplicate: r.duplicate && !S.take[r.line] }); });
       var rec = S.pv.reconcile, closing = rec && rec.closing ? Object.assign({}, rec.closing, typeof rec.ok === "boolean" ? { ok: rec.ok } : {}) : null;
-      M.csv.import(take, { file: S.file, format: S.parsed.format, closing: closing, replaces: S.replaces, from: S.pv.from, to: S.pv.to }, function (err, out) {
+      M.csv.import(take, { file: S.file, format: S.parsed.format, closing: closing, replaces: S.replaces, from: S.pv.from, to: S.pv.to, bad: S.pv.errors.length }, function (err, out) {
         S.busy = false;
         if (err) { fail(err.message + "."); return; }
         var leftOther = take.filter(function (r) { return !r.duplicate && r.catFrom === "default" && !(r.match && r.match.state === "open"); }).length;
@@ -513,14 +513,14 @@
           if (acts.setAttribute && narrow()) acts.setAttribute("aria-label", "Actions for " + (b.file || "this import"));
           rows.appendChild(el("div", { class: "k-mn-batch", role: "listitem", "data-ui": "money.batch" }, [fileKind(b.format),
             el("div", { class: "k-mn-grow k-mn-fname" }, [el("b", { class: "k-ellipsis", text: b.file || "statement" }),
-              el("span", { class: "k-muted k-mn-small", text: [range, plural(b.n, "row") + (n !== b.n ? " · " + n + " left" : ""), whenS].filter(Boolean).join(" · ") })]), acts]));
+              el("span", { class: "k-muted k-mn-small", text: [range, plural(b.n, "row") + (n !== b.n ? " · " + n + " left" : ""),
+                b.dup ? b.dup + " skipped · already here" : null, b.bad ? b.bad + " could not be read" : null, whenS].filter(Boolean).join(" · ") })]), acts]));
         });
         holder.querySelector(".k-card-meta").textContent = plural(list.length, "file") + " · " + plural(total, "entry", "entries");
       });
     }
     side.appendChild(p.card([p.head("Undo or replace"),
-      el("p", { class: "k-muted k-mn-small", text: "Undo removes every entry of that file. Replace reads a newer file over its days: only its entries inside the new file's days go, once the new ones are in, and Undo on the new one brings them back." }),
-      p.btn("Import a statement", "k-btn--sm", function () { importDialog(); }, "money.imports-new")], "", "money.imports-help"));
+      el("p", { class: "k-muted k-mn-small", text: "Undo removes every entry of that file. Replace reads a newer file over its days: only its entries inside the new file's days go, once the new ones are in, and Undo on the new one brings them back." })], "", "money.imports-help"));
   }
 
   /* the empty Transactions page (39h): no entry anywhere yet */

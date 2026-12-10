@@ -204,6 +204,8 @@
       from: isISO(raw.from) ? raw.from : null,
       to: isISO(raw.to) ? raw.to : null,
       n: int(raw.n, 0, 1000000, 0),
+      dup: int(raw.dup, 0, 1000000, 0),
+      bad: int(raw.bad, 0, 1000000, 0),
       at: raw.at || 0,
       stmt: str(raw.stmt, 40) || null,
       closing: c && cm != null && isISO(c.date) ? (typeof c.ok === "boolean" ? { minor: cm, date: c.date, ok: c.ok } : { minor: cm, date: c.date }) : null,
@@ -1615,7 +1617,7 @@
            ones already stored included), else the entries this import added */
         var own = isISO(opts.from) && isISO(opts.to) && opts.from <= opts.to;
         m.imports.push(normaliseImport({ id: batch, file: opts.file, format: opts.format, from: own ? opts.from : dates[0], to: own ? opts.to : dates[dates.length - 1],
-          n: txs.length, at: Date.now(), stmt: take[0] && take[0].imp ? take[0].imp.stmt : null, closing: opts.closing || null,
+          n: txs.length, dup: left.length, bad: opts.bad, at: Date.now(), stmt: take[0] && take[0].imp ? take[0].imp.stmt : null, closing: opts.closing || null,
           replaced: opts.replaces || null }));
         if (m.imports.length > MAX_IMPORTS) m.imports = m.imports.slice(-MAX_IMPORTS);
       }
