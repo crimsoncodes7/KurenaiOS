@@ -226,7 +226,8 @@
     }
     var foot = el("div", { class: "k-fc-foot", "data-ui": "lab.controls fc.foot" }, [
       el("button", { type: "button", class: "k-fc-foot-btn", text: "⇄ Shuffle", onclick: function () { shuffleArr(queue); flipped = false; if (reviews) sync(false); show(); } }),
-      el("button", { type: "button", class: "k-fc-foot-btn", text: "↺ Restart", onclick: restart }),
+      /* MI-21: a run whose ratings are counted once (Mind's) has no Restart */
+      opts.noRestart ? null : el("button", { type: "button", class: "k-fc-foot-btn", text: "↺ Restart", onclick: restart }),
       el("button", { type: "button", class: "k-fc-foot-btn", "aria-expanded": "false", text: "ⓘ Card stats", onclick: function (e) {
         e.stopPropagation();
         infoWrap.hidden = !infoWrap.hidden;

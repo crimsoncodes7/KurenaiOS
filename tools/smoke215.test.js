@@ -8,6 +8,9 @@
      B · JM-44   a lesson's inspector 'Due now' and its Reviews tab agree with
                  the review queue: a facet buried by its sibling reviewed
                  today reads 'tomorrow', never 'due'
+     C · MI-21   Mind's card runs (#/mind/cards, the Daily 15) offer no
+                 Restart, and a review entry counts each card once, its
+                 last rating (finishReviews and syncReviews)
 
    Run: node tools/smoke215.test.js */
 "use strict";
@@ -107,6 +110,37 @@ step("B · JM-44: the lesson's Due now and Reviews tab read the queue, not every
   assert(rows.length >= kana.length * 2, "the lesson's facets listed: " + rows.length);
   eq(rows.filter((r) => r[2] === "due").length, 0, "nothing reads 'due' that Reviews will not ask");
   eq(rows.filter((r) => r[2] === "tomorrow").length, kana.length, "the buried Writing facets wait a day");
+  eq(app.errors, [], "errors");
+});
+
+/* ---------------- C · MI-21 ---------------- */
+const footTexts = (wrap) => qa("[data-ui~='" + wrap + "'] [data-ui~='fc.foot'] button").map((b) => b.textContent);
+function seedMind(n) {
+  K.store.state.mind = K.mind.normalise({});
+  if (K.store.state.ui && K.store.state.ui.mind) delete K.store.state.ui.mind.daily;
+  K.mind.concepts().slice(0, n).forEach((c) => K.mind.introduce(c.id, "2026-12-03"));
+  K.store.save();
+}
+step("C · MI-21: no Restart on Mind's runs; one entry counts a card once", async () => {
+  seedMind(3);
+  K.show("mind", { page: "cards" }); await app.settle();
+  const ft = footTexts("mind.review-card");
+  assert(ft.length && ft.some((t) => /Shuffle/.test(t)), "the cards page draws its foot: " + ft);
+  assert(!ft.some((t) => /Restart/.test(t)), "#/mind/cards offers no Restart");
+  K.show("mind", { page: "daily" }); await app.settle();
+  const go = q("[data-ui~='mind.daily-go']");
+  if (go) { go.click(); await app.settle(); }
+  const fd = footTexts("mind.daily-card");
+  assert(fd.length, "the Daily 15 reviews draw");
+  assert(!fd.some((t) => /Restart/.test(t)), "the Daily 15 offers no Restart");
+  K.show("home"); await app.settle();
+  const keys = K.mind.due("2026-12-05", true).slice(0, 2);
+  const n0 = K.sessions.all().length;
+  const out = K.mind.finishReviews([{ key: keys[0], grade: 3 }, { key: keys[1], grade: 1 }, { key: keys[0], grade: 3 }, { key: keys[1], grade: 3 }]);
+  const e = K.sessions.all()[K.sessions.all().length - 1];
+  eq([K.sessions.all().length - n0, e.metrics.cards, e.metrics.passed, out.passed], [1, 2, 2, 2], "two cards, each once, the last rating");
+  K.mind.syncReviews("mi21-probe", [{ key: keys[0], grade: 3 }, { key: keys[0], grade: 3 }, { key: keys[0], grade: 3 }]);
+  eq(K.sessions.bySid("mi21-probe").metrics.cards, 1, "a run entry counts one card once");
   eq(app.errors, [], "errors");
 });
 

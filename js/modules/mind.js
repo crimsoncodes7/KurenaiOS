@@ -776,6 +776,7 @@
         srs: mindSrs(),
         noSessionLog: true,
         noTally: true,
+        noRestart: true,
         requeueAgain: false,
         onRate: function (c, idx, rated) {
           d.results.push({ key: c.key, grade: idx + 1 });
@@ -1019,6 +1020,7 @@
         srs: mindSrs(),
         noSessionLog: true,
         noTally: true,
+        noRestart: true,
         requeueAgain: false,
         onRate: function (c, idx, rated) {
           results.push({ key: c.key, grade: idx + 1 });
