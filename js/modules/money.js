@@ -896,9 +896,18 @@
     var catHost = el("div", { class: "k-mn-catlines" });
     var typeSeg;
     function drawType() {
-      var s2 = seg([["out", "Out"], ["in", "In"], ["transfer", "Transfer"]], kind, function (k) { kind = k; draw(); }, "Entry type");
+      var s2 = seg([["out", "Out"], ["in", "In"], ["transfer", "Transfer"]], kind, function (k) { kind = k; fitLines(); draw(); }, "Entry type");
       if (typeSeg) typeSeg.replaceWith(s2); typeSeg = s2;
       return s2;
+    }
+    /* MG-55: a switch of kind gives every line a category of the new kind,
+       so what is saved is what the picker shows */
+    function fitLines() {
+      if (kind === "transfer") return;
+      var ok = catOptions(kind).map(function (o) { return o[0]; });
+      var d = kind === "in" ? "other-in" : "food";
+      if (ok.indexOf(d) === -1) d = ok[0];
+      lines.forEach(function (l) { if (ok.indexOf(l.cat) === -1) l.cat = d; });
     }
     function drawCats() {
       catHost.textContent = "";

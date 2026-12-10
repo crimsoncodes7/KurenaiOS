@@ -18,6 +18,8 @@
      E · MG-54  bulk Set category offers income categories for money in,
                 gives a mixed selection both, files each row only under a
                 category of its own kind, and has Undo
+     F · MG-55  New entry › In saves the In category the picker shows,
+                never the Out default
 
    Run: node tools/smoke214.test.js */
 "use strict";
@@ -229,6 +231,27 @@ step("E · MG-54: bulk Set category files a row only under a category of its own
   assert(undo, "the bulk change offers Undo");
   undo.click(); await settleN(20);
   eq(await cats(), [["Gran", "in", "gifts-in"], ["Greggs", "out", "food"]], "Undo puts it back");
+  eq(app.errors, [], "errors");
+});
+
+/* ---------------- F · MG-55 ---------------- */
+step("F · MG-55: switching a new entry to In saves the category the picker shows", async () => {
+  const M = K.money;
+  await mwipe();
+  await txPage();
+  K.moneyUI.entryEditor(null); await settleN();
+  const ed = q("[data-ui~='money.editor']");
+  assert(ed, "the entry editor");
+  qa("[role='tab']", ed).find((t) => t.textContent.trim() === "In").click(); await settleN();
+  const amount = q("input[aria-label='Amount']", ed) || qa("input", ed)[0];
+  amount.value = "12.34"; amount.dispatchEvent(new W.Event("input", { bubbles: true }));
+  const pick = q("select[aria-label='Category 1']", ed);
+  assert(pick, "the category picker");
+  const shown = pick.value;
+  q("[data-ui~='money.ed-save']", ed).click(); await settleN(20);
+  const rows = await mall();
+  eq(rows.map((t) => [t.kind, t.minor, t.cat]), [["in", 1234, shown]], "stored as the picker showed it");
+  assert(M.category(shown).kind === "in", "an In category");
   eq(app.errors, [], "errors");
 });
 
