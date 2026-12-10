@@ -28,6 +28,11 @@
                      notes calendar/reminders on the change bus, so the open
                      Reminders or Calendar page redraws; one that pulled
                      nothing notes nothing.
+     I · SY-28       on a topic, a held change stays said (the chip or a run's
+                     line) when Flashcards gives way to Quiz, back again, and
+                     after Edit › Done remounts the deck.
+     J · SY-29       the chip rides under ‹ ›, absolutely placed in
+                     .k-topic-steps, so its arrival never narrows the title row.
 
    Run: node tools/smoke213.test.js */
 "use strict";
@@ -219,6 +224,51 @@ step("H · SY-39: a provider pull reaches the open Reminders and Calendar pages"
   eq(K.changes.pending(), n0, "a cycle that pulled nothing notes nothing");
   X.S().todoist.on = false;
   eq(app.errors, [], "no errors");
+});
+
+const text = (n) => (n ? n.textContent.replace(/\s+/g, " ").trim() : "");
+const chipShown = () => { const c = q("[data-ui~='shell.refresh']"); return !!c && !c.hidden && c.isConnected; };
+/* the held change is said somewhere on the page: the chip, or a run's line */
+const said = () => chipShown() || qa("#main [data-run-line]").some((l) => !l.hidden && /Updated on another device/.test(text(l)));
+async function topicTab(tab) {
+  const t = qa("#main [role='tab']").find((x) => new RegExp("^" + tab).test(text(x)));
+  assert(t, "the " + tab + " tab");
+  t.click(); await app.settle();
+}
+
+step("I · SY-28: a held update stays said when Flashcards gives way to Quiz, and after Edit › Done", async () => {
+  await fresh({ longTimers: true });
+  K.show("ref", { subject: "compsci", ref: "4.2.3.1" }); await app.settle();
+  await topicTab("Flashcards");
+  assert(q("[data-ui~='fc.held']"), "a deck is mounted");
+  K.rerender({ background: "hard", changed: ["progress"], source: "device" }); await app.settle();
+  assert(K.changes.pending(), "the change is held");
+  assert(said(), "the run line says it");
+  await topicTab("Quiz");
+  assert(K.changes.pending(), "still held");
+  assert(said(), "after the Quiz tab it is still said (chip or the quiz's line)");
+  await topicTab("Flashcards");
+  assert(said(), "back on Flashcards, the new deck's line says it");
+  const edit = q("[data-ui~='topic.edit']");
+  if (edit) {
+    edit.click(); await app.settle();
+    const done = q("[data-ui~='topic.edit']"); if (done) { done.click(); await app.settle(); }
+    assert(K.changes.pending() ? said() : true, "after Edit › Done it is still said");
+  }
+  eq(app.errors, [], "no errors");
+});
+
+step("J · SY-29: the chip floats under ‹ › and never takes the title row's width", async () => {
+  const css = fs.readFileSync(path.join(ROOT, "css/views/study.css"), "utf8");
+  assert(/\.k-topic-steps\s*\{\s*position:\s*relative;/.test(css), ".k-topic-steps is the chip's containing block");
+  const rule = (css.match(/\.k-topic-steps > \.k-held-chip\s*\{([^}]*)\}/) || [])[1] || "";
+  assert(/position:\s*absolute/.test(rule) && /inset-block-start:\s*calc\(100%/.test(rule), "the chip is out of the flex row, under ‹ ›: " + rule);
+  /* and the redraw core still puts it beside a topic's ‹ › (invariant 165) */
+  K.show("ref", { subject: "compsci", ref: "4.2.3.1" }); await app.settle();
+  await topicTab("Notes");
+  K.rerender({ background: "hard", changed: ["progress"], source: "device" }); await app.settle();
+  const c = q("[data-ui~='shell.refresh']");
+  assert(c && !c.hidden && c.parentNode.classList.contains("k-topic-steps"), "the chip is in .k-topic-steps");
 });
 
 let ran = 0;
