@@ -35,6 +35,10 @@
                 pot, draws the Overview (with its last entry), not first run
      M · GO-35  a money goal's notice prints Money's own figures
                 ("£4,500.00 of £600.00") and none while Hide amounts is on
+     N · CARBON-2-2  Import › Done › Make it recurring links the payment
+                just imported to the rule's first occurrence (never queued
+                as unconfirmed, never a second entry) and leaves Recurring's
+                own editor closed
 
    Run: node tools/smoke214.test.js */
 "use strict";
@@ -391,6 +395,45 @@ step("M · GO-35: a money goal's notice uses Money's format, and hides the amoun
   assert(!/\d/.test(hidden), "no figure while amounts are hidden: " + hidden);
   M.setHidden(false);
   eq(K.goals.notices([{ id: "g2", title: "Read", _status: "completed", completedAt: Date.parse("2026-11-27T09:00:00"), _current: 12, _target: 10, _unit: "books" }], "2026-11-27")[0].body, "12 of 10 books", "other units as before");
+  eq(app.errors, [], "errors");
+});
+
+/* ---------------- N · CARBON-2-2 ---------------- */
+async function until(fn, n) { for (let i = 0; i < (n || 60) && !fn(); i++) await app.settle(); return fn(); }
+step("N · CARBON-2-2: a rule made from an imported payment is paid by it", async () => {
+  const M = K.money;
+  await mwipe();
+  K.moneyUI.parts.visit.ruleEdit = null;
+  K.show("money", "transactions"); await settleN();
+  const f = new W.File([new Uint8Array(fs.readFileSync(path.join(MFIX, "midata-comma.csv")))], "midata-comma.csv", { type: "text/plain" });
+  K.moneyUI.importDialog({ file: f });
+  await until(() => q("[data-ui='money.import-preview']"));
+  q("[data-ui='money.import-preview']").click();
+  await until(() => q("[data-ui='money.import-go']"));
+  q("[data-ui='money.import-go']").click();
+  await until(() => q("[data-ui='money.import-done']"));
+  const sRow = qa("[data-ui~='money.import-suggest-row']").find((r) => /Vodafone/i.test(r.textContent));
+  assert(sRow, "Done suggests Vodafone's Direct Debit");
+  const n0 = (await mall()).length;
+  q("[data-ui~='money.import-suggest']", sRow).click(); await settleN();
+  const rd = q("[data-ui~='money.suggest-rule-dialog']");
+  assert(rd, "the rule dialog");
+  q("[data-ui~='money.rule-save']", rd).click();
+  await settleN(30);
+  assert(!q("[data-ui~='money.suggest-rule-dialog']"), "the rule dialog closes on save");
+  const rule = M.rules().find((r) => /Vodafone/i.test(r.name));
+  assert(rule, "the rule is saved");
+  const mk = rule.marks["2026-10-25"];
+  assert(mk && mk.s === "done", "the 25 Oct payment is its first occurrence, done: " + JSON.stringify(rule.marks));
+  const rows = await mall();
+  eq(rows.length, n0, "no entry added");
+  const t = rows.find((x) => x.syncId === mk.tx);
+  eq([t && t.src, t && t.rule && t.rule.id], ["csv", rule.id], "the imported entry stands for it");
+  eq(K.moneyUI.parts.visit.ruleEdit, null, "Recurring's own editor is left closed");
+  K.ui.closeDialogs(); await settleN();
+  K.show("money", "recurring"); await settleN(20);
+  const queue = q("[data-ui~='money.unconfirmed']");
+  assert(!queue || !qa("[data-ui='money.occ-row']", queue).some((r) => /Vodafone/i.test(r.textContent) && /25 Oct/.test(r.textContent)), "25 Oct is not waiting to be confirmed");
   eq(app.errors, [], "errors");
 });
 

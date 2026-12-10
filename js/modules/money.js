@@ -1471,7 +1471,9 @@
       }, "money.remind-go")], { focus: when });
   }
   /* the rule editor: one record, its occurrences computed */
-  function ruleEditor(r, draft) {
+  /* opts (CARBON-2-2): onSaved / onCancel when the editor sits in a dialog, so it never opens Recurring's own */
+  function ruleEditor(r, draft, opts) {
+    opts = opts || {};
     var isNew = !r;
     var d = r || Object.assign({ name: "", minor: null, kind: "out", cat: "subscriptions", every: { n: 1, unit: "month" }, start: today(), end: null, count: null, sub: false, trialEnd: null, dom: parse(today()).getDate(), pot: null }, draft || {});
     if (draft && draft.start && !draft.dom) d.dom = parse(draft.start).getDate();
@@ -1548,8 +1550,9 @@
       if (kind === "transfer" && !x.pot) { err.hidden = false; err.textContent = "✕ Choose a pot"; return; }
       var saved = isNew ? M.addRule(x) : M.updateRule(r.id, x);
       if (!saved) { err.hidden = false; err.textContent = "✕ That rule could not be saved"; return; }
-      visit.ruleEdit = saved.id;
       announce("Saved · " + saved.name);
+      if (opts.onSaved) { opts.onSaved(saved); return; }
+      visit.ruleEdit = saved.id;
       redraw();
     }
     return card([head(isNew ? "New rule" : "Edit rule", isNew ? null : r.name), host,
@@ -1561,7 +1564,7 @@
           });
         }, "money.rule-delete"),
         el("span", { class: "k-mn-spacer" }),
-        btn("Cancel", "k-btn--sm", function () { visit.ruleEdit = null; redraw(); }),
+        btn("Cancel", "k-btn--sm", function () { if (opts.onCancel) { opts.onCancel(); return; } visit.ruleEdit = null; redraw(); }),
         btn("Save rule", "k-btn--sm k-btn--primary", save, "money.rule-save")].filter(Boolean))], "k-mn-ruleeditor", "money.rule-editor");
   }
 

@@ -432,23 +432,15 @@
             s.monthly ? el("span", { class: "k-muted k-mn-small", text: "monthly" }) : null,
             p2.amt(-s.minor, { size: "13" }),
             p2.btn("Make it recurring", "k-btn--sm", function () {
-              var before = M.rules().length;
-              var ed = p2.ruleEditor(null, { name: s.name, kind: "out", cat: s.cat || "bills", minor: s.minor, start: s.date, every: { n: 1, unit: "month" }, sub: s.cat === "subscriptions" });
-              var hd = ed.querySelector(".k-card-head"); if (hd) hd.remove();
-              var rDlg = p2.dialogBox("Make it recurring", "↻", [ed], null, { hook: "money.suggest-rule-dialog", cls: "k-msheet--full" });
-              ed.addEventListener("click", function (ev) {
-                var b = ev.target && ev.target.closest && ev.target.closest("button");
-                if (!b) return;
-                if (b.getAttribute("data-ui") === "money.rule-save") {
-                  if (M.rules().length > before) {
-                    rDlg.close();
-                    S.result.suggest = S.result.suggest.filter(function (x) { return x !== s; });
-                    if (body.isConnected && S.step === 2) draw();
-                  }
-                } else if (b.textContent === "Cancel") {
+              var rDlg, ed = p2.ruleEditor(null, { name: s.name, kind: "out", cat: s.cat || "bills", minor: s.minor, start: s.date, every: { n: 1, unit: "month" }, sub: s.cat === "subscriptions" }, {
+                onCancel: function () { rDlg.close(); },
+                onSaved: function (saved) {
                   rDlg.close();
-                }
-              });
+                  S.result.suggest = S.result.suggest.filter(function (x) { return x !== s; });
+                  linkPaid(saved, s, function () { if (body.isConnected && S.step === 2) draw(); });
+                } });
+              var hd = ed.querySelector(".k-card-head"); if (hd) hd.remove();
+              rDlg = p2.dialogBox("Make it recurring", "↻", [ed], null, { hook: "money.suggest-rule-dialog", cls: "k-msheet--full" });
             }, "money.import-suggest")].filter(Boolean));
         })), "k-mn-suggest", "money.import-suggestions"));
       }
@@ -463,6 +455,24 @@
     if (opts.file) read(opts.file);
     draw();
     return ov;
+  }
+  /* CARBON-2-2: a rule made from a payment just imported is paid by it —
+     the occurrence nearest that day links the stored bank entry (as "Use
+     statement entry" does), so it is never queued as unconfirmed */
+  function linkPaid(rule, s, cb) {
+    var p = P();
+    var ds = M.occurrences(rule, p.addDays(s.date, -3), p.addDays(s.date, 3))
+      .sort(function (a, b) { return Math.abs(p.between(a, s.date)) - Math.abs(p.between(b, s.date)); });
+    if (!ds.length) { cb(); return; }
+    M.bankMatches(rule.id, ds[0], function (err, found) {
+      found = found || [];
+      var t = found.filter(function (x) { return x.date === s.date && x.minor === s.minor; })[0] || (found.length === 1 ? found[0] : null);
+      if (err || !t) { cb(); return; }
+      M.confirmWith(rule.id, ds[0], t.syncId, function (e2) {
+        if (!e2) p.announce(rule.name + " · " + p.shortDate(t.date) + " counted from this statement");
+        cb();
+      });
+    });
   }
   /* Transactions narrowed to one import (and one category) */
   function seeBatch(batch, catId) {
