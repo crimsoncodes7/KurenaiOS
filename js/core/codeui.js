@@ -309,6 +309,8 @@
       });
     }
     off = R.onStatus(function (st) { if (st.runner === runner) apply(st); });
+    /* CARBON-SWEEP2-3: the page's end lets a button that has left go */
+    if (KOS.view) KOS.view.onDispose(function () { setTimeout(function () { if (off && !btn.isConnected) { off(); off = null; } }, 0); });
     return {
       off: function () { if (off) { off(); off = null; } },
       sync: function () { apply(R.runnerStatus(runner)); }
@@ -344,6 +346,7 @@
     function close() {
       if (off) off();
       if (onOnline) window.removeEventListener("online", onOnline);
+      off = onOnline = null;
       overlay.remove();
     }
     function foot(btns) { return el("div", { class: "k-dialog-foot" }, btns); }
@@ -410,7 +413,7 @@
       draw();
     }
     off = R.onRuntime(function (rt) { if (rt.state === "ready") announce("Full runtime ready."); draw(); });
-    KOS.ui.openDialog(overlay, { label: "The full C# runtime" });
+    KOS.ui.openDialog(overlay, { label: "The full C# runtime", onClose: close });
     draw();
     R.runtimeSize().then(function (s) { size = s; draw(); });
     return { close: close };

@@ -40,6 +40,12 @@
                  restore tally counts logged mistakes; two devices' mistake
                  types merge as a set; Turn into flashcard has an Undo that
                  removes the card and unlinks it
+     K · CARBON-SWEEP2-3  render-scoped listeners end with the page: a Run
+                 button's runner-status listener (left without running), the
+                 runtime dialog's on Escape, #/data's cloud status and
+                 kos-sidesync listeners, the Mind run's keydown and the
+                 Daily 15's pagehide, and the flashcard engine's keydown on a
+                 touch session where no key ever comes
 
    Run: node tools/smoke215.test.js */
 "use strict";
@@ -420,6 +426,62 @@ step("J · CARBON-1-4: the Error Log in search, the Assistant, the tally, the me
   fc.undo();
   assert(!has() && K.errorLog.get(e.id).cardId == null, "Undo removes the card and unlinks it");
   eq(app.errors, [], "errors");
+});
+
+/* ---------------- K · CARBON-SWEEP2-3 ---------------- */
+function countListeners(w) {
+  const live = { doc: {}, win: {} };
+  for (const [t, k] of [[w.document, "doc"], [w, "win"]]) {
+    const add = t.addEventListener.bind(t), rem = t.removeEventListener.bind(t), seen = new Set();
+    t.addEventListener = (type, fn, o) => { if (!seen.has(fn)) { seen.add(fn); live[k][type] = (live[k][type] || 0) + 1; } add(type, fn, o); };
+    t.removeEventListener = (type, fn, o) => { if (seen.has(fn)) { seen.delete(fn); live[k][type]--; } rem(type, fn, o); };
+  }
+  return live;
+}
+function countSubs(obj, name) {
+  const orig = obj[name], c = { n: 0 };
+  obj[name] = function (fn) {
+    c.n++; let on = true;
+    const off = orig.call(obj, fn);
+    return function () { if (on) { on = false; c.n--; } if (typeof off === "function") off(); };
+  };
+  return c;
+}
+step("K · CARBON-SWEEP2-3: listeners a page adds end with it", async () => {
+  let live;
+  const lt = await boot({ eager: true, clock: "2026-12-05T12:00:00", before: (w) => { live = countListeners(w); } });
+  try {
+    const LK = lt.KOS, settle = async () => { for (let i = 0; i < 4; i++) await lt.settle(); };
+    await settle();
+    const runSubs = countSubs(LK.codeRun, "onStatus"), rtSubs = countSubs(LK.codeRun, "onRuntime"), cloudSubs = countSubs(LK.cloudsync, "onStatus");
+    const kd0 = live.doc.keydown || 0, ph0 = live.win.pagehide || 0, ss0 = live.win["kos-sidesync"] || 0;
+    /* a Code task with Run and Check, left without running */
+    LK.show("code", { page: "task", id: "1.2-types" }); await settle();
+    assert(runSubs.n > 0, "the task's Run buttons listen to the runner status");
+    LK.show("home"); await settle();
+    eq(runSubs.n, 0, "leaving the task lets its Run buttons go");
+    /* the runtime dialog closed by Escape */
+    LK.codeUI.runtimeOffer({}); await settle();
+    assert(rtSubs.n === 1, "the runtime dialog listens to the runtime");
+    lt.document.dispatchEvent(new lt.window.KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    await settle();
+    eq(rtSubs.n, 0, "Escape lets it go");
+    /* #/data, drawn and redrawn, then left */
+    LK.show("data"); await settle();
+    LK.rerender(); await settle();
+    LK.show("home"); await settle();
+    eq([cloudSubs.n, (live.win["kos-sidesync"] || 0) - ss0], [0, 0], "#/data's cloud status and kos-sidesync listeners end with it");
+    /* Mind: the card run's keys and the Daily 15's pagehide */
+    LK.store.state.mind = LK.mind.normalise({});
+    LK.mind.concepts().slice(0, 2).forEach((c) => LK.mind.introduce(c.id, "2026-12-03"));
+    LK.show("mind", { page: "cards" }); await settle();
+    assert((live.doc.keydown || 0) > kd0, "the card run listens for keys");
+    LK.show("mind", { page: "daily" }); await settle();
+    assert((live.win.pagehide || 0) > ph0, "the Daily 15 listens for pagehide");
+    LK.show("home"); await settle();
+    eq([(live.doc.keydown || 0) - kd0, (live.win.pagehide || 0) - ph0], [0, 0], "no key or pagehide listener outlives its page, though no key ever came");
+    eq(lt.errors, [], "errors");
+  } finally { lt.window.close(); }
 });
 
 (async () => {

@@ -573,7 +573,7 @@
         else if (flipped && e.key === "1") { e.preventDefault(); grade(1); }
         else if (flipped && e.key === "2") { e.preventDefault(); grade(0); }
       }
-      document.addEventListener("keydown", onKey);
+      KOS.view.listen(wrap, document, "keydown", onKey);
       wrap.appendChild(pips);
       wrap.appendChild(stack);
       wrap.appendChild(btns);
@@ -621,7 +621,7 @@
           if (idx >= 0 && idx < it.options.length) { e.preventDefault(); pick(idx); }
         } else if (e.key === "Enter" || e.key === "ArrowRight") { e.preventDefault(); next(); }
       }
-      document.addEventListener("keydown", onKey);
+      KOS.view.listen(card, document, "keydown", onKey);
       box.appendChild(card);
     }
     function mapStep() {
@@ -897,7 +897,8 @@
       ].filter(Boolean)));
     }
     /* leaving mid-sitting resumes with a welcome-back card */
-    window.addEventListener("pagehide", function () { if (d.step === "sitting") { d.left = true; KOS.store.flush ? KOS.store.flush() : save(); } }, { once: true });
+    /* KOS.view.listen: gone with the page (CARBON-SWEEP2-3) */
+    KOS.view.listen(frame, window, "pagehide", function () { if (d.step === "sitting") { d.left = true; KOS.store.flush ? KOS.store.flush() : save(); } }, { once: true });
     draw();
   }
 

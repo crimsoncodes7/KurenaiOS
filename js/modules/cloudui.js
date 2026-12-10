@@ -181,7 +181,8 @@
         host.appendChild(row);
       });
     }
-    window.addEventListener("kos-sidesync", function () { if (card.isConnected) paintSide(); });
+    /* CARBON-SWEEP2-3: these go with the page that drew the card */
+    if (KOS.view) KOS.view.listen(card, window, "kos-sidesync", function () { if (card.isConnected) paintSide(); });
 
     function render() {
       body.innerHTML = "";
@@ -328,7 +329,7 @@
     render();
     if (KOS.cloudsync) {
       var last = null;
-      KOS.cloudsync.onStatus(function (s) {
+      var offS = KOS.cloudsync.onStatus(function (s) {
         /* re-render only while the card is on screen and something moved */
         if (!card.isConnected) return;
         var key = s.state + "|" + s.detail;
@@ -336,6 +337,7 @@
         last = key;
         render();
       });
+      if (KOS.view) KOS.view.onDispose(function () { setTimeout(function () { if (!card.isConnected) offS(); }, 0); });
     }
     return card;
   }

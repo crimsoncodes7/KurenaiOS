@@ -116,7 +116,7 @@
       if (idx < 0) idx = "abcd".indexOf(String(e.key || "").toLowerCase());
       if (idx >= 0 && idx < it.options.length) { e.preventDefault(); pick(idx); }
     }
-    document.addEventListener("keydown", onKey);
+    KOS.view.listen(box, document, "keydown", onKey);   /* CARBON-SWEEP2-3 */
     function draw(answer) {
       lastAns = answer != null ? answer : null;
       box.innerHTML = "";

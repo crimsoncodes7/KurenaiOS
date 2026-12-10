@@ -496,13 +496,12 @@
     }
 
     /* The listener rides `document` so the keys work without hunting for
-       focus, and removes ITSELF the first time it fires after the holder has
-       left the page — openTab() replaces the panel wholesale, so there is no
-       teardown callback to hang it on and a plain listener would accumulate
-       one dead session per tab switch. */
+       focus; KOS.view.listen removes it when the page ends or the next time
+       a key comes after the holder left (a tab switch replaces the panel),
+       so a touch-only session never keeps one (CARBON-SWEEP2-3). */
     function bindKeys() {
       if (typeof document === "undefined" || !document.addEventListener) return;
-      document.addEventListener("keydown", onKey);
+      if (KOS.view) KOS.view.listen(holder, document, "keydown", onKey); else document.addEventListener("keydown", onKey);
     }
     function onKey(e) {
       if (!holder.ownerDocument || !holder.ownerDocument.contains(holder)) {

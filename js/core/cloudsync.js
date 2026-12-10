@@ -123,7 +123,12 @@
       try { fn(status); } catch (e) { console.warn("cloudsync status listener failed", e); }
     });
   }
-  function onStatus(fn) { if (typeof fn === "function") { statusListeners.push(fn); try { fn(status); } catch (e) {} } }
+  /* → the remover (CARBON-SWEEP2-3) */
+  function onStatus(fn) {
+    if (typeof fn !== "function") return function () {};
+    statusListeners.push(fn); try { fn(status); } catch (e) {}
+    return function () { statusListeners = statusListeners.filter(function (g) { return g !== fn; }); };
+  }
 
   /* ---------------- small utilities ---------------- */
   function online() { return typeof navigator === "undefined" || navigator.onLine !== false; }
