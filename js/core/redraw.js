@@ -79,7 +79,6 @@
     reminders: ["reminders", "pacing", "assignments", "ext", "todo", "routines"],
     routines: ["routines", "todo", "sessions", "governor", "dayReview", "focus", "goals", "code", "japanese", "srs",
       "pacing", "artSlots", "art"],
-    tasks: ["routines", "todo", "sessions", "governor", "dayReview", "pacing"],
     money: ["money", "wishlist", "goals", "db:money", "db:media", "artSlots", "art"],
     goals: ["*"],
     matrix: VAULT.concat(["wishlist", "sessions", "governor", "goals"]),
@@ -98,6 +97,7 @@
     help: [],
     sims: ["governor"], worked: ["governor", "worked"], trace: ["governor", "trace"], oop: ["governor", "oop"]
   };
+  READS.tasks = READS.routines;
   /* work lives in the page itself: a background change waits for the reader */
   var TASK = { ref: 1, due: 1, review: 1, personaldeck: 1, code: 1, japanese: 1, mind: 1, creatives: 1,
     exams: 1, tracker: 1, errorlog: 1, assistant: 1, worked: 1, trace: 1, oop: 1, sims: 1, files: 1,

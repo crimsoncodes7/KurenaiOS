@@ -202,6 +202,9 @@
      cannot render — an unknown view id, a subject that is not one of the
      three, a `ref` route missing half its identity. The caller falls back
      to Home rather than rendering a broken page. */
+  /* routes that moved (27a): the Planner is the Wishlist, Habits Routines
+     (5.10); KOS.show maps them too (CARBON-SWEEP2-2) */
+  function moved(v) { return v === "planner" ? "wishlist" : v === "tasks" ? "routines" : v; }
   function parse(hash) {
     var raw = String(hash || "").replace(/^#\/?/, "");
     if (!raw) return null;
@@ -209,11 +212,7 @@
       try { return decodeURIComponent(s); } catch (e) { return s; }
     });
     if (!parts.length) return null;
-    var viewId = parts[0];
-    /* routes that moved (27a): the Planner is the Wishlist now */
-    if (viewId === "planner") viewId = "wishlist";
-    /* roadmap 5.10: Habits became Routines */
-    if (viewId === "tasks") viewId = "routines";
+    var viewId = moved(parts[0]);
     if (!KOS.views[viewId]) return null;
     var dec = DECODE[viewId];
     var arg;
@@ -270,6 +269,7 @@
 
   KOS.show = function (viewId, arg, opts) {
     opts = opts || {};
+    viewId = moved(viewId);
     /* SH-41: a view this build does not have is Home, as a typed URL is —
        never a blank page pushed into history */
     if (!KOS.views[viewId]) { viewId = "home"; arg = undefined; }
