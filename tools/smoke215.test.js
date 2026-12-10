@@ -32,6 +32,8 @@
                  recorded after the backup is gone, a live recorder the
                  backup does not hold stops, and an empty backup part
                  empties the store
+     I · AA-38   Storage's per-database size counts a stored binary's own
+                 bytes (a 1 MB buffer measures at least 1 MB)
 
    Run: node tools/smoke215.test.js */
 "use strict";
@@ -341,6 +343,27 @@ step("H · AA-31: a restore replaces the recorded attempts", async () => {
   eq((await attemptRows()).map((r) => r.uid).sort(), ["aa00000001", "aa00000002"], "the backup's two, and only those");
   await cbp((c) => K.attempts.importAll([], c));
   eq((await attemptRows()).length, 0, "an empty part empties the store");
+  eq(app.errors, [], "errors");
+});
+
+/* ---------------- I · AA-38 ---------------- */
+step("I · AA-38: a database's size counts its stored binaries", async () => {
+  const S = K.stores, dbName = S.name("files");
+  const db = await new Promise((res, rej) => { const r = W.indexedDB.open(dbName); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+  const st = Array.from(db.objectStoreNames)[0];
+  assert(st, "the files database has a store");
+  const before = await cbp((c) => S.size("files", c));
+  await new Promise((res, rej) => {
+    const t = db.transaction(st, "readwrite"), os = t.objectStore(st);
+    const key = os.keyPath ? null : "aa38";
+    const rec = { bin: new W.Uint8Array(1 << 20) };
+    if (os.keyPath) [].concat(os.keyPath).forEach((k) => { rec[k] = "aa38-probe"; });
+    key ? os.put(rec, key) : os.put(rec);
+    t.oncomplete = res; t.onerror = () => rej(t.error);
+  });
+  db.close();
+  const after = await cbp((c) => S.size("files", c));
+  assert(after - before >= (1 << 20), "a 1 MB binary measures at least 1 MB: +" + (after - before) + " B");
   eq(app.errors, [], "errors");
 });
 

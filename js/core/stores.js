@@ -138,7 +138,8 @@
         rq.onsuccess = function () {
           var c = rq.result;
           if (!c) return;
-          try { acc.b += JSON.stringify(c.value, function (k, v) { return blobBytes(v, acc); }).length; } catch (e) { /* not JSON: skipped */ }
+          /* AA-38: measured first, so the blob bytes the replacer adds are kept */
+          try { var n = JSON.stringify(c.value, function (k, v) { return blobBytes(v, acc); }).length; acc.b += n; } catch (e) { /* not JSON: skipped */ }
           c.continue();
         };
       });
