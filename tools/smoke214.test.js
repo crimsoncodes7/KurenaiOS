@@ -27,6 +27,8 @@
      I · MG-62  Budgets › Make this a goal measures the whole of Money's
                 month (Starts on its first day), so an over-budget category
                 is Over; a stay-under goal with nothing measured wears no chip
+     J · MG-63  a month with spending and no income leads with what was
+                spent, never a negative (or £0) "Left to spend"
 
    Run: node tools/smoke214.test.js */
 "use strict";
@@ -310,6 +312,29 @@ step("I · MG-62: a budget's goal measures the budget's whole month", async () =
   assert(g, "the goal is saved");
   eq([g._current, K.goalsUI.paceKind(g)], [118.9, "over"], "the month's £118.90 is measured: Over");
   eq(K.goalsUI.paceKind({ _direction: "under", _status: "active", _current: null }), null, "nothing measured: no Under chip");
+  eq(app.errors, [], "errors");
+});
+
+/* ---------------- J · MG-63 ---------------- */
+step("J · MG-63: no income, no 'left': the hero shows what was spent", async () => {
+  const M = K.money;
+  await mwipe();
+  await mcb((c) => M.addTx({ kind: "out", minor: 450, date: "2026-11-20", payee: "Greggs", cat: "food" }, c));
+  await mcb((c) => M.addTx({ kind: "out", minor: 600, date: "2026-11-21", payee: "Stagecoach", cat: "transport" }, c));
+  const s = await mcb((c) => M.summary(M.periodKey("2026-11-27"), c));
+  const ins = M.insights(s, "2026-11-27");
+  eq([ins.left, ins.safeToday], [null, null], "nothing coming in: nothing left, nothing safe to spend");
+  K.show("money"); await settleN(20);
+  const hero = q("[data-ui~='money.hero']");
+  assert(hero, "the hero");
+  assert(!q("[data-ui~='money.left']", hero), "no Left to spend figure");
+  const spent = q("[data-ui~='money.spent']", hero);
+  assert(spent && /£10\.50/.test(spent.textContent) && !/−/.test(spent.textContent), "it leads with £10.50 spent: " + (spent && spent.textContent));
+  assert(/Add an income or a rule/.test(hero.textContent) && q("[data-ui~='money.add-income']", hero), "and says how to see what is left");
+  /* with income, the figure is what is left of it */
+  await mcb((c) => M.addTx({ kind: "in", minor: 5000, date: "2026-11-02", payee: "Job", cat: "job" }, c));
+  K.show("money"); await settleN(20);
+  assert(/£39\.50/.test(q("[data-ui~='money.left']").textContent), "£50 in, £10.50 out: £39.50 left");
   eq(app.errors, [], "errors");
 });
 

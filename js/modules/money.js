@@ -283,12 +283,17 @@
     var nospend = noSpendDays(s, now);
     if (nospend) chips.appendChild(chip("● " + nospend + (nospend === 1 ? " no-spend day" : " no-spend days"), "teal"));
     var main = el("div", { class: "k-mn-hero-main" }, [
-      kicker("Left to spend · " + monthName(key)),
-      el("div", { class: "k-mn-hero-fig" }, [
+      kicker((ins.left == null ? "Spent · " : "Left to spend · ") + monthName(key)),
+      /* MG-63: with no income or income rule there is nothing to be left, so the hero is what was spent */
+      ins.left == null ? el("div", { class: "k-mn-hero-fig" }, [
+        el("button", { type: "button", class: "k-mn-figlink", "data-ui": "money.spent", "aria-label": "Spent, open Budgets", onclick: function () { go("budgets"); } },
+          [amt(ins.outgoings, { size: "60" })]),
+        el("span", { class: "k-mn-hero-of" }, ["Add an income or a rule to see what is left · ",
+          el("button", { type: "button", class: "k-link", "data-ui": "money.add-income", text: "Add income", onclick: function () { entryEditor(null, { kind: "in" }); } })])])
+      : el("div", { class: "k-mn-hero-fig" }, [
         el("button", { type: "button", class: "k-mn-figlink", "data-ui": "money.left", "aria-label": "Left to spend, open Budgets", onclick: function () { go("budgets"); } },
-          [amt(ins.left == null ? 0 : ins.left, { size: "60" })]),
-        ins.planned ? el("span", { class: "k-mn-hero-of" }, ["of ", amt(ins.planned, { size: "14", w: "500" }), " coming in this month"]) : null
-      ].filter(Boolean)),
+          [amt(ins.left, { size: "60" })]),
+        el("span", { class: "k-mn-hero-of" }, ["of ", amt(ins.planned, { size: "14", w: "500" }), " coming in this month"])]),
       chips.childNodes.length ? chips : null,
       dayChart(s, now),
       el("ul", { class: "k-legend k-mn-legend" }, [

@@ -1058,7 +1058,7 @@
     var planned = s.income + sum(expected);
     var outAll = s.outgoings + toPots;
     var enough = s.days >= LOW_DATA_DAYS;
-    var left = planned || outAll ? planned - outAll : null;
+    var left = planned ? planned - outAll : null;   // MG-63: nothing coming in, nothing to be left
     return {
       elapsed: elapsed, daysLeft: daysLeft, enough: enough, dataDays: s.days,
       received: s.income, expected: sum(expected), expectedList: expected, late: late,
