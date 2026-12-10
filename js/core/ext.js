@@ -401,8 +401,14 @@
   function syncProvider(p, why) {
     var mine = adapters.filter(function (a) { return a.provider === p && a.on(); });
     if (!mine.length || !S()[p].on) return Promise.resolve({ ok: true, skipped: true });
+    var C = KOS.changes, snap = C && C.snapshot();
     return underLock(p, function () { return runProvider(p, mine, why); }).then(function (r) {
       if (!r.skipped && !r.waiting && !r.busy) setStatus(p, { ok: r.ok, why: r.why || null, counts: r.counts || {} });
+      /* SY-39: what a provider pulled reaches the open page like any other
+         background change (invariant 164) */
+      var c = r.counts || {}, moved = snap && Object.keys(c).some(function (n) { return c[n].pulled > 0; }) ?
+        C.diff(snap).filter(function (k) { return /^(calendar|reminders|sessions)$/.test(k); }) : [];
+      if (moved.length) C.note(moved, { source: "device" });
       return r;
     });
   }

@@ -24,6 +24,10 @@
                      a session's metrics.eventId, focus.active.eventId, an
                      assessment's links.calendarId and a correction's
                      metrics.reverses (invariant 33a).
+     H · SY-39       a provider cycle that pulled (KOS.ext.inbound writes)
+                     notes calendar/reminders on the change bus, so the open
+                     Reminders or Calendar page redraws; one that pulled
+                     nothing notes nothing.
 
    Run: node tools/smoke213.test.js */
 "use strict";
@@ -183,6 +187,38 @@ step("G · DI-28: a re-keyed event or session takes metrics.eventId, focus.activ
   eq(doc.focus.active.eventId, ev.id, "focus.active.eventId");
   eq(doc.exams.assessments.x1.links.calendarId, ev.id, "the assessment's links.calendarId");
   eq(cor.metrics.reverses, quiz.id, "the correction's metrics.reverses");
+});
+
+step("H · SY-39: a provider pull reaches the open Reminders and Calendar pages", async () => {
+  await fresh({ clock: "2026-12-05T12:00:00" });
+  const X = K.ext;
+  K.cloud.signedIn = () => true; K.cloud.userId = () => "u1";
+  X._setEdge((body) => {
+    if (body.action === "token") return Promise.resolve({ token: "t", expires_at: new W.Date(W.Date.now() + 3600e3).toISOString() });
+    if (body.action === "lease" || body.action === "release") return Promise.resolve({ ok: true });
+    return Promise.reject(new Error("?"));
+  });
+  X._setCloud(() => {});
+  let pull = null;
+  X.register({ name: "fake", provider: "todoist", on: () => true, cycle: () => { const c = { pulled: 0 }; if (pull) { X.inbound(pull); c.pulled = 1; } return c; } });
+  X.S().todoist.on = true;
+  const sync = async () => { await X.syncProvider("todoist", "test"); for (let i = 0; i < 4; i++) await app.settle(); };
+  K.show("reminders"); await app.settle();
+  pull = () => K.reminders.add({ title: "Pulled from Todoist", due: "2026-12-06" });
+  await sync();
+  assert(q("#main").textContent.indexOf("Pulled from Todoist") !== -1 || K.changes.pending(), "the reminder is drawn, or a change is held");
+  assert(q("#main").textContent.indexOf("Pulled from Todoist") !== -1, "the page redrew with the pulled reminder");
+  K.show("calendar"); await app.settle();
+  pull = () => K.calendar.addEvent({ title: "Pulled from Google", date: "2026-12-05", time: "18:00", type: "personal" });
+  await sync();
+  assert(q("#main").textContent.indexOf("Pulled from Google") !== -1, "the calendar redrew with the pulled event");
+  /* nothing pulled: no note */
+  pull = null;
+  const n0 = K.changes.pending();
+  await sync();
+  eq(K.changes.pending(), n0, "a cycle that pulled nothing notes nothing");
+  X.S().todoist.on = false;
+  eq(app.errors, [], "no errors");
 });
 
 let ran = 0;
