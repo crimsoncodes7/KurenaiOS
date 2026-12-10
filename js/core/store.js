@@ -1464,11 +1464,13 @@
           stepDone(err, "creatives");
         });
       }
-      /* the session ledger's archive, entries past the 2,000 cap (DI-10) */
+      /* the session ledger's archive, entries past the 2,000 cap (DI-10);
+         AA-30: these four parts are written even when empty, so an absent
+         part means only an older file (keep()) */
       if (window.KOS && KOS.ledgerArchive && KOS.ledgerArchive.available()) {
         steps++;
         KOS.ledgerArchive.exportAll(function (err, rows) {
-          if (!err && rows && rows.length) result.ledger = rows;
+          if (!err) result.ledger = rows || [];
           stepDone(err, "ledger");
         });
       }
@@ -1476,7 +1478,7 @@
       if (window.KOS && KOS.jaMined && KOS.jaMined.available()) {
         steps++;
         KOS.jaMined.exportAll(function (err, rows) {
-          if (!err && rows && rows.length) result.jaMined = rows;
+          if (!err) result.jaMined = rows || [];
           stepDone(err, "jaMined");
         });
       }
@@ -1484,7 +1486,7 @@
       if (window.KOS && KOS.reportStore && KOS.reportStore.exportAll && KOS.reportStore.available()) {
         steps++;
         KOS.reportStore.exportAll(function (err, dump) {
-          if (!err && dump && (dump.reports.length || dump.snapshots.length)) result.reports = dump;
+          if (!err) result.reports = dump || { reports: [], snapshots: [] };
           stepDone(err, "reports");
         });
       }
@@ -1492,7 +1494,7 @@
       if (window.KOS && KOS.attempts && KOS.attempts.available()) {
         steps++;
         KOS.attempts.exportAll(function (err, rows) {
-          if (!err && rows && rows.length) result.attempts = rows;
+          if (!err) result.attempts = rows || [];
           stepDone(err, "attempts");
         });
       }
