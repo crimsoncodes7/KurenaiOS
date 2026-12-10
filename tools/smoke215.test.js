@@ -11,6 +11,10 @@
      C · MI-21   Mind's card runs (#/mind/cards, the Daily 15) offer no
                  Restart, and a review entry counts each card once, its
                  last rating (finishReviews and syncReviews)
+     D · MI-24   an unfinished lesson's Cards tab shows its deck and rates
+                 nothing (no schedule, no First retrieval); a finished
+                 lesson's Study is ONE paid Mind review entry from its first
+                 rating, no Restart, and its end card names the Daily 15
 
    Run: node tools/smoke215.test.js */
 "use strict";
@@ -141,6 +145,47 @@ step("C · MI-21: no Restart on Mind's runs; one entry counts a card once", asyn
   eq([K.sessions.all().length - n0, e.metrics.cards, e.metrics.passed, out.passed], [1, 2, 2, 2], "two cards, each once, the last rating");
   K.mind.syncReviews("mi21-probe", [{ key: keys[0], grade: 3 }, { key: keys[0], grade: 3 }, { key: keys[0], grade: 3 }]);
   eq(K.sessions.bySid("mi21-probe").metrics.cards, 1, "a run entry counts one card once");
+  eq(app.errors, [], "errors");
+});
+
+/* ---------------- D · MI-24 ---------------- */
+step("D · MI-24: a lesson's Cards tab rates nothing before the lesson is finished, and logs a review after", async () => {
+  K.store.state.mind = K.mind.normalise({}); K.store.save();
+  const ref = "F1.1", ks = K.mind.cardKeys(K.mind.lesson(ref).concepts[0]);
+  assert(ks.length, "the lesson has cards");
+  const openCards = async () => {
+    K.show("ref", { subject: "mind", ref: ref }); await app.settle();
+    qa("[role='tab']").find((t) => /^Cards/.test(t.textContent)).click(); await app.settle();
+  };
+  await openCards();
+  assert(!q("[data-ui~='fc.card']"), "unfinished: no card to rate");
+  eq(qa("[data-ui~='fc.mode']").map((b) => b.textContent.replace(/\s*\(.*$/, "")), ["Deck"], "unfinished: the deck only");
+  assert(/day after you finish/.test(q("#main").textContent), "and it says when they join");
+  eq(Object.keys(K.mind.peek().cards).length, 0, "nothing scheduled");
+  eq(K.mind.evidence(ref).checks[3], false, "First retrieval not ticked");
+  /* finished: Study is a review run */
+  K.mind.peek().lessons[ref] = Object.assign({}, K.mind.peek().lessons[ref], { doneAt: Date.now() }); K.store.save();
+  const n0 = K.sessions.all().filter((e) => e.type === "mind").length, xp0 = K.store.state.governor.xp;
+  await openCards();
+  const wrap = q("[data-ui~='fc.foot']");
+  assert(wrap && !qa("button", wrap).some((b) => /Restart/.test(b.textContent)), "no Restart");
+  const total = ks.length;
+  for (let i = 0; i < 40 && q("[data-ui~='fc.card']") && !/Session complete/.test(q("[data-ui~='fc.card']").textContent); i++) {
+    q("[data-ui~='fc.card']").click(); await app.settle();
+    const good = q("[data-ui~='fc.r'][data-kind='good']");
+    if (!good) break;
+    good.click(); await app.settle();
+    if (i === 0) {
+      const e1 = K.sessions.all().filter((e) => e.type === "mind");
+      eq([e1.length - n0, e1[e1.length - 1].metrics.cards, e1[e1.length - 1].metrics.kind], [1, 1, "reviews"], "one review entry from the first rating");
+    }
+  }
+  const es = K.sessions.all().filter((e) => e.type === "mind");
+  eq(es.length - n0, 1, "still one entry");
+  const e = es[es.length - 1];
+  assert(e.metrics.cards >= 1 && e.metrics.done && e.award.xp === e.metrics.pay && K.store.state.governor.xp - xp0 === e.metrics.pay && e.metrics.pay > 0, "paid like a review: " + JSON.stringify(e.metrics) + " of " + total);
+  assert(/Daily 15/.test(q("[data-ui~='fc.card']").textContent), "the end card names the Daily 15");
+  eq(K.mind.evidence(ref).checks[3], true, "First retrieval now ticks");
   eq(app.errors, [], "errors");
 });
 
