@@ -15,9 +15,10 @@ chronological diary here.
 ## Current baseline
 
 - What is built, and what is still to do: [`docs/ROADMAP.md`](docs/ROADMAP.md).
-  The quality programme's plan is on branch `audit/quality-2026-11`
-  (`docs/audit/2026-11/REMEDIATION_PLAN.md`); the Exams & Papers rework is
-  `docs/exams-rework-plan.md` (branch `feat/exams-plan` until it merges).
+  The November quality programme's plan lives only on branch
+  `origin/audit/quality-2026-11` (`docs/audit/2026-11/REMEDIATION_PLAN.md`);
+  the December audit is on `origin/audit/2026-12`; the Exams & Papers rework
+  is `docs/exams-rework-plan.md`.
 - Production: https://kurenai-os.pages.dev
 - Latest release: sw `kos-qol-11` (9 December 2026). Every release
   before it, with what it shipped, its immutable URL and its branch, is in
@@ -198,6 +199,11 @@ non-navigation redraw path.
   full backup.
 - `kurenai-os-ink` IndexedDB: handwriting — notebooks (`docs`) and their
   A4 pages of strokes (`pages`), invariant 136; in the full backup.
+- `kurenai-os-creatives` IndexedDB: Creatives' works, Practice Log pieces
+  and Writing Desk drafts (`files`, invariant 156); in the full backup.
+- `kurenai-os-reports` IndexedDB: saved Reports and their period
+  snapshots (`KOS.reportStore`, invariants 101–102e), replicated to
+  `kos_reports`; in the full backup.
 - `kurenai-os-papers` IndexedDB: the Paper library's own PDFs and photos
   (`KOS.examPapers`); never synced and not in the full backup — a paper
   you choose to "Keep in my cloud" is COPIED into `kurenai-os-files`
