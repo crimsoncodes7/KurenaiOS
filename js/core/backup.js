@@ -17,11 +17,11 @@
    tokens, cloudsync.* kv; cloud sessions are not in any store it reads;
    invariants 7 and 35). It lives in its own IndexedDB,
    `kurenai-os-backups`, never synced and never in a backup itself; the
-   last KEEP (5) verified checkpoints are kept.
+   last KEEP (5) verified checkpoints are kept. KOS.backup.read(id, part)
+   gives one part back as a value.
 
-   VERIFIED means: the text saved is read back from IndexedDB and parsed,
-   each part's record count and SHA-256 matches the snapshot it was made
-   from, AND a second snapshot of the live stores taken after the save
+   VERIFIED means: every chunk saved is read back from IndexedDB and each
+   part's SHA-256 matches the snapshot it was made from, AND a second snapshot of the live stores taken after the save
    matches them too (so nothing moved while it was taken). Anything less is
    ok:false, the unverified copy is deleted, and withCheckpoint does not run
    its change. Nothing here touches the Governor, the network or the cloud. */
@@ -40,38 +40,51 @@
 
   var seam = { afterRead: null };   /* tests only: tamper with the text read back */
 
-  /* ---------------- IndexedDB ---------------- */
-  var dbp = null;
+  /* ---------------- IndexedDB ----------------
+     AP-90: a checkpoint is a metadata record in `backups` and its content
+     in `chunks`, about a megabyte a chunk (one keyed field of a part, or a
+     run of an array's rows), written, read back and hashed ONE CHUNK AT A
+     TIME, so no step holds the account as one string. A part's hash is the
+     hash of its chunks' hashes. A record from before (`text`, v1) still
+     verifies, restores and downloads as it was saved. */
+  var dbp = null, CHUNK = 1 << 20, CAP = 200 << 20;
   function idb() { return window.indexedDB || null; }
   function available() { return !!idb(); }
   function open() {
     if (dbp) return dbp;
     dbp = new Promise(function (res, rej) {
       if (!idb()) { rej(new Error("This browser has no IndexedDB.")); return; }
-      var rq = idb().open(DB, 1);
+      var rq = idb().open(DB, 2);
       rq.onupgradeneeded = function () {
         var d = rq.result;
         if (!d.objectStoreNames.contains(STORE)) d.createObjectStore(STORE, { keyPath: "id" }).createIndex("at", "at");
+        if (!d.objectStoreNames.contains("chunks")) d.createObjectStore("chunks", { keyPath: "k" });
       };
       rq.onsuccess = function () { res(rq.result); };
       rq.onerror = function () { dbp = null; rej(rq.error || new Error("The backup store could not open.")); };
     });
     return dbp;
   }
-  function run(mode, fn) {
+  function run(mode, fn, store) {
     return open().then(function (d) {
       return new Promise(function (res, rej) {
-        var t = d.transaction(STORE, mode), out;
+        var t = d.transaction(store || STORE, mode), out;
         t.oncomplete = function () { res(out); };
         t.onerror = function () { rej(t.error || new Error("Backup store error")); };
         t.onabort = function () { rej(t.error || new Error("Backup store aborted")); };
-        fn(t.objectStore(STORE), function (v) { out = v; });
+        fn(t.objectStore(store || STORE), function (v) { out = v; });
       });
     });
   }
   function getRec(id) { return run("readonly", function (os, set) { var r = os.get(id); r.onsuccess = function () { set(r.result || null); }; }); }
   function putRec(rec) { return run("readwrite", function (os) { os.put(rec); }); }
-  function delRec(id) { return run("readwrite", function (os) { os.delete(id); }); }
+  function range(id, part) { var a = id + "|" + (part ? part + "|" : ""); return window.IDBKeyRange.bound(a, a + "￿"); }
+  function delRec(id) {
+    return run("readwrite", function (os) { os.delete(id); }).then(function () { return run("readwrite", function (os) { os.delete(range(id)); }, "chunks"); });
+  }
+  function chunkKeys(id, part) { return run("readonly", function (os, set) { var r = os.getAllKeys(range(id, part)); r.onsuccess = function () { set(r.result || []); }; }, "chunks"); }
+  function getChunk(k) { return run("readonly", function (os, set) { var r = os.get(k); r.onsuccess = function () { set(r.result || null); }; }, "chunks"); }
+  function putChunk(c) { return run("readwrite", function (os) { os.put(c); }, "chunks"); }
   function allMeta() {
     return run("readonly", function (os, set) {
       var r = os.getAll();
@@ -110,16 +123,53 @@
     return "{" + Object.keys(v).sort().filter(function (k) { return v[k] !== undefined && typeof v[k] !== "function"; })
       .map(function (k) { return JSON.stringify(k) + ":" + canon(v[k]); }).join(",") + "}";
   }
-  /* {counts, hashes} of a backup object, part by part */
-  function digest(obj) {
+  /* a part's chunks, made one at a time: next() → {key, a, t} | null.
+     `key` is the part's field (null: the part itself), `a` an array run */
+  function chunker(v) {
+    var slots = [], si = 0, i = 0;
+    if (Array.isArray(v)) slots.push({ key: null, arr: v });
+    else if (v && typeof v === "object" && Object.keys(v).length) Object.keys(v).sort().forEach(function (k) {
+      if (v[k] !== undefined && typeof v[k] !== "function") slots.push(Array.isArray(v[k]) ? { key: k, arr: v[k] } : { key: k, val: v[k] });
+    });
+    else slots.push({ key: null, val: v });
+    return function () {
+      var s = slots[si];
+      if (!s) return null;
+      if (!s.arr) { si++; return { key: s.key, a: false, t: canon(s.val) }; }
+      var out = [], n = 0;
+      while (i < s.arr.length && n < CHUNK) { var t = s.arr[i] === undefined ? "null" : canon(s.arr[i]); out.push(t); n += t.length; i++; }
+      if (i >= s.arr.length) { si++; i = 0; }
+      return { key: s.key, a: true, t: "[" + out.join(",") + "]" };
+    };
+  }
+  /* each(next, fn) runs fn(chunk) → Promise over every chunk in turn;
+     resolves the part's hash (of its chunks' hashes) */
+  function each(next, fn) {
+    var sig = [];
+    return (function go() {
+      var c = next();
+      if (!c) return sha256(sig.join("\n"));
+      return sha256(c.t).then(function (h) { sig.push((c.key == null ? "" : c.key) + (c.a ? "[" : "=") + h); return fn(c); }).then(go);
+    })();
+  }
+  /* {counts, hashes} of a backup object, part by part ("-": no such part) */
+  function digest(obj, fn) {
     var counts = {}, hashes = {};
     return PARTS.reduce(function (p, part) {
       return p.then(function () {
         var v = obj ? obj[part] : undefined;
         counts[part] = count(v);
-        return sha256(v === undefined ? "" : canon(v)).then(function (h) { hashes[part] = h; });
+        if (v === undefined) { hashes[part] = "-"; return; }
+        return each(chunker(v), function (c) { return fn ? fn(part, c) : null; }).then(function (h) { hashes[part] = h; });
       });
     }, Promise.resolve()).then(function () { return { counts: counts, hashes: hashes }; });
+  }
+  /* v1: one string, each part hashed whole */
+  function digest1(obj) {
+    var hashes = {};
+    return PARTS.reduce(function (p, part) {
+      return p.then(function () { var v = obj[part]; return sha256(v === undefined ? "" : canon(v)).then(function (h) { hashes[part] = h; }); });
+    }, Promise.resolve()).then(function () { var counts = {}; PARTS.forEach(function (k) { counts[k] = count(obj[k]); }); return { counts: counts, hashes: hashes }; });
   }
   function differs(a, b) {
     for (var i = 0; i < PARTS.length; i++) {
@@ -132,7 +182,28 @@
     }
     return null;
   }
-
+  /* a v2 record's stored chunks against its own hashes, a chunk at a time */
+  function check(rec) {
+    var why = null;
+    return PARTS.reduce(function (p, part) {
+      return p.then(function () {
+        var want = (rec.hashes || {})[part];
+        if (why || !want || want === "-") return;
+        return chunkKeys(rec.id, part).then(function (keys) {
+          var j = 0, sig = [];
+          return (function go() {
+            if (j >= keys.length) return sha256(sig.join("\n"));
+            return getChunk(keys[j++]).then(function (c) {
+              if (!c || typeof c.t !== "string") throw new Error("lost");
+              var t = c.t, raw = (c.key == null ? "" : JSON.stringify(c.key) + ":") + t;
+              if (seam.afterRead && seam.afterRead(raw) !== raw) t = seam.afterRead(raw);
+              return sha256(t).then(function (h) { sig.push((c.key == null ? "" : c.key) + (c.a ? "[" : "=") + h); }).then(go);
+            });
+          })().then(function (h) { if (h !== want) why = part + " content differs"; }, function () { why = part + " could not be read back"; });
+        });
+      });
+    }, Promise.resolve()).then(function () { return why; });
+  }
   function snapshot() {
     return new Promise(function (res, rej) {
       if (!KOS.store || !KOS.store.snapshotFull) { rej(new Error("The store is not loaded.")); return; }
@@ -144,14 +215,14 @@
     for (var i = 0; i < kv.length; i++) if (SECRET_KV.test(String(kv[i] && kv[i].key))) return kv[i].key;
     return null;
   }
-  function byteLen(text) { try { return new Blob([text]).size; } catch (e) { return text.length; } }
   function newId(at) { return "bk-" + at + "-" + Math.random().toString(36).slice(2, 8); }
   var lastAt = 0;   /* two checkpoints in one millisecond still order */
   function stamp() { var t = Date.now(); lastAt = t > lastAt ? t : lastAt + 1; return lastAt; }
 
-  /* keep the newest KEEP — and never a checkpoint a repair's receipt names:
-     a later repair may need it (the reports rebuild reads the DI-27
-     clean-up's), so it is pinned and does not count towards KEEP */
+  /* keep the newest KEEP (fewer once they pass CAP together, never under
+     two) — and never a checkpoint a repair's receipt names: a later repair
+     may need it (the reports rebuild reads the DI-27 clean-up's), so it is
+     pinned and does not count */
   function pinned() {
     var out = {}, r = (KOS.store && KOS.store.state && KOS.store.state.repairs) || {};
     Object.keys(r).forEach(function (k) { if (r[k] && r[k].checkpoint) out[r[k].checkpoint] = true; });
@@ -159,47 +230,50 @@
   }
   function rotate() {
     return allMeta().then(function (list) {
-      var pin = pinned();
-      return list.filter(function (m) { return !pin[m.id]; }).slice(KEEP).reduce(function (p, m) { return p.then(function () { return delRec(m.id); }); }, Promise.resolve());
+      var pin = pinned(), n = 0, sum = 0;
+      return list.filter(function (m) {
+        if (pin[m.id]) return false;
+        sum += m.bytes || 0;
+        return ++n > KEEP || (n > 2 && sum > CAP);
+      }).reduce(function (p, m) { return p.then(function () { return delRec(m.id); }); }, Promise.resolve());
     });
   }
 
-  /* one attempt: snapshot → save → read back → compare with the snapshot and the live stores */
+  /* one attempt: snapshot → save chunk by chunk → read back → compare with
+     the snapshot, then (the snapshot let go) with the live stores */
   function attempt(label) {
-    var snap, text, mine, rec;
+    var snap, mine, rec, at = stamp(), id = newId(at), bytes = 0, n = 0, lost;
     return snapshot().then(function (s) {
       snap = s;
       var k = leak(snap);
       if (k) throw new Error("A credential would ride the backup: " + k);
-      text = JSON.stringify(snap);
-      return digest(snap);
+      /* files the browser could not read ride by their records only: named */
+      lost = (snap.attachments || []).filter(function (a) { return a && a.unreadable; }).map(function (a) { return a.name || "a file"; });
+      return digest(snap, function (part, c) {
+        bytes += c.t.length;
+        return putChunk({ k: id + "|" + part + "|" + ("00000" + n++).slice(-6), key: c.key, a: c.a, t: c.t });
+      });
     }).then(function (d) {
       mine = d;
-      var at = stamp();
-      rec = { id: newId(at), label: String(label || "checkpoint"), at: at, bytes: byteLen(text),
-        counts: d.counts, hashes: d.hashes, text: text };
+      rec = { id: id, v: 2, label: String(label || "checkpoint"), at: at, bytes: bytes, counts: d.counts, hashes: d.hashes,
+        head: { kos_backup_version: snap.kos_backup_version, exportedAt: snap.exportedAt } };
+      snap = null;
       return putRec(rec);
     }).then(function () {
-      return getRec(rec.id);
+      return getRec(id);
     }).then(function (back) {
-      if (!back || typeof back.text !== "string") return { ok: false, reason: "the saved copy could not be read back" };
-      var t = seam.afterRead ? seam.afterRead(back.text) : back.text;
-      var parsed;
-      try { parsed = JSON.parse(t); } catch (e) { return { ok: false, reason: "the saved copy does not parse" }; }
-      return digest(parsed).then(function (d) {
-        var why = differs(mine, d);
+      if (!back) return { ok: false, reason: "the saved copy could not be read back" };
+      return check(back).then(function (why) {
         if (why) return { ok: false, reason: "saved copy: " + why };
-        return snapshot().then(digest).then(function (live) {
+        return snapshot().then(function (s) { return digest(s); }).then(function (live) {
           var w = differs(mine, live);
           return w ? { ok: false, reason: "the live stores moved while checking: " + w, retry: true } : { ok: true };
         });
       });
     }).then(function (v) {
-      /* files the browser could not read ride by their records only: named */
-      var lost = ((snap && snap.attachments) || []).filter(function (a) { return a && a.unreadable; }).map(function (a) { return a.name || "a file"; });
-      if (v.ok) return rotate().then(function () { return { ok: true, id: rec.id, label: rec.label, at: rec.at, counts: rec.counts, bytes: rec.bytes, unreadable: lost }; });
-      return delRec(rec.id).then(function () { return { ok: false, id: null, counts: mine.counts, bytes: rec.bytes, reason: v.reason, retry: v.retry }; });
-    });
+      if (v.ok) return rotate().then(function () { return { ok: true, id: id, label: rec.label, at: at, counts: rec.counts, bytes: bytes, unreadable: lost }; });
+      return delRec(id).then(function () { return { ok: false, id: null, counts: mine.counts, bytes: bytes, reason: v.reason, retry: v.retry }; });
+    }, function (e) { return delRec(id).then(function () { throw e; }); });
   }
 
   function checkpoint(label) {
@@ -228,76 +302,53 @@
   function load(id) {
     return getRec(id).then(function (rec) {
       if (!rec) return { ok: false, reason: "no such backup" };
+      if (rec.v === 2) return check(rec).then(function (why) { return why ? { ok: false, reason: why, rec: rec } : { ok: true, rec: rec }; });
       var parsed;
       try { parsed = JSON.parse(rec.text); } catch (e) { return { ok: false, reason: "the saved copy does not parse", rec: rec }; }
-      return digest(parsed).then(function (d) {
+      return digest1(parsed).then(function (d) {
         var why = differs({ counts: rec.counts, hashes: rec.hashes }, d);
         return why ? { ok: false, reason: why, rec: rec } : { ok: true, rec: rec, parsed: parsed };
       });
     });
   }
   function verify(id) { return load(id).then(function (r) { return r.ok ? { ok: true } : { ok: false, reason: r.reason }; }); }
-
-  function fileName(rec) {
-    var d = new Date(rec.at), p = function (n) { return ("0" + n).slice(-2); };
-    return "kurenai-os-checkpoint-" + d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()) + "-" + p(d.getHours()) + p(d.getMinutes()) + ".json";
-  }
-  function download(id) {
-    return load(id).then(function (r) {
-      if (!r.ok) throw new Error("This backup did not verify: " + r.reason);
-      var blob = new Blob([r.rec.text], { type: "application/json" });
-      if (KOS.inkExport && KOS.inkExport.deliver) return KOS.inkExport.deliver(blob, fileName(r.rec));
-      var url = URL.createObjectURL(blob), a = document.createElement("a");
-      a.href = url; a.download = fileName(r.rec); document.body.appendChild(a); a.click(); a.remove();
-      setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+  function chunksOf(id, part) {
+    return chunkKeys(id, part).then(function (keys) {
+      var out = [];
+      return keys.reduce(function (p, k) { return p.then(function () { return getChunk(k).then(function (c) { out.push(c); }); }); }, Promise.resolve()).then(function () { return out; });
     });
   }
-
-  function restore(id) {
-    return load(id).then(function (r) {
-      if (!r.ok) throw new Error("This backup did not verify, so nothing was restored: " + r.reason);
-      return new Promise(function (res, rej) {
-        KOS.store.importFull(new Blob([r.rec.text], { type: "application/json" }), function (err, report) {
-          err ? rej(err) : res(report || {});
+  /* one part of a stored checkpoint, as a value */
+  function read(id, part) {
+    return getRec(id).then(function (rec) {
+      if (!rec) return undefined;
+      if (rec.v !== 2) return JSON.parse(rec.text)[part];
+      return chunksOf(id, part).then(function (list) {
+        if (!list.length) return undefined;
+        var o = list[0].key == null ? (list[0].a ? [] : JSON.parse(list[0].t)) : {};
+        list.forEach(function (c) {
+          var v = JSON.parse(c.t);
+          if (c.key == null) { if (c.a) o = o.concat(v); }
+          else o[c.key] = c.a ? (o[c.key] || []).concat(v) : v;
         });
+        return o;
       });
     });
   }
-
-  /* the restore Backup & Restore offers (RC4): the chosen copy is read and
-     verified FIRST, then a verified copy of this device as it is now is
-     taken (so the restore itself can be undone), then the read text is
-     restored — the new checkpoint's rotation may drop the oldest copy, so
-     the text is held before it runs */
-  function restoreSafe(id) {
-    return load(id).then(function (r) {
-      if (!r.ok) throw new Error("This copy did not verify, so nothing was restored: " + r.reason);
-      var text = r.rec.text;
-      return checkpoint("before-restore").then(function (cp) {
-        if (!cp.ok) throw new Error("Nothing was restored: a copy of this device could not be saved and checked (" + cp.reason + ")");
-        return new Promise(function (res, rej) {
-          KOS.store.importFull(new Blob([text], { type: "application/json" }), function (err, report) {
-            err ? rej(err) : res(report || {});
-          });
-        });
-      });
-    });
-  }
-
-  KOS.backup = {
+  KOS.backup = Object.assign(KOS.backup || {}, {
     DB: DB, KEEP: KEEP, PARTS: PARTS.slice(),
-    restoreSafe: restoreSafe,
     available: available,
     checkpoint: checkpoint,
     withCheckpoint: withCheckpoint,
     list: allMeta,
     verify: verify,
-    download: download,
-    restore: restore,
     digest: digest,
+    read: read,
     canon: canon,
     sha256: sha256,
     _seam: seam,
-    _raw: { get: getRec, put: putRec }
-  };
+    /* restore, restoreSafe and download join from backup-restore.js (page-data) */
+    _k: { load: load, chunksOf: chunksOf },
+    _raw: { get: getRec, put: putRec, keys: chunkKeys, chunk: getChunk, putChunk: putChunk }
+  });
 })();

@@ -47,6 +47,10 @@
      N · EX-90       a file stored before v3 (hash null, bytes held) is hashed
                      before add() looks one up, so adding the same bytes again
                      (another topic or the same one) links it: one copy.
+     O · AP-90       a checkpoint is a v2 record and ~1 MB chunks (a long
+                     ledger is several), verified chunk by chunk, read() and
+                     restore() rebuild it; a v1 one-string record still
+                     verifies and reads. (smoke123 B/D read the chunks now.)
 
    Run: node tools/smoke213.test.js */
 "use strict";
@@ -401,6 +405,42 @@ step("N · EX-90: a file stored before v3 (no hash) is hashed before add() looks
   assert(rows[0].hash && rows[0].hash.length === 64, "the old row has its SHA-256");
   eq(rows[0].linkKeys.sort(), ["topic:compsci:4.5.1.1", "topic:compsci:4.5.2.1"], "and both links");
   K.attach.hashOf = realHash;
+  eq(app.errors, [], "no errors");
+});
+
+step("O · AP-90: a checkpoint is stored, read back and verified a chunk at a time, and restores whole", async () => {
+  await fresh();
+  if (!W.crypto || !W.crypto.subtle) Object.defineProperty(W, "crypto", { value: globalThis.crypto, configurable: true });
+  const B = K.backup;
+  /* a long ledger: the state's sessions run past one chunk */
+  const S = K.store.state, pad = "x".repeat(400);
+  for (let i = 0; i < 4000; i++) S.sessions.push({ id: 900000 + i, ts: 1790000000000 + i, date: "2026-11-01", type: "quiz", dur: 1, metrics: { note: pad } });
+  K.store.save(); await app.settle();
+  const cp = await B.checkpoint("chunked");
+  assert(cp.ok, "the checkpoint verifies: " + cp.reason);
+  const rec = await B._raw.get(cp.id);
+  eq([rec.v, "text" in rec], [2, false], "a v2 record carries no text");
+  const keys = await B._raw.keys(cp.id, "state");
+  let biggest = 0, sess = 0;
+  for (const k of keys) { const c = await B._raw.chunk(k); biggest = Math.max(biggest, c.t.length); if (c.key === "sessions") sess++; }
+  assert(sess >= 2, "the ledger is more than one chunk: " + sess);
+  assert(biggest < 1.2 * (1 << 20), "no chunk is much over a megabyte: " + biggest);
+  eq((await B.verify(cp.id)).ok, true, "verify reads it back");
+  const st = await B.read(cp.id, "state");
+  eq(st.sessions.length, S.sessions.length, "read() rebuilds the part");
+  eq(B.canon(st.sessions), B.canon(S.sessions), "exactly");
+  /* restore: the document is put back together from its chunks */
+  const n = S.sessions.length, gold = S.governor.gold;
+  S.sessions.splice(0, 100); S.governor.gold = gold + 7; K.store.save();
+  await B.restore(cp.id); await app.settle();
+  eq([K.store.state.sessions.length, K.store.state.governor.gold], [n, gold], "restored");
+  /* a checkpoint saved before (one string, v1) still verifies and reads */
+  const snap = await new Promise((res, rej) => K.store.snapshotFull((e, s) => e ? rej(e) : res(s)));
+  const hashes = {}, counts = {};
+  for (const p of B.PARTS) { hashes[p] = await B.sha256(snap[p] === undefined ? "" : B.canon(snap[p])); counts[p] = Array.isArray(snap[p]) ? snap[p].length : snap[p] && typeof snap[p] === "object" ? (Object.values(snap[p]).some(Array.isArray) ? Object.values(snap[p]).filter(Array.isArray).reduce((a, x) => a + x.length, 0) : Object.keys(snap[p]).length) : snap[p] == null ? 0 : 1; }
+  await B._raw.put({ id: "bk-1-old", label: "old", at: 1, bytes: 1, counts, hashes, text: JSON.stringify(snap) });
+  eq((await B.verify("bk-1-old")).ok, true, "a v1 record verifies");
+  eq((await B.read("bk-1-old", "state")).sessions.length, K.store.state.sessions.length, "and reads");
   eq(app.errors, [], "no errors");
 });
 

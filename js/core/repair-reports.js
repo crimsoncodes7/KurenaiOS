@@ -63,8 +63,8 @@
       if (!audit || !Array.isArray(audit.items) || !audit.items.length) return { waiting: "this device has no record of the clean-up: run it on the device that ran the clean-up" };
       return KOS.backup.verify(rc.checkpoint).then(function (ver) {
         if (!ver.ok) return { waiting: "the clean-up's checkpoint does not verify (" + ver.reason + ")" };
-        return KOS.backup._raw.get(rc.checkpoint).then(function (rec) {
-          var ledger = (JSON.parse(rec.text).state || {}).sessions || [], byId = {};
+        return KOS.backup.read(rc.checkpoint, "state").then(function (st) {
+          var ledger = (st || {}).sessions || [], byId = {};
           ledger.forEach(function (e) { byId[e.id] = e; });
           var gone = {}, list = [], missing = 0;
           audit.items.forEach(function (it) {
