@@ -328,7 +328,7 @@
         S.learn = r.payee && r.bank ? { line: r.line, payee: r.payee, cat: r.cat, kind: r.kind } : null;
         draw();
       });
-      var src = { learned: "your rule", table: "merchant table" }[r.catFrom];
+      var src = { learned: "your rule", table: "merchant table", rule: "the rule" }[r.catFrom];
       return el("span", { class: "k-mn-pc" }, [sel, src ? el("span", { class: "k-mn-src", text: src }) : null].filter(Boolean));
     }
     function learnChip(r) {
@@ -339,7 +339,7 @@
           M.learnPayee(S.learn.payee, S.learn.cat);
           var key = M.payeeKey(S.learn.payee), n = 0;
           S.pv.rows.forEach(function (x) {
-            if (x.line !== S.learn.line && M.payeeKey(x.payee) === key && x.kind === S.learn.kind && x.catFrom !== "you") { x.cat = S.learn.cat; x.catFrom = "learned"; n++; }
+            if (x.line !== S.learn.line && M.payeeKey(x.payee) === key && x.kind === S.learn.kind && x.catFrom !== "you" && x.catFrom !== "rule") { x.cat = S.learn.cat; x.catFrom = "learned"; n++; }
           });
           p2.announce("Rule saved: " + r.payee + " goes to " + c.name + (n ? "; " + plural(n, "more row") + " in this file" : ""));
           S.learn = null; draw();

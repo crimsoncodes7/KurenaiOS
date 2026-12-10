@@ -1457,6 +1457,7 @@
       var x = out.rows[c.xi];
       x.match = { rule: c.rule.id, date: c.date, name: c.rule.name, strength: c.named ? "name" : "amount", state: c.done ? "done" : "open", tx: c.tx };
       if (c.done) { x.duplicate = true; x.dupOf = "rule"; out.duplicates++; }
+      else if (catFits(c.rule.cat, x.kind)) { x.cat = c.rule.cat; x.catFrom = "rule"; }   // MG-49: what it is stored under
     });
   }
   /* A STATEMENT MEETS WHAT YOU TYPED (money-goals#2). A bank row with no
@@ -1583,7 +1584,7 @@
         var freed = !!(mk && mk.s === "done" && old[mk.tx] && !kept[mk.tx]);
         if (mk && mk.s === "done" && !freed) return;   // confirmed since the preview: already in the books
         if (!mk || freed) {
-          f.syncId = ruleTxId(r.id, mt.date); f.kind = r.kind; f.cat = r.cat; f.payee = r.payee || r.name; f.rule = { id: r.id, date: mt.date };
+          f.syncId = ruleTxId(r.id, mt.date); f.kind = r.kind; f.cat = x.catFrom === "you" && x.cat ? x.cat : r.cat; f.payee = r.payee || r.name; f.rule = { id: r.id, date: mt.date };
           marks.push({ rule: r, date: mt.date, tx: f.syncId, minor: x.minor, alias: mt.strength === "amount" ? payeeKey(x.payee) : "" });
         }
       } else if (x.kind === "out" && x.bank && BANK_REPEATS[String(x.bank.type).toLowerCase()]) {

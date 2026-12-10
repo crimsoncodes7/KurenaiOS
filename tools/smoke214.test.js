@@ -8,6 +8,9 @@
      B · MG-48  Confirm all links an occurrence to the one statement entry
                 that is it, so a payment is never counted twice, and says
                 so before it does it
+     C · MG-49  a statement row that pays a rule shows the rule's category
+                (not "Other income", not "to categorise"), and a category
+                the reader picks for it is the one stored
 
    Run: node tools/smoke214.test.js */
 "use strict";
@@ -110,7 +113,7 @@ step("B · MG-48: Confirm all uses the statement's entry, never a second one", a
   const M = K.money;
   await mwipe();
   await importText("Date,Description,Amount\n12/11/2026,NETFLIX.COM,-5.99\n03/11/2026,TESCO STORES,-12.00\n");
-  const netflix = M.addRule({ name: "Netflix", kind: "out", cat: "subs", amount: 5.99, start: "2026-11-12", every: { n: 1, unit: "month" } });
+  const netflix = M.addRule({ name: "Netflix", kind: "out", cat: "subscriptions", amount: 5.99, start: "2026-11-12", every: { n: 1, unit: "month" } });
   const gym = M.addRule({ name: "Gym", kind: "out", cat: "health", amount: 20, start: "2026-11-15", every: { n: 1, unit: "month" } });
   K.store.save();
   const before = (await mall()).length;
@@ -129,6 +132,29 @@ step("B · MG-48: Confirm all uses the statement's entry, never a second one", a
   eq([nf.src, nf.rule && nf.rule.id], ["csv", netflix.id], "the statement's entry stands for the occurrence");
   eq(M.rule(netflix.id).marks["2026-11-12"].s, "done", "Netflix 12 Nov is done");
   eq(M.rule(gym.id).marks["2026-11-15"].s, "done", "Gym 15 Nov is done");
+  eq(app.errors, [], "errors");
+});
+
+/* ---------------- C · MG-49 ---------------- */
+step("C · MG-49: a row that pays a rule shows and stores the rule's category, or the reader's", async () => {
+  const M = K.money;
+  await mwipe();
+  const job = M.addRule({ name: "Job pay", kind: "in", cat: "job", payee: "Acme Cafe", amount: 50, start: "2026-11-14", every: { n: 1, unit: "week" } });
+  const phone = M.addRule({ name: "Phone", kind: "out", cat: "subscriptions", payee: "Vodafone", amount: 10, start: "2026-10-25", every: { n: 1, unit: "month" } });
+  K.store.save();
+  const parsed = M.csv.parse("Date,Description,Amount\n14/11/2026,ACME CAFE LTD WAGES,50.00\n21/11/2026,ACME CAFE LTD WAGES,50.00\n25/10/2026,VODAFONE LTD,-10.00\n", "bank.csv");
+  const pv = await mcb((c) => M.csv.preview(parsed, M.csv.guess(parsed.header), {}, c));
+  const rows = pv.rows.slice().sort((a, b) => a.date < b.date ? -1 : 1);
+  eq(rows.map((r) => [r.date, r.match && r.match.rule, r.cat, r.catFrom]), [
+    ["2026-10-25", phone.id, "subscriptions", "rule"],
+    ["2026-11-14", job.id, "job", "rule"],
+    ["2026-11-21", job.id, "job", "rule"]], "each matched row wears its rule's category");
+  /* the reader files one wage as Allowance: that choice is kept */
+  const nov14 = rows[1];
+  nov14.cat = "allowance"; nov14.catFrom = "you";
+  await mcb((c) => M.csv.import(pv.rows, { file: "bank.csv", format: parsed.format }, c));
+  const by = (await mall()).map((t) => [t.date, t.syncId.split(":")[0], t.cat]).sort();
+  eq(by, [["2026-10-25", "r", "subscriptions"], ["2026-11-14", "r", "allowance"], ["2026-11-21", "r", "job"]], "stored under the rule, with the reader's pick kept");
   eq(app.errors, [], "errors");
 });
 
