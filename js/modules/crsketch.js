@@ -52,14 +52,21 @@
     var ui = CR().ui ? (KOS.store.state.ui.creatives || {}) : {};
     var momentum = !!(s.momentum && ui.momentum);
     var stage = el("div", { class: "k-crs-stage", "data-ui": "cr.sketch" });
-    var pad = null, saved = false;
+    var pad = null, saved = false, item = "sketch:" + lid + "." + sid;
     var saveBtn = el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", "data-ui": "cr.sketch-save", text: "Save to Practice Log", disabled: "" });
     var momBox = null;
+    function unsavedKey() {
+      if (!KOS.ink || !KOS.ink.allDocs) return null;
+      var hit = KOS.ink.allDocs().filter(function (d) {
+        return d.item === item && !d.logged && (d.pages || []).some(function (id) { return (d.inked || {})[id]; });
+      }).sort(function (a, b) { return (b.at || 0) - (a.at || 0); })[0];
+      return hit ? hit.key : null;
+    }
     function mount() {
       if (pad) pad.destroy();
       stage.innerHTML = "";
-      pad = KOS.inkPad.mount(stage, { kind: "page", prefix: "sketch", item: "sketch:" + lid + "." + sid, title: s.t, q: lid + "." + sid, paper: "blank",
-        tools: momentum ? ["pen"] : ["pen", "eraser", "lasso"], image: false, momentum: momentum });
+      pad = KOS.inkPad.mount(stage, { kind: "page", prefix: "sketch", item: item, title: s.t, q: lid + "." + sid, paper: "blank",
+        resume: unsavedKey(), tools: momentum ? ["pen"] : ["pen", "eraser", "lasso"], image: false, momentum: momentum });
       pad.onInk(function () { saveBtn.disabled = false; if (momBox) momBox.disabled = true; });
     }
     saveBtn.onclick = function () {
@@ -67,6 +74,7 @@
       saved = true; saveBtn.disabled = true; saveBtn.textContent = "Saving…";
       pad.image(function (b64, url) {
         CR().addWork({ lesson: lid, study: sid, kind: "image", track: "art", title: lid + "·" + sid + " " + s.t + (momentum ? " · Momentum" : ""), momentum: momentum }, { dataUrl: url }, function (wid) {
+          if (pad.logged) pad.logged({ work: wid });
           announce("Saved to your Practice Log.");
           KOS.show("creatives", { page: "check", id: wid });
         });

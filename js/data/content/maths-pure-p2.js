@@ -694,7 +694,8 @@ C["maths:2.5"] = {
       "You will usually have to **find the equations first** — that is where most of the marks are."
     ] } },
     { worked: { tag: "exam", title: "Region between a quadratic and a line — equations not given", src: "AS June 2023 · P1 Q8 · 5 marks",
-      q: "Figure 3 shows a curve $C$ and a straight line $l$. $C$ has equation $y = f(x)$ where $f(x)$ is a quadratic; $C$ cuts the $x$-axis at $0$ and $6$; $l$ cuts the $y$-axis at $60$ and intersects $C$ at $(10, 80)$. Use inequalities to define the region $R$ shaded between $l$ (above), $C$ (below) and the $y$-axis.",
+      q: "The figure shows a curve $C$ and a straight line $l$. $C$ has equation $y = f(x)$ where $f(x)$ is a quadratic; $C$ cuts the $x$-axis at $0$ and $6$; $l$ cuts the $y$-axis at $60$ and intersects $C$ at $(10, 80)$. Use inequalities to define the region $R$ shaded between $l$ (above), $C$ (below) and the $y$-axis.",
+      fig: { x: [-3, 12], y: [-25, 100], axes: { xt: [6], yt: [60] }, items: [ { shade: { fn: "2*x+60", fn2: "2*x*x-12*x", from: 0, to: 10 }, c: "accent", alpha: 0.18 }, { fn: "2*x*x-12*x", label: "C", at: 11, pos: "w" }, { fn: "2*x+60", c: "accent3", label: "l", at: -2, pos: "n" }, { pt: [10, 80], label: "(10, 80)", pos: "se" }, { pt: [0, 60], label: "60", pos: "w" }, { text: [3, 40], t: "R", i: true, size: 14 } ], cap: "The curve $C$, the line $l$ and the shaded region $R$." },
       steps: [
         { h: "The curve from its roots and a point", m: "$y = ax(x - 6)$; at $(10, 80)$: $80 = 40a \\Rightarrow a = 2$\n$y = 2x(x - 6) = 2x^2 - 12x$", mk: "M1 A1", n: "Roots at 0 and 6 mean the factors $x$ and $(x - 6)$; the third point fixes the stretch $a$." },
         { h: "The line from two points", m: "gradient $= \\dfrac{80 - 60}{10 - 0} = 2$, so $y = 2x + 60$", mk: "B1" },
@@ -846,7 +847,8 @@ C["maths:2.6"] = {
       { pt: [-2, 0], label: "−2", pos: "s" }, { pt: [4, 0], label: "4 (touch)", pos: "s" }, { pt: [2, 0], c: "accent3", label: "2", pos: "ne" }
     ], cap: "A repeated factor makes the curve **touch** the axis; a quadratic factor with negative discriminant contributes **no** crossing. Counting roots is counting crossings and touches." } },
     { worked: { tag: "exam", title: "Factorise fully; a repeated factor; deduce inequalities from the sketch", src: "AS June 2018 · P1 Q9 · 9 marks",
-      q: "$g(x) = 4x^3 - 12x^2 - 15x + 50$. **(a)** Use the factor theorem to show that $(x + 2)$ is a factor of $g(x)$. **(b)** Hence show that $g(x)$ can be written as $(x + 2)(ax + b)^2$, where $a$ and $b$ are integers. Figure 2 shows a sketch of $y = g(x)$. **(c)** Use your answer to part (b), and the sketch, to deduce the values of $x$ for which **(i)** $g(x) \\le 0$; **(ii)** $g(2x) = 0$.",
+      q: "$g(x) = 4x^3 - 12x^2 - 15x + 50$. **(a)** Use the factor theorem to show that $(x + 2)$ is a factor of $g(x)$. **(b)** Hence show that $g(x)$ can be written as $(x + 2)(ax + b)^2$, where $a$ and $b$ are integers. The figure shows a sketch of $y = g(x)$. **(c)** Use your answer to part (b), and the sketch, to deduce the values of $x$ for which **(i)** $g(x) \\le 0$; **(ii)** $g(2x) = 0$.",
+      fig: {"x": [-3, 4], "y": [-60, 80], "axes": {}, "items": [{"fn": "4*x^3-12*x^2-15*x+50", "from": -2.5, "to": 3.9, "label": "y = g(x)", "at": 3.6, "pos": "w"}, {"pt": [0, 50], "label": "50", "pos": "ne"}], "cap": "A sketch of $y = g(x)$."},
       steps: [
         { h: "(a)", m: "$g(-2) = -32 - 48 + 30 + 50 = 0$, so $(x + 2)$ is a factor.", mk: "M1 A1", n: "The A1 is for the zero **and** the conclusion in words." },
         { h: "(b) Divide", m: "$g(x) = (x + 2)(4x^2 - 20x + 25)$", mk: "M1 A1", n: "$4x^2$ and $25$ forced; middle: $8x^2 + px^2 = -12x^2 \\Rightarrow p = -20$; check $x$: $2(-20) + 25 = -15$ ✓" },

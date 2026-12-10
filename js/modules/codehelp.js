@@ -246,4 +246,15 @@
   }
 
   KOS.codeHelp = { attach: attach, shiftMarks: shiftMarks, diagHtml: diagHtml };
+  /* CO-40: the full runtime is ON THE DEVICE when every file its manifest
+     lists is in its cache, kos-csharp-<id> — the per-device wish alone
+     ("idle") is not; live help starts it only then (invariant 105) */
+  if (KOS.codeRun) KOS.codeRun.runtimeHere = function () {
+    var C = window.caches, id = KOS.codeRun.runtime().id, dir = "assets/code/runtime/" + id + "/";
+    return C ? C.open("kos-csharp-" + id).then(function (c) {
+      return c.match(dir + "kurenai-runtime.json").then(function (r) { return r ? r.json() : null; }).then(function (m) {
+        return !!m && Promise.all(m.files.map(function (f) { return c.match(dir + f); })).then(function (a) { return a.every(Boolean); });
+      });
+    }).catch(function () { return false; }) : Promise.resolve(false);
+  };
 })();

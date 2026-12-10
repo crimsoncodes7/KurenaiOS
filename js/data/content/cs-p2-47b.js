@@ -119,7 +119,7 @@ C["compsci:4.7.3.3"] = {
       ], result: "Instruction sets differ" } },
     { worked: { tag: "exam", title: "How many opcodes?", src: "AS June 2018 · P2 Q10.2 · 1 mark",
       q: "A processor supports 32 different basic machine code operations, and two addressing modes represented by a single bit. How many different opcodes is the machine potentially capable of supporting?",
-      steps: [{ m: "32 operations need 5 bits; + 1 mode bit = 6 bits → $2^6$ = **64**", mk: "1 mark" }], result: "64", fig: fieldsFig([["Operation", 5, "accent"], ["Mode", 1, "accent2"], ["Operand", 10, "good"]]).fig, try: [{ notesOnly: true, grid: { cols: ["Basic operations", "Mode bits", "Possible opcodes"], rows: [["8", "1", "16"], ["16", "1", "32"], ["64", "2", "256"], ["128", "1", "256"]], given: [[0, 0], [0, 1], [1, 0], [1, 1], [2, 0], [2, 1], [3, 0], [3, 1]], cap: "**Your turn.** Bits for the operations, plus the mode bits: how many opcodes?" } }] } },
+      steps: [{ m: "32 operations need 5 bits; + 1 mode bit = 6 bits → $2^6$ = **64**", mk: "1 mark", fig: fieldsFig([["Operation", 5, "accent"], ["Mode", 1, "accent2"], ["Operand", 10, "good"]]).fig }], result: "64", try: [{ notesOnly: true, grid: { cols: ["Basic operations", "Mode bits", "Possible opcodes"], rows: [["8", "1", "16"], ["16", "1", "32"], ["64", "2", "256"], ["128", "1", "256"]], given: [[0, 0], [0, 1], [1, 0], [1, 1], [2, 0], [2, 1], [3, 0], [3, 1]], cap: "**Your turn.** Bits for the operations, plus the mode bits: how many opcodes?" } }] } },
     { worked: { tag: "exam", title: "How many memory locations?", src: "AS June 2018 · P2 Q10.3 · 1 mark",
       q: "In the same 16-bit instruction format (5-bit operation, 1-bit mode) the remaining 10 bits are the operand. In direct addressing the operand is the address of the data. How many memory locations could the processor potentially make use of?",
       steps: [{ m: "$2^{10}$ = **1024**", mk: "1 mark", n: "Same arithmetic in A-level 2020 Q09.1 (a 10-bit operand addressing any location): 1024 // 1 KiB." }], result: "1024" } },
@@ -223,7 +223,7 @@ C["compsci:4.7.3.4"] = {
     { page: "In exam questions" },
     { worked: { tag: "exam", title: "Which mode in MOV R2, #0?", src: "AS June 2016 · P2 Q04.4 · 1 mark",
       q: "Shade one lozenge to indicate which addressing mode is being used with the second operand in MOV R2, #0: Direct / Immediate.",
-      steps: [{ m: "**Immediate**;", mk: "1 mark" }], result: "Immediate" } },
+      steps: [{ m: "**Immediate**;\n\n| Direct | Immediate |\n|---|---|\n| ○ | ● |", mk: "1 mark" }], result: "Immediate" } },
     { worked: { tag: "exam", title: "Direct vs immediate", src: "AS June 2017 · P2 Q07.3 · 1 mark",
       q: "Explain the difference between direct addressing and immediate addressing.",
       steps: [{ m: "Direct addressing means the operand is the (memory) address / register number of the datum, whereas immediate addressing means the operand is the datum;", mk: "1 mark", n: "It must be clear that it is the OPERAND being described." }], result: "Address of the datum vs the datum" } },
@@ -358,7 +358,7 @@ C["compsci:4.7.3.5"] = {
       steps: [
         { m: "`ADD R0, R0, #1`", mk: "1 mark" },
         { m: "`CMP R0, #11`", mk: "1 mark" },
-        { m: "`BNE startloop`", mk: "1 mark", n: "Alternatives: BEQ endloop then B startloop; or CMP R0, #10 / BEQ endloop / ADD / B startloop. Stop marking at the first incorrect command. Running it writes 1, 2 … 10." }
+        { m: "`BNE startloop`", mk: "2 marks", n: "1 mark for the conditional branch + 1 mark for the complete loop / termination. Alternatives: BEQ endloop then B startloop; or CMP R0, #10 / BEQ endloop / ADD / B startloop. Stop marking at the first incorrect command. Running it writes 1, 2 … 10." }
       ], result: "Increment, compare with 11, loop" } },
     { worked: { tag: "exam", title: "Divide by 10 by subtraction", src: "AS June 2018 · P2 Q10.1 · 4 marks",
       q: "Complete the program so that `R3` counts how many times 10 goes into `R1` (`R1` already holds the value):\n\n```asm\n           MOV R3, #0\nloopstart:\n           CMP R1, #10\n           ; [four lines]\nend:\n           HALT\n```",
@@ -372,8 +372,8 @@ C["compsci:4.7.3.5"] = {
       q: "Implement this algorithm (`W, X, Y, Z` are `R0–R3`):\n\n```pseudo\nY ← 0\nREPEAT\n  Z ← W AND 1\n  IF Z = 1 THEN Y ← Y + X\n  W ← W DIV 2\n  X ← X × 2\nUNTIL W = 0\n```\n\nComplete the given assembly skeleton:\n\n```asm\n           MOV R0, #9\n           MOV R1, #12\n           MOV R2, #0\nstartloop: AND R3, R0, #1\n           ; …\njump:\n           ; …\n           B startloop\nendloop:\n```",
       steps: [
         { m: "Before `jump:` — `CMP R3, #1` · `BNE jump` · `ADD R2, R2, R1`", mk: "3 marks" },
-        { m: "After `jump:` — `LSR R0, R0, #1` (W DIV 2) · `LSL R1, R1, #1` (X × 2)", mk: "1 mark", n: "AO2: recognising that shifts do ÷2 and ×2 (1)." },
-        { m: "`CMP R0, #0` · `BEQ endloop` before `B startloop`", mk: "1 mark", n: "AO2: two comparisons and two branches needed (1). Result: R2 = 108 = 9 × 12." }
+        { m: "After `jump:` — `LSR R0, R0, #1` (W DIV 2) · `LSL R1, R1, #1` (X × 2)", mk: "2 marks", n: "AO2: recognising that shifts do ÷2 and ×2 (1) + applying both shifts to R0 and R1 (1)." },
+        { m: "`CMP R0, #0` · `BEQ endloop` before `B startloop`", mk: "2 marks", n: "AO2: two comparisons and two branches needed (1) + loop exit condition (1). Result: R2 = 108 = 9 × 12." }
       ], result: "Y = 108" } },
     { worked: { tag: "exam", title: "Caesar cipher, codes 0–25", src: "AS June 2020 · P2 Q07.1 · 4 marks",
       q: "Location 100 holds a character code 0–25; location 101 a key 0–25. Write a program to store the Caesar-encrypted code in location 102.",
@@ -478,12 +478,12 @@ C["compsci:4.7.3.5"] = {
       ], result: "115", try: [{ notesOnly: true, trace: { code: "      LDR R0, 120\n      LDR R1, 121\n      MOV R3, #0\nloop: CMP R1, #0\n      BEQ exit\n      AND R2, R1, #1\n      CMP R2, #0\n      BEQ skip\n      ADD R3, R3, R0\nskip: LSL R0, R0, #1\n      LSR R1, R1, #1\n      B loop\nexit: STR R3, 122\n      HALT", lang: "asm", cols: ["Instruction", "R0", "R1", "R2", "R3", "Location 122"], rows: [["LDR R0, 120", "9", "", "", "", ""], ["LDR R1, 121", "", "3", "", "", ""], ["MOV R3, #0", "", "", "", "0", ""], ["CMP R1, #0", "", "", "", "", ""], ["BEQ exit", "", "", "", "", ""], ["AND R2, R1, #1", "", "", "1", "", ""], ["CMP R2, #0", "", "", "", "", ""], ["BEQ skip", "", "", "", "", ""], ["ADD R3, R3, R0", "", "", "", "9", ""], ["LSL R0, R0, #1", "18", "", "", "", ""], ["LSR R1, R1, #1", "", "1", "", "", ""], ["B loop", "", "", "", "", ""], ["CMP R1, #0", "", "", "", "", ""], ["BEQ exit", "", "", "", "", ""], ["AND R2, R1, #1", "", "", "1", "", ""], ["CMP R2, #0", "", "", "", "", ""], ["BEQ skip", "", "", "", "", ""], ["ADD R3, R3, R0", "", "", "", "27", ""], ["LSL R0, R0, #1", "36", "", "", "", ""], ["LSR R1, R1, #1", "", "0", "", "", ""], ["B loop", "", "", "", "", ""], ["CMP R1, #0", "", "", "", "", ""], ["BEQ exit", "", "", "", "", ""], ["STR R3, 122", "", "", "", "", "27"]], given: [[0, 0], [1, 0], [2, 0], [3, 0], [4, 0], [5, 0], [6, 0], [7, 0], [8, 0], [9, 0], [10, 0], [11, 0], [12, 0], [13, 0], [14, 0], [15, 0], [16, 0], [17, 0], [18, 0], [19, 0], [20, 0], [21, 0], [22, 0], [23, 0]], cap: "**Your turn.** Location 120 holds 9 and 121 holds 3. Write a value only in the row of the instruction that changes it." } }] } },
     { table: { head: ["R0", "R1", "R2", "R3", "122"], rows: [["23", "5", "", "0", ""], ["", "", "1", "23", ""], ["46", "2", "0", "", ""], ["92", "1", "1", "115", ""], ["184", "0", "", "", "115"]] } },
     { worked: { tag: "exam", title: "Long division in binary (trace, 6 marks)", src: "A-level June 2021 · P2 Q06 · 8 marks",
-      q: "The program in Figure 4 (shift R2 and R3 left until R2 ≥ R1, then repeatedly subtract and shift right) takes inputs R1 = 34 and R2 = 6. (a) Complete the trace. (b) Describe the purpose.",
+      q: "The program below (shift R2 and R3 left until R2 > R1, shift back once, then repeatedly subtract and shift right) takes inputs R1 = 34 and R2 = 6.\n\n```asm\n      MOV R0, #0\n      MOV R3, #1\nshl:  CMP R2, R1\n      BGT back\n      LSL R2, R2, #1\n      LSL R3, R3, #1\n      B shl\nback: LSR R2, R2, #1\n      LSR R3, R3, #1\nloop: CMP R1, R2\n      BLT skip\n      SUB R1, R1, R2\n      ADD R0, R0, R3\nskip: LSR R2, R2, #1\n      LSR R3, R3, #1\n      CMP R3, #0\n      BNE loop\n      HALT\n```\n\n(a) Complete the trace. (b) Describe the purpose.",
       steps: [
         { m: "R0 = 0, R3 = 1; shifting left: R2 12, 24, 48 and R3 2, 4, 8", mk: "2 marks", n: "Area 1 initial values; area 2 the left shifts." },
         { m: "48 > 34, so shift back: R2 = 24, R3 = 4", mk: "1 mark" },
-        { m: "34 ≥ 24: R0 = 4, R1 = 10; R4 = 0 → R2 = 12, R3 = 2; 10 < 12 skip; R2 = 6, R3 = 1", mk: "2 marks" },
-        { m: "10 ≥ 6: R0 = 5, R1 = 4; R4 = 1 so R2 stays 6; R3 = 0 → stop", mk: "1 mark", n: "MAX 5 if any wrong value." },
+        { m: "34 ≥ 24: R0 = 4, R1 = 10; R2 = 12, R3 = 2; 10 < 12 skip; R2 = 6, R3 = 1", mk: "2 marks" },
+        { m: "10 ≥ 6: R0 = 5, R1 = 4; R2 = 3, R3 = 0 → stop", mk: "1 mark", n: "MAX 5 if any wrong value." },
         { m: "It performs integer division: R0 is the quotient (34 DIV 6 = 5) and R1 the remainder (4);", mk: "2 marks", n: "Checked for several dividends and divisors." }
       ], result: "R0 = 5, R1 = 4" } },
     { worked: { tag: "exam", title: "The parity setter (trace, 6 marks)", src: "A-level June 2024 · P2 Q10.1–10.2 · 8 marks",

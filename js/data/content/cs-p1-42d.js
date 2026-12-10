@@ -129,7 +129,7 @@ C["compsci:4.2.6.1"] = {
         { m: "If there is already data there, use a suitable method for collision handling;", mk: "1", n: "A. by example, e.g. store in the next free slot." }
       ], result: "Hash key → index → store → handle collision" } },
     { worked: { tag: "exam", title: "Why it slows as it fills", src: "A-level June 2025 · P1 Q01.3 · 1 mark",
-      q: "Explain why the time taken to find a specific record in a hash table can increase when lots of records are stored in the table.",
+      q: "Explain why the time taken to find a specific record in a hash table can increase when lots of records are stored.",
       steps: [{ m: "More collisions occur, meaning direct access will not happen as frequently // more items are not stored at the index calculated by the hash function;", mk: "1", n: "NE. \"more collisions occur\" alone — say what that does to the search. A. a linear search is needed through records with the same hash." }],
       result: "More collisions → fewer direct hits" } },
     { worked: { tag: "exam", title: "Add a card to a hash table", src: "A-level June 2022 · P1 Q07.3 · 3 marks",

@@ -388,6 +388,9 @@
 }
 @media (max-width: 560px) {
 .k-cr-steps[data-art] { grid-template-columns: minmax(0, 1fr); }
+.k-cr-work { flex-wrap: wrap; gap: var(--sp-8) var(--sp-10); }
+.k-cr-work-t { flex: 1 1 60%; }
+.k-cr-work > .k-btn { margin-inline-start: auto; }
 }
 
   /* attach a piece from the Practice Log to a project milestone (CR-20) */

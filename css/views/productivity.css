@@ -832,6 +832,9 @@
 .k-cal-side { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
 .k-rem { grid-template-columns: var(--rem-side-w) minmax(0, 1fr); }
 .k-rem-insp { grid-column: 2; position: static; }
+:root[data-shell="ready"] .k-rem > .k-rem-insp { display: none; }
+.k-msheet-slot > .k-rem-insp { position: static; padding: 0; border-radius: 0; background: none; box-shadow: none; }
+.k-msheet-slot > .k-rem-insp .k-rem-insp-head { display: none; }
 .k-fx-setup { grid-template-columns: minmax(0, 1fr); }
 .k-fx-side { flex-direction: row; }
 .k-fx-side > * { flex: 1 1 0; }
@@ -871,9 +874,6 @@
 @media (max-width: 700px) {
 /* frame 15h: Reminders — the section switch over the list, lists/tags and
    sort as two sheet buttons, the detail as a tall sheet on tap */
-.k-rem > .k-rem-insp { display: none; }
-.k-msheet-slot > .k-rem-insp { position: static; padding: 0; border-radius: 0; background: none; box-shadow: none; }
-.k-msheet-slot > .k-rem-insp .k-rem-insp-head { display: none; }
 .k-rem-secs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .k-rem-secs > .k-seg-item { justify-content: center; gap: var(--sp-4); padding-inline: var(--sp-4); }
 .k-rem-secs .k-rem-n[data-tone="crimson"] { color: var(--alarm); }

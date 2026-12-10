@@ -1,33 +1,7 @@
 /* Kurenai OS — core/figures.js
-   Declarative study diagrams. A content block
-
-     { fig: { x:[-1,7], y:[-1.5,1.5], axes:{pi:true},
-              items:[ {fn:"sin(x)", label:"y = sin x"} ], cap:"…" } }
-
-   becomes an inline SVG that takes every colour from the theme tokens, so
-   the same figure is right on Atelier Dawn and Dusk. Notes, worked-example
-   steps and exam questions all use it (content.js renders the block; a
-   worked step may carry `fig` beside its working).
-
-   Coordinates are DATA coordinates when `x`/`y` ranges are given (a graph)
-   and raw pixels otherwise (a free diagram: triangle, circle, forces).
-
-   Items — every one takes c (colour token: accent | accent2 | accent3 |
-   good | danger | muted | text, or a hex), w (stroke width), dash:
-     {fn:"expr in x", from, to, label, at, n}        curve y = f(x)
-     {param:{x:"expr in t", y:"expr in t"}, t:[a,b]} parametric curve
-     {shade:{fn, fn2?, from, to}, alpha}             area between curve(s)/axis
-     {line:[[x1,y1],[x2,y2]], arrow:true|"both", label, lpos, loff}
-     {poly:[[x,y],…], fill, alpha, close}
-     {circle:[cx,cy,r], fill}                        r in x-units
-     {arc:[cx,cy,rPx,deg1,deg2], label, fill}        angle mark (px radius)
-     {rangle:[corner,[x,y],[x,y]]}                   right-angle mark
-     {pt:[x,y], label, pos, r, open}                 point with label
-     {text:[x,y], t, pos, size, i, b}                free text
-     {vline:x} {hline:y}                             dashed guide/asymptote
-     {ticks:[[x1,y1],[x2,y2]], n}                    equal-length marks on a side
-   Expressions are a tiny whitelisted language (sin cos tan sec cosec cot
-   exp ln log sqrt abs pi e, + - * / ^ and brackets) — nothing else runs. */
+   Study figures: {fig: {x, y, axes, items, cap}} becomes an SVG in theme
+   colours. The whole figure language is documented in core/figdiagram.js,
+   which draws the diagrams and rides the ink-ui bundle (invariant 168). */
 (function () {
   "use strict";
   window.KOS = window.KOS || {};
@@ -110,10 +84,15 @@
     return s.charAt(0) === "-" ? "−" + s.slice(1) : s;
   }
 
+  var EXT = null; /* figdiagram.js, once in */
+  function dg(spec) { return (spec.items || []).some(function (it) { return it && (it.circuit || it.tree || it.node != null || it.edge || it.bars || it.boxplot); }); }
   function render(spec) {
     if (!spec || typeof spec !== "object") return "";
-    var W = num(spec.w, spec.x ? 520 : 360), H = num(spec.h, spec.x ? 320 : 240);
+    var D = dg(spec);
+    if (D && !EXT) { if (KOS.lazy) KOS.lazy.miss("ink-ui", "figure"); return '<figure class="k-n-fig" data-ui="figures.wait"></figure>'; }
     var graph = !!(spec.x && spec.y);
+    if (D && !graph) spec = EXT.fit(spec);
+    var W = num(spec.w, spec.x ? 520 : 360), H = num(spec.h, spec.x ? 320 : 240);
     var axes = spec.axes === undefined ? graph : spec.axes;
     if (axes === true) axes = {};
     var padN = axes ? 34 : 8;
@@ -213,9 +192,11 @@
     }
 
     /* ---- items ---- */
-    var clipped = [], free = [];
+    var clipped = [], free = [], under = [];
+    D = D && EXT.begin(spec, { X: X, Y: Y, text: text, arrowHead: arrowHead, dashOf: dashOf, free: free, under: under });
     (spec.items || []).forEach(function (it) {
       if (!it || typeof it !== "object") return;
+      if (D && D(it)) return;
       var s = "";
       if (it.fn != null || it.param) {
         var isParam = !!it.param, f;
@@ -316,11 +297,20 @@
     });
 
     var body = (defs.length ? "<defs>" + defs.join("") + "</defs>" : "") + out.join("") +
-      (clipped.length ? '<g clip-path="url(#' + id + 'c)">' + clipped.join("") + "</g>" : "") + free.join("");
-    var alt = spec.alt || spec.cap || "diagram";
+      (clipped.length ? '<g clip-path="url(#' + id + 'c)">' + clipped.join("") + "</g>" : "") + under.join("") + free.join("");
+    /* uncaptioned: named by its words */
+    var wd = (spec.items || []).map(function (i) { return i && (i.t || i.label); }).filter(function (t) { return typeof t == "string"; });
+    var alt = String(spec.alt || spec.cap || "diagram" + (wd.length ? ": " + wd.slice(0, 12).join(", ") : "")).replace(/\$/g, "");
     var svg = '<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + esc(alt) + '" class="k-fig-svg" style="--fg-maxw:' + W + 'px">' + body + "</svg>";
     return '<figure class="k-n-fig">' + svg + (spec.cap ? "<figcaption>" + (window.KOS.content ? KOS.content.inline(spec.cap) : esc(spec.cap)) + "</figcaption>" : "") + "</figure>";
   }
 
-  KOS.figures = { render: render, compile: compile };
+  /* `fig` and `msFig` may be one figure or a list */
+  function list(f) { return !f ? [] : Array.isArray(f) ? f.filter(function (x) { return x && typeof x === "object"; }) : [f]; }
+  function renderAll(f) { return list(f).map(render).join(""); }
+
+  KOS.figures = { render: render, renderAll: renderAll, list: list, compile: compile,
+    /* figdiagram.js plugs in here and adds toPNG */
+    _h: { sty: sty, col: col, num: num, esc: esc },
+    _use: function (ext) { EXT = ext; } };
 })();

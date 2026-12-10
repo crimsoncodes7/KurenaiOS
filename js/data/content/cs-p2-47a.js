@@ -233,7 +233,7 @@ C["compsci:4.7.1.1"] = {
       steps: [
         { m: "(a) Harvard uses separate memory / buses / address space for instructions and data;", mk: "1 mark" },
         { m: "whereas von Neumann uses a combined memory / bus for both;", mk: "1 mark", n: "NE. places, locations, registers, areas of memory." },
-        { m: "(b) **Harvard**;", mk: "1 mark" }
+        { m: "(b) **Harvard**;\n\n| Harvard | von Neumann |\n|---|---|\n| ● | ○ |", mk: "1 mark" }
       ], result: "Separate vs shared; DSP → Harvard" } },
     { worked: { tag: "exam", title: "Two differences", src: "AS June 2020 · P2 Q06.4 · 2 marks",
       q: "State two differences between how the Harvard and von Neumann architectures operate.",

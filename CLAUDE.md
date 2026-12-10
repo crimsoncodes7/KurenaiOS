@@ -15,16 +15,17 @@ chronological diary here.
 ## Current baseline
 
 - What is built, and what is still to do: [`docs/ROADMAP.md`](docs/ROADMAP.md).
-  The quality programme's plan is on branch `audit/quality-2026-11`
-  (`docs/audit/2026-11/REMEDIATION_PLAN.md`); the Exams & Papers rework is
-  `docs/exams-rework-plan.md` (branch `feat/exams-plan` until it merges).
+  The November quality programme's plan lives only on branch
+  `origin/audit/quality-2026-11` (`docs/audit/2026-11/REMEDIATION_PLAN.md`);
+  the December audit is on `origin/audit/2026-12`; the Exams & Papers rework
+  is `docs/exams-rework-plan.md`.
 - Production: https://kurenai-os.pages.dev
-- Latest release: sw `kos-qol-9` (5 December 2026). Every release
+- Latest release: sw `kos-qol-12` (10 December 2026). Every release
   before it, with what it shipped, its immutable URL and its branch, is in
   [`docs/RELEASES.md`](docs/RELEASES.md), newest first; a new release adds
   its entry there and changes only this line and the next here.
-- Service-worker version: `kos-qol-9`
-- Required smoke gate: 189 / 189 suites (`""`, 2–156, 160–164 and 180–207) — `npm test`;
+- Service-worker version: `kos-qol-12`
+- Required smoke gate: 196 / 196 suites (`""`, 2–156, 160–164, 180–211 and 213–215) — `npm test`;
   what each suite holds: [`docs/SMOKE.md`](docs/SMOKE.md). New suites on this
   account are numbered from 180 (see `docs/HANDOFF.md`).
 - Backend as deployed (20 November 2026, the server-function clean-ups
@@ -59,8 +60,10 @@ from `file://`. Use HTTP for PWA, cloud and browser-audit work.
 python3 tools/dev_server.py 8765       # http.server with no-store, so edits show on one reload
 npm install jsdom fake-indexeddb       # test-only dependencies, once
 npm test                               # the whole smoke gate in parallel (tools/run_smoke.mjs; --skip, --repeat)
-for i in "" {2..156} {160..164} {180..207}; do node "tools/smoke${i}.test.js"; done   # the same, one at a time
+for i in "" {2..156} {160..164} {180..211} {213..215}; do node "tools/smoke${i}.test.js"; done   # the same, one at a time
 node tools/fill_check.mjs              # every figure and part to fill in (5.19): figures compile, SQL runs, predicts run
+node tools/fig_lint.mjs                # every question shows what it points at; drawings have a drawn scheme (89c; --suggest, --json)
+node tools/fig_shot.mjs OUT.png KEY…   # screenshot a topic's figures and scheme figures (--paper ID, --deep ID, --spec FILE)
 node tools/gen_moved_cards.mjs         # js/data/moved-cards.js: Maths' several-step cards that live as exam questions (5.19; --check)
 node tools/ja_valid_check.mjs          # Japanese: kana, conjugation, every validator, strokes on every kana
 node tools/gen_ja_strokes.mjs --check  # the kana stroke data matches KanjiVG
@@ -196,6 +199,11 @@ non-navigation redraw path.
   full backup.
 - `kurenai-os-ink` IndexedDB: handwriting — notebooks (`docs`) and their
   A4 pages of strokes (`pages`), invariant 136; in the full backup.
+- `kurenai-os-creatives` IndexedDB: Creatives' works, Practice Log pieces
+  and Writing Desk drafts (`files`, invariant 156); in the full backup.
+- `kurenai-os-reports` IndexedDB: saved Reports and their period
+  snapshots (`KOS.reportStore`, invariants 101–102e), replicated to
+  `kos_reports`; in the full backup.
 - `kurenai-os-papers` IndexedDB: the Paper library's own PDFs and photos
   (`KOS.examPapers`); never synced and not in the full backup — a paper
   you choose to "Keep in my cloud" is COPIED into `kurenai-os-files`
@@ -406,6 +414,7 @@ domain file AND its line here, in the same commit.
 - **89** Only the study editor and the append-only quick note change a topic's material; the editor saves against what it loaded.
 - **89a** Every hand-ranked list uses `KOS.ui.reorder`, and a reorder is a move inside the fork that keeps the row id and schedule key.
 - **89b** Figures and fill-in parts are practice beside the notes: nothing stored, paid or rated, and each must pass `tools/fill_check.mjs`.
+- **89c** A question that points at a figure, table or code carries it, a drawing's scheme shows the drawing (`msFig`), and every surface draws both; `tools/fig_lint.mjs` is clean.
 *Spaced repetition*
 - **111** Every scheduled card schedules through the one pure `KOS.fsrs` (FSRS-6) with `KOS.srs.weights()`; renders never write and scheduling pays nothing.
 - **111a** Only a real exam, or a mock with its cap on, whose resolved scope holds a card's leaf can bring a review forward, and it only ever shortens; within 60 days no interval exceeds a third of the days left (3–21).

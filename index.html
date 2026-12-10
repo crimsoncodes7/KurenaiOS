@@ -140,8 +140,9 @@
 </div>
 
 <!-- the toast is the VISIBLE notice only; KOS.a11y owns the spoken copy
-     (Phase F), so this node must not be a second live region -->
-<div id="toast" data-ui="shell.toast" aria-hidden="true"></div>
+     (Phase F), so this node must not be a second live region (no aria-live);
+     left exposed so touch screen readers can focus Undo buttons (AX-47) -->
+<div id="toast" data-ui="shell.toast"></div>
 
 <!-- data (generated from the official specification PDFs) -->
 <!-- Loading on first use (W2, AP-01): the scripts inside a template
@@ -246,6 +247,7 @@
 <!-- the ink surfaces and toolbar, the answer pad, the viewer and the drills
      (1F): the pages that write load them, and a file loads them to open -->
 <template data-lazy="ink-ui">
+<script src="js/core/figdiagram.js"></script>
 <script src="js/core/inksurface.js"></script>
 <script src="js/core/inkpad.js"></script>
 <script src="js/core/pdfview.js"></script>
@@ -527,6 +529,7 @@
 <script src="js/modules/topic.js"></script>
 </template>
 <template data-lazy="page-data">
+<script src="js/core/backup-restore.js"></script>
 <script src="js/modules/dataview.js"></script>
 </template>
 <template data-lazy="page-code">

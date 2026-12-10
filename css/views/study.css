@@ -203,6 +203,10 @@ button.k-subj-next:hover { background: var(--s2); }
 .k-insp-sheet .k-insp { padding: 0; border: 0; }
 .k-insp-sheet .k-insp-head { display: none; }
 .k-topic-steps .k-iconbtn { inline-size: var(--topic-step); block-size: var(--topic-step); }
+/* SY-29: the held-update chip floats under ‹ ›, out of the row, so its
+   arrival never narrows the title and moves the notes under the reader */
+.k-topic-steps { position: relative; }
+.k-topic-steps > .k-held-chip { position: absolute; inset-block-start: calc(100% + var(--sp-6)); inset-inline-end: 0; z-index: var(--z-sticky); box-shadow: var(--elev-2); }
 
 .k-topic-nav { display: flex; flex-direction: column; gap: var(--sp-14); }
 .k-topic-tabrow { display: flex; align-items: flex-end; gap: var(--sp-10); min-inline-size: 0; border-block-end: var(--hairline) solid var(--line); }
@@ -1097,6 +1101,14 @@ button.k-subj-next:hover { background: var(--s2); }
 .k-rv-row, .k-cs-row { grid-template-columns: minmax(0, 1fr); }
 .k-topic, .k-topic[data-state~="insp-closed"], .k-topic[data-state~="editing"] { grid-template-columns: minmax(0, 1fr); }
 .k-insp { border-inline-start: 0; border-block-start: var(--hairline) solid var(--line); }
+/* stacked under the page, a folded inspector is one horizontal row, not
+   the landscape side spine set on its end */
+.k-topic[data-state~="insp-closed"] .k-insp { align-items: stretch; padding: var(--sp-10) var(--sp-22); }
+.k-topic[data-state~="insp-closed"] .k-insp-head { flex-direction: row; gap: var(--sp-12); }
+.k-topic[data-state~="insp-closed"] .k-insp-spine { writing-mode: horizontal-tb; font-size: var(--fs-14); }
+.k-topic[data-state~="insp-closed"] .k-insp-head .k-iconbtn { margin-inline-start: auto; }
+/* its ‹ › open downwards here, so they point down and up */
+.k-insp-head .k-iconbtn { rotate: -90deg; }
 .k-spec-split { columns: 1; }
 .k-subj-row, .k-subj-row--even { grid-template-columns: minmax(0, 1fr); }
 .k-subj-side { flex-direction: row; }

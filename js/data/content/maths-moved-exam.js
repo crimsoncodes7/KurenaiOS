@@ -400,7 +400,8 @@
         qk: "c16",
         moved: "maths:M9.1:16",
         q: "A uniform rod $AB$ of length $4\\text{ m}$ and mass $10\\text{ kg}$ is smoothly hinged at $A$ and rests at an angle of $30^\\circ$ above the horizontal. A particle of mass $5\\text{ kg}$ is attached to the rod at a distance of $3\\text{ m}$ from $A$. The rod is held in equilibrium by a light inextensible string attached to $B$ and perpendicular to the rod. Taking $g = 9.8\\text{ m s}^{-2}$, find the tension $T$ in the string.",
-        marks: 4,
+        fig: {"w": 320, "h": 300, "items": [{"line": [[80, 30], [80, 280]], "c": "text2", "w": 4}, {"line": [[80, 270], [175.3, 215.0]], "c": "accent", "w": 4}, {"line": [[175.3, 215.0], [80, 50]], "c": "accent3", "w": 1.6}, {"circle": [151.4, 228.8, 5], "fill": "accent2", "c": "accent2", "w": 1}, {"text": [129.4, 212.8], "t": "5 kg", "size": 11.5, "c": "accent2", "b": true}, {"text": [68, 276], "t": "A", "size": 12.5, "c": "text", "b": true}, {"text": [187.3, 215.0], "t": "B", "size": 12.5, "c": "text", "b": true}, {"arc": [80, 270, 40, 0, 30], "label": "30°", "c": "accent3"}, {"text": [155.4, 246.8], "t": "C", "size": 12.5, "c": "text", "b": true}], "cap": "The light string is attached at $B$ perpendicular to the rod and fixed to the wall."},
+      marks: 4,
         ms: [
           "M1: takes moments about $A$ (clockwise = anticlockwise)",
           "A1: clockwise moments: $10g(2\\cos 30^\\circ) + 5g(3\\cos 30^\\circ)$",
@@ -419,9 +420,9 @@
       {
         qk: "c16",
         moved: "maths:S3.2:16",
-        q: "Bag A contains $3$ yellow beads and $5$ blue beads. Bag B contains $4$ yellow beads and $2$ blue beads. One bead is drawn at random from each bag. Find the probability that both beads are yellow, given that both beads are the same colour.",
+        q: "Bag A contains $3$ yellow beads and $5$ blue beads. Bag B contains $4$ yellow beads and $2$ blue beads. One bead is taken at random from each bag. Find the probability that both beads are yellow, given that both beads are the same colour.",
         marks: 4,
-        ms: [
+        msFig: {"w": 520, "h": 156, "items": [{"line": [[24, 78.0], [175, 44.0]], "c": "text2", "w": 1.5}, {"text": [99.5, 52.0], "t": "3/8", "size": 11.5, "c": "accent2"}, {"text": [181, 44.0], "t": "Y", "pos": "e", "size": 12.5, "c": "text", "b": true, "off": 0}, {"line": [[209, 44.0], [345, 27.0]], "c": "accent", "w": 2.4}, {"text": [277.0, 27.5], "t": "4/6", "size": 11.5, "c": "accent2"}, {"text": [351, 27.0], "t": "Y", "pos": "e", "size": 12.5, "c": "accent", "b": true, "off": 0}, {"text": [405, 27.0], "t": "1/4", "pos": "e", "size": 11.5, "c": "accent", "off": 0}, {"line": [[209, 44.0], [345, 61.0]], "c": "text2", "w": 1.5}, {"text": [277.0, 44.5], "t": "2/6", "size": 11.5, "c": "accent2"}, {"text": [351, 61.0], "t": "B", "pos": "e", "size": 12.5, "c": "text", "b": true, "off": 0}, {"text": [405, 61.0], "t": "1/8", "pos": "e", "size": 11.5, "c": "muted", "off": 0}, {"line": [[24, 78.0], [175, 112.0]], "c": "text2", "w": 1.5}, {"text": [99.5, 86.0], "t": "5/8", "size": 11.5, "c": "accent2"}, {"text": [181, 112.0], "t": "B", "pos": "e", "size": 12.5, "c": "text", "b": true, "off": 0}, {"line": [[209, 112.0], [345, 95.0]], "c": "text2", "w": 1.5}, {"text": [277.0, 95.5], "t": "4/6", "size": 11.5, "c": "accent2"}, {"text": [351, 95.0], "t": "Y", "pos": "e", "size": 12.5, "c": "text", "b": true, "off": 0}, {"text": [405, 95.0], "t": "5/12", "pos": "e", "size": 11.5, "c": "muted", "off": 0}, {"line": [[209, 112.0], [345, 129.0]], "c": "accent", "w": 2.4}, {"text": [277.0, 112.5], "t": "2/6", "size": 11.5, "c": "accent2"}, {"text": [351, 129.0], "t": "B", "pos": "e", "size": 12.5, "c": "accent", "b": true, "off": 0}, {"text": [405, 129.0], "t": "5/24", "pos": "e", "size": 11.5, "c": "accent", "off": 0}], "cap": "Bag A, then bag B; the highlighted paths are the two \"same colour\" outcomes."}, ms: [
           "M1: finds $P(\\text{both yellow}) = \\frac{3}{8} \\times \\frac{4}{6} = \\frac{12}{48} = \\frac{1}{4}$",
           "M1: finds $P(\\text{both blue}) = \\frac{5}{8} \\times \\frac{2}{6} = \\frac{10}{48} = \\frac{5}{24}$",
           "M1: uses conditional probability $\\frac{P(\\text{both yellow})}{P(\\text{both yellow}) + P(\\text{both blue})} = \\frac{6/24}{6/24 + 5/24}$",

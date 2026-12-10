@@ -160,8 +160,8 @@ C["compsci:4.5.4.3"] = {
         { m: "The (positive) number 00100111 must be converted to its negative equivalent, 11011001;", mk: "1 mark" },
         { m: "this negative number is then added to 01001001 (giving 00100010, discarding the carry);", mk: "1 mark", n: "\"Explain\": both the conversion and the addition must be described; working alone with no explanation earns only 1.", fig: addFig("01001001", "11011001", "00100010", "11011001", "01001001 + 11011001: the carry out of the left-hand column is discarded, leaving 00100010 (73 − 39 = 34).") }
       ], result: "Negate 00100111 → 11011001, then add" } },
-    { worked: { tag: "exam", title: "Using a two's complement circuit to subtract", src: "AS June 2016 · P2 Q05.5 · 1 mark",
-      q: "A logic circuit obtains the two's complement of a 3-bit binary number. Explain how this circuit could be used by a processor when subtracting one 3-bit binary number from another.",
+    { worked: { tag: "exam", title: "Using a two's complement circuit to subtract", src: "AS June 2016 · P2 Q05.5 · 1 mark", fig: { items: [{ circuit: { inputs: ["A2", "A1", "A0"], gates: [{ id: "O", type: "OR", in: ["A1", "A0"] }, { id: "X1", type: "XOR", in: ["A1", "A0"] }, { id: "X2", type: "XOR", in: ["A2", "O"] }], outs: { Q2: "X2", Q1: "X1" } } }], cap: "Inputs A2 A1 A0; outputs Q2 Q1 Q0 (Q0 is simply A0, unchanged)." },
+      q: "The logic circuit in the figure obtains the two's complement of a 3-bit binary number. Explain how this circuit could be used by a processor when subtracting one 3-bit binary number from another.",
       steps: [{ m: "Use the circuit on the number to be subtracted, then add the result to the other number.", mk: "1 mark", n: "R. \"the number to be added is negative\" — it is the circuit's output that is added." }], result: "Negate the subtrahend, then add" } },
 
     { page: "Range" },
@@ -255,8 +255,8 @@ C["compsci:4.5.4.4"] = {
     { worked: { tag: "exam", title: "Decimal → fixed point, four and four", src: "AS June 2025 · P2 Q02.6 · 2 marks",
       q: "Represent 5.75 as an 8-bit unsigned fixed point binary number with four bits before and four bits after the binary point.",
       steps: [{ m: "5 → **0101**", mk: "1 mark" }, { m: ".75 = ½ + ¼ → **.1100**", mk: "1 mark", n: "Max 1 if not in the correct format — all eight bits, four each side.", fig: bitsFig("01011100".split(""), ["8","4","2","1","1/2","1/4","1/8","1/16"], { point: 4 }) }], result: "0101.1100", try: [{ notesOnly: true, grid: { cols: ["Decimal", "8-bit pattern (4 . 4)"], rows: [["3.25", "00110100"], ["9.875", "10011110"], ["12.5625", "11001001"], ["0.6875", "00001011"]], given: [[0, 0], [1, 0], [2, 0], [3, 0]], cap: "**Your turn.** Write each as eight bits, four before and four after the point (no point in the answer)." } }] } },
-    { worked: { tag: "exam", title: "Where does the point go?", src: "AS June 2017 · P2 Q02.4 · 1 mark",
-      q: "Figure 2 shows the bit pattern 10011011. Indicate clearly where the binary point must be placed so that the value 19.375 is represented.",
+    { worked: { tag: "exam", title: "Where does the point go?", src: "AS June 2017 · P2 Q02.4 · 1 mark", fig: bitsFig("10011011".split("")),
+      q: "The figure shows the bit pattern 10011011. Indicate clearly where the binary point must be placed so that the value 19.375 is represented.",
       steps: [{ h: "19 = 10011; .375 = ¼ + ⅛ = .011", m: "**10011.011** — the point between the 5th and 6th bits", mk: "1 mark", fig: bitsFig("10011011".split(""), ["16","8","4","2","1","1/2","1/4","1/8"], { point: 5 }) }], result: "10011.011" } },
 
     { page: "Fixed point, two's complement" },
@@ -383,7 +383,7 @@ C["compsci:4.5.4.7"] = {
       ], result: "Float: range. Fixed: speed or precision." } },
     { worked: { tag: "exam", title: "True statements about the two forms", src: "A-level June 2024 · P2 Q04.1 · 2 marks",
       q: "Shade all the true statements: A A processor can usually carry out calculations on fixed point numbers more quickly than on floating point numbers. B Fixed point numbers represent data using a mantissa and an exponent. C In a given number of bits, a fixed point system can represent positive numbers closer to zero than a floating point system can. D In a given number of bits, a fixed point system can represent some numbers more precisely than a floating point system. E In a given number of bits, a floating point system can represent a bigger range of numbers.",
-      steps: [{ m: "True: **A, D, E**. False: B (that is floating point), C (floating point gets closer to zero).", mk: "2 marks", n: "2 marks for all five rows right; 1 mark for three or four." }], result: "A, D, E" } },
+      steps: [{ m: "True: **A, D, E**. False: B (that is floating point), C (floating point gets closer to zero).\n\n| A | B | C | D | E |\n|---|---|---|---|---|\n| ● | ○ | ○ | ● | ● |", mk: "2 marks", n: "2 marks for all five rows right; 1 mark for three or four." }], result: "A, D, E" } },
 
     { page: "Extreme values" },
     { callout: { t: "memorise", h: "Finding the extremes (normalised, two's complement)", body: [
@@ -475,8 +475,8 @@ C["compsci:4.5.4.8"] = {
     { worked: { tag: "exam", title: "Negative, smallest positive", src: "A-level June 2017 · P2 Q11.1–11.2 · 2 marks",
       q: "A computer uses a normalised floating point representation with an 8-bit mantissa and 4-bit exponent, both two's complement. Four stored bit patterns are: A 00110000 0011; B 01000000 1000; C 10010000 0010; D 01111111 0111. Shade one lozenge for (i) the pattern that represents a negative normalised value, (ii) the pattern that represents the smallest positive normalised value.",
       steps: [
-        { h: "(i)", m: "C — mantissa 10…: negative and normalised (−3.5)", mk: "1 mark" },
-        { h: "(ii)", m: "B — mantissa 0.1000000 (smallest normalised) with exponent −8 (most negative): 1/512", mk: "1 mark", n: "A is not normalised (00…), so it cannot be \"the smallest positive normalised value\"." }
+        { h: "(i)", m: "C — mantissa 10…: negative and normalised (−3.5)\n\n| A | B | C | D |\n|---|---|---|---|\n| ○ | ○ | ● | ○ |", mk: "1 mark" },
+        { h: "(ii)", m: "B — mantissa 0.1000000 (smallest normalised) with exponent −8 (most negative): 1/512\n\n| A | B | C | D |\n|---|---|---|---|\n| ○ | ● | ○ | ○ |", mk: "1 mark", n: "A is not normalised (00…), so it cannot be \"the smallest positive normalised value\"." }
       ], result: "C; B" } },
     { worked: { tag: "exam", title: "Complete the table of descriptions", src: "A-level June 2021 · P2 Q10.1 · 3 marks",
       q: "8-bit mantissa, 4-bit exponent, both two's complement. Patterns: A 10110000 0001; B 01000000 0000; C 11000000 0011; D 01111111 0111. Write the letter for (i) a negative value that is valid in the representation; (ii) the largest positive value that can be represented; (iii) a value that is not valid because it is not normalised. Do not use a letter more than once.",
@@ -487,7 +487,7 @@ C["compsci:4.5.4.8"] = {
       ], result: "A, D, C" } },
     { worked: { tag: "exam", title: "Five patterns with a 6-bit exponent", src: "A-level June 2025 · P2 Q12.1–12.2 · 2 marks",
       q: "8-bit mantissa, 6-bit exponent, both two's complement. Patterns: A 01011000 000101; B 10011000 111110; C 00101000 000011; D 10000000 011111; E 01111111 011111. Shade (i) the pattern that does not represent a normalised value, (ii) the most negative normalised value that can be represented.",
-      steps: [{ m: "(i) **C** — mantissa starts 00", mk: "1 mark" }, { m: "(ii) **D** — mantissa −1, largest exponent 31: −2³¹", mk: "1 mark" }], result: "C; D" } },
+      steps: [{ m: "(i) **C** — mantissa starts 00\n\n| A | B | C | D | E |\n|---|---|---|---|---|\n| ○ | ○ | ● | ○ | ○ |", mk: "1 mark" }, { m: "(ii) **D** — mantissa −1, largest exponent 31: −2³¹\n\n| A | B | C | D | E |\n|---|---|---|---|---|\n| ○ | ○ | ○ | ● | ○ |", mk: "1 mark" }], result: "C; D" } },
 
     { page: "Writing a decimal in normalised form" },
     { callout: { t: "memorise", h: "Decimal → normalised floating point", body: [

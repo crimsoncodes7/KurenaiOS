@@ -63,7 +63,13 @@
   }
   function rewardText(a) {
     if (!a) return "";
-    return a.xp || a.gold || a.hp ? "+" + a.xp + " XP · " + a.gold + " gold · +" + a.hp + " HP" : "No reward · past today's " + R().CAP;
+    if (!a.xp && !a.gold && !a.hp) return "No reward · past today's " + R().CAP;
+    var p = [];
+    if (a.xp) p.push("+" + a.xp + " XP");
+    if (a.gold) p.push("+" + a.gold + " gold");
+    if (a.hp) p.push("+" + a.hp + " HP");
+    if (a.ms) p.push(a.ms + "-day streak");
+    return p.join(" · ");
   }
   function reward(a) { return el("span", { class: "k-rt-reward", "data-state": a && (a.xp || a.gold || a.hp) ? null : "none", text: rewardText(a) }); }
   /* the result of a tick, said once (invariant 143): the routine's chip in a toast */

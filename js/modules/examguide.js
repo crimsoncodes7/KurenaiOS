@@ -120,7 +120,8 @@
       body.textContent = "";
       if (i >= dr.items.length) return finish();
       var it = dr.items[i], shown = false;
-      var ans = el("div", { class: "k-ex-drill-a", hidden: "" }, [html("div", "", it.kind === "card" || it.kind === "recog" ? inline(it.a) : (it.ms || []).map(inline).join("<br>"))]);
+      var ans = el("div", { class: "k-ex-drill-a", hidden: "" }, [html("div", "", (it.kind === "card" || it.kind === "recog" ? inline(it.a) : (it.ms || []).map(inline).join("<br>")) +
+        (it.msFig && KOS.figures ? KOS.figures.renderAll(it.msFig) : ""))]);
       var marks = el("div", { class: "k-ex-actions", hidden: "" }, [
         u.btn("✓ Got it", "primary", function () { got.push(true); i++; step(); }, { "data-ui": "exams.drill-got" }),
         u.btn("✕ Missed it", "", function () { got.push(false); i++; step(); }, { "data-ui": "exams.drill-miss" })]);
@@ -129,8 +130,9 @@
         u.squares(dr.items.length, i)]));
       if (it.ctx) body.appendChild(html("p", "", inline(it.ctx)));
       if (recog) body.appendChild(u.muted("Name the shape and your first move, then check.", "k-ex-small"));
-      if (it.code) body.appendChild(el("pre", { class: "k-ex-pre", text: it.code.join("\n") }));
+      if (it.code) body.appendChild(el("pre", { class: "k-ex-pre", text: Array.isArray(it.code) ? it.code.join("\n") : typeof it.code === "object" ? String(it.code.src || "") : String(it.code) }));
       body.appendChild(html("div", "k-ex-drill-q", inline(it.q) + (it.marks ? " <span class=\"k-mono k-ex-muted\">(" + it.marks + ")</span>" : "")));
+      if (it.fig && KOS.figures) body.appendChild(html("div", "k-prose", KOS.figures.renderAll(it.fig)));
       body.appendChild(ans); body.appendChild(reveal); body.appendChild(marks);
       typeset(body);
       reveal.focus();

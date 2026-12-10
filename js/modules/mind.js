@@ -573,7 +573,7 @@
         else if (flipped && e.key === "1") { e.preventDefault(); grade(1); }
         else if (flipped && e.key === "2") { e.preventDefault(); grade(0); }
       }
-      document.addEventListener("keydown", onKey);
+      KOS.view.listen(wrap, document, "keydown", onKey);
       wrap.appendChild(pips);
       wrap.appendChild(stack);
       wrap.appendChild(btns);
@@ -621,7 +621,7 @@
           if (idx >= 0 && idx < it.options.length) { e.preventDefault(); pick(idx); }
         } else if (e.key === "Enter" || e.key === "ArrowRight") { e.preventDefault(); next(); }
       }
-      document.addEventListener("keydown", onKey);
+      KOS.view.listen(card, document, "keydown", onKey);
       box.appendChild(card);
     }
     function mapStep() {
@@ -776,6 +776,7 @@
         srs: mindSrs(),
         noSessionLog: true,
         noTally: true,
+        noRestart: true,
         requeueAgain: false,
         onRate: function (c, idx, rated) {
           d.results.push({ key: c.key, grade: idx + 1 });
@@ -876,7 +877,8 @@
           el("button", { type: "button", class: "k-btn", text: "Skip today", onclick: function () { d.qSkipped = true; fin(); } })])]));
     }
     function done() {
-      if (!d.doneAt) { stopFocus(); d.doneAt = Date.now(); save(); announce("Daily 15 done." + (d.mins >= 10 ? " One Focus block banked." : "")); }
+      /* GO-34: the finished day, synced (state.mind), for the Daily 15 goal */
+      if (!d.doneAt) { var sm = KOS.store.state.mind; if (sm && d.day) (sm.daily15 = sm.daily15 || {})[d.day] = 1; stopFocus(); d.doneAt = Date.now(); save(); announce("Daily 15 done." + (d.mins >= 10 ? " One Focus block banked." : "")); }
       var bits = [];
       if (d.results.length) bits.push(d.results.length + (d.results.length === 1 ? " card" : " cards"));
       if (d.parts.sitting && d.sitLesson) bits.push("a sitting of " + d.sitLesson);
@@ -896,7 +898,8 @@
       ].filter(Boolean)));
     }
     /* leaving mid-sitting resumes with a welcome-back card */
-    window.addEventListener("pagehide", function () { if (d.step === "sitting") { d.left = true; KOS.store.flush ? KOS.store.flush() : save(); } }, { once: true });
+    /* KOS.view.listen: gone with the page (CARBON-SWEEP2-3) */
+    KOS.view.listen(frame, window, "pagehide", function () { if (d.step === "sitting") { d.left = true; KOS.store.flush ? KOS.store.flush() : save(); } }, { once: true });
     draw();
   }
 
@@ -1019,6 +1022,7 @@
         srs: mindSrs(),
         noSessionLog: true,
         noTally: true,
+        noRestart: true,
         requeueAgain: false,
         onRate: function (c, idx, rated) {
           results.push({ key: c.key, grade: idx + 1 });

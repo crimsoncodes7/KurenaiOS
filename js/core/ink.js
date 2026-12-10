@@ -281,8 +281,8 @@
   var TEX_PROMPT = "This picture is handwritten maths. Transcribe it into LaTeX exactly as written: keep every step of the working, including any mistakes, and don't solve, finish or correct anything. Reply with the LaTeX only: no explanation, no $ signs and no code fences. For several lines use \\begin{aligned} … \\end{aligned} with & before each = and \\\\ between lines.";
   function cleanTex(s) {
     s = String(s == null ? "" : s).trim();
-    var m = /^```[a-zA-Z]*\s*\n?([\s\S]*?)\n?```$/.exec(s);
-    if (m) s = m[1].trim();
+    var m = /```[a-zA-Z]*\s*\n?([\s\S]*?)\n?```/.exec(s) || /\$\$([\s\S]*?)\$\$|\\\[([\s\S]*?)\\\]/.exec(s);
+    if (m) s = (m[1] != null ? m[1] : m[2]).trim();
     var pairs = [["$$", "$$"], ["\\[", "\\]"], ["\\(", "\\)"], ["$", "$"]];
     for (var i = 0; i < pairs.length; i++) {
       var a = pairs[i][0], b = pairs[i][1];

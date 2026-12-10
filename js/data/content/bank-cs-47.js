@@ -268,7 +268,7 @@ X("compsci:4.7.3.5", {
     { q: "After `CMP R1, R2`, `BEQ done` branches when:", opts: ["R1 > R2", "R1 = R2", "R1 < R2", "always"], ans: 1, why: "CMP sets the flags, and BEQ branches when the equal flag is set, meaning R1 equals R2." },
     { q: "To toggle bit 0 of R1 you use:", opts: ["AND R1, R1, #1", "ORR R1, R1, #1", "EOR R1, R1, #1", "MVN R1, R1"], ans: 2, why: "XOR with 1 flips bit 0 and leaves the other bits unchanged, so it toggles it." },
     { q: "Shift-and-add multiplication tests each bit of the multiplier with:", opts: ["ORR with #1 then LSL", "AND with #1 then LSR", "MVN then ADD #1", "CMP with #0 then BEQ"], ans: 1, why: "Mask then shift." },
-    { q: "`SUB R1, R1, #26` after `CMP R1, #90` / `BLE skip` implements:", opts: ["Vernam XOR with the key", "Caesar wrap-around past 'Z'", "even parity for the byte", "a loop dividing R1 by 26"], ans: 1, why: "Wrap back into A–Z." },
+    { q: "`SUB R1, R1, #26` after `CMP R1, #91` / `BLT skip` implements:", opts: ["Vernam XOR with the key", "Caesar wrap-around past 'Z'", "even parity for the byte", "a loop dividing R1 by 26"], ans: 1, why: "Wrap back into A–Z." },
     { q: "Which instruction stores a register to memory?", opts: ["LDR", "STR", "MOV", "CMP"], ans: 1, why: "STR stores a register into memory; LDR does the opposite and loads into a register." }
   ],
   exam: [

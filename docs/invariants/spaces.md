@@ -90,12 +90,17 @@ Read this file before editing or testing anything in its domain.
     (`js/labs/sql-worker.js`) that removes the network after SQLite loads
     and before any learner statement; made on the first SQL run, a fresh
     in-memory database each run, the same 4 s watchdog; SQLite is cached
-    cache-first in `kos-sqlite-<version>`, kept across deploys. Nullable
+    cache-first in `kos-sqlite-<version>`, kept across deploys. A runner
+    still LOADING when a run's boot watchdog fires is never killed: the run
+    answers "still loading" and the next finds it further on; only a worker
+    that answered failed, or a run that hangs once ready, is replaced
+    (CO-39). Nullable
     reference types are off in units 1–6 and on from unit 7. The editor's
     live help (UR-23: errors as you type, suggestions at the caret) asks
     `Runner.Assist` in the same worker through `KOS.codeRun.assist`: it
     compiles and never runs or emits, only once the runtime is on the
-    device (typing never starts a download), and a slow answer is dropped
+    device — every file its manifest lists in its cache, never the wish
+    alone (`KOS.codeRun.runtimeHere`, CO-40; typing never starts a download), and a slow answer is dropped
     without stopping the runtime; the bug hunt and retrieval switch it off,
     and without the runtime completion offers only keywords and the file's
     own words. A
@@ -390,9 +395,11 @@ Read this file before editing or testing anything in its domain.
     an exam subject (`KOS.subjects`, hue `--mind`, Fuji), and has NO
     streak of its own: it feeds the study streak only. PAY ONCE
     (`KOS.mind.award`, type `mind`): a review block is ONE entry paying +1
-    XP a passed card, at most 15 a day — a card run outside the Daily 15
-    (`#/mind/cards`) from its first rating, kept up to date and paid by
-    difference (`KOS.mind.syncReviews`, invariant 167; MI-22), and each
+    XP a passed card, at most 15 a day, each card once a sitting (MI-21) —
+    a card run outside the Daily 15 (`#/mind/cards`, and a FINISHED lesson's
+    Cards tab; an unfinished one only shows its deck, MI-24) from its first
+    rating, kept up to date and paid by difference (`KOS.mind.syncReviews`,
+    invariant 167; MI-22), and each
     "One more card set" its own entry (MI-20); a lesson's first finish 12 XP, 2
     gold, +2 HP; a unit checkpoint 50/12/+4 on its FIRST PASS only (at least two thirds of
     the scenarios right and half the rubric in one attempt, `KOS.mind.cpRule`, stated on the

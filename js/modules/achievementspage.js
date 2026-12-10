@@ -359,7 +359,22 @@
       if (meta.action === "remove" || meta.action === "clear") {
         var prev = meta.prev;
         KOS.ui.toast(meta.action === "clear" ? "Showcase cleared." : meta.name + " removed from showcase.", false, {
-          label: "Undo", run: function () { A().setShowcase(prev); if (pk.tray.isConnected) pk.set(prev); }
+          label: "Undo", run: function () {
+            var now = A().showcase(), max = A().SHOWCASE_MAX, next;
+            if (meta.action === "remove") {
+              next = now.slice();
+              if (next.indexOf(meta.id) < 0 && next.length < max) {
+                var idx = prev.indexOf(meta.id);
+                next.splice(idx >= 0 ? Math.min(idx, next.length) : next.length, 0, meta.id);
+              }
+            } else {
+              next = [];
+              prev.concat(now).forEach(function (id) { if (next.indexOf(id) < 0 && next.length < max) next.push(id); });
+            }
+            A().setShowcase(next);
+            if (pk.tray.isConnected) pk.set(next);
+            else if (KOS.rerender) KOS.rerender();
+          }
         });
       }
     } });
@@ -410,10 +425,23 @@
     var cur = A().title(), f = "all", sel = (cur && cur.id) || null;
     var ok = all.filter(function (x) { return x.t.unlocked; }).length;
     var grid = el("div", { class: "k-ach-plaques", "data-ui": "ach.titles", role: "group", "aria-label": "Titles" });
-    var side = el("aside", { class: "k-card k-ach-tdetail", "data-ui": "ach.title-detail", "aria-live": "polite", tabindex: "-1" });
-    var seg = KOS.ui.tabs([["all", "All"], ["unlocked", "Unlocked"], ["locked", "Locked"]].map(function (x) {
-      return { label: x[1], active: x[0] === f, onSelect: function () { f = x[0]; paint(); } };
+    var side = el("aside", { class: "k-card k-ach-tdetail", "data-ui": "ach.title-detail", tabindex: "-1" });
+    var filters = [["all", "All"], ["unlocked", "Unlocked"], ["locked", "Locked"]];
+    var seg = KOS.ui.tabs(filters.map(function (x) {
+      return { label: x[1], active: x[0] === f, onSelect: function () { f = x[0]; syncTabs(); paint(); } };
     }), { variant: "workspace", label: "Show titles", className: "k-seg--quiet" });
+    function syncTabs() {
+      seg.querySelectorAll("[role='tab']").forEach(function (b, i) {
+        var on = filters[i] && filters[i][0] === f;
+        b.setAttribute("aria-selected", String(on));
+        KOS.ui.state(b, "active", on);
+      });
+    }
+    function titleProgress(x) {
+      var v = x.v;
+      if (!v || v.masked || x.soon || x.need == null) return v ? progressText(v) : "";
+      return numText(v.value == null ? 0 : v.value) + " / " + numText(x.need) + (x.d && x.d.unit ? " " + x.d.unit : "");
+    }
     body.appendChild(el("div", { class: "k-ach-toolbar" }, [
       el("span", { class: "k-ach-owned" }, [el("span", { class: "k-muted", text: "Collected " }), el("b", { class: "k-mono", text: String(ok) }), el("span", { class: "k-mono k-muted", text: " / " + all.length })]),
       el("span", { class: "k-spacer" }), seg, el("span", { class: "k-muted k-ach-sortnote", text: "Nearest first" })
@@ -423,6 +451,7 @@
       cur = A().title();
       var rows = all.filter(function (x) { return f === "all" || (f === "unlocked") === x.t.unlocked; })
         .sort(function (a, b) { return (b.t.unlocked - a.t.unlocked) || (b.p - a.p) || (a.t.name < b.t.name ? -1 : 1); });
+      if (!rows.some(function (x) { return x.t.id === sel; })) sel = rows[0] ? rows[0].t.id : null;
       grid.textContent = "";
       var selBtn = null;
       rows.forEach(function (x) {
@@ -432,8 +461,7 @@
         grid.appendChild(b);
       });
       if (!rows.length) grid.appendChild(KOS.ui.emptyState({ compact: true, body: f === "unlocked" ? "No title unlocked yet." : "Every title is unlocked." }));
-      if (!sel && rows[0]) { sel = rows[0].t.id; grid.firstChild.setAttribute("aria-pressed", "true"); }
-      detail(all.filter(function (x) { return x.t.id === sel; })[0]);
+      detail(rows.filter(function (x) { return x.t.id === sel; })[0]);
       if (fromTap) {
         var r = side.getBoundingClientRect();
         if (window.innerWidth <= 1080 || r.top < 0 || r.bottom > window.innerHeight) {
@@ -460,13 +488,13 @@
           el("div", { class: "k-ach-td-reqt" }, [
             el("b", { text: x.d.name + " " + roman(x.t.tier) + (x.need != null ? " · " + numText(x.need) + (x.d.unit ? " " + x.d.unit : "") : "") }),
             bar,
-            el("span", { class: "k-mono k-muted", text: u ? "Unlocked" : x.soon ? "Not released yet" : v.masked ? "Hidden until earned" : progressText(v) + (v.tier ? " · " + roman(v.tier) + " earned " + shortDate(v.lastAt || v.at) : "") })
+            el("span", { class: "k-mono k-muted", text: u ? "Unlocked" : x.soon ? "Not released yet" : v.masked ? "Hidden until earned" : titleProgress(x) + (v.tier ? " · " + roman(v.tier) + " earned " + shortDate(v.lastAt || v.at) : "") })
           ])
         ]));
       }
       side.appendChild(el("div", { class: "k-ach-td-acts" }, [
         u ? el("button", { type: "button", class: "k-btn" + (equipped ? "" : " k-btn--primary"), "data-ui": "ach.title-equip", text: equipped ? "Take it off" : "Equip",
-          onclick: function () { A().setTitle(equipped ? null : x.t.id); KOS.a11y.announce(equipped ? "No title." : "Title set to " + x.t.name + "."); paint(); } })
+          onclick: function () { A().setTitle(equipped ? null : x.t.id); KOS.a11y.announce(equipped ? "No title." : "Title set to " + x.t.name + "."); paint(); var eq = side.querySelector("[data-ui~='ach.title-equip']"); if (eq) eq.focus(); } })
           : el("button", { type: "button", class: "k-btn", disabled: "", text: "Not unlocked yet" }),
         x.d ? el("button", { type: "button", class: "k-btn", text: "Open the badge", onclick: function () { openSetDialog(x.d.set, views, x.d.id); } }) : null
       ].filter(Boolean)));
@@ -478,7 +506,7 @@
           b2.style.setProperty("--p", Math.round(100 * y.p) + "%");
           b2.style.setProperty("--set-hue", y.s ? "var(" + y.s.hue + ")" : "var(--gold)");
           side.appendChild(el("div", { class: "k-ach-td-next" }, [el("span", {}, [el("i", { class: "k-ach-td-nt", text: y.t.name }), " · " + (y.d ? y.d.name + " " + roman(y.t.tier) : "")]),
-            el("span", { class: "k-mono k-muted", text: y.v ? progressText(y.v) : "" }), b2]));
+            el("span", { class: "k-mono k-muted", text: titleProgress(y) }), b2]));
         });
       }
       side.style.setProperty("--set-hue", s.hue ? "var(" + s.hue + ")" : "var(--gold)");

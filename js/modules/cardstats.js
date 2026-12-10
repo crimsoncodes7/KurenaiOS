@@ -38,7 +38,8 @@
   /* a bar chart that fills its card (no fixed height leaving a gap under it) */
   function bars(data, opts, label) {
     return KOS.charts.fit(function (w, h) {
-      return barChart(data, Object.assign({}, opts, w ? { width: w, height: h } : {}));
+      var d = typeof data === "function" ? data(w) : data;
+      return barChart(d, Object.assign({}, opts, w ? { width: w, height: h } : {}));
     }, label);
   }
   function chart(title, sub, body, hooks) {
@@ -288,12 +289,15 @@
     }
 
     /* due forecast, next 14 days, overdue first; recall today */
-    var forecast = [{ label: "over", value: overdue, color: "var(--alarm)", hint: "Overdue: " + overdue }];
+    var forecastDays = [];
     for (var j = 0; j < 14; j++) {
       var d2 = KOS.srs.addDays(today, j);
       var n2 = tracked.filter(function (c) { return c.meta.due === d2; }).length;
-      forecast.push({ label: j === 0 ? "today" : j % 3 === 0 ? d2.slice(8) : "", value: n2, hint: d2 + ": " + n2 + " due" });
+      forecastDays.push({ label: j === 0 ? "today" : j % 3 === 0 ? d2.slice(8) : "", value: n2, hint: d2 + ": " + n2 + " due" });
     }
+    var forecast = function (w) {
+      return [{ label: w && w < 480 ? "!" : "over", value: overdue, color: "var(--alarm)", hint: "Overdue: " + overdue }].concat(forecastDays);
+    };
     var withMem = tracked.filter(function (c) { return c.mem; });
     function binned(bins, of) {
       return bins.map(function (b) {

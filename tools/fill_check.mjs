@@ -28,14 +28,30 @@ let counts = { fig: 0, grid: 0, sql: 0, gates: 0, predict: 0, lab: 0 };
 const bad = (where, msg) => problems.push(where + ": " + msg);
 
 function checkFig(where, f) {
+  if (Array.isArray(f)) { f.forEach((g, i) => checkFig(where + " fig " + (i + 1), g)); return; }
+  if (!f || typeof f !== "object") { bad(where, "figure is not an object"); return; }
   counts.fig++;
+  /* diagrams: every edge names nodes that exist; a circuit's gates read
+     inputs or gates that exist and are of a known type */
+  const ids = new Set((f.items || []).filter((it) => it && it.node != null).map((it) => String(it.node)));
+  (f.items || []).forEach((it, i) => {
+    if (it && it.edge) (Array.isArray(it.edge) ? it.edge : []).forEach((e) => { if (!ids.has(String(e))) bad(where, "figure item " + i + " edge names no node " + e); });
+    if (it && it.circuit) {
+      const c = it.circuit, have = new Set(c.inputs || []);
+      (c.gates || []).forEach((g) => {
+        if (!/^(AND|OR|NOT|NAND|NOR|XOR|XNOR)$/.test(g.type)) bad(where, "circuit gate " + g.id + " has type " + g.type);
+        (g.in || []).forEach((x) => { if (!have.has(x) && !(c.gates || []).some((h) => h.id === x)) bad(where, "circuit gate " + g.id + " reads unknown " + x); });
+        have.add(g.id);
+      });
+    }
+  });
   (f.items || []).forEach((it, i) => {
     const vars = ["x"];
     if (it.fn && !FIG.compile(it.fn, vars)) bad(where, "figure item " + i + " fn does not compile: " + it.fn);
     if (it.shade && it.shade.fn && !FIG.compile(it.shade.fn, vars)) bad(where, "figure shade fn does not compile: " + it.shade.fn);
     if (it.param && (!FIG.compile(it.param.x, ["t"]) || !FIG.compile(it.param.y, ["t"]))) bad(where, "figure param does not compile");
   });
-  try { const svg = FIG.render(f); if (!/<svg/.test(svg)) bad(where, "figure renders no SVG"); } catch (e) { bad(where, "figure throws: " + e.message); }
+  try { const svg = FIG.render(f); if (!/<svg/.test(svg)) bad(where, "figure renders no SVG"); else if (/="[^"]*(?:NaN|undefined)[^"]*"/.test(svg.replace(/aria-label="[^"]*"/g, ""))) bad(where, "figure draws NaN or undefined"); } catch (e) { bad(where, "figure throws: " + e.message); }
 }
 async function checkFill(where, kind, s) {
   counts[kind === "trace" ? "grid" : kind]++;
@@ -93,7 +109,13 @@ for (const key of Object.keys(C)) {
   const pages = Array.isArray(c.notes) ? c.notes : [];
   for (const p of pages) await walkBlocks(key, p && p.blocks ? p.blocks : [p]);
   for (const [i, q] of (c.quiz || []).entries()) if (q.fig) checkFig(key + " quiz " + (i + 1), q.fig);
-  for (const [i, q] of (c.exam || []).entries()) { if (q.fig) checkFig(key + " exam " + (i + 1), q.fig); await walkBlocks(key + " exam " + (i + 1), q.try); }
+  for (const [i, q] of (c.exam || []).entries()) {
+    const wh = key + " exam " + (i + 1);
+    if (q.fig) checkFig(wh, q.fig);
+    if (q.msFig) checkFig(wh + " ms", q.msFig);
+    for (const [j, p] of (q.parts || []).entries()) { if (p.fig) checkFig(wh + " part " + (j + 1), p.fig); if (p.msFig) checkFig(wh + " part " + (j + 1) + " ms", p.msFig); }
+    await walkBlocks(wh, q.try);
+  }
 }
 const E = app.window.KOS_EXAMS;
 if (E && E.deep && (!only || only === "compsci")) {
@@ -102,6 +124,17 @@ if (E && E.deep && (!only || only === "compsci")) {
     if (v.fig) checkFig(wh, v.fig);
     for (const s of v.steps || []) if (s[3]) checkFig(wh, s[3]);
     await walkBlocks(wh + " · try", v.try);
+  }
+  for (const p of Object.keys(E.deep)) for (const ref of Object.keys(E.deep[p].leaves)) (E.deep[p].leaves[ref].practice || []).forEach((r, i) => {
+    const o = (r && r[4]) || {};
+    if (o.fig) checkFig(p + " " + ref + " practice " + (i + 1), o.fig);
+    if (o.msFig) checkFig(p + " " + ref + " practice " + (i + 1) + " ms", o.msFig);
+  });
+}
+if (E && E.papers && !only) {
+  for (const set of Object.keys(E.papers)) for (const paper of E.papers[set] || []) for (const q of paper.questions || []) {
+    if (q.fig) checkFig(paper.id + " Q" + q.n, q.fig);
+    for (const pt of q.parts || []) { if (pt.fig) checkFig(paper.id + " Q" + q.n + pt.label, pt.fig); if (pt.msFig) checkFig(paper.id + " Q" + q.n + pt.label + " ms", pt.msFig); }
   }
 }
 console.log("fill_check: " + Object.entries(counts).map(([k, n]) => n + " " + k).join(", "));

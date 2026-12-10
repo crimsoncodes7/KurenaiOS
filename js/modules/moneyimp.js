@@ -328,7 +328,7 @@
         S.learn = r.payee && r.bank ? { line: r.line, payee: r.payee, cat: r.cat, kind: r.kind } : null;
         draw();
       });
-      var src = { learned: "your rule", table: "merchant table" }[r.catFrom];
+      var src = { learned: "your rule", table: "merchant table", rule: "the rule" }[r.catFrom];
       return el("span", { class: "k-mn-pc" }, [sel, src ? el("span", { class: "k-mn-src", text: src }) : null].filter(Boolean));
     }
     function learnChip(r) {
@@ -339,7 +339,7 @@
           M.learnPayee(S.learn.payee, S.learn.cat);
           var key = M.payeeKey(S.learn.payee), n = 0;
           S.pv.rows.forEach(function (x) {
-            if (x.line !== S.learn.line && M.payeeKey(x.payee) === key && x.kind === S.learn.kind && x.catFrom !== "you") { x.cat = S.learn.cat; x.catFrom = "learned"; n++; }
+            if (x.line !== S.learn.line && M.payeeKey(x.payee) === key && x.kind === S.learn.kind && x.catFrom !== "you" && x.catFrom !== "rule") { x.cat = S.learn.cat; x.catFrom = "learned"; n++; }
           });
           p2.announce("Rule saved: " + r.payee + " goes to " + c.name + (n ? "; " + plural(n, "more row") + " in this file" : ""));
           S.learn = null; draw();
@@ -394,7 +394,7 @@
       S.busy = true;
       var take = S.pv.rows.map(function (r) { return Object.assign({}, r, { duplicate: r.duplicate && !S.take[r.line] }); });
       var rec = S.pv.reconcile, closing = rec && rec.closing ? Object.assign({}, rec.closing, typeof rec.ok === "boolean" ? { ok: rec.ok } : {}) : null;
-      M.csv.import(take, { file: S.file, format: S.parsed.format, closing: closing, replaces: S.replaces, from: S.pv.from, to: S.pv.to }, function (err, out) {
+      M.csv.import(take, { file: S.file, format: S.parsed.format, closing: closing, replaces: S.replaces, from: S.pv.from, to: S.pv.to, bad: S.pv.errors.length }, function (err, out) {
         S.busy = false;
         if (err) { fail(err.message + "."); return; }
         var leftOther = take.filter(function (r) { return !r.duplicate && r.catFrom === "default" && !(r.match && r.match.state === "open"); }).length;
@@ -432,23 +432,15 @@
             s.monthly ? el("span", { class: "k-muted k-mn-small", text: "monthly" }) : null,
             p2.amt(-s.minor, { size: "13" }),
             p2.btn("Make it recurring", "k-btn--sm", function () {
-              var before = M.rules().length;
-              var ed = p2.ruleEditor(null, { name: s.name, kind: "out", cat: s.cat || "bills", minor: s.minor, start: s.date, every: { n: 1, unit: "month" }, sub: s.cat === "subscriptions" });
-              var hd = ed.querySelector(".k-card-head"); if (hd) hd.remove();
-              var rDlg = p2.dialogBox("Make it recurring", "↻", [ed], null, { hook: "money.suggest-rule-dialog", cls: "k-msheet--full" });
-              ed.addEventListener("click", function (ev) {
-                var b = ev.target && ev.target.closest && ev.target.closest("button");
-                if (!b) return;
-                if (b.getAttribute("data-ui") === "money.rule-save") {
-                  if (M.rules().length > before) {
-                    rDlg.close();
-                    S.result.suggest = S.result.suggest.filter(function (x) { return x !== s; });
-                    if (body.isConnected && S.step === 2) draw();
-                  }
-                } else if (b.textContent === "Cancel") {
+              var rDlg, ed = p2.ruleEditor(null, { name: s.name, kind: "out", cat: s.cat || "bills", minor: s.minor, start: s.date, every: { n: 1, unit: "month" }, sub: s.cat === "subscriptions" }, {
+                onCancel: function () { rDlg.close(); },
+                onSaved: function (saved) {
                   rDlg.close();
-                }
-              });
+                  S.result.suggest = S.result.suggest.filter(function (x) { return x !== s; });
+                  linkPaid(saved, s, function () { if (body.isConnected && S.step === 2) draw(); });
+                } });
+              var hd = ed.querySelector(".k-card-head"); if (hd) hd.remove();
+              rDlg = p2.dialogBox("Make it recurring", "↻", [ed], null, { hook: "money.suggest-rule-dialog", cls: "k-msheet--full" });
             }, "money.import-suggest")].filter(Boolean));
         })), "k-mn-suggest", "money.import-suggestions"));
       }
@@ -463,6 +455,24 @@
     if (opts.file) read(opts.file);
     draw();
     return ov;
+  }
+  /* CARBON-2-2: a rule made from a payment just imported is paid by it —
+     the occurrence nearest that day links the stored bank entry (as "Use
+     statement entry" does), so it is never queued as unconfirmed */
+  function linkPaid(rule, s, cb) {
+    var p = P();
+    var ds = M.occurrences(rule, p.addDays(s.date, -3), p.addDays(s.date, 3))
+      .sort(function (a, b) { return Math.abs(p.between(a, s.date)) - Math.abs(p.between(b, s.date)); });
+    if (!ds.length) { cb(); return; }
+    M.bankMatches(rule.id, ds[0], function (err, found) {
+      found = found || [];
+      var t = found.filter(function (x) { return x.date === s.date && x.minor === s.minor; })[0] || (found.length === 1 ? found[0] : null);
+      if (err || !t) { cb(); return; }
+      M.confirmWith(rule.id, ds[0], t.syncId, function (e2) {
+        if (!e2) p.announce(rule.name + " · " + p.shortDate(t.date) + " counted from this statement");
+        cb();
+      });
+    });
   }
   /* Transactions narrowed to one import (and one category) */
   function seeBatch(batch, catId) {
@@ -513,14 +523,14 @@
           if (acts.setAttribute && narrow()) acts.setAttribute("aria-label", "Actions for " + (b.file || "this import"));
           rows.appendChild(el("div", { class: "k-mn-batch", role: "listitem", "data-ui": "money.batch" }, [fileKind(b.format),
             el("div", { class: "k-mn-grow k-mn-fname" }, [el("b", { class: "k-ellipsis", text: b.file || "statement" }),
-              el("span", { class: "k-muted k-mn-small", text: [range, plural(b.n, "row") + (n !== b.n ? " · " + n + " left" : ""), whenS].filter(Boolean).join(" · ") })]), acts]));
+              el("span", { class: "k-muted k-mn-small", text: [range, plural(b.n, "row") + (n !== b.n ? " · " + n + " left" : ""),
+                b.dup ? b.dup + " skipped · already here" : null, b.bad ? b.bad + " could not be read" : null, whenS].filter(Boolean).join(" · ") })]), acts]));
         });
         holder.querySelector(".k-card-meta").textContent = plural(list.length, "file") + " · " + plural(total, "entry", "entries");
       });
     }
     side.appendChild(p.card([p.head("Undo or replace"),
-      el("p", { class: "k-muted k-mn-small", text: "Undo removes every entry of that file. Replace reads a newer file over its days: only its entries inside the new file's days go, once the new ones are in, and Undo on the new one brings them back." }),
-      p.btn("Import a statement", "k-btn--sm", function () { importDialog(); }, "money.imports-new")], "", "money.imports-help"));
+      el("p", { class: "k-muted k-mn-small", text: "Undo removes every entry of that file. Replace reads a newer file over its days: only its entries inside the new file's days go, once the new ones are in, and Undo on the new one brings them back." })], "", "money.imports-help"));
   }
 
   /* the empty Transactions page (39h): no entry anywhere yet */

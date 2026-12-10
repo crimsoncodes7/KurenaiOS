@@ -131,17 +131,32 @@
         U().muted(prev.marks + " → " + gotN)]) : null,
       g ? el("div", { class: "k-xv-grade", "data-ui": "exams.review-grade" }, [U().muted("Estimated grade"), el("b", { text: g.grade + (g.next ? ", " + g.next.need + " to " + g.next.grade : "") }), U().muted("from " + g.from)]) : null].filter(Boolean));
     var lost = lossCols(a, e);
+    var tops = S().topics(a), lostByRef = {}, topLost = null;
+    (e.questions || []).forEach(function (q) {
+      if (q.got == null || q.max == null || q.got >= q.max) return;
+      var l = q.max - q.got, refs = q.refs || [];
+      var t = tops.filter(function (x) { return refs.some(function (r) { return x.leaves.indexOf(r) !== -1 || x.leaves.indexOf((e.subject || a.subject) + ":" + r) !== -1; }); })[0];
+      if (t) {
+        var k = t.ref || t.key;
+        if (!lostByRef[k]) lostByRef[k] = { ref: t.ref || null, title: t.title || null, lost: 0 };
+        lostByRef[k].lost += l;
+      }
+    });
+    Object.keys(lostByRef).forEach(function (k) {
+      if (!topLost || lostByRef[k].lost > topLost.lost) topLost = lostByRef[k];
+    });
     var lostBtn = (max - gotN > 0 && KOS.errorLog && KOS.errorLog.openCapture) ? el("button", {
       type: "button", class: "k-btn k-btn--quiet k-btn--sm", "data-ui": "exams.log-error", text: "+ Log error",
       onclick: function () {
         KOS.errorLog.openCapture({
           subject: a.subject || "general",
           space: "study",
-          topicTitle: e.paper || a.title || "Past paper",
+          topicRef: topLost ? topLost.ref : null,
+          topicTitle: topLost ? topLost.title : (e.paper || a.title || "Past paper"),
           source: "paper",
           title: (e.paper || a.title || "Paper") + " — " + (max - gotN) + " marks lost",
           context: "Scored " + gotN + " / " + max + " on " + (e.paper || "attempt"),
-          deepLink: { view: "exams", arg: { id: a.id, tab: "review" } }
+          deepLink: { view: "exams", arg: { id: a.id, tab: "review", sub: "a:" + e.uid } }
         });
       }
     }) : null;

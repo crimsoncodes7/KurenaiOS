@@ -61,23 +61,23 @@
   /* the player's steps: a step that runs another routine (1C) plays that
      routine's own steps in its place, each ticked in THAT routine's log
      (`rid`), so it keeps its own streak and pay and the outer step follows */
-  function slots(r, day) {
+  function slots(r, day, seen, group) {
+    seen = Object.assign({}, seen || {});
+    seen[r.id] = true;
     var out = [];
     R().stepsFor(r, R().entry(r.id, day)).forEach(function (s0) {
       var full = r.steps.filter(function (x) { return x.id === s0.id; })[0];
       var s = Object.assign({}, full || {}, s0);
       if (s.checkMorning) return;
-      var inner = s.run && s.run !== r.id ? R().get(s.run) : null;
-      if (inner && !inner.archived) {
-        R().stepsFor(inner, R().entry(inner.id, day)).forEach(function (x0) {
-          var xf = inner.steps.filter(function (y) { return y.id === x0.id; })[0];
-          var x = Object.assign({}, xf || {}, x0);
-          if (x.checkMorning || x.run) return;
-          out.push(Object.assign(x, { rid: inner.id, group: inner.name }));
-        });
-        return;
+      if (s.run) {
+        if (seen[s.run]) return;
+        var inner = R().get(s.run);
+        if (inner && !inner.archived) {
+          out = out.concat(slots(inner, day, seen, inner.name));
+          return;
+        }
       }
-      out.push(Object.assign(s, { rid: r.id }));
+      out.push(Object.assign(s, { rid: r.id, group: group || null }));
     });
     return out;
   }
@@ -177,7 +177,7 @@
     var s = current(st);
     var res = R().tick(s.rid, s.id, true, { day: st.day });
     /* a step that keeps an inner routine can pay it and the outer one too */
-    if (res && res.award) st.award = st.award ? { xp: (st.award.xp || 0) + (res.award.xp || 0), gold: (st.award.gold || 0) + (res.award.gold || 0), hp: (st.award.hp || 0) + (res.award.hp || 0) } : res.award;
+    if (res && res.award) st.award = st.award ? Object.assign({ xp: (st.award.xp || 0) + (res.award.xp || 0), gold: (st.award.gold || 0) + (res.award.gold || 0), hp: (st.award.hp || 0) + (res.award.hp || 0) }, (st.award.ms || res.award.ms) ? { ms: Math.max(st.award.ms || 0, res.award.ms || 0) } : {}) : res.award;
     return res;
   }
   function next(st, tick) {

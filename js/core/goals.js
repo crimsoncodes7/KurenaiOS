@@ -1,11 +1,9 @@
 /* Kurenai OS — core/goals.js
-   Goals (roadmap 5.4, phase 3): one engine for goals about every part of
-   the app, not only the Collection.
+   Goals (roadmap 5.4): one engine for goals about every part of the app.
 
    A goal TYPE is registered by the domain that owns its data
    (`KOS.goals.register(def)`), and its `measure` READS that single source
-   (invariant 26d) — the session ledger, the topic bands, Money, Code's
-   evidence, the media vault. Progress is never stored as a second record:
+   (invariant 26d). Progress is never stored as a second record:
    `lastCurrent`/`progress` are a cache for search and the Assistant, and
    every surface asks `compute()`.
 
@@ -28,8 +26,8 @@
    A REPEATING goal ("10 hours a week") is one record with `repeat`
    "week" | "month". The current period is measured live; each period that
    has ENDED is judged once and saved as its outcome
-   (`outcomes["2026-10-12"] = {met, value, target, at}`), so a run of weeks
-   met is read from them. Only the outcomes are stored.
+   (`outcomes["2026-10-12"] = {met, value, target, at}`); only those are
+   stored.
 
    GOVERNOR BOUNDARY (invariant 5b): a goal completing records ONE
    idempotent `completionLedger[id]` receipt, `payout: "activity-only"`,
@@ -805,7 +803,7 @@
     measure: function (g, ctx, cb) {
       var rows = (store.state.pacing && store.state.pacing.entries) || [];
       cb({ current: rows.filter(function (r) {
-        if (!r.done || !r.doneAt) return false;
+        if (!r.done || !r.doneAt || r.hidden) return false;   /* PR-45 */
         var d = iso(new Date(r.doneAt));
         return d >= ctx.from && d <= ctx.to;
       }).length, unit: "rows" });
@@ -1008,6 +1006,9 @@
       var days = {};
       ledger(ctx, function (e) { return e.type === "focus" && e.subject === "mind" && e.metrics && e.metrics.objective === "Mind · Daily 15"; })
         .forEach(function (e) { days[e.date] = 1; });
+      /* GO-34: synced finished days; Focus entries cover older ones */
+      var dd = (store.state.mind && store.state.mind.daily15) || {};
+      Object.keys(dd).forEach(function (k) { if (k >= ctx.from && k <= ctx.to) days[k] = 1; });
       var d = store.state.ui && store.state.ui.mind && store.state.ui.mind.daily;
       if (d && d.doneAt && d.day && d.day >= ctx.from && d.day <= ctx.to) days[d.day] = 1;
       cb({ current: Object.keys(days).length, unit: "days" });
@@ -1052,7 +1053,13 @@
       var hm = function (m) { return Math.floor(m / 60) + " h" + (m % 60 ? " " + (m % 60) + " m" : ""); };
       return hm(mins) + " of " + hm(t);
     }
-    if (/^[£$€¥]$|^[A-Z]{3}$/.test(unit)) return unit + fmt(r._current) + " of " + unit + fmt(r._target);
+    /* GO-35: a money figure is Money's own text, and none at all while Hide amounts is on */
+    var M = KOS.money;
+    if (M && /^[£$€¥]$|^[A-Z]{3}$/.test(unit)) {
+      if (M.isHidden()) return "Amounts hidden";
+      var mf = function (v) { return v == null ? "–" : M.format(Math.round(v * 100), { currency: unit }); };
+      return mf(r._current) + " of " + mf(r._target);
+    }
     return fmt(r._current) + " of " + fmt(r._target) + (unit ? " " + unit : "");
   }
   function notices(rows, today) {

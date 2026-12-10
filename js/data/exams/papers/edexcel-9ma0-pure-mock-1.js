@@ -136,7 +136,8 @@
       /* 7 · radians: sector and small angles (A2) — 6 */
       { n: 7, title: "Radians, sectors and small angles",
         stem: "The sector $OAB$ of a circle has centre $O$, radius $r$ cm and angle $AOB = \\theta$ radians.\n\nThe perimeter of the sector is 20 cm and its area is 16 cm².",
-        parts: [
+        fig: {"w": 240, "h": 170, "items": [{"poly": [[60, 140], [180.0, 140.0], [180.0, 137.9], [179.9, 135.8], [179.8, 133.7], [179.7, 131.6], [179.5, 129.5], [179.3, 127.5], [179.1, 125.4], [178.8, 123.3], [178.5, 121.2], [178.2, 119.2], [177.8, 117.1], [177.4, 115.1], [176.9, 113.0], [176.4, 111.0], [175.9, 108.9], [175.4, 106.9], [174.8, 104.9], [174.1, 102.9], [173.5, 100.9], [172.8, 99.0], [172.0, 97.0], [171.3, 95.0], [170.5, 93.1], [169.6, 91.2], [168.8, 89.3], [167.9, 87.4], [166.9, 85.5], [166.0, 83.7], [165.0, 81.8], [163.9, 80.0], [162.9, 78.2], [161.8, 76.4], [160.6, 74.6], [159.5, 72.9], [158.3, 71.2], [157.1, 69.5], [155.8, 67.8], [154.6, 66.1], [153.3, 64.5], [151.9, 62.9]], "fill": "accent", "alpha": 0.18, "c": "accent", "w": 2}, {"arc": [60, 140, 32, 0, 40], "label": "θ", "c": "accent3"}, {"text": [48, 148], "t": "O", "size": 12.5, "c": "text", "b": true}, {"text": [194, 140], "t": "B", "size": 12.5, "c": "text", "b": true}, {"text": [161.9, 54.9], "t": "A", "size": 12.5, "c": "text", "b": true}, {"text": [120, 154], "t": "r cm", "size": 11.5, "c": "text2"}], "cap": "Sector $OAB$ (not to scale)."},
+      parts: [
           { label: "(a)", command: "Show that", ref: "5.1", marks: 2,
             q: "Show that $r^2 - 10r + 16 = 0$",
             ms: ["M1: writes $2r + r\\theta = 20$ and $\\frac{1}{2}r^2\\theta = 16$ and eliminates $\\theta$, e.g. $\\frac{1}{2}r(20 - 2r) = 16$",
@@ -289,7 +290,8 @@
             guide: "The final A1 needs the constant of integration." },
           { label: "(b)", command: "Find", ref: "8.3", marks: 5,
             q: "The finite region $R$ is bounded by the curve with equation $y = 4x - x^2$ and the line with equation $y = x$.\n\nUse algebraic integration to find the exact area of $R$.",
-            ms: ["B1: the curve and the line meet where $x = 0$ and $x = 3$",
+            fig: {"x": [-1, 5], "y": [-1, 5], "axes": {}, "items": [{"shade": {"fn": "x", "fn2": "4*x-x^2", "from": 0, "to": 3}, "c": "accent", "alpha": 0.2}, {"fn": "4*x-x^2", "from": -0.5, "to": 4.4, "label": "y = 4x − x²", "at": 3.55, "pos": "e"}, {"fn": "x", "from": -0.5, "to": 4.8, "c": "accent3", "label": "y = x", "at": 4.5, "pos": "se"}, {"text": [1.5, 2.2], "t": "R", "size": 14, "i": true}], "cap": "The finite region $R$."},
+      ms: ["B1: the curve and the line meet where $x = 0$ and $x = 3$",
               "M1: integrates the curve or the difference: $\\int (4x - x^2)\\,dx = 2x^2 - \\frac{1}{3}x^3$ or $\\int (3x - x^2)\\,dx = \\frac{3}{2}x^2 - \\frac{1}{3}x^3$",
               "M1: a correct strategy for the area: curve minus line, or the area under the curve (9) minus the triangle ($\\frac{9}{2}$)",
               "dM1: applies their limits 0 and 3 to their integral",

@@ -67,7 +67,7 @@
         variations: (x.variations || []).map(function (v) {
           /* a step may carry its figure as a fourth element (5.19, 43a) */
           var steps = (v.steps || []).map(function (s) { return { text: s[0], marks: s[1] || "", why: s[2] || "", value: marksOf(s[1]), fig: s[3] || null }; });
-          return { v: v.v, t: v.t, m: v.m, q: v.q, ctx: v.ctx || null, code: v.code || null, fig: v.fig || null, try: v.try || null, steps: steps, trap: v.trap || null, line: v.line || null,
+          return { v: v.v, t: v.t, m: v.m, q: v.q, ctx: v.ctx || null, code: v.code || null, fig: v.fig, try: v.try || null, steps: steps, trap: v.trap || null, line: v.line || null,
             methods: (v.methods || []).map(function (m) { return { name: m.name, rec: !!m.rec, when: m.when || "", slip: m.slip || null, lines: (m.lines || []).map(function (l) { return { text: l[0], marks: l[1] || "" }; }) }; }),
             levels: v.levels || null };
         })
@@ -83,14 +83,14 @@
         archetypes: (L.archetypes || []).map(function (x) { return norm(x, ref); }),
         practice: (L.practice || []).map(function (r, i) {
           var o = r[4] || {};
-          return { id: pid + ":" + ref + ":" + i, i: i, d: r[0], marks: r[1], q: r[2], ms: r[3] || [], code: o.code || null, ctx: o.ctx || null, arch: o.arch || null, key: key, ref: ref };
+          return { id: pid + ":" + ref + ":" + i, i: i, d: r[0], marks: r[1], q: r[2], ms: r[3] || [], code: o.code || null, ctx: o.ctx || null, fig: o.fig, msFig: o.msFig, arch: o.arch || null, key: key, ref: ref };
         }) };
       d.leaves.push(leaf);
       d.byLeaf[ref] = leaf;
     });
     if (raw.extended) { d.extended = norm(raw.extended, null); d.extended.practice = (raw.extended.practice || []).map(function (r, i) {
       var o = r[4] || {};
-      return { id: pid + ":extended:" + i, i: i, d: r[0], marks: r[1], q: r[2], ms: r[3] || [], ctx: o.ctx || null, refs: o.refs || [], arch: d.extended.id };
+      return { id: pid + ":extended:" + i, i: i, d: r[0], marks: r[1], q: r[2], ms: r[3] || [], ctx: o.ctx || null, fig: o.fig, msFig: o.msFig, refs: o.refs || [], arch: d.extended.id };
     }); }
     CACHE[pid] = { raw: raw, n: Object.keys(raw.leaves || {}).length, d: d };
     return d;
@@ -237,8 +237,8 @@
   /* ---------------- the bank: original questions as paper items ---------------- */
   function itemOf(d, p, leaf) {
     var arch = p.arch && d.byArch[p.arch] ? d.byArch[p.arch] : leaf && leaf.archetypes[0];
-    return { id: p.id, key: p.key || (leaf ? leaf.key : null), ref: p.ref || (leaf ? leaf.ref : ""), title: leaf ? leaf.title : "Extended answer", ctx: p.ctx, code: p.code,
-      parts: [{ q: p.q, marks: p.marks, ms: p.ms, code: p.code }], marks: p.marks, d: p.d, arch: arch ? arch.id : null,
+    return { id: p.id, key: p.key || (leaf ? leaf.key : null), ref: p.ref || (leaf ? leaf.ref : ""), title: leaf ? leaf.title : "Extended answer", ctx: p.ctx, code: p.code, fig: p.fig,
+      parts: [{ q: p.q, marks: p.marks, ms: p.ms, code: p.code, msFig: p.msFig }], marks: p.marks, d: p.d, arch: arch ? arch.id : null,
       src: null, origin: "KurenaiOS · " + (arch ? arch.title : "original") };
   }
   function bank(pid, keys) {
@@ -285,13 +285,13 @@
       l.archetypes.forEach(function (x) {
         x.variations.forEach(function (v) {
           var first = v.steps.filter(function (s) { return s.value > 0; })[0] || v.steps[0];
-          pool.push({ kind: "recog", arch: x.id, ref: l.ref, title: l.title, q: v.q, code: v.code, ctx: v.ctx,
+          pool.push({ kind: "recog", arch: x.id, ref: l.ref, title: l.title, q: v.q, code: v.code, ctx: v.ctx, fig: v.fig,
             a: "**" + x.title + "** · Variation " + v.v + ", " + v.t + (first ? ". First move: " + first.text : "") });
         });
       });
       l.practice.forEach(function (p) {
         var x = p.arch && d.byArch[p.arch] ? d.byArch[p.arch] : l.archetypes[0];
-        if (x) pool.push({ kind: "recog", arch: x.id, ref: l.ref, title: l.title, q: p.q, code: p.code, ctx: p.ctx, a: "**" + x.title + "** · " + (p.ms[0] ? "first mark: " + p.ms[0] : "") });
+        if (x) pool.push({ kind: "recog", arch: x.id, ref: l.ref, title: l.title, q: p.q, code: p.code, ctx: p.ctx, fig: p.fig, a: "**" + x.title + "** · " + (p.ms[0] ? "first mark: " + p.ms[0] : "") });
       });
     }); });
     /* spread across archetypes: at most two stems a shape */

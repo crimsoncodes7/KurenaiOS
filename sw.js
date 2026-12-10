@@ -2,11 +2,13 @@
    The versioned service worker. Strategy, per resource class:
 
    - APP SHELL (same-origin statics: js/css/icons/manifest): precached at
-     install, then STALE-WHILE-REVALIDATE — every hit serves from cache and
-     refreshes in the background, so a deployed change reaches the cache on
-     the next load and no stale shell can wedge permanently even without a
-     version bump. The precache list is DERIVED from index.html's own script
-     and stylesheet tags at install time, so it can never drift from the app.
+     install, then CACHE-FIRST from this worker's own version cache and never
+     refreshed behind the page (AP-23: a background refresh wrote the next
+     deploy's scripts under the old shell). A deploy bumps VERSION and
+     arrives whole through the waiting worker; a file not precached is
+     fetched once and kept; local development hosts stay network-first.
+     The precache list is DERIVED from index.html's own script and
+     stylesheet tags at install time, so it can never drift from the app.
    - NAVIGATIONS: the index.html of THIS worker's version, from the same
      cache as its scripts and styles — a page is always one version. It
      used to be network-first, which paired a freshly deployed index.html
@@ -41,7 +43,7 @@
 /* eslint-env serviceworker */
 "use strict";
 
-var VERSION = "kos-qol-9";
+var VERSION = "kos-qol-12";
 var STATIC_CACHE = "kos-static-" + VERSION;
 var RUNTIME_CACHE = "kos-runtime-" + VERSION;
 var SQLITE_CACHE = "kos-sqlite-1.14.2";
@@ -277,5 +279,15 @@ self.addEventListener("fetch", function (e) {
     return;
   }
 
-  staleWhileRevalidate(e, STATIC_CACHE);
+  e.respondWith((async function () {
+    var cache = await caches.open(STATIC_CACHE), hit = DEV_HOST ? null : await cache.match(req);
+    if (hit) return hit;
+    try {
+      var res = await fetch(req);
+      if (res && res.ok) cache.put(req, res.clone());
+      return res;
+    } catch (err) {
+      return (await cache.match(req)) || new Response("", { status: 504, statusText: "offline" });
+    }
+  })());
 });

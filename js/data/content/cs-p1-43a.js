@@ -177,7 +177,7 @@ C["compsci:4.3.2.1"] = {
 
     { page: "Recursive traversals in C#" },
     { code: { lang: "csharp", src: "string[] data = { \"C\", \"I\", \"E\", \"H\", \"B\", \"Y\", \"Q\" };\nint[] left  = { 1, 2, -1, -1, 5, -1, -1 };\nint[] right = { 4, 3, -1, -1, 6, -1, -1 };\n\nstring Pre(int n)  => n == -1 ? \"\" : data[n] + Pre(left[n]) + Pre(right[n]);\nstring In(int n)   => n == -1 ? \"\" : In(left[n]) + data[n] + In(right[n]);\nstring Post(int n) => n == -1 ? \"\" : Post(left[n]) + Post(right[n]) + data[n];\n\nConsole.WriteLine(Pre(0) + \" \" + In(0) + \" \" + Post(0));   // CIEHBYQ EIHCYBQ EHIYQBC", cap: "The only difference between the three is WHERE the node's own value is added. Checked by running." } },
-    { worked: { tag: "variation", title: "Copy, sort, delete", q: "A BST holds 50, 30, 70, 20, 40, 60, 80 (inserted in that order). Give the pre-order, in-order and post-order outputs and say what each is used for here.",
+    { worked: { tag: "variation", title: "Copy, sort, delete", fig: {"items":[{"tree":["50",["30",["20"],["40"]],["70",["60"],["80"]]],"at":[10,8],"r":19,"dx":56,"dy":58}],"cap":"The binary search tree."}, q: "A BST holds 50, 30, 70, 20, 40, 60, 80 (inserted in that order). Give the pre-order, in-order and post-order outputs and say what each is used for here.",
       steps: [
         { m: "Pre-order: 50, 30, 20, 40, 70, 60, 80 — inserting in this order into a new empty BST rebuilds exactly the same shape: a COPY.", mk: "1" },
         { m: "In-order: 20, 30, 40, 50, 60, 70, 80 — ascending: a BST's in-order is always sorted.", mk: "1" },
@@ -212,7 +212,7 @@ C["compsci:4.3.2.1"] = {
       ["", "−1", "", "", "", "4", "U"], ["", "0", "4", "", "", "−1", ""], ["", "−1", "", "", "", "−1", "M"], ["True", "", "", "", "", "", ""]
     ] } },
     { worked: { tag: "exam", title: "Reverse the output", src: "A-level June 2024 · P1 Q06.5 · 1 mark",
-      q: "Describe the changes that need to be made to the algorithm above so that the order that the data values are output in is reversed. You should only describe changes to existing lines; you must not add lines.",
+      q: "A binary tree is stored in three arrays:\n\n| Index | 0 | 1 | 2 | 3 | 4 |\n|---|---|---|---|---|---|\n| `Data` | U | K | Y | H | M |\n| `Dir1` | 1 | 2 | −1 | −1 | −1 |\n| `Dir2` | 4 | 3 | −1 | −1 | −1 |\n\n```pseudo\nDone ← False\nPos ← −1\nCurrent ← 0\nWHILE Done = False\n  WHILE Current ≠ −1\n    Pos ← Pos + 1\n    Temp[Pos] ← Current\n    Current ← Dir1[Current]\n  ENDWHILE\n  IF Pos = −1 THEN\n    Done ← True\n  ELSE\n    OUTPUT Data[Temp[Pos]]\n    Current ← Dir2[Temp[Pos]]\n    Pos ← Pos − 1\n  ENDIF\nENDWHILE\n```\n\nDescribe the changes that need to be made to the algorithm above so that the order that the data values are output in is reversed. You should only describe changes to existing lines; you must not add lines.",
       steps: [{ m: "Change `Current ← Dir1[Current]` to `Current ← Dir2[Current]` AND change `Current ← Dir2[Temp[Pos]]` to `Current ← Dir1[Temp[Pos]]` // swap `Dir1` and `Dir2`;", mk: "1", n: "Right subtree, node, left subtree = descending: M U H K Y. Both lines must change for the mark." }],
       result: "Swap Dir1 and Dir2" } },
 

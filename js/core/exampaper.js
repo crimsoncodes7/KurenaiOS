@@ -86,8 +86,8 @@
   function number(picked) {
     var LET = "abcdefghij";
     return picked.map(function (it, i) {
-      return { n: i + 1, id: it.id, key: it.key, ref: it.ref, title: it.title, ctx: it.ctx, src: it.src, origin: it.origin || null, marks: it.marks,
-        parts: it.parts.map(function (p, j) { return { label: it.parts.length > 1 ? "(" + LET.charAt(j) + ")" : "", q: p.q, code: p.code || null, marks: p.marks, ms: p.ms, chips: chips(p) }; }) };
+      return { n: i + 1, id: it.id, key: it.key, ref: it.ref, title: it.title, ctx: it.ctx, fig: it.fig, src: it.src, origin: it.origin || null, marks: it.marks,
+        parts: it.parts.map(function (p, j) { return { label: it.parts.length > 1 ? "(" + LET.charAt(j) + ")" : "", q: p.q, code: p.code || null, fig: p.fig, msFig: p.msFig, marks: p.marks, ms: p.ms, chips: chips(p) }; }) };
     });
   }
   /* the shapes "due by pattern": in at least half the sittings, absent
@@ -123,7 +123,8 @@
     var qs = src.questions.map(function (q) {
       var parts = q.parts.map(function (p) {
         var part = { label: p.label || "", q: p.q, code: p.code || null, marks: p.marks, ms: p.ms || [], command: p.command || "", ref: p.ref || "",
-          table: p.table || null, fill: p.fill || null, levels: p.levels || null, indicative: p.indicative || null, guide: p.guide || "", dependsOn: p.dependsOn || null };
+          table: p.table || null, fill: p.fill || null, levels: p.levels || null, indicative: p.indicative || null, guide: p.guide || "", dependsOn: p.dependsOn || null,
+          fig: p.fig, msFig: p.msFig };
         /* a levels-of-response part is marked by level: one chip a mark */
         part.chips = p.levels ? Array.from({ length: p.marks }, function (x, k) { return { id: "m" + k, label: String(k + 1), value: 1, line: null }; }) : chips(part);
         return part;
@@ -131,7 +132,7 @@
       var m = parts.reduce(function (t, p) { return t + p.marks; }, 0);
       total += m;
       var first = (q.parts.filter(function (p) { return p.ref; })[0] || {}).ref;
-      return { n: q.n, title: q.title || "", ctx: q.stem || "", key: first ? sid + ":" + first : null, refs: q.parts.map(function (p) { return p.ref ? sid + ":" + p.ref : null; }).filter(Boolean),
+      return { n: q.n, title: q.title || "", ctx: q.stem || "", fig: q.fig, key: first ? sid + ":" + first : null, refs: q.parts.map(function (p) { return p.ref ? sid + ":" + p.ref : null; }).filter(Boolean),
         marks: m, parts: parts, origin: "Written by KurenaiOS for this paper" };
     });
     return { aid: a.id, seed: String(n), kind: "authored", title: src.title, for: a.title, subject: a.subject, board: src.board || bp.board, blueprint: bp,

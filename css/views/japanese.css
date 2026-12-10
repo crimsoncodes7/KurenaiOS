@@ -164,6 +164,7 @@ button.k-ja-stone { cursor: pointer; border-radius: var(--r-10); }
 /* ================= page frames ================= */
 .k-ja-twocol { display: grid; grid-template-columns: minmax(0, 1fr) var(--cx-skside-w, var(--ja-insp-w)); gap: var(--sp-16); align-items: stretch; }
 .k-ja-col, .k-ja-side { display: flex; flex-direction: column; gap: var(--sp-16); min-inline-size: 0; }
+.k-ja-side { align-self: start; }
 .k-ja-side > .k-card:first-child, .k-ja-col > .k-card:first-child { flex: 1; }
 .k-ja-dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--sp-6) var(--sp-14); margin: 0; font-size: var(--fs-13); }
 .k-ja-dl > div { display: contents; }
@@ -205,6 +206,10 @@ button.k-ja-stone { cursor: pointer; border-radius: var(--r-10); }
 .k-ja-leech-main { display: flex; align-items: center; gap: var(--sp-10); }
 .k-ja-leech-main > .k-day-txt { flex: 1 1 0; min-inline-size: 0; }
 .k-ja-leech-acts { display: flex; flex-wrap: wrap; gap: var(--sp-8); }
+.k-ja-rework .k-ja-leech-row { flex-direction: row; flex-wrap: wrap; align-items: center; gap: var(--sp-6) var(--sp-10); }
+.k-ja-rework .k-ja-leech-main { flex: 1 1 10rem; min-inline-size: 0; gap: var(--sp-8); }
+.k-ja-rework .k-ja-leech-acts { gap: var(--sp-6); margin-inline-start: auto; }
+.k-ja-rework-more { align-self: flex-start; font-size: var(--fs-12-5); }
 .k-ja-lapses { margin-inline-start: auto; font: var(--fs-11-5) var(--font-mono); color: var(--amber); }
 
 /* ================= reviews (28f) ================= */
@@ -471,5 +476,6 @@ button.k-ja-stone { cursor: pointer; border-radius: var(--r-10); }
    touch it takes the dense size as a circle (invariant 69), not a 21×44 oval */
 @media (pointer: coarse) {
 .k-ja-cp { inline-size: var(--hit-dense); block-size: var(--hit-dense); min-block-size: var(--hit-dense); }
+.k-ja-rework .k-ja-leech-acts .k-btn, .k-ja-rework-more { min-block-size: var(--hit-coarse); }
 }
 }

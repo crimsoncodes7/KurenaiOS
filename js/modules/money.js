@@ -125,7 +125,7 @@
       redraw();
     }, "money.privacy", { "aria-pressed": hide ? "true" : "false" });
     var tabs = U.tabs(VIEWS.map(function (v) {
-      return { label: v[1], active: v[0] === view, onSelect: function () { if (v[0] !== view) go(v[0]); } };
+      return { label: v[1], active: v[0] === view || (view === "imports" && v[0] === "transactions"), onSelect: function () { if (v[0] !== view) go(v[0]); } };
     }), { variant: "workspace", label: "Money views", className: "k-seg--quiet k-mn-views", edge: true });
     tabs.setAttribute("data-phone-tabs", "");
     var viewLabel = (VIEWS.filter(function (v) { return v[0] === view; })[0] || [0, "Money"])[1];
@@ -168,7 +168,7 @@
     RENDER[view](page);
     /* MG-90: the double-import repair, where an account with no import
        record can find it (Transactions › Imports shows its own) */
-    if (KOS.moneyRepair && (view === "overview" || (view === "transactions" && !(visit.tx.mode === "imports" && M.imports && M.imports().length)))) KOS.moneyRepair.banner(page);
+    if (KOS.moneyRepair && (view === "overview" || view === "transactions")) KOS.moneyRepair.banner(page);
     /* the phone's round add button (27q): the header's Add entry, above the tab bar */
     if (view === "overview" || view === "transactions" || view === "recurring") {
       page.appendChild(el("button", { type: "button", class: "k-mn-fab", "data-ui": "money.fab", "aria-label": "Add entry", text: "＋",
@@ -176,31 +176,45 @@
     }
   };
 
+  /* MG-50: Transactions' Entries / Imports switch; Imports is its own page, #/money/imports */
+  function txModes(on) {
+    return seg([["entries", "Entries"], ["imports", "Imports"]], on, function (m) {
+      if (m === on) return;
+      visit.tx.mode = "entries";
+      go(m === "imports" ? "imports" : "transactions");
+    }, "Entries or imports", "k-mn-modes");
+  }
+
   /* ================= 27b · Overview ================= */
   function overview(page) {
     var now = today(), key = M.periodKey(now);
     M.summary(key, function (err, s) {
       if (err || !s) { failed(page); return; }
       var ins = M.insights(s, now);
-      var empty = !s.count && !M.rules().length && !M.pots().length;
-      if (empty) { page.appendChild(firstVisit()); return; }
-      page.appendChild(hero(s, ins, now));
-      if (ins.late.length) page.appendChild(lateCard(ins.late[0]));
-      var nudge = s.count ? budgetNudge() : null;
-      if (nudge) page.appendChild(nudge);
-      var grid = el("div", { class: "k-mn-cols", "data-ui": "money.overview" });
-      var mainStack = el("div", { class: "k-mn-stack" }, [categoriesCard(s, ins)]);
-      grid.appendChild(mainStack);
-      var side = el("div", { class: "k-mn-side" });
-      side.appendChild(nextCard(now));
-      var sc = subsCard();
-      if (sc) side.appendChild(sc);
-      side.appendChild(el("div", { class: "k-mn-slot", "data-ui": "money.pots-slot" }));
-      grid.appendChild(side);
-      page.appendChild(grid);
-      potsSummary(side.lastChild);
-      /* 39e: Balance, Runway, By merchant and By week, each with its evidence */
-      if (KOS.moneyImp) KOS.moneyImp.overviewCards(mainStack, side, s, now);
+      if (s.count || M.rules().length || M.pots().length) { draw(null); return; }
+      /* MG-91: first run is an account with no entry at all, not a month without one */
+      M.list({ limit: 1 }, function (e2, rows) {
+        if (!e2 && rows && rows.length) draw(rows[0]); else page.appendChild(firstVisit());
+      });
+      function draw(last) {
+        page.appendChild(hero(s, ins, now, last));
+        if (ins.late.length) page.appendChild(lateCard(ins.late[0]));
+        var nudge = s.count ? budgetNudge() : null;
+        if (nudge) page.appendChild(nudge);
+        var grid = el("div", { class: "k-mn-cols", "data-ui": "money.overview" });
+        var mainStack = el("div", { class: "k-mn-stack" }, [categoriesCard(s, ins)]);
+        grid.appendChild(mainStack);
+        var side = el("div", { class: "k-mn-side" });
+        side.appendChild(nextCard(now));
+        var sc = subsCard();
+        if (sc) side.appendChild(sc);
+        side.appendChild(el("div", { class: "k-mn-slot", "data-ui": "money.pots-slot" }));
+        grid.appendChild(side);
+        page.appendChild(grid);
+        potsSummary(side.lastChild);
+        /* 39e: Balance, Runway, By merchant and By week, each with its evidence */
+        if (KOS.moneyImp) KOS.moneyImp.overviewCards(mainStack, side, s, now);
+      }
     });
   }
   function failed(page) {
@@ -262,9 +276,10 @@
       btn("Set a budget", "", function () { go("budgets"); }, "money.nudge-budget")])], "", "money.budget-nudge");
   }
   /* the month's hero: what is left, safe today, and how the days went */
-  function hero(s, ins, now) {
+  function hero(s, ins, now, last) {
     var key = s.key;
     var chips = el("div", { class: "k-mn-chips" });
+    if (last) chips.appendChild(chip("Nothing yet this month · last entry " + shortDate(last.date), "muted"));
     var nextPay = ins.expectedList.filter(function (o) { return o.date >= now; })[0];
     if (ins.late.length) chips.appendChild(chip("◷ Late · " + ins.late[0].name + ", " + ins.late[0].daysLate + (ins.late[0].daysLate === 1 ? " day" : " days"), "amber"));
     else if (nextPay) chips.appendChild(chip("◷ Pay due " + dayLabel(nextPay.date) + " · in " + between(now, nextPay.date) + (between(now, nextPay.date) === 1 ? " day" : " days"), "amber"));
@@ -274,12 +289,17 @@
     var nospend = noSpendDays(s, now);
     if (nospend) chips.appendChild(chip("● " + nospend + (nospend === 1 ? " no-spend day" : " no-spend days"), "teal"));
     var main = el("div", { class: "k-mn-hero-main" }, [
-      kicker("Left to spend · " + monthName(key)),
-      el("div", { class: "k-mn-hero-fig" }, [
+      kicker((ins.left == null ? "Spent · " : "Left to spend · ") + monthName(key)),
+      /* MG-63: with no income or income rule there is nothing to be left, so the hero is what was spent */
+      ins.left == null ? el("div", { class: "k-mn-hero-fig" }, [
+        el("button", { type: "button", class: "k-mn-figlink", "data-ui": "money.spent", "aria-label": "Spent, open Budgets", onclick: function () { go("budgets"); } },
+          [amt(ins.outgoings, { size: "60" })]),
+        el("span", { class: "k-mn-hero-of" }, ["Add an income or a rule to see what is left · ",
+          el("button", { type: "button", class: "k-link", "data-ui": "money.add-income", text: "Add income", onclick: function () { entryEditor(null, { kind: "in" }); } })])])
+      : el("div", { class: "k-mn-hero-fig" }, [
         el("button", { type: "button", class: "k-mn-figlink", "data-ui": "money.left", "aria-label": "Left to spend, open Budgets", onclick: function () { go("budgets"); } },
-          [amt(ins.left == null ? 0 : ins.left, { size: "60" })]),
-        ins.planned ? el("span", { class: "k-mn-hero-of" }, ["of ", amt(ins.planned, { size: "14", w: "500" }), " coming in this month"]) : null
-      ].filter(Boolean)),
+          [amt(ins.left, { size: "60" })]),
+        el("span", { class: "k-mn-hero-of" }, ["of ", amt(ins.planned, { size: "14", w: "500" }), " coming in this month"])]),
       chips.childNodes.length ? chips : null,
       dayChart(s, now),
       el("ul", { class: "k-legend k-mn-legend" }, [
@@ -558,20 +578,19 @@
     var srcSel = imps.length ? select(srcOpts, f.source,
       { "data-ui": "money.tx-source", "aria-label": "Source", class: "k-input k-pill-select k-mn-srcsel" }) : null;
     if (srcSel) srcSel.addEventListener("change", function () { f.source = srcSel.value; if (f.source) f.range = "all"; redraw(); });
-    var modes = imps.length ? seg([["entries", "Entries"], ["imports", "Imports"]], f.mode || "entries", function (m) { f.mode = m; redraw(); }, "Entries or imports", "k-mn-modes") : null;
+    var modes = imps.length ? txModes("entries") : null;
     var debounced = U.debounce(function () { f.search = search.value; redrawList(); }, 400);
     search.addEventListener("input", debounced);
     catSel.addEventListener("change", function () { f.cat = catSel.value; redrawList(); });
     rangeSel.addEventListener("change", function () { var wasDay = f.range && f.range.indexOf("day:") === 0; f.range = rangeSel.value; if (wasDay) redraw(); else redrawList(); });
-    var importing = f.mode === "imports" && imps.length;
-    page.appendChild(el("div", { class: "k-mn-toolbar", "data-ui": "money.tx-toolbar" }, (importing ? [] : [search, catSel, rangeSel, srcSel, kinds]).concat([
+    page.appendChild(el("div", { class: "k-mn-toolbar", "data-ui": "money.tx-toolbar" }, [search, catSel, rangeSel, srcSel, kinds].concat([
       el("span", { class: "k-mn-spacer" }), modes,
       btn("Import…", "k-btn--sm", function () { importDialog(); }, "money.import"),
       btn("Export CSV", "k-btn--sm", function () { exportDialog(); }, "money.export")]).filter(Boolean)));
     var listHost = el("div", { class: "k-mn-txlist-host" });
     var side = el("div", { class: "k-mn-side" });
     page.appendChild(el("div", { class: "k-mn-cols k-mn-cols--sm" }, [listHost, side]));
-    function redrawList() { listHost.textContent = ""; side.textContent = ""; if (importing) KOS.moneyImp.importsView(listHost, side); else drawList(listHost, side); }
+    function redrawList() { listHost.textContent = ""; side.textContent = ""; drawList(listHost, side); }
     redrawList();
   }
   function drawList(host, side) {
@@ -658,6 +677,7 @@
     function txRow(t) {
       var c = cat(t.cat), split = t.splits && t.splits.length > 1;
       var box = el("input", { type: "checkbox", class: "k-box", "data-ui": "money.tx-tick", "aria-label": "Select " + (t.payee || "entry") });
+      var tickWrap = el("label", { class: "k-mn-tickwrap" }, [box]);
       box.checked = !!visit.ticked[t.syncId];
       box.addEventListener("change", function () {
         if (box.checked) visit.ticked[t.syncId] = t; else delete visit.ticked[t.syncId];
@@ -669,7 +689,7 @@
       var potName = t.pot && M.pot(t.pot) ? M.pot(t.pot).name : "a pot";
       var row = el("div", { class: "k-mn-txrow", "data-ui": "money.tx-row", role: "listitem", tabindex: "0", "data-id": t.syncId,
         "aria-label": (t.payee || (t.kind === "transfer" ? "Transfer" : "Entry")) + ", " + (M.isHidden() ? "" : money(signed, { sign: true }) + ", ") + dayLabel(t.date) }, [
-        box,
+        tickWrap,
         el("span", { class: "k-mn-txcat" }, [dot(split ? "muted" : t.kind === "transfer" ? "jade" : c.tone),
           el("span", { class: "k-ellipsis", text: split ? "Split · " + t.splits.length : t.kind === "transfer" ? "Transfer" : collName(t) || c.name })]),
         el("div", { class: "k-mn-txmain" }, [
@@ -694,7 +714,7 @@
         if (KOS.moneyImp && KOS.moneyImp.narrow()) { KOS.moneyImp.openEntry(t); return; }
         drawSide();
       }
-      row.addEventListener("click", function (e) { if (e.target === box) return; open(); });
+      row.addEventListener("click", function (e) { if (tickWrap.contains(e.target)) return; open(); });
       row.addEventListener("keydown", function (e) {
         var rows = Array.prototype.slice.call(list.querySelectorAll(".k-mn-txrow")), i = rows.indexOf(row);
         if (e.key === "ArrowDown" && rows[i + 1]) { e.preventDefault(); rows[i + 1].focus(); }
@@ -715,12 +735,22 @@
       var total = ids.reduce(function (n, id) { var t = visit.ticked[id]; return n + (t.kind === "in" || t.kind === "refund" ? t.minor : -t.minor); }, 0);
       bulk.appendChild(el("span", { class: "k-mn-strong", text: ids.length + " selected" }));
       bulk.appendChild(amt(total, { size: "12-5", tone: "muted" }));
-      var catBtn = U.menu({ label: "Set category", className: "k-btn--sm", items: M.categories({ kind: "out" }).map(function (c) {
-        return { label: c.name, onSelect: function () { bulkSet({ cat: c.id }, "Moved " + ids.length + " entries to " + c.name); } };
-      }) });
+      /* MG-54: a category fits only its own kind (Out and refunds spend, In is
+         income); a mixed selection is offered both, and each row takes only
+         the kind that fits it */
+      var kinds = {};
+      ids.forEach(function (id) { var k = visit.ticked[id].kind; kinds[k === "in" ? "in" : k === "transfer" ? "transfer" : "out"] = true; });
+      var catItems = [];
+      ["out", "in"].filter(function (k) { return kinds[k]; }).forEach(function (k, i, ks) {
+        if (ks.length > 1) catItems.push({ heading: k === "in" ? "For money in" : "For spending" });
+        M.categories({ kind: k }).forEach(function (c) {
+          catItems.push({ label: c.name, onSelect: function () { bulkSet({ cat: c.id, kind: k }, c.name); } });
+        });
+      });
+      var catBtn = U.menu({ label: "Set category", className: "k-btn--sm", items: catItems });
       catBtn.setAttribute("data-ui", catBtn.getAttribute("data-ui") + " money.bulk-cat");
       bulk.appendChild(catBtn);
-      bulk.appendChild(btn("Add tag", "k-btn--sm", function () { tagDialog(function (tg) { bulkSet({ addTag: tg }, "Tagged " + ids.length + " entries #" + tg); }); }, "money.bulk-tag"));
+      bulk.appendChild(btn("Add tag", "k-btn--sm", function () { tagDialog(function (tg) { bulkSet({ addTag: tg }); }); }, "money.bulk-tag"));
       bulk.appendChild(btn("Export", "k-btn--sm", function () { exportRows(ids.map(function (id) { return visit.ticked[id]; })); }, "money.bulk-export"));
       bulk.appendChild(el("span", { class: "k-mn-spacer" }));
       bulk.appendChild(btn("Delete " + ids.length + "…", "k-btn--sm k-btn--danger", function () {
@@ -734,14 +764,31 @@
         });
       }, "money.bulk-delete", { "data-intent": "danger" }));
       bulk.appendChild(btn("Clear", "k-btn--sm k-btn--quiet", function () { visit.ticked = {}; redraw(); }, "money.bulk-clear"));
-      function bulkSet(patch, said2) {
-        var mine = ids.filter(function (id) { return visit.ticked[id].src !== "wishlist" && visit.ticked[id].kind !== "transfer"; });
+      function bulkSet(patch, name) {
+        var fits = function (t) { return !patch.kind || (patch.kind === "in" ? t.kind === "in" : t.kind === "out" || t.kind === "refund"); };
+        var mine = ids.filter(function (id) { return visit.ticked[id].src !== "wishlist" && visit.ticked[id].kind !== "transfer" && fits(visit.ticked[id]); });
+        var was = [], left = ids.length - mine.length;
         (function next(i) {
-          if (i >= mine.length) { visit.ticked = {}; announce(said2); redraw(); return; }
+          if (i >= mine.length) {
+            visit.ticked = {};
+            var n = was.length, msg = patch.cat ? "Moved " + n + (n === 1 ? " entry" : " entries") + " to " + name : "Tagged " + n + (n === 1 ? " entry" : " entries") + " #" + patch.addTag;
+            if (left) msg += " · " + left + " left as " + (left === 1 ? "it was" : "they were");
+            U.toast(msg, false, n ? { label: "Undo", run: function () {
+              (function back(j) {
+                if (j >= was.length) { announce("Undone"); redraw(); return; }
+                M.updateTx(was[j].syncId, { cat: was[j].cat, splits: was[j].splits || null, tags: was[j].tags }, function () { back(j + 1); });
+              })(0);
+            } } : null);
+            redraw();
+            return;
+          }
           var t = visit.ticked[mine[i]], p2 = {};
           if (patch.cat) { p2.cat = patch.cat; p2.splits = null; }
           if (patch.addTag) p2.tags = t.tags.concat([patch.addTag]);
-          M.updateTx(t.syncId, p2, function () { next(i + 1); });
+          M.updateTx(t.syncId, p2, function (e, nt) {
+            if (!e && nt) was.push({ syncId: t.syncId, cat: t.cat, splits: t.splits, tags: t.tags });
+            next(i + 1);
+          });
         })(0);
       }
     }
@@ -861,9 +908,18 @@
     var catHost = el("div", { class: "k-mn-catlines" });
     var typeSeg;
     function drawType() {
-      var s2 = seg([["out", "Out"], ["in", "In"], ["transfer", "Transfer"]], kind, function (k) { kind = k; draw(); }, "Entry type");
+      var s2 = seg([["out", "Out"], ["in", "In"], ["transfer", "Transfer"]], kind, function (k) { kind = k; fitLines(); draw(); }, "Entry type");
       if (typeSeg) typeSeg.replaceWith(s2); typeSeg = s2;
       return s2;
+    }
+    /* MG-55: a switch of kind gives every line a category of the new kind,
+       so what is saved is what the picker shows */
+    function fitLines() {
+      if (kind === "transfer") return;
+      var ok = catOptions(kind).map(function (o) { return o[0]; });
+      var d = kind === "in" ? "other-in" : "food";
+      if (ok.indexOf(d) === -1) d = ok[0];
+      lines.forEach(function (l) { if (ok.indexOf(l.cat) === -1) l.cat = d; });
     }
     function drawCats() {
       catHost.textContent = "";
@@ -1101,7 +1157,11 @@
       M.setMonthStart(v === "1" ? 1 : payday); visit.budKey = null; announce(v === "1" ? "The month starts on the 1st" : "The month starts on the " + payday + ordinal(payday)); redraw();
     }, "The month starts on", "k-seg--fill");
     var dayPick = select(Array.from({ length: 28 }, function (_, i) { return [String(i + 1), String(i + 1) + ordinal(i + 1)]; }), String(payday), { "aria-label": "Payday", class: "k-input k-pill-select" });
-    dayPick.addEventListener("change", function () { if (M.data().monthStart !== 1) { M.setMonthStart(+dayPick.value); visit.budKey = null; redraw(); } });
+    /* MG-58: picking a day is choosing payday, so the month starts on it */
+    dayPick.addEventListener("change", function () {
+      var d = +dayPick.value;
+      M.setMonthStart(d); visit.budKey = null; announce(d === 1 ? "The month starts on the 1st" : "The month starts on payday, the " + d + ordinal(d)); redraw();
+    });
     var pr = M.periodRange(M.periodKey(today(), payday), payday);
     side.appendChild(card([head("The month starts on"), startSeg,
       el("div", { class: "k-mn-inline" }, [el("span", { class: "k-muted k-mn-small", text: "Payday is the" }), dayPick]),
@@ -1135,7 +1195,8 @@
           KOS.lazy.need("page-goals").then(function () {
             if (KOS.goalsUI && KOS.goalsUI.newGoal) KOS.goalsUI.newGoal({
               type: "money-spend-under", title: "Keep " + c.name + " under budget",
-              target: b != null ? b / 100 : undefined, repeat: "month", links: { category: c.id }
+              target: b != null ? b / 100 : undefined, repeat: "month", links: { category: c.id },
+              startDate: M.periodRange(M.periodKey(today())).from   // MG-62: the whole of Money's month, not from today
             });
           });
         } },
@@ -1251,25 +1312,46 @@
   }
   function unconfirmedCard(items, now) {
     var live = KOS.view ? KOS.view.token() : function () { return true; };
-    var matchedCount = 0;
     var cap = visit.occAll ? items.length : Math.min(items.length, 12);
     var countText = items.length + (items.length === 1 ? " past occurrence" : " past occurrences");
+    /* MG-48: Confirm all links an occurrence to the one statement entry
+       that can be it (as "Use statement entry" does); one with several
+       candidates is left to link by hand, and only one with none is new */
     function confirmAll() {
-      var net = items.reduce(function (n, o) { return n + (o.kind === "in" ? o.minor : -o.minor); }, 0);
-      var note = matchedCount ? " " + matchedCount + (matchedCount === 1 ? " matches an imported statement entry — link it individually if you do not want a second entry." : " match imported statement entries — link those individually if you do not want duplicate entries.") : "";
-      U.confirm({ title: "Confirm all " + items.length + "?", confirm: "Confirm all", mark: "↻",
-        body: "Adds " + items.length + (items.length === 1 ? " entry" : " entries") + (M.isHidden() ? "" : " (net " + money(net, { sign: true }) + ")") + " to Money." + note }, function () {
-        var todo = items.slice(), done = [], i = 0;
-        (function next() {
-          if (i >= todo.length) {
-            if (done.length) U.toast("Confirmed " + done.length + (done.length === 1 ? " occurrence" : " occurrences"), false, { label: "Undo", run: function () { unmarkMany(done); } });
-            redraw();
-            return;
-          }
-          var o = todo[i++];
-          M.confirm(o.rule, o.date, {}, function (err) { if (!err) done.push({ rule: o.rule, date: o.date }); next(); });
-        })();
-      });
+      var plan = [], used = {}, i = 0;
+      (function look() {
+        if (i >= items.length) { ask(); return; }
+        var o = items[i++];
+        if (o.kind !== "out" && o.kind !== "in") { plan.push({ o: o }); look(); return; }
+        M.bankMatches(o.rule, o.date, function (err, found) {
+          found = (found || []).filter(function (t) { return !used[t.syncId]; });
+          if (found.length === 1) used[found[0].syncId] = true;
+          plan.push({ o: o, t: found.length === 1 ? found[0] : null, hold: found.length > 1 });
+          look();
+        });
+      })();
+      function ask() {
+        var fresh = plan.filter(function (x) { return !x.t && !x.hold; }), linked = plan.filter(function (x) { return x.t; }).length;
+        var held = plan.length - fresh.length - linked;
+        var net = fresh.reduce(function (n, x) { return n + (x.o.kind === "in" ? x.o.minor : -x.o.minor); }, 0);
+        var note = (linked ? " " + linked + (linked === 1 ? " is" : " are") + " counted from your statement, adding nothing." : "") +
+          (held ? " " + held + (held === 1 ? " matches" : " match") + " more than one statement entry: link " + (held === 1 ? "it" : "those") + " one by one." : "");
+        U.confirm({ title: "Confirm all " + (plan.length - held) + "?", confirm: "Confirm all", mark: "↻",
+          body: "Adds " + fresh.length + (fresh.length === 1 ? " entry" : " entries") + (M.isHidden() || !fresh.length ? "" : " (net " + money(net, { sign: true }) + ")") + " to Money." + note }, function () {
+          var todo = plan.filter(function (x) { return !x.hold; }), done = [], j = 0;
+          (function next() {
+            if (j >= todo.length) {
+              if (done.length) U.toast("Confirmed " + done.length + (done.length === 1 ? " occurrence" : " occurrences"), false, { label: "Undo", run: function () { unmarkMany(done); } });
+              redraw();
+              return;
+            }
+            var x = todo[j++], o = x.o;
+            var fin = function (err) { if (!err) done.push({ rule: o.rule, date: o.date }); next(); };
+            if (x.t) M.confirmWith(o.rule, o.date, x.t.syncId, fin);
+            else M.confirm(o.rule, o.date, {}, fin);
+          })();
+        });
+      }
     }
     function skipAll() {
       U.confirm({ title: "Skip all " + items.length + "?", confirm: "Skip all", mark: "↻",
@@ -1313,7 +1395,6 @@
       if (o.kind === "out" || o.kind === "in") {
         M.bankMatches(o.rule, o.date, function (err, found) {
           if (err || !found || !found.length || !live() || !row.isConnected) return;
-          matchedCount++;
           var t = found[0];
           row.appendChild(el("div", { class: "k-mn-qmatch", "data-ui": "money.occ-match" }, [
             el("span", { class: "k-mn-grow", text: "Matches statement · " + (t.payee || (t.bank && t.bank.text) || "Imported entry") + " · " + shortDate(t.date) }),
@@ -1391,7 +1472,9 @@
       }, "money.remind-go")], { focus: when });
   }
   /* the rule editor: one record, its occurrences computed */
-  function ruleEditor(r, draft) {
+  /* opts (CARBON-2-2): onSaved / onCancel when the editor sits in a dialog, so it never opens Recurring's own */
+  function ruleEditor(r, draft, opts) {
+    opts = opts || {};
     var isNew = !r;
     var d = r || Object.assign({ name: "", minor: null, kind: "out", cat: "subscriptions", every: { n: 1, unit: "month" }, start: today(), end: null, count: null, sub: false, trialEnd: null, dom: parse(today()).getDate(), pot: null }, draft || {});
     if (draft && draft.start && !draft.dom) d.dom = parse(draft.start).getDate();
@@ -1468,8 +1551,9 @@
       if (kind === "transfer" && !x.pot) { err.hidden = false; err.textContent = "✕ Choose a pot"; return; }
       var saved = isNew ? M.addRule(x) : M.updateRule(r.id, x);
       if (!saved) { err.hidden = false; err.textContent = "✕ That rule could not be saved"; return; }
-      visit.ruleEdit = saved.id;
       announce("Saved · " + saved.name);
+      if (opts.onSaved) { opts.onSaved(saved); return; }
+      visit.ruleEdit = saved.id;
       redraw();
     }
     return card([head(isNew ? "New rule" : "Edit rule", isNew ? null : r.name), host,
@@ -1481,7 +1565,7 @@
           });
         }, "money.rule-delete"),
         el("span", { class: "k-mn-spacer" }),
-        btn("Cancel", "k-btn--sm", function () { visit.ruleEdit = null; redraw(); }),
+        btn("Cancel", "k-btn--sm", function () { if (opts.onCancel) { opts.onCancel(); return; } visit.ruleEdit = null; redraw(); }),
         btn("Save rule", "k-btn--sm k-btn--primary", save, "money.rule-save")].filter(Boolean))], "k-mn-ruleeditor", "money.rule-editor");
   }
 
@@ -1504,7 +1588,8 @@
       var movesHost = el("div");
       page.appendChild(el("div", { class: "k-mn-cols" }, [movesHost, moveForm(ps, bal)]));
       M.list({ kind: "transfer", limit: 8 }, function (e, rows) {
-        movesHost.appendChild(card([head("Recent moves", "transfers, never spend", ["Transactions →", function () { visit.tx.kind = "transfer"; visit.tx.mode = "entries"; if (visit.tx.range && visit.tx.range.indexOf("day:") === 0) visit.tx.range = "month"; go("transactions"); }]),
+        /* MG-64: Transactions → lists every move, whatever the list showed last */
+        movesHost.appendChild(card([head("Recent moves", "transfers, never spend", ["Transactions →", function () { visit.tx = { search: "", cat: "", range: "all", tag: "", kind: "transfer", source: "", mode: "entries" }; go("transactions"); }]),
           (rows || []).length ? el("div", {}, rows.map(function (t) {
             var p = M.pot(t.pot);
             return el("div", { class: "k-card-row" }, [el("span", { class: "k-mono k-muted k-mn-small k-mn-day-label", text: shortDate(t.date) }), chip("⇄", "muted"),
@@ -1529,7 +1614,7 @@
     var rule = M.rules().filter(function (r) { return r.kind === "transfer" && r.pot === p.id; })[0];
     var each = rule ? M.amountOn(rule, now) : (p.target && p.by ? M.setAside(p, bal, now) : null);
     var next = rule ? M.occurrences(rule, now, addDays(now, 400)).filter(function (d) { return M.occurrenceState(rule, d, now) !== "done"; })[0] : null;
-    var goal = KOS.goals ? KOS.goals.all().filter(function (g) { return g.type === "money-save" && g.links && g.links.pot === p.id && !g.archived; })[0] : null;
+    var goal = potGoal(p);
     var days = p.by ? between(now, p.by) : null;
     var reached = p.target && bal >= p.target;
     var mid = el("div", { class: "k-mn-pothero-mid" }, [
@@ -1547,15 +1632,8 @@
         btn("Move in", "k-btn--primary", function () { moveDialog2(p, "in"); }, "money.pot-in"),
         btn("Move out", "", function () { moveDialog2(p, "out"); }, "money.pot-out"),
         btn("Edit", "k-btn--quiet", function () { potDialog(p); }, "money.pot-edit"),
-        goal ? el("button", { type: "button", class: "k-mn-goalpill", "data-ui": "money.pot-goal", onclick: function () { KOS.show("goals", { id: goal.id }); } }, [
-          el("span", { class: "k-kanji k-muted", "aria-hidden": "true", text: "標" }), goal.title])
-          : btn("Make this a goal", "k-btn--quiet", function () { openPotGoal(p); }, "money.pot-make-goal")].filter(Boolean))
+        goal ? goalPill(goal) : btn("Make this a goal", "k-btn--quiet", function () { openPotGoal(p); }, "money.pot-make-goal")].filter(Boolean))
     ].filter(Boolean));
-    if (goal) KOS.goals.compute(function (e, rows) {
-      var g = (rows || []).filter(function (x) { return x.id === goal.id; })[0];
-      var pill = mid.querySelector('[data-ui~="money.pot-goal"]');
-      if (g && pill && g._pace) pill.appendChild(U.paceChip(g._pace));
-    }, { archived: false });
     return el("section", { class: "k-mn-pothero", "data-ui": "money.pot-hero", "aria-label": p.name }, [
       el("span", { class: "k-mn-pothero-mark", lang: "ja", "aria-hidden": "true", text: "貯" }),
       potPicture(p, "k-mn-pothero-pic", 240 / 300), mid, timeline(p, bal, rule)]);
@@ -1598,11 +1676,27 @@
     });
     return host;
   }
+  /* MG-46: a pot's one money-save goal, read by the hero and every card alike */
+  function potGoal(p) {
+    return KOS.goals ? KOS.goals.all().filter(function (g) { return g.type === "money-save" && g.links && g.links.pot === p.id && !g.archived; })[0] || null : null;
+  }
+  function goalPill(goal) {
+    var pill = el("button", { type: "button", class: "k-mn-goalpill", "data-ui": "money.pot-goal", onclick: function () { KOS.show("goals", { id: goal.id }); } }, [
+      el("span", { class: "k-kanji k-muted", "aria-hidden": "true", text: "標" }), goal.title]);
+    KOS.goals.compute(function (e, rows) {
+      var g = (rows || []).filter(function (x) { return x.id === goal.id; })[0];
+      if (g && g._pace) pill.appendChild(U.paceChip(g._pace));
+    }, { archived: false });
+    return pill;
+  }
+  /* a pot with no target leaves the goal's Target empty for the reader to type (MG-46) */
   function openPotGoal(p) {
+    var goal = potGoal(p);
+    if (goal) { KOS.show("goals", { id: goal.id }); return; }
     KOS.lazy.need("page-goals").then(function () {
       if (KOS.goalsUI && KOS.goalsUI.newGoal) KOS.goalsUI.newGoal({
         type: "money-save", title: "Save for " + p.name,
-        target: p.target ? p.target / 100 : 100, deadline: p.by || undefined, links: { pot: p.id }
+        target: p.target ? p.target / 100 : null, deadline: p.by || undefined, links: { pot: p.id }
       });
     });
   }
@@ -1610,9 +1704,10 @@
     var now = today(), days = p.by ? between(now, p.by) : null, reached = p.target && bal >= p.target;
     var rule = M.rules().filter(function (r) { return r.kind === "transfer" && r.pot === p.id; })[0];
     var each = p.target && p.by ? M.setAside(p, bal, now) : null;
+    var goal = potGoal(p);
     var more = U.menu({ label: "⋯", className: "k-btn--quiet k-mn-potmore", items: [
       { label: "Edit", onSelect: function () { potDialog(p); } },
-      { label: "Make this a goal", onSelect: function () { openPotGoal(p); } },
+      { label: goal ? "Open goal" : "Make this a goal", onSelect: function () { openPotGoal(p); } },
       { label: "Lead with this pot", onSelect: function () { M.pots({ archived: true }).forEach(function (x) { if (x.pinned) M.updatePot(x.id, { pinned: false }); }); M.updatePot(p.id, { pinned: true }); redraw(); } },
       { sep: true },
       { label: "Close pot…", onSelect: function () { closePot(p, bal); } }] });
@@ -1625,6 +1720,7 @@
         reached ? el("p", { class: "k-mn-ok k-mn-small", text: "✓ Target reached" }) : el("p", { class: "k-soft k-mn-small", text: p.by ? "by " + dayLabel(p.by) : "No date set" }),
         !reached && each ? el("p", { class: "k-muted k-mn-small" }, [amt(rule ? M.amountOn(rule, now) : each, { size: "12", w: "500" }), rule ? " a month · " : " a month would get there", rule ? el("span", {}, [amt(p.target - bal, { size: "12", w: "500" }), " to go"]) : null].filter(Boolean)) : null,
         !bal && !reached ? el("p", { class: "k-soft k-mn-small", text: "Nothing set aside yet." }) : null,
+        goal ? goalPill(goal) : null,
         el("span", { class: "k-mn-spacer" }),
         el("div", { class: "k-mn-actions" }, [
           !rule && each && !reached ? btn("Set aside " + said(each) + " a month", "k-btn--sm", function () {
@@ -1842,6 +1938,7 @@
     overview: overview, transactions: transactions, budgets: budgets, recurring: recurring, pots: pots, month: monthYear,
     settings: function (page) { KOS.moneyImp.settings(page); },
     imports: function (page) {
+      if (M.imports().length) page.appendChild(el("div", { class: "k-mn-toolbar", "data-ui": "money.tx-toolbar" }, [el("span", { class: "k-mn-spacer" }), txModes("imports")]));
       var listHost = el("div", { class: "k-mn-txlist-host" });
       var side = el("div", { class: "k-mn-side" });
       page.appendChild(el("div", { class: "k-mn-cols k-mn-cols--sm" }, [listHost, side]));

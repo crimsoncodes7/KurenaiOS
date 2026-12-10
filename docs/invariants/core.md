@@ -216,8 +216,11 @@ Read this file before editing or testing anything in its domain.
    and an occurrence that lets go of a BANK's row unlinks it and keeps it
    under an id of its own (`releaseTx`): only an entry Confirm made goes
    with its mark. AN IMPORT IS ON RECORD (`state.money.imports`, synced:
-   file, format, the days it covers, how many it added, the statement's
-   fingerprint and its closing balance — one figure per import): Undo
+   file, format, the days it covers, how many it added, skipped as
+   already here (`dup`) and could not read (`bad`), the statement's
+   fingerprint and its closing balance — one figure per import; Money ›
+   Imports, `#/money/imports`, lists them, reached from Transactions'
+   Entries / Imports switch, MG-50): Undo
    removes exactly its entries and its record, re-opens the occurrences it
    paid and takes back what it gave an adopted entry. REPLACE (MG-61) is
    offered only for an import the new statement COVERS (its first and last
@@ -337,7 +340,10 @@ Read this file before editing or testing anything in its domain.
     (`KOS.sessions.undone`, AG-32): undone work is no work. A month already
     folded into the rollup with undone entries keeps its high-water mark
     (162). A Collection badge reads a figure in its own unit: Route master
-    counts routes only from a VN counted by its routes (AG-36, invariant 10).
+    counts cleared routes (`normRoute(r).cleared`, legacy `{done: true}`
+    included) on every VN, whatever its progress counts by, and never its
+    hours, percent or chapters; a VN with no routes adds 0 (AG-36,
+    invariant 10).
 162. EARNED ONLY GOES UP. A tier once earned is never taken back — not by
     deleting its evidence, not by a new unit or shop item raising an "all"
     target (a fully earned badge draws at p = 1). The cloud merge treats

@@ -210,7 +210,7 @@ step("D · goal notices, once each", async () => {
   const n = G.notices(rows, today);
   eq(n.map(x => x.id), ["goal:1:end:2026-10-19", "goal:2:due:2026-10-20", "goal:3:done:2026-10-19", "goal:4:missed:2026-10-18"], "one each, none for display-only or archived");
   eq(n[0].body, "7 h 30 m of 10 h", "hours read as hours");
-  eq(n[3].body.slice(0, 11), "£40 of £75.", "money reads as money");
+  eq(n[3].body.slice(0, 17), "£40.00 of £75.00.", "money reads as money, in Money's own format (GO-35)");
   assert(n.every(x => x.kind === "goal" && K.notify.KINDS.goal), "the goal kind");
   const g = G.add({ title: "Read tonight", type: "custom-manual", target: 2, deadline: "2026-10-20" });
   const first = await p(cb => G.tick(cb));

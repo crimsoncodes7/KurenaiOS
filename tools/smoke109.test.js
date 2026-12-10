@@ -95,7 +95,8 @@ step("C · a review block is one entry, +1 XP a passed card", () => {
 });
 step("C · the daily cap is 15 XP; past it the entry pays zero", () => {
   const keys = Object.keys(M.peek().cards);
-  const fake = Array.from({ length: 20 }, (_, i) => ({ key: keys[i % keys.length], grade: 3 }));
+  /* twenty DISTINCT cards: one sitting counts a card once (MI-21) */
+  const fake = Array.from({ length: 20 }, (_, i) => ({ key: keys[i] || "probe:" + i, grade: 3 }));
   const out1 = M.finishReviews(fake);
   eq([out1.paid, out1.capped], [12, true], "only 12 left under the cap");
   const out2 = M.finishReviews(fake.slice(0, 3));

@@ -252,8 +252,8 @@ X("compsci:4.6.4.1", {
     ["Why are flip-flops important?", "They are the building blocks of registers and memory in a processor.", 24]
   ],
   quiz: [
-    { q: "Truth table: 00→1, 01→1, 10→1, 11→0. The gate is:", opts: ["AND", "NAND", "XNOR", "NOR"], ans: 1, why: "The output is 0 only when both inputs are 1, so it is NOT AND, which is NAND." },
-    { q: "Truth table: 00→0, 01→1, 10→1, 11→1. The gate is:", opts: ["OR", "XOR", "AND", "NAND"], ans: 0, why: "Output 1 when either input is 1." },
+    { q: "Truth table:\n\n| A | B | Q |\n|---|---|---|\n| 0 | 0 | 1 |\n| 0 | 1 | 1 |\n| 1 | 0 | 1 |\n| 1 | 1 | 0 |\n\nThe gate is:", opts: ["AND", "NAND", "XNOR", "NOR"], ans: 1, why: "The output is 0 only when both inputs are 1, so it is NOT AND, which is NAND." },
+    { q: "Truth table:\n\n| A | B | Q |\n|---|---|---|\n| 0 | 0 | 0 |\n| 0 | 1 | 1 |\n| 1 | 0 | 1 |\n| 1 | 1 | 1 |\n\nThe gate is:", opts: ["OR", "XOR", "AND", "NAND"], ans: 0, why: "Output 1 when either input is 1." },
     { q: "A half adder given A = 1 and B = 1 outputs:", opts: ["sum 0, carry 1", "sum 1, carry 0", "sum 1, carry 1", "sum 0, carry 0"], ans: 0, why: "1 + 1 = 10 in binary." },
     { q: "A half adder's sum output is produced by:", opts: ["AND", "XOR", "OR", "NAND"], ans: 1, why: "The sum bit is 1 when exactly one input is 1, which is XOR; the carry is AND." },
     { q: "Between clock edges a D-type flip-flop's output:", opts: ["stays the same, whatever D does", "follows every change in D", "resets itself to 0", "inverts on each change in D"], ans: 0, why: "It only changes on the clock edge." },
@@ -263,7 +263,7 @@ X("compsci:4.6.4.1", {
   exam: [
     { qk: "29", src: "AQA 2024 · P2 Q06", ctx: "A circuit implements Q = (A . ¬B) + ¬(C + D).",
       parts: [
-        { q: "Draw the logic circuit, using AND, OR, NOT and NOR gates as appropriate.", marks: 4, ms: ["B connected to a NOT gate (1)", "A and the output of the NOT gate connected to an AND gate (1)", "C and D connected to a NOR gate (accept OR followed by NOT) (1)", "Outputs of the AND and NOR gates connected to an OR gate whose output is Q (1)", "Max 3 if the logic is not fully correct"] },
+        { q: "Draw the logic circuit, using AND, OR, NOT and NOR gates as appropriate.", marks: 4, ms: ["B connected to a NOT gate (1)", "A and the output of the NOT gate connected to an AND gate (1)", "C and D connected to a NOR gate (accept OR followed by NOT) (1)", "Outputs of the AND and NOR gates connected to an OR gate whose output is Q (1)", "Max 3 if the logic is not fully correct"], msFig: { items: [{ circuit: { inputs: ["A", "B", "C", "D"], gates: [{ id: "NB", type: "NOT", in: ["B"] }, { id: "A1", type: "AND", in: ["A", "NB"] }, { id: "N", type: "NOR", in: ["C", "D"] }, { id: "Q", type: "OR", in: ["A1", "N"] }], outs: { Q: "Q" } } }] } },
         { q: "The output Q is connected to the D input of a D-type flip-flop. Describe what happens to the flip-flop's output when a clock pulse arrives.", marks: 1, ms: ["The output Q of the flip-flop changes to the current value of D (1)"] }
       ] },
     { qk: "30", src: "AQA 2017 · P2 Q04.4", q: "State the general purpose of a D-type flip-flop and explain the role of its clock input.", marks: 3,

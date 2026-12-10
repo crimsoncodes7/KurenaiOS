@@ -321,7 +321,7 @@
       estimate = !!len;          // every VNDB length is an estimate, rough or not
       unit = "hr";
     } else if (src === "routes") {
-      cur = (e.routes || []).filter(function (r) { return r.cleared; }).length;
+      cur = (e.routes || []).filter(function (r) { return normRoute(r).cleared; }).length;
       total = (e.routes || []).length || null;
     } else if (src === "chapters") {
       cur = (e.chapters || []).filter(function (c) { return c.status === "completed"; }).length;

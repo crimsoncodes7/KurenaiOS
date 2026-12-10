@@ -1476,10 +1476,13 @@
           }
         });
       }
-      var allWks = KOS.pacing.weeks();
-      var wkIdx = allWks.findIndex(function (w) { return w.wb === e.wb; });
-      var prevWk = wkIdx > 0 ? allWks[wkIdx - 1] : null;
-      var nextWk = wkIdx >= 0 && wkIdx < allWks.length - 1 ? allWks[wkIdx + 1] : null;
+      var srcWks = KOS.pacing.weeks().filter(function (w) {
+        return e.source === "school" ? w.schoolWk != null : w.personalWk != null;
+      });
+      var wkIdx = srcWks.findIndex(function (w) { return w.wb >= e.wb; });
+      if (wkIdx === -1 && srcWks.length) wkIdx = srcWks.length - 1;
+      var prevWk = wkIdx > 0 ? srcWks[wkIdx - 1] : null;
+      var nextWk = wkIdx >= 0 && wkIdx < srcWks.length - 1 ? srcWks[wkIdx + 1] : null;
       var items = [];
       if (prevWk) {
         items.push({
@@ -1488,10 +1491,14 @@
           onSelect: function () {
             var oldWb = e.wb;
             var res = KOS.pacing.moveEntryWeek(e.id, -1);
-            if (res) {
-              KOS.ui.toast("Moved to " + ((KOS.pacing.weekAt(res.toWb) || {}).label || res.toWb) + ".", false, {
+            if (res && res.ok) {
+              KOS.ui.toast("Moved to " + ((KOS.pacing.weekAt(res.wb) || {}).label || res.wb) + ".", false, {
                 label: "Undo",
-                run: function () { KOS.pacing.moveEntryWeek(e.id, oldWb); redraw(); }
+                run: function () {
+                  KOS.pacing.moveEntryWeek(e.id, oldWb);
+                  if (res.addedWeek) KOS.pacing.removeWeek(res.addedWeek);
+                  redraw();
+                }
               });
               redraw();
             }
@@ -1504,10 +1511,14 @@
         onSelect: function () {
           var oldWb = e.wb;
           var res = KOS.pacing.moveEntryWeek(e.id, 1);
-          if (res) {
-            KOS.ui.toast("Moved to " + ((KOS.pacing.weekAt(res.toWb) || {}).label || res.toWb) + ".", false, {
+          if (res && res.ok) {
+            KOS.ui.toast("Moved to " + ((KOS.pacing.weekAt(res.wb) || {}).label || res.wb) + ".", false, {
               label: "Undo",
-              run: function () { KOS.pacing.moveEntryWeek(e.id, oldWb); redraw(); }
+              run: function () {
+                KOS.pacing.moveEntryWeek(e.id, oldWb);
+                if (res.addedWeek) KOS.pacing.removeWeek(res.addedWeek);
+                redraw();
+              }
             });
             redraw();
           }
@@ -1516,13 +1527,29 @@
       if (siblings && idx > 0) {
         items.push({
           label: "Move up",
-          onSelect: function () { KOS.pacing.reorderEntry(e.id, -1); redraw(); }
+          onSelect: function () {
+            if (KOS.pacing.reorderEntry(e.id, -1)) {
+              KOS.ui.toast("Moved up.", false, {
+                label: "Undo",
+                run: function () { KOS.pacing.reorderEntry(e.id, 1); redraw(); }
+              });
+              redraw();
+            }
+          }
         });
       }
       if (siblings && idx >= 0 && idx < siblings.length - 1) {
         items.push({
           label: "Move down",
-          onSelect: function () { KOS.pacing.reorderEntry(e.id, 1); redraw(); }
+          onSelect: function () {
+            if (KOS.pacing.reorderEntry(e.id, 1)) {
+              KOS.ui.toast("Moved down.", false, {
+                label: "Undo",
+                run: function () { KOS.pacing.reorderEntry(e.id, -1); redraw(); }
+              });
+              redraw();
+            }
+          }
         });
       }
       items.push({ sep: true });
@@ -1653,8 +1680,12 @@
           el("button", { type: "button", class: "k-link k-pace-move", "data-ui": "pace.move", title: "Move this row into " + selected.label,
             "aria-label": "Move " + e.title + " into " + selected.label, text: "→ here",
             onclick: function () {
+              var oldWb = e.wb;
               KOS.pacing.updateEntry(e.id, { wb: selected.wb });
-              KOS.ui.toast("Moved into " + selected.label + ".");
+              KOS.ui.toast("Moved into " + selected.label + ".", false, {
+                label: "Undo",
+                run: function () { KOS.pacing.updateEntry(e.id, { wb: oldWb }); redraw(); }
+              });
               redraw();
             } })
         ]) : dayCtl,

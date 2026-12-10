@@ -89,6 +89,46 @@ var MS_KEY = { callout: { t: "tip", h: "Reading an AQA mark scheme", body: [
 /* =====================================================================
    4.6.4.1  Logic gates
    ===================================================================== */
+/* circuits drawn by the figure engine (core/figures.js `circuit`): symbols only, so a question that asks for a gate's name is not answered by the drawing */
+function cf(spec, cap) { return { items: [{ circuit: spec }], cap: cap }; }
+/* the full-adder layout of A-level 2018 Figure 5 and AS 2023 Figure 3 (hand-wired for clear crossings): two XORs, two ANDs and an OR */
+function adderFig(top, mid, low, lx, la, lm, ot, ob, cap) {
+  return circuit(470, 200, function (add, it) {
+    var x1 = add(gate("XOR", 120, 90)), x2 = add(gate("XOR", 240, 50)), a1 = add(gate("AND", 120, 170)), a2 = add(gate("AND", 240, 130)), o = add(gate("OR", 360, 150));
+    it.push(lab(12, 40, top), lab(12, 80, mid), lab(12, 100, low));
+    it.push(wire([[22, 40], x2.ins[0]]), wire([[22, 80], x1.ins[0]]), wire([[22, 100], x1.ins[1]]));
+    it.push(dot(60, 80), wire([[60, 80], [60, 160], a1.ins[0]]), dot(80, 100), wire([[80, 100], [80, 180], a1.ins[1]]));
+    it.push(dot(225, 40), wire([[225, 40], [225, 120], a2.ins[0]]));
+    it.push(wire([x1.out, [210, 90]]), dot(210, 90), wire([[210, 90], [210, 60], x2.ins[1]]), wire([[210, 90], [210, 140], a2.ins[1]]));
+    it.push(wire([a2.out, [320, 130], [320, 140], o.ins[0]]), wire([a1.out, [330, 170], [330, 160], o.ins[1]]));
+    it.push(wire([x2.out, [440, 50]]), wire([o.out, [440, 150]]));
+    it.push(lab(186, 80, lx, { size: 11.5 }), lab(176, 160, la, { size: 11.5 }), lab(296, 120, lm, { size: 11.5 }), lab(452, 50, ot), lab(452, 150, ob));
+  }, cap);
+}
+var F_FIG5 = adderFig("A", "B", "C", "D", "E", "F", "H", "G", "Wires that cross without a dot are not connected.");
+var F_AS23 = adderFig("C", "A", "B", "L", "N", "M", "X", "Y", "Wires that cross without a dot are not connected.");
+var F_PARITY = cf({ inputs: ["A", "B", "C", "D"], gates: [{ id: "L", type: "XOR", in: ["A", "B"] }, { id: "M", type: "XOR", in: ["C", "D"] }, { id: "P", type: "XOR", in: ["L", "M"] }], outs: { P: "P" } });
+var F_AS24 = cf({ inputs: ["A", "B", "C"], gates: [{ id: "L", type: "AND", in: ["A", "B"], label: "L" }, { id: "M", type: "AND", in: ["A", "C"], label: "M" }, { id: "Z", type: "OR", in: ["L", "M"] }], outs: { Z: "Z" } });
+var F_AS24Q = cf({ inputs: ["A", "B", "C", "D"], gates: [{ id: "NA", type: "NOT", in: ["A"] }, { id: "A1", type: "AND", in: ["NA", "B"] }, { id: "O1", type: "OR", in: ["C", "D"] }, { id: "A2", type: "AND", in: ["A1", "O1"] }, { id: "Q", type: "NOT", in: ["A2"] }], outs: { Q: "Q" } });
+var F_SEG = cf({ inputs: ["X3", "X2", "X1", "X0"], gates: [{ id: "A", type: "NOT", in: ["X2"], label: "A" }, { id: "B", type: "AND", in: ["A", "X1"], label: "B" }, { id: "C", type: "NAND", in: ["X1", "X0"], label: "C" }, { id: "D", type: "AND", in: ["X2", "C"], label: "D" }, { id: "E", type: "OR", in: ["B", "D"], label: "E" }, { id: "Q", type: "OR", in: ["X3", "E"] }], outs: { Q: "Q" } });
+var S_NAND = cf({ inputs: ["A", "B"], gates: [{ id: "G", type: "NAND", in: ["A", "B"] }], outs: { Q: "G" } });
+var A_CONV = cf({ inputs: ["A", "B", "C", "D"], gates: [{ id: "A1", type: "AND", in: ["B", "C"] }, { id: "NA", type: "NOT", in: ["A"] }, { id: "O", type: "OR", in: ["A1", "NA"] }, { id: "ND", type: "NOT", in: ["D"] }, { id: "Q", type: "AND", in: ["O", "ND"] }], outs: { Q: "Q" } });
+var A_PROCX = cf({ inputs: ["A", "B", "C", "D"], gates: [{ id: "A1", type: "AND", in: ["A", "B"] }, { id: "O", type: "OR", in: ["C", "D"] }, { id: "X", type: "AND", in: ["A1", "O"] }], outs: { X: "X" } });
+var A_AS18 = cf({ inputs: ["A", "B", "C"], gates: [{ id: "NA", type: "NOT", in: ["A"] }, { id: "NB", type: "NOT", in: ["B"] }, { id: "AN", type: "AND", in: ["NB", "C"] }, { id: "Q", type: "OR", in: ["NA", "AN"] }], outs: { Q: "Q" } });
+var A_XOR = cf({ inputs: ["A", "B"], gates: [{ id: "NB", type: "NOT", in: ["B"] }, { id: "NA", type: "NOT", in: ["A"] }, { id: "A1", type: "AND", in: ["A", "NB"] }, { id: "A2", type: "AND", in: ["NA", "B"] }, { id: "Q", type: "OR", in: ["A1", "A2"] }], outs: { Q: "Q" } });
+var A_AL19 = cf({ inputs: ["A", "B", "C"], gates: [{ id: "A1", type: "AND", in: ["A", "B"] }, { id: "NB", type: "NOT", in: ["B"] }, { id: "A2", type: "AND", in: ["NB", "C"] }, { id: "Q", type: "NOR", in: ["A1", "A2"] }], outs: { Q: "Q" } });
+var A_AS22 = cf({ inputs: ["A", "B", "C"], gates: [{ id: "N", type: "NAND", in: ["A", "B"] }, { id: "Q", type: "NOR", in: ["N", "C"] }], outs: { Q: "Q" } });
+var A_AL24 = cf({ inputs: ["A", "B", "C", "D"], gates: [{ id: "NA", type: "NOT", in: ["A"] }, { id: "A1", type: "AND", in: ["NA", "B"] }, { id: "A2", type: "AND", in: ["C", "D"] }, { id: "Q", type: "NOR", in: ["A1", "B", "A2"] }], outs: { Q: "Q" } });
+var A_ANO = cf({ inputs: ["X", "Y", "Z"], gates: [{ id: "O1", type: "OR", in: ["X", "Y"] }, { id: "N1", type: "NOT", in: ["O1"] }, { id: "A1", type: "AND", in: ["Z", "Y"] }, { id: "O2", type: "OR", in: ["A1", "X"] }, { id: "N2", type: "NOT", in: ["O2"] }, { id: "Q", type: "OR", in: ["N1", "N2"] }], outs: { Q: "Q" } });
+var A_HALF = cf({ inputs: ["A", "B"], gates: [{ id: "C", type: "AND", in: ["A", "B"] }, { id: "D", type: "XOR", in: ["A", "B"] }], outs: { C: "C", D: "D" } });
+var F_FF = { w: 190, h: 160, items: [
+  { poly: [[40, 30], [130, 30], [130, 120], [40, 120]], c: "text2", w: 1.8, fill: "accent", alpha: 0.08 },
+  wire([[10, 52], [40, 52]]), wire([[10, 98], [40, 98]]), wire([[130, 52], [165, 52]]),
+  { poly: [[40, 90], [52, 98], [40, 106]], close: false, c: "text2", w: 1.6 },
+  lab(52, 52, "D", { size: 12, pos: "e", off: 0 }), lab(56, 98, "Clock", { size: 11, b: false, pos: "e", off: 0 }), lab(118, 52, "Q", { size: 12, pos: "w", off: 0 }),
+  lab(85, 142, "D-type flip-flop", { size: 10.5, b: false, c: "muted" })
+], cap: "An edge-triggered D-type flip-flop: inputs D and Clock, output Q." };
+
 C["compsci:4.6.4.1"] = {
   notes: [
     { h: "Logic gates — the whole topic on one page" },
@@ -134,31 +174,31 @@ C["compsci:4.6.4.1"] = {
     { callout: { t: "memorise", h: "Read a truth table by its odd row out", body: ["One **1** at the bottom (1 1) → **AND**; one **0** at the bottom → **NAND**.", "One **0** at the top (0 0) → **OR**; one **1** at the top → **NOR**.", "**0 1 1 0** → **XOR**."] } },
     { callout: { t: "miscon", h: "\"NOT AND\" for NAND", body: "AS 2022 Q07.2: **R. NOT AND** — the gate is called **NAND**. (AS 2017 accepted \"NOT AND\"; do not rely on it.) XOR: accept XOR // EOR // EXOR // Exclusive OR." } },
     { worked: { tag: "exam", title: "Name the gate (0 1 1 0)", src: "AS June 2016 · P2 Q05.1 · 1 mark",
-      q: "Figure 5 shows a gate with inputs X, Y and output Z, and its truth table: 0 0 → 0, 0 1 → 1, 1 0 → 1, 1 1 → 0. What is the name of the logic gate?",
+      q: "A gate has inputs X and Y and output Z. Its truth table is:\n\n| X | Y | Z |\n|---|---|---|\n| 0 | 0 | 0 |\n| 0 | 1 | 1 |\n| 1 | 0 | 1 |\n| 1 | 1 | 0 |\n\nWhat is the name of the logic gate?",
       steps: [{ m: "XOR // EOR // Exclusive OR;", mk: "1 mark" }], result: "XOR", try: [{ notesOnly: true, gates: { inputs: ["X", "Y"], gates: [{ id: "G", type: "NOR", in: ["X", "Y"] }], out: "G", outName: "Z", pick: "G", cap: "**Your turn.** This gate's wanted column is 1, 0, 0, 0. Pick the gate, then try the inputs." } }] } },
-    { worked: { tag: "exam", title: "Name the gate (1 1 1 0)", src: "AS June 2017 · P2 Q05.1 · 1 mark",
-      q: "A gate's truth table is 0 0 → 1, 0 1 → 1, 1 0 → 1, 1 1 → 0, and its symbol is an AND shape with a circle on its output. What is the name of the logic gate?",
+    { worked: { tag: "exam", title: "Name the gate (1 1 1 0)", src: "AS June 2017 · P2 Q05.1 · 1 mark", fig: S_NAND,
+      q: "The gate in the figure has inputs A and B and output Q, and this truth table:\n\n| A | B | Q |\n|---|---|---|\n| 0 | 0 | 1 |\n| 0 | 1 | 1 |\n| 1 | 0 | 1 |\n| 1 | 1 | 0 |\n\nIts symbol is an AND shape with a circle on its output. What is the name of the logic gate?",
       steps: [{ m: "NAND;", mk: "1 mark" }], result: "NAND" } },
     { worked: { tag: "exam", title: "Name the gate (1 0 0 0)", src: "AS June 2019 · P2 Q06.1 · 1 mark",
-      q: "State the name of the logic gate represented by the truth table 0 0 → 1, 0 1 → 0, 1 0 → 0, 1 1 → 0.",
+      q: "State the name of the logic gate represented by this truth table:\n\n| A | B | Q |\n|---|---|---|\n| 0 | 0 | 1 |\n| 0 | 1 | 0 |\n| 1 | 0 | 0 |\n| 1 | 1 | 0 |",
       steps: [{ m: "NOR;", mk: "1 mark" }], result: "NOR" } },
     { worked: { tag: "exam", title: "Complete A NAND B", src: "AS June 2020 · P2 Q05.1 · 1 mark",
-      q: "Complete the truth table for A NAND B (rows A B = 00, 01, 10, 11).",
-      steps: [{ m: "1, 1, 1, 0", mk: "1 mark" }], result: "1 1 1 0", try: [{ notesOnly: true, gates: { inputs: ["A", "B"], gates: [{ id: "G", type: "NOR", in: ["A", "B"] }], out: "G", fill: true, cap: "**Your turn.** The gate is a **NOR** now: fill in its output column." } }] } },
-    { worked: { tag: "exam", title: "Two gates by symbol and table", src: "AS June 2022 · P2 Q07.1–07.2 · 2 marks",
-      q: "(a) State which logic gate has the truth table 0 0 → 1, 0 1 → 0, 1 0 → 0, 1 1 → 0. (b) State the logic gate whose symbol is an AND shape with a bubble on the output.",
+      q: "Complete the truth table for A NAND B:\n\n| A | B | A NAND B |\n|---|---|---|\n| 0 | 0 | ? |\n| 0 | 1 | ? |\n| 1 | 0 | ? |\n| 1 | 1 | ? |",
+      steps: [{ m: "| A | B | A NAND B |\n|---|---|---|\n| 0 | 0 | 1 |\n| 0 | 1 | 1 |\n| 1 | 0 | 1 |\n| 1 | 1 | 0 |", mk: "1 mark" }], result: "1 1 1 0", try: [{ notesOnly: true, gates: { inputs: ["A", "B"], gates: [{ id: "G", type: "NOR", in: ["A", "B"] }], out: "G", fill: true, cap: "**Your turn.** The gate is a **NOR** now: fill in its output column." } }] } },
+    { worked: { tag: "exam", title: "Two gates by symbol and table", src: "AS June 2022 · P2 Q07.1–07.2 · 2 marks", fig: S_NAND,
+      q: "(a) State which logic gate has this truth table:\n\n| A | B | Q |\n|---|---|---|\n| 0 | 0 | 1 |\n| 0 | 1 | 0 |\n| 1 | 0 | 0 |\n| 1 | 1 | 0 |\n\n(b) State the logic gate whose symbol is shown in the figure (an AND shape with a bubble on the output).",
       steps: [{ m: "(a) NOR;", mk: "1 mark" }, { m: "(b) NAND;", mk: "1 mark", n: "R. NOT AND." }], result: "NOR; NAND" } },
     { worked: { tag: "exam", title: "OR and NAND tables", src: "A-level June 2019 · P2 Q08.1 · 1 mark",
-      q: "Complete the truth tables for the OR and NAND gates.",
-      steps: [{ m: "OR: 0, 1, 1, 1 · NAND: 1, 1, 1, 0", mk: "1 mark", n: "All values in both output columns must be correct." }], result: "0111 and 1110", try: [{ notesOnly: true, gates: { inputs: ["A", "B"], gates: [{ id: "G", type: "XOR", in: ["A", "B"] }], out: "G", fill: true, cap: "**Your turn.** Fill in the column for **A XOR B**." } }] } },
-    { worked: { tag: "exam", title: "XOR and its operation (the parity circuit)", src: "AS June 2025 · P2 Q07.1 · 2 marks",
-      q: "A logic circuit computes a parity bit for a 4-bit message using three logic gates all of the same type; for the message 1001 it outputs 0. State the name of the type of gate used and explain its operation.",
+      q: "Complete the truth tables for the OR and NAND gates.\n\n| A | B | A OR B | A NAND B |\n|---|---|---|---|\n| 0 | 0 | ? | ? |\n| 0 | 1 | ? | ? |\n| 1 | 0 | ? | ? |\n| 1 | 1 | ? | ? |",
+      steps: [{ m: "| A | B | A OR B | A NAND B |\n|---|---|---|---|\n| 0 | 0 | 0 | 1 |\n| 0 | 1 | 1 | 1 |\n| 1 | 0 | 1 | 1 |\n| 1 | 1 | 1 | 0 |", mk: "1 mark", n: "All values in both output columns must be correct." }], result: "0111 and 1110", try: [{ notesOnly: true, gates: { inputs: ["A", "B"], gates: [{ id: "G", type: "XOR", in: ["A", "B"] }], out: "G", fill: true, cap: "**Your turn.** Fill in the column for **A XOR B**." } }] } },
+    { worked: { tag: "exam", title: "XOR and its operation (the parity circuit)", src: "AS June 2025 · P2 Q07.1 · 2 marks", fig: F_PARITY,
+      q: "The logic circuit in the figure computes a parity bit for a 4-bit message (inputs A, B, C, D) using three logic gates all of the same type; for the message 1001 it outputs 0. State the name of the type of gate used and explain its operation.",
       steps: [
         { h: "Name (AO1 knowledge)", m: "XOR // EX-OR // Exclusive OR;", mk: "1 mark" },
         { h: "Operation (AO1 understanding)", m: "An XOR gate outputs 1 when its inputs are different // when there is a 1 on one input and a 0 on the other;", mk: "1 mark" }
       ], result: "XOR — 1 when inputs differ", try: [{ gates: { inputs: ["A", "B", "C", "D"], gates: [{ id: "L", type: "XOR", in: ["A", "B"] }, { id: "M", type: "XOR", in: ["C", "D"] }, { id: "P", type: "XOR", in: ["L", "M"] }], out: "P", outName: "P", pick: "P", cap: "**Your turn.** The parity circuit: three gates of one type. Pick the hidden one so that 1001 gives 0, then check every message." } }] } },
-    { worked: { tag: "exam", title: "Which parity, and how Alice and Bob use it", src: "AS June 2025 · P2 Q07.2–07.3 · 5 marks",
-      q: "(a) State the type of parity computed by the circuit (1001 → 0) and give a reason. (b) Alice wants to send a 4-bit message to Bob with a parity bit. Describe how Alice can send the message and how Bob can determine if an error has occurred, stating when each uses a copy of the circuit.",
+    { worked: { tag: "exam", title: "Which parity, and how Alice and Bob use it", src: "AS June 2025 · P2 Q07.2–07.3 · 5 marks", fig: F_PARITY,
+      q: "(a) State the type of parity computed by the circuit in the figure (1001 → 0) and give a reason. (b) Alice wants to send a 4-bit message to Bob with a parity bit. Describe how Alice can send the message and how Bob can determine if an error has occurred, stating when each uses a copy of the circuit.",
       steps: [
         { m: "(a) Even (parity);", mk: "1 mark" },
         { m: "the circuit outputs 0 when the number of 1s in the input is even (and 1 when it is odd) — 1001 has two 1s → 0;", mk: "1 mark" },
@@ -174,49 +214,30 @@ C["compsci:4.6.4.1"] = {
       "3. Work **left to right**, one column per gate, each column from the columns that feed it.",
       "4. For the expression, write each gate's output **in terms of its inputs**, then substitute back until only inputs remain. **Bracket** every gate's expression before using it in the next gate."
     ] } },
-    { fig: circuit(470, 200, function (add, it) {
-      var x1 = add(gate("XOR", 120, 90)), x2 = add(gate("XOR", 240, 50)), a1 = add(gate("AND", 120, 170)), a2 = add(gate("AND", 240, 130)), o = add(gate("OR", 360, 150));
-      it.push(lab(12, 40, "A"), lab(12, 80, "B"), lab(12, 100, "C"));
-      it.push(wire([[22, 40], x2.ins[0]]), wire([[22, 80], x1.ins[0]]), wire([[22, 100], x1.ins[1]]));
-      it.push(dot(60, 80), wire([[60, 80], [60, 160], a1.ins[0]]), dot(80, 100), wire([[80, 100], [80, 180], a1.ins[1]]));
-      it.push(dot(225, 40), wire([[225, 40], [225, 120], a2.ins[0]]));
-      it.push(wire([x1.out, [210, 90]]), dot(210, 90), wire([[210, 90], [210, 60], x2.ins[1]]), wire([[210, 90], [210, 140], a2.ins[1]]));
-      it.push(wire([a2.out, [320, 130], [320, 140], o.ins[0]]), wire([a1.out, [330, 170], [330, 160], o.ins[1]]));
-      it.push(wire([x2.out, [440, 50]]), wire([o.out, [440, 150]]));
-      it.push(lab(186, 80, "D", { size: 11.5 }), lab(176, 160, "E", { size: 11.5 }), lab(296, 120, "F", { size: 11.5 }), lab(452, 50, "H"), lab(452, 150, "G"));
-    }, "A-level 2018 Figure 5, redrawn: D = B ⊕ C, E = B·C, F = A·D, G = E + F, H = A ⊕ D. Wires that cross without a dot are not connected.") },
-    { worked: { tag: "exam", title: "Trace Figure 5 and write G", src: "A-level June 2018 · P2 Q03.1–03.2 · 6 marks",
-      q: "For the circuit above (inputs A, B, C; intermediate points D, E, F; outputs G, H): (a) complete the truth table; (b) write a Boolean expression to show how the output G is calculated from the inputs A, B and C.",
+    { worked: { tag: "exam", title: "Trace Figure 5 and write G", src: "A-level June 2018 · P2 Q03.1–03.2 · 6 marks", fig: F_FIG5,
+      q: "The circuit in the figure has inputs A, B, C, intermediate points D, E, F and outputs G, H. (a) Complete the truth table:\n\n| A | B | C | D | E | F | G | H |\n|---|---|---|---|---|---|---|---|\n| 0 | 0 | 0 | ? | ? | ? | ? | ? |\n| 0 | 0 | 1 | ? | ? | ? | ? | ? |\n| 0 | 1 | 0 | ? | ? | ? | ? | ? |\n| 0 | 1 | 1 | ? | ? | ? | ? | ? |\n| 1 | 0 | 0 | ? | ? | ? | ? | ? |\n| 1 | 0 | 1 | ? | ? | ? | ? | ? |\n| 1 | 1 | 0 | ? | ? | ? | ? | ? |\n| 1 | 1 | 1 | ? | ? | ? | ? | ? |\n\n(b) Write a Boolean expression to show how the output G is calculated from the inputs A, B and C.",
       steps: [
-        { h: "(a) D, E, F", m: "D = B⊕C: 0,1,1,0,0,1,1,0 · E = B·C: 0,0,0,1,0,0,0,1 · F = A·D: 0,0,0,0,0,1,1,0", mk: "1 mark", n: "Rows ABC = 000 … 111. 1 mark for column D or E or F correct." },
+        { h: "(a) D, E, F", m: "D = B⊕C: 0,1,1,0,0,1,1,0 · E = B·C: 0,0,0,1,0,0,0,1 · F = A·D: 0,0,0,0,0,1,1,0\n\n| A | B | C | D | E | F | G | H |\n|---|---|---|---|---|---|---|---|\n| 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |\n| 0 | 0 | 1 | 1 | 0 | 0 | 0 | 1 |\n| 0 | 1 | 0 | 1 | 0 | 0 | 0 | 1 |\n| 0 | 1 | 1 | 0 | 1 | 0 | 1 | 0 |\n| 1 | 0 | 0 | 0 | 0 | 0 | 0 | 1 |\n| 1 | 0 | 1 | 1 | 0 | 1 | 1 | 0 |\n| 1 | 1 | 0 | 1 | 0 | 1 | 1 | 0 |\n| 1 | 1 | 1 | 0 | 1 | 0 | 1 | 1 |", mk: "1 mark", n: "Rows ABC = 000 … 111. 1 mark for column D or E or F correct." },
         { h: "(a) G", m: "G = E + F: 0,0,0,1,0,1,1,1", mk: "1 mark" },
         { h: "(a) H", m: "H = A⊕D: 0,1,1,0,1,0,0,1", mk: "1 mark", n: "MAX 2 if any incorrect values." },
         { h: "(b)", m: "$G = B \\cdot C + A \\cdot (B \\oplus C)$", mk: "3 marks", n: "1: B·C or B⊕C somewhere; 1: A ANDed with B⊕C; 1: fully correct. A. $(\\overline{B} \\cdot C) + (B \\cdot \\overline{C})$ for B⊕C. Do not then simplify — a wrong simplification is ignored, but it wastes time." }
       ], result: "G = B·C + A·(B ⊕ C)", try: [{ gates: { inputs: ["A", "B", "C"], gates: [{ id: "D", type: "XOR", in: ["B", "C"] }, { id: "E", type: "AND", in: ["B", "C"] }, { id: "F", type: "AND", in: ["A", "D"] }, { id: "G", type: "OR", in: ["E", "F"] }], out: "G", outName: "G", fill: true, cap: "**Your turn.** Figure 5's carry output G: fill in its column, then switch the inputs to see D, E and F." } }] } },
-    { worked: { tag: "exam", title: "Complete the table; write Y (AS)", src: "AS June 2023 · P2 Q07.1–07.2 · 5 marks",
-      q: "Figure 3: L = A XOR B; X = L XOR C; M = L AND C; N = A AND B; Y = M OR N. Columns M and X are given. Complete columns L, N and Y, then write a Boolean expression for Y in terms of A, B and C.",
+    { worked: { tag: "exam", title: "Complete the table; write Y (AS)", src: "AS June 2023 · P2 Q07.1–07.2 · 5 marks", fig: F_AS23,
+      q: "The circuit in the figure has inputs A, B, C, intermediate points L, M, N and outputs X, Y. Columns M and X are given. (a) Complete columns L, N and Y:\n\n| A | B | C | L | M | N | X | Y |\n|---|---|---|---|---|---|---|---|\n| 0 | 0 | 0 | ? | 0 | ? | 0 | ? |\n| 0 | 0 | 1 | ? | 0 | ? | 1 | ? |\n| 0 | 1 | 0 | ? | 0 | ? | 1 | ? |\n| 0 | 1 | 1 | ? | 1 | ? | 0 | ? |\n| 1 | 0 | 0 | ? | 0 | ? | 1 | ? |\n| 1 | 0 | 1 | ? | 1 | ? | 0 | ? |\n| 1 | 1 | 0 | ? | 0 | ? | 0 | ? |\n| 1 | 1 | 1 | ? | 0 | ? | 1 | ? |\n\n(b) Write a Boolean expression for Y in terms of A, B and C.",
       steps: [
-        { m: "L: 0, 0, 1, 1, 1, 1, 0, 0", mk: "1 mark" },
+        { m: "L: 0, 0, 1, 1, 1, 1, 0, 0\n\n| A | B | C | L | M | N | X | Y |\n|---|---|---|---|---|---|---|---|\n| 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |\n| 0 | 0 | 1 | 0 | 0 | 0 | 1 | 0 |\n| 0 | 1 | 0 | 1 | 0 | 0 | 1 | 0 |\n| 0 | 1 | 1 | 1 | 1 | 0 | 0 | 1 |\n| 1 | 0 | 0 | 1 | 0 | 0 | 1 | 0 |\n| 1 | 0 | 1 | 1 | 1 | 0 | 0 | 1 |\n| 1 | 1 | 0 | 0 | 0 | 1 | 0 | 1 |\n| 1 | 1 | 1 | 0 | 0 | 1 | 1 | 1 |", mk: "1 mark" },
         { m: "N: 0, 0, 0, 0, 0, 0, 1, 1", mk: "1 mark" },
         { m: "Y: 0, 0, 0, 1, 0, 1, 1, 1", mk: "1 mark", n: "A. follow-through for Y from a wrong N." },
         { m: "$Y = (A \\oplus B) \\cdot C + A \\cdot B$", mk: "2 marks", n: "Also accepted: $((A \\cdot \\overline{B}) + (\\overline{A} \\cdot B)) \\cdot C + A \\cdot B$ or $(\\overline{A} \\cdot B \\cdot C) + (A \\cdot (B + C))$. 1 mark for (A⊕B)·C or A·B somewhere. (X and Y are the sum and carry of a full adder.)" }
       ], result: "Y = (A ⊕ B)·C + A·B", try: [{ gates: { inputs: ["A", "B", "C"], gates: [{ id: "L", type: "XOR", in: ["A", "B"] }, { id: "X", type: "XOR", in: ["L", "C"] }], out: "X", outName: "X", fill: true, cap: "**Your turn.** The other output, X = L XOR C — the full adder's **sum**. Fill in its column." } }] } },
-    { worked: { tag: "exam", title: "Complete L, M and Z", src: "AS June 2024 · P2 Q06.2 · 2 marks",
-      q: "Figure 3: L = A AND B; M = A AND C; Z = L OR M. Complete the truth table for rows ABC = 000 … 111.",
+    { worked: { tag: "exam", title: "Complete L, M and Z", src: "AS June 2024 · P2 Q06.2 · 2 marks", fig: F_AS24,
+      q: "The circuit in the figure has inputs A, B, C, intermediate points L and M, and output Z. Complete the truth table:\n\n| A | B | C | L | M | Z |\n|---|---|---|---|---|---|\n| 0 | 0 | 0 | ? | ? | ? |\n| 0 | 0 | 1 | ? | ? | ? |\n| 0 | 1 | 0 | ? | ? | ? |\n| 0 | 1 | 1 | ? | ? | ? |\n| 1 | 0 | 0 | ? | ? | ? |\n| 1 | 0 | 1 | ? | ? | ? |\n| 1 | 1 | 0 | ? | ? | ? |\n| 1 | 1 | 1 | ? | ? | ? |",
       steps: [
-        { m: "L: 0,0,0,0,0,0,1,1 · M: 0,0,0,0,0,1,0,1", mk: "1 mark" },
+        { m: "L: 0,0,0,0,0,0,1,1 · M: 0,0,0,0,0,1,0,1\n\n| A | B | C | L | M | Z |\n|---|---|---|---|---|---|\n| 0 | 0 | 0 | 0 | 0 | 0 |\n| 0 | 0 | 1 | 0 | 0 | 0 |\n| 0 | 1 | 0 | 0 | 0 | 0 |\n| 0 | 1 | 1 | 0 | 0 | 0 |\n| 1 | 0 | 0 | 0 | 0 | 0 |\n| 1 | 0 | 1 | 0 | 1 | 1 |\n| 1 | 1 | 0 | 1 | 0 | 1 |\n| 1 | 1 | 1 | 1 | 1 | 1 |", mk: "1 mark" },
         { m: "Z: 0,0,0,0,0,1,1,1", mk: "1 mark", n: "A. FT from L and M. R. a column with more than one value in a cell." }
       ], result: "Z = A·(B + C)", try: [{ notesOnly: true, gates: { inputs: ["A", "B", "C"], gates: [{ id: "O", type: "OR", in: ["B", "C"] }, { id: "Z", type: "AND", in: ["A", "O"] }], out: "Z", outName: "Z", pick: "O", cap: "**Your turn.** $Z = A \\cdot B + A \\cdot C$ factorises to $A \\cdot (B + C)$: two gates instead of three. Pick the hidden gate." } }] } },
-    { fig: circuit(420, 190, function (add, it) {
-      var n1 = add(gate("NOT", 50, 50)), a1 = add(gate("AND", 150, 60)), o1 = add(gate("OR", 150, 150)), a2 = add(gate("AND", 260, 105)), n2 = add(gate("NOT", 330, 105));
-      it.push(lab(12, 50, "A"), lab(12, 70, "B"), lab(12, 140, "C"), lab(12, 160, "D"));
-      it.push(wire([[22, 50], n1.ins[0]]), wire([n1.out, a1.ins[0]]), wire([[22, 70], a1.ins[1]]));
-      it.push(wire([[22, 140], o1.ins[0]]), wire([[22, 160], o1.ins[1]]));
-      it.push(wire([a1.out, [230, 60], [230, 95], a2.ins[0]]), wire([o1.out, [240, 150], [240, 115], a2.ins[1]]));
-      it.push(wire([a2.out, n2.ins[0]]), wire([n2.out, [400, 105]]), lab(410, 105, "Q"));
-    }, "AS 2024 Figure 4, redrawn.") },
-    { worked: { tag: "exam", title: "Write the expression for Q", src: "AS June 2024 · P2 Q06.3 · 3 marks",
-      q: "Using the circuit above (A → NOT, then AND with B; C OR D; the two results ANDed, then NOT), write a Boolean expression for Q.",
+    { worked: { tag: "exam", title: "Write the expression for Q", src: "AS June 2024 · P2 Q06.3 · 3 marks", fig: F_AS24Q,
+      q: "Using the circuit in the figure, write a Boolean expression for Q.",
       steps: [
         { m: "$\\overline{A} \\cdot B$ from the first AND;", mk: "1 mark" },
         { m: "$C + D$ from the OR;", mk: "1 mark" },
@@ -232,28 +253,20 @@ C["compsci:4.6.4.1"] = {
       "5. Follow any restriction: \"only AND, OR and NOT\", \"exactly two gates\", \"do not simplify\"."
     ] } },
     { callout: { t: "formula", h: "Method: scenario → expression", body: "Underline the words: **and / both** → AND · **or / either** → OR · **no / not** → NOT · \"either … or … but not both\" → XOR. Each sensor becomes an input; a condition with two parts joined by \"and\" becomes the final AND." } },
-    { fig: circuit(420, 190, function (add, it) {
-      var a1 = add(gate("AND", 100, 50)), nA = add(gate("NOT", 60, 110)), o = add(gate("OR", 200, 80)), nD = add(gate("NOT", 200, 160)), a2 = add(gate("AND", 300, 120));
-      it.push(lab(12, 40, "B"), lab(12, 60, "C"), lab(12, 110, "A"), lab(12, 160, "D"));
-      it.push(wire([[22, 40], a1.ins[0]]), wire([[22, 60], a1.ins[1]]), wire([[22, 110], nA.ins[0]]), wire([[22, 160], nD.ins[0]]));
-      it.push(wire([a1.out, [170, 50], [170, 70], o.ins[0]]), wire([nA.out, [180, 110], [180, 90], o.ins[1]]));
-      it.push(wire([o.out, [275, 80], [275, 110], a2.ins[0]]), wire([nD.out, [285, 160], [285, 130], a2.ins[1]]));
-      it.push(wire([a2.out, [380, 120]]), lab(392, 120, "Q"));
-    }, "The conveyor belt: Q = (B·C + Ā)·D̄.") },
     { worked: { tag: "exam", title: "The bottle-filling conveyor", src: "AS June 2019 · P2 Q06.2 · 3 marks",
       q: "Q moves a conveyor belt on. A is true if a bottle is present, B if it is full, C if it is correctly positioned, D if the next section has a bottle in it. The belt can move if both are true: a bottle is full and correctly positioned or there is no bottle present; there is no bottle in the next section. Draw a logic circuit for the machine.",
       steps: [
         { h: "Expression", m: "$Q = (B \\cdot C + \\overline{A}) \\cdot \\overline{D}$" },
         { m: "B and C into an AND gate;", mk: "1 mark" },
         { m: "the result of B·C as one input and NOT A as the other input to an OR gate;", mk: "1 mark", n: "I. an incorrect gate for B·C." },
-        { m: "D into a NOT gate, whose output goes to an AND gate with the OR result as its other input; that AND outputs Q.", mk: "1 mark", n: "MAX 2 if not fully correct." }
+        { m: "D into a NOT gate, whose output goes to an AND gate with the OR result as its other input; that AND outputs Q.", mk: "1 mark", n: "MAX 2 if not fully correct.", fig: A_CONV }
       ], result: "Q = (B·C + Ā)·D̄", try: [{ gates: { inputs: ["A", "B", "C", "D"], gates: [{ id: "A1", type: "AND", in: ["B", "C"] }, { id: "NA", type: "NOT", in: ["A"] }, { id: "O", type: "OR", in: ["A1", "NA"] }, { id: "ND", type: "NOT", in: ["D"] }, { id: "Q", type: "AND", in: ["O", "ND"] }], out: "Q", pick: "O", cap: "**Your turn.** The conveyor circuit: which gate joins \"full and positioned\" with \"no bottle present\"?" } }] } },
     { worked: { tag: "exam", title: "Process X: circuit and expression", src: "A-level June 2017 · P2 Q04.1–04.2 · 5 marks",
       q: "Process X can only start once processes A and B have finished and either communication channel C or D or both is available (A, B true when finished; C, D true when available). (a) Draw a logic circuit with inputs A, B, C, D and output X. (b) Write a Boolean expression for X.",
       steps: [
         { m: "(a) A and B into an AND gate;", mk: "1 mark" },
         { m: "C and D into an OR gate;", mk: "1 mark" },
-        { m: "the output of a (second) AND gate — fed by those two — connected to X;", mk: "1 mark", n: "MAX 2 if any error." },
+        { m: "the output of a (second) AND gate — fed by those two — connected to X;", mk: "1 mark", n: "MAX 2 if any error.", fig: A_PROCX },
         { m: "(b) $X = A \\cdot B \\cdot (C + D)$", mk: "2 marks", n: "1 mark: A·B or C+D in an otherwise wrong expression. A. equivalent expressions." }
       ], result: "X = A·B·(C + D)", try: [{ gates: { inputs: ["A", "B", "C", "D"], gates: [{ id: "A1", type: "AND", in: ["A", "B"] }, { id: "O", type: "OR", in: ["C", "D"] }, { id: "X", type: "AND", in: ["A1", "O"] }], out: "X", outName: "X", pick: "O", cap: "**Your turn.** Pick the gate for \"channel C or D or both\" — then try C = D = 1 to see why XOR is wrong." } }] } },
     { worked: { tag: "exam", title: "Draw $\\overline{A} + \\overline{B} \\cdot C$", src: "AS June 2018 · P2 Q09.3 · 3 marks",
@@ -261,44 +274,28 @@ C["compsci:4.6.4.1"] = {
       steps: [
         { m: "A and B each connected to a (different) NOT gate;", mk: "1 mark" },
         { m: "an AND gate connected to C and to the output of the NOT B gate;", mk: "1 mark", n: "Precedence: AND before OR, so $\\overline{B} \\cdot C$ is one gate." },
-        { m: "an OR gate fed by NOT A and (NOT B AND C), outputting Q.", mk: "1 mark", n: "MAX 2 if not fully correct." }
+        { m: "an OR gate fed by NOT A and (NOT B AND C), outputting Q.", mk: "1 mark", n: "MAX 2 if not fully correct.", fig: A_AS18 }
       ], result: "Two NOTs, one AND, one OR", try: [{ gates: { inputs: ["A", "B", "C"], gates: [{ id: "NA", type: "NOT", in: ["A"] }, { id: "NB", type: "NOT", in: ["B"] }, { id: "AN", type: "AND", in: ["NB", "C"] }, { id: "Q", type: "OR", in: ["NA", "AN"] }], out: "Q", fill: true, cap: "**Your turn.** The circuit drawn: fill in Q's column." } }] } },
-    { fig: circuit(380, 190, function (add, it) {
-      var nA = add(gate("NOT", 100, 120)), nB = add(gate("NOT", 100, 80)), a1 = add(gate("AND", 200, 50)), a2 = add(gate("AND", 200, 150)), o = add(gate("OR", 290, 100));
-      it.push(lab(10, 40, "A"), lab(10, 160, "B"));
-      it.push(wire([[20, 40], a1.ins[0]]), wire([[20, 160], a2.ins[1]]));
-      it.push(dot(40, 40), wire([[40, 40], [40, 120], nA.ins[0]]), wire([nA.out, [180, 120], [180, 140], a2.ins[0]]));
-      it.push(dot(60, 160), wire([[60, 160], [60, 80], nB.ins[0]]), wire([nB.out, [170, 80], [170, 60], a1.ins[1]]));
-      it.push(wire([a1.out, [270, 50], [270, 90], o.ins[0]]), wire([a2.out, [270, 150], [270, 110], o.ins[1]]));
-      it.push(wire([o.out, [360, 100]]), lab(370, 100, "Q"));
-    }, "XOR from AND, OR and NOT: Q = A·B̄ + Ā·B. The B branch crosses the Ā wire — no dot, so they are not joined.") },
     { worked: { tag: "exam", title: "XOR without an XOR gate", src: "AS June 2020 · P2 Q05.2 · 3 marks",
       q: "A XOR B can be implemented as a logic circuit without using an XOR gate. Using only AND, OR and NOT gates draw a circuit that will produce an output Q which is logically equivalent to A XOR B.",
       steps: [
         { h: "Part 1", m: "$A \\cdot \\overline{B}$: B through a NOT gate, ANDed with A;", mk: "1 mark" },
         { h: "Part 2", m: "$\\overline{A} \\cdot B$: A through a NOT gate, ANDed with B;", mk: "1 mark" },
-        { h: "Part 3", m: "the two AND outputs into an OR gate giving Q.", mk: "1 mark", n: "Alternatives scored the same way: $(A + B) \\cdot \\overline{A \\cdot B}$ (OR, AND→NOT, AND). MAX 2 if not fully correct." }
+        { h: "Part 3", m: "the two AND outputs into an OR gate giving Q.", mk: "1 mark", n: "Alternatives scored the same way: $(A + B) \\cdot \\overline{A \\cdot B}$ (OR, AND→NOT, AND). MAX 2 if not fully correct.", fig: A_XOR }
       ], result: "Q = A·B̄ + Ā·B", try: [{ gates: { inputs: ["A", "B"], gates: [{ id: "NB", type: "NOT", in: ["B"] }, { id: "NA", type: "NOT", in: ["A"] }, { id: "A1", type: "AND", in: ["A", "NB"] }, { id: "A2", type: "AND", in: ["NA", "B"] }, { id: "Q", type: "OR", in: ["A1", "A2"] }], out: "Q", pick: "A1", cap: "**Your turn.** The XOR circuit with one gate hidden: pick it so Q is 0, 1, 1, 0." } }] } },
-    { fig: circuit(360, 180, function (add, it) {
-      var a1 = add(gate("AND", 150, 50)), nB = add(gate("NOT", 80, 130)), a2 = add(gate("AND", 150, 140)), q = add(gate("NOR", 250, 95));
-      it.push(lab(12, 40, "A"), lab(12, 60, "B"), lab(12, 150, "C"));
-      it.push(wire([[22, 40], a1.ins[0]]), wire([[22, 60], a1.ins[1]]), dot(60, 60), wire([[60, 60], [60, 130], nB.ins[0]]), wire([nB.out, a2.ins[0]]), wire([[22, 150], a2.ins[1]]));
-      it.push(wire([a1.out, [225, 50], [225, 85], q.ins[0]]), wire([a2.out, [225, 140], [225, 105], q.ins[1]]));
-      it.push(wire([q.out, [340, 95]]), lab(350, 95, "Q"));
-    }, "Q = NOT(A·B + C·B̄): the final OR-then-NOT is one NOR gate.") },
     { worked: { tag: "exam", title: "Draw $Q = \\overline{A \\cdot B + C \\cdot \\overline{B}}$", src: "A-level June 2019 · P2 Q08.2 · 4 marks",
       q: "Draw a logic circuit for the Boolean expression $Q = \\overline{A \\cdot B + C \\cdot \\overline{B}}$.",
       steps: [
         { m: "A and B as the inputs to an AND gate;", mk: "1 mark" },
         { m: "B as the input to a NOT gate;", mk: "1 mark", n: "A. a NOT drawn as a triangle without its circle, as BOD." },
         { m: "the output of the NOT gate and C as the inputs to an AND gate;", mk: "1 mark" },
-        { m: "the two AND outputs into a NOR gate whose output is Q;", mk: "1 mark", n: "A. OR followed by NOT. MAX 3 if the logic is not fully correct. Draw the expression GIVEN, not a simplified equivalent." }
+        { m: "the two AND outputs into a NOR gate whose output is Q;", mk: "1 mark", n: "A. OR followed by NOT. MAX 3 if the logic is not fully correct. Draw the expression GIVEN, not a simplified equivalent.", fig: A_AL19 }
       ], result: "AND, NOT→AND, NOR", try: [{ gates: { inputs: ["A", "B", "C"], gates: [{ id: "A1", type: "AND", in: ["A", "B"] }, { id: "NB", type: "NOT", in: ["B"] }, { id: "A2", type: "AND", in: ["NB", "C"] }, { id: "Q", type: "NOR", in: ["A1", "A2"] }], out: "Q", fill: true, cap: "**Your turn.** Fill in Q's column for the drawn circuit." } }] } },
     { worked: { tag: "exam", title: "Draw $Q = \\overline{\\overline{A \\cdot B} + C}$", src: "AS June 2022 · P2 Q07.3 · 2 marks",
       q: "Draw the logic circuit for the Boolean expression $Q = \\overline{\\overline{A \\cdot B} + C}$.",
       steps: [
         { m: "A and B into an AND gate followed by a NOT gate // A and B into a NAND gate;", mk: "1 mark" },
-        { m: "the final two gates are an OR followed by a NOT // the final gate is a NOR (inputs: the NAND output and C);", mk: "1 mark", n: "A. 2 marks for a correctly simplified expression drawn correctly. MAX 1 if the circuit does not reflect the expression." }
+        { m: "the final two gates are an OR followed by a NOT // the final gate is a NOR (inputs: the NAND output and C);", mk: "1 mark", n: "A. 2 marks for a correctly simplified expression drawn correctly. MAX 1 if the circuit does not reflect the expression.", fig: A_AS22 }
       ], result: "NAND into NOR with C", try: [{ gates: { inputs: ["A", "B", "C"], gates: [{ id: "N", type: "NAND", in: ["A", "B"] }, { id: "Q", type: "NOR", in: ["N", "C"] }], out: "Q", pick: "Q", cap: "**Your turn.** The NAND is drawn; pick the final gate that gives $\\overline{\\overline{A \\cdot B} + C}$." } }] } },
     { worked: { tag: "exam", title: "Draw without simplifying", src: "A-level June 2024 · P2 Q06.1 · 4 marks",
       q: "Draw a logic circuit for $Q = \\overline{\\overline{A} \\cdot B + B + C \\cdot D}$. Do not simplify the expression.",
@@ -306,32 +303,32 @@ C["compsci:4.6.4.1"] = {
         { m: "A into a NOT gate; its output and B into an AND gate;", mk: "1 mark" },
         { m: "C and D into an AND gate;", mk: "1 mark", n: "A. C OR B then AND D (a precedence misunderstanding) for this point." },
         { m: "B and the output of the C·D AND gate (with $\\overline{A} \\cdot B$) into a NOR gate;", mk: "1 mark" },
-        { m: "the NOR gate connected to output Q;", mk: "1 mark", n: "A. OR then NOT for NOR. MAX 3 if not fully correct. A three-input NOR, or two ORs then a NOT, both work." }
+        { m: "the NOR gate connected to output Q;", mk: "1 mark", n: "A. OR then NOT for NOR. MAX 3 if not fully correct. A three-input NOR, or two ORs then a NOT, both work.", fig: A_AL24 }
       ], result: "NOT·AND, AND, 3-input NOR", try: [{ gates: { inputs: ["A", "B", "C", "D"], gates: [{ id: "NA", type: "NOT", in: ["A"] }, { id: "A1", type: "AND", in: ["NA", "B"] }, { id: "A2", type: "AND", in: ["C", "D"] }, { id: "Q", type: "NOR", in: ["A1", "B", "A2"] }], out: "Q", pick: "Q", cap: "**Your turn.** Pick the three-input gate that finishes $\\overline{\\overline{A} \\cdot B + B + C \\cdot D}$." } }] } },
     { worked: { tag: "exam", title: "Only AND, OR and NOT", src: "AS June 2025 · P2 Q08.2 · 3 marks",
       q: "Draw a logic circuit for $Q = \\overline{X + Y} + \\overline{(Z \\cdot Y) + X}$ using only AND, OR and NOT gates.",
       steps: [
         { m: "$\\overline{X + Y}$: X and Y into an OR gate, then a NOT gate;", mk: "1 mark" },
         { m: "$\\overline{(Z \\cdot Y) + X}$: Z and Y into an AND, its output and X into an OR, then a NOT;", mk: "1 mark" },
-        { m: "the two NOT outputs into an OR gate giving Q.", mk: "1 mark", n: "DPT (one dependent penalty) for any NOR/NAND/XOR gate — the question forbids them. MAX 2 if not fully correct." }
+        { m: "the two NOT outputs into an OR gate giving Q.", mk: "1 mark", n: "DPT (one dependent penalty) for any NOR/NAND/XOR gate — the question forbids them. MAX 2 if not fully correct.", fig: A_ANO }
       ], result: "OR→NOT, AND→OR→NOT, then OR", try: [{ gates: { inputs: ["X", "Y", "Z"], gates: [{ id: "O1", type: "OR", in: ["X", "Y"] }, { id: "N1", type: "NOT", in: ["O1"] }, { id: "A1", type: "AND", in: ["Z", "Y"] }, { id: "O2", type: "OR", in: ["A1", "X"] }, { id: "N2", type: "NOT", in: ["O2"] }, { id: "Q", type: "OR", in: ["N1", "N2"] }], out: "Q", fill: true, cap: "**Your turn.** Fill in Q's column for the AND/OR/NOT circuit." } }] } },
 
     { page: "Decoders and circuits with a purpose" },
     { callout: { t: "formula", h: "Method: \"explain the purpose\"", body: "Complete the truth table first, then read it **as data**: what do the outputs *mean* for the inputs? A sum and carry → an adder. Exactly one output on for each input number → a decoder. A 1 for some characters only → a classifier (letter, capital)." } },
-    { worked: { tag: "exam", title: "The 7-segment display circuit", src: "A-level June 2020 · P2 Q06.2–06.3 · 5 marks",
-      q: "Inputs X3 X2 X1 X0 are a decimal digit 0–9 in binary. Intermediate points: A = NOT X2; B = A AND X1; C = X1 NAND X0; D = X2 AND C; E = B OR D; Q = X3 OR E. (a) Complete the trace table for the digits 0–9. (b) Which segment does Q control?",
+    { worked: { tag: "exam", title: "The 7-segment display circuit", src: "A-level June 2020 · P2 Q06.2–06.3 · 5 marks", fig: F_SEG,
+      q: "The circuit in the figure has inputs X3 X2 X1 X0 (a decimal digit 0–9 in binary), intermediate points A to E and output Q. (a) Complete the trace table for the digits 0–9:\n\n| Digit | X3 | X2 | X1 | X0 | A | B | C | D | E | Q |\n|---|---|---|---|---|---|---|---|---|---|---|\n| 0 | 0 | 0 | 0 | 0 | ? | ? | ? | ? | ? | ? |\n| 1 | 0 | 0 | 0 | 1 | ? | ? | ? | ? | ? | ? |\n| 2 | 0 | 0 | 1 | 0 | ? | ? | ? | ? | ? | ? |\n| 3 | 0 | 0 | 1 | 1 | ? | ? | ? | ? | ? | ? |\n| 4 | 0 | 1 | 0 | 0 | ? | ? | ? | ? | ? | ? |\n| 5 | 0 | 1 | 0 | 1 | ? | ? | ? | ? | ? | ? |\n| 6 | 0 | 1 | 1 | 0 | ? | ? | ? | ? | ? | ? |\n| 7 | 0 | 1 | 1 | 1 | ? | ? | ? | ? | ? | ? |\n| 8 | 1 | 0 | 0 | 0 | ? | ? | ? | ? | ? | ? |\n| 9 | 1 | 0 | 0 | 1 | ? | ? | ? | ? | ? | ? |\n\n(b) Which segment does Q control?",
       steps: [
-        { m: "A: 1,1,1,1,0,0,0,0,1,1 · C: 1,1,1,0,1,1,1,0,1,1", mk: "1 mark", n: "Digits 0–9 in order." },
+        { m: "A: 1,1,1,1,0,0,0,0,1,1 · C: 1,1,1,0,1,1,1,0,1,1\n\n| Digit | X3 | X2 | X1 | X0 | A | B | C | D | E | Q |\n|---|---|---|---|---|---|---|---|---|---|---|\n| 0 | 0 | 0 | 0 | 0 | 1 | 0 | 1 | 0 | 0 | 0 |\n| 1 | 0 | 0 | 0 | 1 | 1 | 0 | 1 | 0 | 0 | 0 |\n| 2 | 0 | 0 | 1 | 0 | 1 | 1 | 1 | 0 | 1 | 1 |\n| 3 | 0 | 0 | 1 | 1 | 1 | 1 | 0 | 0 | 1 | 1 |\n| 4 | 0 | 1 | 0 | 0 | 0 | 0 | 1 | 1 | 1 | 1 |\n| 5 | 0 | 1 | 0 | 1 | 0 | 0 | 1 | 1 | 1 | 1 |\n| 6 | 0 | 1 | 1 | 0 | 0 | 0 | 1 | 1 | 1 | 1 |\n| 7 | 0 | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0 |\n| 8 | 1 | 0 | 0 | 0 | 1 | 0 | 1 | 0 | 0 | 1 |\n| 9 | 1 | 0 | 0 | 1 | 1 | 0 | 1 | 0 | 0 | 1 |", mk: "1 mark", n: "Digits 0–9 in order." },
         { m: "B: 0,0,1,1,0,0,0,0,0,0 · D: 0,0,0,0,1,1,1,0,0,0", mk: "1 mark" },
         { m: "E: 0,0,1,1,1,1,1,0,0,0", mk: "1 mark" },
         { m: "Q: 0,0,1,1,1,1,1,0,1,1", mk: "1 mark", n: "MAX 3 if any value is wrong." },
         { h: "(b)", m: "Q is off only for 0, 1 and 7 — the digits without a **middle bar**: Q controls the middle segment (labelled b in that paper's figure).", mk: "1 mark" }
       ], result: "The middle segment", try: [{ gates: { inputs: ["X3", "X2", "X1", "X0"], gates: [{ id: "A", type: "NOT", in: ["X2"] }, { id: "B", type: "AND", in: ["A", "X1"] }, { id: "C", type: "NAND", in: ["X1", "X0"] }, { id: "D", type: "AND", in: ["X2", "C"] }, { id: "E", type: "OR", in: ["B", "D"] }, { id: "Q", type: "OR", in: ["X3", "E"] }], out: "Q", pick: "C", cap: "**Your turn.** Gate C is hidden: pick it so Q lights the middle bar for 2–6, 8 and 9. (Rows 10–15 are not digits; the circuit still gives them a value.)" } }] } },
     { worked: { tag: "exam", title: "A 3-to-8 decoder", src: "A-level June 2021 · P2 Q04.1–04.4 · 7 marks",
-      q: "A circuit has inputs X2 X1 X0 and outputs Q0–Q7; each Qn is an AND of the three inputs, each inverted or not. (a) Write an expression for Q1. (b) Complete the truth table. (c) Explain the purpose of the circuit. (d) A second circuit ORs X0 and X1, ORs the result with X2, then inverts it giving S. Which output is S equivalent to?",
+      q: "A circuit has inputs X2 X1 X0 and outputs Q0–Q7; each Qn is an AND of the three inputs, each inverted or not. (a) Write an expression for Q1. (b) Complete the truth table:\n\n| X2 | X1 | X0 | Q0 | Q1 | Q2 | Q3 | Q4 | Q5 | Q6 | Q7 |\n|---|---|---|---|---|---|---|---|---|---|---|\n| 0 | 0 | 0 | ? | ? | ? | ? | ? | ? | ? | ? |\n| 0 | 0 | 1 | ? | ? | ? | ? | ? | ? | ? | ? |\n| 0 | 1 | 0 | ? | ? | ? | ? | ? | ? | ? | ? |\n| 0 | 1 | 1 | ? | ? | ? | ? | ? | ? | ? | ? |\n| 1 | 0 | 0 | ? | ? | ? | ? | ? | ? | ? | ? |\n| 1 | 0 | 1 | ? | ? | ? | ? | ? | ? | ? | ? |\n| 1 | 1 | 0 | ? | ? | ? | ? | ? | ? | ? | ? |\n| 1 | 1 | 1 | ? | ? | ? | ? | ? | ? | ? | ? |\n\n(c) Explain the purpose of the circuit. (d) A second circuit ORs X0 and X1, ORs the result with X2, then inverts it giving S. Which output is S equivalent to?",
       steps: [
         { h: "(a)", m: "$Q1 = \\overline{X2} \\cdot \\overline{X1} \\cdot X0$", mk: "1 mark", n: "A. logically equivalent." },
-        { h: "(b)", m: "Each row has exactly one 1: input 000 → Q0, 001 → Q1, … 111 → Q7.", mk: "3 marks", n: "1 row correct 1 mark; 4 rows 2 marks; all 8 rows 3 marks." },
+        { h: "(b)", m: "Each row has exactly one 1: input 000 → Q0, 001 → Q1, … 111 → Q7.\n\n| X2 | X1 | X0 | Q0 | Q1 | Q2 | Q3 | Q4 | Q5 | Q6 | Q7 |\n|---|---|---|---|---|---|---|---|---|---|---|\n| 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |\n| 0 | 0 | 1 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 |\n| 0 | 1 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 |\n| 0 | 1 | 1 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 |\n| 1 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 |\n| 1 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 |\n| 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |\n| 1 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 |", mk: "3 marks", n: "1 row correct 1 mark; 4 rows 2 marks; all 8 rows 3 marks." },
         { h: "(c)", m: "Output Qn is 1 when the binary input pattern has the value n // it is a (3-bit) binary decoder;", mk: "2 marks", n: "1 mark only for \"one different output is on for each input pattern\" // \"converts binary to decimal\"." },
         { h: "(d)", m: "$S = \\overline{X0 + X1 + X2} = \\overline{X0} \\cdot \\overline{X1} \\cdot \\overline{X2}$ (De Morgan) → **Q0**;", mk: "1 mark", n: "NE. \"0\"." }
       ], result: "Q1 = X̄2·X̄1·X0; a binary decoder; S = Q0", try: [{ gates: { inputs: ["X2", "X1", "X0"], gates: [{ id: "O1", type: "OR", in: ["X0", "X1"] }, { id: "O2", type: "OR", in: ["O1", "X2"] }, { id: "S", type: "NOT", in: ["O2"] }], out: "S", outName: "S", fill: true, cap: "**Your turn.** The second circuit of part (d): fill in S. It is 1 on exactly one row — the row where Q0 is 1." } }] } },
@@ -374,15 +371,15 @@ C["compsci:4.6.4.1"] = {
     ] } },
     { callout: { t: "tip", h: "Concatenating full adders", body: "An n-bit adder chains n full adders: the **carry out of each column is the carry in of the next** (a ripple-carry adder). This is the ALU's adder (4.7.3.1) and does exactly the column addition of 4.5.4.3 — carry out of the top column is the overflow/carry flag." } },
     { callout: { t: "miscon", h: "\"A half adder adds half a number\"", body: "It adds two single bits. It is \"half\" because it handles only half the job of a column — it has no carry **in**. Calling a full adder circuit \"an adder\" or \"a half adder\" is **NE.** (A-level 2018 Q03.3)." } },
-    { worked: { tag: "exam", title: "Purpose of Figure 5", src: "A-level June 2018 · P2 Q03.3 · 1 mark",
-      q: "Explain the purpose of the circuit in Figure 5 (outputs G and H above).",
+    { worked: { tag: "exam", title: "Purpose of Figure 5", src: "A-level June 2018 · P2 Q03.3 · 1 mark", fig: F_FIG5,
+      q: "Explain the purpose of the circuit in the figure (inputs A, B, C; outputs G and H).",
       steps: [{ m: "It adds together its (three) inputs // it is a **full adder** circuit;", mk: "1 mark", n: "NE. half-adder, adder." }], result: "Full adder" } },
     { worked: { tag: "exam", title: "Exactly two gates", src: "A-level June 2023 · P2 Q09.1–09.2 · 4 marks",
-      q: "Table 4: inputs A B → outputs C D: 00 → 0 0, 01 → 0 1, 10 → 0 1, 11 → 1 0. (a) Draw a logic circuit that produces these outputs using exactly two gates. (b) Explain the purpose of the circuit.",
+      q: "A circuit has inputs A and B and outputs C and D:\n\n| A | B | C | D |\n|---|---|---|---|\n| 0 | 0 | 0 | 0 |\n| 0 | 1 | 0 | 1 |\n| 1 | 0 | 0 | 1 |\n| 1 | 1 | 1 | 0 |\n\n(a) Draw a logic circuit that produces these outputs using exactly two gates. (b) Explain the purpose of the circuit.",
       steps: [
         { m: "(a) C = A·B: A and B into an AND gate whose output is C;", mk: "1 mark" },
         { m: "D = A ⊕ B: A and B into an XOR gate whose output is D;", mk: "1 mark" },
-        { m: "circuit fully correct with exactly two gates;", mk: "1 mark", n: "Building XOR from AND/OR/NOT is correct but uses too many gates: 2 marks." },
+        { m: "circuit fully correct with exactly two gates;", mk: "1 mark", n: "Building XOR from AND/OR/NOT is correct but uses too many gates: 2 marks.", fig: A_HALF },
         { m: "(b) It adds two bits together // it is a **half adder**;", mk: "1 mark", n: "A. \"an adder\" as BOD. R. full adder." }
       ], result: "AND + XOR: a half adder", try: [{ gates: { inputs: ["A", "B"], gates: [{ id: "C", type: "AND", in: ["A", "B"] }, { id: "D", type: "XOR", in: ["A", "B"] }], out: "D", outName: "D", pick: "D", cap: "**Your turn.** The half adder's sum D: pick the gate." } }] } },
 
@@ -420,14 +417,14 @@ C["compsci:4.6.4.1"] = {
     { worked: { tag: "exam", title: "Purpose of a D-type flip-flop", src: "A-level June 2017 · P2 Q04.4 · 1 mark",
       q: "Explain the general purpose of a D-type flip-flop.",
       steps: [{ m: "Used to store state (of the data input) // used as a memory unit;", mk: "1 mark", n: "R. if stated that it keeps its state when the power is turned off." }], result: "Stores one bit" } },
-    { worked: { tag: "exam", title: "The other input", src: "A-level June 2017 · P2 Q04.5 · 2 marks",
+    { worked: { tag: "exam", title: "The other input", src: "A-level June 2017 · P2 Q04.5 · 2 marks", fig: F_FF,
       q: "One input to a D-type flip-flop is a data signal. State what the other input is and what it is used for.",
       steps: [
         { m: "Input: clock / trigger / enable;", mk: "1 mark", n: "R. set / reset." },
         { m: "Used for: the state of the data input is stored // the output is updated to reflect the current state of the input;", mk: "1 mark", n: "A. synchronising a group of flip-flops. R. \"changes the state of the flip-flop\"." }
       ], result: "Clock — when to store D" } },
-    { worked: { tag: "exam", title: "A pulse on the clock", src: "A-level June 2024 · P2 Q06.2 · 1 mark",
-      q: "Figure 3 shows an edge-triggered D-type flip-flop. Explain how the output Q will be affected when a pulse is received on the Clock input.",
+    { worked: { tag: "exam", title: "A pulse on the clock", src: "A-level June 2024 · P2 Q06.2 · 1 mark", fig: F_FF,
+      q: "The figure shows an edge-triggered D-type flip-flop. Explain how the output Q will be affected when a pulse is received on the Clock input.",
       steps: [{ m: "Output Q will change to (reflect the current value of) D // if D = 1, Q is set to 1 and if D = 0, Q is set to 0;", mk: "1 mark", n: "NE. \"Q will update\"." }], result: "Q takes the value of D" } },
 
     { page: "Exam toolkit" },
@@ -531,16 +528,16 @@ C["compsci:4.6.5.1"] = {
       it.push(lab(410, 40, "NOT(A·B)", { size: 11.5 }), lab(410, 60, "= Ā + B̄", { size: 11.5 }), lab(410, 82, "a NAND is an OR with", { size: 10.5, b: false, c: "muted" }), lab(410, 96, "inverted inputs", { size: 10.5, b: false, c: "muted" }));
     }, "De Morgan as circuits: bubbles move across a gate and swap AND ↔ OR. Likewise a NOR is an AND with inverted inputs.") },
     { worked: { tag: "exam", title: "Prove an equivalence with a truth table", src: "AS June 2017 · P2 Q05.2 · 3 marks",
-      q: "Complete the truth table to prove that $A + \\overline{B}$ is equivalent to $\\overline{\\overline{A} \\cdot B}$ (rows AB = 00, 01, 10, 11).",
+      q: "Complete the truth table to prove that $A + \\overline{B}$ is equivalent to $\\overline{\\overline{A} \\cdot B}$:\n\n| A | B | $\\overline{B}$ | $A + \\overline{B}$ | $\\overline{A}$ | $\\overline{A} \\cdot B$ | $\\overline{\\overline{A} \\cdot B}$ |\n|---|---|---|---|---|---|---|\n| 0 | 0 | ? | ? | ? | ? | ? |\n| 0 | 1 | ? | ? | ? | ? | ? |\n| 1 | 0 | ? | ? | ? | ? | ? |\n| 1 | 1 | ? | ? | ? | ? | ? |",
       steps: [
-        { m: "$\\overline{B}$: 1, 0, 1, 0 and $\\overline{A}$: 1, 1, 0, 0", mk: "1 mark" },
+        { m: "$\\overline{B}$: 1, 0, 1, 0 and $\\overline{A}$: 1, 1, 0, 0\n\n| A | B | $\\overline{B}$ | $A + \\overline{B}$ | $\\overline{A}$ | $\\overline{A} \\cdot B$ | $\\overline{\\overline{A} \\cdot B}$ |\n|---|---|---|---|---|---|---|\n| 0 | 0 | 1 | 1 | 1 | 0 | 1 |\n| 0 | 1 | 0 | 0 | 1 | 1 | 0 |\n| 1 | 0 | 1 | 1 | 0 | 0 | 1 |\n| 1 | 1 | 0 | 1 | 0 | 0 | 1 |", mk: "1 mark" },
         { m: "$\\overline{A} \\cdot B$: 0, 1, 0, 0", mk: "1 mark" },
         { m: "$A + \\overline{B}$: 1, 0, 1, 1 and $\\overline{\\overline{A} \\cdot B}$: 1, 0, 1, 1 — identical columns prove the equivalence.", mk: "1 mark", n: "I. order of columns." }
       ], result: "Both columns 1 0 1 1", try: [{ notesOnly: true, grid: { cols: ["A", "B", "$\\overline{B}$", "$A \\cdot \\overline{B}$", "$\\overline{A} + B$", "$\\overline{\\overline{A} + B}$"], rows: [["0", "0", "1", "0", "1", "0"], ["0", "1", "0", "0", "1", "0"], ["1", "0", "1", "1", "0", "1"], ["1", "1", "0", "0", "1", "0"]], given: [[0, 0], [0, 1], [1, 0], [1, 1], [2, 0], [2, 1], [3, 0], [3, 1]], cap: "**Your turn.** The dual: complete the table to show $A \\cdot \\overline{B} = \\overline{\\overline{A} + B}$." } }] } },
     { worked: { tag: "exam", title: "Complete the table; name the law", src: "A-level June 2022 · P2 Q03.1–03.2 · 2 marks",
-      q: "Complete the truth table with columns A + B, $\\overline{A}$, $\\overline{B}$, $\\overline{A} \\cdot \\overline{B}$, $\\overline{\\overline{A} \\cdot \\overline{B}}$, then state the name of the law it demonstrates.",
+      q: "Complete the truth table, then state the name of the law it demonstrates:\n\n| A | B | $A + B$ | $\\overline{A}$ | $\\overline{B}$ | $\\overline{A} \\cdot \\overline{B}$ | $\\overline{\\overline{A} \\cdot \\overline{B}}$ |\n|---|---|---|---|---|---|---|\n| 0 | 0 | ? | ? | ? | ? | ? |\n| 0 | 1 | ? | ? | ? | ? | ? |\n| 1 | 0 | ? | ? | ? | ? | ? |\n| 1 | 1 | ? | ? | ? | ? | ? |",
       steps: [
-        { m: "A + B: 0,1,1,1 · $\\overline{A}$: 1,1,0,0 · $\\overline{B}$: 1,0,1,0 · $\\overline{A} \\cdot \\overline{B}$: 1,0,0,0 · $\\overline{\\overline{A} \\cdot \\overline{B}}$: 0,1,1,1", mk: "1 mark" },
+        { m: "A + B: 0,1,1,1 · $\\overline{A}$: 1,1,0,0 · $\\overline{B}$: 1,0,1,0 · $\\overline{A} \\cdot \\overline{B}$: 1,0,0,0 · $\\overline{\\overline{A} \\cdot \\overline{B}}$: 0,1,1,1\n\n| A | B | $A + B$ | $\\overline{A}$ | $\\overline{B}$ | $\\overline{A} \\cdot \\overline{B}$ | $\\overline{\\overline{A} \\cdot \\overline{B}}$ |\n|---|---|---|---|---|---|---|\n| 0 | 0 | 0 | 1 | 1 | 1 | 0 |\n| 0 | 1 | 1 | 1 | 0 | 0 | 1 |\n| 1 | 0 | 1 | 0 | 1 | 0 | 1 |\n| 1 | 1 | 1 | 0 | 0 | 0 | 1 |", mk: "1 mark" },
         { m: "De Morgan's (law);", mk: "1 mark" }
       ], result: "De Morgan's law", try: [{ notesOnly: true, grid: { cols: ["A", "B", "$A \\cdot B$", "$\\overline{A \\cdot B}$", "$\\overline{A}$", "$\\overline{B}$", "$\\overline{A} + \\overline{B}$"], rows: [["0", "0", "0", "1", "1", "1", "1"], ["0", "1", "0", "1", "1", "0", "1"], ["1", "0", "0", "1", "0", "1", "1"], ["1", "1", "1", "0", "0", "0", "0"]], given: [[0, 0], [0, 1], [1, 0], [1, 1], [2, 0], [2, 1], [3, 0], [3, 1]], cap: "**Your turn.** De Morgan's other law: complete the table and compare the second column with the last." } }] } },
     { worked: { tag: "exam", title: "The single replacement gate", src: "AS June 2019 · P2 Q06.3 · 1 mark",
@@ -550,9 +547,9 @@ C["compsci:4.6.5.1"] = {
       q: "Apply De Morgan's law to $\\overline{A \\cdot B}$.",
       steps: [{ m: "$\\overline{A} + \\overline{B}$", mk: "1 mark" }], result: "Ā + B̄", try: [{ notesOnly: true, grid: { cols: ["A", "B", "$\\overline{A + B}$", "$\\overline{A} \\cdot \\overline{B}$"], rows: [["0", "0", "1", "1"], ["0", "1", "0", "0"], ["1", "0", "0", "0"], ["1", "1", "0", "0"]], given: [[0, 0], [0, 1], [1, 0], [1, 1], [2, 0], [2, 1], [3, 0], [3, 1]], cap: "**Your turn.** The other law, $\\overline{A + B} = \\overline{A} \\cdot \\overline{B}$: complete both columns." } }] } },
     { worked: { tag: "exam", title: "Simplify using a truth table", src: "AS June 2022 · P2 Q07.4 · 3 marks",
-      q: "Complete the truth table with columns $\\overline{B}$, $(A + \\overline{B})$, $(A + \\overline{B}) \\cdot B$, then use the final column to give a simplified expression for $(A + \\overline{B}) \\cdot B$.",
+      q: "Complete the truth table, then use the final column to give a simplified expression for $(A + \\overline{B}) \\cdot B$:\n\n| A | B | $\\overline{B}$ | $(A + \\overline{B})$ | $(A + \\overline{B}) \\cdot B$ |\n|---|---|---|---|---|\n| 0 | 0 | ? | ? | ? |\n| 0 | 1 | ? | ? | ? |\n| 1 | 0 | ? | ? | ? |\n| 1 | 1 | ? | ? | ? |",
       steps: [
-        { m: "$A + \\overline{B}$: 1, 0, 1, 1 (with $\\overline{B}$: 1, 0, 1, 0)", mk: "1 mark" },
+        { m: "$A + \\overline{B}$: 1, 0, 1, 1 (with $\\overline{B}$: 1, 0, 1, 0)\n\n| A | B | $\\overline{B}$ | $(A + \\overline{B})$ | $(A + \\overline{B}) \\cdot B$ |\n|---|---|---|---|---|\n| 0 | 0 | 1 | 1 | 0 |\n| 0 | 1 | 0 | 0 | 0 |\n| 1 | 0 | 1 | 1 | 0 |\n| 1 | 1 | 0 | 1 | 1 |", mk: "1 mark" },
         { m: "$(A + \\overline{B}) \\cdot B$: 0, 0, 0, 1", mk: "1 mark" },
         { m: "Only row 11 gives 1 → $A \\cdot B$", mk: "1 mark", n: "Algebra agrees: $A \\cdot B + \\overline{B} \\cdot B = A \\cdot B + 0$." }
       ], result: "A·B", try: [{ notesOnly: true, grid: { cols: ["A", "B", "$\\overline{A}$", "$A + B$", "$(A + B) \\cdot \\overline{A}$"], rows: [["0", "0", "1", "0", "0"], ["0", "1", "1", "1", "1"], ["1", "0", "0", "1", "0"], ["1", "1", "0", "1", "0"]], given: [[0, 0], [0, 1], [1, 0], [1, 1], [2, 0], [2, 1], [3, 0], [3, 1]], cap: "**Your turn.** Simplify $(A + B) \\cdot \\overline{A}$ the same way: the last column is one AND — which?" } }] } },

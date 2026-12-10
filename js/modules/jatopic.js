@@ -276,8 +276,12 @@
       panel.appendChild(box);
     }
     function renderReviews(panel) {
-      var j = KOS.ja.peek(), keys = facetKeys();
+      var j = KOS.ja.peek(), keys = facetKeys(), inQ = {};
       if (!keys.length) { panel.appendChild(KOS.ui.emptyState({ compact: true, body: "Its reviews start after the practice." })); return; }
+      /* JM-44: "due" only for what Reviews will ask today; a facet held
+         back (its sibling reviewed today) waits a day, a leech is set aside */
+      KOS.ja.due().forEach(function (k) { inQ[k] = true; });
+      function next(k, f) { return !f.due ? "—" : inQ[k] ? "due" : f.due > KOS.srs.todayISO() ? f.due : KOS.jaSrs.leech(f) ? "set aside" : "tomorrow"; }
       var list = el("div", { class: "k-ja-revlist", role: "table", "aria-label": "This lesson's reviews" }, [
         el("div", { class: "k-ja-revlist-r k-ja-revlist-h", role: "row" }, ["Item", "Skill", "Next", "Holds for"].map(function (h) { return el("span", { role: "columnheader", text: h }); }))
       ]);
@@ -286,7 +290,7 @@
         list.appendChild(el("div", { class: "k-ja-revlist-r", role: "row" }, [
           el("span", { role: "cell", lang: "ja", text: it ? it.w : p.item }),
           el("span", { role: "cell" }, [UI().skill(p.skill, { label: false })]),
-          el("span", { role: "cell", class: "k-mono", text: f.due ? (f.due <= KOS.srs.todayISO() ? "due" : f.due) : "—" }),
+          el("span", { role: "cell", class: "k-mono", text: next(k, f) }),
           el("span", { role: "cell", class: "k-mono", text: f.reps ? Math.round(f.s) + " d" : "new" })
         ]));
       });
@@ -369,7 +373,8 @@
           return el("li", { "data-state": st }, [el("b", { lang: "ja", text: it.w }), el("span", { text: isKana ? it.r : it.en[0] }), el("small", { text: st })]);
         }))
       ]));
-      var due = Object.keys(j.facets).filter(function (k) { var f = j.facets[k]; return L.items.indexOf(KOS.jaSrs.split(k).item) >= 0 && f.due && f.due <= KOS.srs.todayISO(); }).length;
+      /* JM-44: the queue's own count (invariant 26d), not every facet past its date */
+      var due = KOS.ja.due().filter(function (k) { return L.items.indexOf(KOS.jaSrs.split(k).item) >= 0; }).length;
       body.appendChild(el("section", { class: "k-insp-sec", "aria-label": "Next practice" }, [
         el("h2", { class: "k-kicker", text: "Next practice" }),
         el("dl", { class: "k-ja-dl" }, [["Practice", L.items.length + " items"], ["Due now", due ? String(due) : "—"]].map(function (r) { return el("div", {}, [el("dt", { text: r[0] }), el("dd", { text: r[1] })]); }))

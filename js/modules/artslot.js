@@ -11,7 +11,7 @@
   var CONDS = [["exam", "Exam Season", "while an exam window is open"], ["streak", "A streak milestone", "7, 14, 30 and 100 days, for that day"],
     ["weekend", "Weekend", "Saturday and Sunday"]];
 
-  function open(slot, done) {
+  function open(slot, done, opts) {
     var A = KOS.art, S = A.SLOTS[slot];
     if (!S) return;
     var overlay = el("div", { class: "k-dialog-overlay k-art-drawer-overlay" });
@@ -31,14 +31,12 @@
       return el("button", { type: "button", class: "k-art-thumb", "data-slot": slot, "aria-pressed": on ? "true" : "false", "aria-label": p.name, onclick: onClick }, [
         el("img", { src: A.src(p.id), alt: "", loading: "lazy" }), el("span", { text: p.name })]);
     }
-    var peekOwn = false;
+    var peekOwn = !!(opts && opts.mode === "own");
     function paint() {
       var c = A.cfg(slot) || { mode: slot === "home" ? "rotate" : "one", by: "time", period: slot === "focus" ? "tod" : "season" };
       var list = A.pool(slot);
       var stored = c;
-      /* AX-36: while "Your own" is locked the segment only PREVIEWS the lock
-         card; the slot's rule is written only once the unlock is owned */
-      if (peekOwn && !A.canUpload(slot)) c = Object.assign({}, c, { mode: "own" }); else peekOwn = false;
+      if (peekOwn) c = Object.assign({}, c, { mode: "own" });
       function save(patch) { peekOwn = false; var n = Object.assign({}, stored, patch); A.setCfg(slot, n); KOS.a11y && KOS.a11y.announce(S.name + ": " + A.explain(slot)); paint(); }
       box.innerHTML = "";
       box.appendChild(el("div", { class: "k-dialog-head", "data-ui": "ui.dialog-head" }, [
@@ -91,7 +89,7 @@
               KOS.imageCrop.open({ title: "Your own picture · " + S.name, description: "Drag the focal point; the slot keeps it at every width.",
                 source: mine ? mine.src : "", crop: mine ? mine.crop : null, aspect: S.aspect, allowUpload: true,
                 fileOptions: { maxWidth: 1920, maxHeight: 1200, maxBytes: 620 * 1024, quality: 0.82 },
-                onSave: function (r) { A.setOwn(slot, { src: r.source, crop: r.crop }, function () { paint(); KOS.rerender && KOS.rerender(); }); } });
+                onSave: function (r) { A.setOwn(slot, { src: r.source, crop: r.crop }, function () { if (peekOwn) { peekOwn = false; A.setCfg(slot, Object.assign({}, stored, { mode: "own" })); } paint(); KOS.rerender && KOS.rerender(); }); } });
             } }),
             mine ? el("button", { type: "button", class: "k-btn k-btn--sm k-btn--quiet", text: "Remove", onclick: function () { A.setOwn(slot, null, function () { paint(); KOS.rerender && KOS.rerender(); }); } }) : null
           ].filter(Boolean)));
@@ -101,6 +99,7 @@
       body.appendChild(el("p", { class: "k-art-now", "data-ui": "art.now" }, [el("span", { "aria-hidden": "true", text: "◐ " }), A.explain(slot)]));
     }
     paint();
+    if (peekOwn && A.canUpload(slot)) A.loadOwn(paint);
     KOS.ui.openDialog(overlay, { label: S.name });
   }
   KOS.artSlot = { open: open };

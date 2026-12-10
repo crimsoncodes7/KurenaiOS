@@ -113,7 +113,10 @@ step("C · T3: Mind Daily 15, Lesson Cards tab, and Lesson Check use canonical e
   const firstLesson = M.lessons()[0];
   assert(firstLesson, "Mind has a first lesson");
 
-  /* Pure read check on Mind Lesson Cards tab (invariant 137 / smoke110 D) */
+  /* Pure read check on Mind Lesson Cards tab (invariant 137 / smoke110 D);
+     MI-24: the tab studies only a FINISHED lesson's cards */
+  M.peek().lessons[firstLesson.id] = Object.assign({}, M.peek().lessons[firstLesson.id], { doneAt: Date.now() });
+  KOS.store.save();
   const mindBefore = JSON.stringify(KOS.store.state.mind);
   const srsBefore = JSON.stringify(KOS.store.state.srs);
   KOS.show("ref", { subject: "mind", ref: firstLesson.id });

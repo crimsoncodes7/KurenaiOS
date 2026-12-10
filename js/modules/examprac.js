@@ -611,7 +611,7 @@
     /* the gain against what was planned: Pacing rows the planner sent on
        these leaves between the two attempts */
     var planned = {};
-    if (KOS.pacing) KOS.pacing.entries().forEach(function (p) { if (p.tag && p.wb >= prev.date && p.wb <= e.date) (p.refs || []).forEach(function (r) { planned[p.subject + ":" + r] = true; }); });
+    if (KOS.pacing) KOS.pacing.visible().forEach(function (p) { if (p.tag && p.wb >= prev.date && p.wb <= e.date) (p.refs || []).forEach(function (r) { planned[p.subject + ":" + r] = true; }); });
     var gPlan = 0, gOther = 0;
     cmp.rows.forEach(function (r) { if (planned[r.key]) gPlan += r.change; else gOther += r.change; });
     var worst = cmp.worse.slice().sort(function (a, b) { return a.change - b.change; })[0];

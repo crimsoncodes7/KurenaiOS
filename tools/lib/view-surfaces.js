@@ -17,7 +17,7 @@ const SURFACES = [
   ["exams"], ["exams", "readiness"], ["exams", "plan"], ["exams", "practice"], ["pacing"], ["pacing", { tab: "braid" }], ["errorlog"],
   ["code", { page: "map" }], ["code", { page: "skills" }], ["code", { page: "retrieval" }],
   ["japanese", { page: "path" }], ["japanese", { page: "kana" }], ["japanese", { page: "reviews" }], ["japanese", { page: "skills" }],
-  ["mind", { page: "path" }], ["mind", { page: "journal" }], ["mind", { page: "positions" }],
+  ["mind", { page: "path" }], ["mind", { page: "daily" }], ["mind", { page: "journal" }], ["mind", { page: "positions" }],
   ["creatives", { page: "tracks" }], ["creatives", { page: "log" }], ["creatives", { page: "portfolio" }],
   ["focus"], ["reminders"], ["routines"], ["routines", "routines"], ["routines", "history"], ["routines", "settings"], ["calendar"],
   ["money"], ["money", "transactions"], ["money", "budgets"], ["money", "recurring"], ["money", "pots"], ["money", "month"],
@@ -29,6 +29,9 @@ const SURFACES = [
   ["sims"], ["worked"], ["trace"], ["oop"], ["reports"]
 ];
 
+/* state keys made on first use, not in the store's defaults */
+const OPTIONAL = ["errorLog", "folders", "exams", "ext", "dayReview", "creatives", "mind", "japanese", "code"];
+
 /* The keys of KOS.store.state read between the start and the end of the
    view's own render function (the synchronous part: where a page reads the
    state it draws). The shell's own reads — the rail's counters, the HUD —
@@ -39,7 +42,10 @@ async function reads(app, view, arg) {
   const seen = new Set();
   let on = false;
   const vals = {};
-  const keys = Object.keys(S);
+  /* CARBON-1-2: a key the account has not made yet (errorLog before the
+     first mistake) is trapped too, so a read of it is seen */
+  const absent = OPTIONAL.filter((k) => !(k in S));
+  const keys = Object.keys(S).concat(absent);
   keys.forEach((k) => {
     vals[k] = S[k];
     Object.defineProperty(S, k, { configurable: true, enumerable: true,
@@ -50,7 +56,10 @@ async function reads(app, view, arg) {
   if (real.reads) KOS.views[view].reads = real.reads;
   try { KOS.show(view, arg); } finally {
     KOS.views[view] = real;
-    keys.forEach((k) => { Object.defineProperty(S, k, { configurable: true, enumerable: true, writable: true, value: vals[k] }); });
+    keys.forEach((k) => {
+      if (absent.indexOf(k) !== -1 && vals[k] === undefined) delete S[k];
+      else Object.defineProperty(S, k, { configurable: true, enumerable: true, writable: true, value: vals[k] });
+    });
   }
   await app.settle();
   seen.delete("ui");

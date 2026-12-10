@@ -1,42 +1,28 @@
 /* Kurenai OS — core/redraw.js
    The redraw policy, the change bus and the view lifecycle (quality
-   programme W2; replaces the kos-redraw-1 stopgap in ui.js).
+   programme W2; decision B4, invariants 65 and 164–166). It replaced
+   never redrawing a study page (stale without a word, SY-26; an editor
+   writing over another device's work, SY-18).
 
-   THE PROBLEM. A page is drawn from the state. When the state moves behind
-   the page — a cloud pull, another tab's write, a habit ticking itself, a
-   picture loading — the old answer was to remount the page, which lost what
-   the reader was in the middle of. The stopgap answered by never redrawing
-   a study page at all, which left it stale without a word (SY-26) and let a
-   stale editor write over what another device had added (SY-18).
-
-   THE POLICY (decision B4, invariants 65 and 164–166):
-
-   1. A background change says WHAT changed: the top-level keys of the
-      state document that moved, and the stores outside it (`db:media`,
+   1. A background change says WHAT changed: the state document's
+      top-level keys that moved, and the stores outside it (`db:media`,
       `db:money`, `db:files`, `db:ink`, `db:mind`, `db:reports`,
-      `db:reviews`, `art`, `ext:gcal`). KOS.changes.snapshot()/diff() work
-      that out for the state document; a store's replicator names itself.
-   2. A view DECLARES what it reads (KOS.viewReads, below). A change that
-      touches nothing the page on screen reads redraws nothing.
-   3. A change the page does read is applied at a SAFE POINT:
-        - on a task page (work lives in the page itself: a topic, a review,
-          a lesson, a vault) and while a page says it holds unsaved work
-          (KOS.view.hold), never by itself — a chip in the page header says "Updated on
-          another device · Refresh", and leaving the page draws the next
-          one from the fresh state anyway;
-        - elsewhere at once, unless you are typing, a dialog is open, a
-          pointer is down or (for a pull) you touched the page in the last
-          few seconds — then as soon as that ends.
-   4. A redraw keeps the reader's place: the page scroll, every inner
-      scroller, keyboard focus and the caret, and (a background redraw
-      only) text typed into a field and not yet submitted.
+      `db:reviews`, `art`, `ext:gcal`). KOS.changes.snapshot()/diff() find
+      the first; a store's replicator names itself.
+   2. A view DECLARES what it reads (KOS.viewReads); a change it does not
+      read redraws nothing.
+   3. A change it reads is applied at a SAFE POINT: on a task page (a
+      topic, a review, a lesson, a vault) or while a page holds unsaved
+      work (KOS.view.hold), never by itself — a chip says "Updated on
+      another device · Refresh"; elsewhere at once, unless typing, a
+      dialog, a pointer down or (a pull) a touch in the last few seconds.
+   4. A redraw keeps the scroll, inner scrollers, focus and caret, and (a
+      background redraw) text typed and not yet submitted.
 
-   THE LIFECYCLE. Each render of a page gets a record. KOS.view.onDispose,
-   signal() and token() let async work started for a page stop when that
-   page is replaced; memo() keeps a page's own state (the notes page, a
-   draft, a batch count) across redraws of one visit and keep() across
-   visits; guard() asks before unsaved work is left. A real navigation
-   closes the dialogs that were open over the page it leaves.            */
+   THE LIFECYCLE: each render gets a record. onDispose, signal() and
+   token() stop a page's async work when it is replaced; memo() keeps its
+   state across redraws of one visit, keep() across visits; guard() asks
+   before unsaved work is left; navigation closes the open dialogs.     */
 (function () {
   "use strict";
   var KOS = window.KOS;
@@ -52,7 +38,7 @@
      what the page really reads while it draws. `ui` is per device and is
      never a reason to redraw. */
   var STUDY = ["progress", "srs", "srsCfg", "questions", "custom", "edits", "sessions", "tracker", "exams", "itUnits",
-    "pacing", "assignments", "calendar", "resources", "errorLog"];
+    "pacing", "assignments", "calendar", "resources", "errorLog", "folders"];
   var SPACES = ["code", "japanese", "mind", "creatives"];
   var VAULT = ["media", "db:media", "artSlots", "art"];
   var READS = {
@@ -68,18 +54,17 @@
     exams: STUDY.concat(["goals", "governor", "db:files", "notify", "artSlots", "art"]),
     pacing: ["pacing", "progress", "assignments", "calendar", "reminders", "exams", "srs"],
     errorlog: ["errorLog", "custom", "srs"],
-    code: ["code", "progress", "srs", "srsCfg", "sessions", "governor", "edits", "goals"],
-    japanese: ["japanese", "progress", "srs", "srsCfg", "sessions", "governor", "edits"],
-    mind: ["mind", "progress", "srs", "srsCfg", "sessions", "governor", "edits", "db:mind"],
+    code: ["code", "progress", "srs", "srsCfg", "sessions", "governor", "edits", "goals", "errorLog"],
+    japanese: ["japanese", "progress", "srs", "srsCfg", "sessions", "governor", "edits", "errorLog"],
+    mind: ["mind", "progress", "srs", "srsCfg", "sessions", "governor", "edits", "db:mind", "exams"],
     creatives: ["creatives", "progress", "srs", "srsCfg", "sessions", "governor", "edits", "exams"],
     focus: ["focus", "sessions", "assignments", "calendar", "governor", "progress", "exams", "routines", "todo",
       "media", "db:media", "artSlots", "art"],
     calendar: ["calendar", "assignments", "reminders", "exams", "pacing", "money", "goals", "routines", "dayReview", "ext",
-      "ext:gcal", "itUnits", "db:money"],
+      "ext:gcal", "itUnits", "db:money", "sessions"],
     reminders: ["reminders", "pacing", "assignments", "ext", "todo", "routines"],
     routines: ["routines", "todo", "sessions", "governor", "dayReview", "focus", "goals", "code", "japanese", "srs",
       "pacing", "artSlots", "art"],
-    tasks: ["routines", "todo", "sessions", "governor", "dayReview", "pacing"],
     money: ["money", "wishlist", "goals", "db:money", "db:media", "artSlots", "art"],
     goals: ["*"],
     matrix: VAULT.concat(["wishlist", "sessions", "governor", "goals"]),
@@ -93,11 +78,12 @@
     notifications: ["notify", "notifyCloud", "exams"],
     reports: ["*"],
     data: ["*"], storage: ["*"],
-    files: ["db:files", "db:ink", "assignments", "exams", "calendar", "goals"],
+    files: ["db:files", "db:ink", "assignments", "exams", "calendar", "goals", "folders"],
     pen: [], connections: ["ext", "reminders", "calendar"],
     help: [],
     sims: ["governor"], worked: ["governor", "worked"], trace: ["governor", "trace"], oop: ["governor", "oop"]
   };
+  READS.tasks = READS.routines;
   /* work lives in the page itself: a background change waits for the reader */
   var TASK = { ref: 1, due: 1, review: 1, personaldeck: 1, code: 1, japanese: 1, mind: 1, creatives: 1,
     exams: 1, tracker: 1, errorlog: 1, assistant: 1, worked: 1, trace: 1, oop: 1, sims: 1, files: 1,
@@ -594,12 +580,16 @@
     if (KOS.inkUI && KOS.inkUI.busy && KOS.inkUI.busy()) return false;
     return applyMarked(why);
   }
+  /* capture: a page turn redraws its own button before the click would
+     bubble here. SY-28: a click that mounts a new run (Quiz after
+     Flashcards, a deck after Edit › Done) gives the held change its line
+     or chip again, so it is never left unsaid */
   document.addEventListener("click", function (e) {
-    if (!pending) return;
-    var t = e.target && e.target.closest ? e.target.closest("[role='tab'], [data-ui~='topic.page'], [data-ui~='topic.reader-step']") : null;
-    var m = mainEl();
-    if (t && m && m.contains(t)) setTimeout(function () { safePoint("turn"); }, 0);
-  }, true);   /* capture: a page turn redraws its own button before the click would bubble here */
+    var m = mainEl(), n = e.target;
+    if (!pending || !m) return;
+    var t = n && n.closest && m.contains(n) && n.closest("[role='tab'], [data-ui~='topic.page'], [data-ui~='topic.reader-step']");
+    setTimeout(function () { if (!(t && safePoint("turn"))) KOS.changes.place(); }, 0);
+  }, true);
   /* the short values on the page, by hook and place, to ring what moved */
   function values() {
     var m = mainEl(), out = {}, seen = {};

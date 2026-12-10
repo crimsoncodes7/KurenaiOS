@@ -226,7 +226,7 @@
     }
     var foot = el("div", { class: "k-fc-foot", "data-ui": "lab.controls fc.foot" }, [
       el("button", { type: "button", class: "k-fc-foot-btn", text: "⇄ Shuffle", onclick: function () { shuffleArr(queue); flipped = false; if (reviews) sync(false); show(); } }),
-      el("button", { type: "button", class: "k-fc-foot-btn", text: "↺ Restart", onclick: restart }),
+      opts.noRestart ? null : el("button", { type: "button", class: "k-fc-foot-btn", text: "↺ Restart", onclick: restart }),
       el("button", { type: "button", class: "k-fc-foot-btn", "aria-expanded": "false", text: "ⓘ Card stats", onclick: function (e) {
         e.stopPropagation();
         infoWrap.hidden = !infoWrap.hidden;
@@ -454,7 +454,7 @@
       front.innerHTML = MARK + '<span class="k-fc-kind k-fc-count">Session complete</span>' +
         '<div class="k-fc-text">' + total + " reviewed" +
         (counts.again === 0 ? " — clean sweep ★" : " · " + counts.again + " needed a retest") + "</div>" +
-        '<span class="k-fc-hint">every card is rescheduled — check Due Today tomorrow</span>';
+        '<span class="k-fc-hint">' + (opts.doneHint || "every card is rescheduled — check Due Today tomorrow") + '</span>';
       KOS.content.typeset(stage);
       history.textContent = "";
       meter.querySelectorAll("[data-ui~='fc.pip']").forEach(function (p) { KOS.ui.state(p, "cur", false); KOS.ui.state(p, "done", true); });
@@ -494,14 +494,11 @@
       }
     }
 
-    /* The listener rides `document` so the keys work without hunting for
-       focus, and removes ITSELF the first time it fires after the holder has
-       left the page — openTab() replaces the panel wholesale, so there is no
-       teardown callback to hang it on and a plain listener would accumulate
-       one dead session per tab switch. */
+    /* on `document`, so keys work without hunting for focus; it goes with
+       the holder (KOS.view.listen, CARBON-SWEEP2-3) */
     function bindKeys() {
       if (typeof document === "undefined" || !document.addEventListener) return;
-      document.addEventListener("keydown", onKey);
+      KOS.view.listen(holder, document, "keydown", onKey);
     }
     function onKey(e) {
       if (!holder.ownerDocument || !holder.ownerDocument.contains(holder)) {
@@ -643,7 +640,7 @@
       return list.filter(function (c) { var m = srs.peek(c.key); return !m || !m.due; });
     }
     var cards = readCards();
-    var mode = "study";
+    var mode = opts.deckOnly ? "manage" : "study";
     var newMemo = KOS.view && KOS.view.memo ? KOS.view.memo("fcNew", { on: false }, sid + ":" + ref) : { on: false };
 
     var studyTab = el("button", { type: "button", class: "k-seg-item", "data-ui": "fc.mode", role: "tab", text: "Study", onclick: function () { mode = "study"; render(); } });
@@ -651,7 +648,7 @@
     var newBtn = el("button", { type: "button", class: "k-seg-item k-fc-new-only", "data-ui": "fc.new-only", "aria-pressed": String(!!newMemo.on),
       onclick: function () { newMemo.on = !newMemo.on; render(); } });
     var bar = el("div", { class: "k-fc-modes" }, [
-      el("div", { class: "k-seg k-seg--loose", role: "tablist", "aria-label": "Flashcards" }, [studyTab, deckTab]),
+      el("div", { class: "k-seg k-seg--loose", role: "tablist", "aria-label": "Flashcards" }, opts.deckOnly ? [deckTab] : [studyTab, deckTab]),
       newBtn,
       /* a topic page writes cards in the study editor; a deck with no page
          adds them in the deck browser's own form */
@@ -685,7 +682,7 @@
         session(holder2, activeCards, { sid: sid, ref: ref, type: "flashcards",
           runKey: baseRun ? baseRun + (newOnly ? ":new" : "") : null,
           srs: opts.srs, noSessionLog: opts.noSessionLog, noTally: opts.noTally,
-          requeueAgain: opts.requeueAgain, onRate: opts.onRate,
+          requeueAgain: opts.requeueAgain, onRate: opts.onRate, noRestart: opts.noRestart, doneHint: opts.doneHint,
           onRestart: function () {
             if (newOnly && freshCards(readCards()).length === 0) { newMemo.on = false; render(); return true; }
             return false;

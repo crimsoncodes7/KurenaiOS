@@ -307,7 +307,7 @@
   var SYNC_DOMAINS = [specDomain, notesDomain, remindersDomain, assignmentsDomain,
     calendarDomain, personalCardsDomain, filesDomain, reportsDomain, plannerDomain, goalsDomain];
   /* where each group reads: what you study, then what you owe, then what you own */
-  var ORDER = "spec lessons- notes code creatives drafts exams reminders assignments calendar cards files reports achievements pages media planner goals".split(" ");
+  var ORDER = "spec lessons- notes code creatives drafts exams reminders assignments calendar cards errorlog files reports achievements pages media planner goals".split(" ");
   function orderOf(g) {
     var i = ORDER.indexOf(g.id.replace(/^(lessons-).*/, "$1"));
     return i < 0 ? 99 : g.id === "pages" && g.rank <= 1 ? -1 : i;

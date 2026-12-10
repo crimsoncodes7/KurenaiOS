@@ -278,9 +278,9 @@ C["compsci:4.9.1.2"] = {
     { worked: { tag: "exam", title: "Which statement is false?", src: "A-level June 2022 · P2 Q02.3 · 1 mark",
       q: "Which statement is false?\n\n- **A** The bit rate can be higher than the baud rate.\n- **B** Latency is the rate at which signals on a wire can change.\n- **C** Bandwidth is the range of frequencies a medium can transmit without significant loss.\n- **D** The greater the bandwidth the higher the achievable bit rate.",
       steps: [{ m: "**B** — that describes baud rate; latency is a delay;", mk: "1 mark" }], result: "B" } },
-    { worked: { tag: "exam", title: "Pick the bandwidth graph", src: "A-level June 2023 · P2 Q10.4 · 1 mark",
+    { worked: { tag: "exam", title: "Pick the bandwidth graph", src: "A-level June 2023 · P2 Q10.4 · 1 mark", fig: { x: [0, 7], y: [0, 6], w: 380, h: 280, axes: { x: "bandwidth", y: "bit rate", xt: [], yt: [], grid: false }, items: [{ fn: "x", from: 0, to: 5.5, label: "A", at: 5.5, c: "accent", w: 2 }, { fn: "4.3", from: 0, to: 5.5, label: "B", at: 5.5, c: "accent", w: 2 }, { fn: "5.5-0.65*x", from: 0, to: 5.5, label: "C", at: 5.5, c: "accent", w: 2 }, { fn: "0.1*x^2", from: 0, to: 5.5, label: "D", at: 5.5, c: "accent", w: 2 }] },
       q: "Which line on the graph (A–D) shows the correct relationship between the bandwidth and the bit rate of a communications medium?",
-      steps: [{ m: "**Line A** — the straight line through the origin (bit rate directly proportional to bandwidth);", mk: "1 mark" }], result: "The proportional line" } },
+      steps: [{ m: "**Line A** — the straight line through the origin (bit rate directly proportional to bandwidth);", mk: "1 mark", fig: { x: [0, 7], y: [0, 6], w: 380, h: 280, axes: { x: "bandwidth", y: "bit rate", xt: [], yt: [], grid: false }, items: [{ fn: "x", from: 0, to: 5.5, label: "A", at: 5.5, c: "good", w: 3 }, { fn: "4.3", from: 0, to: 5.5, label: "B", at: 5.5, c: "muted", w: 2 }, { fn: "5.5-0.65*x", from: 0, to: 5.5, label: "C", at: 5.5, c: "muted", w: 2 }, { fn: "0.1*x^2", from: 0, to: 5.5, label: "D", at: 5.5, c: "muted", w: 2 }] } }], result: "The proportional line" } },
 
     { page: "Exam toolkit" },
     { table: { head: ["Command word", "What earns the mark"], rows: [
@@ -377,14 +377,14 @@ C["compsci:4.9.2.1"] = {
       q: "Explain the operation of a physical star network topology.",
       steps: [
         { m: "Every device is directly connected to a central switch (A. hub) and sends its data via that switch;", mk: "1 mark" },
-        { m: "The switch sends packets of data to the intended recipient only // a hub sends every packet to every device;", mk: "1 mark", n: "DPT. server / router for switch. (AS 2018 Q08.2: same marks.)" }
+        { m: "The switch sends packets of data to the intended recipient only // a hub sends every packet to every device;", mk: "1 mark", n: "DPT. server / router for switch. (AS 2018 Q08.2: same marks.)", fig: { w: 340, h: 190, items: [{ node: "S", at: [170, 95], t: "Switch", shape: "box", w: 70, h: 30 }, { node: "P1", at: [50, 30], t: "PC 1", shape: "box", w: 56, h: 26 }, { node: "P2", at: [290, 30], t: "PC 2", shape: "box", w: 56, h: 26 }, { node: "P3", at: [50, 160], t: "PC 3", shape: "box", w: 56, h: 26 }, { node: "P4", at: [290, 160], t: "PC 4", shape: "box", w: 56, h: 26 }, { edge: ["S", "P1"] }, { edge: ["S", "P2"] }, { edge: ["S", "P3"] }, { edge: ["S", "P4"] }], cap: "Physical star: every device has its own cable to the central switch." } }
       ], result: "Central switch forwards" } },
     { worked: { tag: "exam", title: "Logical bus in operation", src: "AS June 2020 · P2 Q10.1 · 3 marks",
       q: "Explain the operation of a logical bus network topology.",
       steps: [
         { m: "A node broadcasts data to the entire network;", mk: "1 mark" },
         { m: "all nodes on the network receive / read the data, and each examines it to check whether it is the intended recipient;", mk: "1 mark" },
-        { m: "only one node can transmit successfully at a time — the nodes share one transmission medium;", mk: "1 mark", n: "A detailed CSMA/CD description (not required) can also score: listen, wait while busy, transmit, detect collision, jam, random back-off." }
+        { m: "only one node can transmit successfully at a time — the nodes share one transmission medium;", mk: "1 mark", fig: { w: 400, h: 150, items: [{ line: [[20, 50], [380, 50]], c: "text2", w: 3 }, { text: [200, 30], t: "shared bus (one medium)", size: 11, c: "muted" }, { node: "P1", at: [60, 115], t: "PC 1", shape: "box", w: 56, h: 26 }, { node: "P2", at: [160, 115], t: "PC 2", shape: "box", w: 56, h: 26 }, { node: "P3", at: [260, 115], t: "PC 3", shape: "box", w: 56, h: 26 }, { node: "P4", at: [350, 115], t: "PC 4", shape: "box", w: 56, h: 26 }, { line: [[60, 50], [60, 102]], c: "text2", w: 1.8 }, { line: [[160, 50], [160, 102]], c: "text2", w: 1.8 }, { line: [[260, 50], [260, 102]], c: "text2", w: 1.8 }, { line: [[350, 50], [350, 102]], c: "text2", w: 1.8 }], cap: "Logical bus: a frame put on the shared medium reaches every node." }, n: "A detailed CSMA/CD description (not required) can also score: listen, wait while busy, transmit, detect collision, jam, random back-off." }
       ], result: "Broadcast, all read, one at a time" } },
     { worked: { tag: "exam", title: "Star behaving as a bus", src: "AS June 2025 · P2 Q13.3 · 2 marks",
       q: "A network physically wired in a star topology can behave logically as a bus network. Explain how this is possible.",
@@ -654,7 +654,7 @@ C["compsci:4.9.2.3"] = {
       q: "Explain the role of the security protocol WPA2 in wireless networking.",
       steps: [{ m: "(Strong) encryption of data being transmitted — securing the communications link;", mk: "1 mark" }, { m: "which (significantly) reduces the probability that an unauthorised person can understand data transmitted across the network;", mk: "1 mark", n: "NE. \"stops the data being read\"." }], result: "Encrypts transmissions" } },
     { worked: { tag: "exam", title: "No MAC filtering at the coffee shop", src: "AS June 2023 · P2 Q12.3 · 2 marks",
-      q: "MAC address filtering only allows devices on a list to use the network. Describe two reasons why it would be inappropriate for a coffee shop providing Internet access to customers.",
+      q: "MAC address filtering only allows devices on a list to connect to the wireless network. Describe two reasons why it would be inappropriate for a coffee shop providing Internet access to customers.",
       steps: [{ m: "The coffee shop wants open access for everyone in a public space;", mk: "1 mark" }, { m: "every customer's device would have to be added manually — time-consuming and needing technical knowledge staff may not have // customers with several devices would be frustrated;", mk: "1 mark" }], result: "Open access; impractical upkeep" } },
     { worked: { tag: "exam", title: "Three measures discussed", src: "AS June 2019 · P2 Q09.5 · 3 marks",
       q: "Discuss how encrypting data with WPA/WPA2, disabling SSID broadcasting and MAC address whitelisting could enhance the security of a Wi-Fi network.",

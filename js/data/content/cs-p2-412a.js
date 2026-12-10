@@ -200,7 +200,7 @@ C["compsci:4.12.1.2"] = {
       q: "Consider the function below:\n\n```hs\nfibonacci 1 = 1\nfibonacci 2 = 1\nfibonacci n = fibonacci (n - 1) + fibonacci (n - 2)\n```\n\nShade all of the statements that are true about the `fibonacci` function:\n\n- **A** The function has one argument.\n- **B** The function is a first-class object.\n- **C** The function outputs a list.\n- **D** The function uses a higher-order function.",
       steps: [
         { m: "A true — one argument, n. B true — in a functional language every function is a first-class object. C false — it outputs a number. D false — it only calls itself and uses +, −." },
-        { m: "A and B;", mk: "1 mark", n: "R. if the number of shaded lozenges is not two." }
+        { m: "A and B;\n\n| A | B | C | D |\n|---|---|---|---|\n| ● | ● | ○ | ○ |", mk: "1 mark", n: "R. if the number of shaded lozenges is not two." }
       ], result: "A and B" } },
     { worked: { tag: "variation", title: "Spot the first-class use", q: "Which lines use a function as a first-class object?\n\n```hs\n(1) total = sum xs\n(2) result = map negate xs\n(3) inc = (+ 1)\n(4) n = length xs + 1\n(5) makeMultiplier k = \\x -> k * x\n```",
       steps: [

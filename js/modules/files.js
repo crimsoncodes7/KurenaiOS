@@ -166,7 +166,7 @@
     F().blobOf(r, function (err, b) {
       if (!b) return;
       F().withWriting(r, b).then(function (x) {
-        if (x.ink) KOS.inkExport.deliver(x.blob, x.name);
+        if (x.ink) KOS.inkExport.deliver(x.blob, x.name, { share: true });
         else KOS.attach.share({ blob: b, name: r.name, mime: r.mime });
       });
     });
@@ -212,9 +212,8 @@
 
   /* ---------------- the page ---------------- */
   KOS.views.files = function (main) {
+    /* p.folder: the open folder, per device; "" every file */
     var p = prefs(), q = "", subj = "", kind = "", linked = "", inkOnly = false, uploaded = {};
-    /* the open folder, per device (a link to a folder opens it): "" every file */
-    if (p.folder && !F().folder(p.folder)) p.folder = "";
     function folderLink() { return p.folder && F().folder(p.folder) ? { kind: "folder", id: p.folder } : null; }
     var fileIn = el("input", { type: "file", multiple: "", class: "sr-only", tabindex: "-1", "aria-hidden": "true", "data-ui": "files.input", onchange: function () {
       var fs = [].slice.call(fileIn.files || []);
@@ -259,6 +258,8 @@
     /* the folders: All, each of yours with its count, and a new one; the
        open folder's own Rename and Delete sit beside it */
     function paintFolders() {
+      /* a folder deleted elsewhere is no longer open (CARBON-1-2) */
+      if (p.folder && !F().folder(p.folder)) p.folder = "";
       folderRow.innerHTML = "";
       var fs = F().folders(), count = {};
       folderRow.hidden = !fs.length && !F().all().length;     /* the empty page shows every way in itself */
@@ -371,7 +372,7 @@
           way("⌘", "Paste", "Paste a screenshot or a copied file (⌘V) while this page is open.", null, "files.way-paste"),
           way("❖", "A topic's Files tab", "Files dropped on a topic are linked to it and listed here too.", null, "files.way-topic"),
           way("✎", "An assignment", "Briefs and drafts attached to an assignment.", function () { KOS.show("assignments"); }, "files.way-assignment"),
-          way("試", "Exams' Library", "Past papers and mark schemes, matched to their papers.", function () { KOS.show("exams", { tab: "practice", sub: "library" }); }, "files.way-library"),
+          way("試", "Paper files", "Past papers and mark schemes, matched to their papers.", function () { KOS.show("exams", { tab: "practice", sub: "library" }); }, "files.way-library"),
           way("↗", "Share to KurenaiOS", "From another app's share sheet (Chrome on Android and desktop).", null, "files.way-share")
         ].filter(Boolean))
       ]);
@@ -398,7 +399,7 @@
           "Paste a screenshot here (⌘V).",
           KOS.fileScan ? "Scan pages with the camera: drag the four corners, and it straightens them into one PDF." : null,
           "Share to KurenaiOS from other apps (Chrome on Android and desktop).",
-          "Past papers come in through Exams & Papers › Library."
+          "Past papers come in through Exams & Papers › Practice › Paper files."
         ].filter(Boolean).map(function (t) { return el("li", { text: t }); }))
       ]));
     }

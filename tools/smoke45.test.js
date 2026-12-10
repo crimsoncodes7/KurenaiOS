@@ -297,7 +297,7 @@ step("#toast is the visible half only — it is not a second live region", () =>
   assert(t, "no toast node");
   assert(!t.hasAttribute("aria-live") && t.getAttribute("role") !== "status",
     "the toast is still its own live region, so every message is announced twice");
-  assert(t.getAttribute("aria-hidden") === "true", "the toast should be hidden from the a11y tree");
+  assert(!t.hasAttribute("aria-hidden"), "AX-47: #toast stays exposed so touch VoiceOver can reach Undo buttons");
 });
 
 step("a toast announces, and the same sentence twice announces twice", async () => {

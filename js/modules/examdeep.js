@@ -164,7 +164,7 @@
       v.steps.forEach(function (s, i) {
         var hide = blind && i >= shown;
         stepsEl.appendChild(el("div", { class: "k-ex-step", "data-ui": "exams.deep-step", hidden: hide ? "" : null }, [
-          html("div", "k-ex-step-t", inline(s.text) + (s.fig && KOS.figures ? KOS.figures.render(s.fig) : "")),
+          html("div", "k-ex-step-t", inline(s.text) + (s.fig && KOS.figures ? KOS.figures.renderAll(s.fig) : "")),
           el("div", { class: "k-ex-step-m" }, [s.marks ? chips(s.marks) : el("span", { class: "k-ex-muted k-ex-small", text: v.levels ? "a point to make" : "working" }), s.why ? html("span", "k-ex-muted k-ex-small", inline(s.why)) : null].filter(Boolean))]));
       });
       ctrl.textContent = "";
@@ -293,7 +293,9 @@
       list.textContent = "";
       all.forEach(function (p, i) {
         list.appendChild(el("li", { class: "k-ex-pq-row" }, [el("span", { class: "k-mono", text: String(i + 1) }),
-          el("div", {}, [p.ctx ? html("div", "k-prose", rich(p.ctx)) : null, p.code ? code(p.code) : null, html("div", "", inline(p.q)), showMs ? html("div", "k-ex-ms", p.ms.map(inline).join("<br>")) : null].filter(Boolean)),
+          el("div", {}, [p.ctx ? html("div", "k-prose", rich(p.ctx)) : null, p.code ? code(p.code) : null, html("div", "", inline(p.q)),
+            p.fig && KOS.figures ? html("div", "k-prose", KOS.figures.renderAll(p.fig)) : null,
+            showMs ? html("div", "k-ex-ms", p.ms.map(inline).join("<br>") + (p.msFig && KOS.figures ? KOS.figures.renderAll(p.msFig) : "")) : null].filter(Boolean)),
           el("span", { class: "k-ex-pq-meta" }, [diff(p.d), el("span", { class: "k-mono k-ex-muted", text: "(" + p.marks + ")" })])]));
       });
       typeset(list);

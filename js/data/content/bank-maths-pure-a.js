@@ -163,7 +163,7 @@ X("maths:2.3", {
     { src: "Edexcel 2019 · P2 Q5", ctx: "$f(x) = 2x^2 - 12x + 23$.",
       parts: [
         { q: "Express $f(x)$ in the form $a(x + b)^2 + c$.", marks: 3, ms: ["M1: takes out 2: $2(x^2 - 6x) + 23$", "A1: $2(x-3)^2 - 18 + 23$", "A1: $2(x-3)^2 + 5$"] },
-        { q: "Sketch $y = f(x)$, showing the coordinates of the minimum point and the $y$-intercept.", marks: 2, ms: ["B1: U-shaped parabola with minimum at $(3, 5)$", "B1: $y$-intercept $(0, 23)$, curve entirely above the $x$-axis"] },
+        { q: "Sketch $y = f(x)$, showing the coordinates of the minimum point and the $y$-intercept.", marks: 2, msFig: {"x": [-1, 7], "y": [-3, 28], "axes": {}, "items": [{"fn": "2*x^2-12*x+23", "label": "y = f(x)", "at": 6.2, "pos": "w"}, {"pt": [3, 5], "label": "(3, 5)", "pos": "s"}, {"pt": [0, 23], "label": "(0, 23)", "pos": "e"}]}, ms: ["B1: U-shaped parabola with minimum at $(3, 5)$", "B1: $y$-intercept $(0, 23)$, curve entirely above the $x$-axis"] },
         { q: "Describe fully the transformation that maps $y = x^2$ onto $y = f(x)$… write the sequence.", marks: 3, ms: ["B1: translation by $\\binom{3}{0}$", "B1: stretch parallel to the $y$-axis, scale factor 2", "B1: translation by $\\binom{0}{5}$ (in a valid order)"] }
       ] }
   ]
@@ -229,7 +229,7 @@ X("maths:2.5", {
         { q: "Write down the inequalities that define $R$.", marks: 2, ms: ["B1: $y \\ge x^2 - 4x + 5$", "B1: $y \\le 2x$ (accept with $1 \\le x \\le 5$)"] }
       ] },
     { qk: "7", src: "Edexcel Specimen · P2 Q4", parts: [
-      { q: "Sketch $y = |2x - 5|$, showing where the graph meets the axes.", marks: 2, ms: ["B1: V shape with vertex on the $x$-axis at $(2.5, 0)$", "B1: $y$-intercept $(0, 5)$"] },
+      { q: "Sketch $y = |2x - 5|$, showing where the graph meets the axes.", marks: 2, msFig: {"x": [-1.5, 6], "y": [-1.5, 10], "axes": {}, "items": [{"fn": "abs(2*x-5)", "label": "y = |2x − 5|", "at": 5.2, "pos": "w"}, {"pt": [2.5, 0], "label": "(2.5, 0)", "pos": "s"}, {"pt": [0, 5], "label": "(0, 5)", "pos": "e"}]}, ms: ["B1: V shape with vertex on the $x$-axis at $(2.5, 0)$", "B1: $y$-intercept $(0, 5)$"] },
       { q: "Solve $|2x - 5| < 3$, giving your answer in set notation.", marks: 2, ms: ["M1: $-3 < 2x - 5 < 3$", "A1: $\\{x : 1 < x < 4\\}$"] },
       { q: "Solve $|2x - 5| \\ge x + 1$.", marks: 2, ms: ["M1: solves $2x - 5 = x + 1$ ($x = 6$) and $-(2x - 5) = x + 1$ ($x = \\tfrac43$)", "A1: $x \\le \\tfrac43$ or $x \\ge 6$"] }
     ] },
@@ -317,16 +317,16 @@ X("maths:2.7", {
   exam: [
     { level: "AS", src: "Edexcel AS 2022 · P1 Q7", ctx: "The curve $C$ has equation $y = 9x - x^3$.",
       parts: [
-        { q: "Factorise $9x - x^3$ completely and sketch $C$, showing the coordinates of the points where it meets the $x$-axis.", marks: 3, ms: ["B1: $x(3 - x)(3 + x)$", "B1: negative cubic shape through the origin", "B1: crosses at $(-3, 0)$, $(0, 0)$, $(3, 0)$"] },
+        { q: "Factorise $9x - x^3$ completely and sketch $C$, showing the coordinates of the points where it meets the $x$-axis.", marks: 3, msFig: {"x": [-4.5, 4.5], "y": [-16, 16], "axes": {}, "items": [{"fn": "9*x-x^3", "label": "C", "at": -3.6, "pos": "w"}, {"pt": [-3, 0], "label": "(−3, 0)", "pos": "sw"}, {"pt": [0, 0], "label": "(0, 0)", "pos": "se"}, {"pt": [3, 0], "label": "(3, 0)", "pos": "ne"}]}, ms: ["B1: $x(3 - x)(3 + x)$", "B1: negative cubic shape through the origin", "B1: crosses at $(-3, 0)$, $(0, 0)$, $(3, 0)$"] },
         { q: "The line $y = k$ meets $C$ at three distinct points. Find the range of possible values of $k$.", marks: 4, ms: ["M1: $\\dfrac{dy}{dx} = 9 - 3x^2 = 0 \\Rightarrow x = \\pm\\sqrt3$", "A1: turning-point $y$-values $\\pm 6\\sqrt3$", "M1: $k$ strictly between the turning-point values", "A1: $-6\\sqrt3 < k < 6\\sqrt3$"] }
       ] },
     { level: "AS", src: "Edexcel AS 2023 · P1 Q4", parts: [
-      { q: "Sketch the curve $y = \\dfrac{3}{x} + 2$, stating the equations of its asymptotes and the coordinates of any point where it meets the axes.", marks: 3, ms: ["B1: two branches of a reciprocal curve, correct quadrants", "B1: asymptotes $x = 0$ and $y = 2$", "B1: meets the $x$-axis at $(-1.5, 0)$"] },
+      { q: "Sketch the curve $y = \\dfrac{3}{x} + 2$, stating the equations of its asymptotes and the coordinates of any point where it meets the axes.", marks: 3, msFig: {"x": [-6, 6], "y": [-6, 10], "axes": {"yt": [2]}, "items": [{"fn": "3/x+2", "from": -6, "to": -0.45, "label": "y = 3/x + 2", "at": -5, "pos": "s"}, {"fn": "3/x+2", "from": 0.4, "to": 6}, {"hline": 2, "c": "accent3", "label": "y = 2"}, {"pt": [-1.5, 0], "label": "(−1.5, 0)", "pos": "sw"}]}, ms: ["B1: two branches of a reciprocal curve, correct quadrants", "B1: asymptotes $x = 0$ and $y = 2$", "B1: meets the $x$-axis at $(-1.5, 0)$"] },
       { q: "Hence, or otherwise, solve $\\dfrac{3}{x} + 2 > 5$.", marks: 2, ms: ["M1: $\\dfrac3x > 3$ with reference to the sketch / considers $x > 0$", "A1: $0 < x < 1$"] }
     ] },
     { level: "AS", src: "Edexcel AS Specimen · P1 Q14", ctx: "The curve $C$ has equation $y = (x - 2)^2(x + 3)$.",
       parts: [
-        { q: "Sketch $C$, showing the coordinates of the points where it meets the coordinate axes.", marks: 3, ms: ["B1: positive cubic shape", "B1: touches at $(2, 0)$, crosses at $(-3, 0)$", "B1: $y$-intercept $(0, 12)$"] },
+        { q: "Sketch $C$, showing the coordinates of the points where it meets the coordinate axes.", marks: 3, msFig: {"x": [-4.5, 3.5], "y": [-4, 20], "axes": {}, "items": [{"fn": "(x-2)^2*(x+3)", "label": "C", "at": 3.2, "pos": "w"}, {"pt": [-3, 0], "label": "(−3, 0)", "pos": "s"}, {"pt": [2, 0], "label": "(2, 0)", "pos": "se"}, {"pt": [0, 12], "label": "(0, 12)", "pos": "e"}]}, ms: ["B1: positive cubic shape", "B1: touches at $(2, 0)$, crosses at $(-3, 0)$", "B1: $y$-intercept $(0, 12)$"] },
         { q: "Find the exact area of the region bounded by $C$ and the $x$-axis between $x = -3$ and $x = 2$.", marks: 6, ms: ["M1: expands $(x-2)^2(x+3) = x^3 - x^2 - 8x + 12$", "M1: integrates: $\\tfrac14 x^4 - \\tfrac13 x^3 - 4x^2 + 12x$", "A1: correct integral", "M1: evaluates between $-3$ and $2$", "A1: $F(2) = \\tfrac{28}{3}$, $F(-3) = -\\tfrac{171}{4}$", "A1: area $= \\tfrac{28}{3} + \\tfrac{171}{4} = \\tfrac{625}{12}$"] }
       ] }
   ]
@@ -434,8 +434,8 @@ X("maths:2.9", {
       ] },
     { level: "AS", src: "Edexcel AS 2025 · P1 Q1", ctx: "The curve $y = f(x)$ has a maximum point at $(1, 4)$, crosses the $x$-axis at $(-2, 0)$ and $(3, 0)$, and has an asymptote $y = -1$.",
       parts: [
-        { q: "Sketch $y = f(x + 2)$, stating the coordinates of the maximum and the intercepts on the $x$-axis and the equation of the asymptote.", marks: 3, ms: ["B1: maximum at $(-1, 4)$", "B1: $x$-intercepts $(-4, 0)$ and $(1, 0)$", "B1: asymptote $y = -1$ (unchanged)"] },
-        { q: "Sketch $y = -f(x)$, stating the same features.", marks: 3, ms: ["B1: minimum at $(1, -4)$", "B1: $x$-intercepts unchanged at $(-2, 0)$, $(3, 0)$", "B1: asymptote $y = 1$"] }
+        { q: "Sketch $y = f(x + 2)$, stating the coordinates of the maximum and the intercepts on the $x$-axis and the equation of the asymptote.", marks: 3, msFig: {"x": [-8, 7], "y": [-4.5, 6], "axes": {}, "items": [{"fn": "-1+5*exp(-0.178826*(x--1)^2)", "from": -9, "to": -1, "label": "y = f(x + 2)", "at": -7.5, "pos": "n"}, {"fn": "-1+5*exp(-0.402359*(x--1)^2)", "from": -1, "to": 7}, {"hline": -1, "c": "accent3", "label": "y = -1"}, {"pt": [-1, 4], "label": "(-1, 4)", "pos": "n"}, {"pt": [-4, 0], "label": "(-4, 0)", "pos": "ne"}, {"pt": [1, 0], "label": "(1, 0)", "pos": "ne"}]}, ms: ["B1: maximum at $(-1, 4)$", "B1: $x$-intercepts $(-4, 0)$ and $(1, 0)$", "B1: asymptote $y = -1$ (unchanged)"] },
+        { q: "Sketch $y = -f(x)$, stating the same features.", marks: 3, msFig: {"x": [-8, 7], "y": [-6, 4.5], "axes": {}, "items": [{"fn": "1+-5*exp(-0.178826*(x-1)^2)", "from": -7, "to": 1, "label": "y = −f(x)", "at": -5.5, "pos": "s"}, {"fn": "1+-5*exp(-0.402359*(x-1)^2)", "from": 1, "to": 9}, {"hline": 1, "c": "accent3", "label": "y = 1"}, {"pt": [1, -4], "label": "(1, -4)", "pos": "s"}, {"pt": [-2, 0], "label": "(-2, 0)", "pos": "se"}, {"pt": [3, 0], "label": "(3, 0)", "pos": "se"}]}, ms: ["B1: minimum at $(1, -4)$", "B1: $x$-intercepts unchanged at $(-2, 0)$, $(3, 0)$", "B1: asymptote $y = 1$"] }
       ] },
     { src: "Edexcel 2019 · P2 Q5", q: "The curve $y = x^2 - 6x + 13$ is obtained from $y = x^2$ by a single translation. Describe the translation fully and state the range of $f(x) = x^2 - 6x + 13$.", marks: 3,
       ms: ["M1: completes the square $(x - 3)^2 + 4$", "A1: translation by the vector $\\binom{3}{4}$", "B1: range $f(x) \\ge 4$"] }
@@ -605,6 +605,7 @@ X("maths:3.2", {
         { q: "The line $y = k$ meets $C$ at two distinct points. Find the range of possible values of $k$.", marks: 3, ms: ["M1: horizontal line within $r$ of the centre: $|k + 3| < 4$", "A1: $-7 < k$", "A1: $-7 < k < 1$"] }
       ] },
     { src: "Edexcel 2018 · P2 Q6", ctx: "The circle $C$ has centre $(a, 3)$ and passes through $P(2, 5)$. The line $y = 2x + 1$ is a tangent to $C$ at $P$.",
+      fig: {"x":[-2,12],"y":[-1,12],"aspect":"equal","w":360,"h":300,"axes":{"grid":false,"xt":[2],"yt":[3,5]},"items":[{"fn":"2*x+1","from":-0.5,"to":5.2,"c":"accent3","label":"y = 2x + 1","at":4.2,"pos":"se"},{"hline":3,"c":"muted"},{"text":[9.2,3],"t":"centre on y = 3","size":11,"c":"muted","pos":"n"},{"pt":[2,5],"label":"P(2, 5)","pos":"nw"}],"cap":"The centre $(a, 3)$ lies on the dashed line; the tangent touches $C$ at $P$."},
       parts: [
         { q: "Show that $a = 6$.", marks: 3, ms: ["M1: radius $CP$ is perpendicular to the tangent, so has gradient $-\\tfrac12$", "M1: $\\dfrac{5 - 3}{2 - a} = -\\tfrac12$", "A1: $2 - a = -4 \\Rightarrow a = 6$"] },
         { q: "Find the equation of $C$.", marks: 2, ms: ["M1: $r^2 = (6-2)^2 + (3-5)^2 = 20$", "A1: $(x-6)^2 + (y-3)^2 = 20$"] },
@@ -616,6 +617,7 @@ X("maths:3.2", {
         { q: "Given that $C_1$ and $C_2$ intersect at two distinct points, find the range of possible values of $k$.", marks: 4, ms: ["M1: distance between centres $\\sqrt{36 + 64} = 10$", "M1: two intersections when $|k - 3| < 10 < k + 3$", "A1: $k > 7$", "A1: $7 < k < 13$"] }
       ] },
     { level: "AS", src: "Edexcel AS 2020 · P1 Q11", ctx: "The circle $C$ has centre $(6, -5)$ and the point $P(3, -1)$ lies on $C$.",
+      fig: {"x":[-4,14],"y":[-12,3],"aspect":"equal","w":420,"h":300,"axes":{"grid":false,"xt":[3,6],"yt":[-5,-1]},"items":[{"circle":[6,-5,5]},{"pt":[6,-5],"label":"(6, −5)","pos":"s"},{"pt":[3,-1],"label":"P(3, −1)","pos":"nw"}],"cap":"$C$ has centre $(6, -5)$ and passes through $P$."},
       parts: [
         { q: "Find the equation of the tangent to $C$ at $P$, giving your answer in the form $ax + by + c = 0$.", marks: 4, ms: ["M1: gradient of radius $\\dfrac{-1 + 5}{3 - 6} = -\\tfrac43$", "M1: tangent gradient $\\tfrac34$", "M1: $y + 1 = \\tfrac34(x - 3)$", "A1: $3x - 4y - 13 = 0$"] },
         { q: "A second circle has centre $(6, -5)$ and radius $k$ and lies entirely in the fourth quadrant. Find the range of possible values of $k$.", marks: 2, ms: ["M1: must not reach the $y$-axis (distance 6) or the $x$-axis (distance 5)", "A1: $0 < k < 5$"] }

@@ -452,6 +452,9 @@ box-shadow: var(--elev-3);
 }
 .k-toast-i[data-state~="bad"] { background: color-mix(in oklch, var(--red) 30%, var(--s2)); }
 .k-toast-i[data-state~="action"] { padding-inline-end: var(--sp-10); pointer-events: auto; }
+@media (hover: hover) {
+  .k-toast-i { pointer-events: auto; }
+}
 .k-toast-act { background: var(--s1); }
 
 /* ---------- the persistent notice (KOS.ui.banner): data at risk ---------- */

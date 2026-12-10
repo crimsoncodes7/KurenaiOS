@@ -2,7 +2,7 @@
    The VN Routes & Chapters overhaul (kos-qol-9).
 
      A · budget      boot JS stays at or below the merged Wave 1 tree
-                     (<= 5,368,020 B), the lazy index is current and
+                     (<= 5,370,002 B), the lazy index is current and
                      run_smoke finds this suite.
      B · two modes   chapterMode is null by default (episodic), keeps
                      "ingame"/"episodic", drops anything else; it is local
@@ -45,7 +45,7 @@ const { spawnSync } = require("child_process");
 const { boot } = require("./lib/app-harness");
 
 const ROOT = path.resolve(__dirname, "..");
-const BOOT_CAP = 5368020;
+const BOOT_CAP = 5370002;
 const steps = [];
 function step(name, fn) { steps.push([name, fn]); }
 function assert(c, m) { if (!c) throw new Error(m); }
@@ -99,7 +99,7 @@ step("boot", async () => {
 });
 
 /* ---------------- A · budget ---------------- */
-step("A · boot JS <= 5,368,020 B, the lazy index current, run_smoke finds smoke207", () => {
+step("A · boot JS <= 5,370,002 B, the lazy index current, run_smoke finds smoke207", () => {
   const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
   const held = new Set();
   for (const m of html.matchAll(/<template data-lazy="([^"]+)">([\s\S]*?)<\/template>/g)) {

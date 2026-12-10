@@ -937,12 +937,13 @@
      own answer returns there (KOS.codeRun.check)
      ================================================================ */
   var CATS = ["drinks", "bakery"];
+  var CAT_PHRASE = { drinks: "drinks", bakery: "bakery items" };
   K.add({ cards: {
     "t1-select": { title: "Filter and sort", lesson: "T1.2", concepts: ["sql-select", "sql-order"], kind: "write",
       vary: function (r, n) {
-        var cat = CATS[n % 2], under = [2, 2.3, 2.5][r(3)], desc = r(2) === 1;
-        return { prompt: "List the " + cat + " that cost less than £" + under.toFixed(2) + ": name and price, " + (desc ? "dearest" : "cheapest") + " first (ties A–Z by name).",
-          label: cat + " under £" + under.toFixed(2), params: [cat, String(under)], starter: STARTER,
+        var cat = CATS[n % 2], phrase = CAT_PHRASE[cat] || cat, under = [2, 2.3, 2.5][r(3)], desc = r(2) === 1;
+        return { prompt: "List the " + phrase + " that cost less than £" + under.toFixed(2) + ": name and price, " + (desc ? "dearest" : "cheapest") + " first (ties A–Z by name).",
+          label: phrase + " under £" + under.toFixed(2), params: [cat, String(under)], starter: STARTER,
           cases: [{ db: "cafe" }, { db: "cafe2" }],
           hint: "SELECT … FROM products WHERE category = … AND price < … ORDER BY price" + (desc ? " DESC" : "") + ", name;",
           answer: "SELECT name, price FROM products WHERE category = '" + cat + "' AND price < " + under + " ORDER BY price" + (desc ? " DESC" : "") + ", name;" };

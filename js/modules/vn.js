@@ -54,7 +54,8 @@
   /* ================= domain helpers (exposed as KOS.vn) ================= */
   function routeProgress(e) {
     var total = e.routes ? e.routes.length : 0;
-    var cleared = e.routes ? e.routes.filter(function (r) { return r.cleared; }).length : 0;
+    /* a legacy {name, done: true} reads cleared (normRoute, invariant 10) */
+    var cleared = e.routes ? e.routes.filter(function (r) { return KOS.mediadb.normRoute(r).cleared; }).length : 0;
     return { cleared: cleared, total: total, pct: total ? Math.round(100 * cleared / total) : null };
   }
   function cgText(e) {
@@ -831,10 +832,10 @@
     function quickBumpIn() {
       var src = progressSource(e);
       if (src === "routes") return {
-        label: function () { return e.routes.some(function (r) { return !r.cleared; }) ? "+1 route" : null; },
+        label: function () { return e.routes.some(function (r) { return !KOS.mediadb.normRoute(r).cleared; }) ? "+1 route" : null; },
         run: function () {
           /* the route you are playing, else the first not cleared */
-          var r = e.routes.find(function (x) { return x.status === "playing"; }) || e.routes.find(function (x) { return !x.cleared; });
+          var r = e.routes.find(function (x) { return x.status === "playing"; }) || e.routes.find(function (x) { return !KOS.mediadb.normRoute(x).cleared; });
           if (!r) return;
           setRouteStatus(r, "cleared");
           renderRoutes();
@@ -1156,7 +1157,7 @@
         { genreLabel: "Developers", tagLabel: "Developers", rareBelow: 0 });
     });
 
-    function refresh() {
+    function refresh(cleared) {
       bar.sync();
       /* claim the render generation before the query so a slow result for a
          filter you already left can never paint over the current one */
@@ -1193,15 +1194,17 @@
               : "The VN vault is empty. Connect your VNDB (a personal token — one paste, no OAuth dance) or add a title by hand, then build its route list as you play.",
             filtered ? [
               el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", "data-ui": "vault.clear-filters", text: "Clear filters", onclick: function () {
-                rail.clear(); genreSel.value = ""; devSel.value = ""; search.value = ""; bar.sync(); refresh();
+                rail.clear(); genreSel.value = ""; devSel.value = ""; search.value = ""; bar.sync(); search.focus(); refresh(true);
               } })
             ] : [
               el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", text: "⇅ Sync & Import", onclick: function () { KOS.show("mediasync"); } }),
               el("button", { type: "button", class: "k-btn", text: "+ Add manually", onclick: function () { vnEditor(null, refreshAll); } })
             ]));
+          if (cleared === true) { search.focus(); KOS.a11y && KOS.a11y.announce && KOS.a11y.announce("Filters cleared · " + area.countLine.textContent); }
           return;
         }
         area.start(rows);
+        if (cleared === true) { search.focus(); KOS.a11y && KOS.a11y.announce && KOS.a11y.announce("Filters cleared · " + area.countLine.textContent); }
       });
     }
 
