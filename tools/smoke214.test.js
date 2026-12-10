@@ -20,6 +20,8 @@
                 category of its own kind, and has Undo
      F · MG-55  New entry › In saves the In category the picker shows,
                 never the Out default
+     G · MG-56  "(3.45)" and "3.45 DR" read as money out, "CR" as in, and
+                "=1+1" is a row that cannot be read, never £11
 
    Run: node tools/smoke214.test.js */
 "use strict";
@@ -252,6 +254,18 @@ step("F · MG-55: switching a new entry to In saves the category the picker show
   const rows = await mall();
   eq(rows.map((t) => [t.kind, t.minor, t.cat]), [["in", 1234, shown]], "stored as the picker showed it");
   assert(M.category(shown).kind === "in", "an In category");
+  eq(app.errors, [], "errors");
+});
+
+/* ---------------- G · MG-56 ---------------- */
+step("G · MG-56: brackets and DR are money out; a formula is unreadable, never a figure", async () => {
+  const M = K.money, A = K.moneyImport.amount;
+  eq(["(3.45)", "3.45 DR", "3.45 CR", "3.45-", "=1+1", "1.234,56", "-£1,234.56", "12,5"].map(A), [-345, -345, 345, -345, null, 123456, -123456, 1250], "each cell read as the bank meant it");
+  await mwipe();
+  const parsed = M.csv.parse("Date,Description,Amount\n01/11/2026,SHOP A,(3.45)\n02/11/2026,SHOP B,3.45 DR\n03/11/2026,SHOP C,=1+1\n04/11/2026,REFUND D,2.00 CR\n", "brackets.csv");
+  const pv = await mcb((c) => M.csv.preview(parsed, M.csv.guess(parsed.header), {}, c));
+  eq(pv.rows.map((r) => [r.date, r.kind, r.minor]).sort(), [["2026-11-01", "out", 345], ["2026-11-02", "out", 345], ["2026-11-04", "in", 200]], "two payments out and one in");
+  eq(pv.errors.length, 1, "the formula's row is reported, not imported");
   eq(app.errors, [], "errors");
 });
 
