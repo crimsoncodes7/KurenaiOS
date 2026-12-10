@@ -90,12 +90,17 @@ Read this file before editing or testing anything in its domain.
     (`js/labs/sql-worker.js`) that removes the network after SQLite loads
     and before any learner statement; made on the first SQL run, a fresh
     in-memory database each run, the same 4 s watchdog; SQLite is cached
-    cache-first in `kos-sqlite-<version>`, kept across deploys. Nullable
+    cache-first in `kos-sqlite-<version>`, kept across deploys. A runner
+    still LOADING when a run's boot watchdog fires is never killed: the run
+    answers "still loading" and the next finds it further on; only a worker
+    that answered failed, or a run that hangs once ready, is replaced
+    (CO-39). Nullable
     reference types are off in units 1–6 and on from unit 7. The editor's
     live help (UR-23: errors as you type, suggestions at the caret) asks
     `Runner.Assist` in the same worker through `KOS.codeRun.assist`: it
     compiles and never runs or emits, only once the runtime is on the
-    device (typing never starts a download), and a slow answer is dropped
+    device — every file its manifest lists in its cache, never the wish
+    alone (`KOS.codeRun.runtimeHere`, CO-40; typing never starts a download), and a slow answer is dropped
     without stopping the runtime; the bug hunt and retrieval switch it off,
     and without the runtime completion offers only keywords and the file's
     own words. A
