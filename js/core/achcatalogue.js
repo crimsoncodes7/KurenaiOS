@@ -437,14 +437,14 @@
     function () { return habits().filter(function (h) { return h.times && h.times.length && KOS.routines.best(h.id) >= 7; }).length; }, { glyph: "毎" });
 
   /* ================= Set 11 · Organised ================= */
-  function personalRows() { return KOS.pacing ? KOS.pacing.entries().filter(function (e) { return e.source === "personal"; }) : []; }
+  function personalRows() { return KOS.pacing ? KOS.pacing.visible().filter(function (e) { return e.source === "personal"; }) : []; }
   reg("organised", "done-and-dusted", "Done and dusted", "Reminders ticked off", ["organise", "routines"], [50, 250, 1000],
     function (ctx) { var items = KOS.reminders.all().filter(function (r) { return r.done; }).length; return Math.max(items, life(ctx, "reminders")); },
     { unit: "reminders", glyph: "済" });
   reg("organised", "handed-in", "Handed in", "Assignments completed", ["organise"], [5, 25, 100],
     function () { return KOS.assignments.all().filter(function (r) { return r.status === "complete"; }).length; }, { unit: "assignments", glyph: "提" });
   reg("organised", "on-the-plan", "On the plan", "Plan rows ticked", ["organise"], [25, 100, 300],
-    function () { return KOS.pacing ? KOS.pacing.entries().filter(function (e) { return e.done; }).length : null; }, { unit: "rows", glyph: "計" });
+    function () { return KOS.pacing ? KOS.pacing.visible().filter(function (e) { return e.done; }).length : null; }, { unit: "rows", glyph: "計" });
   reg("organised", "caught-up", "Caught up", "Plan weeks with every personal row ticked by the week's end", ["organise"], [1, 10],
     function (ctx) {
       var byWeek = {};

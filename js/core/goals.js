@@ -803,7 +803,7 @@
     measure: function (g, ctx, cb) {
       var rows = (store.state.pacing && store.state.pacing.entries) || [];
       cb({ current: rows.filter(function (r) {
-        if (!r.done || !r.doneAt) return false;
+        if (!r.done || !r.doneAt || r.hidden) return false;   /* PR-45 */
         var d = iso(new Date(r.doneAt));
         return d >= ctx.from && d <= ctx.to;
       }).length, unit: "rows" });

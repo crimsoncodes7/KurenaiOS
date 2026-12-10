@@ -1,7 +1,7 @@
 /* Kurenai OS — smoke213.test.js
    Phase 3 Wave 2, C2-A: fifteen P2 findings, each pinned to its id.
 
-     A · budget      boot JS at or below 5,367,780 B, the lazy index current
+     A · budget      boot JS at or below 5,370,002 B (smoke205), the lazy index current
                      and run_smoke finds this suite.
      B · CARBON-SWEEP2-2  KOS.show("tasks") lands on Routines: the address is
                      #/routines, the view id routines, and READS.tasks is
@@ -62,7 +62,7 @@ const { spawnSync } = require("child_process");
 const { boot } = require("./lib/app-harness");
 
 const ROOT = path.resolve(__dirname, "..");
-const BOOT_CAP = 5367780;
+const BOOT_CAP = 5370002;
 const steps = [];
 function step(name, fn) { steps.push([name, fn]); }
 function assert(c, m) { if (!c) throw new Error(m); }
@@ -80,7 +80,7 @@ async function fresh(opts) {
   await app.settle();
 }
 
-step("A · boot JS <= 5,367,780 B, the lazy index current, run_smoke finds smoke213", () => {
+step("A · boot JS <= 5,370,002 B, the lazy index current, run_smoke finds smoke213", () => {
   const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
   const held = new Set();
   for (const m of html.matchAll(/<template data-lazy="([^"]+)">([\s\S]*?)<\/template>/g)) {
@@ -164,6 +164,16 @@ step("E · PR-45: a hidden Pacing row leaves the exam scope, 'next in pacing', t
   eq(K.exams.nextInPacing(key, wb), null, "and nowhere next");
   K.pacing.updateEntry(row.id, { done: true });
   assert(!K.exams.leafCovered(key), "a ticked hidden row does not cover its leaf");
+  /* nor is it a ticked row for the On the plan badge or a Tick plan rows goal */
+  K.pacing.setDone(row.id, true);
+  const onPlan = async () => { K.achievements.touch("organise"); return (await new Promise((res) => K.achievements.list(res, { ids: ["on-the-plan"] })))[0].value; };
+  const gl = K.goals.add({ type: "plan-ticked", title: "Tick 5", target: 5 }); gl.startDate = "2020-01-01";
+  const ticked = async () => (await new Promise((res, rej) => K.goals.compute((e, v) => e ? rej(e) : res(v)))).find((x) => x.id === gl.id)._current;
+  const [b1, g1] = [await onPlan(), await ticked()];
+  K.pacing.updateEntry(row.id, { hidden: false });
+  eq([await onPlan(), await ticked()], [b1 + 1, g1 + 1], "shown again, the badge and the goal count it");
+  K.pacing.updateEntry(row.id, { hidden: true });
+  if (K.goals.remove) K.goals.remove(gl.id);
   const input = await new Promise((res) => K.report.gather({ period: "month", start: wb, end: K.srs.addDays(wb, 30) }, {}, res));
   assert(!input.planRows.some((e) => e.id === row.id), "a month's plan rows leave it out");
   if (K.examSession && K.examSession.schedule) {
