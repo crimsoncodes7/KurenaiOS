@@ -51,6 +51,8 @@
                      ledger is several), verified chunk by chunk, read() and
                      restore() rebuild it; a v1 one-string record still
                      verifies and reads. (smoke123 B/D read the chunks now.)
+     P · AP-23       sw.js: stale-while-revalidate only for the CDN cache;
+                     the same-origin path is cache-first (smoke121 C runs it).
 
    Run: node tools/smoke213.test.js */
 "use strict";
@@ -442,6 +444,17 @@ step("O · AP-90: a checkpoint is stored, read back and verified a chunk at a ti
   eq((await B.verify("bk-1-old")).ok, true, "a v1 record verifies");
   eq((await B.read("bk-1-old", "state")).sessions.length, K.store.state.sessions.length, "and reads");
   eq(app.errors, [], "no errors");
+});
+
+step("P · AP-23: the app shell is cache-first and never refreshed behind the page", async () => {
+  const fs = require("fs"), path = require("path");
+  const sw = fs.readFileSync(path.join(__dirname, "..", "sw.js"), "utf8");
+  const calls = [...sw.matchAll(/(?<!function )staleWhileRevalidate\(e, (\w+)\)/g)].map((m) => m[1]);
+  eq(calls, ["RUNTIME_CACHE"], "stale-while-revalidate is for the CDN's cache only");
+  const tail = sw.slice(sw.lastIndexOf("e.respondWith("));
+  assert(/caches\.open\(STATIC_CACHE\)/.test(tail) && /cache\.match\(req\)/.test(tail) && /if \(hit\) return hit/.test(tail), "the same-origin path answers from the version's own cache first");
+  /* the behaviour itself (A's script served again, no background fetch) is smoke121 C */
+  assert(/never B's/.test(fs.readFileSync(path.join(__dirname, "smoke121.test.js"), "utf8")), "smoke121 C holds the behaviour");
 });
 
 let ran = 0;
