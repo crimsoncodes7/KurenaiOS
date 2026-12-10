@@ -1,37 +1,16 @@
 /* Kurenai OS — core/money.js
-   Money (roadmap 5.4, phase 1): a personal budget beyond the Collection.
-
-   Two homes, decision B:
-     • the small, slow-changing part rides the synced state document,
-       `state.money`: the base currency, the month start, categories,
-       recurring rules (subscriptions are rules flagged `sub`) and pots.
-       Every record has a random string id, so two devices never mint the
-       same one and the cloud merge never has to re-key anything that a
-       transaction in IndexedDB points at.
-     • TRANSACTIONS, which grow for years, live in their own IndexedDB,
-       `kurenai-os-money` (store `tx`, keyPath `syncId`, indexed by date),
-       with a tombstone store for deletions (invariant 32). Replication to
-       an owner-only `kos_money` table is phase 5; until then a transaction
-       is on this device and in the full backup.
-
-   Amounts are INTEGER minor units (`minor`, pence) everywhere inside, so a
-   month of sums never drifts; `toMinor`/`format` are the only conversions.
-
-   The Collection is one part of it. The Budget Planner keeps owning its
-   purchases (`state.wishlist`); every archived purchase is MIRRORED here as
-   a Collection transaction whose id is derived from the purchase
-   (`wl:<item>:<purchasedAt>`), so every device derives the same rows, the
-   mirror is redone before any read, and a reverted purchase disappears.
-   The Collection category's budget IS the planner's monthly limit
-   (`budgetFrom: "wishlist"`), never a copy of it.
-
-   Recurring payments are computed from ONE rule (invariant 43): an
-   occurrence is confirmed (a transaction with the derived id
-   `r:<rule>:<date>`), skipped, or left — `marks[date]` records only the
-   first two.
-
-   ZERO Governor traffic and zero network traffic (invariant 5a): nothing
-   here logs a session or makes a request.                               */
+   Money (roadmap 5.4): a budget beyond the Collection. The contract is
+   invariant 5a (docs/invariants/core.md):
+   • `state.money` (synced, decision B): currency, month start, categories,
+     rules (`sub` marks a subscription) and pots, each under a random
+     string id, so the merge never re-keys what a transaction points at;
+   • transactions: IndexedDB `kurenai-os-money` (`tx` by `syncId`, indexed
+     by date; `del` tombstones, invariant 32), replicated to `kos_money`;
+   • amounts are integer minor units (`minor`); `toMinor`/`format` convert;
+   • each archived planner purchase is mirrored as `wl:<item>:<purchasedAt>`,
+     and the Collection budget IS its limit (`budgetFrom: "wishlist"`);
+   • a rule's occurrence is confirmed (`r:<rule>:<date>`), skipped or left
+     (`marks`, invariant 43). Zero Governor and network traffic.          */
 (function () {
   "use strict";
   window.KOS = window.KOS || {};
@@ -1140,18 +1119,11 @@
     store.save();
     return true;
   }
-  /* THE IMPORT IDENTITY (MG-01, MG-23; plan §A3). A row is known by
-     what the BANK wrote, never by how it was mapped: its date, amount and
-     kind plus every other cell of the source row, normalised and sorted (so
-     a different payee column, or the same export with its columns
-     reordered, is the same row). Identical rows inside one statement are
-     told apart by their occurrence ordinal (`occ`: the 1st, 2nd … of that
-     tuple), so two genuine same-day payments of the same amount both
-     import, and a re-import flags exactly as many as are stored — only the
-     surplus is new. A bank id column (FITID, "Transaction ID") wins when
-     present; a balance column is part of the row and tells repeats apart
-     on its own. Rows imported before this rule carry no `imp` and are
-     matched by date, amount and payee, each stored row used up once. */
+  /* THE IMPORT IDENTITY (MG-01, MG-23; plan §A3; invariant 5a): what the
+     BANK wrote — date, amount, kind and every other cell, normalised and
+     order-free — with its ordinal (`occ`) among identical rows; a bank id
+     column wins. Rows from before carry no `imp` and match by date, amount
+     and payee, each used once. */
   function normCell(v) { return String(v == null ? "" : v).toLowerCase().replace(/\s+/g, " ").trim(); }
   function fnv(text, seed) {
     var h = seed || 0x811c9dc5;
