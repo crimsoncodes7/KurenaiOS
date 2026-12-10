@@ -189,13 +189,25 @@
   function rtAssist(req) {
     var st = runtime().state;
     if (!ui().runtime || !(st === "ready" || st === "idle" || st === "downloading")) return Promise.resolve(null);
-    if (!rtStart()) return Promise.resolve(null);
-    var id = ++rtSeq, ms = rtState === "ready" ? 8000 : WASM_BOOT;
-    return new Promise(function (res) {
-      var t = setTimeout(function () { if (rtPending[id]) { delete rtPending[id]; res(null); } }, ms);
-      rtPending[id] = { res: res, t: t, assist: true, dead: function () { return null; } };
-      rtw.postMessage({ id: id, kind: "assist", req: req });
+    /* CO-40: "idle" is only the wish; start it only when its files are here */
+    return (st === "idle" ? rtHere() : Promise.resolve(true)).then(function (here) {
+      if (!here || !rtStart()) return null;
+      var id = ++rtSeq, ms = rtState === "ready" ? 8000 : WASM_BOOT;
+      return new Promise(function (res) {
+        var t = setTimeout(function () { if (rtPending[id]) { delete rtPending[id]; res(null); } }, ms);
+        rtPending[id] = { res: res, t: t, assist: true, dead: function () { return null; } };
+        rtw.postMessage({ id: id, kind: "assist", req: req });
+      });
     });
+  }
+  /* every file its manifest lists is in its cache */
+  function rtHere() {
+    var C = window.caches;
+    return C ? C.open("kos-csharp-" + RUNTIME_ID).then(function (c) {
+      return c.match(RUNTIME_DIR + "kurenai-runtime.json").then(function (r) { return r ? r.json() : null; }).then(function (m) {
+        return !!m && Promise.all(m.files.map(function (f) { return c.match(RUNTIME_DIR + f); })).then(function (a) { return a.every(Boolean); });
+      });
+    }).catch(function () { return false; }) : Promise.resolve(false);
   }
   function needsRuntime(st) {
     return { ok: false, stdout: "", steps: 0, ms: 0, error: { code: st === "file" ? "RUNTIME_FILE" : "RUNTIME", kind: "runtime", line: 0,
@@ -483,6 +495,7 @@
     startRuntime: rtStart,
     assist: rtAssist,
     runtimeSize: rtSize,
+    runtimeHere: rtHere,
     removeRuntime: rtRemove,
     pruneRuntimes: rtPrune,
     onRuntime: function (f) { rtListeners.push(f); return function () { rtListeners = rtListeners.filter(function (g) { return g !== f; }); }; },

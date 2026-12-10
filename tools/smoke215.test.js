@@ -20,6 +20,10 @@
                  loading, Try again reuses the same worker, and once it is
                  ready the run answers; a worker that answers failed is
                  replaced
+     F · CO-40   live help never starts the full runtime from the wish alone:
+                 with its cache emptied (only the manifest left) an assist
+                 answers null and makes no worker, and Code settings says
+                 'Not on this device'; with every file cached it starts
 
    Run: node tools/smoke215.test.js */
 "use strict";
@@ -250,6 +254,41 @@ step("E · CO-39: a slow SQLite or runtime boot is waited for, not killed and re
     eq(wasm.length, 1, "one runtime worker");
     assert(!wasm[0].dead, "not killed");
     eq(R.runtime().state, "downloading", "still downloading, not failed");
+    eq(lt.errors, [], "errors");
+  } finally { lt.window.close(); }
+});
+
+/* ---------------- F · CO-40 ---------------- */
+function fakeCaches(w, store) {
+  const resp = (body) => ({ json: () => Promise.resolve(body) });
+  w.caches = {
+    open: (n) => Promise.resolve({ match: (u) => Promise.resolve((store[n] || {})[String(u)] ? resp(store[n][String(u)]) : undefined) }),
+    keys: () => Promise.resolve(Object.keys(store)),
+    delete: (n) => Promise.resolve(delete store[n]),
+    resp
+  };
+}
+step("F · CO-40: live help starts the full runtime only when its files are on the device", async () => {
+  let made; const store = {};
+  const lt = await boot({ eager: true, clock: "2026-12-05T12:00:00", before: (w) => { made = fakeWorkers(w); fakeCaches(w, store); } });
+  try {
+    const R = lt.KOS.codeRun, id = R.runtime().id, dir = "assets/code/runtime/" + id + "/";
+    lt.KOS.store.state.ui.code = Object.assign(lt.KOS.store.state.ui.code || {}, { runtime: true });
+    eq(R.runtime().state, "idle", "the wish alone reads idle");
+    /* evicted: only the manifest is left */
+    store["kos-csharp-" + id] = { [dir + "kurenai-runtime.json"]: { files: ["a.wasm", "b.wasm"] } };
+    const a1 = await R.assist({ files: [], diag: true });
+    await lt.settle();
+    eq([a1, made.length, R.runtime().state], [null, 0, "idle"], "no download, no worker, still idle");
+    lt.KOS.show("code", { page: "settings" }); await lt.settle();
+    const st = lt.document.querySelector("[data-ui~='code.runtime-state']");
+    assert(st && /Not on this device/.test(st.textContent) && !/works offline/.test(st.textContent), "settings say it is not here: " + (st && st.textContent));
+    /* every file present: help may start it */
+    store["kos-csharp-" + id][dir + "a.wasm"] = 1; store["kos-csharp-" + id][dir + "b.wasm"] = 1;
+    const p2 = R.assist({ files: [], diag: true });
+    await lt.settle();
+    eq(made.filter((x) => /cs-wasm-worker/.test(x.url)).length, 1, "with its files here, help starts it");
+    void p2;
     eq(lt.errors, [], "errors");
   } finally { lt.window.close(); }
 });
