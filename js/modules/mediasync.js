@@ -84,11 +84,10 @@
     var progress = opts.onProgress || function () {};
     function finish(err4, res) {
       if (err4) { cb(err4); return; }
-      KOS.mediadb.setKV(source === "vndb" ? "vndb.lastSync" : "anilist.lastSync." + module,
-        Date.now(), function () {});
       if (KOS.media.noteSyncResult) KOS.media.noteSyncResult(source, module, res);
       KOS.media.logSyncRewards(module, res.rewards);
-      cb(null, res);
+      KOS.mediadb.setKV(source === "vndb" ? "vndb.lastSync" : "anilist.lastSync." + module,
+        Date.now(), function () { cb(null, res); });
     }
     if (source === "anilist") {
       if (module !== "anime" && module !== "books") { cb(new Error("AniList syncs the anime or books module.")); return; }
@@ -169,6 +168,15 @@
         var rk = modules.map(function (m) { return "sync.result." + source + "." + m; }), got = [];
         (function readOne(i) {
           if (i >= rk.length) {
+            if (modules.length > 1) {
+              var labels = { anime: "Anime", books: "Manga" };
+              var parts = [];
+              for (var j = 0; j < modules.length; j++) {
+                if (got[j]) parts.push((labels[modules[j]] || modules[j]) + ": " + doneWording(got[j]));
+              }
+              changedNode.textContent = parts.length ? parts.join(" · ") : "—";
+              return;
+            }
             var r = got.filter(Boolean).sort(function (a, b) { return b.at - a.at; })[0];
             changedNode.textContent = r ? doneWording(r) : "—";
             return;
@@ -239,6 +247,7 @@
                   " (mirrored 1:1 by AniList id" +
                   (module === "books" ? "; the physical shelf is untouched" : "") + ").");
                 KOS.ui.toast("AniList " + noun + " sync complete: " + changedWording(res) + ".");
+                stampFacts(meta, ["anilist.lastSync.anime", "anilist.lastSync.books"], ["anime", "books"], "anilist");
                 renderEnrich();
               });
             } });
@@ -344,6 +353,7 @@
                   (res.rewards && res.rewards.length ? ", " + res.rewards.length + " advanced elsewhere (rewarded)" : "") +
                   " (matched by VNDB id; routes, chapters, quotes, CG counts and warnings untouched).");
                 KOS.ui.toast("VNDB sync complete: " + changedWording(res) + ".");
+                stampFacts(vnMeta, ["vndb.lastSync", "vndb.lastSync"], ["vn"], "vndb");
                 renderEnrich();
               });
             });

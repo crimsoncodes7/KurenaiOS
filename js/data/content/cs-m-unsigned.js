@@ -104,7 +104,7 @@ C["compsci:4.5.4.1"] = {
     { qk: "157", q: "1011 + 0110 in binary is:", opts: ["1101", "10011", "11101", "10001"], ans: 3, why: "11 + 6 = 17, which is 10001 — the carry out of the top column makes a fifth bit." }
   ],
   exam: [
-    {"level":"AS","src":"AS 2016 P2 Q5.5","q":"A processor contains circuitry that produces the two's complement of a number. Explain how this allows subtraction to be carried out using only an addition circuit.","marks":1,"ms":["A − B is computed as A + (two's complement of B), so the same adder performs subtraction (1)"]}
+    {"level":"AS","src":"AQA 2016 · P2 Q05.5","q":"A processor contains circuitry that produces the two's complement of a number. Explain how this allows subtraction to be carried out using only an addition circuit.","marks":1,"ms":["A − B is computed as A + (two's complement of B), so the same adder performs subtraction (1)"]}
   ]
 };
 

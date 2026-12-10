@@ -1245,7 +1245,7 @@
       return gridCard(e, refreshAll);
     }
 
-    function refresh() {
+    function refresh(cleared) {
       bar.sync();
       var lay = curLayout();
       var physical = p.tab === "physical";
@@ -1306,7 +1306,7 @@
                   : "The digital shelf mirrors your AniList manga list. Connect AniList and the whole list lands in one sync.",
               filtered ? [
                 el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", "data-ui": "vault.clear-filters", text: "Clear filters", onclick: function () {
-                  rail.clear(); fmtSel.value = ""; genreSel.value = ""; moodSel.value = ""; shelfSel.value = ""; search.value = ""; bar.sync(); refresh();
+                  rail.clear(); fmtSel.value = ""; genreSel.value = ""; moodSel.value = ""; shelfSel.value = ""; search.value = ""; bar.sync(); search.focus(); refresh(true);
                 } })
               ] : physical ? [
                 el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", text: "◫ Find book / ISBN", onclick: function () { openLookup(true, refreshAll); } }),
@@ -1315,15 +1315,18 @@
                 el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", text: "⇅ Sync & Import", onclick: function () { KOS.show("mediasync"); } }),
                 el("button", { type: "button", class: "k-btn", text: "⊕ Find new", onclick: function () { KOS.mediaSearch.open("books", refreshAll); } })
               ]));
+            if (cleared === true) { search.focus(); KOS.a11y && KOS.a11y.announce && KOS.a11y.announce("Filters cleared · " + area.countLine.textContent); }
             return;
           }
           if (lay === "shelf") {
             /* through the area, not around it — the shelf paints every row at
                once but must still reset the lazy observer */
             area.paintAll(rowsOrdered, function (e) { return shelfFor(e, refreshAll); });
+            if (cleared === true) { search.focus(); KOS.a11y && KOS.a11y.announce && KOS.a11y.announce("Filters cleared · " + area.countLine.textContent); }
             return;
           }
           area.start(rowsOrdered);
+          if (cleared === true) { search.focus(); KOS.a11y && KOS.a11y.announce && KOS.a11y.announce("Filters cleared · " + area.countLine.textContent); }
         }
         if (activeShelf) {
           KOS.books.getShelfOrders(function (e2, orders) {

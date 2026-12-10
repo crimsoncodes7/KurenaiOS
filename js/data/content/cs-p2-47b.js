@@ -358,7 +358,7 @@ C["compsci:4.7.3.5"] = {
       steps: [
         { m: "`ADD R0, R0, #1`", mk: "1 mark" },
         { m: "`CMP R0, #11`", mk: "1 mark" },
-        { m: "`BNE startloop`", mk: "1 mark", n: "Alternatives: BEQ endloop then B startloop; or CMP R0, #10 / BEQ endloop / ADD / B startloop. Stop marking at the first incorrect command. Running it writes 1, 2 … 10." }
+        { m: "`BNE startloop`", mk: "2 marks", n: "1 mark for the conditional branch + 1 mark for the complete loop / termination. Alternatives: BEQ endloop then B startloop; or CMP R0, #10 / BEQ endloop / ADD / B startloop. Stop marking at the first incorrect command. Running it writes 1, 2 … 10." }
       ], result: "Increment, compare with 11, loop" } },
     { worked: { tag: "exam", title: "Divide by 10 by subtraction", src: "AS June 2018 · P2 Q10.1 · 4 marks",
       q: "Complete the program so that `R3` counts how many times 10 goes into `R1` (`R1` already holds the value):\n\n```asm\n           MOV R3, #0\nloopstart:\n           CMP R1, #10\n           ; [four lines]\nend:\n           HALT\n```",
@@ -372,8 +372,8 @@ C["compsci:4.7.3.5"] = {
       q: "Implement this algorithm (`W, X, Y, Z` are `R0–R3`):\n\n```pseudo\nY ← 0\nREPEAT\n  Z ← W AND 1\n  IF Z = 1 THEN Y ← Y + X\n  W ← W DIV 2\n  X ← X × 2\nUNTIL W = 0\n```\n\nComplete the given assembly skeleton:\n\n```asm\n           MOV R0, #9\n           MOV R1, #12\n           MOV R2, #0\nstartloop: AND R3, R0, #1\n           ; …\njump:\n           ; …\n           B startloop\nendloop:\n```",
       steps: [
         { m: "Before `jump:` — `CMP R3, #1` · `BNE jump` · `ADD R2, R2, R1`", mk: "3 marks" },
-        { m: "After `jump:` — `LSR R0, R0, #1` (W DIV 2) · `LSL R1, R1, #1` (X × 2)", mk: "1 mark", n: "AO2: recognising that shifts do ÷2 and ×2 (1)." },
-        { m: "`CMP R0, #0` · `BEQ endloop` before `B startloop`", mk: "1 mark", n: "AO2: two comparisons and two branches needed (1). Result: R2 = 108 = 9 × 12." }
+        { m: "After `jump:` — `LSR R0, R0, #1` (W DIV 2) · `LSL R1, R1, #1` (X × 2)", mk: "2 marks", n: "AO2: recognising that shifts do ÷2 and ×2 (1) + applying both shifts to R0 and R1 (1)." },
+        { m: "`CMP R0, #0` · `BEQ endloop` before `B startloop`", mk: "2 marks", n: "AO2: two comparisons and two branches needed (1) + loop exit condition (1). Result: R2 = 108 = 9 × 12." }
       ], result: "Y = 108" } },
     { worked: { tag: "exam", title: "Caesar cipher, codes 0–25", src: "AS June 2020 · P2 Q07.1 · 4 marks",
       q: "Location 100 holds a character code 0–25; location 101 a key 0–25. Write a program to store the Caesar-encrypted code in location 102.",

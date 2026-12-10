@@ -832,33 +832,52 @@
         ].filter(Boolean))
       ]), hue);
     }
-    var out = items.events.map(function (ev) {
+    var out = [], order = 0;
+    function push(when, allDay, node) {
+      out.push({ when: when, allDay: !!allDay, order: order++, node: node });
+    }
+    items.events.forEach(function (ev) {
       var span = ev.time && ev.endTime ? mins(ev.endTime) - mins(ev.time) : 0;
       var recurring = (ev.recur || "none") !== "none";
       var meta = [ev.location, span > 0 ? durationLabel(span) : (ev.durationMins ? durationLabel(ev.durationMins) : ""),
         ev.ref || "", recurring ? "↻" : ""].filter(Boolean).join(" · ");
-      var label = (ev.allDay || !ev.time ? "All day" : ev.time) + " " + (ev.title || "Untitled") + " — " + TYPE_LABEL[ev.type] +
+      var allDay = !!(ev.allDay || !ev.time);
+      var when = allDay ? "All day" : ev.time;
+      var label = when + " " + (ev.title || "Untitled") + " — " + TYPE_LABEL[ev.type] +
         (recurring ? ", " + describeRecur(ev).toLowerCase() : "");
-      return row("cal.event", ev, ev.allDay || !ev.time ? "All day" : ev.time, ev.title || "Untitled", meta, label,
-        function () { eventDetail(ev, dISO, onChanged); });
+      push(when, allDay, row("cal.event", ev, when, ev.title || "Untitled", meta, label,
+        function () { eventDetail(ev, dISO, onChanged); }));
     });
     items.assignments.forEach(function (a) {
-      var r = row("cal.event cal.asg", { type: "assignment" }, a.dueTime || "Due", a.title,
+      var when = a.dueTime || "Due";
+      var r = row("cal.event cal.asg", { type: "assignment" }, when, a.title,
         "Assignment · " + KOS.assignments.statusLabel(a.status), "Assignment due: " + a.title, function () { openAssignment(a, onChanged); });
       if (KOS.assignments.isOverdue(a)) KOS.ui.state(r, "overdue", true);
-      out.push(r);
+      push(when, false, r);
     });
     items.reminders.forEach(function (r) {
+      var when = r.dueTime || "Any time";
       var ln = KOS.reminders.listName && r.listId != null ? KOS.reminders.listName(r.listId) : "";
-      out.push(row("cal.event cal.rem", { type: "reminder" }, r.dueTime || "Any time", r.title, ln || "Reminder",
+      push(when, false, row("cal.event cal.rem", { type: "reminder" }, when, r.title, ln || "Reminder",
         "Reminder: " + r.title, function () { KOS.show("reminders"); }));
     });
     items.derived.forEach(function (d) {
-      out.push(row("cal.event cal.derived", { type: "reminder" }, d.time || "All day", d.glyph + " " + d.title + (d.sub ? " · " + d.sub : ""),
+      var when = d.time || "All day";
+      push(when, !d.time, row("cal.event cal.derived", { type: "reminder" }, when, d.glyph + " " + d.title + (d.sub ? " · " + d.sub : ""),
         d.kind === "routine" || d.kind === "review" ? "From Routines" : d.kind === "startby" ? "From Exams" : d.kind === "money" ? "From Money" : "From Goals",
         d.title, function () { openDerived(d); }));
     });
-    return out;
+    function bucket(x) { return x.allDay ? 0 : /^\d{1,2}:\d{2}$/.test(x.when) ? 1 : 2; }
+    out.sort(function (a, b) {
+      var ba = bucket(a), bb = bucket(b);
+      if (ba !== bb) return ba - bb;
+      if (ba === 1) {
+        var dm = mins(a.when) - mins(b.when);
+        if (dm) return dm;
+      }
+      return a.order - b.order;
+    });
+    return out.map(function (x) { return x.node; });
   }
 
   /* ---------------- month grid ---------------- */

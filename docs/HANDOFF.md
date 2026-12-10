@@ -12,9 +12,12 @@ accounts to talk to each other.
 This (second) account pauses here at a clean point; it may come back in a
 week or so. Everything is committed and pushed; nothing is in flight.
 
-- **Production:** sw `kos-integrity-23` (https://62721e6a.kurenai-os.pages.dev),
-  main = `feat/w1w7-rest` (fast-forwarded). `runner` Edge Function v10.
-  Gate 177/177 (`""`, 2–156, 160–164, 180–195). New suites from **196**.
+- **Current baseline (updated 6 December 2026, Phase 3 Wave 3a):** see
+  `CLAUDE.md` and `docs/SMOKE.md` for the live release tag and gate count.
+  Suites `""`, 2–156, 160–164, 180–207, 209–210 are taken (`208` reserved for
+  Claude's C2 wave; `209` is N2; `210` is N3a). **New suites start at 211+**
+  (210+ after Wave 2). The 19 November snapshot below is kept for historical
+  context (`kos-integrity-23`, `runner` Edge Function v10, 177/177).
 - **Done since §0:** the rest of W1 (DI-02 and DI-13 were already fixed;
   W1 has nothing left), every W7 finding with no design, and the "spaces
   join the OS" batch (HR-04, JM-21, MI-10, JM-26, Creatives). Details:

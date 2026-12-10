@@ -175,11 +175,15 @@
     } else if (p.state === "clear") {
       t = "Nothing waiting today";
     } else if (p.study) {
+      var latest = CR().studyWorks(p.study.lesson, p.study.study)[0];
+      var unchecked = latest && !latest.check ? latest : null;
       t = p.study.lesson + "·" + p.study.study + " " + p.study.t;
-      why = p.study.saved ? "Saved; its check is still to do." : p.cards ? "Then " + p.cards + (p.cards === 1 ? " card." : " cards.") : null;
+      why = unchecked ? "Saved; its check is still to do."
+        : latest && latest.check && !latest.check.pass ? "Not yet last time · one more rep"
+        : p.cards ? "Then " + p.cards + (p.cards === 1 ? " card." : " cards.") : null;
       go = ["▶ Start", function () {
-        var w = CR().studyWorks(p.study.lesson, p.study.study)[0];
-        if (w) KOS.show("creatives", { page: "check", id: w.id }); else KOS.crStartStudy(p.study.lesson, p.study.study);
+        if (unchecked) KOS.show("creatives", { page: "check", id: unchecked.id });
+        else KOS.crStartStudy(p.study.lesson, p.study.study);
       }];
     } else if (p.project) {
       t = p.project.project.t;
@@ -541,7 +545,7 @@
   KOS.crOpenWork = function (wid) { openWork(wid); };
 
   /* ---------------- the Practice Log (31j) and the Portfolio (31k) ---------------- */
-  function needsCheck(w) { return !!(w.lesson && (!w.check || !w.check.pass)); }
+  function needsCheck(w) { return !!(w.lesson && w.study && CR().study(w.lesson, w.study) && !w.check && !CR().studyPassed(w.lesson, w.study)); }
   function workRow(w, o) {
     var L = w.lesson ? CR().lesson(w.lesson) : null;
     var kind = el("span", { class: "k-cr-kind", lang: "ja", "aria-hidden": "true", text: kindMark(w) });
@@ -551,6 +555,7 @@
       el("div", { class: "k-cr-work-t" }, [el("b", { text: w.title }),
         el("small", { class: "k-muted", text: [(CR().track(w.track) || {}).name, L ? L.id + (w.study ? "·" + w.study : "") : w.unit ? "project" : null, w.words ? w.words + " words" : null, dateShort(w.at)].filter(Boolean).join(" · ") })]),
       w.check && w.check.pass ? el("span", { class: "k-cr-done", "data-tone": "done", text: "✓ check passed" })
+        : w.check && !w.check.pass ? el("span", { class: "k-muted", text: "not yet" })
         : needsCheck(w) ? el("span", { class: "k-chip k-cr-chip", "data-ui": "cr.work-todo", text: "Check to do" }) : null,
       w.portfolio ? el("span", { class: "k-chip k-cr-chip", text: "In Portfolio" }) : null,
       el("button", { type: "button", class: "k-btn k-btn--sm", "data-ui": "cr.work-open", text: "Open", onclick: function () { openWork(w.id); } })
@@ -575,8 +580,9 @@
       el("button", { type: "button", class: "k-btn", "data-ui": "cr.promote", text: w.portfolio ? "Take out of Portfolio" : "Promote…", onclick: function () {
         d.close();
         if (w.portfolio) {
+          var prevAt = w.portfolio;
           CR().promote(wid, false); KOS.rerender();
-          KOS.ui.toast("Taken out of Portfolio · " + w.title, false, { label: "Undo", run: function () { if (!CR().work(wid)) return; CR().promote(wid, true); KOS.rerender(); } });
+          KOS.ui.toast("Taken out of Portfolio · " + w.title, false, { label: "Undo", run: function () { if (!CR().work(wid)) return; CR().promote(wid, true, prevAt); KOS.rerender(); } });
         } else promoteDialog(wid);
       } }),
       el("button", { type: "button", class: "k-btn k-btn--danger", "data-intent": "danger", "data-ui": "cr.work-delete", text: "Delete", onclick: function () {
@@ -674,14 +680,20 @@
       var shown = 0;
       var idx = target ? rows.indexOf(target) : -1;
       var firstBatch = idx >= BATCH ? idx + 1 : BATCH;
-      function more(step) {
+      function more(step, focusNew) {
         var old = listHost.querySelector("[data-ui~='cr.log-more']");
         if (old) old.remove();
-        rows.slice(shown, shown + step).forEach(function (w) { listHost.appendChild(workRow(w, { open: w.id === wid, thumb: function (id, slot) { loadThumb(id, slot, gen); } })); });
+        var first = null;
+        rows.slice(shown, shown + step).forEach(function (w) {
+          var r = workRow(w, { open: w.id === wid, thumb: function (id, slot) { loadThumb(id, slot, gen); } });
+          if (!first) first = r;
+          listHost.appendChild(r);
+        });
         shown = Math.min(rows.length, shown + step);
         if (shown < rows.length) listHost.appendChild(el("button", { type: "button", class: "k-btn k-cr-logmore", "data-ui": "cr.log-more",
           text: "Show " + Math.min(BATCH, rows.length - shown) + " more · " + shown + " of " + rows.length + " shown",
-          onclick: function () { more(BATCH); announce(shown + " of " + rows.length + " pieces shown."); } }));
+          onclick: function () { more(BATCH, true); announce(shown + " of " + rows.length + " pieces shown."); } }));
+        if (focusNew && first) { var b = first.querySelector("[data-ui~='cr.work-open']"); if (b) b.focus(); }
       }
       more(firstBatch);
     }

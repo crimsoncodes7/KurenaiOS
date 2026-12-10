@@ -238,7 +238,7 @@ step("F · the toast queue: Undo rows stack, ⌘Z runs the newest, the message s
   assert(said.some((m) => /^Moved to tomorrow · (Command|Control) Z to undo\.$/.test(m)), "the spoken half says how to undo: " + JSON.stringify(said.slice(-2)));
   for (let i = 0; i < 4; i++) K.ui.toast("Row " + i, false, { label: "Undo", run: () => {} });
   eq(rows().length, 3, "at most three rows");
-  eq(T.getAttribute("aria-hidden"), "true", "the visible half stays aria-hidden (invariant 66)");
+  eq(T.getAttribute("aria-hidden"), null, "AX-47: #toast stays exposed so touch VoiceOver can focus Undo");
   rows().forEach((r) => r.remove());
 });
 
@@ -426,7 +426,7 @@ step("I · Sync & Import says what the last pull changed, read back later (bk:co
       if (fact && fact.textContent && !/Checking/.test(fact.textContent)) break;
     }
     assert(fact, "the fact is on the AniList card");
-    eq(fact.textContent, "2 added, 1 updated, 40 already up to date", "the newest pull's changes");
+    eq(fact.textContent, "Anime: 2 added, 1 updated, 40 already up to date · Manga: 1 added, 0 updated, 7 already up to date", "AniList combines both Anime and Manga pull summaries (CARBON-4-pre-3)");
   } finally { K.anilist.getConnection = conn; }
 });
 

@@ -349,10 +349,10 @@
       KOS.rerender({ background: "soft", changed: ["*"] });
     }, 0);
   }
-  /* architecture-perf#2 (1A): sample.js is its own lazy bundle, fetched only
-     in an unseeded Sample namespace; a test boot (eager) has it already */
+  /* sample.js is lazy, fetched for an unseeded Sample account or empty srs */
+  var needSample = KOS.dataMode && KOS.dataMode.mode === "sample" && (!(KOS.store.state.ui || {}).sampleSeeded || !Object.keys(KOS.store.state.srs || {}).length);
   if (KOS.sample) KOS.sample.ensure(sampleSeeded);
-  else if (KOS.dataMode && KOS.dataMode.mode === "sample" && !(KOS.store.state.ui || {}).sampleSeeded && KOS.lazy && KOS.lazy.need) {
+  else if (needSample && KOS.lazy && KOS.lazy.need) {
     KOS.lazy.need("sample").then(function () { if (KOS.sample) KOS.sample.ensure(sampleSeeded); },
       function (e) { console.warn("Kurenai OS: the sample account could not be loaded.", e); });
   }

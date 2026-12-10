@@ -371,7 +371,7 @@
           way("⌘", "Paste", "Paste a screenshot or a copied file (⌘V) while this page is open.", null, "files.way-paste"),
           way("❖", "A topic's Files tab", "Files dropped on a topic are linked to it and listed here too.", null, "files.way-topic"),
           way("✎", "An assignment", "Briefs and drafts attached to an assignment.", function () { KOS.show("assignments"); }, "files.way-assignment"),
-          way("試", "Exams' Library", "Past papers and mark schemes, matched to their papers.", function () { KOS.show("exams", { tab: "practice", sub: "library" }); }, "files.way-library"),
+          way("試", "Paper files", "Past papers and mark schemes, matched to their papers.", function () { KOS.show("exams", { tab: "practice", sub: "library" }); }, "files.way-library"),
           way("↗", "Share to KurenaiOS", "From another app's share sheet (Chrome on Android and desktop).", null, "files.way-share")
         ].filter(Boolean))
       ]);
@@ -398,7 +398,7 @@
           "Paste a screenshot here (⌘V).",
           KOS.fileScan ? "Scan pages with the camera: drag the four corners, and it straightens them into one PDF." : null,
           "Share to KurenaiOS from other apps (Chrome on Android and desktop).",
-          "Past papers come in through Exams & Papers › Library."
+          "Past papers come in through Exams & Papers › Practice › Paper files."
         ].filter(Boolean).map(function (t) { return el("li", { text: t }); }))
       ]));
     }

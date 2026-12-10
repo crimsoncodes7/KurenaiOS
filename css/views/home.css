@@ -248,7 +248,7 @@ button.k-desk-row-v:hover { background: none; color: var(--desk-c); }
 @media (max-width: 1080px) {
 /* 40b: the day's list folds under the greeting instead of going */
 .k-home-hero-body { flex-wrap: wrap; }
-.k-home-goal { flex: 1 1 100%; inline-size: auto; }
+.k-home-goal { flex: 1 1 100%; inline-size: auto; min-inline-size: 0; }
 }
 
 @media (max-width: 860px) {

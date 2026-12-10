@@ -393,8 +393,11 @@
     o = o || {};
     var practice = o.kind === "practice";
     var lessonId = (o.kind === "learn" || practice) ? o.lesson : null;
-    if (lessonId && !practice) KOS.ja.startLesson(lessonId);
     var L = lessonId ? KOS.ja.lesson(lessonId) : null;
+    if (lessonId && !practice) {
+      if (!L) { setTimeout(function () { KOS.show("subject", "ja", { _nav: true }); }, 0); return; }
+      KOS.ja.startLesson(lessonId);
+    }
     var keys;
     if (practice && lessonId) {
       var fac0 = KOS.ja.peek().facets;
@@ -441,19 +444,22 @@
         return [{ key: item + "|meet", kind: "meet", skill: ex.skill, item: ex.item, family: "New · meet it", meet: true }, ex];
       }));
     }
-    var results = [], answers = [], i = 0, round = 0;
+    var results = [], answers = [], i = 0, round = 0, finished = false;
     /* W2 (§A6; JM-08, SY-09): the session is ONE ledger entry kept up to date as each answer is
        given, and what was answered is kept per device, so leaving by the rail, Back, a redraw or
        a reload loses nothing. Coming back the same day picks it up: what is still to ask is what
        is still due, and a question already answered in this session is asked as practice only. */
     var RUNKEY = "ja:" + (lessonId ? "learn-" + lessonId : "reviews"), RR = KOS.sessions.run;
+    var visit = KOS.view && KOS.view.memo ? KOS.view.memo("ja.run", function () { return { active: false }; }) : { active: false };
+    var isRedraw = visit.active || !!(KOS.ui && KOS.ui.redrawing);
+    visit.active = true;
     var runSid = null, shownPaid = 0, resumed = false;
     if (!practice) (function restore() {
       var rec = RR.get(RUNKEY);
       if (!rec || rec.kind !== "ja" || !Array.isArray(rec.results) || !rec.results.length) return;
       results = rec.results.slice();
       answers = Array.isArray(rec.answers) ? rec.answers.slice() : [];
-      runSid = rec.sid || null; shownPaid = rec.shown || 0; resumed = true;
+      runSid = rec.sid || null; shownPaid = rec.shown || 0; resumed = !isRedraw;
       var seen = {};
       answers.forEach(function (a) { seen[a.key] = 1; });
       list.forEach(function (ex) {
@@ -461,7 +467,8 @@
         ex.reask = true; ex.family = "Again · " + ex.family;
       });
     })();
-    function keepRun() { if (practice) return; RR.put(RUNKEY, { kind: "ja", sid: runSid, results: results.slice(), answers: answers.slice(), shown: shownPaid }); }
+    var prior = !practice ? results.length : 0;
+    function keepRun() { if (practice || finished) return; RR.put(RUNKEY, { kind: "ja", sid: runSid, results: results.slice(), answers: answers.slice(), shown: shownPaid }); }
     function syncNow(done) {
       if (practice || !results.length) return { passed: 0, paid: 0, capped: false };
       if (!runSid) runSid = RR.newId();
@@ -479,11 +486,13 @@
     var foot = el("div", { class: "k-ja-run-foot" });
     var box = el("section", { class: "k-card k-ja-run", "data-ui": "ja.runner", "aria-label": title }, [head, stage, foot]);
     main.appendChild(box);
+    function goBack() { if (lessonId) KOS.show("ref", { subject: "ja", ref: lessonId }); else KOS.show("subject", "ja"); }
     function leave() {
+      if (finished && !box.getAttribute("data-done")) { end(false); return; }
       if (results.length && !box.getAttribute("data-done")) {
         KOS.ui.confirm({ title: "Leave the session?", body: "What you have answered is kept and scheduled.", confirm: "Leave", cancel: "Stay", mark: "語" },
           function () { end(true); });
-      } else KOS.show("subject", "ja");
+      } else goBack();
     }
     function show() {
       foot.innerHTML = "";
@@ -496,7 +505,8 @@
         end(false); return;
       }
       var ex = list[i];
-      head.querySelector("[data-ui~='ja.progress']").textContent = (i + 1) + " / " + list.length;
+      var base = round ? 0 : prior;
+      head.querySelector("[data-ui~='ja.progress']").textContent = (base + i + 1) + " / " + (base + list.length);
       stage.innerHTML = "";
       stage.appendChild(el("div", { class: "k-ja-run-skill" }, [ex.meet ? el("span", { class: "k-chip", style: "--chip-c: var(--subj-c)", text: "New" }) : U().skill(ex.skill), el("span", { class: "k-muted", text: ex.meet ? "meet it, then it's checked" : ex.family })]));
       var host = el("div", { class: "k-ja-run-host" });
@@ -542,7 +552,7 @@
       function backBtn(primary) {
         return el("button", { type: "button", class: primary ? "k-btn k-btn--primary" : "k-btn", "data-intent": primary ? "primary" : null,
           "data-ui": lessonId ? "ja.back-lesson" : "ja.back-desk", text: lessonId ? "Back to the lesson" : "Back to the desk",
-          onclick: function () { if (lessonId) KOS.show("ref", { subject: "ja", ref: lessonId }); else KOS.show("subject", "ja"); } });
+          onclick: goBack });
       }
       if (practice) {
         stage.innerHTML = ""; foot.innerHTML = "";
@@ -590,16 +600,18 @@
         var p = KOS.jaSrs.split(k), it = KOS.ja.item(p.item);
         if (!it) return null;
         var sub = it.r || (Array.isArray(it.en) ? it.en[0] : it.en) || "";
+        var lesson = KOS.ja.lessons().filter(function (l) { return (l.items || []).indexOf(p.item) >= 0; })[0] || null;
+        var skillName = (U().SKILL && U().SKILL[p.skill]) || (p.skill === "M" ? "Meaning" : p.skill);
         var logPill = (KOS.errorLog && KOS.errorLog.inlinePill) ? KOS.errorLog.inlinePill({
           subject: "ja",
           space: "ja",
-          topicRef: p.item,
-          topicTitle: it.w,
+          topicRef: lesson ? lesson.id : p.item,
+          topicTitle: lesson ? lesson.title : it.w,
           source: "ja",
-          title: it.w + (sub ? " (" + sub + ")" : "") + " — missed " + p.skill,
-          context: [p.skill, sub].filter(Boolean).join(" · "),
+          title: it.w + " — " + skillName + " missed",
+          context: p.skill === "W" && sub ? skillName + " · " + sub : skillName,
           dedupeKey: "ja:" + p.item + ":" + p.skill,
-          deepLink: { view: "japanese", arg: { page: "path" } }
+          deepLink: lesson ? { view: "ref", arg: { subject: "ja", ref: lesson.id } } : { view: "japanese", arg: { page: "path" } }
         }, { hook: "ja.log-error", undoHook: "ja.log-undo", label: "+ Log" }) : null;
         return el("li", {}, [
           el("b", { lang: "ja", text: it.w }),
@@ -622,7 +634,7 @@
       head.querySelector("[data-ui~='ja.progress']").textContent = "";
       announce(results.length ? "Session done. " + results.length + " answered." + (misses.length ? " " + misses.length + " missed." : "") : "Nothing due right now.");
       /* left early: it can be picked up again today; finished: the next one is a new session */
-      if (early && results.length) keepRun(); else RR.drop(RUNKEY);
+      if (early && results.length) keepRun(); else { if (!early) finished = true; RR.drop(RUNKEY); }
     }
     if (!list.length) { end(false); return; }
     show();

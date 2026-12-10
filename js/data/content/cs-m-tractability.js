@@ -80,8 +80,8 @@ C["compsci:4.4.4.4"] = {
     {"q":"Verifying a proposed TSP tour is under a length limit is:","opts":["exponential","polynomial","impossible","O(n!)"],"ans":1,"why":"Add up n edges."}
   ],
   exam: [
-    {"src":"AQA 2018 P1 Q5","q":"Explain how algorithmic problems are classified as tractable or intractable, and give one example of each.","marks":4,"ms":["Classified by the time complexity of the best algorithm that solves them (1)","Tractable: polynomial time (or better), e.g. sorting a list / searching (1)","Intractable: exponential (or worse) time — no polynomial solution known, e.g. the travelling salesman problem (1)","Both classes are computable; intractable problems simply cannot be solved in reasonable time as n grows (1)"]},
-    {"src":"AQA 2020 P1 Q3.5","q":"Five algorithms have complexities O(n²), O(2ⁿ), O(n log n), O(n!) and O(n³). State which of them solve intractable problems.","marks":1,"ms":["O(2ⁿ) and O(n!) (1)"]}
+    {"src":"AQA 2018 · P1 Q05","q":"Explain how algorithmic problems are classified as tractable or intractable, and give one example of each.","marks":4,"ms":["Classified by the time complexity of the best algorithm that solves them (1)","Tractable: polynomial time (or better), e.g. sorting a list / searching (1)","Intractable: exponential (or worse) time — no polynomial solution known, e.g. the travelling salesman problem (1)","Both classes are computable; intractable problems simply cannot be solved in reasonable time as n grows (1)"]},
+    {"src":"AQA 2020 · P1 Q03.5","q":"Five algorithms have complexities O(n²), O(2ⁿ), O(n log n), O(n!) and O(n³). State which of them solve intractable problems.","marks":1,"ms":["O(2ⁿ) and O(n!) (1)"]}
   ]
 };
 

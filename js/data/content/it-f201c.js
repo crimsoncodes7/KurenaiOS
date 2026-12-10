@@ -174,8 +174,8 @@ C["it:F201.3.1"] = {
       { h: "1 · Define the problem", m: "What should the AI predict or decide? (e.g. which subscribers will cancel)", n: "A vague goal gives a useless model." },
       { h: "2 · Collect and prepare the data", m: "Gather big data from many sources, then clean, wrangle and label it (F201 1.2–1.3).", n: "Usually most of the work." },
       { h: "3 · Choose an algorithm", m: "Decision tree, random forest, k-means… to suit the task and the data.", n: "Labelled data → supervised; unlabelled → unsupervised." },
-      { h: "4 · Train", m: "The algorithm learns patterns from a **training set**.", n: "Needs computing power — often in the cloud." },
-      { h: "5 · Test and validate", m: "Check its accuracy on a **test set** it has never seen.", n: "Catches a model that has only memorised its training data." },
+      { h: "4 · Train", m: "The algorithm learns patterns from a training set.", n: "Needs computing power — often in the cloud." },
+      { h: "5 · Test and validate", m: "Check its accuracy on a test set it has never seen.", n: "Catches a model that has only memorised its training data." },
       { h: "6 · Deploy and monitor", m: "Put it into use; watch accuracy; retrain as behaviour changes.", n: "Patterns drift (Variability) — a model goes stale." }
     ] },
     { h: "How AI is used in data science" },
@@ -304,8 +304,8 @@ C["it:F201.3.1"] = {
     { steps: [
       { h: "1 · Choose k", m: "Decide how many clusters (e.g. 3).", n: "Often found by trying several k and seeing where adding a cluster stops helping (the 'elbow')." },
       { h: "2 · Place k centroids", m: "Start them at random points (or random records).", n: "Different starts can give different answers." },
-      { h: "3 · Assign", m: "Every record joins its **nearest** centroid.", n: "Distance on the features, e.g. hours and artists." },
-      { h: "4 · Update", m: "Move each centroid to the **mean** of the records in its cluster." },
+      { h: "3 · Assign", m: "Every record joins its nearest centroid.", n: "Distance on the features, e.g. hours and artists." },
+      { h: "4 · Update", m: "Move each centroid to the mean of the records in its cluster." },
       { h: "5 · Repeat", m: "Re-assign and update until no record changes cluster.", n: "Then the clusters are stable." }
     ] },
     kmeansFig(),
@@ -784,8 +784,10 @@ C["it:F201.4.1"] = {
     ["Give four examples of special category data.", "Health, ethnic origin, religion, political opinions, trade union membership, genetic, biometric, sex life or sexual orientation.", 102],
     ["Name the six lawful bases for processing.", "Consent, contract, legal obligation, vital interests, public task, legitimate interests.", 103],
     ["How quickly must a serious data breach be reported to the ICO?", "Within 72 hours of becoming aware, if it risks people's rights.", 104],
+    ["How long does an organisation have to answer a subject access request?", "One month (extendable for complex requests), normally free of charge.", 105],
     ["What is PECR and when does it apply?", "The Privacy and Electronic Communications Regulations — rules for marketing by email, text and phone, and for cookies, alongside UK GDPR.", 106],
     ["What is the 'soft opt-in'?", "Emailing existing customers about similar products without fresh consent, if they could opt out when their details were taken and in every message.", 107],
+    ["State the maximum UK GDPR fine.", "£17.5 million or 4% of annual worldwide turnover, whichever is higher.", 7],
     ["Name four impacts of non-compliance on an organisation.", "Fines, reputational damage and lost trust, legal action and compensation, increased costs, business disruption, investigations.", 8],
     ["What is the difference between a data controller and a data processor?", "The controller decides why and how data is processed and is accountable; the processor processes it on the controller's behalf.", 108],
     ["Why does the SAM quote €20 million for the maximum fine?", "It is the EU GDPR figure; the UK equivalent is £17.5 million or 4% of worldwide turnover, whichever is higher.", 109]
@@ -901,7 +903,7 @@ C["it:F201.4.2"] = {
       ["Pseudonymisation", "Replace names with codes; keep the key separately and secure. Still personal data."],
       ["Anonymisation", "Remove or generalise identifiers so a person can't reasonably be identified (age bands, area not address). No longer personal data."],
       ["Aggregation", "Publish totals and percentages, never single records; suppress very small counts."],
-      ["Data masking", "Hide part of a value (**** **** **** 1234)."],
+      ["Data masking", "Hide part of a value (`**** **** **** 1234`)."],
       ["Encryption", "In storage and in transit, so stolen data is unreadable."],
       ["Access control", "Role-based permissions; audit logs of who looked at what."],
       ["Secure sharing", "Data sharing agreements; share the minimum; trusted research environments where analysts work on data without taking it away."]
@@ -1059,7 +1061,9 @@ C["it:F201.4.2"] = {
     ["What rights does UK GDPR give over significant automated decisions?", "To be told, to give their view, to have a human review the decision, and to contest it.", 1],
     ["What is algorithmic bias and what causes it?", "Systematically unfair outcomes from an algorithm — caused by biased or unrepresentative training data, proxies, designer choices and feedback loops.", 2],
     ["Name two emerging ethical debates around data.", "Generative AI trained on scraped data; live facial recognition; workplace monitoring; health data and private firms; children's data; deepfakes.", 5],
+    ["Name the three principles of the Data Ethics Framework.", "Transparency, accountability, fairness.", 6],
     ["List the five actions of the Data Ethics Framework.", "Define public benefit and user need; involve diverse expertise; comply with the law; review data quality and limitations; evaluate wider policy implications.", 100],
+    ["State the three inclusive data principles the SAM credits.", "All population groups included; data up to date; data (and selection) transparent.", 101],
     ["What is a proxy variable in automated decision making?", "A neutral-looking feature (e.g. postcode) that stands in for a protected one (e.g. ethnicity), letting bias back in.", 102],
     ["Why is pseudonymised data still personal data?", "It can be linked back to the person using the separately kept key.", 103],
     ["How is anonymised data different from pseudonymised data?", "Anonymised data can't reasonably identify anyone, so it isn't personal data; pseudonymised data can be re-linked.", 104],
@@ -1442,7 +1446,7 @@ C["it:F201.5.2"] = {
     cityFig(),
     { steps: [
       { h: "1 · Collect", m: "Sensors, cameras, meters, vehicles, ticketing and residents' apps produce data continuously.", n: "High Volume, Velocity and Variety." },
-      { h: "2 · Share", m: "Data goes to a central **urban data platform** over secure networks; organisations exchange it through **APIs** and data-sharing agreements.", n: "Council, transport operator, police, energy and health share the same picture." },
+      { h: "2 · Share", m: "Data goes to a central urban data platform over secure networks; organisations exchange it through APIs and data-sharing agreements.", n: "Council, transport operator, police, energy and health share the same picture." },
       { h: "3 · Combine and analyse", m: "Sources are joined — bus GPS + traffic sensors + roadworks + weather — and analysed with dashboards and AI.", n: "Combining is where the value is." },
       { h: "4 · Act", m: "Automatic actions (re-time lights, dim lamps) or decisions by staff (send a crew, add a bus).", n: "Optimising operations." },
       { h: "5 · Publish", m: "Open data lets developers build apps (live bus times, parking).", n: "Personal data removed or aggregated first." }
@@ -1625,6 +1629,7 @@ C["it:F201.5.2"] = {
     ["How does a smart city optimise its operations?", "Collects data from many sources, shares it on a platform, combines and analyses it, then acts — re-timing lights, routing bins, dimming lights.", 1],
     ["Give two benefits of a smart city.", "Less congestion and pollution; lower energy costs; faster services and emergency response; evidence for planning.", 2],
     ["Give two limitations of a smart city.", "Surveillance and privacy loss; cyber-attack risk; high cost; digital exclusion; dependence on technology.", 3],
+    ["Name the four emerging social developments driven by big data.", "Personalised healthcare, smart homes, traffic management, urban and community planning.", 4],
     ["How does personalised healthcare affect individuals?", "Earlier diagnosis and treatment that suits them, care at home — but sensitive data at risk, anxiety and unequal access.", 5],
     ["How do smart homes affect individuals?", "Convenience, lower bills and independence — but privacy, hacking, cost and dependence on one maker.", 6],
     ["How does data-driven urban planning affect communities?", "Services go where needed — but groups missing from the data can be overlooked and people may feel unheard.", 7],

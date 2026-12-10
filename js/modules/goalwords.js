@@ -13,7 +13,7 @@
   }
   function word(g, v) {
     if (v == null) return "–";
-    if (isMoney(g)) return KOS.money && KOS.money.isHidden() ? "" : KOS.money.format(Math.round(v * 100));
+    if (isMoney(g)) return KOS.money ? KOS.money.formatShown(Math.round(v * 100)) : "";
     if (g._unit === "hours") return hm(v);
     return String(Math.round(v * 10) / 10) + (g._unit ? " " + g._unit : "");
   }

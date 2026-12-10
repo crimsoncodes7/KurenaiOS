@@ -799,7 +799,7 @@
                 subject: "code",
                 space: "code",
                 topicRef: t.lesson || t.id,
-                topicTitle: t.title || t.id,
+                topicTitle: (L && L.title) || t.title || t.id,
                 source: "code",
                 title: (t.title || t.id) + " — " + failCtx,
                 context: failCtx,

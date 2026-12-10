@@ -29,7 +29,13 @@
   /* a question's figure, or what the answer should look like (89c) */
   /* a scheme row's question label: AQA's parts carry their number
      ("08.1"), Edexcel's a letter after it ("(a)" under 8) */
-  function qLab(q, p, j) { return /^\d/.test(p.label || "") ? p.label : (j ? "" : String(q.n)) + (p.label || ""); }
+  /* a part's label in the scheme: AQA's "1.1" as it is, else the number on
+     the first part only, with (a)(ii) shortened as on the sheet; whole: the
+     full label (the drawing's row) */
+  function qLab(q, p, j, whole) {
+    var l = whole ? String(p.label || "") : fmtPartLabel(q.parts, j);
+    return /^\d/.test(l) ? l : (j && !whole ? "" : String(q.n)) + l;
+  }
   function figEl(f, hook, kicker) {
     if (!f || !KOS.figures || !KOS.figures.list(f).length) return null;
     var n = html("div", "k-ex-pfig k-prose", (kicker ? '<p class="k-kicker">' + kicker + "</p>" : "") + KOS.figures.renderAll(f));
@@ -114,20 +120,30 @@
     }
     draw();
     if (window.ResizeObserver) { var ro = new ResizeObserver(function () { fitSheets(pages); }); ro.observe(pages); if (KOS.view && KOS.view.onDispose) KOS.view.onDispose(function () { ro.disconnect(); }); }
+    var authored = P().authoredList ? P().authoredList(a) : [];
     var side = el("div", { class: "k-ex-side" }, [
       u.card([u.chead("This paper", "seed " + paper.seed),
         u.kv("Marks", String(paper.marks)), u.kv("Questions", String(paper.questions.length)),
         u.kv("Time", hm(paper.mins) + (bp.extra ? " · " + hm(paper.allowed) + " with " + bp.extra + "% extra" : "")),
         u.kv("Budget", (Math.round(bp.perMark * 10) / 10) + " min a mark"),
-        bp.paper ? u.muted("Shaped like " + bp.title + ": " + bp.marks + " marks, about " + bp.questions + " questions a sitting, short to long.", "k-ex-small") : u.muted("Shaped to the assessment's marks.", "k-ex-small")], "", "exams.paper-bp"),
-      u.card([u.chead("Where the questions come from", "")].concat(paper.kind === "practice" ? [
+        paper.kind === "authored"
+          ? u.muted("Shaped like " + (bp.title || a.title) + ": " + paper.marks + " marks, " + paper.questions.length + " questions, short to long.", "k-ex-small")
+          : bp.paper
+            ? u.muted("Shaped like " + bp.title + ": " + bp.marks + " marks, about " + bp.questions + " questions a sitting, short to long.", "k-ex-small")
+            : u.muted("Shaped to the assessment's marks.", "k-ex-small")], "", "exams.paper-bp"),
+      u.card([u.chead("Where the questions come from", "")].concat(paper.kind === "authored" ? [
+        el("p", { class: "k-ex-small", text: "Written whole by KurenaiOS in the board's format — not a board paper." }),
+        el("p", { class: "k-ex-small k-ex-muted", text: paper.org ? "Scenario: " + paper.org + "." : "Every question is written for this paper's scenario." })]
+        : paper.kind === "practice" ? [
         el("p", { class: "k-ex-small", text: "Written by KurenaiOS from the topic banks for this scope, weighted to the paper's high-yield topics. Not a board paper." }),
         el("p", { class: "k-ex-small k-ex-muted", text: paper.questions.filter(function (q) { return q.src; }).length + " of " + paper.questions.length + " items are modelled on a past paper, named in the mark scheme." })] : [
         el("p", { class: "k-ex-small", text: leafRun ? "The original practice questions of " + paper.title.replace(/^\S+ \S+ /, "") + " " + paper.for + ", easiest first, written by KurenaiOS. Not a board paper." :
           "Original questions written by KurenaiOS for this paper's question shapes, weighted to its high-yield topics and to the shapes due by their pattern. Not a board paper, and not a prediction of one." }),
         el("p", { class: "k-ex-small k-ex-muted", text: "The mark scheme names each question's shape." })]), "", "exams.paper-src"),
-      u.card([u.chead("Another paper", leafRun ? "the whole scope" : "the same scope, a different draw")].concat([1, 2, 3, 4].filter(function (n) { return n !== paper.seed; }).slice(0, 3).map(function (n) {
-        return el("button", { type: "button", class: "k-ex-ptr k-link", "data-ui": "exams.paper-seed", onclick: function () { KOS.show("exams", { id: a.id, tab: "paper", sub: String(n) }); } }, [(paper.kind === "practice" ? "Practice paper " : "Predicted paper ") + n, el("span", { class: "k-ex-grow" }), "›"]);
+      u.card([u.chead("Another paper", leafRun ? "the whole scope" : paper.kind === "authored" ? "the other papers" : "the same scope, a different draw")].concat([1, 2, 3, 4].filter(function (n) { return String(n) !== String(paper.seed); }).slice(0, 3).map(function (n) {
+        var au = authored[n - 1];
+        var label = au ? au.title + (au.org ? " · " + au.org : "") : (paper.kind === "practice" || paper.kind === "authored" ? "Practice paper " : "Predicted paper ") + n;
+        return el("button", { type: "button", class: "k-ex-ptr k-link", "data-ui": "exams.paper-seed", onclick: function () { KOS.show("exams", { id: a.id, tab: "paper", sub: String(n) }); } }, [label, el("span", { class: "k-ex-grow" }), "›"]);
       }), [el("span", { class: "k-ex-grow" }), u.btn("Exams settings", "quiet sm", function () { G().settings(); })]), "k-ex-fill", "exams.paper-more")]);
     /* the paper is long: the side rides along with it (no dead column) */
     side.setAttribute("data-sticky", "");
@@ -228,6 +244,13 @@
     host.remove();
     return sheets;
   }
+  function fmtPartLabel(parts, j) {
+    var l = String((parts[j] && parts[j].label) || "");
+    var m = /^(\([a-z]+\))(\([ivx]+\))$/i.exec(l);
+    if (!m) return l;
+    var prev = j > 0 ? String((parts[j - 1] && parts[j - 1].label) || "") : "";
+    return prev.slice(0, m[1].length) === m[1] ? m[2] : m[1] + " " + m[2];
+  }
   function pageEls(a, paper, withMs, o) {
     o = o || {};
     var bp = paper.blueprint, pr = a.preset ? E().preset(a.preset) : null;
@@ -260,12 +283,12 @@
       if (q.ctx || q.fig) { units.push({ est: 50 + (q.fig ? 300 : 0), build: function () { return el("div", { class: "k-ex-su" }, [el("b", { class: "k-ex-pq-n", text: String(q.n) }),
         el("div", {}, [q.ctx ? html("div", "k-ex-pq-ctx k-prose", rich(q.ctx)) : null, figEl(q.fig)].filter(Boolean))]); } }); lead = false; }
       q.parts.forEach(function (p, j) {
-        var num = lead && j === 0 ? String(q.n) : "", last = j === q.parts.length - 1;
+        var num = lead && j === 0 ? String(q.n) : "", last = j === q.parts.length - 1, lbl = fmtPartLabel(q.parts, j);
         var total = last && !(paper.format === "ocr-case" || paper.format === "aqa") ? function () { return el("div", { class: "k-ex-pq-total", text: "(Total for Question " + q.n + " is " + q.marks + (q.marks === 1 ? " mark)" : " marks)") }); } : null;
         var textLen = String(p.q || "").length + (p.table ? 260 : 0) + (p.fill ? 200 : 0) + (p.code ? codeText(p.code).split("\n").length * 22 : 0) + (p.fig ? 1200 : 0);
         units.push({ lines: Math.min(18, p.marks * 2 + 2), est: 30 + Math.ceil(textLen / 80) * 21, build: function (n, cont, final) {
           var kids = cont ? [el("span"), el("div", { class: "k-ex-small k-ex-pq-cont", text: "Question " + q.n + p.label + " continued" }), el("b")]
-            : [el("span", { text: p.label }), partBody(p), el("b", { text: marksTag(paper, p.marks) })];
+            : [el("span", { text: lbl }), partBody(p), el("b", { text: marksTag(paper, p.marks) })];
           if (n) kids.push(el("div", { class: "k-ex-lines", style: "--n: " + n }));
           if (final && total) kids.push(total());
           return el("div", { class: "k-ex-su" }, [el("b", { class: "k-ex-pq-n", text: cont ? "" : num }), el("div", { class: "k-ex-pq-part" }, kids)]);
@@ -291,7 +314,7 @@
           /* what a drawn answer looks like gets the page's width, in a row
              of its own under the scheme (a table cell would shrink it) */
           if (p.msFig && KOS.figures && KOS.figures.list(p.msFig).length) rows.push({ est: 320, build: function () {
-            return el("tr", { class: "k-ex-ms-figrow", "data-ui": "exams.ms-figrow" }, [el("td", { colspan: "4" }, [figEl(p.msFig, "exams.ms-fig", "What it should look like · " + qLab(q, p, 0))])]);
+            return el("tr", { class: "k-ex-ms-figrow", "data-ui": "exams.ms-figrow" }, [el("td", { colspan: "4" }, [figEl(p.msFig, "exams.ms-fig", "What it should look like · " + qLab(q, p, j, true))])]);
           } });
         });
       });
@@ -594,6 +617,16 @@
       var notes = [s.breaks ? "Rest breaks: " + s.breaks : "", noteExtra || ""].filter(Boolean).join(" · ");
       var fields = P().toAttempt(paper, M.ticks, { timed: !!M.timed, mins: M.mins || null, predicted: M.predicted == null ? null : M.predicted, breaks: s.breaks || 0, notes: notes });
       var e = KOS.tracker.add(fields);
+      function doneNav() {
+        clearSess();
+        u.announce("Logged: " + (fields.marks != null ? fields.marks + " of " + fields.max : "not marked") + ".");
+        KOS.show("exams", { id: a.id, tab: "review", sub: "a:" + e.uid });
+      }
+      if (s.rec && s.typed && Object.keys(s.typed).length) {
+        var ui = KOS.store.state.ui, tm = ui.examTyped = ui.examTyped && typeof ui.examTyped === "object" ? ui.examTyped : {};
+        tm[s.rec] = s.typed;
+        Object.keys(tm).slice(0, Math.max(0, Object.keys(tm).length - 12)).forEach(function (k) { delete tm[k]; });
+      }
       if (s.rec && KOS.attempts) {
         var byQ = {};
         paper.questions.forEach(function (qq) {
@@ -601,16 +634,10 @@
           qq.parts.forEach(function (pp, jj) { var m = M.ticks[qq.n] && M.ticks[qq.n][jj]; if (P().partMarked(m)) { any = true; g += P().partScore(pp, m); } });
           if (any) byQ[String(qq.n)] = g;
         });
-        KOS.attempts.setMarks(s.rec, byQ, "self", e && e.uid);
+        KOS.attempts.setMarks(s.rec, byQ, "self", e && e.uid, doneNav);
+        return;
       }
-      if (s.rec && s.typed && Object.keys(s.typed).length) {
-        var ui = KOS.store.state.ui, tm = ui.examTyped = ui.examTyped && typeof ui.examTyped === "object" ? ui.examTyped : {};
-        tm[s.rec] = s.typed;
-        Object.keys(tm).slice(0, Math.max(0, Object.keys(tm).length - 12)).forEach(function (k) { delete tm[k]; });
-      }
-      clearSess();
-      u.announce("Logged: " + (fields.marks != null ? fields.marks + " of " + fields.max : "not marked") + ".");
-      KOS.show("exams", { id: a.id, tab: "review", sub: "a:" + e.uid });
+      doneNav();
     }
     function logIt() {
       var markedN = 0, markedMax = 0;

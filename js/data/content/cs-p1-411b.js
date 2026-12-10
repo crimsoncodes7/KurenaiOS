@@ -1021,7 +1021,7 @@ C["compsci:4.1.1.16"] = {
   ],
   quiz: [
     { q: "A base case is", opts: ["when the subroutine does not call itself", "the first call made to the subroutine", "the call with the largest input value", "the return address saved on the stack"], ans: 0, why: "A base case is where the subroutine does not call itself, so the recursion ends." },
-    { q: "Fib(5) with naive recursion makes how many calls?", opts: ["9", "5", "15", "25"], ans: 0, why: "1 + 5 + 3 (the two subtrees)." },
+    { q: "Fib(5) with naive recursion (base case `n <= 2`) makes how many calls?", opts: ["9", "5", "15", "25"], ans: 0, why: "1 + 5 + 3 (the two subtrees, with Fib(1) and Fib(2) as base cases)." },
     { q: "Gcd(48, 18) by Euclid's recursion returns", opts: ["6", "18", "12", "3"], ans: 0, why: "48,18 → 18,12 → 12,6 → 6,0." },
     { q: "In IsPath(3, 7), V[7] ends as", opts: ["0 — Traverse(7, 7) returns before setting it", "1 — Traverse(7, 7) sets it before returning", "7 — it holds the node it was reached from", "undefined — the array was never initialised"], ans: 0, why: "start = end returns first." },
     { q: "Recursion is a natural fit for", opts: ["tree traversal", "printing 1 to 10", "reading one input", "swapping two variables"], ans: 0, why: "Trees are recursive structures." }

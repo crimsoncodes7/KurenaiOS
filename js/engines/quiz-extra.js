@@ -33,6 +33,7 @@
       MARK_RE.lastIndex = 0;
       while ((x = MARK_RE.exec(t))) cuts.push(x.index + x[0].length);
       if (cuts.length < 2) { out.push(m); return; }
+      t = t.replace(/\s*\[\s*\d+(?:\s*marks?)?\s*\]\s*$/i, "");
       var from = 0;
       cuts.forEach(function (c, i) {
         var end = i === cuts.length - 1 ? t.length : c;
@@ -45,11 +46,11 @@
   }
   function weightOf(m) {
     var t = String(m || "");
-    var mk = /\[\s*(\d+)\s*marks?\s*\]\s*$/i.exec(t);
+    var mk = /\[\s*(\d+)(?:\s*marks?)?\s*\]\s*$/i.exec(t);
     if (mk) return +mk[1];
     /* a point ending in its own "(n)" is worth n (CC-25's split pieces) */
     var own = /\s\((\d)\)[.,;:]?\s*$/.exec(t);
-    if (own) return +own[1] || 1;
+    if (own) return +own[1];
     var tail = /\[([^\]]*)\]\s*$/.exec(t);
     var codes = tail ? (tail[1].match(/\b[dD]{0,2}[MABE](\d)/g) || []) : [];
     if (codes.length) return codes.reduce(function (n, c) { return n + (+c.replace(/\D/g, "")); }, 0);
@@ -218,9 +219,10 @@
          marks with no weights ("any 3 from 5") still counts a tick a mark */
       var weights = points.map(weightOf);
       var sumW = weights.reduce(function (a, b) { return a + b; }, 0);
-      var weighted = weights.some(function (w) { return w !== 1; });
+      var realCount = weights.filter(function (w) { return w > 0; }).length;
+      var weighted = weights.some(function (w) { return w > 0 && w !== 1; });
       var lv = levelsOf(part);
-      var exact = points.length && sumW === total;
+      var exact = realCount > 0 && sumW === total;
       var ticks = (ticksBy && ticksBy.get(part)) || (function () {
         var left = (exact && !lv.length) ? (marks || 0) : 0;
         return points.map(function (p, i) { var on = left >= weights[i] && weights[i] > 0; if (on) left -= weights[i]; return on; });
@@ -232,7 +234,7 @@
         var w = 0, n = 0;
         ticks.forEach(function (on, i) { if (on) { w += weights[i]; n++; } });
         if (exact) return Math.min(total, w);
-        if (!weighted && points.length > total) return Math.min(total, n);
+        if (!weighted && realCount > total) return Math.min(total, n);
         return sumW ? Math.min(total, Math.round(total * w / sumW)) : 0;
       }
       function paint() {
@@ -295,6 +297,13 @@
           return true;
         }
         points.forEach(function (m, i) {
+          if (!weights[i]) {
+            boxes.push({ checked: false });
+            sugSlots.push(null);
+            var noteM = String(m).replace(/\s*\[\s*0(?:\s*marks?)?\s*\]\s*$/i, "");
+            self.appendChild(el("p", { class: "k-qz-note", "data-ui": "quiz.point-note", html: KOS.content.rich(KOS.content.aqaWords(noteM)) }));
+            return;
+          }
           var cb = el("input", { type: "checkbox", class: "k-box", onchange: function () { setTick(i, cb.checked); } });
           cb.checked = !!ticks[i];
           boxes.push(cb);

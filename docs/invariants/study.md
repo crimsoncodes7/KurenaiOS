@@ -11,7 +11,7 @@ Read this file before editing or testing anything in its domain.
     (`notes`, `spec`, `flashcards`, `quiz`, `exam`) into
     `state.edits.topics["sid:ref"]` through `KOS.edits.set()`, and every reader
     takes the EFFECTIVE material: `KOS.content.get()/has()` and
-    `KOS.srs.curriculumCards()` consult `KOS.edits` first. `reset()` deletes the
+    `srs.js` `curriculumCards` consult `KOS.edits` first. `reset()` deletes the
     fork and the shipped material returns exactly.
 87. A forked flashcard keeps the schedule key it shipped with (`sid:ref:i`) through
     every edit, reorder or neighbour deletion; a card added in the editor gets

@@ -716,7 +716,7 @@
       mv.fillFacetSel(genreSel, mv.tallyFacet(rows, "genres"), "All genres");
     });
 
-    function refresh() {
+    function refresh(cleared) {
       bar.sync();
       /* claim the render generation before the query so a slow result for a
          filter you already left can never paint over the current one */
@@ -746,15 +746,17 @@
               : "The Games vault is empty. Paste your library in bulk — one title per line, straight off Steam's library page — or add games one at a time. There's no import API a browser is allowed to use; this is the whole toolkit, honestly stated.",
             filtered ? [
               el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", "data-ui": "vault.clear-filters", text: "Clear filters", onclick: function () {
-                rail.clear(); platSel.value = ""; genreSel.value = ""; tierSel.value = ""; search.value = ""; bar.sync(); refresh();
+                rail.clear(); platSel.value = ""; genreSel.value = ""; tierSel.value = ""; search.value = ""; bar.sync(); search.focus(); refresh(true);
               } })
             ] : [
               el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", text: "▤ Bulk add from a pasted list", onclick: function () { bulkAddModal(refreshAll); } }),
               el("button", { type: "button", class: "k-btn", text: "+ Add one game", onclick: function () { gamesEditor(null, refreshAll); } })
             ]));
+          if (cleared === true) { search.focus(); KOS.a11y && KOS.a11y.announce && KOS.a11y.announce("Filters cleared · " + area.countLine.textContent); }
           return;
         }
         area.start(rows);
+        if (cleared === true) { search.focus(); KOS.a11y && KOS.a11y.announce && KOS.a11y.announce("Filters cleared · " + area.countLine.textContent); }
       });
     }
 

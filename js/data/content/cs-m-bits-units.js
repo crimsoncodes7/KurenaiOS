@@ -89,8 +89,8 @@ C["compsci:4.5.3.1"] = {
     { qk: "151", q: "In increasing size, 2 GiB, 2500 MiB and 2 × 10⁹ bytes are:", opts: ["2 GiB, 2 × 10⁹ bytes, 2500 MiB", "2 × 10⁹ bytes, 2 GiB, 2500 MiB", "2500 MiB, 2 GiB, 2 × 10⁹ bytes", "2 GiB, 2500 MiB, 2 × 10⁹ bytes"], ans: 1, why: "2 × 10⁹ bytes is about 1.86 GiB; 2 GiB is 2048 MiB, less than 2500 MiB." }
   ],
   exam: [
-    {"level":"AS","src":"AS 2023 P2 Q2.2","q":"A field is 10 bits wide. State the number of different values it can represent.","marks":1,"ms":["1024 (2¹⁰) (1)"]},
-    {"level":"AS","src":"AS 2018 P2 Q12.2","q":"An image uses 18 different colours. State the minimum number of bits needed to represent one pixel, and justify your answer.","marks":2,"ms":["5 bits (1)","4 bits give only 16 values; 5 bits give 32, enough for 18 (1)"]}
+    {"level":"AS","src":"AQA 2023 · P2 Q02.2","q":"A field is 10 bits wide. State the number of different values it can represent.","marks":1,"ms":["1024 (2¹⁰) (1)"]},
+    {"level":"AS","src":"AQA 2018 · P2 Q12.2","q":"An image uses 18 different colours. State the minimum number of bits needed to represent one pixel, and justify your answer.","marks":2,"ms":["5 bits (1)","4 bits give only 16 values; 5 bits give 32, enough for 18 (1)"]}
   ]
 };
 

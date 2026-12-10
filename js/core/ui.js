@@ -90,49 +90,53 @@
     if (row.node.parentNode) row.node.parentNode.removeChild(row.node);
     toastPaint();
   }
-  function toastArm(row, ms) {
-    clearTimeout(row.timer);
-    row.until = Date.now() + ms;
-    row.timer = setTimeout(function () { if (row.hover) row.wait = true; else toastDrop(row); }, ms);
+  function toastArm(r, ms) {
+    clearTimeout(r.timer);
+    r.until = Date.now() + ms;
+    r.timer = setTimeout(function () { if (r.hover || r.focus) r.wait = true; else toastDrop(r); }, ms);
   }
+  function isUndo(a) { return !!(a && /^undo\b/i.test(a.label)); }
+  function runToastAct(r) {
+    if (!r || r.gone) return false;
+    var act = r.action, msg = r.msg, u = isUndo(act), spoke = false, a = KOS.a11y, prev = u && a && a.announce;
+    toastDrop(r);
+    if (prev) a.announce = function () { spoke = true; return prev.apply(this, arguments); };
+    try { act && act.run && act.run(); } finally { if (prev) a.announce = prev; }
+    if (u && !spoke && a) a.announce("Undone · " + msg);
+    return true;
+  }
+  var seenKey = false;
   function toast(msg, bad, action) {
     var t = toastHost(); if (!t) return;
     msg = String(msg == null ? "" : msg);
     var act = action && action.label ? action : null;
-    var node = el("div", { class: "k-toast-i", "data-ui": "shell.toast-row", "data-state": [bad ? "bad" : null, act ? "action" : null].filter(Boolean).join(" ") || null }, [el("span", { class: "k-toast-t", text: msg })]);
-    var row = { node: node, bad: !!bad, action: act, msg: msg, timer: null, hover: false, wait: false, gone: false };
-    if (act) {
-      node.appendChild(el("button", { type: "button", class: "k-btn k-btn--sm k-toast-act", tabindex: "-1", text: act.label,
-        onclick: function () { toastDrop(row); act.run && act.run(); } }));
-    }
-    node.addEventListener("pointerenter", function () { row.hover = true; });
-    node.addEventListener("pointerleave", function () { row.hover = false; if (row.wait) { row.wait = false; toastArm(row, 1500); } });
-    /* a plain message replaces an older plain one; rows with an action stay */
-    toastRows.filter(function (r) { return !r.action; }).forEach(toastDrop);
-    toastRows.unshift(row);
+    var node = el("div", { class: "k-toast-i", "data-ui": "shell.toast-row", "aria-hidden": act ? null : "true",
+      "data-state": [bad ? "bad" : null, act ? "action" : null].filter(Boolean).join(" ") || null }, [el("span", { class: "k-toast-t", text: msg })]);
+    var r = { node: node, bad: !!bad, action: act, msg: msg, timer: null, hover: false, focus: false, wait: false, gone: false, dialogDepth: dialogStack.length };
+    if (act) node.appendChild(el("button", { type: "button", class: "k-btn k-btn--sm k-toast-act", text: act.label, onclick: function () { runToastAct(r); } }));
+    function rel() { if (!(r.hover || r.focus) && r.wait) { r.wait = false; toastArm(r, 1500); } }
+    function on(ev, fn) { node.addEventListener(ev, fn); }
+    on("pointerenter", function () { r.hover = true; });
+    on("pointerleave", function () { r.hover = false; rel(); });
+    on("focusin", function () { r.focus = true; });
+    on("focusout", function (ev) { if (!node.contains(ev.relatedTarget)) { r.focus = false; rel(); } });
+    toastRows.filter(function (x) { return !x.action; }).forEach(toastDrop);
+    toastRows.unshift(r);
     t.insertBefore(node, t.firstChild);
     while (toastRows.length > TOAST_MAX) toastDrop(toastRows[toastRows.length - 1]);
-    toastArm(row, act ? 8000 : Math.min(7000, Math.max(2600, 1200 + 45 * msg.length)));
+    toastArm(r, act ? 8000 : Math.min(7000, Math.max(2600, 1200 + 45 * msg.length)));
     toastPaint();
-    /* Phase F: #toast is the VISIBLE half and is aria-hidden; the spoken
-       half goes through the one live region, so the same sentence twice
-       running still announces twice and a failure interrupts rather than
-       queueing behind a confirmation. An Undo says how to reach it. */
-    var undoable = act && /^undo\b/i.test(act.label);
-    if (KOS.a11y) KOS.a11y.announce(undoable ? msg + " · " + (isMac() ? "Command" : "Control") + " Z to undo." : msg, { assertive: !!bad });
+    var u = (navigator.platform || "") + " " + (navigator.userAgent || ""), mac = /Mac/.test(u), ios = /iPhone|iPad|iPod/.test(u) || (mac && (navigator.maxTouchPoints || 0) > 1);
+    var spoken = !isUndo(act) ? msg : (ios || (window.matchMedia && window.matchMedia("(pointer: coarse)").matches)) && !seenKey ? msg + " · Undo is in the toast." : msg + " · " + (mac || ios ? "Command" : "Control") + " Z to undo.";
+    if (KOS.a11y) KOS.a11y.announce(spoken, { assertive: !!bad });
   }
-  function isMac() { return /Mac|iPhone|iPad/.test((navigator.platform || "") + " " + (navigator.userAgent || "")); }
-  /* ⌘Z / Ctrl+Z outside a text field runs the newest Undo still showing,
-     and only then: otherwise the key is left to the page (the ink pad's
-     own undo) */
   function toastUndoNewest() {
-    var row = toastRows.filter(function (r) { return !r.gone && r.action && /^undo\b/i.test(r.action.label); })[0];
-    if (!row) return false;
-    toastDrop(row);
-    row.action.run && row.action.run();
-    return true;
+    if ([].some.call(document.querySelectorAll("[data-ui~='ink.toolbar']"), function (n) { return !(n.closest && n.closest("[hidden]")); })) return false;
+    var r = toastRows.filter(function (x) { return !x.gone && isUndo(x.action) && dialogStack.length <= (x.dialogDepth || 0); })[0];
+    return r ? runToastAct(r) : false;
   }
   document.addEventListener("keydown", function (e) {
+    seenKey = true;
     if (!(e.metaKey || e.ctrlKey) || e.shiftKey || e.altKey || String(e.key).toLowerCase() !== "z") return;
     var tg = e.target, typing = tg && (tg.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName));
     if (typing) return;
@@ -276,7 +280,7 @@
         if (KOS.changes && KOS.changes.pending()) setTimeout(function () { if (KOS.changes.pending()) KOS.changes.retry(); }, 0);
       }
       if (restoreTo && restoreTo.focus && document.contains(restoreTo)) {
-        try { restoreTo.focus(); } catch (e) { /* detached input */ }
+        try { restoreTo.focus({ preventScroll: true }); } catch (e) { /* detached input */ }
       }
       if (opts.onClose) opts.onClose();
     }
@@ -581,7 +585,20 @@
      the design abbreviates (CS, Maths, IT); the full label stays the
      accessible name. The primary variant puts its first group in the pill
      track and every group after a `sep` as loose pills beside it. */
-  function tabItem(shape, it) {
+  function refocusTab(root, strip, hook, label, short) {
+    if (document.activeElement && document.activeElement !== document.body) return;
+    var sc = root && root.isConnected ? root : document, pool = sc.querySelectorAll(strip ? '[aria-label="' + String(strip).replace(/[\\"]/g, "\\$&") + '"]' : '[data-ui~="ui.tabs"]');
+    if (!pool.length) pool = [sc];
+    for (var i = 0; i < pool.length; i++) {
+      var bs = pool[i].querySelectorAll('button[data-ui~="' + hook + '"]');
+      for (var j = 0; j < bs.length; j++) {
+        var b = bs[j], tx = b.querySelector('[data-ui~="part.text"]');
+        if (b.getAttribute("aria-label") === label || (tx && (tx.textContent === label || (short && tx.textContent === short)))) { try { b.focus({ preventScroll: true }); } catch (e) {} return; }
+      }
+    }
+  }
+  function tabItem(shape, it, stripLabel) {
+    var btn = null;
     var attrs = { type: "button", class: shape.item + (it.className ? " " + it.className : ""),
       "data-ui": shape.hook + (it.hook ? " " + it.hook : ""), title: it.hint || null,
       /* the name is the plain label: a kanji mark, a dot, an abbreviation
@@ -589,10 +606,14 @@
          button's description instead) */
       "aria-label": (shape.nav || it.glyph || (it.short && it.short !== it.label)) ? it.label : null,
       "aria-describedby": it.countId || null,
-      onclick: function (ev) { if (it.onSelect) it.onSelect(ev); } };
+      onclick: function (ev) {
+        var had = document.activeElement === btn, root = btn && btn.closest ? (btn.closest("#main") || document.body) : document.body;
+        if (it.onSelect) it.onSelect(ev);
+        if (had && (!btn.isConnected || !document.activeElement || document.activeElement === document.body)) refocusTab(root, stripLabel, shape.hook, it.label, it.short);
+      } };
     if (!shape.nav) { attrs.role = "tab"; attrs["aria-selected"] = String(!!it.active); }
     else if (it.active) attrs["aria-current"] = "page";
-    var btn = el("button", attrs);
+    btn = el("button", attrs);
     if (it.active) KOS.ui.state(btn, "active", true);
     if (it.dot) btn.appendChild(el("span", { class: "k-seg-dot", "aria-hidden": "true", style: "--dot: " + it.dot }));
     if (it.glyph) btn.appendChild(el("span", { class: "k-seg-mark", lang: "ja", "aria-hidden": "true", text: it.glyph }));
@@ -609,8 +630,9 @@
   KOS.ui.tabs = function (items, opts) {
     opts = opts || {};
     var shape = TAB_SHAPE[opts.variant] || TAB_SHAPE.workspace;
+    var stripLabel = opts.label || "Sections";
     var list = el("div", { class: shape.list + (opts.className ? " " + opts.className : ""),
-      "data-ui": shape.listHook || null, "aria-label": opts.label || "Sections", role: shape.nav ? null : "tablist" });
+      "data-ui": shape.listHook || null, "aria-label": stripLabel, role: shape.nav ? null : "tablist" });
     var track = shape.nav ? el("div", { class: "k-seg" }) : list;
     if (shape.nav) list.appendChild(track);
     var loose = false;
@@ -620,7 +642,7 @@
         loose = shape.nav;
         return;
       }
-      (loose ? list : track).appendChild(tabItem(shape, it));
+      (loose ? list : track).appendChild(tabItem(shape, it, stripLabel));
     });
     return opts.edge ? edgeTrack(list, opts.label) : list;
   };
@@ -1189,9 +1211,8 @@
         document.documentElement.removeAttribute("data-reordering");
         if (!target || ev.type === "pointercancel") return;
         var p = place(row);
-        /* the index with the row taken out of its own list */
+        /* target.index is already computed with row filtered out of its list */
         var idx = target.index;
-        if (target.list === p.list && p.index < idx) idx--;
         if (target.list === p.list && idx === p.index) return;
         var rs = rowsIn(target.list).filter(function (r) { return r !== row; });
         target.list.insertBefore(row, rs[idx] || null);

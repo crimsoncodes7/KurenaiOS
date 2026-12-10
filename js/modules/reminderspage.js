@@ -21,6 +21,7 @@
     /* frame 15h: on a phone the detail is a tall sheet, and lists/tags and
        sort/priority each open in one — the same nodes, moved (invariant 58) */
     var phone = window.matchMedia ? window.matchMedia("(max-width: 700px)") : { matches: false };
+    var compactInsp = window.matchMedia ? window.matchMedia("(max-width: 1240px)") : { matches: false };
     var inspSheet = null;
     function toSheet(opts) { return KOS.mobileShell && KOS.mobileShell.moveToSheet ? KOS.mobileShell.moveToSheet(opts) : null; }
 
@@ -380,12 +381,15 @@
         } }));
       return node;
     }
-    function select(id) {
-      selectedId = id; renderList(); renderInsp();
-      if (id != null && phone.matches && !inspSheet) {
-        inspSheet = toSheet({ node: insp, eyebrow: "Reminders", title: "Reminder", slot: "rem-detail", tall: true,
+    function openInspSheet() {
+      if (selectedId != null && R().get(selectedId) && compactInsp.matches && !inspSheet) {
+        inspSheet = toSheet({ node: insp, eyebrow: "Reminders", title: "Reminder", slot: "rem-detail", tall: true, query: compactInsp,
           onClose: function () { inspSheet = null; if (selectedId != null) { selectedId = null; renderList(); renderInsp(); } } });
       }
+    }
+    function select(id) {
+      selectedId = id; renderList(); renderInsp();
+      openInspSheet();
     }
 
     /* ---------------- the detail panel ---------------- */
@@ -562,6 +566,7 @@
 
     function draw() { renderSide(); renderMid(); renderInsp(); }
     draw();
+    if (arg && arg.id != null) openInspSheet();
   };
 
 })();

@@ -836,8 +836,10 @@ C["it:F201.1.2"] = {
     ["Define a database management system (DBMS).", "Software that creates, stores, organises, retrieves and secures data in a database and lets many users share it.", 100],
     ["What is the difference between the IoT and the IoE?", "The IoT connects things (devices, sensors); the IoE connects people, process, data and things together.", 101],
     ["What does proliferation of devices generating digital data mean?", "The rapid spread and growth in the number of data-creating devices — smartphones, wearables, smart TVs, connected cars, sensors.", 102],
+    ["Give a limitation of the proliferation of devices for big data analysis.", "The digital divide: people without devices are missing from the data, so analysis can be biased (also overload and privacy).", 103],
     ["Define web-based storage and give an example provider.", "Storing data on remote servers reached over the internet (cloud), e.g. Amazon Web Services, Microsoft Azure, OneDrive.", 104],
-    ["Why can search-engine data mislead an analyst?", "Search interest is not the same as real behaviour — e.g. Google Flu Trends over-estimated flu levels.", 105]
+    ["Why can search-engine data mislead an analyst?", "Search interest is not the same as real behaviour — e.g. Google Flu Trends over-estimated flu levels.", 105],
+    ["Why is a relational DBMS a limitation for unstructured big data?", "It needs a fixed schema of tables, rows and columns, which text, images and video do not fit.", 106]
   ],
   quiz: [
     { q: "Which development connects people, process, data and things?", opts: ["Web-based storage", "Internet of Everything", "Relational databases", "Search engines"], ans: 1, why: "That is the IoE; the IoT connects things only." },

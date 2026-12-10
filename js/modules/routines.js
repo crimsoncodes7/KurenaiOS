@@ -700,13 +700,26 @@
               DAY_ORDS.forEach(function (x) { dm[String(x)] = resolvedSlotDay(s, x); });
               nextSlots[s] = Object.assign({}, o, { days: dm });
             });
-          } else {
-            V().SLOTS.forEach(function (s) {
-              var o = c.slots[s];
-              nextSlots[s] = { on: o.on, weekday: resolvedSlotDay(s, 1), weekend: resolvedSlotDay(s, 6), days: null };
-            });
+            V().setConfig({ slots: nextSlots });
+            KOS.rerender();
+            return;
           }
+          var prevSlots = JSON.parse(JSON.stringify(c.slots));
+          var differs = V().SLOTS.some(function (s) {
+            var wd = resolvedSlotDay(s, 1), we = resolvedSlotDay(s, 6);
+            return DAY_ORDS.some(function (x) {
+              return resolvedSlotDay(s, x) !== (c.weekendDays.indexOf(x) !== -1 ? we : wd);
+            });
+          });
+          V().SLOTS.forEach(function (s) {
+            var o = c.slots[s];
+            nextSlots[s] = { on: o.on, weekday: resolvedSlotDay(s, 1), weekend: resolvedSlotDay(s, 6), days: null };
+          });
           V().setConfig({ slots: nextSlots });
+          KOS.ui.toast(differs ? "Switched to simple schedule · custom per-day times replaced." : "Switched to simple schedule.", false, {
+            label: "Undo",
+            run: function () { V().setConfig({ slots: prevSlots }); KOS.rerender(); }
+          });
           KOS.rerender();
         } });
       if (on) KOS.ui.state(b, "active", true);

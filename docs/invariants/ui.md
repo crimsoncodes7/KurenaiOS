@@ -491,7 +491,19 @@ Read this file before editing or testing anything in its domain.
     the bundle and a plain score until it is in; the topic page, Code, the
     exams pages and Due's questions run load it)
     and the Badge Wall (`page-achievements`, which the Governor's page loads
-    too; the medal, the earned toasts and the Wall card stay). A boot part
+    too; the medal, the earned toasts and the Wall card stay), plus the
+    remaining page and feature splits: the subject desk (`page-subject`,
+    CARBON-SWEEP2-4; `subject.js` off boot), IT's desk (`page-it`), the routine
+    player (`page-player`), Card stats (`page-cardstats`), Storage
+    (`page-storage`), Connections (`page-connections`), the Error Log
+    (`page-errorlog`; `js/core/errorlog.js` stays at boot), the Matrix
+    (`page-matrix`), the Notifications feed (`page-notifications`; the header
+    bell `notifybell.js` stays at boot), the report share card (`page-share`),
+    LaTeX-to-ink (`ink-tex`), extra search domains (`search-more`) and the
+    Sample account builder (`sample`). The authoritative bundle-to-view table
+    lives in `js/core/lazy.js` (`PAGES`, `SPACE_DESK`, `SPACE_TOPIC`), and
+    `smoke142` verifies every one of the 46 `<template data-lazy>` bundles in
+    `index.html`. A boot part
     keeps every TICKER, LISTENER and REGISTRATION its module had at load (a
     page bundle holds none, so nothing waits for a page to be opened to
     run): the notes' Write it out listener is `inkui.js`'s and loads the
@@ -512,20 +524,22 @@ Read this file before editing or testing anything in its domain.
     page is still being read, and `install()` sees only the templates
     already parsed (above them it put no stand-in for any content, so the
     due queue was short until the warm-up, and for good under Save-Data:
-    December audit AP-21; smoke142 A holds the order, which a test loader,
-    reading the whole page first, cannot show). The past-paper index keeps
+    December audit AP-21; `smoke142` A enforces that tag order explicitly,
+    because `tools/lib/app-harness.js` parses the whole HTML before running
+    any script and would otherwise mask a browser-order miss). The past-paper index keeps
     its papers, questions and A-level-only leaves at boot, because
     readiness, a scope and a goal are COMPUTED from them; only its topic
     packs wait. Whatever is computed, saved or scheduled reads the
     structure (`KOS.lazy.summary`; `KOS.code` `pageCount`, `listingsOf`,
-    `practiceOf`, `hasLesson`; `KOS.edits.shippedFlashcards`), so a figure
+    `practiceOf`, `hasLesson`; `edits.js` `shippedFlashcards`), so a figure
     is the same before and after the words arrive. Reading a field a
     stand-in leaves out is a MISS: it returns nothing, the bundle loads and
     the page redraws. A miss is right for a page that only shows words and
     WRONG for anything that computes or writes, so smoke142 holds boot,
     Home, the background passes and every page that names what it needs to
     ZERO misses, and the same account booted eager and lazy to the same
-    saved state. A page names its bundles in `NEEDS` (or
+    saved state (under the jsdom harness, with tag-order parity guarded by
+    `smoke142` A). A page names its bundles in `NEEDS` (or
     `KOS.lazy.needs.<view>`): `KOS.show` then draws a short "Loading…"
     (`role="status"`), draws the page as its FIRST draw once they are in
     and only if the reader is still on it, and the router names and

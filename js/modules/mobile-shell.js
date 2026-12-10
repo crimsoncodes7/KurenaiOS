@@ -36,9 +36,10 @@
   var topbarRight = document.querySelector("[data-ui~='shell.header-actions']");
   if (!rail || !subnav || !main || !searchbox || !searchInput || !searchResults || !topbarRight) return;
 
-  function listenMedia(query, fn) {
-    if (query.addEventListener) query.addEventListener("change", fn);
-    else if (query.addListener) query.addListener(fn);
+  function listenMedia(q, fn, off) {
+    if (off) { if (q.removeEventListener) q.removeEventListener("change", fn); else if (q.removeListener) q.removeListener(fn); }
+    else if (q.addEventListener) q.addEventListener("change", fn);
+    else if (q.addListener) q.addListener(fn);
   }
 
   function overlayFor(box, sheet) {
@@ -373,7 +374,8 @@
   var activeCompactSheet = null;
 
   function openMovedSheet(opts) {
-    if (!compact.matches || activeCompactSheet) return null;
+    var q = typeof opts.query === "string" ? media(opts.query) : (opts.query || compact);
+    if (!q.matches || activeCompactSheet) return null;
     /* one node, or several (15j: the rail, the sort and the facets make one
        Filters sheet); a node that had no home (a closed menu's content)
        is simply let go again */
@@ -393,12 +395,15 @@
     ].filter(Boolean));
     var overlay = overlayFor(box, "compact");
     var anchor = homes.filter(function (h) { return h.origin; })[0];
-    activeCompactSheet = { overlay: overlay, origin: anchor ? anchor.origin : document.body };
+    var onQ = q !== compact ? function () { if (!q.matches && activeCompactSheet && activeCompactSheet.overlay === overlay) overlay.close(); } : null;
+    if (onQ) listenMedia(q, onQ);
+    activeCompactSheet = { overlay: overlay, origin: anchor ? anchor.origin : document.body, query: q };
     close.addEventListener("click", function () { overlay.close(); });
     if (opts.trigger) opts.trigger.setAttribute("aria-expanded", "true");
     KOS.ui.openDialog(overlay, {
       initialFocus: slot.querySelector("button, input, select, textarea") || close,
       onClose: function () {
+        if (onQ) listenMedia(q, onQ, true);
         homes.forEach(function (h) {
           if (h.origin && h.origin.isConnected) h.origin.insertBefore(h.node, h.next && h.next.parentNode === h.origin ? h.next : null);
           else h.node.remove();
@@ -589,7 +594,7 @@
       if (activeSearchOverlay) activeSearchOverlay.close();
       restoreSearchbox();
     }
-    if (!compact.matches && activeCompactSheet) activeCompactSheet.overlay.close();
+    if (activeCompactSheet && !activeCompactSheet.query.matches) activeCompactSheet.overlay.close();
     enhanceSubnav();
     enhanceCompactSurfaces();
     syncTitleBar();

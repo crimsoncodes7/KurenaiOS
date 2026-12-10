@@ -1156,7 +1156,7 @@
         { genreLabel: "Developers", tagLabel: "Developers", rareBelow: 0 });
     });
 
-    function refresh() {
+    function refresh(cleared) {
       bar.sync();
       /* claim the render generation before the query so a slow result for a
          filter you already left can never paint over the current one */
@@ -1193,15 +1193,17 @@
               : "The VN vault is empty. Connect your VNDB (a personal token — one paste, no OAuth dance) or add a title by hand, then build its route list as you play.",
             filtered ? [
               el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", "data-ui": "vault.clear-filters", text: "Clear filters", onclick: function () {
-                rail.clear(); genreSel.value = ""; devSel.value = ""; search.value = ""; bar.sync(); refresh();
+                rail.clear(); genreSel.value = ""; devSel.value = ""; search.value = ""; bar.sync(); search.focus(); refresh(true);
               } })
             ] : [
               el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", text: "⇅ Sync & Import", onclick: function () { KOS.show("mediasync"); } }),
               el("button", { type: "button", class: "k-btn", text: "+ Add manually", onclick: function () { vnEditor(null, refreshAll); } })
             ]));
+          if (cleared === true) { search.focus(); KOS.a11y && KOS.a11y.announce && KOS.a11y.announce("Filters cleared · " + area.countLine.textContent); }
           return;
         }
         area.start(rows);
+        if (cleared === true) { search.focus(); KOS.a11y && KOS.a11y.announce && KOS.a11y.announce("Filters cleared · " + area.countLine.textContent); }
       });
     }
 

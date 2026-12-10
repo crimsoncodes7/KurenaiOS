@@ -446,7 +446,9 @@ padding-inline: 0;
 :root[data-shell="ready"] .k-rail-more { display: flex; }
 #topbar { padding-inline: var(--sp-12); gap: var(--sp-8); padding-block-start: env(safe-area-inset-top); block-size: calc(var(--topbar-h) + env(safe-area-inset-top)); }
 .k-topbar-brand { inline-size: auto; }
-.k-topbar-end { inline-size: auto; }
+.k-topbar-end { flex: 1 1 auto; min-inline-size: 0; inline-size: auto; }
+.k-topbar-end > * { flex: 0 0 auto; }
+.k-topbar-end > .k-datamode { display: inline-block; align-content: center; flex: 0 1 auto; min-inline-size: 0; max-inline-size: 100%; overflow: hidden; text-overflow: ellipsis; }
 #main { padding-block-end: calc(var(--tabbar-h) + env(safe-area-inset-bottom)); }
 /* 15a: the compact header — the logo, search, the bell, the sync dot; the
    wordmark, the clock and the Assistant emblem (in More) are dropped */
