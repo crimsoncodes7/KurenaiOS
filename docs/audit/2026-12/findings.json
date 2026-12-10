@@ -24,6 +24,12 @@
   "area": "productivity",
   "batch": 1,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "8fd7138b",
+   "release": "kos-qol-12",
+   "how": "72990000: N3a on neon/phase3-wave3-n3a (smoke210)"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P2: moveEntryWeek (js/modules/pacing.js:275) returns {ok, prevWb, prevWk, wb, addedWeek}, whereas menu handlers (:1491, :1507) test `if (res)` (truthy even on {ok:false}) and read `res.toWb` (undefined -> 'Moved to undefined.'), while menu hints (:1478-1481) read allWks[wkIdx±1] instead of weekListFor(e.source).",
@@ -55,6 +61,12 @@
   "area": "productivity",
   "batch": 1,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "8fd7138b",
+   "release": "kos-qol-12",
+   "how": "bf435729, 4d83392f: C2 (smoke213)"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P2 (invariant 84): external callers read KOS.pacing.entries() without filtering `!e.hidden` at js/core/exams.js:214,602,611, js/core/report.js:1275, js/core/examsession.js:484, js/modules/examprac.js:614, and js/core/achcatalogue.js:439,446.",
@@ -85,6 +97,12 @@
   "area": "productivity",
   "batch": 1,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "8fd7138b",
+   "release": "kos-qol-12",
+   "how": "72990000: N3a on neon/phase3-wave3-n3a (smoke210)"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P2 (invariant 84): js/modules/pacing.js:1519,1524 ('Move up'/'Move down') calls reorderEntry with no toast or Undo, and :1656-1657 ('→ here' on carried rows) calls updateEntry({wb}) with a plain toast lacking an Undo action.",
@@ -116,6 +134,12 @@
   "area": "productivity",
   "batch": 1,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "8fd7138b",
+   "release": "kos-qol-12",
+   "how": "72990000: N3a on neon/phase3-wave3-n3a (smoke210)"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P2: js/modules/calendar.js:444-463 nextOccurrence advances recurrence arithmetically without consulting occursOn / ev.skip / ev.ext.g.skip, so deadlines() and countdowns() still target a skipped date.",
@@ -146,6 +170,12 @@
   "area": "productivity",
   "batch": 1,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "8fd7138b",
+   "release": "kos-qol-12",
+   "how": "72990000: N3a on neon/phase3-wave3-n3a (smoke210)"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P2: js/modules/routines.js:703-706 overwrites every review slot on switching 'Per day' -> 'Simple' with `{ on: o.on, weekday: resolvedSlotDay(s, 1), weekend: resolvedSlotDay(s, 6), days: null }` (which dayreview.js normalise drops), discarding Tue–Fri/Sun custom times immediately with no confirmation or Undo.",
@@ -176,6 +206,12 @@
   "area": "productivity",
   "batch": 1,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "8fd7138b",
+   "release": "kos-qol-12",
+   "how": "72990000: N3a on neon/phase3-wave3-n3a (smoke210)"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P2: KOS.routines.check allows A -> run B -> run C (returns null), and ticking from Today cascades through tickRun, but js/modules/routineplayer.js:75 (`if (x.checkMorning || x.run) return;`) drops inner run steps after one level so C is never shown or ticked in the player.",
@@ -209,6 +245,12 @@
   "area": "productivity",
   "batch": 1,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "8fd7138b",
+   "release": "kos-qol-12",
+   "how": "059b39f8: N2 on neon/phase3-wave2-n2 (smoke209)"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P2: at 861–1240 px (ipadl 1180, ipad 820), css/views/productivity.css:833-834 stacks .k-rem-insp statically below the reminder list in column 2 instead of keeping a third column or opening the compact sheet, and reminderspage.js never scrolls it into view on selection.",
@@ -242,6 +284,12 @@
   "area": "productivity",
   "batch": 1,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "8fd7138b",
+   "release": "kos-qol-12",
+   "how": "72990000: N3a on neon/phase3-wave3-n3a (smoke210)"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P2: js/modules/calpage.js:823-861 agendaRows appends sorted timed/all-day calendar events, then assignments, reminders, and derived routine/review/money/goal items in source order without sorting the combined day list by time.",
@@ -498,6 +546,12 @@
   "area": "exams-files-ink",
   "batch": 1,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "8fd7138b",
+   "release": "kos-qol-12",
+   "how": "ebef9a4f: C2 (smoke213)"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P2: at '1 h a week', js/core/examsession.js:464 places a 90-min paper whenever `!d.items.length` even though `fits(d, pm)` is false, and :458-460 places redo (30m), cheat sheet (30m), and night-before (20m) items with no `fits` check at all.",
@@ -534,6 +588,12 @@
   "area": "exams-files-ink",
   "batch": 1,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "8fd7138b",
+   "release": "kos-qol-12",
+   "how": "72990000: N3a on neon/phase3-wave3-n3a (smoke210)"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P2 (invariant 127, 130): js/modules/exampaperview.js:110-118 branches only on `paper.kind === 'practice'`, sending `kind === 'authored'` (OCR F201 papers 1–3) down the Companion 'Predicted paper' copy path, while `n !== paper.seed` compares number `n` against string `paper.seed` ('2'), failing to exclude the currently open paper.",
@@ -565,6 +625,12 @@
   "area": "exams-files-ink",
   "batch": 1,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "8fd7138b",
+   "release": "kos-qol-12",
+   "how": "72990000: N3a on neon/phase3-wave3-n3a (smoke210)"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P2: js/modules/exampaperview.js:560,569 fires async IndexedDB `KOS.attempts.setMarks(...)` and immediately calls `KOS.show('exams', { id: a.id, tab: 'review', sub: 'a:' + e.uid })`, so `examreview.js:211-216` `findRec` queries `r.tracker === e.uid` before the IndexedDB put commits and falsely renders 'it was logged, not sat in the app'.",
@@ -596,6 +662,12 @@
   "area": "exams-files-ink",
   "batch": 1,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "8fd7138b",
+   "release": "kos-qol-12",
+   "how": "059b39f8: N2 on neon/phase3-wave2-n2 (smoke209)"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P2 (invariant 69): css/views/exams.css:820 places `@media (pointer: coarse) { .k-ex-mchip { min-block-size: var(--hit-coarse); ... } }` above the equal-specificity base rule `.k-ex-mchip { min-block-size: var(--sp-26); ... }` at :823, overriding the 44 px coarse-pointer floor down to 26 px.",
@@ -666,6 +738,12 @@
   "area": "exams-files-ink",
   "batch": 1,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "8fd7138b",
+   "release": "kos-qol-12",
+   "how": "059b39f8: N2 on neon/phase3-wave2-n2 (smoke209)"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P2: Phase 1 1C added `ink.paste` and `ink.table` (js/core/inksurface.js:1043,1046) into the single-row `.k-ink-bar` scroller, pushing Paper and Float past the visible track width in docked Page view on Mac and both iPad orientations.",
@@ -696,6 +774,12 @@
   "area": "exams-files-ink",
   "batch": 1,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "8fd7138b",
+   "release": "kos-qol-12",
+   "how": "72990000: N3a on neon/phase3-wave3-n3a (smoke210)"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P2: js/modules/files.js:159-163 routes explicit 'Download' menu actions through `KOS.inkExport.deliver` (js/core/inkexport.js:115-123), which invokes `navigator.share({ files })` whenever `navigator.canShare` returns true — opening the macOS Share sheet instead of downloading on desktop Chrome/Safari.",
@@ -733,6 +817,12 @@
   "area": "exams-files-ink",
   "batch": 1,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "8fd7138b",
+   "release": "kos-qol-12",
+   "how": "72990000: N3a on neon/phase3-wave3-n3a (smoke210)"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P2 (invariant 69, 130b): js/modules/examshell.js:456 re-runs `S().weakest(tops)` on every tap redraw so cycling Red -> Amber -> Green jumps the row out from under the user's finger, and css/views/exams.css:1150 sets `.k-xs-rag { min-block-size: var(--sp-24); }` with no `--hit-coarse` floor.",
@@ -765,6 +855,12 @@
   "area": "exams-files-ink",
   "batch": 1,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "8fd7138b",
+   "release": "kos-qol-12",
+   "how": "c93cb632: C2 (smoke213)"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P2 (invariant 150): js/modules/attachments.js:73-86 v3 IndexedDB upgrade back-filled `fileId`, `updatedAt`, and `linkKeys` without computing `hash`, so pre-v3 files carry `hash: null` and fail deduplication and past-paper twin pairing when re-added.",
@@ -796,6 +892,12 @@
   "area": "exams-files-ink",
   "batch": 1,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "8fd7138b",
+   "release": "kos-qol-12",
+   "how": "dd8770a0: N4a on neon/phase3-wave4-n4a (smoke211)"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P3 (invariant 127): js/data/exams/papers/ocr-f201-1.js:193,196 (and -2.js, -3.js) store `label: '(b)(i)'` and `'(b)(ii)'`, which js/modules/exampaperview.js:252 renders verbatim inside the narrow 1-token label column so `(b)(i)` wraps onto two lines and `(b)` repeats on `(ii)`.",
@@ -826,6 +928,12 @@
   "area": "exams-files-ink",
   "batch": 1,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "8fd7138b",
+   "release": "kos-qol-12",
+   "how": "dd8770a0: N4a on neon/phase3-wave4-n4a (smoke211)"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P3: `KOS.ink.geo.cleanTex` (js/core/ink.js:282-291) anchors fence stripping to `/^```...```$/`, leaving leading chat prose intact, and KaTeX renders plain words + backticks as maths italics/quotes without throwing.",
@@ -856,6 +964,12 @@
   "area": "exams-files-ink",
   "batch": 1,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "8fd7138b",
+   "release": "kos-qol-12",
+   "how": "dd8770a0: N4a on neon/phase3-wave4-n4a (smoke211)"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P3: js/modules/files.js:374 (`Exams' Library`) and :401 (`Exams & Papers › Library`) still use the pre-rework tab name instead of `Exams & Papers › Practice › Paper files`.",
@@ -1066,6 +1180,12 @@
   "area": "study-core",
   "batch": 1,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "8fd7138b",
+   "release": "kos-qol-12",
+   "how": "ebe7dec7: C2 (smoke213)"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P2: js/core/reviewlog.js:99 defines `isCard(r)` as `!/^(code|ja|mind):/.test(String(r.key))`, letting `q:`, `e:`, and `x:` question/redo schedule rows through into js/modules/due.js:268's 'Today so far · Reviewed' and 'Accuracy' figures.",
@@ -1294,6 +1414,12 @@
   "area": "study-core",
   "batch": 1,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "8fd7138b",
+   "release": "kos-qol-12",
+   "how": "dd8770a0: N4a on neon/phase3-wave4-n4a (smoke211)"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P3: js/modules/cardstats.js:291-295 places adjacent `'over'` and `'today'` labels on 15 narrow forecast bars, causing horizontal text collision below 560 px.",
@@ -1463,6 +1589,12 @@
   "area": "sync-disruption",
   "batch": 1,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "8fd7138b",
+   "release": "kos-qol-12",
+   "how": "b947ee6a: C2 (smoke213)"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P2 (invariant 165): js/core/redraw.js:513-521 writes a held update into `[data-run-line]` without creating the header chip; switching from Flashcards to Quiz (or remounting after Edit -> Done) mounts a fresh hidden empty `[data-run-line]` without calling `KOS.changes.place()`, and `safePoint('turn')` (:591) bails because `runSlot()` is truthy, leaving the held update invisible.",
@@ -1495,6 +1627,12 @@
   "area": "sync-disruption",
   "batch": 1,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "8fd7138b",
+   "release": "kos-qol-12",
+   "how": "ca8a072d: C2 (smoke213)"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P2 (invariant 165): js/core/redraw.js:483 inserts the 257 px `.k-held-chip` inside `.k-topic-head .k-topic-steps`, stealing inline flex width from the topic title/breadcrumb and pushing the notes body down 54–125 px on desktop/iPad when a background pull arrives.",
@@ -1528,6 +1666,12 @@
   "area": "sync-disruption",
   "batch": 1,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "8fd7138b",
+   "release": "kos-qol-12",
+   "how": "7133ad9f: C2 (smoke213)"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P2: `#/focus` is not in `TASK` (js/core/redraw.js:102) and reads `sessions`/`governor`/`progress` (:75), while `js/modules/focus.js:2263-2290` rebuilds set-up mode/subject/nudge/limit from `lastConfig` on every render rather than `KOS.view.memo` (and `redraw.js` restores text inputs only, not selects or mode buttons).",
@@ -1560,6 +1704,12 @@
   "area": "sync-disruption",
   "batch": 1,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "8fd7138b",
+   "release": "kos-qol-12",
+   "how": "20d9b510: C2 (smoke213)"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P2 (invariant 165, 166): js/modules/errorlog.js:329-334 holds queue, idx, revealed, resolvedN, and revisitedN in renderDrill's local closure instead of KOS.view.memo, mounts no [data-run-line] (so safePoint('idle') applies held updates mid-drill), and calls KOS.rerender() on Undo (:431), resetting the drill to card 1.",
@@ -1593,6 +1743,12 @@
   "area": "sync-disruption",
   "batch": 1,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "8fd7138b",
+   "release": "kos-qol-12",
+   "how": "059b39f8: N2 on neon/phase3-wave2-n2 (smoke209)"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P2 (invariant 165): js/core/ui.js:211 captures `restoreTo = document.activeElement` (`#main` after any navigation) and `:276` calls `restoreTo.focus()` without `{ preventScroll: true }`, scrolling `#stage` back to 0 whenever a programmatically opened dialog (Daily Review, unlock, shortcut confirm) closes.",
@@ -1625,6 +1781,12 @@
   "area": "sync-disruption",
   "batch": 1,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "8fd7138b",
+   "release": "kos-qol-12",
+   "how": "2d720f6f: C2 (smoke213)"
+  },
   "carbon": {
    "verdict": "RECLASSIFY",
    "severity": "P2",
@@ -1659,6 +1821,12 @@
   "area": "sync-disruption",
   "batch": 1,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "8fd7138b",
+   "release": "kos-qol-12",
+   "how": "9ce1ff83: C2 (smoke213)"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P2 (invariant 166): js/core/pwa.js:97-101 calls `KOS.pwa.reloadPage()` immediately on `controllerchange` in every open tab that had a controller, flushing `KOS.store` (:149) without checking `KOS.view.dirty()`, `KOS.view.holding()`, or open dialogs — discarding unsaved drafts in sibling tabs.",
@@ -1721,6 +1889,12 @@
   "area": "sync-disruption",
   "batch": 1,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "8fd7138b",
+   "release": "kos-qol-12",
+   "how": "dd8770a0: N4a on neon/phase3-wave4-n4a (smoke211)"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P3 (invariant 167): js/modules/jarun.js:438-443 sets `resumed = true` whenever `RR.get(RUNKEY)` holds prior results without distinguishing an in-place redraw from returning to the page, displaying `'Picked up · N answered'` and renumbering progress over only the remaining items.",
@@ -1753,6 +1927,12 @@
   "area": "sync-disruption",
   "batch": 1,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "8fd7138b",
+   "release": "kos-qol-12",
+   "how": "059b39f8: N2 on neon/phase3-wave2-n2 (smoke209)"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P3: js/modules/crwrite.js:28 loads the draft asynchronously from IndexedDB, mounting the textarea after `redraw.js:388` `restore(cap)` has already attempted synchronous focus restoration (`again()` only retries scroll), and `:196-197` calls `area.focus()` on the detached pre-rerender textarea.",
@@ -1936,6 +2116,12 @@
   "area": "data-integrity",
   "batch": 1,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "8fd7138b",
+   "release": "kos-qol-12",
+   "how": "c6177c55: C2 (smoke213)"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P2 (invariant 33a): js/core/cloudmerge.js:66-69 omits deep refs for `sessions[].metrics.eventId`, `focus.active.eventId`, and `exams.assessments.*.links.calendarId` on `calendar.events`, and `:52` omits `sessions[].metrics.reverses` on `sessions`.",
@@ -2076,6 +2262,12 @@
   "area": "architecture-perf",
   "batch": 1,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "8fd7138b",
+   "release": "kos-qol-12",
+   "how": "a2f718f6, 655c97b7: C2 (smoke213)"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P2 (invariant 37, 38): `sw.js:280` serves same-origin JS/CSS via `staleWhileRevalidate(e, STATIC_CACHE)` (`kos-static-<OLD VERSION>`), writing a new deploy's scripts into the old worker's versioned cache while navigations keep serving the old `index.html` until 'Reload now' is accepted.",
@@ -2110,6 +2302,12 @@
   "area": "architecture-perf",
   "batch": 1,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "8fd7138b",
+   "release": "kos-qol-12",
+   "how": "8fd7138b, 589be25d: C2 (smoke213)"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P2: js/core/backup.js:168-196 `attempt()` serialises the entire `snapshotFull` (including ink strokes and base64 attachments) into one string, writes and reads it back whole from IndexedDB, `JSON.parse`s it, and runs a second `snapshotFull` to verify — causing an ~485 MB heap spike and 8–13 s block at 4x CPU on the 56.7 MB real-account backup.",
@@ -2167,6 +2365,12 @@
   "area": "architecture-perf",
   "batch": 1,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "8fd7138b",
+   "release": "kos-qol-12",
+   "how": "72990000: N3a on neon/phase3-wave3-n3a (smoke210)"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P3: verified all three drift claims — 12 of 44 `<template data-lazy>` bundles are unmentioned in `docs/invariants/ui.md` §168, §168 claims browser-level zero-miss parity that `app-harness.js` only tested eagerly-parsed (AP-21), and `docs/HANDOFF.md:15-17` still says `kos-integrity-23` / `177/177` / `New suites from 196` while suites 196–201 exist.",
@@ -2463,6 +2667,12 @@
   "area": "money-goals",
   "batch": 2,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "8fd7138b",
+   "release": "kos-qol-12",
+   "how": "46153b51: C2 (smoke214)"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P2: `potHero` renders `potGoalLine(p)` (js/modules/money.js:1545), whereas non-lead `potCard` (:1559-1565) omits `potGoalLine(p)` and its `⋯` menu unconditionally offers 'Make this a goal' without checking `potGoal(p.id)`, creating duplicate `money-pot` goals on repeated clicks.",
@@ -2495,6 +2705,12 @@
   "area": "money-goals",
   "batch": 2,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "8fd7138b",
+   "release": "kos-qol-12",
+   "how": "4ea45574: C2 (smoke214)"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P2 (invariant 5a): `confirmAll` in `unconfirmedCard` (js/modules/money.js:1245-1259) warns about `matchedCount` in prose but still calls `M.confirm(o.rule, o.date, ...)` on every queued occurrence, writing a second transaction alongside the already-imported statement entry instead of linking via `M.confirmWith` or skipping matched rows.",
@@ -2527,6 +2743,12 @@
   "area": "money-goals",
   "batch": 2,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "8fd7138b",
+   "release": "kos-qol-12",
+   "how": "ca8fd2f2: C2 (smoke214)"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P2: in CSV preview, outgoing rows matched to a recurring rule keep `cat: null` (js/core/money.js:1456); `cat(null)` falls back to `CATS[CATS.length - 1]` (`'other-in'`, 'Other income', js/core/money.js:103), preview counts `!x.cat` in `'to categorise'` (js/modules/moneyimp.js:178,273), and `commit()` (:1548-1562) discards any category picked in preview in favour of `rl.cat || 'other'`.",
@@ -2559,6 +2781,12 @@
   "area": "money-goals",
   "batch": 2,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "8fd7138b",
+   "release": "kos-qol-12",
+   "how": "91df95b4: C2 (smoke214)"
+  },
   "carbon": {
    "verdict": "RECLASSIFY",
    "severity": "P2",
@@ -2597,6 +2825,12 @@
   "area": "money-goals",
   "batch": 2,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "8fd7138b",
+   "release": "kos-qol-12",
+   "how": "059b39f8: N2 on neon/phase3-wave2-n2 (smoke209)"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P2: `byWeekCard` (js/modules/money.js:1084-1092) computes `max` from net `Math.abs(w.out - w.inn)` while scaling gross `w.inn` and `w.out` against `max` clamped at 100%, clipping any week where gross exceeds max net; and css/views/money.css:437,650 fills outgoing bars with `--bg-sunken` on `--bg-elevated` cards.",
@@ -2629,6 +2863,12 @@
   "area": "money-goals",
   "batch": 2,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "8fd7138b",
+   "release": "kos-qol-12",
+   "how": "8e6ae61a: C2 (smoke214)"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P2 (regression/unfixed MG-28): `drawBulk` (js/modules/money.js:709, 729-736) builds `Set category` solely from `M.categories({ kind: 'out' })` while `bulkSet` excludes only `wishlist` and `transfer`, assigning spending categories onto `kind === 'in'` / `'refund'` entries.",
@@ -2661,6 +2901,12 @@
   "area": "money-goals",
   "batch": 2,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "8fd7138b",
+   "release": "kos-qol-12",
+   "how": "a25193aa: C2 (smoke214)"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P2 (unfixed MG-32): in `entryEditor` (js/modules/money.js:864, 893-895, 940), `cat` initialises to `'eating'`, `syncKind()` toggles `catField`/`inField` visibility without updating `cat = inSel.value`, and `save()` writes `cat` directly unless the user manually changes `inSel`.",
@@ -2692,6 +2938,12 @@
   "area": "money-goals",
   "batch": 2,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "8fd7138b",
+   "release": "kos-qol-12",
+   "how": "46b6053e: C2 (smoke214)"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P2 (unfixed MG-26): `parseAmount` (js/core/money.js:1100-1114) checks leading `'-'` before stripping non-numeric characters (`replace(/[^0-9.,]/g, '')`), ignoring accounting parentheses `(3.45)` and `DR` suffixes (`+345` minor) and concatenating digits in formula strings like `'=1+1'` (`1100` minor).",
@@ -2722,6 +2974,12 @@
   "area": "money-goals",
   "batch": 2,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "8fd7138b",
+   "release": "kos-qol-12",
+   "how": "72e7ef23: C2 (smoke214)"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P2 (unfixed MG-31): Budgets renders the `Payday (optional)` selector unconditionally (js/modules/money.js:1164-1168), whereas `pace()` (js/core/money.js:689) only reads `s.payday` inside `if (d > 1)` (`monthStart > 1`), making Payday a silent no-op whenever month start is the 1st.",
@@ -2753,6 +3011,12 @@
   "area": "money-goals",
   "batch": 2,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "8fd7138b",
+   "release": "kos-qol-12",
+   "how": "d1a2fa79: C2 (smoke214)"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P2: Budgets' `Make this a goal` (js/modules/money.js:1174-1178) opens `KOS.goalsUI.newGoal` without `startDate: period.from`, so the saved goal gets `startDate: today()` and `spanOf` (js/core/goals.js:96-99) measures spending only from `today()` onwards, reporting `'Under · No spending recorded'` on a category already over budget earlier in the month.",
@@ -2786,6 +3050,12 @@
   "area": "money-goals",
   "batch": 2,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "8fd7138b",
+   "release": "kos-qol-12",
+   "how": "8ef0eaa3: C2 (smoke214)"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P2: when a month has £0 income, no recurring income rules, and no budgets, `safeToSpend` (js/core/money.js:645-675) sets `pool = 0` (`basis: 'income'`) and `raw = -spent`, and Overview (js/modules/money.js:285-296) displays a negative `'Left to spend −£10.50'` hero figure instead of explaining that no income or budget is set.",
@@ -2815,6 +3085,12 @@
   "area": "money-goals",
   "batch": 2,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "8fd7138b",
+   "release": "kos-qol-12",
+   "how": "0f425f3d: C2 (smoke214)"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P2: Pots › Recent moves › `'Transactions →'` (js/modules/money.js:1494) sets `visit.tx.kind = 'transfer'` and `visit.tx.mode = 'entries'` while preserving stale `visit.tx.search`, `cat`, `tag`, `source`, and narrow `range` filters, opening an empty list whenever a prior filter excludes pot moves.",
@@ -2851,6 +3127,12 @@
   "area": "money-goals",
   "batch": 2,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "8fd7138b",
+   "release": "kos-qol-12",
+   "how": "9e4ba65f: C2 (smoke214)"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P2: Overview's empty-account gate (js/modules/money.js:244) checks only the current month's summary (`!sum.inn && !sum.out && !sum.potsIn && !sum.potsOut`) plus `rs.length`, `ps.length`, and `allBud.rows.length`, showing first-run `'Nothing here yet · Add your first income'` to an established multi-month account at the start of a new month.",
@@ -3224,6 +3506,12 @@
   "area": "goals",
   "batch": 2,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "8fd7138b",
+   "release": "kos-qol-12",
+   "how": "72990000: N3a on neon/phase3-wave3-n3a (smoke210)"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P2: the goal editor's Exam `<select>` (js/modules/goals.js:766-775) populates options solely from `KOS.exams.upcoming()`, omitting a linked exam whose date has passed so the dropdown selects the first upcoming exam instead (and saving silently re-links the goal to the wrong exam) while the hint still names the original past exam.",
@@ -3257,6 +3545,12 @@
   "area": "goals",
   "batch": 2,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "8fd7138b",
+   "release": "kos-qol-12",
+   "how": "72990000: N3a on neon/phase3-wave3-n3a (smoke210)"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P2: `js/core/sample.js:281-284` seeds manual goals with `type: 'manual'` instead of the registered `'custom-manual'` ID (js/core/goals.js:162, 686); `normalise()` treats unknown `'manual'` as `auto: true` (`kind: 'auto'`, `current: 0`), wiping seeded progress (`7/12` and `6/10` -> `0`) and hiding `+1`.",
@@ -3288,6 +3582,12 @@
   "area": "goals",
   "batch": 2,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "8fd7138b",
+   "release": "kos-qol-12",
+   "how": "34cc0402: C2 (smoke214)"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P2: `mind-daily15` (js/core/goals.js:957-965) counts days from Focus sessions with `objective === 'Mind · Daily 15'` plus the single-day `state.ui.mind.daily` slot; if a Daily 15 finishes without that Focus entry (e.g. exam-mode reviews-only sitting), starting Daily 15 on a later day overwrites `ui.mind.daily.day` and drops the earlier completed day.",
@@ -3320,6 +3620,12 @@
   "area": "goals",
   "batch": 2,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "8fd7138b",
+   "release": "kos-qol-12",
+   "how": "967543e7: C2 (smoke214)"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P2: `amount(r)` in `KOS.goals.notices` (js/core/goals.js:995-1004) concatenates raw `unit + fmt(r._current)` without thousands separators and never consults `KOS.money.isHidden()`, exposing raw figures (`'£4500 of £600'`) in goal notifications even when Money's Hide amounts privacy toggle is on.",
@@ -3516,6 +3822,12 @@
   "area": "ja-mind",
   "batch": 2,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "8fd7138b",
+   "release": "kos-qol-12",
+   "how": "ceaa9f3c: C2 (smoke215)"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P2: `checkpointPage` (js/modules/japanese.js:684, 700) attaches `confirmLeave` only to its inline `✕` button, with no router leave guard and no `KOS.sessions.run` persistence, so clicking a top-bar pill (`Kana`, `Reviews`), sidebar nav item, or browser Back mid-checkpoint discards all progress with no prompt.",
@@ -3547,6 +3859,12 @@
   "area": "ja-mind",
   "batch": 2,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "8fd7138b",
+   "release": "kos-qol-12",
+   "how": "72990000: N3a on neon/phase3-wave3-n3a (smoke210)"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P2: `leechCard` on `#/subject/ja` (js/modules/japanese.js:244-265) renders every `f.leech` facet in full with two wide action buttons per row (`Relearn from the lesson`, `Back in the schedule`) and no row cap or `'Show all N'` disclosure, pushing the rest of the Japanese desk down the page.",
@@ -3579,6 +3897,12 @@
   "area": "ja-mind",
   "batch": 2,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "8fd7138b",
+   "release": "kos-qol-12",
+   "how": "264e71f5: C2 (smoke215)"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P2: `sessionPage`'s `confirmLeave` (js/modules/japanese.js:583-587) unconditionally says `'Your N answers are kept and already scheduled'` even when `isPractice` is true (`practice-<lesson>`), where `J().practice` neither schedules facets nor writes a ledger entry.",
@@ -3607,6 +3931,12 @@
   "area": "ja-mind",
   "batch": 2,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "8fd7138b",
+   "release": "kos-qol-12",
+   "how": "dd8770a0: N4a on neon/phase3-wave4-n4a (smoke211)"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P3: `sessionPage`'s `✕` handler (js/modules/japanese.js:583-595) routes back to `#/subject/ja` instead of `#/ref/ja/<lesson>` on practice sessions (`practice-<id>`) and zero-answer learn sessions (`learn-<id>`), whereas Phase 1 `1D ja-mind#1` updated only the completion card to return to the lesson.",
@@ -3635,6 +3965,12 @@
   "area": "ja-mind",
   "batch": 2,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "8fd7138b",
+   "release": "kos-qol-12",
+   "how": "dd8770a0: N4a on neon/phase3-wave4-n4a (smoke211)"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P3: Japanese end-card `'+ Log'` (js/modules/japanese.js:645-656) files raw facet key `'k:あ'` as `topicTitle`, `'あ (a) — missed R'` as `title`, and `'R · a'` as `context`, leaking internal skill/item keys and embedding the answer `(a)` into the prompt when converted to a flashcard.",
@@ -3665,6 +4001,12 @@
   "area": "ja-mind",
   "batch": 2,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "8fd7138b",
+   "release": "kos-qol-12",
+   "how": "dd8770a0: N4a on neon/phase3-wave4-n4a (smoke211)"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P3: after `sync(true)` drops the `KOS.sessions.run` entry on session completion, clicking `'Try the misses again'` (js/modules/japanese.js:658-663) re-enters `step()` where `saveRun()` writes the finished `results` array back into `KOS.sessions.run`, reopening the completed end card on the next visit to Reviews.",
@@ -3726,6 +4068,12 @@
   "area": "ja-mind",
   "batch": 2,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "8fd7138b",
+   "release": "kos-qol-12",
+   "how": "dd8770a0: N4a on neon/phase3-wave4-n4a (smoke211)"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P3: `#/japanese/session/learn-bogus` dereferences `J().lesson(lessonId)` without a null guard in `js/modules/japanese.js:560-574`, throwing a TypeError and bouncing to Home instead of rendering an empty/not-found state like `practice-bogus`.",
@@ -3756,6 +4104,12 @@
   "area": "ja-mind",
   "batch": 2,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "8fd7138b",
+   "release": "kos-qol-12",
+   "how": "dd8770a0: N4a on neon/phase3-wave4-n4a (smoke211)"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P3: on `#/japanese/settings` (`js/modules/japanese.js:782-784`; `css/views/japanese.css`), `.k-ja-twocol` stretches `.k-ja-side` / `.k-card` to the full ~460 px height of the left settings card around three lines of `'Licences & credits'` copy.",
@@ -3956,6 +4310,12 @@
   "area": "mind",
   "batch": 2,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "8fd7138b",
+   "release": "kos-qol-12",
+   "how": "a77da21e, 4ab8d514: C2 (smoke215)"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P2: `js/modules/mind.js:924-932` mounts `KOS.flashcards.session` with its end-screen `'↺ Restart'` button active (js/engines/flashcards.js:291); clicking Restart resets `idx = 0` over already-rated cards, re-rating them on FSRS (`reps` incremented again) and pushing duplicate entries into `rated`.",
@@ -3994,6 +4354,12 @@
   "area": "mind",
   "batch": 2,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "8fd7138b",
+   "release": "kos-qol-12",
+   "how": "a77da21e, 7eb2a832: C2 (smoke215)"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P2 (invariant 4, 165): `renderCards` on `#/ref/mind/<lesson>` (js/modules/mindtopic.js:378-392) mounts `KOS.flashcards.mount` with live `srs: KOS.mindPages.srs()`, `noSessionLog: true`, and `onRate: M().recordCard`, mutating FSRS schedules and ticking `First retrieval passed` / `Recall` on unfinished lessons while logging and paying nothing.",
@@ -4026,6 +4392,12 @@
   "area": "mind",
   "batch": 2,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "8fd7138b",
+   "release": "kos-qol-12",
+   "how": "059b39f8: N2 on neon/phase3-wave2-n2 (smoke209)"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P2: in `KOS.mindRun.position` (js/modules/mindrun.js:121-125; css/views/mind.css:154-165), `.k-dialog-foot` stays a single unwrapped flex row at <=560 px, squeezing `'Ask Kurenai to push back'` into a narrow column whose label collides with `'Take this position'`.",
@@ -4279,6 +4651,12 @@
   "area": "code-space",
   "batch": 2,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "8fd7138b",
+   "release": "kos-qol-12",
+   "how": "68f35ed6, 3364ae95: C2 (smoke215)"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P2: `KOS.codeRun` SQL boot (js/core/coderun.js:466-510, 558-563) rejects after a hard 15 s timer and clears `sqlBoot` instead of awaiting/reusing the in-flight WASM download, so clicking `'Try again'` restarts the download from zero and can never finish on a slow connection.",
@@ -4311,6 +4689,12 @@
   "area": "code-space",
   "batch": 2,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "8fd7138b",
+   "release": "kos-qol-12",
+   "how": "68f35ed6, df5aa9aa: C2 (smoke215)"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P2: focusing or editing any C# editor (even Unit 1 interpreter lessons) triggers live diagnostics (js/modules/codeed.js:264-275; js/modules/codehelp.js) whenever `KOS.codeRun.wasmCached()` (`localStorage['kos-cs-wasm-v1'] === '1'`) is set, silently re-downloading the ~10 MB .NET WASM bundle if HTTP/CacheStorage was evicted while `localStorage` persisted.",
@@ -4395,6 +4779,12 @@
   "area": "code-space",
   "batch": 2,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "8fd7138b",
+   "release": "kos-qol-12",
+   "how": "dd8770a0: N4a on neon/phase3-wave4-n4a (smoke211)"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P3: task `'+ Log mistake'` (js/modules/code.js:802) passes `topicRef: t.lesson` alongside `topicTitle: t.title || t.id` (the task title `'Halves'` rather than lesson `'Values and types'`), so `js/modules/errorlog.js:43-45` labels the whole lesson group `'1.2 · Halves'`.",
@@ -4424,6 +4814,12 @@
   "area": "code-space",
   "batch": 2,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "8fd7138b",
+   "release": "kos-qol-12",
+   "how": "dd8770a0: N4a on neon/phase3-wave4-n4a (smoke211)"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P3: `go(step)` in `js/modules/codecap.js:89-99` clears `body.innerHTML = ''` and redraws without moving focus when triggered from Capstone Result's `'missing'` links (only the stepper arrow-key handler at `:87` restores focus), dropping `document.activeElement` to `document.body`.",
@@ -4454,6 +4850,12 @@
   "area": "code-space",
   "batch": 2,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "8fd7138b",
+   "release": "kos-qol-12",
+   "how": "dd8770a0: N4a on neon/phase3-wave4-n4a (smoke211)"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P3: `js/data/content/code-t1a.js:939,944` interpolates `cat` (`'bakery'`) directly into `'List the ' + cat + ' that cost less than £…'`, producing `'List the bakery that cost less than £2.00'`.",
@@ -4613,6 +5015,12 @@
   "area": "content-cs-it",
   "batch": 3,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "8fd7138b",
+   "release": "kos-qol-12",
+   "how": "72990000: N3a on neon/phase3-wave3-n3a (smoke210)"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P2: commit `2184b83e` (`content-cs-it#1`) deleted 13 F201 recall flashcards (across `F201.1.1`, `1.2`, `2.1`, `2.2`, `2.4`, `4.2`, `5.1`, `5.2` in `js/data/content/it-f201a.js`, `it-f201b.js`, `it-f201c.js`) whose prompts matched only 4-option recognition MCQs rather than active-recall cards, leaving core F201 definitions (`variety`, `veracity`, `IoE`, `missing vs irrelevant data`, `dedicated servers`, `ADM under UK GDPR`) uncovered in FSRS flashcard review.",
@@ -4692,6 +5100,12 @@
   "area": "content-cs-it",
   "batch": 3,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "8fd7138b",
+   "release": "kos-qol-12",
+   "how": "dd8770a0: N4a on neon/phase3-wave4-n4a (smoke211)"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P3: `cannotShuffle` in `js/engines/quiz.js:33-37` uses case-insensitive `/\\b([A-D])\\b/i` (matching English article `'a'` in any option!) and `/^(both|neither)\\b/i` (matching options like `'Both inputs must be 1'`), freezing option order on 35 CS/IT MCQs — 23 of 31 frozen CS items keep the correct answer permanently in slot A (`ans === 0`).",
@@ -4727,6 +5141,12 @@
   "area": "content-cs-it",
   "batch": 3,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "8fd7138b",
+   "release": "kos-qol-12",
+   "how": "dd8770a0: N4a on neon/phase3-wave4-n4a (smoke211)"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P3: 33 authored exam items across `js/data/content/cs-m-*.js` carry lowercase shorthand `src` strings (`'2025 p2 q5'`, `'2022 p2 q4.1'`, `'2020 p2 q10'`) instead of `'AQA YYYY Paper N Q…'`, rendering verbatim in `srcLabel` (`js/engines/quiz-extra.js:33-42`).",
@@ -4764,6 +5184,12 @@
   "area": "content-cs-it",
   "batch": 3,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "8fd7138b",
+   "release": "kos-qol-12",
+   "how": "dd8770a0: N4a on neon/phase3-wave4-n4a (smoke211)"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P3: `inline()` (`js/core/content.js:483`) runs `/\\*\\*([^*]+)\\*\\*/g`, which skips empty or `\\*`-containing spans, leaving literal `**` in `it-f201c.js:163-166` (`F201.3.2` worked example), `:1431` (`F201.5.2` note), and `(**  ** 1234)` at `:890` (`F201.4.2` masked card digits).",
@@ -4801,6 +5227,12 @@
   "area": "content-cs-it",
   "batch": 3,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "8fd7138b",
+   "release": "kos-qol-12",
+   "how": "dd8770a0: N4a on neon/phase3-wave4-n4a (smoke211)"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P3: `weightOf` in `js/engines/quiz-extra.js:46-57` checks `if (p.marks) return p.marks;` (truthy!), so `{ marks: 0 }` falls through to regex/default `1` and `'Do not accept … [0]'` mark-scheme lines on `F201.2.1`, `F201.2.4`, and `F201.2.6` render a `[1]` checkbox that awards +1 mark when ticked.",
@@ -4836,6 +5268,12 @@
   "area": "content-cs-it",
   "batch": 3,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "8fd7138b",
+   "release": "kos-qol-12",
+   "how": "dd8770a0: N4a on neon/phase3-wave4-n4a (smoke211)"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P3 (owning both CS/IT and CM-30's Maths hits): Phase 1 T5's `subParts()` in `js/core/content.js:123` replaces every `/\\s+(\\((?:[a-h]|i{1,3}|iv|vi{0,3})\\))\\s+/g` with `\\n$1 `, splitting mid-sentence cross-references (`'in part (a) is'`, `'and (a) State…'`, dangling `' ·'` before `(b)`) in 11 CS/IT items AND ~23 mid-sentence Maths strings across 13 leaves (`\"f'(a) = 0\"`, `'Stationary at (a, b)'`, `'in (a)'`). Restrict `subParts` to after sentence-ending punctuation (`.`, `?`, `!`, `:`, `;`) or start-of-segment and strip trailing `' ·'`.",
@@ -4873,6 +5311,12 @@
   "area": "content-cs-it",
   "batch": 3,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "8fd7138b",
+   "release": "kos-qol-12",
+   "how": "dd8770a0: N4a on neon/phase3-wave4-n4a (smoke211)"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P3: (1) `js/data/content/bank-cs-47.js:271` (`compsci:4.7.3.4`) uses `BLE R1, #5` in an AQA assembly trace, whereas AQA Paper 2 Table 1 defines only `BEQ`, `BNE`, `BGT`, `BLT`, and `B`; (2) `js/data/content/cs-p1-411b.js` (`compsci:4.11.2.1`) asks how many times `Fib` is called for `Fib(5)` without stating the base case (`n <= 1` -> 15 calls vs `n <= 2` -> 9 calls) while keying `15`.",
@@ -5161,6 +5605,12 @@
   "area": "home-reports",
   "batch": 3,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "8fd7138b",
+   "release": "kos-qol-12",
+   "how": "059b39f8: N2 on neon/phase3-wave2-n2 (smoke209)"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P2: at `<= 1080px`, `.k-home-hero-body` (`css/views/home.css:249-251`) switches to `grid-template-columns: auto 1fr` without `min-inline-size: 0` on `.k-home-goal` (`grid-column: 1 / -1`), while `.k-home-goal-bar` has `min-inline-size: var(--home-goalbar-min)` (`160px`), overflowing `.k-home-hero` horizontally on `ipad` (`820px`) and clipping `'0 /'` and the hero directive.",
@@ -5197,6 +5647,12 @@
   "area": "home-reports",
   "batch": 3,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "8fd7138b",
+   "release": "kos-qol-12",
+   "how": "72990000: N3a on neon/phase3-wave3-n3a (smoke210)"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P2: `KOS.routines.tick()` (`js/core/routines.js:638-660`) awards actual gold via `KOS.sessions.log()` (`1` base + up to `+30` streak bonus, firing Governor's `+31 gold · 30-day streak` toast), but returns nominal `routineAward: 1` (`:659`), and `js/modules/rtkit.js:76` immediately calls `KOS.ui.toast(name + ' · ' + res.award + ' gold')` (`'1 gold'`, also missing `'+'`), overwriting or contradicting the real ledger award.",
@@ -5234,6 +5690,12 @@
   "area": "home-reports",
   "batch": 3,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "8fd7138b",
+   "release": "kos-qol-12",
+   "how": "72990000: N3a on neon/phase3-wave3-n3a (smoke210)"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P2: `habitsCard` on Home (`js/modules/home.js:459-460, 473`) hard-codes `'of 7'` (`daysDone + ' of 7'`) for every habit's 7-day consistency count, ignoring `Rt.scheduledOn(r, day)` (`r.schedule`: weekdays = 5, specific days, or X per week), making weekday/3x-week habits permanently look incomplete (`'5 of 7'`, `'3 of 7'`).",
@@ -5267,6 +5729,12 @@
   "area": "home-reports",
   "batch": 3,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "8fd7138b",
+   "release": "kos-qol-12",
+   "how": "059b39f8: N2 on neon/phase3-wave2-n2 (smoke209)"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P2: `.k-rp-topic` (`css/views/reports.css:214`) uses `grid-template-columns: var(--rp-sub-col) minmax(0, 1fr) var(--rp-bar-col) var(--rp-val-col)` (`60px 1fr 44px 72px` + `30px` gaps = `206px` fixed chrome) inside the 2-column `.k-rp-cols` card on `ipadl` (`1024px` -> ~212px card inner width) and `ipad` (`820px` -> ~222px), crushing `.k-rp-topic-t` to 0–16 px (`'...'` with topic names completely unreadable).",
@@ -5442,6 +5910,12 @@
   "area": "home-reports",
   "batch": 3,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "8fd7138b",
+   "release": "kos-qol-12",
+   "how": "72990000: N3a on neon/phase3-wave3-n3a (smoke210)"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P3: `js/core/sample.js:118` seeds every sample flashcard/review session without an `again` count (`undefined -> 0`), so `KOS.reports.build` (`js/core/report.js:272-286`) computes `recallRate = 100%` across every Sample week, month, term, and year report.",
@@ -5539,6 +6013,12 @@
   "area": "shell",
   "batch": 3,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "8fd7138b",
+   "release": "kos-qol-12",
+   "how": "059b39f8: N2 on neon/phase3-wave2-n2 (smoke209)"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P2: in Empty or Sample mode (`js/main.js:328-333`), `#data-mode-pill` (`'Empty · Back to mine'`) + `.k-search` (`flex: 1 1 180px`, `css/layout.css:53`) + `#focus-Now` + `Ask Kurenai` + `#notif-btn` sit in a non-wrapping `.k-topbar` (`css/layout.css:38`) whose compact collapse only triggers at `<= 560px` with `.k-search { flex-basis: 0 }` (`:151`), pushing `#notif-btn` ~27 px past the right viewport edge at 375 px / 320 px Slide Over (`rect.right = 402` at `375px`).",
@@ -5672,6 +6152,12 @@
   "area": "assistant-archive",
   "batch": 3,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "8fd7138b",
+   "release": "kos-qol-12",
+   "how": "19752611: C2 (smoke215)"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P2 (matches Nov P2 AA-12/AA-13 scale): `KOS.exportAll` (`js/core/store.js:1471, 1479, 1487, 1495`) omits `ledger`, `jaMined`, `reports`, and `attempts` keys from the backup JSON whenever those IndexedDB side stores have 0 rows (`if (rows.length) payload.X = rows`), and `KOS.importAll` (`:1566`) treats an omitted key as `'keep existing store'` rather than clearing it, so restoring an empty-store backup leaves post-backup rows behind in all 4 side stores.",
@@ -5703,6 +6189,12 @@
   "area": "assistant-archive",
   "batch": 3,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "8fd7138b",
+   "release": "kos-qol-12",
+   "how": "f8048e59: C2 (smoke215)"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P2: `KOS.attempts.importAll` (`js/core/attempts.js:247-257`) returns early when `!rows.length` (`:249`) and calls `os.put(r)` without `os.clear()` first (`:252`), unlike `ledger`, `jaMined`, and `reports`, so restoring a backup merges old attempts with newer post-backup attempts instead of replacing the `attempts` store.",
@@ -5734,6 +6226,12 @@
   "area": "assistant-archive",
   "batch": 3,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "8fd7138b",
+   "release": "kos-qol-12",
+   "how": "488dcd05: C2 (smoke215)"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P2: `measureIdb` in `js/core/stores.js:139-143` defines `replacer` to accumulate `Blob`/`ArrayBuffer` byte sizes into `blobBytes`, then executes `acc.b += JSON.stringify(c.value, replacer).length;` — discarding `blobBytes` and counting `\"\\\"[blob 250000]\\\"\"` as 15 characters instead of 250,000 bytes! `#/storage` therefore under-reports `files` / `media` attachments by ~1,000x–10,000x (`1016 B` for 3 PDFs on dense).",
@@ -6071,6 +6569,12 @@
   "area": "collection",
   "batch": 4,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "8fd7138b",
+   "release": "kos-qol-12",
+   "how": "dd8770a0: N4a on neon/phase3-wave4-n4a (smoke211)"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P3 (distinct from `AX-48`): pressing the filtered empty state's primary `'Clear filters'` button across all four vaults (`js/modules/anime.js:395-397`, `books.js:1308-1310`, `vn.js:866-868`, `games.js:748-750`) destroys the empty state on `refresh()`, dropping `document.activeElement` to `BODY` with no announcement. Kept separate from `AX-48` because the clicked button ceases to exist after clearing, so generic `keepFocus` cannot restore it; focus must move explicitly to the vault search input with a count announcement.",
@@ -6135,6 +6639,12 @@
   "area": "collection",
   "batch": 4,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "8fd7138b",
+   "release": "kos-qol-12",
+   "how": "72990000: N3a on neon/phase3-wave3-n3a (smoke210)"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P3: `js/core/sample.js:296, 318, 329` seeds synthetic `anilistId` (`900100+i`, `910100+i`) and `vndbId` (`v2000+i`) values that `KOS.watchLink.providers` (`js/modules/watchlink.js:108-115`) now renders as live external links pointing to unrelated or 404 AniList/VNDB pages on the Sample showcase account.",
@@ -6275,6 +6785,12 @@
   "area": "creatives",
   "batch": 4,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "8fd7138b",
+   "release": "kos-qol-12",
+   "how": "059b39f8: N2 on neon/phase3-wave2-n2 (smoke209)"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P2: `.k-cr-work` (`css/views/creatives.css:144, 147`) is a non-wrapping flex row where `.k-cr-work-t` has `flex: 1; min-inline-size: 0` beside fixed-width status chips (`Check to do` + `In Portfolio`, `js/modules/creatives.js:553-555`) and `Open`, crushing `.k-cr-work-t` to `0 px` at 375 px (`slide`) and `26 px` at 402 px (`iphone`) so titles stack vertically one word per line.",
@@ -6311,6 +6827,12 @@
   "area": "creatives",
   "batch": 4,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "8fd7138b",
+   "release": "kos-qol-12",
+   "how": "059b39f8: N2 on neon/phase3-wave2-n2 (smoke209)"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P2: undoing `'Take out of Portfolio'` (`js/modules/creatives.js:577-579`) calls `CR().promote(wid, true)` (`js/core/creatives.js:153-159`), stamping `w.portfolio = Date.now()` instead of restoring the original promotion timestamp — jumping the piece to index 0 of Portfolio and counting it as newly promoted in the current period's Report (`js/core/report.js:695`).",
@@ -6348,6 +6870,12 @@
   "area": "creatives",
   "batch": 4,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "8fd7138b",
+   "release": "kos-qol-12",
+   "how": "059b39f8: N2 on neon/phase3-wave2-n2 (smoke209)"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P2: `js/modules/crsketch.js:58-63` mounts `KOS.inkPad.mount` without `resume`, generating a fresh `sketch:<lid>.<sid>` page key on every navigation or `KOS.rerender()` (`js/core/inkpad.js:86`), stranding unsaved strokes under read-only `'Earlier answers'` where they cannot be saved to the Practice Log.",
@@ -6383,6 +6911,12 @@
   "area": "creatives",
   "batch": 4,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "8fd7138b",
+   "release": "kos-qol-12",
+   "how": "059b39f8: N2 on neon/phase3-wave2-n2 (smoke209)"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P2: after a micro-study rep is self-checked as `'Not yet'` (`w.check.pass === false`), `dailyCard` (`js/modules/creatives.js:179-183`) checks only `p.study.saved` / `studyWorks(...)[0]`, displaying `'Saved; its check is still to do.'` with `'▶ Start'` reopening the already-answered check (with no `'Another rep'` button on the card); likewise `studyCard` (`js/modules/crtopic.js:55, 68, 70`) shows `'✓ Saved · check to do'` and `'Do the check'` reopening that answered check alongside `'Another rep'`.",
@@ -6419,6 +6953,12 @@
   "area": "creatives",
   "batch": 4,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "8fd7138b",
+   "release": "kos-qol-12",
+   "how": "059b39f8: N2 on neon/phase3-wave2-n2 (smoke209)"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P3: on `#/creatives/write` with zero drafts (`js/modules/crwrite.js:72-75, 83-85`), both the Drafts card header (`cr.draft-new`) and the empty state right below it (`cr.draft-empty-new`) render identical primary `'New draft'` buttons.",
@@ -6485,6 +7025,12 @@
   "area": "creatives",
   "batch": 4,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "8fd7138b",
+   "release": "kos-qol-12",
+   "how": "dd8770a0: N4a on neon/phase3-wave4-n4a (smoke211)"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P3 (distinct from `AX-48`): pressing `'Show 60 more'` (`cr.log-more`, `js/modules/creatives.js:677-684`) calls `old.remove()` and appends 60 rows (and either a relabelled button at the bottom or none on the final batch), dropping focus to `MAIN`/`BODY`. Kept separate from `AX-48` because focus must advance to the first newly revealed row's `Open` control rather than jumping past the 60 added rows or failing when the button disappears.",
@@ -6691,6 +7237,12 @@
   "area": "achievements-governor",
   "batch": 4,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "8fd7138b",
+   "release": "kos-qol-12",
+   "how": "059b39f8: N2 on neon/phase3-wave2-n2 (smoke209)"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P2: in `KOS.ui.reorder` (`js/core/ui.js:1162, 1193-1197`), `move()` already filters `row` out of `rs` (`rowsIn(l).filter(r => r !== row)`) when computing `target.index`, and `up()` then decrements `idx--` a second time when `p.index < idx` (`:1194`), making every pointer/touch downward drag land one slot early (and turning a 1-slot downward move into `idx === p.index`, a complete no-op) across Showcase and all 7 other `KOS.ui.reorder` lists.",
@@ -6729,6 +7281,12 @@
   "area": "achievements-governor",
   "batch": 4,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "8fd7138b",
+   "release": "kos-qol-12",
+   "how": "72990000: N3a on neon/phase3-wave3-n3a (smoke210)"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P2 (Invariant 4): `cadence()` on `#/governor` (`js/modules/governor-ui.js:368, 675-677`) buckets all `realSessions` with `(s.type === 'media') === rest` into `'Study cadence'`, counting days with only `todo` ticks, abandoned Focus (`metrics.complete === false`), or `metrics.undone` entries as `'active days'` (and adding incomplete Focus time to `'this week'`), disagreeing with `KOS.sessions.streaks().study` right beside it.",
@@ -6763,6 +7321,12 @@
   "area": "achievements-governor",
   "batch": 4,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "8fd7138b",
+   "release": "kos-qol-12",
+   "how": "72990000: N3a on neon/phase3-wave3-n3a (smoke210)"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P3: in `drawTitles` (`js/modules/achievementspage.js:412-414, 422-434`), changing the `All / Unlocked / Locked` filter leaves `sel` pointing at a title hidden by the filter (`:433` only resets when `!sel`), rendering its detail on the right with zero pressed plaques in the grid.",
@@ -6799,6 +7363,12 @@
   "area": "achievements-governor",
   "batch": 4,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "8fd7138b",
+   "release": "kos-qol-12",
+   "how": "72990000: N3a on neon/phase3-wave3-n3a (smoke210)"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P3: `js/core/sample.js:33, 106-120` sets `governor.gold = 640` and `xp = 18460` directly while seeding 283 sessions with no `award` object, so `KOS.achievements.lifetime().gold` (`js/core/achievements.js:151`) reads `0 / 10,000` on Sample and Session Log omits non-Focus awards.",
@@ -6834,6 +7404,12 @@
   "area": "achievements-governor",
   "batch": 4,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "8fd7138b",
+   "release": "kos-qol-12",
+   "how": "72990000: N3a on neon/phase3-wave3-n3a (smoke210)"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P3: `drawTitles` `detail()` (`js/modules/achievementspage.js:459-461`) prints the locked title's required tier threshold (`x.need`, e.g. `'Shipped III · 13 projects'`) directly above `progressText(v)` (`achievements.js:108-114`), which prints progress toward the badge's *next* tier (`'0 / 1 projects'`), contradicting both the heading and the `x.p = 0` bar.",
@@ -6871,6 +7447,12 @@
   "area": "achievements-governor",
   "batch": 4,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "8fd7138b",
+   "release": "kos-qol-12",
+   "how": "72990000: N3a on neon/phase3-wave3-n3a (smoke210)"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P3 (Invariant 1): `meaningfulSessions` (`js/modules/governor-ui.js:368-369`) does not exclude `KOS.sessions.undone(s)`, so undone habit/reminder ticks populate the Governor Seat's 5-row Milestone ledger as `'… · undone'` and push real milestones out.",
@@ -6903,6 +7485,12 @@
   "area": "achievements-governor",
   "batch": 4,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "8fd7138b",
+   "release": "kos-qol-12",
+   "how": "72990000: N3a on neon/phase3-wave3-n3a (smoke210)"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P3: `.k-ach-plaque-t` (`css/views/achievements.css:194, 197`) spans `inset: 0` with symmetric `padding-inline: var(--ach-plaque-pad)` and `white-space: nowrap` on `.k-ach-plaque-lock`, while `.k-ach-plaque-glyph` (`:190`, `44 px`) sits absolutely at `inset-inline-start: var(--sp-18)`, overlapping centered lock text on narrow 2-column plaques at `ipadl` (1180 px).",
@@ -6972,6 +7560,12 @@
   "area": "shop-cosmetics",
   "batch": 4,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "8fd7138b",
+   "release": "kos-qol-12",
+   "how": "059b39f8: N2 on neon/phase3-wave2-n2 (smoke209)"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P2: in `shopSheet` (`js/modules/governor-ui.js:1317-1322`), unaffordable wares render `.k-gv-sheet-note` (`governor.css:678`, `margin: 0 auto 0 0`) plus three `.k-btn` pills (`Try on`, `Add to Goals`, `Pin as a goal`/`Unpin`) on one row; at `<= 700 px`, `css/components.css:747, 764` sets `flex: 1 1 0; min-inline-size: var(--hit-coarse)` (`44 px`), shrinking the buttons to 52–61 px so nowrap labels spill across adjacent pill borders on `iphone` and `slide`.",
@@ -7005,6 +7599,12 @@
   "area": "shop-cosmetics",
   "batch": 4,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "8fd7138b",
+   "release": "kos-qol-12",
+   "how": "059b39f8: N2 on neon/phase3-wave2-n2 (smoke209)"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P2: `css/views/governor.css:680-682` sets `.k-gv-shop-fig { display: none; }` at `<= 1080 px` while `SAMPLE` (`js/modules/governor-ui.js:1173, 1179`) omits `outfit`, so pressing `'Try on'` for an outfit (4,500–10,000 gold) on `ipad`, `split`, `slide`, or `iphone` shows only text (`'Winter · Outfits · 4,500'`) with no Kurenai preview anywhere.",
@@ -7042,6 +7642,12 @@
   "area": "shop-cosmetics",
   "batch": 4,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "8fd7138b",
+   "release": "kos-qol-12",
+   "how": "059b39f8: N2 on neon/phase3-wave2-n2 (smoke209)"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P2: both Shop `'Saving for'` progress bars (`js/modules/governor-ui.js:1161` Stage pin and `:1285` preview sheet) create `el('span', { class: 'k-bar', style: '--p: …' })` with zero children, whereas `css/components.css:213-214` paints the bar fill on `.k-bar > i` only, leaving both bars permanently empty at 0% fill (and missing `aria-hidden` / `role='img'`).",
@@ -7114,6 +7720,12 @@
   "area": "shop-cosmetics",
   "batch": 4,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "8fd7138b",
+   "release": "kos-qol-12",
+   "how": "dd8770a0: N4a on neon/phase3-wave4-n4a (smoke211)"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P3: `KN` in `js/modules/governor-ui.js:1146, 1154-1157` hard-codes plural labels (`'1 seals'`, `'1 Shrine cards'`, `'1 frames'`), and the `+N more` overflow `<span>` exposes hidden kinds only via `title=`, which is inaccessible on touch (`hover: none`) and screen readers.",
@@ -7151,6 +7763,12 @@
   "area": "shop-cosmetics",
   "batch": 4,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "8fd7138b",
+   "release": "kos-qol-12",
+   "how": "dd8770a0: N4a on neon/phase3-wave4-n4a (smoke211)"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P3: `css/views/governor.css:288-289` scopes centered incomplete last rows to `.k-gv-ware-grid[data-kind='outfits']` only, leaving every other Shop department (`scenes`, `halls`, `finishes`, `banners`, `frames`, `themes`) left-aligned on the same page.",
@@ -7185,6 +7803,12 @@
   "area": "shop-cosmetics",
   "batch": 4,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "8fd7138b",
+   "release": "kos-qol-12",
+   "how": "dd8770a0: N4a on neon/phase3-wave4-n4a (smoke211)"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P3: `js/modules/governor-ui.js:1163-1164, 1297-1299` pairs `'Add to Goals'` / `'View in Goals'` (`KOS.goals` record) right beside `'Pin as a goal'` / `'Unpin'` (`governor.shopPin` Stage pin), conflating two separate mechanisms under the word `'goal'`.",
@@ -7221,6 +7845,12 @@
   "area": "shop-cosmetics",
   "batch": 4,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "8fd7138b",
+   "release": "kos-qol-12",
+   "how": "dd8770a0: N4a on neon/phase3-wave4-n4a (smoke211)"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P3 (partial leftover of `SC-34`): `css/views/ink.css:31-32, 44-45` maps the 500-gold `exam` pen set's `accent` to `var(--red)` (within ~2.5 ΔE_ok of default `var(--crimson)` in Graphite) and leaves `ink` unmapped (`var(--text)` near-white), contradicting `js/core/governor.js:602` (`'Black pen, red pen and pencil'`).",
@@ -7252,6 +7882,12 @@
   "area": "shop-cosmetics",
   "batch": 4,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "8fd7138b",
+   "release": "kos-qol-12",
+   "how": "dd8770a0: N4a on neon/phase3-wave4-n4a (smoke211)"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P3: clicking `'Upload a picture'` (`shop.upload`) on an owned `'Your own picture'` card calls `KOS.artSlot.open(area)` with no initial mode (`js/modules/governor-ui.js:1245-1248`), opening the drawer on its existing `Rotate` / `By condition` mode rather than `Your own`.",
@@ -7283,6 +7919,12 @@
   "area": "shop-cosmetics",
   "batch": 4,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "8fd7138b",
+   "release": "kos-qol-12",
+   "how": "dd8770a0: N4a on neon/phase3-wave4-n4a (smoke211)"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P3: `shopSheet` (`js/modules/governor-ui.js:1272, 1278`) prints `'Shows: On the Assistant panel and the Stage'` (`WHERE.outfit`) and six lines later prints `'Shows on the Assistant panel.'` below the expression faces.",
@@ -7357,6 +7999,12 @@
   "area": "a11y-hci",
   "batch": 4,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "8fd7138b",
+   "release": "kos-qol-12",
+   "how": "059b39f8: N2 on neon/phase3-wave2-n2 (smoke209)"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P2 (WCAG 2.4.7): `.k-cx-branch` (`css/views/code.css:479`) and `.k-cx-later-units` (`:416`) declare `outline: var(--hairline) dashed var(--line)` at the same `(0,1,0)` specificity after `css/base.css:71`'s `:focus-visible` rule, completely suppressing the keyboard focus indicator on all 15 Deepening and Track `<button>` cards on `#/code`.",
@@ -7394,6 +8042,12 @@
   "area": "a11y-hci",
   "batch": 4,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "8fd7138b",
+   "release": "kos-qol-12",
+   "how": "059b39f8: N2 on neon/phase3-wave2-n2 (smoke209)"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P2 (WCAG 2.1.1 / 2.2.1): the toast Undo `<button>` (`js/core/ui.js:105`) renders with `tabindex='-1'` inside `#toast[aria-hidden='true']` (`index.html:144`), leaving touch-only VoiceOver users on iPhone/iPad with zero way to activate Undo while `ui.js:122-124` (`isMac()` matching `iPhone|iPad`) announces `'Command Z to undo.'` for a fixed 8 s window.",
@@ -7467,6 +8121,12 @@
   "area": "a11y-hci",
   "batch": 4,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "8fd7138b",
+   "release": "kos-qol-12",
+   "how": "72990000: N3a on neon/phase3-wave3-n3a (smoke210)"
+  },
   "carbon": {
    "verdict": "RECLASSIFY",
    "severity": "P2",
@@ -7505,6 +8165,12 @@
   "area": "a11y-hci",
   "batch": 4,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "8fd7138b",
+   "release": "kos-qol-12",
+   "how": "059b39f8: N2 on neon/phase3-wave2-n2 (smoke209)"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P2 (Invariant 69): `js/modules/money.js:654` (`money.tx-tick`) and `:579` (`money.tx-select-all`) render bare `18x18` `input.k-box` checkboxes (`css/components.css:517`, `--box: 18px`) with no 44 px coarse / 32 px fine hit-target padding inside clickable `money.tx-row` (`:691`, `if (e.target === box) return; open();`), so tapping 8–12 px off-centre on touch opens the transaction editor instead of selecting.",
@@ -7540,6 +8206,12 @@
   "area": "a11y-hci",
   "batch": 4,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "8fd7138b",
+   "release": "kos-qol-12",
+   "how": "059b39f8: N2 on neon/phase3-wave2-n2 (smoke209)"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P3 (Invariant 66): `toastUndoNewest()` (`js/core/ui.js:128-133`) and the toast button `onclick` (`:105-106`) invoke `action.run()` without calling `KOS.a11y.announce(...)`, leaving ~20 of 35 Undo callbacks completely silent to screen-reader users when `⌘Z`/`Ctrl+Z` or `Undo` is pressed.",
@@ -7658,7 +8330,13 @@
   ],
   "area": "carbon-1",
   "batch": 1,
-  "areaStatus": "complete"
+  "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "8fd7138b",
+   "release": "kos-qol-12",
+   "how": "668f4efa: C2 (smoke213)"
+  }
  },
  {
   "id": "CARBON-1-4",
@@ -7693,7 +8371,13 @@
   ],
   "area": "carbon-1",
   "batch": 1,
-  "areaStatus": "complete"
+  "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "8fd7138b",
+   "release": "kos-qol-12",
+   "how": "609e4e14: C2 (smoke215)"
+  }
  },
  {
   "id": "CARBON-2-1",
@@ -7759,7 +8443,13 @@
   ],
   "area": "carbon-2",
   "batch": 2,
-  "areaStatus": "complete"
+  "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "8fd7138b",
+   "release": "kos-qol-12",
+   "how": "3462497a: C2 (smoke214)"
+  }
  },
  {
   "id": "CARBON-2-3",
@@ -7788,7 +8478,13 @@
   ],
   "area": "carbon-2",
   "batch": 2,
-  "areaStatus": "complete"
+  "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "8fd7138b",
+   "release": "kos-qol-12",
+   "how": "059b39f8: N2 on neon/phase3-wave2-n2 (smoke209)"
+  }
  },
  {
   "id": "CARBON-3-1",
@@ -7937,7 +8633,13 @@
   ],
   "area": "carbon-3-pre",
   "batch": 3,
-  "areaStatus": "complete"
+  "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "8fd7138b",
+   "release": "kos-qol-12",
+   "how": "72990000: N3a on neon/phase3-wave3-n3a (smoke210)"
+  }
  },
  {
   "id": "CARBON-3-pre-4",
@@ -7970,7 +8672,13 @@
   ],
   "area": "carbon-3-pre",
   "batch": 3,
-  "areaStatus": "complete"
+  "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "8fd7138b",
+   "release": "kos-qol-12",
+   "how": "72990000: N3a on neon/phase3-wave3-n3a (smoke210)"
+  }
  },
  {
   "id": "CARBON-4-1",
@@ -8129,7 +8837,13 @@
   ],
   "area": "carbon-4-pre",
   "batch": 4,
-  "areaStatus": "complete"
+  "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "8fd7138b",
+   "release": "kos-qol-12",
+   "how": "059b39f8: N2 on neon/phase3-wave2-n2 (smoke209)"
+  }
  },
  {
   "id": "CARBON-4-pre-3",
@@ -8161,7 +8875,13 @@
   ],
   "area": "carbon-4-pre",
   "batch": 4,
-  "areaStatus": "complete"
+  "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "8fd7138b",
+   "release": "kos-qol-12",
+   "how": "059b39f8: N2 on neon/phase3-wave2-n2 (smoke209)"
+  }
  },
  {
   "id": "CARBON-4-pre-4",
@@ -8197,7 +8917,13 @@
   ],
   "area": "carbon-4-pre",
   "batch": 4,
-  "areaStatus": "complete"
+  "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "8fd7138b",
+   "release": "kos-qol-12",
+   "how": "059b39f8: N2 on neon/phase3-wave2-n2 (smoke209)"
+  }
  },
  {
   "id": "CARBON-4-pre-5",
@@ -8230,7 +8956,13 @@
   ],
   "area": "carbon-4-pre",
   "batch": 4,
-  "areaStatus": "complete"
+  "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "8fd7138b",
+   "release": "kos-qol-12",
+   "how": "059b39f8: N2 on neon/phase3-wave2-n2 (smoke209)"
+  }
  },
  {
   "id": "CARBON-4-pre-6",
@@ -8264,7 +8996,13 @@
   ],
   "area": "carbon-4-pre",
   "batch": 4,
-  "areaStatus": "complete"
+  "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "8fd7138b",
+   "release": "kos-qol-12",
+   "how": "72990000: N3a on neon/phase3-wave3-n3a (smoke210)"
+  }
  },
  {
   "id": "CARBON-4-pre-8",
@@ -8299,7 +9037,13 @@
   ],
   "area": "carbon-4-pre",
   "batch": 4,
-  "areaStatus": "complete"
+  "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "8fd7138b",
+   "release": "kos-qol-12",
+   "how": "059b39f8: N2 on neon/phase3-wave2-n2 (smoke209)"
+  }
  },
  {
   "id": "CARBON-SWEEP2-1",
@@ -8455,7 +9199,13 @@
   ],
   "area": "carbon-sweep2",
   "batch": "S2",
-  "areaStatus": "complete"
+  "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "8fd7138b",
+   "release": "kos-qol-12",
+   "how": "4aeb4863: C2 (smoke213)"
+  }
  },
  {
   "id": "CARBON-SWEEP2-3",
@@ -8488,7 +9238,13 @@
   ],
   "area": "carbon-sweep2",
   "batch": "S2",
-  "areaStatus": "complete"
+  "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "8fd7138b",
+   "release": "kos-qol-12",
+   "how": "34cc0402, 5d581fbf: C2 (smoke215)"
+  }
  },
  {
   "id": "CARBON-SWEEP2-6",
@@ -8513,6 +9269,12 @@
   ],
   "area": "carbon-sweep2",
   "batch": "S2",
-  "areaStatus": "complete"
+  "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "8fd7138b",
+   "release": "kos-qol-12",
+   "how": "72990000: N3a on neon/phase3-wave3-n3a (smoke210)"
+  }
  }
 ]

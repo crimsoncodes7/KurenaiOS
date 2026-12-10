@@ -353,5 +353,767 @@
   "on": "bd4786e8",
   "release": "kos-qol-9",
   "how": "d521a60c: 192 px badge copies (smoke206)"
+ },
+ "PR-45": {
+  "status": "fixed",
+  "on": "8fd7138b",
+  "release": "kos-qol-12",
+  "how": "bf435729, 4d83392f: C2 (smoke213)"
+ },
+ "EX-50": {
+  "status": "fixed",
+  "on": "8fd7138b",
+  "release": "kos-qol-12",
+  "how": "ebef9a4f: C2 (smoke213)"
+ },
+ "EX-90": {
+  "status": "fixed",
+  "on": "8fd7138b",
+  "release": "kos-qol-12",
+  "how": "c93cb632: C2 (smoke213)"
+ },
+ "ST-50": {
+  "status": "fixed",
+  "on": "8fd7138b",
+  "release": "kos-qol-12",
+  "how": "ebe7dec7: C2 (smoke213)"
+ },
+ "SY-28": {
+  "status": "fixed",
+  "on": "8fd7138b",
+  "release": "kos-qol-12",
+  "how": "b947ee6a: C2 (smoke213)"
+ },
+ "SY-29": {
+  "status": "fixed",
+  "on": "8fd7138b",
+  "release": "kos-qol-12",
+  "how": "ca8a072d: C2 (smoke213)"
+ },
+ "SY-30": {
+  "status": "fixed",
+  "on": "8fd7138b",
+  "release": "kos-qol-12",
+  "how": "7133ad9f: C2 (smoke213)"
+ },
+ "SY-31": {
+  "status": "fixed",
+  "on": "8fd7138b",
+  "release": "kos-qol-12",
+  "how": "20d9b510: C2 (smoke213)"
+ },
+ "SY-39": {
+  "status": "fixed",
+  "on": "8fd7138b",
+  "release": "kos-qol-12",
+  "how": "2d720f6f: C2 (smoke213)"
+ },
+ "SY-40": {
+  "status": "fixed",
+  "on": "8fd7138b",
+  "release": "kos-qol-12",
+  "how": "9ce1ff83: C2 (smoke213)"
+ },
+ "DI-28": {
+  "status": "fixed",
+  "on": "8fd7138b",
+  "release": "kos-qol-12",
+  "how": "c6177c55: C2 (smoke213)"
+ },
+ "AP-23": {
+  "status": "fixed",
+  "on": "8fd7138b",
+  "release": "kos-qol-12",
+  "how": "a2f718f6, 655c97b7: C2 (smoke213)"
+ },
+ "AP-90": {
+  "status": "fixed",
+  "on": "8fd7138b",
+  "release": "kos-qol-12",
+  "how": "8fd7138b, 589be25d: C2 (smoke213)"
+ },
+ "MG-46": {
+  "status": "fixed",
+  "on": "8fd7138b",
+  "release": "kos-qol-12",
+  "how": "46153b51: C2 (smoke214)"
+ },
+ "MG-48": {
+  "status": "fixed",
+  "on": "8fd7138b",
+  "release": "kos-qol-12",
+  "how": "4ea45574: C2 (smoke214)"
+ },
+ "MG-49": {
+  "status": "fixed",
+  "on": "8fd7138b",
+  "release": "kos-qol-12",
+  "how": "ca8fd2f2: C2 (smoke214)"
+ },
+ "MG-50": {
+  "status": "fixed",
+  "on": "8fd7138b",
+  "release": "kos-qol-12",
+  "how": "91df95b4: C2 (smoke214)"
+ },
+ "MG-54": {
+  "status": "fixed",
+  "on": "8fd7138b",
+  "release": "kos-qol-12",
+  "how": "8e6ae61a: C2 (smoke214)"
+ },
+ "MG-55": {
+  "status": "fixed",
+  "on": "8fd7138b",
+  "release": "kos-qol-12",
+  "how": "a25193aa: C2 (smoke214)"
+ },
+ "MG-56": {
+  "status": "fixed",
+  "on": "8fd7138b",
+  "release": "kos-qol-12",
+  "how": "46b6053e: C2 (smoke214)"
+ },
+ "MG-58": {
+  "status": "fixed",
+  "on": "8fd7138b",
+  "release": "kos-qol-12",
+  "how": "72e7ef23: C2 (smoke214)"
+ },
+ "MG-62": {
+  "status": "fixed",
+  "on": "8fd7138b",
+  "release": "kos-qol-12",
+  "how": "d1a2fa79: C2 (smoke214)"
+ },
+ "MG-63": {
+  "status": "fixed",
+  "on": "8fd7138b",
+  "release": "kos-qol-12",
+  "how": "8ef0eaa3: C2 (smoke214)"
+ },
+ "MG-64": {
+  "status": "fixed",
+  "on": "8fd7138b",
+  "release": "kos-qol-12",
+  "how": "0f425f3d: C2 (smoke214)"
+ },
+ "MG-91": {
+  "status": "fixed",
+  "on": "8fd7138b",
+  "release": "kos-qol-12",
+  "how": "9e4ba65f: C2 (smoke214)"
+ },
+ "GO-34": {
+  "status": "fixed",
+  "on": "8fd7138b",
+  "release": "kos-qol-12",
+  "how": "34cc0402: C2 (smoke214)"
+ },
+ "GO-35": {
+  "status": "fixed",
+  "on": "8fd7138b",
+  "release": "kos-qol-12",
+  "how": "967543e7: C2 (smoke214)"
+ },
+ "JM-42": {
+  "status": "fixed",
+  "on": "8fd7138b",
+  "release": "kos-qol-12",
+  "how": "ceaa9f3c: C2 (smoke215)"
+ },
+ "JM-44": {
+  "status": "fixed",
+  "on": "8fd7138b",
+  "release": "kos-qol-12",
+  "how": "264e71f5: C2 (smoke215)"
+ },
+ "MI-21": {
+  "status": "fixed",
+  "on": "8fd7138b",
+  "release": "kos-qol-12",
+  "how": "a77da21e, 4ab8d514: C2 (smoke215)"
+ },
+ "MI-24": {
+  "status": "fixed",
+  "on": "8fd7138b",
+  "release": "kos-qol-12",
+  "how": "a77da21e, 7eb2a832: C2 (smoke215)"
+ },
+ "CO-39": {
+  "status": "fixed",
+  "on": "8fd7138b",
+  "release": "kos-qol-12",
+  "how": "68f35ed6, 3364ae95: C2 (smoke215)"
+ },
+ "CO-40": {
+  "status": "fixed",
+  "on": "8fd7138b",
+  "release": "kos-qol-12",
+  "how": "68f35ed6, df5aa9aa: C2 (smoke215)"
+ },
+ "AA-30": {
+  "status": "fixed",
+  "on": "8fd7138b",
+  "release": "kos-qol-12",
+  "how": "19752611: C2 (smoke215)"
+ },
+ "AA-31": {
+  "status": "fixed",
+  "on": "8fd7138b",
+  "release": "kos-qol-12",
+  "how": "f8048e59: C2 (smoke215)"
+ },
+ "AA-38": {
+  "status": "fixed",
+  "on": "8fd7138b",
+  "release": "kos-qol-12",
+  "how": "488dcd05: C2 (smoke215)"
+ },
+ "CARBON-1-2": {
+  "status": "fixed",
+  "on": "8fd7138b",
+  "release": "kos-qol-12",
+  "how": "668f4efa: C2 (smoke213)"
+ },
+ "CARBON-1-4": {
+  "status": "fixed",
+  "on": "8fd7138b",
+  "release": "kos-qol-12",
+  "how": "609e4e14: C2 (smoke215)"
+ },
+ "CARBON-2-2": {
+  "status": "fixed",
+  "on": "8fd7138b",
+  "release": "kos-qol-12",
+  "how": "3462497a: C2 (smoke214)"
+ },
+ "CARBON-SWEEP2-2": {
+  "status": "fixed",
+  "on": "8fd7138b",
+  "release": "kos-qol-12",
+  "how": "4aeb4863: C2 (smoke213)"
+ },
+ "CARBON-SWEEP2-3": {
+  "status": "fixed",
+  "on": "8fd7138b",
+  "release": "kos-qol-12",
+  "how": "34cc0402, 5d581fbf: C2 (smoke215)"
+ },
+ "AG-33": {
+  "status": "fixed",
+  "on": "8fd7138b",
+  "release": "kos-qol-12",
+  "how": "059b39f8: N2 on neon/phase3-wave2-n2 (smoke209)"
+ },
+ "AG-35": {
+  "status": "fixed",
+  "on": "8fd7138b",
+  "release": "kos-qol-12",
+  "how": "72990000: N3a on neon/phase3-wave3-n3a (smoke210)"
+ },
+ "AG-37": {
+  "status": "fixed",
+  "on": "8fd7138b",
+  "release": "kos-qol-12",
+  "how": "72990000: N3a on neon/phase3-wave3-n3a (smoke210)"
+ },
+ "AG-38": {
+  "status": "fixed",
+  "on": "8fd7138b",
+  "release": "kos-qol-12",
+  "how": "72990000: N3a on neon/phase3-wave3-n3a (smoke210)"
+ },
+ "AG-40": {
+  "status": "fixed",
+  "on": "8fd7138b",
+  "release": "kos-qol-12",
+  "how": "72990000: N3a on neon/phase3-wave3-n3a (smoke210)"
+ },
+ "AG-41": {
+  "status": "fixed",
+  "on": "8fd7138b",
+  "release": "kos-qol-12",
+  "how": "72990000: N3a on neon/phase3-wave3-n3a (smoke210)"
+ },
+ "AG-42": {
+  "status": "fixed",
+  "on": "8fd7138b",
+  "release": "kos-qol-12",
+  "how": "72990000: N3a on neon/phase3-wave3-n3a (smoke210)"
+ },
+ "AP-25": {
+  "status": "fixed",
+  "on": "8fd7138b",
+  "release": "kos-qol-12",
+  "how": "72990000: N3a on neon/phase3-wave3-n3a (smoke210)"
+ },
+ "AX-46": {
+  "status": "fixed",
+  "on": "8fd7138b",
+  "release": "kos-qol-12",
+  "how": "059b39f8: N2 on neon/phase3-wave2-n2 (smoke209)"
+ },
+ "AX-47": {
+  "status": "fixed",
+  "on": "8fd7138b",
+  "release": "kos-qol-12",
+  "how": "059b39f8: N2 on neon/phase3-wave2-n2 (smoke209)"
+ },
+ "AX-49": {
+  "status": "fixed",
+  "on": "8fd7138b",
+  "release": "kos-qol-12",
+  "how": "72990000: N3a on neon/phase3-wave3-n3a (smoke210)"
+ },
+ "AX-50": {
+  "status": "fixed",
+  "on": "8fd7138b",
+  "release": "kos-qol-12",
+  "how": "059b39f8: N2 on neon/phase3-wave2-n2 (smoke209)"
+ },
+ "AX-90": {
+  "status": "fixed",
+  "on": "8fd7138b",
+  "release": "kos-qol-12",
+  "how": "059b39f8: N2 on neon/phase3-wave2-n2 (smoke209)"
+ },
+ "CARBON-2-3": {
+  "status": "fixed",
+  "on": "8fd7138b",
+  "release": "kos-qol-12",
+  "how": "059b39f8: N2 on neon/phase3-wave2-n2 (smoke209)"
+ },
+ "CARBON-3-pre-3": {
+  "status": "fixed",
+  "on": "8fd7138b",
+  "release": "kos-qol-12",
+  "how": "72990000: N3a on neon/phase3-wave3-n3a (smoke210)"
+ },
+ "CARBON-3-pre-4": {
+  "status": "fixed",
+  "on": "8fd7138b",
+  "release": "kos-qol-12",
+  "how": "72990000: N3a on neon/phase3-wave3-n3a (smoke210)"
+ },
+ "CARBON-4-pre-2": {
+  "status": "fixed",
+  "on": "8fd7138b",
+  "release": "kos-qol-12",
+  "how": "059b39f8: N2 on neon/phase3-wave2-n2 (smoke209)"
+ },
+ "CARBON-4-pre-3": {
+  "status": "fixed",
+  "on": "8fd7138b",
+  "release": "kos-qol-12",
+  "how": "059b39f8: N2 on neon/phase3-wave2-n2 (smoke209)"
+ },
+ "CARBON-4-pre-4": {
+  "status": "fixed",
+  "on": "8fd7138b",
+  "release": "kos-qol-12",
+  "how": "059b39f8: N2 on neon/phase3-wave2-n2 (smoke209)"
+ },
+ "CARBON-4-pre-5": {
+  "status": "fixed",
+  "on": "8fd7138b",
+  "release": "kos-qol-12",
+  "how": "059b39f8: N2 on neon/phase3-wave2-n2 (smoke209)"
+ },
+ "CARBON-4-pre-6": {
+  "status": "fixed",
+  "on": "8fd7138b",
+  "release": "kos-qol-12",
+  "how": "72990000: N3a on neon/phase3-wave3-n3a (smoke210)"
+ },
+ "CARBON-4-pre-8": {
+  "status": "fixed",
+  "on": "8fd7138b",
+  "release": "kos-qol-12",
+  "how": "059b39f8: N2 on neon/phase3-wave2-n2 (smoke209)"
+ },
+ "CARBON-SWEEP2-6": {
+  "status": "fixed",
+  "on": "8fd7138b",
+  "release": "kos-qol-12",
+  "how": "72990000: N3a on neon/phase3-wave3-n3a (smoke210)"
+ },
+ "CC-31": {
+  "status": "fixed",
+  "on": "8fd7138b",
+  "release": "kos-qol-12",
+  "how": "72990000: N3a on neon/phase3-wave3-n3a (smoke210)"
+ },
+ "CC-32": {
+  "status": "fixed",
+  "on": "8fd7138b",
+  "release": "kos-qol-12",
+  "how": "dd8770a0: N4a on neon/phase3-wave4-n4a (smoke211)"
+ },
+ "CC-33": {
+  "status": "fixed",
+  "on": "8fd7138b",
+  "release": "kos-qol-12",
+  "how": "dd8770a0: N4a on neon/phase3-wave4-n4a (smoke211)"
+ },
+ "CC-34": {
+  "status": "fixed",
+  "on": "8fd7138b",
+  "release": "kos-qol-12",
+  "how": "dd8770a0: N4a on neon/phase3-wave4-n4a (smoke211)"
+ },
+ "CC-36": {
+  "status": "fixed",
+  "on": "8fd7138b",
+  "release": "kos-qol-12",
+  "how": "dd8770a0: N4a on neon/phase3-wave4-n4a (smoke211)"
+ },
+ "CC-37": {
+  "status": "fixed",
+  "on": "8fd7138b",
+  "release": "kos-qol-12",
+  "how": "dd8770a0: N4a on neon/phase3-wave4-n4a (smoke211)"
+ },
+ "CC-38": {
+  "status": "fixed",
+  "on": "8fd7138b",
+  "release": "kos-qol-12",
+  "how": "dd8770a0: N4a on neon/phase3-wave4-n4a (smoke211)"
+ },
+ "CL-46": {
+  "status": "fixed",
+  "on": "8fd7138b",
+  "release": "kos-qol-12",
+  "how": "dd8770a0: N4a on neon/phase3-wave4-n4a (smoke211)"
+ },
+ "CL-48": {
+  "status": "fixed",
+  "on": "8fd7138b",
+  "release": "kos-qol-12",
+  "how": "72990000: N3a on neon/phase3-wave3-n3a (smoke210)"
+ },
+ "CO-44": {
+  "status": "fixed",
+  "on": "8fd7138b",
+  "release": "kos-qol-12",
+  "how": "dd8770a0: N4a on neon/phase3-wave4-n4a (smoke211)"
+ },
+ "CO-45": {
+  "status": "fixed",
+  "on": "8fd7138b",
+  "release": "kos-qol-12",
+  "how": "dd8770a0: N4a on neon/phase3-wave4-n4a (smoke211)"
+ },
+ "CO-46": {
+  "status": "fixed",
+  "on": "8fd7138b",
+  "release": "kos-qol-12",
+  "how": "dd8770a0: N4a on neon/phase3-wave4-n4a (smoke211)"
+ },
+ "CR-40": {
+  "status": "fixed",
+  "on": "8fd7138b",
+  "release": "kos-qol-12",
+  "how": "059b39f8: N2 on neon/phase3-wave2-n2 (smoke209)"
+ },
+ "CR-42": {
+  "status": "fixed",
+  "on": "8fd7138b",
+  "release": "kos-qol-12",
+  "how": "059b39f8: N2 on neon/phase3-wave2-n2 (smoke209)"
+ },
+ "CR-43": {
+  "status": "fixed",
+  "on": "8fd7138b",
+  "release": "kos-qol-12",
+  "how": "059b39f8: N2 on neon/phase3-wave2-n2 (smoke209)"
+ },
+ "CR-45": {
+  "status": "fixed",
+  "on": "8fd7138b",
+  "release": "kos-qol-12",
+  "how": "059b39f8: N2 on neon/phase3-wave2-n2 (smoke209)"
+ },
+ "CR-46": {
+  "status": "fixed",
+  "on": "8fd7138b",
+  "release": "kos-qol-12",
+  "how": "dd8770a0: N4a on neon/phase3-wave4-n4a (smoke211)"
+ },
+ "CR-47": {
+  "status": "fixed",
+  "on": "8fd7138b",
+  "release": "kos-qol-12",
+  "how": "059b39f8: N2 on neon/phase3-wave2-n2 (smoke209)"
+ },
+ "EX-51": {
+  "status": "fixed",
+  "on": "8fd7138b",
+  "release": "kos-qol-12",
+  "how": "72990000: N3a on neon/phase3-wave3-n3a (smoke210)"
+ },
+ "EX-53": {
+  "status": "fixed",
+  "on": "8fd7138b",
+  "release": "kos-qol-12",
+  "how": "dd8770a0: N4a on neon/phase3-wave4-n4a (smoke211)"
+ },
+ "EX-55": {
+  "status": "fixed",
+  "on": "8fd7138b",
+  "release": "kos-qol-12",
+  "how": "72990000: N3a on neon/phase3-wave3-n3a (smoke210)"
+ },
+ "EX-56": {
+  "status": "fixed",
+  "on": "8fd7138b",
+  "release": "kos-qol-12",
+  "how": "059b39f8: N2 on neon/phase3-wave2-n2 (smoke209)"
+ },
+ "EX-58": {
+  "status": "fixed",
+  "on": "8fd7138b",
+  "release": "kos-qol-12",
+  "how": "059b39f8: N2 on neon/phase3-wave2-n2 (smoke209)"
+ },
+ "EX-60": {
+  "status": "fixed",
+  "on": "8fd7138b",
+  "release": "kos-qol-12",
+  "how": "dd8770a0: N4a on neon/phase3-wave4-n4a (smoke211)"
+ },
+ "EX-61": {
+  "status": "fixed",
+  "on": "8fd7138b",
+  "release": "kos-qol-12",
+  "how": "72990000: N3a on neon/phase3-wave3-n3a (smoke210)"
+ },
+ "EX-62": {
+  "status": "fixed",
+  "on": "8fd7138b",
+  "release": "kos-qol-12",
+  "how": "72990000: N3a on neon/phase3-wave3-n3a (smoke210)"
+ },
+ "EX-64": {
+  "status": "fixed",
+  "on": "8fd7138b",
+  "release": "kos-qol-12",
+  "how": "dd8770a0: N4a on neon/phase3-wave4-n4a (smoke211)"
+ },
+ "GO-32": {
+  "status": "fixed",
+  "on": "8fd7138b",
+  "release": "kos-qol-12",
+  "how": "72990000: N3a on neon/phase3-wave3-n3a (smoke210)"
+ },
+ "GO-33": {
+  "status": "fixed",
+  "on": "8fd7138b",
+  "release": "kos-qol-12",
+  "how": "72990000: N3a on neon/phase3-wave3-n3a (smoke210)"
+ },
+ "HR-32": {
+  "status": "fixed",
+  "on": "8fd7138b",
+  "release": "kos-qol-12",
+  "how": "059b39f8: N2 on neon/phase3-wave2-n2 (smoke209)"
+ },
+ "HR-33": {
+  "status": "fixed",
+  "on": "8fd7138b",
+  "release": "kos-qol-12",
+  "how": "72990000: N3a on neon/phase3-wave3-n3a (smoke210)"
+ },
+ "HR-38": {
+  "status": "fixed",
+  "on": "8fd7138b",
+  "release": "kos-qol-12",
+  "how": "72990000: N3a on neon/phase3-wave3-n3a (smoke210)"
+ },
+ "HR-40": {
+  "status": "fixed",
+  "on": "8fd7138b",
+  "release": "kos-qol-12",
+  "how": "72990000: N3a on neon/phase3-wave3-n3a (smoke210)"
+ },
+ "HR-41": {
+  "status": "fixed",
+  "on": "8fd7138b",
+  "release": "kos-qol-12",
+  "how": "059b39f8: N2 on neon/phase3-wave2-n2 (smoke209)"
+ },
+ "JM-43": {
+  "status": "fixed",
+  "on": "8fd7138b",
+  "release": "kos-qol-12",
+  "how": "72990000: N3a on neon/phase3-wave3-n3a (smoke210)"
+ },
+ "JM-45": {
+  "status": "fixed",
+  "on": "8fd7138b",
+  "release": "kos-qol-12",
+  "how": "dd8770a0: N4a on neon/phase3-wave4-n4a (smoke211)"
+ },
+ "JM-46": {
+  "status": "fixed",
+  "on": "8fd7138b",
+  "release": "kos-qol-12",
+  "how": "dd8770a0: N4a on neon/phase3-wave4-n4a (smoke211)"
+ },
+ "JM-47": {
+  "status": "fixed",
+  "on": "8fd7138b",
+  "release": "kos-qol-12",
+  "how": "dd8770a0: N4a on neon/phase3-wave4-n4a (smoke211)"
+ },
+ "JM-49": {
+  "status": "fixed",
+  "on": "8fd7138b",
+  "release": "kos-qol-12",
+  "how": "dd8770a0: N4a on neon/phase3-wave4-n4a (smoke211)"
+ },
+ "JM-50": {
+  "status": "fixed",
+  "on": "8fd7138b",
+  "release": "kos-qol-12",
+  "how": "dd8770a0: N4a on neon/phase3-wave4-n4a (smoke211)"
+ },
+ "MG-52": {
+  "status": "fixed",
+  "on": "8fd7138b",
+  "release": "kos-qol-12",
+  "how": "059b39f8: N2 on neon/phase3-wave2-n2 (smoke209)"
+ },
+ "MI-28": {
+  "status": "fixed",
+  "on": "8fd7138b",
+  "release": "kos-qol-12",
+  "how": "059b39f8: N2 on neon/phase3-wave2-n2 (smoke209)"
+ },
+ "PR-44": {
+  "status": "fixed",
+  "on": "8fd7138b",
+  "release": "kos-qol-12",
+  "how": "72990000: N3a on neon/phase3-wave3-n3a (smoke210)"
+ },
+ "PR-46": {
+  "status": "fixed",
+  "on": "8fd7138b",
+  "release": "kos-qol-12",
+  "how": "72990000: N3a on neon/phase3-wave3-n3a (smoke210)"
+ },
+ "PR-47": {
+  "status": "fixed",
+  "on": "8fd7138b",
+  "release": "kos-qol-12",
+  "how": "72990000: N3a on neon/phase3-wave3-n3a (smoke210)"
+ },
+ "PR-48": {
+  "status": "fixed",
+  "on": "8fd7138b",
+  "release": "kos-qol-12",
+  "how": "72990000: N3a on neon/phase3-wave3-n3a (smoke210)"
+ },
+ "PR-49": {
+  "status": "fixed",
+  "on": "8fd7138b",
+  "release": "kos-qol-12",
+  "how": "72990000: N3a on neon/phase3-wave3-n3a (smoke210)"
+ },
+ "PR-52": {
+  "status": "fixed",
+  "on": "8fd7138b",
+  "release": "kos-qol-12",
+  "how": "059b39f8: N2 on neon/phase3-wave2-n2 (smoke209)"
+ },
+ "PR-90": {
+  "status": "fixed",
+  "on": "8fd7138b",
+  "release": "kos-qol-12",
+  "how": "72990000: N3a on neon/phase3-wave3-n3a (smoke210)"
+ },
+ "SC-42": {
+  "status": "fixed",
+  "on": "8fd7138b",
+  "release": "kos-qol-12",
+  "how": "059b39f8: N2 on neon/phase3-wave2-n2 (smoke209)"
+ },
+ "SC-43": {
+  "status": "fixed",
+  "on": "8fd7138b",
+  "release": "kos-qol-12",
+  "how": "059b39f8: N2 on neon/phase3-wave2-n2 (smoke209)"
+ },
+ "SC-44": {
+  "status": "fixed",
+  "on": "8fd7138b",
+  "release": "kos-qol-12",
+  "how": "059b39f8: N2 on neon/phase3-wave2-n2 (smoke209)"
+ },
+ "SC-46": {
+  "status": "fixed",
+  "on": "8fd7138b",
+  "release": "kos-qol-12",
+  "how": "dd8770a0: N4a on neon/phase3-wave4-n4a (smoke211)"
+ },
+ "SC-47": {
+  "status": "fixed",
+  "on": "8fd7138b",
+  "release": "kos-qol-12",
+  "how": "dd8770a0: N4a on neon/phase3-wave4-n4a (smoke211)"
+ },
+ "SC-48": {
+  "status": "fixed",
+  "on": "8fd7138b",
+  "release": "kos-qol-12",
+  "how": "dd8770a0: N4a on neon/phase3-wave4-n4a (smoke211)"
+ },
+ "SC-49": {
+  "status": "fixed",
+  "on": "8fd7138b",
+  "release": "kos-qol-12",
+  "how": "dd8770a0: N4a on neon/phase3-wave4-n4a (smoke211)"
+ },
+ "SC-50": {
+  "status": "fixed",
+  "on": "8fd7138b",
+  "release": "kos-qol-12",
+  "how": "dd8770a0: N4a on neon/phase3-wave4-n4a (smoke211)"
+ },
+ "SC-51": {
+  "status": "fixed",
+  "on": "8fd7138b",
+  "release": "kos-qol-12",
+  "how": "dd8770a0: N4a on neon/phase3-wave4-n4a (smoke211)"
+ },
+ "SH-48": {
+  "status": "fixed",
+  "on": "8fd7138b",
+  "release": "kos-qol-12",
+  "how": "059b39f8: N2 on neon/phase3-wave2-n2 (smoke209)"
+ },
+ "ST-57": {
+  "status": "fixed",
+  "on": "8fd7138b",
+  "release": "kos-qol-12",
+  "how": "dd8770a0: N4a on neon/phase3-wave4-n4a (smoke211)"
+ },
+ "SY-35": {
+  "status": "fixed",
+  "on": "8fd7138b",
+  "release": "kos-qol-12",
+  "how": "dd8770a0: N4a on neon/phase3-wave4-n4a (smoke211)"
+ },
+ "SY-36": {
+  "status": "fixed",
+  "on": "8fd7138b",
+  "release": "kos-qol-12",
+  "how": "059b39f8: N2 on neon/phase3-wave2-n2 (smoke209)"
+ },
+ "SY-37": {
+  "status": "fixed",
+  "on": "8fd7138b",
+  "release": "kos-qol-12",
+  "how": "059b39f8: N2 on neon/phase3-wave2-n2 (smoke209)"
  }
 }
