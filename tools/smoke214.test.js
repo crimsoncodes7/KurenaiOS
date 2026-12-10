@@ -22,6 +22,8 @@
                 never the Out default
      G · MG-56  "(3.45)" and "3.45 DR" read as money out, "CR" as in, and
                 "=1+1" is a row that cannot be read, never £11
+     H · MG-58  Budgets › Payday picked while the month starts on the 1st
+                starts the month on that day
 
    Run: node tools/smoke214.test.js */
 "use strict";
@@ -266,6 +268,21 @@ step("G · MG-56: brackets and DR are money out; a formula is unreadable, never 
   const pv = await mcb((c) => M.csv.preview(parsed, M.csv.guess(parsed.header), {}, c));
   eq(pv.rows.map((r) => [r.date, r.kind, r.minor]).sort(), [["2026-11-01", "out", 345], ["2026-11-02", "out", 345], ["2026-11-04", "in", 200]], "two payments out and one in");
   eq(pv.errors.length, 1, "the formula's row is reported, not imported");
+  eq(app.errors, [], "errors");
+});
+
+/* ---------------- H · MG-58 ---------------- */
+step("H · MG-58: picking a payday while the month starts on the 1st starts it on that day", async () => {
+  const M = K.money;
+  await mwipe();
+  eq(M.data().monthStart, 1, "the month starts on the 1st");
+  K.show("money", "budgets"); await settleN();
+  const pick = q("select[aria-label='Payday']");
+  assert(pick, "the Payday picker");
+  change(pick, "15"); await settleN();
+  eq(M.data().monthStart, 15, "the month now starts on the 15th");
+  const on = qa("[data-ui~='money.month-start'] [role='tab'][aria-selected='true']").map((t) => t.textContent.trim());
+  eq(on, ["Payday · the 15th"], "and Payday is the choice shown");
   eq(app.errors, [], "errors");
 });
 

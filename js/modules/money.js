@@ -1145,7 +1145,11 @@
       M.setMonthStart(v === "1" ? 1 : payday); visit.budKey = null; announce(v === "1" ? "The month starts on the 1st" : "The month starts on the " + payday + ordinal(payday)); redraw();
     }, "The month starts on", "k-seg--fill");
     var dayPick = select(Array.from({ length: 28 }, function (_, i) { return [String(i + 1), String(i + 1) + ordinal(i + 1)]; }), String(payday), { "aria-label": "Payday", class: "k-input k-pill-select" });
-    dayPick.addEventListener("change", function () { if (M.data().monthStart !== 1) { M.setMonthStart(+dayPick.value); visit.budKey = null; redraw(); } });
+    /* MG-58: picking a day is choosing payday, so the month starts on it */
+    dayPick.addEventListener("change", function () {
+      var d = +dayPick.value;
+      M.setMonthStart(d); visit.budKey = null; announce(d === 1 ? "The month starts on the 1st" : "The month starts on payday, the " + d + ordinal(d)); redraw();
+    });
     var pr = M.periodRange(M.periodKey(today(), payday), payday);
     side.appendChild(card([head("The month starts on"), startSeg,
       el("div", { class: "k-mn-inline" }, [el("span", { class: "k-muted k-mn-small", text: "Payday is the" }), dayPick]),
