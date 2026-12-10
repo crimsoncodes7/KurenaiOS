@@ -40,6 +40,10 @@
                      and tallies (KOS.view.memo) through Refresh and Undo; a
                      drill under way is a run ([data-run-line]): a held change
                      waits for its end.
+     M · SY-40       an update confirmed in another tab reloads this tab only
+                     when nothing would be lost: a dialog or a page guard
+                     holds it (a toast offers Reload now); the confirming tab
+                     reloads at once.
 
    Run: node tools/smoke213.test.js */
 "use strict";
@@ -336,6 +340,32 @@ step("L · SY-31: the Quick Error Drill keeps its place through Refresh, the saf
   for (let i = 0; i < 3; i++) await shaky();
   assert(/0 resolved · 5 marked to revisit/.test(text(q("#main"))), "the tallies survive: " + text(q("#main")).slice(0, 160));
   assert(!q("[data-run-line]"), "no run line once the drill is done");
+  eq(app.errors, [], "no errors");
+});
+
+step("M · SY-40: an update confirmed in another tab never reloads this one over unsaved work", async () => {
+  await fresh();
+  let reloads = 0;
+  K.pwa._reload = () => { reloads++; };
+  const flushTo = async () => { for (let i = 0; i < 6; i++) await app.settle(); await new Promise((r) => setTimeout(r, 20)); await app.settle(); };
+  K.show("home"); await app.settle();
+  K.pwa._control(false); await flushTo();
+  eq(reloads, 1, "nothing to lose: it reloads at once");
+  /* a dialog open (a capture sheet, an editor) */
+  K.ui.confirm({ title: "Leave?", body: "x", confirm: "Leave" }, () => {}); await app.settle();
+  assert(K.ui.topDialog(), "a dialog is open");
+  K.pwa._control(false); await flushTo();
+  eq(reloads, 1, "a dialog open: no reload");
+  assert(qa("[data-ui~='shell.toast-row']").some((n) => /Updated in another window/.test(n.textContent)), "it says so, with Reload now");
+  /* the tab that confirmed reloads whatever it holds */
+  K.pwa._control(true); await flushTo();
+  eq(reloads, 2, "the confirming tab reloads at once");
+  K.ui.closeDialogs(); await app.settle();
+  /* a page guard (unsaved work) */
+  K.show("governor", "edit"); await app.settle();
+  K.view.guard(() => true);
+  K.pwa._control(false); await flushTo();
+  eq(reloads, 2, "a page with unsaved work: no reload");
   eq(app.errors, [], "no errors");
 });
 
