@@ -33,6 +33,8 @@
                 whatever range, source, category or search the list had
      L · MG-91  an account with entries, but none this month and no rule or
                 pot, draws the Overview (with its last entry), not first run
+     M · GO-35  a money goal's notice prints Money's own figures
+                ("£4,500.00 of £600.00") and none while Hide amounts is on
 
    Run: node tools/smoke214.test.js */
 "use strict";
@@ -375,6 +377,20 @@ step("L · MG-91: a month without entries is not an account without any", async 
   assert(!q("[data-ui~='money.first-step']"), "no set-up steps for an account with six months of entries");
   const hero = q("[data-ui~='money.hero']");
   assert(hero && /Nothing yet this month · last entry 30 Oct/.test(hero.textContent), "the Overview, saying when the last entry was: " + (hero && hero.textContent));
+  eq(app.errors, [], "errors");
+});
+
+/* ---------------- M · GO-35 ---------------- */
+step("M · GO-35: a money goal's notice uses Money's format, and hides the amounts with it", async () => {
+  const M = K.money;
+  const row = { id: "g1", title: "Save for New laptop", _status: "completed", completedAt: Date.parse("2026-11-27T09:00:00"), _current: 4500, _target: 600, _unit: "£" };
+  M.setHidden(false);
+  eq(K.goals.notices([row], "2026-11-27").map((n) => n.body), ["£4,500.00 of £600.00"], "Money's own figures");
+  M.setHidden(true);
+  const hidden = K.goals.notices([row], "2026-11-27")[0].body;
+  assert(!/\d/.test(hidden), "no figure while amounts are hidden: " + hidden);
+  M.setHidden(false);
+  eq(K.goals.notices([{ id: "g2", title: "Read", _status: "completed", completedAt: Date.parse("2026-11-27T09:00:00"), _current: 12, _target: 10, _unit: "books" }], "2026-11-27")[0].body, "12 of 10 books", "other units as before");
   eq(app.errors, [], "errors");
 });
 

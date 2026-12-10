@@ -1052,7 +1052,13 @@
       var hm = function (m) { return Math.floor(m / 60) + " h" + (m % 60 ? " " + (m % 60) + " m" : ""); };
       return hm(mins) + " of " + hm(t);
     }
-    if (/^[£$€¥]$|^[A-Z]{3}$/.test(unit)) return unit + fmt(r._current) + " of " + unit + fmt(r._target);
+    /* GO-35: a money figure is Money's own text, and none at all while Hide amounts is on */
+    var M = KOS.money;
+    if (M && /^[£$€¥]$|^[A-Z]{3}$/.test(unit)) {
+      if (M.isHidden()) return "Amounts hidden";
+      var mf = function (v) { return v == null ? "–" : M.format(Math.round(v * 100), { currency: unit }); };
+      return mf(r._current) + " of " + mf(r._target);
+    }
     return fmt(r._current) + " of " + fmt(r._target) + (unit ? " " + unit : "");
   }
   function notices(rows, today) {
