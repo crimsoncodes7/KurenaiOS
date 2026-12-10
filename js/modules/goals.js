@@ -859,7 +859,7 @@
     var countIn = money ? null : input("number", String(g.target || seed.target || 1), { min: "0", step: def.unit === "hours" ? "0.5" : "1", class: "k-input k-gl-num", "aria-label": "Target" });
     var repeat = g.repeat || seed.repeat || "";
     var weekFrom = g.weekFrom || "monday";
-    var start = input("date", g.startDate || now, { "aria-label": "Starts" });
+    var start = input("date", g.startDate || seed.startDate || now, { "aria-label": "Starts" });
     var monthEnd = G.monthEndISO();
     var weekendSat = addDays(now, (6 - parse(now).getDay() + 7) % 7);
     if (seed.weekend) start.value = weekendSat;

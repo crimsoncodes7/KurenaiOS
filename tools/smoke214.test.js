@@ -24,6 +24,9 @@
                 "=1+1" is a row that cannot be read, never £11
      H · MG-58  Budgets › Payday picked while the month starts on the 1st
                 starts the month on that day
+     I · MG-62  Budgets › Make this a goal measures the whole of Money's
+                month (Starts on its first day), so an over-budget category
+                is Over; a stay-under goal with nothing measured wears no chip
 
    Run: node tools/smoke214.test.js */
 "use strict";
@@ -283,6 +286,30 @@ step("H · MG-58: picking a payday while the month starts on the 1st starts it o
   eq(M.data().monthStart, 15, "the month now starts on the 15th");
   const on = qa("[data-ui~='money.month-start'] [role='tab'][aria-selected='true']").map((t) => t.textContent.trim());
   eq(on, ["Payday · the 15th"], "and Payday is the choice shown");
+  eq(app.errors, [], "errors");
+});
+
+/* ---------------- I · MG-62 ---------------- */
+const gcompute = () => mcb((c) => K.goals.compute(c));
+step("I · MG-62: a budget's goal measures the budget's whole month", async () => {
+  const M = K.money;
+  await mwipe();
+  M.setBudget("transport", 40);
+  K.store.save();
+  await mcb((c) => M.addTx({ kind: "out", minor: 11890, date: "2026-11-03", payee: "Stagecoach", cat: "transport" }, c));
+  K.show("money", "budgets"); await settleN();
+  const row = qa("[data-ui~='money.bud-row']").find((r) => /Transport/.test(r.textContent));
+  assert(row, "Transport's budget row");
+  menuPick(q("[data-ui~='ui.menu-button']", row), "Make this a goal");
+  await settleN();
+  const ed = q("[data-ui~='goal.editor']");
+  assert(ed, "the goal editor");
+  eq(q("input[aria-label='Starts']", ed).value, "2026-11-01", "it starts on the first day of Money's month");
+  q("[data-ui~='goal.save']", ed).click(); await settleN();
+  const g = (await gcompute()).find((x) => x.type === "money-spend-under");
+  assert(g, "the goal is saved");
+  eq([g._current, K.goalsUI.paceKind(g)], [118.9, "over"], "the month's £118.90 is measured: Over");
+  eq(K.goalsUI.paceKind({ _direction: "under", _status: "active", _current: null }), null, "nothing measured: no Under chip");
   eq(app.errors, [], "errors");
 });
 

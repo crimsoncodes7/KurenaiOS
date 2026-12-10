@@ -1183,7 +1183,8 @@
           KOS.lazy.need("page-goals").then(function () {
             if (KOS.goalsUI && KOS.goalsUI.newGoal) KOS.goalsUI.newGoal({
               type: "money-spend-under", title: "Keep " + c.name + " under budget",
-              target: b != null ? b / 100 : undefined, repeat: "month", links: { category: c.id }
+              target: b != null ? b / 100 : undefined, repeat: "month", links: { category: c.id },
+              startDate: M.periodRange(M.periodKey(today())).from   // MG-62: the whole of Money's month, not from today
             });
           });
         } },
