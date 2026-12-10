@@ -52,7 +52,7 @@
      what the page really reads while it draws. `ui` is per device and is
      never a reason to redraw. */
   var STUDY = ["progress", "srs", "srsCfg", "questions", "custom", "edits", "sessions", "tracker", "exams", "itUnits",
-    "pacing", "assignments", "calendar", "resources", "errorLog"];
+    "pacing", "assignments", "calendar", "resources", "errorLog", "folders"];
   var SPACES = ["code", "japanese", "mind", "creatives"];
   var VAULT = ["media", "db:media", "artSlots", "art"];
   var READS = {
@@ -68,14 +68,14 @@
     exams: STUDY.concat(["goals", "governor", "db:files", "notify", "artSlots", "art"]),
     pacing: ["pacing", "progress", "assignments", "calendar", "reminders", "exams", "srs"],
     errorlog: ["errorLog", "custom", "srs"],
-    code: ["code", "progress", "srs", "srsCfg", "sessions", "governor", "edits", "goals"],
-    japanese: ["japanese", "progress", "srs", "srsCfg", "sessions", "governor", "edits"],
-    mind: ["mind", "progress", "srs", "srsCfg", "sessions", "governor", "edits", "db:mind"],
+    code: ["code", "progress", "srs", "srsCfg", "sessions", "governor", "edits", "goals", "errorLog"],
+    japanese: ["japanese", "progress", "srs", "srsCfg", "sessions", "governor", "edits", "errorLog"],
+    mind: ["mind", "progress", "srs", "srsCfg", "sessions", "governor", "edits", "db:mind", "exams"],
     creatives: ["creatives", "progress", "srs", "srsCfg", "sessions", "governor", "edits", "exams"],
     focus: ["focus", "sessions", "assignments", "calendar", "governor", "progress", "exams", "routines", "todo",
       "media", "db:media", "artSlots", "art"],
     calendar: ["calendar", "assignments", "reminders", "exams", "pacing", "money", "goals", "routines", "dayReview", "ext",
-      "ext:gcal", "itUnits", "db:money"],
+      "ext:gcal", "itUnits", "db:money", "sessions"],
     reminders: ["reminders", "pacing", "assignments", "ext", "todo", "routines"],
     routines: ["routines", "todo", "sessions", "governor", "dayReview", "focus", "goals", "code", "japanese", "srs",
       "pacing", "artSlots", "art"],
@@ -92,7 +92,7 @@
     notifications: ["notify", "notifyCloud", "exams"],
     reports: ["*"],
     data: ["*"], storage: ["*"],
-    files: ["db:files", "db:ink", "assignments", "exams", "calendar", "goals"],
+    files: ["db:files", "db:ink", "assignments", "exams", "calendar", "goals", "folders"],
     pen: [], connections: ["ext", "reminders", "calendar"],
     help: [],
     sims: ["governor"], worked: ["governor", "worked"], trace: ["governor", "trace"], oop: ["governor", "oop"]

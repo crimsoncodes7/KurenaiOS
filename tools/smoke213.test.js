@@ -6,6 +6,11 @@
      B · CARBON-SWEEP2-2  KOS.show("tasks") lands on Routines: the address is
                      #/routines, the view id routines, and READS.tasks is
                      READS.routines.
+     C · CARBON-1-2  #/files and a topic read folders, #/mind/daily exams,
+                     #/calendar sessions, #/code and #/japanese errorLog; a
+                     folder deleted elsewhere stops being the open one on the
+                     next paint of the folder row. (smoke139 N now draws
+                     #/mind/daily and seeds a folder and an exam ahead.)
 
    Run: node tools/smoke213.test.js */
 "use strict";
@@ -58,6 +63,28 @@ step("B · CARBON-SWEEP2-2: KOS.show('tasks') is Routines, its address and its r
   eq(K.changes.reads("tasks"), K.changes.reads("routines"), "READS.tasks is READS.routines");
   K.show("planner"); await app.settle();
   eq(K.currentNav().viewId, "wishlist", "the Planner is the Wishlist through KOS.show too");
+  eq(app.errors, [], "no errors");
+});
+
+step("C · CARBON-1-2: the declared reads (folders, exams, sessions, errorLog) and a folder deleted elsewhere", async () => {
+  const rel = (v, arg, k) => K.changes.relevant(v, arg, [k]);
+  assert(rel("files", null, "folders"), "#/files reads folders");
+  assert(rel("ref", { subject: "compsci", ref: "4.2.3.1" }, "folders"), "a topic (its Files tab) reads folders");
+  assert(rel("mind", { page: "daily" }, "exams"), "#/mind/daily reads exams (Exam Season)");
+  assert(rel("calendar", null, "sessions"), "#/calendar reads sessions (start-by dates)");
+  assert(rel("code", { page: "map" }, "errorLog"), "#/code reads errorLog (the inline pill)");
+  assert(rel("japanese", { page: "path" }, "errorLog"), "#/japanese reads errorLog (the inline pill)");
+  /* the open folder deleted on another device: the next paint of the
+     folder row lets it go, so the list is not filtered by a folder that is gone */
+  const a = K.files.addFolder("Alpha"); K.files.addFolder("Beta");
+  K.store.state.ui.files = Object.assign(K.store.state.ui.files || {}, { folder: a.id });
+  K.show("files"); await app.settle();
+  const pressed = () => qa("[data-ui~='files.folder']").filter((b) => b.getAttribute("aria-pressed") === "true").map((b) => b.getAttribute("data-folder") || "");
+  eq(pressed(), [a.id], "Alpha is open");
+  delete K.store.state.folders[a.id];
+  K.files.addFolder("Gamma"); await app.settle();
+  eq(K.store.state.ui.files.folder, "", "the deleted folder is no longer the open one");
+  eq(pressed(), [""], "All files is lit");
   eq(app.errors, [], "no errors");
 });
 

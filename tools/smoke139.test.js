@@ -489,6 +489,11 @@ step("M · UR-3, SY-06: done is never downgraded; finished elsewhere closes the 
 
 step("N · every view's declared reads cover what it reads while it draws", async () => {
   const missing = [];
+  /* CARBON-1-2: a folder, and a real exam ahead with no start-by of its
+     own, so the pages that draw them read them */
+  KOS.files.addFolder("Past papers");
+  KOS.exams.add({ title: "Paper 1", subject: "compsci", tier: "real_exam", date: KOS.srs.addDays(KOS.srs.todayISO(), 20) }, { quiet: true });
+  await app.settle();
   for (const [view, arg] of SURF) {
     if (!KOS.views[view]) continue;
     const decl = KOS.changes.reads(view, arg);
