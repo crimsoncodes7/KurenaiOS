@@ -246,10 +246,15 @@
   function exportAll(cb) { list({}, cb); }
   function importAll(rows, cb) {
     rows = (Array.isArray(rows) ? rows : []).map(normalise).filter(Boolean);
-    if (!rows.length) { cb(null, { rows: 0 }); return; }
+    /* AA-31: a restore REPLACES (as every store's), and a recorder the
+       backup does not hold stops here */
+    var keepUid = {};
+    rows.forEach(function (r) { keepUid[r.uid] = true; });
+    Object.keys(live).forEach(function (u) { if (!keepUid[u]) delete live[u]; });
     txn("readwrite", function (err, t) {
       if (err) { cb(err); return; }
       var os = t.objectStore(OS);
+      os.clear();
       rows.forEach(function (r) { os.put(r); });
       t.oncomplete = function () { cb(null, { rows: rows.length }); };
       t.onerror = function () { cb(t.error); };

@@ -24,6 +24,14 @@
                  with its cache emptied (only the manifest left) an assist
                  answers null and makes no worker, and Code settings says
                  'Not on this device'; with every file cached it starts
+     G · AA-30   a backup made with no archived sessions, mined lines,
+                 Reports or attempts carries those parts EMPTY, and restoring
+                 it empties this device's; a part absent (an older file)
+                 still keeps this device's own
+     H · AA-31   restoring a backup REPLACES the recorded attempts: one
+                 recorded after the backup is gone, a live recorder the
+                 backup does not hold stops, and an empty backup part
+                 empties the store
 
    Run: node tools/smoke215.test.js */
 "use strict";
@@ -289,8 +297,51 @@ step("F · CO-40: live help starts the full runtime only when its files are on t
     await lt.settle();
     eq(made.filter((x) => /cs-wasm-worker/.test(x.url)).length, 1, "with its files here, help starts it");
     void p2;
+    lt.KOS.show("home");
+    for (let i = 0; i < 6; i++) await lt.settle();
     eq(lt.errors, [], "errors");
   } finally { lt.window.close(); }
+});
+
+/* ---------------- G–H · AA-30, AA-31 ---------------- */
+const cbp = (fn) => new Promise((res, rej) => fn((e, v) => e ? rej(e) : res(v)));
+const snapFull = () => cbp((c) => K.store.snapshotFull(c));
+const restoreFull = async (o) => { const pr = cbp((c) => K.store.importFull(new W.Blob([JSON.stringify(o)], { type: "application/json" }), c)); for (let i = 0; i < 6; i++) await app.settle(); return pr; };
+const attemptRows = () => cbp((c) => K.attempts.exportAll(c));
+const att = (uid, title) => cbp((c) => K.attempts.put({ uid: uid, title: title, parts: [{ id: "1", label: "Q1", marks: 2 }], ev: [] }, c));
+step("G · AA-30: empty side stores are written as empty parts, and restoring them empties this device's", async () => {
+  await fresh();
+  const s0 = await snapFull();
+  for (const part of ["ledger", "jaMined", "attempts"]) assert(Array.isArray(s0[part]) && s0[part].length === 0, part + " is written, empty: " + JSON.stringify(s0[part]));
+  assert(s0.reports && Array.isArray(s0.reports.reports), "reports is written, empty");
+  /* this device then mines a line and records an attempt */
+  await K.jaMined.put({ id: "m1", text: "これはペンです", src: "probe" });
+  await att("aa00000001", "after the backup");
+  eq((await attemptRows()).length, 1, "one attempt recorded after");
+  const rep = await restoreFull(s0);
+  eq((await attemptRows()).length, 0, "the empty backup's attempts replace this device's");
+  eq(await K.jaMined.count(), 0, "and its mined lines");
+  assert(!(rep.kept || []).some((k) => /attempts|mined/.test(k)), "nothing reported as kept: " + JSON.stringify(rep.kept));
+  /* an OLDER file without those parts keeps this device's */
+  await att("aa00000002", "kept");
+  const old = Object.assign({}, s0); delete old.attempts; delete old.jaMined; delete old.ledger; delete old.reports;
+  const rep2 = await restoreFull(old);
+  eq((await attemptRows()).length, 1, "an absent part keeps this device's own");
+  assert((rep2.kept || []).indexOf("recorded attempts") >= 0, "and says so");
+  eq(app.errors, [], "errors");
+});
+step("H · AA-31: a restore replaces the recorded attempts", async () => {
+  await fresh();
+  await att("aa00000001", "one"); await att("aa00000002", "two");
+  const s1 = await snapFull();
+  eq(s1.attempts.length, 2, "the backup holds two");
+  await att("aa00000003", "after backup");
+  eq((await attemptRows()).length, 3, "three before the restore");
+  await restoreFull(s1);
+  eq((await attemptRows()).map((r) => r.uid).sort(), ["aa00000001", "aa00000002"], "the backup's two, and only those");
+  await cbp((c) => K.attempts.importAll([], c));
+  eq((await attemptRows()).length, 0, "an empty part empties the store");
+  eq(app.errors, [], "errors");
 });
 
 (async () => {
