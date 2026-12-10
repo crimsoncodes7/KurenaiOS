@@ -1465,8 +1465,7 @@
         });
       }
       /* the session ledger's archive, entries past the 2,000 cap (DI-10);
-         AA-30: these four parts are written even when empty, so an absent
-         part means only an older file (keep()) */
+         this and the next three are written even when empty (AA-30) */
       if (window.KOS && KOS.ledgerArchive && KOS.ledgerArchive.available()) {
         steps++;
         KOS.ledgerArchive.exportAll(function (err, rows) {

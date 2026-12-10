@@ -226,7 +226,6 @@
     }
     var foot = el("div", { class: "k-fc-foot", "data-ui": "lab.controls fc.foot" }, [
       el("button", { type: "button", class: "k-fc-foot-btn", text: "⇄ Shuffle", onclick: function () { shuffleArr(queue); flipped = false; if (reviews) sync(false); show(); } }),
-      /* MI-21: a run whose ratings are counted once (Mind's) has no Restart */
       opts.noRestart ? null : el("button", { type: "button", class: "k-fc-foot-btn", text: "↺ Restart", onclick: restart }),
       el("button", { type: "button", class: "k-fc-foot-btn", "aria-expanded": "false", text: "ⓘ Card stats", onclick: function (e) {
         e.stopPropagation();
@@ -495,13 +494,11 @@
       }
     }
 
-    /* The listener rides `document` so the keys work without hunting for
-       focus; KOS.view.listen removes it when the page ends or the next time
-       a key comes after the holder left (a tab switch replaces the panel),
-       so a touch-only session never keeps one (CARBON-SWEEP2-3). */
+    /* on `document`, so keys work without hunting for focus; it goes with
+       the holder (KOS.view.listen, CARBON-SWEEP2-3) */
     function bindKeys() {
       if (typeof document === "undefined" || !document.addEventListener) return;
-      if (KOS.view) KOS.view.listen(holder, document, "keydown", onKey); else document.addEventListener("keydown", onKey);
+      KOS.view.listen(holder, document, "keydown", onKey);
     }
     function onKey(e) {
       if (!holder.ownerDocument || !holder.ownerDocument.contains(holder)) {
@@ -643,7 +640,6 @@
       return list.filter(function (c) { var m = srs.peek(c.key); return !m || !m.due; });
     }
     var cards = readCards();
-    /* deckOnly: the cards are shown, not yet studied here (MI-24) */
     var mode = opts.deckOnly ? "manage" : "study";
     var newMemo = KOS.view && KOS.view.memo ? KOS.view.memo("fcNew", { on: false }, sid + ":" + ref) : { on: false };
 

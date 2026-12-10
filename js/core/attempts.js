@@ -1,15 +1,12 @@
 /* Kurenai OS — core/attempts.js · KOS.attempts
    Recorded attempts (docs/exams-rework-plan.md §8.1–8.2, decision D1).
 
-   While a paper, a set of questions or one timed question runs in the app,
-   this records what happened to each PART as events — never video, never
-   the ink itself (that stays in kurenai-os-ink): when a part was opened,
-   every stroke (its start time and length), erasures, undos, keystrokes,
-   flags, pauses and the end. From the events `figures()` derives, the same
-   way every time and with no model, the time to the first mark, writing
-   time, idle gaps, returns, minutes per mark against the paper's budget,
-   the order and the pacing line. Marks, when the attempt is marked, add
-   what was lost where.
+   While a paper, a question set or one timed question runs, this records
+   each PART's events — never video or the ink itself (kurenai-os-ink):
+   opens, strokes (start and length), erasures, undos, keys, flags, pauses
+   and the end. `figures()` derives from them, with no model: time to the
+   first mark, writing time, idle gaps, returns, minutes per mark against
+   the budget, the order and the pacing line; marks add what was lost where.
 
    Record (one row of IndexedDB `kurenai-os-attempts`, keyPath `uid`):
      {uid, kind: "paper"|"set"|"question", aid, title, board, paper, seed,
@@ -246,8 +243,7 @@
   function exportAll(cb) { list({}, cb); }
   function importAll(rows, cb) {
     rows = (Array.isArray(rows) ? rows : []).map(normalise).filter(Boolean);
-    /* AA-31: a restore REPLACES (as every store's), and a recorder the
-       backup does not hold stops here */
+    /* AA-31: a restore replaces, and drops a recorder it does not hold */
     var keepUid = {};
     rows.forEach(function (r) { keepUid[r.uid] = true; });
     Object.keys(live).forEach(function (u) { if (!keepUid[u]) delete live[u]; });
@@ -262,14 +258,12 @@
   }
 
   /* ---------- replication (decision D1) ----------
-     `kos_attempts` holds every device's recorded attempts, keyed by uid.
-     Local first (invariant 31): signed out or in a review namespace nothing
-     is sent. Pull rows newer than this device's cursor (two minutes of
-     overlap, invariant 36d): a newer copy replaces the stored one (never one
-     still being recorded on this page), a tombstone deletes it. Then push
-     every attempt changed since this device last sent it, and every local
-     deletion as a tombstone (`attempts.del` in the media kv) — a deletion
-     pulled in is applied and never sent back (invariant 32). */
+     `kos_attempts`: every device's attempts by uid, local first (31; signed
+     out or in a review namespace nothing is sent). Pull rows past the
+     cursor (2 min overlap, 36d): a newer copy replaces ours (never one being
+     recorded here), a tombstone deletes. Push what changed since last sent,
+     and local deletions as tombstones (`attempts.del`, media kv); a pulled
+     deletion is never sent back (32). */
   var cloudApi = null, syncing = false, syncTimer = null, syncEvery = null;
   var PAGE = 200, CHUNK = 50;
   function realCloud() {

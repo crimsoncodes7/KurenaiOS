@@ -2,11 +2,9 @@
    The runner and the checker for Code (roadmap 5.3, docs/code-plan.md §7).
 
    RUN. Learner code goes to the in-app runner (js/labs/cs-interp.js) in a
-   Worker: no network, no DOM, no app data (the sandbox invariant). The
-   page keeps a watchdog: a run that has not answered in 4 seconds has its
-   worker terminated and reads "Did not finish". Browsers refuse workers
-   on file://, so there — and in the jsdom suites — the same interpreter
-   runs in the page, loaded on first use.
+   Worker: no network, no DOM, no app data (the sandbox invariant). A run
+   not answered in 4 s has its worker terminated ("Did not finish"). On
+   file:// (and in jsdom) the interpreter runs in the page, loaded on use.
 
    CHECK. A task is checked by running it, never by matching its text:
      program  each case feeds stdin and compares the output, line by line,
@@ -17,17 +15,15 @@
    card or task adds (no temporary variable, use a foreach …) are checked
    only once the output is right, so the learner hears one thing at a time.
 
-   THE FULL RUNTIME (units 7+, decision A). A request whose lesson runs in
-   the "sandbox" (KOS.code.runnerFor) goes to .NET WebAssembly instead:
-   Roslyn and the real runtime in a module worker (js/labs/cs-wasm-worker.js)
-   that removes the network before any learner code runs. It is an optional
-   download (frame 26g), offered once and kept per device
-   (state.ui.code.runtime); the service worker keeps the files in their own
-   cache, kos-csharp-<id>, across deploys. The same protocol and the same
-   result shape; compiler warnings (nullable, from unit 7) ride along as
-   res.warnings. The program stops itself past its step or time budget; the
-   page's watchdog is the backstop, and after it fires the next run boots a
-   fresh runtime.
+   THE FULL RUNTIME (units 7+, decision A). A lesson in the "sandbox"
+   (KOS.code.runnerFor) runs on .NET WebAssembly: Roslyn and the runtime in
+   a module worker (js/labs/cs-wasm-worker.js) that removes the network
+   before learner code runs. An optional download (frame 26g), kept per
+   device (state.ui.code.runtime); the service worker caches its files in
+   kos-csharp-<id> across deploys. Same protocol and result shape, plus
+   res.warnings (nullable, unit 7+). The program stops itself past its
+   budget; the watchdog is the backstop, a hang means a fresh runtime next
+   run, and a runner still LOADING is never killed (CO-39).
 
    Pure apart from the workers: no store, no rewards. KOS.code decides what
    a pass is worth.                                                         */
@@ -173,8 +169,7 @@
         if (!p) return;
         delete rtPending[id];
         var booting = rtState !== "ready";
-        /* CO-39: a runtime still loading keeps loading (killing it restarted
-           the download); only one that answered failed is replaced */
+        /* CO-39: one still loading keeps loading */
         if (booting) emitStatus("wasm"); else { rtKill(); rtEmit(); }
         res(booting ? bootTimeoutErr("wasm", ms) : { ok: false, stdout: "", steps: 0, ms: ms,
           error: { code: "TIMEOUT", kind: "timeout", msg: "Stopped after " + (ms / 1000) + " seconds.", line: 0 } });
@@ -189,8 +184,9 @@
   function rtAssist(req) {
     var st = runtime().state;
     if (!ui().runtime || !(st === "ready" || st === "idle" || st === "downloading")) return Promise.resolve(null);
-    /* CO-40: "idle" is only the wish; start it only when its files are here */
-    return (st === "idle" ? rtHere() : Promise.resolve(true)).then(function (here) {
+    /* CO-40: "idle" is only the wish; start only with its files here (runtimeHere, codehelp.js) */
+    var H = KOS.codeRun.runtimeHere;
+    return (st !== "idle" ? Promise.resolve(true) : H ? H() : Promise.resolve(false)).then(function (here) {
       if (!here || !rtStart()) return null;
       var id = ++rtSeq, ms = rtState === "ready" ? 8000 : WASM_BOOT;
       return new Promise(function (res) {
@@ -199,15 +195,6 @@
         rtw.postMessage({ id: id, kind: "assist", req: req });
       });
     });
-  }
-  /* every file its manifest lists is in its cache */
-  function rtHere() {
-    var C = window.caches;
-    return C ? C.open("kos-csharp-" + RUNTIME_ID).then(function (c) {
-      return c.match(RUNTIME_DIR + "kurenai-runtime.json").then(function (r) { return r ? r.json() : null; }).then(function (m) {
-        return !!m && Promise.all(m.files.map(function (f) { return c.match(RUNTIME_DIR + f); })).then(function (a) { return a.every(Boolean); });
-      });
-    }).catch(function () { return false; }) : Promise.resolve(false);
   }
   function needsRuntime(st) {
     return { ok: false, stdout: "", steps: 0, ms: 0, error: { code: st === "file" ? "RUNTIME_FILE" : "RUNTIME", kind: "runtime", line: 0,
@@ -238,9 +225,8 @@
 
   /* ---------------- SQL (Spike S; T1's Databases part) ----------------
      SQLite in WebAssembly in its own sealed worker (js/labs/sql-worker.js),
-     created on the first SQL run, so nothing of it is fetched before a
-     lesson asks; each run is a fresh in-memory database seeded with the
-     lesson's dataset (req.seed). The same watchdog as the interpreter. */
+     made on the first SQL run; each run is a fresh in-memory database
+     seeded with the lesson's dataset (req.seed); the same watchdog. */
   var sqlw = null, sqlPending = {}, sqlBroken = false, sqlReady = false, sqlFailed = false, sqlError = null;
   function sqlKill(errRes) {
     if (sqlw) { try { sqlw.terminate(); } catch (e) { /* gone */ } }
@@ -280,8 +266,7 @@
       var t = setTimeout(function () {
         var booting = !sqlReady;
         delete sqlPending[id];
-        /* CO-39: SQLite still loading keeps loading, so Try again finds it
-           further on; only a run that hangs, or a worker that failed, goes */
+        /* CO-39: SQLite still loading keeps loading */
         if (!booting) sqlKill();
         emitStatus("sql");
         res(booting ? bootTimeoutErr("sql", ms)
@@ -495,7 +480,6 @@
     startRuntime: rtStart,
     assist: rtAssist,
     runtimeSize: rtSize,
-    runtimeHere: rtHere,
     removeRuntime: rtRemove,
     pruneRuntimes: rtPrune,
     onRuntime: function (f) { rtListeners.push(f); return function () { rtListeners = rtListeners.filter(function (g) { return g !== f; }); }; },

@@ -2,20 +2,18 @@
    The Code primitives (design 26·kit), built once and used by every Code
    surface: lessons, the Practice tab, tasks, retrieval and settings.
 
-     editor(opts)         the code editor: a textarea under a highlighting
-                          overlay. Tab indents, Shift+Tab outdents, Enter
-                          keeps the indent, Ctrl/⌘+Enter runs, and Esc then
-                          Tab leaves (Tab is never a trap). Its status bar
-                          always shows state · position · indent · the
-                          keyboard hint. States: idle, focused, running
-                          (read-only), compile error (line + squiggle),
-                          runtime error, timeout. Live help: codehelp.js.
+     editor(opts)         a textarea under a highlighting overlay: Tab /
+                          Shift+Tab indent, Enter keeps it, Ctrl/⌘+Enter
+                          runs, Esc then Tab leaves (never a trap); the
+                          status bar shows state · position · indent · keys.
+                          States: idle, focused, running (read-only),
+                          compile error (line + squiggle), runtime error,
+                          timeout. Live help: codehelp.js.
      highlight(src)       the IDE colours (frame 19a) as k-t spans
      results(check, opts) the results list: a real <ul>; waiting, running
                           (placeholder rows), results, or the error card
-     errorCard(err)       compile · runtime exception · did not finish:
-                          the raw message, one plain sentence, "Usually
-                          because…"
+     errorCard(err)       compile · exception · did not finish: the raw
+                          message, a plain sentence, "Usually because…"
      hintLadder(o)        three rungs; a rung opens only after the one above
      evidence(level)      In-app ✓ · Self-run ◐ · CI-verified ◆
      strands(list)        the L · E · S chips
@@ -309,7 +307,7 @@
       });
     }
     off = R.onStatus(function (st) { if (st.runner === runner) apply(st); });
-    /* CARBON-SWEEP2-3: the page's end lets a button that has left go */
+    /* the page's end lets a button that left go (CARBON-SWEEP2-3) */
     if (KOS.view) KOS.view.onDispose(function () { setTimeout(function () { if (off && !btn.isConnected) { off(); off = null; } }, 0); });
     return {
       off: function () { if (off) { off(); off = null; } },

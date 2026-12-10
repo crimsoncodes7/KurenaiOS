@@ -115,10 +115,9 @@
     });
   }
 
-  /* size(id, cb) → cb(err, bytes): every record of the database, a blob by
-     its own size and the rest by its JSON length (DI-15: Storage named only
-     files and ink, and none of the app's real data). An estimate, as the
-     browser's own is; a database never created is 0. Read only. */
+  /* size(id, cb) → cb(err, bytes): every record, a blob by its own size
+     and the rest by its JSON length (DI-15); an estimate, 0 for a database
+     never created. Read only. */
   function blobBytes(v, acc) {
     if (v == null || typeof v !== "object") return v;
     if (typeof Blob !== "undefined" && v instanceof Blob) { acc.b += v.size || 0; return undefined; }
@@ -138,7 +137,7 @@
         rq.onsuccess = function () {
           var c = rq.result;
           if (!c) return;
-          /* AA-38: measured first, so the blob bytes the replacer adds are kept */
+          /* AA-38: n first, or the replacer's blob bytes are lost */
           try { var n = JSON.stringify(c.value, function (k, v) { return blobBytes(v, acc); }).length; acc.b += n; } catch (e) { /* not JSON: skipped */ }
           c.continue();
         };

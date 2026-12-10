@@ -53,11 +53,14 @@
      M · routes  a legacy {name, done: true} route reads cleared in the
                  routes progress and the +1 route action, and the
                  Assistant's vn_update_routes can unclear it
+     N · budget  boot JS at or below 5,367,780 B (main 5,367,993 B less the
+                 wave's 213 B), the lazy index current, run_smoke finds this
 
    Run: node tools/smoke215.test.js */
 "use strict";
 const fs = require("fs");
 const path = require("path");
+const { spawnSync } = require("child_process");
 const { boot } = require("./lib/app-harness");
 
 const ROOT = path.resolve(__dirname, "..");
@@ -79,7 +82,6 @@ async function fresh(opts) {
   await app.settle();
   eq(app.errors, [], "boot errors");
 }
-void fs; void ROOT;
 
 step("boot", async () => { await fresh(); });
 
@@ -543,6 +545,19 @@ step("M · a legacy {name, done: true} route reads cleared, and the Assistant ca
   const after = await p((cb) => K.mediadb.get(got.id, cb));
   eq(after.routes.map((x) => [x.name, x.status, x.cleared]), [["E", "not_started", false], ["F", "not_started", false]], "and stored so");
   eq(app.errors, [], "errors");
+});
+
+/* ---------------- N · the boot budget ---------------- */
+step("N · boot JS <= 5,367,780 B, the lazy index current, run_smoke finds smoke215", () => {
+  const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8"), held = new Set();
+  for (const m of html.matchAll(/<template data-lazy="([^"]+)">([\s\S]*?)<\/template>/g)) for (const x of m[2].matchAll(/<script src="([^"]+)"><\/script>/g)) held.add(x[1]);
+  const all = [...html.matchAll(/<script[^>]*\ssrc="([^"]+)"/g)].map((m) => m[1]).filter((x) => !/^https?:/.test(x) && x !== "js/env.local.js");
+  const bytes = all.filter((x) => !held.has(x)).reduce((n, x) => n + fs.statSync(path.join(ROOT, x)).size, 0);
+  assert(bytes <= 5367780, "boot JS must stay <= 5,367,780 B: got " + bytes);
+  const gl = spawnSync(process.execPath, [path.join(ROOT, "tools/gen_lazy_index.mjs"), "--check"], { cwd: ROOT, encoding: "utf8" });
+  assert(gl.status === 0, "gen_lazy_index --check: " + gl.stdout + gl.stderr);
+  const ls = spawnSync(process.execPath, [path.join(ROOT, "tools/run_smoke.mjs"), "--list"], { cwd: ROOT, encoding: "utf8" });
+  assert(ls.status === 0 && /smoke215/.test(ls.stdout), "run_smoke --list finds smoke215");
 });
 
 (async () => {

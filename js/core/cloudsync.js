@@ -123,7 +123,7 @@
       try { fn(status); } catch (e) { console.warn("cloudsync status listener failed", e); }
     });
   }
-  /* → the remover (CARBON-SWEEP2-3) */
+  /* → its remover */
   function onStatus(fn) {
     if (typeof fn !== "function") return function () {};
     statusListeners.push(fn); try { fn(status); } catch (e) {}
