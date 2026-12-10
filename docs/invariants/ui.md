@@ -345,8 +345,9 @@ Read this file before editing or testing anything in its domain.
     topic, a review, a lesson, a study space, the Exams hub, a vault, the
     Assistant, a lab, Files) and while a page says it holds unsaved work
     (`KOS.view.hold`) it is HELD (design turn 36): a chip in the page
-    header's action slot — beside a topic's ‹ ›, in the app's header on the
-    phone, floating at the foot only where a page has no header — says
+    header's action slot — in the app's header beside the bell on a topic
+    page (its head has no free room: 10 December 2026) and on the phone,
+    floating at the foot only where a page has no header — says
     "Updated on another device · Refresh" ("in another window" for another
     tab, "3 updates" when more came) and opens the shared menu: where it
     came from and when, one line an area with counts only (never a

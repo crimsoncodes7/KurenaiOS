@@ -53,12 +53,12 @@ step("A · the chip, its words and what changed", async () => {
   await topic("Notes");
   pull(["progress"]); await app.settle();
   assert(shown(), "a change arrived: the chip");
-  assert(chip().parentNode.classList.contains("k-topic-steps"), "beside the topic's ‹ ›, never over the notes");
+  assert(chip().closest("#topbar") && !d.querySelector("#main").contains(chip()), "in the app header beside the bell, never over the notes or the tab row (10 December 2026)");
   assert(/Updated on another device/.test(text(chip())) && /Refresh/.test(text(chip())), "its words: " + text(chip()));
-  eq(chip().getAttribute("data-state"), "arrived", "arrived");
+  eq(chip().getAttribute("data-state"), "arrived bar", "arrived, in the header's compact form (its words stay in the menu and are announced)");
   pull(["srs"]); pull(["srs"]); await app.settle();
   assert(/3 updates/.test(text(chip())), "several: " + text(chip()));
-  eq(chip().getAttribute("data-state"), "several", "several");
+  eq(chip().getAttribute("data-state"), "several bar", "several");
   chip().click(); await app.settle();
   const panel = $("[data-ui~='ui.menu-panel']");
   const lines = text(panel);
