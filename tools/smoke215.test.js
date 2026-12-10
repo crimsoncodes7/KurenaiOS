@@ -5,6 +5,9 @@
      A · JM-42   a checkpoint in progress asks before ANY way out (a rail
                  tap, history Back, the ✕), Stay keeps the answers, and a
                  finished or untouched one leaves without asking
+     B · JM-44   a lesson's inspector 'Due now' and its Reviews tab agree with
+                 the review queue: a facet buried by its sibling reviewed
+                 today reads 'tomorrow', never 'due'
 
    Run: node tools/smoke215.test.js */
 "use strict";
@@ -77,6 +80,33 @@ step("A · JM-42: a checkpoint in progress asks before a rail tap, Back and the 
   assert(dlg && /Leave the checkpoint/.test(dlg.textContent), "Back asks");
   q("[data-ui~='ui.confirm-yes']").click(); await app.settle();
   assert(!q("[data-ui~='ja.checkpoint-run']"), "Leave leaves");
+  eq(app.errors, [], "errors");
+});
+
+/* ---------------- B · JM-44 ---------------- */
+step("B · JM-44: the lesson's Due now and Reviews tab read the queue, not every facet past its date", async () => {
+  const today = K.srs.todayISO(), L = K.ja.lesson("H1");
+  const kana = L.items.filter((k) => /^k:/.test(k)).slice(0, 4);
+  const j = K.store.state.japanese = K.ja.peek();
+  /* each kana's Reading reviewed today (due later), its Writing due today */
+  kana.forEach((k) => {
+    j.facets[k + "|R"] = { s: 3, d: 5, ivl: 3, due: "2026-12-08", last: today, reps: 1, lapses: 0, firstAt: today };
+    j.facets[k + "|W"] = { s: 1, d: 5, ivl: 1, due: today, last: "2026-12-04", reps: 1, lapses: 0, firstAt: "2026-12-04" };
+  });
+  K.store.save();
+  const queued = K.ja.due().filter((k) => L.items.indexOf(K.jaSrs.split(k).item) >= 0).length;
+  eq(queued, 0, "the queue holds the buried Writing facets back today");
+  K.show("ref", { subject: "ja", ref: "H1" }); await app.settle();
+  const np = q("[aria-label='Next practice']");
+  assert(np, "the inspector's Next practice");
+  const dd = qa("dd", np).map((d) => d.textContent);
+  eq(dd[1], "—", "Due now matches the queue (was " + kana.length + ")");
+  const tab = qa("[role='tab']").find((t) => /^Reviews/.test(t.textContent));
+  tab.click(); await app.settle();
+  const rows = qa("[aria-label=\"This lesson's reviews\"] [role='row']").slice(1).map((r) => qa("[role='cell']", r).map((c) => c.textContent));
+  assert(rows.length >= kana.length * 2, "the lesson's facets listed: " + rows.length);
+  eq(rows.filter((r) => r[2] === "due").length, 0, "nothing reads 'due' that Reviews will not ask");
+  eq(rows.filter((r) => r[2] === "tomorrow").length, kana.length, "the buried Writing facets wait a day");
   eq(app.errors, [], "errors");
 });
 
