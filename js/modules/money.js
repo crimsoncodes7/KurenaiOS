@@ -191,25 +191,30 @@
     M.summary(key, function (err, s) {
       if (err || !s) { failed(page); return; }
       var ins = M.insights(s, now);
-      var empty = !s.count && !M.rules().length && !M.pots().length;
-      if (empty) { page.appendChild(firstVisit()); return; }
-      page.appendChild(hero(s, ins, now));
-      if (ins.late.length) page.appendChild(lateCard(ins.late[0]));
-      var nudge = s.count ? budgetNudge() : null;
-      if (nudge) page.appendChild(nudge);
-      var grid = el("div", { class: "k-mn-cols", "data-ui": "money.overview" });
-      var mainStack = el("div", { class: "k-mn-stack" }, [categoriesCard(s, ins)]);
-      grid.appendChild(mainStack);
-      var side = el("div", { class: "k-mn-side" });
-      side.appendChild(nextCard(now));
-      var sc = subsCard();
-      if (sc) side.appendChild(sc);
-      side.appendChild(el("div", { class: "k-mn-slot", "data-ui": "money.pots-slot" }));
-      grid.appendChild(side);
-      page.appendChild(grid);
-      potsSummary(side.lastChild);
-      /* 39e: Balance, Runway, By merchant and By week, each with its evidence */
-      if (KOS.moneyImp) KOS.moneyImp.overviewCards(mainStack, side, s, now);
+      if (s.count || M.rules().length || M.pots().length) { draw(null); return; }
+      /* MG-91: first run is an account with no entry at all, not a month without one */
+      M.list({ limit: 1 }, function (e2, rows) {
+        if (!e2 && rows && rows.length) draw(rows[0]); else page.appendChild(firstVisit());
+      });
+      function draw(last) {
+        page.appendChild(hero(s, ins, now, last));
+        if (ins.late.length) page.appendChild(lateCard(ins.late[0]));
+        var nudge = s.count ? budgetNudge() : null;
+        if (nudge) page.appendChild(nudge);
+        var grid = el("div", { class: "k-mn-cols", "data-ui": "money.overview" });
+        var mainStack = el("div", { class: "k-mn-stack" }, [categoriesCard(s, ins)]);
+        grid.appendChild(mainStack);
+        var side = el("div", { class: "k-mn-side" });
+        side.appendChild(nextCard(now));
+        var sc = subsCard();
+        if (sc) side.appendChild(sc);
+        side.appendChild(el("div", { class: "k-mn-slot", "data-ui": "money.pots-slot" }));
+        grid.appendChild(side);
+        page.appendChild(grid);
+        potsSummary(side.lastChild);
+        /* 39e: Balance, Runway, By merchant and By week, each with its evidence */
+        if (KOS.moneyImp) KOS.moneyImp.overviewCards(mainStack, side, s, now);
+      }
     });
   }
   function failed(page) {
@@ -271,9 +276,10 @@
       btn("Set a budget", "", function () { go("budgets"); }, "money.nudge-budget")])], "", "money.budget-nudge");
   }
   /* the month's hero: what is left, safe today, and how the days went */
-  function hero(s, ins, now) {
+  function hero(s, ins, now, last) {
     var key = s.key;
     var chips = el("div", { class: "k-mn-chips" });
+    if (last) chips.appendChild(chip("Nothing yet this month · last entry " + shortDate(last.date), "muted"));
     var nextPay = ins.expectedList.filter(function (o) { return o.date >= now; })[0];
     if (ins.late.length) chips.appendChild(chip("◷ Late · " + ins.late[0].name + ", " + ins.late[0].daysLate + (ins.late[0].daysLate === 1 ? " day" : " days"), "amber"));
     else if (nextPay) chips.appendChild(chip("◷ Pay due " + dayLabel(nextPay.date) + " · in " + between(now, nextPay.date) + (between(now, nextPay.date) === 1 ? " day" : " days"), "amber"));

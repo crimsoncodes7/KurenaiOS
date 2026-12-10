@@ -31,6 +31,8 @@
                 spent, never a negative (or £0) "Left to spend"
      K · MG-64  Pots › Recent moves › Transactions → lists the moves,
                 whatever range, source, category or search the list had
+     L · MG-91  an account with entries, but none this month and no rule or
+                pot, draws the Overview (with its last entry), not first run
 
    Run: node tools/smoke214.test.js */
 "use strict";
@@ -358,6 +360,21 @@ step("K · MG-64: Recent moves › Transactions → lists the moves whatever the
   await settleN(20);
   eq(q("[data-ui~='money.page']").getAttribute("data-view"), "transactions", "Transactions opens");
   eq(qa("[data-ui~='money.tx-row']").length, 2, "both moves are listed");
+  eq(app.errors, [], "errors");
+});
+
+/* ---------------- L · MG-91 ---------------- */
+step("L · MG-91: a month without entries is not an account without any", async () => {
+  const M = K.money;
+  await mwipe();
+  K.show("money"); await settleN(20);
+  assert(q("[data-ui~='money.first-step']"), "a truly empty account is first run");
+  await mcb((c) => M.addTx({ kind: "out", minor: 450, date: "2026-10-12", payee: "Greggs", cat: "food" }, c));
+  await mcb((c) => M.addTx({ kind: "in", minor: 2000, date: "2026-10-30", payee: "Gran", cat: "gifts-in" }, c));
+  K.show("money"); await settleN(20);
+  assert(!q("[data-ui~='money.first-step']"), "no set-up steps for an account with six months of entries");
+  const hero = q("[data-ui~='money.hero']");
+  assert(hero && /Nothing yet this month · last entry 30 Oct/.test(hero.textContent), "the Overview, saying when the last entry was: " + (hero && hero.textContent));
   eq(app.errors, [], "errors");
 });
 
