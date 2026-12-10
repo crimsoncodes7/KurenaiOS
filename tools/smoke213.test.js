@@ -33,6 +33,9 @@
                      after Edit › Done remounts the deck.
      J · SY-29       the chip rides under ‹ ›, absolutely placed in
                      .k-topic-steps, so its arrival never narrows the title row.
+     K · SY-30       Focus's set-up (mode, nudge, limit, subject) is kept in
+                     KOS.view.memo across a background redraw of the visit; a
+                     new visit starts from lastConfig.
 
    Run: node tools/smoke213.test.js */
 "use strict";
@@ -269,6 +272,33 @@ step("J · SY-29: the chip floats under ‹ › and never takes the title row's 
   K.rerender({ background: "hard", changed: ["progress"], source: "device" }); await app.settle();
   const c = q("[data-ui~='shell.refresh']");
   assert(c && !c.hidden && c.parentNode.classList.contains("k-topic-steps"), "the chip is in .k-topic-steps");
+});
+
+function change(node, value) { node.value = value; node.dispatchEvent(new W.Event("change", { bubbles: true })); }
+step("K · SY-30: Focus's unstarted set-up survives a background redraw", async () => {
+  await fresh();
+  K.show("focus"); await app.settle();
+  const form = () => ({
+    mode: (qa("[data-ui~='focus.mode']").find((b) => b.getAttribute("aria-pressed") === "true") || {}).textContent,
+    nudge: q("[data-ui~='focus.nudge-sel']").value, limit: q("[data-ui~='focus.limit-sel']").value,
+    subj: q("select[aria-label='Link to subject']").value
+  });
+  qa("[data-ui~='focus.mode']").find((b) => b.getAttribute("data-mode") === "stopwatch").click(); await app.settle();
+  change(q("[data-ui~='focus.nudge-sel']"), "90");
+  change(q("[data-ui~='focus.limit-sel']"), "120");
+  change(q("select[aria-label='Link to subject']"), "maths"); await app.settle();
+  const before = form();
+  eq(before, { mode: "Stopwatch", nudge: "90", limit: "120", subj: "maths" }, "the reader's choices");
+  const page = q("#main").firstElementChild;
+  K.changes.note(["sessions"], { source: "device" }); await app.settle();
+  assert(q("#main").firstElementChild !== page, "the page did redraw");
+  eq(form(), before, "a background redraw keeps them");
+  K.changes.note(["sessions"], { source: "tab" }); await app.settle();
+  eq(form(), before, "and again, from another tab");
+  /* a new visit starts from the last session's settings again */
+  K.show("home"); await app.settle(); K.show("focus"); await app.settle();
+  assert(form().mode !== "Stopwatch" || K.store.state.focus.lastConfig.mode === "stopwatch", "a new visit is drawn from lastConfig");
+  eq(app.errors, [], "no errors");
 });
 
 let ran = 0;

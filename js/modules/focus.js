@@ -2263,7 +2263,9 @@
 
     if (S) { livePage(main); return; }
 
-    var cfg = Object.assign({}, F().lastConfig);
+    /* SY-30: the reader's unstarted set-up survives a redraw of this visit */
+    var held = KOS.view.memo("focus.setup", null);
+    var cfg = Object.assign({}, held || F().lastConfig);
     /* THE FOCUS PAGE OWNS A SESSION'S SET-UP (14 November 2026). Every
        other surface — Home, the Daily Review, a routine's step, a topic, an
        assignment, the Calendar — opens this page with what to link
@@ -2272,7 +2274,7 @@
        link given replaces the last session's whole link (a topic from
        another subject never rides along); `mins` is a block's own length. */
     var pre = arg && typeof arg === "object" ? arg : null;
-    if (pre && (pre.subject || (pre.refs && pre.refs.length) || pre.assignmentId != null)) {
+    if (!held && pre && (pre.subject || (pre.refs && pre.refs.length) || pre.assignmentId != null)) {
       var preRefs = Array.isArray(pre.refs) ? pre.refs.filter(Boolean) : [];
       if (!preRefs.length && pre.subject && pre.ref) preRefs = [pre.subject + ":" + pre.ref];
       var preSubj = pre.subject || (preRefs.length && KOS.spec && KOS.spec.subjectsOf ? KOS.spec.subjectsOf(preRefs)[0] : null) || null;
@@ -2284,7 +2286,7 @@
       cfg.assignmentId = pre.assignmentId != null ? pre.assignmentId : null;
       cfg.immersion = preSubj === "ja" && IMMERSION_KINDS.indexOf(pre.immersion) !== -1 ? pre.immersion : null;
     }
-    if (pre && pre.mins > 0) { cfg.mode = "custom"; cfg.workMin = Math.max(1, Math.min(240, Math.round(pre.mins))); cfg.breakMin = 0; }
+    if (!held && pre && pre.mins > 0) { cfg.mode = "custom"; cfg.workMin = Math.max(1, Math.min(240, Math.round(pre.mins))); cfg.breakMin = 0; }
     var mode = MODES.indexOf(cfg.mode) !== -1 ? cfg.mode : "pomodoro";
     var BLK = KOS.governor.FOCUS_BLOCK;
     var work = el("input", { type: "number", min: 1, max: 240, class: "k-input", "data-ui": "ui.number-input", "aria-label": "Work minutes" });
@@ -2479,7 +2481,7 @@
     fillAssignments();
     /* deep link from an assignment's "Focus on this" — preselect its subject
        and the assignment itself so the session is linked before it starts */
-    if (pre && pre.assignmentId != null && KOS.assignments) {
+    if (!held && pre && pre.assignmentId != null && KOS.assignments) {
       var linked = KOS.assignments.get(pre.assignmentId);
       if (linked) {
         if (linked.subject) { subjSel.value = linked.subject; topicPick.refresh(); }
@@ -2732,6 +2734,12 @@
     sync();
     work.addEventListener("input", sync);
     brk.addEventListener("input", sync);
+    KOS.view.onDispose(function (o) {
+      if (o.leaving || S) return;
+      KOS.view.setMemo("focus.setup", { mode: mode, workMin: parseInt(work.value, 10) || 25, breakMin: parseInt(brk.value, 10) || 0,
+        until: untilText(), nudgeMin: +nudgeSel.value, limitMin: +limitSel.value, subject: subjSel.value || null, refs: topicPick.value(),
+        assignmentId: KOS.store.idOf(asgSel.value), immersion: immSel.value || null });
+    });
   };
 
   /* ---------------- the mini-player's place (roadmap 1.6, frame 16d) -----
