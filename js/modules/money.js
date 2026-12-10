@@ -1578,7 +1578,8 @@
       var movesHost = el("div");
       page.appendChild(el("div", { class: "k-mn-cols" }, [movesHost, moveForm(ps, bal)]));
       M.list({ kind: "transfer", limit: 8 }, function (e, rows) {
-        movesHost.appendChild(card([head("Recent moves", "transfers, never spend", ["Transactions →", function () { visit.tx.kind = "transfer"; visit.tx.mode = "entries"; if (visit.tx.range && visit.tx.range.indexOf("day:") === 0) visit.tx.range = "month"; go("transactions"); }]),
+        /* MG-64: Transactions → lists every move, whatever the list showed last */
+        movesHost.appendChild(card([head("Recent moves", "transfers, never spend", ["Transactions →", function () { visit.tx = { search: "", cat: "", range: "all", tag: "", kind: "transfer", source: "", mode: "entries" }; go("transactions"); }]),
           (rows || []).length ? el("div", {}, rows.map(function (t) {
             var p = M.pot(t.pot);
             return el("div", { class: "k-card-row" }, [el("span", { class: "k-mono k-muted k-mn-small k-mn-day-label", text: shortDate(t.date) }), chip("⇄", "muted"),

@@ -29,6 +29,8 @@
                 is Over; a stay-under goal with nothing measured wears no chip
      J · MG-63  a month with spending and no income leads with what was
                 spent, never a negative (or £0) "Left to spend"
+     K · MG-64  Pots › Recent moves › Transactions → lists the moves,
+                whatever range, source, category or search the list had
 
    Run: node tools/smoke214.test.js */
 "use strict";
@@ -335,6 +337,27 @@ step("J · MG-63: no income, no 'left': the hero shows what was spent", async ()
   await mcb((c) => M.addTx({ kind: "in", minor: 5000, date: "2026-11-02", payee: "Job", cat: "job" }, c));
   K.show("money"); await settleN(20);
   assert(/£39\.50/.test(q("[data-ui~='money.left']").textContent), "£50 in, £10.50 out: £39.50 left");
+  eq(app.errors, [], "errors");
+});
+
+/* ---------------- K · MG-64 ---------------- */
+step("K · MG-64: Recent moves › Transactions → lists the moves whatever the list showed last", async () => {
+  const M = K.money;
+  await mwipe();
+  const pot = M.addPot({ name: "Emergency" });
+  K.store.save();
+  await mcb((c) => M.addTx({ kind: "transfer", minor: 2000, date: "2026-09-02", pot: pot.id, dir: "in", payee: "" }, c));
+  await mcb((c) => M.addTx({ kind: "transfer", minor: 2000, date: "2026-10-02", pot: pot.id, dir: "in", payee: "" }, c));
+  await importText("Date,Description,Amount\n03/11/2026,TESCO STORES,-12.00\n");
+  /* the list was left on this month, imported entries only, Food, a search */
+  Object.assign(K.moneyUI.parts.visit.tx, { range: "month", source: "__csv__", cat: "food", search: "tesco", kind: "" });
+  K.show("money", "pots"); await settleN(20);
+  const moves = q("[data-ui~='money.moves']");
+  assert(moves, "Recent moves");
+  qa("button", moves).find((b) => /Transactions/.test(b.textContent)).click();
+  await settleN(20);
+  eq(q("[data-ui~='money.page']").getAttribute("data-view"), "transactions", "Transactions opens");
+  eq(qa("[data-ui~='money.tx-row']").length, 2, "both moves are listed");
   eq(app.errors, [], "errors");
 });
 
