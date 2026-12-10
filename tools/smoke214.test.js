@@ -39,12 +39,20 @@
                 just imported to the rule's first occurrence (never queued
                 as unconfirmed, never a second entry) and leaves Recurring's
                 own editor closed
+     O · budget  boot JS stays at or below 5,367,780 B, the lazy index is
+                current and run_smoke finds this suite
+
+   Not covered: GO-34 (Mind's Daily 15 days need a synced record kept by
+   Mind itself, outside this branch).
 
    Run: node tools/smoke214.test.js */
 "use strict";
 const fs = require("fs");
 const path = require("path");
+const { spawnSync } = require("child_process");
 const { boot } = require("./lib/app-harness");
+const ROOT = path.resolve(__dirname, "..");
+const BOOT_CAP = 5367780;
 
 const steps = [];
 function step(name, fn) { steps.push([name, fn]); }
@@ -435,6 +443,23 @@ step("N · CARBON-2-2: a rule made from an imported payment is paid by it", asyn
   const queue = q("[data-ui~='money.unconfirmed']");
   assert(!queue || !qa("[data-ui='money.occ-row']", queue).some((r) => /Vodafone/i.test(r.textContent) && /25 Oct/.test(r.textContent)), "25 Oct is not waiting to be confirmed");
   eq(app.errors, [], "errors");
+});
+
+/* ---------------- O · budget ---------------- */
+step("O · boot JS <= 5,367,780 B, the lazy index current, run_smoke finds smoke214", () => {
+  const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
+  const held = new Set();
+  for (const m of html.matchAll(/<template data-lazy="([^"]+)">([\s\S]*?)<\/template>/g)) {
+    for (const s of m[2].matchAll(/<script src="([^"]+)"><\/script>/g)) held.add(s[1]);
+  }
+  const all = [...html.matchAll(/<script[^>]*\ssrc="([^"]+)"/g)].map((m) => m[1]).filter((s) => !/^https?:/.test(s) && s !== "js/env.local.js");
+  const bootBytes = all.filter((s) => !held.has(s)).reduce((n, s) => n + fs.statSync(path.join(ROOT, s)).size, 0);
+  assert(bootBytes <= BOOT_CAP, "boot JS must stay <= " + BOOT_CAP + " B: got " + bootBytes);
+  assert(held.has("js/modules/money.js") && held.has("js/modules/moneyimp.js"), "Money's pages stay lazy");
+  const gl = spawnSync(process.execPath, [path.join(ROOT, "tools/gen_lazy_index.mjs"), "--check"], { cwd: ROOT, encoding: "utf8" });
+  assert(gl.status === 0, "gen_lazy_index --check failed: " + gl.stdout + gl.stderr);
+  const ls = spawnSync(process.execPath, [path.join(ROOT, "tools/run_smoke.mjs"), "--list"], { cwd: ROOT, encoding: "utf8" });
+  assert(ls.status === 0 && /smoke214/.test(ls.stdout), "run_smoke --list must discover smoke214");
 });
 
 (async () => {
