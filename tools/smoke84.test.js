@@ -168,7 +168,9 @@ step("D · budgets, a one-month rollover, over budget, and honest insights", asy
   eq(s.byCat.food.over, false, "food within budget");
   const early = M.insights(Object.assign({}, s, { days: 6 }), "2026-10-19");
   eq([early.projection, early.safeToday], [null, null], "six days of entries make no claim");
-  const late = M.insights(Object.assign({}, s, { days: 7 }), "2026-10-19");
+  /* MG-63: what is left (and safe today) needs income to be left of */
+  const late = M.insights(Object.assign({}, s, { days: 7, income: 50000 }), "2026-10-19");
+  eq(M.insights(Object.assign({}, s, { days: 7, income: 0 }), "2026-10-19").safeToday, null, "with nothing coming in, nothing is safe to spend");
   assert(late.projection > 0 && late.safeToday != null, "seven days of entries do");
 });
 step("D · the design's worked example: left £228.03, safe today £4.73 (27b)", () => {

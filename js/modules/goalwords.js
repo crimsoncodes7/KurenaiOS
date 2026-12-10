@@ -22,8 +22,8 @@
     if (g.archived) return "archived";
     if (g._unlinked) return null;
     if (g._displayOnly) return "display";
-    /* a stay-under goal still running has no line: Under or Over */
-    if (g._direction === "under" && g._status !== "completed" && g._status !== "failed") return g._pace || "under";
+    /* a stay-under goal still running has no line: Under or Over (MG-62: nothing measured, no chip) */
+    if (g._direction === "under" && g._status !== "completed" && g._status !== "failed") return g._pace || (g._current == null ? null : "under");
     if (g._status === "completed" || g._status === "met") return "met";
     if (g._status === "failed") return "missed";
     if (g.type === "code-capstone" && !g._current) return "notyet";

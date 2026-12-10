@@ -216,8 +216,11 @@ Read this file before editing or testing anything in its domain.
    and an occurrence that lets go of a BANK's row unlinks it and keeps it
    under an id of its own (`releaseTx`): only an entry Confirm made goes
    with its mark. AN IMPORT IS ON RECORD (`state.money.imports`, synced:
-   file, format, the days it covers, how many it added, the statement's
-   fingerprint and its closing balance — one figure per import): Undo
+   file, format, the days it covers, how many it added, skipped as
+   already here (`dup`) and could not read (`bad`), the statement's
+   fingerprint and its closing balance — one figure per import; Money ›
+   Imports, `#/money/imports`, lists them, reached from Transactions'
+   Entries / Imports switch, MG-50): Undo
    removes exactly its entries and its record, re-opens the occurrences it
    paid and takes back what it gave an adopted entry. REPLACE (MG-61) is
    offered only for an import the new statement COVERS (its first and last

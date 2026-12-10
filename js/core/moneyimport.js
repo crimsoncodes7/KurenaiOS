@@ -64,14 +64,20 @@
   }
 
   /* ---------------- amounts and dates ---------------- */
-  /* "£1,234.56", "-£3.45", "+£1,234.56", "12,5", "3.45 " -> signed minor units */
+  /* "£1,234.56", "-£3.45", "+£1,234.56", "12,5", "1.234,56", "3.45 " ->
+     signed minor units; "(3.45)", "3.45-" and "3.45 DR" are out, "CR" in;
+     any other character ("=1+1") is unreadable, never guessed (MG-56) */
   function amount(v) {
     if (typeof v === "number") return isFinite(v) ? Math.round(v * 100) : null;
-    var s = String(v == null ? "" : v).replace(/[^\d.,\-−]/g, "").replace("−", "-");
-    if (/,\d{1,2}$/.test(s) && s.indexOf(".") === -1) s = s.replace(",", ".");
-    s = s.replace(/,/g, "");
-    if (!s || s === "-" || isNaN(Number(s))) return null;
-    return Math.round(Number(s) * 100);
+    var s = String(v == null ? "" : v).replace(/[\s\u00a0\ufffd£$€]|GBP|EUR|USD/gi, "").replace(/[−–]/g, "-"), neg = false, m;
+    if ((m = s.match(/^\((.*)\)$/))) { neg = true; s = m[1]; }
+    if ((m = s.match(/^(.*?)(DR|CR)$/i))) { neg = neg || /^dr$/i.test(m[2]); s = m[1]; }
+    if ((m = s.match(/^([+-]?)(.*?)(-?)$/))) { neg = neg || m[1] === "-" || m[3] === "-"; s = m[2]; }
+    if (/^\d{1,3}(\.\d{3})+,\d{1,2}$/.test(s) || /^\d+,\d{1,2}$/.test(s)) s = s.replace(/\./g, "").replace(",", ".");
+    else if (/^\d{1,3}(,\d{3})+(\.\d+)?$/.test(s)) s = s.replace(/,/g, "");
+    if (!/^(\d+(\.\d*)?|\.\d+)$/.test(s)) return null;
+    var n = Math.round(Number(s) * 100);
+    return neg ? -n : n;
   }
   /* "dmy" (the UK default) or "mdy"; ISO and an OFX stamp are always read */
   function parseDate(s, fmt) {
