@@ -15,6 +15,9 @@
                 Transactions marked), each import records and shows how many
                 rows it skipped as already here and could not read, and the
                 page has one Import button beside the empty state's
+     E · MG-54  bulk Set category offers income categories for money in,
+                gives a mixed selection both, files each row only under a
+                category of its own kind, and has Undo
 
    Run: node tools/smoke214.test.js */
 "use strict";
@@ -187,6 +190,45 @@ step("D · MG-50: the Imports page is reached from Transactions and names what w
   assert(row && /1 skipped · already here/.test(row.textContent) && /1 could not be read/.test(row.textContent), "the row says so: " + (row && row.textContent));
   qa("[role='tab']").find((t) => t.textContent.trim() === "Entries").click(); await settleN();
   eq(q("[data-ui~='money.page']").getAttribute("data-view"), "transactions", "Entries goes back");
+  eq(app.errors, [], "errors");
+});
+
+/* ---------------- E · MG-54 ---------------- */
+async function txPage() {
+  K.moneyUI.parts.visit.tx = { search: "", cat: "", range: "all", tag: "", kind: "", source: "", mode: "entries" };
+  K.show("money", "transactions"); await settleN();
+}
+function tick(payee) {
+  const row = qa("[data-ui~='money.tx-row']").find((r) => r.textContent.includes(payee));
+  assert(row, "a row for " + payee);
+  change(q("[data-ui~='money.tx-tick']", row), true);
+}
+function menuLabels(button) {
+  button.click();
+  const out = qa("[data-ui~='ui.menu-panel'] .k-menu-heading, [data-ui~='ui.menu-panel'] [role='menuitem']").map((n) => n.textContent.trim());
+  button.click();
+  return out;
+}
+step("E · MG-54: bulk Set category files a row only under a category of its own kind, with Undo", async () => {
+  const M = K.money;
+  await mwipe();
+  await mcb((c) => M.addTx({ kind: "in", minor: 3000, date: "2026-11-20", payee: "Gran", cat: "gifts-in" }, c));
+  await mcb((c) => M.addTx({ kind: "out", minor: 450, date: "2026-11-21", payee: "Greggs", cat: "food" }, c));
+  await txPage();
+  tick("Gran");
+  let labels = menuLabels(q("[data-ui~='money.bulk-cat']"));
+  assert(labels.includes("Allowance") && !labels.includes("Social"), "income alone is offered income categories: " + labels.join(" | "));
+  tick("Greggs");
+  labels = menuLabels(q("[data-ui~='money.bulk-cat']"));
+  assert(labels.includes("For spending") && labels.includes("For money in") && labels.includes("Social") && labels.includes("Allowance"), "a mixed selection is offered both: " + labels.join(" | "));
+  menuPick(q("[data-ui~='money.bulk-cat']"), "Social");
+  await settleN(20);
+  const cats = async () => (await mall()).map((t) => [t.payee, t.kind, t.cat]).sort();
+  eq(await cats(), [["Gran", "in", "gifts-in"], ["Greggs", "out", "social"]], "income is never filed under a spending category");
+  const undo = qa(".k-toast-act").find((b) => b.textContent === "Undo");
+  assert(undo, "the bulk change offers Undo");
+  undo.click(); await settleN(20);
+  eq(await cats(), [["Gran", "in", "gifts-in"], ["Greggs", "out", "food"]], "Undo puts it back");
   eq(app.errors, [], "errors");
 });
 

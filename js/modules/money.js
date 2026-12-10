@@ -723,12 +723,22 @@
       var total = ids.reduce(function (n, id) { var t = visit.ticked[id]; return n + (t.kind === "in" || t.kind === "refund" ? t.minor : -t.minor); }, 0);
       bulk.appendChild(el("span", { class: "k-mn-strong", text: ids.length + " selected" }));
       bulk.appendChild(amt(total, { size: "12-5", tone: "muted" }));
-      var catBtn = U.menu({ label: "Set category", className: "k-btn--sm", items: M.categories({ kind: "out" }).map(function (c) {
-        return { label: c.name, onSelect: function () { bulkSet({ cat: c.id }, "Moved " + ids.length + " entries to " + c.name); } };
-      }) });
+      /* MG-54: a category fits only its own kind (Out and refunds spend, In is
+         income); a mixed selection is offered both, and each row takes only
+         the kind that fits it */
+      var kinds = {};
+      ids.forEach(function (id) { var k = visit.ticked[id].kind; kinds[k === "in" ? "in" : k === "transfer" ? "transfer" : "out"] = true; });
+      var catItems = [];
+      ["out", "in"].filter(function (k) { return kinds[k]; }).forEach(function (k, i, ks) {
+        if (ks.length > 1) catItems.push({ heading: k === "in" ? "For money in" : "For spending" });
+        M.categories({ kind: k }).forEach(function (c) {
+          catItems.push({ label: c.name, onSelect: function () { bulkSet({ cat: c.id, kind: k }, c.name); } });
+        });
+      });
+      var catBtn = U.menu({ label: "Set category", className: "k-btn--sm", items: catItems });
       catBtn.setAttribute("data-ui", catBtn.getAttribute("data-ui") + " money.bulk-cat");
       bulk.appendChild(catBtn);
-      bulk.appendChild(btn("Add tag", "k-btn--sm", function () { tagDialog(function (tg) { bulkSet({ addTag: tg }, "Tagged " + ids.length + " entries #" + tg); }); }, "money.bulk-tag"));
+      bulk.appendChild(btn("Add tag", "k-btn--sm", function () { tagDialog(function (tg) { bulkSet({ addTag: tg }); }); }, "money.bulk-tag"));
       bulk.appendChild(btn("Export", "k-btn--sm", function () { exportRows(ids.map(function (id) { return visit.ticked[id]; })); }, "money.bulk-export"));
       bulk.appendChild(el("span", { class: "k-mn-spacer" }));
       bulk.appendChild(btn("Delete " + ids.length + "…", "k-btn--sm k-btn--danger", function () {
@@ -742,14 +752,31 @@
         });
       }, "money.bulk-delete", { "data-intent": "danger" }));
       bulk.appendChild(btn("Clear", "k-btn--sm k-btn--quiet", function () { visit.ticked = {}; redraw(); }, "money.bulk-clear"));
-      function bulkSet(patch, said2) {
-        var mine = ids.filter(function (id) { return visit.ticked[id].src !== "wishlist" && visit.ticked[id].kind !== "transfer"; });
+      function bulkSet(patch, name) {
+        var fits = function (t) { return !patch.kind || (patch.kind === "in" ? t.kind === "in" : t.kind === "out" || t.kind === "refund"); };
+        var mine = ids.filter(function (id) { return visit.ticked[id].src !== "wishlist" && visit.ticked[id].kind !== "transfer" && fits(visit.ticked[id]); });
+        var was = [], left = ids.length - mine.length;
         (function next(i) {
-          if (i >= mine.length) { visit.ticked = {}; announce(said2); redraw(); return; }
+          if (i >= mine.length) {
+            visit.ticked = {};
+            var n = was.length, msg = patch.cat ? "Moved " + n + (n === 1 ? " entry" : " entries") + " to " + name : "Tagged " + n + (n === 1 ? " entry" : " entries") + " #" + patch.addTag;
+            if (left) msg += " · " + left + " left as " + (left === 1 ? "it was" : "they were");
+            U.toast(msg, false, n ? { label: "Undo", run: function () {
+              (function back(j) {
+                if (j >= was.length) { announce("Undone"); redraw(); return; }
+                M.updateTx(was[j].syncId, { cat: was[j].cat, splits: was[j].splits || null, tags: was[j].tags }, function () { back(j + 1); });
+              })(0);
+            } } : null);
+            redraw();
+            return;
+          }
           var t = visit.ticked[mine[i]], p2 = {};
           if (patch.cat) { p2.cat = patch.cat; p2.splits = null; }
           if (patch.addTag) p2.tags = t.tags.concat([patch.addTag]);
-          M.updateTx(t.syncId, p2, function () { next(i + 1); });
+          M.updateTx(t.syncId, p2, function (e, nt) {
+            if (!e && nt) was.push({ syncId: t.syncId, cat: t.cat, splits: t.splits, tags: t.tags });
+            next(i + 1);
+          });
         })(0);
       }
     }
