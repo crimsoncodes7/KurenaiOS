@@ -53,7 +53,10 @@
      M · routes  a legacy {name, done: true} route reads cleared in the
                  routes progress and the +1 route action, and the
                  Assistant's vn_update_routes can unclear it
-     N · budget  boot JS at or below 5,367,780 B (main 5,367,993 B less the
+     M2 · after the merge: vnProgress reads a legacy done route; the exam
+                 room's timers and wake lock end with the page
+                 (CARBON-SWEEP2-3); Files' Share passes {share: true} (EX-61)
+     N · budget  boot JS at or below 5,370,002 B (smoke205), once (main 5,367,993 B less the
                  wave's 213 B), the lazy index current, run_smoke finds this
 
    Run: node tools/smoke215.test.js */
@@ -547,13 +550,39 @@ step("M · a legacy {name, done: true} route reads cleared, and the Assistant ca
   eq(app.errors, [], "errors");
 });
 
+/* ---------------- M2 · after the merge (kos-qol-12) ---------------- */
+step("M2 · vnProgress reads a legacy done route; the exam room ends its timers and wake lock with the page; Files' Share asks for the share sheet", async () => {
+  eq(K.mediadb.vnProgress({ module: "vn", progressMode: "routes", routes: [{ name: "E", done: true }, { name: "F", done: false }] }).current, 1, "a legacy {done: true} route counts as cleared");
+  /* the exam room: two intervals and a wake lock, all gone when the page is left */
+  /* the harness's clock may hand back no id, so the step hands out its own */
+  const live = new Set(), realSet = W.setInterval.bind(W), realClear = W.clearInterval.bind(W), ids = new Map();
+  W.setInterval = (fn, ms) => { const tok = {}; ids.set(tok, realSet(fn, ms)); if (ms >= 4000) live.add(tok); return tok; };
+  W.clearInterval = (tok) => { live.delete(tok); realClear(ids.has(tok) ? ids.get(tok) : tok); };
+  let released = 0;
+  Object.defineProperty(W.navigator, "wakeLock", { configurable: true, value: { request: () => Promise.resolve({ release: () => { released++; return Promise.resolve(); } }) } });
+  try {
+    const id = K.exams.add({ title: "Room test", subject: "compsci", kind: "exam", date: "2026-12-05", time: "13:00", refs: [] }).id;
+    await K.lazy.need(["page-exams"]).catch(() => {});
+    K.show("exams", { id: id, tab: "room" }); for (let i = 0; i < 4; i++) await app.settle();
+    assert(q("[data-ui~='exams.room']"), "the exam room drew");
+    assert(live.size >= 2, "the room's two timers run: " + live.size);
+    K.show("home"); for (let i = 0; i < 4; i++) await app.settle();
+    eq(live.size, 0, "both timers end with the page");
+    eq(released, 1, "the wake lock is let go");
+  } finally { W.setInterval = realSet; W.clearInterval = realClear; delete W.navigator.wakeLock; }
+  /* EX-61 follow-up: Share on a written-on file asks inkExport for the share sheet */
+  const src = fs.readFileSync(path.join(ROOT, "js/modules/files.js"), "utf8");
+  assert(/function share\(r\)[\s\S]{0,400}KOS\.inkExport\.deliver\(x\.blob, x\.name, \{ share: true \}\)/.test(src), "share(r) passes { share: true }");
+  eq(app.errors, [], "errors");
+});
+
 /* ---------------- N · the boot budget ---------------- */
-step("N · boot JS <= 5,367,780 B, the lazy index current, run_smoke finds smoke215", () => {
+step("N · boot JS <= 5,370,002 B, the lazy index current, run_smoke finds smoke215", () => {
   const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8"), held = new Set();
   for (const m of html.matchAll(/<template data-lazy="([^"]+)">([\s\S]*?)<\/template>/g)) for (const x of m[2].matchAll(/<script src="([^"]+)"><\/script>/g)) held.add(x[1]);
   const all = [...html.matchAll(/<script[^>]*\ssrc="([^"]+)"/g)].map((m) => m[1]).filter((x) => !/^https?:/.test(x) && x !== "js/env.local.js");
   const bytes = all.filter((x) => !held.has(x)).reduce((n, x) => n + fs.statSync(path.join(ROOT, x)).size, 0);
-  assert(bytes <= 5367780, "boot JS must stay <= 5,367,780 B: got " + bytes);
+  assert(bytes <= 5370002, "boot JS must stay <= 5,370,002 B (smoke205): got " + bytes);
   const gl = spawnSync(process.execPath, [path.join(ROOT, "tools/gen_lazy_index.mjs"), "--check"], { cwd: ROOT, encoding: "utf8" });
   assert(gl.status === 0, "gen_lazy_index --check: " + gl.stdout + gl.stderr);
   const ls = spawnSync(process.execPath, [path.join(ROOT, "tools/run_smoke.mjs"), "--list"], { cwd: ROOT, encoding: "utf8" });

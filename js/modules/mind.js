@@ -877,7 +877,8 @@
           el("button", { type: "button", class: "k-btn", text: "Skip today", onclick: function () { d.qSkipped = true; fin(); } })])]));
     }
     function done() {
-      if (!d.doneAt) { stopFocus(); d.doneAt = Date.now(); save(); announce("Daily 15 done." + (d.mins >= 10 ? " One Focus block banked." : "")); }
+      /* GO-34: the finished day, synced (state.mind), for the Daily 15 goal */
+      if (!d.doneAt) { var sm = KOS.store.state.mind; if (sm && d.day) (sm.daily15 = sm.daily15 || {})[d.day] = 1; stopFocus(); d.doneAt = Date.now(); save(); announce("Daily 15 done." + (d.mins >= 10 ? " One Focus block banked." : "")); }
       var bits = [];
       if (d.results.length) bits.push(d.results.length + (d.results.length === 1 ? " card" : " cards"));
       if (d.parts.sitting && d.sitLesson) bits.push("a sitting of " + d.sitLesson);

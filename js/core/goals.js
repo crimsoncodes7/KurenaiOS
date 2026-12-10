@@ -1,11 +1,9 @@
 /* Kurenai OS — core/goals.js
-   Goals (roadmap 5.4, phase 3): one engine for goals about every part of
-   the app, not only the Collection.
+   Goals (roadmap 5.4): one engine for goals about every part of the app.
 
    A goal TYPE is registered by the domain that owns its data
    (`KOS.goals.register(def)`), and its `measure` READS that single source
-   (invariant 26d) — the session ledger, the topic bands, Money, Code's
-   evidence, the media vault. Progress is never stored as a second record:
+   (invariant 26d). Progress is never stored as a second record:
    `lastCurrent`/`progress` are a cache for search and the Assistant, and
    every surface asks `compute()`.
 
@@ -28,8 +26,8 @@
    A REPEATING goal ("10 hours a week") is one record with `repeat`
    "week" | "month". The current period is measured live; each period that
    has ENDED is judged once and saved as its outcome
-   (`outcomes["2026-10-12"] = {met, value, target, at}`), so a run of weeks
-   met is read from them. Only the outcomes are stored.
+   (`outcomes["2026-10-12"] = {met, value, target, at}`); only those are
+   stored.
 
    GOVERNOR BOUNDARY (invariant 5b): a goal completing records ONE
    idempotent `completionLedger[id]` receipt, `payout: "activity-only"`,
@@ -1008,6 +1006,9 @@
       var days = {};
       ledger(ctx, function (e) { return e.type === "focus" && e.subject === "mind" && e.metrics && e.metrics.objective === "Mind · Daily 15"; })
         .forEach(function (e) { days[e.date] = 1; });
+      /* GO-34: synced finished days; Focus entries cover older ones */
+      var dd = (store.state.mind && store.state.mind.daily15) || {};
+      Object.keys(dd).forEach(function (k) { if (k >= ctx.from && k <= ctx.to) days[k] = 1; });
       var d = store.state.ui && store.state.ui.mind && store.state.ui.mind.daily;
       if (d && d.doneAt && d.day && d.day >= ctx.from && d.day <= ctx.to) days[d.day] = 1;
       cb({ current: Object.keys(days).length, unit: "days" });

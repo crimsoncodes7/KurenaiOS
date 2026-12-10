@@ -151,6 +151,16 @@
       if (m != null && m <= 0) ring.setAttribute("data-done", "");
       [15, 5].forEach(function (n) { if (m === n && !said[n]) { said[n] = true; u.announce(n + " minutes."); } });
     }, 60000);
-    if (navigator.wakeLock && navigator.wakeLock.request) navigator.wakeLock.request("screen").then(function (l) { lock = l; }, function () { /* not allowed here */ });
+    /* CARBON-SWEEP2-3: the timers and the wake lock end with the page
+       (invariant 166), not a minute later; a lock granted after that is
+       let go at once */
+    var stopped = false;
+    function stop() {
+      stopped = true; clearInterval(breath); clearInterval(tick);
+      if (lock && lock.release) { try { lock.release(); } catch (e) { /* gone */ } }
+      lock = null;
+    }
+    if (KOS.view && KOS.view.onDispose) KOS.view.onDispose(stop);
+    if (navigator.wakeLock && navigator.wakeLock.request) navigator.wakeLock.request("screen").then(function (l) { lock = l; if (stopped) stop(); }, function () { /* not allowed here */ });
   };
 })();

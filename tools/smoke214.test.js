@@ -39,7 +39,9 @@
                 just imported to the rule's first occurrence (never queued
                 as unconfirmed, never a second entry) and leaves Recurring's
                 own editor closed
-     O · budget  boot JS stays at or below 5,367,780 B, the lazy index is
+     M2 · GO-34  a Daily 15 day counts once finished, from Mind's synced
+                 state.mind.daily15, not only this device's run
+     O · budget  boot JS stays at or below 5,370,002 B (smoke205), the lazy index is
                 current and run_smoke finds this suite
 
    Not covered: GO-34 (Mind's Daily 15 days need a synced record kept by
@@ -52,7 +54,7 @@ const path = require("path");
 const { spawnSync } = require("child_process");
 const { boot } = require("./lib/app-harness");
 const ROOT = path.resolve(__dirname, "..");
-const BOOT_CAP = 5367780;
+const BOOT_CAP = 5370002;
 
 const steps = [];
 function step(name, fn) { steps.push([name, fn]); }
@@ -408,6 +410,22 @@ step("M · GO-35: a money goal's notice uses Money's format, and hides the amoun
 
 /* ---------------- N · CARBON-2-2 ---------------- */
 async function until(fn, n) { for (let i = 0; i < (n || 60) && !fn(); i++) await app.settle(); return fn(); }
+/* ---------------- M2 · GO-34 ---------------- */
+step("M2 · GO-34: a Daily 15 day counts once it is finished, on every device, whatever Focus was doing", async () => {
+  /* the finding's case: Thursday's Daily 15 done with no Focus entry of its own, then Friday's */
+  K.store.state.mind = Object.assign(K.store.state.mind || {}, { daily15: { "2026-11-26": 1 } });
+  K.store.state.ui.mind = Object.assign(K.store.state.ui.mind || {}, { daily: { day: "2026-11-27", doneAt: Date.now() } });
+  const gl = K.goals.add({ type: "mind-daily15", title: "Daily 15 x5", target: 5, repeat: "week" }); gl.startDate = "2026-11-23";
+  K.store.save();
+  const g = (await gcompute()).find((x) => x.type === "mind-daily15");
+  assert(g, "the goal");
+  eq(g._current, 2, "Thursday (synced) and Friday (this device's run) both count");
+  /* the finished day is written to the synced record where the run is marked done */
+  const src = fs.readFileSync(path.join(ROOT, "js/modules/mind.js"), "utf8");
+  assert(/if \(!d\.doneAt\) \{ var sm = KOS\.store\.state\.mind; if \(sm && d\.day\) \(sm\.daily15 = sm\.daily15 \|\| \{\}\)\[d\.day\] = 1;/.test(src), "mind.js records the finished day in state.mind.daily15");
+  eq(app.errors, [], "errors");
+});
+
 step("N · CARBON-2-2: a rule made from an imported payment is paid by it", async () => {
   const M = K.money;
   await mwipe();
@@ -446,7 +464,7 @@ step("N · CARBON-2-2: a rule made from an imported payment is paid by it", asyn
 });
 
 /* ---------------- O · budget ---------------- */
-step("O · boot JS <= 5,367,780 B, the lazy index current, run_smoke finds smoke214", () => {
+step("O · boot JS <= 5,370,002 B, the lazy index current, run_smoke finds smoke214", () => {
   const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
   const held = new Set();
   for (const m of html.matchAll(/<template data-lazy="([^"]+)">([\s\S]*?)<\/template>/g)) {
