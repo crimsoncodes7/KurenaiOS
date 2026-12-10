@@ -1764,7 +1764,8 @@
         if (entry.module !== "vn") { cb(fail("“" + entry.title + "” isn't a visual novel.")); return; }
         var prev = JSON.parse(JSON.stringify(entry.routes || []));
         var pushBefore = KOS.mediapush.snapshot(entry);
-        entry.routes = entry.routes || [];
+        /* a legacy {name, done: true} route reads cleared, and can be uncleared */
+        entry.routes = (entry.routes || []).map(KOS.mediadb.normRoute);
         var missing = [];
         (args.add || []).forEach(function (n) {
           if (!entry.routes.some(function (r) { return r.name === n; })) {

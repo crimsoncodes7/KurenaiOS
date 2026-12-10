@@ -46,6 +46,13 @@
                  kos-sidesync listeners, the Mind run's keydown and the
                  Daily 15's pagehide, and the flashcard engine's keydown on a
                  touch session where no key ever comes
+     L · AG-36   Route master counts cleared routes on every VN, whatever its
+                 progress counts by (chapters, time, percent), legacy
+                 {name, done: true} included, and 0 on a VN with no routes;
+                 the consent repair reads the same count
+     M · routes  a legacy {name, done: true} route reads cleared in the
+                 routes progress and the +1 route action, and the
+                 Assistant's vn_update_routes can unclear it
 
    Run: node tools/smoke215.test.js */
 "use strict";
@@ -482,6 +489,60 @@ step("K · CARBON-SWEEP2-3: listeners a page adds end with it", async () => {
     eq([(live.doc.keydown || 0) - kd0, (live.win.pagehide || 0) - ph0], [0, 0], "no key or pagehide listener outlives its page, though no key ever came");
     eq(lt.errors, [], "errors");
   } finally { lt.window.close(); }
+});
+
+/* ---------------- L–M · the VN routes ---------------- */
+const addVn = (row) => p((cb) => K.mediadb.add(Object.assign({ module: "vn", status: "inProgress" }, row), cb));
+async function rawPut(rec) {
+  const db = await new Promise((res, rej) => { const r = W.indexedDB.open(K.mediadb.name || "kurenai-os-media"); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+  const st = Array.from(db.objectStoreNames).find((n) => /entr/i.test(n));
+  await new Promise((res, rej) => { const t = db.transaction(st, "readwrite"); t.objectStore(st).put(rec); t.oncomplete = res; t.onerror = () => rej(t.error); });
+  db.close();
+}
+let legacyId = null;
+async function routeMaster() { return (await new Promise((res) => K.achievements.list(res))).filter((v) => v.id === "route-master")[0].value; }
+step("L · AG-36: Route master counts cleared routes on every VN, whatever its progress counts by", async () => {
+  await fresh();
+  await addVn({ title: "Chaptered", progressMode: "chapters", chapters: [{ name: "Ch 1", status: "completed" }], routes: [{ name: "A", status: "cleared" }, { name: "B" }] });
+  await addVn({ title: "Timed", progressMode: "time", playtimeHours: 30, routes: [{ name: "C", cleared: true }] });
+  await addVn({ title: "Percent", progressMode: "percent", progressPercent: 90, routes: [{ name: "D", playing: true, status: "playing" }] });
+  await addVn({ title: "No routes", progressMode: "time", playtimeHours: 80 });
+  const legacy = await addVn({ title: "Legacy", progressMode: "routes" });
+  const rec = await p((cb) => K.mediadb.get(legacy.id || legacy, cb));
+  rec.routes = [{ name: "E", done: true }, { name: "F", done: false }];
+  await rawPut(rec);
+  legacyId = rec.id;
+  eq(await routeMaster(), 3, "A, C and the legacy E; hours, percent and the playing route count nothing");
+  /* the repair reads the same count: a tier 1 (10) earned stays out of reach, nothing above it is kept */
+  K.store.state.achievements.earned["route-master"] = { tier: 1, at: Date.now(), t: { 1: Date.now() } };
+  delete (K.store.state.repairs || {})["route-master-units"];
+  const pv = await K.repairs.preview("route-master-units");
+  eq(pv.summary.routes, 3, "the repair counts as the badge does");
+  eq(app.errors, [], "errors");
+});
+step("M · a legacy {name, done: true} route reads cleared, and the Assistant can unclear it", async () => {
+  await K.lazy.need(["page-vaults"]).catch(() => {});
+  const legacyRoutes = [{ name: "E", done: true }, { name: "F", done: false }];
+  eq(K.vn.routeProgress({ routes: legacyRoutes }), { cleared: 1, total: 2, pct: 50 }, "routeProgress reads done: true");
+  const got = await p((cb) => K.mediadb.get(legacyId, cb));
+  assert(got && got.routes[0].done === true && got.routes[0].cleared === undefined, "a legacy row stays un-resaved: " + JSON.stringify(got && got.routes));
+  /* +1 route steps past the legacy cleared E to F */
+  K.vnEditor(got, null, {}); await app.settle();
+  const ed = q("[data-ui~='vn.editor']"), bump = q("[data-ui~='vault.editor-bump']", ed);
+  assert(bump && /\+1 route/.test(bump.textContent), "the banner offers +1 route: " + (bump && bump.textContent));
+  bump.click(); await app.settle();
+  qa("button", ed).find((b) => b.textContent === "Save").click(); await app.settle();
+  const bumped = await p((cb) => K.mediadb.get(legacyId, cb));
+  eq(bumped.routes.map((x) => [x.name, x.cleared]), [["E", true], ["F", true]], "+1 route cleared F, the first not cleared");
+  /* back to the legacy shape for the Assistant */
+  bumped.routes = [{ name: "E", done: true }, { name: "F", done: false }];
+  await rawPut(bumped);
+  const r = await new Promise((res) => K.ai.tools.execute("vn_update_routes", { entryId: got.id, setCleared: [{ name: "E", cleared: false }] }, (err, out) => res({ err, out })));
+  assert(!r.err, "the tool ran: " + (r.err && r.err.message));
+  eq(r.out.routes, [{ name: "E", cleared: false }, { name: "F", cleared: false }], "E is uncleared");
+  const after = await p((cb) => K.mediadb.get(got.id, cb));
+  eq(after.routes.map((x) => [x.name, x.status, x.cleared]), [["E", "not_started", false], ["F", "not_started", false]], "and stored so");
+  eq(app.errors, [], "errors");
 });
 
 (async () => {
