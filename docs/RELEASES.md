@@ -16,7 +16,7 @@ the service-worker version). Git holds the rest.
   `kos_reports` migration `20261012000001` is applied; so is `kos_money`
   (`20261019000001`, 19 October 2026), live since the Money and Goals release.
 - Latest release: sw `kos-qol-13` (10 December 2026, on main; immutable
-  IMMUTABLE_URL). A hotfix for the handwriting page on an iPad, asked for
+  https://2f33791a.kurenai-os.pages.dev). A hotfix for the handwriting page on an iPad, asked for
   the same evening (branch `fix/ink-toolbar`, smoke220): the ink toolbar is
   one row again (N2 had let it wrap to two), its ink and paper pickers
   showing their swatch and ▾ only at an iPad's page column; the gap above
