@@ -169,14 +169,17 @@ step("C · navigations serve the worker's own shell", async () => {
   server.version = "B";                               // a deploy lands
   const r2 = await A.fetch(A.nav("/#/home"));
   assert(/deploy A/.test(await r2.response.text()), "still A's shell after B is deployed (one version per page)");
-  /* a script request is stale-while-revalidate from A's cache */
+  /* a script request is cache-first from A's own cache */
   const s = await A.fetch(A.get("js/core/store.js"));
   assert(/\/\* A /.test(await s.response.text()), "A's cached script is served");
-  /* FINDING (recorded, not failed — invariant 37 says statics are SWR):
-     the background refresh writes the NEW deploy's script into A's cache,
-     so A's next page pairs A's shell with B's script until B activates. */
+  /* AP-23: nothing refreshes it behind the page, so A's cache never takes
+     deploy B's bytes and A's shell never runs B's script */
+  const hits0 = server.hits.length;
   const again = await A.fetch(A.get("js/core/store.js"));
-  if (/\/\* B /.test(await again.response.text())) console.log("  note C: SWR put deploy B's js/core/store.js into kos-static-" + A_VER + " — A's shell now loads B's script (mixed version until the update is accepted)");
+  assert(/\/\* A /.test(await again.response.text()), "A's script again, never B's (one version per page)");
+  eq(server.hits.slice(hits0).filter((h) => /store\.js/.test(h)), [], "and no background fetch of it");
+  const inA = await (await caches.open("kos-static-" + A_VER)).match(ORIGIN + "/js/core/store.js");
+  assert(inA && /\/\* A /.test(await inA.text()), "A's cache still holds A's store.js");
   /* the local dev host is network-first */
   const devCaches = makeCaches("http://localhost:8765");   // another origin, its own Cache Storage
   devCaches._fetch = serverFetch;

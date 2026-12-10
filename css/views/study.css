@@ -203,6 +203,10 @@ button.k-subj-next:hover { background: var(--s2); }
 .k-insp-sheet .k-insp { padding: 0; border: 0; }
 .k-insp-sheet .k-insp-head { display: none; }
 .k-topic-steps .k-iconbtn { inline-size: var(--topic-step); block-size: var(--topic-step); }
+/* SY-29: the held-update chip floats under ‹ ›, out of the row, so its
+   arrival never narrows the title and moves the notes under the reader */
+.k-topic-steps { position: relative; }
+.k-topic-steps > .k-held-chip { position: absolute; inset-block-start: calc(100% + var(--sp-6)); inset-inline-end: 0; z-index: var(--z-sticky); box-shadow: var(--elev-2); }
 
 .k-topic-nav { display: flex; flex-direction: column; gap: var(--sp-14); }
 .k-topic-tabrow { display: flex; align-items: flex-end; gap: var(--sp-10); min-inline-size: 0; border-block-end: var(--hairline) solid var(--line); }

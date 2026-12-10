@@ -1,35 +1,22 @@
 /* Kurenai OS — core/exams.js
    The Exams & Deadlines hub's record (roadmap 5.8, docs/exams-plan.md):
-   ONE assessment record per exam, mock, test or deadline (invariant 120).
+   ONE assessment per exam, mock, test or deadline (invariant 120). Tiers
+   (plan §5): real_exam (a board paper), mock (the Scope Builder decides),
+   topic_test, retrieval_test, deadline (no scope readiness; start-by
+   dates and milestones).
 
-   An assessment is a classified event with a scope. The tier decides how
-   much machinery it gets (plan §5):
-     real_exam       a board paper you sit (AQA 7517 P1, Edexcel 9MA0 P3, F201)
-     mock            a school mock; the Scope Builder decides what is in it
-     topic_test      an end-of-topic or unit test
-     retrieval_test  a class quiz or formula check
-     deadline        an NEA milestone or coursework hand-in: no scope
-                     readiness, but start-by dates and milestones
-
-   THE SCOPE is stored as picked and resolved on read (invariant 121):
-     scope = { include: ["sid:ref", …]   any level — a paper, a unit, a leaf
-               exclude: ["sid:ref", …]   always wins
-               pacing:  null | { upTo, frozen, seen } }
+   SCOPE is stored as picked, resolved on read (invariant 121):
+     scope = { include: ["sid:ref", …], exclude: ["sid:ref", …] (wins),
+               pacing: null | { upTo, frozen, seen } }
    leaves(a) = resolve(include) ∪ covered-in-Pacing − resolve(exclude).
-   "Covered in Pacing so far" is a RULE (every leaf the plan covers in weeks
-   ending on or before `upTo`, else the assessment's date) while the
-   assessment is ahead; once its date has passed or its result is logged
-   the rule FREEZES into `frozen` (a leaf list), so a past mock's scope
-   never moves when Pacing is edited later (decision refinement 1).
+   Covered-in-Pacing is a RULE (leaves the plan covers in weeks ending by
+   `upTo`, else the date) while ahead; once the date passes or a result is
+   logged it FREEZES into `frozen`, so a past mock's scope never moves.
 
-   Storage: state.exams (synced) behind normalise(). Assessments are a
-   keyed map by a random string id, so two devices fold per key and
-   nothing is ever re-keyed (invariant 33a's lesson, as Money's records).
-   Their checklist and milestones are id'd arrays (the merge keys nested
-   record arrays on `id`, invariant 88). This file is data and pure reads;
-   the pages are js/modules/exams.js. Zero Governor traffic (invariant
-   129): an assessment pays nothing; an attempt logs its session in
-   core/tracker.js exactly as it always has.                             */
+   state.exams (synced) behind normalise(): a keyed map by random id, so
+   devices fold per key and nothing is re-keyed (invariant 33a); nested
+   checklist and milestones are id'd (invariant 88). Data and pure reads;
+   pages are js/modules/exams.js. Zero Governor traffic (invariant 129). */
 (function () {
   "use strict";
   window.KOS = window.KOS || {};
@@ -209,9 +196,9 @@
   /* every leaf the plan covers in weeks ending on or before `upTo`, class
      or personal — read from the rows' own leaf links (invariant 82) */
   function pacingCovered(upTo, subject) {
-    if (!KOS.pacing || !KOS.pacing.entries) return [];
+    if (!KOS.pacing || !KOS.pacing.visible) return [];
     var seen = {}, out = [];
-    KOS.pacing.entries().forEach(function (e) {
+    KOS.pacing.visible().forEach(function (e) {
       if (!e || !e.wb || !e.subject || (subject && e.subject !== subject)) return;
       if (KOS.srs.addDays(e.wb, 6) > upTo) return;
       (e.refs || []).forEach(function (r) {
@@ -599,7 +586,7 @@
     if (!p) return false;
     var pr = KOS.store.peekProgress ? KOS.store.peekProgress(p.subject, p.ref) : null;
     if (pr && (pr.status === "started" || pr.status === "done")) return true;
-    return !!(KOS.pacing && KOS.pacing.entries().some(function (e) {
+    return !!(KOS.pacing && KOS.pacing.visible().some(function (e) {
       return e.done && e.subject === p.subject && (e.refs || []).indexOf(p.ref) !== -1;
     }));
   }
@@ -608,7 +595,7 @@
     var p = KOS.spec.parse(k);
     if (!p || !KOS.pacing) return null;
     var wk = null;
-    KOS.pacing.entries().forEach(function (e) {
+    KOS.pacing.visible().forEach(function (e) {
       if (e.subject !== p.subject || (e.refs || []).indexOf(p.ref) === -1 || KOS.srs.addDays(e.wb, 6) < from) return;
       if (!wk || e.wb < wk) wk = e.wb;
     });

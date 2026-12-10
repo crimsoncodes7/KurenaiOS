@@ -1,54 +1,26 @@
 /* Kurenai OS — modules/focus.js
-   Build 2b: the Focus Timer (FR-5.1, FR-5.2, FR-5.3).
+   The Focus Timer (FR-5.1–5.3): idle → running ⇄ paused → completed |
+   stopped-early, with the Pomodoro work/break cycle as a sub-state (phase).
 
-   State machine: idle → running ⇄ paused → completed | stopped-early,
-   with the Pomodoro work/break auto-cycle as a sub-state (phase).
+   Honest friction, not fake prevention: a beforeunload confirm while
+   RUNNING; an unannounced tab-switch in a WORK phase is a distraction
+   (first free, each further one nicks 2 HP); the first pause is free and
+   each extra shaves 15% off the award (governor.onSession); ending early
+   logs the session as incomplete and forfeits the award. Entries logged
+   while a session is live carry its focusId (FR-3.2).
 
-   Deterrent design (honest friction, not fake prevention):
-   - beforeunload native confirm while the clock is RUNNING (not paused)
-   - Page Visibility API: an unannounced tab-switch during a running WORK
-     phase is a distraction — first is free, each further one nicks 2 HP
-   - pause economy: first explicit pause free; each extra shaves 15% off the
-     session's XP/gold (applied in governor.onSession)
-   - ending early logs the session (marked incomplete) but forfeits the award
+   READING sessions (kind "reading", from Books) share the machine but log
+   type:"media" (module "books"): the media trickle and rest streak, never
+   the study streak, and no HP either way (no distraction nick).
 
-   Activity attribution: sessions.log tags entries created while a session is
-   live with its focusId; the final focus entry summarises them (FR-3.2).
+   Setup is a short form whose deal is quoted from KOS.governor.focusAward
+   for the length picked; Running keeps the clock dominant, with notes in
+   the persisted snapshot; the review opens AFTER the session is logged and
+   paid (invariant 4b) and loses nothing if never seen.
 
-   Build 3i — READING SESSIONS reuse this exact state machine (kind:
-   "reading", started from the Books module, optionally linked to a vault
-   entry). Same clock, same pause/resume, same reload restore — but the
-   GOVERNOR BOUNDARY flips to the Collection Matrix contract: the finished
-   session logs type:"media" (module "books"), so it feeds the media XP/gold
-   trickle, the rest streak and the reading heatmap, and NEVER the study
-   streak. HP is untouched in either direction — the distraction HP nick is
-   skipped entirely for reading (rest is allowed to be leisurely), and
-   type:"media" awards 0 HP by the 3a contract in governor.onSession.
-
-   Build 6.5 — THE SESSION, END TO END. Three surfaces around the same one
-   state machine; nothing below changes what a session IS or what it pays.
-
-     · Setup stays a short form: mode, duration, break, subject, topic,
-       optional assignment, one objective line. The deal (award and every
-       penalty) is quoted from KOS.governor.focusAward for the duration you
-       actually picked, so the numbers on screen are the numbers you get.
-     · Running keeps the clock dominant and adds only what a live session
-       needs: the context it was started for, the objective, cycle progress,
-       quick notes, a free self-marked distraction, and a live reward
-       eligibility read. All of it lives in the persisted snapshot, so a
-       reload restores the notes with the clock.
-     · Completion opens a review AFTER the session has already been logged
-       and paid. The record is never contingent on finishing the review:
-       closing it, or never seeing it, loses nothing. It reports the real
-       award (KOS.governor.lastAward), takes an objective result and one
-       line of reflection, can move a linked assignment's progress, and can
-       file the session's notes onto the topic or the assignment.
-
-   FAIRNESS (the reason for store.flush + the unloading guard): a refresh or
-   a navigation must never cost a session. On pagehide the live phase clock
-   is banked and written synchronously, the unload's own visibilitychange is
-   NOT counted as a distraction, and restore resumes paused with the time it
-   had already run intact.                                                  */
+   FAIRNESS: on pagehide the live clock is banked and flushed, the unload's
+   own visibilitychange is not a distraction, and restore resumes paused
+   (invariant 4c).                                                          */
 (function () {
   "use strict";
   var el = KOS.ui.el, store = KOS.store;
@@ -2263,7 +2235,9 @@
 
     if (S) { livePage(main); return; }
 
-    var cfg = Object.assign({}, F().lastConfig);
+    /* SY-30: the reader's unstarted set-up survives a redraw of this visit */
+    var held = KOS.view.memo("focus.setup", null);
+    var cfg = Object.assign({}, held || F().lastConfig);
     /* THE FOCUS PAGE OWNS A SESSION'S SET-UP (14 November 2026). Every
        other surface — Home, the Daily Review, a routine's step, a topic, an
        assignment, the Calendar — opens this page with what to link
@@ -2272,7 +2246,7 @@
        link given replaces the last session's whole link (a topic from
        another subject never rides along); `mins` is a block's own length. */
     var pre = arg && typeof arg === "object" ? arg : null;
-    if (pre && (pre.subject || (pre.refs && pre.refs.length) || pre.assignmentId != null)) {
+    if (!held && pre && (pre.subject || (pre.refs && pre.refs.length) || pre.assignmentId != null)) {
       var preRefs = Array.isArray(pre.refs) ? pre.refs.filter(Boolean) : [];
       if (!preRefs.length && pre.subject && pre.ref) preRefs = [pre.subject + ":" + pre.ref];
       var preSubj = pre.subject || (preRefs.length && KOS.spec && KOS.spec.subjectsOf ? KOS.spec.subjectsOf(preRefs)[0] : null) || null;
@@ -2284,7 +2258,7 @@
       cfg.assignmentId = pre.assignmentId != null ? pre.assignmentId : null;
       cfg.immersion = preSubj === "ja" && IMMERSION_KINDS.indexOf(pre.immersion) !== -1 ? pre.immersion : null;
     }
-    if (pre && pre.mins > 0) { cfg.mode = "custom"; cfg.workMin = Math.max(1, Math.min(240, Math.round(pre.mins))); cfg.breakMin = 0; }
+    if (!held && pre && pre.mins > 0) { cfg.mode = "custom"; cfg.workMin = Math.max(1, Math.min(240, Math.round(pre.mins))); cfg.breakMin = 0; }
     var mode = MODES.indexOf(cfg.mode) !== -1 ? cfg.mode : "pomodoro";
     var BLK = KOS.governor.FOCUS_BLOCK;
     var work = el("input", { type: "number", min: 1, max: 240, class: "k-input", "data-ui": "ui.number-input", "aria-label": "Work minutes" });
@@ -2479,7 +2453,7 @@
     fillAssignments();
     /* deep link from an assignment's "Focus on this" — preselect its subject
        and the assignment itself so the session is linked before it starts */
-    if (pre && pre.assignmentId != null && KOS.assignments) {
+    if (!held && pre && pre.assignmentId != null && KOS.assignments) {
       var linked = KOS.assignments.get(pre.assignmentId);
       if (linked) {
         if (linked.subject) { subjSel.value = linked.subject; topicPick.refresh(); }
@@ -2732,6 +2706,12 @@
     sync();
     work.addEventListener("input", sync);
     brk.addEventListener("input", sync);
+    KOS.view.onDispose(function (o) {
+      if (o.leaving || S) return;
+      KOS.view.setMemo("focus.setup", { mode: mode, workMin: parseInt(work.value, 10) || 25, breakMin: parseInt(brk.value, 10) || 0,
+        until: untilText(), nudgeMin: +nudgeSel.value, limitMin: +limitSel.value, subject: subjSel.value || null, refs: topicPick.value(),
+        assignmentId: KOS.store.idOf(asgSel.value), immersion: immSel.value || null });
+    });
   };
 
   /* ---------------- the mini-player's place (roadmap 1.6, frame 16d) -----

@@ -452,17 +452,20 @@
     function fits(d, m) { var w = wk(d.date); return (used[w] || 0) + m <= perWeek; }
     function place(d, it) { d.items.push(it); var w = wk(d.date); used[w] = (used[w] || 0) + (it.mins || 0); }
     var last = days.length - 1;
+    /* EX-50: the last week's own items first, the night before first of
+       all, and only what fits the week's hours, as everything else */
+    [[1, { kind: "night", glyph: "□", title: "The night before", mins: 20, go: { section: "revise", sub: "night" } }],
+      [2, { kind: "cheat", glyph: "✎", title: "Cheat sheet", mins: 30, go: { section: "revise", sub: "cheat" } }],
+      [4, { kind: "redo", glyph: "↺", title: "Redo items", mins: 30, go: { section: "today" } }]].forEach(function (x) {
+      var d = days[last - x[0]];
+      if (d && fits(d, x[1].mins)) place(d, x[1]);
+    });
     days.forEach(function (d, i) {
-      if (d.exam) return;
       var toGo = last - i;
-      if (toGo === 1) { place(d, { kind: "night", glyph: "□", title: "The night before", mins: 20, go: { section: "revise", sub: "night" } }); return; }
-      if (toGo === 2) { place(d, { kind: "cheat", glyph: "✎", title: "Cheat sheet", mins: 30, go: { section: "revise", sub: "cheat" } }); return; }
-      if (toGo === 4) { place(d, { kind: "redo", glyph: "↺", title: "Redo items", mins: 30, go: { section: "today" } }); return; }
+      if (d.exam || toGo === 1 || toGo === 2 || toGo === 4) return;
       if (a.tier !== "retrieval_test" && isPaperDay(a, d.date)) {
-        var p = boardLeft[pi] || pp.built;
-        if (boardLeft[pi]) pi++;
-        var pm = p.mins || 60;
-        if (fits(d, pm) || !d.items.length) { place(d, { kind: "paper", glyph: "▤", title: p.title, mins: pm, go: { section: "paper", sub: String(p.n) } }); return; }
+        var p = boardLeft[pi] || pp.built, pm = p.mins || 60;
+        if (fits(d, pm)) { if (boardLeft[pi]) pi++; place(d, { kind: "paper", glyph: "▤", title: p.title, mins: pm, go: { section: "paper", sub: String(p.n) } }); return; }
       }
       if (dowOf(d.date) === 0) { if (fits(d, 15)) place(d, { kind: "cards", glyph: "↻", title: "Cards in scope", mins: 15, go: { review: "scope:" + a.id } }); return; }
       if (!tops.length) return;
@@ -485,7 +488,7 @@
   }
   function sentState(a) {
     var s = (KOS.store.state.exams.planSent || {})[a.id];
-    var rows = sentRows(a);
+    var rows = sentRows(a).filter(function (e) { return !e.hidden; });
     return s || rows.length ? { at: s ? s.at : null, n: rows.length, done: rows.filter(function (e) { return e.done; }).length } : null;
   }
   /* THE ONE WRITE of the plan (invariant 126): this exam's sessions as

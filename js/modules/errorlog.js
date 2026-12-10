@@ -332,8 +332,10 @@
     var filter = { status: "open" };
     if (arg && arg.subject) filter.subject = arg.subject;
     if (arg && arg.topicRef) filter.topicRef = arg.topicRef;
-    var queue = E().all(filter);
-    var idx = 0, revealed = false, resolvedN = 0, revisitedN = 0;
+    /* SY-31: the drill's queue, place and tallies are this visit's
+       (KOS.view.memo): Refresh, the safe moment and Undo keep them */
+    var d = KOS.view.memo("errorlog.drill", function () { return { queue: E().all(filter), idx: 0, revealed: false, resolvedN: 0, revisitedN: 0 }; });
+    var queue = d.queue;
 
     main.appendChild(KOS.ui.pageHeader({
       kicker: "Study · Error Log",
@@ -349,15 +351,22 @@
     var stage = el("div", { class: "k-el-drill-wrap", "data-ui": "errorlog.drill" });
     main.appendChild(stage);
 
+    /* a drill under way is a run: a held change waits for its end (165) */
+    var heldLine = el("p", { class: "k-held-line", "data-ui": "errorlog.held", role: "status", hidden: "" });
     function paint() {
       stage.innerHTML = "";
-      if (!queue.length || idx >= queue.length) {
+      var on = queue.length && d.idx < queue.length;
+      if (on) heldLine.setAttribute("data-run-line", ""); else if (heldLine.hasAttribute("data-run-line")) {
+        heldLine.removeAttribute("data-run-line"); heldLine.hidden = true;
+        setTimeout(KOS.changes.place, 0);
+      }
+      if (!on) {
         stage.appendChild(KOS.ui.emptyState({
           mark: "省",
           title: queue.length ? "Drill complete" : "No open errors to drill",
           body: queue.length
             ? "You reviewed " + queue.length + (queue.length === 1 ? " mistake" : " mistakes")
-              + " (" + resolvedN + " resolved · " + revisitedN + " marked to revisit)."
+              + " (" + d.resolvedN + " resolved · " + d.revisitedN + " marked to revisit)."
             : "Every mistake in this filter is resolved. Nice work.",
           action: el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary",
             text: "← Back to Error Log",
@@ -365,14 +374,14 @@
         }));
         return;
       }
-      var cur = E().get(queue[idx].id) || queue[idx];
+      var cur = E().get(queue[d.idx].id) || queue[d.idx];
       var sm = subjMeta(cur.subject);
       var linked = E().hasLinkedCard(cur);
       var card = el("section", { class: "k-card k-el-drill", "data-ui": "errorlog.drill-card" });
       card.style.setProperty("--el-hue", sm.hue);
 
       var headRow = el("div", { class: "k-el-chead" }, [
-        el("span", { class: "k-kicker k-el-drill-k", text: "DRILL · " + (idx + 1) + " OF " + queue.length }),
+        el("span", { class: "k-kicker k-el-drill-k", text: "DRILL · " + (d.idx + 1) + " OF " + queue.length }),
         el("span", { class: "k-el-dot", "aria-hidden": "true" }),
         el("span", { class: "k-el-subj", text: sm.label }),
         cur.topicTitle || cur.topicRef ? el("span", { class: "k-el-topic", text: cur.topicTitle || cur.topicRef }) : null,
@@ -381,15 +390,16 @@
       ].filter(Boolean));
 
       card.appendChild(headRow);
+      card.appendChild(heldLine);
       card.appendChild(el("h2", { class: "k-el-drill-q", text: cur.title }));
       if (cur.context) card.appendChild(el("p", { class: "k-el-ctx", text: cur.context }));
 
-      if (!revealed) {
+      if (!d.revealed) {
         card.appendChild(el("div", { class: "k-el-drill-prompt" }, [
           el("p", { class: "k-muted", text: "Think first: why did this happen, and what rule stops it next time?" }),
           el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", "data-ui": "errorlog.drill-reveal",
             "aria-keyshortcuts": "Space", text: "Reveal fix & rule",
-            onclick: function () { revealed = true; paint(); } })
+            onclick: function () { d.revealed = true; paint(); } })
         ]));
       } else {
         var notes = [];
@@ -419,8 +429,8 @@
             text: "Still shaky (Revisit later)",
             onclick: function () {
               E().markRevisited(cur.id);
-              revisitedN++;
-              idx++; revealed = false;
+              d.revisitedN++;
+              d.idx++; d.revealed = false;
               paint();
             } }),
           el("button", { type: "button", class: "k-btn k-btn--sm k-btn--primary", "data-intent": "primary", "data-ui": "errorlog.drill-resolve",
@@ -428,12 +438,13 @@
             onclick: function () {
               var prevSt = cur.status;
               E().setStatus(cur.id, "resolved");
-              resolvedN++;
+              d.resolvedN++;
+              var again = KOS.view.redrawIfStill();
               KOS.ui.toast("Marked resolved.", false, {
                 label: "Undo",
-                run: function () { E().setStatus(cur.id, prevSt); KOS.rerender(); }
+                run: function () { E().setStatus(cur.id, prevSt); d.resolvedN--; again(); }
               });
-              idx++; revealed = false;
+              d.idx++; d.revealed = false;
               paint();
             } }),
           el("button", { type: "button", class: "k-btn k-btn--sm k-btn--quiet k-spacer", "data-ui": "errorlog.drill-card-push",
@@ -453,10 +464,10 @@
     function onKey(ev) {
       if (ev.target && /^(INPUT|TEXTAREA|SELECT)$/.test(ev.target.tagName)) return;
       if (document.querySelector("[data-ui~='ui.dialog']")) return;
-      if (!queue.length || idx >= queue.length) return;
-      if (ev.code === "Space" && !revealed) { ev.preventDefault(); revealed = true; paint(); }
-      else if (revealed && ev.key === "1") { ev.preventDefault(); var b1 = stage.querySelector("[data-ui~='errorlog.drill-revisit']"); if (b1) b1.click(); }
-      else if (revealed && ev.key === "2") { ev.preventDefault(); var b2 = stage.querySelector("[data-ui~='errorlog.drill-resolve']"); if (b2) b2.click(); }
+      if (!queue.length || d.idx >= queue.length) return;
+      if (ev.code === "Space" && !d.revealed) { ev.preventDefault(); d.revealed = true; paint(); }
+      else if (d.revealed && ev.key === "1") { ev.preventDefault(); var b1 = stage.querySelector("[data-ui~='errorlog.drill-revisit']"); if (b1) b1.click(); }
+      else if (d.revealed && ev.key === "2") { ev.preventDefault(); var b2 = stage.querySelector("[data-ui~='errorlog.drill-resolve']"); if (b2) b2.click(); }
     }
     document.addEventListener("keydown", onKey);
     if (KOS.view && KOS.view.onDispose) KOS.view.onDispose(function () { document.removeEventListener("keydown", onKey); });

@@ -1,23 +1,10 @@
-/* Kurenai OS — core/pwa.js (Build 4b)
-   The page-side PWA runtime:
-
-   - registers sw.js (never on file:// — service workers don't run there;
-     the file:// app keeps working exactly as before, just without offline
-     caching or install);
-   - SAFE UPDATES: a newly installed worker waits; the user gets an explicit
-     "reload to update" offer, and only their confirmation posts
-     SKIP_WAITING and reloads — a running session never mixes old page with
-     new assets;
-   - PERSISTENT STORAGE: navigator.storage.persist() is requested ONCE, at a
-     user-meaningful moment (installing the app, or signing in to cloud
-     sync) — never nagged on every load. Granted or not, browsers may still
-     evict PWA data; the Help view says so plainly, and backups remain the
-     strongest protection;
-   - BACKGROUND SYNC (progressive enhancement only): a one-shot sync tag is
-     registered while changes are pending, and the SW's sync event nudges
-     the page to run a cloud cycle. Correctness never depends on it —
-     cloudsync already retries on online/boot/focus/manual;
-   - keeps the <meta name="theme-color"> in step with the active shop theme.*/
+/* Kurenai OS — core/pwa.js
+   The page-side PWA runtime: registers sw.js (never on file://); SAFE
+   UPDATES — a new worker waits and only the user's confirmation posts
+   SKIP_WAITING and reloads (invariant 38); persist() is requested ONCE at
+   a meaningful moment and never promised (invariant 39); Background Sync
+   only nudges a cloud cycle, never the correctness path; and the
+   theme-color meta follows the active theme.                           */
 (function () {
   "use strict";
   window.KOS = window.KOS || {};
@@ -88,16 +75,16 @@
       console.warn("Kurenai OS: service worker registration failed —", e && e.message);
     });
     /* EVERY open tab reloads onto the new version once the user has
-       confirmed it in one of them (RC5): the confirmed worker's
-       skipWaiting + clients.claim changes the controller of every tab, and
-       a tab that already had a controller is running the old scripts. A
-       first install (no controller before) changes nothing on screen.
-       skipWaiting still runs only on that confirmation (invariant 38). */
+       confirmed it in one of them (RC5): skipWaiting + clients.claim change
+       every tab's controller, and a tab that had one runs the old scripts.
+       A first install changes nothing on screen. skipWaiting still runs
+       only on that confirmation (invariant 38). */
     var hadController = !!navigator.serviceWorker.controller;
     navigator.serviceWorker.addEventListener("controllerchange", function () {
       if (reloadOnControl || hadController) {
+        var mine = reloadOnControl;
         reloadOnControl = false; hadController = false;
-        KOS.pwa.reloadPage();
+        KOS.pwa._control(mine);
         return;
       }
       hadController = !!navigator.serviceWorker.controller;   // the first install: the next change is an update
@@ -149,6 +136,18 @@
       try { p = KOS.store && KOS.store.flush ? KOS.store.flush() : null; } catch (e) { p = null; }
       if (p && typeof p.then === "function") { setTimeout(go, 2000); p.then(go, go); }
       else go();
+    },
+    /* SY-40: another tab confirmed the update. One that holds work a
+       reload would lose (a guard, a dialog, a field in use) says so and
+       reloads once it is free; the tab that confirmed reloads at once */
+    _control: function (mine) {
+      function keeps() {
+        var a = document.activeElement;
+        return !!(KOS.view.dirty() || KOS.ui.topDialog() || a && (a.isContentEditable || /^(INPUT|TEXTAREA)$/.test(a.tagName) && a.value));
+      }
+      if (mine || !keeps()) { KOS.pwa.reloadPage(); return; }
+      KOS.ui.toast("Updated in another window: it reloads when you have finished here.", false, { label: "Reload now", run: KOS.pwa.reloadPage });
+      var t = setInterval(function () { if (!keeps()) { clearInterval(t); KOS.pwa.reloadPage(); } }, 5000);
     },
     _reload: function () { window.location.reload(); }
   };

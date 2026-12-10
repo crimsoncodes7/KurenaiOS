@@ -1,22 +1,15 @@
 /* Kurenai OS — core/reviewlog.js
-   The review log (roadmap 5.6, docs/fsrs-plan.md §4, decision C): one row
-   per rating, from every source that schedules through KOS.fsrs, kept so
-   the 21 FSRS parameters can later be fitted to this learner's own memory
-   (phase 3). A rating used to overwrite the card's state and leave no
-   trace; from the switch on, every one is kept here.
+   The review log (roadmap 5.6, docs/fsrs-plan.md §4, invariant 111): one
+   row per rating from every source that schedules through KOS.fsrs, so
+   the FSRS parameters can be fitted to this learner (phase 3).
 
-   Row: {id (auto), key, ts, day:"YYYY-MM-DD", g (1–4), el (days since the
-   last review), s0, d0 (memory before; null for a new card), s1, d1, ivl,
-   src: "flashcards"|"code", uid, rm}. Counts and numbers only, never card
-   text. `uid` is the review's identity on every device (key|ts); `rm`
-   marks a row pulled from the cloud, so it is never pushed back.
+   Row: {id (auto), key, ts, day, g (1–4), el (days since last review),
+   s0, d0 (before; null when new), s1, d1, ivl, src, uid (key|ts, the
+   identity on every device), rm (pulled, never pushed back)}. Numbers
+   only, never card text.
 
-   Storage is its own IndexedDB, `kurenai-os-reviews`, outside the synced
-   state document (thousands of rows would be too heavy for it). It rides
-   the full backup (store.snapshotFull / importFull) and replicates to the
-   owner-only table `kos_reviews` (phase 3, syncCloud below) so the
-   optimiser fits every device's ratings. A failed write never blocks a
-   rating: the schedule lives in the state document either way.          */
+   Its own IndexedDB, `kurenai-os-reviews`: in the full backup, replicated
+   to `kos_reviews` (syncCloud). A failed write never blocks a rating.  */
 (function () {
   "use strict";
   window.KOS = window.KOS || {};
@@ -95,8 +88,9 @@
       t.onerror = function () { cb(t.error); };
     });
   }
-  /* a flashcard's row (the other sources key theirs "code:", "ja:", "mind:") */
-  function isCard(r) { return !!r && !/^(code|ja|mind):/.test(String(r.key)); }
+  /* a flashcard's row: not Code's, Japanese's or Mind's, nor a question
+     back or a redo item ("q:", "e:", "x:"; ST-50) */
+  function isCard(r) { return !!r && !/^(code|ja|mind|[qex]):/.test(String(r.key)); }
   function count(cb) {
     txn("readonly", function (err, t) {
       if (err) { cb(err); return; }

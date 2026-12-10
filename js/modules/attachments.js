@@ -187,7 +187,7 @@
         });
       }
       if (!hash || opts.fresh) { fresh(); return; }
-      tx("readwrite", function (err, os) {
+      hashOld(function () { tx("readwrite", function (err, os) {
         if (err) { cb(err); return; }
         var q = os.index("hash").getAll(window.IDBKeyRange.only(hash));
         q.onsuccess = function () {
@@ -214,7 +214,52 @@
           p.onerror = function () { cb(p.error); };
         };
         q.onerror = function () { fresh(); };
+      }); });
+    });
+  }
+  /* EX-90: a file stored before v3 had no hash, so adding it again stored
+     a second copy (invariant 150). Once a session, before add() looks one
+     up, each such file that has its bytes gets its SHA-256 (derived: its
+     updatedAt does not move) */
+  var old = null;
+  function hashOld(cb) {
+    if (old === true) { cb(); return; }
+    if (old) { old.push(cb); return; }
+    old = [cb];
+    var ids = [];
+    function done() { var w = old; old = true; w.forEach(function (f) { f(); }); }
+    function next() {
+      if (!ids.length) { done(); return; }
+      var id = ids.shift();
+      tx("readonly", function (e1, o1) {
+        if (e1) { done(); return; }
+        var g = o1.get(id);
+        g.onsuccess = function () {
+          var v = g.result;
+          if (!v || v.hash || !v.blob) { next(); return; }
+          KOS.attach.hashOf(v.blob, function (h) {
+            if (!h) { done(); return; }
+            tx("readwrite", function (e2, o2) {
+              if (e2) { next(); return; }
+              var g2 = o2.get(id);
+              g2.onsuccess = function () { if (g2.result && !g2.result.hash) { g2.result.hash = h; o2.put(g2.result); } };
+              o2.transaction.oncomplete = o2.transaction.onerror = next;
+            });
+          });
+        };
+        g.onerror = next;
       });
+    }
+    tx("readonly", function (err, os) {
+      if (err) { done(); return; }
+      var c = os.openCursor();
+      c.onsuccess = function () {
+        var r = c.result;
+        if (!r) { next(); return; }
+        if (r.value.blob && !r.value.hash) ids.push(r.primaryKey);
+        r.continue();
+      };
+      c.onerror = done;
     });
   }
   /* a patch to the file's own record: links, kind (only up), refs, note */
@@ -1206,7 +1251,7 @@
     mountTab: mountTab,
     /* the file layer (files plan R1, invariant 150) */
     addLink: addLink, removeLink: removeLink, setKind: setKind, evict: evict, updateFile: updateFile,
-    linksOf: linksOf, homeLink: homeLink, cleanLinks: cleanLinks, keysOf: keysOf, hashOf: hashOf,
+    linksOf: linksOf, homeLink: homeLink, cleanLinks: cleanLinks, keysOf: keysOf, hashOf: hashOf, hashOld: hashOld,
     guessKind: guessKind, promote: promote, KIND_ORDER: KIND_ORDER, MAX_BYTES: MAX_BYTES,
     exportAll: exportAll,
     importAll: importAll,

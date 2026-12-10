@@ -77,9 +77,11 @@ step("A · a checkpoint is verified, counted and listed", async () => {
 });
 
 step("B · no credential or cloud watermark rides the backup", async () => {
-  const rec = await wait(B._raw.get(first.id));
-  assert(!/tok-SECRET/.test(rec.text), "no token text in the backup");
-  const kv = JSON.parse(rec.text).mediaKV.map((x) => x.key);
+  /* AP-90: a checkpoint is stored chunk by chunk; every chunk is read */
+  const keys = await wait(B._raw.keys(first.id));
+  assert(keys.length > 1, "stored in chunks: " + keys.length);
+  for (const k of keys) assert(!/tok-SECRET/.test((await wait(B._raw.chunk(k))).t), "no token text in the backup");
+  const kv = (await wait(B.read(first.id, "mediaKV"))).map((x) => x.key);
   ["anilist.token", "vndb.token", "github.token", "cloudsync.base.u1"].forEach((k) => assert(kv.indexOf(k) < 0, "left out: " + k));
   assert(kv.indexOf("hero.anime") >= 0, "an ordinary kv key is kept");
 });
@@ -113,10 +115,13 @@ step("C · checkpoint → mutate → restore round trip", async () => {
 step("D · a corrupted backup fails verification and is never restored", async () => {
   const cp = await wait(B.checkpoint("to corrupt"));
   assert(cp.ok, "checkpoint ok");
-  const rec = await wait(B._raw.get(cp.id));
-  const bad = JSON.parse(rec.text); bad.state.governor.gold = 999999;
-  rec.text = JSON.stringify(bad);
-  await wait(B._raw.put(rec));
+  /* the state's governor chunk, edited where it is stored */
+  let gc = null;
+  for (const k of await wait(B._raw.keys(cp.id, "state"))) { const c = await wait(B._raw.chunk(k)); if (c.key === "governor") gc = c; }
+  assert(gc, "the governor's chunk");
+  const good = gc.t, bad = JSON.parse(good); bad.gold = 999999;
+  gc.t = JSON.stringify(bad);
+  await wait(B._raw.putChunk(gc));
   const v = await wait(B.verify(cp.id));
   eq(v.ok, false, "the edited copy fails verify");
   assert(/state/.test(v.reason), "the reason names the part: " + v.reason);
@@ -126,7 +131,7 @@ step("D · a corrupted backup fails verification and is never restored", async (
   assert(refused && /did not verify/.test(refused.message), "restore refuses a corrupt copy");
   eq(K.store.state.governor.gold, goldNow, "nothing was restored");
   /* truncated text */
-  rec.text = rec.text.slice(0, 200); await wait(B._raw.put(rec));
+  gc.t = good.slice(0, 20); await wait(B._raw.putChunk(gc));
   eq((await wait(B.verify(cp.id))).ok, false, "truncated text fails verify");
   /* a checkpoint whose read-back is corrupt */
   const before = (await wait(B.list())).length;

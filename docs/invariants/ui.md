@@ -125,7 +125,8 @@ Read this file before editing or testing anything in its domain.
 ### PWA, responsive foundations and shared primitives (37–50)
 
 37. The service worker never caches APIs or non-GET requests. Same-origin statics
-    are stale-while-revalidate; a navigation serves the `index.html` cached with
+    are cache-first from the worker's own version cache and never refreshed behind
+    the page (AP-23; network-first on local dev hosts); a navigation serves the `index.html` cached with
     that worker's own version (network only when none is cached, and always on
     local dev hosts), so a page never pairs a new shell with the previous
     version's scripts; a deploy arrives through the waiting worker. Shell

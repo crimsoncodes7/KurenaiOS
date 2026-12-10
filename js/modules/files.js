@@ -212,9 +212,8 @@
 
   /* ---------------- the page ---------------- */
   KOS.views.files = function (main) {
+    /* p.folder: the open folder, per device; "" every file */
     var p = prefs(), q = "", subj = "", kind = "", linked = "", inkOnly = false, uploaded = {};
-    /* the open folder, per device (a link to a folder opens it): "" every file */
-    if (p.folder && !F().folder(p.folder)) p.folder = "";
     function folderLink() { return p.folder && F().folder(p.folder) ? { kind: "folder", id: p.folder } : null; }
     var fileIn = el("input", { type: "file", multiple: "", class: "sr-only", tabindex: "-1", "aria-hidden": "true", "data-ui": "files.input", onchange: function () {
       var fs = [].slice.call(fileIn.files || []);
@@ -259,6 +258,8 @@
     /* the folders: All, each of yours with its count, and a new one; the
        open folder's own Rename and Delete sit beside it */
     function paintFolders() {
+      /* a folder deleted elsewhere is no longer open (CARBON-1-2) */
+      if (p.folder && !F().folder(p.folder)) p.folder = "";
       folderRow.innerHTML = "";
       var fs = F().folders(), count = {};
       folderRow.hidden = !fs.length && !F().all().length;     /* the empty page shows every way in itself */
