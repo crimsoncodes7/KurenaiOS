@@ -166,7 +166,7 @@
     F().blobOf(r, function (err, b) {
       if (!b) return;
       F().withWriting(r, b).then(function (x) {
-        if (x.ink) KOS.inkExport.deliver(x.blob, x.name);
+        if (x.ink) KOS.inkExport.deliver(x.blob, x.name, { share: true });
         else KOS.attach.share({ blob: b, name: r.name, mime: r.mime });
       });
     });
