@@ -54,7 +54,8 @@
   /* ================= domain helpers (exposed as KOS.vn) ================= */
   function routeProgress(e) {
     var total = e.routes ? e.routes.length : 0;
-    var cleared = e.routes ? e.routes.filter(function (r) { return r.cleared; }).length : 0;
+    /* a legacy {name, done: true} reads cleared (normRoute, invariant 10) */
+    var cleared = e.routes ? e.routes.filter(function (r) { return KOS.mediadb.normRoute(r).cleared; }).length : 0;
     return { cleared: cleared, total: total, pct: total ? Math.round(100 * cleared / total) : null };
   }
   function cgText(e) {
@@ -831,10 +832,10 @@
     function quickBumpIn() {
       var src = progressSource(e);
       if (src === "routes") return {
-        label: function () { return e.routes.some(function (r) { return !r.cleared; }) ? "+1 route" : null; },
+        label: function () { return e.routes.some(function (r) { return !KOS.mediadb.normRoute(r).cleared; }) ? "+1 route" : null; },
         run: function () {
           /* the route you are playing, else the first not cleared */
-          var r = e.routes.find(function (x) { return x.status === "playing"; }) || e.routes.find(function (x) { return !x.cleared; });
+          var r = e.routes.find(function (x) { return x.status === "playing"; }) || e.routes.find(function (x) { return !KOS.mediadb.normRoute(x).cleared; });
           if (!r) return;
           setRouteStatus(r, "cleared");
           renderRoutes();

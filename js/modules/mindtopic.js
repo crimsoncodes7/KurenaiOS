@@ -380,20 +380,38 @@
     function renderCards(panel) {
       var ks = cardKeys();
       if (!ks.length) { panel.appendChild(KOS.ui.emptyState({ compact: true, mark: "札", title: "No cards on this lesson", body: "This lesson has no cards." })); return; }
-      var GRADE_LABELS = ["Again", "Hard", "Good", "Easy"];
+      var GRADE_LABELS = ["Again", "Hard", "Good", "Easy"], done = M().finished(ref);
+      /* MI-24: an unfinished lesson's cards are shown, not rated (they join
+         reviews the day after it is finished); a finished lesson's Study is
+         a review run, ONE ledger entry from its first rating like
+         #/mind/cards (KOS.mind.syncReviews, invariants 137 and 167) */
+      var RR = KOS.sessions.run, RKEY = "mind:lesson:" + ref, rec = RR.get(RKEY);
+      var sid = rec && rec.sid || null, results = rec && Array.isArray(rec.results) ? rec.results.slice() : [];
+      function keep(fin) {
+        if (!results.length) return;
+        if (!sid) sid = RR.newId();
+        M().syncReviews(sid, results, { done: fin });
+        if (fin) RR.drop(RKEY); else RR.put(RKEY, { kind: "mind-cards", sid: sid, results: results });
+      }
       KOS.flashcards.mount(panel, SID, ref, {
         cards: function () { return KOS.mindPages.cards(cardKeys()); },
         srs: KOS.mindPages.srs(),
         noCrud: true,
         noSessionLog: true,
         noTally: true,
+        noRestart: true,
+        deckOnly: !done,
         requeueAgain: false,
         runKey: null,
-        deckSub: M().finished(ref) ? "These come back in your Daily 15 on their own schedule." : "These join your reviews the day after you finish the lesson.",
+        doneHint: "They come back in your Daily 15",
+        deckSub: done ? "These come back in your Daily 15 on their own schedule." : "These join your reviews the day after you finish the lesson.",
         onRate: function (c, idx, rated) {
+          results.push({ key: c.key, grade: idx + 1 });
+          keep(false);
           changed(ref);
           if (rated) announce(GRADE_LABELS[idx] + ". Back in " + rated.ivl + (rated.ivl === 1 ? " day." : " days."));
-        }
+        },
+        onFinish: function () { keep(true); }
       });
     }
     function renderSources(panel) {

@@ -41,17 +41,10 @@
         KOS.cloudsync.syncNow();
       }
     });
-    /* ---- what the chip is allowed to SAY (Phase F, audit U-21/G-25) ----
-       The chip's label changes on every cycle. Announcing each change made
-       a screen reader recite "Syncing… / Synced / Changes pending" over
-       whatever the user was actually doing — the audit's "a status that
-       always says pending says nothing", made audible.
-
-       Only two kinds of transition are worth interrupting for: entering a
-       state that needs the user (an error, a decision, a sign-out), and
-       LEAVING one — because "it recovered" is the answer to the question
-       the first announcement raised. Ordinary syncing→synced→pending churn
-       is silent; the chip is on screen for anyone who wants to look. */
+    /* ---- what the chip may SAY (Phase F, audit U-21/G-25) ----
+       Only entering a state that needs the user (an error, a decision, a
+       sign-out) and LEAVING one ("it recovered") are announced; the
+       syncing→synced→pending churn of every cycle is silent. */
     var ATTENTION = { error: 1, signedOut: 1 };
     var lastAnnounced = null;
     function announceState(s) {
@@ -181,7 +174,8 @@
         host.appendChild(row);
       });
     }
-    window.addEventListener("kos-sidesync", function () { if (card.isConnected) paintSide(); });
+    /* these go with the page (CARBON-SWEEP2-3) */
+    if (KOS.view) KOS.view.listen(card, window, "kos-sidesync", function () { if (card.isConnected) paintSide(); });
 
     function render() {
       body.innerHTML = "";
@@ -208,10 +202,8 @@
           "Sign in to sync your study state, media vault and attachment list across devices. Signed out or offline, nothing is blocked: sync is a replication layer, not a gate." }));
         var email = el("input", { type: "email", class: "k-input", "aria-label": "Email address", placeholder: "email", autocomplete: "username" });
         var pw = el("input", { type: "password", class: "k-input", "aria-label": "Password", placeholder: "password (8+ characters)", autocomplete: "current-password" });
-        /* Phase F: the form's one message line carries both progress and
-           its validation failures. It is a status region so the failure is
-           heard, and it is wired to both fields with aria-describedby so a
-           screen reader reaching the field finds the reason there too. */
+        /* Phase F: one message line for progress and failures, a status
+           region tied to both fields by aria-describedby */
         var msgId = "cloud-msg-" + Date.now();
         var msg = el("p", { class: "k-cloud-msg", id: msgId, role: "status" });
         email.setAttribute("aria-describedby", msgId);
@@ -328,7 +320,7 @@
     render();
     if (KOS.cloudsync) {
       var last = null;
-      KOS.cloudsync.onStatus(function (s) {
+      var offS = KOS.cloudsync.onStatus(function (s) {
         /* re-render only while the card is on screen and something moved */
         if (!card.isConnected) return;
         var key = s.state + "|" + s.detail;
@@ -336,6 +328,7 @@
         last = key;
         render();
       });
+      if (KOS.view) KOS.view.onDispose(function () { setTimeout(function () { if (!card.isConnected) offS(); }, 0); });
     }
     return card;
   }

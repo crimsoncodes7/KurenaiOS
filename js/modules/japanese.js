@@ -724,12 +724,9 @@
     }
     var scores = {}, si = 0, qi = 0, right = 0, answered = 0, finished = false;
     var box = el("section", { class: "k-card k-ja-run", "data-ui": "ja.checkpoint-run", "aria-label": cp.title });
-    function leave() {
-      if (answered && !finished) {
-        KOS.ui.confirm({ title: "Leave the checkpoint?", body: "Your answers so far will not be saved or scored.", confirm: "Leave", cancel: "Stay", mark: "語" },
-          function () { KOS.show("japanese", { page: "checkpoints" }); });
-      } else KOS.show("japanese", { page: "checkpoints" });
-    }
+    /* JM-42: every way out asks (Back, the rail, a link, the ✕) */
+    if (KOS.view) KOS.view.guard(function () { return answered && !finished ? { title: "Leave the checkpoint?", body: "Your answers so far will not be saved or scored." } : null; });
+    function leave() { KOS.show("japanese", { page: "checkpoints" }); }
     var head = el("div", { class: "k-ja-run-head" }, [el("button", { type: "button", class: "k-iconbtn", "data-ui": "ja.exit", "aria-label": "Leave the checkpoint", text: "✕", onclick: leave }),
       el("span", { class: "k-ja-run-t", text: cp.title }), el("span", { class: "k-mono k-ja-run-n" })]);
     var stage = el("div", { class: "k-ja-run-stage" });

@@ -1369,8 +1369,9 @@
         file: ["Needs http(s)", "Open the app from its address, not as a file, to use it."]
       }[rt.state] || ["", ""];
       box.appendChild(el("span", { class: "k-kicker", text: "Full .NET runtime" }));
-      box.appendChild(el("b", { text: words[0] }));
-      box.appendChild(el("small", { text: words[1] }));
+      var bw = box.appendChild(el("b", { text: words[0] })), sw = box.appendChild(el("small", { text: words[1] }));
+      /* CO-40: wanted is not present — say so when its files have gone */
+      if (rt.state === "idle") R.runtimeHere().then(function (h) { if (!h) { bw.textContent = "Not on this device"; sw.textContent = "Its files have gone; it downloads again when a lesson needs it."; } });
       var acts = [];
       if (rt.state === "absent" || rt.state === "failed") acts.push(el("button", { type: "button", class: "k-btn k-btn--sm", "data-ui": "code.runtime-offer", text: rt.state === "failed" ? "Try again" : "Download…", onclick: function () { KOS.codeUI.runtimeOffer(); } }));
       if (rt.wanted && rt.state !== "file") acts.push(el("button", { type: "button", class: "k-btn k-btn--sm k-btn--quiet", "data-ui": "code.runtime-remove", text: "Remove from this device",
@@ -1383,7 +1384,8 @@
   }
   function runtimeStorage() {
     var out = el("strong", { text: "—" });
-    if (KOS.codeRun.runtime().wanted) KOS.codeRun.runtimeSize().then(function (sz) { if (sz) out.textContent = KOS.ui.bytes(sz.bytes); });
+    var R = KOS.codeRun;
+    if (R.runtime().wanted) (R.runtime().state === "ready" ? Promise.resolve(true) : R.runtimeHere()).then(function (h) { return h && R.runtimeSize(); }).then(function (sz) { if (sz) out.textContent = KOS.ui.bytes(sz.bytes); });
     return out;
   }
   /* GitHub (docs/code-plan.md §10). v2 (docs/github-app-plan.md): your

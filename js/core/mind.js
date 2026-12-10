@@ -272,9 +272,15 @@
       return n + (e.type === "mind" && e.date === t && e.metrics && e.metrics.kind === "reviews" && e.award ? (e.award.xp || 0) : 0);
     }, 0);
   }
+  /* MI-21: one rating a card a sitting, its last */
+  function gradedOf(results) {
+    var by = {};
+    (results || []).forEach(function (r) { if (r && r.grade) by[r.key] = r; });
+    return Object.keys(by).map(function (k) { return by[k]; });
+  }
   /* finishReviews(results [{key, grade}]) — a review block is ONE ledger entry (invariant 5) */
   function finishReviews(results) {
-    var graded = (results || []).filter(function (r) { return r && r.grade; });
+    var graded = gradedOf(results);
     if (!graded.length) return { passed: 0, paid: 0 };
     var passed = graded.filter(function (r) { return r.grade > 1; }).length;
     var room = Math.max(0, REVIEW_CAP - paidToday()), paid = Math.min(room, passed * REVIEW_XP);
@@ -288,7 +294,7 @@
      against the day's OTHER review entries; a pay never falls */
   function syncReviews(sid, results, o) {
     o = o || {};
-    var graded = (results || []).filter(function (r) { return r && r.grade; });
+    var graded = gradedOf(results);
     if (!graded.length || !sid) return { passed: 0, paid: 0, capped: false };
     var passed = graded.filter(function (r) { return r.grade > 1; }).length;
     var e = KOS.sessions.bySid(sid), own = e && e.award ? e.award.xp || 0 : 0;

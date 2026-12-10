@@ -2,11 +2,9 @@
    The runner and the checker for Code (roadmap 5.3, docs/code-plan.md §7).
 
    RUN. Learner code goes to the in-app runner (js/labs/cs-interp.js) in a
-   Worker: no network, no DOM, no app data (the sandbox invariant). The
-   page keeps a watchdog: a run that has not answered in 4 seconds has its
-   worker terminated and reads "Did not finish". Browsers refuse workers
-   on file://, so there — and in the jsdom suites — the same interpreter
-   runs in the page, loaded on first use.
+   Worker: no network, no DOM, no app data (the sandbox invariant). A run
+   not answered in 4 s has its worker terminated ("Did not finish"). On
+   file:// (and in jsdom) the interpreter runs in the page, loaded on use.
 
    CHECK. A task is checked by running it, never by matching its text:
      program  each case feeds stdin and compares the output, line by line,
@@ -17,17 +15,15 @@
    card or task adds (no temporary variable, use a foreach …) are checked
    only once the output is right, so the learner hears one thing at a time.
 
-   THE FULL RUNTIME (units 7+, decision A). A request whose lesson runs in
-   the "sandbox" (KOS.code.runnerFor) goes to .NET WebAssembly instead:
-   Roslyn and the real runtime in a module worker (js/labs/cs-wasm-worker.js)
-   that removes the network before any learner code runs. It is an optional
-   download (frame 26g), offered once and kept per device
-   (state.ui.code.runtime); the service worker keeps the files in their own
-   cache, kos-csharp-<id>, across deploys. The same protocol and the same
-   result shape; compiler warnings (nullable, from unit 7) ride along as
-   res.warnings. The program stops itself past its step or time budget; the
-   page's watchdog is the backstop, and after it fires the next run boots a
-   fresh runtime.
+   THE FULL RUNTIME (units 7+, decision A). A lesson in the "sandbox"
+   (KOS.code.runnerFor) runs on .NET WebAssembly: Roslyn and the runtime in
+   a module worker (js/labs/cs-wasm-worker.js) that removes the network
+   before learner code runs. An optional download (frame 26g), kept per
+   device (state.ui.code.runtime); the service worker caches its files in
+   kos-csharp-<id> across deploys. Same protocol and result shape, plus
+   res.warnings (nullable, unit 7+). The program stops itself past its
+   budget; the watchdog is the backstop, a hang means a fresh runtime next
+   run, and a runner still LOADING is never killed (CO-39).
 
    Pure apart from the workers: no store, no rewards. KOS.code decides what
    a pass is worth.                                                         */
@@ -54,7 +50,7 @@
   function bootTimeoutErr(which, ms) {
     return { ok: false, stdout: "", steps: 0, ms: ms,
       error: { code: "BOOT_TIMEOUT", kind: "runner", runner: which, line: 0,
-        msg: runnerName(which) + " took too long to start — your code was not run. Try again." } };
+        msg: runnerName(which) + " is still loading — your code was not run. Try again in a moment." } };
   }
   function runnerFailedErr(which, detail) {
     return { ok: false, stdout: "", steps: 0, ms: 0,
@@ -173,9 +169,8 @@
         if (!p) return;
         delete rtPending[id];
         var booting = rtState !== "ready";
-        rtKill();
-        if (booting) { rtInfo.error = "timed out while starting"; rtSet("failed"); }
-        else rtEmit();
+        /* CO-39: one still loading keeps loading */
+        if (booting) emitStatus("wasm"); else { rtKill(); rtEmit(); }
         res(booting ? bootTimeoutErr("wasm", ms) : { ok: false, stdout: "", steps: 0, ms: ms,
           error: { code: "TIMEOUT", kind: "timeout", msg: "Stopped after " + (ms / 1000) + " seconds.", line: 0 } });
       }, ms);
@@ -189,12 +184,16 @@
   function rtAssist(req) {
     var st = runtime().state;
     if (!ui().runtime || !(st === "ready" || st === "idle" || st === "downloading")) return Promise.resolve(null);
-    if (!rtStart()) return Promise.resolve(null);
-    var id = ++rtSeq, ms = rtState === "ready" ? 8000 : WASM_BOOT;
-    return new Promise(function (res) {
-      var t = setTimeout(function () { if (rtPending[id]) { delete rtPending[id]; res(null); } }, ms);
-      rtPending[id] = { res: res, t: t, assist: true, dead: function () { return null; } };
-      rtw.postMessage({ id: id, kind: "assist", req: req });
+    /* CO-40: "idle" is only the wish; start only with its files here (runtimeHere, codehelp.js) */
+    var H = KOS.codeRun.runtimeHere;
+    return (st !== "idle" ? Promise.resolve(true) : H ? H() : Promise.resolve(false)).then(function (here) {
+      if (!here || !rtStart()) return null;
+      var id = ++rtSeq, ms = rtState === "ready" ? 8000 : WASM_BOOT;
+      return new Promise(function (res) {
+        var t = setTimeout(function () { if (rtPending[id]) { delete rtPending[id]; res(null); } }, ms);
+        rtPending[id] = { res: res, t: t, assist: true, dead: function () { return null; } };
+        rtw.postMessage({ id: id, kind: "assist", req: req });
+      });
     });
   }
   function needsRuntime(st) {
@@ -226,9 +225,8 @@
 
   /* ---------------- SQL (Spike S; T1's Databases part) ----------------
      SQLite in WebAssembly in its own sealed worker (js/labs/sql-worker.js),
-     created on the first SQL run, so nothing of it is fetched before a
-     lesson asks; each run is a fresh in-memory database seeded with the
-     lesson's dataset (req.seed). The same watchdog as the interpreter. */
+     made on the first SQL run; each run is a fresh in-memory database
+     seeded with the lesson's dataset (req.seed); the same watchdog. */
   var sqlw = null, sqlPending = {}, sqlBroken = false, sqlReady = false, sqlFailed = false, sqlError = null;
   function sqlKill(errRes) {
     if (sqlw) { try { sqlw.terminate(); } catch (e) { /* gone */ } }
@@ -257,20 +255,19 @@
   }
   function sqlRun(req) {
     var src = req.src != null ? req.src : (req.files || []).map(function (f) { return f.src; }).join("\n");
-    var fresh = !sqlw;
     if (sqlFailed && !sqlw) { sqlBroken = false; sqlFailed = false; sqlError = null; }
     if (sqlBroken || typeof window.Worker !== "function" || !/^https?:$/.test(location.protocol) || !(sqlw = sqlw || sqlMake())) {
       return Promise.resolve({ ok: false, stdout: "", steps: 0, ms: 0, error: { code: "SQL_UNAVAILABLE", kind: "runner", line: 0,
         msg: "SQL runs in a worker, which needs the app served over http(s)." } });
     }
     var id = ++seq;
-    var ms = fresh ? WATCHDOG + 4000 : WATCHDOG;
+    var ms = sqlReady ? WATCHDOG : WATCHDOG + 4000;
     return new Promise(function (res) {
       var t = setTimeout(function () {
         var booting = !sqlReady;
         delete sqlPending[id];
-        if (booting) { sqlFailed = true; sqlError = "timed out while starting"; }
-        sqlKill();
+        /* CO-39: SQLite still loading keeps loading */
+        if (!booting) sqlKill();
         emitStatus("sql");
         res(booting ? bootTimeoutErr("sql", ms)
           : { ok: false, stdout: "", steps: 0, ms: WATCHDOG, error: { code: "TIMEOUT", kind: "timeout", msg: "Stopped after " + (WATCHDOG / 1000) + " seconds.", line: 0 } });

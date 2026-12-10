@@ -6,7 +6,7 @@
    50) added up every VN's progress figure, whatever its unit — a VN counted
    by hours, percent or chapters added its hours, percent or chapters as
    "routes" (invariant 10 says a VN's progress has ONE source). The badge
-   now counts routes only from a VN counted by its routes; this repair
+   now counts cleared routes themselves (on any VN); this repair
    offers to take back the tiers the old sum earned and the real count does
    not reach, and to take the badge off the showcase if no tier is left.
 
@@ -31,7 +31,7 @@
     ths.forEach(function (x) { if (typeof x === "number" && n >= x) t++; });
     return t;
   }
-  /* the badge's own measure, as the Wall reads it (routes-mode VNs only) */
+  /* the badge's own measure, as the Wall reads it (cleared routes) */
   function routes() {
     return new Promise(function (res) {
       if (!A() || !A().list) { res(null); return; }

@@ -44,7 +44,10 @@
     }
     function clockOf(ts) { return new Date(ts).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }); }
     /* the fact follows the engine while it is on screen (sync starts after boot) */
-    if (KOS.cloudsync && KOS.cloudsync.onStatus) KOS.cloudsync.onStatus(function () { if (cloudFact.isConnected) cloudFact.textContent = cloudWord(); });
+    if (KOS.cloudsync && KOS.cloudsync.onStatus) {
+      var offS = KOS.cloudsync.onStatus(function () { if (cloudFact.isConnected) cloudFact.textContent = cloudWord(); });
+      KOS.view.onDispose(function () { offS(); });   /* CARBON-SWEEP2-3 */
+    }
     if (navigator.storage && navigator.storage.estimate) {
       navigator.storage.estimate().then(function (e) { if (e && e.usage) sizeFact.textContent = mb(e.usage); else sizeFact.textContent = "unknown"; })
         .catch(function () { sizeFact.textContent = "unknown"; });

@@ -114,7 +114,9 @@
       var a = aParts.length ? aParts.join("\n") : (cur.context || "Review this mistake carefully.");
       var card = KOS.srs.addCustom(sid, ref, q, a, { src: { module: "errorlog", entryId: cur.id, title: cur.title } });
       update(cur.id, { cardId: card.id });
-      return { ok: true, already: false, card: card, cardId: card.id };
+      /* CARBON-1-4: every write here has an Undo */
+      return { ok: true, already: false, card: card, cardId: card.id,
+        undo: function () { KOS.srs.deleteCustom(card.id); update(cur.id, { cardId: null }); } };
     }
 
     Object.assign(L, { all: all, insights: insights, setSetting: setSetting, update: update, restore: restore,
@@ -438,7 +440,8 @@
             text: linked ? "✓ In flashcard deck" : "→ Flashcard",
             onclick: function () {
               var r = E().toFlashcard(cur.id);
-              KOS.ui.toast(r.already ? "Already in your flashcard deck." : "Added to flashcard deck.");
+              KOS.ui.toast(r.already ? "Already in your flashcard deck." : "Added to flashcard deck.", false,
+                r.undo ? { label: "Undo", run: function () { r.undo(); paint(); } } : undefined);
               paint();
             } })
         ]));
@@ -754,7 +757,8 @@
               text: linked ? "✓ In flashcard deck" : "→ Turn into flashcard",
               onclick: function () {
                 var r = E().toFlashcard(it.id);
-                KOS.ui.toast(r.already ? "Already in your flashcard deck." : "Added to flashcard deck.");
+                KOS.ui.toast(r.already ? "Already in your flashcard deck." : "Added to flashcard deck.", false,
+                  r.undo ? { label: "Undo", run: function () { r.undo(); paintList(); } } : undefined);
                 paintList();
               } }),
             el("span", { class: "k-spacer" }),
