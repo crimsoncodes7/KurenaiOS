@@ -114,10 +114,9 @@
   /* ORDERED lists merge whole: a changed list on both sides is one leaf
      (the enclosing record's rule decides, else local), never element-wise —
      merging an ordering position by position can double one item and lose
-     another. Paths are prefixes: the Shrine's tie orders, one per score
-     (roadmap 1.5), and the fitted FSRS parameters (roadmap 5.6 phase 3:
-     one fit's 21 numbers, never two fits' mixed). */
-  var ATOMIC_PREFIX = ["media.shrine.order.", "srsCfg.fit.w"];
+     another. Paths are prefixes: the Shrine's tie orders (roadmap 1.5), the
+     fitted FSRS parameters (one fit's 21 numbers) and the Wall's showcase (DI-31). */
+  var ATOMIC_PREFIX = ["media.shrine.order.", "srsCfg.fit.w", "achievements.showcase"];
   /* a Japanese facet (state.japanese.facets["<item>|<skill>"]) is one memory state — stability,
      difficulty and due belong together. Changed on both devices, the one reviewed more recently
      wins whole (a tie goes local), so two devices never mix one facet's numbers (invariant 113). */

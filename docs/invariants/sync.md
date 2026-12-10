@@ -48,7 +48,7 @@ Read this file before editing or testing anything in its domain.
     invariant 26e) are spec keys, not record ids, so they are not listed
     there; a record field named in `SET_FIELDS` (`refs`) merges as a set
     against the base instead of as one leaf. An ORDERED list under an
-    `ATOMIC_PREFIX` path (the Shrine's tie orders) merges whole — a conflict
+    `ATOMIC_PREFIX` path (the Shrine's tie orders, the Wall's showcase) merges whole — a conflict
     is one leaf — because an element-wise merge of an ordering can double
     one item and drop another.
 33b. `focus.active` is per-device like `state.ui`: a running timer is a live
