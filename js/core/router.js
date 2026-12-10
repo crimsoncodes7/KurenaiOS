@@ -1,40 +1,18 @@
 /* Kurenai OS — core/router.js
-   Category 7 Phase F: real browser history (audit G-03 / U-06 / B-?? none).
+   Real browser history (audit G-03 / U-06), invariants 64–65.
 
-   Before this, `KOS.show` kept a private navHist/navFwd pair and never
-   touched the History API. Two consequences, both serious in an installed
-   PWA: the OS Back gesture EXITED THE APP rather than navigating it, and
-   nothing in KurenaiOS was linkable, bookmarkable or restorable — a
-   refresh landed on whatever `state.ui.view` happened to say.
-
-   Design decisions worth keeping:
-
-   · HASH ROUTES, not path routes. `index.html` must keep working from
-     `file://` (CLAUDE.md's first line) and the production host is a static
-     Cloudflare Pages deployment with no rewrite rules — a path route would
-     404 on refresh in one environment and throw a SecurityError in the
-     other. `#/ref/compsci/4.1.1.1` works in both, in the installed PWA, and
-     round-trips through the service worker's navigation fallback untouched.
-
-   · THE BROWSER OWNS THE STACK. `KOS.back()`/`KOS.forward()` no longer walk
-     a private array; they call `history.back()`/`history.forward()`, so the
-     topbar arrows, Alt+←/→, the OS gesture and the browser chrome are all
-     ONE history. Two stacks that can disagree is how the in-app arrows
-     started lying after a cloud sync.
-
-   · A REDRAW IS NOT A NAVIGATION. `KOS.rerender()` — the cloud-pull path —
-     passes `_nav`, and a `_nav` render never pushes. This is the audit's
-     "remote/cloud re-render must NOT create fake history entries": a
-     background pull that repaints the page you are on leaves the history
-     stack, the URL and your scroll position exactly as they were.
-
-   · ARGS ARE REMEMBERED, NOT JUST ENCODED. A route carries the identity a
-     link needs (`ref` needs subject+ref; `governor` needs its tab). Richer,
-     non-linkable arguments — the Focus setup's `{assignmentId}`, a
-     cardstats filter — are held in memory against their history index, so
-     an in-session Back restores the FULL argument while a cold deep link
-     still resolves to something sensible. Transient modal state is
-     deliberately not encoded at all.                                     */
+   · HASH ROUTES, not path routes: `index.html` must work from `file://`
+     and the static Pages host has no rewrites; `#/ref/compsci/4.1.1.1`
+     works in both, in the PWA and through the worker's navigation fallback.
+   · THE BROWSER OWNS THE STACK: `KOS.back()`/`forward()` call
+     `history.back()`/`forward()`, so the arrows, Alt+←/→, the OS gesture
+     and the browser chrome are ONE history.
+   · A REDRAW IS NOT A NAVIGATION: `KOS.rerender()` passes `_nav`, which
+     never pushes, so a background pull leaves the stack, URL and scroll.
+   · ARGS ARE REMEMBERED: a route encodes the identity a link needs; richer
+     arguments (the Focus setup's `{assignmentId}`, a cardstats filter) are
+     held in memory against their history index, so Back restores them and
+     a cold deep link still resolves. Modal state is never encoded.       */
 (function () {
   "use strict";
   window.KOS = window.KOS || {};

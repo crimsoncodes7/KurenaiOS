@@ -1,37 +1,21 @@
 /* Kurenai OS — core/pacing.js
-   The integrated weekly plan: the schema gate, the one-time seed, and every
-   derivation the Pacing view reads.
+   The integrated weekly plan: the schema gate, the one-time seed
+   (js/data/pacing.js, invariant 80) and every derivation the Pacing view
+   reads. The plan lives in state.pacing, so it rides localStorage, the
+   full backup and the cloud document with no parallel store.
 
-   WHAT THIS OWNS, AND WHAT IT DELIBERATELY DOES NOT
+   It owns NO progress, mastery or reward (invariants 82, 5a): a row's
+   coverage is READ from KOS.store.peekProgress through its linked leaves,
+   and nothing here calls KOS.sessions.log. A second status field beside
+   the four canonical checks is the drift invariant 27 forbids; a row
+   stores only its note and, for a PERSONAL row, its tick (done/doneAt), a
+   logistics fact. An unticked row from an ended week CARRIES OVER by a
+   derived read, never moved or copied (invariant 82a).
 
-   It owns ONE thing: the plan. Which week the school scheme of work covers
-   what, which week my own curriculum covers what, and which generated
-   specification leaves each of those rows points at. That plan arrived once
-   from four Notion databases (js/data/pacing.js is the seed) and now lives
-   in state.pacing — so it rides localStorage, the standard full backup and
-   the cloud state document like every other domain, with no parallel store.
-
-   It owns NO progress, NO mastery and NO reward. A plan row's coverage is
-   READ from the canonical study record (KOS.store.peekProgress) through the
-   leaves the row is linked to; nothing here writes progress, and nothing
-   here calls KOS.sessions.log. Pacing is logistics in the same sense the
-   Budget Planner is (invariant 5a): it tells you what the week holds, it
-   does not pay you for it. A second status field next to the four canonical
-   checks is exactly the drift invariant 27 exists to stop, so there is not
-   one — the per-row state pacing stores is the row's own note and, for a
-   PERSONAL row, its tick: "I did this week's item" (done/doneAt). The tick
-   is a logistics fact about the plan, not a claim about mastery — the
-   topic page still owns that — and an unticked row from a week that has
-   ended CARRIES OVER: it is derived into every later week (never moved,
-   never copied) and marked behind until it is ticked or rescheduled.
-
-   ALIGNMENT is the claim this module exists to make, and the reason the
-   three Notion databases had to become one store: for a given week and
-   subject, are the spec points class is teaching ones my own plan has
-   already been through, is about to reach, or has not scheduled at all?
-   That is answered by set arithmetic over linked leaf refs and nothing
-   else — where a row carries no refs it is counted as evidence-free and
-   excluded, never guessed at (invariants 76/77). */
+   ALIGNMENT (invariant 83): for a week and subject, are the spec points
+   class teaches ones my plan has covered, is about to reach, or has not
+   scheduled? Set arithmetic over linked leaf refs; a row with no refs is
+   evidence-free and excluded, never guessed at (invariants 76/77).     */
 (function () {
   "use strict";
   window.KOS = window.KOS || {};

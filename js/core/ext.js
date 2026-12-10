@@ -1,35 +1,26 @@
 /* Kurenai OS — core/ext.js · KOS.ext
    Google Calendar, Google Tasks and Todoist (roadmap 5.15,
-   docs/integrations-plan.md, invariants 157–160): what every connection
-   shares.
+   docs/integrations-plan.md, invariants 157–160): what they share.
 
-     · SIGN-IN like the GitHub App (invariant 157): the ext-token Edge
-       Function keeps the refresh token; a device asks it for a one-hour
-       access token and keeps that in MEMORY only — never the kv, the
-       state document, a backup or a log. A connect needs cloud sign-in.
-     · IDS. Every synced record carries `uid`, 32 lowercase hex characters
-       (random at birth; derived from the record's own id and `created`
-       for one made before this release, so every device derives the
-       same). Hex is a subset of base32hex, so `gcalId()` is a valid
-       Google event id (a–v, 0–9, 5–1024 long) with nothing to strip.
-     · THE THREE-WAY RULE (invariant 158): a linked record keeps `ext.base`,
-       the mapped fields both sides last agreed on. A field changed on one
-       side only takes that side; changed on both, this app's wins. No
-       clock is compared.
-     · NO ECHO (invariant 158): a write that a PULL makes runs inside
-       `inbound(fn)`, which (1) sets the base to what was written, so the
-       next diff finds nothing to push, and (2) keeps `noteLocal` from
-       scheduling a push cycle. Either alone is enough; both are kept.
-     · ONE DEVICE AT A TIME: a cycle takes the provider's lease in kos_ext
-       (two minutes, the database's clock) or waits for the next.
-     · DELETIONS are an explicit queue, `state.ext.deletes` (a keyed map,
-       synced, so any device can carry it out), written by the owner's
-       delete of a LINKED record — never inferred from a record's absence,
-       so restoring an old backup can never delete anything remotely.
-     · ACTIVITY, NOT PAY (invariant 160): completions pulled from Todoist
-       or Google Tasks log ONE `todo` session a cycle, `metrics.external`,
-       which the Governor prices at nothing; it is activity for the day.
-                                                                          */
+     · SIGN-IN (invariant 157): ext-token keeps the refresh token; a device
+       holds a one-hour access token in MEMORY only — never the kv, state,
+       a backup or a log. A connect needs cloud sign-in.
+     · IDS: every synced record carries `uid`, 32 lowercase hex (random, or
+       derived from an older record's id and `created`, so every device
+       agrees); hex is base32hex, so `gcalId()` is a valid Google event id.
+     · THREE-WAY (invariant 158): `ext.base` holds the mapped fields both
+       sides last agreed on; one side changed takes it, both changed, this
+       app wins. No clock is compared.
+     · NO ECHO (invariant 158): a PULL's write runs inside `inbound(fn)`,
+       which sets the base to what was written and keeps `noteLocal` from
+       scheduling a push.
+     · ONE DEVICE AT A TIME: a cycle takes the provider's two-minute lease
+       in kos_ext (the database's clock) or waits.
+     · DELETIONS: an explicit synced queue, `state.ext.deletes`, written by
+       the delete of a LINKED record — never inferred from absence, so an
+       old backup restored never deletes remotely.
+     · ACTIVITY, NOT PAY (invariant 160): pulled completions log ONE `todo`
+       session a cycle, `metrics.external`, priced at nothing.          */
 (function () {
   "use strict";
   window.KOS = window.KOS || {};

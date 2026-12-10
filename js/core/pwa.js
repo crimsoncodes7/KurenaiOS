@@ -1,23 +1,10 @@
-/* Kurenai OS — core/pwa.js (Build 4b)
-   The page-side PWA runtime:
-
-   - registers sw.js (never on file:// — service workers don't run there;
-     the file:// app keeps working exactly as before, just without offline
-     caching or install);
-   - SAFE UPDATES: a newly installed worker waits; the user gets an explicit
-     "reload to update" offer, and only their confirmation posts
-     SKIP_WAITING and reloads — a running session never mixes old page with
-     new assets;
-   - PERSISTENT STORAGE: navigator.storage.persist() is requested ONCE, at a
-     user-meaningful moment (installing the app, or signing in to cloud
-     sync) — never nagged on every load. Granted or not, browsers may still
-     evict PWA data; the Help view says so plainly, and backups remain the
-     strongest protection;
-   - BACKGROUND SYNC (progressive enhancement only): a one-shot sync tag is
-     registered while changes are pending, and the SW's sync event nudges
-     the page to run a cloud cycle. Correctness never depends on it —
-     cloudsync already retries on online/boot/focus/manual;
-   - keeps the <meta name="theme-color"> in step with the active shop theme.*/
+/* Kurenai OS — core/pwa.js
+   The page-side PWA runtime: registers sw.js (never on file://); SAFE
+   UPDATES — a new worker waits and only the user's confirmation posts
+   SKIP_WAITING and reloads (invariant 38); persist() is requested ONCE at
+   a meaningful moment and never promised (invariant 39); Background Sync
+   only nudges a cloud cycle, never the correctness path; and the
+   theme-color meta follows the active theme.                           */
 (function () {
   "use strict";
   window.KOS = window.KOS || {};

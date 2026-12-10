@@ -1,45 +1,27 @@
 /* Kurenai OS — core/cloudmerge.js
-   The three-way merge for the synced state document.
+   The three-way merge for the synced state document (invariant 33):
+   reconcile two devices' edits instead of last-save-wins or asking.
 
-   WHY THIS EXISTS. kos_state is one JSON document per account, and for a
-   long time it synced as one unit: whoever saved last replaced the whole
-   thing. That is fine for a single device and wrong for two — every edit
-   made on the other device since this one last pulled was silently
-   outvoted, and the guard that stopped the worst of it (refuse the push,
-   ask the user which copy to keep) turned an ordinary two-device day into
-   a dialog. Real multi-device apps never ask; they reconcile.
+   merge(base, local, remote): BASE is the last document both sides agreed
+   on. Each leaf changed on one side only takes that side; changed
+   identically is the same; changed differently, a rule decides:
 
-   THE MODEL. merge(base, local, remote) where BASE is the last document
-   both sides agreed on (the last one this device pushed or pulled), LOCAL
-   is this device's current document and REMOTE is the cloud's. Each leaf
-   is classified against base: changed on one side only → take that side;
-   changed identically → same; changed differently → a rule decides:
+   - RECORD ARRAYS (sessions, events, reminders, assignments, cards …)
+     merge BY ID: both sides' additions survive, a deletion on either side
+     wins, a record edited on both merges field by field with the later
+     `updatedAt` breaking ties. Ids are per-device counters, so a collision
+     (same id, absent from base, different origin) re-keys the LOCAL record
+     and rewrites every reference first (invariant 33a).
+   - ADDITIVE COUNTERS (gold, XP, HP): base + Δlocal + Δremote.
+   - SETS (owned cosmetics) union; KEYED MAPS (progress, srs …) per key.
+   - Any other leaf: an edit war goes local, unless the enclosing record
+     says the remote edit is newer.
 
-   - RECORD ARRAYS (sessions, events, reminders, assignments, cards,
-     planner rows …) merge BY ID: additions from both sides survive, a
-     deletion on either side wins, and a record edited on both sides is
-     merged field by field with the later `updatedAt` breaking ties.
-     Because ids are per-device counters, two devices can mint the same id
-     for different records; a collision is detected (same id, absent from
-     base, clearly different origin) and the LOCAL record is re-keyed to a
-     fresh id, with every reference to it rewritten, before the merge.
-   - ADDITIVE COUNTERS (gold, XP, HP) merge as base + Δlocal + Δremote, so
-     a session logged on each device pays once each and a purchase on one
-     is never undone by earnings on the other.
-   - SETS (owned cosmetics) union.
-   - KEYED MAPS (progress, srs, …) merge per key, recursively.
-   - Everything else is a leaf; a genuine same-leaf edit war goes to the
-     local side (the edit the user is looking at), unless the enclosing
-     record says the remote edit is newer.
+   NO BASE (a first link where both hold data): records union (de-duplicated
+   by id and origin), counters take the larger, and leaf conflicts go to
+   the richer document (more sessions).
 
-   NO BASE (the first link of two devices that both hold data, or a
-   device upgraded from the whole-document era with unsynced edits): every
-   record is treated as added by both sides (union, de-duplicated by id
-   and origin), counters take the larger value rather than the sum, and
-   same-leaf conflicts go to the richer document (more sessions logged).
-
-   This module is PURE: plain JSON in, plain JSON out, no store, no DOM,
-   no network. cloudsync.js owns when it runs and what happens after.   */
+   PURE: plain JSON in and out; cloudsync.js owns when it runs.          */
 (function () {
   "use strict";
   window.KOS = window.KOS || {};

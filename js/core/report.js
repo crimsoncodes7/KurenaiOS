@@ -1,28 +1,19 @@
 /* Kurenai OS — core/report.js
    Reports (roadmap 5.1, docs/reports-plan.md): the periods and the facts.
 
-   PERIODS. A week is Monday–Sunday; a month is a calendar month; a term
-   is a run of plan weeks between breaks of two weeks or more (Christmas,
-   Easter, summer — a one-week half term stays inside its term); a year is
-   the academic year, 1 September to 31 August. Every period is
-   {period, id, start, end} with ISO dates, both inclusive, local time.
+   PERIODS (ISO dates, inclusive, local): a week is Monday–Sunday; a month
+   a calendar month; a term a run of plan weeks split by breaks of two
+   weeks or more (invariant 102d); a year 1 September to 31 August.
 
-   FACTS. `compute(input)` is PURE: it reads only what it is handed (the
-   session ledger, the media rows, the boundary snapshots, plan and task
-   records) and returns plain data, so a saved report is the facts as they
-   stood and is never recomputed (README rule 7). `gather()` assembles the
-   input from the single sources (invariant 26d); `build()` is both.
-
-   The README's rules are applied HERE, at build, so a renderer never has
-   to decide them: a supporting zero is simply absent (rule 1); recall
-   needs 50 reviews, a day chart three active days and a persona five
-   Focus blocks (rule 2); a comparison is a value, never a string, and the
-   words decide "same as" / "new" (rule 5); earnings are past and only
-   counted where the ledger recorded them (rule 6, invariant 100).
-
-   A report rebuilt from history (before the snapshots and the journal
-   existed) leaves out what history cannot support: status moves, title
-   progress ranges and, where the awards were not recorded, earnings.   */
+   FACTS: `compute(input)` is PURE (invariant 102) — the ledger, media
+   rows, snapshots, plan and tasks in, plain data out, so a saved report is
+   never recomputed. `gather()` reads the single sources (invariant 26d);
+   `build()` is both. README rules apply HERE: a supporting zero is absent
+   (1); recall needs 50 reviews, a day chart three active days, a persona
+   five Focus blocks (2); a comparison is a value (5); earnings only where
+   the ledger recorded them (6, invariant 100). A report rebuilt from
+   history leaves out what it cannot support (status moves, progress
+   ranges, unrecorded earnings).                                         */
 (function () {
   "use strict";
   window.KOS = window.KOS || {};
