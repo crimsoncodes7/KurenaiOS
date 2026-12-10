@@ -485,7 +485,7 @@
   }
   function sentState(a) {
     var s = (KOS.store.state.exams.planSent || {})[a.id];
-    var rows = sentRows(a);
+    var rows = sentRows(a).filter(function (e) { return !e.hidden; });
     return s || rows.length ? { at: s ? s.at : null, n: rows.length, done: rows.filter(function (e) { return e.done; }).length } : null;
   }
   /* THE ONE WRITE of the plan (invariant 126): this exam's sessions as

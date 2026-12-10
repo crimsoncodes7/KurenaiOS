@@ -209,9 +209,9 @@
   /* every leaf the plan covers in weeks ending on or before `upTo`, class
      or personal — read from the rows' own leaf links (invariant 82) */
   function pacingCovered(upTo, subject) {
-    if (!KOS.pacing || !KOS.pacing.entries) return [];
+    if (!KOS.pacing || !KOS.pacing.visible) return [];
     var seen = {}, out = [];
-    KOS.pacing.entries().forEach(function (e) {
+    KOS.pacing.visible().forEach(function (e) {
       if (!e || !e.wb || !e.subject || (subject && e.subject !== subject)) return;
       if (KOS.srs.addDays(e.wb, 6) > upTo) return;
       (e.refs || []).forEach(function (r) {
@@ -599,7 +599,7 @@
     if (!p) return false;
     var pr = KOS.store.peekProgress ? KOS.store.peekProgress(p.subject, p.ref) : null;
     if (pr && (pr.status === "started" || pr.status === "done")) return true;
-    return !!(KOS.pacing && KOS.pacing.entries().some(function (e) {
+    return !!(KOS.pacing && KOS.pacing.visible().some(function (e) {
       return e.done && e.subject === p.subject && (e.refs || []).indexOf(p.ref) !== -1;
     }));
   }
@@ -608,7 +608,7 @@
     var p = KOS.spec.parse(k);
     if (!p || !KOS.pacing) return null;
     var wk = null;
-    KOS.pacing.entries().forEach(function (e) {
+    KOS.pacing.visible().forEach(function (e) {
       if (e.subject !== p.subject || (e.refs || []).indexOf(p.ref) === -1 || KOS.srs.addDays(e.wb, 6) < from) return;
       if (!wk || e.wb < wk) wk = e.wb;
     });

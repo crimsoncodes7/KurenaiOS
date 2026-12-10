@@ -619,6 +619,8 @@
     return P().weeks.filter(function (w) { return w.wb === wb; })[0] || null;
   }
   function entries() { return P().entries; }
+  /* every row a derived read sees: a hidden row is soft-deleted (84, PR-45) */
+  function visible() { return P().entries.filter(function (e) { return !e.hidden; }); }
   function entryById(id) {
     return P().entries.filter(function (e) { return e.id === id; })[0] || null;
   }
@@ -1005,6 +1007,7 @@
     isBreak: isBreak,
     isMock: isMock,
     entries: entries,
+    visible: visible,
     entryById: entryById,
     entriesFor: entriesFor,
     leafOf: leafOf,

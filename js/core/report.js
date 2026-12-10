@@ -1271,8 +1271,8 @@
     if (p.period === "week" && KOS.pacing && KOS.pacing.weekAt) {
       var w = KOS.pacing.weekAt(p.start);
       if (w) { input.planWb = w.wb; input.planRows = KOS.pacing.entriesFor(w.wb, null, "personal"); }
-    } else if (KOS.pacing && KOS.pacing.entries) {
-      input.planRows = KOS.pacing.entries().filter(function (e) { return e.source === "personal" && e.wb >= p.start && e.wb <= p.end; });
+    } else if (KOS.pacing && KOS.pacing.visible) {
+      input.planRows = KOS.pacing.visible().filter(function (e) { return e.source === "personal" && e.wb >= p.start && e.wb <= p.end; });
     }
     /* attempts feed every period's Exams card (5.8) and a longer period's
        results */

@@ -14,6 +14,9 @@
      D · ST-50       Due today's Reviewed and Accuracy count only flashcard
                      ratings: a quiz answer (q:), an exam self-mark (e:) and a
                      redo item (x:) are not reviewed cards.
+     E · PR-45       KOS.pacing.visible(): a hidden row leaves pacingCovered,
+                     nextInPacing, leafCovered, a month report's plan rows
+                     and the exam plan's sent count.
 
    Run: node tools/smoke213.test.js */
 "use strict";
@@ -101,15 +104,45 @@ step("D · ST-50: Due today's Reviewed and Accuracy count flashcards, not questi
   eq(rows.length, 6, "six ratings logged");
   eq(rows.filter(K.reviewLog.isCard).map((r) => r.key).sort(), ["compsci:4.2.1.2:0", "compsci:4.2.1.2:1", "compsci:4.2.1.2:1"], "isCard keeps only the flashcards");
   K.show("review", { tab: "due" }); await app.settle();
-  await new Promise((r) => W.setTimeout(r, 50)); await app.settle();
+  await new Promise((r) => setTimeout(r, 50)); await app.settle();
   eq(q("[data-ui~='review.today-n']").textContent, "2", "Reviewed is the two cards");
   eq(q("[data-ui~='review.today-acc']").textContent, "67%", "Accuracy is 2 of the 3 card ratings");
   eq(app.errors, [], "no errors");
 });
 
+step("E · PR-45: a hidden Pacing row leaves the exam scope, 'next in pacing', the sent count and a month's plan rows", async () => {
+  await fresh();
+  K.pacing.ensureSeeded();
+  const weeks = K.pacing.weeks();
+  const used = new Set(K.pacing.entries().filter((e) => e.subject === "compsci").flatMap((e) => e.refs || []));
+  const leaf = K.spec.resolve(["compsci:4.1"]).map((k) => k.split(":")[1]).find((r) => !used.has(r));
+  assert(leaf, "a CS leaf no row reaches");
+  const key = "compsci:" + leaf, wb = weeks[0].wb, end = weeks[weeks.length - 1].wb;
+  const row = K.pacing.addEntry({ wb: wb, subject: "compsci", source: "personal", title: "Only row on " + leaf, refs: [leaf], tag: "exam:zz" });
+  assert(row, "the row is added");
+  assert(K.exams.pacingCovered(end, "compsci").indexOf(key) !== -1, "a visible row puts its leaf in the plan's scope");
+  eq(K.exams.nextInPacing(key, wb), wb, "and is next in pacing");
+  K.pacing.updateEntry(row.id, { hidden: true });
+  assert(K.pacing.entries().indexOf(row) !== -1 && K.pacing.visible().indexOf(row) === -1, "entries() keeps it, visible() leaves it out");
+  assert(K.exams.pacingCovered(end, "compsci").indexOf(key) === -1, "hidden, it is out of the scope");
+  eq(K.exams.nextInPacing(key, wb), null, "and nowhere next");
+  K.pacing.updateEntry(row.id, { done: true });
+  assert(!K.exams.leafCovered(key), "a ticked hidden row does not cover its leaf");
+  const input = await new Promise((res) => K.report.gather({ period: "month", start: wb, end: K.srs.addDays(wb, 30) }, {}, res));
+  assert(!input.planRows.some((e) => e.id === row.id), "a month's plan rows leave it out");
+  if (K.examSession && K.examSession.schedule) {
+    const st = K.examSession.schedule({ id: "zz", subject: "compsci", tier: "real_exam", date: K.srs.addDays(K.srs.todayISO(), 30), scope: {} }).sent;
+    assert(!st || st.n === 0, "the exam plan's sent count leaves it out: " + JSON.stringify(st));
+  }
+  eq(app.errors, [], "no errors");
+});
+
+let ran = 0;
+process.on("exit", (code) => { if (!code && ran !== steps.length) { console.log("smoke213: only " + ran + " of " + steps.length + " steps ran"); process.exitCode = 1; } });
 (async () => {
   let failed = 0;
   for (const [name, fn] of steps) {
+    ran++;
     try { await fn(); console.log("  ok  " + name); }
     catch (e) {
       failed++;
