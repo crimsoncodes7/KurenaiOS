@@ -700,10 +700,10 @@
   "batch": 1,
   "areaStatus": "complete",
   "fixed": {
-   "status": "partial",
-   "on": "ca3f878c",
-   "release": "kos-qol-6",
-   "how": "the lazy half (the first press opens the sheet) fixed by 893b8ffa; still open: the exam Review's capture saves topicRef null and the paper title as topicTitle, with no a:<uid> in the deep link"
+   "status": "fixed",
+   "on": "8fd7138b",
+   "release": "kos-qol-12",
+   "how": "893b8ffa (kos-qol-6) the lazy half; 72990000 (N3a): the exam Review's '+ Log error' passes topicRef, topicTitle and a:<uid> (smoke210)"
   },
   "carbon": {
    "verdict": "CONFIRMED",
@@ -1222,10 +1222,10 @@
   "batch": 1,
   "areaStatus": "complete",
   "fixed": {
-   "status": "partial",
-   "on": "0c93408a",
-   "release": "kos-qol-5",
-   "how": "8fe56a19 makes a fresh Sample seed build its flashcard schedules; still open: a Sample account seeded before kos-qol-5 is never re-seeded, so it keeps no schedules"
+   "status": "fixed",
+   "on": "8fd7138b",
+   "release": "kos-qol-12",
+   "how": "8fe56a19 (kos-qol-5) a fresh seed; 56b57da8 (N3a): a Sample seeded before kos-qol-5 with no schedules is re-seeded (smoke210 I)"
   },
   "carbon": {
    "verdict": "CONFIRMED",

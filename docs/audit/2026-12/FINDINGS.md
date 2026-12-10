@@ -9,8 +9,8 @@ Status: **complete** = the auditor finished and re-checked its P0/P1s; **partial
 | ID | Area | Batch | Status | P0 | P1 | P2 | P3 | Total | Fixed |
 |---|---|---|---|---|---|---|---|---|---|
 | PR | Focus, Reminders, Routines, Daily Review, Calendar, Pacing | 1 | complete | 0 | 0 | 8 | 2 | 10 | 8 |
-| EX | Exams hub, Files, ink/Pencil surfaces | 1 | complete | 0 | 4 | 9 | 3 | 16 | 15 |
-| ST | Study desks, topic page, Review, Assignments, the Error Log | 1 | complete | 0 | 2 | 6 | 6 | 14 | 6 |
+| EX | Exams hub, Files, ink/Pencil surfaces | 1 | complete | 0 | 4 | 9 | 3 | 16 | 16 |
+| ST | Study desks, topic page, Review, Assignments, the Error Log | 1 | complete | 0 | 2 | 6 | 6 | 14 | 7 |
 | SY | Background redraws / cloud sync disrupting work | 1 | complete | 1 | 1 | 7 | 3 | 12 | 11 |
 | DI | Reliability and data integrity (store, merge, sync, IndexedDB, integrations) | 1 | complete | 0 | 3 | 1 | 2 | 6 | 4 |
 | AP | Architecture, maintainability, performance, loading, docs drift | 1 | complete | 0 | 1 | 2 | 3 | 6 | 4 |
@@ -36,7 +36,7 @@ Status: **complete** = the auditor finished and re-checked its P0/P1s; **partial
 | CARBON | Found by Carbon in batch 4 (omission hunt) | 4 | complete | 0 | 0 | 1 | 0 | 1 | 1 |
 | CARBON | Batch 4 pre-hunt (Carbon, before the batch's auditors) | 4 | complete | 0 | 2 | 6 | 0 | 8 | 8 |
 | CARBON | Horizontal Sweep 2 (Carbon) | S2 | complete | 0 | 3 | 3 | 0 | 6 | 6 |
-| | **All** | | | 5 | 37 | 106 | 89 | 237 | 183 |
+| | **All** | | | 5 | 37 | 106 | 89 | 237 | 185 |
 
 ## Every P0 and P1
 
@@ -302,7 +302,7 @@ Productivity after Phase 1: every page and dialog of the area works cold (truly 
 - **Carbon:** {"verdict": "CONFIRMED", "note": "Confirmed P2 (invariant 69): css/views/exams.css:820 places `@media (pointer: coarse) { .k-ex-mchip { min-block-size: var(--hit-coarse); ... } }` above the equal-specificity base rule `.k-ex-mchip { min-block-size: var(--sp-26); ... }` at :823, overriding the 44 px coarse-pointer floor down to 26 px.", "evidence": "Verified cascade order directly at css/views/exams.css:820-824."}
 - **Fixed:** {"status": "fixed", "on": "8fd7138b", "release": "kos-qol-12", "how": "059b39f8: N2 on neon/phase3-wave2-n2 (smoke209)"}
 
-### EX-57 [P2] '+ Log error' on the Ink tab and the exam Review does nothing on its first press after a load: the Error Log capture asks a lazy-loader method that does not exist — PARTIAL in kos-qol-6
+### EX-57 [P2] '+ Log error' on the Ink tab and the exam Review does nothing on its first press after a load: the Error Log capture asks a lazy-loader method that does not exist — FIXED in kos-qol-12
 
 - **What:** Cold-load a topic page (ipadl), open Handwritten and press '+ Log error' within the first seconds: no sheet opens (KOS.errorLogUI false before, no .k-dialog-overlay 3 s later). The same on a cold exam Review's Marks lost card '+ Log error' (mac). A second press later works, only because the background warm-up has loaded page-errorlog by then; with Save-Data on (lazy.js:291 skips warming) it would never open until the Error Log page is visited. The post-mortem's costly-card pill works (it logs without the sheet). Also: the Review's capture saves topicRef null and topicTitle = the paper's title, so the Error Log hub lists 'Practice paper 2 · Real exam' as an error-prone TOPIC, and its deep link opens the exam's latest review, not this attempt. Reproduced twice on each surface.
 - **Root cause:** js/core/errorlog.js:166 — `if (KOS.lazy && KOS.lazy.ensure) KOS.lazy.ensure(["page-errorlog"], openNow)`: KOS.lazy has no `ensure` (js/core/lazy.js:519 exports need/needs/…), so when the bundle is not in yet openCapture silently returns. js/modules/examreview.js:132-143 passes no topicRef and a deepLink without `sub: 'a:' + e.uid`.
@@ -312,7 +312,7 @@ Productivity after Phase 1: every page and dialog of the area works cold (truly 
 - **Accounts:** ["dense"]
 - **Phase 1 change:** U8 (157ac693)
 - **Carbon:** {"verdict": "CONFIRMED", "note": "Confirmed P2: two distinct bugs verified — (1) js/core/errorlog.js:166 calls non-existent KOS.lazy.ensure (shared with ST-47), dropping cold '+ Log error' taps on Handwritten and Exam Review; (2) js/modules/examreview.js:116-124 passes no topicRef and sets topicTitle to the paper title with deepLink missing `sub: 'a:' + e.uid`.", "evidence": "Verified typeof KOS.lazy.ensure === 'undefined' at js/core/errorlog.js:166 and inspected js/modules/examreview.js:116-124."}
-- **Fixed:** {"status": "partial", "on": "ca3f878c", "release": "kos-qol-6", "how": "the lazy half (the first press opens the sheet) fixed by 893b8ffa; still open: the exam Review's capture saves topicRef null and the paper title as topicTitle, with no a:<uid> in the deep link"}
+- **Fixed:** {"status": "fixed", "on": "8fd7138b", "release": "kos-qol-12", "how": "893b8ffa (kos-qol-6) the lazy half; 72990000 (N3a): the exam Review's '+ Log error' passes topicRef, topicTitle and a:<uid> (smoke210)"}
 
 ### EX-58 [P2] The docked ink bar now overflows in Page view on Mac and both iPad orientations: Paste and Table pushed Paper and Float behind the › arrow — FIXED in kos-qol-12
 
@@ -469,7 +469,7 @@ Study-core on fa4264d0: 14 findings (P0 0, P1 2, P2 5, P3 7). The Phase 1 Error 
 - **Carbon:** {"verdict": "CONFIRMED", "note": "Confirmed P2: js/core/reviewlog.js:99 defines `isCard(r)` as `!/^(code|ja|mind):/.test(String(r.key))`, letting `q:`, `e:`, and `x:` question/redo schedule rows through into js/modules/due.js:268's 'Today so far · Reviewed' and 'Accuracy' figures.", "evidence": "Verified at js/core/reviewlog.js:99 and js/modules/due.js:265-271."}
 - **Fixed:** {"status": "fixed", "on": "8fd7138b", "release": "kos-qol-12", "how": "ebe7dec7: C2 (smoke213)"}
 
-### ST-51 [P2] The Sample account is built with no flashcard schedules: Due today, Card stats and every desk's Cards strip read empty (0 / 1,894) — PARTIAL in kos-qol-5
+### ST-51 [P2] The Sample account is built with no flashcard schedules: Due today, Card stats and every desk's Cards strip read empty (0 / 1,894) — FIXED in kos-qol-12
 
 - **What:** Since 1A the sample builder is its own lazy bundle and runs as soon as it arrives, before the curriculum bundles: KOS.srs.cardsFor() returns no cards then, so the ~40 studied topics' card records (sample.js:66-73) are never written. Rebuilt from scratch on slot 3 (sample localStorage + every -sample IndexedDB deleted, switched back to Sample): sampleSeeded true, 283 sessions (72 flashcard sessions claiming 1,468 cards), but state.srs has 0 keys, while KOS.srs.cardsFor('compsci','4.1.1.1') returns 15 a few seconds later. Result on Sample: Due today '0 cards due', Card stats 'No review history in this scope', the CS desk's Review strip '0 due · — recall · 0 / 1894', topic inspectors 'Cards scheduled 0 / 17' on topics marked studied — the demo account the audits judge 'full' cannot show a review queue.
 - **Root cause:** js/main.js:347-352 lazy.need('sample') then KOS.sample.ensure() with no wait for the content bundles; js/core/sample.js:67 KOS.srs.cardsFor(...) reads the not-yet-loaded curriculum (invariant 168: anything computed or saved must not miss). Introduced by 0c281eb7 (1A, 'the sample account leaves boot').
@@ -479,7 +479,7 @@ Study-core on fa4264d0: 14 findings (P0 0, P1 2, P2 5, P3 7). The Phase 1 Error 
 - **Accounts:** ["sample"]
 - **Phase 1 change:** 1A (0c281eb7) sample.js as a lazy bundle
 - **Carbon:** {"verdict": "CONFIRMED", "note": "Confirmed P2, with root-cause correction: sample.js:67 does NOT need the heavy content-* bundles loaded before seeding — KOS.srs.cardsFor() only needs c.key from the stand-ins. The true root cause for fresh Sample boots is AP-21 (index.html:185), closed by origin/fix/2026-12-AP-21 (442 srs keys seeded with 0 content-* bundles loaded). Only sample.js:353's early exit on existing sampleSeeded:true profiles remains if an already-broken Sample namespace is not reset.", "evidence": "Incremental lazy boot with kurenai-os-data-mode='sample': state.srs keys = 0 on fa4264d0 vs 442 on origin/fix/2026-12-AP-21 with lazy.loaded containing js/core/sample.js and zero content-* bundles."}
-- **Fixed:** {"status": "partial", "on": "0c93408a", "release": "kos-qol-5", "how": "8fe56a19 makes a fresh Sample seed build its flashcard schedules; still open: a Sample account seeded before kos-qol-5 is never re-seeded, so it keeps no schedules"}
+- **Fixed:** {"status": "fixed", "on": "8fd7138b", "release": "kos-qol-12", "how": "8fe56a19 (kos-qol-5) a fresh seed; 56b57da8 (N3a): a Sample seeded before kos-qol-5 with no schedules is re-seeded (smoke210 I)"}
 
 ### ST-56 [P2] Due today › Questions back: after answering, the primary button reads 'See your score →' and does nothing; the working 'Next question →' sits below it (audited P3, Carbon RECLASSIFY) — FIXED in kos-qol-6
 
