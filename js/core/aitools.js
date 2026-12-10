@@ -2001,6 +2001,58 @@
     }
   });
 
+  /* the Error Log (CARBON-1-4, invariant 71a): read, add and resolve, with
+     Undo; it moves no XP, gold or HP (KOS.errorLog) */
+  var EL_SUBJ = ["compsci", "maths", "it", "code", "ja", "mind", "creatives", "general"];
+  function elRow(x) {
+    return { id: x.id, title: x.title, subject: x.subject, topic: x.topicTitle || x.topicRef || null, status: x.status,
+      types: x.mistakeTypes, wrong: x.wrongNote || null, rule: x.ruleNote || null, reviews: x.reviewCount };
+  }
+  def("errorlog_list", {
+    desc: "The Error Log: logged mistakes, newest first, with their reasons and the rule to remember. Open ones by default.",
+    category: "study", tier: "read", read: true,
+    params: { subject: { type: "string", enum: EL_SUBJ }, status: { type: "string", enum: ["open", "resolved", "all"] } },
+    run: function (args, cb) {
+      var st = args.status || "open", s = KOS.store.state.errorLog;
+      var items = ((s && s.items) || []).filter(function (x) {
+        return (!args.subject || x.subject === args.subject) && (st === "all" || (st === "resolved") === (x.status === "resolved"));
+      }).sort(function (a, b) { return (b.createdAt || 0) - (a.createdAt || 0); });
+      cb(null, { open: KOS.errorLog.openCount(), shown: Math.min(items.length, 60), items: items.slice(0, 60).map(elRow) });
+    }
+  });
+  def("errorlog_add", {
+    desc: "Log a mistake in the Error Log: what went wrong and the rule to remember.",
+    category: "study", tier: "reversible", read: false,
+    params: {
+      title: { type: "string", required: true, minLen: 1, maxLen: 220 },
+      subject: { type: "string", enum: EL_SUBJ },
+      wrongNote: { type: "string", maxLen: 600 },
+      ruleNote: { type: "string", maxLen: 600 },
+      mistakeTypes: { type: "array", maxLen: 7, items: { type: "string", enum: KOS.errorLog.MISTAKE_TYPES.map(function (t) { return t.id; }) } }
+    },
+    run: function (args, cb) {
+      var r = KOS.errorLog.add({ title: args.title, subject: args.subject, wrongNote: args.wrongNote, ruleNote: args.ruleNote,
+        mistakeTypes: args.mistakeTypes, source: "manual" });
+      cb(null, elRow(r), { label: "remove the mistake", run: function (ucb) { KOS.errorLog.remove(r.id); ucb(null); } });
+    }
+  });
+  def("errorlog_resolve", {
+    desc: "Mark a logged mistake resolved (or reopen it).",
+    category: "study", tier: "reversible", read: false,
+    params: { id: { type: "string", required: true, minLen: 1, maxLen: 48 }, resolved: { type: "boolean", required: true } },
+    run: function (args, cb) {
+      function go() {
+        var L = KOS.errorLog, cur = L.get(args.id);
+        if (!cur) { cb(fail("No logged mistake with id " + args.id + ".")); return; }
+        if (!L.setStatus) { cb(fail("The Error Log could not load.")); return; }
+        var prev = cur.status, r = L.setStatus(cur.id, args.resolved ? "resolved" : "open");
+        cb(null, elRow(r), { label: "put its status back", run: function (ucb) { L.setStatus(cur.id, prev); ucb(null); } });
+      }
+      if (KOS.errorLog.setStatus || !(KOS.lazy && KOS.lazy.need)) { go(); return; }
+      KOS.lazy.need("page-errorlog").then(go, go);
+    }
+  });
+
   def("todo_delete_task", {
     desc: "Delete a reminder. Permanent.",
     category: "planner", tier: "consequential", read: false,

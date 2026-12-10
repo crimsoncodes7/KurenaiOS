@@ -34,6 +34,12 @@
                  empties the store
      I · AA-38   Storage's per-database size counts a stored binary's own
                  bytes (a 1 MB buffer measures at least 1 MB)
+     J · CARBON-1-4  the Error Log joins the rest of the app: global search
+                 finds an entry by its notes and opens it; the Assistant
+                 lists, adds and resolves mistakes, each write with Undo; the
+                 restore tally counts logged mistakes; two devices' mistake
+                 types merge as a set; Turn into flashcard has an Undo that
+                 removes the card and unlinks it
 
    Run: node tools/smoke215.test.js */
 "use strict";
@@ -364,6 +370,55 @@ step("I · AA-38: a database's size counts its stored binaries", async () => {
   db.close();
   const after = await cbp((c) => S.size("files", c));
   assert(after - before >= (1 << 20), "a 1 MB binary measures at least 1 MB: +" + (after - before) + " B");
+  eq(app.errors, [], "errors");
+});
+
+/* ---------------- J · CARBON-1-4 ---------------- */
+const searchAll = (term) => new Promise((res) => K.search.run(term, (g, done) => { if (done) res(g); }));
+const tool = (name, args) => new Promise((res) => K.ai.tools.execute(name, args, (err, out, undo) => res({ err, out, undo })));
+step("J · CARBON-1-4: the Error Log in search, the Assistant, the tally, the merge and the flashcard push's Undo", async () => {
+  await fresh();
+  const e = K.errorLog.add({ title: "Sign error in the chain rule", subject: "maths", ruleNote: "differentiate the inside zanzibar", mistakeTypes: ["careless"] });
+  /* search, by a word in its notes */
+  const gs = await searchAll("zanzibar");
+  const g = gs.find((x) => x.id === "errorlog");
+  assert(g && g.items.length === 1 && /chain rule/.test(g.items[0].title), "search finds the entry: " + JSON.stringify(gs.map((x) => x.id)));
+  g.items[0].open(); await app.settle();
+  assert(/errorlog/.test(W.location.hash), "and opens the Error Log: " + W.location.hash);
+  for (let i = 0; i < 4; i++) await app.settle();
+  const sv = q("[data-ui~='errorlog.dlg-save']"), dlg = sv && sv.closest("[role='dialog'],dialog");
+  assert(dlg && /Save changes/.test(sv.textContent) && qa("input, textarea", dlg).some((f) => /chain rule/.test(f.value)), "the entry opens in its editor");
+  qa("button", dlg).find((b) => b.textContent === "Cancel").click();
+  await app.settle();
+  /* the Assistant */
+  for (const n of ["errorlog_list", "errorlog_add", "errorlog_resolve"]) assert(K.ai.tools.get(n), "the Assistant has " + n);
+  const l1 = await tool("errorlog_list", {});
+  assert(!l1.err && l1.out.items.some((x) => x.id === e.id && x.rule === "differentiate the inside zanzibar"), "errorlog_list reads it");
+  const a = await tool("errorlog_add", { title: "Off-by-one in a loop bound", subject: "code", mistakeTypes: ["edge"] });
+  assert(!a.err && K.errorLog.get(a.out.id) && a.undo, "errorlog_add logs, with Undo");
+  await new Promise((r) => a.undo.run(r));
+  assert(!K.errorLog.get(a.out.id), "its Undo removes it");
+  const rs = await tool("errorlog_resolve", { id: e.id, resolved: true });
+  assert(!rs.err && K.errorLog.get(e.id).status === "resolved" && rs.undo, "errorlog_resolve resolves, with Undo");
+  await new Promise((r) => rs.undo.run(r));
+  eq(K.errorLog.get(e.id).status, "open", "its Undo reopens it");
+  eq((await tool("errorlog_list", { status: "all", subject: "maths" })).out.items.length, 1, "filters by subject");
+  /* the restore and first-link tally */
+  eq(K.store.tally(K.store.state)["logged mistakes"], 1, "the tally counts logged mistakes");
+  /* the cloud merge: mistake types as a set */
+  const base = { errorLog: { v: 1, items: [Object.assign({}, e, { mistakeTypes: ["careless"] })] } };
+  const loc = { errorLog: { v: 1, items: [Object.assign({}, e, { mistakeTypes: ["careless", "misread"] })] } };
+  const rem = { errorLog: { v: 1, items: [Object.assign({}, e, { mistakeTypes: ["careless", "method"] })] } };
+  const m = K.cloudmerge.merge(base, loc, rem);
+  eq(m.doc.errorLog.items[0].mistakeTypes.slice().sort(), ["careless", "method", "misread"], "both devices' types survive");
+  /* Turn into flashcard, then Undo */
+  await new Promise((r) => K.lazy && K.lazy.need ? K.lazy.need(["page-errorlog"]).then(r, r) : r());
+  const fc = K.errorLog.toFlashcard(e.id);
+  assert(fc.ok && fc.cardId != null && typeof fc.undo === "function", "the push returns an Undo");
+  const has = () => ((K.store.state.custom && K.store.state.custom.cards) || []).some((c) => c.id === fc.cardId);
+  assert(has() && K.errorLog.get(e.id).cardId === fc.cardId, "the card is made and linked");
+  fc.undo();
+  assert(!has() && K.errorLog.get(e.id).cardId == null, "Undo removes the card and unlinks it");
   eq(app.errors, [], "errors");
 });
 

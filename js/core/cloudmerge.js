@@ -124,7 +124,7 @@
   var SET_FIELDS = { refs: true, include: true, exclude: true, workOn: true,
     /* a reminder's completion history (epoch ms): two devices completing
        it both keep their entry (RC21, PR-27) */
-    completions: true };
+    completions: true, mistakeTypes: true };
   /* ORDERED lists merge whole: a changed list on both sides is one leaf
      (the enclosing record's rule decides, else local), never element-wise —
      merging an ordering position by position can double one item and lose

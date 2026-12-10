@@ -1204,7 +1204,7 @@
      first link report these before and after. Counts only, never content. */
   var TALLY = [["sessions", "sessions"], ["srs", "scheduled cards"], ["assignments.items", "assignments"],
     ["reminders.items", "reminders"], ["calendar.events", "events"], ["exams.assessments", "exams and deadlines"],
-    ["goals.items", "goals"], ["routines.items", "routines"], ["pacing.entries", "plan rows"], ["wishlist.items", "wishlist items"]];
+    ["goals.items", "goals"], ["routines.items", "routines"], ["pacing.entries", "plan rows"], ["wishlist.items", "wishlist items"], ["errorLog.items", "logged mistakes"]];
   function tally(doc) {
     var out = {};
     TALLY.forEach(function (t) {

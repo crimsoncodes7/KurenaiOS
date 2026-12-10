@@ -1,9 +1,9 @@
 /* Kurenai OS — core/searchmore.js
    The rest of the cross-app search, loaded on the first search (the lazy
    bundle "search-more"): the Pages table, Exams, Code projects and tasks,
-   the Creatives Portfolio and drafts, and the Wall (quality W7: SH-07,
-   CO-38, CR-37, AX-32). The same two rules as search.js hold: a pure read,
-   and nothing private (invariant 71). It is a bundle of its own to keep
+   the Creatives Portfolio and drafts, the Wall (quality W7: SH-07,
+   CO-38, CR-37, AX-32) and the Error Log (CARBON-1-4). The same two rules
+   as search.js hold: a pure read, and nothing private (invariant 71). It is a bundle of its own to keep
    the boot payload down; core/search.js composes its groups. */
 (function () {
   "use strict";
@@ -213,6 +213,22 @@
   }
 
 
+  /* the Error Log (CARBON-1-4): an entry by its title, notes or topic */
+  function errorLogDomain(q, ts) {
+    var L = KOS.errorLog, s = KOS.store.state.errorLog;
+    var out = ((s && s.items) || []).filter(function (x) {
+      return x && hits([x.title, x.context, x.wrongNote, x.ruleNote, x.topicTitle].join(" "), ts);
+    });
+    if (!out.length || !L) return null;
+    return {
+      id: "errorlog", view: "errorlog", label: "Error Log",
+      items: rank(out, ts, function (x) { return x.title; }).slice(0, PER_DOMAIN).map(function (x) {
+        return { title: x.title, sub: "Mistake · " + ((L.SUBJ_MAP[x.subject] || {}).short || "General") + (x.status === "resolved" ? " · resolved" : ""),
+          meta: clip(x.ruleNote || x.wrongNote || x.topicTitle, 70),
+          open: function () { KOS.show("errorlog"); if (L.get(x.id)) L.openCapture(L.get(x.id)); } };
+      })
+    };
+  }
 
   /* a topic's notes, quiz and exam words, built once when its content is in
      (CC-28); figures are drawings and left out */
@@ -246,6 +262,6 @@
   KOS.search.more = {
     noteText: noteText, tier: tier,
     PAGES: PAGES, pages: pagesDomain, drafts: draftsDomain,
-    sync: [codeDomain, creativesDomain, examsDomain, achievementsDomain]
+    sync: [codeDomain, creativesDomain, examsDomain, achievementsDomain, errorLogDomain]
   };
 })();
