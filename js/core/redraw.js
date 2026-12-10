@@ -594,12 +594,16 @@
     if (KOS.inkUI && KOS.inkUI.busy && KOS.inkUI.busy()) return false;
     return applyMarked(why);
   }
+  /* capture: a page turn redraws its own button before the click would
+     bubble here. SY-28: a click that mounts a new run (Quiz after
+     Flashcards, a deck after Edit › Done) gives the held change its line
+     or chip again, so it is never left unsaid */
   document.addEventListener("click", function (e) {
-    if (!pending) return;
-    var t = e.target && e.target.closest ? e.target.closest("[role='tab'], [data-ui~='topic.page'], [data-ui~='topic.reader-step']") : null;
-    var m = mainEl();
-    if (t && m && m.contains(t)) setTimeout(function () { safePoint("turn"); }, 0);
-  }, true);   /* capture: a page turn redraws its own button before the click would bubble here */
+    var m = mainEl(), n = e.target;
+    if (!pending || !m) return;
+    var t = n && n.closest && m.contains(n) && n.closest("[role='tab'], [data-ui~='topic.page'], [data-ui~='topic.reader-step']");
+    setTimeout(function () { if (!(t && safePoint("turn"))) KOS.changes.place(); }, 0);
+  }, true);
   /* the short values on the page, by hook and place, to ring what moved */
   function values() {
     var m = mainEl(), out = {}, seen = {};
