@@ -289,8 +289,10 @@ step("D · Code: shared per-runner status and boot timeout never blames learner 
     assert(seenTimeouts.includes(8000), "fresh SQL keeps 8000 ms boot watchdog: " + JSON.stringify(seenTimeouts));
     assert(!coldSqlCheck.passed && coldSqlCheck.runner && coldSqlCheck.runner.kind === "runner", "boot timeout sets c.runner: " + JSON.stringify(coldSqlCheck));
     assert(!coldSqlCheck.stopped && !coldSqlCheck.compile && coldSqlCheck.results.length === 0, "boot timeout does not fail case 1 or blame compile");
-    eq(R.runnerStatus("sql").state, "failed", "SQL runner status becomes failed");
-    assert(!btn.disabled && btn.textContent === "▶ Run", "failed state restores original label and re-enables for retry");
+    /* CO-39: SQLite still loading is NOT killed, so it stays booting (the
+       old "failed" here restarted the download on every retry) */
+    eq(R.runnerStatus("sql").state, "booting", "SQL runner keeps loading after a boot timeout");
+    assert(btn.disabled && btn.textContent === "Loading SQLite…", "Run waits for SQLite instead of offering a retry that restarts it");
     const bootCard = K.codeUI.errorCard(coldSqlCheck.runner);
     assert(!/loop|Did not finish/i.test(bootCard.textContent), "boot timeout card never blames learner loop: " + bootCard.textContent);
     const resEl = K.codeUI.results(coldSqlCheck);
@@ -313,8 +315,8 @@ step("D · Code: shared per-runner status and boot timeout never blames learner 
     const coldWasm = await pWasm;
     assert(seenTimeouts.includes(60000), "cold WASM keeps 60000 ms boot watchdog: " + JSON.stringify(seenTimeouts));
     assert(!coldWasm.ok && coldWasm.error.kind === "runner", "cold WASM boot timeout is kind=runner: " + JSON.stringify(coldWasm.error));
-    eq(R.runnerStatus("wasm").state, "failed", "WASM status becomes failed");
-    assert(!wBtn.disabled && wBtn.textContent === "▶ Run" && wLim.hidden, "WASM failure restores Run label and hides limit");
+    eq(R.runnerStatus("wasm").state, "booting", "WASM keeps loading after a boot timeout (CO-39)");
+    assert(wBtn.disabled && wBtn.textContent === "Starting .NET…", "Run waits for .NET");
     const wasmCard = K.codeUI.errorCard(coldWasm.error);
     assert(!/loop|Did not finish/i.test(wasmCard.textContent), "WASM boot timeout never blames learner loop: " + wasmCard.textContent);
 

@@ -54,7 +54,7 @@
   function bootTimeoutErr(which, ms) {
     return { ok: false, stdout: "", steps: 0, ms: ms,
       error: { code: "BOOT_TIMEOUT", kind: "runner", runner: which, line: 0,
-        msg: runnerName(which) + " took too long to start — your code was not run. Try again." } };
+        msg: runnerName(which) + " is still loading — your code was not run. Try again in a moment." } };
   }
   function runnerFailedErr(which, detail) {
     return { ok: false, stdout: "", steps: 0, ms: 0,
@@ -173,9 +173,9 @@
         if (!p) return;
         delete rtPending[id];
         var booting = rtState !== "ready";
-        rtKill();
-        if (booting) { rtInfo.error = "timed out while starting"; rtSet("failed"); }
-        else rtEmit();
+        /* CO-39: a runtime still loading keeps loading (killing it restarted
+           the download); only one that answered failed is replaced */
+        if (booting) emitStatus("wasm"); else { rtKill(); rtEmit(); }
         res(booting ? bootTimeoutErr("wasm", ms) : { ok: false, stdout: "", steps: 0, ms: ms,
           error: { code: "TIMEOUT", kind: "timeout", msg: "Stopped after " + (ms / 1000) + " seconds.", line: 0 } });
       }, ms);
@@ -257,20 +257,20 @@
   }
   function sqlRun(req) {
     var src = req.src != null ? req.src : (req.files || []).map(function (f) { return f.src; }).join("\n");
-    var fresh = !sqlw;
     if (sqlFailed && !sqlw) { sqlBroken = false; sqlFailed = false; sqlError = null; }
     if (sqlBroken || typeof window.Worker !== "function" || !/^https?:$/.test(location.protocol) || !(sqlw = sqlw || sqlMake())) {
       return Promise.resolve({ ok: false, stdout: "", steps: 0, ms: 0, error: { code: "SQL_UNAVAILABLE", kind: "runner", line: 0,
         msg: "SQL runs in a worker, which needs the app served over http(s)." } });
     }
     var id = ++seq;
-    var ms = fresh ? WATCHDOG + 4000 : WATCHDOG;
+    var ms = sqlReady ? WATCHDOG : WATCHDOG + 4000;
     return new Promise(function (res) {
       var t = setTimeout(function () {
         var booting = !sqlReady;
         delete sqlPending[id];
-        if (booting) { sqlFailed = true; sqlError = "timed out while starting"; }
-        sqlKill();
+        /* CO-39: SQLite still loading keeps loading, so Try again finds it
+           further on; only a run that hangs, or a worker that failed, goes */
+        if (!booting) sqlKill();
         emitStatus("sql");
         res(booting ? bootTimeoutErr("sql", ms)
           : { ok: false, stdout: "", steps: 0, ms: WATCHDOG, error: { code: "TIMEOUT", kind: "timeout", msg: "Stopped after " + (WATCHDOG / 1000) + " seconds.", line: 0 } });

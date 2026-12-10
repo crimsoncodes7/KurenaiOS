@@ -15,6 +15,11 @@
                  nothing (no schedule, no First retrieval); a finished
                  lesson's Study is ONE paid Mind review entry from its first
                  rating, no Restart, and its end card names the Daily 15
+     E · CO-39   a SQLite (or full runtime) still loading when a run's boot
+                 watchdog fires is NOT killed: the run says it is still
+                 loading, Try again reuses the same worker, and once it is
+                 ready the run answers; a worker that answers failed is
+                 replaced
 
    Run: node tools/smoke215.test.js */
 "use strict";
@@ -187,6 +192,66 @@ step("D · MI-24: a lesson's Cards tab rates nothing before the lesson is finish
   assert(/Daily 15/.test(q("[data-ui~='fc.card']").textContent), "the end card names the Daily 15");
   eq(K.mind.evidence(ref).checks[3], true, "First retrieval now ticks");
   eq(app.errors, [], "errors");
+});
+
+/* ---------------- E · CO-39 ---------------- */
+function fakeWorkers(w) {
+  const made = [];
+  w.Worker = class {
+    constructor(url) { this.url = String(url); this.posted = []; this.dead = false; made.push(this); }
+    postMessage(m) { this.posted.push(m); }
+    terminate() { this.dead = true; }
+    say(data) { if (!this.dead && this.onmessage) this.onmessage({ data: data }); }
+  };
+  return made;
+}
+step("E · CO-39: a slow SQLite or runtime boot is waited for, not killed and restarted", async () => {
+  let made;
+  const lt = await boot({ eager: true, clock: "2026-12-05T12:00:00", longTimers: true, before: (w) => { made = fakeWorkers(w); } });
+  try {
+    const R = lt.KOS.codeRun;
+    await lt.settle();
+    /* SQL: three presses while SQLite loads */
+    const outs = [];
+    for (let i = 0; i < 3; i++) {
+      const pr = R.run({ lang: "sql", src: "SELECT 1;", seed: "" });
+      await lt.settle();
+      outs.push(await pr);
+    }
+    const sqlW = made.filter((x) => /sql-worker/.test(x.url));
+    eq(sqlW.length, 1, "one SQLite worker across three presses");
+    assert(!sqlW[0].dead, "the loading worker is never killed");
+    eq(outs.map((o) => o.error && o.error.code), ["BOOT_TIMEOUT", "BOOT_TIMEOUT", "BOOT_TIMEOUT"], "each press says it is still loading");
+    assert(/still loading/.test(outs[0].error.msg), "in words: " + outs[0].error.msg);
+    eq(R.runnerStatus("sql").state, "booting", "the status still reads loading, not failed");
+    sqlW[0].say({ type: "ready" });
+    const pr = R.run({ lang: "sql", src: "SELECT 1;", seed: "" });
+    const last = sqlW[0].posted[sqlW[0].posted.length - 1];
+    sqlW[0].say({ id: last.id, res: { ok: true, stdout: "1", sets: [], ms: 1 } });
+    const ok = await pr;
+    assert(ok.ok, "once ready, the same worker answers");
+    /* a worker that answers failed is replaced on the next press */
+    R._reset(); await lt.settle();
+    const p2 = R.run({ lang: "sql", src: "SELECT 1;", seed: "" });
+    const w2 = made[made.length - 1];
+    w2.say({ type: "failed", msg: "no wasm" });
+    eq((await p2).error.code, "RUNNER_FAILED", "a failed boot says so");
+    R.run({ lang: "sql", src: "SELECT 1;", seed: "" }); await lt.settle();
+    assert(made[made.length - 1] !== w2 && w2.dead, "and is replaced");
+    /* the full runtime's 60 s boot watchdog keeps the download too */
+    R._reset();
+    lt.KOS.store.state.ui.code = Object.assign(lt.KOS.store.state.ui.code || {}, { runtime: true });
+    const n0 = made.length;
+    const pw = R.run({ runner: "wasm", src: "class P { static void Main() {} }", files: [] });
+    await lt.settle();
+    const ow = await pw;
+    eq(ow.error && ow.error.code, "BOOT_TIMEOUT", "the runtime run says it is still loading");
+    const wasm = made.slice(n0).filter((x) => /cs-wasm-worker/.test(x.url));
+    eq(wasm.length, 1, "one runtime worker");
+    assert(!wasm[0].dead, "not killed");
+    eq(R.runtime().state, "downloading", "still downloading, not failed");
+    eq(lt.errors, [], "errors");
+  } finally { lt.window.close(); }
 });
 
 (async () => {
