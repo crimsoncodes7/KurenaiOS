@@ -1,0 +1,108 @@
+/* Kurenai OS — smoke214.test.js
+   December audit, Phase 3 Wave 2 (C2 · B, c2/money): the Money and Goals
+   P2s, each pinned to its finding.
+
+     A · MG-46  a pot below the lead shows its goal's pill and offers Open
+                goal, never a second goal; a pot with no target leaves the
+                goal's Target empty
+
+   Run: node tools/smoke214.test.js */
+"use strict";
+const fs = require("fs");
+const path = require("path");
+const { boot } = require("./lib/app-harness");
+
+const steps = [];
+function step(name, fn) { steps.push([name, fn]); }
+function assert(c, m) { if (!c) throw new Error(m); }
+function eq(a, b, m) {
+  if (JSON.stringify(a) !== JSON.stringify(b)) throw new Error(m + ": got " + JSON.stringify(a) + ", want " + JSON.stringify(b));
+}
+
+let app, K, doc, W;
+async function fresh(opts) {
+  if (app && app.window) app.window.close();
+  app = await boot(Object.assign({ eager: true, clock: "2026-11-27T12:00:00" }, opts || {}));
+  K = app.KOS; doc = app.document; W = app.window;
+  await app.settle();
+  eq(app.errors, [], "boot errors");
+}
+const q = (s, r) => (r || doc).querySelector(s);
+const qa = (s, r) => Array.from((r || doc).querySelectorAll(s));
+async function settleN(n) { for (let i = 0; i < (n || 10); i++) await app.settle(); }
+function settled(promise) {
+  return (async () => {
+    let done = false, val, err;
+    promise.then((v) => { done = true; val = v; }, (e) => { done = true; err = e; });
+    for (let i = 0; i < 2000 && !done; i++) await app.settle();
+    if (!done) throw new Error("a promise never settled");
+    if (err) throw err;
+    return val;
+  })();
+}
+const mcb = (fn) => settled(new Promise((res, rej) => fn((e, v) => e ? rej(e) : res(v))));
+const MFIX = path.join(__dirname, "fixtures", "money");
+const mread = (name) => K.money.csv.parse(K.money.csv.decode(new Uint8Array(fs.readFileSync(path.join(MFIX, name)))), name);
+const mall = async () => (await mcb((c) => K.money.exportAll(c))).tx;
+async function mwipe() {
+  await mcb((c) => K.money.importAll({ tx: [], del: [] }, c));
+  K.store.state.money = K.money.normalise({});
+  K.store.state.goals = K.goals.normalise({});
+  K.store.save();
+}
+function change(node, value) {
+  if (typeof value === "boolean") node.checked = value; else node.value = value;
+  node.dispatchEvent(new W.Event("change", { bubbles: true }));
+}
+function menuPick(button, label) {
+  button.click();
+  const item = qa("[role='menuitem']").find((b) => b.textContent.trim() === label);
+  assert(item, "the menu offers " + label + ": " + qa("[role='menuitem']").map((b) => b.textContent.trim()).join(" | "));
+  item.click();
+}
+function closeDialogs() { qa("[data-ui~='ui.dialog-overlay']").forEach((o) => o.remove()); }
+
+/* ---------------- A · MG-46 ---------------- */
+step("A · MG-46: a pot below the lead shows its goal and never makes a second", async () => {
+  await fresh();
+  const M = K.money;
+  await mwipe();
+  const laptop = M.addPot({ name: "Laptop", target: 60000, by: "2027-06-01" });
+  const emergency = M.addPot({ name: "Emergency" });
+  M.updatePot(laptop.id, { pinned: true });
+  K.store.save();
+  K.show("money", "pots"); await settleN();
+  let card = qa("[data-ui~='money.pot-card']").find((c) => /Emergency/.test(c.textContent));
+  assert(card, "Emergency is a card below the lead");
+  assert(!q("[data-ui~='money.pot-goal']", card), "no goal yet, no pill");
+  /* Make this a goal on a pot with no target: the Target is left to type */
+  menuPick(q("[data-ui~='ui.menu-button']", card), "Make this a goal");
+  await settleN();
+  const ed = q("[data-ui~='goal.editor']");
+  assert(ed, "the goal editor opens");
+  const target = ed.querySelector("input[aria-label='Target']") || qa("input", ed).find((i) => /amount|target/i.test(i.getAttribute("aria-label") || ""));
+  assert(target, "the Target field");
+  eq(target.value, "", "no invented £100 target");
+  closeDialogs();
+  K.goals.add({ type: "money-save", title: "Save for Emergency", target: 200, links: { pot: emergency.id } });
+  K.store.save();
+  K.show("money", "pots"); await settleN();
+  card = qa("[data-ui~='money.pot-card']").find((c) => /Emergency/.test(c.textContent));
+  const pill = q("[data-ui~='money.pot-goal']", card);
+  assert(pill && /Save for Emergency/.test(pill.textContent), "the card shows its goal");
+  menuPick(q("[data-ui~='ui.menu-button']", card), "Open goal");
+  await settleN();
+  eq(K.goals.all().filter((g) => g.links && g.links.pot === emergency.id).length, 1, "still one goal for the pot");
+  eq(app.errors, [], "errors");
+});
+
+(async () => {
+  let failed = 0;
+  for (const [name, fn] of steps) {
+    try { await fn(); console.log("  ok   " + name); }
+    catch (e) { failed++; console.log("  FAIL " + name + "\n       " + String(e && e.stack || e).split("\n").slice(0, 4).join("\n       ")); }
+  }
+  if (app && app.window) app.window.close();
+  console.log(failed ? `\nSMOKE214 FAIL — ${failed} of ${steps.length} step(s)` : `\nSMOKE214 OK — ${steps.length} steps`);
+  process.exit(failed ? 1 : 0);
+})();

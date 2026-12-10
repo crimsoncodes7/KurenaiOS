@@ -1529,7 +1529,7 @@
     var rule = M.rules().filter(function (r) { return r.kind === "transfer" && r.pot === p.id; })[0];
     var each = rule ? M.amountOn(rule, now) : (p.target && p.by ? M.setAside(p, bal, now) : null);
     var next = rule ? M.occurrences(rule, now, addDays(now, 400)).filter(function (d) { return M.occurrenceState(rule, d, now) !== "done"; })[0] : null;
-    var goal = KOS.goals ? KOS.goals.all().filter(function (g) { return g.type === "money-save" && g.links && g.links.pot === p.id && !g.archived; })[0] : null;
+    var goal = potGoal(p);
     var days = p.by ? between(now, p.by) : null;
     var reached = p.target && bal >= p.target;
     var mid = el("div", { class: "k-mn-pothero-mid" }, [
@@ -1547,15 +1547,8 @@
         btn("Move in", "k-btn--primary", function () { moveDialog2(p, "in"); }, "money.pot-in"),
         btn("Move out", "", function () { moveDialog2(p, "out"); }, "money.pot-out"),
         btn("Edit", "k-btn--quiet", function () { potDialog(p); }, "money.pot-edit"),
-        goal ? el("button", { type: "button", class: "k-mn-goalpill", "data-ui": "money.pot-goal", onclick: function () { KOS.show("goals", { id: goal.id }); } }, [
-          el("span", { class: "k-kanji k-muted", "aria-hidden": "true", text: "標" }), goal.title])
-          : btn("Make this a goal", "k-btn--quiet", function () { openPotGoal(p); }, "money.pot-make-goal")].filter(Boolean))
+        goal ? goalPill(goal) : btn("Make this a goal", "k-btn--quiet", function () { openPotGoal(p); }, "money.pot-make-goal")].filter(Boolean))
     ].filter(Boolean));
-    if (goal) KOS.goals.compute(function (e, rows) {
-      var g = (rows || []).filter(function (x) { return x.id === goal.id; })[0];
-      var pill = mid.querySelector('[data-ui~="money.pot-goal"]');
-      if (g && pill && g._pace) pill.appendChild(U.paceChip(g._pace));
-    }, { archived: false });
     return el("section", { class: "k-mn-pothero", "data-ui": "money.pot-hero", "aria-label": p.name }, [
       el("span", { class: "k-mn-pothero-mark", lang: "ja", "aria-hidden": "true", text: "貯" }),
       potPicture(p, "k-mn-pothero-pic", 240 / 300), mid, timeline(p, bal, rule)]);
@@ -1598,11 +1591,27 @@
     });
     return host;
   }
+  /* MG-46: a pot's one money-save goal, read by the hero and every card alike */
+  function potGoal(p) {
+    return KOS.goals ? KOS.goals.all().filter(function (g) { return g.type === "money-save" && g.links && g.links.pot === p.id && !g.archived; })[0] || null : null;
+  }
+  function goalPill(goal) {
+    var pill = el("button", { type: "button", class: "k-mn-goalpill", "data-ui": "money.pot-goal", onclick: function () { KOS.show("goals", { id: goal.id }); } }, [
+      el("span", { class: "k-kanji k-muted", "aria-hidden": "true", text: "標" }), goal.title]);
+    KOS.goals.compute(function (e, rows) {
+      var g = (rows || []).filter(function (x) { return x.id === goal.id; })[0];
+      if (g && g._pace) pill.appendChild(U.paceChip(g._pace));
+    }, { archived: false });
+    return pill;
+  }
+  /* a pot with no target leaves the goal's Target empty for the reader to type (MG-46) */
   function openPotGoal(p) {
+    var goal = potGoal(p);
+    if (goal) { KOS.show("goals", { id: goal.id }); return; }
     KOS.lazy.need("page-goals").then(function () {
       if (KOS.goalsUI && KOS.goalsUI.newGoal) KOS.goalsUI.newGoal({
         type: "money-save", title: "Save for " + p.name,
-        target: p.target ? p.target / 100 : 100, deadline: p.by || undefined, links: { pot: p.id }
+        target: p.target ? p.target / 100 : null, deadline: p.by || undefined, links: { pot: p.id }
       });
     });
   }
@@ -1610,9 +1619,10 @@
     var now = today(), days = p.by ? between(now, p.by) : null, reached = p.target && bal >= p.target;
     var rule = M.rules().filter(function (r) { return r.kind === "transfer" && r.pot === p.id; })[0];
     var each = p.target && p.by ? M.setAside(p, bal, now) : null;
+    var goal = potGoal(p);
     var more = U.menu({ label: "⋯", className: "k-btn--quiet k-mn-potmore", items: [
       { label: "Edit", onSelect: function () { potDialog(p); } },
-      { label: "Make this a goal", onSelect: function () { openPotGoal(p); } },
+      { label: goal ? "Open goal" : "Make this a goal", onSelect: function () { openPotGoal(p); } },
       { label: "Lead with this pot", onSelect: function () { M.pots({ archived: true }).forEach(function (x) { if (x.pinned) M.updatePot(x.id, { pinned: false }); }); M.updatePot(p.id, { pinned: true }); redraw(); } },
       { sep: true },
       { label: "Close pot…", onSelect: function () { closePot(p, bal); } }] });
@@ -1625,6 +1635,7 @@
         reached ? el("p", { class: "k-mn-ok k-mn-small", text: "✓ Target reached" }) : el("p", { class: "k-soft k-mn-small", text: p.by ? "by " + dayLabel(p.by) : "No date set" }),
         !reached && each ? el("p", { class: "k-muted k-mn-small" }, [amt(rule ? M.amountOn(rule, now) : each, { size: "12", w: "500" }), rule ? " a month · " : " a month would get there", rule ? el("span", {}, [amt(p.target - bal, { size: "12", w: "500" }), " to go"]) : null].filter(Boolean)) : null,
         !bal && !reached ? el("p", { class: "k-soft k-mn-small", text: "Nothing set aside yet." }) : null,
+        goal ? goalPill(goal) : null,
         el("span", { class: "k-mn-spacer" }),
         el("div", { class: "k-mn-actions" }, [
           !rule && each && !reached ? btn("Set aside " + said(each) + " a month", "k-btn--sm", function () {
