@@ -16,7 +16,7 @@ the service-worker version). Git holds the rest.
   `kos_reports` migration `20261012000001` is applied; so is `kos_money`
   (`20261019000001`, 19 October 2026), live since the Money and Goals release.
 - Latest release: sw `kos-qol-12` (10 December 2026, on main; immutable
-  IMMUTABLE_URL). The December audit's Phase 3 Wave 2 (C2) and
+  https://93a71021.kurenai-os.pages.dev). The December audit's Phase 3 Wave 2 (C2) and
   Neon's Wave 2 (N2), Wave 3a (N3a) and Wave 4a (N4a) together. C2 (smoke213–215):
   sync and study (the `#/tasks` route, the views' declared reads, the review
   log's card count, hidden Pacing rows left out of every reader, the exam
