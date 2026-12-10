@@ -20,6 +20,10 @@
      F · EX-50       the exam plan's weeks stay inside its hours a week (1, 2
                      and 4 h): a paper, the redo items and the cheat sheet are
                      placed only where they fit; the night before comes first.
+     G · DI-28       a first link that re-keys an event and a session rewrites
+                     a session's metrics.eventId, focus.active.eventId, an
+                     assessment's links.calendarId and a correction's
+                     metrics.reverses (invariant 33a).
 
    Run: node tools/smoke213.test.js */
 "use strict";
@@ -153,6 +157,32 @@ step("F · EX-50: the exam plan keeps every week inside its hours", async () => 
   }
   K.exams.remove(a.id);
   eq(app.errors, [], "no errors");
+});
+
+step("G · DI-28: a re-keyed event or session takes metrics.eventId, focus.active.eventId, links.calendarId and metrics.reverses with it", async () => {
+  const M = K.cloudmerge;
+  const base = { calendar: { events: [], nextId: 1, notified: {} }, sessions: [], goals: { items: [], nextId: 1 } };
+  const local = JSON.parse(JSON.stringify(base)), remote = JSON.parse(JSON.stringify(base));
+  local.calendar = { nextId: 8, notified: {}, events: [{ id: 7, title: "Local study block", date: "2026-12-08", time: "16:00", type: "study", created: "2026-11-01" }] };
+  local.sessions = [
+    { id: 2, ts: 1796000000000, date: "2026-12-04", type: "quiz", dur: 10, metrics: {} },
+    { id: 3, ts: 1796000100000, date: "2026-12-04", type: "correction", dur: 0, metrics: { reverses: 2 } },
+    { id: 5, ts: 1796000200000, date: "2026-12-04", type: "focus", dur: 50, metrics: { eventId: 7 } }];
+  local.focus = { active: { eventId: 7, segs: [] } };
+  local.exams = { v: 1, assessments: { x1: { id: "x1", title: "CS", links: { calendarId: 7 } } } };
+  remote.calendar = { nextId: 8, notified: {}, events: [{ id: 7, title: "CS deadline", date: "2026-12-20", type: "deadline", created: "2026-10-01" }] };
+  remote.sessions = [{ id: 2, ts: 1795000000000, date: "2026-11-20", type: "media", dur: 30, metrics: {} },
+    { id: 5, ts: 1795000100000, date: "2026-11-20", type: "media", dur: 30, metrics: {} }];
+  const r = M.merge(null, local, remote);
+  const doc = r.doc, ev = doc.calendar.events.filter((e) => e.title === "Local study block")[0];
+  assert(ev && ev.id !== 7, "the local event was re-keyed: " + (ev && ev.id));
+  const quiz = doc.sessions.filter((x) => x.type === "quiz")[0], cor = doc.sessions.filter((x) => x.type === "correction")[0];
+  const foc = doc.sessions.filter((x) => x.type === "focus")[0];
+  assert(quiz.id !== 2, "the local quiz session was re-keyed: " + quiz.id);
+  eq(foc.metrics.eventId, ev.id, "the Focus session's metrics.eventId");
+  eq(doc.focus.active.eventId, ev.id, "focus.active.eventId");
+  eq(doc.exams.assessments.x1.links.calendarId, ev.id, "the assessment's links.calendarId");
+  eq(cor.metrics.reverses, quiz.id, "the correction's metrics.reverses");
 });
 
 let ran = 0;

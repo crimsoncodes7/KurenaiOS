@@ -49,7 +49,8 @@
      from, and every place that counter's ids are referenced. `refs` are
      rewritten when a colliding local record is re-keyed. */
   var RECORDS = [
-    { path: "sessions", id: "id", counter: null, sortBy: "ts", cap: 2000 },
+    { path: "sessions", id: "id", counter: null, sortBy: "ts", cap: 2000,
+      refs: [{ kind: "deep", path: "sessions", field: "metrics.reverses" }] },   /* an Undo's correction (DI-28) */
     { path: "custom.cards", id: "id", counter: "custom.nextId",
       refs: [{ kind: "mapKey", path: "srs", fmt: function (id) { return "u" + id; } },
              /* the Error Log entry a mistake was turned into a card from (U7) */
@@ -66,6 +67,9 @@
     { path: "calendar.events", id: "id", counter: "calendar.nextId",
       refs: [{ kind: "notified", path: "calendar.notified" },
         { kind: "deep", path: "goals.items", field: "links.eventId" },
+        { kind: "deep", path: "sessions", field: "metrics.eventId" },
+        { kind: "deep", path: "focus.active", one: true, field: "eventId" },
+        { kind: "deep", path: "exams.assessments", map: true, field: "links.calendarId" },
         { kind: "review", path: "dayReview.days", name: "event" }] },
     { path: "assignments.items", id: "id", counter: "assignments.nextId",
       refs: [{ kind: "field", path: "calendar.events", field: "assignmentId" },
