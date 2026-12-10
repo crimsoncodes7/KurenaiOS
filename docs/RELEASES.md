@@ -15,7 +15,20 @@ the service-worker version). Git holds the rest.
   `5bece3e`). `ai-chat` is deployed as version 6 (images for Gemini, 26 October 2026); the
   `kos_reports` migration `20261012000001` is applied; so is `kos_money`
   (`20261019000001`, 19 October 2026), live since the Money and Goals release.
-- Latest release: sw `kos-qol-12` (10 December 2026, on main; immutable
+- Latest release: sw `kos-qol-13` (10 December 2026, on main; immutable
+  IMMUTABLE_URL). A hotfix for the handwriting page on an iPad, asked for
+  the same evening (branch `fix/ink-toolbar`, smoke220): the ink toolbar is
+  one row again (N2 had let it wrap to two), its ink and paper pickers
+  showing their swatch and ▾ only at an iPad's page column; the gap above
+  the toolbar matches the rows above it (an empty pager row and the sticky
+  padding had doubled it); a selection's chips, the Text tool's box and its
+  format bar are kept inside the page at its foot and right edge; a pasted
+  picture and a new table land on the page on screen, at the top of what
+  shows of it, never under the last ink at a page's foot; and the held
+  "updates · Refresh" chip rides the app header on a topic page instead of
+  floating over the tab row (SY-29's placement, smoke213 J). The final
+  batch planned as qol-13 ships as `kos-qol-14`.
+- Previous release: sw `kos-qol-12` (10 December 2026, on main; immutable
   https://93a71021.kurenai-os.pages.dev). The December audit's Phase 3 Wave 2 (C2) and
   Neon's Wave 2 (N2), Wave 3a (N3a) and Wave 4a (N4a) together. C2 (smoke213–215):
   sync and study (the `#/tasks` route, the views' declared reads, the review

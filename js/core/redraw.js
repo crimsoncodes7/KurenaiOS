@@ -466,9 +466,11 @@
   function chipHost() {
     var m = mainEl();
     if (!m) return null;
-    /* on the phone it rides the app's own header, beside the bell (36a) */
-    if (phone()) { var end = document.querySelector("#topbar .k-topbar-end"); if (end) return end; }
-    var acts = m.querySelector(":scope > .k-pagehead > .k-pagehead-actions") || m.querySelector(".k-topic-head .k-topic-steps") || m.querySelector(".k-pagehead-actions");
+    /* on the phone, and on a topic page (SY-29: its head has no room that
+       a chip could take without covering the title or the tabs), it rides
+       the app's own header, beside the bell (36a) */
+    if (phone() || m.querySelector(".k-topic-head")) { var end = document.querySelector("#topbar .k-topbar-end"); if (end) return end; }
+    var acts = m.querySelector(":scope > .k-pagehead > .k-pagehead-actions") || m.querySelector(".k-pagehead-actions");
     return acts;
   }
   function makeChip() {
