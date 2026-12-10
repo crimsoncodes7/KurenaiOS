@@ -5,6 +5,9 @@
      A · MG-46  a pot below the lead shows its goal's pill and offers Open
                 goal, never a second goal; a pot with no target leaves the
                 goal's Target empty
+     B · MG-48  Confirm all links an occurrence to the one statement entry
+                that is it, so a payment is never counted twice, and says
+                so before it does it
 
    Run: node tools/smoke214.test.js */
 "use strict";
@@ -93,6 +96,39 @@ step("A · MG-46: a pot below the lead shows its goal and never makes a second",
   menuPick(q("[data-ui~='ui.menu-button']", card), "Open goal");
   await settleN();
   eq(K.goals.all().filter((g) => g.links && g.links.pot === emergency.id).length, 1, "still one goal for the pot");
+  eq(app.errors, [], "errors");
+});
+
+/* ---------------- B · MG-48 ---------------- */
+async function importText(text, name) {
+  const parsed = K.money.csv.parse(text, name || "bank.csv");
+  const pv = await mcb((c) => K.money.csv.preview(parsed, K.money.csv.guess(parsed.header), {}, c));
+  await mcb((c) => K.money.csv.import(pv.rows, { file: parsed.fileName, format: parsed.format, closing: pv.closing }, c));
+  return pv;
+}
+step("B · MG-48: Confirm all uses the statement's entry, never a second one", async () => {
+  const M = K.money;
+  await mwipe();
+  await importText("Date,Description,Amount\n12/11/2026,NETFLIX.COM,-5.99\n03/11/2026,TESCO STORES,-12.00\n");
+  const netflix = M.addRule({ name: "Netflix", kind: "out", cat: "subs", amount: 5.99, start: "2026-11-12", every: { n: 1, unit: "month" } });
+  const gym = M.addRule({ name: "Gym", kind: "out", cat: "health", amount: 20, start: "2026-11-15", every: { n: 1, unit: "month" } });
+  K.store.save();
+  const before = (await mall()).length;
+  K.show("money", "recurring"); await settleN();
+  const all = q("[data-ui~='money.occ-confirm-all']");
+  assert(all, "Confirm all is offered for two occurrences");
+  all.click(); await settleN();
+  const dlg = q("[data-ui~='ui.confirm']");
+  assert(dlg, "the confirm dialog opens");
+  assert(/Adds 1 entry/.test(dlg.textContent) && /1 is counted from your statement/.test(dlg.textContent), "it says what it will do: " + dlg.textContent);
+  q("[data-ui~='ui.confirm-yes']", dlg).click(); await settleN(20);
+  const rows = await mall();
+  eq(rows.length, before + 1, "one new entry (the gym), not two");
+  eq(rows.filter((t) => t.minor === 599).length, 1, "Netflix's £5.99 once");
+  const nf = rows.filter((t) => t.minor === 599)[0];
+  eq([nf.src, nf.rule && nf.rule.id], ["csv", netflix.id], "the statement's entry stands for the occurrence");
+  eq(M.rule(netflix.id).marks["2026-11-12"].s, "done", "Netflix 12 Nov is done");
+  eq(M.rule(gym.id).marks["2026-11-15"].s, "done", "Gym 15 Nov is done");
   eq(app.errors, [], "errors");
 });
 

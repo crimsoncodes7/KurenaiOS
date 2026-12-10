@@ -1251,25 +1251,46 @@
   }
   function unconfirmedCard(items, now) {
     var live = KOS.view ? KOS.view.token() : function () { return true; };
-    var matchedCount = 0;
     var cap = visit.occAll ? items.length : Math.min(items.length, 12);
     var countText = items.length + (items.length === 1 ? " past occurrence" : " past occurrences");
+    /* MG-48: Confirm all links an occurrence to the one statement entry
+       that can be it (as "Use statement entry" does); one with several
+       candidates is left to link by hand, and only one with none is new */
     function confirmAll() {
-      var net = items.reduce(function (n, o) { return n + (o.kind === "in" ? o.minor : -o.minor); }, 0);
-      var note = matchedCount ? " " + matchedCount + (matchedCount === 1 ? " matches an imported statement entry — link it individually if you do not want a second entry." : " match imported statement entries — link those individually if you do not want duplicate entries.") : "";
-      U.confirm({ title: "Confirm all " + items.length + "?", confirm: "Confirm all", mark: "↻",
-        body: "Adds " + items.length + (items.length === 1 ? " entry" : " entries") + (M.isHidden() ? "" : " (net " + money(net, { sign: true }) + ")") + " to Money." + note }, function () {
-        var todo = items.slice(), done = [], i = 0;
-        (function next() {
-          if (i >= todo.length) {
-            if (done.length) U.toast("Confirmed " + done.length + (done.length === 1 ? " occurrence" : " occurrences"), false, { label: "Undo", run: function () { unmarkMany(done); } });
-            redraw();
-            return;
-          }
-          var o = todo[i++];
-          M.confirm(o.rule, o.date, {}, function (err) { if (!err) done.push({ rule: o.rule, date: o.date }); next(); });
-        })();
-      });
+      var plan = [], used = {}, i = 0;
+      (function look() {
+        if (i >= items.length) { ask(); return; }
+        var o = items[i++];
+        if (o.kind !== "out" && o.kind !== "in") { plan.push({ o: o }); look(); return; }
+        M.bankMatches(o.rule, o.date, function (err, found) {
+          found = (found || []).filter(function (t) { return !used[t.syncId]; });
+          if (found.length === 1) used[found[0].syncId] = true;
+          plan.push({ o: o, t: found.length === 1 ? found[0] : null, hold: found.length > 1 });
+          look();
+        });
+      })();
+      function ask() {
+        var fresh = plan.filter(function (x) { return !x.t && !x.hold; }), linked = plan.filter(function (x) { return x.t; }).length;
+        var held = plan.length - fresh.length - linked;
+        var net = fresh.reduce(function (n, x) { return n + (x.o.kind === "in" ? x.o.minor : -x.o.minor); }, 0);
+        var note = (linked ? " " + linked + (linked === 1 ? " is" : " are") + " counted from your statement, adding nothing." : "") +
+          (held ? " " + held + (held === 1 ? " matches" : " match") + " more than one statement entry: link " + (held === 1 ? "it" : "those") + " one by one." : "");
+        U.confirm({ title: "Confirm all " + (plan.length - held) + "?", confirm: "Confirm all", mark: "↻",
+          body: "Adds " + fresh.length + (fresh.length === 1 ? " entry" : " entries") + (M.isHidden() || !fresh.length ? "" : " (net " + money(net, { sign: true }) + ")") + " to Money." + note }, function () {
+          var todo = plan.filter(function (x) { return !x.hold; }), done = [], j = 0;
+          (function next() {
+            if (j >= todo.length) {
+              if (done.length) U.toast("Confirmed " + done.length + (done.length === 1 ? " occurrence" : " occurrences"), false, { label: "Undo", run: function () { unmarkMany(done); } });
+              redraw();
+              return;
+            }
+            var x = todo[j++], o = x.o;
+            var fin = function (err) { if (!err) done.push({ rule: o.rule, date: o.date }); next(); };
+            if (x.t) M.confirmWith(o.rule, o.date, x.t.syncId, fin);
+            else M.confirm(o.rule, o.date, {}, fin);
+          })();
+        });
+      }
     }
     function skipAll() {
       U.confirm({ title: "Skip all " + items.length + "?", confirm: "Skip all", mark: "↻",
@@ -1313,7 +1334,6 @@
       if (o.kind === "out" || o.kind === "in") {
         M.bankMatches(o.rule, o.date, function (err, found) {
           if (err || !found || !found.length || !live() || !row.isConnected) return;
-          matchedCount++;
           var t = found[0];
           row.appendChild(el("div", { class: "k-mn-qmatch", "data-ui": "money.occ-match" }, [
             el("span", { class: "k-mn-grow", text: "Matches statement · " + (t.payee || (t.bank && t.bank.text) || "Imported entry") + " · " + shortDate(t.date) }),
