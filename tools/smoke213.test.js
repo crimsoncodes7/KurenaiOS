@@ -36,6 +36,10 @@
      K · SY-30       Focus's set-up (mode, nudge, limit, subject) is kept in
                      KOS.view.memo across a background redraw of the visit; a
                      new visit starts from lastConfig.
+     L · SY-31       the Quick Error Drill keeps its queue, place, revealed card
+                     and tallies (KOS.view.memo) through Refresh and Undo; a
+                     drill under way is a run ([data-run-line]): a held change
+                     waits for its end.
 
    Run: node tools/smoke213.test.js */
 "use strict";
@@ -298,6 +302,40 @@ step("K · SY-30: Focus's unstarted set-up survives a background redraw", async 
   /* a new visit starts from the last session's settings again */
   K.show("home"); await app.settle(); K.show("focus"); await app.settle();
   assert(form().mode !== "Stopwatch" || K.store.state.focus.lastConfig.mode === "stopwatch", "a new visit is drawn from lastConfig");
+  eq(app.errors, [], "no errors");
+});
+
+step("L · SY-31: the Quick Error Drill keeps its place through Refresh, the safe moment and Undo", async () => {
+  await fresh();
+  for (let i = 0; i < 6; i++) K.errorLog.add({ subject: "compsci", title: "Mistake " + (i + 1), wrongNote: "w", ruleNote: "r", source: "manual" });
+  K.show("errorlog", { mode: "drill" }); await app.settle();
+  const kicker = () => text(q("#main .k-el-drill-k"));
+  const shaky = async () => {
+    q("[data-ui~='errorlog.drill-reveal']").click(); await app.settle();
+    q("[data-ui~='errorlog.drill-revisit']").click(); await app.settle();
+  };
+  await shaky(); await shaky();
+  eq(kicker(), "DRILL · 3 OF 6", "two marked");
+  q("[data-ui~='errorlog.drill-reveal']").click(); await app.settle();
+  const line = q("[data-ui~='errorlog.held']");
+  assert(line && line.hasAttribute("data-run-line"), "a drill under way is a run");
+  K.changes.note(["srs"], { source: "device" }); await app.settle();
+  assert(!line.hidden && /Updated on another device/.test(text(line)), "the held change is said on the run line: " + text(line));
+  eq(K.changes.safePoint("idle"), false, "nothing applies by itself mid-drill");
+  K.changes.apply(); await app.settle();
+  eq(kicker(), "DRILL · 3 OF 6", "Refresh keeps the place");
+  assert(q("[data-ui~='errorlog.drill-resolve']"), "and the revealed card");
+  q("[data-ui~='errorlog.drill-resolve']").click(); await app.settle();
+  eq(kicker(), "DRILL · 4 OF 6", "resolved, on to the next");
+  const undo = qa(".k-toast-act").find((b) => b.textContent === "Undo");
+  assert(undo, "the Undo");
+  undo.click(); await app.settle();
+  eq(kicker(), "DRILL · 4 OF 6", "Undo keeps the place");
+  eq(K.store.state.errorLog.items.filter((x) => x.status === "resolved").length, 0, "the mistake is not resolved any more");
+  /* the end of the drill: the line goes and the tallies are the run's */
+  for (let i = 0; i < 3; i++) await shaky();
+  assert(/0 resolved · 5 marked to revisit/.test(text(q("#main"))), "the tallies survive: " + text(q("#main")).slice(0, 160));
+  assert(!q("[data-run-line]"), "no run line once the drill is done");
   eq(app.errors, [], "no errors");
 });
 
