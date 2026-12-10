@@ -11,6 +11,9 @@
                      folder deleted elsewhere stops being the open one on the
                      next paint of the folder row. (smoke139 N now draws
                      #/mind/daily and seeds a folder and an exam ahead.)
+     D · ST-50       Due today's Reviewed and Accuracy count only flashcard
+                     ratings: a quiz answer (q:), an exam self-mark (e:) and a
+                     redo item (x:) are not reviewed cards.
 
    Run: node tools/smoke213.test.js */
 "use strict";
@@ -85,6 +88,22 @@ step("C · CARBON-1-2: the declared reads (folders, exams, sessions, errorLog) a
   K.files.addFolder("Gamma"); await app.settle();
   eq(K.store.state.ui.files.folder, "", "the deleted folder is no longer the open one");
   eq(pressed(), [""], "All files is lit");
+  eq(app.errors, [], "no errors");
+});
+
+step("D · ST-50: Due today's Reviewed and Accuracy count flashcards, not questions back or redo items", async () => {
+  await fresh();
+  const today = K.srs.todayISO();
+  K.srs.rate("compsci:4.2.1.2:0", 2); K.srs.rate("compsci:4.2.1.2:1", 2); K.srs.rate("compsci:4.2.1.2:1", 0);
+  K.srs.rate("q:compsci:4.2.1.2:0", 2); K.srs.rate("e:compsci:4.2.1.2:3", 0); K.srs.rate("x:abc:2", 2);
+  await app.settle();
+  const rows = await new Promise((res) => K.reviewLog.range(today, today, (e, r) => res(e ? [] : r)));
+  eq(rows.length, 6, "six ratings logged");
+  eq(rows.filter(K.reviewLog.isCard).map((r) => r.key).sort(), ["compsci:4.2.1.2:0", "compsci:4.2.1.2:1", "compsci:4.2.1.2:1"], "isCard keeps only the flashcards");
+  K.show("review", { tab: "due" }); await app.settle();
+  await new Promise((r) => W.setTimeout(r, 50)); await app.settle();
+  eq(q("[data-ui~='review.today-n']").textContent, "2", "Reviewed is the two cards");
+  eq(q("[data-ui~='review.today-acc']").textContent, "67%", "Accuracy is 2 of the 3 card ratings");
   eq(app.errors, [], "no errors");
 });
 

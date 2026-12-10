@@ -95,8 +95,9 @@
       t.onerror = function () { cb(t.error); };
     });
   }
-  /* a flashcard's row (the other sources key theirs "code:", "ja:", "mind:") */
-  function isCard(r) { return !!r && !/^(code|ja|mind):/.test(String(r.key)); }
+  /* a flashcard's row: not Code's, Japanese's or Mind's, nor a question
+     back or a redo item ("q:", "e:", "x:"; ST-50) */
+  function isCard(r) { return !!r && !/^(code|ja|mind|[qex]):/.test(String(r.key)); }
   function count(cb) {
     txn("readonly", function (err, t) {
       if (err) { cb(err); return; }
