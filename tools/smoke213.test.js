@@ -17,6 +17,9 @@
      E · PR-45       KOS.pacing.visible(): a hidden row leaves pacingCovered,
                      nextInPacing, leafCovered, a month report's plan rows
                      and the exam plan's sent count.
+     F · EX-50       the exam plan's weeks stay inside its hours a week (1, 2
+                     and 4 h): a paper, the redo items and the cheat sheet are
+                     placed only where they fit; the night before comes first.
 
    Run: node tools/smoke213.test.js */
 "use strict";
@@ -134,6 +137,21 @@ step("E · PR-45: a hidden Pacing row leaves the exam scope, 'next in pacing', t
     const st = K.examSession.schedule({ id: "zz", subject: "compsci", tier: "real_exam", date: K.srs.addDays(K.srs.todayISO(), 30), scope: {} }).sent;
     assert(!st || st.n === 0, "the exam plan's sent count leaves it out: " + JSON.stringify(st));
   }
+  eq(app.errors, [], "no errors");
+});
+
+step("F · EX-50: the exam plan keeps every week inside its hours", async () => {
+  const day = (n) => K.srs.addDays(K.srs.todayISO(), n);
+  const a = K.exams.add({ preset: "ocr-f201", tier: "real_exam", title: "F201", date: day(38), time: "09:00" }, { quiet: true });
+  for (const h of [1, 2, 4]) {
+    const sch = K.examSession.schedule(a, { hours: h });
+    const over = sch.weeks.filter((w) => w.mins > h * 60).map((w) => w.wb + " " + w.mins);
+    eq(over, [], "at " + h + " h a week no week is over");
+    const last = sch.days[sch.days.length - 2];
+    eq(last.items.map((i) => i.kind), ["night"], "the night before stays, the day before the exam (" + h + " h)");
+    if (h >= 2) assert(sch.days.some((d) => d.items.some((i) => i.kind === "paper")), "a paper still fits at " + h + " h");
+  }
+  K.exams.remove(a.id);
   eq(app.errors, [], "no errors");
 });
 
