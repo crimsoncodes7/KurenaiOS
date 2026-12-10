@@ -44,6 +44,9 @@
                      when nothing would be lost: a dialog or a page guard
                      holds it (a toast offers Reload now); the confirming tab
                      reloads at once.
+     N · EX-90       a file stored before v3 (hash null, bytes held) is hashed
+                     before add() looks one up, so adding the same bytes again
+                     (another topic or the same one) links it: one copy.
 
    Run: node tools/smoke213.test.js */
 "use strict";
@@ -366,6 +369,38 @@ step("M · SY-40: an update confirmed in another tab never reloads this one over
   K.view.guard(() => true);
   K.pwa._control(false); await flushTo();
   eq(reloads, 2, "a page with unsaved work: no reload");
+  eq(app.errors, [], "no errors");
+});
+
+step("N · EX-90: a file stored before v3 (no hash) is hashed before add() looks, so adding it again links it", async () => {
+  await fresh();
+  const bytes = "%PDF-1.4 an old handout";
+  const pa = (fn) => new Promise((res, rej) => fn((err, ...out) => err ? rej(err) : res(out)));
+  /* jsdom has no WebCrypto (Node's stands in, as smoke106), and the
+     fake IndexedDB keeps a stored Blob's bytes nowhere: a blob read back
+     is hashed as the bytes it was stored with */
+  if (!W.crypto || !W.crypto.subtle) Object.defineProperty(W, "crypto", { value: globalThis.crypto, configurable: true });
+  const realHash = K.attach.hashOf;
+  K.attach.hashOf = (blob, cb) => realHash(blob && typeof blob.arrayBuffer === "function" ? blob : new W.Blob([bytes]), cb);
+  await pa((cb) => K.attach.getByFileId("none", () => cb(null)));          /* the app opens its store */
+  const name = "kurenai-os-files" + ((K.dataMode && K.dataMode.suffix) || "");
+  const db = await new Promise((res, rej) => { const r = W.indexedDB.open(name); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+  const old = { subject: "compsci", ref: "4.5.1.1", name: "handout.pdf", mime: "application/pdf", size: bytes.length,
+    blob: new W.Blob([bytes], { type: "application/pdf" }), note: "", added: 1780000000000, fileId: "oldfile1", updatedAt: 1780000000000,
+    hash: null, kind: "handout", aliases: [], links: [], linkKeys: ["topic:compsci:4.5.1.1"] };
+  await new Promise((res, rej) => { const t = db.transaction("files", "readwrite"); t.objectStore("files").add(old); t.oncomplete = res; t.onerror = () => rej(t.error); });
+  db.close();
+  const all = async () => new Promise((res) => { const r = W.indexedDB.open(name); r.onsuccess = () => { const q = r.result.transaction("files").objectStore("files").getAll(); q.onsuccess = () => { r.result.close(); res(q.result); }; }; });
+  const [, info] = await pa((cb) => K.attach.add("compsci", "4.5.2.1", new W.File([bytes], "handout again.pdf", { type: "application/pdf" }), cb));
+  for (let i = 0; i < 4; i++) await app.settle();
+  assert(info && info.linked, "added again elsewhere, it is linked: " + JSON.stringify(info));
+  const [, info2] = await pa((cb) => K.attach.add("compsci", "4.5.1.1", new W.File([bytes], "handout.pdf", { type: "application/pdf" }), cb));
+  assert(info2 && info2.linked, "added again in the same topic, it is linked: " + JSON.stringify(info2));
+  const rows = await all();
+  eq(rows.length, 1, "one copy");
+  assert(rows[0].hash && rows[0].hash.length === 64, "the old row has its SHA-256");
+  eq(rows[0].linkKeys.sort(), ["topic:compsci:4.5.1.1", "topic:compsci:4.5.2.1"], "and both links");
+  K.attach.hashOf = realHash;
   eq(app.errors, [], "no errors");
 });
 
