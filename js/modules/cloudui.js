@@ -2,13 +2,11 @@
    The cloud-sync surface (Build 4a): the persistent topbar status chip and
    the Account & Cloud Sync card on the Archive (Backup & Restore) view.
 
-   Authentication gates CLOUD SYNC ONLY — nothing here ever blocks the app.
-   The chip is subtle and always present once sync is configured; it shows
-   real sync state (dirty units, in-flight cycle, errors with retry), never
-   bare network connectivity. Nothing here ever asks which copy to keep:
-   two devices' edits merge (core/cloudmerge.js) and the card only reports. Unconfigured
-   installs hide the chip entirely and the Archive card explains the setup
-   instead.                                                                 */
+   Authentication gates CLOUD SYNC ONLY; nothing here blocks the app. The
+   chip, once sync is configured, shows real sync state (dirty units, a
+   cycle in flight, errors with retry), never bare connectivity. Nothing
+   asks which copy to keep: edits merge (core/cloudmerge.js) and the card
+   reports. Unconfigured, the chip hides and the card explains the setup. */
 (function () {
   "use strict";
   window.KOS = window.KOS || {};
@@ -181,9 +179,9 @@
       body.innerHTML = "";
       sideHost = null;
       var dm = KOS.dataMode.mode;
-      if (dm) {   /* AA-32: off on purpose (cloud.js) */
+      if (dm) {   /* AA-32 */
         setChip("Off here", "muted");
-        body.appendChild(el("p", { class: "k-cloud-p", text: "Cloud sync is off in the " + (dm == "sample" ? "Sample" : "Empty") + " account; your own syncs as before (the header's “back to mine”)." }));
+        body.appendChild(el("p", { class: "k-cloud-p", text: "Cloud sync is off in the " + (dm == "sample" ? "Sample" : "Empty") + " account; yours syncs as before." }));
         return;
       }
       if (!KOS.cloud || !KOS.cloud.configured()) {

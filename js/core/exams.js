@@ -1139,8 +1139,8 @@
      Pure: what should be announced now, one notice each by id (the
      ledger refuses a repeat). A start-by that is today, a milestone that
      has gone overdue, a topic test or quiz tomorrow, and exam season
-     turning on. tick() hands them to KOS.notify.push. A notice is kept, so
-     its words name the day, never 'today' or 'tomorrow' (AA-34). */
+     turning on. tick() hands them to KOS.notify.push. Kept, so a day is
+     named (AA-34). */
   function day(d) { return new Date(d + "T12:00").toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" }); }
   function notices(from) {
     var now = from || today(), out = [];

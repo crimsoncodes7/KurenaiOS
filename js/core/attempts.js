@@ -263,8 +263,7 @@
      cursor (2 min overlap, 36d): a newer copy replaces ours (never one being
      recorded here), a tombstone deletes. Push what changed since last sent,
      and local deletions as tombstones (`attempts.del`, media kv); a pulled
-     deletion is never sent back (32); a pulled row with a pending tombstone
-     stays deleted and only tombstones sent are cleared (DI-32). */
+     deletion is never sent back (32), a pending one holds off the pull (DI-32). */
   var cloudApi = null, syncing = false, syncTimer = null, syncEvery = null;
   var PAGE = 200, CHUNK = 50;
   function realCloud() {

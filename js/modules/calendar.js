@@ -757,7 +757,7 @@
     var when = days === 0 ? "today" + (ev.time ? " at " + ev.time : "") :
       days + (days === 1 ? " day" : " days") + " away";
     return { when: when, item: { id: "cal:" + aid + ":" + date + ":" + minutes, kind: "calendar",
-      /* AA-34: the kept body names the day, never 'today' (the toast may) */
+      /* AA-34: the day, never 'today' */
       title: ev.title, body: (ev.type === "exam" ? "Exam" : ev.type === "deadline" ? "Deadline" : "Event") + " · " + prettyDate(date) + (ev.time ? ", " + ev.time : ""),
       view: "calendar", arg: date } };
   }

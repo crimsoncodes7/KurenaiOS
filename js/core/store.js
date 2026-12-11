@@ -1549,7 +1549,7 @@
 
         var before = tally(KOS.store.state), U = KOS.store.state.ui, bk = U && U.lastBackupAt;
         KOS.store.replaceState(incoming);
-        /* AA-90: when THIS device last exported is its own, never the file's */
+        /* AA-90: this device's own */
         if ((U = KOS.store.state.ui)) { U.lastBackupAt = bk; KOS.store.save(); }
 
         var version = backup.kos_backup_version || 1;
