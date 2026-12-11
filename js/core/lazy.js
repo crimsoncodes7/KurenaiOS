@@ -34,15 +34,15 @@
    KOS.lazy.all()         → need every bundle (search, the Assistant's tools)
    KOS.lazy.warm(first)   → fetch the rest in idle moments, after boot
    KOS.lazy.on(fn)        → fn(name) after a bundle has loaded
-   KOS.lazy.timing()      → {boot, ready, bundles, loaded}: this start's
-                            "kos-boot" and "kos-ready" measures, in ms
+   KOS.lazy.timing()      → {first, boot, ready, bundles, loaded}: this
+                            start's measures, in ms
    KOS.lazy.stub / isStub → the stand-ins, for lazy-index.js and the
                             registries that replace them                  */
 (function () {
   "use strict";
   window.KOS = window.KOS || {};
-  /* this is the first of the app's own scripts: boot is timed from here to
-     "kos-interactive" (js/main.js), as the measure "kos-boot" */
+  /* the first of the app's own scripts: "kos-boot" (script time) runs from
+     here to "kos-interactive" (js/main.js) */
   try { performance.mark("kos-boot-start"); } catch (e) { /* no User Timing */ }
 
   /* A test boot may say how to load (tools/lib/app-harness.js, {lazy:true}).
@@ -307,22 +307,23 @@
     })();
   }
 
-  /* "kos-ready" (1F, architecture-perf#1): every bundle is in, so every page
-     opens at once; Settings › Storage shows it beside "kos-boot" */
+  /* Settings › Storage (AP-24) times from navigation: "kos-first-page" when
+     the first page is DRAWN (after its bundles, js/main.js), "kos-ready" when
+     every bundle is in, so every page opens at once */
   var readyMarked = false;
   function markReady() {
     if (readyMarked) return;
     readyMarked = true;
-    try { performance.mark("kos-ready"); performance.measure("kos-ready", "kos-boot-start", "kos-ready"); } catch (e) { /* no User Timing */ }
+    since("kos-ready");
   }
+  function since(n) { try { performance.mark(n); performance.measure(n, undefined, n); } catch (e) { /* no User Timing */ } }
   function measured(name) {
     try { var m = performance.getEntriesByName(name, "measure"); return m.length ? Math.round(m[m.length - 1].duration) : null; } catch (e) { return null; }
   }
-  /* this start's timings: ms to the first page (`boot`), ms until every
-     bundle was in (`ready`, null while the warm-up runs), and the bundles in */
+  /* `ready` is null while the warm-up runs */
   function timing() {
     var all = names();
-    return { boot: measured("kos-boot"), ready: measured("kos-ready"), mode: LAZY ? "lazy" : "eager",
+    return { first: measured("kos-first-page"), boot: measured("kos-boot"), ready: measured("kos-ready"), mode: LAZY ? "lazy" : "eager",
       bundles: all.length, loaded: all.filter(isIn).length };
   }
 
@@ -552,6 +553,7 @@
     /* is the page on screen still waiting for its bundles? */
     waiting: waiting,
     /* a navigation's focus and announcement wait for the real page */
-    afterDraw: function (fn) { if (waiting()) afterDraw.push(fn); else fn(); }
+    afterDraw: function (fn) { if (waiting()) afterDraw.push(fn); else fn(); },
+    firstPage: function () { since("kos-first-page"); }
   };
 })();

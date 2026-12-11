@@ -263,7 +263,7 @@
      cursor (2 min overlap, 36d): a newer copy replaces ours (never one being
      recorded here), a tombstone deletes. Push what changed since last sent,
      and local deletions as tombstones (`attempts.del`, media kv); a pulled
-     deletion is never sent back (32). */
+     deletion is never sent back (32), a pending one holds off the pull (DI-32). */
   var cloudApi = null, syncing = false, syncTimer = null, syncEvery = null;
   var PAGE = 200, CHUNK = 50;
   function realCloud() {
@@ -296,6 +296,10 @@
     kvGet(key, function (meta) {
       meta = meta && typeof meta === "object" ? meta : {};
       meta.sent = meta.sent && typeof meta.sent === "object" ? meta.sent : {};
+      kvGet("attempts.del", function (tomb) {
+      var gone = {};
+      tomb = [].concat(tomb || []);
+      tomb.forEach(function (t) { gone[t.uid] = 1; });
       list({}, function (e1, local) {
         if (e1) { finish(e1); return; }
         var have = {};
@@ -308,7 +312,7 @@
             rows.forEach(function (row) {
               if (!maxTs || row.updated_at > maxTs) maxTs = row.updated_at;
               var d = row.data_json || {}, mine = have[row.uid], at = +d.updatedAt || 0;
-              if (live[row.uid]) return;
+              if (live[row.uid] || gone[row.uid]) return;
               if (d.deleted) {
                 if (mine && (mine.updatedAt || 0) <= at) { dels.push(row.uid); delete have[row.uid]; }
                 meta.sent[row.uid] = at;
@@ -328,29 +332,29 @@
           });
         })();
         function push() {
-          kvGet("attempts.del", function (tomb) {
-            tomb = Array.isArray(tomb) ? tomb : [];
-            var rows = Object.keys(have).map(function (u) { return have[u]; })
-              .filter(function (r) { return (r.updatedAt || 0) > (meta.sent[r.uid] || 0); })
-              .map(function (r) { return { user_id: who, uid: r.uid, data_json: r }; })
-              .concat(tomb.map(function (t) { return { user_id: who, uid: t.uid, data_json: { uid: t.uid, deleted: true, updatedAt: t.at } }; }));
-            var j = 0;
-            (function chunk() {
-              if (j >= rows.length) {
-                kvSet("attempts.del", [], function () { kvSet(key, meta, function () { finish(null); }); });
-                return;
-              }
-              var slice = rows.slice(j, j + CHUNK);
-              j += CHUNK;
-              cloud().upsert(slice, function (e4) {
-                if (e4) { kvSet(key, meta, function () { finish(e4); }); return; }
-                slice.forEach(function (x) { meta.sent[x.uid] = x.data_json.updatedAt || 0; });
-                out.pushed += slice.length;
-                chunk();
+          var rows = Object.keys(have).map(function (u) { return have[u]; })
+            .filter(function (r) { return (r.updatedAt || 0) > (meta.sent[r.uid] || 0); })
+            .map(function (r) { return { user_id: who, uid: r.uid, data_json: r }; })
+            .concat(tomb.map(function (t) { return { user_id: who, uid: t.uid, data_json: { uid: t.uid, deleted: true, updatedAt: t.at } }; }));
+          var j = 0;
+          (function chunk() {
+            if (j >= rows.length) {
+              kvGet("attempts.del", function (now) {
+                kvSet("attempts.del", [].concat(now || []).filter(function (t) { return !gone[t.uid]; }), function () { kvSet(key, meta, function () { finish(null); }); });
               });
-            })();
-          });
+              return;
+            }
+            var slice = rows.slice(j, j + CHUNK);
+            j += CHUNK;
+            cloud().upsert(slice, function (e4) {
+              if (e4) { kvSet(key, meta, function () { finish(e4); }); return; }
+              slice.forEach(function (x) { meta.sent[x.uid] = x.data_json.updatedAt || 0; });
+              out.pushed += slice.length;
+              chunk();
+            });
+          })();
         }
+      });
       });
     });
   }

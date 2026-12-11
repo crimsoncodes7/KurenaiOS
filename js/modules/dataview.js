@@ -25,7 +25,8 @@
   function plural(n, one, many) { return KOS.ui.num(n) + " " + (n === 1 ? one : (many || one + "s")); }
   function arrLen(v) { return Array.isArray(v) ? v.length : v && typeof v === "object" && Array.isArray(v.items) ? v.items.length : 0; }
 
-  KOS.views.data = function (main) {
+  var jumped = null;
+  KOS.views.data = function (main, arg) {
     hideTree();
     var s = store.state;
     main.appendChild(KOS.ui.pageHeader({ kicker: "The archive · 蔵", title: "Backup & Restore",
@@ -36,6 +37,7 @@
     var sizeFact = el("b", { class: "k-bk-fact-v", text: "—" });
     var cloudFact = el("b", { class: "k-bk-fact-v", text: cloudWord() });
     function cloudWord() {
+      if (KOS.dataMode && KOS.dataMode.mode) return "off in this account";   /* AA-32 */
       if (!KOS.cloud || !KOS.cloud.configured || !KOS.cloud.configured()) return "not set up";
       if (!KOS.cloud.userId || !KOS.cloud.userId()) return "signed out";
       var st = KOS.cloudsync ? KOS.cloudsync.getStatus() : null;
@@ -48,10 +50,15 @@
       var offS = KOS.cloudsync.onStatus(function () { if (cloudFact.isConnected) cloudFact.textContent = cloudWord(); });
       KOS.view.onDispose(function () { offS(); });   /* CARBON-SWEEP2-3 */
     }
-    if (navigator.storage && navigator.storage.estimate) {
-      navigator.storage.estimate().then(function (e) { if (e && e.usage) sizeFact.textContent = mb(e.usage); else sizeFact.textContent = "unknown"; })
-        .catch(function () { sizeFact.textContent = "unknown"; });
-    } else sizeFact.textContent = "unknown";
+    /* AA-33: THIS account on this device — its state document and every
+       database of its namespace, measured as Storage measures them
+       (KOS.stores.size) — never the browser's whole origin */
+    (function () {
+      var rows = KOS.stores ? KOS.stores.list() : [], left = rows.length + 1, tot = 0;
+      function add(e, b) { tot += e ? 0 : b || 0; if (!--left) sizeFact.textContent = mb(tot); }
+      try { add(null, JSON.stringify(s).length); } catch (e) { add(e); }
+      rows.forEach(function (r) { KOS.stores.size(r.id, add); });
+    })();
 
     var exportBtn = el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", text: "Export full backup (.json)",
       onclick: function () {
@@ -143,7 +150,7 @@
       s.ui && s.ui.lastReport ? lastReport(s.ui.lastReport) : null,
       el("div", { class: "k-bk-facts" }, [
         el("div", {}, [el("span", { class: "k-bk-fact-k", text: "Cloud sync" }), cloudFact]),
-        el("div", {}, [el("span", { class: "k-bk-fact-k", text: "Stored on this device" }), sizeFact]),
+        el("div", {}, [el("span", { class: "k-bk-fact-k", text: "This account on this device" }), sizeFact]),
         saved ? el("div", {}, [el("span", { class: "k-bk-fact-k", text: "Keeping since" }), el("b", { class: "k-bk-fact-v", text: new Date(s.created).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) })]) : null
       ].filter(Boolean)),
       el("div", { class: "k-bk-actions", "data-ui": "archive.data-action" }, [
@@ -201,7 +208,10 @@
       out.map(function (r) { return r.label.charAt(0).toLowerCase() + r.label.slice(1) + " (" + r.why + ")"; }).join("; ") + "." }));
     covers.appendChild(el("p", { class: "k-bk-note", text: "Your sign-ins are deliberately left out (AniList, VNDB, GitHub, Google, Todoist and the cloud password): a backup file can end up in less careful places than your browser. After a restore, reconnect from Sync & Import and Connections." }));
     main.appendChild(covers);
-    main.appendChild(checkpointsCard());
+    var cps = checkpointsCard();
+    main.appendChild(cps);
+    /* AA-39: Storage's Checkpoints row opens here, at the card, once per visit */
+    if (arg && arg.at === "checkpoints" && jumped !== arg) { jumped = arg; setTimeout(function () { if (cps.scrollIntoView) cps.scrollIntoView({ block: "start" }); }); }
 
     /* ---- reset: its own strip, and a word to type ---- */
     main.appendChild(el("section", { class: "k-bk-danger", "aria-label": "Reset everything" }, [
@@ -313,7 +323,7 @@
     var box = el("div", { class: "k-dialog k-bk-reset", "data-ui": "ui.dialog archive.reset", role: "alertdialog" }, [
       el("span", { class: "k-bk-reset-mark", lang: "ja", "aria-hidden": "true", text: "消" }),
       el("h2", { class: "k-dialog-title", "data-ui": "ui.dialog-title", text: "Reset everything?" }),
-      el("p", { class: "k-bk-reset-p", text: "This removes everything KurenaiOS keeps on this device: study progress, notes and schedules, the Governor, the Collection, files, Money, handwriting, Mind's Journal, Creatives' work, saved Reports and the Paper library. A checked copy of this device is saved first and kept (Archive › Storage), and your sign-ins stay. A signed-in device then takes your account's copy back down." }),
+      el("p", { class: "k-bk-reset-p", text: "This removes everything KurenaiOS keeps on this device: study progress, notes and schedules, the Governor, the Collection, files, Money, handwriting, Mind's Journal, Creatives' work, saved Reports and the Paper library. A checked copy of this device is saved first and kept (Checkpoints on this device, on this page), and your sign-ins stay. A signed-in device then takes your account's copy back down." }),
       el("label", { class: "k-field" }, [el("span", { class: "k-field-label" }, ["Type ", el("b", { class: "k-mono", text: "RESET" }), " to confirm"]), input]),
       el("div", { class: "k-bk-reset-btns" }, [
         el("button", { type: "button", class: "k-btn", text: "Export backup first", onclick: function () { overlay.close(); exportBtn.click(); } }),
@@ -350,7 +360,7 @@
       if (!cp.ok) { KOS.ui.toast("Nothing was reset: a copy of this device could not be saved and checked (" + cp.reason + "). Export a backup first.", true); return false; }
       return new Promise(function (res) {
         (KOS.stores ? KOS.stores.clearAll : function (cb) { cb(null, []); })(function (err) {
-          if (err) { KOS.ui.toast("Reset stopped part-way (" + err.message + "). Your copy is in Archive › Storage.", true); res(false); return; }
+          if (err) { KOS.ui.toast("Reset stopped part-way (" + err.message + "). Your copy is in Checkpoints on this device, on Backup & Restore.", true); res(false); return; }
           store.reset();
           KOS.ui.toast("Fresh start.");
           if (KOS.pwa && KOS.pwa.reloadPage) KOS.pwa.reloadPage(); else window.location.reload();
