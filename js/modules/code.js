@@ -1678,7 +1678,16 @@
     function intro() {
       stopTimers();
       body.innerHTML = "";
-      var rows = kataBank();
+      var rows = kataBank(), draw = C().kataDraw();
+      /* nothing covered yet: say what to finish first, and show the bank locked */
+      if (!draw.length && !rows.some(function (r) { return r.open; })) {
+        var next = C().planDay(), L = next && next.lesson;
+        body.appendChild(KOS.ui.emptyState({ mark: "型", title: "Nothing to drill yet",
+          body: "Katas and drills come from lessons you've covered: every page read and every listing run." + (L ? " Finish " + L.ref + " " + L.title + " first." : ""),
+          action: L ? el("button", { type: "button", class: "k-btn", text: "Open " + L.ref, onclick: function () { KOS.show("ref", { subject: SID, ref: L.ref }); } }) : null }));
+        if (rows.length) body.appendChild(bankCard(rows));
+        return;
+      }
       var hist = el("section", { class: "k-card k-cx-kata-hist", "aria-label": "Past drills" }, [
         el("div", { class: "k-card-head" }, [el("span", { class: "k-card-title", text: "Past drills" }), past.length ? el("span", { class: "k-card-meta", text: String(past.length) }) : null].filter(Boolean)),
         past.length ? el("ul", { class: "k-insp-list" }, past.slice(0, 6).map(function (k) {
@@ -1687,7 +1696,7 @@
             el("strong", { class: "k-mono", text: k.right + " / " + k.total + " · " + mmss(k.secs) })]);
         })) : el("p", { class: "k-cx-note", text: "Your drills appear here: how many right, and how long it took." })
       ]);
-      body.appendChild(el("div", { class: "k-cx-kata-grid" }, [todayCard(rows), drillCard(C().kataDraw()), hist]));
+      body.appendChild(el("div", { class: "k-cx-kata-grid" }, [todayCard(rows), drillCard(draw), hist]));
       if (rows.length) body.appendChild(bankCard(rows));
     }
     function run(draw) {
