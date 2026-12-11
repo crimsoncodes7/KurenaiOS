@@ -243,13 +243,13 @@
         /* the question's record and schedule (5.19 item 4); a caller with
            its own record (a capstone, the Due run) keeps its own */
         if (!own && QS && qkeys[qi]) QS.answer(qkeys[qi], { kind: "quiz", ok: oi === item.ans });
-        marked(qi, oi);
+        marked(qi, oi, true);
         paintHead();
         if (Object.keys(answered).length === items.length) finish(false);
         else keep(false);
       }
-      /* the answered state of the question on screen */
-      function marked(qi, oi) {
+      /* the question on screen, answered; only a fresh answer auto-logs (ST-45) */
+      function marked(qi, oi, fresh) {
         var item = items[qi], ok = oi === item.ans;
         var btns = card.querySelectorAll("[data-ui~='quiz.option']");
         btns.forEach(function (b, pos) {
@@ -270,7 +270,7 @@
             KOS.errorLog.inlinePill(errPayload(qi, oi), {
               hook: "quiz.log-error",
               undoHook: "quiz.log-undo",
-              auto: KOS.errorLog.getSetting("autoLogQuiz", false)
+              auto: fresh && KOS.errorLog.getSetting("autoLogQuiz", false)
             })
           ]);
           card.insertBefore(errRow, card.lastChild);

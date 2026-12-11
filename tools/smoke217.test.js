@@ -1,0 +1,147 @@
+/* Kurenai OS — smoke217.test.js
+   The December audit's final batch, agent A: the Error Log's capture from
+   quizzes and exam questions, the Quick Error Drill, the topic inspector,
+   the quiz history on a phone and the reports' days-and-Focus sentences.
+
+     A · ST-45   with Auto-log quiz misses on, a quiz attempt picked up
+                 again logs nothing: an undone entry stays undone and a
+                 resolved one gets no open twin; a fresh miss still logs
+     B · ST-55   the same quiz miss logged from the topic and asked back
+                 by Due alone is ONE entry: the key is the question's own
+                 id, never its place in the mounted list
+   STEPS-END
+
+   Run: node tools/smoke217.test.js */
+"use strict";
+const fs = require("fs");
+const path = require("path");
+const { spawnSync } = require("child_process");
+const { boot } = require("./lib/app-harness");
+
+const ROOT = path.resolve(__dirname, "..");
+const steps = [];
+function step(name, fn) { steps.push([name, fn]); }
+function assert(c, m) { if (!c) throw new Error(m); }
+function eq(a, b, m) {
+  if (JSON.stringify(a) !== JSON.stringify(b)) throw new Error(m + ": got " + JSON.stringify(a) + ", want " + JSON.stringify(b));
+}
+
+let app, K, doc, W;
+const q = (s, r) => (r || doc).querySelector(s);
+const qa = (s, r) => Array.from((r || doc).querySelectorAll(s));
+async function fresh(opts) {
+  if (app && app.window) app.window.close();
+  app = await boot(Object.assign({ eager: true, clock: "2026-12-05T12:00:00" }, opts || {}));
+  K = app.KOS; doc = app.document; W = app.window;
+  await app.settle();
+  eq(app.errors, [], "boot errors");
+}
+function EL() {
+  const s = K.store.state;
+  s.errorLog = s.errorLog || { v: 1, items: [], settings: {} };
+  s.errorLog.settings = s.errorLog.settings || {};
+  return s.errorLog;
+}
+function holder() {
+  const h = doc.createElement("div");
+  doc.body.appendChild(h);
+  return h;
+}
+function clickWrong(h, item) {
+  const b = qa("[data-ui~='quiz.option']", h).find((x) => +x.getAttribute("data-oi") !== item.ans);
+  assert(b, "a wrong option");
+  b.click();
+}
+
+step("boot", async () => { await fresh(); });
+
+/* ---------------- A · ST-45 ---------------- */
+step("A · ST-45: a picked-up quiz attempt never re-logs an undone or resolved miss", async () => {
+  const items = K.content.get("compsci", "4.2.1.2").quiz;
+  const E = EL();
+  E.items = [];
+  E.settings.autoLogQuiz = true;
+  const runKey = "quiz:smoke217:A";
+  let h = holder();
+  K.quiz.mountMCQ(h, "compsci", "4.2.1.2", items, { runKey: runKey });
+  /* the first question (the order starts unshuffled), missed: auto-logged once */
+  clickWrong(h, items[0]);
+  await app.settle();
+  eq(E.items.length, 1, "a fresh miss is auto-logged");
+  /* (a) Undo, then the attempt is picked up again */
+  q("[data-ui~='quiz.log-undo']", h).click();
+  eq(E.items.length, 0, "Undo removes it");
+  h.remove(); h = holder();
+  K.quiz.mountMCQ(h, "compsci", "4.2.1.2", items, { runKey: runKey });
+  await app.settle();
+  assert(q("[data-ui~='quiz.why']", h), "the picked-up attempt shows the answered question");
+  eq(E.items.length, 0, "the undone miss stays undone");
+  /* (b) logged by hand, resolved, then picked up again */
+  q("[data-ui~='quiz.log-error']", h).click();
+  eq(E.items.length, 1, "logged by hand");
+  E.items[0].status = "resolved";
+  h.remove(); h = holder();
+  K.quiz.mountMCQ(h, "compsci", "4.2.1.2", items, { runKey: runKey });
+  await app.settle();
+  eq(E.items.map((x) => x.status), ["resolved"], "no open twin of the resolved entry");
+  h.remove();
+  E.items = []; E.settings.autoLogQuiz = false;
+  K.sessions.run.drop(runKey);
+  eq(app.errors, [], "errors");
+});
+
+/* ---------------- B · ST-55 ---------------- */
+step("B · ST-55: a miss logged on the topic reads Logged when Due asks the question back", async () => {
+  const items = K.content.get("maths", "S4.1").quiz;
+  const E = EL();
+  E.items = []; E.settings.autoLogQuiz = false;
+  /* the topic's quiz, on its second question */
+  let h = holder();
+  K.quiz.mountMCQ(h, "maths", "S4.1", items, { noShuffle: true });
+  clickWrong(h, items[0]);
+  q("[data-ui~='quiz.next']", h).click();
+  clickWrong(h, items[1]);
+  const pills = qa("[data-ui~='quiz.log-error']", h);
+  pills[pills.length - 1].click();
+  eq(E.items.length, 1, "one entry logged on the topic");
+  h.remove();
+  /* Due mounts the one question alone, under its question id */
+  const id = K.questions.idOf(items[1], 1);
+  h = holder();
+  const item = Object.assign({}, items[1], { qk: id, oi: items[1].oi != null ? items[1].oi : 1 });
+  K.quiz.mountMCQ(h, "maths", "S4.1", [item], { attempts: 0, bare: true, onFinish: function () {} });
+  clickWrong(h, item);
+  const pill = q("[data-ui~='quiz.log-error']", h);
+  eq(pill && pill.getAttribute("data-state"), "logged", "Due's pill finds the topic's entry");
+  pill.click();
+  await app.settle();
+  if (q("[data-ui~='ui.dialog']")) { const x = q("[data-ui~='ui.dialog'] [data-ui~='ui.dialog-close']"); if (x) x.click(); await app.settle(); }
+  eq(E.items.length, 1, "still one entry");
+  h.remove();
+  E.items = [];
+  eq(app.errors, [], "errors");
+});
+
+/* ---------------- Z · the boot budget ---------------- */
+step("Z · boot JS <= 5,370,002 B, the lazy index current, run_smoke finds smoke217", () => {
+  const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8"), held = new Set();
+  for (const m of html.matchAll(/<template data-lazy="([^"]+)">([\s\S]*?)<\/template>/g)) for (const x of m[2].matchAll(/<script src="([^"]+)"><\/script>/g)) held.add(x[1]);
+  const all = [...html.matchAll(/<script[^>]*\ssrc="([^"]+)"/g)].map((m) => m[1]).filter((x) => !/^https?:/.test(x) && x !== "js/env.local.js");
+  const bytes = all.filter((x) => !held.has(x)).reduce((n, x) => n + fs.statSync(path.join(ROOT, x)).size, 0);
+  assert(bytes <= 5370002, "boot JS must stay <= 5,370,002 B (smoke205): got " + bytes);
+  const gl = spawnSync(process.execPath, [path.join(ROOT, "tools/gen_lazy_index.mjs"), "--check"], { cwd: ROOT, encoding: "utf8" });
+  assert(gl.status === 0, "gen_lazy_index --check: " + gl.stdout + gl.stderr);
+  const ls = spawnSync(process.execPath, [path.join(ROOT, "tools/run_smoke.mjs"), "--list"], { cwd: ROOT, encoding: "utf8" });
+  assert(ls.status === 0 && /smoke217/.test(ls.stdout), "run_smoke --list finds smoke217");
+});
+
+(async () => {
+  let failed = 0;
+  for (const [name, fn] of steps) {
+    try { await fn(); console.log("  ok   " + name); }
+    catch (e) { failed++; console.log("  FAIL " + name + "\n       " + String(e && e.stack || e).split("\n").slice(0, 5).join("\n       ")); }
+  }
+  if (app && app.window) app.window.close();
+  console.log(failed ? `\nSMOKE217 FAIL — ${failed} of ${steps.length} step(s)` : `\nSMOKE217 OK — ${steps.length} steps`);
+  process.exit(failed ? 1 : 0);
+})();
