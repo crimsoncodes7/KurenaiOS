@@ -1191,7 +1191,11 @@
     function scoreArgs(params, args) {
       let s = 0;
       for (let i = 0; i < Math.min(params.length, args.length); i++) {
-        const t = params[i].type.name, v = args[i];
+        /* a ref or out argument scores by the variable's own value, so
+           Swap(ref int, ref int) and Swap(ref double, ref double) are told apart */
+        const t = params[i].type.name;
+        let v = args[i];
+        if (v instanceof Ref) { try { v = v.get(); } catch (err) { v = undefined; } }
         if (t === "int" || t === "long") s += typeof v === "number" ? 2 : -5;
         else if (t === "double" || t === "decimal" || t === "float") s += v instanceof D ? 2 : typeof v === "number" ? 1 : -5;
         else if (t === "string") s += typeof v === "string" ? 2 : v === null ? 1 : -5;
