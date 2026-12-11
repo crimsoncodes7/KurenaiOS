@@ -235,7 +235,9 @@
       el("span", { class: "k-cx-tier", text: TIER[t.tier] || "Core" })
     ]));
     box.appendChild(el("h2", { class: "k-cx-d20-t", text: t.title }));
-    box.appendChild(conceptChips(t.concepts));
+    /* no skill chips here: the side column is never taller than the hero,
+       and a bank task's three or four pushed Start out of the card. The
+       line below names the skill; the task page lists them all */
     box.appendChild(el("p", { class: "k-cx-d20-why", text: plan.why }));
     if (plan.done) {
       var s = C().taskState(t.id);

@@ -201,6 +201,10 @@
 .k-cx-d20-t { margin: 0; font-size: var(--fs-17); font-weight: var(--weight-semibold); }
 .k-cx-d20-chips { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-8); }
 .k-cx-d20-why { margin: 0; font-size: var(--fs-12-5); color: var(--text-2); }
+/* the card is as tall as the side column lets it be: the why gives way
+   (two lines at most) so Start is never pushed out of the card */
+.k-cx-d20 > .k-cx-d20-why { min-block-size: 0; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.k-cx-d20 > .k-cx-d20-go, .k-cx-d20 > .k-cx-d20-top { flex: none; }
 .k-cx-d20-go { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-12); font-size: var(--fs-12-5); min-inline-size: 0; }
 .k-cx-d20-go > .k-btn { max-inline-size: 100%; white-space: normal; text-align: start; }
 .k-cx-d20-done { margin: 0; font-size: var(--fs-13); }
