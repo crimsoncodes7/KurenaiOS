@@ -223,8 +223,9 @@
       var runBtn = el("button", { type: "button", class: "k-btn", "data-ui": "code.run", text: "▶ Run", onclick: doRun });
       var allBtn = el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", "data-ui": "code.cap-test-all",
         text: "✓ Run all tests", onclick: function () { testFrom(0); } });
-      var runBind = KOS.codeUI.bindRun(runBtn, { lesson: id, label: "▶ Run" });
-      var allBind = KOS.codeUI.bindRun(allBtn, { lesson: id, label: "✓ Run all tests", limit: false });
+      var held = function () { return running; };   // CO-42: Run all tests holds both buttons between milestones
+      var runBind = KOS.codeUI.bindRun(runBtn, { lesson: id, label: "▶ Run", busy: held });
+      var allBind = KOS.codeUI.bindRun(allBtn, { lesson: id, label: "✓ Run all tests", limit: false, busy: held });
       var count = el("span", { class: "k-cx-ws-count k-mono", "data-ui": "code.cap-count" });
       var toolbar = el("div", { class: "k-cx-ws-bar" }, [
         el("span", { class: "k-cx-ws-name" }, [el("b", { text: spec.title }), " ", KOS.codeUI.evidence("app")]),
