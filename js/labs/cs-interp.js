@@ -2471,7 +2471,7 @@
               case "Abs": return decm(Math.abs(x[0]), s0);
               case "Max": case "Min": { const w = (n === "Max" ? x[0] >= x[1] : x[0] <= x[1]) ? a[0] : a[1]; return decm(nv(w), scaleOf(w)); }
               case "Floor": return decm(Math.floor(x[0]), 0); case "Ceiling": return decm(Math.ceil(x[0]), 0); case "Truncate": return decm(Math.trunc(x[0]), 0);
-              case "Round": { const away = a[a.length - 1] === "AwayFromZero", d = a.length > 1 && typeof x[1] === "number" && a[1] !== "AwayFromZero" ? x[1] : 0, m = Math.pow(10, d);
+              case "Round": { const away = a[a.length - 1] === "AwayFromZero", d = a.length > 1 && typeof x[1] === "number" && typeof a[1] !== "string" ? x[1] : 0, m = Math.pow(10, d);
                 /* a decimal is exact, so a written tie is a tie: compare at 1e-9 */
                 const y = Math.abs(x[0]) * m, f = Math.floor(y), frac = y - f;
                 const up = Math.abs(frac - 0.5) < 1e-9 ? (away || f % 2 === 1) : frac > 0.5;
@@ -2482,7 +2482,7 @@
           switch (n) {
             case "Abs": return wrap(Math.abs(x[0])); case "Max": return wrap(Math.max(x[0], x[1])); case "Min": return wrap(Math.min(x[0], x[1]));
             case "Pow": return new D(Math.pow(x[0], x[1])); case "Sqrt": return new D(Math.sqrt(x[0])); case "Floor": return new D(Math.floor(x[0])); case "Ceiling": return new D(Math.ceil(x[0]));
-            case "Round": { if (a[a.length - 1] === "AwayFromZero") { const d = a.length === 3 ? x[1] : 0; const m = Math.pow(10, d); return new D(Math.sign(x[0]) * Math.round(Math.abs(x[0]) * m) / m); } return new D(bankers(x[0], a.length > 1 ? x[1] : 0)); }
+            case "Round": { if (a[a.length - 1] === "AwayFromZero") { const d = a.length === 3 ? x[1] : 0; const m = Math.pow(10, d); return new D(Math.sign(x[0]) * Math.round(Math.abs(x[0]) * m) / m); } return new D(bankers(x[0], a.length > 1 && typeof a[1] !== "string" ? x[1] : 0)); }
             case "Truncate": return new D(Math.trunc(x[0])); case "Sign": return Math.sign(x[0]); case "Clamp": return wrap(Math.min(Math.max(x[0], x[1]), x[2]));
             case "Sin": return new D(Math.sin(x[0])); case "Cos": return new D(Math.cos(x[0])); case "Log": return new D(a.length > 1 ? Math.log(x[0]) / Math.log(x[1]) : Math.log(x[0])); case "Log10": return new D(Math.log10(x[0])); case "Log2": return new D(Math.log2(x[0]));
           }
