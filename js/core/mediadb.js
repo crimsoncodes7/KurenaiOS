@@ -1389,8 +1389,9 @@
             var identified = keys.length || v.syncSource === "anilist" || v.syncSource === "import";
             var inList = (ids.anilistId != null && incAni[ids.anilistId]) || (ids.malId != null && incMal[ids.malId]);
             if (!inList) {
-              if (rp.module === "books" && (hasPhysical(v) || !identified)) kept++;
-              else if (protect[v.id]) kept++;
+              /* a Book never AniList's is the shelf, untouched and not 'kept' (CL-50, 91) */
+              if (rp.module === "books" && !identified) { /* untouched */ }
+              else if ((rp.module === "books" && hasPhysical(v)) || protect[v.id]) kept++;
               else {
                 if (v.syncId) tombstones.push({ syncId: v.syncId, module: v.module, ts: Date.now() });
                 c.delete(); removed++;

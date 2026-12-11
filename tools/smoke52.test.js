@@ -141,7 +141,8 @@ step("Books: a row with volumes on the shelf survives the mirror; a bare AniList
   const res = await mirror([pulled("books", 12, "New on AniList")], "books");
   const titles = (await rows("books")).map(r => r.title).sort();
   assert(titles.join("|") === "New on AniList|Shelf + AniList|Shelf only", "survivors wrong: " + titles.join(", "));
-  assert(res.kept === 2 && res.removed === 2 && res.added === 1, "counts: " + JSON.stringify(res));
+  /* CL-50: 'Shelf only' was never AniList's — untouched, not counted as kept */
+  assert(res.kept === 1 && res.removed === 2 && res.added === 1, "counts: " + JSON.stringify(res));
   const kept = await byAni(10);
   assert(kept.physical.volumes.length === 2, "the shelf must survive untouched");
 });

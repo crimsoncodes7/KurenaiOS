@@ -24,6 +24,9 @@
      F · AA-34   a kept notice names its day: a calendar alert's body, an
                  exam's start-by, its eve and exam season never say 'today',
                  'tomorrow' or 'N days away'
+     G · CL-50   a Manga mirror pull counts as 'kept' only a row it protects
+                 (AniList's, with your volumes), never a shelf-only or
+                 unlinked Book that was never AniList's
      Z · budget  boot JS at or below 5,370,002 B (smoke205), the lazy index
                  current, run_smoke finds this
 
@@ -221,6 +224,26 @@ step("F · AA-34: notification bodies name the day, never a relative word", asyn
   ns.forEach((n) => { assert(!REL.test(n.title) && !REL.test(n.body), "an exam notice names the day: " + n.title + " — " + n.body); });
   assert(ns.some((n) => /Sat 5 Dec/.test(n.body)), "the start-by day: " + ns.map((n) => n.body));
   K.calendar.deleteEvent && (K.calendar.deleteEvent(ev.id), K.calendar.deleteEvent(ev2.id));
+  eq(app.errors, [], "errors");
+});
+
+/* ---------------- G · CL-50 ---------------- */
+step("G · CL-50: the Books mirror's 'kept' counts only rows it protects", async () => {
+  await fresh();
+  const add = (e) => cbp((c) => K.mediadb.add(e, c));
+  const pulled = (id, title) => ({ module: "books", title: title, status: "inProgress", progress: { current: 3, total: 12 }, score: 0, genres: [],
+    dates: { started: null, finished: null }, externalIds: { anilistId: id, malId: null }, syncSource: "anilist", lastSyncedAt: Date.now() });
+  const mirror = (list) => cbp((c) => K.mediadb.bulkUpsert(list, K.media.mirrorOpts("books"), c));
+  await add(pulled(70001, "On AniList"));
+  await add(Object.assign(pulled(70002, "Dropped from AniList, my volumes"), { physical: { owned: true, volumes: [{ number: 1 }] } }));
+  await add({ module: "books", title: "Shelf only", physical: { owned: true, volumes: [{ number: 1 }] } });
+  await add({ module: "books", title: "Hand-added, nothing else" });
+  const r1 = await mirror([pulled(70001, "On AniList")]);
+  eq([r1.kept, r1.removed], [1, 0], "only the AniList row kept for its volumes is 'kept': " + JSON.stringify(r1));
+  const r2 = await mirror([pulled(70001, "On AniList")]);
+  eq(r2.kept, 1, "and a pull that changes nothing says the same, not the shelf: " + JSON.stringify(r2));
+  const titles = (await cbp((c) => K.mediadb.query({ module: "books" }, c))).map((r) => r.title).sort();
+  eq(titles, ["Dropped from AniList, my volumes", "Hand-added, nothing else", "On AniList", "Shelf only"], "the shelf is untouched (91)");
   eq(app.errors, [], "errors");
 });
 
