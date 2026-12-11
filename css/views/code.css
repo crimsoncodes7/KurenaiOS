@@ -821,7 +821,6 @@ button.k-cx-dia[data-state~="passed"] { background: var(--code); }
 .k-ced-bar:has(.k-ced-probs) { min-block-size: var(--hit-coarse); }
 .k-cx-capleft .k-link { min-block-size: var(--hit-coarse); }
 }
-}
 
 /* ================= weekend projects (11 December 2026) ================= */
 .k-cx-wk { display: flex; flex-direction: column; gap: var(--sp-14); }
@@ -847,3 +846,4 @@ button.k-cx-dia[data-state~="passed"] { background: var(--code); }
 .k-cx-wk-note { inline-size: 100%; resize: vertical; }
 .k-cx-weekend .k-cx-wk-later { display: flex; flex-direction: column; }
 .k-cx-weekend .k-cx-wk-later[hidden] { display: none; }
+}
