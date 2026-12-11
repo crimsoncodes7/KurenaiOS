@@ -16,7 +16,7 @@ the service-worker version). Git holds the rest.
   `kos_reports` migration `20261012000001` is applied; so is `kos_money`
   (`20261019000001`, 19 October 2026), live since the Money and Goals release.
 - Latest release: sw `kos-qol-14` (11 December 2026, on main; immutable
-  IMMUTABLE_URL). The December audit's final batch and Code's practice
+  https://81cf3c11.kurenai-os.pages.dev). The December audit's final batch and Code's practice
   banks together (branch `fix/2026-12-final`). The final batch
   (smoke216–219): final/a's study fixes (ST-45, 46, 48, 53, 54, 55, HR-35;
   ST-49 and CM-30 verified), final/b's Money, Japanese, Mind and Code fixes
