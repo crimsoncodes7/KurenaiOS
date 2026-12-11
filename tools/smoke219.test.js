@@ -5,6 +5,10 @@
 
      A · DI-31   the Wall's showcase merges whole: two devices reordering the
                  same six ids never double one badge and drop another
+     B · DI-32   a deleted attempt stays deleted through the sync that sends
+                 its tombstone (the pull's overlap re-delivers the row), and a
+                 deletion made while an upload is in flight keeps its
+                 tombstone for the next run
      Z · budget  boot JS at or below 5,370,002 B (smoke205), the lazy index
                  current, run_smoke finds this
 
@@ -43,6 +47,52 @@ step("A · DI-31: the showcase is one ordered leaf in the merge", () => {
   eq(m(["a", "b", "c"], ["b", "a", "c"], ["a", "c", "b"]), ["b", "a", "c"], "both reordered: local's order whole, no doubled id");
   eq(m(["a", "b", "c", "d"], ["b", "a", "c", "d"], ["a", "b", "d", "c"]), ["b", "a", "c", "d"], "four ids: local whole");
   eq(m(["a", "b", "c"], ["a", "b", "c"], ["c", "b", "a"]), ["c", "b", "a"], "only remote moved: remote");
+  eq(app.errors, [], "errors");
+});
+
+/* ---------------- B · DI-32 ---------------- */
+const cbp = (fn) => new Promise((res, rej) => fn((e, v) => (e ? rej(e) : res(v))));
+step("B · DI-32: a deleted attempt is not pulled back, and an in-flight deletion keeps its tombstone", async () => {
+  const A = K.attempts, rows = new Map(); let n = 0, during = null;
+  const ts = () => "2026-12-05T11:59:" + String(n++).padStart(2, "0") + ".000Z";
+  A._setCloudApi({
+    since(stamp, offset, done) {
+      const list = [...rows.values()].filter((r) => !stamp || r.updated_at > stamp).sort((x, y) => (x.updated_at < y.updated_at ? -1 : 1));
+      done(null, list.slice(offset, offset + 200));
+    },
+    upsert(batch, done) {
+      batch.forEach((r) => rows.set(r.uid, Object.assign({}, r, { updated_at: ts() })));
+      if (during) { const f = during; during = null; f().then(() => done(null, [])); } else done(null, []);
+    }
+  });
+  const sync = () => cbp((c) => A.syncCloud(c));
+  const count = async () => (await cbp((c) => A.list({}, c))).length;
+  const realIn = K.cloud.signedIn, realUid = K.cloud.userId;
+  try {
+    await cbp((c) => K.mediadb.setKV("attempts.del", [], () => c(null)));
+    const t = Date.now();
+    const mk = (title) => { const u = A.begin({ kind: "paper", title: title, started: t, parts: [{ id: "1", marks: 4 }] }); A.open(u, "1", t + 1000); A.end(u, t + 9000); return u; };
+    const a = mk("One");
+    for (let i = 0; i < 20; i++) await app.settle();
+    K.cloud.signedIn = () => true; K.cloud.userId = () => "u219";
+    await sync(); await sync();
+    assert(rows.has(a), "the attempt went up");
+    await cbp((c) => A.remove(a, c));
+    eq(await count(), 0, "deleted here");
+    await sync();
+    eq(await count(), 0, "the sync that sends the tombstone does not pull the row back");
+    assert(rows.get(a).data_json.deleted, "the tombstone reached the server");
+    /* a deletion while the upload is in flight */
+    const b = mk("Two"), c2 = mk("Three");
+    for (let i = 0; i < 20; i++) await app.settle();
+    during = () => cbp((c) => A.remove(c2, c));
+    await sync();
+    const tomb = await cbp((c) => K.mediadb.getKV("attempts.del", c));
+    eq((tomb || []).map((x) => x.uid), [c2], "the in-flight deletion keeps its tombstone");
+    await sync();
+    assert(rows.get(c2).data_json.deleted, "and it travels on the next run");
+    eq((await cbp((c) => A.list({}, c))).map((r) => r.uid), [b], "only Two is left");
+  } finally { K.cloud.signedIn = realIn; K.cloud.userId = realUid; A._setCloudApi(null); }
   eq(app.errors, [], "errors");
 });
 
