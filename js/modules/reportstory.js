@@ -98,10 +98,15 @@
           var d = s.mins - f.prev.mins;
           foot = d > 0 ? (f.prev.mins ? "Up " + W.hm(d) + " on " + prevName + "." : "New " + thisN + ": " + prevName + " had no timed study.")
             : d === 0 ? "The same as " + prevName + "." : "Down " + W.hm(-d) + " on " + prevName + ".";
-        } else if (f.period !== "week" && s.days) foot = "That is about " + W.hm(s.mins / s.days) + " on every study day.";
+        }
+        /* HR-35: the time is Focus and the days are any study, so each has
+           its own sentence (HR-26's rule); a per-day average is per Focus day */
+        var fd = (s.dayMins || []).filter(function (m) { return m > 0; }).length;
+        if (!foot && f.period !== "week" && fd) foot = "That is about " + W.hm(s.mins / fd) + " on each day with Focus.";
+        if (s.days) foot = "You studied on " + s.days + " of " + s.of + " days." + (foot ? " " + foot : "");
         return { t: "big", hue: "var(--cs)", hue2: "var(--maths)", ch: "Study time", eyebrow: "Study",
           title: f.period === "week" ? "You studied for" : cap(thisN) + " you studied for",
-          value: s.mins, fmt: "hm", unit: (s.sessions ? "across " + W.plural(s.sessions, "session") + ", " : "") + "on " + s.days + " of " + s.of + " days",
+          value: s.mins, fmt: "hm", unit: s.sessions ? "across " + W.plural(s.sessions, "Focus session") : "of Focus",
           segs: keys.map(function (k) { return { label: W.SUBJECT[k], value: s.bySubject[k], text: W.hm(s.bySubject[k]), hue: SUBJ_HUE[k] }; }),
           foot: foot };
       },

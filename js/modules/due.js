@@ -296,14 +296,17 @@
         el("span", { class: "k-kicker", text: unit }),
         el("span", { class: "k-rv-kind-n" }, [el("b", { text: KOS.ui.num(n) }), el("span", { class: "k-muted", text: " " + sub })]),
         n ? el("button", { type: "button", class: "k-btn k-btn--sm", "data-ui": hook + "-start", text: "Start · " + n + " →",
-          onclick: function () { KOS.show("review", { tab: "due", run: run }); } }) : el("span", { class: "k-muted k-rv-kind-none", text: "none today" })
+          onclick: typeof run === "function" ? run : function () { KOS.show("review", { tab: "due", run: run }); } }) : el("span", { class: "k-muted k-rv-kind-none", text: "none today" })
       ]);
     }
     return el("section", { class: "k-card k-rv-kinds", "data-ui": "review.kinds", "aria-label": "What is due, by kind" }, [
       kind("review.kind-cards", cards, "Flashcards", cards === 1 ? "card" : "cards", "cards"),
       kind("review.kind-questions", QB.total, "Questions back", capTxt + (QB.waiting ? " · " + QB.waiting + " wait" : ""), "questions"),
-      kind("review.kind-redo", redo, "Redo items", "from your papers", "redo")
-    ]);
+      kind("review.kind-redo", redo, "Redo items", "from your papers", "redo"),
+      /* Code's retrieval (KOS.today.build().retrieval): its own page */
+      KOS.code && !KOS.code.firstVisit() ? kind("review.kind-code", KOS.code.dueCards().length, "Code retrieval", "skills to prove again",
+        function () { KOS.show("code", { page: "retrieval" }); }) : null
+    ].filter(Boolean));
   }
   /* Questions back each day, per subject (44a): − and + move the cap */
   function capCard(QB) {

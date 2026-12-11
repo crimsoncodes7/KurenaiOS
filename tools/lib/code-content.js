@@ -19,7 +19,7 @@ function loadCode() {
   sandbox.window.window = sandbox.window;
   vm.createContext(sandbox);
   const files = ["js/data/code.js"].concat(
-    fs.readdirSync(path.join(ROOT, "js/data/content")).filter((f) => /^code-(u\d+|c\d+|ub|t\d+[a-z]*|t\d+-data|projects-files)\.js$/.test(f)).sort().map((f) => "js/data/content/" + f));
+    fs.readdirSync(path.join(ROOT, "js/data/content")).filter((f) => /^code-(u\d+|c\d+|ub|t\d+[a-z]*|t\d+-data|projects-files|cards|daily|katas|weekend)\.js$/.test(f)).sort().map((f) => "js/data/content/" + f));
   for (const f of files) vm.runInContext("(function(window){" + fs.readFileSync(path.join(ROOT, f), "utf8") + "\n})(window);", sandbox, { filename: f });
   const CSI = require(path.join(ROOT, "js/labs/cs-interp.js"));
   return { K: sandbox.window.KOS_CODE, content: sandbox.window.KOS_CONTENT, data: sandbox.window.KOS_DATA.code, CSI, files };
@@ -70,7 +70,7 @@ function programs(K, content) {
     const cd = K.CARDS[id];
     for (let n = 1; n <= 20; n++) {
       const v = variation(cd, n);
-      if (v.kind === "predict") out.push({ where: "card " + id + " v" + n, src: v.src, stdin: v.stdin || "", fs: v.fs, db: v.db, kind: "card-predict", lesson: cd.lesson });
+      if ((v.kind || cd.kind) === "predict") out.push({ where: "card " + id + " v" + n, src: v.src, stdin: v.stdin || "", fs: v.fs, db: v.db, kind: "card-predict", lesson: cd.lesson });
       else if (v.answer) (v.cases || []).forEach((c, i) => out.push({ where: "card " + id + " v" + n + " case " + (i + 1), src: v.answer, stdin: c.stdin || "", fs: c.fs || v.fs, db: c.db || v.db, expect: c.out, kind: "card-answer", lesson: cd.lesson }));
     }
   });

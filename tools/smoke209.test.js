@@ -310,7 +310,10 @@ step("E · PR-52, EX-56/58, MI-28, HR-32/41, SH-48, CR-40, SC-42/43/44, AX-46/90
   assert(baseIdx > 0 && coarseIdx > baseIdx, "EX-56: coarse .k-ex-mchip rule comes after base rule");
 
   /* EX-58, MI-28, HR-32, HR-41, SH-48, CR-40, SC-42, AX-46 CSS contracts */
-  assert(/\.k-ink-bar\s*\{[^}]*flex-wrap:\s*wrap/.test(readCss("css/views/ink.css")), "EX-58: .k-ink-bar wraps when docked");
+  /* EX-58: Paper and Float stay in view. Done first by wrapping the bar;
+     since 10 December 2026 (asked for) by ONE row that closes up wherever
+     the full labels would not fit (smoke220 A) */
+  assert(/^\.k-ink-bar \{[^}]*flex-wrap:\s*nowrap/m.test(readCss("css/views/ink.css")) && /@container \(max-width: \d+rem\)/.test(readCss("css/views/ink.css")), "EX-58: one row, closed up where it would not fit");
   assert(/@media\s*\(max-width:\s*560px\)[\s\S]*\.k-dialog:has\(\.k-mind-sheet-body\)\s*\.k-dialog-foot\s*\{\s*flex-wrap:\s*wrap/.test(readCss("css/views/mind.css")), "MI-28: mind sheet footer wraps <=560px");
   assert(/@media\s*\(max-width:\s*1080px\)[\s\S]*\.k-home-goal\s*\{[^}]*min-inline-size:\s*0/.test(readCss("css/views/home.css")), "HR-32: .k-home-goal has min-inline-size: 0 <=1080px");
   const rpCss = readCss("css/views/reports.css");

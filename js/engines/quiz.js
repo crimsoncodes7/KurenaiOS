@@ -1,13 +1,7 @@
 /* Kurenai OS — engines/quiz.js
-   MCQ quizzes with instant feedback + explanations, and exam-style
-   questions with reveal-the-mark-scheme self-marking. Best scores persist.
-
-   Graphite (frames 8e, 8f): both engines show ONE question at a time with
-   where you are in the set ("Question 3 of 10"). An MCQ locks on the first
-   answer, marks the right option, explains why and offers the next
-   question; an exam question reveals its scheme as a checklist to tick (a
-   point per mark) or, where the scheme is banded, a row of mark buttons,
-   and logs the item once. Every element carries its hook explicitly.     */
+   MCQ quizzes, one question at a time (Graphite frames 8e, 8f): an answer
+   locks, marks the right option and explains why. Exam questions
+   (self-marked against their scheme) are quiz-extra.js. */
 (function () {
   "use strict";
   var el = KOS.ui.el, store = KOS.store;
@@ -39,9 +33,7 @@
     for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; }
     return a;
   }
-  /* self-removing keyboard handling, exactly like the flashcard engine's:
-     the panel this lives in is replaced wholesale on a tab change, so the
-     listener notices it has been orphaned rather than wait to be torn down */
+  /* keys that remove themselves once their panel is orphaned (as flashcards') */
   function bindKeys(holder, fn) {
     function onKey(e) {
       if (!holder.ownerDocument || !holder.ownerDocument.contains(holder)) {
@@ -56,11 +48,9 @@
     if (typeof document !== "undefined" && document.addEventListener) document.addEventListener("keydown", onKey);
   }
 
-  /* ST-03: a topic's best is a PERCENT of a FULL run (`bestPct`). `best` was
-     the count right, printed everywhere as a percent ("6 of 11" read "Quiz
-     best 6%"); a re-run of only the missed questions never sets it. A record
-     from before carries only `best`: a count when it fits the deck, else
-     the percent an older version stored. */
+  /* ST-03: a topic's best is a PERCENT of a FULL run (`bestPct`); a re-run of
+     the missed never sets it. An older record has only `best`: a count when
+     it fits the deck, else a percent. */
   function deckLen(sid, ref) {
     var c = KOS.content && KOS.content.get ? KOS.content.get(sid, ref) : null;
     return c && Array.isArray(c.quiz) ? c.quiz.length : 0;
@@ -74,6 +64,16 @@
     return n && b <= n ? Math.round(100 * b / n) : Math.min(100, b);
   }
 
+  /* ST-46: a mistake's title: the prose before any code (less tables, option
+     lists and "…:" lead-ins), or the last prose when it opens with data */
+  function ask(q) {
+    var M = "```", ps = String(q || "").replace(/(^|\n)\s*```[\s\S]*?(\n\s*```|$)/g, "\n\n```\n\n").split(/\n\s*\n/).map(function (p) {
+      return p.replace(/^\s*(\|.*\||([-+*]|\d+[.)]) .*)\s*$/gm, "").replace(/\s+/g, " ").trim();
+    }).filter(Boolean), cut = ps.indexOf(M), lead = cut < 0 ? ps : ps.slice(0, cut);
+    function pr(l, c) { return l.filter(function (p) { return p !== M && !(c && /:$/.test(p)); }); }
+    return !lead[0] || /:$|^(`[^`]*`|\*\*[^*]*\*\*)[\s.:,]*$/.test(lead[0]) ? pr(ps, 1).pop() || lead[0] || pr(ps).pop() || "" : [lead[0]].concat(pr(lead.slice(1), 1)).join(" ");
+  }
+
   function mountExamStub(holder, sid, ref, items, opts) {
     if (KOS.lazy && KOS.lazy.need) {
       KOS.lazy.need(["quiz-extra"]).then(function () {
@@ -83,7 +83,7 @@
   }
 
   KOS.quiz = {
-    _: { pill: pill, qstats: qstats, qrecord: qrecord, shuffle: shuffle },
+    _: { pill: pill, qstats: qstats, qrecord: qrecord, shuffle: shuffle, ask: ask },
     stats: qstats,
     bestPct: bestPct,
     mountExam: mountExamStub,
@@ -105,13 +105,10 @@
       var st = own ? { attempts: opts.attempts || 0, best: opts.best || 0 } : qstats(sid, ref);
       var order = items.map(function (_, i) { return i; });
       var at = 0, correct = 0, answered = {}, missed = [];
-      /* CC-03, CM-02: each question's options are shuffled for this attempt
-         (the right answer was A or B in 94% of CS and Maths questions, so a
-         learner could pass by position). perm[qi][p] is the AUTHORED index
-         shown at position p; a click, a key and the stored pick are the
-         authored index, so the stats, the why text and a capstone's record
-         keep their meaning. Options that name each other ("All of the
-         above", "Both A and B") keep their authored order. */
+      /* CC-03, CM-02: options are shuffled per attempt (the right answer was A
+         or B in 94% of them). perm[qi][p] is the AUTHORED index shown at
+         position p, and a click, key and stored pick are authored indices;
+         options that name each other ("Both A and B") keep their order. */
       var perm = items.map(function (item) {
         var ix = (item.opts || []).map(function (_, i) { return i; });
         return opts.noShuffle || refersToPositions(item.opts) ? ix : shuffle(ix);
@@ -182,7 +179,7 @@
       function errPayload(qi, oi) {
         var item = items[qi];
         var tNode = (KOS.spec && KOS.spec.node && sid && ref) ? KOS.spec.node(sid + ":" + ref) : null;
-        /* the title is one line: a question's fenced code and line breaks stay in the quiz */
+        /* the dedupe key's text (kept as it was) */
         var qPlain = String(item.q || "").split(/\n\s*```/)[0].replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
         var pickTxt = (item.opts && item.opts[oi] != null) ? String(item.opts[oi]).replace(/<[^>]+>/g, "").trim() : "";
         var rightTxt = (item.opts && item.opts[item.ans] != null) ? String(item.opts[item.ans]).replace(/<[^>]+>/g, "").trim() : "";
@@ -193,10 +190,11 @@
           topicRef: ref || null,
           topicTitle: (tNode && tNode.title) || "",
           source: "quiz",
-          title: qPlain || "Quiz question",
+          title: ask(item.q) || qPlain || "Quiz question",
           context: ctxLine,
           ruleNote: String(item.why || "").replace(/<[^>]+>/g, "").trim().slice(0, 240),
-          dedupeKey: "quiz:" + (sid || "gen") + ":" + (ref || "") + ":" + qi + ":" + qPlain.slice(0, 48),
+          /* ST-55: the question's own id, never its place in this list */
+          dedupeKey: "quiz:" + (sid || "gen") + ":" + (ref || "") + ":" + (qkeys[qi] ? qkeys[qi].split(":").pop() : qi) + ":" + qPlain.slice(0, 48),
           deepLink: sid && ref ? { view: "ref", arg: { subject: sid, ref: ref } } : null
         };
       }
@@ -243,13 +241,13 @@
         /* the question's record and schedule (5.19 item 4); a caller with
            its own record (a capstone, the Due run) keeps its own */
         if (!own && QS && qkeys[qi]) QS.answer(qkeys[qi], { kind: "quiz", ok: oi === item.ans });
-        marked(qi, oi);
+        marked(qi, oi, true);
         paintHead();
         if (Object.keys(answered).length === items.length) finish(false);
         else keep(false);
       }
-      /* the answered state of the question on screen */
-      function marked(qi, oi) {
+      /* the question on screen, answered; only a fresh answer auto-logs (ST-45) */
+      function marked(qi, oi, fresh) {
         var item = items[qi], ok = oi === item.ans;
         var btns = card.querySelectorAll("[data-ui~='quiz.option']");
         btns.forEach(function (b, pos) {
@@ -270,7 +268,7 @@
             KOS.errorLog.inlinePill(errPayload(qi, oi), {
               hook: "quiz.log-error",
               undoHook: "quiz.log-undo",
-              auto: KOS.errorLog.getSetting("autoLogQuiz", false)
+              auto: fresh && KOS.errorLog.getSetting("autoLogQuiz", false)
             })
           ]);
           card.insertBefore(errRow, card.lastChild);

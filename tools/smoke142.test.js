@@ -527,14 +527,14 @@ step("L · after boot the bundles arrive in idle moments, the last subject first
   const app = await lazyBoot(fx, { longTimers: true, lazyWarm: true, before: (w) => {
     timing(w);
     /* what KOS.lazy.timing reads back (1F, architecture-perf#1) */
-    w.performance.getEntriesByName = (name) => w.__timing.filter((x) => x[0] === "measure" && x[1] === name).map(() => ({ duration: name === "kos-boot" ? 900 : 4200 }));
+    w.performance.getEntriesByName = (name) => w.__timing.filter((x) => x[0] === "measure" && x[1] === name).map(() => ({ duration: { "kos-boot": 300, "kos-first-page": 900 }[name] || 4200 }));
   } });
   for (let i = 0; i < 12 && pendingOf(app).length; i++) await app.settle();
   eq(pendingOf(app), [], "everything arrived");
   for (let i = 0; i < 3 && app.window.__timing.map((x) => x.join(" ")).indexOf("mark kos-ready") < 0; i++) await app.settle();
-  assert(app.window.__timing.map((x) => x.join(" ")).indexOf("measure kos-ready kos-boot-start kos-ready") >= 0, "the warm-up ends with the measure kos-ready: " + app.window.__timing.map((x) => x.join(" ")));
+  assert(app.window.__timing.map((x) => x.join(" ")).indexOf("measure kos-ready  kos-ready") >= 0, "the warm-up ends with the measure kos-ready, from navigation (AP-24): " + app.window.__timing.map((x) => x.join(" ")));
   const tm = app.KOS.lazy.timing();
-  eq([tm.boot, tm.ready, tm.loaded === tm.bundles], [900, 4200, true], "KOS.lazy.timing reads both measures back");
+  eq([tm.first, tm.boot, tm.ready, tm.loaded === tm.bundles], [900, 300, 4200, true], "KOS.lazy.timing reads the measures back");
   /* Settings › Storage says them */
   app.KOS.show("storage");
   for (let k = 0; k < 10 && !app.document.querySelector("[data-ui~='storage.boot']"); k++) await app.settle();

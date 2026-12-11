@@ -351,6 +351,9 @@
     CONCEPTS: {},
     TASKS: {},
     CARDS: {},
+    /* the practice banks (11 Dec 2026): weekend projects; their steps, the
+       Daily 20 bank and the katas are TASKS carrying a `bank` */
+    WEEKEND: {},
     /* the error decoder (frame 26f2): the compiler's or runtime's words, one
        plain sentence, and what usually causes it */
     ERRORS: {
@@ -502,6 +505,16 @@
           if (K[k][id] && !(window.KOS && KOS.lazy && KOS.lazy.isStub(K[k][id]))) (K.DUPES = K.DUPES || []).push(k + ":" + id);
           K[k][id] = Object.assign({ id: id }, src[id]);
         });
+      });
+      var put = function (id, t) { if (K.TASKS[id]) (K.DUPES = K.DUPES || []).push("TASKS:" + id); K.TASKS[id] = t; };
+      [["daily", "daily"], ["katas", "kata"]].forEach(function (b) {
+        Object.keys(o[b[0]] || {}).forEach(function (id) { put(id, Object.assign({ id: id, bank: b[1] }, o[b[0]][id])); });
+      });
+      Object.keys(o.weekend || {}).forEach(function (id) {
+        var w = o.weekend[id];
+        if (K.WEEKEND[id]) (K.DUPES = K.DUPES || []).push("WEEKEND:" + id);
+        K.WEEKEND[id] = Object.assign({ id: id }, w, { steps: (w.steps || []).map(function (s) { return s.id; }) });
+        (w.steps || []).forEach(function (s) { put(s.id, Object.assign({ id: s.id, bank: "weekend", wp: id, lesson: w.lesson }, s)); });
       });
     },
     /* a capstone's whole content (frame 26l), released like a unit: the

@@ -9,7 +9,9 @@
 
 /* ---------- the toolbar (30a) ---------- */
 .k-ink-barwrap { position: sticky; inset-block-start: 0; z-index: var(--z-sticky); padding-block: var(--sp-6); background: var(--bg); container-type: inline-size; }
-.k-ink-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-6); padding: var(--sp-6); border-radius: var(--ink-bar-r); background: var(--s2); box-shadow: inset 0 0 0 var(--hairline) var(--line); overflow-x: auto; scrollbar-width: none; }
+/* its sticky padding is not a second gap under the page's own rows */
+.k-ink-tab > .k-ink-barwrap:first-child { margin-block-start: calc(-1 * var(--sp-6)); }
+.k-ink-bar { display: flex; flex-wrap: nowrap; align-items: center; gap: var(--sp-6); padding: var(--sp-6); border-radius: var(--ink-bar-r); background: var(--s2); box-shadow: inset 0 0 0 var(--hairline) var(--line); overflow-x: auto; scrollbar-width: none; }
 .k-ink-group { display: flex; align-items: center; gap: var(--sp-2); flex: 0 0 auto; }
 .k-ink-group + .k-ink-group { padding-inline-start: var(--sp-6); border-inline-start: var(--hairline) solid var(--line); }
 .k-ink-group[data-state~="off"] { display: none; }
@@ -60,12 +62,29 @@
 .k-ink-choices { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-6); }
 .k-ink-choice { min-block-size: var(--hit); padding-inline: var(--sp-10); cursor: pointer; white-space: nowrap; }
 .k-ink-choice[data-state~="on"] { background: var(--text); color: var(--bg); }
-/* an iPad's page column: the tools close up so the paper picker stays on
-   the bar instead of behind its scroll arrow (labels kept) */
+/* an iPad's page column: the whole bar on ONE row (asked for 10 December
+   2026) with nothing behind its scroll arrow. The tools close up and the
+   ink and paper pickers show their swatch and ▾ only; their words stay
+   for screen readers (clipped, not removed, so the name is kept). */
 @container (max-width: 48rem) {
-.k-ink-tool { min-inline-size: var(--hit-coarse); padding-inline: var(--sp-3); }
-.k-ink-group + .k-ink-group { padding-inline-start: var(--sp-4); }
-.k-ink-bar { gap: var(--sp-4); }
+.k-ink-tool { min-inline-size: var(--hit-coarse); padding-inline: var(--sp-2); }
+.k-ink-group { gap: 0; }
+.k-ink-group + .k-ink-group { padding-inline-start: var(--sp-2); }
+.k-ink-bar { gap: var(--sp-2); padding-inline: var(--sp-4); }
+:is(.k-ink-colour-btn, .k-ink-paper-btn) > span:not(.k-ink-dot, .k-btn-caret) { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+:is(.k-ink-colour-btn, .k-ink-paper-btn) { position: relative; min-inline-size: var(--hit-coarse); flex-wrap: nowrap; }
+.k-ink-paper-btn .k-ink-glyph { flex-basis: auto; }
+}
+/* narrower still (a Mac's page column with the Inspector open, Side by
+   side): the tools show their icon only (name clipped for screen readers,
+   the title says it on hover), and if even that is too wide only the tools
+   scroll, so Undo, Redo, Paper and Float are always in view (EX-58) */
+@container (max-width: 43.5rem) {
+.k-ink-tool-l { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.k-ink-tool { position: relative; min-inline-size: var(--hit); }
+.k-ink-bar > .k-ink-group:first-child { flex: 1 1 auto; min-inline-size: 0; overflow-x: auto; scrollbar-width: none; }
+.k-ink-bar > .k-ink-group:not(:first-child) { flex: none; }
+@media (pointer: coarse) { .k-ink-tool { min-inline-size: var(--hit-coarse); } }
 }
 .k-ink-pop { inline-size: var(--ink-pop-w); max-inline-size: 92vw; padding: var(--sp-14); border-radius: var(--r-22); display: flex; flex-direction: column; gap: var(--sp-10); }
 .k-ink-pop-note { margin: 0; font-size: var(--fs-12); color: var(--muted); line-height: 1.45; }
@@ -158,7 +177,7 @@ background-size: calc(var(--ink-square) * 2) calc(var(--ink-square) * 2), calc(v
 .k-ink-page[data-tool="lasso"] .k-ink-live { cursor: default; }
 .k-ink-layer { position: absolute; inset: 0; pointer-events: none; }
 .k-ink-layer > * { pointer-events: auto; }
-.k-ink-chips { position: absolute; inset-inline-start: var(--ink-chip-x); inset-block-start: var(--ink-chip-y); display: flex; gap: var(--sp-4); padding: var(--sp-4); border-radius: var(--r-pill); background: var(--s3); box-shadow: var(--elev-2); }
+.k-ink-chips { position: absolute; inset-inline-start: var(--ink-chip-x); inset-block-start: var(--ink-chip-y); display: flex; flex-wrap: wrap; max-inline-size: calc(100% - var(--sp-8)); gap: var(--sp-4); padding: var(--sp-4); border-radius: var(--r-pill); background: var(--s3); box-shadow: var(--elev-2); }
 .k-ink-chip { min-block-size: var(--hit); }
 .k-ink-chip[data-state~="on"] { background: var(--text); color: var(--bg); }
 .k-ink-text { position: absolute; inset-inline-start: var(--ink-chip-x); inset-block-start: var(--ink-chip-y); min-inline-size: 40%; padding: var(--sp-2) var(--sp-4); border: var(--hairline) dashed var(--teal); border-radius: var(--r-6); background: transparent; color: var(--text); font: var(--ink-text-size) / 1.3 var(--font-ui); resize: both; }
@@ -427,7 +446,6 @@ background-size: calc(var(--ink-square) * 2) calc(var(--ink-square) * 2), calc(v
 .k-pv[data-state~="pins"] .k-pv-thumbs { display: none; }
 }
 @media (max-width: 700px) {
-.k-ink-bar { flex-wrap: nowrap; }
 .k-pv[data-state~="pins"] .k-pv-body { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) minmax(0, 0.6fr); }
 }
 /* Copy as TeX (1C, UR-13): the picture beside its buttons, the reply and its rendering */

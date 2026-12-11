@@ -95,24 +95,45 @@
       },
       /* a picture on the page in use, under its last ink (or the next page
          when it does not fit, through the host's own `place`) */
+      /* the writable page you are looking at: the one with most of itself
+         on screen (not the one written on last), and the page y at the top
+         of what shows of it, under the sticky toolbar */
+      inView: function () {
+        var best = null, most = 0, vh = window.innerHeight || 800;
+        var bar = document.querySelector("[data-ui~='ink.toolbar']"), top = bar ? Math.max(0, bar.getBoundingClientRect().bottom) : 0;
+        d.surfaces.forEach(function (x) {
+          if (!x.host.isConnected || x.readOnly) return;
+          var r = x.host.getBoundingClientRect(), seen = Math.min(r.bottom, vh) - Math.max(r.top, top);
+          if (seen > most) { most = seen; best = { sf: x, y: Math.max(0, (top - r.top) * I.W / Math.max(1, r.width)) }; }
+        });
+        return best;
+      },
+      /* PASTE, DROP AND IMAGE: the picture lands on that page, at the top
+         of what you can see of it, whole and inside the page, selected so
+         Move and Resize are under it */
       placeImage: function (src, iw, ih, extra) {
-        var sf = d.active && d.active.host.isConnected ? d.active : d.surfaces.filter(function (x) { return x.host.isConnected && !x.readOnly; })[0];
+        var v = d.inView();
+        var sf = v ? v.sf : d.active && d.active.host.isConnected ? d.active : d.surfaces.filter(function (x) { return x.host.isConnected && !x.readOnly; })[0];
         if (!sf) { announce("Open a page to put the picture on."); return false; }
-        if (opts.placeImage) return opts.placeImage(sf, src, iw, ih, extra);
+        if (opts.placeImage) return opts.placeImage(sf, src, iw, ih, extra, v && v.sf === sf ? v.y : null);
         var hgt0 = I.pageH(sf.page), wdt = Math.min(600, iw), hgt = wdt * ih / Math.max(1, iw);
         if (hgt > hgt0 * 0.7) { hgt = hgt0 * 0.7; wdt = hgt * iw / Math.max(1, ih); }
-        var y = Math.min(hgt0 - hgt - 30, Math.max(40, sf.lastInkBottom() + 30));
+        var y = Math.min(hgt0 - hgt - 20, Math.max(20, v && v.sf === sf ? v.y + 30 : sf.lastInkBottom() + 30));
+        d.active = sf;
         sf.addItems([Object.assign({ id: I.uid(), k: "img", x: 60, y: Math.max(10, Math.round(y)), w: Math.round(wdt), h: Math.round(hgt), src: src }, extra || {})]);
         announce("Picture added to the page.");
         return true;
       },
-      /* a 3 × 3 table under the page's last ink, selected so it can be moved */
+      /* a 3 × 3 table on the page you are looking at (as a picture is),
+         at the top of what shows of it, selected so it can be moved */
       placeTable: function () {
-        var sf = d.active && d.active.host.isConnected && !d.active.readOnly ? d.active : d.surfaces.filter(function (x) { return x.host.isConnected && !x.readOnly; })[0];
+        var v = d.inView();
+        var sf = v ? v.sf : d.active && d.active.host.isConnected && !d.active.readOnly ? d.active : d.surfaces.filter(function (x) { return x.host.isConnected && !x.readOnly; })[0];
         if (!sf) { announce("Open a page to put the table on."); return null; }
         var sz = I.TEXT_SIZES[d.prefs.textW][1], t = G.newTable(60, 0, 3, 3, sz);
         var bx = G.itemBox(t), hgt = I.pageH(sf.page);
-        t.y = Math.round(Math.max(40, Math.min(hgt - bx.h - 30, sf.lastInkBottom() + 30)));
+        t.y = Math.round(Math.max(40, Math.min(hgt - bx.h - 30, v && v.sf === sf ? v.y + 30 : sf.lastInkBottom() + 30)));
+        d.active = sf;
         t.role = d.prefs.pen.role;
         sf.addItems([t]);
         announce("A 3 by 3 table added. Tap a cell with the Text tool to type in it.");
@@ -185,6 +206,17 @@
 
     function ctxOf(c) { return c.getContext ? c.getContext("2d") : null; }
     function ph() { return I.pageH(page); }
+    /* nothing floated over the page is ever cut off by its edge: a chip
+       bar, the format bar or a text box is measured and kept inside it,
+       moved to `alt` (above instead of below, or the reverse) when it
+       would run off the bottom or the top */
+    function fitIn(node, x, y, alt) {
+      var lw = host.clientWidth || w, lh = host.clientHeight || ph() * scale, nw = node.offsetWidth || 0, nh = node.offsetHeight || 0;
+      if (alt != null && (y + nh > lh - 4 || y < 4)) y = alt;
+      node.style.setProperty("--ink-chip-x", Math.round(Math.max(4, Math.min(x, lw - nw - 4))) + "px");
+      node.style.setProperty("--ink-chip-y", Math.round(Math.max(4, Math.min(y, lh - nh - 4))) + "px");
+    }
+    s.fitIn = fitIn;
     host.style.setProperty("--ink-h", String(ph()));
     function size() {
       w = host.clientWidth || 0;
@@ -369,9 +401,9 @@
         } }) : null
       ].concat(tableChips()).filter(Boolean) : [cropChip()]);
       var at = box || G.bbox(s.cut.poly);
-      chips.style.setProperty("--ink-chip-x", Math.round(Math.max(0, at.x) * scale) + "px");
-      chips.style.setProperty("--ink-chip-y", Math.round((Math.min(ph() - 40, at.y + at.h) + 14) * scale) + "px");
       layer.appendChild(chips);
+      /* under the selection, else over it, never off the page */
+      fitIn(chips, at.x * scale, (at.y + at.h) * scale + 14, at.y * scale - (chips.offsetHeight || 40) - 14);
     }
     function hasWriting() { var set = {}; sel.forEach(function (id) { set[id] = 1; }); return page.items.some(function (it) { return set[it.id] && it.k === "pen"; }); }
     /* a table chosen alone: a row or a column more, or one fewer */
@@ -496,8 +528,6 @@
         btn("• List", "Bulleted list", "bullets", function () { list(false); }),
         btn("1. List", "Numbered list", "numbers", function () { list(true); })
       ]);
-      bar.style.setProperty("--ink-chip-x", Math.round(at.x * scale) + "px");
-      bar.style.setProperty("--ink-chip-y", Math.max(0, Math.round(at.y * scale) - 44) + "px");
       return bar;
     }
     function openText(at, existing, cell) {
@@ -516,6 +546,14 @@
       var fmt = formatBar(ta, at);
       layer.appendChild(fmt);
       layer.appendChild(ta);
+      /* the box inside the page; the format bar over it, else under it */
+      var place = function () {
+        fitIn(ta, at.x * scale, at.y * scale);
+        var ty = parseFloat(ta.style.getPropertyValue("--ink-chip-y")) || 0;
+        fitIn(fmt, at.x * scale, ty - (fmt.offsetHeight || 40) - 6, ty + (ta.offsetHeight || 40) + 6);
+      };
+      place();
+      ta.addEventListener("input", place);
       textBox = { ta: ta, fmt: fmt, at: at, id: existing ? existing.id : null, sz: tsz, cell: cell || null };
       if (existing) { page.items = page.items.filter(function (x) { return x.id !== existing.id; }); textBox.was = existing; redraw(); }
       ta.addEventListener("keydown", function (e) {

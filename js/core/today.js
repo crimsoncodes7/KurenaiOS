@@ -93,6 +93,15 @@
   }
 
   /* ---------------- what is due ---------------- */
+  /* Code's retrieval due (11 December 2026), beside the review queue and
+     apart from the spaces' rows: a read of KOS.code.dueCards */
+  function retrieval(day) {
+    var C = KOS.code;
+    if (!C || (C.firstVisit && C.firstVisit())) return null;
+    var cs = safe(function () { return C.dueCards(day); }, []), ls = {};
+    cs.forEach(function (c) { if (c.lesson) ls[c.lesson] = 1; });
+    return cs.length ? { n: cs.length, lessons: Object.keys(ls) } : null;
+  }
   function due(day, isToday) {
     var out = [];
     /* reminders: dated this day, and overdue ones on today */
@@ -274,6 +283,7 @@
       date: day, isToday: isToday, isSchoolDay: school, holiday: holiday,
       timeline: tl,
       due: due(day, isToday),
+      retrieval: retrieval(day),
       warnings: warnings(day),
       goals: goals(opts.goals),
       routines: KOS.routines && KOS.routines.enabled() ? safe(function () { return KOS.routines.today(now); }, []) : [],
@@ -356,8 +366,8 @@
       if (p.task) return Object.assign(base, { daily: "Daily 20", title: "Code · the Daily 20", short: "Daily 20",
         why: p.task.title + " · about " + (p.minutes || 20) + " min", mins: p.minutes || 20, done: !!p.done,
         go: function () { KOS.show("code", { page: "task", id: p.task.id, from: "daily" }); } });
-      if (p.lesson) return Object.assign(base, { daily: "Daily 20", title: "Code · finish " + p.lesson.ref + " first", short: "finish " + p.lesson.ref,
-        why: p.lesson.ref + " " + p.lesson.title + " · the Daily 20 starts once it's covered", mins: null, done: false,
+      if (p.lesson) return Object.assign(base, { daily: "Daily 20", title: "Code · " + (p.caughtUp ? "cover " + p.lesson.ref + " next" : "finish " + p.lesson.ref + " first"), short: (p.caughtUp ? "cover " : "finish ") + p.lesson.ref,
+        why: p.lesson.ref + " " + p.lesson.title + (p.caughtUp ? " · every task so far is passed" : " · the Daily 20 starts once it's covered"), mins: null, done: false,
         go: function () { KOS.show("ref", { subject: "code", ref: p.lesson.ref }); } });
       return Object.assign(base, { done: true });
     }

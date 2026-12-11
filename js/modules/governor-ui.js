@@ -1064,6 +1064,8 @@
       var shop = el("div", { class: "k-gv-shop", "data-ui": "gov.shop" });
       panel.appendChild(shop);
       shop.appendChild(shopStage(cat));
+      /* SC-90: the July themes' refund, offered while the data needs it */
+      if (KOS.repairThemesJuly) KOS.repairThemesJuly.banner(shop);
 
       /* — the departments and the wares — */
       var groups = SHOP_GROUPS.map(function (grp) {

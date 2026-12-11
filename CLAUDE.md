@@ -20,12 +20,12 @@ chronological diary here.
   the December audit is on `origin/audit/2026-12`; the Exams & Papers rework
   is `docs/exams-rework-plan.md`.
 - Production: https://kurenai-os.pages.dev
-- Latest release: sw `kos-qol-12` (10 December 2026). Every release
+- Latest release: sw `kos-qol-14` (11 December 2026). Every release
   before it, with what it shipped, its immutable URL and its branch, is in
   [`docs/RELEASES.md`](docs/RELEASES.md), newest first; a new release adds
   its entry there and changes only this line and the next here.
-- Service-worker version: `kos-qol-12`
-- Required smoke gate: 196 / 196 suites (`""`, 2–156, 160–164, 180–211 and 213–215) — `npm test`;
+- Service-worker version: `kos-qol-14`
+- Required smoke gate: 205 / 205 suites (`""`, 2–156, 160–164, 180–211 and 213–224) — `npm test`;
   what each suite holds: [`docs/SMOKE.md`](docs/SMOKE.md). New suites on this
   account are numbered from 180 (see `docs/HANDOFF.md`).
 - Backend as deployed (20 November 2026, the server-function clean-ups
@@ -60,7 +60,7 @@ from `file://`. Use HTTP for PWA, cloud and browser-audit work.
 python3 tools/dev_server.py 8765       # http.server with no-store, so edits show on one reload
 npm install jsdom fake-indexeddb       # test-only dependencies, once
 npm test                               # the whole smoke gate in parallel (tools/run_smoke.mjs; --skip, --repeat)
-for i in "" {2..156} {160..164} {180..211} {213..215}; do node "tools/smoke${i}.test.js"; done   # the same, one at a time
+for i in "" {2..156} {160..164} {180..211} {213..224}; do node "tools/smoke${i}.test.js"; done   # the same, one at a time
 node tools/fill_check.mjs              # every figure and part to fill in (5.19): figures compile, SQL runs, predicts run
 node tools/fig_lint.mjs                # every question shows what it points at; drawings have a drawn scheme (89c; --suggest, --json)
 node tools/fig_shot.mjs OUT.png KEY…   # screenshot a topic's figures and scheme figures (--paper ID, --deep ID, --spec FILE)
@@ -428,9 +428,9 @@ domain file AND its line here, in the same commit.
 - **103** The subject list is `KOS.subjects`; only CS, Maths and IT are exam subjects, readers ask `ids()` and none hard-codes the list.
 - **104** Code content is authored, released a unit at a time and whole; every lesson meets the notes contract and every program agrees with .NET byte for byte.
 - **105** Learner code runs only on the device in sealed workers with the network removed and a watchdog; the full runtime is an optional download.
-- **106** `KOS.code.award()` is the one Code pay definition: a task's first proven pass pays once, re-runs and seen answers pay nothing, and HP gates nothing.
+- **106** `KOS.code.award()` is the one Code pay definition: a task's first proven pass pays once, re-runs and seen answers pay nothing, katas and weekend steps pay nothing (a weekend project pays once), and HP gates nothing.
 - **107** A Code lesson's four checks are derived from evidence and written only by `KOS.code.syncChecks`; reading alone never completes a lesson.
-- **108** The Daily 20 is computed from the date and the evidence, never stored, and only covered lessons feed it; Code pages write nothing when drawn.
+- **108** The Daily 20 is computed from the date and the evidence, never stored, draws from its own bank first, and only covered lessons feed it; Code pages write nothing when drawn.
 - **109** Rider work counts only as a validator report passed through the pure `KOS.codeProject.check`; nothing changes until Import.
 - **110** Code goes only to a repository the user created; tokens stay per device, never in state or backups, and a push is one commit.
 *Japanese*

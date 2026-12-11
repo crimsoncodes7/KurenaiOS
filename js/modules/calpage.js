@@ -654,8 +654,20 @@
     main.appendChild(head);
     main.appendChild(body);
 
-    function setFocus(dt) { focus = sessionFocus = dt; render(); }
-    function setMode(m) { mode = m; ui.calMode = m; store.save(); render(); }
+    /* AX-48: stepping or switching keeps focus on the control pressed and
+       says the new period; where that control is gone (Today, once in
+       view) focus goes to the period's title */
+    function moved() {
+      var had = main.contains(document.activeElement);
+      KOS.view.keepFocus(render);
+      var h = main.querySelector("[data-ui~='cal.title']");
+      if (!h) return;
+      KOS.a11y.announce(h.textContent);
+      var a = document.activeElement;
+      if (had && (!a || !main.contains(a))) { h.setAttribute("tabindex", "-1"); h.focus({ preventScroll: true }); }
+    }
+    function setFocus(dt) { focus = sessionFocus = dt; moved(); }
+    function setMode(m) { mode = m; ui.calMode = m; store.save(); moved(); }
 
     function render() {
       head.innerHTML = "";
@@ -680,7 +692,7 @@
         el("button", { type: "button", class: "k-iconbtn", text: "‹", "aria-label": "Previous " + mode, onclick: function () {
           setFocus(mode === "month" ? new Date(y, mo - 1, 1) : new Date(y, mo, focus.getDate() - 7));
         } }),
-        el("h1", { class: "k-cal-title", text: titleText }),
+        el("h1", { class: "k-cal-title", "data-ui": "cal.title", text: titleText }),
         el("button", { type: "button", class: "k-iconbtn", text: "›", "aria-label": "Next " + mode, onclick: function () {
           setFocus(mode === "month" ? new Date(y, mo + 1, 1) : new Date(y, mo, focus.getDate() + 7));
         } })
@@ -730,7 +742,7 @@
       var inView = agenda ? (t >= isoOf(weekStart) && t <= isoOf(weekEnd)) : t.slice(0, 7) === sel.slice(0, 7);
       var unit = agenda ? "week" : "month";
       body.appendChild(el("div", { class: "k-cal-period", "data-ui": "cal.period" }, [
-        el("h2", { class: "k-cal-period-t", text: agenda
+        el("h2", { class: "k-cal-period-t", "data-ui": "cal.title", text: agenda
           ? (weekStart.getMonth() === weekEnd.getMonth()
             ? weekStart.getDate() + "–" + weekEnd.getDate() + " " + MONTHS[weekEnd.getMonth()]
             : weekStart.getDate() + " " + MONTHS[weekStart.getMonth()].slice(0, 3) + " – " + weekEnd.getDate() + " " + MONTHS[weekEnd.getMonth()].slice(0, 3))

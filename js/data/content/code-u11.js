@@ -204,7 +204,8 @@
     practice: {
       predict: [
         { id: "p1", src: 'using System.Text.Json;\nConsole.WriteLine(JsonSerializer.Serialize(new { Name = "Ada", Tags = new[] { "cs", "maths" }, Ok = true }));', why: "An object, an array of strings, and a bool — written without spaces.", concepts: ["json"] },
-        { id: "p2", src: 'using System.Text.Json;\nvar d = JsonSerializer.Deserialize<Dictionary<string, int>>("{\\"a\\":1,\\"b\\":2}")!;\nConsole.WriteLine(d["b"] + d.Count);', why: "A JSON object becomes a dictionary: 2 + 2 entries.", concepts: ["json"] }
+        { id: "p2", src: 'using System.Text.Json;\nvar d = JsonSerializer.Deserialize<Dictionary<string, int>>("{\\"a\\":1,\\"b\\":2}")!;\nConsole.WriteLine(d["b"] + d.Count);', why: "A JSON object becomes a dictionary: 2 + 2 entries.", concepts: ["json"] },
+        { id: "p3", src: 'string name = "Lee, Sam";\nstring csv = "\\"" + name + "\\",42";\nstring[] naive = csv.Split(\',\');\nConsole.WriteLine(naive.Length + " " + naive[0]);', why: "A comma inside a quoted CSV field breaks a plain Split into three parts. Text with commas, quotes or nesting suits JSON, or a real CSV parser.", concepts: ["file-formats"] }
       ],
       fill: [
         { id: "f1", q: "Fill the gap with the call that turns the record into JSON.", src: 'using System.Text.Json;\nConsole.WriteLine(@@(new P(3)));\n\nrecord P(int X);', out: "{\"X\":3}", answer: "JsonSerializer.Serialize", concepts: ["json"] }

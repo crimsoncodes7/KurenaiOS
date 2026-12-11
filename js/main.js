@@ -231,12 +231,10 @@
   }, 30 * 60 * 1000);
 
   /* ---- one-time vault repair (Build 3h) ----
-     The VNDB duplication bug (vndbId was read from a field the live API
-     never returns, so every re-sync inserted the whole list fresh) left
-     real duplicates behind. Run the merge pass once per vault, flag-gated
-     in the media kv store; the stored report shows on Sync & Import. The
-     pass is conservative — only unambiguous same-id / same-title-one-id
-     clusters merge, manual data is unioned — and re-runnable by hand. */
+     The VNDB duplicates (an id read from a field the API never returns):
+     merged once per vault, flag-gated in the media kv, conservatively (same
+     id / same title with one id; manual data unioned); the report shows on
+     Sync & Import, which can re-run it. */
   if (KOS.mediadb.available()) {
     /* delayed so boot never contends with the app's own first DB open;
        gated on a VNDB sync ever having run — the only path that produced
@@ -260,10 +258,9 @@
   }
 
   /* ---- one-time AniList duplicate fold ----
-     Vaults that grew two rows per title (two devices each pulling AniList,
-     then the cloud unioning both) fold once here; from now on the mirror
-     pull and the cloud pull's identity match keep it at one. Same shape as
-     the VN repair: delayed, fails soft, the Sync & Import button remains. */
+     Two rows per title (two devices' pulls, unioned) fold once; the mirror
+     and the cloud pull's identity match keep it at one. Delayed, fails
+     soft, as the VN repair. */
   if (KOS.mediadb.available()) {
     setTimeout(function () {
       KOS.mediadb.getKV("maint.dedupeAnilist", function (err, done) {
@@ -291,10 +288,9 @@
   }
 
   /* ---- autonomous two-way sync (Build 3j) ----
-     Pulls AniList/VNDB on a paced loop + on reconnect, so updates made
-     elsewhere (mal-sync) land here by themselves; local edits already
-     push automatically via mediapush. First cycle fires 8 s after boot,
-     clear of the dedupe pass above. Toggle lives on Sync & Import. */
+     Pulls AniList/VNDB on a paced loop and on reconnect (local edits push
+     via mediapush); the first cycle 8 s after boot, clear of the dedupe.
+     The switch is on Sync & Import. */
   if (KOS.autosync && !KOS.dataMode.mode) KOS.autosync.start();
 
   /* ---- cloud sync (Build 4a) ----
@@ -318,17 +314,14 @@
   if (KOS.welcome) KOS.welcome.maybeOpen();
 
   KOS.refreshRailCounters();
-  /* the frame never scrolls: #app clips (overflow: hidden), but
-     scrollIntoView still scrolls a clipping ancestor, so a jump to a
-     chapter or a quiz question slid the header and rail off the top
-     (Reports audit). Only #stage, the page's own scroller, moves. */
+  /* the frame never scrolls: scrollIntoView scrolls a clipping #app too,
+     sliding the header and rail off the top (Reports audit); only #stage,
+     the page's own scroller, moves. */
   var frame = document.getElementById("app");
   if (frame) frame.addEventListener("scroll", function () { if (frame.scrollTop || frame.scrollLeft) { frame.scrollTop = 0; frame.scrollLeft = 0; } });
-  /* Category 7 Phase F: the router owns the opening view. A URL wins (a
-     deep link, a bookmark, a refresh, a PWA launch); with no hash it
-     restores the stored last view exactly as this block used to, then
-     stamps that route onto the current history entry so the very first
-     Back is already inside the app rather than out of it. */
+  /* Category 7 Phase F: the router owns the opening view. A URL wins;
+     with no hash it restores the stored last view and stamps its route on
+     the current entry, so the first Back stays inside the app. */
   /* a review account says so in the header, with the way back */
   if (KOS.dataMode.mode) {
     var headEnd = document.querySelector("[data-ui~='shell.header-actions']");
@@ -362,10 +355,10 @@
   /* Steam's sign-in tab coming back (`?steam=<code>`): once the first page
      is up, say how it went and open Games */
   if (KOS.gameapi && KOS.gameapi.boot) KOS.gameapi.boot();
-  /* W2 (AP-01): the first page is up. Boot is the measure "kos-boot"; what
-     was left for first use (js/core/lazy.js) is fetched in idle moments
-     from a few seconds on, the subject last studied first. */
-  try { performance.mark("kos-interactive"); performance.measure("kos-boot", "kos-boot-start", "kos-interactive"); } catch (e) { /* no User Timing */ }
+  /* W2 (AP-01): the first page is up ("kos-first-page" once a page waiting
+     for its bundles is drawn, AP-24); the rest (js/core/lazy.js) is fetched in
+     idle moments from a few seconds on, the subject last studied first. */
+  try { performance.mark("kos-interactive"); performance.measure("kos-boot", "kos-boot-start", "kos-interactive"); KOS.lazy.afterDraw(KOS.lazy.firstPage); } catch (e) { /* no User Timing */ }
   if (KOS.lazy && KOS.lazy.warm) setTimeout(function () {
     var sid = KOS.store.state.ui && KOS.store.state.ui.subject;
     KOS.lazy.warm(sid ? [KOS.lazy.contentOf(sid)] : []);

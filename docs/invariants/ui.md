@@ -345,8 +345,9 @@ Read this file before editing or testing anything in its domain.
     topic, a review, a lesson, a study space, the Exams hub, a vault, the
     Assistant, a lab, Files) and while a page says it holds unsaved work
     (`KOS.view.hold`) it is HELD (design turn 36): a chip in the page
-    header's action slot — beside a topic's ‹ ›, in the app's header on the
-    phone, floating at the foot only where a page has no header — says
+    header's action slot — in the app's header beside the bell on a topic
+    page (its head has no free room: 10 December 2026) and on the phone,
+    floating at the foot only where a page has no header — says
     "Updated on another device · Refresh" ("in another window" for another
     tab, "3 updates" when more came) and opens the shared menu: where it
     came from and when, one line an area with counts only (never a
@@ -554,9 +555,11 @@ Read this file before editing or testing anything in its domain.
     subject last studied first; never when the device asks to save data),
     so later pages open at once and a 30-minute tick finds the real
     thing. Boot is timed: the marks `kos-boot-start` and `kos-interactive`
-    and the measure `kos-boot`, then `kos-ready` (the mark and measure)
-    when the warm-up has every bundle in; `KOS.lazy.timing()` reads them
-    back and Settings › Storage shows this start's two figures. A new lazy subject or registry means: its
+    and the measure `kos-boot` (script time); `kos-first-page`, measured
+    from navigation, when the first page is DRAWN (after its bundles, AP-24);
+    then `kos-ready` (the mark and a measure from navigation) when the
+    warm-up has every bundle in; `KOS.lazy.timing()` reads them back and
+    Settings › Storage shows this start's first page and everything loaded. A new lazy subject or registry means: its
     template block, its rows in the generator, its stand-in in `install`,
     its page's `NEEDS`, and its readers checked by smoke142's sweep.
 

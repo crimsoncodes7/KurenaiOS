@@ -53,6 +53,10 @@ overflow: hidden;
    inside it (asked for 30 October 2026) */
 .k-subj-hero:is(.k-cx-hero, .k-ja-hero, .k-mind-hero, .k-cr-hero) + .k-subj-side { contain: size; min-block-size: 0; }
 .k-subj-hero:is(.k-cx-hero, .k-ja-hero, .k-mind-hero, .k-cr-hero) + .k-subj-side > * { min-block-size: 0; overflow: hidden; }
+/* Continue is never the card that gives way: it keeps its own height (its
+   title, its bar) and the daily card above takes what the hero leaves
+   (10 December 2026: it was squashed and its bar cut off at 1440) */
+.k-subj-hero:is(.k-cx-hero, .k-ja-hero, .k-mind-hero, .k-cr-hero) + .k-subj-side > .k-subj-next { flex: 0 0 auto; min-block-size: min-content; }
 .k-subj-next { flex: 1 1 0; display: flex; align-items: center; gap: var(--sp-12); padding: var(--sp-16) var(--sp-18); border-radius: var(--r-24); background: var(--s1); text-align: start; min-inline-size: 0; }
 button.k-subj-next:hover { background: var(--s2); }
 .k-subj-next-txt { flex: 1 1 0; min-inline-size: 0; display: flex; flex-direction: column; }
@@ -203,12 +207,10 @@ button.k-subj-next:hover { background: var(--s2); }
 .k-insp-sheet .k-insp { padding: 0; border: 0; }
 .k-insp-sheet .k-insp-head { display: none; }
 .k-topic-steps .k-iconbtn { inline-size: var(--topic-step); block-size: var(--topic-step); }
-/* SY-29: the held-update chip floats under ‹ ›, out of the row, so its
-   arrival never narrows the title and moves the notes under the reader */
-.k-topic-steps { position: relative; }
-.k-topic-steps > .k-held-chip { position: absolute; inset-block-start: calc(100% + var(--sp-6)); inset-inline-end: 0; z-index: var(--z-sticky); box-shadow: var(--elev-2); }
 
 .k-topic-nav { display: flex; flex-direction: column; gap: var(--sp-14); }
+/* an empty pager slot takes no row (and no gap) */
+.k-topic-pages:empty { display: none; }
 .k-topic-tabrow { display: flex; align-items: flex-end; gap: var(--sp-10); min-inline-size: 0; border-block-end: var(--hairline) solid var(--line); }
 /* the tabs take the row; the tools (Working, Edit, a reading mode) sit together at its right end,
    lifted off the underline so they centre on the tab labels instead of touching the line */
@@ -1353,7 +1355,7 @@ button.k-subj-next:hover { background: var(--s2); }
 .k-sa-fig-k { font-size: var(--fs-11-5); color: var(--muted); overflow-wrap: anywhere; }
 
 /* Due today's three kinds and the cap per subject (44a) */
-.k-rv-kinds { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-12); }
+.k-rv-kinds { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--sp-12); }
 .k-rv-kind { display: flex; flex-direction: column; align-items: flex-start; gap: var(--sp-6); padding: var(--sp-12) var(--sp-14); border-radius: var(--r-12); background: var(--s2); }
 .k-rv-kind-n b { font-size: var(--fs-26); font-variant-numeric: tabular-nums; }
 .k-rv-kind-n .k-muted { font-size: var(--fs-12-5); }
@@ -1397,6 +1399,8 @@ button.k-subj-next:hover { background: var(--s2); }
 .k-qz-qhist-pts li[data-state~="no"] { color: var(--text-2); }
 .k-qz-qhist-pts li[data-state~="no"] .k-qz-qhist-tick { color: var(--alarm); }
 .k-insp-link { display: inline-flex; gap: var(--sp-4); align-items: baseline; color: var(--text); }
+/* ST-53: a linked value (Quiz best) sits right like every other row's */
+.k-insp-list .k-insp-link { margin-inline-start: auto; }
 
 /* ---- Universal Error Log (U7/U8) ---- */
 .k-el-page { display: flex; flex-direction: column; gap: var(--sp-18); min-inline-size: 0; }
@@ -1476,7 +1480,7 @@ button.k-el-tag { min-block-size: var(--hit); cursor: pointer; }
 @media (max-width: 860px) {
 .k-sa-parts { grid-template-columns: minmax(0, 1fr); }
 .k-sa-part + .k-sa-part::before { content: none; }
-.k-rv-kinds { grid-template-columns: minmax(0, 1fr); }
+.k-rv-kinds { grid-auto-flow: row; grid-template-columns: minmax(0, 1fr); }
 .k-el-insights, .k-el-notes, .k-el-fgrid { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 700px) {
@@ -1486,7 +1490,11 @@ button.k-el-tag { min-block-size: var(--hit); cursor: pointer; }
 button.k-el-tag, .k-el-inline-btn, .k-el-inline-undo, .k-el-topic-pill { min-block-size: var(--hit-coarse); }
 }
 @media (max-width: 560px) {
-.k-qz-hist-row { grid-template-columns: minmax(0, 1fr) 7ch; }
-.k-qz-hist-marks, .k-qz-hist-when { grid-column: 1 / -1; }
+/* ST-54: two lines a question: it and its % on the first, the marks and
+   when on the second */
+.k-qz-hist-row { grid-template-columns: minmax(0, 1fr) auto; row-gap: var(--sp-4); }
+.k-qz-hist-row .k-qz-hist-pct, .k-qz-hist-row[data-state~="unseen"] .k-qz-hist-pct { grid-area: 1 / 2; }
+.k-qz-hist-marks { grid-area: 2 / 1; }
+.k-qz-hist-when { grid-area: 2 / 2; }
 }
 }

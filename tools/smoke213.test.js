@@ -31,7 +31,8 @@
      I · SY-28       on a topic, a held change stays said (the chip or a run's
                      line) when Flashcards gives way to Quiz, back again, and
                      after Edit › Done remounts the deck.
-     J · SY-29       the chip rides under ‹ ›, absolutely placed in
+     J · SY-29       on a topic page the chip rides the app header (beside
+                     the bell), as on the phone; was: under ‹ ›, absolutely placed in
                      .k-topic-steps, so its arrival never narrows the title row.
      K · SY-30       Focus's set-up (mode, nudge, limit, subject) is kept in
                      KOS.view.memo across a background redraw of the visit; a
@@ -288,17 +289,16 @@ step("I · SY-28: a held update stays said when Flashcards gives way to Quiz, an
   eq(app.errors, [], "no errors");
 });
 
-step("J · SY-29: the chip floats under ‹ › and never takes the title row's width", async () => {
-  const css = fs.readFileSync(path.join(ROOT, "css/views/study.css"), "utf8");
-  assert(/\.k-topic-steps\s*\{\s*position:\s*relative;/.test(css), ".k-topic-steps is the chip's containing block");
-  const rule = (css.match(/\.k-topic-steps > \.k-held-chip\s*\{([^}]*)\}/) || [])[1] || "";
-  assert(/position:\s*absolute/.test(rule) && /inset-block-start:\s*calc\(100%/.test(rule), "the chip is out of the flex row, under ‹ ›: " + rule);
-  /* and the redraw core still puts it beside a topic's ‹ › (invariant 165) */
+step("J · SY-29: on a topic page the chip rides the app's header beside the bell, never the title row or the tabs", async () => {
+  /* 10 December 2026: floating it under ‹ › covered the tab row's end on an iPad */
   K.show("ref", { subject: "compsci", ref: "4.2.3.1" }); await app.settle();
   await topicTab("Notes");
+  const head = q("[data-ui~='topic.head']") || q(".k-topic-head"), h0 = head.offsetHeight;
   K.rerender({ background: "hard", changed: ["progress"], source: "device" }); await app.settle();
   const c = q("[data-ui~='shell.refresh']");
-  assert(c && !c.hidden && c.parentNode.classList.contains("k-topic-steps"), "the chip is in .k-topic-steps");
+  assert(c && !c.hidden, "the chip shows");
+  assert(!q("#main").contains(c) && c.closest("#topbar"), "the chip is in the app header, not the page");
+  eq(head.offsetHeight, h0, "the topic's head did not change size");
 });
 
 function change(node, value) { node.value = value; node.dispatchEvent(new W.Event("change", { bubbles: true })); }

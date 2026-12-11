@@ -764,7 +764,10 @@
     /* part 1 · reviews: canonical KOS.flashcards.session over Mind's FSRS cards,
        logged as ONE Mind ledger entry on completion (invariant 137) */
     function reviews() {
-      var queue = M().due(t).filter(function (k) { return !d.results.some(function (r) { return r.key === k; }); });
+      /* MI-23: the cap is the SET's — what is left of 15 after the cards it rated, so a
+         reload or redraw never lets cards past the cap slide into the run */
+      var queue = M().due(t).filter(function (k) { return !d.results.some(function (r) { return r.key === k; }); })
+        .slice(0, Math.max(0, M().DAILY_CARDS - d.results.length));
       if (!queue.length) {
         if (d.results.length && !d.logged) { d.logged = true; var out = M().finishReviews(d.results); d.paid = out.paid; save(); announce("Reviews done."); }
         return nextAfter("reviews");
@@ -927,7 +930,8 @@
         return {
           views: (s.reps || 0) + (s.lapses || 0),
           last: s.last || null,
-          due: s.due || null,
+          /* MI-90: a card a lesson introduced but no review has rated is new, not learnt */
+          due: s.reps || s.lapses ? s.due || null : null,
           ivl: s.ivl || 0,
           lapses: s.lapses || 0,
           lastRating: s.g ? s.g - 1 : null,

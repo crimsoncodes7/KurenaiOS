@@ -110,7 +110,7 @@
     panel.appendChild(root);
     /* a picture (pasted, dropped, picked or clipped) lands under the last
        ink of the page in use, or on the next page when it does not fit */
-    var dk = KOS.inkUI.desk({ placeImage: function (sf, src, iw, ih, extra) { placeOn(sf, src, iw, ih, extra, "the picture"); return true; } });
+    var dk = KOS.inkUI.desk({ placeImage: function (sf, src, iw, ih, extra, seenY) { placeOn(sf, src, iw, ih, extra, "the picture", false, seenY); return true; } });
     var sheets = [], io = null, unkey = null, destroyed = false;
     /* Keep an active Handwriting tab from being auto-torn down by safePoint("idle")
        during background syncs; manual Refresh still works and leaving the tab releases it. */
@@ -426,17 +426,23 @@
     }
     /* a picture under the last ink of `s`, else on the next page (made
        when there is none); `exact` keeps its size, else it fits 600 wide */
-    function placeOn(s, src, iw, ih, extra, name, exact) {
+    /* a pasted picture (seenY: the page y at the top of what shows of the
+       page in view) lands there; a clip from the notes goes under the last
+       ink, else on the next page. Either way it is whole and inside the
+       page, never cut off at its foot. */
+    function placeOn(s, src, iw, ih, extra, name, exact, seenY) {
       var wdt = exact ? Math.min(I.W * 0.86, iw) : Math.min(600, iw), hgt = wdt * ih / Math.max(1, iw);
       if (hgt > I.H * 0.6) { hgt = I.H * 0.6; wdt = hgt * iw / Math.max(1, ih); }
       (function () {
-        var place = function (sf) {
-          var y = Math.max(60, sf.lastInkBottom() + 30);
+        var place = function (sf, top) {
+          var foot = I.pageH(sf.page) - hgt - 20;
+          var y = Math.max(20, Math.min(foot, top != null ? top + 30 : Math.max(60, sf.lastInkBottom() + 30)));
           sf.addItems([Object.assign({ id: I.uid(), k: "img", x: 60, y: Math.round(y), w: Math.round(wdt), h: Math.round(hgt), src: src }, extra || {})]);
           dk.active = sf;
           var n = sheets.map(function (sh) { return sh.surface; }).indexOf(sf) + 1;
           announce((exact ? "Clipped " : "Added ") + name + " to page " + (n || 1) + ".");
         };
+        if (seenY != null) { place(s, seenY); return; }
         if (s.lastInkBottom() + 30 + hgt <= I.H - 40) { place(s); return; }
         /* no room under the last ink: the next page, made if there is none */
         var at = sheets.map(function (sh) { return sh.surface; }).indexOf(s);

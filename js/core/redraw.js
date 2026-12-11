@@ -1,14 +1,10 @@
 /* Kurenai OS — core/redraw.js
    The redraw policy, the change bus and the view lifecycle (quality
-   programme W2; decision B4, invariants 65 and 164–166). It replaced
-   never redrawing a study page (stale without a word, SY-26; an editor
-   writing over another device's work, SY-18).
+   programme W2; decision B4, invariants 65 and 164–166; SY-18, SY-26).
 
    1. A background change says WHAT changed: the state document's
-      top-level keys that moved, and the stores outside it (`db:media`,
-      `db:money`, `db:files`, `db:ink`, `db:mind`, `db:reports`,
-      `db:reviews`, `art`, `ext:gcal`). KOS.changes.snapshot()/diff() find
-      the first; a store's replicator names itself.
+      top-level keys (KOS.changes.snapshot()/diff()), or a store outside
+      it (`db:media`, `art`, `ext:gcal`…), named by its replicator.
    2. A view DECLARES what it reads (KOS.viewReads); a change it does not
       read redraws nothing.
    3. A change it reads is applied at a SAFE POINT: on a task page (a
@@ -178,6 +174,11 @@
     /* the PAGE on screen is still the one this was made on (a redraw of the
        same page does not end it) */
     visitToken: function () { var k = visitKey; return function () { return visitKey === k; }; },
+    /* AX-48: a part redraw that keeps focus on its control */
+    keepFocus: function (fn) {
+      var c = capture(false); c.scrolls = [];
+      try { return fn(); } finally { restore(c); }
+    },
     /* SY-25: a redraw for later (a timer, a sync that resolves) that happens
        only if THIS page is still the one on screen — it never remounts the
        page the reader has moved on to */
@@ -284,6 +285,20 @@
   }
   document.addEventListener("focus", noteField, true);
   document.addEventListener("beforeinput", noteField, true);
+  /* AX-48: a press that redraws the page in place gets focus back on its
+     control, never <body>; a page, a dialog or a focus move is left alone */
+  var presses = 0;
+  function pressed(e) {
+    if (e.type === "keydown" && e.key !== "Enter" && e.key !== " ") return;
+    var m = mainEl(), a = document.activeElement;
+    if (!m || !a || a === m || !m.contains(a) || isField(a)) return;
+    var c = capture(false), n = ++presses, still = KOS.view.visitToken();
+    c.scrolls = [];
+    function back() { if (n === presses && still() && !a.isConnected) restore(c); }
+    setTimeout(back, 0); setTimeout(back, 250);
+  }
+  document.addEventListener("click", pressed, true);
+  document.addEventListener("keydown", pressed, true);
 
   function capture(preserveFields) {
     var m = mainEl(), out = { scrolls: [], focus: null, fields: [] };
@@ -466,9 +481,11 @@
   function chipHost() {
     var m = mainEl();
     if (!m) return null;
-    /* on the phone it rides the app's own header, beside the bell (36a) */
-    if (phone()) { var end = document.querySelector("#topbar .k-topbar-end"); if (end) return end; }
-    var acts = m.querySelector(":scope > .k-pagehead > .k-pagehead-actions") || m.querySelector(".k-topic-head .k-topic-steps") || m.querySelector(".k-pagehead-actions");
+    /* on the phone, and on a topic page (SY-29: its head has no room that
+       a chip could take without covering the title or the tabs), it rides
+       the app's own header, beside the bell (36a) */
+    if (phone() || m.querySelector(".k-topic-head")) { var end = document.querySelector("#topbar .k-topbar-end"); if (end) return end; }
+    var acts = m.querySelector(":scope > .k-pagehead > .k-pagehead-actions") || m.querySelector(".k-pagehead-actions");
     return acts;
   }
   function makeChip() {

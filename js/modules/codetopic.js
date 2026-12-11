@@ -254,12 +254,15 @@
          are — the same figures the tabs and the checks read */
       var ev = KOS.code.evidence(ref);
       var qz = t.quiz;
+      /* a PERCENT of a full run, as the topic inspector reads it (ST-03):
+         `best` is the count right, and printed 4 of 4 as "4%" */
+      var qzBest = qz && KOS.quiz && KOS.quiz.bestPct ? KOS.quiz.bestPct(SID, ref, qz) : null;
       body.appendChild(sec("Study materials", [
         li("Pages read", ev.pages ? ev.read + " / " + ev.pages : "", !ev.pages),
         li("Listings run", ev.listings ? ev.ran + " / " + ev.listings : "", !ev.listings),
         li("Practice right", ev.practice ? ev.practised + " / " + ev.practice : "", !ev.practice),
         li("Flashcards reviewed", t.cards ? t.reviewed + " / " + t.cards : "", !t.cards),
-        li("Quiz best", qz && qz.best != null ? Math.round(qz.best) + "%" : "", !(qz && qz.best != null)),
+        li("Quiz best", qzBest != null ? Math.round(qzBest) + "%" : "", qzBest == null),
         li("Tasks passed", ev.tasks ? ev.passed + " / " + ev.tasks : "", !ev.tasks)
       ]));
       var plan = KOS.code.planDay();

@@ -69,7 +69,7 @@
       v: 1,
       tasks: obj(c.tasks), lessons: obj(c.lessons), proven: splitValidation(obj(c.proven)),
       cards: obj(c.cards), practice: obj(c.practice), later: obj(c.later), capstones: obj(c.capstones),
-      projects: obj(c.projects), katas: obj(c.katas), github: obj(c.github)
+      projects: obj(c.projects), katas: obj(c.katas), weekend: obj(c.weekend), github: obj(c.github)
     };
   }
   function S() {
@@ -78,6 +78,7 @@
     if (!st.code.capstones) st.code.capstones = {};
     if (!st.code.projects) st.code.projects = {};
     if (!st.code.katas) st.code.katas = {};
+    if (!st.code.weekend) st.code.weekend = {};
     return st.code;
   }
   function U() {
@@ -145,7 +146,7 @@
   }
   function tasksOf(ref) {
     var T = K().TASKS;
-    return Object.keys(T).map(function (id) { return T[id]; }).filter(function (t) { return t.lesson === ref; });
+    return Object.keys(T).map(function (id) { return T[id]; }).filter(function (t) { return t.lesson === ref && !t.bank; });
   }
   function task(id) { return K().TASKS[id] || null; }
   function card(id) { return K().CARDS[id] || null; }
@@ -154,7 +155,9 @@
     var C = K().CONCEPTS;
     return Object.keys(C).map(function (id) { return C[id]; }).filter(function (c) { return c.lesson === ref; });
   }
-  function allTasks() { var T = K().TASKS; return Object.keys(T).map(function (id) { return T[id]; }); }
+  /* a lesson's own tasks; the banks (Daily 20, katas, weekend steps) apart */
+  function allTasks() { var T = K().TASKS; return Object.keys(T).map(function (id) { return T[id]; }).filter(function (t) { return !t.bank; }); }
+  function bankTasks(b) { var T = K().TASKS; return Object.keys(T).map(function (id) { return T[id]; }).filter(function (t) { return t.bank === b; }); }
   function allCards() { var C = K().CARDS; return Object.keys(C).map(function (id) { return C[id]; }); }
   function practiceOf(ref) {
     var sum = lazySum(shipped(ref));
@@ -351,6 +354,7 @@
   function quote(id, phone) {
     var t = task(id), s = taskState(id);
     if (!t) return { pay: null, why: "not a task" };
+    if (t.bank === "kata" || t.bank === "weekend") return { pay: null, why: t.bank };
     var full = PAY[t.tier] || PAY.core;
     if (s.paid) return { pay: null, why: "already passed", at: s.passAt };
     if (s.seen && !s.passAt) return { pay: null, why: "answer opened", at: s.seen };
@@ -383,6 +387,24 @@
       return out;
     }
     out.why = q.why; out.at = q.at;
+    /* a kata or a weekend step proves its skills on its first pass without
+       the answer opened and pays nothing; the weekend project pays once,
+       when its last step passes (KOS.code.award) */
+    if ((q.why === "kata" || q.why === "weekend") && !r.passAt && !r.seen) {
+      r.passAt = Date.now();
+      prove(t.concepts, q.why, id);
+      var wp = t.wp && K().WEEKEND[t.wp], done = wp && wp.steps.every(function (s) { var x = S().tasks[s]; return x && x.passAt; });
+      KOS.sessions.log({ type: "code", subject: SID, ref: t.lesson, metrics: { kind: q.why, id: id, proved: (t.concepts || []).slice() } });
+      if (done && !obj(S().weekend[wp.id]).done) {
+        S().weekend[wp.id] = Object.assign(obj(S().weekend[wp.id]), { done: Date.now() });
+        KOS.sessions.log({ type: "code", subject: SID, ref: t.lesson, metrics: { kind: "weekend", id: wp.id, first: true } });
+        out.weekendDone = wp.id;
+      }
+      syncChecks(t.lesson);
+      store.save();
+      out.proved = true;
+      return out;
+    }
     /* a pass with the answer opened is practice: logged once a day as
        activity, the skills read "studied, not proven" (frame 26f2 ⑨) */
     if (q.why === "answer opened" && (!r.practisedAt || isoOf(r.practisedAt) !== today())) {
@@ -405,6 +427,10 @@
     if (m.kind === "project" && m.first && project(m.id) && project(m.id).reward) {
       var pw = project(m.id).reward;
       return { xp: pw.xp || 0, gold: pw.gold || 0, hp: pw.hp || 0 };
+    }
+    if (m.kind === "weekend" && m.first && K().WEEKEND[m.id] && K().WEEKEND[m.id].reward) {
+      var wr = K().WEEKEND[m.id].reward;
+      return { xp: wr.xp || 0, gold: wr.gold || 0, hp: wr.hp || 0 };
     }
     if (m.kind === "capstone" && m.first && capstone(m.id) && capstone(m.id).reward) {
       var rw = capstone(m.id).reward;
@@ -848,14 +874,41 @@
       : recent.length ? "core" : "warm-up";
     var order = {};
     lessons().forEach(function (l, i) { order[l.ref] = i; });
+    /* the Daily 20 bank first (11 December 2026): its own tasks, apart from
+       the lessons', whose skills all come from covered lessons; newest and
+       rustiest skills first. Lesson tasks only once the bank's are passed */
+    var known = {};
+    lessons().forEach(function (l) { if (studied(l.ref)) conceptsOf(l.ref).forEach(function (c) { known[c.id] = true; }); });
+    var bank = bankTasks("daily").filter(function (t) {
+      return (t.concepts || []).length && (t.concepts || []).concat(t.requires || []).every(function (c) { return known[c]; });
+    });
+    var bt = bank.filter(function (t) { var s = st.tasks[t.id]; return s && s.passAt && isoOf(s.passAt) === day; })[0];
+    if (!bt) {
+      var bp = bank.filter(function (t) { return !passedBefore(t); });
+      var rusty = function (c) { var p = st.proven[c]; return p && (Date.parse(day) - p.at) / DAY > 14 ? 1 : 0; };
+      bt = bp.map(function (t) {
+        var fr = t.concepts.filter(function (c) { return frontier[c]; }).length, ru = t.concepts.filter(rusty).length;
+        return { t: t, s: 3 * fr + 2 * ru + (t.tier === tierWant ? 2 : 0), tie: hash(hash(day) + ":" + t.id) };
+      }).sort(function (a, b) { return b.s - a.s || a.tie - b.tie; }).map(function (x) { return x.t; })[0];
+    }
+    if (bt) {
+      var bs = st.tasks[bt.id], bc = bt.concepts.map(concept).filter(Boolean)[0];
+      var newSkill = bt.concepts.some(function (c) { return frontier[c]; });
+      return { task: bt, bank: true, tier: bt.tier, minutes: bt.minutes || 20, review: reviewWeek(day),
+        done: !!(bs && bs.passAt && isoOf(bs.passAt) === day),
+        why: newSkill ? "Practice for " + (bc ? bc.name : "a new skill") + ", from what you've studied." : "Keeps " + (bc ? bc.name : "a skill") + " fresh, from what you've studied." };
+    }
     var cands = allTasks().filter(function (t) { return lesson(t.lesson) && !passedBefore(t) && !t.retrievalOnly; });
     /* only what has been covered: a lesson read and run through, never one
        ahead of where the learner is */
     var pool = cands.filter(function (t) { return studied(t.lesson); });
+    /* caughtUp: every task for what is covered is passed, bank first */
+    var caught = Object.keys(known).length > 0;
     if (!pool.length) {
       var next = lessons().filter(function (l) { return !studied(l.ref) && hasLesson(l.ref); })[0] || null;
-      return { task: null, lesson: next, done: false, review: false,
-        why: next ? "The Daily 20 practises lessons you've covered. Read every page of " + next.ref + " and run its listings to unlock it." : "" };
+      return { task: null, lesson: next, done: false, review: false, caughtUp: caught,
+        why: caught ? "You've passed every task for what you've covered." + (next ? " Cover " + next.ref + " next for more." : "")
+          : next ? "The Daily 20 practises lessons you've covered. Read every page of " + next.ref + " and run its listings to unlock it." : "" };
     }
     var seed = hash(day);
     var best = pool.map(function (t) {
@@ -870,8 +923,34 @@
     var c0 = (t.concepts || []).map(concept).filter(Boolean)[0];
     if (best.fr) why = "You studied " + t.lesson + " and haven't proven " + (c0 ? c0.name : "it") + " in code yet.";
     else why = "Practice for " + t.lesson + ", the newest lesson you studied.";
-    return { task: t, why: why, done: !!(s && s.passAt && isoOf(s.passAt) === day), tier: t.tier,
+    if (bank.length) why = "Every Daily 20 task you can do is passed, so today is one of " + t.lesson + "'s own tasks.";
+    return { task: t, why: why, caughtUp: bank.length > 0, done: !!(s && s.passAt && isoOf(s.passAt) === day), tier: t.tier,
       minutes: t.minutes || 20, review: reviewWeek(day) };
+  }
+  /* ---------------- weekend projects (11 December 2026) ----------------
+     1–2 hours in the app, one for each stretch of the core path: a brief,
+     steps that are tasks (bank "weekend"), hints and a reflection. Open
+     once every lesson of its unit is covered; done when every step passed */
+  function weekend(id) { return K().WEEKEND[id] || null; }
+  function weekendList() { var W = K().WEEKEND; return Object.keys(W).map(function (id) { return W[id]; }); }
+  function weekendView(id) {
+    var w = weekend(id); if (!w) return null;
+    var st = S(), rec = obj(st.weekend[id]);
+    var ls = lessons().filter(function (l) { return l.unit === w.unit; });
+    return { id: id, title: w.title, unit: w.unit, open: ls.length > 0 && ls.every(function (l) { return studied(l.ref); }),
+      passed: w.steps.filter(function (s) { var x = st.tasks[s]; return x && x.passAt; }).length, total: w.steps.length,
+      done: rec.done || null, note: rec.note || "" };
+  }
+  /* the newest open one not done, else the next to open */
+  function weekendNext() {
+    var v = weekendList().map(function (w) { return weekendView(w.id); });
+    var open = v.filter(function (x) { return x.open && !x.done; });
+    return open.length ? open[open.length - 1] : v.filter(function (x) { return !x.open; })[0] || null;
+  }
+  function weekendNote(id, text) {
+    var W = S().weekend;
+    W[id] = Object.assign(obj(W[id]), { note: String(text || "").slice(0, 4000), noteAt: Date.now() });
+    store.save();
   }
   /* every fourth week draws from earlier units — once there are units to
      review (three started) */
@@ -974,7 +1053,8 @@
     grade: grade, recordCard: recordCard, migrateCards: migrateCards, recordPractice: recordPractice,
     saveLater: saveLater, dropLater: dropLater, laterList: laterList, isLater: isLater,
     kataPool: kataPool, kataDraw: kataDraw, recordKata: recordKata, katas: katas, KATA_N: KATA_N,
-    planDay: planDay, reviewWeek: reviewWeek, stats: stats, firstVisit: firstVisit,
+    planDay: planDay, reviewWeek: reviewWeek, bankTasks: bankTasks,
+    weekend: weekend, weekendList: weekendList, weekendView: weekendView, weekendNext: weekendNext, weekendNote: weekendNote, stats: stats, firstVisit: firstVisit,
     isPhone: isPhone, phoneFit: phoneFit,
     CAP_STEPS: CAP_STEPS, capstone: capstone, capView: capView, capStage: capStage, answerQuiz: answerQuiz, quizView: quizView,
     recordMilestone: recordMilestone, buildView: buildView, setRubric: setRubric, rubricView: rubricView,

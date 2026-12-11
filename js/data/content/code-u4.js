@@ -588,7 +588,8 @@
     practice: {
       predict: [
         { id: "p1", src: 'int[,] g = { { 1, 2, 3 }, { 4, 5, 6 } };\nConsole.WriteLine(g[0, 2] + g[1, 1]);', why: "Row 0 column 2 is 3; row 1 column 1 is 5.", concepts: ["grid"] },
-        { id: "p2", src: 'int[,] g = new int[4, 5];\nConsole.WriteLine(g.GetLength(1) + " " + g.Length);', why: "5 columns; 20 cells.", concepts: ["grid"] }
+        { id: "p2", src: 'int[,] g = new int[4, 5];\nConsole.WriteLine(g.GetLength(1) + " " + g.Length);', why: "5 columns; 20 cells.", concepts: ["grid"] },
+        { id: "p3", src: 'int[][] rows = new int[3][];\nrows[0] = new int[] { 1, 2 };\nrows[1] = new int[] { 3 };\nrows[2] = new int[] { 4, 5, 6 };\nint cells = 0;\nforeach (int[] row in rows) cells += row.Length;\nConsole.WriteLine(rows[2][1] + " " + cells);', why: "Each row is its own array, so rows can differ in length: row 2 holds 4, 5, 6, and the rows hold 2 + 1 + 3 cells.", concepts: ["jagged"] }
       ],
       fill: [
         { id: "f1", q: "Fill the gap with the number of rows.", src: 'int[,] g = new int[3, 2];\nfor (int r = 0; r < g.GetLength(@@); r++) g[r, 0] = r;\nConsole.WriteLine(g[2, 0]);', out: "2", concepts: ["grid"] }

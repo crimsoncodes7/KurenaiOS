@@ -8423,7 +8423,11 @@
       "tag": "button"
      },
      "occurrence": 0,
-     "effects": {}
+     "effects": {
+      "announce": [
+       "August 2026"
+      ]
+     }
     },
     {
      "key": {
@@ -8433,7 +8437,11 @@
       "tag": "button"
      },
      "occurrence": 0,
-     "effects": {}
+     "effects": {
+      "announce": [
+       "September 2026"
+      ]
+     }
     },
     {
      "key": {
@@ -8443,7 +8451,11 @@
       "tag": "button"
      },
      "occurrence": 0,
-     "effects": {}
+     "effects": {
+      "announce": [
+       "September 2026"
+      ]
+     }
     },
     {
      "key": {
@@ -8468,6 +8480,9 @@
      "effects": {
       "ui": [
        "calMode"
+      ],
+      "announce": [
+       "September 2026"
       ]
      }
     },
@@ -8482,6 +8497,9 @@
      "effects": {
       "ui": [
        "calMode"
+      ],
+      "announce": [
+       "21–27 September 2026"
       ]
      }
     },

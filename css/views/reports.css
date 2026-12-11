@@ -73,6 +73,12 @@
 .k-rp-tile-s { margin-block-start: var(--sp-4); font-size: var(--fs-12-5); line-height: 1.35; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .k-rp-cmp { align-self: flex-start; display: inline-flex; align-items: center; margin-block-start: var(--sp-8); padding: var(--sp-2) var(--sp-8); border-radius: var(--r-pill); background: var(--s2); font: var(--fs-11) var(--font-mono); color: var(--text-2); white-space: nowrap; }
 .k-rp-cmp[data-tone="up"] { background: color-mix(in oklch, var(--teal) 16%, transparent); color: var(--teal); }
+/* a tile's comparison chip (10 December 2026): it sits on the tile's foot,
+   so every chip in a row of tiles lines up whatever the lines above it,
+   and on a narrow tile it wraps inside the tile ("▲ 12h 32m" over "on last
+   wk") instead of running out of it or being cut short */
+.k-rp-tile > .k-rp-cmp { margin-block-start: auto; flex-wrap: wrap; column-gap: 0.5ch; max-inline-size: 100%; overflow: visible; text-overflow: clip; white-space: normal; text-wrap: balance; }
+.k-rp-tile > :has(+ .k-rp-cmp) { margin-block-end: var(--sp-8); }
 
 /* ---------- breadcrumb, headings ---------- */
 .k-rp-crumbbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-10); min-block-size: var(--sp-32); }
