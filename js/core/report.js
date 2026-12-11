@@ -975,13 +975,14 @@
     var wk = 0;
     s.dayMins.forEach(function (m, i) { var dow = (parse(addDays(f.start, i)).getDay() + 6) % 7; if (dow >= 5) wk += m; });
     var id, fact;
-    var maxDay = s.busiest ? s.busiest.mins : 0;
-    if (share >= 0.8) { id = "climber"; fact = "You studied on " + s.days + " of " + s.of + " days, never more than " + hoursText(maxDay / 60) + " in one day."; }
-    else if (wk / s.mins >= 0.45) { id = "sprinter"; fact = round(100 * wk / s.mins) + "% of your study came at weekends."; }
-    else if (maxDay >= 240) { id = "marathon"; fact = "Your longest day ran " + hoursText(maxDay / 60) + ", on " + s.busiest.date + "."; }
-    else { id = "returner"; fact = "You came back to it on " + s.days + " days, " + hoursText(s.mins / 60 / s.days) + " a study day."; }
+    /* HR-35: study days, but Focus minutes */
+    var maxDay = s.busiest ? s.busiest.mins : 0, fd = s.dayMins.filter(function (m) { return m > 0; }).length || 1;
+    if (share >= 0.8) { id = "climber"; fact = "You studied on " + s.days + " of " + s.of + " days; your longest Focus day was " + hoursText(maxDay / 60) + "."; }
+    else if (wk / s.mins >= 0.45) { id = "sprinter"; fact = round(100 * wk / s.mins) + "% of your Focus came at weekends."; }
+    else if (maxDay >= 240) { id = "marathon"; fact = "Your longest Focus day ran " + hoursText(maxDay / 60) + ", on " + s.busiest.date + "."; }
+    else { id = "returner"; fact = "You came back to it on " + s.days + " days; Focus averaged " + hoursText(s.mins / 60 / fd) + " a day it ran."; }
     return { id: id, name: STUDY_PERSONAS[id].name, kanji: STUDY_PERSONAS[id].kanji, fact: fact,
-      stats: [[String(s.days), "study days"], [hoursText(s.mins / 60 / Math.max(1, s.days)), "daily average"], [String(f.gov.streak || 0), "day streak"]] };
+      stats: [[String(s.days), "study days"], [hoursText(s.mins / 60 / fd), "a Focus day"], [String(f.gov.streak || 0), "day streak"]] };
   }
   /* the Collection's persona for a year (25e: "Binge Captain") */
   function mediaPersona(c) {

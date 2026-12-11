@@ -1399,6 +1399,8 @@ button.k-subj-next:hover { background: var(--s2); }
 .k-qz-qhist-pts li[data-state~="no"] { color: var(--text-2); }
 .k-qz-qhist-pts li[data-state~="no"] .k-qz-qhist-tick { color: var(--alarm); }
 .k-insp-link { display: inline-flex; gap: var(--sp-4); align-items: baseline; color: var(--text); }
+/* ST-53: a linked value (Quiz best) sits right like every other row's */
+.k-insp-list .k-insp-link { margin-inline-start: auto; }
 
 /* ---- Universal Error Log (U7/U8) ---- */
 .k-el-page { display: flex; flex-direction: column; gap: var(--sp-18); min-inline-size: 0; }
@@ -1488,7 +1490,11 @@ button.k-el-tag { min-block-size: var(--hit); cursor: pointer; }
 button.k-el-tag, .k-el-inline-btn, .k-el-inline-undo, .k-el-topic-pill { min-block-size: var(--hit-coarse); }
 }
 @media (max-width: 560px) {
-.k-qz-hist-row { grid-template-columns: minmax(0, 1fr) 7ch; }
-.k-qz-hist-marks, .k-qz-hist-when { grid-column: 1 / -1; }
+/* ST-54: two lines a question: it and its % on the first, the marks and
+   when on the second */
+.k-qz-hist-row { grid-template-columns: minmax(0, 1fr) auto; row-gap: var(--sp-4); }
+.k-qz-hist-row .k-qz-hist-pct, .k-qz-hist-row[data-state~="unseen"] .k-qz-hist-pct { grid-area: 1 / 2; }
+.k-qz-hist-marks { grid-area: 2 / 1; }
+.k-qz-hist-when { grid-area: 2 / 2; }
 }
 }
