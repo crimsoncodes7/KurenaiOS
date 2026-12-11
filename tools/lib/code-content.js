@@ -19,7 +19,7 @@ function loadCode() {
   sandbox.window.window = sandbox.window;
   vm.createContext(sandbox);
   const files = ["js/data/code.js"].concat(
-    fs.readdirSync(path.join(ROOT, "js/data/content")).filter((f) => /^code-(u\d+|c\d+|ub|t\d+[a-z]*|t\d+-data|projects-files)\.js$/.test(f)).sort().map((f) => "js/data/content/" + f));
+    fs.readdirSync(path.join(ROOT, "js/data/content")).filter((f) => /^code-(u\d+|c\d+|ub|t\d+[a-z]*|t\d+-data|projects-files|daily|katas|weekend)\.js$/.test(f)).sort().map((f) => "js/data/content/" + f));
   for (const f of files) vm.runInContext("(function(window){" + fs.readFileSync(path.join(ROOT, f), "utf8") + "\n})(window);", sandbox, { filename: f });
   const CSI = require(path.join(ROOT, "js/labs/cs-interp.js"));
   return { K: sandbox.window.KOS_CODE, content: sandbox.window.KOS_CONTENT, data: sandbox.window.KOS_DATA.code, CSI, files };
