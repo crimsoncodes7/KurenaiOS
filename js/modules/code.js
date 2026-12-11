@@ -216,9 +216,9 @@
        task from a lesson not studied */
     if (!plan.task) {
       var L = plan.lesson;
-      box.setAttribute("data-state", "locked");
+      box.setAttribute("data-state", plan.caughtUp ? "caught-up" : "locked");
       box.appendChild(el("div", { class: "k-cx-d20-top" }, [el("span", { class: "k-kicker", text: "Daily 20 · today" })]));
-      box.appendChild(el("h2", { class: "k-cx-d20-t", text: L ? "Finish " + L.ref + " first" : "Nothing to practise yet" }));
+      box.appendChild(el("h2", { class: "k-cx-d20-t", text: plan.caughtUp ? "✓ All caught up" : L ? "Finish " + L.ref + " first" : "Nothing to practise yet" }));
       box.appendChild(el("p", { class: "k-cx-d20-why", "data-ui": "code.daily20-why", text: plan.why }));
       if (L) box.appendChild(el("div", { class: "k-cx-d20-go" }, [
         /* the heading names the lesson; the button stays short so a long
@@ -229,6 +229,7 @@
       return box;
     }
     var t = plan.task, q = C().quote(t.id, false);
+    box.setAttribute("data-state", plan.bank ? "bank" : "lesson-task");
     box.appendChild(el("div", { class: "k-cx-d20-top" }, [
       el("span", { class: "k-kicker", text: plan.review ? "Review week · Daily 20" : "Daily 20 · today" }),
       el("span", { class: "k-cx-tier", text: TIER[t.tier] || "Core" })
@@ -622,14 +623,21 @@
     var checking = false, held = function () { return checking; };   // CO-42: the check holds both buttons
     var runBind = KOS.codeUI.bindRun(runBtn, { lesson: t.lesson, label: "▶ Run", busy: held });
     var checkBind = KOS.codeUI.bindRun(checkBtn, { lesson: t.lesson, label: checkLabel, limit: false, busy: held });
+    /* a Daily 20 bank task is the desk's, not one of its lesson's tasks:
+       it goes back to the desk and names the lesson it practises */
+    var bank = t.bank === "daily", daily = bank || arg.from === "daily";
+    var toLesson = function () { KOS.show("ref", { subject: SID, ref: t.lesson }); };
     var crumb = el("nav", { class: "k-cx-crumb", "aria-label": "Breadcrumb" }, [
       el("button", { type: "button", class: "k-link", text: "Code", onclick: function () { KOS.show("subject", SID); } }), " › ",
-      arg.from === "daily" ? "Daily 20 › " + dayLabel(KOS.srs.todayISO())
-        : el("button", { type: "button", class: "k-link", text: t.lesson + " " + (L ? L.title : ""), onclick: function () { KOS.show("ref", { subject: SID, ref: t.lesson }); } })
-    ]);
+      daily ? el("button", { type: "button", class: "k-link", "data-ui": "code.task-desk", text: "Daily 20", onclick: function () { KOS.show("subject", SID); } }) : null,
+      daily ? " › " + dayLabel(KOS.srs.todayISO())
+        : el("button", { type: "button", class: "k-link", text: t.lesson + " " + (L ? L.title : ""), onclick: toLesson })
+    ].filter(Boolean));
+    var practises = bank && L ? el("p", { class: "k-cx-note", "data-ui": "code.task-practises" }, ["Practises ",
+      el("button", { type: "button", class: "k-link", text: L.ref + " " + L.title, onclick: toLesson })]) : null;
     var showTask = el("button", { type: "button", class: "k-btn k-cx-showtask", "data-ui": "code.task-show", text: "Show task ⇤", onclick: function () { setCollapsed(false); } });
     page.appendChild(el("header", { class: "k-cx-taskhead" }, [
-      el("div", { class: "k-cx-taskhead-txt" }, [crumb, el("h1", { class: "k-cx-task-title" }, [t.title, " ", el("span", { class: "k-cx-tier", text: TIER[t.tier] || "Core" })]),
+      el("div", { class: "k-cx-taskhead-txt" }, [crumb, el("h1", { class: "k-cx-task-title" }, [t.title, " ", el("span", { class: "k-cx-tier", text: TIER[t.tier] || "Core" })]), practises,
         phone ? el("span", { class: "k-cx-phonebadge", "data-ui": "code.phone-task", text: "Phone task · reduced reward" }) : null].filter(Boolean)),
       el("div", { class: "k-cx-taskhead-act" }, [timer, runBtn, checkBtn, showTask])
     ]));
@@ -822,7 +830,10 @@
       var line = KOS.codeUI.reward(outcome, names && outcome.pay ? "Proven: " + names.join(" · ") : null);
       rewardSlot.appendChild(line);
       if (outcome.why === "answer opened") rewardSlot.appendChild(el("p", { class: "k-cx-note", text: "The skills still move on the map, as “studied, not proven”. Tomorrow's retrieval asks for it again." }));
-      if (t.lesson) {
+      if (bank) {
+        rewardSlot.appendChild(el("div", { class: "k-cx-capacts" }, [el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", "data-ui": "code.back-desk",
+          text: "Back to the desk", onclick: function () { KOS.show("subject", SID); } })]));
+      } else if (t.lesson) {
         var ts = C().tasksOf(t.lesson), idx = ts.findIndex(function (x) { return x.id === t.id; });
         var ordered = idx >= 0 ? ts.slice(idx + 1).concat(ts.slice(0, idx)) : ts;
         var next = ordered.find(function (x) { return x.id !== t.id && !C().taskState(x.id).passAt; });
