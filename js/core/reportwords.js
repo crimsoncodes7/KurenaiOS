@@ -98,7 +98,9 @@
     /* the narrative */
     var keys = Object.keys(s.bySubject || {}).filter(function (k) { return s.bySubject[k] > 0; }).sort(function (a, b) { return s.bySubject[b] - s.bySubject[a]; });
     if (s.mins) {
-      out.push("You studied on " + s.days + " of " + s.of + " days for " + hm(s.mins) +
+      /* HR-35 */
+      if (s.days) out.push("You studied on " + s.days + " of " + s.of + " days.");
+      out.push("Focus came to " + hm(s.mins) +
         (keys.length > 1 ? ": " + list(keys.map(function (k) { return SUBJECT[k] + " " + hm(s.bySubject[k]); })) : keys.length ? ", all " + SUBJECT[keys[0]] : "") + ".");
     } else if (s.days) out.push("You studied on " + s.days + " of " + s.of + " days, without a timed session.");
     if (prev && prev.mins != null && s.mins !== prev.mins && f.period === "month") {

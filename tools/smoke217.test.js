@@ -22,7 +22,11 @@
      F · ST-54   the quiz history on a phone is two lines a question: it and
                  its % on the first, the marks and when on the second
                  (measured in the browser at 402 px: 60 px a row, was ~130)
-   STEPS-END
+     G · HR-35   where the study days and the Focus time meet (the month's
+                 words, the story's Study time, the study persona) each is
+                 its own sentence, and an average is per Focus day
+     Z · budget  boot JS at or below 5,370,002 B (smoke205), the lazy index
+                 current, run_smoke finds this suite
 
    Run: node tools/smoke217.test.js */
 "use strict";
@@ -237,6 +241,36 @@ step("F · ST-54: the phone tier lays a history row on two lines", () => {
   assert(/\.k-qz-hist-row\[data-state~="unseen"\] \.k-qz-hist-pct[^{]*\{\s*grid-area:\s*1 \/ 2/.test(t), "the % beside the question, an unseen row's too");
   assert(/\.k-qz-hist-marks \{\s*grid-area:\s*2 \/ 1/.test(t) && /\.k-qz-hist-when \{\s*grid-area:\s*2 \/ 2/.test(t), "marks and when share the second line");
   assert(!/grid-column:\s*1 \/ -1/.test(t), "nothing spans a line of its own");
+});
+
+/* ---------------- G · HR-35 ---------------- */
+step("G · HR-35: study days and Focus time are never one sentence", async () => {
+  await fresh({ clock: "2026-11-10T12:00:00" });
+  const S = K.store.state.sessions;
+  let n = 0;
+  /* cards every day of October; Focus on four days only */
+  for (let d = 1; d <= 31; d++) {
+    const date = "2026-10-" + String(d).padStart(2, "0");
+    S.push({ id: 910000 + (++n), type: "flashcards", date: date, ts: new Date(date + "T19:00:00").getTime(), subject: "compsci", ref: null, refs: [], metrics: { cards: 10, again: 1 } });
+    if (d % 8 === 1) S.push({ id: 910000 + (++n), type: "focus", date: date, ts: new Date(date + "T11:00:00").getTime(), dur: 2400, subject: d < 17 ? "maths" : "compsci", ref: null, refs: [],
+      metrics: { mode: "custom", rule: "blocks", complete: true, mins: 40 } });
+  }
+  K.store.save();
+  const f = await new Promise((res) => K.report.build(K.report.month("2026-10-01"), { rebuilt: false, prev: null }, res));
+  eq([f.study.days, f.study.dayMins.filter((m) => m > 0).length], [31, 4], "31 study days, 4 with Focus");
+  const w = K.reportWords.template(f).narrative;
+  assert(/You studied on 31 of 31 days\. Focus came to 2h 40m/.test(w), "the month's words: " + w);
+  assert(!/days for \d/.test(w), "no days-for-time sentence");
+  const per = f.studyPersona;
+  assert(per && per.id === "climber", "Steady Climber");
+  assert(/You studied on 31 of 31 days; your longest Focus day was/.test(per.fact), "the persona's fact: " + per.fact);
+  eq(per.stats[1], ["40m", "a Focus day"], "the average is per Focus day");
+  /* the Study time story, drawn from these facts (pure) */
+  const sl = K.reportStory.slides({ period: "month", start: "2026-10-01", facts: Object.assign({}, f, { stories: ["study"] }) })[0];
+  assert(sl && sl.ch === "Study time", "the Study time story");
+  eq(sl.unit, "across 4 Focus sessions", "the unit is Focus alone");
+  assert(/^You studied on 31 of 31 days\. That is about 40m on each day with Focus\.$/.test(sl.foot), "the days on their own line: " + sl.foot);
+  eq(app.errors, [], "errors");
 });
 
 /* ---------------- Z · the boot budget ---------------- */
