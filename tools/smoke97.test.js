@@ -79,7 +79,7 @@ step("A · the tickers' forecasts", () => {
   const day = c.find((x) => /:1440$/.test(x.id)), half = c.find((x) => /:30$/.test(x.id));
   eq(day.at, new Date(2026, 9, 26, 8, 0).getTime(), "a day-before alert lands that morning");
   eq(half.at, new Date(2026, 9, 27, 8, 30).getTime(), "a 30-minute alert at the minute");
-  assert(/Exam · 1 day away/.test(day.body), "the ticker's own wording: " + day.body);
+  assert(/Exam · Tue 27 Oct, 09:00/.test(day.body), "the ticker's own wording, its day named (AA-34): " + day.body);
 });
 
 let built;

@@ -1139,13 +1139,15 @@
      Pure: what should be announced now, one notice each by id (the
      ledger refuses a repeat). A start-by that is today, a milestone that
      has gone overdue, a topic test or quiz tomorrow, and exam season
-     turning on. tick() hands them to KOS.notify.push. */
+     turning on. tick() hands them to KOS.notify.push. A notice is kept, so
+     its words name the day, never 'today' or 'tomorrow' (AA-34). */
+  function day(d) { return new Date(d + "T12:00").toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" }); }
   function notices(from) {
     var now = from || today(), out = [];
     upcoming(now).forEach(function (a) {
       var sb = startBy(a, now);
       if (sb && sb.date === now && a.tier !== "retrieval_test") out.push({ id: "exam:" + a.id + ":startby:" + now, kind: "exam",
-        title: "Start today: " + a.title, body: sb.override ? "Your start-by date is today." : "Its suggested start-by date is today.", view: "exams", arg: a.id });
+        title: "Time to start: " + a.title, body: (sb.override ? "Your" : "Its suggested") + " start-by date is " + day(now) + ".", view: "exams", arg: a.id });
       (a.milestones || []).forEach(function (m) {
         if (m.done || !m.date || m.date >= now || KOS.srs.daysBetween(m.date, now) > 7) return;
         out.push({ id: "exam:" + a.id + ":ms:" + m.id, kind: "exam", title: a.title + ": " + m.text + " is overdue",
@@ -1153,14 +1155,14 @@
       });
       if ((a.tier === "topic_test" || a.tier === "retrieval_test") && KOS.srs.daysBetween(now, a.date) === 1) {
         var rd = readiness(a), rc = rd && rd.signals.recall;
-        out.push({ id: "exam:" + a.id + ":eve", kind: "exam", title: a.title + " tomorrow",
-          body: rc && !rc.thin ? "Recall " + Math.round(100 * rc.value) + "% " + (a.tier === "retrieval_test" ? "today" : "on the day") + (rc.weakest[0] ? "; " + rc.weakest[0].title + " is the weak one." : ".") : "Tomorrow" + (a.time ? " at " + a.time : "") + ".",
+        out.push({ id: "exam:" + a.id + ":eve", kind: "exam", title: a.title + " · " + day(a.date),
+          body: rc && !rc.thin ? "Recall " + Math.round(100 * rc.value) + "% " + (a.tier === "retrieval_test" ? "today" : "on the day") + (rc.weakest[0] ? "; " + rc.weakest[0].title + " is the weak one." : ".") : day(a.date) + (a.time ? " at " + a.time : "") + ".",
           view: "exams", arg: a.id });
       }
     });
     var sn = season(now);
     if (sn.on && sn.auto && sn.next) out.push({ id: "exam:season:" + sn.key, kind: "exam", title: "Exam season is on",
-      body: sn.next.title + " is " + KOS.srs.daysBetween(now, sn.next.date) + " days away.", view: "exams", arg: "season" });
+      body: sn.next.title + " is on " + day(sn.next.date) + ".", view: "exams", arg: "season" });
     return out;
   }
   function tick() {

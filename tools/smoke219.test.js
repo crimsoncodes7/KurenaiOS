@@ -21,6 +21,9 @@
                  Restore, and Storage's Checkpoints row opens it
          AA-90   a restore keeps this device's own 'last backup', never the
                  one the file carries
+     F · AA-34   a kept notice names its day: a calendar alert's body, an
+                 exam's start-by, its eve and exam season never say 'today',
+                 'tomorrow' or 'N days away'
      Z · budget  boot JS at or below 5,370,002 B (smoke205), the lazy index
                  current, run_smoke finds this
 
@@ -193,6 +196,31 @@ step("E · AA-39/AA-90: the checkpoints are named where they are; a restore keep
   await pr2;
   assert(!K.store.state.ui.lastBackupAt, "a device that never exported is not told it did");
   K.show("home"); await app.settle();
+  eq(app.errors, [], "errors");
+});
+
+/* ---------------- F · AA-34 ---------------- */
+step("F · AA-34: notification bodies name the day, never a relative word", async () => {
+  const REL = /\btoday\b|\btomorrow\b|days? away/i;
+  const today = K.srs.todayISO(), t1 = K.srs.addDays(today, 1);
+  const ev = K.calendar.addEvent({ title: "Probe exam", type: "exam", date: today, time: "14:00", alerts: [60] });
+  const ev2 = K.calendar.addEvent({ title: "Probe event", type: "event", date: t1, time: "09:30", alerts: [1440] });
+  const from = Date.parse("2026-12-04T00:00:00"), to = Date.parse("2026-12-07T00:00:00");
+  const cal = K.calendar.forecast(from, to, "08:00").filter((x) => /Probe/.test(x.title));
+  eq(cal.length, 2, "both alerts are forecast: " + JSON.stringify(cal));
+  cal.forEach((x) => assert(!REL.test(x.body), "a calendar body names the day: " + x.body));
+  assert(cal.some((x) => /Exam · Sat 5 Dec, 14:00/.test(x.body)), "the exam's day and time: " + cal.map((x) => x.body));
+  /* the exam notices: a start-by today, a topic test tomorrow */
+  const a = K.exams.add({ title: "Probe mock", subject: "compsci", kind: "mock", date: K.srs.addDays(today, 20), time: "09:00", refs: [] });
+  K.exams.update ? K.exams.update(a.id, { startBy: today }) : (a.startBy = today);
+  const tt = K.exams.add({ title: "Probe test", subject: "maths", kind: "test", tier: "topic_test", date: t1, time: "10:00", refs: [] });
+  K.store.save();
+  const ns = K.exams.notices(today).filter((n) => n.id.indexOf(a.id) >= 0 || n.id.indexOf(tt.id) >= 0);
+  assert(ns.some((n) => /:startby:/.test(n.id)), "the start-by notice: " + JSON.stringify(ns));
+  assert(ns.some((n) => /:eve$/.test(n.id)), "the eve notice: " + JSON.stringify(ns));
+  ns.forEach((n) => { assert(!REL.test(n.title) && !REL.test(n.body), "an exam notice names the day: " + n.title + " — " + n.body); });
+  assert(ns.some((n) => /Sat 5 Dec/.test(n.body)), "the start-by day: " + ns.map((n) => n.body));
+  K.calendar.deleteEvent && (K.calendar.deleteEvent(ev.id), K.calendar.deleteEvent(ev2.id));
   eq(app.errors, [], "errors");
 });
 
