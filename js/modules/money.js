@@ -289,11 +289,12 @@
     var nospend = noSpendDays(s, now);
     if (nospend) chips.appendChild(chip("● " + nospend + (nospend === 1 ? " no-spend day" : " no-spend days"), "teal"));
     var main = el("div", { class: "k-mn-hero-main" }, [
-      kicker((ins.left == null ? "Spent · " : "Left to spend · ") + monthName(key)),
-      /* MG-63: with no income or income rule there is nothing to be left, so the hero is what was spent */
+      kicker((ins.left == null ? (s.count ? "Spent · " : "This month · ") : "Left to spend · ") + monthName(key)),
+      /* MG-63: with no income or income rule there is nothing to be left, so the hero is what was spent;
+         a month with no entry has no figure at all (invariant 77), never "£0.00" spent */
       ins.left == null ? el("div", { class: "k-mn-hero-fig" }, [
-        el("button", { type: "button", class: "k-mn-figlink", "data-ui": "money.spent", "aria-label": "Spent, open Budgets", onclick: function () { go("budgets"); } },
-          [amt(ins.outgoings, { size: "60" })]),
+        s.count ? el("button", { type: "button", class: "k-mn-figlink", "data-ui": "money.spent", "aria-label": "Spent, open Budgets", onclick: function () { go("budgets"); } },
+          [amt(ins.outgoings, { size: "60" })]) : el("b", { class: "k-mn-strong", "data-ui": "money.spent-none", text: "Nothing spent yet" }),
         el("span", { class: "k-mn-hero-of" }, ["Add an income or a rule to see what is left · ",
           el("button", { type: "button", class: "k-link", "data-ui": "money.add-income", text: "Add income", onclick: function () { entryEditor(null, { kind: "in" }); } })])])
       : el("div", { class: "k-mn-hero-fig" }, [
@@ -315,13 +316,13 @@
         ? el("div", { class: "k-mn-safe" }, [amt(ins.safeToday, { size: "46" })])
         : el("div", { class: "k-mn-lowdata", "data-ui": "money.lowdata" }, [
           el("p", { text: "Appears after a week of entries." }),
-          el("span", { class: "k-muted", text: ins.dataDays + (ins.dataDays === 1 ? " day so far" : " days so far") })]),
+          ins.dataDays ? el("span", { class: "k-muted", text: ins.dataDays + (ins.dataDays === 1 ? " day so far" : " days so far") }) : null]),
       ins.safeToday != null ? el("div", { class: "k-mn-safe-sub", text: "a day, for the " + ins.daysLeft + (ins.daysLeft === 1 ? " day left" : " days left") }) : null,
       ins.safeToday != null && ins.ahead ? el("div", { class: "k-mn-safe-note" }, ["after ", amt(ins.ahead, { size: "12", w: "500" }), " of bills and set-asides still to come"]) : null,
       ins.safeToday != null ? el("div", { class: "k-mn-spacer" }) : null,
       heroRow("In", [ins.received ? el("span", {}, [amt(ins.received, { size: "12-5" }), " received"]) : null,
         ins.expected ? el("span", {}, [amt(ins.expected, { size: "12-5", w: "500", tone: "muted" }), ins.expectedList.length === 1 ? " expected on the " + parse(ins.expectedList[0].date).getDate() + ordinal(parse(ins.expectedList[0].date).getDate()) : " expected"]) : null]),
-      heroRow("Out", [el("span", {}, [amt(ins.spent, { size: "12-5" }), " spent"]),
+      heroRow("Out", [s.count ? el("span", {}, [amt(ins.spent, { size: "12-5" }), " spent"]) : null,
         ins.toPots ? el("span", {}, [amt(ins.toPots, { size: "12-5", w: "500", tone: "muted" }), " moved to pots, not spend"]) : null])
     ].filter(Boolean));
     return el("section", { class: "k-mn-hero", "data-ui": "money.hero", "aria-label": "This month" }, [
@@ -430,7 +431,7 @@
   function lateCard(o) {
     var r = M.rule(o.rule);
     return card([
-      head("Income · on " + dayLabel(today()), "the " + o.name.toLowerCase() + " pay has not arrived yet"),
+      head("Income · on " + dayLabel(today()), o.name + " has not arrived yet"),
       el("div", { class: "k-card-row" }, [tile("入", "green"),
         el("div", { class: "k-mn-grow" }, [el("div", { class: "k-mn-strong", text: o.name }),
           el("div", { class: "k-muted k-mn-small", text: "Expected " + dayLabel(o.date) + " · " + o.daysLate + (o.daysLate === 1 ? " day" : " days") + " late, still expected" })]),

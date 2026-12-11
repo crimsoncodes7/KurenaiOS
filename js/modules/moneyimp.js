@@ -325,7 +325,9 @@
         "data-ui": "money.import-cat", "data-state": r.catFrom === "default" ? "choose" : null });
       sel.addEventListener("change", function () {
         r.cat = sel.value; r.catFrom = "you"; delete r.catName;
-        S.learn = r.payee && r.bank ? { line: r.line, payee: r.payee, cat: r.cat, kind: r.kind } : null;
+        /* a row a rule already places (a recurring payment's, or a payee rule's) is not offered another */
+        var ruled = (r.match && r.match.state === "open") || M.payeeRule(r.payee);
+        S.learn = r.payee && r.bank && !ruled ? { line: r.line, payee: r.payee, cat: r.cat, kind: r.kind } : null;
         draw();
       });
       var src = { learned: "your rule", table: "merchant table", rule: "the rule" }[r.catFrom];
