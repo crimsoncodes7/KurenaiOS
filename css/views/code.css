@@ -846,4 +846,16 @@ button.k-cx-dia[data-state~="passed"] { background: var(--code); }
 .k-cx-wk-note { inline-size: 100%; resize: vertical; }
 .k-cx-weekend .k-cx-wk-later { display: flex; flex-direction: column; }
 .k-cx-weekend .k-cx-wk-later[hidden] { display: none; }
+/* seven projects and the how-it-works card: 4, 2 or 1 columns, never a gap */
+.k-cx-wk .k-cx-branchgrid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.k-cx-wkhow { background: none; }
+.k-cx-wk-riderfoot { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--sp-8) var(--sp-20); }
+.k-cx-wk-riderfoot .k-cx-note { margin: 0; }
+.k-cx-wk-riderfoot .k-cx-wk-fold { margin-block-start: 0; }
+@media (max-width: 1240px) {
+  .k-cx-wk .k-cx-branchgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 700px) {
+  .k-cx-wk .k-cx-branchgrid { grid-template-columns: minmax(0, 1fr); }
+}
 }

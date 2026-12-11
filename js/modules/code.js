@@ -425,14 +425,24 @@
       var st = v.done ? "done" : !v.open ? "later" : v.passed ? "started" : "open";
       return el("button", { type: "button", class: "k-cx-branch k-cx-wkcard", "data-ui": "code.weekend-row", "data-id": v.id, "data-state": st,
         onclick: function () { KOS.show("code", { page: "weekend", id: v.id }); } }, [
-        el("span", { class: "k-cx-branch-h" }, [el("span", { class: "k-mono", text: v.unit === "B" ? "Bridge B" : v.unit }), el("b", { text: v.title }),
+        el("span", { class: "k-cx-branch-h" }, [el("span", { class: "k-mono", text: v.unit }), el("b", { text: v.title }),
           el("small", { "data-ui": "code.weekend-state", text: v.done ? "✓ Done" : !v.open ? wkOpensAfter(v) : v.passed ? "Under way" : "Ready" })]),
         el("span", { class: "k-cx-wkcard-p", text: String(w.brief && w.brief[0] || "").split(/(?<=\.)\s/)[0] }),
         el("span", { class: "k-bar k-bar--6", role: "img", "aria-label": v.passed + " of " + v.total + " steps passed", style: "--p: " + Math.round(100 * v.passed / Math.max(1, v.total)) + "%" }, [el("i")]),
         el("span", { class: "k-cx-branch-f" }, [el("span", { text: v.passed + " of " + v.total + " steps" }), el("span", { text: w.hours || "1–2 hours" }),
           el("span", { class: "k-muted", text: KOS.codeUI.payText(w.reward || {}) })])
       ]);
-    })));
+    }).concat([
+      /* the eighth cell: how a weekend project works (fills the grid's row) */
+      el("div", { class: "k-cx-branch k-cx-wkcard k-cx-wkhow", "data-ui": "code.weekend-how" }, [
+        el("span", { class: "k-cx-branch-h" }, [el("b", { text: "How a weekend works" })]),
+        el("ul", { class: "k-cx-wk-prompts" }, [
+          el("li", { text: "Each step is a task that builds on the one before." }),
+          el("li", { text: "Steps pay nothing alone: the reward pays once, when the last step passes." }),
+          el("li", { text: "A project opens when its unit is covered; you can look at any step before." }),
+          el("li", { text: "Finish with a short reflection, kept on this device." })])
+      ])
+    ])));
     /* the Rider projects and capstones, the ones far ahead folded */
     var ps = C().projects();
     var near = ps.filter(function (p) { return !projectLater(p); }), far = ps.filter(projectLater);
@@ -440,10 +450,12 @@
       el("div", { class: "k-card-head" }, [el("h2", { class: "k-card-title", id: "k-cx-wk-rider-h", text: "In Rider" }),
         el("span", { class: "k-card-meta", text: plural(ps.length, "project") + " · proven by the validator's report" })])
     ]);
-    var grid = el("div", { class: "k-cx-wk-rows" }, near.map(riderRow));
-    rider.appendChild(grid);
-    if (!near.length) grid.appendChild(el("p", { class: "k-cx-note", text: "Nothing in Rider yet: the first project starts at Bridge B, after unit 6." }));
-    laterFold(far, riderRow).forEach(function (n) { if (n.tagName === "DIV") n.classList.add("k-cx-wk-rows"); rider.appendChild(n); });
+    var fold = laterFold(far, riderRow);
+    if (near.length) rider.appendChild(el("div", { class: "k-cx-wk-rows" }, near.map(riderRow)));
+    /* the note and the fold's button share one line */
+    rider.appendChild(el("div", { class: "k-cx-wk-riderfoot" }, [
+      near.length ? null : el("p", { class: "k-cx-note", text: "Nothing in Rider yet: the first project starts at Bridge B, after unit 6." }), fold[0] || null].filter(Boolean)));
+    if (fold[1]) { fold[1].classList.add("k-cx-wk-rows"); rider.appendChild(fold[1]); }
     wrap.appendChild(rider);
   }
 
