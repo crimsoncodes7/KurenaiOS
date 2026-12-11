@@ -106,15 +106,21 @@ export async function build() {
     const rows = {};
     Object.keys(K[reg] || {}).forEach((id) => {
       const o = K[reg][id], light = {}, heavy = [];
+      /* the practice banks (Daily 20, katas, weekend steps) load with their
+         bundle and are never read before it, so they take no boot bytes */
+      if (reg === "TASKS" && o.bank) return;
       Object.keys(o).forEach((k) => {
+        if (k === "id" && o.id === id) return;           /* the key is the id (lazy.js puts it back) */
+        if (k === "requires" && Array.isArray(o[k]) && !o[k].length) return;   /* every reader has || [] */
         const keep = KEEP[reg] ? KEEP[reg].includes(k) : size(o[k]) <= LIGHT_MAX || (BIG_OK[reg] && BIG_OK[reg][k]);
         if (keep && typeof o[k] !== "function") light[k] = o[k]; else heavy.push(k);
       });
-      const row = { l: light };
-      if (heavy.length) row.h = heavy.join(",");
+      /* a row is [light, heavy, heavy's own bundles] (lazy.js); a card's heavy
+         part is its generator, the default */
+      const h = heavy.length && !(reg === "CARDS" && heavy.join(",") === "vary") ? heavy.join(",") : "";
       /* a project's scaffold files are their own bundle */
-      if (reg === "PROJECTS" && heavy.includes("files")) row.hb = { files: "code-projects" };
-      rows[id] = row;
+      const hb = reg === "PROJECTS" && heavy.includes("files") ? { files: "code-projects" } : null;
+      rows[id] = hb ? [light, h, hb] : h ? [light, h] : [light];
     });
     ix.code[reg] = rows;
   });

@@ -226,8 +226,8 @@
         var rows = code[reg] || {};
         K[reg] = K[reg] || {};
         Object.keys(rows).forEach(function (id) {
-          var r = rows[id];
-          K[reg][id] = stub(Object.assign({}, K[reg][id] || {}, r.l || {}), heavyMap(r.h, "content-code", r.hb), "KOS_CODE." + reg + "." + id);
+          var r = rows[id];   /* [light, heavy, heavy's bundles] */
+          K[reg][id] = stub(Object.assign({ id: id }, K[reg][id] || {}, r[0]), heavyMap(r[1] || (reg === "CARDS" ? "vary" : ""), "content-code", r[2]), "KOS_CODE." + reg + "." + id);
         });
       });
       if (code.DATASETS && code.DATASETS.length) {
