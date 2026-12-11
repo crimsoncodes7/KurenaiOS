@@ -27,6 +27,9 @@
                 (Input runs in the app: in the total and the Today bar, its
                 Start opens Focus when nothing else is left); About to Study
                 suggests "Start watching in Japanese" for a Watching session
+     G · MI-23  the Daily 15's review set is capped at 15 for the SET: with
+                21 cards due, rating 5 and remounting the run (a reload, a
+                redraw) leaves 10, never 15 more
      Z · budget  boot JS at or below 5,370,002 B (smoke205), the lazy index
                  current, run_smoke finds this suite
 
@@ -312,6 +315,35 @@ step("F · JM-48: immersion logged through Focus reaches the badge, the plan and
   rp.preflight({ subject: "ja", refs: [], cfg: { subject: "ja" }, onStart: () => {} }); await settleN(3);
   assert(/Open the notes for Japanese/.test(q("[data-ui~='preflight.action']").placeholder), "a study session still opens the notes");
   K.ui.closeDialogs(); await settleN(3);
+  eq(app.errors, [], "errors");
+});
+
+/* ---------------- G · MI-23 ---------------- */
+async function rateMind(wrapSel, n) {
+  const wrap = () => q("[data-ui~='" + wrapSel + "']");
+  const think = qa("button", wrap()).find((b) => b.textContent.trim() === "Think");
+  if (think) { think.click(); await settleN(2); }
+  for (let i = 0; i < n; i++) {
+    q("[data-ui~='fc.card']", wrap()).click(); await settleN(2);
+    qa("[data-ui~='fc.r']", wrap())[2].click(); await settleN(2);
+  }
+}
+step("G · MI-23: a Daily 15 set stays 15 cards across a reload or redraw", async () => {
+  K.store.state.mind = K.mind.normalise({});
+  if (K.store.state.ui && K.store.state.ui.mind) delete K.store.state.ui.mind.daily;
+  K.mind.concepts().slice(0, 12).forEach((c) => K.mind.introduce(c.id, "2026-11-20"));
+  K.store.save();
+  assert(K.mind.due("2026-11-27", true).length > 15, "more than 15 cards due");
+  K.show("mind", { page: "daily" }); await settleN(3);
+  q("[data-ui~='mind.daily-go']").click(); await settleN(3);
+  const pips = () => qa("[data-ui~='mind.daily-card'] [data-ui~='fc.pip']").length;
+  eq(pips(), 15, "the set starts at 15");
+  await rateMind("mind.daily-card", 5);
+  eq(K.mind.ui().daily.results.length, 5, "five rated");
+  K.show("mind", { page: "daily" }); await settleN(3);
+  eq(pips(), 10, "after a remount, what is left of the 15");
+  assert(/10 left of 10/.test(text(q("[data-ui~='mind.daily-card']"))), "the count agrees");
+  K.show("home"); await settleN(3);
   eq(app.errors, [], "errors");
 });
 
