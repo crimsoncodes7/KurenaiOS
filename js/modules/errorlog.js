@@ -126,6 +126,13 @@
   var E = function () { return KOS.errorLog; };
   var BAR_TONES = ["var(--crimson)", "var(--amber)", "var(--maths)", "var(--teal)", "var(--it)"];
   var PAGE_SIZE = 20;
+  /* the hub's filter as a route arg (subject and topic reach the address;
+     the search rides only to the drill) */
+  function hubArg(f, withQ) {
+    var a = {};
+    ["subject", "topicRef", "mistakeType", "source"].concat(withQ ? ["q"] : []).forEach(function (k) { if (f[k]) a[k] = f[k]; });
+    return Object.keys(a).length ? a : undefined;
+  }
   /* ST-46: a title, context or rule carries the question's own markup
      (`code`, **bold**, $maths$): drawn as the quiz draws it, escaped */
   function rt(tag, cls, s) {
@@ -336,9 +343,9 @@
      QUICK ERROR DRILL (#/errorlog/drill)
      ============================================================ */
   function renderDrill(main, arg) {
+    /* ST-48: the drill takes the hub's whole filter (its open entries) */
     var filter = { status: "open" };
-    if (arg && arg.subject) filter.subject = arg.subject;
-    if (arg && arg.topicRef) filter.topicRef = arg.topicRef;
+    ["subject", "topicRef", "mistakeType", "source", "q"].forEach(function (k) { if (arg && arg[k]) filter[k] = arg[k]; });
     /* SY-31: the drill's queue, place and tallies are this visit's
        (KOS.view.memo): Refresh, the safe moment and Undo keep them */
     var d = KOS.view.memo("errorlog.drill", function () { return { queue: E().all(filter), idx: 0, revealed: false, resolvedN: 0, revisitedN: 0 }; });
@@ -351,7 +358,7 @@
       actions: [
         el("button", { type: "button", class: "k-btn k-btn--sm", "data-ui": "errorlog.drill-back",
           text: "← Back to Error Log",
-          onclick: function () { KOS.show("errorlog", arg && arg.subject ? { subject: arg.subject, topicRef: arg.topicRef } : undefined); } })
+          onclick: function () { KOS.show("errorlog", hubArg(filter, true)); } })
       ]
     }));
 
@@ -496,11 +503,12 @@
       status: "open",
       subject: (arg && arg.subject) || "",
       topicRef: (arg && arg.topicRef) || "",
-      mistakeType: "",
-      source: "",
-      q: "",
+      mistakeType: (arg && arg.mistakeType) || "",
+      source: (arg && arg.source) || "",
+      q: (arg && arg.q) || "",
       limit: PAGE_SIZE
     };
+    var drillBtn = null, routed = JSON.stringify(hubArg(state) || null);
 
     var headMount = el("div");
     var body = el("div", { class: "k-el-page" });
@@ -529,14 +537,12 @@
       var headActions = [autoTog];
       if (!isEmpty) {
         if (openItems.length) {
-          headActions.push(el("button", {
+          /* ST-48: its count is the list's open entries, repainted with it */
+          headActions.push(drillBtn = el("button", {
             type: "button", class: "k-btn k-btn--primary k-el-hbtn", "data-intent": "primary", "data-ui": "errorlog.start-drill",
-            text: "▶ Quick Error Drill (" + openItems.length + ")",
-            onclick: function () {
-              KOS.show("errorlog", { mode: "drill", subject: state.subject || undefined, topicRef: state.topicRef || undefined });
-            }
+            onclick: function () { KOS.show("errorlog", Object.assign({ mode: "drill" }, hubArg(state, true))); }
           }));
-        }
+        } else drillBtn = null;
         headActions.push(el("button", {
           type: "button", class: (openItems.length ? "k-btn" : "k-btn k-btn--primary") + " k-el-hbtn",
           "data-intent": openItems.length ? null : "primary",
@@ -698,6 +704,12 @@
             onclick: function () { state.topicRef = ""; paintList(); }
           }));
         }
+
+        var drillN = state.status === "resolved" ? 0 : E().all(Object.assign({ status: "open" }, hubArg(state, true))).length;
+        if (drillBtn) { drillBtn.textContent = "▶ Quick Error Drill (" + drillN + ")"; drillBtn.hidden = !drillN; }
+        /* the address carries the filter, so a reload or redraw keeps it */
+        var now = JSON.stringify(hubArg(state) || null);
+        if (now !== routed && KOS.router && KOS.router.replaceArg) { routed = now; KOS.router.replaceArg("errorlog", hubArg(state)); }
 
         listMount.innerHTML = "";
         var filtered = E().all({

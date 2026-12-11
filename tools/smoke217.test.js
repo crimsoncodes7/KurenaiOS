@@ -12,6 +12,10 @@
      C · ST-46   a captured title is the question's asking text (the data or
                  code it opens with left out) and the hub and the Drill draw
                  its `code`, **bold** and $maths$ as the quiz does
+     D · ST-48   the Quick Error Drill counts and drills exactly the open
+                 entries the hub lists under every filter (type, source,
+                 search, subject, topic), and clearing the topic chip takes
+                 the topic out of the address
    STEPS-END
 
    Run: node tools/smoke217.test.js */
@@ -154,6 +158,50 @@ step("C · ST-46: Error Log titles are the asking text, drawn with their markup"
   dr.click(); await app.settle();
   const dq = q("[data-ui~='errorlog.drill'] h2");
   assert(dq && dq.querySelector("code") && !/`/.test(dq.textContent), "the Drill draws it too");
+  K.show("home"); await app.settle();
+  E.items = [];
+  eq(app.errors, [], "errors");
+});
+
+/* ---------------- D · ST-48 ---------------- */
+step("D · ST-48: the drill's count and queue are the list's open entries", async () => {
+  const E = EL(); E.items = [];
+  const L = K.errorLog;
+  const mk = (o) => L.add(Object.assign({ subject: "compsci", space: "study", topicRef: "4.2.1.2", source: "quiz", title: "t" + Math.random() }, o));
+  mk({ mistakeTypes: ["careless"] }); mk({ mistakeTypes: ["careless"], source: "manual" }); mk({}); mk({});
+  mk({ subject: "maths", topicRef: "S4.1" }); mk({ subject: "maths", topicRef: "S4.1" });
+  const r = mk({ mistakeTypes: ["careless"] }); r.status = "resolved";
+  const btn = () => q("[data-ui~='errorlog.start-drill']");
+  const cards = () => qa("[data-ui~='errorlog.card']").length;
+  const kicker = () => q(".k-el-drill-k").textContent;
+  /* a type filter: two careless entries open */
+  K.show("errorlog"); await app.settle(); await app.settle();
+  eq(btn().textContent, "▶ Quick Error Drill (6)", "unfiltered: every open entry");
+  const typeF = q("[data-ui~='errorlog.filter-type']");
+  typeF.value = "careless"; typeF.dispatchEvent(new W.Event("change")); await app.settle();
+  eq(cards(), 2, "two cards listed");
+  eq(btn().textContent, "▶ Quick Error Drill (2)", "the count follows the filter");
+  btn().click(); await app.settle();
+  eq(kicker(), "DRILL · 1 OF 2", "the drill takes the same two");
+  q("[data-ui~='errorlog.drill-back']").click(); await app.settle();
+  eq(q("[data-ui~='errorlog.filter-type']").value, "careless", "Back keeps the filter");
+  /* a source filter on top */
+  const srcF = q("[data-ui~='errorlog.filter-source']");
+  srcF.value = "manual"; srcF.dispatchEvent(new W.Event("change")); await app.settle();
+  eq([cards(), btn().textContent], [1, "▶ Quick Error Drill (1)"], "type and source");
+  /* a topic deep link, then its chip cleared */
+  K.show("errorlog", { subject: "compsci", topicRef: "4.2.1.2" }); await app.settle(); await app.settle();
+  eq([cards(), btn().textContent], [4, "▶ Quick Error Drill (4)"], "the topic's four");
+  const s = q("[data-ui~='errorlog.search']");
+  s.value = E.items[2].title; s.dispatchEvent(new W.Event("input")); await app.settle();
+  eq([cards(), btn().textContent], [1, "▶ Quick Error Drill (1)"], "a search narrows the count");
+  btn().click(); await app.settle();
+  eq(kicker(), "DRILL · 1 OF 1", "and the drill");
+  K.show("errorlog", { subject: "compsci", topicRef: "4.2.1.2" }); await app.settle(); await app.settle();
+  assert(/4\.2\.1\.2/.test(W.location.hash), "the topic is in the address: " + W.location.hash);
+  q("[data-ui~='errorlog.clear-topic']").click(); await app.settle();
+  assert(!/4\.2\.1\.2/.test(W.location.hash), "clearing the chip clears the address: " + W.location.hash);
+  eq(btn().textContent, "▶ Quick Error Drill (4)", "every open CS entry");
   K.show("home"); await app.settle();
   E.items = [];
   eq(app.errors, [], "errors");
