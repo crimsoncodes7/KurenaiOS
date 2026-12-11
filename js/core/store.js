@@ -1547,9 +1547,10 @@
         /* a part the backup itself could not read when it was made (DI-09) */
         var gone = Array.isArray(backup && backup.missing) ? backup.missing : [];
 
-        var before = tally(KOS.store.state);
-        /* Restore localStorage state */
+        var before = tally(KOS.store.state), U = KOS.store.state.ui, bk = U && U.lastBackupAt;
         KOS.store.replaceState(incoming);
+        /* AA-90: when THIS device last exported is its own, never the file's */
+        if ((U = KOS.store.state.ui)) { U.lastBackupAt = bk; KOS.store.save(); }
 
         var version = backup.kos_backup_version || 1;
         var report = { restoredSections: ["study & governor data"], missingSections: gone.map(function (m) {

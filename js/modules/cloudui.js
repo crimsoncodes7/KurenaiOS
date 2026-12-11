@@ -180,6 +180,12 @@
     function render() {
       body.innerHTML = "";
       sideHost = null;
+      var dm = KOS.dataMode.mode;
+      if (dm) {   /* AA-32: off on purpose (cloud.js) */
+        setChip("Off here", "muted");
+        body.appendChild(el("p", { class: "k-cloud-p", text: "Cloud sync is off in the " + (dm == "sample" ? "Sample" : "Empty") + " account; your own syncs as before (the header's “back to mine”)." }));
+        return;
+      }
       if (!KOS.cloud || !KOS.cloud.configured()) {
         setChip("Not set up", "muted");
         body.appendChild(el("p", { class: "k-cloud-p", text:

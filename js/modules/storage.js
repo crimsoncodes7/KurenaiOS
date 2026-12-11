@@ -184,7 +184,11 @@
         filetext: "Text index (search inside files)", backups: "Checkpoints", statemirror: "The state's mirror copy" };
       var rows = (KOS.stores ? KOS.stores.list() : []).map(function (r) {
         var cell = el("span", { class: "k-mono", text: "…" });
-        var line = el("div", { class: "k-st-row", "data-ui": "storage.store", "data-store": r.id }, [el("span", { class: "k-st-row-t", text: SHORT[r.id] || r.label || r.id }), cell]);
+        var t = el("span", { class: "k-st-row-t", text: SHORT[r.id] || r.label || r.id });
+        /* AA-39: the checkpoints are downloaded and restored on Backup & Restore */
+        if (r.id === "backups") t.append(" ", el("button", { type: "button", class: "k-btn k-btn--quiet k-btn--sm", "data-ui": "storage.checkpoints-open",
+          text: "Download or restore ›", onclick: function () { KOS.show("data", { at: "checkpoints" }); } }));
+        var line = el("div", { class: "k-st-row", "data-ui": "storage.store", "data-store": r.id }, [t, cell]);
         KOS.stores.size(r.id, function (err, b) { cell.textContent = err ? "—" : size(b); line.setAttribute("data-bytes", String(b || 0)); sortRows(); });
         return line;
       });

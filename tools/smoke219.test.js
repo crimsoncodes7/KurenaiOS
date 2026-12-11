@@ -12,6 +12,15 @@
      C · AP-24   Settings › Storage's 'First page' runs from navigation to the
                  first page DRAWN: on a route that waits for its bundles the
                  mark comes once the stand-in is replaced, not at kos-interactive
+     D · AA-32   in a review account (Empty, Sample) Backup & Restore's cloud
+                 card and fact say sync is off here, never the developer's
+                 env set-up note or 'not set up'
+         AA-33   'This account on this device' sums this namespace's state
+                 and databases (KOS.stores.size), never the origin's estimate
+     E · AA-39   Reset everything names the checkpoints card on Backup &
+                 Restore, and Storage's Checkpoints row opens it
+         AA-90   a restore keeps this device's own 'last backup', never the
+                 one the file carries
      Z · budget  boot JS at or below 5,370,002 B (smoke205), the lazy index
                  current, run_smoke finds this
 
@@ -120,6 +129,71 @@ step("C · AP-24: 'First page' is timed from navigation to the page drawn, after
   /* Storage prints the first page, not script time */
   const src = fs.readFileSync(path.join(ROOT, "js/modules/storage.js"), "utf8");
   assert(/"First page, this start" \}\), el\("span", \{ class: "k-mono", text: secs\(tm\.first\)/.test(src), "Storage's row reads tm.first");
+});
+
+/* ---------------- D · AA-32, AA-33 ---------------- */
+step("D · AA-32/AA-33: a review account's cloud card says off here; the size is this account's own", async () => {
+  await fresh();
+  const realSt = W.navigator.storage;
+  Object.defineProperty(W.navigator, "storage", { configurable: true, value: { estimate: () => Promise.resolve({ usage: 77.4e6, quota: 1e9 }) } });
+  try {
+    K.dataMode.mode = "empty";
+    K.show("data"); for (let i = 0; i < 8; i++) await app.settle();
+    const card = q("[data-ui~='archive.cloud-card']");
+    assert(card, "the cloud card draws");
+    assert(/off in the Empty account/.test(card.textContent), "the card says sync is off here: " + card.textContent);
+    assert(!/env\.example|env\.local|Not set up/.test(card.textContent), "no developer set-up note: " + card.textContent);
+    const keep = q("[data-ui~='archive.keep']").textContent;
+    assert(/Cloud syncoff in this account/.test(keep), "the fact says off here: " + keep);
+    assert(!/not set up/.test(keep), "never 'not set up'");
+    /* AA-33: the account's own bytes */
+    let tot = JSON.stringify(K.store.state).length;
+    for (const r of K.stores.list()) tot += await cbp((c) => K.stores.size(r.id, c));
+    for (let i = 0; i < 8; i++) await app.settle();
+    const facts = qa("[data-ui~='archive.keep'] .k-bk-facts > div, [data-ui~='archive.keep'] div").map((d) => d.textContent);
+    const line = facts.find((t) => /^This account on this device/.test(t));
+    assert(line, "the fact is labelled for this account: " + facts.join(" | "));
+    assert(!/77/.test(line), "never the origin's estimate: " + line);
+    const want = K.ui.bytes(tot), got = line.replace("This account on this device", "");
+    assert(got === want || Math.abs(parseFloat(got) - parseFloat(want)) <= 0.2, "the state and databases summed: " + got + " vs " + want);
+  } finally {
+    K.dataMode.mode = "";
+    if (realSt) Object.defineProperty(W.navigator, "storage", { configurable: true, value: realSt }); else delete W.navigator.storage;
+  }
+  K.show("data"); for (let i = 0; i < 6; i++) await app.settle();
+  assert(!/off in the Empty account/.test(q("[data-ui~='archive.cloud-card']").textContent), "on 'mine' the card is the usual one");
+  K.show("home"); await app.settle();
+  eq(app.errors, [], "errors");
+});
+
+/* ---------------- E · AA-39, AA-90 ---------------- */
+step("E · AA-39/AA-90: the checkpoints are named where they are; a restore keeps this device's last backup", async () => {
+  const src = fs.readFileSync(path.join(ROOT, "js/modules/dataview.js"), "utf8");
+  assert(!/Archive › Storage/.test(src), "Backup & Restore no longer sends the reader to Storage for the checkpoints");
+  assert((src.match(/Checkpoints on this device/g) || []).length >= 3, "the reset dialog and its failure name the checkpoints card");
+  K.show("storage"); for (let i = 0; i < 10 && !q("[data-ui~='storage.checkpoints-open']"); i++) await app.settle();
+  const open = q("[data-ui~='storage.checkpoints-open']");
+  assert(open, "Storage's Checkpoints row has its way there");
+  open.click(); for (let i = 0; i < 6; i++) await app.settle();
+  assert(/#\/data/.test(W.location.hash) && q("[data-ui~='archive.checkpoints']"), "it opens Backup & Restore at the checkpoints: " + W.location.hash);
+  /* AA-90: the file carries an older stamp; this device's own stays */
+  const mine = Date.parse("2026-12-04T09:00:00Z"), theirs = Date.parse("2026-10-25T08:16:00Z");
+  K.store.state.ui.lastBackupAt = mine; K.store.save();
+  const snap = await cbp((c) => K.store.snapshotFull(c));
+  snap.state.ui.lastBackupAt = theirs; snap.exportedAt = "2026-11-26T20:51:00Z";
+  const pr = cbp((c) => K.store.importFull(new W.Blob([JSON.stringify(snap)], { type: "application/json" }), c));
+  for (let i = 0; i < 6; i++) await app.settle();
+  await pr;
+  eq(K.store.state.ui.lastBackupAt, mine, "this device's own last backup is kept");
+  K.store.state.ui.lastBackupAt = undefined; K.store.save();
+  const snap2 = await cbp((c) => K.store.snapshotFull(c));
+  snap2.state.ui.lastBackupAt = theirs;
+  const pr2 = cbp((c) => K.store.importFull(new W.Blob([JSON.stringify(snap2)], { type: "application/json" }), c));
+  for (let i = 0; i < 6; i++) await app.settle();
+  await pr2;
+  assert(!K.store.state.ui.lastBackupAt, "a device that never exported is not told it did");
+  K.show("home"); await app.settle();
+  eq(app.errors, [], "errors");
 });
 
 /* ---------------- Z · the boot budget ---------------- */
