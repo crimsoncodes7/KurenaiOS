@@ -150,8 +150,11 @@
           pct: st.coreTasks ? Math.round(100 * st.coreTasksPassed / st.coreTasks) : null, c: "var(--green)",
           sub: st.tasksTried ? st.tasksPassed + " of " + st.tasksTried + " tried passed" : null }),
         (function () {
-          var ks = C().katas();
-          return statTile({ k: "Katas", v: String(ks.length), empty: !ks.length, sub: ks.length ? "five quick questions, against the clock" : "Five quick questions from lessons you've covered." });
+          /* quick drills run, and katas from the bank passed (11 Dec 2026) */
+          var ks = C().katas(), T = C().state().tasks || {};
+          var bank = Object.keys(T).filter(function (id) { return /^k-(u\d+|b)-/.test(id) && T[id] && T[id].passAt; }).length;
+          return statTile({ k: "Katas", v: String(bank + ks.length), empty: !(bank + ks.length),
+            sub: bank + ks.length ? plural(bank, "kata") + " passed · " + plural(ks.length, "quick drill") : "A kata a day from the bank, and quick drills from lessons you've covered." });
         })(),
         statTile({ k: "Streak", v: run + (run === 1 ? " day" : " days"), empty: !run })
       ])
@@ -622,15 +625,19 @@
     var checking = false, held = function () { return checking; };   // CO-42: the check holds both buttons
     var runBind = KOS.codeUI.bindRun(runBtn, { lesson: t.lesson, label: "▶ Run", busy: held });
     var checkBind = KOS.codeUI.bindRun(checkBtn, { lesson: t.lesson, label: checkLabel, limit: false, busy: held });
+    var isKata = t.bank === "kata" || arg.from === "kata";
     var crumb = el("nav", { class: "k-cx-crumb", "aria-label": "Breadcrumb" }, [
       el("button", { type: "button", class: "k-link", text: "Code", onclick: function () { KOS.show("subject", SID); } }), " › ",
       arg.from === "daily" ? "Daily 20 › " + dayLabel(KOS.srs.todayISO())
+        /* a kata (the katas bank) goes back to the Katas page */
+        : isKata ? el("button", { type: "button", class: "k-link", "data-ui": "code.back-katas", text: "Katas", onclick: function () { KOS.show("code", { page: "kata" }); } })
         : el("button", { type: "button", class: "k-link", text: t.lesson + " " + (L ? L.title : ""), onclick: function () { KOS.show("ref", { subject: SID, ref: t.lesson }); } })
     ]);
     var showTask = el("button", { type: "button", class: "k-btn k-cx-showtask", "data-ui": "code.task-show", text: "Show task ⇤", onclick: function () { setCollapsed(false); } });
     page.appendChild(el("header", { class: "k-cx-taskhead" }, [
       el("div", { class: "k-cx-taskhead-txt" }, [crumb, el("h1", { class: "k-cx-task-title" }, [t.title, " ", el("span", { class: "k-cx-tier", text: TIER[t.tier] || "Core" })]),
-        phone ? el("span", { class: "k-cx-phonebadge", "data-ui": "code.phone-task", text: "Phone task · reduced reward" }) : null].filter(Boolean)),
+        phone ? el("span", { class: "k-cx-phonebadge", "data-ui": "code.phone-task", text: "Phone task · reduced reward" }) : null,
+        isKata ? el("span", { class: "k-cx-phonebadge", "data-ui": "code.kata-note", text: "Kata · a first pass proves its skills and pays nothing" }) : null].filter(Boolean)),
       el("div", { class: "k-cx-taskhead-act" }, [timer, runBtn, checkBtn, showTask])
     ]));
 
@@ -822,7 +829,10 @@
       var line = KOS.codeUI.reward(outcome, names && outcome.pay ? "Proven: " + names.join(" · ") : null);
       rewardSlot.appendChild(line);
       if (outcome.why === "answer opened") rewardSlot.appendChild(el("p", { class: "k-cx-note", text: "The skills still move on the map, as “studied, not proven”. Tomorrow's retrieval asks for it again." }));
-      if (t.lesson) {
+      if (isKata) {
+        rewardSlot.appendChild(el("div", { class: "k-cx-capacts" }, [el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", "data-ui": "code.back-katas-end",
+          text: "Back to Katas", onclick: function () { KOS.show("code", { page: "kata" }); } })]));
+      } else if (t.lesson) {
         var ts = C().tasksOf(t.lesson), idx = ts.findIndex(function (x) { return x.id === t.id; });
         var ordered = idx >= 0 ? ts.slice(idx + 1).concat(ts.slice(0, idx)) : ts;
         var next = ordered.find(function (x) { return x.id !== t.id && !C().taskState(x.id).passAt; });
@@ -1575,44 +1585,121 @@
      Each question is the lesson's own practice card; a run proves what its
      questions prove and pays nothing.
      ====================================================================== */
+  /* the katas bank (11 December 2026): katas of their own, apart from a
+     lesson's tasks. A kata is OPEN once every skill it proves or leans on
+     comes from a covered lesson (KOS.code.studied); today's is one open kata
+     not yet passed, chosen from the date, so it holds all day */
+  var KATA_UNITS = ["U1", "U2", "U3", "U4", "U5", "U6", "B"];
+  function kataBank() {
+    var known = function (id) { var c = C().concept(id); return !!(c && C().studied(c.lesson)); };
+    return C().bankTasks("kata").map(function (t) {
+      return { t: t, open: (t.concepts || []).concat(t.requires || []).every(known), passed: !!C().taskState(t.id).passAt };
+    });
+  }
+  function kataToday(rows, day) {
+    var cand = rows.filter(function (r) { return r.open && !r.passed; });
+    return cand.length ? cand[Math.abs(C().hash("kata-bank:" + day)) % cand.length].t : null;
+  }
+  function kataUnitName(u) { return u === "B" ? "Bridge B" : "Unit " + u.slice(1); }
+
   function pageKata(main) {
-    var head = KOS.ui.pageHeader({ kicker: "Code · Katas", title: "Katas", sub: "Five quick questions from lessons you've covered, against the clock" });
+    var head = KOS.ui.pageHeader({ kicker: "Code · Katas", title: "Katas", sub: "A kata a day from the bank, and a five-question quick drill" });
     main.appendChild(head);
     var body = el("div", { class: "k-cx-kata" });
     main.appendChild(body);
     var past = C().katas();
-    function intro() {
-      stopTimers();
-      body.innerHTML = "";
-      var draw = C().kataDraw();
+    function kataMeta(t) { return (t.kind === "refactor" ? "Refactor" : "Algorithm") + " · " + (TIER[t.tier] || "Core") + " · " + (t.minutes || 25) + " min"; }
+    function openKata(t) { KOS.show("code", { page: "task", id: t.id, from: "kata" }); }
+    function todayCard(rows) {
+      var t = kataToday(rows, KOS.srs.todayISO());
+      var card = el("section", { class: "k-card k-cx-kata-start", "data-ui": "code.kata-today", "aria-label": "Today's kata" }, [el("span", { class: "k-kicker", text: "Today's kata" })]);
+      if (t) {
+        card.setAttribute("data-id", t.id);
+        card.appendChild(el("h2", { class: "k-cx-kata-t", text: t.title }));
+        card.appendChild(el("p", { class: "k-cx-note", text: kataUnitName(t.unit) + " · " + kataMeta(t) }));
+        card.appendChild(conceptChips(t.concepts));
+        card.appendChild(el("div", { class: "k-cx-kata-go" }, [
+          el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", "data-ui": "code.kata-open", text: "Open the kata →", onclick: function () { openKata(t); } }),
+          el("span", { class: "k-muted", text: "No reward · a first pass proves its skills." })
+        ]));
+      } else {
+        var open = rows.filter(function (r) { return r.open; }).length;
+        card.appendChild(el("h2", { class: "k-cx-kata-t", text: open ? "Every open kata passed" : "No kata open yet" }));
+        card.appendChild(el("p", { class: "k-cx-note", text: open ? "More open as you cover lessons. Any kata below can be run again." : "A kata opens once every skill it uses comes from a lesson you've covered: every page read and every listing run." }));
+      }
+      return card;
+    }
+    function drillCard(draw) {
+      var card = el("section", { class: "k-card k-cx-kata-start", "data-ui": "code.kata-drill", "aria-label": "Quick drill" }, [el("span", { class: "k-kicker", text: "Quick drill" })]);
       if (!draw.length) {
-        var next = C().planDay(), L = next && next.lesson;
-        body.appendChild(KOS.ui.emptyState({ mark: "型", title: "Nothing to drill yet",
-          body: "Katas draw from lessons you've covered: every page read and every listing run." + (L ? " Finish " + L.ref + " " + L.title + " first." : ""),
-          action: L ? el("button", { type: "button", class: "k-btn", text: "Open " + L.ref, onclick: function () { KOS.show("ref", { subject: SID, ref: L.ref }); } }) : null }));
-        return;
+        card.appendChild(el("h2", { class: "k-cx-kata-t", text: "Nothing to drill yet" }));
+        card.appendChild(el("p", { class: "k-cx-note", text: "The drill draws from lessons you've covered." }));
+        return card;
       }
       var kinds = {}, refs = {};
       draw.forEach(function (x) { kinds[x.kind] = (kinds[x.kind] || 0) + 1; refs[x.ref] = 1; });
-      var start = el("section", { class: "k-card k-cx-kata-start", "aria-label": "This kata" }, [
-        el("span", { class: "k-kicker", text: "Today's kata" }),
-        el("h2", { class: "k-cx-kata-t", text: draw.length + " questions · about " + (draw.length * 2) + " min" }),
-        el("p", { class: "k-cx-note", text: Object.keys(kinds).map(function (k) { return kinds[k] + " " + KOS.codeTopic.KIND_LABEL[k].toLowerCase(); }).join(" · ") +
-          " · from " + Object.keys(refs).sort().join(", ") }),
-        el("div", { class: "k-cx-kata-go" }, [
-          el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", "data-ui": "code.kata-start", text: "▶ Start", onclick: function () { run(draw); } }),
-          el("span", { class: "k-muted", text: "No reward · practice. Right answers still prove their skills." })
-        ])
+      card.appendChild(el("h2", { class: "k-cx-kata-t", text: draw.length + " questions · about " + (draw.length * 2) + " min" }));
+      card.appendChild(el("p", { class: "k-cx-note", text: Object.keys(kinds).map(function (k) { return kinds[k] + " " + KOS.codeTopic.KIND_LABEL[k].toLowerCase(); }).join(" · ") +
+        " · from " + Object.keys(refs).sort().join(", ") }));
+      card.appendChild(el("div", { class: "k-cx-kata-go" }, [
+        el("button", { type: "button", class: "k-btn", "data-ui": "code.kata-start", text: "▶ Start the drill", onclick: function () { run(draw); } }),
+        el("span", { class: "k-muted", text: "Against the clock · no reward" })
+      ]));
+      return card;
+    }
+    function bankCard(rows) {
+      var passed = rows.filter(function (r) { return r.passed; }).length;
+      var card = el("section", { class: "k-card k-cx-kata-bank", "data-ui": "code.kata-bank", "aria-label": "The katas bank" }, [
+        el("div", { class: "k-card-head" }, [el("span", { class: "k-card-title", text: "The bank" }), el("span", { class: "k-card-meta", text: passed + " of " + rows.length + " passed" })])
       ]);
-      var hist = el("section", { class: "k-card k-cx-kata-hist", "aria-label": "Past katas" }, [
-        el("div", { class: "k-card-head" }, [el("span", { class: "k-card-title", text: "Past katas" }), past.length ? el("span", { class: "k-card-meta", text: String(past.length) }) : null].filter(Boolean)),
-        past.length ? el("ul", { class: "k-insp-list" }, past.slice(0, 8).map(function (k) {
+      var grid = el("div", { class: "k-cx-kata-units" }), shutRow = el("div", { class: "k-cx-kata-shut" });
+      KATA_UNITS.forEach(function (u) {
+        var mine = rows.filter(function (r) { return r.t.unit === u; });
+        if (!mine.length) return;
+        var open = mine.filter(function (r) { return r.open; }), shut = mine.length - open.length;
+        var col = el("div", { class: "k-cx-kata-unit", "data-ui": "code.kata-unit", "data-unit": u, "data-state": open.length ? "open" : "locked" }, [
+          el("h3", { class: "k-cx-kata-uh" }, [kataUnitName(u), " ", el("span", { class: "k-muted", text: open.filter(function (r) { return r.passed; }).length + " / " + mine.length })])
+        ]);
+        open.forEach(function (r) {
+          col.appendChild(el("button", { type: "button", class: "k-day-row k-cx-kata-row", "data-ui": "code.kata-item", "data-id": r.t.id, "data-state": r.passed ? "passed done" : "open",
+            onclick: function () { openKata(r.t); } }, [
+            el("span", { class: "k-cx-kata-mark", "aria-hidden": "true", text: r.passed ? "✓" : "○" }),
+            el("span", { class: "k-cx-kata-rt" }, [el("span", { class: "k-day-title", text: r.t.title }), el("span", { class: "k-muted", text: kataMeta(r.t) })]),
+            el("span", { class: "sr-only", text: r.passed ? "passed" : "not passed" })
+          ]));
+        });
+        if (shut) col.appendChild(el("p", { class: "k-cx-note", "data-ui": "code.kata-locked", "data-count": String(shut),
+          text: "🔒 " + plural(shut, "kata") + (open.length ? " more" : "") + " · open" + (shut === 1 ? "s" : "") + " as you cover " + kataUnitName(u) }));
+        (open.length ? grid : shutRow).appendChild(col);
+      });
+      /* the units not yet open sit in one strip under the open ones */
+      if (grid.childNodes.length) card.appendChild(grid);
+      if (shutRow.childNodes.length) card.appendChild(shutRow);
+      return card;
+    }
+    function intro() {
+      stopTimers();
+      body.innerHTML = "";
+      var rows = kataBank(), draw = C().kataDraw();
+      /* nothing covered yet: say what to finish first, and show the bank locked */
+      if (!draw.length && !rows.some(function (r) { return r.open; })) {
+        var next = C().planDay(), L = next && next.lesson;
+        body.appendChild(KOS.ui.emptyState({ mark: "型", title: "Nothing to drill yet",
+          body: "Katas and drills come from lessons you've covered: every page read and every listing run." + (L ? " Finish " + L.ref + " " + L.title + " first." : ""),
+          action: L ? el("button", { type: "button", class: "k-btn", text: "Open " + L.ref, onclick: function () { KOS.show("ref", { subject: SID, ref: L.ref }); } }) : null }));
+        if (rows.length) body.appendChild(bankCard(rows));
+        return;
+      }
+      var hist = el("section", { class: "k-card k-cx-kata-hist", "aria-label": "Past drills" }, [
+        el("div", { class: "k-card-head" }, [el("span", { class: "k-card-title", text: "Past drills" }), past.length ? el("span", { class: "k-card-meta", text: String(past.length) }) : null].filter(Boolean)),
+        past.length ? el("ul", { class: "k-insp-list" }, past.slice(0, 6).map(function (k) {
           var d = new Date(k.at);
           return el("li", {}, [el("span", { text: DOW[d.getDay()] + " " + d.getDate() + " " + MON[d.getMonth()] }),
             el("strong", { class: "k-mono", text: k.right + " / " + k.total + " · " + mmss(k.secs) })]);
-        })) : el("p", { class: "k-cx-note", text: "Your runs appear here: how many right, and how long it took." })
+        })) : el("p", { class: "k-cx-note", text: "Your drills appear here: how many right, and how long it took." })
       ]);
-      body.appendChild(el("div", { class: "k-cx-kata-grid" }, [start, hist]));
+      body.appendChild(el("div", { class: "k-cx-kata-grid" }, [todayCard(rows), drillCard(draw), hist]));
+      if (rows.length) body.appendChild(bankCard(rows));
     }
     function run(draw) {
       body.innerHTML = "";
@@ -1648,17 +1735,17 @@
         past = C().katas();
         body.innerHTML = "";
         body.appendChild(el("section", { class: "k-card k-cx-kata-end", "data-ui": "code.kata-end", role: "status" }, [
-          el("span", { class: "k-kicker", text: "Kata done" }),
+          el("span", { class: "k-kicker", text: "Drill done" }),
           el("h2", { class: "k-cx-kata-t", text: right + " of " + draw.length + " right · " + mmss(secs) }),
           el("ul", { class: "k-insp-list" }, draw.map(function (x, j) {
             return el("li", {}, [el("span", { text: KOS.codeTopic.KIND_LABEL[x.kind] + " · " + x.ref }), el("strong", { text: results[j] ? "✓ right" : "skipped" })]);
           })),
           el("div", { class: "k-cx-kata-go" }, [
-            el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", text: "Another kata", onclick: intro }),
+            el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", text: "Back to Katas", onclick: intro }),
             el("button", { type: "button", class: "k-btn", text: "Back to Code", onclick: function () { KOS.show("subject", SID); } })
           ])
         ]));
-        announce("Kata done. " + right + " of " + draw.length + " right in " + mmss(secs) + ".");
+        announce("Drill done. " + right + " of " + draw.length + " right in " + mmss(secs) + ".");
       }
       show();
     }

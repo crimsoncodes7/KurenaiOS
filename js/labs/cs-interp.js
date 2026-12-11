@@ -1191,7 +1191,11 @@
     function scoreArgs(params, args) {
       let s = 0;
       for (let i = 0; i < Math.min(params.length, args.length); i++) {
-        const t = params[i].type.name, v = args[i];
+        /* a ref or out argument scores by the variable's own value, so
+           Swap(ref int, ref int) and Swap(ref double, ref double) are told apart */
+        const t = params[i].type.name;
+        let v = args[i];
+        if (v instanceof Ref) { try { v = v.get(); } catch (err) { v = undefined; } }
         if (t === "int" || t === "long") s += typeof v === "number" ? 2 : -5;
         else if (t === "double" || t === "decimal" || t === "float") s += v instanceof D ? 2 : typeof v === "number" ? 1 : -5;
         else if (t === "string") s += typeof v === "string" ? 2 : v === null ? 1 : -5;
@@ -1946,7 +1950,7 @@
           if (o instanceof CsSB) { const k = nv(i); if (k < 0 || k >= o.s.length) throw exc("ArgumentOutOfRangeException", "Index was out of range. Must be non-negative and less than the size of the collection. (Parameter 'index')", line); o.s = o.s.slice(0, k) + str(v) + o.s.slice(k + 1); return v; }
           if (o instanceof CsList && (target.i2 || o.dims)) { o.items[gridIndex(o, [i].concat((target.i2 || []).map((x) => evalE(x, ctx))), line)] = v; return v; }
           if (o instanceof CsList && o.seq) throw new CsError("CS0021", "Cannot apply indexing with [] to an IEnumerable<T>. Call .ToList() first, or use .ElementAt(i)", e.line, "compile");
-          if (o instanceof CsList) { const k = nv(i); if (k < 0 || k >= o.items.length || !Number.isInteger(k)) throw o.arr ? exc("IndexOutOfRangeException", "Index was outside the bounds of the array.", line) : exc("ArgumentOutOfRangeException", "Index was out of range. Must be non-negative and less than the size of the collection. (Parameter 'index')", line); if (o.tname === "System.Byte" && typeof v === "number") v = new B8(v); o.items[k] = v; return v; }
+          if (o instanceof CsList) { const k = nv(i); if (k < 0 || k >= o.items.length || !Number.isInteger(k)) throw o.arr ? exc("IndexOutOfRangeException", "Index was outside the bounds of the array.", line) : exc("ArgumentOutOfRangeException", "Index was out of range. Must be non-negative and less than the size of the collection. (Parameter 'index')", line); if (o.tname === "System.Byte" && typeof v === "number") v = new B8(v); if (o.elT && v instanceof CsTuple) v = coerce(v, o.elT, line); o.items[k] = v; return v; }
           if (o instanceof CsDict) { const k = dkey(o, i); const had = o.map.get(k); o.map.set(k, [had ? had[0] : i, v]); return v; }
           if (typeof o === "string") throw new CsError("CS0200", "Property or indexer 'string.this[int]' cannot be assigned to -- it is read only (strings are immutable)", line, "compile");
           if (o === null) throw exc("NullReferenceException", "Object reference not set to an instance of an object.", line);
@@ -2118,13 +2122,17 @@
       if (target.k === "mem") { const o = evalE(target.o, ctx); if (o instanceof CsObj) { const f = findField(o.cls, target.n); if (f) return f.f.type; const pr = findProp(o.cls, target.n); if (pr) return pr.p.type; } }
       return null;
     }
+    /* a decimal held as a double can sit a hair under a whole number
+       (145.67m * 100 is 14566.999…): .NET's decimal is exact, so a decimal
+       that close to a whole number IS that number before it is truncated */
+    function dtrunc(v) { if (v.m) { const r = Math.round(v.v); if (Math.abs(v.v - r) < 1e-9) return r; } return Math.trunc(v.v); }
     function cast(v, ty, line) {
       const n = ty.name;
       if (v === null) { if (["int", "double", "char", "bool", "long"].includes(n)) throw exc("NullReferenceException", "Object reference not set to an instance of an object.", line); return null; }
       if (ty.arr) { if (v instanceof CsList && v.arr) return v; throw exc("InvalidCastException", "Unable to cast object of type '" + typeName(v) + "' to type '" + n + "[]'.", line); }
       switch (n) {
-        case "byte": if (isNum(v)) { const x = v instanceof D ? Math.trunc(v.v) : nv(v); if (CHECKED && (x < 0 || x > 255)) throw exc("OverflowException", "Arithmetic operation resulted in an overflow.", line); return new B8(x); } break;
-        case "int": case "long": case "short": if (v instanceof B8) return v.v; if (v instanceof D) { if (!isFinite(v.v)) return -2147483648; return Math.trunc(v.v); } if (v instanceof Ch) return nv(v); if (v instanceof CsEnum) return v.value; if (typeof v === "number") return v; break;
+        case "byte": if (isNum(v)) { const x = v instanceof D ? dtrunc(v) : nv(v); if (CHECKED && (x < 0 || x > 255)) throw exc("OverflowException", "Arithmetic operation resulted in an overflow.", line); return new B8(x); } break;
+        case "int": case "long": case "short": if (v instanceof B8) return v.v; if (v instanceof D) { if (!isFinite(v.v)) return -2147483648; return dtrunc(v); } if (v instanceof Ch) return nv(v); if (v instanceof CsEnum) return v.value; if (typeof v === "number") return v; break;
         case "double": case "float": case "decimal": if (isNum(v)) return new D(nv(v)); break;
         case "char": if (isNum(v)) return new Ch(String.fromCharCode(nv(v))); break;
         case "string": if (typeof v === "string") return v; break;
@@ -2463,7 +2471,7 @@
               case "Abs": return decm(Math.abs(x[0]), s0);
               case "Max": case "Min": { const w = (n === "Max" ? x[0] >= x[1] : x[0] <= x[1]) ? a[0] : a[1]; return decm(nv(w), scaleOf(w)); }
               case "Floor": return decm(Math.floor(x[0]), 0); case "Ceiling": return decm(Math.ceil(x[0]), 0); case "Truncate": return decm(Math.trunc(x[0]), 0);
-              case "Round": { const away = a[a.length - 1] === "AwayFromZero", d = a.length > 1 && typeof x[1] === "number" && a[1] !== "AwayFromZero" ? x[1] : 0, m = Math.pow(10, d);
+              case "Round": { const away = a[a.length - 1] === "AwayFromZero", d = a.length > 1 && typeof x[1] === "number" && typeof a[1] !== "string" ? x[1] : 0, m = Math.pow(10, d);
                 /* a decimal is exact, so a written tie is a tie: compare at 1e-9 */
                 const y = Math.abs(x[0]) * m, f = Math.floor(y), frac = y - f;
                 const up = Math.abs(frac - 0.5) < 1e-9 ? (away || f % 2 === 1) : frac > 0.5;
@@ -2474,7 +2482,7 @@
           switch (n) {
             case "Abs": return wrap(Math.abs(x[0])); case "Max": return wrap(Math.max(x[0], x[1])); case "Min": return wrap(Math.min(x[0], x[1]));
             case "Pow": return new D(Math.pow(x[0], x[1])); case "Sqrt": return new D(Math.sqrt(x[0])); case "Floor": return new D(Math.floor(x[0])); case "Ceiling": return new D(Math.ceil(x[0]));
-            case "Round": { if (a[a.length - 1] === "AwayFromZero") { const d = a.length === 3 ? x[1] : 0; const m = Math.pow(10, d); return new D(Math.sign(x[0]) * Math.round(Math.abs(x[0]) * m) / m); } return new D(bankers(x[0], a.length > 1 ? x[1] : 0)); }
+            case "Round": { if (a[a.length - 1] === "AwayFromZero") { const d = a.length === 3 ? x[1] : 0; const m = Math.pow(10, d); return new D(Math.sign(x[0]) * Math.round(Math.abs(x[0]) * m) / m); } return new D(bankers(x[0], a.length > 1 && typeof a[1] !== "string" ? x[1] : 0)); }
             case "Truncate": return new D(Math.trunc(x[0])); case "Sign": return Math.sign(x[0]); case "Clamp": return wrap(Math.min(Math.max(x[0], x[1]), x[2]));
             case "Sin": return new D(Math.sin(x[0])); case "Cos": return new D(Math.cos(x[0])); case "Log": return new D(a.length > 1 ? Math.log(x[0]) / Math.log(x[1]) : Math.log(x[0])); case "Log10": return new D(Math.log10(x[0])); case "Log2": return new D(Math.log2(x[0]));
           }
