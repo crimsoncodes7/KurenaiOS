@@ -656,9 +656,12 @@ button.k-cx-dia[data-state~="passed"] { background: var(--code); }
 .k-cx-kata-grid { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr); gap: var(--sp-18); align-items: stretch; }
 .k-cx-kata-bank { display: flex; flex-direction: column; gap: var(--sp-12); padding: var(--sp-18) var(--sp-20); }
 .k-cx-kata-units { column-width: 17rem; column-gap: var(--sp-24); }
-.k-cx-kata-unit { break-inside: avoid; display: flex; flex-direction: column; padding-block-end: var(--sp-14); }
-.k-cx-kata-uh { margin: 0 0 var(--sp-4); font-size: var(--fs-15); display: flex; justify-content: space-between; gap: var(--sp-8); }
-.k-cx-kata-row { min-block-size: 2.75rem; padding-block: var(--sp-8); }
+/* a unit's list may run on into the next column, so the columns balance
+   and no unit is left alone over an empty half (820 × 1180); its heading
+   stays with its first row and a row is never split */
+.k-cx-kata-unit { display: block; padding-block-end: var(--sp-14); }
+.k-cx-kata-uh { margin: 0 0 var(--sp-4); font-size: var(--fs-15); display: flex; justify-content: space-between; gap: var(--sp-8); break-after: avoid; }
+.k-cx-kata-row { min-block-size: 2.75rem; padding-block: var(--sp-8); break-inside: avoid; }
 .k-cx-kata-mark { flex: 0 0 auto; inline-size: 1.25em; text-align: center; color: var(--muted); }
 .k-cx-kata-row[data-state~="passed"] .k-cx-kata-mark { color: var(--green); }
 .k-cx-kata-rt { display: flex; flex-direction: column; min-inline-size: 0; }
