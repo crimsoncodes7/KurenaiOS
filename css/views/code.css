@@ -822,3 +822,28 @@ button.k-cx-dia[data-state~="passed"] { background: var(--code); }
 .k-cx-capleft .k-link { min-block-size: var(--hit-coarse); }
 }
 }
+
+/* ================= weekend projects (11 December 2026) ================= */
+.k-cx-wk { display: flex; flex-direction: column; gap: var(--sp-14); }
+.k-cx-wk.k-cx-capgrid { display: grid; }
+.k-cx-wkcard { justify-content: space-between; }
+.k-cx-wkcard[data-state~="later"] { color: var(--text-2); }
+.k-cx-wkcard[data-state~="done"] .k-cx-branch-h small { color: var(--green); }
+.k-cx-wkcard .k-bar { inline-size: 100%; }
+.k-cx-wkcard-p { font-size: var(--fs-13); color: var(--text-2); }
+.k-cx-wk-rows { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--cx-set-min), 1fr)); column-gap: var(--sp-20); }
+.k-cx-wk-rows[hidden] { display: none; }
+.k-cx-wk-fold { align-self: flex-start; margin-block-start: var(--sp-8); min-block-size: var(--sp-32); }
+.k-cx-wk-steps { grid-template-columns: minmax(0, 1fr); }
+.k-cx-wk-steps > li { list-style: none; }
+.k-cx-wk-step { inline-size: 100%; text-align: start; border: 0; color: inherit; font: inherit; cursor: pointer; }
+.k-cx-wk-step[data-state~="pass"] { box-shadow: inset var(--rail-mark) 0 0 var(--green); }
+.k-cx-wk-step[data-state~="pass"] .k-cx-rp-badge { color: var(--green); }
+.k-cx-wk-step[data-state~="next"] { box-shadow: inset var(--rail-mark) 0 0 var(--code); }
+.k-cx-wk-step[data-state~="next"] .k-cx-rp-badge { color: var(--code); font-weight: var(--weight-semibold); }
+.k-cx-wk-step[data-state~="locked"] { background: none; outline: var(--hairline) dashed var(--line); outline-offset: calc(var(--hairline) * -1); }
+.k-cx-wk-step:focus-visible { outline: var(--focus-width) solid var(--focus-ring); outline-offset: var(--focus-offset); }
+.k-cx-wk-prompts { margin: 0; padding-inline-start: var(--sp-18); display: flex; flex-direction: column; gap: var(--sp-4); font-size: var(--fs-13); color: var(--text-2); }
+.k-cx-wk-note { inline-size: 100%; resize: vertical; }
+.k-cx-weekend .k-cx-wk-later { display: flex; flex-direction: column; }
+.k-cx-weekend .k-cx-wk-later[hidden] { display: none; }
