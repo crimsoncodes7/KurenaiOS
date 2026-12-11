@@ -365,5 +365,174 @@
         answer: u3d }
     ] };
 
+  /* ================================================================
+     Unit 4 · the cinema box office: a 2-D grid, a dictionary, tuples
+     ================================================================ */
+  var u4plan = [
+    'void PrintPlan()',
+    '{',
+    '    Console.WriteLine("  12345678");',
+    '    for (int r = 0; r < taken.GetLength(0); r++)',
+    '    {',
+    '        string text = (char)(\'A\' + r) + " ";',
+    '        for (int c = 0; c < taken.GetLength(1); c++) text += taken[r, c] ? "X" : ".";',
+    '        Console.WriteLine(text);',
+    '    }',
+    '}'];
+  var u4seat = [
+    'bool TryParseSeat(string text, out int row, out int seat)',
+    '{',
+    '    row = 0;',
+    '    seat = 0;',
+    '    if (text.Length < 2) return false;',
+    '    row = text[0] - \'A\';',
+    '    if (row < 0 || row >= taken.GetLength(0)) return false;',
+    '    if (!int.TryParse(text.Substring(1), out seat)) return false;',
+    '    seat--;',
+    '    return seat >= 0 && seat < taken.GetLength(1);',
+    '}'];
+  var u4book = [
+    '    else if (!TryParseSeat(line, out int row, out int seat)) Console.WriteLine($"{line} is not a seat");',
+    '    else if (taken[row, seat]) Console.WriteLine($"{line} is already taken");',
+    '    else',
+    '    {',
+    '        taken[row, seat] = true;',
+    '        Console.WriteLine($"{line} booked");',
+    '    }',
+    '    line = Console.ReadLine();',
+    '}'];
+  var u4group = [
+    'void SeatGroup(int n)',
+    '{',
+    '    for (int r = 0; r < taken.GetLength(0); r++)',
+    '    {',
+    '        int run = 0;',
+    '        for (int c = 0; c < taken.GetLength(1); c++)',
+    '        {',
+    '            run = taken[r, c] ? 0 : run + 1;',
+    '            if (run == n)',
+    '            {',
+    '                int first = c - n + 1;',
+    '                for (int k = first; k <= c; k++) taken[r, k] = true;',
+    '                char row = (char)(\'A\' + r);',
+    '                Console.WriteLine(n == 1 ? $"Group of 1: {row}{c + 1}" : $"Group of {n}: {row}{first + 1}-{row}{c + 1}");',
+    '                return;',
+    '            }',
+    '        }',
+    '    }',
+    '    Console.WriteLine($"No room for {n} together");',
+    '}'];
+  var u4a = src.apply(null, [
+    'bool[,] taken = new bool[5, 8];',
+    'string line = Console.ReadLine();',
+    'while (line != "done")',
+    '{',
+    '    int row = line[0] - \'A\';',
+    '    int seat = int.Parse(line.Substring(1)) - 1;',
+    '    taken[row, seat] = true;',
+    '    line = Console.ReadLine();',
+    '}',
+    'PrintPlan();',
+    ''].concat(u4plan));
+  var u4b = src.apply(null, [
+    'bool[,] taken = new bool[5, 8];',
+    'string line = Console.ReadLine();',
+    'while (line != "done")',
+    '{',
+    '    if (!TryParseSeat(line, out int row, out int seat)) Console.WriteLine($"{line} is not a seat");'].concat(u4book.slice(1), [
+    'PrintPlan();',
+    ''], u4plan, u4seat));
+  var u4c = src.apply(null, [
+    'bool[,] taken = new bool[5, 8];',
+    'string line = Console.ReadLine();',
+    'while (line != "done")',
+    '{',
+    '    if (line.StartsWith("group ")) SeatGroup(int.Parse(line.Substring(6)));'].concat(u4book, [
+    'PrintPlan();',
+    ''], u4plan, u4seat, u4group));
+  var u4d = src.apply(null, [
+    'bool[,] taken = new bool[5, 8];',
+    'var price = new Dictionary<char, int> { { \'A\', 12 }, { \'B\', 12 }, { \'C\', 9 }, { \'D\', 9 }, { \'E\', 9 } };',
+    'string line = Console.ReadLine();',
+    'while (line != "done")',
+    '{',
+    '    if (line.StartsWith("group ")) SeatGroup(int.Parse(line.Substring(6)));'].concat(u4book, [
+    'PrintPlan();',
+    'PrintTakings();',
+    ''], u4plan, u4seat, u4group, [
+    '(char row, int sold) FullestRow()',
+    '{',
+    '    char bestRow = \' \';',
+    '    int best = 0;',
+    '    for (int r = 0; r < taken.GetLength(0); r++)',
+    '    {',
+    '        int n = 0;',
+    '        for (int c = 0; c < taken.GetLength(1); c++) if (taken[r, c]) n++;',
+    '        if (n > best)',
+    '        {',
+    '            best = n;',
+    '            bestRow = (char)(\'A\' + r);',
+    '        }',
+    '    }',
+    '    return (bestRow, best);',
+    '}',
+    'void PrintTakings()',
+    '{',
+    '    int sold = 0, takings = 0;',
+    '    for (int r = 0; r < taken.GetLength(0); r++)',
+    '        for (int c = 0; c < taken.GetLength(1); c++)',
+    '            if (taken[r, c])',
+    '            {',
+    '                sold++;',
+    '                takings += price[(char)(\'A\' + r)];',
+    '            }',
+    '    Console.WriteLine($"Sold: {sold} of {taken.Length}");',
+    '    Console.WriteLine($"Takings: £{takings}");',
+    '    var (row, n) = FullestRow();',
+    '    Console.WriteLine(n == 0 ? "Fullest row: none" : $"Fullest row: {row} ({n} {(n == 1 ? "seat" : "seats")})");',
+    '}']));
+  var G8 = "group 8\ngroup 8\ngroup 8\ngroup 8\ngroup 8\n";
+  W["wp-u4-box-office"] = { unit: "U4", lesson: "4.11", title: "The cinema box office", hours: "1–2 hours",
+    brief: [
+      "The little cinema on the high street sells tickets from a hand-drawn seating plan, and twice last month it sold the same seat to two people. Its hall has five rows, A to E, of eight seats each. You are going to write the box office that keeps the plan for it.",
+      "By the end it books single seats and refuses ones that are taken or do not exist, finds a group seats side by side, draws the plan, and reports the takings and the fullest row. The plan is a two-dimensional array; the prices are a dictionary; one method hands back two values at once as a tuple."
+    ],
+    skills: ["grid", "array-loop", "nested-loops", "out-param", "searching", "dictionary", "tuple", "deconstruct"],
+    reward: { xp: 90, gold: 12, hp: 0 },
+    reflect: ["Why is the plan a bool[,] rather than a list of booked seat names? What would change if it were a list?", "What did the off-by-one between seat 1 and index 0 cost you, and where?", "If the hall grew to 12 rows, which lines of your program would have to change?"],
+    steps: [
+      { id: "wp-u4-box-office-1", title: "The seating plan", tier: "warm-up", minutes: 20, concepts: ["grid", "array-loop"], requires: ["input-loop", "nested-loops"],
+        statement: ["The hall has rows A–E with seats 1–8. Keep it as a `bool[,]` grid: true is booked.", "Read bookings like `B3`, one per line, until `done` (every booking in this step is a real, free seat).", "Then print the plan, `X` for booked and `.` for free:", { code: { lang: "", src: "  12345678\nA ........\nB ..X.....\nC ...XX...\nD ........\nE ........" } }],
+        starter: "bool[,] taken = new bool[5, 8];\nstring line = Console.ReadLine();\n\n// Book each seat until done, then print the plan from a method.\n",
+        examples: [{ stdin: "B3\nC4\nC5\ndone", out: "  12345678\nA ........\nB ..X.....\nC ...XX...\nD ........\nE ........" }, { stdin: "done", out: "  12345678\nA ........\nB ........\nC ........\nD ........\nE ........" }],
+        hidden: [{ stdin: "A1\nE8\ndone", out: "  12345678\nA X.......\nB ........\nC ........\nD ........\nE .......X" }, { stdin: "D2\nD2\ndone", out: "  12345678\nA ........\nB ........\nC ........\nD .X......\nE ........" }, { stdin: "C1\nC2\nC3\nC4\nC5\nC6\nC7\nC8\ndone", out: "  12345678\nA ........\nB ........\nC XXXXXXXX\nD ........\nE ........" }],
+        rules: [uses(/bool\s*\[\s*,\s*\]/, "Keep the hall in a bool[,].", "grid")],
+        hints: ["The row's index is the letter minus 'A' (a char is a number); the seat's index is the number minus 1.", "line.Substring(1) is everything after the letter: \"B3\" gives \"3\".", "Two loops: rows outside, seats inside, using taken.GetLength(0) and taken.GetLength(1); build each row's text, then print it."],
+        answer: u4a },
+      { id: "wp-u4-box-office-2", title: "Refuse what cannot be sold", tier: "core", minutes: 25, concepts: ["out-param", "array"], requires: ["grid", "validation"],
+        statement: ["Now each line gets a reply, then the plan is printed as before:", { ul: ["`B3 booked` for a free seat,", "`B3 is already taken` when it is booked,", "`F1 is not a seat` for anything else: a row other than A–E (capital letters), a seat other than 1–8, or text that is not a seat at all."] }, "Write `bool TryParseSeat(string text, out int row, out int seat)` to turn the text into indexes."],
+        starter: next(u4a, "reply to every line (booked, already taken, not a seat) using bool TryParseSeat(string text, out int row, out int seat)."),
+        examples: [{ stdin: "B3\nB3\nF1\nA9\ndone", out: "B3 booked\nB3 is already taken\nF1 is not a seat\nA9 is not a seat\n  12345678\nA ........\nB ..X.....\nC ........\nD ........\nE ........" }, { stdin: "C4\nC5\ndone", out: "C4 booked\nC5 booked\n  12345678\nA ........\nB ........\nC ...XX...\nD ........\nE ........" }],
+        hidden: [{ stdin: "A0\nB\nE8\ne8\ndone", out: "A0 is not a seat\nB is not a seat\nE8 booked\ne8 is not a seat\n  12345678\nA ........\nB ........\nC ........\nD ........\nE .......X" }, { stdin: "A1\nAx\nA1\ndone", out: "A1 booked\nAx is not a seat\nA1 is already taken\n  12345678\nA X.......\nB ........\nC ........\nD ........\nE ........" }, { stdin: "done", out: "  12345678\nA ........\nB ........\nC ........\nD ........\nE ........" }, { stdin: "C10\ndone", out: "C10 is not a seat\n  12345678\nA ........\nB ........\nC ........\nD ........\nE ........" }],
+        rules: [uses(/bool\s+TryParseSeat\s*\([^)]*\bout\s+int\b[^)]*\bout\s+int\b/, "Write bool TryParseSeat(string text, out int row, out int seat).", "tryparseseat")],
+        hints: ["Guard the shape first: fewer than 2 characters is never a seat.", "int.TryParse(text.Substring(1), out seat) refuses \"x\"; then check the indexes against GetLength.", "Lower-case e is not 'A'–'E': e - 'A' is 36, so the range check already refuses it."],
+        answer: u4b },
+      { id: "wp-u4-box-office-3", title: "Seat a group together", tier: "core", minutes: 25, concepts: ["searching", "nested-loops"], requires: ["grid", "out-param"],
+        statement: ["A line `group N` (N at least 1) books N free seats side by side: in the first row from A that has room, at the lowest seat numbers.", "Print `Group of 3: B1-B3` (or `Group of 1: A4` for one), or `No room for 4 together` and book nothing."],
+        starter: next(u4b, "handle `group N` lines with a method that searches row by row for N free seats in a row."),
+        examples: [{ stdin: "A3\ngroup 4\ngroup 3\ndone", out: "A3 booked\nGroup of 4: A4-A7\nGroup of 3: B1-B3\n  12345678\nA ..XXXXX.\nB XXX.....\nC ........\nD ........\nE ........" }, { stdin: "group 8\ngroup 8\ndone", out: "Group of 8: A1-A8\nGroup of 8: B1-B8\n  12345678\nA XXXXXXXX\nB XXXXXXXX\nC ........\nD ........\nE ........" }],
+        hidden: [{ stdin: "group 9\nB2\ndone", out: "No room for 9 together\nB2 booked\n  12345678\nA ........\nB .X......\nC ........\nD ........\nE ........" }, { stdin: "group 1\ngroup 1\nA3\nA1\ndone", out: "Group of 1: A1\nGroup of 1: A2\nA3 booked\nA1 is already taken\n  12345678\nA XXX.....\nB ........\nC ........\nD ........\nE ........" }, { stdin: G8 + "group 2\nA1\ndone", out: "Group of 8: A1-A8\nGroup of 8: B1-B8\nGroup of 8: C1-C8\nGroup of 8: D1-D8\nGroup of 8: E1-E8\nNo room for 2 together\nA1 is already taken\n  12345678\nA XXXXXXXX\nB XXXXXXXX\nC XXXXXXXX\nD XXXXXXXX\nE XXXXXXXX" }, { stdin: "A2\nA7\ngroup 4\ngroup 2\ndone", out: "A2 booked\nA7 booked\nGroup of 4: A3-A6\nGroup of 2: B1-B2\n  12345678\nA .XXXXXX.\nB XX......\nC ........\nD ........\nE ........" }],
+        hints: ["Walk each row keeping run, the number of free seats in a row so far: a booked seat sets it back to 0.", "When run reaches n, the group ends at this seat and starts at c - n + 1: book those and return.", "Check \"group \" before TryParseSeat, so it is never read as a seat."],
+        answer: u4c },
+      { id: "wp-u4-box-office-4", title: "The night's takings", tier: "stretch", minutes: 25, concepts: ["dictionary", "tuple", "deconstruct"], requires: ["grid", "nested-loops"],
+        statement: ["Rows A and B cost £12, rows C to E £9: keep the prices in a `Dictionary<char, int>`.", "After the plan print the seats sold, the takings and the fullest row (the first on a tie):", { code: { lang: "", src: "Sold: 8 of 40\nTakings: £96\nFullest row: A (5 seats)" } }, "With nothing sold the last line is `Fullest row: none`. Find the fullest row with a method that returns a tuple `(char row, int sold)`."],
+        starter: next(u4c, "prices in a Dictionary<char, int>, then Sold, Takings and the fullest row from a method returning (char row, int sold)."),
+        examples: [{ stdin: "A3\ngroup 4\ngroup 3\ndone", out: "A3 booked\nGroup of 4: A4-A7\nGroup of 3: B1-B3\n  12345678\nA ..XXXXX.\nB XXX.....\nC ........\nD ........\nE ........\nSold: 8 of 40\nTakings: £96\nFullest row: A (5 seats)" }, { stdin: "done", out: "  12345678\nA ........\nB ........\nC ........\nD ........\nE ........\nSold: 0 of 40\nTakings: £0\nFullest row: none" }],
+        hidden: [{ stdin: "A1\nC1\ndone", out: "A1 booked\nC1 booked\n  12345678\nA X.......\nB ........\nC X.......\nD ........\nE ........\nSold: 2 of 40\nTakings: £21\nFullest row: A (1 seat)" }, { stdin: G8 + "group 2\ndone", out: "Group of 8: A1-A8\nGroup of 8: B1-B8\nGroup of 8: C1-C8\nGroup of 8: D1-D8\nGroup of 8: E1-E8\nNo room for 2 together\n  12345678\nA XXXXXXXX\nB XXXXXXXX\nC XXXXXXXX\nD XXXXXXXX\nE XXXXXXXX\nSold: 40 of 40\nTakings: £408\nFullest row: A (8 seats)" }, { stdin: "E8\nE7\nB1\nZ1\ndone", out: "E8 booked\nE7 booked\nB1 booked\nZ1 is not a seat\n  12345678\nA ........\nB X.......\nC ........\nD ........\nE ......XX\nSold: 3 of 40\nTakings: £30\nFullest row: E (2 seats)" }],
+        rules: [uses(/Dictionary\s*<\s*char\s*,\s*int\s*>/, "Keep the prices in a Dictionary<char, int>.", "prices"), uses(/\(\s*char\s+\w+\s*,\s*int\s+\w+\s*\)\s*\w+\s*\(/, "Return the fullest row as a tuple (char row, int sold).", "tuple")],
+        hints: ["price[(char)('A' + r)] is the price of a seat in row r.", "taken.Length is every seat in the grid: 40.", "var (row, n) = FullestRow(); takes the tuple apart into two variables."],
+        answer: u4d }
+    ] };
+
   K.add({ weekend: W });
 })();
