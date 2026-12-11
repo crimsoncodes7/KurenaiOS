@@ -890,5 +890,143 @@
         answer: u6d }
     ] };
 
+  /* ================================================================
+     Bridge B · the release helper: a commit log read, sorted and
+     turned into release notes and the next version (in the app)
+     ================================================================ */
+  var ubread = [
+    'var commits = new List<string>();',
+    'string line;',
+    'while ((line = Console.ReadLine()) != null)',
+    '{',
+    '    if (line.Trim() != "") commits.Add(line.Trim());',
+    '}',
+    'if (commits.Count == 0)',
+    '{',
+    '    Console.WriteLine("No commits");',
+    '    return;',
+    '}',
+    'Console.WriteLine(commits.Count == 1 ? "1 commit" : $"{commits.Count} commits");',
+    'Console.WriteLine($"Newest: {commits[0]}");',
+    'Console.WriteLine($"Oldest: {commits[commits.Count - 1]}");'];
+  var ubtypes = [
+    '',
+    'var types = new Dictionary<string, int>();',
+    'foreach (string c in commits)',
+    '{',
+    '    var (type, scope, breaking, subject) = Parse(c);',
+    '    types[type] = types.GetValueOrDefault(type) + 1;',
+    '}',
+    'var names = new List<string>(types.Keys);',
+    'names.Sort((a, b) => types[a] != types[b] ? types[b].CompareTo(types[a]) : string.CompareOrdinal(a, b));',
+    'Console.WriteLine("By type:");',
+    'foreach (string n in names) Console.WriteLine($"  {n} {types[n]}");'];
+  var ubparse = [
+    '(string type, string scope, bool breaking, string subject) Parse(string commit)',
+    '{',
+    '    int space = commit.IndexOf(\' \');',
+    '    string message = space < 0 ? "" : commit.Substring(space + 1);',
+    '    Match m = Regex.Match(message, @"^(?<type>[a-z]+)(\\((?<scope>[^)]*)\\))?(?<bang>!)?: (?<subject>.+)$");',
+    '    if (!m.Success) return ("other", "", false, message);',
+    '    return (m.Groups["type"].Value, m.Groups["scope"].Value, m.Groups["bang"].Success, m.Groups["subject"].Value);',
+    '}'];
+  var ubnotes = [
+    '',
+    'var breakingItems = new List<string>();',
+    'var features = new List<string>();',
+    'var fixes = new List<string>();',
+    'foreach (string c in commits)',
+    '{',
+    '    var (type, scope, breaking, subject) = Parse(c);',
+    '    string item = scope == "" ? $"- {subject}" : $"- {subject} ({scope})";',
+    '    if (breaking) breakingItems.Add(item);',
+    '    else if (type == "feat") features.Add(item);',
+    '    else if (type == "fix") fixes.Add(item);',
+    '}',
+    'var notes = new StringBuilder();',
+    'Section(notes, "Breaking", breakingItems);',
+    'Section(notes, "Features", features);',
+    'Section(notes, "Fixes", fixes);',
+    'if (notes.Length == 0) Console.WriteLine("Nothing to release");',
+    'else Console.Write(notes.ToString());'];
+  var ubsection = [
+    'void Section(StringBuilder sb, string title, List<string> items)',
+    '{',
+    '    if (items.Count == 0) return;',
+    '    sb.AppendLine($"## {title}");',
+    '    foreach (string item in items) sb.AppendLine(item);',
+    '}'];
+  var uba = src.apply(null, ubread);
+  var ubb = src.apply(null, ['using System.Text.RegularExpressions;', ''].concat(ubread, ubtypes, [''], ubparse));
+  var ubc = src.apply(null, ['using System.Text;', 'using System.Text.RegularExpressions;', ''].concat(ubread, ubtypes, ubnotes, [''], ubparse, ubsection));
+  var ubd = src.apply(null, ['using System.Text;', 'using System.Text.RegularExpressions;', '',
+    'string version = Console.ReadLine();',
+    'if (!TryVersion(version, out int major, out int minor, out int patch))',
+    '{',
+    '    Console.WriteLine($"Bad version: {version}");',
+    '    return;',
+    '}'].concat(ubread, ubtypes, ubnotes, [
+    'if (breakingItems.Count > 0) Console.WriteLine($"Next version: {major + 1}.0.0 (breaking)");',
+    'else if (features.Count > 0) Console.WriteLine($"Next version: {major}.{minor + 1}.0 (features)");',
+    'else if (fixes.Count > 0) Console.WriteLine($"Next version: {major}.{minor}.{patch + 1} (fixes)");',
+    'else Console.WriteLine("No release needed");',
+    ''], ubparse, ubsection, [
+    'bool TryVersion(string text, out int major, out int minor, out int patch)',
+    '{',
+    '    major = 0;',
+    '    minor = 0;',
+    '    patch = 0;',
+    '    if (text == null) return false;',
+    '    string[] p = text.Split(\'.\');',
+    '    if (p.Length != 3) return false;',
+    '    if (!int.TryParse(p[0], out major) || !int.TryParse(p[1], out minor) || !int.TryParse(p[2], out patch)) return false;',
+    '    return major >= 0 && minor >= 0 && patch >= 0;',
+    '}']));
+  var GL = "9f8e7d6 feat(code)!: store drafts per device\na1b2c3d fix(sync): keep the newest copy on a tie\n4e5f6a7 docs: explain the release steps\nb8c9d0e feat(code): weekend projects page\nc1d2e3f chore: bump the service worker\nd4e5f6a fix: a typo on the desk\ne7f8a9b Merge branch 'main' into code/weekend\nf0a1b2c feat(ui): a quieter toast";
+  var GL_FIX = "0aa11bb fix(files): open a PDF twice\n\n2cc33dd test: cover the viewer\n4ee55ff fix: the share sheet on iPad";
+  var GL_QUIET = "1a2b3c4 docs: README\n5d6e7f8 chore(deps): update jsdom\n9a8b7c6 Feat: shouting is not a type\n5f4e3d2 fix:no space after the colon";
+  var GL_ONE = "7c0ffee feat(): an empty scope";
+  W["wp-ub-release-helper"] = { unit: "B", lesson: "B.8", title: "The release helper", hours: "1–2 hours",
+    brief: [
+      "Your projects now live in Git and go to GitHub. Before each release somebody has to read the commit log, work out what changed and pick the next version number. You are going to write the small tool that does it for you, here in the app, from the text that `git log --oneline` prints.",
+      "It counts the commits, sorts them by their Conventional Commit type (`feat`, `fix`, `docs` …), writes release notes you could paste into a GitHub release, and picks the next Semantic Version, the scheme NuGet packages use: a breaking change bumps the major number, a feature the minor, a fix the patch. It runs on everything from units 1 to 6, aimed at the tools of Bridge B."
+    ],
+    skills: ["git", "github", "nuget", "input-loop", "dictionary", "tuple", "regex-groups", "stringbuilder", "tryparse"],
+    reward: { xp: 100, gold: 12, hp: 0 },
+    reflect: ["Run `git log --oneline` on one of your own repositories: would your messages sort well? What would you change about how you write them?", "Which commits did the regular expression put under `other`, and was it right to?", "What would you add before trusting this tool with a real release?"],
+    steps: [
+      { id: "wp-ub-release-helper-1", title: "Count the commits", tier: "warm-up", minutes: 15, concepts: ["git"], requires: ["input-loop", "list"],
+        statement: ["The input is what `git log --oneline` prints: newest first, one commit a line, a short hash, a space and the message. Read until the input ends (`Console.ReadLine()` returns `null`), ignoring blank lines.", "Print the number of commits and the newest and oldest lines:", { code: { lang: "", src: "8 commits\nNewest: 9f8e7d6 feat(code)!: store drafts per device\nOldest: f0a1b2c feat(ui): a quieter toast" } }, "For one commit print `1 commit`; for none, only `No commits`."],
+        starter: "var commits = new List<string>();\nstring line;\n\n// Read until ReadLine returns null, keeping the non-blank lines.\n",
+        examples: [{ stdin: GL, out: "8 commits\nNewest: 9f8e7d6 feat(code)!: store drafts per device\nOldest: f0a1b2c feat(ui): a quieter toast" }, { stdin: "", out: "No commits" }],
+        hidden: [{ stdin: GL_ONE, out: "1 commit\nNewest: 7c0ffee feat(): an empty scope\nOldest: 7c0ffee feat(): an empty scope" }, { stdin: GL_FIX, out: "3 commits\nNewest: 0aa11bb fix(files): open a PDF twice\nOldest: 4ee55ff fix: the share sheet on iPad" }, { stdin: "\n\n", out: "No commits" }],
+        hints: ["while ((line = Console.ReadLine()) != null) { … } reads to the end: the assignment happens, then its value is compared with null.", "Keep a line only when line.Trim() != \"\".", "The log is newest first, so the newest is commits[0] and the oldest commits[commits.Count - 1]."],
+        answer: uba },
+      { id: "wp-ub-release-helper-2", title: "Sort them by type", tier: "core", minutes: 25, concepts: ["git", "regex-groups"], requires: ["dictionary", "tuple"],
+        statement: ["A Conventional Commit message is `type(scope)!: subject`, where the scope and the `!` (a breaking change) are optional and the type is lower-case letters. Anything else is type `other`.", "Write `(string type, string scope, bool breaking, string subject) Parse(string commit)` using a regular expression with named groups. Then, after the newest and oldest lines, count the types, most first, ties in alphabetical order:", { code: { lang: "", src: "By type:\n  feat 3\n  fix 2\n  chore 1\n  docs 1\n  other 1" } }],
+        starter: next(uba, "parse each message with a Regex (named groups type, scope, bang, subject) and count the types."),
+        examples: [{ stdin: GL, out: "8 commits\nNewest: 9f8e7d6 feat(code)!: store drafts per device\nOldest: f0a1b2c feat(ui): a quieter toast\nBy type:\n  feat 3\n  fix 2\n  chore 1\n  docs 1\n  other 1" }, { stdin: GL_FIX, out: "3 commits\nNewest: 0aa11bb fix(files): open a PDF twice\nOldest: 4ee55ff fix: the share sheet on iPad\nBy type:\n  fix 2\n  test 1" }],
+        hidden: [{ stdin: "", out: "No commits" }, { stdin: GL_QUIET, out: "4 commits\nNewest: 1a2b3c4 docs: README\nOldest: 5f4e3d2 fix:no space after the colon\nBy type:\n  other 2\n  chore 1\n  docs 1" }, { stdin: GL_ONE, out: "1 commit\nNewest: 7c0ffee feat(): an empty scope\nOldest: 7c0ffee feat(): an empty scope\nBy type:\n  feat 1" }],
+        rules: [uses(/Regex\.Match|new\s+Regex/, "Match each message with a regular expression.", "regex"), uses(/\(\?<\w+>/, "Use named groups in the pattern.", "groups")],
+        hints: ["The message is everything after the first space: commit.Substring(commit.IndexOf(' ') + 1).", "@\"^(?<type>[a-z]+)(\\((?<scope>[^)]*)\\))?(?<bang>!)?: (?<subject>.+)$\" — the scope and the bang are optional groups.", "m.Groups[\"bang\"].Success says whether the ! was there; an optional group that did not match has Value \"\"."],
+        answer: ubb },
+      { id: "wp-ub-release-helper-3", title: "Write the release notes", tier: "core", minutes: 25, concepts: ["github"], requires: ["stringbuilder", "regex-groups"],
+        statement: ["After the types, print notes you could paste into a GitHub release, built in a `StringBuilder`:", { code: { lang: "", src: "## Breaking\n- store drafts per device (code)\n## Features\n- weekend projects page (code)\n- a quieter toast (ui)\n## Fixes\n- keep the newest copy on a tie (sync)\n- a typo on the desk" } }, "A breaking commit goes under Breaking only; other `feat`s under Features and `fix`es under Fixes, in log order; every other type is left out. Show the scope in brackets when there is one, and leave out a section with nothing in it. With nothing at all print `Nothing to release`."],
+        starter: next(ubb, "sort the commits into Breaking, Features and Fixes and build the notes in a StringBuilder."),
+        examples: [{ stdin: GL, out: "8 commits\nNewest: 9f8e7d6 feat(code)!: store drafts per device\nOldest: f0a1b2c feat(ui): a quieter toast\nBy type:\n  feat 3\n  fix 2\n  chore 1\n  docs 1\n  other 1\n## Breaking\n- store drafts per device (code)\n## Features\n- weekend projects page (code)\n- a quieter toast (ui)\n## Fixes\n- keep the newest copy on a tie (sync)\n- a typo on the desk" }, { stdin: GL_QUIET, out: "4 commits\nNewest: 1a2b3c4 docs: README\nOldest: 5f4e3d2 fix:no space after the colon\nBy type:\n  other 2\n  chore 1\n  docs 1\nNothing to release" }],
+        hidden: [{ stdin: GL_FIX, out: "3 commits\nNewest: 0aa11bb fix(files): open a PDF twice\nOldest: 4ee55ff fix: the share sheet on iPad\nBy type:\n  fix 2\n  test 1\n## Fixes\n- open a PDF twice (files)\n- the share sheet on iPad" }, { stdin: GL_ONE, out: "1 commit\nNewest: 7c0ffee feat(): an empty scope\nOldest: 7c0ffee feat(): an empty scope\nBy type:\n  feat 1\n## Features\n- an empty scope" }, { stdin: "", out: "No commits" }],
+        rules: [uses(/StringBuilder/, "Build the notes in a StringBuilder.", "stringbuilder")],
+        hints: ["Three lists, filled in one pass over the commits: breaking first, then else if feat, else if fix.", "A small method Section(StringBuilder sb, string title, List<string> items) adds a heading and its items, or nothing when the list is empty.", "notes.Length == 0 after the three sections means there was nothing to release."],
+        answer: ubc },
+      { id: "wp-ub-release-helper-4", title: "Choose the next version", tier: "stretch", minutes: 25, concepts: ["nuget"], requires: ["tryparse", "out-param"],
+        statement: ["The first line of the input is now the current version, `MAJOR.MINOR.PATCH` (each a whole number, 0 or more), as a NuGet package has it; the log follows.", "If it is not a valid version print only `Bad version: 1.4`.", "Otherwise, after the notes, print the next Semantic Version:", { ul: ["any breaking change: `Next version: 2.0.0 (breaking)`", "else any feature: `Next version: 1.5.0 (features)`", "else any fix: `Next version: 1.4.3 (fixes)`", "else `No release needed`"] }, "Write `bool TryVersion(string text, out int major, out int minor, out int patch)`."],
+        starter: next(ubc, "read the version first with bool TryVersion(…), then print the next version after the notes."),
+        examples: [{ stdin: "1.4.2\n" + GL, out: "8 commits\nNewest: 9f8e7d6 feat(code)!: store drafts per device\nOldest: f0a1b2c feat(ui): a quieter toast\nBy type:\n  feat 3\n  fix 2\n  chore 1\n  docs 1\n  other 1\n## Breaking\n- store drafts per device (code)\n## Features\n- weekend projects page (code)\n- a quieter toast (ui)\n## Fixes\n- keep the newest copy on a tie (sync)\n- a typo on the desk\nNext version: 2.0.0 (breaking)" }, { stdin: "1.4", out: "Bad version: 1.4" }],
+        hidden: [{ stdin: "0.9.12\n" + GL_FIX, out: "3 commits\nNewest: 0aa11bb fix(files): open a PDF twice\nOldest: 4ee55ff fix: the share sheet on iPad\nBy type:\n  fix 2\n  test 1\n## Fixes\n- open a PDF twice (files)\n- the share sheet on iPad\nNext version: 0.9.13 (fixes)" }, { stdin: "2.0.0\n" + GL_QUIET, out: "4 commits\nNewest: 1a2b3c4 docs: README\nOldest: 5f4e3d2 fix:no space after the colon\nBy type:\n  other 2\n  chore 1\n  docs 1\nNothing to release\nNo release needed" }, { stdin: "v1.0.0\n" + GL, out: "Bad version: v1.0.0" }, { stdin: "1.2.3\n" + GL_ONE, out: "1 commit\nNewest: 7c0ffee feat(): an empty scope\nOldest: 7c0ffee feat(): an empty scope\nBy type:\n  feat 1\n## Features\n- an empty scope\nNext version: 1.3.0 (features)" }, { stdin: "3.1.-1\n" + GL_ONE, out: "Bad version: 3.1.-1" }, { stdin: "1.0.0", out: "No commits" }],
+        rules: [uses(/bool\s+TryVersion\s*\(/, "Write bool TryVersion(string text, out int major, out int minor, out int patch).", "tryversion")],
+        hints: ["Split the version on '.': exactly three parts, each passing int.TryParse and not below 0.", "Set all three out parameters to 0 at the top so every return path has them set.", "Bump from the largest change down: a breaking change resets minor and patch to 0, a feature resets patch."],
+        answer: ubd }
+    ] };
+
   K.add({ weekend: W });
 })();
