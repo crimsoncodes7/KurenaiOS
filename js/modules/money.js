@@ -289,11 +289,12 @@
     var nospend = noSpendDays(s, now);
     if (nospend) chips.appendChild(chip("● " + nospend + (nospend === 1 ? " no-spend day" : " no-spend days"), "teal"));
     var main = el("div", { class: "k-mn-hero-main" }, [
-      kicker((ins.left == null ? "Spent · " : "Left to spend · ") + monthName(key)),
-      /* MG-63: with no income or income rule there is nothing to be left, so the hero is what was spent */
+      kicker((ins.left == null ? (s.count ? "Spent · " : "This month · ") : "Left to spend · ") + monthName(key)),
+      /* MG-63: with no income or income rule there is nothing to be left, so the hero is what was spent;
+         a month with no entry has no figure at all (invariant 77), never "£0.00" spent */
       ins.left == null ? el("div", { class: "k-mn-hero-fig" }, [
-        el("button", { type: "button", class: "k-mn-figlink", "data-ui": "money.spent", "aria-label": "Spent, open Budgets", onclick: function () { go("budgets"); } },
-          [amt(ins.outgoings, { size: "60" })]),
+        s.count ? el("button", { type: "button", class: "k-mn-figlink", "data-ui": "money.spent", "aria-label": "Spent, open Budgets", onclick: function () { go("budgets"); } },
+          [amt(ins.outgoings, { size: "60" })]) : el("b", { class: "k-mn-strong", "data-ui": "money.spent-none", text: "Nothing spent yet" }),
         el("span", { class: "k-mn-hero-of" }, ["Add an income or a rule to see what is left · ",
           el("button", { type: "button", class: "k-link", "data-ui": "money.add-income", text: "Add income", onclick: function () { entryEditor(null, { kind: "in" }); } })])])
       : el("div", { class: "k-mn-hero-fig" }, [
@@ -315,13 +316,13 @@
         ? el("div", { class: "k-mn-safe" }, [amt(ins.safeToday, { size: "46" })])
         : el("div", { class: "k-mn-lowdata", "data-ui": "money.lowdata" }, [
           el("p", { text: "Appears after a week of entries." }),
-          el("span", { class: "k-muted", text: ins.dataDays + (ins.dataDays === 1 ? " day so far" : " days so far") })]),
+          ins.dataDays ? el("span", { class: "k-muted", text: ins.dataDays + (ins.dataDays === 1 ? " day so far" : " days so far") }) : null]),
       ins.safeToday != null ? el("div", { class: "k-mn-safe-sub", text: "a day, for the " + ins.daysLeft + (ins.daysLeft === 1 ? " day left" : " days left") }) : null,
       ins.safeToday != null && ins.ahead ? el("div", { class: "k-mn-safe-note" }, ["after ", amt(ins.ahead, { size: "12", w: "500" }), " of bills and set-asides still to come"]) : null,
       ins.safeToday != null ? el("div", { class: "k-mn-spacer" }) : null,
       heroRow("In", [ins.received ? el("span", {}, [amt(ins.received, { size: "12-5" }), " received"]) : null,
         ins.expected ? el("span", {}, [amt(ins.expected, { size: "12-5", w: "500", tone: "muted" }), ins.expectedList.length === 1 ? " expected on the " + parse(ins.expectedList[0].date).getDate() + ordinal(parse(ins.expectedList[0].date).getDate()) : " expected"]) : null]),
-      heroRow("Out", [el("span", {}, [amt(ins.spent, { size: "12-5" }), " spent"]),
+      heroRow("Out", [s.count ? el("span", {}, [amt(ins.spent, { size: "12-5" }), " spent"]) : null,
         ins.toPots ? el("span", {}, [amt(ins.toPots, { size: "12-5", w: "500", tone: "muted" }), " moved to pots, not spend"]) : null])
     ].filter(Boolean));
     return el("section", { class: "k-mn-hero", "data-ui": "money.hero", "aria-label": "This month" }, [
@@ -430,7 +431,7 @@
   function lateCard(o) {
     var r = M.rule(o.rule);
     return card([
-      head("Income · on " + dayLabel(today()), "the " + o.name.toLowerCase() + " pay has not arrived yet"),
+      head("Income · on " + dayLabel(today()), o.name + " has not arrived yet"),
       el("div", { class: "k-card-row" }, [tile("入", "green"),
         el("div", { class: "k-mn-grow" }, [el("div", { class: "k-mn-strong", text: o.name }),
           el("div", { class: "k-muted k-mn-small", text: "Expected " + dayLabel(o.date) + " · " + o.daysLate + (o.daysLate === 1 ? " day" : " days") + " late, still expected" })]),
@@ -1480,7 +1481,18 @@
     if (draft && draft.start && !draft.dom) d.dom = parse(draft.start).getDate();
     var kind = d.kind, unit = d.every.unit, ends = d.count ? "count" : d.end ? "date" : "never";
     var name = input("text", d.name, { maxlength: "80", placeholder: "Bus pass", "aria-label": "Name" });
-    var af = U.amountField({ value: d.minor, label: "Amount" });
+    var af = U.amountField({ value: d.minor, label: "Amount", onInput: function () { drawPrice(); } });
+    /* MG-42: a new amount on a rule with payments behind it asks From when? — a price rise
+       (M.setPrice, earlier payments keep theirs) or Always (a correction) */
+    var hist = !isNew && M.occurrences(r, r.start, addDays(today(), -1)).length > 0, priceFrom = "date", priceHost = el("div");
+    var fromIn = input("date", isNew ? today() : M.occurrences(r, today(), addDays(today(), 400))[0] || today(), { "aria-label": "New amount from" });
+    function drawPrice() {
+      priceHost.textContent = "";
+      if (!hist || af.value() == null || af.value() === r.minor) return;
+      priceHost.appendChild(field("From when?", seg([["date", "From a date"], ["always", "Always"]], priceFrom, function (v) { priceFrom = v; drawPrice(); }, "From when", "k-seg--fill"),
+        priceFrom === "date" ? "Payments before it keep " + money(r.minor) + "." : "Every payment, past and to come, is the new amount."));
+      if (priceFrom === "date") priceHost.appendChild(field("New amount from", fromIn));
+    }
     var nIn = input("number", String(d.every.n), { min: "1", max: "365", "aria-label": "Every how many", class: "k-input k-mn-num" });
     var domIn = input("number", String(d.dom || parse(d.start).getDate()), { min: "1", max: "31", "aria-label": "Day of the month", class: "k-input k-mn-num" });
     var startIn = input("date", d.start, { "aria-label": "Starts" });
@@ -1520,6 +1532,7 @@
       host.textContent = "";
       host.appendChild(field("This is", seg([["out", "A payment"], ["in", "Income"], ["transfer", "A set-aside"]], kind, function (v) { kind = v; draw(); }, "Kind", "k-seg--fill")));
       host.appendChild(el("div", { class: "k-mn-two k-mn-two--rule" }, [field("Name", name), field("Amount", af.node)]));
+      host.appendChild(priceHost); drawPrice();
       if (kind === "out") host.appendChild(field("Category", catSel));
       if (kind === "in") host.appendChild(field("Category", inSel));
       if (kind === "transfer") host.appendChild(M.pots().length ? field("Into the pot", potSel) : el("p", { class: "k-muted k-mn-small", text: "Make a pot first, in Pots." }));
@@ -1549,7 +1562,10 @@
       var x = rec();
       if (x.end && x.end < x.start) { err.hidden = false; err.textContent = "✕ The end is before the start"; return; }
       if (kind === "transfer" && !x.pot) { err.hidden = false; err.textContent = "✕ Choose a pot"; return; }
+      var rise = hist && priceFrom === "date" && x.minor !== r.minor ? x.minor : null;
+      if (rise) delete x.minor;
       var saved = isNew ? M.addRule(x) : M.updateRule(r.id, x);
+      if (saved && rise) saved = M.setPrice(r.id, rise / 100, fromIn.value || today());
       if (!saved) { err.hidden = false; err.textContent = "✕ That rule could not be saved"; return; }
       announce("Saved · " + saved.name);
       if (opts.onSaved) { opts.onSaved(saved); return; }
@@ -1577,6 +1593,8 @@
       if (!ps.length) {
         page.appendChild(el("p", { class: "k-soft", text: "Pots hold money set aside for something: a laptop, exam fees, a holiday." }));
         page.appendChild(el("div", { class: "k-mn-potgrid" }, [newPotTile()]));
+        var shut0 = closedPots(bal);
+        if (shut0) page.appendChild(shut0);
         return;
       }
       /* the hero: the pinned pot, else the one nearest its date with a target */
@@ -1596,8 +1614,20 @@
               el("span", { class: "k-mn-grow k-ellipsis" }, [el("b", { class: "k-mn-strong", text: p ? p.name : "A pot" }), el("span", { class: "k-muted", text: " · " + (t.src === "rule" ? "Set-aside" : t.dir === "out" ? "Moved out" : "Top-up") })]),
               amt(t.dir === "out" ? -t.minor : t.minor, { plus: true, w: "500" })]);
           })) : el("p", { class: "k-muted k-mn-small", text: "No moves yet." })], "", "money.moves"));
+        var shut = closedPots(bal);
+        if (shut) movesHost.appendChild(shut);
       });
     });
+  }
+  /* MG-36: a closed pot is archived, never deleted, and Reopen brings it back (as Restore does a category) */
+  function closedPots(bal) {
+    var shut = M.pots({ archived: true }).filter(function (p) { return p.archived; });
+    if (!shut.length) return null;
+    return card([head("Closed", shut.length + (shut.length === 1 ? " pot" : " pots"))].concat(shut.map(function (p) {
+      return el("div", { class: "k-card-row", "data-ui": "money.closed-pot" }, [el("span", { class: "k-mn-grow", text: p.name }),
+        bal[p.id] ? amt(bal[p.id], { w: "500", tone: "muted" }) : null,
+        btn("Reopen", "k-btn--sm", function () { M.updatePot(p.id, { archived: false }); announce(p.name + " reopened"); redraw(); }, "money.pot-reopen")].filter(Boolean));
+    })), "", "money.closed-pots");
   }
   function potPicture(p, cls, aspect) {
     var host = el("div", { class: cls });
@@ -1924,12 +1954,15 @@
           empty.length && empty.length < 12 ? el("li", { class: "k-legend-item k-mn-legend-end", text: empty.slice(0, 3).join(", ") + (empty.length > 3 ? " and " + (empty.length - 3) + " more" : "") + ": nothing recorded" }) : null].filter(Boolean))].filter(Boolean), "", "money.year-card"));
       var full = months.filter(function (s) { return s.count && s.key !== curKey; });
       var spentFull = full.reduce(function (n, s) { return n + s.outgoings; }, 0), inFull = full.reduce(function (n, s) { return n + s.income; }, 0);
-      var aside = months.reduce(function (n, s) { return n + s.toPots - s.fromPots; }, 0);
+      var aside = months.reduce(function (n, s) { return n + s.toPots - s.fromPots; }, 0), net = {};
+      /* MG-41: the pots the year's set-asides went into, not every pot there is */
+      months.forEach(function (s) { Object.keys(s.pots).forEach(function (id) { net[id] = (net[id] || 0) + s.pots[id]; }); });
+      var potsIn = Object.keys(net).filter(function (id) { return net[id] > 0; }).length;
       var coll = months.reduce(function (n, s) { return n + (s.byCat.collection ? s.byCat.collection.net : 0); }, 0);
       page.appendChild(el("div", { class: "k-mn-yfigs" }, [
         spentFull ? card([fig("Spent, finished months", spentFull, full.length + (full.length === 1 ? " month" : " months"))]) : null,
         inFull ? card([fig("In, finished months", inFull, "income recorded")]) : null,
-        aside ? card([fig("Set aside", aside, M.pots().length + (M.pots().length === 1 ? " pot" : " pots"))]) : null,
+        aside ? card([fig("Set aside", aside, potsIn + (potsIn === 1 ? " pot" : " pots"))]) : null,
         coll ? card([fig("Collection, 12 months", coll, "Books, Games and VN")]) : null].filter(Boolean)));
     });
   }

@@ -16,17 +16,9 @@
    date and the facets), skill figures, the timeline (a range, never a promise), every desk figure.
    A render writes nothing.
 
-   WHAT PAYS (award(), the one definition the Governor calls, type "ja"):
-     a review session          +1 XP for each facet passed (its answer correct or accepted — a
-                               hint still counts; a near or a wrong pays nothing), at most 30 a day
-     a lesson's first PASS     15 XP, 2 gold, +3 HP — once: every facet the learn session asked
-                               answered right at least once (the misses are asked again at the
-                               end); a session with a miss left is "not passed yet" and pays,
-                               dates and ticks nothing (W1, RC21, JM-13)
-     a unit checkpoint passed  60 XP, 15 gold, +5 HP — once (every skill at 80% or more)
-     a stage gate passed       150 XP, 40 gold, +10 HP — once
-   A self-marked result (shadowing) moves no schedule and pays nothing. Immersion pays only
-   through Focus (decision G). HP gates nothing (invariant 2).                                  */
+   WHAT PAYS: award(), type "ja", the one definition the Governor calls; the table is invariant
+   116 (docs/invariants/spaces.md). Self-marked work pays nothing; immersion pays only through
+   Focus (decision G). HP gates nothing (invariant 2).                                          */
 (function () {
   "use strict";
   window.KOS = window.KOS || {};
@@ -410,6 +402,17 @@
     return lessons().filter(function (l) { return !(j.lessons[l.id] && j.lessons[l.id].doneAt); })[0] || null;
   }
 
+  /* input(from, to) → immersion minutes by kind (JM-48): the old tally and Focus's immersion sessions */
+  function inputMins(from, to) {
+    var j = peek(), out = { watch: 0, read: 0, listen: 0, raw: 0, jpSub: 0 }, k;
+    Object.keys(j.input).forEach(function (d) { if (d >= from && d <= to) for (k in out) out[k] += +j.input[d][k] || 0; });
+    KOS.sessions.all().forEach(function (e) {
+      var m = e && e.type === "focus" && e.date >= from && e.date <= to && e.metrics && e.metrics.immersion;
+      if (m && out[m] != null && !KOS.sessions.undone(e)) out[m] += Math.max(0, Math.round(KOS.sessions.secsFor(e, "ja") / 60));
+    });
+    out.total = out.watch + out.read + out.listen + out.raw + out.jpSub;
+    return out;
+  }
   /* planDay(t) → the day's four blocks (§2), computed, never stored. Input is never cut; when
      reviews run long, new material shrinks. */
   function planDay(t) {
@@ -419,15 +422,16 @@
     var b = T().newBudget(j.facets, t, { dailyMin: daily, inputMin: input, outputMin: output });
     var queue = T().queue(j.facets, t, KOS.srs.weights());
     var next = nextLesson(), newMin = next ? Math.max(0, Math.round(daily - input - output - b.reviewMin)) : 0;
-    /* JM-38: input and output keep their room in the budget (new material never grows into
-       it), but the app runs neither block yet — no input logging, no speaking exercise
-       (speech: false) — so they are `inApp: false`: left out of the total and the Today bar */
+    /* JM-38: input and output keep their room in the budget. Output has no exercise yet
+       (`inApp: false`, out of the total and the Today bar); input runs through Focus (JM-48),
+       `done` its minutes logged on the day */
+    var inp = inputMins(t, t).total;
     return {
       day: t, dailyMin: daily,
       reviews: { n: queue.length, min: Math.round(b.reviewMin) },
       learn: next ? { lesson: next.id, title: next.title, min: newMin, items: b.newItems, heavy: b.newItems < 6 } : null,
-      input: { min: input, inApp: false }, output: { min: output, inApp: false },
-      total: Math.round(b.reviewMin + (next ? newMin : 0))
+      input: { min: input, inApp: true, done: inp }, output: { min: output, inApp: false },
+      total: Math.round(b.reviewMin + (next ? newMin : 0) + Math.max(0, input - inp))
     };
   }
 
@@ -519,7 +523,7 @@
     recordCheckpoint: recordCheckpoint, award: award, paidToday: paidToday,
     mine: mine, addInput: addInput, setSettings: setSettings,
     noteSpeed: noteSpeed, fluency: fluency, rework: rework,
-    started: started, due: due, nextLesson: nextLesson, planDay: planDay, skills: skills, timeline: timeline,
+    started: started, due: due, nextLesson: nextLesson, planDay: planDay, input: inputMins, skills: skills, timeline: timeline,
     peek: peek, ui: U,
     PAY: { review: REVIEW_XP, reviewCap: REVIEW_CAP, lesson: LESSON_PAY, checkpoint: CHECK_PAY, gate: GATE_PAY }, PASS: PASS, MILESTONES: MILESTONES, MIN_WORDS: MIN_WORDS
   };

@@ -619,8 +619,9 @@
     var checkLabel = "✓ Check · " + plural(spec.cases.length, "test");
     var checkBtn = el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", "data-ui": "code.check",
       text: checkLabel, onclick: doCheck });
-    var runBind = KOS.codeUI.bindRun(runBtn, { lesson: t.lesson, label: "▶ Run" });
-    var checkBind = KOS.codeUI.bindRun(checkBtn, { lesson: t.lesson, label: checkLabel, limit: false });
+    var checking = false, held = function () { return checking; };   // CO-42: the check holds both buttons
+    var runBind = KOS.codeUI.bindRun(runBtn, { lesson: t.lesson, label: "▶ Run", busy: held });
+    var checkBind = KOS.codeUI.bindRun(checkBtn, { lesson: t.lesson, label: checkLabel, limit: false, busy: held });
     var crumb = el("nav", { class: "k-cx-crumb", "aria-label": "Breadcrumb" }, [
       el("button", { type: "button", class: "k-link", text: "Code", onclick: function () { KOS.show("subject", SID); } }), " › ",
       arg.from === "daily" ? "Daily 20 › " + dayLabel(KOS.srs.todayISO())
@@ -744,14 +745,14 @@
     }
     function doCheck() {
       if (checkBtn.disabled) return;
-      checkBtn.disabled = true; runBtn.disabled = true; ed.running(true);
+      checking = true; checkBtn.disabled = true; runBtn.disabled = true; ed.running(true);
       selTab("tests");
       testsPane.innerHTML = "";
       testsPane.appendChild(KOS.codeUI.results(null, { running: true, total: spec.cases.length, cases: spec.cases }));
       checkBtn.textContent = "Checking…";
       say("Running " + plural(spec.cases.length, "case") + ".");
       KOS.codeRun.check(spec, ed.files()).then(function (c) {
-        lastCheck = c;
+        lastCheck = c; checking = false;
         runBind.sync(); checkBind.sync(); ed.running(false);
         testsPane.innerHTML = "";
         probPane.innerHTML = "";
@@ -1530,7 +1531,7 @@
         el("div", { class: "k-card-head" }, [el("span", { class: "k-card-title", text: "Runner and full .NET runtime" })]),
         el("div", { class: "k-cx-runstates" }, [
           el("div", { class: "k-cx-runstate", "data-state": "on" }, [el("span", { class: "k-kicker", text: "In-app runner" }), el("b", { text: "● Ready · works offline" }),
-            el("small", { text: "Units 1–6 · time limit 2 seconds a run" })]),
+            el("small", { text: "Units 1–6 · time limit " + KOS.codeRun.runnerStatus("interp").limitMs / 1000 + " seconds a run" })]),   // CO-41: the runner's own
           runtimeState()
         ]),
         el("p", { class: "k-cx-note", text: "Your code runs only on this device, in a worker with no network and no access to the rest of the app." })

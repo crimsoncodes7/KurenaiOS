@@ -261,7 +261,7 @@
         err.kind === "timeout" || isRunner ? null : el("span", { class: "k-mono", text: x.code }),
         x.line ? el("span", { class: "k-cx-err-line", text: "line " + x.line }) : null
       ].filter(Boolean)),
-      x.msg ? el("p", { class: isRunner ? "k-cx-err-plain" : "k-cx-err-raw k-mono", text: err.kind === "timeout" ? (opts.caseNo ? "Stopped after 2 seconds in case " + opts.caseNo + "." : x.msg) : x.msg }) : null,
+      x.msg ? el("p", { class: isRunner ? "k-cx-err-plain" : "k-cx-err-raw k-mono", text: err.kind === "timeout" && opts.caseNo ? x.msg.replace(/\.$/, "") + " in case " + opts.caseNo + "." : x.msg }) : null,   // CO-41: the stop's own words
       !isRunner && x.plain ? el("p", { class: "k-cx-err-plain", text: err.kind === "timeout" ? "Did not finish — is there a loop whose condition never becomes false?" : x.plain }) : null,
       x.usually ? el("p", { class: "k-cx-err-why", text: "Usually because: " + x.usually }) : null,
       opts.after ? el("p", { class: "k-cx-err-after", text: opts.after }) : null
@@ -284,10 +284,13 @@
       else if (seen && off) { off(); off = null; return; }
       btn.setAttribute("data-runner", st.runner);
       btn.setAttribute("data-runner-state", st.state);
-      var active = st.state === "booting" || st.state === "busy";
+      /* CO-42: a run the page holds (a check's cases, one by one) keeps the button busy, its label the page's */
+      var held = opts.busy ? !!opts.busy() : false;
+      var active = held || st.state === "booting" || st.state === "busy";
       var extraDisabled = opts.disabled ? !!opts.disabled() : false;
       btn.disabled = active || extraDisabled;
-      if (st.state === "booting" && showLimit) btn.textContent = bootLabel;
+      if (held) { /* the page's label stays */ }
+      else if (st.state === "booting" && showLimit) btn.textContent = bootLabel;
       else if (st.state === "busy") {
         if (opts.busyLabel) btn.textContent = opts.busyLabel;
         else if (showLimit) btn.textContent = baseLabel;
@@ -722,7 +725,7 @@
       } });
     var runBtn = el("button", { type: "button", class: "k-btn k-btn--sm", "data-ui": "code.listing-run", text: "▶ Run", onclick: go });
     var runBind = bindRun(runBtn, { lesson: opts.lesson, label: "▶ Run" });
-    ed = editor({ value: orig, file: run.cap || "Listing", lang: opts.lesson && KOS.code && KOS.code.runnerFor(opts.lesson) === "sql" ? "sql" : null, compact: true, noBar: true, label: "Listing" + (run.cap ? ": " + run.cap : ""),
+    ed = editor({ value: orig, file: run.cap || "Listing", lesson: opts.lesson, lang: opts.lesson && KOS.code && KOS.code.runnerFor(opts.lesson) === "sql" ? "sql" : null, compact: true, noBar: true, label: "Listing" + (run.cap ? ": " + run.cap : ""),
       actions: [runBtn, reset, copy],
       onRun: go,
       onChange: function (v) { reset.disabled = v === orig; if (kept) { if (v === orig) delete kept[run.id]; else kept[run.id] = v; } } });
