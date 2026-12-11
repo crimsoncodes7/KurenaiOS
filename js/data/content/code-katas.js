@@ -28,6 +28,8 @@
       .replace(/(\$@|@\$|\$|@)?"(?:[^"\\\n]|\\.)*"/g, function (m, p) { return p && p.indexOf("$") >= 0 ? m : '""'; })
       .replace(/'(?:[^'\\\n]|\\.)'/g, "' '");
   }
+  /* a rule on the source as written (a regular expression's text lives in a string) */
+  function raw(re, msg, id) { return { id: id || "raw", test: function (s) { return re.test(String(s || "")); }, msg: msg }; }
   function count(s, re) { return (bare(s).match(re) || []).length; }
   function uses(re, msg, id) { return { id: id || "uses", test: function (s) { return re.test(bare(s)); }, msg: msg }; }
   function bans(re, msg, id) { return { id: id || "bans", test: function (s) { return !re.test(bare(s)); }, msg: msg }; }
@@ -1285,6 +1287,338 @@ while (line != "end")
     }
     line = Console.ReadLine();
 }
-foreach (var pair in stock) Console.WriteLine($"{pair.Key} {pair.Value}");` }
+foreach (var pair in stock) Console.WriteLine($"{pair.Key} {pair.Value}");` },
+
+    /* ================================================================
+       Unit 5 · Text: strings, parsing, formatting
+       ================================================================ */
+    "k-u5-ledger-format": { unit: "U5", lesson: "5.3", kind: "refactor", title: "Let the format do it", tier: "core", minutes: 20,
+      concepts: ["align", "format-numbers"], requires: ["split", "decimal", "input-loop"],
+      statement: ["The starter prints a ledger by padding with loops and grouping thousands by hand. Refactor it:", { ol: [
+        "Keep the output exactly the same for any lines `name amount` (at most two decimal places) up to `end`: the name in 12 columns on the left, the amount in 14 on the right with thousands separators and two decimals, then a `TOTAL` line.",
+        "Do the padding and grouping with alignment and a format specifier in an interpolated string — no `PadLeft`, no `PadRight`, no hand-made separators.",
+        "Use only one loop: the one reading the lines."
+      ] }],
+      starter: `string line = Console.ReadLine();
+decimal total = 0;
+while (line != "end")
+{
+    string[] p = line.Split(' ');
+    decimal amount = decimal.Parse(p[1]);
+    total += amount;
+    string name = p[0];
+    while (name.Length < 12) name = name + " ";
+    string money = Money(amount);
+    while (money.Length < 14) money = " " + money;
+    Console.WriteLine(name + money);
+    line = Console.ReadLine();
+}
+string t = "TOTAL";
+while (t.Length < 12) t = t + " ";
+string tm = Money(total);
+while (tm.Length < 14) tm = " " + tm;
+Console.WriteLine(t + tm);
+
+string Money(decimal d)
+{
+    decimal size = Math.Abs(d);
+    string whole = ((long)size).ToString();
+    string grouped = "";
+    int k = 0;
+    for (int i = whole.Length - 1; i >= 0; i--)
+    {
+        grouped = whole[i] + grouped;
+        k++;
+        if (k % 3 == 0 && i > 0) grouped = "," + grouped;
+    }
+    int pence = (int)Math.Round(size * 100 % 100);
+    return (d < 0 ? "-" : "") + grouped + "." + pence.ToString("D2");
+}
+`,
+      examples: [{ stdin: "rent 1250\nfood 312.4\nrefund -45.5\nend", out: "rent              1,250.00\nfood                312.40\nrefund              -45.50\nTOTAL             1,516.90" }, { stdin: "end", out: "TOTAL                 0.00" }],
+      hidden: [{ stdin: "car 1234567.89\nend", out: "car           1,234,567.89\nTOTAL         1,234,567.89" }, { stdin: "averyveryverylongname 3\nx 0.07\nend", out: "averyveryverylongname          3.00\nx                     0.07\nTOTAL                 3.07" }, { stdin: "a -0.5\nb 999.99\nc 0.01\nend", out: "a                    -0.50\nb                   999.99\nc                     0.01\nTOTAL               999.50" }],
+      rules: [bans(/\bPad(Left|Right)\b/, "No PadLeft or PadRight: alignment ({x,-12} and {x,14}) does the padding.", "no-pad"), uses(/:N2\}/, "Group the thousands with the N2 format.", "n2"), loops(1, "Use only the loop that reads the lines.")],
+      hints: ["{value,14} pads on the left to 14 characters; {value,-12} pads on the right.",
+        "N2 gives the separators and two decimals: {amount,14:N2}.",
+        "The whole Money method goes: one Console.WriteLine($\"{p[0],-12}{amount,14:N2}\"); per line, and the same for TOTAL."],
+      answer: `string line = Console.ReadLine();
+decimal total = 0;
+while (line != "end")
+{
+    string[] p = line.Split(' ');
+    decimal amount = decimal.Parse(p[1]);
+    total += amount;
+    Console.WriteLine($"{p[0],-12}{amount,14:N2}");
+    line = Console.ReadLine();
+}
+Console.WriteLine($"{"TOTAL",-12}{total,14:N2}");` },
+
+    "k-u5-csv-table": { unit: "U5", lesson: "5.4", kind: "algorithm", title: "A table from CSV", tier: "core", minutes: 25,
+      concepts: ["tryparse", "align"], requires: ["split", "format-numbers", "input-loop"],
+      statement: ["Read CSV lines `item,qty,price` until `end`; the first line is a header to skip.", { ol: [
+        "Skip a line that has not exactly three fields, or whose quantity is not a whole number or price not a decimal (`TryParse`), printing `line N skipped` (N counts from 1 at the header).",
+        "Print each good line as `{item,-10}{qty,4}{qty × price,9:F2}`.",
+        "Finish with a line of 23 dashes and `{\"TOTAL\",-14}{total,9:F2}`."
+      ] }],
+      starter: `Console.ReadLine();
+string line = Console.ReadLine();
+`,
+      examples: [{ stdin: "item,qty,price\ntea,2,1.20\nscone,3,2.75\nend", out: "tea          2     2.40\nscone        3     8.25\n-----------------------\nTOTAL             10.65" }, { stdin: "item,qty,price\nend", out: "-----------------------\nTOTAL              0.00" }],
+      hidden: [{ stdin: "item,qty,price\njam,x,1\nmilk,1\nbread,1,two\neggs,12,0.25\n,1,1\nend", out: "line 2 skipped\nline 3 skipped\nline 4 skipped\neggs        12     3.00\n             1     1.00\n-----------------------\nTOTAL              4.00" }, { stdin: "item,qty,price\ncake,1,1000.5,extra\nhoney,0,9.99\nend", out: "line 2 skipped\nhoney        0     0.00\n-----------------------\nTOTAL              0.00" }, { stdin: "item,qty,price\npie,-2,3.5\nend", out: "pie         -2    -7.00\n-----------------------\nTOTAL             -7.00" }],
+      rules: [uses(/TryParse/, "Check the numbers with TryParse.", "tryparse")],
+      hints: ["Keep a line counter: the header is line 1, so the first data line is 2.",
+        "string[] f = line.Split(','); if (f.Length != 3 || !int.TryParse(f[1], out int q) || !decimal.TryParse(f[2], out decimal p)) …",
+        "{item,-10} pads on the right, {qty,4} on the left; new string('-', 23) draws the rule."],
+      answer: `Console.ReadLine();
+int n = 1;
+decimal total = 0;
+string line = Console.ReadLine();
+while (line != "end")
+{
+    n++;
+    string[] f = line.Split(',');
+    if (f.Length != 3 || !int.TryParse(f[1], out int qty) || !decimal.TryParse(f[2], out decimal price))
+    {
+        Console.WriteLine($"line {n} skipped");
+    }
+    else
+    {
+        decimal cost = qty * price;
+        total += cost;
+        Console.WriteLine($"{f[0],-10}{qty,4}{cost,9:F2}");
+    }
+    line = Console.ReadLine();
+}
+Console.WriteLine(new string('-', 23));
+Console.WriteLine($"{"TOTAL",-14}{total,9:F2}");` },
+
+    "k-u5-word-wrap": { unit: "U5", lesson: "5.5", kind: "algorithm", title: "Wrap the paragraph", tier: "stretch", minutes: 30, phone: false,
+      concepts: ["stringbuilder", "split"], requires: ["string-methods", "list", "foreach", "tryparse"],
+      statement: ["The first line is a width; the second a paragraph (perhaps with extra spaces).", { ol: [
+        "A width that is not a whole number of at least 1 prints `bad width` and nothing else.",
+        "Wrap the words greedily: as many as fit on a line of at most that width, one space between them. A word longer than the width sits on a line of its own. Build each line with a `StringBuilder`.",
+        "Print the lines, then `lines N, longest L` (`lines 0, longest 0` for no words)."
+      ] }],
+      starter: `string widthText = Console.ReadLine();
+string text = Console.ReadLine();
+`,
+      examples: [{ stdin: "16\nThe quick brown fox jumps over the lazy dog", out: "The quick brown\nfox jumps over\nthe lazy dog\nlines 3, longest 15" }, { stdin: "zero\nhello", out: "bad width" }],
+      hidden: [{ stdin: "10\n", out: "lines 0, longest 0" }, { stdin: "5\nextraordinary  is   a long word", out: "extraordinary\nis a\nlong\nword\nlines 4, longest 13" }, { stdin: "1\na b c", out: "a\nb\nc\nlines 3, longest 1" }, { stdin: "80\nshort line", out: "short line\nlines 1, longest 10" }, { stdin: "0\nx", out: "bad width" }],
+      rules: [uses(/StringBuilder/, "Build each line with a StringBuilder.", "sb")],
+      hints: ["Split(' ', StringSplitOptions.RemoveEmptyEntries) drops the empty words that extra spaces make.",
+        "Before adding a word: if the line is not empty and line.Length + 1 + word.Length > width, the line is full — keep it and Clear() the builder.",
+        "Keep the finished lines in a List<string> so you can count them and find the longest after printing."],
+      answer: `using System.Text;
+string widthText = Console.ReadLine();
+string text = Console.ReadLine() ?? "";
+if (!int.TryParse(widthText, out int width) || width < 1)
+{
+    Console.WriteLine("bad width");
+    return;
+}
+var lines = new List<string>();
+var sb = new StringBuilder();
+foreach (string word in text.Split(' ', StringSplitOptions.RemoveEmptyEntries))
+{
+    if (sb.Length > 0 && sb.Length + 1 + word.Length > width)
+    {
+        lines.Add(sb.ToString());
+        sb.Clear();
+    }
+    if (sb.Length > 0) sb.Append(' ');
+    sb.Append(word);
+}
+if (sb.Length > 0) lines.Add(sb.ToString());
+int longest = 0;
+foreach (string l in lines)
+{
+    Console.WriteLine(l);
+    if (l.Length > longest) longest = l.Length;
+}
+Console.WriteLine($"lines {lines.Count}, longest {longest}");` },
+
+    "k-u5-names": { unit: "U5", lesson: "5.7", kind: "algorithm", title: "Tidy the register", tier: "core", minutes: 25,
+      concepts: ["char-methods", "comparison"], requires: ["string-methods", "split", "join", "list", "sorting", "stringbuilder"],
+      statement: ["Read names, one per line, until `end`. Blank lines are skipped.", { ol: [
+        "Tidy each name: trim it, squeeze runs of spaces to one, and capitalise the first letter of every part — after a space, a hyphen or an apostrophe — making the other letters lower case (`  o'NEIL-smith  ` is `O'Neil-Smith`).",
+        "Drop a name already in the list, comparing without regard to case.",
+        "Print the names sorted with `StringComparison.OrdinalIgnoreCase`, then `N names`."
+      ] }],
+      starter: `var names = new List<string>();
+string line = Console.ReadLine();
+`,
+      examples: [{ stdin: "  ada   lovelace\nKAI\n o'NEIL-smith \nkai\nend", out: "Ada Lovelace\nKai\nO'Neil-Smith\n3 names" }, { stdin: "end", out: "0 names" }],
+      hidden: [{ stdin: "\n   \nend", out: "0 names" }, { stdin: "zoë\nÉmile zola\nbob\nend", out: "Bob\nZoë\nÉmile Zola\n3 names" }, { stdin: "mary-jane o'hara\nMARY-JANE O'HARA\nanne\nend", out: "Anne\nMary-Jane O'Hara\n2 names" }],
+      rules: [uses(/OrdinalIgnoreCase/, "Compare and sort with StringComparison.OrdinalIgnoreCase.", "ignore-case"), uses(/char\.To(Upper|Lower)/, "Change each letter's case with char.ToUpper and char.ToLower.", "char")],
+      hints: ["Split(' ', StringSplitOptions.RemoveEmptyEntries) then string.Join(\" \", parts) squeezes the spaces.",
+        "Walk the characters with a flag 'start of a part': set it after ' ', '-' or '\\''; char.ToUpper at a start, char.ToLower otherwise.",
+        "Before adding, check every name already kept with string.Equals(a, b, StringComparison.OrdinalIgnoreCase); sort with string.Compare(a, b, StringComparison.OrdinalIgnoreCase)."],
+      answer: `using System.Text;
+var names = new List<string>();
+string line = Console.ReadLine();
+while (line != "end")
+{
+    string tidy = Tidy(line);
+    if (tidy != "" && !Has(names, tidy)) names.Add(tidy);
+    line = Console.ReadLine();
+}
+names.Sort((a, b) => string.Compare(a, b, StringComparison.OrdinalIgnoreCase));
+foreach (string n in names) Console.WriteLine(n);
+Console.WriteLine($"{names.Count} names");
+
+string Tidy(string raw)
+{
+    string squeezed = string.Join(" ", raw.Split(' ', StringSplitOptions.RemoveEmptyEntries));
+    var sb = new StringBuilder();
+    bool start = true;
+    foreach (char c in squeezed)
+    {
+        sb.Append(start ? char.ToUpper(c) : char.ToLower(c));
+        start = c == ' ' || c == '-' || c == '\\'';
+    }
+    return sb.ToString();
+}
+bool Has(List<string> list, string name)
+{
+    foreach (string n in list)
+    {
+        if (string.Equals(n, name, StringComparison.OrdinalIgnoreCase)) return true;
+    }
+    return false;
+}` },
+
+    "k-u5-log-users": { unit: "U5", lesson: "5.8", kind: "algorithm", title: "Who did what", tier: "stretch", minutes: 30, phone: false,
+      concepts: ["regex", "regex-groups"], requires: ["dictionary", "input-loop", "sorting", "join"],
+      statement: ["Read log lines until `end`. A good line looks like `2026-12-11 09:15:02 user=ada action=login` — a date, a time, then `user=` and `action=` with letters and digits.", { ol: [
+        "Match each line with one regular expression with named groups for the user and the action; a line that does not match counts as bad.",
+        "Count each user's actions.",
+        "Print the users in ordinal order as `user: action n, action n` (actions in the order that user first did them), then `bad N`."
+      ] }],
+      starter: `using System.Text.RegularExpressions;
+string line = Console.ReadLine();
+`,
+      examples: [{ stdin: "2026-12-11 09:15:02 user=kai action=login\n2026-12-11 09:16:40 user=ada action=login\n2026-12-11 09:20:00 user=kai action=upload\nnot a log line\n2026-12-11 09:31:12 user=kai action=login\nend", out: "ada: login 1\nkai: login 2, upload 1\nbad 1" }, { stdin: "end", out: "bad 0" }],
+      hidden: [{ stdin: "junk\n\nend", out: "bad 2" }, { stdin: "2026-12-11 10:00:00 user=bo action=x\n2026-12-11 10:00:00 user=Bo action=x\n2026-12-11 10:00:00 user=bo action=x extra\nend", out: "Bo: x 1\nbo: x 1\nbad 1" }, { stdin: "2026-1-11 10:00:00 user=a action=b\n2026-12-11 10:00 user=a action=b\n2026-12-11 23:59:59 user=z9 action=logout\nend", out: "z9: logout 1\nbad 2" }],
+      rules: [raw(/\(\?<\w+>/, "Name the groups: (?<user>…) and (?<action>…).", "named")],
+      hints: ["^\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}:\\d{2} user=(?<user>\\w+) action=(?<action>\\w+)$ — anchor both ends.",
+        "m.Groups[\"user\"].Value reads a named group; a Dictionary<string, Dictionary<string, int>> holds each user's counts (it keeps first-seen order).",
+        "Sort the user names with string.CompareOrdinal, then join each inner pair as $\"{action} {n}\" with \", \"."],
+      answer: `using System.Text.RegularExpressions;
+var log = new Regex(@"^\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}:\\d{2} user=(?<user>\\w+) action=(?<action>\\w+)$");
+var counts = new Dictionary<string, Dictionary<string, int>>();
+int bad = 0;
+string line = Console.ReadLine();
+while (line != "end")
+{
+    Match m = log.Match(line);
+    if (!m.Success) bad++;
+    else
+    {
+        string user = m.Groups["user"].Value, action = m.Groups["action"].Value;
+        if (!counts.ContainsKey(user)) counts[user] = new Dictionary<string, int>();
+        counts[user][action] = counts[user].GetValueOrDefault(action) + 1;
+    }
+    line = Console.ReadLine();
+}
+var users = new List<string>(counts.Keys);
+users.Sort((a, b) => string.CompareOrdinal(a, b));
+foreach (string u in users)
+{
+    var parts = new List<string>();
+    foreach (var pair in counts[u]) parts.Add($"{pair.Key} {pair.Value}");
+    Console.WriteLine($"{u}: {string.Join(", ", parts)}");
+}
+Console.WriteLine($"bad {bad}");` },
+
+    "k-u5-durations": { unit: "U5", lesson: "5.9", kind: "algorithm", title: "Add up the durations", tier: "core", minutes: 25,
+      concepts: ["timespan", "regex-groups"], requires: ["regex", "tryparse", "format-numbers", "input-loop"],
+      statement: ["Read durations, one per line, until `end`, written like `1h30m`, `45m`, `2h`, `90s` or `1h5m30s` (hours, minutes, seconds, each part optional but in that order, at least one).", { ol: [
+        "Read the parts with a regular expression; anything else prints `bad: TEXT`.",
+        "Add the good ones up as a `TimeSpan`, printing each as `TEXT = H:MM:SS`.",
+        "Print `total H:MM:SS` and `longest TEXT` (the first, if several tie), or only `total 0:00:00` if there were none."
+      ] }],
+      starter: `using System.Text.RegularExpressions;
+string line = Console.ReadLine();
+`,
+      examples: [{ stdin: "1h30m\n45m\n90s\nend", out: "1h30m = 1:30:00\n45m = 0:45:00\n90s = 0:01:30\ntotal 2:16:30\nlongest 1h30m" }, { stdin: "end", out: "total 0:00:00" }],
+      hidden: [{ stdin: "h\n30m1h\n\n1.5h\nend", out: "bad: h\nbad: 30m1h\nbad:\nbad: 1.5h\ntotal 0:00:00" }, { stdin: "25h\n59m59s\n1s\nend", out: "25h = 25:00:00\n59m59s = 0:59:59\n1s = 0:00:01\ntotal 26:00:00\nlongest 25h" }, { stdin: "2h\n120m\n7200s\nend", out: "2h = 2:00:00\n120m = 2:00:00\n7200s = 2:00:00\ntotal 6:00:00\nlongest 2h" }],
+      rules: [uses(/TimeSpan/, "Keep the time as a TimeSpan.", "timespan")],
+      hints: ["^(?:(\\d+)h)?(?:(\\d+)m)?(?:(\\d+)s)?$ — and reject the empty match: the line must not be \"\".",
+        "An empty group's Value is \"\": read each with int.TryParse(…, out int h) and treat a failure as 0.",
+        "new TimeSpan(h, m, s) builds one; print with (int)t.TotalHours and t.Minutes:D2 and t.Seconds:D2."],
+      answer: `using System.Text.RegularExpressions;
+var rx = new Regex(@"^(?:(\\d+)h)?(?:(\\d+)m)?(?:(\\d+)s)?$");
+TimeSpan total = TimeSpan.Zero, longest = TimeSpan.Zero;
+string longestText = "";
+string line = Console.ReadLine();
+while (line != "end")
+{
+    Match m = rx.Match(line);
+    if (line == "" || !m.Success)
+    {
+        Console.WriteLine($"bad: {line}");
+        line = Console.ReadLine();
+        continue;
+    }
+    int.TryParse(m.Groups[1].Value, out int h);
+    int.TryParse(m.Groups[2].Value, out int min);
+    int.TryParse(m.Groups[3].Value, out int s);
+    var t = new TimeSpan(h, min, s);
+    Console.WriteLine($"{line} = {Show(t)}");
+    total += t;
+    if (longestText == "" || t > longest)
+    {
+        longest = t;
+        longestText = line;
+    }
+    line = Console.ReadLine();
+}
+Console.WriteLine($"total {Show(total)}");
+if (longestText != "") Console.WriteLine($"longest {longestText}");
+
+string Show(TimeSpan t) => $"{(int)t.TotalHours}:{t.Minutes:D2}:{t.Seconds:D2}";` },
+
+    "k-u5-birthdays": { unit: "U5", lesson: "5.9", kind: "algorithm", title: "Next birthdays", tier: "stretch", minutes: 30, phone: false,
+      concepts: ["datetime", "date-format"], requires: ["tryparse", "timespan", "split", "input-loop", "culture"],
+      statement: ["The first line is today's date as `yyyy-MM-dd`. Then lines `name yyyy-MM-dd` until `end`. Read every date with `DateTime.TryParseExact` and `CultureInfo.InvariantCulture`.", { ol: [
+        "A date that does not parse prints `name: bad date`; one after today prints `name: not born yet`.",
+        "Otherwise work out the age in whole years today, and the next birthday on or after today (`AddYears`: a 29 February birthday falls on 28 February in other years).",
+        "Print `name: age A, next Ddd d MMM yyyy in D days` — the date in that format, invariant culture."
+      ] }],
+      starter: `using System.Globalization;
+string todayText = Console.ReadLine();
+`,
+      examples: [{ stdin: "2026-12-11\nada 1990-03-15\nkai 2001-12-11\nend", out: "ada: age 36, next Mon 15 Mar 2027 in 94 days\nkai: age 25, next Fri 11 Dec 2026 in 0 days" }, { stdin: "2026-12-11\nend", out: "" }],
+      hidden: [{ stdin: "2026-12-11\nleap 2004-02-29\nbad 2026-13-01\nsoon 2027-01-01\nnew 2026-12-12\nend", out: "leap: age 22, next Sun 28 Feb 2027 in 79 days\nbad: bad date\nsoon: not born yet\nnew: not born yet" }, { stdin: "2028-02-29\nleap 2004-02-29\nyday 2000-02-28\nend", out: "leap: age 24, next Tue 29 Feb 2028 in 0 days\nyday: age 28, next Wed 28 Feb 2029 in 365 days" }, { stdin: "2026-01-01\neve 1999-12-31\nend", out: "eve: age 26, next Thu 31 Dec 2026 in 364 days" }],
+      rules: [uses(/TryParseExact/, "Read the dates with DateTime.TryParseExact.", "exact"), uses(/AddYears/, "Find the birthday with AddYears.", "addyears")],
+      hints: ["DateTime.TryParseExact(text, \"yyyy-MM-dd\", CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime d)",
+        "This year's birthday: born.AddYears(today.Year - born.Year). If it is before today the next one is a year later, and the age is one less.",
+        "(next - today).Days is the gap; next.ToString(\"ddd d MMM yyyy\", CultureInfo.InvariantCulture) the date."],
+      answer: `using System.Globalization;
+DateTime today = DateTime.ParseExact(Console.ReadLine(), "yyyy-MM-dd", CultureInfo.InvariantCulture);
+string line = Console.ReadLine();
+while (line != "end")
+{
+    string[] p = line.Split(' ');
+    line = Console.ReadLine();
+    if (!DateTime.TryParseExact(p[1], "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime born))
+    {
+        Console.WriteLine($"{p[0]}: bad date");
+        continue;
+    }
+    if (born > today)
+    {
+        Console.WriteLine($"{p[0]}: not born yet");
+        continue;
+    }
+    int age = today.Year - born.Year;
+    DateTime next = born.AddYears(age);
+    if (next < today)
+    {
+        next = born.AddYears(age + 1);
+    }
+    else if (next > today) age--;
+    Console.WriteLine($"{p[0]}: age {age}, next {next.ToString("ddd d MMM yyyy", CultureInfo.InvariantCulture)} in {(next - today).Days} days");
+}` }
   } });
 })();
