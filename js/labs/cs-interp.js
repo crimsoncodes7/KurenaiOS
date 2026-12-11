@@ -954,9 +954,9 @@
   const byteList = (arr) => new CsList(Array.from(arr, (x) => new B8(x)), "System.Byte", true);
   const bytesOf = (v) => v instanceof CsList ? v.items.map(nv) : [];
   function encGet(enc, s) {
-    if (enc.name === "ASCII") return [...s].map((c) => { const k = c.codePointAt(0); return k < 128 ? k : 63; });
+    if (enc.name === "ASCII") return s.split("").map((c) => { const k = c.charCodeAt(0); return k < 128 ? k : 63; });
     if (enc.name === "Unicode") { const out = []; for (let i = 0; i < s.length; i++) { const k = s.charCodeAt(i); out.push(k & 255, k >> 8); } return out; }
-    if (enc.name === "Latin1") return [...s].map((c) => { const k = c.codePointAt(0); return k < 256 ? k : 63; });
+    if (enc.name === "Latin1") return s.split("").map((c) => { const k = c.charCodeAt(0); return k < 256 ? k : 63; });
     return utf8(s);
   }
   function encStr(enc, b) {
@@ -1814,7 +1814,7 @@
     }
     function enumerate(v, line) {
       if (v === null || v === undefined) throw exc("NullReferenceException", "Object reference not set to an instance of an object.", line);
-      if (typeof v === "string") return [...v].map((c) => new Ch(c));
+      if (typeof v === "string") return v.split("").map((c) => new Ch(c));   // UTF-16 units, as .NET
       if (v instanceof CsList) return v.items.slice();
       if (v instanceof CsDict) return dentries(v).map((e) => new CsKvp(e[0], e[1]));
       if (v instanceof CsSet) return v.sorted ? [...v.map.values()].sort(cmpVals) : [...v.map.values()];
@@ -2772,7 +2772,7 @@
             return new CsList(parts, "System.String", true);
           }
           case "PadLeft": return s.padStart(nv(a[0]), a[1] ? str(a[1]) : " "); case "PadRight": return s.padEnd(nv(a[0]), a[1] ? str(a[1]) : " ");
-          case "ToCharArray": return new CsList([...s].map((c) => new Ch(c)), "System.Char", true);
+          case "ToCharArray": return new CsList(s.split("").map((c) => new Ch(c)), "System.Char", true);
           case "Equals": return typeof a[1] === "string" && /IgnoreCase$/.test(a[1]) ? s.toLowerCase() === str(a[0]).toLowerCase() : s === a[0];
           case "CompareTo": return Math.sign(s.localeCompare(str(a[0]), "en", { caseFirst: "lower" }));
           case "Insert": return s.slice(0, nv(a[0])) + str(a[1]) + s.slice(nv(a[0]));
