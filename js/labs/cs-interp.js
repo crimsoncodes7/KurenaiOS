@@ -994,6 +994,9 @@
      strings by their lower case; a Sorted* collection lists in key order */
   const dkey = (o, v) => o.ci && typeof v === "string" ? "s" + v.toLowerCase() : keyOf(v);
   const NETNAME = { int: "System.Int32", long: "System.Int64", string: "System.String", double: "System.Double", bool: "System.Boolean", char: "System.Char", decimal: "System.Decimal", float: "System.Single", object: "System.Object", byte: "System.Byte" };
+  /* a dictionary's value type back to its keyword, for its default (0m, false, '\0' …) */
+  const SHORTNAME = {};
+  Object.keys(NETNAME).forEach((k) => { SHORTNAME[NETNAME[k]] = k; });
   const netName = (ty) => !ty ? "System.Object" : NETNAME[ty.name] || ty.name;
 
   // ───────────────────────── formatting ─────────────────────────
@@ -1236,7 +1239,7 @@
       if (!ty) return null;
       if (ty.arr || ty.nullable) return null;
       if (ty.name === "byte") return new B8(0);
-      switch (ty.name) { case "int": case "long": case "short": return 0; case "double": case "float": case "decimal": return new D(0); case "bool": return false; case "char": return new Ch("\0"); }
+      switch (ty.name) { case "int": case "long": case "short": return 0; case "double": case "float": return new D(0); case "decimal": return decm(0, 0); case "bool": return false; case "char": return new Ch("\0"); }
       if (ty.name === "DateTime" || ty.name === "DateOnly") return new CsDate(DT_MIN, ty.name === "DateOnly" ? "date" : null);
       if (ty.name === "TimeSpan") return new CsSpan(0);
       if (enums.has(ty.name)) { const e = enums.get(ty.name); return new CsEnum(e.name, e.members[0] ? e.members[0].name : "0", 0); }
@@ -2836,10 +2839,10 @@
           case "TryAdd": { const k = dkey(o, a[0]); if (o.map.has(k)) return false; o.map.set(k, [a[0], a[1]]); return true; }
           case "ContainsKey": return o.map.has(dkey(o, a[0]));
           case "ContainsValue": return [...o.map.values()].some((e) => equals(e[1], a[0]));
-          case "Remove": { const k = dkey(o, a[0]); const had = o.map.get(k); if (a[1] instanceof Ref) a[1].set(had ? had[1] : defaultOf({ name: o.tv === "System.Int32" ? "int" : "x" })); return o.map.delete(k); }
+          case "Remove": { const k = dkey(o, a[0]); const had = o.map.get(k); if (a[1] instanceof Ref) a[1].set(had ? had[1] : defaultOf({ name: SHORTNAME[o.tv] || "x" })); return o.map.delete(k); }
           case "Clear": o.map.clear(); return;
-          case "TryGetValue": { const k = dkey(o, a[0]); if (o.map.has(k)) { a[1].set(o.map.get(k)[1]); return true; } a[1].set(defaultOf({ name: o.tv === "System.Int32" ? "int" : o.tv === "System.Double" ? "double" : "x" })); return false; }
-          case "GetValueOrDefault": { const k = dkey(o, a[0]); return o.map.has(k) ? o.map.get(k)[1] : a.length > 1 ? a[1] : defaultOf({ name: o.tv === "System.Int32" ? "int" : "x" }); }
+          case "TryGetValue": { const k = dkey(o, a[0]); if (o.map.has(k)) { a[1].set(o.map.get(k)[1]); return true; } a[1].set(defaultOf({ name: SHORTNAME[o.tv] || "x" })); return false; }
+          case "GetValueOrDefault": { const k = dkey(o, a[0]); return o.map.has(k) ? o.map.get(k)[1] : a.length > 1 ? a[1] : defaultOf({ name: SHORTNAME[o.tv] || "x" }); }
         }
         const r = linq(dentries(o).map((e) => new CsKvp(e[0], e[1])), n, a, line, null); if (r !== NOPE) return r;
       }
