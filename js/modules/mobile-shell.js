@@ -552,7 +552,9 @@
       }
       var list = destinations();
       var cur = list.filter(function (d) { return d.current; })[0];
-      var h1 = main.querySelector("h1");
+      /* the page's own h1, never the bar's (SH-47: Reports draws after the
+         bar, which then found its own empty h1 first) */
+      var h1 = Array.prototype.filter.call(main.querySelectorAll("h1"), function (h) { return !titleBar || !titleBar.contains(h); })[0];
       var title = (main.querySelector("[data-phone-title-text]") || {}).textContent || (cur ? cur.label : (h1 ? h1.textContent.trim() : ""));
       var key = [nav.viewId, sectionLabel(), title, list.length].join("|");
       /* a redraw can leave a fresh action behind the bar: move it too */

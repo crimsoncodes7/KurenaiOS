@@ -184,6 +184,15 @@ step("the profile leads the More sheet; the rail's user panel never leaves the r
   assert(KOS.currentNav().viewId === "governor" && !$("[data-ui~='shell.mobile-nav-sheet']"), "the profile row did not open the Governor");
 });
 
+step("SH-47: Reports' phone title is its own h1, never the bar's empty one", async () => {
+  KOS.show("reports");
+  await tick(60);
+  const bar = $("#main > [data-ui~='shell.phone-title']");
+  assert(bar, "Reports has the phone title bar");
+  const t = bar.querySelector("h1").textContent.trim();
+  assert(t === "Reports", "the bar's title is the page's: " + JSON.stringify(t));
+});
+
 step("a sectioned page gets the phone title bar and its section switch", async () => {
   KOS.show("calendar");
   await tick(30);
