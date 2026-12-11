@@ -2012,6 +2012,320 @@ using (var w = new BinaryWriter(File.Create("sorted.bin")))
     foreach (int n in nums) w.Write(n);
 }
 byte[] bytes = File.ReadAllBytes("sorted.bin");
-Console.WriteLine($"sorted.bin: {bytes.Length} bytes, first {(bytes.Length > 0 ? bytes[0].ToString("X2") : "-")}");` }
+Console.WriteLine($"sorted.bin: {bytes.Length} bytes, first {(bytes.Length > 0 ? bytes[0].ToString("X2") : "-")}");` },
+
+    /* ================================================================
+       Bridge B · Your real toolkit (the programs still run in the app)
+       ================================================================ */
+    "k-b-build-output": { unit: "B", lesson: "B.2", kind: "algorithm", title: "Read the build", tier: "stretch", minutes: 30, phone: false,
+      concepts: ["dotnet-cli", "regex-groups"], requires: ["regex", "hashset", "sorting", "input-loop"],
+      statement: ["Read the output of `dotnet build` until `end`. A diagnostic line looks like `/src/App/Program.cs(12,5): error CS0103: The name 'x' does not exist [/src/App/App.csproj]` (or `warning`); every other line is noise.", { ol: [
+        "Parse each diagnostic with one regular expression. `dotnet build` prints each one twice: count a (file, line, column, code) only once.",
+        "Print the errors, then the warnings, each as `File.cs:LINE:COL CODE message` (file name only, the message without the project in brackets), sorted by file name (ordinal) then line then column.",
+        "End as `dotnet build` does: `Build succeeded.` or `Build FAILED.`, then `    N Warning(s)` and `    M Error(s)`."
+      ] }],
+      starter: `using System.Text.RegularExpressions;
+string line = Console.ReadLine();
+`,
+      examples: [{ stdin: "  Determining projects to restore...\n/src/App/Program.cs(12,5): error CS0103: The name 'x' does not exist in the current context [/src/App/App.csproj]\n/src/App/Data.cs(3,13): warning CS0168: The variable 'e' is declared but never used [/src/App/App.csproj]\n/src/App/Program.cs(12,5): error CS0103: The name 'x' does not exist in the current context [/src/App/App.csproj]\nend", out: "Program.cs:12:5 CS0103 The name 'x' does not exist in the current context\nData.cs:3:13 CS0168 The variable 'e' is declared but never used\nBuild FAILED.\n    1 Warning(s)\n    1 Error(s)" },
+        { stdin: "  App -> /src/App/bin/Debug/net10.0/App.dll\nend", out: "Build succeeded.\n    0 Warning(s)\n    0 Error(s)" }],
+      hidden: [{ stdin: "end", out: "Build succeeded.\n    0 Warning(s)\n    0 Error(s)" }, { stdin: "/a/B.cs(9,1): warning CS8321: The local function 'F' is declared but never used [/a/A.csproj]\n/a/A.cs(20,2): warning CS0219: The variable 'y' is assigned but its value is never used [/a/A.csproj]\n/a/A.cs(4,10): warning CS0219: The variable 'z' is assigned but its value is never used [/a/A.csproj]\n/a/A.cs(4,2): warning CS0168: The variable 'q' is declared but never used [/a/A.csproj]\nend", out: "A.cs:4:2 CS0168 The variable 'q' is declared but never used\nA.cs:4:10 CS0219 The variable 'z' is assigned but its value is never used\nA.cs:20:2 CS0219 The variable 'y' is assigned but its value is never used\nB.cs:9:1 CS8321 The local function 'F' is declared but never used\nBuild succeeded.\n    4 Warning(s)\n    0 Error(s)" },
+        { stdin: "Program.cs(1,1): error CS1002: ; expected [App.csproj]\nProgram.cs(1,1): error CS1002: ; expected [App.csproj]\nProgram.cs(1,1): error CS1513: } expected [App.csproj]\nnot (a diagnostic): error here\nend", out: "Program.cs:1:1 CS1002 ; expected\nProgram.cs:1:1 CS1513 } expected\nBuild FAILED.\n    0 Warning(s)\n    2 Error(s)" }],
+      rules: [raw(/Regex/, "Parse the diagnostics with a regular expression.", "regex")],
+      hints: ["^(?<file>.+)\\((?<line>\\d+),(?<col>\\d+)\\): (?<sev>error|warning) (?<code>CS\\d+): (?<msg>.*) \\[.*\\]$",
+        "A HashSet<string> of file + line + col + code says whether a diagnostic is new; Path.GetFileName gives the file name alone.",
+        "Keep (file, line, col, code, msg) tuples in two lists and Sort each with a comparison that tries file, then line, then column."],
+      answer: `using System.Text.RegularExpressions;
+var rx = new Regex(@"^(?<file>.+)\\((?<line>\\d+),(?<col>\\d+)\\): (?<sev>error|warning) (?<code>CS\\d+): (?<msg>.*) \\[.*\\]$");
+var seen = new HashSet<string>();
+var errors = new List<(string File, int Line, int Col, string Code, string Msg)>();
+var warnings = new List<(string File, int Line, int Col, string Code, string Msg)>();
+string line = Console.ReadLine();
+while (line != "end")
+{
+    Match m = rx.Match(line);
+    line = Console.ReadLine();
+    if (!m.Success) continue;
+    string key = m.Groups["file"].Value + "|" + m.Groups["line"].Value + "|" + m.Groups["col"].Value + "|" + m.Groups["code"].Value;
+    if (!seen.Add(key)) continue;
+    var d = (Path.GetFileName(m.Groups["file"].Value), int.Parse(m.Groups["line"].Value), int.Parse(m.Groups["col"].Value), m.Groups["code"].Value, m.Groups["msg"].Value);
+    if (m.Groups["sev"].Value == "error") errors.Add(d);
+    else warnings.Add(d);
+}
+Comparison<(string File, int Line, int Col, string Code, string Msg)> order = (a, b) =>
+    a.File != b.File ? string.CompareOrdinal(a.File, b.File) : a.Line != b.Line ? a.Line.CompareTo(b.Line) : a.Col.CompareTo(b.Col);
+errors.Sort(order);
+warnings.Sort(order);
+foreach (var d in errors) Console.WriteLine($"{d.File}:{d.Line}:{d.Col} {d.Code} {d.Msg}");
+foreach (var d in warnings) Console.WriteLine($"{d.File}:{d.Line}:{d.Col} {d.Code} {d.Msg}");
+Console.WriteLine(errors.Count == 0 ? "Build succeeded." : "Build FAILED.");
+Console.WriteLine($"    {warnings.Count} Warning(s)");
+Console.WriteLine($"    {errors.Count} Error(s)");` },
+
+    "k-b-packages": { unit: "B", lesson: "B.3", kind: "algorithm", title: "Two projects, one solution", tier: "core", minutes: 25,
+      concepts: ["nuget", "solutions"], requires: ["read-file", "regex-groups", "dictionary", "sorting", "try-catch"],
+      fs: { "App/App.csproj": "<Project Sdk=\"Microsoft.NET.Sdk\">\n  <ItemGroup>\n    <PackageReference Include=\"Newtonsoft.Json\" Version=\"13.0.3\" />\n    <PackageReference Include=\"Humanizer\" Version=\"2.14.1\" />\n  </ItemGroup>\n</Project>\n",
+        "App.Tests/App.Tests.csproj": "<Project Sdk=\"Microsoft.NET.Sdk\">\n  <ItemGroup>\n    <PackageReference Include=\"xunit\" Version=\"2.9.2\" />\n    <PackageReference Include=\"Newtonsoft.Json\" Version=\"12.0.1\" />\n  </ItemGroup>\n  <ItemGroup>\n    <ProjectReference Include=\"..\\App\\App.csproj\" />\n  </ItemGroup>\n</Project>\n" },
+      statement: ["A solution holds two projects, `App/App.csproj` and `App.Tests/App.Tests.csproj`. Their NuGet packages are lines `<PackageReference Include=\"NAME\" Version=\"VERSION\" />`.", { ol: [
+        "For each project, in that order, print `PROJECT: NAME VERSION, …` with its packages sorted by name (ordinal), or `PROJECT: none`; a missing file prints `PROJECT: missing`.",
+        "Print `conflict NAME: V1 vs V2` for every package both projects reference at different versions (App's version first), in name order.",
+        "Finish with `N packages, C conflicts` — N the different package names across the solution."
+      ] }],
+      starter: `using System.Text.RegularExpressions;
+`,
+      examples: [{ stdin: "", out: "App: Humanizer 2.14.1, Newtonsoft.Json 13.0.3\nApp.Tests: Newtonsoft.Json 12.0.1, xunit 2.9.2\nconflict Newtonsoft.Json: 13.0.3 vs 12.0.1\n3 packages, 1 conflicts" }, { stdin: "", fs: { "App/App.csproj": "<Project>\n</Project>\n" }, out: "App: none\nApp.Tests: missing\n0 packages, 0 conflicts" }],
+      hidden: [{ stdin: "", fs: {}, out: "App: missing\nApp.Tests: missing\n0 packages, 0 conflicts" }, { stdin: "", fs: { "App/App.csproj": "<PackageReference Include=\"B\" Version=\"1.0.0\" />\n<PackageReference Include=\"A\" Version=\"2.0.0\" />\n", "App.Tests/App.Tests.csproj": "<PackageReference Include=\"A\" Version=\"2.0.0\" />\n<PackageReference Include=\"B\" Version=\"1.1.0\" />\n<PackageReference Include=\"a\" Version=\"9.0.0\" />\n" }, out: "App: A 2.0.0, B 1.0.0\nApp.Tests: A 2.0.0, B 1.1.0, a 9.0.0\nconflict B: 1.0.0 vs 1.1.0\n3 packages, 1 conflicts" },
+        { stdin: "", fs: { "App.Tests/App.Tests.csproj": "  <PackageReference Include=\"Moq\" Version=\"4.20.72\" />\n" }, out: "App: missing\nApp.Tests: Moq 4.20.72\n1 packages, 0 conflicts" }],
+      rules: [raw(/PackageReference/, "Find the PackageReference lines.", "ref")],
+      hints: ["PackageReference Include=\"(?<name>[^\"]+)\" Version=\"(?<ver>[^\"]+)\" — written in C# as a verbatim string, each \" doubled.",
+        "A method Dictionary<string, string> Packages(string file) returns name → version, or null when the file is missing (catch FileNotFoundException and, for a missing folder, DirectoryNotFoundException).",
+        "Sort the keys with string.CompareOrdinal; the names of both dictionaries together, in a HashSet, give N."],
+      answer: `using System.Text.RegularExpressions;
+var app = Packages("App/App.csproj");
+var tests = Packages("App.Tests/App.Tests.csproj");
+Show("App", app);
+Show("App.Tests", tests);
+var all = new HashSet<string>();
+if (app != null) all.UnionWith(app.Keys);
+if (tests != null) all.UnionWith(tests.Keys);
+int conflicts = 0;
+if (app != null && tests != null)
+{
+    foreach (string name in Sorted(app))
+    {
+        if (tests.TryGetValue(name, out string v) && v != app[name])
+        {
+            Console.WriteLine($"conflict {name}: {app[name]} vs {v}");
+            conflicts++;
+        }
+    }
+}
+Console.WriteLine($"{all.Count} packages, {conflicts} conflicts");
+
+Dictionary<string, string> Packages(string file)
+{
+    try
+    {
+        var found = new Dictionary<string, string>();
+        var rx = new Regex(@"<PackageReference Include=""(?<name>[^""]+)"" Version=""(?<ver>[^""]+)""");
+        foreach (string line in File.ReadLines(file))
+        {
+            Match m = rx.Match(line);
+            if (m.Success) found[m.Groups["name"].Value] = m.Groups["ver"].Value;
+        }
+        return found;
+    }
+    catch (FileNotFoundException) { return null; }
+    catch (DirectoryNotFoundException) { return null; }
+}
+List<string> Sorted(Dictionary<string, string> d)
+{
+    var names = new List<string>(d.Keys);
+    names.Sort((a, b) => string.CompareOrdinal(a, b));
+    return names;
+}
+void Show(string project, Dictionary<string, string> d)
+{
+    if (d == null) { Console.WriteLine($"{project}: missing"); return; }
+    var parts = new List<string>();
+    foreach (string name in Sorted(d)) parts.Add($"{name} {d[name]}");
+    Console.WriteLine($"{project}: {(parts.Count == 0 ? "none" : string.Join(", ", parts))}");
+}` },
+
+    "k-b-watch": { unit: "B", lesson: "B.4", kind: "algorithm", title: "What the Watch would show", tier: "core", minutes: 25,
+      concepts: ["debugger", "debugging"], requires: ["input-loop", "tryparse", "guard"],
+      statement: ["The starter keeps a bank balance (starting at £50) from lines of whole-pound amounts until `end` — but its answers are wrong. Do what the debugger does for you in Rider: watch the variables, step by step.", { ol: [
+        "After each good amount, print a trace line `step N: amount A, balance B` — what a Watch on those variables would show. A line that is not a whole number prints `step N: skipped` (N counts every line).",
+        "Use the trace to find and fix the two bugs.",
+        "Finish with `balance B, lowest L at step S` — the lowest balance after any step and the first step it happened (with no good amounts, the starting balance at step 0)."
+      ] }],
+      starter: `int balance = 50, lowest = 0, lowestStep = 0, step = 0;
+string line = Console.ReadLine();
+while (line != "end")
+{
+    step++;
+    if (int.TryParse(line, out int amount))
+    {
+        balance = amount;
+        if (balance < lowest)
+        {
+            lowest = balance;
+            lowestStep = step;
+        }
+    }
+    line = Console.ReadLine();
+}
+Console.WriteLine($"balance {balance}, lowest {lowest} at step {lowestStep}");
+`,
+      examples: [{ stdin: "-20\n15\n-60\nend", out: "step 1: amount -20, balance 30\nstep 2: amount 15, balance 45\nstep 3: amount -60, balance -15\nbalance -15, lowest -15 at step 3" }, { stdin: "end", out: "balance 50, lowest 50 at step 0" }],
+      hidden: [{ stdin: "ten\n5\nend", out: "step 1: skipped\nstep 2: amount 5, balance 55\nbalance 55, lowest 50 at step 0" }, { stdin: "-50\n-1\n1\n-1\nend", out: "step 1: amount -50, balance 0\nstep 2: amount -1, balance -1\nstep 3: amount 1, balance 0\nstep 4: amount -1, balance -1\nbalance -1, lowest -1 at step 2" }, { stdin: "10\n20\nend", out: "step 1: amount 10, balance 60\nstep 2: amount 20, balance 80\nbalance 80, lowest 50 at step 0" }],
+      rules: [raw(/step \{/, "Print the trace line for each step.", "trace")],
+      hints: ["Print the trace first, before fixing anything: after the first amount, is the balance what you expect?",
+        "balance = amount replaces the balance; the amount should be added to it.",
+        "lowest starts at 0, below any real balance here: start it at the starting balance (and its step at 0)."],
+      answer: `int balance = 50, lowest = 50, lowestStep = 0, step = 0;
+string line = Console.ReadLine();
+while (line != "end")
+{
+    step++;
+    if (int.TryParse(line, out int amount))
+    {
+        balance += amount;
+        Console.WriteLine($"step {step}: amount {amount}, balance {balance}");
+        if (balance < lowest)
+        {
+            lowest = balance;
+            lowestStep = step;
+        }
+    }
+    else Console.WriteLine($"step {step}: skipped");
+    line = Console.ReadLine();
+}
+Console.WriteLine($"balance {balance}, lowest {lowest} at step {lowestStep}");` },
+
+    "k-b-git-status": { unit: "B", lesson: "B.5", kind: "algorithm", title: "Make sense of git status", tier: "core", minutes: 25,
+      concepts: ["git", "switch-expr"], requires: ["list", "string-methods", "join", "input-loop"],
+      statement: ["Read the lines of `git status --short` until `end`. Each is two status letters `XY`, a space and a path: X for the staging area, Y for the working tree (a space means no change there; `??` is untracked; for a rename, `R  old -> new`, the path is the new one).", { ol: [
+        "Name each letter with a switch expression: M modified, A added, D deleted, R renamed.",
+        "Print the groups that are not empty, in this order: `staged:`, `not staged:`, `untracked:`, each followed by its files in input order as `  NAME path` (untracked files just `  path`). A file can be in both of the first two.",
+        "Last, suggest the next command: `next: git add PATHS` for the not-staged and untracked paths (in that order, space-separated); else `next: git commit` if something is staged; else `nothing to commit`."
+      ] }],
+      starter: `string line = Console.ReadLine();
+`,
+      examples: [{ stdin: "M  src/App.cs\n M README.md\n?? notes.txt\nend", out: "staged:\n  modified src/App.cs\nnot staged:\n  modified README.md\nuntracked:\n  notes.txt\nnext: git add README.md notes.txt" }, { stdin: "end", out: "nothing to commit" }],
+      hidden: [{ stdin: "MM Program.cs\nA  new.cs\nR  old.cs -> renamed.cs\nend", out: "staged:\n  modified Program.cs\n  added new.cs\n  renamed renamed.cs\nnot staged:\n  modified Program.cs\nnext: git add Program.cs" }, { stdin: "?? a\n?? b\nend", out: "untracked:\n  a\n  b\nnext: git add a b" }, { stdin: " D gone.txt\nD  removed.txt\nend", out: "staged:\n  deleted removed.txt\nnot staged:\n  deleted gone.txt\nnext: git add gone.txt" }],
+      rules: [uses(/\bswitch\s*\{[\s\S]*=>/, "Name the letters with a switch expression.", "switch-expr")],
+      hints: ["line[0] is X, line[1] is Y and line.Substring(3) the path; for a rename keep what follows \" -> \".",
+        "string Name(char c) => c switch { 'M' => \"modified\", 'A' => \"added\", 'D' => \"deleted\", 'R' => \"renamed\", _ => \"changed\" };",
+        "Three List<string> for the groups and one for the paths to add; print a group only when its Count > 0."],
+      answer: `var staged = new List<string>();
+var unstaged = new List<string>();
+var untracked = new List<string>();
+var toAdd = new List<string>();
+string line = Console.ReadLine();
+while (line != "end")
+{
+    char x = line[0], y = line[1];
+    string path = line.Substring(3);
+    int arrow = path.IndexOf(" -> ");
+    if (arrow >= 0) path = path.Substring(arrow + 4);
+    if (x == '?')
+    {
+        untracked.Add("  " + path);
+    }
+    else
+    {
+        if (x != ' ') staged.Add($"  {Name(x)} {path}");
+        if (y != ' ')
+        {
+            unstaged.Add($"  {Name(y)} {path}");
+            toAdd.Add(path);
+        }
+    }
+    line = Console.ReadLine();
+}
+Show("staged:", staged);
+Show("not staged:", unstaged);
+Show("untracked:", untracked);
+foreach (string u in untracked) toAdd.Add(u.Trim());
+if (toAdd.Count > 0) Console.WriteLine("next: git add " + string.Join(" ", toAdd));
+else if (staged.Count > 0) Console.WriteLine("next: git commit");
+else Console.WriteLine("nothing to commit");
+
+string Name(char c) => c switch
+{
+    'M' => "modified",
+    'A' => "added",
+    'D' => "deleted",
+    'R' => "renamed",
+    _ => "changed"
+};
+void Show(string title, List<string> items)
+{
+    if (items.Count == 0) return;
+    Console.WriteLine(title);
+    foreach (string i in items) Console.WriteLine(i);
+}` },
+
+    "k-b-rounding-docs": { unit: "B", lesson: "B.7", kind: "algorithm", title: "What the docs say about rounding", tier: "core", minutes: 20,
+      concepts: ["docs", "format-numbers"], requires: ["tryparse", "decimal", "input-loop"],
+      statement: ["Microsoft's documentation for `Math.Round` says it rounds a midpoint to the nearest EVEN number unless you pass a `MidpointRounding`. Read the page, then read decimal numbers until `end`:", { ol: [
+        "For each, print `X: even E, away A, floor F, ceiling C, truncate T` — `Math.Round` with `MidpointRounding.ToEven` and with `MidpointRounding.AwayFromZero`, then `Math.Floor`, `Math.Ceiling` and `Math.Truncate`, all on the `decimal`.",
+        "A line that is not a decimal prints `bad: TEXT`.",
+        "Finish with `M midpoints` — how many numbers rounded differently the two ways."
+      ] }],
+      starter: `string line = Console.ReadLine();
+`,
+      examples: [{ stdin: "2.5\n-2.5\n2.7\nend", out: "2.5: even 2, away 3, floor 2, ceiling 3, truncate 2\n-2.5: even -2, away -3, floor -3, ceiling -2, truncate -2\n2.7: even 3, away 3, floor 2, ceiling 3, truncate 2\n2 midpoints" }, { stdin: "end", out: "0 midpoints" }],
+      hidden: [{ stdin: "3.5\n0.5\n-0.5\nend", out: "3.5: even 4, away 4, floor 3, ceiling 4, truncate 3\n0.5: even 0, away 1, floor 0, ceiling 1, truncate 0\n-0.5: even 0, away -1, floor -1, ceiling 0, truncate 0\n2 midpoints" }, { stdin: "x\n\n1.2.3\n7\nend", out: "bad: x\nbad:\nbad: 1.2.3\n7: even 7, away 7, floor 7, ceiling 7, truncate 7\n0 midpoints" }, { stdin: "-1.49\n100.5\n-7.5\nend", out: "-1.49: even -1, away -1, floor -2, ceiling -1, truncate -1\n100.5: even 100, away 101, floor 100, ceiling 101, truncate 100\n-7.5: even -8, away -8, floor -8, ceiling -7, truncate -7\n1 midpoints" }],
+      rules: [uses(/MidpointRounding\.AwayFromZero/, "Round away from zero with MidpointRounding.AwayFromZero.", "away"), uses(/Math\.Truncate/, "Use Math.Truncate as the docs describe it.", "truncate")],
+      hints: ["Math.Round(x, MidpointRounding.ToEven) and Math.Round(x, MidpointRounding.AwayFromZero) only differ when x is exactly halfway.",
+        "Floor goes down (toward minus infinity), Ceiling up, Truncate toward zero: they differ for negative numbers.",
+        "decimal.TryParse(line, out decimal x) is false for text that is not a number; floor and truncate print with no decimals."],
+      answer: `int midpoints = 0;
+string line = Console.ReadLine();
+while (line != "end")
+{
+    if (!decimal.TryParse(line, out decimal x))
+    {
+        Console.WriteLine($"bad: {line}");
+    }
+    else
+    {
+        decimal even = Math.Round(x, MidpointRounding.ToEven);
+        decimal away = Math.Round(x, MidpointRounding.AwayFromZero);
+        if (even != away) midpoints++;
+        Console.WriteLine($"{x}: even {even}, away {away}, floor {Math.Floor(x)}, ceiling {Math.Ceiling(x)}, truncate {Math.Truncate(x)}");
+    }
+    line = Console.ReadLine();
+}
+Console.WriteLine($"{midpoints} midpoints");` },
+
+    "k-b-report": { unit: "B", lesson: "B.8", kind: "algorithm", title: "Summarise a validation run", tier: "stretch", minutes: 30, phone: false,
+      concepts: ["validation-reports", "regex-groups"], requires: ["read-file", "list", "format-numbers", "try-catch", "tryparse"],
+      fs: { "run.txt": "project rp-bridge-hello\nM1 build pass 2.40s\nM2 run pass 0.85s\nM3 tests fail 1.10s 3 of 5 passed\nM4 git skip\n" },
+      statement: ["`run.txt` is a validator's run, one milestone a line after a `project NAME` line: `Mn name STATUS [time]s [detail]` with STATUS `pass`, `fail` or `skip` (a skipped step has no time). Other lines are ignored.", { ol: [
+        "Print `NAME: P of N passed` (N the milestones found) and the total time of the steps that ran, `time X.XXs`.",
+        "List each milestone that did not pass, in order, as `  Mn name: fail (detail)` or `  Mn name: skip` (`fail` alone if no detail).",
+        "Finish with the verdict: `accepted` when every milestone passed, `not yet: Mn name` for the first that did not, or `not yet: no milestones`. A missing file prints only `no run.txt`; a run with no `project` line is `unknown`."
+      ] }],
+      starter: `using System.Text.RegularExpressions;
+`,
+      examples: [{ stdin: "", out: "rp-bridge-hello: 2 of 4 passed\ntime 4.35s\n  M3 tests: fail (3 of 5 passed)\n  M4 git: skip\nnot yet: M3 tests" }, { stdin: "", fs: { "run.txt": "project demo\nM1 build pass 1.00s\nM2 run pass 0.50s\n" }, out: "demo: 2 of 2 passed\ntime 1.50s\naccepted" }],
+      hidden: [{ stdin: "", fs: {}, out: "no run.txt" }, { stdin: "", fs: { "run.txt": "" }, out: "unknown: 0 of 0 passed\ntime 0.00s\nnot yet: no milestones" }, { stdin: "", fs: { "run.txt": "M1 build fail 3.25s\nnoise here\nM2 tests skip\nproject late\n" }, out: "late: 0 of 2 passed\ntime 3.25s\n  M1 build: fail\n  M2 tests: skip\nnot yet: M1 build" }],
+      rules: [raw(/Regex/, "Read the milestone lines with a regular expression.", "regex")],
+      hints: ["^(?<id>M\\d+) (?<name>\\S+) (?<st>pass|fail|skip)(?: (?<t>[\\d.]+)s)?(?: (?<detail>.+))?$",
+        "Collect the lines that did not pass in a List<string> as you go, and remember the first one's id and name.",
+        "An optional group that did not match has Success false; double.Parse its value with CultureInfo.InvariantCulture, or keep it as decimal."],
+      answer: `using System.Text.RegularExpressions;
+string[] lines;
+try { lines = File.ReadAllLines("run.txt"); }
+catch (FileNotFoundException)
+{
+    Console.WriteLine("no run.txt");
+    return;
+}
+var rx = new Regex(@"^(?<id>M\\d+) (?<name>\\S+) (?<st>pass|fail|skip)(?: (?<t>[\\d.]+)s)?(?: (?<detail>.+))?$");
+string project = "unknown", first = "";
+int n = 0, passed = 0;
+decimal time = 0;
+var notPassed = new List<string>();
+foreach (string line in lines)
+{
+    if (line.StartsWith("project ")) { project = line.Substring(8); continue; }
+    Match m = rx.Match(line);
+    if (!m.Success) continue;
+    n++;
+    if (m.Groups["t"].Success) time += decimal.Parse(m.Groups["t"].Value);
+    string st = m.Groups["st"].Value;
+    if (st == "pass") { passed++; continue; }
+    string label = m.Groups["id"].Value + " " + m.Groups["name"].Value;
+    if (first == "") first = label;
+    notPassed.Add($"  {label}: {st}" + (m.Groups["detail"].Success ? $" ({m.Groups["detail"].Value})" : ""));
+}
+Console.WriteLine($"{project}: {passed} of {n} passed");
+Console.WriteLine($"time {time:F2}s");
+foreach (string s in notPassed) Console.WriteLine(s);
+Console.WriteLine(n > 0 && passed == n ? "accepted" : first == "" ? "not yet: no milestones" : $"not yet: {first}");` }
   } });
 })();
