@@ -281,7 +281,7 @@
       var nL = s.timeline.filter(function (x) { return x.kind === "lesson"; }).length;
       var tl = card([hd(U().dayLabel(R().routineDay(), { weekday: "long" }), s.isSchoolDay ? "school day · " + U().plural(nL, "lesson") : "no lessons today")]
         .concat(timeline(s.timeline)));
-      body.appendChild(cols(tl, dueCard(s.due, s.warnings, s.goals)));
+      body.appendChild(cols(tl, dueCard(s.due, s.warnings, s.goals, s.retrieval)));
     },
     three: function (st, s, body) {
       var picked = (V().day(R().routineDay()).morning || {}).three || [];
@@ -496,12 +496,17 @@
   }
   /* Due: warnings first, then reminders and assignments, the plan's
      carried rows as ONE line (they are the plan's to show), pinned goals */
-  function dueCard(due, warnings, goals) {
+  function dueCard(due, warnings, goals, rt) {
     var plan = due.filter(function (x) { return x.kind === "plan"; });
     var rest = due.filter(function (x) { return plan.indexOf(x) === -1; });
     var rows = (warnings || []).map(function (w) { return refRow({ kind: "exam", title: w.title, sub: w.body }); })
       .concat(rest.map(function (x) { return refRow(Object.assign({}, x, { sub: dueSub(x) })); }));
     if (plan.length) rows.push(planLine(plan));
+    /* Code's retrieval due (KOS.today.build().retrieval) */
+    if (rt) rows.push(el("button", { type: "button", class: "k-dr-row k-dr-rowbtn", "data-ui": "review.code-retrieval", onclick: function () { close(false); KOS.show("code", { page: "retrieval" }); } }, [
+      el("span", { class: "k-dr-glyph", lang: "ja", "aria-hidden": "true", text: "碼" }),
+      el("span", { class: "k-rt-grow" }, [el("span", { class: "k-dr-row-t", text: "Code retrieval · " + U().plural(rt.n, "skill") + " due" }), muted(rt.lessons.slice(0, 3).join(" · ") + (rt.lessons.length > 3 ? " …" : ""))]),
+      muted("retrieval ›")]));
     rows = rows.concat((goals || []).map(goalRow));
     return rows.length ? card([hd("Due", "today and the next 3 days")].concat(rows)) : null;
   }

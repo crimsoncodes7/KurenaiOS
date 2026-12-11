@@ -450,8 +450,8 @@
       if (first || lnShow.length || yesterday.length) steps.push({ id: "lastNight", first: first, routines: lnShow, yesterday: yesterday });
       var mr = routinesFor("review:morning");
       if (mr.length) steps.push({ id: "routine", routines: mr });
-      if (T.timeline.length || T.due.length || T.warnings.length || T.goals.length)
-        steps.push({ id: "today", timeline: T.timeline, due: T.due, warnings: T.warnings, goals: T.goals, isSchoolDay: T.isSchoolDay });
+      if (T.timeline.length || T.due.length || T.warnings.length || T.goals.length || T.retrieval)
+        steps.push({ id: "today", timeline: T.timeline, due: T.due, warnings: T.warnings, goals: T.goals, isSchoolDay: T.isSchoolDay, retrieval: T.retrieval });
       var sugg = suggestions(T, three, first);
       if (sugg.length || three.length) steps.push({ id: "three", picked: three, suggestions: sugg });
       steps.push({ id: "start", first: first || three.filter(open)[0] || null, next: T.next });

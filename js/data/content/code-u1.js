@@ -437,7 +437,9 @@
     practice: {
       predict: [
         { id: "p1", src: "int a = 3;\nint b = a;\na = 10;\nConsole.WriteLine(b);", why: "b got a copy of 3; changing a afterwards does not change b.", concepts: ["variables", "assign"] },
-        { id: "p2", src: "int x = 2;\nx = x * 5;\nx = x - 1;\nConsole.WriteLine(x);", why: "x becomes 10, then 9.", concepts: ["assign"] }
+        { id: "p2", src: "int x = 2;\nx = x * 5;\nx = x - 1;\nConsole.WriteLine(x);", why: "x becomes 10, then 9.", concepts: ["assign"] },
+        { id: "p3", src: 'var price = 2.5;\nvar qty = 4;\nvar total = price * qty;\nConsole.WriteLine(total + 0.5);', why: "var takes its type from the value: price is a double and qty an int, so total is the double 10, and 10 + 0.5 prints 10.5.", concepts: ["var"] },
+        { id: "p4", src: 'const int Week = 7;\nint days = 3 * Week;\nConsole.WriteLine(days + " days, " + Week + " a week");', why: "A const is fixed when the program is compiled and reads like any int: 3 × 7 is 21.", concepts: ["const"] }
       ],
       fill: [
         { id: "f1", q: "Fill the gaps to swap a and b with a temporary variable.", src: "int a = 1, b = 2;\nint temp = @@;\na = b;\nb = @@;\nConsole.WriteLine(a + \" \" + b);", out: "2 1", concepts: ["assign"] }
@@ -668,7 +670,8 @@
     practice: {
       predict: [
         { id: "p1", src: 'Console.WriteLine(4 + 4 + "4");\nConsole.WriteLine("4" + 4 + 4);', why: "Left to right: 8 then \"84\"; \"4\" + 4 is \"44\", then \"444\".", concepts: ["interpolation"] },
-        { id: "p2", src: 'int n = 3;\nConsole.WriteLine($"{n} squared is {n * n}");', why: "Braces hold any expression.", concepts: ["interpolation"] }
+        { id: "p2", src: 'int n = 3;\nConsole.WriteLine($"{n} squared is {n * n}");', why: "Braces hold any expression.", concepts: ["interpolation"] },
+        { id: "p3", src: 'Console.WriteLine("one\\ntwo");\nConsole.WriteLine("Say \\"hi\\"");\nConsole.WriteLine("C:\\\\temp");', why: "`\\n` starts a new line, `\\\"` puts a quote inside the string and `\\\\` is one backslash.", concepts: ["escapes"] }
       ],
       fill: [
         { id: "f1", q: "Fill the gap so it prints £4.50", src: 'double price = 4.5;\nConsole.WriteLine($"£{price:@@}");', out: "£4.50", concepts: ["format"] },

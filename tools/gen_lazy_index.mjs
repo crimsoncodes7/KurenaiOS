@@ -122,6 +122,19 @@ export async function build() {
       const hb = reg === "PROJECTS" && heavy.includes("files") ? { files: "code-projects" } : null;
       rows[id] = hb ? [light, h, hb] : h ? [light, h] : [light];
     });
+    /* the many small rows (concepts, tasks, cards) name their fields once,
+       in code.F, and each row's light part is the values in that order
+       (absent = null, trailing ones dropped; lazy.js reads it back) */
+    if (reg === "CONCEPTS" || reg === "TASKS" || reg === "CARDS") {
+      const F = [];
+      Object.keys(rows).forEach((id) => Object.keys(rows[id][0]).forEach((k) => { if (!F.includes(k)) F.push(k); }));
+      Object.keys(rows).forEach((id) => {
+        const v = F.map((k) => (k in rows[id][0] ? rows[id][0][k] : null));
+        while (v.length && v[v.length - 1] === null) v.pop();
+        rows[id][0] = v;
+      });
+      (ix.code.F = ix.code.F || {})[reg] = F;
+    }
     ix.code[reg] = rows;
   });
   ix.code.DATASETS = Object.keys(K.DATASETS || {});

@@ -659,7 +659,8 @@
     practice: {
       predict: [
         { id: "p1", src: 'char c = \'C\';\nConsole.WriteLine((int)c - \'A\' + " " + (char)(c + 2));', why: "C is 2 after A; two after C is E.", concepts: ["char-methods"] },
-        { id: "p2", src: 'int n = 0;\nforeach (char c in "a1b22") if (char.IsDigit(c)) n += c - \'0\';\nConsole.WriteLine(n);', why: "1 + 2 + 2.", concepts: ["char-methods"] }
+        { id: "p2", src: 'int n = 0;\nforeach (char c in "a1b22") if (char.IsDigit(c)) n += c - \'0\';\nConsole.WriteLine(n);', why: "1 + 2 + 2.", concepts: ["char-methods"] },
+        { id: "p3", src: 'string word = "naïve";\nConsole.WriteLine(word.Length + " " + (int)\'A\' + " " + (char)66);\nConsole.WriteLine("😀".Length);', why: "ï is one UTF-16 char; A is code 65 and 66 is B; an emoji lies beyond the first 65,536 code points, so it takes two chars (a surrogate pair).", concepts: ["unicode"] }
       ],
       fill: [
         { id: "f1", q: "Fill the gap to turn the digit character into its value.", src: 'char d = \'8\';\nint v = d - @@;\nConsole.WriteLine(v * 2);', out: "16", concepts: ["char-methods"] }

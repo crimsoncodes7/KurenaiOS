@@ -93,6 +93,15 @@
   }
 
   /* ---------------- what is due ---------------- */
+  /* Code's retrieval due (11 December 2026), beside the review queue and
+     apart from the spaces' rows: a read of KOS.code.dueCards */
+  function retrieval(day) {
+    var C = KOS.code;
+    if (!C || (C.firstVisit && C.firstVisit())) return null;
+    var cs = safe(function () { return C.dueCards(day); }, []), ls = {};
+    cs.forEach(function (c) { if (c.lesson) ls[c.lesson] = 1; });
+    return cs.length ? { n: cs.length, lessons: Object.keys(ls) } : null;
+  }
   function due(day, isToday) {
     var out = [];
     /* reminders: dated this day, and overdue ones on today */
@@ -274,6 +283,7 @@
       date: day, isToday: isToday, isSchoolDay: school, holiday: holiday,
       timeline: tl,
       due: due(day, isToday),
+      retrieval: retrieval(day),
       warnings: warnings(day),
       goals: goals(opts.goals),
       routines: KOS.routines && KOS.routines.enabled() ? safe(function () { return KOS.routines.today(now); }, []) : [],

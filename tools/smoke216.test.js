@@ -221,11 +221,13 @@ step("F · Code: Prove it now goes only where the skill can be proven", async ()
   assert(btn && /task/.test(btn.textContent), "parse: a task: " + (btn && btn.textContent));
   btn.click(); await app.settle();
   assert(/#\/code\/task\//.test(W.location.hash), "and it opens the task: " + W.location.hash);
-  /* nothing proves var: it says so */
+  /* var had nothing to prove it until 11 December (smoke221): now 1.3's
+     practice does, and the button says so */
   K.show("code", { page: "skills" }); await app.settle();
   p = await open("var");
-  assert(!q("[data-ui~='code.prove-now']", p), "var: no button that leads nowhere");
-  assert(q("[data-ui~='code.prove-none']", p), "var: it says it can't be proven yet");
+  btn = q("[data-ui~='code.prove-now']", p);
+  assert(btn && /1\.3/.test(btn.textContent) && /practice/.test(btn.textContent), "var: 1.3's practice: " + (btn && btn.textContent));
+  assert(!q("[data-ui~='code.prove-none']", p), "var: not said to be unprovable");
   /* a skill only a practice question proves names the lesson's practice */
   const pr = Object.keys(CC).find((k) => {
     const L = CC[k].lesson; if (!K.code.lesson(L) || !K.code.hasLesson(L)) return false;

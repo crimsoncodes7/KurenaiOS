@@ -311,7 +311,8 @@
     practice: {
       predict: [
         { id: "p1", src: 'int[] xs = { 1, 3, 5, 7, 9, 11, 13 };\nint lo = 0, hi = 6, looks = 0;\nwhile (lo <= hi)\n{\n    int mid = lo + (hi - lo) / 2;\n    looks++;\n    if (xs[mid] == 11) break;\n    if (xs[mid] < 11) lo = mid + 1; else hi = mid - 1;\n}\nConsole.WriteLine(looks);', why: "Middles: 7 (index 3), then 11 (index 5): two looks.", concepts: ["binary-search"] },
-        { id: "p2", src: 'int r = Array.BinarySearch(new[] { 10, 20, 30 }, 25);\nConsole.WriteLine(~r);', why: "25 would go before 30, at index 2.", concepts: ["binary-search"] }
+        { id: "p2", src: 'int r = Array.BinarySearch(new[] { 10, 20, 30 }, 25);\nConsole.WriteLine(~r);', why: "25 would go before 30, at index 2.", concepts: ["binary-search"] },
+        { id: "p3", src: 'int[] xs = { 7, 3, 9, 3, 5 };\nint Find(int[] a, int target)\n{\n    for (int i = 0; i < a.Length; i++)\n        if (a[i] == target) return i;\n    return -1;\n}\nConsole.WriteLine(Find(xs, 3) + " " + Find(xs, 8));', why: "A linear search checks each item in turn and stops at the first match, index 1; 8 is never found, so -1.", concepts: ["linear-search"] }
       ],
       fill: [
         { id: "f1", q: "Fill the gap so the search moves past the middle into the right half.", src: 'int[] xs = { 2, 4, 6, 8 };\nint lo = 0, hi = 3, t = 8, at = -1;\nwhile (lo <= hi)\n{\n    int mid = lo + (hi - lo) / 2;\n    if (xs[mid] == t) { at = mid; break; }\n    if (xs[mid] < t) lo = @@;\n    else hi = mid - 1;\n}\nConsole.WriteLine(at);', out: "3", answer: "mid + 1", concepts: ["binary-search"] }

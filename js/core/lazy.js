@@ -226,8 +226,10 @@
         var rows = code[reg] || {};
         K[reg] = K[reg] || {};
         Object.keys(rows).forEach(function (id) {
-          var r = rows[id];   /* [light, heavy, heavy's bundles] */
-          K[reg][id] = stub(Object.assign({ id: id }, K[reg][id] || {}, r[0]), heavyMap(r[1] || (reg === "CARDS" ? "vary" : ""), "content-code", r[2]), "KOS_CODE." + reg + "." + id);
+          var r = rows[id], l = r[0];   /* [light, heavy, heavy's bundles] */
+          /* light as values in the order code.F names (gen_lazy_index.mjs) */
+          if (Array.isArray(l)) { var o = {}; l.forEach(function (v, i) { if (v !== null) o[code.F[reg][i]] = v; }); l = o; }
+          K[reg][id] = stub(Object.assign({ id: id }, K[reg][id] || {}, l), heavyMap(r[1] || (reg === "CARDS" ? "vary" : ""), "content-code", r[2]), "KOS_CODE." + reg + "." + id);
         });
       });
       if (code.DATASETS && code.DATASETS.length) {
