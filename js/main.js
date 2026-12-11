@@ -362,10 +362,10 @@
   /* Steam's sign-in tab coming back (`?steam=<code>`): once the first page
      is up, say how it went and open Games */
   if (KOS.gameapi && KOS.gameapi.boot) KOS.gameapi.boot();
-  /* W2 (AP-01): the first page is up. Boot is the measure "kos-boot"; what
-     was left for first use (js/core/lazy.js) is fetched in idle moments
-     from a few seconds on, the subject last studied first. */
-  try { performance.mark("kos-interactive"); performance.measure("kos-boot", "kos-boot-start", "kos-interactive"); } catch (e) { /* no User Timing */ }
+  /* W2 (AP-01): the first page is up ("kos-first-page" once a page waiting
+     for its bundles is drawn, AP-24); the rest (js/core/lazy.js) is fetched in
+     idle moments from a few seconds on, the subject last studied first. */
+  try { performance.mark("kos-interactive"); performance.measure("kos-boot", "kos-boot-start", "kos-interactive"); KOS.lazy.afterDraw(KOS.lazy.firstPage); } catch (e) { /* no User Timing */ }
   if (KOS.lazy && KOS.lazy.warm) setTimeout(function () {
     var sid = KOS.store.state.ui && KOS.store.state.ui.subject;
     KOS.lazy.warm(sid ? [KOS.lazy.contentOf(sid)] : []);

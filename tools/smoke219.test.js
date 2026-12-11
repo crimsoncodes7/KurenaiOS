@@ -9,6 +9,9 @@
                  its tombstone (the pull's overlap re-delivers the row), and a
                  deletion made while an upload is in flight keeps its
                  tombstone for the next run
+     C · AP-24   Settings › Storage's 'First page' runs from navigation to the
+                 first page DRAWN: on a route that waits for its bundles the
+                 mark comes once the stand-in is replaced, not at kos-interactive
      Z · budget  boot JS at or below 5,370,002 B (smoke205), the lazy index
                  current, run_smoke finds this
 
@@ -94,6 +97,29 @@ step("B · DI-32: a deleted attempt is not pulled back, and an in-flight deletio
     eq((await cbp((c) => A.list({}, c))).map((r) => r.uid), [b], "only Two is left");
   } finally { K.cloud.signedIn = realIn; K.cloud.userId = realUid; A._setCloudApi(null); }
   eq(app.errors, [], "errors");
+});
+
+/* ---------------- C · AP-24 ---------------- */
+step("C · AP-24: 'First page' is timed from navigation to the page drawn, after its bundles", async () => {
+  const seen = [];
+  const lz = await boot({ lazy: true, clock: "2026-12-05T12:00:00", before: (w) => {
+    w.history.replaceState(null, "", "#/exams");
+    const waits = () => !!w.document.querySelector("#main [data-ui~='lazy.wait']");
+    w.performance.mark = (n) => { seen.push(["mark", n, waits()]); };
+    w.performance.measure = (n, a, b) => { seen.push(["measure", n, a, b]); };
+  } });
+  for (let i = 0; i < 12 && !seen.some((x) => x[1] === "kos-first-page"); i++) await lz.settle();
+  const at = (k, n) => seen.findIndex((x) => x[0] === k && x[1] === n);
+  assert(at("mark", "kos-interactive") >= 0 && seen[at("mark", "kos-interactive")][2], "#/exams still waits for its bundles at kos-interactive: " + JSON.stringify(seen));
+  assert(at("mark", "kos-first-page") > at("mark", "kos-interactive"), "kos-first-page comes after: " + JSON.stringify(seen));
+  eq(seen[at("mark", "kos-first-page")][2], false, "and only once the stand-in is replaced");
+  eq(seen[at("measure", "kos-first-page")].slice(2), [undefined, "kos-first-page"], "measured from navigation (time 0)");
+  assert(lz.document.querySelector("[data-ui~='exams.page'], #main *:not([data-ui~='lazy.wait'])"), "the page drew");
+  eq(lz.errors, [], "errors");
+  lz.window.close();
+  /* Storage prints the first page, not script time */
+  const src = fs.readFileSync(path.join(ROOT, "js/modules/storage.js"), "utf8");
+  assert(/"First page, this start" \}\), el\("span", \{ class: "k-mono", text: secs\(tm\.first\)/.test(src), "Storage's row reads tm.first");
 });
 
 /* ---------------- Z · the boot budget ---------------- */
