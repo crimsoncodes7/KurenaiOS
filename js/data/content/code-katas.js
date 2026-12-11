@@ -914,6 +914,377 @@ string Take(ref int left, int coin, string name)
     coins += n;
     return n > 0 ? $"{n}×{name}" : "";
 }
-string Add(string text, string piece) => piece == "" ? text : text == "" ? piece : text + " " + piece;` }
+string Add(string text, string piece) => piece == "" ? text : text == "" ? piece : text + " " + piece;` },
+
+    /* ================================================================
+       Unit 4 · Collections: arrays, List, Dictionary
+       ================================================================ */
+    "k-u4-tag-sets": { unit: "U4", lesson: "4.4", kind: "algorithm", title: "Two lists of tags", tier: "core", minutes: 20,
+      concepts: ["hashset", "set-ops"], requires: ["foreach", "list"],
+      statement: ["Read two lines of lower-case tags separated by spaces (a tag may repeat; extra spaces make empty words — skip them). Print:", { ol: [
+        "`both: …` — the tags on both lines, in the first line's order, each once, joined with `, ` (or `-` if none).",
+        "`only first: …` and `only second: …` — the same way, each in its own line's order.",
+        "`similarity: I/U` — how many different tags are shared out of how many different tags there are in all."
+      ] }],
+      starter: `string[] first = Console.ReadLine().Split(' ');
+string[] second = Console.ReadLine().Split(' ');
+`,
+      examples: [{ stdin: "cats dogs fish cats\nfish birds cats", out: "both: cats, fish\nonly first: dogs\nonly second: birds\nsimilarity: 2/4" }, { stdin: "red green\nblue", out: "both: -\nonly first: red, green\nonly second: blue\nsimilarity: 0/3" }],
+      hidden: [{ stdin: "\n\n", out: "both: -\nonly first: -\nonly second: -\nsimilarity: 0/0" }, { stdin: "a a a\na", out: "both: a\nonly first: -\nonly second: -\nsimilarity: 1/1" }, { stdin: "x  y\n y   z ", out: "both: y\nonly first: x\nonly second: z\nsimilarity: 1/3" }, { stdin: "one\n\n", out: "both: -\nonly first: one\nonly second: -\nsimilarity: 0/1" }],
+      rules: [uses(/HashSet\s*</, "Use HashSet<string> for the sets.", "set")],
+      hints: ["Make a set of each line's tags; a set ignores the repeats and the empty words you skip.",
+        "Walk a line in order and keep a tag only if the other set Contains it (or does not) and you have not printed it yet — a third set remembers that.",
+        "The union's Count is the U: new HashSet<string>(a) then UnionWith(b); the shared ones are I."],
+      answer: `string[] first = Console.ReadLine().Split(' ');
+string[] second = Console.ReadLine().Split(' ');
+var a = new HashSet<string>();
+var b = new HashSet<string>();
+foreach (string t in first) if (t != "") a.Add(t);
+foreach (string t in second) if (t != "") b.Add(t);
+Console.WriteLine("both: " + Pick(first, b, true));
+Console.WriteLine("only first: " + Pick(first, b, false));
+Console.WriteLine("only second: " + Pick(second, a, false));
+var shared = new HashSet<string>(a);
+shared.IntersectWith(b);
+var all = new HashSet<string>(a);
+all.UnionWith(b);
+Console.WriteLine($"similarity: {shared.Count}/{all.Count}");
+
+string Pick(string[] words, HashSet<string> other, bool inOther)
+{
+    var done = new HashSet<string>();
+    var keep = new List<string>();
+    foreach (string w in words)
+    {
+        if (w != "" && other.Contains(w) == inOther && done.Add(w)) keep.Add(w);
+    }
+    return keep.Count == 0 ? "-" : string.Join(", ", keep);
+}` },
+
+    "k-u4-islands": { unit: "U4", lesson: "4.7", kind: "algorithm", title: "Count the islands", tier: "stretch", minutes: 35, phone: false,
+      concepts: ["grid", "stack"], requires: ["nested-loops", "array", "tuple", "list"],
+      statement: ["Read a map, one row per line, until `end`: `#` is land, `.` is water, and every row is the same length.", { ol: [
+        "Store it in a two-dimensional array (`bool[,]` or `char[,]`).",
+        "Count the islands: land squares joined up, down, left or right (not diagonally) belong to one island. Explore each with a `Stack<(int, int)>` of squares still to visit.",
+        "Print `islands N, largest S` — S the number of squares in the biggest island (`islands 0, largest 0` for no land or no map)."
+      ] }],
+      starter: `var rows = new List<string>();
+string line = Console.ReadLine();
+while (line != "end")
+{
+    rows.Add(line);
+    line = Console.ReadLine();
+}
+`,
+      examples: [{ stdin: "##..#\n#...#\n..#..\nend", out: "islands 3, largest 3" }, { stdin: "...\n...\nend", out: "islands 0, largest 0" }],
+      hidden: [{ stdin: "end", out: "islands 0, largest 0" }, { stdin: "#\nend", out: "islands 1, largest 1" }, { stdin: "#.#.#\n.#.#.\n#.#.#\nend", out: "islands 8, largest 1" }, { stdin: "#####\n#...#\n#.#.#\n#...#\n#####\nend", out: "islands 2, largest 16" }],
+      rules: [uses(/\[\s*,\s*\]|\[\s*\w+\s*,\s*\w+\s*\]/, "Keep the map in a two-dimensional array (bool[,] or char[,]).", "grid"), uses(/Stack\s*<\s*\(/, "Explore an island with a Stack of (row, column) tuples.", "stack")],
+      hints: ["The array is new bool[rows.Count, width]; a second bool[,] marks squares already counted.",
+        "For each unvisited land square: a new island. Push it, then while the stack has squares, Pop one and push its unvisited land neighbours (check the edges first).",
+        "Count the squares you pop for an island; mark a square seen when you push it, so none is pushed twice."],
+      answer: `var rows = new List<string>();
+string line = Console.ReadLine();
+while (line != "end")
+{
+    rows.Add(line);
+    line = Console.ReadLine();
+}
+int h = rows.Count, w = h == 0 ? 0 : rows[0].Length;
+var land = new bool[h, w];
+for (int r = 0; r < h; r++)
+    for (int c = 0; c < w; c++) land[r, c] = rows[r][c] == '#';
+var seen = new bool[h, w];
+int islands = 0, largest = 0;
+for (int r = 0; r < h; r++)
+{
+    for (int c = 0; c < w; c++)
+    {
+        if (!land[r, c] || seen[r, c]) continue;
+        islands++;
+        int size = 0;
+        var todo = new Stack<(int, int)>();
+        todo.Push((r, c));
+        seen[r, c] = true;
+        while (todo.Count > 0)
+        {
+            var (y, x) = todo.Pop();
+            size++;
+            int[] dy = { -1, 1, 0, 0 };
+            int[] dx = { 0, 0, -1, 1 };
+            for (int k = 0; k < 4; k++)
+            {
+                int ny = y + dy[k], nx = x + dx[k];
+                if (ny < 0 || ny >= h || nx < 0 || nx >= w) continue;
+                if (land[ny, nx] && !seen[ny, nx])
+                {
+                    seen[ny, nx] = true;
+                    todo.Push((ny, nx));
+                }
+            }
+        }
+        if (size > largest) largest = size;
+    }
+}
+Console.WriteLine($"islands {islands}, largest {largest}");` },
+
+    "k-u4-brackets": { unit: "U4", lesson: "4.7", kind: "algorithm", title: "Where the brackets break", tier: "core", minutes: 25,
+      concepts: ["stack", "tuple"], requires: ["foreach", "switch", "input-loop"],
+      statement: ["Read lines until `end`. In each, `()`, `[]` and `{}` must close in order; every other character is ignored. Push each opening bracket with its position on a `Stack<(char, int)>`, and print one line per input:", { ol: [
+        "`unexpected X at P` for the first closing bracket that does not match (positions count from 1).",
+        "`unclosed X at P` if the line ends with brackets still open — the innermost one, the last opened.",
+        "Otherwise `ok, depth D` — D the deepest nesting reached (0 for no brackets)."
+      ] }],
+      starter: `string line = Console.ReadLine();
+`,
+      examples: [{ stdin: "f(a[i]) { x }\n(]\nend", out: "ok, depth 2\nunexpected ] at 2" }, { stdin: "((a)\nend", out: "unclosed ( at 1" }],
+      hidden: [{ stdin: "end", out: "" }, { stdin: "\nno brackets\nend", out: "ok, depth 0\nok, depth 0" }, { stdin: "{[()()]}\n)\n([)]\n{{{{}}}}\nend", out: "ok, depth 3\nunexpected ) at 1\nunexpected ) at 3\nok, depth 4" }, { stdin: "(()\n[{\nend", out: "unclosed ( at 1\nunclosed { at 2" }],
+      rules: [uses(/Stack\s*<\s*\(\s*char\s*,\s*int\s*\)\s*>/, "Keep each open bracket with its position: Stack<(char, int)>.", "stack")],
+      hints: ["Opening bracket: push (ch, i + 1). Closing bracket: if the stack is empty or the top is not its partner, that is the unexpected one.",
+        "A switch expression gives the partner: ')' => '(', ']' => '[', '}' => '{'.",
+        "Depth is the stack's Count just after a push; at the end, a stack with anything left means unclosed — Peek() is the innermost."],
+      answer: `string line = Console.ReadLine();
+while (line != "end")
+{
+    Console.WriteLine(Check(line));
+    line = Console.ReadLine();
+}
+
+string Check(string text)
+{
+    var open = new Stack<(char, int)>();
+    int depth = 0;
+    for (int i = 0; i < text.Length; i++)
+    {
+        char ch = text[i];
+        if (ch == '(' || ch == '[' || ch == '{')
+        {
+            open.Push((ch, i + 1));
+            if (open.Count > depth) depth = open.Count;
+            continue;
+        }
+        char partner = ch switch { ')' => '(', ']' => '[', '}' => '{', _ => ' ' };
+        if (partner == ' ') continue;
+        if (open.Count == 0 || open.Peek().Item1 != partner) return $"unexpected {ch} at {i + 1}";
+        open.Pop();
+    }
+    if (open.Count > 0)
+    {
+        var (b, at) = open.Peek();
+        return $"unclosed {b} at {at}";
+    }
+    return $"ok, depth {depth}";
+}` },
+
+    "k-u4-run-length": { unit: "U4", lesson: "4.7", kind: "algorithm", title: "Runs of numbers", tier: "core", minutes: 25,
+      concepts: ["tuple", "list"], requires: ["array-loop", "parse", "deconstruct"],
+      statement: ["Read one line of whole numbers separated by single spaces.", { ol: [
+        "Squash each run of equal neighbours into a `(value, count)` tuple in a `List`.",
+        "Print the runs as `v×n` separated by spaces.",
+        "Print `longest v×n` (the first, if several tie) and `R runs from N numbers`. An empty line, or no input at all, prints only `empty`."
+      ] }],
+      starter: `string line = Console.ReadLine();
+`,
+      examples: [{ stdin: "4 4 4 1 1 7 4 4", out: "4×3 1×2 7×1 4×2\nlongest 4×3\n4 runs from 8 numbers" }, { stdin: "5", out: "5×1\nlongest 5×1\n1 runs from 1 numbers" }],
+      hidden: [{ stdin: "", out: "empty" }, { stdin: "1 2 3", out: "1×1 2×1 3×1\nlongest 1×1\n3 runs from 3 numbers" }, { stdin: "-2 -2 0 0 -2 -2", out: "-2×2 0×2 -2×2\nlongest -2×2\n3 runs from 6 numbers" }, { stdin: "9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 3", out: "9×20 3×1\nlongest 9×20\n2 runs from 21 numbers" }],
+      rules: [uses(/List\s*<\s*\(/, "Keep the runs in a List of tuples.", "tuples")],
+      hints: ["Compare each number with the last run: the same value adds one to its count; a new value starts a run of 1.",
+        "A tuple in a list cannot be changed in place: replace it, runs[^1] = (v, n + 1), or runs[runs.Count - 1] = …",
+        "Deconstruct as you print: foreach (var (v, n) in runs) …; keep the best count strictly greater, so the first longest stays."],
+      answer: `string line = Console.ReadLine();
+if (line == null || line == "")
+{
+    Console.WriteLine("empty");
+    return;
+}
+string[] parts = line.Split(' ');
+var runs = new List<(int Value, int Count)>();
+foreach (string p in parts)
+{
+    int v = int.Parse(p);
+    if (runs.Count > 0 && runs[runs.Count - 1].Value == v) runs[runs.Count - 1] = (v, runs[runs.Count - 1].Count + 1);
+    else runs.Add((v, 1));
+}
+string text = "";
+int bestValue = 0, bestCount = 0;
+foreach (var (v, n) in runs)
+{
+    text += (text == "" ? "" : " ") + $"{v}×{n}";
+    if (n > bestCount)
+    {
+        bestValue = v;
+        bestCount = n;
+    }
+}
+Console.WriteLine(text);
+Console.WriteLine($"longest {bestValue}×{bestCount}");
+Console.WriteLine($"{runs.Count} runs from {parts.Length} numbers");` },
+
+    "k-u4-anagrams": { unit: "U4", lesson: "4.8", kind: "algorithm", title: "Anagram families", tier: "core", minutes: 25,
+      concepts: ["dictionary", "sorting"], requires: ["list", "array", "foreach"],
+      statement: ["Read one line of lower-case words separated by single spaces.", { ol: [
+        "Group the words that are anagrams of each other: the key is the word's letters sorted (`listen` and `silent` are both `eilnst`). A word repeated counts each time.",
+        "Print every group of two or more words as `key: w1 w2 …`, in the order each group's first word appeared.",
+        "Then print `singles N`, the words with no partner."
+      ] }],
+      starter: `string[] words = Console.ReadLine().Split(' ');
+`,
+      examples: [{ stdin: "listen stone silent notes tones enlist cat", out: "eilnst: listen silent enlist\nenost: stone notes tones\nsingles 1" }, { stdin: "abc def", out: "singles 2" }],
+      hidden: [{ stdin: "a", out: "singles 1" }, { stdin: "loop loop pool polo", out: "loop: loop loop pool polo\nsingles 0" }, { stdin: "ab ba ab cd dc x", out: "ab: ab ba ab\ncd: cd dc\nsingles 1" }],
+      rules: [uses(/Dictionary\s*<\s*string\s*,\s*List\s*<\s*string\s*>\s*>/, "Group with a Dictionary<string, List<string>>.", "groups")],
+      hints: ["The key: char[] cs = w.ToCharArray(); Array.Sort(cs); string key = new string(cs);",
+        "Dictionary<string, List<string>>: add a new list the first time a key is seen, and remember the key's order in a List<string>.",
+        "Walk the key order: a list of Count ≥ 2 prints as a group; a list of 1 adds to singles."],
+      answer: `string[] words = Console.ReadLine().Split(' ');
+var groups = new Dictionary<string, List<string>>();
+var order = new List<string>();
+foreach (string w in words)
+{
+    char[] cs = w.ToCharArray();
+    Array.Sort(cs);
+    string key = new string(cs);
+    if (!groups.ContainsKey(key))
+    {
+        groups[key] = new List<string>();
+        order.Add(key);
+    }
+    groups[key].Add(w);
+}
+int singles = 0;
+foreach (string key in order)
+{
+    if (groups[key].Count >= 2) Console.WriteLine($"{key}: {string.Join(" ", groups[key])}");
+    else singles++;
+}
+Console.WriteLine($"singles {singles}");` },
+
+    "k-u4-top-three": { unit: "U4", lesson: "4.8", kind: "algorithm", title: "The top three", tier: "stretch", minutes: 30, phone: false,
+      concepts: ["sorting", "trygetvalue"], requires: ["dictionary", "list", "tuple", "input-loop", "methods"],
+      statement: ["Read lines `name score` until `end`. Then:", { ol: [
+        "Skip a bad line — not exactly two words, or a score that is not all digits — printing `skip: LINE`.",
+        "A name seen again keeps its best score (use `TryGetValue`).",
+        "Print the top three as `1. name score`, highest first, ties in name order (`string.CompareOrdinal`). Fewer names print what there is; none prints `no scores`."
+      ] }],
+      starter: `var best = new Dictionary<string, int>();
+string line = Console.ReadLine();
+`,
+      examples: [{ stdin: "ada 72\nkai 91\nbo 72\nada 95\nend", out: "1. ada 95\n2. kai 91\n3. bo 72" }, { stdin: "end", out: "no scores" }],
+      hidden: [{ stdin: "zed 10\nend", out: "1. zed 10" }, { stdin: "ann 5\nbob 5\ncy 5\ndee 5\nend", out: "1. ann 5\n2. bob 5\n3. cy 5" }, { stdin: "x 1 2\ny\nz -3\nw 7a\nv 40\nu \nend", out: "skip: x 1 2\nskip: y\nskip: z -3\nskip: w 7a\nskip: u\n1. v 40" }, { stdin: "eve 0\neve 3\neve 1\nend", out: "1. eve 3" }],
+      rules: [uses(/TryGetValue/, "Look up a name's best score with TryGetValue.", "trygetvalue"), uses(/\.Sort\s*\(/, "Sort the list with Sort and a comparison.", "sort")],
+      hints: ["A score is good when it is not empty and every char is between '0' and '9' — a small bool method.",
+        "if (!best.TryGetValue(name, out int old) || score > old) best[name] = score;",
+        "Copy to a List<(string Name, int Score)> and Sort((a, b) => a.Score != b.Score ? b.Score.CompareTo(a.Score) : string.CompareOrdinal(a.Name, b.Name)); then print the first Math.Min(3, Count)."],
+      answer: `var best = new Dictionary<string, int>();
+string line = Console.ReadLine();
+while (line != "end")
+{
+    string[] parts = line.Split(' ');
+    if (parts.Length != 2 || !AllDigits(parts[1]))
+    {
+        Console.WriteLine($"skip: {line}");
+    }
+    else
+    {
+        int score = int.Parse(parts[1]);
+        if (!best.TryGetValue(parts[0], out int old) || score > old) best[parts[0]] = score;
+    }
+    line = Console.ReadLine();
+}
+var table = new List<(string Name, int Score)>();
+foreach (var pair in best) table.Add((pair.Key, pair.Value));
+if (table.Count == 0)
+{
+    Console.WriteLine("no scores");
+    return;
+}
+table.Sort((a, b) => a.Score != b.Score ? b.Score.CompareTo(a.Score) : string.CompareOrdinal(a.Name, b.Name));
+for (int i = 0; i < Math.Min(3, table.Count); i++) Console.WriteLine($"{i + 1}. {table[i].Name} {table[i].Score}");
+
+bool AllDigits(string s)
+{
+    if (s == "") return false;
+    foreach (char c in s)
+    {
+        if (c < '0' || c > '9') return false;
+    }
+    return true;
+}` },
+
+    "k-u4-stock-dict": { unit: "U4", lesson: "4.9", kind: "refactor", title: "Swap the parallel lists", tier: "core", minutes: 25,
+      concepts: ["dictionary", "choose-collection"], requires: ["list", "trygetvalue", "input-loop", "else-if"],
+      statement: ["The starter keeps stock in two parallel lists and searches them with a loop in every command. Refactor it:", { ol: [
+        "Keep the output exactly the same for any commands (`add ITEM N`, `take ITEM N`, `count ITEM`, then `end`, which lists the stock in the order items were first added).",
+        "Hold the stock in one `Dictionary<string, int>` — no parallel lists.",
+        "Use at most two loops: the one reading commands and the one listing the stock."
+      ] }],
+      starter: `var names = new List<string>();
+var counts = new List<int>();
+string line = Console.ReadLine();
+while (line != "end")
+{
+    string[] p = line.Split(' ');
+    if (p[0] == "add")
+    {
+        int at = -1;
+        for (int i = 0; i < names.Count; i++) if (names[i] == p[1]) at = i;
+        if (at == -1)
+        {
+            names.Add(p[1]);
+            counts.Add(0);
+            at = names.Count - 1;
+        }
+        counts[at] += int.Parse(p[2]);
+        Console.WriteLine($"{p[1]}: {counts[at]}");
+    }
+    else if (p[0] == "take")
+    {
+        int at = -1;
+        for (int i = 0; i < names.Count; i++) if (names[i] == p[1]) at = i;
+        if (at == -1) Console.WriteLine($"no {p[1]}");
+        else if (counts[at] < int.Parse(p[2])) Console.WriteLine($"not enough {p[1]}");
+        else
+        {
+            counts[at] -= int.Parse(p[2]);
+            Console.WriteLine($"{p[1]}: {counts[at]}");
+        }
+    }
+    else if (p[0] == "count")
+    {
+        int at = -1;
+        for (int i = 0; i < names.Count; i++) if (names[i] == p[1]) at = i;
+        if (at == -1) Console.WriteLine($"no {p[1]}");
+        else Console.WriteLine($"{p[1]}: {counts[at]}");
+    }
+    line = Console.ReadLine();
+}
+for (int i = 0; i < names.Count; i++) Console.WriteLine($"{names[i]} {counts[i]}");
+`,
+      examples: [{ stdin: "add tea 5\nadd jam 2\ntake tea 3\ncount jam\nend", out: "tea: 5\njam: 2\ntea: 2\njam: 2\ntea 2\njam 2" }, { stdin: "take milk 1\nend", out: "no milk" }],
+      hidden: [{ stdin: "end", out: "" }, { stdin: "add egg 6\ntake egg 7\ntake egg 6\ncount egg\nadd egg 0\nend", out: "egg: 6\nnot enough egg\negg: 0\negg: 0\negg: 0\negg 0" }, { stdin: "count x\nadd b 1\nadd a 1\nadd b 2\nend", out: "no x\nb: 1\na: 1\nb: 3\nb 3\na 1" }],
+      rules: [uses(/Dictionary\s*<\s*string\s*,\s*int\s*>/, "Hold the stock in a Dictionary<string, int>.", "dict"), bans(/List\s*<\s*(string|int)\s*>/, "No parallel lists: the dictionary holds both.", "no-lists"), loops(2)],
+      hints: ["The dictionary answers \"is it there, and how many?\" in one step: no search loop at all.",
+        "add: stock[item] = stock.GetValueOrDefault(item) + n; take and count: if (!stock.TryGetValue(item, out int have)) …",
+        "A dictionary you only add to lists its keys in the order they were added: foreach (var pair in stock) …"],
+      answer: `var stock = new Dictionary<string, int>();
+string line = Console.ReadLine();
+while (line != "end")
+{
+    string[] p = line.Split(' ');
+    string item = p[1];
+    if (p[0] == "add")
+    {
+        stock[item] = stock.GetValueOrDefault(item) + int.Parse(p[2]);
+        Console.WriteLine($"{item}: {stock[item]}");
+    }
+    else if (!stock.TryGetValue(item, out int have)) Console.WriteLine($"no {item}");
+    else if (p[0] == "count") Console.WriteLine($"{item}: {have}");
+    else if (have < int.Parse(p[2])) Console.WriteLine($"not enough {item}");
+    else
+    {
+        stock[item] = have - int.Parse(p[2]);
+        Console.WriteLine($"{item}: {stock[item]}");
+    }
+    line = Console.ReadLine();
+}
+foreach (var pair in stock) Console.WriteLine($"{pair.Key} {pair.Value}");` }
   } });
 })();
