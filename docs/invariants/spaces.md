@@ -131,6 +131,14 @@ Read this file before editing or testing anything in its domain.
     rows marked (correctness is derived from the acceptance runs, never
     set by hand) and a write-up of at least `writeupMin` words. The quiz and
     the review never gate it; a capstone is never locked.
+    THE PRACTICE BANKS (11 December 2026, smoke221–224): a Daily 20 bank
+    task (`bank: "daily"`) pays like a lesson task, once, by its tier; a
+    kata (`bank: "kata"`) and a weekend project's step (`bank: "weekend"`)
+    pay nothing — a first pass without the answer opened proves their
+    skills and logs one session (`metrics.kind` "kata" / "weekend") — and a
+    weekend project pays its `reward` once, when its last step passes
+    (`award` kind "weekend", `first: true`). Bank tasks are not a lesson's
+    tasks: `tasksOf`/`allTasks` and the four checks never count them.
 107. STATUS FROM EVIDENCE. A Code lesson's four checks (notes read, listings
     run, a task passed, a retrieval passed) are derived from evidence in
     `state.code` and written to the shared progress record only by
@@ -152,7 +160,12 @@ Read this file before editing or testing anything in its domain.
     its work has passed; a page glanced at is not study. Only covered
     lessons feed the Daily 20, the frontier and the skill map's "not
     proven" (everything else reads Later); with nothing covered the Daily
-    20 names the lesson to finish instead of a task. The skill map is one
+    20 names the lesson to finish instead of a task. The Daily 20 draws
+    from its own bank first (`KOS.code.bankTasks("daily")`, units 1–6 and
+    Bridge B): a bank task whose every skill and every `requires` comes
+    from covered lessons, new skills and those unproven for 14 days first;
+    once the bank's are passed it falls back to the lesson tasks. Every
+    proven skill has at least one retrieval card (smoke221). The skill map is one
     stack of unit cards that fold open (per device, `state.ui.code.skillOpen`;
     a unit with anything covered opens by default), every status pill one
     size. The Daily 20 (`KOS.code.planDay`) is computed from
