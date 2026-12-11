@@ -221,7 +221,9 @@
       box.appendChild(el("h2", { class: "k-cx-d20-t", text: L ? "Finish " + L.ref + " first" : "Nothing to practise yet" }));
       box.appendChild(el("p", { class: "k-cx-d20-why", "data-ui": "code.daily20-why", text: plan.why }));
       if (L) box.appendChild(el("div", { class: "k-cx-d20-go" }, [
-        el("button", { type: "button", class: "k-btn", "data-ui": "code.daily20-lesson", text: "Open " + L.ref + " " + L.title,
+        /* the heading names the lesson; the button stays short so a long
+           title never runs out of the card (10 December 2026) */
+        el("button", { type: "button", class: "k-btn", "data-ui": "code.daily20-lesson", text: "Open " + L.ref + " →", "aria-label": "Open " + L.ref + " " + L.title, title: L.title,
           onclick: function () { KOS.show("ref", { subject: SID, ref: L.ref }); } })
       ]));
       return box;
@@ -1297,6 +1299,29 @@
       drawAside();
       if (keep) { var back = lists.querySelector(keep); if (back) back.focus(); }
     }
+    /* "Prove it now" goes only where the skill CAN be proven: a retrieval
+       due today, else a task that uses it, else the lesson's practice that
+       names it. A skill nothing proves yet says so instead of opening a
+       lesson with nothing to do (10 December 2026) */
+    function proveRoute(s, cards) {
+      var c0 = cards.filter(function (cd) { var r = C().cardRow(cd.id); return r && r.due <= KOS.srs.todayISO(); })[0];
+      if (c0) return { label: "Prove it now · retrieval", go: function () { KOS.show("code", { page: "retrieval", id: c0.id }); } };
+      var ts = C().allTasks().filter(function (t) { return !t.retrievalOnly && (t.concepts || []).indexOf(s.id) >= 0 && C().lesson(t.lesson); });
+      var t0 = ts.filter(function (t) { var r = C().taskState(t.id); return !(r && r.passAt); })[0] || ts[0];
+      if (t0) return { label: "Prove it in a task", go: function () { KOS.show("code", { page: "task", id: t0.id }); } };
+      var c = C().content(s.lesson), pr = (c && c.practice) || {};
+      var lead = C().conceptsOf(s.lesson).map(function (x) { return x.id; }).slice(0, 2);
+      var inPractice = ["predict", "fill", "bug"].some(function (k) {
+        return (pr[k] || []).some(function (it) { return (it.concepts && it.concepts.length ? it.concepts : lead).indexOf(s.id) >= 0; });
+      });
+      if (inPractice) return { label: "Prove it in " + s.lesson + "'s practice", go: function () { KOS.show("ref", { subject: SID, ref: s.lesson }); } };
+      return null;
+    }
+    function proveNow(s, cards) {
+      var r = proveRoute(Object.assign({ id: selected }, s), cards);
+      if (!r) return el("p", { class: "k-cx-note", "data-ui": "code.prove-none", text: "No task or practice question proves this skill yet, so it can't be proven in the app for now." });
+      return el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", "data-ui": "code.prove-now", text: r.label, onclick: r.go });
+    }
     function byWord(b) { return b === "task" ? "Task" : b === "retrieval" ? "Retrieval" : b === "practice" ? "Practice" : b === "kata" ? "Kata" : b === "project" ? "Project" : b; }
     function drawAside() {
       aside.innerHTML = "";
@@ -1322,14 +1347,7 @@
               var r = C().cardRow(cd.id);
               return el("li", {}, [el("span", { text: cd.title }), el("strong", { text: r ? (r.due <= KOS.srs.todayISO() ? "due now" : "in " + C().daysBetween(KOS.srs.todayISO(), r.due) + " days") : "after a proof" })]);
             }))]) : null,
-            el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", "data-ui": "code.prove-now", text: "Prove it now",
-              onclick: function () {
-                var c0 = cards.filter(function (cd) { return C().cardRow(cd.id); })[0];
-                var t0 = C().tasksOf(s.lesson).filter(function (t) { return (t.concepts || []).indexOf(selected) >= 0; })[0];
-                if (c0 && C().cardRow(c0.id).due <= KOS.srs.todayISO()) KOS.show("code", { page: "retrieval", id: c0.id });
-                else if (t0) KOS.show("code", { page: "task", id: t0.id });
-                else KOS.show("ref", { subject: SID, ref: s.lesson });
-              } })
+            proveNow(s, cards)
           ].filter(Boolean)));
         }
       }

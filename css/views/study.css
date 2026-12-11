@@ -53,6 +53,10 @@ overflow: hidden;
    inside it (asked for 30 October 2026) */
 .k-subj-hero:is(.k-cx-hero, .k-ja-hero, .k-mind-hero, .k-cr-hero) + .k-subj-side { contain: size; min-block-size: 0; }
 .k-subj-hero:is(.k-cx-hero, .k-ja-hero, .k-mind-hero, .k-cr-hero) + .k-subj-side > * { min-block-size: 0; overflow: hidden; }
+/* Continue is never the card that gives way: it keeps its own height (its
+   title, its bar) and the daily card above takes what the hero leaves
+   (10 December 2026: it was squashed and its bar cut off at 1440) */
+.k-subj-hero:is(.k-cx-hero, .k-ja-hero, .k-mind-hero, .k-cr-hero) + .k-subj-side > .k-subj-next { flex: 0 0 auto; min-block-size: min-content; }
 .k-subj-next { flex: 1 1 0; display: flex; align-items: center; gap: var(--sp-12); padding: var(--sp-16) var(--sp-18); border-radius: var(--r-24); background: var(--s1); text-align: start; min-inline-size: 0; }
 button.k-subj-next:hover { background: var(--s2); }
 .k-subj-next-txt { flex: 1 1 0; min-inline-size: 0; display: flex; flex-direction: column; }

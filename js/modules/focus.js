@@ -220,16 +220,11 @@
   }
 
   /* ---- ONE TAB OWNS A RUNNING SESSION (the RC5 review) ----
-     Tabs share the state document, so a second tab used to restore the
-     first tab's running session as its own, and both paid it. A session now
-     belongs to the tab that started or restored it: that tab holds the Web
-     Lock `kos-focus<data namespace>` for as long as it has the session (the
-     browser releases it when the tab closes or reloads), and stamps the
-     session with its id. A tab that finds a session it does not own leaves
-     it alone, and Start there either picks up an ORPHAN (its tab is gone:
-     the lock is free) or says where the session is running. Without Web
-     Locks the heartbeat stands in: a running session beaten in the last
-     20 s by another tab is alive. */
+     Two tabs once both restored and paid one session. Now the tab that
+     started or restored it holds the Web Lock `kos-focus<data namespace>`
+     (freed when it closes or reloads) and stamps the session. Another tab
+     leaves it alone; its Start picks up an ORPHAN (lock free) or says where
+     it runs. Without Web Locks a heartbeat in the last 20 s means alive. */
   var FOCUS_LOCK = "kos-focus" + ((KOS.dataMode && KOS.dataMode.suffix) || "");
   var releaseOwn = null;
   function locksApi() {
@@ -806,18 +801,11 @@
   window.addEventListener("pagehide", bankForUnload);
   window.addEventListener("pageshow", function () { unloading = false; });
 
-  /* unannounced tab-switch during a running WORK phase = distraction.
-     Reading sessions are exempt WHOLESALE (3i): no logging, no HP nick —
-     the Collection Matrix contract forbids this module's activities from
-     ever touching HP, and rest doesn't owe anyone its attention.
-
-     The HP nick itself is opt-out (F().penalizeDistractions, toggled in
-     setup): switching to look something up — a video, an AI chat, a
-     reference site — is not the same failure mode this deterrent was built
-     for, and the browser can never tell one destination from another, so
-     the honest fix is to let the user say whether the friction applies to
-     them at all rather than fake a site-by-site distinction it can't make.
-     The switch is still counted either way, just never charged when off. */
+  /* an unannounced tab switch in a running WORK phase is a distraction.
+     Reading is exempt wholesale (3i): no log, no HP nick (rest never
+     touches HP). The nick is opt-out (penalizeDistractions, in setup): the
+     browser cannot tell a lookup from a distraction, so the user says
+     whether it applies; the switch is counted either way. */
   /* UR-5 (the iPhone with its screen off): a running session going out of
      sight banks its heartbeat at once and says when (`hiddenAt`) — never a
      pause — so if the OS then discards the page, the restore knows exactly
@@ -1837,6 +1825,9 @@
       var marks = el("div", { class: "k-fx-rev-tl-lab k-mono" }, [
         el("span", { text: hmOf(sess.startedAt) + " start" })
       ]);
+      /* labels never overlap: one too close drops a row; the ends sit inside */
+      var rows = [[0]];
+      var frac = function (ts) { return Math.max(0, Math.min(1, (ts - sess.startedAt) / span)); };
       [[sess.lastActiveTs, "last activity"], [sess.idleWarnedAt, "warned"], [endTs, "ended"]].forEach(function (p) {
         if (!p[0]) return;
         var mk = el("span", { class: "k-fx-rev-tl-mark" });
@@ -1845,10 +1836,15 @@
         /* the warning sits five minutes before the end: marked, and named
            only when there is room between them */
         if (p[1] === "warned" && (endTs - p[0]) / span < 0.2) return;
-        var lab = el("span", { class: "k-fx-rev-tl-at", text: hmOf(p[0]) + " " + p[1] });
+        var f = frac(p[0]), row = 0;
+        while (rows[row] && rows[row].some(function (g) { return Math.abs(g - f) < 0.3; })) row++;
+        (rows[row] = rows[row] || []).push(f);
+        var lab = el("span", { class: "k-fx-rev-tl-at", "data-row": row ? String(row + 1) : null,
+          "data-edge": p[1] === "ended" || f > 0.85 ? "end" : f < 0.15 ? "start" : null, text: hmOf(p[0]) + " " + p[1] });
         lab.style.setProperty("--at", at(p[0]));
         marks.appendChild(lab);
       });
+      if (rows.length > 1) marks.setAttribute("data-rows", String(rows.length));
       card.appendChild(el("div", { class: "k-fx-rev-tlbox" }, [tl, marks]));
     }
     var paid = complete && award && (award.xp || award.gold);
@@ -2715,16 +2711,12 @@
   };
 
   /* ---------------- the mini-player's place (roadmap 1.6, frame 16d) -----
-     The minimised player comes in two sizes, compact and large, with
-     nothing in between, and is dragged by its grip. Where it sits and which
-     size it is are this DEVICE's choice: state.ui.focusMini = {x, y, w, h}
-     in CSS pixels from the viewport's top-left. clampMini() is the one
-     rule for where it may be: MINI.margin in from the viewport and from
-     the rail and header (`bounds`), at one of the two widths, and always
-     docked — within MINI.corner of a corner it takes the corner, otherwise
-     it snaps to the nearest edge at the drop position (on the top or bottom
-     edge, within MINI.centre of the middle it centres). The phone dock
-     (700px and under) never reads this (invariant 75). */
+     Two sizes, dragged by its grip; place and size are per DEVICE
+     (state.ui.focusMini = {x, y, w, h}, CSS px from the top-left).
+     clampMini() is the one rule: MINI.margin inside the viewport, rail and
+     header (`bounds`), one of the two widths, always docked (a corner within
+     MINI.corner, else the nearest edge; centred within MINI.centre). The
+     phone dock (700px and under) never reads it (invariant 75). */
   var MINI = { margin: 20, corner: 64, centre: 8, compact: 236, large: 340, minH: 56, maxH: 360 };
   function clampMini(rect, vw, vh, bounds) {
     if (!rect || typeof rect !== "object") return null;
