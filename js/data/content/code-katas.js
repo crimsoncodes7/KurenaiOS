@@ -1619,6 +1619,399 @@ while (line != "end")
     }
     else if (next > today) age--;
     Console.WriteLine($"{p[0]}: age {age}, next {next.ToString("ddd d MMM yyyy", CultureInfo.InvariantCulture)} in {(next - today).Days} days");
-}` }
+}` },
+
+    /* ================================================================
+       Unit 6 · Files, exceptions and debugging
+       ================================================================ */
+    "k-u6-tidy-copy": { unit: "U6", lesson: "6.4", kind: "refactor", title: "Close it once", tier: "core", minutes: 20,
+      concepts: ["using-dispose", "try-catch"], requires: ["read-file", "write-file", "string-methods"],
+      fs: { "in.txt": "buy milk\n\n  call kai \nship it\n" },
+      statement: ["The starter copies `in.txt` to `out.txt` (blank lines dropped, each line trimmed, numbered and in capitals), but it closes the writer by hand in two places. Refactor it:", { ol: [
+        "Keep the output exactly the same — with or without `in.txt`.",
+        "Let a `using` close the writer, whatever happens.",
+        "No `Close()` or `Dispose()` calls of your own."
+      ] }],
+      starter: `StreamWriter writer = new StreamWriter("out.txt");
+try
+{
+    string[] lines = File.ReadAllLines("in.txt");
+    int n = 0;
+    foreach (string l in lines)
+    {
+        if (l.Trim() == "") continue;
+        n++;
+        writer.WriteLine($"{n}: {l.Trim().ToUpper()}");
+    }
+    writer.Close();
+    Console.WriteLine($"wrote {n} lines");
+}
+catch (FileNotFoundException)
+{
+    writer.Close();
+    Console.WriteLine("no in.txt");
+}
+Console.WriteLine(File.ReadAllText("out.txt"));
+`,
+      examples: [{ stdin: "", out: "wrote 3 lines\n1: BUY MILK\n2: CALL KAI\n3: SHIP IT" }, { stdin: "", fs: { "in.txt": "one\n" }, out: "wrote 1 lines\n1: ONE" }],
+      hidden: [{ stdin: "", fs: {}, out: "no in.txt" }, { stdin: "", fs: { "in.txt": "" }, out: "wrote 0 lines" }, { stdin: "", fs: { "in.txt": "\n   \n\t\n" }, out: "wrote 0 lines" }],
+      rules: [uses(/\busing\s*(\(|var\b|StreamWriter\b)/, "Open the writer with using.", "using"), bans(/\.(Close|Dispose)\s*\(/, "No Close() or Dispose() of your own: using does it.", "no-close")],
+      hints: ["using (var writer = new StreamWriter(\"out.txt\")) { … } closes the file when the block ends — even when an exception leaves it.",
+        "Put the using block inside the try: a missing in.txt still leaves an empty out.txt, as before.",
+        "Keep the count outside the block so the message after it can use it."],
+      answer: `try
+{
+    int n = 0;
+    using (var writer = new StreamWriter("out.txt"))
+    {
+        foreach (string l in File.ReadAllLines("in.txt"))
+        {
+            if (l.Trim() == "") continue;
+            n++;
+            writer.WriteLine($"{n}: {l.Trim().ToUpper()}");
+        }
+    }
+    Console.WriteLine($"wrote {n} lines");
+}
+catch (FileNotFoundException)
+{
+    Console.WriteLine("no in.txt");
+}
+Console.WriteLine(File.ReadAllText("out.txt"));` },
+
+    "k-u6-safe-divide": { unit: "U6", lesson: "6.4", kind: "algorithm", title: "Divide, whatever comes", tier: "core", minutes: 20,
+      concepts: ["try-catch", "exceptions"], requires: ["split", "input-loop", "int-division", "modulo"],
+      statement: ["Read lines `a b` until `end`. Let the exceptions happen, and catch them:", { ol: [
+        "For a good line print `a / b = q r m` (whole-number division and remainder).",
+        "Catch each problem by its type: `FormatException` prints `bad number`, `OverflowException` `too big`, `DivideByZeroException` `divide by zero`, `IndexOutOfRangeException` `need two numbers`.",
+        "In a `finally`, count the lines tried; at the end print `tried T, ok N`."
+      ] }],
+      starter: `string line = Console.ReadLine();
+`,
+      examples: [{ stdin: "17 5\n9 0\nend", out: "17 / 5 = 3 r 2\ndivide by zero\ntried 2, ok 1" }, { stdin: "end", out: "tried 0, ok 0" }],
+      hidden: [{ stdin: "x 2\n7\n99999999999 1\n-7 2\n\nend", out: "bad number\nneed two numbers\ntoo big\n-7 / 2 = -3 r -1\nbad number\ntried 5, ok 1" }, { stdin: "0 -3\n2147483647 -1\n12 4 9\nend", out: "0 / -3 = 0 r 0\n2147483647 / -1 = -2147483647 r 0\n12 / 4 = 3 r 0\ntried 3, ok 3" }, { stdin: "1 1\nabc def\n-9 -4\n4 0\nend", out: "1 / 1 = 1 r 0\nbad number\n-9 / -4 = 2 r -1\ndivide by zero\ntried 4, ok 2" }],
+      rules: [uses(/catch\s*\(\s*DivideByZeroException/, "Catch DivideByZeroException by name.", "divzero"), uses(/catch\s*\(\s*FormatException/, "Catch FormatException by name.", "format"), uses(/\bfinally\b/, "Count the lines in a finally block.", "finally")],
+      hints: ["Inside the try: string[] p = line.Split(' '); then int.Parse both — and let each step throw.",
+        "One try, then four catch blocks, one per exception type; a catch only runs for its own type.",
+        "finally runs after the try or a catch, every time: tried++ there. A line with three numbers just uses the first two."],
+      answer: `int tried = 0, ok = 0;
+string line = Console.ReadLine();
+while (line != "end")
+{
+    try
+    {
+        string[] p = line.Split(' ');
+        int a = int.Parse(p[0]);
+        int b = int.Parse(p[1]);
+        Console.WriteLine($"{a} / {b} = {a / b} r {a % b}");
+        ok++;
+    }
+    catch (FormatException) { Console.WriteLine("bad number"); }
+    catch (OverflowException) { Console.WriteLine("too big"); }
+    catch (DivideByZeroException) { Console.WriteLine("divide by zero"); }
+    catch (IndexOutOfRangeException) { Console.WriteLine("need two numbers"); }
+    finally { tried++; }
+    line = Console.ReadLine();
+}
+Console.WriteLine($"tried {tried}, ok {ok}");` },
+
+    "k-u6-marks-report": { unit: "U6", lesson: "6.4", kind: "algorithm", title: "Marks to a report", tier: "core", minutes: 25,
+      concepts: ["read-file", "write-file"], requires: ["split", "tryparse", "using-dispose", "try-catch", "format-numbers"],
+      fs: { "marks.csv": "ada,72\nkai,abc\nlin,95\nbo,101\nmo\nzed,49\n" },
+      statement: ["`marks.csv` holds lines `name,mark`.", { ol: [
+        "Read it line by line; skip a line without exactly two fields or whose mark is not a whole number from 0 to 100.",
+        "Write `report.txt` with a `using` `StreamWriter`: a line `name: mark` for each good one, then `average X.X` (or `average -` with none).",
+        "Print the report file back, then `skipped N`. If `marks.csv` is missing, print only `no marks.csv`."
+      ] }],
+      starter: ``,
+      examples: [{ stdin: "", out: "ada: 72\nlin: 95\nzed: 49\naverage 72.0\nskipped 3" }, { stdin: "", fs: { "marks.csv": "solo,100\n" }, out: "solo: 100\naverage 100.0\nskipped 0" }],
+      hidden: [{ stdin: "", fs: {}, out: "no marks.csv" }, { stdin: "", fs: { "marks.csv": "" }, out: "average -\nskipped 0" }, { stdin: "", fs: { "marks.csv": "a,-1\nb,0\nc, 5\nd,5,5\n" }, out: "b: 0\nc: 5\naverage 2.5\nskipped 2" }],
+      rules: [uses(/StreamWriter/, "Write the report with a StreamWriter.", "writer"), uses(/\busing\b/, "Close the writer with using.", "using")],
+      hints: ["File.ReadLines(\"marks.csv\") inside a try; catch (FileNotFoundException) prints the message.",
+        "int.TryParse(f[1], out int m) && m >= 0 && m <= 100 — a space before the number makes it… try it.",
+        "Close the writer (end the using block) before File.ReadAllText(\"report.txt\") reads it back."],
+      answer: `try
+{
+    int skipped = 0, count = 0, total = 0;
+    using (var w = new StreamWriter("report.txt"))
+    {
+        foreach (string line in File.ReadLines("marks.csv"))
+        {
+            string[] f = line.Split(',');
+            if (f.Length != 2 || !int.TryParse(f[1], out int m) || m < 0 || m > 100)
+            {
+                skipped++;
+                continue;
+            }
+            w.WriteLine($"{f[0]}: {m}");
+            count++;
+            total += m;
+        }
+        w.WriteLine(count == 0 ? "average -" : $"average {(double)total / count:F1}");
+    }
+    Console.Write(File.ReadAllText("report.txt"));
+    Console.WriteLine($"skipped {skipped}");
+}
+catch (FileNotFoundException)
+{
+    Console.WriteLine("no marks.csv");
+}` },
+
+    "k-u6-settings": { unit: "U6", lesson: "6.6", kind: "algorithm", title: "A settings file", tier: "stretch", minutes: 30, phone: false,
+      concepts: ["throw-own", "validate-data"], requires: ["read-file", "try-catch", "dictionary", "tryparse", "string-methods"],
+      fs: { "app.ini": "# my app\nname = Kurenai\nwidth=120\n\ntheme\nwidth = 80\n = blank\nmode=dark\n" },
+      statement: ["Read `app.ini`: lines `key = value` (spaces around either are trimmed); blank lines and lines starting with `#` are skipped.", { ol: [
+        "Write `(string, string) ParseLine(string line, int n)`, which THROWS a `FormatException` with the message `line N: no '='` or `line N: empty key`; a key already set throws an `ArgumentException` with `line N: KEY set twice`. The loop catches them, prints `error: MESSAGE` and goes on.",
+        "Print the good settings in file order as `key = value`, then `S settings, E errors`.",
+        "Validate: print `missing name` if there is no `name`, and `bad width` unless `width` is a whole number from 1 to 200 (a missing width is bad too)."
+      ] }],
+      starter: ``,
+      examples: [{ stdin: "", out: "error: line 5: no '='\nerror: line 6: width set twice\nerror: line 7: empty key\nname = Kurenai\nwidth = 120\nmode = dark\n3 settings, 3 errors" }, { stdin: "", fs: { "app.ini": "name=x\nwidth=200\n" }, out: "name = x\nwidth = 200\n2 settings, 0 errors" }],
+      hidden: [{ stdin: "", fs: { "app.ini": "" }, out: "0 settings, 0 errors\nmissing name\nbad width" }, { stdin: "", fs: { "app.ini": "#only\nwidth=0\nname=\nname=y\n" }, out: "error: line 4: name set twice\nwidth = 0\nname =\n2 settings, 1 errors\nbad width" }, { stdin: "", fs: { "app.ini": "a=b=c\nwidth=wide\nname = Ada Lovelace \n" }, out: "a = b=c\nwidth = wide\nname = Ada Lovelace\n3 settings, 0 errors\nbad width" }],
+      rules: [uses(/throw\s+new\s+FormatException/, "Throw a FormatException for a line without '=' or a key.", "format"), uses(/throw\s+new\s+ArgumentException/, "Throw an ArgumentException for a key set twice.", "twice")],
+      hints: ["IndexOf('=') finds the first '='; Substring before and after it, each Trim()med, are the key and the value.",
+        "ParseLine needs the settings read so far to spot a repeat: pass the dictionary in, or check it before adding.",
+        "catch (FormatException e) { … e.Message … } and the same for ArgumentException; the validation reads the dictionary at the end."],
+      answer: `var settings = new Dictionary<string, string>();
+int errors = 0, n = 0;
+foreach (string line in File.ReadLines("app.ini"))
+{
+    n++;
+    if (line.Trim() == "" || line.StartsWith("#")) continue;
+    try
+    {
+        var (key, value) = ParseLine(line, n);
+        if (settings.ContainsKey(key)) throw new ArgumentException($"line {n}: {key} set twice");
+        settings[key] = value;
+    }
+    catch (FormatException e) { Console.WriteLine($"error: {e.Message}"); errors++; }
+    catch (ArgumentException e) { Console.WriteLine($"error: {e.Message}"); errors++; }
+}
+foreach (var pair in settings) Console.WriteLine($"{pair.Key} = {pair.Value}");
+Console.WriteLine($"{settings.Count} settings, {errors} errors");
+if (!settings.ContainsKey("name")) Console.WriteLine("missing name");
+if (!settings.TryGetValue("width", out string w) || !int.TryParse(w, out int width) || width < 1 || width > 200) Console.WriteLine("bad width");
+
+(string, string) ParseLine(string line, int n)
+{
+    int at = line.IndexOf('=');
+    if (at < 0) throw new FormatException($"line {n}: no '='");
+    string key = line.Substring(0, at).Trim();
+    if (key == "") throw new FormatException($"line {n}: empty key");
+    return (key, line.Substring(at + 1).Trim());
+}` },
+
+    "k-u6-fix-temps": { unit: "U6", lesson: "6.7", kind: "algorithm", title: "Three bugs in the weather", tier: "core", minutes: 25,
+      concepts: ["debugging", "validate-data"], requires: ["read-file", "tryparse", "format-numbers"],
+      fs: { "temps.txt": "4\n-2\nfog\n7\n\n3\n" },
+      statement: ["The starter should report on `temps.txt` (one whole-number reading per line; any other line is skipped) but it is wrong in three places. Debug it — run it, compare, narrow down — and fix only what is wrong. It must print:", { ol: [
+        "`readings N` — the good readings.",
+        "`mean X.X` — their mean to one decimal place, worked out without losing the fraction.",
+        "`max M on line L` — the highest reading and its line in the file, counted from 1 (the first, if it repeats). With no readings print only `readings 0`."
+      ] }],
+      starter: `string[] lines = File.ReadAllLines("temps.txt");
+int count = 0, sum = 0, max = 0, maxLine = 0;
+for (int i = 1; i < lines.Length; i++)
+{
+    if (!int.TryParse(lines[i], out int t)) continue;
+    count++;
+    sum += t;
+    if (t > max)
+    {
+        max = t;
+        maxLine = i + 1;
+    }
+}
+Console.WriteLine($"readings {count}");
+if (count == 0) return;
+Console.WriteLine($"mean {sum / count:F1}");
+Console.WriteLine($"max {max} on line {maxLine}");
+`,
+      examples: [{ stdin: "", out: "readings 4\nmean 3.0\nmax 7 on line 4" }, { stdin: "", fs: { "temps.txt": "10\n12\n" }, out: "readings 2\nmean 11.0\nmax 12 on line 2" }],
+      hidden: [{ stdin: "", fs: { "temps.txt": "-5\n-1\n-9\n" }, out: "readings 3\nmean -5.0\nmax -1 on line 2" }, { stdin: "", fs: { "temps.txt": "x\n" }, out: "readings 0" }, { stdin: "", fs: { "temps.txt": "8\n8\n1\n" }, out: "readings 3\nmean 5.7\nmax 8 on line 1" }, { stdin: "", fs: { "temps.txt": "" }, out: "readings 0" }],
+      rules: [raw(/File\.ReadAllLines\s*\(\s*"temps\.txt"\s*\)/, "Keep reading temps.txt with File.ReadAllLines.", "file")],
+      hints: ["Try a file of one line: is that reading counted at all? Look at where the loop starts.",
+        "sum / count with two ints throws the fraction away before :F1 ever sees it.",
+        "Try a file of only negative readings: max starts at 0, so no reading ever beats it. Start from the first reading (or int.MinValue)."],
+      answer: `string[] lines = File.ReadAllLines("temps.txt");
+int count = 0, sum = 0, max = int.MinValue, maxLine = 0;
+for (int i = 0; i < lines.Length; i++)
+{
+    if (!int.TryParse(lines[i], out int t)) continue;
+    count++;
+    sum += t;
+    if (t > max)
+    {
+        max = t;
+        maxLine = i + 1;
+    }
+}
+Console.WriteLine($"readings {count}");
+if (count == 0) return;
+Console.WriteLine($"mean {(double)sum / count:F1}");
+Console.WriteLine($"max {max} on line {maxLine}");` },
+
+    "k-u6-crash-report": { unit: "U6", lesson: "6.8", kind: "algorithm", title: "Read the crash", tier: "stretch", minutes: 30, phone: false,
+      concepts: ["stack-trace", "read-file"], requires: ["regex-groups", "string-methods", "try-catch"],
+      fs: { "crash.txt": "Unhandled exception. System.FormatException: The input string 'abc' was not in a correct format.\n   at System.Number.ThrowFormatException[TChar](ReadOnlySpan`1 value)\n   at System.Int32.Parse(String s)\n   at Program.<<Main>$>g__ReadAge|0_0(String text) in /home/ada/app/Program.cs:line 12\n   at Program.<Main>$(String[] args) in /home/ada/app/Program.cs:line 5\n" },
+      statement: ["`crash.txt` holds a .NET crash: a first line `Unhandled exception. System.TYPE: MESSAGE`, then frames `   at METHOD(…)`, your own code's frames ending `in FILE:line N`. Print:", { ol: [
+        "`TYPE: MESSAGE` — the type without `System.` in front.",
+        "`thrown in NAME line N`, the first frame with a line number — where your code went wrong — then `called from NAME line N` for each later one. NAME is the method's own name: `ReadAge` from `Program.<<Main>$>g__ReadAge|0_0`, `Main` from `Program.<Main>$`, `Average` from `Stats.Average`.",
+        "`framework frames F`, the frames with no line number. A missing `crash.txt` prints `no crash.txt`; a first line in another shape prints `not a crash`."
+      ] }],
+      starter: `using System.Text.RegularExpressions;
+`,
+      examples: [{ stdin: "", out: "FormatException: The input string 'abc' was not in a correct format.\nthrown in ReadAge line 12\ncalled from Main line 5\nframework frames 2" }, { stdin: "", fs: { "crash.txt": "Unhandled exception. System.DivideByZeroException: Attempted to divide by zero.\n   at Stats.Average(List`1 xs) in /src/Stats.cs:line 9\n   at Program.<<Main>$>g__Report|0_1() in /src/Program.cs:line 20\n   at Program.<Main>$(String[] args) in /src/Program.cs:line 3\n" }, out: "DivideByZeroException: Attempted to divide by zero.\nthrown in Average line 9\ncalled from Report line 20\ncalled from Main line 3\nframework frames 0" }],
+      hidden: [{ stdin: "", fs: {}, out: "no crash.txt" }, { stdin: "", fs: { "crash.txt": "all fine here\n" }, out: "not a crash" }, { stdin: "", fs: { "crash.txt": "Unhandled exception. System.IO.FileNotFoundException: Could not find file '/app/x.txt'.\n   at System.IO.FileStream..ctor(String path)\n   at System.IO.File.ReadAllLines(String path)\n" }, out: "IO.FileNotFoundException: Could not find file '/app/x.txt'.\nframework frames 2" }],
+      rules: [uses(/Regex|Split|IndexOf/, "Take the lines apart with a Regex, Split or IndexOf.", "parse")],
+      hints: ["The first line: after \"Unhandled exception. \" comes the full type up to \": \"; drop \"System.\" from its front.",
+        "A frame with a line: ^\\s*at (?<m>.+?)\\(.*\\) in .+:line (?<n>\\d+)$ — anything else starting with at is a framework frame.",
+        "The name: after \"g__\" up to \"|\" for a local function; \"Main\" if it contains \"<Main>$\"; otherwise the part after the last '.'."],
+      answer: `using System.Text.RegularExpressions;
+string[] lines;
+try { lines = File.ReadAllLines("crash.txt"); }
+catch (FileNotFoundException)
+{
+    Console.WriteLine("no crash.txt");
+    return;
+}
+var head = Regex.Match(lines.Length > 0 ? lines[0] : "", @"^Unhandled exception\\. System\\.(?<type>[\\w.]+): (?<msg>.*)$");
+if (!head.Success)
+{
+    Console.WriteLine("not a crash");
+    return;
+}
+Console.WriteLine($"{head.Groups["type"].Value}: {head.Groups["msg"].Value}");
+var frame = new Regex(@"^\\s*at (?<m>.+?)\\(.*\\) in .+:line (?<n>\\d+)$");
+int framework = 0;
+bool first = true;
+for (int i = 1; i < lines.Length; i++)
+{
+    Match m = frame.Match(lines[i]);
+    if (!m.Success)
+    {
+        if (lines[i].TrimStart().StartsWith("at ")) framework++;
+        continue;
+    }
+    Console.WriteLine($"{(first ? "thrown in" : "called from")} {NameOf(m.Groups["m"].Value)} line {m.Groups["n"].Value}");
+    first = false;
+}
+Console.WriteLine($"framework frames {framework}");
+
+string NameOf(string method)
+{
+    int g = method.IndexOf("g__");
+    if (g >= 0) return method.Substring(g + 3, method.IndexOf('|') - g - 3);
+    if (method.Contains("<Main>$")) return "Main";
+    return method.Substring(method.LastIndexOf('.') + 1);
+}` },
+
+    "k-u6-log-window": { unit: "U6", lesson: "6.9", kind: "algorithm", title: "The busiest minute", tier: "stretch", minutes: 35, phone: false,
+      concepts: ["log-analysis", "read-file"], requires: ["datetime", "dictionary", "split", "try-catch"],
+      fs: { "server.log": "2026-12-11 09:14:59 INFO start\n2026-12-11 09:15:02 INFO user ada login\n2026-12-11 09:15:30 ERROR disk slow\n2026-12-11 09:15:41 WARN retry\nbroken line\n2026-12-11 09:15:58 ERROR disk slow\n2026-12-11 09:16:20 ERROR disk full\n2026-12-11 09:20:00 INFO stop\n" },
+      statement: ["`server.log` has lines `yyyy-MM-dd HH:mm:ss LEVEL message`. A line that does not split into at least four parts with a real date and time is bad.", { ol: [
+        "Print `lines N, bad B`.",
+        "Print `busiest HH:mm (N lines)` — the minute with the most good lines, the earliest if several tie (or `busiest none`).",
+        "Print `burst at HH:mm:ss` — the time of the first ERROR that is the third within 60 seconds (counting itself; the first ERROR's time and the third's at most 60 seconds apart) — or `no burst`. A missing file prints only `no server.log`."
+      ] }],
+      starter: ``,
+      examples: [{ stdin: "", out: "lines 8, bad 1\nbusiest 09:15 (4 lines)\nburst at 09:16:20" }, { stdin: "", fs: { "server.log": "2026-12-11 08:00:00 ERROR a\n2026-12-11 08:00:59 ERROR b\n2026-12-11 08:01:01 ERROR c\n" }, out: "lines 3, bad 0\nbusiest 08:00 (2 lines)\nno burst" }],
+      hidden: [{ stdin: "", fs: {}, out: "no server.log" }, { stdin: "", fs: { "server.log": "" }, out: "lines 0, bad 0\nbusiest none\nno burst" }, { stdin: "", fs: { "server.log": "2026-12-11 23:59:30 ERROR a\n2026-12-12 00:00:10 ERROR b\n2026-12-12 00:00:30 ERROR c\n2026-02-30 10:00:00 INFO x\n2026-12-12 00:00\n" }, out: "lines 5, bad 2\nbusiest 00:00 (2 lines)\nburst at 00:00:30" }, { stdin: "", fs: { "server.log": "2026-12-11 10:00:00 ERROR a\n2026-12-11 10:01:00 ERROR b\n2026-12-11 10:01:00 INFO c\n2026-12-11 10:02:01 ERROR d\n" }, out: "lines 4, bad 0\nbusiest 10:01 (2 lines)\nno burst" }],
+      rules: [raw(/"server\.log"/, "Read server.log.", "file")],
+      hints: ["DateTime.TryParseExact(p[0] + \" \" + p[1], \"yyyy-MM-dd HH:mm:ss\", CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime t) checks the date and time together.",
+        "Count lines per minute in a Dictionary<string, int> keyed by t.ToString(\"HH:mm\")… but a tie wants the earliest, so key by the full minute and compare.",
+        "Keep the ERROR times in a List<DateTime>; with three or more, the newest minus the one two before it, if (…).TotalSeconds <= 60, is a burst."],
+      answer: `using System.Globalization;
+string[] lines;
+try { lines = File.ReadAllLines("server.log"); }
+catch (FileNotFoundException)
+{
+    Console.WriteLine("no server.log");
+    return;
+}
+int bad = 0;
+var perMinute = new Dictionary<DateTime, int>();
+var errors = new List<DateTime>();
+string burst = "";
+foreach (string line in lines)
+{
+    string[] p = line.Split(' ', 4);
+    if (p.Length < 4 || !DateTime.TryParseExact(p[0] + " " + p[1], "yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime t))
+    {
+        bad++;
+        continue;
+    }
+    var minute = new DateTime(t.Year, t.Month, t.Day, t.Hour, t.Minute, 0);
+    perMinute[minute] = perMinute.GetValueOrDefault(minute) + 1;
+    if (p[2] == "ERROR")
+    {
+        errors.Add(t);
+        int k = errors.Count;
+        if (burst == "" && k >= 3 && (errors[k - 1] - errors[k - 3]).TotalSeconds <= 60) burst = t.ToString("HH:mm:ss");
+    }
+}
+Console.WriteLine($"lines {lines.Length}, bad {bad}");
+DateTime best = DateTime.MinValue;
+int most = 0;
+foreach (var pair in perMinute)
+{
+    if (pair.Value > most || (pair.Value == most && pair.Key < best))
+    {
+        best = pair.Key;
+        most = pair.Value;
+    }
+}
+Console.WriteLine(most == 0 ? "busiest none" : $"busiest {best:HH:mm} ({most} lines)");
+Console.WriteLine(burst == "" ? "no burst" : $"burst at {burst}");` },
+
+    "k-u6-int-file": { unit: "U6", lesson: "6.10", kind: "algorithm", title: "A file of numbers", tier: "stretch", minutes: 30, phone: false,
+      concepts: ["binary-io", "bytes"], requires: ["read-file", "using-dispose", "list", "sorting", "try-catch"],
+      fs: { "data.bin": { hex: "05000000FDFFFFFFE80300007011010000000000" } },
+      statement: ["`data.bin` holds whole numbers written by a `BinaryWriter` (`Write(int)`: four bytes each, lowest byte first).", { ol: [
+        "Read them with a `BinaryReader` while at least four bytes are left; print `trailing N bytes` if one to three are left over.",
+        "Print `count N, min A, max B, sum S` (`count 0` alone for none) — the sum as a `long`.",
+        "Write the numbers sorted to `sorted.bin` with a `BinaryWriter`, then print `sorted.bin: N bytes, first X` — its size and its first byte in two hex digits (`first -` when empty). A missing `data.bin` prints `no data.bin`."
+      ] }],
+      starter: ``,
+      examples: [{ stdin: "", out: "count 5, min -3, max 70000, sum 71002\nsorted.bin: 20 bytes, first FD" }, { stdin: "", fs: { "data.bin": { hex: "0100000002" } }, out: "trailing 1 bytes\ncount 1, min 1, max 1, sum 1\nsorted.bin: 4 bytes, first 01" }],
+      hidden: [{ stdin: "", fs: {}, out: "no data.bin" }, { stdin: "", fs: { "data.bin": { hex: "" } }, out: "count 0\nsorted.bin: 0 bytes, first -" }, { stdin: "", fs: { "data.bin": { hex: "FFFFFF7FFFFFFF7FFFFFFF7F" } }, out: "count 3, min 2147483647, max 2147483647, sum 6442450941\nsorted.bin: 12 bytes, first FF" }, { stdin: "", fs: { "data.bin": { hex: "ABCDEF" } }, out: "trailing 3 bytes\ncount 0\nsorted.bin: 0 bytes, first -" }],
+      rules: [uses(/BinaryReader/, "Read with a BinaryReader.", "reader"), uses(/BinaryWriter/, "Write with a BinaryWriter.", "writer")],
+      hints: ["using var r = new BinaryReader(File.OpenRead(\"data.bin\")); — r.BaseStream.Length - r.BaseStream.Position is what is left.",
+        "long sum = 0; adds without overflowing; three of int.MaxValue need it.",
+        "After the writer's using block ends, File.ReadAllBytes(\"sorted.bin\") gives the size and bytes[0]:X2."],
+      answer: `var nums = new List<int>();
+int trailing = 0;
+try
+{
+    using var r = new BinaryReader(File.OpenRead("data.bin"));
+    while (r.BaseStream.Length - r.BaseStream.Position >= 4) nums.Add(r.ReadInt32());
+    trailing = (int)(r.BaseStream.Length - r.BaseStream.Position);
+}
+catch (FileNotFoundException)
+{
+    Console.WriteLine("no data.bin");
+    return;
+}
+if (trailing > 0) Console.WriteLine($"trailing {trailing} bytes");
+if (nums.Count == 0) Console.WriteLine("count 0");
+else
+{
+    long sum = 0;
+    int min = nums[0], max = nums[0];
+    foreach (int n in nums)
+    {
+        sum += n;
+        if (n < min) min = n;
+        if (n > max) max = n;
+    }
+    Console.WriteLine($"count {nums.Count}, min {min}, max {max}, sum {sum}");
+}
+nums.Sort();
+using (var w = new BinaryWriter(File.Create("sorted.bin")))
+{
+    foreach (int n in nums) w.Write(n);
+}
+byte[] bytes = File.ReadAllBytes("sorted.bin");
+Console.WriteLine($"sorted.bin: {bytes.Length} bytes, first {(bytes.Length > 0 ? bytes[0].ToString("X2") : "-")}");` }
   } });
 })();
