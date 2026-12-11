@@ -902,10 +902,13 @@
     /* only what has been covered: a lesson read and run through, never one
        ahead of where the learner is */
     var pool = cands.filter(function (t) { return studied(t.lesson); });
+    /* caughtUp: every task for what is covered is passed, bank first */
+    var caught = Object.keys(known).length > 0;
     if (!pool.length) {
       var next = lessons().filter(function (l) { return !studied(l.ref) && hasLesson(l.ref); })[0] || null;
-      return { task: null, lesson: next, done: false, review: false,
-        why: next ? "The Daily 20 practises lessons you've covered. Read every page of " + next.ref + " and run its listings to unlock it." : "" };
+      return { task: null, lesson: next, done: false, review: false, caughtUp: caught,
+        why: caught ? "You've passed every task for what you've covered." + (next ? " Cover " + next.ref + " next for more." : "")
+          : next ? "The Daily 20 practises lessons you've covered. Read every page of " + next.ref + " and run its listings to unlock it." : "" };
     }
     var seed = hash(day);
     var best = pool.map(function (t) {
@@ -920,7 +923,8 @@
     var c0 = (t.concepts || []).map(concept).filter(Boolean)[0];
     if (best.fr) why = "You studied " + t.lesson + " and haven't proven " + (c0 ? c0.name : "it") + " in code yet.";
     else why = "Practice for " + t.lesson + ", the newest lesson you studied.";
-    return { task: t, why: why, done: !!(s && s.passAt && isoOf(s.passAt) === day), tier: t.tier,
+    if (bank.length) why = "Every Daily 20 task you can do is passed, so today is one of " + t.lesson + "'s own tasks.";
+    return { task: t, why: why, caughtUp: bank.length > 0, done: !!(s && s.passAt && isoOf(s.passAt) === day), tier: t.tier,
       minutes: t.minutes || 20, review: reviewWeek(day) };
   }
   /* ---------------- weekend projects (11 December 2026) ----------------

@@ -366,8 +366,8 @@
       if (p.task) return Object.assign(base, { daily: "Daily 20", title: "Code · the Daily 20", short: "Daily 20",
         why: p.task.title + " · about " + (p.minutes || 20) + " min", mins: p.minutes || 20, done: !!p.done,
         go: function () { KOS.show("code", { page: "task", id: p.task.id, from: "daily" }); } });
-      if (p.lesson) return Object.assign(base, { daily: "Daily 20", title: "Code · finish " + p.lesson.ref + " first", short: "finish " + p.lesson.ref,
-        why: p.lesson.ref + " " + p.lesson.title + " · the Daily 20 starts once it's covered", mins: null, done: false,
+      if (p.lesson) return Object.assign(base, { daily: "Daily 20", title: "Code · " + (p.caughtUp ? "cover " + p.lesson.ref + " next" : "finish " + p.lesson.ref + " first"), short: (p.caughtUp ? "cover " : "finish ") + p.lesson.ref,
+        why: p.lesson.ref + " " + p.lesson.title + (p.caughtUp ? " · every task so far is passed" : " · the Daily 20 starts once it's covered"), mins: null, done: false,
         go: function () { KOS.show("ref", { subject: "code", ref: p.lesson.ref }); } });
       return Object.assign(base, { done: true });
     }
