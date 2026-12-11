@@ -25,6 +25,11 @@
      G · HR-35   where the study days and the Focus time meet (the month's
                  words, the story's Study time, the study persona) each is
                  its own sentence, and an average is per Focus day
+     H · ST-49   (verify: closed by SY-31) Undo on a drill's 'Marked
+                 resolved' keeps its place and the run's tallies
+     I · CM-30   (verify: closed by CC-37) a sentence that only mentions a
+                 part ('part (b) of', 'the answer to (a) is') takes no
+                 sub-part break; a real part after a full stop still does
      Z · budget  boot JS at or below 5,370,002 B (smoke205), the lazy index
                  current, run_smoke finds this suite
 
@@ -271,6 +276,40 @@ step("G · HR-35: study days and Focus time are never one sentence", async () =>
   eq(sl.unit, "across 4 Focus sessions", "the unit is Focus alone");
   assert(/^You studied on 31 of 31 days\. That is about 40m on each day with Focus\.$/.test(sl.foot), "the days on their own line: " + sl.foot);
   eq(app.errors, [], "errors");
+});
+
+/* ---------------- H · ST-49 (verify) ---------------- */
+step("H · ST-49: Undo in the drill keeps the card and the tallies (SY-31)", async () => {
+  const E = EL(); E.items = [];
+  for (let i = 0; i < 4; i++) K.errorLog.add({ subject: "compsci", title: "Drill " + i, wrongNote: "w", ruleNote: "r", source: "manual" });
+  K.show("errorlog", { mode: "drill" }); await app.settle();
+  const kicker = () => q(".k-el-drill-k").textContent;
+  eq(kicker(), "DRILL · 1 OF 4", "card 1");
+  q("[data-ui~='errorlog.drill-reveal']").click(); await app.settle();
+  q("[data-ui~='errorlog.drill-resolve']").click(); await app.settle();
+  eq(kicker(), "DRILL · 2 OF 4", "on to card 2");
+  const undo = qa(".k-toast-act").find((b) => b.textContent === "Undo");
+  assert(undo, "the Undo");
+  undo.click(); await app.settle();
+  eq(kicker(), "DRILL · 2 OF 4", "Undo keeps the place, never card 1");
+  for (let i = 0; i < 3; i++) {
+    q("[data-ui~='errorlog.drill-reveal']").click(); await app.settle();
+    q("[data-ui~='errorlog.drill-revisit']").click(); await app.settle();
+  }
+  assert(/0 resolved · 3 marked to revisit/.test(q("#main").textContent), "the tallies are the run's: " + q("#main").textContent.slice(0, 200));
+  K.show("home"); await app.settle();
+  E.items = [];
+  eq(app.errors, [], "errors");
+});
+
+/* ---------------- I · CM-30 (verify) ---------------- */
+step("I · CM-30: a mention of a part never breaks the sentence (CC-37)", () => {
+  const br = (t) => (K.content.inline(t).match(/k-subpart-br/g) || []).length;
+  ["Read exactly what part (b) of the real question then asks.", "Using the answer to part (a) and without a calculator, find x.",
+    "This is why part (a) asked for four terms.", "An error in (a) need not cost the marks.", "The method in (b) is shown in full.",
+    "Substitute (a) for 1 − cos 2x here.", "Use the expression from (a) — that is why (a) was asked.",
+    "Check the answers to (a) and (b) together.", "So the answer to (a) is unlikely to be negative."].forEach((t) => eq(br(t), 0, "no break in: " + t));
+  eq(br("(a) Find k. (b) Find the sum."), 1, "a real part after a full stop still breaks");
 });
 
 /* ---------------- Z · the boot budget ---------------- */
