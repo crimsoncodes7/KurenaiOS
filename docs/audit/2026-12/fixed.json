@@ -1115,5 +1115,215 @@
   "on": "8fd7138b",
   "release": "kos-qol-12",
   "how": "059b39f8: N2 on neon/phase3-wave2-n2 (smoke209)"
+ },
+ "ST-45": {
+  "status": "fixed",
+  "on": "e4bd8c74",
+  "release": "kos-qol-14",
+  "how": "fix/2026-12-final 7b702d5f: a picked-up quiz attempt logs nothing again under Auto-log; smoke217"
+ },
+ "ST-46": {
+  "status": "fixed",
+  "on": "e4bd8c74",
+  "release": "kos-qol-14",
+  "how": "fix/2026-12-final b7fabf0f: an Error Log title is the question's asking text, its code and maths drawn; smoke217"
+ },
+ "ST-48": {
+  "status": "fixed",
+  "on": "e4bd8c74",
+  "release": "kos-qol-14",
+  "how": "fix/2026-12-final bbb2edc0: the Quick Error Drill counts and drills exactly the list's open entries; smoke217"
+ },
+ "ST-53": {
+  "status": "fixed",
+  "on": "e4bd8c74",
+  "release": "kos-qol-14",
+  "how": "fix/2026-12-final e9081447: the inspector's linked Quiz best sits right; smoke217"
+ },
+ "ST-54": {
+  "status": "fixed",
+  "on": "e4bd8c74",
+  "release": "kos-qol-14",
+  "how": "fix/2026-12-final e9081447: the phone quiz history is two lines a row; smoke217"
+ },
+ "ST-55": {
+  "status": "fixed",
+  "on": "e4bd8c74",
+  "release": "kos-qol-14",
+  "how": "fix/2026-12-final b7fabf0f: a quiz miss's dedupe key is its question id; smoke217"
+ },
+ "HR-35": {
+  "status": "fixed",
+  "on": "e4bd8c74",
+  "release": "kos-qol-14",
+  "how": "fix/2026-12-final 38ddb969: study days and Focus time a sentence each, averages per Focus day; smoke217"
+ },
+ "ST-49": {
+  "status": "fixed",
+  "on": "e4bd8c74",
+  "release": "kos-qol-14",
+  "how": "fix/2026-12-final 0fca947d: verified, fixed by SY-31 (drill Undo keeps place and tallies); smoke217"
+ },
+ "CM-30": {
+  "status": "fixed",
+  "on": "e4bd8c74",
+  "release": "kos-qol-14",
+  "how": "fix/2026-12-final 0fca947d: verified, fixed by CC-37 (a mention of a part takes no sub-part break); smoke217"
+ },
+ "MG-45": {
+  "status": "fixed",
+  "on": "e4bd8c74",
+  "release": "kos-qol-14",
+  "how": "fix/2026-12-final 6a7fe11f: the late-income card names the rule as written; smoke218"
+ },
+ "MG-59": {
+  "status": "fixed",
+  "on": "e4bd8c74",
+  "release": "kos-qol-14",
+  "how": "fix/2026-12-final e1a9d705: Transactions search, reopen a pot, From when?, safe CSV formulas, the Year view's pots (MG-35/36/41/42/44); smoke218"
+ },
+ "MG-66": {
+  "status": "fixed",
+  "on": "e4bd8c74",
+  "release": "kos-qol-14",
+  "how": "fix/2026-12-final b5639979: search's Money group (pots, rules, merchants, no figures); smoke218"
+ },
+ "JM-48": {
+  "status": "fixed",
+  "on": "e4bd8c74",
+  "release": "kos-qol-14",
+  "how": "fix/2026-12-final a5bf3435: one immersion reader feeds the desk, the badge and planDay; smoke218"
+ },
+ "MI-23": {
+  "status": "fixed",
+  "on": "e4bd8c74",
+  "release": "kos-qol-14",
+  "how": "fix/2026-12-final 5e3d28b2: a Daily 15 set stays 15 cards across a remount; smoke218"
+ },
+ "MI-90": {
+  "status": "fixed",
+  "on": "e4bd8c74",
+  "release": "kos-qol-14",
+  "how": "fix/2026-12-final dbdcd31a: a Mind card never rated counts as new; smoke218"
+ },
+ "CO-41": {
+  "status": "fixed",
+  "on": "e4bd8c74",
+  "release": "kos-qol-14",
+  "how": "fix/2026-12-final 87b2d1bc: a Check timeout prints the stop's words with the case and limit; smoke218"
+ },
+ "CO-42": {
+  "status": "fixed",
+  "on": "e4bd8c74",
+  "release": "kos-qol-14",
+  "how": "fix/2026-12-final 87b2d1bc: a check holds its Run and Check buttons between cases; smoke218"
+ },
+ "CO-47": {
+  "status": "fixed",
+  "on": "e4bd8c74",
+  "release": "kos-qol-14",
+  "how": "fix/2026-12-final 87b2d1bc: a lesson listing's live help knows its lesson; smoke218"
+ },
+ "SH-90": {
+  "status": "fixed",
+  "on": "e4bd8c74",
+  "release": "kos-qol-14",
+  "how": "fix/2026-12-final 35169a1b: verified, fixed by HR-33 (a habit ticked at Critical toasts the HP restored); smoke218 L"
+ },
+ "DI-31": {
+  "status": "fixed",
+  "on": "e4bd8c74",
+  "release": "kos-qol-14",
+  "how": "fix/2026-12-final b2c9a513: the Wall's showcase merges whole; smoke219"
+ },
+ "DI-32": {
+  "status": "fixed",
+  "on": "e4bd8c74",
+  "release": "kos-qol-14",
+  "how": "fix/2026-12-final 46b87632: a deleted attempt keeps its tombstone through sync; smoke219"
+ },
+ "AP-24": {
+  "status": "fixed",
+  "on": "e4bd8c74",
+  "release": "kos-qol-14",
+  "how": "fix/2026-12-final c3465ad7: Storage's First page timed from navigation to first page drawn; smoke219"
+ },
+ "AA-32": {
+  "status": "fixed",
+  "on": "e4bd8c74",
+  "release": "kos-qol-14",
+  "how": "fix/2026-12-final 8c9ce6dc: Empty/Sample accounts say cloud sync is off there; smoke219"
+ },
+ "AA-33": {
+  "status": "fixed",
+  "on": "e4bd8c74",
+  "release": "kos-qol-14",
+  "how": "fix/2026-12-final 8c9ce6dc: the size fact is this account's state and databases; smoke219"
+ },
+ "AA-34": {
+  "status": "fixed",
+  "on": "e4bd8c74",
+  "release": "kos-qol-14",
+  "how": "fix/2026-12-final 6fb798aa: a kept notice names its day, never today/tomorrow; smoke219"
+ },
+ "AA-39": {
+  "status": "fixed",
+  "on": "e4bd8c74",
+  "release": "kos-qol-14",
+  "how": "fix/2026-12-final 8c9ce6dc: Reset everything names the checkpoints card; smoke219"
+ },
+ "AA-90": {
+  "status": "fixed",
+  "on": "e4bd8c74",
+  "release": "kos-qol-14",
+  "how": "fix/2026-12-final 8c9ce6dc: a restore keeps this device's own last backup; smoke219"
+ },
+ "CL-50": {
+  "status": "fixed",
+  "on": "e4bd8c74",
+  "release": "kos-qol-14",
+  "how": "fix/2026-12-final 1306d61d: a Manga mirror pull counts as kept only a row it protects; smoke219"
+ },
+ "AX-48": {
+  "status": "fixed",
+  "on": "e4bd8c74",
+  "release": "kos-qol-14",
+  "how": "fix/2026-12-final d55ab26f: an in-place redraw gives focus back to its control (KOS.view.keepFocus); smoke216 A"
+ },
+ "AG-34": {
+  "status": "fixed",
+  "on": "e4bd8c74",
+  "release": "kos-qol-14",
+  "how": "fix/2026-12-final d55ab26f: duplicate of AX-48, Titles' Equip keeps focus; smoke216 B"
+ },
+ "CR-41": {
+  "status": "fixed",
+  "on": "e4bd8c74",
+  "release": "kos-qol-14",
+  "how": "fix/2026-12-final d55ab26f: duplicate of AX-48, Keep this version keeps focus; smoke216 B"
+ },
+ "SC-90": {
+  "status": "fixed",
+  "on": "e4bd8c74",
+  "release": "kos-qol-14",
+  "how": "fix/2026-12-final ece8bcca: the July themes' refund as a consent repair (preview, checkpoint, one correction, never twice); smoke216"
+ },
+ "SY-34": {
+  "status": "fixed",
+  "on": "e4bd8c74",
+  "release": "kos-qol-14",
+  "how": "fix/2026-12-final verified in this batch: the redraw keeps a Mind card run (fixed with MI-22, smoke205 S)"
+ },
+ "SH-47": {
+  "status": "fixed",
+  "on": "e4bd8c74",
+  "release": "kos-qol-14",
+  "how": "fix/2026-12-final 155eb533: the phone title bar reads the page's h1, never its own empty one; smoke46"
+ },
+ "MG-47": {
+  "status": "on-branch",
+  "on": "473d14c8",
+  "release": null,
+  "how": "neon/phase3-wave4-n4b GO-36 (goals.js, the dialog's line()); verified by fix/2026-12-final smoke218, not fixed there; counts once N4b merges"
  }
 }

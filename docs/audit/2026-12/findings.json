@@ -1078,6 +1078,12 @@
   "area": "study-core",
   "batch": 1,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "e4bd8c74",
+   "release": "kos-qol-14",
+   "how": "fix/2026-12-final 7b702d5f: a picked-up quiz attempt logs nothing again under Auto-log; smoke217"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P2: js/engines/quiz.js:251 replays marked(qi, answered[qi]) on every show()/pickup of an in-progress or reopened quiz, and marked() (:306) unconditionally passes `auto: KOS.errorLog.getSetting('autoLogQuiz', false)`, re-creating undone or resolved entries whenever no open entry matches dedupeKey.",
@@ -1111,6 +1117,12 @@
   "area": "study-core",
   "batch": 1,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "e4bd8c74",
+   "release": "kos-qol-14",
+   "how": "fix/2026-12-final b7fabf0f: an Error Log title is the question's asking text, its code and maths drawn; smoke217"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P2: js/engines/quiz.js:287 and :667 slice before the first code fence and strip only HTML tags (leaving raw LaTeX `$...$`, `**bold**`, backticks, or pre-fence setup lines), and js/modules/errorlog.js:382,732 renders cur.title / it.title via plain `text:` instead of KOS.content.inline + typeset.",
@@ -1292,6 +1304,12 @@
   "area": "study-core",
   "batch": 1,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "e4bd8c74",
+   "release": "kos-qol-14",
+   "how": "fix/2026-12-final bbb2edc0: the Quick Error Drill counts and drills exactly the list's open entries; smoke217"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P3: js/modules/errorlog.js:510-516 computes the header's Quick Error Drill count from unfiltered `openItems` and passes only `subject`/`topicRef` to `renderDrill` (:330-334), ignoring type/source/status/search filters, and `paintList` never syncs cleared topic chips via `KOS.router.replaceArg`.",
@@ -1323,6 +1341,12 @@
   "area": "study-core",
   "batch": 1,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "e4bd8c74",
+   "release": "kos-qol-14",
+   "how": "fix/2026-12-final e9081447: the inspector's linked Quiz best sits right; smoke217"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P3: js/modules/topic.js:931-932 wraps Quiz best's `<strong>` inside `<button class='k-link k-insp-link'>`, while css/views/study.css:409 applies `margin-inline-start: auto` only to `.k-insp-list strong` (so `strong` auto-margins inside the shrink-wrapped button instead of pushing `.k-insp-link` to the right).",
@@ -1353,6 +1377,12 @@
   "area": "study-core",
   "batch": 1,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "e4bd8c74",
+   "release": "kos-qol-14",
+   "how": "fix/2026-12-final e9081447: the phone quiz history is two lines a row; smoke217"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P3: at `max-width: 560px` (css/views/study.css:1457-1460), `.k-qz-hist-marks` and `.k-qz-hist-when` both span `1 / -1` without placing `.k-qz-hist-pct` on row 1 col 2, breaking each quiz-history item across four lines.",
@@ -1383,6 +1413,12 @@
   "area": "study-core",
   "batch": 1,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "e4bd8c74",
+   "release": "kos-qol-14",
+   "how": "fix/2026-12-final b7fabf0f: a quiz miss's dedupe key is its question id; smoke217"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P3: js/engines/quiz.js:301 builds `dedupeKey` with `qi` (index into the `items` array passed to `mountMCQ`), which is always `0` when Due's 'Questions back' mounts `[item]` alone (js/modules/due.js:384), instead of using `item.qk` / `qkeys[qi]`.",
@@ -1483,6 +1519,12 @@
   "area": "study-core",
   "batch": 1,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "e4bd8c74",
+   "release": "kos-qol-14",
+   "how": "fix/2026-12-final 0fca947d: verified, fixed by SY-31 (drill Undo keeps place and tallies); smoke217"
+  },
   "carbon": {
    "verdict": "REJECTED",
    "note": "Duplicate (strict subset) of SY-31: describes the exact same `renderDrill` closure-state + `KOS.rerender()` Undo reset at js/modules/errorlog.js:328-334,431 that SY-31 already covers alongside Refresh and idle safePoint."
@@ -1964,6 +2006,12 @@
   "area": "sync-disruption",
   "batch": 1,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "e4bd8c74",
+   "release": "kos-qol-14",
+   "how": "fix/2026-12-final verified in this batch: the redraw keeps a Mind card run (fixed with MI-22, smoke205 S)"
+  },
   "carbon": {
    "verdict": "REJECTED",
    "note": "Cross-batch duplicate of MI-22 [P1]: identical root cause in js/modules/mind.js:957-965. MI-22 explicitly closes SY-34."
@@ -2154,6 +2202,12 @@
   "area": "data-integrity",
   "batch": 1,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "e4bd8c74",
+   "release": "kos-qol-14",
+   "how": "fix/2026-12-final b2c9a513: the Wall's showcase merges whole; smoke219"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P3: `achievements.showcase` is omitted from `ATOMIC_PREFIX` at js/core/cloudmerge.js:134, so same-length reorders on two devices merge element-by-element (:527-530), duplicating one badge ID and dropping another after normaliser deduplication.",
@@ -2187,6 +2241,12 @@
   "area": "data-integrity",
   "batch": 1,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "e4bd8c74",
+   "release": "kos-qol-14",
+   "how": "fix/2026-12-final 46b87632: a deleted attempt keeps its tombstone through sync; smoke219"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P3 (invariant 33, 36d): js/core/attempts.js:263-296 pulls with a 2-minute overlap before pushing pending tombstones in `attempts.del` (re-inserting a just-deleted attempt for one sync cycle), and `:340` clears `attempts.del` with `[]` instead of filtering only sent UIDs.",
@@ -2339,6 +2399,12 @@
   "area": "architecture-perf",
   "batch": 1,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "e4bd8c74",
+   "release": "kos-qol-14",
+   "how": "fix/2026-12-final c3465ad7: Storage's First page timed from navigation to first page drawn; smoke219"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P3: `kos-boot` measures from `js/core/lazy.js:46` (after HTML `<head>` and stylesheets) to `js/main.js:363` (`kos-interactive`, before lazy route bundles finish replacing the `'Loading…'` placeholder), understating `'First page, this start'` in Settings › Storage.",
@@ -3166,6 +3232,12 @@
   "area": "money-goals",
   "batch": 2,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "e4bd8c74",
+   "release": "kos-qol-14",
+   "how": "fix/2026-12-final 6a7fe11f: the late-income card names the rule as written; smoke218"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P3: `js/core/money.js:762` appends `' pay'` to `r.name.toLowerCase()` unconditionally (`'Job pay'` -> `'the job pay pay has not arrived yet'`).",
@@ -3225,6 +3297,12 @@
   "area": "money-goals",
   "batch": 2,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "e4bd8c74",
+   "release": "kos-qol-14",
+   "how": "fix/2026-12-final e1a9d705: Transactions search, reopen a pot, From when?, safe CSV formulas, the Year view's pots (MG-35/36/41/42/44); smoke218"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P3: all five November P3 items marked closed by W4 remain open in 0c93408a — MG-35 (`js/core/money.js:518-524` `matches()` ignores category name and formatted amount), MG-36 (`js/modules/money.js:1559-1575` has no reopen action for closed pots), MG-42 (`ruleEditor` `:1381-1472` has no price-change fields), MG-44 (`csvCell` `js/core/money.js:1666` leaves leading `=,+,-,@` unescaped), and MG-41 (Year view pot count mismatch).",
@@ -3288,6 +3366,12 @@
   "area": "money-goals",
   "batch": 2,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "e4bd8c74",
+   "release": "kos-qol-14",
+   "how": "fix/2026-12-final b5639979: search's Money group (pots, rules, merchants, no figures); smoke218"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P3: neither `js/core/search.js` nor `js/core/searchmore.js` registers a Money search provider (only the static `#/money` nav item exists), leaving pots, recurring rules, payees, and `#/money/imports` unsearchable from Ctrl/Cmd+K.",
@@ -3320,6 +3404,12 @@
   "area": "money-goals",
   "batch": 2,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "on-branch",
+   "on": "473d14c8",
+   "release": null,
+   "how": "neon/phase3-wave4-n4b GO-36 (goals.js, the dialog's line()); verified by fix/2026-12-final smoke218, not fixed there; counts once N4b merges"
+  },
   "carbon": {
    "verdict": "REJECTED",
    "note": "Duplicate (strict subset) of GO-36: both report `js/modules/goals.js:1024` printing `'one about every 1 days'` and bare pace numbers without currency on money goals, and GO-36 already covers both `:906` and `:1024`."
@@ -4038,6 +4128,12 @@
   "area": "ja-mind",
   "batch": 2,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "e4bd8c74",
+   "release": "kos-qol-14",
+   "how": "fix/2026-12-final a5bf3435: one immersion reader feeds the desk, the badge and planDay; smoke218"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P3: Phase 1 `1E bk:ja-mind#5` wired Focus `immersion` into `weekInput()` (js/modules/japanese.js:53-60), but left three stale consumers: `js/core/achcatalogue.js:374-380` (`immersion` badge still reads dead `state.japanese.input` only), `js/core/ja.js:339-345` (`planDay` still drops Input), and Focus's About-to-Study prompt still suggests reading Japanese notes on a Watching session.",
@@ -4476,6 +4572,12 @@
   "area": "mind",
   "batch": 2,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "e4bd8c74",
+   "release": "kos-qol-14",
+   "how": "fix/2026-12-final 5e3d28b2: a Daily 15 set stays 15 cards across a remount; smoke218"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P3: Daily 15 reviews (`js/modules/mind.js:886-898`) recomputes `due.slice(0, 15)` on every mount; once `k` cards are rated and pushed out of `due`, any reload or redraw pulls `k` additional due cards into the slice, exceeding the 15-card Daily 15 cap.",
@@ -4581,6 +4683,12 @@
   "area": "mind",
   "batch": 2,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "e4bd8c74",
+   "release": "kos-qol-14",
+   "how": "fix/2026-12-final dbdcd31a: a Mind card never rated counts as new; smoke218"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P3: `js/engines/flashcards.js:301-305` counts every card whose SRS record has a `due` date as `'learnt'`, while `js/core/mind.js:222-228` `introduce()` seeds newly unlocked cards with `{ due: tomorrow, reps: 0 }`, inflating `'N learnt'` with never-reviewed cards.",
@@ -4723,6 +4831,12 @@
   "area": "code-space",
   "batch": 2,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "e4bd8c74",
+   "release": "kos-qol-14",
+   "how": "fix/2026-12-final 87b2d1bc: a Check timeout prints the stop's words with the case and limit; smoke218"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P3: `js/core/codeui.js:266` hard-codes `'Stopped after 2 seconds in case ' + opts.caseNo + '.'` whenever `err.kind === 'timeout'` and `opts.caseNo` is truthy, overriding `x.msg` (whether halted at ~110 ms by interpreter step budget or under the 4 s / 9 s runner limit).",
@@ -4751,6 +4865,12 @@
   "area": "code-space",
   "batch": 2,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "e4bd8c74",
+   "release": "kos-qol-14",
+   "how": "fix/2026-12-final 87b2d1bc: a check holds its Run and Check buttons between cases; smoke218"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P3: `check()` sets `checkBtn.textContent = 'Checking…'` (js/modules/code.js:749), but `bindRun` (js/core/codeui.js:274-310) listens to runner status transitions and overwrites `btn.textContent` back to `'✓ Check · N tests'` as soon as case 1 emits `'ready'` while cases `2..N` are still running.",
@@ -4886,6 +5006,12 @@
   "area": "code-space",
   "batch": 2,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "e4bd8c74",
+   "release": "kos-qol-14",
+   "how": "fix/2026-12-final 87b2d1bc: a lesson listing's live help knows its lesson; smoke218"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P3 (invariant 105): `js/core/codeui.js:724` creates lesson listing editors without passing `lesson: opts.lesson`, so `js/modules/codehelp.js:73` falls back to `nullable: false` on Unit 7+ listings and suppresses `CS8600`/`CS8602` squiggles that `Run` then reports.",
@@ -5573,6 +5699,12 @@
   "area": "content-maths",
   "batch": 3,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "e4bd8c74",
+   "release": "kos-qol-14",
+   "how": "fix/2026-12-final 0fca947d: verified, fixed by CC-37 (a mention of a part takes no sub-part break); smoke217"
+  },
   "carbon": {
    "verdict": "REJECTED",
    "note": "Rejected as duplicate of CC-37: identical single-line root cause in `js/core/content.js:123` (`subParts()` regex). Folded Maths's ~23 mid-sentence hits (`f'(a)`, `(a, b)`, `in (a)`) into CC-37 so one regex fix in `content.js` closes both.",
@@ -5804,6 +5936,12 @@
   "area": "home-reports",
   "batch": 3,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "e4bd8c74",
+   "release": "kos-qol-14",
+   "how": "fix/2026-12-final 38ddb969: study days and Focus time a sentence each, averages per Focus day; smoke217"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P3: `js/modules/reportstory.js:104`, `js/core/reportwords.js:101`, and `js/core/report.js:988` join `s.daysStudied` (active days across ALL study sessions) with `s.focusMins` (Focus timer minutes only) in one sentence, producing contradictory copy such as `'7 of 7 days, for 0m in all'` or `'0m across 1 active day'` when the user studied cards/quizzes without running Focus.",
@@ -6083,6 +6221,12 @@
   "area": "shell",
   "batch": 3,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "e4bd8c74",
+   "release": "kos-qol-14",
+   "how": "fix/2026-12-final 155eb533: the phone title bar reads the page's h1, never its own empty one; smoke46"
+  },
   "carbon": {
    "verdict": "REJECTED",
    "note": "Rejected as duplicate of HR-34: same root cause in `js/modules/mobile-shell.js:550` (`h1:not(.k-ptitle-h)` skipping `pageHeader` titles on `#/reports` and section overviews). HR-34 covers all affected routes plus the duplicate `'HOME'` kicker.",
@@ -6121,6 +6265,12 @@
   "area": "shell",
   "batch": 3,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "e4bd8c74",
+   "release": "kos-qol-14",
+   "how": "fix/2026-12-final 35169a1b: verified, fixed by HR-33 (a habit ticked at Critical toasts the HP restored); smoke218 L"
+  },
   "carbon": {
    "verdict": "REJECTED",
    "note": "Duplicate of HR-33 [P2]: identical root cause in js/core/routines.js:648,659 and js/modules/rtkit.js:66-76. Fold '+' prefix and Critical-mode HP check into HR-33."
@@ -6265,6 +6415,12 @@
   "area": "assistant-archive",
   "batch": 3,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "e4bd8c74",
+   "release": "kos-qol-14",
+   "how": "fix/2026-12-final 8c9ce6dc: Empty/Sample accounts say cloud sync is off there; smoke219"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P3: when `supabaseUrl` / `supabaseAnonKey` are unconfigured (`js/core/cloud.js:34`), `#/data` (`js/modules/cloudui.js:189-193`) displays developer-facing setup prose (`'Set cloudSync.supabaseUrl and cloudSync.supabaseAnonKey (or ship kos-cloud-config.js)…'`) to end users in Empty/Sample mode.",
@@ -6299,6 +6455,12 @@
   "area": "assistant-archive",
   "batch": 3,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "e4bd8c74",
+   "release": "kos-qol-14",
+   "how": "fix/2026-12-final 8c9ce6dc: the size fact is this account's state and databases; smoke219"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P3: `#/data` (`js/modules/dataview.js:48-51`) labels `navigator.storage.estimate().usage` as `'Used across your stores'` right above the per-store table (`#/storage`), even though `estimate().usage` is origin-wide (including Service Worker CacheStorage ~15–40 MB) while the per-store table sums only localStorage + IndexedDB (`~10 MB` on dense), making the two numbers appear inconsistent.",
@@ -6330,6 +6492,12 @@
   "area": "assistant-archive",
   "batch": 3,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "e4bd8c74",
+   "release": "kos-qol-14",
+   "how": "fix/2026-12-final 6fb798aa: a kept notice names its day, never today/tomorrow; smoke219"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P3: `KOS.calendar.aiContext` (`js/core/calendar.js:781-786`) and `KOS.exams.aiContext` (`js/core/exams.js:1160-1161`) compute relative `'today'` / `'in N days'` strings once when a conversation's system context is assembled or cached in history, without pairing every relative phrase with its explicit ISO date or refreshing per turn.",
@@ -6456,6 +6624,12 @@
   "area": "assistant-archive",
   "batch": 3,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "e4bd8c74",
+   "release": "kos-qol-14",
+   "how": "fix/2026-12-final 8c9ce6dc: Reset everything names the checkpoints card; smoke219"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P3: the safety-checkpoint description on `#/data` (`js/modules/dataview.js:313, 350`) tells the user checkpoints live under `'Archive › Storage'`, whereas the `'Safety checkpoints'` restore card actually renders on `#/data` (`'Archive › Backup & Restore'`, `dataview.js:249`).",
@@ -6490,6 +6664,12 @@
   "area": "assistant-archive",
   "batch": 3,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "e4bd8c74",
+   "release": "kos-qol-14",
+   "how": "fix/2026-12-final 8c9ce6dc: a restore keeps this device's own last backup; smoke219"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P3: `exportJson` (`js/modules/dataview.js:56-68`) calls `KOS.exportAll` first (`:56`) and writes `state.meta.lastBackupAt = new Date().toISOString()` inside the callback (`:65`), so the downloaded backup file carries the *previous* export's `lastBackupAt` timestamp; after importing that backup, `#/data` displays the older export's date as `'Last full backup: … · downloaded from this device'`.",
@@ -6718,6 +6898,12 @@
   "area": "collection",
   "batch": 4,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "e4bd8c74",
+   "release": "kos-qol-14",
+   "how": "fix/2026-12-final 1306d61d: a Manga mirror pull counts as kept only a row it protects; smoke219"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P3 (Invariant 91): `js/core/mediadb.js:1422` increments `kept` on every Manga (`books`) mirror pull for all shelf-only or non-AniList rows (`hasPhysical(v) || !identified`), which `js/modules/mediasync.js:60, 166-176` persists in `'What it changed'` as `'N kept because they have your own data attached'` even for unlinked manual rows with zero local annotations.",
@@ -7066,6 +7252,12 @@
   "area": "creatives",
   "batch": 4,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "e4bd8c74",
+   "release": "kos-qol-14",
+   "how": "fix/2026-12-final d55ab26f: duplicate of AX-48, Keep this version keeps focus; smoke216 B"
+  },
   "carbon": {
    "verdict": "REJECTED",
    "note": "Rejected as duplicate of `CARBON-4-pre-4` (item 3) and `AX-48`: pressing `'Keep this version'` (`[data-ui='cr.version-save']`, `js/modules/crwrite.js:206-209`) calls the exact same `paint()` (`:204`, `box.innerHTML = ''`) as `'Restore this version'`, and the rebuilt button keeps the identical hook and label. Fold focus restoration for `cr.version-save` into `CARBON-4-pre-4`'s `versionsCard` fix.",
@@ -7527,6 +7719,12 @@
   "area": "achievements-governor",
   "batch": 4,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "e4bd8c74",
+   "release": "kos-qol-14",
+   "how": "fix/2026-12-final d55ab26f: duplicate of AX-48, Titles' Equip keeps focus; smoke216 B"
+  },
   "carbon": {
    "verdict": "REJECTED",
    "note": "Rejected as duplicate of `AX-49` (upgraded to P2): `AG-34`'s entire scope (`Equip` / `'Take it off'` calling `paint()` with no focus restoration at `js/modules/achievementspage.js:466-467`, dropping `activeElement` to `BODY`) is identically covered by `AX-49` item (2) in the same `drawTitles` function.",
@@ -7962,6 +8160,12 @@
   "area": "shop-cosmetics",
   "batch": 4,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "e4bd8c74",
+   "release": "kos-qol-14",
+   "how": "fix/2026-12-final ece8bcca: the July themes' refund as a consent repair (preview, checkpoint, one correction, never twice); smoke216"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P3 (product policy call for the user): `RETIRED` in `js/core/repair-themes.js:29-45` lists the 27 November-retired themes and omits the 4 July-retired Build 3j themes (`theme-kin`, `theme-shinku`, `theme-aoi`, `theme-sumi`, 140 gold each at `e240dee0`), which remain in `governor.owned` on the real account with `KOS.repairThemes.due().length === 0`.",
@@ -8085,6 +8289,12 @@
   "area": "a11y-hci",
   "batch": 4,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "e4bd8c74",
+   "release": "kos-qol-14",
+   "how": "fix/2026-12-final d55ab26f: an in-place redraw gives focus back to its control (KOS.view.keepFocus); smoke216 A"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P2: partial in-page redraws across ~15 views (`calpage.js:657-662`, `reminderspage.js:52-62, 563`, `cardstats.js:166`, `home.js:713-716`, `goals.js:429`, `assignments.js:229`, `shrine.js:930`, `pacing.js:1653`, vault status rails, Notifications, Reports, Wishlist, Files, Storage, and `KOS.ui.tabs` in `js/core/ui.js:584-626`) replace the focused control without running `redraw.js:302-350`'s `capture()`/`restore()`, dropping `document.activeElement` to `BODY`. Owns same-control redraws (absorbing `CR-41`), while `CL-46`, `CR-46`, and `CO-45` remain separate instances for controls removed on click.",

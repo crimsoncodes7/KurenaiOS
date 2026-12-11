@@ -10,25 +10,25 @@ Status: **complete** = the auditor finished and re-checked its P0/P1s; **partial
 |---|---|---|---|---|---|---|---|---|---|
 | PR | Focus, Reminders, Routines, Daily Review, Calendar, Pacing | 1 | complete | 0 | 0 | 8 | 2 | 10 | 8 |
 | EX | Exams hub, Files, ink/Pencil surfaces | 1 | complete | 0 | 4 | 9 | 3 | 16 | 16 |
-| ST | Study desks, topic page, Review, Assignments, the Error Log | 1 | complete | 0 | 2 | 6 | 6 | 14 | 7 |
+| ST | Study desks, topic page, Review, Assignments, the Error Log | 1 | complete | 0 | 2 | 6 | 6 | 14 | 13 |
 | SY | Background redraws / cloud sync disrupting work | 1 | complete | 1 | 1 | 7 | 3 | 12 | 11 |
-| DI | Reliability and data integrity (store, merge, sync, IndexedDB, integrations) | 1 | complete | 0 | 3 | 1 | 2 | 6 | 4 |
-| AP | Architecture, maintainability, performance, loading, docs drift | 1 | complete | 0 | 1 | 2 | 3 | 6 | 4 |
-| MG | Money; Goals pages only | 2 | complete | 1 | 4 | 13 | 5 | 23 | 18 |
+| DI | Reliability and data integrity (store, merge, sync, IndexedDB, integrations) | 1 | complete | 0 | 3 | 1 | 2 | 6 | 6 |
+| AP | Architecture, maintainability, performance, loading, docs drift | 1 | complete | 0 | 1 | 2 | 3 | 6 | 5 |
+| MG | Money; Goals pages only | 2 | complete | 1 | 4 | 13 | 5 | 23 | 21 |
 | GO | Goals: every goal type's measurement, editor, notices, joins | 2 | complete | 1 | 3 | 4 | 3 | 11 | 9 |
-| JM | Japanese study space | 2 | complete | 0 | 2 | 3 | 7 | 12 | 11 |
-| MI | Mind study space | 2 | complete | 0 | 3 | 4 | 4 | 11 | 7 |
-| CO | Code study space | 2 | complete | 0 | 1 | 2 | 6 | 9 | 6 |
+| JM | Japanese study space | 2 | complete | 0 | 2 | 3 | 7 | 12 | 12 |
+| MI | Mind study space | 2 | complete | 0 | 3 | 4 | 4 | 11 | 9 |
+| CO | Code study space | 2 | complete | 0 | 1 | 2 | 6 | 9 | 9 |
 | CC | A-Level CS and OCR IT content quality | 3 | complete | 1 | 0 | 3 | 6 | 10 | 10 |
 | CM | A-Level Maths content quality | 3 | complete | 1 | 0 | 4 | 0 | 5 | 5 |
-| HR | Home and Reports | 3 | complete | 0 | 0 | 4 | 7 | 11 | 5 |
+| HR | Home and Reports | 3 | complete | 0 | 0 | 4 | 7 | 11 | 6 |
 | SH | App shell, navigation, search, toasts, dialogs | 3 | complete | 0 | 0 | 1 | 1 | 2 | 1 |
-| AA | Assistant, notifications, Archive (data, backups, storage, connections) | 3 | complete | 0 | 0 | 3 | 8 | 11 | 3 |
-| CL | Collection vaults, Shrine, Wishlist, Sync | 4 | complete | 0 | 1 | 0 | 6 | 7 | 3 |
+| AA | Assistant, notifications, Archive (data, backups, storage, connections) | 3 | complete | 0 | 0 | 3 | 8 | 11 | 8 |
+| CL | Collection vaults, Shrine, Wishlist, Sync | 4 | complete | 0 | 1 | 0 | 6 | 7 | 4 |
 | CR | Creatives study space | 4 | complete | 0 | 0 | 4 | 3 | 7 | 6 |
 | AG | Badge Wall and the Governor's Seat | 4 | complete | 0 | 3 | 2 | 5 | 10 | 10 |
-| SC | Gold Shop, cosmetics, themes | 4 | complete | 0 | 0 | 3 | 8 | 11 | 9 |
-| AX | Cross-cutting accessibility and HCI | 4 | complete | 0 | 0 | 5 | 1 | 6 | 5 |
+| SC | Gold Shop, cosmetics, themes | 4 | complete | 0 | 0 | 3 | 8 | 11 | 10 |
+| AX | Cross-cutting accessibility and HCI | 4 | complete | 0 | 0 | 5 | 1 | 6 | 6 |
 | CARBON | Found by Carbon in batch 1 (omission hunt) | 1 | complete | 0 | 2 | 2 | 0 | 4 | 4 |
 | CARBON | Found by Carbon in batch 2 (omission hunt) | 2 | complete | 0 | 1 | 2 | 0 | 3 | 3 |
 | CARBON | Found by Carbon in batch 3 (omission hunt) | 3 | complete | 0 | 0 | 1 | 0 | 1 | 1 |
@@ -36,7 +36,7 @@ Status: **complete** = the auditor finished and re-checked its P0/P1s; **partial
 | CARBON | Found by Carbon in batch 4 (omission hunt) | 4 | complete | 0 | 0 | 1 | 0 | 1 | 1 |
 | CARBON | Batch 4 pre-hunt (Carbon, before the batch's auditors) | 4 | complete | 0 | 2 | 6 | 0 | 8 | 8 |
 | CARBON | Horizontal Sweep 2 (Carbon) | S2 | complete | 0 | 3 | 3 | 0 | 6 | 6 |
-| | **All** | | | 5 | 37 | 106 | 89 | 237 | 185 |
+| | **All** | | | 5 | 37 | 106 | 89 | 237 | 212 |
 
 ## Every P0 and P1
 
@@ -423,7 +423,7 @@ Study-core on fa4264d0: 14 findings (P0 0, P1 2, P2 5, P3 7). The Phase 1 Error 
 - **Carbon:** {"verdict": "CONFIRMED", "note": "Confirmed P1 symptom of AP-21 (index.html:185 parser-order bug): cold boot on #/review, #/due, #/review/stats, or #/home sees 0 curriculum stand-ins, reviewBundles() requests only ['ink-ui'], and the mounted page never redraws when warm-up finishes. Closed by origin/fix/2026-12-AP-21.", "evidence": "Incremental lazy boot in Node with 5 curriculum schedules due: KOS.srs.dueCount() === 0 at boot on fa4264d0 vs exact count at boot on origin/fix/2026-12-AP-21; #/cardstats under Save-Data renders 442 scheduled / 5,092 in scope with 0 misses on fix branch."}
 - **Fixed:** {"status": "fixed", "on": "0c93408a", "release": "kos-qol-5", "how": "8fe56a19: the lazy index runs below the content templates, so the curriculum's stand-ins exist from the first moment and a cold start's due queue is full"}
 
-### ST-45 [P2] Auto-log quiz misses re-creates entries on every redraw: Undo does not stick and a resolved miss comes back as a new open duplicate
+### ST-45 [P2] Auto-log quiz misses re-creates entries on every redraw: Undo does not stick and a resolved miss comes back as a new open duplicate — FIXED in kos-qol-14
 
 - **What:** With 'Auto-log quiz misses' on, answer a CS 4.2.1.2 quiz question wrong: one entry is logged (correct). (a) Tap the pill's Undo, go Home and back to the topic's Quiz tab: the picked-up attempt re-shows the answered question and a NEW entry is created (err_16vaze2nnh after the Undo). (b) Mark that entry resolved (hub or Drill), leave and come back the same day: a second, open entry with the same title is created (err_q0rnt02t03) beside the resolved one; openCount 1 → 2 and the rail count rises. Same for a finished attempt reopened (its last question is re-marked). Reproduced twice each.
 - **Root cause:** js/engines/quiz.js:251 calls marked() for every already-answered question when an attempt is picked up (show()), and marked() passes auto: getSetting('autoLogQuiz') (quiz.js:306); js/core/errorlog.js:176-179 then quickLogs whenever no OPEN entry has the dedupeKey, so a resolved or undone entry is logged again
@@ -433,8 +433,9 @@ Study-core on fa4264d0: 14 findings (P0 0, P1 2, P2 5, P3 7). The Phase 1 Error 
 - **Accounts:** ["sample"]
 - **Phase 1 change:** U7/U8 Error Log (Neon user-custom)
 - **Carbon:** {"verdict": "CONFIRMED", "note": "Confirmed P2: js/engines/quiz.js:251 replays marked(qi, answered[qi]) on every show()/pickup of an in-progress or reopened quiz, and marked() (:306) unconditionally passes `auto: KOS.errorLog.getSetting('autoLogQuiz', false)`, re-creating undone or resolved entries whenever no open entry matches dedupeKey.", "evidence": "Verified at js/engines/quiz.js:251,306 and js/core/errorlog.js:176-179."}
+- **Fixed:** {"status": "fixed", "on": "e4bd8c74", "release": "kos-qol-14", "how": "fix/2026-12-final 7b702d5f: a picked-up quiz attempt logs nothing again under Auto-log; smoke217"}
 
-### ST-46 [P2] Error Log titles captured from quizzes and exam questions show raw markup ($LaTeX$, `code`, **bold**) and often the wrong line ('Write a program for:', a data line)
+### ST-46 [P2] Error Log titles captured from quizzes and exam questions show raw markup ($LaTeX$, `code`, **bold**) and often the wrong line ('Write a program for:', a data line) — FIXED in kos-qol-14
 
 - **What:** The capture builds an entry's title by stripping only HTML tags from the question's text before its first code fence; the hub, the Drill and the capture dialog print it as plain text. Measured over every quiz and exam item of CS, Maths and IT (5,240): 1,812 titles would carry raw $…$ LaTeX, 440 **bold**, 209 backticks, and 366 are under 25 characters because the real question sits after a code block ('Write a program for:', '**Figure 3:**', 'Hand-trace this algorithm with the inputs `4, 6, 3, 2, -1`:'). Example logged on Sample: CS 4.2.1.2 exam Q1 is titled "`Items = [12, 25, 12, 53]`." (the data line, with its backticks) while the question is 'Dry run the algorithm with a table of …'.
 - **Root cause:** js/engines/quiz.js:287 (quiz) and :667 (exam) take String(q).split(/\n\s*```/)[0] and strip only <tags>; js/modules/errorlog.js:732 (hub card h3) and :382 (Drill h2) render the title with text:, never KOS.content.inline + typeset
@@ -444,6 +445,7 @@ Study-core on fa4264d0: 14 findings (P0 0, P1 2, P2 5, P3 7). The Phase 1 Error 
 - **Accounts:** ["sample"]
 - **Phase 1 change:** U7/U8 Error Log; Neon study-cleanup (rich exam prompts)
 - **Carbon:** {"verdict": "CONFIRMED", "note": "Confirmed P2: js/engines/quiz.js:287 and :667 slice before the first code fence and strip only HTML tags (leaving raw LaTeX `$...$`, `**bold**`, backticks, or pre-fence setup lines), and js/modules/errorlog.js:382,732 renders cur.title / it.title via plain `text:` instead of KOS.content.inline + typeset.", "evidence": "Verified at js/engines/quiz.js:287,667 and js/modules/errorlog.js:382,732."}
+- **Fixed:** {"status": "fixed", "on": "e4bd8c74", "release": "kos-qol-14", "how": "fix/2026-12-final b7fabf0f: an Error Log title is the question's asking text, its code and maths drawn; smoke217"}
 
 ### ST-47 [P2] '✓ Logged · Tag reason' (and every openCapture) does nothing when tapped before the Error Log bundle has loaded: it calls KOS.lazy.ensure, which does not exist — FIXED in kos-qol-6
 
@@ -492,7 +494,7 @@ Study-core on fa4264d0: 14 findings (P0 0, P1 2, P2 5, P3 7). The Phase 1 Error 
 - **Carbon:** {"verdict": "RECLASSIFY", "severity": "P2", "note": "Upgraded P3 -> P2 against README.md's scale ('it works [via the second button below] but is wrong or awkward'): in Due › Questions back, answering a question reveals a primary crimson button 'See your score → ↵' (`quiz.next`, bound to Enter) that does nothing at all when clicked or triggered via Enter because `result.hidden` stays true on caller-owned `bare`/`onFinish` runs, while the working 'Next question →' sits below the card.", "evidence": "Verified at js/engines/quiz.js:242-246,313-315 and js/modules/due.js:384."}
 - **Fixed:** {"status": "fixed", "on": "ca3f878c", "release": "kos-qol-6", "how": "Neon T2 d6227b56 + T8 fe819c69: a bare run draws no 'See your score →'; Enter / → press the run's own Next (smoke202 B, G)"}
 
-### ST-48 [P3] Quick Error Drill: the button's count ignores the hub's filters, and the Drill ignores type, source, status and search, so '(8)' opens 1 of 8 while 2 cards are shown
+### ST-48 [P3] Quick Error Drill: the button's count ignores the hub's filters, and the Drill ignores type, source, status and search, so '(8)' opens 1 of 8 while 2 cards are shown — FIXED in kos-qol-14
 
 - **What:** On the hub, filter by mistake type 'Careless / slip' (2 cards listed): the button still reads '▶ Quick Error Drill (8)' and opens 'DRILL · 1 OF 8'. From #/errorlog/compsci/4.2.1.2 (2 cards) the button reads (8) but opens 1 OF 2 (subject+topic are honoured, the rest are not). The filters also never reach the address, so clearing the topic chip leaves #/errorlog/compsci/4.2.1.2 and a reload brings the filter back.
 - **Root cause:** js/modules/errorlog.js:510-516 — the header (built once in renderAll) counts openItems of all entries and passes only subject/topicRef; renderDrill (:330-333) filters by status 'open' + subject/topicRef only; paintList never calls KOS.router.replaceArg
@@ -502,8 +504,9 @@ Study-core on fa4264d0: 14 findings (P0 0, P1 2, P2 5, P3 7). The Phase 1 Error 
 - **Accounts:** ["sample"]
 - **Phase 1 change:** U7/U8 Error Log
 - **Carbon:** {"verdict": "CONFIRMED", "note": "Confirmed P3: js/modules/errorlog.js:510-516 computes the header's Quick Error Drill count from unfiltered `openItems` and passes only `subject`/`topicRef` to `renderDrill` (:330-334), ignoring type/source/status/search filters, and `paintList` never syncs cleared topic chips via `KOS.router.replaceArg`.", "evidence": "Verified at js/modules/errorlog.js:330-334,510-516,665-690."}
+- **Fixed:** {"status": "fixed", "on": "e4bd8c74", "release": "kos-qol-14", "how": "fix/2026-12-final bbb2edc0: the Quick Error Drill counts and drills exactly the list's open entries; smoke217"}
 
-### ST-53 [P3] Topic inspector: once a quiz has a score, 'Quiz best' and its value run together on the left ('Quiz best25% →') instead of the value sitting right like every other row
+### ST-53 [P3] Topic inspector: once a quiz has a score, 'Quiz best' and its value run together on the left ('Quiz best25% →') instead of the value sitting right like every other row — FIXED in kos-qol-14
 
 - **What:** Finish a quiz on Maths S4.1 (3/12): the inspector row reads 'Quiz best25% →' hard against its label, while Card views, Quiz attempts, Recall today etc. right-align their value. Seen on mac (1470) and every width where the inspector shows.
 - **Root cause:** js/modules/topic.js:931-932 wraps the value in a <button class='k-link k-insp-link'><strong>…</strong></button>; css/views/study.css:409 pushes only a DIRECT `strong` right (`.k-insp-list strong { margin-inline-start: auto }`) and .k-insp-link (study.css:1368) has no auto margin, so the button stays beside the span
@@ -512,8 +515,9 @@ Study-core on fa4264d0: 14 findings (P0 0, P1 2, P2 5, P3 7). The Phase 1 Error 
 - **Devices:** ["mac", "ipadl"]
 - **Accounts:** ["sample"]
 - **Carbon:** {"verdict": "CONFIRMED", "note": "Confirmed P3: js/modules/topic.js:931-932 wraps Quiz best's `<strong>` inside `<button class='k-link k-insp-link'>`, while css/views/study.css:409 applies `margin-inline-start: auto` only to `.k-insp-list strong` (so `strong` auto-margins inside the shrink-wrapped button instead of pushing `.k-insp-link` to the right).", "evidence": "Verified at js/modules/topic.js:931-932 and css/views/study.css:409,1368."}
+- **Fixed:** {"status": "fixed", "on": "e4bd8c74", "release": "kos-qol-14", "how": "fix/2026-12-final e9081447: the inspector's linked Quiz best sits right; smoke217"}
 
-### ST-54 [P3] Quiz history on a phone spends four lines on each question: the ✗ marks, the % and 'today' each get a row of their own
+### ST-54 [P3] Quiz history on a phone spends four lines on each question: the ✗ marks, the % and 'today' each get a row of their own — FIXED in kos-qol-14
 
 - **What:** Open a quiz's History on iPhone (402) or Slide Over: each row is the question, then the marks on their own line, then the percentage alone at the right, then 'today' alone at the right — about 130 px a row, so twelve items fill five screens with mostly empty space. On the Mac the same row is one line.
 - **Root cause:** css/views/study.css:1458-1459 — the phone tier makes the grid `minmax(0,1fr) 7ch` and spans marks and when across the whole row; the percentage is auto-placed after the marks (a third row) instead of beside the question
@@ -522,8 +526,9 @@ Study-core on fa4264d0: 14 findings (P0 0, P1 2, P2 5, P3 7). The Phase 1 Error 
 - **Devices:** ["iphone", "slide", "split"]
 - **Accounts:** ["sample"]
 - **Carbon:** {"verdict": "CONFIRMED", "note": "Confirmed P3: at `max-width: 560px` (css/views/study.css:1457-1460), `.k-qz-hist-marks` and `.k-qz-hist-when` both span `1 / -1` without placing `.k-qz-hist-pct` on row 1 col 2, breaking each quiz-history item across four lines.", "evidence": "Verified at css/views/study.css:1457-1460."}
+- **Fixed:** {"status": "fixed", "on": "e4bd8c74", "release": "kos-qol-14", "how": "fix/2026-12-final e9081447: the phone quiz history is two lines a row; smoke217"}
 
-### ST-55 [P3] The same quiz miss logged from the topic and from Due's 'Questions back' makes two Error Log entries: the dedupe key uses the item's place in the mounted list, not its question key
+### ST-55 [P3] The same quiz miss logged from the topic and from Due's 'Questions back' makes two Error Log entries: the dedupe key uses the item's place in the mounted list, not its question key — FIXED in kos-qol-14
 
 - **What:** On Sample, miss 'Which is NOT a binomial condition?' in Maths S4.1's Quiz tab and tap '+ Log mistake': entry keyed quiz:maths:S4.1:1:…. The same question asked back by Due today is mounted alone, so its pill computes quiz:maths:S4.1:0:… — it shows '+ Log mistake' instead of '✓ Logged', and a tap adds a second open entry for the same question (state.errorLog.items: …:1:Which is NOT… and …:0:Which is NOT…). Two different questions of a topic asked back on the same day are only kept apart by the 48-character text slice.
 - **Root cause:** js/engines/quiz.js:300 dedupeKey = 'quiz:'+sid+':'+ref+':'+qi+':'+qPlain.slice(0,48), where qi is the index into the items passed to mountMCQ; js/modules/due.js:384 mounts [item] (qi always 0) although it passes the question's id as item.qk
@@ -533,6 +538,7 @@ Study-core on fa4264d0: 14 findings (P0 0, P1 2, P2 5, P3 7). The Phase 1 Error 
 - **Accounts:** ["sample"]
 - **Phase 1 change:** U7/U8 Error Log
 - **Carbon:** {"verdict": "CONFIRMED", "note": "Confirmed P3: js/engines/quiz.js:301 builds `dedupeKey` with `qi` (index into the `items` array passed to `mountMCQ`), which is always `0` when Due's 'Questions back' mounts `[item]` alone (js/modules/due.js:384), instead of using `item.qk` / `qkeys[qi]`.", "evidence": "Verified at js/engines/quiz.js:301 and js/modules/due.js:382-385."}
+- **Fixed:** {"status": "fixed", "on": "e4bd8c74", "release": "kos-qol-14", "how": "fix/2026-12-final b7fabf0f: a quiz miss's dedupe key is its question id; smoke217"}
 
 ### ST-57 [P3] Card stats › Due forecast on a phone: the 'over' and 'today' axis labels overprint ('overtoday') — FIXED in kos-qol-12
 
@@ -555,7 +561,7 @@ Study-core on fa4264d0: 14 findings (P0 0, P1 2, P2 5, P3 7). The Phase 1 Error 
 - **Accounts:** ["copy"]
 - **Carbon:** {"verdict": "CONFIRMED", "note": "Confirmed P3: js/modules/home.js:1050 counts every key in `store.state.srs` with `reps > 0` as `'Cards · N learnt'`, including `q:`/`e:`/`x:` question schedules and orphaned keys from removed curriculum cards.", "evidence": "Verified at js/modules/home.js:1050."}
 
-### ST-49 [P3] Quick Error Drill: Undo on 'Marked resolved' restarts the drill at card 1 and loses the run's resolved/revisited tally — REJECTED by Carbon
+### ST-49 [P3] Quick Error Drill: Undo on 'Marked resolved' restarts the drill at card 1 and loses the run's resolved/revisited tally — REJECTED by Carbon — FIXED in kos-qol-14
 
 - **What:** In the Drill, reveal card 1 of 8 and tap '✓ Got it' → 'DRILL · 2 OF 8' with a 'Marked resolved · Undo' toast. Tap Undo: the drill redraws from scratch at 'DRILL · 1 OF 8' (the undone card plus every card already done), and the end summary's counts restart at 0.
 - **Root cause:** js/modules/errorlog.js:431 — the toast's run does E().setStatus(cur.id, prevSt); KOS.rerender(), which remounts renderDrill with idx 0 and fresh counters (its state lives in the render closure, not KOS.view.memo, invariant 166)
@@ -565,6 +571,7 @@ Study-core on fa4264d0: 14 findings (P0 0, P1 2, P2 5, P3 7). The Phase 1 Error 
 - **Accounts:** ["sample"]
 - **Phase 1 change:** U7/U8 Error Log
 - **Carbon:** {"verdict": "REJECTED", "note": "Duplicate (strict subset) of SY-31: describes the exact same `renderDrill` closure-state + `KOS.rerender()` Undo reset at js/modules/errorlog.js:328-334,431 that SY-31 already covers alongside Refresh and idle safePoint."}
+- **Fixed:** {"status": "fixed", "on": "e4bd8c74", "release": "kos-qol-14", "how": "fix/2026-12-final 0fca947d: verified, fixed by SY-31 (drill Undo keeps place and tallies); smoke217"}
 
 ## SY · Background redraws / cloud sync disrupting work (complete)
 
@@ -708,7 +715,7 @@ Background changes mostly land well now: pulls and other tabs name their keys, t
 - **Carbon:** {"verdict": "CONFIRMED", "note": "Confirmed P3: js/modules/crwrite.js:28 loads the draft asynchronously from IndexedDB, mounting the textarea after `redraw.js:388` `restore(cap)` has already attempted synchronous focus restoration (`again()` only retries scroll), and `:196-197` calls `area.focus()` on the detached pre-rerender textarea.", "evidence": "Verified at js/modules/crwrite.js:28,195-197 and js/core/redraw.js:388-401."}
 - **Fixed:** {"status": "fixed", "on": "8fd7138b", "release": "kos-qol-12", "how": "059b39f8: N2 on neon/phase3-wave2-n2 (smoke209)"}
 
-### SY-34 [P3] A redraw in the middle of 'Review my Mind cards' logs the run so far and starts a new one: two ledger entries for one sitting, and the progress restarts — REJECTED by Carbon
+### SY-34 [P3] A redraw in the middle of 'Review my Mind cards' logs the run so far and starts a new one: two ledger entries for one sitting, and the progress restarts — REJECTED by Carbon — FIXED in kos-qol-14
 
 - **What:** Mind's card page (KOS.show('mind',{page:'cards'})) with 12 due cards: rate 3 (Question · 9 left of 12, no ledger entry yet), then any redraw of the page (KOS.rerender(): the Journal-ready redraw mind.js:231 after a fresh load, or a Refresh) → the page logs a 'mind' reviews entry for the 3 (ledger +1) and draws a new run 'Question · 9 left of 9'; rate 2 more and leave → a second entry (cards 2). One sitting = 2 entries {cards:3},{cards:2}. Pay is per passed card under the daily cap, so the XP total is right, but the run's pips and 'N cards rated' restart and the ledger shows two sessions. The Daily 15 keeps its results in state.ui and does not split. Reproduced twice at ipad.
 - **Root cause:** js/modules/mind.js:958-965 — cardsPage keeps results/logged in the render's closure and registers finishOnce with KOS.view.onDispose, which runs on every render end including a redraw (js/core/redraw.js:126-133, endRender), not only on leaving; no KOS.sessions.run record is kept, unlike the Daily 15 (mind.js:692, ui.daily).
@@ -718,6 +725,7 @@ Background changes mostly land well now: pulls and other tabs name their keys, t
 - **Accounts:** ["dense"]
 - **Phase 1 change:** mind#3 (328e6856) / T3 (29ee1108) — Mind cards outside the Daily 15
 - **Carbon:** {"verdict": "REJECTED", "note": "Cross-batch duplicate of MI-22 [P1]: identical root cause in js/modules/mind.js:957-965. MI-22 explicitly closes SY-34."}
+- **Fixed:** {"status": "fixed", "on": "e4bd8c74", "release": "kos-qol-14", "how": "fix/2026-12-final verified in this batch: the redraw keeps a Mind card run (fixed with MI-22, smoke205 S)"}
 
 ## DI · Reliability and data integrity (store, merge, sync, IndexedDB, integrations) (complete)
 
@@ -774,7 +782,7 @@ No P0. One P1: taking a document in place (cloud land, another tab's write, Rest
 - **Carbon:** {"verdict": "CONFIRMED", "note": "Confirmed P2 (invariant 33a): js/core/cloudmerge.js:66-69 omits deep refs for `sessions[].metrics.eventId`, `focus.active.eventId`, and `exams.assessments.*.links.calendarId` on `calendar.events`, and `:52` omits `sessions[].metrics.reverses` on `sessions`.", "evidence": "Node repro via KOS.cloudmerge.merge(null, local, remote): local event 7 re-keyed to 8 while focus session metrics.eventId, focus.active.eventId, and assessment links.calendarId all stayed 7 (pointing at remote deadline), and local session 2 re-keyed to 4 while correction metrics.reverses stayed 2."}
 - **Fixed:** {"status": "fixed", "on": "8fd7138b", "release": "kos-qol-12", "how": "c6177c55: C2 (smoke213)"}
 
-### DI-31 [P3] The Wall showcase is an ordered list merged position by position: two devices reordering it can double one badge and silently drop another
+### DI-31 [P3] The Wall showcase is an ordered list merged position by position: two devices reordering it can double one badge and silently drop another — FIXED in kos-qol-14
 
 - **What:** state.achievements.showcase (up to six badge ids, in order) is not under ATOMIC_PREFIX, so when both devices changed it and the lengths match the merge combines it element by element (cloudmerge.js mergeValue, same-length primitive arrays). Measured with KOS.cloudmerge.merge: base [a,b,c], local [b,a,c], remote [a,c,b] → [b,a,b]; KOS.achievements' normaliser then removes the duplicate (js/core/achievements.js:79), so 'c' leaves the showcase on both devices. Phase 1 (achievements-governor#3, a41c4675) made the Wall autosave every move, so each drag is now a saved change that can meet the other device's. The invariant text for ATOMIC_PREFIX names exactly this failure for the Shrine's tie orders.
 - **Root cause:** js/core/cloudmerge.js:161 — ATOMIC_PREFIX lists media.shrine.order. and srsCfg.fit.w only; achievements.showcase falls to the element-wise primitive-array branch (cloudmerge.js:520-523).
@@ -784,8 +792,9 @@ No P0. One P1: taking a document in place (cloud land, another tab's write, Rest
 - **Accounts:** ["dense"]
 - **Phase 1 change:** achievements-governor#3 Wall autosave (a41c4675)
 - **Carbon:** {"verdict": "CONFIRMED", "note": "Confirmed P3: `achievements.showcase` is omitted from `ATOMIC_PREFIX` at js/core/cloudmerge.js:134, so same-length reorders on two devices merge element-by-element (:527-530), duplicating one badge ID and dropping another after normaliser deduplication.", "evidence": "Node repro: KOS.cloudmerge.merge({achievements:{showcase:['a','b','c']}}, {achievements:{showcase:['b','a','c']}}, {achievements:{showcase:['a','c','b']}}) -> ['b','a','b'] ('c' lost)."}
+- **Fixed:** {"status": "fixed", "on": "e4bd8c74", "release": "kos-qol-14", "how": "fix/2026-12-final b2c9a513: the Wall's showcase merges whole; smoke219"}
 
-### DI-32 [P3] A deleted exam attempt comes back for a sync cycle: kos_attempts pulls BEFORE it pushes its tombstone, and the two-minute overlap re-delivers the row
+### DI-32 [P3] A deleted exam attempt comes back for a sync cycle: kos_attempts pulls BEFORE it pushes its tombstone, and the two-minute overlap re-delivers the row — FIXED in kos-qol-14
 
 - **What:** Measured with KOS.attempts and an injected fake cloud (KOS.attempts._setCloudApi, server-stamped updated_at; attempts_resurrect.js, run twice): record and end an attempt, sync twice (pushed 1, then the echo skipped), wait, delete it (local list 0, tombstone queued in attempts.del), sync → {pushed:1, pulled:1}: the pull ran first with the overlap (KOS.sideSync.since), found the row it no longer holds and put it back (local list 1); the tombstone then reached the server. Only the NEXT cycle pulls the tombstone and deletes it (local 0). After a delete the next run is soonSync's 20 s, then nothing until the 30-minute timer or another change, so the attempt sits in the list, the paper's stats and readiness for up to half an hour. Because the cursor is the newest row's own stamp, this hits any deletion of the most recently synced attempt. Money and Mind push first and skip their echo by stamp (js/core/money.js syncCloud, js/core/mindjournal.js:205-246), so they do not. A second, narrower gap: the push ends with kvSet('attempts.del', []) (attempts.js:340), wiping a tombstone that remove() added while the upload was in flight, so that deletion never reaches the server or the other devices.
 - **Root cause:** js/core/attempts.js:292-347 — syncCloud pulls first and treats a pulled row this device does not hold (`mine` undefined after a local delete) as new, without consulting the pending tombstones in attempts.del; and clears the whole tombstone list after the push instead of only the uids it sent.
@@ -794,6 +803,7 @@ No P0. One P1: taking a document in place (cloud land, another tab's write, Rest
 - **Devices:** ["mac", "ipad"]
 - **Accounts:** ["dense"]
 - **Carbon:** {"verdict": "CONFIRMED", "note": "Confirmed P3 (invariant 33, 36d): js/core/attempts.js:263-296 pulls with a 2-minute overlap before pushing pending tombstones in `attempts.del` (re-inserting a just-deleted attempt for one sync cycle), and `:340` clears `attempts.del` with `[]` instead of filtering only sent UIDs.", "evidence": "Verified at js/core/attempts.js:263-342."}
+- **Fixed:** {"status": "fixed", "on": "e4bd8c74", "release": "kos-qol-14", "how": "fix/2026-12-final 46b87632: a deleted attempt keeps its tombstone through sync; smoke219"}
 
 ## AP · Architecture, maintainability, performance, loading, docs drift (complete)
 
@@ -834,7 +844,7 @@ No P0. One P1: taking a document in place (cloud land, another tab's write, Rest
 - **Carbon:** {"verdict": "CONFIRMED", "note": "Confirmed P2: js/core/backup.js:168-196 `attempt()` serialises the entire `snapshotFull` (including ink strokes and base64 attachments) into one string, writes and reads it back whole from IndexedDB, `JSON.parse`s it, and runs a second `snapshotFull` to verify — causing an ~485 MB heap spike and 8–13 s block at 4x CPU on the 56.7 MB real-account backup.", "evidence": "Verified at js/core/backup.js:168-196 and js/core/store.js:1335-1430."}
 - **Fixed:** {"status": "fixed", "on": "8fd7138b", "release": "kos-qol-12", "how": "8fd7138b, 589be25d: C2 (smoke213)"}
 
-### AP-24 [P3] Settings › Storage's 'First page, this start' is not the first page: kos-boot starts at the first script, not navigation, and ends before a page that waits for its bundles has drawn
+### AP-24 [P3] Settings › Storage's 'First page, this start' is not the first page: kos-boot starts at the first script, not navigation, and ends before a page that waits for its bundles has drawn — FIXED in kos-qol-14
 
 - **What:** KOS.lazy.timing().boot is the measure kos-boot from 'kos-boot-start' (js/core/lazy.js:46, the first app script, index.html:151, after the HTML and every stylesheet in <head>) to 'kos-interactive' (js/main.js:363, right after KOS.router.boot()). Two gaps, measured on real reloads: (1) the time before the first script is left out — at mac kos-boot-start fell at 230-914 ms after navigation (e.g. boot shown 199 ms while kos-interactive was at 1,113 ms; iphone 4x: shown 102 ms, interactive at 769 ms); (2) on a route whose page names bundles (#/exams, a topic, the Wall, a vault) router.boot() has only drawn the 'Loading…' stand-in when the mark is taken: #/ref/compsci/4.5.2.1 at iphone 4x showed boot 394 ms, but the real page replaced the placeholder at 1,123 ms after navigation (kos-interactive 538 ms); #/exams 354 ms shown vs page at 757 ms. So the row reads 0.1-0.4 s where the reader waited 0.75-1.4 s, and smoke142 L only checks that the figures exist.
 - **Root cause:** js/core/lazy.js:46 (start mark at the first script) and js/main.js:363 (end mark before KOS.lazy.placeholder's first real draw, js/core/lazy.js:466-472); js/modules/storage.js:163-170 labels it 'First page'
@@ -844,6 +854,7 @@ No P0. One P1: taking a document in place (cloud land, another tab's write, Rest
 - **Accounts:** ["empty"]
 - **Phase 1 change:** 1F architecture-perf#1 (kos-ready and the Storage rows)
 - **Carbon:** {"verdict": "CONFIRMED", "note": "Confirmed P3: `kos-boot` measures from `js/core/lazy.js:46` (after HTML `<head>` and stylesheets) to `js/main.js:363` (`kos-interactive`, before lazy route bundles finish replacing the `'Loading…'` placeholder), understating `'First page, this start'` in Settings › Storage.", "evidence": "Verified at js/core/lazy.js:46, js/main.js:363, and js/modules/storage.js:163-170."}
+- **Fixed:** {"status": "fixed", "on": "e4bd8c74", "release": "kos-qol-14", "how": "fix/2026-12-final c3465ad7: Storage's First page timed from navigation to first page drawn; smoke219"}
 
 ### AP-25 [P3] Docs drift after Phase 1: invariant 168 names 32 of the 44 lazy bundles, claims a browser-level guarantee only the jsdom loader gives, and HANDOFF still says new suites start at 196 (196–201 are taken) — FIXED in kos-qol-12
 
@@ -1096,7 +1107,7 @@ Money on 0c93408a (kos-qol-5). No P0. 22 findings: 2 P1, 13 P2, 7 P3. The two P1
 - **Carbon:** {"verdict": "CONFIRMED", "note": "Confirmed P2: Overview's empty-account gate (js/modules/money.js:244) checks only the current month's summary (`!sum.inn && !sum.out && !sum.potsIn && !sum.potsOut`) plus `rs.length`, `ps.length`, and `allBud.rows.length`, showing first-run `'Nothing here yet · Add your first income'` to an established multi-month account at the start of a new month.", "evidence": "Verified at js/modules/money.js:244-252."}
 - **Fixed:** {"status": "fixed", "on": "8fd7138b", "release": "kos-qol-12", "how": "9e4ba65f: C2 (smoke214)"}
 
-### MG-45 [P3] Overview's late-income card reads 'the job pay pay has not arrived yet'
+### MG-45 [P3] Overview's late-income card reads 'the job pay pay has not arrived yet' — FIXED in kos-qol-14
 
 - **What:** Dense account with an income rule named 'Job pay' (every 2 weeks) whose 14 Nov occurrence is unconfirmed. #/money (any size) shows the card 'Income · on Fri 27 Nov — the job pay pay has not arrived yet'. The sub-line appends ' pay' to the lower-cased rule name, so any rule whose name already ends in 'pay' (Job pay, Pay, Holiday pay) doubles it, and a rule named 'Student Finance' reads 'the student finance pay' (a grant is not pay). Reproduced twice (mac, after reload).
 - **Root cause:** js/modules/money.js:410 — head(..., "the " + o.name.toLowerCase() + " pay has not arrived yet") hard-codes the word 'pay' after the user's own rule name.
@@ -1105,6 +1116,7 @@ Money on 0c93408a (kos-qol-5). No P0. 22 findings: 2 P1, 13 P2, 7 P3. The two P1
 - **Devices:** ["mac", "ipadl", "ipad", "iphone", "split", "slide"]
 - **Accounts:** ["dense"]
 - **Carbon:** {"verdict": "CONFIRMED", "note": "Confirmed P3: `js/core/money.js:762` appends `' pay'` to `r.name.toLowerCase()` unconditionally (`'Job pay'` -> `'the job pay pay has not arrived yet'`).", "evidence": "Verified js/core/money.js:762 and shots/money-goals/overview-mac-dense.png."}
+- **Fixed:** {"status": "fixed", "on": "e4bd8c74", "release": "kos-qol-14", "how": "fix/2026-12-final 6a7fe11f: the late-income card names the rule as written; smoke218"}
 
 ### MG-53 [P3] Overview chip says 'Pay due Fri 27 Nov · in 0 days' on the day itself
 
@@ -1116,7 +1128,7 @@ Money on 0c93408a (kos-qol-5). No P0. 22 findings: 2 P1, 13 P2, 7 P3. The two P1
 - **Accounts:** ["dense"]
 - **Carbon:** {"verdict": "CONFIRMED", "note": "Confirmed P3: Overview's next-pay chip (js/modules/money.js:268-272) renders `'in 0 days'` when `between(now, nextPay) === 0` instead of `'today'`.", "evidence": "Verified at js/modules/money.js:268-272."}
 
-### MG-59 [P3] November P3s marked fixed by W4 are still open: search by category or amount (MG-35), reopen a closed pot (MG-36), record a price rise (MG-42), CSV formula cells (MG-44), Year view's pot count (MG-41)
+### MG-59 [P3] November P3s marked fixed by W4 are still open: search by category or amount (MG-35), reopen a closed pot (MG-36), record a price rise (MG-42), CSV formula cells (MG-44), Year view's pot count (MG-41) — FIXED in kos-qol-14
 
 - **What:** MG-35: Transactions search 'Transport', 'Gifts' and '20.20' each find nothing although November holds Transport entries and a £20.20 Costa. MG-36: grep finds no Reopen for a closed pot. MG-42: setPrice still has no caller in js/modules. MG-44: an entry whose payee is =HYPERLINK("http://x") exports as '"=HYPERLINK(""http://x"")"' — quoted but not neutralised, so a spreadsheet still runs it. None of these appears in any W4 commit message (39c1794f, e0070e2f list MG-02..08, 10, 24, 25 only). Each checked twice. MG-41: Year view's 'Set aside £65.00 · 2 pots' still counts the Laptop pot that holds nothing (only Emergency has money).
 - **Root cause:** js/core/money.js listFilter (search haystack payee+note+tags+bank text only); js/core/money.js csvCell (quotes only on , " newline ;); no Reopen in js/modules/money.js closePot; setPrice exported but unused.
@@ -1126,6 +1138,7 @@ Money on 0c93408a (kos-qol-5). No P0. 22 findings: 2 P1, 13 P2, 7 P3. The two P1
 - **Accounts:** ["dense"]
 - **Regression of:** MG-35
 - **Carbon:** {"verdict": "CONFIRMED", "note": "Confirmed P3: all five November P3 items marked closed by W4 remain open in 0c93408a — MG-35 (`js/core/money.js:518-524` `matches()` ignores category name and formatted amount), MG-36 (`js/modules/money.js:1559-1575` has no reopen action for closed pots), MG-42 (`ruleEditor` `:1381-1472` has no price-change fields), MG-44 (`csvCell` `js/core/money.js:1666` leaves leading `=,+,-,@` unescaped), and MG-41 (Year view pot count mismatch).", "evidence": "Cross-checked `docs/audit/2026-12/data/nov/money-goals.json` against `js/core/money.js:518-524, 1666` and `js/modules/money.js:1115-1135, 1381-1472, 1559-1575`."}
+- **Fixed:** {"status": "fixed", "on": "e4bd8c74", "release": "kos-qol-14", "how": "fix/2026-12-final e1a9d705: Transactions search, reopen a pot, From when?, safe CSV formulas, the Year view's pots (MG-35/36/41/42/44); smoke218"}
 
 ### MG-65 [P3] Phone import preview: a skipped row's chip pushes the bank-text toggle ▾ onto a line of its own, and the date drops to the bottom
 
@@ -1137,7 +1150,7 @@ Money on 0c93408a (kos-qol-5). No P0. 22 findings: 2 P1, 13 P2, 7 P3. The two P1
 - **Accounts:** ["dense", "empty"]
 - **Carbon:** {"verdict": "CONFIRMED", "note": "Confirmed P3: on 375 px phone import preview (`js/modules/moneyimp.js:265-295`; `css/views/money.css`), the `'Already here'` chip crowds the row so the `▾` bank-text disclosure wraps onto its own line and pushes the date below.", "evidence": "Verified at js/modules/moneyimp.js:265-295 and css/views/money.css."}
 
-### MG-66 [P3] Cross-app search has no Money domain: pots, recurring rules, merchants and the Imports page are unfindable
+### MG-66 [P3] Cross-app search has no Money domain: pots, recurring rules, merchants and the Imports page are unfindable — FIXED in kos-qol-14
 
 - **What:** KOS.search.run('Laptop') returns Specification, Code lessons and Goals (the 'Save for Laptop' goal) but not the Laptop pot; 'Netflix', 'Vodafone' (recurring rules) and 'Greggs' (a merchant with its own page, #/money/merchant/greggs) return nothing. search.js's rule is that what the user authored belongs in the box; pots and rules are authored and carry no credential. With the new Imports route also unlinked (MG-50), Money's sub-pages are reachable only through its own tabs. Whether entries themselves should be searchable is a privacy call (the Assistant reads Money as totals), but names of pots, rules and merchants are not amounts. Checked twice.
 - **Root cause:** js/core/search.js:320-344 run() calls spec, notes, reminders, assignments, calendar, planner, goals, personal cards, media, reports and files domains; there is no money domain.
@@ -1146,8 +1159,9 @@ Money on 0c93408a (kos-qol-5). No P0. 22 findings: 2 P1, 13 P2, 7 P3. The two P1
 - **Devices:** ["mac"]
 - **Accounts:** ["dense"]
 - **Carbon:** {"verdict": "CONFIRMED", "note": "Confirmed P3: neither `js/core/search.js` nor `js/core/searchmore.js` registers a Money search provider (only the static `#/money` nav item exists), leaving pots, recurring rules, payees, and `#/money/imports` unsearchable from Ctrl/Cmd+K.", "evidence": "Verified across js/core/search.js and js/core/searchmore.js."}
+- **Fixed:** {"status": "fixed", "on": "e4bd8c74", "release": "kos-qol-14", "how": "fix/2026-12-final b5639979: search's Money group (pots, rules, merchants, no figures); smoke218"}
 
-### MG-47 [P3] Goal dialog from a pot: the money line reads 'one about every 1 days' / '4.8 a day' with no currency — REJECTED by Carbon
+### MG-47 [P3] Goal dialog from a pot: the money line reads 'one about every 1 days' / '4.8 a day' with no currency — REJECTED by Carbon — ON-BRANCH in None
 
 - **What:** Pots › Make this a goal (bk:goals#2), deadline 31 Mar 2027: a £600 target shows 'The line: 4.8 a day.'; a £100 target (the default for a pot with no target) shows 'The line: one about every 1 days.'; £20 shows 'one about every 6 days'. For money the line should be an amount per day/week (£4.84 a day, £0.80 a day). Reproduced twice.
 - **Root cause:** js/modules/goals.js:1024 — line() formats every target as a count ('N a day' or 'one about every N days'), ignoring the money flag the same function uses at :1015.
@@ -1157,6 +1171,7 @@ Money on 0c93408a (kos-qol-5). No P0. 22 findings: 2 P1, 13 P2, 7 P3. The two P1
 - **Accounts:** ["dense"]
 - **Phase 1 change:** bk:goals#2 (7456781b) exposes it from Money
 - **Carbon:** {"verdict": "REJECTED", "note": "Duplicate (strict subset) of GO-36: both report `js/modules/goals.js:1024` printing `'one about every 1 days'` and bare pace numbers without currency on money goals, and GO-36 already covers both `:906` and `:1024`."}
+- **Fixed:** {"status": "on-branch", "on": "473d14c8", "release": null, "how": "neon/phase3-wave4-n4b GO-36 (goals.js, the dialog's line()); verified by fix/2026-12-final smoke218, not fixed there; counts once N4b merges"}
 
 ## GO · Goals: every goal type's measurement, editor, notices, joins (complete)
 
@@ -1393,7 +1408,7 @@ Goals on kos-qol-5 (0c93408a). Every new Phase 1 type and entry point works on i
 - **Carbon:** {"verdict": "CONFIRMED", "note": "Confirmed P3: after `sync(true)` drops the `KOS.sessions.run` entry on session completion, clicking `'Try the misses again'` (js/modules/japanese.js:658-663) re-enters `step()` where `saveRun()` writes the finished `results` array back into `KOS.sessions.run`, reopening the completed end card on the next visit to Reviews.", "evidence": "Verified at js/modules/japanese.js:575-663."}
 - **Fixed:** {"status": "fixed", "on": "8fd7138b", "release": "kos-qol-12", "how": "dd8770a0: N4a on neon/phase3-wave4-n4a (smoke211)"}
 
-### JM-48 [P3] Immersion is now logged through Focus (Phase 1) but three readers still look at the dead tally: the Immersion badge counts state.japanese.input (nothing writes it) and stays 'soon', the Today plan still drops Input as not in the app, and About to Study suggests 'Open the notes for Japanese and read the first heading' for a Watching session
+### JM-48 [P3] Immersion is now logged through Focus (Phase 1) but three readers still look at the dead tally: the Immersion badge counts state.japanese.input (nothing writes it) and stays 'soon', the Today plan still drops Input as not in the app, and About to Study suggests 'Open the notes for Japanese and read the first heading' for a Watching session — FIXED in kos-qol-14
 
 - **What:** Desk › 'Log immersion →' opens Focus with Japanese + 'Watching'; a 21-minute stopwatch logged {type:'focus', subject:'ja', metrics.immersion:'watch', secs 1273} paid 24 XP · 2 gold · 4 HP by focusAward (correct) and the desk's 'Input this week' shows 21 m. But: the Immersion badge (achcatalogue.js:374-378) sums japanese.input (KOS.ja.addInput has no caller), so it can never move and stays marked soon; KOS.ja.planDay() still returns input {min 8, inApp:false} and the Today card omits the block (japanese.js:199-201) although the app now runs it; the About to Study sheet's first-action placeholder reads 'Open the notes for Japanese and read the first heading'.
 - **Root cause:** js/core/achcatalogue.js:374-378 and js/core/ja.js:393-399/:433-438 (planDay input inApp:false, JM-38's note) were not moved to the Focus-ledger reading that js/modules/japanese.js:49-62 weekInput() now uses; js/modules/routineplayer.js:363-371 suggestAction knows nothing of immersion.
@@ -1403,6 +1418,7 @@ Goals on kos-qol-5 (0c93408a). Every new Phase 1 type and entry point works on i
 - **Accounts:** ["dense"]
 - **Phase 1 change:** 1E bk:ja-mind#5 (immersion through Focus)
 - **Carbon:** {"verdict": "CONFIRMED", "note": "Confirmed P3: Phase 1 `1E bk:ja-mind#5` wired Focus `immersion` into `weekInput()` (js/modules/japanese.js:53-60), but left three stale consumers: `js/core/achcatalogue.js:374-380` (`immersion` badge still reads dead `state.japanese.input` only), `js/core/ja.js:339-345` (`planDay` still drops Input), and Focus's About-to-Study prompt still suggests reading Japanese notes on a Watching session.", "evidence": "Verified at js/core/achcatalogue.js:374-380, js/core/ja.js:339-345, and js/modules/focus.js."}
+- **Fixed:** {"status": "fixed", "on": "e4bd8c74", "release": "kos-qol-14", "how": "fix/2026-12-final a5bf3435: one immersion reader feeds the desk, the badge and planDay; smoke218"}
 
 ### JM-49 [P3] An unknown lesson in a learn route throws and bounces to Home (#/japanese/session/learn-bogus), while practice-bogus says 'Nothing to practise' and #/ref/ja/ZZ9 opens the desk — FIXED in kos-qol-12
 
@@ -1523,7 +1539,7 @@ Goals on kos-qol-5 (0c93408a). Every new Phase 1 type and entry point works on i
 - **Carbon:** {"verdict": "CONFIRMED", "note": "Confirmed P2: in `KOS.mindRun.dialogue` and `ask` (js/modules/mindrun.js:193-200, 343-351), `save` is created via `el('button', { onclick: ... })` (which uses `addEventListener`), so assigning `save.onclick = ...` to `'In your Journal ›'` after saving leaves the original `addEventListener` handler live and saves a duplicate Journal entry on click. Closed by origin/fix/2026-12-small.", "evidence": "Reproduced in Node with stubbed `KOS.ai.chat`: clicking `'Save to Journal'` then `'In your Journal ›'` created 2 `KOS.mindJournal` entries on 0c93408a vs 1 entry + `#/mind/journal` navigation on origin/fix/2026-12-small."}
 - **Fixed:** {"status": "fixed", "on": "ca3f878c", "release": "kos-qol-6", "how": "fix/2026-12-small 893b8ffa: Save to Journal saves once, then only opens the Journal"}
 
-### MI-23 [P3] Daily 15 reviews: after a reload or any redraw mid-run the 'capped at 15' run grows past 15 — the cards beyond the cap slide into the queue
+### MI-23 [P3] Daily 15 reviews: after a reload or any redraw mid-run the 'capped at 15' run grows past 15 — the cards beyond the cap slide into the queue — FIXED in kos-qol-14
 
 - **What:** Dense, 18 cards due, Exam Season: the intro says '15 cards due · capped at 15' and the run starts 'Question · 15 left of 15'. Rate 5, reload (or any KOS.rerender of the page): the run comes back as 'Question · 13 left of 13', so the sitting becomes 5 + 13 = 18 cards. The progress pips restart at 13 and the run is no longer the 4–5 minutes the plan promised. Reproduced twice (dense, mac: once after a reload, once after a Chrome restart with the run in state.ui).
 - **Root cause:** js/modules/mind.js:763 — reviews() rebuilds the queue as M().due(t) (the first 15 cards CURRENTLY due) minus d.results; the cards already rated are no longer due, so cards 16+ take their place. The cap is applied to what is due now, not to the sitting.
@@ -1532,6 +1548,7 @@ Goals on kos-qol-5 (0c93408a). Every new Phase 1 type and entry point works on i
 - **Devices:** ["mac", "ipadl", "ipad", "iphone", "split", "slide"]
 - **Accounts:** ["dense"]
 - **Carbon:** {"verdict": "CONFIRMED", "note": "Confirmed P3: Daily 15 reviews (`js/modules/mind.js:886-898`) recomputes `due.slice(0, 15)` on every mount; once `k` cards are rated and pushed out of `due`, any reload or redraw pulls `k` additional due cards into the slice, exceeding the 15-card Daily 15 cap.", "evidence": "Verified at js/modules/mind.js:886-898."}
+- **Fixed:** {"status": "fixed", "on": "e4bd8c74", "release": "kos-qol-14", "how": "fix/2026-12-final 5e3d28b2: a Daily 15 set stays 15 cards across a remount; smoke218"}
 
 ### MI-25 [P3] Today/Home's 'Mind · N cards' review item still opens the Daily 15, so once the Daily 15 is done it lands on 'Done for today' instead of the new #/mind/cards run
 
@@ -1554,7 +1571,7 @@ Goals on kos-qol-5 (0c93408a). Every new Phase 1 type and entry point works on i
 - **Accounts:** ["empty", "dense"]
 - **Carbon:** {"verdict": "CONFIRMED", "note": "Confirmed P3: `syncChecks` (`js/core/mind.js:403`) always writes 4 check slots (`[read, check, cards, prompt]`) even on lessons without a prompt (`!hasPrompt(ref)`), while `js/modules/mindtopic.js:432` renders 3 rows, producing `'2 of 3 checks · 50%'`.", "evidence": "Verified at js/core/mind.js:400-406 and js/modules/mindtopic.js:425-435."}
 
-### MI-90 [P3] Mind card review: 'This deck · 10 due · 10 learnt' counts cards never reviewed as learnt
+### MI-90 [P3] Mind card review: 'This deck · 10 due · 10 learnt' counts cards never reviewed as learnt — FIXED in kos-qol-14
 
 - **What:** Copy account: 10 Mind card records; 6 were rated once (22 Nov), 4 were only introduced by finishing a lesson (reps 0, no last review, due 23 Nov). #/mind/cards at mac and iPhone reads 'THIS DECK 10 due · 10 learnt', and those four cards show as due reviews although they have never been seen in a review. The flashcard engine's 'new' count is for exactly these. Reproduced twice (mac, iPhone).
 - **Root cause:** js/engines/flashcards.js:301-305 counts any card whose schedule has a due date as learnt; js/core/mind.js:222-228 introduce() gives a lesson's cards a record {due: tomorrow, reps: 0} at once, and mind.js's adapter peek (js/modules/mind.js:916-930) passes that due through.
@@ -1563,6 +1580,7 @@ Goals on kos-qol-5 (0c93408a). Every new Phase 1 type and entry point works on i
 - **Devices:** ["mac", "iphone"]
 - **Accounts:** ["copy"]
 - **Carbon:** {"verdict": "CONFIRMED", "note": "Confirmed P3: `js/engines/flashcards.js:301-305` counts every card whose SRS record has a `due` date as `'learnt'`, while `js/core/mind.js:222-228` `introduce()` seeds newly unlocked cards with `{ due: tomorrow, reps: 0 }`, inflating `'N learnt'` with never-reviewed cards.", "evidence": "Verified at js/engines/flashcards.js:301-305 and js/core/mind.js:222-228."}
+- **Fixed:** {"status": "fixed", "on": "e4bd8c74", "release": "kos-qol-14", "how": "fix/2026-12-final dbdcd31a: a Mind card never rated counts as new; smoke218"}
 
 ## CO · Code study space (complete)
 
@@ -1605,7 +1623,7 @@ Code space on kos-qol-5. Pay (tasks, phone top-up, See the answer, retrieval, Ri
 - **Carbon:** {"verdict": "CONFIRMED", "note": "Confirmed P2: focusing or editing any C# editor (even Unit 1 interpreter lessons) triggers live diagnostics (js/modules/codeed.js:264-275; js/modules/codehelp.js) whenever `KOS.codeRun.wasmCached()` (`localStorage['kos-cs-wasm-v1'] === '1'`) is set, silently re-downloading the ~10 MB .NET WASM bundle if HTTP/CacheStorage was evicted while `localStorage` persisted.", "evidence": "Verified at js/modules/codeed.js:264-275 and js/core/coderun.js `wasmCached`."}
 - **Fixed:** {"status": "fixed", "on": "8fd7138b", "release": "kos-qol-12", "how": "68f35ed6, df5aa9aa: C2 (smoke215)"}
 
-### CO-41 [P3] Run now says '4 s limit' but a Check timeout card says 'Stopped after 2 seconds in case 1' — after 112 ms, stopped by the step budget
+### CO-41 [P3] Run now says '4 s limit' but a Check timeout card says 'Stopped after 2 seconds in case 1' — after 112 ms, stopped by the step budget — FIXED in kos-qol-14
 
 - **What:** #/code/task/1.1-box, editor `while (true) { }`. Run: the button's new limit chip reads '4 s limit' (9 s on a unit 7+ task, 8 s while SQLite loads). Check: the result card reads 'Stopped after 2 seconds in case 1.' though the case shows 112 ms and Run's own card says 'Your program ran for more than 3,000,001 steps without finishing.' Three different limits for one stop. Phase 1 added the chip; the card's literal was never tied to the runner (November CO-24 covered only Settings' copy).
 - **Root cause:** js/core/codeui.js:266 — the timeout message with a caseNo is a hard-coded 'Stopped after 2 seconds in case N.' instead of the error's own msg (steps or 'Stopped after N seconds' from coderun.js); the chip reads runnerStatus().limitMs (codeui.js bindRun).
@@ -1615,8 +1633,9 @@ Code space on kos-qol-5. Pay (tasks, phone top-up, See the answer, retrieval, Ri
 - **Accounts:** ["dense"]
 - **Phase 1 change:** 1E code-space#1 (5e959080)
 - **Carbon:** {"verdict": "CONFIRMED", "note": "Confirmed P3: `js/core/codeui.js:266` hard-codes `'Stopped after 2 seconds in case ' + opts.caseNo + '.'` whenever `err.kind === 'timeout'` and `opts.caseNo` is truthy, overriding `x.msg` (whether halted at ~110 ms by interpreter step budget or under the 4 s / 9 s runner limit).", "evidence": "Verified directly at js/core/codeui.js:266."}
+- **Fixed:** {"status": "fixed", "on": "e4bd8c74", "release": "kos-qol-14", "how": "fix/2026-12-final 87b2d1bc: a Check timeout prints the stop's words with the case and limit; smoke218"}
 
-### CO-42 [P3] Check's 'Checking…' label lasts only until the first case answers: the shared runner status puts '✓ Check · N tests' back mid-check
+### CO-42 [P3] Check's 'Checking…' label lasts only until the first case answers: the shared runner status puts '✓ Check · N tests' back mid-check — FIXED in kos-qol-14
 
 - **What:** #/code/task/2.9-average (4 cases) and #/code/task/T1.2-recent (SQL, 2 cases): a MutationObserver on the Check button logs 'Checking…' at 1 ms, then '✓ Check · 4 tests' from the first case's answer (11 ms; 105 ms on SQL) while cases are still running, the button flickering enabled/disabled between cases. On the full runtime or a cold SQLite each case takes hundreds of ms, so the button reads as idle while a check runs; the same happens to the capstone's '✓ Run all tests'.
 - **Root cause:** js/core/codeui.js bindRun apply(): on every status emit it rewrites btn.textContent to baseLabel when state is 'ready' (emitted by coderun.js after each case's reply, e.g. :80, :250) and sets btn.disabled = active, overriding the page's own 'Checking…' / disabled set in js/modules/code.js:745-749; check() runs cases one by one so status returns to 'ready' between them.
@@ -1626,6 +1645,7 @@ Code space on kos-qol-5. Pay (tasks, phone top-up, See the answer, retrieval, Ri
 - **Accounts:** ["dense"]
 - **Phase 1 change:** 1E bk:code-space#1 (9ab6d4d8)
 - **Carbon:** {"verdict": "CONFIRMED", "note": "Confirmed P3: `check()` sets `checkBtn.textContent = 'Checking…'` (js/modules/code.js:749), but `bindRun` (js/core/codeui.js:274-310) listens to runner status transitions and overwrites `btn.textContent` back to `'✓ Check · N tests'` as soon as case 1 emits `'ready'` while cases `2..N` are still running.", "evidence": "Verified at js/modules/code.js:745-755 and js/core/codeui.js:274-310."}
+- **Fixed:** {"status": "fixed", "on": "e4bd8c74", "release": "kos-qol-14", "how": "fix/2026-12-final 87b2d1bc: a check holds its Run and Check buttons between cases; smoke218"}
 
 ### CO-44 [P3] '+ Log mistake' on a task files the task's title as the lesson's title: the Error Log shows '1.2 · Halves' for lesson 1.2 'Values and types' — FIXED in kos-qol-12
 
@@ -1662,7 +1682,7 @@ Code space on kos-qol-5. Pay (tasks, phone top-up, See the answer, retrieval, Ri
 - **Carbon:** {"verdict": "CONFIRMED", "note": "Confirmed P3: `js/data/content/code-t1a.js:939,944` interpolates `cat` (`'bakery'`) directly into `'List the ' + cat + ' that cost less than £…'`, producing `'List the bakery that cost less than £2.00'`.", "evidence": "Verified directly at js/data/content/code-t1a.js:939-945."}
 - **Fixed:** {"status": "fixed", "on": "8fd7138b", "release": "kos-qol-12", "how": "dd8770a0: N4a on neon/phase3-wave4-n4a (smoke211)"}
 
-### CO-47 [P3] Unit 7+ lesson listings: live help checks with nullable off, so it shows no warning where Run then reports CS8600/CS8602
+### CO-47 [P3] Unit 7+ lesson listings: live help checks with nullable off, so it shows no warning where Run then reports CS8600/CS8602 — FIXED in kos-qol-14
 
 - **What:** #/ref/code/7.1, first listing edited to `int x = "a"; string s = null; System.Console.WriteLine(s.Length);`, runtime on the device. After 4 s the live help squiggles only the CS0029 error ("a"); Run then prints the error and '2 WARNINGS ⚠ CS8600 line 2 · ⚠ CS8602 line 3'. With the error removed the live help shows nothing at all while Run lists the same two warnings. Task and capstone editors on unit 7+ get nullable on (they pass lesson); the listing editor does not. Reproduced twice.
 - **Root cause:** js/core/codeui.js:724 — the listing's editor({...}) is created without lesson (only the run request carries opts.lesson), and js/modules/codehelp.js:73 derives nullable from opts.lesson's runner, so it falls back to false; invariant 105: nullable reference types are on from unit 7.
@@ -1672,6 +1692,7 @@ Code space on kos-qol-5. Pay (tasks, phone top-up, See the answer, retrieval, Ri
 - **Accounts:** ["dense"]
 - **Phase 1 change:** 1C Roslyn live help (65ed9950)
 - **Carbon:** {"verdict": "CONFIRMED", "note": "Confirmed P3 (invariant 105): `js/core/codeui.js:724` creates lesson listing editors without passing `lesson: opts.lesson`, so `js/modules/codehelp.js:73` falls back to `nullable: false` on Unit 7+ listings and suppresses `CS8600`/`CS8602` squiggles that `Run` then reports.", "evidence": "Verified at js/core/codeui.js:724-734 and js/modules/codehelp.js:73."}
+- **Fixed:** {"status": "fixed", "on": "e4bd8c74", "release": "kos-qol-14", "how": "fix/2026-12-final 87b2d1bc: a lesson listing's live help knows its lesson; smoke218"}
 
 ## CC · A-Level CS and OCR IT content quality (complete)
 
@@ -1856,7 +1877,7 @@ content-maths on kos-qol-6 (slot 2, dense/sample/empty). Correctness: the seven 
 - **Carbon:** {"verdict": "CONFIRMED", "note": "Confirmed P2 (mock-critical): 3 Pure Maths MCQs grade a wrong answer: (1) `maths:4.2` (`js/data/content/maths-pure-p4.js:711`) periodic `2, 5, -1, 0` (period sum 6) over 66 terms = `16*6 + 2 + 5 = 103`, which is absent from options `['96','98','100','102']` and keys `'98'` (`96 + 2`, omitting `u_66 = 5`); (2) `maths:4.5` (`maths-pure-p4.js:1059`) `2 * 1.05^(n-1) > 10` holds at `n - 1 = 33` (`2 * 1.05^33 = 10.0064`), so `n = 34`, not keyed `'35'`; (3) `maths:9.2` (`js/data/content/bank-maths-pure-c.js:648`) `3 + 7 ln x = 12 => x = e^(9/7) = 3.61725... = 3.62` (3 s.f.), not `'3.61'`.", "evidence": "Recomputed all three in Node (`16*6+2+5 = 103`; `2*Math.pow(1.05,33) = 10.0064286 > 10 => n = 34`; `Math.exp(9/7) = 3.6172529 => 3.62`) and verified exact lines in `maths-pure-p4.js` and `bank-maths-pure-c.js`."}
 - **Fixed:** {"status": "fixed", "on": "98fb4205", "release": "kos-qol-7", "how": "neon/mock-content-fixes-1: maths:4.2, 4.5 and 9.2 key the right option, with whys; smoke203"}
 
-### CM-30 [P3] The sub-part line break fires inside sentences that only mention a part: 'exactly what part ⏎ (b) of the real question', 'the answer to ⏎ (a) is unlikely' — about 23 times in 13 Maths leaves (8 in 4.1) — REJECTED by Carbon
+### CM-30 [P3] The sub-part line break fires inside sentences that only mention a part: 'exactly what part ⏎ (b) of the real question', 'the answer to ⏎ (a) is unlikely' — about 23 times in 13 Maths leaves (8 in 4.1) — REJECTED by Carbon — FIXED in kos-qol-14
 
 - **What:** kos-qol-6 T5 puts a block break before every '(a)'…'(h)', '(i)'…'(viii)' that follows a space or punctuation and precedes a space, so an exam stem's parts start on new lines. A sweep that rendered every Maths leaf's notes pages, worked examples, cards, quiz and exam items (1,673 breaks in all: 1,664 in notes, 9 in exam stems) found the rule right for stems and answer lists ('(a) k = 5/2 ⏎ (b) S∞ = 364.5') but wrong where prose refers back to a part: 4.1 (×8: 'exactly what part ⏎ (b) of the real question then asks', 'Using the answer to part ⏎ (a) and without…', 'why part ⏎ (a) asked for four terms', 'an error in ⏎ (a) need not cost', 'the method in ⏎ (b) is shown'; one of them also on the derived Exam question Q4), 5.6 ('the expression from ⏎ (a) — that is why ⏎ (a) was asked'), 5.8 ('(b) Use ⏎ (a) with θ = 2x', 'Substitute ⏎ (a) for 1 − cos 2x'), 5.1, 6.7, 7.1 ('the answers to ⏎ (a) and (b)'), 7.4, 7.6, 8.4, 9.4, 2.3, S4.2 (×2) and M6.1. Each break is display:block plus an 8px gap, so the sentence visibly splits mid-clause. Reproduced twice (4.1 notes page 3 at mac, dense account).
 - **Root cause:** js/core/content.js:123 — inline()'s sub-part rule matches any '(letter)' after [.?!:;,\s] and before whitespace; it cannot tell a part label from a reference to one ('part (b)', 'in (a)', 'to (a)').
@@ -1866,6 +1887,7 @@ content-maths on kos-qol-6 (slot 2, dense/sample/empty). Correctness: the seven 
 - **Accounts:** ["dense", "sample", "empty"]
 - **Phase 1 change:** kos-qol-6 T5 (sub-part line breaks, .k-subpart-br)
 - **Carbon:** {"verdict": "REJECTED", "note": "Rejected as duplicate of CC-37: identical single-line root cause in `js/core/content.js:123` (`subParts()` regex). Folded Maths's ~23 mid-sentence hits (`f'(a)`, `(a, b)`, `in (a)`) into CC-37 so one regex fix in `content.js` closes both.", "evidence": "Verified `js/core/content.js:123` causes both CC-37 and CM-30 with zero content-file changes needed."}
+- **Fixed:** {"status": "fixed", "on": "e4bd8c74", "release": "kos-qol-14", "how": "fix/2026-12-final 0fca947d: verified, fixed by CC-37 (a mention of a part takes no sub-part break); smoke217"}
 
 ## HR · Home and Reports (complete)
 
@@ -1929,7 +1951,7 @@ Home and Reports on kos-qol-6: no P0, no P1. Every figure checked against its so
 - **Phase 1 change:** shell#5 (05f7de85) — Home current on Reports pages
 - **Carbon:** {"verdict": "CONFIRMED", "note": "Confirmed P3 (absorbs duplicate SH-47): `syncTopbar` (`js/modules/mobile-shell.js:549-553`) queries `.k-page-title, .k-topic-title, h1:not(.k-ptitle-h)`, excluding `KOS.ui.pageHeader`'s `<h1 class='k-ptitle-h'>`, so `#/reports`, saved period routes (`#/reports/week|month|term|year`), and `#/study|#/focus|#/collection` overviews render a blank mobile top-bar title; additionally `js/modules/reports.js:666, 1573` passes kicker `'HOME'` when `document.title` already places Reports under Home.", "evidence": "Verified `js/modules/mobile-shell.js:549-553` and `js/modules/reports.js:666, 1573`; reproduced empty `.k-mtop-title` on `#/reports` at 390 px in Node."}
 
-### HR-35 [P3] The 'on 7 of 7 days' sentence HR-26 removed from the week's words is still in the story, the month narrative and the Steady Climber persona, beside charts with zero-Focus days
+### HR-35 [P3] The 'on 7 of 7 days' sentence HR-26 removed from the week's words is still in the story, the month narrative and the Steady Climber persona, beside charts with zero-Focus days — FIXED in kos-qol-14
 
 - **What:** Dense account. Week 23–29 Nov: Focus on 5 days (Tue and Sat zero; the Activity chart marks them with a dot), studied on 7 of 7 by the card/quiz definition. The week's narrative now keeps one measure a sentence (HR-26), but the story's 'Study time' slide still says 'You studied for 2h 37m · across 6 sessions, on 7 of 7 days' (the November sentence verbatim). November's month report: narrative 'You studied on 30 of 30 days for 6h: Mathematics 2h 15m, IT · Data Analytics 2h, and Computer Science 1h 46m.' and the persona 'Steady Climber — You studied on 30 of 30 days, never more than 49m in one day', with stats '30 study days · 12m daily average', while the month's day chart has Focus on 13 of 30 days (17 zero days). The days are any study entry; the hours and 'never more than 49m' are Focus only, so the sentence joins two measures again. Same on 2–8 Nov ('across 4 sessions, on 7 of 7 days', Focus on 4 days).
 - **Root cause:** js/modules/reportstory.js:104 (unit joins s.sessions with s.days/s.of); js/core/reportwords.js:101 (longTemplate: 'You studied on N of M days for <Focus hours>'); js/core/report.js:988 (climber fact pairs s.days with the Focus maxDay). HR-26's fix touched only reportwords.js:148-154 (the week template).
@@ -1938,6 +1960,7 @@ Home and Reports on kos-qol-6: no P0, no P1. Every figure checked against its so
 - **Devices:** ["mac", "ipadl", "ipad", "iphone", "split", "slide"]
 - **Accounts:** ["dense"]
 - **Carbon:** {"verdict": "CONFIRMED", "note": "Confirmed P3: `js/modules/reportstory.js:104`, `js/core/reportwords.js:101`, and `js/core/report.js:988` join `s.daysStudied` (active days across ALL study sessions) with `s.focusMins` (Focus timer minutes only) in one sentence, producing contradictory copy such as `'7 of 7 days, for 0m in all'` or `'0m across 1 active day'` when the user studied cards/quizzes without running Focus.", "evidence": "Verified `js/modules/reportstory.js:104`, `js/core/reportwords.js:101`, and `js/core/report.js:988`, and reproduced `'0m across 2 active days'` in Node with 2 flashcard sessions and 0 Focus sessions."}
+- **Fixed:** {"status": "fixed", "on": "e4bd8c74", "release": "kos-qol-14", "how": "fix/2026-12-final 38ddb969: study days and Focus time a sentence each, averages per Focus day; smoke217"}
 
 ### HR-36 [P3] Week words say 'Most Focus came around 01:00' when that hour held 24% of the week's Focus (every block in a different hour)
 
@@ -2019,7 +2042,7 @@ No P0, no P1 of the shell's own: 1 P2, 2 P3. The Carbon pre-hunt items in this a
 - **Phase 1 change:** shell#4 (0328f21c)
 - **Carbon:** {"verdict": "CONFIRMED", "note": "Confirmed P3: `KOS.desk.openShortcuts` (`js/modules/desk.js:39-57`) renders a static 4-group table that omits global `⌘Z` / `Ctrl+Z` (`Undo`, `js/main.js:518-524`) and `⌘[` / `⌘]` (`Back` / `Forward`, `js/main.js:528-529`).", "evidence": "Verified `js/modules/desk.js:39-57` against `js/main.js:518-535`."}
 
-### SH-47 [P3] Phone title bar on Reports is stuck empty: 'HOME' alone over the page's own 'HOME / Reports' header (iPhone, Split View, Slide Over) — REJECTED by Carbon
+### SH-47 [P3] Phone title bar on Reports is stuck empty: 'HOME' alone over the page's own 'HOME / Reports' header (iPhone, Split View, Slide Over) — REJECTED by Carbon — FIXED in kos-qol-14
 
 - **What:** At 402, 590 and 375 px, #/reports, #/reports/week and #/reports/month show the phone title bar with only the kicker 'HOME', an empty <h1 class='k-ptitle-h'>, no ▾ — then the page header repeats 'HOME' and 'Reports' below it (reports-iphone-dense.png). A sweep of all 95 routes at 402 px (titles.mjs) finds it on the three Reports routes only. Watching #main while opening Reports: the bar is built before Reports draws its h1 (the page draws after its store read), so the first title is ''; when the h1 arrives, syncTitleBar's `main.querySelector('h1')` finds the BAR'S OWN empty h1 first (it is main.firstChild), the key is unchanged and it returns early, so the title never fills. shell#5 put Reports in Home's section, which is why the bar now says 'HOME' over an empty row.
 - **Root cause:** js/modules/mobile-shell.js:550-555 — the fallback title reads main.querySelector('h1'), which matches the title bar's own .k-ptitle-h; with no subnav destination for Home the key [view, section, '' , 0] never changes after the page's h1 arrives
@@ -2029,8 +2052,9 @@ No P0, no P1 of the shell's own: 1 P2, 2 P3. The Carbon pre-hunt items in this a
 - **Accounts:** ["dense"]
 - **Phase 1 change:** shell#5 (05f7de85) made the empty bar read 'HOME'
 - **Carbon:** {"verdict": "REJECTED", "note": "Rejected as duplicate of HR-34: same root cause in `js/modules/mobile-shell.js:550` (`h1:not(.k-ptitle-h)` skipping `pageHeader` titles on `#/reports` and section overviews). HR-34 covers all affected routes plus the duplicate `'HOME'` kicker.", "evidence": "Verified `js/modules/mobile-shell.js:549-553` matches HR-34."}
+- **Fixed:** {"status": "fixed", "on": "e4bd8c74", "release": "kos-qol-14", "how": "fix/2026-12-final 155eb533: the phone title bar reads the page's h1, never its own empty one; smoke46"}
 
-### SH-90 [P3] In Critical mode a habit or routine tick toasts '+2 HP' while the Governor restores 1 (and the gold reads '1 gold' with no +): the toast quotes the face-value award, not what was paid — REJECTED by Carbon
+### SH-90 [P3] In Critical mode a habit or routine tick toasts '+2 HP' while the Governor restores 1 (and the gold reads '1 gold' with no +): the toast quotes the face-value award, not what was paid — REJECTED by Carbon — FIXED in kos-qol-14
 
 - **What:** Copy account (the user's real data, HP 0, Critical since the copy went idle), #/home at mac, reproduced twice: tick the first habit on Home's Routines card. The toast reads '<habit> kept · +5 XP · 1 gold · +2 HP'; the Governor's HP goes 0 → 1 and the ledger entry the tick logs records award {xp 5, gold 1, hp 1}. Undo takes back exactly 1 (HP back to 0), so the books are right and only the words are wrong. Whenever HP is Critical (below 30) every routine/habit tick over-states its HP by up to double — and Critical is exactly when the Recovery checklist sends the user to tick things. The same toast drops the '+' on gold ('1 gold' beside '+5 XP' and '+2 HP'). A reminder tick on the same card toasts '+5 XP · +1 gold' and is silent about the +1 HP it restored.
 - **Root cause:** js/modules/rtkit.js:66 rewardText(a) formats the award js/core/routines.js:648/:659 return — KOS.governor.routineAward(m), the face value (governor.js:141: hp 2 for a one-step habit) — while governor.js:76-79 restoreHp halves HP in Critical and governor.js:409-411 records the HP actually restored in the entry's award.hp. rtkit.js:66 also writes ' · ' + a.gold + ' gold' without the '+'.
@@ -2039,6 +2063,7 @@ No P0, no P1 of the shell's own: 1 P2, 2 P3. The Carbon pre-hunt items in this a
 - **Devices:** ["mac", "ipadl", "ipad", "iphone", "split", "slide"]
 - **Accounts:** ["copy"]
 - **Carbon:** {"verdict": "REJECTED", "note": "Duplicate of HR-33 [P2]: identical root cause in js/core/routines.js:648,659 and js/modules/rtkit.js:66-76. Fold '+' prefix and Critical-mode HP check into HR-33."}
+- **Fixed:** {"status": "fixed", "on": "e4bd8c74", "release": "kos-qol-14", "how": "fix/2026-12-final 35169a1b: verified, fixed by HR-33 (a habit ticked at Critical toasts the HP restored); smoke218 L"}
 
 ## AA · Assistant, notifications, Archive (data, backups, storage, connections) (complete)
 
@@ -2080,7 +2105,7 @@ No P0, no P1 of the shell's own: 1 P2, 2 P3. The Carbon pre-hunt items in this a
 - **Carbon:** {"verdict": "CONFIRMED", "note": "Confirmed P2: `measureIdb` in `js/core/stores.js:139-143` defines `replacer` to accumulate `Blob`/`ArrayBuffer` byte sizes into `blobBytes`, then executes `acc.b += JSON.stringify(c.value, replacer).length;` — discarding `blobBytes` and counting `\"\\\"[blob 250000]\\\"\"` as 15 characters instead of 250,000 bytes! `#/storage` therefore under-reports `files` / `media` attachments by ~1,000x–10,000x (`1016 B` for 3 PDFs on dense).", "evidence": "Reproduced in Node: stored a 250,000-byte `File` via `KOS.attach.add` and ran `KOS.stores.measure` -> `files` store reported `bytes: 342` instead of `~250,327`; verified `/Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/assistant-archive/storage-mac-dense.png`."}
 - **Fixed:** {"status": "fixed", "on": "8fd7138b", "release": "kos-qol-12", "how": "488dcd05: C2 (smoke215)"}
 
-### AA-32 [P3] In the Empty and Sample accounts, Account & Cloud Sync gives developer set-up instructions ('Copy js/env.example.js to js/env.local.js…') and Backup & Restore says cloud sync is 'not set up'
+### AA-32 [P3] In the Empty and Sample accounts, Account & Cloud Sync gives developer set-up instructions ('Copy js/env.example.js to js/env.local.js…') and Backup & Restore says cloud sync is 'not set up' — FIXED in kos-qol-14
 
 - **What:** Switch to the Empty (or Sample) account, open Archive › Backup & Restore. The cloud card's chip says 'Not set up' and its body tells the user to copy js/env.example.js to js/env.local.js and fill in the Supabase project URL and key; the Keep it safe facts say 'Cloud sync: not set up'. Cloud sync IS set up on this device: the review namespaces switch it off on purpose (cloud.js env() returns null in a data mode). On 'mine' the same card shows the sign-in form. Reproduced on Empty (mac, iphone) and Sample (ipad).
 - **Root cause:** js/core/cloud.js:34 makes configured() false in a review namespace; js/modules/cloudui.js:189-193 and js/modules/dataview.js:37 read configured() as 'not set up' and print the developer note
@@ -2089,8 +2114,9 @@ No P0, no P1 of the shell's own: 1 P2, 2 P3. The Carbon pre-hunt items in this a
 - **Devices:** ["mac", "iphone", "ipad"]
 - **Accounts:** ["empty", "sample"]
 - **Carbon:** {"verdict": "CONFIRMED", "note": "Confirmed P3: when `supabaseUrl` / `supabaseAnonKey` are unconfigured (`js/core/cloud.js:34`), `#/data` (`js/modules/cloudui.js:189-193`) displays developer-facing setup prose (`'Set cloudSync.supabaseUrl and cloudSync.supabaseAnonKey (or ship kos-cloud-config.js)…'`) to end users in Empty/Sample mode.", "evidence": "Verified `js/core/cloud.js:34` and `js/modules/cloudui.js:189-193`."}
+- **Fixed:** {"status": "fixed", "on": "e4bd8c74", "release": "kos-qol-14", "how": "fix/2026-12-final 8c9ce6dc: Empty/Sample accounts say cloud sync is off there; smoke219"}
 
-### AA-33 [P3] 'Stored on this device' on Backup & Restore is the whole browser origin, so the Empty account says 77.4 MB and every account shows the checkpoints' size as its own
+### AA-33 [P3] 'Stored on this device' on Backup & Restore is the whole browser origin, so the Empty account says 77.4 MB and every account shows the checkpoints' size as its own — FIXED in kos-qol-14
 
 - **What:** Empty account (nothing in it): Keep it safe › Stored on this device 77.4 MB; Sample 77.8 MB; dense 77.4 MB. The figure is navigator.storage.estimate().usage: every namespace, the five checkpoints (8.4 MB each here), caches and the service worker. Archive › Storage, by contrast, measures each database of this namespace (KOS.stores.size). A user in Empty reads 77 MB 'stored' and nothing to account for it.
 - **Root cause:** js/modules/dataview.js:48-51 (sizeFact from navigator.storage.estimate, origin-wide)
@@ -2099,8 +2125,9 @@ No P0, no P1 of the shell's own: 1 P2, 2 P3. The Carbon pre-hunt items in this a
 - **Devices:** ["mac", "ipad", "iphone"]
 - **Accounts:** ["empty", "sample", "dense"]
 - **Carbon:** {"verdict": "CONFIRMED", "note": "Confirmed P3: `#/data` (`js/modules/dataview.js:48-51`) labels `navigator.storage.estimate().usage` as `'Used across your stores'` right above the per-store table (`#/storage`), even though `estimate().usage` is origin-wide (including Service Worker CacheStorage ~15–40 MB) while the per-store table sums only localStorage + IndexedDB (`~10 MB` on dense), making the two numbers appear inconsistent.", "evidence": "Verified `js/modules/dataview.js:48-51` and `js/modules/storage.js:70-115`, and inspected `/Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/assistant-archive/storage-mac-dense.png`."}
+- **Fixed:** {"status": "fixed", "on": "e4bd8c74", "release": "kos-qol-14", "how": "fix/2026-12-final 8c9ce6dc: the size fact is this account's state and databases; smoke219"}
 
-### AA-34 [P3] Notification bodies freeze 'today' and 'N days away' at the moment they fire, so the feed and the bell say 'Its suggested start-by date is today' and 'Exam · today at 14:00' under Yesterday
+### AA-34 [P3] Notification bodies freeze 'today' and 'N days away' at the moment they fire, so the feed and the bell say 'Its suggested start-by date is today' and 'Exam · today at 14:00' under Yesterday — FIXED in kos-qol-14
 
 - **What:** Dense account, notices raised on 2 Dec, read on 3 Dec: the bell's five newest include 'Start today: Revision block 24 — Its suggested start-by date is today… · 20h ago'; #/notifications lists under YESTERDAY 'Revision block 28 — Exam · today at 14:00' and 'Revision block 6 — Event · 1 day away' (that event is today now). Seen on mac and iphone, two days' feeds. The ledger rightly keeps the item (invariant 95), but its words are relative to a day that has passed.
 - **Root cause:** js/modules/calendar.js:781-786 (alertNotice body 'Exam · today at HH:MM' / 'N days away' stored in the item); js/core/exams.js:1161 ('Start today: …', 'Its suggested start-by date is today.')
@@ -2109,6 +2136,7 @@ No P0, no P1 of the shell's own: 1 P2, 2 P3. The Carbon pre-hunt items in this a
 - **Devices:** ["mac", "iphone"]
 - **Accounts:** ["dense"]
 - **Carbon:** {"verdict": "CONFIRMED", "note": "Confirmed P3: `KOS.calendar.aiContext` (`js/core/calendar.js:781-786`) and `KOS.exams.aiContext` (`js/core/exams.js:1160-1161`) compute relative `'today'` / `'in N days'` strings once when a conversation's system context is assembled or cached in history, without pairing every relative phrase with its explicit ISO date or refreshing per turn.", "evidence": "Verified `js/core/calendar.js:781-786` and `js/core/exams.js:1160-1161`."}
+- **Fixed:** {"status": "fixed", "on": "e4bd8c74", "release": "kos-qol-14", "how": "fix/2026-12-final 6fb798aa: a kept notice names its day, never today/tomorrow; smoke219"}
 
 ### AA-35 [P3] Asking for device alerts runs its answer twice: 'Notifications were not allowed.' (Notifications) and 'The browser didn't allow alerts.' (Assistant › Scheduled) each show two toasts, and Scheduled offers the button while the browser blocks alerts
 
@@ -2140,7 +2168,7 @@ No P0, no P1 of the shell's own: 1 P2, 2 P3. The Carbon pre-hunt items in this a
 - **Accounts:** ["dense"]
 - **Carbon:** {"verdict": "CONFIRMED", "note": "Confirmed P3: `#/assistant/permissions` (`js/modules/assistantpage.js:800`) renders `t.desc` — the raw LLM tool-schema prompt from `js/core/aitools.js` (e.g. `'Call this BEFORE creating flashcards so you do not duplicate cards…'`, `'Pick id from studyTargets in context.'`) — directly as user-facing UI copy.", "evidence": "Verified `js/modules/assistantpage.js:800`, `js/core/aitools.js`, and `/Users/fj/Developer/KurenaiOS-519/audit-evidence/2026-12/shots/assistant-archive/asst-permissions-mac-dense.png`."}
 
-### AA-39 [P3] Reset everything and its failure toast say the safety copy is in 'Archive › Storage', but that checkpoint is listed (with Download and Restore) on Backup & Restore
+### AA-39 [P3] Reset everything and its failure toast say the safety copy is in 'Archive › Storage', but that checkpoint is listed (with Download and Restore) on Backup & Restore — FIXED in kos-qol-14
 
 - **What:** Reset everything's dialog: 'A checked copy of this device is saved first and kept (Archive › Storage)'; a reset that stops part-way: 'Your copy is in Archive › Storage.'. The copy is the 'Before Reset everything' checkpoint (KOS.backup.checkpoint('before-reset')). Archive › Storage shows only a size line 'Checkpoints 21.5 MB' with no way to download or restore it; the checkpoints card with Download and Restore is on Backup & Restore, the page the dialog is on. (Account & Cloud Sync's '(Archive › Storage)' is right: it means the pre-link copy of the study record, which Storage does offer.) A user recovering from a bad reset is sent to the wrong page.
 - **Root cause:** js/modules/dataview.js:313 and :350 — the pointer predates RC4's checkpoints card on Backup & Restore
@@ -2149,8 +2177,9 @@ No P0, no P1 of the shell's own: 1 P2, 2 P3. The Carbon pre-hunt items in this a
 - **Devices:** ["mac", "ipad", "iphone"]
 - **Accounts:** ["dense", "empty", "sample"]
 - **Carbon:** {"verdict": "CONFIRMED", "note": "Confirmed P3: the safety-checkpoint description on `#/data` (`js/modules/dataview.js:313, 350`) tells the user checkpoints live under `'Archive › Storage'`, whereas the `'Safety checkpoints'` restore card actually renders on `#/data` (`'Archive › Backup & Restore'`, `dataview.js:249`).", "evidence": "Verified `js/modules/dataview.js:249, 313, 350`."}
+- **Fixed:** {"status": "fixed", "on": "e4bd8c74", "release": "kos-qol-14", "how": "fix/2026-12-final 8c9ce6dc: Reset everything names the checkpoints card; smoke219"}
 
-### AA-90 [P3] Backup & Restore's 'Last backup' is always one export behind after a restore: a backup file carries the PREVIOUS export's stamp, so the restored copy says 'Last backup 39 days ago · downloaded from this device' under 'a backup from 26 Nov'
+### AA-90 [P3] Backup & Restore's 'Last backup' is always one export behind after a restore: a backup file carries the PREVIOUS export's stamp, so the restored copy says 'Last backup 39 days ago · downloaded from this device' under 'a backup from 26 Nov' — FIXED in kos-qol-14
 
 - **What:** Copy account (the user's own full backup, exported on 26 Nov and restored on 2 Dec), #/data at mac and iphone, read twice: the hero says 'Last backup 39 days ago' with the sub-line '<Sun 25 Oct> · downloaded from this device', and right under it 'Last restore · 2 Dec · a backup from 26 Nov 2026'. The backup file's own state holds ui.lastBackupAt = 25 Oct 08:16 while its exportedAt is 26 Nov 20:51: the export stamps lastBackupAt only after the file is written, so every file carries the export before it, and a restore puts that stale stamp back. On the user's devices: any device restored from a file (a new iPad, a recovery, a checkpoint) under-states how recent the newest backup is by one export interval (here 32 days) and claims a backup was downloaded 'from this device' that never was; it nudges toward an export that is not needed and hides that one is.
 - **Root cause:** js/modules/dataview.js:65 sets store.state.ui.lastBackupAt = Date.now() after store.exportFull has already snapshotted the state, so the file holds the previous value; js/core/store.js:1551 importFull → replaceState(incoming) restores state.ui verbatim (cloudsync.js:169 says so), lastBackupAt with it; dataview.js:131-133 prints it as 'downloaded from this device'.
@@ -2159,6 +2188,7 @@ No P0, no P1 of the shell's own: 1 P2, 2 P3. The Carbon pre-hunt items in this a
 - **Devices:** ["mac", "ipadl", "ipad", "iphone", "split", "slide"]
 - **Accounts:** ["copy"]
 - **Carbon:** {"verdict": "CONFIRMED", "note": "Confirmed P3: `exportJson` (`js/modules/dataview.js:56-68`) calls `KOS.exportAll` first (`:56`) and writes `state.meta.lastBackupAt = new Date().toISOString()` inside the callback (`:65`), so the downloaded backup file carries the *previous* export's `lastBackupAt` timestamp; after importing that backup, `#/data` displays the older export's date as `'Last full backup: … · downloaded from this device'`.", "evidence": "Verified `js/modules/dataview.js:56-68` and reproduced in Node: exported backup #1 at T1 and backup #2 at T2 -> backup #2's `state.meta.lastBackupAt` equalled T1."}
+- **Fixed:** {"status": "fixed", "on": "e4bd8c74", "release": "kos-qol-14", "how": "fix/2026-12-final 8c9ce6dc: a restore keeps this device's own last backup; smoke219"}
 
 ## CL · Collection vaults, Shrine, Wishlist, Sync (complete)
 
@@ -2223,7 +2253,7 @@ No P0, no P1 of my own. All three Carbon leads reproduced in real Chrome and sta
 - **Phase 1 change:** 1D collection#4 (5ed02778)
 - **Carbon:** {"verdict": "CONFIRMED", "note": "Confirmed P3 (Invariant 5a): `js/modules/wishlistpage.js:549` (`drawWill`) and `:583, 612-619` (`afterPurchase` toast + spoken live region) format the purchase price with `M.format(...)` instead of `M.formatShown(...)`, leaking the exact £ amount while `Hide amounts` is enabled, and `5ed02778` dropped any mention that a Money outgoing was created.", "evidence": "Reproduced in Node with `KOS.money.setHidden(true)` and a £24.99 game purchase -> confirm dialog (`dlgLeaksPrice: true`) and `#toast` (`'Purchased Secret Game (£24.99) · added to Collection › Games.Undo'`) both exposed `24.99`."}
 
-### CL-50 [P3] Sync & Import's 'What it changed' after a Manga pull says 'N kept because they have your own data attached' for every shelf-only or unlinked Book, every time
+### CL-50 [P3] Sync & Import's 'What it changed' after a Manga pull says 'N kept because they have your own data attached' for every shelf-only or unlinked Book, every time — FIXED in kos-qol-14
 
 - **What:** The Books mirror counts every Book it may not touch as 'kept': rows with physical volumes AND every row with no AniList identity, even one with no data of yours at all. doneWording turns that into 'N kept because they have your own data attached', and since bk:collection#2 (339c1d69) the sentence is kept as the card's standing 'What it changed' fact. Sample: a stubbed Manga pull that changes nothing reports '0 added, 0 updated, 7 already up to date, 2 kept because they have your own data attached' (the two hand-added shelf books) after every cycle (autosync runOnce and Sync now, twice). Dense: '… 517 kept because they have your own data attached', of which 295 are manual rows with no volumes, notes or tags. The phrase reads as if the pull found a conflict to protect; these rows were never AniList's (invariant 91).
 - **Root cause:** js/core/mediadb.js:1422 — kept++ for rp.module 'books' when hasPhysical(v) || !identified (not hasLocalData); js/modules/mediasync.js:60 words every kept row as 'kept because they have your own data attached'; :166-176 shows it as the persistent fact.
@@ -2233,6 +2263,7 @@ No P0, no P1 of my own. All three Carbon leads reproduced in real Chrome and sta
 - **Accounts:** ["sample", "dense"]
 - **Phase 1 change:** 1A bk:collection#2 (339c1d69)
 - **Carbon:** {"verdict": "CONFIRMED", "note": "Confirmed P3 (Invariant 91): `js/core/mediadb.js:1422` increments `kept` on every Manga (`books`) mirror pull for all shelf-only or non-AniList rows (`hasPhysical(v) || !identified`), which `js/modules/mediasync.js:60, 166-176` persists in `'What it changed'` as `'N kept because they have your own data attached'` even for unlinked manual rows with zero local annotations.", "evidence": "Verified `js/core/mediadb.js:1419-1424` and `js/modules/mediasync.js:60, 166-176`."}
+- **Fixed:** {"status": "fixed", "on": "e4bd8c74", "release": "kos-qol-14", "how": "fix/2026-12-final 1306d61d: a Manga mirror pull counts as kept only a row it protects; smoke219"}
 
 ### CL-51 [P3] Editing a saved 'Where I watch it' link into anything that is not a full web address and pressing Save deletes the link and toasts 'Saved.'
 
@@ -2331,7 +2362,7 @@ Creatives on kos-qol-7 (dense account built with 134 pieces, drafts, a paid proj
 - **Carbon:** {"verdict": "CONFIRMED", "note": "Confirmed P3 (distinct from `AX-48`): pressing `'Show 60 more'` (`cr.log-more`, `js/modules/creatives.js:677-684`) calls `old.remove()` and appends 60 rows (and either a relabelled button at the bottom or none on the final batch), dropping focus to `MAIN`/`BODY`. Kept separate from `AX-48` because focus must advance to the first newly revealed row's `Open` control rather than jumping past the 60 added rows or failing when the button disappears.", "evidence": "Verified `js/modules/creatives.js:677-684`."}
 - **Fixed:** {"status": "fixed", "on": "8fd7138b", "release": "kos-qol-12", "how": "dd8770a0: N4a on neon/phase3-wave4-n4a (smoke211)"}
 
-### CR-41 [P3] Writing Desk 'Keep this version' drops keyboard focus to the page body (same repaint as CARBON-4-pre-4's Restore) — REJECTED by Carbon
+### CR-41 [P3] Writing Desk 'Keep this version' drops keyboard focus to the page body (same repaint as CARBON-4-pre-4's Restore) — REJECTED by Carbon — FIXED in kos-qol-14
 
 - **What:** #/creatives/write/<id>: focus 'Keep this version' ([data-ui~='cr.version-save']) and press it with a changed draft. The Versions card repaints (box.innerHTML = '') and the focused button is destroyed: document.activeElement is BODY (mac and ipad, twice). A keyboard or Switch Control user lands at the top of the document after every kept version. CARBON-4-pre-4 reported the same for 'Restore this version' only; this is the older, more used button. Possible duplicate of CARBON-4-pre-4 (item 3) — same root cause, different control.
 - **Root cause:** js/modules/crwrite.js:204-208 — paint() empties the card and rebuilds every button, and the Keep handler calls paint() without restoring focus.
@@ -2340,6 +2371,7 @@ Creatives on kos-qol-7 (dense account built with 134 pieces, drafts, a paid proj
 - **Devices:** ["mac", "ipadl", "ipad", "iphone", "split", "slide"]
 - **Accounts:** ["dense"]
 - **Carbon:** {"verdict": "REJECTED", "note": "Rejected as duplicate of `CARBON-4-pre-4` (item 3) and `AX-48`: pressing `'Keep this version'` (`[data-ui='cr.version-save']`, `js/modules/crwrite.js:206-209`) calls the exact same `paint()` (`:204`, `box.innerHTML = ''`) as `'Restore this version'`, and the rebuilt button keeps the identical hook and label. Fold focus restoration for `cr.version-save` into `CARBON-4-pre-4`'s `versionsCard` fix.", "evidence": "Verified `js/modules/crwrite.js:203-227`."}
+- **Fixed:** {"status": "fixed", "on": "e4bd8c74", "release": "kos-qol-14", "how": "fix/2026-12-final d55ab26f: duplicate of AX-48, Keep this version keeps focus; smoke216 B"}
 
 ## AG · Badge Wall and the Governor's Seat (complete)
 
@@ -2459,7 +2491,7 @@ achievements-governor on kos-qol-7: 11 new findings (P1 3, P2 3, P3 5). Two wron
 - **Carbon:** {"verdict": "CONFIRMED", "note": "Confirmed P3: `.k-ach-plaque-t` (`css/views/achievements.css:194, 197`) spans `inset: 0` with symmetric `padding-inline: var(--ach-plaque-pad)` and `white-space: nowrap` on `.k-ach-plaque-lock`, while `.k-ach-plaque-glyph` (`:190`, `44 px`) sits absolutely at `inset-inline-start: var(--sp-18)`, overlapping centered lock text on narrow 2-column plaques at `ipadl` (1180 px).", "evidence": "Verified `css/views/achievements.css:190-198`."}
 - **Fixed:** {"status": "fixed", "on": "8fd7138b", "release": "kos-qol-12", "how": "72990000: N3a on neon/phase3-wave3-n3a (smoke210)"}
 
-### AG-34 [P2] Titles: Equip and 'Take it off' rebuild the detail panel and drop keyboard focus to <body> — REJECTED by Carbon
+### AG-34 [P2] Titles: Equip and 'Take it off' rebuild the detail panel and drop keyboard focus to <body> — REJECTED by Carbon — FIXED in kos-qol-14
 
 - **What:** On #/achievements/titles, select an unlocked title (Bookworm, dense), focus its Equip button and press it: the title is set and announced, but paint() rebuilds the grid and the detail panel without the fromTap path, so the pressed button is gone and document.activeElement is <body> (mac and iphone, twice each; the same for 'Take it off'). A keyboard or switch user is thrown to the top of the page after every equip. Phase 1's achievements-governor#4 (d4a9b204) added focus handling for a plaque tap only. Same class as AG-22 (Edit seat, open Phase 3), but on the Wall.
 - **Root cause:** js/modules/achievementspage.js:466-467 - the Equip onclick calls A().setTitle(...) then paint() with no argument; paint (:420-443) empties the grid and detail() (:444-446) empties the side panel, and only paint(true) restores focus.
@@ -2469,6 +2501,7 @@ achievements-governor on kos-qol-7: 11 new findings (P1 3, P2 3, P3 5). Two wron
 - **Accounts:** ["dense", "sample"]
 - **Phase 1 change:** achievements-governor#4 (d4a9b204) - focus handled for the tap path only
 - **Carbon:** {"verdict": "REJECTED", "note": "Rejected as duplicate of `AX-49` (upgraded to P2): `AG-34`'s entire scope (`Equip` / `'Take it off'` calling `paint()` with no focus restoration at `js/modules/achievementspage.js:466-467`, dropping `activeElement` to `BODY`) is identically covered by `AX-49` item (2) in the same `drawTitles` function.", "evidence": "Verified `js/modules/achievementspage.js:465-468` matches `AX-49` item (2)."}
+- **Fixed:** {"status": "fixed", "on": "e4bd8c74", "release": "kos-qol-14", "how": "fix/2026-12-final d55ab26f: duplicate of AX-48, Titles' Equip keeps focus; smoke216 B"}
 
 ## SC · Gold Shop, cosmetics, themes (complete)
 
@@ -2591,7 +2624,7 @@ shop-cosmetics on kos-qol-7 (98fb4205): 10 new findings — P0 0, P1 0, P2 3, P3
 - **Carbon:** {"verdict": "CONFIRMED", "note": "Confirmed P3: `shopSheet` (`js/modules/governor-ui.js:1272, 1278`) prints `'Shows: On the Assistant panel and the Stage'` (`WHERE.outfit`) and six lines later prints `'Shows on the Assistant panel.'` below the expression faces.", "evidence": "Verified `js/modules/governor-ui.js:1272, 1278` and `shots/shop-cosmetics/shop-sheet-gala-bar-mac-dense.png`."}
 - **Fixed:** {"status": "fixed", "on": "8fd7138b", "release": "kos-qol-12", "how": "dd8770a0: N4a on neon/phase3-wave4-n4a (smoke211)"}
 
-### SC-90 [P3] The November theme refund skips the four recolour themes retired in July: Kin, Shinku, Aoi and Sumi stay owned, unrefunded and unusable
+### SC-90 [P3] The November theme refund skips the four recolour themes retired in July: Kin, Shinku, Aoi and Sumi stay owned, unrefunded and unusable — FIXED in kos-qol-14
 
 - **What:** The user's decision of 16 Nov (repair-themes.js header): get rid of every theme and refund the coins for the purchased ones, once. On the copy `governor.owned` holds 28 theme ids that are no longer in the catalogue; `governor.refunds` and the 15 Nov correction (`metrics.refund`, 24 themes, 4,720 gold) cover 24 of them. The other four — theme-kin, theme-shinku, theme-aoi, theme-sumi, sold at 120-140 gold each in the shop of Build 3j and retired by Build 4.0 step 1 (10 Jul, e240dee0) with no refund then — are owned, not refunded and not wearable. `KOS.repairThemes.due()` returns 0 (twice, 5 Dec), so the repair will never pick them up: 480-560 gold the user paid is neither usable nor returned. The ledger begins 27 Sep, so the purchases themselves cannot be shown from it; ownership is the only record. Whether the July cull counts as 'purchased ones' is the user's call; the data says they were bought.
 - **Root cause:** js/core/repair-themes.js:29-38 — RETIRED lists only the 27 themes of the kos-integrity-9 catalogue, and due() (:42-45) refunds only ids in RETIRED; the four older ids were dropped from the catalogue at e240dee0 (js/core/governor.js:495 notes they fall back to the default) without any refund record.
@@ -2600,6 +2633,7 @@ shop-cosmetics on kos-qol-7 (98fb4205): 10 new findings — P0 0, P1 0, P2 3, P3
 - **Devices:** ["mac", "ipadl", "ipad", "iphone", "split", "slide"]
 - **Accounts:** ["copy"]
 - **Carbon:** {"verdict": "CONFIRMED", "note": "Confirmed P3 (product policy call for the user): `RETIRED` in `js/core/repair-themes.js:29-45` lists the 27 November-retired themes and omits the 4 July-retired Build 3j themes (`theme-kin`, `theme-shinku`, `theme-aoi`, `theme-sumi`, 140 gold each at `e240dee0`), which remain in `governor.owned` on the real account with `KOS.repairThemes.due().length === 0`.", "evidence": "Reproduced in Node: added `theme-kin`, `theme-shinku`, `theme-aoi`, `theme-sumi` to `governor.owned` -> `KOS.repairThemes.due().length === 0`."}
+- **Fixed:** {"status": "fixed", "on": "e4bd8c74", "release": "kos-qol-14", "how": "fix/2026-12-final ece8bcca: the July themes' refund as a consent repair (preview, checkpoint, one correction, never twice); smoke216"}
 
 ## AX · Cross-cutting accessibility and HCI (complete)
 
@@ -2630,7 +2664,7 @@ a11y-hci on kos-qol-7: 5 new findings (0 P0, 0 P1, 3 P2, 2 P3). The app's names,
 - **Carbon:** {"verdict": "CONFIRMED", "note": "Confirmed P2 (WCAG 2.1.1 / 2.2.1): the toast Undo `<button>` (`js/core/ui.js:105`) renders with `tabindex='-1'` inside `#toast[aria-hidden='true']` (`index.html:144`), leaving touch-only VoiceOver users on iPhone/iPad with zero way to activate Undo while `ui.js:122-124` (`isMac()` matching `iPhone|iPad`) announces `'Command Z to undo.'` for a fixed 8 s window.", "evidence": "Reproduced in Node: `KOS.ui.toast('Moved row', false, { label: 'Undo', run })` rendered `toastAriaHidden: 'true'`, `btnTabIndex: '-1'`, and announced `'Moved row · Control Z to undo.'`."}
 - **Fixed:** {"status": "fixed", "on": "8fd7138b", "release": "kos-qol-12", "how": "059b39f8: N2 on neon/phase3-wave2-n2 (smoke209)"}
 
-### AX-48 [P2] In-place redraws throw keyboard focus to <body> across the app: Calendar's ‹ › / Today / Week·Month, every Reminders list, Card stats' scope tabs, Home's Up next tabs, vault status rails, Shrine filters, Goals' domains, Collection's tabs, Assignments' pin/status, Pacing's Move, Notifications' and Reports' tabs, Wishlist's tabs
+### AX-48 [P2] In-place redraws throw keyboard focus to <body> across the app: Calendar's ‹ › / Today / Week·Month, every Reminders list, Card stats' scope tabs, Home's Up next tabs, vault status rails, Shrine filters, Goals' domains, Collection's tabs, Assignments' pin/status, Pacing's Move, Notifications' and Reports' tabs, Wishlist's tabs — FIXED in kos-qol-14
 
 - **What:** With a keyboard (mac, and iPad with a keyboard: hover:none emulated), pressing Enter on any of these controls redraws part of the page and leaves document.activeElement = <body>; the next Tab starts again at 'Skip to content', so stepping through months, lists or scopes means tabbing back through the header, rail and page every time, and a screen reader hears nothing (Calendar's new month title is not announced). Measured by a scripted sweep (real CDP key events, dense account) and reproduced twice (drops2.mjs on mac and ipad): Calendar Next month / Previous month / Today / Week / Month (mac + iphone + ipad), Reminders sidebar (16 of 18 controls pressed: every smart list, list and tag), Card stats scope tabs (9/9), Home 'Up next' Focus/Review tabs, Assignments 'Pin to countdowns'/'Unpin' and the status buttons (7/9), Focus quick 'until' chips, Anime/Books/VN/Games status rail rows and the Lists fold (15/18), Shrine media filters (5/5), Goals domain filter, Collection Overview/Analytics, Pacing 'Move', and (second sweep) Notifications' filter tabs (7/8), Reports' Template/Kurenai switch and 'Try again', Wishlist's Waiting/Purchased tabs, Files' subject chips, Storage's 'Ask to keep this data'. Code, Japanese, Mind, Creatives, the Wall, Governor, Assistant, Help and the Tracker keep focus. Pages that navigate (Money's, Goals' and Review's tabs) are fine: KOS.show focuses the view. The dialog layer itself is clean (24 dialogs: trap holds, Escape closes, focus returns). Related narrower reports from this batch: CL-46 (vault Clear filters), CR-41, CR-46, CO-45 — the same missing helper; this finding is the app-wide one.
 - **Root cause:** Local redraw functions replace the focused node and never restore it: js/modules/calpage.js:657-662 (setFocus/setMode → render() empties head and body); js/modules/reminderspage.js:52-62 + :563 (sideItem onclick → draw()); js/modules/cardstats.js:166 (KOS.show(…, {_nav:true}) without _route: router.js:299 skips focusView and the strip is rebuilt); js/modules/home.js:713-716 (paintUpNext rebuilds the strip); js/modules/goals.js:429 (redraw()); js/modules/assignments.js:229; js/modules/shrine.js:930; js/modules/pacing.js:1653. KOS.ui.tabs (js/core/ui.js:584-626) has no focus hand-back. The capture()/restore() pair in js/core/redraw.js:302-350 already does this for KOS.rerender (AP-10) but is private.
@@ -2639,6 +2673,7 @@ a11y-hci on kos-qol-7: 5 new findings (0 P0, 0 P1, 3 P2, 2 P3). The app's names,
 - **Devices:** ["mac", "ipadl", "ipad", "iphone", "split", "slide"]
 - **Accounts:** ["dense", "sample"]
 - **Carbon:** {"verdict": "CONFIRMED", "note": "Confirmed P2: partial in-page redraws across ~15 views (`calpage.js:657-662`, `reminderspage.js:52-62, 563`, `cardstats.js:166`, `home.js:713-716`, `goals.js:429`, `assignments.js:229`, `shrine.js:930`, `pacing.js:1653`, vault status rails, Notifications, Reports, Wishlist, Files, Storage, and `KOS.ui.tabs` in `js/core/ui.js:584-626`) replace the focused control without running `redraw.js:302-350`'s `capture()`/`restore()`, dropping `document.activeElement` to `BODY`. Owns same-control redraws (absorbing `CR-41`), while `CL-46`, `CR-46`, and `CO-45` remain separate instances for controls removed on click.", "evidence": "Verified `js/core/ui.js:584-626`, `js/core/redraw.js:302-350`, `calpage.js:657-662`, `reminderspage.js:52-62`, and `cardstats.js:166`."}
+- **Fixed:** {"status": "fixed", "on": "e4bd8c74", "release": "kos-qol-14", "how": "fix/2026-12-final d55ab26f: an in-place redraw gives focus back to its control (KOS.view.keepFocus); smoke216 A"}
 
 ### AX-49 [P2] Wall › Titles: the All/Unlocked/Locked strip never changes its selection, Equip/Take it off drops focus to <body>, and the detail panel is a second live region read twice (audited P3, Carbon RECLASSIFY) — FIXED in kos-qol-12
 
