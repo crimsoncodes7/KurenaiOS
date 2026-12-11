@@ -659,6 +659,9 @@ button.k-cx-dia[data-state~="passed"] { background: var(--code); }
 .k-cx-kata-row[data-state~="passed"] .k-cx-kata-mark { color: var(--green); }
 .k-cx-kata-rt { display: flex; flex-direction: column; min-inline-size: 0; }
 .k-cx-kata-unit[data-state~="locked"] .k-cx-kata-uh { color: var(--muted); }
+.k-cx-kata-shut { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: var(--sp-12) var(--sp-24); padding-block-start: var(--sp-12); border-block-start: var(--hairline) solid var(--line); }
+.k-cx-kata-shut .k-cx-kata-unit { padding-block-end: 0; }
+.k-cx-kata-shut .k-cx-note { margin: 0; }
 .k-cx-kata-start, .k-cx-kata-end, .k-cx-kata-hist { display: flex; flex-direction: column; gap: var(--sp-10); padding: var(--sp-18) var(--sp-20); }
 .k-cx-kata-t { margin: 0; font-size: var(--fs-22); }
 .k-cx-kata-go { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-12); margin-block-start: var(--sp-6); }

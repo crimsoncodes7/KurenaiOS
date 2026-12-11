@@ -1652,7 +1652,7 @@
       var card = el("section", { class: "k-card k-cx-kata-bank", "data-ui": "code.kata-bank", "aria-label": "The katas bank" }, [
         el("div", { class: "k-card-head" }, [el("span", { class: "k-card-title", text: "The bank" }), el("span", { class: "k-card-meta", text: passed + " of " + rows.length + " passed" })])
       ]);
-      var grid = el("div", { class: "k-cx-kata-units" });
+      var grid = el("div", { class: "k-cx-kata-units" }), shutRow = el("div", { class: "k-cx-kata-shut" });
       KATA_UNITS.forEach(function (u) {
         var mine = rows.filter(function (r) { return r.t.unit === u; });
         if (!mine.length) return;
@@ -1670,9 +1670,11 @@
         });
         if (shut) col.appendChild(el("p", { class: "k-cx-note", "data-ui": "code.kata-locked", "data-count": String(shut),
           text: "🔒 " + plural(shut, "kata") + (open.length ? " more" : "") + " · open" + (shut === 1 ? "s" : "") + " as you cover " + kataUnitName(u) }));
-        grid.appendChild(col);
+        (open.length ? grid : shutRow).appendChild(col);
       });
-      card.appendChild(grid);
+      /* the units not yet open sit in one strip under the open ones */
+      if (grid.childNodes.length) card.appendChild(grid);
+      if (shutRow.childNodes.length) card.appendChild(shutRow);
       return card;
     }
     function intro() {
