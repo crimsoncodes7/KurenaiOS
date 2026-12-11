@@ -427,7 +427,7 @@
         onclick: function () { KOS.show("code", { page: "weekend", id: v.id }); } }, [
         el("span", { class: "k-cx-branch-h" }, [el("span", { class: "k-mono", text: v.unit }), el("b", { text: v.title }),
           el("small", { "data-ui": "code.weekend-state", text: v.done ? "✓ Done" : !v.open ? wkOpensAfter(v) : v.passed ? "Under way" : "Ready" })]),
-        el("span", { class: "k-cx-wkcard-p", text: String(w.brief && w.brief[0] || "").split(/(?<=\.)\s/)[0] }),
+        el("span", { class: "k-cx-wkcard-p", text: String(w.brief && w.brief[0] || "").split(/(?<=\.)\s/)[0].replace(/`/g, "") }),
         el("span", { class: "k-bar k-bar--6", role: "img", "aria-label": v.passed + " of " + v.total + " steps passed", style: "--p: " + Math.round(100 * v.passed / Math.max(1, v.total)) + "%" }, [el("i")]),
         el("span", { class: "k-cx-branch-f" }, [el("span", { text: v.passed + " of " + v.total + " steps" }), el("span", { text: w.hours || "1–2 hours" }),
           el("span", { class: "k-muted", text: KOS.codeUI.payText(w.reward || {}) })])
