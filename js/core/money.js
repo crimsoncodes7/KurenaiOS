@@ -1387,14 +1387,8 @@
       cb(err || null, out);
     });
   }
-  /* THE STATEMENT MEETS THE RECURRING RULES (MG-07). A bank row that pays
-     an occurrence IS that occurrence: same direction, the occurrence's
-     exact amount, dated within three days of it. By NAME when the rule's
-     payee, name or a learned alias is among the bank's words; by AMOUNT
-     alone only when that occurrence is the row's one candidate and the row
-     the occurrence's one. Each occurrence takes one row. An occurrence
-     already confirmed makes the row a duplicate: that payment is in the
-     books. A skipped occurrence is never matched. */
+  /* A STATEMENT MEETS THE RULES (MG-07): a row pays one occurrence, by name or by a
+     one-to-one amount; the full rule is invariant 5a (docs/invariants/core.md) */
   var MATCH_DAYS = 3;
   function nameHit(r, x) {
     var keys = [payeeKey(r.payee), payeeKey(r.name)].concat(r.aliases || []).filter(function (k) { return k && k.length >= 3; });
@@ -1432,14 +1426,8 @@
       else if (catFits(c.rule.cat, x.kind)) { x.cat = c.rule.cat; x.catFrom = "rule"; }   // MG-49: what it is stored under
     });
   }
-  /* A STATEMENT MEETS WHAT YOU TYPED (money-goals#2). A bank row with no
-     match yet, of the same direction and exact amount as an entry you
-     typed by hand within three days of it, is that entry: by NAME when the
-     entry's payee is among the bank's words (or the merchant's among the
-     entry's), by amount alone only when each is the other's one
-     candidate. The row is skipped as already here ("Same as …", which the
-     preview can undo) and the typed entry takes the row's identity
-     (`adopt`), so the next import of that statement knows it too. */
+  /* A STATEMENT MEETS WHAT YOU TYPED (money-goals#2): skipped as "Same as …", the typed
+     entry adopting the row's identity; the full rule is invariant 5a */
   function typedHit(t, x) {
     var a = payeeKey(t.payee), b = payeeKey(x.payee);
     var hay = " " + payeeKey(x.bank ? x.bank.text : "") + " " + b + " ";

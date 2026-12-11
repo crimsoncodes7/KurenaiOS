@@ -33,6 +33,21 @@
      H · MI-90  Mind's card deck counts a card a lesson introduced (never
                 rated) as new, not learnt: the deck line reads "4 new",
                 never "4 due · 4 learnt"
+     I · CO-41  a Check timeout card prints the stop's own words with the
+                case ("Stopped after 4 seconds in case 1.", the step budget's
+                message likewise), never a hard-coded "2 seconds"; Code
+                settings' limit is the runner's own
+     J · CO-42  a Run/Check button the page holds (busy) keeps its own label
+                and stays disabled while the runner says ready between cases;
+                the task's Check and Run, and the capstone's Run all tests,
+                hold their buttons
+     K · CO-47  a lesson listing's editor knows its lesson, so the live help
+                checks a unit 7+ listing with nullable on
+     L · SH-90 (verify only; fixed by HR-33)  a habit ticked while HP is
+                Critical returns and toasts the HP the Governor restored (the
+                ledger entry's award), with '+' before gold
+   MG-47 (verify only) is covered by N4b's GO-36 (goals.js, the dialog's
+   line()), not touched here.
      Z · budget  boot JS at or below 5,370,002 B (smoke205), the lazy index
                  current, run_smoke finds this suite
 
@@ -365,6 +380,75 @@ step("H · MI-90: an introduced, never-rated Mind card is new, not learnt", asyn
   /* the two rated are not due today; the rest were never rated: new, none of them learnt */
   assert(!/learnt/.test(deck) && new RegExp("\\b" + (n - 2) + " new\\b").test(deck), "the deck line: " + deck);
   K.show("home"); await settleN(3);
+  eq(app.errors, [], "errors");
+});
+
+/* ---------------- I · CO-41 ---------------- */
+step("I · CO-41: a Check timeout says what stopped it, in which case", async () => {
+  const U = K.codeUI;
+  const card = (msg) => text(U.errorCard({ kind: "timeout", code: "TIMEOUT", msg: msg, line: 0 }, { caseNo: 1 }));
+  const a = card("Stopped after 4 seconds.");
+  assert(/Stopped after 4 seconds in case 1\./.test(a) && !/2 seconds/.test(a), "the runner's limit: " + a);
+  const b = card("Your program ran for more than 3,000,001 steps without finishing.");
+  assert(/3,000,001 steps without finishing in case 1\./.test(b), "the step budget's words: " + b);
+  const runCard = text(U.errorCard({ kind: "timeout", code: "TIMEOUT", msg: "Stopped after 9 seconds.", line: 0 }, {}));
+  assert(/Stopped after 9 seconds\./.test(runCard) && !/in case/.test(runCard), "Run's card, with no case: " + runCard);
+  await K.lazy.need(["page-code"]).catch(() => {});
+  K.show("code", { page: "settings" }); await settleN(5);
+  const lim = K.codeRun.runnerStatus("interp").limitMs / 1000;
+  assert(new RegExp("time limit " + lim + " seconds a run").test(text(q("#main"))), "settings name the runner's " + lim + " s");
+  K.show("home"); await settleN(3);
+  eq(app.errors, [], "errors");
+});
+
+/* ---------------- J · CO-42 ---------------- */
+step("J · CO-42: a held Check keeps 'Checking…' while the runner is ready between cases", async () => {
+  const btn = doc.createElement("button"); btn.textContent = "✓ Check · 4 tests";
+  const host = doc.createElement("div"); host.appendChild(btn); doc.body.appendChild(host);
+  let held = false;
+  const bind = K.codeUI.bindRun(btn, { lesson: "1.1", label: "✓ Check · 4 tests", limit: false, busy: () => held });
+  held = true; btn.textContent = "Checking…"; btn.disabled = true;
+  bind.sync();   /* the runner is ready: case 1 answered, case 2 not yet sent */
+  eq([btn.textContent, btn.disabled], ["Checking…", true], "the check holds its button");
+  held = false; bind.sync();
+  eq([btn.textContent, btn.disabled], ["✓ Check · 4 tests", false], "and lets go when it ends");
+  bind.off(); host.remove();
+  const code = fs.readFileSync(path.join(ROOT, "js/modules/code.js"), "utf8"), cap = fs.readFileSync(path.join(ROOT, "js/modules/codecap.js"), "utf8");
+  assert(/bindRun\(runBtn, \{[^}]*busy: held \}\)/.test(code) && /bindRun\(checkBtn, \{[^}]*busy: held \}\)/.test(code), "the task's Run and Check are held by the check");
+  assert(/checking = true; checkBtn\.disabled = true/.test(code) && /checking = false;\s*runBind\.sync\(\)/.test(code), "for the whole check");
+  assert(/bindRun\(allBtn, \{[^}]*busy: held \}\)/.test(cap), "the capstone's Run all tests too");
+  eq(app.errors, [], "errors");
+});
+
+/* ---------------- K · CO-47 ---------------- */
+step("K · CO-47: a lesson listing's live help knows its lesson (nullable from unit 7)", async () => {
+  await K.lazy.need(["page-code"]).catch(() => {});
+  const H = K.codeHelp;
+  assert(H && H.attach, "the live help");
+  const real = H.attach, seen = [];
+  H.attach = (c) => { seen.push(c.opts.lesson); return real(c); };
+  try {
+    const node = K.codeUI.listing({ id: "co47", src: "string s = null;" }, { lesson: "7.1" });
+    doc.body.appendChild(node); node.remove();
+  } finally { H.attach = real; }
+  eq(seen, ["7.1"], "the listing's editor carries the lesson");
+  eq(K.code.runnerFor("7.1"), "wasm", "a unit 7 lesson runs on .NET, so the live help turns nullable on");
+  eq(app.errors, [], "errors");
+});
+
+/* ---------------- L · SH-90 (verify) ---------------- */
+step("L · SH-90: a Critical-mode habit tick reports the HP actually restored", async () => {
+  K.store.state.governor.hp = 0;   /* Critical: restoreHp halves */
+  K.store.save();
+  const h = K.routines.addHabit("SH-90 probe");
+  const r = K.routines.tick(h.id, h.steps[0].id, true);
+  const e = K.sessions.all()[K.sessions.all().length - 1];
+  assert(r && r.award, "the tick returns its award");
+  eq([r.award.hp, K.store.state.governor.hp], [e.award.hp, e.award.hp], "the award said is the award paid");
+  assert(e.award.hp < K.governor.routineAward(e.metrics).hp, "Critical halved it");
+  await K.lazy.need(["page-routines"]).catch(() => {});
+  const txt = K.rtUI.rewardText(r.award);
+  assert(new RegExp("\\+" + e.award.hp + " HP").test(txt) && (!r.award.gold || /\+\d+ gold/.test(txt)), "the words: " + txt);
   eq(app.errors, [], "errors");
 });
 

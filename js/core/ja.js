@@ -16,17 +16,9 @@
    date and the facets), skill figures, the timeline (a range, never a promise), every desk figure.
    A render writes nothing.
 
-   WHAT PAYS (award(), the one definition the Governor calls, type "ja"):
-     a review session          +1 XP for each facet passed (its answer correct or accepted — a
-                               hint still counts; a near or a wrong pays nothing), at most 30 a day
-     a lesson's first PASS     15 XP, 2 gold, +3 HP — once: every facet the learn session asked
-                               answered right at least once (the misses are asked again at the
-                               end); a session with a miss left is "not passed yet" and pays,
-                               dates and ticks nothing (W1, RC21, JM-13)
-     a unit checkpoint passed  60 XP, 15 gold, +5 HP — once (every skill at 80% or more)
-     a stage gate passed       150 XP, 40 gold, +10 HP — once
-   A self-marked result (shadowing) moves no schedule and pays nothing. Immersion pays only
-   through Focus (decision G). HP gates nothing (invariant 2).                                  */
+   WHAT PAYS: award(), type "ja", the one definition the Governor calls; the table is invariant
+   116 (docs/invariants/spaces.md). Self-marked work pays nothing; immersion pays only through
+   Focus (decision G). HP gates nothing (invariant 2).                                          */
 (function () {
   "use strict";
   window.KOS = window.KOS || {};
