@@ -2475,7 +2475,7 @@
             case "Abs": return wrap(Math.abs(x[0])); case "Max": return wrap(Math.max(x[0], x[1])); case "Min": return wrap(Math.min(x[0], x[1]));
             case "Pow": return new D(Math.pow(x[0], x[1])); case "Sqrt": return new D(Math.sqrt(x[0])); case "Floor": return new D(Math.floor(x[0])); case "Ceiling": return new D(Math.ceil(x[0]));
             case "Round": { if (a[a.length - 1] === "AwayFromZero") { const d = a.length === 3 ? x[1] : 0; const m = Math.pow(10, d); return new D(Math.sign(x[0]) * Math.round(Math.abs(x[0]) * m) / m); } return new D(bankers(x[0], a.length > 1 ? x[1] : 0)); }
-            case "Truncate": return new D(Math.trunc(x[0])); case "Sign": return Math.sign(x[0]); case "Clamp": return wrap(Math.min(Math.max(x[0], x[1]), x[2]));
+            case "Truncate": return new D(Math.trunc(x[0])); case "Sign": return Math.sign(x[0]); case "Clamp": if (x[1] > x[2]) throw exc("ArgumentException", "'" + str(a[1]) + "' cannot be greater than " + str(a[2]) + ".", line); return wrap(Math.min(Math.max(x[0], x[1]), x[2]));
             case "Sin": return new D(Math.sin(x[0])); case "Cos": return new D(Math.cos(x[0])); case "Log": return new D(a.length > 1 ? Math.log(x[0]) / Math.log(x[1]) : Math.log(x[0])); case "Log10": return new D(Math.log10(x[0])); case "Log2": return new D(Math.log2(x[0]));
           }
           break;
