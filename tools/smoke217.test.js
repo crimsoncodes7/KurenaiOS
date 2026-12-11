@@ -16,6 +16,12 @@
                  entries the hub lists under every filter (type, source,
                  search, subject, topic), and clearing the topic chip takes
                  the topic out of the address
+     E · ST-53   the inspector's Quiz best value sits right like every other
+                 row (the link button, not only a direct <strong>, takes the
+                 auto margin)
+     F · ST-54   the quiz history on a phone is two lines a question: it and
+                 its % on the first, the marks and when on the second
+                 (measured in the browser at 402 px: 60 px a row, was ~130)
    STEPS-END
 
    Run: node tools/smoke217.test.js */
@@ -24,6 +30,7 @@ const fs = require("fs");
 const path = require("path");
 const { spawnSync } = require("child_process");
 const { boot } = require("./lib/app-harness");
+const { layerCss } = require("./lib/css");
 
 const ROOT = path.resolve(__dirname, "..");
 const steps = [];
@@ -205,6 +212,31 @@ step("D · ST-48: the drill's count and queue are the list's open entries", asyn
   K.show("home"); await app.settle();
   E.items = [];
   eq(app.errors, [], "errors");
+});
+
+/* ---------------- E · ST-53 ---------------- */
+step("E · ST-53: the inspector's linked Quiz best value is pushed right", async () => {
+  const css = layerCss("views/study");
+  assert(/\.k-insp-list \.k-insp-link\s*\{[^}]*margin-inline-start:\s*auto/.test(css), "the link takes the auto margin");
+  K.store.state.study = K.store.state.study || {};
+  K.store.state.study.quiz = Object.assign({}, K.store.state.study.quiz, { "maths:S4.1": { attempts: 1, best: 3, bestPct: 25, lastPct: 25 } });
+  K.show("ref", { subject: "maths", ref: "S4.1" }); await app.settle(); await app.settle();
+  const b = q("[data-ui~='topic.quiz-history']");
+  assert(b && b.parentNode.tagName === "LI" && b.parentNode.closest(".k-insp-list") && /25%/.test(b.textContent), "Quiz best is a link in the inspector's list");
+  delete K.store.state.study.quiz["maths:S4.1"];
+  K.show("home"); await app.settle();
+  eq(app.errors, [], "errors");
+});
+
+/* ---------------- F · ST-54 ---------------- */
+step("F · ST-54: the phone tier lays a history row on two lines", () => {
+  const css = layerCss("views/study");
+  const m = css.match(/@media \(max-width: 560px\) \{[^@]*?\.k-qz-hist-row \{[^@]*?\n\}/);
+  assert(m, "the 560 tier styles the history row");
+  const t = m[0];
+  assert(/\.k-qz-hist-row\[data-state~="unseen"\] \.k-qz-hist-pct[^{]*\{\s*grid-area:\s*1 \/ 2/.test(t), "the % beside the question, an unseen row's too");
+  assert(/\.k-qz-hist-marks \{\s*grid-area:\s*2 \/ 1/.test(t) && /\.k-qz-hist-when \{\s*grid-area:\s*2 \/ 2/.test(t), "marks and when share the second line");
+  assert(!/grid-column:\s*1 \/ -1/.test(t), "nothing spans a line of its own");
 });
 
 /* ---------------- Z · the boot budget ---------------- */
