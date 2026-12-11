@@ -15,7 +15,30 @@ the service-worker version). Git holds the rest.
   `5bece3e`). `ai-chat` is deployed as version 6 (images for Gemini, 26 October 2026); the
   `kos_reports` migration `20261012000001` is applied; so is `kos_money`
   (`20261019000001`, 19 October 2026), live since the Money and Goals release.
-- Latest release: sw `kos-qol-13` (10 December 2026, on main; immutable
+- Latest release: sw `kos-qol-14` (11 December 2026, on main; immutable
+  IMMUTABLE_URL). The December audit's final batch and Code's practice
+  banks together (branch `fix/2026-12-final`). The final batch
+  (smoke216–219): final/a's study fixes (ST-45, 46, 48, 53, 54, 55, HR-35;
+  ST-49 and CM-30 verified), final/b's Money, Japanese, Mind and Code fixes
+  (MG-45, 59, 66, JM-48, MI-23, MI-90, CO-41, 42, 47), final/c's integrity,
+  storage and Collection fixes (DI-31, 32, AP-24, AA-32, 33, 34, 39, 90,
+  CL-50), focus kept on in-place redraws (AX-48; AG-34 and CR-41 with it),
+  the July themes' refund as a consent repair (SC-90), the phone title bar
+  on Reports (SH-47), and the fixes asked for on 11 December (the Code
+  desk's unit bar and Daily 20 button, Quiz best as a percent, Prove it
+  now, Focus's idle review, Reports' chips). Code (smoke221–224): every one
+  of the 259 skills is provable (eight new practice items) and has a
+  retrieval card (76 new, `code-cards.js`); Code retrieval due shows in
+  `#/review`'s by-kind strip and in Today and the morning Daily Review;
+  the Daily 20 draws first from its own bank (101 tasks, units 1–6 and
+  Bridge B), the Katas page from a katas bank (49), and Weekend projects
+  (seven, one a unit, four steps each, paid once when the last step passes)
+  get their own pages; Rider projects and capstones far ahead of the
+  current unit fold behind "Show N later projects". cs_diff now runs every
+  predict card. Boot JS 5,368,880 → 5,342,357 B: Code's boot index rows are
+  compact value rows and every bank loads with `content-code`. N4b
+  (`neon/phase3-wave4-n4b`) is not in it and keeps smoke212.
+- Previous release: sw `kos-qol-13` (10 December 2026, on main; immutable
   https://2f33791a.kurenai-os.pages.dev). A hotfix for the handwriting page on an iPad, asked for
   the same evening (branch `fix/ink-toolbar`, smoke220): the ink toolbar is
   one row again (N2 had let it wrap to two), its ink and paper pickers
