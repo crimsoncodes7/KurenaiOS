@@ -270,10 +270,11 @@ step("D · JM-19: thin history stays calibrating; JM-38: the plan counts blocks 
   st.facets = saved;
   eq(kana && kana.have, 1, "one kana held over a week, not the one answered once");
   const p = K.ja.planDay();
-  eq(p.total, Math.round(p.reviews.min + (p.learn ? p.learn.min : 0)), "the total is reviews and new only");
+  /* JM-48: input runs through Focus now, so it is in the total (what is left of it today); output is not */
+  eq(p.total, Math.round(p.reviews.min + (p.learn ? p.learn.min : 0) + Math.max(0, p.input.min - p.input.done)), "the total is reviews, new and input");
   K.show("subject", "ja"); await app.settle();
   const today_ = q("[data-ui~='ja.today']");
-  if (today_) assert(!/Input|Output|Say it/.test(today_.textContent), "no block the app cannot run: " + today_.textContent);
+  if (today_) assert(!/Output|Say it/.test(today_.textContent), "no block the app cannot run: " + today_.textContent);
 });
 
 step("D · JM-27: a weaker retake keeps the passing scores", async () => {

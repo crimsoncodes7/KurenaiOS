@@ -46,21 +46,7 @@
     if (target) KOS.show("ref", { subject: SID, ref: target.id });
   }
   function hmText(mins) { mins = Math.round(mins || 0); var h = Math.floor(mins / 60), m = mins % 60; return h ? h + " h " + (m < 10 ? "0" : "") + m : m + " m"; }
-  function weekInput() {
-    var j = J().peek(), out = { watch: 0, read: 0, listen: 0, raw: 0, jpSub: 0 };
-    var end = today(), start = KOS.jaSrs.addDays(end, -6);
-    for (var i = 0; i < 7; i++) { var d = KOS.jaSrs.addDays(end, -i), r = j.input[d] || {}; Object.keys(out).forEach(function (k) { out[k] += r[k] || 0; }); }
-    KOS.sessions.all().forEach(function (e) {
-      if (!e || e.type !== "focus" || e.date < start || e.date > end) return;
-      if (!e.metrics || !e.metrics.immersion || KOS.sessions.undone(e)) return;
-      var k = e.metrics.immersion;
-      if (out[k] == null) return;
-      var mins = Math.round(KOS.sessions.secsFor(e, SID) / 60);
-      if (mins > 0) out[k] += mins;
-    });
-    out.total = out.watch + out.read + out.listen + out.raw + out.jpSub;
-    return out;
-  }
+  function weekInput() { var end = today(); return J().input(KOS.jaSrs.addDays(end, -6), end); }
 
   /* skill percentages for the bars and the radar: stable facets of that skill as a share of the
      next milestone's need (28·kit: "each axis is stable words for that skill as a share of the next
@@ -196,10 +182,10 @@
 
   /* Today (28a): the four computed blocks as one bar with one Start */
   function todayCard() {
-    /* JM-38: only the blocks the app runs; input and output join when they exist (inApp) */
-    var p = J().planDay(), blocks = [["Reviews", p.reviews.min], ["New", p.learn ? p.learn.min : 0]]
+    /* JM-38: only the blocks the app runs (inApp); input runs through Focus (JM-48) */
+    var p = J().planDay(), inLeft = p.input.inApp && p.input.done < p.input.min, blocks = [["Reviews", p.reviews.min], ["New", p.learn ? p.learn.min : 0]]
       .concat(p.input.inApp ? [["Input", p.input.min]] : [], p.output.inApp ? [["Output", p.output.min]] : []);
-    var what = p.reviews.n && p.learn ? "Reviews, then " + p.learn.lesson + " " + p.learn.title : p.learn ? p.learn.lesson + " " + p.learn.title : p.reviews.n ? "Reviews" : "All caught up";
+    var what = p.reviews.n && p.learn ? "Reviews, then " + p.learn.lesson + " " + p.learn.title : p.learn ? p.learn.lesson + " " + p.learn.title : p.reviews.n ? "Reviews" : inLeft ? "Input · watch, read or listen" : "All caught up";
     var box = el("section", { class: "k-card k-ja-today", "data-ui": "ja.today", "aria-label": "Today" }, [
       el("div", { class: "k-ja-today-top" }, [
         el("span", { class: "k-kicker", text: "Today · " + dayLabel(p.day) }),
@@ -212,8 +198,11 @@
       p.learn && p.learn.heavy && p.reviews.n ? el("p", { class: "k-ja-today-note", text: "A heavy review day: New shrinks." }) : null,
       el("div", { class: "k-ja-today-go" }, [
         el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", "data-ui": "ja.start", text: "▶ Start",
-          disabled: !p.reviews.n && !p.learn ? "" : null,
-          onclick: function () { KOS.show("japanese", { page: "session", id: p.reviews.n ? "reviews" : "learn-" + p.learn.lesson }); } }),
+          disabled: !p.reviews.n && !p.learn && !inLeft ? "" : null,
+          onclick: function () {
+            if (!p.reviews.n && !p.learn) KOS.show("focus", { subject: SID, immersion: "watch" });
+            else KOS.show("japanese", { page: "session", id: p.reviews.n ? "reviews" : "learn-" + p.learn.lesson });
+          } }),
         p.reviews.n ? el("span", { class: "k-muted", text: plural(p.reviews.n, "review") + " due" }) : null
       ].filter(Boolean))
     ].filter(Boolean));

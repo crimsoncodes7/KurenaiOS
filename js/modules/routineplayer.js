@@ -260,7 +260,7 @@
     var task = taskOf(ctx), picked = false;
     var title = el("h2", { class: "k-dialog-title", text: "About to Study" });
     var taskBox = el("div", { class: "k-rpl-task" });
-    var action = el("input", { type: "text", class: "k-input", value: ctx.objective || "", maxlength: 200, placeholder: suggestAction(task), "aria-label": "First concrete action, two minutes", "data-ui": "preflight.action" });
+    var action = el("input", { type: "text", class: "k-input", value: ctx.objective || "", maxlength: 200, placeholder: suggestAction(task, ctx), "aria-label": "First concrete action, two minutes", "data-ui": "preflight.action" });
     var clear = { on: false };
     function paintTask() {
       taskBox.innerHTML = "";
@@ -268,7 +268,7 @@
       taskBox.appendChild(el("div", { class: "k-rt-grow" }, [el("b", { text: task.title || "General study — no link" }), task.sub ? el("span", { class: "k-muted k-rt-small", text: task.sub }) : null]));
       var choices = taskChoices();
       if (choices.length) taskBox.appendChild(KOS.ui.menu({ label: "Change", className: "k-btn--quiet k-btn--sm", items: choices.map(function (c) {
-        return { label: c.title, hint: c.sub, onSelect: function () { task = c; picked = true; if (!action.value) action.placeholder = suggestAction(task); paintTask(); paintMaterials(); } };
+        return { label: c.title, hint: c.sub, onSelect: function () { task = c; picked = true; if (!action.value) action.placeholder = suggestAction(task, ctx); paintTask(); paintMaterials(); } };
       }) }));
     }
     var mats = el("div", { class: "k-cluster" });
@@ -360,8 +360,11 @@
     if (n && n.title) push({ title: n.title, subject: n.subject, assignmentId: n.assignmentId, refs: n.refs || [], sub: n.kicker });
     return out;
   }
-  function suggestAction(task) {
+  function suggestAction(task, ctx) {
     if (!task || !task.title || task.general) return "Open the material and do the first small thing";
+    /* JM-48: a Japanese session that is immersion starts the watching, not the notes */
+    var imm = task.subject === "ja" && ctx && ctx.cfg ? { watch: "watching", read: "reading", listen: "listening" }[ctx.cfg.immersion] : null;
+    if (imm) return "Start " + imm + " in Japanese";
     if (task.assignmentId != null) {
       var a = KOS.assignments.get(task.assignmentId), sub = a && KOS.assignments.nextSubtask ? KOS.assignments.nextSubtask(a) : null;
       if (sub) return sub.text;

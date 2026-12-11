@@ -233,10 +233,12 @@ step("L · EX-24 Analytics opens on the evidence; Calibration says all papers", 
 
 step("M · JM-32 badges nothing can earn yet are not released yet", async () => {
   const defs = K.achievements.defs();
-  ["voice", "immersion", "sentence-miner"].forEach((id) => {
+  ["voice", "sentence-miner"].forEach((id) => {
     const d = defs.filter((x) => x.id === id)[0];
     assert(d && d.soon, id + " is marked not released yet");
   });
+  /* JM-48: immersion is logged through Focus now, so its badge measures */
+  assert(!defs.filter((x) => x.id === "immersion")[0].soon, "immersion is released");
 });
 
 step("Z · no errors, no request", async () => {

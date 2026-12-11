@@ -21,6 +21,12 @@
                 rule and a merchant by name, each opening its Money page, no
                 figure in any result (Hide amounts on or off), no single
                 entry by its note; Money's sub-pages (Imports) are pages
+     F · JM-48  one immersion reader (KOS.ja.input: the old tally and
+                Focus's immersion sessions) feeds the desk, the Immersion
+                badge (released, re-measured by a Focus session) and planDay
+                (Input runs in the app: in the total and the Today bar, its
+                Start opens Focus when nothing else is left); About to Study
+                suggests "Start watching in Japanese" for a Watching session
      Z · budget  boot JS at or below 5,370,002 B (smoke205), the lazy index
                  current, run_smoke finds this suite
 
@@ -268,6 +274,44 @@ step("E · MG-66: search finds Money's pots, rules and merchants by name, never 
   const pg = grp(await srun("imports"), "pages");
   assert(pg && pg.items.some((i) => i.title === "Statement imports"), "the Imports page is a page");
   K.moneyUI.parts.visit.ruleEdit = null;
+  eq(app.errors, [], "errors");
+});
+
+/* ---------------- F · JM-48 ---------------- */
+step("F · JM-48: immersion logged through Focus reaches the badge, the plan and About to Study", async () => {
+  const today = "2026-11-27";
+  K.store.state.japanese = K.ja.normalise({});
+  K.store.state.sessions = K.store.state.sessions.filter((e) => !(e.type === "focus" && e.subject === "ja"));
+  K.store.save();
+  let p = K.ja.planDay(today);
+  eq([p.input.inApp, p.input.done], [true, 0], "Input is a block the app runs");
+  eq(p.total, Math.round(p.reviews.min + (p.learn ? p.learn.min : 0) + p.input.min), "its minutes are in the total");
+  K.sessions.log({ type: "focus", subject: "ja", dur: 3 * 3600, metrics: { immersion: "watch" } });
+  K.ja.addInput("read", 60, today);
+  const all = K.ja.input("0000-01-01", "9999-12-31");
+  eq([all.watch, all.read, all.total], [180, 60, 240], "one reader: Focus's watching and the tally's reading");
+  p = K.ja.planDay(today);
+  eq([p.input.done, p.total], [240, Math.round(p.reviews.min + (p.learn ? p.learn.min : 0))], "today's input is done, so nothing is left of it");
+  const d = K.achievements.defs().find((x) => x.id === "immersion");
+  assert(d && !d.soon, "the badge is released");
+  eq(d.v({}), 4, "four hours");
+  assert(d.owners.indexOf("focus") >= 0, "a Focus session re-measures it");
+  /* the desk's Input this week reads the same */
+  K.show("subject", "ja"); await settleN(10);
+  const wk = q("[data-ui~='ja.input-week']");
+  assert(wk && /4 h 00/.test(text(wk)), "Input this week: " + text(wk));
+  /* About to Study: a Watching session starts the watching */
+  K.store.state.ui.focusPreflight = true;
+  await K.lazy.need(["page-player"]).catch(() => {});
+  const rp = K.routinePlayer;
+  assert(rp && rp.preflight, "the About to Study sheet");
+  rp.preflight({ subject: "ja", refs: [], cfg: { subject: "ja", immersion: "watch" }, onStart: () => {} }); await settleN(3);
+  const act = q("[data-ui~='preflight.action']");
+  eq(act && act.placeholder, "Start watching in Japanese", "the first action");
+  K.ui.closeDialogs(); await settleN(3);
+  rp.preflight({ subject: "ja", refs: [], cfg: { subject: "ja" }, onStart: () => {} }); await settleN(3);
+  assert(/Open the notes for Japanese/.test(q("[data-ui~='preflight.action']").placeholder), "a study session still opens the notes");
+  K.ui.closeDialogs(); await settleN(3);
   eq(app.errors, [], "errors");
 });
 
