@@ -1,16 +1,9 @@
 /* Kurenai OS — core/money.js
-   Money (roadmap 5.4): a budget beyond the Collection. The contract is
-   invariant 5a (docs/invariants/core.md):
-   • `state.money` (synced, decision B): currency, month start, categories,
-     rules (`sub` marks a subscription) and pots, each under a random
-     string id, so the merge never re-keys what a transaction points at;
-   • transactions: IndexedDB `kurenai-os-money` (`tx` by `syncId`, indexed
-     by date; `del` tombstones, invariant 32), replicated to `kos_money`;
-   • amounts are integer minor units (`minor`); `toMinor`/`format` convert;
-   • each archived planner purchase is mirrored as `wl:<item>:<purchasedAt>`,
-     and the Collection budget IS its limit (`budgetFrom: "wishlist"`);
-   • a rule's occurrence is confirmed (`r:<rule>:<date>`), skipped or left
-     (`marks`, invariant 43). Zero Governor and network traffic.          */
+   Money (roadmap 5.4); the contract is invariant 5a (docs/invariants/core.md):
+   synced `state.money` under string ids; transactions in `kurenai-os-money`
+   (`del` tombstones, invariant 32) replicated to `kos_money`; integer minor
+   units; planner purchases mirrored as `wl:<item>:<purchasedAt>`; occurrences
+   `r:<rule>:<date>` (invariant 43). Zero Governor and network traffic. */
 (function () {
   "use strict";
   window.KOS = window.KOS || {};
@@ -363,6 +356,7 @@
     var p = Object.assign({}, patch || {});
     if (p.amount != null && p.minor == null) p.minor = toMinor(p.amount);
     delete p.marks; delete p.prices;   // these move only through confirm/skip/setPrice
+    if (p.minor != null && p.minor !== m.rules[i].minor) p.prices = [];   // MG-42: an amount typed over is the amount always
     var next = normaliseRule(Object.assign({}, m.rules[i], p, { id: id }));
     if (!next) return null;
     m.rules[i] = next;
@@ -793,14 +787,17 @@
     });
   }
   function listFilter(opts) {
-    var q = str(opts.search, 80).toLowerCase();
+    var q = str(opts.search, 80).toLowerCase(), names = {};
+    if (q) data().categories.forEach(function (c) { names[c.id] = c.name; });
     return function keep(t) {
       if (opts.kind && t.kind !== opts.kind) return false;
       if (opts.cat && t.cat !== opts.cat && !(t.splits || []).some(function (s) { return s.cat === opts.cat; })) return false;
       if (opts.tag && t.tags.indexOf(opts.tag) === -1) return false;
       if (opts.batch && t.batch !== opts.batch) return false;
       if (opts.src && t.src !== opts.src) return false;
-      if (q && (t.payee + " " + t.note + " " + t.tags.join(" ") + " " + (t.bank ? t.bank.text : "")).toLowerCase().indexOf(q) === -1) return false;
+      /* MG-35: a category's name and the amount ("20.20") find an entry too */
+      if (q && (t.payee + " " + t.note + " " + t.tags.join(" ") + " " + (t.bank ? t.bank.text : "") + " " + (t.minor / 100).toFixed(2) + " " +
+        [t.cat].concat((t.splits || []).map(function (s) { return s.cat; })).map(function (c) { return names[c] || ""; }).join(" ")).toLowerCase().indexOf(q) === -1) return false;
       return true;
     };
   }
@@ -1166,6 +1163,7 @@
       return { cat: null, catName: name.trim() };
     }
     parsed.rows.forEach(function (r, i) {
+      r = r.map(function (v) { return String(v == null ? "" : v).replace(/^'(?=[=+\-@\t\r])/, ""); });
       var line = lines[i] != null ? lines[i] : i + 2;
       var date = MI.parseDate(r[mp.date], "dmy"), minor = MI.amount(r[mp.amount]);
       var kind = String(r[mp.type] || "").trim().toLowerCase();
@@ -1776,7 +1774,8 @@
       });
     });
   }
-  function csvCell(v) { v = String(v == null ? "" : v); return /[",\n;]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
+  /* MG-44: a cell a spreadsheet would run as a formula starts with ' (ownRows takes it off) */
+  function csvCell(v) { v = String(v == null ? "" : v).replace(/^[=+\-@\t\r]/, "'$&"); return /[",\n;]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
   /* the app's own file (MG-24): what `ownRows` reads back without loss.
      "Pot direction" is a transfer's way (into the pot, or out of it) and
      "Entry" numbers the transactions, so the lines of one split share one. */

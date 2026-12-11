@@ -10,6 +10,13 @@
      C · money polish 2  a month with no entry shows no "£0.00" as spent:
                  "Nothing spent yet", no Out row and no "0 days so far"
                  (invariant 77)
+     D · MG-59  November's Money P3s: Transactions search finds a
+                category's name and an amount (MG-35); a closed pot is listed
+                with Reopen (MG-36); a new amount on a rule with payments
+                behind it asks From when? and records a price rise, or
+                corrects it Always (MG-42); an exported cell a spreadsheet
+                would run starts with ' and reads back whole (MG-44); the
+                Year view counts the pots money went into (MG-41)
      Z · budget  boot JS at or below 5,370,002 B (smoke205), the lazy index
                  current, run_smoke finds this suite
 
@@ -120,6 +127,102 @@ step("C · polish: a month with no entry shows nothing spent, not £0.00", async
   await mcb((c) => M.addTx({ kind: "out", minor: 600, date: "2026-11-21", payee: "Stagecoach", cat: "transport" }, c));
   K.show("money"); await settleN(20);
   assert(/£6\.00/.test(text(q("[data-ui~='money.spent']"))), "£6.00 spent");
+  eq(app.errors, [], "errors");
+});
+
+/* ---------------- D · MG-59 ---------------- */
+step("D1 · MG-35: Transactions search finds a category's name and an amount", async () => {
+  const M = K.money;
+  await mwipe();
+  await mcb((c) => M.addTx({ kind: "out", minor: 2020, date: "2026-11-20", payee: "Costa", cat: "food" }, c));
+  await mcb((c) => M.addTx({ kind: "out", minor: 300, date: "2026-11-21", payee: "Stagecoach", cat: "transport" }, c));
+  await mcb((c) => M.addTx({ kind: "out", minor: 1500, date: "2026-11-22", payee: "Card shop", cat: "gifts" }, c));
+  const find = async (search) => (await new Promise((res) => M.list({ search: search }, (e, rows) => res(rows || [])))).map((t) => t.payee);
+  eq(await settled(find("Transport")), ["Stagecoach"], "by category");
+  eq(await settled(find("gifts")), ["Card shop"], "by category, any case");
+  eq(await settled(find("20.20")), ["Costa"], "by amount");
+  const tot = await mcb((c) => M.listTotals({ search: "Transport" }, c));
+  eq(tot.count, 1, "This view's totals agree");
+  eq(app.errors, [], "errors");
+});
+step("D2 · MG-36: a closed pot is listed and can be reopened", async () => {
+  const M = K.money;
+  await mwipe();
+  const keep = M.addPot({ name: "Emergency" }), shut = M.addPot({ name: "Laptop" });
+  K.store.save();
+  await mcb((c) => M.addTx({ kind: "transfer", minor: 2000, date: "2026-11-02", pot: shut.id, dir: "in", payee: "" }, c));
+  M.updatePot(shut.id, { archived: true });
+  K.show("money", "pots"); await settleN(20);
+  const card = q("[data-ui~='money.closed-pots']");
+  assert(card && /Laptop/.test(text(card)) && /£20\.00/.test(text(card)), "the closed pot is listed with what it holds: " + text(card));
+  q("[data-ui~='money.pot-reopen']", card).click(); await settleN(20);
+  eq(M.pot(shut.id).archived, false, "Reopen brings it back");
+  assert(!q("[data-ui~='money.closed-pots']"), "nothing closed is left");
+  /* every pot closed: the card still shows */
+  M.updatePot(keep.id, { archived: true }); M.updatePot(shut.id, { archived: true });
+  K.show("money", "pots"); await settleN(20);
+  eq(qa("[data-ui~='money.closed-pot']").length, 2, "both, on a page with no open pot");
+  eq(app.errors, [], "errors");
+});
+step("D3 · MG-42: a new amount asks From when? — a price rise, or Always", async () => {
+  const M = K.money;
+  await mwipe();
+  const r = M.addRule({ name: "Netflix", kind: "out", cat: "subscriptions", amount: 5.99, start: "2026-09-12", every: { n: 1, unit: "month" } });
+  K.store.save();
+  K.moneyUI.parts.visit.ruleEdit = r.id;
+  K.show("money", "recurring"); await settleN(20);
+  let ed = q("[data-ui~='money.rule-editor']");
+  const amountIn = () => q("[data-ui~='money.amount-input']", q("[data-ui~='money.rule-editor']"));
+  amountIn().value = "6.99"; amountIn().dispatchEvent(new W.Event("input", { bubbles: true })); await settleN(3);
+  ed = q("[data-ui~='money.rule-editor']");
+  assert(/From when\?/.test(text(ed)), "it asks From when?: " + text(ed));
+  const from = q("input[aria-label='New amount from']", ed);
+  eq(from.value, "2026-12-12", "the next payment by default");
+  q("[data-ui~='money.rule-save']", ed).click(); await settleN(20);
+  let got = M.rule(r.id);
+  eq(got.prices, [{ from: "2026-09-12", minor: 599 }, { from: "2026-12-12", minor: 699 }], "the rise is recorded");
+  eq([M.amountOn(got, "2026-11-12"), M.amountOn(got, "2026-12-12")], [599, 699], "earlier payments keep theirs");
+  /* Always: a correction, every payment the new amount */
+  K.moneyUI.parts.visit.ruleEdit = r.id;
+  K.show("money", "recurring"); await settleN(20);
+  amountIn().value = "7.49"; amountIn().dispatchEvent(new W.Event("input", { bubbles: true })); await settleN(3);
+  const always = qa("button", q("[data-ui~='money.rule-editor']")).find((b) => b.textContent.trim() === "Always");
+  always.click(); await settleN(3);
+  assert(!q("input[aria-label='New amount from']"), "Always asks for no date");
+  q("[data-ui~='money.rule-save']").click(); await settleN(20);
+  got = M.rule(r.id);
+  eq([got.prices, got.minor, M.amountOn(got, "2026-10-12")], [[], 749, 749], "every payment is the new amount");
+  /* a new rule, or an unchanged amount, never asks */
+  K.moneyUI.parts.visit.ruleEdit = r.id;
+  K.show("money", "recurring"); await settleN(20);
+  assert(!/From when\?/.test(text(q("[data-ui~='money.rule-editor']"))), "an unchanged amount does not ask");
+  eq(app.errors, [], "errors");
+});
+step("D4 · MG-44: an exported formula cell is neutralised and reads back whole", async () => {
+  const M = K.money;
+  await mwipe();
+  await mcb((c) => M.addTx({ kind: "out", minor: 100, date: "2026-11-20", payee: '=HYPERLINK("http://x")', note: "+44 7700", cat: "other" }, c));
+  const csv = await mcb((c) => M.csv.export(null, null, c));
+  const line = csv.split("\n")[1];
+  assert(/,"'=HYPERLINK\(""http:\/\/x""\)",'\+44 7700,/.test(line), "the cells start with ': " + line);
+  await mwipe();
+  const parsed = M.csv.parse(csv, "kurenai.csv");
+  const pv = await mcb((c) => M.csv.preview(parsed, M.csv.guess(parsed.header), {}, c));
+  eq(pv.rows.map((r) => [r.payee, r.note]), [['=HYPERLINK("http://x")', "+44 7700"]], "read back as written");
+  eq(app.errors, [], "errors");
+});
+step("D5 · MG-41: the Year view counts the pots the year's money went into", async () => {
+  const M = K.money;
+  await mwipe();
+  const em = M.addPot({ name: "Emergency" });
+  M.addPot({ name: "Laptop" });
+  K.store.save();
+  await mcb((c) => M.addTx({ kind: "transfer", minor: 6500, date: "2026-11-02", pot: em.id, dir: "in", payee: "" }, c));
+  K.moneyUI.parts.visit.monthMode = "year";
+  K.show("money", "month"); await settleN(20);
+  const figs = qa(".k-mn-fig").map(text).find((t) => /Set aside/.test(t));
+  assert(figs && /£65\.00/.test(figs) && /1 pot\b/.test(figs) && !/2 pots/.test(figs), "Set aside £65.00 · 1 pot: " + figs);
+  K.moneyUI.parts.visit.monthMode = "month";
   eq(app.errors, [], "errors");
 });
 
