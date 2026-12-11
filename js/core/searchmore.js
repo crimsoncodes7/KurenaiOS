@@ -44,6 +44,11 @@
     ["Routines", "routines", undefined, "habits daily review"],
     ["Calendar", "calendar", undefined, "events schedule timetable"],
     ["Money", "money", undefined, "budget spending transactions finance pots"],
+    ["Transactions", "money", "transactions", "money entries spending"],
+    ["Budgets", "money", "budgets", "money categories"],
+    ["Recurring payments", "money", "recurring", "money bills subscriptions direct debits income"],
+    ["Pots", "money", "pots", "money savings"],
+    ["Statement imports", "money", "imports", "money bank statements csv ofx import"],
     ["Goals", "goals", undefined, "targets objectives"],
     ["Collection overview", "matrix", undefined, "collection library media"],
     ["Anime", "anime", undefined, "watching"],
@@ -186,6 +191,52 @@
     } catch (e) { cb(null); }
   }
 
+  /* Money (MG-66): pots, recurring rules and merchants by NAME, each opening
+     its Money page. No figure is shown (so Hide amounts has nothing to mask)
+     and single entries stay out: the Assistant too reads Money as totals.
+     A local read only (invariant 5a); no credential is near it (71). */
+  function moneySync(q, ts) {
+    var M = KOS.money;
+    if (!M || !M.data) return null;
+    var items = [];
+    M.pots().forEach(function (p) { if (hits(p.name, ts)) items.push({ t: p.name, sub: "Pot", go: ["pots"] }); });
+    M.rules().forEach(function (r) {
+      if (!hits(r.name + " " + r.payee, ts)) return;
+      items.push({ t: r.name, sub: r.sub ? "Subscription" : r.kind === "in" ? "Income" : r.kind === "transfer" ? "Set-aside" : "Recurring payment", go: ["recurring", r.id] });
+    });
+    return items;
+  }
+  function moneyDomain(q, cb) {
+    var M = KOS.money, ts = terms(q), items = [], seen = {};
+    function done() {
+      if (!items.length) { cb(null); return; }
+      cb({
+        id: "money", view: "money", label: "Money",
+        items: rank(items, ts, function (x) { return x.t; }).slice(0, PER_DOMAIN).map(function (x) {
+          return { title: x.t, sub: x.sub, meta: "", open: function () {
+            var parts = KOS.moneyUI && KOS.moneyUI.parts;
+            if (x.go[1] && parts) parts.visit.ruleEdit = x.go[1];
+            KOS.show("money", x.go[0]);
+          } };
+        })
+      });
+    }
+    try {
+      items = moneySync(q, ts) || [];
+      if (!M || !M.available || !M.available()) { done(); return; }
+      items.forEach(function (x) { seen[M.payeeKey(x.t)] = 1; });
+      M.list({ search: ts[0], limit: 200 }, function (err, rows) {
+        (rows || []).forEach(function (t) {
+          var k = M.payeeKey(t.payee);
+          if (!k || seen[k] || t.kind === "transfer" || t.src === "wishlist" || !hits(t.payee, ts)) return;
+          seen[k] = 1;
+          items.push({ t: t.payee, sub: "Merchant", go: ["merchant:" + k] });
+        });
+        done();
+      });
+    } catch (e) { cb(null); }
+  }
+
   /* The Wall: badges (never a hidden one before it is earned) and titles */
   function achievementsDomain(q, ts) {
     var A = KOS.achievements;
@@ -261,7 +312,9 @@
   }
   KOS.search.more = {
     noteText: noteText, tier: tier,
-    PAGES: PAGES, pages: pagesDomain, drafts: draftsDomain,
+    PAGES: PAGES, pages: pagesDomain, money: moneyDomain,
+    /* core/search.js lands one async group from here: the drafts, then Money's */
+    drafts: function (q, cb) { draftsDomain(q, function (g) { moneyDomain(q, function (m) { cb([g, m]); }); }); },
     sync: [codeDomain, creativesDomain, examsDomain, achievementsDomain, errorLogDomain]
   };
 })();

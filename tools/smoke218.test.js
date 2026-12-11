@@ -17,6 +17,10 @@
                 corrects it Always (MG-42); an exported cell a spreadsheet
                 would run starts with ' and reads back whole (MG-44); the
                 Year view counts the pots money went into (MG-41)
+     E · MG-66  cross-app search has a Money group: a pot, a recurring
+                rule and a merchant by name, each opening its Money page, no
+                figure in any result (Hide amounts on or off), no single
+                entry by its note; Money's sub-pages (Imports) are pages
      Z · budget  boot JS at or below 5,370,002 B (smoke205), the lazy index
                  current, run_smoke finds this suite
 
@@ -223,6 +227,47 @@ step("D5 · MG-41: the Year view counts the pots the year's money went into", as
   const figs = qa(".k-mn-fig").map(text).find((t) => /Set aside/.test(t));
   assert(figs && /£65\.00/.test(figs) && /1 pot\b/.test(figs) && !/2 pots/.test(figs), "Set aside £65.00 · 1 pot: " + figs);
   K.moneyUI.parts.visit.monthMode = "month";
+  eq(app.errors, [], "errors");
+});
+
+/* ---------------- E · MG-66 ---------------- */
+const srun = (qq) => settled(new Promise((res) => { K.search.run(qq, (g, done) => { if (done) res(g); }); }));
+const grp = (gs, id) => gs.find((g) => g.id === id);
+step("E · MG-66: search finds Money's pots, rules and merchants by name, never a figure", async () => {
+  const M = K.money;
+  await mwipe();
+  M.addPot({ name: "Laptop", target: 60000 });
+  M.addRule({ name: "Netflix", kind: "out", cat: "subscriptions", amount: 5.99, start: "2026-11-12", every: { n: 1, unit: "month" }, sub: true });
+  M.addRule({ name: "Phone", kind: "out", cat: "bills", payee: "Vodafone", amount: 10, start: "2026-11-05", every: { n: 1, unit: "month" } });
+  K.store.save();
+  await mcb((c) => M.addTx({ kind: "out", minor: 310, date: "2026-11-20", payee: "Greggs", note: "zebrafish lunch", cat: "food" }, c));
+  for (const hidden of [false, true]) {
+    M.setHidden(hidden);
+    const lap = grp(await srun("Laptop"), "money");
+    assert(lap && lap.items.some((i) => i.title === "Laptop" && i.sub === "Pot"), "the Laptop pot (hidden " + hidden + ")");
+    const nf = grp(await srun("Netflix"), "money");
+    assert(nf && nf.items[0].title === "Netflix" && nf.items[0].sub === "Subscription", "the Netflix rule");
+    const vf = grp(await srun("Vodafone"), "money");
+    assert(vf && vf.items[0].title === "Phone", "a rule by its payee");
+    const gg = grp(await srun("Greggs"), "money");
+    assert(gg && gg.items[0].title === "Greggs" && gg.items[0].sub === "Merchant", "the merchant");
+    for (const g of [lap, nf, vf, gg]) for (const i of g.items) assert(!/\d/.test(i.title + i.sub + i.meta), "no figure: " + JSON.stringify([i.title, i.sub, i.meta]));
+  }
+  M.setHidden(false);
+  assert(!grp(await srun("zebrafish"), "money"), "an entry is not found by its note");
+  const gg = grp(await srun("Greggs"), "money");
+  gg.items[0].open(); await settleN(20);
+  assert(q("[data-ui~='money.merchant']"), "the merchant's page opens");
+  const nf = grp(await srun("Netflix"), "money");
+  nf.items[0].open(); await settleN(20);
+  eq(q("[data-ui~='money.page']").getAttribute("data-view"), "recurring", "a rule opens Recurring");
+  assert(q("[data-ui~='money.rule-editor']") && /Netflix/.test(text(q("[data-ui~='money.rule-editor']"))), "with the rule open");
+  const lap = grp(await srun("Laptop"), "money");
+  lap.items[0].open(); await settleN(20);
+  eq(q("[data-ui~='money.page']").getAttribute("data-view"), "pots", "a pot opens Pots");
+  const pg = grp(await srun("imports"), "pages");
+  assert(pg && pg.items.some((i) => i.title === "Statement imports"), "the Imports page is a page");
+  K.moneyUI.parts.visit.ruleEdit = null;
   eq(app.errors, [], "errors");
 });
 
