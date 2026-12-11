@@ -376,7 +376,7 @@
                 topicRef: ref || null,
                 topicTitle: (exNode && exNode.title) || "",
                 source: "exam-q",
-                title: exPlain || (title || "Exam question"),
+                title: KOS.quiz._.ask(part.q) || exPlain || (title || "Exam question"),
                 context: "Self-marked " + got + " / " + total + " marks" + (label ? " · Part " + label : ""),
                 dedupeKey: "examq:" + (sid || "gen") + ":" + (ref || "") + ":" + (label || "") + ":" + exPlain.slice(0, 48),
                 deepLink: sid && ref ? { view: "ref", arg: { subject: sid, ref: ref } } : null

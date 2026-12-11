@@ -9,6 +9,9 @@
      B · ST-55   the same quiz miss logged from the topic and asked back
                  by Due alone is ONE entry: the key is the question's own
                  id, never its place in the mounted list
+     C · ST-46   a captured title is the question's asking text (the data or
+                 code it opens with left out) and the hub and the Drill draw
+                 its `code`, **bold** and $maths$ as the quiz does
    STEPS-END
 
    Run: node tools/smoke217.test.js */
@@ -118,6 +121,40 @@ step("B · ST-55: a miss logged on the topic reads Logged when Due asks the ques
   if (q("[data-ui~='ui.dialog']")) { const x = q("[data-ui~='ui.dialog'] [data-ui~='ui.dialog-close']"); if (x) x.click(); await app.settle(); }
   eq(E.items.length, 1, "still one entry");
   h.remove();
+  E.items = [];
+  eq(app.errors, [], "errors");
+});
+
+/* ---------------- C · ST-46 ---------------- */
+step("C · ST-46: Error Log titles are the asking text, drawn with their markup", async () => {
+  const ask = K.quiz._.ask;
+  /* CS 4.2.1.2 exam Q1 opens with a data line and code; the ask comes last */
+  const ex = K.content.get("compsci", "4.2.1.2").exam[0];
+  assert(/^Dry run the algorithm/.test(ask(ex.q)), "the exam title is the asking sentence: " + ask(ex.q).slice(0, 60));
+  eq(ask("Which subnet mask?\n- **A** `255.0.0.0`\n- **B** `255.255.0.0`"), "Which subnet mask?", "option lists left out");
+  eq(ask("Two integers:\n| A | B |\n|---|---|\n| 1 | 2 |\n\nWhat is A + B?"), "What is A + B?", "a data lead-in gives way to the question");
+  eq(ask("```cs\nint i;\n```\n\nIn C#, this code:"), "In C#, this code:", "never empty");
+  assert(/Explain why/.test(ask("```hs\nf 1 = 1\n```\n\nExplain why it is slow.")), "a stem that opens with code");
+  assert(/KOS\.quiz\._\.ask\(part\.q\)/.test(fs.readFileSync(path.join(ROOT, "js/engines/quiz-extra.js"), "utf8")), "the exam pill titles by ask()");
+  /* a quiz miss logged and drawn */
+  const items = K.content.get("compsci", "4.1.1.3").quiz;
+  const E = EL(); E.items = []; E.settings.autoLogQuiz = false;
+  const one = items.find((it) => /`/.test(it.q) && !/\n/.test(it.q));
+  const h = holder();
+  K.quiz.mountMCQ(h, "compsci", "4.1.1.3", [one], { noShuffle: true });
+  clickWrong(h, one);
+  q("[data-ui~='quiz.log-error']", h).click();
+  h.remove();
+  eq(E.items.length, 1, "logged");
+  eq(E.items[0].title, one.q, "the title keeps its markup source");
+  K.show("errorlog"); await app.settle(); await app.settle();
+  const t = q(".k-el-title");
+  assert(t && t.querySelector("code") && !/`/.test(t.textContent), "the hub draws the title's code: " + (t && t.innerHTML));
+  const dr = q("[data-ui~='errorlog.start-drill']");
+  dr.click(); await app.settle();
+  const dq = q("[data-ui~='errorlog.drill'] h2");
+  assert(dq && dq.querySelector("code") && !/`/.test(dq.textContent), "the Drill draws it too");
+  K.show("home"); await app.settle();
   E.items = [];
   eq(app.errors, [], "errors");
 });

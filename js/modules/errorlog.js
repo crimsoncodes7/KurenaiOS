@@ -126,6 +126,13 @@
   var E = function () { return KOS.errorLog; };
   var BAR_TONES = ["var(--crimson)", "var(--amber)", "var(--maths)", "var(--teal)", "var(--it)"];
   var PAGE_SIZE = 20;
+  /* ST-46: a title, context or rule carries the question's own markup
+     (`code`, **bold**, $maths$): drawn as the quiz draws it, escaped */
+  function rt(tag, cls, s) {
+    var n = el(tag, { class: cls, html: KOS.content.inline(s) });
+    KOS.content.typeset(n);
+    return n;
+  }
 
   function relTime(ts) {
     if (!ts) return "";
@@ -282,7 +289,7 @@
       ]));
     }
     if (seed.context) {
-      bodyKids.push(el("p", { class: "k-el-dlg-ctx", text: seed.context }));
+      bodyKids.push(rt("p", "k-el-dlg-ctx", seed.context));
     }
     bodyKids.push(
       el("label", { class: "k-field" }, [el("span", { class: "k-field-label", text: "Question or task" }), titleIn]),
@@ -391,8 +398,8 @@
 
       card.appendChild(headRow);
       card.appendChild(heldLine);
-      card.appendChild(el("h2", { class: "k-el-drill-q", text: cur.title }));
-      if (cur.context) card.appendChild(el("p", { class: "k-el-ctx", text: cur.context }));
+      card.appendChild(rt("h2", "k-el-drill-q", cur.title));
+      if (cur.context) card.appendChild(rt("p", "k-el-ctx", cur.context));
 
       if (!d.revealed) {
         card.appendChild(el("div", { class: "k-el-drill-prompt" }, [
@@ -409,7 +416,7 @@
         ]));
         if (cur.ruleNote) notes.push(el("div", { class: "k-el-note k-el-note--rule" }, [
           el("span", { class: "k-el-notek", text: "Rule for next time" }),
-          el("span", { class: "k-el-notet", text: cur.ruleNote })
+          rt("span", "k-el-notet", cur.ruleNote)
         ]));
         if (!notes.length) notes.push(el("div", { class: "k-el-note" }, [
           el("span", { class: "k-el-notek", text: "No reflection note yet" }),
@@ -743,8 +750,8 @@
             el("span", { class: "k-el-meta", text: relTime(it.createdAt) })
           ]).filter(Boolean)));
 
-          card.appendChild(el("h3", { class: "k-el-title", text: it.title }));
-          if (it.context) card.appendChild(el("p", { class: "k-el-ctx", text: it.context }));
+          card.appendChild(rt("h3", "k-el-title", it.title));
+          if (it.context) card.appendChild(rt("p", "k-el-ctx", it.context));
 
           if (it.wrongNote || it.ruleNote) {
             card.appendChild(el("div", { class: "k-el-notes" + (!(it.wrongNote && it.ruleNote) ? " k-el-notes--one" : "") }, [
@@ -754,7 +761,7 @@
               ]) : null,
               it.ruleNote ? el("div", { class: "k-el-note k-el-note--rule" }, [
                 el("span", { class: "k-el-notek", text: "Rule for next time" }),
-                el("span", { class: "k-el-notet", text: it.ruleNote })
+                rt("span", "k-el-notet", it.ruleNote)
               ]) : null
             ].filter(Boolean)));
           }
