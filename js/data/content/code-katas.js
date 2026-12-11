@@ -566,6 +566,354 @@ while (line != "done")
     Console.WriteLine($"{mark}: {grade}");
     line = Console.ReadLine();
 }
-Console.WriteLine($"passes: {passes}");` }
+Console.WriteLine($"passes: {passes}");` },
+
+    /* ================================================================
+       Unit 3 · Methods and scope
+       ================================================================ */
+    "k-u3-receipt-method": { unit: "U3", lesson: "3.2", kind: "refactor", title: "One method, four lines", tier: "core", minutes: 20,
+      concepts: ["methods", "params-args"], requires: ["decimal", "format", "for", "compound"],
+      statement: ["The starter prints a receipt whose dotted lines are the same loop copied four times. Refactor it:", { ol: [
+        "Keep the output exactly the same: each line 24 characters, the name, dots, then `£` and the price with two decimals (at least two dots).",
+        "Write one method, `void PrintLine(string name, decimal price)`, that prints a dotted line, and call it for the three items and the total.",
+        "Use only one loop in the whole program."
+      ] }],
+      starter: `string n1 = Console.ReadLine();
+decimal p1 = decimal.Parse(Console.ReadLine());
+string n2 = Console.ReadLine();
+decimal p2 = decimal.Parse(Console.ReadLine());
+string n3 = Console.ReadLine();
+decimal p3 = decimal.Parse(Console.ReadLine());
+string line = n1;
+for (int i = 0; i < 24 - n1.Length - p1.ToString("F2").Length - 1 || i < 2; i++) line += ".";
+Console.WriteLine(line + "£" + p1.ToString("F2"));
+line = n2;
+for (int i = 0; i < 24 - n2.Length - p2.ToString("F2").Length - 1 || i < 2; i++) line += ".";
+Console.WriteLine(line + "£" + p2.ToString("F2"));
+line = n3;
+for (int i = 0; i < 24 - n3.Length - p3.ToString("F2").Length - 1 || i < 2; i++) line += ".";
+Console.WriteLine(line + "£" + p3.ToString("F2"));
+decimal total = p1 + p2 + p3;
+line = "TOTAL";
+for (int i = 0; i < 24 - 5 - total.ToString("F2").Length - 1 || i < 2; i++) line += ".";
+Console.WriteLine(line + "£" + total.ToString("F2"));
+`,
+      examples: [{ stdin: "Tea\n1.2\nScone\n2.75\nJam\n0.5", out: "Tea................£1.20\nScone..............£2.75\nJam................£0.50\nTOTAL..............£4.45" }, { stdin: "A\n0\nB\n0\nC\n0", out: "A..................£0.00\nB..................£0.00\nC..................£0.00\nTOTAL..............£0.00" }],
+      hidden: [{ stdin: "Extremely long item name here\n3.99\nPie\n4\nCake\n12.5", out: "Extremely long item name here..£3.99\nPie................£4.00\nCake..............£12.50\nTOTAL.............£20.49" }, { stdin: "Coffee\n999.99\nMilk\n0.45\nBun\n1.1", out: "Coffee...........£999.99\nMilk...............£0.45\nBun................£1.10\nTOTAL...........£1001.54" }, { stdin: "\n1\n\n2\n\n3", out: "...................£1.00\n...................£2.00\n...................£3.00\nTOTAL..............£6.00" }],
+      rules: [uses(/\bvoid\s+PrintLine\s*\(\s*string\s+\w+\s*,\s*decimal\s+\w+\s*\)/, "Write void PrintLine(string name, decimal price).", "method"), loops(1, "Use only one loop: the one inside PrintLine.")],
+      hints: ["Everything that changes between the four copies — the name and the price — becomes a parameter.",
+        "Inside PrintLine: string text = price.ToString(\"F2\"); then add dots while the line is too short (and at least two).",
+        "Call it four times: PrintLine(n1, p1); … PrintLine(\"TOTAL\", p1 + p2 + p3);"],
+      answer: `string n1 = Console.ReadLine();
+decimal p1 = decimal.Parse(Console.ReadLine());
+string n2 = Console.ReadLine();
+decimal p2 = decimal.Parse(Console.ReadLine());
+string n3 = Console.ReadLine();
+decimal p3 = decimal.Parse(Console.ReadLine());
+PrintLine(n1, p1);
+PrintLine(n2, p2);
+PrintLine(n3, p3);
+PrintLine("TOTAL", p1 + p2 + p3);
+
+void PrintLine(string name, decimal price)
+{
+    string money = price.ToString("F2");
+    string line = name;
+    for (int i = 0; i < 24 - name.Length - money.Length - 1 || i < 2; i++) line += ".";
+    Console.WriteLine(line + "£" + money);
+}` },
+
+    "k-u3-sort-three": { unit: "U3", lesson: "3.5", kind: "algorithm", title: "Sort three, twice", tier: "core", minutes: 25,
+      concepts: ["ref-param", "overloads"], requires: ["parse", "if-else", "methods", "return"],
+      statement: ["Read three whole numbers, then three decimal numbers (`double`), one per line.", { ol: [
+        "In a `static class Sorter`, write `int Sort3(ref int a, ref int b, ref int c)`, which puts its three variables in ascending order by swapping neighbours and returns how many swaps it made, and an overload `Sort3(ref double a, ref double b, ref double c)`.",
+        "Sort both groups and print `ints: a b c` and `doubles: x y z`.",
+        "Print `swaps: N`, the swaps both calls made together."
+      ] }],
+      starter: `int a = int.Parse(Console.ReadLine());
+int b = int.Parse(Console.ReadLine());
+int c = int.Parse(Console.ReadLine());
+double x = double.Parse(Console.ReadLine());
+double y = double.Parse(Console.ReadLine());
+double z = double.Parse(Console.ReadLine());
+`,
+      examples: [{ stdin: "3\n1\n2\n0.5\n-1.5\n2.25", out: "ints: 1 2 3\ndoubles: -1.5 0.5 2.25\nswaps: 3" }, { stdin: "1\n2\n3\n1\n2\n3", out: "ints: 1 2 3\ndoubles: 1 2 3\nswaps: 0" }],
+      hidden: [{ stdin: "3\n2\n1\n3\n2\n1", out: "ints: 1 2 3\ndoubles: 1 2 3\nswaps: 6" }, { stdin: "5\n5\n5\n0\n0\n0", out: "ints: 5 5 5\ndoubles: 0 0 0\nswaps: 0" }, { stdin: "-2\n7\n-2\n1.1\n1.01\n1.001", out: "ints: -2 -2 7\ndoubles: 1.001 1.01 1.1\nswaps: 4" }],
+      rules: [uses(/static\s+class\s+Sorter\b/, "Put the overloads in a static class Sorter.", "class"),
+        uses(/static\s+int\s+Sort3\s*\(\s*ref\s+int\b/, "Write static int Sort3(ref int a, ref int b, ref int c).", "int"),
+        uses(/static\s+int\s+Sort3\s*\(\s*ref\s+double\b/, "Overload it: Sort3(ref double a, ref double b, ref double c).", "double")],
+      hints: ["Three compare-and-swaps sort three values: (a, b), then (b, c), then (a, b) again.",
+        "A Swap(ref int p, ref int q) and a Swap(ref double p, ref double q) in the same class — the compiler picks by the types.",
+        "In Sort3: int n = 0; if (a > b) { Swap(ref a, ref b); n++; } … return n; — and add up what the two calls return."],
+      answer: `int a = int.Parse(Console.ReadLine());
+int b = int.Parse(Console.ReadLine());
+int c = int.Parse(Console.ReadLine());
+double x = double.Parse(Console.ReadLine());
+double y = double.Parse(Console.ReadLine());
+double z = double.Parse(Console.ReadLine());
+int swaps = Sorter.Sort3(ref a, ref b, ref c);
+swaps += Sorter.Sort3(ref x, ref y, ref z);
+Console.WriteLine($"ints: {a} {b} {c}");
+Console.WriteLine($"doubles: {x} {y} {z}");
+Console.WriteLine($"swaps: {swaps}");
+
+static class Sorter
+{
+    public static int Sort3(ref int a, ref int b, ref int c)
+    {
+        int n = 0;
+        if (a > b) { Swap(ref a, ref b); n++; }
+        if (b > c) { Swap(ref b, ref c); n++; }
+        if (a > b) { Swap(ref a, ref b); n++; }
+        return n;
+    }
+    public static int Sort3(ref double a, ref double b, ref double c)
+    {
+        int n = 0;
+        if (a > b) { Swap(ref a, ref b); n++; }
+        if (b > c) { Swap(ref b, ref c); n++; }
+        if (a > b) { Swap(ref a, ref b); n++; }
+        return n;
+    }
+    static void Swap(ref int p, ref int q)
+    {
+        int t = p;
+        p = q;
+        q = t;
+    }
+    static void Swap(ref double p, ref double q)
+    {
+        double t = p;
+        p = q;
+        q = t;
+    }
+}` },
+
+    "k-u3-banner": { unit: "U3", lesson: "3.4", kind: "refactor", title: "Banners with defaults", tier: "core", minutes: 20,
+      concepts: ["optional-named", "methods"], requires: ["for", "void", "params-args"],
+      statement: ["The starter draws three banners with the same loops pasted three times. Refactor it:", { ol: [
+        "Keep the output exactly the same for any three lines of text.",
+        "Write `void Banner(string text, char border = '*', int pad = 1)` — `pad` spaces either side of the text — and draw all three banners with it.",
+        "Call it with named arguments where you change a default (for example `pad: 0`), and use no more than two loops in all."
+      ] }],
+      starter: `string title = Console.ReadLine();
+string sub = Console.ReadLine();
+string foot = Console.ReadLine();
+string edge = "";
+for (int i = 0; i < title.Length + 6; i++) edge += "#";
+Console.WriteLine(edge);
+Console.WriteLine("#  " + title + "  #");
+Console.WriteLine(edge);
+edge = "";
+for (int i = 0; i < sub.Length + 4; i++) edge += "*";
+Console.WriteLine(edge);
+Console.WriteLine("* " + sub + " *");
+Console.WriteLine(edge);
+edge = "";
+for (int i = 0; i < foot.Length + 2; i++) edge += "-";
+Console.WriteLine(edge);
+Console.WriteLine("-" + foot + "-");
+Console.WriteLine(edge);
+`,
+      examples: [{ stdin: "MENU\nToday\nbye", out: "##########\n#  MENU  #\n##########\n*********\n* Today *\n*********\n-----\n-bye-\n-----" }, { stdin: "Kurenai Café\nOpen 9 to 5\nCash or card", out: "##################\n#  Kurenai Café  #\n##################\n***************\n* Open 9 to 5 *\n***************\n--------------\n-Cash or card-\n--------------" }],
+      hidden: [{ stdin: "\n\n\n", out: "######\n#    #\n######\n****\n*  *\n****\n--\n--\n--" }, { stdin: "x\ny\nz", out: "#######\n#  x  #\n#######\n*****\n* y *\n*****\n---\n-z-\n---" }, { stdin: "A very long title for a banner indeed\nok\n-", out: "###########################################\n#  A very long title for a banner indeed  #\n###########################################\n******\n* ok *\n******\n---\n---\n---" }],
+      rules: [uses(/void\s+Banner\s*\([^)]*=[^)]*\)/, "Give Banner optional parameters (border = '*', pad = 1).", "optional"),
+        uses(/Banner\s*\([^;]*\b(pad|border)\s*:/, "Pass a changed default by name, as pad: 0 or border: '#'.", "named"), loops(2)],
+      hints: ["The width of the edge is the text's length plus the padding on both sides plus the two border characters.",
+        "Build the padding once: string gap = \"\"; for (…) gap += \" \"; — then the middle line is border + gap + text + gap + border.",
+        "Banner(title, '#', pad: 2); Banner(sub); Banner(foot, '-', pad: 0);"],
+      answer: `string title = Console.ReadLine();
+string sub = Console.ReadLine();
+string foot = Console.ReadLine();
+Banner(title, '#', pad: 2);
+Banner(sub);
+Banner(foot, border: '-', pad: 0);
+
+void Banner(string text, char border = '*', int pad = 1)
+{
+    string gap = "";
+    for (int i = 0; i < pad; i++) gap += " ";
+    string edge = "";
+    for (int i = 0; i < text.Length + 2 * pad + 2; i++) edge += border;
+    Console.WriteLine(edge);
+    Console.WriteLine(border + gap + text + gap + border);
+    Console.WriteLine(edge);
+}` },
+
+    "k-u3-times": { unit: "U3", lesson: "3.6", kind: "algorithm", title: "Check the times", tier: "stretch", minutes: 30, phone: false,
+      concepts: ["out-param", "validation"], requires: ["char-string", "for", "guard", "return", "input-loop"],
+      statement: ["Read times, one per line, until `end` (or the input runs out). Do not use `int.Parse` here: read the digits yourself.", { ol: [
+        "Write `bool TryReadTime(string text, out int minutes)`: true only for exactly `HH:MM` — two digits, a colon, two digits — with hours 00–23 and minutes 00–59; `minutes` is then the minutes since midnight.",
+        "For a good time print `HH:MM = N min`; for anything else print `bad: TEXT`.",
+        "At the end print `span S min`, from the earliest good time to the latest, or `span none` if there were no good times."
+      ] }],
+      starter: `string line = Console.ReadLine();
+`,
+      examples: [{ stdin: "09:30\n7:45\n17:05\nend", out: "09:30 = 570 min\nbad: 7:45\n17:05 = 1025 min\nspan 455 min" }, { stdin: "end", out: "span none" }],
+      hidden: [{ stdin: "", out: "span none" }, { stdin: "24:00\n23:60\n00:00\n23:59\nend", out: "bad: 24:00\nbad: 23:60\n00:00 = 0 min\n23:59 = 1439 min\nspan 1439 min" }, { stdin: "12-30\n1230\n12:3a\n 12:30\nend", out: "bad: 12-30\nbad: 1230\nbad: 12:3a\nbad:  12:30\nspan none" }, { stdin: "08:15", out: "08:15 = 495 min\nspan 0 min" }],
+      rules: [uses(/bool\s+TryReadTime\s*\(\s*string\s+\w+\s*,\s*out\s+int\s+\w+\s*\)/, "Write bool TryReadTime(string text, out int minutes).", "out"), bans(/\bint\.Parse\b/, "Read the digits yourself, without int.Parse.", "no-parse")],
+      hints: ["Guard clauses first: wrong length, no colon at index 2, a character that is not a digit — return false (and set minutes = 0, an out must be set).",
+        "A digit's value is c - '0': the hours are (text[0] - '0') * 10 + (text[1] - '0').",
+        "Keep earliest and latest as you go; the span is latest - earliest."],
+      answer: `int earliest = 24 * 60, latest = -1;
+string line = Console.ReadLine();
+while (line != null && line != "end")
+{
+    if (TryReadTime(line, out int m))
+    {
+        Console.WriteLine($"{line} = {m} min");
+        if (m < earliest) earliest = m;
+        if (m > latest) latest = m;
+    }
+    else Console.WriteLine($"bad: {line}");
+    line = Console.ReadLine();
+}
+Console.WriteLine(latest < 0 ? "span none" : $"span {latest - earliest} min");
+
+bool TryReadTime(string text, out int minutes)
+{
+    minutes = 0;
+    if (text.Length != 5 || text[2] != ':') return false;
+    for (int i = 0; i < 5; i++)
+    {
+        if (i != 2 && (text[i] < '0' || text[i] > '9')) return false;
+    }
+    int h = (text[0] - '0') * 10 + (text[1] - '0');
+    int mm = (text[3] - '0') * 10 + (text[4] - '0');
+    if (h > 23 || mm > 59) return false;
+    minutes = h * 60 + mm;
+    return true;
+}` },
+
+    "k-u3-fractions": { unit: "U3", lesson: "3.7", kind: "algorithm", title: "Lowest terms", tier: "core", minutes: 25,
+      concepts: ["recursion", "return"], requires: ["parse", "modulo", "logical", "input-loop", "methods"],
+      statement: ["Read fractions as pairs of lines — a numerator, then a denominator — until a line says `end`.", { ol: [
+        "Write a recursive `int Gcd(int a, int b)` (Euclid: the gcd of a and 0 is a; otherwise it is the gcd of b and a % b), used on the sizes of the numbers.",
+        "For each fraction print `A/B = P/Q`, in lowest terms with any minus sign on P (0 is `0/1`).",
+        "A denominator of 0 prints `A/0 undefined` instead."
+      ] }],
+      starter: `string line = Console.ReadLine();
+`,
+      examples: [{ stdin: "6\n8\n10\n5\nend", out: "6/8 = 3/4\n10/5 = 2/1" }, { stdin: "3\n0\nend", out: "3/0 undefined" }],
+      hidden: [{ stdin: "end", out: "" }, { stdin: "0\n7\n-4\n6\n4\n-6\n-9\n-12\nend", out: "0/7 = 0/1\n-4/6 = -2/3\n4/-6 = -2/3\n-9/-12 = 3/4" }, { stdin: "1071\n462\n17\n1\nend", out: "1071/462 = 51/22\n17/1 = 17/1" }, { stdin: "0\n0\nend", out: "0/0 undefined" }],
+      rules: [uses(/int\s+Gcd\s*\(\s*int\s+\w+\s*,\s*int\s+\w+\s*\)/, "Write int Gcd(int a, int b).", "gcd"), atLeast(/\bGcd\s*\(/g, 3, "Gcd calls itself (and the program calls Gcd).", "recursive")],
+      hints: ["Base case first: if (b == 0) return a; then return Gcd(b, a % b);",
+        "Work on Math.Abs of both, and decide the sign separately: negative when exactly one of them is below zero.",
+        "Divide both sizes by the gcd; when the numerator is 0 the gcd is the denominator's size, so you get 0/1 by itself."],
+      answer: `string line = Console.ReadLine();
+while (line != "end")
+{
+    int a = int.Parse(line);
+    int b = int.Parse(Console.ReadLine());
+    line = Console.ReadLine();
+    if (b == 0)
+    {
+        Console.WriteLine($"{a}/0 undefined");
+        continue;
+    }
+    int g = Gcd(Math.Abs(a), Math.Abs(b));
+    bool negative = a != 0 && (a < 0) != (b < 0);
+    Console.WriteLine($"{a}/{b} = {(negative ? "-" : "")}{Math.Abs(a) / g}/{Math.Abs(b) / g}");
+}
+
+int Gcd(int a, int b)
+{
+    if (b == 0) return a;
+    return Gcd(b, a % b);
+}` },
+
+    "k-u3-digital-root": { unit: "U3", lesson: "3.7", kind: "algorithm", title: "Digital roots", tier: "core", minutes: 20,
+      concepts: ["recursion", "base-case"], requires: ["modulo", "int-division", "methods", "return", "input-loop"],
+      statement: ["Read whole numbers (0 or more), one per line, until `end`. For each, print `N: sum S, root R, steps K` where:", { ol: [
+        "`S` is the sum of its digits, from a recursive `int DigitSum(int n)` (base case: a single digit).",
+        "`R` is its digital root: keep taking the digit sum until one digit is left — recursively too.",
+        "`K` is how many digit sums that took (0 for a number that is already one digit)."
+      ] }],
+      starter: `string line = Console.ReadLine();
+`,
+      examples: [{ stdin: "9875\n7\nend", out: "9875: sum 29, root 2, steps 3\n7: sum 7, root 7, steps 0" }, { stdin: "199\nend", out: "199: sum 19, root 1, steps 3" }],
+      hidden: [{ stdin: "end", out: "" }, { stdin: "0\n10\nend", out: "0: sum 0, root 0, steps 0\n10: sum 1, root 1, steps 1" }, { stdin: "2147483647\nend", out: "2147483647: sum 46, root 1, steps 3" }, { stdin: "999999999\n100000\nend", out: "999999999: sum 81, root 9, steps 2\n100000: sum 1, root 1, steps 1" }],
+      rules: [uses(/int\s+DigitSum\s*\(\s*int\s+\w+\s*\)/, "Write int DigitSum(int n).", "sum"), atLeast(/\bDigitSum\s*\(/g, 3, "DigitSum calls itself.", "recursive")],
+      hints: ["DigitSum: if (n < 10) return n; otherwise the last digit plus the digit sum of the rest: n % 10 + DigitSum(n / 10).",
+        "Root(n): if (n < 10) return n; else return Root(DigitSum(n));",
+        "Steps: Steps(n) is 0 for one digit, else 1 + Steps(DigitSum(n))."],
+      answer: `string line = Console.ReadLine();
+while (line != "end")
+{
+    int n = int.Parse(line);
+    Console.WriteLine($"{n}: sum {DigitSum(n)}, root {Root(n)}, steps {Steps(n)}");
+    line = Console.ReadLine();
+}
+
+int DigitSum(int n)
+{
+    if (n < 10) return n;
+    return n % 10 + DigitSum(n / 10);
+}
+int Root(int n) => n < 10 ? n : Root(DigitSum(n));
+int Steps(int n) => n < 10 ? 0 : 1 + Steps(DigitSum(n));` },
+
+    "k-u3-change": { unit: "U3", lesson: "3.8", kind: "algorithm", title: "The change desk", tier: "stretch", minutes: 30, phone: false,
+      concepts: ["decompose", "validation"], requires: ["methods", "return", "ref-param", "input-loop", "modulo", "int-division"],
+      statement: ["Read sales as pairs of lines — the price, then the money paid, both in whole pence — until `end`. Split the work into at least three methods of your own.", { ol: [
+        "A price of 0 or less, or a payment below 0, prints `invalid`; a payment below the price prints `short by Np`.",
+        "Otherwise print `change Np:` and the coins, largest first, as `count×coin` separated by spaces (`£2 £1 50p 20p 10p 5p 2p 1p`; none at all prints `change 0p: none`).",
+        "At the end print `given Np in C coins`, the totals over every sale."
+      ] }],
+      starter: `string line = Console.ReadLine();
+`,
+      examples: [{ stdin: "320\n500\n99\n100\nend", out: "change 180p: 1×£1 1×50p 1×20p 1×10p\nchange 1p: 1×1p\ngiven 181p in 5 coins" }, { stdin: "250\n200\n0\n50\nend", out: "short by 50p\ninvalid\ngiven 0p in 0 coins" }],
+      hidden: [{ stdin: "end", out: "given 0p in 0 coins" }, { stdin: "100\n100\nend", out: "change 0p: none\ngiven 0p in 0 coins" }, { stdin: "1\n389\n5\n-1\nend", out: "change 388p: 1×£2 1×£1 1×50p 1×20p 1×10p 1×5p 1×2p 1×1p\ninvalid\ngiven 388p in 8 coins" }, { stdin: "1\n10000\nend", out: "change 9999p: 49×£2 1×£1 1×50p 2×20p 1×5p 2×2p\ngiven 9999p in 56 coins" }],
+      rules: [methods(3, "Split it into at least three methods of your own.")],
+      hints: ["A plan: string Check(int price, int paid) returns a problem or \"\"; string Coins(int change) builds the coin list; Take(ref int left, int coin, string name) does one coin.",
+        "Take: int n = left / coin; left %= coin; return n > 0 ? $\"{n}×{name}\" : \"\"; — and add n to a coin counter.",
+        "Join the non-empty pieces with spaces; keep the given and coin totals in variables the methods share."],
+      answer: `int given = 0, coins = 0;
+string line = Console.ReadLine();
+while (line != "end")
+{
+    int price = int.Parse(line);
+    int paid = int.Parse(Console.ReadLine());
+    line = Console.ReadLine();
+    string problem = Check(price, paid);
+    if (problem != "")
+    {
+        Console.WriteLine(problem);
+        continue;
+    }
+    int change = paid - price;
+    given += change;
+    Console.WriteLine($"change {change}p: {Coins(change)}");
+}
+Console.WriteLine($"given {given}p in {coins} coins");
+
+string Check(int price, int paid)
+{
+    if (price <= 0 || paid < 0) return "invalid";
+    if (paid < price) return $"short by {price - paid}p";
+    return "";
+}
+string Coins(int change)
+{
+    int left = change;
+    string text = "";
+    text = Add(text, Take(ref left, 200, "£2"));
+    text = Add(text, Take(ref left, 100, "£1"));
+    text = Add(text, Take(ref left, 50, "50p"));
+    text = Add(text, Take(ref left, 20, "20p"));
+    text = Add(text, Take(ref left, 10, "10p"));
+    text = Add(text, Take(ref left, 5, "5p"));
+    text = Add(text, Take(ref left, 2, "2p"));
+    text = Add(text, Take(ref left, 1, "1p"));
+    return text == "" ? "none" : text;
+}
+string Take(ref int left, int coin, string name)
+{
+    int n = left / coin;
+    left %= coin;
+    coins += n;
+    return n > 0 ? $"{n}×{name}" : "";
+}
+string Add(string text, string piece) => piece == "" ? text : text == "" ? piece : text + " " + piece;` }
   } });
 })();
