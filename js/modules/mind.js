@@ -930,7 +930,8 @@
         return {
           views: (s.reps || 0) + (s.lapses || 0),
           last: s.last || null,
-          due: s.due || null,
+          /* MI-90: a card a lesson introduced but no review has rated is new, not learnt */
+          due: s.reps || s.lapses ? s.due || null : null,
           ivl: s.ivl || 0,
           lapses: s.lapses || 0,
           lastRating: s.g ? s.g - 1 : null,

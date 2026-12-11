@@ -30,6 +30,9 @@
      G · MI-23  the Daily 15's review set is capped at 15 for the SET: with
                 21 cards due, rating 5 and remounting the run (a reload, a
                 redraw) leaves 10, never 15 more
+     H · MI-90  Mind's card deck counts a card a lesson introduced (never
+                rated) as new, not learnt: the deck line reads "4 new",
+                never "4 due · 4 learnt"
      Z · budget  boot JS at or below 5,370,002 B (smoke205), the lazy index
                  current, run_smoke finds this suite
 
@@ -343,6 +346,24 @@ step("G · MI-23: a Daily 15 set stays 15 cards across a reload or redraw", asyn
   K.show("mind", { page: "daily" }); await settleN(3);
   eq(pips(), 10, "after a remount, what is left of the 15");
   assert(/10 left of 10/.test(text(q("[data-ui~='mind.daily-card']"))), "the count agrees");
+  K.show("home"); await settleN(3);
+  eq(app.errors, [], "errors");
+});
+
+/* ---------------- H · MI-90 ---------------- */
+step("H · MI-90: an introduced, never-rated Mind card is new, not learnt", async () => {
+  K.store.state.mind = K.mind.normalise({});
+  if (K.store.state.ui && K.store.state.ui.mind) delete K.store.state.ui.mind.daily;
+  K.mind.concepts().slice(0, 3).forEach((c) => K.mind.introduce(c.id, "2026-11-20"));
+  K.store.save();
+  const keys = K.mind.due("2026-11-27", true);
+  const n = keys.length;
+  assert(n >= 4, "a few cards introduced: " + n);
+  K.mind.rateCard(keys[0], 3); K.mind.rateCard(keys[1], 3);
+  K.show("mind", { page: "cards" }); await settleN(3);
+  const deck = text(q("[data-ui~='mind.review-card'] .k-fc-deck"));
+  /* the two rated are not due today; the rest were never rated: new, none of them learnt */
+  assert(!/learnt/.test(deck) && new RegExp("\\b" + (n - 2) + " new\\b").test(deck), "the deck line: " + deck);
   K.show("home"); await settleN(3);
   eq(app.errors, [], "errors");
 });
