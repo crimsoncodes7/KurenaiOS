@@ -2118,13 +2118,17 @@
       if (target.k === "mem") { const o = evalE(target.o, ctx); if (o instanceof CsObj) { const f = findField(o.cls, target.n); if (f) return f.f.type; const pr = findProp(o.cls, target.n); if (pr) return pr.p.type; } }
       return null;
     }
+    /* a decimal held as a double can sit a hair under a whole number
+       (145.67m * 100 is 14566.999…): .NET's decimal is exact, so a decimal
+       that close to a whole number IS that number before it is truncated */
+    function dtrunc(v) { if (v.m) { const r = Math.round(v.v); if (Math.abs(v.v - r) < 1e-9) return r; } return Math.trunc(v.v); }
     function cast(v, ty, line) {
       const n = ty.name;
       if (v === null) { if (["int", "double", "char", "bool", "long"].includes(n)) throw exc("NullReferenceException", "Object reference not set to an instance of an object.", line); return null; }
       if (ty.arr) { if (v instanceof CsList && v.arr) return v; throw exc("InvalidCastException", "Unable to cast object of type '" + typeName(v) + "' to type '" + n + "[]'.", line); }
       switch (n) {
-        case "byte": if (isNum(v)) { const x = v instanceof D ? Math.trunc(v.v) : nv(v); if (CHECKED && (x < 0 || x > 255)) throw exc("OverflowException", "Arithmetic operation resulted in an overflow.", line); return new B8(x); } break;
-        case "int": case "long": case "short": if (v instanceof B8) return v.v; if (v instanceof D) { if (!isFinite(v.v)) return -2147483648; return Math.trunc(v.v); } if (v instanceof Ch) return nv(v); if (v instanceof CsEnum) return v.value; if (typeof v === "number") return v; break;
+        case "byte": if (isNum(v)) { const x = v instanceof D ? dtrunc(v) : nv(v); if (CHECKED && (x < 0 || x > 255)) throw exc("OverflowException", "Arithmetic operation resulted in an overflow.", line); return new B8(x); } break;
+        case "int": case "long": case "short": if (v instanceof B8) return v.v; if (v instanceof D) { if (!isFinite(v.v)) return -2147483648; return dtrunc(v); } if (v instanceof Ch) return nv(v); if (v instanceof CsEnum) return v.value; if (typeof v === "number") return v; break;
         case "double": case "float": case "decimal": if (isNum(v)) return new D(nv(v)); break;
         case "char": if (isNum(v)) return new Ch(String.fromCharCode(nv(v))); break;
         case "string": if (typeof v === "string") return v; break;
