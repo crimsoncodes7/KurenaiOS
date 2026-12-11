@@ -1057,7 +1057,7 @@
       vary: function (r) {
         var n = 1 + r(1000), w = pick(r, ["café", "naïve", "Zoë", "£10"]);
         return { prompt: "What does this print?", label: "an int's bytes and a word's", params: [],
-          src: "using System.Text;\nConsole.WriteLine(BitConverter.ToString(BitConverter.GetBytes(" + n + ")));\nConsole.WriteLine(Encoding.UTF8.GetBytes(\"" + w + "\").Length + \" \" + (byte)(" + n + " % 256 + 200));", hint: "An int is 4 bytes, least significant first; an accented letter or £ is 2 bytes in UTF-8; (byte) keeps the low 8 bits." };
+          src: "using System.Text;\nint n = " + n + ";\nConsole.WriteLine(BitConverter.ToString(BitConverter.GetBytes(n)));\nConsole.WriteLine(Encoding.UTF8.GetBytes(\"" + w + "\").Length + \" \" + (byte)(n % 256 + 200));", hint: "An int is 4 bytes, least significant first; an accented letter or £ is 2 bytes in UTF-8; (byte) keeps the low 8 bits." };
       } }
   } });
 })();
