@@ -120,7 +120,7 @@ step("D · desk: a locked card and square open the lock, not the unit", async ()
   const card = qa("[data-ui~='code.unit']").find((c) => /U3/.test(c.querySelector(".k-unit-ref").textContent));
   assert(/locked/.test(card.getAttribute("data-state")), "U3 card locked: " + card.getAttribute("data-state"));
   assert(/Opens after U2/.test(card.querySelector("[data-ui~='study.lock-foot']").textContent), "says what it opens after");
-  assert(/locked, opens after u2/i.test(card.getAttribute("aria-label")), "and its name says so: " + card.getAttribute("aria-label"));
+  assert(/locked, opens after U2/.test(card.getAttribute("aria-label")), "and its name says so: " + card.getAttribute("aria-label"));
   const u2 = qa("[data-ui~='code.unit']").find((c) => /U2/.test(c.querySelector(".k-unit-ref").textContent));
   assert(!/locked/.test(u2.getAttribute("data-state") || ""), "U2 open");
   const hash = W.location.hash;

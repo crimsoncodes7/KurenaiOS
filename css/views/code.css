@@ -883,7 +883,10 @@ button.k-cx-dia[data-state~="passed"] { background: var(--code); }
 .k-cx-wk .k-cx-branchgrid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 /* Ready now fills its row whatever the count; a unit's projects sit three
    abreast (two mid-unit and its end), stacked on a narrow screen */
-.k-cx-wk-ready { display: grid; grid-template-columns: repeat(auto-fit, minmax(var(--cx-set-min), 1fr)); gap: var(--sp-12); }
+.k-cx-wk-ready { display: grid; grid-template-columns: minmax(0, 1fr) var(--cx-set-min); gap: var(--sp-12); align-items: stretch; }
+.k-cx-wk-ready > .k-scroller { align-items: stretch; }
+.k-cx-wk-readyrow { display: flex; align-items: stretch; gap: var(--sp-12); }
+.k-cx-wk-readyrow > .k-cx-wkcard { flex: 0 0 var(--cx-set-min); }
 .k-cx-wk-units { display: flex; flex-direction: column; gap: var(--sp-18); }
 .k-cx-wk-unit { display: flex; flex-direction: column; gap: var(--sp-8); }
 .k-cx-wk-unitgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-12); }
@@ -900,6 +903,7 @@ button.k-cx-dia[data-state~="passed"] { background: var(--code); }
 }
 @media (max-width: 860px) {
   .k-cx-wk-unitgrid { grid-template-columns: minmax(0, 1fr); }
+  .k-cx-wk-ready { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 700px) {
   .k-cx-wk .k-cx-branchgrid { grid-template-columns: minmax(0, 1fr); }

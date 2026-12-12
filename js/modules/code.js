@@ -178,7 +178,7 @@
       /* a unit whose prerequisites are not finished is LOCKED (invariant 2,
          12 December 2026): it says what it opens after and shows what is left */
       var card = el("button", { type: "button", class: "k-unit k-cx-unit", "data-ui": "study.unit code.unit", "data-state": lk ? "later locked" : later ? "later" : us.state === "current" ? "current" : null,
-        "aria-label": unitName(u.ref) + " " + u.title + ": " + (!us.released ? "coming later" : lk ? "locked, " + KOS.studyLock.words(lk).toLowerCase() : later ? "not started" : us.done + " of " + us.total + " done"),
+        "aria-label": unitName(u.ref) + " " + u.title + ": " + (!us.released ? "coming later" : lk ? "locked, " + KOS.studyLock.words(lk).replace(/^O/, "o") : later ? "not started" : us.done + " of " + us.total + " done"),
         onclick: function () { if (lk) KOS.studyLock.open({ title: unitName(u.ref) + " · " + u.title, lock: lk }); else openUnit(u.ref); } }, [
         el("span", { class: "k-unit-ref", text: u.ref === "B" ? "Bridge B" : u.ref }),
         el("span", { class: "k-unit-title", text: u.title }),
@@ -453,8 +453,8 @@
     var st = v.done ? "done" : !v.open ? "later" : v.passed ? "started" : "open";
     return el("button", { type: "button", class: "k-cx-branch k-cx-wkcard", "data-ui": "code.weekend-row", "data-id": v.id, "data-state": st + (pick ? " pick" : ""),
       onclick: function () { KOS.show("code", { page: "weekend", id: v.id }); } }, [
-      el("span", { class: "k-cx-branch-h" }, [el("span", { class: "k-mono", text: pick ? "This weekend · " + v.lesson : v.lesson }), el("b", { text: v.title }),
-        el("small", { "data-ui": "code.weekend-state", text: v.done ? "✓ Done" : !v.open ? wkOpensAfter(v) : v.passed ? "Under way" : "Ready" })]),
+      el("span", { class: "k-cx-branch-h" }, [el("span", { class: "k-mono", text: v.lesson }), el("b", { text: v.title }),
+        el("small", { "data-ui": "code.weekend-state", text: v.done ? "✓ Done" : !v.open ? wkOpensAfter(v) : pick ? "This weekend" : v.passed ? "Under way" : "Ready" })]),
       el("span", { class: "k-cx-wkcard-p", text: String(w.brief && w.brief[0] || "").split(/(?<=\.)\s/)[0].replace(/`/g, "") }),
       el("span", { class: "k-bar k-bar--6", role: "img", "aria-label": v.passed + " of " + v.total + " steps passed", style: "--p: " + Math.round(100 * v.passed / Math.max(1, v.total)) + "%" }, [el("i")]),
       el("span", { class: "k-cx-branch-f" }, [el("span", { text: v.passed + " of " + v.total + " steps" }), el("span", { text: w.hours || "1–2 hours" }),
@@ -477,16 +477,22 @@
     if (pick && pick.open && !pick.done) ready = [pick].concat(ready.filter(function (v) { return v.id !== pick.id; }));
     wrap.appendChild(KOS.ui.sectionHeader({ title: "Ready now", sub: ready.length ? plural(ready.length, "project") + " you have the skills for"
       : pick ? "none yet: the next, " + pick.title + ", " + wkOpensAfter(pick).toLowerCase() : "none yet" }));
-    wrap.appendChild(el("div", { class: "k-cx-wk-ready", "data-ui": "code.weekend-ready" }, ready.map(function (v, i) { return wkCard(v, i === 0 && pick && v.id === pick.id); }).concat([
-      el("div", { class: "k-cx-branch k-cx-wkcard k-cx-wkhow", "data-ui": "code.weekend-how" }, [
-        el("span", { class: "k-cx-branch-h" }, [el("b", { text: "How a weekend works" })]),
-        el("ul", { class: "k-cx-wk-prompts" }, [
-          el("li", { text: "A project opens once you've covered the lessons its skills come from — part-way through a unit, not only at its end." }),
-          el("li", { text: "Each step is a task that builds on the one before." }),
-          el("li", { text: "Steps pay nothing alone: the reward pays once, when the last step passes." }),
-          el("li", { text: "Finish with a short reflection, kept on this device." })])
-      ])
-    ])));
+    /* Ready now is one scrolling row (any count fills it, no gaps) beside
+       a fixed "How a weekend works" column */
+    var how = el("div", { class: "k-cx-branch k-cx-wkcard k-cx-wkhow", "data-ui": "code.weekend-how" }, [
+      el("span", { class: "k-cx-branch-h" }, [el("b", { text: "How a weekend works" })]),
+      el("ul", { class: "k-cx-wk-prompts" }, [
+        el("li", { text: "A project opens once you've covered the lessons its skills come from — part-way through a unit, not only at its end." }),
+        el("li", { text: "Each step is a task that builds on the one before." }),
+        el("li", { text: "Steps pay nothing alone: the reward pays once, when the last step passes." }),
+        el("li", { text: "Finish with a short reflection, kept on this device." })])
+    ]);
+    var row = el("div", { class: "k-cx-wk-readyrow", "data-ui": "code.weekend-ready" }, ready.length
+      ? ready.map(function (v, i) { return wkCard(v, i === 0 && pick && v.id === pick.id); })
+      : [el("p", { class: "k-cx-note", text: pick ? "Cover " + pick.opensAfter + " and " + pick.title + " is ready." : "Nothing yet." })]);
+    wrap.appendChild(el("div", { class: "k-cx-wk-ready" }, [
+      ready.length > 1 ? KOS.ui.scroller(row, { label: "Projects ready now", prevLabel: "Scroll to earlier projects", nextLabel: "Scroll to more projects" }) : row,
+      how]));
     var unitsIn = [];
     list.forEach(function (v) { if (unitsIn.indexOf(v.unit) === -1) unitsIn.push(v.unit); });
     var byUnit = el("div", { class: "k-cx-wk-units", "data-ui": "code.weekend-list" });

@@ -621,7 +621,7 @@
         var lk = us.released && KOS.code.lock ? KOS.code.lock(u) : null;
         var name = u === "B" ? "Bridge B" : "Unit " + u.slice(1);
         var b = el("button", { type: "button", class: "k-cx-sq", "data-state": lk ? us.state + " locked" : us.state, "data-ui": "code.path-unit",
-          "aria-label": name + ": " + (!us.released ? "coming later" : lk ? "locked, " + KOS.studyLock.words(lk).toLowerCase() : us.state === "later" ? "not started" : us.done + " of " + us.total + " done"),
+          "aria-label": name + ": " + (!us.released ? "coming later" : lk ? "locked, " + KOS.studyLock.words(lk).replace(/^O/, "o") : us.state === "later" ? "not started" : us.done + " of " + us.total + " done"),
           tabindex: "-1", text: us.state === "done" ? "✓" : lbl,
           onclick: function () { if (lk) KOS.studyLock.open({ title: name, lock: lk }); else if (o.onUnit) o.onUnit(u); } });
         if (us.state === "done") b.setAttribute("title", lbl + " done");
