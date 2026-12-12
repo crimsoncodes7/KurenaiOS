@@ -475,8 +475,11 @@
     main.appendChild(wrap);
     var ready = list.filter(function (v) { return v.open && !v.done; });
     if (pick && pick.open && !pick.done) ready = [pick].concat(ready.filter(function (v) { return v.id !== pick.id; }));
-    wrap.appendChild(KOS.ui.sectionHeader({ title: "Ready now", sub: ready.length ? plural(ready.length, "project") + " you have the skills for"
-      : pick ? "none yet: the next, " + pick.title + ", " + wkOpensAfter(pick).toLowerCase() : "none yet" }));
+    /* nothing ready yet: the row shows the next ones to open instead, so
+       it is never an empty band */
+    var soon = ready.length ? [] : list.filter(function (v) { return !v.open && !v.done; }).slice(0, 4);
+    wrap.appendChild(KOS.ui.sectionHeader({ title: ready.length ? "Ready now" : "Opening next", sub: ready.length ? plural(ready.length, "project") + " you have the skills for"
+      : soon.length ? "none ready yet: each opens after the lesson it names" : "every project is done" }));
     /* Ready now is one scrolling row (any count fills it, no gaps) beside
        a fixed "How a weekend works" column */
     var how = el("div", { class: "k-cx-branch k-cx-wkcard k-cx-wkhow", "data-ui": "code.weekend-how" }, [
@@ -487,11 +490,11 @@
         el("li", { text: "Steps pay nothing alone: the reward pays once, when the last step passes." }),
         el("li", { text: "Finish with a short reflection, kept on this device." })])
     ]);
-    var row = el("div", { class: "k-cx-wk-readyrow", "data-ui": "code.weekend-ready" }, ready.length
-      ? ready.map(function (v, i) { return wkCard(v, i === 0 && pick && v.id === pick.id); })
-      : [el("p", { class: "k-cx-note", text: pick ? "Cover " + pick.opensAfter + " and " + pick.title + " is ready." : "Nothing yet." })]);
+    var cards = ready.length ? ready.map(function (v, i) { return wkCard(v, i === 0 && pick && v.id === pick.id); }) : soon.map(function (v) { return wkCard(v, false); });
+    var row = el("div", { class: "k-cx-wk-readyrow", "data-ui": ready.length ? "code.weekend-ready" : "code.weekend-soon" }, cards.length ? cards
+      : [el("p", { class: "k-cx-note", text: "Every weekend project is done." })]);
     wrap.appendChild(el("div", { class: "k-cx-wk-ready" }, [
-      ready.length > 1 ? KOS.ui.scroller(row, { label: "Projects ready now", prevLabel: "Scroll to earlier projects", nextLabel: "Scroll to more projects" }) : row,
+      cards.length > 1 ? KOS.ui.scroller(row, { label: "Projects ready now", prevLabel: "Scroll to earlier projects", nextLabel: "Scroll to more projects" }) : row,
       how]));
     var unitsIn = [];
     list.forEach(function (v) { if (unitsIn.indexOf(v.unit) === -1) unitsIn.push(v.unit); });

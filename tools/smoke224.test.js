@@ -85,6 +85,11 @@ step("A · one project per unit 1–6 and Bridge B, well-formed, skills from its
 });
 
 step("B · the Weekend page lists every project; one not yet covered opens later", async () => {
+  /* a new learner: nothing ready, the row shows the next four to open (no empty band) */
+  K.show("code", { page: "weekend" }); await app.settle();
+  eq(qa("[data-ui~='code.weekend-ready']").length, 0, "nothing ready yet");
+  eq(qa("[data-ui~='code.weekend-soon'] [data-ui~='code.weekend-row']").map((r) => r.getAttribute("data-id")),
+    ["wp-u1-bake-sale", "wp-u1-parkrun", "wp-u1-cafe-till", "wp-u2-tennis-court"], "the next four to open, in course order");
   covered(["U1"]);
   K.show("code", { page: "weekend" }); await app.settle();
   const rows = qa("[data-ui~='code.weekend-list'] [data-ui~='code.weekend-row']");
