@@ -151,5 +151,96 @@
         answer: u1d }
     ] };
 
+  /* ================================================================
+     Unit 1 (lesson 1.6) · the parkrun card: input, parsing, casts, formats
+     ================================================================ */
+  var u1e = src(
+    'string name = Console.ReadLine();',
+    'int seconds = int.Parse(Console.ReadLine());',
+    'int minutes = seconds / 60;',
+    'int secs = seconds % 60;',
+    'Console.WriteLine($"{name} finished in {minutes}:{secs:D2}");');
+  var u1f = src(u1e,
+    '',
+    'double km = double.Parse(Console.ReadLine());',
+    'int pace = (int)(seconds / km);',
+    'Console.WriteLine($"Pace: {pace / 60}:{pace % 60:D2} per km");',
+    'double speed = km / (seconds / 3600.0);',
+    'Console.WriteLine($"Speed: {speed:F1} km/h");');
+  var u1g = src(u1f,
+    '',
+    'int position = int.Parse(Console.ReadLine());',
+    'int finishers = int.Parse(Console.ReadLine());',
+    'int ahead = finishers - position;',
+    'double percent = (double)ahead / finishers * 100;',
+    'Console.WriteLine($"Finish token: P{position:D4}");',
+    'Console.WriteLine($"Ahead of {ahead} of {finishers} runners ({percent:F1}%)");');
+  var u1h = src(u1g,
+    '',
+    'const int FasterPerKm = 5;',
+    'int target = seconds - (int)(FasterPerKm * km);',
+    'int targetPace = (int)(target / km);',
+    'Console.WriteLine($"Next week: {target / 60}:{target % 60:D2} ({targetPace / 60}:{targetPace % 60:D2} per km)");');
+  function mmss(s) { return Math.floor(s / 60) + ":" + ("0" + s % 60).slice(-2); }
+  /* the expected card for one runner, up to step n */
+  function park(name, s, km, pos, fin, n) {
+    var out = [name + " finished in " + mmss(s)];
+    if (n >= 2) out.push("Pace: " + mmss(Math.trunc(s / km)) + " per km", "Speed: " + (km / (s / 3600)).toFixed(1) + " km/h");
+    if (n >= 3) out.push("Finish token: P" + ("000" + pos).slice(-4), "Ahead of " + (fin - pos) + " of " + fin + " runners (" + ((fin - pos) / fin * 100).toFixed(1) + "%)");
+    if (n >= 4) { var t = s - Math.trunc(5 * km); out.push("Next week: " + mmss(t) + " (" + mmss(Math.trunc(t / km)) + " per km)"); }
+    return out.join("\n");
+  }
+  function parkCases(list, n) {
+    return list.map(function (x) {
+      var input = [x[0], x[1]];
+      if (n >= 2) input.push(x[2]);
+      if (n >= 3) input.push(x[3], x[4]);
+      return { stdin: input.join("\n"), out: park(x[0], x[1], x[2], x[3], x[4], n) };
+    });
+  }
+  var parkEx = [["Ada", 1625, 5, 57, 312], ["Sam", 600, 2, 3, 88]];
+  var parkHid = [["Priya", 1059, 5, 1, 420], ["Tom", 3725, 5, 300, 300], ["Kai", 1200, 5, 9, 150], ["Mo", 547, 2, 40, 61]];
+  W["wp-u1-parkrun"] = { unit: "U1", lesson: "1.6", title: "The parkrun card", hours: "1–2 hours",
+    brief: [
+      "Every Saturday morning hundreds of people run 5 km round the park, and the volunteers type each finish into a laptop. You are going to write the program that turns one runner's finish into the card they get afterwards: their time, their pace and speed, their finish token and a target for next week.",
+      "The laptop gives you everything as typed lines, so the whole project is reading and converting: `int.Parse`, `double.Parse`, casts that cut a double down to whole seconds, and formats such as `:D2` and `:F1`. Junior parkrun is 2 km, so nothing may assume the distance is 5."
+    ],
+    skills: ["readline", "parse", "casting", "interpolation", "format", "int-division", "modulo", "const"],
+    reward: { xp: 50, gold: 6, hp: 0 },
+    reflect: ["Where did a cast change the answer, and how did you notice?", "Why does `seconds / 3600.0` need the .0, and what happens without it?", "If a runner typed their time as 27:05 instead of 1625 seconds, what would you need to learn to read it?"],
+    steps: [
+      { id: "wp-u1-parkrun-1", title: "The finish time", tier: "warm-up", minutes: 15, concepts: ["readline", "parse"], requires: ["interpolation", "int-division", "modulo"],
+        statement: ["Read the runner's name, then their time in whole seconds.", "Print the time as minutes and seconds, the seconds always with two digits:", { code: { lang: "", src: "Ada finished in 27:05" } }, "A slow walker can take over an hour; that is fine: `62:05`."],
+        starter: "string name = Console.ReadLine();\n// Read the time in seconds as an int.\n\n// Split it into minutes and seconds, then print the line.\n",
+        examples: parkCases(parkEx, 1),
+        hidden: parkCases(parkHid, 1),
+        hints: ["int.Parse(Console.ReadLine()) turns the typed line into an int.", "Minutes are seconds / 60; the seconds left over are seconds % 60.", "{secs:D2} pads a number to two digits, so 5 prints as 05."],
+        answer: u1e },
+      { id: "wp-u1-parkrun-2", title: "Pace and speed", tier: "core", minutes: 20, concepts: ["casting", "parse"], requires: ["format", "int-division"],
+        statement: ["A third line is the distance in km (5, or 2 at junior parkrun). Read it as a `double`.", "The pace is the time for each km, cut down to whole seconds with a cast. The speed is km per hour, to one decimal place. Print:", { code: { lang: "", src: "Pace: 5:25 per km\nSpeed: 11.1 km/h" } }],
+        starter: next(u1e, "read the distance, then print the pace (whole seconds a km) and the speed in km/h."),
+        examples: parkCases(parkEx, 2),
+        hidden: parkCases(parkHid, 2),
+        rules: [uses(/\(\s*int\s*\)/, "Cut the pace down to whole seconds with a cast: (int)(…).", "cast")],
+        hints: ["double.Parse reads a number that may have a decimal point.", "seconds / km is a double (an int divided by a double); (int)( … ) cuts off the fraction.", "The hours are seconds / 3600.0 (the .0 keeps it a double), so the speed is km / (seconds / 3600.0); print it with :F1."],
+        answer: u1f },
+      { id: "wp-u1-parkrun-3", title: "The finish token", tier: "core", minutes: 20, concepts: ["casting", "format"], requires: ["parse", "interpolation"],
+        statement: ["Two more lines: the runner's finishing position and how many finished.", "The finish token is the position with four digits after a P. Then say how many runners finished behind, and what percentage of the field that is, to one decimal place:", { code: { lang: "", src: "Finish token: P0057\nAhead of 255 of 312 runners (81.7%)" } }],
+        starter: next(u1f, "read the position and the number of finishers; print the token and how many were behind."),
+        examples: parkCases(parkEx, 3),
+        hidden: parkCases(parkHid, 3),
+        rules: [uses(/:D4\b/, "Pad the token to four digits with :D4.", "d4")],
+        hints: ["{position:D4} prints 57 as 0057.", "255 / 312 between two ints is 0. Cast one of them first: (double)ahead / finishers.", "Multiply by 100 after the division and print with :F1. The % sign after it is just text."],
+        answer: u1g },
+      { id: "wp-u1-parkrun-4", title: "Next week's target", tier: "stretch", minutes: 20, concepts: ["const", "casting"], requires: ["format", "modulo"],
+        statement: ["Next week's target is 5 seconds a km faster; keep the 5 in a `const`.", "Take 5 seconds for every km off the time (as whole seconds), then work out that target's pace the same way as before. Print:", { code: { lang: "", src: "Next week: 26:40 (5:20 per km)" } }],
+        starter: next(u1g, "a target 5 seconds a km faster, with its pace."),
+        examples: parkCases(parkEx, 4),
+        hidden: parkCases(parkHid, 4),
+        rules: [uses(/\bconst\s+int\b/, "Keep the 5 seconds a km in a const int.", "const")],
+        hints: ["FasterPerKm * km is a double (25.0 for 5 km); cast it before taking it off an int.", "int target = seconds - (int)(FasterPerKm * km);", "The target's pace is (int)(target / km), printed like the pace in step 2."],
+        answer: u1h }
+    ] };
+
   K.add({ weekend: W });
 })();
