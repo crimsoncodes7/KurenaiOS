@@ -16,7 +16,7 @@ the service-worker version). Git holds the rest.
   `kos_reports` migration `20261012000001` is applied; so is `kos_money`
   (`20261019000001`, 19 October 2026), live since the Money and Goals release.
 - Latest release: sw `kos-qol-16` (12 December 2026, on main; immutable
-  IMMUTABLE_URL). Branch `fix/code-step-help` (smoke228, gate 209): a
+  https://19b475ac.kurenai-os.pages.dev). Branch `fix/code-step-help` (smoke228, gate 209): a
   weekend step passed after its answer was opened now counts (before, its
   pass recorded nothing and the project could never finish — the café
   till's step 3), proving none of its skills; the café till's step 3 rule

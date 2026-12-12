@@ -183,3 +183,7 @@ Related: [[money-goals]], [[code-study-space]], [[japanese-study-space]], [[two-
 - Parked, NOT deployed: branch wip/weekend-empty-row (ee28ad54) — the Projects page's "Opening next" row for a learner with nothing ready (that state currently leaves an empty band). smoke224/226/56 pass on it; needs the full gate and a visual check, then a release.
 - Follow-up found by an agent: the in-app C# interpreter (js/labs/cs-interp.js) accepts de-DE decimal.TryParse("9.50") as 950 where .NET refuses; record-shop cases avoid it.
 - Carbon audits N4b together with kos-qol-14 and kos-qol-15. smoke212 stays reserved for N4b.
+
+## 12 December 2026 (evening): kos-qol-16 released
+- Production kos-qol-16 (main, immutable https://19b475ac.kurenai-os.pages.dev), branch fix/code-step-help, smoke228, gate 209 (213–228): a weekend step passed after its answer was opened now counts (passAt, seenPass; proves no skills) — before, the café till's step 3 could never complete; the café till step 3 const rule takes any constant; the editor's status bar says "Live help off" when the full runtime isn't on the device (CO-40 means live help never downloads it unasked), its button opening the runtime dialog.
+- The user should press Check on the café till's step 3 once more to record it (their step 4 already passed, so the project then finishes and pays).
