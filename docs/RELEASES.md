@@ -15,7 +15,21 @@ the service-worker version). Git holds the rest.
   `5bece3e`). `ai-chat` is deployed as version 6 (images for Gemini, 26 October 2026); the
   `kos_reports` migration `20261012000001` is applied; so is `kos_money`
   (`20261019000001`, 19 October 2026), live since the Money and Goals release.
-- Latest release: sw `kos-qol-14` (11 December 2026, on main; immutable
+- Latest release: sw `kos-qol-15` (12 December 2026, on main; immutable
+  IMMUTABLE_URL). Branch `fix/code-desk-12`: the Code desk fixes (a
+  finished lesson keeps its retrieval tick and a lost one is restored,
+  early units' retrieval comes back sooner, Do another Daily 20, a
+  capstone lights only once its stage is finished, the Projects card in
+  row two with a weekend state and the Retrieval due card showing the
+  next two; smoke225); PREREQUISITE LOCKS across Code, Japanese, Mind and
+  Creatives (invariant 2 rewritten: the A-levels never lock; a unit opens
+  once the one before is finished — lessons and work, never a review —
+  and anything begun stays open; `KOS.studyLock`, smoke226–227); and
+  SKILL-GATED weekend projects: 14 new mid-unit projects (three a unit
+  for units 1–6 and Bridge B, the seven end-of-unit ids unchanged), each
+  opening when its skills are covered, and the Projects page's Ready now
+  row (smoke224). 8,200 programs agree with .NET; gate 208.
+- Previous release: sw `kos-qol-14` (11 December 2026; immutable
   https://81cf3c11.kurenai-os.pages.dev). The December audit's final batch and Code's practice
   banks together (branch `fix/2026-12-final`). The final batch
   (smoke216–219): final/a's study fixes (ST-45, 46, 48, 53, 54, 55, HR-35;
