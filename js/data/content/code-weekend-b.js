@@ -800,5 +800,202 @@
         answer: u6md }
     ] };
 
+  /* ================================================================
+     Bridge B (B.3) · the package audit: .csproj text, NuGet versions
+     ================================================================ */
+  var ubpre = [
+    '    Match tf = Regex.Match(line, @"<TargetFramework>(?<tf>[^<]+)</TargetFramework>");',
+    '    Match ot = Regex.Match(line, @"<OutputType>(?<ot>[^<]+)</OutputType>");',
+    '    Match pr = Regex.Match(line, @"<PackageReference\\s+Include=""(?<id>[^""]+)""(\\s+Version=""(?<v>[^""]*)"")?");'];
+  var ubpshow = 'Console.WriteLine(version == "" ? $"  {id} (no version)" : $"  {id} {version}");';
+  var ubpread = [
+    'using System.Text.RegularExpressions;',
+    '',
+    'var paths = new List<string>();',
+    'var targets = new List<string>();',
+    'var kinds = new List<string>();',
+    'var refs = new List<List<(string id, string version)>>();'];
+  function ubploop(latestPart) {
+    return [
+      'string line;',
+      'while ((line = Console.ReadLine()) != null)',
+      '{',
+      '    Match head = Regex.Match(line, @"^== (?<path>.+) ==$");'].concat(latestPart ? [
+      '    if (head.Success && head.Groups["path"].Value == "latest")',
+      '    {',
+      '        inLatest = true;',
+      '        continue;',
+      '    }',
+      '    if (inLatest)',
+      '    {',
+      '        string[] p = line.Trim().Split(\' \');',
+      '        if (p.Length == 2) latest[p[0]] = p[1];',
+      '        continue;',
+      '    }'] : [], [
+      '    if (head.Success)',
+      '    {',
+      '        paths.Add(head.Groups["path"].Value);',
+      '        targets.Add("not set");',
+      '        kinds.Add("Library");',
+      '        refs.Add(new List<(string id, string version)>());',
+      '        continue;',
+      '    }',
+      '    if (paths.Count == 0) continue;',
+      '    int at = paths.Count - 1;'], ubpre, [
+      '    if (tf.Success) targets[at] = tf.Groups["tf"].Value;',
+      '    if (ot.Success) kinds[at] = ot.Groups["ot"].Value;',
+      '    if (pr.Success) refs[at].Add((pr.Groups["id"].Value, pr.Groups["v"].Value));',
+      '}',
+      'if (paths.Count == 0)',
+      '{',
+      '    Console.WriteLine("No projects");',
+      '    return;',
+      '}',
+      'for (int i = 0; i < paths.Count; i++)',
+      '{',
+      '    Console.WriteLine($"{NameOf(paths[i])} ({targets[i]}, {kinds[i]})");',
+      '    if (refs[i].Count == 0) Console.WriteLine("  no packages");',
+      '    foreach (var (id, version) in refs[i]) ' + ubpshow,
+      '}',
+      'var seenIn = new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);',
+      'var versions = new Dictionary<string, HashSet<string>>(StringComparer.OrdinalIgnoreCase);',
+      'var order = new List<string>();',
+      'for (int i = 0; i < paths.Count; i++)',
+      '{',
+      '    foreach (var (id, version) in refs[i])',
+      '    {',
+      '        if (version == "") continue;',
+      '        if (!seenIn.ContainsKey(id))',
+      '        {',
+      '            seenIn[id] = new List<string>();',
+      '            versions[id] = new HashSet<string>();',
+      '            order.Add(id);',
+      '        }',
+      '        seenIn[id].Add($"{version} in {NameOf(paths[i])}");',
+      '        versions[id].Add(version);',
+      '    }',
+      '}',
+      'var clashes = new List<string>();',
+      'foreach (string id in order)',
+      '    if (versions[id].Count > 1) clashes.Add($"  {id}: {string.Join(", ", seenIn[id])}");',
+      'if (clashes.Count == 0) Console.WriteLine("No version clashes");',
+      'else',
+      '{',
+      '    Console.WriteLine("Version clashes:");',
+      '    foreach (string c in clashes) Console.WriteLine(c);',
+      '}']);
+  }
+  var ubpname = [
+    'string NameOf(string path)',
+    '{',
+    '    string file = path.Substring(path.LastIndexOf(\'/\') + 1);',
+    '    return file.EndsWith(".csproj") ? file.Substring(0, file.Length - 7) : file;',
+    '}'];
+  var ubpa = src.apply(null, ['using System.Text.RegularExpressions;', '',
+    'string target = "not set", kind = "Library";',
+    'var packages = new List<(string id, string version)>();',
+    'string line;',
+    'while ((line = Console.ReadLine()) != null)',
+    '{'].concat(ubpre, [
+    '    if (tf.Success) target = tf.Groups["tf"].Value;',
+    '    if (ot.Success) kind = ot.Groups["ot"].Value;',
+    '    if (pr.Success) packages.Add((pr.Groups["id"].Value, pr.Groups["v"].Value));',
+    '}',
+    'Console.WriteLine($"Target: {target} ({kind})");',
+    'if (packages.Count == 0) Console.WriteLine("Packages: none");',
+    'else',
+    '{',
+    '    Console.WriteLine($"Packages: {packages.Count}");',
+    '    foreach (var (id, version) in packages) ' + ubpshow,
+    '}']));
+  var ubpb = src.apply(null, ubpread.concat(ubploop(false), [''], ubpname));
+  var ubpc = src.apply(null, ubpread.concat([
+    'var latest = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);',
+    'bool inLatest = false;'], ubploop(true), [
+    'if (latest.Count == 0)',
+    '{',
+    '    Console.WriteLine("No latest versions to compare");',
+    '    return;',
+    '}',
+    'var commands = new List<string>();',
+    'int majors = 0;',
+    'for (int i = 0; i < paths.Count; i++)',
+    '{',
+    '    foreach (var (id, version) in refs[i])',
+    '    {',
+    '        if (version == "" || !latest.TryGetValue(id, out string newest)) continue;',
+    '        string bump = Bump(version, newest);',
+    '        if (bump == "") continue;',
+    '        commands.Add($"  dotnet add {paths[i]} package {id} --version {newest}   # {bump}");',
+    '        if (bump == "major") majors++;',
+    '    }',
+    '}',
+    'if (commands.Count == 0) Console.WriteLine("Everything is up to date");',
+    'else',
+    '{',
+    '    Console.WriteLine("Updates:");',
+    '    foreach (string c in commands) Console.WriteLine(c);',
+    '    Console.WriteLine($"{commands.Count} {(commands.Count == 1 ? "update" : "updates")}, {majors} major");',
+    '}',
+    ''], ubpname, [
+    'string Bump(string from, string to)',
+    '{',
+    '    int[] a = Parts(from), b = Parts(to);',
+    '    if (b[0] != a[0]) return b[0] > a[0] ? "major" : "";',
+    '    if (b[1] != a[1]) return b[1] > a[1] ? "minor" : "";',
+    '    return b[2] > a[2] ? "patch" : "";',
+    '}',
+    'int[] Parts(string version)',
+    '{',
+    '    string[] p = version.Split(\'.\');',
+    '    int[] n = new int[3];',
+    '    for (int i = 0; i < 3 && i < p.Length; i++)',
+    '        if (int.TryParse(p[i], out int x)) n[i] = x;',
+    '    return n;',
+    '}']));
+  var CS_CLI = "<Project Sdk=\"Microsoft.NET.Sdk\">\n  <PropertyGroup>\n    <OutputType>Exe</OutputType>\n    <TargetFramework>net10.0</TargetFramework>\n  </PropertyGroup>\n  <ItemGroup>\n    <PackageReference Include=\"Spectre.Console\" Version=\"0.49.1\" />\n    <PackageReference Include=\"Humanizer\" Version=\"2.14.1\" />\n    <ProjectReference Include=\"..\\Kurenai.Core\\Kurenai.Core.csproj\" />\n  </ItemGroup>\n</Project>";
+  var CS_CORE = "<Project Sdk=\"Microsoft.NET.Sdk\">\n  <PropertyGroup>\n    <TargetFramework>net10.0</TargetFramework>\n    <Nullable>enable</Nullable>\n  </PropertyGroup>\n  <ItemGroup>\n    <PackageReference Include=\"humanizer\" Version=\"2.11.10\" />\n    <PackageReference Include=\"Microsoft.Data.Sqlite\" Version=\"10.0.0\" />\n  </ItemGroup>\n</Project>";
+  var CS_TESTS = "<Project Sdk=\"Microsoft.NET.Sdk\">\n  <PropertyGroup>\n    <TargetFramework>net10.0</TargetFramework>\n    <IsPackable>false</IsPackable>\n  </PropertyGroup>\n  <ItemGroup>\n    <PackageReference Include=\"xunit\" Version=\"2.9.2\" />\n    <PackageReference Include=\"Microsoft.NET.Test.Sdk\" Version=\"17.12.0\" />\n    <PackageReference Include=\"xunit.runner.visualstudio\" />\n  </ItemGroup>\n</Project>";
+  var CS_BARE = "<Project Sdk=\"Microsoft.NET.Sdk\">\n  <PropertyGroup>\n    <TargetFramework>net8.0</TargetFramework>\n  </PropertyGroup>\n</Project>";
+  var SLN = "== src/Kurenai.Cli/Kurenai.Cli.csproj ==\n" + CS_CLI + "\n== src/Kurenai.Core/Kurenai.Core.csproj ==\n" + CS_CORE + "\n== tests/Kurenai.Tests/Kurenai.Tests.csproj ==\n" + CS_TESTS;
+  var SLN_OUT = "Kurenai.Cli (net10.0, Exe)\n  Spectre.Console 0.49.1\n  Humanizer 2.14.1\nKurenai.Core (net10.0, Library)\n  humanizer 2.11.10\n  Microsoft.Data.Sqlite 10.0.0\nKurenai.Tests (net10.0, Library)\n  xunit 2.9.2\n  Microsoft.NET.Test.Sdk 17.12.0\n  xunit.runner.visualstudio (no version)\nVersion clashes:\n  Humanizer: 2.14.1 in Kurenai.Cli, 2.11.10 in Kurenai.Core";
+  var SLN2 = "== Notes/Notes.csproj ==\n" + CS_BARE + "\n== Notes.Tests/Notes.Tests.csproj ==\n" + CS_TESTS.replace("17.12.0", "17.11.1");
+  var SLN2_OUT = "Notes (net8.0, Library)\n  no packages\nNotes.Tests (net10.0, Library)\n  xunit 2.9.2\n  Microsoft.NET.Test.Sdk 17.11.1\n  xunit.runner.visualstudio (no version)\nNo version clashes";
+  var LATEST = "\n== latest ==\nSpectre.Console 0.50.0\nHumanizer 2.14.1\nMicrosoft.Data.Sqlite 10.0.1\nxunit 2.9.3\nMicrosoft.NET.Test.Sdk 18.0.0";
+  W["wp-ub-package-audit"] = { unit: "B", lesson: "B.3", title: "The package audit", hours: "1–2 hours",
+    brief: [
+      "A solution is a folder of projects, and every project's `.csproj` file names the NuGet packages it uses and the version of each. With three projects it is easy for one to drift behind: the command-line app on one version of a package, the library under it on an older one.",
+      "You are going to write an audit tool, here in the app, that reads the text of the `.csproj` files. It names each project's target and packages, spots a package used at two different versions, and writes the `dotnet add package` commands that would bring everything up to date, marking the major updates that need a careful look. It runs on units 1 to 6, aimed at the files of lesson B.3."
+    ],
+    skills: ["nuget", "solutions", "dotnet-cli", "regex-groups", "dictionary", "comparison"],
+    reward: { xp: 40, gold: 5, hp: 0 },
+    reflect: ["Open a `.csproj` of your own. Which lines would your audit find, and which would it miss?", "Why does the audit treat `Humanizer` and `humanizer` as one package, and where else in .NET does case not matter?", "A major update can break your code. What would you do before running the commands your tool printed?"],
+    steps: [
+      { id: "wp-ub-package-audit-1", title: "Read one project file", tier: "warm-up", minutes: 20, concepts: ["nuget"], requires: ["regex-groups", "input-loop"],
+        statement: ["The input is the text of one `.csproj` file. Read every line until the input ends (`Console.ReadLine()` returns `null`).", "Find its `<TargetFramework>`, its `<OutputType>` (a project without one is a `Library`) and every `<PackageReference Include=\"…\" Version=\"…\" />` (Include always comes first). Print:", { code: { lang: "", src: "Target: net10.0 (Exe)\nPackages: 2\n  Spectre.Console 0.49.1\n  Humanizer 2.14.1" } }, "A reference with no Version prints `  xunit.runner.visualstudio (no version)`. With no packages print `Packages: none`; with no target, `Target: not set`. A `ProjectReference` is not a package."],
+        starter: "using System.Text.RegularExpressions;\n\nstring target = \"not set\", kind = \"Library\";\nvar packages = new List<(string id, string version)>();\nstring line;\n\n// Read to the end; match the target, the output type and each PackageReference.\n",
+        examples: [{ stdin: CS_CLI, out: "Target: net10.0 (Exe)\nPackages: 2\n  Spectre.Console 0.49.1\n  Humanizer 2.14.1" }, { stdin: CS_BARE, out: "Target: net8.0 (Library)\nPackages: none" }],
+        hidden: [{ stdin: CS_TESTS, out: "Target: net10.0 (Library)\nPackages: 3\n  xunit 2.9.2\n  Microsoft.NET.Test.Sdk 17.12.0\n  xunit.runner.visualstudio (no version)" }, { stdin: "", out: "Target: not set (Library)\nPackages: none" }, { stdin: "<Project Sdk=\"Microsoft.NET.Sdk.Web\">\n<PropertyGroup><TargetFramework>net9.0</TargetFramework><OutputType>Exe</OutputType></PropertyGroup>\n<ItemGroup><PackageReference Include=\"Serilog\" Version=\"4.1.0\"/></ItemGroup>\n</Project>", out: "Target: net9.0 (Exe)\nPackages: 1\n  Serilog 4.1.0" }],
+        rules: [uses(/\(\?<\w+>/, "Use named groups in your patterns.", "groups")],
+        hints: ["while ((line = Console.ReadLine()) != null) reads to the end of the input.", "@\"<TargetFramework>(?<tf>[^<]+)</TargetFramework>\" captures the text between the tags; m.Groups[\"tf\"].Value reads it.", "In a verbatim string a quote is written twice: @\"<PackageReference\\s+Include=\"\"(?<id>[^\"\"]+)\"\"(\\s+Version=\"\"(?<v>[^\"\"]*)\"\")?\" makes the Version part optional; its group's Value is \"\" when it is missing."],
+        answer: ubpa },
+      { id: "wp-ub-package-audit-2", title: "The whole solution", tier: "core", minutes: 30, concepts: ["solutions", "nuget"], requires: ["dictionary", "comparison"],
+        statement: ["The input is now every project in a solution, each one after a heading line with its path: `== src/Kurenai.Core/Kurenai.Core.csproj ==`. Lines before the first heading are ignored.", "Print each project by its name (the file name without `.csproj`), its target and kind, and its packages, or `  no packages`:", { code: { lang: "", src: "Kurenai.Cli (net10.0, Exe)\n  Spectre.Console 0.49.1\n  Humanizer 2.14.1\nKurenai.Core (net10.0, Library)\n  humanizer 2.11.10" } }, "Then list every package used at more than one version (NuGet package ids ignore case), in the order the packages first appear, or print `No version clashes`:", { code: { lang: "", src: "Version clashes:\n  Humanizer: 2.14.1 in Kurenai.Cli, 2.11.10 in Kurenai.Core" } }, "References with no version take no part in clashes. With no headings at all print `No projects`."],
+        starter: next(ubpa, "read several projects, each after an `== path ==` heading; print each, then the packages used at more than one version."),
+        examples: [{ stdin: SLN, out: SLN_OUT }, { stdin: SLN2, out: SLN2_OUT }],
+        hidden: [{ stdin: CS_CLI, out: "No projects" }, { stdin: "== A/A.csproj ==\n<PackageReference Include=\"Dapper\" Version=\"2.1.35\" />\n== B/B.csproj ==\n<PackageReference Include=\"dapper\" Version=\"2.1.35\" />\n<PackageReference Include=\"Polly\" Version=\"8.4.2\" />\n== C/C.csproj ==\n<PackageReference Include=\"POLLY\" Version=\"8.5.0\" />\n<PackageReference Include=\"DAPPER\" Version=\"2.1.28\" />", out: "A (not set, Library)\n  Dapper 2.1.35\nB (not set, Library)\n  dapper 2.1.35\n  Polly 8.4.2\nC (not set, Library)\n  POLLY 8.5.0\n  DAPPER 2.1.28\nVersion clashes:\n  Dapper: 2.1.35 in A, 2.1.35 in B, 2.1.28 in C\n  Polly: 8.4.2 in B, 8.5.0 in C" }, { stdin: "== Tool.csproj ==\n" + CS_CLI, out: "Tool (net10.0, Exe)\n  Spectre.Console 0.49.1\n  Humanizer 2.14.1\nNo version clashes" }, { stdin: "", out: "No projects" }],
+        rules: [uses(/StringComparer\.OrdinalIgnoreCase/, "Key the packages with StringComparer.OrdinalIgnoreCase: NuGet ids ignore case.", "ignorecase")],
+        hints: ["Keep one entry per project in parallel lists (paths, targets, kinds, and a List of package tuples); a heading adds a new entry, and every other line belongs to the last one.", "The name is the text after the last '/' with \".csproj\" cut off: path.Substring(path.LastIndexOf('/') + 1).", "For the clashes, a Dictionary<string, HashSet<string>> of each package's versions, made with StringComparer.OrdinalIgnoreCase, plus a List<string> for the order; a set with more than one version is a clash."],
+        answer: ubpb },
+      { id: "wp-ub-package-audit-3", title: "Plan the updates", tier: "stretch", minutes: 30, concepts: ["dotnet-cli", "nuget"], requires: ["split", "tryparse"],
+        statement: ["After the projects comes a heading `== latest ==` and the newest version of each package on NuGet, one `Id version` a line. (Ids still ignore case.)", "After the clashes, print the command that brings each out-of-date reference up to the newest version, project by project, and whether it is a major, minor or patch update:", { code: { lang: "", src: "Updates:\n  dotnet add src/Kurenai.Cli/Kurenai.Cli.csproj package Spectre.Console --version 0.50.0   # minor\n…\n5 updates, 1 major" } }, "Versions are numbers separated by dots (a missing part counts as 0). Skip references with no version, packages not in the latest list and anything already as new or newer. If none need updating print `Everything is up to date`; with no `latest` section at all, `No latest versions to compare`."],
+        starter: next(ubpb, "read the `== latest ==` section into a dictionary, then print a dotnet add package command for each reference that is behind."),
+        examples: [{ stdin: SLN + LATEST, out: SLN_OUT + "\nUpdates:\n  dotnet add src/Kurenai.Cli/Kurenai.Cli.csproj package Spectre.Console --version 0.50.0   # minor\n  dotnet add src/Kurenai.Core/Kurenai.Core.csproj package humanizer --version 2.14.1   # minor\n  dotnet add src/Kurenai.Core/Kurenai.Core.csproj package Microsoft.Data.Sqlite --version 10.0.1   # patch\n  dotnet add tests/Kurenai.Tests/Kurenai.Tests.csproj package xunit --version 2.9.3   # patch\n  dotnet add tests/Kurenai.Tests/Kurenai.Tests.csproj package Microsoft.NET.Test.Sdk --version 18.0.0   # major\n5 updates, 1 major" }, { stdin: SLN, out: SLN_OUT + "\nNo latest versions to compare" }],
+        hidden: [{ stdin: SLN2 + "\n== latest ==\nxunit 2.9.2\nmicrosoft.net.test.sdk 17.11.1", out: SLN2_OUT + "\nEverything is up to date" }, { stdin: "== Old/Old.csproj ==\n<PackageReference Include=\"Polly\" Version=\"7.2\" />\n<PackageReference Include=\"Dapper\" Version=\"2.1.35\" />\n<PackageReference Include=\"Serilog\" Version=\"3.1.1\" />\n== latest ==\nPOLLY 8.5.0\nDapper 2.1.28\nSerilog 3.1.10", out: "Old (not set, Library)\n  Polly 7.2\n  Dapper 2.1.35\n  Serilog 3.1.1\nNo version clashes\nUpdates:\n  dotnet add Old/Old.csproj package Polly --version 8.5.0   # major\n  dotnet add Old/Old.csproj package Serilog --version 3.1.10   # patch\n2 updates, 1 major" }, { stdin: "== latest ==\nxunit 2.9.3", out: "No projects" }, { stdin: "== App/App.csproj ==\n<PackageReference Include=\"Humanizer\" Version=\"2.11.10\" />\n== latest ==\nHumanizer 2.14.1", out: "App (not set, Library)\n  Humanizer 2.11.10\nNo version clashes\nUpdates:\n  dotnet add App/App.csproj package Humanizer --version 2.14.1   # minor\n1 update, 0 major" }],
+        rules: [uses(/dotnet add/, "Print dotnet add … package … --version … commands.", "command"), uses(/TryParse/, "Read the version numbers with TryParse.", "tryparse")],
+        hints: ["Watch for the latest heading before the project one: once you have seen it, every line is Split(' ') into an id and a version for a Dictionary<string, string> made with StringComparer.OrdinalIgnoreCase.", "Turn a version into three ints: Split('.') and int.TryParse each of the first three parts, leaving 0 where a part is missing.", "Compare the major numbers first, then the minor, then the patch; the first one that differs decides, and only an increase is an update. 2.1.35 to 2.1.28 is not."],
+        answer: ubpc }
+    ] };
+
   K.add({ weekend: W });
 })();
