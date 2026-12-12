@@ -5,7 +5,7 @@ Moved out of `CLAUDE.md` on 17 November 2026 (W8, AP-20). The gate is
 holds in full. Add a new suite to this list and to the count and loop in
 `CLAUDE.md`.
 
-Gate: 206 / 206 suites (`""`, 2–156, 160–164, 180–211 and 213–225; 212 is kept for N4b).
+Gate: 208 / 208 suites (`""`, 2–156, 160–164, 180–211 and 213–227; 212 is kept for N4b).
 
 What the suites hold, newest first, as recorded at each release:
 
