@@ -1026,20 +1026,43 @@
      once every lesson of its unit is covered; done when every step passed */
   function weekend(id) { return K().WEEKEND[id] || null; }
   function weekendList() { var W = K().WEEKEND; return Object.keys(W).map(function (id) { return W[id]; }); }
-  function weekendView(id) {
+  /* SKILL-GATED (12 December 2026): a project opens once its own lesson
+     (`lesson`, where it sits in its unit — mid-unit or the unit's end) and
+     the lesson of every skill its steps use or require are covered, so
+     there is one ready part-way through a unit, not only at its end.
+     opensAfter names the furthest lesson still to cover */
+  function lessonOrder() { var o = {}; lessons().forEach(function (l, i) { o[l.ref] = i; }); return o; }
+  function weekendView(id, order) {
     var w = weekend(id); if (!w) return null;
-    var st = S(), rec = obj(st.weekend[id]);
-    var ls = lessons().filter(function (l) { return l.unit === w.unit; });
-    return { id: id, title: w.title, unit: w.unit, open: ls.length > 0 && ls.every(function (l) { return studied(l.ref); }),
+    var st = S(), rec = obj(st.weekend[id]), o = order || lessonOrder();
+    var refs = {};
+    refs[w.lesson] = true;
+    w.steps.forEach(function (sid) {
+      var t = task(sid);
+      ((t && t.concepts) || []).concat((t && t.requires) || []).forEach(function (c) { var cc = concept(c); if (cc) refs[cc.lesson] = true; });
+    });
+    var all = Object.keys(refs).sort(function (a, b) { return (o[a] || 0) - (o[b] || 0); });
+    var missing = all.filter(function (r) { return !studied(r); });
+    return { id: id, title: w.title, unit: w.unit, lesson: w.lesson, rank: o[w.lesson] || 0,
+      newest: o[all[all.length - 1]] || 0, open: !missing.length, missing: missing, opensAfter: missing[missing.length - 1] || null,
       passed: w.steps.filter(function (s) { var x = st.tasks[s]; return x && x.passAt; }).length, total: w.steps.length,
       done: rec.done || null, note: rec.note || "" };
   }
-  /* the newest open one not done, else the next to open */
-  function weekendNext() {
-    var v = weekendList().map(function (w) { return weekendView(w.id); });
-    var open = v.filter(function (x) { return x.open && !x.done; });
-    return open.length ? open[open.length - 1] : v.filter(function (x) { return !x.open; })[0] || null;
+  /* every project in course order (by its own lesson) */
+  function weekendViews() {
+    var o = lessonOrder();
+    return weekendList().map(function (w) { return weekendView(w.id, o); }).sort(function (a, b) { return a.rank - b.rank || (a.id < b.id ? -1 : 1); });
   }
+  /* the weekend's pick, computed, never stored: one under way first, then
+     the ready one that uses the newest skills, else the next to open */
+  function weekendNext() {
+    var v = weekendViews();
+    var live = v.filter(function (x) { return x.open && !x.done; });
+    var going = live.filter(function (x) { return x.passed > 0; }).sort(function (a, b) { return b.newest - a.newest; });
+    var ready = live.filter(function (x) { return !x.passed; }).sort(function (a, b) { return b.newest - a.newest || a.rank - b.rank; });
+    return going[0] || ready[0] || v.filter(function (x) { return !x.open; })[0] || null;
+  }
+  function weekendReady() { return weekendViews().filter(function (x) { return x.open && !x.done; }).length; }
   function weekendNote(id, text) {
     var W = S().weekend;
     W[id] = Object.assign(obj(W[id]), { note: String(text || "").slice(0, 4000), noteAt: Date.now() });
@@ -1107,6 +1130,81 @@
     return { released: released(ref), state: done === ls.length ? "done" : cur && cur.unit === ref ? "current" : any ? "started" : "later",
       done: done, total: ls.length, next: ls.filter(function (l) { var p = store.peekProgress(SID, l.ref); return !p || p.status !== "done"; })[0] || null };
   }
+  /* ---------------- prerequisite locks (12 December 2026, invariant 2) ----------------
+     The core path opens unit by unit (U1 … U6, Bridge B, U7 … U12): a unit
+     is open once every lesson of the unit before it is FINISHED — notes
+     read, listings run and a task passed. The fourth check, a retrieval,
+     comes days later and never holds a unit back. A track or deepening
+     module opens once every unit it names is finished. Anything already
+     begun stays open, and so does every core unit before the furthest one
+     begun. A capstone is never locked (its diamond lights when its stage
+     is finished, capStage). Pure reads: drawn by KOS.studyLock, and the
+     shared lesson page asks through KOS.studyLock.lockFor("code", ref).
+     One render's many asks share one snapshot (cleared after the task). */
+  var lockMemo = null;
+  function memo() {
+    if (!lockMemo) {
+      lockMemo = { fin: {}, begun: {} };
+      var drop = function () { lockMemo = null; };
+      if (typeof Promise === "function") Promise.resolve().then(drop); else setTimeout(drop, 0);
+    }
+    return lockMemo;
+  }
+  function lessonMissing(ref) {
+    var c = evidence(ref).checks, out = [];
+    if (!c[0]) out.push("read the notes");
+    if (!c[1]) out.push("run the listings");
+    if (!c[2]) out.push("pass a task");
+    return out;
+  }
+  function unitFinished(u) {
+    var m = memo();
+    if (u in m.fin) return m.fin[u];
+    var ls = lessons().filter(function (l) { return l.unit === u; });
+    return (m.fin[u] = ls.length > 0 && ls.every(function (l) { return !lessonMissing(l.ref).length; }));
+  }
+  function unitBegun(u) {
+    var m = memo();
+    if (u in m.begun) return m.begun[u];
+    return (m.begun[u] = lessons().some(function (l) {
+      if (l.unit !== u) return false;
+      var p = store.peekProgress(SID, l.ref);
+      return (p && p.status && p.status !== "none") || evidence(l.ref).checks.some(Boolean) || tried(l.ref);
+    }));
+  }
+  function shortName(u) { var x = unit(u); return u === "B" ? "Bridge B" : x && x.track ? x.ref : u; }
+  /* what is left: the unfinished lessons of these units, in course order */
+  function needOf(us) {
+    return lessons().filter(function (l) { return us.indexOf(l.unit) !== -1 && lessonMissing(l.ref).length; }).map(function (l) {
+      return { label: l.ref + " " + l.title, sub: shortName(l.unit) + " · " + lessonMissing(l.ref).join(", "),
+        go: function () { KOS.show("ref", { subject: SID, ref: l.ref }); } };
+    });
+  }
+  function lock(ref) {
+    var L = lesson(ref);
+    if (L) return lock(L.track || L.unit);
+    var u = unit(ref);
+    if (u && u.track) return lock(u.track);
+    /* a track or a deepening module */
+    var br = (K().TRACKS || []).concat(K().DEEPENING || []).filter(function (t) { return t.id === ref; })[0];
+    if (br) {
+      var parts = units().filter(function (x) { return x.track === br.id; }).map(function (x) { return x.ref; });
+      if (parts.some(unitBegun)) return null;
+      var left = (br.needs || []).filter(function (n) { return !unitFinished(n); });
+      if (!left.length) return null;
+      return { after: (br.needs || []).map(shortName).join(left.length > 2 ? ", " : " and ").replace(/, ([^,]*)$/, " and $1"), need: needOf(left) };
+    }
+    var core = coreUnits().map(function (x) { return x.ref; }), i = core.indexOf(ref);
+    if (i <= 0) return null;
+    if (core.slice(i).some(unitBegun)) return null;
+    var prev = core[i - 1];
+    if (unitFinished(prev)) return null;
+    /* everything unfinished from the first unfinished unit up to the one before */
+    var first = core.slice(0, i).filter(function (x) { return !unitFinished(x); })[0];
+    return { after: shortName(prev), need: needOf(core.slice(core.indexOf(first), i)) };
+  }
+  if (KOS.studyLock && KOS.studyLock.register) KOS.studyLock.register(SID, lock);
+
   function firstVisit() {
     var st = S();
     return !Object.keys(st.lessons).length && !Object.keys(st.tasks).length && !Object.keys(st.proven).length;
@@ -1138,7 +1236,7 @@
     lessons: lessons, coreLessons: coreLessons, lesson: lesson, units: units, coreUnits: coreUnits, unit: unit, unitState: unitState, released: released,
     content: content, hasLesson: hasLesson, tasksOf: tasksOf, task: task, card: card, concept: concept,
     conceptsOf: conceptsOf, allTasks: allTasks, allCards: allCards, practiceOf: practiceOf, listingsOf: listingsOf,
-    evidence: evidence, syncChecks: syncChecks, markPage: markPage, markListing: markListing, studied: studied, tried: tried, repairStarted: repairStarted, restoreRetrieval: restoreRetrieval, capEarly: capEarly, afterContent: afterContent, earlyCap: earlyCap,
+    evidence: evidence, syncChecks: syncChecks, markPage: markPage, markListing: markListing, studied: studied, tried: tried, repairStarted: repairStarted, lock: lock, unitFinished: unitFinished, unitBegun: unitBegun, restoreRetrieval: restoreRetrieval, capEarly: capEarly, afterContent: afterContent, earlyCap: earlyCap,
     prove: prove, skill: skill, skills: skills, proofsOf: proofsOf, band: band,
     taskState: taskState, openHint: openHint, seeAnswer: seeAnswer, quote: quote, recordCheck: recordCheck, award: award,
     draft: draft, setDraft: setDraft,
@@ -1147,7 +1245,7 @@
     saveLater: saveLater, dropLater: dropLater, laterList: laterList, isLater: isLater,
     kataPool: kataPool, kataDraw: kataDraw, recordKata: recordKata, katas: katas, KATA_N: KATA_N,
     planDay: planDay, reviewWeek: reviewWeek, bankTasks: bankTasks,
-    weekend: weekend, weekendList: weekendList, weekendView: weekendView, weekendNext: weekendNext, weekendNote: weekendNote, stats: stats, firstVisit: firstVisit,
+    weekend: weekend, weekendList: weekendList, weekendView: weekendView, weekendViews: weekendViews, weekendReady: weekendReady, weekendNext: weekendNext, weekendNote: weekendNote, stats: stats, firstVisit: firstVisit,
     isPhone: isPhone, phoneFit: phoneFit,
     CAP_STEPS: CAP_STEPS, capstone: capstone, capView: capView, capStage: capStage, answerQuiz: answerQuiz, quizView: quizView,
     recordMilestone: recordMilestone, buildView: buildView, setRubric: setRubric, rubricView: rubricView,
