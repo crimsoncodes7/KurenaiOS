@@ -40,7 +40,11 @@
         style: bar ? "--p: " + Math.max(0, Math.min(100, o.pct)) + "%" + (o.c ? "; --bar-c: " + o.c : "") : null }, [el("i")])
     ].filter(Boolean));
   }
+  /* a locked unit (smoke227) opens the lock dialog instead of a lesson */
+  function unitName(uid) { var n = uid; (window.KOS_JA.STAGES || []).forEach(function (st) { st.units.forEach(function (u) { if (u.id === uid) n = u.id.length > 1 ? u.id + " " + u.name : u.name; }); }); return n; }
   function openUnit(uid) {
+    var lk = J().lock(uid);
+    if (lk) { KOS.studyLock.open({ title: unitName(uid) + " is locked", lock: lk }); return; }
     var us = J().unitState(uid);
     var target = us.next || (J().lessons().filter(function (l) { return l.unit === uid; })[0]);
     if (target) KOS.show("ref", { subject: SID, ref: target.id });
@@ -145,9 +149,9 @@
     var units = el("div", { class: "k-units k-ja-units", "data-ui": "study.units ja.units" });
     (window.KOS_JA.STAGES || []).forEach(function (stg) {
       stg.units.forEach(function (u) {
-        var us = J().unitState(u.id), later = us.state === "later";
-        var card = el("button", { type: "button", class: "k-unit k-ja-unit", "data-ui": "study.unit ja.unit", "data-state": later ? "later" : us.state === "current" ? "current" : null,
-          "aria-label": u.name + ": " + (later ? "recommended later" : us.done + " of " + us.total + " done"),
+        var us = J().unitState(u.id), lk = J().lock(u.id);
+        var card = el("button", { type: "button", class: "k-unit k-ja-unit", "data-ui": "study.unit ja.unit", "data-state": lk ? "locked" : us.state === "current" ? "current" : null,
+          "aria-label": u.name + ": " + (lk ? "locked, opens after " + lk.after : us.done + " of " + us.total + " done"),
           onclick: function () { openUnit(u.id); } }, [
           el("span", { class: "k-unit-ref", text: u.id }),
           el("span", { class: "k-unit-title", text: u.name }),
@@ -155,7 +159,7 @@
             var p = KOS.store.peekProgress(SID, id);
             return el("span", { "data-state": p && p.status === "done" ? "done" : p && p.status && p.status !== "none" ? "started" : null });
           })),
-          el("span", { class: "k-unit-foot", "data-ui": "study.unit-foot" }, later ? ["Recommended later"]
+          el("span", { class: "k-unit-foot", "data-ui": "study.unit-foot" }, lk ? [KOS.studyLock.foot(lk)]
             : [el("b", { text: us.done + " / " + us.total }), us.state === "current" && us.next ? " · " + us.next.id + " now" : " done"])
         ]);
         if (us.state === "current") KOS.ui.state(card, "current", true);
@@ -366,9 +370,11 @@
       if (id.indexOf("learn-") === 0) {
         var lid = id.slice(6);
         if (!J().lesson(lid)) { setTimeout(function () { KOS.show("subject", "ja", { _nav: true }); }, 0); return; }
+        if (lockPanel(main, lid)) return;
         KOS.jaRun.run(main, { kind: "learn", lesson: lid });
         return;
       }
+      if (id.indexOf("practice-") === 0 && lockPanel(main, id.slice(9))) return;
       KOS.jaRun.run(main, id.indexOf("practice-") === 0 ? { kind: "practice", lesson: id.slice(9) }
         : { kind: "reviews" });
       return;
@@ -382,6 +388,13 @@
     spaceHead(main, "path", { title: "Media path", sub: "Milestones as stepping stones, each with what it needs and when it is likely" });
     pathPage(main, arg.id);
   };
+
+  /* a session for a lesson in a locked unit draws the lock panel (smoke227) */
+  function lockPanel(main, lid) {
+    var l = J().lesson(lid), lk = l && J().lock(l.unit);
+    if (lk) KOS.studyLock.panel(main, { kicker: "Japanese · " + lid, title: l.title, lock: lk, back: { label: "Back to the desk", go: function () { KOS.show("subject", SID); } } });
+    return !!lk;
+  }
 
   /* ---------------- 28g · reviews ---------------- */
   function reviewsPage(main) {
@@ -568,7 +581,7 @@
           return Math.round(100 * st / have.length);
         }
         table.appendChild(el("div", { class: "k-ja-skilltab-r", role: "row", "data-state": us.state }, [
-          el("span", { role: "cell", class: "k-ja-skilltab-u" }, [el("b", { class: "k-mono", text: u.id }), " " + u.name, el("small", { text: stg.name === "Kana" ? "Stage 0" : us.state === "later" ? "Recommended later" : us.done + " of " + us.total + " lessons" })])
+          el("span", { role: "cell", class: "k-ja-skilltab-u" }, [el("b", { class: "k-mono", text: u.id }), " " + u.name, el("small", { text: J().lock(u.id) ? KOS.studyLock.words(J().lock(u.id)) : stg.name === "Kana" ? "Stage 0" : us.done + " of " + us.total + " lessons" })])
         ].concat(["R", "L", "W", "S"].map(function (s) {
           var v = pct(s);
           return el("span", { role: "cell", class: "k-ja-skilltab-c" }, v == null ? [el("span", { class: "k-muted", text: "—" })]
@@ -647,12 +660,14 @@
 
   /* ---------------- 28j · checkpoints ---------------- */
   function checkpointsPage(main, run) {
+    var rl = run && J().lock(run);
+    if (rl) { KOS.studyLock.panel(main, { kicker: "Japanese · checkpoint", title: window.KOS_JA.CHECKPOINTS[run].title, lock: rl, back: { label: "All checkpoints", go: function () { KOS.show("japanese", { page: "checkpoints" }); } } }); return; }
     if (run) { checkpointRun(main, run); return; }
     var cps = window.KOS_JA.CHECKPOINTS || {};
     var list = el("div", { class: "k-ja-cplist" });
     Object.keys(cps).forEach(function (id) {
-      var cp = cps[id], state = J().checkpointState(id), rec = J().peek().checkpoints[id] || {}, isNext = state === "next";
-      list.appendChild(el("section", { class: "k-card k-ja-cp-card", "data-ui": "ja.checkpoint", "data-state": state }, [
+      var cp = cps[id], state = J().checkpointState(id), rec = J().peek().checkpoints[id] || {}, isNext = state === "next", lk = J().lock(id);
+      list.appendChild(el("section", { class: "k-card k-ja-cp-card", "data-ui": "ja.checkpoint", "data-state": lk ? "locked" : state }, [
         el("div", { class: "k-ja-cp-h" }, [
           el("div", {}, [el("span", { class: "k-kicker", text: (stageOf(cp.unit) ? "Stage " + stageOf(cp.unit).index + " · " + stageOf(cp.unit).name : "Checkpoint") + " checkpoint" }), el("h2", { text: cp.title })]),
           state === "passed" ? UI().seal({ label: cp.title + " passed" }) : null
@@ -663,8 +678,8 @@
         state === "passed" && rec.last && rec.scores && cp.skills.some(function (s) { return (rec.last[s] || 0) !== (rec.scores[s] || 0); })
           ? el("p", { class: "k-muted", "data-ui": "ja.checkpoint-last", text: "Last attempt · " + cp.skills.map(function (s) { return UI().SKILL[s] + " " + Math.round(100 * (rec.last[s] || 0)) + "%"; }).join(" · ") }) : null,
         el("button", { type: "button", class: isNext ? "k-btn k-btn--primary" : "k-btn", "data-intent": isNext ? "primary" : null, "data-ui": "ja.checkpoint-start",
-          text: state === "passed" ? "Take it again" : state === "next" ? "▶ Start the checkpoint" : "Open (recommended later)",
-          onclick: function () { KOS.show("japanese", { page: "checkpoints", id: id }); } })
+          text: state === "passed" ? "Take it again" : lk ? null : "▶ Start the checkpoint", "aria-label": lk ? cp.title + ": locked, opens after " + lk.after : null,
+          onclick: function () { if (lk) KOS.studyLock.open({ title: cp.title + " is locked", lock: lk }); else KOS.show("japanese", { page: "checkpoints", id: id }); } }, lk ? [KOS.studyLock.foot(lk)] : [])
       ].filter(Boolean)));
     });
     main.appendChild(list);

@@ -61,6 +61,24 @@ function lifetime() { return K.achievements.lifetime(); }
 function views() { return new Promise((res) => K.achievements.list(res)); }
 async function badge(id) { return (await views()).filter((v) => v.id === id)[0]; }
 
+/* smoke227: a checkpoint opens once its unit's lessons are finished — notes read, every example
+   heard, the practice passed */
+function finishJaUnit(K, W, uid) {
+  const u = [].concat(...W.KOS_JA.STAGES.map((s) => s.units)).find((x) => x.id === uid);
+  u.lessons.forEach((id) => {
+    const pages = (K.ja.content(id) || {}).pages || [];
+    pages.forEach((pg, i) => {
+      K.ja.markPage(id, i);
+      (pg.blocks || []).forEach((b) => {
+        if (b.line) K.ja.markHeard(id, b.line.ja);
+        if (b.pattern) K.ja.markHeard(id, b.pattern.eg);
+        if (b.shadow) b.shadow.forEach((ln) => K.ja.markHeard(id, ln.ja));
+      });
+    });
+    K.store.state.japanese.lessons[id].doneAt = K.store.state.japanese.lessons[id].doneAt || Date.now();
+  });
+  K.store.save();
+}
 step("boot", async () => { await fresh(); });
 
 /* ---------------- A · AG-32 ---------------- */
@@ -532,6 +550,7 @@ step("Q · JM-41: five Enters and two Checks on one kana are one review, one res
 
 step("R · JM-40: a checkpoint scores each question's FIRST answer; wrong then right is wrong", async () => {
   const cps = app.window.KOS_JA.CHECKPOINTS, id = cps["cp-H"] ? "cp-H" : Object.keys(cps)[0];
+  finishJaUnit(K, app.window, cps[id].unit);
   const gov0 = Object.assign({}, K.store.state.governor);
   K.show("japanese", { page: "checkpoints", id: id }); await app.settle();
   const run = doc.querySelector("[data-ui~='ja.checkpoint-run']");

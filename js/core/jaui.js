@@ -161,7 +161,7 @@
   /* o: { onUnit(id), onCheckpoint(id) } — Code's spread path (26a): one grid column per stop,
      so the stops share the width evenly and every row lines up; each stage spans its stops under
      one heading (emblem kanji, name), a line joins each stop to the next. Unit squares are
-     done · current · later; the checkpoint after each unit shows 合 when passed; a stage still to
+     done · current · later · locked (KOS.ja.lock); the checkpoint after each unit shows 合 when passed; a stage still to
      come holds one dashed stop. */
   function stagePath(o) {
     o = o || {};
@@ -179,14 +179,14 @@
       ]));
       var marks = el("div", { class: "k-ja-stage-m" });
       st.units.forEach(function (u) {
-        var us = KOS.ja.unitState(u.id);
-        marks.appendChild(node(el("button", { type: "button", class: "k-ja-sq", "data-ui": "ja.path-unit", "data-state": us.state, tabindex: "-1",
-          "aria-label": u.name + ": " + (us.state === "later" ? "recommended later" : us.done + " of " + us.total + " done"),
+        var us = KOS.ja.unitState(u.id), lk = KOS.ja.lock(u.id);
+        marks.appendChild(node(el("button", { type: "button", class: "k-ja-sq", "data-ui": "ja.path-unit", "data-state": lk ? "locked" : us.state, tabindex: "-1",
+          "aria-label": u.name + ": " + (lk ? "locked, opens after " + lk.after : us.state === "later" ? "not started" : us.done + " of " + us.total + " done"),
           text: us.state === "done" ? "✓" : u.id, onclick: function () { if (o.onUnit) o.onUnit(u.id); } })));
         if (u.checkpoint) {
-          var cs = KOS.ja.checkpointState(u.checkpoint);
-          marks.appendChild(node(el("button", { type: "button", class: "k-ja-cp", "data-ui": "ja.path-checkpoint", "data-state": cs, tabindex: "-1",
-            "aria-label": u.name + " checkpoint: " + (cs === "passed" ? "passed" : cs === "next" ? "next" : "recommended later"),
+          var cs = KOS.ja.checkpointState(u.checkpoint), ck = KOS.ja.lock(u.checkpoint);
+          marks.appendChild(node(el("button", { type: "button", class: "k-ja-cp", "data-ui": "ja.path-checkpoint", "data-state": ck ? "locked" : cs, tabindex: "-1",
+            "aria-label": u.name + " checkpoint: " + (cs === "passed" ? "passed" : ck ? "locked, opens after " + ck.after : cs === "next" ? "next" : "not passed yet"),
             text: cs === "passed" ? "合" : "", lang: "ja", onclick: function () { if (o.onCheckpoint) o.onCheckpoint(u.checkpoint); } })));
         }
       });
