@@ -253,5 +253,256 @@
         answer: u4pd }
     ] };
 
+  /* ================================================================
+     Unit 5 (5.3) · the quiz night scoreboard: Split, alignment, formats
+     ================================================================ */
+  var u5qread = [
+    'var teams = new List<(string name, int[] scores, int total)>();',
+    'string line = Console.ReadLine();',
+    'while (line != "end")',
+    '{',
+    '    string[] f = line.Split(\',\');',
+    '    int[] scores = new int[f.Length - 1];',
+    '    int total = 0;',
+    '    for (int i = 0; i < scores.Length; i++)',
+    '    {',
+    '        scores[i] = int.Parse(f[i + 1]);',
+    '        total += scores[i];',
+    '    }',
+    '    teams.Add((f[0].Trim(), scores, total));',
+    '    line = Console.ReadLine();',
+    '}',
+    'if (teams.Count == 0)',
+    '{',
+    '    Console.WriteLine("No teams");',
+    '    return;',
+    '}'];
+  var u5qtable = [
+    'int rounds = teams[0].scores.Length;',
+    'string head = $"{"Team",-24}";',
+    'for (int r = 1; r <= rounds; r++) head += $"{"R" + r,4}";',
+    'Console.WriteLine(head + $"{"Total",7}");',
+    'foreach (var (name, scores, total) in teams)',
+    '{',
+    '    string row = $"{name,-24}";',
+    '    foreach (int s in scores) row += $"{s,4}";',
+    '    Console.WriteLine(row + $"{total,7}");',
+    '}'];
+  var u5qsort = 'teams.Sort((a, b) => a.total != b.total ? b.total.CompareTo(a.total) : string.CompareOrdinal(a.name, b.name));';
+  var u5qwin = [
+    'var winners = new List<string>();',
+    'foreach (var t in teams)',
+    '    if (t.total == teams[0].total) winners.Add(t.name);',
+    'int most = rounds * 10;',
+    'decimal share = (decimal)teams[0].total / most;',
+    'Console.WriteLine($"{(winners.Count == 1 ? "Winners" : "Joint winners")}: {string.Join(" and ", winners)}, {teams[0].total} out of {most} ({share:P0})");'];
+  var u5qa = src(
+    'string line = Console.ReadLine();',
+    'int teams = 0;',
+    'while (line != "end")',
+    '{',
+    '    string[] f = line.Split(\',\');',
+    '    string team = f[0].Trim();',
+    '    int total = 0;',
+    '    for (int i = 1; i < f.Length; i++) total += int.Parse(f[i]);',
+    '    Console.WriteLine($"{team}: {total}");',
+    '    teams++;',
+    '    line = Console.ReadLine();',
+    '}',
+    'Console.WriteLine(teams == 1 ? "1 team" : $"{teams} teams");');
+  var u5qb = src.apply(null, u5qread.concat(u5qtable));
+  var u5qc = src.apply(null, u5qread.concat([u5qsort], u5qtable, u5qwin));
+  var u5qd = src.apply(null, u5qread.concat([u5qsort], u5qtable, [
+    'string avgRow = $"{"Average",-24}";',
+    'int hardest = 0;',
+    'decimal hardestAvg = 0;',
+    'for (int r = 0; r < rounds; r++)',
+    '{',
+    '    int sum = 0;',
+    '    foreach (var t in teams) sum += t.scores[r];',
+    '    decimal avg = (decimal)sum / teams.Count;',
+    '    avgRow += $"{avg,4:F1}";',
+    '    if (r == 0 || avg < hardestAvg)',
+    '    {',
+    '        hardest = r;',
+    '        hardestAvg = avg;',
+    '    }',
+    '}',
+    'int all = 0;',
+    'foreach (var t in teams) all += t.total;',
+    'Console.WriteLine(avgRow + $"{(decimal)all / teams.Count,7:F1}");'], u5qwin, [
+    'Console.WriteLine($"Hardest round: R{hardest + 1} (average {hardestAvg:F1})");']));
+  var QZ = "Quiz Team Aguilera,6,5,8,6\nThe Quizzly Bears,8,7,9,8\nUniversally Challenged,9,8,6,7\nend";
+  var QZ2 = "Les Quizerables, 7, 9, 10\nAgatha Quiztie,10,8,8\nend";
+  var QZ5 = "Tequila Mockingbird,0,4\nThe Brainy Bunch,5,5\nPop Quiz Hotshots,10,0\nTrivia Newton John,3,6\nNorfolk Enchants,2,7\nend";
+  var QZ_T = "Team                      R1  R2  R3  R4  Total\nThe Quizzly Bears          8   7   9   8     32\nUniversally Challenged     9   8   6   7     30\nQuiz Team Aguilera         6   5   8   6     25";
+  var QZ2_T = "Team                      R1  R2  R3  Total\nAgatha Quiztie            10   8   8     26\nLes Quizerables            7   9  10     26";
+  var QZ5_T = "Team                      R1  R2  Total\nPop Quiz Hotshots         10   0     10\nThe Brainy Bunch           5   5     10\nNorfolk Enchants           2   7      9\nTrivia Newton John         3   6      9\nTequila Mockingbird        0   4      4";
+  var QZ_W = "Winners: The Quizzly Bears, 32 out of 40 (80%)", QZ2_W = "Joint winners: Agatha Quiztie and Les Quizerables, 26 out of 30 (87%)", QZ5_W = "Joint winners: Pop Quiz Hotshots and The Brainy Bunch, 10 out of 20 (50%)";
+  W["wp-u5-quiz-night"] = { unit: "U5", lesson: "5.3", title: "The quiz night scoreboard", hours: "1–2 hours",
+    brief: [
+      "The Red Lion runs a quiz every Thursday. The quizmaster types each team's round scores into his phone as `Team name,8,7,9,6`, and at the end of the night he squints at the list and tries to add them up in his head while everyone waits.",
+      "You are going to write the scoreboard. It splits each line into the team and its scores, prints a table whose columns line up however long the team names are, announces the winners with their share of the marks, and adds a row of averages that shows which round floored everybody. It is unit 5's first three lessons: string methods, `Split` and `Join`, and number formats with alignment."
+    ],
+    skills: ["split", "string-methods", "align", "format-numbers", "join", "sorting"],
+    reward: { xp: 50, gold: 6, hp: 0 },
+    reflect: ["What went wrong the first time a column did not line up, and how did the width in `{name,-24}` fix it?", "Why is the share worked out as a decimal before the `P0` format, and what would `32 / 40` give with two ints?", "The quizmaster wants a joker round that scores double. Which lines of your program would change?"],
+    steps: [
+      { id: "wp-u5-quiz-night-1", title: "Add up each team", tier: "warm-up", minutes: 15, concepts: ["split", "string-methods"], requires: ["input-loop", "parse"],
+        statement: ["Read lines until `end`. Each is a team's name, then its score for each round, all separated by commas: `The Quizzly Bears,8,7,9,8`. There may be spaces after a comma.", "Print each team's name and total, then how many teams played:", { code: { lang: "", src: "The Quizzly Bears: 32\nUniversally Challenged: 30\n2 teams" } }, "Use `1 team` for one."],
+        starter: "string line = Console.ReadLine();\nint teams = 0;\n\n// Until end: split the line at the commas, add up the scores, print the team's total.\n",
+        examples: [{ stdin: QZ, out: "Quiz Team Aguilera: 25\nThe Quizzly Bears: 32\nUniversally Challenged: 30\n3 teams" }, { stdin: "end", out: "0 teams" }],
+        hidden: [{ stdin: "Solo,10\nend", out: "Solo: 10\n1 team" }, { stdin: QZ2, out: "Les Quizerables: 26\nAgatha Quiztie: 26\n2 teams" }, { stdin: QZ5, out: "Tequila Mockingbird: 4\nThe Brainy Bunch: 10\nPop Quiz Hotshots: 10\nTrivia Newton John: 9\nNorfolk Enchants: 9\n5 teams" }],
+        rules: [uses(/\.Split\s*\(/, "Split each line at the commas.", "split")],
+        hints: ["string[] f = line.Split(','); the name is f[0] and the scores are f[1] onwards.", "A for loop from 1 to f.Length - 1 adds the scores: total += int.Parse(f[i]);", "int.Parse(\" 7\") is happy with a space in front, so only the name needs Trim()."],
+        answer: u5qa },
+      { id: "wp-u5-quiz-night-2", title: "The scoreboard", tier: "core", minutes: 25, concepts: ["align", "format-numbers"], requires: ["split", "list"],
+        statement: ["Keep the teams in a `List<(string name, int[] scores, int total)>` and print them as a table, in the order they were typed. Every team played the same number of rounds; names are at most 22 characters.", "The name is left-aligned in 24 characters, each round's score right-aligned in 4, and the total right-aligned in 7. The heading row uses the same widths, with `R1`, `R2` … for the rounds:", { code: { lang: "", src: "Team                      R1  R2  R3  R4  Total\nThe Quizzly Bears          8   7   9   8     32\nUniversally Challenged     9   8   6   7     30" } }, "With no teams print only `No teams`."],
+        starter: next(u5qa, "keep the teams in a list of tuples, then print a heading row and one lined-up row for each team."),
+        examples: [{ stdin: QZ, out: "Team                      R1  R2  R3  R4  Total\nQuiz Team Aguilera         6   5   8   6     25\nThe Quizzly Bears          8   7   9   8     32\nUniversally Challenged     9   8   6   7     30" }, { stdin: "end", out: "No teams" }],
+        hidden: [{ stdin: "Solo,10\nend", out: "Team                      R1  Total\nSolo                      10     10" }, { stdin: QZ2, out: "Team                      R1  R2  R3  Total\nLes Quizerables            7   9  10     26\nAgatha Quiztie            10   8   8     26" }, { stdin: QZ5, out: "Team                      R1  R2  Total\nTequila Mockingbird        0   4      4\nThe Brainy Bunch           5   5     10\nPop Quiz Hotshots         10   0     10\nTrivia Newton John         3   6      9\nNorfolk Enchants           2   7      9" }],
+        rules: [uses(/\{\s*\w+\s*,\s*-\s*24\s*\}/, "Left-align the name in the braces: {name,-24}.", "align")],
+        hints: ["In $\"…\" a width goes after a comma: {name,-24} pads on the right to 24, {s,4} pads on the left to 4.", "Build each row as a string: start with the name, add $\"{s,4}\" for every score, then the total.", "The heading is the same widths: $\"{\"Team\",-24}\", then $\"{\"R\" + r,4}\" for r from 1, then $\"{\"Total\",7}\"."],
+        answer: u5qb },
+      { id: "wp-u5-quiz-night-3", title: "And the winners are", tier: "core", minutes: 25, concepts: ["format-numbers", "join"], requires: ["sorting", "tuple"],
+        statement: ["Sort the table by total, highest first; teams on the same total go in alphabetical order.", "Under the table announce the winners, their total, the most anyone could score (10 a round) and their share as a whole percentage:", { code: { lang: "", src: "Winners: The Quizzly Bears, 32 out of 40 (80%)" } }, "If several teams share the top total, name them all, joined with ` and `: `Joint winners: Agatha Quiztie and Les Quizerables, 26 out of 30 (87%)`."],
+        starter: next(u5qb, "sort the teams by total, then print the winners with their share as a percentage."),
+        examples: [{ stdin: QZ, out: QZ_T + "\n" + QZ_W }, { stdin: QZ2, out: QZ2_T + "\n" + QZ2_W }],
+        hidden: [{ stdin: "end", out: "No teams" }, { stdin: "Solo,10\nend", out: "Team                      R1  Total\nSolo                      10     10\nWinners: Solo, 10 out of 10 (100%)" }, { stdin: QZ5, out: QZ5_T + "\n" + QZ5_W }],
+        rules: [uses(/:P0/, "Format the share with P0.", "percent"), uses(/string\.Join\s*\(/, "Join the winners' names with string.Join.", "join")],
+        hints: ["teams.Sort((a, b) => …): compare b.total with a.total first, and the names (string.CompareOrdinal) when the totals are equal.", "After sorting, the winners are every team whose total equals teams[0].total; collect their names in a List<string>.", "P0 multiplies by 100 for you, so give it the fraction: (decimal)teams[0].total / most, never 32 / 40 with two ints."],
+        answer: u5qc },
+      { id: "wp-u5-quiz-night-4", title: "Which round was hardest?", tier: "stretch", minutes: 25, concepts: ["format-numbers", "align"], requires: ["decimal", "casting"],
+        statement: ["Straight after the team rows, add a row of averages: `Average` in 24, each round's average score in 4 with one decimal place, and the average total in 7 with one place.", "After the winners, name the round with the lowest average (the first on a tie):", { code: { lang: "", src: "Average                  7.7 6.7 7.7 7.7   29.0\nWinners: The Quizzly Bears, 32 out of 40 (80%)\nHardest round: R2 (average 6.7)" } }],
+        starter: next(u5qc, "a row of averages under the table, and the hardest round after the winners."),
+        examples: [{ stdin: QZ, out: QZ_T + "\nAverage                  7.7 6.7 7.7 7.0   29.0\n" + QZ_W + "\nHardest round: R2 (average 6.7)" }, { stdin: QZ2, out: QZ2_T + "\nAverage                  8.5 8.5 9.0   26.0\n" + QZ2_W + "\nHardest round: R1 (average 8.5)" }],
+        hidden: [{ stdin: "end", out: "No teams" }, { stdin: "Solo,10\nend", out: "Team                      R1  Total\nSolo                      10     10\nAverage                 10.0   10.0\nWinners: Solo, 10 out of 10 (100%)\nHardest round: R1 (average 10.0)" }, { stdin: QZ5, out: QZ5_T + "\nAverage                  4.0 4.4    8.4\n" + QZ5_W + "\nHardest round: R1 (average 4.0)" }],
+        rules: [uses(/:F1/, "Show the averages with one decimal place (F1).", "f1")],
+        hints: ["Round r's average is the sum of t.scores[r] over every team, divided by teams.Count. Make it a decimal first, or 23 / 3 is 7.", "Width and format go together in one hole: {avg,4:F1} is one decimal place, right-aligned in 4.", "Track the lowest average as you go: take round 0 first, then any round whose average is strictly lower."],
+        answer: u5qd }
+    ] };
+
+  /* ================================================================
+     Unit 5 (5.6) · the record shop: TryParse, cultures, comparison
+     ================================================================ */
+  var u5rhead = [
+    'using System.Globalization;',
+    '',
+    'var records = new List<(string artist, string title, decimal price)>();',
+    'int number = 0;',
+    'string line = Console.ReadLine();',
+    'while (line != "end")',
+    '{',
+    '    number++;'];
+  var u5rparse = [
+    '    string[] f = line.Split(\'|\');',
+    '    if (f.Length != 3) Console.WriteLine($"Line {number} skipped: expected Artist|Title|Price");',
+    '    else if (!decimal.TryParse(f[2], NumberStyles.AllowDecimalPoint, culture, out decimal price) || price <= 0) Console.WriteLine($"Line {number} skipped: bad price \\"{f[2]}\\"");',
+    '    else records.Add((f[0].Trim(), f[1].Trim(), price));',
+    '    line = Console.ReadLine();',
+    '}',
+    'decimal worth = 0;',
+    'foreach (var r in records) worth += r.price;',
+    'Console.WriteLine($"{records.Count} {(records.Count == 1 ? "record" : "records")} worth £{worth:F2}");'];
+  var u5rde = [
+    '    bool german = line.StartsWith("de:");',
+    '    if (german) line = line.Substring(3);',
+    '    CultureInfo culture = german ? new CultureInfo("de-DE") : CultureInfo.InvariantCulture;'];
+  var u5rfind = [
+    '    if (line.StartsWith("find "))',
+    '    {',
+    '        string who = line.Substring(5).Trim();',
+    '        int found = 0;',
+    '        foreach (var r in records)',
+    '        {',
+    '            if (string.Equals(r.artist, who, StringComparison.OrdinalIgnoreCase))',
+    '            {',
+    '                Console.WriteLine($"{r.artist}: {r.title} £{r.price:F2}");',
+    '                found++;',
+    '            }',
+    '        }',
+    '        if (found == 0) Console.WriteLine($"No records by {who}");',
+    '    }'];
+  var u5ra = src.apply(null, u5rhead.concat(['    CultureInfo culture = CultureInfo.InvariantCulture;'], u5rparse));
+  var u5rb = src.apply(null, u5rhead.concat(u5rde, u5rparse));
+  var u5rc = src.apply(null, u5rhead.concat(u5rde, u5rparse, [
+    '',
+    'line = Console.ReadLine();',
+    'while (line != "done")',
+    '{'], u5rfind, [
+    '    line = Console.ReadLine();',
+    '}']));
+  var u5rd = src.apply(null, u5rhead.concat(u5rde, u5rparse, [
+    '',
+    'line = Console.ReadLine();',
+    'while (line != "done")',
+    '{'], u5rfind, [
+    '    else if (line == "racks") PrintRacks();',
+    '    line = Console.ReadLine();',
+    '}',
+    '',
+    'void PrintRacks()',
+    '{',
+    '    if (records.Count == 0)',
+    '    {',
+    '        Console.WriteLine("The racks are empty");',
+    '        return;',
+    '    }',
+    '    var sorted = new List<(string artist, string title, decimal price)>(records);',
+    '    sorted.Sort((a, b) =>',
+    '    {',
+    '        int byArtist = string.Compare(FilingName(a.artist), FilingName(b.artist), StringComparison.OrdinalIgnoreCase);',
+    '        return byArtist != 0 ? byArtist : string.Compare(a.title, b.title, StringComparison.OrdinalIgnoreCase);',
+    '    });',
+    '    foreach (var r in sorted) Console.WriteLine($"{FilingName(r.artist).Substring(0, 1).ToUpperInvariant()}  {r.artist} - {r.title}");',
+    '}',
+    'string FilingName(string artist) => artist.StartsWith("The ", StringComparison.OrdinalIgnoreCase) ? artist.Substring(4) : artist;']));
+  var RS1 = "Blur|Parklife|12.50\nThe Beatles|Abbey Road|20\nblur|The Great Escape|9.99\nRadiohead|OK Computer|twelve\nPulp|Different Class\nthe Cure|Disintegration|15.00";
+  var RS1_OUT = "Line 4 skipped: bad price \"twelve\"\nLine 5 skipped: expected Artist|Title|Price\n4 records worth £57.49";
+  var RS2 = RS1 + "\nde:Kraftwerk|Autobahn|18,99\nde:Can|Tago Mago|zwanzig\nPortishead|Dummy|18,99";
+  var RS2_OUT = "Line 4 skipped: bad price \"twelve\"\nLine 5 skipped: expected Artist|Title|Price\nLine 8 skipped: bad price \"zwanzig\"\nLine 9 skipped: bad price \"18,99\"\n5 records worth £76.48";
+  W["wp-u5-record-shop"] = { unit: "U5", lesson: "5.6", title: "The record shop", hours: "1–2 hours",
+    brief: [
+      "Spin City Records, down a side street off the market square, has bought two crates of second-hand vinyl: one from a house clearance in Leeds and one from a dealer in Cologne. The owner has typed both stock lists into one file, and it is a mess of capital letters, missing prices and German commas.",
+      "You are going to write the program that reads it. It refuses the lines it cannot trust and says why, reads the German prices the German way, finds an artist however their name was typed, and prints the order the records go in the racks, where The Beatles are filed under B. It is unit 5 up to 5.6: `TryParse`, cultures and comparing text the way people expect."
+    ],
+    skills: ["tryparse", "culture", "comparison", "split", "string-methods", "sorting"],
+    reward: { xp: 50, gold: 6, hp: 0 },
+    reflect: ["`18,99` was refused from Leeds but read as £18.99 from Cologne. What would `decimal.Parse(\"18,99\")` have given with no culture at all, and why is that worse than an error?", "Why compare artists with `StringComparison.OrdinalIgnoreCase` rather than `==` on `ToLower()` copies?", "Where else does a shop file things under a name that is not quite the name printed, and how would `FilingName` grow to handle it?"],
+    steps: [
+      { id: "wp-u5-record-shop-1", title: "Read the crate", tier: "warm-up", minutes: 20, concepts: ["tryparse", "culture"], requires: ["split", "list"],
+        statement: ["Read the stock list until `end`, one record a line: `Artist|Title|Price`, the price in pounds with a dot for the decimal point and no thousands separator.", "Skip a bad line and say why, numbering lines from 1:", { ul: ["not exactly three fields: `Line 5 skipped: expected Artist|Title|Price`", "a price that is not a number above 0: `Line 4 skipped: bad price \"twelve\"`"] }, "Keep the good records in a list (artist and title trimmed) and finish with `4 records worth £57.49` (`1 record` for one).", "Read the price with `decimal.TryParse`, `NumberStyles.AllowDecimalPoint` and `CultureInfo.InvariantCulture`."],
+        starter: "using System.Globalization;\n\nvar records = new List<(string artist, string title, decimal price)>();\nstring line = Console.ReadLine();\n\n// Until end: split at '|', check the fields and the price, keep the good records.\n",
+        examples: [{ stdin: RS1 + "\nend", out: RS1_OUT }, { stdin: "end", out: "0 records worth £0.00" }],
+        hidden: [{ stdin: "Oasis|Definitely Maybe|11.5\nend", out: "1 record worth £11.50" }, { stdin: "Suede|Suede|0\nElbow|Seldom Seen Kid|-4.00\nMuse|Absolution|£9.00\nend", out: "Line 1 skipped: bad price \"0\"\nLine 2 skipped: bad price \"-4.00\"\nLine 3 skipped: bad price \"£9.00\"\n0 records worth £0.00" }, { stdin: "Blur|Parklife|12.50|signed\n|\nKeane|Hopes and Fears|7.25\nend", out: "Line 1 skipped: expected Artist|Title|Price\nLine 2 skipped: expected Artist|Title|Price\n1 record worth £7.25" }],
+        rules: [uses(/TryParse/, "Use TryParse, so a bad price never throws.", "tryparse"), uses(/InvariantCulture/, "Read the price with CultureInfo.InvariantCulture.", "invariant")],
+        hints: ["line.Split('|') must give exactly three parts; check that before you touch f[2].", "decimal.TryParse(f[2], NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out decimal price) is false for \"twelve\", \"-4.00\" and \"£9.00\".", "Count every line, good or bad, before you test it, so the numbers match the file."],
+        answer: u5ra },
+      { id: "wp-u5-record-shop-2", title: "The German crate", tier: "core", minutes: 20, concepts: ["culture"], requires: ["tryparse", "string-methods"],
+        statement: ["The Cologne dealer's lines start with `de:` and write prices the German way, with a comma for the decimal point: `de:Kraftwerk|Autobahn|18,99` is £18.99.", "Take the `de:` off and read that line's price with the `de-DE` culture; read every other line with the invariant culture, as before.", "`18,99` on an ordinary line is still a bad price."],
+        starter: next(u5ra, "lines starting `de:` lose the prefix and have their price read with new CultureInfo(\"de-DE\")."),
+        examples: [{ stdin: RS2 + "\nend", out: RS2_OUT }, { stdin: "de:Can|Tago Mago|21,00\nde:Neu!|Neu!|0,00\nend", out: "Line 2 skipped: bad price \"0,00\"\n1 record worth £21.00" }],
+        hidden: [{ stdin: RS1 + "\nend", out: RS1_OUT }, { stdin: "end", out: "0 records worth £0.00" }, { stdin: "de:Nena|99 Luftballons|7\nde:Faust|IV\nde:Harmonia|Musik von Harmonia|0,99\nend", out: "Line 2 skipped: expected Artist|Title|Price\n2 records worth £7.99" }],
+        rules: [uses(/de-DE/, "Read the German prices with the de-DE culture.", "german")],
+        hints: ["line.StartsWith(\"de:\") tells you whose line it is; line.Substring(3) is the rest.", "Choose the culture once per line: CultureInfo culture = german ? new CultureInfo(\"de-DE\") : CultureInfo.InvariantCulture;", "Pass that culture to the same TryParse. In de-DE the comma is the decimal point, so \"18,99\" is 18.99, while the invariant culture refuses it."],
+        answer: u5rb },
+      { id: "wp-u5-record-shop-3", title: "Find an artist", tier: "core", minutes: 20, concepts: ["comparison"], requires: ["tuple", "foreach"],
+        statement: ["After the summary, read commands until `done`. `find blur` lists every record whose artist is `blur` ignoring case, in stock-list order, spelled as it was typed:", { code: { lang: "", src: "Blur: Parklife £12.50\nblur: The Great Escape £9.99" } }, "If there are none print `No records by Oasis`. Compare with `StringComparison.OrdinalIgnoreCase`."],
+        starter: next(u5rb, "read commands until `done`; `find NAME` lists that artist's records, ignoring case."),
+        examples: [{ stdin: RS2 + "\nend\nfind BLUR\nfind Oasis\ndone", out: RS2_OUT + "\nBlur: Parklife £12.50\nblur: The Great Escape £9.99\nNo records by Oasis" }, { stdin: "end\nfind Blur\ndone", out: "0 records worth £0.00\nNo records by Blur" }],
+        hidden: [{ stdin: RS2 + "\nend\nfind the beatles\nfind kraftwerk\nfind Beatles\ndone", out: RS2_OUT + "\nThe Beatles: Abbey Road £20.00\nKraftwerk: Autobahn £18.99\nNo records by Beatles" }, { stdin: RS1 + "\nend\ndone", out: RS1_OUT }, { stdin: "Bjork|Debut|8.00\nend\nfind BJORK\nfind bjor\ndone", out: "1 record worth £8.00\nBjork: Debut £8.00\nNo records by bjor" }],
+        rules: [uses(/OrdinalIgnoreCase/, "Compare the artist with StringComparison.OrdinalIgnoreCase.", "ignorecase")],
+        hints: ["The line after end is the first command; read it before the loop.", "line.Substring(5).Trim() is the artist asked for.", "string.Equals(r.artist, who, StringComparison.OrdinalIgnoreCase) is true for Blur and BLUR; count the matches so you know when there were none."],
+        answer: u5rc },
+      { id: "wp-u5-record-shop-4", title: "File them for the racks", tier: "stretch", minutes: 25, concepts: ["comparison", "sorting"], requires: ["methods", "string-methods"],
+        statement: ["The command `racks` prints every record in rack order: by artist A–Z ignoring case and ignoring a leading `The ` (so The Beatles file under B), then by title, also ignoring case. Each line starts with the rack's letter in capitals and two spaces:", { code: { lang: "", src: "B  The Beatles - Abbey Road\nB  Blur - Parklife\nB  blur - The Great Escape\nC  the Cure - Disintegration\nK  Kraftwerk - Autobahn" } }, "With no records print `The racks are empty`. Write `string FilingName(string artist)` and sort a copy, so `find` still lists in stock-list order."],
+        starter: next(u5rc, "a `racks` command that sorts a copy of the records with string FilingName(string artist), ignoring case and a leading \"The \"."),
+        examples: [{ stdin: RS2 + "\nend\nracks\ndone", out: RS2_OUT + "\nB  The Beatles - Abbey Road\nB  Blur - Parklife\nB  blur - The Great Escape\nC  the Cure - Disintegration\nK  Kraftwerk - Autobahn" }, { stdin: "end\nracks\ndone", out: "0 records worth £0.00\nThe racks are empty" }],
+        hidden: [{ stdin: "The The|Soul Mining|14.00\nTheatre of Hate|Westworld|6.00\nthe Smiths|The Queen Is Dead|16.00\nSlowdive|Souvlaki|13.00\nslowdive|Just for a Day|9.00\nend\nracks\nfind THE THE\ndone", out: "5 records worth £58.00\nS  slowdive - Just for a Day\nS  Slowdive - Souvlaki\nS  the Smiths - The Queen Is Dead\nT  The The - Soul Mining\nT  Theatre of Hate - Westworld\nThe The: Soul Mining £14.00" }, { stdin: RS1 + "\nend\nfind blur\nracks\ndone", out: RS1_OUT + "\nBlur: Parklife £12.50\nblur: The Great Escape £9.99\nB  The Beatles - Abbey Road\nB  Blur - Parklife\nB  blur - The Great Escape\nC  the Cure - Disintegration" }, { stdin: "de:Kraftwerk|Autobahn|18,99\nend\nracks\nracks\ndone", out: "1 record worth £18.99\nK  Kraftwerk - Autobahn\nK  Kraftwerk - Autobahn" }],
+        rules: [uses(/string\s+FilingName\s*\(\s*string\s+\w+\s*\)/, "Write string FilingName(string artist).", "filing"), uses(/string\.Compare\s*\([^;]*StringComparison\.\w*IgnoreCase/, "Sort with string.Compare and a StringComparison that ignores case.", "compare")],
+        hints: ["FilingName: if artist.StartsWith(\"The \", StringComparison.OrdinalIgnoreCase) return artist.Substring(4); otherwise the artist as it is.", "Sort a copy, new List<…>(records), comparing FilingName(a.artist) with FilingName(b.artist) by string.Compare(…, StringComparison.OrdinalIgnoreCase); when that is 0, compare the titles the same way.", "The rack letter is FilingName(r.artist).Substring(0, 1).ToUpperInvariant()."],
+        answer: u5rd }
+    ] };
+
   K.add({ weekend: W });
 })();
