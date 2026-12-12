@@ -242,5 +242,142 @@
         answer: u1h }
     ] };
 
+  /* ================================================================
+     Unit 2 (lesson 2.3) · the tennis court: bools, else if, && || !
+     ================================================================ */
+  var u2a = src(
+    'string day = Console.ReadLine();',
+    'int hour = int.Parse(Console.ReadLine());',
+    'bool open = hour >= 7 && hour <= 21;',
+    'if (open) Console.WriteLine($"{day} {hour:D2}:00: open");',
+    'else Console.WriteLine($"{day} {hour:D2}:00: closed");');
+  var u2b = src(
+    'const decimal PeakPrice = 12.00m;',
+    'const decimal OffPeakPrice = 8.00m;',
+    '',
+    'string day = Console.ReadLine();',
+    'int hour = int.Parse(Console.ReadLine());',
+    'bool open = hour >= 7 && hour <= 21;',
+    'bool weekend = day == "Sat" || day == "Sun";',
+    'bool peak = weekend || hour >= 17;',
+    'string when = $"{day} {hour:D2}:00";',
+    'if (!open) Console.WriteLine($"{when}: closed");',
+    'else if (peak) Console.WriteLine($"{when}: peak, £{PeakPrice:F2}");',
+    'else Console.WriteLine($"{when}: off-peak, £{OffPeakPrice:F2}");');
+  var u2cTop = [
+    'const decimal PeakPrice = 12.00m;',
+    'const decimal OffPeakPrice = 8.00m;',
+    'const decimal LightsPrice = 3.00m;',
+    '',
+    'string day = Console.ReadLine();',
+    'int hour = int.Parse(Console.ReadLine());',
+    'string member = Console.ReadLine();',
+    'bool open = hour >= 7 && hour <= 21;',
+    'bool weekend = day == "Sat" || day == "Sun";',
+    'bool peak = weekend || hour >= 17;',
+    'string when = $"{day} {hour:D2}:00";',
+    '',
+    'string band = "off-peak";',
+    'decimal price = OffPeakPrice;',
+    'if (peak)',
+    '{',
+    '    band = "peak";',
+    '    price = PeakPrice;',
+    '}',
+    'if (hour >= 19)',
+    '{',
+    '    band = band + " with lights";',
+    '    price = price + LightsPrice;',
+    '}',
+    'string who = "guest";',
+    'if (member == "yes")',
+    '{',
+    '    who = "member";',
+    '    price = price * 0.75m;',
+    '}',
+    ''];
+  var u2c = src.apply(null, u2cTop.concat([
+    'if (!open) Console.WriteLine($"{when}: closed");',
+    'else Console.WriteLine($"{when}: {band}, {who}, £{price:F2}");']));
+  var u2d = src.apply(null, u2cTop.concat([
+    'string code = Console.ReadLine();',
+    'if (!open) Console.WriteLine($"{when}: closed");',
+    'else',
+    '{',
+    '    Console.WriteLine($"{when}: {band}, {who}, £{price:F2}");',
+    '    bool valid = code.Length == 6 && code[0] == \'K\' && code[4] == \'2\' && code[5] == \'6\';',
+    '    if (valid)',
+    '    {',
+    '        Console.WriteLine($"Code {code}: -£2.00");',
+    '        price -= 2.00m;',
+    '    }',
+    '    else if (code != "none") Console.WriteLine($"Code {code}: not valid");',
+    '    Console.WriteLine($"To pay: £{price:F2}");',
+    '}']));
+  /* the expected answer for one booking, up to step n */
+  function court(day, hour, member, code, n) {
+    var when = day + " " + ("0" + hour).slice(-2) + ":00", open = hour >= 7 && hour <= 21;
+    if (n === 1) return when + ": " + (open ? "open" : "closed");
+    if (!open) return when + ": closed";
+    var peak = day === "Sat" || day === "Sun" || hour >= 17;
+    if (n === 2) return when + ": " + (peak ? "peak, £12.00" : "off-peak, £8.00");
+    var pence = peak ? 1200 : 800, band = peak ? "peak" : "off-peak";
+    if (hour >= 19) { band += " with lights"; pence += 300; }
+    if (member === "yes") pence = pence * 3 / 4;
+    var out = [when + ": " + band + ", " + (member === "yes" ? "member" : "guest") + ", £" + (pence / 100).toFixed(2)];
+    if (n >= 4) {
+      if (code !== "none" && /^K...26$/.test(code)) { out.push("Code " + code + ": -£2.00"); pence -= 200; }
+      else if (code !== "none") out.push("Code " + code + ": not valid");
+      out.push("To pay: £" + (pence / 100).toFixed(2));
+    }
+    return out.join("\n");
+  }
+  function courtCases(list, n) {
+    return list.map(function (x) { return { stdin: x.slice(0, n >= 3 ? n : 2).join("\n"), out: court(x[0], x[1], x[2], x[3], n) }; });
+  }
+  var courtEx = [["Sat", 10, "no", "none"], ["Thu", 19, "yes", "KSUN26"]];
+  var courtHid = [["Mon", 6, "no", "none"], ["Tue", 16, "yes", "KTEN26"], ["Wed", 17, "no", "K26"], ["Sun", 21, "no", "KSUN25"], ["Fri", 22, "yes", "KSUN26"], ["Mon", 7, "no", "kSUN26"], ["Sat", 18, "yes", "none"]];
+  W["wp-u2-tennis-court"] = { unit: "U2", lesson: "2.3", title: "The tennis court", hours: "1–2 hours",
+    brief: [
+      "The park's tennis courts take bookings by the hour, and the price depends on the day, the time, whether the floodlights are on and whether you are a club member. The sign by the gate explains it in a paragraph nobody reads. You are going to write the booking desk that works it out instead.",
+      "It is a project about decisions: `bool` variables with names that read like questions, `if` and `else if`, and the logical operators `&&`, `||` and `!` from lesson 2.3. The last step checks a discount code, where the ORDER of an `&&` is what stops the program crashing."
+    ],
+    skills: ["bool-vars", "compare", "if-else", "else-if", "logical", "short-circuit", "decimal", "format"],
+    reward: { xp: 50, gold: 6, hp: 0 },
+    reflect: ["Which condition took you more than one try, and what was wrong with the first one?", "Why does `code.Length == 6` have to come before `code[5]` in the same `&&`?", "The prices live in `const`s at the top. What else in your program would you move there if the club changed its rules?"],
+    steps: [
+      { id: "wp-u2-tennis-court-1", title: "Is it open?", tier: "warm-up", minutes: 15, concepts: ["bool-vars", "logical", "compare"], requires: ["if-else", "format"],
+        statement: ["Read a day (`Mon` to `Sun`) and a start hour on the 24-hour clock.", "The courts can be booked from 07:00, with the last booking at 21:00. Keep the answer in a `bool` called `open`, then print:", { code: { lang: "", src: "Sat 10:00: open\nMon 06:00: closed" } }],
+        starter: "string day = Console.ReadLine();\nint hour = int.Parse(Console.ReadLine());\n\n// bool open = …\n\n// Print the open or closed line.\n",
+        examples: courtCases(courtEx, 1),
+        hidden: courtCases(courtHid, 1),
+        rules: [uses(/\bbool\s+open\s*=/, "Keep the answer in a bool called open.", "bool"), uses(/&&/, "Join the two tests with &&.", "and")],
+        hints: ["Open means two things are both true: the hour is at least 7 AND at most 21.", "bool open = hour >= 7 && hour <= 21;", "{hour:D2} prints 6 as 06."],
+        answer: u2a },
+      { id: "wp-u2-tennis-court-2", title: "Peak or off-peak", tier: "core", minutes: 20, concepts: ["else-if", "logical"], requires: ["bool-vars", "decimal"],
+        statement: ["Peak time is all weekend (`Sat` and `Sun`) and from 17:00 on weekdays. Peak costs £12.00 an hour and off-peak £8.00; keep both in `const decimal`s.", "Print `closed` as before, or the band and the price:", { code: { lang: "", src: "Sat 10:00: peak, £12.00\nTue 16:00: off-peak, £8.00" } }],
+        starter: next(u2a, "decide peak or off-peak and print the price instead of open."),
+        examples: courtCases(courtEx, 2),
+        hidden: courtCases(courtHid, 2),
+        rules: [uses(/\|\|/, "Use || for \"weekend or after five\".", "or")],
+        hints: ["bool weekend = day == \"Sat\" || day == \"Sun\";", "Peak is weekend OR an hour of 17 or later: bool peak = weekend || hour >= 17;", "One chain: if (!open) … else if (peak) … else …"],
+        answer: u2b },
+      { id: "wp-u2-tennis-court-3", title: "Lights and members", tier: "core", minutes: 25, concepts: ["if-else", "compare"], requires: ["logical", "decimal"],
+        statement: ["A third line is `yes` for a club member and `no` for a guest.", "From 19:00 the floodlights are on and add £3.00. A member then takes 25% off the whole price. Print:", { code: { lang: "", src: "Thu 19:00: peak with lights, member, £11.25\nTue 16:00: off-peak, guest, £8.00" } }, "A closed court still prints only its `closed` line."],
+        starter: next(u2b, "read yes or no for a member; add the lights after 19:00 and take 25% off for members."),
+        examples: courtCases(courtEx, 3),
+        hidden: courtCases(courtHid, 3),
+        hints: ["Start with the off-peak band and price, then let each if change them: if (peak) { … }", "The lights are their own if, not an else if: a peak hour can have lights too.", "25% off is the price times 0.75m (the m keeps it a decimal)."],
+        answer: u2c },
+      { id: "wp-u2-tennis-court-4", title: "A discount code", tier: "stretch", minutes: 25, concepts: ["short-circuit", "logical"], requires: ["char-string", "else-if"],
+        statement: ["A fourth line is a discount code, or `none`.", "This year's codes have 6 characters, start with a capital `K` and end in `26` (`KSUN26`). A valid code takes £2.00 off the price. After the booking line print the code's line (no line for `none`), then what is left to pay:", { code: { lang: "", src: "Code KSUN26: -£2.00\nTo pay: £9.25" } }, "Any other code prints `Code K26: not valid` and the price stays as it was. A closed court prints only its `closed` line."],
+        starter: next(u2c, "read the code; check it, take £2.00 off a valid one and print To pay."),
+        examples: courtCases(courtEx, 4),
+        hidden: courtCases(courtHid, 4),
+        rules: [uses(/Length\s*==\s*6\s*&&/, "Test the length first: code.Length == 6 && …", "length-first")],
+        hints: ["code[0] is the first character, a char: compare it with 'K' in single quotes.", "code[5] does not exist in \"K26\". Put code.Length == 6 FIRST: && stops at the first false, so the later tests never run.", "\"none\" is not a valid code, so: if (valid) { … } else if (code != \"none\") … prints nothing for none."],
+        answer: u2d }
+    ] };
+
   K.add({ weekend: W });
 })();
