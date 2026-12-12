@@ -15,7 +15,15 @@ the service-worker version). Git holds the rest.
   `5bece3e`). `ai-chat` is deployed as version 6 (images for Gemini, 26 October 2026); the
   `kos_reports` migration `20261012000001` is applied; so is `kos_money`
   (`20261019000001`, 19 October 2026), live since the Money and Goals release.
-- Latest release: sw `kos-qol-15` (12 December 2026, on main; immutable
+- Latest release: sw `kos-qol-16` (12 December 2026, on main; immutable
+  IMMUTABLE_URL). Branch `fix/code-step-help` (smoke228, gate 209): a
+  weekend step passed after its answer was opened now counts (before, its
+  pass recorded nothing and the project could never finish — the café
+  till's step 3), proving none of its skills; the café till's step 3 rule
+  takes any constant; and the editor's status bar says "Live help off"
+  when the full runtime is not on the device, its button opening the
+  runtime dialog in live help's own words (nothing downloads unasked).
+- Previous release: sw `kos-qol-15` (12 December 2026; immutable
   https://0e18e4b1.kurenai-os.pages.dev). Branch `fix/code-desk-12`: the Code desk fixes (a
   finished lesson keeps its retrieval tick and a lost one is restored,
   early units' retrieval comes back sooner, Do another Daily 20, a
@@ -29,7 +37,7 @@ the service-worker version). Git holds the rest.
   for units 1–6 and Bridge B, the seven end-of-unit ids unchanged), each
   opening when its skills are covered, and the Projects page's Ready now
   row (smoke224). 8,200 programs agree with .NET; gate 208.
-- Previous release: sw `kos-qol-14` (11 December 2026; immutable
+- Before that: sw `kos-qol-14` (11 December 2026; immutable
   https://81cf3c11.kurenai-os.pages.dev). The December audit's final batch and Code's practice
   banks together (branch `fix/2026-12-final`). The final batch
   (smoke216–219): final/a's study fixes (ST-45, 46, 48, 53, 54, 55, HR-35;
