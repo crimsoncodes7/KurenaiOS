@@ -379,5 +379,141 @@
         answer: u2d }
     ] };
 
+  /* ================================================================
+     Unit 2 (lesson 2.6) · the bus timetable: for, switch, while
+     ================================================================ */
+  var u2e = src(
+    'int hour = int.Parse(Console.ReadLine());',
+    'int minute = int.Parse(Console.ReadLine());',
+    'int gap = int.Parse(Console.ReadLine());',
+    'int count = int.Parse(Console.ReadLine());',
+    'int first = hour * 60 + minute;',
+    'for (int i = 0; i < count; i++)',
+    '{',
+    '    int t = first + i * gap;',
+    '    Console.WriteLine($"Bus {i + 1}: {t / 60:D2}:{t % 60:D2}");',
+    '}');
+  var u2gap = [
+    'int gap = day switch',
+    '{',
+    '    "weekday" => 12,',
+    '    "saturday" => 15,',
+    '    "sunday" => 30,',
+    '    _ => 60',
+    '};',
+    'Console.WriteLine($"{day}: every {gap} minutes");'];
+  var u2f = src.apply(null, [
+    'string day = Console.ReadLine();',
+    'int hour = int.Parse(Console.ReadLine());',
+    'int minute = int.Parse(Console.ReadLine());',
+    'int count = int.Parse(Console.ReadLine());'].concat(u2gap, [
+    'int first = hour * 60 + minute;',
+    'for (int i = 0; i < count; i++)',
+    '{',
+    '    int t = first + i * gap;',
+    '    Console.WriteLine($"Bus {i + 1}: {t / 60:D2}:{t % 60:D2}");',
+    '}']));
+  var u2g = src.apply(null, [
+    'const int LastBus = 23 * 60 + 30;',
+    '',
+    'string day = Console.ReadLine();',
+    'int hour = int.Parse(Console.ReadLine());',
+    'int minute = int.Parse(Console.ReadLine());'].concat(u2gap, [
+    'int t = hour * 60 + minute;',
+    'int bus = 0;',
+    'while (t <= LastBus)',
+    '{',
+    '    bus++;',
+    '    Console.WriteLine($"Bus {bus}: {t / 60:D2}:{t % 60:D2}");',
+    '    t += gap;',
+    '}',
+    'if (bus == 1) Console.WriteLine("1 bus");',
+    'else Console.WriteLine($"{bus} buses");']));
+  var u2h = src.apply(null, [
+    'const int LastBus = 23 * 60 + 30;',
+    'const int MinutesInDay = 24 * 60;',
+    '',
+    'string day = Console.ReadLine();',
+    'int hour = int.Parse(Console.ReadLine());',
+    'int minute = int.Parse(Console.ReadLine());',
+    'int journey = int.Parse(Console.ReadLine());'].concat(u2gap, [
+    'int t = hour * 60 + minute;',
+    'int bus = 0;',
+    'while (t <= LastBus)',
+    '{',
+    '    bus++;',
+    '    int arrive = (t + journey) % MinutesInDay;',
+    '    Console.WriteLine($"Bus {bus}: {t / 60:D2}:{t % 60:D2}, arrives {arrive / 60:D2}:{arrive % 60:D2}");',
+    '    t += gap;',
+    '}',
+    'if (bus == 1) Console.WriteLine("1 bus");',
+    'else Console.WriteLine($"{bus} buses");']));
+  function hhmm(t) { return ("0" + Math.floor(t / 60)).slice(-2) + ":" + ("0" + t % 60).slice(-2); }
+  function gapOf(day) { return { weekday: 12, saturday: 15, sunday: 30 }[day] || 60; }
+  /* step 1: hour, minute, gap, count · step 2: day, hour, minute, count */
+  function busFixed(day, h, m, gap, count) {
+    var out = day ? [day + ": every " + gap + " minutes"] : [];
+    for (var i = 0; i < count; i++) out.push("Bus " + (i + 1) + ": " + hhmm(h * 60 + m + i * gap));
+    return out.join("\n");
+  }
+  /* steps 3 and 4: day, hour, minute (and the journey) to the last bus */
+  function busRun(day, h, m, journey) {
+    var gap = gapOf(day), out = [day + ": every " + gap + " minutes"], bus = 0;
+    for (var t = h * 60 + m; t <= 23 * 60 + 30; t += gap) {
+      bus++;
+      out.push("Bus " + bus + ": " + hhmm(t) + (journey == null ? "" : ", arrives " + hhmm((t + journey) % 1440)));
+    }
+    out.push(bus === 1 ? "1 bus" : bus + " buses");
+    return out.join("\n");
+  }
+  function busCases1(list) { return list.map(function (x) { return { stdin: lines(x[0], x[1], x[2], x[3]), out: busFixed(null, x[0], x[1], x[2], x[3]) }; }); }
+  function busCases2(list) { return list.map(function (x) { return { stdin: lines(x[0], x[1], x[2], x[3]), out: busFixed(x[0], x[1], x[2], gapOf(x[0]), x[3]) }; }); }
+  function busCases3(list) { return list.map(function (x) { return { stdin: lines(x[0], x[1], x[2]), out: busRun(x[0], x[1], x[2]) }; }); }
+  function busCases4(list) { return list.map(function (x) { return { stdin: lines(x[0], x[1], x[2], x[3]), out: busRun(x[0], x[1], x[2], x[3]) }; }); }
+  var runEx = [["sunday", 21, 0, 25], ["weekday", 22, 5, 40]];
+  var runHid = [["saturday", 23, 30, 45], ["weekday", 23, 45, 10], ["holiday", 19, 10, 0], ["saturday", 22, 0, 95]];
+  W["wp-u2-bus-timetable"] = { unit: "U2", lesson: "2.6", title: "The bus timetable", hours: "1–2 hours",
+    brief: [
+      "The number 4 bus runs every 12 minutes on weekdays, every 15 on Saturdays and every half hour on Sundays, and the timetable at the stop is printed by hand. You are going to write the program that prints it: every departure from the first bus to the last, and when each one gets into town.",
+      "It is a project about repeating: a `for` loop when you know how many buses, a `switch` expression to pick the gap from the day, and a `while` loop when you only know where to stop. Times are kept as minutes after midnight, so `/` and `%` turn them back into hours and minutes."
+    ],
+    skills: ["for", "switch-expr", "while", "compare", "modulo", "int-division", "format", "const"],
+    reward: { xp: 50, gold: 6, hp: 0 },
+    reflect: ["Why is a time easier to work with as minutes after midnight than as an hour and a minute?", "When did you choose `for` and when `while`? What told you which to use?", "What would you need to print the timetable for a whole week, one day after another?"],
+    steps: [
+      { id: "wp-u2-bus-timetable-1", title: "A run of buses", tier: "warm-up", minutes: 15, concepts: ["for"], requires: ["int-division", "modulo", "format"],
+        statement: ["Read four lines: the first bus's hour and minute, the gap between buses in minutes, and how many buses to print (at least 1). Every bus leaves before midnight.", "Print each departure with two-digit hours and minutes:", { code: { lang: "", src: "Bus 1: 07:15\nBus 2: 07:35\nBus 3: 07:55\nBus 4: 08:15" } }],
+        starter: "int hour = int.Parse(Console.ReadLine());\nint minute = int.Parse(Console.ReadLine());\nint gap = int.Parse(Console.ReadLine());\nint count = int.Parse(Console.ReadLine());\n\n// Turn the first bus into minutes after midnight, then loop.\n",
+        examples: busCases1([[7, 15, 20, 4], [16, 50, 12, 5]]),
+        hidden: busCases1([[6, 0, 30, 1], [9, 5, 15, 3], [22, 45, 10, 6], [0, 5, 60, 3]]),
+        rules: [uses(/\bfor\s*\(/, "Count the buses with a for loop.", "for")],
+        hints: ["07:15 is 7 * 60 + 15 = 435 minutes after midnight.", "for (int i = 0; i < count; i++) — bus i leaves at first + i * gap.", "Back to a clock: t / 60 is the hour and t % 60 the minute; {x:D2} gives two digits."],
+        answer: u2e },
+      { id: "wp-u2-bus-timetable-2", title: "The gap from the day", tier: "core", minutes: 20, concepts: ["switch-expr"], requires: ["for", "compare"],
+        statement: ["The first line is now the kind of day, and the gap comes from it: `weekday` every 12 minutes, `saturday` every 15, `sunday` every 30, and any other day (a `holiday`) every 60. The lines after it are the hour, the minute and the count.", "Choose the gap with a `switch` expression and print a heading first:", { code: { lang: "", src: "saturday: every 15 minutes\nBus 1: 07:15\nBus 2: 07:30" } }],
+        starter: next(u2e, "read the kind of day first and choose the gap with a switch expression instead of reading it."),
+        examples: busCases2([["saturday", 7, 15, 4], ["weekday", 16, 50, 5]]),
+        hidden: busCases2([["sunday", 9, 0, 3], ["holiday", 10, 30, 2], ["weekday", 23, 0, 1], ["saturday", 0, 0, 5]]),
+        rules: [uses(/\bswitch\s*\{/, "Choose the gap with a switch expression: day switch { … }.", "switch")],
+        hints: ["A switch expression gives a value: int gap = day switch { \"weekday\" => 12, … };", "The discard _ catches every other day: _ => 60.", "End the switch expression with }; — it is one statement."],
+        answer: u2f },
+      { id: "wp-u2-bus-timetable-3", title: "To the last bus", tier: "core", minutes: 20, concepts: ["while", "const"], requires: ["switch-expr", "compare"],
+        statement: ["There is no count any more: the input is the day, the hour and the minute, and buses run until the last one at 23:30 (keep it in a `const`, in minutes).", "Print every bus that leaves at or before 23:30, then how many there were:", { code: { lang: "", src: "sunday: every 30 minutes\nBus 1: 21:00\n…\nBus 6: 23:30\n6 buses" } }, "Write `1 bus` for one, and `0 buses` if the first bus is already too late."],
+        starter: next(u2f, "drop the count; loop with while until the last bus at 23:30, then print how many buses."),
+        examples: busCases3(runEx),
+        hidden: busCases3(runHid),
+        rules: [uses(/\bwhile\s*\(/, "Run until the last bus with a while loop.", "while")],
+        hints: ["You do not know how many buses there will be, only when to stop: that is a while loop.", "while (t <= LastBus) { … t += gap; } — the loop must move t on, or it never ends.", "Count the buses inside the loop; if the first is after 23:30, the loop never runs and the count stays 0."],
+        answer: u2g },
+      { id: "wp-u2-bus-timetable-4", title: "Into town", tier: "stretch", minutes: 20, concepts: ["modulo", "const"], requires: ["while", "format"],
+        statement: ["A fourth line is how many minutes the journey into town takes.", "Add the arrival to every bus. A late bus can arrive after midnight, and the clock goes back to 00:", { code: { lang: "", src: "Bus 1: 23:30, arrives 00:15" } }],
+        starter: next(u2g, "read the journey time and print when each bus arrives, wrapping past midnight."),
+        examples: busCases4(runEx),
+        hidden: busCases4(runHid),
+        rules: [uses(/%\s*(MinutesInDay|1440|\(\s*24\s*\*\s*60\s*\))/, "Wrap past midnight with % and the minutes in a day.", "wrap")],
+        hints: ["The arrival is t + journey minutes after midnight, which can be 1440 or more.", "There are 24 * 60 = 1440 minutes in a day; % 1440 brings 1455 back to 15, which is 00:15.", "Keep 24 * 60 in a const next to the last bus, and print the arrival the same way as the departure."],
+        answer: u2h }
+    ] };
+
   K.add({ weekend: W });
 })();
