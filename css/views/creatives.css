@@ -41,6 +41,9 @@
 .k-cr-hsq[data-state="done"] { background: var(--cr); color: var(--cr-ink); }
 .k-cr-hsq[data-state="current"] { box-shadow: 0 0 0 var(--focus-width) var(--bg), 0 0 0 calc(var(--focus-width) * 2) var(--cr); color: var(--text); }
 .k-cr-hsq[data-state="later"] { background: none; outline: var(--hairline) dashed var(--muted); outline-offset: calc(var(--hairline) * -1); color: var(--muted); cursor: default; }
+/* a locked unit (KOS.creatives.lock, 12 December 2026): dashed, the lock dialog on press */
+.k-cr-hsq[data-state="locked"] { background: none; outline: var(--hairline) dashed var(--muted); outline-offset: calc(var(--hairline) * -1); color: var(--muted); }
+.k-cr-unit[data-state="locked"] .k-unit-title, .k-cr-unitlist [data-state="locked"] .k-cr-unitrow-t { color: var(--text-2); }
 .k-cr-daily { display: flex; flex-direction: column; gap: var(--sp-10); }
 .k-cr-daily-top { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-8); }
 .k-cr-daily-t { margin: 0; font-size: var(--fs-18); line-height: var(--lh-snug); }

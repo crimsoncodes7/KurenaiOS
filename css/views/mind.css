@@ -166,6 +166,10 @@ button.k-mind-map-t { cursor: pointer; }
 .k-mind-urow-t { min-inline-size: 0; font-weight: var(--weight-medium); font-size: var(--fs-13-5); }
 .k-mind-urow small { color: var(--muted); font-size: var(--fs-12); }
 .k-mind-urow[data-state="later"] .k-mind-urow-t { color: var(--text-2); }
+/* a locked unit (KOS.mind.lock, 12 December 2026): dashed, the lock dialog on press */
+.k-mind-unit[data-state="locked"] { border-style: dashed; }
+.k-mind-unit[data-state="locked"] .k-unit-title, .k-mind-urow[data-state="locked"] .k-mind-urow-t { color: var(--text-2); }
+.k-mind-urow[data-state="locked"] { border-style: dashed; background: transparent; }
 .k-mind-exportrow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--sp-8); align-items: center; }
 .k-mind-pgist { margin: 0; color: var(--text-2); font-size: var(--fs-13); }
 .k-mind-sides { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-4); font-size: var(--fs-13); color: var(--text-2); }

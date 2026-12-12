@@ -538,14 +538,65 @@
     var state = !ls.length ? "later" : done >= u.n ? "done" : cur && cur.id === unitId ? "current" : done ? "started" : "open";
     return { state: state, done: done, completed: ls.filter(function (l) { return completed(l.id); }).length, total: u.n, released: ls.length, next: next };
   }
-  /* the next lesson: the first unfinished one in the agreed order, then anything released */
+  /* lock(unitId) → null | { after, need } — prerequisite locks (12 December 2026, smoke227). A unit
+     is FINISHED when every planned lesson is released and finished (every page read and the check
+     passed — the space's own finish, which pays and moves on; the checkpoint lesson finishes on a
+     PASS). The written prompt ("Later" never blocks) and the first retrieval (cards come the next
+     day) never gate. Inside a path the units open in order; a Psychology or Philosophy path opens
+     once the Foundation path is finished (plan §2.1, "tools every other path uses"); a Crossing
+     once a unit on each of its Mind sides is; P3.U2 after Y3.U3 (plan §2.1). A unit started (a
+     lesson, prompt or checkpoint touched), or before the furthest started in its path, stays open.
+     A pure read (KOS.studyLock draws it). */
+  var AFTER = { "P3.U2": ["Y3.U3"] };
+  function unitDone(u) { var ls = unitLessons(u.id); return ls.length >= u.n && ls.every(function (l) { return finished(l.id); }); }
+  function unitLeft(u) {
+    var ls = unitLessons(u.id), out = ls.filter(function (l) { return !finished(l.id); }).map(function (l) {
+      var c = evidence(l.id).checks;
+      return { label: l.id + " " + l.title, sub: l.kind === "checkpoint" ? "Pass the checkpoint" : [c[0] ? "" : "Read every page", c[1] ? "" : "Pass the check"].filter(Boolean).join(" · "),
+        go: function () { KOS.show("ref", { subject: SID, ref: l.id }); } };
+    });
+    if (ls.length < u.n) out.push({ label: u.id + " " + u.title, sub: (u.n - ls.length) + " lessons not released yet" });
+    return out;
+  }
+  function lock(unitId) {
+    var p = pathOf(unitId); if (!p) return null;
+    var st = peek(), i = p.units.map(function (u) { return u.id; }).indexOf(unitId), pre = [], words = [];
+    var touched = p.units.slice(i).some(function (u) {
+      return !!st.checkpoints[u.id] || unitLessons(u.id).some(function (l) { return st.lessons[l.id] || st.explains[l.id] || st.positions[l.id] || st.parked[l.id]; });
+    });
+    if (touched) return null;
+    function path(id) { return M().PATHS.filter(function (x) { return x.id === id; })[0]; }
+    if (i > 0) { if (!unitDone(p.units[i - 1])) { pre.push(p.units[i - 1]); words.push(p.units[i - 1].id); } }
+    else if (p.header === "psychology" || p.header === "philosophy") {
+      var f = M().PATHS.filter(function (x) { return x.header === "foundation"; })[0];
+      if (f && !f.units.every(unitDone)) { pre = f.units.filter(function (u) { return !unitDone(u); }); words.push(f.title); }
+    } else if (p.header === "crossings") {
+      (p.sides || []).forEach(function (sid) {
+        var sp = path(sid); if (!sp || sp.units.some(unitDone)) return;
+        if (sp.units.length) pre.push(sp.units[0]); else pre.push({ id: sp.id, title: sp.title, n: 1, none: true });
+        words.push("a unit of " + sp.id);
+      });
+    }
+    (AFTER[unitId] || []).forEach(function (id) { var u = unit(id); if (u && !unitDone(u)) { pre.push(u); words.push(id); } });
+    if (!pre.length) return null;
+    var need = [], seen = {};
+    pre.forEach(function (u) {
+      var up = u.none ? null : lock(u.id);
+      (up ? up.need : []).concat(u.none ? [{ label: u.id + " " + u.title, sub: "not written yet" }] : unitLeft(u)).forEach(function (n) { if (!seen[n.label]) { seen[n.label] = 1; need.push(n); } });
+    });
+    return { after: words.join(" and "), need: need };
+  }
+  if (KOS.studyLock) KOS.studyLock.register(SID, function (ref) { var l = lesson(ref); return l ? lock(l.unit) : null; });
+
+  /* the next lesson: the first unfinished one in the agreed order, then anything released — never
+     one in a locked unit (smoke227) */
   function nextLesson() {
     var ls = lessons(), order = M().ORDER || [];
     var ranked = ls.slice().sort(function (a, b) {
       var pa = order.indexOf(pathOf(a.unit).id), pb = order.indexOf(pathOf(b.unit).id);
       return (pa < 0 ? 99 : pa) - (pb < 0 ? 99 : pb);
     });
-    return ranked.filter(function (l) { return !finished(l.id); })[0] || null;
+    return ranked.filter(function (l) { return !finished(l.id) && !lock(l.unit); })[0] || null;
   }
   function currentUnit() { var n = nextLesson(); return n ? unit(n.unit) : null; }
   /* suggested next: the first unit of the agreed order with nothing finished, after the current */
@@ -736,7 +787,7 @@
     introduce: introduce, preview: preview, rateCard: rateCard, due: due, finishReviews: finishReviews, syncReviews: syncReviews, paidToday: paidToday,
     ladder: ladder, rung: rung, reach: reach, metConcepts: metConcepts, rungCounts: rungCounts, reachCounts: reachCounts, furthest: furthest,
     evidence: evidence, syncChecks: syncChecks, syncAll: syncAll, finished: finished, completed: completed, maybeFinish: maybeFinish, recordCheckpoint: recordCheckpoint, cpRule: cpRule, award: award,
-    started: started, unitState: unitState, nextLesson: nextLesson, currentUnit: currentUnit, suggestedNext: suggestedNext, stats: stats,
+    started: started, unitState: unitState, lock: lock, nextLesson: nextLesson, currentUnit: currentUnit, suggestedNext: suggestedNext, stats: stats,
     milestones: milestones, mapPlaced: mapPlaced, tensionsDue: tensionsDue, setTension: setTension, answerOf: answerOf,
     weekOf: weekOf, bq: bq, setBq: setBq, addBqLine: addBqLine, closeBq: closeBq,
     examSeason: examSeason, sittingOf: sittingOf, fieldItem: fieldItem, question: question, planDay: planDay,

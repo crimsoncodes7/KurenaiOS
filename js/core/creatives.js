@@ -314,12 +314,42 @@
     if (!cur) { var last = ls[ls.length - 1]; return { unit: last.unit, lesson: last.id, index: unit(last.unit).n - 1, finished: true }; }
     return { unit: cur.unit, lesson: cur.id, index: unit(cur.unit).n - 1, finished: false };
   }
+  /* lock(unitId) → null | { after, need } — prerequisite locks (12 December 2026, smoke227). The
+     four tracks are independent and each first unit is open; inside a track a unit opens once the
+     unit before it is finished: every lesson's notes read, every micro-study saved and its check
+     passed (the first three checks; "one theory card held" waits on a review and never gates),
+     and the unit's project made — every milestone reached with a saved work attached (`ready`,
+     invariant 154: made, not claimed). A unit started (a page read, a work saved, its project
+     begun), or before the furthest started in its track, stays open. A pure read. */
+  function lessonLeft(lid) {
+    var c = evidence(lid).checks, l = lesson(lid), miss = ["Read the notes", "Save every study", "Pass every study's check"].filter(function (_, i) { return !c[i]; });
+    return miss.length ? { label: lid + " " + l.title, sub: miss.join(" · "), go: function () { KOS.show("ref", { subject: SID, ref: lid }); } } : null;
+  }
+  function lock(uid) {
+    var u = unit(uid), t = u && track(u.track); if (!t) return null;
+    var i = t.units.indexOf(uid), c = peek();
+    if (i <= 0) return null;
+    var touched = t.units.slice(i).some(function (id) {
+      return c.projects[id] || (unit(id).lessons || []).some(function (lid) { return c.lessons[lid]; }) ||
+        worksOf(function (w) { return w.unit === id || (w.lesson && lesson(w.lesson) && lesson(w.lesson).unit === id); }).length;
+    });
+    if (touched) return null;
+    var prev = unit(t.units[i - 1]), need = (prev.lessons || []).map(lessonLeft).filter(Boolean), ps = projectState(prev.id);
+    if (ps && !ps.ready) need.push({ label: ps.project.t, sub: "Reach every milestone with a saved piece", go: function () { KOS.show("creatives", { page: "project", id: prev.id }); } });
+    if (!prev.lessons.length) need.push({ label: t.letter + prev.n + " " + prev.name, sub: "not released yet" });
+    if (!need.length) return null;
+    var up = lock(prev.id);
+    return { after: t.letter + prev.n + " " + prev.name, need: (up ? up.need : []).concat(need) };
+  }
+  if (KOS.studyLock) KOS.studyLock.register(SID, function (ref) { var l = lesson(ref); return l ? lock(l.unit) : null; });
+
   /* the next study in path order: the first study of an unfinished lesson with nothing saved (or
-     not yet passed), in the track you are on */
+     not yet passed), in the track you are on — never in a locked unit (smoke227) */
   function nextStudy(tid) {
     var ls = lessons(tid);
     for (var i = 0; i < ls.length; i++) {
       var l = ls[i];
+      if (lock(l.unit)) continue;
       for (var j = 0; j < (l.studies || []).length; j++) {
         var s = l.studies[j];
         if (!studyPassed(l.id, s.id)) return { lesson: l, study: s, saved: studyWorks(l.id, s.id).length > 0 };
@@ -526,7 +556,7 @@
     promote: promote, portfolio: portfolio, setCheck: setCheck, logDrill: logDrill, studyWorks: studyWorks, studyPassed: studyPassed,
     project: project, projectState: projectState, markMilestone: markMilestone, msWorks: msWorks, attachWork: attachWork, attachable: attachable,
     evidence: evidence, done: done, syncChecks: syncChecks, syncAll: syncAll, cardKeys: cardKeys, cardHeld: cardHeld,
-    firsts: firsts, started: started, unitState: unitState, trackPlace: trackPlace, nextStudy: nextStudy, currentTrack: currentTrack,
+    firsts: firsts, started: started, unitState: unitState, lock: lock, trackPlace: trackPlace, nextStudy: nextStudy, currentTrack: currentTrack,
     cardsDue: cardsDue, planDay: planDay, stats: stats, award: award, files: files,
     EXCERPT: EXCERPT, critiqueOf: critiqueOf, critiqueRequest: critiqueRequest, stray: stray, keepCritique: keepCritique, pinTip: pinTip, tip: tip, words: function (t) { return (String(t || "").match(/[A-Za-z0-9À-ɏ぀-ヿ一-鿿'’-]+/g) || []).length; }
   };
