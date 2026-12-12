@@ -326,7 +326,7 @@
     var touched = t.units.slice(i).some(function (id) {
       return c.projects[id] || (unit(id).lessons || []).some(function (lid) {
         var p = store.peekProgress(SID, lid);
-        return !!(p && p.status && p.status !== "none") || evidence(lid).checks.some(Boolean);
+        return !!(p && p.status && p.status !== "none") || evidence(lid).checks.some(Boolean) || worksOf(function (w) { return w.lesson === lid; }).length > 0;
       });
     });
     if (touched) return null;
