@@ -63,7 +63,7 @@
       el("div", { class: "k-dialog-foot" }, [el("span"), shut])
     ]);
     overlay.appendChild(box);
-    document.body.appendChild(overlay);
+    /* openDialog mounts it (smoke42) */
     KOS.ui.openDialog(overlay, { labelledBy: title, initialFocus: box.querySelector(".k-lock-row[type]") || shut });
     return overlay;
   }
