@@ -13,7 +13,7 @@
                     (const int, const decimal, const double, any name) and
                     still refuses a plain variable
      D · live help  with the full runtime not on the device the editor's
-                    status bar says "Live help off · get it", and the button
+                    status bar says "Live help off", and the button
                     opens the runtime dialog (nothing downloads unasked);
                     with the runtime ready it is hidden
      Z · budget     boot JS ≤ 5,370,002 B; run_smoke finds smoke228

@@ -87,8 +87,10 @@
        file's own names. Say so in the status bar, and offer the download —
        it starts only when asked (invariant 105, CO-40) */
     var live = el("button", { type: "button", class: "k-ced-probs k-ced-live", "data-ui": "code.editor-live-off", hidden: "",
-      text: "Live help off · get it", title: "Member suggestions and live errors come from the full .NET runtime, which is not on this device",
-      onclick: function () { if (KOS.codeUI && KOS.codeUI.runtimeOffer) KOS.codeUI.runtimeOffer({ onReady: function () { checkLive(); askProblems(true); } }); } });
+      text: "Live help off", title: "Member suggestions and live errors come from the full .NET runtime, which is not on this device",
+      onclick: function () { if (KOS.codeUI && KOS.codeUI.runtimeOffer) KOS.codeUI.runtimeOffer({ title: "Live help needs the full .NET runtime",
+        why: "Member suggestions after a dot and errors as you type come from the real C# compiler in the full runtime. Download it once and it stays on this device, working offline afterwards.",
+        onReady: function () { checkLive(); askProblems(true); } }); } });
     c.bar.insertBefore(live, c.hint);
     function checkLive() {
       var R = KOS.codeRun;

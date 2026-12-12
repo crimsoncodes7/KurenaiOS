@@ -387,12 +387,12 @@
         return;
       }
       var failed = rt.state === "failed";
-      box.appendChild(head(failed ? "The download stopped" : "This lesson runs on the full .NET runtime"));
+      box.appendChild(head(failed ? "The download stopped" : opts.title || "This lesson runs on the full .NET runtime"));
       var dl = el("button", { type: "button", class: "k-btn k-btn--primary", "data-ui": "code.runtime-download", text: failed ? "Try again" : "↓ Download", onclick: start });
       var need = el("p", { class: "k-cx-note", "data-ui": "code.runtime-space" });
       box.appendChild(el("div", { class: "k-dialog-body" }, [
         el("p", { text: failed ? "It stopped before the runtime was ready" + (rt.error ? " (" + rt.error + ")" : "") + ". What arrived is kept; trying again fetches the rest."
-          : "Classes, records, generics and LINQ need more than the in-app runner. Download the full runtime once and it stays on this device, working offline afterwards." }),
+          : opts.why || "Classes, records, generics and LINQ need more than the in-app runner. Download the full runtime once and it stays on this device, working offline afterwards." }),
         el("div", { class: "k-cx-rt-pkg" }, [el("span", { class: "k-cx-rt-ic", "aria-hidden": "true", text: ".NET" }),
           el("div", {}, [el("b", { text: ".NET 10 runtime and the C# compiler" }), el("span", { class: "k-cx-note", "data-ui": "code.runtime-size", text: "≈ " + fmtB(size && size.gzip) + " download · " + fmtB(size && size.bytes) + " on this device" })])]),
         el("p", { class: "k-cx-note", text: "Your code still runs only on this device. Nothing is uploaded." }),

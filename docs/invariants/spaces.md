@@ -103,7 +103,7 @@ Read this file before editing or testing anything in its domain.
     alone (`KOS.codeRun.runtimeHere`, CO-40; typing never starts a download), and a slow answer is dropped
     without stopping the runtime; the bug hunt and retrieval switch it off,
     and without the runtime completion offers only keywords and the file's
-    own words — the status bar then SAYS so ("Live help off · get it",
+    own words — the status bar then SAYS so ("Live help off",
     `code.editor-live-off`, 12 December 2026, smoke228) and its button
     opens the runtime dialog; the download starts only from there. A
     capstone's Kurenai review sends only what is ticked in its "What is
