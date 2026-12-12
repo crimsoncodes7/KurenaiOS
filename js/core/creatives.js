@@ -314,13 +314,7 @@
     if (!cur) { var last = ls[ls.length - 1]; return { unit: last.unit, lesson: last.id, index: unit(last.unit).n - 1, finished: true }; }
     return { unit: cur.unit, lesson: cur.id, index: unit(cur.unit).n - 1, finished: false };
   }
-  /* lock(unitId) → null | { after, need } — prerequisite locks (12 December 2026, smoke227). The
-     four tracks are independent and each first unit is open; inside a track a unit opens once the
-     unit before it is finished: every lesson's notes read, every micro-study saved and its check
-     passed (the first three checks; "one theory card held" waits on a review and never gates),
-     and the unit's project made — every milestone reached with a saved work attached (`ready`,
-     invariant 154: made, not claimed). A unit started (a page read, a work saved, its project
-     begun), or before the furthest started in its track, stays open. A pure read. */
+  /* lock(unit) → null | { after, need }: prerequisite locks, a pure read (invariant 154, smoke227) */
   function lessonLeft(lid) {
     var c = evidence(lid).checks, l = lesson(lid), miss = ["Read the notes", "Save every study", "Pass every study's check"].filter(function (_, i) { return !c[i]; });
     return miss.length ? { label: lid + " " + l.title, sub: miss.join(" · "), go: function () { KOS.show("ref", { subject: SID, ref: lid }); } } : null;
@@ -330,8 +324,10 @@
     var i = t.units.indexOf(uid), c = peek();
     if (i <= 0) return null;
     var touched = t.units.slice(i).some(function (id) {
-      return c.projects[id] || (unit(id).lessons || []).some(function (lid) { return c.lessons[lid]; }) ||
-        worksOf(function (w) { return w.unit === id || (w.lesson && lesson(w.lesson) && lesson(w.lesson).unit === id); }).length;
+      return c.projects[id] || (unit(id).lessons || []).some(function (lid) {
+        var p = store.peekProgress(SID, lid);
+        return !!(p && p.status && p.status !== "none") || evidence(lid).checks.some(Boolean);
+      });
     });
     if (touched) return null;
     var prev = unit(t.units[i - 1]), need = (prev.lessons || []).map(lessonLeft).filter(Boolean), ps = projectState(prev.id);
@@ -344,7 +340,7 @@
   if (KOS.studyLock) KOS.studyLock.register(SID, function (ref) { var l = lesson(ref); return l ? lock(l.unit) : null; });
 
   /* the next study in path order: the first study of an unfinished lesson with nothing saved (or
-     not yet passed), in the track you are on — never in a locked unit (smoke227) */
+     not yet passed), in the track you are on, never in a locked unit */
   function nextStudy(tid) {
     var ls = lessons(tid);
     for (var i = 0; i < ls.length; i++) {

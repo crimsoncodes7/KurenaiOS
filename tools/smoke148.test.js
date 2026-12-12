@@ -38,6 +38,24 @@ const $ = (s, r) => (r || doc).querySelector(s);
 const $$ = (s, r) => Array.from((r || doc).querySelectorAll(s));
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
+/* smoke227: a checkpoint opens once its unit's lessons are finished — notes read, every example
+   heard, the practice passed */
+function finishJaUnit(K, W, uid) {
+  const u = [].concat(...W.KOS_JA.STAGES.map((s) => s.units)).find((x) => x.id === uid);
+  u.lessons.forEach((id) => {
+    const pages = (K.ja.content(id) || {}).pages || [];
+    pages.forEach((pg, i) => {
+      K.ja.markPage(id, i);
+      (pg.blocks || []).forEach((b) => {
+        if (b.line) K.ja.markHeard(id, b.line.ja);
+        if (b.pattern) K.ja.markHeard(id, b.pattern.eg);
+        if (b.shadow) b.shadow.forEach((ln) => K.ja.markHeard(id, ln.ja));
+      });
+    });
+    K.store.state.japanese.lessons[id].doneAt = K.store.state.japanese.lessons[id].doneAt || Date.now();
+  });
+  K.store.save();
+}
 step("boot", async () => {
   app = await boot({ clock: "2026-11-16T10:00:00" });
   K = app.KOS; doc = app.document;
@@ -112,6 +130,7 @@ step("D · JM-16: a met kana is written from its reading; the model is a hint", 
 });
 step("D · JM-20: a checkpoint asks six different pairs and writes from memory", async () => {
   const cps = app.window.KOS_JA.CHECKPOINTS, id = Object.keys(cps).find((k) => cps[k].skills.indexOf("L") >= 0 && cps[k].skills.indexOf("W") >= 0) || "cp-H";
+  finishJaUnit(K, app.window, cps[id].unit);
   K.show("japanese", { page: "checkpoints", id: id }); await app.settle();
   const run = $("[data-ui~='ja.checkpoint-run']");
   assert(run, "the checkpoint runs");

@@ -538,15 +538,7 @@
     var state = !ls.length ? "later" : done >= u.n ? "done" : cur && cur.id === unitId ? "current" : done ? "started" : "open";
     return { state: state, done: done, completed: ls.filter(function (l) { return completed(l.id); }).length, total: u.n, released: ls.length, next: next };
   }
-  /* lock(unitId) → null | { after, need } — prerequisite locks (12 December 2026, smoke227). A unit
-     is FINISHED when every planned lesson is released and finished (every page read and the check
-     passed — the space's own finish, which pays and moves on; the checkpoint lesson finishes on a
-     PASS). The written prompt ("Later" never blocks) and the first retrieval (cards come the next
-     day) never gate. Inside a path the units open in order; a Psychology or Philosophy path opens
-     once the Foundation path is finished (plan §2.1, "tools every other path uses"); a Crossing
-     once a unit on each of its Mind sides is; P3.U2 after Y3.U3 (plan §2.1). A unit started (a
-     lesson, prompt or checkpoint touched), or before the furthest started in its path, stays open.
-     A pure read (KOS.studyLock draws it). */
+  /* lock(unit) → null | { after, need }: prerequisite locks, a pure read (invariant 137, smoke227); P3.U2 after Y3.U3 (plan §2.1) */
   var AFTER = { "P3.U2": ["Y3.U3"] };
   function unitDone(u) { var ls = unitLessons(u.id); return ls.length >= u.n && ls.every(function (l) { return finished(l.id); }); }
   function unitLeft(u) {
@@ -562,7 +554,11 @@
     var p = pathOf(unitId); if (!p) return null;
     var st = peek(), i = p.units.map(function (u) { return u.id; }).indexOf(unitId), pre = [], words = [];
     var touched = p.units.slice(i).some(function (u) {
-      return !!st.checkpoints[u.id] || unitLessons(u.id).some(function (l) { return st.lessons[l.id] || st.explains[l.id] || st.positions[l.id] || st.parked[l.id]; });
+      return !!st.checkpoints[u.id] || unitLessons(u.id).some(function (l) {
+        var r = obj(st.lessons[l.id]), q = store.peekProgress(SID, l.id);
+        return !!(r.doneAt || Object.keys(obj(r.check)).length || st.explains[l.id] || st.positions[l.id] || st.parked[l.id]) ||
+          !!(q && q.status && q.status !== "none") || evidence(l.id).checks.some(Boolean);
+      });
     });
     if (touched) return null;
     function path(id) { return M().PATHS.filter(function (x) { return x.id === id; })[0]; }
@@ -588,8 +584,7 @@
   }
   if (KOS.studyLock) KOS.studyLock.register(SID, function (ref) { var l = lesson(ref); return l ? lock(l.unit) : null; });
 
-  /* the next lesson: the first unfinished one in the agreed order, then anything released — never
-     one in a locked unit (smoke227) */
+  /* the next lesson: the first unfinished one (in an open unit) in the agreed order, then anything released */
   function nextLesson() {
     var ls = lessons(), order = M().ORDER || [];
     var ranked = ls.slice().sort(function (a, b) {

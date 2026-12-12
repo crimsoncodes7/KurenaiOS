@@ -261,6 +261,8 @@ step("I · Design's drills: each renders and checks; a batch pays once a day; a 
   assert(g.xp === xp0 + 6 && CR.peek().paid["drill:hierarchy:" + K.srs.todayISO()], "a finished batch pays 6 XP");
   await batch("hierarchy");
   assert(g.xp === xp0 + 6, "the same drill again today pays nothing");
+  /* smoke227: D2 opens after D1 and its project, unless begun — this learner has begun D2 */
+  K.store.setStatus(SID, "D2.3", "started");
   K.show("creatives", { page: "drills", id: "measure@D2.3.a" }); await app.settle();
   doc.querySelector('[data-ui~="cr.drill-check"]').click(); await app.settle();
   doc.querySelector('[data-ui~="cr.drill-next"]').click(); await app.settle();
@@ -430,6 +432,7 @@ step("N · Art units 1–3: the sketchbook, Momentum, and pictures that match th
   const ui = K.store.state.ui.creatives = K.store.state.ui.creatives || {};
   const page0 = Object.assign({}, ui.page || {});
   ui.page = Object.assign({}, ui.page || {}, { "A1.2": 1, "A2.1": 1 });   /* page 2 is "Step by step" */
+  K.store.setStatus(SID, "A2.1", "started");   /* smoke227: A2 opens after A1 and its project, unless begun */
   K.show("ref", { subject: SID, ref: "A1.2" }); await app.settle();
   const has = (ids) => ids.every((i) => (app.window.KOS_CR.ART || []).indexOf(i) >= 0);
   if (has([1, 2, 3, 4].map((n) => "cr.step.A1.2." + n))) assert(doc.querySelectorAll('[data-ui~="cr.steps"] img').length === 4, "A1.2's four step pictures draw");

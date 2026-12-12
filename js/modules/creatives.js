@@ -284,8 +284,7 @@
   function openUnit(uid) {
     var us = CR().unitState(uid), u = CR().unit(uid), lk = CR().lock(uid);
     if (us.state === "outline") return;
-    /* a locked unit (smoke227) opens the lock dialog instead of a lesson */
-    if (lk) { KOS.studyLock.open({ title: CR().track(u.track).letter + u.n + " " + u.name + " is locked", lock: lk }); return; }
+    if (lk) { KOS.studyLock.open({ title: uid + " " + u.name + " is locked", lock: lk }); return; }
     KOS.show("ref", { subject: SID, ref: (us.next || CR().lesson(u.lessons[0])).id });
   }
   function unitCard(uid, place) {
@@ -314,15 +313,12 @@
     KOS.shell.actions([el("button", { type: "button", class: "k-btn", "data-ui": "cr.focus", text: "Start focus", onclick: function () { startFocus(); } }), settingsBtn(page)]);
     main.appendChild(KOS.ui.pageHeader({ kicker: "Creatives", title: o.title, sub: o.sub }));
   }
-  /* a deep link into a locked unit — a study's sketchbook or drill, a project, its Add — draws the
-     lock panel instead (smoke227) */
+  /* a deep link into a locked unit draws the lock panel (smoke227) */
   function lockGate(main, page, id) {
-    var uid = null, l;
-    if (page === "sketch" || page === "drills" || (page === "add" && !/^project\./.test(id))) { l = CR().lesson((page === "drills" ? id.split("@")[1] || "" : id).split(".").slice(0, 2).join(".")); uid = l && l.unit; }
-    else if (page === "project") uid = id;
-    else if (page === "add" && /^project\./.test(id)) uid = id.split(".")[1];
-    var lk = uid && CR().unit(uid) ? CR().lock(uid) : null, u = lk && CR().unit(uid);
-    if (lk) KOS.studyLock.panel(main, { kicker: "Creatives · " + CR().track(u.track).letter + u.n, title: u.name, lock: lk, back: { label: "Back to the desk", go: function () { KOS.show("subject", SID); } } });
+    var l = CR().lesson((page === "drills" ? id.split("@")[1] || "" : id).split(".").slice(0, 2).join("."));
+    var uid = page === "project" ? id : page === "add" && /^project\./.test(id) ? id.split(".")[1] : /^(sketch|drills|add)$/.test(page) && l ? l.unit : null;
+    var u = CR().unit(uid), lk = u && CR().lock(uid);
+    if (lk) KOS.studyLock.panel(main, { kicker: "Creatives · " + uid, title: u.name, lock: lk, back: { label: "Back to the desk", go: function () { KOS.show("subject", SID); } } });
     return !!lk;
   }
   KOS.views.creatives = function (main, arg) {

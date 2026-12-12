@@ -176,13 +176,7 @@
     if (rec && rec.passAt) return "passed";
     return cp && unitState(cp.unit).state === "done" ? "next" : "later";
   }
-  /* lock(id) → null | { after, need } — prerequisite locks (12 December 2026, smoke227). The path
-     is one line (H, K, F1, F2 …): a unit opens once every lesson of the unit before it is
-     finished — notes read, every example heard, the practice passed (the first three checks;
-     "Held in reviews" waits on days of reviews and never gates) — and its checkpoint passed. A
-     unit started (a lesson or its checkpoint touched), or before the furthest one started, stays
-     open. A checkpoint id ("cp-H") opens once its unit's lessons are finished, or once tried.
-     A pure read (KOS.studyLock draws it). */
+  /* lock(unit or checkpoint) → null | { after, need }: prerequisite locks, a pure read (invariant 116, smoke227) */
   var LOCKMISS = ["Read the notes", "Hear every example", "Pass the practice"];
   function unitsInOrder() { var us = []; (J().STAGES || []).forEach(function (st) { st.units.forEach(function (u) { us.push(u); }); }); return us; }
   function lessonsLeft(u) {
@@ -190,6 +184,12 @@
       var c = evidence(id).checks, miss = LOCKMISS.filter(function (_, i) { return !c[i]; }), l = lesson(id);
       return miss.length ? { label: id + " " + (l ? l.title : ""), sub: miss.join(" · "), go: function () { KOS.show("ref", { subject: SID, ref: id }); } } : null;
     }).filter(Boolean);
+  }
+  function begun(u, j) {
+    return !!(u.checkpoint && j.checkpoints[u.checkpoint]) || u.lessons.some(function (x) {
+      var r = j.lessons[x], p = store.peekProgress(SID, x);
+      return !!(r && (r.startAt || r.doneAt || r.miss)) || !!(p && p.status && p.status !== "none") || evidence(x).checks.some(Boolean);
+    });
   }
   function lock(id) {
     var j = peek(), us = unitsInOrder(), cp = (J().CHECKPOINTS || {})[id];
@@ -201,7 +201,7 @@
     }
     var i = us.map(function (u) { return u.id; }).indexOf(id), far = -1;
     if (i <= 0) return null;
-    us.forEach(function (u, k) { if (u.lessons.some(function (x) { return j.lessons[x]; }) || (u.checkpoint && j.checkpoints[u.checkpoint])) far = k; });
+    us.forEach(function (u, k) { if (begun(u, j)) far = k; });
     if (i <= far) return null;
     var prev = us[i - 1], need = lessonsLeft(prev), pc = prev.checkpoint && (J().CHECKPOINTS || {})[prev.checkpoint];
     if (pc && !(j.checkpoints[pc.id] && j.checkpoints[pc.id].passAt)) need.push({ label: pc.title, sub: "80% in every skill it tests", go: function () { KOS.show("japanese", { page: "checkpoints" }); } });
@@ -431,8 +431,7 @@
   function started() { var j = peek(); return Object.keys(j.facets).length > 0 || Object.keys(j.lessons).length > 0; }
   function due(t) { var j = peek(); return T().queue(j.facets, t || today(), KOS.srs.weights()); }
 
-  /* nextLesson() → the first lesson not yet finished, in path order, in a unit that is open
-     (never new material from a locked unit, smoke227) */
+  /* nextLesson() → the first lesson not yet finished, in path order, in an open unit */
   function nextLesson() {
     var j = peek();
     return lessons().filter(function (l) { return !(j.lessons[l.id] && j.lessons[l.id].doneAt) && !lock(l.unit); })[0] || null;
