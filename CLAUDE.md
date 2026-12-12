@@ -261,7 +261,7 @@ domain file AND its line here, in the same commit.
 *Governor, Focus and rewards*
 - **1** Streaks, XP, HP and gold change only through `KOS.sessions.log()`; errors are reversed by one `correction` entry, never a direct write.
 - **1a** One-off repairs run through `KOS.repairs`: dry-run plan, hash-approved consent, and a verified checkpoint around the change.
-- **2** Gold gates only labs, simulations and uploading your own picture; HP gates nothing, and study material never locks.
+- **2** Gold gates only labs, simulations and uploading your own picture; HP gates nothing; A-level material never locks, and the self-study spaces lock a unit only behind finished prerequisites (never a review).
 - **3** Media and leisure never change HP and feed only the separate rest streak; reading sessions take no distraction penalties.
 - **4** Study streak, rest streak and the HP day-activity test are separate derivations of the session ledger; a `todo` tick is activity, never study.
 - **4a** `KOS.governor.focusAward` is the one pure definition of Focus pay; history is never re-priced and switching a subject keeps one entry.

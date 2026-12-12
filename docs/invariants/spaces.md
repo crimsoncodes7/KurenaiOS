@@ -139,6 +139,14 @@ Read this file before editing or testing anything in its domain.
     weekend project pays its `reward` once, when its last step passes
     (`award` kind "weekend", `first: true`). Bank tasks are not a lesson's
     tasks: `tasksOf`/`allTasks` and the four checks never count them.
+    WEEKEND PROJECTS ARE SKILL-GATED (12 December 2026, smoke224–225):
+    three a unit for units 1–6 and Bridge B — two mid-unit
+    (code-weekend-a.js, code-weekend-b.js) and the unit's end
+    (code-weekend.js, its seven ids unchanged) — each opening once its own
+    `lesson` and the lesson of every skill its steps use or require are
+    covered (`weekendView().open`, `opensAfter` the furthest lesson still to
+    cover). The weekend's pick (`weekendNext`) is computed, never stored:
+    one under way first, then the ready one using the newest skills.
 107. STATUS FROM EVIDENCE. A Code lesson's four checks (notes read, listings
     run, a task passed, a retrieval passed) are derived from evidence in
     `state.code` and written to the shared progress record only by
@@ -165,7 +173,17 @@ Read this file before editing or testing anything in its domain.
     3, 6, 12, 21, 30) — the cap only ever shortens FSRS's interval, as the
     exam cap does (invariant 111a). A capstone's diamond lights ("next")
     only once every lesson of its stage is read, run and has a task passed;
-    it is still never locked.
+    it is still never locked. PREREQUISITE LOCKS (invariant 2, 12 December
+    2026, smoke226): the core path opens unit by unit (U1 … U6, Bridge B,
+    U7 … U12), each once every lesson of the unit before it is FINISHED —
+    the first three checks; the retrieval never holds a unit back — and a
+    track or deepening module once every unit in its `needs` is finished.
+    A unit or track already begun, and every core unit before the furthest
+    one begun, stays open. `KOS.code.lock(ref)` (a unit, track, module or
+    lesson) is the one pure read; the desk's units, the stage path, the
+    curriculum map, the track cards, the shared lesson page and a lesson
+    task's page draw it through `KOS.studyLock`. Bank tasks never lock:
+    they are drawn only from covered lessons.
 108. THE COMPUTED PLAN. A lesson is COVERED (`KOS.code.studied`) once its
     first two checks are earned — every page read, every listing run — or
     its work has passed; a page glanced at is not study. Only covered

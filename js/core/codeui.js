@@ -617,16 +617,19 @@
       st.units.forEach(function (u) {
         var us = KOS.code.unitState(u);
         var lbl = u === "B" ? "B" : u;
-        var b = el("button", { type: "button", class: "k-cx-sq", "data-state": us.state, "data-ui": "code.path-unit",
-          "aria-label": (u === "B" ? "Bridge B" : "Unit " + u.slice(1)) + ": " + (!us.released ? "coming later" : us.state === "later" ? "recommended later" : us.done + " of " + us.total + " done"),
+        /* a locked unit (invariant 2): its square says so and opens the lock */
+        var lk = us.released && KOS.code.lock ? KOS.code.lock(u) : null;
+        var name = u === "B" ? "Bridge B" : "Unit " + u.slice(1);
+        var b = el("button", { type: "button", class: "k-cx-sq", "data-state": lk ? us.state + " locked" : us.state, "data-ui": "code.path-unit",
+          "aria-label": name + ": " + (!us.released ? "coming later" : lk ? "locked, " + KOS.studyLock.words(lk).toLowerCase() : us.state === "later" ? "not started" : us.done + " of " + us.total + " done"),
           tabindex: "-1", text: us.state === "done" ? "✓" : lbl,
-          onclick: function () { if (o.onUnit) o.onUnit(u); } });
+          onclick: function () { if (lk) KOS.studyLock.open({ title: name, lock: lk }); else if (o.onUnit) o.onUnit(u); } });
         if (us.state === "done") b.setAttribute("title", lbl + " done");
         marks.appendChild(stop(b));
       });
       if (st.capstone) {
         var cap = K.CAPSTONES[st.capstone], cst = KOS.code.capStage(st.capstone), cid = st.capstone;
-        var words = cst === "passed" ? "passed" : cst === "next" ? "next" : KOS.code.capstone(cid) ? "recommended later" : "coming later";
+        var words = cst === "passed" ? "passed" : cst === "next" ? "next" : KOS.code.capstone(cid) ? "after stage " + st.id : "coming later";
         marks.appendChild(stop(KOS.code.capstone(cid)
           ? el("button", { type: "button", class: "k-cx-dia", "data-state": cst, "data-ui": "code.path-capstone", tabindex: "-1",
               "aria-label": "Capstone " + cid.slice(1) + ", " + cap.title + ": " + words, title: "Capstone " + cid.slice(1) + " · " + cap.title,

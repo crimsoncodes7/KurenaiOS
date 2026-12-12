@@ -5,8 +5,10 @@
                    3–5 well-formed steps (≥2 examples, ≥3 hidden, 3 hints, a
                    starter) whose skills come from its unit or earlier; ids
                    unique; every step a "weekend" bank task, not a lesson's
-     B · the page  #/code/weekend lists the seven; one not yet covered says
-                   it opens later; a project page shows its steps
+     B · the page  #/code/weekend lists every project unit by unit, the
+                   open ones again under Ready now; one not yet covered
+                   says which lesson it opens after (skill-gated, 12
+                   December 2026); a project page shows its steps
      C · paid once passing every step (with the unit covered) sets done and
                    logs exactly one paid "weekend" session with the reward;
                    the steps alone pay nothing; passing again pays nothing
@@ -82,15 +84,18 @@ step("A · one project per unit 1–6 and Bridge B, well-formed, skills from its
   assert(!K.code.allTasks().some((t) => t.bank), "allTasks keeps to the lessons' tasks");
 });
 
-step("B · the Weekend page lists the seven; one not yet covered opens later", async () => {
+step("B · the Weekend page lists every project; one not yet covered opens later", async () => {
   covered(["U1"]);
   K.show("code", { page: "weekend" }); await app.settle();
-  const rows = qa("[data-ui~='code.weekend-row']");
-  eq(rows.length, K.code.weekendList().length, "every project listed");
+  const rows = qa("[data-ui~='code.weekend-list'] [data-ui~='code.weekend-row']");
+  eq(rows.length, K.code.weekendList().length, "every project listed once by unit");
+  const ready = qa("[data-ui~='code.weekend-ready'] [data-ui~='code.weekend-row']").map((r) => r.getAttribute("data-id"));
+  assert(ready.includes("wp-u1-cafe-till"), "unit 1's is under Ready now: " + ready);
+  eq(ready.length, K.code.weekendReady(), "Ready now holds every open one");
   const u1 = rows.find((r) => r.getAttribute("data-id") === "wp-u1-cafe-till");
   const u3 = rows.find((r) => r.getAttribute("data-id") === "wp-u3-ticket-machine");
   assert(!/Opens after/.test(u1.textContent), "unit 1's is open: " + u1.textContent);
-  assert(/Opens after unit 3/.test(u3.textContent) && u3.getAttribute("data-state") === "later", "unit 3's opens later: " + u3.textContent);
+  assert(/Opens after 3\.\d/.test(u3.textContent) && u3.getAttribute("data-state") === "later", "unit 3's names the lesson it opens after: " + u3.textContent);
   eq(K.code.weekendView("wp-u3-ticket-machine").open, false, "weekendView says so");
   u1.click(); await app.settle();
   const st = qa("[data-ui~='code.weekend-step']");
