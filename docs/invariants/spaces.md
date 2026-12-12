@@ -103,7 +103,9 @@ Read this file before editing or testing anything in its domain.
     alone (`KOS.codeRun.runtimeHere`, CO-40; typing never starts a download), and a slow answer is dropped
     without stopping the runtime; the bug hunt and retrieval switch it off,
     and without the runtime completion offers only keywords and the file's
-    own words. A
+    own words — the status bar then SAYS so ("Live help off · get it",
+    `code.editor-live-off`, 12 December 2026, smoke228) and its button
+    opens the runtime dialog; the download starts only from there. A
     capstone's Kurenai review sends only what is ticked in its "What is
     sent" dialog (Cancel first), once per press, and is skippable.
 106. PAY ONCE. `KOS.code.award()` is the one definition the Governor pays
@@ -147,6 +149,10 @@ Read this file before editing or testing anything in its domain.
     covered (`weekendView().open`, `opensAfter` the furthest lesson still to
     cover). The weekend's pick (`weekendNext`) is computed, never stored:
     one under way first, then the ready one using the newest skills.
+    A weekend step passed AFTER ITS ANSWER WAS OPENED still counts as passed
+    (`passAt`, `seenPass`) so its project can finish and pay once, but
+    proves none of its skills (12 December 2026, smoke228); before, its
+    pass recorded nothing and the project could never finish.
 107. STATUS FROM EVIDENCE. A Code lesson's four checks (notes read, listings
     run, a task passed, a retrieval passed) are derived from evidence in
     `state.code` and written to the shared progress record only by

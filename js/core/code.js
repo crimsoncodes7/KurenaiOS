@@ -438,9 +438,14 @@
     /* a kata or a weekend step proves its skills on its first pass without
        the answer opened and pays nothing; the weekend project pays once,
        when its last step passes (KOS.code.award) */
-    if ((q.why === "kata" || q.why === "weekend") && !r.passAt && !r.seen) {
+    /* a weekend step whose answer was opened still COUNTS as passed (12
+       December 2026), so the project can go on and finish; it proves no
+       skills (they read "studied, not proven"). Before, its pass recorded
+       nothing and the project could never finish */
+    var seenStep = q.why === "weekend" && !r.passAt && !!r.seen;
+    if ((q.why === "kata" || q.why === "weekend") && !r.passAt && (!r.seen || seenStep)) {
       r.passAt = Date.now();
-      prove(t.concepts, q.why, id);
+      if (seenStep) r.seenPass = true; else prove(t.concepts, q.why, id);
       var wp = t.wp && K().WEEKEND[t.wp], done = wp && wp.steps.every(function (s) { var x = S().tasks[s]; return x && x.passAt; });
       KOS.sessions.log({ type: "code", subject: SID, ref: t.lesson, metrics: { kind: q.why, id: id, proved: (t.concepts || []).slice() } });
       if (done && !obj(S().weekend[wp.id]).done) {

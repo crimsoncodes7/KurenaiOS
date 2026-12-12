@@ -59,6 +59,7 @@
 .k-ced-probs { display: inline-flex; align-items: center; min-inline-size: 0; max-inline-size: 100%; min-block-size: var(--hit); margin-block: calc(var(--sp-6) * -1); padding: 0 var(--sp-6);
   border: 0; border-radius: var(--r-6); background: none; color: var(--alarm); font: inherit; text-align: start; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 0 1 auto; }
 .k-ced-probs[data-state~="warn"] { color: var(--amber); }
+.k-ced-live { color: var(--text-2); }
 .k-ced-probs:hover { background: var(--s2); }
 .k-ced-probs:focus-visible { outline: var(--focus-width) solid var(--focus-ring); }
 .k-ced-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-6) var(--sp-14); padding: var(--sp-6) var(--sp-12); border-block-start: var(--hairline) solid var(--line); font-size: var(--fs-11-5); color: var(--muted); }

@@ -82,6 +82,24 @@
     [" · ", el("kbd", { text: "Ctrl" }), "+", el("kbd", { text: "Space" }), " suggests"].forEach(function (n) { c.hint.appendChild(typeof n === "string" ? document.createTextNode(n) : n); });
     ta.setAttribute("aria-autocomplete", "list");
     ta.setAttribute("aria-controls", popEl.id);
+    /* LIVE HELP OFF (12 December 2026): without the full runtime on this
+       device the editor has no squiggles and suggests only keywords and the
+       file's own names. Say so in the status bar, and offer the download —
+       it starts only when asked (invariant 105, CO-40) */
+    var live = el("button", { type: "button", class: "k-ced-probs k-ced-live", "data-ui": "code.editor-live-off", hidden: "",
+      text: "Live help off · get it", title: "Member suggestions and live errors come from the full .NET runtime, which is not on this device",
+      onclick: function () { if (KOS.codeUI && KOS.codeUI.runtimeOffer) KOS.codeUI.runtimeOffer({ onReady: function () { checkLive(); askProblems(true); } }); } });
+    c.bar.insertBefore(live, c.hint);
+    function checkLive() {
+      var R = KOS.codeRun;
+      if (!R || !R.runtime) return;
+      var rt = R.runtime();
+      if (rt.state === "file") { live.hidden = true; return; }
+      (rt.state === "ready" || rt.state === "downloading" ? Promise.resolve(true)
+        : rt.wanted && R.runtimeHere ? R.runtimeHere() : Promise.resolve(false)).then(function (here) { live.hidden = !!here; });
+    }
+    var offRt = KOS.codeRun && KOS.codeRun.onRuntime ? KOS.codeRun.onRuntime(function () { if (!ta.isConnected) { if (offRt) offRt(); return; } checkLive(); }) : null;
+    checkLive();
 
     function assist(req) { return KOS.codeRun && KOS.codeRun.assist ? KOS.codeRun.assist(req) : Promise.resolve(null); }
     function allFiles() { return opts.files ? opts.files(ta.value) : [{ name: file, src: ta.value }]; }

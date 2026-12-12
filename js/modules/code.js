@@ -1206,6 +1206,7 @@
         KOS.ui.confirm({
           title: "See the answer?", danger: true, confirm: "See the answer",
           body: q.pay ? "The answer opens in this task. You can still finish it, but today's first pass will pay no reward. Hints you have opened are not affected."
+                     : q.why === "weekend" ? "The answer opens in this step. Passing it still counts toward the project, but its skills will read as studied, not proven."
                      : "The answer opens in this task. This task pays nothing now anyway (" + q.why + ")."
         }, function () {
           C().seeAnswer(t.id);

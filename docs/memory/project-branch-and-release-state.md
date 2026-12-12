@@ -177,3 +177,9 @@ Related: [[money-goals]], [[code-study-space]], [[japanese-study-space]], [[two-
 
 
 **9 Nov 2026 (late): RC5 built and merged on feat/w1-integrity at 0471e06, NOT pushed or deployed; 26 review findings (1 P0, 7 P1) unfixed. Start from docs/HANDOFF-W1-RC5.md.**
+
+## 12 December 2026: kos-qol-15 released
+- Production kos-qol-15 (main 30b165dc; immutable https://0e18e4b1.kurenai-os.pages.dev), from branch fix/code-desk-12: Code desk fixes (smoke225), prerequisite locks in Code/Japanese/Mind/Creatives (invariant 2 rewritten; KOS.studyLock; smoke226–227), 14 new skill-gated weekend projects (21 total; code-weekend-a/b.js). Gate 208/208; 8,200 programs agree with .NET; boot JS 5,368,897 B.
+- Parked, NOT deployed: branch wip/weekend-empty-row (ee28ad54) — the Projects page's "Opening next" row for a learner with nothing ready (that state currently leaves an empty band). smoke224/226/56 pass on it; needs the full gate and a visual check, then a release.
+- Follow-up found by an agent: the in-app C# interpreter (js/labs/cs-interp.js) accepts de-DE decimal.TryParse("9.50") as 950 where .NET refuses; record-shop cases avoid it.
+- Carbon audits N4b together with kos-qol-14 and kos-qol-15. smoke212 stays reserved for N4b.
