@@ -997,5 +997,136 @@
         answer: ubpc }
     ] };
 
+  /* ================================================================
+     Bridge B (B.6) · the push check: git's own output, read back
+     ================================================================ */
+  function ubgread(lists) {
+    var out = ['using System.Text.RegularExpressions;', '', 'var remotes = new List<string>();'];
+    if (lists > 1) out.push('var branches = new List<string>();');
+    if (lists > 2) out.push('var status = new List<string>();');
+    out = out.concat([
+      'string section = "", line;',
+      'while ((line = Console.ReadLine()) != null)',
+      '{',
+      '    if (line.StartsWith("$ ")) section = line.Substring(2).Trim();',
+      '    else if (section == "git remote -v") remotes.Add(line);']);
+    if (lists > 1) out.push('    else if (section == "git branch -vv") branches.Add(line);');
+    if (lists > 2) out.push('    else if (section == "git status --short") status.Add(line);');
+    return out.concat(['}']);
+  }
+  function ubgremotes(origin) {
+    return (origin ? ['string originWeb = "";'] : []).concat([
+      'int shown = 0;',
+      'foreach (string r in remotes)',
+      '{',
+      '    Match m = Regex.Match(r, @"^(?<name>\\S+)\\s+(?<url>\\S+) \\(fetch\\)$");',
+      '    if (!m.Success) continue;',
+      '    string name = m.Groups["name"].Value, web = WebAddress(m.Groups["url"].Value);',
+      '    Console.WriteLine(web == "" ? $"{name}: not on GitHub" : $"{name}: {web}");'], origin ? ['    if (name == "origin") originWeb = web;'] : [], [
+      '    shown++;',
+      '}',
+      'if (shown == 0) Console.WriteLine("No remotes");']);
+  }
+  function ubgbranches(prs) {
+    return (prs ? ['var toOpen = new List<string>();'] : []).concat([
+      'foreach (string b in branches)',
+      '{',
+      '    Match m = Regex.Match(b, @"^(?<cur>[* ]) (?<name>\\S+)\\s+[0-9a-f]+ (\\[(?<up>[^\\]:]+)(: (?<state>[^\\]]+))?\\])?");',
+      '    if (!m.Success) continue;',
+      '    string name = m.Groups["name"].Value, state = m.Groups["state"].Value;',
+      '    bool tracked = m.Groups["up"].Success;',
+      '    int ahead = Count(state, "ahead"), behind = Count(state, "behind");',
+      '    string advice;',
+      '    if (!tracked) advice = $"not on GitHub yet: git push -u origin {name}";',
+      '    else if (state == "gone") advice = "its branch on GitHub was deleted";',
+      '    else if (ahead == 0 && behind == 0) advice = "up to date";',
+      '    else if (behind == 0) advice = $"{ahead} to push";',
+      '    else if (ahead == 0) advice = $"{behind} to pull";',
+      '    else advice = $"{ahead} to push, {behind} to pull: pull first";',
+      '    Console.WriteLine($"{(m.Groups["cur"].Value == "*" ? name + " (current)" : name)}: {advice}");'], prs ? ['    if (tracked && state != "gone" && ahead > 0 && name != "main") toOpen.Add(name);'] : [], ['}']);
+  }
+  var ubgstatus = [
+    'var counts = new Dictionary<string, int>();',
+    'foreach (string s in status)',
+    '{',
+    '    if (s.Length < 4) continue;',
+    '    string code = s.Substring(0, 2);',
+    '    string kind = code == "??" ? "untracked" : code.Contains("A") ? "new" : code.Contains("D") ? "deleted" : code.Contains("M") ? "modified" : "";',
+    '    if (kind != "") counts[kind] = counts.GetValueOrDefault(kind) + 1;',
+    '}',
+    'var parts = new List<string>();',
+    'foreach (string kind in new[] { "modified", "new", "deleted", "untracked" })',
+    '    if (counts.ContainsKey(kind)) parts.Add($"{counts[kind]} {kind}");',
+    'Console.WriteLine(parts.Count == 0 ? "Working tree clean" : "Not committed: " + string.Join(", ", parts));'];
+  var ubgweb = [
+    'string WebAddress(string url)',
+    '{',
+    '    Match m = Regex.Match(url, @"^(git@github\\.com:|https://github\\.com/)(?<repo>[\\w.-]+/[\\w.-]+?)(\\.git)?/?$");',
+    '    return m.Success ? "https://github.com/" + m.Groups["repo"].Value : "";',
+    '}'];
+  var ubgcount = [
+    'int Count(string state, string word)',
+    '{',
+    '    Match m = Regex.Match(state, word + @" (?<n>\\d+)");',
+    '    return m.Success ? int.Parse(m.Groups["n"].Value) : 0;',
+    '}'];
+  var ubga = src.apply(null, ubgread(1).concat(ubgremotes(false), [''], ubgweb));
+  var ubgb = src.apply(null, ubgread(2).concat(ubgremotes(false), ubgbranches(false), [''], ubgweb, ubgcount));
+  var ubgc = src.apply(null, ubgread(3).concat(ubgremotes(false), ubgbranches(false), ubgstatus, [''], ubgweb, ubgcount));
+  var ubgd = src.apply(null, ubgread(3).concat(ubgremotes(true), ubgbranches(true), ubgstatus, [
+    'if (toOpen.Count == 0) Console.WriteLine("No pull requests to open");',
+    'else if (originWeb == "") Console.WriteLine("No GitHub origin for pull requests");',
+    'else foreach (string b in toOpen) Console.WriteLine($"Push {b}, then open {originWeb}/compare/main...{b}");',
+    ''], ubgweb, ubgcount));
+  var GT = "$ git remote -v\norigin\tgit@github.com:kurenai-dev/kos-web.git (fetch)\norigin\tgit@github.com:kurenai-dev/kos-web.git (push)\nbackup\thttps://gitlab.com/kurenai-dev/kos-web.git (fetch)\nbackup\thttps://gitlab.com/kurenai-dev/kos-web.git (push)\n$ git branch -vv\n  docs/readme  1a2b3c4 [origin/docs/readme] docs: a clearer README\n* feat/weekend 5d6e7f8 [origin/feat/weekend: ahead 3] feat: weekend projects\n  fix/toast    9a8b7c6 [origin/fix/toast: ahead 1, behind 2] fix: a quieter toast\n  main         0f1e2d3 [origin/main: behind 4] Merge pull request #41\n  old/spike    4c5d6e7 [origin/old/spike: gone] wip\n  try/regex    8b9a0c1 wip: regex experiments\n$ git status --short\n M js/data/code.js\nM  css/code.css\n?? notes.txt\n D old.txt\nA  new.cs";
+  var GT_R = "origin: https://github.com/kurenai-dev/kos-web\nbackup: not on GitHub";
+  var GT_B = GT_R + "\ndocs/readme: up to date\nfeat/weekend (current): 3 to push\nfix/toast: 1 to push, 2 to pull: pull first\nmain: 4 to pull\nold/spike: its branch on GitHub was deleted\ntry/regex: not on GitHub yet: git push -u origin try/regex";
+  var GT_S = GT_B + "\nNot committed: 2 modified, 1 new, 1 deleted, 1 untracked";
+  var GH = "$ git status --short\n$ git remote -v\norigin\thttps://github.com/ada-l/notes (fetch)\norigin\thttps://github.com/ada-l/notes (push)\n$ git branch -vv\n* main 3e4f5a6 [origin/main] chore: tidy";
+  var GN = "$ git remote -v\n$ git branch -vv\n* main 1234567 first commit\n$ git status --short\n?? Program.cs\n?? Notes.csproj";
+  var GL2 = "$ git remote -v\norigin\tgit@gitlab.com:kurenai/kos.git (fetch)\norigin\tgit@gitlab.com:kurenai/kos.git (push)\nupstream\thttps://github.com/dotnet/runtime.git (fetch)\nupstream\thttps://github.com/dotnet/runtime.git (push)\n$ git branch -vv\n* feat/x abc1234 [origin/feat/x: ahead 2] feat: x\n  main   def5678 [origin/main: ahead 1] fix: straight on main\n$ git status --short\nMM both.cs\nAM added.cs\nR  a.cs -> b.cs";
+  W["wp-ub-push-check"] = { unit: "B", lesson: "B.6", title: "The push check", hours: "1–2 hours",
+    brief: [
+      "Before you shut the laptop on a Friday, three git commands tell you whether your work is safe: `git remote -v` says where GitHub is, `git branch -vv` says which branches have commits GitHub has not seen, and `git status --short` says what you have not even committed. Reading all three every time is the bit people skip.",
+      "You are going to write the tool that reads them for you, here in the app, from the text the commands print. It turns each remote into its GitHub web address, gives every branch one line of advice, counts what is not committed, and builds the link to open a pull request for each branch you are about to push. It runs on units 1 to 6, aimed at lessons B.5 and B.6."
+    ],
+    skills: ["git", "github", "regex-groups", "dictionary", "methods"],
+    reward: { xp: 50, gold: 6, hp: 0 },
+    reflect: ["Run the three commands on one of your own repositories and paste the output in. What did your tool tell you that you had not noticed?", "A branch that is ahead AND behind is told to pull first. Why is that the safe order?", "Which part of git's output was hardest to match with a regular expression, and how would `git branch --format` have made it easier?"],
+    steps: [
+      { id: "wp-ub-push-check-1", title: "Where is GitHub?", tier: "warm-up", minutes: 20, concepts: ["github", "git"], requires: ["regex-groups", "input-loop"],
+        statement: ["The input is a terminal transcript, read until it ends: a line starting `$ ` is a command, and the lines after it are what it printed. In this step use only the lines after `$ git remote -v`, which look like this (a tab after the name):", { code: { lang: "", src: "origin\tgit@github.com:kurenai-dev/kos-web.git (fetch)\norigin\tgit@github.com:kurenai-dev/kos-web.git (push)" } }, "For each `(fetch)` line print the remote and its GitHub web address, from either an SSH address (`git@github.com:owner/repo.git`) or an HTTPS one (`https://github.com/owner/repo`, `.git` optional):", { code: { lang: "", src: "origin: https://github.com/kurenai-dev/kos-web\nbackup: not on GitHub" } }, "If there are none print `No remotes`. Write `string WebAddress(string url)`, which returns `\"\"` for an address that is not GitHub's."],
+        starter: "using System.Text.RegularExpressions;\n\nvar remotes = new List<string>();\nstring section = \"\", line;\n\n// Read to the end, keeping the lines that follow \"$ git remote -v\"; then print each (fetch) remote.\n",
+        examples: [{ stdin: GT, out: GT_R }, { stdin: GN, out: "No remotes" }],
+        hidden: [{ stdin: GH, out: "origin: https://github.com/ada-l/notes" }, { stdin: GL2, out: "origin: not on GitHub\nupstream: https://github.com/dotnet/runtime" }, { stdin: "", out: "No remotes" }],
+        rules: [uses(/string\s+WebAddress\s*\(\s*string\s+\w+\s*\)/, "Write string WebAddress(string url).", "web"), uses(/\(\?<\w+>/, "Use named groups in your patterns.", "groups")],
+        hints: ["Keep a section variable: a line starting \"$ \" sets it to the command; any other line belongs to the current section.", "@\"^(?<name>\\S+)\\s+(?<url>\\S+) \\(fetch\\)$\" matches a fetch line; \\s+ covers the tab.", "One pattern can take both forms: @\"^(git@github\\.com:|https://github\\.com/)(?<repo>[\\w.-]+/[\\w.-]+?)(\\.git)?/?$\". The lazy +? leaves .git for the optional group."],
+        answer: ubga },
+      { id: "wp-ub-push-check-2", title: "What needs pushing?", tier: "core", minutes: 30, concepts: ["git"], requires: ["regex-groups", "methods"],
+        statement: ["Also read the lines after `$ git branch -vv`. Each is a `*` (the branch you are on) or a space, a space, the branch name, a short hash, then its upstream in square brackets if it has one, `[origin/main: ahead 1, behind 2]`, then the last commit's message.", "After the remotes, give every branch one line of advice, `(current)` after the one you are on:", { ul: ["no brackets: `try/regex: not on GitHub yet: git push -u origin try/regex`", "`: gone`: `old/spike: its branch on GitHub was deleted`", "nothing after the upstream: `docs/readme: up to date`", "only ahead: `feat/weekend (current): 3 to push`; only behind: `main: 4 to pull`", "both: `fix/toast: 1 to push, 2 to pull: pull first`"] }, "Write `int Count(string state, string word)`, which reads the number after `ahead` or `behind` (0 if it is not there)."],
+        starter: next(ubga, "keep the `git branch -vv` lines too, and print one line of advice for each branch."),
+        examples: [{ stdin: GT, out: GT_B }, { stdin: GN, out: "No remotes\nmain (current): not on GitHub yet: git push -u origin main" }],
+        hidden: [{ stdin: GH, out: "origin: https://github.com/ada-l/notes\nmain (current): up to date" }, { stdin: GL2, out: "origin: not on GitHub\nupstream: https://github.com/dotnet/runtime\nfeat/x (current): 2 to push\nmain: 1 to push" }, { stdin: "$ git branch -vv\n  a 1111111 [origin/a: behind 12] x\n* b 2222222 [origin/b: ahead 10, behind 1] y", out: "No remotes\na: 12 to pull\nb (current): 10 to push, 1 to pull: pull first" }],
+        rules: [uses(/int\s+Count\s*\(\s*string\s+\w+\s*,\s*string\s+\w+\s*\)/, "Write int Count(string state, string word).", "count")],
+        hints: ["One pattern takes the line apart: @\"^(?<cur>[* ]) (?<name>\\S+)\\s+[0-9a-f]+ (\\[(?<up>[^\\]:]+)(: (?<state>[^\\]]+))?\\])?\". The bracket part is optional.", "m.Groups[\"up\"].Success says whether there was an upstream at all; m.Groups[\"state\"].Value is \"\", \"gone\", or the ahead and behind counts.", "Count matches word + @\" (?<n>\\d+)\" in the state and returns int.Parse of n, or 0 when it does not match. Decide the advice from the most serious case down."],
+        answer: ubgb },
+      { id: "wp-ub-push-check-3", title: "Not even committed", tier: "core", minutes: 20, concepts: ["git"], requires: ["dictionary", "counting"],
+        statement: ["Also read the lines after `$ git status --short`. Each starts with a two-character code, then a space and a path: `??` is untracked, and otherwise an `A` in either column is new, a `D` deleted, an `M` modified (in that order of priority). Ignore any other code.", "After the branches, count them in this order, leaving out a kind with none:", { code: { lang: "", src: "Not committed: 2 modified, 1 new, 1 deleted, 1 untracked" } }, "With nothing to count print `Working tree clean`."],
+        starter: next(ubgb, "keep the `git status --short` lines too, and count the changes by kind with a dictionary."),
+        examples: [{ stdin: GT, out: GT_S }, { stdin: GN, out: "No remotes\nmain (current): not on GitHub yet: git push -u origin main\nNot committed: 2 untracked" }],
+        hidden: [{ stdin: GH, out: "origin: https://github.com/ada-l/notes\nmain (current): up to date\nWorking tree clean" }, { stdin: GL2, out: "origin: not on GitHub\nupstream: https://github.com/dotnet/runtime\nfeat/x (current): 2 to push\nmain: 1 to push\nNot committed: 1 modified, 1 new" }, { stdin: "", out: "No remotes\nWorking tree clean" }],
+        rules: [uses(/Dictionary\s*<\s*string\s*,\s*int\s*>/, "Count the kinds in a Dictionary<string, int>.", "dictionary")],
+        hints: ["s.Substring(0, 2) is the code; skip a line too short to have one.", "Check \"??\" first, then whether the code contains \"A\", then \"D\", then \"M\": MM is one modified file, AM one new one.", "counts[kind] = counts.GetValueOrDefault(kind) + 1; then walk the four kinds in order and keep those the dictionary has."],
+        answer: ubgc },
+      { id: "wp-ub-push-check-4", title: "Open a pull request", tier: "stretch", minutes: 20, concepts: ["github"], requires: ["list", "string-methods"],
+        statement: ["Last, for each branch with commits to push (it has an upstream that is not gone, and is ahead), other than `main`, print the GitHub link that compares it with `main`, using `origin`'s web address:", { code: { lang: "", src: "Push feat/weekend, then open https://github.com/kurenai-dev/kos-web/compare/main...feat/weekend" } }, "With no such branch print `No pull requests to open`; if there are some but `origin` is not on GitHub, `No GitHub origin for pull requests`."],
+        starter: next(ubgc, "remember origin's web address and the branches with commits to push, then print a compare link for each."),
+        examples: [{ stdin: GT, out: GT_S + "\nPush feat/weekend, then open https://github.com/kurenai-dev/kos-web/compare/main...feat/weekend\nPush fix/toast, then open https://github.com/kurenai-dev/kos-web/compare/main...fix/toast" }, { stdin: GH, out: "origin: https://github.com/ada-l/notes\nmain (current): up to date\nWorking tree clean\nNo pull requests to open" }],
+        hidden: [{ stdin: GL2, out: "origin: not on GitHub\nupstream: https://github.com/dotnet/runtime\nfeat/x (current): 2 to push\nmain: 1 to push\nNot committed: 1 modified, 1 new\nNo GitHub origin for pull requests" }, { stdin: GN, out: "No remotes\nmain (current): not on GitHub yet: git push -u origin main\nNot committed: 2 untracked\nNo pull requests to open" }, { stdin: "$ git branch -vv\n* main 1a1a1a1 [origin/main: ahead 2] a\n  ui 2b2b2b2 [origin/ui: ahead 1, behind 1] b\n$ git remote -v\norigin\thttps://github.com/ada-l/notes.git (fetch)", out: "origin: https://github.com/ada-l/notes\nmain (current): 2 to push\nui: 1 to push, 1 to pull: pull first\nWorking tree clean\nPush ui, then open https://github.com/ada-l/notes/compare/main...ui" }],
+        rules: [uses(/compare\/main\.\.\./, "Build the link as …/compare/main...branch.", "compare")],
+        hints: ["Set a string originWeb = \"\" before the remotes loop and fill it in when the remote's name is origin.", "In the branches loop, add the name to a List<string> when it is tracked, not gone, ahead > 0 and not main.", "Check the list first, then originWeb, so a repository with nothing to push never complains about its remote."],
+        answer: ubgd }
+    ] };
+
   K.add({ weekend: W });
 })();
