@@ -515,5 +515,190 @@
         answer: u2h }
     ] };
 
+  /* ================================================================
+     Unit 3 (lesson 3.3) · the water butt: methods, parameters, scope
+     ================================================================ */
+  var u3describe = [
+    'string Describe(int mm)',
+    '{',
+    '    if (mm == 0) return "dry";',
+    '    if (mm < 5) return "light rain";',
+    '    if (mm < 15) return "steady rain";',
+    '    return "downpour";',
+    '}'];
+  var u3a = src.apply(null, [
+    'const int RoofArea = 6;',
+    '',
+    'int mm = int.Parse(Console.ReadLine());',
+    'Console.WriteLine($"{mm} mm, {Describe(mm)}: {Collected(mm)} litres in");',
+    '',
+    'int Collected(int mm) => mm * RoofArea;',
+    ''].concat(u3describe));
+  var u3b = src.apply(null, [
+    'const int RoofArea = 6;',
+    '',
+    'int day = 0;',
+    'string line = Console.ReadLine();',
+    'while (line != "end")',
+    '{',
+    '    day++;',
+    '    Report(day, int.Parse(line));',
+    '    line = Console.ReadLine();',
+    '}',
+    'if (day == 0) Console.WriteLine("No days logged");',
+    '',
+    'void Report(int number, int mm)',
+    '{',
+    '    Console.WriteLine($"Day {number}: {mm} mm, {Describe(mm)}, {Collected(mm)} litres in");',
+    '}',
+    '',
+    'int Collected(int mm) => mm * RoofArea;',
+    ''].concat(u3describe));
+  var u3fill = [
+    'int Collected(int mm) => mm * RoofArea;',
+    '',
+    'int Fill(int level, int litres)',
+    '{',
+    '    level += litres;',
+    '    if (level > Capacity) level = Capacity;',
+    '    return level;',
+    '}',
+    '',
+    'int Water(int level) => level >= WaterUse ? level - WaterUse : 0;',
+    ''];
+  var u3c = src.apply(null, [
+    'const int RoofArea = 6;',
+    'const int Capacity = 200;',
+    'const int WaterUse = 25;',
+    '',
+    'int level = int.Parse(Console.ReadLine());',
+    'int day = 0;',
+    'string line = Console.ReadLine();',
+    'while (line != "end")',
+    '{',
+    '    int mm = int.Parse(line);',
+    '    day++;',
+    '    level = Fill(level, Collected(mm));',
+    '    if (mm == 0) level = Water(level);',
+    '    Report(day, mm, level);',
+    '    line = Console.ReadLine();',
+    '}',
+    'if (day == 0) Console.WriteLine("No days logged");',
+    '',
+    'void Report(int number, int mm, int litres)',
+    '{',
+    '    Console.WriteLine($"Day {number}: {mm} mm, {Describe(mm)}, butt at {litres} litres");',
+    '}',
+    ''].concat(u3fill, u3describe));
+  var u3d = src.apply(null, [
+    'const int RoofArea = 6;',
+    'const int Capacity = 200;',
+    'const int WaterUse = 25;',
+    '',
+    'int level = int.Parse(Console.ReadLine());',
+    'int day = 0, rain = 0, spilt = 0, shortDays = 0;',
+    'string line = Console.ReadLine();',
+    'while (line != "end")',
+    '{',
+    '    int mm = int.Parse(line);',
+    '    day++;',
+    '    rain += mm;',
+    '    spilt += Spill(level, Collected(mm));',
+    '    level = Fill(level, Collected(mm));',
+    '    if (mm == 0)',
+    '    {',
+    '        if (level < WaterUse) shortDays++;',
+    '        level = Water(level);',
+    '    }',
+    '    Report(day, mm, level);',
+    '    line = Console.ReadLine();',
+    '}',
+    'if (day == 0)',
+    '{',
+    '    Console.WriteLine("No days logged");',
+    '    return;',
+    '}',
+    'Console.WriteLine($"Rain: {rain} mm over {Days(day)}");',
+    'Console.WriteLine($"Overflowed: {spilt} litres");',
+    'Console.WriteLine($"Short of water: {Days(shortDays)}");',
+    '',
+    'void Report(int number, int mm, int litres)',
+    '{',
+    '    Console.WriteLine($"Day {number}: {mm} mm, {Describe(mm)}, butt at {litres} litres");',
+    '}',
+    '',
+    'string Days(int n) => n == 1 ? "1 day" : $"{n} days";',
+    '',
+    'int Spill(int level, int litres) => level + litres > Capacity ? level + litres - Capacity : 0;',
+    ''].concat(u3fill, u3describe));
+  function rainWord(mm) { return mm === 0 ? "dry" : mm < 5 ? "light rain" : mm < 15 ? "steady rain" : "downpour"; }
+  function daysWord(n) { return n === 1 ? "1 day" : n + " days"; }
+  /* steps 3 and 4: the starting level, then a day's rain a line */
+  function butt(start, days, n) {
+    if (!days.length) return "No days logged";
+    var level = start, rain = 0, spilt = 0, short = 0, out = [];
+    days.forEach(function (mm, i) {
+      var inL = mm * 6;
+      rain += mm;
+      spilt += Math.max(0, level + inL - 200);
+      level = Math.min(200, level + inL);
+      if (mm === 0) { if (level < 25) short++; level = Math.max(0, level - 25); }
+      out.push("Day " + (i + 1) + ": " + mm + " mm, " + rainWord(mm) + ", butt at " + level + " litres");
+    });
+    if (n >= 4) out.push("Rain: " + rain + " mm over " + daysWord(days.length), "Overflowed: " + spilt + " litres", "Short of water: " + daysWord(short));
+    return out.join("\n");
+  }
+  function buttCases(list, n) {
+    return list.map(function (x) {
+      if (n === 1) return { stdin: String(x), out: x + " mm, " + rainWord(x) + ": " + x * 6 + " litres in" };
+      if (n === 2) return { stdin: x.concat(["end"]).join("\n"), out: x.length ? x.map(function (mm, i) { return "Day " + (i + 1) + ": " + mm + " mm, " + rainWord(mm) + ", " + mm * 6 + " litres in"; }).join("\n") : "No days logged" };
+      return { stdin: [x[0]].concat(x[1], ["end"]).join("\n"), out: butt(x[0], x[1], n) };
+    });
+  }
+  var buttEx = [[50, [12, 0, 0, 30, 3]], [0, []]];
+  var buttHid = [[30, [0, 0, 1, 0]], [200, [20]], [0, [5, 15, 4]], [25, [0]], [24, [0]], [180, [0, 2, 0, 0, 0, 0, 0, 0, 16]]];
+  W["wp-u3-water-butt"] = { unit: "U3", lesson: "3.3", title: "The water butt", hours: "1–2 hours",
+    brief: [
+      "Kurenai's allotment has a 200-litre water butt under the shed roof. Every millimetre of rain on the 6 m² roof puts 6 litres in, a dry day takes 25 litres out for the beans, and in a storm the butt overflows. You are going to write the logbook that tracks it, a day at a time.",
+      "Build it from small methods, each with one job: describe the rain, work out the litres collected, fill the butt without going over the top. The main loop then reads like a diary. Watch where each variable lives: the level has to outlive the loop, and a method only ever changes its own copy of a parameter."
+    ],
+    skills: ["methods", "return", "void", "params-args", "scope", "lifetime", "input-loop", "ternary"],
+    reward: { xp: 50, gold: 6, hp: 0 },
+    reflect: ["Which method did you write first, and which one changed most as the steps went on?", "`Fill` changes `level` inside itself, yet the caller still has to write `level = Fill(…)`. Why?", "If the allotment got a second butt, which methods could you reuse without a change?"],
+    steps: [
+      { id: "wp-u3-water-butt-1", title: "One day's rain", tier: "warm-up", minutes: 15, concepts: ["methods", "return"], requires: ["parse", "else-if"],
+        statement: ["Read one day's rainfall in whole millimetres.", "Write two methods. `string Describe(int mm)` gives `dry` for 0, `light rain` below 5, `steady rain` below 15 and `downpour` otherwise. `int Collected(int mm)` gives the litres collected: 6 for every millimetre (keep the 6 in a `const`). Print:", { code: { lang: "", src: "12 mm, steady rain: 72 litres in" } }],
+        starter: "const int RoofArea = 6;\n\nint mm = int.Parse(Console.ReadLine());\n// Print the line using Describe(mm) and Collected(mm).\n\n// int Collected(int mm) …\n// string Describe(int mm) …\n",
+        examples: buttCases([12, 0], 1),
+        hidden: buttCases([4, 5, 15, 40], 1),
+        rules: [uses(/\bstring\s+Describe\s*\(\s*int\b/, "Write string Describe(int mm).", "describe"), uses(/\bint\s+Collected\s*\(\s*int\b/, "Write int Collected(int mm).", "collected")],
+        hints: ["A method can return as soon as it knows: if (mm == 0) return \"dry\"; then the next test.", "A method that is one expression can use =>: int Collected(int mm) => mm * RoofArea;", "Call the methods inside the $\"…\": {Describe(mm)} and {Collected(mm)}."],
+        answer: u3a },
+      { id: "wp-u3-water-butt-2", title: "The rain diary", tier: "core", minutes: 20, concepts: ["void", "params-args"], requires: ["input-loop", "methods"],
+        statement: ["Now read one day's rain per line until a line `end`.", "Print each day from a method `void Report(int number, int mm)`:", { code: { lang: "", src: "Day 1: 12 mm, steady rain, 72 litres in\nDay 2: 0 mm, dry, 0 litres in" } }, "An empty diary (just `end`) prints `No days logged`."],
+        starter: next(u3a, "read days until end and print each one from void Report(int number, int mm)."),
+        examples: buttCases([[12, 0, 0, 30, 3], []], 2),
+        hidden: buttCases([[0, 0, 1, 0], [20], [5, 15, 4]], 2),
+        rules: [uses(/\bvoid\s+Report\s*\(/, "Print each day from void Report(…).", "report")],
+        hints: ["Read the first line before the loop and the next at the end of it: while (line != \"end\") { … }", "Report does a job and gives nothing back, so it is void; it calls Describe and Collected itself.", "Give Report's parameters their own names (number, mm): they are new variables, separate from the loop's."],
+        answer: u3b },
+      { id: "wp-u3-water-butt-3", title: "Fill the butt", tier: "core", minutes: 25, concepts: ["scope", "lifetime", "params-args"], requires: ["return", "ternary"],
+        statement: ["The first line is now how full the butt is at the start, in litres; the days follow as before.", "Each day the rain goes in, but the butt holds at most 200 litres. On a dry day you then take 25 litres out for the beans, or whatever is left if there is less. Keep 200 and 25 in `const`s.", "Write `int Fill(int level, int litres)`, which returns the new level, and `int Water(int level)`. Report the level instead of the litres:", { code: { lang: "", src: "Day 1: 12 mm, steady rain, butt at 122 litres\nDay 2: 0 mm, dry, butt at 97 litres" } }],
+        starter: next(u3b, "read the starting level first; fill the butt (never over 200) and water on dry days; report the level."),
+        examples: buttCases(buttEx, 3),
+        hidden: buttCases(buttHid, 3),
+        rules: [uses(/\bint\s+Fill\s*\(\s*int\s+\w+\s*,\s*int\b/, "Write int Fill(int level, int litres).", "fill")],
+        hints: ["The level must last from one day to the next, so declare it BEFORE the loop, not inside it.", "Inside Fill, level += litres changes only Fill's own copy. Return it, and store the answer: level = Fill(level, Collected(mm));", "Water can be one line with ?: — level >= WaterUse ? level - WaterUse : 0."],
+        answer: u3c },
+      { id: "wp-u3-water-butt-4", title: "The month in numbers", tier: "stretch", minutes: 25, concepts: ["return", "scope"], requires: ["ternary", "compound"],
+        statement: ["After the days, print the total rain, how many litres overflowed, and how many dry days the butt held less than 25 litres before watering. Use `day` for 1 and `days` otherwise, from a method:", { code: { lang: "", src: "Rain: 45 mm over 5 days\nOverflowed: 70 litres\nShort of water: 0 days" } }, "An empty diary still prints only `No days logged`."],
+        starter: next(u3c, "total the rain, the overflow and the short days, then print the summary."),
+        examples: buttCases(buttEx, 4),
+        hidden: buttCases(buttHid, 4),
+        rules: [uses(/\bstring\s+Days\s*\(\s*int\b/, "Choose day or days in a method: string Days(int n).", "days")],
+        hints: ["Work out the overflow BEFORE filling: what would go over 200 is level + litres - 200, or 0.", "Test for a short day before watering: if (level < WaterUse) shortDays++;", "string Days(int n) => n == 1 ? \"1 day\" : $\"{n} days\"; — then guard the empty diary with return before the summary."],
+        answer: u3d }
+    ] };
+
   K.add({ weekend: W });
 })();
