@@ -18,6 +18,9 @@
      KOS.studyLock.panel(main, o)     what a deep link to a locked lesson
                                       draws instead of the lesson
                                       o = { kicker, title, lock, back? }
+     KOS.studyLock.register(sid, fn)  a space's lesson-level read,
+                                      fn(lessonRef) → lock | null
+     KOS.studyLock.lockFor(sid, ref)  what the shared lesson page asks
    It reads and writes nothing. */
 (function () {
   "use strict";
@@ -78,5 +81,12 @@
       ].filter(Boolean))
     ].filter(Boolean)));
   }
-  KOS.studyLock = { words: words, foot: foot, icon: icon, open: open, panel: panel };
+  /* each space registers its lesson-level read once: fn(lessonRef) → lock
+     or null. The shared lesson page (js/modules/topic.js) asks before it
+     draws, so a deep link, a search result or the Assistant reaches the
+     panel instead of a locked lesson. A-level subjects never register */
+  var REG = {};
+  function register(sid, fn) { REG[sid] = fn; }
+  function lockFor(sid, ref) { try { return REG[sid] ? REG[sid](ref) || null : null; } catch (e) { return null; } }
+  KOS.studyLock = { words: words, foot: foot, icon: icon, open: open, panel: panel, register: register, lockFor: lockFor };
 })();
