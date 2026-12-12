@@ -271,6 +271,7 @@
      they changed — every Study surface (spine bars, rail %, the ring)
      then reads the same numbers (invariant 26d) */
   function syncChecks(ref) {
+    lockMemo = null; /* evidence moved: the next lock read starts afresh */
     if (!lesson(ref)) return;
     var want = evidence(ref).checks;
     var p = store.peekProgress(SID, ref);
@@ -1098,7 +1099,10 @@
        comes days later and waits on the Retrieval card, so the first released lesson not yet
        studied (KOS.code.studied); then the first not done; then the last */
     var notDone = function (l) { var p = store.peekProgress(SID, l.ref); return !p || p.status !== "done"; };
-    var current = ls.filter(function (l) { return notDone(l) && hasLesson(l.ref) && !studied(l.ref); })[0] ||
+    /* never a lesson in a locked unit (invariant 2): then the first open
+       lesson still to finish, which is what unlocks it */
+    var current = ls.filter(function (l) { return notDone(l) && hasLesson(l.ref) && !studied(l.ref) && !isLocked(l.ref); })[0] ||
+      ls.filter(function (l) { return hasLesson(l.ref) && !isLocked(l.ref) && lessonMissing(l.ref).length; })[0] ||
       ls.filter(notDone)[0] || ls[ls.length - 1];
     /* CO-32: tasks passed OF the tasks there are in the released core lessons, as its neighbours */
     var coreTasks = [];
@@ -1180,11 +1184,20 @@
         go: function () { KOS.show("ref", { subject: SID, ref: l.ref }); } };
     });
   }
-  function lock(ref) {
+  /* cheap: only whether it is locked, without the list of what is left */
+  function isLocked(ref) {
+    var m = memo(), L = lesson(ref);
+    var k = L ? L.track || L.unit : ref, u = unit(k);
+    if (u && u.track) k = u.track;
+    m.locked = m.locked || {};
+    if (k in m.locked) return m.locked[k];
+    return (m.locked[k] = !!lock(k, true));
+  }
+  function lock(ref, cheap) {
     var L = lesson(ref);
-    if (L) return lock(L.track || L.unit);
+    if (L) return lock(L.track || L.unit, cheap);
     var u = unit(ref);
-    if (u && u.track) return lock(u.track);
+    if (u && u.track) return lock(u.track, cheap);
     /* a track or a deepening module */
     var br = (K().TRACKS || []).concat(K().DEEPENING || []).filter(function (t) { return t.id === ref; })[0];
     if (br) {
@@ -1192,6 +1205,7 @@
       if (parts.some(unitBegun)) return null;
       var left = (br.needs || []).filter(function (n) { return !unitFinished(n); });
       if (!left.length) return null;
+      if (cheap) return true;
       return { after: (br.needs || []).map(shortName).join(left.length > 2 ? ", " : " and ").replace(/, ([^,]*)$/, " and $1"), need: needOf(left) };
     }
     var core = coreUnits().map(function (x) { return x.ref; }), i = core.indexOf(ref);
@@ -1199,6 +1213,7 @@
     if (core.slice(i).some(unitBegun)) return null;
     var prev = core[i - 1];
     if (unitFinished(prev)) return null;
+    if (cheap) return true;
     /* everything unfinished from the first unfinished unit up to the one before */
     var first = core.slice(0, i).filter(function (x) { return !unitFinished(x); })[0];
     return { after: shortName(prev), need: needOf(core.slice(core.indexOf(first), i)) };
@@ -1236,7 +1251,7 @@
     lessons: lessons, coreLessons: coreLessons, lesson: lesson, units: units, coreUnits: coreUnits, unit: unit, unitState: unitState, released: released,
     content: content, hasLesson: hasLesson, tasksOf: tasksOf, task: task, card: card, concept: concept,
     conceptsOf: conceptsOf, allTasks: allTasks, allCards: allCards, practiceOf: practiceOf, listingsOf: listingsOf,
-    evidence: evidence, syncChecks: syncChecks, markPage: markPage, markListing: markListing, studied: studied, tried: tried, repairStarted: repairStarted, lock: lock, unitFinished: unitFinished, unitBegun: unitBegun, restoreRetrieval: restoreRetrieval, capEarly: capEarly, afterContent: afterContent, earlyCap: earlyCap,
+    evidence: evidence, syncChecks: syncChecks, markPage: markPage, markListing: markListing, studied: studied, tried: tried, repairStarted: repairStarted, lock: lock, isLocked: isLocked, unitFinished: unitFinished, unitBegun: unitBegun, restoreRetrieval: restoreRetrieval, capEarly: capEarly, afterContent: afterContent, earlyCap: earlyCap,
     prove: prove, skill: skill, skills: skills, proofsOf: proofsOf, band: band,
     taskState: taskState, openHint: openHint, seeAnswer: seeAnswer, quote: quote, recordCheck: recordCheck, award: award,
     draft: draft, setDraft: setDraft,

@@ -62,8 +62,17 @@ Read this file before editing or testing anything in its domain.
    it is a wellbeing signal (state label, drains, the recovery checklist, and a
    halved restore trickle while Critical) — low HP used to suspend labs, sims
    and the shop, and study material behind a health bar was the wrong trade.
-   Specification, notes, flashcards, quizzes, exam questions and Focus never
-   lock.
+   The A-levels' specification, notes, flashcards, quizzes, exam questions
+   and Focus never lock, for exam revision. PREREQUISITE LOCKS (12 December
+   2026, the user's decision): the self-study spaces — Code, Japanese, Mind
+   and Creatives — open a unit or track only once what it builds on is
+   FINISHED: the lessons and work of the unit before it (in Code: notes
+   read, listings run, a task passed), never a spaced review that comes
+   days later, and never gold or HP. Anything already begun stays open.
+   Each space's rule is one pure read (`KOS.code.lock`, `KOS.ja.lock`,
+   `KOS.mind.lock`, `KOS.creatives.lock`) drawn one way by
+   `KOS.studyLock` (js/core/studylock.js); the shared lesson page asks it
+   before drawing (smoke226, smoke227).
 3. Media/leisure never changes HP and feeds only the separate rest streak. Reading
    sessions do not take distraction penalties.
 4. Study streak, rest streak and the HP day-activity test are separate derivations
