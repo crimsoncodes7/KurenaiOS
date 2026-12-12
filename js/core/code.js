@@ -7,7 +7,9 @@
                   passAt is the first PROVEN pass (no answer opened);
                   paid/phonePaid say what was paid, so nothing pays twice
      lessons[ref] { pages: {i: ts}, listings: {id: ts} }   evidence only
-     proven[c]    { at, by, id, grade }   the last proof of a concept
+     proven[c]    { at, by, id, grade, ret }   the last proof of a concept;
+                  ret is its FIRST proof in retrieval, kept through later
+                  proofs by a task or kata (12 December 2026)
      cards[id]    { due, ivl, s, d, fl, reps, lapses, last, n, grade }   retrieval (FSRS;
                   ef only on a card from before the switch, read to convert)
      practice[k]  ts   a Practice item answered right (proves, never pays)
@@ -187,6 +189,43 @@
   }
 
   /* ---------------- evidence → the four checks ---------------- */
+  /* when a concept was first proven in retrieval: ret, or a record
+     written before ret existed whose last proof was a retrieval */
+  function retOf(p) { return p ? (p.ret || (p.by === "retrieval" ? p.at : null)) : null; }
+  /* a concept proven in retrieval before ret existed, whose record a later
+     task or kata overwrote, gets ret back from the evidence that it passed
+     (the ledger's retrieval entries, and a card whose last answer passed),
+     and its lessons' checks are brought up to date. Idempotent: it adds ret
+     only where it is missing, never removes or re-dates anything, and
+     writes nothing when there is nothing to restore. Runs once the Code
+     content is in (afterContent), since it reads the cards */
+  function restoreRetrieval() {
+    var st = S();
+    if (!Object.keys(K().CARDS).length) return 0;
+    var when = {};
+    var note = function (c, at) { if (concept(c) && st.proven[c] && (!when[c] || at < when[c])) when[c] = at; };
+    KOS.sessions.all().forEach(function (e) {
+      var m = e && e.metrics;
+      if (!m || e.type !== "code" || m.kind !== "retrieval" || m.grade === "again") return;
+      var cs = m.proved && m.proved.length ? m.proved : (card(m.id) || {}).concepts || [];
+      cs.forEach(function (c) { note(c, e.ts || Date.parse(e.date) || Date.now()); });
+    });
+    Object.keys(st.cards).forEach(function (id) {
+      var s = st.cards[id], cd = card(id);
+      if (!cd || !s || !s.last || !s.grade || s.grade === "again") return;
+      (cd.concepts || []).forEach(function (c) { note(c, Date.parse(s.last) || Date.now()); });
+    });
+    var refs = {}, n = 0;
+    Object.keys(when).forEach(function (c) {
+      if (retOf(st.proven[c])) return;
+      st.proven[c].ret = when[c]; n++;
+      refs[concept(c).lesson] = true;
+    });
+    if (!n) return 0;
+    store.save();
+    Object.keys(refs).forEach(syncChecks);
+    return n;
+  }
   function lessonEv(ref) {
     var L = S().lessons;
     var e = L[ref] = obj(L[ref]);
@@ -214,7 +253,7 @@
     var pm = projectMilestonesOf(ref), pmPassed = pm.filter(function (x) { return peekProj(x.project).passed[x.id]; }).length;
     passed += pmPassed;
     var cs = conceptsOf(ref);
-    var byRetrieval = cs.filter(function (c) { var p = S().proven[c.id]; return p && p.by === "retrieval"; }).length;
+    var byRetrieval = cs.filter(function (c) { return !!retOf(S().proven[c.id]); }).length;
     /* a tick means DONE: every page read, every listing run */
     var readOk = pages > 0 && read >= pages;
     var checks = [
@@ -264,12 +303,20 @@
     var now = Date.now(), st = S();
     (ids || []).forEach(function (c) {
       if (!concept(c)) return;
-      var first = !st.proven[c];
+      var prev = st.proven[c], first = !prev;
+      /* the lesson's fourth check reads ret, so a later proof by a task,
+         a kata or practice never takes a retrieval's tick away (it did:
+         a Daily 20 overwrote "by" and a finished lesson went back to
+         Started, 12 December 2026) */
+      var ret = by === "retrieval" ? (retOf(prev) || now) : retOf(prev);
       st.proven[c] = { at: now, by: by, id: id || null, grade: grade || null };
-      /* a skill's retrieval schedule starts at its first proof */
+      if (ret) st.proven[c].ret = ret;
+      /* a skill's retrieval schedule starts at its first proof: the next
+         day in stage 1, two days after it elsewhere */
       if (first) allCards().forEach(function (cd) {
         if ((cd.concepts || []).indexOf(c) === -1 || st.cards[cd.id]) return;
-        st.cards[cd.id] = { due: addDays(today(), 2), ivl: 2, ef: 2.5, reps: 0, lapses: 0, last: null, n: 1, grade: null };
+        var d0 = stageOfCard(cd) === 1 ? 1 : 2;
+        st.cards[cd.id] = { due: addDays(today(), d0), ivl: d0, ef: 2.5, reps: 0, lapses: 0, last: null, n: 1, grade: null };
       });
     });
   }
@@ -573,9 +620,13 @@
     if (rec.passAt) return "passed";
     var stg = (K().STAGES || []).filter(function (x) { return x.capstone === id; })[0];
     if (!stg || !capstone(id)) return "later";
-    var cur = stats().current;
-    var started = stg.units.some(function (u) { return unitState(u).state !== "later"; });
-    return started || (cur && cur.stage === stg.id) ? "next" : "later";
+    /* lit only once every lesson of its stage's units is finished — read,
+       run and a task passed (12 December 2026: it lit as soon as the
+       stage began). The fourth check, a retrieval, comes days later and
+       never holds a capstone back; a capstone is still never locked */
+    var ls = lessons().filter(function (l) { return stg.units.indexOf(l.unit) !== -1; });
+    var finished = ls.length > 0 && ls.every(function (l) { var c = evidence(l.ref).checks; return c[0] && c[1] && c[2]; });
+    return finished ? "next" : "later";
   }
 
   /* ---------------- Rider projects (docs/code-plan.md §9, frames 26m–26n) ----------------
@@ -680,6 +731,39 @@
   }
 
   /* ---------------- retrieval ---------------- */
+  /* the stage of a card's lesson (1, 2, "B", 3 or 4) */
+  function stageOfCard(cd) { var l = cd && lesson(cd.lesson); return l ? l.stage : null; }
+  /* EARLY STAGES COME BACK SOONER (12 December 2026). Stage 1's and 2's
+     lessons are short, so a first-try pass grades Easy and FSRS sent the
+     card away for weeks while the skill was still new. Their interval is
+     capped by how many times in a row the card has passed. The cap only
+     ever shortens (as the exam cap does, invariant 111a); the memory
+     itself is FSRS's */
+  var EARLY_CAP = { 1: [2, 4, 7, 14, 21], 2: [3, 6, 12, 21, 30] };
+  function earlyCap(cd, reps) {
+    var L = EARLY_CAP[stageOfCard(cd)];
+    return L ? L[Math.min(L.length, Math.max(1, reps || 0)) - 1] : null;
+  }
+  /* at boot: a card scheduled before the cap comes forward to it (only
+     ever earlier; a card never answered keeps its first date) */
+  function capEarly() {
+    var cards = S().cards || {}, n = 0;
+    Object.keys(cards).forEach(function (id) {
+      var s = cards[id], cap = s && s.last ? earlyCap(card(id), s.reps) : null;
+      if (!cap || !s.due || s.due <= addDays(s.last, cap)) return;
+      s.due = addDays(s.last, cap); s.ivl = cap; n++;
+    });
+    if (n) store.save();
+    return n;
+  }
+  /* the two passes above read the cards and concepts: at boot from the
+     boot index's stubs (their lesson and concepts are all they need), and
+     once more when the Code content bundle loads. Both are idempotent */
+  function afterContent() {
+    var run = function () { restoreRetrieval(); capEarly(); };
+    run();
+    if (KOS.lazy && KOS.lazy.on && !(KOS.lazy.ready && KOS.lazy.ready("content-code"))) KOS.lazy.on(function (name) { if (name === "content-code") run(); });
+  }
   function hash(s) { var x = 2166136261; s = String(s); for (var i = 0; i < s.length; i++) { x ^= s.charCodeAt(i); x = Math.imul(x, 16777619); } return x >>> 0; }
   function rng(seed) { var st = seed || 1; return function (k) { st ^= st << 13; st >>>= 0; st ^= st >>> 17; st ^= st << 5; st >>>= 0; return k ? st % k : st / 4294967296; }; }
   function variation(cardId, n) {
@@ -741,8 +825,10 @@
     var nx = KOS.fsrs.schedule(before, GRADE_NUM[g], el, { retention: KOS.srs.retention(), seed: "code:" + id + "|" + t, w: KOS.srs.weights() });
     if (g === "again") { s.lapses = (s.lapses || 0) + 1; s.reps = 0; }
     else s.reps = (s.reps || 0) + 1;
-    s.s = r4(nx.s); s.d = r4(nx.d); s.ivl = nx.ivl;
-    s.last = t; s.fl = t; s.due = addDays(t, nx.ivl); s.grade = g;
+    var ivl = nx.ivl, cap = g === "again" ? null : earlyCap(card(id), s.reps);
+    if (cap && ivl > cap) ivl = cap;
+    s.s = r4(nx.s); s.d = r4(nx.d); s.ivl = ivl;
+    s.last = t; s.fl = t; s.due = addDays(t, ivl); s.grade = g;
     s.n = (s.n || 1) + 1;
     if (KOS.reviewLog && KOS.reviewLog.available()) {
       KOS.reviewLog.add({ key: "code:" + id, ts: Date.now(), day: t, g: GRADE_NUM[g], el: el,
@@ -859,10 +945,14 @@
      practises something; it scores 3 per frontier concept, +2 for the
      wanted tier, +2 when it mixes an earlier unit. Ties break by a hash of
      the date, so the plan is the same on every device. */
-  function planDay(at) {
+  /* o.another (12 December 2026): once the day's task is passed, "Do
+     another Daily 20" asks for the next best one — the same ranking with
+     every passed task out. Computed like the day's pick, never stored */
+  function planDay(at, o) {
     var day = at || today();
     var st = S();
-    var passedBefore = function (t) { var s = st.tasks[t.id]; return !!(s && s.passAt && isoOf(s.passAt) < day); };
+    var another = !!(o && o.another);
+    var passedBefore = function (t) { var s = st.tasks[t.id]; return !!(s && s.passAt && (another || isoOf(s.passAt) < day)); };
     var frontier = {};
     lessons().forEach(function (l) {
       if (!studied(l.ref)) return;
@@ -882,7 +972,10 @@
     var bank = bankTasks("daily").filter(function (t) {
       return (t.concepts || []).length && (t.concepts || []).concat(t.requires || []).every(function (c) { return known[c]; });
     });
-    var bt = bank.filter(function (t) { var s = st.tasks[t.id]; return s && s.passAt && isoOf(s.passAt) === day; })[0];
+    /* the day's pick, once passed, holds all day: the FIRST bank task passed
+       today, so an extra one ("Do another Daily 20") never takes its place */
+    var bt = another ? null : bank.filter(function (t) { var s = st.tasks[t.id]; return s && s.passAt && isoOf(s.passAt) === day; })
+      .sort(function (a, b) { return st.tasks[a.id].passAt - st.tasks[b.id].passAt; })[0];
     if (!bt) {
       var bp = bank.filter(function (t) { return !passedBefore(t); });
       var rusty = function (c) { var p = st.proven[c]; return p && (Date.parse(day) - p.at) / DAY > 14 ? 1 : 0; };
@@ -894,7 +987,7 @@
     if (bt) {
       var bs = st.tasks[bt.id], bc = bt.concepts.map(concept).filter(Boolean)[0];
       var newSkill = bt.concepts.some(function (c) { return frontier[c]; });
-      return { task: bt, bank: true, tier: bt.tier, minutes: bt.minutes || 20, review: reviewWeek(day),
+      return { task: bt, bank: true, another: another, tier: bt.tier, minutes: bt.minutes || 20, review: reviewWeek(day),
         done: !!(bs && bs.passAt && isoOf(bs.passAt) === day),
         why: newSkill ? "Practice for " + (bc ? bc.name : "a new skill") + ", from what you've studied." : "Keeps " + (bc ? bc.name : "a skill") + " fresh, from what you've studied." };
     }
@@ -924,7 +1017,7 @@
     if (best.fr) why = "You studied " + t.lesson + " and haven't proven " + (c0 ? c0.name : "it") + " in code yet.";
     else why = "Practice for " + t.lesson + ", the newest lesson you studied.";
     if (bank.length) why = "Every Daily 20 task you can do is passed, so today is one of " + t.lesson + "'s own tasks.";
-    return { task: t, why: why, caughtUp: bank.length > 0, done: !!(s && s.passAt && isoOf(s.passAt) === day), tier: t.tier,
+    return { task: t, why: why, another: another, caughtUp: bank.length > 0, done: !!(s && s.passAt && isoOf(s.passAt) === day), tier: t.tier,
       minutes: t.minutes || 20, review: reviewWeek(day) };
   }
   /* ---------------- weekend projects (11 December 2026) ----------------
@@ -1045,7 +1138,7 @@
     lessons: lessons, coreLessons: coreLessons, lesson: lesson, units: units, coreUnits: coreUnits, unit: unit, unitState: unitState, released: released,
     content: content, hasLesson: hasLesson, tasksOf: tasksOf, task: task, card: card, concept: concept,
     conceptsOf: conceptsOf, allTasks: allTasks, allCards: allCards, practiceOf: practiceOf, listingsOf: listingsOf,
-    evidence: evidence, syncChecks: syncChecks, markPage: markPage, markListing: markListing, studied: studied, tried: tried, repairStarted: repairStarted,
+    evidence: evidence, syncChecks: syncChecks, markPage: markPage, markListing: markListing, studied: studied, tried: tried, repairStarted: repairStarted, restoreRetrieval: restoreRetrieval, capEarly: capEarly, afterContent: afterContent, earlyCap: earlyCap,
     prove: prove, skill: skill, skills: skills, proofsOf: proofsOf, band: band,
     taskState: taskState, openHint: openHint, seeAnswer: seeAnswer, quote: quote, recordCheck: recordCheck, award: award,
     draft: draft, setDraft: setDraft,

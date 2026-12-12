@@ -165,6 +165,9 @@
   if (KOS.creatives && KOS.creatives.syncAll) KOS.creatives.syncAll();
   /* Code: a lesson only looked at is no longer "Started" (once per device) */
   if (KOS.code && KOS.code.repairStarted) KOS.code.repairStarted();
+  /* Code: a retrieval's tick a later task or kata overwrote comes back
+     (once per device), and early-stage cards come forward to their cap */
+  if (KOS.code && KOS.code.afterContent) KOS.code.afterContent();
   /* Code → GitHub: a device with pushes waiting tries again (automatic mode) */
   if (KOS.codeGit) KOS.codeGit.boot();
   /* Google Calendar, Google Tasks and Todoist (roadmap 5.15): a sign-in

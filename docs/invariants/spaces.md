@@ -154,7 +154,18 @@ Read this file before editing or testing anything in its domain.
     for the dwell) — never by a render. The inspector also lists every
     material (pages, listings, practice, flashcards, quiz, tasks). Retrieval grades
     are derived from tries, hints and time — never self-reported — and each
-    review asks the next seeded variation.
+    review asks the next seeded variation. The fourth check reads
+    `proven[c].ret`, the first proof IN RETRIEVAL, which a later proof by a
+    task, kata or practice never clears (12 December 2026, smoke225: it
+    did, and a finished lesson went back to Started);
+    `KOS.code.restoreRetrieval` gives `ret` back, idempotently, from a card
+    whose last answer passed or a ledger retrieval entry. A card's first
+    review is the next day in stage 1 (two days on elsewhere), and stage 1's
+    and 2's intervals are capped by passes in a row (2, 4, 7, 14, 21 days;
+    3, 6, 12, 21, 30) — the cap only ever shortens FSRS's interval, as the
+    exam cap does (invariant 111a). A capstone's diamond lights ("next")
+    only once every lesson of its stage is read, run and has a task passed;
+    it is still never locked.
 108. THE COMPUTED PLAN. A lesson is COVERED (`KOS.code.studied`) once its
     first two checks are earned — every page read, every listing run — or
     its work has passed; a page glanced at is not study. Only covered
@@ -170,7 +181,10 @@ Read this file before editing or testing anything in its domain.
     a unit with anything covered opens by default), every status pill one
     size. The Daily 20 (`KOS.code.planDay`) is computed from
     the date and the evidence, never stored: the pick holds all day and
-    reads Done once passed. `state.code` is keyed maps throughout (the
+    reads Done once passed (the first bank task passed that day). Once it
+    is, "Do another Daily 20" asks `planDay(day, {another: true})` for the
+    next best task with every passed one out — computed the same way,
+    never stored, paying as any bank task does. `state.code` is keyed maps throughout (the
     cloud merge folds two devices per key); drafts, the task panel's
     collapse, the reading mode and phone choices are per device in
     `state.ui.code`. Code pages write nothing when drawn (smoke74 E).

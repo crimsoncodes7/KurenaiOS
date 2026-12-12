@@ -15,7 +15,8 @@
                  variations are whole (a predict has its program, a write its
                  cases and answer); the shipped cards keep their ids
      C · schedule  a practice item's first pass proves its skill and puts its
-                 card into retrieval two days on, once
+                 card into retrieval, once: the next day in stage 1, two
+                 days on elsewhere (12 December 2026)
      D · Today   KOS.today.build(day).retrieval counts the Code cards due on
                  that day and names their lessons; null when none are due or
                  Code was never opened; the morning Daily Review's Today step
@@ -125,11 +126,11 @@ step("C · a practice pass proves its skill and schedules the card once", () => 
   C.recordPractice("1.3", "p4", ["const"]);
   assert(st().proven.const, "const proven");
   const s = st().cards["u1-const"];
-  assert(s && s.due === "2026-12-13", "u1-const due two days on: " + JSON.stringify(s));
+  assert(s && s.due === "2026-12-12", "u1-const (stage 1) due the next day: " + JSON.stringify(s));
   C.recordPractice("1.3", "p4", ["const"]);
-  eq(st().cards["u1-const"].due, "2026-12-13", "a second pass leaves the schedule");
+  eq(st().cards["u1-const"].due, "2026-12-12", "a second pass leaves the schedule");
   C.recordPractice("12.3", "p3", ["linear-search"]);
-  assert(st().cards["u12-linear"], "linear search's card is scheduled too");
+  assert(st().cards["u12-linear"] && st().cards["u12-linear"].due === "2026-12-13", "linear search's card (unit 12) two days on");
 });
 
 /* ---------------- D · Today ---------------- */
