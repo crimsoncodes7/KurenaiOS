@@ -299,7 +299,9 @@
         : "Nothing due. Prove a skill in a task and its first review is scheduled." }));
       return box;
     }
-    due.slice(0, 4).forEach(function (r) {
+    /* the next two only, so the card never outgrows its row (12 December 2026);
+       the count beside the title and Start retrieval cover the rest */
+    due.slice(0, 2).forEach(function (r) {
       box.appendChild(el("button", { type: "button", class: "k-day-row k-cx-rrow", "data-ui": "code.retrieval-row",
         onclick: function () { KOS.show("code", { page: "retrieval", id: r.id }); } }, [
         freshChip(r.days, C().band(r.days)),
