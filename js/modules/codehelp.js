@@ -100,7 +100,9 @@
       (rt.state === "ready" || rt.state === "downloading" ? Promise.resolve(true)
         : rt.wanted && R.runtimeHere ? R.runtimeHere() : Promise.resolve(false)).then(function (here) { live.hidden = !!here; });
     }
-    var offRt = KOS.codeRun && KOS.codeRun.onRuntime ? KOS.codeRun.onRuntime(function () { if (!ta.isConnected) { if (offRt) offRt(); return; } checkLive(); }) : null;
+    var offRt = KOS.codeRun && KOS.codeRun.onRuntime ? KOS.codeRun.onRuntime(checkLive) : null;
+    /* the page's end lets an editor that left go (CARBON-SWEEP2-3) */
+    if (offRt && KOS.view) KOS.view.onDispose(function () { setTimeout(function () { if (offRt && !ta.isConnected) { offRt(); offRt = null; } }, 0); });
     checkLive();
 
     function assist(req) { return KOS.codeRun && KOS.codeRun.assist ? KOS.codeRun.assist(req) : Promise.resolve(null); }
