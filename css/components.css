@@ -847,4 +847,20 @@ textarea.k-input { min-block-size: calc(var(--hit) * 2.6); line-height: var(--lh
 .k-wel-step[data-state="done"] .k-wel-step-mark { background: var(--teal); box-shadow: none; color: var(--bg); }
 .k-wel-note { font-size: var(--fs-12-5); color: var(--text-2); }
 #sync-status[data-never] { color: var(--text-2); }
+
+
+/* ---- prerequisite locks (js/core/studylock.js, 12 December 2026) ---- */
+.k-lock-foot { display: inline-flex; align-items: center; gap: var(--sp-6); color: var(--muted); }
+.k-lock-ic { display: inline-flex; flex: none; font-size: var(--fs-13); }
+.k-lock-need { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--sp-4); }
+.k-lock-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--sp-2) var(--sp-12); inline-size: 100%; padding: var(--sp-8) var(--sp-12); border: 0; border-radius: var(--r-12); background: var(--s2); color: inherit; font: inherit; font-size: var(--fs-13-5); text-align: start; }
+button.k-lock-row { cursor: pointer; }
+button.k-lock-row:hover { background: var(--s3); }
+button.k-lock-row:focus-visible { outline: var(--focus-width) solid var(--focus-ring); outline-offset: var(--focus-offset); }
+.k-lock-row small { grid-column: 1; color: var(--text-2); font-size: var(--fs-12); }
+.k-lock-row > .k-muted { grid-row: 1 / span 2; grid-column: 2; }
+.k-lock-panel { display: flex; flex-direction: column; gap: var(--sp-12); max-inline-size: var(--lock-panel-w); margin-inline: auto; }
+.k-lock-panel-t { margin: 0; font-size: var(--fs-22); }
+.k-lock-panel-p { margin: 0; color: var(--text-2); }
+.k-lock-panel-go { display: flex; flex-wrap: wrap; gap: var(--sp-10); }
 }
