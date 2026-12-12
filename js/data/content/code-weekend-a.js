@@ -700,5 +700,187 @@
         answer: u3d }
     ] };
 
+  /* ================================================================
+     Unit 3 (lesson 3.6) · the post office counter: out, ref, optional
+     and named arguments, validation
+     ================================================================ */
+  var u3post = [
+    'int Postage(string kind, int grams)',
+    '{',
+    '    if (kind == "letter") return 85;',
+    '    if (kind == "large") return grams <= 250 ? 155 : 255;',
+    '    return grams <= 2000 ? 349 : 599;',
+    '}',
+    '',
+    'string Money(int pence) => $"£{pence / 100m:F2}";'];
+  var u3check = [
+    'int MaxGrams(string kind) => kind switch',
+    '{',
+    '    "letter" => 100,',
+    '    "large" => 750,',
+    '    "parcel" => 20000,',
+    '    _ => 0',
+    '};',
+    '',
+    'string Name(string kind) => kind switch',
+    '{',
+    '    "letter" => "a letter",',
+    '    "large" => "a large letter",',
+    '    _ => "a parcel"',
+    '};',
+    ''];
+  function tryPostage(head, extra) {
+    return [
+      'bool TryPostage(string kind, int grams, out int pence, out string reason' + head + ')',
+      '{',
+      '    pence = 0;',
+      '    reason = "";',
+      '    int max = MaxGrams(kind);',
+      '    if (max == 0)',
+      '    {',
+      '        reason = "no such service";',
+      '        return false;',
+      '    }',
+      '    if (grams < 1)',
+      '    {',
+      '        reason = "weight must be at least 1 g";',
+      '        return false;',
+      '    }',
+      '    if (grams > max)',
+      '    {',
+      '        reason = $"too heavy for {Name(kind)}";',
+      '        return false;',
+      '    }',
+      '    pence = Postage(kind, grams);'].concat(extra, [
+      '    return true;',
+      '}',
+      '']);
+  }
+  var u3e = src.apply(null, [
+    'string kind = Console.ReadLine();',
+    'int grams = int.Parse(Console.ReadLine());',
+    'Console.WriteLine($"{kind}, {grams} g: {Money(Postage(kind, grams))}");',
+    ''].concat(u3post));
+  var u3f = src.apply(null, [
+    'string kind = Console.ReadLine();',
+    'int grams = int.Parse(Console.ReadLine());',
+    'if (TryPostage(kind, grams, out int pence, out string reason)) Console.WriteLine($"{kind}, {grams} g: {Money(pence)}");',
+    'else Console.WriteLine($"{kind}, {grams} g: refused, {reason}");',
+    ''].concat(tryPostage("", []), u3check, u3post));
+  var u3basket = [
+    'void AddToBasket(ref int sum, ref int count, int pence)',
+    '{',
+    '    sum += pence;',
+    '    count++;',
+    '}',
+    ''];
+  var u3g = src.apply(null, [
+    'int total = 0, items = 0;',
+    'string kind = Console.ReadLine();',
+    'while (kind != "end")',
+    '{',
+    '    int grams = int.Parse(Console.ReadLine());',
+    '    if (TryPostage(kind, grams, out int pence, out string reason))',
+    '    {',
+    '        Console.WriteLine($"{kind}, {grams} g: {Money(pence)}");',
+    '        AddToBasket(ref total, ref items, pence);',
+    '    }',
+    '    else Console.WriteLine($"{kind}, {grams} g: refused, {reason}");',
+    '    kind = Console.ReadLine();',
+    '}',
+    'Console.WriteLine($"Items: {items}");',
+    'Console.WriteLine($"Total: {Money(total)}");',
+    ''].concat(u3basket, tryPostage("", []), u3check, u3post));
+  var u3h = src.apply(null, [
+    'const int SignedFee = 175;',
+    '',
+    'int total = 0, items = 0;',
+    'string kind = Console.ReadLine();',
+    'while (kind != "end")',
+    '{',
+    '    int grams = int.Parse(Console.ReadLine());',
+    '    bool signed = Console.ReadLine() == "yes";',
+    '    string label = signed ? $"{kind}, {grams} g, signed" : $"{kind}, {grams} g";',
+    '    if (TryPostage(kind, grams, out int pence, out string reason, signedFor: signed))',
+    '    {',
+    '        Console.WriteLine($"{label}: {Money(pence)}");',
+    '        AddToBasket(ref total, ref items, pence);',
+    '    }',
+    '    else Console.WriteLine($"{label}: refused, {reason}");',
+    '    kind = Console.ReadLine();',
+    '}',
+    'Console.WriteLine($"Items: {items}");',
+    'Console.WriteLine($"Total: {Money(total)}");',
+    ''].concat(u3basket, tryPostage(", bool signedFor = false", ['    if (signedFor) pence += SignedFee;']), u3check, u3post));
+  /* the counter's answer for one item: [line, pence or -1] */
+  function postItem(kind, grams, signed) {
+    var label = kind + ", " + grams + " g" + (signed === "yes" ? ", signed" : ""), max = { letter: 100, large: 750, parcel: 20000 }[kind] || 0;
+    if (!max) return [label + ": refused, no such service", -1];
+    if (grams < 1) return [label + ": refused, weight must be at least 1 g", -1];
+    if (grams > max) return [label + ": refused, too heavy for " + { letter: "a letter", large: "a large letter", parcel: "a parcel" }[kind], -1];
+    var p = kind === "letter" ? 85 : kind === "large" ? (grams <= 250 ? 155 : 255) : (grams <= 2000 ? 349 : 599);
+    if (signed === "yes") p += 175;
+    return [label + ": £" + (p / 100).toFixed(2), p];
+  }
+  function postOne(list) { return list.map(function (x) { return { stdin: lines(x[0], x[1]), out: postItem(x[0], x[1])[0] }; }); }
+  function postSession(list, n) {
+    return list.map(function (items) {
+      var out = [], total = 0, count = 0, input = [];
+      items.forEach(function (x) {
+        input.push.apply(input, n >= 4 ? x : x.slice(0, 2));
+        var r = postItem(x[0], x[1], n >= 4 ? x[2] : "no");
+        out.push(r[0]);
+        if (r[1] >= 0) { total += r[1]; count++; }
+      });
+      input.push("end");
+      out.push("Items: " + count, "Total: £" + (total / 100).toFixed(2));
+      return { stdin: input.join("\n"), out: out.join("\n") };
+    });
+  }
+  var postEx = [[["letter", 60, "yes"], ["parcel", 2500, "no"], ["large", 800, "yes"]], []];
+  var postHid = [[["large", 100, "no"], ["large", 300, "yes"]], [["box", 500, "yes"], ["letter", 0, "no"]], [["parcel", 20000, "yes"], ["letter", 1, "yes"], ["letter", 100, "no"]], [["large", 250, "no"], ["large", 251, "no"], ["parcel", 20001, "yes"]]];
+  W["wp-u3-post-office"] = { unit: "U3", lesson: "3.6", title: "The post office counter", hours: "1–2 hours",
+    brief: [
+      "The village post office prices everything from a laminated chart: letters, large letters and parcels, each with a weight limit, and Signed For costs extra. You are going to write the counter program that prices a queue of items, turns away anything it cannot send with a reason the customer will understand, and adds up the basket.",
+      "It is a project about methods that do more than return one value: `out` parameters that hand back a price AND a reason, `ref` parameters that update the caller's running total, and an optional parameter called by name. Guard clauses at the top of the checking method keep the rest of it simple."
+    ],
+    skills: ["params-args", "return", "validation", "out-param", "ref-param", "optional-named", "input-loop", "switch-expr"],
+    reward: { xp: 50, gold: 6, hp: 0 },
+    reflect: ["Why does `TryPostage` give back its reason through an `out` parameter rather than printing it?", "`AddToBasket` uses `ref`. What would go wrong if you took the `ref`s away, and how would you notice?", "The chart will change next April. How many places in your program hold a price or a weight limit?"],
+    steps: [
+      { id: "wp-u3-post-office-1", title: "Price one item", tier: "warm-up", minutes: 15, concepts: ["params-args", "return"], requires: ["decimal", "ternary"],
+        statement: ["Read a kind of item (`letter`, `large` or `parcel`) and its weight in grams. For now every item is valid.", "Write `int Postage(string kind, int grams)`, which returns the price in pence from the chart, and `string Money(int pence)`, which gives `£2.55`:", { ul: ["letter: 85p", "large letter: 155p up to 250 g, 255p above", "parcel: 349p up to 2,000 g, 599p above"] }, "Print `large, 300 g: £2.55`."],
+        starter: "string kind = Console.ReadLine();\nint grams = int.Parse(Console.ReadLine());\n// Print the line using Money(Postage(kind, grams)).\n\n// int Postage(string kind, int grams) …\n// string Money(int pence) …\n",
+        examples: postOne([["letter", 60], ["large", 300]]),
+        hidden: postOne([["large", 250], ["large", 251], ["parcel", 2000], ["parcel", 2001], ["letter", 100]]),
+        rules: [uses(/\bint\s+Postage\s*\(\s*string\s+\w+\s*,\s*int\b/, "Write int Postage(string kind, int grams).", "postage")],
+        hints: ["Return as soon as you know the kind: if (kind == \"letter\") return 85;", "The weight only matters within a kind: grams <= 250 ? 155 : 255.", "Money divides by 100m so the answer is a decimal: $\"£{pence / 100m:F2}\"."],
+        answer: u3e },
+      { id: "wp-u3-post-office-2", title: "Turn it away, and say why", tier: "core", minutes: 25, concepts: ["out-param", "validation"], requires: ["switch-expr", "return"],
+        statement: ["Now the counter must refuse what it cannot send. Each kind has a weight limit: a letter 100 g, a large letter 750 g, a parcel 20,000 g.", "Write `bool TryPostage(string kind, int grams, out int pence, out string reason)`. Guard clauses, in this order, return false with a reason:", { ul: ["any other kind: `no such service`", "under 1 g: `weight must be at least 1 g`", "over the limit: `too heavy for a large letter` (or `a letter`, `a parcel`)"] }, "Print the price as before, or `large, 800 g: refused, too heavy for a large letter`."],
+        starter: next(u3e, "write bool TryPostage(…, out int pence, out string reason) with guard clauses, and print the price or the refusal."),
+        examples: postOne([["large", 300], ["large", 800]]),
+        hidden: postOne([["letter", 101], ["parcel", 0], ["postcard", 10], ["postcard", 0], ["parcel", 20000], ["parcel", 20001], ["letter", -5]]),
+        rules: [uses(/bool\s+TryPostage\s*\([^)]*\bout\s+int\s+\w+\s*,\s*out\s+string\b/, "Write bool TryPostage(string kind, int grams, out int pence, out string reason).", "trypostage")],
+        hints: ["Both out parameters must be set before every return: start with pence = 0; reason = \"\";", "A switch expression can give each kind's limit, with _ => 0 for an unknown kind: then max == 0 means no such service.", "At the call: if (TryPostage(kind, grams, out int pence, out string reason)) … else … {reason}."],
+        answer: u3f },
+      { id: "wp-u3-post-office-3", title: "The basket", tier: "core", minutes: 20, concepts: ["ref-param", "params-args"], requires: ["out-param", "input-loop"],
+        statement: ["A customer brings several items: a kind and a weight for each, until a line `end`.", "Price each item as in step 2. Add each one that can be sent to the basket with `void AddToBasket(ref int sum, ref int count, int pence)`, then print:", { code: { lang: "", src: "Items: 2\nTotal: £6.84" } }, "Refused items are not counted. An empty queue prints `Items: 0` and `Total: £0.00`."],
+        starter: next(u3f, "read items until end; add each one sent with void AddToBasket(ref int sum, ref int count, int pence); print the items and total."),
+        examples: postSession(postEx, 3),
+        hidden: postSession(postHid, 3),
+        rules: [uses(/void\s+AddToBasket\s*\(\s*ref\s+int\s+\w+\s*,\s*ref\s+int\b/, "Write void AddToBasket(ref int sum, ref int count, int pence).", "basket"), uses(/AddToBasket\s*\(\s*ref\b/, "Pass the total and count with ref.", "ref")],
+        hints: ["The loop reads the kind; when it is not end, read the weight next.", "ref is written twice: in the method's parameters AND at the call, AddToBasket(ref total, ref items, pence).", "Without ref the method would change its own copies and the total would stay 0."],
+        answer: u3g },
+      { id: "wp-u3-post-office-4", title: "Signed For", tier: "stretch", minutes: 25, concepts: ["optional-named"], requires: ["ref-param", "ternary"],
+        statement: ["Each item now has a third line: `yes` for Signed For, which adds 175p (keep it in a `const`), or `no`.", "Give `TryPostage` an optional last parameter, `bool signedFor = false`, and call it with a NAMED argument: `signedFor: signed`. A signed item says so:", { code: { lang: "", src: "letter, 60 g, signed: £2.60\nlarge, 800 g, signed: refused, too heavy for a large letter" } }],
+        starter: next(u3g, "read yes or no for Signed For; give TryPostage an optional bool signedFor = false and call it by name."),
+        examples: postSession(postEx, 4),
+        hidden: postSession(postHid, 4),
+        rules: [uses(/bool\s+signedFor\s*=\s*false/, "Give TryPostage an optional parameter: bool signedFor = false.", "optional"), uses(/signedFor\s*:/, "Call it with a named argument: signedFor: …", "named")],
+        hints: ["Optional parameters come last, after the out parameters: …, out string reason, bool signedFor = false)", "Add the fee only after every guard has passed: if (signedFor) pence += SignedFee;", "bool signed = Console.ReadLine() == \"yes\"; and build the label with ?: so both kinds of line share it."],
+        answer: u3h }
+    ] };
+
   K.add({ weekend: W });
 })();
