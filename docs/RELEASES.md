@@ -16,7 +16,7 @@ the service-worker version). Git holds the rest.
   `kos_reports` migration `20261012000001` is applied; so is `kos_money`
   (`20261019000001`, 19 October 2026), live since the Money and Goals release.
 - Latest release: sw `kos-qol-15` (12 December 2026, on main; immutable
-  IMMUTABLE_URL). Branch `fix/code-desk-12`: the Code desk fixes (a
+  https://0e18e4b1.kurenai-os.pages.dev). Branch `fix/code-desk-12`: the Code desk fixes (a
   finished lesson keeps its retrieval tick and a lost one is restored,
   early units' retrieval comes back sooner, Do another Daily 20, a
   capstone lights only once its stage is finished, the Projects card in
