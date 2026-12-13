@@ -1321,9 +1321,159 @@
   "how": "fix/2026-12-final 155eb533: the phone title bar reads the page's h1, never its own empty one; smoke46"
  },
  "MG-47": {
-  "status": "on-branch",
-  "on": "473d14c8",
-  "release": null,
-  "how": "neon/phase3-wave4-n4b GO-36 (goals.js, the dialog's line()); verified by fix/2026-12-final smoke218, not fixed there; counts once N4b merges"
+  "status": "fixed",
+  "on": "95e5f8cc",
+  "release": "kos-qol-17",
+  "how": "N4b GO-36 (goals.js, the dialog's line()) merged in release/qol-17; verified by smoke218"
+ },
+ "ST-90": {
+  "status": "fixed",
+  "on": "95e5f8cc",
+  "release": "kos-qol-17",
+  "how": "N4b 473d14c8 merged in release/qol-17: Home 'Cards · N learnt' counts real flashcards; smoke212"
+ },
+ "AP-26": {
+  "status": "fixed",
+  "on": "95e5f8cc",
+  "release": "kos-qol-17",
+  "how": "N4b 473d14c8 merged in release/qol-17: reportsHomeCard._k shared helpers; smoke212"
+ },
+ "HR-34": {
+  "status": "fixed",
+  "on": "95e5f8cc",
+  "release": "kos-qol-17",
+  "how": "N4b 473d14c8 merged in release/qol-17: phone syncTitleBar titles; smoke212"
+ },
+ "HR-36": {
+  "status": "fixed",
+  "on": "95e5f8cc",
+  "release": "kos-qol-17",
+  "how": "N4b 473d14c8 merged in release/qol-17: week words' peak-hour wording; smoke212"
+ },
+ "HR-37": {
+  "status": "fixed",
+  "on": "95e5f8cc",
+  "release": "kos-qol-17",
+  "how": "N4b 473d14c8 merged in release/qol-17: Home Week's plan foot split; smoke212"
+ },
+ "HR-39": {
+  "status": "fixed",
+  "on": "95e5f8cc",
+  "release": "kos-qol-17",
+  "how": "N4b 473d14c8 merged in release/qol-17: month compare 'new this month'; smoke212"
+ },
+ "HR-42": {
+  "status": "fixed",
+  "on": "95e5f8cc",
+  "release": "kos-qol-17",
+  "how": "N4b 473d14c8 merged in release/qol-17: a tile's chip capped at 100% and wrapping inside it (main's rule kept, N4b's ellipsis dropped); smoke212"
+ },
+ "SH-46": {
+  "status": "fixed",
+  "on": "95e5f8cc",
+  "release": "kos-qol-17",
+  "how": "N4b 473d14c8 merged in release/qol-17: hold-⌘ Anywhere and This page groups; smoke212"
+ },
+ "AA-35": {
+  "status": "fixed",
+  "on": "95e5f8cc",
+  "release": "kos-qol-17",
+  "how": "N4b 473d14c8 merged in release/qol-17: notify.native.request once-guard; Blocked wording; smoke212"
+ },
+ "MI-25": {
+  "status": "fixed",
+  "on": "95e5f8cc",
+  "release": "kos-qol-17",
+  "how": "N4b 473d14c8 merged in release/qol-17: Mind review item routes to #/mind/cards; smoke212"
+ },
+ "MI-26": {
+  "status": "fixed",
+  "on": "95e5f8cc",
+  "release": "kos-qol-17",
+  "how": "N4b 473d14c8 merged in release/qol-17: fourth 'All three done' check; smoke212"
+ },
+ "PR-50": {
+  "status": "fixed",
+  "on": "95e5f8cc",
+  "release": "kos-qol-17",
+  "how": "N4b 473d14c8 merged in release/qol-17: .k-check input flex: none; smoke212"
+ },
+ "PR-51": {
+  "status": "fixed",
+  "on": "95e5f8cc",
+  "release": "kos-qol-17",
+  "how": "N4b 473d14c8 merged in release/qol-17: Shift plan summary capitalised with 'and'; smoke212"
+ },
+ "SY-32": {
+  "status": "fixed",
+  "on": "95e5f8cc",
+  "release": "kos-qol-17",
+  "how": "N4b 473d14c8 merged in release/qol-17: Shift Step 2 follows remote pacing changes; KOS.changes.on returns an unsubscriber and the dialog lets go on close (Carbon fix, smoke212 D); smoke212"
+ },
+ "MG-53": {
+  "status": "fixed",
+  "on": "95e5f8cc",
+  "release": "kos-qol-17",
+  "how": "N4b 473d14c8 merged in release/qol-17: 'Pay due today'; smoke212"
+ },
+ "MG-65": {
+  "status": "fixed",
+  "on": "95e5f8cc",
+  "release": "kos-qol-17",
+  "how": "N4b 473d14c8 merged in release/qol-17: phone import preview rows; smoke212"
+ },
+ "GO-36": {
+  "status": "fixed",
+  "on": "95e5f8cc",
+  "release": "kos-qol-17",
+  "how": "N4b 473d14c8 merged in release/qol-17: 'about one a day' and formatShown pace lines; smoke212"
+ },
+ "GO-37": {
+  "status": "fixed",
+  "on": "95e5f8cc",
+  "release": "kos-qol-17",
+  "how": "N4b 473d14c8 merged in release/qol-17: Goals hero excludes early; smoke212"
+ },
+ "SC-45": {
+  "status": "fixed",
+  "on": "95e5f8cc",
+  "release": "kos-qol-17",
+  "how": "N4b 473d14c8 merged in release/qol-17: gov-gold item select; smoke212"
+ },
+ "CL-47": {
+  "status": "fixed",
+  "on": "95e5f8cc",
+  "release": "kos-qol-17",
+  "how": "N4b 473d14c8 merged in release/qol-17: Spotlight hero min-inline-size; smoke212"
+ },
+ "CL-49": {
+  "status": "fixed",
+  "on": "95e5f8cc",
+  "release": "kos-qol-17",
+  "how": "N4b 473d14c8 merged in release/qol-17: Mark purchased formatShown and Undo; smoke212"
+ },
+ "CL-51": {
+  "status": "fixed",
+  "on": "95e5f8cc",
+  "release": "kos-qol-17",
+  "how": "N4b 473d14c8 merged in release/qol-17: watch-link edit keeps the prior URL; smoke212"
+ },
+ "CR-44": {
+  "status": "fixed",
+  "on": "95e5f8cc",
+  "release": "kos-qol-17",
+  "how": "N4b 473d14c8 merged in release/qol-17: milestone rows wrap at 560px; smoke212"
+ },
+ "AA-36": {
+  "status": "fixed",
+  "on": "95e5f8cc",
+  "release": "kos-qol-17",
+  "how": "N4b 473d14c8 merged in release/qol-17: Permissions select width; smoke212"
+ },
+ "AA-37": {
+  "status": "fixed",
+  "on": "95e5f8cc",
+  "release": "kos-qol-17",
+  "how": "N4b 473d14c8 merged in release/qol-17: user blurbs for every tool, all 156 (Carbon fix: 13 added; smoke212 F asserts no fallback); smoke212"
  }
 }

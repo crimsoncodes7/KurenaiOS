@@ -321,6 +321,12 @@
   "area": "productivity",
   "batch": 1,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "95e5f8cc",
+   "release": "kos-qol-17",
+   "how": "N4b 473d14c8 merged in release/qol-17: .k-check input flex: none; smoke212"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P3: css/components.css:522 sets `.k-check input { inline-size: var(--sp-18); block-size: var(--sp-18); }` without `flex-shrink: 0` (`flex: none`), allowing long plan-row labels in `.k-cal-plan-row` to compress checkboxes to 15–16 px wide.",
@@ -349,6 +355,12 @@
   "area": "productivity",
   "batch": 1,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "95e5f8cc",
+   "release": "kos-qol-17",
+   "how": "N4b 473d14c8 merged in release/qol-17: Shift plan summary capitalised with 'and'; smoke212"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P3, with minor precision note: at js/modules/pacing.js:968-976, picking 'Both' (`pick.source === 'both'`) starts the sentence in lowercase ('ticked rows, exam-planner rows stay anchored.'), whereas picking 'In class' (`pick.source === 'school'`) actually starts capitalised ('My plan rows, ticked rows stay anchored.') and only lacks 'and' before the final item.",
@@ -1489,6 +1501,12 @@
   "area": "study-core",
   "batch": 1,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "95e5f8cc",
+   "release": "kos-qol-17",
+   "how": "N4b 473d14c8 merged in release/qol-17: Home 'Cards · N learnt' counts real flashcards; smoke212"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P3: js/modules/home.js:1050 counts every key in `store.state.srs` with `reps > 0` as `'Cards · N learnt'`, including `q:`/`e:`/`x:` question schedules and orphaned keys from removed curriculum cards.",
@@ -1900,6 +1918,12 @@
   "area": "sync-disruption",
   "batch": 1,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "95e5f8cc",
+   "release": "kos-qol-17",
+   "how": "N4b 473d14c8 merged in release/qol-17: Shift Step 2 follows remote pacing changes; KOS.changes.on returns an unsubscriber and the dialog lets go on close (Carbon fix, smoke212 D); smoke212"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P3: js/modules/pacing.js:779 (`pace.shift-go`) calls `KOS.pacing.shiftPlan(n, shiftOpts())`, recomputing `shiftPreview` against live `state.pacing` rather than shifting the exact row IDs shown in Step 2's preview or refreshing Step 2 when `pacing` changes during the open dialog.",
@@ -2463,6 +2487,12 @@
   "area": "architecture-perf",
   "batch": 1,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "95e5f8cc",
+   "release": "kos-qol-17",
+   "how": "N4b 473d14c8 merged in release/qol-17: reportsHomeCard._k shared helpers; smoke212"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P3 (invariant 168): `js/modules/reportcard.js:18-33` duplicates `parse`, `dm`, `range`, `weekOf`, and `mono` verbatim from `js/modules/reports.js:60-102` instead of exporting them on the boot part (`_k`) and aliasing in `reports.js`.",
@@ -3267,6 +3297,12 @@
   "area": "money-goals",
   "batch": 2,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "95e5f8cc",
+   "release": "kos-qol-17",
+   "how": "N4b 473d14c8 merged in release/qol-17: 'Pay due today'; smoke212"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P3: Overview's next-pay chip (js/modules/money.js:268-272) renders `'in 0 days'` when `between(now, nextPay) === 0` instead of `'today'`.",
@@ -3336,6 +3372,12 @@
   "area": "money-goals",
   "batch": 2,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "95e5f8cc",
+   "release": "kos-qol-17",
+   "how": "N4b 473d14c8 merged in release/qol-17: phone import preview rows; smoke212"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P3: on 375 px phone import preview (`js/modules/moneyimp.js:265-295`; `css/views/money.css`), the `'Already here'` chip crowds the row so the `▾` bank-text disclosure wraps onto its own line and pushes the date below.",
@@ -3405,10 +3447,10 @@
   "batch": 2,
   "areaStatus": "complete",
   "fixed": {
-   "status": "on-branch",
-   "on": "473d14c8",
-   "release": null,
-   "how": "neon/phase3-wave4-n4b GO-36 (goals.js, the dialog's line()); verified by fix/2026-12-final smoke218, not fixed there; counts once N4b merges"
+   "status": "fixed",
+   "on": "95e5f8cc",
+   "release": "kos-qol-17",
+   "how": "N4b GO-36 (goals.js, the dialog's line()) merged in release/qol-17; verified by smoke218"
   },
   "carbon": {
    "verdict": "REJECTED",
@@ -3745,6 +3787,12 @@
   "area": "goals",
   "batch": 2,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "95e5f8cc",
+   "release": "kos-qol-17",
+   "how": "N4b 473d14c8 merged in release/qol-17: 'about one a day' and formatShown pace lines; smoke212"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P3: `js/modules/goals.js:906` and `:1024` render `'one about every 1 days'` (ungrammatical plural at 1) and print raw pace numbers (`'6.3 a day'`) without currency symbol/formatting on money goals.",
@@ -3773,6 +3821,12 @@
   "area": "goals",
   "batch": 2,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "95e5f8cc",
+   "release": "kos-qol-17",
+   "how": "N4b 473d14c8 merged in release/qol-17: Goals hero excludes early; smoke212"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P3: `js/modules/goals.js:440-444` buckets every truthy `x._pace` other than `'behind'`/`'over'` into `thisWeek.on`, counting `'early'` (`'Too early to call'`, `js/core/ui.js:1362`) goals as `'on track now'` in the hero summary while the cards below badge them `'Too early to call'`.",
@@ -4613,6 +4667,12 @@
   "area": "mind",
   "batch": 2,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "95e5f8cc",
+   "release": "kos-qol-17",
+   "how": "N4b 473d14c8 merged in release/qol-17: Mind review item routes to #/mind/cards; smoke212"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P3: `KOS.today.build()` (js/core/today.js:395-396) routes Mind's due-cards review item to `KOS.show('mind', { page: 'daily', mode: 'reviews' })` even when `doneM` (`ui.mind.daily.doneAt`) is true, landing on `'Done for today'` instead of `#/mind/cards`.",
@@ -4650,6 +4710,12 @@
   "area": "mind",
   "batch": 2,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "95e5f8cc",
+   "release": "kos-qol-17",
+   "how": "N4b 473d14c8 merged in release/qol-17: fourth 'All three done' check; smoke212"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P3: `syncChecks` (`js/core/mind.js:403`) always writes 4 check slots (`[read, check, cards, prompt]`) even on lessons without a prompt (`!hasPrompt(ref)`), while `js/modules/mindtopic.js:432` renders 3 rows, producing `'2 of 3 checks · 50%'`.",
@@ -5900,6 +5966,12 @@
   "area": "home-reports",
   "batch": 3,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "95e5f8cc",
+   "release": "kos-qol-17",
+   "how": "N4b 473d14c8 merged in release/qol-17: phone syncTitleBar titles; smoke212"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P3 (absorbs duplicate SH-47): `syncTopbar` (`js/modules/mobile-shell.js:549-553`) queries `.k-page-title, .k-topic-title, h1:not(.k-ptitle-h)`, excluding `KOS.ui.pageHeader`'s `<h1 class='k-ptitle-h'>`, so `#/reports`, saved period routes (`#/reports/week|month|term|year`), and `#/study|#/focus|#/collection` overviews render a blank mobile top-bar title; additionally `js/modules/reports.js:666, 1573` passes kicker `'HOME'` when `document.title` already places Reports under Home.",
@@ -5977,6 +6049,12 @@
   "area": "home-reports",
   "batch": 3,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "95e5f8cc",
+   "release": "kos-qol-17",
+   "how": "N4b 473d14c8 merged in release/qol-17: week words' peak-hour wording; smoke212"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P3: `focusHabits` in `js/core/reportwords.js:168` emits `'Most Focus came around ' + hourLabel(fh.peakHour)` whenever `fh.count >= 5` without checking `fh.peakShare`, even when sessions are spread thinly across the day (e.g. 2 of 8 sessions = 25%).",
@@ -6012,6 +6090,12 @@
   "area": "home-reports",
   "batch": 3,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "95e5f8cc",
+   "release": "kos-qol-17",
+   "how": "N4b 473d14c8 merged in release/qol-17: Home Week's plan foot split; smoke212"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P3: `KOS.paceCard.render` (`js/modules/pacecard.js:76-78`) formats `'N more this week'` from `rest = snap.open.length - 1`, where `snap.open` (`js/core/pacing.js:765`) combines `carried` rows from past weeks with `dueNow`, mislabelling carried backlog rows as due `'this week'`.",
@@ -6089,6 +6173,12 @@
   "area": "home-reports",
   "batch": 3,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "95e5f8cc",
+   "release": "kos-qol-17",
+   "how": "N4b 473d14c8 merged in release/qol-17: month compare 'new this month'; smoke212"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P3: `periodWord(k, snap)` in `js/core/reportwords.js:48` returns the current report's month name (`'Oct'`) for `k === 'month'`, which `:65-67` interpolates into `'against X last month (new this Oct)'` when describing a baseline metric that was 0 in September on an October report (or `'new this Nov'` vs `'last month'`). Wait: specifically `:67` says `'(new this ' + periodWord(k, snap) + ')'` -> `'new this Nov'` / `'new this Oct'` ungrammatically without `'month'` (`'this Oct'` instead of `'in Oct'` or `'this month'`).",
@@ -6119,6 +6209,12 @@
   "area": "home-reports",
   "batch": 3,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "95e5f8cc",
+   "release": "kos-qol-17",
+   "how": "N4b 473d14c8 merged in release/qol-17: a tile's chip capped at 100% and wrapping inside it (main's rule kept, N4b's ellipsis dropped); smoke212"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P3: `.k-rp-cmp` (`css/views/reports.css:74`) sets `white-space: nowrap` with no `overflow` or wrap fallback inside the 4-column `.k-rp-nums` strip (`:59`, collapsing only at `<= 700px`), overflowing the Studied tile by ~20 px at `ipad` (`820px`) on delta strings like `'-2h 51m on last week (-29%)'`.",
@@ -6189,6 +6285,12 @@
   "area": "shell",
   "batch": 3,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "95e5f8cc",
+   "release": "kos-qol-17",
+   "how": "N4b 473d14c8 merged in release/qol-17: hold-⌘ Anywhere and This page groups; smoke212"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P3: `KOS.desk.openShortcuts` (`js/modules/desk.js:39-57`) renders a static 4-group table that omits global `⌘Z` / `Ctrl+Z` (`Undo`, `js/main.js:518-524`) and `⌘[` / `⌘]` (`Back` / `Forward`, `js/main.js:528-529`).",
@@ -6528,6 +6630,12 @@
   "area": "assistant-archive",
   "batch": 3,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "95e5f8cc",
+   "release": "kos-qol-17",
+   "how": "N4b 473d14c8 merged in release/qol-17: notify.native.request once-guard; Blocked wording; smoke212"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P3: (1) `KOS.notify.requestPermission` (`js/core/notify.js:285-287`) passes `done` as the legacy callback to `Notification.requestPermission(done)` AND attaches `if (p && p.then) p.then(done)`, invoking `done` (and its toast/redraw callback) twice in modern browsers that support both; (2) `js/modules/assistantpage.js:679` still renders an active `'Allow browser notifications'` button when `Notification.permission === 'denied'`, where browsers silently resolve `'denied'` without prompting.",
@@ -6558,6 +6666,12 @@
   "area": "assistant-archive",
   "batch": 3,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "95e5f8cc",
+   "release": "kos-qol-17",
+   "how": "N4b 473d14c8 merged in release/qol-17: Permissions select width; smoke212"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P3: `.k-asst-perm-ctl .k-select` (`css/views/assistant.css:503`) fixes `inline-size: var(--asst-perm-select)` (`190px`), clipping `'Default · runs, undoable'` to `'Default · runs, undoabl…'` under the select chevron across all 30 Write-tier rows on `#/assistant/permissions`.",
@@ -6590,6 +6704,12 @@
   "area": "assistant-archive",
   "batch": 3,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "95e5f8cc",
+   "release": "kos-qol-17",
+   "how": "N4b 473d14c8 merged in release/qol-17: user blurbs for every tool, all 156 (Carbon fix: 13 added; smoke212 F asserts no fallback); smoke212"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P3: `#/assistant/permissions` (`js/modules/assistantpage.js:800`) renders `t.desc` — the raw LLM tool-schema prompt from `js/core/aitools.js` (e.g. `'Call this BEFORE creating flashcards so you do not duplicate cards…'`, `'Pick id from studyTargets in context.'`) — directly as user-facing UI copy.",
@@ -6786,6 +6906,12 @@
   "area": "collection",
   "batch": 4,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "95e5f8cc",
+   "release": "kos-qol-17",
+   "how": "N4b 473d14c8 merged in release/qol-17: Spotlight hero min-inline-size; smoke212"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P3: at `<= 700 px` (`css/views/collection.css:1029-1030`), `.k-vhero-actions > .k-btn:not(.k-vhero-more)` uses `flex: 1 1 0` with no `min-inline-size: max-content`, so adding the 44 px `KOS.watchLink.link(e)` anchor (`js/modules/medview.js:1547`) compresses `+1` and `Open entry` to 68–86 px on `slide` (375 px) and `iphone` (402 px), overflowing `'Open entry'` into its pill borders without wrapping.",
@@ -6862,6 +6988,12 @@
   "area": "collection",
   "batch": 4,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "95e5f8cc",
+   "release": "kos-qol-17",
+   "how": "N4b 473d14c8 merged in release/qol-17: Mark purchased formatShown and Undo; smoke212"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P3 (Invariant 5a): `js/modules/wishlistpage.js:549` (`drawWill`) and `:583, 612-619` (`afterPurchase` toast + spoken live region) format the purchase price with `M.format(...)` instead of `M.formatShown(...)`, leaking the exact £ amount while `Hide amounts` is enabled, and `5ed02778` dropped any mention that a Money outgoing was created.",
@@ -6939,6 +7071,12 @@
   "area": "collection",
   "batch": 4,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "95e5f8cc",
+   "release": "kos-qol-17",
+   "how": "N4b 473d14c8 merged in release/qol-17: watch-link edit keeps the prior URL; smoke212"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P3: `KOS.watchLink.field` (`js/modules/watchlink.js:160-161`) mutates `e.watchUrl = url` on every `input` event where `url = raw ? clean(raw) : null`, turning `e.watchUrl` into `null` whenever a non-empty edit is syntactically invalid, and no vault `save()` blocks saving while `vault.watch-note` is in its `bad` state — silently deleting the prior saved link on Save.",
@@ -7176,6 +7314,12 @@
   "area": "creatives",
   "batch": 4,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "95e5f8cc",
+   "release": "kos-qol-17",
+   "how": "N4b 473d14c8 merged in release/qol-17: milestone rows wrap at 560px; smoke212"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P3: `.k-cr-milestones > li` (`css/views/creatives.css:165, 169`) is a single non-wrapping flex row holding `.k-cr-ms-t` plus `'Add your work'` and `'Mark done'` (`js/modules/creatives.js:731-743`), squeezing milestone text to 68–95 px wide at 375–402 px.",
@@ -7882,6 +8026,12 @@
   "area": "shop-cosmetics",
   "batch": 4,
   "areaStatus": "complete",
+  "fixed": {
+   "status": "fixed",
+   "on": "95e5f8cc",
+   "release": "kos-qol-17",
+   "how": "N4b 473d14c8 merged in release/qol-17: gov-gold item select; smoke212"
+  },
   "carbon": {
    "verdict": "CONFIRMED",
    "note": "Confirmed P3 (non-duplicate of `GO-35`): in `gov-gold` goals, `js/core/goals.js:981-982` ignores `g.target` whenever `params.item` is set even though `js/modules/goals.js:1003-1005` leaves the Target stepper editable; `:994` formats `<select>` options as `c.name + ' · ' + c.price + ' gold'` (ambiguous across duplicate names like `Sakura` / `First snow` / `Lantern` and ungrouped `10000 gold`); and `:224, 265` print ungrouped gold figures.",
