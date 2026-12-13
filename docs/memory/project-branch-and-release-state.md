@@ -193,3 +193,4 @@ Related: [[money-goals]], [[code-study-space]], [[japanese-study-space]], [[two-
 - audit/2026-12 closed at 246/246 fixed.
 - The user said "do the things I mention before deploying, no point deploying twice": fold late requests into the pending release rather than shipping twice.
 - Not done yet (offered as a follow-up): the same completion/feedback round trip for capstones, Rider projects and the Japanese/Mind/Creatives checkpoints.
+- 13 Dec: the user PARKED (roadmap 5.23): (a) more useful completion stats — total time, time per step, time stuck (needs per-step active-time recording first; no back-fill), "answers opened" demoted; (b) the completion page for capstones, Rider projects and the Japanese/Mind/Creatives checkpoints. Do not start unless asked.

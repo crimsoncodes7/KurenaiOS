@@ -1691,6 +1691,24 @@ content), covering the topic areas paper 1 touched least; each passes
 smoke181. Written to `js/data/exams/papers/ocr-f201-2.js` and `-3.js` in
 the exams-deep bundle; the real exam is in January 2027.
 
+### 5.23 Project completion, round two (asked for 13 December 2026) — BACKLOG
+
+The weekend project's completion page shipped in `kos-qol-17`
+(`js/modules/codedone.js`, smoke229). Parked for later, at your request:
+
+- **Figures that say more.** Total time on the project, time on each
+  step, and time stuck (the longest stretch of failing checks on a
+  step). None of this is recorded yet: a task keeps only tries, hints,
+  the answer opened and when it passed, so the task page must first
+  record active time per step (opened, first check, pass, with an idle
+  cut-off like Focus's) — figures start from then on, never back-filled.
+  "Answers opened" stops being a headline figure: at most a line under
+  the areas to improve, behind the figures and the feedback that matter.
+- **The same page elsewhere.** A completion with its figures, areas to
+  improve and the copy-and-paste feedback for Code's capstones and Rider
+  projects, and the checkpoints of Japanese, Mind and Creatives, reusing
+  `KOS.codeDone`'s pieces (and `KOS.reviewPack.readJSON`).
+
 ## Phase 6 — The iPad and the Pencil (asked for 22 October 2026)
 
 > **RELEASED 26 October 2026** (`feat/ipad-files`, sw `kos-pen-1`,
