@@ -20,11 +20,11 @@ chronological diary here.
   the December audit is on `origin/audit/2026-12`; the Exams & Papers rework
   is `docs/exams-rework-plan.md`.
 - Production: https://kurenai-os.pages.dev
-- Latest release: sw `kos-qol-16` (12 December 2026). Every release
+- Latest release: sw `kos-qol-17` (13 December 2026). Every release
   before it, with what it shipped, its immutable URL and its branch, is in
   [`docs/RELEASES.md`](docs/RELEASES.md), newest first; a new release adds
   its entry there and changes only this line and the next here.
-- Service-worker version: `kos-qol-16`
+- Service-worker version: `kos-qol-17`
 - Required smoke gate: 211 / 211 suites (`""`, 2–156, 160–164 and 180–229) — `npm test`;
   what each suite holds: [`docs/SMOKE.md`](docs/SMOKE.md). New suites on this
   account are numbered from 180 (see `docs/HANDOFF.md`).

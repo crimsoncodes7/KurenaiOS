@@ -15,7 +15,19 @@ the service-worker version). Git holds the rest.
   `5bece3e`). `ai-chat` is deployed as version 6 (images for Gemini, 26 October 2026); the
   `kos_reports` migration `20261012000001` is applied; so is `kos_money`
   (`20261019000001`, 19 October 2026), live since the Money and Goals release.
-- Latest release: sw `kos-qol-16` (12 December 2026, on main; immutable
+- Latest release: sw `kos-qol-17` (13 December 2026, on main; immutable
+  IMMUTABLE_URL). Branch `release/qol-17` (smoke212 and 229, gate 211):
+  N4b (`neon/phase3-wave4-n4b`, `473d14c8`) merged with Carbon's fixes —
+  its 25 P3s and MG-47, closing `audit/2026-12` at 246 / 246; SY-32's
+  Shift plan lets go of its `KOS.changes` listener on close
+  (`KOS.changes.on` returns an unsubscriber); AA-37 every Assistant tool
+  has its own blurb; a Reports tile's chip keeps wrapping inside it;
+  Global Search no longer lists Katas, Daily 20 or Weekend steps; the
+  Projects page shows the next four to open when none is ready; and a
+  FINISHED weekend project opens on its completion (a congratulation, four
+  figures, areas to improve, the code to download, feedback by copy and
+  paste with Claude or Gemini), its page's two columns lining up.
+- Previous release: sw `kos-qol-16` (12 December 2026; immutable
   https://19b475ac.kurenai-os.pages.dev). Branch `fix/code-step-help` (smoke228, gate 209): a
   weekend step passed after its answer was opened now counts (before, its
   pass recorded nothing and the project could never finish — the café
@@ -23,7 +35,7 @@ the service-worker version). Git holds the rest.
   takes any constant; and the editor's status bar says "Live help off"
   when the full runtime is not on the device, its button opening the
   runtime dialog in live help's own words (nothing downloads unasked).
-- Previous release: sw `kos-qol-15` (12 December 2026; immutable
+- Before that: sw `kos-qol-15` (12 December 2026; immutable
   https://0e18e4b1.kurenai-os.pages.dev). Branch `fix/code-desk-12`: the Code desk fixes (a
   finished lesson keeps its retrieval tick and a lost one is restored,
   early units' retrieval comes back sooner, Do another Daily 20, a
