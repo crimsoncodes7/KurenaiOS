@@ -25,7 +25,7 @@ chronological diary here.
   [`docs/RELEASES.md`](docs/RELEASES.md), newest first; a new release adds
   its entry there and changes only this line and the next here.
 - Service-worker version: `kos-qol-17`
-- Required smoke gate: 211 / 211 suites (`""`, 2–156, 160–164 and 180–229) — `npm test`;
+- Required smoke gate: 212 / 212 suites (`""`, 2–156, 160–164 and 180–230) — `npm test`;
   what each suite holds: [`docs/SMOKE.md`](docs/SMOKE.md). New suites on this
   account are numbered from 180 (see `docs/HANDOFF.md`).
 - Backend as deployed (20 November 2026, the server-function clean-ups
@@ -60,7 +60,7 @@ from `file://`. Use HTTP for PWA, cloud and browser-audit work.
 python3 tools/dev_server.py 8765       # http.server with no-store, so edits show on one reload
 npm install jsdom fake-indexeddb       # test-only dependencies, once
 npm test                               # the whole smoke gate in parallel (tools/run_smoke.mjs; --skip, --repeat)
-for i in "" {2..156} {160..164} {180..229}; do node "tools/smoke${i}.test.js"; done   # the same, one at a time
+for i in "" {2..156} {160..164} {180..230}; do node "tools/smoke${i}.test.js"; done   # the same, one at a time
 node tools/fill_check.mjs              # every figure and part to fill in (5.19): figures compile, SQL runs, predicts run
 node tools/fig_lint.mjs                # every question shows what it points at; drawings have a drawn scheme (89c; --suggest, --json)
 node tools/fig_shot.mjs OUT.png KEY…   # screenshot a topic's figures and scheme figures (--paper ID, --deep ID, --spec FILE)
@@ -382,7 +382,7 @@ domain file AND its line here, in the same commit.
 - **66** `KOS.a11y.announce()` is the sole live-region route; `#toast` is an `aria-hidden` queue of up to three rows, its Undo reached by ⌘Z, and assertive output is reserved for required action.
 - **67** A card with interactive descendants is not an ARIA button; use native buttons or `KOS.a11y.activate()`.
 - **68** Placeholder or state text is not an accessible name, and `el()` omits null or undefined attributes.
-- **69** Visual hit areas are at least 32px (44px on coarse pointers) without overlapping invisible targets; round controls stay circular.
+- **69** Visual hit areas are at least 32px (44px on coarse pointers) without overlapping invisible targets; round controls stay circular; smoke230 ratchets it on touch.
 - **70** Stacking uses the shared `--z-*` tokens, accounting for ancestor stacking contexts.
 - **71** `KOS.search.run()` is a pure read across user data and never searches credentials, provider logs, sessions or Assistant audits.
 - **71a** Assistant tools cover every domain but never read credentials or audit logs; topic-material edits wait for an approval card.

@@ -1,12 +1,6 @@
-/* Kurenai OS — modules/cloudui.js
-   The cloud-sync surface (Build 4a): the persistent topbar status chip and
-   the Account & Cloud Sync card on the Archive (Backup & Restore) view.
-
-   Authentication gates CLOUD SYNC ONLY; nothing here blocks the app. The
-   chip, once sync is configured, shows real sync state (dirty units, a
-   cycle in flight, errors with retry), never bare connectivity. Nothing
-   asks which copy to keep: edits merge (core/cloudmerge.js) and the card
-   reports. Unconfigured, the chip hides and the card explains the setup. */
+/* Kurenai OS — modules/cloudui.js: the topbar sync chip and the Account &
+   Cloud Sync card. Sign-in gates cloud sync only; edits merge (cloudmerge.js),
+   nothing asks which copy to keep; unconfigured, the chip hides. */
 (function () {
   "use strict";
   window.KOS = window.KOS || {};
@@ -32,9 +26,7 @@
         KOS.ui.toast("Cloud sync: " + (KOS.cloudsync.lastError() || "unknown error") + " — retrying…", true);
         KOS.cloudsync.retry();
       } else if (s.state === "signedOut") {
-        /* never synced: the welcome's sign-in, in place (design turn 41d) */
-        if (KOS.welcome && KOS.welcome.neverSynced()) KOS.welcome.open("signin");
-        else KOS.show("data");
+        openSignIn();
       } else {
         KOS.cloudsync.syncNow();
       }
@@ -71,8 +63,7 @@
       if (s.state === "signedOut" && KOS.store.state.ui.localOnly) { chip.hidden = true; return; }
       chip.hidden = false;
       announceState(s);
-      /* One persistence indicator at a time: once cloud status is meaningful,
-         it replaces the redundant local "saved" label beside it. */
+      /* one persistence indicator: it replaces the local "saved" label */
       if (localSave) localSave.hidden = true;
       /* the design draws the chip as a status dot: teal synced, amber
          in flight, red on error, muted when signed out or offline */
@@ -204,7 +195,7 @@
         setChip("Signed out", "muted");
         body.appendChild(el("p", { class: "k-cloud-p", text:
           "Sign in to sync your study state, media vault and attachment list across devices. Signed out or offline, nothing is blocked: sync is a replication layer, not a gate." }));
-        var email = el("input", { type: "email", class: "k-input", "aria-label": "Email address", placeholder: "email", autocomplete: "username" });
+        var email = el("input", { type: "email", class: "k-input", "data-ui": "cloud.email", "aria-label": "Email address", placeholder: "email", autocomplete: "username" });
         var pw = el("input", { type: "password", class: "k-input", "aria-label": "Password", placeholder: "password (8+ characters)", autocomplete: "current-password" });
         /* Phase F: one message line for progress and failures, a status
            region tied to both fields by aria-describedby */
@@ -344,5 +335,16 @@
     wireChip();
   }
 
-  KOS.cloudui = { panel: panel, linkNotice: linkNotice };
+  /* THE "sign in first" route (AA-05) */
+  function openSignIn() {
+    if (KOS.welcome && KOS.welcome.neverSynced && KOS.welcome.neverSynced()) { KOS.welcome.open("signin"); return; }
+    KOS.show("data");
+    var tries = 0;
+    (function focus() {
+      var f = document.querySelector('[data-ui="cloud.email"]');
+      if (f) f.focus(); else if (++tries < 20) setTimeout(focus, 50);
+    })();
+  }
+
+  KOS.cloudui = { panel: panel, linkNotice: linkNotice, openSignIn: openSignIn };
 })();

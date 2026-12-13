@@ -432,9 +432,15 @@
     if (n < 1073741824) return (Math.round(n / 104857.6) / 10) + " MB";
     return (n / 1073741824).toFixed(2) + " GB";
   }
+  /* shared primitives (Phase 3 foundation): one reduced-motion test for
+     scrolling (AX-14) and one gold glyph (SC-39) */
+  function reducedMotion() { return !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches); }
+  function scrollBehavior() { return reducedMotion() ? "auto" : "smooth"; }
+  function gold(n) { return "\u25C6 " + num(n); }
   KOS.ui = { el: el, toast: toast, flashSaved: flashSaved, esc: esc, debounce: debounce, bytes: bytes,
     confirm: confirmModal, openDialog: openDialog, topDialog: topDialog, closeDialogs: closeDialogs, num: num,
-    setClass: setClass, state: state, hasState: hasState, hookify: hookify, hook: hook, banner: banner };
+    setClass: setClass, state: state, hasState: hasState, hookify: hookify, hook: hook, banner: banner,
+    reducedMotion: reducedMotion, scrollBehavior: scrollBehavior, gold: gold };
   /* notices the store raised before this file loaded */
   if (KOS.store && KOS.store._showNotices) KOS.store._showNotices();
 
@@ -844,7 +850,7 @@
     if (opts.label) node.setAttribute("aria-label", opts.label);
     wrap.appendChild(prev); wrap.appendChild(node); wrap.appendChild(next);
 
-    function page(dir) { node.scrollBy({ left: dir * Math.max(160, node.clientWidth * 0.8), behavior: "smooth" }); }
+    function page(dir) { node.scrollBy({ left: dir * Math.max(160, node.clientWidth * 0.8), behavior: scrollBehavior() }); }
     prev.addEventListener("click", function () { page(-1); });
     next.addEventListener("click", function () { page(1); });
     if (!opts.keepRole) node.addEventListener("keydown", function (e) {

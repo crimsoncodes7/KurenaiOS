@@ -286,6 +286,10 @@ Read this file before editing or testing anything in its domain.
     button, so a round control must raise its width too (a circle, never a
     28×44 oval) and a `.k-btn` never narrows below 44px; a tiny inline mark
     (a chip's ✕, a tick) takes the dense size instead of stretching.
+    smoke230 measures every surface on a coarse pointer (iPad and iPhone)
+    against `tools/baselines/smoke230-touch.json`, which only goes down;
+    the dense exception is marked `data-hit="dense"` on the control or a
+    container, never silenced in the baseline.
 70. Use shared `--z-*` tokens and account for ancestor stacking contexts.
 71. `KOS.search.run()` is a pure cross-domain disclosure layer. It searches user
     study/organisation/Collection data but never credentials, provider kv/logs,
