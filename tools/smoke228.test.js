@@ -16,6 +16,9 @@
                     status bar says "Live help off", and the button
                     opens the runtime dialog (nothing downloads unasked);
                     with the runtime ready it is hidden
+     E · search     Global Search (/) finds no Kata, Daily 20 or Weekend
+                    step (a locked unit's bank stays out of sight), while a
+                    lesson task is still found (kos-qol-17, Carbon)
      Z · budget     boot JS ≤ 5,370,002 B; run_smoke finds smoke228
 
    Run: node tools/smoke228.test.js */
@@ -112,6 +115,22 @@ step("D · the editor says when live help is off and offers the download", async
   assert(live2 && live2.hidden, "with the runtime ready it is hidden");
   R.runtime = real;
   eq(app.errors, [], "errors");
+});
+
+step("E · Global Search finds no Kata, Daily 20 or Weekend step, while a lesson task stays found", async () => {
+  const run = (qs) => new Promise((res) => { K.search.run(qs, (g, done) => { if (done) res(g); }); });
+  const codeGroup = (g) => g.find((x) => x.id === "code");
+  const T = app.window.KOS_CODE.TASKS;
+  const all = Object.keys(T).map((id) => T[id]);
+  const plain = new Set(all.filter((t) => !t.bank).map((t) => t.title));
+  for (const bank of ["kata", "daily", "weekend"]) {
+    const t = all.find((x) => x.bank === bank && x.title && !plain.has(x.title));
+    assert(t, "a " + bank + " task with its own title");
+    const g = codeGroup(await run(t.title));
+    assert(!g || !g.items.some((i) => i.title === t.title), bank + " task '" + t.title + "' must not be in search");
+  }
+  const lesson = codeGroup(await run("Hello, Kurenai"));
+  assert(lesson && lesson.items.some((i) => /Task/.test(i.sub)), "a lesson task is still found");
 });
 
 step("Z · boot JS <= 5,370,002 B; run_smoke finds smoke228", () => {

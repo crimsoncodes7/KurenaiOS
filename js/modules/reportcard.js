@@ -27,21 +27,13 @@
   function weekOf(rep) {
     if (rep.period === "month") { var d = parse(rep.start); return MONTH_LONG[d.getMonth()] + " " + d.getFullYear(); }
     if (rep.period === "term") return (rep.facts && rep.facts.label) || "Term from " + dm(rep.start);
-    if (rep.period === "year") return (rep.facts && rep.facts.label) || parse(rep.start).getFullYear() + "–" + String(parse(rep.start).getFullYear() + 1).slice(2);
+    if (rep.period === "year") { var y = parse(rep.start).getFullYear(); return (rep.facts && rep.facts.label) || y + "–" + String(y + 1).slice(2); }
     return "Week of " + dm(rep.start);
   }
   function mono(text, cls) { return el("span", { class: "k-mono" + (cls ? " " + cls : ""), text: text }); }
   function open(rep) { KOS.show("reports", { period: rep.period, start: rep.start, section: null }); }
 
-  /* ================= the Home card (24h) =================
-     The newest report, in Home's middle column between Study hours and the
-     week's plan: its headline, three facts and the week's chart, and
-     "Read the report". "New" until it has been read — and it stays the
-     full card after reading (review: a one-line row left the column
-     empty). Two or more unread from one morning list the others under it.
-     Filled after the store answers; with no report at all the slot stays
-     hidden and the plan takes the column. Reading is a click, never a
-     render: "Read the report" (and the bell) mark the notification read. */
+  /* Home card: newest report, unread badge until clicked; reading never writes on render. */
   function homeCard() {
     var slot = el("section", { class: "k-card k-rp-home", "data-ui": "reports.home-card", "aria-label": "Your latest report", hidden: "" });
     if (!KOS.reportStore || !KOS.reportStore.available()) return slot;
@@ -113,5 +105,6 @@
         ].filter(Boolean));
       }));
   }
+  homeCard._k = { parse: parse, dm: dm, range: range, weekOf: weekOf, mono: mono };
   KOS.reportsHomeCard = homeCard;
 })();

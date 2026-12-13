@@ -132,6 +132,9 @@
       Object.keys(map || {}).forEach(function (id) {
         var o = map[id];
         if (!o || !o.title || !hits(o.title, ts)) return;
+        /* a Kata, Daily 20 or Weekend step is reached through its own page,
+           never search, so a locked unit's bank stays out of sight */
+        if (o.bank) return;
         items.push({ t: o.title, kind: label, id: id, page: page, extra: o.summary || o.statement });
       });
     }

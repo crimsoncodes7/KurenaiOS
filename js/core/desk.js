@@ -1,15 +1,4 @@
-/* Kurenai OS — core/desk.js · KOS.desk
-   The iPad as a study desk (roadmap 6.9):
-
-   - KEEP THE SCREEN ON while a Focus session runs (the Screen Wake Lock
-     API, which Safari has): per device, state.ui.focusWake, on by default.
-     The lock is asked for only while the clock is RUNNING and the page is
-     in front, and let go on a pause, the end or the page going away;
-     browsers drop it on hide, so it is asked for again on return.
-   - HOLD ⌘ (a Magic Keyboard) and the shortcuts are listed over the page,
-     as iPad apps do; letting go hides them.
-
-   Neither writes anything to the synced state.                           */
+/* Kurenai OS — core/desk.js · KOS.desk (wake lock during Focus + hold-⌘ shortcuts; never writes synced state) */
 (function () {
   "use strict";
   window.KOS = window.KOS || {};
@@ -37,11 +26,17 @@
 
   /* ---------- hold ⌘ for the shortcuts ---------- */
   var SHORTCUTS = [
-    ["Anywhere", [["/", "Search"], ["⌥←  ⌥→", "Back and forward"]]],
+    ["Anywhere", [["/", "Search"], ["⌘Z", "Undo the last change"], ["⌘[  ⌘]", "Back and forward"], ["⌥←  ⌥→", "Back and forward"]]],
     ["Ink", [["P · H · E", "Pen, highlighter, eraser"], ["L · S · R · T", "Lasso, shape, ruler, text"], ["⌘Z  ⇧⌘Z", "Undo, redo"], ["⌘V", "Paste a picture"]]],
     ["A PDF", [["Page Up / Down", "Turn the page"], ["Esc", "Close the viewer"]]],
     ["Flashcards", [["Space", "Flip"], ["1 – 4", "Again → Easy"]]]
   ];
+  var PAGE_KEYS = {
+    ref: [["[  ]", "Previous / next page"], ["←  →", "Switch tabs"]],
+    money: [["←  →", "Move days"], ["↑  ↓", "Move rows"], ["Enter", "Open selected"]],
+    focus: [["↑  ↓", "Adjust length"]],
+    exams: [["Esc", "Pause / close"]]
+  };
   var keysEl = null, holdT = null;
   function activeGroups() {
     var out = [SHORTCUTS[0]];
@@ -51,13 +46,15 @@
     }
     var r = KOS.router && KOS.router.parse ? KOS.router.parse(location.hash) : null;
     var v = r && r.viewId;
+    var pg = (v && (PAGE_KEYS[v] || (KOS.views && KOS.views[v] && KOS.views[v].keys))) || null;
+    if (pg && pg.length) out.push(["This page", pg]);
+    if (document.querySelector("[data-ui~='quiz.next']")) out.push(["Quiz", [["Enter  →", "Next question"]]]);
     if (v === "ink" || (v === "creatives" && r.arg && r.arg.page === "sketch") || document.querySelector("[data-ui~='ink.toolbar']")) out.push(SHORTCUTS[1]);
     if (v === "review" || document.querySelector("[data-ui~='fc.card']")) out.push(SHORTCUTS[3]);
     return out;
   }
   function show() {
     if (keysEl) return;
-    /* a passive list while ⌘ is held, not a dialog: it takes no focus */
     keysEl = el("aside", { class: "k-desk-keys", "data-ui": "desk.shortcuts", role: "note", "aria-label": "Keyboard shortcuts" },
       activeGroups().map(function (g) {
         return el("section", { class: "k-desk-keys-g" }, [el("h3", { class: "k-kicker", text: g[0] })].concat(g[1].map(function (k) {
@@ -74,5 +71,5 @@
   document.addEventListener("keyup", function (e) { if (e.key === "Meta") hide(); }, true);
   window.addEventListener("blur", hide);
 
-  KOS.desk = { syncWake: sync, wakeHeld: function () { return !!lock; } };
+  KOS.desk = { syncWake: sync, wakeHeld: function () { return !!lock; }, keys: function (v, k) { PAGE_KEYS[v] = k; }, shortcuts: activeGroups };
 })();
