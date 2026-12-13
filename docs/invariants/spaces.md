@@ -103,7 +103,9 @@ Read this file before editing or testing anything in its domain.
     alone (`KOS.codeRun.runtimeHere`, CO-40; typing never starts a download), and a slow answer is dropped
     without stopping the runtime; the bug hunt and retrieval switch it off,
     and without the runtime completion offers only keywords and the file's
-    own words. A
+    own words — the status bar then SAYS so ("Live help off",
+    `code.editor-live-off`, 12 December 2026, smoke228) and its button
+    opens the runtime dialog; the download starts only from there. A
     capstone's Kurenai review sends only what is ticked in its "What is
     sent" dialog (Cancel first), once per press, and is skippable.
 106. PAY ONCE. `KOS.code.award()` is the one definition the Governor pays
@@ -139,6 +141,30 @@ Read this file before editing or testing anything in its domain.
     weekend project pays its `reward` once, when its last step passes
     (`award` kind "weekend", `first: true`). Bank tasks are not a lesson's
     tasks: `tasksOf`/`allTasks` and the four checks never count them.
+    WEEKEND PROJECTS ARE SKILL-GATED (12 December 2026, smoke224–225):
+    three a unit for units 1–6 and Bridge B — two mid-unit
+    (code-weekend-a.js, code-weekend-b.js) and the unit's end
+    (code-weekend.js, its seven ids unchanged) — each opening once its own
+    `lesson` and the lesson of every skill its steps use or require are
+    covered (`weekendView().open`, `opensAfter` the furthest lesson still to
+    cover). The weekend's pick (`weekendNext`) is computed, never stored:
+    one under way first, then the ready one using the newest skills.
+    A weekend step passed AFTER ITS ANSWER WAS OPENED still counts as passed
+    (`passAt`, `seenPass`) so its project can finish and pay once, but
+    proves none of its skills (12 December 2026, smoke228); before, its
+    pass recorded nothing and the project could never finish.
+    A FINISHED weekend project opens on its completion (`KOS.codeDone`,
+    `js/modules/codedone.js`, page-code bundle, 13 December 2026,
+    smoke229): a congratulation, four figures read from the steps' own
+    records (first time, checks run, hints, answers opened), the areas to
+    improve read from that evidence, the learner's code to download, and
+    feedback by hand like an exam attempt (130a): the app asks no model —
+    Copy is one XML-tagged text (the brief, each step's task, rules,
+    examples, the learner's figures and code; never a hidden case; the
+    private reflection only when ticked) and a pasted reply is validated
+    against the project (another project's or an unknown step is refused
+    and nothing stored) before it lands in `state.code.weekend[id].feedback`.
+    Drawing writes nothing; the feedback pays, proves and rates nothing.
 107. STATUS FROM EVIDENCE. A Code lesson's four checks (notes read, listings
     run, a task passed, a retrieval passed) are derived from evidence in
     `state.code` and written to the shared progress record only by
@@ -154,7 +180,28 @@ Read this file before editing or testing anything in its domain.
     for the dwell) — never by a render. The inspector also lists every
     material (pages, listings, practice, flashcards, quiz, tasks). Retrieval grades
     are derived from tries, hints and time — never self-reported — and each
-    review asks the next seeded variation.
+    review asks the next seeded variation. The fourth check reads
+    `proven[c].ret`, the first proof IN RETRIEVAL, which a later proof by a
+    task, kata or practice never clears (12 December 2026, smoke225: it
+    did, and a finished lesson went back to Started);
+    `KOS.code.restoreRetrieval` gives `ret` back, idempotently, from a card
+    whose last answer passed or a ledger retrieval entry. A card's first
+    review is the next day in stage 1 (two days on elsewhere), and stage 1's
+    and 2's intervals are capped by passes in a row (2, 4, 7, 14, 21 days;
+    3, 6, 12, 21, 30) — the cap only ever shortens FSRS's interval, as the
+    exam cap does (invariant 111a). A capstone's diamond lights ("next")
+    only once every lesson of its stage is read, run and has a task passed;
+    it is still never locked. PREREQUISITE LOCKS (invariant 2, 12 December
+    2026, smoke226): the core path opens unit by unit (U1 … U6, Bridge B,
+    U7 … U12), each once every lesson of the unit before it is FINISHED —
+    the first three checks; the retrieval never holds a unit back — and a
+    track or deepening module once every unit in its `needs` is finished.
+    A unit or track already begun, and every core unit before the furthest
+    one begun, stays open. `KOS.code.lock(ref)` (a unit, track, module or
+    lesson) is the one pure read; the desk's units, the stage path, the
+    curriculum map, the track cards, the shared lesson page and a lesson
+    task's page draw it through `KOS.studyLock`. Bank tasks never lock:
+    they are drawn only from covered lessons.
 108. THE COMPUTED PLAN. A lesson is COVERED (`KOS.code.studied`) once its
     first two checks are earned — every page read, every listing run — or
     its work has passed; a page glanced at is not study. Only covered
@@ -170,7 +217,10 @@ Read this file before editing or testing anything in its domain.
     a unit with anything covered opens by default), every status pill one
     size. The Daily 20 (`KOS.code.planDay`) is computed from
     the date and the evidence, never stored: the pick holds all day and
-    reads Done once passed. `state.code` is keyed maps throughout (the
+    reads Done once passed (the first bank task passed that day). Once it
+    is, "Do another Daily 20" asks `planDay(day, {another: true})` for the
+    next best task with every passed one out — computed the same way,
+    never stored, paying as any bank task does. `state.code` is keyed maps throughout (the
     cloud merge folds two devices per key); drafts, the task panel's
     collapse, the reading mode and phone choices are per device in
     `state.ui.code`. Code pages write nothing when drawn (smoke74 E).
@@ -295,6 +345,19 @@ Read this file before editing or testing anything in its domain.
     (80% in every skill it tests) 60/15/+5; a stage gate 150/40/+10. Self-marked work, input
     tallies and mining pay nothing; immersion pays only through Focus. Reads (`due`, `planDay`,
     `skills`, `timeline`, `peek`) write nothing.
+    PREREQUISITE LOCKS (invariant 2, 12 December 2026, smoke227): the path
+    is one line (H, K, F1, F2 …) and a unit opens once every lesson of the
+    unit before it is FINISHED — notes read, every example heard, the
+    practice passed (the first three checks; "Held in reviews" never gates)
+    — and that unit's checkpoint is passed; a checkpoint opens once its
+    unit's lessons are finished, or once tried. A unit BEGUN (a check
+    earned, the practice tried, a status set or its checkpoint tried —
+    never a page glanced at), and every unit before the furthest one
+    begun, stays open. `KOS.ja.lock(unit | checkpoint)` is the one pure
+    read; the desk's units, the stage path, the skill map, Checkpoints,
+    the shared lesson page, a learn or practice session and a checkpoint's
+    run draw it through `KOS.studyLock`. `nextLesson` (Today's New, the
+    Assistant) never serves a lesson in a locked unit.
 117. The timeline is a derived projection: "calibrating" under two weeks of history — or
     with fewer than 20 words met, or words met in fewer than two of the weeks sampled (JM-19)
     — then a RANGE (rate ± one standard deviation, at least ±15%), never one date, never
@@ -328,12 +391,26 @@ Read this file before editing or testing anything in its domain.
     nothing; Creatives Focus time pays by the Focus rules (it is study,
     never leisure); theory cards are ordinary flashcards keyed
     `creatives:<lesson>:<i>` (invariant 111). There is no Creatives
-    streak, and nothing is locked: a project is OFFERED after its
-    studies, with "Try it anyway". The Daily Creative (`planDay`) is
+    streak. Inside an open unit a project is OFFERED after its studies,
+    with "Try it anyway". The Daily Creative (`planDay`) is
     computed from the date and the evidence, never stored: one study (or
     a project milestone) and the due cards, only on the chosen days
     (per device, `state.ui.creatives.settings`), paused in Exam Season
     (on by default). Pages write nothing when drawn (smoke108 C).
+    PREREQUISITE LOCKS (invariant 2, 12 December 2026, smoke227): the four
+    tracks are independent and each one's first unit is open; inside a
+    track a unit opens once the unit before it is FINISHED — every
+    lesson's notes read, every micro-study saved and its check passed (the
+    first three checks; "one theory card held" never gates) — and that
+    unit's project MADE (every milestone reached with a saved work
+    attached, `ready`; a hand tick is not enough). A unit BEGUN (a check
+    earned, a work saved, a status set or its project begun — never a page
+    glanced at), and every unit before the furthest one begun in its
+    track, stays open. `KOS.creatives.lock(unit)` is the one pure read;
+    the desk's units and hero path, the Tracks page, the shared lesson
+    page and a deep link to a study's sketchbook, drill or Add, or to a
+    project, draw it through `KOS.studyLock`; `nextStudy` (the Daily
+    Creative) never serves a study in a locked unit.
 155. KURENAI CRITIQUES, NEVER CREATES. No tool generates, rewrites or
     finishes a piece. A critique (31r, `KOS.crCritique`) sends only what
     its "What is sent" dialog shows (`KOS.creatives.critiqueRequest`,
@@ -422,6 +499,21 @@ Read this file before editing or testing anything in its domain.
     (`planDay`: reviews · one sitting · one question; 5 minutes of reviews
     in Exam Season), run as a Focus stopwatch and paid by the Focus rule.
     Reads write nothing (smoke109 A, smoke110 D).
+    PREREQUISITE LOCKS (invariant 2, 12 December 2026, smoke227): a unit is
+    FINISHED when every planned lesson is released and finished (every
+    page read and the check passed; the checkpoint lesson on a PASS) — the
+    written prompt ("Later" never blocks) and the first retrieval (cards
+    come the next day) never gate. Inside a path the units open in order;
+    a Psychology or Philosophy path's first unit opens once the Foundation
+    path is finished; a Crossing once a unit on each of its Mind sides is
+    (a side outside Mind, such as CS, never gates); P3.U2 after Y3.U3
+    (plan §2.1). A unit BEGUN (a check earned or answered, a prompt written
+    or parked, a status set or its checkpoint tried — never a page glanced
+    at), and every unit before the furthest one begun in its path, stays
+    open. `KOS.mind.lock(unit)` is the one pure read; the core path's
+    cards, the path page's rows and Crossings and the shared lesson page
+    draw it through `KOS.studyLock`; `nextLesson` (the Daily 15's sitting)
+    never serves a lesson in a locked unit.
 138. POSITIONS ARE VERSIONED, NEVER OVERWRITTEN. A revision appends a
     dated version under its own random key (`positions[lesson].versions`,
     so two devices' revisions both survive the merge) with its reason and,

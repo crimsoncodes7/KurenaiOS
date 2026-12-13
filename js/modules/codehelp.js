@@ -82,6 +82,28 @@
     [" · ", el("kbd", { text: "Ctrl" }), "+", el("kbd", { text: "Space" }), " suggests"].forEach(function (n) { c.hint.appendChild(typeof n === "string" ? document.createTextNode(n) : n); });
     ta.setAttribute("aria-autocomplete", "list");
     ta.setAttribute("aria-controls", popEl.id);
+    /* LIVE HELP OFF (12 December 2026): without the full runtime on this
+       device the editor has no squiggles and suggests only keywords and the
+       file's own names. Say so in the status bar, and offer the download —
+       it starts only when asked (invariant 105, CO-40) */
+    var live = el("button", { type: "button", class: "k-ced-probs k-ced-live", "data-ui": "code.editor-live-off", hidden: "",
+      text: "Live help off", title: "Member suggestions and live errors come from the full .NET runtime, which is not on this device",
+      onclick: function () { if (KOS.codeUI && KOS.codeUI.runtimeOffer) KOS.codeUI.runtimeOffer({ title: "Live help needs the full .NET runtime",
+        why: "Member suggestions after a dot and errors as you type come from the real C# compiler in the full runtime. Download it once and it stays on this device, working offline afterwards.",
+        onReady: function () { checkLive(); askProblems(true); } }); } });
+    c.bar.insertBefore(live, c.hint);
+    function checkLive() {
+      var R = KOS.codeRun;
+      if (!R || !R.runtime) return;
+      var rt = R.runtime();
+      if (rt.state === "file") { live.hidden = true; return; }
+      (rt.state === "ready" || rt.state === "downloading" ? Promise.resolve(true)
+        : rt.wanted && R.runtimeHere ? R.runtimeHere() : Promise.resolve(false)).then(function (here) { live.hidden = !!here; });
+    }
+    var offRt = KOS.codeRun && KOS.codeRun.onRuntime ? KOS.codeRun.onRuntime(checkLive) : null;
+    /* the page's end lets an editor that left go (CARBON-SWEEP2-3) */
+    if (offRt && KOS.view) KOS.view.onDispose(function () { setTimeout(function () { if (offRt && !ta.isConnected) { offRt(); offRt = null; } }, 0); });
+    checkLive();
 
     function assist(req) { return KOS.codeRun && KOS.codeRun.assist ? KOS.codeRun.assist(req) : Promise.resolve(null); }
     function allFiles() { return opts.files ? opts.files(ta.value) : [{ name: file, src: ta.value }]; }

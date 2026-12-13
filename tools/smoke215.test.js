@@ -86,6 +86,24 @@ async function fresh(opts) {
   eq(app.errors, [], "boot errors");
 }
 
+/* smoke227: a checkpoint opens once its unit's lessons are finished — notes read, every example
+   heard, the practice passed */
+function finishJaUnit(K, W, uid) {
+  const u = [].concat(...W.KOS_JA.STAGES.map((s) => s.units)).find((x) => x.id === uid);
+  u.lessons.forEach((id) => {
+    const pages = (K.ja.content(id) || {}).pages || [];
+    pages.forEach((pg, i) => {
+      K.ja.markPage(id, i);
+      (pg.blocks || []).forEach((b) => {
+        if (b.line) K.ja.markHeard(id, b.line.ja);
+        if (b.pattern) K.ja.markHeard(id, b.pattern.eg);
+        if (b.shadow) b.shadow.forEach((ln) => K.ja.markHeard(id, ln.ja));
+      });
+    });
+    K.store.state.japanese.lessons[id].doneAt = K.store.state.japanese.lessons[id].doneAt || Date.now();
+  });
+  K.store.save();
+}
 step("boot", async () => { await fresh(); });
 
 /* ---------------- A · JM-42 ---------------- */
@@ -104,6 +122,7 @@ async function answerOne(run) {
 }
 step("A · JM-42: a checkpoint in progress asks before a rail tap, Back and the ✕", async () => {
   const cps = W.KOS_JA.CHECKPOINTS, id = cps["cp-H"] ? "cp-H" : Object.keys(cps)[0];
+  finishJaUnit(K, W, cps[id].unit);
   /* untouched: leaves without asking */
   K.show("japanese", { page: "checkpoints", id: id }); await app.settle();
   assert(q("[data-ui~='ja.checkpoint-run']"), "the checkpoint runs");

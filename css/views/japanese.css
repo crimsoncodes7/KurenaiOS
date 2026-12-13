@@ -78,6 +78,10 @@
 .k-ja-sq[data-state="done"], .k-ja-cp[data-state="passed"] { background: var(--ja); border-color: var(--ja); color: var(--ja-ink); }
 .k-ja-sq[data-state="current"], .k-ja-cp[data-state="next"] { border-color: var(--ja); color: var(--ja); box-shadow: 0 0 0 var(--hairline) var(--ja); }
 .k-ja-sq[data-state="future"] { cursor: default; border-style: dashed; background: none; }
+/* a locked unit or checkpoint (KOS.ja.lock, 12 December 2026): dashed, the lock dialog on press */
+.k-ja-sq[data-state="locked"], .k-ja-cp[data-state="locked"] { border-style: dashed; background: none; }
+.k-ja-unit[data-state="locked"] .k-unit-title { color: var(--text-2); }
+.k-ja-unit[data-state="locked"] .k-unit-segs span { background: none; box-shadow: inset 0 0 0 var(--hairline) var(--line); }
 .k-ja-pathcard { padding: var(--sp-14) var(--sp-18); }
 .k-ja-hero-path { grid-column: 1 / -1; align-self: end; min-inline-size: 0; padding-block-start: var(--sp-16); border-block-start: var(--hairline) solid var(--line); }
 

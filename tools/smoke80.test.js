@@ -49,6 +49,8 @@ step("A · the --ja hue is a token in Graphite and every theme", () => {
 });
 step("B · routes: the desk, a lesson and every Japanese page", async (app) => {
   const K = app.KOS;
+  /* smoke227: Katakana and F1 open after the unit before them, unless begun — this learner began them */
+  K.store.setStatus("ja", "1.1", "started"); K.store.setStatus("ja", "K2", "started");
   for (const [v, a, id] of [["subject", "ja", "ja.hero"], ["ref", { subject: "ja", ref: "H1" }, "ja.checks"], ["ref", { subject: "ja", ref: "1.1" }, "ja.media-moment"],
     ["japanese", { page: "session", id: "learn-1.2" }, "ja.meet"],
     ["japanese", { page: "path" }, "ja.media-path"], ["japanese", { page: "skills" }, "ja.skill-units"],

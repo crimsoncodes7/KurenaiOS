@@ -20,12 +20,12 @@ chronological diary here.
   the December audit is on `origin/audit/2026-12`; the Exams & Papers rework
   is `docs/exams-rework-plan.md`.
 - Production: https://kurenai-os.pages.dev
-- Latest release: sw `kos-qol-14` (11 December 2026). Every release
+- Latest release: sw `kos-qol-17` (13 December 2026). Every release
   before it, with what it shipped, its immutable URL and its branch, is in
   [`docs/RELEASES.md`](docs/RELEASES.md), newest first; a new release adds
   its entry there and changes only this line and the next here.
-- Service-worker version: `kos-qol-14`
-- Required smoke gate: 205 / 205 suites (`""`, 2–156, 160–164, 180–211 and 213–224) — `npm test`;
+- Service-worker version: `kos-qol-17`
+- Required smoke gate: 211 / 211 suites (`""`, 2–156, 160–164 and 180–229) — `npm test`;
   what each suite holds: [`docs/SMOKE.md`](docs/SMOKE.md). New suites on this
   account are numbered from 180 (see `docs/HANDOFF.md`).
 - Backend as deployed (20 November 2026, the server-function clean-ups
@@ -60,7 +60,7 @@ from `file://`. Use HTTP for PWA, cloud and browser-audit work.
 python3 tools/dev_server.py 8765       # http.server with no-store, so edits show on one reload
 npm install jsdom fake-indexeddb       # test-only dependencies, once
 npm test                               # the whole smoke gate in parallel (tools/run_smoke.mjs; --skip, --repeat)
-for i in "" {2..156} {160..164} {180..211} {213..224}; do node "tools/smoke${i}.test.js"; done   # the same, one at a time
+for i in "" {2..156} {160..164} {180..229}; do node "tools/smoke${i}.test.js"; done   # the same, one at a time
 node tools/fill_check.mjs              # every figure and part to fill in (5.19): figures compile, SQL runs, predicts run
 node tools/fig_lint.mjs                # every question shows what it points at; drawings have a drawn scheme (89c; --suggest, --json)
 node tools/fig_shot.mjs OUT.png KEY…   # screenshot a topic's figures and scheme figures (--paper ID, --deep ID, --spec FILE)
@@ -261,7 +261,7 @@ domain file AND its line here, in the same commit.
 *Governor, Focus and rewards*
 - **1** Streaks, XP, HP and gold change only through `KOS.sessions.log()`; errors are reversed by one `correction` entry, never a direct write.
 - **1a** One-off repairs run through `KOS.repairs`: dry-run plan, hash-approved consent, and a verified checkpoint around the change.
-- **2** Gold gates only labs, simulations and uploading your own picture; HP gates nothing, and study material never locks.
+- **2** Gold gates only labs, simulations and uploading your own picture; HP gates nothing; A-level material never locks, and the self-study spaces lock a unit only behind finished prerequisites (never a review).
 - **3** Media and leisure never change HP and feed only the separate rest streak; reading sessions take no distraction penalties.
 - **4** Study streak, rest streak and the HP day-activity test are separate derivations of the session ledger; a `todo` tick is activity, never study.
 - **4a** `KOS.governor.focusAward` is the one pure definition of Focus pay; history is never re-priced and switching a subject keeps one entry.

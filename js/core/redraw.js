@@ -689,7 +689,12 @@
     },
     /* fn(changedKeys | null, source) for every background change, whether
        or not the page on screen reads it — for what lives outside #main */
-    on: function (fn) { if (typeof fn === "function") listeners.push(fn); },
+    /* returns an unsubscriber, safe to call more than once (SY-32) */
+    on: function (fn) {
+      if (typeof fn !== "function") return function () {};
+      listeners.push(fn);
+      return function () { var i = listeners.indexOf(fn); if (i !== -1) listeners.splice(i, 1); };
+    },
     pending: function () { return pending ? { source: pending.source, why: pending.why } : null; },
     retry: retry,
     /* a page's safe moment (a run that ended, a page turned): apply what

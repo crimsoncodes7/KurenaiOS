@@ -20,10 +20,10 @@
   "use strict";
 
   var HEADERS = [
-    { id: "foundation", name: "Foundation", purpose: "tools every other path uses · suggested first" },
+    { id: "foundation", name: "Foundation", purpose: "tools every other path uses · first: it opens Psychology and Philosophy" },
     { id: "psychology", name: "Psychology", purpose: "how minds work, tested where it can be · every finding carries its evidence tag" },
     { id: "philosophy", name: "Philosophy", purpose: "arguments about how to live and what is real · contested lessons end in your position" },
-    { id: "crossings", name: "Crossings", purpose: "one question from both sides · suggested after a unit on each" }
+    { id: "crossings", name: "Crossings", purpose: "one question from both sides · opens after a unit on each" }
   ];
   function u(id, title, n) { return { id: id, title: title, n: n }; }
   var PATHS = [

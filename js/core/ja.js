@@ -176,6 +176,41 @@
     if (rec && rec.passAt) return "passed";
     return cp && unitState(cp.unit).state === "done" ? "next" : "later";
   }
+  /* lock(unit or checkpoint) → null | { after, need }: prerequisite locks, a pure read (invariant 116, smoke227) */
+  var LOCKMISS = ["Read the notes", "Hear every example", "Pass the practice"];
+  function unitsInOrder() { var us = []; (J().STAGES || []).forEach(function (st) { st.units.forEach(function (u) { us.push(u); }); }); return us; }
+  function lessonsLeft(u) {
+    return u.lessons.map(function (id) {
+      var c = evidence(id).checks, miss = LOCKMISS.filter(function (_, i) { return !c[i]; }), l = lesson(id);
+      return miss.length ? { label: id + " " + (l ? l.title : ""), sub: miss.join(" · "), go: function () { KOS.show("ref", { subject: SID, ref: id }); } } : null;
+    }).filter(Boolean);
+  }
+  function begun(u, j) {
+    return !!(u.checkpoint && j.checkpoints[u.checkpoint]) || u.lessons.some(function (x) {
+      var r = j.lessons[x], p = store.peekProgress(SID, x);
+      return !!(r && (r.startAt || r.doneAt || r.miss)) || !!(p && p.status && p.status !== "none") || evidence(x).checks.some(Boolean);
+    });
+  }
+  function lock(id) {
+    var j = peek(), us = unitsInOrder(), cp = (J().CHECKPOINTS || {})[id];
+    if (cp) {
+      var cu = us.filter(function (u) { return u.id === cp.unit; })[0];
+      if (!cu || j.checkpoints[id]) return null;
+      var pre = lock(cu.id), left = lessonsLeft(cu);
+      return pre || left.length ? { after: cu.name + "'s lessons", need: (pre ? pre.need : []).concat(left) } : null;
+    }
+    var i = us.map(function (u) { return u.id; }).indexOf(id), far = -1;
+    if (i <= 0) return null;
+    us.forEach(function (u, k) { if (begun(u, j)) far = k; });
+    if (i <= far) return null;
+    var prev = us[i - 1], need = lessonsLeft(prev), pc = prev.checkpoint && (J().CHECKPOINTS || {})[prev.checkpoint];
+    if (pc && !(j.checkpoints[pc.id] && j.checkpoints[pc.id].passAt)) need.push({ label: pc.title, sub: "80% in every skill it tests", go: function () { KOS.show("japanese", { page: "checkpoints" }); } });
+    if (!need.length) return null;
+    var up = lock(prev.id);
+    return { after: prev.id.length > 1 ? prev.id + " " + prev.name : prev.name, need: (up ? up.need : []).concat(need) };
+  }
+  if (KOS.studyLock) KOS.studyLock.register(SID, function (ref) { var l = lesson(ref); return l ? lock(l.unit) : null; });
+
   /* stats() → the desk's figures, derived once (invariant 26d) */
   function stats() {
     var j = peek(), ls = lessons(), done = ls.filter(function (l) { return j.lessons[l.id] && j.lessons[l.id].doneAt; }).length;
@@ -396,10 +431,10 @@
   function started() { var j = peek(); return Object.keys(j.facets).length > 0 || Object.keys(j.lessons).length > 0; }
   function due(t) { var j = peek(); return T().queue(j.facets, t || today(), KOS.srs.weights()); }
 
-  /* nextLesson() → the first lesson not yet finished, in path order */
+  /* nextLesson() → the first lesson not yet finished, in path order, in an open unit */
   function nextLesson() {
     var j = peek();
-    return lessons().filter(function (l) { return !(j.lessons[l.id] && j.lessons[l.id].doneAt); })[0] || null;
+    return lessons().filter(function (l) { return !(j.lessons[l.id] && j.lessons[l.id].doneAt) && !lock(l.unit); })[0] || null;
   }
 
   /* input(from, to) → immersion minutes by kind (JM-48): the old tally and Focus's immersion sessions */
@@ -519,7 +554,7 @@
   KOS.ja = {
     SID: SID, knows: knows, normalise: normalise, item: item, lesson: lesson, lessons: lessons, produces: produces, syncAll: syncAll,
     startLesson: startLesson, markPage: markPage, markHeard: markHeard, evidence: evidence, syncChecks: syncChecks,
-    unitState: unitState, checkpointState: checkpointState, stats: stats, content: content, CHECKS: CHECKS, record: record, finishSession: finishSession, syncSession: syncSession, finishLesson: finishLesson, lessonPass: lessonPass, lessonMisses: lessonMisses,
+    unitState: unitState, checkpointState: checkpointState, lock: lock, stats: stats, content: content, CHECKS: CHECKS, record: record, finishSession: finishSession, syncSession: syncSession, finishLesson: finishLesson, lessonPass: lessonPass, lessonMisses: lessonMisses,
     recordCheckpoint: recordCheckpoint, award: award, paidToday: paidToday,
     mine: mine, addInput: addInput, setSettings: setSettings,
     noteSpeed: noteSpeed, fluency: fluency, rework: rework,

@@ -231,6 +231,7 @@
     if (v == null) return el("span", { class: "k-gl-big", text: "–" });
     if (isMoney(g)) return U.amount(Math.round(v * 100), { size: opts.size || "30" });
     if (g._unit === "hours") return el("span", { class: "k-gl-big", "data-size": opts.size || null, text: hm(v) });
+    if (g._unit === "gold") return el("span", { class: "k-gl-big", "data-size": opts.size || null, text: U.num(Math.round(v)) });
     return el("span", { class: "k-gl-big", "data-size": opts.size || null, text: String(Math.round(v * 10) / 10) });
   }
   function domainOf(g) { return g._domain || g.domain || "collection"; }
@@ -287,7 +288,7 @@
     if (isMoney(g)) return (KOS.money && KOS.money.isHidden() ? "Some to go." : word(g, left) + " to go.") + (g._meta ? " Reads the " + g._meta + " pot." : "");
     var u = g._unit || "";
     var every = dl != null && dl > 0 && left ? Math.max(1, Math.floor((dl + 1) / left)) : null;
-    return left + " to go" + (every && every > 1 ? ". One every " + every + " days keeps it." : ".");
+    return (g._unit === "gold" ? U.num(left) + " gold" : left) + " to go" + (every && every > 1 ? ". One every " + every + " days keeps it." : ".");
   }
   /* the action that moves a goal */
   function actionFor(g) {
@@ -464,7 +465,7 @@
     var thisWeek = { behind: 0, on: 0, met: 0 };
     open.forEach(function (x) {
       if (x._displayOnly) return;
-      if (x._pace === "behind" || x._pace === "over") thisWeek.behind++; else if (x._status === "met") thisWeek.met++; else if (x._pace) thisWeek.on++;
+      if (x._pace === "behind" || x._pace === "over") thisWeek.behind++; else if (x._status === "met") thisWeek.met++; else if (x._pace === "on-track" || x._pace === "ahead" || x._pace === "under") thisWeek.on++;
     });
     var countsWhen = tab === "week" ? " this week" : tab === "month" ? " this month" : " now";
     var keys = Object.keys(g.outcomes || {}).sort(), last = keys.length ? g.outcomes[keys[keys.length - 1]] : null, met = keys.slice(-12).filter(function (k) { return g.outcomes[k].met; }).length;
@@ -941,7 +942,10 @@
           var days = Math.max(1, between(now, end)), nextWk = Math.round(m.current + (t - m.current) * Math.min(1, 7 / days));
           text += " On the straight line to " + t + "% by " + shortDate(end) + " it should read " + nextWk + "% next week.";
         } else if (typeId === "exam_grade" && xs.params.grade) text += " " + xs.params.grade + " needs about " + t + "% on this paper.";
-        else if (typeId === "exam_papers_done" && end && t > m.current) text += " One about every " + Math.max(1, Math.round(between(now, end) / (t - m.current))) + " days gets you there.";
+        else if (typeId === "exam_papers_done" && end && t > m.current) {
+          var everyP = Math.max(1, Math.round(between(now, end) / (t - m.current)));
+          text += everyP === 1 ? " About one a day gets you there." : " One about every " + everyP + " days gets you there.";
+        }
         hint.textContent = text;
       });
     }
@@ -1012,15 +1016,30 @@
           : el("span", { class: "k-muted", text: habitsOnly ? "No habits yet — add one in Routines." : "No routines yet — make one in Routines." })));
       }
       if (typeId === "gov-gold" && KOS.governor && KOS.governor.catalog) {
-        var curItem = (g.params && g.params.item) || (seed.params && seed.params.item) || "";
+        var SHOP_KIND = {
+          lab: "Lab", theme: "Theme", seal: "Seal", frame: "Frame",
+          shelfskin: "Shelf", shrinestyle: "Shrine card", banner: "Banner",
+          outfit: "Outfit", scene: "Scene", hall: "Hall", finish: "Finish",
+          avatar: "Avatar", paper: "Paper", penset: "Pen set", unlock: "Unlock"
+        };
+        var curItem = xs.params.item || "";
         var items = KOS.governor.catalog().filter(function (c) {
           return c.price > 0 && !c.retired && (!KOS.governor.owns(c.id) || c.id === curItem);
         });
-        var opts = [["", "Any amount"]].concat(items.map(function (c) { return [c.id, c.name + " · " + c.price + " gold"]; }));
+        var opts = [["", "Any amount"]].concat(items.map(function (c) {
+          var k = SHOP_KIND[c.kind] || c.kind || "";
+          return [c.id, c.name + (k ? " · " + k : "") + " · " + U.num(c.price) + " gold"];
+        }));
         extra.shopItem = select(opts, curItem, { "aria-label": "Shop item", "data-ui": "goal.shop-item" });
         extra.shopItem.addEventListener("change", function () {
-          var chosen = extra.shopItem.value ? KOS.governor.item(extra.shopItem.value) : null;
-          if (chosen && countIn) { countIn.value = String(chosen.price); if (!xs.titled) title.value = "Save gold for " + chosen.name; line(); }
+          if (extra.shopItem.value) {
+            xs.params.item = extra.shopItem.value;
+            var chosen = KOS.governor.item(extra.shopItem.value);
+            if (chosen && countIn) { countIn.value = String(chosen.price); if (!xs.titled) title.value = "Save gold for " + chosen.name; }
+          } else {
+            delete xs.params.item;
+          }
+          draw();
         });
         form.appendChild(field("Shop item", extra.shopItem, "Target follows the item's price. Reaching it never buys on its own."));
       }
@@ -1031,7 +1050,9 @@
         el("span", { class: "k-muted k-gl-small", text: def.unit && def.unit !== "£" ? def.unit : "" })]);
       /* GO-38: a title goal is judged against the title's own total, so
          no Target is offered that the measure would ignore */
+      var chosenItem = typeId === "gov-gold" && xs.params.item && KOS.governor && KOS.governor.item ? KOS.governor.item(xs.params.item) : null;
       var row1 = [def.fields.linked ? field("Target", el("span", { class: "k-muted", "data-ui": "goal.target-follows", text: "The title's own total" }))
+        : chosenItem ? field("Target", el("span", { class: "k-muted", "data-ui": "goal.target-follows", text: U.num(chosenItem.price) + " gold · follows item price" }))
         : field(def.direction === "under" ? "Stay under" : "Target", target)];
       if (def.repeat) row1.push(field("Repeats", seg([["", "Once"], ["week", "Every week"], ["month", "Every month"]], repeat, function (v) { repeat = v; draw(); }, "Repeats", "k-seg--fill")));
       form.appendChild(el("div", { class: "k-gl-tworow" }, row1));
@@ -1067,7 +1088,18 @@
       if (def.direction === "under") { hint.textContent = "A stay-under goal has no line: it is Under while under and Over once over."; return; }
       if (!t) return;
       var span = repeat === "week" ? 7 : repeat === "month" ? 30 : end ? between(s, end) + 1 : null;
-      if (span && t) hint.textContent = "The line: " + (t >= span ? Math.round(t / span * 10) / 10 + " a day" : "one about every " + Math.round(span / t) + " days") + ". Pace shows once a day has passed.";
+      if (span && t) {
+        var rateText;
+        if (money && KOS.money && KOS.money.formatShown) {
+          rateText = KOS.money.formatShown(Math.round(t / span * 100)) + " a day";
+        } else if (t >= span) {
+          rateText = (Math.round(t / span * 10) / 10) + " a day";
+        } else {
+          var everyDays = Math.round(span / t);
+          rateText = everyDays === 1 ? "about one a day" : "one about every " + everyDays + " days";
+        }
+        hint.textContent = "The line: " + rateText + ". Pace shows once a day has passed.";
+      }
       else hint.textContent = "No deadline, so no pace: the figure is shown as it grows.";
     }
     if (countIn) countIn.addEventListener("input", line);
@@ -1110,8 +1142,11 @@
       if (extra.linked) fields.linkedEntryId = extra.linked.value ? Number(extra.linked.value) : null;
       if (extra.filterKind) { fields.filterKind = extra.filterKind.value; fields.filterValue = extra.filterValue.value; }
       if (extra.shopItem) {
-        if (extra.shopItem.value) fields.params.item = extra.shopItem.value;
-        else delete fields.params.item;
+        if (extra.shopItem.value) {
+          fields.params.item = extra.shopItem.value;
+          var chosenSave = KOS.governor && KOS.governor.item && KOS.governor.item(extra.shopItem.value);
+          if (chosenSave) fields.target = chosenSave.price;
+        } else delete fields.params.item;
       }
       if (extra.routine) {
         if (!extra.routine.value) { err.hidden = false; err.textContent = typeId === "habit-streak" ? "✕ Choose a habit" : "✕ Choose a routine"; return; }

@@ -149,10 +149,11 @@
         el("div", { class: "k-cr-hstage-h" }, [el("b", { text: sg[0] })]),
         el("div", { class: "k-cr-hstage-m" }, uids.map(function (uid) {
           var u = CR().unit(uid), us = CR().unitState(uid), now = place && place.unit === uid && !place.finished;
-          var state = us.state === "done" ? "done" : now ? "current" : us.state === "outline" ? "later" : null;
+          var lk = us.state === "outline" ? null : CR().lock(uid);
+          var state = us.state === "done" ? "done" : now ? "current" : us.state === "outline" ? "later" : lk ? "locked" : null;
           return el("span", { class: "k-cr-hnode", "data-state": uid === T.units[T.units.length - 1] ? "last" : null }, [
             el("button", { type: "button", class: "k-cr-hsq", "data-state": state, "data-ui": "cr.path-unit", disabled: state === "later" ? "" : null,
-              "aria-label": "Unit " + u.n + " " + u.name + ": " + (state === "later" ? "coming later" : us.done + " of " + us.total + " done"), title: u.name,
+              "aria-label": "Unit " + u.n + " " + u.name + ": " + (state === "later" ? "coming later" : lk ? "locked, opens after " + lk.after : us.done + " of " + us.total + " done"), title: u.name,
               text: state === "done" ? "✓" : T.letter + u.n, onclick: function () { openUnit(uid); } })
           ]);
         }))
@@ -281,15 +282,16 @@
     ]);
   }
   function openUnit(uid) {
-    var us = CR().unitState(uid), u = CR().unit(uid);
+    var us = CR().unitState(uid), u = CR().unit(uid), lk = CR().lock(uid);
     if (us.state === "outline") return;
+    if (lk) { KOS.studyLock.open({ title: uid + " " + u.name + " is locked", lock: lk }); return; }
     KOS.show("ref", { subject: SID, ref: (us.next || CR().lesson(u.lessons[0])).id });
   }
   function unitCard(uid, place) {
     var u = CR().unit(uid), us = CR().unitState(uid), now = place && place.unit === uid && !place.finished, T = CR().track(u.track);
-    var later = us.state === "outline";
-    var card = el("button", { type: "button", class: "k-unit k-cr-unit", "data-ui": "study.unit cr.unit", "data-state": later ? "later" : now ? "current" : null,
-      "aria-label": T.name + " unit " + u.n + ", " + u.name + ": " + (later ? "coming later" : us.done + " of " + us.total + " done"),
+    var later = us.state === "outline", lk = later ? null : CR().lock(uid);
+    var card = el("button", { type: "button", class: "k-unit k-cr-unit", "data-ui": "study.unit cr.unit", "data-state": later ? "later" : lk ? "locked" : now ? "current" : null,
+      "aria-label": T.name + " unit " + u.n + ", " + u.name + ": " + (later ? "coming later" : lk ? "locked, opens after " + lk.after : us.done + " of " + us.total + " done"),
       disabled: later ? "" : null, onclick: function () { openUnit(uid); } }, [
       el("span", { class: "k-unit-ref", text: T.letter + u.n }),
       el("span", { class: "k-unit-title", text: u.name }),
@@ -297,7 +299,7 @@
         var p = id ? KOS.store.peekProgress(SID, id) : null;
         return el("span", { "data-state": p && p.status === "done" ? "done" : p && p.status && p.status !== "none" ? "started" : null });
       })),
-      el("span", { class: "k-unit-foot", "data-ui": "study.unit-foot" }, later ? ["Coming later"]
+      el("span", { class: "k-unit-foot", "data-ui": "study.unit-foot" }, later ? ["Coming later"] : lk ? [KOS.studyLock.foot(lk)]
         : [el("b", { text: us.done + " / " + us.total }), now && us.next ? " · " + us.next.id + " now" : " done"])
     ]);
     if (now) KOS.ui.state(card, "current", true);
@@ -311,11 +313,20 @@
     KOS.shell.actions([el("button", { type: "button", class: "k-btn", "data-ui": "cr.focus", text: "Start focus", onclick: function () { startFocus(); } }), settingsBtn(page)]);
     main.appendChild(KOS.ui.pageHeader({ kicker: "Creatives", title: o.title, sub: o.sub }));
   }
+  /* a deep link into a locked unit draws the lock panel (smoke227) */
+  function lockGate(main, page, id) {
+    var l = CR().lesson((page === "drills" ? id.split("@")[1] || "" : id).split(".").slice(0, 2).join("."));
+    var uid = page === "project" ? id : page === "add" && /^project\./.test(id) ? id.split(".")[1] : /^(sketch|drills|add)$/.test(page) && l ? l.unit : null;
+    var u = CR().unit(uid), lk = u && CR().lock(uid);
+    if (lk) KOS.studyLock.panel(main, { kicker: "Creatives · " + uid, title: u.name, lock: lk, back: { label: "Back to the desk", go: function () { KOS.show("subject", SID); } } });
+    return !!lk;
+  }
   KOS.views.creatives = function (main, arg) {
     arg = arg || {};
     KOS.shell.tree("none");
     main.style.setProperty("--subj-c", "var(--cr)");
     var page = arg.page || "tracks";
+    if (lockGate(main, page, String(arg.id || ""))) return;
     if (page === "write") { spaceHead(main, "write", { title: "Writing Desk", sub: null }); return arg.id ? KOS.crWrite.desk(main, arg.id) : KOS.crWrite.list(main); }
     if (page === "drills") { var dt = KOS.crDrills.type(String(arg.id || "").split("@")[0]); spaceHead(main, "drills", { title: dt ? dt.t : "Drills", sub: null }); return KOS.crDrills.page(main, arg.id); }
     if (page === "sketch") { var sk = String(arg.id || "").split("."), skl = CR().study(sk.slice(0, 2).join("."), sk[2]); spaceHead(main, "sketch", { title: skl ? skl.t : "Sketchbook", sub: null }); return KOS.crSketch.page(main, arg.id); }
@@ -342,12 +353,12 @@
             : el("span", { class: "k-mono k-cr-trackpct", text: pct + "% of checks" })]),
         pct == null ? null : el("span", { class: "k-bar k-bar--6", role: "img", "aria-label": t.name + ": " + pct + "% of the lessons' checks", style: "--p: " + pct + "%" }, [el("i")]),
         el("ol", { class: "k-cr-unitlist" }, t.units.map(function (uid) {
-          var u = CR().unit(uid), us = CR().unitState(uid);
-          return el("li", { "data-state": us.state }, [
-            el("button", { type: "button", class: "k-cr-unitrow", disabled: us.state === "outline" ? "" : null, onclick: function () { openUnit(uid); } }, [
+          var u = CR().unit(uid), us = CR().unitState(uid), lk = us.state === "outline" ? null : CR().lock(uid);
+          return el("li", { "data-state": lk ? "locked" : us.state }, [
+            el("button", { type: "button", class: "k-cr-unitrow", disabled: us.state === "outline" ? "" : null, "aria-label": lk ? t.letter + u.n + " " + u.name + ": locked, opens after " + lk.after : null, onclick: function () { openUnit(uid); } }, [
               el("span", { class: "k-mono k-muted", text: t.letter + u.n }),
               el("span", { class: "k-cr-unitrow-t", text: u.name }),
-              el("span", { class: "k-mono k-muted", text: us.state === "outline" ? "later" : us.done + " / " + us.total })
+              lk ? KOS.studyLock.foot(lk) : el("span", { class: "k-mono k-muted", text: us.state === "outline" ? "later" : us.done + " / " + us.total })
             ])
           ]);
         }))

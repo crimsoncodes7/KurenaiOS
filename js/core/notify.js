@@ -277,15 +277,11 @@
     request: function (cb) {
       cb = cb || function () {};
       if (!native.supported()) { cb(false); return; }
-      var done = function (perm) {
-        var ok = perm === "granted";
-        native.setEnabled(ok);
-        cb(ok);
-      };
+      var ran, done = function (p) { if (ran) return; ran = 1; var ok = p === "granted"; native.setEnabled(ok); cb(ok); };
       try {
         var r = window.Notification.requestPermission(done);
-        if (r && typeof r.then === "function") r.then(done);
-      } catch (e) { cb(false); }
+        if (r && r.then) r.then(done);
+      } catch (e) { done(); }
     }
   };
   function deviceAlert(rec) {

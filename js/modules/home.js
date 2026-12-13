@@ -1043,8 +1043,7 @@
     });
     var splitHue = function (k) { return SUBJ_HUE[k]; };
     var splitName = function (k) { return SUBJ_SHORT[k]; };
-    var learnt = 0;
-    Object.keys(store.state.srs || {}).forEach(function (k) { var m = store.state.srs[k]; if (m && m.reps > 0) learnt++; });
+    var learnt = KOS.srs.allCards().filter(function (c) { var m = KOS.srs.peek(c.key); return m && m.reps > 0; }).length;
     var delta = weekH - lastWeekH;
     function fact(v, label, cap, onclick) {
       return el(onclick ? "button" : "div", { class: "k-hours-fact", "data-ui": "home.fact", type: onclick ? "button" : null,

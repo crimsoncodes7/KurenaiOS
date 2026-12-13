@@ -28,6 +28,14 @@
     var sid = arg.subject, ref = arg.ref;
     var leaf = BYREF[sid][ref];
     if (!leaf) { KOS.show("subject", sid); return; }
+    /* a lesson in a locked unit of a self-study space (invariant 2,
+       12 December 2026): the lock panel, and nothing is written */
+    var locked = KOS.studyLock ? KOS.studyLock.lockFor(sid, ref) : null;
+    if (locked) {
+      KOS.studyLock.panel(main, { kicker: (KOS_DATA[sid] && KOS_DATA[sid].name || "") + " · " + ref, title: leaf.title || ref, lock: locked,
+        back: { label: "Back to the desk", go: function () { KOS.show("subject", sid); } } });
+      return;
+    }
     store.state.ui.lastRef[sid] = ref;
     store.save();
     KOS.shell.bleed(true);

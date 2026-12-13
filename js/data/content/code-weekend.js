@@ -104,7 +104,7 @@
         starter: next(u1b, "a 10% service charge in whole pence (rounded down) and the total."),
         examples: [{ stdin: ORDER1, out: LINES1 + "\nService 10%: £0.84\nTotal: £9.29" }, { stdin: ORDER2, out: LINES2 + "\nService 10%: £1.53\nTotal: £16.83" }],
         hidden: [{ stdin: ORDER0, out: LINES0 + "\nService 10%: £0.00\nTotal: £0.00" }, { stdin: ORDER3, out: LINES3 + "\nService 10%: £1.83\nTotal: £20.18" }, { stdin: ORDER4, out: LINES4 + "\nService 10%: £10.46\nTotal: £115.12" }],
-        rules: [uses(/\bconst\s+(int|decimal)\b/, "Keep the service percentage in a const.", "const")],
+        rules: [uses(/\bconst\s+[A-Za-z_][\w.]*\s+[A-Za-z_]\w*\s*=/, "Keep the service percentage in a const, for example: const int ServicePercent = 10;", "const")],
         hints: ["(int)(subtotal * 100) is the subtotal in pence; the price never has more than two decimal places, so nothing is lost.", "Multiply before you divide: pence * 10 / 100. Integer division throws the fraction away, which is the rounding down you want.", "To print pence as pounds, divide by 100m (a decimal) and format with :F2: {servicePence / 100m:F2}."],
         answer: u1c },
       { id: "wp-u1-cafe-till-4", title: "Split the bill", tier: "stretch", minutes: 20, concepts: ["modulo", "int-division", "ipo"], requires: ["casting", "const"],

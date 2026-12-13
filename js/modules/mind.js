@@ -179,6 +179,8 @@
       return el("li", { "data-state": done ? "done" : curP === p ? "current" : null }, [el("span", { class: "k-mind-order-id", text: pid }), el("span", { text: p.title })]);
     }));
   }
+  /* a locked unit (smoke227) opens the lock dialog instead of a lesson */
+  function openLock(u, lk) { KOS.studyLock.open({ title: u.id + " " + u.title + " is locked", lock: lk }); }
   /* the core path: the units of the agreed order as Code's unit cards (ref, title, lessons, foot) */
   function corePath() {
     var units = el("div", { class: "k-units k-mind-units", "data-ui": "study.units mind.units" });
@@ -187,14 +189,14 @@
       var p = window.KOS_MIND.PATHS.filter(function (x) { return x.id === pid; })[0]; if (!p) return;
       p.units.forEach(function (u) {
         n++;
-        var us = M().unitState(u.id), ls = M().unitLessons(u.id), isCur = cur && cur.id === u.id;
-        var card = el("button", { type: "button", class: "k-unit k-mind-unit", "data-ui": "study.unit mind.unit", "data-state": !us.released ? "later" : isCur ? "current" : null,
-          "aria-label": u.id + " " + u.title + ": " + (us.released ? us.completed + " of " + u.n + " completed" : "coming later"),
-          onclick: function () { if (ls.length) KOS.show("ref", { subject: SID, ref: (us.next || ls[0]).id }); else KOS.show("mind", { page: "path" }); } }, [
+        var us = M().unitState(u.id), ls = M().unitLessons(u.id), isCur = cur && cur.id === u.id, lk = us.released ? M().lock(u.id) : null;
+        var card = el("button", { type: "button", class: "k-unit k-mind-unit", "data-ui": "study.unit mind.unit", "data-state": !us.released ? "later" : lk ? "locked" : isCur ? "current" : null,
+          "aria-label": u.id + " " + u.title + ": " + (!us.released ? "coming later" : lk ? "locked, opens after " + lk.after : us.completed + " of " + u.n + " completed"),
+          onclick: function () { if (lk) openLock(u, lk); else if (ls.length) KOS.show("ref", { subject: SID, ref: (us.next || ls[0]).id }); else KOS.show("mind", { page: "path" }); } }, [
           el("span", { class: "k-unit-ref", text: u.id }),
           el("span", { class: "k-unit-title", text: u.title }),
           el("span", { class: "k-unit-segs", "aria-hidden": "true" }, ls.map(function (l) { return el("span", { "data-state": M().completed(l.id) ? "done" : M().peek().lessons[l.id] ? "started" : null }); })),
-          el("span", { class: "k-unit-foot", "data-ui": "study.unit-foot" }, !us.released ? ["Coming later"]
+          el("span", { class: "k-unit-foot", "data-ui": "study.unit-foot" }, !us.released ? ["Coming later"] : lk ? [KOS.studyLock.foot(lk)]
             : [el("b", { text: us.completed + " / " + u.n }), isCur && us.next ? " · " + us.next.id + " now" : " completed"])
         ]);
         if (isCur) KOS.ui.state(card, "current", true);
@@ -244,12 +246,13 @@
     main.appendChild(KOS.ui.pageHeader({ kicker: "Mind", title: "Path" }));
     var cur = M().currentUnit();
     function unitRow(u) {
-      var us = M().unitState(u.id), ls = M().unitLessons(u.id), isCur = cur && cur.id === u.id;
-      return el("button", { type: "button", class: "k-mind-urow", "data-ui": "mind.path-unit", "data-state": isCur ? "current" : us.state === "done" ? "done" : !ls.length ? "later" : null,
-        onclick: function () { if (ls.length) KOS.show("ref", { subject: SID, ref: (us.next || ls[0]).id }); else KOS.ui.toast(u.id + " " + u.title + " comes in a later release."); } }, [
+      var us = M().unitState(u.id), ls = M().unitLessons(u.id), isCur = cur && cur.id === u.id, lk = ls.length ? M().lock(u.id) : null;
+      return el("button", { type: "button", class: "k-mind-urow", "data-ui": "mind.path-unit", "data-state": lk ? "locked" : isCur ? "current" : us.state === "done" ? "done" : !ls.length ? "later" : null,
+        "aria-label": lk ? u.id + " " + u.title + ": locked, opens after " + lk.after : null,
+        onclick: function () { if (lk) openLock(u, lk); else if (ls.length) KOS.show("ref", { subject: SID, ref: (us.next || ls[0]).id }); else KOS.ui.toast(u.id + " " + u.title + " comes in a later release."); } }, [
         el("span", { class: "k-mono", text: u.id }),
         el("b", { class: "k-mind-urow-t", text: u.title }),
-        ls.length ? el("small", { class: "k-mono", text: us.completed + " / " + u.n }) : null
+        lk ? el("small", {}, [KOS.studyLock.foot(lk)]) : ls.length ? el("small", { class: "k-mono", text: us.completed + " / " + u.n }) : null
       ]);
     }
     function pathCard(p) {
@@ -259,11 +262,13 @@
         body.push(el("p", { class: "k-mind-pgist", text: p.gist }));
         body.push(el("ul", { class: "k-mind-sides" }, (p.sides || []).map(function (sid) {
           var sp = window.KOS_MIND.PATHS.filter(function (x) { return x.id === sid; })[0];
-          var done = sp ? sp.units.length && sp.units.every(function (u) { return M().unitState(u.id).state === "done"; }) : false;
+          var done = sp ? sp.units.some(function (u) { return M().unitState(u.id).state === "done"; }) : false;   /* a unit on each side opens it (smoke227) */
           return el("li", { "data-state": done ? "done" : null }, [el("span", { "aria-hidden": "true", text: done ? "✓" : "○" }), sp ? sp.id + " " + sp.title : "CS Computer Science"]);
         })));
-        if (ls.length) body.push(el("button", { type: "button", class: "k-btn k-btn--sm", "data-ui": "mind.start-anyway", text: "Start anyway",
-          onclick: function () { announce("Starting " + p.id + ". It builds on " + (p.sides || []).join(" and ") + "."); KOS.show("ref", { subject: SID, ref: ls[0].id }); } }));
+        var xl = ls.length ? M().lock(p.units[0].id) : null;
+        if (ls.length) body.push(el("button", { type: "button", class: "k-btn k-btn--sm", "data-ui": "mind.start-crossing", "data-state": xl ? "locked" : null,
+          "aria-label": xl ? p.id + " " + p.title + ": locked, opens after " + xl.after : null, text: xl ? null : "Start",
+          onclick: function () { if (xl) openLock(p.units[0], xl); else { announce("Starting " + p.id + ". It builds on " + (p.sides || []).join(" and ") + "."); KOS.show("ref", { subject: SID, ref: ls[0].id }); } } }, xl ? [KOS.studyLock.foot(xl)] : []));
       } else body = p.units.map(unitRow);
       return el("section", { class: "k-card k-mind-pcard", "data-ui": "mind.path-card", "aria-label": p.id + " " + p.title }, [
         el("div", { class: "k-mind-pcard-h" }, [el("span", { class: "k-mind-pid", text: p.id }), el("b", { text: p.title })])

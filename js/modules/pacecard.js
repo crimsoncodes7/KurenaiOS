@@ -66,16 +66,16 @@
         if (e.done) KOS.ui.state(r, "is-done", true);
         return r;
       }
-      /* everything behind leads, then the week's open rows up to five —
-         Home is a front page; the full week lives on Pacing */
-      var CAP = 5, shown = 0;
-      d.carried.forEach(function (c) { if (shown < CAP) { list.appendChild(row(c.entry, c)); shown++; } });
+      /* behind leads, then open rows up to five; split remaining counts */
+      var CAP = 5, shown = 0, sc = 0;
+      d.carried.forEach(function (c) { if (shown < CAP) { list.appendChild(row(c.entry, c)); shown++; sc++; } });
       d.rows.forEach(function (e) { if (shown < CAP) { list.appendChild(row(e, null)); shown++; } });
       if (!shown) list.appendChild(el("p", { class: "k-plan-foot", text: "Nothing left to tick this week." }));
       card.appendChild(list);
-      var more = Math.max(0, d.carried.length + d.rows.length - shown);
+      var mc = d.carried.length - sc, mw = d.rows.length - (shown - sc);
+      var more = [mc > 0 ? mc + " more behind" : 0, mw > 0 ? mw + " more this week" : 0].filter(Boolean).join(" · ");
       var foot = [];
-      if (more) foot.push(el("button", { type: "button", class: "k-plan-more", text: more + " more this week",
+      if (more) foot.push(el("button", { type: "button", class: "k-plan-more", text: more,
         onclick: function () { KOS.show("pacing", { wb: d.week.wb }); } }));
       if (classRows.length) {
         if (foot.length) foot.push(" · ");
