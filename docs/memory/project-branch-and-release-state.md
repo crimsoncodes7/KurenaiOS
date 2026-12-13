@@ -187,3 +187,9 @@ Related: [[money-goals]], [[code-study-space]], [[japanese-study-space]], [[two-
 ## 12 December 2026 (evening): kos-qol-16 released
 - Production kos-qol-16 (main, immutable https://19b475ac.kurenai-os.pages.dev), branch fix/code-step-help, smoke228, gate 209 (213–228): a weekend step passed after its answer was opened now counts (passAt, seenPass; proves no skills) — before, the café till's step 3 could never complete; the café till step 3 const rule takes any constant; the editor's status bar says "Live help off" when the full runtime isn't on the device (CO-40 means live help never downloads it unasked), its button opening the runtime dialog.
 - The user should press Check on the café till's step 3 once more to record it (their step 4 already passed, so the project then finishes and pays).
+
+## 13 December 2026: kos-qol-17 released
+- Production kos-qol-17 (main 95e5f8cc+, immutable https://f2a44870.kurenai-os.pages.dev), branch release/qol-17, gate 211 (180–229): N4b merged with Carbon's 4 fixes (SY-32 unsubscriber, AA-37 all 156 tool blurbs, reports chip wraps, search hides Code bank tasks); wip/weekend-empty-row folded in; the weekend project completion page (KOS.codeDone, js/modules/codedone.js, smoke229: figures, areas to improve, code download, AI feedback by copy/paste like exams) and the project page's columns aligned.
+- audit/2026-12 closed at 246/246 fixed.
+- The user said "do the things I mention before deploying, no point deploying twice": fold late requests into the pending release rather than shipping twice.
+- Not done yet (offered as a follow-up): the same completion/feedback round trip for capstones, Rider projects and the Japanese/Mind/Creatives checkpoints.

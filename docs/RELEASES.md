@@ -16,7 +16,7 @@ the service-worker version). Git holds the rest.
   `kos_reports` migration `20261012000001` is applied; so is `kos_money`
   (`20261019000001`, 19 October 2026), live since the Money and Goals release.
 - Latest release: sw `kos-qol-17` (13 December 2026, on main; immutable
-  IMMUTABLE_URL). Branch `release/qol-17` (smoke212 and 229, gate 211):
+  https://f2a44870.kurenai-os.pages.dev). Branch `release/qol-17` (smoke212 and 229, gate 211):
   N4b (`neon/phase3-wave4-n4b`, `473d14c8`) merged with Carbon's fixes —
   its 25 P3s and MG-47, closing `audit/2026-12` at 246 / 246; SY-32's
   Shift plan lets go of its `KOS.changes` listener on close
