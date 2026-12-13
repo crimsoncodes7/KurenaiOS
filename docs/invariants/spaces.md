@@ -153,6 +153,18 @@ Read this file before editing or testing anything in its domain.
     (`passAt`, `seenPass`) so its project can finish and pay once, but
     proves none of its skills (12 December 2026, smoke228); before, its
     pass recorded nothing and the project could never finish.
+    A FINISHED weekend project opens on its completion (`KOS.codeDone`,
+    `js/modules/codedone.js`, page-code bundle, 13 December 2026,
+    smoke229): a congratulation, four figures read from the steps' own
+    records (first time, checks run, hints, answers opened), the areas to
+    improve read from that evidence, the learner's code to download, and
+    feedback by hand like an exam attempt (130a): the app asks no model —
+    Copy is one XML-tagged text (the brief, each step's task, rules,
+    examples, the learner's figures and code; never a hidden case; the
+    private reflection only when ticked) and a pasted reply is validated
+    against the project (another project's or an unknown step is refused
+    and nothing stored) before it lands in `state.code.weekend[id].feedback`.
+    Drawing writes nothing; the feedback pays, proves and rates nothing.
 107. STATUS FROM EVIDENCE. A Code lesson's four checks (notes read, listings
     run, a task passed, a retrieval passed) are derived from evidence in
     `state.code` and written to the shared progress record only by

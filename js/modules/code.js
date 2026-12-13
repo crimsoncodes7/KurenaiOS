@@ -548,7 +548,10 @@
     var go = firstOpen
       ? el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", "data-ui": "code.weekend-go", text: (v.passed ? "Carry on · step " : "Start · step ") + (steps.indexOf(firstOpen) + 1) + " →",
           onclick: function () { KOS.show("code", { page: "task", id: firstOpen.id, from: "weekend" }); } }) : null;
-    var mainCol = [crumb,
+    /* the crumb sits above the two columns so their first cards line up */
+    main.appendChild(crumb);
+    var D = v.done && KOS.codeDone ? KOS.codeDone : null, f = D ? D.facts(id) : null;
+    var mainCol = [
       el("section", { class: "k-card k-cx-capcard", "data-ui": "code.weekend-brief" }, [
         el("div", { class: "k-card-head" }, [el("span", { class: "k-card-title", text: "The brief" }), el("span", { class: "k-card-meta", text: "what you will build" })]),
         el("div", { class: "k-prose k-cx-capbrief", html: KOS.content.renderBlocks(w.brief || []) }),
@@ -573,7 +576,7 @@
         conceptChips(w.skills || [])
       ]),
       (v.done || v.passed || v.note) ? el("section", { class: "k-card k-cx-capcard", "data-ui": "code.weekend-reflect" }, [
-        el("div", { class: "k-card-head" }, [el("span", { class: "k-card-title", text: "Reflection" }), el("span", { class: "k-card-meta", text: "for you; never sent" })]),
+        el("div", { class: "k-card-head" }, [el("span", { class: "k-card-title", text: "Reflection" }), el("span", { class: "k-card-meta", text: "for you; sent only if you include it" })]),
         el("ul", { class: "k-cx-wk-prompts" }, (w.reflect || []).map(function (r) { return el("li", { text: r }); })),
         note,
         el("div", { class: "k-cx-capacts" }, [el("button", { type: "button", class: "k-btn", "data-ui": "code.weekend-note-save", text: "Save reflection",
@@ -582,7 +585,16 @@
         el("div", { class: "k-card-head" }, [el("span", { class: "k-card-title", text: "Reflection" })]),
         el("p", { class: "k-cx-note", text: "Once you are under way, three questions to look back with: what was hard, and what you would change." })])
     ];
-    main.appendChild(el("div", { class: "k-cx-wk k-cx-capgrid", "data-ui": "code.weekend-project", "data-id": id }, [
+    /* a finished project opens on its completion (13 December 2026): the
+       congratulation and figures across the top, then what to improve and
+       the feedback round trip beside the code, the skills, the reflection
+       and what next; the steps and the brief stay below */
+    if (f) {
+      main.appendChild(D.hero(f));
+      mainCol = [D.improveCard(f), D.feedbackCard(f, function () { KOS.rerender(); }), mainCol[1], mainCol[0]];
+      side = [D.nextCard(f), D.codeCard(f), side[1], side[2]];
+    }
+    main.appendChild(el("div", { class: "k-cx-wk k-cx-capgrid", "data-ui": "code.weekend-project", "data-id": id, "data-state": f ? "done" : null }, [
       el("div", { class: "k-cx-capmain" }, mainCol), el("aside", { class: "k-cx-capside" }, side)]));
   }
   function laterCard() {

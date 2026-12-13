@@ -128,7 +128,8 @@ step("C · every step passed pays the reward once; steps alone pay nothing", asy
   eq(K.store.state.governor.gold - gold0, w.reward.gold, "no more gold");
   K.show("code", { page: "weekend", id: w.id }); await app.settle();
   eq(qa("[data-ui~='code.weekend-step']").map((b) => b.getAttribute("data-state")), ["pass", "pass", "pass", "pass"], "all passed");
-  assert(/✓ Done/.test(q("[data-ui~='code.weekend-reward']").textContent), "shown done");
+  assert(q("[data-ui~='code.weekend-done']"), "a finished project opens on its completion (smoke229)");
+  assert(/\+60 XP.*paid|paid/.test(q("[data-ui~='code.weekend-reward']").textContent), "shown paid");
 });
 
 step("D · a step's task page names its project and step, and goes on", async () => {
