@@ -168,7 +168,7 @@
     }), { variant: "workspace", label: "Card statistics scope", className: "k-cs-scope" });
     main.appendChild(el("div", { class: "k-cs-scopebar", "data-ui": "review.scope-bar" }, [
       el("span", { class: "k-kicker", text: "Scope" }),
-      scope
+      KOS.ui.scroller ? KOS.ui.scroller(scope, { keepRole: true, prevLabel: "Earlier subjects", nextLabel: "More subjects" }) : scope
     ]));
     if (ref) {
       var leaf = KOS.hub.BYREF[sid] && KOS.hub.BYREF[sid][ref];

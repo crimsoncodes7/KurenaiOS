@@ -1,9 +1,9 @@
 /* Kurenai OS — smoke232.test.js
    W3 / W9 Wave 2 (Study & content): live headless-Chrome verification of all
-   20 landed Wave 2 findings across Mac (1440×900), iPad landscape (1180×820),
+   21 landed Wave 2 findings across Mac (1440×900), iPad landscape (1180×820),
    iPad portrait (820×1180), and iPhone (402×874), on both Sample and Empty
    accounts, plus boot-budget and ratchet guards.
-   (CC-16 and ST-22 were verified already fixed on 936551ef and skipped.)
+   (CC-16 was verified already fixed on 936551ef and skipped.)
 
      A · CC-24          Worked-example Copy hides 'Write it out' and pastes
                         TeX formulas inline (not one symbol per line)
@@ -38,6 +38,8 @@
      N · ST-29/41       Due By-topic rows wrap cleanly on iPhone/iPad portrait;
                         spec spine unit/group/leaf titles allow 2 lines on Mac
      O · ST-32          Unknown topic ref replaces URL to subject desk & toasts
+     P · ST-22          Flashcards editor 'Card N' stays single-line on iPhone
+                        (402×874) with no raw ISO dates and zero overflow
      Z · Boot JS <= 5,370,002 B, smoke230 ratcheted, gen_lazy_index & run_smoke
 
    Run: node tools/smoke232.test.js                                        */
@@ -513,6 +515,47 @@ async function main() {
       })()`);
       assert(scFocus.want && scFocus.got === scFocus.want, "ST-39: scope tab lost focus on redraw: " + JSON.stringify(scFocus));
 
+      // ST-39 / ST-07 on iPhone (402×874 coarse): .k-cs-scope scroller stays within viewport with non-overlapping tab boxes & text
+      await setVP(ch, 402, 874, true);
+      await show(ch, "cardstats", undefined, "[data-ui~='review.scope-bar']");
+      const scPhone = await ch.evaluate(`(() => {
+        const m = document.querySelector("#main");
+        const bar = document.querySelector("[data-ui~='review.scope-bar']");
+        const scroller = bar && bar.querySelector("[data-scroller]");
+        const tabs = [...document.querySelectorAll("[data-ui~='review.scope-bar'] [data-ui~='ui.tab']")];
+        const boxes = tabs.map(b => {
+          const r = b.getBoundingClientRect();
+          const range = document.createRange();
+          range.selectNodeContents(b);
+          const tr = range.getBoundingClientRect();
+          return {
+            text: b.textContent.trim(),
+            l: Math.round(r.left), r: Math.round(r.right), w: Math.round(r.width), h: Math.round(r.height),
+            tl: Math.round(tr.left), tr: Math.round(tr.right)
+          };
+        });
+        let overlap = null, textBleed = null, tooSmall = null;
+        for (let i = 0; i < boxes.length; i++) {
+          const b = boxes[i];
+          if (b.w < 44 || b.h < 44) tooSmall = b;
+          if (b.tl < b.l - 1 || b.tr > b.r + 1) textBleed = b;
+          if (i > 0 && boxes[i - 1].r > b.l + 1) overlap = [boxes[i - 1], b];
+        }
+        const sr = scroller && scroller.getBoundingClientRect();
+        return {
+          hasScroller: !!scroller,
+          count: boxes.length,
+          scrollerRight: sr ? Math.round(sr.right) : 999,
+          mainOvf: m ? Math.round(m.scrollWidth - m.clientWidth) : 999,
+          overlap, textBleed, tooSmall
+        };
+      })()`);
+      assert(scPhone.hasScroller && scPhone.count >= 8, "ST-39: .k-cs-scope must sit inside KOS.ui.scroller: " + JSON.stringify(scPhone));
+      assert(scPhone.scrollerRight <= 402 && scPhone.mainOvf <= 1, "ST-39: .k-cs-scope overflows 402px iPhone viewport: " + JSON.stringify(scPhone));
+      assert(!scPhone.overlap, "ST-39: .k-cs-scope tabs overlap each other: " + JSON.stringify(scPhone.overlap));
+      assert(!scPhone.textBleed, "ST-39: .k-cs-scope tab text bleeds outside button box: " + JSON.stringify(scPhone.textBleed));
+      assert(!scPhone.tooSmall, "ST-07: .k-cs-scope tab smaller than 44×44 on coarse iPhone: " + JSON.stringify(scPhone.tooSmall));
+
       // Empty account Card stats combines scope figure + empty state in one card
       await setVP(chEmpty, 1440, 900, false);
       await show(chEmpty, "cardstats", undefined, "[data-ui~='review.stats-empty']");
@@ -754,6 +797,49 @@ async function main() {
       assert(r.hash === "#/subject/compsci", "ST-32: unknown ref left bad hash in URL: " + r.hash);
       assert(/Computer Science/i.test(r.h1), "ST-32: did not render Computer Science desk: " + r.h1);
       assert(/not in the specification/i.test(r.toast), "ST-32: missing toast message: " + r.toast);
+    });
+
+    step("P · ST-22: Flashcards editor 'Card N' stays single-line on iPhone with no raw ISO dates and zero overflow", async () => {
+      await setVP(ch, 402, 874, true);
+      await show(ch, "ref", { subject: "compsci", ref: "4.1.1.1" }, "[data-ui~='topic.head']");
+      const r = await ch.evaluate(`(async () => {
+        const tab = [...document.querySelectorAll("[role='tab']")].find(t => /Flashcards/i.test(t.textContent));
+        if (tab) tab.click();
+        for (let i = 0; i < 30; i++) { await new Promise(r => setTimeout(r, 80)); if (document.querySelector("[data-ui~='topic.edit-bar']")) break; }
+        const ed = document.querySelector("[data-ui~='topic.edit-bar']");
+        if (ed) ed.click();
+        for (let i = 0; i < 30; i++) { await new Promise(r => setTimeout(r, 80)); if (document.querySelector(".k-ed-row-h")) break; }
+        const m = document.querySelector("#main");
+        const rows = [...document.querySelectorAll(".k-ed-row-h")].filter(h => h.querySelector("b") && /^Card\\s+\\d+/.test(h.querySelector("b").textContent));
+        const info = rows.map(h => {
+          const b = h.querySelector("b"), meta = h.querySelector(".k-ed-meta");
+          const br = b.getBoundingClientRect(), mr = meta && meta.getBoundingClientRect();
+          return {
+            bText: b.textContent.trim(),
+            bH: Math.round(br.height),
+            bBottom: Math.round(br.bottom),
+            metaText: meta ? meta.textContent.trim() : "",
+            metaTop: mr ? Math.round(mr.top) : 0,
+            hasISO: /\\d{4}-\\d{2}-\\d{2}/.test(meta ? meta.textContent : "")
+          };
+        });
+        // Close editor so subsequent runs see clean state
+        const done = document.querySelector("[data-ui~='topic.edit-bar']");
+        if (done && done.getAttribute("aria-pressed") === "true") done.click();
+        return {
+          count: info.length,
+          reviewedCount: info.filter(x => /review/i.test(x.metaText)).length,
+          maxBH: info.length ? Math.max(...info.map(x => x.bH)) : 0,
+          anyISO: info.some(x => x.hasISO),
+          anyMetaNotBelow: info.some(x => x.metaTop < x.bBottom - 1),
+          mainOvf: m ? Math.round(m.scrollWidth - m.clientWidth) : 999
+        };
+      })()`);
+      assert(r.count > 0, "ST-22: no Flashcards editor rows rendered on compsci 4.1.1.1");
+      assert(r.maxBH > 0 && r.maxBH <= 24, "ST-22: 'Card N' wrapped onto two lines on iPhone: maxBH=" + r.maxBH);
+      assert(!r.anyISO, "ST-22: Flashcards editor still prints raw ISO dates");
+      assert(!r.anyMetaNotBelow, "ST-22: .k-ed-meta did not wrap onto row 2 below 'Card N'");
+      assert(r.mainOvf <= 1, "ST-22: Flashcards editor overflows horizontally on iPhone: +" + r.mainOvf + "px");
     });
 
     step("Z · Boot JS budget <= 5,370,002 B, smoke230 ratcheted, gen_lazy_index & run_smoke", async () => {
