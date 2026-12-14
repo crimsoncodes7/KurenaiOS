@@ -1,10 +1,4 @@
-/* Kurenai OS — modules/assignments.js
-   課 The Assignment Tracker (Build 6.4) — the Study workspace page, its
-   create/edit dialog, and the detail the other surfaces open.
-
-   Every widget here READS KOS.assignments. None of them writes a copy, so
-   the derived surfaces (calendar chip, countdown row, Home card, focus link)
-   cannot drift from the record or outlive it.                              */
+/* Kurenai OS — modules/assignments.js */
 (function () {
   "use strict";
   var el = KOS.ui.el;
@@ -42,7 +36,10 @@
     opts = opts || {};
     if (!iso) return opts.empty !== undefined ? opts.empty : "No deadline";
     var t = KOS.srs.todayISO(), d = KOS.srs.daysBetween(t, iso), tm = opts.time ? " · " + opts.time : "";
-    if (opts.late != null ? opts.late : d < 0) { var n = Math.max(1, -d); return n + (n === 1 ? " day overdue" : " days overdue"); }
+    if (opts.late != null ? opts.late : d < 0) {
+      if (d >= 0) return opts.time ? "Overdue · since " + opts.time : "Late today";
+      var n = -d; return n + (n === 1 ? " day overdue" : " days overdue");
+    }
     if (d === 0) return "due today" + tm;
     if (d === 1) return "due tomorrow" + tm;
     if (d < 7) return "due in " + d + " days";
@@ -65,10 +62,10 @@
   }
   function HUE(sid) { return KOS.subjects.hue(sid); }
 
-  /* ================= the page (Graphite frame 9c) =================
-     The queue in groups — Overdue, This week, Later, No deadline, Done —
-     with the filters as pills above it, and the selected assignment's
-     detail in a panel beside the list rather than a dialog over it. */
+  function newBtn(hook) {
+    return el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", "data-ui": hook || null, text: "＋ New assignment",
+      onclick: function () { editModal(null, function (rec) { if (rec) selectedId = rec.id; KOS.rerender(); }); } });
+  }
   var selectedId = null;
   KOS.views.assignments = function (main, arg) {
     KOS.shell.tree("none");
@@ -79,8 +76,7 @@
 
     var sub = el("span");
     var head = KOS.ui.pageHeader({ kicker: "課 · The work queue", title: "Assignments", sub: " ",
-      actions: [el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", text: "＋ New assignment",
-        onclick: function () { editModal(null, function (rec) { if (rec) selectedId = rec.id; refresh(); }); } })] });
+      actions: [newBtn()] });
     var subSlot = head.querySelector("[data-ui~='part.board']");
     if (subSlot) { subSlot.textContent = ""; subSlot.appendChild(sub); }
 
@@ -99,12 +95,17 @@
     ]);
     var listEl = el("div", { class: "k-asg-list", "data-ui": "asg.list" });
     var panel = el("aside", { class: "k-asg-panel", "data-ui": "asg.detail", "aria-label": "Assignment" });
-    main.appendChild(el("div", { class: "k-asg" }, [
+    var wrap = el("div", { class: "k-asg" }, [
       el("div", { class: "k-asg-col" }, [head, tools, listEl]),
       panel
-    ]));
+    ]);
+    main.appendChild(wrap);
 
     function refresh() {
+      var any = A().query({}).length > 0;
+      tools.hidden = !any;
+      panel.hidden = !any;
+      KOS.ui.state(wrap, "empty", !any);
       var c = A().counts(p.subject || null);
       var rowsAll = A().query({ subject: p.subject || null, sort: p.sort });
       var week = rowsAll.filter(function (a) { return A().OPEN_STATUSES.indexOf(a.status) !== -1 && a.due && !A().isOverdue(a) && KOS.srs.daysBetween(KOS.srs.todayISO(), a.due) < 7; }).length;
@@ -117,9 +118,10 @@
       listEl.innerHTML = "";
       if (!rows.length) {
         listEl.appendChild(KOS.ui.emptyState({ compact: true, mark: "課",
-          body: filtered ? "Nothing matches these filters."
-            : "No assignments yet. Add the next thing that's due and it appears on the calendar, in your countdowns and on Home." }));
-        /* the header's "New assignment" is the one create control */
+          body: filtered && any ? "Nothing matches these filters."
+            : "No assignments yet. Add the next thing that's due and it appears on the calendar, in your countdowns and on Home.",
+          action: !any ? newBtn("asg.empty-new")
+            : filtered ? el("button", { type: "button", class: "k-btn", text: "Clear filters", onclick: function () { p.subject = p.status = p.due = ""; KOS.store.save(); KOS.rerender(); } }) : null }));
         selectedId = null;
         paintPanel();
         return;
@@ -192,11 +194,8 @@
     refresh();
   };
 
-  /* the one detail body — the page's panel and the dialog other surfaces
-     open (Home, Calendar, search) render the same thing */
   function detailBody(host, id, o) {
     o = o || {};
-    /* follow by object in case a cloud pull re-keys the record (SY-38) */
     var held = A().get(id);
     function rid() { if (held && held.id != null && A().get(held.id) === held) id = held.id; return id; }
     function repaint() {
@@ -224,7 +223,6 @@
           el("span", { class: "k-chip", "data-tone": d.late ? "danger" : "muted", title: "Deadline: " + fmtDue(a), text: d.late ? d.text : "Deadline · " + fmtDue(a) })
         ].filter(Boolean))
       ]));
-      /* Pin to countdowns / Unpin: an action on the record (frame 33u) */
       if (a.due) {
         var major = A().isMajor(a);
         host.appendChild(el("div", { class: "k-cluster k-asg-pin", "data-ui": "asg.pin-row" }, [
@@ -245,7 +243,6 @@
       ]));
       if (a.description) host.appendChild(block("Brief", el("p", { class: "k-asg-text", text: a.description })));
 
-      /* subtasks: tick, delete, add */
       var subs = a.subtasks || [];
       var subWrap = el("div", { class: "k-asg-subs" });
       subs.forEach(function (s, idx) {
@@ -289,7 +286,6 @@
         }))));
       }
 
-      /* attachments — the existing store, under this assignment's ref */
       var attWrap = el("div", { class: "k-asg-att" });
       host.appendChild(block("Attachments", attWrap));
       if (KOS.attach && KOS.attach.available && KOS.attach.available()) {
@@ -313,7 +309,6 @@
                 el("span", { class: "k-asg-subtask-t", text: r.name }),
                 el("span", { class: "k-asg-file-size k-mono", text: r.blob && r.blob.size ? size : "on another device" })]),
               r.blob && r.blob.size ? el("button", { type: "button", class: "k-btn k-btn--sm k-btn--quiet", "aria-label": "Download " + r.name, text: "⤓", onclick: function () {
-                /* with the writing on it, as everywhere (KOS.files.withWriting) */
                 var go = function (blob, name) { var u = URL.createObjectURL(blob), dl = el("a", { href: u, download: name }); document.body.appendChild(dl); dl.click(); dl.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 30000); };
                 if (KOS.files && KOS.files.withWriting) KOS.files.withWriting({ fileId: r.fileId || ("att" + r.id), name: r.name, mime: r.mime, store: "files" }, r.blob).then(function (x) { go(x.blob, x.name); });
                 else go(r.blob, r.name);
@@ -324,30 +319,30 @@
           });
           attWrap.appendChild(el("button", { type: "button", class: "k-link", text: "⇪ Attach a file…", title: "Or drop files here", onclick: function () { fileIn.click(); } }));
         });
-        /* drop anywhere (files plan §6): files dropped here attach here */
         if (KOS.files) KOS.files.dropTarget(attWrap, { kind: "assignment", id: String(a.id) }, function () { repaint(); });
       } else {
         attWrap.appendChild(el("p", { class: "k-muted", text: "File attachments need IndexedDB, which this context doesn't provide." }));
       }
       if (a.notes) host.appendChild(block("Notes", el("p", { class: "k-asg-text", text: a.notes })));
 
-      /* the way forward: focus on it, and the status transitions spelled out */
       var actions = el("div", { class: "k-asg-actions", "data-ui": "asg.detail-actions" });
+      var fin = a.status === "complete" || a.status === "submitted";
+      var reopenTo = a.progress > 0 ? "inProgress" : "notStarted";
       A().STATUSES.forEach(function (s) {
         if (s.v === a.status) return;
-        var label = s.v === "complete" ? "✓ Complete" : s.v === "submitted" ? "⇪ Submitted"
-          : s.v === "notStarted" ? "↺ Reopen" : s.label;
-        if ((a.status === "complete" || a.status === "submitted") && s.v === "inProgress") label = "↺ Reopen";
+        if (fin && (s.v === "notStarted" || s.v === "inProgress") && s.v !== reopenTo) return;
+        var label = fin && s.v === reopenTo ? "↺ Reopen"
+          : s.v === "complete" ? "✓ Complete" : s.v === "submitted" ? "⇪ Submitted" : s.label;
         actions.appendChild(el("button", { type: "button", class: "k-btn k-btn--sm", text: label,
           onclick: function () { A().setStatus(rid(), s.v); repaint(); o.onChange && o.onChange(); } }));
       });
       host.appendChild(el("div", { class: "k-asg-foot" }, [
-        a.subject ? el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", text: "◉ Focus on this", onclick: function () {
+        el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", text: "◉ Focus on this", onclick: function () {
           if (o.onLeave) o.onLeave();
           KOS.show("focus", { assignmentId: id });
-        } }) : null,
+        } }),
         actions
-      ].filter(Boolean)));
+      ]));
     }
     function stat(k, v) {
       return el("div", { class: "k-asg-stat" }, [el("span", { text: k }), el("b", { text: v })]);
@@ -359,14 +354,13 @@
     return { repaint: repaint };
   }
 
-  /* ================= create / edit ================= */
   function editModal(id, done) {
     var existing = id != null ? A().get(id) : null;
     var a = existing || A().normalise({});
     var overlay = el("div", { class: "k-dialog-overlay" });
     overlay.close = function () { overlay.remove(); };
-    function f(label, control, wide) {
-      return el("label", { class: "k-field" + (wide ? " k-field--wide" : "") }, [el("span", { class: "k-field-label", text: label }), control]);
+    function f(label, control, wide, extra) {
+      return el("label", { class: "k-field" + (wide ? " k-field--wide" : "") }, [el("span", { class: "k-field-label", text: label }), control, extra || null].filter(Boolean));
     }
     function input(type, value, attrs) {
       var i = el("input", Object.assign({ type: type, class: "k-input" }, attrs || {}));
@@ -380,6 +374,8 @@
     }
 
     var title = input("text", a.title || "", { placeholder: "e.g. NEA writeup — analysis section" });
+    var titleErr = el("span", { id: "asg-title-err", class: "k-field-err", "data-ui": "asg.title-err", role: "alert", hidden: "" });
+    title.addEventListener("input", function () { if (title.value.trim()) { title.removeAttribute("aria-invalid"); title.removeAttribute("aria-describedby"); titleErr.hidden = true; } });
     var subj = select([["", "No subject"]].concat(KOS.subjects.ids().map(function (sid) { return [sid, KOS.subjects.name(sid)]; })), a.subject || "");
     var type = select(A().TYPES.map(function (t) { return [t.v, t.label]; }), a.type || "homework");
     var desc = el("textarea", { class: "k-input", rows: "2", placeholder: "What is actually being asked for?" });
@@ -389,14 +385,12 @@
     var dueTime = input("time", a.dueTime || "");
     var status = select(A().STATUSES.map(function (s) { return [s.v, s.label]; }), a.status || "notStarted");
     var priority = select(A().PRIORITIES.map(function (x) { return [String(x.v), x.label]; }), String(a.priority || 0));
-    /* ST-40: with subtasks, progress is theirs — shown, not typed */
     var fromSubs = !!(existing && (a.subtasks || []).length);
     var progress = input("number", a.progress || 0, fromSubs ? { min: "0", max: "100", step: "5", readonly: "", "aria-readonly": "true", "data-ui": "asg.progress-derived" } : { min: "0", max: "100", step: "5" });
     var estimate = input("number", a.estimateMins || 0, { min: "0", step: "15", title: "Minutes" });
     var actual = input("number", a.actualMins || 0, { min: "0", step: "15", title: "Minutes" });
     var notes = el("textarea", { class: "k-input", rows: "3", placeholder: "Notes, feedback, what to fix…" });
     notes.value = a.notes || "";
-    /* where it shows is derived (invariant 147) */
     var whereNote = el("p", { class: "k-rt-where", "data-ui": "asg.where" });
     function paintWhere() {
       var probe = { type: type.value, priority: +priority.value, estimateMins: +estimate.value || 0, due: due.value || null, countdown: a.countdown || null };
@@ -423,9 +417,6 @@
       alertBox.appendChild(b);
     });
 
-    /* related topics — the shared topic picker (frame 17d). A unit or
-       parent is kept as picked; the subject follows the topics chosen
-       while it has not been set by hand. */
     var subjTouched = !!a.subject;
     subj.addEventListener("change", function () { subjTouched = true; });
     var topics = KOS.topicPicker({ label: "Related topics", multi: true, value: A().refsOf(a),
@@ -437,7 +428,15 @@
     topics.el.classList.add("k-field--wide");
 
     function save() {
-      if (!title.value.trim()) { KOS.ui.toast("An assignment needs a title.", true); return; }
+      if (!title.value.trim()) {
+        title.setAttribute("aria-invalid", "true");
+        title.setAttribute("aria-describedby", "asg-title-err");
+        titleErr.textContent = "An assignment needs a title.";
+        titleErr.hidden = false;
+        title.focus();
+        KOS.ui.toast("An assignment needs a title.", true);
+        return;
+      }
       var patch = {
         title: title.value, subject: subj.value || null, type: type.value,
         description: desc.value, assigned: assigned.value || null,
@@ -450,8 +449,6 @@
       if (existing) {
         var wasStatus = existing.status;
         rec = A().update(existing.id, patch);
-        /* route a status change through setStatus so the stamps and the
-           one-time governor log stay in one place */
         if (rec && rec.status !== wasStatus) A().setStatus(rec.id, rec.status);
       } else {
         rec = A().add(patch);
@@ -469,7 +466,7 @@
         el("button", { type: "button", class: "k-iconbtn k-iconbtn--sm", "aria-label": "Close", text: "✕", onclick: overlay.close })
       ]),
       el("div", { class: "k-dialog-body k-asg-grid", "data-ui": "ui.form" }, [
-        f("Title", title, true),
+        f("Title", title, true, titleErr),
         f("Subject", subj), f("Type", type),
         f("Description", desc, true),
         f("Assigned", assigned), f("Due date", due), f("Due time", dueTime),
@@ -482,8 +479,6 @@
       ]),
       el("div", { class: "k-dialog-foot" }, [
         existing ? el("button", { type: "button", class: "k-btn k-btn--danger", "data-intent": "danger", text: "Delete", onclick: function () {
-          /* name the files that go with it: only those nothing else links
-             (ST-25); a file linked elsewhere stays and loses this link */
           A().soleFiles(existing.id, function (err, going) {
             var names = (going || []).map(function (r) { return "“" + r.name + "”"; });
             KOS.ui.confirm({ title: "Delete this assignment?", danger: true, confirm: "Delete",
@@ -507,7 +502,6 @@
   }
   KOS.assignmentEditor = editModal;
 
-  /* detail as a dialog (Home, Calendar, search, narrow tracker) */
   function detailModal(id, done, onClose) {
     if (!A().get(id)) return null;
     var overlay = el("div", { class: "k-dialog-overlay" });
@@ -527,7 +521,6 @@
   KOS.assignmentDetail = detailModal;
   KOS.relDue = relDue;
 
-  /* the alert ticker — in-app only, same honesty as the calendar's */
   function tick() {
     if (!KOS.assignments) return;
     KOS.assignments.checkAlerts().forEach(function (f) {

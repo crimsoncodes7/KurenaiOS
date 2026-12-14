@@ -165,9 +165,11 @@
     var scope = KOS.ui.tabs([[null, "All", "All subjects"]].concat(SUBJECTS.map(function (s) { return [s, SHORT[s], NAME[s]]; })).map(function (p) {
       return { label: p[2], short: p[1], active: sid === p[0] && !ref,
         onSelect: function () { KOS.show("cardstats", p[0] ? { subject: p[0] } : undefined, { _nav: true }); } };
-    }), { variant: "workspace", label: "Card statistics scope", className: "cardstats-scope-tabs" });
-    var head = main.parentNode && main.parentNode.querySelector("[data-ui~='ui.page-actions']");
-    if (head) head.insertBefore(scope, head.firstChild); else main.appendChild(scope);
+    }), { variant: "workspace", label: "Card statistics scope", className: "k-cs-scope" });
+    main.appendChild(el("div", { class: "k-cs-scopebar", "data-ui": "review.scope-bar" }, [
+      el("span", { class: "k-kicker", text: "Scope" }),
+      scope
+    ]));
     if (ref) {
       var leaf = KOS.hub.BYREF[sid] && KOS.hub.BYREF[sid][ref];
       main.appendChild(el("div", { class: "k-cs-crumb", "data-ui": "ui.crumbs" }, [
@@ -188,11 +190,11 @@
 
     if (!tracked.length) {
       var scopeTile = KOS.ui.statTile({ value: cards.length, label: "Cards in scope", suppressZero: true });
-      if (scopeTile) main.appendChild(el("div", { class: "k-card k-cs-strip", "data-ui": "review.stats-strip ui.stat-strip" }, [scopeTile]));
+      var strip = scopeTile ? el("div", { class: "k-cs-strip k-cs-strip--single", "data-ui": "review.stats-strip ui.stat-strip", "data-state": "single" }, [scopeTile]) : null;
       var empty = KOS.ui.emptyState({ compact: true, mark: "記", title: "No review history in this scope",
         body: "Rate some cards from a topic's Flashcards tab; the scheduling charts appear once there is enough evidence to read." });
       empty.setAttribute("data-ui", empty.getAttribute("data-ui") + " review.stats-empty");
-      main.appendChild(empty);
+      main.appendChild(el("div", { class: "k-cs-emptywrap", "data-ui": "review.stats-emptywrap" }, [strip, empty].filter(Boolean)));
       return;
     }
 
@@ -310,7 +312,7 @@
     var DIFF = [["1–3", 0, 3, "var(--teal)"], ["3–5", 3, 5, "var(--green)"], ["5–7", 5, 7, "var(--amber)"],
       ["7–9", 7, 9, "var(--amber)"], ["9–10", 9, 11, "var(--red-soft)"]];
     main.appendChild(el("div", { class: "k-cs-row k-cs-row--even" }, [
-      chart("Due forecast", "next 14 days", bars(forecast, { color: "var(--s3)" })),
+      chart("Due forecast", "next 14 days", bars(forecast, { color: color })),
       chart("Recall today", "the predicted chance you remember each card now", bars(binned(RECALL, function (m) { return m.r; }), {}), "review.recall")
     ]));
 
@@ -398,7 +400,7 @@
             el("td", { class: "k-mono", text: String(r.due) }),
             el("td", { class: "k-mono", "data-state": r.lapses ? "hot" : null, text: String(r.lapses) }),
             el("td", { class: "k-mono", text: r.recall == null ? "—" : Math.round(100 * r.recall) + "%" }),
-            el("td", {}, [eff.band ? el("span", { class: "k-spine-dot", "data-band": eff.band, title: KOS.rag.BANDS[eff.band].label }) : el("span", { class: "k-muted", text: "—" })]),
+            el("td", {}, [eff.band ? el("span", { class: "k-spine-dot", "data-band": eff.band, role: "img", "aria-label": KOS.rag.BANDS[eff.band].label, title: KOS.rag.BANDS[eff.band].label }) : el("span", { class: "k-muted", text: "—" })]),
             el("td", {}, [el("button", { type: "button", class: "k-link", title: "Charts for " + r.ref + " " + r.title, text: "charts →", onclick: function () {
               KOS.show("cardstats", { subject: r.sid, ref: r.ref });
             } })])

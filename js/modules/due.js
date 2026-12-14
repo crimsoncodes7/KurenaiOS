@@ -1,14 +1,5 @@
 /* Kurenai OS — modules/due.js
-   The global "Due Today" queue (FR-1.2): every card — curriculum and custom,
-   across all three subjects and the personal bucket — whose due date
-   has arrived, most-overdue first. Per-topic browsing stays on each topic's
-   Flashcards tab; this view is the daily clearing house.
-
-   Graphite (frame 9a): the overview is the queue as a hero (how many, how
-   overdue, the subject split and the two ways in), the next seven days,
-   the queue by topic (each one reviewable on its own), and a side column
-   with the personal deck, the backlog warning and today so far. A run
-   (opts.run) replaces the overview with the flashcard session.          */
+   Global "Due Today" queue and review runs. */
 (function () {
   "use strict";
   var el = KOS.ui.el;
@@ -30,15 +21,7 @@
     var cut = run.indexOf(":"), sid = run.slice(0, cut), ref = run.slice(cut + 1);
     return due.filter(function (c) { return c.sid === sid && (ref === "*" || c.ref === ref); });
   }
-  /* "Cram this scope" (roadmap 5.8, 29w): an assessment's due cards, then
-     the cards on its weakest leaves whose recall today is under 75%,
-     weakest first; the review itself is the ordinary review */
-  /* UR-26: a cram is the scope's cards whatever their schedule — the button
-     counts them (its due ones, else up to CRAM_MIN of all), and the run
-     holds what it counted: due first, then the weakest (recall under 75%),
-     then cards never rated, then the rest by lowest recall. It used to
-     take only the due and the weak, so with the queue cleared and most
-     cards unrated it opened "Queue clear. Nothing is due". */
+  /* Cram a scope (due first, then weakest, fresh, rest) up to CRAM_MIN */
   var CRAM_MIN = 40;
   function scopeCards(aid, due) {
     var a = KOS.exams && KOS.exams.get(aid);
@@ -82,6 +65,11 @@
     return sid === KOS.srs.PERSONAL_SID ? (ref === "vn" ? "Visual novel quotes" : "Personal cards") : ref;
   }
 
+  function nextStep() {
+    var p = KOS.homeFocusPlan ? KOS.homeFocusPlan() : null;
+    if (p && p.kicker !== "Clear" && p.go) return el("button", { type: "button", class: "k-btn k-btn--primary", "data-ui": "review.next-step", text: p.cta || ("Continue: " + p.label + " →"), onclick: p.go });
+    return el("button", { type: "button", class: "k-btn k-btn--primary", "data-ui": "review.next-step", text: "Study a topic →", onclick: function () { KOS.show("subject", "compsci"); } });
+  }
   KOS.review.renderDue = function (main, opts) {
     opts = opts || {};
     KOS.shell.tree("none");
@@ -121,7 +109,7 @@
           text: "Start review · all " + due.length, onclick: function () { KOS.show("review", { tab: "due", run: "all" }); } }),
         overdue ? el("button", { type: "button", class: "k-btn", "data-ui": "review.overdue-first", text: "Overdue first",
           onclick: function () { KOS.show("review", { tab: "due", run: "overdue" }); } }) : null
-      ].filter(Boolean)) : null
+      ].filter(Boolean)) : !(KOS.questions && KOS.questions.dueToday().total) ? el("div", { class: "k-rv-go" }, [nextStep()]) : null
     ].filter(Boolean));
 
     /* ---- the next seven days ---- */
@@ -141,20 +129,20 @@
     });
     if (KOS.questions) { var qt = KOS.questions.dueToday(today).total; days[0].n += qt; scheduled += qt; }
     var peak = Math.max(1, days.reduce(function (a, d) { return Math.max(a, d.n); }, 0));
-    var week = el("section", { class: "k-card k-rv-week", "data-ui": "review.week", "aria-label": "Next 7 days" }, [
+    var week = el("section", { class: "k-card k-rv-week", "data-ui": "review.week", "data-state": scheduled ? null : "empty", "aria-label": "Next 7 days" }, [
       el("div", { class: "k-card-head" }, [
         el("span", { class: "k-card-title", text: "Next 7 days" }),
         el("span", { class: "k-card-meta k-spacer", text: scheduled ? scheduled + " scheduled · every kind" : "nothing scheduled" })
       ]),
-      el("div", { class: "k-rv-chart", role: "img", "aria-label": days.map(function (d, j) {
+      scheduled ? el("div", { class: "k-rv-chart", role: "img", "aria-label": days.map(function (d, j) {
         return (j ? DOW[new Date(d.iso + "T12:00:00").getDay()] : "Today") + " " + d.n; }).join(", ") }, days.map(function (d, j) {
         return el("div", { class: "k-rv-day", "data-state": j === 0 ? "today" : null }, [
           el("span", { class: "k-rv-day-n", text: d.n ? String(d.n) : "" }),
           el("span", { class: "k-rv-day-bar", style: "--h: " + Math.round(100 * d.n / peak) + "%" }),
           el("span", { class: "k-rv-day-l", text: DOW[new Date(d.iso + "T12:00:00").getDay()] })
         ]);
-      }))
-    ]);
+      })) : null
+    ].filter(Boolean));
     main.appendChild(el("div", { class: "k-rv-row" }, [hero, week]));
     var QB = KOS.questions ? KOS.questions.dueToday(today) : null;
     if (QB) main.appendChild(kindsStrip(due, QB));
@@ -258,25 +246,24 @@
     });
     var reviewedV = el("span", { class: "k-card-row-v", "data-ui": "review.today-n", text: String(reviewed) });
     var accV = el("span", { class: "k-card-row-v", "data-ui": "review.today-acc", text: graded ? Math.round(100 * good / graded) + "%" : "—" });
-    /* bk:study-core#1: the counts are the review log's (one row a rating,
-       whichever page rated it); the session figures above stand in until
-       it is read, and stay if it cannot be */
+    var todayCard = el("section", { class: "k-card", "data-ui": "review.today", "aria-label": "Today so far", hidden: reviewed ? null : "" }, [
+      el("div", { class: "k-card-head" }, [el("span", { class: "k-card-title", text: "Today so far" })]),
+      el("div", { class: "k-card-row" }, [el("span", { class: "k-card-row-k", text: "Reviewed" }), reviewedV]),
+      el("div", { class: "k-card-row" }, [el("span", { class: "k-card-row-k", text: "Accuracy" }), accV]),
+      secs >= 60 ? el("div", { class: "k-card-row", "data-ui": "review.today-time" }, [el("span", { class: "k-card-row-k", text: "Time" }), el("span", { class: "k-card-row-v", text: Math.round(secs / 60) + " min" })]) : null
+    ]);
     if (KOS.reviewLog && KOS.reviewLog.available() && KOS.reviewLog.range) {
       KOS.reviewLog.range(today, today, function (err, rows) {
         if (err || !reviewedV.isConnected) return;
         var keys = {}, n = 0, ok = 0;
         rows.filter(KOS.reviewLog.isCard).forEach(function (r) { keys[r.key] = true; n++; if (r.g >= 3) ok++; });
-        reviewedV.textContent = String(Object.keys(keys).length);
+        var cnt = Object.keys(keys).length;
+        reviewedV.textContent = String(cnt);
         accV.textContent = n ? Math.round(100 * ok / n) + "%" : "—";
+        todayCard.hidden = !cnt && !reviewed;
       });
     }
-    side.appendChild(el("section", { class: "k-card", "data-ui": "review.today", "aria-label": "Today so far" }, [
-      el("div", { class: "k-card-head" }, [el("span", { class: "k-card-title", text: "Today so far" })]),
-      el("div", { class: "k-card-row" }, [el("span", { class: "k-card-row-k", text: "Reviewed" }), reviewedV]),
-      el("div", { class: "k-card-row" }, [el("span", { class: "k-card-row-k", text: "Accuracy" }), accV]),
-      /* ST-37: the batches log their rating time (metrics.secs); a zero is not printed (77) */
-      secs >= 60 ? el("div", { class: "k-card-row", "data-ui": "review.today-time" }, [el("span", { class: "k-card-row-k", text: "Time" }), el("span", { class: "k-card-row-v", text: Math.round(secs / 60) + " min" })]) : null
-    ]));
+    side.appendChild(todayCard);
     main.appendChild(el("div", { class: "k-rv-row" }, [topics, side]));
   };
 
@@ -422,10 +409,10 @@
       el("span", { class: "k-rv-runwhat", text: cards.length ? cards.length + (cards.length === 1 ? " card · " : " cards · ") + what : what })
     ]));
     if (!cards.length) {
-      main.appendChild(el("div", { class: "k-rv-clear", "data-ui": "review.due-clear" }, [
-        el("span", { class: "k-kanji", lang: "ja", "aria-hidden": "true", text: "澄" }),
-        el("span", { text: "Queue clear. Nothing is due — cards come back here when their recall dips to your target." })
-      ]));
+      var clr = KOS.ui.emptyState({ compact: true, mark: "澄", title: "Queue clear",
+        body: "Nothing is due — cards come back here when their recall dips to your target.", action: nextStep() });
+      clr.setAttribute("data-ui", (clr.getAttribute("data-ui") || "") + " review.due-clear");
+      main.appendChild(clr);
       return;
     }
     var holder = el("div", { class: "k-fc", "data-ui": "fc.wrap" });
