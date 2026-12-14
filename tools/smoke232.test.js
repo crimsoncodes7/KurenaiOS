@@ -501,6 +501,18 @@ async function main() {
       assert(stats.lastTh === "Charts", "ST-14: last column header should be 'Charts', got: " + stats.lastTh);
       assert(stats.rectCount >= 2 && !stats.anyS3, "ST-16: Due forecast bars must not use --s3");
 
+      // Scope tab in body preserves focus on in-place redraw (AX-48 / ST-39)
+      const scFocus = await ch.evaluate(`(async () => {
+        const btns = [...document.querySelectorAll("[data-ui~='review.scope-bar'] [data-ui~='ui.tab']")];
+        const b = btns[1];
+        const want = b && (b.getAttribute("aria-label") || b.textContent.trim());
+        b.focus(); b.click();
+        await new Promise(r => setTimeout(r, 150));
+        const a = document.activeElement;
+        return { want, got: a && (a.getAttribute("aria-label") || a.textContent.trim()) };
+      })()`);
+      assert(scFocus.want && scFocus.got === scFocus.want, "ST-39: scope tab lost focus on redraw: " + JSON.stringify(scFocus));
+
       // Empty account Card stats combines scope figure + empty state in one card
       await setVP(chEmpty, 1440, 900, false);
       await show(chEmpty, "cardstats", undefined, "[data-ui~='review.stats-empty']");
