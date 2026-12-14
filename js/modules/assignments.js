@@ -172,7 +172,11 @@
       ].filter(Boolean));
       return node;
     }
-    function select(id) { selectedId = id; refresh(); }
+    function select(id) {
+      selectedId = id;
+      refresh();
+      if (window.matchMedia && window.matchMedia("(max-width: 1240px)").matches) detailModal(id, refresh);
+    }
     function paintPanel() {
       panel.innerHTML = "";
       if (selectedId == null || !A().get(selectedId)) {
@@ -189,10 +193,7 @@
      open (Home, Calendar, search) render the same thing */
   function detailBody(host, id, o) {
     o = o || {};
-    /* the live record, followed by object: a pull that re-keys it (an old
-       numeric id colliding with another device's) moves the object to its
-       new id, and every action here acts on that, never on the other
-       device's record that took the old id (December audit SY-38) */
+    /* follow by object in case a cloud pull re-keys the record (SY-38) */
     var held = A().get(id);
     function rid() { if (held && held.id != null && A().get(held.id) === held) id = held.id; return id; }
     function repaint() {
@@ -248,8 +249,8 @@
         var cb = el("input", { type: "checkbox", class: "k-box", "aria-label": (s.done ? "Untick " : "Tick ") + s.text,
           onchange: function () { A().subToggle(rid(), s.id, cb.checked); repaint(); o.onChange && o.onChange(); } });
         cb.checked = !!s.done;
-        subWrap.appendChild(el("div", { class: "k-asg-sub", "data-state": s.done ? "done" : null }, [
-          cb, el("span", { class: "k-asg-sub-t", text: s.text }),
+        subWrap.appendChild(el("div", { class: "k-asg-subtask", "data-state": s.done ? "done" : null }, [
+          cb, el("span", { class: "k-asg-subtask-t", text: s.text }),
           el("button", { type: "button", class: "k-asg-x", "aria-label": "Delete subtask", text: "✕",
             onclick: function () {
               var snap = { id: s.id, text: s.text, done: !!s.done };
@@ -299,16 +300,14 @@
         } });
         attWrap.appendChild(fileIn);
         A().attachmentsFor(a, function (err, rows) {
-          /* files plan R0: an attachment opens in the app's viewer, with
-             download, instead of being a name you cannot open */
           (rows || []).forEach(function (r) {
             var kind = r.mime === "application/pdf" ? "PDF" : /^image\//.test(r.mime || "") ? "Image" : (r.name.split(".").pop() || "File").toUpperCase();
             var size = KOS.ui.bytes(r.size);
-            attWrap.appendChild(el("div", { class: "k-asg-sub k-asg-file", "data-ui": "asg.file" }, [
+            attWrap.appendChild(el("div", { class: "k-asg-subtask k-asg-file", "data-ui": "asg.file" }, [
               el("button", { type: "button", class: "k-asg-file-open", "data-ui": "asg.file-open", "aria-label": "Open " + r.name,
                 onclick: function () { if (KOS.files) KOS.files.openRec(r); else KOS.attach.openViewer(r); } }, [
                 el("span", { class: "k-asg-file-kind", "aria-hidden": "true", text: kind }),
-                el("span", { class: "k-asg-sub-t", text: r.name }),
+                el("span", { class: "k-asg-subtask-t", text: r.name }),
                 el("span", { class: "k-asg-file-size k-mono", text: r.blob && r.blob.size ? size : "on another device" })]),
               r.blob && r.blob.size ? el("button", { type: "button", class: "k-btn k-btn--sm k-btn--quiet", "aria-label": "Download " + r.name, text: "⤓", onclick: function () {
                 /* with the writing on it, as everywhere (KOS.files.withWriting) */
@@ -394,8 +393,7 @@
     var actual = input("number", a.actualMins || 0, { min: "0", step: "15", title: "Minutes" });
     var notes = el("textarea", { class: "k-input", rows: "3", placeholder: "Notes, feedback, what to fix…" });
     notes.value = a.notes || "";
-    /* where it shows is derived (roadmap 5.10, invariant 147): a note,
-       re-read as the fields change, in place of the two old checkboxes */
+    /* where it shows is derived (invariant 147) */
     var whereNote = el("p", { class: "k-rt-where", "data-ui": "asg.where" });
     function paintWhere() {
       var probe = { type: type.value, priority: +priority.value, estimateMins: +estimate.value || 0, due: due.value || null, countdown: a.countdown || null };
