@@ -1,21 +1,5 @@
 /* Kurenai OS — engines/flashcards.js
-   FSRS flashcard sessions (FR-1.2/1.4/1.5) + custom-card CRUD (FR-1.1).
-
-   KOS.flashcards.session(holder, cards, opts)
-     the core review engine over any card list (per-topic or the global due
-     queue). 4-point rating: Again requeues the card into THIS session and
-     resets its long-term schedule; Hard/Good/Easy graduate it.
-   KOS.flashcards.mount(holder, sid, ref, {onEdit})
-     the per-topic tab: session over the effective deck (the curriculum's
-     cards, or the user's fork of them, plus custom cards) and the deck
-     browser with per-card schedule metrics. Editing lives in the study editor
-     (modules/editor.js); onEdit opens it.
-
-   Graphite (frame 8d): a centred column — the mode pills, a row of pips,
-   the card over a second card's edge, the four ratings (each naming the
-   interval it schedules), one line of the card's history, the keys, and
-   the deck's figures with the session's controls. Every element carries
-   its hook explicitly.                                                    */
+   FSRS flashcard sessions and custom-card CRUD. */
 (function () {
   "use strict";
   var el = KOS.ui.el, store = KOS.store;
@@ -29,9 +13,6 @@
   var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   var DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
-  /* per-ref tallies (state.study.fc) — LOAD-BEARING, not legacy: the home
-     dashboard ("Flashcards reviewed") and each subject dashboard read these.
-     The schedule (KOS.srs, FSRS) owns scheduling; this owns the lifetime counts. */
   function stats(sid, ref) {
     var st = store.state.study = store.state.study || {};
     var fc = st.fc = st.fc || {};
@@ -216,9 +197,6 @@
     var badges = el("div", { class: "k-fc-badges", "data-ui": "fc.badges" });
     var infoWrap = el("div", { class: "k-fc-info", "data-ui": "fc.info", hidden: "" });
 
-    /* audit REF-8: the engine had no keyboard support at all. The keys are
-       printed beside the card, because a shortcut nobody can see is a
-       shortcut nobody uses (review B: in the panel, not on every button) */
     var keyHint = el("p", { class: "k-fc-keys", "data-ui": "fc.keys" }, [
       el("span", {}, [kbd("Space"), " flip"]), el("span", {}, [kbd("1"), "–", kbd("4"), " Again → Easy"]), el("span", {}, [kbd("→"), " reveal, then Good"])
     ]);
