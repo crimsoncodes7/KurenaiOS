@@ -442,13 +442,13 @@
         var w = b.worked;
         var tag = w.tag || "example";
         var tagLabel = { example: "Worked example", exam: "Exam-style", variation: "Variation", check: "Check" }[tag] || "Worked example";
-        /* "Write it out" (roadmap 6.5, 30l): the example's own fingerprint
-           finds it again in the topic's notes when the button is pressed */
-        html += '<figure class="k-n-worked" data-ui="content.worked" data-kind="' + esc(tag) + '" data-w="' + wkey(w) + '">' + COPY_BTN +
-          ((w.steps || []).length > 1 ? '<button class="k-n-writeout" data-ui="content.writeout" type="button">Write it out</button>' : "") +
+        /* "Write it out" (30l): fingerprint locates example in notes */
+        html += '<figure class="k-n-worked" data-ui="content.worked" data-kind="' + esc(tag) + '" data-w="' + wkey(w) + '">' +
           '<figcaption class="k-n-worked-head"><span class="k-chip" data-tone="teal">' + esc(tagLabel) + "</span>" +
           (w.title ? '<span class="k-n-worked-title">' + inline(w.title) + "</span>" : "") +
-          (w.src ? '<span class="k-n-worked-src">' + inline(w.src) + "</span>" : "") + "</figcaption>" +
+          (w.src ? '<span class="k-n-worked-src">' + inline(w.src) + "</span>" : "") +
+          ((w.steps || []).length > 1 ? '<button class="k-n-writeout" data-ui="content.writeout" type="button">Write it out</button>' : "") +
+          COPY_BTN + "</figcaption>" +
           (w.q ? '<div class="k-n-wrow"><span class="k-n-wlabel">Given</span><div class="k-n-wbody">' + (typeof w.q === "string" ? '<div class="k-n-wq">' + rich(w.q) + "</div>" : renderBlocks(w.q)) +
             /* the question's own figure (5.19, 43a): a graph, a diagram, a table */
             (w.fig && window.KOS.figures ? KOS.figures.renderAll(w.fig) : "") + "</div></div>" : "") +

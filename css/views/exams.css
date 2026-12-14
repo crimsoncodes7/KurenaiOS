@@ -516,7 +516,7 @@ button.k-ex-tag { cursor: pointer; min-block-size: var(--hit-dense); }
 .k-exr-top { display: flex; align-items: center; gap: var(--sp-12); }
 .k-exr-logo { inline-size: var(--sp-32); block-size: var(--sp-32); object-fit: contain; }
 .k-exr-name { font-size: var(--fs-13); color: var(--muted); }
-.k-exr-body { flex: 1 1 auto; display: grid; grid-template-columns: minmax(0, 1fr) var(--ex-room-ring) minmax(0, 1fr); gap: var(--sp-40); align-items: center; min-block-size: 0; }
+.k-exr-body { flex: 1 0 auto; display: grid; grid-template-columns: minmax(0, 1fr) var(--ex-room-ring) minmax(0, 1fr); gap: var(--sp-40); align-items: center; min-block-size: auto; }
 .k-exr-left { display: flex; flex-direction: column; align-items: flex-end; gap: var(--sp-10); min-inline-size: 0; }
 .k-exr-left > *, .k-exr-right > * { inline-size: 100%; max-inline-size: var(--ex-room-side); }
 .k-exr-left > .k-ex-eyebrow { text-align: end; }

@@ -217,7 +217,7 @@ background-size: calc(var(--ink-square) * 2) calc(var(--ink-square) * 2), calc(v
 
 /* ---------- the floating palette and names on long press (30b, 30r) ---------- */
 .k-ink-barwrap[data-state~="floating"] { display: none; }
-.k-ink-pal { position: fixed; inset-inline-start: var(--pal-x, auto); inset-block-start: var(--pal-y, auto); z-index: var(--z-focus);
+.k-ink-pal { position: fixed; inset-inline-start: var(--pal-x, auto); inset-block-start: var(--pal-y, auto); z-index: var(--z-focus); max-inline-size: calc(100vw - var(--sp-16));
   display: flex; flex-direction: column; align-items: center; gap: var(--sp-2); padding: var(--sp-6); border-radius: var(--ink-pal-r);
   background: var(--s2); box-shadow: inset 0 0 0 var(--hairline) var(--line), var(--elev-3); touch-action: none; }
 .k-ink-pal[data-state~="over-modal"] { z-index: calc(var(--z-modal) + 1); }
@@ -230,6 +230,8 @@ background-size: calc(var(--ink-square) * 2) calc(var(--ink-square) * 2), calc(v
 .k-ink-pal .k-ink-tool { min-inline-size: var(--ink-pal-tool); }
 .k-ink-pal[data-state~="icons"] .k-ink-tool { min-inline-size: var(--hit-coarse); }
 .k-ink-pal[data-state~="icons"] .k-ink-tool-l { display: none; }
+.k-ink-pal[data-state~="icons"] .k-ink-pal-colour { flex-direction: row; flex-wrap: nowrap; gap: var(--sp-2); padding-inline: var(--sp-4); }
+.k-ink-pal[data-state~="icons"] .k-ink-pal-colour > span:not(.k-ink-dot, .k-btn-caret) { position: absolute; inline-size: var(--hairline); block-size: var(--hairline); overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .k-ink-pal-grip { min-inline-size: var(--hit); min-block-size: var(--hit); padding: 0; display: grid; place-items: center; background: none; box-shadow: none; color: var(--muted); cursor: grab; touch-action: none; }
 .k-ink-pal-colour { flex-direction: column; }
 .k-ink-tip { position: fixed; inset-inline-start: var(--tip-x); inset-block-start: var(--tip-y); z-index: var(--z-toast); max-inline-size: var(--ink-tip-max);
@@ -329,7 +331,7 @@ background-size: calc(var(--ink-square) * 2) calc(var(--ink-square) * 2), calc(v
 .k-drill-check { padding: var(--sp-10) var(--sp-12); border-radius: var(--r-14); border: var(--hairline) dashed var(--amber); display: flex; flex-direction: column; gap: var(--sp-6); }
 .k-drill-check p { margin: 0; }
 .k-topic-worktools { display: flex; flex-wrap: wrap; gap: var(--sp-8); }
-.k-n-writeout { position: absolute; inset-block-start: var(--sp-8); inset-inline-end: calc(var(--sp-8) * 9); padding: var(--sp-2) var(--sp-9); border-radius: var(--r-pill); background: var(--wash-teal); color: var(--teal); font-size: var(--fs-12); min-block-size: 0; }
+.k-n-writeout { margin-inline-start: auto; flex: 0 0 auto; padding: var(--sp-2) var(--sp-9); border-radius: var(--r-pill); background: var(--wash-teal); color: var(--teal); font-size: var(--fs-12); min-block-size: 0; }
 @media (max-width: 860px) {
 .k-drill-blurt[data-state~="compare"], .k-drill-diagram { grid-template-columns: minmax(0, 1fr); }
 }
@@ -391,7 +393,7 @@ background-size: calc(var(--ink-square) * 2) calc(var(--ink-square) * 2), calc(v
 .k-asg-file-open { flex: 1 1 auto; min-inline-size: 0; display: flex; align-items: center; gap: var(--sp-8); padding: var(--sp-6) var(--sp-10); border-radius: var(--r-12); background: var(--s1); box-shadow: inset 0 0 0 var(--hairline) var(--line); text-align: start; }
 .k-asg-file-open:hover { box-shadow: inset 0 0 0 var(--hairline) var(--text-2); }
 .k-asg-file-kind { flex: 0 0 auto; padding: var(--sp-2) var(--sp-6); border-radius: var(--r-6); background: var(--s3); font: var(--weight-semibold) var(--fs-11) var(--font-mono); color: var(--text-2); }
-.k-asg-file-open .k-asg-sub-t { flex: 1 1 auto; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.k-asg-file-open .k-asg-subtask-t { flex: 1 1 auto; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .k-asg-file-size { font-size: var(--fs-11); color: var(--muted); }
 
 /* hold ⌘ (6.9) */
@@ -455,4 +457,7 @@ background-size: calc(var(--ink-square) * 2) calc(var(--ink-square) * 2), calc(v
 .k-ink-tex-in { inline-size: 100%; font-family: var(--font-mono); }
 .k-ink-tex-out { min-block-size: var(--hit); overflow-x: auto; }
 .k-ink-tex-err { margin: 0; color: var(--alarm); font-size: var(--fs-13); }
+@media (pointer: coarse) {
+.k-n-writeout { min-block-size: var(--hit-coarse); padding-inline: var(--sp-14); }
+}
 }

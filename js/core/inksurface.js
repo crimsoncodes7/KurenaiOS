@@ -1134,9 +1134,7 @@
       });
       undoB.disabled = !dk.canUndo();
       redoB.disabled = !dk.canRedo();
-      /* the colour and paper groups are rebuilt: emptied, the bar's scroll
-         width shrinks and the browser clamps it back to the start, so a
-         tap on Undo at the far end jumped the bar to Pen. Hold it. */
+      /* hold scrollLeft while rebuilding colour/paper */
       var left = bar.scrollLeft;
       paintColour();
       paintPaper();
@@ -1222,13 +1220,7 @@
     root.addEventListener("contextmenu", function (e) { if (e.target.closest(".k-ink-tool")) e.preventDefault(); });
   }
 
-  /* ---------- the floating palette (30b, 30r) ----------
-     The same tools as the bar, in a small palette you drag by ⠿: the six
-     used most, the colour, Undo and Redo, and Dock. Vertical against a
-     side in landscape, one row in portrait, and always one row under 700
-     (the phone tier, 30r), where the docked bar is not offered. It
-     settles against the nearest edge, 20 px in, and remembers where per
-     orientation (per device, state.ui.ink.at). */
+  /* ---------- the floating palette (30b, 30r) ---------- */
   var PHONE_Q = "(max-width: 700px)";
   function phone() { return !!(window.matchMedia && window.matchMedia(PHONE_Q).matches); }
   function orient() { return window.innerWidth > window.innerHeight ? "land" : "port"; }
@@ -1255,8 +1247,10 @@
     longPress(root, dk);
 
     function paint() {
+      var narrow = phone() && window.innerWidth < 460;
       [].forEach.call(tools.querySelectorAll("[role='radio']"), function (b) {
-        var on = b.getAttribute("data-tool") === dk.prefs.tool;
+        var id = b.getAttribute("data-tool"), on = id === dk.prefs.tool;
+        b.hidden = narrow && (id === "shape" || id === "ruler");
         b.setAttribute("aria-checked", String(on)); b.tabIndex = on ? 0 : -1; KOS.ui.state(b, "on", on);
       });
       undoB.disabled = !dk.canUndo(); redoB.disabled = !dk.canRedo();
@@ -1264,7 +1258,7 @@
       var m = optionsMenu(dk, "k-ink-tool k-ink-pal-colour");
       colourSlot.appendChild(m);
       KOS.ui.state(root, "row", phone() || orient() === "port");
-      KOS.ui.state(root, "icons", phone() && window.innerWidth < 420);
+      KOS.ui.state(root, "icons", narrow);
     }
     dk.onChange(paint);
 
@@ -1304,10 +1298,15 @@
       place(r.left + mv[0], r.top + mv[1], true);
     });
     function more() {
-      var items = [
+      var items = [];
+      if (phone() && window.innerWidth < 460) {
+        if (six.indexOf("shape") >= 0) items.push({ label: "Shape", onSelect: function () { dk.setTool("shape"); } });
+        if (six.indexOf("ruler") >= 0) items.push({ label: "Ruler", onSelect: function () { dk.setTool("ruler"); } });
+      }
+      items.push(
         { label: "Text", onSelect: function () { dk.setTool("text"); } },
         { label: "Image…", onSelect: function () { imgInput.click(); } }
-      ];
+      );
       if (opts.paper) items.push({ label: "Paper…", onSelect: function () { paperDialog(dk, opts.paper); } });
       if (!phone()) items.push({ label: "Dock the tools", onSelect: function () { dk.setDock("dock"); } });
       var m = KOS.ui.menu({ label: "More tools", className: "k-ink-pal-more", items: items });
@@ -1315,14 +1314,16 @@
       m.click();
       setTimeout(function () { m.remove(); }, 0);
     }
-    /* settle against the nearest edge, 20 px in, clear of the home bar */
+    /* settle against the nearest edge, clear of the home bar */
     function place(x, y, settle) {
-      var w = root.offsetWidth || 68, h = root.offsetHeight || 400, W = window.innerWidth, H = window.innerHeight, pad = 20;
+      var w = root.offsetWidth || 68, h = root.offsetHeight || 400, W = window.innerWidth, H = window.innerHeight, pad = phone() ? 8 : 20;
       var bottomPad = phone() ? 96 : 28;
-      x = Math.max(pad, Math.min(W - w - pad, x)); y = Math.max(pad, Math.min(H - h - bottomPad, y));
+      x = w >= W - 2 * pad ? Math.max(0, (W - w) / 2) : Math.max(pad, Math.min(W - w - pad, x));
+      y = Math.max(pad, Math.min(H - h - bottomPad, y));
       if (settle) {
         var dl = x - pad, dr = W - w - pad - x, dt = y - pad, db = H - h - bottomPad - y, m = Math.min(dl, dr, dt, db);
-        if (m === dl) x = pad; else if (m === dr) x = W - w - pad; else if (m === dt) y = pad; else y = H - h - bottomPad;
+        if (w >= W - 2 * pad) y = m === dt ? pad : H - h - bottomPad;
+        else if (m === dl) x = pad; else if (m === dr) x = W - w - pad; else if (m === dt) y = pad; else y = H - h - bottomPad;
         dk.prefs.at[orient()] = { x: Math.round(x / W * 1000) / 1000, y: Math.round(y / H * 1000) / 1000 };
         savePrefs();
       }
@@ -1343,10 +1344,7 @@
     paint();
     return root;
   }
-  /* ---------- each tool's options (asked for 26 October 2026) ----------
-     Colour where the tool leaves colour, a size of three steps, and the
-     eraser's and the lasso's mode. Every tool has some, so the bar's slot
-     never empties into a gap when the tool changes. */
+  /* ---------- each tool's options ---------- */
   function hasColour(t) { return t !== "eraser" && t !== "lasso"; }
   function sizesOf(dk) {
     var p = dk.prefs, t = p.tool;
