@@ -843,6 +843,14 @@ button.k-cx-dia[data-state~="passed"] { background: var(--code); }
 .k-ced-pop-i, .k-ced-probs { min-block-size: var(--hit-coarse); }
 .k-ced-bar:has(.k-ced-probs) { min-block-size: var(--hit-coarse); }
 .k-cx-capleft .k-link { min-block-size: var(--hit-coarse); }
+/* CO-01: keep unit squares square and capstone diamonds crisp at 44x44 touch size */
+button.k-cx-sq, .k-cx-path[data-state~="compact"] button.k-cx-sq { inline-size: var(--hit-coarse); block-size: var(--hit-coarse); }
+button.k-cx-dia, .k-cx-path[data-state~="compact"] button.k-cx-dia { display: inline-grid; place-items: center; inline-size: var(--hit-coarse); block-size: var(--hit-coarse); margin-inline: 0; transform: none; border-radius: var(--r-8); background: transparent; box-shadow: none; outline: none; }
+button.k-cx-dia::after { content: ""; inline-size: var(--cx-dia); block-size: var(--cx-dia); transform: rotate(45deg); border-radius: var(--r-2); box-shadow: inset 0 0 0 var(--ring-1-5) var(--muted); }
+button.k-cx-dia[data-state~="passed"] { background: transparent; }
+button.k-cx-dia[data-state~="passed"]::after { background: var(--code); box-shadow: none; }
+button.k-cx-dia[data-state~="next"]::after { box-shadow: inset 0 0 0 var(--ring-1-5) var(--code); }
+button.k-cx-dia[data-state~="later"]::after { box-shadow: none; outline: var(--hairline) dashed var(--muted); }
 }
 
 /* ================= weekend projects (11 December 2026) ================= */
