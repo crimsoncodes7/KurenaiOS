@@ -66,8 +66,12 @@
     ].filter(Boolean));
   }
   function settingsBtn(page) {
-    return el("button", { type: "button", class: "k-iconbtn k-cr-setbtn", "data-ui": "cr.settings-open", "aria-label": "Creatives settings", "aria-current": page === "settings" ? "page" : null, text: "⚙",
+    return el("button", { type: "button", class: "k-iconbtn k-cr-setbtn", "data-ui": "cr.settings-open", "data-phone-action": "", "aria-label": "Creatives settings", "aria-current": page === "settings" ? "page" : null, text: "⚙",
       onclick: function () { KOS.show("creatives", { page: "settings" }); } });
+  }
+  function focusBtn(primary) {
+    return el("button", { type: "button", class: primary ? "k-btn k-btn--primary" : "k-btn", "data-intent": primary ? "primary" : null, "data-ui": "cr.focus", "data-phone-action": "", "aria-label": "Start focus",
+      onclick: function () { startFocus(); } }, [el("span", { class: "k-cr-focus-ic", "aria-hidden": "true", text: "◉" }), el("span", { class: "k-btn-label", text: "Start focus" })]);
   }
   function startFocus(ref) { KOS.show("focus", { subject: SID, ref: ref || undefined }); }
   /* a lesson's or a track's mastery: the shared four-check percentage, as every subject's ring */
@@ -78,17 +82,11 @@
   }
   function kindMark(w) { var t = CR().track(w.track); return t ? t.k : "創"; }
 
-  /* ======================================================================
-     31a · the desk, on Code's skeleton (26a): the ring, the track bars, the
-     Daily Creative and Continue; analytics beside the Portfolio; the path
-     ====================================================================== */
+  /* 31a · desk */
   KOS.crDesk = function (main) {
     var st = CR().stats(), first = !CR().started(), tid = CR().currentTrack();
     var mastery = Math.round(CR().lessons().reduce(function (a, l) { return a + lessonPct(l.id); }, 0) / Math.max(1, st.lessons));
-    KOS.shell.actions([
-      el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", "data-ui": "cr.focus", text: "Start focus", onclick: function () { startFocus(); } }),
-      settingsBtn()
-    ]);
+    KOS.shell.actions([focusBtn(true), settingsBtn()]);
     var hero = el("section", { class: "k-subj-hero k-cr-hero", "data-ui": "study.subject-hero cr.hero", "aria-label": "Creatives" }, [
       el("span", { class: "k-subj-ring", role: "img", "aria-label": mastery + "% mastery", style: "--p: " + mastery + "%" }, [
         el("span", { class: "k-subj-ring-in" }, [el("b", { text: mastery + "%" }), el("small", { text: "mastery" })])
@@ -310,7 +308,7 @@
      the pages
      ====================================================================== */
   function spaceHead(main, page, o) {
-    KOS.shell.actions([el("button", { type: "button", class: "k-btn", "data-ui": "cr.focus", text: "Start focus", onclick: function () { startFocus(); } }), settingsBtn(page)]);
+    KOS.shell.actions([focusBtn(false), settingsBtn(page)]);
     main.appendChild(KOS.ui.pageHeader({ kicker: "Creatives", title: o.title, sub: o.sub }));
   }
   /* a deep link into a locked unit draws the lock panel (smoke227) */
@@ -430,7 +428,7 @@
         announce("Check saved: not yet.");
       }
     };
-    main.appendChild(el("div", { class: "k-cr-check", "data-ui": "cr.check" }, [
+    main.appendChild(el("div", { class: "k-cr-checkpage", "data-ui": "cr.check" }, [
       el("div", { class: "k-cr-checkcol" }, [
         el("section", { class: "k-card k-cr-checkcard", "aria-label": "Your work" }, [el("div", { class: "k-card-head" }, [el("span", { class: "k-card-title", text: w.title }), el("span", { class: "k-card-meta", text: L.id + "·" + s.id })]), mine,
           w.critique ? el("section", { class: "k-cr-kept", "data-ui": "cr.critique-kept" }, [el("span", { class: "k-kicker", text: "✦ Kurenai's critique" }), critiqueView(w.critique)]) : null,

@@ -119,7 +119,8 @@
 .k-cr-insp-studies > li[data-state="passed"] small { color: var(--green); }
 
 /* ================= "Good for this unit" (31e) ================= */
-.k-cr-check { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-20); align-items: start; }
+.k-cr-focus-ic { display: none; }
+.k-cr-checkpage { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-20); align-items: start; }
 .k-cr-checkcol { display: flex; flex-direction: column; gap: var(--sp-20); min-inline-size: 0; }
 .k-cr-checkcard { display: flex; flex-direction: column; gap: var(--sp-10); }
 .k-cr-mine-img { display: block; max-inline-size: 100%; max-block-size: var(--cr-paper-h); object-fit: contain; border-radius: var(--r-12); }
@@ -367,12 +368,13 @@
 @media (max-width: 860px) {
 .k-crd-two { grid-template-columns: minmax(0, 1fr); }
 .k-crd-index { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.k-cr-check { grid-template-columns: minmax(0, 1fr); }
+.k-cr-checkpage { grid-template-columns: minmax(0, 1fr); }
 .k-crs { grid-template-columns: minmax(0, 1fr); }
 .k-crs-side { position: static; }
 .k-cr-sent-grid { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 700px) {
+.k-cr-focus-ic { display: inline; }
 /* the phone desk (31s): review and read here; the path is the Tracks page, the Practice Log the iPad's */
 .k-cr-hero-path, .k-cr-path, .k-cr-loglink, .k-cr-hero + .k-subj-side > .k-subj-next { display: none; }
 .k-cr-hero + .k-subj-side { grid-template-columns: minmax(0, 1fr); }
