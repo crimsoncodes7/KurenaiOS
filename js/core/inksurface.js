@@ -1241,23 +1241,33 @@
     var redoB = toolBtn("redo", "Redo", { "data-ui": "ink.redo", onclick: function () { dk.redo(); } });
     if (opts.history !== false) root.appendChild(el("div", { class: "k-ink-pal-group" }, [undoB, redoB]));
     var dockB = toolBtn("dock", "Dock", { "data-ui": "ink.tool ink.dock", onclick: function () { dk.setDock("dock"); } });
-    if (!phone()) root.appendChild(dockB);
+    root.appendChild(dockB);
     var imgInput = imageInput(dk, opts);
     root.appendChild(imgInput);
     longPress(root, dk);
 
     function paint() {
-      var narrow = phone() && window.innerWidth < 460;
-      [].forEach.call(tools.querySelectorAll("[role='radio']"), function (b) {
+      var narrow = phone();
+      var radios = [].slice.call(tools.querySelectorAll("[role='radio']")), hasTab = false;
+      radios.forEach(function (b) {
         var id = b.getAttribute("data-tool"), on = id === dk.prefs.tool;
         b.hidden = narrow && (id === "shape" || id === "ruler");
-        b.setAttribute("aria-checked", String(on)); b.tabIndex = on ? 0 : -1; KOS.ui.state(b, "on", on);
+        b.setAttribute("aria-checked", String(on));
+        var tab = on && !b.hidden;
+        b.tabIndex = tab ? 0 : -1;
+        if (tab) hasTab = true;
+        KOS.ui.state(b, "on", on);
       });
+      if (!hasTab) {
+        var vis = radios.find(function (b) { return !b.hidden; });
+        if (vis) vis.tabIndex = 0;
+      }
+      dockB.hidden = narrow;
       undoB.disabled = !dk.canUndo(); redoB.disabled = !dk.canRedo();
       colourSlot.innerHTML = "";
       var m = optionsMenu(dk, "k-ink-tool k-ink-pal-colour");
       colourSlot.appendChild(m);
-      KOS.ui.state(root, "row", phone() || orient() === "port");
+      KOS.ui.state(root, "row", narrow || orient() === "port");
       KOS.ui.state(root, "icons", narrow);
     }
     dk.onChange(paint);
@@ -1299,7 +1309,7 @@
     });
     function more() {
       var items = [];
-      if (phone() && window.innerWidth < 460) {
+      if (phone()) {
         if (six.indexOf("shape") >= 0) items.push({ label: "Shape", onSelect: function () { dk.setTool("shape"); } });
         if (six.indexOf("ruler") >= 0) items.push({ label: "Ruler", onSelect: function () { dk.setTool("ruler"); } });
       }

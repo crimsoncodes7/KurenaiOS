@@ -197,20 +197,79 @@ step("B · CL-01 / ST-09: subnav pill groups do not shrink into hidden inner scr
   }
 });
 
-step("C · CO-01: Code stage path unit squares and capstone diamonds are 44x44 touch squares", async () => {
+step("C · CO-01: Code stage path stops are 44x44, non-overlapping, hit-testable, with crisp ::after diamonds and unclipped :focus-visible", async () => {
   if (SKIP_CHROME) return;
-  for (const [w, h, dev] of [[820, 1180, "ipad"], [402, 874, "iphone"]]) {
+  for (const [w, h, dev] of [[1180, 820, "ipad-land"], [820, 1180, "ipad-port"], [402, 874, "iphone"]]) {
     await setDevice(w, h, true);
     await showView("subject", "code");
-    const res = await B.evaluate(`(() => {
-      const units = [...document.querySelectorAll('[data-ui~="code.path-unit"]')]
-        .filter(el => el.offsetParent !== null)
-        .map(el => { const r = el.getBoundingClientRect(); return { w: Math.round(r.width), h: Math.round(r.height) }; });
-      const caps = [...document.querySelectorAll('button[data-ui~="code.path-capstone"]')]
-        .filter(el => el.offsetParent !== null)
-        .map(el => { const r = el.getBoundingClientRect(), cs = getComputedStyle(el); return { w: Math.round(r.width), h: Math.round(r.height), tr: cs.transform }; });
-      return { units, caps };
+    /* switch Chrome into keyboard modality so :focus-visible matches on focus() */
+    await B.send("Input.dispatchKeyEvent", { type: "keyDown", key: "Tab", code: "Tab", windowsVirtualKeyCode: 9 });
+    await B.send("Input.dispatchKeyEvent", { type: "keyUp", key: "Tab", code: "Tab", windowsVirtualKeyCode: 9 });
+    const res = await B.evaluate(`(async () => {
+      const pathEl = document.querySelector('[data-ui~="code.stage-path"]');
+      if (!pathEl) return { err: "no code.stage-path" };
+      const track = pathEl;
+      const stops = [...pathEl.querySelectorAll('[data-ui~="code.path-unit"], button[data-ui~="code.path-capstone"]')]
+        .filter(el => el.offsetParent !== null);
+      const units = [], caps = [], overlaps = [], hitFails = [];
+      let prev = null;
+      for (const el of stops) {
+        const r = el.getBoundingClientRect();
+        if (prev && r.left < prev.right - 0.5) {
+          overlaps.push({ prev: prev.lbl, cur: el.getAttribute("aria-label") || el.textContent.trim(), prevRight: Math.round(prev.right), curLeft: Math.round(r.left) });
+        }
+        prev = { right: r.right, lbl: el.getAttribute("aria-label") || el.textContent.trim() };
+        const isCap = el.matches('button[data-ui~="code.path-capstone"]');
+        if (isCap) {
+          const cs = getComputedStyle(el), af = getComputedStyle(el, "::after");
+          caps.push({
+            w: Math.round(r.width), h: Math.round(r.height), tr: cs.transform,
+            afContent: af.content, afW: Math.round(parseFloat(af.width) || 0), afH: Math.round(parseFloat(af.height) || 0), afTr: af.transform
+          });
+        } else {
+          units.push({ w: Math.round(r.width), h: Math.round(r.height) });
+        }
+      }
+      const settle = () => new Promise(r => requestAnimationFrame(() => setTimeout(r, 16)));
+      for (const el of stops) {
+        el.scrollIntoView({ block: "center", inline: "center", behavior: "instant" });
+        await settle();
+        const r = el.getBoundingClientRect();
+        const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+        for (const dx of [-21.5, 21.5]) {
+          const hit = document.elementFromPoint(cx + dx, cy);
+          if (!hit || (hit !== el && !el.contains(hit))) {
+            hitFails.push({ lbl: el.getAttribute("aria-label") || el.textContent.trim(), dx, got: hit ? hit.tagName + "." + hit.className : null });
+          }
+        }
+      }
+      const focusChecks = [];
+      const checkFocus = async (el, scrollEnd) => {
+        if (!el) return;
+        track.scrollLeft = scrollEnd ? track.scrollWidth : 0;
+        if (!scrollEnd && el !== stops[0]) el.scrollIntoView({ block: "center", inline: "center", behavior: "instant" });
+        await settle();
+        el.focus({ preventScroll: true });
+        const cs = getComputedStyle(el);
+        const r = el.getBoundingClientRect();
+        const tr = track.getBoundingClientRect();
+        const outW = parseFloat(cs.outlineWidth) || 0;
+        const outOff = parseFloat(cs.outlineOffset) || 0;
+        const ext = outW + Math.max(0, outOff);
+        focusChecks.push({
+          lbl: (el.getAttribute("aria-label") || el.textContent.trim()).slice(0, 24),
+          fv: el.matches(":focus-visible"),
+          style: cs.outlineStyle,
+          width: outW,
+          unclipped: r.left - ext >= tr.left - 0.5 && r.right + ext <= tr.right + 0.5 && r.top - ext >= tr.top - 0.5 && r.bottom + ext <= tr.bottom + 0.5
+        });
+      };
+      await checkFocus(stops[0], false);
+      await checkFocus(pathEl.querySelector('button[data-ui~="code.path-capstone"]'), false);
+      if (stops.length > 1) await checkFocus(stops[stops.length - 1], true);
+      return { count: stops.length, units, caps, overlaps, hitFails, focusChecks };
     })()`);
+    assert(res && !res.err, dev + ": " + JSON.stringify(res));
     assert(res.units.length > 0, dev + ": no visible code.path-unit buttons");
     for (const u of res.units) {
       assert(u.w >= 44 && u.h >= 44 && u.w / u.h >= 0.9 && u.w / u.h <= 1.1, dev + " unit square distorted: " + JSON.stringify(u));
@@ -219,6 +278,14 @@ step("C · CO-01: Code stage path unit squares and capstone diamonds are 44x44 t
     for (const c of res.caps) {
       assert(c.w >= 44 && c.h >= 44 && c.w / c.h >= 0.9 && c.w / c.h <= 1.1 && c.tr === "none",
         dev + " capstone button distorted: " + JSON.stringify(c));
+      assert(c.afContent !== "none" && c.afW >= 16 && c.afH >= 16 && c.afTr && c.afTr !== "none",
+        dev + " capstone ::after diamond missing/unrotated: " + JSON.stringify(c));
+    }
+    assert(res.overlaps.length === 0, dev + " stage path stop collision: " + JSON.stringify(res.overlaps));
+    assert(res.hitFails.length === 0, dev + " stage path elementFromPoint(cx ± 21.5, cy) failed: " + JSON.stringify(res.hitFails));
+    for (const f of res.focusChecks) {
+      assert(f.fv && f.style !== "none" && f.width >= 2 && f.unclipped,
+        dev + " stage path :focus-visible missing or clipped: " + JSON.stringify(f));
     }
   }
 });
@@ -317,24 +384,88 @@ step("G · ST-05: Assignment detail actions sit visibly in the sticky panel on M
   assert(info.gap < 80, "dead gap above assignment footer: " + JSON.stringify(info));
 });
 
-step("H · ST-06: Tapping an assignment at <= 1240px opens its detail modal visibly", async () => {
+step("H · ST-06: Tapping an assignment at <= 1240px opens detail modal, saves edits, and restores focus to row title on close", async () => {
   if (SKIP_CHROME) return;
-  for (const [w, h, dev] of [[1180, 820, "ipad-land"], [820, 1180, "ipad-port"], [402, 874, "iphone"]]) {
+  for (const [w, h, dev, mode] of [[1180, 820, "ipad-land", "escape"], [820, 1180, "ipad-port", "edit-save"], [402, 874, "iphone", "close-btn"]]) {
     await setDevice(w, h, true);
     await showView("assignments");
-    const res = await B.evaluate(`(() => {
-      const row = document.querySelector('[data-ui~="asg.row"] [data-ui~="asg.title"]');
-      if (!row) return { err: "no row" };
-      row.click();
+    const open = await B.evaluate(`(() => {
+      const row = document.querySelector('[data-ui~="asg.row"]');
+      const title = row && row.querySelector('[data-ui~="asg.title"]');
+      if (!row || !title) return { err: "no row" };
+      const beforeStatus = (row.querySelector('[data-ui~="asg.status"]')?.textContent || "").trim();
+      const beforeTitle = title.textContent.trim();
+      title.click();
       const modal = document.querySelector('[data-ui~="asg.detail-modal"]');
       if (!modal) return { err: "no modal opened" };
       const r = modal.getBoundingClientRect();
       const acts = modal.querySelector('[data-ui~="asg.detail-actions"]');
       const ok = r.height > 100 && r.top >= -1 && r.top < window.innerHeight && !!acts;
-      if (KOS.ui.closeDialogs) KOS.ui.closeDialogs();
-      return { ok, top: Math.round(r.top), h: Math.round(r.height), hasActs: !!acts };
+      return { ok, beforeStatus, beforeTitle, top: Math.round(r.top), h: Math.round(r.height), hasActs: !!acts };
     })()`);
-    assert(res && res.ok, dev + ": tapping assignment did not open visible detail modal: " + JSON.stringify(res));
+    assert(open && open.ok, dev + ": tapping assignment did not open visible detail modal: " + JSON.stringify(open));
+
+    if (mode === "edit-save") {
+      const saved = await B.evaluate(`(() => {
+        const modal = document.querySelector('[data-ui~="asg.detail-modal"]');
+        const editBtn = [...modal.querySelectorAll('button')].find(b => /Edit/.test(b.textContent));
+        if (!editBtn) return { err: "no Edit button" };
+        editBtn.click();
+        const form = document.querySelector('[data-ui~="asg.modal"]');
+        if (!form) return { err: "edit modal did not open" };
+        const inp = form.querySelector('input[type="text"]');
+        if (!inp) return { err: "no title input" };
+        const nextTitle = inp.value.replace(/ · edited$/, "") + " · edited";
+        inp.value = nextTitle;
+        const saveBtn = form.querySelector('[data-intent="primary"]');
+        if (!saveBtn) return { err: "no Save button" };
+        saveBtn.click();
+        const ae = document.activeElement;
+        const selTitle = document.querySelector('[data-ui~="asg.row"][data-state~="selected"] [data-ui~="asg.title"]');
+        return {
+          overlays: document.querySelectorAll('.k-dialog-overlay').length,
+          scrollLock: document.documentElement.hasAttribute('data-scroll-lock'),
+          updated: !!(selTitle && selTitle.textContent.trim() === nextTitle),
+          focusIsTitle: !!(ae && ae !== document.body && ae.matches && ae.matches('[data-ui~="asg.title"]')),
+          activeTag: ae ? ae.tagName + (ae.dataset?.ui ? "[" + ae.dataset.ui + "]" : "") : null
+        };
+      })()`);
+      assert(saved && !saved.err && saved.overlays === 0 && !saved.scrollLock && saved.updated && saved.focusIsTitle,
+        dev + " edit-save focus/state check failed: " + JSON.stringify(saved));
+    } else {
+      await B.evaluate(`(() => {
+        const modal = document.querySelector('[data-ui~="asg.detail-modal"]');
+        const act = modal && modal.querySelector('[data-ui~="asg.detail-actions"] button');
+        if (act) act.click();
+        return true;
+      })()`);
+      if (mode === "escape") {
+        await B.send("Input.dispatchKeyEvent", { type: "keyDown", key: "Escape", code: "Escape", windowsVirtualKeyCode: 27 });
+        await B.send("Input.dispatchKeyEvent", { type: "keyUp", key: "Escape", code: "Escape", windowsVirtualKeyCode: 27 });
+      } else {
+        await B.evaluate(`(() => {
+          const b = document.querySelector('[data-ui~="asg.detail-modal"] button[aria-label="Close"]');
+          if (b) b.click();
+          return true;
+        })()`);
+      }
+      await sleep(100);
+      const closed = await B.evaluate(`((beforeStatus) => {
+        const ae = document.activeElement;
+        const selRow = document.querySelector('[data-ui~="asg.row"][data-state~="selected"]');
+        const afterStatus = (selRow?.querySelector('[data-ui~="asg.status"]')?.textContent || "").trim();
+        return {
+          overlays: document.querySelectorAll('.k-dialog-overlay').length,
+          scrollLock: document.documentElement.hasAttribute('data-scroll-lock'),
+          beforeStatus, afterStatus,
+          updated: !!afterStatus && afterStatus !== beforeStatus,
+          focusIsTitle: !!(ae && ae !== document.body && ae.matches && ae.matches('[data-ui~="asg.title"]')),
+          activeTag: ae ? ae.tagName + (ae.dataset?.ui ? "[" + ae.dataset.ui + "]" : "") : null
+        };
+      })(${JSON.stringify(open.beforeStatus)})`);
+      assert(closed && closed.overlays === 0 && !closed.scrollLock && closed.updated && closed.focusIsTitle,
+        dev + " (" + mode + ") close focus/state check failed: " + JSON.stringify(closed));
+    }
   }
 });
 
@@ -353,18 +484,22 @@ step("I · ST-10: Assignment list subtitles have no top border rule; subtasks ar
     "assignment list subtitle still carries subtask border/font: " + JSON.stringify(info));
 });
 
-step("J · EX-02: Exam Room on iPhone places checklist strictly below rapid-recall body", async () => {
+step("J · EX-02: Exam Room on iPhone places checklist strictly below populated rapid-recall list", async () => {
   if (SKIP_CHROME) return;
   await setDevice(402, 874, true);
+  /* preload compsci topic content so rapid-recall cards populate */
+  await showView("ref", { subject: "compsci", ref: "4.6.4.1" });
   await showView("exams");
   const info = await B.evaluate(`(async () => {
-    const as = KOS.exams && KOS.exams.all ? KOS.exams.all() : [];
-    const a = as[0] || (KOS.exams && KOS.exams.add ? KOS.exams.add({ title: "CS Paper 1 Mock", subject: "compsci", paper: 1, date: "2026-12-14", time: "09:00", tier: "mock" }) : null);
+    const a = KOS.exams && KOS.exams.add
+      ? KOS.exams.add({ title: "CS Paper 1 Mock", subject: "compsci", paper: 1, date: "2026-12-14", time: "09:00", tier: "mock", scope: { include: ["compsci:4.6.4.1"] } })
+      : null;
     if (!a) return { err: "no assessment" };
     KOS.show("exams", { tab: "room", id: a.id });
     await new Promise(r => setTimeout(r, 350));
     const room = document.querySelector('[data-ui~="exams.room"]');
     if (!room) return { err: "no room" };
+    const thingCount = room.querySelectorAll('.k-exr-thing').length;
     const check = room.querySelector('[data-ui~="exams.room-check"]');
     const foot = check ? check.parentElement.parentElement.parentElement : null;
     const body = foot ? foot.previousElementSibling : null;
@@ -373,57 +508,79 @@ step("J · EX-02: Exam Room on iPhone places checklist strictly below rapid-reca
     const cs = body ? getComputedStyle(body) : null;
     const maxItemBottom = body ? Math.max(...[...body.querySelectorAll('li, ol')].map(el => el.getBoundingClientRect().bottom), br.bottom) : 0;
     return {
+      thingCount,
       flexShrink: cs ? cs.flexShrink : '',
       bodyBottom: Math.round(maxItemBottom),
       footTop: fr ? Math.round(fr.top) : 0,
       overlap: (br && fr) ? Math.round(maxItemBottom - fr.top) : 999
     };
   })()`);
-  assert(info && !info.err && info.flexShrink === "0" && info.footTop >= info.bodyBottom - 1,
-    "Exam Room checklist overlaps body on iPhone: " + JSON.stringify(info));
+  assert(info && !info.err && info.thingCount > 0 && info.flexShrink === "0" && info.footTop >= info.bodyBottom - 1,
+    "Exam Room populated rapid-recall / checklist check failed on iPhone: " + JSON.stringify(info));
 });
 
-step("K · EX-03: Floating ink palette fits inside 402px iPhone screen with Undo/Redo on-screen", async () => {
+step("K · EX-03: Floating ink palette fits across phone widths (375..590) with More Shape/Ruler & roving tabIndex", async () => {
   if (SKIP_CHROME) return;
-  await setDevice(402, 874, true);
-  await showView("ref", { subject: "compsci", ref: "4.6.4.1" });
-  const info = await B.evaluate(`(async () => {
-    const tab = document.querySelector('[data-tab="ink"]');
-    if (!tab) return { err: "no Handwritten tab" };
-    tab.click();
-    await new Promise(r => setTimeout(r, 500));
-    const add = document.querySelector('[data-ui~="ink.new-page"], [data-ui~="ink.add"]');
-    if (add && !document.querySelector('[data-ui~="ink.palette"]')) {
-      add.click();
-      await new Promise(r => setTimeout(r, 400));
+  for (const [w, h, dev] of [[375, 812, "375x812"], [402, 874, "402x874"], [480, 874, "480x874"], [590, 796, "590x796"]]) {
+    await setDevice(w, h, true);
+    await showView("ref", { subject: "compsci", ref: "4.6.4.1" });
+    const info = await B.evaluate(`(async () => {
+      const tab = document.querySelector('[data-tab="ink"]');
+      if (!tab) return { err: "no Handwritten tab" };
+      tab.click();
+      await new Promise(r => setTimeout(r, 450));
+      const add = document.querySelector('[data-ui~="ink.new-page"], [data-ui~="ink.add"]');
+      if (add && !document.querySelector('[data-ui~="ink.palette"]')) {
+        add.click();
+        await new Promise(r => setTimeout(r, 350));
+      }
+      const pal = document.querySelector('[data-ui~="ink.palette"]');
+      if (!pal) return { err: "no floating ink.palette" };
+      const pr = pal.getBoundingClientRect();
+      const undo = pal.querySelector('[data-ui~="ink.undo"]');
+      const redo = pal.querySelector('[data-ui~="ink.redo"]');
+      const ur = undo ? undo.getBoundingClientRect() : null;
+      const rr = redo ? redo.getBoundingClientRect() : null;
+      const openMore = async () => {
+        const grip = pal.querySelector('[data-ui~="ink.pal-grip"]');
+        if (!grip) return [];
+        grip.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, clientX: 20, clientY: 20, pointerId: 1 }));
+        grip.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, clientX: 20, clientY: 20, pointerId: 1 }));
+        await new Promise(r => setTimeout(r, 120));
+        return [...document.querySelectorAll('[role="menuitem"]')];
+      };
+      const items0 = await openMore();
+      const menuItems = items0.map(m => m.textContent.trim());
+      const picks = [];
+      for (const [label, toolId] of [["Shape", "shape"], ["Ruler", "ruler"]]) {
+        const items = label === "Shape" ? items0 : await openMore();
+        const item = items.find(m => m.textContent.trim() === label);
+        if (item) item.click();
+        await new Promise(r => setTimeout(r, 100));
+        const radio = pal.querySelector('[role="radio"][data-tool="' + toolId + '"]');
+        const visFocusables = [...pal.querySelectorAll('[role="radio"]')].filter(b => !b.hidden && b.offsetParent !== null && b.tabIndex === 0);
+        picks.push({ toolId, active: radio?.getAttribute("aria-checked") === "true", visTab0: visFocusables.length });
+      }
+      if (KOS.ui.closeMenus) KOS.ui.closeMenus();
+      return {
+        innerW: window.innerWidth,
+        left: Math.round(pr.left), right: Math.round(pr.right), w: Math.round(pr.width),
+        undoRight: ur ? Math.round(ur.right) : 999,
+        redoRight: rr ? Math.round(rr.right) : 999,
+        menuItems, picks
+      };
+    })()`);
+    assert(info && !info.err, dev + ": could not inspect ink palette: " + JSON.stringify(info));
+    assert(info.left >= 0 && info.right <= info.innerW && info.w <= info.innerW,
+      dev + ": ink palette overflows viewport: " + JSON.stringify(info));
+    assert(info.undoRight <= info.right + 1 && info.redoRight <= info.right + 1 && info.redoRight <= info.innerW,
+      dev + ": Undo/Redo clipped outside palette or viewport: " + JSON.stringify(info));
+    assert(info.menuItems.includes("Shape") && info.menuItems.includes("Ruler"),
+      dev + ": Shape/Ruler missing from phone More menu: " + JSON.stringify(info.menuItems));
+    for (const p of info.picks) {
+      assert(p.active && p.visTab0 >= 1, dev + ": More tool activation or roving tabIndex failed: " + JSON.stringify(p));
     }
-    const pal = document.querySelector('[data-ui~="ink.palette"]');
-    if (!pal) return { err: "no floating ink.palette" };
-    const pr = pal.getBoundingClientRect();
-    const undo = pal.querySelector('[data-ui~="ink.undo"]');
-    const redo = pal.querySelector('[data-ui~="ink.redo"]');
-    const ur = undo ? undo.getBoundingClientRect() : null;
-    const rr = redo ? redo.getBoundingClientRect() : null;
-    const grip = pal.querySelector('[data-ui~="ink.pal-grip"]');
-    if (grip) {
-      grip.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, clientX: 20, clientY: 20, pointerId: 1 }));
-      grip.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, clientX: 20, clientY: 20, pointerId: 1 }));
-      await new Promise(r => setTimeout(r, 150));
-    }
-    const menuItems = [...document.querySelectorAll('[role="menuitem"]')].map(m => m.textContent.trim());
-    if (KOS.ui.closeMenus) KOS.ui.closeMenus();
-    return {
-      left: Math.round(pr.left), right: Math.round(pr.right), w: Math.round(pr.width),
-      undoRight: ur ? Math.round(ur.right) : 999,
-      redoRight: rr ? Math.round(rr.right) : 999,
-      menuItems
-    };
-  })()`);
-  assert(info && !info.err, "could not inspect ink palette: " + JSON.stringify(info));
-  assert(info.left >= 0 && info.right <= 402 && info.w <= 402, "ink palette overflows 402px iPhone: " + JSON.stringify(info));
-  assert(info.undoRight <= 402 && info.redoRight <= 402, "Undo/Redo clipped off-screen: " + JSON.stringify(info));
-  assert(info.menuItems.includes("Shape") && info.menuItems.includes("Ruler"),
-    "Shape/Ruler missing from phone More menu: " + JSON.stringify(info.menuItems));
+  }
 });
 
 step("L · CC-04 / CM-03: Worked-example 'Write it out' never overlaps title/src/Copy and is >= 44px on touch", async () => {

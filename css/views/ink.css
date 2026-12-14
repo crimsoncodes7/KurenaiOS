@@ -222,15 +222,18 @@ background-size: calc(var(--ink-square) * 2) calc(var(--ink-square) * 2), calc(v
   background: var(--s2); box-shadow: inset 0 0 0 var(--hairline) var(--line), var(--elev-3); touch-action: none; }
 .k-ink-pal[data-state~="over-modal"] { z-index: calc(var(--z-modal) + 1); }
 .k-ink-pal[data-state~="lifted"] { box-shadow: inset 0 0 0 var(--hairline) var(--line), var(--elev-4); }
-.k-ink-pal[data-state~="row"] { flex-direction: row; }
+.k-ink-pal[data-state~="row"] { flex-direction: row; overflow-x: auto; scrollbar-width: none; }
 .k-ink-pal-group { display: flex; flex-direction: column; align-items: center; gap: var(--sp-2); }
 .k-ink-pal[data-state~="row"] .k-ink-pal-group { flex-direction: row; }
 .k-ink-pal-group + .k-ink-pal-group, .k-ink-pal > .k-ink-tool[data-tool="dock"] { padding-block-start: var(--sp-4); border-block-start: var(--hairline) solid var(--line); }
 .k-ink-pal[data-state~="row"] .k-ink-pal-group + .k-ink-pal-group, .k-ink-pal[data-state~="row"] > .k-ink-tool[data-tool="dock"] { padding-block-start: 0; border-block-start: 0; padding-inline-start: var(--sp-4); border-inline-start: var(--hairline) solid var(--line); }
+.k-ink-pal[data-state~="row"][data-state~="icons"] { gap: 0; padding: var(--sp-4); }
+.k-ink-pal[data-state~="row"][data-state~="icons"] .k-ink-pal-group { gap: 0; }
+.k-ink-pal[data-state~="row"][data-state~="icons"] .k-ink-pal-group + .k-ink-pal-group { padding-inline-start: var(--sp-2); }
 .k-ink-pal .k-ink-tool { min-inline-size: var(--ink-pal-tool); }
-.k-ink-pal[data-state~="icons"] .k-ink-tool { min-inline-size: var(--hit-coarse); }
+.k-ink-pal[data-state~="icons"] .k-ink-tool { min-inline-size: var(--hit-coarse); padding-inline: var(--sp-2); }
 .k-ink-pal[data-state~="icons"] .k-ink-tool-l { display: none; }
-.k-ink-pal[data-state~="icons"] .k-ink-pal-colour { flex-direction: row; flex-wrap: nowrap; gap: var(--sp-2); padding-inline: var(--sp-4); }
+.k-ink-pal[data-state~="icons"] .k-ink-pal-colour { position: relative; flex-direction: row; flex-wrap: nowrap; gap: var(--sp-2); padding-inline: var(--sp-4); }
 .k-ink-pal[data-state~="icons"] .k-ink-pal-colour > span:not(.k-ink-dot, .k-btn-caret) { position: absolute; inline-size: var(--hairline); block-size: var(--hairline); overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .k-ink-pal-grip { min-inline-size: var(--hit); min-block-size: var(--hit); padding: 0; display: grid; place-items: center; background: none; box-shadow: none; color: var(--muted); cursor: grab; touch-action: none; }
 .k-ink-pal-colour { flex-direction: column; }

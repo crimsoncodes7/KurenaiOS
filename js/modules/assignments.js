@@ -172,10 +172,13 @@
       ].filter(Boolean));
       return node;
     }
+    function focusSel() {
+      var b = !document.documentElement.hasAttribute("data-scroll-lock") && listEl.isConnected && listEl.querySelector('[data-state~="selected"] [data-ui~="asg.title"]');
+      if (b) b.focus({ preventScroll: true });
+    }
     function select(id) {
-      selectedId = id;
-      refresh();
-      if (window.matchMedia && window.matchMedia("(max-width: 1240px)").matches) detailModal(id, refresh);
+      selectedId = id; refresh();
+      if (window.matchMedia && window.matchMedia("(max-width: 1240px)").matches) detailModal(id, function () { refresh(); focusSel(); }, focusSel);
     }
     function paintPanel() {
       panel.innerHTML = "";
@@ -504,15 +507,14 @@
   }
   KOS.assignmentEditor = editModal;
 
-  /* ================= the detail as a dialog =================
-     for the surfaces that are not the tracker: Home, Calendar, search */
-  function detailModal(id, done) {
+  /* detail as a dialog (Home, Calendar, search, narrow tracker) */
+  function detailModal(id, done, onClose) {
     if (!A().get(id)) return null;
     var overlay = el("div", { class: "k-dialog-overlay" });
     overlay.close = function () { overlay.remove(); };
     var box = el("div", { class: "k-dialog k-asg-dialog", "data-ui": "ui.dialog asg.detail-modal", "aria-label": "Assignment" });
     overlay.appendChild(box);
-    KOS.ui.openDialog(overlay, { label: "Assignment" });
+    KOS.ui.openDialog(overlay, { label: "Assignment", onClose: onClose });
     detailBody(box, id, {
       onChange: function () { done && done(); },
       onClose: overlay.close,
