@@ -25,9 +25,19 @@
      control, and on a paged note the page control); the material; and the
      inspector as the page's single state surface (invariant 52). */
   KOS.views.ref = function (main, arg) {
-    var sid = arg.subject, ref = arg.ref;
-    var leaf = BYREF[sid][ref];
-    if (!leaf) { KOS.show("subject", sid); return; }
+    var sid = arg && arg.subject, ref = arg && arg.ref;
+    var leaf = BYREF[sid] && BYREF[sid][ref];
+    if (!leaf) {
+      if (KOS.ui && KOS.ui.toast) KOS.ui.toast("That topic is not in the specification.");
+      Promise.resolve().then(function () {
+        var cur = KOS.currentNav && KOS.currentNav();
+        if (cur && cur.viewId === "ref" && (cur.arg && cur.arg.subject) === sid && (cur.arg && cur.arg.ref) === ref) {
+          var hasSubj = typeof KOS_DATA !== "undefined" && KOS_DATA && KOS_DATA[sid];
+          KOS.show(hasSubj ? "subject" : "home", hasSubj ? sid : undefined, { _nav: true, _route: true });
+        }
+      });
+      return;
+    }
     /* a lesson in a locked unit of a self-study space (invariant 2,
        12 December 2026): the lock panel, and nothing is written */
     var locked = KOS.studyLock ? KOS.studyLock.lockFor(sid, ref) : null;
@@ -128,13 +138,19 @@
        line, and the status chip — the topic's RAG dot and mastery — which
        opens the inspector as a sheet; under the title, one mono line of
        reference, subject and paper instead of the full path */
-    var band = KOS.rag.effective(sid, ref).band;
+    var chipDot = el("span", { class: "k-topic-pdot", "aria-hidden": "true" });
+    var chipTxt = document.createTextNode("");
     var statusChip = el("button", { type: "button", class: "k-chip k-topic-pchip", "data-ui": "topic.status-chip", "aria-haspopup": "dialog",
-      "aria-label": "Topic status: " + pctText(leafPercent(sid, ref)) + (band ? ", " + KOS.rag.BANDS[band].label + " confidence" : "") + ". Open the inspector",
-      onclick: function () { openInspectorSheet(); } }, [
-      el("span", { class: "k-topic-pdot", "data-band": band || null, "aria-hidden": "true" }),
-      "◐ " + pctText(leafPercent(sid, ref))
-    ]);
+      onclick: function () { openInspectorSheet(); } }, [chipDot, chipTxt]);
+    function paintStatusChip() {
+      var band = KOS.rag.effective(sid, ref).band;
+      var pct = pctText(leafPercent(sid, ref));
+      if (band) chipDot.setAttribute("data-band", band); else chipDot.removeAttribute("data-band");
+      chipTxt.nodeValue = "◐ " + pct;
+      statusChip.setAttribute("aria-label", "Topic status: " + pct + (band ? ", " + KOS.rag.BANDS[band].label + " confidence" : "") + ". Open the inspector");
+    }
+    paintStatusChip();
+    masteryHooks.push(paintStatusChip);
     var paperNote = leaf.section.paper ? ((PAPER_NOTE[sid] || {})[paperLabel(sid, leaf.section.paper)] || [paperLabel(sid, leaf.section.paper)])[0] : null;
     var openErrCount = (KOS.errorLog && KOS.errorLog.openCount) ? KOS.errorLog.openCount(sid, ref) : 0;
     var openErrPill = openErrCount > 0 ? el("button", {
@@ -195,6 +211,9 @@
     ]));
     ctl.appendChild(tsBar);
     var rag = KOS.rag.picker(sid, ref);
+    if (rag && rag.node) rag.node.addEventListener("click", function (e) {
+      if (e.target && e.target.closest && e.target.closest("[data-ui~='rag.pick']")) paintStatusChip();
+    });
     ctl.appendChild(el("div", { class: "k-ts-row" }, [
       el("div", { class: "k-ts-field", "data-ui": "topic.status-field topic.status-field-status" }, [
         el("label", { class: "sr-only", "data-ui": "topic.status-lbl", for: "ts-status", text: "Status" }),
@@ -457,10 +476,15 @@
         inspector
       ]);
       var ov = el("div", { class: "k-dialog-overlay" }, [box]);
-      ov.addEventListener("click", function (e) { if (e.target === ov) ov.remove(); });
-      close.addEventListener("click", function () { ov.remove(); });
+      function closeSheet() { if (typeof ov.close === "function") ov.close(); else ov.remove(); }
+      ov.addEventListener("click", function (e) { if (e.target === ov) closeSheet(); });
+      close.addEventListener("click", closeSheet);
+      if (document.activeElement !== statusChip && statusChip.isConnected && statusChip.focus) {
+        try { statusChip.focus({ preventScroll: true }); } catch (e) { /* detached */ }
+      }
       KOS.ui.openDialog(ov, { onClose: function () {
         if (home.isConnected) home.insertBefore(inspector, next && next.parentNode === home ? next : null);
+        paintStatusChip();
       } });
     }
     var editorHost = el("div", { class: "k-topic-editor", hidden: "" });

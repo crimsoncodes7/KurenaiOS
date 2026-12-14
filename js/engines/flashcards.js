@@ -183,6 +183,7 @@
        the per-topic tallies as they were — a Due review never moved them */
     var legacy = opts.sid && opts.ref && !opts.noTally ? stats(opts.sid, opts.ref) : null;
 
+    var PIP_MAX = 30;
     var meter = el("div", { class: "k-fc-pips", "data-ui": "fc.meter", "aria-hidden": "true" });
     /* design turn 36: a change held back from the page is said here, under
        the progress, while the run lasts — nothing applies mid-run */
@@ -195,7 +196,9 @@
     var back = el("div", { class: "k-fc-face", "data-ui": "fc.back", "data-side": "back", "aria-hidden": "true" });
     /* review B: the card turns over (a real flip, not a swap), inside its
        own border, with 札 in the corner */
-    var stage = el("button", { type: "button", class: "k-fc-card", "data-ui": "fc.card", "aria-label": "Flashcard — press to flip", onclick: flip }, [
+    var touch = !!(typeof window !== "undefined" && window.matchMedia && window.matchMedia("(hover: none) and (pointer: coarse)").matches);
+    var flipHint = touch ? "tap to flip" : "press to flip";
+    var stage = el("button", { type: "button", class: "k-fc-card", "data-ui": "fc.card", "aria-label": "Flashcard — " + flipHint, onclick: flip }, [
       el("span", { class: "k-fc-inner" }, [front, back])
     ]);
     var deckEdge = el("div", { class: "k-fc-stack" }, [el("span", { class: "k-fc-under", "aria-hidden": "true" }), stage]);
@@ -335,7 +338,7 @@
       var qLead = richQ ? String(c.q || "").split(/\n+/)[0].replace(/```.*$/, "").trim() || "Question" : c.q;
       front.innerHTML = MARK + '<span class="k-fc-kind k-fc-count" data-ui="fc.count">Question · ' + queue.length + " left of " + total + "</span>" +
         (richQ ? '<div class="k-fc-text k-prose">' : '<div class="k-fc-text">') + KOS.content.rich(c.q) + "</div>" +
-        '<span class="k-fc-hint">press to flip</span>';
+        '<span class="k-fc-hint">' + flipHint + "</span>";
       back.innerHTML = MARK + '<span class="k-fc-kind k-fc-count">Answer</span>' +
         (richA ? '<div class="k-fc-text k-prose">' : '<div class="k-fc-text">') + KOS.content.rich(c.a) + "</div>" +
         '<span class="k-fc-q">Q · ' + KOS.content.inline(qLead) + "</span>";
@@ -355,8 +358,15 @@
         rateRow.children[i].querySelector("[data-ui~='fc.r-hint']").textContent = ivlText(srs.preview(c.key, i));
       });
       meter.innerHTML = "";
-      for (var i = 0; i < total; i++) {
-        meter.appendChild(el("span", { "data-ui": "fc.pip", "data-state": i < graduated ? "done" : i === graduated ? "cur" : null }));
+      KOS.ui.state(meter, "bar", total > PIP_MAX);
+      if (total > PIP_MAX) {
+        var barPct = total ? Math.round(100 * graduated / total) : 0;
+        meter.appendChild(el("span", { class: "k-bar k-fc-bar", "data-ui": "fc.bar", style: "--p: " + barPct + "%" }, [el("i")]));
+        meter.appendChild(el("span", { class: "k-fc-bar-n k-mono", "data-ui": "fc.bar-n", text: graduated + " of " + total }));
+      } else {
+        for (var i = 0; i < total; i++) {
+          meter.appendChild(el("span", { "data-ui": "fc.pip", "data-state": i < graduated ? "done" : i === graduated ? "cur" : null }));
+        }
       }
       history.textContent = historyLine(c, srs);
       lifeStats.textContent = counts.again + counts.hard + counts.good + counts.easy
@@ -457,7 +467,14 @@
         '<span class="k-fc-hint">' + (opts.doneHint || "every card is rescheduled — check Due Today tomorrow") + '</span>';
       KOS.content.typeset(stage);
       history.textContent = "";
-      meter.querySelectorAll("[data-ui~='fc.pip']").forEach(function (p) { KOS.ui.state(p, "cur", false); KOS.ui.state(p, "done", true); });
+      if (total > PIP_MAX) {
+        var bar = meter.querySelector("[data-ui~='fc.bar']");
+        var barN = meter.querySelector("[data-ui~='fc.bar-n']");
+        if (bar) bar.style.setProperty("--p", "100%");
+        if (barN) barN.textContent = total + " of " + total;
+      } else {
+        meter.querySelectorAll("[data-ui~='fc.pip']").forEach(function (p) { KOS.ui.state(p, "cur", false); KOS.ui.state(p, "done", true); });
+      }
       lifeStats.textContent = "This session: " + counts.again + " again · " + counts.hard + " hard · " + counts.good + " good · " + counts.easy + " easy";
       paintDeck();
       /* FR-3.2 — one session log entry per review batch: the entry its

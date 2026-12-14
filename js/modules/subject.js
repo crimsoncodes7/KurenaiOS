@@ -592,7 +592,7 @@
       onclick: function () { KOS.show("ref", { subject: sid, ref: leaf.ref }); } }, [
       el("span", { class: "k-subj-next-txt" }, [
         el("span", { class: "k-kicker", "data-ui": "part.detail", text: kicker }),
-        el("span", { class: "k-subj-next-t" }, [el("span", { class: "k-mono", text: leaf.ref }), leaf.title]),
+        el("span", { class: "k-subj-next-t" }, [el("span", { class: "k-mono", text: leaf.ref }), " ", leaf.title]),
         el("span", { class: "k-bar", role: "img", "aria-label": pctText(pct) + " mastery", style: "--p: " + pct + "%; --bar-c: var(--subj-c)" }, [el("i")])
       ]),
       el("span", { class: "k-subj-next-go", "data-state": "lit", "aria-hidden": "true", text: "→" })
@@ -615,7 +615,7 @@
       onclick: function () { KOS.show("ref", { subject: sid, ref: w.ref }); } }, [
       el("span", { class: "k-subj-next-txt" }, [
         el("span", { class: "k-kicker", text: "Weakest" }),
-        el("span", { class: "k-subj-next-t" }, [el("span", { class: "k-mono", "data-band": w.e.band, text: w.ref }), w.title]),
+        el("span", { class: "k-subj-next-t" }, [el("span", { class: "k-mono", "data-band": w.e.band, text: w.ref }), " ", w.title]),
         el("span", { class: "k-subj-next-why", text: KOS.rag.why(w) })
       ]),
       el("span", { class: "k-subj-next-go", "aria-hidden": "true", text: "→" })
