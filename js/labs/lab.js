@@ -261,7 +261,9 @@
       var ae = document.activeElement, fk = ae && inner.contains(ae) ? ae.getAttribute("data-key") : null;
       inner.innerHTML = "";
       v.drawnNarrow = lab.narrow ? lab.narrow() : false;
+      v.hasPlot = false;
       var ext = (drawFn && drawFn(d)) || {};
+      v.drawnPlotSize = v.hasPlot ? labelSize(14) : 14;
       if (fk) { var back = inner.querySelector('[data-key="' + fk + '"]'); if (back && back.focus) back.focus(); }
       v.ext = { w: Math.max(1, ext.w || VW), h: Math.max(1, ext.h || VH) };
       v.count = ext.count; v.noun = ext.noun; v.tail = ext.note;
@@ -289,11 +291,19 @@
        at 24% of it. Everything is clipped to the frame; where a curve
        leaves it, a small arrow at the edge shows which way it went.
        Called inside a draw: var P = lab.plot(x0, x1, y0, y1, {square}). */
+    function labelSize(base) {
+      base = base || 14;
+      if (!lab.narrow()) return base;
+      var s = stage.clientWidth / VW;
+      return s > 0 ? Math.min(32, Math.max(base, Math.ceil(12 / s))) : base;
+    }
     var clipSeq = 0;
     lab.plot = function (x0, x1, y0, y1, op) {
       op = op || {};
-      var L0 = op.l != null ? op.l : 62, T0 = op.t != null ? op.t : 22;
-      var W = VW - L0 - (op.r != null ? op.r : 24), H = VH - T0 - (op.b != null ? op.b : 44);
+      v.hasPlot = true;
+      var narrow = lab.narrow(), sz = labelSize(14);
+      var L0 = op.l != null ? op.l : (narrow ? 86 : 62), T0 = op.t != null ? op.t : (narrow ? 30 : 22);
+      var W = VW - L0 - (op.r != null ? op.r : (narrow ? 30 : 24)), H = VH - T0 - (op.b != null ? op.b : (narrow ? 56 : 44));
       if (op.square) {
         var k = Math.min(W / (x1 - x0), H / (y1 - y0)), w2 = k * (x1 - x0), h2 = k * (y1 - y0);
         L0 += (W - w2) / 2; T0 += (H - h2) / 2; W = w2; H = h2;
@@ -310,20 +320,26 @@
       function fmt(v, f) { if (f) return f(v); var r = Math.round(v * 1e6) / 1e6; return String(Number(r.toPrecision(4))); }
       P.axes = function (xl, yl, ao) {
         ao = ao || {};
-        var sx = ao.xstep || nice((x1 - x0) / (ao.xn || 8)), sy = ao.ystep || nice((y1 - y0) / (ao.yn || 6));
+        var xn = narrow ? Math.min(ao.xn || 4, 4) : (ao.xn || 8);
+        var yn = narrow ? Math.min(ao.yn || 4, 4) : (ao.yn || 6);
+        var sx = ao.xstep || nice((x1 - x0) / xn), sy = ao.ystep || nice((y1 - y0) / yn);
+        var xs = [], ys = [];
+        for (var gx = Math.ceil(x0 / sx - 1e-9) * sx; gx <= x1 + 1e-9; gx += sx) xs.push(gx);
+        for (var gy = Math.ceil(y0 / sy - 1e-9) * sy; gy <= y1 + 1e-9; gy += sy) ys.push(gy);
+        var xSkip = narrow && xs.length > 5, ySkip = narrow && ys.length > 5;
         var g = d.group({ class: "k-sv-grid" });
-        for (var gx = Math.ceil(x0 / sx - 1e-9) * sx; gx <= x1 + 1e-9; gx += sx) {
+        xs.forEach(function (gx, idx) {
           d.line(P.X(gx), T0, P.X(gx), T0 + H, { tone: "line" }, g);
-          if (!ao.noXTicks) d.text(P.X(gx), T0 + H + 22, fmt(gx, ao.xfmt), { size: 14, tone: "mute" });
-        }
-        for (var gy = Math.ceil(y0 / sy - 1e-9) * sy; gy <= y1 + 1e-9; gy += sy) {
+          if (!ao.noXTicks && (!xSkip || idx % 2 === 0)) d.text(P.X(gx), T0 + H + (narrow ? Math.round(sz * 1.15) : 22), fmt(gx, ao.xfmt), { size: sz, tone: "mute" });
+        });
+        ys.forEach(function (gy, idx) {
           d.line(L0, P.Y(gy), L0 + W, P.Y(gy), { tone: "line" }, g);
-          if (!ao.noYTicks) d.text(L0 - 8, P.Y(gy) + 5, fmt(gy, ao.yfmt), { size: 14, tone: "mute", anchor: "end" });
-        }
+          if (!ao.noYTicks && (!ySkip || idx % 2 === 0)) d.text(L0 - 8, P.Y(gy) + (narrow ? Math.round(sz * 0.35) : 5), fmt(gy, ao.yfmt), { size: sz, tone: "mute", anchor: "end" });
+        });
         if (y0 <= 0 && y1 >= 0) d.line(L0, P.Y(0), L0 + W, P.Y(0), { cls: "k-sv-axis" });
         if (x0 <= 0 && x1 >= 0) d.line(P.X(0), T0, P.X(0), T0 + H, { cls: "k-sv-axis" });
-        if (xl) d.text(L0 + W - 4, T0 + H - 8, xl, { size: 14, tone: "sub", anchor: "end" });
-        if (yl) d.text(L0 + 8, T0 + 18, yl, { size: 14, tone: "sub", anchor: "start" });
+        if (xl) d.text(L0 + W - 4, T0 + H - (narrow ? Math.round(sz * 0.45) : 8), xl, { size: sz, tone: "sub", anchor: "end" });
+        if (yl) d.text(L0 + 8, T0 + (narrow ? Math.round(sz * 0.9) : 18), yl, { size: sz, tone: "sub", anchor: "start" });
       };
       /* y = f(x) across [from, to]; breaks where f is undefined */
       P.curve = function (f, co) {
@@ -379,7 +395,7 @@
       };
       P.label = function (x, y, t, co) {
         co = co || {};
-        return d.text(P.X(x) + (co.dx || 0), P.Y(cy(y)) + (co.dy != null ? co.dy : -8), t, { size: co.size || 14, tone: co.tone || "sub", anchor: co.anchor || "middle", weight: co.weight });
+        return d.text(P.X(x) + (co.dx || 0), P.Y(cy(y)) + (co.dy != null ? co.dy : -8), t, { size: labelSize(co.size || 14), tone: co.tone || "sub", anchor: co.anchor || "middle", weight: co.weight });
       };
       /* a bar from 0 up to y, w data units wide, centred on x */
       P.bar = function (x, w, y, co) {
@@ -483,7 +499,7 @@
       try {
         new window.ResizeObserver(function () {
           if (stage.clientWidth === v.cropFor) return;
-          if (drawFn && lab.narrow() !== v.drawnNarrow) lab.draw(); else place();
+          if (drawFn && (lab.narrow() !== v.drawnNarrow || (v.hasPlot && labelSize(14) !== v.drawnPlotSize))) lab.draw(); else place();
         }).observe(stage);
       } catch (e) { /* jsdom */ }
     }

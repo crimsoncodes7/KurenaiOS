@@ -1,46 +1,5 @@
 /* Kurenai OS — core/content.js
-   The deep-content registry and rich block renderer. Content files in
-   js/data/content/ register entries keyed "subject:ref" with this schema:
-
-   KOS_CONTENT["compsci:4.2.3.1"] = {
-     notes: [ blocks ],            // see renderBlocks below
-     flashcards: [ [q, a], ... ],
-     quiz: [ {q, opts:[..], ans:i, why}, ... ],
-     exam: [ {q, marks, ms:[mark points]}, ... ],
-     sims: [ "simId", ... ],       // simulations registered in KOS.sims
-     gens: [ "genId", ... ]        // worked-example generators
-   }
-
-   Block types:
-   "plain string"                          paragraph
-   {p:"text"}                              paragraph (the editable form — a
-                                           block may also carry an `id`,
-                                           which the renderer ignores and the
-                                           cloud merge keys on)
-   {md:"# full markdown…"}                 a Markdown document fragment
-                                           (headings, lists, fences, tables,
-                                           quotes, links) — see markdown()
-   {h:"Sub-heading"}
-   {sec:"Section"}                         a section heading within a page
-   {ul:[..]} {ol:[..]}                     lists (items can embed `code` spans with backticks)
-   {kv:[["Term","Definition"],..]}         definition pairs
-   {table:{head:[..], rows:[[..],..]}}
-   {code:{lang:"csharp", src:"...", cap:"caption"}}
-   {run:{id, src, cap, stdin}}              a runnable C# listing (Code lessons:
-                                           Run · Reset · Copy on the topic page)
-   {callout:{t:"def|tip|warn|miscon|mnemonic|memorise|formula", h:"", body:[blocks]}}
-   {steps:[{h,m,n},..]}                    inline worked walkthrough
-   {fig:{x,y,axes,items,cap}}               declarative diagram (core/figures.js)
-   {worked:{tag,title,src,q,steps:[{h,m,n,mk,fig}],result}}
-                                           worked example card: tag is
-                                           example|exam|variation|check, q the
-                                           question (string or blocks), mk an
-                                           Edexcel mark code on a step. A
-                                           content file may derive its exam
-                                           items from these cards with
-                                           KOS.content.examFromWorked(notes)
-   {diagram:"sim-id"}                      "Open interactive diagram →" link to a sim
-*/
+   Deep-content registry and rich block renderer for KOS_CONTENT["subject:ref"]. */
 (function () {
   "use strict";
   window.KOS_CONTENT = window.KOS_CONTENT || {};
@@ -427,12 +386,17 @@
       }
       if (b.diagram) {
         var sim = window.KOS.sims && KOS.sims.get(b.diagram);
-        html += '<button type="button" class="k-n-diagram" data-ui="content.diagram" data-sim="' + esc(b.diagram) + '">' +
+        var acc = window.KOS.governor && KOS.governor.simAccess ? KOS.governor.simAccess(b.diagram) : { ok: true };
+        var lock = acc && !acc.ok, price = lock && acc.item ? acc.item.price : 0;
+        var t = sim ? sim.title : "Open the diagram";
+        var go = lock ? (KOS.ui && KOS.ui.gold ? KOS.ui.gold(price) : "◆ " + price) + " · Locked" : "Open simulation →";
+        html += '<button type="button" class="k-n-diagram" data-ui="content.diagram" data-sim="' + esc(b.diagram) + '"' +
+          (lock ? ' data-state="locked" aria-label="' + esc(t + " — locked, " + price + " gold") + '"' : "") + '>' +
           '<span class="k-n-diagram-art" aria-hidden="true"></span>' +
           '<span class="k-n-diagram-txt"><span class="k-kicker">Interactive diagram</span>' +
-          "<b>" + esc(sim ? sim.title : "Open the diagram") + "</b>" +
+          "<b>" + esc(t) + "</b>" +
           (sim && sim.desc ? "<span>" + esc(sim.desc) + "</span>" : "") + "</span>" +
-          '<span class="k-n-diagram-go">Open simulation →</span></button>'; return;
+          '<span class="k-n-diagram-go">' + esc(go) + "</span></button>"; return;
       }
       if (b.worked) {
         /* A worked example: the question, numbered steps of real working
@@ -516,6 +480,12 @@
         ignoredTags: ["script", "noscript", "style", "textarea", "pre", "code", "option", "svg"],
         throwOnError: false
       });
+      if (container && container.querySelectorAll) {
+        [].forEach.call(container.querySelectorAll(".k-n-wm, .k-n-wq"), function (n) {
+          if (n.scrollWidth > n.clientWidth + 1) n.setAttribute("tabindex", "0");
+          else n.removeAttribute("tabindex");
+        });
+      }
     } else if (document.readyState !== "complete") {
       window.addEventListener("load", function () {
         if (window.renderMathInElement) typeset(container);
@@ -572,13 +542,19 @@
     if (codeEl) {
       text = codeEl.textContent.trim();
     } else {
-      /* every copy button inside the box (a nested block has its own) and
-         every decorative glyph (aria-hidden icons, kanji marks) stays out
-         of the text — review A: copies carried "ⓘ" and "Copy" */
-      var hide = [].slice.call(box.querySelectorAll("[data-ui~='content.copy'], [aria-hidden='true']"))
+      var hide = [].slice.call(box.querySelectorAll("[data-ui~='content.copy'],[data-ui~='content.writeout'],[aria-hidden='true']"))
         .filter(function (n) { return !n.hidden; });
+      var swaps = [].slice.call(box.querySelectorAll(".katex")).map(function (k) {
+        var ann = k.querySelector("annotation[encoding='application/x-tex']");
+        var s = document.createElement("span");
+        s.textContent = ann ? "$" + ann.textContent.trim() + "$" : (k.textContent || "").replace(/\s+/g, " ").trim();
+        k.parentNode.insertBefore(s, k);
+        return [k, s, k.hidden];
+      });
       hide.forEach(function (n) { n.hidden = true; });
+      swaps.forEach(function (x) { x[0].hidden = true; });
       text = (box.innerText || box.textContent || "").trim();
+      swaps.forEach(function (x) { x[0].hidden = x[2]; x[1].remove(); });
       hide.forEach(function (n) { n.hidden = false; });
     }
     function done() {
