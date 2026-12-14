@@ -80,6 +80,7 @@ transition: background var(--dur-fast) var(--ease), color var(--dur-fast) var(--
 /* the section sub-navigation: the main group in a track, the rest loose
    pills after a divider (Study: subjects | Review · Assignments · Exams) */
 .k-subnav { display: flex; align-items: center; gap: var(--sp-6); font-size: var(--fs-13-5); max-inline-size: 100%; }
+.k-subnav > .k-seg { flex: none; max-inline-size: none; overflow-x: visible; }
 .k-subnav > .k-seg-sep { block-size: var(--sp-22); margin: 0 var(--sp-8); }
 .k-subnav > .k-seg-item { padding: var(--sp-7) var(--sp-14); }
 /* the quiet switcher: a lifted pill rather than an inverted one */
@@ -767,9 +768,8 @@ textarea.k-input { min-block-size: calc(var(--hit) * 2.6); line-height: var(--lh
 .k-btn { min-inline-size: var(--hit-coarse); }
 .k-dr-chip { min-block-size: var(--hit-coarse); }
 .k-iconbtn, .k-ptitle-tools > .k-btn, .k-syncdot { min-inline-size: var(--hit-coarse); min-block-size: var(--hit-coarse); }
-/* the scroller's arrow is a hint (the strip swipes): a 32px circle, its
-   chevron large enough to read */
-.k-scroller-arrow { min-inline-size: var(--hit); min-block-size: var(--hit); font-size: var(--fs-20); line-height: 1; }
+/* the scroller's arrow meets the 44px touch floor on coarse pointers (CL-01/ST-09, invariant 69) */
+.k-scroller-arrow { min-inline-size: var(--hit-coarse); min-block-size: var(--hit-coarse); font-size: var(--fs-20); line-height: 1; }
 .k-tp-x { min-inline-size: var(--hit-dense); min-block-size: var(--hit-dense); }
 }
 
