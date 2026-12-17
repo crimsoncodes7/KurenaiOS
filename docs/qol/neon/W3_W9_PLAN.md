@@ -562,6 +562,22 @@ them.
 | `SY-10` | P2 | A background redraw closes any open menu or popover — including the header bell, which is  | ui.js: the dialog, menu and redraw primitives (invariants 49, 164–166) and boot JS |
 | `SY-15` | P3 | After a background redraw the open dialog's opener is detached, so closing it drops focus  | cloudsync.js: sync (invariants 31–36) |
 
+### Done in kos-qol-18 (17 December 2026, smoke244)
+
+- Fixed: MG-09 / SH-22 (the phone ▾ sheet offers a page's own tabs under
+  a "<page> views" caption, and the title names the tab), SH-08, SH-09,
+  SH-12, SH-15 / AX-08, SH-24, SH-26, SH-33, SH-39, SH-45, SY-10 (a header
+  menu survives a redraw; an open page menu holds a background one, reason
+  `menu`), CL-04, CO-23, CO-09, CR-17, AX-17 (arrow keys, Home and End on
+  every tab strip), PR-33 (an event may end after midnight), CR-34, AA-18,
+  AA-19 and AA-24.
+- Already fixed, checked: PR-17 (smoke130), ST-35, AX-02, SH-05, SH-16,
+  SH-28, SH-35, SH-36, SH-40, SH-43, SY-01, SY-07, SY-15, CL-11.
+- Still held: AA-06, AA-07, AX-40, CL-20, CL-27, CL-30, CL-37 and CR-06.
+  The C# report ("9.50" read as 950) did not reproduce: `decimal.Parse`,
+  `double.Parse`, `TryParse` and their culture and `NumberStyles` overloads
+  all give 9.50 or 9.5 in the in-app interpreter, as .NET does.
+
 `SY-10` is the clearest case. A background redraw closes an open menu,
 including the header bell. The fix belongs in `ui.js`'s
 `closeOpenMenu`-before-render and in the redraw policy (invariants

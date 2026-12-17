@@ -115,6 +115,7 @@ display: none;
    restyles them; it keeps the hooks. */
 .k-msheet { display: flex; flex-direction: column; gap: var(--sp-12); }
 .k-msheet-list { display: flex; flex-direction: column; }
+.k-msheet-list > [role="group"] { display: flex; flex-direction: column; }   /* MG-09: the page's tabs, full width like the rows above */
 /* More (15a): the profile row, then one row per destination */
 .k-msheet-profile { display: flex; align-items: center; gap: var(--sp-12); min-block-size: var(--hit-coarse); margin-block-end: var(--sp-6); padding: var(--sp-10) var(--sp-12); border-radius: var(--r-16); background: var(--s2); color: var(--text); text-align: start; }
 .k-msheet-profile-meta { display: flex; gap: var(--sp-8); }
