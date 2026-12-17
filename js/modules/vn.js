@@ -136,7 +136,7 @@
       return "Counting hours played — " + (e.playtimeHours || 0) + (len ? " of ~" + len.hours + " h" : " h, no VNDB length to compare against");
     }
     if (src === "percent") return "Counting the percentage you set — " + (e.progressPercent || 0) + "%";
-    return "Nothing counts yet — add routes or chapters as you meet them, log hours played, or set a percentage";
+    return "Nothing counts yet — add routes or chapters as you meet them, or log hours played";
   }
   /* "+1 hr" for a VN counting time — the shared hours bump games use */
   function bumpHour(e, done) { KOS.medview.bumpUnit(e, "hours", done); }
@@ -451,18 +451,17 @@
     }
 
     /* --- the progress source ---
-       Which of the three counts: routes, chapters, or a percentage. Unset
-       ("automatic") takes whatever the entry carries, routes first. The
-       percentage field shows only while it is the thing counting, so a
-       routed VN never carries an idle slider. */
+       Routes, chapters or hours; review B took the percentage out of the
+       choice (CL-30 is by design). Unset ("automatic") takes whatever the
+       entry carries, routes first; an older entry's stored percentage still
+       counts last, and its field shows only then. */
     /* 11e: the choice as a radio list, one line per source */
     var modeName = "vn-mode-" + Math.random().toString(36).slice(2, 8);
     var modeSel = el("div", { class: "k-vn-modes", role: "radiogroup", "data-ui": "vn.mode", "aria-label": "What counts as progress" }, [
       ["", "Automatic", "routes, then chapters, then hours"],
       ["routes", "Routes cleared"],
       ["chapters", "Chapters / parts completed"],
-      ["time", "Hours played vs VNDB's length"],
-      ["percent", "Percentage through"]   /* CL-30: the schema's fourth source */
+      ["time", "Hours played vs VNDB's length"]
     ].map(function (o) {
       var r = el("input", { type: "radio", class: "k-vn-mode-in", name: modeName, value: o[0] });
       r.checked = (e.progressMode || "") === o[0];

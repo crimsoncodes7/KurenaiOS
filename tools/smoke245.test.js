@@ -11,10 +11,10 @@
                       announced a second time.
      C · Collection   CL-27 Find new (AniList) says up front that AniList
                       must be connected and disables + Add, and its reason
-                      no longer says "added locally"; CL-30 a VN can count
-                      a percentage; CL-37 a list AniList holds is read-only
+                      no longer says "added locally"; CL-37 a list AniList holds is read-only
                       in Manage lists, an app-only list keeps Rename and
-                      Delete. CL-20 was already fixed (one purchase toast).
+                      Delete. CL-30 is by design (review B took the
+                      percentage out); its copy stops promising one. CL-20 was already fixed (one purchase toast).
      D · strip        CR-06 the section strip is its own scroller, so it
                       never spills past the stage, and gets its arrows
                       whenever it overflows.
@@ -104,9 +104,11 @@ step("C · CL-27: Find new without AniList says so first and adds nothing", asyn
   await app.settle();
 });
 
-step("C · CL-30: a VN can count a percentage", async () => {
-  assert(/\["percent", "Percentage through"\]/.test(read("js/modules/vn.js")), "the radio list offers Percentage through");
-  assert(K.mediadb.normalise({ module: "vn", title: "x", progressMode: "percent" }).progressMode === "percent", "the schema keeps the mode");
+step("C · CL-30: by design (review B), and the copy no longer promises a percentage", async () => {
+  const vn = read("js/modules/vn.js");
+  assert(!/\["percent", /.test(vn), "review B keeps the percentage out of the choice (smoke54)");
+  assert(!/or set a percentage/.test(vn), "the empty note does not offer what cannot be done");
+  assert(K.mediadb.normalise({ module: "vn", title: "x", progressMode: "percent" }).progressMode === "percent", "an older percentage entry still reads");
 });
 
 step("C · CL-37: Manage lists leaves AniList's lists to AniList", async () => {

@@ -578,9 +578,11 @@ them.
 - Already fixed, checked: PR-17 (smoke130), ST-35, AX-02, SH-05, SH-16,
   SH-28, SH-35, SH-36, SH-40, SH-43, SY-01, SY-07, SY-15, CL-11.
 - Then cleared on main for kos-qol-19 (smoke245): AA-06, AA-07, AX-40,
-  CL-27, CL-30, CL-37 and CR-06 (the strip spilled past the stage once
+  CL-27, CL-37 and CR-06 (the strip spilled past the stage once
   CL-01 stopped its pill group scrolling: `.k-subnav` is now the scroller,
-  with arrows at any width while it overflows); CL-20 was already fixed.
+  with arrows at any width while it overflows); CL-20 was already fixed. CL-30 is by
+  design: review B took the percentage out of the VN choice (smoke54
+  holds it); its empty note no longer offers one.
   The C# report ("9.50" read as 950) did not reproduce: `decimal.Parse`,
   `double.Parse`, `TryParse` and their culture and `NumberStyles` overloads
   all give 9.50 or 9.5 in the in-app interpreter, as .NET does.
