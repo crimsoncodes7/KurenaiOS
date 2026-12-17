@@ -1,18 +1,9 @@
 /* Kurenai OS — core/router.js
    Real browser history (audit G-03 / U-06), invariants 64–65.
 
-   · HASH ROUTES, not path routes: `index.html` must work from `file://`
-     and the static Pages host has no rewrites; `#/ref/compsci/4.1.1.1`
-     works in both, in the PWA and through the worker's navigation fallback.
-   · THE BROWSER OWNS THE STACK: `KOS.back()`/`forward()` call
-     `history.back()`/`forward()`, so the arrows, Alt+←/→, the OS gesture
-     and the browser chrome are ONE history.
-   · A REDRAW IS NOT A NAVIGATION: `KOS.rerender()` passes `_nav`, which
-     never pushes, so a background pull leaves the stack, URL and scroll.
-   · ARGS ARE REMEMBERED: a route encodes the identity a link needs; richer
-     arguments (the Focus setup's `{assignmentId}`, a cardstats filter) are
-     held in memory against their history index, so Back restores them and
-     a cold deep link still resolves. Modal state is never encoded.       */
+   Hash routes (file:// and a host with no rewrites); the browser owns the
+   one stack; a redraw (`_nav`) never pushes; richer args are held against
+   their history index; modal state is never encoded. */
 (function () {
   "use strict";
   window.KOS = window.KOS || {};
@@ -206,12 +197,8 @@
     return { viewId: viewId, arg: arg };
   }
 
-  /* ---- history bookkeeping ----
-     The browser will not tell us how deep we are, so we stamp every entry
-     we create with our own index and mirror it. depth/maxDepth is what the
-     topbar arrows read; it is honest about a cold deep link (nothing
-     behind us, so Back is disabled and the browser's own Back correctly
-     leaves the app). */
+  /* ---- history bookkeeping: each entry we make carries our own index;
+     a cold deep link has nothing behind it ---- */
   var depth = 0, maxDepth = 0, booted = false;
   var argMemo = Object.create(null);               /* idx -> {route, arg} */
   var lastRendered = null;
@@ -304,8 +291,8 @@
   }
   KOS.pageTitle = function () { return KOS.titleBase || APP; };
   if (window.MutationObserver && document.getElementById("main")) {
-    var titleTimer = null;
-    new MutationObserver(function () { clearTimeout(titleTimer); titleTimer = setTimeout(syncTitle, 60); })
+    /* an observer batches its records already: no timer (smoke56 replays by settle) */
+    new MutationObserver(syncTitle)
       .observe(document.getElementById("main"), { childList: true });
   }
 

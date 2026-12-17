@@ -561,16 +561,7 @@
       assistant: "assistant", system: "data" }[sec] || "home", undefined];
   };
   /* ============================================================
-     THE TABS PRIMITIVE  (Category 7 Phase B — audit G-23/U-12)
-
-     Three idioms were doing one job: .subnav-item (the section nav),
-     .study-tab (KOS.workspaceTabs — Review, Planner, Sync, Governor, the
-     ref-page strip) and the bespoke Books "Digital / Physical Vault" cards.
-     Users had to learn the same control three times, and on Reminders two
-     of them sat 60px apart offering the same three destinations.
-
-     One builder, three VARIANTS — because the three do have genuinely
-     different jobs and forcing them to look identical would be worse:
+     THE TABS PRIMITIVE (G-23/U-12): one builder, three variants:
 
        "primary"    the section nav strip under the topbar. Navigation, so
                     it stays a <nav> of links-as-buttons, not a tablist.
@@ -899,33 +890,11 @@
   }
 
   /* ============================================================
-     MENU BUTTON  (audit VLT-3 / U-13, Category 7 Phase D)
-
-     Books stacked seventeen controls in three rows before a single cover;
-     Anime eleven, Games nine, VN eleven. Nothing had priority, so nothing
-     was discoverable — "Profile" sat beside "+ Add", "Seasonal" beside
-     "List". The fix is not smaller buttons: it is that a vault shows the
-     three controls you use on every visit (search, sort, layout) and puts
-     the rest behind two named groups.
-
-     This is the primitive those groups are made of, and it is deliberately
-     ONE implementation for both shapes a group needs:
-
-       items:   a real `role="menu"` of commands (the Actions ▾ group) with
-                arrow/Home/End roving focus and type-ahead-free simplicity.
-       content: a labelled panel of arbitrary controls (the Filters ▾
-                group, which holds selects — a select is not a menuitem and
-                pretending otherwise lies to a screen reader).
-
-     Both forms share the button contract (`aria-haspopup`, `aria-expanded`),
-     the dismissal contract (Escape, outside pointer, scroll of an ancestor,
-     Tab out) and focus restoration to the button. The panel is
-     position:fixed and flipped to stay on screen, because #app is
-     overflow:hidden and an absolutely-positioned panel would be clipped.
-
-     It is NOT a dialog: openDialog (invariant #49) traps focus and locks
-     body scroll, which is correct for a modal and wrong for a menu you
-     dismiss by looking away. Modals still go through openDialog.
+     MENU BUTTON (VLT-3 / U-13). items: a real role="menu" with roving
+     focus; content: a labelled panel of any controls (a select is not a
+     menuitem). One button and dismissal contract (Escape, outside
+     pointer, ancestor scroll, Tab out), focus back to the button; the
+     panel is position:fixed (#app clips). Not a dialog (invariant 49).
      ============================================================ */
   var openMenu = null;
   function closeOpenMenu(restoreFocus) {

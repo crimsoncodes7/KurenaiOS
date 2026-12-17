@@ -1,21 +1,8 @@
 /* Kurenai OS — Category 7 Phase E: compact/mobile shell presentation.
-   Routing, search ranking and the seven canonical rail buttons remain owned
-   by ui.js/main.js/hub.js. This module only changes how those same controls
-   are presented when the sanctioned compact tiers are active.
-
-   UI rebuild M14: the sheets are the shared Graphite dialog (k-dialog-
-   overlay / k-dialog, a bottom sheet at the phone tier) and the section
-   strip is the shared k-scroller; every node carries its own data-ui hook.
-
-   Design part 2, frame 15a: the phone shell. A compact header (logo,
-   search, bell, sync dot); five tabs, the fifth opening More (the profile
-   row, then Governor, Assistant, Archive); a full-screen search sheet; and
-   on every sectioned page a TITLE BAR — the section as its kicker, the
-   current destination as the title, and ▾ opening a section-switch sheet
-   that stands in for the section strip. A view lends the bar its tools by
-   marking canonical nodes: [data-phone-action] rides the bar's right edge,
-   [data-phone-more] goes into the bar's ⋯ sheet. Both are MOVED, never
-   cloned, and go back when the phone tier ends (invariants 58, 72). */
+   Presents the canonical controls (ui.js/main.js own them) at the compact
+   tiers: five tabs and More, a search sheet, and a title bar with ▾ for
+   the section and ⋯ for [data-phone-more]; [data-phone-action] rides the
+   bar. Nodes are MOVED, never cloned, and go back (invariants 58, 72). */
 (function () {
   "use strict";
 
@@ -325,14 +312,8 @@
   KOS.mobileShell = KOS.mobileShell || {};
   KOS.mobileShell.openSearch = openSearch;
   searchTrigger.addEventListener("click", openSearch);
-  /* The sheet used to close by INTERCEPTING the result click and the Enter
-     key ahead of the canonical controller. That was a race, and Enter lost
-     it: closing ran restoreSearchbox → dismissSearch, which emptied the
-     controller's option list before it could read the highlighted row, so
-     the sheet closed and nothing navigated. The controller now announces
-     the decision and this closes on being told — one order, both input
-     methods, and the route change still happens last so it owns the
-     post-navigation focus. */
+  /* the controller announces the choice and the sheet closes on being told:
+     one order for click and Enter, and the route change still comes last */
   if (KOS.hub && typeof KOS.hub.onSearchChosen === "function") {
     KOS.hub.onSearchChosen(function () {
       if (activeSearchOverlay) activeSearchOverlay.close();

@@ -241,10 +241,12 @@ step("the in-app Back/Forward (Alt+←/→) drive the same one stack", async () 
   assert(KOS.canBack(), "Back should be live after two navigations");
   KOS.back(); await waitFor(() => window.location.hash === "#/home");
   assert(window.location.hash === "#/home", "the in-app Back did not move browser history");
-  /* the topbar arrows are gone (the browser has its own); the stack they
-     drove is still the browser's one stack */
-  assert(!document.getElementById("nav-back") && !document.getElementById("nav-fwd"),
-    "the topbar Back/Forward arrows should be gone");
+  /* the topbar arrows are gone (the browser has its own); SH-24 keeps a
+     Back only for a standalone PWA, which has no browser chrome, and it
+     drives the same one stack */
+  const nb = document.getElementById("nav-back");
+  assert((!nb || nb.hidden) && !document.getElementById("nav-fwd"),
+    "the topbar Back/Forward arrows should be gone outside a standalone PWA");
   assert(KOS.canForward(), "Forward should be live after going back");
 });
 
