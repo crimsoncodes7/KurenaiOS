@@ -562,7 +562,6 @@
   function pageSettings(body) {
     var CATS = [
       ["tutor", "Explanations & tutoring"],
-      ["crud", "Simple data requests"],
       ["generation", "Flashcard / quiz generation"],
       ["complex", "Multi-step requests"]
     ];

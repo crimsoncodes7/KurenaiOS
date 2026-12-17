@@ -215,9 +215,9 @@
     end = isTime(end) ? pad(+String(end).split(":")[0]) + ":" + String(end).split(":")[1] : null;
     if (!start) allDay = true;
     if (allDay) { start = null; end = null; }
-    /* an end before its start is not a shorter event, it is a typo — drop it
-       rather than render a negative block */
-    if (end && start && mins(end) <= mins(start)) end = null;
+    /* PR-33: an end before its start runs past midnight into the next
+       day; an end AT its start is a typo, dropped */
+    if (end && start && mins(end) === mins(start)) end = null;
 
     var recur = pick("recur", "none");
     if (!RECUR.some(function (r) { return r.v === recur; })) recur = "none";
@@ -802,7 +802,7 @@
   }
   function timeRange(ev) {
     if (ev.allDay || !ev.time) return "All day";
-    return ev.time + (ev.endTime ? "–" + ev.endTime : "");
+    return ev.time + (ev.endTime ? "–" + ev.endTime + (mins(ev.endTime) < mins(ev.time) ? " (next day)" : "") : "");
   }
   /* what the Focus page is opened with for an event (invariant 4e) */
   function focusArg(ev) {

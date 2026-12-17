@@ -65,12 +65,13 @@
       KOS.ui.state(railBtn, "open", open);
     }
   }
+  /* SH-33: the narrow overlay is a drawer, not a preference: it starts
+     closed, is never saved, and closes on Escape or a tap that it swallows */
+  KOS.store.state.ui.railOpenNarrow = false;
   function setRail(open) {
     var ui = KOS.store.state.ui;
     if (narrow()) ui.railOpenNarrow = open;
-    else if (besideSpine()) ui.railOpenSpine = open;
-    else ui.railOpen = open;
-    KOS.store.save();
+    else { if (besideSpine()) ui.railOpenSpine = open; else ui.railOpen = open; KOS.store.save(); }
     applyRail();
   }
   if (railBtn) railBtn.addEventListener("click", function () { setRail(!railIsOpen()); });
@@ -81,8 +82,18 @@
     document.getElementById("rail").addEventListener("click", function (e) {
       if (narrow() && railIsOpen() && e.target.closest(".k-rail-item")) setRail(false);
     });
-    document.getElementById("stage").addEventListener("pointerdown", function () {
-      if (narrow() && railIsOpen()) setRail(false);
+    var stage = document.getElementById("stage"), swallow = 0;
+    stage.addEventListener("pointerdown", function () {
+      if (narrow() && railIsOpen()) { setRail(false); swallow = Date.now(); }
+    });
+    stage.addEventListener("click", function (e) {
+      if (swallow && Date.now() - swallow < 600) { e.preventDefault(); e.stopPropagation(); }
+      swallow = 0;
+    }, true);
+    document.addEventListener("keydown", function (e) {
+      if (e.key !== "Escape" || !narrow() || !railIsOpen() || (KOS.ui.topDialog && KOS.ui.topDialog())) return;
+      setRail(false);
+      if (railBtn) railBtn.focus();
     });
   }
   KOS.shell.applyRail = applyRail;

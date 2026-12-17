@@ -736,7 +736,8 @@
       cb(toolMsg(call, { error: "Stale context: the user moved to a different screen since this request started. Call app_get_context, re-check the target, then decide again." }));
       return;
     }
-    if (tool.tier === "consequential" || (tool.tier === "reversible" && mode === "ask")) {
+    /* AA-19: Ask first means ask, for a read tool too */
+    if (tool.tier === "consequential" || mode === "ask") {
       pauseForConfirmation(req, call, tool, cb);
       return;
     }

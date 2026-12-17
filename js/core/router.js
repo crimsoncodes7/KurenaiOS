@@ -230,9 +230,11 @@
     catch (e) { try { location.replace(route); } catch (e2) { /* file:// with no history API */ } }
   }
 
+  /* SH-24: Back shows only in the installed app, which has no browser Back */
+  var STANDALONE = !!((window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone);
   function updateArrows() {
     var b = document.getElementById("nav-back");
-    if (b) b.disabled = depth <= 0;
+    if (b) { b.hidden = !STANDALONE; b.disabled = depth <= 0; if (!b.onclick) b.onclick = function () { KOS.back(); }; }
     var f = document.getElementById("nav-fwd");
     if (f) f.disabled = depth >= maxDepth;
   }
@@ -271,6 +273,7 @@
     }
     lastRendered = route;
     updateArrows();
+    syncTitle();
     /* A real navigation moves focus into the new page and names it; a
        redraw (`_nav` with no route change) must not disturb the reader.
        KOS.rerender passes _nav, so a cloud pull is silent by construction. */
@@ -281,6 +284,30 @@
       else KOS.a11y.focusView(viewId);
     }
   };
+
+  /* SH-15/AX-08: the title names the page (history, the app switcher);
+     Focus puts its countdown before it (KOS.pageTitle) */
+  var APP = "Kurenai OS";
+  function syncTitle() {
+    var main = document.getElementById("main"), t = "";
+    var own = main && (main.querySelector("[data-phone-title-text]") || [].find.call(main.querySelectorAll("h1"), function (n) { return !n.closest("[data-ui~='shell.phone-title']") && n.textContent.trim(); }));
+    if (own) t = own.textContent.replace(/\s+/g, " ").trim();
+    /* no heading of its own, or one that is a date (Calendar's month, a
+       Pacing week): the section's current page names it */
+    if (!t || /\b(19|20)\d\d\b/.test(t)) {
+      var sub = document.querySelector("#subnav [aria-current='page']");
+      t = sub ? (sub.getAttribute("aria-label") || sub.textContent).replace(/\s+/g, " ").trim() : "";
+    }
+    if (!t) { var r = document.querySelector("[data-ui~='shell.rail-item'][aria-current='page'] [data-ui~='shell.rail-label']"); t = r ? r.textContent.trim() : ""; }
+    KOS.titleBase = t ? t + " — " + APP : APP;
+    if (!document.documentElement.hasAttribute("data-focus")) document.title = KOS.titleBase;
+  }
+  KOS.pageTitle = function () { return KOS.titleBase || APP; };
+  if (window.MutationObserver && document.getElementById("main")) {
+    var titleTimer = null;
+    new MutationObserver(function () { clearTimeout(titleTimer); titleTimer = setTimeout(syncTitle, 60); })
+      .observe(document.getElementById("main"), { childList: true });
+  }
 
   /* ---- the topbar arrows delegate to the browser ---- */
   KOS.back = function () { if (depth > 0) history.back(); };

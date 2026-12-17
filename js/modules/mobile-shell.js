@@ -193,7 +193,7 @@
           el("b", { text: "Level " + p.level }),
           el("span", { class: "k-msheet-profile-meta" }, [
             el("span", { class: "k-msheet-hp", "data-hp": p.hpState || null, text: p.hpLabel || "" }),
-            el("span", { class: "k-msheet-gold", text: "◆ " + KOS.ui.num(p.gold) })
+            el("span", { class: "k-msheet-gold", text: KOS.ui.gold(p.gold) })
           ])
         ]),
         el("span", { class: "k-msheet-chev", "aria-hidden": "true", text: "›" })
@@ -459,19 +459,18 @@
     var cur = rail.querySelector("[data-ui~='shell.rail-item'][aria-current='page'] [data-ui~='shell.rail-label']");
     return cur ? cur.textContent.trim() : "";
   }
+  /* the section's pages, then the page's own tabs (MG-09/SH-22: Money and
+     Goals have both, and the phone hides the tabs, so the sheet offers them) */
   function destinations() {
-    var items = Array.prototype.slice.call(subnav.querySelectorAll("[data-ui~='shell.subnav-item']"));
-    var source = "subnav";
-    if (!items.length) {
-      var tabs = main.querySelector("[data-phone-tabs] [role='tab']") && main.querySelector("[data-phone-tabs]");
-      if (tabs) { items = Array.prototype.slice.call(tabs.querySelectorAll("[role='tab']")); source = "tabs"; }
-    }
-    return items.map(function (b) {
+    var sl = Array.prototype.slice, host = main.querySelector("[data-phone-tabs]");
+    function row(src) { return function (b) {
       var count = b.querySelector(".k-seg-count");
       var label = b.getAttribute("aria-label") || (b.querySelector("[data-ui~='part.text']") || b).textContent.trim();
-      return { button: b, label: label, count: count && !count.hidden ? count.textContent.trim() : "",
-        current: source === "subnav" ? b.getAttribute("aria-current") === "page" : b.getAttribute("aria-selected") === "true" };
-    });
+      return { button: b, label: label, src: src, count: count && !count.hidden ? count.textContent.trim() : "",
+        current: src === "subnav" ? b.getAttribute("aria-current") === "page" : b.getAttribute("aria-selected") === "true" };
+    }; }
+    return sl.call(subnav.querySelectorAll("[data-ui~='shell.subnav-item']")).map(row("subnav"))
+      .concat(host ? sl.call(host.querySelectorAll("[role='tab']")).map(row("tabs")) : []);
   }
   /* a moved node goes back where its placeholder is — and only if the
      placeholder survived: a view that re-rendered its slot owns fresh
@@ -494,17 +493,27 @@
     var list = destinations();
     var close = sheetClose();
     var first = null;
-    var rows = el("div", { class: "k-msheet-list k-msheet-list--plain" }, list.map(function (d) {
+    var both = list.some(function (d) { return d.src === "subnav"; }) && list.some(function (d) { return d.src === "tabs"; });
+    var rows = el("div", { class: "k-msheet-list k-msheet-list--plain" }, list.map(function (d, i) {
       var row = el("button", { type: "button", class: "k-msheet-row", "data-ui": "shell.section-destination",
-        "aria-current": d.current ? "page" : null,
+        "data-src": d.src,
+        "aria-current": d.current ? (d.src === "tabs" ? "true" : "page") : null,
         onclick: function () { activeSectionOverlay.close(); d.button.click(); } }, [
         el("span", { class: "k-msheet-row-l", text: d.label }),
         d.count ? el("span", { class: "k-msheet-count", text: d.count }) : null,
         d.current ? el("span", { class: "k-msheet-check", "aria-hidden": "true", text: "✓" }) : null
       ].filter(Boolean));
-      if (!first || d.current) first = row;
+      if (!first || (d.current && d.src === "subnav")) first = row;
+      if (both && d.src === "tabs" && list[i - 1].src === "subnav") {
+        var here = list.filter(function (x) { return x.src === "subnav" && x.current; })[0];
+        return el("div", { role: "group", "aria-label": (here ? here.label : "This page") + " views" }, [
+          el("p", { class: "k-msheet-cap", "aria-hidden": "true", text: (here ? here.label : "This page") + " views" }), row]);
+      }
       return row;
     }));
+    /* rows after the first tab join its group */
+    var grp = rows.querySelector("[role='group']");
+    while (grp && grp.nextSibling) grp.appendChild(grp.nextSibling);
     var box = el("section", { class: "k-dialog k-msheet", "data-ui": "ui.dialog shell.section-sheet", "data-dialog-box": "true" }, [
       el("div", { class: "k-dialog-head", "data-ui": "ui.dialog-head" }, [
         el("h2", { class: "k-dialog-title", "data-ui": "ui.dialog-title", text: sectionLabel() || "Go to" }), close]),
@@ -520,7 +529,12 @@
     if (activeToolsOverlay) return;
     var close = sheetClose();
     var slot = el("div", { class: "k-msheet-slot k-msheet-tools", "data-slot": "tools" });
-    var homes = nodes.map(function (n) { var h = { node: n, parent: n.parentNode, next: n.nextSibling }; slot.appendChild(n); return h; });
+    var homes = nodes.map(function (n) {
+      var h = { node: n, parent: n.parentNode, next: n.nextSibling };
+      /* SH-09: a labelled group keeps its name as a caption */
+      var cap = n.getAttribute("data-phone-caption") || (n.getAttribute("role") === "group" && n.getAttribute("aria-label"));
+      if (cap) slot.appendChild(el("p", { class: "k-msheet-cap", "aria-hidden": "true", text: cap }));
+      slot.appendChild(n); return h; });
     var box = el("section", { class: "k-dialog k-msheet", "data-ui": "ui.dialog shell.tools-sheet", "data-dialog-box": "true" }, [
       el("div", { class: "k-dialog-head", "data-ui": "ui.dialog-head" }, [
         el("h2", { class: "k-dialog-title", "data-ui": "ui.dialog-title", text: title }), close]),
@@ -538,7 +552,7 @@
       if (activeToolsOverlay === overlay) activeToolsOverlay = null;
     } });
   }
-  var titleBusy = false;
+  var titleBusy = false, SUBPAGE = { code: 1, creatives: 1, japanese: 1, mind: 1 };
   function syncTitleBar() {
     if (titleBusy) return;
     titleBusy = true;
@@ -552,8 +566,13 @@
       }
       var list = destinations(), sl = [].slice;
       var cur = list.filter(function (d) { return d.current; })[0];
+      var tab = list.filter(function (d) { return d.current && d.src === "tabs"; })[0];
       var h1 = [].find.call(main.querySelectorAll("h1"), function (n) { return (!titleBar || !titleBar.contains(n)) && n.textContent.trim(); });
-      var title = ((main.querySelector("[data-phone-title-text]") || {}).textContent || "").trim() || (cur ? cur.label : (h1 ? h1.textContent.trim() : ""));
+      /* CO-09/CR-17: a space's sub-page (a task, a track, the Practice Log)
+         is named by its own heading, not the space's pill */
+      var sub = SUBPAGE[nav.viewId] && nav.arg && typeof nav.arg === "object" && nav.arg.page && h1;
+      var title = ((main.querySelector("[data-phone-title-text]") || {}).textContent || "").trim() || (sub ? h1.textContent.trim() : cur ? cur.label : (h1 ? h1.textContent.trim() : ""));
+      if (tab && cur !== tab) title += " · " + tab.label;
       var key = [nav.viewId, sectionLabel(), title, list.length].join("|");
       var stray = [].some.call(main.querySelectorAll("[data-phone-action]"), function (n) { return !titleBar || !titleBar.contains(n); });
       if (titleBar && titleBar.parentNode === main && main.firstChild === titleBar && titleBar.dataset.key === key && !stray) return;
@@ -589,8 +608,7 @@
     var phoneChanged = lastPhoneMatch !== phone.matches;
     lastPhoneMatch = phone.matches;
     if (!phone.matches) {
-      if (activeMoreOverlay) activeMoreOverlay.close();
-      if (activeSearchOverlay) activeSearchOverlay.close();
+      [activeMoreOverlay, activeSearchOverlay, activeToolsOverlay, activeSectionOverlay].forEach(function (o) { if (o) o.close(); });
       restoreSearchbox();
     }
     if (activeCompactSheet && !activeCompactSheet.query.matches) activeCompactSheet.overlay.close();

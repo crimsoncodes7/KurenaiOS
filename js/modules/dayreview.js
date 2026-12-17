@@ -755,11 +755,18 @@
     chipMount.innerHTML = "";
     var c = chipState();
     if (!c || open) return;
-    var btn = KOS.ui.menu({ label: V().LABEL[c.slot] + " " + c.sub, className: "k-dr-chip", hint: V().LABEL[c.slot], items: c.past ? [
-      { label: "Open again", hint: "tick, pick or change anything in it", onSelect: function () { openSheet(c.slot); } }
+    /* SH-12: the items name the review (the phone header hides the chip's
+       words), and a Skip can be undone */
+    var name = V().LABEL[c.slot], low = name.charAt(0).toLowerCase() + name.slice(1);
+    function redraw() { paintChip(); KOS.rerender({ background: "soft", changed: ["dayReview"] }); }
+    var btn = KOS.ui.menu({ label: name + " " + c.sub, className: "k-dr-chip", hint: name, items: c.past ? [
+      { label: "Open the " + low + " again", hint: "tick, pick or change anything in it", onSelect: function () { openSheet(c.slot); } }
     ] : [
-      { label: peekUi().minimised ? "Resume" : "Open", hint: c.sub.replace("· ", ""), onSelect: function () { openSheet(c.slot); } },
-      { label: "Skip review", hint: "nothing else changes", onSelect: function () { V().finish(c.slot, "skipped"); delete ui().minimised; store.save(); paintChip(); KOS.rerender({ background: "soft", changed: ["dayReview"] }); } }
+      { label: (peekUi().minimised ? "Resume the " : "Open the ") + low, hint: c.sub.replace("· ", ""), onSelect: function () { openSheet(c.slot); } },
+      { label: "Skip the " + low, hint: "nothing else changes", onSelect: function () {
+        V().finish(c.slot, "skipped"); delete ui().minimised; store.save(); redraw();
+        KOS.ui.toast(name + " skipped.", false, { label: "Undo", run: function () { if (V().unskip(c.slot)) redraw(); } });
+      } }
     ] });
     if (c.past) KOS.ui.state(btn, "past", true);
     btn.setAttribute("data-ui", (btn.getAttribute("data-ui") || "") + " review.chip");

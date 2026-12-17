@@ -445,6 +445,7 @@
     if (holding()) return "work";
     if (typing()) return "typing";
     if (KOS.ui.topDialog()) return "dialog";
+    if (KOS.ui.menuOpenIn(document.getElementById("main"))) return "menu"; /* SY-10 */
     if (pointerDown) return "pointer";
     if (source !== "local" && Date.now() - lastTouch < RECENT) return "recent";
     return null;

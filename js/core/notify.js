@@ -187,6 +187,11 @@
     if (changed) { store.save(); emit(); }
   }
   function markAllRead() { markRead(N().items.map(function (it) { return it.id; })); }
+  function markUnread(ids) {
+    var n = N(), changed = false;
+    (ids || []).forEach(function (id) { if (n.read[id]) { delete n.read[id]; changed = true; } });
+    if (changed) { store.save(); emit(); }
+  }
   function clear() {
     var n = N();
     n.items = []; n.read = {};
@@ -320,7 +325,7 @@
   KOS.notify = {
     KINDS: KINDS,
     all: all, unread: unread, isRead: isRead,
-    push: push, markRead: markRead, markAllRead: markAllRead, clear: clear, open: open, hashOf: hashOf,
+    push: push, markRead: markRead, markAllRead: markAllRead, markUnread: markUnread, clear: clear, open: open, hashOf: hashOf,
     recordAiring: recordAiring, tick: tick, onChange: onChange,
     native: native, ago: ago,
     isMuted: isMuted, setMuted: setMuted, quiet: quiet, setQuiet: setQuiet, inQuiet: inQuiet,

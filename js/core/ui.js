@@ -633,6 +633,18 @@
     }
     return btn;
   }
+  /* AX-17: arrow keys, Home and End move along any tab strip (focus
+     only: Enter or Space picks, since a tab here switches the page) */
+  document.addEventListener("keydown", function (e) {
+    var t = e.target;
+    if (!/^(ArrowLeft|ArrowRight|Home|End)$/.test(e.key) || e.altKey || e.ctrlKey || e.metaKey || !t || !t.getAttribute || t.getAttribute("role") !== "tab") return;
+    var list = t.closest("[role='tablist']");
+    var tabs = list ? [].filter.call(list.querySelectorAll("[role='tab']"), function (b) { return !b.disabled && !b.hidden; }) : [];
+    var i = tabs.indexOf(t);
+    if (i < 0) return;
+    e.preventDefault();
+    tabs[e.key === "Home" ? 0 : e.key === "End" ? tabs.length - 1 : (i + (e.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length].focus();
+  });
   KOS.ui.tabs = function (items, opts) {
     opts = opts || {};
     var shape = TAB_SHAPE[opts.variant] || TAB_SHAPE.workspace;
@@ -930,6 +942,7 @@
     if (restoreFocus && document.body.contains(m.btn)) m.btn.focus();
   }
   KOS.ui.closeMenu = function () { closeOpenMenu(false); };
+  KOS.ui.menuOpenIn = function (node) { return !!openMenu && !!node && node.contains(openMenu.btn); };
 
   function menu(opts) {
     opts = opts || {};
@@ -1605,11 +1618,12 @@
     /* which entry is lit: the view itself, or the owning subject for ref pages */
     var activeView = viewId, activeArg = arg;
     if (viewId === "ref" && arg) { activeView = "subject"; activeArg = arg.subject; }
-    if (viewId === "code") { activeView = arg && (arg.page === "retrieval" || arg.page === "skills" || arg.page === "map") ? "code" : "subject"; activeArg = activeView === "code" ? arg.page : "code"; }
+    if (viewId === "code") { activeView = arg && items.some(function (it) { return it && it.view === "code" && it.page === arg.page; }) ? "code" : "subject"; activeArg = activeView === "code" ? arg.page : "code"; }
     if (viewId === "japanese") { activeView = arg && ["reviews", "kana", "skills", "path", "checkpoints"].indexOf(arg.page) >= 0 ? "japanese" : "subject"; activeArg = activeView === "japanese" ? arg.page : "ja"; }
     if (viewId === "creatives") { activeView = arg && (KOS.crPages || []).some(function (pg) { return pg[0] === arg.page; }) ? "creatives" : "subject"; activeArg = activeView === "creatives" ? arg.page : "creatives"; }
     if (viewId === "mind") { activeView = arg && ["path", "journal", "positions"].indexOf(arg.page) >= 0 ? "mind" : "subject"; activeArg = activeView === "mind" ? arg.page : "mind"; }
-    if (viewId === "seasonal" || viewId === "mangaka") activeView = "anime";
+    if (viewId === "seasonal") activeView = "anime";
+    if (viewId === "mangaka") activeView = "books";
     if (viewId === "due" || viewId === "cardstats") activeView = "review";
     if (viewId === "tracker") activeView = "exams";
     if (["aniprofile", "vndbprofile"].indexOf(viewId) !== -1) activeView = "mediasync";
@@ -1657,7 +1671,8 @@
        floating popover over the new page, still wired to controls that no
        longer exist. (Found by smoke11, where a stale Filters panel from a
        previous mount kept answering queries for the current one.) */
-    closeOpenMenu(false);
+    /* SY-10: a redraw keeps a menu anchored outside the page (the bell) */
+    if (!(KOS.ui.redrawing && openMenu && !document.getElementById("main").contains(openMenu.btn))) closeOpenMenu(false);
 
     var main = document.getElementById("main");
     main.innerHTML = "";

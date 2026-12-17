@@ -66,6 +66,8 @@
         <img class="k-brand-logo" src="assets/brand/kurenai-bloom.png" alt="" width="34" height="34">
         <span class="k-brand-name">Kurenai</span>
       </button>
+      <!-- SH-24: the installed app has no browser Back; the router shows this there -->
+      <button id="nav-back" class="k-iconbtn" data-ui="shell.back" type="button" aria-label="Back" title="Back" hidden>‹</button>
     </div>
     <div class="k-topbar-centre">
       <!-- the router owns history (invariant 64): Back and Forward are the
@@ -119,7 +121,7 @@
       <!-- the profile chip: the Governor paints it into #hud (governor.js) -->
       <div class="k-rail-foot" data-ui="shell.rail-foot">
         <div id="hud"></div>
-        <span id="node-count" class="sr-only" aria-live="polite"></span>
+        <span id="node-count" class="sr-only"></span>
       </div>
     </nav>
 

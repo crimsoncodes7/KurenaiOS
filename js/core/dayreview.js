@@ -245,6 +245,13 @@
     store.save();
     return r.state;
   }
+  /* SH-12: Undo of a Skip puts the review back as it was before it */
+  function unskip(slot, now) {
+    var r = slotWrite(rday(now || Date.now()), slot);
+    if (r.state !== "skipped") return false;
+    delete r.state; delete r.skippedAt; store.save();
+    return true;
+  }
   /* two devices: one finished the review, the other skipped it, and the
      merge kept both stamps. Done wins. True when anything was put right. */
   function heal() {
@@ -871,7 +878,7 @@
     enable: enable, enabled: function () { return enabled; }, start: start, tick: tick, easy: easy,
     normalise: normalise, cfg: cfg, setConfig: setConfig,
     slotTime: slotTime, slots: slots, due: due, recent: recent, day: dayRec,
-    markShown: markShown, finish: finish, setThree: setThree, setFirst: setFirst, firstFor: firstFor, setWindDown: setWindDown,
+    markShown: markShown, finish: finish, unskip: unskip, setThree: setThree, setFirst: setFirst, firstFor: firstFor, setWindDown: setWindDown,
     resolve: resolve, triage: triage, dayFacts: dayFacts, content: content,
     template: template, payload: payload, write: write, words: words, ensureWords: ensureWords,
     notice: notice, forecast: forecast, ahead: ahead, applyServerWords: applyServerWords, parseWords: parseWords

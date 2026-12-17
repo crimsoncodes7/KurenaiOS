@@ -174,7 +174,7 @@
       else if (k === "when" || k === "rule") {
         var w = f.when;
         if (w.allDay) { b.start = { date: w.date, dateTime: null }; b.end = { date: addDays(w.date, 1), dateTime: null }; }
-        else { b.start = { dateTime: w.date + "T" + w.time + ":00", timeZone: tz(), date: null }; b.end = { dateTime: w.date + "T" + w.end + ":00", timeZone: tz(), date: null }; }
+        else { b.start = { dateTime: w.date + "T" + w.time + ":00", timeZone: tz(), date: null }; b.end = { dateTime: (w.end < w.time ? addDays(w.date, 1) : w.date) + "T" + w.end + ":00", timeZone: tz(), date: null }; }
         b.recurrence = f.rule ? [ruleLine(f.rule, w)].concat((extra && extra.rx) || []) : [];
       }
     });

@@ -1145,7 +1145,7 @@
     stageArt = null;
     if (dockEl) { dockEl.remove(); dockEl = null; }
     if (dragUi) { dragUi.remove(); dragUi = null; }
-    document.title = "Kurenai OS — Study Atelier";
+    document.title = KOS.pageTitle ? KOS.pageTitle() : "Kurenai OS";
   }
   function setMinimised(v) {
     minimised = v;
@@ -1584,7 +1584,7 @@
       document.querySelectorAll("[data-ui~='focus.idle-left']").forEach(function (n) { n.textContent = fmt(left); });
       document.querySelectorAll(".k-fx-cd").forEach(function (n) { n.style.setProperty("--pct", share + "%"); });
     }
-    document.title = (S ? remain + " · " : "") + "Kurenai OS — Study Atelier";
+    document.title = (S ? remain + " · " : "") + (KOS.pageTitle ? KOS.pageTitle() : "Kurenai OS");
   }
 
   /* ---------------- the floating player: drag, snap, resize (16d, 16e) ----

@@ -67,9 +67,7 @@
         var unread = KOS.notify.unread();
         panel.appendChild(el("div", { class: "k-nt-pop-head" }, [
           el("b", { text: "Notifications" }),
-          unread ? el("span", { class: "k-chip", "data-tone": "crimson", text: unread + " new" }) : null,
-          unread ? el("button", { type: "button", class: "k-link k-nt-pop-mark", text: "✓ Mark all as read",
-            onclick: function () { KOS.notify.markAllRead(); close(); } }) : null
+          unread ? el("span", { class: "k-chip", "data-tone": "crimson", text: unread + " new" }) : null
         ].filter(Boolean)));
         if (!items.length) {
           panel.appendChild(el("p", { class: "k-nt-pop-empty", text: KOS.notify.all().length ? "You're all caught up." : "Nothing yet." }));
@@ -82,6 +80,13 @@
            notices from outside study are waiting */
         var waiting = KOS.notify.held ? KOS.notify.held() : 0;
         if (waiting) panel.appendChild(el("p", { class: "k-nt-pop-empty", "data-ui": "notify.held", text: "Exam season · " + waiting + (waiting === 1 ? " notice waits" : " notices wait") + " until it ends." }));
+        /* SH-26: last, so opening the bell never focuses it, and undoable */
+        if (unread) panel.appendChild(el("button", { type: "button", class: "k-link k-nt-pop-mark", "data-ui": "notify.mark-all", text: "✓ Mark all as read",
+          onclick: function () {
+            var ids = KOS.notify.all().filter(function (it) { return !KOS.notify.isRead(it); }).map(function (it) { return it.id; });
+            KOS.notify.markAllRead(); close();
+            KOS.ui.toast("Marked " + ids.length + " as read.", false, { label: "Undo", run: function () { KOS.notify.markUnread(ids); } });
+          } }));
         panel.appendChild(el("button", { type: "button", class: "k-nt-pop-all", text: "View all notifications →",
           onclick: function () { close(); KOS.show("notifications"); } }));
       } });

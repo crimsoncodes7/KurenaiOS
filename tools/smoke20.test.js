@@ -104,7 +104,8 @@ console.log("== routing defaults + validation ==");
 step("defaults match the spec; setRouting/setFallback validate", async () => {
   const a = KOS.ai.config();
   assert(a.routing.tutor.provider === "gemini" && a.routing.tutor.model === "gemini-3.6-flash", "tutor default wrong");
-  assert(a.routing.crud.provider === "ollama", "crud default wrong");
+  /* AA-18: crud defaults to Gemini (an Ollama route with no model was a dead status) */
+  assert(a.routing.crud.provider === "gemini" && a.routing.crud.model === "gemini-3.6-flash", "crud default wrong");
   assert(a.routing.generation.provider === "gemini" && a.routing.generation.model === "gemini-3.6-flash", "generation default wrong");
   assert(a.routing.complex.provider === "gemini", "complex default wrong");
   assert(a.fallback.crud === null && a.fallback.tutor === null, "fallback must default OFF");

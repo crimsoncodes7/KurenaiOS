@@ -139,6 +139,10 @@ display: none;
 .k-msheet-row[aria-current="page"] { color: var(--text); font-weight: var(--weight-semibold); }
 .k-msheet-row-l { flex: 1 1 0; min-inline-size: 0; }
 .k-msheet-check { color: var(--crimson); }
+/* a group's name in a sheet: a page's own views (MG-09), a tools group (SH-09) */
+.k-msheet-cap { margin-block: var(--sp-12) var(--sp-4); padding-inline: var(--sp-4); font-size: var(--fs-11); letter-spacing: var(--track-kicker); text-transform: uppercase; color: var(--muted); font-weight: var(--weight-semibold); }
+.k-msheet-tools > .k-msheet-cap { margin-block: 0 calc(var(--sp-12) * -1 + var(--sp-4)); }
+.k-msheet-row[aria-current="true"] { color: var(--text); font-weight: var(--weight-semibold); }
 .k-msheet-slot { min-inline-size: 0; }
 .k-msheet-tools { display: flex; flex-direction: column; gap: var(--sp-12); }
 /* the full-screen search sheet: the canonical field with Cancel beside it */
@@ -162,6 +166,9 @@ display: none;
 .k-syncdot[data-sync="ok"] { --sync-c: var(--teal); }
 .k-syncdot[data-sync="busy"] { --sync-c: var(--amber); }
 .k-syncdot[data-sync="error"] { --sync-c: var(--red); }
+/* SH-45: signed out is a hollow ring, offline a half dot: not the idle grey */
+.k-syncdot:is([data-sync="out"], [data-sync="offline"])::before { box-shadow: inset 0 0 0 var(--hairline) var(--sync-c); background: none; }
+.k-syncdot[data-sync="offline"]::before { background: linear-gradient(90deg, var(--sync-c) 50%, transparent 50%); }
 
 
 /* ---------- the main rail ---------- */

@@ -534,8 +534,9 @@
       if (!isDate(date.value)) { errs.push("Pick a valid date."); markBad(date, true); }
       if (!allDay.checked) {
         if (end.value && !start.value) { errs.push("An end time needs a start time — or mark the event all day."); markBad(start, true); }
-        if (start.value && end.value && mins(end.value) <= mins(start.value)) {
-          errs.push("The end time has to come after the start time."); markBad(end, true);
+        /* PR-33: an earlier end runs past midnight; only an equal one is wrong */
+        if (start.value && end.value && mins(end.value) === mins(start.value)) {
+          errs.push("The end time has to differ from the start time."); markBad(end, true);
         }
       }
       if (until.value) {
@@ -849,7 +850,7 @@
       out.push({ when: when, allDay: !!allDay, order: order++, node: node });
     }
     items.events.forEach(function (ev) {
-      var span = ev.time && ev.endTime ? mins(ev.endTime) - mins(ev.time) : 0;
+      var span = ev.time && ev.endTime ? (mins(ev.endTime) - mins(ev.time) + 1440) % 1440 : 0;
       var recurring = (ev.recur || "none") !== "none";
       var meta = [ev.location, span > 0 ? durationLabel(span) : (ev.durationMins ? durationLabel(ev.durationMins) : ""),
         ev.ref || "", recurring ? "↻" : ""].filter(Boolean).join(" · ");
@@ -1079,6 +1080,7 @@
     var placed = evs.map(function (ev) {
       var s = mins(ev.time);
       var e = ev.endTime ? mins(ev.endTime) : s + (ev.durationMins || 60);
+      if (ev.endTime && e < s) e = 24 * 60;          /* PR-33: runs past midnight */
       return { ev: ev, start: s, end: Math.min(24 * 60, Math.max(e, s + 20)), col: 0, cols: 1 };
     }).sort(function (a, b) { return a.start - b.start || a.end - b.end; });
 

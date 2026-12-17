@@ -114,7 +114,7 @@
 .k-nt-pop { inline-size: min(var(--nt-pop-w), calc(100vw - var(--sp-32))); padding: var(--sp-12) var(--sp-8) var(--sp-8); }
 .k-nt-pop-head { display: flex; align-items: center; gap: var(--sp-8); padding: 0 var(--sp-12) var(--sp-8); }
 .k-nt-pop-head b { font-size: var(--fs-15); font-weight: var(--weight-semibold); }
-.k-nt-pop-mark { margin-inline-start: auto; }
+.k-nt-pop-mark { display: block; margin-inline-start: auto; }
 .k-nt-pop-list .k-nt-row { padding: var(--sp-10) var(--sp-12); border-radius: var(--r-14); border-block-start: 0; }
 .k-nt-pop-list .k-nt-row:hover { background: var(--s1); }
 .k-nt-pop-list .k-nt-title { font-size: var(--fs-13); }

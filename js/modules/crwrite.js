@@ -128,6 +128,7 @@
       var n = words(area.value);
       count.textContent = n + (target ? " / " + target : "") + " words";
       if (bar) { bar.style.setProperty("--p", Math.min(100, Math.round(100 * n / target)) + "%"); bar.setAttribute("aria-label", n + " of " + target + " words"); }
+      paintSprint(doc, n);
     }
     function later() { clearTimeout(timer); savedNote.textContent = ""; timer = setTimeout(function () { timer = null; save(doc, function () { savedNote.textContent = "Saved on this device"; }); }, 600); }
     /* creatives#6: a draft typed just before the iPad closes the page, or
@@ -188,24 +189,39 @@
       side
     ]));
   }
+  /* CR-34: a sprint measures its target from the words the draft had when
+     it began, while Focus runs (on this device, in memory) */
+  var sprint = null;
+  function sprintLive(doc) { return sprint && sprint.doc === doc.id && KOS.focus && KOS.focus.state() !== "idle"; }
+  function paintSprint(doc, n) {
+    var out = document.querySelector('[data-ui~="cr.sprint-progress"]');
+    if (!out || !sprintLive(doc)) return;
+    var got = Math.max(0, n - sprint.from);
+    out.textContent = got + " / " + sprint.target + " words this sprint" + (got >= sprint.target ? " ✓" : "");
+  }
   function sprintCard(doc, area) {
     var tgt = el("input", { class: "k-input k-cr-num", type: "number", min: "50", max: "3000", step: "50", value: "150", "aria-label": "Word target" });
     var mins = el("select", { class: "k-input", "aria-label": "Minutes" }, [10, 15, 20, 25].map(function (m) { return el("option", { value: String(m), text: m + " min" }); }));
     mins.value = "15";
     var running = KOS.focus && KOS.focus.state() !== "idle";
-    return el("section", { class: "k-card k-cr-sprint", "data-ui": "cr.sprint" }, [
+    var live = sprintLive(doc);
+    var prog = live ? el("p", { class: "k-cr-sprint-row", "data-ui": "cr.sprint-progress", role: "status" }) : null;
+    var card = el("section", { class: "k-card k-cr-sprint", "data-ui": "cr.sprint" }, [
       el("span", { class: "k-kicker", text: "Sprint" }),
-      el("div", { class: "k-cr-sprint-row" }, [el("label", {}, ["Words ", tgt]), mins]),
+      prog || el("div", { class: "k-cr-sprint-row" }, [el("label", {}, ["Words ", tgt]), mins]),
       el("button", { type: "button", class: "k-btn", "data-ui": "cr.sprint-start", text: running ? "Focus is running" : "▶ Start a sprint", disabled: running ? "" : null,
         onclick: function () {
           if (!KOS.focus) return;
+          sprint = { doc: doc.id, from: words(area.value), target: +tgt.value || 150 };
           KOS.focus.start({ mode: "custom", workMin: +mins.value, breakMin: 0, subject: SID, ref: doc.lesson || null,
-            objective: "Sprint: " + (+tgt.value || 150) + " words · " + doc.title });
+            objective: "Sprint: " + sprint.target + " words · " + doc.title });
           KOS.rerender();
-          var livePaper = document.querySelector('[data-ui~="cr.paper"]');
-          if (livePaper) livePaper.focus();
+          /* the redraw is a new textarea: focus that one, after it lands */
+          setTimeout(function () { var p = document.querySelector('[data-ui~="cr.paper"]'); if (p) p.focus(); }, 0);
         } })
     ]);
+    if (live) setTimeout(function () { paintSprint(doc, words(area.value)); }, 0);
+    return card;
   }
   function versionsCard(doc, area, later, paintCount) {
     var box = el("section", { class: "k-card k-cr-versions", "data-ui": "cr.versions" });

@@ -67,7 +67,7 @@
       if (localSave) localSave.hidden = true;
       /* the design draws the chip as a status dot: teal synced, amber
          in flight, red on error, muted when signed out or offline */
-      chip.setAttribute("data-sync", { synced: "ok", syncing: "busy", pending: "busy", error: "error" }[s.state] || "idle");
+      chip.setAttribute("data-sync", { synced: "ok", syncing: "busy", pending: "busy", error: "error", signedOut: "out", offline: "offline" }[s.state] || "idle");
       var never = s.state === "signedOut" && KOS.welcome && KOS.welcome.neverSynced();
       chip.textContent = never ? "Not synced · Sign in" : LABELS[s.state] || s.state;
       chip.setAttribute("data-never", never ? "" : null);
@@ -289,7 +289,7 @@
           if (KOS.sideSync) KOS.sideSync.syncAll();
         });
       } });
-      var filesBtn = el("button", { type: "button", class: "k-btn k-btn--sm", text: "Sync files now", title: "Attachment files upload only when you ask; their details sync on their own", onclick: function () {
+      var filesBtn = el("button", { type: "button", class: "k-btn k-btn--sm", text: "Sync files now", title: "Files upload on their own; this sends any still waiting now", onclick: function () {
         filesBtn.disabled = true;
         filesBtn.textContent = "Uploading files…";
         KOS.cloudsync.uploadBinaries(function (err, rep) {
@@ -308,7 +308,7 @@
           render();
         });
       } });
-      body.appendChild(el("p", { class: "k-cloud-p k-cloud-note", text: "Edits made on two devices merge, and nothing asks which copy to keep. Attachment files upload only with Sync files now." }));
+      body.appendChild(el("p", { class: "k-cloud-p k-cloud-note", text: "Edits made on two devices merge, and nothing asks which copy to keep. Files upload on their own (see Storage); Sync files now sends any still waiting." }));
       body.appendChild(el("div", { class: "k-cloud-btns" }, [syncBtn, filesBtn, outBtn]));
     }
 
