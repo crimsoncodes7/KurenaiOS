@@ -2,32 +2,12 @@
    VNDB API client (Build 3c): personal-token connection, authenticated
    ulist sync, and public batch enrichment against the Kana (v2) HTTP API.
 
-   Facts verified live during Build 3c (2026-07-03), against the OFFICIAL
-   endpoint — https://api.vndb.org/kana (community wrappers float a
-   third-party proxy, api.vndbproxy.org; deliberately not used here):
-   - OPTIONS preflight with `Origin: null` (what a file:// page sends)
-     answers 204 with `access-control-allow-origin: null`, methods
-     POST/GET/OPTIONS and allowed headers Content-Type + Authorization;
-     the real POST answers `access-control-allow-origin: *` → the API
-     works from a file:// page, no local server needed. Same happy
-     outcome as AniList; every failure path degrades politely.
-   - POST /vn and POST /ulist ran verbatim: response is {more, results},
-     ulist rows carry vote 10–100, labels [{id,label}], started/finished
-     dates and the nested vn record; GET /authinfo without a token gives
-     a clean 401 (with CORS headers intact, so the browser sees it).
-   - Documented rate limit: 200 requests / 5 min + 1 s execution time per
-     minute; no per-response rate headers were observed. Bulk requests
-     are paced ~1.6 s apart anyway, and 429s back off (Retry-After if
-     present, a conservative default when not).
-
-   Auth (api.vndb.org/kana docs — "User authentication"):
-   - No OAuth: the user generates a personal token at vndb.org/u/tokens
-     and pastes it in — closer to a password than AniList's PIN flow.
-   - Header format: `Authorization: Token <token>`; GET /authinfo names
-     the token's owner and permissions ("listread" for reads,
-     "listwrite" additionally for the 3d write-back).
-   - Tokens don't expire on a schedule but can be revoked; on 401 we
-     clear the stored token and ask the user to reconnect.
+   Verified live (2026-07-03) on the official api.vndb.org/kana, never a
+   proxy: CORS allows POST/GET/OPTIONS (file:// too); rows are {more,
+   results}; ~200 requests / 5 min, so bulk calls are paced ~1.6 s and a
+   429 backs off (Retry-After, else a default). Auth is a personal token
+   (`Authorization: Token <t>`, "listread" / "listwrite"); a 401 clears
+   it and asks the user to reconnect.
 
    Write-back (Build 3d) — the documented endpoint is PATCH /ulist/<id>
    with {vote (10–100), labels/labels_set/labels_unset (virtual labels 0
@@ -109,7 +89,7 @@
            message: (e && e.name === "AbortError")
              ? "VNDB request timed out — check your connection and retry."
              : isWrite
-             ? "VNDB blocks list writes from browser pages (their CORS policy allows only POST/GET/OPTIONS, not the PATCH their API needs). Sign in to cloud sync (Archive → Account & Cloud Sync) and pushes go through the server relay instead; your change is saved locally either way."
+             ? "VNDB blocks list writes from browser pages (their CORS policy allows only POST/GET/OPTIONS, not the PATCH their API needs). Sign in to cloud sync (Archive › Backup & Restore) and pushes go through the server relay instead; your change is saved locally either way."
              : "Could not reach VNDB — you look offline. (The API does allow file:// pages, so a local server isn't the issue; everything keeps working offline, covers and metadata just wait.)" });
     });
   }
@@ -280,7 +260,7 @@
         var upstream = err.payload && err.payload.upstream;
         cb({ kind: "auth", message: upstream
           ? "VNDB refused the write: the token needs the listwrite permission — regenerate it at vndb.org/u/tokens with “modify my list” ticked, then reconnect from Sync & Import."
-          : "The cloud session has expired — sign in again (Archive → Account & Cloud Sync) to push to VNDB." });
+          : "The cloud session has expired — sign in again (Archive › Backup & Restore) to push to VNDB." });
         return;
       }
       if (st === 429) {

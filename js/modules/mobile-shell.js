@@ -89,7 +89,8 @@
   }
 
   function enhanceSubnav() {
-    if (!compact.matches) { unwrapSubnav(); return; }
+    /* CR-06: a wider strip gets the arrows too whenever it overflows */
+    if (!compact.matches && subnav.scrollWidth <= subnav.clientWidth + 1) { unwrapSubnav(); return; }
     if (!subnavWrap) {
       subnavWrap = el("div", {
         class: "k-scroller k-subnav-scroller",

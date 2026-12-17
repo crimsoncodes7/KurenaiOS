@@ -90,7 +90,7 @@
       });
     } else {
       KOS.anilist.getConnection(function (err, conn) {
-        if (err || !conn.token) { cb(false, "AniList isn't connected — added locally only."); return; }
+        if (err || !conn.token) { cb(false, "AniList isn't connected.");   /* CL-27: the mirror adds nothing without it */ return; }
         KOS.anilist.saveListEntry(conn.token, { mediaId: result.anilistId, status: status }, function (err2) {
           if (err2) { cb(false, err2.message); return; }
           cb(true, null);
@@ -189,6 +189,7 @@
       "aria-label": "Search " + serviceName });
     var statusNote = el("p", { class: "k-sy-status", "data-ui": "msearch.note", "aria-live": "polite" });
     var results = el("div", { class: "k-fs-results", "data-ui": "msearch.results" });
+    var noAni = false;   /* CL-27: Anime/Books add only through AniList, so say so first */
 
     function render(list) {
       results.innerHTML = "";
@@ -229,6 +230,7 @@
           ]),
           el("div", { class: "k-fs-act" }, [addBtn, pickerHolder])
         ]);
+        addBtn.disabled = noAni;
         results.appendChild(row);
       });
     }
@@ -268,6 +270,13 @@
       el("div", { class: "k-dialog-body k-fs" }, [input, statusNote, results]), null, "k-fs-dialog");
     KOS.ui.openDialog(overlay);
     input.focus();
+    if (serviceName === "AniList") KOS.anilist.getConnection(function (e, c) {
+      if (c && c.token) return;
+      noAni = true;
+      results.parentNode.insertBefore(el("p", { class: "k-sy-status", "data-ui": "msearch.connect" }, ["Connect AniList to add titles here. ",
+        el("button", { type: "button", class: "k-link", text: "Sync & Import ›", onclick: function () { overlay.close(); KOS.show("mediasync"); } })]), results);
+      [].forEach.call(results.querySelectorAll("[data-ui~='msearch.add']"), function (b) { b.disabled = true; });
+    });
   }
 
   KOS.mediaSearch = { open: open, createFromResult: createFromResult, STATUS_WORDS: STATUS_WORDS };

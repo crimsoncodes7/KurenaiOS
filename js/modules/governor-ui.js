@@ -946,7 +946,7 @@
         if (changed("seal")) KOS.governor.setSeal(draft.seal);
         store.save();
         M.left = true;
-        KOS.ui.toast("Seat saved."); KOS.a11y.announce("Seat saved.");
+        KOS.ui.toast("Seat saved.");   /* AX-40: the toast speaks it */
         KOS.show("governor");
       }
       paintPreview();

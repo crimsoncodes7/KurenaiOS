@@ -257,6 +257,8 @@
 .k-mlists { display: flex; flex-direction: column; gap: var(--sp-8); }
 .k-mlists-row { display: flex; align-items: center; gap: var(--sp-8); }
 .k-mlists-row > .k-input { flex: 1 1 auto; }
+/* CL-37: a list AniList holds reads as its name, the same height as an editable row */
+.k-mlists-name { flex: 1 1 auto; display: flex; align-items: center; min-block-size: var(--hit); padding-inline: var(--sp-14); }
 
 /* the spotlight picker and the numbers */
 .k-mpick { display: flex; flex-direction: column; max-block-size: var(--menu-max-h); overflow-y: auto; margin-block-start: var(--sp-10); }

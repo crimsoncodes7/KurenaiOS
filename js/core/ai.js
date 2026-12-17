@@ -149,9 +149,9 @@
   }
   function edgeNotReadyError(correlationId) {
     if (!KOS.cloud || !KOS.cloud.configured()) {
-      return mkErr("config", "Online assistant models need cloud sync, which isn't configured on this device (see Archive → Account & Cloud Sync).", false, correlationId);
+      return mkErr("config", "Online assistant models need cloud sync, which isn't configured on this device (see Archive › Backup & Restore).", false, correlationId);
     }
-    return mkErr("auth", "Sign in to cloud sync first (Archive → Account & Cloud Sync) — the online assistant models authenticate through your account.", false, correlationId);
+    return mkErr("auth", "Sign in to cloud sync first (Archive › Backup & Restore) — the online assistant models authenticate through your account.", false, correlationId);
   }
   function invokeEdge(body, cb) {
     if (_invoke) { _invoke(body, cb); return; }

@@ -1581,8 +1581,10 @@
         out.push(el("article", { class: "k-asst-row k-asst-alert", "data-ui": warn ? "asst.warning" : "asst.error",
           "data-tone": warn ? "amber" : "red", role: warn ? "note" : "alert" }, [
           el("span", { class: "k-asst-alert-mark", "aria-hidden": "true", text: warn ? "!" : "×" }),
-          el("div", {}, [el("strong", { text: warn ? "Heads up" : "Kurenai couldn't finish that" }), el("span", { text: r.text })])
-        ]));
+          el("div", {}, [el("strong", { text: warn ? "Heads up" : "Kurenai couldn't finish that" }), el("span", { text: r.text })]),
+          /* AA-06: a sign-in message carries the way there */
+          /cloud sync/i.test(r.text) && KOS.cloudui ? el("button", { type: "button", class: "k-btn k-btn--sm", "data-ui": "asst.sign-in", text: "Sign in", onclick: KOS.cloudui.openSignIn }) : null
+        ].filter(Boolean)));
         continue;
       }
       /* Provider Markdown is parsed into an allowlisted DOM tree. Raw HTML
@@ -1807,8 +1809,14 @@
       return;
     }
     KOS.mediadb.getKV("assistant.auditQueue", function (e, q) {
-      var rows = (Array.isArray(q) ? q : []).filter(function (r) { return r.kind === "insert"; })
-        .map(function (r) { return r.payload; }).reverse();
+      /* AA-07: fold each status update into its row; the queue's ts is its time */
+      var by = {}, rows = [];
+      (Array.isArray(q) ? q : []).forEach(function (r) {
+        var p = r.payload || {};
+        if (r.kind === "insert") { by[p.id] = Object.assign({ created_at: new Date(r.ts || Date.now()).toISOString() }, p); rows.push(by[p.id]); }
+        else if (by[p.id]) Object.assign(by[p.id], p.patch);
+      });
+      rows.reverse();
       cb(null, rows, "queued");
     });
   }

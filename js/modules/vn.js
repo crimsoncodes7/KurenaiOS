@@ -461,7 +461,8 @@
       ["", "Automatic", "routes, then chapters, then hours"],
       ["routes", "Routes cleared"],
       ["chapters", "Chapters / parts completed"],
-      ["time", "Hours played vs VNDB's length"]
+      ["time", "Hours played vs VNDB's length"],
+      ["percent", "Percentage through"]   /* CL-30: the schema's fourth source */
     ].map(function (o) {
       var r = el("input", { type: "radio", class: "k-vn-mode-in", name: modeName, value: o[0] });
       r.checked = (e.progressMode || "") === o[0];

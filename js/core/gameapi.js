@@ -20,9 +20,9 @@
   }
   function notReadyError() {
     if (!KOS.cloud || !KOS.cloud.configured()) {
-      return new Error("Game search and Steam import need cloud sync, which isn't configured on this device (see Archive → Account & Cloud Sync).");
+      return new Error("Game search and Steam import need cloud sync, which isn't configured on this device (see Archive › Backup & Restore).");
     }
-    return new Error("Sign in to cloud sync first (Archive → Account & Cloud Sync) — game search and Steam import authenticate through your account.");
+    return new Error("Sign in to cloud sync first (Archive › Backup & Restore) — game search and Steam import authenticate through your account.");
   }
 
   /* the shared Edge Function call (KOS.cloud.invoke) with this module's

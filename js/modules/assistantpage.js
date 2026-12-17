@@ -502,7 +502,7 @@
     if (!canPersist()) {
       body.appendChild(KOS.ui.emptyState({ mark: "歴", title: "History is kept after cloud sign-in",
         body: "The current conversation still works on this device; it is simply not added to the cloud archive.",
-        action: el("button", { class: "k-btn", type: "button", text: "Open Account & Cloud Sync", onclick: function () { KOS.show("mediasync"); } }) }));
+        action: el("button", { class: "k-btn", type: "button", "data-ui": "asst.sign-in", text: "Sign in", onclick: function () { KOS.cloudui.openSignIn(); } }) }));
       return;
     }
     var list = el("div", { class: "k-card k-asst-list-card", "data-ui": "asst.history" });
@@ -725,7 +725,8 @@
     sectionIntro(body, "User-controlled context", "Memory", "What Kurenai keeps between conversations. You can edit or forget any of it.");
     if (!KOS.ai.memory.available().persist) {
       body.appendChild(KOS.ui.emptyState({ mark: "憶", title: "Memory needs a cloud sign-in",
-        body: "Archive → Account & Cloud Sync. Every memory is one you asked for or approved; secrets and keys are always refused." }));
+        body: "Every memory is one you asked for or approved; secrets and keys are always refused.",
+        action: el("button", { class: "k-btn", type: "button", "data-ui": "asst.sign-in", text: "Sign in", onclick: function () { KOS.cloudui.openSignIn(); } }) }));
       return;
     }
     var list = el("div", { class: "k-card k-asst-list-card", "data-ui": "asst.memory" });

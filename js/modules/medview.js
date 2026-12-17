@@ -1871,9 +1871,14 @@
     var body = el("div", { class: "k-dialog-body k-mlists" });
     function fill() {
       body.innerHTML = "";
-      KOS.media.customLists(module, function (e0, names) {
+      KOS.media.customLists(module, function (e0, names) { KOS.mediadb.getKV("aniLists." + module, function (e1, ani) {
         if (!names.length) { body.appendChild(el("p", { class: "k-muted", text: "No custom lists yet — create one from the filter rail." })); return; }
         names.forEach(function (n) {
+          /* CL-37: a list AniList holds comes back on the next pull: rename or delete it there */
+          if (Array.isArray(ani) && ani.indexOf(n) !== -1) {
+            body.appendChild(el("div", { class: "k-mlists-row", "data-ui": "cl.ani-list" }, [el("span", { class: "k-mlists-name", text: n }), el("span", { class: "k-muted", text: "On AniList: rename it there" })]));
+            return;
+          }
           var nameIn = el("input", { type: "text", class: "k-input", "data-ui": "ui.quick-add", "aria-label": "List name" });
           nameIn.value = n;
           body.appendChild(el("div", { class: "k-mlists-row" }, [
@@ -1891,7 +1896,7 @@
             } })
           ]));
         });
-      });
+      }); });
     }
     dialogBox(overlay, "cl.dialog", "Manage custom lists", null, body,
       el("div", { class: "k-dialog-foot" }, [

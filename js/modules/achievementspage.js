@@ -336,7 +336,7 @@
       var i = pick.indexOf(id), v = byId[id], prev = pick.slice();
       if (i >= 0) pick.splice(i, 1);
       else if (pick.length < A().SHOWCASE_MAX) pick.push(id);
-      else { KOS.ui.state(count, "shake", false); void count.offsetWidth; KOS.ui.state(count, "shake", true); KOS.a11y.announce("Six at most — remove one first."); KOS.ui.toast("Six at most — remove one first."); return; }
+      else { KOS.ui.state(count, "shake", false); void count.offsetWidth; KOS.ui.state(count, "shake", true); KOS.ui.toast("Six at most — remove one first."); return; }
       paint({ action: i >= 0 ? "remove" : "add", id: id, name: badgeName(v), prev: prev });
       if (i < 0 || !opts.silentRemove) KOS.a11y.announce(badgeName(v) + (i >= 0 ? " removed, " : " added, ") + pick.length + " of " + A().SHOWCASE_MAX + ".");
     }

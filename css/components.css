@@ -79,7 +79,9 @@ transition: background var(--dur-fast) var(--ease), color var(--dur-fast) var(--
 .k-seg-item[aria-current="page"] .k-seg-count, .k-seg-item[aria-selected="true"] .k-seg-count { background: var(--bg); color: var(--text); }
 /* the section sub-navigation: the main group in a track, the rest loose
    pills after a divider (Study: subjects | Review · Assignments · Exams) */
-.k-subnav { display: flex; align-items: center; gap: var(--sp-6); font-size: var(--fs-13-5); max-inline-size: 100%; }
+/* CR-06: the strip itself scrolls (its pill group does not, CL-01), so
+   nothing spills past the stage and the scroller's arrows move it */
+.k-subnav { display: flex; align-items: center; gap: var(--sp-6); font-size: var(--fs-13-5); max-inline-size: 100%; min-inline-size: 0; overflow-x: auto; scrollbar-width: none; }
 .k-subnav > .k-seg { flex: none; max-inline-size: none; overflow-x: visible; }
 .k-subnav > .k-seg-sep { block-size: var(--sp-22); margin: 0 var(--sp-8); }
 .k-subnav > .k-seg-item { padding: var(--sp-7) var(--sp-14); }

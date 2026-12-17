@@ -139,8 +139,8 @@
   function invoke(name, body, cb) {
     if (!signedIn()) {
       cb(configured()
-        ? new Error("Sign in to cloud sync first (Archive → Account & Cloud Sync).")
-        : new Error("Cloud sync isn't configured on this device (see Archive → Account & Cloud Sync)."));
+        ? new Error("Sign in to cloud sync first (Archive › Backup & Restore).")
+        : new Error("Cloud sync isn't configured on this device (see Archive › Backup & Restore)."));
       return;
     }
     var c = getClient();
@@ -157,7 +157,7 @@
       /* EF-02 (1A): the gateway's own 401 (an expired session supabase-js
          could not refresh) answers before the function runs, with no
          `error`; say what it is rather than "non-2xx status code" */
-      var EXPIRED = "Your cloud session has expired: sign in again (Archive → Account & Cloud Sync).";
+      var EXPIRED = "Your cloud session has expired: sign in again (Archive › Backup & Restore).";
       if (ctx && typeof ctx.json === "function") {
         ctx.json().then(function (payload) {
           var msg = payload && payload.error;

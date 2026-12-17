@@ -386,6 +386,8 @@
      duplicates fold into one row, and only the physical shelf is outside
      its reach (mediadb.bulkUpsert, replace.mirror). */
   function mirrorOpts(module, listNames) {
+    /* CL-37: the lists AniList holds, so Manage lists leaves them to AniList */
+    if (Array.isArray(listNames)) KOS.mediadb.setKV("aniLists." + module, listNames, function () {});
     return { replace: { module: module, source: "anilist", mirror: true,
       lists: Array.isArray(listNames) ? listNames : null,
       protect: protectedCardIds(module) } };
