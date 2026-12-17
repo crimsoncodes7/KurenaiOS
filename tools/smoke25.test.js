@@ -89,32 +89,32 @@ step("a pre-seeded localStorage hydrates the routing on load (reload restores it
 console.log("== settings input persistence ==");
 
 step("editing the model input persists on `input` (before any blur) to config AND localStorage", async () => {
-  // start from an EMPTY crud model to prove the edit is what persists it
-  KOS.ai.setRouting("crud", "ollama", "");
+  // start from an EMPTY tutor model to prove the edit is what persists it
+  KOS.ai.setRouting("tutor", "ollama", "");
   KOS.show("assistant", { tab: "settings" });
   await tick(60);
   const rows = [...doc.querySelectorAll("[data-ui~='asst.route-row']")];
-  const crudRow = rows.find(r => /Simple data requests/.test(r.textContent));
-  assert(crudRow, "the crud settings row must render");
+  const crudRow = rows.find(r => /Explanations & tutoring/.test(r.textContent));
+  assert(crudRow, "the tutor settings row (AA-18 removed the crud row) must render");
   const modelInput = crudRow.querySelector("input");
-  assert(modelInput && modelInput.value === "", "the crud model input should start empty");
+  assert(modelInput && modelInput.value === "", "the tutor model input should start empty");
   // type the model and fire ONLY `input` (no blur / no change) — the fix
   modelInput.value = "qwen3:4b-instruct";
   modelInput.dispatchEvent(new window.Event("input", { bubbles: true }));
   await tick(20);
   // it must be persisted immediately, without a blur/change
-  assert(KOS.ai.config().routing.crud.model === "qwen3:4b-instruct",
+  assert(KOS.ai.config().routing.tutor.model === "qwen3:4b-instruct",
     "UNSAVED VALUE BUG: an input-typed model did not persist to config");
   const stored = JSON.parse(window.localStorage.getItem("kurenai-os-v1"));
-  assert(stored.assistant.routing.crud.model === "qwen3:4b-instruct",
+  assert(stored.assistant.routing.tutor.model === "qwen3:4b-instruct",
     "the typed model must persist to localStorage, not just the DOM");
 });
 
 step("navigating away without blurring does NOT lose the typed model", async () => {
-  KOS.ai.setRouting("crud", "ollama", "");
+  KOS.ai.setRouting("tutor", "ollama", "");
   KOS.show("assistant", { tab: "settings" });
   await tick(60);
-  const crudRow = [...doc.querySelectorAll("[data-ui~='asst.route-row']")].find(r => /Simple data requests/.test(r.textContent));
+  const crudRow = [...doc.querySelectorAll("[data-ui~='asst.route-row']")].find(r => /Explanations & tutoring/.test(r.textContent));
   const modelInput = crudRow.querySelector("input");
   modelInput.value = "qwen3:4b-instruct";
   modelInput.dispatchEvent(new window.Event("input", { bubbles: true }));
@@ -122,7 +122,7 @@ step("navigating away without blurring does NOT lose the typed model", async () 
   // no `change` ever fires) — the reported symptom
   KOS.show("assistant", { tab: "history" });
   await tick(40);
-  assert(KOS.ai.config().routing.crud.model === "qwen3:4b-instruct",
+  assert(KOS.ai.config().routing.tutor.model === "qwen3:4b-instruct",
     "REGRESSION: the model was lost when the Settings tab was left before blur");
 });
 

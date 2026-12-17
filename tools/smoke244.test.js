@@ -267,8 +267,7 @@ step("D · CR-34 / AA-18 / AA-19 / AA-24", async () => {
   const cw = read("js/modules/crwrite.js");
   assert(/words this sprint/.test(cw) && /from: words\(area\.value\)/.test(cw), "CR-34: the sprint counts words from its own start");
   assert(!/Simple data requests/.test(read("js/modules/assistantpage.js")), "AA-18: no dead route row");
-  const r = K.ai.config().routing.crud;
-  assert(r.provider !== "ollama" || r.model, "AA-18: crud never sits on Ollama with no model");
+  assert(/cat === "crud"/.test(read("js/modules/assistantpage.js")), "AA-18: the routing footer leaves out the unused crud route");
   assert(/tool\.tier === "consequential" \|\| mode === "ask"/.test(read("js/core/aiorchestrator.js")), "AA-19: Ask first pauses any tier");
   assert(!/upload only with Sync files now/.test(read("js/modules/cloudui.js")), "AA-24: the copy says files upload on their own");
   eq(app.errors, [], "no page errors across smoke244");

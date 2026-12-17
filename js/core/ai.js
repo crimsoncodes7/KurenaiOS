@@ -62,8 +62,6 @@
   }
   function migrateRouting(routing) {
     CATEGORIES.forEach(function (c) { if (routing[c]) routing[c] = migrateRoute(c, routing[c]); });
-    /* AA-18: nothing asks for "crud", so the old default (Ollama, no model) only showed a dead status */
-    if (routing.crud && routing.crud.provider === "ollama" && !routing.crud.model) routing.crud = { provider: "gemini", model: GEMINI_MODEL };
     return routing;
   }
   var DEFAULT_OLLAMA_URL = "http://127.0.0.1:11434";

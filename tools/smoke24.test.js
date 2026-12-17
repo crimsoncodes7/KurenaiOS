@@ -592,7 +592,7 @@ step("settings: routing + fallback ride the real service; no key material anywhe
   KOS.show("assistant", { tab: "settings" });
   await tick(60);
   const rows = doc.querySelectorAll("[data-ui~='asst.route-row']");
-  assert(rows.length >= 5, "routing rows expected");
+  assert(rows.length >= 4, "routing rows expected");   /* AA-18: no dead "Simple data requests" row */
   const tutorSel = rows[0].querySelector("select");
   tutorSel.value = "deepseek";
   tutorSel.dispatchEvent(new window.Event("change", { bubbles: true }));

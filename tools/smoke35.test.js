@@ -459,10 +459,11 @@ step("dates and times are validated before anything is written", async () => {
 
   modal.querySelector('input[type="text"]').value = "valid title";
   const times = modal.querySelectorAll('input[type="time"]');
-  times[0].value = "14:00"; times[1].value = "13:00";
+  /* PR-33: an earlier end runs past midnight; only an end AT the start is wrong */
+  times[0].value = "14:00"; times[1].value = "14:00";
   click(save);
-  if ($("[data-ui~='cal.errs']").hidden) throw new Error("an end before its start saved");
-  if (!/after the start/.test($("[data-ui~='cal.errs']").textContent)) throw new Error("the message does not say what is wrong");
+  if ($("[data-ui~='cal.errs']").hidden) throw new Error("an end at its start saved");
+  if (!/differ from the start/.test($("[data-ui~='cal.errs']").textContent)) throw new Error("the message does not say what is wrong");
   if (KOS.store.state.calendar.events.length !== before) throw new Error("a backwards time range was written");
 
   times[1].value = "15:00";
@@ -566,7 +567,7 @@ step("normalise() is the only door into the store", () => {
   if (ev.date !== T()) throw new Error("an invalid date was stored: " + ev.date);
   if (ev.type !== "personal") throw new Error("an invented type was stored: " + ev.type);
   if (ev.time !== "09:05") throw new Error("the time was not padded: " + ev.time);
-  if (ev.endTime !== null) throw new Error("an end before its start was kept");
+  if (ev.endTime !== "08:00") throw new Error("PR-33: an end before its start runs into the next day and is kept");
   if (ev.recur !== "none") throw new Error("an invented cadence was stored");
   if (ev.colour !== "") throw new Error("an invented colour was stored");
   if (String(ev.alerts) !== "60,1440,99999999") throw new Error("alerts were not cleaned: " + ev.alerts);

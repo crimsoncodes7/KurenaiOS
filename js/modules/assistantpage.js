@@ -400,7 +400,8 @@
     var routing = routingNow(), seen = {}, foot = el("div", { class: "k-asst-models", "aria-label": "Model routing" });
     Object.keys(routing).forEach(function (cat) {
       var r = routing[cat];
-      if (!r || seen[r.provider]) return;
+      /* AA-18: nothing asks for "crud", so its route is no status to show */
+      if (!r || cat === "crud" || seen[r.provider]) return;
       seen[r.provider] = true;
       foot.appendChild(el("div", { class: "k-asst-model", "data-provider": r.provider }, [
         el("span", { class: "k-asst-model-dot", "aria-hidden": "true" }),
