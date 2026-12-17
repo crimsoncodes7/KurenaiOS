@@ -209,6 +209,9 @@ step("C · SH-24/SH-39/SH-15/SH-45/SH-26: the shell's small things", async () =>
   const back = q("[data-ui~='shell.back']");
   assert(back && back.hidden, "SH-24: Back is there and hidden outside a standalone PWA");
   assert(!D.getElementById("node-count").hasAttribute("aria-live"), "SH-39: #node-count is not live");
+  K.show("home");
+  await app.settle();
+  assert(/^Home — Kurenai OS$/.test(D.title), "SH-15: Home is named, not its greeting: " + D.title);
   K.show("calendar");
   await app.settle();
   await new Promise((r) => setTimeout(r, 90));

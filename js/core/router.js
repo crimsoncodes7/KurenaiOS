@@ -281,6 +281,8 @@
     if (own) t = own.textContent.replace(/\s+/g, " ").trim();
     /* no heading of its own, or one that is a date (Calendar's month, a
        Pacing week): the section's current page names it */
+    /* Home's heading is a greeting, not a name */
+    if (KOS.currentNav && (KOS.currentNav() || {}).viewId === "home") t = "";
     if (!t || /\b(19|20)\d\d\b/.test(t)) {
       var sub = document.querySelector("#subnav [aria-current='page']");
       t = sub ? (sub.getAttribute("aria-label") || sub.textContent).replace(/\s+/g, " ").trim() : "";

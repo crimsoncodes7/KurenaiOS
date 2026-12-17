@@ -15,7 +15,22 @@ the service-worker version). Git holds the rest.
   `5bece3e`). `ai-chat` is deployed as version 6 (images for Gemini, 26 October 2026); the
   `kos_reports` migration `20261012000001` is applied; so is `kos_money`
   (`20261019000001`, 19 October 2026), live since the Money and Goals release.
-- Latest release: sw `kos-qol-17` (13 December 2026, on main; immutable
+- Latest release: sw `kos-qol-18` (17 December 2026, on main; immutable
+  https://44300099.kurenai-os.pages.dev). Branch `release/qol-18` (smoke244,
+  gate 215): Neon's W3/W9 Waves 1–2 (`neon/w3w9-2`, Carbon APPROVE) plus
+  the items held for Claude — the phone ▾ sheet offers a page's own tabs
+  (Money's six views, Goals' tabs) and the title names the tab; the
+  sheets close past 700px and keep group captions; a header menu survives
+  a redraw and an open page menu holds a background one; the iPad overlay
+  rail closes on Escape or a tap; a Back button in the installed app; the
+  bell's Mark all comes last with Undo; the review chip names the review
+  and its Skip can be undone; the tab title names the page; the sync dot
+  shows signed out and offline; arrow keys on tab strips; Seasonal,
+  Mangaka and Katas light their own rail item; Code and Creatives
+  sub-pages keep their titles on iPhone; an event may end after midnight;
+  a writing sprint counts its own words; Ask first pauses any Assistant
+  tool. Fixed on main after the deploy, not yet live: Home's tab title.
+- Previous release: sw `kos-qol-17` (13 December 2026; immutable
   https://f2a44870.kurenai-os.pages.dev). Branch `release/qol-17` (smoke212 and 229, gate 211):
   N4b (`neon/phase3-wave4-n4b`, `473d14c8`) merged with Carbon's fixes —
   its 25 P3s and MG-47, closing `audit/2026-12` at 246 / 246; SY-32's
@@ -27,7 +42,7 @@ the service-worker version). Git holds the rest.
   FINISHED weekend project opens on its completion (a congratulation, four
   figures, areas to improve, the code to download, feedback by copy and
   paste with Claude or Gemini), its page's two columns lining up.
-- Previous release: sw `kos-qol-16` (12 December 2026; immutable
+- Before that: sw `kos-qol-16` (12 December 2026; immutable
   https://19b475ac.kurenai-os.pages.dev). Branch `fix/code-step-help` (smoke228, gate 209): a
   weekend step passed after its answer was opened now counts (before, its
   pass recorded nothing and the project could never finish — the café
