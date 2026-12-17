@@ -629,7 +629,7 @@
 
     function render() {
       if (!KOS.gameapi.ready()) {
-        note("Steam import runs through your cloud account — sign in in Archive › Backup & Restore first. Manual entry and bulk paste keep working without it.");
+        note("Steam import runs through your cloud account — sign in from Archive › Backup & Restore first. Manual entry and bulk paste keep working without it.");
         return;
       }
       note("Checking the Steam link…");
@@ -687,7 +687,7 @@
         { label: "Find new titles…", glyph: "⊕", hint: "Search IGDB (needs cloud sign-in)",
           onSelect: function () {
             if (!KOS.gameapi.ready()) {
-              KOS.ui.toast("Game search runs through your cloud account — sign in in Archive › Backup & Restore first. Manual entry keeps working regardless.", true);
+              KOS.ui.toast("Game search runs through your cloud account — sign in from Archive › Backup & Restore first. Manual entry keeps working regardless.", true);
               return;
             }
             KOS.mediaSearch.open("game", refreshAll);
