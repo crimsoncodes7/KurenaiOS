@@ -18,6 +18,9 @@
      D · strip        CR-06 the section strip is its own scroller, so it
                       never spills past the stage, and gets its arrows
                       whenever it overflows.
+     E · Code         a retrieval card added after its skill was proven (the
+                      11 December cards) is scheduled at boot, so its lesson
+                      can earn the fourth check.
 
    Run: node tools/smoke245.test.js */
 "use strict";
@@ -134,6 +137,24 @@ step("C · CL-37: Manage lists leaves AniList's lists to AniList", async () => {
 step("C · CL-20: the purchase toast was already one toast with Undo", async () => {
   const w = read("js/modules/wishlistpage.js");
   assert(/KOS\.ui\.toast\(msg, !!err, \{ label: "Undo", run: undoPurchase \}\)/.test(w), "one composed purchase toast");
+});
+
+/* ---------------- E ---------------- */
+step("E · Code: a card added after its skill was proven is scheduled, and its pass gives the fourth check", async () => {
+  const C = K.code, st = K.store.state.code;
+  const ago = W.Date.now() - 20 * 86400000;
+  st.proven = st.proven || {}; st.cards = st.cards || {};
+  st.proven.ipo = { at: ago, by: "task", id: "1.8-receipt", grade: null };
+  delete st.cards["u1-ipo"];
+  eq(C.scheduleMissed() >= 1, true, "the missed card is scheduled");
+  const s = st.cards["u1-ipo"];
+  assert(s && s.due <= K.srs.todayISO() && s.reps === 0, "due now, as a first proof 20 days ago would have made it");
+  const due = JSON.stringify(s);
+  C.scheduleMissed();
+  eq(JSON.stringify(st.cards["u1-ipo"]), due, "idempotent: never re-dated");
+  assert(C.dueCards().some((r) => r.id === "u1-ipo"), "it is in Code's retrieval queue");
+  C.recordCard("u1-ipo", { passed: true, tries: 1, secs: 30 });
+  eq(C.evidence("1.8").checks[3], true, "passing it gives 1.8 its fourth check");
 });
 
 /* ---------------- D ---------------- */

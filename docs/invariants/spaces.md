@@ -186,7 +186,9 @@ Read this file before editing or testing anything in its domain.
     did, and a finished lesson went back to Started);
     `KOS.code.restoreRetrieval` gives `ret` back, idempotently, from a card
     whose last answer passed or a ledger retrieval entry. A card's first
-    review is the next day in stage 1 (two days on elsewhere), and stage 1's
+    review is the next day in stage 1 (two days on elsewhere) — a card added
+    after its skill was proven is scheduled the same way from that proof, at
+    boot (`KOS.code.scheduleMissed`, 18 December 2026, smoke245) — and stage 1's
     and 2's intervals are capped by passes in a row (2, 4, 7, 14, 21 days;
     3, 6, 12, 21, 30) — the cap only ever shortens FSRS's interval, as the
     exam cap does (invariant 111a). A capstone's diamond lights ("next")

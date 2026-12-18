@@ -17,12 +17,9 @@
    Per device (state.ui.code): the task panel collapsed, phone choices and
    unsaved drafts.
 
-   WHAT IS DERIVED, never stored: a lesson's four checks (they are written
-   to the shared progress record so every Study surface reads them, but
-   only from evidence — invariant: status comes from evidence), the day's
-   plan (seeded by the date, invariant: the computed plan), retrieval
-   grades (from tries, hints and time, never self-reported), the skill
-   map's bands, and every figure on the desk.
+   DERIVED, never stored: a lesson's four checks (written to the progress
+   record only from evidence, invariant 107), the day's plan (108),
+   retrieval grades, the skill map's bands and every desk figure.
 
    WHAT PAYS (award(), the one definition the Governor calls):
      a task's first proven pass   warm-up 12 XP 1 gold · core 18/2 ·
@@ -752,6 +749,23 @@
   }
   /* at boot: a card scheduled before the cap comes forward to it (only
      ever earlier; a card never answered keeps its first date) */
+  /* a card added after its skill was proven (the 11 December cards) was
+     never scheduled, so its lesson never got the fourth check: schedule it
+     as a first proof would have. Idempotent; never re-dates a card */
+  function scheduleMissed() {
+    var st = S(), n = 0;
+    Object.keys(K().CARDS).forEach(function (id) {
+      var cd = card(id);
+      if (st.cards[id]) return;
+      var at = (cd.concepts || []).map(function (c) { return st.proven[c] && st.proven[c].at; }).filter(Boolean).sort()[0];
+      if (!at) return;
+      var d0 = stageOfCard(cd) === 1 ? 1 : 2;
+      st.cards[id] = { due: addDays(isoOf(at), d0), ivl: d0, ef: 2.5, reps: 0, lapses: 0, last: null, n: 1, grade: null };
+      n++;
+    });
+    if (n) store.save();
+    return n;
+  }
   function capEarly() {
     var cards = S().cards || {}, n = 0;
     Object.keys(cards).forEach(function (id) {
@@ -766,7 +780,7 @@
      boot index's stubs (their lesson and concepts are all they need), and
      once more when the Code content bundle loads. Both are idempotent */
   function afterContent() {
-    var run = function () { restoreRetrieval(); capEarly(); };
+    var run = function () { restoreRetrieval(); scheduleMissed(); capEarly(); };
     run();
     if (KOS.lazy && KOS.lazy.on && !(KOS.lazy.ready && KOS.lazy.ready("content-code"))) KOS.lazy.on(function (name) { if (name === "content-code") run(); });
   }
@@ -1256,7 +1270,7 @@
     lessons: lessons, coreLessons: coreLessons, lesson: lesson, units: units, coreUnits: coreUnits, unit: unit, unitState: unitState, released: released,
     content: content, hasLesson: hasLesson, tasksOf: tasksOf, task: task, card: card, concept: concept,
     conceptsOf: conceptsOf, allTasks: allTasks, allCards: allCards, practiceOf: practiceOf, listingsOf: listingsOf,
-    evidence: evidence, syncChecks: syncChecks, markPage: markPage, markListing: markListing, studied: studied, tried: tried, repairStarted: repairStarted, lock: lock, isLocked: isLocked, unitFinished: unitFinished, unitBegun: unitBegun, restoreRetrieval: restoreRetrieval, capEarly: capEarly, afterContent: afterContent, earlyCap: earlyCap,
+    evidence: evidence, syncChecks: syncChecks, markPage: markPage, markListing: markListing, studied: studied, tried: tried, repairStarted: repairStarted, lock: lock, isLocked: isLocked, unitFinished: unitFinished, unitBegun: unitBegun, restoreRetrieval: restoreRetrieval, scheduleMissed: scheduleMissed, capEarly: capEarly, afterContent: afterContent, earlyCap: earlyCap,
     prove: prove, skill: skill, skills: skills, proofsOf: proofsOf, band: band,
     taskState: taskState, openHint: openHint, seeAnswer: seeAnswer, quote: quote, recordCheck: recordCheck, award: award,
     draft: draft, setDraft: setDraft,
