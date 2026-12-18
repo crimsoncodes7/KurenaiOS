@@ -189,13 +189,9 @@
   /* when a concept was first proven in retrieval: ret, or a record
      written before ret existed whose last proof was a retrieval */
   function retOf(p) { return p ? (p.ret || (p.by === "retrieval" ? p.at : null)) : null; }
-  /* a concept proven in retrieval before ret existed, whose record a later
-     task or kata overwrote, gets ret back from the evidence that it passed
-     (the ledger's retrieval entries, and a card whose last answer passed),
-     and its lessons' checks are brought up to date. Idempotent: it adds ret
-     only where it is missing, never removes or re-dates anything, and
-     writes nothing when there is nothing to restore. Runs once the Code
-     content is in (afterContent), since it reads the cards */
+  /* ret lost to a later task or kata comes back from the ledger's passed
+     retrievals or a card's last pass. Idempotent; adds ret only where
+     missing. Runs in afterContent, as it reads the cards */
   function restoreRetrieval() {
     var st = S();
     if (!Object.keys(K().CARDS).length) return 0;
