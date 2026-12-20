@@ -271,14 +271,16 @@
 .k-files-main { display: flex; flex-direction: column; gap: var(--sp-14); min-inline-size: 0; }
 .k-files-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-8); }
 .k-files-search { flex: 1 1 var(--files-card-min); }
-.k-files-subj { gap: var(--sp-4); }
+.k-files-subj { gap: var(--sp-6); }
 /* folders of your own (1C, UR-14) */
 .k-files-folders { gap: var(--sp-6); }
 .k-files-folders-k { font-size: var(--fs-12); margin-inline-end: var(--sp-4); }
 .k-files-folderlist { display: flex; flex-direction: column; gap: var(--sp-6); }
 .k-files-folderbtn { justify-content: flex-start; }
 .k-files-folderbtn[aria-pressed="true"] { background: var(--s3); }
-.k-files-chip[aria-pressed="true"] { --chip-c: var(--text); background: var(--s3); }
+.k-files-chip { background: var(--s1); color: var(--text-2); box-shadow: inset 0 0 0 var(--hairline) var(--line); }
+.k-files-chip[aria-pressed="true"] { --chip-c: var(--bg); background: var(--text); color: var(--bg); box-shadow: none; font-weight: var(--weight-semibold); }
+.k-files-dot { inline-size: var(--sp-8); block-size: var(--sp-8); border-radius: 50%; background: var(--s); flex: 0 0 auto; }
 .k-files-inkf { display: inline-flex; align-items: center; gap: var(--sp-6); font-size: var(--fs-13); color: var(--text-2); }
 .k-files-list[data-view="grid"] { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--files-card-min), 1fr)); gap: var(--sp-12); }
 .k-files-list[data-view="list"] { display: flex; flex-direction: column; gap: var(--sp-6); }
@@ -303,7 +305,6 @@
 .k-files-where-t { flex: 1 1 auto; min-inline-size: 0; }
 .k-files[data-state~="empty"] { grid-template-columns: minmax(0, 1fr); }
 .k-files[data-state~="empty"] .k-files-side { display: none; }
-.k-files[data-state~="empty"] .k-files-bar { opacity: 0.55; }
 .k-files-empty { grid-column: 1 / -1; display: flex; flex-direction: column; gap: var(--sp-16); }
 .k-files-empty-hero { display: flex; align-items: center; gap: var(--sp-24); padding: var(--sp-20) var(--sp-24); border-radius: var(--r-20); background: var(--s1); box-shadow: inset 0 0 0 var(--hairline) var(--line); }
 .k-files-empty-art { inline-size: var(--empty-art); block-size: auto; flex: none; }
@@ -365,6 +366,9 @@ button.k-files-way:hover { background: var(--s2); }
 .k-scan-quad { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; pointer-events: none; }
 .k-scan-quad polygon { fill: var(--wash-teal); stroke: var(--teal); stroke-width: 2; }
 .k-scan-handle { position: absolute; inset-inline-start: var(--hx); inset-block-start: var(--hy); translate: -50% -50%; inline-size: var(--scan-handle); block-size: var(--scan-handle); min-inline-size: 0; min-block-size: 0; padding: 0; border-radius: 50%; background: var(--teal); box-shadow: 0 0 0 var(--sp-3) var(--bg), var(--elev-2); touch-action: none; cursor: grab; }
+.k-scan-handle:focus-visible { outline: var(--focus-width) solid var(--focus-ring); outline-offset: var(--focus-offset); }
+.k-scan-loupe { position: absolute; inline-size: calc(var(--sp-48) * 2); block-size: calc(var(--sp-48) * 2); border-radius: 50%; border: var(--sp-2) solid var(--teal); box-shadow: var(--elev-3); pointer-events: none; z-index: var(--z-stage); inset-inline-start: var(--lx); inset-block-start: var(--ly); translate: -50% 0; background: var(--bg); }
+.k-scan-drop { color: var(--alarm); }
 .k-scan-strip { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--sp-8); max-block-size: 60vh; overflow-y: auto; }
 .k-scan-pg { display: flex; flex-direction: column; align-items: center; gap: var(--sp-2); padding: var(--sp-4); border-radius: var(--r-8); background: var(--s2); box-shadow: none; }
 .k-scan-pg[aria-current="true"] { box-shadow: inset 0 0 0 var(--sp-2) var(--teal); }
@@ -379,8 +383,15 @@ button.k-files-way:hover { background: var(--s2); }
 .k-scan-body { grid-template-columns: minmax(0, 1fr); }
 .k-scan-strip { flex-direction: row; max-block-size: none; overflow-x: auto; }
 }
-/* the report's summary is a hit area on touch too (invariant 69) */
+/* the report's summary and file/scan controls on touch (invariant 69) */
 @media (pointer: coarse) {
 .k-bk-report > summary { min-block-size: var(--hit-coarse); }
+.k-files-subj { gap: var(--sp-8); }
+.k-files-chip { min-inline-size: var(--hit-coarse); min-block-size: var(--hit-coarse); justify-content: center; }
+.k-files-inkf { min-block-size: var(--hit-coarse); }
+.k-files-search { min-block-size: var(--hit-coarse); }
+.k-scan-handle { inline-size: var(--hit-coarse); block-size: var(--hit-coarse); background: transparent; box-shadow: none; display: grid; place-items: center; }
+.k-scan-handle::after { content: ""; inline-size: var(--sp-16); block-size: var(--sp-16); border-radius: 50%; background: var(--teal); box-shadow: 0 0 0 var(--sp-2) var(--bg), var(--elev-2); pointer-events: none; }
+.k-scan-drop { min-block-size: var(--hit-coarse); }
 }
 }
