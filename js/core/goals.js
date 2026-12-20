@@ -39,7 +39,7 @@
   window.KOS = window.KOS || {};
   var store = KOS.store;
   var TYPES = [], BY_ID = {};
-  var DOMAINS = ["study", "productivity", "money", "code", "creatives", "ja", "mind", "collection", "governor"];
+  var DOMAINS = ["study", "productivity", "money", "code", "creatives", "ja", "mind", "collection", "governor", "personal"];
   var REPEATS = ["week", "month"];
   var MAX_OUTCOMES = 104;
 
@@ -255,10 +255,10 @@
     if (!s.nextId) s.nextId = 1;
     if (!s.completionLedger || typeof s.completionLedger !== "object") s.completionLedger = {};
     if (s.v !== 3) {
-      /* v2 → v3: every goal gains its domain (from its type: the 14 vault
-         types are "collection", and a manual goal made under Collection's
-         Planner stays there), links, params, milestones and repeat. */
-      s.items = s.items.map(normalise);
+      s.items = s.items.map(function (it) {
+        if (it && !it.domain && (it.type === "custom-manual" || it.kind === "manual")) it = Object.assign({ domain: "collection" }, it);
+        return normalise(it);
+      });
       s.v = 3;
       store.save();
     }
@@ -726,7 +726,7 @@
     }).length;
   }
 
-  register({ id: "custom-manual", domain: "collection", label: "Custom manual goal", icon: "標", auto: false, unit: "steps" });
+  register({ id: "custom-manual", domain: "personal", label: "Custom manual goal", icon: "標", auto: false, unit: "steps" });
 
   /* ---- Study ---- */
   register({ id: "study-hours", domain: "study", label: "Study for a number of hours", icon: "時", unit: "hours",

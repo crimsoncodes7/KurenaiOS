@@ -21,9 +21,10 @@
   var TABS = [["week", "This week"], ["month", "This month"], ["all", "All"], ["done", "Done"]];
   var DOMAIN = {
     study: { k: "学", label: "Study" }, productivity: { k: "集", label: "Productivity" }, money: { k: "円", label: "Money" },
-    code: { k: "C#", label: "Code", mono: true }, creatives: { k: "創", label: "Creatives" }, ja: { k: "日", label: "Japanese" }, mind: { k: "心", label: "Mind" }, collection: { k: "蒐", label: "Collection" }, governor: { k: "守", label: "Governor" }
+    code: { k: "C#", label: "Code", mono: true }, creatives: { k: "創", label: "Creatives" }, ja: { k: "日", label: "Japanese" }, mind: { k: "心", label: "Mind" }, collection: { k: "蒐", label: "Collection" }, governor: { k: "守", label: "Governor" },
+    personal: { k: "標", label: "Personal" }
   };
-  var DOMAIN_ORDER = ["study", "productivity", "money", "code", "creatives", "ja", "mind", "collection", "governor"];
+  var DOMAIN_ORDER = ["study", "productivity", "money", "code", "creatives", "ja", "mind", "collection", "governor", "personal"];
   var SUBJECT_TONE = { compsci: "cs", maths: "maths", it: "it", code: "code", creatives: "creatives", ja: "ja", mind: "mind" };
   var SPACE = /^(code|creatives|ja|mind)$/;
   var MODULE_TONE = { anime: "anime", books: "books", vn: "vn", game: "games" };
@@ -314,7 +315,7 @@
     if (t === "todos-done" || t === "habit-streak") return ["Habits", function () { KOS.show("tasks"); }];
     if (t === "no-overdue") return ["Assignments", function () { KOS.show("assignments"); }];
     if (t === "study-paper-score") return ["Exams & Papers", function () { KOS.show("tracker"); }];
-    if (t === "custom-manual" && g._status === "active") return ["+1", function () { G.nudge(liveId(g), 1); announce(g.title + ", " + ((g.current || 0) + 1) + " of " + g.target); redraw(); }];
+    if (t === "custom-manual" && g._status === "active") return ["Log +1", function () { G.nudge(liveId(g), 1); announce(g.title + ", " + ((g.current || 0) + 1) + " of " + g.target); redraw(); }];
     if (t === "gov-gold") return g.params && g.params.item && KOS.governor && KOS.governor.owns && KOS.governor.owns(g.params.item) ? null : ["Open Shop", function () { KOS.show("governor", "shop"); }];
     if (domainOf(g) === "collection") return ["Collection", function () { KOS.show(g.module ? (g.module === "game" ? "game" : g.module) : "matrix"); }];
     return null;
@@ -374,15 +375,36 @@
     KOS.shell.tree("none");
     if (arg && arg.id != null) { detail(main, Number(arg.id)); return; }
     var tab = TABS.some(function (t) { return t[0] === arg; }) ? arg : "all";
+    if (arg && tab !== arg) {
+      var badTab = arg;
+      Promise.resolve().then(function () {
+        var cur = KOS.currentNav && KOS.currentNav();
+        if (cur && cur.viewId === "goals" && cur.arg === badTab && KOS.router && KOS.router.replaceArg) {
+          KOS.router.replaceArg("goals", "all");
+        }
+      });
+    }
     var tabs = U.tabs(TABS.map(function (t) {
       return { label: t[1], active: t[0] === tab, onSelect: function () { if (t[0] !== tab) KOS.show("goals", t[0]); } };
     }), { variant: "workspace", label: "Which goals", className: "k-seg--quiet k-gl-tabs" });
     tabs.setAttribute("data-phone-tabs", "");
     main.appendChild(U.pageHeader({ kicker: "標 · The intentions", title: "Goals", sub: "What you are aiming for, read from what you already record.",
       className: "k-gl-head", actions: [tabs, btn("＋ New goal", "k-btn--primary", function () { newGoal(); }, "goal.new")] }));
-    var page = el("div", { class: "k-gl", "data-ui": "goal.page goal.overview", "data-tab": tab });
+    var page = el("div", { class: "k-gl", "data-ui": "goal.loading", "data-tab": tab, "aria-busy": "true" }, [
+      el("span", { class: "k-sr", text: "Loading goals…" }),
+      el("div", { class: "k-gl-skel k-gl-skel--hero", "aria-hidden": "true" }),
+      el("div", { class: "k-gl-grid", "aria-hidden": "true" }, [
+        el("div", { class: "k-gl-skel k-gl-skel--card" }),
+        el("div", { class: "k-gl-skel k-gl-skel--card" }),
+        el("div", { class: "k-gl-skel k-gl-skel--card" })
+      ])
+    ]);
     main.appendChild(page);
     G.compute(function (err, rows) {
+      if (!page.isConnected) return;
+      page.textContent = "";
+      page.setAttribute("aria-busy", "false");
+      page.setAttribute("data-ui", "goal.page goal.overview");
       rows = rows || [];
       if (!rows.length) { page.appendChild(firstGoal()); return; }
       if (tab === "done") { done(page, rows); return; }
@@ -400,11 +422,16 @@
       if (lead) page.appendChild(hero(lead, shown, tab));
       var counts = {};
       inTab.forEach(function (g) { var d = domainOf(g); counts[d] = (counts[d] || 0) + 1; });
-      page.appendChild(el("div", { class: "k-gl-filterrow" }, [domainFilter(counts, inTab.length),
+      var domBar = domainFilter(counts, inTab.length);
+      if (domBar) page.appendChild(el("div", { class: "k-gl-filterrow" }, [domBar,
         el("span", { class: "k-muted k-gl-small", text: "Sorted by what needs you first" })]));
       var rest = shown.filter(function (g) { return g !== lead; }).sort(order);
       var grid = el("div", { class: "k-gl-grid", "data-ui": "goal.grid" });
-      if (!rest.length && !lead) grid.appendChild(U.emptyState({ compact: true, art: "goals", title: "No " + (visit.domain ? DOMAIN[visit.domain].label + " " : "") + "goals " + (tab === "week" ? "this week" : tab === "month" ? "this month" : "yet") }));
+      if (!rest.length && !lead) {
+        var emp = U.emptyState({ compact: true, art: "goals", title: "No " + (visit.domain ? DOMAIN[visit.domain].label + " " : "") + "goals " + (tab === "week" ? "this week" : tab === "month" ? "this month" : "yet") });
+        emp.classList.add("k-gl-empty");
+        grid.appendChild(emp);
+      }
       rest.forEach(function (g) { grid.appendChild(goalCard(g)); });
       /* where the tile lands in three columns and in two: it fills the
          rest of that row (the stylesheet reads data-at3 / data-at2) */
@@ -434,12 +461,16 @@
     return c[0] || null;
   }
   function domainFilter(counts, total) {
+    if (!total) return null;
     var items = [["", "All", total]].concat(DOMAIN_ORDER.filter(function (d) { return counts[d]; }).map(function (d) { return [d, DOMAIN[d].label, counts[d]]; }));
     var list = el("div", { class: "k-gl-domains", role: "group", "aria-label": "Domain" }, items.map(function (it) {
-      return el("button", { type: "button", class: "k-gl-domain", "data-ui": "goal.domain", "aria-pressed": visit.domain === it[0] ? "true" : "false",
-        onclick: function () { visit.domain = it[0]; redraw(); } }, [it[1], el("span", { class: "k-mono k-gl-count", text: String(it[2]) })]);
+      return el("button", { type: "button", class: "k-gl-domain", "data-ui": "goal.domain",
+        "aria-pressed": visit.domain === it[0] ? "true" : "false",
+        "aria-label": it[2] > 0 ? it[1] + ", " + it[2] : it[1],
+        onclick: function () { visit.domain = it[0]; redraw(); } },
+        [it[1], it[2] > 0 ? el("span", { class: "k-mono k-gl-count", "aria-hidden": "true", text: String(it[2]) }) : null].filter(Boolean));
     }));
-    return list;
+    return U.scroller ? U.scroller(list, { label: "Filter by domain" }) : list;
   }
   /* the hero: one goal, with a ring, a sentence, the action and the run */
   function hero(g, open, tab) {
@@ -475,9 +506,11 @@
       g.repeat && keys.length ? el("p", { class: "k-soft k-gl-small" }, [met + " of the last " + Math.min(12, keys.length) + " " + (g.repeat === "week" ? "weeks" : "months") + " met." + (last ? " Last " + (g.repeat === "week" ? "week" : "month") + ": " : ""),
         last ? el("b", { text: word(g, last.value) }) : null, last ? "." : null].filter(Boolean))
         : g.repeat ? el("p", { class: "k-soft k-gl-small", text: "The first " + (g.repeat === "week" ? "week" : "month") + " ends " + dayLabel(g._period.to) + "." }) : null,
-      el("div", { class: "k-gl-runcounts" }, [["behind", thisWeek.behind, "behind"], ["on", thisWeek.on, "on track"], ["met", thisWeek.met, "met"]].map(function (x) {
-        return el("div", { "data-k": x[0] }, [el("b", { class: "k-mono", text: String(x[1]) }), el("span", { class: "k-muted", text: x[2] + countsWhen })]);
-      }))].filter(Boolean));
+      el("div", { class: "k-gl-runcounts" }, [["behind", thisWeek.behind, "behind"], ["on", thisWeek.on, "on track"], ["met", thisWeek.met, "met"]]
+        .filter(function (x) { return !(x[0] === "behind" && !x[1]); })
+        .map(function (x) {
+          return el("div", { "data-k": x[0] }, [el("b", { class: "k-mono", text: String(x[1]) }), el("span", { class: "k-muted", text: x[2] + countsWhen })]);
+        }))].filter(Boolean));
     return el("section", { class: "k-gl-hero", "data-ui": "goal.hero", "aria-label": "The goal that needs you first" }, [
       el("span", { class: "k-gl-hero-mark", lang: "ja", "aria-hidden": "true", text: "標" }), ring, mid, run]);
   }
@@ -604,13 +637,20 @@
       main.appendChild(U.emptyState({ mark: "標", title: "Nothing to show", action: btn("All goals", "k-btn--primary", function () { KOS.show("goals"); }) }));
       return;
     }
-    var page = el("div", { class: "k-gl k-gl-detail", "data-ui": "goal.detail" });
+    var page = el("div", { class: "k-gl k-gl-detail", "data-ui": "goal.loading", "aria-busy": "true" }, [
+      el("span", { class: "k-sr", text: "Loading goal…" }),
+      el("div", { class: "k-gl-skel k-gl-skel--card", "aria-hidden": "true" })
+    ]);
     var headHost = el("div");
     main.appendChild(el("nav", { class: "k-gl-crumbs", "aria-label": "Breadcrumb" }, [el("button", { type: "button", class: "k-link", text: "Goals", onclick: function () { KOS.show("goals"); } }),
       el("span", { class: "k-muted", "aria-hidden": "true", text: "›" }), el("span", { class: "k-soft", text: (DOMAIN[g0.domain] || DOMAIN.collection).label })]));
     main.appendChild(headHost);
     main.appendChild(page);
     G.compute(function (err, rows) {
+      if (!page.isConnected) return;
+      page.textContent = "";
+      page.setAttribute("aria-busy", "false");
+      page.setAttribute("data-ui", "goal.detail");
       var g = (rows || []).filter(function (x) { return x.id === id; })[0];
       if (!g) return;
       var dl = daysLeft(g);
@@ -627,8 +667,9 @@
           });
         } }] });
       more.setAttribute("aria-label", "More for this goal");
+      var statusChip = U.paceChip(paceKind(g));
       headHost.appendChild(U.pageHeader({ kicker: "標 · " + pillText(g).replace(" · weekly", " · repeats every week").replace(" · monthly", " · repeats every month"), title: g.title, sub: sub,
-        className: "k-gl-head", actions: [U.paceChip(paceKind(g)),
+        className: "k-gl-head", actions: [statusChip ? el("span", { class: "k-gl-bandchip" }, [statusChip]) : null,
           /* roadmap 5.10 (frame 33v): up to three goals pinned to the Morning Review and Home */
           /* GO-26: a met or missed goal leaves the morning; no Pin offered */
           g.archived || finishedRow(g) ? null : btn(g.pinned ? "📌 Pinned · Unpin" : "📌 Pin to the morning", "", function () {
@@ -645,16 +686,20 @@
       /* MG-37: a money figure is the masked amount (Hide amounts keeps its
          width), never an empty word between "–" and "of" */
       var periodGone = g._period ? " · " + (between(g._period.from, today()) + 1) + " of " + (between(g._period.from, g._period.to) + 1) + " days gone" : "";
+      var expVal = g._expected != null && isIntUnit(g._unit) ? Math.round(g._expected) : g._expected;
+      var diffVal = g._expected != null && cur != null ? (isIntUnit(g._unit) ? Math.round(Math.abs(g._expected - cur)) : Math.abs(g._expected - cur)) : null;
       var figs = el("div", { class: "k-gl-figs" }, [
         /* GO-27: with nothing measured yet the reason is printed under the dash */
         fig(g._period ? "This " + (g.repeat === "week" ? "week" : "month") : "So far", figVal(g, cur),
           cur == null && g._meta ? [g._meta] : ["of ", figSub(g, tgt), periodGone]),
-        g._expected != null ? fig("The line says", figVal(g, g._expected), [g._period ? "by tonight" : "by today"].concat(cur != null && cur < g._expected ? [" · ", figSub(g, g._expected - cur), " behind it"] : cur != null ? [" · ", figSub(g, cur - g._expected), " ahead of it"] : [])) : null,
+        g._expected != null ? fig("The line says", figVal(g, expVal), [g._period ? "by tonight" : "by today"].concat(cur != null && cur < g._expected ? [" · ", figSub(g, diffVal), " behind it"] : cur != null ? [" · ", figSub(g, diffVal), " ahead of it"] : [])) : null,
         projection(g)].filter(Boolean));
       var chartHost = el("div", { class: "k-gl-chart", "data-ui": "goal.pace-chart" });
       mainCol.appendChild(card([figs, chartHost], "", "goal.pace-card"));
       G.series(G.get(id), function (s) { paceChart(chartHost, g, s); });
       if (g.repeat) mainCol.appendChild(historyCard(g));
+      var collList = collectionTitlesCard(g);
+      if (collList) mainCol.appendChild(collList);
       /* milestones, links, how it is counted */
       if (g.milestones && g.milestones.length) side.appendChild(card([head("Milestones")].concat(g.milestones.map(function (m) {
         var hit = (cur || 0) >= m;
@@ -664,6 +709,37 @@
       side.appendChild(linksCard(g));
       side.appendChild(card([head("How it is counted"), el("p", { class: "k-soft k-gl-small", text: countedText(g) })], "", "goal.counted"));
     }, { archived: true });
+  }
+  function isIntUnit(u) {
+    return /^(titles|episodes|chapters|books|games|items|cards|tasks|sessions|blocks|steps|days|topics|papers|volumes|words|drills|studies|projects)$/.test(u || "");
+  }
+  function collectionTitlesCard(g) {
+    if (!KOS.mediadb || !/^(titles-completed|episodes-watched|volumes-read|filtered-completed|finish-series|favourites|library-size)$/.test(g.type)) return null;
+    var q = { sort: "title", limit: 12 };
+    if (g.module) q.module = g.module;
+    if (g.type === "titles-completed" || g.type === "filtered-completed") q.status = "completed";
+    else if (g.type === "finish-series") q.status = "inProgress";
+    else if (g.type === "favourites") q.favourite = true;
+    var body = el("div", { class: "k-gl-coll" }, [el("p", { class: "k-muted k-gl-small", text: "Loading titles…" })]);
+    var c = card([head(g.type === "finish-series" ? "In progress in your vault" : "Titles counted", "from Collection"), body], "", "goal.collection-titles");
+    KOS.mediadb.query(q, function (err, rows) {
+      if (!body.isConnected) return;
+      body.textContent = "";
+      rows = (rows || []).slice(0, 12);
+      if (!rows.length) { body.appendChild(el("p", { class: "k-muted k-gl-small", text: "No matching titles in your vault yet." })); return; }
+      rows.forEach(function (entry) {
+        var mod = entry.module === "game" ? "game" : entry.module || "matrix";
+        var sub = [LINK_MOD[entry.module], KOS.media && KOS.media.STATUS_LABEL ? KOS.media.STATUS_LABEL[entry.status] : null].filter(Boolean).join(" · ");
+        body.appendChild(el("div", { class: "k-card-row" }, [
+          el("span", { class: "k-tile", "data-tone": MODULE_TONE[entry.module] || "collection", "aria-hidden": "true", text: MODULE_K[entry.module] || "蒐" }),
+          el("div", { class: "k-gl-grow" }, [
+            el("button", { type: "button", class: "k-gl-titlelink k-gl-strong", text: entry.title, onclick: function () { KOS.show(mod); } }),
+            sub ? el("div", { class: "k-muted k-gl-small", text: sub }) : null
+          ].filter(Boolean))
+        ]));
+      });
+    });
+    return c;
   }
   /* value: a word or a node (a masked amount); sub: a string or parts */
   function fig(label, value, sub) {
@@ -698,33 +774,49 @@
   /* the pace chart: the straight line dashed, progress in the accent */
   function paceChart(host, g, s) {
     if (!s || !s.points.length) { host.appendChild(el("p", { class: "k-muted k-gl-small", text: g._period || g.deadline ? "This goal measures the present state, so it has no day-by-day chart." : "No deadline, so no line to draw." })); return; }
-    var NS = "http://www.w3.org/2000/svg", W = 600, H = 220, L = 44, R = 20, T = 12, B = 30;
-    var len = between(s.from, s.to) + 1, top = Math.max(s.target, s.points[s.points.length - 1][1]) * 1.08 || 1;
-    var px = function (d) { return L + (d) * (W - L - R) / len; }, py = function (v) { return H - B - v * (H - B - T) / top; };
-    var svg = document.createElementNS(NS, "svg");
-    svg.setAttribute("viewBox", "0 0 " + W + " " + H); svg.setAttribute("class", "k-gl-svg"); svg.setAttribute("role", "img");
-    svg.setAttribute("aria-label", "So far " + word(g, g._current) + (g._expected != null ? "; the line is " + word(g, g._expected) : "") + ", target " + word(g, s.target));
-    function add(tag, attrs, text) { var n = document.createElementNS(NS, tag); Object.keys(attrs).forEach(function (k) { n.setAttribute(k, attrs[k]); }); if (text != null) n.textContent = text; svg.appendChild(n); return n; }
-    [0, s.target / 2, s.target].forEach(function (v) {
-      add("line", { x1: L, x2: W - R, y1: py(v), y2: py(v), class: "k-gl-gridline" });
-      add("text", { x: L - 8, y: py(v) + 4, "text-anchor": "end", class: "k-gl-axis" }, g._unit === "hours" ? Math.round(v) + " h" : isMoney(g) ? "" : String(Math.round(v)));
-    });
-    var step = len > 14 ? Math.ceil(len / 7) : 1;
-    for (var i = 0; i < len; i += step) {
-      var dd = addDays(s.from, i);
-      add("text", { x: (px(i) + px(i + 1)) / 2, y: H - 8, "text-anchor": "middle", class: "k-gl-axis" + (dd === today() ? " k-gl-axis--now" : "") }, len <= 7 ? DAY3[parse(dd).getDay()] : String(parse(dd).getDate()));
+    var NS = "http://www.w3.org/2000/svg";
+    var lastW = 0;
+    function drawSvg() {
+      var cw = host.clientWidth || (typeof window !== "undefined" && window.innerWidth <= 700 ? 320 : 600);
+      var W = Math.max(260, Math.round(cw));
+      if (lastW && Math.abs(W - lastW) < 4) return;
+      lastW = W;
+      var H = W <= 420 ? 190 : 220, L = 44, R = 20, T = 12, B = 30;
+      var len = between(s.from, s.to) + 1, top = Math.max(s.target, s.points[s.points.length - 1][1]) * 1.08 || 1;
+      var px = function (d) { return L + (d) * (W - L - R) / len; }, py = function (v) { return H - B - v * (H - B - T) / top; };
+      var svg = document.createElementNS(NS, "svg");
+      svg.setAttribute("viewBox", "0 0 " + W + " " + H); svg.setAttribute("class", "k-gl-svg"); svg.setAttribute("role", "img");
+      svg.setAttribute("aria-label", "So far " + word(g, g._current) + (g._expected != null ? "; the line is " + word(g, g._expected) : "") + ", target " + word(g, s.target));
+      function add(tag, attrs, text) { var n = document.createElementNS(NS, tag); Object.keys(attrs).forEach(function (k) { n.setAttribute(k, attrs[k]); }); if (text != null) n.textContent = text; svg.appendChild(n); return n; }
+      [0, s.target / 2, s.target].forEach(function (v) {
+        add("line", { x1: L, x2: W - R, y1: py(v), y2: py(v), class: "k-gl-gridline" });
+        add("text", { x: L - 8, y: py(v) + 4, "text-anchor": "end", class: "k-gl-axis" }, g._unit === "hours" ? Math.round(v) + " h" : isMoney(g) ? "" : String(Math.round(v)));
+      });
+      var maxTicks = W <= 420 ? 5 : 7;
+      var step = len > (W <= 420 ? 7 : 14) ? Math.ceil(len / maxTicks) : 1;
+      for (var i = 0; i < len; i += step) {
+        var dd = addDays(s.from, i);
+        add("text", { x: (px(i) + px(i + 1)) / 2, y: H - 8, "text-anchor": "middle", class: "k-gl-axis" + (dd === today() ? " k-gl-axis--now" : "") }, len <= 7 ? DAY3[parse(dd).getDay()] : String(parse(dd).getDate()));
+      }
+      add("line", { x1: px(0), y1: py(0), x2: px(len), y2: py(s.target), class: "k-gl-line" });
+      var pts = [[px(0), py(0)]].concat(s.points.map(function (p, idx) { return [px(idx + 1), py(p[1])]; }));
+      add("polyline", { points: pts.map(function (p) { return p[0].toFixed(1) + "," + p[1].toFixed(1); }).join(" "), class: "k-gl-progress" });
+      var lastP = pts[pts.length - 1];
+      add("circle", { cx: lastP[0], cy: lastP[1], r: 5, class: "k-gl-dot" });
+      (g.milestones || []).forEach(function (m) { var x = px(len * m / s.target), y = py(m); add("path", { d: "M" + x + " " + (y - 6) + " l5 6 l-5 6 l-5 -6z", class: "k-gl-ms" }); });
+      var old = host.querySelector(".k-gl-svg");
+      if (old) host.replaceChild(svg, old); else host.insertBefore(svg, host.firstChild);
     }
-    add("line", { x1: px(0), y1: py(0), x2: px(len), y2: py(s.target), class: "k-gl-line" });
-    var pts = [[px(0), py(0)]].concat(s.points.map(function (p, idx) { return [px(idx + 1), py(p[1])]; }));
-    add("polyline", { points: pts.map(function (p) { return p[0].toFixed(1) + "," + p[1].toFixed(1); }).join(" "), class: "k-gl-progress" });
-    var lastP = pts[pts.length - 1];
-    add("circle", { cx: lastP[0], cy: lastP[1], r: 5, class: "k-gl-dot" });
-    (g.milestones || []).forEach(function (m) { var x = px(len * m / s.target), y = py(m); add("path", { d: "M" + x + " " + (y - 6) + " l5 6 l-5 6 l-5 -6z", class: "k-gl-ms" }); });
-    host.appendChild(svg);
+    drawSvg();
     host.appendChild(el("ul", { class: "k-legend k-gl-legend" }, [
       el("li", { class: "k-legend-item" }, [el("span", { class: "k-gl-key", "data-k": "progress" }), "So far"]),
       el("li", { class: "k-legend-item" }, [el("span", { class: "k-gl-key", "data-k": "line" }), "The straight line to " + word(g, s.target)]),
       (g.milestones || []).length ? el("li", { class: "k-legend-item", text: "◇ Milestone" }) : null].filter(Boolean)));
+    if (typeof ResizeObserver !== "undefined") {
+      var ro = new ResizeObserver(function () { if (!host.isConnected) { ro.disconnect(); return; } drawSvg(); });
+      ro.observe(host);
+      if (KOS.view && KOS.view.onDispose) KOS.view.onDispose(function () { ro.disconnect(); });
+    }
   }
   function historyCard(g) {
     var keys = Object.keys(g.outcomes || {}).sort().slice(-12);
@@ -748,7 +840,13 @@
       return b;
     })()]));
     bars.style.setProperty("--target", ((g._target || g.target) / top).toFixed(3));
-    return card([head("Every " + (g.repeat === "week" ? "week" : "month") + " so far", met + " of " + keys.length + " met" + (best > 1 ? " · best run " + best : "") + " · the open one in crimson"), bars,
+    var histNode = U.scroller ? U.scroller(bars, { label: "History by period" }) : bars;
+    if (typeof requestAnimationFrame === "function") requestAnimationFrame(function () {
+      if (!bars.isConnected) return;
+      var track = histNode.querySelector && histNode.querySelector(".k-scroller-track") || bars;
+      if (track.scrollWidth > track.clientWidth) track.scrollLeft = track.scrollWidth;
+    });
+    return card([head("Every " + (g.repeat === "week" ? "week" : "month") + " so far", met + " of " + keys.length + " met" + (best > 1 ? " · best run " + best : "") + " · the open one in crimson"), histNode,
       el("p", { class: "k-muted k-gl-small", text: "Each finished period is saved as its outcome (met or missed, and the figure). Progress itself is never stored; it is read from what you record." })], "", "goal.history");
   }
   function linksCard(g) {
@@ -954,6 +1052,10 @@
       form.appendChild(field("Title", title));
       if (def.exam) { drawExam(); autoTitle(); form.appendChild(hint); form.appendChild(err); examLine(); return; }
       /* the source: a subject, topics, a pot, a category, a capstone, a title */
+      if (typeId === "custom-manual") {
+        extra.domain = select(DOMAIN_ORDER.map(function (d) { return [d, (DOMAIN[d] || { label: d }).label]; }), g.domain || seed.domain || "personal", { "aria-label": "Domain", "data-ui": "goal.domain-pick" });
+        form.appendChild(field("Domain", extra.domain));
+      }
       if (def.fields.subject) {
         extra.subject = select([["", "All subjects"]].concat(KOS.subjects.ids(def.fields.subject === "exam" ? "exam" : null).map(function (s) { return [s, KOS.subjects.name(s)]; })), links.subject || "", { "aria-label": "Subject" });
         extra.subject.addEventListener("change", function () { links.subject = extra.subject.value || undefined; if (picker) picker.refresh(); });
@@ -1051,11 +1153,11 @@
       /* GO-38: a title goal is judged against the title's own total, so
          no Target is offered that the measure would ignore */
       var chosenItem = typeId === "gov-gold" && xs.params.item && KOS.governor && KOS.governor.item ? KOS.governor.item(xs.params.item) : null;
-      var row1 = [def.fields.linked ? field("Target", el("span", { class: "k-muted", "data-ui": "goal.target-follows", text: "The title's own total" }))
+      var targetField = def.fields.linked ? field("Target", el("span", { class: "k-muted", "data-ui": "goal.target-follows", text: "The title's own total" }))
         : chosenItem ? field("Target", el("span", { class: "k-muted", "data-ui": "goal.target-follows", text: U.num(chosenItem.price) + " gold · follows item price" }))
-        : field(def.direction === "under" ? "Stay under" : "Target", target)];
-      if (def.repeat) row1.push(field("Repeats", seg([["", "Once"], ["week", "Every week"], ["month", "Every month"]], repeat, function (v) { repeat = v; draw(); }, "Repeats", "k-seg--fill")));
-      form.appendChild(el("div", { class: "k-gl-tworow" }, row1));
+        : field(def.direction === "under" ? "Stay under" : "Target", target);
+      form.appendChild(targetField);
+      if (def.repeat) form.appendChild(field("Repeats", seg([["", "Once"], ["week", "Every week"], ["month", "Every month"]], repeat, function (v) { repeat = v; draw(); }, "Repeats", "k-seg--fill")));
       if (repeat === "week") form.appendChild(field("The week runs", seg([["start", "From the day it starts · " + DAY3[parse(start.value || now).getDay()] + "–" + DAY3[(parse(start.value || now).getDay() + 6) % 7]], ["monday", "Monday to Sunday"]], weekFrom, function (v) { weekFrom = v; draw(); }, "The week runs", "k-seg--fill")));
       /* GO-04: a new period grid re-reads the history on it */
       /* GO-31: so does a week run from the day it starts, when Starts moves
@@ -1138,6 +1240,7 @@
       var fields = { title: title.value.trim(), type: typeId, target: t, repeat: repeat || null, weekFrom: repeat === "week" ? weekFrom : null,
         startDate: start.value || now, deadline: repeat ? null : (deadline.value || null), milestones: milestones, links: links,
         params: Object.assign({}, seed.params || {}, g.params || {}) };
+      if (extra.domain) fields.domain = extra.domain.value || "personal";
       if (extra.module) fields.module = extra.module.value || null;
       if (extra.linked) fields.linkedEntryId = extra.linked.value ? Number(extra.linked.value) : null;
       if (extra.filterKind) { fields.filterKind = extra.filterKind.value; fields.filterValue = extra.filterValue.value; }
