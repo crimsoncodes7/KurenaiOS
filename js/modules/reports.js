@@ -745,13 +745,32 @@
     /* 25a's order; a missing card's place in the first row goes to
        Governor and Kurenai, so Focus keeps its width and the Collection
        closes the second row */
-    var plan = planCard(rep), gov = governorCard(rep), L = KOS.reportsLong || {};
+    var plan = planCard(rep), gov = governorCard(rep), coll = collectionCard(rep), L = KOS.reportsLong || {};
+    var study = studyCard(rep), focus = focusCard(rep);
+    var rest = [
+      codeCard(rep), creativesCard(rep),
+      L.jaCard && L.jaCard(rep), L.mindCard && L.mindCard(rep),
+      examsCard(rep), moneyCard(rep), goalsCard(rep), kurenaiSees(rep)
+    ].filter(Boolean);
+    if (!coll) {
+      var all = [study, focus, plan, gov].concat(rest).filter(Boolean);
+      var mAll = masonry(all, 3);
+      if (mAll) holder.appendChild(mAll);
+      return;
+    }
+    var top = [study, focus, plan || gov].filter(Boolean);
+    var mTop = masonry(top, 3);
+    if (mTop) holder.appendChild(mTop);
+    var after = plan ? [gov].filter(Boolean).concat(rest) : rest;
+    var side = after.shift();
     holder.appendChild(el("div", { class: "k-rp-grid", "data-ui": "reports.grid" }, pack([
-      { node: studyCard(rep) }, { node: focusCard(rep) }, { node: plan || gov },
-      { node: collectionCard(rep), span: 2 }, { node: plan ? gov : null }, { node: codeCard(rep) }, { node: creativesCard(rep) },
-      { node: L.jaCard && L.jaCard(rep) }, { node: L.mindCard && L.mindCard(rep) },
-      { node: examsCard(rep) }, { node: moneyCard(rep) }, { node: goalsCard(rep) }, { node: kurenaiSees(rep) }
+      { node: coll, span: 2 },
+      side ? { node: side } : null
     ])));
+    if (after.length) {
+      var mRest = masonry(after, 3);
+      if (mRest) holder.appendChild(mRest);
+    }
   }
   function topicsSub(s) {
     if (!s || !s.touched) return null;
