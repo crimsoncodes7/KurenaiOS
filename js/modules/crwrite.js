@@ -19,6 +19,8 @@
   function words(t) { return CR().words(t); }
   function fmtDate(ts) { var d = new Date(ts); return d.toLocaleDateString(undefined, { day: "numeric", month: "short" }) + " " + d.toTimeString().slice(0, 5); }
 
+  function fmtShort(ts) { return new Date(ts).toLocaleDateString(undefined, { day: "numeric", month: "short" }); }
+
   /* ---------------- drafts ---------------- */
   function create(rec, cb) {
     var id = rid(), doc = Object.assign({ id: "doc:" + id, title: "Untitled", text: "", versions: [], at: Date.now() }, rec);
@@ -26,19 +28,37 @@
     F().tx("readwrite", function (os) { os.put(doc); }, function () { cb(id); });
   }
   function load(id, cb) { F().get("doc:" + id, function (err, d) { cb(d || null); }); }
-  function save(doc, cb) { doc.at = Date.now(); F().tx("readwrite", function (os) { os.put(doc); }, cb); }
+  function save(doc, cb) { delete doc._unsaved; doc.at = Date.now(); F().tx("readwrite", function (os) { os.put(doc); }, cb); }
   function list(cb) {
     if (!F().available()) { cb([]); return; }
     F().all(function (err, rows) { cb((rows || []).filter(function (r) { return String(r.id).indexOf("doc:") === 0; }).sort(function (a, b) { return b.at - a.at; })); });
   }
-  function openStudy(lid, sid) {
+  function openStudy(lid, sid, opts) {
     var s = CR().study(lid, sid); if (!s) return;
+    if (!(opts && opts.fresh)) {
+      list(function (docs) {
+        var hit = docs.filter(function (d) { return d.lesson === lid && d.study === sid && !d.savedWorkId; })[0];
+        if (hit) { KOS.show("creatives", { page: "write", id: hit.id.slice(4) }); return; }
+        create({ title: lid + "·" + sid + " " + s.t, text: s.setup || "", lesson: lid, study: sid }, function (id) {
+          if (id) KOS.show("creatives", { page: "write", id: id });
+        });
+      });
+      return;
+    }
     create({ title: lid + "·" + sid + " " + s.t, text: s.setup || "", lesson: lid, study: sid }, function (id) {
       if (id) KOS.show("creatives", { page: "write", id: id });
     });
   }
-  function openMilestone(uid, i) {
+  function openMilestone(uid, i, opts) {
     var p = CR().project(uid); if (!p) return;
+    if (!(opts && opts.fresh)) {
+      list(function (docs) {
+        var hit = docs.filter(function (d) { return d.unit === uid && d.ms === i && !d.savedWorkId; })[0];
+        if (hit) { KOS.show("creatives", { page: "write", id: hit.id.slice(4) }); return; }
+        create({ title: p.t + " · " + p.milestones[i], text: "", unit: uid, ms: i }, function (id) { if (id) KOS.show("creatives", { page: "write", id: id }); });
+      });
+      return;
+    }
     create({ title: p.t + " · " + p.milestones[i], text: "", unit: uid, ms: i }, function (id) { if (id) KOS.show("creatives", { page: "write", id: id }); });
   }
 
@@ -68,9 +88,9 @@
   }
 
   /* ---------------- the drafts page ---------------- */
+  function newDraft() { KOS.show("creatives", { page: "write", id: "new-" + rid() }); }
   function listPage(main) {
-    var newBtn = el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", "data-ui": "cr.draft-new", text: "New draft",
-      onclick: function () { create({ title: "Untitled" }, function (id) { if (id) KOS.show("creatives", { page: "write", id: id }); }); } });
+    var newBtn = el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", "data-ui": "cr.draft-new", text: "New draft", onclick: newDraft });
     var head = el("div", { class: "k-card-head" }, [el("span", { class: "k-card-title", text: "Drafts" }), el("span", { class: "k-card-meta", text: "on this device" })]);
     var box = el("section", { class: "k-card k-cr-drafts", "data-ui": "cr.drafts", "aria-label": "Your drafts" }, [head]);
     var rows = el("div", { class: "k-cr-draftlist", role: "list" });
@@ -80,16 +100,32 @@
       if (!rows.isConnected) return;
       if (!docs.length) {
         rows.appendChild(KOS.ui.emptyState({ compact: true, mark: "文", title: "No drafts yet",
-          action: el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", "data-ui": "cr.draft-empty-new", text: "New draft",
-            onclick: function () { create({ title: "Untitled" }, function (id) { if (id) KOS.show("creatives", { page: "write", id: id }); }); } }) }));
+          action: el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", "data-ui": "cr.draft-empty-new", text: "New draft", onclick: newDraft }) }));
         return;
       }
       head.appendChild(newBtn);
-      docs.forEach(function (d) {
-        rows.appendChild(el("button", { type: "button", class: "k-cr-draftrow", role: "listitem", "data-ui": "cr.draft-row", onclick: function () { KOS.show("creatives", { page: "write", id: d.id.slice(4) }); } }, [
-          el("span", { class: "k-cr-draftrow-t", text: d.title }),
-          el("span", { class: "k-mono k-muted", text: words(d.text) + " words" }),
-          el("span", { class: "k-mono k-muted", text: fmtDate(d.at) })
+      docs.forEach(function (d, idx) {
+        var delBtn = el("button", { type: "button", class: "k-btn k-btn--sm", "data-ui": "cr.draft-del", "aria-label": "Delete " + d.title, text: "Delete", onclick: function () {
+          KOS.ui.confirm({ title: "Delete this draft?", body: "“" + d.title + "” will be removed from this device. Anything already saved to the Practice Log stays.", confirmLabel: "Delete", danger: true }, function () {
+            F().del(d.id, function () {
+              KOS.rerender();
+              if (KOS.a11y && KOS.a11y.announce) KOS.a11y.announce("Draft deleted.");
+              setTimeout(function () {
+                var btns = document.querySelectorAll('[data-ui~="cr.draft-open"], [data-ui~="cr.draft-empty-new"], [data-ui~="cr.draft-new"]');
+                var next = btns[Math.min(idx, btns.length - 1)];
+                if (next) next.focus();
+              }, 0);
+            });
+          });
+        } });
+        rows.appendChild(el("div", { class: "k-cr-draftrow", role: "listitem", "data-ui": "cr.draft-row" }, [
+          el("button", { type: "button", class: "k-cr-draftopen", "data-ui": "cr.draft-open", onclick: function () { KOS.show("creatives", { page: "write", id: d.id.slice(4) }); } }, [
+            el("span", { class: "k-cr-draftrow-t", text: d.title }),
+            d.savedAt ? el("span", { class: "k-chip", "data-ui": "cr.draft-saved", text: "Saved · " + fmtShort(d.savedAt) }) : null,
+            el("span", { class: "k-mono k-muted", text: words(d.text) + " words" }),
+            el("span", { class: "k-mono k-muted", text: fmtDate(d.at) })
+          ].filter(Boolean)),
+          delBtn
         ]));
       });
     });
@@ -107,6 +143,9 @@
     var still = KOS.view && KOS.view.token ? KOS.view.token() : function () { return holder.isConnected; };
     load(id, function (doc) {
       if (!still() || !holder.isConnected) return;
+      if (!doc && String(id).indexOf("new-") === 0) {
+        doc = { id: "doc:" + id, title: "Untitled", text: "", versions: [], at: Date.now(), _unsaved: true };
+      }
       if (!doc) { holder.appendChild(KOS.ui.emptyState({ mark: "文", title: "This draft is not on this device", body: "Drafts stay where they were written.", action: el("button", { type: "button", class: "k-btn", text: "All drafts", onclick: function () { KOS.show("creatives", { page: "write" }); } }) })); return; }
       if (cache) cache.doc = doc;
       build(holder, doc, cache);
@@ -130,11 +169,16 @@
       if (bar) { bar.style.setProperty("--p", Math.min(100, Math.round(100 * n / target)) + "%"); bar.setAttribute("aria-label", n + " of " + target + " words"); }
       paintSprint(doc, n);
     }
-    function later() { clearTimeout(timer); savedNote.textContent = ""; timer = setTimeout(function () { timer = null; save(doc, function () { savedNote.textContent = "Saved on this device"; }); }, 600); }
+    function hasContent() { return !doc._unsaved || area.value.trim() || (doc.title && doc.title !== "Untitled") || (doc.versions && doc.versions.length); }
+    function later() {
+      clearTimeout(timer); savedNote.textContent = "";
+      if (!hasContent()) return;
+      timer = setTimeout(function () { timer = null; save(doc, function () { savedNote.textContent = "Saved on this device"; }); }, 600);
+    }
     /* creatives#6: a draft typed just before the iPad closes the page, or
        before you leave the desk, is written at once rather than after the
        600 ms pause it never reaches */
-    function flush() { if (!timer) return; clearTimeout(timer); timer = null; save(doc); }
+    function flush() { if (!timer) return; clearTimeout(timer); timer = null; if (hasContent()) save(doc); }
     if (cache) cache.cancel = function () { clearTimeout(timer); timer = null; };
     function onHide() { if (document.visibilityState === "hidden") flush(); }
     window.addEventListener("pagehide", flush);
@@ -162,21 +206,28 @@
     side.appendChild(sprintCard(doc, area));
     side.appendChild(versionsCard(doc, area, later, paintCount));
 
+    var saving = false;
     var saveBtn = el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", "data-ui": "cr.save-log",
       text: proj ? "Save as milestone " + (doc.ms + 1) : "Save to Practice Log",
       onclick: function () {
+        if (saving) return;
         if (!area.value.trim()) { KOS.ui.toast("Write something first: anything counts.", true); return; }
         /* CR-10: the study's setup is given, not made — saved unchanged it is not a piece of work */
         var given = doc.lesson && doc.study && CR().study(doc.lesson, doc.study) ? CR().study(doc.lesson, doc.study).setup : null;
         var squash = function (t) { return String(t || "").replace(/\s+/g, " ").trim(); };
         if (given && squash(area.value) === squash(given)) { KOS.ui.toast("Write your part first: the setup is the study's, not yet yours.", true); return; }
+        saving = true; saveBtn.disabled = true; var prevTxt = saveBtn.textContent; saveBtn.textContent = "Saving…";
         clearTimeout(timer); timer = null;
         save(doc, function () {
           var rec = { kind: "text", title: doc.title, words: words(area.value), lesson: doc.lesson || null, study: doc.study || null, track: "write", unit: doc.unit != null ? doc.unit : null, ms: doc.ms != null ? doc.ms : null };
           CR().addWork(rec, { text: area.value, doc: doc.id }, function (wid) {
-            if (doc.lesson && doc.study) KOS.show("creatives", { page: "check", id: wid });
-            else if (proj) { KOS.ui.toast("Milestone saved."); KOS.show("creatives", { page: "project", id: doc.unit }); }
-            else { KOS.ui.toast("Saved to your Practice Log."); KOS.show("creatives", { page: "log", id: wid }); }
+            if (!wid) { saving = false; saveBtn.disabled = false; saveBtn.textContent = prevTxt; KOS.ui.toast("Could not save.", true); return; }
+            doc.savedAt = Date.now(); doc.savedWorkId = wid;
+            save(doc, function () {
+              if (doc.lesson && doc.study) KOS.show("creatives", { page: "check", id: wid });
+              else if (proj) { KOS.ui.toast("Milestone saved."); KOS.show("creatives", { page: "project", id: doc.unit }); }
+              else { KOS.ui.toast("Saved to your Practice Log."); KOS.show("creatives", { page: "log", id: wid }); }
+            });
           });
         });
       } });
@@ -289,5 +340,5 @@
     KOS.crDialog({ title: "What the revision changed · " + la + " → " + lb, body: body, wide: true });
   }
 
-  KOS.crWrite = { list: listPage, desk: deskPage, openStudy: openStudy, openMilestone: openMilestone, diff: diff, diffView: diffView, load: load, create: create };
+  KOS.crWrite = { list: listPage, listDocs: list, desk: deskPage, openStudy: openStudy, openMilestone: openMilestone, diff: diff, diffView: diffView, load: load, create: create };
 })();
