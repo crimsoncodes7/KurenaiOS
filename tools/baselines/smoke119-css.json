@@ -2,9 +2,6 @@
   "_about": "smoke119: today's conflicting duplicate component classes in css/views/*.css (class · property · files). The suite fails only on a collision NOT listed here. Shrink this list as W9 renames them; re-record with --write-baseline.",
   "collisions": [
     ".k-bk-remove · inline-size · css/views/collection.css",
-    ".k-cx-capfail · background · css/views/code.css",
-    ".k-cx-mapbar · margin-block-end · css/views/code.css",
-    ".k-cx-strip-h · color · css/views/code.css",
     ".k-ed-step · background · css/views/study.css",
     ".k-ex-disc · display · css/views/exams.css",
     ".k-ex-disc · gap · css/views/exams.css",
