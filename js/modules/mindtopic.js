@@ -277,7 +277,10 @@
         ["files", "Files", true, null]
       ].filter(function (t) { return t[2]; });
     };
-    ctx.firstTab = function () { return "lesson"; };
+    ctx.firstTab = function () {
+      var nav = KOS.currentNav && KOS.currentNav();
+      return nav && nav.arg && nav.arg.tab === "concepts" ? "concepts" : "lesson";
+    };
     ctx.owns = function (tab) { return tab !== "files"; };
     ctx.reference = refMode;
     ctx.render = function (tab, panel, pagerSlot) {
@@ -336,7 +339,7 @@
           KOS.content.typeset(box);
           article.appendChild(box);
         } else article.appendChild(pageBody(l, cur, ref, { onPassed: function () { markRead(cur); } }));
-        if (moved && article.scrollIntoView) article.scrollIntoView({ block: "start", behavior: "smooth" });
+        if (moved && article.scrollIntoView) article.scrollIntoView({ block: "start", behavior: KOS.ui.scrollBehavior() });
         stepPrev.disabled = cur === 0; stepNext.disabled = cur === pages.length - 1;
         foot.innerHTML = "";
         foot.appendChild(cur > 0 ? el("button", { type: "button", class: "k-note-step", "data-ui": "topic.page", onclick: function () { show(cur - 1, true); } }, [
@@ -366,16 +369,26 @@
     function renderConcepts(panel) {
       panel.appendChild(el("div", { class: "k-mind-concepts", "data-ui": "mind.concepts" }, (l.concepts || []).map(function (cid) {
         var c = M().concept(cid), lad = M().ladder(cid);
-        return el("section", { class: "k-card k-mind-concept", "data-ui": "mind.concept", "aria-label": c.name }, [
-          el("div", { class: "k-mind-concept-h" }, [el("b", { text: c.name }), UI().ladder(lad)]),
+        return el("section", { class: "k-card k-mind-concept", "data-ui": "mind.concept", "data-concept": cid, "aria-label": c.name }, [
+          el("div", { class: "k-mind-concept-h" }, [el("b", { text: c.name })]),
           el("p", { class: "k-mind-read", text: c.gist }),
           el("ul", { class: "k-mind-list" }, c.keyPoints.map(function (k) { return el("li", { text: k }); })),
           UI().ladder(lad, { large: true }),
           c.links && c.links.length ? el("p", { class: "k-mind-links" }, [el("span", { class: "k-muted", text: "Neighbours: " })].concat(c.links.map(function (ln) {
-            var to = M().concept(ln.to); return to ? el("span", { class: "k-chip", text: ln.type + " · " + to.name }) : null; }).filter(Boolean))) : null,
+            var to = M().concept(ln.to);
+            return to ? el("button", { type: "button", class: "k-chip k-mind-linkbtn", "data-ui": "mind.concept-neighbour", text: ln.type + " · " + to.name,
+              onclick: function () { KOS.show("ref", { subject: SID, ref: to.lesson, tab: "concepts", concept: to.id }); } }) : null;
+          }).filter(Boolean))) : null,
           el("button", { type: "button", class: "k-btn k-btn--sm", text: "Ask Kurenai about " + c.name.toLowerCase(), onclick: function () { KOS.mindRun.ask({ lesson: ref, concept: cid }); } })
         ].filter(Boolean));
       })));
+      var nav = KOS.currentNav && KOS.currentNav(), targetConcept = nav && nav.arg && nav.arg.concept;
+      if (targetConcept) {
+        setTimeout(function () {
+          var elC = panel.isConnected && panel.querySelector("[data-concept='" + targetConcept + "']");
+          if (elC && elC.scrollIntoView) elC.scrollIntoView({ block: "center", behavior: KOS.ui.scrollBehavior() });
+        }, 40);
+      }
     }
     function renderCards(panel) {
       var ks = cardKeys();
@@ -522,7 +535,7 @@
         el("ol", { class: "k-mind-toc" }, pages.map(function (pg, i) {
           if (pg.kind === "check" || pg.kind === "close") return null;
           return el("li", {}, [el("a", { href: "#mind-pg-" + i, class: "k-link", text: pg.t,
-            onclick: function (e) { e.preventDefault(); var t = document.getElementById("mind-pg-" + i); if (t) t.scrollIntoView({ block: "start" }); } })]);
+            onclick: function (e) { e.preventDefault(); var t = document.getElementById("mind-pg-" + i); if (t) t.scrollIntoView({ block: "start", behavior: KOS.ui.scrollBehavior() }); } })]);
         }).filter(Boolean))
       ]));
     };
