@@ -23,7 +23,16 @@
 
   function page(main, id, arg) {
     var v = C().projectView(id);
-    if (!v) { KOS.show("code", { page: "map" }); return; }
+    if (!v) {
+      if (KOS.ui && KOS.ui.toast) KOS.ui.toast("That Rider project was not found.");
+      Promise.resolve().then(function () {
+        var cur = KOS.currentNav && KOS.currentNav();
+        if (cur && cur.viewId === "code" && cur.arg && cur.arg.page === "project" && (cur.arg.id || null) === (id || null)) {
+          KOS.show("code", { page: "map" }, { _nav: true, _route: true });
+        }
+      });
+      return;
+    }
     var p = v.spec, tab = (arg && arg.tab) || "overview", flash = null;
     var body = el("div", { class: "k-cx-rp", "data-ui": "code.project" });
     main.appendChild(KOS.ui.pageHeader({ kicker: "Code · " + (p.capstone ? capName(p.capstone) : /^U\d+$/.test(p.unit) ? "Unit " + p.unit.slice(1) : /^T\d/.test(p.unit) ? "Track " + p.unit.replace(/[A-Z]$/, "") + " · " + p.unit : "Bridge " + p.unit) + " · Rider project", title: p.title, sub: p.summary,
@@ -68,7 +77,30 @@
         el("button", { type: "button", class: "k-btn", "data-ui": "code.project-capstone", text: "Open " + capRef(p.capstone) + " ›", onclick: function () { KOS.show("code", { page: "capstone", id: p.capstone }); } })]);
       var refs = [];
       p.milestones.forEach(function (m) { (m.lessons || []).forEach(function (r) { if (refs.indexOf(r) < 0) refs.push(r); }); });
-      refs.sort();
+      var order = {};
+      C().lessons().forEach(function (l, idx) { order[l.ref] = idx; });
+      function parseRefParts(ref) {
+        return String(ref).split(".").map(function (seg) {
+          var m = seg.match(/^([A-Za-z]*)(\d+)(.*)$/);
+          return m ? [m[1], parseInt(m[2], 10), m[3]] : [seg, -1, ""];
+        });
+      }
+      refs.sort(function (a, b) {
+        var ia = Object.prototype.hasOwnProperty.call(order, a) ? order[a] : -1;
+        var ib = Object.prototype.hasOwnProperty.call(order, b) ? order[b] : -1;
+        if (ia >= 0 && ib >= 0) return ia - ib;
+        if (ia >= 0) return -1;
+        if (ib >= 0) return 1;
+        var pa = parseRefParts(a), pb = parseRefParts(b);
+        for (var i = 0; i < Math.max(pa.length, pb.length); i++) {
+          if (!pa[i]) return -1;
+          if (!pb[i]) return 1;
+          if (pa[i][0] !== pb[i][0]) return pa[i][0] < pb[i][0] ? -1 : 1;
+          if (pa[i][1] !== pb[i][1]) return pa[i][1] - pb[i][1];
+          if (pa[i][2] !== pb[i][2]) return pa[i][2] < pb[i][2] ? -1 : 1;
+        }
+        return 0;
+      });
       return card("Lessons it proves", null, [el("ul", { class: "k-cx-rp-lessons" }, refs.map(function (r) {
         var l = C().lesson(r);
         return el("li", {}, [el("button", { type: "button", class: "k-link", text: r + " " + (l ? l.title : ""), onclick: function () { KOS.show("ref", { subject: SID, ref: r }); } })]);
