@@ -17,6 +17,8 @@
 /* the season's painting (34k): the lamp and window right, under the hero's own scrim */
 .k-home-hero > .k-art { --art-op: var(--home-art-op); --art-scrim: var(--home-hero-scrim); --art-pos: 78% 62%; }
 .k-home-hero-body { position: relative; z-index: 1; block-size: 100%; min-block-size: var(--home-hero-h); display: flex; align-items: center; gap: var(--sp-24); padding: var(--sp-24) var(--sp-28); }
+/* HR-07: keep the top-right season art chip clear of the Daily goal count and phone date kicker */
+.k-home-hero:has(> .k-art-chip) .k-home-hero-body { padding-block-start: calc(var(--sp-14) + var(--hit) + var(--sp-12)); }
 .k-home-ring { inline-size: var(--home-avatar-ring); block-size: var(--home-avatar-ring); flex: 0 0 auto; display: grid; place-items: center; border-radius: 50%; background: conic-gradient(var(--ring, var(--teal)) 0 var(--hp, 100%), var(--home-ring-track) var(--hp, 100%) 100%); }
 .k-home-ring[data-hp="strained"] { --ring: var(--amber); }
 .k-home-ring[data-hp="critical"] { --ring: var(--alarm); }
@@ -54,6 +56,12 @@
 .k-goal-item[data-state~="done"] .k-goal-text { text-decoration: line-through; text-decoration-color: var(--line); }
 .k-goal-item .k-goal-text { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .k-home-goal > .k-btn { align-self: flex-start; margin-block-start: var(--sp-4); }
+.k-home-goal-extra { display: flex; flex-direction: column; gap: var(--sp-10); }
+.k-home-goal-extra[hidden] { display: none; }
+.k-home-goal-more { align-self: flex-start; font-size: var(--fs-12-5); }
+.k-home-rt-more { margin-block-start: var(--sp-6); font-size: var(--fs-12-5); }
+.k-home-up-foot { display: flex; align-items: center; gap: var(--sp-10); margin-block-start: var(--sp-10); }
+.k-home-up-foot > .k-home-goals-all { margin-inline-start: auto; margin-block-start: 0; }
 /* Critical (7a·crit): the hero's hue swings from blue to crimson, the
    recovery wins are outlined crimson checks; nothing else changes */
 .k-home-hero[data-hp="critical"] { --home-hero-bg: var(--home-crit-bg); --home-hero-scrim: var(--home-crit-scrim); --home-hero-ink: var(--home-crit-ink); --home-goal-ink: var(--alarm); --home-ring-track: var(--home-crit-track); --home-xp-track: var(--home-crit-track); }
@@ -96,7 +104,7 @@ button.k-check-row:hover .k-check-row-text { color: var(--text); text-decoration
    report card had a row of its own with nothing beside it). The pair
    spans the two right columns with the same gap, so its cards line up
    with the report and the plan below. */
-.k-home-mid { display: grid; grid-template-columns: var(--home-next-w) minmax(0, 1fr) minmax(0, 1fr); gap: var(--sp-20); align-items: stretch; }
+.k-home-mid { display: grid; grid-template-columns: var(--home-next-w) minmax(0, 1fr) minmax(0, 1fr); gap: var(--sp-20); align-items: start; }
 .k-home-mid > .k-home-pair { grid-column: span 2; }
 .k-home-mid:has(> .k-rp-home[hidden]) > .k-plan, .k-home-mid > .k-rp-home:last-child { grid-column: span 2; }
 .k-upnext { display: flex; flex-direction: column; padding: var(--sp-22) var(--sp-24); }
@@ -128,11 +136,11 @@ button.k-check-row:hover .k-check-row-text { color: var(--text); text-decoration
 .k-kv-k { inline-size: var(--kv-k-w); flex: 0 0 auto; color: var(--muted); }
 .k-kv-v { flex: 1 1 0; min-inline-size: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .k-kv-bar { inline-size: var(--row-bar-w); flex: 0 0 auto; --bar-h: var(--bar-6); }
-.k-upnext-foot { display: flex; align-items: center; gap: var(--sp-8); margin-block-start: auto; padding-block-start: var(--sp-14); }
+.k-upnext-foot { display: flex; align-items: center; gap: var(--sp-8); margin-block-start: var(--sp-14); padding-block-start: var(--sp-14); }
 .k-upnext-foot > .k-btn--primary { flex: 1 1 0; }
 .k-upnext[data-state~="live"] .k-upnext-head .k-kicker { color: var(--crimson); }
 
-.k-home-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-20); min-inline-size: 0; }
+.k-home-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-20); align-items: start; min-inline-size: 0; }
 .k-home-pair[data-state~="one-up"] { grid-template-columns: minmax(0, 1fr); }
 .k-home-pair > .k-card { padding: var(--sp-20) var(--sp-24); }
 
@@ -142,6 +150,7 @@ button.k-check-row:hover .k-check-row-text { color: var(--text); text-decoration
 .k-hours-big .k-hours-u { color: var(--muted); font-size: var(--fs-12-5); }
 .k-hours-big .k-hours-d { margin-inline-start: auto; font-size: var(--fs-12); color: var(--teal); }
 .k-hours-big .k-hours-d[data-state~="down"] { color: var(--muted); }
+.k-hours-chart[hidden] { display: none; }
 .k-hours-chart { flex: 1 1 0; min-block-size: var(--home-chart-h); display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)) auto; column-gap: var(--sp-12); margin-block-start: var(--sp-14); }
 .k-hours-day { display: flex; flex-direction: column; align-items: stretch; gap: var(--sp-6); min-inline-size: 0; }
 /* the track: the value label's room at the top, then the scale */
@@ -172,34 +181,32 @@ button.k-hours-fact:hover .k-hours-fact-v { color: var(--crimson); }
 
 /* the week's plan (KOS.pacingHomeCard) */
 .k-plan { padding: var(--sp-22) var(--sp-24); }
-.k-plan-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-6) var(--sp-12); margin-block-end: var(--sp-6); }
+.k-plan-head { display: flex; flex-direction: column; gap: var(--sp-6); margin-block-end: var(--sp-6); }
+.k-plan-head-top { display: flex; align-items: center; gap: var(--sp-10); min-inline-size: 0; }
+.k-plan-head-top > .k-link { margin-inline-start: auto; white-space: nowrap; }
+.k-plan-head-sub { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-6) var(--sp-10); min-inline-size: 0; }
 .k-plan-head .k-card-title { white-space: nowrap; }
 .k-plan-status { font-size: var(--fs-12); color: var(--teal); white-space: nowrap; }
 .k-plan-status[data-state~="behind"] { color: var(--amber); }
 .k-plan-count { font-size: var(--fs-12); color: var(--muted); white-space: nowrap; }
-.k-plan-segs { flex: 1 1 0; display: flex; gap: var(--rail-mark); margin-inline: var(--sp-8); min-inline-size: var(--sp-40); }
-/* in Home's narrower third column the week's ticks and "Pacing →" share
-   the line under the heading instead of leaving it half empty */
-.k-home-mid > .k-plan .k-plan-head .k-link { order: 10; }
-.k-home-mid > .k-plan .k-plan-segs { flex: 1 1 var(--sp-64); order: 9; margin-inline: 0; }
+.k-plan-segs { flex: 1 1 var(--sp-48); display: flex; gap: var(--rail-mark); min-inline-size: var(--sp-40); }
 .k-plan-segs > span { flex: 1 1 0; block-size: var(--bar-6); border-radius: var(--rail-mark); background: var(--s2); }
 .k-plan-segs > span[data-state~="done"] { background: var(--teal); }
 .k-plan-list { margin-block-start: var(--sp-8); }
-.k-plan-row { display: flex; align-items: center; gap: var(--sp-14); padding-block: var(--sp-12); border-block-start: var(--hairline) solid var(--line); }
-.k-plan-tick { inline-size: var(--sp-18); block-size: var(--sp-18); flex: 0 0 auto; position: relative; }
+.k-plan-row { display: flex; align-items: center; gap: var(--sp-12); padding-block: var(--sp-10); border-block-start: var(--hairline) solid var(--line); }
+.k-plan-tick { inline-size: var(--sp-18); block-size: var(--sp-18); flex: 0 0 auto; position: relative; display: inline-grid; place-items: center; cursor: pointer; }
 .k-plan-tick input { appearance: none; margin: 0; inline-size: var(--sp-18); block-size: var(--sp-18); border-radius: 50%; box-shadow: inset 0 0 0 var(--ring-1-5) var(--muted); cursor: pointer; }
 .k-plan-tick input:checked { background: var(--teal); box-shadow: none; }
-.k-plan-title { flex: 1 1 0; min-inline-size: 0; padding: 0; background: none; box-shadow: none; font-size: var(--fs-14); text-align: start; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-radius: var(--r-6); display: block; }
+.k-plan-title { flex: 1 1 0; min-inline-size: 0; padding: 0; background: none; box-shadow: none; font-size: var(--fs-14); line-height: var(--lh-snug); text-align: start; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; border-radius: var(--r-6); }
 .k-plan-title:hover { background: none; text-decoration: underline; text-decoration-color: var(--line); }
 .k-plan-row[data-state~="is-done"] .k-plan-title { color: var(--muted); text-decoration: line-through; }
-.k-plan-subj { font-size: var(--fs-11-5); font-weight: var(--weight-semibold); color: var(--row-c, var(--muted)); }
-.k-plan-row .k-chip { --chip-c: var(--text-2); background: var(--s2); }
+.k-plan-subj { flex: 0 0 auto; font-size: var(--fs-11-5); font-weight: var(--weight-semibold); color: var(--row-c, var(--muted)); white-space: nowrap; }
+.k-plan-row .k-chip { flex: 0 0 auto; --chip-c: var(--text-2); background: var(--s2); white-space: nowrap; }
 .k-plan-row[data-state~="is-carried"] .k-chip { --chip-c: var(--amber); background: var(--wash-amber); }
 .k-plan-day { inline-size: var(--tile); text-align: end; font-size: var(--fs-12); color: var(--muted); }
-.k-plan-foot { font-size: var(--fs-12-5); color: var(--muted); padding-block-start: var(--sp-10); border-block-start: var(--hairline) solid var(--line); }
+.k-plan-foot { display: flex; flex-direction: column; align-items: flex-start; gap: var(--sp-6); font-size: var(--fs-12-5); color: var(--muted); padding-block-start: var(--sp-10); border-block-start: var(--hairline) solid var(--line); }
 .k-plan-foot .k-soft { color: var(--text-2); }
-/* a link inside a sentence: on touch the 44px button minimum made it a
-   tall inline box the wrapped line beside it ran into (phone review) */
+.k-plan-class { line-height: var(--lh-snug); }
 .k-plan-more { padding: 0; background: none; box-shadow: none; color: var(--muted); font-size: var(--fs-12-5); min-block-size: 0; line-height: inherit; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: var(--sp-3); }
 .k-plan-more:hover { background: none; color: var(--text); }
 
@@ -269,6 +276,12 @@ button.k-desk-row-v:hover { background: none; color: var(--desk-c); }
 .k-home-ring .k-avatar { inline-size: calc(var(--home-ring-sm) - var(--sp-8)); block-size: calc(var(--home-ring-sm) - var(--sp-8)); }
 .k-home-ring { --frame-out: var(--sp-4); }
 .k-home-greet { font-size: var(--fs-22); }
+/* HR-19: full-width XP bar on its own row under [Level | XP to next] so narrow phones never collide */
+.k-home-level { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--sp-6) var(--sp-10); }
+.k-home-level > b { grid-column: 1; grid-row: 1; }
+.k-home-level > .k-mono { grid-column: 2; grid-row: 1; justify-self: end; white-space: nowrap; }
+.k-home-level > .k-bar { grid-column: 1 / -1; grid-row: 2; inline-size: 100%; }
+.k-home-level > .k-home-hp { grid-column: 1 / -1; grid-row: 3; }
 .k-home-dot { display: none; }
 .k-home-goal { display: flex; grid-column: 1 / -1; inline-size: auto; margin-block-start: var(--sp-6); }
 .k-home-goal > .k-btn { align-self: stretch; justify-content: center; min-block-size: var(--hit-coarse); }
@@ -286,6 +299,11 @@ button.k-desk-row-v:hover { background: none; color: var(--desk-c); }
    documented dense size (invariant 69) instead of stretching. */
 @media (pointer: coarse) {
 .k-desk-go { min-inline-size: var(--hit-coarse); min-block-size: var(--hit-coarse); }
+.k-home-hero > .k-art-chip { min-inline-size: var(--hit-coarse); min-block-size: var(--hit-coarse); }
+.k-home-hero:has(> .k-art-chip) .k-home-hero-body { padding-block-start: calc(var(--sp-14) + var(--hit-coarse) + var(--sp-12)); }
+.k-plan-tick { inline-size: var(--hit-coarse); block-size: var(--hit-coarse); }
+.k-plan-row { gap: var(--sp-8); padding-block: var(--sp-4); }
+.k-plan-more, .k-home-goals-all, .k-home-rt-more, .k-home-goal-more, .k-home-up-more, .k-home-pair-top .k-card-head .k-link, .k-home-mid .k-card-head .k-link, .k-plan-head .k-link, .k-continue-head .k-link { display: inline-flex; align-items: center; justify-content: center; min-inline-size: var(--hit-coarse); min-block-size: var(--hit-coarse); padding-inline: var(--sp-8); }
 }
 
 /* ---------- 27m: the Upcoming card's Goals view ---------- */
