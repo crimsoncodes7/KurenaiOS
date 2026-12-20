@@ -830,16 +830,9 @@
           var eHolder = el("div", { class: "k-topic-engine" });
           panel.appendChild(eHolder);
           KOS.quiz.mountExam(eHolder, sid, ref, content.exam, { runKey: "exam:" + sid + ":" + ref, onLog: function () {
-            /* CARBON-4-1: the inspector's two counts move in place; a whole
+            /* CARBON-4-1: the inspector's counts move in place; a whole
                redraw would close the mark scheme under the reader */
-            var t = topicStats(sid, ref);
-            [["topic.insp-exam", t.examLogged, String(t.examLogged)],
-             ["topic.insp-sessions", t.sessions, t.sessions + (t.minutes ? " · " + t.minutes + " min" : "")]].forEach(function (r) {
-              var row = main.querySelector("[data-ui~='" + r[0] + "']"), v = row && row.querySelector("strong");
-              if (!v) return;
-              v.textContent = r[1] ? r[2] : "—";
-              if (r[1]) row.removeAttribute("data-state"); else row.setAttribute("data-state", "na");
-            });
+            if (inspector && inspector.refreshRecall) inspector.refreshRecall();
           } });
         } else {
           panel.appendChild(KOS.ui.emptyState({
@@ -953,6 +946,21 @@
     var d = new Date(ts), hm = String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
     return d.toDateString() === new Date().toDateString() ? "today " + hm : d.toLocaleDateString("en-GB", { day: "numeric", month: "short" });
   }
+  function formatNextDate(iso) {
+    if (!iso) return "";
+    var p = String(iso).split("-");
+    if (p.length !== 3) return iso;
+    var d = new Date(+p[0], +p[1] - 1, +p[2]);
+    if (isNaN(d.getTime())) return iso;
+    var DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+    var MONS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    var label = DAYS[d.getDay()] + " " + d.getDate() + " " + MONS[d.getMonth()];
+    var diff = KOS.srs && KOS.srs.daysBetween ? KOS.srs.daysBetween(KOS.srs.todayISO(), iso) : null;
+    if (diff === 0) return label + " · today";
+    if (diff === 1) return label + " · tomorrow";
+    if (diff != null && diff > 1) return label + " · in " + diff + " days";
+    return label;
+  }
   function buildInspector(grid, sid, ref, statusComponent, asstStrip, cx) {
     var body = el("div", { class: "k-insp-body", "data-ui": "topic.inspector-body" });
     if (statusComponent) body.appendChild(statusComponent);
@@ -970,34 +978,59 @@
       ]);
     }
 
-    var t = topicStats(sid, ref);
-    var qz = t.quiz;
-    var qzBest = qz ? (KOS.quiz && KOS.quiz.bestPct ? KOS.quiz.bestPct(sid, ref, qz) : qz.best) : null;
+    function renderRecallSections(holder, s, r) {
+      holder.innerHTML = "";
+      var t = topicStats(s, r);
+      var qz = t.quiz;
+      var qzBest = qz ? (KOS.quiz && KOS.quiz.bestPct ? KOS.quiz.bestPct(s, r, qz) : qz.best) : null;
+      var hasInk = !!(KOS.ink && KOS.ink.written(KOS.ink.topicDoc(s, r)));
+      var hasActivity = !!(t.seen || t.accuracy != null || t.lapses || t.memory.recall != null ||
+        t.memory.leeches || qzBest != null || (qz && qz.attempts) || t.examLogged ||
+        t.due || t.next || t.reviewed || t.memory.held || t.sessions || hasInk);
+      if (!hasActivity) {
+        holder.appendChild(el("section", { class: "k-insp-sec", "aria-label": "Recall record" }, [
+          el("h2", { class: "k-kicker", text: "Recall record" }),
+          el("p", { class: "k-insp-empty", "data-ui": "topic.inspector-empty",
+            text: "Nothing rated here yet" + (t.cards ? " · " + t.cards + " card" + (t.cards === 1 ? "" : "s") + " ready" : "") + "." })
+        ]));
+        return;
+      }
+      var recallItems = [
+        t.seen ? count("Card views", t.seen) : null,
+        t.accuracy != null ? li("Recall accuracy", pctText(t.accuracy)) : null,
+        t.lapses ? count("Lapses", t.lapses) : null,
+        t.memory.recall != null ? li("Recall today", "≈ " + pctText(Math.round(100 * t.memory.recall))) : null,
+        t.memory.leeches ? count("In Rework", t.memory.leeches) : null,
+        /* Quiz best opens the quiz's history, weakest first (5.19 item 4, 44c) */
+        qzBest != null && KOS.questions ? el("li", {}, [el("span", { text: "Quiz best" }),
+          el("button", { type: "button", class: "k-link k-insp-link", "data-ui": "topic.quiz-history", "aria-label": "Quiz best " + pctText(qzBest) + " — open the quiz's history",
+            onclick: function () { tabAsk = { key: s + ":" + r, tab: "quiz", view: "history" }; KOS.show("ref", { subject: s, ref: r }); } }, [el("strong", { text: pctText(qzBest) }), " →"])])
+          : (qzBest != null ? li("Quiz best", pctText(qzBest)) : null),
+        qz && qz.attempts ? count("Quiz attempts", qz.attempts) : null,
+        t.examLogged ? hook(count("Exam questions logged", t.examLogged), "topic.insp-exam") : null,
+        inkRow(s, r)
+      ].filter(Boolean);
+      if (recallItems.length) holder.appendChild(sec("Recall record", recallItems));
+
+      var nextTxt = t.due ? t.due + " due now" : t.next ? formatNextDate(t.next) : t.reviewed ? "all scheduled" : "";
+      var nextItems = [
+        nextTxt ? li("Review queue", nextTxt) : null,
+        t.reviewed && t.cards ? li("Cards scheduled", ratioText(t.reviewed, t.cards)) : null,
+        t.memory.held ? count("Held for an exam", t.memory.held) : null,
+        t.sessions ? hook(li("Sessions here", t.sessions + (t.minutes ? " · " + t.minutes + " min" : "")), "topic.insp-sessions") : null
+      ].filter(Boolean);
+      if (nextItems.length) holder.appendChild(sec("Next review", nextItems));
+    }
+
+    var recallHolder = null;
     /* a Code lesson's inspector reads evidence: concepts, proof in code and
        the next practice (frame 26c) — not the recall record */
-    if (cx) cx.inspectorBody(body, t);
-    else body.appendChild(sec("Recall record", [
-      count("Card views", t.seen),
-      li("Recall accuracy", t.accuracy == null ? "" : pctText(t.accuracy), t.accuracy == null),
-      count("Lapses", t.lapses),
-      li("Recall today", t.memory.recall == null ? "" : "≈ " + pctText(Math.round(100 * t.memory.recall)), t.memory.recall == null),
-      t.memory.leeches ? count("In Rework", t.memory.leeches) : null,
-      /* Quiz best opens the quiz's history, weakest first (5.19 item 4, 44c) */
-      qzBest != null && KOS.questions ? el("li", {}, [el("span", { text: "Quiz best" }),
-        el("button", { type: "button", class: "k-link k-insp-link", "data-ui": "topic.quiz-history", "aria-label": "Quiz best " + pctText(qzBest) + " — open the quiz's history",
-          onclick: function () { tabAsk = { key: sid + ":" + ref, tab: "quiz", view: "history" }; KOS.show("ref", { subject: sid, ref: ref }); } }, [el("strong", { text: pctText(qzBest) }), " →"])])
-        : li("Quiz best", qzBest != null ? pctText(qzBest) : "", qzBest == null),
-      count("Quiz attempts", qz ? qz.attempts || 0 : 0),
-      hook(count("Exam questions logged", t.examLogged), "topic.insp-exam"),
-      inkRow(sid, ref)
-    ].filter(Boolean)));
-    var nextTxt = t.due ? t.due + " due now" : t.next ? t.next : t.reviewed ? "all scheduled" : "";
-    if (!cx) body.appendChild(sec("Next review", [
-      li("Review queue", nextTxt, !nextTxt),
-      li("Cards scheduled", ratioText(t.reviewed, t.cards), !t.cards),
-      t.memory.held ? count("Held for an exam", t.memory.held) : null,
-      hook(li("Sessions here", t.sessions + (t.minutes ? " · " + t.minutes + " min" : ""), !t.sessions), "topic.insp-sessions")
-    ].filter(Boolean)));
+    if (cx) cx.inspectorBody(body, topicStats(sid, ref));
+    else {
+      recallHolder = el("div", { class: "k-insp-recall" });
+      renderRecallSections(recallHolder, sid, ref);
+      body.appendChild(recallHolder);
+    }
     /* frame 23a: the quick note — always open, no Save. What is typed is
        a draft for this device (KOS.edits.setDraft); leaving the topic files
        it as one dated block at the end of the Spec tab (invariant 89) */
@@ -1052,6 +1085,7 @@
       body
     ]);
     aside.paintToggle = paintToggle;
+    aside.refreshRecall = function () { if (!cx && recallHolder) renderRecallSections(recallHolder, sid, ref); };
     return aside;
   }
 })();

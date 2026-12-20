@@ -12,6 +12,7 @@
 
 /* ================= the subject desk (frame 8a) ================= */
 .k-subj-row { display: grid; grid-template-columns: minmax(0, 1fr) var(--subj-side-w); gap: var(--sp-20); }
+.k-subj-row:has(> .k-sa) { align-items: start; }
 .k-subj-row--even { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); }
 
 .k-subj-hero {
@@ -78,10 +79,11 @@ button.k-subj-next:hover { background: var(--s2); }
 .k-sa-help > summary::-webkit-details-marker { display: none; }
 .k-sa-help-body { position: absolute; inset-inline: var(--sp-20); inset-block-start: calc(var(--sp-16) + var(--sp-28)); z-index: var(--z-menu); display: flex; flex-direction: column; gap: var(--sp-8); padding: var(--sp-14) var(--sp-16); border-radius: var(--r-16); background: var(--s3); box-shadow: var(--elev-2); font-size: var(--fs-13); color: var(--text-2); }
 .k-sa-help-fact { color: var(--text); font-weight: var(--weight-medium); }
-.k-sa-grid { flex: 1 1 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: var(--sp-20) var(--sp-22); }
-.k-sa-tile { display: flex; flex-direction: column; justify-content: center; padding-block: var(--sp-4); min-inline-size: 0; }
+.k-sa-grid { flex: 0 0 auto; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: auto; gap: var(--sp-16) var(--sp-20); }
+.k-sa-tile { display: flex; flex-direction: column; justify-content: flex-start; padding-block: var(--sp-4); min-inline-size: 0; }
 .k-sa-k { font-size: var(--fs-12-5); color: var(--muted); }
 .k-sa-v { font-size: var(--fs-27); font-weight: var(--weight-semibold); letter-spacing: var(--track-figure); margin-block-start: var(--sp-4); white-space: nowrap; }
+.k-sa-sub { font-size: var(--fs-12); line-height: var(--lh-snug); color: var(--muted); margin-block-start: var(--sp-4); }
 .k-sa-tile .k-bar { --bar-h: var(--bar-3); margin-block-start: var(--sp-6); }
 .k-sa-tile .k-bar[data-state~="na"] { background: none; }
 .k-sa-tile[data-state~="empty"] .k-sa-v { color: var(--muted); }
@@ -123,12 +125,14 @@ button.k-subj-next:hover { background: var(--s2); }
 .k-res-host { font: var(--fs-11) var(--font-mono); color: var(--muted); white-space: nowrap; }
 .k-res-del { color: var(--muted); font-size: var(--fs-11); opacity: 0; }
 .k-res-row:hover .k-res-del, .k-res-del:focus-visible { opacity: 1; }
+.k-res-hint { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-8); font-size: var(--fs-12); }
 
 
 /* ================= the spec spine (frame 8b) ================= */
 .k-spine-top { display: flex; align-items: center; gap: var(--sp-6); margin-block-end: var(--sp-10); }
-.k-spine-subjects { flex: 1 1 0; padding: var(--sp-2); font-size: var(--fs-12-5); }
-.k-spine-subjects .k-seg-item { padding: var(--sp-4); }
+.k-spine-top > .k-scroller { flex: 1 1 0; min-inline-size: 0; }
+.k-spine-subjects { flex: 1 1 0; gap: var(--sp-2); padding: var(--sp-2); font-size: var(--fs-12); min-inline-size: 0; }
+.k-spine-subjects .k-seg-item { padding: var(--sp-4) var(--sp-4); min-inline-size: 0; }
 .k-spine-filter-wrap { display: flex; align-items: center; gap: var(--sp-8); padding: var(--sp-8) var(--sp-12); margin-block-end: var(--sp-14); border-radius: var(--r-pill); background: var(--s1); color: var(--muted); font-size: var(--fs-13); }
 .k-spine-filter { flex: 1 1 0; min-inline-size: 0; min-block-size: 0; padding: 0; border: 0; background: none; color: var(--text); font-size: var(--fs-13); outline: none; }
 .k-spine-filter-wrap > .k-icon { flex: 0 0 auto; inline-size: var(--icon-glyph-sm); block-size: var(--icon-glyph-sm); color: var(--muted); }
@@ -423,6 +427,8 @@ button.k-subj-next:hover { background: var(--s2); }
 .k-insp-list span { color: var(--muted); }
 .k-insp-list strong { margin-inline-start: auto; font-weight: var(--weight-regular); }
 .k-insp-list li[data-state~="na"] strong { color: var(--muted); }
+.k-insp-recall { display: flex; flex-direction: column; gap: var(--sp-18); }
+.k-insp-empty { margin: 0; font-size: var(--fs-13); color: var(--muted); line-height: var(--lh-snug); }
 /* the four asks as a 2 × 2 grid, so they line up (review B) */
 .k-insp-qn { min-block-size: var(--insp-qn-h); resize: vertical; font-size: var(--fs-13-5); background: var(--s1); }
 .k-insp-qn-hint { margin: 0; font-size: var(--fs-12); color: var(--muted); }

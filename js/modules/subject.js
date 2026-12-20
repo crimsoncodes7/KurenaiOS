@@ -374,7 +374,7 @@
         el("span", { class: "k-unit-ref", text: sec.ref }),
         el("span", { class: "k-unit-title", text: unitTitle(sec.title) }),
         el("span", { class: "k-unit-segs", "aria-hidden": "true" }, segs),
-        el("span", { class: "k-unit-foot", "data-ui": "study.unit-foot" }, [el("b", { text: ratioText(done, ls.length) }), " completed · " + started + " started"])
+        el("span", { class: "k-unit-foot", "data-ui": "study.unit-foot" }, [el("b", { text: ratioText(done, ls.length) }), " completed" + (started ? " · " + started + " started" : "")])
       ]);
       if (lastSec === sec) KOS.ui.state(card, "current", true);
       units.appendChild(card);
@@ -442,7 +442,7 @@
     return el("div", { class: "k-sa-tile", "data-ui": "study.analytics-tile", "data-state": empty ? "empty" : null, title: o.sub }, [
       el("span", { class: "k-sa-k", "data-ui": "part.label", text: o.k }),
       el("strong", { class: "k-sa-v", "data-ui": "part.value", text: empty ? "—" : o.v }),
-      el("span", { class: "sr-only", "data-ui": "part.caption", text: o.sub }),
+      el("span", { class: "k-sa-sub", "data-ui": "part.caption", text: o.sub }),
       el("span", { class: "k-bar", "data-ui": "study.analytics-track", "aria-hidden": "true",
         "data-state": bar ? null : "na", style: bar ? "--p: " + Math.max(0, Math.min(100, o.pct)) + "%" + (o.c ? "; --bar-c: " + o.c : "") : null }, [el("i")])
     ]);
@@ -677,13 +677,19 @@
       return;
     }
     items.forEach(function (r) {
-      var host = "";
-      try { host = new URL(r.url).hostname.replace(/^www\./, ""); } catch (e) { host = r.url; }
+      var validHttp = false, host = "";
+      try {
+        var parsed = new URL(r.url);
+        validHttp = parsed.protocol === "http:" || parsed.protocol === "https:";
+        host = validHttp ? parsed.hostname.replace(/^www\./, "") : "invalid link";
+      } catch (e) { host = "invalid link"; }
       holder.appendChild(el("div", { class: "k-res-row", "data-ui": "study.resource-row" }, [
-        el("a", { class: "k-res-name", href: r.url, target: "_blank", rel: "noopener", text: r.name, title: r.url }),
+        validHttp
+          ? el("a", { class: "k-res-name", href: r.url, target: "_blank", rel: "noopener", text: r.name, title: r.url })
+          : el("span", { class: "k-res-name", text: r.name, title: r.url }),
         r.ref ? el("button", { type: "button", class: "k-chip", title: "Open the topic", text: r.ref,
           onclick: function () { KOS.show("ref", { subject: sid, ref: r.ref }); } }) : null,
-        el("span", { class: "k-res-host", text: host + " ↗" }),
+        el("span", { class: "k-res-host", text: validHttp ? host + " ↗" : host }),
         el("button", { type: "button", class: "k-res-del", "data-intent": "danger", "aria-label": "Delete resource " + r.name, text: "✕", onclick: function () {
           KOS.ui.confirm({ title: "Remove resource?", body: "“" + r.name + "” will be removed from Resources.", danger: true, confirm: "Remove" }, function () {
             R.items.splice(R.items.indexOf(r), 1);
@@ -694,23 +700,44 @@
       ].filter(Boolean)));
     });
   }
+  function normaliseResourceUrl(raw) {
+    var s = String(raw || "").trim();
+    if (!s) return { error: "A name and a link are both needed." };
+    if (/^(\/|~\/|[a-zA-Z]:[\\/]|file:)/i.test(s)) return { error: "Local file paths cannot open from a web page — use Files instead." };
+    var m = s.match(/^([a-zA-Z][a-zA-Z0-9+.-]*):/);
+    if (m && !/^https?$/i.test(m[1])) return { error: "Enter a valid http(s) link." };
+    var candidate = m ? s : (/\./.test(s) ? "https://" + s : s);
+    try {
+      var u = new URL(candidate);
+      if (u.protocol !== "http:" && u.protocol !== "https:") return { error: "Enter a valid http(s) link." };
+      return { url: u.href };
+    } catch (e) {
+      return { error: "Enter a valid http(s) link." };
+    }
+  }
   function addResource(sid, done) {
     var R = store.state.resources;
     var name = el("input", { type: "text", class: "k-input", "aria-label": "Resource name", placeholder: "Resource name" });
-    var url = el("input", { type: "text", class: "k-input", "aria-label": "Resource link or file path", placeholder: "https://… or file path" });
+    var url = el("input", { type: "text", class: "k-input", "aria-label": "Resource link", placeholder: "https://…" });
     var refIn = el("input", { type: "text", class: "k-input", "aria-label": "Topic reference (optional)", placeholder: "Topic ref (optional)" });
     var overlay = el("div", { class: "k-dialog-overlay" });
     function close() { overlay.remove(); }
+    var fileHint = KOS.attach && KOS.attach.available() ? el("div", { class: "k-res-hint" }, [
+      el("span", { class: "k-muted", text: "For a PDF or local file, upload it in Files" }),
+      el("button", { type: "button", class: "k-link", text: "Open Files →", onclick: function () { close(); KOS.show("files"); } })
+    ]) : null;
     overlay.appendChild(el("div", { class: "k-dialog", "data-ui": "ui.dialog" }, [
       el("div", { class: "k-dialog-head", "data-ui": "ui.dialog-head" }, [el("h2", { class: "k-dialog-title", "data-ui": "ui.dialog-title", text: "Add a resource" })]),
-      el("div", { class: "k-dialog-body k-stack" }, [name, url, refIn]),
+      el("div", { class: "k-dialog-body k-stack" }, [name, url, refIn, fileHint].filter(Boolean)),
       el("div", { class: "k-dialog-foot" }, [
         el("button", { type: "button", class: "k-btn", text: "Cancel", onclick: close }),
         el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", text: "Add", onclick: function () {
           if (!name.value.trim() || !url.value.trim()) { KOS.ui.toast("A name and a link are both needed.", true); return; }
+          var norm = normaliseResourceUrl(url.value);
+          if (norm.error) { KOS.ui.toast(norm.error, true); return; }
           var ref = refIn.value.trim();
           if (ref && !BYREF[sid][ref]) { KOS.ui.toast("“" + ref + "” isn't a spec point in this subject — leave it blank for subject-wide.", true); return; }
-          R.items.push({ id: R.nextId++, subject: sid, ref: ref || null, name: name.value.trim(), url: url.value.trim() });
+          R.items.push({ id: R.nextId++, subject: sid, ref: ref || null, name: name.value.trim(), url: norm.url });
           store.save();
           close();
           done();

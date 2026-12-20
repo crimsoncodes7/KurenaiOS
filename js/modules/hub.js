@@ -1,8 +1,4 @@
-/* Kurenai OS — modules/hub.js
-   The Revision Hub's shared core: the curriculum flattened into leaves, every
-   study derivation (invariant 26d), IT grades, the rail counters, the spec spine,
-   and the spec renderers. Its pages are their own files (W8, AP-09): home.js,
-   subject.js, topic.js, dataview.js and searchui.js, each loaded right after it. */
+/* Kurenai OS — modules/hub.js */
 (function () {
   "use strict";
   var el = KOS.ui.el, store = KOS.store;
@@ -24,9 +20,7 @@
   var LEAVES = {};       // subjectId -> [{ref,title,content,info,path:[..titles],section}]
   var BYREF = {};        // subjectId -> ref -> leaf
   var SEARCH_INDEX = []; // {subject, ref, title, text}
-  /* a topic's flashcard words, for search. A subject whose content has not
-     loaded yet (js/core/lazy.js) has none until it does: the first search
-     asks for every subject's content and the index fills in as it lands. */
+  /* flashcard words for search */
   function cardText(sid, ref) {
     var deep = window.KOS_CONTENT[sid + ":" + ref];
     if (!deep || (KOS.lazy && KOS.lazy.isStub(deep)) || !deep.flashcards) return "";
@@ -99,17 +93,7 @@
     return s;
   }
 
-  /* ---------- one derivation per statistic ----------
-     The subject analytics grid, the Topic Status component, the study tab
-     counts and the study inspector all read the functions below. Two
-     surfaces that claim to show the same number cannot drift, because the
-     number is only computed in one place.
-
-     Formatting is standardised here too, and nowhere else: a percentage is
-     always a whole number followed by "%", a part-of-whole is always
-     "A / B", a bar always carries the SAME quantity as the value printed
-     beside it, and a metric with nothing behind it yet renders an em dash
-     plus one sentence saying why. */
+  /* ---------- one derivation per statistic ---------- */
   function pctOf(a, b) { return b ? Math.round(100 * a / b) : 0; }
   function pctText(n) { return Math.round(n) + "%"; }
   function ratioText(a, b) { return a + " / " + b; }
@@ -283,10 +267,7 @@
       provisional: itProvisional(q.boundaries)
     };
   }
-  /* "marks needed for <target>": the least UMS still to earn across the
-     remaining units, spread evenly, and what that is in raw marks on each
-     paper. `secured` when the banked total already reaches it; not
-     `achievable` when even full marks would fall short. */
+  /* marks needed for target */
   function itNeeded(target, qualId, preview) {
     var agg = itAggregate(qualId, preview);
     if (!agg) return null;
@@ -358,26 +339,20 @@
   }
   KOS.refreshRailCounters = refreshRailCounters;
 
-  /* ---------- tree ----------
-     Category 7 Phase C: the spine is now the ONLY section list in Study.
-     The subject desk used to render an identical accordion of the same 14
-     sections about 400px to its right (audit SUBJ-1); that ledger is gone,
-     so everything it was doing — the completion bar per section, the
-     per-group tally, and drilling into a subsection — has to happen here. */
-
-  /* The tier at which the tree stops being a column and becomes an overlay
-     is 860, not 700: `#tree` goes `position: fixed` at ≤860. Defaulting it
-     open there meant that at 700–860 the spine simply covered the page it
-     navigates, with no scrim and nothing to dismiss it. */
+  /* ---------- tree ---------- */
   var TREE_OVERLAY_Q = "(max-width: 860px)";
   function treeIsOverlay() {
     return typeof window.matchMedia === "function" && window.matchMedia(TREE_OVERLAY_Q).matches;
   }
-  /* The drawer (≤860: an iPad in portrait, a phone) is opened for one visit
-     and never saved: the remembered choice belongs to the column, so turning
-     an iPad from landscape to portrait never lays the drawer over the page.
-     Navigating or crossing the tier closes it. */
-  var drawerOpen = false;
+  /* overlay drawer (<=860): one-visit state */
+  var drawerOpen = false, drawerOpener = null;
+  function clearDrawerAttrs() {
+    var t = document.getElementById("tree");
+    if (!t) return;
+    t.removeAttribute("role");
+    t.removeAttribute("aria-modal");
+    t.removeAttribute("aria-label");
+  }
   function applyTreeCollapsed() {
     var closed = treeIsOverlay() ? !drawerOpen : store.state.ui.treeClosed === true;
     /* a view with no spine only remembers the preference; it never shows one */
@@ -385,52 +360,83 @@
     KOS.shell.tree(closed ? "closed" : "open");
   }
   function setTreeClosed(closed) {
-    if (treeIsOverlay()) drawerOpen = !closed;
-    else {
-      store.state.ui.treeClosed = !!closed;
-      store.save();
+    if (treeIsOverlay()) {
+      var wasOpen = drawerOpen;
+      drawerOpen = !closed;
+      var tree = document.getElementById("tree");
+      if (!closed) {
+        var ae = document.activeElement;
+        drawerOpener = (ae && ae !== document.body && ae.isConnected) ? ae : document.querySelector("[data-ui~='study.spine-open']");
+        if (tree) {
+          tree.setAttribute("role", "dialog");
+          tree.setAttribute("aria-modal", "true");
+          tree.setAttribute("aria-label", "Specification spine");
+        }
+        applyTreeCollapsed();
+        var later = window.requestAnimationFrame || function (fn) { return setTimeout(fn, 0); };
+        later(function () {
+          if (!tree || !drawerOpen) return;
+          var target = tree.querySelector("[data-ui~='study.spine-leaf'][aria-current='page']");
+          if (target && target.scrollIntoView) {
+            target.scrollIntoView({ block: "center", behavior: KOS.ui.scrollBehavior ? KOS.ui.scrollBehavior() : "auto" });
+          }
+          if (!target) target = tree.querySelector("[data-ui~='study.spine-filter']");
+          if (target && target.focus) target.focus();
+        });
+        return;
+      }
+      clearDrawerAttrs();
+      applyTreeCollapsed();
+      if (wasOpen) {
+        var ret = (drawerOpener && drawerOpener.isConnected) ? drawerOpener : document.querySelector("[data-ui~='study.spine-open']");
+        drawerOpener = null;
+        if (ret && ret.focus) ret.focus();
+      }
+      return;
     }
+    store.state.ui.treeClosed = !!closed;
+    store.save();
     applyTreeCollapsed();
   }
-  window.addEventListener("hashchange", function () { drawerOpen = false; });
+  window.addEventListener("hashchange", function () { drawerOpen = false; drawerOpener = null; clearDrawerAttrs(); });
   if (typeof window.matchMedia === "function") {
     var treeMQ = window.matchMedia(TREE_OVERLAY_Q);
-    var onTier = function () { drawerOpen = false; applyTreeCollapsed(); };
+    var onTier = function () { drawerOpen = false; drawerOpener = null; clearDrawerAttrs(); applyTreeCollapsed(); };
     if (treeMQ.addEventListener) treeMQ.addEventListener("change", onTier);
     else if (treeMQ.addListener) treeMQ.addListener(onTier);
   }
   KOS.setTreeClosed = setTreeClosed;
 
-  /* An open overlay drawer is dismissible: the scrim behind it and Escape
-     both close it. On a real column (>860) neither fires — the scrim is
-     not in the layout and the key is left alone. */
+  /* overlay drawer: Escape, Tab trap and scrim */
   document.addEventListener("keydown", function (e) {
-    if (e.key !== "Escape" || !treeIsOverlay()) return;
-    /* only an open spine can be closed: "none" and "closed" are left alone */
-    if (KOS.shell.tree() !== "open") return;
-    /* a modal is its own Escape owner — never steal the key from one */
+    if (!treeIsOverlay() || KOS.shell.tree() !== "open") return;
     if (document.querySelector("[data-ui~='ui.dialog-overlay']")) return;
-    setTreeClosed(true);
+    if (e.key === "Escape") { setTreeClosed(true); return; }
+    if (e.key === "Tab" && drawerOpen) {
+      var tree = document.getElementById("tree");
+      if (!tree) return;
+      var f = [].filter.call(tree.querySelectorAll("a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex='-1'])"), function (n) {
+        return !n.hidden && !n.closest("[hidden]") && !n.closest(".k-spine-strip") && getComputedStyle(n).display !== "none";
+      });
+      if (!f.length) { e.preventDefault(); return; }
+      var first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && (document.activeElement === first || !tree.contains(document.activeElement))) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && (document.activeElement === last || !tree.contains(document.activeElement))) { e.preventDefault(); first.focus(); }
+    }
   });
   (function () {
     var scrim = document.getElementById("tree-scrim");
     if (scrim) scrim.addEventListener("click", function () { setTreeClosed(true); });
   })();
 
-  /* The opener for a closed spine. It sits in the topic header, so nothing
-     floats over the page (audit SUBJ-4); the layer shows it only while the
-     spine is closed or an overlay drawer. */
+  /* opener for a closed spine */
   function treeOpenButton() {
     return el("button", { type: "button", class: "k-iconbtn k-spine-open", "data-ui": "study.spine-open",
       "aria-label": "Show the spec spine", title: "Show the spec spine",
       onclick: function () { setTreeClosed(false); } }, [el("span", { "aria-hidden": "true", text: "☰" })]);
   }
 
-  /* ---------- the spec spine (Graphite frame 8b) ----------
-     A subject switch, a filter, the board line with the subject's completion,
-     then the sections: a section row is a disclosure (never a destination),
-     a group row one level down, and the sub-topics are the entries — each
-     with its mastery as a vertical bar and its RAG band as a dot. */
+  /* ---------- the spec spine ---------- */
   var spineQuery = "";
   function renderTree(sid, activeRef) {
     var tree = document.getElementById("tree");
@@ -459,24 +465,34 @@
         onclick: function () { setTreeClosed(false); } }),
       el("span", { class: "k-spine-strip-l", "aria-hidden": "true", text: data.name })
     ]));
+    var subjSwitch = el("div", { class: "k-seg k-seg--fill k-spine-subjects", "data-ui": "study.spine-subjects", role: "group", "aria-label": "Subject" }, KOS.subjects.group(sid).map(function (s) {
+      return el("button", { type: "button", class: "k-seg-item", "data-ui": "study.spine-subject-pick",
+        "aria-pressed": String(s === sid), "aria-label": KOS_DATA[s].name, text: SUBJ_SHORT[s],
+        onclick: function () {
+          var last = store.state.ui.lastRef[s];
+          if (activeRef && last && BYREF[s][last]) KOS.show("ref", { subject: s, ref: last });
+          else if (activeRef && LEAVES[s][0]) KOS.show("ref", { subject: s, ref: LEAVES[s][0].ref });
+          else KOS.show("subject", s);
+        } });
+    }));
+    var subjWrap = KOS.ui.scroller(subjSwitch, { keepRole: true, className: "k-scroller--track", prevLabel: "Earlier subjects", nextLabel: "Later subjects" });
     tree.appendChild(el("div", { class: "k-spine-top" }, [
-      el("div", { class: "k-seg k-seg--fill k-spine-subjects", "data-ui": "study.spine-subjects", role: "group", "aria-label": "Subject" }, KOS.subjects.group(sid).map(function (s) {
-        return el("button", { type: "button", class: "k-seg-item", "data-ui": "study.spine-subject-pick",
-          "aria-pressed": String(s === sid), "aria-label": KOS_DATA[s].name, text: SUBJ_SHORT[s],
-          /* on a topic page the switch keeps you studying (review B): it
-             opens the last topic of that subject; the subject page is the
-             board's own link below */
-          onclick: function () {
-            var last = store.state.ui.lastRef[s];
-            if (activeRef && last && BYREF[s][last]) KOS.show("ref", { subject: s, ref: last });
-            else if (activeRef && LEAVES[s][0]) KOS.show("ref", { subject: s, ref: LEAVES[s][0].ref });
-            else KOS.show("subject", s);
-          } });
-      })),
+      subjWrap,
       el("button", { type: "button", class: "k-iconbtn k-spine-collapse", "data-ui": "study.spine-collapse",
         "aria-label": "Collapse the spec spine", title: "Collapse the spec spine", text: "‹",
         onclick: function () { setTreeClosed(true); } })
     ]));
+    var revealSubj = window.requestAnimationFrame || function (fn) { return setTimeout(fn, 0); };
+    revealSubj(function () {
+      KOS.ui.revealSelected(subjSwitch);
+      var on = subjSwitch.querySelector("[aria-pressed='true']");
+      if (on && subjSwitch.scrollWidth > subjSwitch.clientWidth) {
+        var lr = subjSwitch.getBoundingClientRect(), r = on.getBoundingClientRect();
+        if (r.right > lr.right) subjSwitch.scrollLeft += r.right - lr.right + 8;
+        else if (r.left < lr.left) subjSwitch.scrollLeft -= lr.left - r.left + 8;
+      }
+      if (subjWrap.sync) subjWrap.sync();
+    });
     var filter = el("input", { type: "search", class: "k-spine-filter", "data-ui": "study.spine-filter",
       placeholder: "Filter " + st.total + (LESSONISH[sid] ? " lessons" : " topics"), "aria-label": LESSONISH[sid] ? "Filter lessons" : "Filter topics" });
     filter.value = spineQuery;
@@ -677,11 +693,7 @@
     return html;
   }
 
-  /* ---- specification cleanup ----
-     The generated spec data is clean for CS/Maths but PDF-parsing left the IT
-     unit littered with stray checkbox glyphs (□, lone "o"), empty lines, bled
-     "… To" / "Does" fragments and a single run-on `info` string. These display
-     helpers tidy it at render time — generated data is never hand-edited. */
+  /* ---- specification cleanup ---- */
   function cleanGlyphs(raw) {
     return String(raw)
       .replace(/□/g, " ")
@@ -733,9 +745,7 @@
     return seg.replace(/\s+(The|When|Know|Understand|How|Use|Be|Students|Why|Link)\b/g, "@@SP@@$1")
       .split("@@SP@@").map(function (p) { return p.trim(); }).filter(Boolean);
   }
-  /* frame 23a: the newest quick note on a topic gets a faint amber mark the
-     first time it is shown this session, when it is from today or
-     yesterday. A read-only memory — rendering writes nothing. */
+  /* frame 23a: fresh quick note */
   var freshSeen = {}, freshNow = null;
   function markFreshNote(host, sid, ref) {
     var topic = sid + ":" + ref;
@@ -756,11 +766,8 @@
     var node = [].filter.call(host.querySelectorAll("[data-bid]"), function (n) { return n.getAttribute("data-bid") === String(last.id); })[0];
     if (node) KOS.ui.state(node, "fresh", true);
   }
-  /* subjects whose generated spec text is hand-typeset with $…$ maths:
-     clean lines, never the garbled-IT run-on fallback */
   var TYPESET_SPEC = { maths: true };
-  /* a search snippet is plain text: the typeset spec's LaTeX read aloud
-     as near as text can (a/b, x^2, no $ or commands) */
+  /* plain-text search snippet */
   function plainSpec(s) {
     return String(s || "")
       .replace(/\\d?frac\{([^{}]*)\}\{([^{}]*)\}/g, "($1)/($2)")

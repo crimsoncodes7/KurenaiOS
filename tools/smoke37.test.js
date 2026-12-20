@@ -167,7 +167,7 @@ step("percentages are whole numbers with a %; part-of-whole is always A / B", ()
      that one figure four times on a single screen, and it belongs to the
      spine header (as navigation context) and to one analytics tile. */
   /* the unit cards and the paper rows carry the shared formats */
-  $$("[data-ui~='study.unit-foot']").forEach(f => assert(/^\d+ \/ \d+ completed · \d+ started$/.test(f.textContent), "a unit card breaks the shared format: " + f.textContent));
+  $$("[data-ui~='study.unit-foot']").forEach(f => assert(/^\d+ \/ \d+ completed( · [1-9]\d* started)?$/.test(f.textContent), "a unit card breaks the shared format: " + f.textContent));
   $$("[data-ui~='study.paper'] .k-mono").forEach(p => assert(/^\d+%$/.test(p.textContent), "a paper row breaks the shared format: " + p.textContent));
 });
 

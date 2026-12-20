@@ -167,7 +167,7 @@ step("F · a finished quiz updates the inspector's Quiz best", async () => {
   const tab = $$("[data-ui~='topic.tab'], [role=tab]").find((b) => /^Quiz/.test((b.textContent || "").trim()));
   if (tab) { click(tab); await app.settle(); }
   const insp = () => [...doc.querySelectorAll("[data-ui~='topic.inspector-list'] li")].find((li) => /Quiz best/.test(li.textContent));
-  assert(insp() && /—/.test(insp().textContent), "no Quiz best yet");
+  assert(!insp(), "no Quiz best yet");
   for (let i = 0; i < q.length; i++) {
     const opt = $("[data-ui~='quiz.option']:not([disabled])");
     assert(opt, "an option to pick at question " + (i + 1));
