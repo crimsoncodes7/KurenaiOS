@@ -1077,8 +1077,8 @@
       say("Running " + plural(spec.cases.length, "case") + ".");
       KOS.codeRun.check(spec, ed.files()).then(function (c) {
         lastCheck = c; checking = false;
-        lastCompile = c.compile && c.compile.kind === "compile" ? c.compile : null;
         runBind.sync(); checkBind.sync(); ed.running(false);
+        lastCompile = c.compile && c.compile.kind === "compile" ? c.compile : null;
         testsPane.innerHTML = "";
         probPane.innerHTML = "";
         if (!lastCompile) probPane.appendChild(el("p", { class: "k-cx-note", text: "No problems. Compile errors appear here, each a link to its line." }));
@@ -1165,6 +1165,9 @@
       if (isKata) {
         rewardSlot.appendChild(el("div", { class: "k-cx-capacts" }, [el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", "data-ui": "code.back-katas-end",
           text: "Back to Katas", onclick: function () { KOS.show("code", { page: "kata" }); } })]));
+      } else if (bank) {
+        rewardSlot.appendChild(el("div", { class: "k-cx-capacts" }, [el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", "data-ui": "code.back-desk",
+          text: "Back to the desk", onclick: function () { KOS.show("subject", SID); } })]));
       } else if (daily) {
         rewardSlot.appendChild(el("div", { class: "k-cx-capacts" }, [el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", "data-ui": "code.back-desk",
           text: "Back to the desk", onclick: function () { KOS.show("subject", SID); } })]));
