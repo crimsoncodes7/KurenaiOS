@@ -85,7 +85,8 @@
     /* opts.resume: an unmarked attempt's own doc, carried on (5.19 item 4) */
     var key = opts.resume || (opts.prefix || "answer") + ":" + I.uid() + ":" + (opts.q || "1");
     /* opts.tools narrows the bar; opts.momentum takes undo away (Creatives' timed drills) */
-    var dk = KOS.inkUI.desk({ dprCap: 2, noUndo: !!opts.momentum });
+    var padTools = opts.tools || (strip ? STRIP_TOOLS : PAGE_TOOLS);
+    var dk = KOS.inkUI.desk({ dprCap: 2, noUndo: !!opts.momentum, tools: padTools });
     var box = el("div", { class: "k-pad", "data-ui": "pad", "data-kind": strip ? "strip" : "page" });
     host.appendChild(box);
     /* the paper: the caller's, else the last one picked for this kind of
@@ -95,7 +96,7 @@
     var known = I.PAPERS.map(function (x) { return x[0]; });
     var remembered = ui.padPaper && known.indexOf(ui.padPaper[kindKey]) >= 0 ? ui.padPaper[kindKey] : null;
     var paper = opts.paper || remembered || (strip ? "lined" : "booklet");
-    var bar = KOS.inkUI.dockable(dk, { tools: opts.tools || (strip ? STRIP_TOOLS : PAGE_TOOLS), image: opts.image != null ? opts.image : !strip, history: !opts.momentum, paper: {
+    var bar = KOS.inkUI.dockable(dk, { tools: padTools, image: opts.image != null ? opts.image : !strip, history: !opts.momentum, paper: {
       get: function () { return (page && page.paper) || paper; },
       set: function (pp) {
         if (known.indexOf(pp) < 0) return;

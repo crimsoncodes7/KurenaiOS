@@ -53,7 +53,7 @@
         el("span", { class: "k-pen-mark", "data-tone": !seen ? null : quiet ? "warn" : "ok", "aria-hidden": "true", text: mark }),
         el("div", {}, [el("strong", { "data-ui": "pen.status", text: state }),
           el("p", { class: "k-pen-row-s", text: !seen ? "Write on any Handwritten tab to check it. The pen is found from its first stroke; there is no pairing step."
-            : "Last stroke " + ago(seen) + ". " + (p.pressure ? "It reports pressure, so the width follows it." : "It reports no pressure, so the width follows your speed and tilt.") })])
+            : "Last stroke " + ago(seen) + ". " + (p.pressure ? "It reports pressure, so the width follows it." : "It reports no pressure, so the width follows your speed.") })])
       ]),
       switchRow("Draw with a finger", "Off: only the pen writes; a finger scrolls, two pinch, a two-finger tap undoes.", p.finger, "pen.finger", function (on) {
         p.finger = on; KOS.store.save(); KOS.a11y.announce(on ? "A finger draws." : "Only the pen draws.");

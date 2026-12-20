@@ -32,6 +32,8 @@
   /* ---------- the desk ---------- */
   function desk(opts) {
     opts = opts || {};
+    var allowed = Array.isArray(opts.tools) && opts.tools.length ? opts.tools.slice() : null;
+    var localTool = null;
     var d = {
       prefs: prefs(),
       surfaces: [],
@@ -39,8 +41,17 @@
       listeners: [],
       onChange: function (fn) { d.listeners.push(fn); },
       changed: function () { d.listeners.forEach(function (fn) { try { fn(); } catch (e) { /* one listener */ } }); },
+      tool: function () {
+        if (!allowed) return d.prefs.tool;
+        if (localTool && allowed.indexOf(localTool) >= 0) return localTool;
+        if (allowed.indexOf(d.prefs.tool) >= 0) return d.prefs.tool;
+        return allowed[0];
+      },
+      hasTool: function (t) { return !allowed || allowed.indexOf(t) >= 0; },
       setTool: function (tool, quiet) {
-        if (tool === "eraser" && d.prefs.tool === "eraser") d.prefs.eraser = d.prefs.eraser === "partial" ? "stroke" : "partial";
+        if (allowed && allowed.indexOf(tool) < 0) return;
+        if (tool === "eraser" && d.tool() === "eraser") d.prefs.eraser = d.prefs.eraser === "partial" ? "stroke" : "partial";
+        localTool = tool;
         d.prefs.tool = tool;
         savePrefs();
         d.surfaces.forEach(function (s) { s.clearSelection(); s.syncMode(); });
@@ -48,12 +59,12 @@
         if (!quiet) announce(d.describe());
       },
       setRole: function (role) {
-        if (d.prefs.tool === "hl") d.prefs.hl.role = role; else d.prefs.pen.role = role;
+        if (d.tool() === "hl") d.prefs.hl.role = role; else d.prefs.pen.role = role;
         savePrefs(); d.changed(); announce(d.describe());
       },
       /* the size step of the tool in hand */
       setWidth: function (w) {
-        var t = d.prefs.tool;
+        var t = d.tool();
         if (t === "hl") d.prefs.hl.w = w;
         else if (t === "eraser") d.prefs.eraserW = w;
         else if (t === "text") d.prefs.textW = w;
@@ -64,7 +75,7 @@
       setLasso: function (mode) { d.prefs.lasso = mode === "box" ? "box" : "free"; savePrefs(); d.changed(); announce(d.describe()); },
       dprCap: opts.dprCap || 2,
       describe: function () {
-        var p = d.prefs, t = p.tool;
+        var p = d.prefs, t = d.tool();
         if (t === "eraser") return (p.eraser === "partial" ? "Eraser, partial, " : "Eraser, whole stroke, ") + I.ERASER_SIZES[p.eraserW][0].toLowerCase() + ".";
         if (t === "hl") return "Highlighter, " + roleName(I.HL_ROLES, p.hl.role).toLowerCase() + ", " + I.HL_WIDTHS[p.hl.w][0].toLowerCase() + ".";
         if (t === "text") return "Text, " + roleName(I.PEN_ROLES, p.pen.role).toLowerCase() + ", " + I.TEXT_SIZES[p.textW][0].toLowerCase() + ".";
@@ -261,7 +272,7 @@
         ctx.save(); ctx.strokeStyle = pal.ink; ctx.globalAlpha = 0.6; ctx.lineWidth = 1 / scale;
         ctx.beginPath(); ctx.arc(liveState.ring.x, liveState.ring.y, eraseR(), 0, Math.PI * 2); ctx.stroke(); ctx.restore();
       }
-      if (dk.prefs.tool === "ruler") drawRuler(ctx, pal);
+      if (dk.tool() === "ruler") drawRuler(ctx, pal);
       var box = sel.length ? G.boxOf(page.items, sel) : null;
       if (box) {
         ctx.save(); ctx.setLineDash([6, 5]); ctx.strokeStyle = pal.text || pal.ink; ctx.lineWidth = 1.4 / scale;
@@ -379,7 +390,7 @@
     function each(fn) { (group() || [s]).forEach(fn); }
     function paintChips(box) {
       if (chips) { chips.remove(); chips = null; }
-      if ((!box && !s.cut) || dk.prefs.tool !== "lasso") return;
+      if ((!box && !s.cut) || dk.tool() !== "lasso") return;
       var g = group();
       if (g && g[0] !== s) return;
       chips = el("div", { class: "k-ink-chips", role: "toolbar", "aria-label": "Selection", "data-ui": "ink.selection" }, box ? [
@@ -607,7 +618,7 @@
     var stroke = null, holdT = null, lastMoveAt = 0;
     function startHold() {
       clearTimeout(holdT);
-      if (dk.prefs.tool !== "pen" || !stroke) return;
+      if (dk.tool() !== "pen" || !stroke) return;
       holdT = setTimeout(function () {
         if (!stroke) return;
         var sn = G.snap(stroke.list);
@@ -628,7 +639,7 @@
       e.preventDefault();
       try { live.setPointerCapture(e.pointerId); } catch (x) { /* capture refused */ }
       dk.active = s;
-      var tool = dk.prefs.tool, q = toPage(e);
+      var tool = dk.tool(), q = toPage(e);
       if (tool === "ruler" && e.pointerType === "mouse" && onRulerBody(q) && !nearRulerEdge(q)) {
         var r0 = ruler();
         stroke = { kind: "ruler-move", from: q, x: r0.x, y: r0.y };
@@ -674,7 +685,7 @@
       paintLive();
     }
     function liveItem(list) {
-      var p = dk.prefs, k = p.tool === "hl" ? "hl" : "pen";
+      var p = dk.prefs, k = dk.tool() === "hl" ? "hl" : "pen";
       var l = list || stroke.list;
       if (stroke && stroke.ruled && l.length > 1) l = alongRuler([l[0], l[l.length - 1]]);
       var it = withSet({ id: "live", k: k, role: k === "hl" ? p.hl.role : p.pen.role, w: k === "hl" ? p.hl.w : p.pen.w, p: G.pack(l) });
@@ -696,7 +707,7 @@
     }
     function onMove(e) {
       if (!stroke) {
-        if (dk.prefs.tool === "eraser" && (e.pointerType === "pen" || e.pointerType === "mouse")) { liveState = { ring: toPage(e) }; paintLive(); }
+        if (dk.tool() === "eraser" && (e.pointerType === "pen" || e.pointerType === "mouse")) { liveState = { ring: toPage(e) }; paintLive(); }
         return;
       }
       e.preventDefault();
@@ -905,7 +916,7 @@
       if (dk.prefs.finger && ts.length === 2) {
         pan = { x: (ts[0].clientX + ts[1].clientX) / 2, y: (ts[0].clientY + ts[1].clientY) / 2, el: scrollerOf(host) };
       }
-      if (ts.length === 2 && dk.prefs.tool === "ruler") {
+      if (ts.length === 2 && dk.tool() === "ruler") {
         e.preventDefault();
         placeRuler(ts);
         two = null; rulerTouch = true;
@@ -969,9 +980,9 @@
     s.syncMode = function () {
       KOS.ui.state(host, "finger", dk.prefs.finger);
       KOS.ui.state(host, "readonly", !!opts.readOnly);
-      host.setAttribute("data-tool", dk.prefs.tool);
-      if (dk.prefs.tool !== "lasso" && sel.length) { sel = []; }
-      if (dk.prefs.tool !== "lasso") { s.cut = null; if (dk.selGroup) dk.selGroup = null; }
+      host.setAttribute("data-tool", dk.tool());
+      if (dk.tool() !== "lasso" && sel.length) { sel = []; }
+      if (dk.tool() !== "lasso") { s.cut = null; if (dk.selGroup) dk.selGroup = null; }
       paintLive();
     };
     var ro = null;
@@ -1125,7 +1136,7 @@
     }
     function paint() {
       [].forEach.call(tools.querySelectorAll("[role='radio']"), function (b) {
-        var on = b.getAttribute("data-tool") === dk.prefs.tool;
+        var on = b.getAttribute("data-tool") === dk.tool();
         b.setAttribute("aria-checked", String(on));
         b.tabIndex = on ? 0 : -1;
         KOS.ui.state(b, "on", on);
@@ -1196,7 +1207,7 @@
       clearTimeout(t);
       t = setTimeout(function () {
         var id = b.getAttribute("data-tool") || (b.classList.contains("k-ink-pal-grip") ? "grip" : null);
-        var words = id === "grip" ? ["Palette", "Drag to move it. Tap for Text, Image and Paper."] : TIPS[id] ? TIPS[id](dk.prefs) : null;
+        var words = id === "grip" ? ["Palette", "Drag to move it. Tap ⋯ for Text, Image and Paper."] : TIPS[id] ? TIPS[id](dk.prefs) : null;
         if (!words) return;
         hideTip();
         var r = b.getBoundingClientRect();
@@ -1240,8 +1251,12 @@
     var undoB = toolBtn("undo", "Undo", { "data-ui": "ink.undo", onclick: function () { dk.undo(); } });
     var redoB = toolBtn("redo", "Redo", { "data-ui": "ink.redo", onclick: function () { dk.redo(); } });
     if (opts.history !== false) root.appendChild(el("div", { class: "k-ink-pal-group" }, [undoB, redoB]));
+    var moreBtn = el("button", { type: "button", class: "k-ink-tool k-ink-pal-morebtn", "data-ui": "ink.pal-more", "aria-label": "More tools", title: "More tools (Text, Image, Paper)", onclick: function () { more(moreBtn); } }, [
+      el("span", { class: "k-ink-more-glyph", "aria-hidden": "true", text: "⋯" }),
+      el("span", { class: "k-ink-tool-l", text: "More" })
+    ]);
     var dockB = toolBtn("dock", "Dock", { "data-ui": "ink.tool ink.dock", onclick: function () { dk.setDock("dock"); } });
-    root.appendChild(dockB);
+    root.appendChild(el("div", { class: "k-ink-pal-group" }, [moreBtn, dockB]));
     var imgInput = imageInput(dk, opts);
     root.appendChild(imgInput);
     longPress(root, dk);
@@ -1250,8 +1265,8 @@
       var narrow = phone();
       var radios = [].slice.call(tools.querySelectorAll("[role='radio']")), hasTab = false;
       radios.forEach(function (b) {
-        var id = b.getAttribute("data-tool"), on = id === dk.prefs.tool;
-        b.hidden = narrow && (id === "shape" || id === "ruler");
+        var id = b.getAttribute("data-tool"), on = id === dk.tool();
+        b.hidden = narrow && (id === "lasso" || id === "shape" || id === "ruler");
         b.setAttribute("aria-checked", String(on));
         var tab = on && !b.hidden;
         b.tabIndex = tab ? 0 : -1;
@@ -1293,7 +1308,7 @@
       drag = null;
       KOS.ui.state(root, "lifted", false);
       try { grip.releasePointerCapture(e.pointerId); } catch (x) { /* released */ }
-      if (!d.moved) { more(); return; }
+      if (!d.moved) { more(grip); return; }
       var r = root.getBoundingClientRect();
       /* dragged to the top edge: it docks again */
       if (r.top < 40 && !phone()) { dk.setDock("dock"); return; }
@@ -1307,9 +1322,10 @@
       e.preventDefault();
       place(r.left + mv[0], r.top + mv[1], true);
     });
-    function more() {
+    function more(anchor) {
       var items = [];
       if (phone()) {
+        if (six.indexOf("lasso") >= 0) items.push({ label: "Lasso", onSelect: function () { dk.setTool("lasso"); } });
         if (six.indexOf("shape") >= 0) items.push({ label: "Shape", onSelect: function () { dk.setTool("shape"); } });
         if (six.indexOf("ruler") >= 0) items.push({ label: "Ruler", onSelect: function () { dk.setTool("ruler"); } });
       }
@@ -1321,6 +1337,7 @@
       if (!phone()) items.push({ label: "Dock the tools", onSelect: function () { dk.setDock("dock"); } });
       var m = KOS.ui.menu({ label: "More tools", className: "k-ink-pal-more", items: items });
       root.appendChild(m);
+      void anchor;
       m.click();
       setTimeout(function () { m.remove(); }, 0);
     }
@@ -1357,7 +1374,7 @@
   /* ---------- each tool's options ---------- */
   function hasColour(t) { return t !== "eraser" && t !== "lasso"; }
   function sizesOf(dk) {
-    var p = dk.prefs, t = p.tool;
+    var p = dk.prefs, t = dk.tool();
     if (t === "lasso") return null;
     if (t === "hl") return { list: I.HL_WIDTHS, cur: p.hl.w, label: "Width", mm: true };
     if (t === "eraser") return { list: I.ERASER_SIZES, cur: p.eraserW, label: "Size" };
@@ -1377,7 +1394,7 @@
     });
   }
   function swatchGroup(dk) {
-    var hl = dk.prefs.tool === "hl", roles = hl ? I.HL_ROLES : I.PEN_ROLES, cur = hl ? dk.prefs.hl.role : dk.prefs.pen.role;
+    var hl = dk.tool() === "hl", roles = hl ? I.HL_ROLES : I.PEN_ROLES, cur = hl ? dk.prefs.hl.role : dk.prefs.pen.role;
     return el("div", { class: "k-ink-swatches", role: "radiogroup", "aria-label": hl ? "Highlighter colour" : "Pen colour" }, roles.map(function (r) {
       var b = el("button", { type: "button", class: "k-ink-swatch", role: "radio", "aria-checked": String(r[0] === cur), "aria-label": r[1], title: r[1],
         "data-role": r[0], "data-ui": "ink.swatch", onclick: function () { markIn(b); dk.setRole(r[0]); } });
@@ -1403,7 +1420,7 @@
     }));
   }
   function optionParts(dk) {
-    var p = dk.prefs, t = p.tool, out = [];
+    var p = dk.prefs, t = dk.tool(), out = [];
     if (hasColour(t)) out.push([t === "hl" ? "Highlighter" : "Colour", swatchGroup(dk)]);
     if (t === "eraser") out.push(["Erases", choiceGroup("Eraser", [["partial", "Partial"], ["stroke", "Whole stroke"]], p.eraser, dk.setEraser)]);
     if (t === "lasso") out.push(["Selects", choiceGroup("Lasso", [["free", "Freehand"], ["box", "Box"]], p.lasso, dk.setLasso)]);
@@ -1412,22 +1429,22 @@
     return out;
   }
   function optionLabel(dk) {
-    var p = dk.prefs, t = p.tool, sz = sizesOf(dk);
+    var p = dk.prefs, t = dk.tool(), sz = sizesOf(dk);
     var first = t === "eraser" ? (p.eraser === "partial" ? "Partial" : "Whole stroke")
       : t === "lasso" ? (p.lasso === "box" ? "Box" : "Freehand")
       : roleName(t === "hl" ? I.HL_ROLES : I.PEN_ROLES, t === "hl" ? p.hl.role : p.pen.role);
     return sz ? first + " · " + sz.list[sz.cur][0] : first;
   }
   function optionsMenu(dk, className) {
-    var t = dk.prefs.tool;
+    var t = dk.tool();
     var m = KOS.ui.menu({ label: optionLabel(dk), className: className, align: "start", panelClass: "k-ink-pop",
       render: function (panel) {
         /* each heading names what is chosen now ("Colour · Teal"), and
            follows a pick made in the open menu */
         var heads = [];
         function now(label) {
-          var p = dk.prefs, sz = sizesOf(dk);
-          if (label === "Colour" || label === "Highlighter") return roleName(p.tool === "hl" ? I.HL_ROLES : I.PEN_ROLES, p.tool === "hl" ? p.hl.role : p.pen.role);
+          var p = dk.prefs, curT = dk.tool(), sz = sizesOf(dk);
+          if (label === "Colour" || label === "Highlighter") return roleName(curT === "hl" ? I.HL_ROLES : I.PEN_ROLES, curT === "hl" ? p.hl.role : p.pen.role);
           if (sz && label === sz.label) return sz.list[sz.cur][0];
           if (label === "Erases") return p.eraser === "partial" ? "Partial" : "Whole stroke";
           if (label === "Selects") return p.lasso === "box" ? "Box" : "Freehand";
@@ -1482,7 +1499,9 @@
       if (float && !pal) {
         pal = floatPalette(dk, opts); document.body.appendChild(pal); pal.home();
         /* the palette lives on <body>: it goes with its page */
-        var watch = setInterval(function () { if (!wrap.isConnected) { clearInterval(watch); if (pal) { pal.destroy(); pal = null; } if (palDesk === dk) palDesk = null; } }, 800);
+        var dropPal = function () { clearInterval(watch); if (pal) { pal.destroy(); pal = null; } if (palDesk === dk) palDesk = null; };
+        var watch = setInterval(function () { if (!wrap.isConnected) dropPal(); }, 800);
+        if (KOS.view && KOS.view.onDispose) KOS.view.onDispose(dropPal);
       }
       else if (!float && pal) { pal.destroy(); pal = null; }
       if (pal) {
@@ -1542,7 +1561,17 @@
         var x = c.getContext && c.getContext("2d");
         if (!x) { cb(rd.result, im.naturalWidth, im.naturalHeight); return; }
         x.drawImage(im, 0, 0, c.width, c.height);
-        cb(c.toDataURL("image/jpeg", 0.86), c.width, c.height);
+        var mayAlpha = !file || !file.type || /^image\/(png|webp|gif|svg)/i.test(file.type);
+        var hasAlpha = false;
+        if (mayAlpha) {
+          try {
+            var d = x.getImageData(0, 0, c.width, c.height).data;
+            for (var i = 3; i < d.length; i += 4) {
+              if (d[i] < 255) { hasAlpha = true; break; }
+            }
+          } catch (e) { hasAlpha = true; }
+        }
+        cb(hasAlpha ? c.toDataURL("image/png") : c.toDataURL("image/jpeg", 0.86), c.width, c.height);
       };
       im.src = rd.result;
     };
@@ -1561,7 +1590,7 @@
       }
       if (typing || e.metaKey || e.ctrlKey || e.altKey) return;
       var hit = TOOLS.filter(function (x) { return x[2].toLowerCase() === String(e.key).toLowerCase(); })[0];
-      if (hit) { e.preventDefault(); dk.setTool(hit[0]); }
+      if (hit && (!dk.hasTool || dk.hasTool(hit[0]))) { e.preventDefault(); dk.setTool(hit[0]); }
     }
     KOS.view.listen(root, document, "keydown", onKey);
     return function () { document.removeEventListener("keydown", onKey); };
