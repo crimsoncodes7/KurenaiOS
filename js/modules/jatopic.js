@@ -106,9 +106,12 @@
       ];
     };
     ctx.firstTab = function () { return "notes"; };
+    var curTab = "notes", tocNav = null;
     ctx.owns = function (tab, editing) { return tab === "practice" || tab === "reviews" || (tab === "notes" && !editing); };
     ctx.reference = refMode;
     ctx.render = function (tab, panel, pagerSlot) {
+      curTab = tab;
+      if (tocNav) tocNav.hidden = curTab !== "notes";
       if (tab === "practice") return renderPractice(panel);
       if (tab === "reviews") return renderReviews(panel);
       if (!pages.length) { panel.appendChild(KOS.ui.emptyState({ compact: true, body: "This lesson's notes arrive with its release." })); return; }
@@ -236,7 +239,7 @@
         article.innerHTML = "";
         article.appendChild(el("h2", { class: "k-ja-page-t", text: pages[cur].t }));
         article.appendChild(pageBody(pages[cur]));
-        if (moved && article.scrollIntoView) article.scrollIntoView({ block: "start", behavior: "smooth" });
+        if (moved && article.scrollIntoView) article.scrollIntoView({ block: "start", behavior: KOS.ui.scrollBehavior() });
         stepPrev.disabled = cur === 0; stepNext.disabled = cur === pages.length - 1;
         foot.innerHTML = "";
         foot.appendChild(cur > 0 ? el("button", { type: "button", class: "k-note-step", "data-ui": "topic.page", onclick: function () { show(cur - 1, true); } }, [
@@ -266,10 +269,21 @@
     function renderPractice(panel) {
       if (!L) return;
       var rec = KOS.ja.peek().lessons[ref] || {};
+      var isKana = L.items.every(function (k) { return /^[ks]:/.test(k); });
+      var hasSound = L.items.some(function (k) { return /^s:/.test(k); });
+      var metaText = isKana ? L.items.length + " items · " + (hasSound ? "read, write and listen" : "read and write") : L.items.length + " items · read and listen first";
+      var subText = rec.doneAt ? "Done. Its items now come back in Reviews on their own schedule; practise again any time."
+        : isKana ? "Each kana is introduced with stroke order, then checked in reading and writing. Your grade comes from your answers."
+        : "Each new item is met, then checked once; writing and listening join as items hold in reviews. Your grade comes from your answers.";
       var box = el("section", { class: "k-card k-ja-practice", "data-ui": "ja.practice" }, [
-        el("div", { class: "k-card-head" }, [el("span", { class: "k-card-title", text: "Practice" }), el("span", { class: "k-card-meta", text: L.items.length + " items · reading, then writing and listening" })]),
-        el("p", { class: "k-muted", text: rec.doneAt ? "Done. Its items now come back in Reviews on their own schedule; practise again any time." : "Each item is introduced, then checked: read it, write it, hear the difference. Your grade comes from your answers." }),
-        el("div", { class: "k-ja-practice-items", lang: "ja" }, L.items.map(function (k) { var it = KOS.ja.item(k); return el("span", { class: "k-chip", text: it ? it.w : k }); })),
+        el("div", { class: "k-card-head" }, [el("span", { class: "k-card-title", text: "Practice" }), el("span", { class: "k-card-meta", text: metaText })]),
+        el("p", { class: "k-muted", text: subText }),
+        el("div", { class: "k-ja-practice-items", lang: "ja" }, L.items.map(function (k) {
+          var it = KOS.ja.item(k);
+          if (!it) return el("span", { class: "k-chip", text: k });
+          if (k.indexOf("j:") === 0) return el("span", { class: "k-chip" }, [it.w, el("small", { class: "k-ja-chip-tag", text: "kanji" })]);
+          return el("span", { class: "k-chip", text: it.w });
+        })),
         el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", "data-ui": "ja.practice-start",
           text: rec.doneAt ? "▶ Practise again" : "▶ Start the practice", onclick: function () { KOS.show("japanese", { page: "session", id: (rec.doneAt ? "practice-" : "learn-") + ref }); } })
       ]);
@@ -303,7 +317,7 @@
       var tone = pct < 20 ? "low" : pct <= 70 ? "mid" : "high";
       var rag = KOS.rag.picker(SID, ref);
       var sub = [ev.pages ? ev.read + " of " + ev.pages + " pages" : "no notes yet", ev.lines ? ev.heard + " of " + ev.lines + " lines" : "the lesson's sounds",
-        ev.practised ? "passed" : "0 of 1 sessions", ev.items ? ev.held + " of " + ev.items + " items held" : "after the practice"];
+        ev.practised ? "passed" : "not passed yet", ev.items ? ev.held + " of " + ev.items + " items held" : "after the practice"];
       function statusSel() {
         var H = KOS.hub, cur = (KOS.store.peekProgress(SID, ref) || {}).status || "none";
         var s = el("select", { class: "k-ts-select", "data-ui": "ui.status-select", id: "ts-status", "aria-label": "Topic status",
@@ -380,15 +394,30 @@
         el("dl", { class: "k-ja-dl" }, [["Practice", L.items.length + " items"], ["Due now", due ? String(due) : "—"]].map(function (r) { return el("div", {}, [el("dt", { text: r[0] }), el("dd", { text: r[1] })]); }))
       ]));
     }
-    /* Reference mode: the inspector lists the pages ("On this page") */
+    /* Reference mode: keep status + inspectorBody, show "On this page" on the Notes tab only */
     ctx.onThisPage = function (body) {
-      body.appendChild(el("nav", { class: "k-insp-sec", "aria-label": "On this page" }, [
+      body.appendChild(ctx.status());
+      tocNav = el("nav", { class: "k-insp-sec", "data-ui": "ja.on-this-page", "aria-label": "On this page" }, [
         el("h2", { class: "k-kicker", text: "On this page" }),
         el("ol", { class: "k-ja-toc" }, pages.map(function (pg, i) {
           return el("li", {}, [el("a", { href: "#ja-pg-" + i, class: "k-link", text: pg.t,
-            onclick: function (e) { e.preventDefault(); var t = document.getElementById("ja-pg-" + i); if (t) t.scrollIntoView({ block: "start" }); } })]);
+            onclick: function (e) { e.preventDefault(); var t = document.getElementById("ja-pg-" + i); if (t) t.scrollIntoView({ block: "start", behavior: KOS.ui.scrollBehavior() }); } })]);
         }))
-      ]));
+      ]);
+      tocNav.hidden = curTab !== "notes";
+      body.appendChild(tocNav);
+      ctx.inspectorBody(body);
+      function syncTab() {
+        Promise.resolve().then(function () {
+          if (!tocNav || !tocNav.isConnected) return;
+          var sel = document.querySelector("[data-ui~='topic.tabs'] [role='tab'][aria-selected='true']");
+          var isNotes = !sel || sel.getAttribute("data-tab") === "notes" || /^Notes\b/i.test((sel.textContent || "").trim());
+          curTab = isNotes ? "notes" : "other";
+          tocNav.hidden = !isNotes;
+        });
+      }
+      KOS.view.listen(tocNav, document, "click", syncTab);
+      KOS.view.listen(tocNav, document, "keydown", syncTab);
     };
     return ctx;
   }

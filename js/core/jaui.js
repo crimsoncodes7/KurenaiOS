@@ -25,7 +25,7 @@
     makoto: { name: "Makoto", full: "小林 誠", initial: "誠", pitch: 0.7, rate: 0.92 },
     narrator: { name: "Narrator", full: "", initial: "N", pitch: 1, rate: 0.95 }
   };
-  function reduced() { return !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches); }
+  function reduced() { return KOS.ui.reducedMotion(); }
   function announce(m) { if (KOS.a11y && KOS.a11y.announce) KOS.a11y.announce(m); }
   function svg(tag, attrs) { var n = document.createElementNS(NS, tag); Object.keys(attrs || {}).forEach(function (k) { n.setAttribute(k, attrs[k]); }); return n; }
 
@@ -121,7 +121,9 @@
     row.appendChild(el("span", { class: "k-ja-line-t" }, [furi(o.ja, { known: o.known }), enNode].filter(Boolean)));
     row.appendChild(el("span", { class: "k-ja-line-btns" }, [hear, slow, enBtn,
       synthetic(o.ja, who) ? el("small", { class: "k-ja-synth", "data-ui": "ja.synthetic", text: "synthetic voice" }) : null].filter(Boolean)));
-    return row;
+    return KOS.ui && KOS.ui.scroller
+      ? KOS.ui.scroller(row, { label: "Core path", prevLabel: "Scroll to earlier stages", nextLabel: "Scroll to later stages" })
+      : row;
   }
 
   /* ---------------- the verdict card ---------------- */
@@ -201,7 +203,9 @@
       var j = i < 0 ? 0 : Math.max(0, Math.min(sq.length - 1, i + (e.key === "ArrowRight" ? 1 : -1)));
       if (sq[j]) { e.preventDefault(); sq[j].focus(); }
     });
-    return row;
+    return KOS.ui && KOS.ui.scroller
+      ? KOS.ui.scroller(row, { label: "Core path", prevLabel: "Scroll to earlier stages", nextLabel: "Scroll to later stages" })
+      : row;
   }
 
   /* ---------------- the media path (28·kit) ---------------- */
@@ -261,7 +265,9 @@
        keeps the strip where it was, first showing the chosen stone */
     if (KOS.ui && KOS.ui.scroller) return KOS.ui.scroller(row, { keepRole: !!o.onSelect, label: "Media path", keep: "ja-path",
       reveal: function (n) { var s = n.querySelector("[aria-checked=true]") || n.querySelector("[data-state=next]"); return s ? s.offsetLeft - n.clientWidth / 2 + s.offsetWidth / 2 : null; } });
-    return row;
+    return KOS.ui && KOS.ui.scroller
+      ? KOS.ui.scroller(row, { label: "Core path", prevLabel: "Scroll to earlier stages", nextLabel: "Scroll to later stages" })
+      : row;
   }
 
   /* ---------------- the radar (28·kit) ---------------- */
@@ -410,8 +416,10 @@
     var enBtn = el("button", { type: "button", class: "k-btn k-btn--sm", "data-ui": "ja.scene-english", "aria-pressed": "false", text: "English",
       onclick: function (e) { e.stopPropagation(); en.hidden = !en.hidden; e.currentTarget.setAttribute("aria-pressed", String(!en.hidden)); } });
     var againBtn = el("button", { type: "button", class: "k-btn k-btn--sm", "data-ui": "ja.scene-again", text: "↺ From the start", onclick: function (e) { e.stopPropagation(); show(0); } });
-    var box = el("div", { class: "k-ja-vn-box", tabindex: "0", role: "button", "aria-label": "Next line (click, Enter or Space)" }, [
-      plate, text, en, el("div", { class: "k-ja-vn-tools" }, [voiceBtn, enBtn, againBtn]), el("span", { class: "k-ja-vn-more", "aria-hidden": "true", text: "▼" })]);
+    var nextBtn = el("button", { type: "button", class: "k-btn k-btn--sm k-ja-vn-next", "data-ui": "ja.scene-next", "aria-label": "Next line", text: "Next ▼",
+      onclick: function (e) { e.stopPropagation(); next(); } });
+    var box = el("div", { class: "k-ja-vn-box" }, [
+      plate, text, en, el("div", { class: "k-ja-vn-tools" }, [voiceBtn, enBtn, againBtn, nextBtn])]);
     stage.appendChild(box);
     function face(who, f) {
       var sl = slots[who]; if (!sl || !f || sl.face === f) return;
@@ -425,6 +433,7 @@
     function show(k) {
       i = k; var ln = sc.lines[i];
       KOS.ui.state(box, "ended", false);
+      nextBtn.hidden = false;
       Object.keys(slots).forEach(function (w) { KOS.ui.state(slots[w].wrap, "dim", w !== ln.who); });
       face(ln.who, ln.face);
       if (ln.other) Object.keys(ln.other).forEach(function (w) { face(w, ln.other[w]); });
@@ -436,10 +445,9 @@
     }
     function next() {
       if (i + 1 < sc.lines.length) show(i + 1);
-      else { KOS.ui.state(box, "ended", true); announce("End of the scene."); if (o.onEnd) o.onEnd(); }
+      else { KOS.ui.state(box, "ended", true); nextBtn.hidden = true; announce("End of the scene."); if (o.onEnd) o.onEnd(); }
     }
-    box.addEventListener("click", next);
-    box.addEventListener("keydown", function (e) { if (e.target === box && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); next(); } });
+    box.addEventListener("click", function (e) { if (e.target && e.target.closest && e.target.closest("button")) return; next(); });
     /* the first line shows without speaking: a page that opens never talks on its own */
     (function first() {
       i = 0; var ln = sc.lines[0];
