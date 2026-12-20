@@ -477,7 +477,7 @@
     }), { variant: "workspace", label: "Record type", edge: true });
     [].forEach.call(kinds.querySelectorAll("[data-ui~='ui.tab']"), function (b, i) { b.dataset.tab = Object.keys(KINDS)[i]; });
     kinds.setAttribute("data-ui", kinds.getAttribute("data-ui") + " tracker.kinds");
-    var subjSel = el("select", { class: "k-pill-select", "data-ui": "ui.status-select", "aria-label": "Filter by subject",
+    var subjSel = el("select", { class: "k-pill-select k-trk-subj", "data-ui": "ui.status-select", "aria-label": "Filter by subject",
       onchange: function () { filterSubj = subjSel.value; render(); } }, [
       el("option", { value: "", text: "All subjects" }),
       el("option", { value: "compsci", text: SUBJ.compsci }),
@@ -498,7 +498,8 @@
         .sort(function (a, b) { return sortAsc ? (a.date < b.date ? -1 : 1) : (a.date > b.date ? -1 : 1); });
       if (!rows.length) {
         var empty = KOS.ui.emptyState({ compact: true, mark: kind === "exam" ? "試" : "紙", title: "Nothing logged yet",
-          body: "Use “+ Log entry” after your next " + (kind === "exam" ? "assessment" : "practice paper") + "." });
+          body: "Use “＋ Log a result” after your next " + (kind === "exam" ? "assessment" : "practice paper") + ".",
+          action: el("button", { type: "button", class: "k-btn k-btn--primary", "data-ui": "tracker.empty-log", text: "＋ Log a result", onclick: function () { editorModal(kind, null, render); } }) });
         empty.setAttribute("data-ui", empty.getAttribute("data-ui") + " tracker.empty");
         holder.appendChild(empty);
         return;
@@ -528,7 +529,7 @@
       ].filter(Boolean)));
 
       var table = el("div", { class: "k-card k-trk-table", role: "table", "aria-label": KINDS[kind] }, [
-        el("div", { class: "k-trk-grid k-trk-headrow", role: "row" }, ["", "Date", "Paper · topic", "Score", "Marks", "Grade", "Rev", ""].map(function (h) {
+        el("div", { class: "k-trk-grid k-trk-grid--rev k-trk-headrow", role: "row" }, ["", "Date", "Paper · topic", "Score", "Marks", "Grade", "Reviewed", ""].map(function (h) {
           return el("span", { role: "columnheader", text: h });
         }))
       ]);
@@ -551,8 +552,12 @@
         var revCb = el("input", { type: "checkbox", class: "k-box", "aria-label": "Reviewed", onchange: function () {
           update(e.id, { reviewed: revCb.checked });
           KOS.ui.state(row, "reviewed", revCb.checked);
+          KOS.ui.state(revLab, "reviewed", revCb.checked);
         } });
-        revCb.checked = e.reviewed;
+        revCb.checked = !!e.reviewed;
+        var revLab = el("label", { class: "k-trk-rev", "data-ui": "tracker.reviewed", "data-state": e.reviewed ? "reviewed" : null }, [
+          revCb, el("span", { text: "Reviewed" })
+        ]);
         var detail = el("div", { class: "k-trk-detail", "data-ui": "tracker.detail", hidden: isOpen ? null : "" });
         var toggle = el("button", { type: "button", class: "k-trk-title", "aria-expanded": String(isOpen), onclick: function () {
           openRow = openRow === e.id ? null : e.id;
@@ -573,7 +578,7 @@
         ]);
         var row = el("div", { class: "k-trk-row", "data-ui": "tracker.row", "data-state": [e.reviewed ? "reviewed" : null, isOpen ? "open" : null].filter(Boolean).join(" ") || null,
           style: "--s: " + (HUE[e.subject] || "var(--muted)") }, [
-          el("div", { class: "k-trk-grid", role: "row" }, [
+          el("div", { class: "k-trk-grid k-trk-grid--rev", role: "row" }, [
             el("span", { class: "k-trk-bar", "aria-hidden": "true" }),
             el("span", { class: "k-mono k-muted", role: "cell", text: shortDate(e.date) }),
             el("span", { role: "cell", class: "k-trk-cell" }, [toggle]),
@@ -584,7 +589,7 @@
             el("span", { class: "k-mono", role: "cell", text: e.marks != null && e.max ? e.marks + " / " + e.max : "—" }),
             el("span", { role: "cell" }, [gr ? el("span", { class: "k-trk-grade", "data-ui": "tracker.grade", "data-tier": gradeTier(gr.g, p, e.subject), "data-state": gr.est ? "estimate" : null,
               title: gr.est ? "About " + gr.g + " on the " + gr.series + " boundaries" : "Grade " + gr.g, text: (gr.est ? "≈" : "") + gr.g }) : null].filter(Boolean)),
-            el("span", { role: "cell" }, [revCb]),
+            el("span", { role: "cell" }, [revLab]),
             el("button", { type: "button", class: "k-iconbtn k-iconbtn--sm", "aria-label": "Edit this entry", text: "✎",
               onclick: function () { editorModal(kind, e, render); } })
           ]),

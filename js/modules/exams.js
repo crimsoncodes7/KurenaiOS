@@ -963,7 +963,8 @@
       tierGroup.querySelectorAll("[role='radio']").forEach(function (b) { var on = b.getAttribute("data-tier") === k; b.setAttribute("aria-checked", String(on)); b.setAttribute("tabindex", on ? "0" : "-1"); });
       sync();
     }
-    var title = input("text", { value: d.title, placeholder: "e.g. Maths Pure mock", "data-ui": "exams.title" });
+    var initTitle = existing ? d.title : (seed && seed.title) || (d.preset ? d.title : "");
+    var title = input("text", { value: initTitle, placeholder: (TIER[tierV] && TIER[tierV][1]) || "e.g. Maths Pure mock", "data-ui": "exams.title" });
     /* the preset: a select grouped by board (29c) */
     var presetSel = el("select", { class: "k-input", "aria-label": "Paper preset", "data-ui": "exams.preset" }, [el("option", { value: "", text: "No preset · set it by hand" })]);
     var groups = {};
@@ -1038,13 +1039,14 @@
     drawMs();
     var errBox = el("div", { class: "k-field-error", role: "alert", hidden: "" });
     var fPreset = el("div", { class: "k-field k-ex-span" }, [el("span", { class: "k-field-label", text: "Paper preset" }), presetSel, presetHint]);
-    var fLog = el("div", { class: "k-ex-form3 k-ex-span" }, [field("Room", loc), field("Seat", seat), field("Extra time", extra)]);
-    var fCalc = el("div", { class: "k-ex-form3 k-ex-span" }, [field("Calculator", calc), field("Marks", marks), field("Target grade", target)]);
+    var fLog = el("div", { class: "k-ex-form k-ex-span" }, [field("Room", loc), field("Seat", seat)]);
+    var fCalc = el("div", { class: "k-ex-form k-ex-span" }, [field("Extra time", extra), field("Marks", marks), field("Calculator", calc), field("Target grade", target)]);
     var fMs = el("div", { class: "k-field k-ex-span" }, [el("span", { class: "k-field-label", text: "Milestones" }), msHost]);
     function sync() {
       var dl = tierV === "deadline";
       fPreset.hidden = dl; fLog.hidden = dl; fCalc.hidden = dl; fMs.hidden = !dl;
       capRow.hidden = tierV !== "mock";
+      title.placeholder = (TIER[tierV] && TIER[tierV][1]) || "e.g. Maths Pure mock";
       /* a deadline's date is optional; every other tier's is required */
       if (dateReq) dateReq.hidden = dl;
       if (dl) date.removeAttribute("aria-required"); else date.setAttribute("aria-required", "true");
@@ -1085,10 +1087,11 @@
       el("div", { class: "k-ex-form" }, [
         fPreset,
         field("Title", title, "k-ex-span", null, true),
-        el("div", { class: "k-ex-form3 k-ex-span" }, [field("Date", date, null, null, "date"), field("Start", time), field("Duration (min)", dur)]),
+        field("Date", date, null, null, "date"), field("Start", time),
+        field("Duration (min)", dur), field("Subject", subjSel),
         fLog, fCalc,
-        el("div", { class: "k-ex-form3 k-ex-span" }, [field("Subject", subjSel), field("Start by (blank = suggested)", startBy),
-          el("label", { class: "k-check k-ex-checkfield" }, [provBox, el("span", { text: "The date is provisional" })])]),
+        field("Start by (blank = suggested)", startBy),
+        el("label", { class: "k-check k-ex-checkfield" }, [provBox, el("span", { text: "The date is provisional" })]),
         el("div", { class: "k-ex-span" }, [capRow]),
         fMs,
         field("Notes", notes, "k-ex-span")

@@ -67,7 +67,18 @@
     if (p.cram) side.appendChild(u.card([u.chead("Cram deck", "for the next test"), el("div", { class: "k-ex-bigfig-row" }, [el("span", { class: "k-ex-fig k-ex-fig--26", text: String(p.cram.cards) }), u.muted("cards · " + p.cram.a.title + " · " + u.pretty(p.cram.a.date))]),
       el("div", { class: "k-ex-actions" }, [u.btn("Cram the deck", "sm", function () { u.cramScope(p.cram.a); })])], "", "exams.cram"));
     var nx = P.plan(KOS.srs.addDays(wb, 7));
-    side.appendChild(u.card([u.chead("Next week", "a preview"), el("p", { class: "k-ex-body", text: nx.groups.length ? nx.groups.map(function (g) { return g.a.title + " " + u.mins(g.mins); }).join(" · ") + "." + (p.groups.filter(function (g) { return !nx.groups.some(function (n) { return n.a.id === g.a.id; }); }).map(function (g) { return " " + g.a.title + " leaves the plan."; }).join("")) : "Nothing planned yet: no start-by date falls within three weeks of it." })], "", "exams.nextweek"));
+    var leaving = p.groups.filter(function (g) { return !nx.groups.some(function (n) { return n.a.id === g.a.id; }); });
+    var nxKids = [u.chead("Next week", "a preview")];
+    if (nx.groups.length) {
+      nxKids.push(el("div", { class: "k-ex-nxlist", "data-ui": "exams.nextweek-list" }, nx.groups.slice(0, 5).map(function (g) {
+        return el("div", { class: "k-ex-nxrow" }, [el("span", { class: "k-ex-ell", text: g.a.title }), el("span", { class: "k-mono k-ex-nowrap k-ex-muted2", text: u.mins(g.mins) })]);
+      })));
+      if (nx.groups.length > 5) nxKids.push(u.muted("and " + (nx.groups.length - 5) + " more"));
+      leaving.forEach(function (g) { nxKids.push(u.muted(g.a.title + " leaves the plan.")); });
+    } else {
+      nxKids.push(el("p", { class: "k-ex-body", text: "Nothing planned yet: no start-by date falls within three weeks of it." }));
+    }
+    side.appendChild(u.card(nxKids, "", "exams.nextweek"));
     side.appendChild(u.card([u.chead("Why this split", "tier × gap ÷ weeks left")].concat(p.groups.map(function (g) {
       var rk = g.band && g.band.band === "risk";
       return el("div", { class: "k-ex-whyrow" }, [el("div", { class: "k-ex-grow" }, [el("div", { class: "k-ex-strong k-ex-ell", text: g.a.title }),
@@ -84,21 +95,22 @@
         var x = el("span", { "data-real": s.real ? "" : null }); x.style.setProperty("--g", String(s.m)); x.style.setProperty("--s", s.c); return x;
       })),
       el("div", { class: "k-ex-alloclegend", style: "--n: " + Math.min(4, segs.length) }, segs.map(function (s) {
-        return el("div", {}, [el("span", { class: "k-ex-inline k-ex-small" }, [el("i", { class: "k-ex-dot", style: "--s: " + s.c }), el("span", { class: "k-ex-ell", text: s.t })]), el("b", { class: "k-mono", text: u.mins(s.m) })]);
+        return el("div", {}, [el("span", { class: "k-ex-allocname k-ex-small" }, [el("i", { class: "k-ex-dot", style: "--s: " + s.c }), el("span", { class: "k-ex-ell", text: s.t })]), el("b", { class: "k-mono", text: u.mins(s.m) })]);
       }))]);
   }
   function groupCard(g) {
     var u = U();
     var c = u.card([el("div", { class: "k-ex-ghead", style: "--s: " + u.hueOf(g.a) }, [el("span", { class: "k-ex-vbar", "aria-hidden": "true" }),
       el("button", { type: "button", class: "k-ex-ctitle k-ex-titlelink", text: g.a.title, onclick: function () { KOS.show("exams", g.a.id); } }), u.tierChip(g.a.tier, true),
-      el("span", { class: "k-ex-grow" }), el("span", { class: "k-mono", text: u.mins(g.mins) })])], "", "exams.pgroup");
+      el("span", { class: "k-ex-grow" }), el("span", { class: "k-mono k-ex-nowrap", text: u.mins(g.mins) })])], "", "exams.pgroup");
     g.rows.forEach(function (r) {
-      c.appendChild(el("div", { class: "k-ex-prow" }, [el("div", { class: "k-ex-grow" }, [el("div", { class: "k-ex-strong k-ex-ell" }, [r.learn ? el("span", { class: "k-chip", "data-tone": "muted", text: "learn first" }) : null, el("span", { text: " " + r.title })].filter(Boolean)), u.muted(r.why)]),
+      c.appendChild(el("div", { class: "k-ex-prow" }, [el("div", { class: "k-ex-grow" }, [el("div", { class: "k-ex-strong k-ex-prow-t", text: r.title }),
+        el("div", { class: "k-ex-prow-why" }, [r.learn ? el("span", { class: "k-chip", "data-tone": "muted", text: "learn first" }) : null, u.muted(r.why)].filter(Boolean))]),
         r.sessions ? el("span", { class: "k-ex-blocks", "aria-label": u.plural(r.sessions, "session") }, Array.apply(null, { length: r.sessions }).map(function () { return el("i"); })) : el("span"),
-        el("span", { class: "k-mono k-ex-small", text: u.mins(r.mins) })]));
+        el("span", { class: "k-mono k-ex-small k-ex-nowrap", text: u.mins(r.mins) })]));
     });
-    if (g.paper) c.appendChild(el("div", { class: "k-ex-prow" }, [el("div", { class: "k-ex-grow" }, [el("div", { class: "k-ex-strong k-ex-ell", text: "紙 " + g.paper.title }),
-      u.muted(g.paper.outside ? "The week's practice paper · beyond this week's hours for it, so it is a suggestion" : "The week's practice paper · " + g.paper.done + " of " + g.paper.of + " sittings done")]), el("span"), el("span", { class: "k-mono k-ex-small", text: u.mins(g.paper.mins) })]));
+    if (g.paper) c.appendChild(el("div", { class: "k-ex-prow" }, [el("div", { class: "k-ex-grow" }, [el("div", { class: "k-ex-strong k-ex-prow-t", text: "紙 " + g.paper.title }),
+      u.muted(g.paper.outside ? "The week's practice paper · beyond this week's hours for it, so it is a suggestion" : "The week's practice paper · " + g.paper.done + " of " + g.paper.of + " sittings done")]), el("span"), el("span", { class: "k-mono k-ex-small k-ex-nowrap", text: u.mins(g.paper.mins) })]));
     if (!g.rows.length && !g.paper) c.appendChild(u.quiet("No topic stands out yet.", "Add marks by question or rate topics, and this fills in."));
     return c;
   }

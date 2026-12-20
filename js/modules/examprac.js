@@ -248,9 +248,9 @@
     });
     P.usage(function (e2, us) {
       side.appendChild(u.card([u.chead("Kept on this device", ""),
-        el("p", { class: "k-ex-body", text: "Your PDFs live in this browser's own store. They never sync, are never in a backup, and are never uploaded." }),
+        el("p", { class: "k-ex-body", text: "They stay in this browser unless you press Keep in my cloud on a paper; they are never in a backup." }),
         el("div", { class: "k-ex-grow" }), u.kv("Files", String(us ? us.files : 0)), u.kv("On this device", us ? KOS.ui.bytes(us.bytes) : "—"),
-        us && us.linked ? u.kv("Read from a connected folder", String(us.linked)) : null, u.kv("Synced", "none")].filter(Boolean), "k-ex-flexcard k-ex-fill", "exams.lib-device"));
+        us && us.linked ? u.kv("Read from a connected folder", String(us.linked)) : null, u.kv("Cloud copy", "Only papers you keep in your cloud")].filter(Boolean), "k-ex-flexcard k-ex-fill", "exams.lib-device"));
       var con = u.card([u.chead("Add a folder", "every PDF under it, matched by its path"),
         el("p", { class: "k-ex-body", text: "Pick the folder you keep papers in (Past Papers/…/Question Papers/2023-06 QP.pdf matches by itself). Files are copied into this browser." }),
         el("div", { class: "k-ex-actions" }, [el("label", { class: "k-btn k-btn--sm k-ex-filebtn" }, ["Choose folder", folderIn]),
@@ -352,14 +352,15 @@
     var wrap = el("div", { class: "k-ex-page", "data-ui": "exams.postmortem", style: "--s: " + (u.HUE[e.subject] || "var(--crimson)") });
     main.appendChild(wrap);
     var title = pm ? pm.lost + " marks lost." + (pm.units.length >= 3 ? " " + Math.round(pm.topThree) + " of them in three topics." : "") : e.marks != null ? (e.max ? e.marks + " of " + e.max + "." : "You got " + e.marks + ".") : "No marks yet.";
-    var line = pm ? [pm.units.slice(0, 3).map(function (x) { return x.label; }).join(", "), pm.tags[0] ? tagLabel(pm.tags[0].label) + " lost the most" : null, pm.untagged ? (Math.round(pm.untagged) === 1 ? "1 mark is" : Math.round(pm.untagged) + " marks are") + " untagged" : null].filter(Boolean).join(". ") + "." : "Add marks by question to see where they went.";
+    var line = pm ? [pm.units.slice(0, 3).map(function (x) { return x.label; }).join(", "), pm.tags[0] ? tagLabel(pm.tags[0].label) + " lost the most" : null, pm.untagged ? (Math.round(pm.untagged) === 1 ? "1 mark is" : Math.round(pm.untagged) + " marks are") + " untagged" : null].filter(Boolean).join(". ") + "." : "No per-question marks logged yet.";
     wrap.appendChild(el("section", { class: "k-ex-pmhero" }, [
       el("div", { class: "k-ex-grow" }, [el("div", { class: "k-ex-inline" }, [u.eyebrow("Post-mortem"), u.muted([e.paper || e.topic, e.timed && e.mins ? "timed " + e.mins + " min" : null, u.pretty(e.date)].filter(Boolean).join(" · "))]),
         el("h1", { class: "k-ex-pmtitle", text: title }), el("p", { class: "k-ex-hero-line", text: line })]),
       el("div", { class: "k-ex-pmfigs" }, [e.marks != null ? el("div", {}, [el("div", { class: "k-ex-fig k-ex-fig--44", text: String(e.marks) }), (e.max ? u.muted("of " + e.max + " · " + Math.round(100 * e.marks / e.max) + "%") : u.muted("marks · no total logged"))]) : null,
         e.predicted != null ? el("div", {}, [el("div", { class: "k-ex-fig k-ex-fig--22 k-ex-muted2", text: String(e.predicted) }), u.muted("you predicted")]) : null].filter(Boolean))]));
     if (!pm) {
-      wrap.appendChild(u.card([u.quiet("Add marks by question to see topics, what was asked and error tags.", ""), u.btn("Marks by question", "primary sm", function () { KOS.show("exams", { attempt: e.uid, page: "marks" }); })], "", "exams.pm-empty"));
+      wrap.appendChild(u.card([u.quiet("Add marks by question to see topics, what was asked and error tags.", ""),
+        el("div", { class: "k-ex-actions" }, [u.btn("Marks by question", "primary sm", function () { KOS.show("exams", { attempt: e.uid, page: "marks" }); }, { "data-ui": "exams.pm-marks" })])], "", "exams.pm-empty"));
       return;
     }
     var max = Math.max.apply(null, [1].concat(pm.units.map(function (x) { return x.marks; }), pm.whys.map(function (x) { return x.marks; }), pm.tags.map(function (x) { return x.marks; }), [pm.untagged]));
@@ -391,7 +392,7 @@
             context: "Scored " + q.got + " / " + q.max + " (−" + q.lost + " marks)" + (src ? " · " + src : ""),
             dedupeKey: "paper:" + e0.uid + ":" + q.q,
             deepLink: { view: "exams", arg: { attempt: e0.uid, page: "marks" } }
-          }, { hook: "exams.log-error", undoHook: "exams.log-undo", label: "+ Log error" }) : null,
+          }, { hook: "exams.log-error", undoHook: "exams.log-undo", label: "＋ Log error" }) : null,
           nodes[0] ? u.btn("Open the topic", "quiet sm", function () { KOS.show("ref", { subject: nodes[0].subject, ref: nodes[0].ref }); }) : null].filter(Boolean))], "k-ex-flexcard", "exams.pm-costly");
     })));
     var notRedo = pm.costly.filter(function (q) { return !q.redo; });
@@ -433,9 +434,11 @@
     wrap.appendChild(el("div", { class: "k-ex-grid2" }, [table, side]));
     var totalCard = u.card([], "", "exams.marks-total"), lostCard = u.card([], "k-ex-fill", "exams.marks-lost");
     side.appendChild(totalCard);
-    side.appendChild(u.card([u.chead("Keys", "no mouse needed"), el("div", { class: "k-ex-keys" }, [["Tab", "Got → next question"], ["1 – 0", "Toggle a tag (Alt+1–0 from Got)"], ["R", "Redo on or off"], ["↑ ↓", "Previous or next question"], ["Enter", "Save"]].reduce(function (a, k) {
+    var keysCard = u.card([u.chead("Keys", "no mouse needed"), el("div", { class: "k-ex-keys" }, [["Tab", "Got → next question"], ["1 – 0", "Toggle a tag (Alt+1–0 from Got)"], ["R", "Redo on or off"], ["↑ ↓", "Previous or next question"], ["Enter", "Save"]].reduce(function (a, k) {
       return a.concat([el("kbd", { class: "k-mono", text: k[0] }), el("span", { text: k[1] })]);
-    }, []))], "", "exams.marks-keys"));
+    }, []))], "k-ex-keyscard", "exams.marks-keys");
+    side.appendChild(keysCard);
+    if (KOS.view && KOS.view.listen) KOS.view.listen(wrap, document, "keydown", function (ev) { if (!ev.metaKey && !ev.ctrlKey && ev.key && ev.key.length) keysCard.setAttribute("data-kbd", ""); });
     side.appendChild(lostCard);
     if (KOS.examPapers && e.source && e.source.kind === "past-paper") {
       KOS.examPapers.list(function (err, files) {
@@ -505,9 +508,12 @@
       totalCard.appendChild(u.eyebrow("Total"));
       totalCard.appendChild(el("div", { class: "k-ex-bigfig-row" }, [el("span", { class: "k-ex-fig k-ex-fig--40", text: String(totalTyped != null ? totalTyped : s.got) }), u.muted("/ " + (e.max || s.max) + (totalTyped != null ? " as logged" : " from the questions"))]));
       if (s.any && totalTyped != null && s.got !== totalTyped) {
-        totalCard.appendChild(el("div", { class: "k-ex-note" }, [el("span", { "aria-hidden": "true", text: "ⓘ" }), el("span", {}, ["The questions add to ", el("b", { text: String(s.got) }), ", the total says ", el("b", { text: String(totalTyped) }), ". Not an error: a question may be missing or marked later. ",
-          el("button", { type: "button", class: "k-link", text: "Use " + s.got, onclick: function () { totalTyped = s.got; side_(); } }), " · ",
-          el("button", { type: "button", class: "k-link", text: "Keep " + totalTyped, onclick: function () { side_(); } })])]));
+        totalCard.appendChild(el("div", { class: "k-ex-note" }, [el("span", { "aria-hidden": "true", text: "ⓘ" }), el("div", { class: "k-ex-notebody" }, [
+          el("span", {}, ["The questions add to ", el("b", { text: String(s.got) }), ", the total says ", el("b", { text: String(totalTyped) }), ". Not an error: a question may be missing or marked later."]),
+          el("div", { class: "k-ex-actions", "data-ui": "exams.total-choice" }, [
+            u.btn("Use " + s.got, "sm", function () { totalTyped = s.got; side_(); }, { "data-ui": "exams.total-use" }),
+            u.btn("Keep " + totalTyped, "quiet sm", function () { side_(); }, { "data-ui": "exams.total-keep" })
+          ])])]));
       }
       var lost = {}, untagged = 0, all = 0;
       rows.forEach(function (q) {

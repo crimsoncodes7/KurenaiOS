@@ -103,9 +103,11 @@
     fill.setAttribute("transform", "rotate(-90 " + S / 2 + " " + S / 2 + ")");
     fill.style.setProperty("--c", C.toFixed(1));
     svg.appendChild(track); svg.appendChild(fill);
+    var isToday = !a.date || a.date === KOS.srs.todayISO();
+    var untilText = a.time ? "until " + (isToday ? a.time : u.pretty(a.date) + " · " + a.time) : a.date ? u.pretty(a.date) : "";
     var phase = el("div", { class: "k-exr-phase", "aria-hidden": "true", text: PHASES[0] });
     var clock = el("div", { class: "k-exr-clock k-mono", text: countText(m0, a) });
-    var until = el("div", { class: "k-exr-until", text: a.time ? "until " + a.time : a.date ? U().pretty(a.date) : "" });
+    var until = el("div", { class: "k-exr-until", "data-ui": "exams.room-until", text: untilText });
     var ring = el("div", { class: "k-exr-ring", "data-done": m0 != null && m0 <= 0 ? "" : null }, [svg, el("div", { class: "k-exr-well" }, [phase, clock, until])]);
     var th = things(a), bl = blacklist(a), day = X.checklist(a).filter(function (c) { return c.group === "day" || c.id === "d:calc"; });
     room.appendChild(el("div", { class: "k-exr-top" }, [el("img", { src: "assets/brand/kurenai-bloom.png", alt: "", class: "k-exr-logo" }),
@@ -143,7 +145,7 @@
     }, 4000);
     /* the countdown changes once a minute; announcements at 15 and 5 */
     var said = {};
-    u.announce("Exam Room. " + (m0 != null && m0 > 0 ? m0 + " minutes until " + a.time : a.time ? "" : "") + (where ? ", " + where : "") + ".");
+    u.announce("Exam Room. " + (m0 != null && m0 > 0 ? countText(m0, a) + (untilText ? " " + untilText : "") : untilText) + (where ? ", " + where : "") + ".");
     var tick = setInterval(function () {
       if (!document.body.contains(room)) { clearInterval(tick); if (lock && lock.release) { try { lock.release(); } catch (e) { /* gone */ } } return; }
       var m = minutesTo(a, new Date());
@@ -151,16 +153,30 @@
       if (m != null && m <= 0) ring.setAttribute("data-done", "");
       [15, 5].forEach(function (n) { if (m === n && !said[n]) { said[n] = true; u.announce(n + " minutes."); } });
     }, 60000);
-    /* CARBON-SWEEP2-3: the timers and the wake lock end with the page
-       (invariant 166), not a minute later; a lock granted after that is
-       let go at once */
-    var stopped = false;
+    /* CARBON-SWEEP2-3 / EX-18: the timers and the wake lock end with the page
+       (invariant 166), and a wake lock dropped when the device switches away
+       is re-requested on visibilitychange while the room is open */
+    var stopped = false, asking = false;
+    function wantLock() {
+      if (stopped || lock || asking || !document.body.contains(room)) return;
+      if (document.visibilityState && document.visibilityState !== "visible") return;
+      if (!navigator.wakeLock || !navigator.wakeLock.request) return;
+      asking = true;
+      navigator.wakeLock.request("screen").then(function (l) {
+        asking = false;
+        if (stopped || !document.body.contains(room)) { if (l && l.release) { try { l.release(); } catch (e) { /* gone */ } } return; }
+        lock = l;
+        if (l && l.addEventListener) l.addEventListener("release", function () { if (lock === l) lock = null; });
+      }, function () { asking = false; });
+    }
     function stop() {
       stopped = true; clearInterval(breath); clearInterval(tick);
-      if (lock && lock.release) { try { lock.release(); } catch (e) { /* gone */ } }
+      if (lock && lock.release) { try { lock.release(); } catch (e) { /* already gone */ } }
       lock = null;
     }
     if (KOS.view && KOS.view.onDispose) KOS.view.onDispose(stop);
-    if (navigator.wakeLock && navigator.wakeLock.request) navigator.wakeLock.request("screen").then(function (l) { lock = l; if (stopped) stop(); }, function () { /* not allowed here */ });
+    if (KOS.view && KOS.view.listen) KOS.view.listen(room, document, "visibilitychange", wantLock);
+    else document.addEventListener("visibilitychange", wantLock);
+    wantLock();
   };
 })();
