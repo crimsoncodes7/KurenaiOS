@@ -1262,11 +1262,11 @@
     longPress(root, dk);
 
     function paint() {
-      var narrow = phone();
+      var narrow = phone(), compact = narrow && window.innerWidth < 400;
       var radios = [].slice.call(tools.querySelectorAll("[role='radio']")), hasTab = false;
       radios.forEach(function (b) {
         var id = b.getAttribute("data-tool"), on = id === dk.tool();
-        b.hidden = narrow && (id === "lasso" || id === "shape" || id === "ruler");
+        b.hidden = narrow && (id === "lasso" || id === "shape" || id === "ruler" || (compact && id === "hl"));
         b.setAttribute("aria-checked", String(on));
         var tab = on && !b.hidden;
         b.tabIndex = tab ? 0 : -1;
@@ -1325,6 +1325,7 @@
     function more(anchor) {
       var items = [];
       if (phone()) {
+        if (window.innerWidth < 400 && six.indexOf("hl") >= 0) items.push({ label: "Highlight", onSelect: function () { dk.setTool("hl"); } });
         if (six.indexOf("lasso") >= 0) items.push({ label: "Lasso", onSelect: function () { dk.setTool("lasso"); } });
         if (six.indexOf("shape") >= 0) items.push({ label: "Shape", onSelect: function () { dk.setTool("shape"); } });
         if (six.indexOf("ruler") >= 0) items.push({ label: "Ruler", onSelect: function () { dk.setTool("ruler"); } });

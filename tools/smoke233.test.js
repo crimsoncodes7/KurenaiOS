@@ -411,27 +411,66 @@ async function main() {
           const undo = pal.querySelector("[data-ui~='ink.undo']");
           const redo = pal.querySelector("[data-ui~='ink.redo']");
           const gr = grip.getBoundingClientRect(), mr = more.getBoundingClientRect();
-          const gHit = document.elementFromPoint(gr.left + gr.width / 2, gr.top + gr.height / 2);
-          const mHit = document.elementFromPoint(mr.left + mr.width / 2, mr.top + mr.height / 2);
+          const checkHit = (el) => {
+            const r = el.getBoundingClientRect();
+            const pts = [
+              [r.left + r.width / 2, r.top + r.height / 2],
+              [r.left + 2, r.top + r.height / 2],
+              [r.right - 2, r.top + r.height / 2],
+              [r.left + r.width / 2, r.top + 2],
+              [r.left + r.width / 2, r.bottom - 2]
+            ];
+            return pts.every(([x, y]) => {
+              const h = document.elementFromPoint(x, y);
+              return !!(h && (h === el || el.contains(h)));
+            });
+          };
+          const visBtns = [...pal.querySelectorAll("button")].filter((b) => !b.hidden && b.offsetParent !== null);
+          const btnChecks = visBtns.map((b) => {
+            const r = b.getBoundingClientRect();
+            return {
+              ui: b.getAttribute("data-ui") || b.getAttribute("data-tool") || b.getAttribute("aria-label"),
+              w: Math.round(r.width), h: Math.round(r.height),
+              left: Math.round(r.left), right: Math.round(r.right),
+              hitOk: checkHit(b)
+            };
+          });
           more.click();
           await new Promise((r) => setTimeout(r, 120));
           const items = [...document.querySelectorAll("[role='menuitem']")].map((x) => x.textContent.trim());
+          let hlRovingOk = true;
+          if (window.innerWidth < 400) {
+            const hlItem = [...document.querySelectorAll("[role='menuitem']")].find((x) => x.textContent.trim() === "Highlight");
+            if (hlItem) {
+              hlItem.click();
+              await new Promise((r) => setTimeout(r, 80));
+              const visTab0 = [...pal.querySelectorAll("[role='radio']")].filter((b) => !b.hidden && b.offsetParent !== null && b.tabIndex === 0).length;
+              hlRovingOk = visTab0 >= 1;
+              const penBtn = pal.querySelector("[role='radio'][data-tool='pen']");
+              if (penBtn) penBtn.click();
+            } else hlRovingOk = false;
+          }
           if (KOS.ui.closeMenus) KOS.ui.closeMenus();
           return {
             innerW: window.innerWidth,
-            palLeft: Math.round(pr.left), palRight: Math.round(pr.right), palTop: Math.round(pr.top), palBottom: Math.round(pr.bottom),
-            gripW: Math.round(gr.width), gripH: Math.round(gr.height), gripHit: !!(gHit && (gHit === grip || grip.contains(gHit))), gripGot: gHit ? gHit.tagName + "." + gHit.className : null,
-            moreW: Math.round(mr.width), moreH: Math.round(mr.height), moreHit: !!(mHit && (mHit === more || more.contains(mHit))), moreGot: mHit ? mHit.tagName + "." + mHit.className : null,
+            scrollW: pal.scrollWidth, clientW: pal.clientWidth,
+            palLeft: Math.round(pr.left), palRight: Math.round(pr.right),
+            gripW: Math.round(gr.width), gripH: Math.round(gr.height), gripHit: checkHit(grip),
+            moreW: Math.round(mr.width), moreH: Math.round(mr.height), moreRight: Math.round(mr.right), moreHit: checkHit(more),
             undoRight: Math.round(undo.getBoundingClientRect().right),
             redoRight: Math.round(redo.getBoundingClientRect().right),
-            items
+            btnChecks, hlRovingOk, items
           };
         })()`);
         assert(!res.err, dev + ": " + res.err);
-        assert(res.gripW >= 44 && res.gripH >= 44 && res.gripHit, dev + " EX-12: grip < 44 or blocked: " + JSON.stringify(res));
-        assert(res.moreW >= 44 && res.moreH >= 44 && res.moreHit, dev + " EX-12: More btn < 44 or blocked: " + JSON.stringify(res));
-        assert(res.palLeft >= 0 && res.palRight <= res.innerW && res.redoRight <= res.palRight + 1,
-          dev + " EX-12/EX-03: palette or Redo overflows viewport: " + JSON.stringify(res));
+        assert(res.scrollW <= res.clientW, dev + " EX-12: palette has horizontal scroll overflow: " + JSON.stringify({ scrollW: res.scrollW, clientW: res.clientW }));
+        assert(res.gripW >= 44 && res.gripH >= 44 && res.gripHit, dev + " EX-12: grip < 44 or masked: " + JSON.stringify(res));
+        assert(res.moreW >= 44 && res.moreH >= 44 && res.moreHit, dev + " EX-12: More btn < 44 or masked: " + JSON.stringify(res));
+        assert(res.palLeft >= 0 && res.palRight <= res.innerW && res.moreRight <= res.palRight + 1 && res.redoRight <= res.palRight + 1,
+          dev + " EX-12/EX-03: palette, Redo or More overflows viewport: " + JSON.stringify(res));
+        assert(res.btnChecks.length >= 7 && res.btnChecks.every((b) => b.w >= 44 && b.h >= 44 && b.hitOk),
+          dev + " EX-12: palette button < 44×44 or edge-overlapped: " + JSON.stringify(res.btnChecks));
+        assert(res.hlRovingOk, dev + " EX-12: activating Highlight from More did not preserve visible roving tabIndex=0");
         assert(res.items.includes("Text") && res.items.includes("Image…"),
           dev + " EX-12: More menu missing Text/Image: " + JSON.stringify(res.items));
       }
@@ -549,26 +588,41 @@ async function main() {
       assert(mac.hasNxList && mac.nxRows === 5 && mac.hasMore,
         "EX-11: Next week rows should be capped at 5 + 'and N more': " + JSON.stringify(mac));
 
-      await setVP(ch, 402, 874, true);
-      await show(ch, "exams", "plan", "[data-ui~='exams.planner']");
-      const mob = await ch.evaluate(`(() => {
-        const ghead = document.querySelector("[data-ui~='exams.pgroup'] .k-ex-ghead");
-        const total = ghead ? ghead.lastElementChild : null;
-        const prow = document.querySelector(".k-ex-prow");
-        const pt = prow ? prow.querySelector(".k-ex-prow-t") : null;
-        const blocks = prow ? prow.querySelector(".k-ex-blocks") : null;
-        const why = prow ? prow.querySelector(".k-ex-prow-why") : null;
-        return {
-          totalWS: total ? getComputedStyle(total).whiteSpace : "",
-          ptWS: pt ? getComputedStyle(pt).whiteSpace : "",
-          ptHasChip: !!(pt && pt.querySelector(".k-chip")),
-          blocksBelow: !!(blocks && pt && blocks.getBoundingClientRect().top >= pt.getBoundingClientRect().bottom - 2),
-          hasWhy: !!why
-        };
-      })()`);
-      assert(mob.totalWS === "nowrap", "EX-06: group total can wrap: " + mob.totalWS);
-      assert(mob.ptWS === "normal" && !mob.ptHasChip, "EX-06: topic title still nowrap or holds chip: " + JSON.stringify(mob));
-      assert(mob.blocksBelow && mob.hasWhy, "EX-06: session blocks not moved under text on iPhone: " + JSON.stringify(mob));
+      for (const [w, h, dev] of [[402, 874, "iphone-402"], [375, 812, "iphone-375"]]) {
+        await setVP(ch, w, h, true);
+        await show(ch, "exams", "plan", "[data-ui~='exams.planner']");
+        const mob = await ch.evaluate(`(() => {
+          const ghead = document.querySelector("[data-ui~='exams.pgroup'] .k-ex-ghead");
+          const total = ghead ? ghead.lastElementChild : null;
+          const prows = [...document.querySelectorAll(".k-ex-prow")];
+          const rowChecks = prows.map((row) => {
+            const grow = row.querySelector(".k-ex-grow");
+            const pt = row.querySelector(".k-ex-prow-t");
+            const blocks = row.querySelector(".k-ex-blocks");
+            const dur = row.lastElementChild;
+            const gr = grow.getBoundingClientRect(), ptr = pt.getBoundingClientRect(), dr = dur.getBoundingClientRect();
+            return {
+              title: pt.textContent.trim().slice(0, 32),
+              sessionless: !blocks,
+              ptWS: getComputedStyle(pt).whiteSpace,
+              ptHasChip: !!pt.querySelector(".k-chip"),
+              durBesideTitle: dr.left >= gr.right - 2 && dr.top < gr.bottom && dr.bottom > gr.top,
+              blocksBelow: !blocks || blocks.getBoundingClientRect().top >= ptr.bottom - 2
+            };
+          });
+          return {
+            totalWS: total ? getComputedStyle(total).whiteSpace : "",
+            rowCount: rowChecks.length,
+            sessionlessCount: rowChecks.filter((r) => r.sessionless).length,
+            badRows: rowChecks.filter((r) => r.ptWS !== "normal" || r.ptHasChip || !r.durBesideTitle || !r.blocksBelow)
+          };
+        })()`);
+        assert(mob.totalWS === "nowrap", dev + " EX-06: group total can wrap: " + mob.totalWS);
+        assert(mob.rowCount > 0 && mob.sessionlessCount > 0,
+          dev + " EX-06: expected both sessioned and sessionless planner rows: " + JSON.stringify(mob));
+        assert(mob.badRows.length === 0,
+          dev + " EX-06: planner rows failed Row 1 Col 2 duration / 2-line wrap / blocks layout: " + JSON.stringify(mob.badRows));
+      }
     });
 
     /* ---------------- H · EX-08, EX-19, EX-41 (& EX-29) ---------------- */
@@ -669,7 +723,7 @@ async function main() {
         document.dispatchEvent(new Event("visibilitychange"));
         await new Promise((r) => setTimeout(r, 80));
         const after = window.__wlCalls;
-        document.documentElement.setAttribute("data-theme", "dawn");
+        document.documentElement.setAttribute("data-theme", "atelier-dawn");
         const dawnRightBg = getComputedStyle(document.querySelector(".k-exr-right")).backgroundColor;
         document.documentElement.removeAttribute("data-theme");
         return { until, rightBg, metaBg, dawnRightBg, before, after };
