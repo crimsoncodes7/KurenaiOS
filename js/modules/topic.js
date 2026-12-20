@@ -1029,6 +1029,13 @@
     else {
       recallHolder = el("div", { class: "k-insp-recall" });
       renderRecallSections(recallHolder, sid, ref);
+      if (KOS.ink) {
+        var inkKey = KOS.ink.topicDoc(sid, ref);
+        KOS.view.listen(recallHolder, window, "kos-ink", function (e) {
+          var doc = e.detail && e.detail.doc;
+          if (!doc || doc === inkKey) renderRecallSections(recallHolder, sid, ref);
+        });
+      }
       body.appendChild(recallHolder);
     }
     /* frame 23a: the quick note — always open, no Save. What is typed is
