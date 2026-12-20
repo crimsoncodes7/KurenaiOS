@@ -1,31 +1,4 @@
-/* Kurenai OS — core/codeui.js
-   The Code primitives (design 26·kit), built once and used by every Code
-   surface: lessons, the Practice tab, tasks, retrieval and settings.
-
-     editor(opts)         a textarea under a highlighting overlay: Tab /
-                          Shift+Tab indent, Enter keeps it, Ctrl/⌘+Enter
-                          runs, Esc then Tab leaves (never a trap); the
-                          status bar shows state · position · indent · keys.
-                          States: idle, focused, running (read-only),
-                          compile error (line + squiggle), runtime error,
-                          timeout. Live help: codehelp.js.
-     highlight(src)       the IDE colours (frame 19a) as k-t spans
-     results(check, opts) the results list: a real <ul>; waiting, running
-                          (placeholder rows), results, or the error card
-     errorCard(err)       compile · exception · did not finish: the raw
-                          message, a plain sentence, "Usually because…"
-     hintLadder(o)        three rungs; a rung opens only after the one above
-     evidence(level)      In-app ✓ · Self-run ◐ · CI-verified ◆
-     strands(list)        the L · E · S chips
-     dot(band) / days()   the freshness dot, always with its days printed
-     stagePath(o)         units as squares, capstones as diamonds
-     listing(run, o)      a runnable code block in notes: Run · Reset · Copy
-     keyBar(textarea)     the phone's symbol bar
-     reward(outcome)      "◆ +18 XP · …" or "No reward · why"
-
-   Classes are k-ced / k-cx (presentation only, invariant 26); logic and
-   tests read the data-ui hooks. Nothing here writes the store except the
-   listing's run evidence, through KOS.code.                              */
+/* Kurenai OS — core/codeui.js (Code primitives: editor, results, errors, hints, stagePath, listing, keyBar) */
 (function () {
   "use strict";
   window.KOS = window.KOS || {};
@@ -254,16 +227,19 @@
     if (err && err.kind === "runtime") return runtimeCard(opts);
     var x = KOS.codeRun.explain(err);
     if (!x) return null;
-    var isRunner = err.kind === "runner";
+    var isRunner = err.kind === "runner", isSqlTo = err.kind === "timeout" && err.runner === "sql";
+    var plain = isSqlTo ? "The query did not finish in time."
+      : err.kind === "timeout" ? "Did not finish — is there a loop whose condition never becomes false?" : x.plain;
+    var why = isSqlTo ? "a join without an ON clause or a very large cross join." : x.usually;
     return el("div", { class: isRunner ? "k-cx-err k-cx-rtcard" : "k-cx-err", "data-ui": "code.error-card", "data-kind": err.kind, role: "group", "aria-label": x.kind }, [
       el("div", { class: "k-cx-err-head" }, [
         el("b", { text: (isRunner ? "◇ " : "✗ ") + x.kind }),
         err.kind === "timeout" || isRunner ? null : el("span", { class: "k-mono", text: x.code }),
         x.line ? el("span", { class: "k-cx-err-line", text: "line " + x.line }) : null
       ].filter(Boolean)),
-      x.msg ? el("p", { class: isRunner ? "k-cx-err-plain" : "k-cx-err-raw k-mono", text: err.kind === "timeout" && opts.caseNo ? x.msg.replace(/\.$/, "") + " in case " + opts.caseNo + "." : x.msg }) : null,   // CO-41: the stop's own words
-      !isRunner && x.plain ? el("p", { class: "k-cx-err-plain", text: err.kind === "timeout" ? "Did not finish — is there a loop whose condition never becomes false?" : x.plain }) : null,
-      x.usually ? el("p", { class: "k-cx-err-why", text: "Usually because: " + x.usually }) : null,
+      x.msg ? el("p", { class: isRunner ? "k-cx-err-plain" : "k-cx-err-raw k-mono", text: err.kind === "timeout" && opts.caseNo ? x.msg.replace(/\.$/, "") + " in case " + opts.caseNo + "." : x.msg }) : null,
+      !isRunner && plain ? el("p", { class: "k-cx-err-plain", text: plain }) : null,
+      why ? el("p", { class: "k-cx-err-why", text: "Usually because: " + why }) : null,
       opts.after ? el("p", { class: "k-cx-err-after", text: opts.after }) : null
     ].filter(Boolean));
   }
@@ -322,8 +298,11 @@
   var fmtB = function (b) { return b == null ? "?" : KOS.ui.bytes(b); };
   /* where Run would answer: the reason in one sentence and the ways forward */
   function runtimeCard(opts) {
+    opts = opts || {};
     var rt = KOS.codeRun.runtime();
     var file = rt.state === "file";
+    var tail = opts.context === "task" ? "Check needs the full runtime too. "
+      : opts.context && opts.context !== "listing" ? "" : "You can still read the listing and its output below. ";
     return el("div", { class: "k-cx-err k-cx-rtcard", "data-ui": "code.runtime-card", "data-kind": "runtime", role: "group", "aria-label": "Needs the full C# runtime" }, [
       el("div", { class: "k-cx-err-head" }, [el("b", { text: "◇ The in-app runner can't run this" })]),
       el("p", { class: "k-cx-err-plain", text: file
@@ -333,7 +312,7 @@
         el("button", { type: "button", class: "k-btn k-btn--primary k-btn--sm", "data-ui": "code.runtime-get", text: "Get the full runtime", onclick: function () { runtimeOffer({ onReady: opts.onReady }); } }),
         opts.saveLater ? el("button", { type: "button", class: "k-btn k-btn--sm", text: "Save for the computer", onclick: opts.saveLater }) : null
       ].filter(Boolean)),
-      el("p", { class: "k-cx-err-after", text: "You can still read the listing and its output below. Nothing is uploaded: your code runs only on this device." })
+      el("p", { class: "k-cx-err-after", text: tail + "Nothing is uploaded: your code runs only on this device." })
     ].filter(Boolean));
   }
   /* the offer → downloading → ready (or offline, or failed) dialog */
@@ -451,6 +430,11 @@
       return box;
     }
     if (check.compile) {
+      if (check.compile.kind === "runtime") {
+        sum.textContent = "Needs the full C# runtime";
+        box.appendChild(errorCard(check.compile, { context: opts.context || "task", onReady: opts.onReady }));
+        return box;
+      }
       sum.textContent = "Compile error " + check.compile.code + (check.compile.line ? " on line " + check.compile.line : "");
       box.appendChild(errorCard(check.compile, { after: "The results list is replaced until it compiles. Nothing was run." }));
       return box;
