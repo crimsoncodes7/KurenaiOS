@@ -288,6 +288,7 @@
 
 @media (max-width: 560px) {
 .k-help-pager { flex-direction: column; }
+.k-help-page { flex: none; }
 .k-help-release { grid-template-columns: minmax(0, 1fr); gap: var(--sp-4); }
 /* the numbers are read from the legend; the picture opens at full size */
 .k-hshot-n { inline-size: var(--sp-18); block-size: var(--sp-18); }
