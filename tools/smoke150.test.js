@@ -176,6 +176,13 @@ step("D · a part that cannot be read is named, never a backup not made", async 
   eq([head.missing, "ink" in head], [[{ part: "ink", reason: "the disk said no" }], false], "the file says so in its first line");
   const r = await restore(o.blob);
   assert(r.missingSections.indexOf("ink (not in this backup: the disk said no)") !== -1, "the restore says so: " + r.missingSections.join(" · "));
+  /* a store that answers at once does not end the backup before the others have */
+  const med = K.mediadb.exportAll;
+  let calls = 0, early;
+  K.mediadb.exportAll = (c) => c(new Error("at once"));
+  try { early = await cb((c) => K.store.snapshotFull((e, v) => { calls++; c(e, JSON.parse(JSON.stringify(v))); }, { partial: true })); } finally { K.mediadb.exportAll = med; }
+  for (let i = 0; i < 20; i++) await app.settle();
+  eq([calls, "money" in early, "attempts" in early], [1, true, true], "answered once, with every other part in it");
   /* a file the browser can no longer read rides by its record */
   const ex = K.attach.exportEach;
   K.attach.exportEach = (onItem, done) => ex((meta, blob, next) => onItem(meta, meta.name === "scan.png" ? { size: 10, type: "image/png", slice: () => ({ arrayBuffer: () => Promise.reject(new Error("gone")) }) } : blob, next), done);

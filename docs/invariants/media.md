@@ -18,7 +18,10 @@ Read this file before editing or testing anything in its domain.
    `-statemirror`. THE STORE REGISTRY (`js/core/stores.js`, `KOS.stores`,
    RC4) has one row per database: what it holds, the key the full backup
    carries it under (or why it does not), its count and what Reset
-   everything does to it. Backup & Restore's "What a backup covers" and
+   everything does to it. THE FULL BACKUP, ITS RESTORE AND THE CHECKPOINTS
+   READ THE SAME ROWS (Phase 5): a new store that rides the backup is one row
+   (`own`, `part`, `got`, `none`), never a branch in store.js; smoke253 takes
+   every part there and back. Backup & Restore's "What a backup covers" and
    "Not in the file", and Reset everything (a verified checkpoint, then
    every database but the checkpoints, keeping only the provider sign-ins
    in the media kv, then the state and a reload) are drawn from it; a
