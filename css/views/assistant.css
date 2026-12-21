@@ -525,7 +525,6 @@ animation: asstDrawerIn var(--dur-drawer) var(--ease);
 .k-asst-chip-select, .k-asst-chip-btn { min-block-size: var(--hit-coarse); min-inline-size: var(--hit-coarse); display: inline-flex; align-items: center; justify-content: center; padding-inline: var(--sp-12); }
 .k-asst-input { min-block-size: var(--hit-coarse); }
 .k-asst-sched-on { min-block-size: var(--hit-coarse); }
-.k-asst-permbar .k-asst-filter, .k-asst-permbar-end .k-btn { min-block-size: var(--hit-coarse); }
 .k-asst-send { min-inline-size: var(--hit-coarse); min-block-size: var(--hit-coarse); }
 .k-asst-x, .k-asst-add { min-inline-size: var(--hit-dense); min-block-size: var(--hit-dense); }
 }
@@ -622,8 +621,9 @@ animation: asstDrawerIn var(--dur-drawer) var(--ease);
 .k-asst-steps, .k-asst-proposal, .k-asst-confirm, .k-asst-receipt, .k-asst-alert { margin-inline-start: 0; }
 }
 
-/* AA-14: the day toggles stay circles on touch (they were 32×44 ovals) */
+/* AA-14 / AA-22: coarse-pointer touch targets stay >= 44px after width tiers */
 @media (pointer: coarse) {
 .k-asst-day { inline-size: var(--hit-coarse); block-size: var(--hit-coarse); min-inline-size: var(--hit-coarse); }
+.k-asst-permbar .k-asst-filter, .k-asst-permbar-end .k-btn { min-block-size: var(--hit-coarse); }
 }
 }
