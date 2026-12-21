@@ -528,7 +528,7 @@ step("Z · Boot JS 0 B delta (<= 5,370,002 B), smoke230 <= 9 keys, smoke119 === 
     for (const x of m[1].matchAll(/src="([^"]+)"/g)) held.add(x[1]);
   }
   const bootFiles = [...html.matchAll(/<script[^>]*\ssrc="([^"]+)"/g)].map((m) => m[1])
-    .filter((s) => !s.startsWith("http") && !held.has(s) && fs.existsSync(path.join(ROOT, s)));
+    .filter((s) => !s.startsWith("http") && s !== "js/env.local.js" && !held.has(s) && fs.existsSync(path.join(ROOT, s)));   /* the gitignored config is not app code (as smoke205) */
   const bootBytes = bootFiles.reduce((s, f) => s + fs.statSync(path.join(ROOT, f)).size, 0);
   assert(bootBytes <= 5370002, `Boot JS exceeds budget: ${bootBytes} > 5370002`);
   assert(bootBytes <= 5353395, `Boot JS grew past Wave 11 baseline (5,353,395 B): ${bootBytes}`);
