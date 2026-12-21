@@ -605,7 +605,7 @@ button.k-gv-row[aria-expanded="true"] { background: var(--s2); border-radius: va
 .k-gv-ware > .k-gv-ware-foot { display: flex; align-items: center; gap: var(--sp-6); padding: var(--sp-8) var(--sp-14) var(--sp-14); }
 .k-gv-ware > .k-gv-ware-foot > .k-btn { inline-size: auto; border-radius: var(--r-pill); }
 .k-gv-ware-gap { flex: 1 1 0; }
-.k-gv-ware .k-chip[data-tone="gold"] { background: color-mix(in oklch, var(--gold) 18%, transparent); color: var(--gold); }
+.k-gv-ware .k-chip[data-tone="gold"] { --chip-c: var(--gold); }
 /* the painted previews, each at its kind's aspect */
 .k-gv-apv { block-size: auto; aspect-ratio: 4 / 3; background: var(--s2); }
 .k-gv-apv[data-kind="outfit"] { aspect-ratio: 3 / 4; background: radial-gradient(70% 60% at 50% 30%, color-mix(in oklch, var(--crimson) 14%, var(--s1)), var(--s1) 78%); }
@@ -689,6 +689,11 @@ button.k-gv-row[aria-expanded="true"] { background: var(--s2); border-radius: va
 .k-gv-sheet-note { flex: 1 1 100%; margin: 0; }
 .k-gv-sheet-dlg .k-dialog-foot > .k-btn { flex: 1 1 auto; min-inline-size: max-content; }
 .k-gv-ware > .k-gv-ware-foot > .k-btn { min-block-size: var(--hit-coarse); }
+}
+@media (max-width: 560px) {
+/* AX-42: stack name over price so 2-column phone cards do not truncate short titles */
+.k-gv-ware > .k-gv-ware-h { flex-wrap: wrap; row-gap: var(--sp-4); }
+.k-gv-ware-h .k-gv-ware-name { flex: 1 1 100%; white-space: normal; overflow: visible; text-overflow: clip; }
 }
 
 /* ================= Avatar & profile on the Stage (1 November 2026) ================= */

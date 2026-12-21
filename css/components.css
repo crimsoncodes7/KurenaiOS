@@ -70,12 +70,12 @@ transition: background var(--dur-fast) var(--ease), color var(--dur-fast) var(--
 .k-seg-item[aria-current="page"], .k-seg-item[aria-selected="true"], .k-seg-item[aria-pressed="true"] { background: var(--text); color: var(--bg); font-weight: var(--weight-semibold); }
 .k-seg-mark { font-family: var(--font-kanji); color: var(--muted); }
 .k-seg-item[aria-current="page"] .k-seg-mark, .k-seg-item[aria-selected="true"] .k-seg-mark { color: inherit; }
-.k-seg-count { font: var(--weight-semibold) var(--fs-11) var(--font-mono); padding: 0 var(--sp-6); border-radius: var(--r-pill); background: var(--wash-crimson); color: var(--crimson); }
+.k-seg-count { font: var(--weight-semibold) var(--fs-11) var(--font-mono); padding: 0 var(--sp-6); border-radius: var(--r-pill); background: var(--wash-crimson); color: var(--seg-count-ink); }
 .k-seg-count:empty { display: none; }
 .k-seg-sep { flex: 0 0 auto; inline-size: var(--hairline); margin: var(--sp-6) var(--sp-4); background: var(--line); }
 .k-seg-dot { inline-size: var(--sp-7); block-size: var(--sp-7); flex: 0 0 auto; border-radius: 50%; background: var(--dot, var(--muted)); }
-.k-seg-count[data-tone="urgent"] { background: var(--alarm-wash); color: var(--alarm); }
-.k-seg-count[data-tone="neutral"] { background: var(--s2); color: var(--muted); }
+.k-seg-count[data-tone="urgent"] { background: var(--alarm-wash); color: var(--seg-count-urgent-ink); }
+.k-seg-count[data-tone="neutral"] { background: var(--s2); color: var(--seg-count-neutral-ink); }
 .k-seg-item[aria-current="page"] .k-seg-count, .k-seg-item[aria-selected="true"] .k-seg-count { background: var(--bg); color: var(--text); }
 /* the section sub-navigation: the main group in a track, the rest loose
    pills after a divider (Study: subjects | Review · Assignments · Exams) */
@@ -158,8 +158,8 @@ transition: background var(--dur-fast) var(--ease), color var(--dur-fast) var(--
 .k-btn[aria-pressed="true"], .k-btn[aria-expanded="true"] { background: var(--s2); }
 .k-btn--primary { background: var(--crimson); color: var(--crimson-ink); box-shadow: none; font-weight: var(--weight-semibold); font-size: var(--fs-13-5); padding-inline: var(--sp-18); }
 .k-btn--primary:hover { background: var(--crimson-hi); }
-.k-btn--danger { background: color-mix(in oklch, var(--red) 30%, transparent); color: var(--red-soft); box-shadow: none; font-weight: var(--weight-semibold); }
-.k-btn--danger:hover { background: color-mix(in oklch, var(--red) 40%, transparent); }
+.k-btn--danger { background: var(--danger-btn-bg); color: var(--danger-btn-ink); box-shadow: none; font-weight: var(--weight-semibold); }
+.k-btn--danger:hover { background: var(--danger-btn-bg-hover); }
 .k-btn--quiet { box-shadow: none; color: var(--muted); }
 .k-btn--quiet:hover { color: var(--text); background: var(--s2); }
 .k-btn--sm { padding: var(--sp-6) var(--sp-14); font-size: var(--fs-12-5); }
@@ -199,10 +199,10 @@ button.k-day-row:hover .k-day-title { text-decoration: underline; text-decoratio
 .k-day-row[data-state~="done"] .k-day-bar { opacity: 0.4; }
 .k-days-dot { inline-size: var(--day-dot); block-size: var(--day-dot); flex: 0 0 auto; display: grid; place-items: center; border-radius: 50%; background: var(--s2); font-size: var(--fs-14); font-weight: var(--weight-semibold); }
 .k-days-dot[data-state~="now"] { background: var(--alarm); color: var(--alarm-ink); }
-.k-days-dot[data-state~="late"] { background: color-mix(in oklch, var(--red) 30%, transparent); color: var(--red-soft); }
+.k-days-dot[data-state~="late"] { background: var(--danger-btn-bg); color: var(--danger-btn-ink); }
 
 /* ---------- chips ---------- */
-.k-chip { display: inline-flex; align-items: center; gap: var(--sp-4); padding: var(--sp-2) var(--sp-9); border-radius: var(--r-pill); background: color-mix(in oklch, var(--chip-c, var(--text-2)) 18%, transparent); color: var(--chip-c, var(--text-2)); font-size: var(--fs-11-5); white-space: nowrap; }
+.k-chip { --chip-c: var(--text-2); display: inline-flex; align-items: center; gap: var(--sp-4); padding: var(--sp-2) var(--sp-9); border-radius: var(--r-pill); background: color-mix(in oklch, var(--chip-c) 18%, transparent); color: oklch(from var(--chip-c) calc(l + var(--chip-l-shift)) c h); font-size: var(--fs-11-5); white-space: nowrap; }
 .k-chip[data-tone="crimson"] { --chip-c: var(--crimson); }
 .k-chip[data-tone="danger"] { --chip-c: var(--alarm); }
 .k-chip[data-tone="teal"] { --chip-c: var(--teal); }
@@ -211,6 +211,7 @@ button.k-day-row:hover .k-day-title { text-decoration: underline; text-decoratio
 .k-chip[data-tone="red"] { --chip-c: var(--red); }
 .k-chip[data-tone="bloom"] { --chip-c: var(--bloom); }
 .k-chip[data-tone="muted"] { --chip-c: var(--muted); }
+.k-chip[data-tone="gold"] { --chip-c: var(--gold); }
 
 /* ---------- progress: 4–6px bars, radius = height, track --s2 ---------- */
 .k-bar { position: relative; block-size: var(--bar-h, var(--bar-4)); border-radius: var(--bar-h, var(--bar-4)); background: var(--s2); overflow: hidden; }

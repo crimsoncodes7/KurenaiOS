@@ -1348,6 +1348,13 @@ color-scheme: dark;
 --alarm-soft: var(--red-soft);
 --alarm-ink: oklch(from var(--red) 0.16 0.02 h);
 --amber-ink: oklch(from var(--amber) 0.2 0.03 h);   /* text on a filled amber (fixed in every theme) */
+--danger-btn-bg: color-mix(in oklch, var(--red) 30%, transparent);
+--danger-btn-bg-hover: color-mix(in oklch, var(--red) 40%, transparent);
+--danger-btn-ink: var(--red-soft);
+--chip-l-shift: 0.1;
+--seg-count-ink: oklch(from var(--crimson) calc(l + var(--chip-l-shift)) c h);
+--seg-count-urgent-ink: oklch(from var(--alarm) calc(l + var(--chip-l-shift)) c h);
+--seg-count-neutral-ink: oklch(from var(--muted) calc(l + var(--chip-l-shift)) c h);
 --alarm-wash: color-mix(in oklch, var(--red) 22%, var(--s1));
 --amber-wash: color-mix(in oklch, var(--amber) 16%, var(--s1));   /* a row or note asking for a choice (39a) */
 --teal-wash: color-mix(in oklch, var(--teal) 14%, var(--s1)); /* a rule offered under a row (39c) */
