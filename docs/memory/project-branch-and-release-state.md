@@ -1,6 +1,6 @@
 ---
 name: project-branch-and-release-state
-description: "Which git branch is live, what is deployed — check git before trusting this; prod kos-qol-18 (17 Dec: Neon W3/W9 waves 1–2 + Claude's held items, smoke244, gate 215)"
+description: "Which git branch is live, what is deployed — check git before trusting this; prod kos-qol-19 (17 Dec: Neon W3/W9 waves 1–2 + Claude's held items, smoke244, gate 215)"
 metadata:
   node_type: memory
   type: project
@@ -8,7 +8,9 @@ metadata:
   modified: 2026-11-17T21:04:49.853Z
 ---
 
-**17 Dec 2026 (newest): kos-qol-18 RELEASED** (main 6805946b, immutable https://44300099.kurenai-os.pages.dev, fresh-origin checks clean on both). release/qol-18 = neon/w3w9-2 (Waves 1–2, Carbon APPROVE) + the held core/shell items (smoke244). Gate 215/215 ("", 2–156, 160–164, 180–232, 244; 233–243 reserved for Neon Waves 3–13). Boot 5,369,199 B by smoke205's count (cap 5,370,002; trimmed comments in ui/router/mobile-shell to fit). Still held: AA-06, AA-07, AX-40, CL-20, CL-27, CL-30, CL-37, CR-06; the C# "9.50"→950 report did not reproduce. After the deploy a fix for Home's tab title (it showed the greeting) went to main but is NOT live yet. Lesson: smoke56 replays by settle, so a new setTimeout in boot code shifts its effects — use the MutationObserver directly.
+**21 Dec 2026 (newest): kos-qol-19 RELEASED** (main 19ef3703 + docs, tag kos-qol-19, immutable https://4f537911.kurenai-os.pages.dev, gate 226). Phase 3 (W3/W9 Waves 1–13 + held list) COMPLETE; AX-09 vibration deferred to Phase 5. Next: Phase 4 (Help, Guide, Changelog, What's New). Tests that count boot JS must leave out js/env.local.js (only this checkout has it).
+
+**17 Dec 2026 : kos-qol-18 RELEASED** (main 6805946b, immutable https://44300099.kurenai-os.pages.dev, fresh-origin checks clean on both). release/qol-18 = neon/w3w9-2 (Waves 1–2, Carbon APPROVE) + the held core/shell items (smoke244). Gate 215/215 ("", 2–156, 160–164, 180–232, 244; 233–243 reserved for Neon Waves 3–13). Boot 5,369,199 B by smoke205's count (cap 5,370,002; trimmed comments in ui/router/mobile-shell to fit). Still held: AA-06, AA-07, AX-40, CL-20, CL-27, CL-30, CL-37, CR-06; the C# "9.50"→950 report did not reproduce. After the deploy a fix for Home's tab title (it showed the greeting) went to main but is NOT live yet. Lesson: smoke56 replays by settle, so a new setTimeout in boot code shifts its effects — use the MutationObserver directly.
 
 **11 Dec 2026 evening (newest): kos-qol-14 RELEASED** (main e4bd8c74, immutable https://81cf3c11.kurenai-os.pages.dev, fresh-origin checks clean on both). The final batch plus Code's upgrades, built on fix/2026-12-final: every one of 259 skills provable (8 practice items) and carded (76 cards in code-cards.js); Code retrieval in #/review's by-kind strip, KOS.today.build().retrieval and the morning review; Daily 20 bank (101 tasks, code-daily.js), Katas bank (49, code-katas.js), 7 Weekend projects (code-weekend.js) with Rider projects folded behind "Show N later projects"; smoke221–224; gate 205/205 (213–224, 212 kept for N4b). Boot 5,342,357 B (Code boot-index rows made compact value rows under ix.code.F). cs_diff now runs predict cards (7878/7878 agree; it caught shipped card u6-bytes not compiling, fixed). SH-47 fixed too. audit/2026-12 synced (426e78f8): 34 fixed in kos-qol-14, MG-47 on-branch (fixed by N4b's GO-36), 25 open = all N4b's P3s. validate_content.js has ~290 pre-existing errors (Maths/IT bare paragraphs, Creatives, Code files it cannot eval) — never was clean. Next: Sunday, Carbon reviews N4b (origin/neon/phase3-wave4-n4b 473d14c8) and audits kos-qol-14 in one pass.
 
