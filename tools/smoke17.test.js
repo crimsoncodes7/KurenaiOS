@@ -147,6 +147,10 @@ function makeApi(sv) {
   };
 }
 
+/* the document as another device would push it: the next __seq, or a push of
+   this device's own still on its way would not see the clash and write over it */
+const nextDoc = sv => { const d = JSON.parse(JSON.stringify(sv.state.state_json)); d.__seq = (d.__seq || 0) + 1; return d; };
+
 let server = makeServer();
 KOS.cloudsync._config({
   api: makeApi(server),
@@ -499,7 +503,7 @@ step("a page view alone leaves the state document clean (no push)", async () => 
 });
 
 step("a remote document never wins the local ui / view preferences", async () => {
-  const remoteDoc = JSON.parse(JSON.stringify(sv5.state.state_json));
+  const remoteDoc = nextDoc(sv5);
   remoteDoc.progress["maths:other-device"] = { status: "started", check: [false, false, false, false], note: "" };
   /* a document written by an OLDER client still carries these keys */
   remoteDoc.ui = { view: "shrine", subject: "compsci", calFocus: "2026-01-01" };
@@ -525,7 +529,7 @@ step("applying a remote document does not navigate the app", async () => {
   KOS.show = function (viewId, arg, opts) { navs.push(viewId); return realShow.apply(this, arguments); };
   try {
     await sync();   // settle: push-then-pull means a dirty local doc would win the race
-    const remoteDoc = JSON.parse(JSON.stringify(sv5.state.state_json));
+    const remoteDoc = nextDoc(sv5);
     remoteDoc.progress["it:another"] = { status: "done", check: [true, true, true, true], note: "" };
     remoteDoc.ui = { view: "wishlist", subject: "maths" };
     sv5.state = { state_json: remoteDoc, updated_at: sv5.stamp() };
@@ -556,7 +560,7 @@ step("a pull re-applies cosmetics (theme survives a fresh device)", async () => 
   const realApply = KOS.governor.applyCosmetics;
   KOS.governor.applyCosmetics = function () { applied++; return realApply.apply(this, arguments); };
   try {
-    const remoteDoc = JSON.parse(JSON.stringify(sv5.state.state_json));
+    const remoteDoc = nextDoc(sv5);
     remoteDoc.governor = Object.assign({}, remoteDoc.governor || {},
       { theme: "atelier-dawn", owned: [], xp: 900 });
     sv5.state = { state_json: remoteDoc, updated_at: sv5.stamp() };
