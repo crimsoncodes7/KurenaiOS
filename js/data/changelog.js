@@ -1,0 +1,166 @@
+/* Kurenai OS — js/data/changelog.js · every release in plain words
+   (page-help bundle, lazy): drawn by the guide's What's new section and by
+   the note after an update (js/modules/whatsnew.js).
+
+   One row a release, newest first; small ones made close together share a
+   row. { v: [service-worker names, newest first], d: the day (ISO), t: what
+   it was about, p: [short points], open: [label, view, arg] }. It goes back
+   to the first release in docs/RELEASES.md, which keeps the full record.
+   A NEW RELEASE ADDS ITS ROW HERE: smoke247 holds the first row to sw.js's
+   VERSION and every name in RELEASES.md to a row. Words are for the person
+   using the app: what they can now do, never file names or ticket numbers. */
+window.KOS_CHANGELOG = [
+  { v: ["kos-qol-20"], d: "2026-12-21", t: "A new guide, and what's new", p: [
+    "Help & Guide is rewritten: every page has an entry, in short lines, with pictures that point at what matters.",
+    "What's new lists every release in plain words, and a short note like this one follows an update.",
+    "On a phone or iPad you can now pick any entry of a section from the top of the page.",
+    "Code's Start here card fills its row on a phone."], open: ["Open the guide", "help"] },
+  { v: ["kos-qol-19"], d: "2026-12-21", t: "Tidier everywhere", p: [
+    "Spacing, touch targets, contrast and wording gone over on every page, on every size of screen.",
+    "Code lessons whose recall card was added later can now earn their fourth check.",
+    "Kurenai's pages offer to sign you in, and say how each action went.",
+    "Section strips scroll with arrows at any width."] },
+  { v: ["kos-qol-18"], d: "2026-12-17", t: "Finding your way on a phone and iPad", p: [
+    "The title on a phone opens the page's own tabs, such as Money's six views.",
+    "The side menu on an iPad closes with Escape or a tap beside it.",
+    "Mark all read and skipping a review can both be undone.",
+    "An event can end after midnight."] },
+  { v: ["kos-qol-17", "kos-qol-16"], d: "2026-12-13", t: "Finishing a weekend project", p: [
+    "A finished Code project has its own page: how it went, what to work on and your code to download.",
+    "A step you passed after opening its answer now counts towards finishing.",
+    "Shift plan, Reports and search had small fixes."], open: ["Open Code", "code"] },
+  { v: ["kos-qol-15"], d: "2026-12-12", t: "Units open in order", p: [
+    "In Code, Japanese, Mind and Creatives, a unit opens once the one before is finished. Your A-levels never lock.",
+    "Fourteen new weekend projects, each opening when you have the skills for it.",
+    "Do another Daily 20 when you want more."] },
+  { v: ["kos-qol-14"], d: "2026-12-11", t: "Practice for every Code skill", p: [
+    "Every one of the 259 skills now has something to practise and a card to remember it by.",
+    "The Daily 20, Katas and Weekend projects have their own sets of tasks and their own pages.",
+    "Fixes across Money, Japanese, Mind, Focus and Reports."] },
+  { v: ["kos-qol-13", "kos-qol-12", "kos-qol-11"], d: "2026-12-10", t: "Handwriting on an iPad, and steadier sync", p: [
+    "The pen's toolbar is one row again, and nothing it opens is cut off by the page.",
+    "Pasted pictures and new tables land on the part of the page you can see.",
+    "Money's pots, rules and paydays, the exam plan and sync between devices all had fixes.",
+    "The topic page's side panel sits properly in portrait."] },
+  { v: ["kos-qol-10"], d: "2026-12-09", t: "Figures everywhere", p: [
+    "About 1,600 graphs, tables, circuits and diagrams, wherever a question points at one.",
+    "A question that asks for a drawing shows what full marks looks like.",
+    "Draw on a figure with your pen."] },
+  { v: ["kos-qol-9"], d: "2026-12-05", t: "Routes and chapters for visual novels", p: [
+    "Routes keep their status, ending, hours, score, art and notes.",
+    "A map draws how the routes branch.",
+    "Fixes to badges, goals, Money imports and Japanese answers."], open: ["Open Visual Novels", "vn"] },
+  { v: ["kos-qol-8", "kos-qol-7"], d: "2026-12-05", t: "Ready for the December mocks", p: [
+    "Marking an exam question no longer redraws the page under you.",
+    "Longer Maths cards became exam questions, and no card lost its schedule.",
+    "Money: replacing a statement keeps your categories and notes.",
+    "IT's longer answers are marked by level."] },
+  { v: ["kos-qol-6", "kos-qol-5"], d: "2026-11-29", t: "Quizzes and safer edits", p: [
+    "A quiz ends on a full summary, with every miss explained and a way to retry them.",
+    "Flashcards can show only the new ones.",
+    "Saving a record while another device changes the list no longer mixes the two up."] },
+  { v: ["kos-qol-4"], d: "2026-11-26", t: "Make it yours, and the Error Log", p: [
+    "The Error Log collects mistakes from quizzes, papers, Code and Japanese, with the rule for next time.",
+    "Hide, move and reorder plan rows, and give them a day.",
+    "Routines and reviews can have different times on different days."], open: ["Open the Error Log", "errorlog"] },
+  { v: ["kos-qol-3"], d: "2026-11-21", t: "Faster to open", p: [
+    "The app starts with a third less to load. Pages fetch their own parts when first opened.",
+    "Settings shows how long starting took.",
+    "Thirty-nine small improvements."] },
+  { v: ["kos-qol-2", "kos-qol-1"], d: "2026-11-20", t: "Things you asked for", p: [
+    "Routines inside routines, and folders for loose files.",
+    "Code shows errors and suggestions as you type.",
+    "Copy handwriting as maths, and move ink between pages.",
+    "Two more IT practice papers, and undo in more places."] },
+  { v: ["kos-integrity-23"], d: "2026-11-19", t: "The study spaces join the rest", p: [
+    "Japanese and Mind count in Reports and Goals, and each space's day shows on Home.",
+    "Search finds pages, Code, Creatives and badges.",
+    "Goals only count what happened while they existed."] },
+  { v: ["kos-exams-4", "kos-exams-3", "kos-exams-2"], d: "2026-11-18", t: "Exams & Papers, rebuilt around each exam", p: [
+    "Open an exam for its day, plan, topics, questions, papers and review.",
+    "Papers are laid out on A4, the same on screen and in print.",
+    "Sit a paper with a space to write under every part, then mark it beside the scheme.",
+    "Export a paper for feedback, and bring the reply back."], open: ["Open Exams & Papers", "exams"] },
+  { v: ["kos-integrity-22", "kos-integrity-21"], d: "2026-11-18", t: "Practice papers for the mocks", p: [
+    "Full practice papers for IT, Computer Science and Maths, in each board's own format.",
+    "The app times each part as you write.",
+    "Files you download take your writing with them."] },
+  { v: ["kos-integrity-20", "kos-integrity-18", "kos-integrity-17"], d: "2026-11-17", t: "A welcome, and a new Money", p: [
+    "A first open that offers to bring your data or start fresh.",
+    "Money's pages redrawn, with imports you can undo.",
+    "A change from another device waits for you to be ready before it appears."] },
+  { v: ["kos-integrity-16", "kos-integrity-15", "kos-integrity-14"], d: "2026-11-17", t: "IT notes in depth", p: [
+    "All fifteen topics of Big data and machine learning rewritten, with figures and worked answers.",
+    "Bank statements can be read in, and shops learn their category.",
+    "Large backups no longer run out of memory."] },
+  { v: ["kos-integrity-13"], d: "2026-11-16", t: "Questions come back too", p: [
+    "Quiz and exam questions join your reviews, sooner if you dropped marks.",
+    "The IT desk shows your current unit first."], open: ["Open Review", "review"] },
+  { v: ["kos-integrity-12", "kos-integrity-11"], d: "2026-11-16", t: "Parts to fill in", p: [
+    "Trace tables, circuits, SQL and code to complete inside the notes, checked as you go.",
+    "Try on anything in the shop before buying.",
+    "Study material loads when first needed, so the app starts sooner."] },
+  { v: ["kos-integrity-10", "kos-integrity-9"], d: "2026-11-16", t: "The shop and the questions, checked over", p: [
+    "Old colour themes were retired and their gold given back.",
+    "Share-card finishes and pen sets.",
+    "Maths' specification typeset properly, and quiz answers no longer give themselves away by length."] },
+  { v: ["kos-integrity-8", "kos-integrity-7"], d: "2026-11-16", t: "Pages that hold still", p: [
+    "Nothing redraws under you while you read or type.",
+    "A session you leave can be picked up where it was, and is never paid twice.",
+    "Kurenai's actions can be undone from the chat."] },
+  { v: ["kos-integrity-6", "kos-integrity-5", "kos-integrity-4", "kos-integrity-3", "kos-integrity-2", "kos-integrity-1"], d: "2026-11-13", t: "Safer data", p: [
+    "Backups are checked when they are made, and a restore keeps a copy of what was there.",
+    "Two tabs, or two devices, can no longer overwrite each other.",
+    "Rewards are paid once, and an undo takes back exactly what was paid."] },
+  { v: ["kos-malfix-1", "kos-redraw-1"], d: "2026-11-08", t: "Two quick fixes", p: [
+    "A manga and an anime with the same number are no longer mixed up.",
+    "Pages stop jumping when something syncs in the background."] },
+  { v: ["kos-artshop-1"], d: "2026-11-01", t: "Art through the app", p: [
+    "Painted seasons on Home, desks, focus scenes and shrine halls.",
+    "Kurenai's new look, with outfits.",
+    "A bigger Gold Shop, and room for your own pictures."], open: ["Open the Gold Shop", "governor", "shop"] },
+  { v: ["kos-achievements-2", "kos-achievements-1"], d: "2026-10-31", t: "The Wall", p: [
+    "More than 250 badges, earned from what you already do.",
+    "Choose a showcase and a title for your seat."], open: ["Open the Wall", "achievements"] },
+  { v: ["kos-creatives-1"], d: "2026-10-30", t: "Creatives", p: [
+    "A new study space for art, design and writing, with drills, a private practice log and a portfolio."], open: ["Open Creatives", "subject", "creatives"] },
+  { v: ["kos-connect-2", "kos-connect-1"], d: "2026-10-30", t: "Google and Todoist", p: [
+    "Keep the Calendar in step with Google Calendar.",
+    "Link Reminders lists to Todoist or Google Tasks."], open: ["Open Connections", "connections"] },
+  { v: ["kos-mind-1"], d: "2026-10-29", t: "Mind", p: [
+    "A new study space for philosophy and psychology, starting with what makes an argument good."], open: ["Open Mind", "subject", "mind"] },
+  { v: ["kos-japanese-5", "kos-pencil-4", "kos-pencil-3", "kos-pencil-2", "kos-pencil-1"], d: "2026-10-27", t: "The first days with a pencil", p: [
+    "Sizes and options for every pen tool, and scrolling with a finger.",
+    "Kurenai's marking shows its maths properly and waits when the service is busy.",
+    "A finished review can be opened again from the header."] },
+  { v: ["kos-files-1", "kos-pen-1"], d: "2026-10-26", t: "Files and ink", p: [
+    "Every file in one place, with search inside PDFs.",
+    "Write on any file. The original is never changed.",
+    "Your handwriting syncs, and Kurenai reads it only if you say so.",
+    "A habit can happen several times a day."], open: ["Open Files", "files"] },
+  { v: ["kos-routines-2", "kos-routines-1"], d: "2026-10-26", t: "Routines and the Daily Review", p: [
+    "Habits became routines: steps in order, on the days you choose.",
+    "Three short check-ins a day, which cost nothing to skip."], open: ["Open Routines", "routines"] },
+  { v: ["kos-polish-3", "kos-ink-2", "kos-ink-1"], d: "2026-10-25", t: "Write by hand", p: [
+    "Each topic has a notebook for your pen, and can sit beside its notes.",
+    "Strips keep their place when a page redraws."] },
+  { v: ["kos-japanese-4", "kos-japanese-3"], d: "2026-10-24", t: "Japanese: first conversations", p: [
+    "Twelve lessons with voices and scenes: greetings, then days, dates and times."], open: ["Open Japanese", "subject", "ja"] },
+  { v: ["kos-code-24", "kos-code-23"], d: "2026-10-23", t: "Code goes further", p: [
+    "The core path is complete, with four capstones.",
+    "Two tracks to follow after it: databases and the web, and desktop apps."] },
+  { v: ["kos-japanese-1", "kos-ipad-1"], d: "2026-10-22", t: "Japanese, and a proper iPad layout", p: [
+    "A new study space, starting with the kana.",
+    "The side menu opens over the page on an iPad.",
+    "Switch what you are studying without stopping the timer, and get alerts with the app closed."] },
+  { v: ["kos-exams-1"], d: "2026-10-21", t: "One place for exams", p: [
+    "Every exam, mock and deadline as one record, with the topics it covers and how ready you are."] },
+  { v: ["kos-fsrs-1", "kos-money-1"], d: "2026-10-20", t: "Smarter reviews, Money and Goals", p: [
+    "Cards come back when you are about to forget them, and sooner before an exam.",
+    "Money tracks what comes in, what goes out and what is safe to spend.",
+    "Goals measure themselves from what you record."] },
+  { v: ["kos-code-1", "kos-reports-3"], d: "2026-10-15", t: "Code and Reports", p: [
+    "Learn C# with code that runs in the page.",
+    "Your week, month, term and year in review.",
+    "All of it in the new Graphite look."] }
+];
