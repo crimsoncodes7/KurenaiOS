@@ -169,7 +169,11 @@ Read this file before editing or testing anything in its domain.
 48. Within a component, media tiers are written widest-first.
 49. `KOS.ui.openDialog()` is the only modal insertion route. It owns name, modal
     semantics, focus trap/restore, scroll lock and Escape. Danger dialogs focus
-    Cancel and never confirm on Enter.
+    Cancel and never confirm on Enter. On close focus goes back to the control
+    that opened it, or to `returnFocus`: Safari does not focus a clicked
+    button, so when focus is only on something AROUND the last control clicked,
+    that control is the opener; a dialog from a ▾ menu goes back to the menu's
+    button (smoke249).
 50. Repeated UI uses `KOS.ui.tabs`, `emptyState`, `statTile`, `scroller`,
     `pageHeader`, `sectionHeader` and `num`. Horizontal overflow must be declared.
     The compact section `<nav>` is the sole scroller exception: preserve its nav

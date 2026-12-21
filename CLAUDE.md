@@ -359,7 +359,7 @@ domain file AND its line here, in the same commit.
 - **46** Calendar category colour flows through `--ev-hue` everywhere.
 - **47** Only five width breakpoints exist (1240, 1080, 860, 700, 560); other reflow needs are handled intrinsically.
 - **48** Within a component, media query tiers are written widest-first.
-- **49** `KOS.ui.openDialog()` is the only modal insertion route; danger dialogs focus Cancel and never confirm on Enter.
+- **49** `KOS.ui.openDialog()` is the only modal insertion route; danger dialogs focus Cancel and never confirm on Enter; focus goes back to what opened it, in Safari too.
 - **50** Repeated UI uses the shared `KOS.ui` primitives (tabs, scroller, pageHeader and so on), and horizontal overflow must be declared.
 - **50a** A page description is the page header's one-line sub-line via `KOS.ui.pageHeader({sub})`, never a paragraph.
 - **50b** An in-page workspace switcher rides the page header's action slot and never restates the section nav.
