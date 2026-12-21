@@ -53,7 +53,7 @@ step("Each Governor tab owns its page heading and Status can preview both HP sid
   const g = KOS.store.state.governor;
   const hp0 = g.hp;
   const main = document.getElementById("main");
-  const off = [...document.querySelectorAll('[data-ui~="gov.hp-preview-btn"]')].find(b => b.textContent === "Off");
+  const off = [...document.querySelectorAll('[data-ui~="gov.hp-preview-btn"]')].find(b => b.textContent === "Critical");
   off.click();
   if (KOS.store.state.governor.hp !== hp0) throw new Error("HP preview mutated the Governor economy");
   if (!document.querySelector("[data-ui~='gov.status'][data-hp='critical'] [data-ui~='gov.recovery']")) throw new Error("critical preview did not expose recovery UI");

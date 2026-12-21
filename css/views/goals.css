@@ -12,6 +12,11 @@
 @layer views {
 
 .k-gl { display: flex; flex-direction: column; gap: var(--sp-20); min-inline-size: 0; }
+.k-gl-skel { border-radius: var(--r-24); background: var(--s1); }
+.k-gl-skel--hero { min-block-size: var(--gl-card-min); }
+.k-gl-skel--card { min-block-size: var(--gl-card-min); }
+.k-gl-bandchip { display: inline-flex; border-radius: var(--r-pill); background: var(--s1); box-shadow: inset 0 0 0 var(--hairline) var(--line); padding: var(--sp-2); }
+.k-gl-empty { grid-column: 1 / -1; }
 .k-gl-head { flex-wrap: wrap; }
 .k-gl-head .k-pagehead-txt { flex: 1 1 var(--rp-coll-side); }
 .k-gl-small { font-size: var(--fs-12-5); }
@@ -47,10 +52,11 @@
 .k-gl-run { position: relative; display: flex; flex-direction: column; gap: var(--sp-10); padding: var(--sp-18) var(--sp-20); border-radius: var(--r-22); background: color-mix(in oklch, var(--bg) 55%, transparent); }
 .k-gl-run > p { margin: 0; line-height: var(--lh-body); }
 .k-gl-runtitle { flex: 1 1 auto; font-size: var(--fs-14); }
-.k-gl-runcounts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-8); padding-block-start: var(--sp-12); border-block-start: var(--hairline) solid var(--line); }
+.k-gl-runcounts { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: var(--sp-8); padding-block-start: var(--sp-12); border-block-start: var(--hairline) solid var(--line); }
 .k-gl-runcounts > div { display: flex; flex-direction: column; gap: var(--sp-2); font-size: var(--fs-11-5); }
 .k-gl-runcounts b { font-size: var(--fs-22); }
 .k-gl-runcounts [data-k="behind"] b { color: var(--alarm); }
+.k-gl-runcounts [data-k="behind"][data-zero="true"] b { color: var(--muted); }
 .k-gl-runcounts [data-k="on"] b { color: var(--green); }
 .k-gl-runcounts [data-k="met"] b { color: var(--teal); }
 
@@ -58,7 +64,7 @@
 .k-gl-filterrow { display: flex; align-items: center; flex-wrap: wrap; gap: var(--sp-10); }
 .k-gl-filterrow > .k-muted { margin-inline-start: auto; }
 .k-gl-domains { display: flex; flex-wrap: wrap; gap: var(--sp-6); }
-.k-gl-domain { display: inline-flex; align-items: center; gap: var(--sp-6); padding: var(--sp-5) var(--sp-12); border: 0; border-radius: var(--r-pill); background: var(--s1); color: var(--text-2); font-size: var(--fs-12-5); white-space: nowrap; }
+.k-gl-domain { display: inline-flex; align-items: center; gap: var(--sp-6); min-block-size: var(--hit); padding: var(--sp-5) var(--sp-12); border: 0; border-radius: var(--r-pill); background: var(--s1); color: var(--text-2); font-size: var(--fs-12-5); white-space: nowrap; }
 .k-gl-domain:hover { background: var(--s2); color: var(--text); }
 .k-gl-domain[aria-pressed="true"] { background: var(--text); color: var(--bg); font-weight: var(--weight-semibold); }
 .k-gl-count { font-size: var(--fs-11); color: var(--muted); }
@@ -141,7 +147,7 @@
 .k-gl-grouphead + .k-gl-row { border-block-start: 0; }
 .k-gl-first { display: flex; flex-direction: column; gap: var(--sp-12); }
 .k-gl-first > p { margin: 0; }
-.k-gl-tpls { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--gl-tpl-min), 1fr)); gap: var(--sp-10); }
+.k-gl-tpls { display: grid; grid-template-columns: repeat(auto-fit, minmax(var(--gl-tpl-min), 1fr)); gap: var(--sp-10); }
 .k-gl-tpl { display: flex; flex-direction: column; align-items: flex-start; gap: var(--sp-8); padding: var(--sp-14); border: 0; border-radius: var(--r-16); background: var(--s2); color: var(--text); text-align: start; }
 .k-dialog .k-gl-tpl { background: var(--s1); }
 .k-gl-tpl:hover { box-shadow: inset 0 0 0 var(--ring-1-5) var(--line); }
@@ -213,8 +219,10 @@
 .k-gl-grid > .k-gl-newtile[data-at2="1"] { grid-column: 2 / -1; }
 .k-gl-newtile[data-at3="0"] { min-block-size: var(--gl-card-min); }
 .k-gl-newtile[data-at3="0"] > .k-gl-tpllist { flex-direction: column; }
+.k-gl-newtile[data-at3="0"] .k-gl-tplrow { flex: 0 0 auto; }
 .k-gl-newtile[data-at2="0"] { min-block-size: 0; }
 .k-gl-newtile[data-at2="0"] > .k-gl-tpllist { flex-direction: row; flex-wrap: wrap; }
+.k-gl-newtile[data-at2="0"] .k-gl-tplrow { flex: 1 1 var(--gl-tpl-min); }
 .k-gl-runcard { grid-column: 1 / -1; }
 .k-gl-types { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .k-gl-figs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -232,18 +240,20 @@
 .k-gl-grid { grid-template-columns: minmax(0, 1fr); }
 .k-gl-grid > .k-gl-newtile[data-at2] { grid-column: 1 / -1; }
 .k-gl-newtile[data-at2] > .k-gl-tpllist { flex-direction: column; }
+.k-gl-newtile[data-at2] .k-gl-tplrow, .k-gl-tplrow { flex: 0 0 auto; }
 .k-gl-card { flex-direction: row; min-block-size: var(--gl-band); }
 .k-gl-cardband { inline-size: var(--gl-band-phone); block-size: auto; }
-.k-gl-bandtop { display: none; }
+.k-gl-bandtop { inset-block-start: var(--sp-8); inset-inline: var(--sp-8); }
+.k-gl-bandtop > .k-gl-pill, .k-gl-bandtop > .k-gl-examchip { display: none; }
 .k-gl-card .k-wash-mark { font-size: var(--gl-wash-kanji-sm); }
 .k-gl-cardbody { padding: var(--sp-12) var(--sp-14); gap: var(--sp-6); }
 .k-gl-big { font-size: var(--fs-20); }
-.k-gl-cardfoot { display: none; }
+.k-gl-cardfoot { flex-wrap: wrap; gap: var(--sp-6); padding-block-start: var(--sp-8); }
 .k-gl-filterrow > .k-muted { display: none; }
-.k-gl-domains { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+.k-gl-domains { flex-wrap: nowrap; }
 .k-gl-figs { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 .k-gl-fig:nth-child(3) { grid-column: 1 / -1; padding-inline-start: 0; border: 0; }
-.k-gl-hist { overflow-x: auto; grid-auto-columns: var(--rp-cell-min); }
+.k-gl-hist { grid-auto-columns: var(--rp-cell-min); }
 .k-gl-types { grid-template-columns: minmax(0, 1fr); }
 .k-gl-tworow { grid-template-columns: minmax(0, 1fr); }
 .k-gl .k-input, .k-gl-form .k-input { font-size: var(--fs-16); }
@@ -252,6 +262,11 @@
 @media (max-width: 560px) {
 .k-gl-figs { grid-template-columns: minmax(0, 1fr); }
 .k-gl-fig + .k-gl-fig { padding-inline-start: 0; border: 0; }
+}
+
+@media (pointer: coarse) {
+.k-gl-domain { min-block-size: var(--hit-coarse); }
+.k-gl-tabs .k-seg-item, .k-gl .k-seg .k-seg-item, .k-gl-cardfoot .k-btn, .k-gl-actions .k-btn { min-inline-size: var(--hit-coarse); min-block-size: var(--hit-coarse); }
 }
 
 }

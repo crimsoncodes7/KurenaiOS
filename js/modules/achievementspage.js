@@ -272,18 +272,20 @@
     });
     rows = rows.slice(0, 60);
     if (!rows.length) { body.appendChild(KOS.ui.emptyState({ title: "No badges yet", body: "The first one is never far: a Focus session, ten reviews, a week of days." })); return; }
+    var init = (store.state.ui || {}).achInit || 0;
     var list = el("ul", { class: "k-card k-ach-list", "data-ui": "ach.recent", "aria-label": "Recently earned" });
     rows.forEach(function (r) {
       var v = byId[r.id]; if (!v) return;
       var s = A().set(v.set);
       var label = r.lo === r.hi ? badgeName(v, r.hi) : v.def.name + " " + roman(r.lo) + "–" + roman(r.hi);
+      var when = init && Math.abs(r.at - init) <= 120000 ? "Already yours" : dateText(r.at);
       var li = el("li", { class: "k-ach-row", "data-state": "earned" }, [
         el("button", { type: "button", class: "k-ach-row-btn", "aria-label": "Open " + v.def.name, onclick: openFor(v, views) }, [
           medal(v, { size: "row", tier: r.hi, decorative: true }),
           el("span", { class: "k-ach-row-txt" }, [el("b", { text: label }),
             el("span", { class: "k-ach-row-sub" }, [v.def.what + " · ", el("span", { class: "k-ach-row-set", text: s ? s.name : "" })])]),
           el("span"),
-          el("span", { class: "k-ach-row-date", text: dateText(r.at) })
+          el("span", { class: "k-ach-row-date", text: when })
         ])
       ]);
       li.style.setProperty("--set-hue", hueOf(v.def));
@@ -341,9 +343,11 @@
       if (i < 0 || !opts.silentRemove) KOS.a11y.announce(badgeName(v) + (i >= 0 ? " removed, " : " added, ") + pick.length + " of " + A().SHOWCASE_MAX + ".");
     }
     earned.forEach(function (v) {
-      grid.appendChild(el("button", { type: "button", class: "k-ach-pick", "data-id": v.id, "data-ui": "ach.pick-item", onclick: function () { toggle(v.id); } }, [
-        medal(v, { px: opts.small ? 44 : 64, decorative: true, pips: !opts.small }), opts.small ? null : el("span", { text: badgeName(v) })
-      ].filter(Boolean)));
+      var nm = badgeName(v);
+      grid.appendChild(el("button", { type: "button", class: "k-ach-pick", "data-id": v.id, "data-ui": "ach.pick-item", "aria-label": nm, title: nm, onclick: function () { toggle(v.id); } }, [
+        medal(v, { px: opts.small ? 44 : 64, decorative: true, pips: !opts.small }),
+        el("span", { class: opts.small ? "k-ach-pick-name k-ellipsis" : null, text: nm })
+      ]));
     });
     paint(null);
     return { tray: tray, order: order, count: count, grid: grid, earned: earned, get: function () { return pick.slice(); },
@@ -465,8 +469,7 @@
       if (fromTap) {
         var r = side.getBoundingClientRect();
         if (window.innerWidth <= 1080 || r.top < 0 || r.bottom > window.innerHeight) {
-          var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-          if (side.scrollIntoView) side.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "nearest" });
+          if (side.scrollIntoView) side.scrollIntoView({ behavior: KOS.ui.scrollBehavior(), block: window.innerWidth <= 860 ? "start" : "nearest" });
           side.focus({ preventScroll: true });
         } else if (selBtn) selBtn.focus();
       }

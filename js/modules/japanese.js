@@ -106,11 +106,11 @@
         ].filter(Boolean))
       ]),
       el("div", { class: "k-subj-papers k-ja-skills", "data-ui": "ja.skill-bars" }, ["R", "L", "W", "S"].map(function (s) {
-        var pct = sp.pct[s], off = s === "S" && !J().peek().settings.speech;
+        var pct = sp.pct[s], off = s === "S";
         return el("div", { class: "k-subj-paper" }, [
           el("div", { class: "k-subj-paper-top" }, [el("b", { text: UI().SKILL[s] }), el("span", { class: "k-subj-paper-note" }),
-            el("span", { class: "k-mono", text: off ? "off" : pct + "%" })]),
-          el("span", { class: "k-bar k-bar--6", role: "img", "aria-label": UI().SKILL[s] + ": " + (off ? "speaking is off" : pct + "%"), style: "--p: " + (off ? 0 : pct) + "%" }, [el("i")])
+            el("span", { class: "k-mono", text: off ? "later" : pct + "%" })]),
+          el("span", { class: "k-bar k-bar--6", role: "img", "aria-label": UI().SKILL[s] + ": " + (off ? "later" : pct + "%"), style: "--p: " + (off ? 0 : pct) + "%" }, [el("i")])
         ]);
       })),
       /* the core path lives in the hero, under the name, across its whole width (as Code's, 26a) */
@@ -262,7 +262,7 @@
             el("span", { class: "k-day-title", lang: "ja", text: r.item.w }),
             el("span", { class: "k-day-sub" }, [UI().skill(r.skill, { label: false }), " " + (r.item.r || "")])
           ]),
-          compact ? null : el("span", { class: "k-chip", "data-tone": "amber", text: "Set aside" })
+          el("span", { class: "k-chip", "data-tone": "amber", text: "Set aside" })
         ].filter(Boolean)),
         el("div", { class: "k-ja-leech-acts" }, [
           r.lesson ? el("button", { type: "button", class: "k-btn k-btn--sm", "data-ui": "ja.leech-lesson", text: "Relearn from the lesson",
@@ -287,13 +287,18 @@
   }
   function reworkRows(list, limit) {
     return list.slice(0, limit || list.length).map(function (r) {
+      var les = lessonForItem(KOS.jaSrs.split(r.key).item);
       return el("div", { class: "k-day-row k-ja-rework-row", "data-ui": "ja.rework-row" }, [
         el("span", { class: "k-ja-lapses", text: r.lapses + "×" }),
         el("span", { class: "k-day-txt" }, [
           el("span", { class: "k-day-title", lang: "ja", text: r.item.w }),
           el("span", { class: "k-day-sub" }, [UI().skill(r.skill, { label: false }), " " + (r.item.r || "")])
-        ])
-      ]);
+        ]),
+        les ? el("div", { class: "k-ja-leech-acts" }, [
+          el("button", { type: "button", class: "k-btn k-btn--sm", "data-ui": "ja.rework-lesson", text: "Relearn from the lesson",
+            onclick: function () { KOS.show("ref", { subject: SID, ref: les.id }); } })
+        ]) : null
+      ].filter(Boolean));
     });
   }
   function reworkCard() {
@@ -360,6 +365,15 @@
   /* ======================================================================
      the space's pages: #/japanese/<page>
      ====================================================================== */
+  function redirectJa(badPage, badId, view, targetArg, msg) {
+    if (KOS.ui && KOS.ui.toast) KOS.ui.toast(msg || "That Japanese page was not found.");
+    Promise.resolve().then(function () {
+      var cur = KOS.currentNav && KOS.currentNav();
+      if (cur && cur.viewId === "japanese" && cur.arg && (cur.arg.page || "path") === badPage && (cur.arg.id || null) === (badId || null)) {
+        KOS.show(view, targetArg, { _nav: true, _route: true });
+      }
+    });
+  }
   KOS.views.japanese = function (main, arg) {
     arg = arg || {};
     KOS.shell.tree("none");   // the inner pages have no spine; a lesson page brings it back
@@ -369,12 +383,16 @@
       var id = arg.id || "reviews";
       if (id.indexOf("learn-") === 0) {
         var lid = id.slice(6);
-        if (!J().lesson(lid)) { setTimeout(function () { KOS.show("subject", "ja", { _nav: true }); }, 0); return; }
+        if (!J().lesson(lid)) { redirectJa("session", arg.id, "subject", "ja", "That Japanese lesson was not found."); return; }
         if (lockPanel(main, lid)) return;
         KOS.jaRun.run(main, { kind: "learn", lesson: lid });
         return;
       }
-      if (id.indexOf("practice-") === 0 && lockPanel(main, id.slice(9))) return;
+      if (id.indexOf("practice-") === 0) {
+        var plid = id.slice(9);
+        if (!J().lesson(plid)) { redirectJa("session", arg.id, "subject", "ja", "That Japanese lesson was not found."); return; }
+        if (lockPanel(main, plid)) return;
+      }
       KOS.jaRun.run(main, id.indexOf("practice-") === 0 ? { kind: "practice", lesson: id.slice(9) }
         : { kind: "reviews" });
       return;
@@ -382,9 +400,18 @@
     if (page === "reviews") { spaceHead(main, "reviews", { title: "Reviews", sub: "Facets interleaved; each card names the skill it trains" }); reviewsPage(main); return; }
     if (page === "kana") { spaceHead(main, "kana", { title: "Kana", sub: "The day's set first: write it and read it, the chart below" }); kanaPage(main); return; }
     if (page === "skills") { spaceHead(main, "skills", { title: "Skill map", sub: "Reading, Listening, Writing and Speaking, tracked apart" }); skillsPage(main); return; }
-    if (page === "checkpoints") { spaceHead(main, "checkpoints", { title: "Checkpoints", sub: "Four skill sections; each skill needs 80" }); checkpointsPage(main, arg.id); return; }
+    if (page === "checkpoints") {
+      if (arg.id && !(window.KOS_JA && window.KOS_JA.CHECKPOINTS && window.KOS_JA.CHECKPOINTS[arg.id])) {
+        redirectJa("checkpoints", arg.id, "japanese", { page: "checkpoints" }, "That Japanese checkpoint was not found.");
+        return;
+      }
+      spaceHead(main, "checkpoints", { title: "Checkpoints", sub: "Three skill sections; each skill needs 80%" });
+      checkpointsPage(main, arg.id);
+      return;
+    }
     if (page === "settings") { spaceHead(main, "settings", { title: "Japanese settings" }); settingsPage(main); return; }
     if (page === "licences") { spaceHead(main, "settings", { title: "Licences & credits" }); licencesPage(main); return; }
+    if (page !== "path") { redirectJa(page, arg.id, "japanese", { page: "path" }, "That Japanese page was not found."); return; }
     spaceHead(main, "path", { title: "Media path", sub: "Milestones as stepping stones, each with what it needs and when it is likely" });
     pathPage(main, arg.id);
   };
@@ -527,7 +554,7 @@
     var conv = function (c) { return script === "kata" ? c.replace(/[\u3041-\u3096]/g, function (x) { return String.fromCharCode(x.charCodeAt(0) + 0x60); }) : c; };
     var counts = { stable: 0, writing: 0, learning: 0 };
     var cols = el("div", { class: "k-ja-chart-cols", role: "grid", "aria-label": (script === "kata" ? "Katakana" : "Hiragana") + " chart, columns read from the right" });
-    HIRA_COLS.forEach(function (col) {
+    HIRA_COLS.slice().reverse().forEach(function (col) {
       var c = el("div", { class: "k-ja-chart-col", role: "row" });
       col.split("").forEach(function (ch) {
         if (ch === " ") { c.appendChild(el("span", { class: "k-ja-chart-cell", "data-state": "blank", "aria-hidden": "true" })); return; }
@@ -538,6 +565,17 @@
       });
       cols.appendChild(c);
     });
+    var scroller = KOS.ui && KOS.ui.scroller ? KOS.ui.scroller(cols, {
+      label: (script === "kata" ? "Katakana" : "Hiragana") + " chart",
+      prevLabel: "Scroll left to earlier columns",
+      nextLabel: "Scroll right to later columns"
+    }) : cols;
+    if (KOS.ui && KOS.ui.scroller && typeof requestAnimationFrame === "function") {
+      requestAnimationFrame(function () {
+        var track = scroller.querySelector ? scroller.querySelector(".k-scroller-track") : null;
+        if (track && track.scrollWidth > track.clientWidth) track.scrollLeft = track.scrollWidth - track.clientWidth;
+      });
+    }
     var fl = J().fluency();
     return el("div", { class: "k-ja-chartrow" }, [
       el("section", { class: "k-card k-ja-chart", "data-ui": "ja.kana-chart" }, [
@@ -550,7 +588,7 @@
             return el("span", { "data-state": l[0] }, [el("i", { "aria-hidden": "true" }), l[1]]);
           }))
         ]),
-        cols,
+        scroller,
         el("p", { class: "k-muted", text: "Columns read from the right, あ-row first. A dash is a sound modern Japanese doesn't use (yi, ye, wu…), so the gaps are part of the chart." })
       ]),
       el("section", { class: "k-card k-ja-chartcounts", "data-ui": "ja.kana-counts" }, [
@@ -614,9 +652,12 @@
         tl.calibrating ? el("p", { class: "k-muted", text: "The shape appears once each skill has a week of results." }) : null].filter(Boolean)),
       el("section", { class: "k-card", "data-ui": "ja.fluency" }, [cardHead("Fluency", null, null),
         el("dl", { class: "k-ja-dl" }, [
-          ["Recognition", fl.kanaMs ? (fl.kanaMs / 1000).toFixed(1) + " s / kana · kana drill, median" : "Drill kana to time it"],
-          ["Reading speed", "Time a reading in the reader (Stage 1)"]
-        ].map(function (r) { return el("div", {}, [el("dt", { text: r[0] }), el("dd", { text: r[1] })]); }))])
+          el("div", {}, [
+            el("dt", { text: "Recognition" }),
+            el("dd", { class: fl.kanaMs ? "k-mono" : "k-ja-dl-note",
+              text: fl.kanaMs ? (fl.kanaMs / 1000).toFixed(1) + " s / kana · kana drill, median" : "Drill kana to time it" })
+          ])
+        ])])
 
     ]);
     main.appendChild(el("div", { class: "k-ja-twocol" }, [left, side]));
@@ -762,9 +803,9 @@
       stage.innerHTML = ""; head.lastChild.textContent = "";
       var weak = out.weak.map(function (s) { return UI().SKILL[s]; });
       stage.appendChild(el("div", { class: "k-ja-cp-result", "data-ui": "ja.checkpoint-result" }, [
-        el("h2", { text: out.pass ? "Passed." : weak.join(" and ") + " not yet at 80." }),
+        el("h2", { text: out.pass ? "Passed." : weak.join(" and ") + " not yet at 80%." }),
         el("div", { class: "k-ja-cp-rows" }, cp.skills.map(function (s) { return skillRow(s, scores[s] || 0); })),
-        out.pass ? UI().seal({ label: cp.title + " passed" }) : el("p", { class: "k-muted", text: "Each skill needs 80. Practise " + weak.join(" and ") + " in Kana, then take this again. Nothing else waits on it." }),
+        out.pass ? UI().seal({ label: cp.title + " passed" }) : el("p", { class: "k-muted", text: "Each skill needs 80%. Practise " + weak.join(" and ") + " in Kana, then take this again. Nothing else waits on it." }),
         out.paid ? el("p", { class: "k-ja-pay", "data-ui": "ja.pay", text: "◆ +" + out.pay.xp + " XP · +" + out.pay.gold + " gold · +" + out.pay.hp + " HP · paid once" }) : null,
         el("button", { type: "button", class: "k-btn", text: "Back to checkpoints", onclick: function () { KOS.show("japanese", { page: "checkpoints" }); } })
       ].filter(Boolean)));
@@ -786,8 +827,7 @@
     var minOut = el("b", { class: "k-mono", text: st.dailyMin + " min" });
     minutes.addEventListener("input", function () { minOut.textContent = minutes.value + " min"; });
     minutes.addEventListener("change", function () { J().setSettings({ dailyMin: +minutes.value }); savedNote(); });
-    var speech = el("button", { type: "button", class: "k-switch", role: "switch", "aria-checked": String(st.speech), "data-ui": "ja.speech-switch", "aria-label": "Speaking practice",
-      onclick: function () { if (st.speech) { J().setSettings({ speech: false }); announce("Speaking turned off."); KOS.rerender(); } else speechOptIn(function () { KOS.rerender(); }); } }, [el("span")]);
+    var speech = el("button", { type: "button", class: "k-switch", role: "switch", "aria-checked": "false", "aria-disabled": "true", disabled: "", "data-ui": "ja.speech-switch", "aria-label": "Speaking practice" }, [el("span")]);
     function row(label, sub, ctl) { return el("div", { class: "k-ja-set-row" }, [el("div", {}, [el("b", { text: label }), sub ? el("small", { text: sub }) : null].filter(Boolean)), ctl]); }
     var left = el("section", { class: "k-card k-ja-settings", "data-ui": "ja.settings" }, [
       cardHead("Japanese settings", null, null), saved,
@@ -797,19 +837,19 @@
         var c = UI().CAST[w], baked = Object.keys(window.KOS_JA_AUDIO || {}).some(function (k) { return k.indexOf(w + "|") === 0; });
         return el("li", {}, [el("span", { class: "k-ja-who-i", lang: "ja", "aria-hidden": "true", text: c.initial }), c.name + " · " + (baked ? "pre-rendered" : "browser voice until its audio arrives")]);
       }))),
-      row("Speech", "Chrome's recogniser · sends each take to Google", el("span", { class: "k-ja-speech" }, [speech,
+      row("Speech", "Arrives with the Speech release · Chrome's recogniser sends each take to Google", el("span", { class: "k-ja-speech" }, [speech,
         el("button", { type: "button", class: "k-link", text: "What is sent", onclick: function () { speechOptIn(null, true); } })]))
     ]);
-    var right = el("section", { class: "k-card", "data-ui": "ja.licences-card" }, [cardHead("Licences & credits", null, "Open →", function () { KOS.show("japanese", { page: "licences" }); }),
+    var right = el("section", { class: "k-card k-ja-licences-card", "data-ui": "ja.licences-card" }, [cardHead("Licences & credits", null, "Open →", function () { KOS.show("japanese", { page: "licences" }); }),
       el("p", { class: "k-muted", text: "Stroke order data, voices and art: who made them and under what licence." })]);
     main.appendChild(el("div", { class: "k-ja-twocol" }, [el("div", { class: "k-ja-col" }, [left]), el("div", { class: "k-ja-side" }, [right])]));
   }
   function licencesPage(main) {
     var rows = [
       ["KanjiVG", "CC BY-SA 3.0", "Stroke order data for kanji and kana. Ulrich Apel. Used unchanged for the stroke checks and the stroke-order animation."],
-      ["JMdict", "CC BY-SA 4.0", "Japanese–English dictionary. Electronic Dictionary Research and Development Group. Arrives with Stage 1's words."],
-      ["KANJIDIC2", "CC BY-SA 4.0", "Kanji readings and meanings. Electronic Dictionary Research and Development Group. Arrives with Stage 1."],
-      ["Tatoeba", "CC BY 2.0 FR", "Example sentences and their translations, with sentence numbers kept. Arrives with Stage 1."],
+      ["JMdict", "CC BY-SA 4.0", "Japanese–English dictionary. Electronic Dictionary Research and Development Group. Arrives with the dictionary and reader."],
+      ["KANJIDIC2", "CC BY-SA 4.0", "Kanji readings and meanings. Electronic Dictionary Research and Development Group. Arrives with the dictionary and reader."],
+      ["Tatoeba", "CC BY 2.0 FR", "Example sentences and their translations, with sentence numbers kept. Arrives with the dictionary and reader."],
       ["Tadoku graded readers", "as each book states", "Free readers by NPO Tadoku Supporters, shown unchanged. Arrive with the reader."]
     ];
     main.appendChild(el("section", { class: "k-card k-ja-credits", "data-ui": "ja.licences" }, [
@@ -831,7 +871,7 @@
     var box = el("div", { class: "k-dialog k-ja-optin", "data-ui": "ja.speech-optin" }, [
       el("div", { class: "k-dialog-mark", lang: "ja", "aria-hidden": "true", text: "声" }), title,
       el("p", { text: "Speaking is optional. Everything else works without it. To check a spoken sentence, KurenaiOS uses Chrome's speech recogniser, which sends the recording to Google to turn it into text." }),
-      el("div", { class: "k-ja-sent" }, [
+      el("div", { class: "k-ja-optin-sent" }, [
         el("div", {}, [el("span", { class: "k-kicker", text: "What is sent, and when" }), el("ul", {}, [el("li", { text: "The audio of one take, only while the red Recording state shows" }), el("li", { text: "The language code ja-JP" })])]),
         el("div", {}, [el("span", { class: "k-kicker", text: "What is not sent" }), el("ul", {}, [el("li", { text: "Your name, account or progress" }), el("li", { text: "Any other recording, text or screen" })])])
       ]),
@@ -842,9 +882,9 @@
     var closed = false;
     function close() { if (closed) return; closed = true; overlay.remove(); if (onDone) onDone(); }
     overlay.close = close;            /* Escape = Not now (openDialog calls it) */
-    notNow.onclick = close;
-    if (on) on.onclick = function () { J().setSettings({ speech: true }); announce("Speaking turned on."); close(); };
     KOS.ui.openDialog(overlay, { labelledBy: title, initialFocus: notNow });
+    notNow.onclick = function () { overlay.close(); };
+    if (on) on.onclick = function () { J().setSettings({ speech: true }); announce("Speaking turned on."); overlay.close(); };
   }
 
   KOS.jaPages = { speechOptIn: speechOptIn, skillPcts: skillPcts };

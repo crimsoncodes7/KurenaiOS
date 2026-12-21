@@ -41,7 +41,16 @@
 
   function page(main, id) {
     var v = C().capView(id);
-    if (!v) { KOS.show("code", { page: "map" }); return; }
+    if (!v) {
+      if (KOS.ui && KOS.ui.toast) KOS.ui.toast("That capstone was not found.");
+      Promise.resolve().then(function () {
+        var cur = KOS.currentNav && KOS.currentNav();
+        if (cur && cur.viewId === "code" && cur.arg && cur.arg.page === "capstone" && (cur.arg.id || null) === (id || null)) {
+          KOS.show("code", { page: "map" }, { _nav: true, _route: true });
+        }
+      });
+      return;
+    }
     var spec = v.spec, ui = C().ui();
     var ids = C().CAP_STEPS.map(function (s) { return s[0]; });
     var saved = ui.capStep && ui.capStep[id];
@@ -95,7 +104,7 @@
       var b = stepper.querySelector('[data-step="' + step + '"]');
       if (b) {
         b.focus();
-        if (b.scrollIntoView) b.scrollIntoView({ block: "nearest", inline: "nearest" });
+        if (b.scrollIntoView) b.scrollIntoView({ block: "nearest", inline: "nearest", behavior: KOS.ui.scrollBehavior ? KOS.ui.scrollBehavior() : "auto" });
       }
     }
     function draw() {
@@ -316,18 +325,18 @@
           else if (r.error.kind === "runtime") {
             /* stage 3 runs on the full runtime: offer it, then run again */
             ed.state("ready");
-            out.appendChild(KOS.codeUI.errorCard(r.error, { onReady: doRun }));
+            out.appendChild(KOS.codeUI.errorCard(r.error, { context: "capstone", onReady: doRun }));
             say("This capstone needs the full C# runtime.");
           }
           else if (r.error.kind === "runner") {
             ed.state("ready", "Runner problem");
-            out.appendChild(KOS.codeUI.errorCard(r.error));
+            out.appendChild(KOS.codeUI.errorCard(r.error, { context: "capstone" }));
             say(r.error.msg || "The runner did not start.");
           }
           else {
             ed.state(r.error.kind === "compile" ? "compile" : r.error.kind === "timeout" ? "timeout" : "exception");
             if (r.error.line) ed.mark(r.error.line, KOS.codeUI.quoted(r.error.msg));
-            out.appendChild(KOS.codeUI.errorCard(r.error));
+            out.appendChild(KOS.codeUI.errorCard(r.error, { context: "capstone" }));
             if (r.error.kind === "compile") problem(r.error);
             say(r.error.kind === "compile" ? "Compile error " + r.error.code + " on line " + r.error.line + "." : "Stopped: " + r.error.code + ".");
           }
@@ -367,7 +376,7 @@
           if (c.compile && c.compile.kind === "runtime") {
             /* nothing ran, so nothing is recorded: offer the runtime */
             edr.state("ready");
-            if (resPanel) { resPanel.innerHTML = ""; resPanel.appendChild(KOS.codeUI.errorCard(c.compile, { onReady: function () { runMilestone(m, edr); } })); }
+            if (resPanel) { resPanel.innerHTML = ""; resPanel.appendChild(KOS.codeUI.errorCard(c.compile, { context: "capstone", onReady: function () { runMilestone(m, edr); } })); }
             say("This capstone needs the full C# runtime.");
             return c;
           }
@@ -391,7 +400,7 @@
       if (!resPanel) return;
       var t = "M" + (spec.milestones.indexOf(m) + 1) + " · " + m.title;
       resPanel.innerHTML = "";
-      resPanel.appendChild(c ? KOS.codeUI.results(c, { title: t }) : KOS.codeUI.results(null, { running: true, total: m.cases.length, cases: m.cases, title: t }));
+      resPanel.appendChild(c ? KOS.codeUI.results(c, { title: t, context: "capstone" }) : KOS.codeUI.results(null, { running: true, total: m.cases.length, cases: m.cases, title: t, context: "capstone" }));
     }
 
     /* ③ the rubric: a full-width table, the guide beside each mark */

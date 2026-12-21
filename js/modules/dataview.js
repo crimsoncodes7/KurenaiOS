@@ -188,7 +188,7 @@
       arrLen(s.reminders) ? plural(arrLen(s.reminders), "reminder") : null,
       arrLen(s.assignments) ? plural(arrLen(s.assignments), "assignment") : null]);
     cover("守", "gold", "Governor state: HP, gold, XP and everything you own").textContent = facts([
-      KOS.governor ? "Level " + KOS.governor.levelInfo(g.xp || 0).level : null, "◆ " + KOS.ui.num(g.gold || 0), owned ? plural(owned, "item") + " owned" : null]);
+      KOS.governor ? "Level " + KOS.governor.levelInfo(g.xp || 0).level : null, KOS.ui.gold(g.gold || 0), owned ? plural(owned, "item") + " owned" : null]);
     var wl = s.wishlist || {};
     cover("買", "books", "The Wishlist, its budget and purchase history").textContent = facts([
       arrLen(wl.items) ? plural(arrLen(wl.items), "item") : null,

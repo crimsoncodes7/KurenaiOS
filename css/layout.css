@@ -29,7 +29,7 @@ display: flex;
 align-items: center;
 gap: var(--sp-16);
 block-size: var(--topbar-h);
-padding-inline: var(--sp-18) var(--sp-20);
+padding-inline: max(var(--sp-18), env(safe-area-inset-left)) max(var(--sp-20), env(safe-area-inset-right));
 border-block-end: var(--hairline) solid var(--line);
 background: var(--bg);
 }
@@ -37,7 +37,7 @@ background: var(--bg);
 .k-topbar-centre { flex: 1 1 0; min-inline-size: 0; display: flex; justify-content: center; align-items: center; gap: var(--sp-8); }
 .k-topbar-end { min-inline-size: var(--brand-w); flex: 0 0 auto; display: flex; align-items: center; justify-content: flex-end; gap: var(--sp-10); }
 
-#cols { position: relative; flex: 1 1 0; min-block-size: 0; display: flex; }
+#cols { position: relative; flex: 1 1 0; min-block-size: 0; display: flex; padding-inline: env(safe-area-inset-left) env(safe-area-inset-right); }
 
 /* ---------- top bar pieces ---------- */
 /* SH-19: every header control shares one height, --icon-btn (--hit-coarse on touch) */
@@ -243,12 +243,17 @@ color: var(--muted);
 font-size: var(--fs-12);
 }
 .k-rail-toggle:hover { color: var(--text); }
-/* touch (an iPad): the touch minimum raised its HEIGHT to 44px, so the
-   tab drew as a squashed oval reaching down onto the subject spine. It
-   keeps the desktop's place on the rail's edge and stays a circle, at the
-   documented dense size (invariant 69). */
+/* SH-38 & invariant 69: on coarse pointers give shell controls a clean 44px
+   hit target without overlapping rail items or the spec spine */
 @media (pointer: coarse) {
-.k-rail-toggle { min-inline-size: var(--hit-dense); min-block-size: var(--hit-dense); padding: 0; }
+.k-brand { min-inline-size: var(--hit-coarse); min-block-size: var(--hit-coarse); justify-content: center; }
+.k-search { block-size: var(--hit-coarse); }
+.k-search-input { block-size: 100%; min-block-size: var(--hit-coarse); }
+.k-profile { min-inline-size: var(--hit-coarse); min-block-size: var(--hit-coarse); justify-content: center; }
+#rail { padding-block-start: calc(var(--hit-coarse) + var(--sp-16)); }
+.k-rail-toggle { inline-size: var(--hit-coarse); block-size: var(--hit-coarse); inset-block-start: var(--sp-8); inset-inline-end: 50%; translate: 50% 0; padding: 0; background: none; border: 0; }
+.k-rail-toggle::after { content: ""; position: absolute; inset: 0; margin: auto; inline-size: var(--sp-28); block-size: var(--sp-28); border-radius: 50%; background: var(--s2); border: var(--hairline) solid var(--line); z-index: -1; }
+#cols[data-rail="full"] .k-rail-toggle { inset-inline-end: var(--sp-8); translate: none; }
 }
 /* the profile chip: avatar in an HP ring, level, state and gold */
 .k-profile { inline-size: 100%; display: flex; align-items: center; gap: var(--sp-10); padding: var(--sp-8) var(--sp-10) var(--sp-8) var(--sp-8); border-radius: var(--r-16); background: var(--s1); box-shadow: none; text-align: start; }
@@ -313,11 +318,13 @@ padding-inline: 0;
 gap: var(--sp-6);
 }
 #cols[data-rail="compact"] .k-rail-item, #cols[data-tree="open"]:not([data-rail="full"]) .k-rail-item, #cols[data-tree="closed"]:not([data-rail="full"]) .k-rail-item {
+min-inline-size: var(--hit-coarse);
+justify-content: center;
 padding: var(--sp-4) 0;
 background: none;
 }
 #cols[data-rail="compact"] .k-rail-item::before, #cols[data-tree="open"]:not([data-rail="full"]) .k-rail-item::before, #cols[data-tree="closed"]:not([data-rail="full"]) .k-rail-item::before {
-inset-inline-start: calc(var(--sp-20) * -1);
+inset-inline-start: calc(var(--sp-16) * -1);
 }
 #cols[data-rail="compact"] .k-rail-tile, #cols[data-tree="open"]:not([data-rail="full"]) .k-rail-tile, #cols[data-tree="closed"]:not([data-rail="full"]) .k-rail-tile {
 inline-size: var(--sp-32);
@@ -325,14 +332,46 @@ block-size: var(--sp-32);
 border-radius: var(--r-10);
 font-size: var(--fs-17);
 }
-#cols[data-rail="compact"] .k-rail-label, #cols[data-tree="open"]:not([data-rail="full"]) .k-rail-label, #cols[data-tree="closed"]:not([data-rail="full"]) .k-rail-label,
-#cols[data-rail="compact"] .k-rail-count, #cols[data-tree="open"]:not([data-rail="full"]) .k-rail-count, #cols[data-tree="closed"]:not([data-rail="full"]) .k-rail-count {
+#cols[data-rail="compact"] .k-rail-label, #cols[data-tree="open"]:not([data-rail="full"]) .k-rail-label, #cols[data-tree="closed"]:not([data-rail="full"]) .k-rail-label {
 position: absolute;
 inline-size: var(--hairline);
 block-size: var(--hairline);
 overflow: hidden;
 clip: rect(0 0 0 0);
 white-space: nowrap;
+}
+/* SH-17: reveal the label as a tooltip on hover/focus and keep the due badge on the tile */
+#cols[data-rail="compact"] .k-rail-item:is(:hover, :focus-visible) .k-rail-label,
+#cols[data-tree="open"]:not([data-rail="full"]) .k-rail-item:is(:hover, :focus-visible) .k-rail-label,
+#cols[data-tree="closed"]:not([data-rail="full"]) .k-rail-item:is(:hover, :focus-visible) .k-rail-label {
+inset-inline-start: calc(100% + var(--sp-8));
+inset-block-start: 50%;
+transform: translateY(-50%);
+inline-size: auto;
+block-size: auto;
+clip: auto;
+overflow: visible;
+padding: var(--sp-4) var(--sp-10);
+border-radius: var(--r-8);
+background: var(--s2);
+color: var(--text);
+font-size: var(--fs-12);
+box-shadow: var(--elev-2);
+z-index: var(--z-popover);
+pointer-events: none;
+}
+#cols[data-rail="compact"] .k-rail-count, #cols[data-tree="open"]:not([data-rail="full"]) .k-rail-count, #cols[data-tree="closed"]:not([data-rail="full"]) .k-rail-count {
+position: absolute;
+inset-block-start: var(--sp-2);
+inset-inline-end: var(--sp-2);
+margin: 0;
+padding: 0 var(--sp-4);
+border-radius: var(--r-pill);
+background: var(--crimson);
+color: var(--crimson-ink);
+font-size: var(--fs-11);
+line-height: 1.25;
+pointer-events: none;
 }
 #cols[data-rail="compact"] .k-rail-foot, #cols[data-tree="open"]:not([data-rail="full"]) .k-rail-foot, #cols[data-tree="closed"]:not([data-rail="full"]) .k-rail-foot {
 border-block-start: 0;
@@ -386,13 +425,14 @@ overflow-y: auto;
 }
 
 @media (max-width: 1080px) {
-/* the rail is tiles here unless opened (an iPad in portrait): opened
-   ("full"), it lays over the page at its full width instead of pushing
-   it narrower, and closes again on a destination (main.js) */
-#cols:not([data-rail="full"]) #rail { align-items: center; padding-inline: 0; }
-#cols:not([data-rail="full"]) .k-rail-item { padding: var(--sp-4) 0; }
-#cols:not([data-rail="full"]) .k-rail-item::before { inset-inline-start: calc(var(--sp-20) * -1); }
-#cols:not([data-rail="full"]) .k-rail-label, #cols:not([data-rail="full"]) .k-rail-count { position: absolute; inline-size: var(--hairline); block-size: var(--hairline); overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+/* AX-06 & SH-38: iPad portrait rail shows kanji + label + due badge with >= 44px tiles */
+#cols:not([data-rail="full"]) #rail { align-items: center; padding-inline: var(--sp-4); }
+#cols:not([data-rail="full"]) .k-rail-item { inline-size: 100%; min-inline-size: var(--hit-coarse); flex-direction: column; justify-content: center; gap: var(--sp-2); padding: var(--sp-4) var(--sp-2); }
+#cols:not([data-rail="full"]) .k-rail-item::before { inset-inline-start: calc(var(--sp-4) * -1); }
+#cols:not([data-rail="full"]) .k-rail-tile { inline-size: var(--sp-32); block-size: var(--sp-32); border-radius: var(--r-10); font-size: var(--fs-16); }
+#cols:not([data-rail="full"]) .k-rail-label,
+#cols:not([data-rail="full"]) .k-rail-item:is(:hover, :focus-visible) .k-rail-label { position: static; transform: none; inline-size: auto; max-inline-size: 100%; block-size: auto; clip: auto; padding: 0; border-radius: 0; background: none; box-shadow: none; color: inherit; font-size: var(--fs-11); line-height: 1.15; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#cols:not([data-rail="full"]) .k-rail-count { position: absolute; inset-block-start: var(--sp-2); inset-inline-end: var(--sp-2); margin: 0; padding: 0 var(--sp-4); border-radius: var(--r-pill); background: var(--crimson); color: var(--crimson-ink); font-size: var(--fs-11); line-height: 1.25; pointer-events: none; }
 /* the profile chip compacts with the rail: its ring alone, as in the compact rail */
 #cols:not([data-rail="full"]) .k-profile { inline-size: auto; padding: 0; background: none; }
 #cols:not([data-rail="full"]) .k-profile-txt { display: none; }
@@ -402,6 +442,9 @@ overflow-y: auto;
 }
 
 @media (max-width: 860px) {
+#topbar { gap: var(--sp-10); padding-inline: max(var(--sp-12), env(safe-area-inset-left)) max(var(--sp-12), env(safe-area-inset-right)); }
+.k-topbar-end { min-inline-size: 0; gap: var(--sp-6); }
+.k-clock { display: none; }
 #cols[data-tree="closed"] #tree { display: none; }
 #tree { position: fixed; inset-block: var(--topbar-h) 0; inset-inline-start: 0; z-index: var(--z-drawer); background: var(--bg); box-shadow: var(--elev-3); }
 /* the scrim is an unclassed <button>, so it took base.css's pill radius
@@ -427,14 +470,15 @@ block-size: calc(var(--tabbar-h) + env(safe-area-inset-bottom));
 flex-direction: row;
 justify-content: space-around;
 align-items: stretch;
-padding: 0 0 env(safe-area-inset-bottom);
+padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
 border-inline-end: 0;
 border-block-start: var(--hairline) solid var(--line);
 }
 #cols[data-rail="compact"] #rail, #cols[data-tree="open"]:not([data-rail="full"]) #rail, #cols[data-tree="closed"]:not([data-rail="full"]) #rail {
 inline-size: auto;
 flex-direction: row;
-padding-inline: 0;
+padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
+padding-block-start: 0;
 }
 .k-rail-item { flex: 1 1 0; min-inline-size: 0; flex-direction: column; justify-content: center; gap: var(--sp-2); padding: var(--sp-6) 0; font-size: var(--fs-11); color: var(--muted); }
 .k-rail-item:hover { background: none; }
@@ -447,12 +491,13 @@ padding-inline: 0;
 /* the tree states' and 1080 tier's compact-rail rules (ID-scoped) must not
    clip the tab labels on a phone, where the rail is the tab bar (SH-04) */
 #cols:not([data-rail="full"]) .k-rail-label, #cols[data-rail="compact"] .k-rail-label, #cols[data-tree="open"]:not([data-rail="full"]) .k-rail-label, #cols[data-tree="closed"]:not([data-rail="full"]) .k-rail-label { position: static; inline-size: auto; block-size: auto; clip: auto; overflow: visible; }
-#cols:not([data-rail="full"]) .k-rail-item, #cols[data-rail="compact"] .k-rail-item, #cols[data-tree="open"]:not([data-rail="full"]) .k-rail-item, #cols[data-tree="closed"]:not([data-rail="full"]) .k-rail-item { padding: var(--sp-6) 0; }
+#cols:not([data-rail="full"]) .k-rail-count, #cols[data-rail="compact"] .k-rail-count, #cols[data-tree="open"]:not([data-rail="full"]) .k-rail-count, #cols[data-tree="closed"]:not([data-rail="full"]) .k-rail-count { position: absolute; inline-size: var(--hairline); block-size: var(--hairline); overflow: hidden; clip: rect(0 0 0 0); padding: 0; background: none; }
+#cols:not([data-rail="full"]) .k-rail-item, #cols[data-rail="compact"] .k-rail-item, #cols[data-tree="open"]:not([data-rail="full"]) .k-rail-item, #cols[data-tree="closed"]:not([data-rail="full"]) .k-rail-item { inline-size: auto; padding: var(--sp-6) 0; }
 .k-rail-label { position: static; inline-size: auto; block-size: auto; clip: auto; overflow: visible; }
 .k-rail-foot, .k-rail-toggle { display: none; }
 #cols[data-rail="full"] #rail { inline-size: auto; margin-inline-end: 0; box-shadow: none; z-index: var(--z-tabbar); }
 :root[data-shell="ready"] .k-rail-more { display: flex; }
-#topbar { padding-inline: var(--sp-12); gap: var(--sp-8); padding-block-start: env(safe-area-inset-top); block-size: calc(var(--topbar-h) + env(safe-area-inset-top)); }
+#topbar { padding-inline: max(var(--sp-12), env(safe-area-inset-left)) max(var(--sp-12), env(safe-area-inset-right)); gap: var(--sp-8); padding-block-start: env(safe-area-inset-top); block-size: calc(var(--topbar-h) + env(safe-area-inset-top)); }
 .k-topbar-brand { inline-size: auto; }
 .k-topbar-end { flex: 1 1 auto; min-inline-size: 0; inline-size: auto; }
 .k-topbar-end > * { flex: 0 0 auto; }
@@ -495,6 +540,12 @@ padding-inline: 0;
 
 @media (max-width: 560px) {
 .k-sidebar, .k-split, .k-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* SH-44: short landscape viewports (e.g. iPhone 874x402) let the rail scroll so the profile chip stays reachable */
+@media (max-height: 500px) {
+#rail { overflow-y: auto; scrollbar-width: none; gap: var(--sp-2); padding-block-end: var(--sp-8); }
+.k-rail-foot { padding-block-start: var(--sp-4); }
 }
 
 @media (prefers-reduced-motion: reduce) {

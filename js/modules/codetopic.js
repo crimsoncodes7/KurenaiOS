@@ -296,7 +296,7 @@
         ol.appendChild(el("li", {}, [el("button", { type: "button", class: "k-cx-otp-item", "data-ui": "code.otp-item", "data-page": String(i),
           onclick: function () {
             var t = document.getElementById("k-cx-pg-" + i);
-            if (t && t.scrollIntoView) t.scrollIntoView({ block: "start", behavior: "smooth" });
+            if (t && t.scrollIntoView) t.scrollIntoView({ block: "start", behavior: KOS.ui.scrollBehavior() });
             if (t) { t.setAttribute("tabindex", "-1"); t.focus({ preventScroll: true }); }
           } }, [
           el("span", { class: "k-mono", text: String(i + 1) }), el("span", { class: "k-cx-otp-t", text: pg.title }),
@@ -382,7 +382,7 @@
       article.innerHTML = KOS.content.renderBlocks(pages[cur].blocks);
       KOS.content.typeset(article);
       KOS.codeUI.mountListings(article, ref);
-      if (moved && article.scrollIntoView) article.scrollIntoView({ block: "start", behavior: "smooth" });
+      if (moved && article.scrollIntoView) article.scrollIntoView({ block: "start", behavior: KOS.ui.scrollBehavior() });
       stepPrev.disabled = cur === 0;
       stepNext.disabled = cur === pages.length - 1;
       foot.innerHTML = "";

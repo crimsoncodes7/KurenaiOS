@@ -174,7 +174,7 @@
     "The braid": { svg: true, notes: ["The spine is class, the dotted row your plan; a branch runs between the weeks that share a spec point.", "Straight up: the same week. \u25b3: class only.", "Pick the subject with the CS / Maths / IT toggle."] },
     "HP": { rows: [[{ t: "Healthy", kind: "bar", p: 86, tone: "green", n: 1 }], [{ t: "Critical < 40", kind: "bar", p: 30, tone: "red", n: 2 }]],
       notes: ["A wellbeing signal fed by what you log — it never locks study.", "Below 40 the day turns into three recovery wins."] },
-    "Gold": { rows: [[{ t: "◈ 640", kind: "chip", tone: "amber", n: 1 }, { t: "Unlock · 120 ◈", kind: "cta", n: 2 }]],
+    "Gold": { rows: [[{ t: "◆ 640", kind: "chip", tone: "amber", n: 1 }, { t: "Unlock · ◆ 120", kind: "cta", n: 2 }]],
       notes: ["What sessions have earned you.", "Spent once, on labs, simulations and cosmetics — never on core revision."] },
     "Streaks": { rows: [[{ t: "12", s: "study streak", kind: "big", n: 1 }, { t: "best 21", kind: "chip", n: 2 }]],
       notes: ["Days in a row with a completed study session.", "Your longest run, kept."] },

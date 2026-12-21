@@ -159,7 +159,7 @@
     }
     var before = KOS.mediapush.snapshot(e);
     KOS.mediadb.put(e, function (err, rec) {
-      if (err) { KOS.ui.toast("Save failed: " + err.message, true); return; }
+      if (err) { KOS.medview.failToast("save this chapter", err); return; }
       KOS.media.logActivity(rec, finished ? "completed" : "chapter");
       if (KOS.mediapush.snapshot(rec) !== before) KOS.mediapush.schedule(rec);   // a completion is a status change
       done && done(rec);
@@ -231,7 +231,10 @@
       return el("option", { value: s, text: KOS.media.STATUS_LABEL[s] });
     }));
     status.value = e.status;
-    var score = el("input", { type: "number", class: "k-input", "data-ui": "ui.quick-add vault.num", min: "0", max: "10", step: "0.5", value: String(e.score || 0) });
+    var scoreBox = isNew ? null : mv.scoreInput(e.score, "Score out of 10", { labeled: true });
+    var score = scoreBox ? scoreBox.querySelector("input")
+      : el("input", { type: "number", class: "k-input", "data-ui": "ui.quick-add vault.num vault.editor-score", min: "0", max: "10", step: "0.1", placeholder: "–", "aria-label": "Score out of 10" });
+    if (!scoreBox && e.score) score.value = String(e.score);
     var own = el("select", { class: "k-input", "data-ui": "ui.status-select" }, [["digital", "Digital"], ["physical", "Physical"], ["steam", "Steam"], ["unset", "—"]].map(function (o) {
       return el("option", { value: o[0], text: o[1] });
     }));
@@ -867,7 +870,7 @@
       subtitle: e.syncSource === "vndb" ? "synced from VNDB — a Sync overwrites list state, keeps your routes/quotes/CG/warnings" : "manual entry",
       entry: e, altTitle: [e.developer, e.genres.slice(0, 2).join(", ")].filter(Boolean).join(" · "),
       chips: [KOS.media.STATUS_LABEL[e.status], { steam: "Steam", physical: "Physical", digital: "Digital" }[e.ownership], e.syncSource === "vndb" ? "VNDB-synced" : null],
-      bump: bump, fav: isNew ? null : fav,
+      bump: bump, fav: isNew ? null : fav, score: scoreBox,
       tabs: isNew ? [tabs[tabs.length - 1]].concat(tabs.slice(0, -1)) : tabs,
       form: [
         mv.editorSection("identity", "Identity & artwork", "The title, studio and cover used throughout the vault.", [
@@ -883,7 +886,7 @@
            counts, then the bar that measures it (review B) */
         mv.editorSection("progress", "Progress", "", [
           field("Status", status),
-          field("Score /10", score),
+          isNew ? field("Score /10", score) : null,
           hoursField,
           field("Started", started),
           field("Finished", finished),
@@ -1177,10 +1180,12 @@
         if (!err && p.layout === "routes") rows = rows.filter(function (e) { return e.routes && e.routes.length; });
         if (err) {
           area.clear();
-          area.countLine.textContent = "Query failed: " + err.message;
+          if (typeof console !== "undefined" && console && console.warn) console.warn("[Collection] load vn vault", err);
+          area.countLine.textContent = "Couldn't load the vault. Try again.";
           return;
         }
         var filtered = rail.status() || rail.customList() || genreSel.value || devSel.value || search.value;
+        page.setEmpty(!rows.length && !filtered && p.layout !== "chapters" && p.layout !== "routes");
         area.countLine.textContent = rows.length + (rows.length === 1 ? " visual novel" : " visual novels") + (filtered ? " (filtered)" : "");
         if (!rows.length) {
           area.clear();

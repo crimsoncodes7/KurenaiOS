@@ -1,10 +1,4 @@
-/* Kurenai OS — modules/reportcard.js
-   Home's report card (1F): the latest report's headline, three facts and its
-   chart, "Read the report". Split out of reports.js so the Reports pages can
-   load on first use (page-reports) while Home keeps its card at boot. Reads
-   the saved reports through KOS.reportStore and their words through
-   KOS.reportWords; opens a report through its route. Pure presentation:
-   nothing here writes (invariant 102a). */
+/* Kurenai OS — modules/reportcard.js · Home's latest report card (invariant 102a). */
 (function () {
   "use strict";
   window.KOS = window.KOS || {};
@@ -69,7 +63,8 @@
       slot.appendChild(el("dl", { class: "k-rp-home-facts" }, facts.slice(0, 3).map(function (x) {
         return el("div", {}, [el("dd", { class: "k-mono", text: x[0] }), el("dt", { text: x[1] })]);
       })));
-      slot.appendChild(homeChart(rep));
+      var hc = homeChart(rep);
+      if (hc) slot.appendChild(hc);
       if (others.length) {
         slot.appendChild(el("ul", { class: "k-rp-home-multi" }, others.map(function (r) {
           return el("li", {}, [el("button", { type: "button", class: "k-rp-home-row", "data-ui": "reports.home-open", onclick: read(r) }, [
@@ -85,11 +80,11 @@
     });
     return slot;
   }
-  /* the card's chart: the week's days (or the period's own chart),
-     stacked by subject, filling whatever height the row gives it */
+  /* Period chart; omitted for quiet weeks with no study minutes or <3 active days. */
   function homeChart(rep) {
     var s = rep.facts.study;
     var vals = rep.period === "week" ? s.dayMins : (rep.facts.strip ? rep.facts.strip.map(function (c) { return c.f ? c.f.mins : 0; }) : s.dayMins);
+    if ((rep.period === "week" && !s.chartDays) || !s.mins || !vals.some(Boolean)) return null;
     var parts = rep.period === "week" || !rep.facts.strip ? (s.daySubj || []) : rep.facts.strip.map(function (c) { return c.f ? c.f.bySubject || {} : {}; });
     var labels = rep.period === "week" ? DOW.map(function (d) { return d.charAt(0); }) : null;
     var max = Math.max.apply(null, vals.concat([1]));

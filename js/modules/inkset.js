@@ -1,13 +1,4 @@
-/* Kurenai OS — modules/inkset.js · KOS.views.pen
-   Settings › Pen and ink (design 30s), under Archive (`#/pen`). It says
-   what the app saw of the pen (✓ Working, ○ Not seen since…, — No pen
-   yet) and keeps the choices that change behaviour: drawing with a
-   finger, the toolbar docked or floating, Kurenai reading handwriting
-   when asked (decision E, off), ink sync (30p) and the storage ink uses.
-
-   Nothing about the pen is synced: it is per device (state.ui.ink,
-   state.ui.inkRead), like state.ui. Storage is reported, never compressed
-   or removed without a confirm (invariant 49).                          */
+/* Kurenai OS — modules/inkset.js · KOS.views.pen (Archive › Pen and ink) */
 (function () {
   "use strict";
   window.KOS = window.KOS || {};
@@ -38,7 +29,7 @@
   }
 
   KOS.views.pen = function (main) {
-    main.appendChild(KOS.ui.pageHeader({ kicker: "Settings · 筆", title: "Pen and ink", sub: "What this device saw of your pen, and the choices that change how ink behaves." }));
+    main.appendChild(KOS.ui.pageHeader({ kicker: "The archive · 筆", title: "Pen and ink", sub: "What this device saw of your pen, and the choices that change how ink behaves." }));
     var p = KOS.inkUI.prefs();
     var grid = el("div", { class: "k-pen-grid", "data-ui": "pen.page" });
     main.appendChild(grid);
@@ -53,7 +44,7 @@
         el("span", { class: "k-pen-mark", "data-tone": !seen ? null : quiet ? "warn" : "ok", "aria-hidden": "true", text: mark }),
         el("div", {}, [el("strong", { "data-ui": "pen.status", text: state }),
           el("p", { class: "k-pen-row-s", text: !seen ? "Write on any Handwritten tab to check it. The pen is found from its first stroke; there is no pairing step."
-            : "Last stroke " + ago(seen) + ". " + (p.pressure ? "It reports pressure, so the width follows it." : "It reports no pressure, so the width follows your speed and tilt.") })])
+            : "Last stroke " + ago(seen) + ". " + (p.pressure ? "It reports pressure, so the width follows it." : "It reports no pressure, so the width follows your speed.") })])
       ]),
       switchRow("Draw with a finger", "Off: only the pen writes; a finger scrolls, two pinch, a two-finger tap undoes.", p.finger, "pen.finger", function (on) {
         p.finger = on; KOS.store.save(); KOS.a11y.announce(on ? "A finger draws." : "Only the pen draws.");

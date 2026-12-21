@@ -1,23 +1,6 @@
-/* Kurenai OS — core/reminders.js
-   The Reminders domain (Build 6.2): a real task store, not a to-do strip.
-
-   MODEL. One flat item array plus a separate list array. Lists and Tags are
-   deliberately DIFFERENT things and never collapse into each other:
-     · a LIST is a container — an item belongs to exactly one (or none);
-     · a TAG is a cross-list label — an item carries any number.
-   Smart sections (Today/Scheduled/Upcoming/Overdue/Completed) are pure
-   derivations over the same array; they are never stored.
-
-   GOVERNOR BOUNDARY. Completing a reminder pays the same sanctioned trickle
-   every tick has always paid — through KOS.sessions.log({type:"todo"}), never
-   by touching HP/XP/gold directly (invariant #1). Because full CRUD makes
-   trivial-item farming easy, rewards are bounded three ways:
-     · a per-day cap on rewarded completions (REWARD_CAP);
-     · one reward per item per day (re-ticking pays nothing);
-     · sub-task ticks pay NOTHING — they are progress inside one item, and
-       paying per sub-task was the most farmable path of all.
-   Everything else about the module is free: creating, editing, scheduling
-   and deleting never move the economy.                                     */
+/* Kurenai OS — core/reminders.js (Build 6.2): flat items + lists (containers) + tags (labels).
+   Completing pays via KOS.sessions.log({type:"todo"}) (invariant #1), bounded by REWARD_CAP/day,
+   once per item/day; sub-tasks pay nothing. */
 (function () {
   "use strict";
   window.KOS = window.KOS || {};
@@ -566,9 +549,12 @@
   /* the notification a fired alert raises — the ticker's and the
      outlook's one wording, under the ticker's own once-only id */
   function notice(item, mins) {
-    var when = mins === 0 ? "now" : alertLabel(mins).replace(" before", " to go");
+    var t = item.dueTime ? " · " + item.dueTime : "";
+    var body = mins === 0 ? (item.dueTime ? "Due now" + t : "Due today")
+      : mins === 1440 ? "Due tomorrow" + t
+      : "Due in " + alertLabel(mins).replace(/ before$/, "") + t;
     return { id: "rem:" + item.id + ":" + item.due + ":" + (item.dueTime || "") + ":" + mins,
-      kind: "reminder", title: item.title, body: "Reminder · due " + when, view: "reminders" };
+      kind: "reminder", title: item.title, body: body, view: "reminders" };
   }
   /* the alerts checkAlerts WOULD fire in [from, to) (ms), unfired — what a
      closed app's push delivers (docs/server-runner-plan.md §3). Pure read. */

@@ -1,21 +1,4 @@
-/* Kurenai OS — modules/achievements.js
-   The Badge Wall's BOOT PART (1F): the medal, the earned toasts and pings and
-   the Governor's Wall card; the Wall itself is js/modules/achievementspage.js
-   (page-achievements). The Badge Wall (roadmap 5.16, docs/achievements-plan.md; invariants
-   161–163), after Reverse: 1999's "Fourth Wall": a record of your time at
-   the top, then each SET as a panel with its medallions laid across it, a
-   set opened as a carousel of its badges and their tiers, a list view, the
-   tiers earned lately, the showcase and the titles.
-
-   THE LIGHT is one picture and five looks, all CSS (`--p` on the medal):
-   locked (grey, dim), in progress (colour and brightness rising with p, a
-   rim ring filling to p), nearly (p ≥ 0.9, the rim breathes), earned (full
-   colour, a sweep of light once) and hidden (a silhouette until earned).
-   A badge with no art yet is the set's own enamel disc with its glyph.
-
-   Pages only READ (smoke56): drawing the Wall measures, never writes. The
-   overlay and the ping read what evaluate() returned; neither interrupts a
-   running Focus session, the Exam Room or a dialog (invariant 163).      */
+/* Kurenai OS — modules/achievements.js (boot part: medal, toasts, pings, Wall card) */
 (function () {
   "use strict";
   window.KOS = window.KOS || {};
@@ -139,7 +122,7 @@
     showing = true;
     var i = 0, rest = items.length > 5 ? items.slice(4) : [];
     if (rest.length) items = items.slice(0, 4);
-    var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var reduce = KOS.ui.reducedMotion();
     var overlay = el("div", { class: "k-dialog-overlay k-ach-unlock-overlay" });
     var box = el("div", { class: "k-dialog k-ach-unlock", "data-ui": "ui.dialog ach.unlock", "data-reduce": reduce ? "" : null });
     overlay.appendChild(box);
@@ -178,6 +161,8 @@
         }))
       ]));
       nextBtn.textContent = "Close";
+      viewBtn.onclick = function () { close(); KOS.show("achievements", "recent"); };
+      KOS.ui.state(box, "skip", true);
       items = [];
     }
     nextBtn.onclick = function () { i++; if (i >= items.length && !rest.length) { close(); return; } paint(); };
@@ -191,9 +176,11 @@
     KOS.ui.openDialog(overlay, { label: "Badge earned", initialFocus: nextBtn, onClose: function () { showing = false; setTimeout(drain, 400); } });
   }
   function tierLine(v, tier) {
-    var t = v.thresholds[tier - 1], u = v.def.unit;
-    var what = v.def.what ? v.def.what.charAt(0).toLowerCase() + v.def.what.slice(1) : "";
-    return v.tiers > 1 || (t && t > 1) ? numText(t) + (u ? " " + u : "") + " · " + what : v.def.what;
+    var t = v.thresholds[tier - 1], u = v.def.unit || "", w = v.def.what || "";
+    if (v.tiers <= 1 && !(t && t > 1)) return w;
+    if (t === 1 && /[^s]s$/.test(u)) u = u.slice(0, -1);
+    var q = numText(t) + (u ? " " + u : "");
+    return u && w.toLowerCase().indexOf(v.def.unit.toLowerCase()) === 0 ? q + w.slice(v.def.unit.length) : q + " · " + w;
   }
 
   /* the silent first run's one summary (decision 3) */
@@ -210,13 +197,14 @@
   /* ================= the progress ping (top left) ================= */
   var pingBox = null, pingQ = [], pinging = false;
   function ping(pg) {
-    if (A().quiet()) return;
+    if (A().quiet() || showing || queue.length) return;
     pingQ = pingQ.filter(function (x) { return x.id !== pg.id; });
     pingQ.unshift(pg);
     drainPing();
   }
   function drainPing() {
     if (pinging || !pingQ.length) return;
+    if (A().quiet() || showing || queue.length) { pingQ = []; return; }
     var pg = pingQ.shift(), d = A().def(pg.id);
     if (!d) { drainPing(); return; }
     pinging = true;
@@ -279,7 +267,7 @@
       if (r.earned.length && KOS.router && /^#\/achievements/.test(location.hash || "")) setTimeout(function () { KOS.rerender(); }, 0);
       if (r.silent) { retro(r); return; }
       r.earned.forEach(function (c) { A().notify(c); });
-      if (r.earned.length) celebrate(r.earned);
+      if (r.earned.length) { celebrate(r.earned); return; }
       var now = Date.now();
       r.pings.forEach(function (pg) { if (A().pingAllowed(pg, now)) ping(pg); });
     });

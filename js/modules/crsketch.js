@@ -111,23 +111,35 @@
     }
     var u = CR().unit(L.unit), T = CR().track(u.track);
     var tip = KOS.crTip ? KOS.crTip(lid, sid) : null;
-    var side = el("aside", { class: "k-crs-side", "aria-label": "The study" }, [
-      el("section", { class: "k-card k-crs-brief" }, [
-        el("span", { class: "k-kicker", text: T.name + " " + u.n + " · " + L.id + "·" + s.id + " · ≈ " + s.min + " min" }),
-        el("h2", { class: "k-crs-t", text: s.t }),
+    var compact = typeof window !== "undefined" && window.innerWidth <= 1080;
+    var refEl = s.ref && KOS.crRefs ? el("section", { class: "k-card k-crs-refcard" }, [el("span", { class: "k-kicker", text: "Copy this" }), refFigure(s.ref)]) : null;
+    var st = stepStrip(L);
+    var stepsEl = st ? el("section", { class: "k-card k-crs-refcard" }, [el("span", { class: "k-kicker", text: "The steps" }), st]) : null;
+    var briefDetails = el("details", { class: "k-crs-fold", "data-ui": "cr.sketch-brief", open: compact ? null : "" }, [
+      el("summary", { class: "k-link k-crs-fold-sum", text: "Brief & reference" }),
+      el("div", { class: "k-crs-fold-body" }, [
         el("dl", { class: "k-cr-study-dl" }, [
           el("div", {}, [el("dt", { text: "Given" }), el("dd", { text: s.give })]),
           el("div", {}, [el("dt", { text: "Your one variable" }), el("dd", { text: s.vary })])
         ]),
         tip,
-        timerRow,
-        momBox ? el("label", { class: "k-crs-mom" }, [momBox, el("span", {}, [el("b", { text: "Momentum" }), el("small", { class: "k-muted", text: "No undo, no eraser: every line counts. Choose before you start." })])]) : null,
-        el("div", { class: "k-cr-daily-go" }, [saveBtn,
-          el("button", { type: "button", class: "k-btn", text: "Back to the lesson", onclick: function () { KOS.show("ref", { subject: SID, ref: lid }); } })])
-      ].filter(Boolean)),
-      s.ref && KOS.crRefs ? el("section", { class: "k-card k-crs-refcard" }, [el("span", { class: "k-kicker", text: "Copy this" }), refFigure(s.ref)]) : null,
-      (function () { var st = stepStrip(L); return st ? el("section", { class: "k-card k-crs-refcard" }, [el("span", { class: "k-kicker", text: "The steps" }), st]) : null; })()
-    ].filter(Boolean));
+        refEl,
+        stepsEl
+      ].filter(Boolean))
+    ]);
+    var side = el("aside", { class: "k-crs-side", "aria-label": "The study" }, [
+      el("section", { class: "k-card k-crs-brief" }, [
+        el("span", { class: "k-kicker", text: T.name + " " + u.n + " · " + L.id + "·" + s.id + " · ≈ " + s.min + " min" }),
+        el("h2", { class: "k-crs-t", text: s.t }),
+        el("div", { class: "k-crs-bar", "data-ui": "cr.sketch-bar" }, [
+          timerRow,
+          momBox ? el("label", { class: "k-crs-mom" }, [momBox, el("span", {}, [el("b", { text: "Momentum" }), el("small", { class: "k-muted", text: "No undo, no eraser: every line counts. Choose before you start." })])]) : null,
+          el("div", { class: "k-cr-daily-go" }, [saveBtn,
+            el("button", { type: "button", class: "k-btn", text: "Back to the lesson", onclick: function () { KOS.show("ref", { subject: SID, ref: lid }); } })])
+        ].filter(Boolean)),
+        briefDetails
+      ].filter(Boolean))
+    ]);
     main.appendChild(el("div", { class: "k-crs" }, [stage, side]));
     mount();
   }

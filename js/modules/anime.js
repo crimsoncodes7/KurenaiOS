@@ -180,8 +180,8 @@
     status.value = e.status;
     var cur = el("input", { type: "number", class: "k-input", "data-ui": "ui.quick-add vault.num", min: "0", max: e.progress.total != null ? String(e.progress.total) : null });
     cur.value = String(e.progress.current || 0);
-    var score = el("input", { type: "number", class: "k-input", "data-ui": "ui.quick-add vault.num", min: "0", max: "10", step: "0.5" });
-    score.value = String(e.score || 0);
+    var scoreBox = mv.scoreInput(e.score, "Score out of 10", { labeled: true });
+    var score = scoreBox.querySelector("input");
     var tags = el("input", { type: "text", class: "k-input", "data-ui": "ui.quick-add", placeholder: "comfort, rewatch…" });
     tags.value = e.tags.join(", ");
     /* the cover URL is AniList's; only its POSITION (and an optional local
@@ -204,7 +204,7 @@
       e.status = status.value;
       e.progress.current = Math.max(0, parseInt(cur.value, 10) || 0);
       if (e.progress.total) e.progress.current = Math.min(e.progress.total, e.progress.current);
-      e.score = Math.max(0, Math.min(10, parseFloat(score.value) || 0));
+      e.score = Math.max(0, Math.min(10, Math.round(10 * (parseFloat(score.value) || 0)) / 10));
       e.tags = splitList(tags.value);
       e.coverUrl = coverPosition.sourceFor() || e.coverUrl;
       e.coverCrop = coverPosition.cropFor(e.coverUrl);
@@ -225,8 +225,9 @@
       subtitle: "mirrored from AniList — status, episodes and score push back; everything else is AniList's",
       entry: e, chips: [x.format ? x.format.replace(/_/g, " ") : null, season, x.studio],
       altTitle: x.titleRomaji,
-      bump: { input: cur, unit: "episode", max: e.progress.total || null },
+      bump: { input: cur, unit: "episode", max: e.progress.total || null, statusSel: status },
       fav: fav,
+      score: scoreBox,
       tabs: [
         { label: "List state", ids: ["progress"] },
         { label: "Your layer", ids: ["personal"] },
@@ -245,7 +246,6 @@
         mv.editorSection("progress", "List state", "Yours to change. Pushed to AniList when you save.", [
           field("Status", status),
           field("Episodes seen" + (e.progress.total ? " / " + e.progress.total : ""), cur),
-          field("Score /10", score),
           /* the dates and the lists share the second row; a missing date
              is omitted, so the lists move left into its place (review B).
              Genres are the Record tab's, not repeated here. */
@@ -262,7 +262,10 @@
         mv.editorSection("highlights", "Quote log", "", [mv.quoteLog(e)], { raw: true })
       ],
       onSave: save,
-      onDelete: null,
+      onDelete: e.syncSource === "import" ? function () {
+        mv.deleteEntry(e, "Delete this imported anime record? It is not synced from AniList.",
+          function () { overlay.close(); }, onSaved);
+      } : null,
       focus: status
     });
     return overlay;
@@ -380,10 +383,12 @@
         area.layout(p.layout, LIST_COLS);
         if (err) {
           area.clear();
-          area.countLine.textContent = "Query failed: " + err.message;
+          if (typeof console !== "undefined" && console && console.warn) console.warn("[Collection] load anime vault", err);
+          area.countLine.textContent = "Couldn't load the vault. Try again.";
           return;
         }
         var filtered = rail.status() || rail.customList() || genreSel.value || tagSel.value || search.value;
+        page.setEmpty(!rows.length && !filtered);
         area.countLine.textContent = rows.length + (rows.length === 1 ? " title" : " titles") + (filtered ? " (filtered)" : "");
         if (!rows.length) {
           area.clear();
@@ -520,9 +525,10 @@
     var heroNode = el("section", { class: "k-season-hero", "data-ui": "anime.season-hero", "aria-label": "Season" });
     /* the art menu: your own picture (upload or URL, positioned with the
        shared cropper — invariant 26c) or back to the shipped scenery */
-    var artMenu = KOS.ui.menu({ label: "Art", className: "k-btn--sm k-season-btn", hint: "Change this season's picture",
+    var artMenu = null;
+    artMenu = KOS.ui.menu({ label: "Art", className: "k-btn--sm k-season-btn", hint: "Change this season's picture",
       items: [
-        { label: "Choose a picture…", glyph: "✎", hint: "Upload or paste a URL, then position it", onSelect: function () { editArt(); } },
+        { label: "Choose a picture…", glyph: "✎", hint: "Upload or paste a URL, then position it", onSelect: function () { if (artMenu && document.body.contains(artMenu)) artMenu.focus({ preventScroll: true }); editArt(); } },
         { label: "Use the shipped scenery", glyph: "↺", onSelect: function () { setCustomArt(null); } }
       ] });
     var todayBtn = el("button", { type: "button", class: "k-btn k-btn--sm k-season-btn", text: "◎ Today", title: "Back to the current season", onclick: function () {
@@ -623,6 +629,7 @@
       paintArt();
       var isNow = sel.season === currentSeason().season && sel.year === currentSeason().year;
       todayBtn.hidden = isNow;
+      if (pickerNode) KOS.ui.state(pickerNode, "no-today", isNow);
       showAll = !isNow;
       paintShow();
       render();
@@ -641,7 +648,7 @@
       KOS.anime.refreshAiring(true, function (err) {
         refreshBtn.disabled = false;
         refreshBtn.textContent = "⟳ Refresh airing";
-        if (err) { KOS.ui.toast(err.message, true); return; }
+        if (err) { KOS.medview.failToast("refresh airing times", err); return; }
         render();
       });
     } });
@@ -668,13 +675,14 @@
     showSeg.classList.add("k-season-show");
     refreshedLine.classList.add("k-season-asof");
     refreshBtn.classList.add("k-season-refresh");
-    wrap.appendChild(el("div", { class: "k-mcontrols k-season-picker", "data-ui": "anime.season-picker" }, [
+    var pickerNode = el("div", { class: "k-mcontrols k-season-picker", "data-ui": "anime.season-picker" }, [
       seasonSel, yearIn, todayBtn, showSeg,
       el("span", { class: "k-spacer" }),
       refreshedLine,
       refreshBtn,
       el("button", { type: "button", class: "k-btn k-btn--sm k-season-vault", text: "映 Anime vault", onclick: function () { KOS.show("anime"); } })
-    ]));
+    ]);
+    wrap.appendChild(pickerNode);
 
     var holder = el("div", { class: "k-season-grid", "data-ui": "vault.grid" });
     wrap.appendChild(holder);
@@ -683,7 +691,11 @@
       var meta = SEASON_META[sel.season];
       KOS.mediadb.query({ module: "anime" }, function (err, rows) {
         holder.innerHTML = "";
-        if (err) { refreshedLine.textContent = "Query failed: " + err.message; return; }
+        if (err) {
+          if (typeof console !== "undefined" && console && console.warn) console.warn("[Collection] load seasonal anime", err);
+          refreshedLine.textContent = "Couldn't load this season. Try again.";
+          return;
+        }
         var seasonal = rows.filter(function (e) {
           return e.extra && e.extra.season === sel.season && e.extra.seasonYear === sel.year;
         });

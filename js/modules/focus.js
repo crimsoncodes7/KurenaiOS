@@ -1,26 +1,5 @@
-/* Kurenai OS — modules/focus.js
-   The Focus Timer (FR-5.1–5.3): idle → running ⇄ paused → completed |
-   stopped-early, with the Pomodoro work/break cycle as a sub-state (phase).
-
-   Honest friction, not fake prevention: a beforeunload confirm while
-   RUNNING; an unannounced tab-switch in a WORK phase is a distraction
-   (first free, each further one nicks 2 HP); the first pause is free and
-   each extra shaves 15% off the award (governor.onSession); ending early
-   logs the session as incomplete and forfeits the award. Entries logged
-   while a session is live carry its focusId (FR-3.2).
-
-   READING sessions (kind "reading", from Books) share the machine but log
-   type:"media" (module "books"): the media trickle and rest streak, never
-   the study streak, and no HP either way (no distraction nick).
-
-   Setup is a short form whose deal is quoted from KOS.governor.focusAward
-   for the length picked; Running keeps the clock dominant, with notes in
-   the persisted snapshot; the review opens AFTER the session is logged and
-   paid (invariant 4b) and loses nothing if never seen.
-
-   FAIRNESS: on pagehide the live clock is banked and flushed, the unload's
-   own visibilitychange is not a distraction, and restore resumes paused
-   (invariant 4c).                                                          */
+/* Kurenai OS — modules/focus.js — Focus Timer (FR-5.1–5.3; invariants 4a–4e).
+   Reading sessions (kind "reading") log type:"media" (module "books") with no HP. */
 (function () {
   "use strict";
   var el = KOS.ui.el, store = KOS.store;
@@ -426,16 +405,7 @@
     render();
   }
 
-  /* ---------------- the idle watch (roadmap 1.6) ----------------
-     Any interaction with the app — a pointer, a key, a scroll, the tab
-     coming back into view — restarts a 30-minute clock. A running study
-     session that reaches it untouched is WARNED (a toast, and a "focus"
-     notification that becomes a device alert when the page is not in
-     front, invariant 98). Five minutes after the warning, still untouched,
-     the session ENDS ITSELF and is logged and paid only for the focus done
-     before the last interaction (`creditSecs`): the unattended 30 + 5
-     minutes never count. Reading is rest and is never watched; a paused
-     session accrues nothing and is not watched either. */
+  /* idle watch (roadmap 1.6, invariant 98): warn at 30m, end at +5m on activeWork */
   function idleVerdict(at, lastActive, warnedAt) {
     if (warnedAt != null && at - warnedAt >= IDLE_GRACE) return "end";
     if (warnedAt == null && at - lastActive >= IDLE_WARN) return "warn";
@@ -529,8 +499,10 @@
       /* the break nudge: a chime and one line, never a stop */
       if (S.nudgeMin && Math.floor(w / (S.nudgeMin * 60)) > (S.nudged || 0)) {
         S.nudged = Math.floor(w / (S.nudgeMin * 60));
+        var nMsg = fmtLong(w) + " in — a short break? The clock keeps going until you pause.";
         chime();
-        KOS.ui.toast(fmtLong(w) + " in — a short break? The clock keeps going until you pause.");
+        bgNotify("Break nudge", nMsg, "focus:nudge:" + S.id + ":" + S.nudged);
+        KOS.ui.toast(nMsg);
         store.save();
       }
     }
@@ -541,24 +513,27 @@
         if (S.breakMin > 0) {
           S.phase = "break";
           S.phaseAccum = 0; S.phaseStartTs = now();
+          var bMsg = "Cycle " + S.cycles + " complete — " + S.breakMin + " min break. End here to bank it, or keep going.";
           chime();
-          KOS.ui.toast("Cycle " + S.cycles + " complete — " + S.breakMin + " min break. End here to bank it, or keep going.");
+          bgNotify("Cycle " + S.cycles + " complete", S.breakMin + " min break.", "focus:cycle:" + S.id + ":" + S.cycles);
+          KOS.ui.toast(bMsg);
           store.save();
           render();
+          if (store.state.ui.view === "focus" && KOS.rerender) KOS.rerender();
         } else {
-          /* the interval was just banked into workAccum — zero the live
-             phase clock so workSeconds() doesn't count it twice */
           S.phaseAccum = 0; S.phaseStartTs = now();
-          finish(true);                       // custom, no break: done at target
+          finish(true);
           return;
         }
       } else {
         S.phase = "work";
         S.phaseAccum = 0; S.phaseStartTs = now();
         chime();
+        bgNotify("Break over", "Back to focus.", "focus:break:" + S.id + ":" + S.cycles);
         KOS.ui.toast("Break over — back to focus.");
         store.save();
         render();
+        if (store.state.ui.view === "focus" && KOS.rerender) KOS.rerender();
       }
     }
     /* heartbeat so a reload can restore the clock to within ~10 s */
@@ -624,14 +599,7 @@
       return;
     }
 
-    /* 3i — reading sessions log under the COLLECTION MATRIX contract:
-       type "media", module "books" (same shape as KOS.media.logActivity,
-       plus the duration this timer actually measured). That single entry
-       feeds the media trickle (+4 XP/+1 gold, 0 HP), the rest streak and
-       the Books reading heatmap — and is invisible to the study streak
-       and the HP day-drain by the sessions.js rules. No forfeit on an
-       early end: rest is not study, there is no award to forfeit beyond
-       the flat trickle. */
+    /* 3i: reading logs as type "media" / module "books" (rest streak, no HP penalty). */
     if (sess.kind === "reading") {
       KOS.sessions.log({
         type: "media", subject: null, ref: null, dur: dur,
@@ -856,19 +824,63 @@
     }
   });
 
-  function chime() {
+  function fxUi() { return store.state.ui = store.state.ui || {}; }
+  function soundOn() { return !store.state.ui || store.state.ui.focusSound !== false; }
+  function soundVol() {
+    var v = store.state.ui && store.state.ui.focusVolume;
+    return typeof v === "number" && !isNaN(v) ? Math.max(0, Math.min(1, v)) : 0.7;
+  }
+  function unlockAudio() {
     try {
       var AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return;
-      chime.ctx = chime.ctx || new AC();
-      var ctx = chime.ctx;
-      var o = ctx.createOscillator(), g = ctx.createGain();
-      o.type = "sine"; o.frequency.value = 660;
-      g.gain.setValueAtTime(0.12, ctx.currentTime);
-      g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.7);
-      o.connect(g); g.connect(ctx.destination);
-      o.start(); o.stop(ctx.currentTime + 0.75);
-    } catch (e) { /* audio unavailable — the toast carries the signal */ }
+      var ctx = chime.ctx = chime.ctx || new AC();
+      if (ctx.state === "suspended" && typeof ctx.resume === "function") {
+        var r = ctx.resume();
+        if (r && r.catch) r.catch(function () {});
+      }
+    } catch (e) {}
+  }
+  function bgNotify(title, body, tag) {
+    if (!document.hidden) return;
+    var N = KOS.notify;
+    if (!N || !N.native || !N.native.enabled || !N.native.enabled()) return;
+    if ((N.isMuted && N.isMuted("focus")) || (N.isHeld && N.isHeld("focus")) || (N.inQuiet && N.inQuiet())) return;
+    var opts = { body: body || "", tag: tag || "focus-cycle", icon: "icons/icon-192.png", badge: "icons/icon-192.png" };
+    try {
+      if (navigator.serviceWorker && navigator.serviceWorker.controller) {
+        navigator.serviceWorker.ready.then(function (reg) {
+          if (reg && reg.showNotification) reg.showNotification(title, opts);
+          else new window.Notification(title, opts);
+        }).catch(function () {});
+      } else {
+        var nt = new window.Notification(title, opts);
+        nt.onclick = function () { window.focus(); if (KOS.show) KOS.show("focus"); };
+      }
+    } catch (e) {}
+  }
+  function chime() {
+    if (!soundOn()) return;
+    var vol = soundVol();
+    if (vol <= 0) return;
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      var ctx = chime.ctx = chime.ctx || new AC();
+      var play = function () {
+        var o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = "sine"; o.frequency.value = 660;
+        g.gain.setValueAtTime(0.18 * vol, ctx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.7);
+        o.connect(g); g.connect(ctx.destination);
+        o.start(); o.stop(ctx.currentTime + 0.75);
+      };
+      if (ctx.state === "suspended" && typeof ctx.resume === "function") {
+        var r = ctx.resume();
+        if (r && r.then) r.then(play).catch(function () {});
+        else play();
+      } else play();
+    } catch (e) {}
   }
 
   /* ---------------- Focus Mode UI (FR-5.3) ----------------
@@ -1280,9 +1292,7 @@
     if (warned) stageEl.setAttribute("data-idle", "warn"); else stageEl.removeAttribute("data-idle");
 
     var cr = clockRead();
-    /* Stop for the open-ended modes; End early only where there is still
-       a cycle to forfeit or an interval to cut short */
-    var endEarlyBtn = open ? null : el("button", { type: "button", class: "k-btn k-btn--sm k-fx-end", "data-ui": "focus.end-early", text: "End early",
+    var endEarlyBtn = open || canComplete() ? null : el("button", { type: "button", class: "k-btn k-btn--sm k-fx-end", "data-ui": "focus.end-early", text: "End early",
       title: reading ? "Logs the time read — nothing forfeited"
         : paid ? "Logs the session and keeps every full 10 minutes"
         : "Logs the session but forfeits the award", onclick: function () { endEarly(); } });
@@ -1587,12 +1597,7 @@
     document.title = (S ? remain + " · " : "") + (KOS.pageTitle ? KOS.pageTitle() : "Kurenai OS");
   }
 
-  /* ---------------- the floating player: drag, snap, resize (16d, 16e) ----
-     The grip lifts the player and the page dims; guides show the edge it
-     will land on and a ghost where. Release within MINI.corner of a corner
-     and it docks there; anywhere else it snaps to the nearest edge at the
-     drop position — clampMini() is that one rule, shared with the stored
-     place. The clock keeps running and the buttons stay live throughout. */
+  /* floating player: drag, snap, resize (16d, 16e) via clampMini() */
   var dragUi = null;
   function miniBounds() {
     var rail = document.getElementById("rail"), top = document.getElementById("topbar");
@@ -2150,12 +2155,7 @@
     return null;
   }
 
-  /* ---- Focus, minimised (design turn 40f): the page under a running
-     session is the LIVE card in place of the set-up — the clock, the
-     objective, quick notes, Switch…, End early and Return to the stage —
-     with the record and the deal beside it, live. While this page is on
-     screen the mini-player hides (the live card is the player here); it
-     returns on leaving (data-fx-page on the root). ---- */
+  /* minimised live card (40f; hides mini-player via data-fx-page) */
   function liveAt(cr) {
     if (S.state === "paused") return "paused · the clock is held";
     return cr.label.toLowerCase() + (S.phase === "break" ? " in the break" : S.mode === "stopwatch" ? "" : " in focus") + (cr.at ? " · " + cr.at : "");
@@ -2198,6 +2198,7 @@
     var cyc = S.cycles + (S.phase === "work" ? 1 : 0);
     var line = modeLabel() + (S.kind !== "reading" && !paidRule() ? " · cycle " + cyc : "") + (S.phase === "break" ? " · break" : "") + (paused ? " · paused" : "");
     var redraw = function () { if (KOS.rerender) KOS.rerender(); var i = document.querySelector("#main [data-ui~='focus.note-in']"); if (i) i.focus(); };
+    var open = openEnded();
     var hero = el("section", { class: "k-fx-hero k-fx-livecard", "data-ui": "focus.live", "aria-label": "Session in progress" }, [
       el("span", { class: "k-kicker", text: minimised ? "In progress · on the mini-player" : "In progress" }),
       el("p", { class: "k-fx-live-mode", text: line }),
@@ -2214,7 +2215,9 @@
         el("button", { type: "button", class: "k-btn", "data-ui": "focus.live-pause", text: paused ? "▶ Resume" : "⏸ Pause",
           onclick: function () { if (S.state === "paused") resume(); else pause(); if (KOS.rerender) KOS.rerender(); } }),
         S.kind !== "reading" ? el("button", { type: "button", class: "k-btn", "data-ui": "focus.live-switch", text: "Switch…", onclick: promptSwitch }) : null,
-        el("button", { type: "button", class: "k-btn", "data-ui": "focus.live-end", text: "End early", onclick: function () { endEarly(); } }),
+        el("button", { type: "button", class: "k-btn", "data-ui": "focus.live-end",
+          text: open ? "■ Stop" : canComplete() ? "✓ End session" : "End early",
+          onclick: function () { if (open) stopNow(); else if (canComplete()) endComplete(); else endEarly(); } }),
         el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", "data-ui": "focus.live-return", text: "Return to the stage →", onclick: function () { setMinimised(false); } })
       ].filter(Boolean))
     ]);
@@ -2234,13 +2237,7 @@
     /* SY-30: the reader's unstarted set-up survives a redraw of this visit */
     var held = KOS.view.memo("focus.setup", null);
     var cfg = Object.assign({}, held || F().lastConfig);
-    /* THE FOCUS PAGE OWNS A SESSION'S SET-UP (14 November 2026). Every
-       other surface — Home, the Daily Review, a routine's step, a topic, an
-       assignment, the Calendar — opens this page with what to link
-       (`arg` = {subject, ref, refs, assignmentId, objective, mins}); the
-       form is filled and nothing starts until Start is pressed here. A
-       link given replaces the last session's whole link (a topic from
-       another subject never rides along); `mins` is a block's own length. */
+    /* invariant 4e: Focus owns session set-up; arg only pre-fills links. */
     var pre = arg && typeof arg === "object" ? arg : null;
     if (!held && pre && (pre.subject || (pre.refs && pre.refs.length) || pre.assignmentId != null)) {
       var preRefs = Array.isArray(pre.refs) ? pre.refs.filter(Boolean) : [];
@@ -2503,7 +2500,29 @@
         return e.type === "study" && !ticks[today0 + "|blk" + e.id];
       })[0] || null;
     }
+    var soundIn = el("input", { type: "checkbox", role: "switch", class: "k-switch", id: "fxsound", "data-ui": "focus.sound-on" });
+    soundIn.checked = soundOn();
+    var volOut = el("span", { class: "k-mono k-muted", "aria-hidden": "true", text: Math.round(soundVol() * 100) + "%" });
+    var volIn = el("input", { type: "range", min: "0", max: "1", step: "0.05", "data-ui": "focus.sound-vol", "aria-label": "Sound volume" });
+    volIn.value = String(soundVol());
+    volIn.disabled = !soundIn.checked;
+    soundIn.addEventListener("change", function () {
+      fxUi().focusSound = soundIn.checked;
+      volIn.disabled = !soundIn.checked;
+      store.save();
+    });
+    volIn.addEventListener("input", function () {
+      var v = Math.max(0, Math.min(1, parseFloat(volIn.value) || 0));
+      fxUi().focusVolume = v;
+      volOut.textContent = Math.round(v * 100) + "%";
+      store.save();
+    });
+    var soundRow = el("div", { class: "k-cluster" }, [
+      el("label", { class: "k-fx-check", for: "fxsound" }, [soundIn, el("span", { text: "Sound at cycle end" })]),
+      volIn, volOut
+    ]);
     var startBtn = el("button", { type: "button", class: "k-btn k-btn--primary k-fx-start", "data-ui": "focus.start", text: "▶ Start focus", onclick: function () {
+      unlockAudio();
       var w = Math.max(1, Math.min(240, parseInt(work.value || "25", 10)));
       var b = Math.max(0, Math.min(60, parseInt(brk.value || "0", 10)));
       if (reading()) {
@@ -2554,6 +2573,7 @@
         } }) : null,
       penField
     ].filter(Boolean)));
+    form.appendChild(soundRow);
 
     hero.appendChild(dial);
     hero.appendChild(form);
@@ -2710,13 +2730,7 @@
     });
   };
 
-  /* ---------------- the mini-player's place (roadmap 1.6, frame 16d) -----
-     Two sizes, dragged by its grip; place and size are per DEVICE
-     (state.ui.focusMini = {x, y, w, h}, CSS px from the top-left).
-     clampMini() is the one rule: MINI.margin inside the viewport, rail and
-     header (`bounds`), one of the two widths, always docked (a corner within
-     MINI.corner, else the nearest edge; centred within MINI.centre). The
-     phone dock (700px and under) never reads it (invariant 75). */
+  /* mini-player place/size per device (state.ui.focusMini, 16d; invariant 75) */
   var MINI = { margin: 20, corner: 64, centre: 8, compact: 236, large: 340, minH: 56, maxH: 360 };
   function clampMini(rect, vw, vh, bounds) {
     if (!rect || typeof rect !== "object") return null;
@@ -2766,12 +2780,7 @@
     return c;
   }
 
-  /* ---------------- reload restore ----------------
-     A refresh, a crash or a closed tab must never cost a session. The clock
-     comes back holding the time it had already banked, and it comes back
-     PAUSED rather than pretending the intervening hours were focus. The
-     recovery is counted (and reported in the review) but never charged: it
-     is not a pause and not a distraction. */
+  /* reload restore: returns paused, never charged (invariant 4c) */
   function restoreSession(snap) {
     S = hydrate(snap);
     S.tab = tabId();

@@ -484,7 +484,7 @@ step("resource table CRUD on the subject dashboard", () => {
   const dlg = $("[data-ui~='ui.dialog']");
   if (!dlg) throw new Error("the add dialog did not open");
   dlg.querySelector("[aria-label='Resource name']").value = "PMT pure notes";
-  dlg.querySelector("[aria-label='Resource link or file path']").value = "https://example.org/pmt";
+  dlg.querySelector("[aria-label='Resource link']").value = "https://example.org/pmt";
   click(dlg.querySelector("button[data-intent~='primary']"));
   if (!$$("[data-ui~='study.resource-row']").length) throw new Error("row not added");
   if (KOS.store.state.resources.items.length !== 1) throw new Error("not stored");

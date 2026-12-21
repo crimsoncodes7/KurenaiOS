@@ -81,7 +81,7 @@
       intro: function () {
         var chips = [];
         if (f.period !== "week" && s.days) chips.push(W.plural(s.days, "study day"));
-        if (s.sessions && f.period === "week") chips.push(W.plural(s.sessions, "session"));
+        if (s.sessions && f.period === "week" && (!fo.blocks || s.sessions !== fo.blocks)) chips.push(W.plural(s.sessions, "session"));
         if (fo.blocks) chips.push(W.plural(fo.blocks, "Focus block"));
         if (c && c.count) chips.push(W.plural(c.count, "title"));
         var sub = { week: "Seven days of study, Focus, the plan and the Collection, from Monday to Sunday.",
@@ -504,7 +504,7 @@
     return SPEEDS.indexOf(v) !== -1 ? v : 1;
   }
   function reduced() {
-    try { return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); } catch (e) { return false; }
+    return KOS.ui.reducedMotion();
   }
   function open(rep, startAt) {
     var list = slides(rep);

@@ -341,15 +341,21 @@
 
   /* the next study in path order: the first study of an unfinished lesson with nothing saved (or
      not yet passed), in the track you are on, never in a locked unit */
-  function nextStudy(tid) {
+  function nextStudy(tid, maxMin) {
     var ls = lessons(tid);
     for (var i = 0; i < ls.length; i++) {
       var l = ls[i];
       if (lock(l.unit)) continue;
+      var first = null, fit = null;
       for (var j = 0; j < (l.studies || []).length; j++) {
         var s = l.studies[j];
-        if (!studyPassed(l.id, s.id)) return { lesson: l, study: s, saved: studyWorks(l.id, s.id).length > 0 };
+        if (!studyPassed(l.id, s.id)) {
+          if (!first) first = s;
+          if (maxMin && s.min <= maxMin && !fit) fit = s;
+        }
       }
+      var pick = fit || first;
+      if (pick) return { lesson: l, study: pick, saved: studyWorks(l.id, pick.id).length > 0 };
     }
     return null;
   }
@@ -366,27 +372,26 @@
     lessons().forEach(function (l) { cardKeys(l.id).forEach(function (k) { var m = KOS.srs.peek(k); if (m && m.due && m.due <= t && !m.leech) n++; }); });
     return n;
   }
-  /* the Daily Creative (§5.1): computed from the date and the evidence, never stored, the same all
-     day. One study (or a project milestone) and the due cards, sized to the minutes. It pauses in
-     Exam Season (on by default) and appears only on the chosen days. */
-  function planDay(day) {
+  /* the Daily Creative (§5.1): computed from date, evidence and prefs.minutes */
+  function planDay(day, opts) {
+    opts = opts || {};
     var d = day || today(), p = prefs(), dow = new Date(d + "T12:00:00").getDay();
     var season = KOS.exams && KOS.exams.season ? KOS.exams.season(d) : null;
-    var due = Math.min(10, cardsDue()), cardMin = Math.max(due ? 2 : 0, Math.round(due * 0.75));
-    var out = { day: d, minutes: p.minutes, cards: due, cardMin: cardMin, study: null, project: null, state: "today", season: season && season.on ? season : null };
-    if (p.examPause && season && season.on) { out.state = "paused"; out.back = season.last ? season.last.date : null; return out; }
-    if (!p.days[dow]) {
+    var maxCards = p.minutes <= 10 ? 3 : p.minutes <= 20 ? 6 : 10;
+    var due = Math.min(maxCards, cardsDue()), cardMin = Math.max(due ? 2 : 0, Math.round(due * 0.75));
+    var out = { day: d, minutes: p.minutes, budget: p.minutes, cards: due, cardMin: cardMin, study: null, project: null, state: "today", season: season && season.on ? season : null };
+    if (p.examPause && season && season.on && !opts.force) { out.state = "paused"; out.back = season.last ? season.last.date : null; return out; }
+    if (!p.days[dow] && !opts.force) {
       out.state = "rest";
       for (var i = 1; i <= 7; i++) { if (p.days[(dow + i) % 7]) { out.nextDay = (dow + i) % 7; break; } }
-      return out;
     }
-    var tid = currentTrack(), ns = nextStudy(tid);
+    var tid = currentTrack(), ns = nextStudy(tid, p.minutes);
     if (ns) out.study = { lesson: ns.lesson.id, study: ns.study.id, t: ns.study.t, min: ns.study.min, saved: ns.saved, tool: ns.study.tool };
     else {
       var proj = C().TRACKS.reduce(function (a, t) { return a || t.units.map(projectState).filter(function (x) { return x && x.offered && !x.done; })[0]; }, null);
       if (proj) out.project = proj;
     }
-    if (!out.study && !out.project && !due) out.state = "clear";
+    if (out.state === "today" && !out.study && !out.project && !due) out.state = "clear";
     out.total = cardMin + (out.study ? out.study.min : out.project ? 20 : 0);
     return out;
   }
@@ -414,13 +419,7 @@
     };
   }
 
-  /* ---------------- a critique on request (31r, invariant 155) ----------------
-     Kurenai critiques, never creates. critiqueRequest(wid, file) is pure: the exact request one
-     press sends — the piece (a picture, or the text up to EXCERPT words), the study's brief, the
-     unit and its ONE skill, the "Good for this unit" text and the instruction — and the dialog
-     prints exactly its sections. The reply is two parts only (what worked, one thing to try); one
-     that strays into a later skill or a professional comparison is refused (stray). A critique
-     pays nothing, rates nothing and moves no check. */
+  /* ---------------- a critique on request (31r, invariant 155) ---------------- */
   var EXCERPT = 600;
   var CRIT_SYSTEM = "You are Kurenai, a kind critic inside KurenaiOS, for a complete beginner learning a creative skill for fun. British English, plain prose, no markdown. You critique; you never rewrite, finish or produce any part of the piece. Reply with JSON only.";
   function critiqueOf(wid) {

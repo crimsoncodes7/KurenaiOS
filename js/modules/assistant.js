@@ -1,27 +1,4 @@
-/* Kurenai OS — modules/assistant.js (Category 6 Phase E)
-   The three Kurenai Assistant surfaces — global drawer, contextual
-   actions, dedicated page — over ONE shared controller. The UI here is
-   presentation only: every request goes through KOS.ai.orchestrator (one
-   submission path), confirmations use the canonical Phase C object,
-   conversations/memory ride KOS.ai.convo / KOS.ai.memory, and no code in
-   this file executes a tool, decides a tier, or writes memory directly.
-
-   Character: exactly six full-body states (idle/thinking/working/success/
-   error/confirmation), driven EXPLICITLY by orchestrator lifecycle events
-   and request ownership — never inferred from message text. Each state has
-   a distinct static production PNG and real textual status. Image failure
-   falls back to a glyph + the text. The state→asset map mirrors
-   assets/assistant/manifest.json (hardcoded — file:// can't fetch JSON;
-   keep the two in step).
-
-   The drawer and the dedicated page render the SAME thread/state, so a
-   conversation moves between them without losing anything or duplicating
-   provider requests (one busy flag, one draft, one pending confirmation).
-
-   Voice cues are deliberately short, optional local ElevenLabs renders.
-   One reusable audio player enforces lifecycle priority and interaction
-   cooldowns. It never narrates provider answers and makes no runtime TTS
-   request. */
+/* Kurenai OS — modules/assistant.js — shared controller, drawer & mascot */
 (function () {
   "use strict";
   window.KOS = window.KOS || {};
@@ -264,7 +241,7 @@
   function subscribe(node, fn) { listeners.push({ node: node, fn: fn }); }
 
   function reducedMotion() {
-    return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    return !!(KOS.ui && KOS.ui.reducedMotion && KOS.ui.reducedMotion());
   }
 
   function characterAudioCfg() { return workspaceCfg().characterAudio; }
@@ -721,7 +698,7 @@
         onError: function (p) {
           S.lastError = p.message;
           pushRow({ kind: "error", text: p.message });
-          setVisual("error", "Failed: " + clampText(p.message, 80), { requestId: characterOwner, releaseConfirmation: true });
+          setVisual("error", "Couldn't finish", { requestId: characterOwner, releaseConfirmation: true });
         },
         onDone: function (p) {
           function finishUi() {
@@ -794,7 +771,7 @@
         setVisual("confirmation", "Review before Kurenai acts: " + toolDisplayName(card.tool), { requestId: characterOwner });
         announce("Your approval is required for " + toolDisplayName(card.tool)); notify();
       },
-      onError: function (p) { S.lastError = p.message; pushRow({ kind: "error", text: p.message }); setVisual("error", clampText(p.message, 80), { requestId: characterOwner, releaseConfirmation: true }); },
+      onError: function (p) { S.lastError = p.message; pushRow({ kind: "error", text: p.message }); setVisual("error", "Couldn't finish", { requestId: characterOwner, releaseConfirmation: true }); },
       onDone: function (p) {
         if (lifecycleOwner !== characterOwner) return;
         S.busy = false; S.requestId = null;
@@ -841,7 +818,7 @@
       if (err) {
         S.pending = null;
         pushRow({ kind: "warning", text: err.message });
-        setVisual("error", clampText(err.message, 80), { requestId: lifecycleOwner, releaseConfirmation: true });
+        setVisual("error", "Couldn't finish", { requestId: lifecycleOwner, releaseConfirmation: true });
       } else {
         S.pending = null;
         setVisual("working", "Running the confirmed action…", { requestId: lifecycleOwner, releaseConfirmation: true });
@@ -1531,8 +1508,11 @@
     ]);
   }
 
-  /* AA-01: an undoable action's card offers Undo until it is used (or the
-     conversation changes); the tool's own undo puts back what it changed */
+  var RECEIPT_VIEWS = { todo: "reminders", reminders: "reminders", cal: "calendar", calendar: "calendar", routine: "routines", money: "money", goal: "goals", goals: "goals", media: "collection", collection: "collection", exam: "exams", exams: "exams", focus: "focus", study: "home" };
+  function humanTarget(t) {
+    t = String(t == null ? "" : t).trim();
+    return t && !/^(#?\d+|[a-z]{1,3}[-_][a-z0-9]{4,24}|[0-9a-f-]{16,})$/i.test(t) ? t : "";
+  }
   function receiptUndo(r) {
     var rc = r.receipt;
     if (!rc || !rc.undo) return null;
@@ -1561,17 +1541,20 @@
         continue;
       }
       if (r.kind === "receipt") {
-        /* app-generated VERIFIED action receipt — the ground truth of a write */
+        var rs = r.summary && !/^done$/i.test(String(r.summary).trim()) ? r.summary : "Recorded by KurenaiOS.";
+        var rt = humanTarget(r.target);
+        var rv = RECEIPT_VIEWS[String(r.tool || "").split("_")[0]];
+        var undoEl = receiptUndo(r);
+        var openEl = rv ? el("button", { type: "button", class: "k-btn k-btn--sm k-btn--quiet", "data-ui": "asst.receipt-open", text: "Open →", onclick: function () { KOS.show(rv); } }) : null;
         out.push(el("article", { class: "k-asst-row k-asst-receipt", "data-ui": "asst.receipt" }, [
           el("span", { class: "k-asst-receipt-mark", "aria-hidden": "true", text: "✓" }),
           el("div", { class: "k-asst-receipt-txt" }, [
             el("span", { class: "k-asst-receipt-k", text: "Verified action complete" }),
             el("strong", { text: toolDisplayName(r.tool) }),
-            el("span", { text: r.summary || "The change was recorded by KurenaiOS." }),
-            r.target ? el("span", { class: "k-asst-muted", text: "Target · " + r.target }) : null,
-            el("code", { class: "k-asst-id", "data-ui": "asst.technical-id", text: r.tool })
+            el("span", { text: rs }),
+            rt ? el("span", { class: "k-asst-muted", text: rt }) : null
           ].filter(Boolean)),
-          receiptUndo(r)
+          undoEl || openEl ? el("div", { class: "k-asst-receipt-acts" }, [openEl, undoEl].filter(Boolean)) : null
         ].filter(Boolean)));
         continue;
       }
@@ -1621,14 +1604,15 @@
     var scroller = el("div", { class: "k-asst-thread", "data-ui": "asst.thread", tabindex: "0", role: "log",
       "aria-label": "Conversation", "aria-live": "polite", "aria-relevant": "additions" });
     var composer = buildComposer(compact);
+    function portraitRow() {
+      return el("p", { class: "k-asst-portrait-row" }, [
+        el("span", { class: "k-asst-portrait", "data-outfit": outfitNow() ? "on" : null, "aria-hidden": "true" }, [
+          el("img", { src: ASSET_BASE + stateImage(S.visual || "idle"), alt: "", decoding: "async" })]),
+        el("span", { class: "k-asst-portrait-t" }, [el("b", { text: "Kurenai" }), el("small", { class: "k-asst-muted", text: (MASCOT_STATES[S.visual] || MASCOT_STATES.idle).label })])]);
+    }
     function emptyState() {
       return el("header", { class: "k-asst-intro", "data-ui": "asst.empty" }, [
-        /* the phone's portrait crop (34e): her face from the same sprite, with
-           her state in words; an outfit gets a gold ring */
-        compact ? null : el("p", { class: "k-asst-portrait-row" }, [
-          el("span", { class: "k-asst-portrait", "data-outfit": outfitNow() ? "on" : null, "aria-hidden": "true" }, [
-            el("img", { src: ASSET_BASE + stateImage(S.visual || "idle"), alt: "", decoding: "async" })]),
-          el("span", { class: "k-asst-portrait-t" }, [el("b", { text: "Kurenai" }), el("small", { class: "k-asst-muted", text: (MASCOT_STATES[S.visual] || MASCOT_STATES.idle).label })])]),
+        compact ? null : portraitRow(),
         el("div", { class: "k-asst-bloom-k", text: "Whispering Bloom" }),
         el("h2", { class: "k-asst-intro-h", text: "What are we working on?" }),
         el("p", { class: "k-asst-intro-p", text: "Begin with the part that feels tangled. Any consequential change pauses for your approval." }),
@@ -1651,11 +1635,14 @@
     function nearEnd() { return scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight < 60; }
     function toEnd() { scroller.scrollTop = scroller.scrollHeight; newPill.hidden = true; }
     scroller.addEventListener("scroll", function () { if (!newPill.hidden && nearEnd()) newPill.hidden = true; }, { passive: true });
+    var portrait = null;
     function render() {
       var first = seen.n < 0;
       /* a scroller not on screen yet (the first draw) measures nothing */
       var measurable = scroller.isConnected && scroller.clientHeight > 0;
       var wasAtEnd = !measurable || nearEnd(), top = scroller.scrollTop;
+      if (portrait) { portrait.remove(); portrait = null; }
+      if (!compact && S.thread.length) { portrait = portraitRow(); wrap.insertBefore(portrait, scroller); }
       scroller.innerHTML = "";
       if (!S.thread.length) scroller.appendChild(emptyState());
       threadRows().forEach(function (n) { scroller.appendChild(n); });

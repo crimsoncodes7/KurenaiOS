@@ -35,9 +35,9 @@
   /* ================= shared pieces ================= */
   /* startStudy(lesson, study): open where the study is made; the Writing Desk starts a draft with
      the study's setup already written (the 80% given) */
-  function startStudy(lid, sid) {
+  function startStudy(lid, sid, opts) {
     var s = CR().study(lid, sid); if (!s) return;
-    if (s.tool === "desk" && KOS.crWrite) { KOS.crWrite.openStudy(lid, sid); return; }
+    if (s.tool === "desk" && KOS.crWrite) { KOS.crWrite.openStudy(lid, sid, opts); return; }
     if (s.tool === "sketch" && KOS.crSketch) { KOS.show("creatives", { page: "sketch", id: lid + "." + sid }); return; }
     if (s.tool && s.tool.indexOf("drill:") === 0) { KOS.show("creatives", { page: "drills", id: s.tool.slice(6) + "@" + lid + "." + sid }); return; }
     KOS.show("creatives", { page: "add", id: lid + "." + sid });
@@ -55,7 +55,18 @@
     var unchecked = last && !last.check ? last : null;
     var notYet = !passed && last && last.check && !last.check.pass;
     var state = passed ? "passed" : unchecked ? "saved" : notYet ? "notyet" : null;
-    return el("article", { class: "k-cr-study", "data-ui": "cr.study", "data-state": state || (o.next ? "next" : null) }, [
+    var startBtn = el("button", { type: "button", class: (!works.length && o.next) || notYet ? "k-btn k-btn--primary" : "k-btn", "data-intent": (!works.length && o.next) || notYet ? "primary" : null, "data-ui": "cr.study-start",
+      text: works.length ? "Another rep" : "▶ Start", onclick: function () { startStudy(L.id, s.id); } });
+    var foot = el("div", { class: "k-cr-study-foot" }, [
+      passed ? el("span", { class: "k-cr-done", "data-tone": "done", text: "✓ Check passed" })
+        : unchecked ? el("span", { class: "k-cr-done", "data-tone": "now", text: "✓ Saved · check to do" })
+        : notYet ? el("span", { class: "k-muted", text: "Not yet · try another rep" }) : null,
+      el("span", { class: "k-cr-grow" }),
+      unchecked ? el("button", { type: "button", class: "k-btn", "data-ui": "cr.check-open", text: "Do the check", onclick: function () { KOS.show("creatives", { page: "check", id: unchecked.id }); } }) : null,
+      last ? el("button", { type: "button", class: "k-btn", "data-ui": "cr.log-open", text: "Open in Practice Log", onclick: function () { KOS.show("creatives", { page: "log", id: last.id }); } }) : null,
+      startBtn
+    ].filter(Boolean));
+    var card = el("article", { class: "k-cr-study", "data-ui": "cr.study", "data-state": state || (o.next ? "next" : null) }, [
       el("div", { class: "k-cr-study-top" }, [
         el("span", { class: "k-mono k-cr-study-id", text: L.id + "·" + s.id }),
         el("h3", { class: "k-cr-study-t", text: s.t }),
@@ -66,19 +77,31 @@
         el("div", {}, [el("dt", { text: "Your one variable" }), el("dd", { text: s.vary })])
       ]),
       tipLine(L.id, s.id),
-      el("div", { class: "k-cr-study-foot" }, [
-        passed ? el("span", { class: "k-cr-done", "data-tone": "done", text: "✓ Check passed" })
-          : unchecked ? el("span", { class: "k-cr-done", "data-tone": "now", text: "✓ Saved · check to do" })
-          : notYet ? el("span", { class: "k-muted", text: "Not yet · try another rep" }) : null,
-        el("span", { class: "k-cr-grow" }),
-        unchecked ? el("button", { type: "button", class: "k-btn", "data-ui": "cr.check-open", text: "Do the check", onclick: function () { KOS.show("creatives", { page: "check", id: unchecked.id }); } }) : null,
-        last ? el("button", { type: "button", class: "k-btn", "data-ui": "cr.log-open", text: "Open in Practice Log", onclick: function () { KOS.show("creatives", { page: "log", id: last.id }); } }) : null,
-        el("button", { type: "button", class: (!works.length && o.next) || notYet ? "k-btn k-btn--primary" : "k-btn", "data-intent": (!works.length && o.next) || notYet ? "primary" : null, "data-ui": "cr.study-start",
-          text: works.length ? "Another rep" : "▶ Start", onclick: function () { startStudy(L.id, s.id); } })
-      ].filter(Boolean))
+      foot
     ]);
+    if (s.tool === "desk" && KOS.crWrite && KOS.crWrite.listDocs) {
+      KOS.crWrite.listDocs(function (docs) {
+        if (!card.isConnected && !document.contains(card)) return;
+        var draft = docs.filter(function (d) { return d.lesson === L.id && d.study === s.id && !d.savedWorkId; })[0];
+        if (!draft) return;
+        startBtn.textContent = "Continue draft";
+        foot.insertBefore(el("button", { type: "button", class: "k-btn", "data-ui": "cr.study-fresh", text: "Another rep",
+          onclick: function () { startStudy(L.id, s.id, { fresh: true }); } }), startBtn);
+      });
+    }
+    return card;
+  }
+  function beginnerFigure(bg, opts) {
+    opts = opts || {};
+    return el(opts.card ? "section" : "figure", { class: opts.card ? "k-card k-cr-beginner" : "k-cr-beginner", "data-ui": "cr.beginner", "aria-label": opts.card ? "Expected beginner output" : null }, [
+      el("div", { class: "k-cr-beginner-h" }, [el("span", { class: "k-kicker", text: "Expected beginner output" }), opts.chip === false ? null : el("span", { class: "k-chip", text: "A rough first pass, on purpose" })].filter(Boolean)),
+      bg.art ? KOS.crArt("cr.beginner." + bg.art, "A beginner's attempt: " + bg.text.split("\n")[0]) : null,
+      el("blockquote", { class: "k-cr-beginner-text" }, bg.text.split("\n").map(function (p) { return el("p", { text: p }); })),
+      el(opts.card ? "p" : "figcaption", { class: "k-cr-beginner-note", text: bg.note })
+    ].filter(Boolean));
   }
   KOS.crStudyCard = studyCard;
+  KOS.crBeginner = beginnerFigure;
   KOS.crStartStudy = startStudy;
 
   /* ================= the topic page ================= */
@@ -139,12 +162,7 @@
         el("span", { class: "k-kicker", text: b.ex.label }), el("blockquote", { class: "k-cr-ex-text" }, b.ex.text.split("\n\n").map(function (p) { return el("p", { text: p }); })),
         b.ex.note ? el("figcaption", { class: "k-cr-ex-note", text: b.ex.note }) : null
       ].filter(Boolean));
-      if (b.beginner) return el("figure", { class: "k-cr-beginner", "data-ui": "cr.beginner" }, [
-        el("div", { class: "k-cr-beginner-h" }, [el("span", { class: "k-kicker", text: "Expected beginner output" }), el("span", { class: "k-chip", text: "A rough first pass, on purpose" })]),
-        b.beginner.art ? KOS.crArt("cr.beginner." + b.beginner.art, "A beginner's attempt: " + b.beginner.text.split("\n")[0]) : null,
-        el("blockquote", { class: "k-cr-beginner-text" }, b.beginner.text.split("\n").map(function (p) { return el("p", { text: p }); })),
-        el("figcaption", { class: "k-cr-beginner-note", text: b.beginner.note })
-      ].filter(Boolean));
+      if (b.beginner) return beginnerFigure(b.beginner);
       return el("span");
     }
     function nextLesson() {
@@ -177,7 +195,7 @@
         article.innerHTML = "";
         article.appendChild(el("h2", { class: "k-cr-page-t", text: pages[cur].t }));
         article.appendChild(el("div", { class: "k-cr-page" }, pages[cur].blocks.map(block)));
-        if (moved && article.scrollIntoView) article.scrollIntoView({ block: "start", behavior: "smooth" });
+        if (moved && article.scrollIntoView) article.scrollIntoView({ block: "start", behavior: KOS.ui.scrollBehavior() });
         stepPrev.disabled = cur === 0; stepNext.disabled = cur === pages.length - 1;
         foot.innerHTML = "";
         foot.appendChild(cur > 0 ? el("button", { type: "button", class: "k-note-step", "data-ui": "topic.page", onclick: function () { show(cur - 1, true); } }, [
@@ -265,6 +283,103 @@
     ctx.onThisPage = function () {};
     return ctx;
   }
+
+  KOS.crAdd = function (main, key) {
+    var bits = String(key || "").split("."), lid = bits.slice(0, 2).join("."), sid = bits[2] || null;
+    var pj = bits[0] === "project" && CR().project(bits[1]) ? { unit: bits[1], ms: +bits[2] || 0 } : null;
+    if (pj && !(pj.ms < CR().project(pj.unit).milestones.length)) pj = null;
+    if (pj) { lid = null; sid = null; }
+    var L = lid ? CR().lesson(lid) : null, s = L && sid ? CR().study(lid, sid) : null;
+    var title = el("input", { class: "k-input", "aria-label": "Title", value: s ? lid + "·" + sid + " " + s.t : pj ? CR().project(pj.unit).t + " · " + CR().project(pj.unit).milestones[pj.ms] : "" });
+    var titleEdited = !!(s || pj);
+    title.oninput = function () { titleEdited = !!title.value.trim(); };
+    var trackSel = !s && !pj ? el("select", { class: "k-input", "aria-label": "Track" }, CR().tracks().map(function (t) { return el("option", { value: t.id, text: t.name }); })) : null;
+    if (trackSel) trackSel.value = CR().currentTrack();
+    var chosen = null;
+    var file = el("input", { type: "file", accept: "image/*,.txt,.md", class: "sr-only", "aria-label": "Choose a picture or text file" });
+    var pickBtn = el("button", { type: "button", class: "k-btn", "data-ui": "cr.add-pick", text: "Choose a picture or text", onclick: function () { file.click(); } });
+    var prev = el("div", { class: "k-cr-addprev", "data-ui": "cr.add-preview" }, [el("p", { class: "k-muted", text: "Drop or paste a picture, or choose a .txt / .md file." })]);
+    var clearFileBtn = el("button", { type: "button", class: "k-link", text: "Remove file", hidden: "", onclick: function () { chosen = null; file.value = ""; clearFileBtn.hidden = true; prev.innerHTML = ""; prev.appendChild(el("p", { class: "k-muted", text: "Drop or paste a picture, or choose a .txt / .md file." })); } });
+    function isImg(f) { return /^image\//.test(f.type) || /\.(png|jpe?g|webp|gif)$/i.test(f.name || ""); }
+    function isTxt(f) { return /^text\//.test(f.type) || /\.(txt|md|markdown)$/i.test(f.name || ""); }
+    function useFile(f) {
+      if (!f) return;
+      if (f.size > 15 * 1024 * 1024) { KOS.ui.toast("That file is over 15 MB. Export a smaller copy.", true); return; }
+      if (!isImg(f) && !isTxt(f)) { KOS.ui.toast("Unsupported file (" + (f.name || f.type || "unknown") + "). Choose an image or .txt/.md file.", true); return; }
+      chosen = f;
+      if (!titleEdited && f.name) title.value = f.name.replace(/\.[^.]+$/, "");
+      clearFileBtn.hidden = false;
+      var rd = new FileReader();
+      rd.onload = function () {
+        prev.innerHTML = "";
+        if (isImg(f)) prev.appendChild(el("img", { class: "k-cr-mine-img", src: rd.result, alt: f.name || "Preview" }));
+        else prev.appendChild(el("p", { class: "k-cr-thumb-text", text: String(rd.result || "").slice(0, 400) }));
+      };
+      if (isImg(f)) rd.readAsDataURL(f); else rd.readAsText(f);
+    }
+    file.onchange = function () { useFile(file.files && file.files[0]); };
+    var drop = el("section", { class: "k-card k-cr-drop", "data-ui": "cr.add-drop", "aria-label": "File preview and drop zone" }, [
+      el("div", { class: "k-cr-daily-go" }, [pickBtn, clearFileBtn]),
+      file, prev
+    ]);
+    drop.ondragover = function (e) { e.preventDefault(); KOS.ui.state(drop, "drag", true); };
+    drop.ondragleave = function () { KOS.ui.state(drop, "drag", false); };
+    drop.ondrop = function (e) { e.preventDefault(); KOS.ui.state(drop, "drag", false); if (e.dataTransfer && e.dataTransfer.files[0]) useFile(e.dataTransfer.files[0]); };
+    function onPaste(e) {
+      var items = e.clipboardData && e.clipboardData.items; if (!items) return;
+      for (var i = 0; i < items.length; i++) { if (items[i].type.indexOf("image/") === 0) { useFile(items[i].getAsFile()); break; } }
+    }
+    document.addEventListener("paste", onPaste);
+    if (KOS.view && KOS.view.onDispose) KOS.view.onDispose(function () { document.removeEventListener("paste", onPaste); });
+    var link = el("input", { class: "k-input", type: "url", "aria-label": "Or a link (a video you exported)", placeholder: "https://…" });
+    var saving = false;
+    var go = el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", "data-ui": "cr.add-save", text: "Save to Practice Log" });
+    function resetSave() { saving = false; go.disabled = false; go.textContent = "Save to Practice Log"; }
+    go.onclick = function () {
+      if (saving) return;
+      var f = chosen || (file.files && file.files[0]), rawLink = link.value.trim();
+      if (f && rawLink) { KOS.ui.toast("Clear either the file or the link before saving.", true); return; }
+      var rec = { title: title.value.trim() || "Untitled", lesson: s ? lid : null, study: s ? sid : null, track: s ? CR().trackOf(lid) : pj ? (CR().unit(pj.unit) || {}).track || null : trackSel ? trackSel.value : null };
+      if (pj) { rec.unit = pj.unit; rec.ms = pj.ms; }
+      function done(wid) {
+        if (!wid) { resetSave(); KOS.ui.toast("Could not save.", true); return; }
+        if (s) KOS.show("creatives", { page: "check", id: wid }); else if (pj) KOS.show("creatives", { page: "project", id: pj.unit }); else KOS.show("creatives", { page: "log", id: wid });
+      }
+      if (f) {
+        if (f.size > 15 * 1024 * 1024) { KOS.ui.toast("That file is over 15 MB. Export a smaller copy.", true); return; }
+        if (!isImg(f) && !isTxt(f)) { KOS.ui.toast("Unsupported file (" + (f.name || f.type) + ").", true); return; }
+        saving = true; go.disabled = true; go.textContent = "Saving…";
+        var rd = new FileReader();
+        rd.onerror = function () { resetSave(); KOS.ui.toast("Could not read that file.", true); };
+        rd.onload = function () {
+          if (isImg(f)) CR().addWork(Object.assign(rec, { kind: "image" }), { dataUrl: rd.result, name: f.name }, done);
+          else CR().addWork(Object.assign(rec, { kind: "text", words: CR().words(rd.result) }), { text: rd.result, name: f.name }, done);
+        };
+        if (isImg(f)) rd.readAsDataURL(f); else rd.readAsText(f);
+        return;
+      }
+      if (rawLink) {
+        var norm = /^https?:\/\//i.test(rawLink) ? rawLink : /^[a-z0-9-]+(\.[a-z0-9-]+)+(\/.*)?$/i.test(rawLink) ? "https://" + rawLink : "";
+        if (!norm) { KOS.ui.toast("Links start with https://", true); return; }
+        saving = true; go.disabled = true; go.textContent = "Saving…";
+        CR().addWork(Object.assign(rec, { kind: "link", url: norm }), null, done);
+        return;
+      }
+      KOS.ui.toast("Choose a file or paste a link.", true);
+    };
+    main.appendChild(el("div", { class: "k-cr-addgrid" }, [
+      drop,
+      el("section", { class: "k-card k-cr-form k-cr-addform", "data-ui": "cr.add" }, [
+        s ? el("div", { class: "k-cr-addbrief" }, [el("b", { text: s.t }), el("p", { class: "k-muted", text: s.vary }), L && L.check ? el("p", { class: "k-muted", text: "Good: " + L.check.good }) : null].filter(Boolean)) : null,
+        trackSel ? el("label", { class: "k-cr-field" }, [el("span", { text: "Track" }), trackSel]) : null,
+        el("label", { class: "k-cr-field" }, [el("span", { text: "Title" }), title]),
+        el("label", { class: "k-cr-field" }, [el("span", { text: "Or a link" }), link]),
+        el("div", { class: "k-cr-daily-go" }, [go,
+          el("button", { type: "button", class: "k-btn", "data-ui": "cr.add-back", text: s ? "Back to the lesson" : "Back to Practice Log",
+            onclick: function () { if (s) KOS.show("ref", { subject: SID, ref: lid }); else KOS.show("creatives", { page: "log" }); } })])
+      ].filter(Boolean))
+    ]));
+  };
 
   KOS.crTopic = { begin: begin, spine: spine };
 })();

@@ -223,10 +223,7 @@
     window.caches.keys().then(function (ks) { ks.forEach(function (k) { if (k.indexOf("kos-csharp-") === 0 && k !== "kos-csharp-" + RUNTIME_ID) window.caches.delete(k); }); }).catch(function () { /* no caches */ });
   }
 
-  /* ---------------- SQL (Spike S; T1's Databases part) ----------------
-     SQLite in WebAssembly in its own sealed worker (js/labs/sql-worker.js),
-     made on the first SQL run; each run is a fresh in-memory database
-     seeded with the lesson's dataset (req.seed); the same watchdog. */
+  /* ---------------- SQL (T1 Databases): sealed sql-worker.js ---------------- */
   var sqlw = null, sqlPending = {}, sqlBroken = false, sqlReady = false, sqlFailed = false, sqlError = null;
   function sqlKill(errRes) {
     if (sqlw) { try { sqlw.terminate(); } catch (e) { /* gone */ } }
@@ -270,7 +267,7 @@
         if (!booting) sqlKill();
         emitStatus("sql");
         res(booting ? bootTimeoutErr("sql", ms)
-          : { ok: false, stdout: "", steps: 0, ms: WATCHDOG, error: { code: "TIMEOUT", kind: "timeout", msg: "Stopped after " + (WATCHDOG / 1000) + " seconds.", line: 0 } });
+          : { ok: false, stdout: "", steps: 0, ms: WATCHDOG, error: { code: "TIMEOUT", kind: "timeout", runner: "sql", msg: "Stopped after " + (WATCHDOG / 1000) + " seconds.", line: 0 } });
       }, ms);  /* a new worker also loads SQLite (~700 KB) */
       sqlPending[id] = { res: res, t: t };
       emitStatus("sql");

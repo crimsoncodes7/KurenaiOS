@@ -476,7 +476,7 @@
     while (sc && sc !== document.body && !/(auto|scroll)/.test(getComputedStyle(sc).overflowY)) sc = sc.parentElement;
     if (!sc || sc === document.body) sc = document.scrollingElement;
     var y = target.getBoundingClientRect().top - (sc === document.scrollingElement ? 0 : sc.getBoundingClientRect().top) + sc.scrollTop - (gap == null ? 16 : gap);
-    if (sc.scrollTo) sc.scrollTo({ top: Math.max(0, y), behavior: "smooth" }); else sc.scrollTop = Math.max(0, y);
+    if (sc.scrollTo) sc.scrollTo({ top: Math.max(0, y), behavior: KOS.ui.scrollBehavior() }); else sc.scrollTop = Math.max(0, y);
   }
   /* the year's Genre DNA beside its Collection card, the style on top */
   function genreCard(rep) {

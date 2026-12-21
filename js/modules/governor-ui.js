@@ -48,7 +48,7 @@
     status: {
       kicker: "Command centre",
       title: "The Governor's Seat",
-      copy: "Your identity, current access state, study rhythm and what you have earned."
+      copy: "Your identity, your wellbeing, study rhythm and what you have earned."
     },
     shop: {
       kicker: "Treasury",
@@ -428,8 +428,9 @@
       if (A && aui) A.list(function (views) {
         var byId = {}; views.forEach(function (v) { byId[v.id] = v; });
         var slots = arc.querySelectorAll(".k-gv-arc-slot");
+        var SLOT_ORDER = [2, 3, 1, 4, 0, 5];
         ids.filter(function (x) { return byId[x]; }).slice(0, 6).forEach(function (bid, i) {
-          var v = byId[bid], s = slots[i];
+          var v = byId[bid], s = slots[SLOT_ORDER[i]];
           s.removeAttribute("data-empty");
           s.appendChild(o.preview ? aui.medal(v, { px: 80, pips: false, decorative: true })
             : el("button", { type: "button", class: "k-gv-arc-btn", "aria-label": aui.badgeName(v) + ", open its set", onclick: function () { KOS.show("achievements", "set/" + v.set + "/" + v.id); } },
@@ -500,7 +501,7 @@
         el("div", { class: "k-gv-tools-pop", role: "group", "aria-label": "Test controls" }, [
           el("span", { class: "k-gv-preview-k", text: "HP preview" }),
           el("div", { class: "k-seg k-seg--quiet k-gv-preview", "data-ui": "gov.hp-preview", role: "group", "aria-label": "Preview HP state", "data-phone-more": "" }, [
-            hpPreviewButton("live", "Live"), hpPreviewButton("full", "Full"), hpPreviewButton("critical", "Off")
+            hpPreviewButton("live", "Live"), hpPreviewButton("full", "Full"), hpPreviewButton("critical", "Critical")
           ]),
           el("span", { class: "k-gv-preview-k", text: "Data" }),
           el("div", { class: "k-seg k-seg--quiet k-gv-preview", "data-ui": "gov.data-mode", role: "group", "aria-label": "Which account the app shows", "data-phone-more": "" }, [
@@ -570,8 +571,8 @@
       return el("section", { class: "k-gv-stack", "data-ui": "gov.b-vitals gov.instruments", "aria-label": "The five states" }, [
         cardHead("The five states"),
         instrument({ kind: "hp", label: hpPreview === "live" ? "Live HP" : "HP preview", value: displayHp + " / 100",
-          hint: hpLabel + (hpCls === "healthy" ? " · all open" : " · nothing locks"), tone: hpCls, pct: displayHp }),
-        instrument({ kind: "gold", label: "Gold", value: "◆ " + KOS.ui.num(p.gold), tone: "gold", bar: false,
+          hint: hpLabel + (hpCls === "healthy" ? " · nothing to recover" : " · nothing locks"), tone: hpCls, pct: displayHp }),
+        instrument({ kind: "gold", label: "Gold", value: KOS.ui.gold(p.gold), tone: "gold", bar: false,
           hint: cheapest ? (p.gold >= cheapest.price ? cheapest.name + " is affordable" : "For the Gold Shop") : "Catalogue complete" }),
         instrument({ kind: "due", label: "Review queue", value: KOS.ui.num(dueCount), tone: "teal",
           hint: dueCount ? (dueCount > limit ? (dueCount - limit) + " past the backlog line" : "Ready in Review") : "Queue clear",
@@ -690,9 +691,12 @@
         realSessions.forEach(function (s) {
           if (s.date >= weekStart && inCadence(s, rest)) { weekSecs += (s.dur || 0); weekN++; }
         });
-        body.appendChild(el("div", { class: "k-gv-heat-chart", "data-ui": "chart.heatmap", role: "img",
+        var chart = el("div", { class: "k-gv-heat-chart", "data-ui": "chart.heatmap",
           "aria-label": active + " active " + (rest ? "rest " : "") + "days in the last " + WEEKS + " weeks" },
-          [KOS.charts.heatmap(days, { cell: 15, gap: 4, color: rest ? "var(--teal)" : "var(--crimson)" })]));
+          [KOS.charts.heatmap(days, { cell: 15, gap: 4, color: rest ? "var(--teal)" : "var(--crimson)" })]);
+        var heatScroll = KOS.ui.scroller(chart, { label: "Study cadence", className: "k-gv-heat-scroll" });
+        body.appendChild(heatScroll);
+        if (window.requestAnimationFrame) requestAnimationFrame(function () { chart.scrollLeft = chart.scrollWidth; });
         var facts = [];
         if (active) facts.push(el("span", {}, [el("b", { text: String(active) }), " active days"]));
         if (weekSecs) facts.push(el("span", {}, [el("b", { text: weekSecs >= 3600 ? (Math.round(weekSecs / 360) / 10) + "h" : Math.round(weekSecs / 60) + " min" }), " this week"]));
@@ -763,6 +767,8 @@
       if (kick) { kick.setAttribute("role", "link"); kick.setAttribute("tabindex", "0"); kick.classList.add("k-kicker--link"); KOS.a11y.activate(kick, function () { KOS.show("governor"); }); }
       main.appendChild(addHook(head, "gov.head"));
       var prevBox = el("div", { class: "k-gv-prev", "data-ui": "gov.seat-preview", "aria-hidden": "true" });
+      prevBox.inert = true;
+      prevBox.setAttribute("inert", "");
       var capK = el("span", { class: "k-kicker", "data-ui": "gov.seat-preview-cap", text: "Preview" }), capS = el("span", { class: "k-muted", text: "Live preview · your data" });
       var sum = el("section", { class: "k-card k-gv-sum" });
       var editor = el("section", { class: "k-card k-gv-editor", "data-ui": "gov.seat-editor" });
@@ -879,11 +885,11 @@
           canUp
             ? el("button", { type: "button", class: "k-gv-bg-up", "data-ui": "gov.bg-upload", onclick: function () { fileIn.click(); } }, [el("span", { text: "＋ Upload an image" }), el("small", { class: "k-mono", text: "JPG or PNG · 2400 × 1350 or larger" })])
             : el("button", { type: "button", class: "k-gv-bg-up", "data-ui": "gov.bg-locked", onclick: function () { KOS.openShop({ group: "unlocks" }); } }, [
-                el("span", { text: "錠 Your own banner" }), el("small", { class: "k-mono", text: "◈ " + KOS.ui.num(upItem ? upItem.price : 3000) + " · open in the shop" })])
+                el("span", { text: "錠 Your own banner" }), el("small", { class: "k-mono", text: KOS.ui.gold(upItem ? upItem.price : 3000) + " · open in the shop" })])
         ]);
         var ownBanner = KOS.profilePics ? KOS.profilePics.src("banner", g) : null;
         if (ownBanner) {
-          var mine = el("button", { type: "button", class: "k-gv-bg-thumb", "aria-pressed": String(draft.seatBg === "custom"), "aria-label": "Your banner", onclick: function () { pick("custom", "your banner"); } }, [
+          var mine = el("button", { type: "button", class: "k-gv-bg-thumb", "data-bg": "custom", "aria-pressed": String(draft.seatBg === "custom"), "aria-label": "Your banner", onclick: function () { pick("custom", "your banner", mine); } }, [
             el("img", { src: ownBanner, alt: "" }), el("span", { text: "Your banner" })]);
           tiles.appendChild(mine);
         }
@@ -893,30 +899,67 @@
         (A ? A.sets() : []).forEach(function (st) {
           var val = "pano:" + st.id, on = draft.seatBg === val || (!draft.seatBg && !(KOS.profilePics && KOS.profilePics.has("banner", g)) && st.id === "kurenai");
           var img = el("img", { src: "assets/app/img/app.ach.pano." + st.id + ".webp", alt: "", loading: "lazy" });
-          var b = el("button", { type: "button", class: "k-gv-bg-thumb", "aria-pressed": String(on), "aria-label": st.name, onclick: function () { pick(val, st.name); } }, [img, el("span", { text: st.name })]);
+          var b = el("button", { type: "button", class: "k-gv-bg-thumb", "data-bg": val, "aria-pressed": String(on), "aria-label": st.name, onclick: function () { pick(val, st.name, b); } }, [img, el("span", { text: st.name })]);
           b.style.setProperty("--set-hue", "var(" + st.hue + ")");
           img.addEventListener("error", function () { img.remove(); });
           grid.appendChild(b);
         });
         body.appendChild(grid);
-        function pick(v, name) { draft.seatBg = v; paintPreview(); paintEditor(); KOS.a11y.announce("Background set to " + name + "."); }
+        function pick(v, name, btn) {
+          draft.seatBg = v;
+          body.querySelectorAll(".k-gv-bg-thumb").forEach(function (x) { x.setAttribute("aria-pressed", String(x.getAttribute("data-bg") === v)); });
+          paintPreview();
+          if (btn && btn.focus) btn.focus();
+          KOS.a11y.announce("Background set to " + name + ".");
+        }
         body.appendChild(el("b", { class: "k-gv-edit-h", text: "Focus point" }));
         var fseg = KOS.ui.tabs([["left", "Left"], ["centre", "Centre"], ["right", "Right"]].map(function (x) {
           return { label: x[1], active: draft.seatFocus === x[0], onSelect: function () { draft.seatFocus = x[0]; paintPreview(); } };
         }), { variant: "workspace", label: "Focus point", className: "k-seg--quiet" });
         body.appendChild(el("div", { class: "k-gv-edit-h" }, [fseg, el("span", { class: "k-muted", text: "where narrow frames crop it" })]));
       }
+      function wireRadioKeys(group) {
+        function syncTabindex() {
+          var radios = [].slice.call(group.querySelectorAll("[role='radio']:not(:disabled)"));
+          var on = radios.filter(function (r) { return r.getAttribute("aria-checked") === "true"; })[0] || radios[0];
+          group.querySelectorAll("[role='radio']").forEach(function (r) { r.setAttribute("tabindex", r === on ? "0" : "-1"); });
+        }
+        syncTabindex();
+        group.addEventListener("keydown", function (e) {
+          var radios = [].slice.call(group.querySelectorAll("[role='radio']:not(:disabled)"));
+          if (!radios.length) return;
+          var idx = radios.indexOf(document.activeElement);
+          var next = -1;
+          if (e.key === "ArrowDown" || e.key === "ArrowRight") next = (idx + 1) % radios.length;
+          else if (e.key === "ArrowUp" || e.key === "ArrowLeft") next = (idx - 1 + radios.length) % radios.length;
+          else if (e.key === "Home") next = 0;
+          else if (e.key === "End") next = radios.length - 1;
+          if (next < 0) return;
+          e.preventDefault();
+          radios[next].focus();
+          radios[next].click();
+        });
+        return syncTabindex;
+      }
       function paintTitle(body) {
         var ts = A ? A.titles() : [];
         var list = el("div", { class: "k-gv-titles", role: "radiogroup", "aria-label": "Your title" });
+        var syncTI = function () {};
         function opt(id, name, ok, need) {
           var b = el("button", { type: "button", role: "radio", class: "k-gv-topt", "aria-checked": String(draft.titleId === id), disabled: ok ? null : "" }, [
             el("span", { class: "k-gv-topt-r", "aria-hidden": "true" }), el("i", { text: name }), need ? el("span", { class: "k-muted", text: need }) : null].filter(Boolean));
-          if (ok) b.addEventListener("click", function () { draft.titleId = id; paintPreview(); paintEditor(); });
+          if (ok) b.addEventListener("click", function () {
+            draft.titleId = id;
+            list.querySelectorAll("[role='radio']").forEach(function (r) { r.setAttribute("aria-checked", String(r === b)); });
+            syncTI();
+            paintPreview();
+            b.focus();
+          });
           return b;
         }
         list.appendChild(opt(null, "No title", true, null));
         ts.forEach(function (t) { var d = A.def(t.badge); list.appendChild(opt(t.id, t.name, t.unlocked, t.unlocked ? null : (d ? d.name + " " + A.roman(t.tier) : ""))); });
+        syncTI = wireRadioKeys(list);
         body.appendChild(list);
         body.appendChild(el("button", { type: "button", class: "k-link", text: "All titles on the Wall →", onclick: function () { KOS.show("achievements", "titles"); } }));
       }
@@ -924,10 +967,19 @@
         var owned = [{ id: "kurenai", glyph: "紅", name: "Kurenai" }].concat(KOS.governor.catalog().filter(function (c) { return c.kind === "seal" && KOS.governor.owns(c.id); })
           .map(function (c) { return { id: c.id, glyph: c.glyph, name: c.name.replace(/^\S+\s/, "") }; }));
         var grid = el("div", { class: "k-gv-sigils", role: "radiogroup", "aria-label": "The seal on your ring" });
+        var syncTI = function () {};
         owned.forEach(function (x) {
-          grid.appendChild(el("button", { type: "button", role: "radio", class: "k-gv-sigil", "aria-checked": String(draft.seal === x.id), onclick: function () { draft.seal = x.id; paintPreview(); paintEditor(); } }, [
-            el("b", { lang: "ja", text: x.glyph }), el("span", { text: x.name })]));
+          var b = el("button", { type: "button", role: "radio", class: "k-gv-sigil", "aria-checked": String(draft.seal === x.id), onclick: function () {
+            draft.seal = x.id;
+            grid.querySelectorAll("[role='radio']").forEach(function (r) { r.setAttribute("aria-checked", String(r === b)); });
+            syncTI();
+            paintPreview();
+            b.focus();
+          } }, [
+            el("b", { lang: "ja", text: x.glyph }), el("span", { text: x.name })]);
+          grid.appendChild(b);
         });
+        syncTI = wireRadioKeys(grid);
         body.appendChild(grid);
         body.appendChild(el("p", { class: "k-muted k-gv-edit-hint", text: "More seals are in the Gold Shop." }));
       }
@@ -984,7 +1036,14 @@
     var DEPTS = [["kurenai", "For Kurenai"], ["rooms", "For your rooms"], ["profile", "For your profile"], ["app", "For the app"], ["labs", "Labs"]];
     var shopSel = shopAt || { dept: "all" };
     shopAt = null;
-    function goldN(n) { return "◈ " + KOS.ui.num(n); }
+    function goldN(n) { return KOS.ui.gold(n); }
+    function rerenderFocus(itemId, fallbackSel) {
+      render();
+      var card = itemId && panel.querySelector("[data-ui~='shop.card'][data-item='" + itemId + "']");
+      var btn = card && card.querySelector("button[data-ui~='shop.take-off'], button[data-ui~='shop.use'], button[data-ui~='shop.buy'], button[data-ui~='shop.try-on'], button[data-ui~='shop.open']");
+      if (!btn && fallbackSel) btn = panel.querySelector(fallbackSel);
+      if (btn && btn.focus) btn.focus();
+    }
     function artSrc(id) { return "assets/app/img/" + id + ".webp"; }
     /* what this item is doing now: on (in use), owned, try (being tried), free, buy */
     function wareState(it) {
@@ -1190,7 +1249,7 @@
           el("span", { class: "k-bar", role: "img", "aria-label": goldN(g.gold) + " of " + goldN(pin.price) + " gold", style: "--p: " + Math.min(100, Math.round(100 * g.gold / pin.price)) + "%; --bar-c: var(--gold)" }, [el("i")]),
           el("div", { class: "k-cluster" }, [
             el("button", { type: "button", class: "k-link", "data-ui": "shop.pin-add-goal", text: pinGoal ? "In Goals →" : "Add to Goals", onclick: function () { openShopGoal(pin); } }),
-            el("button", { type: "button", class: "k-link", text: "Unpin from Stage", onclick: function () { KOS.governor.setPinned(null); render(); } })
+            el("button", { type: "button", class: "k-link", text: "Unpin from Stage", onclick: function () { var pid = pin.id; KOS.governor.setPinned(null); rerenderFocus(pid, "[data-ui~='shop.dept'][data-dept='all']"); } })
           ])
         ]) : null
       ].filter(Boolean));
@@ -1212,7 +1271,7 @@
           toBuy.length ? el("button", { type: "button", class: "k-btn k-btn--sm k-gv-buy", "data-ui": "shop.buy-tried", disabled: sum > g.gold ? "" : null,
             text: (toBuy.length > 1 ? "Buy all · " : "Buy · ") + goldN(sum), onclick: function () {
               confirmBuy(toBuy, function () { toBuy.forEach(function (c) { if (g.gold >= c.price) buyWare(c); }); render(); }); } }) : null,
-          el("button", { type: "button", class: "k-btn k-btn--sm k-btn--quiet", "data-ui": "shop.stop-trying", text: "Stop", onclick: function () { KOS.governor.stopTrying(); render(); } }),
+          el("button", { type: "button", class: "k-btn k-btn--sm k-btn--quiet", "data-ui": "shop.stop-trying", text: "Stop", onclick: function () { var tid = tried[0] && tried[0].id; KOS.governor.stopTrying(); rerenderFocus(tid, "[data-ui~='shop.dept'][data-dept='all']"); } }),
           toBuy.length && sum <= g.gold ? el("span", { class: "k-muted k-mono", text: "→ " + goldN(g.gold - sum) }) : null
         ].filter(Boolean))
       ] : [
@@ -1230,7 +1289,7 @@
     /* one card a ware (34g): the preview, the name, the state's actions */
     function shopCard(it) {
       var st = wareState(it), afford = g.gold >= it.price;
-      var card = el("article", { class: "k-gv-ware", "data-ui": "shop.card", "data-kind": it.kind, "data-ware": st, "aria-label": it.name });
+      var card = el("article", { class: "k-gv-ware", "data-ui": "shop.card", "data-item": it.id, "data-kind": it.kind, "data-ware": st, "aria-label": it.name });
       if (st === "owned" || st === "on" || st === "free") KOS.ui.state(card, "owned", true);
       if (st === "on") KOS.ui.state(card, "is-active", true);
       var open = el("button", { type: "button", class: "k-gv-ware-open", "data-ui": "shop.open", "aria-label": "Preview " + it.name,
@@ -1245,11 +1304,11 @@
       if (CHIP[st] && !(it.kind === "unlock" && st !== "try")) foot.appendChild(el("span", { class: "k-chip", "data-tone": CHIP[st][1], text: CHIP[st][0] }));
       var canTry = KOS.governor.canTry(it);
       if (st === "buy" && canTry) foot.appendChild(el("button", { type: "button", class: "k-btn k-btn--sm k-gv-try", "data-ui": "shop.try-on",
-        text: "Try on", "aria-label": "Try on " + it.name, onclick: function () { KOS.governor.tryItem(it.id); render(); } }));
+        text: "Try on", "aria-label": "Try on " + it.name, onclick: function () { KOS.governor.tryItem(it.id); KOS.a11y && KOS.a11y.announce("Trying on " + it.name + " — leave the shop to stop."); rerenderFocus(it.id); } }));
       foot.appendChild(el("span", { class: "k-gv-ware-gap" }));
       if (st === "buy" || st === "try") {
         if (afford) foot.appendChild(el("button", { type: "button", class: "k-btn k-btn--sm k-gv-buy", "data-ui": "shop.buy",
-          text: "Buy", "aria-label": "Buy " + it.name + " for " + KOS.ui.num(it.price) + " gold", onclick: function () { confirmBuy([it], function () { if (buyWare(it)) render(); }); } }));
+          text: "Buy", "aria-label": "Buy " + it.name + " for " + KOS.ui.num(it.price) + " gold", onclick: function () { confirmBuy([it], function () { if (buyWare(it)) rerenderFocus(it.id); }); } }));
         else foot.appendChild(el("button", { type: "button", class: "k-btn k-btn--sm k-btn--quiet", "data-ui": "shop.more",
           text: goldN(it.price - g.gold) + " more", onclick: function () { shopSheet(it); } }));
       } else if (it.kind === "lab") {
@@ -1258,10 +1317,10 @@
         foot.appendChild(uploadAction(it));
       } else if (st === "on") {
         if (!(it.price === 0 && (it.kind === "scene" || it.kind === "theme"))) foot.appendChild(el("button", { type: "button", class: "k-btn k-btn--sm k-btn--quiet k-gv-apply", "data-ui": "shop.take-off",
-          text: "Take off", onclick: function () { wareUse(it, false); render(); } }));
+          text: "Take off", onclick: function () { wareUse(it, false); rerenderFocus(it.id); } }));
       } else {
         foot.appendChild(el("button", { type: "button", class: "k-btn k-btn--sm k-gv-apply", "data-ui": "shop.use",
-          text: "Use", "aria-label": "Use " + it.name, onclick: function () { wareUse(it, true); render(); } }));
+          text: "Use", "aria-label": "Use " + it.name, onclick: function () { wareUse(it, true); rerenderFocus(it.id); } }));
       }
       card.appendChild(foot);
       return card;
@@ -1318,8 +1377,8 @@
       var actions = [];
       if (st === "buy" || st === "try") {
         if (KOS.governor.canTry(it))
-          actions.push({ label: st === "try" ? "Stop trying on" : "Try on", onClick: function () { KOS.governor.tryItem(it.id); render(); } });
-        if (afford) actions.push({ label: "Buy · " + goldN(it.price), primary: true, onClick: function () { confirmBuy([it], function () { if (buyWare(it)) render(); }); } });
+          actions.push({ label: st === "try" ? "Stop trying on" : "Try on", onClick: function () { KOS.governor.tryItem(it.id); if (st !== "try") KOS.a11y && KOS.a11y.announce("Trying on " + it.name + " — leave the shop to stop."); rerenderFocus(it.id); } });
+        if (afford) actions.push({ label: "Buy · " + goldN(it.price), primary: true, onClick: function () { confirmBuy([it], function () { if (buyWare(it)) rerenderFocus(it.id); }); } });
         else {
           var existingGoal = goalForShopItem(it.id);
           actions.push({ label: existingGoal ? "View in Goals" : "Add to Goals", hook: "shop.add-goal", onClick: function () { openShopGoal(it); } });
@@ -1698,8 +1757,8 @@
         function opt(id, name, owned, price) {
           var on = (current || null) === id;
           var b = el("button", { type: "button", class: "k-seg-item", "aria-pressed": String(on), "data-value": id || "",
-            "aria-label": owned ? name : name + " — in the Gold Shop for ◈ " + price,
-            text: owned ? name : name + " · ◈",
+            "aria-label": owned ? name : name + " — in the Gold Shop for " + KOS.ui.gold(price),
+            text: owned ? name : name + " · ◆",
             onclick: function () { if (!owned) { KOS.openShop({ group: kind === "shelfskin" ? "shelves" : "shrines" }); return; } set(id); render(); } });
           KOS.ui.state(b, "active", on);
           return b;

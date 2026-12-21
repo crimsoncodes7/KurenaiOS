@@ -1,17 +1,4 @@
-/* Kurenai OS — modules/files.js · KOS.views.files, KOS.filesUI
-   The Files page (files plan §8, decision F: Archive › Files) and the
-   shared file dialogs: "Attach to…" and "Where it's linked".
-
-   Every file you have added, wherever it was added — a topic's Files tab,
-   an assignment, the Paper library, a paste, a drop, a scan, a share —
-   from ONE index (KOS.files), searched by name and by the text inside
-   PDFs, filtered by subject, kind, where it's linked and "has my
-   writing", recent first, as a grid or a list (per device,
-   state.ui.files). Files dropped or pasted on the page are added
-   unlinked; "Attach to…" links them (invariant 150).
-
-   The page only READS when drawn (smoke56): adding, linking, freeing and
-   deleting are clicks.                                                   */
+/* Kurenai OS — modules/files.js (Archive › Files) */
 (function () {
   "use strict";
   window.KOS = window.KOS || {};
@@ -29,8 +16,6 @@
   var SUBJ = { compsci: "CS", maths: "Maths", it: "IT", code: "Code", ja: "Japanese" };
   var LINKED = [["", "Linked anywhere"], ["none", "Not linked"], ["topic", "To a topic"], ["assignment", "To an assignment"], ["exam", "To an assessment"], ["paper", "Past papers"], ["folder", "In a folder"]];
 
-  /* ---------------- folders (1C, UR-14) ---------------- */
-  /* name a folder: a small dialog, Enter saves */
   function folderName(title, value, done) {
     KOS.inkUI.dialog({ title: title, className: "k-files-folderdlg", hook: "files.folder-name", render: function (body, close, foot) {
       var input = el("input", { type: "text", class: "k-input", "aria-label": "Folder name", maxlength: 60, "data-ui": "files.folder-name-in" });
@@ -47,7 +32,6 @@
       setTimeout(function () { input.focus(); input.select(); }, 30);
     } });
   }
-  /* "Move to folder…": a file sits in one folder at most */
   function moveTo(r, after) {
     var cur = F().folderOf(r);
     function go(id, label) {
@@ -73,7 +57,6 @@
     } });
   }
 
-  /* ---------------- "Attach to…" (invariant 150: a link, never a copy) ---------------- */
   function attachTo(fileId, after) {
     var r = F().get(fileId);
     if (!r || r.store !== "files") { KOS.ui.toast("Past papers stay in the Paper library; keep one in your cloud to link it elsewhere."); return; }
@@ -81,7 +64,8 @@
       function link(l, label) {
         KOS.attach.addLink(r.fileId, l, function (err) {
           close();
-          KOS.ui.toast(err ? "That didn't work — " + err.message : "Linked to " + label + ". It's one file in two places, not a copy.", !!err);
+          if (err) console.warn("Link failed:", err);
+          KOS.ui.toast(err ? "Couldn't link that file. Try again." : "Linked to " + label + ". It's one file in two places, not a copy.", !!err);
           if (after) after();
         });
       }
@@ -109,7 +93,6 @@
       }
     } });
   }
-  /* "Where it's linked": each place, with Open and, for a link, Remove */
   function where(r, after) {
     if (typeof r === "string") r = F().get(r);
     if (!r) return;
@@ -149,13 +132,11 @@
       foot.appendChild(el("button", { type: "button", class: "k-btn k-btn--primary", text: "Save", onclick: function () {
         var v = input.value.trim();
         if (!v) { KOS.ui.toast("A file needs a name.", true); return; }
-        KOS.attach.rename(r.id, v, function (err) { close(); if (err) KOS.ui.toast("Rename failed: " + err.message, true); else if (after) after(); });
+        KOS.attach.rename(r.id, v, function (err) { close(); if (err) { console.warn("Rename failed:", err); KOS.ui.toast("Couldn't rename that file. Try again.", true); } else if (after) after(); });
       } }));
       setTimeout(function () { input.focus(); input.select(); }, 30);
     } });
   }
-  /* a file with writing on it goes out WITH the writing (F().withWriting),
-     unless asked for the original */
   function download(r, original) {
     F().blobOf(r, function (err, b) {
       if (err || !b) { if (r.store === "files" && !r.hasBlob) F().cloudOnly(r); else KOS.ui.toast("That file is not readable here.", true); return; }
@@ -188,7 +169,7 @@
   }
   function keepInCloud(r, after) {
     KOS.ui.confirm({ title: "Keep this paper in your cloud?", body: "A copy goes to your private storage (never the app's public site), so it opens on your other devices. Its writing syncs either way unless you keep it on this device.", confirm: "Keep in my cloud" },
-      function () { KOS.examPapers.keepInCloud(r.id, function (err) { KOS.ui.toast(err ? "That didn't work — " + err.message : "Kept in your cloud. It uploads with your next sync.", !!err); if (after) after(); }); });
+      function () { KOS.examPapers.keepInCloud(r.id, function (err) { if (err) console.warn("Keep in cloud failed:", err); KOS.ui.toast(err ? "Couldn't mark that paper for cloud sync. Try again." : "Kept in your cloud. It uploads with your next sync.", !!err); if (after) after(); }); });
   }
   function actions(r, after, uploaded) {
     var items = [{ label: "Open", onSelect: function () { F().open(r); } }, { label: "Where it's linked", onSelect: function () { where(r, after); } }];
@@ -224,7 +205,7 @@
     var scanBtn = KOS.fileScan ? el("button", { type: "button", class: "k-btn", "data-ui": "files.scan", text: "◫ Scan pages", onclick: function () {
       KOS.fileScan.open({ onDone: function (file) { F().add([file], { kind: "worksheet", link: folderLink() }, function (err, res) { F().report(res); }); } });
     } }) : null;
-    main.appendChild(KOS.ui.pageHeader({ kicker: "Archive · 紙", title: "Files", sub: "Every file you've added, in one place — search the names and the text inside them.", actions: [scanBtn, addBtn] }));
+    main.appendChild(KOS.ui.pageHeader({ kicker: "The archive · 紙", title: "Files", sub: "Every file you've added, in one place — search the names and the text inside them.", actions: [scanBtn, addBtn] }));
     main.appendChild(fileIn);
 
     var search = el("input", { type: "search", class: "k-input k-files-search", "data-ui": "files.search", placeholder: "Search names and the text inside PDFs…", "aria-label": "Search files" });
@@ -240,13 +221,14 @@
     var bar = el("div", { class: "k-files-bar", "data-ui": "files.bar" }, [search, subjRow, kindSel, linkSel,
       el("label", { class: "k-files-inkf" }, [inkBox, el("span", { text: "Has my writing" })]), viewSw]);
     var folderRow = el("div", { class: "k-cluster k-files-folders", role: "group", "aria-label": "Folders", "data-ui": "files.folders" });
-    var listEl = el("div", { class: "k-files-list", "data-ui": "files.list", "aria-live": "polite" });
+    var listEl = el("div", { class: "k-files-list", "data-ui": "files.list" });
     var side = el("aside", { class: "k-files-side", "aria-label": "About your files" });
     var layout = el("div", { class: "k-files", "data-ui": "files.page" }, [el("div", { class: "k-files-main" }, [bar, folderRow, listEl]), side]);
     main.appendChild(layout);
 
     function subjBtn(id, label) {
-      return el("button", { type: "button", class: "k-chip k-files-chip", "aria-pressed": String(subj === id), "data-ui": "files.subject", text: label, onclick: function () { subj = id; paintSubj(); paint(); } });
+      var dot = id ? el("i", { class: "k-files-dot", style: "--s:" + (KOS.subjects && KOS.subjects.hue ? KOS.subjects.hue(id) : "var(--muted)"), "aria-hidden": "true" }) : null;
+      return el("button", { type: "button", class: "k-chip k-files-chip", "aria-pressed": String(subj === id), "data-ui": "files.subject", onclick: function () { subj = id; paintSubj(); paint(true); } }, dot ? [dot, label] : [label]);
     }
     function paintSubj() {
       subjRow.innerHTML = "";
@@ -266,7 +248,7 @@
       F().all().forEach(function (r) { var id = F().folderOf(r); if (id) count[id] = (count[id] || 0) + 1; });
       function chip(id, label) {
         return el("button", { type: "button", class: "k-chip k-files-chip", "aria-pressed": String((p.folder || "") === id), "data-ui": "files.folder", "data-folder": id || null, text: label,
-          onclick: function () { p.folder = id; KOS.store.save(); paintFolders(); paint(); } });
+          onclick: function () { p.folder = id; KOS.store.save(); paintFolders(); paint(true); } });
       }
       folderRow.appendChild(el("span", { class: "k-muted k-files-folders-k", text: "Folders" }));
       folderRow.appendChild(chip("", "All files"));
@@ -284,10 +266,10 @@
         } }
       ] }));
     }
-    search.addEventListener("input", KOS.ui.debounce(function () { q = search.value; F().loadText(function () { paint(); }); paint(); }, 160));
-    kindSel.addEventListener("change", function () { kind = kindSel.value; paint(); });
-    linkSel.addEventListener("change", function () { linked = linkSel.value; paint(); });
-    inkBox.addEventListener("change", function () { inkOnly = inkBox.checked; paint(); });
+    search.addEventListener("input", KOS.ui.debounce(function () { q = search.value; F().loadText(function () { paint(); }); paint(true); }, 160));
+    kindSel.addEventListener("change", function () { kind = kindSel.value; paint(true); });
+    linkSel.addEventListener("change", function () { linked = linkSel.value; paint(true); });
+    inkBox.addEventListener("change", function () { inkOnly = inkBox.checked; paint(true); });
 
     function filtered() {
       var hits = q.trim() ? F().search(q) : F().all().map(function (r) { return { rec: r }; });
@@ -326,13 +308,14 @@
       ]);
       return node;
     }
-    function paint() {
+    function paint(announce) {
       listEl.innerHTML = "";
       listEl.setAttribute("data-view", p.view);
       var all = F().all();
       KOS.ui.state(layout, "empty", !all.length);
       if (!all.length) { listEl.appendChild(emptyPage()); return; }
       var rows = filtered();
+      if (announce && KOS.a11y && KOS.a11y.announce) KOS.a11y.announce(rows.length ? (rows.length === 1 ? "1 file matches." : rows.length + " files match.") : "No files match.");
       if (!rows.length && p.folder && !q && !subj && !kind && !linked && !inkOnly) { listEl.appendChild(KOS.ui.emptyState({ compact: true, title: "An empty folder", body: "Add, drop or paste files while it's open and they go in it, or choose “Move to a folder…” on any file." })); return; }
       if (!rows.length) { listEl.appendChild(KOS.ui.emptyState({ compact: true, title: "Nothing matches", body: q ? "No name or text matches “" + q + "”." + (indexingLeft() ? " Some files are still being indexed." : "") : "Try another filter." })); return; }
       /* EX-16: a long list is drawn 300 at a time and SAYS so, with the

@@ -486,10 +486,7 @@
     return limit ? out.slice(0, limit) : out;
   }
 
-  /* The Countdown rail, composed from the two canonical stores. Nothing is
-     copied to appear here and nothing is copied to disappear: an event
-     carries showInCountdown, an assignment carries showInCountdown, and this
-     function reads both. */
+  /* Countdowns composed from the canonical stores (invariants 44, 82b). */
   function countdowns(sid, limit) {
     var rows = deadlines()
       .filter(function (d) {
@@ -501,7 +498,7 @@
         return {
           kind: "event", key: "ev" + d.ev.id, ev: d.ev, days: d.days, date: d.date,
           title: d.ev.title,
-          meta: (d.ev.type === "exam" ? examLevel(d.ev).short : TYPE_LABEL[d.ev.type]) + (d.ev.subject ? " · " + d.ev.subject : "") + " · " + prettyDate(d.date)
+          meta: (d.ev.type === "exam" ? examLevel(d.ev).short : TYPE_LABEL[d.ev.type]) + (d.ev.subject ? " · " + shortSubj(d.ev.subject) : "") + " · " + prettyDate(d.date)
         };
       });
     if (KOS.assignments && KOS.assignments.countdownItems) {
@@ -509,18 +506,16 @@
         rows.push({
           kind: "assignment", key: "as" + a.assignment.id, assignment: a.assignment,
           days: a.days, date: a.assignment.due, title: a.assignment.title,
-          meta: "Assignment" + (a.assignment.subject ? " · " + a.assignment.subject : "") + " · " + prettyDate(a.assignment.due)
+          meta: "Assignment" + (a.assignment.subject ? " · " + shortSubj(a.assignment.subject) : "") + " · " + prettyDate(a.assignment.due)
         });
       });
     }
-    /* the third canonical read: class milestones the weekly plan dates by
-       week — a mock, an assessment, an NEA milestone (derived, never an event) */
     if (KOS.pacing && KOS.pacing.classMilestones) {
       KOS.pacing.classMilestones(sid).forEach(function (m) {
         rows.push({
           kind: "pacing", key: "pc" + m.entry.id, entry: m.entry,
           days: m.days, date: m.date, title: m.entry.title,
-          meta: m.label + " in class" + (m.entry.subject ? " · " + m.entry.subject : "") +
+          meta: m.label + " in class" + (m.entry.subject ? " · " + shortSubj(m.entry.subject) : "") +
             " · " + prettyDate(m.date)
         });
       });
@@ -580,7 +575,7 @@
         var w = KOS.routines.windowOn(r, dateISO);
         if (!w) return;
         var st = KOS.routines.stateOn(r, dateISO);
-        out.push({ kind: "routine", glyph: r.mark || "習", title: r.name, sub: w.from + "–" + w.to, routine: r, date: dateISO, time: w.from,
+        out.push({ kind: "routine", glyph: r.mark || "習", title: r.name, sub: w.from + "–" + w.to, routine: r, date: dateISO, time: w.from, endTime: w.to,
           state: st === "done" || st === "min" ? "done" : null });
       });
     }
@@ -825,6 +820,9 @@
     var s = window.KOS_DATA && KOS_DATA[sid];
     return (s && (s.name || s.title)) || sid;
   }
+  function shortSubj(sid) {
+    return (KOS.subjects && KOS.subjects.short && KOS.subjects.short(sid)) || subjectName(sid);
+  }
   function alertLabel(m) {
     var a = ALERTS.find(function (x) { return x.v === m; });
     if (a) return a.label;
@@ -1055,6 +1053,6 @@
     EXAM_LEVELS: EXAM_LEVELS, examLevel: examLevel
   };
   /* what calpage.js reads, and where it puts what it defines */
-  KOS.calendar._k = { TYPES: TYPES, TYPE_LABEL: TYPE_LABEL, COLOURS: COLOURS, RECUR: RECUR, ALERTS: ALERTS, PRIORITIES: PRIORITIES, statuses: statuses, statusLabel: statusLabel, COUNTDOWN_TYPES: COUNTDOWN_TYPES, EXAM_LEVELS: EXAM_LEVELS, examLevel: examLevel, DOW: DOW, DOW_LONG: DOW_LONG, MONTHS: MONTHS, MONTH_CHIPS: MONTH_CHIPS, iso: iso, isoOf: isoOf, parseISO: parseISO, isDate: isDate, mins: mins, hm: hm, today: today, nowMinutes: nowMinutes, daysInMonth: daysInMonth, cal: cal, refsOf: refsOf, normalise: normalise, addEvent: addEvent, updateEvent: updateEvent, deleteEvent: deleteEvent, getEvent: getEvent, occursOn: occursOn, nextOccurrence: nextOccurrence, describeRecur: describeRecur, deadlines: deadlines, countdowns: countdowns, dayItems: dayItems, openDerived: openDerived, derivedChip: derivedChip, derivedToggles: derivedToggles, prettyDate: prettyDate, timeRange: timeRange, focusArg: focusArg, durationLabel: durationLabel, topicLabel: topicLabel, subjectName: subjectName, alertLabel: alertLabel, openAssignment: openAssignment, hueAttrs: hueAttrs, eventChip: eventChip, assignmentChip: assignmentChip, reminderChip: reminderChip, dialog: dialog, foot: foot, countdownWidget: countdownWidget, todayCard: todayCard };
+  KOS.calendar._k = { TYPES: TYPES, TYPE_LABEL: TYPE_LABEL, COLOURS: COLOURS, RECUR: RECUR, ALERTS: ALERTS, PRIORITIES: PRIORITIES, statuses: statuses, statusLabel: statusLabel, COUNTDOWN_TYPES: COUNTDOWN_TYPES, EXAM_LEVELS: EXAM_LEVELS, examLevel: examLevel, DOW: DOW, DOW_LONG: DOW_LONG, MONTHS: MONTHS, MONTH_CHIPS: MONTH_CHIPS, iso: iso, isoOf: isoOf, parseISO: parseISO, isDate: isDate, mins: mins, hm: hm, today: today, nowMinutes: nowMinutes, daysInMonth: daysInMonth, cal: cal, refsOf: refsOf, normalise: normalise, addEvent: addEvent, updateEvent: updateEvent, deleteEvent: deleteEvent, getEvent: getEvent, occursOn: occursOn, nextOccurrence: nextOccurrence, describeRecur: describeRecur, deadlines: deadlines, countdowns: countdowns, dayItems: dayItems, openDerived: openDerived, derivedChip: derivedChip, derivedToggles: derivedToggles, prettyDate: prettyDate, timeRange: timeRange, focusArg: focusArg, durationLabel: durationLabel, topicLabel: topicLabel, subjectName: subjectName, shortSubj: shortSubj, alertLabel: alertLabel, openAssignment: openAssignment, hueAttrs: hueAttrs, eventChip: eventChip, assignmentChip: assignmentChip, reminderChip: reminderChip, dialog: dialog, foot: foot, countdownWidget: countdownWidget, todayCard: todayCard };
   KOS.calendar._later = later;
 })();

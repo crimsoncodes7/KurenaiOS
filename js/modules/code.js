@@ -87,10 +87,7 @@
     var st = C().stats(), d = KOS_DATA.code;
     var mastery = Math.round(C().coreLessons().reduce(function (a, l) { return a + KOS.hub.leafPercent(SID, l.ref); }, 0) / Math.max(1, st.lessons));
     var run = KOS.sessions.streak(SID);
-    KOS.shell.actions([
-      el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", text: "Start focus",
-        onclick: function () { KOS.show("focus", { subject: SID }); } })
-    ]);
+    KOS.shell.actions([]);
     var first = C().firstVisit();
     var cur = st.current;
 
@@ -104,7 +101,12 @@
         el("h1", { class: "k-subj-name", text: d.name }),
         el("div", { class: "k-subj-board" }, [
           el("span", { text: d.board }),
-          run ? el("span", { class: "k-chip", style: "--chip-c: var(--subj-c)", title: run + "-day study streak in Code", text: "炎 " + run + "-day streak" }) : null
+          run ? el("span", { class: "k-chip", style: "--chip-c: var(--subj-c)", title: run + "-day study streak in Code", text: "炎 " + run + "-day streak" }) : null,
+          el("button", { type: "button", class: "k-btn k-btn--primary k-cx-hero-focus", "data-intent": "primary", "data-ui": "code.focus", "data-phone-action": "", "aria-label": "Start focus",
+            onclick: function () { KOS.show("focus", { subject: SID }); } }, [
+            el("span", { class: "k-cx-focus-ic", "aria-hidden": "true", text: "◉" }),
+            el("span", { class: "k-btn-label", text: "Start focus" })
+          ])
         ].filter(Boolean))
       ]),
       el("div", { class: "k-subj-papers", "data-ui": "code.strands" }, ["L", "E", "S"].map(function (k) {
@@ -127,7 +129,7 @@
     main.appendChild(el("div", { class: "k-subj-row", "data-ui": "study.desk-top" }, [hero, side]));
 
     /* ---- analytics, beside retrieval due ---- */
-    var analytics = el("section", { class: "k-card k-sa", "data-ui": "study.analytics code.analytics", "aria-label": "Subject analytics" }, [
+    var analytics = el("section", { class: "k-card k-sa k-cx-sa", "data-ui": "study.analytics code.analytics", "aria-label": "Subject analytics" }, [
       el("div", { class: "k-card-head" }, [
         el("span", { class: "k-card-title", text: "Subject analytics" }),
         el("span", { class: "k-card-meta", text: "this subject only" }),
@@ -248,7 +250,15 @@
     /* no skill chips here: the side column is never taller than the hero,
        and a bank task's three or four pushed Start out of the card. The
        line below names the skill; the task page lists them all */
-    box.appendChild(el("p", { class: "k-cx-d20-why", text: plan.why }));
+    var doneWhy = plan.why;
+    if (plan.done) {
+      var s0 = C().taskState(t.id);
+      var names = (t.concepts || []).map(function (c) { var cc = C().concept(c); return cc ? cc.name : null; }).filter(Boolean);
+      doneWhy = s0 && s0.seenPass ? "Completed today (answer opened)."
+        : names.length ? "Proven today: " + names.join(", ") + "."
+        : "Completed today.";
+    }
+    box.appendChild(el("p", { class: "k-cx-d20-why", "data-ui": "code.daily20-why", text: doneWhy }));
     if (plan.done) {
       var s = C().taskState(t.id);
       var paid = s.paid || s.phonePaid ? C().award({ kind: "task", id: t.id }) : null;
@@ -466,6 +476,7 @@
      2026: skill-gated, several a unit) */
   function pageWeekend(main, arg) {
     if (arg && arg.id && C().weekend(arg.id)) return pageWeekendOne(main, arg.id);
+    if (arg && arg.id && !C().weekend(arg.id)) { redirectCode("weekend", arg.id, "code", { page: "weekend" }, "That weekend project was not found."); return; }
     var list = C().weekendViews();
     var done = list.filter(function (v) { return v.done; }).length;
     var pick = C().weekendNext();
@@ -600,17 +611,17 @@
   function laterCard() {
     var items = C().laterList();
     var box = el("section", { class: "k-card k-cx-later", "data-ui": "code.later", "aria-label": "For the computer" }, [
-      cardHead("For the computer", "saved on the phone")
+      cardHead("For the computer", items.length ? plural(items.length, "saved") : "saved on the phone")
     ]);
     if (!items.length) {
       box.appendChild(KOS.ui.emptyState({ compact: true, body: "Nothing saved. On a phone, “Save for the computer” keeps a task here." }));
       return box;
     }
-    items.slice(0, 4).forEach(function (it) {
+    function makeRow(it) {
       var t = it.kind === "task" ? C().task(it.id) : null;
       var L = it.ref ? C().lesson(it.ref) : null;
       var title = t ? t.title : L ? it.ref + " " + L.title : it.id;
-      box.appendChild(el("div", { class: "k-cx-laterrow" }, [
+      return el("div", { class: "k-cx-laterrow" }, [
         el("button", { type: "button", class: "k-day-row", "data-ui": "code.later-row",
           onclick: function () { if (t) KOS.show("code", { page: "task", id: t.id }); else if (L) KOS.show("ref", { subject: SID, ref: it.ref }); } }, [
           el("span", { class: "k-day-txt" }, [
@@ -621,8 +632,23 @@
         ]),
         el("button", { type: "button", class: "k-iconbtn k-iconbtn--sm", "aria-label": "Remove " + title + " from For the computer", text: "✕",
           onclick: function () { C().dropLater(it.key); KOS.rerender(); } })
-      ]));
-    });
+      ]);
+    }
+    items.slice(0, 4).forEach(function (it) { box.appendChild(makeRow(it)); });
+    if (items.length > 4) {
+      var extraId = "k-cx-later-extra";
+      var extra = el("div", { class: "k-cx-later-extra", id: extraId, "data-ui": "code.later-extra", hidden: "" }, items.slice(4).map(makeRow));
+      var btn = el("button", { type: "button", class: "k-link k-cx-later-fold", "data-ui": "code.later-more", "aria-expanded": "false", "aria-controls": extraId,
+        text: "Show all (" + items.length + ")",
+        onclick: function () {
+          var open = extra.hidden;
+          extra.hidden = !open;
+          btn.setAttribute("aria-expanded", String(open));
+          btn.textContent = open ? "Show fewer" : "Show all (" + items.length + ")";
+        } });
+      box.appendChild(extra);
+      box.appendChild(btn);
+    }
     return box;
   }
   function statusLine() {
@@ -756,7 +782,7 @@
      ====================================================================== */
   function pageTrack(main, id) {
     var t = K().TRACKS.concat(K().DEEPENING).filter(function (x) { return x.id === id; })[0];
-    if (!t) { pageMap(main); return; }
+    if (!t) { redirectCode("track", id, "code", { page: "map" }, "That Code track was not found."); return; }
     var isTrack = id.charAt(0) === "T";
     /* a track whose parts are in the spine lists them, part by part */
     var parts = C().units().filter(function (u) { return u.track === id; });
@@ -849,7 +875,7 @@
 
   function pageTask(main, arg) {
     var t = C().task(arg.id);
-    if (!t) { KOS.show("subject", SID); return; }
+    if (!t) { redirectCode("task", arg.id, "subject", SID, "That Code task was not found."); return; }
     var L = C().lesson(t.lesson);
     /* a lesson's own task in a locked unit or track: the lock panel. Bank
        tasks are picked only from covered lessons, so they never lock */
@@ -862,20 +888,31 @@
     if (phone && !C().phoneFit(t)) { phoneLater(main, t); return; }
     KOS.shell.bleed(true);
     var ui = C().ui();
+    var isSql = C().runnerFor(t.lesson) === "sql";
     var spec = { mode: t.mode || "program", method: t.method, cases: (t.examples || []).concat((t.hidden || []).map(function (c) { return Object.assign({ hidden: true }, c); })), rules: t.rules, fs: t.fs, db: t.db, lesson: t.lesson };
     /* the clock on screen is this visit's: a redraw does not reset it (SY-14) */
     var started = KOS.view ? KOS.view.memo("code.task.started:" + t.id, function () { return Date.now(); }) : Date.now();
     var hintsOpen = C().taskState(t.id).hints;
     var answerShown = !!C().taskState(t.id).seen;
-    var lastCheck = null, lastOutcome = null;
+    var lastCheck = null, lastCompile = null, lastOutcome = null;
 
     var page = el("div", { class: "k-cx-taskpage", "data-ui": "code.task", "data-state": ui.taskCollapsed && !phone ? "collapsed" : null });
     main.appendChild(page);
 
     /* ---- the header: crumb, title, timer, Run and Check ---- */
     var timer = el("span", { class: "k-cx-timer k-mono", "aria-label": "Time on this task", text: "◷ 00:00" });
-    var tick = setInterval(function () { if (!timer.isConnected) { clearInterval(tick); return; } timer.textContent = "◷ " + mmss(Math.round((Date.now() - started) / 1000)); }, 1000);
+    var timerStopped = false;
+    var tick = setInterval(function () { if (timerStopped || !timer.isConnected) { clearInterval(tick); return; } timer.textContent = "◷ " + mmss(Math.round((Date.now() - started) / 1000)); }, 1000);
     openTimers.push(tick);
+    function stopTaskTimer() {
+      if (timerStopped) return;
+      timerStopped = true;
+      clearInterval(tick);
+      var idx = openTimers.indexOf(tick);
+      if (idx >= 0) openTimers.splice(idx, 1);
+      timer.textContent = "◷ " + mmss(Math.round((Date.now() - started) / 1000));
+      timer.setAttribute("data-state", "stopped");
+    }
     var runBtn = el("button", { type: "button", class: "k-btn", "data-ui": "code.run", text: "▶ Run", onclick: doRun });
     var checkLabel = "✓ Check · " + plural(spec.cases.length, "test");
     var checkBtn = el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", "data-ui": "code.check",
@@ -956,12 +993,14 @@
     function counts() {
       var tc = tabBar.querySelector('[data-tab="tests"] [data-ui~="code.tab-count"]'), pc = tabBar.querySelector('[data-tab="problems"] [data-ui~="code.tab-count"]');
       tc.textContent = String(spec.cases.length);
-      pc.textContent = lastCheck && lastCheck.compile ? "1" : "0";
+      pc.textContent = lastCompile ? "1" : "0";
     }
-    outPane.appendChild(el("div", { class: "k-cx-stdinrow" }, [el("label", { class: "k-cx-stdin-l", for: "k-cx-stdin", text: "stdin" }), stdin]));
-    stdin.id = "k-cx-stdin";
+    if (!isSql) {
+      outPane.appendChild(el("div", { class: "k-cx-stdinrow" }, [el("label", { class: "k-cx-stdin-l", for: "k-cx-stdin", text: "stdin" }), stdin]));
+      stdin.id = "k-cx-stdin";
+    }
     var outBody = el("div", { class: "k-cx-outbody" }, [
-      el("p", { class: "k-cx-note", text: "Run tries your code with the input above." }),
+      el("p", { class: "k-cx-note", text: isSql ? "Run executes your query against the lesson's dataset." : "Run tries your code with the input above." }),
       el("p", { class: "k-cx-note", text: "Check runs it against the " + plural((t.examples || []).length, "example") + ((t.hidden || []).length ? " and " + plural(t.hidden.length, "hidden case") : "") + "." })
     ]);
     outPane.appendChild(outBody);
@@ -987,13 +1026,22 @@
         runBind.sync(); checkBind.sync(); ed.running(false);
         outBody.innerHTML = "";
         if (r.ok) {
+          lastCompile = null;
+          probPane.innerHTML = "";
+          probPane.appendChild(el("p", { class: "k-cx-note", text: "No problems. Compile errors appear here, each a link to its line." }));
           ed.state("ready", "Ran");
           outBody.appendChild(el("pre", { class: "k-cx-out-pre k-mono", "data-ui": "code.stdout", text: t.mode === "method" ? String(r.value) : (r.stdout || "(no output)").replace(/\n$/, "") }));
           say("Runs. Output: " + (KOS.codeRun.firstLine(t.mode === "method" ? r.value : r.stdout) || "nothing") + ".");
         } else {
+          lastCompile = r.error && r.error.kind === "compile" ? r.error : null;
+          if (!lastCompile) {
+            probPane.innerHTML = "";
+            probPane.appendChild(el("p", { class: "k-cx-note", text: "No problems. Compile errors appear here, each a link to its line." }));
+          }
           showError(r.error, outBody);
           if (r.stdout) outBody.insertBefore(el("pre", { class: "k-cx-out-pre k-mono", text: r.stdout.replace(/\n$/, "") }), outBody.firstChild);
         }
+        counts();
         var wp = KOS.codeUI.writtenPanel(req.fs, r.fs);
         if (wp) outBody.appendChild(wp);
         var wn = KOS.codeUI.warningsPanel(r.warnings);
@@ -1001,12 +1049,12 @@
       });
     }
     function showError(e, into) {
-      if (e.kind === "runtime") { ed.state("ready"); into.appendChild(KOS.codeUI.errorCard(e, { onReady: doRun })); say("This task needs the full C# runtime."); return; }
-      if (e.kind === "runner") { ed.state("ready", "Runner problem"); into.appendChild(KOS.codeUI.errorCard(e)); say(e.msg || "The runner did not start."); return; }
+      if (e.kind === "runtime") { ed.state("ready"); into.appendChild(KOS.codeUI.errorCard(e, { context: "task", onReady: doRun })); say("This task needs the full C# runtime."); return; }
+      if (e.kind === "runner") { ed.state("ready", "Runner problem"); into.appendChild(KOS.codeUI.errorCard(e, { context: "task" })); say(e.msg || "The runner did not start."); return; }
       ed.state(e.kind === "compile" ? "compile" : e.kind === "timeout" ? "timeout" : "exception",
         e.kind === "compile" ? "1 compile error" : e.kind === "timeout" ? "Did not finish" : "Stopped: exception");
       if (e.line) ed.mark(e.line, KOS.codeUI.quoted(e.msg));
-      into.appendChild(KOS.codeUI.errorCard(e));
+      into.appendChild(KOS.codeUI.errorCard(e, { context: "task" }));
       if (e.kind === "compile") {
         probPane.innerHTML = "";
         probPane.appendChild(el("ul", { class: "k-cx-problems" }, [el("li", {}, [el("button", { type: "button", class: "k-link", "data-ui": "code.problem",
@@ -1030,12 +1078,15 @@
       KOS.codeRun.check(spec, ed.files()).then(function (c) {
         lastCheck = c; checking = false;
         runBind.sync(); checkBind.sync(); ed.running(false);
+        lastCompile = c.compile && c.compile.kind === "compile" ? c.compile : null;
         testsPane.innerHTML = "";
         probPane.innerHTML = "";
-        testsPane.appendChild(KOS.codeUI.results(c, { method: t.mode === "method" ? t.method : null }));
+        if (!lastCompile) probPane.appendChild(el("p", { class: "k-cx-note", text: "No problems. Compile errors appear here, each a link to its line." }));
+        testsPane.appendChild(KOS.codeUI.results(c, { method: t.mode === "method" ? t.method : null, context: "task", onReady: doCheck }));
         if (c.runner) {
           ed.state("ready", "Runner problem");
           say(c.runner.msg || "The runner did not start.");
+          counts();
           return;
         }
         var outcome = C().recordCheck(t.id, c, { phone: phone });
@@ -1062,6 +1113,7 @@
           say(c.pass + " of " + c.total + " pass. Case " + (f.i + 1) + " fails.");
         }
         if (c.passed) {
+          stopTaskTimer();
           var conceptNames = (t.concepts || []).map(function (x) { var cc = C().concept(x); return cc ? cc.name : x; });
           if (outcome.pay) say("All " + c.total + " pass. " + KOS.codeUI.payText(outcome.pay).replace(/ · /g, ", ") + ".");
           else say("All " + c.total + " pass. No reward: " + (outcome.why || "practice") + ".");
@@ -1116,6 +1168,9 @@
       } else if (bank) {
         rewardSlot.appendChild(el("div", { class: "k-cx-capacts" }, [el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", "data-ui": "code.back-desk",
           text: "Back to the desk", onclick: function () { KOS.show("subject", SID); } })]));
+      } else if (daily) {
+        rewardSlot.appendChild(el("div", { class: "k-cx-capacts" }, [el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", "data-ui": "code.back-desk",
+          text: "Back to the desk", onclick: function () { KOS.show("subject", SID); } })]));
       } else if (t.lesson) {
         var ts = C().tasksOf(t.lesson), idx = ts.findIndex(function (x) { return x.id === t.id; });
         var ordered = idx >= 0 ? ts.slice(idx + 1).concat(ts.slice(0, idx)) : ts;
@@ -1167,11 +1222,15 @@
           bodyEl.appendChild(el("div", { class: "k-cx-exh" }, [el("span", { class: "k-kicker", text: "Examples" }),
             (t.hidden || []).length ? el("span", { class: "k-muted", text: "+ " + plural(t.hidden.length, "hidden case") }) : null].filter(Boolean)));
           ex.forEach(function (c) {
-            bodyEl.appendChild(el("div", { class: "k-cx-ex" }, [
-              el("div", {}, [el("span", { class: "k-cx-ex-k", text: t.mode === "method" ? "Call" : "Input" }),
-                el("pre", { class: "k-mono", text: t.mode === "method" ? t.method + "(" + (c.args || []).map(function (a) { return JSON.stringify(a); }).join(", ") + ")" : (c.stdin || "(none)") })]),
-              el("div", {}, [el("span", { class: "k-cx-ex-k", text: t.mode === "method" ? "Returns" : "Output" }), el("pre", { class: "k-mono", text: c.out })])
-            ]));
+            bodyEl.appendChild(isSql
+              ? el("div", { class: "k-cx-ex", "data-layout": "single" }, [
+                  el("div", {}, [el("span", { class: "k-cx-ex-k", text: "Output" }), el("pre", { class: "k-mono", text: c.out })])
+                ])
+              : el("div", { class: "k-cx-ex" }, [
+                  el("div", {}, [el("span", { class: "k-cx-ex-k", text: t.mode === "method" ? "Call" : "Input" }),
+                    el("pre", { class: "k-mono", text: t.mode === "method" ? t.method + "(" + (c.args || []).map(function (a) { return JSON.stringify(a); }).join(", ") + ")" : (c.stdin || "(none)") })]),
+                  el("div", {}, [el("span", { class: "k-cx-ex-k", text: t.mode === "method" ? "Returns" : "Output" }), el("pre", { class: "k-mono", text: c.out })])
+                ]));
           });
         }
         if (hintsOpen) {
@@ -1220,7 +1279,7 @@
         var q = C().quote(t.id, phone);
         KOS.ui.confirm({
           title: "See the answer?", danger: true, confirm: "See the answer",
-          body: q.pay ? "The answer opens in this task. You can still finish it, but today's first pass will pay no reward. Hints you have opened are not affected."
+          body: q.pay ? "The answer opens in this task. You can still finish it, but this task will no longer pay a reward. Hints you have opened are not affected."
                      : q.why === "weekend" ? "The answer opens in this step. Passing it still counts toward the project, but its skills will read as studied, not proven."
                      : "The answer opens in this task. This task pays nothing now anyway (" + q.why + ")."
         }, function () {
@@ -1244,17 +1303,35 @@
   function phoneLater(main, t) {
     var saved = C().isLater("task", t.id);
     var seed = t.fs || ((t.examples || [])[0] || {}).fs;
+    var ex0 = t.examples && t.examples[0];
+    var isSql = C().runnerFor(t.lesson) === "sql";
+    var L = C().lesson(t.lesson);
+    var offBySetting = !!(t.phone !== false && L && typeof L.stage === "number" && L.stage === 1 && C().ui().phoneTasks === false);
     main.appendChild(KOS.ui.pageHeader({ kicker: "Code · task", title: t.title }));
     var btn = el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", "data-ui": "code.save-later",
       text: saved ? "Saved ✓" : "Save for the computer", disabled: saved ? "" : null,
       onclick: function () { C().saveLater("task", t.id, t.lesson); btn.textContent = "Saved ✓"; btn.disabled = true; announce("Saved for the computer."); } });
+    var exNode = !ex0 ? null : isSql
+      ? el("div", { class: "k-cx-ex", "data-layout": "single" }, [
+          el("div", {}, [el("span", { class: "k-cx-ex-k", text: "Output" }), el("pre", { class: "k-mono", text: ex0.out })])
+        ])
+      : el("div", { class: "k-cx-ex" }, [
+          el("div", {}, [el("span", { class: "k-cx-ex-k", text: t.mode === "method" ? "Call" : "Input" }),
+            el("pre", { class: "k-mono", text: t.mode === "method" ? t.method + "(" + (ex0.args || []).map(function (a) { return JSON.stringify(a); }).join(", ") + ")" : (ex0.stdin || "(none)") })]),
+          el("div", {}, [el("span", { class: "k-cx-ex-k", text: t.mode === "method" ? "Returns" : "Output" }), el("pre", { class: "k-mono", text: ex0.out })])
+        ]);
+    var acts = el("div", { class: "k-cx-capacts" }, [
+      btn,
+      offBySetting ? el("button", { type: "button", class: "k-btn", "data-ui": "code.phone-settings", text: "Open Code settings →",
+        onclick: function () { KOS.show("code", { page: "settings" }); } }) : null
+    ].filter(Boolean));
     main.appendChild(el("section", { class: "k-card k-cx-phonelater", "data-ui": "code.best-on-computer" }, [
       el("span", { class: "k-cx-chip", "data-tone": "amber", text: "Best on a computer" }),
       el("div", { class: "k-prose", html: KOS.content.renderBlocks(t.statement || []) }),
       seed ? KOS.codeUI.filesPanel(seed, { open: true }) : null,
-      t.examples && t.examples[0] ? el("div", { class: "k-cx-ex" }, [el("div", {}, [el("span", { class: "k-cx-ex-k", text: "Example output" }), el("pre", { class: "k-mono", text: t.examples[0].out })])]) : null,
-      el("p", { class: "k-cx-note", text: "This one needs a wide editor. Read it now, write it later." }),
-      btn
+      exNode,
+      el("p", { class: "k-cx-note", text: offBySetting ? "Phone tasks are off in Code settings. Turn them back on to write units 1–3 here, or save this one for the computer." : "This one needs a wide editor. Read it now, write it later." }),
+      acts
     ].filter(Boolean)));
   }
 
@@ -1289,20 +1366,35 @@
       list.innerHTML = "";
       due.forEach(function (r, i) {
         var on = r.id === pickId;
-        var item = el("li", { class: "k-cx-ritem", role: "option", "aria-selected": String(on), "data-id": r.id, "data-state": done[r.id] ? "done" : on ? "current" : null,
+        var itemId = "k-cx-due-" + i;
+        var item = el("li", { class: "k-cx-ritem", id: itemId, role: "option", "aria-selected": String(on), "data-id": r.id, "data-state": done[r.id] ? "done" : on ? "current" : null,
           onclick: function () { pickId = r.id; drawList(); drawCard(); } }, [
           el("span", { class: "k-mono k-cx-ritem-n", text: done[r.id] ? "✓" : String(i + 1) }),
           el("span", { class: "k-cx-ritem-t" }, [el("b", { text: r.title }), el("small", { text: (r.unit || "") + " · " + (r.overdue > 3 ? "rusty" : "due") + (r.grade ? " · was " + r.grade.charAt(0).toUpperCase() + r.grade.slice(1) : "") })]),
           el("span", { class: "k-cx-ritem-d" }, [KOS.codeUI.dot(C().band(r.days)), " " + (r.days == null ? "—" : r.days + " d")])
         ]);
         list.appendChild(item);
+        if (on) {
+          list.setAttribute("aria-activedescendant", itemId);
+          if (list === document.activeElement && item.scrollIntoView) item.scrollIntoView({ block: "nearest", behavior: KOS.ui.scrollBehavior ? KOS.ui.scrollBehavior() : "auto" });
+        }
       });
       listCard.querySelector("[data-ui~='code.due-pos']").textContent = (due.map(function (r) { return r.id; }).indexOf(pickId) + 1) + " / " + due.length;
     }
     list.addEventListener("keydown", function (e) {
       var ids = due.map(function (r) { return r.id; }), i = ids.indexOf(pickId);
-      if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); pickId = ids[Math.max(0, Math.min(ids.length - 1, i + (e.key === "ArrowDown" ? 1 : -1)))]; drawList(); }
-      else if (e.key === "Enter") { e.preventDefault(); drawCard(); var f = stage.querySelector("textarea, input"); if (f) f.focus(); }
+      if (e.key === "ArrowDown" || e.key === "ArrowUp" || e.key === "Home" || e.key === "End") {
+        e.preventDefault();
+        var nextIdx = e.key === "Home" ? 0 : e.key === "End" ? ids.length - 1 : Math.max(0, Math.min(ids.length - 1, i + (e.key === "ArrowDown" ? 1 : -1)));
+        pickId = ids[nextIdx];
+        drawList();
+        drawCard();
+      } else if (e.key === "Enter") {
+        e.preventDefault();
+        drawCard();
+        var f = stage.querySelector("textarea, input");
+        if (f) f.focus();
+      }
     });
     function nextUndone() { return due.filter(function (r) { return !done[r.id]; })[0]; }
     function drawCard() {
@@ -1430,7 +1522,7 @@
             if (goBind) goBind.sync(); else go.disabled = false;
             if (!r.ok && r.error && (r.error.kind === "runner" || r.error.kind === "runtime")) {
               tries = Math.max(0, tries - 1); keepAttempt();
-              out.appendChild(el("div", { class: "k-cx-try", "data-ui": "code.retrieval-try" }, [KOS.codeUI.errorCard(r.error, { onReady: check })]));
+              out.appendChild(el("div", { class: "k-cx-try", "data-ui": "code.retrieval-try" }, [KOS.codeUI.errorCard(r.error, { context: "retrieval", onReady: check })]));
               announce(r.error.msg || "The runner did not start.");
               return;
             }
@@ -1451,7 +1543,7 @@
           if (c.runner) {
             tries = Math.max(0, tries - 1); keepAttempt();
             if (ed) ed.state("ready", "Runner problem");
-            out.appendChild(el("div", { class: "k-cx-try", "data-ui": "code.retrieval-try" }, [KOS.codeUI.errorCard(c.runner)]));
+            out.appendChild(el("div", { class: "k-cx-try", "data-ui": "code.retrieval-try" }, [KOS.codeUI.errorCard(c.runner, { context: "retrieval" })]));
             announce(c.runner.msg || "The runner did not start.");
             return;
           }
@@ -1459,16 +1551,16 @@
           if (c.compile) {
             if (c.compile.kind === "runtime") {
               tries = Math.max(0, tries - 1); keepAttempt();
-              out.appendChild(el("div", { class: "k-cx-try", "data-ui": "code.retrieval-try" }, [KOS.codeUI.errorCard(c.compile, { onReady: check })]));
+              out.appendChild(el("div", { class: "k-cx-try", "data-ui": "code.retrieval-try" }, [KOS.codeUI.errorCard(c.compile, { context: "retrieval", onReady: check })]));
               announce("This card needs the full C# runtime.");
               return;
             }
             if (ed) { ed.state("compile", "1 compile error"); ed.mark(c.compile.line, KOS.codeUI.quoted(c.compile.msg)); }
-            tryAgain(null, KOS.codeUI.errorCard(c.compile));
+            tryAgain(null, KOS.codeUI.errorCard(c.compile, { context: "retrieval" }));
             return;
           }
           if (c.rule) { tryAgain("✗ Not yet · output matched · rule failed. " + c.rule.msg); return; }
-          tryAgain(null, KOS.codeUI.results(c));
+          tryAgain(null, KOS.codeUI.results(c, { context: "retrieval" }));
         });
       }
       function tryAgain(msg, node) {
@@ -1493,7 +1585,7 @@
     var head = KOS.ui.pageHeader({ kicker: "Code · Skill map", title: "Skill map",
       sub: proven + " proven · " + n.np + " covered, not proven · " + n.later + " not open yet" });
     main.appendChild(head);
-    var seg = el("div", { class: "k-seg k-seg--quiet", role: "radiogroup", "aria-label": "Strand", "data-ui": "code.skill-strand" });
+    var seg = el("div", { class: "k-seg k-seg--quiet k-cx-skseg", role: "radiogroup", "aria-label": "Strand", "data-ui": "code.skill-strand" });
     ["all", "L", "E", "S"].forEach(function (k) {
       seg.appendChild(el("button", { type: "button", class: "k-seg-item", role: "radio", "aria-checked": String(strand === k), "data-state": strand === k ? "active" : null,
         "data-v": k, text: ({ all: "All", L: "C#", E: "Engineering", S: "Computer science" })[k], onclick: function () { strand = k; ui.skillStrand = k; KOS.store.save(); draw(); } }));
@@ -1734,7 +1826,11 @@
           } });
         box.appendChild(el("p", { class: "k-cx-note", text: "Your passed tasks, capstones and Rider reports, committed to your own repository. Install the KurenaiOS GitHub App on that one repository: no token to make, and every signed-in device can push." }));
         box.appendChild(el("div", { class: "k-cx-gh-act" }, [viaApp]));
-        if (st.app === "signed-out") appMsg.textContent = "Sign in to cloud sync first.";
+        if (st.app === "signed-out") {
+          appMsg.appendChild(document.createTextNode("Sign in to cloud sync first. "));
+          appMsg.appendChild(el("button", { type: "button", class: "k-link", "data-ui": "code.github-signin", text: "Sign in →",
+            onclick: function () { if (KOS.cloudui && KOS.cloudui.openSignIn) KOS.cloudui.openSignIn(); } }));
+        }
         box.appendChild(appMsg);
         var more = el("details", { class: "k-cx-gh-token", "data-ui": "code.github-token-way" }, [el("summary", { text: "Use a token instead" })]);
         box.appendChild(more);
@@ -1829,7 +1925,8 @@
             el("small", { text: "Units 1–6 · time limit " + KOS.codeRun.runnerStatus("interp").limitMs / 1000 + " seconds a run" })]),   // CO-41: the runner's own
           runtimeState()
         ]),
-        el("p", { class: "k-cx-note", text: "Your code runs only on this device, in a worker with no network and no access to the rest of the app." })
+        el("p", { class: "k-cx-note", text: "Your code runs only on this device, in a worker with no network and no access to the rest of the app." }),
+        el("p", { class: "k-cx-note", text: "Daily 20 picks from lessons you have covered, keeping one path in focus at a time." })
       ]),
       el("section", { class: "k-card", "aria-label": "Storage used by Code" }, [
         el("div", { class: "k-card-head" }, [el("span", { class: "k-card-title", text: "Storage used by Code" })]),
@@ -1839,12 +1936,6 @@
         ]),
         el("button", { type: "button", class: "k-btn k-btn--sm", "data-ui": "code.clear-drafts", text: "Clear drafts",
           onclick: function () { KOS.ui.confirm({ title: "Clear every draft?", body: "Unsaved code in tasks on this device goes back to each task's starter. Passed tasks and your progress are not affected.", danger: true, confirm: "Clear drafts" }, function () { ui.drafts = {}; KOS.store.save(); announce("Drafts cleared."); KOS.rerender(); }); } })
-      ]),
-      el("section", { class: "k-card", "aria-label": "Practice focus" }, [
-        el("div", { class: "k-card-head" }, [el("span", { class: "k-card-title", text: "Practice focus" })]),
-        el("p", { class: "k-cx-note", text: "What the Daily 20 draws from once a track is started." }),
-        el("input", { type: "range", class: "k-cx-range", min: "0", max: "50", step: "10", value: "0", disabled: "", "aria-label": "Track share of the Daily 20", "aria-describedby": "k-cx-pf-why" }),
-        el("p", { class: "k-cx-note", id: "k-cx-pf-why", text: "Start a track to mix it in. Core only for now." })
       ]),
       el("section", { class: "k-card", "aria-label": "Phone" }, [
         el("div", { class: "k-card-head" }, [el("span", { class: "k-card-title", text: "Phone" }), el("span", { class: "k-card-meta", text: "this device" })]),
@@ -2040,6 +2131,15 @@
   /* ======================================================================
      the route: #/code/<page>[/<id>]
      ====================================================================== */
+  function redirectCode(badPage, badId, view, targetArg, msg) {
+    if (KOS.ui && KOS.ui.toast) KOS.ui.toast(msg || "That Code page was not found.");
+    Promise.resolve().then(function () {
+      var cur = KOS.currentNav && KOS.currentNav();
+      if (cur && cur.viewId === "code" && cur.arg && (cur.arg.page || "map") === badPage && (cur.arg.id || null) === (badId || null)) {
+        KOS.show(view, targetArg, { _nav: true, _route: true });
+      }
+    });
+  }
   KOS.views.code = function (main, arg) {
     stopTimers();
     KOS.shell.tree("none");
@@ -2055,6 +2155,7 @@
     if (page === "capstone" && KOS.codeCapstone) return KOS.codeCapstone.page(main, arg.id || "C1");
     if (page === "weekend") return pageWeekend(main, arg);
     if (page === "project" && KOS.codeRider) return KOS.codeRider.page(main, arg.id || "rp-bridge-hello", arg);
+    if (page !== "map") { redirectCode(page, arg.id, "code", { page: "map" }, "That Code page was not found."); return; }
     return pageMap(main);
   };
 })();

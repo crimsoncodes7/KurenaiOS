@@ -115,6 +115,13 @@
   }
 
   /* ---------------- the header: the strip is the shell's; views, Hide, Add ---------------- */
+  function viewTabs(view) {
+    var tabs = U.tabs(VIEWS.map(function (v) {
+      return { label: v[1], active: v[0] === view || (view === "imports" && v[0] === "transactions"), onSelect: function () { if (v[0] !== view) go(v[0]); } };
+    }), { variant: "workspace", label: "Money views", className: "k-seg--quiet k-mn-views", edge: true });
+    tabs.setAttribute("data-phone-tabs", "");
+    return el("div", { class: "k-mn-tabbar" }, [tabs]);
+  }
   function header(view, sub) {
     var hide = M.isHidden();
     var gear = btn("⚙", "k-mn-gear", function () { if (view !== "settings") go("settings"); }, "money.settings",
@@ -124,17 +131,13 @@
       announce(M.isHidden() ? "Amounts hidden" : "Amounts shown");
       redraw();
     }, "money.privacy", { "aria-pressed": hide ? "true" : "false" });
-    var tabs = U.tabs(VIEWS.map(function (v) {
-      return { label: v[1], active: v[0] === view || (view === "imports" && v[0] === "transactions"), onSelect: function () { if (v[0] !== view) go(v[0]); } };
-    }), { variant: "workspace", label: "Money views", className: "k-seg--quiet k-mn-views", edge: true });
-    tabs.setAttribute("data-phone-tabs", "");
     var viewLabel = (VIEWS.filter(function (v) { return v[0] === view; })[0] || [0, "Money"])[1];
     return U.pageHeader({
       kicker: "円 · " + (view === "overview" ? "The month" : view === "settings" ? "Settings" : view === "imports" ? "Imports" : viewLabel),
       title: view === "overview" ? "Money" : view === "settings" ? "Money settings" : view === "imports" ? "Imports" : viewLabel,
       sub: sub,
       className: "k-mn-head",
-      actions: [tabs, privacy, gear, view === "imports" ? btn("Import…", "k-btn--primary", function () { importDialog(); }, "money.import")
+      actions: [privacy, gear, view === "imports" ? btn("Import…", "k-btn--primary", function () { importDialog(); }, "money.import")
         : view === "budgets" || view === "pots" || view === "month" || view === "settings" ? null
         : btn("＋ Add entry", "k-btn--primary k-mn-add", function () { entryEditor(null); }, "money.add")]
     });
@@ -149,6 +152,15 @@
       return;
     }
     var view = VIEWS.some(function (v) { return v[0] === arg; }) || arg === "settings" || arg === "imports" ? arg : "overview";
+    if (arg && view !== arg) {
+      var badView = arg;
+      Promise.resolve().then(function () {
+        var cur = KOS.currentNav && KOS.currentNav();
+        if (cur && cur.viewId === "money" && cur.arg === badView && KOS.router && KOS.router.replaceArg) {
+          KOS.router.replaceArg("money", "overview");
+        }
+      });
+    }
     var key = M.periodKey(today()), r = M.periodRange(key);
     var subs = {
       overview: monthName(key) + " so far · " + (between(r.from, today()) + 1) + " of " + r.days + " days",
@@ -159,6 +171,7 @@
     };
     var page = el("div", { class: "k-mn", "data-ui": "money.page", "data-view": view });
     main.appendChild(header(view, subs[view]));
+    main.appendChild(viewTabs(view));
     main.appendChild(page);
     if (!M.available()) {
       page.appendChild(U.emptyState({ mark: "✕", title: "Money could not be read on this device",
@@ -1293,7 +1306,10 @@
     var due = unconfirmedList(rs, now);
     if (due.length) mainCol.appendChild(unconfirmedCard(due, now));
     mainCol.appendChild(rulesCard(rs, now));
-    side.appendChild(ruleEditor(visit.ruleEdit && visit.ruleEdit !== "new" ? M.rule(visit.ruleEdit) : null));
+    var isPhone = typeof window !== "undefined" && window.innerWidth <= 700;
+    if (!isPhone || visit.ruleEdit) {
+      side.appendChild(ruleEditor(visit.ruleEdit && visit.ruleEdit !== "new" ? M.rule(visit.ruleEdit) : null));
+    }
   }
   function unconfirmedList(rs, now) {
     var out = [];
@@ -1442,11 +1458,11 @@
         reminder ? btn("✓ Reminder set · " + dayLabel(reminder.due) + (reminder.dueTime ? " " + reminder.dueTime : ""), "k-btn--sm", function () { KOS.show("reminders"); }, "money.reminder-open")
           : btn("Remind me", "k-btn--sm", function () { remindDialog(r); }, "money.remind"),
         reminder ? el("span", { class: "k-muted k-mn-small", text: "in Reminders" }) : null].filter(Boolean)) : null;
-      return el("div", { class: "k-mn-rule", "data-ui": "money.rule-row", tabindex: "0", role: "button", "aria-label": "Edit " + r.name,
-        "data-state": visit.ruleEdit === r.id ? "selected" : null,
-        onclick: function (e) { if (e.target.closest("button")) return; visit.ruleEdit = r.id; redraw(); },
-        onkeydown: function (e) { if (e.key === "Enter" && e.target === this) { visit.ruleEdit = r.id; redraw(); } } }, [
-        el("div", { class: "k-mn-rule-name" }, [el("div", { class: "k-mn-inline" }, [el("span", { class: "k-mn-strong", text: r.name }),
+      return el("div", { class: "k-mn-rule", role: "listitem", "data-ui": "money.rule-row",
+        "data-state": visit.ruleEdit === r.id ? "selected" : null }, [
+        el("div", { class: "k-mn-rule-name" }, [el("div", { class: "k-mn-inline" }, [
+          el("button", { type: "button", class: "k-mn-rule-btn", "data-ui": "money.rule-edit", "aria-label": "Edit " + r.name,
+            onclick: function () { visit.ruleEdit = r.id; redraw(); }, text: r.name }),
           trial ? chip("◷ Cancel before " + shortDate(r.trialEnd), "amber") : null,
           r.kind === "in" ? chip("Income", "green") : r.kind === "transfer" ? chip("⇄ Set-aside", "muted") : null].filter(Boolean)),
           sub ? el("div", { class: "k-mn-small", "data-tone": subTone, text: sub }) : null, trialBits].filter(Boolean)),
@@ -1910,9 +1926,31 @@
         /* what came in; what is still expected is the sub-line, never
            added to it (audit MG-11) */
         var inFig = cur.income;
+        var merchBody = el("div", {}, [el("p", { class: "k-muted k-mn-small", text: "Loading…" })]);
+        var merchCard = card([head("Top merchants this month", monthName(key)), merchBody], "", "money.month-merchants");
+        M.range(r.from, upto, function (err, txs) {
+          if (!merchBody.isConnected) return;
+          merchBody.textContent = "";
+          var byM = {};
+          (txs || []).forEach(function (t) {
+            if (t.kind !== "out") return;
+            var name = t.payee || (t.bank && t.bank.text) || "Other";
+            byM[name] = (byM[name] || 0) + t.minor;
+          });
+          var top = Object.keys(byM).map(function (k) { return [k, byM[k]]; }).sort(function (a, b) { return b[1] - a[1]; }).slice(0, 5);
+          if (!top.length) {
+            merchBody.appendChild(el("p", { class: "k-muted k-mn-small", text: "No spending entries in " + monthName(key) + " yet." }));
+            return;
+          }
+          top.forEach(function (m) {
+            merchBody.appendChild(el("button", { type: "button", class: "k-mn-catrow k-card-row", onclick: function () {
+              visit.tx.search = m[0]; visit.tx.range = key === M.periodKey(now) ? "month" : "all"; go("transactions");
+            } }, [el("span", { class: "k-mn-grow k-ellipsis", text: m[0] }), amt(m[1], { w: "500" })]));
+          });
+        });
         var side = el("div", { class: "k-mn-side" }, [card([head(monthName(key) + (partial ? " so far" : "")),
           el("div", { class: "k-mn-figs" }, [fig("In", inFig, ins && ins.expected ? (said(ins.expected) ? "+" + said(ins.expected) : "more") + " still expected" : null), fig("Out", cur.outgoings + cur.toPots - cur.fromPots, cur.toPots ? (said(cur.toPots - cur.fromPots) || "some") + " of it to pots" : null)])], "", "money.month-side"),
-          card([head("Never printed"), el("p", { class: "k-soft k-mn-small", text: "A category new this month reads “new this month”; one with nothing reads “none this month”; no change reads “same as " + prevName + "”. Never a bare 0 or +∞%." })])]);
+          merchCard]);
         page.appendChild(el("div", { class: "k-mn-cols k-mn-cols--sm" }, [table, side]));
         announce(monthLabel(key) + (partial ? ", so far" : "") + ". Spent " + (said(cur.outgoings) || "") + (hasPrev ? ", " + change(cur.outgoings, prev.outgoings, prevName) + (partial ? " than " + prevName + "'s first " + (span + 1) + " days" : "") : "") + ".");
       });

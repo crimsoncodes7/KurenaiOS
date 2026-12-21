@@ -159,11 +159,9 @@ step("topic page: .study-grid holds the tab bar and the .study-inspector", async
   if (!grid.querySelector("[data-ui~='ui.tabs']")) throw new Error("tab bar not inside the grid");
   const insp = grid.querySelector("[data-ui~='topic.inspector']");
   if (!insp) throw new Error("no .study-inspector");
-  /* Cat 7 Phase C: the inspector became the page's single STATE surface, so
-     its standalone "Mastery" section is gone — the one live mastery readout
-     is the Topic Status component's head, which now lives in here. "Recall
-     record" and "Next review" are unchanged. */
-  for (const h of ["Topic status", "Recall record", "Next review"]) {
+  /* Cat 7 Phase C + Wave 4 ST-42: Topic status and Recall record are always
+     present; Next review appears once the topic has activity (no 8 "—" rows). */
+  for (const h of ["Topic status", "Recall record"]) {
     if (!insp.textContent.includes(h)) throw new Error("inspector missing section: " + h);
   }
   if (!insp.querySelector("[data-ui~='topic.status'] [data-ui~='topic.status-pct']")) throw new Error("no live mastery readout in the inspector");

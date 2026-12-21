@@ -242,7 +242,7 @@ color-scheme: dark;
 --search-h: 34px;
 --rail-w: var(--rail-w-full);
 --rail-w-full: 212px;
---rail-w-compact: 72px;
+--rail-w-compact: 76px;
 --spine-w: 284px;
 --inspector-w: 284px;
 --pagehead-txt-min: 18rem;
@@ -383,6 +383,8 @@ color-scheme: dark;
 
 /* ---------- Home (frame 7a) ---------- */
 --home-hero-h: 196px;
+--subj-hero-h: 192px;
+--subj-space-hero-h: 314px;
 --perm-area-w: 110px;
 --perm-count-w: 64px;
 --perm-tier-w: 34px;
@@ -1348,6 +1350,13 @@ color-scheme: dark;
 --alarm-soft: var(--red-soft);
 --alarm-ink: oklch(from var(--red) 0.16 0.02 h);
 --amber-ink: oklch(from var(--amber) 0.2 0.03 h);   /* text on a filled amber (fixed in every theme) */
+--danger-btn-bg: color-mix(in oklch, var(--red) 30%, transparent);
+--danger-btn-bg-hover: color-mix(in oklch, var(--red) 40%, transparent);
+--danger-btn-ink: var(--red-soft);
+--chip-l-shift: 0.1;
+--seg-count-ink: oklch(from var(--crimson) calc(l + var(--chip-l-shift)) c h);
+--seg-count-urgent-ink: oklch(from var(--alarm) calc(l + var(--chip-l-shift)) c h);
+--seg-count-neutral-ink: oklch(from var(--muted) calc(l + var(--chip-l-shift)) c h);
 --alarm-wash: color-mix(in oklch, var(--red) 22%, var(--s1));
 --amber-wash: color-mix(in oklch, var(--amber) 16%, var(--s1));   /* a row or note asking for a choice (39a) */
 --teal-wash: color-mix(in oklch, var(--teal) 14%, var(--s1)); /* a rule offered under a row (39c) */
@@ -1389,6 +1398,8 @@ color-scheme: dark;
 --home-goal-ink: oklch(from var(--hero-tint) 0.82 calc(c + 0.01) calc(h - 35));
 --home-ring-track: oklch(from var(--hero-tint) calc(l + 0.12) c h);
 --home-xp-track: oklch(from var(--hero-tint) calc(l + 0.1) calc(c - 0.01) h);
+--home-meta-bg: transparent;
+--home-meta-pad: 0;
 --gv-hero-bg: oklch(from var(--hero-tint) calc(l + 0.02) c calc(h + 25));
 --gv-hero-scrim: linear-gradient(90deg, oklch(from var(--hero-tint) calc(l - 0.04) calc(c - 0.01) calc(h + 25) / 0.72) 18%, oklch(from var(--hero-tint) calc(l - 0.04) calc(c - 0.01) calc(h + 25) / 0.22) 60%, transparent);
 --gv-rank-ink: oklch(from var(--hero-tint) 0.82 calc(c + 0.02) calc(h + 15));

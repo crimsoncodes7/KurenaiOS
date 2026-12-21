@@ -171,6 +171,7 @@
 .k-ach-pickgrid { display: grid; grid-template-columns: repeat(var(--ach-pick-cols), minmax(0, 1fr)); gap: var(--sp-10); }
 .k-ach-pick { display: flex; flex-direction: column; align-items: center; gap: var(--sp-16); padding: var(--sp-14) var(--sp-6) var(--sp-12); border: 0; border-radius: var(--r-14); background: var(--s1);
   color: var(--text-2); font-size: var(--fs-12-5); font-weight: var(--weight-medium); line-height: 1.25; text-align: center; cursor: pointer; box-shadow: inset 0 0 0 var(--hairline) var(--line); min-inline-size: 0; }
+.k-ach-pick-name { font-size: var(--fs-11); max-inline-size: 100%; }
 .k-ach-pick[aria-pressed="true"] { color: var(--text); box-shadow: inset 0 0 0 calc(var(--hairline) * 2) var(--gold); background: color-mix(in oklch, var(--gold) 10%, var(--s1)); }
 
 /* ================= Titles (35e): plaques and a detail panel ================= */
@@ -194,7 +195,7 @@
 .k-ach-plaque-t { position: absolute; z-index: 1; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--sp-2); padding-inline: var(--ach-plaque-pad); text-align: center; }
 .k-ach-plaque-name { max-inline-size: 100%; font: italic var(--weight-medium) var(--fs-20) / 1 var(--font-read); color: color-mix(in oklch, var(--text) 70%, transparent); text-shadow: 0 var(--sp-2) var(--sp-8) color-mix(in oklch, var(--ach-dark) 70%, transparent); }
 .k-ach-plaque[data-on] .k-ach-plaque-name { font-size: var(--fs-plaque); color: var(--gold); }
-.k-ach-plaque-lock { max-inline-size: 100%; overflow: hidden; text-overflow: ellipsis; font-size: var(--fs-micro); letter-spacing: 0.08em; color: color-mix(in oklch, var(--text) 60%, transparent); white-space: nowrap; }
+.k-ach-plaque-lock { max-inline-size: 100%; overflow: hidden; text-overflow: ellipsis; font-size: var(--fs-12); letter-spacing: 0.08em; color: var(--text-2); white-space: nowrap; }
 .k-ach-plaque-chip { position: absolute; z-index: 1; inset-inline-end: var(--sp-10); inset-block-start: var(--sp-8); background: var(--gold); color: var(--bg); font-weight: var(--weight-semibold); }
 .k-ach-plaque[data-big] { block-size: var(--ach-plaque-big); border-radius: var(--r-16); cursor: default; box-shadow: none; }
 .k-ach-plaque[data-big] .k-ach-plaque-name { font-size: var(--fs-34); }
@@ -223,7 +224,13 @@
 .k-ach-dlg-name { margin: 0; font: var(--weight-medium) var(--fs-30) / 1.1 var(--font-read); }
 .k-ach-dlg-name[data-masked] { color: var(--text-2); }
 .k-ach-dlg-what { margin: 0; color: var(--text-2); font-size: var(--fs-14-5); }
-.k-ach-dlg-tiers { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sp-24); padding-block-start: var(--sp-14); }
+.k-ach-dlg-tiers { display: grid; justify-items: center; gap: var(--sp-16); inline-size: 100%; padding-block-start: var(--sp-14); }
+.k-ach-dlg-tiers[data-n="1"] { grid-template-columns: minmax(0, 1fr); }
+.k-ach-dlg-tiers[data-n="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.k-ach-dlg-tiers[data-n="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.k-ach-dlg-tiers[data-n="4"] { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--sp-14); }
+.k-ach-dlg-tiers[data-n="5"] { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sp-16) var(--sp-24); }
+.k-ach-dlg-tiers[data-n="5"] > .k-ach-dlg-tier { flex: 0 0 calc((100% - var(--sp-24) * 2) / 3); }
 .k-ach-dlg-tier { display: flex; flex-direction: column; align-items: center; gap: var(--sp-10); }
 .k-ach-dlg-tier-t { display: flex; flex-direction: column; gap: var(--sp-2); }
 .k-ach-dlg-tier-t b { font-size: var(--fs-13); font-weight: var(--weight-semibold); }
@@ -275,12 +282,12 @@
 @keyframes k-ach-up { from { opacity: 0; transform: translateY(var(--sp-12)); } to { opacity: 1; transform: none; } }
 
 /* ================= the progress ping (35g) ================= */
-.k-ach-pings { position: fixed; inset-block-start: calc(var(--topbar-h) + var(--sp-12)); inset-inline-start: calc(var(--rail-w) + var(--sp-16)); z-index: var(--z-toast); display: grid; gap: var(--sp-8); }
+.k-ach-pings { position: fixed; inset-block-start: auto; inset-block-end: var(--sp-16); inset-inline-start: calc(var(--rail-w) + var(--sp-16)); z-index: var(--z-toast); display: grid; gap: var(--sp-8); }
 .k-ach-ping { display: flex; align-items: center; gap: var(--sp-12); inline-size: var(--ach-ping-w); max-inline-size: calc(100vw - var(--sp-24)); padding: var(--sp-10) var(--sp-14);
   border-radius: var(--r-14); background: var(--s2); color: var(--text); box-shadow: var(--elev-3), inset 0 0 0 var(--hairline) var(--line); cursor: pointer;
   opacity: 0; transform: translateX(calc(var(--sp-16) * -1)); transition: opacity var(--dur) var(--ease), transform var(--dur) var(--ease); }
 .k-ach-ping[data-state~="in"] { opacity: 1; transform: none; }
-.k-ach-ping-txt { display: grid; gap: var(--sp-4); flex: 1; min-inline-size: 0; }
+.k-ach-ping-txt { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-4); flex: 1; min-inline-size: 0; }
 .k-ach-ping-row { display: flex; align-items: baseline; gap: var(--sp-8); }
 .k-ach-ping-row b { flex: 1; min-inline-size: 0; font-size: var(--fs-13-5); font-weight: var(--weight-semibold); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .k-ach-ping-row .k-mono { font-size: var(--fs-12); color: var(--text-2); white-space: nowrap; }
@@ -322,12 +329,16 @@
 .k-ach-spot { display: none; }
 .k-ach-panel-medals { margin: var(--sp-14) var(--sp-12) var(--sp-12); block-size: var(--lay-h, auto); min-block-size: var(--sp-64); }
 .k-ach-row-btn { grid-template-columns: var(--ach-row-col) minmax(0, 1fr) auto; }
+.k-ach-row-btn > span:empty { display: none; }
+.k-ach-row-date { grid-column: 3; grid-row: 1; align-self: start; }
 .k-ach-row-prog { grid-column: 2 / -1; grid-row: 2; }
 .k-ach-pickgrid { --ach-pick-cols: 6; }
 }
 @media (max-width: 700px) {
-.k-ach-pings { inset-block-start: calc(var(--topbar-h) + var(--sp-8)); inset-inline: var(--sp-12); }
+.k-ach-pings { inset-block-start: auto; inset-block-end: calc(var(--tabbar-h) + var(--sp-12)); inset-inline: var(--sp-12); }
 .k-ach-ping { inline-size: auto; }
+.k-ach-row-btn { align-items: start; }
+.k-ach-row-sub { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 .k-ach-traycard { gap: var(--sp-12); }
 .k-ach-tray { flex: 1 0 100%; justify-content: space-between; gap: var(--sp-4); }
 .k-ach-slot { --slot: var(--ach-medal-sm); }
@@ -336,8 +347,10 @@
 .k-ach-dlg { inline-size: 100%; }
 .k-ach-dlg-body { grid-template-columns: minmax(0, 1fr); }
 .k-ach-dlg-nav { display: none; }
-.k-ach-dlg-tiers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-22) var(--sp-18); }
+.k-ach-dlg-tiers, .k-ach-dlg-tiers[data-n="2"], .k-ach-dlg-tiers[data-n="3"], .k-ach-dlg-tiers[data-n="4"] { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-22) var(--sp-18); }
 .k-ach-dlg-tiers[data-n="1"] { grid-template-columns: minmax(0, 1fr); }
+.k-ach-dlg-tiers[data-n="5"] { display: flex; flex-wrap: wrap; gap: var(--sp-22) var(--sp-18); }
+.k-ach-dlg-tiers[data-n="5"] > .k-ach-dlg-tier { flex: 0 0 calc((100% - var(--sp-18)) / 2); }
 .k-ach-dlg-tier .k-ach-medal { --m: var(--ach-medal-ph); }
 .k-ach-dlg-strip { flex-wrap: nowrap; overflow-x: auto; flex: 1; }
 .k-ach-unlock .k-ach-medal[data-size="lg"] { --m: var(--ach-medal-lg-ph); }
@@ -354,5 +367,16 @@
 @media (pointer: coarse) {
 .k-ach-dlg-chip { min-inline-size: var(--hit-coarse); min-block-size: var(--hit-coarse); }
 .k-ach-order-row .k-grip { min-inline-size: var(--hit-coarse); min-block-size: var(--hit-coarse); }
+.k-ach-filter { min-block-size: var(--hit-coarse); }
+.k-ach-switch { min-block-size: var(--hit-coarse); padding-block: var(--sp-6); }
 }
+
+/* AX-28: readable AA contrast on Atelier Dawn title plaques */
+:root[data-theme="atelier-dawn"] .k-ach-plaque-wash { background: linear-gradient(90deg, color-mix(in oklch, var(--s1) 88%, transparent) 0%, color-mix(in oklch, var(--s1) 78%, transparent) 50%, color-mix(in oklch, var(--s1) 88%, transparent) 100%); }
+:root[data-theme="atelier-dawn"] .k-ach-plaque[data-on] .k-ach-plaque-wash { background: linear-gradient(90deg, color-mix(in oklch, var(--set-hue) 18%, var(--s1)) 0%, color-mix(in oklch, var(--s1) 82%, transparent) 50%, color-mix(in oklch, var(--set-hue) 12%, var(--s1)) 100%); }
+:root[data-theme="atelier-dawn"] .k-ach-plaque-name { color: var(--text-2); text-shadow: none; }
+:root[data-theme="atelier-dawn"] .k-ach-plaque[data-on] .k-ach-plaque-name { color: var(--text); text-shadow: none; border-block-end: var(--ring-2) solid var(--gold); padding-block-end: var(--sp-2); }
+:root[data-theme="atelier-dawn"] .k-ach-plaque-glyph { background: color-mix(in oklch, var(--s1) 88%, transparent); color: var(--text-2); }
+:root[data-theme="atelier-dawn"] .k-ach-plaque[data-on] .k-ach-plaque-glyph { color: var(--gold); }
+:root[data-theme="atelier-dawn"] .k-ach-plaque-lock { color: var(--text-2); }
 }

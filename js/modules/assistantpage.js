@@ -465,36 +465,54 @@
       ]),
       buildThreadArea(false)
     ]);
-    /* Hide (34d, per device): the thread takes the full width */
+    /* Hide (34d, per device): the thread takes the full width. Toggle in place
+       so keyboard focus moves to the counterpart button instead of <body>. */
     var hidden = !!(KOS.store.state.ui && KOS.store.state.ui.kurenaiHidden);
-    function setHidden(v) { var st = KOS.store.state; st.ui = st.ui || {}; st.ui.kurenaiHidden = v; KOS.store.save(); KOS.show("assistant", { tab: "chat" }); }
-    if (hidden) {
-      conversation.querySelector(".k-asst-toolbar-end").appendChild(el("button", { class: "k-asst-chip-btn", "data-ui": "asst.show-kurenai", type: "button",
-        text: "◐ Show Kurenai", onclick: function () { setHidden(false); } }));
-      KOS.ui.state(body, "kurenai-hidden", true);
-      body.appendChild(conversation);
-      return;
-    }
+    var toolbarEnd = conversation.querySelector(".k-asst-toolbar-end");
+    var showBtn = el("button", { class: "k-asst-chip-btn", "data-ui": "asst.show-kurenai", type: "button",
+      text: "◐ Show Kurenai", onclick: function () { setHidden(false); } });
+    var hideBtn = el("button", { class: "k-asst-chip-btn", "data-ui": "asst.hide-kurenai", type: "button", text: "Hide",
+      "aria-label": "Hide Kurenai", onclick: function () { setHidden(true); } });
+    var voiceBtn = el("button", { class: "k-asst-chip-btn", "data-ui": "asst.voice-toggle", type: "button", text: "♪ Voice",
+      "aria-pressed": ws.characterAudio.enabled ? "true" : "false", onclick: function () {
+        var w = workspaceCfg(true);
+        w.characterAudio.enabled = !w.characterAudio.enabled; saveWorkspace();
+        voiceBtn.setAttribute("aria-pressed", w.characterAudio.enabled ? "true" : "false");
+        if (w.characterAudio.enabled) playStateCue("idle", true); else stopAudio();
+        if (KOS.a11y && KOS.a11y.announce) KOS.a11y.announce(w.characterAudio.enabled ? "Kurenai voice on." : "Kurenai voice off.");
+      } });
     var presence = el("aside", { class: "k-asst-presence", "data-ui": "asst.presence", "aria-label": "Kurenai status" }, [
       el("div", { class: "k-asst-presence-head" }, [
         el("span", { class: "k-asst-live-dot", "aria-hidden": "true" }),
         el("b", { text: "Kurenai is with you" }),
-        el("button", { class: "k-asst-chip-btn", "data-ui": "asst.hide-kurenai", type: "button", text: "Hide",
-          "aria-label": "Hide Kurenai", onclick: function () { setHidden(true); } }),
-        el("button", { class: "k-asst-chip-btn", type: "button", text: ws.characterAudio.enabled ? "♪ Voice on" : "Voice off",
-          "aria-pressed": ws.characterAudio.enabled ? "true" : "false", onclick: function () {
-            var w = workspaceCfg(true);
-            w.characterAudio.enabled = !w.characterAudio.enabled; saveWorkspace();
-            if (w.characterAudio.enabled) playStateCue("idle", true); else stopAudio();
-            KOS.show("assistant", { tab: "chat" });
-          } })
+        hideBtn,
+        voiceBtn
       ]),
       el("div", { class: "k-asst-stage" }, [mascotNode("large")]),
       el("div", { class: "k-asst-note" }, [el("p", { text: "Hover, or tap her flower, tablet or portrait." }),
         el("p", { class: "k-asst-muted", text: canPersist() ? "Cloud history is on for this session." : "Signed out · this conversation stays on this device." })])
     ]);
+    function setHidden(v) {
+      var st = KOS.store.state; st.ui = st.ui || {}; st.ui.kurenaiHidden = v; KOS.store.save();
+      KOS.ui.state(body, "kurenai-hidden", v);
+      if (v) {
+        if (presence.parentNode) presence.remove();
+        if (!showBtn.parentNode) toolbarEnd.appendChild(showBtn);
+        showBtn.focus();
+      } else {
+        if (showBtn.parentNode) showBtn.remove();
+        if (!presence.parentNode) body.appendChild(presence);
+        hideBtn.focus();
+      }
+      if (KOS.a11y && KOS.a11y.announce) KOS.a11y.announce(v ? "Kurenai hidden." : "Kurenai shown.");
+    }
     body.appendChild(conversation);
-    body.appendChild(presence);
+    if (hidden) {
+      toolbarEnd.appendChild(showBtn);
+      KOS.ui.state(body, "kurenai-hidden", true);
+    } else {
+      body.appendChild(presence);
+    }
   }
 
   function pageHistory(body) {
@@ -800,6 +818,7 @@
   }
   function dayPicker(initial) {
     var on = (initial || [0, 1, 2, 3, 4, 5, 6]).slice();
+    var btns = [];
     var wrap = el("div", { class: "k-asst-days", role: "group", "aria-label": "Days" });
     DAY_ORDER.forEach(function (d) {
       var b = el("button", { type: "button", class: "k-asst-day", "data-ui": "asst.schedule-day", "aria-pressed": String(on.indexOf(d) !== -1),
@@ -809,31 +828,49 @@
         if (i === -1) on.push(d); else on.splice(i, 1);
         b.setAttribute("aria-pressed", String(i === -1));
       });
+      btns.push([d, b]);
       wrap.appendChild(b);
     });
     wrap.value = function () { return on.slice(); };
+    wrap.set = function (arr) {
+      on = (arr || []).slice();
+      btns.forEach(function (pair) { pair[1].setAttribute("aria-pressed", String(on.indexOf(pair[0]) !== -1)); });
+    };
     return wrap;
   }
   function pageScheduled(body, focusId) {
     var SCH = KOS.ai.schedule;
+    var editingId = null;
     sectionIntro(body, "Kurenai, on a timer", "Scheduled", "Messages Kurenai sends for you at a time; the reply arrives as a notification.");
     var nameIn = el("input", { type: "text", class: "k-input", maxlength: "60", placeholder: "Name (optional) — e.g. Morning plan", "aria-label": "Schedule name" });
     var promptIn = el("textarea", { class: "k-asst-input", rows: "2", placeholder: "What should Kurenai answer? e.g. Tell me the plan for today", "aria-label": "Scheduled message" });
     var timeIn = el("input", { type: "time", class: "k-input k-asst-time", "aria-label": "Time" });
     timeIn.value = "07:00";
     var days = dayPicker();
+    var cancelBtn = el("button", { class: "k-btn k-btn--sm", type: "button", "data-ui": "asst.schedule-cancel", text: "Cancel", hidden: "", onclick: resetForm });
+    var submitBtn = el("button", { class: "k-btn k-btn--primary", type: "button", "data-ui": "asst.schedule-create", text: "＋ Schedule", onclick: function () {
+      if (!promptIn.value.trim()) { KOS.ui.toast("Write a message for Kurenai to send.", true); promptIn.focus(); return; }
+      var payload = { name: nameIn.value, prompt: promptIn.value, time: timeIn.value, days: days.value() };
+      var r = editingId ? SCH.update(editingId, payload) : SCH.add(payload);
+      if (!r.ok) { KOS.ui.toast(r.error, true); return; }
+      KOS.ui.toast(editingId ? "Schedule updated." : "Scheduled — next " + whenText(SCH.nextAt(r.schedule)) + ".");
+      resetForm();
+      render();
+    } });
+    function resetForm() {
+      editingId = null;
+      nameIn.value = ""; promptIn.value = ""; timeIn.value = "07:00";
+      days.set([0, 1, 2, 3, 4, 5, 6]);
+      submitBtn.textContent = "＋ Schedule";
+      cancelBtn.hidden = true;
+    }
     body.appendChild(el("section", { class: "k-card k-asst-block k-asst-sched-add", "data-ui": "asst.schedule-add", "aria-label": "New scheduled message" }, [
       nameIn, promptIn,
       el("div", { class: "k-asst-sched-when" }, [
         el("label", { class: "k-asst-sched-at" }, [el("span", { class: "k-asst-muted", text: "At" }), timeIn]),
         days,
-        el("button", { class: "k-btn k-btn--primary", type: "button", "data-ui": "asst.schedule-create", text: "＋ Schedule", onclick: function () {
-          var r = SCH.add({ name: nameIn.value, prompt: promptIn.value, time: timeIn.value, days: days.value() });
-          if (!r.ok) { KOS.ui.toast(r.error, true); return; }
-          KOS.ui.toast("Scheduled — next " + whenText(SCH.nextAt(r.schedule)) + ".");
-          nameIn.value = ""; promptIn.value = "";
-          render();
-        } })
+        cancelBtn,
+        submitBtn
       ]),
       el("p", { class: "k-asst-muted", text: "Sent while KurenaiOS is open, or the first time you open it later that day. Kurenai only reads when it runs — it never changes anything unattended." })
     ]));
@@ -863,7 +900,7 @@
       }
       rows.sort(function (a, b) { return a.time < b.time ? -1 : a.time > b.time ? 1 : 0; }).forEach(function (sc) {
         var isLive = live && live.id === sc.id && !live.syncing;
-        var toggle = el("input", { type: "checkbox", "aria-label": "Send " + (sc.name || "this message") + " on schedule" });
+        var toggle = el("input", { type: "checkbox", role: "switch", class: "k-switch", "aria-label": "Send " + (sc.name || "this message") + " on schedule" });
         toggle.checked = !!sc.enabled;
         toggle.addEventListener("change", function () { SCH.update(sc.id, { enabled: toggle.checked }); });
         var last = sc.last;
@@ -884,11 +921,22 @@
           el("div", { class: "k-asst-line-txt" }, [
             sc.name ? el("b", { text: sc.name }) : null,
             el("div", { class: "k-asst-line-t", text: sc.prompt }),
-            el("span", { class: "k-asst-line-m", text: sc.time + " · " + daysText(sc.days) + " · " +
+            el("span", { class: "k-asst-line-m", text: daysText(sc.days) + " · " +
               (isLive ? "sending now…" : sc.enabled ? "next " + whenText(SCH.nextAt(sc)) : "paused") }),
             result
           ].filter(Boolean)),
           el("label", { class: "k-asst-sched-on" }, [toggle, el("span", { text: "On" })]),
+          el("button", { class: "k-link", type: "button", "data-ui": "asst.schedule-edit", text: "Edit",
+            "aria-label": "Edit " + (sc.name || "this scheduled message"), onclick: function () {
+              editingId = sc.id;
+              nameIn.value = sc.name || "";
+              promptIn.value = sc.prompt || "";
+              timeIn.value = sc.time || "07:00";
+              days.set(sc.days);
+              submitBtn.textContent = "Save changes";
+              cancelBtn.hidden = false;
+              promptIn.focus();
+            } }),
           el("button", { class: "k-link", type: "button", text: isLive ? "Sending…" : "Run now", disabled: live ? "" : null,
             "aria-label": "Run " + (sc.name || "this message") + " now", onclick: function () {
               SCH.run(sc.id, function (err) { if (err) KOS.ui.toast(err.message, true); });
@@ -897,7 +945,7 @@
           el("button", { class: "k-link k-asst-danger", type: "button", text: "Delete", "aria-label": "Delete " + (sc.name || "this scheduled message"), onclick: function () {
             KOS.ui.confirm({ title: "Delete this schedule?", danger: true, confirm: "Delete",
               body: "“" + clampText(sc.name || sc.prompt, 120) + "” stops being sent. Past replies stay in History." },
-              function () { SCH.remove(sc.id); });
+              function () { if (editingId === sc.id) resetForm(); SCH.remove(sc.id); });
           } })
         ]));
       });

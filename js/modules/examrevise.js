@@ -86,7 +86,7 @@
     toc.appendChild(el("div", { class: "k-xr-tochead", text: "On this page" }));
     var links = heads.map(function (h, j) {
       var b = el("button", { type: "button", class: "k-xr-toclink", "data-ui": "exams.toc-link", "aria-current": j === 0 ? "true" : null, text: h[1],
-        onclick: function () { h[2].scrollIntoView({ behavior: "smooth", block: "start" }); h[2].focus({ preventScroll: true }); } });
+        onclick: function () { h[2].scrollIntoView({ behavior: KOS.ui.scrollBehavior(), block: "start" }); h[2].focus({ preventScroll: true }); } });
       toc.appendChild(b);
       return b;
     });

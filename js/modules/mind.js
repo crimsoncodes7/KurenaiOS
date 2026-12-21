@@ -89,6 +89,28 @@
           onclick: function () { KOS.show("mind", { page: "cards" }); } })
       ]));
     }
+    var askQ = (M().peekUi().askQueue || []);
+    if (askQ.length) {
+      var MODES = KOS.mindRun && KOS.mindRun.MODES || [];
+      var mName = function (id) { var m = MODES.filter(function (x) { return x[0] === id; })[0]; return m ? m[1] : (id || "Ask Kurenai"); };
+      main.appendChild(el("section", { class: "k-card k-mind-qcard", "data-ui": "mind.ask-queue", "aria-label": "Saved to ask Kurenai" }, [
+        el("div", { class: "k-card-head" }, [el("span", { class: "k-card-title", text: "Saved to ask Kurenai" }), el("span", { class: "k-card-meta", text: askQ.length + (askQ.length === 1 ? " queued" : " queued") })]),
+        el("ul", { class: "k-mind-qlist" }, askQ.map(function (item, idx) {
+          var c = item.concept ? M().concept(item.concept) : null;
+          var label = mName(item.mode) + (c ? " · " + c.name : "") + (item.lesson ? " · " + item.lesson : "");
+          return el("li", { class: "k-mind-qitem" }, [
+            el("div", { class: "k-mind-qitem-t" }, [el("b", { text: label }), item.typed ? el("small", { class: "k-muted", text: "\"" + item.typed + "\"" }) : null].filter(Boolean)),
+            el("div", { class: "k-mind-row" }, [
+              el("button", { type: "button", class: "k-btn k-btn--sm", "data-ui": "mind.ask-queue-open", disabled: navigator.onLine === false ? "" : null, text: "Review & send",
+                onclick: function () { KOS.mindRun.ask({ lesson: item.lesson, concept: item.concept, mode: item.mode, typed: item.typed, queueIndex: idx }); } }),
+              el("button", { type: "button", class: "k-btn k-btn--sm k-btn--quiet", "data-ui": "mind.ask-queue-drop", text: "Dismiss",
+                onclick: function () { var q = M().ui().askQueue; if (Array.isArray(q)) { q.splice(idx, 1); KOS.store.save(); KOS.rerender(); } } })
+            ])
+          ]);
+        }))
+      ]));
+      KOS.view.listen(main, window, "online", function () { KOS.rerender(); });
+    }
 
     var analytics = el("section", { class: "k-card k-sa", "data-ui": "study.analytics mind.analytics", "aria-label": "Subject analytics" }, [
       el("div", { class: "k-card-head" }, [
@@ -132,19 +154,23 @@
   function dailyState() { var d = M().peekUi().daily; return d && d.day === today() ? d : null; }
   function dailyCard() {
     var p = M().planDay(), d = dailyState(), doneToday = !!(d && d.doneAt);
-    var what = p.exam ? "Reviews only until your exams end." : doneToday ? "Done · " + (d.mins || 15) + " min" :
+    var emptyExam = p.exam && !p.reviews.n, examMin = Math.max(1, p.total || 0);
+    var what = emptyExam ? "Nothing due today." : p.exam ? "Reviews only until your exams end." : doneToday ? "Done · " + (d.mins || 15) + " min" :
       p.reviews.n && p.sitting ? "Reviews, then " + p.sitting.lesson + " " + M().lesson(p.sitting.lesson).pages[p.sitting.from].t.replace(/^The /, "the ") :
       p.sitting ? p.sitting.lesson + " · " + M().lesson(p.sitting.lesson).pages[p.sitting.from].t : p.reviews.n ? "Reviews, then one question" : "One question today";
     var resume = d && !d.doneAt && d.step && d.step !== "intro";
+    var nx = emptyExam ? M().nextLesson() : null;
     var box = el("section", { class: "k-card k-mind-daily", "data-ui": "mind.daily", "aria-label": "Daily 15", "data-state": doneToday ? "done" : p.exam ? "exam" : null }, [
       el("div", { class: "k-mind-daily-top" }, [el("span", { class: "k-kicker", text: "Daily 15 · " + dayLabel(p.day) }),
-        el("span", { class: "k-chip", style: "--chip-c: var(--mind)", text: p.exam ? "≈ 5 min" : "≈ 15 min" })]),
+        el("span", { class: "k-chip", style: "--chip-c: var(--mind)", text: emptyExam ? "Nothing due" : p.exam ? "≈ " + examMin + " min" : "≈ 15 min" })]),
       el("h2", { class: "k-mind-daily-t", text: what }),
       UI().strip(p, { done: d && d.parts || {}, now: resume ? d.step : null }),
-      p.exam ? el("p", { class: "k-muted", text: "Exam Season. Your sitting keeps its place." }) : null,
+      p.exam ? el("p", { class: "k-muted", text: emptyExam ? "Exam Season — your sitting keeps its place for after your exams." : "Exam Season. Your sitting keeps its place." }) : null,
       el("div", { class: "k-mind-row" }, [
-        doneToday && !p.reviews.n ? null : el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", "data-ui": "mind.daily-start",
-          text: doneToday ? "One more card set" : resume ? "▶ Resume" : p.exam ? "▶ Reviews · 5 min" : "▶ Start", onclick: function () { KOS.show("mind", { page: "daily", mode: doneToday ? "cards" : null }); } }),
+        emptyExam ? el("button", { type: "button", class: "k-btn", "data-ui": "mind.daily-read-anyway", text: nx ? "Read anyway" : "Open Path",
+          onclick: function () { if (nx) KOS.show("ref", { subject: SID, ref: nx.id }); else KOS.show("mind", { page: "path" }); } })
+          : doneToday && !p.reviews.n ? null : el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", "data-ui": "mind.daily-start",
+          text: doneToday ? "One more card set" : resume ? "▶ Resume" : p.exam ? "▶ Reviews · " + examMin + " min" : "▶ Start", onclick: function () { KOS.show("mind", { page: "daily", mode: doneToday ? "cards" : null }); } }),
         !p.exam && !doneToday && p.reviews.n ? el("button", { type: "button", class: "k-btn", "data-ui": "mind.daily-reviews", text: "Just reviews · 5′", onclick: function () { KOS.show("mind", { page: "daily", mode: "reviews" }); } }) : null
       ].filter(Boolean)),
       navigator.onLine === false ? el("p", { class: "k-mind-offline", text: "Offline. Lessons, cards and dialogues work; Ask Kurenai waits for a connection." }) : null
@@ -226,6 +252,15 @@
   /* ======================================================================
      the pages: #/mind/<page>
      ====================================================================== */
+  function redirectMind(badPage, targetArg, msg) {
+    if (KOS.ui && KOS.ui.toast) KOS.ui.toast(msg || "That Mind page was not found.");
+    Promise.resolve().then(function () {
+      var cur = KOS.currentNav && KOS.currentNav();
+      if (cur && cur.viewId === "mind" && cur.arg && (cur.arg.page || "path") === badPage) {
+        KOS.show("mind", targetArg, { _nav: true, _route: true });
+      }
+    });
+  }
   KOS.views.mind = function (main, arg) {
     arg = arg || {};
     var page = arg.page || "path";
@@ -238,6 +273,7 @@
     shellActions();
     if (page === "journal") return journal(main, arg);
     if (page === "positions") return positionsPage(main);
+    if (page !== "path") { redirectMind(page, { page: "path" }, "That Mind page was not found."); return; }
     return pathPage(main);
   };
 
@@ -255,7 +291,7 @@
         lk ? el("small", {}, [KOS.studyLock.foot(lk)]) : ls.length ? el("small", { class: "k-mono", text: us.completed + " / " + u.n }) : null
       ]);
     }
-    function pathCard(p) {
+    function pathCard(p, wide) {
       var crossing = p.header === "crossings", body = [];
       if (crossing) {
         var ls = M().unitLessons(p.units[0].id);
@@ -269,8 +305,8 @@
         if (ls.length) body.push(el("button", { type: "button", class: "k-btn k-btn--sm", "data-ui": "mind.start-crossing", "data-state": xl ? "locked" : null,
           "aria-label": xl ? p.id + " " + p.title + ": locked, opens after " + xl.after : null, text: xl ? null : "Start",
           onclick: function () { if (xl) openLock(p.units[0], xl); else { announce("Starting " + p.id + ". It builds on " + (p.sides || []).join(" and ") + "."); KOS.show("ref", { subject: SID, ref: ls[0].id }); } } }, xl ? [KOS.studyLock.foot(xl)] : []));
-      } else body = p.units.map(unitRow);
-      return el("section", { class: "k-card k-mind-pcard", "data-ui": "mind.path-card", "aria-label": p.id + " " + p.title }, [
+      } else body = wide ? [el("div", { class: "k-mind-ulist" }, p.units.map(unitRow))] : p.units.map(unitRow);
+      return el("section", { class: "k-card k-mind-pcard", "data-ui": "mind.path-card", "data-layout": wide ? "wide" : null, "aria-label": p.id + " " + p.title }, [
         el("div", { class: "k-mind-pcard-h" }, [el("span", { class: "k-mind-pid", text: p.id }), el("b", { text: p.title })])
       ].concat(body));
     }
@@ -285,7 +321,7 @@
           h.purpose ? el("span", { class: "k-sectionhead-sub", "data-ui": "mind.path-purpose", text: h.purpose }) : null,
           el("span", { class: "k-sectionhead-actions k-sectionhead-sub", text: countText })
         ].filter(Boolean)),
-        el("div", { class: "k-mind-pgrid" }, ps.map(pathCard))
+        el("div", { class: "k-mind-pgrid" }, ps.map(function (p) { return pathCard(p, ps.length === 1); }))
       ]));
     });
     /* credits, as Japanese's licences page gives them */
@@ -309,7 +345,7 @@
       [el("option", { value: "", text: "Concept: any" })].concat(concepts.map(function (c) { return el("option", { value: c, text: M().concept(c).name }); })));
     csel.value = f.concept || "";
     var month = el("button", { type: "button", class: "k-btn k-btn--sm", "aria-pressed": String(!!f.month), text: "This month", onclick: function () { f.month = !f.month; KOS.store.save(); KOS.rerender(); } });
-    var search = el("input", { type: "search", class: "k-mind-input", placeholder: "⌕ Search the Journal", "aria-label": "Search the Journal", value: q,
+    var search = el("input", { type: "search", class: "k-mind-input", placeholder: "Search the Journal", "aria-label": "Search the Journal", value: q,
       oninput: KOS.ui.debounce(function () { f.q = search.value; KOS.store.save(); paintList(); }, 200) });
     main.appendChild(el("div", { class: "k-mind-jtools" }, [kinds, el("div", { class: "k-mind-row" }, [csel, month, search])]));
     var list = el("div", { class: "k-mind-jentries", "data-ui": "mind.journal-list" });
@@ -335,7 +371,7 @@
     paintList();
     var side = el("div", { class: "k-mind-jside" }, [bqCard(), exportCard()]);
     main.appendChild(el("div", { class: "k-mind-jgrid" }, [list, side]));
-    if (arg.id) setTimeout(function () { var n = list.querySelector("[data-id='" + arg.id + "']"); if (n && n.scrollIntoView) { n.scrollIntoView({ block: "center" }); n.focus(); } }, 50);
+    if (arg.id) setTimeout(function () { var n = list.querySelector("[data-id='" + arg.id + "']"); if (n && n.scrollIntoView) { n.scrollIntoView({ block: "center", behavior: KOS.ui.scrollBehavior() }); n.focus(); } }, 50);
   }
   function entryCard(r) {
     var C = function (id) { var c = M().concept(id); return c ? el("span", { class: "k-chip", text: c.name }) : null; };
@@ -356,6 +392,7 @@
       e.concepts.length || e.lesson ? el("div", { class: "k-mind-chips" }, e.concepts.map(C).filter(Boolean).concat(e.lesson ? [el("span", { class: "k-chip k-mono", text: e.lesson })] : [])) : null,
       el("div", { class: "k-mind-row" }, [
         e.kind === "question" ? el("button", { type: "button", class: "k-btn k-btn--sm", text: "Make it the Big Question", onclick: function () { M().setBq(e.title, e.id); announce("This week's Big Question is set."); KOS.rerender(); } }) : null,
+        el("button", { type: "button", class: "k-btn k-btn--sm", "data-ui": "mind.entry-edit", text: "Edit", onclick: function () { KOS.mindRun.capture({ entry: e, onDone: function () { KOS.rerender(); } }); } }),
         el("button", { type: "button", class: "k-btn k-btn--sm", text: "Ask Kurenai", onclick: function () { KOS.mindRun.ask({ concept: e.concepts[0], lesson: e.lesson, typed: e.title }); } }),
         el("button", { type: "button", class: "k-btn k-btn--sm k-btn--quiet", text: "Delete", onclick: function () {
           KOS.ui.confirm({ title: "Delete this entry?", body: "It leaves this device and your other devices. This can't be undone.", danger: true, confirm: "Delete" }, function () { J().remove(e.id, function () { KOS.rerender(); }); });
@@ -431,13 +468,28 @@
     }
     var days = {}; ps.forEach(function (p) { p.versions.forEach(function (v) { days[v.day] = 1; }); });
     if (Object.keys(days).length >= 2) col.appendChild(timeline(ps));   // a timeline needs time to show (invariant 76)
-    ps.forEach(function (p) { col.appendChild(versionsCard(p)); });
+    col.appendChild(el("div", { class: "k-mind-vgrid" }, ps.map(versionsCard)));
     main.appendChild(col);
   }
   function versionsCard(p) {
+    var revText = p.retiredAt ? "Retired · " + when(p.retiredAt)
+      : p.revisit && p.revisit.due ? "Comes back on " + dayLabel(p.revisit.due) + " · revisit " + ((p.revisit.stage || 0) + 1) + " of 3"
+      : "All 3 revisits kept";
     return el("section", { class: "k-card k-mind-versions", "data-ui": "mind.versions", "aria-label": p.q, "data-state": p.retiredAt ? "retired" : null }, [
       el("div", { class: "k-card-head" }, [el("span", { class: "k-card-title", text: p.q }), el("span", { class: "k-card-meta k-mono", text: p.lesson }),
-        el("button", { type: "button", class: "k-btn k-btn--sm", text: "Revise", onclick: function () { KOS.mindRun.position(p.lesson, { revise: true, onDone: function () { KOS.rerender(); } }); } })]),
+        el("div", { class: "k-mind-row" }, [
+          el("button", { type: "button", class: "k-btn k-btn--sm", text: "Revise", onclick: function () { KOS.mindRun.position(p.lesson, { revise: true, onDone: function () { KOS.rerender(); } }); } }),
+          !p.retiredAt ? el("button", { type: "button", class: "k-btn k-btn--sm k-btn--quiet", "data-ui": "mind.position-retire", text: "Retire", onclick: function () {
+            var raw = KOS.store.state.mind && KOS.store.state.mind.positions && KOS.store.state.mind.positions[p.lesson];
+            var prev = raw ? { revisit: raw.revisit ? Object.assign({}, raw.revisit) : null, retiredAt: raw.retiredAt || null } : null;
+            M().retirePosition(p.lesson); KOS.rerender();
+            KOS.ui.toast("Position retired.", false, { label: "Undo", run: function () {
+              var r = KOS.store.state.mind && KOS.store.state.mind.positions && KOS.store.state.mind.positions[p.lesson];
+              if (r && prev) { r.revisit = prev.revisit; r.retiredAt = prev.retiredAt; KOS.store.save(); KOS.rerender(); }
+            } });
+          } }) : null
+        ].filter(Boolean))]),
+      el("small", { class: "k-muted", "data-ui": "mind.position-revisit", text: revText }),
       el("ol", { class: "k-mind-vlist", reversed: "" }, p.versions.slice().reverse().map(function (v, i) {
         return el("li", { "data-state": i === 0 ? (p.retiredAt ? "retired" : "current") : null }, [
           el("div", { class: "k-mind-vrow" }, [el("span", { class: "k-mono", text: "v" + v.n }), el("span", { class: "k-mono k-muted", text: when(v.at) }), el("b", { text: p.options[v.answer] }), el("span", { class: "k-mono", text: v.conf + "%" }),
@@ -748,16 +800,21 @@
       return done();
     }
     function intro() {
-      var parts = plan.exam ? [["Reviews", plan.reviews.n ? plan.reviews.n + " cards due · capped at 15" : "No cards due", "~5′"]] : [
+      var emptyExam = plan.exam && !plan.reviews.n, examMin = Math.max(1, plan.total || 0);
+      var parts = plan.exam ? [["Reviews", plan.reviews.n ? plan.reviews.n + " cards due · capped at 15" : "No cards due", emptyExam ? "0′" : "~" + examMin + "′"]] : [
         ["Reviews", plan.reviews.n ? plan.reviews.n + (plan.reviews.n === 1 ? " card due" : " cards due") + " · capped at 15" : "No cards due", "~4′"],
         ["One sitting", plan.sitting ? plan.sitting.lesson + " " + plan.sitting.title + " · page " + (plan.sitting.from + 1) + " of " + M().pages(plan.sitting.lesson).length + " · " + M().pages(plan.sitting.lesson)[plan.sitting.from].t : "Nothing to read today", "~8′"],
         ["One question", plan.question ? qLabel(plan.question.q) : "—", "~3′"]];
       body.appendChild(el("span", { class: "k-kicker", text: "Mind · Daily 15" }));
-      body.appendChild(el("h1", { class: "k-mind-run-t", text: plan.exam ? "Exam Season: reviews only" : "Fifteen minutes, in three parts" }));
+      body.appendChild(el("h1", { class: "k-mind-run-t", text: emptyExam ? "Nothing due today" : plan.exam ? "Exam Season: reviews only" : "Fifteen minutes, in three parts" }));
       body.appendChild(el("ol", { class: "k-mind-parts" }, parts.map(function (p, i) { return el("li", {}, [el("span", { class: "k-mind-partn", text: String(i + 1) }), el("span", {}, [el("b", { text: p[0] }), el("small", { class: "k-muted", text: p[1] })]), el("span", { class: "k-mono k-muted", text: p[2] })]); })));
-      if (plan.exam) body.appendChild(el("p", { class: "k-muted", text: "Your sitting keeps its place for after your exams." }));
-      body.appendChild(el("div", { class: "k-mind-thumb" }, [
-        el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", "data-ui": "mind.daily-go", text: plan.exam ? "▶ Reviews · 5 min" : "▶ Start Daily 15", onclick: function () {
+      if (plan.exam) body.appendChild(el("p", { class: "k-muted", text: emptyExam ? "Exam Season — no Mind cards are due today, and your sitting waits for after your exams." : "Your sitting keeps its place for after your exams." }));
+      var nx = emptyExam ? M().nextLesson() : null;
+      body.appendChild(el("div", { class: "k-mind-thumb" }, emptyExam ? [
+        el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", text: "Back to Mind", onclick: function () { KOS.show("subject", SID); } }),
+        nx ? el("button", { type: "button", class: "k-btn", text: "Read next lesson", onclick: function () { KOS.show("ref", { subject: SID, ref: nx.id }); } }) : null
+      ].filter(Boolean) : [
+        el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", "data-ui": "mind.daily-go", text: plan.exam ? "▶ Reviews · " + examMin + " min" : "▶ Start Daily 15", onclick: function () {
           startFocus(); go(plan.reviews.n ? "reviews" : plan.sitting && !plan.exam && d.only !== "reviews" ? "sitting" : plan.question && !plan.exam && d.only !== "reviews" ? "question" : "done"); } }),
         !plan.exam && d.only !== "reviews" && plan.reviews.n ? el("button", { type: "button", class: "k-btn", text: "Just reviews · 5 min", onclick: function () { d.only = "reviews"; startFocus(); go(plan.reviews.n ? "reviews" : "done"); } }) : null
       ].filter(Boolean)));

@@ -42,6 +42,34 @@
     return true;
   }
 
+  /* ================= error toast helper (AX-10) ================= */
+  function failToast(action, err) {
+    if (typeof console !== "undefined" && console && console.warn) {
+      console.warn("[Collection] " + action, err);
+    }
+    var raw = err ? String((err.name || "") + " " + (err.message || "")) : "";
+    var msg;
+    if (/quota|QuotaExceeded/i.test(raw)) {
+      msg = "Couldn't " + action + " — storage on this device is full. Free some space in Backup & Restore and try again.";
+    } else if (/network|offline|fetch/i.test(raw)) {
+      msg = "Couldn't " + action + " — check your connection and try again.";
+    } else if (/permission|NotAllowed|SecurityError/i.test(raw)) {
+      msg = "Couldn't " + action + " — the browser needs permission to do that.";
+    } else {
+      msg = "Couldn't " + action + ". Try again.";
+    }
+    KOS.ui.toast(msg, true);
+  }
+  function attachKanjiFallback(box, img, kanji) {
+    if (!img) return box;
+    img.addEventListener("error", function () {
+      if (img.parentNode) img.parentNode.removeChild(img);
+      box.setAttribute("aria-hidden", "true");
+      box.textContent = kanji || "";
+    });
+    return box;
+  }
+
   /* ================= shared display bits ================= */
   /* cover image with lazy load + kanji placeholder. The glyph is painted
      from the first frame on a wash derived from the title (invariant 61)
@@ -287,9 +315,19 @@
           badge: "", content: panel, panelClass: "k-menu-panel--wide" }), "vault.filters-button")
       : null;
 
-    var actionsBtn = (opts.actions || []).filter(Boolean).length
+    var actionsBtn = null;
+    var wrappedActions = (opts.actions || []).filter(Boolean).map(function (it) {
+      if (!it.onSelect) return it;
+      var copy = Object.assign({}, it);
+      copy.onSelect = function (ev) {
+        if (actionsBtn && document.body.contains(actionsBtn)) actionsBtn.focus({ preventScroll: true });
+        it.onSelect(ev);
+      };
+      return copy;
+    });
+    actionsBtn = wrappedActions.length
       ? addHook(KOS.ui.menu({ label: opts.actionsLabel || "Actions", className: "k-btn--sm k-mtool",
-          hint: "Everything else this vault can do", items: opts.actions }), "vault.toolbar-actions-btn")
+          hint: "Everything else this vault can do", items: wrappedActions }), "vault.toolbar-actions-btn")
       : null;
 
     /* frame 15j: on a phone the rail (status + lists), the sort and the
@@ -610,7 +648,7 @@
       if (!e.dates.started) e.dates.started = KOS.srs.todayISO();
     }
     KOS.mediadb.put(e, function (err, rec) {
-      if (err) { KOS.ui.toast("Save failed: " + err.message, true); return; }
+      if (err) { failToast("save this change", err); return; }
       KOS.media.logActivity(rec, finished ? "completed" : "progress");
       if (mode !== "hours") KOS.mediapush.schedule(rec);   // 3d: coalesces rapid +1 clicks
       /* CL-24: under "recently updated" a full repaint sent the card to the
@@ -699,10 +737,17 @@
     return isNaN(n) ? null : Math.max(0, n);
   }
   /* the x.x/10 score, as AniList's decimal ten-point scale reads it */
-  function scoreInput(value, aria) {
+  function scoreInput(value, aria, opts) {
+    opts = opts || {};
     var n = el("input", { type: "number", class: "k-input k-medit-score-in", "data-ui": "ui.quick-add vault.num vault.editor-score",
       min: "0", max: "10", step: "0.1", placeholder: "–", "aria-label": aria || "Score out of 10" });
     if (value) n.value = String(value);
+    if (opts.labeled) {
+      return el("label", { class: "k-medit-score", "data-ui": "ui.field" }, [
+        el("span", { class: "k-medit-score-lbl", "data-ui": "part.label", text: "Score /10" }),
+        n
+      ]);
+    }
     return el("label", { class: "k-medit-score" }, [n, el("span", { class: "k-medit-score-of", text: "/ 10" })]);
   }
 
@@ -932,12 +977,18 @@
       if (!panels.some(function (p) { return p.contains(sec); }) && panels.length) panels[panels.length - 1].appendChild(sec);
     });
     var bar = KOS.ui.tabs(tabItems.map(function (t, i) { t.active = i === 0; return t; }), { label: "Record sections", className: "k-medit-tabs" });
+    var scrollerWrap = KOS.ui.scroller(bar, { keepRole: true, label: "Record sections", className: "k-medit-tabs-scroll" });
     function show(i) {
       panels.forEach(function (p, j) { p.hidden = j !== i; });
-      Array.prototype.forEach.call(bar.querySelectorAll("[role='tab']"), function (t, j) {
+      var tabsNow = bar.querySelectorAll("[role='tab']");
+      Array.prototype.forEach.call(tabsNow, function (t, j) {
         t.setAttribute("aria-selected", String(j === i));
         KOS.ui.state(t, "active", j === i);
       });
+      var activeTab = tabsNow[i];
+      if (activeTab && activeTab.isConnected && activeTab.scrollIntoView) {
+        activeTab.scrollIntoView({ block: "nearest", inline: "nearest", behavior: KOS.ui.scrollBehavior ? KOS.ui.scrollBehavior() : "auto" });
+      }
     }
     panels.forEach(function (p) { wrap.appendChild(p); });
     loose.forEach(function (n) { wrap.appendChild(n); });
@@ -960,16 +1011,27 @@
       t.hidden = !!hide;
       if (hide && !panels[i].hidden) show(Math.max(0, i - 1));
     }
-    return { bar: tabItems.length > 1 ? bar : null, body: wrap, show: show, panels: panels, indexOf: indexOf, rename: rename, setHidden: setHidden };
+    return { bar: tabItems.length > 1 ? scrollerWrap : null, body: wrap, show: show, panels: panels, indexOf: indexOf, rename: rename, setHidden: setHidden };
   }
   function editorBanner(opts, overlay) {
     var e = opts.entry;
     var bg = (e.extra && e.extra.bannerImage) || e.coverUrl;
-    var cover = e.coverUrl
-      ? el("span", { class: "k-medit-art" }, [KOS.imageCrop.image(e.coverUrl, { alt: "" }, e.coverCrop)])
-      : el("span", { class: "k-medit-art", "aria-hidden": "true", text: (KOS.media.module(e.module) || {}).kanji || "" });
+    var kanji = (KOS.media.module(e.module) || {}).kanji || "";
+    var cover = el("span", { class: "k-medit-art" });
+    if (e.coverUrl) {
+      var cImg = KOS.imageCrop.image(e.coverUrl, { alt: "" }, e.coverCrop);
+      cover.appendChild(cImg);
+      attachKanjiFallback(cover, cImg, kanji);
+    } else {
+      cover.setAttribute("aria-hidden", "true");
+      cover.textContent = kanji;
+    }
     var wash = el("div", { class: "k-medit-wash", "aria-hidden": "true" });
-    if (bg) wash.appendChild(KOS.imageCrop.image(bg, { alt: "" }, null));
+    if (bg) {
+      var wImg = KOS.imageCrop.image(bg, { alt: "" }, null);
+      wImg.addEventListener("error", function () { if (wImg.parentNode) wImg.parentNode.removeChild(wImg); });
+      wash.appendChild(wImg);
+    }
     return el("div", { class: "k-medit-banner", "data-ui": "vault.editor-banner" }, [
       wash,
       el("button", { type: "button", class: "k-iconbtn k-iconbtn--sm k-medit-close", text: "✕", "aria-label": "Close", onclick: function () { overlay.close(); } }),
@@ -989,8 +1051,15 @@
        does its own step (a VN's next route) — label() null means done */
     var b = opts.bump;
     if (b && (b.input || b.run)) {
+      var isCompleted = function () { return (b.statusSel ? b.statusSel.value : (opts.entry && opts.entry.status)) === "completed"; };
       var bumpBtn = el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", "data-ui": "vault.editor-bump" });
       var paint = function () {
+        if (isCompleted()) {
+          bumpBtn.hidden = true;
+          bumpBtn.disabled = true;
+          return;
+        }
+        bumpBtn.hidden = false;
         var n = b.input ? (parseInt(b.input.value, 10) || 0) + 1 : null;
         var capped = b.max != null && n > b.max;
         var text = capped ? "All " + b.max + " logged" : b.label ? b.label(n) : "+1 · Log " + b.unit + " " + n;
@@ -998,6 +1067,7 @@
         bumpBtn.disabled = capped || !text;
       };
       bumpBtn.addEventListener("click", function () {
+        if (isCompleted()) return;
         if (b.run) b.run();
         else {
           b.input.value = String((parseInt(b.input.value, 10) || 0) + 1);
@@ -1006,6 +1076,7 @@
         paint();
       });
       if (b.input) b.input.addEventListener("input", paint);
+      if (b.statusSel) b.statusSel.addEventListener("change", paint);
       paint();
       out.push(bumpBtn);
     }
@@ -1120,7 +1191,7 @@
      moved (a no-op for never-eligible modules like games) → close. */
   function saveEntry(e, ctx) {
     KOS.mediadb.put(e, function (err, rec) {
-      if (err) { KOS.ui.toast("Save failed: " + err.message, true); return; }
+      if (err) { failToast("save this entry", err); return; }
       var action = ctx.isNew ? "added" : (ctx.activity ? ctx.activity(rec) : null);
       if (action) KOS.media.logActivity(rec, action);
       else KOS.ui.toast("Saved.");
@@ -1138,7 +1209,7 @@
     var before = KOS.mediapush.snapshot(e);
     return function saved(action) {
       KOS.mediadb.put(e, function (err, rec) {
-        if (err) { KOS.ui.toast("Save failed: " + err.message, true); return; }
+        if (err) { failToast("save this change", err); return; }
         if (action) KOS.media.logActivity(rec, action);
         if (KOS.mediapush.snapshot(rec) !== before) KOS.mediapush.schedule(rec);
         rerender && rerender(rec);
@@ -1241,13 +1312,29 @@
     return node;
   }
   function favButton(e, onFav) {
+    function syncFav(btn, cardNode, on) {
+      btn.setAttribute("aria-pressed", String(!!on));
+      btn.setAttribute("aria-label", on ? "Remove " + e.title + " from favourites" : "Favourite " + e.title);
+      KOS.ui.state(btn, "on", !!on);
+      if (cardNode) KOS.ui.state(cardNode, "fav", !!on);
+    }
     var b = el("button", { type: "button", class: "k-mfav", title: "Favourite — appears in the Shrine",
-      "aria-label": "Toggle favourite", "aria-pressed": String(!!e.favourite), text: "♥", onclick: function (ev) {
+      "aria-label": e.favourite ? "Remove " + e.title + " from favourites" : "Favourite " + e.title,
+      "aria-pressed": String(!!e.favourite), text: "♥", onclick: function (ev) {
         ev.stopPropagation();
+        var cardNode = b.closest ? b.closest("[data-ui~='vault.card']") : null;
         e.favourite = !e.favourite;
-        b.setAttribute("aria-pressed", String(e.favourite));
-        KOS.ui.state(b, "on", e.favourite);
+        var nowFav = !!e.favourite;
+        syncFav(b, cardNode, nowFav);
         if (onFav) onFav(e); else KOS.mediadb.put(e, function () {});
+        KOS.ui.toast(nowFav ? "Added “" + e.title + "” to the Shrine." : "Removed “" + e.title + "” from the Shrine.", false, {
+          label: "Undo",
+          run: function () {
+            e.favourite = !nowFav;
+            syncFav(b, cardNode, e.favourite);
+            if (onFav) onFav(e); else KOS.mediadb.put(e, function () {});
+          }
+        });
       } });
     if (e.favourite) KOS.ui.state(b, "on", true);
     return b;
@@ -1284,9 +1371,16 @@
   }
   function listRow(e, mod, rerender, opts) {
     opts = opts || {};
-    var thumb = e.coverUrl
-      ? el("span", { class: "k-mrow-cover" }, [KOS.imageCrop.image(e.coverUrl, { alt: "", loading: "lazy" }, e.coverCrop)])
-      : el("span", { class: "k-mrow-cover", "data-ui": "vault.cover-placeholder", "aria-hidden": "true", text: mod.kanji });
+    var thumb = el("span", { class: "k-mrow-cover" });
+    if (e.coverUrl) {
+      var tImg = KOS.imageCrop.image(e.coverUrl, { alt: "", loading: "lazy" }, e.coverCrop);
+      thumb.appendChild(tImg);
+      attachKanjiFallback(thumb, tImg, mod.kanji);
+    } else {
+      thumb.setAttribute("data-ui", "vault.cover-placeholder");
+      thumb.setAttribute("aria-hidden", "true");
+      thumb.textContent = mod.kanji;
+    }
     var main = el("div", { class: "k-mrow-main" }, [
       el("span", { class: "k-mrow-tline" }, [
         e.favourite ? el("span", { class: "k-mrow-fav", title: "Favourite", "aria-label": "Favourite", text: "♥" }) : null,
@@ -1344,12 +1438,12 @@
       var copy = JSON.parse(JSON.stringify(stored || e));
       KOS.ui.confirm({ title: "Delete this entry?", body: body, danger: true, confirm: "Delete" }, function () {
         KOS.mediadb.remove(e.id, function (err) {
-          if (err) { KOS.ui.toast("Delete failed: " + err.message, true); return; }
+          if (err) { failToast("delete this entry", err); return; }
           var unlinked = wl.map(function (it) { return it.id; });
           unlinked.forEach(function (id) { KOS.wishlist.update(id, { linkedEntryId: null }); });
           KOS.ui.toast("Deleted “" + (copy.title || "the entry") + "”.", false, { label: "Undo", run: function () {
             KOS.mediadb.restoreDeleted(copy, function (rErr) {
-              if (rErr) { KOS.ui.toast("Couldn't bring it back: " + rErr.message, true); return; }
+              if (rErr) { failToast("bring it back", rErr); return; }
               unlinked.forEach(function (id) { KOS.wishlist.update(id, { linkedEntryId: copy.id }); });
               KOS.ui.toast("“" + (copy.title || "The entry") + "” is back.");
               if (KOS.rerender) KOS.rerender();
@@ -1427,7 +1521,9 @@
         if (total) {
           var left = Math.max(0, Math.round((total - cur) * 10) / 10);
           if (e.progress.estimate) return cur + " " + unit + " in — about " + left + " to go by VNDB's estimate.";
-          return cur + " " + unit + " in — " + (left === 0 ? "the last one is next." : left + " to go.");
+          if (left === 0) return "All " + total + " " + unit + " in — ready to mark it complete?";
+          if (left === 1) return cur + " " + unit + " in — the last one is next.";
+          return cur + " " + unit + " in — " + left + " to go.";
         }
         return cur ? cur + " " + unit + " so far." : "Just started.";
       case "completed": return "Finished" + (e.score ? " — you gave it ★ " + e.score + "." : ".");
@@ -1537,19 +1633,25 @@
         }
 
         var prog = KOS.media.progressText(e);
+        var hCur = (e.progress && e.progress.current) || 0;
+        var hTotal = e.progress && e.progress.total;
+        var canComplete = e.status === "inProgress" && hTotal && hCur >= hTotal;
         var bump = null;
-        if (e.status === "inProgress" && e.module !== "game" && e.module !== "vn") {
-          bump = { label: "▶ +1 " + mod.unit, run: function () { bumpUnit(e, "progress", function () { rerender && rerender(); }); } };
-        } else if (e.module === "vn" && KOS.vn && KOS.vn.quickBump(e)) {
-          var vb = KOS.vn.quickBump(e);
-          bump = { label: "▶ +1 " + vb.unit, run: function () { vb.run(e, function () { rerender && rerender(); }); } };
+        if (!canComplete) {
+          if (e.status === "inProgress" && e.module !== "game" && e.module !== "vn") {
+            bump = { label: "▶ +1 " + mod.unit, run: function () { bumpUnit(e, "progress", function () { rerender && rerender(); }); } };
+          } else if (e.module === "vn" && KOS.vn && KOS.vn.quickBump(e)) {
+            var vb = KOS.vn.quickBump(e);
+            bump = { label: "▶ +1 " + vb.unit, run: function () { vb.run(e, function () { rerender && rerender(); }); } };
+          }
         }
-        var menu = addHook(KOS.ui.menu({ label: "Spotlight", className: "k-btn--quiet k-vhero-more",
+        var menu = null;
+        menu = addHook(KOS.ui.menu({ label: "Spotlight", className: "k-btn--quiet k-vhero-more",
           hint: "Choose what this hero shows, and the art behind it",
           items: [
-            { label: "Choose a different title…", glyph: "☆", onSelect: pickSpotlight },
+            { label: "Choose a different title…", glyph: "☆", onSelect: function () { if (menu && document.body.contains(menu)) menu.focus({ preventScroll: true }); pickSpotlight(); } },
             { label: banner ? "Reposition the banner…" : "Add a banner image…", glyph: "✎",
-              hint: banner ? null : "Without one, the cover art is used", onSelect: editBanner }
+              hint: banner ? null : "Without one, the cover art is used", onSelect: function () { if (menu && document.body.contains(menu)) menu.focus({ preventScroll: true }); editBanner(); } }
           ] }), "vault.hero-menu");
         menu.setAttribute("aria-label", "Spotlight");
         var body = el("div", { class: "k-vhero-body" }, [
@@ -1566,6 +1668,18 @@
           ].filter(Boolean)),
           KOS.media.progressBar(e, "k-vhero-bar"),
           el("div", { class: "k-cluster k-vhero-actions", "data-ui": "vault.hero-actions" }, [
+            canComplete ? el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", "data-ui": "vault.hero-complete", text: "Mark complete", onclick: function () {
+              e.status = "completed";
+              e.dates = e.dates || {};
+              e.dates.finished = e.dates.finished || KOS.srs.todayISO();
+              KOS.mediadb.put(e, function (err2, rec) {
+                if (err2) { failToast("mark it complete", err2); return; }
+                KOS.media.logActivity(rec, "completed");
+                if (e.module !== "game") KOS.mediapush.schedule(rec);
+                KOS.ui.toast("Marked “" + rec.title + "” complete.");
+                rerender && rerender();
+              });
+            } }) : null,
             bump ? el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", text: bump.label, onclick: bump.run }) : null,
             el("button", { type: "button", class: "k-btn k-vhero-open", text: "Open entry", onclick: function () {
               KOS.mediaEditor(e, function () { rerender && rerender(); });
@@ -1578,9 +1692,18 @@
         /* the cover plate stands on every hero, banner or not — on the
            right, leaning a little (review A) */
         hero.appendChild(body);
-        hero.appendChild(e.coverUrl
-          ? el("span", { class: "k-vhero-cover", "data-ui": "vault.hero-cover" }, [KOS.imageCrop.image(e.coverUrl, { alt: "" }, e.coverCrop)])
-          : el("span", { class: "k-vhero-cover", "data-ui": "vault.hero-placeholder", "aria-hidden": "true", text: mod.kanji }));
+        var hCover = el("span", { class: "k-vhero-cover" });
+        if (e.coverUrl) {
+          hCover.setAttribute("data-ui", "vault.hero-cover");
+          var hcImg = KOS.imageCrop.image(e.coverUrl, { alt: "" }, e.coverCrop);
+          hCover.appendChild(hcImg);
+          attachKanjiFallback(hCover, hcImg, mod.kanji);
+        } else {
+          hCover.setAttribute("data-ui", "vault.hero-placeholder");
+          hCover.setAttribute("aria-hidden", "true");
+          hCover.textContent = mod.kanji;
+        }
+        hero.appendChild(hCover);
         holder.appendChild(hero);
       }
       if (pref.entryId != null) {
@@ -1609,7 +1732,7 @@
   function monthKey(iso) { return iso ? iso.slice(0, 7) : null; }
   function statsModal(modId, mod) {
     KOS.mediadb.query({ module: modId }, function (err, rows) {
-      if (err) { KOS.ui.toast("Could not read the vault: " + err.message, true); return; }
+      if (err) { failToast("read the vault", err); return; }
       var overlay = modalOverlay();
       var body = el("div", { class: "k-dialog-body k-mstats" });
 
@@ -1679,7 +1802,7 @@
       var pair = [];
       if (scored) pair.push(KOS.charts.chartCard("Scores", "everything you have rated, out of 10",
         KOS.charts.barChart(scores, { width: 460, height: 268 }), { half: true }));
-      if (gTop.length) pair.push(KOS.charts.chartCard("Genres", "where your taste actually lives",
+      if (gTop.length) pair.push(KOS.charts.chartCard("Genres & tags", "where your taste actually lives",
         KOS.charts.hbarChart(gTop, { color: mod.accent }), { half: true }));
       if (pair.length === 1) wide(pair[0]);
       pair.forEach(function (c) { grid.appendChild(c); });
@@ -1832,6 +1955,8 @@
           });
           /* a filter whose list vanished falls back to All */
           if (sel.customList && counts.list[sel.customList] == null) { sel.customList = null; onChange(); }
+          KOS.ui.state(root, "has-lists", Object.keys(counts.list).length > 0);
+          KOS.ui.state(root, "empty-vault", counts.total === 0);
           render();
         });
       });
@@ -1842,6 +1967,7 @@
       root: root,
       status: function () { return sel.status; },
       customList: function () { return sel.customList; },
+      hasLists: function () { return Object.keys(counts.list).length > 0; },
       clear: function () { sel.status = null; sel.customList = null; render(); },
       reload: reload
     };
@@ -1995,6 +2121,7 @@
     return {
       heroHolder: heroHolder, mainCol: mainCol, controls: controls, layout: layout,
       setRail: function (node) { layout.insertBefore(node, mainCol); },
+      setEmpty: function (isEmpty) { KOS.ui.state(layout, "empty", !!isEmpty); },
       setBar: function (bar) {
         controls.appendChild(bar.root || bar);
         (bar.phone || []).forEach(function (n) { controls.appendChild(n); });
@@ -2022,6 +2149,7 @@
     STATUSES: STATUSES,
     NEEDS_IDB: NEEDS_IDB,
     unavailable: unavailable,
+    failToast: failToast,
     cover: cover,
     coverPositionControl: coverPositionControl,
     fillSel: fillSel,

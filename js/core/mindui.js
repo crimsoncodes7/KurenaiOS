@@ -1,28 +1,12 @@
 /* Kurenai OS — core/mindui.js (KOS.mindUI)
-   Mind's shared components (design 32·kit), built once and used on every Mind page:
-     ladder(lad, o)          a concept's ladder: four rising bars (small) or four rungs with their
-                             evidence (o.large) — Recall · Explain · Apply · Evaluate, never a percentage
-     pathLadder(counts, n)   how many concepts reach each rung, as four bars
-     evidenceTag(tag, o)     Robust · Debated · Failed to replicate — a shape and a word, one neutral style
-     finding(b)              an evidence card: the tag, the finding, one calm line, its source
-     strip(plan, o)          the Daily 15 strip: three parts in proportion to their minutes
-     kind(k, o)              a Journal kind: one glyph and the word, always together
-     stories(text, o)        "For your stories" in the reading face, with Save to Journal
-     slider(o)               the confidence slider, 50–99 %
-     bullets(o)              the bullet box ("Bullets are fine. No word count.")
-     argmap(o)               the Argument Mapper: an indented tree of claims joined by because · but ·
-                             therefore; read-only as a figure, editable on a checkpoint
-     std(o)                  an argument in standard form (numbered premises, ∴ the conclusion)
-     scene(tree, o)          a Socratic dialogue in the VN scene (Kurenai and Ren over the art)
-     avatar(who, face)       a speaker's face, cropped from the sprite
-     sheet(o)                a Mind sheet dialog through KOS.ui.openDialog
-   Pure presentation: reads through KOS.mind and writes nothing itself; callers own the writes.  */
+   Mind's shared components (32·kit): ladder, pathLadder, evidenceTag, finding, strip, kind,
+   stories, slider, bullets, argmap, std, scene, avatar, sheet. Pure presentation; callers own writes. */
 (function () {
   "use strict";
   var el = KOS.ui.el;
   var RUNG = ["Recall", "Explain", "Apply", "Evaluate"], RUNG_S = ["R", "E", "A", "Ev"];
   function announce(m) { if (KOS.a11y && KOS.a11y.announce) KOS.a11y.announce(m); }
-  function reduced() { return !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches); }
+  function reduced() { return KOS.ui.reducedMotion(); }
 
   /* ---------------- the ladder ---------------- */
   function ladderBars(level, o) {
@@ -145,7 +129,7 @@
     var list = el("ul", { class: "k-mind-bullets", "data-ui": "mind.bullets", role: "list", "aria-label": o.label || "Bullets" });
     function rows() { return [].map.call(list.querySelectorAll("textarea"), function (t) { return t.value; }); }
     function emit() { if (o.onChange) o.onChange(rows().map(function (x) { return x.trim(); }).filter(Boolean)); }
-    function fit(t) { t.style.setProperty("--fit", "auto"); t.style.setProperty("--fit", t.scrollHeight + "px"); }   // grows with its text
+    function fit(t) { t.style.setProperty("--fit", "auto"); t.style.setProperty("--fit", t.scrollHeight + "px"); }
     function add(text, after, focus) {
       var t = el("textarea", { class: "k-mind-bullet-in", rows: "1", "aria-label": "Bullet", placeholder: after || list.children.length ? "" : (o.placeholder || "Start with one bullet"),
         oninput: function () { fit(t); emit(); },
@@ -259,7 +243,7 @@
   function avatar(who, face) {
     /* the face is a background crop centred on where each character's face sits in the sprite
        (measured: Kurenai's at 43% across, Ren's at 46%), so neither looks off-centre */
-    return el("span", { class: "k-mind-avatar", "data-who": who, "aria-hidden": "true", style: "--face: url(\"" + new URL(faceSrc(who, face), document.baseURI).href + "\")" });   // absolute: a url() in a property resolves against the stylesheet
+    return el("span", { class: "k-mind-avatar", "data-who": who, "aria-hidden": "true", style: "--face: url(\"" + new URL(faceSrc(who, face), document.baseURI).href + "\")" });
   }
 
   /* ---------------- the Socratic dialogue in the VN scene (32i–32j) ----------------
@@ -284,10 +268,11 @@
     var text = el("p", { class: "k-mind-vn-text k-mind-read", "aria-live": "polite" });
     var choices = el("div", { class: "k-mind-vn-choices", role: "group", "aria-label": "Your answer" });
     var box = el("div", { class: "k-mind-vn-box" }, [plate, text]);
+    var skipBtn = el("button", { type: "button", class: "k-btn k-btn--sm", "data-ui": "mind.scene-skip", text: "Skip to summary", hidden: "", onclick: function () { finish(true); } });
     var tools = el("div", { class: "k-mind-vn-tools" }, [
       el("button", { type: "button", class: "k-btn k-btn--sm", "data-ui": "mind.scene-backlog", "aria-expanded": "false", text: "Backlog", onclick: function (e) {
         var open = backlog.hidden; backlog.hidden = !open; e.currentTarget.setAttribute("aria-expanded", String(open)); } }),
-      el("button", { type: "button", class: "k-btn k-btn--sm", "data-ui": "mind.scene-skip", text: "Skip to summary", onclick: function () { finish(true); } })
+      skipBtn
     ]);
     var backlog = el("ol", { class: "k-mind-vn-backlog", hidden: "" });
     var wrap = el("div", { class: "k-mind-dialogue", "data-ui": "mind.dialogue" }, [stage, el("div", { class: "k-mind-vn-under" }, [choices, tools]), backlog]);
@@ -310,6 +295,7 @@
       text.textContent = n.say;
       logLine(n.who, n.say);
       choices.innerHTML = "";
+      skipBtn.hidden = path.length === 0;
       if (!quiet) announce(CAST[n.who].name + ": " + n.say);
       if (n.end) { finish(false); return; }
       n.choices.forEach(function (c, i) {
@@ -333,6 +319,7 @@
     }
     function finish(skipped) {
       choices.innerHTML = "";
+      skipBtn.hidden = path.length === 0;
       tools.hidden = true;
       var sum = T.summary(tree, path);
       if (o.onEnd) o.onEnd(sum, path.slice(), skipped);
@@ -353,13 +340,14 @@
       el("div", { class: "k-mind-sheet-body" }, o.body || []),
       o.foot ? el("div", { class: "k-dialog-foot" }, o.foot) : null
     ].filter(Boolean));
-    var overlay = el("div", { class: "k-dialog-overlay", onclick: function (e) { if (e.target === overlay && o.scrimCloses !== false) close(); } }, [box]);
+    var overlay = el("div", { class: "k-dialog-overlay", onclick: function (e) { if (e.target === overlay && o.scrimCloses !== false) overlay.close(); } }, [box]);
     var done = false;
     function close() { if (done) return; done = true; overlay.remove(); if (o.onClose) o.onClose(); }
     overlay.close = close;
-    closeBtn.onclick = close;
     KOS.ui.openDialog(overlay, { labelledBy: title, initialFocus: o.initialFocus || null });
-    return { overlay: overlay, box: box, close: close };
+    function reqClose() { overlay.close(); }
+    closeBtn.onclick = reqClose;
+    return { overlay: overlay, box: box, close: reqClose };
   }
 
   KOS.mindUI = { RUNG: RUNG, RUNG_S: RUNG_S, TAGS: TAGS, KINDS: KINDS, JOINT: JOINT, CAST: CAST, IMG: IMG,

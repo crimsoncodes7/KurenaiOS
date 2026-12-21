@@ -303,7 +303,7 @@
             KOS.pacing.setDone(x.e.id, true);
             KOS.ui.toast(x.e.title + " · ticked in your plan", false, { label: "Undo", run: function () { KOS.pacing.setDone(x.e.id, false); draw(); } });
             draw();
-          } }),
+          } }, [el("span", { class: "k-rem-check-dot", "aria-hidden": "true" })]),
           el("span", { class: "k-rem-row-body" }, [
             el("span", { class: "k-rem-title", text: x.e.title }),
             el("span", { class: "k-rem-meta" }, [el("span", { text: x.sub })])
@@ -318,7 +318,7 @@
       var overdue = R().isOverdue(item);
       var subs = item.subs || [];
       var doneSubs = subs.filter(function (s) { return s.done; }).length;
-      var node = el("div", { class: "k-rem-row", "data-ui": "rem.row",
+      var node = el("div", { class: "k-rem-row", "data-ui": "rem.row", "data-id": String(item.id),
         onclick: function (ev) {
           if (ev.target.closest("button")) return;
           select(item.id);
@@ -330,9 +330,9 @@
       var cb = el("button", { type: "button", class: "k-rem-check", "data-ui": "rem.check",
         "aria-pressed": String(!!item.done),
         "aria-label": item.done ? "Mark “" + item.title + "” not done" : "Complete “" + item.title + "”",
-        text: item.done ? "✓" : "", onclick: function () {
+        onclick: function () {
           tickItem(item.id, !item.done, draw);
-        } });
+        } }, [el("span", { class: "k-rem-check-dot", "aria-hidden": "true", text: item.done ? "✓" : "" })]);
       if (item.priority === 3 && !item.done) KOS.ui.state(cb, "urgent", true);
 
       var meta = [];
@@ -392,6 +392,21 @@
       openInspSheet();
     }
 
+    function closeInsp() {
+      var prevId = selectedId;
+      selectedId = null; renderList(); renderInsp();
+      if (prevId != null) {
+        var btn = listHolder.querySelector("[data-ui~='rem.row'][data-id='" + prevId + "'] [data-ui~='rem.open']");
+        if (btn) btn.focus();
+      }
+    }
+    insp.addEventListener("keydown", function (e) {
+      if (e.key !== "Escape" || e.defaultPrevented || selectedId == null || inspSheet) return;
+      var openAlerts = insp.querySelector("[data-ui~='rem.alerts'][open]");
+      if (openAlerts) { openAlerts.open = false; alertsOpen = false; e.preventDefault(); return; }
+      e.preventDefault();
+      closeInsp();
+    });
     /* ---------------- the detail panel ---------------- */
     function field(label, control, wide) {
       return el("label", { class: "k-field" + (wide ? " k-rem-wide" : ""), "data-ui": "ui.field" }, [el("span", { class: "k-field-label", text: label }), control]);
@@ -399,6 +414,7 @@
     function renderInsp() {
       insp.innerHTML = "";
       var item = selectedId != null ? R().get(selectedId) : null;
+      KOS.ui.state(grid, "insp-open", !!item);
       KOS.ui.state(insp, "empty", !item);
       if (!item && inspSheet) { var sh = inspSheet; inspSheet = null; sh.close(); }
       if (!item) {
@@ -512,8 +528,8 @@
           : "Already paid for this one today — completing again doesn't pay." });
 
       var check = el("button", { type: "button", class: "k-rem-check", "data-ui": "rem.check", "aria-pressed": String(!!item.done),
-        "aria-label": item.done ? "Mark “" + item.title + "” not done" : "Complete “" + item.title + "”", text: item.done ? "✓" : "",
-        onclick: function () { tickItem(item.id, !item.done, draw); } });
+        "aria-label": item.done ? "Mark “" + item.title + "” not done" : "Complete “" + item.title + "”",
+        onclick: function () { tickItem(item.id, !item.done, draw); } }, [el("span", { class: "k-rem-check-dot", "aria-hidden": "true", text: item.done ? "✓" : "" })]);
       if (item.priority === 3 && !item.done) KOS.ui.state(check, "urgent", true);
 
       var actRow = null;
@@ -537,7 +553,7 @@
       insp.appendChild(el("div", { class: "k-rem-insp-head" }, [
         el("h2", { class: "k-kicker", text: "Reminder" }),
         el("button", { type: "button", class: "k-iconbtn k-iconbtn--sm", text: "✕", "aria-label": "Close detail",
-          onclick: function () { selectedId = null; renderList(); renderInsp(); } })
+          onclick: closeInsp })
       ]));
       insp.appendChild(el("div", { class: "k-rem-insp-body", "data-ui": "rem.insp-body" }, [
         el("div", { class: "k-rem-i-top" }, [check,

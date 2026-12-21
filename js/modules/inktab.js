@@ -150,7 +150,7 @@
         var inkTitle = KOS.spec && KOS.spec.node ? ((KOS.spec.node(sid + ":" + ref) || {}).title || ref) : ref;
         side.appendChild(el("button", {
           type: "button", class: "k-btn k-btn--quiet k-btn--sm", "data-ui": "ink.log-error",
-          text: "+ Log error",
+          text: "＋ Log error",
           onclick: function () {
             KOS.errorLog.openCapture({
               subject: sid || "general",
@@ -196,7 +196,9 @@
         el("span", { class: "k-ink-band-mark", lang: "ja", "aria-hidden": "true", text: "書" }),
         el("div", { class: "k-ink-band-body" }, [
           el("h2", { class: "k-ink-band-title", text: "Nothing written for this topic yet" }),
-          el("p", { class: "k-ink-band-p", text: "Write anywhere on the page below with your pen. Pages belong to " + ref + " and stay on this device." }),
+          el("p", { class: "k-ink-band-p", text: KOS.cloud && KOS.cloud.signedIn && KOS.cloud.signedIn()
+            ? "Write anywhere on the page below with your pen. Pages belong to " + ref + " and sync to your other devices."
+            : "Write anywhere on the page below with your pen. Pages belong to " + ref + " and stay on this device (and in the full backup)." }),
           KOS.inkUI.papersPicker(blank.paper, function (p) {
             blank.paper = p; ui.inkPaper = p; KOS.store.save();
             I.setDocPaper(key, p);
@@ -222,7 +224,7 @@
         sheets.push(sh);
         list.appendChild(sh.wrap);
         observe(sh);
-        if (scroll && sh.wrap.scrollIntoView) sh.wrap.scrollIntoView({ block: "start", behavior: "smooth" });
+        if (scroll && sh.wrap.scrollIntoView) sh.wrap.scrollIntoView({ block: "start", behavior: KOS.ui.scrollBehavior() });
         announce("Page " + sheets.length + " added.");
         updatePill();
       });

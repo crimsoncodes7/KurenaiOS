@@ -269,7 +269,7 @@
     var vlF = mv.xOfY("Volumes read", e.progress.volumes, e.progress.totalVolumes, { totReadOnly: mirror, hook: "books.volumes" });
     var chCur = chF.cur, chTot = chF.tot, vlCur = vlF.cur, vlTot = vlF.tot;
     /* the score beside Favourite, x.x / 10 like AniList's decimal scale */
-    var scoreBox = mv.scoreInput(e.score, "Score out of 10");
+    var scoreBox = mv.scoreInput(e.score, "Score out of 10", { labeled: true });
     var scoreIn = scoreBox.querySelector("input");
     var started = input("date", null, e.dates.started || "");
     var finished = input("date", null, e.dates.finished || "");
@@ -680,7 +680,7 @@
           mirror ? ro("Finished", e.dates.finished) : field("Finished", finished),
           field("Custom lists", mv.customListChips(e)),
           /* a new record has no action row, so its score sits here */
-          isNew ? field("Score", scoreBox) : null
+          isNew ? scoreBox : null
         ]),
         mv.editorSection("ownership", "Physical vault", "", [physWrap], { raw: true }),
         volTab ? mv.editorSection("volume", "One volume", "", [volHost], { raw: true }) : null,
@@ -1203,7 +1203,7 @@
       var moved = results.splice(from, 1)[0];
       results.splice(to, 0, moved);
       KOS.books.setShelfOrder(activeShelf, results.map(function (r) { return r.id; }), function (err) {
-        if (err) KOS.ui.toast("Could not save the order: " + err.message, true);
+        if (err) mv.failToast("save the order", err);
       });
       area.repaint();
     }
@@ -1271,7 +1271,8 @@
         if (!area.current(token)) return;              // a newer lens/filter won
         if (err) {
           area.clear();
-          area.countLine.textContent = "Query failed: " + err.message;
+          if (typeof console !== "undefined" && console && console.warn) console.warn("[Collection] load books vault", err);
+          area.countLine.textContent = "Couldn't load the vault. Try again.";
           return;
         }
         activeShelf = shelfSel.value || null;
@@ -1293,6 +1294,7 @@
           else { area.holder.removeAttribute("data-painted"); area.holder.style.removeProperty("--skin-art"); }
           area.holder.setAttribute("data-ui", lay === "shelf" ? "books.shelves" : "vault.grid");
           var filtered = rail.status() || rail.customList() || fmtSel.value || genreSel.value || moodSel.value || shelfSel.value || search.value;
+          page.setEmpty(!rowsOrdered.length && !filtered);
           area.countLine.textContent = rowsOrdered.length + " series" +
             (physical ? " with owned volumes" : "") + (filtered ? " (filtered)" : "") +
             (activeShelf ? (reorderMode ? " · drag or ▲▼ to rank this shelf" : " · List layout (no other filters) unlocks ranking") : "");
@@ -1312,8 +1314,7 @@
                 el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", text: "◫ Find book / ISBN", onclick: function () { openLookup(true, refreshAll); } }),
                 el("button", { type: "button", class: "k-btn", text: "+ Add to shelf", onclick: function () { booksEditor(null, refreshAll); } })
               ] : [
-                el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", text: "⇅ Sync & Import", onclick: function () { KOS.show("mediasync"); } }),
-                el("button", { type: "button", class: "k-btn", text: "⊕ Find new", onclick: function () { KOS.mediaSearch.open("books", refreshAll); } })
+                el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", text: "⇅ Sync & Import", onclick: function () { KOS.show("mediasync"); } })
               ]));
             if (cleared === true) { search.focus(); KOS.a11y && KOS.a11y.announce && KOS.a11y.announce("Filters cleared · " + area.countLine.textContent); }
             return;
@@ -1673,7 +1674,11 @@
     }
 
     KOS.mediadb.query({ module: "books", sort: "title" }, function (err, rows) {
-      if (err) { main.appendChild(KOS.ui.emptyState({ mark: "作", body: "Could not read the vault: " + err.message })); return; }
+      if (err) {
+        if (typeof console !== "undefined" && console && console.warn) console.warn("[Collection] load mangaka", err);
+        main.appendChild(KOS.ui.emptyState({ mark: "作", body: "Couldn't read the vault. Try again." }));
+        return;
+      }
       if (!rows.length) {
         area.clear();
         area.countLine.textContent = "";

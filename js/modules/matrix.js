@@ -260,11 +260,15 @@
       var card = el("section", { class: "k-card k-mx-stand", "aria-label": "Where each medium stands" }, [
         el("div", { class: "k-card-head" }, [
           el("h2", { class: "k-card-title", text: "Where each medium stands" }),
-          el("span", { class: "k-mx-key" }, KEYS.map(function (k) {
+          agg && agg.total ? el("span", { class: "k-mx-key" }, KEYS.map(function (k) {
             return el("span", { "data-status": k[0] }, [el("i", { "aria-hidden": "true" }), k[1]]);
-          }))
-        ])
+          })) : null
+        ].filter(Boolean))
       ]);
+      if (!agg || !agg.total) {
+        card.appendChild(el("p", { class: "k-muted k-mx-quiet", text: "Statuses appear once a vault has titles." }));
+        return card;
+      }
       KOS.media.MODULES.forEach(function (mod) {
         var s = m[mod.id];
         if (!s || !s.total) return;
@@ -327,7 +331,7 @@
       var topGenres = Object.keys(agg.genres).map(function (g) { return { label: g, value: agg.genres[g] }; })
         .sort(function (a, b) { return b.value - a.value; }).slice(0, 10);
       if (topGenres.length) {
-        grid.appendChild(KOS.charts.chartCard("Top genres", "one taxonomy across every module",
+        grid.appendChild(KOS.charts.chartCard("Top genres & tags", "one taxonomy across every module",
           KOS.charts.hbarChart(topGenres, { color: "var(--vn)" })));
       }
 
@@ -396,13 +400,22 @@
           return;
         }
         var s = m[mod.id];
-        var line = mod.id === "books"
-          ? s.total + " series · " + s.inProgress + " reading · " + s.completed + " completed · " + (s.volumesOwned || 0) + " vols owned"
-          : mod.id === "vn"
-          ? s.total + " tracked · " + s.inProgress + " playing · " + s.episodes + " routes cleared · " + (s.quotes || 0) + " quotes"
-          : mod.id === "game"
-          ? s.total + " tracked · " + s.inProgress + " playing · " + Math.round(s.episodes) + " hours logged · " + s.completed + " completed"
-          : s.total + " entries · " + s.inProgress + " watching · " + s.completed + " completed";
+        var line;
+        if (!s.total) {
+          line = "Nothing tracked yet";
+        } else {
+          var primary = mod.id === "books" ? s.total + " series"
+            : mod.id === "anime" ? s.total + (s.total === 1 ? " entry" : " entries")
+            : s.total + " tracked";
+          var second = mod.id === "books"
+            ? (s.volumesOwned ? s.volumesOwned + " vols owned" : s.inProgress ? s.inProgress + " reading" : s.completed ? s.completed + " completed" : null)
+            : mod.id === "vn"
+            ? (s.inProgress ? s.inProgress + " playing" : s.episodes ? s.episodes + " routes cleared" : s.completed ? s.completed + " completed" : null)
+            : mod.id === "game"
+            ? (Math.round(s.episodes) ? Math.round(s.episodes) + " hours logged" : s.inProgress ? s.inProgress + " playing" : s.completed ? s.completed + " completed" : null)
+            : (s.inProgress ? s.inProgress + " watching" : s.completed ? s.completed + " completed" : null);
+          line = second ? primary + " · " + second : primary;
+        }
         var door = el("button", { type: "button", class: "k-card k-mx-door", "data-ui": "coll.module-card",
           onclick: function () { KOS.show(mod.id); } }, [
           el("span", { class: "k-mx-door-mark", lang: "ja", "aria-hidden": "true", text: mod.kanji }),

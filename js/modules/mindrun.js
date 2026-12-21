@@ -160,14 +160,32 @@
     var p = M().position(id); if (!p) return null;
     var v = p.current, d = new Date(v.at);
     var card = el("section", { class: "k-card k-mind-revisit", "data-ui": "mind.revisit", "aria-label": "Revisit: " + p.q }, [
-      el("div", { class: "k-mind-poscard-h" }, [UI().kind("position"), el("span", { class: "k-kicker", text: "Revisit · " + (p.revisit && p.revisit.stage ? "again" : "two weeks on") }), el("span", { class: "k-mono", text: "v" + v.n + " · " + dmy(v.at) })]),
+      el("div", { class: "k-mind-poscard-h" }, [UI().kind("position"), el("span", { class: "k-kicker", text: "Revisit · " + (["two weeks on", "two months on", "six months on"][(p.revisit && p.revisit.stage) || 0] || "again") }), el("span", { class: "k-mono", text: "v" + v.n + " · " + dmy(v.at) })]),
       el("p", { class: "k-mind-read" }, ["In " + MONTH[d.getMonth()] + " you said ", el("b", { text: p.options[v.answer].toLowerCase() }), v.reason ? ", because \"" + v.reason + "\"" : "", "."]),
       el("small", { class: "k-muted", text: "Confidence then " + v.conf + "%" }),
       el("b", { class: "k-mind-still", text: "Still true?" }),
       el("div", { class: "k-mind-three", role: "group", "aria-label": "Still true?" }, [
-        big("Keep", "as it is", function () { M().keepPosition(id); announce("Kept."); if (o.onDone) o.onDone("kept"); }),
+        big("Keep", "as it is", function () {
+          var raw = KOS.store.state.mind && KOS.store.state.mind.positions && KOS.store.state.mind.positions[id];
+          var prev = raw ? { revisit: raw.revisit ? Object.assign({}, raw.revisit) : null, retiredAt: raw.retiredAt || null, kept: raw.kept ? Object.assign({}, raw.kept) : null } : null;
+          M().keepPosition(id); announce("Kept.");
+          KOS.ui.toast("Position kept.", false, { label: "Undo", run: function () {
+            var r = KOS.store.state.mind && KOS.store.state.mind.positions && KOS.store.state.mind.positions[id];
+            if (r && prev) { r.revisit = prev.revisit; r.retiredAt = prev.retiredAt; r.kept = prev.kept; KOS.store.save(); KOS.rerender(); }
+          } });
+          if (o.onDone) o.onDone("kept");
+        }),
         big("Revise", "a new version", function () { position(id, { revise: true, onDone: function (r) { if (r === "saved" && o.onDone) o.onDone("revised"); } }); }),
-        big("Retire", "no longer mine", function () { M().retirePosition(id); announce("Retired. It stays in your history."); if (o.onDone) o.onDone("retired"); })
+        big("Retire", "no longer mine", function () {
+          var raw = KOS.store.state.mind && KOS.store.state.mind.positions && KOS.store.state.mind.positions[id];
+          var prev = raw ? { revisit: raw.revisit ? Object.assign({}, raw.revisit) : null, retiredAt: raw.retiredAt || null, kept: raw.kept ? Object.assign({}, raw.kept) : null } : null;
+          M().retirePosition(id); announce("Retired. It stays in your history.");
+          KOS.ui.toast("Position retired.", false, { label: "Undo", run: function () {
+            var r = KOS.store.state.mind && KOS.store.state.mind.positions && KOS.store.state.mind.positions[id];
+            if (r && prev) { r.revisit = prev.revisit; r.retiredAt = prev.retiredAt; r.kept = prev.kept; KOS.store.save(); KOS.rerender(); }
+          } });
+          if (o.onDone) o.onDone("retired");
+        })
       ]),
       el("small", { class: "k-muted", text: "Revise keeps the old version; nothing is overwritten." })
     ]);
@@ -189,10 +207,21 @@
         onTurn: function (s) { ui.tree[tree.id] = place = s; KOS.store.save(); },
         onEnd: function (sum, path) {
           delete ui.tree[tree.id]; place = {}; KOS.store.save();
+          if (!path.length || !String(sum || "").trim()) {
+            box.appendChild(el("section", { class: "k-card k-mind-summary", "data-ui": "mind.dialogue-summary", "aria-label": "The line you took" }, [
+              el("span", { class: "k-kicker", text: "The line you took · 0 turns" }),
+              el("p", { class: "k-mind-read", text: "Nothing to sum up yet." }),
+              el("div", { class: "k-mind-row" }, [el("button", { type: "button", class: "k-btn", text: "Run it again", onclick: function () { run(true); } })]),
+              el("small", { class: "k-muted", text: "Kurenai discusses; she does not grade." })
+            ]));
+            if (o.onEnd) o.onEnd("");
+            return;
+          }
           var concepts = (l && (l.concepts || [])) || [];
           var dSaved = false;   /* MI-91, as above */
           var saveBtn = el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", "data-ui": "mind.dialogue-save", text: "≋ Save to Journal",
             onclick: function () {
+              if (!String(sum || "").trim()) return;
               if (dSaved) { KOS.show("mind", { page: "journal" }); return; }
               dSaved = true;
               KOS.mindJournal.add({ kind: "reflection", title: "Dialogue: " + tree.title, text: sum, concepts: concepts.slice(0, 3), lesson: id, src: { kind: "dialogue", ref: tree.id } }, function (err) {
@@ -236,7 +265,7 @@
     var l = ctx.lesson ? M().lesson(ctx.lesson) : null, c = ctx.concept ? M().concept(ctx.concept) : (l && l.main ? M().concept(l.main) : null);
     var mode = ctx.mode || null;
     var ex = M().peek().explains[ctx.lesson || ""], pos = ctx.lesson ? M().latest(ctx.lesson) : null;
-    var extras = { explain: !!(ctx.extras && ctx.extras.explain) || !!ex, position: false, entry: null };
+    var extras = { explain: !!(ctx.extras && ctx.extras.explain), position: false, entry: null };
     var typed = ctx.typed || "";
     var sh = UI().sheet({ kicker: "Ask Kurenai", title: c ? "About " + (l ? l.id + " · " : "") + c.name.toLowerCase() : "Ask Kurenai", hook: "mind.ask", body: [], foot: [], scrimCloses: false });
     var body = sh.box.querySelector(".k-mind-sheet-body"), foot = sh.box.querySelector(".k-dialog-foot");
@@ -285,8 +314,16 @@
       if (!xs.children.length) xs.appendChild(el("p", { class: "k-muted", text: "No extras to add yet." }));
       body.appendChild(xs);
       var wc = el("p", { class: "k-muted", "aria-live": "polite" });
+      var exactPre = el("pre", { class: "k-mind-payload-pre", "data-ui": "mind.ask-payload" });
       body.appendChild(wc);
-      function count() { var n = (BASE + " " + payload()).split(/\s+/).length; wc.textContent = "About " + Math.round(n / 10) * 10 + " words · one request"; }
+      body.appendChild(el("details", { class: "k-mind-payload", "data-ui": "mind.ask-exact" }, [
+        el("summary", { class: "k-link", text: "Show the exact text" }), exactPre
+      ]));
+      function count() {
+        var txt = payload(), n = (BASE + " " + txt).split(/\s+/).length;
+        wc.textContent = "About " + Math.round(n / 10) * 10 + " words · one request";
+        exactPre.textContent = txt;
+      }
       function tick(t, sub, key) {
         var cb = el("input", { type: "checkbox", class: "k-box", onchange: function () { extras[key] = cb.checked; count(); } });
         cb.checked = !!extras[key];
@@ -306,10 +343,14 @@
         ui.askQueue.push({ at: Date.now(), lesson: ctx.lesson || null, concept: c ? c.id : null, mode: mode, typed: typed });
         KOS.store.save();
         body.innerHTML = ""; foot.innerHTML = "";
-        body.appendChild(el("p", { class: "k-mind-offline", role: "status", text: "Offline. Saved to ask when you're online. You will see \"What is sent\" again before it goes." }));
+        body.appendChild(el("p", { class: "k-mind-offline", role: "status", text: "Offline. Saved on the Mind desk to ask when you're online — you will see \"What is sent\" again before it goes." }));
         foot.appendChild(el("span")); foot.appendChild(el("button", { type: "button", class: "k-btn k-btn--primary", text: "Done", onclick: sh.close }));
         announce("Queued until you're online.");
         return;
+      }
+      if (typeof ctx.queueIndex === "number") {
+        var aq = M().ui().askQueue;
+        if (Array.isArray(aq) && aq[ctx.queueIndex]) { aq.splice(ctx.queueIndex, 1); ctx.queueIndex = null; KOS.store.save(); }
       }
       body.innerHTML = ""; foot.innerHTML = "";
       body.appendChild(el("p", { class: "k-muted", role: "status", text: "Kurenai is thinking…" }));
@@ -363,34 +404,74 @@
   /* ================= quick capture (32o) ================= */
   function capture(o) {
     o = o || {};
-    var kindOf = o.kind || "insight", text = "";
+    var editing = o.entry || null;
+    var kindOf = editing ? editing.kind : (o.kind || "insight"), text = editing ? (editing.text || editing.title || "") : "";
+    var selectedConcepts = editing ? (editing.concepts || []).slice() : (o.concepts || []).slice();
+    var initKind = kindOf, initText = text, initSrc = editing ? (editing.source || "") : "", initConcepts = selectedConcepts.slice();
     var area = el("textarea", { class: "k-mind-text", rows: "3", "aria-label": "What to capture", placeholder: "Why do sequels feel worse even when they're the same quality?",
       oninput: function () { text = area.value; done.disabled = !text.trim(); } });
-    var done = el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", "data-ui": "mind.capture-done", disabled: "", text: "Done", onclick: save });
-    var bqIn = o.offerBq ? el("input", { type: "checkbox", "data-ui": "mind.capture-bq" }) : null;
+    area.value = text;
+    var done = el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", "data-ui": "mind.capture-done", disabled: text.trim() ? null : "", text: editing ? "Save" : "Done", onclick: save });
+    var bqIn = !editing && o.offerBq ? el("input", { type: "checkbox", "data-ui": "mind.capture-bq" }) : null;
     var bqRow = bqIn ? el("label", { class: "k-mind-tick" }, [bqIn, el("span", { text: "Make it the Big Question" })]) : null;
     var kinds = el("div", { class: "k-mind-kinds", role: "radiogroup", "aria-label": "Kind" });
+    var src = el("input", { type: "text", class: "k-mind-input", placeholder: "Who said it, and where (optional)", "aria-label": "Source" });
+    src.value = initSrc;
+    var srcRow = el("label", { class: "k-mind-field", "data-ui": "mind.capture-source" }, [el("span", { text: "Source, for a quote" }), src]);
     function drawKinds() {
       kinds.innerHTML = "";
       ["insight", "quote", "question", "reflection"].forEach(function (k) {
         kinds.appendChild(el("button", { type: "button", class: "k-mind-kindpick", role: "radio", "aria-checked": String(kindOf === k), onclick: function () { kindOf = k; drawKinds(); } }, [UI().kind(k)]));
       });
       if (bqRow) bqRow.hidden = kindOf !== "question";
+      srcRow.hidden = kindOf !== "quote";
     }
     drawKinds();
-    var src = el("input", { type: "text", class: "k-mind-input", placeholder: "Who said it, and where (optional)", "aria-label": "Source" });
-    var sh = UI().sheet({ kicker: "Mind · Journal", title: "Quick capture", hook: "mind.capture", body: [kinds, area, bqRow, el("label", { class: "k-mind-field", "data-ui": "mind.capture-source" }, [el("span", { text: "Source, for a quote" }), src]),
-      el("small", { class: "k-muted", text: "Link a concept later. Private: only you read it." })].filter(Boolean), foot: [el("span"), done], initialFocus: area, scrimCloses: false,
+    var allConcepts = M().metConcepts().slice();
+    selectedConcepts.forEach(function (cid) { if (allConcepts.indexOf(cid) < 0 && M().concept(cid)) allConcepts.push(cid); });
+    var conceptWrap = el("div", { class: "k-mind-field", "data-ui": "mind.capture-concepts" });
+    function drawConcepts() {
+      conceptWrap.innerHTML = "";
+      if (!allConcepts.length) { conceptWrap.hidden = true; return; }
+      conceptWrap.hidden = false;
+      conceptWrap.appendChild(el("span", { text: "Concepts (optional)" }));
+      conceptWrap.appendChild(el("div", { class: "k-mind-kinds", role: "group", "aria-label": "Concepts" }, allConcepts.map(function (cid) {
+        var c = M().concept(cid), on = selectedConcepts.indexOf(cid) >= 0;
+        return el("button", { type: "button", class: "k-mind-kindpick", "aria-pressed": String(on), onclick: function () {
+          var idx = selectedConcepts.indexOf(cid);
+          if (idx >= 0) selectedConcepts.splice(idx, 1); else selectedConcepts.push(cid);
+          drawConcepts();
+        } }, [c ? c.name : cid]);
+      })));
+    }
+    drawConcepts();
+    var sh = UI().sheet({ kicker: "Mind · Journal", title: editing ? "Edit entry" : "Quick capture", hook: "mind.capture", body: [kinds, area, bqRow, srcRow, conceptWrap,
+      el("small", { class: "k-muted", text: "Private: only you read it." })].filter(Boolean), foot: [el("span"), done], initialFocus: area, scrimCloses: false,
       onClose: null });
     var origClose = sh.overlay.close;
+    function isDirty() {
+      if (editing) return text !== initText || kindOf !== initKind || (kindOf === "quote" ? src.value : "") !== (initKind === "quote" ? initSrc : "") || selectedConcepts.join(",") !== initConcepts.join(",");
+      return !!text.trim();
+    }
     sh.overlay.close = function () {
-      if (text.trim() && !saved) { KOS.ui.confirm({ title: "Discard this?", body: "It hasn't been saved.", confirm: "Discard", danger: true }, function () { saved = true; origClose(); }); return; }
+      if (isDirty() && !saved) { KOS.ui.confirm({ title: "Discard this?", body: editing ? "Your changes haven't been saved." : "It hasn't been saved.", confirm: "Discard", danger: true }, function () { saved = true; origClose(); }); return; }
       origClose();
     };
     var saved = false;
     function save() {
       if (!text.trim()) return;
-      KOS.mindJournal.add({ kind: kindOf, text: text, source: src.value, concepts: o.concepts || [], lesson: o.lesson || null, src: { kind: "capture", ref: null } }, function (err, entry) {
+      if (editing) {
+        KOS.mindJournal.put(Object.assign({}, editing, { kind: kindOf, title: text.trim().split("\n")[0].slice(0, 120), text: text,
+          source: kindOf === "quote" ? src.value : "", concepts: selectedConcepts.slice() }), function (err, entry) {
+          if (err) { KOS.ui.toast("Couldn't save it on this device.", true); return; }
+          saved = true; origClose();
+          KOS.ui.toast("Entry updated.");
+          announce("Entry updated.");
+          if (o.onDone) o.onDone(entry, false);
+        });
+        return;
+      }
+      KOS.mindJournal.add({ kind: kindOf, text: text, source: kindOf === "quote" ? src.value : "", concepts: selectedConcepts.slice(), lesson: o.lesson || null, src: { kind: "capture", ref: null } }, function (err, entry) {
         if (err) { KOS.ui.toast("Couldn't save it on this device.", true); return; }
         saved = true; origClose();
         var asBq = !!(bqIn && kindOf === "question" && bqIn.checked && entry && KOS.mind && KOS.mind.setBq);

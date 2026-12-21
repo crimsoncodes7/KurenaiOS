@@ -29,27 +29,27 @@
   function exercise(key) {
     var p = KOS.jaSrs.split(key), it = KOS.ja.item(p.item);
     if (!it) return null;
-    if (p.kind === "k" && p.skill === "R") return { key: key, kind: "kana-read", skill: "R", item: it, family: "A · read it" };
-    if (p.kind === "k" && p.skill === "W") return { key: key, kind: "kana-write", skill: "W", item: it, family: "A · write it" };
+    if (p.kind === "k" && p.skill === "R") return { key: key, kind: "kana-read", skill: "R", item: it, family: "read it" };
+    if (p.kind === "k" && p.skill === "W") return { key: key, kind: "kana-write", skill: "W", item: it, family: "write it" };
     if (p.kind === "s" && p.skill === "L") {
       var pairs = it.pairs || [], seed = hash(key + KOS.srs.todayISO());
       var pair = pairs[seed % Math.max(1, pairs.length)] || ["", ""];
-      return { key: key, kind: "minimal-pair", skill: "L", item: it, pair: pair, target: pair[(seed >>> 3) % 2], family: "D · minimal pair" };
+      return { key: key, kind: "minimal-pair", skill: "L", item: it, pair: pair, target: pair[(seed >>> 3) % 2], family: "minimal pair" };
     }
     var h = hash(key + "|" + KOS.srs.todayISO());
     if (p.kind === "w") {
-      if (p.skill === "R") return { key: key, kind: "word-meaning", skill: "R", item: it, family: "A · what does it mean?" };
-      if (p.skill === "L") return { key: key, kind: "listen-pick", skill: "L", item: it, options: shuffle([it.en[0]].concat(distract(it, h)), h), family: "D · listen and pick" };
-      if (p.skill === "W") return { key: key, kind: "meaning-word", skill: "W", item: it, family: "A · say it in Japanese" };
+      if (p.skill === "R") return { key: key, kind: "word-meaning", skill: "R", item: it, family: "what does it mean?" };
+      if (p.skill === "L") return { key: key, kind: "listen-pick", skill: "L", item: it, options: shuffle([it.en[0]].concat(distract(it, h)), h), family: "listen and pick" };
+      if (p.skill === "W") return { key: key, kind: "meaning-word", skill: "W", item: it, family: "say it in Japanese" };
     }
-    if (p.kind === "j" && p.skill === "R") return { key: key, kind: "kanji-reading", skill: "R", item: it, word: KOS.ja.item(it.in), family: "A · read the kanji" };
+    if (p.kind === "j" && p.skill === "R") return { key: key, kind: "kanji-reading", skill: "R", item: it, word: KOS.ja.item(it.in), family: "read the kanji" };
     if (p.kind === "g") {
       var says = it.says || [];
-      if (p.skill === "R" && it.particles.length) return { key: key, kind: "particle-pick", skill: "R", item: it, t: it.particles[h % it.particles.length], family: "B · the right particle" };
-      if (p.skill === "R" && says.length) { var sr = says[h % says.length]; return { key: key, kind: "read-meaning", skill: "R", item: it, say: sr, options: shuffle([sr.en].concat(otherSays(it, sr, h)), h), family: "C · read and understand" }; }
-      if (p.skill === "L" && says.length) { var sl = says[(h >>> 2) % says.length]; return { key: key, kind: "listen-meaning", skill: "L", item: it, say: sl, options: shuffle([sl.en].concat(otherSays(it, sl, h)), h >>> 1), family: "D · listen and understand" }; }
-      if (p.skill === "W" && it.builds.length && (h & 1 || !says.length)) return { key: key, kind: "build", skill: "W", item: it, t: it.builds[(h >>> 1) % it.builds.length], family: "B · build the sentence" };
-      if (p.skill === "W" && says.length) return { key: key, kind: "translate", skill: "W", item: it, say: says[(h >>> 3) % says.length], family: "E · write it in Japanese" };
+      if (p.skill === "R" && it.particles.length) return { key: key, kind: "particle-pick", skill: "R", item: it, t: it.particles[h % it.particles.length], family: "the right particle" };
+      if (p.skill === "R" && says.length) { var sr = says[h % says.length]; return { key: key, kind: "read-meaning", skill: "R", item: it, say: sr, options: shuffle([sr.en].concat(otherSays(it, sr, h)), h), family: "read and understand" }; }
+      if (p.skill === "L" && says.length) { var sl = says[(h >>> 2) % says.length]; return { key: key, kind: "listen-meaning", skill: "L", item: it, say: sl, options: shuffle([sl.en].concat(otherSays(it, sl, h)), h >>> 1), family: "listen and understand" }; }
+      if (p.skill === "W" && it.builds.length && (h & 1 || !says.length)) return { key: key, kind: "build", skill: "W", item: it, t: it.builds[(h >>> 1) % it.builds.length], family: "build the sentence" };
+      if (p.skill === "W" && says.length) return { key: key, kind: "translate", skill: "W", item: it, say: says[(h >>> 3) % says.length], family: "write it in Japanese" };
     }
     return null;
   }
@@ -211,15 +211,22 @@
     if (ex.kind === "minimal-pair") {
       var a = ex.pair[0], b = ex.pair[1];
       var hear = el("button", { type: "button", class: "k-btn", "data-ui": "ja.hear", text: "▶ Hear", onclick: function () { U().say(ex.target, { node: hear }); } });
-      var opts = el("div", { class: "k-ja-opts", role: "group", "aria-label": "Which did you hear?" }, [a, b].map(function (w) {
+      var opts = el("div", { class: "k-ja-opts", role: "group", "data-state": "ja", "aria-label": "Which did you hear?" }, [a, b].map(function (w) {
         var beats = KOS.jaKana.morae(w).length;
-        return el("button", { type: "button", class: "k-ja-opt", "data-ui": "ja.option", lang: "ja",
-          onclick: function () {
+        var btn = el("button", { type: "button", class: "k-ja-opt", "data-ui": "ja.option", lang: "ja",
+          onclick: function (e) {
             tries++;
+            [].forEach.call(e.currentTarget.parentNode.children, function (x) {
+              x.disabled = true;
+              KOS.ui.state(x, "right", x._opt === ex.target);
+              KOS.ui.state(x, "wrong", x === e.currentTarget && w !== ex.target);
+            });
             var ok = w === ex.target;
             finish(ok ? { verdict: "correct", answer: ex.target, note: ex.target + ", " + KOS.jaKana.morae(ex.target).length + " beats." }
               : { verdict: "wrong", answer: ex.target, note: "You picked " + w + " (" + beats + " beats); it was " + ex.target + " (" + KOS.jaKana.morae(ex.target).length + " beats)." });
           } }, [el("span", { text: w }), el("small", { class: "k-mono", text: beats + " beats" })]);
+        btn._opt = w;
+        return btn;
       }));
       body.appendChild(el("p", { class: "k-ja-ex-q", text: "Which did you hear?" }));
       body.appendChild(el("div", { class: "k-ja-ex-act" }, [hear]));
@@ -245,13 +252,18 @@
     function picks(label, options, ok, onPick, o) {
       o = o || {};
       body.appendChild(el("div", { class: "k-ja-opts", role: "group", "aria-label": label, "data-state": o.ja ? "ja" : null }, options.map(function (opt) {
-        return el("button", { type: "button", class: "k-ja-opt", "data-ui": "ja.option", lang: o.ja ? "ja" : null,
+        var btn = el("button", { type: "button", class: "k-ja-opt", "data-ui": "ja.option", lang: o.ja ? "ja" : null,
           onclick: function (e) {
             tries++;
-            [].forEach.call(e.currentTarget.parentNode.children, function (b) { b.disabled = true; KOS.ui.state(b, opt === ok ? "right" : "wrong", false); });
-            KOS.ui.state(e.currentTarget, opt === ok ? "right" : "wrong", true);
+            [].forEach.call(e.currentTarget.parentNode.children, function (b) {
+              b.disabled = true;
+              KOS.ui.state(b, "right", b._opt === ok);
+              KOS.ui.state(b, "wrong", b === e.currentTarget && opt !== ok);
+            });
             onPick(opt);
           } }, [o.ja ? U().furi(opt, { mode: "all" }) : opt]);
+        btn._opt = opt;
+        return btn;
       })));
     }
     function hearBtn(text, who) {

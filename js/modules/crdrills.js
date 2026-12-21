@@ -226,9 +226,9 @@
       F.forEach(function (e) { flyer.appendChild(el("div", { class: "k-crd-fl", "data-size": String(set[e[0]].size), "data-bold": set[e[0]].bold ? "" : null, text: e[1] })); });
     }
     var controls = el("div", { class: "k-crd-ctrls" }, F.map(function (e) {
-      var s = set[e[0]], lbl = el("span", { class: "k-mono", text: "" });
-      function show() { lbl.textContent = ["", "XS", "S", "M", "L", "XL"][s.size]; }
-      var bold = el("button", { type: "button", class: "k-crd-opt", "aria-pressed": "false", text: "Bold", onclick: function () { s.bold = !s.bold; bold.setAttribute("aria-pressed", String(s.bold)); paint(); } });
+      var s = set[e[0]], lbl = el("span", { class: "k-mono k-crd-sz", text: "" });
+      function show() { var sz = ["", "XS", "S", "M", "L", "XL"][s.size]; lbl.textContent = "Size " + sz; }
+      var bold = el("button", { type: "button", class: "k-crd-opt", "aria-label": "Bold: " + e[1], "aria-pressed": "false", text: "Bold", onclick: function () { s.bold = !s.bold; bold.setAttribute("aria-pressed", String(s.bold)); paint(); } });
       show();
       return el("div", { class: "k-crd-ctrl" }, [el("span", { class: "k-crd-ctrl-t", text: e[1] }),
         el("button", { type: "button", class: "k-iconbtn k-iconbtn--sm", "aria-label": "Smaller: " + e[1], text: "−", onclick: function () { s.size = Math.max(1, s.size - 1); show(); paint(); } }), lbl,
@@ -272,8 +272,21 @@
     var card = el("div", { class: "k-crd-pal", "data-ui": "cr.palette-preview" }, [el("b", { text: brief }), el("p", { text: "This line is your text colour on your background." }), el("span", { class: "k-crd-pal-ac", text: "Accent button" })]);
     var live = el("div", { class: "k-crd-pal-live", "aria-live": "polite" });
     var row = el("div", { class: "k-crd-two k-crd-palrow" });
+    var ctrlsByKey = { bg: {}, fg: {}, ac: {} };
     function paint() {
-      ["bg", "fg", "ac"].forEach(function (k) { row.style.setProperty("--" + k + "-l", sw[k].l); row.style.setProperty("--" + k + "-c", sw[k].c); row.style.setProperty("--" + k + "-h", sw[k].h); });
+      ["bg", "fg", "ac"].forEach(function (k) {
+        var c = sw[k];
+        row.style.setProperty("--" + k + "-l", c.l); row.style.setProperty("--" + k + "-c", c.c); row.style.setProperty("--" + k + "-h", c.h);
+        if (ctrlsByKey[k].l) {
+          ctrlsByKey[k].l.val.textContent = Math.round(c.l * 100) + "%";
+          ctrlsByKey[k].l.inp.style.setProperty("--track-bg", "linear-gradient(to right, oklch(0.1 " + c.c + " " + c.h + "), oklch(0.55 " + c.c + " " + c.h + "), oklch(0.98 " + c.c + " " + c.h + "))");
+        }
+        if (ctrlsByKey[k].h) {
+          ctrlsByKey[k].h.val.textContent = Math.round(c.h) + "°";
+          var stops = [0, 60, 120, 180, 240, 300, 360].map(function (deg) { return "oklch(" + c.l + " " + Math.max(c.c, 0.08) + " " + deg + ")"; }).join(", ");
+          ctrlsByKey[k].h.inp.style.setProperty("--track-bg", "linear-gradient(to right, " + stops + ")");
+        }
+      });
       var t = contrast(sw.fg, sw.bg), a = contrast(sw.ac, sw.bg);
       live.innerHTML = "";
       live.appendChild(el("span", { "data-state": t >= 4.5 ? "good" : null, text: "Text " + t.toFixed(1) + " : 1" + (t >= 4.5 ? " ✓" : " (needs 4.5)") }));
@@ -281,10 +294,12 @@
       return { t: t, a: a };
     }
     function slider(k, prop, label, min, max, stepv) {
-      var inp = el("input", { type: "range", class: "k-crd-range", min: String(min), max: String(max), step: String(stepv), "aria-label": label });
+      var inp = el("input", { type: "range", class: "k-crd-range", "data-track": prop, min: String(min), max: String(max), step: String(stepv), "aria-label": label });
+      var val = el("span", { class: "k-mono" });
+      ctrlsByKey[k][prop] = { inp: inp, val: val };
       inp.value = String(sw[k][prop]);
       inp.oninput = function () { sw[k][prop] = +inp.value; paint(); };
-      return el("label", { class: "k-crd-slider" }, [el("span", { text: label.split(" · ")[1] }), inp]);
+      return el("label", { class: "k-crd-slider" }, [el("span", { class: "k-crd-slider-h" }, [el("span", { text: label.split(" · ")[1] }), val]), inp]);
     }
     var ctrls = el("div", { class: "k-crd-col" }, [["bg", "Background"], ["fg", "Text"], ["ac", "Accent"]].map(function (x) {
       return el("div", { class: "k-crd-swrow" }, [el("span", { class: "k-crd-sw", "data-sw": x[0], "aria-hidden": "true" }), el("b", { text: x[1] }),

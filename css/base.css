@@ -91,7 +91,7 @@ font-size: var(--fs-13);
 :where(button:not([class^="k-"]):not([class*=" k-"])):hover { background: var(--s2); }
 :where(button[data-intent~="primary"]) { background: var(--crimson); color: var(--crimson-ink); box-shadow: none; font-weight: var(--weight-semibold); }
 :where(button[data-intent~="primary"]):hover { background: var(--crimson-hi); }
-:where(button[data-intent~="danger"]) { background: color-mix(in oklch, var(--red) 30%, transparent); color: var(--red-soft); box-shadow: none; font-weight: var(--weight-semibold); }
+:where(button[data-intent~="danger"]) { background: var(--danger-btn-bg); color: var(--danger-btn-ink); box-shadow: none; font-weight: var(--weight-semibold); }
 :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]), select, textarea) {
 min-block-size: var(--hit);
 padding: var(--sp-8) var(--sp-12);

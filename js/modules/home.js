@@ -31,16 +31,7 @@
     return new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
   }
 
-  /* ---------- what the front page actually measures (Cat 7 Phase C) ----------
-     Home led with `0% covered · 0/355 spec points · 0 mastered` for an account
-     at Level 53 with 1,652 sessions and a 36-day streak (audit HOME-1/G-29).
-     Every one of those figures was TRUE — all the progress records were
-     `status:"none"` — and every one of them told the app's most active user
-     they had done nothing, because they measure a checklist the user does not
-     tick rather than the work the user actually does.
-
-     These three measure the work. Coverage keeps its place on the subject
-     cards, where it is a property of a subject rather than a headline. */
+  /* Work-based headline figures (coverage stays on subject cards). */
   function hoursThisWeek() {
     var cut = Date.now() - 7 * 864e5;
     var secs = KOS.sessions.all().reduce(function (a, s) {
@@ -55,12 +46,7 @@
     }).length;
   }
 
-  /* ---------- "what should I do next" ----------
-     The one statement the front page leads with. It reads the surfaces that
-     already exist — the focus machine, the review queue, the merged countdowns,
-     the generated directives, the last topic — and picks the first that has
-     something to say. It creates nothing and writes nothing; every branch
-     hands off to a view that already owns the work. */
+  /* Next-action recommendation: reads live services without writing. */
   function nextAction(opts) {
     opts = opts || {};
     /* 1 — a session is already running. Nothing outranks finishing it. */
@@ -119,29 +105,9 @@
   }
   KOS.homeNextAction = nextAction;
 
-  /* ---------- the Focus card's own ladder ----------
-     What a focus session should be spent on, which is a narrower question
-     than nextAction(): never the review queue (the card's Review side owns
-     that) and never an in-class item — a lesson is sat in class, not at
-     the desk (review after part 2). Each rung says what the Goal row means
-     for it.
-       1  a study block from the calendar, from 30 minutes before it starts
-          until it ends — it is the plan you made for this hour, so it
-          leads even in an exam week; the goal is the block's length;
-       2  an exam inside its lead time (calendar EXAM_LEVELS: a real exam 7
-          days, a mock 5, an end-of-topic test 3, a retrieval test 1) —
-          more important kinds first, then nearer; the goal is that kind's
-          daily revision time;
-       3  an open assignment due within 7 days (or overdue), nearest first;
-          the goal is what its estimate has left;
-       4  the next exam of any kind within six weeks; a 2-hour goal;
-       5  the personal plan's carried rows, then where the reading stopped,
-          then a clear board — each with the 2-hour daily goal. */
+  /* Focus card ladder: study block -> near exam -> Exams rungs -> assignment -> spaces -> next exam -> plan/last -> clear. */
   var FOCUS_LEAD_MIN = 30, FOCUS_GOAL_MIN = 120;
-  /* the daily goal follows a repeating "Study for a number of hours" goal
-     when there is one (21 hours a week → 3 hours a day; a month's goal by
-     that month's days), to one decimal place of an hour; a goal for the
-     whole of study wins, else the subjects' goals add up. None: 2 hours. */
+  /* Daily goal follows repeating study-hours goals, else 2 hours. */
   function dailyGoalMins() {
     var gs = KOS.goals ? KOS.goals.all().filter(function (g) {
       return g.type === "study-hours" && !g.archived && g.status === "active" && (g.repeat === "week" || g.repeat === "month") && g.target > 0;
@@ -196,13 +162,7 @@
     var LV = KOS.calendar.EXAM_LEVELS || [];
     function lvOf(ev) { return KOS.calendar.examLevel ? KOS.calendar.examLevel(ev) : { v: "exam", short: "Exam", leadDays: 7, goalMins: 120 }; }
     function rank(ev) { var v = lvOf(ev).v; for (var i = 0; i < LV.length; i++) if (LV[i].v === v) return i; return 0; }
-    /* the time today that was FOR this exam: a session started from its
-       card (the objective names it) or one whose topics meet the exam's
-       linked topics. A bare timer, or another subject, is not revision for
-       it (review: the goal counted every minute of the day) */
-    /* minutes today FOR these topics: a session whose objective is `label`
-       (one started from this card), or, by stretch, a switched session's
-       time on these topics only */
+    /* Time today for this exam/topics (by objective or switched stretch). */
     function topicMins(refs, label) {
       var leaves = refs && refs.length ? KOS.spec.resolve(refs) : [];
       return Math.round(KOS.sessions.all().reduce(function (sum, x) {
@@ -283,10 +243,7 @@
         go: function () { if (KOS.assignmentDetail) KOS.assignmentDetail(a.id, function () { KOS.show("home", undefined, { _nav: true }); }); else KOS.show("assignments"); } };
     }
 
-    /* 3b — the study spaces' dailies not done today (design turn 40a):
-       Code's Daily 20, Japanese's reviews then its next lesson, Mind's
-       Daily 15, the Daily Creative; only spaces that have been started.
-       Each runs its own session, so the card opens the space, not Focus. */
+    /* 3b — started study spaces' dailies not done today */
     var spaces = KOS.today && KOS.today.spaces ? KOS.today.spaces() : [];
     var open = spaces.filter(function (s) { return !s.done && s.go; });
     if (open.length) {
@@ -320,10 +277,7 @@
       if (last && BYREF[sid][last]) rest = { kicker: "Where you left off", label: last + " " + BYREF[sid][last].title, why: KOS_DATA[sid].name,
         subject: sid, ref: last, go: (function (s2, r2) { return function () { KOS.show("ref", { subject: s2, ref: r2 }); }; })(sid, last) };
     }
-    /* the user, 19 Nov 2026: a plan row or a topic is measured by the time
-       spent ON IT today (a session started from this card, or a stretch on
-       its topics), never the day's total — a CS session filled the bar under
-       "Quadratics". Only the clear board keeps the daily goal. */
+    /* Plan rows and topics count only time spent on them today. */
     if (rest) {
       var on = topicMins(rest.refs && rest.refs.length ? rest.refs : rest.subject && rest.ref ? [rest.subject + ":" + rest.ref] : [], rest.label);
       return Object.assign({ kind: "general" }, rest, { goal: on > 0 ? { k: "Today", v: minsText(on) + " on this" } : null });
@@ -333,12 +287,7 @@
   }
   KOS.homeFocusPlan = focusPlan;
 
-  /* ---------- Home (Graphite frame 7a/7b) ----------
-     Reads only: every figure comes from a service that already owns it
-     (sessions, SRS, the directive list, habits, reminders, the calendar,
-     countdowns, the weekly plan, RAG, the media vault). The page writes
-     nothing on render; the controls hand off to the view that owns the
-     work, or tick through the owner's own API (a directive, a plan row). */
+  /* Home view (reads only; ticks go through each owner's API). */
   var DOW = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
   var MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   var homeMode = null;        /* the Up next switch, per page visit (UI-only state) */
@@ -452,7 +401,8 @@
       var s0 = Rt.stateOn(h, day);
       if (s0 === "done" || s0 === "min" || s0 === "rest") doneH.push(h); else openH.push(h);
     });
-    openH.concat(doneH).slice(0, 4).forEach(function (h) {
+    var orderedH = openH.concat(doneH);
+    orderedH.slice(0, 4).forEach(function (h) {
       var st = Rt.stateOn(h, day), on = st === "done" || st === "min";
       var weekKept = 0, weekSched = 0;
       for (var i = 0; i < 7; i++) { var d = new Date(weekStart); d.setDate(weekStart.getDate() + i); var iso = isoOf(d); if (Rt.scheduledOn(h, iso)) weekSched++; if (iso <= today) { var s2 = Rt.stateOn(h, iso); if (s2 === "done" || s2 === "min") weekKept++; } }
@@ -473,6 +423,11 @@
       rgrid.appendChild(row);
     });
     if (rgrid.children.length) card.appendChild(rgrid);
+    if (orderedH.length > 4) {
+      var moreH = orderedH.length - 4;
+      card.appendChild(el("button", { type: "button", class: "k-link k-home-rt-more", "data-ui": "home.routines-more",
+        text: "+" + moreH + " more habit" + (moreH === 1 ? "" : "s") + " →", onclick: function () { KOS.show("routines"); } }));
+    }
     var V = KOS.dayReview;
     if (V && V.enabled()) {
       var due = V.due(), mk = { morning: "朝", afternoon: "昼", evening: "夜" };
@@ -617,15 +572,13 @@
       ]));
     } else {
       var autos = (KOS.todo.autoItems() || []);
-      var shown = autos.slice(0, 3);
+      var shown = autos.slice(0, 3), rest = autos.slice(3);
       goal.appendChild(el("div", { class: "k-home-goal-head" }, [
         el("span", { class: "k-kicker", text: "Daily goal" }),
         autos.length ? el("span", { class: "k-mono", text: autos.filter(function (a) { return a.done; }).length + " / " + autos.length }) : null
       ].filter(Boolean)));
       if (!shown.length) goal.appendChild(el("p", { class: "k-home-goal-note", text: KOS.welcome && KOS.welcome.firstSteps() ? "Fills in once you have subjects." : "Nothing generated today — no due cards or near deadlines." }));
-      /* HR-18 (decision B2): a directive is sealed by its evidence only and
-         pays nothing; the row opens the work, it is not a tick */
-      shown.forEach(function (a) {
+      function autoRow(a) {
         var on = !!a.done;
         var row = el("button", { type: "button", class: "k-goal-item", "data-ui": "habit.tick home.directive",
           "aria-label": (on ? "Done: " : "Open: ") + a.label,
@@ -634,10 +587,32 @@
           el("span", { class: "k-goal-text", text: a.label })
         ]);
         if (on) KOS.ui.state(row, "done", true);
-        goal.appendChild(row);
-      });
-      goal.appendChild(el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary",
-        text: "Start focus →", onclick: function () { KOS.show("focus"); } }));
+        return row;
+      }
+      shown.forEach(function (a) { goal.appendChild(autoRow(a)); });
+      if (rest.length) {
+        var extra = el("div", { class: "k-home-goal-extra", "data-ui": "home.directive-extra", hidden: "" }, rest.map(autoRow));
+        var moreBtn = el("button", { type: "button", class: "k-link k-home-goal-more", "data-ui": "home.directive-more", "aria-expanded": "false",
+          text: "+" + rest.length + " more", onclick: function () {
+            var open = extra.hidden;
+            extra.hidden = !open;
+            moreBtn.setAttribute("aria-expanded", String(open));
+            moreBtn.textContent = open ? "Show fewer" : "+" + rest.length + " more";
+          } });
+        goal.appendChild(extra);
+        goal.appendChild(moreBtn);
+      }
+      var firstAuto = autos.filter(function (a) { return !a.done; })[0];
+      goal.appendChild(el("button", { type: "button", class: "k-btn k-btn--primary k-fit-btn", "data-intent": "primary", "data-ui": "home.directive-start",
+        title: firstAuto ? "Start: " + firstAuto.label : null, onclick: function () {
+          if (!firstAuto) { KOS.show("focus"); return; }
+          if (firstAuto.kind === "due") { firstAuto.go(); return; }
+          var ev = firstAuto.ev || {}, ctx = { title: firstAuto.label, subject: ev.subject || null, objective: firstAuto.label };
+          if (ev.assignmentId != null) ctx.assignmentId = ev.assignmentId;
+          if (KOS.calendar && KOS.calendar.refsOf) { var rs = KOS.calendar.refsOf(ev); if (rs.length) ctx.refs = rs; }
+          if (ev.type === "exam" && ev.id != null) ctx.eventId = ev.id;
+          if (KOS.routinePlayer) KOS.routinePlayer.preflight(ctx); else KOS.show("focus", ctx);
+        } }, [el("span", { class: "k-ellipsis", text: firstAuto ? "▶ Start: " + firstAuto.label : "Start focus →" })]));
     }
     band.appendChild(el("div", { class: "k-home-hero-body" }, [ring, heroTxt, goal]));
     main.appendChild(band);
@@ -819,8 +794,7 @@
     paintUpNext();
     mid.appendChild(upnext);
 
-    /* Today and Upcoming — one row; a pair with nothing in it collapses to
-       one quiet line, and a lone populated card takes the full width */
+    /* Today and Upcoming — one row; an empty pair collapses cleanly */
     var todayItems = [];
     /* a timed event leaves the card once it is over: its end time, else its
        start plus its length, else its start (all-day events stay the day) */
@@ -867,7 +841,7 @@
       if (KOS.assignmentDetail) KOS.assignmentDetail(id, function () { KOS.show("home", undefined, { _nav: true }); });
       else KOS.show("assignments");
     }
-    var counts = KOS.calendar.countdowns ? KOS.calendar.countdowns(null, 5) : [];
+    var counts = KOS.calendar.countdowns ? KOS.calendar.countdowns(null, 12) : [];
     var urgent = (KOS.assignments && KOS.assignments.urgent ? KOS.assignments.urgent() : []).filter(function (a) { return KOS.assignments.isOverdue(a); });
     /* 27m: Goals are the Upcoming card's second view (Upcoming | Goals, like
        the Focus card's Focus | Review), per device in state.ui.homeUpcoming */
@@ -940,37 +914,48 @@
           var ringCol = el("span", { class: "k-home-goal-ringcol" }, left == null ? [ring] : [ring, " ", el("span", { class: "k-home-goalnum-lbl", text: left === 1 ? "day left" : "days left" })]);
           var chipKind = KOS.goalsUI ? KOS.goalsUI.paceKind(g) : g._pace;
           var w = KOS.goalsUI ? KOS.goalsUI.word : function (x, v) { return String(v); };
+          var curTxt = (KOS.goalsUI && (KOS.goalsUI.isMoney(g) || g._unit === "hours")) || !g._unit
+            ? w(g, g._current) : (g._current == null ? "–" : String(Math.round(g._current * 10) / 10));
           gl.appendChild(el("button", { type: "button", class: "k-day-row", "data-ui": "home.goal-row", onclick: function () { KOS.show("goals", { id: g.id }); } }, [
             ringCol,
             el("span", { class: "k-day-txt" }, [el("span", { class: "k-day-title", text: g.title }),
               el("span", { class: "k-home-goal-sub" }, [chipKind ? KOS.ui.paceChip(chipKind) : null,
-                el("span", { class: "k-day-sub", text: w(g, g._current) + " of " + w(g, g._target) + (left === 0 ? " · ends tonight" : end ? " · by " + end.slice(8, 10).replace(/^0/, "") + " " + ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][+end.slice(5, 7) - 1] : "") })].filter(Boolean))])]));
+                el("span", { class: "k-day-sub", text: curTxt + " of " + w(g, g._target) + (left === 0 ? " · ends tonight" : end ? " · by " + end.slice(8, 10).replace(/^0/, "") + " " + MON[+end.slice(5, 7) - 1] : "") })].filter(Boolean))])]));
         });
       }, { archived: false });
       pair.appendChild(gcard);
     }
     if (hasUp && upMode === "upcoming") {
+      var isExam = function (c) { return c.kind === "exam" || (c.ev && c.ev.type === "exam"); };
+      var hasExam = counts.some(isExam);
+      var upLinkLabel = hasExam ? "Exams & deadlines →" : counts.length ? "Calendar →" : "Assignments →";
+      var upLinkGo = function () { KOS.show(hasExam ? "exams" : counts.length ? "calendar" : "assignments"); };
       var ucard = el("section", { class: "k-card", "data-ui": "cal.countdowns", "aria-label": "Upcoming" }, [
         liveGoals.length
           ? el("div", { class: "k-card-head" }, [el("h2", { class: "k-card-title", text: "Upcoming" }), el("span", { class: "k-card-meta", text: urgent.length ? urgent.length + " overdue" : "nothing overdue" }), upSwitch()])
-          : cardHead("Upcoming", urgent.length ? urgent.length + " overdue" : "nothing overdue", "Tracker →", function () { KOS.show("assignments"); })
+          : cardHead("Upcoming", urgent.length ? urgent.length + " overdue" : "nothing overdue", upLinkLabel, upLinkGo)
       ]);
       if (urgent.length) KOS.ui.state(ucard, "overdue", true);
-      urgent.slice(0, 2).forEach(function (a) {
+      var pickU = urgent.slice(0, 2);
+      var slots = Math.max(0, 3 - pickU.length);
+      var pickC = counts.slice(0, slots);
+      var nextExam = counts.filter(isExam)[0];
+      if (nextExam && slots > 0 && pickC.indexOf(nextExam) === -1) pickC[pickC.length - 1] = nextExam;
+      pickU.forEach(function (a) {
         var late = -KOS.assignments.daysLeft(a);
         ucard.appendChild(el("button", { type: "button", class: "k-day-row", "data-ui": "asg.urgent cal.countdown-item",
           onclick: function () { openAssignment(a.id); } }, [
-          el("span", { class: "k-days-dot", "data-state": "late", text: String(late) }),
+          el("span", { class: "k-days-dot", "data-state": "late", "aria-hidden": "true", text: late + "d" }),
           el("span", { class: "k-day-txt" }, [
             el("span", { class: "k-day-title", text: a.title }),
-            el("span", { class: "k-day-sub", text: late + " day" + (late === 1 ? "" : "s") + " overdue" + (a.subject ? " · " + a.subject : "") })
+            el("span", { class: "k-day-sub", text: late + " day" + (late === 1 ? "" : "s") + " overdue" + (a.subject ? " · " + (SUBJ_SHORT[a.subject] || a.subject) : "") })
           ])
         ]));
       });
-      counts.slice(0, Math.max(0, 3 - Math.min(2, urgent.length))).forEach(function (c) {
+      pickC.forEach(function (c) {
         ucard.appendChild(el("button", { type: "button", class: "k-day-row", "data-ui": "cal.countdown-item" + (c.kind === "assignment" ? " asg.urgent" : ""),
           onclick: function () { KOS.calendar.openCountdown(c, function () { KOS.show("home", undefined, { _nav: true }); }); } }, [
-          el("span", { class: "k-days-dot", "data-state": c.days === 0 ? "now" : null, text: String(c.days) }),
+          el("span", { class: "k-days-dot", "data-state": c.days === 0 ? "now" : null, "aria-hidden": "true", text: c.days + "d" }),
           el("span", { class: "k-day-txt" }, [
             el("span", { class: "k-day-title", text: c.title }),
             el("span", { class: "k-day-sub", text: (c.days === 0 ? "today" : "in " + c.days + " day" + (c.days === 1 ? "" : "s")) + " · " + c.meta })
@@ -990,9 +975,14 @@
         ]),
         el("span", { class: "k-home-rev-go", "aria-hidden": "true", text: "›" })
       ]));
-      /* with the Goals switch in the head, the way to the tracker moves to
-         the foot, as "All goals →" does on the other side */
-      if (liveGoals.length) ucard.appendChild(el("button", { type: "button", class: "k-link k-home-goals-all", text: "Tracker →", onclick: function () { KOS.show("assignments"); } }));
+      var hiddenUp = (urgent.length - pickU.length) + (counts.length - pickC.length);
+      if (hiddenUp > 0 || liveGoals.length) {
+        ucard.appendChild(el("div", { class: "k-home-up-foot" }, [
+          hiddenUp > 0 ? el("button", { type: "button", class: "k-link k-home-up-more", "data-ui": "home.upcoming-more",
+            text: "+" + hiddenUp + " more", onclick: upLinkGo }) : null,
+          liveGoals.length ? el("button", { type: "button", class: "k-link k-home-goals-all", text: upLinkLabel, onclick: upLinkGo }) : null
+        ].filter(Boolean)));
+      }
       pair.appendChild(ucard);
     }
     mid.appendChild(pair);
@@ -1000,21 +990,15 @@
     /* Study hours — this week, Monday to Sunday */
     var days = weekIsos.map(function (iso) { return { iso: iso, h: subjectHoursOn(iso) }; });
     var weekH = days.reduce(function (a, d) { return a + d.h; }, 0);
-    /* the comparison is like for like: this week so far against the SAME
-       days of last week (Monday to today's weekday). Against the whole of
-       last week, a Thursday always read as a loss — and the bare figure
-       never said what it was compared with. */
+    /* Compare same weekdays of this week vs last week. */
     var lastWeekH = 0, daysIn = weekIsos.filter(function (iso) { return iso <= today; }).length;
     for (var lw = 0; lw < daysIn; lw++) { var ld = new Date(weekStart); ld.setDate(weekStart.getDate() - 7 + lw); lastWeekH += subjectHoursOn(isoOf(ld)); }
     var weekSess = KOS.sessions.all().filter(function (s) { return subjectSecs(s) > 0 && weekIsos.indexOf(s.date) !== -1; }).length;   /* Focus sessions on a subject, as the hours (HR-05) */
     var goalH = dailyGoalMins() / 60, goalT = fmtH(goalH) + "h";
     var peak = Math.max(goalH, days.reduce(function (a, d) { return Math.max(a, d.h); }, 0));
-    /* every bar and the goal line are measured in ONE track per column
-       (a bar is h% of it, the goal 2/peak of it), and the goal's label has
-       its own column at the end, clear of the bars (after release: the
-       label sat on Sunday's bar and the line missed the bars' scale) */
+    /* Bar and goal line share one track; goal label sits in its own column. */
     var goalPct = Math.round(100 * goalH / peak);
-    var chart = el("div", { class: "k-hours-chart", "data-ui": "home.week", role: "img",
+    var chart = el("div", { class: "k-hours-chart", "data-ui": "home.week", role: "img", hidden: weekH ? null : "",
       "aria-label": "Study hours this week: " + days.filter(function (d) { return d.iso <= today; }).map(function (d) { return shortDay(d.iso) + " " + fmtH(d.h) + "h"; }).join(", ") + ". Goal " + fmtH(goalH) + " hour" + (goalH === 1 ? "" : "s") + " a day." },
       days.map(function (d, i) {
         var future = d.iso > today, isToday = d.iso === today;
@@ -1096,11 +1080,7 @@
       ])
     ]);
     var desks = el("div", { class: "k-desks" });
-    /* HR-01: the desks you are working at come first. In the fixed subject
-       order, with Code and Japanese started, Mind and Creatives were the 6th
-       and 7th columns of a row showing four, scrolled out of sight with no
-       sign they were there. Most recently studied first (any session or
-       stretch in that subject), the rest in the usual order after. */
+    /* Most recently studied desks first. */
     var lastAt = {};
     KOS.sessions.all().forEach(function (e) {
       if (!e || e.type === "media" || e.type === "correction" || e.type === "todo") return;
