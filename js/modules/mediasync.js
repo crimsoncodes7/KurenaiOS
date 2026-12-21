@@ -239,7 +239,7 @@
                 btn.disabled = false;
                 if (err3) {
                   syncNote(syncStatus, err3.message, true);
-                  if (err3.kind === "auth") { KOS.anilist.disconnect(function () { renderConn(); }); }
+                  if (err3.kind === "auth") { KOS.anilist.disconnect(function () { renderConn(); renderAuto(); }); }
                   return;
                 }
                 syncNote(syncStatus, "Done — " + doneWording(res) +
@@ -266,7 +266,7 @@
             syncButton("Anime", "anime", "anime", true),
             syncButton("Manga (Books)", "books", "manga"),
             el("button", { type: "button", class: "k-btn k-btn--quiet k-sy-end", text: "Disconnect", onclick: function () {
-              KOS.anilist.disconnect(function () { KOS.ui.toast("Token removed."); renderConn(); });
+              KOS.anilist.disconnect(function () { KOS.ui.toast("Token removed."); renderConn(); renderAuto(); });
             } })
           ]));
           return;
@@ -287,7 +287,7 @@
             KOS.ui.toast("Approve on AniList, then copy the token it shows into the field below.");
           });
         } });
-        var tokIn = el("input", { type: "password", class: "k-input", "aria-label": "AniList access token", placeholder: "The token AniList showed you" });
+        var tokIn = el("input", { type: "password", class: "k-input", "aria-label": "AniList access token", placeholder: "Access token" });
         var verifyBtn = el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", text: "Save & verify", onclick: function () {
           var tok = tokIn.value.trim();
           if (!tok) { KOS.ui.toast("Paste the token first.", true); return; }
@@ -300,6 +300,7 @@
               if (err2) { KOS.ui.toast(err2.message, true); return; }
               KOS.ui.toast("Connected as " + viewer.name + ".");
               renderConn();
+              renderAuto();
             });
           });
         } });
@@ -346,7 +347,7 @@
                 syncBtn.disabled = false;
                 if (err3) {
                   syncNote(vnStatus, err3.message, true);
-                  if (err3.kind === "auth") { KOS.vndb.disconnect(function () { renderVndb(); }); }
+                  if (err3.kind === "auth") { KOS.vndb.disconnect(function () { renderVndb(); renderAuto(); }); }
                   return;
                 }
                 syncNote(vnStatus, "Done — " + doneWording(res) +
@@ -366,7 +367,7 @@
           vndbBody.appendChild(el("div", { class: "k-sy-actions" }, [
             syncBtn,
             el("button", { type: "button", class: "k-btn k-btn--quiet k-sy-end", text: "Disconnect", onclick: function () {
-              KOS.vndb.disconnect(function () { KOS.ui.toast("Token removed."); renderVndb(); });
+              KOS.vndb.disconnect(function () { KOS.ui.toast("Token removed."); renderVndb(); renderAuto(); });
             } })
           ]));
           return;
@@ -386,6 +387,7 @@
               if (err2) { KOS.ui.toast(err2.message, true); return; }
               KOS.ui.toast("Connected as " + user.username + ".");
               renderVndb();
+              renderAuto();
             });
           });
         } });
@@ -417,52 +419,67 @@
       title: "Autonomous sync", tag: "Hands-free · both directions", className: "k-sy-card--auto",
       note: "Once connected, nothing here needs pressing: local edits push out by themselves (debounced, since 3d), and the app PULLS your AniList (anime + manga) and VNDB lists every 15 minutes, on coming back online, and when the tab wakes past the interval — so updates made elsewhere (mal-sync marking an episode watched, edits on the sites) appear here on their own. Progress a pull discovers was made elsewhere earns the normal XP/gold trickle, sized to what actually advanced — echoes of this app's own pushes are recognised by a per-entry watermark and never rewarded twice. AniList pulls mirror the list 1:1 (what AniList no longer carries is removed; the physical shelf survives); VNDB pulls are plain update-and-add. Still last-write-wins: whichever side wrote most recently overwrites the other."
     }, [autoBody]));
+    var autoSeq = 0;
     function renderAuto() {
+      var seq = ++autoSeq;
       autoBody.innerHTML = "";
       KOS.autosync.enabled(function (e0, on) {
-        var toggle = el("input", { type: "checkbox", role: "switch", class: "k-switch", "data-ui": "sync.auto-toggle", "aria-label": "Autonomous sync every 15 minutes" });
-        toggle.checked = on;
-        toggle.addEventListener("change", function () {
-          KOS.autosync.setEnabled(toggle.checked, function () {
-            KOS.ui.toast(toggle.checked ? "Autonomous sync on — pulls every 15 minutes and on reconnect." : "Autonomous sync off — pulls only when you press Sync now.");
-            renderAuto();
+        KOS.mediadb.getKV("anilist.token", function (_ea, aniTok) {
+          KOS.mediadb.getKV("vndb.token", function (_ev, vndbTok) {
+            if (seq !== autoSeq) return;
+            var connected = !!(aniTok || vndbTok);
+            var toggle = el("input", { type: "checkbox", role: "switch", class: "k-switch", "data-ui": "sync.auto-toggle", "aria-label": "Autonomous sync every 15 minutes" });
+            toggle.checked = connected && !!on;
+            toggle.disabled = !connected;
+            toggle.addEventListener("change", function () {
+              KOS.autosync.setEnabled(toggle.checked, function () {
+                KOS.ui.toast(toggle.checked ? "Autonomous sync on — pulls every 15 minutes and on reconnect." : "Autonomous sync off — pulls only when you press Sync now.");
+                renderAuto();
+              });
+            });
+            var runBtn = el("button", { type: "button", class: "k-btn k-btn--sm", "data-ui": "sync.auto-run", text: "⟳ Run a cycle now", onclick: function () {
+              runBtn.disabled = true;
+              runBtn.textContent = "⟳ Syncing…";
+              KOS.autosync.runOnce(function (err, report) {
+                runBtn.disabled = false;
+                runBtn.textContent = "⟳ Run a cycle now";
+                if (!report) { KOS.ui.toast("Nothing to do — autosync is off, offline, or already running."); return; }
+                renderAuto();
+              });
+            } });
+            runBtn.disabled = !connected;
+            var last = el("b", { class: "k-mono", text: "—" });
+            var statusLine = el("p", { class: "k-sy-status", "data-ui": "sync.status" });
+            if (!connected) {
+              statusLine.textContent = "";
+            } else {
+              KOS.mediadb.getKV("autosync.lastReport", function (e1, rep) {
+                if (seq !== autoSeq) return;
+                if (!rep) { statusLine.textContent = on ? "No automatic cycle has run yet this session — the first fires shortly after boot." : ""; return; }
+                last.textContent = new Date(rep.ts).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+                var bits = [];
+                [["anime", rep.anilist && rep.anilist.anime], ["manga", rep.anilist && rep.anilist.books], ["vn", rep.vndb]].forEach(function (x) {
+                  if (x[1]) bits.push(x[0] + " " + (x[1].added + x[1].updated) + " touched" +
+                    ((x[1].rewards || []).length ? ", " + x[1].rewards.length + " rewarded" : ""));
+                });
+                if (rep.pushesRetried) bits.push(rep.pushesRetried + " stranded push" + (rep.pushesRetried === 1 ? "" : "es") + " retried");
+                statusLine.textContent = (bits.length ? bits.join(" · ") : "Nothing to reconcile") +
+                  (rep.errors && rep.errors.length ? " · " + rep.errors.length + " issue" + (rep.errors.length === 1 ? "" : "s") + ": " + rep.errors[0] : "") + ".";
+              });
+            }
+            var toggleWrap = el("label", { class: "k-sy-switch-wrap" }, [toggle]);
+            autoBody.appendChild(el("div", { class: "k-sy-auto-row" }, [
+              toggleWrap,
+              el("div", { class: "k-sy-auto-copy" }, [
+                el("b", { text: !connected ? "Waiting for a provider" : on ? "On" : "Off" }),
+                el("span", { class: "k-muted", text: !connected ? "Nothing to sync yet — connect AniList or VNDB above." : on ? "Pulls every 15 minutes and on reconnect." : "Pulls only when you press Sync now." })
+              ]),
+              el("div", { class: "k-sy-auto-last" }, [el("span", { class: "k-muted", text: "Last cycle" }), last])
+            ]));
+            autoBody.appendChild(statusLine);
+            autoBody.appendChild(el("div", { class: "k-sy-actions" }, [runBtn]));
           });
         });
-        var runBtn = el("button", { type: "button", class: "k-btn k-btn--sm", "data-ui": "sync.auto-run", text: "⟳ Run a cycle now", onclick: function () {
-          runBtn.disabled = true;
-          runBtn.textContent = "⟳ Syncing…";
-          KOS.autosync.runOnce(function (err, report) {
-            runBtn.disabled = false;
-            runBtn.textContent = "⟳ Run a cycle now";
-            if (!report) { KOS.ui.toast("Nothing to do — autosync is off, offline, or already running."); return; }
-            renderAuto();
-          });
-        } });
-        var last = el("b", { class: "k-mono", text: "—" });
-        var statusLine = el("p", { class: "k-sy-status", "data-ui": "sync.status" });
-        KOS.mediadb.getKV("autosync.lastReport", function (e1, rep) {
-          if (!rep) { statusLine.textContent = on ? "No automatic cycle has run yet this session — the first fires shortly after boot." : ""; return; }
-          last.textContent = new Date(rep.ts).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-          var bits = [];
-          [["anime", rep.anilist && rep.anilist.anime], ["manga", rep.anilist && rep.anilist.books], ["vn", rep.vndb]].forEach(function (x) {
-            if (x[1]) bits.push(x[0] + " " + (x[1].added + x[1].updated) + " touched" +
-              ((x[1].rewards || []).length ? ", " + x[1].rewards.length + " rewarded" : ""));
-          });
-          if (rep.pushesRetried) bits.push(rep.pushesRetried + " stranded push" + (rep.pushesRetried === 1 ? "" : "es") + " retried");
-          statusLine.textContent = "Last cycle " + new Date(rep.ts).toLocaleString() +
-            (bits.length ? " — " + bits.join(" · ") : " — nothing to reconcile") +
-            (rep.errors && rep.errors.length ? " · " + rep.errors.length + " issue" + (rep.errors.length === 1 ? "" : "s") + ": " + rep.errors[0] : "") + ".";
-        });
-        autoBody.appendChild(el("div", { class: "k-sy-auto-row" }, [
-          toggle,
-          el("div", { class: "k-sy-auto-copy" }, [
-            el("b", { text: on ? "On" : "Off" }),
-            el("span", { class: "k-muted", text: on ? "Pulls every 15 minutes and on reconnect." : "Pulls only when you press Sync now." })
-          ]),
-          el("div", { class: "k-sy-auto-last" }, [el("span", { class: "k-muted", text: "Last cycle" }), last])
-        ]));
-        autoBody.appendChild(statusLine);
-        autoBody.appendChild(el("div", { class: "k-sy-actions" }, [runBtn]));
       });
     }
     renderAuto();

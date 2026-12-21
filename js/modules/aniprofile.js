@@ -131,11 +131,12 @@
   }
   /* ⟳ Refresh, when it was fetched, and the two local image overrides */
   function actionRow(onRefresh, fetchedAt, onBanner, onAvatar) {
+    var bannerBtn = el("button", { type: "button", class: "k-btn k-btn--sm k-btn--quiet", text: "✎ Banner", onclick: onBanner });
+    var avatarBtn = el("button", { type: "button", class: "k-btn k-btn--sm k-btn--quiet", text: "✎ Avatar", onclick: onAvatar });
     return el("div", { class: "k-pf-actions", "data-ui": "profile.actions" }, [
       el("button", { type: "button", class: "k-btn k-btn--sm", "data-ui": "profile.refresh", text: "⟳ Refresh", onclick: onRefresh }),
       el("span", { class: "k-muted k-pf-fetched", text: "Updated " + new Date(fetchedAt).toLocaleTimeString() }),
-      el("button", { type: "button", class: "k-btn k-btn--sm k-btn--quiet", text: "✎ Banner", onclick: onBanner }),
-      el("button", { type: "button", class: "k-btn k-btn--sm k-btn--quiet", text: "✎ Avatar", onclick: onAvatar })
+      el("div", { class: "k-cluster k-pf-art-actions" }, [bannerBtn, avatarBtn])
     ]);
   }
   KOS.profileParts = { hero: profileHero, actions: actionRow, section: section, band: band, stat: stat, note: note };
@@ -159,7 +160,11 @@
     function saveVisual(next, data, fetchedAt) {
       visual = next || {};
       KOS.mediadb.setKV(visualKey, visual, function (err) {
-        if (err) { KOS.ui.toast("Could not save profile images: " + err.message, true); return; }
+        if (err) {
+          if (KOS.medview && KOS.medview.failToast) KOS.medview.failToast("save profile images", err);
+          else KOS.ui.toast("Couldn't save profile images. Try again.", true);
+          return;
+        }
         render(data, fetchedAt);
       });
     }
@@ -248,15 +253,20 @@
 
       function renderOverview() {
         if (v.about) pane.appendChild(section("About me", null, [el("blockquote", { class: "k-pf-about", text: v.about })]));
-        var days = an.minutesWatched ? (an.minutesWatched / 1440) : 0;
-        pane.appendChild(section("Anime overview", "as AniList counts it (mean score /100)", [band([
-          stat(an.count || 0, "Anime"), stat(an.episodesWatched || 0, "Episodes"),
-          stat(days ? days.toFixed(1) : "0", "Days watched"), stat(an.meanScore || 0, "Mean score")
-        ])]));
-        pane.appendChild(section("Manga overview", null, [band([
-          stat(mg.count || 0, "Manga"), stat(mg.chaptersRead || 0, "Chapters"),
-          stat(mg.volumesRead || 0, "Volumes"), stat(mg.meanScore || 0, "Mean score")
-        ])]));
+        var anTiles = [
+          an.episodesWatched ? stat(an.episodesWatched, "Episodes watched") : null,
+          an.minutesWatched ? stat(Math.round(an.minutesWatched / 60), "Hours watched") : null
+        ].filter(Boolean);
+        var mgTiles = [
+          mg.chaptersRead ? stat(mg.chaptersRead, "Chapters read") : null,
+          mg.volumesRead ? stat(mg.volumesRead, "Volumes read") : null,
+          mg.meanScore ? stat((mg.meanScore / 10).toFixed(1) + " / 10", "Mean score") : null
+        ].filter(Boolean);
+        if (anTiles.length) pane.appendChild(section("Anime overview", "as AniList counts it", [band(anTiles)]));
+        if (mgTiles.length) pane.appendChild(section("Manga overview", null, [band(mgTiles)]));
+        if (!anTiles.length && !mgTiles.length && !v.about) {
+          pane.appendChild(note("No anime or manga statistics on this AniList account yet."));
+        }
       }
 
       function renderAnalytics() {

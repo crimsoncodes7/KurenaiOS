@@ -35,16 +35,7 @@
   var AXIS = "var(--line)";
   var DEFAULT_C = "var(--accent)";
 
-  /* ---- readable axes (audit MTX-4 / U-19, Category 7 Phase D) ----
-     "Charts have no axes, no gridlines, no tooltips; category labels
-     render at ~7px." A chart nobody can read is decoration with a
-     misleading claim to authority. Everything below now has:
-       · a value axis with gridlines and its own labels,
-       · an 11px label floor — the same floor Phase B set for the UI,
-       · a <title> on every mark, so hovering says what it is,
-       · honest label handling: a label that will not fit is wrapped or
-         angled, never silently truncated to nine characters.          */
-  var FONT = 11;          // the floor, everywhere
+  var FONT = 11;
   var GRID = "var(--line)";
 
   /* pick ~3 round gridline values up to max */
@@ -82,7 +73,7 @@
     opts = opts || {};
     var compact = !!opts.compact;
     var W = opts.width || 560, H = opts.height || (compact ? 132 : 196);
-    var padB = compact ? 34 : 40, padT = 12, padL = opts.axis === false ? 8 : 34, padR = 10;
+    var padB = compact ? 34 : 40, padT = FONT + 8, padL = opts.axis === false ? 8 : 34, padR = 10;
     var s = svgEl(W, H);
     var max = Math.max(1, opts.max || data.reduce(function (a, d) { return Math.max(a, d.value); }, 0));
     var n = data.length;
@@ -185,7 +176,7 @@
     return el("ul", { class: "k-hbar", "data-ui": "chart.hbar" }, data.map(function (d) {
       var pct = Math.max(1, Math.round(100 * d.value / max));
       return el("li", { class: "k-hbar-row", title: d.label + ": " + d.value }, [
-        el("span", { class: "k-hbar-label", text: String(d.label) }),
+        el("span", { class: "k-hbar-label", title: String(d.label), text: String(d.label) }),
         el("span", { class: "k-bar k-hbar-bar", "aria-hidden": "true",
           style: "--p: " + pct + "%; --bar-c: " + (d.color || opts.color || DEFAULT_C) }, [el("i")]),
         el("b", { class: "k-hbar-v k-mono", text: KOS.ui.num ? KOS.ui.num(d.value) : String(d.value) })

@@ -16,8 +16,6 @@
   var SUBJ = { compsci: "CS", maths: "Maths", it: "IT", code: "Code", ja: "Japanese" };
   var LINKED = [["", "Linked anywhere"], ["none", "Not linked"], ["topic", "To a topic"], ["assignment", "To an assignment"], ["exam", "To an assessment"], ["paper", "Past papers"], ["folder", "In a folder"]];
 
-  /* ---------------- folders (1C, UR-14) ---------------- */
-  /* name a folder: a small dialog, Enter saves */
   function folderName(title, value, done) {
     KOS.inkUI.dialog({ title: title, className: "k-files-folderdlg", hook: "files.folder-name", render: function (body, close, foot) {
       var input = el("input", { type: "text", class: "k-input", "aria-label": "Folder name", maxlength: 60, "data-ui": "files.folder-name-in" });
@@ -34,7 +32,6 @@
       setTimeout(function () { input.focus(); input.select(); }, 30);
     } });
   }
-  /* "Move to folder…": a file sits in one folder at most */
   function moveTo(r, after) {
     var cur = F().folderOf(r);
     function go(id, label) {
@@ -60,7 +57,6 @@
     } });
   }
 
-  /* ---------------- "Attach to…" (invariant 150: a link, never a copy) ---------------- */
   function attachTo(fileId, after) {
     var r = F().get(fileId);
     if (!r || r.store !== "files") { KOS.ui.toast("Past papers stay in the Paper library; keep one in your cloud to link it elsewhere."); return; }
@@ -68,7 +64,8 @@
       function link(l, label) {
         KOS.attach.addLink(r.fileId, l, function (err) {
           close();
-          KOS.ui.toast(err ? "That didn't work — " + err.message : "Linked to " + label + ". It's one file in two places, not a copy.", !!err);
+          if (err) console.warn("Link failed:", err);
+          KOS.ui.toast(err ? "Couldn't link that file. Try again." : "Linked to " + label + ". It's one file in two places, not a copy.", !!err);
           if (after) after();
         });
       }
@@ -96,7 +93,6 @@
       }
     } });
   }
-  /* "Where it's linked": each place, with Open and, for a link, Remove */
   function where(r, after) {
     if (typeof r === "string") r = F().get(r);
     if (!r) return;
@@ -136,13 +132,11 @@
       foot.appendChild(el("button", { type: "button", class: "k-btn k-btn--primary", text: "Save", onclick: function () {
         var v = input.value.trim();
         if (!v) { KOS.ui.toast("A file needs a name.", true); return; }
-        KOS.attach.rename(r.id, v, function (err) { close(); if (err) KOS.ui.toast("Rename failed: " + err.message, true); else if (after) after(); });
+        KOS.attach.rename(r.id, v, function (err) { close(); if (err) { console.warn("Rename failed:", err); KOS.ui.toast("Couldn't rename that file. Try again.", true); } else if (after) after(); });
       } }));
       setTimeout(function () { input.focus(); input.select(); }, 30);
     } });
   }
-  /* a file with writing on it goes out WITH the writing (F().withWriting),
-     unless asked for the original */
   function download(r, original) {
     F().blobOf(r, function (err, b) {
       if (err || !b) { if (r.store === "files" && !r.hasBlob) F().cloudOnly(r); else KOS.ui.toast("That file is not readable here.", true); return; }
@@ -175,7 +169,7 @@
   }
   function keepInCloud(r, after) {
     KOS.ui.confirm({ title: "Keep this paper in your cloud?", body: "A copy goes to your private storage (never the app's public site), so it opens on your other devices. Its writing syncs either way unless you keep it on this device.", confirm: "Keep in my cloud" },
-      function () { KOS.examPapers.keepInCloud(r.id, function (err) { KOS.ui.toast(err ? "That didn't work — " + err.message : "Kept in your cloud. It uploads with your next sync.", !!err); if (after) after(); }); });
+      function () { KOS.examPapers.keepInCloud(r.id, function (err) { if (err) console.warn("Keep in cloud failed:", err); KOS.ui.toast(err ? "Couldn't mark that paper for cloud sync. Try again." : "Kept in your cloud. It uploads with your next sync.", !!err); if (after) after(); }); });
   }
   function actions(r, after, uploaded) {
     var items = [{ label: "Open", onSelect: function () { F().open(r); } }, { label: "Where it's linked", onSelect: function () { where(r, after); } }];

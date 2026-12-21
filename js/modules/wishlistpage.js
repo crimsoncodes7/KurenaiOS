@@ -359,6 +359,8 @@
         rows.sort(function (a, b) { return (b.price || 0) - (a.price || 0) || a.id - b.id; });
       } else if (pref.sort === "recent") {
         rows.sort(function (a, b) { return (b.addedAt || 0) - (a.addedAt || 0); });
+      } else if (tab === "purchased") {
+        rows.sort(function (a, b) { return (b.purchasedAt || b.addedAt || 0) - (a.purchasedAt || a.addedAt || 0); });
       }
       var queue = el("section", { class: "k-pl-queue", "data-ui": "plan.queue", "aria-label": TAB_LABEL[tab] });
       listWrap.appendChild(queue);
@@ -371,18 +373,25 @@
         return;
       }
       var draggable = (tab === "wantToBuy" || tab === "waitingForRelease") && pref.sort === "priority" && !needle;
-      var list = el("div", { class: "k-pl-list", "data-ui": "plan.list" });
+      var list = el("div", { class: "k-pl-list", "data-ui": "plan.list", "data-tab": tab });
       /* the queue as columns (review B, after the reference planner's
          active-queue table): a header, then one row per item */
+      var cols = tab === "purchased"
+        ? ["Item", "Type", "Purchased", "Paid", "Collection", ""]
+        : ["", "Priority", "Item", "Type", "Release", "Price", "Collection", ""];
       list.appendChild(el("div", { class: "k-pl-row k-pl-row--head", "data-ui": "plan.head", "aria-hidden": "true" },
-        ["", "Priority", "Item", "Type", "Release", "Price", "Collection", ""].map(function (t) { return el("span", { class: "k-pl-h", text: t }); })));
+        cols.map(function (t) { return el("span", { class: "k-pl-h", text: t }); })));
       rows.forEach(function (it, i) { list.appendChild(itemRow(it, i + 1, draggable)); });
       queue.appendChild(list);
       if (draggable) {
         queue.appendChild(el("p", { class: "k-pl-hint k-muted", text: tab === "wantToBuy"
-          ? "Drag a row to set its priority. Tick one to try it against this month’s allowance."
-          : "Drag a row to set its priority." }));
-        enableDrag(list);
+          ? "Drag ⠿ or press Space then arrow keys to set priority. Tick one to try it against this month’s allowance."
+          : "Drag ⠿ or press Space then arrow keys to set priority." }));
+        KOS.ui.reorder(list, {
+          rows: "[data-ui~='plan.row']",
+          label: function (r) { var t = r.querySelector(".k-pl-title"); return t ? t.textContent : "Item"; },
+          onDrop: function (row) { commitOrder(list, row && row.getAttribute("data-rid")); }
+        });
       }
     }
 
@@ -474,13 +483,19 @@
 
     /* one queue row: tick/grip · rank · cover · title · link · price · actions */
     function itemRow(it, rank, draggable) {
-      var lead;
+      var grip = draggable ? el("button", { type: "button", class: "k-grip k-pl-grip", "data-reorder": "", "data-ui": "plan.grip",
+        "aria-label": "Reorder " + it.title, title: "Drag or press Space then arrow keys to reorder", text: "⠿" }) : null;
+      var lead = null;
       if (tab === "wantToBuy") {
-        lead = el("input", { type: "checkbox", class: "k-pl-check", "data-ui": "plan.check", "aria-label": "Simulate buying " + it.title });
-        lead.checked = !!selected[it.id];
-        lead.addEventListener("change", function () { selected[it.id] = lead.checked; renderBudget(); });
-      } else {
-        lead = el("span", { class: "k-pl-grip", "aria-hidden": "true", text: draggable ? "⋮⋮" : "" });
+        var check = el("input", { type: "checkbox", class: "k-pl-check", "data-ui": "plan.check", "aria-label": "Simulate buying " + it.title });
+        check.checked = !!selected[it.id];
+        check.addEventListener("change", function () { selected[it.id] = check.checked; renderBudget(); });
+        var checkWrap = el("label", { class: "k-pl-check-wrap" }, [check]);
+        lead = el("div", { class: "k-pl-lead" }, [checkWrap, grip].filter(Boolean));
+      } else if (tab === "waitingForRelease") {
+        lead = grip || el("span", { class: "k-pl-grip", "aria-hidden": "true" });
+      } else if (tab !== "purchased") {
+        lead = el("span", { class: "k-pl-grip", "aria-hidden": "true" });
       }
       var sub = [it.author, it.retailer].filter(Boolean).join(" · ");
       var link = it.linkedEntryId != null || it.linkedSyncId
@@ -493,12 +508,11 @@
           : (tab === "waitingForRelease" ? el("span", { class: "k-mchip", text: "date needed" }) : null),
         it.retailerUrl ? el("a", { class: "k-mchip", "data-tone": "link", href: it.retailerUrl, target: "_blank", rel: "noopener noreferrer",
           text: (it.retailer || "store") + " ↗", onclick: function (ev) { ev.stopPropagation(); } }) : null,
-        it.status === "purchased" && it.purchasedAt ? el("span", { class: "k-mchip", text: "bought " + monthKey(it.purchasedAt) }) : null,
         it.collectionHandoffError ? el("span", { class: "k-mchip", "data-tone": "crimson", title: it.collectionHandoffError, text: "Collection needs attention" }) : null
       ].filter(Boolean);
       var actions = el("div", { class: "k-pl-row-actions" }, [
         tab === "wantToBuy" || tab === "waitingForRelease"
-          ? el("button", { type: "button", class: "k-btn k-btn--sm", "data-ui": "plan.purchase", text: "Purchased",
+          ? el("button", { type: "button", class: "k-btn k-btn--sm", "data-ui": "plan.purchase", text: "Mark purchased",
             title: "Record this as bought: it joins spend history and hands off to Collection",
             onclick: function (ev) { ev.stopPropagation(); doPurchase(it); } }) : null,
         tab === "waitingForRelease" ? el("button", { type: "button", class: "k-btn k-btn--sm k-btn--quiet", text: "Move to buy",
@@ -510,6 +524,29 @@
           onclick: function (ev) { ev.stopPropagation(); itemEditor(it, renderPlanner); } })
       ].filter(Boolean));
 
+      facts = facts.filter(function (f) { return f.getAttribute("data-tone") !== "release"; });
+      var itemCell = el("div", { class: "k-pl-item" }, [
+        el("span", { class: "k-pl-cover" }, [KOS.medview.cover(it, MODULE_KANJI[it.module])]),
+        el("div", { class: "k-pl-main" }, [
+          el("div", { class: "k-pl-title", title: it.title, text: it.title }),
+          sub || it.notes ? el("div", { class: "k-pl-sub", text: sub || it.notes }) : null,
+          facts.length ? el("div", { class: "k-pl-facts" }, facts) : null
+        ].filter(Boolean))
+      ]);
+      if (tab === "purchased") {
+        var bought = el("span", { class: "k-pl-bought", "data-ui": "plan.bought-date" }, it.purchasedAt
+          ? [el("span", { class: "k-mono", text: dayKey(it.purchasedAt) }), el("small", { text: longDate(dayKey(it.purchasedAt)) })]
+          : [el("small", { text: "Date not recorded" })]);
+        return el("article", { class: "k-pl-row", "data-ui": "plan.row", "data-id": String(it.id) }, [
+          itemCell,
+          el("span", { class: "k-pl-type" }, [moduleTag(it.module)]),
+          bought,
+          el("span", { class: "k-pl-price k-mono", text: it.price ? money(it.price, it.currency) : "—" }),
+          link,
+          actions
+        ]);
+      }
+
       /* the release column: the date, then what it means today */
       var dd = daysUntil(it.releaseDate);
       var release = el("span", { class: "k-pl-rel" }, it.releaseDate ? [
@@ -517,27 +554,17 @@
         el("small", { "data-state": dd > 0 ? "soon" : null, text: dd > 0 ? "Pre-order · in " + dd + (dd === 1 ? " day" : " days") : dd === 0 ? "Out today" : "Available now" })
       ] : [el("small", { text: tab === "waitingForRelease" ? "Date needed" : "No date" })]);
       var tone = rank === 1 ? "high" : rank <= 3 ? "mid" : null;
-      facts = facts.filter(function (f) { return f.getAttribute("data-tone") !== "release"; });
-      var row = el("article", { class: "k-pl-row", "data-ui": "plan.row", "data-id": String(it.id),
-        draggable: draggable ? "true" : null }, [
+      return el("article", { class: "k-pl-row", "data-ui": "plan.row", "data-id": String(it.id),
+        "data-rid": draggable ? String(it.id) : null }, [
         lead,
-        el("span", { class: "k-pl-prio k-mono", "data-tone": tone, title: "Priority " + rank + " — drag to reorder", text: "#" + rank }),
-        el("div", { class: "k-pl-item" }, [
-          el("span", { class: "k-pl-cover" }, [KOS.medview.cover(it, MODULE_KANJI[it.module])]),
-          el("div", { class: "k-pl-main" }, [
-            el("div", { class: "k-pl-title", title: it.title, text: it.title }),
-            sub || it.notes ? el("div", { class: "k-pl-sub", text: sub || it.notes }) : null,
-            facts.length ? el("div", { class: "k-pl-facts" }, facts) : null
-          ].filter(Boolean))
-        ]),
+        el("span", { class: "k-pl-prio k-mono", "data-tone": tone, title: "Priority " + rank, text: "#" + rank }),
+        itemCell,
         el("span", { class: "k-pl-type" }, [moduleTag(it.module)]),
         release,
         el("span", { class: "k-pl-price k-mono", text: it.price ? money(it.price, it.currency) : "—" }),
         link,
         actions
       ]);
-      if (draggable) KOS.ui.state(row, "draggable", true);
-      return row;
     }
 
     /* 27n: Mark purchased says exactly what it will do, then does it */
@@ -578,7 +605,7 @@
         afterPurchase(it, was, v, medium);
       } });
       KOS.medview.dialogBox(overlay, "plan.buy-dialog", "Mark purchased", it.title + " · " + medium,
-        el("div", { class: "k-dialog-body k-pl-form", "data-ui": "ui.form" }, [
+        el("div", { class: "k-dialog-body k-pl-form k-pl-form--buy", "data-ui": "ui.form" }, [
           el("div", { class: "k-pl-two" }, [KOS.medview.field("Paid", price.node), KOS.medview.field("On", on)]),
           el("p", { class: "k-muted k-pl-guidance", text: "The wishlist price; change it if it differed." }),
           willList, monthNote]),
@@ -657,29 +684,14 @@
       }
     }
 
-    /* HTML5 drag reordering within the active tab (priority order only) */
-    function enableDrag(list) {
-      var dragEl = null;
-      list.querySelectorAll("[data-ui~='plan.row'][data-state~='draggable']").forEach(function (row) {
-        row.addEventListener("dragstart", function (ev) {
-          dragEl = row; KOS.ui.state(row, "dragging", true);
-          ev.dataTransfer.effectAllowed = "move";
-          try { ev.dataTransfer.setData("text/plain", row.dataset.id); } catch (e) {}
-        });
-        row.addEventListener("dragend", function () { KOS.ui.state(row, "dragging", false); dragEl = null; commitOrder(list); });
-        row.addEventListener("dragover", function (ev) {
-          ev.preventDefault();
-          if (!dragEl || dragEl === row) return;
-          var rect = row.getBoundingClientRect();
-          var after = (ev.clientY - rect.top) / rect.height > 0.5;
-          list.insertBefore(dragEl, after ? row.nextSibling : row);
-        });
-      });
-    }
-    function commitOrder(list) {
+    function commitOrder(list, movedRid) {
       var ids = Array.prototype.map.call(list.querySelectorAll("[data-ui~='plan.row']"), function (r) { return Number(r.dataset.id); });
       reorder(tab, ids);
       renderList();
+      if (movedRid != null) {
+        var again = listWrap.querySelector("[data-rid='" + movedRid + "'] [data-reorder]");
+        if (again) again.focus();
+      }
     }
 
     /* ---- purchase history: charts only once they can say something

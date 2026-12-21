@@ -1,4 +1,3 @@
-/* Kurenai OS — modules/assignments.js */
 (function () {
   "use strict";
   var el = KOS.ui.el;
@@ -277,7 +276,6 @@
           subs.length ? el("span", { class: "k-mono k-muted", text: subs.filter(function (s) { return s.done; }).length + " / " + subs.length }) : null].filter(Boolean)),
         subWrap
       ]));
-
       var linked = A().topicsOf(a);
       if (linked.length) {
         host.appendChild(block("Related topics", el("div", { class: "k-asg-chips" }, linked.map(function (t) {
@@ -285,14 +283,13 @@
             text: shortSubj(t.subject) + " " + t.ref, onclick: function () { if (o.onLeave) o.onLeave(); KOS.show("ref", { subject: t.subject, ref: t.ref }); } });
         }))));
       }
-
       var attWrap = el("div", { class: "k-asg-att" });
       host.appendChild(block("Attachments", attWrap));
       if (KOS.attach && KOS.attach.available && KOS.attach.available()) {
         var fileIn = el("input", { type: "file", class: "sr-only", tabindex: "-1", "aria-hidden": "true", onchange: function () {
           if (!fileIn.files[0]) return;
           KOS.attach.add(a.subject || "_", A().attachRef(a), fileIn.files[0], function (err) {
-            if (err) KOS.ui.toast("Upload failed: " + err.message, true);
+            if (err) { console.warn(err); KOS.ui.toast("Couldn't upload that file. Try again.", true); }
             else { KOS.ui.toast("Attached."); repaint(); }
             fileIn.value = "";
           });
@@ -324,7 +321,6 @@
         attWrap.appendChild(el("p", { class: "k-muted", text: "File attachments need IndexedDB, which this context doesn't provide." }));
       }
       if (a.notes) host.appendChild(block("Notes", el("p", { class: "k-asg-text", text: a.notes })));
-
       var actions = el("div", { class: "k-asg-actions", "data-ui": "asg.detail-actions" });
       var fin = a.status === "complete" || a.status === "submitted";
       var reopenTo = a.progress > 0 ? "inProgress" : "notStarted";

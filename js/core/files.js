@@ -1,36 +1,4 @@
-/* Kurenai OS — core/files.js · KOS.files
-   ONE FILE LAYER for the whole app (roadmap 5.11, docs/files-plan.md
-   R1–R4, invariants 150–153).
-
-   AN INDEX, NOT A NEW STORE (decision A). The blobs stay where they are:
-   topic and assignment files in `kurenai-os-files` (KOS.attach: synced
-   metadata, the binary to your private bucket), past papers in
-   `kurenai-os-papers` (KOS.examPapers: this device only, invariant 125).
-   KOS.files reads both into one list of records, kept in memory so the
-   Files page, search and every record's own files read it at once:
-
-     {fileId, store "files"|"papers", id, name, aliases, mime, size, kind,
-      hash, links [{kind, id}], subject, note, added, updatedAt, hasBlob,
-      evicted, local, paper, sitting, pkind, part, origin}
-
-   ONE FILE, MANY LINKS (invariant 150). A file stored twice (the same
-   SHA-256) is linked again; a paper and an attachment with one hash show
-   as ONE file, and the attachment's kind is promoted (only ever up).
-
-   TEXT INSIDE FILES (§3, adjusted). Each PDF's text layer is read once,
-   on the device, by pdf.js in its own worker — a background queue, one
-   file at a time, a page per idle slice — into `kurenai-os-filetext`
-   ({fileId, pages, at}). A folder import never waits on it; a file still
-   queued says "Indexing…". No OCR: a scan has no text. Freeing space
-   (invariant 150) keeps the text and the ink.
-
-   ONE VIEWER (invariant 152). KOS.files.open is the one way a file
-   opens: a PDF in the app's viewer with its ink layer, a picture made
-   into a one-page PDF in memory so it takes ink the same way (the
-   original is never changed, invariant 151), text and anything else full
-   screen with Share and Download.
-
-   Reads write nothing; a change dispatches `kos-files`.                 */
+/* Kurenai OS — core/files.js · KOS.files (invariants 150–153) */
 (function () {
   "use strict";
   window.KOS = window.KOS || {};
@@ -360,7 +328,7 @@
       if (online && signed && KOS.cloudsync && KOS.cloudsync.downloadFile) foot.appendChild(el("button", { type: "button", class: "k-btn k-btn--primary", "data-ui": "files.download-cloud", text: "Download and open", onclick: function (e) {
         var b = e.currentTarget; b.disabled = true; b.textContent = "Downloading…";
         KOS.cloudsync.downloadFile(r.fileId, function (err) {
-          if (err) { b.disabled = false; b.textContent = "Download and open"; KOS.ui.toast("Download failed: " + err.message, true); return; }
+          if (err) { console.warn("Download failed:", err); b.disabled = false; b.textContent = "Download and open"; KOS.ui.toast("Couldn't download that file. Try again.", true); return; }
           close();
           refresh(function () { open(r.fileId); });
         });
@@ -382,13 +350,14 @@
     var links = A().linksOf(raw), others = links.filter(function (l) { return !(l.kind === link.kind && l.id === String(link.id)); });
     if (others.length) {
       A().removeLink(raw.fileId, link, function (err) {
-        KOS.ui.toast(err ? "That didn't work — " + err.message : "Removed from here. It's still linked to " + others.map(linkLabel).slice(0, 2).join(", ") + ".", !!err);
+        if (err) console.warn("Remove link failed:", err);
+        KOS.ui.toast(err ? "Couldn't remove that link. Try again." : "Removed from here. It's still linked to " + others.map(linkLabel).slice(0, 2).join(", ") + ".", !!err);
         if (cb) cb(err);
       });
       return;
     }
     KOS.ui.confirm({ title: "Delete “" + raw.name + "”?", body: "Nothing else links this file, so removing it deletes it" + (writing(fromAttach(Object.assign({ links: [] }, raw))) ? " (your writing on it stays in your ink)" : "") + ".", danger: true, confirm: "Delete" }, function () {
-      A().remove(raw.id, function (err) { KOS.ui.toast(err ? "Delete failed: " + err.message : "File deleted.", !!err); if (cb) cb(err); });
+      A().remove(raw.id, function (err) { if (err) console.warn("Delete failed:", err); KOS.ui.toast(err ? "Couldn't delete that file. Try again." : "File deleted.", !!err); if (cb) cb(err); });
     });
   }
 
