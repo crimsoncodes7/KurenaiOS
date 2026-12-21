@@ -243,6 +243,10 @@
 }
 
 @media (max-width: 700px) {
+/* SH-14: tidy 2-column section grid on phones instead of a ragged wrap cloud */
+.k-help-nav-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-6); }
+.k-help-group:has(> .k-help-group-h[hidden]) { display: none; }
+.k-help-group-h { inline-size: 100%; min-inline-size: 0; justify-content: flex-start; gap: var(--sp-6); padding: var(--sp-8) var(--sp-10); border-radius: var(--r-12); }
 .k-files-empty-hero { flex-direction: column; align-items: flex-start; gap: var(--sp-12); padding: var(--sp-16); }
 .k-files-empty-art { inline-size: var(--empty-art-sm); }
 /* frame 15m: the alert settings are ⋯'s sheet; a title wraps to two lines */
@@ -387,6 +391,8 @@ button.k-files-way:hover { background: var(--s2); }
 /* the report's summary and file/scan controls on touch (invariant 69) */
 @media (pointer: coarse) {
 .k-bk-report > summary { min-block-size: var(--hit-coarse); }
+.k-nt-switch-row { min-block-size: var(--hit-coarse); }
+.k-nt-time { min-block-size: var(--hit-coarse); }
 .k-files-subj { gap: var(--sp-8); }
 .k-files-chip { min-inline-size: var(--hit-coarse); min-block-size: var(--hit-coarse); justify-content: center; }
 .k-files-inkf { min-block-size: var(--hit-coarse); }

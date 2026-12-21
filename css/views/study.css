@@ -20,6 +20,7 @@ display: grid;
 grid-template-columns: auto minmax(0, 1.35fr) minmax(0, 1fr);
 gap: var(--sp-28);
 align-items: center;
+min-block-size: var(--subj-hero-h);
 padding: var(--sp-24) var(--sp-28);
 border-radius: var(--r-24);
 background: linear-gradient(120deg, color-mix(in oklch, var(--subj-c) 14%, var(--s1)), var(--s1) 55%);
@@ -28,6 +29,9 @@ position: relative;
 isolation: isolate;
 overflow: hidden;
 }
+/* ST-08: one shared hero height and path-strip geometry across all four study spaces */
+.k-subj-hero:is(.k-cx-hero, .k-ja-hero, .k-mind-hero, .k-cr-hero) { grid-template-rows: minmax(0, 1fr) auto; row-gap: var(--sp-14); align-items: center; min-block-size: var(--subj-space-hero-h); }
+.k-cx-hero-path, .k-ja-hero-path, .k-mind-hero-path, .k-cr-hero-path { grid-column: 1 / -1; align-self: end; min-inline-size: 0; padding-block-start: var(--sp-12); border-block-start: var(--hairline) solid var(--line); }
 /* the desk's painting (34l): the focal side right, the hue on the ring only;
    a desk carries words on both sides, so its scrim holds the right half too */
 .k-subj-hero > .k-art { --art-pos: 70% 50%; --art-scrim: var(--art-scrim-desk); }
@@ -1122,7 +1126,8 @@ button.k-subj-next:hover { background: var(--s2); }
 .k-asg { grid-template-columns: minmax(0, 1fr); }
 .k-asg-panel { display: none; }
 .k-topic-col { padding-inline: var(--sp-22); }
-.k-subj-hero { grid-template-columns: auto minmax(0, 1fr); }
+.k-subj-hero { grid-template-columns: auto minmax(0, 1fr); min-block-size: 0; }
+.k-subj-hero:is(.k-cx-hero, .k-ja-hero, .k-mind-hero, .k-cr-hero) { min-block-size: 0; }
 .k-subj-papers { grid-column: 1 / -1; }
 }
 

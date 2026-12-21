@@ -737,9 +737,9 @@ textarea.k-input { min-block-size: calc(var(--hit) * 2.6); line-height: var(--lh
    gives way; its actions row stays, full width. A page's section tabs
    ([data-phone-tabs]) are the bar's switch, and its ⋯ tools
    ([data-phone-more]) wait in the bar's sheet, not on the page. */
-#main[data-phone-title] > .k-pagehead > .k-pagehead-txt { display: none; }
-#main[data-phone-title] > .k-pagehead:not(:has(> .k-pagehead-actions > :not([data-phone-tabs], [data-phone-more], [data-phone-action]))) { display: none; }
-#main[data-phone-title] > .k-pagehead > .k-pagehead-actions { inline-size: 100%; justify-content: flex-start; }
+#main[data-phone-title] .k-pagehead > .k-pagehead-txt { display: none; }
+#main[data-phone-title] .k-pagehead:not(:has(> .k-pagehead-actions > :not([data-phone-tabs], [data-phone-more], [data-phone-action]))) { display: none; }
+#main[data-phone-title] .k-pagehead > .k-pagehead-actions { inline-size: 100%; justify-content: flex-start; }
 #main[data-phone-title] [data-phone-tabs], #main[data-phone-title] [data-phone-more] { display: none; }
 /* 15a: the Assistant emblem leaves the phone header (it lives in More) */
 :root[data-shell="ready"] #assistant-trigger { display: none; }
@@ -755,7 +755,9 @@ textarea.k-input { min-block-size: calc(var(--hit) * 2.6); line-height: var(--lh
 .k-msheet--full { block-size: 100dvh; max-block-size: none; border-radius: 0; padding-block-start: calc(var(--sp-12) + env(safe-area-inset-top)); }
 .k-msheet--full::before { display: none; }
 .k-msheet--tall { block-size: calc(100dvh - var(--sp-24)); }
-#toast { bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + var(--sp-12)); }
+#toast { inset-block-end: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + var(--sp-12)); }
+/* SY-13: lift toasts to top-centre while a flashcard or session runner is mounted on phones */
+body:has(.k-fc-rate, .k-ja-run, .k-mind-run) #toast { inset-block-start: calc(var(--topbar-h) + env(safe-area-inset-top) + var(--sp-8)); inset-block-end: auto; }
 .k-toast-i { border-radius: var(--r-16); }
 .k-btn.k-held-chip[data-state~="float"] { inset-block-end: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + var(--sp-12)); }
 .k-btn.k-held-chip { min-block-size: var(--hit-coarse); }
@@ -768,7 +770,9 @@ textarea.k-input { min-block-size: calc(var(--hit) * 2.6); line-height: var(--lh
    documented dense size (invariant 69) instead of stretching. */
 @media (pointer: coarse) {
 .k-btn, .k-seg-item, .k-menu-item, .k-rail-item { min-block-size: var(--hit-coarse); }
-.k-btn { min-inline-size: var(--hit-coarse); }
+.k-btn, .k-seg-item { min-inline-size: var(--hit-coarse); justify-content: center; }
+.k-input, .k-pill-select, .k-check, label:has(> .k-switch), label:has(> .k-box) { min-block-size: var(--hit-coarse); }
+.k-kicker--link { display: inline-flex; align-items: center; min-block-size: var(--hit-coarse); }
 .k-dr-chip { min-block-size: var(--hit-coarse); }
 .k-iconbtn, .k-ptitle-tools > .k-btn, .k-syncdot { min-inline-size: var(--hit-coarse); min-block-size: var(--hit-coarse); }
 /* the scroller's arrow meets the 44px touch floor on coarse pointers (CL-01/ST-09, invariant 69) */

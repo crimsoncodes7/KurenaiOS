@@ -24,11 +24,10 @@
 .k-cr-tick { display: inline-grid; place-items: center; inline-size: var(--sp-22); block-size: var(--sp-22); flex: none; border-radius: 50%; font-size: var(--fs-11); color: var(--green); background: color-mix(in oklch, var(--green) 16%, transparent); }
 
 /* ================= the desk (31a, on Code's 26a) ================= */
+/* ST-08: hero-grid and path-strip base live in study.css */
 .k-subj-paper[data-state="later"] .k-mono { color: var(--muted); }
-.k-cr-hero { grid-template-rows: minmax(0, 1fr) auto; row-gap: var(--sp-14); align-items: center; }
 .k-cr-hero .k-subj-papers { gap: var(--sp-6); }
 .k-cr-hero .k-subj-paper { gap: var(--sp-2); }
-.k-cr-hero-path { grid-column: 1 / -1; align-self: end; min-inline-size: 0; padding-block-start: var(--sp-12); border-block-start: var(--hairline) solid var(--line); }
 .k-cr-hpath { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); padding-block: var(--sp-6); }
 .k-cr-hstage { grid-column: span var(--span); display: grid; grid-template-columns: subgrid; row-gap: var(--sp-10); min-inline-size: 0; }
 .k-cr-hstage-h { grid-column: 1 / -1; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-inline-start: calc(50% / var(--span) - var(--cx-sq-compact) / 2); font-size: var(--fs-11-5); color: var(--muted); }

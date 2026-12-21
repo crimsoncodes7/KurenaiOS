@@ -242,7 +242,7 @@ color-scheme: dark;
 --search-h: 34px;
 --rail-w: var(--rail-w-full);
 --rail-w-full: 212px;
---rail-w-compact: 72px;
+--rail-w-compact: 76px;
 --spine-w: 284px;
 --inspector-w: 284px;
 --pagehead-txt-min: 18rem;
@@ -383,6 +383,8 @@ color-scheme: dark;
 
 /* ---------- Home (frame 7a) ---------- */
 --home-hero-h: 196px;
+--subj-hero-h: 192px;
+--subj-space-hero-h: 314px;
 --perm-area-w: 110px;
 --perm-count-w: 64px;
 --perm-tier-w: 34px;

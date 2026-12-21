@@ -183,13 +183,10 @@
 .k-cx-slot { display: contents; }
 
 /* ================= the desk (26a) ================= */
-/* the hero: ring, name and strands centred in the space above the path,
-   the path pinned to the bottom across the full width */
-.k-cx-hero { grid-template-rows: minmax(0, 1fr) auto; row-gap: var(--sp-20); align-items: center; }
+/* ST-08: hero-grid and path-strip base live in study.css */
 .k-cx-hero .k-subj-board { flex-wrap: wrap; align-items: center; gap: var(--sp-8); }
 .k-cx-hero-focus { margin-inline-start: auto; flex: 0 0 auto; }
 .k-cx-focus-ic { font-size: var(--fs-13); line-height: 1; }
-.k-cx-hero-path { grid-column: 1 / -1; align-self: end; min-inline-size: 0; padding-block-start: var(--sp-16); border-block-start: var(--hairline) solid var(--line); }
 /* the spread path: one column per stop, a line joining each to the next */
 .k-cx-path[data-state~="spread"] { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 0; padding: var(--sp-8); scroll-padding-inline: var(--sp-8); }
 .k-cx-path[data-state~="spread"] .k-cx-stage { grid-column: span var(--span); display: grid; grid-template-columns: subgrid; row-gap: var(--sp-10); min-inline-size: 0; }

@@ -686,6 +686,10 @@ h2.k-lab-title { font-size: var(--fs-17); }
    A round control grows as a circle; a tiny inline mark keeps the
    documented dense size (invariant 69) instead of stretching. */
 @media (pointer: coarse) {
+.k-lab input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), .k-lab select { min-block-size: var(--hit-coarse); }
+.k-lab-pill, .k-lab-tp-b, .k-lab-toggle, .k-ide-file-name, .k-ide-tab-b, .k-ide-chip, .k-ide-add { min-block-size: var(--hit-coarse); }
+.k-ide-in, .k-ide-pick { min-block-size: var(--hit-coarse); min-inline-size: var(--hit-coarse); }
+.k-lab-zoom-b { min-inline-size: var(--hit-coarse); min-block-size: var(--hit-coarse); }
 .k-ide-tab-x { min-inline-size: var(--hit-dense); min-block-size: var(--hit-dense); }
 }
 
