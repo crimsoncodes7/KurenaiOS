@@ -7,7 +7,7 @@
 (function () {
   "use strict";
   var el = KOS.ui.el, store = KOS.store, K = KOS.calendar._k;
-  var TYPES = K.TYPES, TYPE_LABEL = K.TYPE_LABEL, COLOURS = K.COLOURS, RECUR = K.RECUR, ALERTS = K.ALERTS, PRIORITIES = K.PRIORITIES, statuses = K.statuses, statusLabel = K.statusLabel, COUNTDOWN_TYPES = K.COUNTDOWN_TYPES, EXAM_LEVELS = K.EXAM_LEVELS, examLevel = K.examLevel, DOW = K.DOW, DOW_LONG = K.DOW_LONG, MONTHS = K.MONTHS, MONTH_CHIPS = K.MONTH_CHIPS, iso = K.iso, isoOf = K.isoOf, parseISO = K.parseISO, isDate = K.isDate, mins = K.mins, hm = K.hm, today = K.today, nowMinutes = K.nowMinutes, daysInMonth = K.daysInMonth, cal = K.cal, refsOf = K.refsOf, normalise = K.normalise, addEvent = K.addEvent, updateEvent = K.updateEvent, deleteEvent = K.deleteEvent, getEvent = K.getEvent, occursOn = K.occursOn, nextOccurrence = K.nextOccurrence, describeRecur = K.describeRecur, deadlines = K.deadlines, countdowns = K.countdowns, dayItems = K.dayItems, openDerived = K.openDerived, derivedChip = K.derivedChip, derivedToggles = K.derivedToggles, prettyDate = K.prettyDate, timeRange = K.timeRange, focusArg = K.focusArg, durationLabel = K.durationLabel, topicLabel = K.topicLabel, subjectName = K.subjectName, alertLabel = K.alertLabel, openAssignment = K.openAssignment, hueAttrs = K.hueAttrs, eventChip = K.eventChip, assignmentChip = K.assignmentChip, reminderChip = K.reminderChip, dialog = K.dialog, foot = K.foot, countdownWidget = K.countdownWidget, todayCard = K.todayCard;
+  var TYPES = K.TYPES, TYPE_LABEL = K.TYPE_LABEL, COLOURS = K.COLOURS, RECUR = K.RECUR, ALERTS = K.ALERTS, PRIORITIES = K.PRIORITIES, statuses = K.statuses, statusLabel = K.statusLabel, COUNTDOWN_TYPES = K.COUNTDOWN_TYPES, EXAM_LEVELS = K.EXAM_LEVELS, examLevel = K.examLevel, DOW = K.DOW, DOW_LONG = K.DOW_LONG, MONTHS = K.MONTHS, MONTH_CHIPS = K.MONTH_CHIPS, iso = K.iso, isoOf = K.isoOf, parseISO = K.parseISO, isDate = K.isDate, mins = K.mins, hm = K.hm, today = K.today, nowMinutes = K.nowMinutes, daysInMonth = K.daysInMonth, cal = K.cal, refsOf = K.refsOf, normalise = K.normalise, addEvent = K.addEvent, updateEvent = K.updateEvent, deleteEvent = K.deleteEvent, getEvent = K.getEvent, occursOn = K.occursOn, nextOccurrence = K.nextOccurrence, describeRecur = K.describeRecur, deadlines = K.deadlines, countdowns = K.countdowns, dayItems = K.dayItems, openDerived = K.openDerived, derivedChip = K.derivedChip, derivedToggles = K.derivedToggles, prettyDate = K.prettyDate, timeRange = K.timeRange, focusArg = K.focusArg, durationLabel = K.durationLabel, topicLabel = K.topicLabel, subjectName = K.subjectName, shortSubj = K.shortSubj, alertLabel = K.alertLabel, openAssignment = K.openAssignment, hueAttrs = K.hueAttrs, eventChip = K.eventChip, assignmentChip = K.assignmentChip, reminderChip = K.reminderChip, dialog = K.dialog, foot = K.foot, countdownWidget = K.countdownWidget, todayCard = K.todayCard;
 
   /* ================================================================
      the day sheet — the answer to day overflow
@@ -31,13 +31,13 @@
     }
     d0.events.forEach(function (ev) {
       body.appendChild(dayRow(ev, timeRange(ev), ev.title,
-        TYPE_LABEL[ev.type] + (ev.subject ? " · " + ev.subject : "") + (ev.location ? " · " + ev.location : "") +
+        TYPE_LABEL[ev.type] + (ev.subject ? " · " + shortSubj(ev.subject) : "") + (ev.location ? " · " + ev.location : "") +
         ((ev.recur || "none") !== "none" ? " · " + describeRecur(ev).toLowerCase() : ""),
         function () { overlay.close(); eventDetail(ev, dateISO, onChanged); }));
     });
     d0.assignments.forEach(function (a) {
       body.appendChild(dayRow({ type: "assignment" }, a.dueTime || "Due", a.title,
-        "Assignment · " + KOS.assignments.statusLabel(a.status) + (a.subject ? " · " + a.subject : ""),
+        "Assignment · " + KOS.assignments.statusLabel(a.status) + (a.subject ? " · " + shortSubj(a.subject) : ""),
         function () { overlay.close(); openAssignment(a, onChanged); }));
     });
     d0.reminders.forEach(function (r) {
@@ -53,7 +53,7 @@
     var d = parseISO(dateISO);
     overlay = dialog("cal.day-modal", DOW_LONG[(d.getDay() + 6) % 7], d.getDate() + " " + MONTHS[d.getMonth()] + " " + d.getFullYear(),
       [body], foot([
-        el("button", { type: "button", class: "k-btn k-spacer", text: "Close", onclick: function () { overlay.close(); } }),
+        el("button", { type: "button", class: "k-btn", text: "Close", onclick: function () { overlay.close(); } }),
         el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", text: "+ New event", onclick: function () {
           overlay.close();
           eventModal(null, dateISO, onChanged);
@@ -244,7 +244,7 @@
       el("button", { type: "button", class: "k-btn k-btn--danger", "data-ui": "cal.delete", "data-intent": "danger", text: "Delete", onclick: function () {
         confirmDelete(ev, function () { overlay.close(); onChanged && onChanged(); });
       } }),
-      el("button", { type: "button", class: "k-btn k-spacer", text: "Close", onclick: function () { overlay.close(); } }),
+      el("button", { type: "button", class: "k-btn", text: "Close", onclick: function () { overlay.close(); } }),
       el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", text: "Edit", onclick: function () {
         overlay.close();
         eventModal(ev, null, onChanged);
@@ -268,7 +268,7 @@
       a.description ? el("p", { class: "k-cal-desc", text: a.description }) : null,
       el("p", { class: "k-muted", text: "This is an assignment, not a calendar event — it shows here because it is due on this day." })
     ].filter(Boolean))], foot([
-      el("button", { type: "button", class: "k-btn k-spacer", text: "Close", onclick: function () { overlay.close(); } })
+      el("button", { type: "button", class: "k-btn", text: "Close", onclick: function () { overlay.close(); } })
     ]));
     KOS.ui.openDialog(overlay);
     return overlay;
@@ -621,7 +621,7 @@
         existing ? el("button", { type: "button", class: "k-btn k-btn--danger", "data-ui": "cal.delete", "data-intent": "danger", text: "Delete", onclick: function () {
           confirmDelete(existing, function () { overlay.close(); onSaved && onSaved(); });
         } }) : null,
-        el("button", { type: "button", class: "k-btn k-spacer", text: "Cancel", onclick: function () { overlay.close(); } }),
+        el("button", { type: "button", class: "k-btn", text: "Cancel", onclick: function () { overlay.close(); } }),
         el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", text: existing ? "Save changes" : "Add event", onclick: function () { save(); } })
       ]));
     KOS.ui.state(overlay.box, "wide", true);
@@ -910,7 +910,7 @@
     days.forEach(function (dt) {
       var dISO = isoOf(dt);
       var isToday = dISO === t;
-      var stack = el("div", { class: "k-cal-stack" });
+      var stack = el("div", { class: "k-cal-stack", "data-hit": "dense" });
       var cell = el("div", {
         class: "k-cal-cell", "data-ui": "cal.cell",
         onclick: function (e) { if (e.target === cell || e.target === stack) eventModal(null, dISO, onChanged); }
@@ -1010,7 +1010,8 @@
         .forEach(function (ev) { col.appendChild(eventChip(ev, d.iso, onChanged)); });
       d.items.assignments.forEach(function (a) { col.appendChild(assignmentChip(a, onChanged)); });
       d.items.reminders.forEach(function (r) { col.appendChild(reminderChip(r)); });
-      d.items.derived.forEach(function (x) { col.appendChild(derivedChip(x)); });
+      d.items.derived.filter(function (x) { return !(x.time && (x.kind === "review" || x.kind === "routine")); })
+        .forEach(function (x) { col.appendChild(derivedChip(x)); });
       band.appendChild(col);
     });
     wrap.appendChild(band);
@@ -1038,6 +1039,27 @@
       });
       if (d.iso === t) KOS.ui.state(col, "today", true);
       if (((d.dt.getDay() + 6) % 7) >= 5) KOS.ui.state(col, "wknd", true);
+      /* timed Daily Review marks and routine windows sit on the time grid at
+         their actual hour instead of bloating the all-day band (PR-14) */
+      d.items.derived.filter(function (x) { return x.time && (x.kind === "review" || x.kind === "routine"); })
+        .forEach(function (x) {
+          var startM = mins(x.time);
+          if (startM < lo || startM >= hi) return;
+          var spanM = x.kind === "routine" && x.endTime ? Math.max(30, (mins(x.endTime) - startM + 1440) % 1440 || 30) : 28;
+          var label = x.title + (x.sub ? " · " + x.sub : "");
+          var mk = el("button", {
+            type: "button", class: "k-cw-mark", "data-ui": "cal.derived-mark cal.derived",
+            "data-kind": x.kind, "data-state": x.state === "done" ? "confirmed" : null,
+            title: label, "aria-label": label + ", " + prettyDate(x.date) + ", from Routines",
+            onclick: function (e) { e.stopPropagation(); openDerived(x); }
+          }, [
+            el("span", { class: "k-ev-glyph", lang: "ja", "aria-hidden": "true", text: x.state === "done" ? "✓" : x.glyph }),
+            el("span", { class: "k-cw-mark-t k-mono", text: x.kind === "review" ? x.time : x.title })
+          ]);
+          mk.style.setProperty("--at", String((startM - lo) / 60));
+          mk.style.setProperty("--span", String(Math.min((hi - startM) / 60, spanM / 60)));
+          col.appendChild(mk);
+        });
       layoutTimed(d.items.events.filter(function (ev) { return !ev.allDay && ev.time; }))
         .forEach(function (p) {
           var chip = eventChip(p.ev, d.iso, onChanged, { block: true });

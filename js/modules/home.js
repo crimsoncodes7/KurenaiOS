@@ -794,8 +794,7 @@
     paintUpNext();
     mid.appendChild(upnext);
 
-    /* Today and Upcoming — one row; a pair with nothing in it collapses to
-       one quiet line, and a lone populated card takes the full width */
+    /* Today and Upcoming — one row; an empty pair collapses cleanly */
     var todayItems = [];
     /* a timed event leaves the card once it is over: its end time, else its
        start plus its length, else its start (all-day events stay the day) */
@@ -949,7 +948,7 @@
           el("span", { class: "k-days-dot", "data-state": "late", "aria-hidden": "true", text: late + "d" }),
           el("span", { class: "k-day-txt" }, [
             el("span", { class: "k-day-title", text: a.title }),
-            el("span", { class: "k-day-sub", text: late + " day" + (late === 1 ? "" : "s") + " overdue" + (a.subject ? " · " + a.subject : "") })
+            el("span", { class: "k-day-sub", text: late + " day" + (late === 1 ? "" : "s") + " overdue" + (a.subject ? " · " + (SUBJ_SHORT[a.subject] || a.subject) : "") })
           ])
         ]));
       });

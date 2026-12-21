@@ -1059,7 +1059,7 @@
     }
 
     overlay = dialogShell(creating ? "Add a week" : "Edit " + (w.label || w.wb), [
-      el("div", { class: "k-pace-fgrid" }, [
+      el("div", { class: "k-pace-fgrid k-pace-fgrid--2" }, [
         field("Week beginning", wb, creating ? null : "Moving this date moves its " + rows + " row" + (rows === 1 ? "" : "s") + " with it."),
         field("Label", label),
         field("School week", schoolWk),
