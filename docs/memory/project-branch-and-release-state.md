@@ -1,6 +1,6 @@
 ---
 name: project-branch-and-release-state
-description: "Which git branch is live, what is deployed — check git before trusting this; prod kos-qol-19; Phase 4 (kos-qol-20) built on feat/help-guide, awaiting Carbon and a go-ahead"
+description: "Which git branch is live, what is deployed — check git before trusting this; prod kos-qol-20 (Phase 4 complete); next Phase 5, waiting for the user's go-ahead on its plan"
 metadata:
   node_type: memory
   type: project
@@ -8,7 +8,7 @@ metadata:
   modified: 2026-11-17T21:04:49.853Z
 ---
 
-**21 Dec 2026 (newest): Phase 4 BUILT on `feat/help-guide` (from main 129e3705), NOT on main, NOT deployed** (sw kos-qol-20, gate 227, smoke247, invariant 169). Waiting for a read-only Carbon check of 129e3705..HEAD, then the user's go-ahead. Guide = js/data/help/*.js + 36 pictures (tools/gen_help_shots.mjs, Sample account); What's new = js/data/changelog.js (every release ADDS A ROW there); the note = js/modules/whatsnew.js, per device in state.ui.whatsNew. At the deploy: CLAUDE.md's "Latest release" line and a RELEASES.md entry.
+**21 Dec 2026 (newest): kos-qol-20 RELEASED** (main 0b8ff08e + docs, tag kos-qol-20, immutable https://a57ac8fb.kurenai-os.pages.dev, gate 227, Carbon APPROVE; feat/help-guide deleted). Phase 4 COMPLETE. Guide = js/data/help/*.js + 36 pictures (tools/gen_help_shots.mjs, Sample account); every release ADDS A ROW to js/data/changelog.js; the note = js/modules/whatsnew.js, per device in state.ui.whatsNew. Next: Phase 5 (plan sent to the user, waits for a go-ahead; no Phase 5 file edited yet). New suites from 248.
 **Working checkout is now /Users/fj/Developer/KurenaiOS-519** (old worktrees removed 21 Dec). `KurenaiOS - Web` must stay: it holds the real .git and the node_modules that 519 links to.
 
 **21 Dec 2026: kos-qol-19 RELEASED** (main 19ef3703 + docs, tag kos-qol-19, immutable https://4f537911.kurenai-os.pages.dev, gate 226). Phase 3 (W3/W9 Waves 1–13 + held list) COMPLETE; AX-09 vibration deferred to Phase 5. Next: Phase 4 (Help, Guide, Changelog, What's New). Tests that count boot JS must leave out js/env.local.js (only this checkout has it).

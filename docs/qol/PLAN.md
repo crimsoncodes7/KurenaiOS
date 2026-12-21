@@ -232,7 +232,7 @@ The plan is approved with these decisions.
 
 ### Phase 4 — Help & Guide (≈ 3 sessions)
 
-> **BUILT (21 December 2026, kos-qol-20).** Ten sections, 36 annotated pictures
+> **COMPLETE (released 21 December 2026, kos-qol-20).** Ten sections, 36 annotated pictures
 > (`tools/gen_help_shots.mjs`), What's new back to the first release, the note
 > after an update, and the documents re-baselined (invariant 169, smoke247).
 > SH-10, SH-11, SH-32, AA-16, AX-20, AX-34, AP-05 and AP-06 close here.

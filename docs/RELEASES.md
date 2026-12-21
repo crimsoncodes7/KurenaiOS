@@ -15,7 +15,18 @@ the service-worker version). Git holds the rest.
   `5bece3e`). `ai-chat` is deployed as version 6 (images for Gemini, 26 October 2026); the
   `kos_reports` migration `20261012000001` is applied; so is `kos_money`
   (`20261019000001`, 19 October 2026), live since the Money and Goals release.
-- Latest release: sw `kos-qol-19` (21 December 2026, on main; immutable
+- Latest release: sw `kos-qol-20` (21 December 2026, on main; immutable
+  https://a57ac8fb.kurenai-os.pages.dev). Branch `feat/help-guide` (smoke247,
+  gate 227, invariant 169, Carbon APPROVE): **Phase 4, Help & Guide.** The
+  guide is rewritten as ten sections with an entry for every page (62 entries),
+  old links kept; 36 marked pictures made by `tools/gen_help_shots.mjs`
+  (1.43 MB, loaded as they are read, never in the precache); the Changelog,
+  every release in plain words back to October (`js/data/changelog.js`); the
+  What's New note, once a version on each device and only on a calm Home; a
+  picker for a section's entries on iPad and iPhone; Code's Start here card
+  spans its row. README, AGENTS, PROGRESS, ROADMAP, HANDOFF and GUIDE brought
+  up to date. Boot JS 5,353,382 B, no growth.
+- Previous release: sw `kos-qol-19` (21 December 2026; immutable
   https://4f537911.kurenai-os.pages.dev). Branch `release/qol-19` (smoke233–238,
   240–242, 245 and 246, gate 226): **Phase 3 complete.** Neon's W3/W9 Waves
   3–12 with 13 absorbed (`neon/w3w9-12`, `115cf14c`, Carbon APPROVE): the

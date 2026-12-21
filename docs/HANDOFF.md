@@ -13,7 +13,7 @@ accounts to talk to each other.
   `CLAUDE.md` › Current baseline, and nowhere else. Smoke suites 180–247 are
   taken (210 on came with the QoL programme); the next new one is **248**.
 - **The quality programme** ([`docs/qol/PLAN.md`](qol/PLAN.md)): Phases 1 to 4
-  are built. Next is **Phase 5** (rules, lints and infrastructure, and Safari's
+  are released. Next is **Phase 5** (rules, lints and infrastructure, and Safari's
   missing focus return from a dialog opened by a click), then **Phase 6** (a
   per-page review checklist and the final report).
 - **After it:** the backlog in [`docs/ROADMAP.md`](ROADMAP.md).
