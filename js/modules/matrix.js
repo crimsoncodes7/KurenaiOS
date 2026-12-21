@@ -412,7 +412,7 @@
             : mod.id === "vn"
             ? (s.inProgress ? s.inProgress + " playing" : s.episodes ? s.episodes + " routes cleared" : s.completed ? s.completed + " completed" : null)
             : mod.id === "game"
-            ? (s.inProgress ? s.inProgress + " playing" : Math.round(s.episodes) ? Math.round(s.episodes) + " hr logged" : s.completed ? s.completed + " completed" : null)
+            ? (Math.round(s.episodes) ? Math.round(s.episodes) + " hours logged" : s.inProgress ? s.inProgress + " playing" : s.completed ? s.completed + " completed" : null)
             : (s.inProgress ? s.inProgress + " watching" : s.completed ? s.completed + " completed" : null);
           line = second ? primary + " · " + second : primary;
         }

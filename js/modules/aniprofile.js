@@ -253,9 +253,10 @@
 
       function renderOverview() {
         if (v.about) pane.appendChild(section("About me", null, [el("blockquote", { class: "k-pf-about", text: v.about })]));
+        var days = an.minutesWatched ? (an.minutesWatched / 1440) : 0;
         var anTiles = [
           an.episodesWatched ? stat(an.episodesWatched, "Episodes watched") : null,
-          an.minutesWatched ? stat(Math.round(an.minutesWatched / 60), "Hours watched") : null
+          days ? stat(days.toFixed(1), "Days watched") : null
         ].filter(Boolean);
         var mgTiles = [
           mg.chaptersRead ? stat(mg.chaptersRead, "Chapters read") : null,
