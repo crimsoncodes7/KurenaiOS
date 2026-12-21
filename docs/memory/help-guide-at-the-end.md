@@ -23,3 +23,5 @@ AA-16/SH-10/SH-11/AX-20/AX-34/AP-06/SH-32 (Help & Guide, GUIDE.md) and
 AP-05 (README/AGENTS/PROGRESS re-baseline) to the very end. The Agenda view
 (PR-06, D-Agenda) is SCRAPPED — the user no longer wants it.
 Related: [[quality-audit-2026-11]].
+
+**Done 21 December 2026** (Phase 4, feat/help-guide). From now on the guide is kept in step: a changed page changes its entry, a release adds its What's new row ([[project-branch-and-release-state]]).

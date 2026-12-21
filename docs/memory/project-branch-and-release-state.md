@@ -1,6 +1,6 @@
 ---
 name: project-branch-and-release-state
-description: "Which git branch is live, what is deployed — check git before trusting this; prod kos-qol-19 (17 Dec: Neon W3/W9 waves 1–2 + Claude's held items, smoke244, gate 215)"
+description: "Which git branch is live, what is deployed — check git before trusting this; prod kos-qol-19; Phase 4 (kos-qol-20) built on feat/help-guide, awaiting Carbon and a go-ahead"
 metadata:
   node_type: memory
   type: project
@@ -8,7 +8,10 @@ metadata:
   modified: 2026-11-17T21:04:49.853Z
 ---
 
-**21 Dec 2026 (newest): kos-qol-19 RELEASED** (main 19ef3703 + docs, tag kos-qol-19, immutable https://4f537911.kurenai-os.pages.dev, gate 226). Phase 3 (W3/W9 Waves 1–13 + held list) COMPLETE; AX-09 vibration deferred to Phase 5. Next: Phase 4 (Help, Guide, Changelog, What's New). Tests that count boot JS must leave out js/env.local.js (only this checkout has it).
+**21 Dec 2026 (newest): Phase 4 BUILT on `feat/help-guide` (from main 129e3705), NOT on main, NOT deployed** (sw kos-qol-20, gate 227, smoke247, invariant 169). Waiting for a read-only Carbon check of 129e3705..HEAD, then the user's go-ahead. Guide = js/data/help/*.js + 36 pictures (tools/gen_help_shots.mjs, Sample account); What's new = js/data/changelog.js (every release ADDS A ROW there); the note = js/modules/whatsnew.js, per device in state.ui.whatsNew. At the deploy: CLAUDE.md's "Latest release" line and a RELEASES.md entry.
+**Working checkout is now /Users/fj/Developer/KurenaiOS-519** (old worktrees removed 21 Dec). `KurenaiOS - Web` must stay: it holds the real .git and the node_modules that 519 links to.
+
+**21 Dec 2026: kos-qol-19 RELEASED** (main 19ef3703 + docs, tag kos-qol-19, immutable https://4f537911.kurenai-os.pages.dev, gate 226). Phase 3 (W3/W9 Waves 1–13 + held list) COMPLETE; AX-09 vibration deferred to Phase 5. Next: Phase 4 (Help, Guide, Changelog, What's New). Tests that count boot JS must leave out js/env.local.js (only this checkout has it).
 
 **17 Dec 2026 : kos-qol-18 RELEASED** (main 6805946b, immutable https://44300099.kurenai-os.pages.dev, fresh-origin checks clean on both). release/qol-18 = neon/w3w9-2 (Waves 1–2, Carbon APPROVE) + the held core/shell items (smoke244). Gate 215/215 ("", 2–156, 160–164, 180–232, 244; 233–243 reserved for Neon Waves 3–13). Boot 5,369,199 B by smoke205's count (cap 5,370,002; trimmed comments in ui/router/mobile-shell to fit). Still held: AA-06, AA-07, AX-40, CL-20, CL-27, CL-30, CL-37, CR-06; the C# "9.50"→950 report did not reproduce. After the deploy a fix for Home's tab title (it showed the greeting) went to main but is NOT live yet. Lesson: smoke56 replays by settle, so a new setTimeout in boot code shifts its effects — use the MutationObserver directly.
 
