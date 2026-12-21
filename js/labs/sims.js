@@ -154,8 +154,8 @@
     var unlockName = acc.item ? acc.item.name : s.title;
     var siblings = acc.item ? Object.keys(KOS.governor.SIM_ITEM || {}).filter(function (k) { return KOS.governor.SIM_ITEM[k] === acc.item.id; }).length : 0;
     function unlock() {
-      KOS.ui.confirm({ title: "Unlock " + unlockName + "?", mark: "解", confirm: "Unlock · ◈ " + KOS.ui.num(price),
-        body: "◈ " + KOS.ui.num(price) + " · ◈ " + KOS.ui.num(gold - price) + " left after" + (siblings > 1 ? " · opens all " + siblings + " of its labs" : "") }, function () {
+      KOS.ui.confirm({ title: "Unlock " + unlockName + "?", mark: "解", confirm: "Unlock · " + KOS.ui.gold(price),
+        body: KOS.ui.gold(price) + " · " + KOS.ui.gold(gold - price) + " left after" + (siblings > 1 ? " · opens all " + siblings + " of its labs" : "") }, function () {
         var r = KOS.governor.buy(acc.item.id);
         KOS.ui.toast(r.ok ? unlockName + " unlocked." : r.msg, !r.ok);
         if (r.ok) KOS.rerender();
@@ -168,11 +168,11 @@
         el("span", { class: "k-lab-lock-mark", "aria-hidden": "true", text: "◆" }),
         el("b", { class: "k-lab-lock-name", text: s.title }),
         el("span", { class: "k-lab-lock-by", text: unlockName !== s.title ? "Part of " + unlockName + (siblings > 1 ? " · one unlock opens all " + siblings : "") : "A one-time unlock" }),
-        el("span", { class: "k-lab-lock-price k-mono", text: "◈ " + KOS.ui.num(price) }),
+        el("span", { class: "k-lab-lock-price k-mono", text: KOS.ui.gold(price) }),
         acc.item && gold >= price
           ? el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", "data-ui": "lab.unlock", text: "Unlock " + unlockName, onclick: unlock })
           : el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", "data-ui": "lab.to-shop", text: "Labs in the Gold Shop", onclick: toShop }),
-        el("span", { class: "k-lab-lock-bal", text: "You have ◈ " + KOS.ui.num(gold) + " · core revision stays free" })
+        el("span", { class: "k-lab-lock-bal", text: "You have " + KOS.ui.gold(gold) + " · core revision stays free" })
       ])
     ]);
     host.appendChild(el("div", { class: "k-lab-lockwrap", "data-state": embedded ? "embedded" : null }, [
@@ -236,7 +236,7 @@
       function card(s) {
         var acc = KOS.governor ? KOS.governor.simAccess(s.id) : { ok: true };
         var th = thumb(s);
-        if (!acc.ok) th.appendChild(el("span", { class: "k-lab-price k-mono", text: "◆ " + KOS.ui.num(acc.item.price) }));
+        if (!acc.ok) th.appendChild(el("span", { class: "k-lab-price k-mono", text: KOS.ui.gold(acc.item.price) }));
         return el("li", {}, [el("button", { type: "button", class: "k-lab-card", "data-ui": "lab.sim-card",
           "data-state": acc.ok ? null : "locked", "data-subject": s.subject, title: s.desc,
           "aria-label": s.title + (acc.ok ? "" : " — locked, " + acc.item.price + " gold"),

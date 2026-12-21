@@ -224,7 +224,7 @@
         sheets.push(sh);
         list.appendChild(sh.wrap);
         observe(sh);
-        if (scroll && sh.wrap.scrollIntoView) sh.wrap.scrollIntoView({ block: "start", behavior: "smooth" });
+        if (scroll && sh.wrap.scrollIntoView) sh.wrap.scrollIntoView({ block: "start", behavior: KOS.ui.scrollBehavior() });
         announce("Page " + sheets.length + " added.");
         updatePill();
       });

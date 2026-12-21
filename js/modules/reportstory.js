@@ -504,7 +504,7 @@
     return SPEEDS.indexOf(v) !== -1 ? v : 1;
   }
   function reduced() {
-    try { return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); } catch (e) { return false; }
+    return KOS.ui.reducedMotion();
   }
   function open(rep, startAt) {
     var list = slides(rep);

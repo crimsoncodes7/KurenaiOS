@@ -407,7 +407,7 @@
         el("div", { class: "k-practice" }, labs.map(function (t) {
           var acc = practiceAccess(t[3]);
           return el("button", { type: "button", class: "k-practice-row", "data-ui": "study.practice-item",
-            title: acc.ok ? null : "Unlocks for ◈ " + (acc.item ? acc.item.price : "") + " in the Gold Shop", onclick: t[2] }, [
+            title: acc.ok ? null : "Unlocks for " + (acc.item ? KOS.ui.gold(acc.item.price) : "") + " in the Gold Shop", onclick: t[2] }, [
             el("span", { class: "k-practice-txt" }, [
               el("span", { class: "k-practice-name" }, [t[0], acc.ok ? null : el("span", { class: "k-chip", "data-tone": "amber", text: "◆ gated" })].filter(Boolean)),
               el("span", { class: "k-practice-desc", text: t[1] })

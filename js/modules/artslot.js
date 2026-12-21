@@ -80,7 +80,7 @@
           body.appendChild(el("div", { class: "k-art-lock", "data-ui": "art.lock" }, [
             el("span", { class: "k-art-lock-k", lang: "ja", "aria-hidden": "true", text: "錠" }),
             el("div", {}, [el("b", { text: "Your own picture" }), el("small", { class: "k-muted", text: "Upload a picture for this slot. A picture you set before stays." })]),
-            el("div", { class: "k-art-lock-p" }, [el("b", { class: "k-mono", text: "◈ " + KOS.ui.num(it ? it.price : 3000) }), el("small", { class: "k-muted", text: "or every area ◈ " + KOS.ui.num((KOS.governor.item("upload-all") || {}).price || 0) })]),
+            el("div", { class: "k-art-lock-p" }, [el("b", { class: "k-mono", text: KOS.ui.gold(it ? it.price : 3000) }), el("small", { class: "k-muted", text: "or every area " + KOS.ui.gold((KOS.governor.item("upload-all") || {}).price || 0) })]),
             el("button", { type: "button", class: "k-btn k-btn--sm", text: "Open in the shop", onclick: function () { close(); if (KOS.openShop) KOS.openShop({ group: "unlocks" }); else KOS.show("governor", "shop"); } })
           ]));
         } else {

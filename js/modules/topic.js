@@ -596,7 +596,7 @@
       var target = panel.querySelector('[data-ui~="topic.note-block"][data-bid="' + String(id).replace(/"/g, "") + '"]');
       if (!target) return;
       KOS.ui.state(target, "n-blk-sel", true);
-      if (target.scrollIntoView) target.scrollIntoView({ block: "center", behavior: "smooth" });
+      if (target.scrollIntoView) target.scrollIntoView({ block: "center", behavior: KOS.ui.scrollBehavior() });
     }
     function card(label, body, attrs) {
       return el("section", Object.assign({ class: "k-card k-topic-card", "data-ui": "ui.colcard" }, attrs || {}), [
@@ -744,7 +744,7 @@
               article.innerHTML = KOS.content.renderBlocks(pages[cur].blocks);
               KOS.ui.hookify(article);
               KOS.content.typeset(article);
-              if (moved && article.scrollIntoView) article.scrollIntoView({ block: "start", behavior: "smooth" });
+              if (moved && article.scrollIntoView) article.scrollIntoView({ block: "start", behavior: KOS.ui.scrollBehavior() });
               stepPrev.disabled = cur === 0;
               stepNext.disabled = cur === pages.length - 1;
               [].forEach.call(dots.children, function (dt, j) { KOS.ui.state(dt, "on", j === cur); });

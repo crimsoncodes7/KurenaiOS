@@ -85,7 +85,7 @@
 
   KOS.examRoom = function (main, a) {
     var u = U(), X = E();
-    var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var reduced = KOS.ui.reducedMotion();
     var room = el("div", { class: "k-exr", "data-ui": "exams.room", "data-reduced": reduced ? "" : null, role: "region", "aria-label": "Exam Room" });
     var lock = null;
     function leave() { if (lock && lock.release) { try { lock.release(); } catch (e) { /* already gone */ } } KOS.show("exams", a.id); }
