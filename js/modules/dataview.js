@@ -93,9 +93,11 @@
           if (!stOf) { file.value = ""; KOS.ui.toast("That file is not a KurenaiOS backup.", true); return; }
           var when = data.exportedAt ? new Date(data.exportedAt).toLocaleString("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "an unknown date";
           var n = function (st) { return st && Array.isArray(st.sessions) ? st.sessions.length : 0; };
+          /* a Collection the backup could not read is not "0 titles": it is kept (Phase 5) */
+          var noMedia = data.state && (!data.mediaEntries || (data.missing || []).some(function (m) { return m && m.part === "mediaEntries"; }));
           var titles = function (x) { return Array.isArray(x) ? x.length : 0; };
           KOS.ui.confirm({ danger: true, title: "Replace everything on this device?", confirm: "Replace with this backup", mark: "替",
-            body: "The backup is from " + when + ": " + n(stOf) + " sessions and " + titles(data.mediaEntries) + " Collection titles. " +
+            body: "The backup is from " + when + ": " + n(stOf) + " sessions and " + (noMedia ? "no Collection, so the one here stays. " : titles(data.mediaEntries) + " Collection titles. ") +
               "This device has " + n(store.state) + " sessions now. A copy of this device is saved and checked first, " +
               "and if cloud sync is on, the restored data replaces the cloud's on the next sync." },
             function () { restoreNow(picked); },

@@ -1379,14 +1379,11 @@
 
     /* --- R3 fix: unified full-coverage backup/restore ---
        Combines localStorage state + the media vault (entries + non-token KV)
-       + document attachments into one JSON file. AniList/VNDB tokens are
-       deliberately excluded — a backup file may be copied, shared, or stored
-       in less-secure locations than the browser itself; after a restore the
-       user reconnects services the same way they did originally.            */
-    /* Build the complete backup object WITHOUT downloading it — the R3
-       serializer, shared by the backup export and the Build 4a first-time
-       cloud migration so there is exactly one representation of "all of
-       the user's data". cb(err, result). */
+       + document attachments into one JSON file. AniList/VNDB tokens are left
+       out — a backup file may be copied, shared or stored anywhere — so the
+       user reconnects services after a restore.                            */
+    /* The complete backup object, not downloaded: the one representation of
+       "all of the user's data". cb(err, result). */
     /* opts.files === false leaves the stored files out (the streamed file
        writes them itself, one at a time, DI-09); opts.partial names a part
        that fails in `result.missing` and carries on. A CHECKPOINT never asks
@@ -1564,8 +1561,10 @@
             kept: report.kept, missing: report.missingSections });
           return done && done(null, report);
         }
-        /* data-integrity#6: a part the file does not carry leaves this device's own as it is */
-        function keep(part, label) { if (!backup[part]) report.kept.push(label); return !backup[part]; }
+        /* data-integrity#6: a part the file does not carry, or could not read
+           (`missing`; its empty list is not the truth), leaves this device's own */
+        function lost(part) { return gone.some(function (m) { return m && m.part === part; }); }
+        function keep(part, label) { var k = !backup[part] || lost(part); if (k) report.kept.push(label); return k; }
 
         if (version < 2) {
           report.missingSections.push(
@@ -1576,11 +1575,12 @@
         }
 
         function restoreMedia(next) {
+          if (keep("mediaEntries", "the Collection")) return next();
           if (!window.KOS || !KOS.mediadb || !KOS.mediadb.available()) {
             report.missingSections.push("media vault (IndexedDB unavailable)");
             return next();
           }
-          var data = { entries: backup.mediaEntries || [], kv: backup.mediaKV || [] };
+          var data = { entries: backup.mediaEntries, kv: backup.mediaKV || [] };
           KOS.mediadb.importAll(data, function (err) {
             if (err) report.missingSections.push("media vault (error: " + err.message + ")");
             else report.restoredSections.push("media vault (" + data.entries.length + " entries)");
@@ -1588,7 +1588,7 @@
           });
         }
 
-        var filesGone = gone.some(function (m) { return m && m.part === "attachments"; });
+        var filesGone = lost("attachments");
         function restoreFiles(next) {
           if (eachFile) {
             /* one file at a time; the store is emptied only when the first

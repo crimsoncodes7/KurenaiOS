@@ -22,7 +22,12 @@ Read this file before editing or testing anything in its domain.
    "Not in the file", and Reset everything (a verified checkpoint, then
    every database but the checkpoints, keeping only the provider sign-ins
    in the media kv, then the state and a reload) are drawn from it; a
-   database opened anywhere and missing from it fails smoke134 U. Pictures and personal media never ride the state
+   database opened anywhere and missing from it fails smoke134 U. A RESTORE
+   REPLACES ONLY WHAT THE BACKUP READ: a part it does not carry, or names in
+   `missing`, leaves this device's own as it is and the report says it was
+   kept — an empty list beside a `missing` mark is not the truth (Phase 5: the
+   Collection was emptied by one, and the sync after a restore would have
+   deleted the account's; smoke150 D2). Pictures and personal media never ride the state
    document: the profile picture and banner are file records
    (`KOS.profilePics`) and mined lines are in `kurenai-os-ja-mined`.
 8. Vaults and search never render/read an unbounded collection: use indexes,

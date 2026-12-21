@@ -16,6 +16,9 @@
      D · a part that cannot be read is named in the file, in the export's
          answer and in the restore's report — never a backup that is not
          made; a file the browser cannot read rides by its record.
+     D2 · a Collection the backup could not read (or never held) stays as
+         it is on restore: until Phase 5 it was emptied, and the next sync
+         would have emptied the account's.
      E · a checkpoint is still all or nothing.
      F · Backup & Restore: the confirm reads only the first line, and the
          export names what it left out.
@@ -177,6 +180,35 @@ step("D · a part that cannot be read is named, never a backup not made", async 
   eq([o.unreadable, o.files], [["scan.png"], 4], "named, and still in the backup");
   const scan = JSON.parse(await text(o.blob)).attachments.find((a) => a.name === "scan.png");
   eq([scan.blobBase64, scan.unreadable], [null, true], "by its record, marked");
+});
+
+step("D2 · a Collection the backup could not read is kept, never emptied (Phase 5)", async () => {
+  const ids = async () => (await cb((c) => K.mediadb.exportAll(c))).entries.map((e) => e.syncId).sort();
+  const kv = async () => (await cb((c) => K.mediadb.exportAll(c))).kv.length;
+  const before = await ids(), beforeKv = await kv();
+  assert(before.length > 0, "the seeded account has a Collection");
+  const real = K.mediadb.exportAll;
+  let o, one;
+  K.mediadb.exportAll = (c) => c(new Error("the disk said no"));
+  try { o = await write(); one = await snap({ partial: true }); } finally { K.mediadb.exportAll = real; }
+  eq(o.missing, [{ part: "mediaEntries", reason: "the disk said no" }], "the export names it");
+  /* both layouts, and a file that never had the part */
+  const none = await snap(); delete none.mediaEntries; delete none.mediaKV;
+  for (const [what, blob] of [["a line per file", o.blob], ["one document", new w.Blob([JSON.stringify(one)])], ["no such part", new w.Blob([JSON.stringify(none)])]]) {
+    const r = await restore(blob);
+    /* the same ids, so the restore's cloud pass finds nothing to delete */
+    eq(await ids(), before, what + ": every title is still here, under its own id");
+    eq(await kv(), beforeKv, what + ": and its records");
+    assert(r.kept.indexOf("the Collection") !== -1, what + ": the report says it was kept: " + r.kept.join(", "));
+    assert(!r.restoredSections.some((x) => /media vault/.test(x)), what + ": and never says it was restored: " + r.restoredSections.join(" · "));
+  }
+  /* a backup that really holds an empty Collection is still the whole truth */
+  const empty = await snap(); empty.mediaEntries = [];
+  const full = await snap();
+  await restore(new w.Blob([JSON.stringify(empty)]));
+  eq((await ids()).length, 0, "an empty Collection that was read replaces this one");
+  await restore(new w.Blob([JSON.stringify(full)]));
+  eq(await ids(), before, "and the full one brings it back");
 });
 
 step("E · a checkpoint is still all or nothing", async () => {
