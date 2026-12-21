@@ -1,7 +1,7 @@
 # KurenaiOS: the whole app, in plain words
 
 *A tour for anyone who wants to know what KurenaiOS is, what it does and how it
-works. No technical knowledge needed. Last updated 26 October 2026.*
+works. No technical knowledge needed. Last updated 21 December 2026.*
 
 ---
 
@@ -9,8 +9,8 @@ works. No technical knowledge needed. Last updated 26 October 2026.*
 
 KurenaiOS is one personal website that replaces a pile of separate tools. It is
 where a student **studies**, **plans**, **focuses**, **keeps track of money and
-goals**, **learns to code**, **learns Japanese** and **keeps their anime, books,
-visual novels and games**. All of it sits in one place, and the parts talk to
+goals**, **learns to code**, **learns Japanese**, **thinks**, **makes art** and
+**keeps their anime, books, visual novels and games**. All of it sits in one place, and the parts talk to
 each other.
 
 It was built for one A-level student (Computer Science, Mathematics and IT), so
@@ -111,11 +111,19 @@ topics and a tick when done.
   lost and mark a question "redo" so it comes back as a card.
 - **Exam Season** switches on automatically in the four weeks before a real
   exam: calmer notifications and a focus on what matters.
+- **Sitting a paper.** Practise by section or sit a whole paper against the
+  clock, answer on screen or by hand, then mark it part by part. The attempt can
+  be exported for feedback from an AI of your choosing, and the reply brought
+  back in.
 - For **Computer Science Paper 2**, a complete **Companion**: every type of
   exam question explained, worked several ways with the marks shown, common
   traps from the examiners' own reports, practice sets and predicted papers.
-  All of it is original, written for this app. Real exam questions appear only
-  as references. More papers are on the way.
+  Paper 1 has part of one. All of it is original, written for this app. Real
+  exam questions appear only as references.
+
+**Error Log.** Mistakes in one place, from quizzes, papers or your own notes.
+Write the rule for next time, turn a mistake into a flashcard, or drill the open
+ones.
 
 **Pacing.** The school's term plan and your own personal plan, side by side,
 week by week. Each lesson can be ticked. Unfinished personal items carry over
@@ -123,7 +131,8 @@ automatically and show how far behind they are. A **braid** diagram shows,
 subject by subject, where the school plan and your own plan meet and where
 class teaches something you have not planned to cover.
 
-**Code and Japanese** are also study subjects. They are described below.
+**Code, Japanese, Mind and Creatives** are study spaces beside the courses. They
+are described below.
 
 ---
 
@@ -217,12 +226,15 @@ light game layer, with strict rules so it can never become a source of stress:
   typed in.
 - **XP and gold** come from real work: finishing a focus session, passing a
   coding task, completing a lesson. Longer sessions pay more.
-- **Gold** buys things in the shop: unlocking labs and simulations, and
-  **themes** to restyle the app.
+- **Gold** buys things in the shop: unlocking labs and simulations, outfits for
+  Kurenai, scenes for the Focus page, and frames, banners and pictures for your
+  profile.
 - **HP** is a wellbeing signal. It drains if you do nothing for days and
   recovers with a checklist. **HP never locks anything.**
 - A **rest streak** counts time spent on leisure, so downtime is encouraged
   rather than penalised.
+- **The Wall** holds badges for what you have done, from first steps to long
+  streaks. They light up by themselves and pay nothing.
 
 ---
 
@@ -306,6 +318,31 @@ A fifth study subject, designed for someone who starts knowing no Japanese.
 
 ---
 
+### Mind: psychology and philosophy
+
+Short lessons on how to think well, how memory works, and how to live.
+
+- Each lesson teaches a few **concepts**, which come back later so that they
+  stay. A study is marked Robust, Debated or Failed to replicate, so you know how
+  far to trust it.
+- **Positions:** write what you think about a question, and come back to it. The
+  old version is always kept, so you can see how your mind changed.
+- A private **Journal.** The app never quotes it anywhere else.
+
+---
+
+### Creatives: art, design and writing
+
+For beginners, one small skill at a time.
+
+- Tracks for **art** (lines, boxes, perspective and on to figures), **graphic
+  design** and **writing**. Editing comes later.
+- **Drills** for the hand, a **reference** library, and a sketchbook on the iPad.
+- A private **Practice Log**, and a **Portfolio** that holds only what you choose
+  to put there. Kurenai can comment on your work but never makes it for you.
+
+---
+
 ### Collection: your anime, books, visual novels and games
 
 A library for everything you watch, read and play.
@@ -357,7 +394,11 @@ award XP or mark Code work as done: progress is earned in the app.
   you watch and the day something on your Wishlist comes out.
 - **Backup & Restore:** one file holds your whole workspace. Passwords and
   sign-in details are never included.
-- **Help & Guide:** searchable instructions inside the app.
+- **Connections:** Google Calendar, Google Tasks and Todoist, kept in step with
+  your calendar and reminders.
+- **Help & Guide:** instructions for every page, with pictures, and **What's
+  new**, every release in plain words. A short note tells you what changed after
+  an update.
 
 ---
 
@@ -389,9 +430,8 @@ changes under you mid-task. There is a dedicated layout for phone and for
 iPad.
 
 **It looks the way you like.** The default look, **Graphite**, is dark and
-calm. **Dawn** is its light twin, the app can follow your device's light or
-dark setting, and shop themes restyle the colours without changing anything
-else. Every screen is built to be read with a keyboard and a screen reader.
+calm. **Dawn** is its light twin, and the app can follow your device's light or
+dark setting. Every screen is built to be read with a keyboard and a screen reader.
 
 ---
 
@@ -405,7 +445,7 @@ else. Every screen is built to be read with a keyboard and a screen reader.
    when it ends, honestly, for the time you really worked.
 4. **After school.** You tick off the week's lesson in Pacing. An unfinished
    item rolls into next week by itself.
-5. **Code or Japanese.** Twenty minutes: a coding task is checked and paid once;
+5. **A study space.** Twenty minutes: a coding task is checked and paid once;
    a Japanese scene is read, heard and answered.
 6. **Evening.** You log a past-paper attempt, tag the mistakes and mark one
    question to redo, and it returns as a card tomorrow. You add a purchase to
@@ -417,15 +457,10 @@ else. Every screen is built to be read with a keyboard and a screen reader.
 
 ## 5. What is still on the way
 
-- More **Japanese** units (the next is "Things and places"), plus a reader and
-  tools for learning from real media.
-- The full **exam Companion** for the remaining papers, one at a time: Computer
-  Science Paper 1, then Maths Papers 1 to 3 and IT.
-- A **Creatives** study space for art, design, editing and writing, built for
-  beginners (with a sketchbook on the iPad), and **Mind**, for psychology and
-  philosophy.
-- A look over every page for where artwork would help, and new things for
-  the gold shop — such as outfits for Kurenai.
+- More units for **Japanese** (the next is "Things and places"), **Mind** and
+  **Creatives**, and a reader for learning Japanese from real media.
+- The full **exam Companion** for the remaining papers, one at a time: the rest
+  of Computer Science Paper 1, then Maths and IT.
 - Further **Code tracks** and a Python path.
 
 The detailed plan lives in `docs/ROADMAP.md`.

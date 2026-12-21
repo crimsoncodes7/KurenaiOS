@@ -232,6 +232,11 @@ The plan is approved with these decisions.
 
 ### Phase 4 — Help & Guide (≈ 3 sessions)
 
+> **BUILT (21 December 2026, kos-qol-20).** Ten sections, 36 annotated pictures
+> (`tools/gen_help_shots.mjs`), What's new back to the first release, the note
+> after an update, and the documents re-baselined (invariant 169, smoke247).
+> SH-10, SH-11, SH-32, AA-16, AX-20, AX-34, AP-05 and AP-06 close here.
+
 - **Help entries:** registered next to each view, with an annotated picture of the page (your Later note). A smoke test checks that every view has one, and the eighth section mark is added.
 - **The written docs:** `docs/GUIDE.md`, plus the re-baseline of README, AGENTS, PROGRESS, ROADMAP and HANDOFF (AP-05, AP-06).
 - **New pages:** the Changelog page and the What's New overlay.
@@ -253,6 +258,9 @@ The plan is approved with these decisions.
   - the store registry driving backup and restore;
   - the "state replaced" event;
   - badge measure errors logged.
+- **Safari: a dialog opened by a click gives focus back to the page, not the
+  button** (from W9). Safari does not focus a clicked button, so `openDialog`
+  should remember the control that opened it. Agreed for this phase, 21 December.
 - **AX-09, vibration: deferred to Phase 5 (21 December 2026).** iPhone and iPad have no
   `navigator.vibrate`, so it would do nothing on the devices in use. The part of the finding that
   works there is in place: Focus posts a device notification for a cycle, a break's end and a
@@ -263,7 +271,7 @@ The plan is approved with these decisions.
 
 ### Phase 6 — W10 (≈ 1–2 sessions)
 
-- **The interactive review checklist:** an artifact with a database, modelled on the Graphite review. A tick per device and per account; each item cites the finding ids, the smoke suite and the device check that closed it.
+- **The interactive review checklist:** one list for each page (agreed 21 December), as an artifact with a database, modelled on the Graphite review. A tick per device and per account; each item cites the finding ids, the smoke suite and the device check that closed it.
 - **The final technical report:** what was found, what changed, what was verified, what is still open.
 
 ## The Gemini 4 Neon trial (runs during Phase 1)

@@ -28,6 +28,23 @@ The Claude Design prompts for every ◆ and ◇ item are in
 
 ---
 
+## Where this stands (21 December 2026)
+
+Phases 1 to 4 and 6 below are released, and so are the features of Phase 5
+except where a heading says BACKLOG or PROPOSED. Their sections are kept as the
+record of what was asked for and decided. **What is left:**
+
+1. **The quality programme** ([qol/PLAN.md](qol/PLAN.md)): its Phase 5 (rules,
+   lints and infrastructure) and its Phase 6 (the review checklist and the
+   report). Its Phase 4, the guide, What's new and these documents, is built.
+2. **Content, a unit or a paper at a time:** Japanese F3 on (5.5), the later
+   units of Mind (5.9) and Creatives (5.7), and the full Companion for CS
+   Paper 1 (partial today), Maths and F201 (5.8).
+3. **The backlog:** 5.18, 5.19's remainder, 5.20 and 5.23.
+4. **Parked:** the table near the end.
+
+---
+
 ## Phase 1 — Tier C: new features on the current design
 
 Build first. Everything here except the OOP IDE fits the Graphite frames
@@ -1817,34 +1834,7 @@ ink engine.
 
 ## Suggested order
 
-1. Phase 1:
-   - 1.2 IT units;
-   - 1.1 topic picker;
-   - 1.3 quick note;
-   - 1.4 drag-and-drop;
-   - 1.5 Shrine order;
-   - 1.6 Focus;
-   - 1.8 Assistant tools (last, so the new tools cover 1.1–1.6).
-2. Meanwhile in Claude Design: **3.1 phone**, then **1.7 OOP IDE**, then
-   **3.3 lab system**, then **3.2 Dawn and themes**.
-3. Phase 2 clean-up (done), then the phone views
-   from their handoff.
-4. The OOP IDE and the labs from their handoffs; then Dawn and the themes.
-5. Phase 4 content can run between any two of these. It shares no files
-   with the UI work.
-6. Phase 5: 5.1 Reports, from its Claude Design frames; then 5.3 Code,
-   starting with its runner spike (decision A), which needs no design and
-   decides the schedule, while its frames are drawn in Claude Design.
-7. Phase 5.4 Money and Goals: its phase 1 (the core and the migration, no
-   new screens) and the Goals engine need no design and can run any time
-   after Reports; the pages wait for their frames. Do the Goals engine
-   before 5.3 reaches its goals, so Code's goal types register in it.
-8. Phase 5.5 Japanese: the vertical slice first (no design needed, and it
-   decides speech and the tokeniser), while its frames are drawn in Claude
-   Design; then the platform with Stage 0.
-9. Phase 6, the iPad: the three spikes on the device, then the ink engine
-   and the topic notebook, while prompt 14 is drawn. Creatives' platform
-   follows the ink engine, because its sketchbook is built on it.
+The order in “Where this stands”, at the top.
 
 Deploy after each phase, or sooner when you ask. The pre-deploy checklist
 in `CLAUDE.md` applies every time.

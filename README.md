@@ -1,8 +1,9 @@
 # 紅 KurenaiOS
 
 KurenaiOS is a local-first study and personal-organisation workspace for A-level
-Computer Science, Mathematics and IT, plus Code (a C# programming course) and
-Japanese (from zero). It combines the official specification spine, deep
+Computer Science, Mathematics and IT, plus four study spaces: Code (a C#
+programming course), Japanese (from zero), Mind (psychology and philosophy) and
+Creatives (art, design and writing). It combines the official specification spine, deep
 revision material and interactive labs with spaced repetition, exam planning,
 focus sessions, money and goals, progress reports, a media Collection, cloud
 sync and an optional AI assistant.
@@ -15,27 +16,13 @@ or at the production site:
 
 ## Current release
 
-As of **26 October 2026** production runs **Files** — one file layer for the
-whole app — with airing and release-day pushes to a closed app, CI-verified
-Rider evidence and habits several times a day (service worker `kos-files-1`,
-immutable deployment https://445e2aae.kurenai-os.pages.dev). `main` is the line; every release is
-fast-forwarded to it from its feature branch.
+The release in production, its service-worker version and the size of the test
+gate are stated once, in [CLAUDE.md](CLAUDE.md) › Current baseline. What each
+release shipped is in [docs/RELEASES.md](docs/RELEASES.md), and in plain words
+inside the app (Archive › Help & Guide › What's new). What is still to do is in
+[docs/ROADMAP.md](docs/ROADMAP.md).
 
-- Foundations: Category 7 (responsive, accessible UI, August 2026) and the
-  Graphite UI rebuild (27 September 2026, milestone tag
-  `milestone/graphite-ui-rebuild`). Graphite is the default theme; Dawn (its
-  light twin) and 23 shop themes are colour overrides.
-- Since then: Reports, Code (core path and Tracks T1 and T2), Money and
-  Goals, FSRS, the Exams & Deadlines hub, a closed-app runner with Web Push,
-  the iPad layout and Japanese (platform, Stage 0 and units F1–F2),
-  Routines and the Daily Review, the ink engine and the whole iPad and
-  Pencil build, and Files.
-- Verification: **106 smoke suites** plus the differential checks against real
-  .NET, SQLite, py-fsrs and the Japanese validators (see Tests and audits).
-- In flight and planned: the rest of Japanese Stage 1 (F3–F6), the Exams
-  Companion for the remaining papers, Creatives, Mind, and an art and gold
-  shop audit. The
-  full list is in [docs/ROADMAP.md](docs/ROADMAP.md).
+`main` is the line; every release is made from a branch and merged into it.
 
 For a plain-language tour of everything the app does, read
 [docs/GUIDE.md](docs/GUIDE.md). The concise delivery record is in
@@ -85,7 +72,8 @@ fonts.
   Card stats.
 - Exams & Deadlines hub: every exam, mock, test and deadline as one record
   with a scope, readiness from four signals, a planner, past-paper index,
-  timed papers, a post-mortem and, for CS Paper 2, an exhaustive Companion.
+  timed papers, recorded attempts, a post-mortem, practice papers and, for CS
+  Paper 2, an exhaustive Companion (CS Paper 1's is partial).
 
 ### Code
 
@@ -109,6 +97,15 @@ fonts.
   by reading, listening, writing and speaking, scheduled per skill.
   Validators are rule-based, never AI-graded. Plan in
   [docs/japanese-plan.md](docs/japanese-plan.md).
+
+### Mind and Creatives
+
+- Mind: psychology and philosophy as short lessons, with concepts that come
+  back for recall, positions you keep and revise, and a private Journal. Plan in
+  [docs/mind-plan.md](docs/mind-plan.md).
+- Creatives: art, graphic design and writing in small skills, with drills, a
+  private Practice Log and a Portfolio you choose what to put in. Plan in
+  [docs/creatives-plan.md](docs/creatives-plan.md).
 
 ### Productivity and Governor
 
@@ -213,7 +210,7 @@ npm install jsdom fake-indexeddb
 Run the complete smoke gate:
 
 ```sh
-for i in "" {2..107}; do node "tools/smoke${i}.test.js"; done
+npm test
 ```
 
 Code content also runs against real .NET (`node tools/cs_diff.mjs`, needs the

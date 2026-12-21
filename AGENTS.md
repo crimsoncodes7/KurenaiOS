@@ -60,8 +60,8 @@ classification in writing. Do not touch unrelated `art-source/`/Krita work.
   the Graphite tokens in `css/tokens.css`; one `@layer` per stylesheet, in the
   order `tokens.css` declares. smoke55 guards the vocabulary and smoke56 the
   render purity and control parity.
-- Graphite is the default theme; Dawn (its light twin) and the shop themes are
-  colour-role overrides only (CLAUDE.md invariant 26a). A new theme is token
+- Graphite is the default theme and Dawn is its light twin: colour-role overrides
+  only (CLAUDE.md invariant 26a). A new theme is token
   overrides only.
 - Five breakpoints only: 1240, 1080, 860, 700 and 560 pixels. Write a component's
   media tiers widest-first and solve other collapse needs intrinsically.
@@ -142,10 +142,10 @@ Install test-only dependencies once:
 npm install jsdom fake-indexeddb
 ```
 
-All 106 smoke suites are the release gate:
+The whole smoke gate runs in parallel; the number of suites is in `CLAUDE.md`:
 
 ```sh
-for i in "" {2..107} {109..112}; do node "tools/smoke${i}.test.js"; done
+npm test
 ```
 
 Also run:
@@ -193,10 +193,15 @@ first) and how to hand work over. In short:
   `docs/design-prompts.md`: the per-feature plans and Claude Design prompts.
 - `docs/GUIDE.md`: the plain-language tour of the whole app, for showing
   people. Update it when a feature ships or changes what a user sees.
+- `js/data/help/*.js` and `js/data/changelog.js`: the guide inside the app and
+  its What's new. A change to what a page shows changes its entry; a release
+  adds its row (invariant 169, smoke247). `node tools/gen_help_shots.mjs` takes
+  the pictures again.
 - `docs/ui-rebuild/`: the Graphite rebuild — plan and delivery record
   (`PLAN.md`), view contracts, the review script (`REVIEW-PLAN.md`).
 - `docs/archive/KURENAIOS_FULL_UI_UX_AUDIT.md`, `docs/archive/CATEGORY6_*.md`, `docs/archive/CATEGORY7_PHASE_G_FINDINGS.md`:
   historical evidence for earlier releases; not current guidance.
 
-Update facts in the document that owns them. Do not append another chronological
+The release, the service-worker version and the gate are stated in `CLAUDE.md`
+and linked from everywhere else. Update facts in the document that owns them. Do not append another chronological
 turn log or copy the same status paragraph into all four files.
