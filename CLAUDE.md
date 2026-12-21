@@ -24,11 +24,11 @@ chronological diary here.
   before it, with what it shipped, its immutable URL and its branch, is in
   [`docs/RELEASES.md`](docs/RELEASES.md), newest first; a new release adds
   its entry there and changes only this line and the next here.
-- Service-worker version: `kos-qol-19`
+- Service-worker version: `kos-qol-20`
 - Budgets the gate holds: boot JS 5,353,382 B (cap 5,370,002 B, and smoke242
   holds it at 5,353,395 B); smoke119 0 CSS collisions; smoke230 9 touch
   keys / 64 controls. They only go down.
-- Required smoke gate: 226 / 226 suites (`""`, 2–156, 160–164, 180–238, 240–242 and 244–246) — `npm test`;
+- Required smoke gate: 227 / 227 suites (`""`, 2–156, 160–164, 180–238, 240–242 and 244–247) — `npm test`;
   what each suite holds: [`docs/SMOKE.md`](docs/SMOKE.md). New suites on this
   account are numbered from 180 (see `docs/HANDOFF.md`).
 - Backend as deployed (20 November 2026, the server-function clean-ups
@@ -63,7 +63,7 @@ from `file://`. Use HTTP for PWA, cloud and browser-audit work.
 python3 tools/dev_server.py 8765       # http.server with no-store, so edits show on one reload
 npm install jsdom fake-indexeddb       # test-only dependencies, once
 npm test                               # the whole smoke gate in parallel (tools/run_smoke.mjs; --skip, --repeat)
-for i in "" {2..156} {160..164} {180..238} {240..242} {244..246}; do node "tools/smoke${i}.test.js"; done   # the same, one at a time
+for i in "" {2..156} {160..164} {180..238} {240..242} {244..247}; do node "tools/smoke${i}.test.js"; done   # the same, one at a time
 node tools/fill_check.mjs              # every figure and part to fill in (5.19): figures compile, SQL runs, predicts run
 node tools/fig_lint.mjs                # every question shows what it points at; drawings have a drawn scheme (89c; --suggest, --json)
 node tools/fig_shot.mjs OUT.png KEY…   # screenshot a topic's figures and scheme figures (--paper ID, --deep ID, --spec FILE)
@@ -81,6 +81,7 @@ node tools/cs_wasm_check.mjs           # that runtime against native .NET
 node tools/validator_check.mjs         # the Rider validator end to end (needs NuGet and git)
 node tools/gen_code_projects.mjs       # after editing a Rider project's scaffold in tools/code-projects/
 node tools/gen_lazy_index.mjs          # js/data/lazy-index.js, after changing any file inside a <template data-lazy> block (--check)
+node tools/gen_help_shots.mjs           # the guide's 36 pictures from the Sample account, after a page or its marks change (~15 s; ids to take a few; --check)
 python3 tools/gen_badge_small.py       # the Badge Wall's 192 px medal art (assets/app/img/sm), after importing badge art (--check)
 ```
 
@@ -397,6 +398,8 @@ domain file AND its line here, in the same commit.
 - **167** A session in progress is one ledger entry found by `metrics.sid`, paid only by difference via `KOS.sessions.upsert`, and resumable per device.
 *Loading on first use*
 - **168** Boot loads the app, not the curriculum: `<template data-lazy>` bundles (content and page modules) load on first use, and anything computed or saved must not miss.
+*Help & Guide and What's new*
+- **169** Every view has a guide entry whose labels, links and picture marks are real; every release has a What's new row; the note after an update shows once a version on each device, only on a calm Home, and nothing of it is precached or at boot.
 *Responsive integration and visual release quality*
 - **72** `mobile-shell.js` moves canonical controls into dialogs only once every enhancement mounted (`data-shell="ready"`), so the fallback stays usable.
 - **73** Search behaviour stays in the canonical controller; mobile presentation may call only `dismissSearch` and `onSearchChosen`.

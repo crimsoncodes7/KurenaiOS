@@ -5,10 +5,12 @@ Moved out of `CLAUDE.md` on 17 November 2026 (W8, AP-20). The gate is
 holds in full. Add a new suite to this list and to the count and loop in
 `CLAUDE.md`.
 
-Gate: 226 / 226 suites (`""`, 2–156, 160–164, 180–238, 240–242 and 244–246; 237 covers Waves 7 and 9 with 239 absorbed; 241 covers Wave 11 with Wave 13 helper adoption absorbed and 243 retired; 242 covers Wave 12 shared CSS).
+Gate: 227 / 227 suites (`""`, 2–156, 160–164, 180–238, 240–242 and 244–247; 237 covers Waves 7 and 9 with 239 absorbed; 241 covers Wave 11 with Wave 13 helper adoption absorbed and 243 retired; 242 covers Wave 12 shared CSS).
 
 What the suites hold, newest first, as recorded at each release:
 
+
+247 is Phase 4, Help & Guide (kos-qol-20, invariant 169), in jsdom: every view has an entry, every label, link, old address and hook it names is real, and the lines stay short (A); the pictures exist with their marks inside, match `gen_help_shots --check` and are never precached (B); What's new leads with `sw.js`'s `VERSION` and has a row for every name in `docs/RELEASES.md` (C); the note shows once a version on each device, what is owed is right, and it stays silent in every case the invariant names (D); the picker, the enlarged picture and focus (E); the guide is lazy and boot does not grow; the lone side card spans its row (F).
 
 246 is the last of Phase 3 (kos-qol-19), in jsdom: AX-14 (no literal `behavior: "smooth"` under `js/`; the phone strip's arrows ask `KOS.ui.scrollBehavior()`) (A); SC-39 (the lock dialog and the profile card write gold through `KOS.ui.gold`; no ◈ in `governor.js`) (B); AX-41 (the picture drawer's Rotate thumbnails are a list, the current one `aria-current`, with no button; One picture keeps its toggle buttons and saves the pick) (C); AX-09 (Focus's alert for a hidden page stays; vibration is recorded in Phase 5) (D).
 

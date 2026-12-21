@@ -53,7 +53,7 @@
   var FIG = {
     search: { rows: [[{ t: "⌕  Search everything", kind: "field", n: 1 }, { t: "/", kind: "kbd", n: 2 }]],
       notes: ["Topics, cards, notes, events, files, titles and pages.", "Press / from anywhere."] },
-    back: { rows: [[{ t: "‹", kind: "key" }, { t: "›", kind: "key" }, { t: "Alt ←", kind: "kbd", n: 1 }, { t: "Alt →", kind: "kbd" }]],
+    back: { rows: [[{ t: "Alt ←", kind: "kbd", n: 1 }, { t: "Alt →", kind: "kbd" }]],
       notes: ["Back and forward through the pages you have been to."] },
     rate: { rows: [[{ t: "Again", s: "1", tone: "red", n: 1 }, { t: "Hard", s: "2", tone: "amber", n: 2 }, { t: "Good", s: "3", tone: "green", n: 3 }, { t: "Easy", s: "4", tone: "teal", n: 4 }]],
       notes: ["You did not know it. It comes back in this sitting.", "You got there slowly. It returns a little sooner.", "You knew it. The usual step.", "It was no effort. A longer gap."] },

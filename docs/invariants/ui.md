@@ -567,6 +567,29 @@ Read this file before editing or testing anything in its domain.
     template block, its rows in the generator, its stand-in in `install`,
     its page's `NEEDS`, and its readers checked by smoke142's sweep.
 
+### Help & Guide and What's new (169)
+
+169. THE GUIDE SAYS WHAT THE APP DOES NOW (Phase 4; `js/data/help/*.js`,
+    `js/data/changelog.js`, `js/modules/help.js`, `js/modules/whatsnew.js`;
+    smoke247). Every registered view is named in an entry's `views`; words in
+    “curly quotes” are labels the app really shows, so renaming a control means
+    renaming it there; every link opens a real view; an entry or section that
+    moves keeps its old address in `was`. A picture is made by
+    `tools/gen_help_shots.mjs` from the Sample account and never edited by
+    hand; its numbers are live text placed over it from the marks' own
+    elements, so an image holds no annotation. EVERY RELEASE HAS A ROW in
+    `KOS_CHANGELOG`, newest first, in words for the person using the app: the
+    first row is `sw.js`'s `VERSION`, and every name in `docs/RELEASES.md` is in
+    a row. THE NOTE AFTER AN UPDATE (`KOS.whatsNew`) shows what changed since the
+    version this device last showed (`state.ui.whatsNew`, per device), once a
+    version; it is marked when it opens. It waits for Home with nothing else
+    going on: never over a dialog, Focus, unsaved words, a field in use or a
+    first sync, never in the Sample or Empty account, and a device with nothing
+    of the user's on it starts from today without one. A device with no version
+    on record gets the latest release alone. COST: the whole of it is the
+    `page-help` bundle, loaded by the idle warm-up or on first use, so boot does
+    not grow, and `assets/help/` is never in the service worker's precache.
+
 ### Responsive integration and visual release quality (72–79)
 
 72. `mobile-shell.js` moves canonical search, filter and section controls into

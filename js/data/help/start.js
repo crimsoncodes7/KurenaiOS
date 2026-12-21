@@ -34,7 +34,7 @@
       lead: "The rail on the left holds every page, in four groups: Study, Productivity, Collection and the archive. The header holds search, sync, the bell and your seat.",
       points: [
         "The rail's button folds it to icons. On a phone the main pages are along the bottom, and the rest are under “More”.",
-        "The arrows step back and forward through the pages you have been to, as in a browser.",
+        "Your browser's back and forward go through the pages you have been to. The installed app has its own ‹ in the header.",
         "Every page has its own address, so you can bookmark one or send it to your other device."
       ],
       keys: [["Alt ← / →", "Back and forward"], ["⌘ [ / ]", "The same on a Mac"], ["Esc", "Close what is open"]],
