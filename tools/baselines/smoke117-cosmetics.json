@@ -1,6 +1,4 @@
 {
   "_about": "smoke117: today's cosmetics violations (item or code path · problem). The suite fails only on one NOT listed here. Shrink this list as W5 fixes them (SC-05 and friends); re-record with --write-baseline.",
-  "violations": [
-    "penset-study · declares no surface: no [data-penset=\"study\"] rule"
-  ]
+  "violations": []
 }
