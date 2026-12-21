@@ -235,7 +235,11 @@
       el("div", { class: "k-rt-ehead" }, [tile("習"), el("div", {}, [el("h2", { class: "k-rt-hd-t k-rt-fixedname", text: "Daily habits" }), muted("a routine of its own, always there: each habit is one step with its own days")])]),
       el("div", { class: "k-rt-hd" }, [el("h3", { class: "k-rt-hd-t", text: "Habits" }), muted("drag ⠿ or Space then ↑↓ to reorder · Options for days, a time and ticking itself")]),
       list,
-      el("div", { class: "k-rt-add" }, [el("span", { "aria-hidden": "true", text: "＋" }), addIn, muted("Enter adds it, then set its options")])
+      el("div", { class: "k-rt-add" }, [el("span", { "aria-hidden": "true", text: "＋" }), addIn, muted("Enter adds it, then set its options")]),
+      el("div", { class: "k-rt-efoot" }, [
+        el("button", { type: "button", class: "k-btn k-btn--primary", "data-ui": "routine.save", text: "Save", onclick: save }),
+        el("button", { type: "button", class: "k-btn k-btn--quiet", text: "Cancel", onclick: function () { KOS.show("routines", "routines"); } })
+      ])
     ], "k-rt-ecard"));
     wrap.appendChild(el("div", { class: "k-rt-col" }, [
       card([head("Today"),
@@ -244,11 +248,7 @@
         autoN ? muted(plural(autoN, "habit") + " tick themselves from your record") : null
       ].filter(Boolean)),
       card([head("How habits work"),
-        el("p", { class: "k-rt-small k-rt-text2", text: "Tick a habit on Today, on Home or in the reviews. Each keeps its own streak and pays the small trickle once a day; a habit that ticks itself pays the same, once. The routine itself can't be renamed or removed — it's where every habit lives." }),
-        el("div", { class: "k-cluster" }, [
-          el("button", { type: "button", class: "k-btn k-btn--primary", "data-ui": "routine.save", text: "Save", onclick: save }),
-          el("button", { type: "button", class: "k-btn k-btn--quiet", text: "Cancel", onclick: function () { KOS.show("routines", "routines"); } })
-        ])
+        el("p", { class: "k-rt-small k-rt-text2", text: "Tick a habit on Today, on Home or in the reviews. Each keeps its own streak and pays the small trickle once a day; a habit that ticks itself pays the same, once. The routine itself can't be renamed or removed — it's where every habit lives." })
       ])
     ]));
   }
@@ -277,7 +277,6 @@
     main.appendChild(KOS.ui.pageHeader({ kicker: "習 · Routines", title: "Routines",
       sub: "Ordered steps you do on certain days. A habit is a routine with one step.",
       actions: [
-        el("button", { type: "button", class: "k-btn", "data-ui": "routine.templates", text: "Templates", onclick: function () { KOS.show("routines", "templates"); } }),
         el("button", { type: "button", class: "k-btn k-btn--primary", "data-ui": "routine.new", text: "＋ New routine", onclick: function () { KOS.show("routines", { edit: "new" }); } })
       ] }));
     main.appendChild(KOS.ui.scroller(KOS.ui.tabs(TABS.map(function (t) {
@@ -796,7 +795,7 @@
     }
     var easyOn = !!V().cfg().easyUntil && V().easy();
     var col1 = el("div", { class: "k-rt-col" }, [
-      card([el("div", { class: "k-rt-sched-head" }, [head("The three reviews"), rvModeSeg]), slotsEl, el("p", { class: "k-muted k-rt-small", text: "School holidays use the weekend times (weeks with no lessons in Pacing)." })]),
+      card([el("div", { class: "k-rt-sched-head" }, [head("The three reviews"), rvModeSeg]), slotsEl, el("p", { class: "k-muted k-rt-small", text: "Morning < Afternoon < Evening, at least 30 min apart. School holidays use the weekend times (weeks with no lessons in Pacing)." })]),
       card([head("Behaviour"),
         setRow("Open the review by itself", "on the first app open in its slot; never over Focus, a dialog or the Exam Room", sw(c.autoOpen, function (v) { V().setConfig({ autoOpen: v }); }, "Open the review by itself")),
         setRow("The day starts at", "routines and reviews after midnight still count for the evening before",
@@ -1204,10 +1203,9 @@
       if (why) { KOS.ui.toast(why + ".", true); return; }
       var patch = { name: d.name, mark: d.mark, steps: d.steps, days: d.days, window: d.window, weekend: d.weekend,
         dayWindows: schedMode === "perday" && d.days !== null ? (d.dayWindows || null) : null, anchor: d.anchor, remind: d.remind };
-      if (d.steps.length === 1 && d.kind === "custom" && isNew && !d.steps[0].run) patch.kind = "habit";
       var r = isNew ? R().add(Object.assign({ kind: d.kind }, patch)) : R().update(cur.id, patch);
       KOS.ui.toast("Saved. Applies from the next day you start it.");
-      KOS.show("routines", r.kind === "habit" ? "routines" : "routines");
+      KOS.show("routines", "routines");
     }
     wrap.appendChild(card([
       el("div", { class: "k-rt-ehead" }, [markIn, nameIn]),

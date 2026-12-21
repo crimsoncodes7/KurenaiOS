@@ -1,12 +1,4 @@
-/* Kurenai OS — modules/rtkit.js
-   KOS.rtUI, the parts the Daily Review, the player, Home and the Routines
-   page share (at boot; 1F moved the Routines page itself, js/modules/
-   routines.js, to page-routines): the mark tile, the check, the subject
-   bar, a routine's checklist, the habit ticks, the reward toast, the
-   timeline row, the choice pills and What is sent.
-
-   Every write goes through its owner (KOS.routines, KOS.dayReview); a
-   render writes nothing (smoke56).                                         */
+/* KOS.rtUI — shared parts for Daily Review, player, Home and Routines (writes via owners). */
 (function () {
   "use strict";
   var el = KOS.ui.el, store = KOS.store;
@@ -253,9 +245,14 @@
       list.appendChild(row);
     });
     return card([
-      head("Daily habits", hs.length ? kept + " of " + due.length + " today" : "a habit is a routine with one step",
-        el("button", { type: "button", class: "k-link k-rt-small", "data-ui": "routine.habits-edit", text: hs.length ? "Edit ›" : "Add habits ›", onclick: function () { KOS.show("routines", { edit: "habits" }); } })),
-      hs.length ? list : el("p", { class: "k-muted k-rt-small", text: "Anything you want to keep up. One can tick itself from what you already do — 30 minutes on CS, twenty cards, a plan row." })
+      head("Daily habits", hs.length ? kept + " of " + due.length + " today" : null,
+        hs.length ? el("button", { type: "button", class: "k-link k-rt-small", "data-ui": "routine.habits-edit", text: "Edit ›", onclick: function () { KOS.show("routines", { edit: "habits" }); } }) : null),
+      hs.length ? list : el("div", { class: "k-stack" }, [
+        el("p", { class: "k-muted k-rt-small", text: "Anything you want to keep up. One can tick itself from what you already do — 30 minutes on CS, twenty cards, a plan row." }),
+        el("div", { class: "k-cluster" }, [
+          el("button", { type: "button", class: "k-btn k-btn--sm", "data-ui": "routine.habits-add", text: "＋ Add a habit", onclick: function () { KOS.show("routines", { edit: "habits" }); } })
+        ])
+      ])
     ], "k-rt-habitcard", "routine.habit-card");
   }
 

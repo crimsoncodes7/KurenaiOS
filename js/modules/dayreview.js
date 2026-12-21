@@ -1,14 +1,4 @@
-/* Kurenai OS — modules/dayreview.js · KOS.reviewSheet
-   The Daily Review's overlay (roadmap 5.10, design turn 33, frames 33a–33i):
-   one dialog of a few steps, opened by itself only on the first app open
-   inside its slot (invariant 145), otherwise reached from the header chip,
-   a notification, Routines › Today or Home.
-
-   It reads KOS.dayReview.content(slot) and writes only through owners:
-   KOS.dayReview (its own state), KOS.routines (ticks), each record's owner
-   through KOS.dayReview.triage, KOS.calendar for a placed study block.
-   Kurenai's words are decoration: the template shows first (invariant 146).
-   Escape is Later. Skip review never penalises.                           */
+/* KOS.reviewSheet — Daily Review overlay (invariants 144–146; writes via owners). */
 (function () {
   "use strict";
   var el = KOS.ui.el, store = KOS.store;
@@ -42,8 +32,7 @@
     slot = slot || (due && due.slot) || (past && past.slot);
     if (!slot) { KOS.ui.toast("No review is waiting right now."); return; }
     if (open) close(true);
-    /* a finished review opened again from the chip: still the whole review
-       (tick steps on the bus, pick today's three late); only Skip goes */
+    /* reopened finished review: keep steps; Skip hidden */
     var again = !!(past && past.slot === slot && !(due && due.slot === slot));
     if (!again) V().markShown(slot);
     var u = ui();
@@ -53,8 +42,7 @@
     delete u.minimised;
     store.save();
     var st = { slot: slot, cur: opts.step != null ? opts.step : resume, skipped: {}, overlay: null, again: again };
-    /* W2 (SY-06): what the review changed, so closing it redraws only a
-       page that shows that — never a lesson underneath */
+    /* diff so closing redraws only affected views */
     try { st.before = KOS.changes ? KOS.changes.snapshot() : null; } catch (eS) { st.before = null; }
     open = st;
     var panel = el("div", { class: "k-rv", "data-ui": "review.sheet", "data-slot": slot, "data-dialog-box": "" });
@@ -94,8 +82,7 @@
     paintChip();
     if (!silent) under(st);
   }
-  /* the page under the sheet, after the review: redrawn only for what the
-     review really changed (a triage, a tick), through the redraw policy */
+  /* redraw underlying page for actual changes only */
   function under(st) {
     if (!KOS.rerender) return;
     var changed = null;
@@ -105,8 +92,7 @@
   function finish(how) {
     var st = open;
     if (!st) return;
-    /* opened again: Done marks it done (a skipped one too); a done one
-       is never skipped after the fact */
+    /* reopened: never downgrade done to skipped */
     if (!(st.again && how === "skipped")) V().finish(st.slot, how);
     open = null;
     if (st.overlay && st.overlay.parentNode) st.overlay.remove();
@@ -623,17 +609,32 @@
     ]);
   }
 
-  /* the time-left strip (33d): free blocks outlined, fixed items hatched */
+  /* time-left strip (33d): free blocks outlined, fixed hatched */
   function timeStrip(free) {
     var until = V().slotTime("evening", R().routineDay()) || "22:00";
-    var from = Math.min.apply(null, [mins(nowHm())].concat(free.map(function (b) { return mins(b.from); })));
-    var to = Math.max(mins(until), from + 60), span = to - from;
+    var ds = mins((V().cfg && V().cfg().dayStart) || "04:00");
+    function adj(hm) { var m = mins(hm); return m < ds ? m + 1440 : m; }
+    var nowM = adj(nowHm()), untilM = adj(until);
+    var from = Math.min.apply(null, [nowM].concat(free.map(function (b) { return adj(b.from); })));
+    var to = untilM > from ? untilM : Math.max(untilM, nowM), span = Math.max(1, to - from);
+    var endHm = pad(Math.floor((to % 1440) / 60)) + ":" + pad(to % 60);
     var bar = el("div", { class: "k-dr-tstrip", role: "img", "aria-label": free.length ? "Free time: " + free.map(function (b) { return b.mins + " minutes from " + b.from; }).join(", ") : "No free time before the evening review" });
     free.forEach(function (b) {
-      bar.appendChild(el("span", { class: "k-dr-tblock", style: "--l: " + (100 * (mins(b.from) - from) / span) + "%; --w: " + (100 * b.mins / span) + "%" }, [el("b", { class: "k-mono", text: U().hmText(b.mins) }), b.mins >= 45 ? el("span", { class: "k-rt-small k-muted", text: b.from + "–" + b.to }) : null]));
+      var bFrom = adj(b.from), bW = Math.max(0, Math.min(b.mins, to - bFrom));
+      if (bW <= 0) return;
+      var rng = b.from + "–" + b.to;
+      bar.appendChild(el("span", { class: "k-dr-tblock", title: U().hmText(b.mins) + " free (" + rng + ")", "aria-label": U().hmText(b.mins) + " free, " + rng,
+        style: "--l: " + (100 * (bFrom - from) / span) + "%; --w: " + (100 * bW / span) + "%" }, [
+        el("b", { class: "k-mono", text: b.mins < 45 ? b.mins + "m" : U().hmText(b.mins) }),
+        b.mins >= 60 ? el("span", { class: "k-rt-small k-muted", text: rng }) : null
+      ]));
     });
-    for (var t = Math.ceil(from / 60) * 60; t < to; t += 60) bar.appendChild(el("span", { class: "k-dr-ttick k-mono", style: "--l: " + (100 * (t - from) / span) + "%", text: pad(Math.floor(t / 60)) + ":00" }));
-    bar.appendChild(el("span", { class: "k-dr-tend k-mono", text: until + " 夜" }));
+    var step = span > 720 ? 180 : span > 480 ? 120 : 60;
+    for (var t = Math.ceil(from / step) * step; t < to; t += step) {
+      if (100 * (t - from) / span > 82 || to - t < Math.max(45, span * 0.16)) continue;
+      bar.appendChild(el("span", { class: "k-dr-ttick k-mono", style: "--l: " + (100 * (t - from) / span) + "%", text: pad(Math.floor((t % 1440) / 60)) + ":00" }));
+    }
+    bar.appendChild(el("span", { class: "k-dr-tend k-mono", text: (to === untilM ? until : endHm) + " 夜" }));
     return bar;
   }
   function mins(hm) { var p = String(hm).split(":"); return +p[0] * 60 + +p[1]; }
@@ -667,7 +668,7 @@
     var place = placeControl(x, free);
     return el("div", { class: "k-dr-place", "data-ui": "review.place-row" }, [U().bar(hue(x.subject)), el("div", { class: "k-rt-grow" }, [el("div", { class: "k-dr-row-t k-ellipsis", text: x.title }), muted(dueSub(x))]),
       el("div", { class: "k-cluster" }, [place,
-        el("button", { type: "button", class: "k-btn k-btn--quiet k-btn--sm", text: "Tomorrow", onclick: function () { var r = V().triage(x.ref, "tomorrow"); if (r.ok) KOS.ui.toast(x.title + " · moved to tomorrow", false, { label: "Undo", run: function () { r.undo(); repaint(); } }); else KOS.ui.toast(r.why, true); repaint(); } }),
+        el("button", { type: "button", class: "k-btn k-btn--quiet k-btn--sm", text: "Tomorrow", onclick: function () { var r = V().triage(x.ref, "tomorrow"); if (r.ok) KOS.ui.toast(r.note || (x.title + " · moved to tomorrow"), false, r.note ? null : { label: "Undo", run: function () { r.undo(); repaint(); } }); else KOS.ui.toast(r.why, true); repaint(); } }),
         el("button", { type: "button", class: "k-btn k-btn--quiet k-btn--sm", "aria-label": "Done: " + x.title, text: "✓ Done", onclick: function () { var r = V().triage(x.ref, "done"); if (r.ok) KOS.ui.toast(x.title + " · marked done", false, { label: "Undo", run: function () { r.undo(); repaint(); } }); repaint(); } })
       ].filter(Boolean))]);
   }
@@ -775,9 +776,7 @@
     chipMount.appendChild(btn);
   }
 
-  /* ================= auto-open (invariant 145) ================= */
-  /* only on the first open inside the slot, and never over Focus, a dialog,
-     the Exam Room or a deep link — then the chip is the way in */
+  /* auto-open (inv. 145): first open in slot, never over Focus/dialogs/Exam Room */
   var bootHash = null, held = {};        // reviews held to the chip this session (a deep link, Focus…)
   function blocked() {
     if (KOS.focus && KOS.focus.state && KOS.focus.state() !== "idle") return true;
@@ -785,8 +784,7 @@
     var h = location.hash || "";
     if (/^#\/exams\/[^/]+\/room/.test(h)) return true;
     if (bootHash && !/^#\/?(home)?$/.test(bootHash)) return true;
-    /* W2 (SY-06): never over a page with work in it (a lesson, a review, a
-       vault) — coming back to the iPad mid-lesson is not a moment for it */
+    /* never auto-open over task views */
     var nav = KOS.currentNav && KOS.currentNav();
     if (nav && KOS.changes && KOS.changes.isTask(nav.viewId)) return true;
     return false;
@@ -797,11 +795,9 @@
     var d = V().due();
     if (!d || open) return;
     if (!V().cfg().autoOpen) return;
-    /* UR-3: not before this page load holds the account's copy — the review
-       may be done on another device already (the chip is there meanwhile) */
+    /* wait for initial cloud sync copy */
     if (!synced()) return;
-    /* the first time, it waits in the chip: it opens by itself only once a
-       review has been opened at least once (on any device) */
+    /* auto-open only after at least one review has been opened */
     var rec = store.state.dayReview;
     if (!rec || !rec.days || !Object.keys(rec.days).length) return;
     var seen = (peekUi().lastShown || {})[d.day + "|" + d.slot];
@@ -813,8 +809,7 @@
   function synced() {
     return waitedOut || !KOS.cloudsync || !KOS.cloudsync.awaiting || !KOS.cloudsync.awaiting();
   }
-  /* another device (or tab) moved the reviews: a review finished there is
-     finished here — the open sheet closes and the chip follows (UR-3) */
+  /* sync change from another device/tab */
   function onChange(changed, source) {
     if (source === "local" || (changed && changed.indexOf("dayReview") === -1 && changed.indexOf("*") === -1)) return;
     if (V().heal) V().heal();

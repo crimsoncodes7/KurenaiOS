@@ -1,37 +1,7 @@
-/* Kurenai OS — core/review.js · KOS.dayReview
-   The Daily Review (roadmap 5.10, docs/routines-plan.md §6–9, invariants
-   144–146): three check-ins a day — Morning, Afternoon, Evening — each one
-   question answered from what the app already knows (KOS.today).
-
-   THE RECORD. state.dayReview (synced):
-     settings  dayStart, slots {morning|afternoon|evening: {on, weekday,
-               weekend}}, weekendDays, holidays ("auto"|"off"), words
-               ("kurenai"|"template"), autoOpen, portrait, school {from, to}
-     days      {"<routine day>": {morning {state, seenAt, doneAt, three
-               [{kind, id}], first {kind, id, action}}, afternoon {…},
-               evening {…, note, mood, energy, tomorrow {first}, triaged
-               {"<kind>:<id>": choice}}, words {<slot>: {text, line, at}}}}
-   kept 60 days. A review stores ONLY its own state (invariant 144): every
-   change it makes to a reminder, an assignment, a plan row or an event is
-   made by that record's owner, at the moment of the choice; it keeps
-   refs, never copies.
-
-   ONE ON SCREEN (invariant 145). due(now) is pure and offers at most one
-   review: the latest enabled slot whose time has passed this routine day,
-   unless it is done or skipped. Earlier slots not done fold into it; a
-   passed slot is never offered; yesterday's evening is never offered the
-   next morning (its open items become "Yesterday, quickly").
-
-   THE WORDS (invariant 146). The template's, at once; Kurenai's (the
-   default, decision D) replace them when they arrive — one request with
-   payload(), which holds titles, times and counts and never a note, card
-   text, an amount, mood, energy or chat. Any failure keeps the template.
-
-   ZERO GOVERNOR TRAFFIC: nothing here pays. OFF until its overlay ships
-   (enable(true) at the R3 release): no ticker, no notices.
-
-   Reads (cfg, slotTime, slots, due, content, dayFacts, words, payload,
-   forecast) write nothing.                                               */
+/* Kurenai OS — core/review.js · KOS.dayReview (roadmap 5.10, invariants 144–146)
+   Three check-ins a day (Morning, Afternoon, Evening) answered from KOS.today.
+   state.dayReview (synced) holds settings and days (60 days); stores refs only,
+   writes through owners. due(now) is pure (at most one review). Zero Governor traffic. */
 (function () {
   "use strict";
   window.KOS = window.KOS || {};
@@ -58,12 +28,7 @@
   var CHOICES = ["tomorrow", "week", "someday", "done", "leave"];
   var HM = /^([01]\d|2[0-3]):([0-5]\d)$/;
   var enabled = false, timer = null, writing = {};
-  /* a failed write waits before the next try (26 October 2026: the ticker
-     asked again every 30 s after a failure, about 470 requests in a day,
-     and spent the whole day's Assistant quota before anything was asked).
-     A spent quota ("rate") stops automatic tries until the next UTC day,
-     when the quota resets; any other failure waits 20 minutes, or 2 when
-     the review is opened by hand. In memory: a reload may try once. */
+  /* failed writes back off (rate -> next UTC day, other -> 20m auto / 2m manual) */
   var failed = {}, rateDay = null;
   var RETRY_AUTO = 20 * 60000, RETRY_OPEN = 2 * 60000;
   function utcDay(ms) { return new Date(ms).toISOString().slice(0, 10); }
@@ -121,6 +86,28 @@
     }
     if (raw.easyUntil && /^\d{4}-\d{2}-\d{2}$/.test(raw.easyUntil)) out.easyUntil = raw.easyUntil;
     if (raw.school && HM.test(raw.school.from) && HM.test(raw.school.to) && raw.school.from < raw.school.to) out.school = { from: raw.school.from, to: raw.school.to };
+    var ds = mins(out.dayStart);
+    function off(hm) { return (mins(hm) - ds + 1440) % 1440; }
+    function hmOf(o) { var m = (ds + Math.min(o, 1439)) % 1440; return pad(Math.floor(m / 60)) + ":" + pad(m % 60); }
+    function ord(get, set) {
+      var prev = -30;
+      SLOTS.forEach(function (s) {
+        var v = get(s); if (!v) return;
+        var o = off(v);
+        if (o < prev + 30) { o = Math.min(prev + 30, 1439); set(s, hmOf(o)); }
+        prev = o;
+      });
+    }
+    ["weekday", "weekend"].forEach(function (k) {
+      ord(function (s) { return out.slots[s][k]; }, function (s, v) { out.slots[s][k] = v; });
+    });
+    for (var di = 0; di <= 6; di++) {
+      var dk = String(di);
+      if (!SLOTS.some(function (s) { return out.slots[s].days && out.slots[s].days[dk]; })) continue;
+      var isW = out.weekendDays.indexOf(di) !== -1;
+      ord(function (s) { var o = out.slots[s]; return (o.days && o.days[dk]) || (isW ? o.weekend : o.weekday); },
+        function (s, v) { (out.slots[s].days = out.slots[s].days || {})[dk] = v; });
+    }
     return out;
   }
   function cfg() { return normalise(store.state.dayReview); }
@@ -189,18 +176,14 @@
     slots(day, now).forEach(function (s) { if (offset(s.time) <= t) cur = s; });
     if (!cur || closed(cur.state)) return null;
     var folded = slots(day, now).filter(function (s) {
-      return SLOTS.indexOf(s.slot) < SLOTS.indexOf(cur.slot) && !closed(s.state);
+      return SLOTS.indexOf(s.slot) < SLOTS.indexOf(cur.slot) && offset(s.time) <= t && !closed(s.state);
     }).map(function (s) { return s.slot; });
     var prev = addDays(day, -1);
     var yesterday = cur.slot === "morning" && !!slotTime("evening", prev) && !closed(slotState(prev, "evening"));
     return { slot: cur.slot, day: day, label: LABEL[cur.slot], time: cur.time, folded: folded, yesterday: yesterday };
   }
 
-  /* recent(now) → {slot, day, label, state} — the review just finished or
-     skipped, still on the header chip for a while so it can be opened and used again
-     (asked for 27 October 2026: "you see it once and it's gone"). It
-     stays until the next review starts or HOLD has passed since it closed,
-     whichever is first; due() wins while a review waits. Pure, like due(). */
+  /* closed review stays on chip up to HOLD (8 h) until the next slot; pure */
   var HOLD = 8 * 3600000;
   function recent(now) {
     now = now == null ? Date.now() : now;
@@ -597,7 +580,7 @@
       else if (blocks) bits.push(plural(blocks, "study block") + " planned.");
       var late = t.due.filter(function (x) { return x.overdue && (x.kind === "reminder" || x.kind === "assignment"); }).length;
       if (late) bits.push(plural(late, "thing is", "things are") + " overdue.");
-      if (t.warnings.length) bits.push(t.warnings[0].title + ": " + t.warnings[0].body.toLowerCase() + ".");
+      if (t.warnings.length) bits.push(t.warnings[0].title + ": " + t.warnings[0].body.replace(/\.+$/, "") + ".");
       var f = st.start && (st.start.first || st.start.next);
       if (f) bits.push("A good first task: " + (f.title || "") + ".");
     } else if (slot === "afternoon") {
