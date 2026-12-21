@@ -1353,35 +1353,6 @@
       save();
     },
 
-    exportJSON: function () {
-      var blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
-      var a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = "kurenai-os-backup-" + new Date().toISOString().slice(0, 10) + ".json";
-      document.body.appendChild(a);
-      a.click();
-      setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 400);
-    },
-
-    importJSON: function (file, done) {
-      var reader = new FileReader();
-      reader.onload = function () {
-        try {
-          var incoming = JSON.parse(reader.result);
-          if (!incoming || typeof incoming !== "object" || !("progress" in incoming)) {
-            throw new Error("Not a Kurenai OS backup file");
-          }
-          Object.keys(state).forEach(function (k) { delete state[k]; });
-          Object.assign(state, deepMerge(JSON.parse(JSON.stringify(DEFAULTS)), incoming));
-          scrubLegacy(state);
-          save();
-          done && done(null);
-        } catch (e) { done && done(e); }
-      };
-      reader.onerror = function () { done && done(new Error("Could not read file")); };
-      reader.readAsText(file);
-    },
-
     /* --- R3 fix: unified full-coverage backup/restore ---
        Combines localStorage state + the media vault (entries + non-token KV)
        + document attachments into one JSON file. AniList/VNDB tokens are left
@@ -1597,14 +1568,13 @@
         var filesGone = lost("attachments");
         function restoreFiles(next) {
           if (eachFile) {
-            /* one file at a time; the store is emptied only when the first
-               file arrives (a backup with none leaves the files as they are,
-               as the one-document layout always did) */
+            /* one file at a time; the store is emptied when the first one
+               arrives, never by a backup without all its files */
             if (!window.KOS || !KOS.attach || !KOS.attach.available()) {
               report.missingSections.push("attachments (IndexedDB unavailable)");
               return next();
             }
-            var begun = false, put = 0, failed = [];
+            var begun = filesGone, put = 0, failed = [];
             eachFile(function (item, nx) {
               function one() {
                 KOS.attach.importOne(item, function (e) {

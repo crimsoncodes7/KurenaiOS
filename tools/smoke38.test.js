@@ -221,7 +221,7 @@ step("the create flow (27k): a type picker, then one structured form with Save",
 });
 
 step("goals and the anti-farming ledger ride the normal state backup", () => {
-  /* exportJSON serialises this exact state object before handing the blob to
+  /* snapshotFull serialises this exact state object before handing the blob to
      the browser download API; keeping the assertion DOM-only avoids teaching
      jsdom how to manufacture object URLs. */
   const state = JSON.parse(JSON.stringify(KOS.store.state));

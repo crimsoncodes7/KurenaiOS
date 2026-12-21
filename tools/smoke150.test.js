@@ -19,6 +19,9 @@
      D2 · a Collection the backup could not read (or never held) stays as
          it is on restore: until Phase 5 it was emptied, and the next sync
          would have emptied the account's.
+     D3 · files the backup could not read, or a backup cut short, never
+         delete this device's: the file says so in its last line, and the
+         restore adds what it has (until Phase 5 it removed them all).
      E · a checkpoint is still all or nothing.
      F · Backup & Restore: the confirm reads only the first line, and the
          export names what it left out.
@@ -209,6 +212,47 @@ step("D2 · a Collection the backup could not read is kept, never emptied (Phase
   eq((await ids()).length, 0, "an empty Collection that was read replaces this one");
   await restore(new w.Blob([JSON.stringify(full)]));
   eq(await ids(), before, "and the full one brings it back");
+});
+
+step("D3 · files the backup could not read, or a backup cut short, never delete this device's (Phase 5)", async () => {
+  const names = async () => (await stored()).map((a) => a.name).sort(), all = SIZES.map((f) => f.name).sort();
+  const ids = async () => (await cb((c) => K.attach.listMeta(c))).map((a) => a.id + ":" + a.name).sort();
+  eq(await names(), all, "four files here");
+  const before = await ids(), real = K.attach.exportEach, want = "attachments (not in this backup: the disk said no)";
+  /* the store that will not open, and one that fails after two files */
+  K.attach.exportEach = (i, done) => done(new Error("the disk said no"));
+  let none, two, n = 0;
+  try {
+    none = await write();
+    K.attach.exportEach = (onItem, done) => real((m, b, next) => n++ < 2 ? onItem(m, b, next) : done(new Error("the disk said no")), done);
+    two = await write();
+  } finally { K.attach.exportEach = real; }
+  const lost = [{ part: "attachments", reason: "the disk said no" }];
+  eq([none.missing, none.files, two.missing, two.files], [lost, 0, lost, 2], "the export names it");
+  for (const o of [none, two]) {
+    const t = await text(o.blob);
+    eq(JSON.parse(t).missing, lost, "the file says so, read whole");
+    eq(t.split("\n").slice(-2), ['],"missing":' + JSON.stringify(lost) + "}", ""], "in its last line");
+    eq((await cb((c) => F.head(o.blob, c))).missing, lost, "and to the confirm");
+  }
+  /* cut short: after the first line, and in the middle of a file */
+  const ls = raw.split("\n"), cut = (x) => new w.Blob([x], { type: "application/json" });
+  const SHORT = "attachments (not in this backup: the backup is cut short)";
+  for (const [what, blob, say] of [["no file read", none.blob, want], ["two of four", two.blob, want],
+    ["cut after the first line", cut(ls[0] + "\n"), SHORT], ["cut in the second file", cut(ls.slice(0, 2).join("\n") + "\n" + ls[2].slice(0, 200)), SHORT]]) {
+    const r = await restore(blob);
+    eq(await ids(), before, what + ": every file is still here, under its own number");
+    assert(r.missingSections.indexOf(say) !== -1, what + ": the report says so: " + r.missingSections.join(" · "));
+    assert(!r.restoredSections.some((x) => /attachments/.test(x)), what + ": and claims nothing: " + r.restoredSections.join(" · "));
+  }
+  /* on a device with a file of its own under the same number, both stay */
+  await cb((c) => K.attach.importBegin(c));
+  await cb((c) => K.attach.importOne({ id: JSON.parse(ls[1]).id, subject: "maths", ref: "1", name: "mine.pdf", mime: "application/pdf", size: 1, fileId: "f-mine" }, c));
+  const r = await restore(two.blob);
+  eq([(await names()).length, (await names()).indexOf("mine.pdf") !== -1], [3, true], "the two it holds are added beside this device's own");
+  assert(r.restoredSections.some((x) => /attachments \(2 files\)/.test(x)), "and counted: " + r.restoredSections.join(" · "));
+  await restore(out.blob);
+  eq(await names(), all, "a whole backup is still the whole truth");
 });
 
 step("E · a checkpoint is still all or nothing", async () => {

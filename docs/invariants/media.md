@@ -27,7 +27,10 @@ Read this file before editing or testing anything in its domain.
    `missing`, leaves this device's own as it is and the report says it was
    kept — an empty list beside a `missing` mark is not the truth (Phase 5: the
    Collection was emptied by one, and the sync after a restore would have
-   deleted the account's; smoke150 D2). Pictures and personal media never ride the state
+   deleted the account's; smoke150 D2). The files are written after the
+   first line, so the backup file's LAST line names them when they could not
+   all be read; that backup, and one cut short, adds the files it holds and
+   removes none (it used to remove them all; smoke150 D3). Pictures and personal media never ride the state
    document: the profile picture and banner are file records
    (`KOS.profilePics`) and mined lines are in `kurenai-os-ja-mined`.
 8. Vaults and search never render/read an unbounded collection: use indexes,
