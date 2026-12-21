@@ -25,7 +25,7 @@
   function K() { return window.KOS_CODE; }
   function C() { return KOS.code; }
   function announce(m) { if (KOS.a11y && KOS.a11y.announce) KOS.a11y.announce(m); }
-  function plural(n, one, many) { return KOS.ui.num(n) + " " + (n === 1 ? one : (many || one + "s")); }
+  var plural = KOS.ui.plural;
   function dayLabel(iso) { var d = new Date(iso + "T12:00:00"); return DOW[d.getDay()] + " " + d.getDate() + " " + MON[d.getMonth()]; }
   /* what "Coming later" covers today, read from what has shipped:
      "units 10–12, capstones 3–4 and the tracks" */

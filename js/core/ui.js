@@ -382,14 +382,15 @@
     openDialog(overlay, { labelledBy: title, initialFocus: opts.danger ? cancelBtn : confirmBtn });
   }
 
-  /* ---- number formatting (audit U-27) ----
-     "12344 gold" everywhere. One helper, used by the HUD, the hero and the
-     Gold Shop, so a balance never reads as a raw integer again. */
+  /* ---- numbers in text: never a raw integer ---- */
   function num(n) {
     var v = Number(n);
     if (!isFinite(v)) return String(n);
     return v.toLocaleString(undefined, { maximumFractionDigits: Math.abs(v) < 10 && v % 1 ? 1 : 0 });
   }
+
+  /* "1 card", "1,200 cards"; pass the plural when it is not one + "s" */
+  function plural(n, one, many) { return num(n) + " " + (n === 1 ? one : many || one + "s"); }
 
   /* a PERSISTENT notice across the top of the page, for what a toast is too
      brief for: data at risk (the state document's storage, store.js RC5).
@@ -436,7 +437,7 @@
   function scrollBehavior() { return reducedMotion() ? "auto" : "smooth"; }
   function gold(n) { return "\u25C6 " + num(n); }
   KOS.ui = { el: el, toast: toast, flashSaved: flashSaved, esc: esc, debounce: debounce, bytes: bytes,
-    confirm: confirmModal, openDialog: openDialog, topDialog: topDialog, closeDialogs: closeDialogs, num: num,
+    confirm: confirmModal, openDialog: openDialog, topDialog: topDialog, closeDialogs: closeDialogs, num: num, plural: plural,
     setClass: setClass, state: state, hasState: hasState, hookify: hookify, hook: hook, banner: banner,
     reducedMotion: reducedMotion, scrollBehavior: scrollBehavior, gold: gold };
   /* notices the store raised before this file loaded */

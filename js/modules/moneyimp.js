@@ -36,7 +36,7 @@
   function fileKind(format) { return el("span", { class: "k-mn-fkind", "aria-hidden": "true", text: KIND_OF[format] || "CSV" }); }
   function signedOf(t) { return t.kind === "out" || (t.kind === "transfer" && t.dir === "in") ? -t.minor : t.minor; }
   function narrow() { return !!(window.matchMedia && window.matchMedia("(max-width: 860px)").matches); }
-  function plural(n, one, many) { return n + " " + (n === 1 ? one : many || one + "s"); }
+  var plural = KOS.ui.plural;
   function catSource(t) {
     var rule = t.payee ? M.payeeRule(t.payee) : null;
     if (rule && rule.cat === t.cat) return "your rule";

@@ -22,7 +22,7 @@
     var days = Math.floor((Date.now() - ts) / 864e5);
     return days <= 0 ? "today" : days === 1 ? "yesterday" : days + " days ago";
   }
-  function plural(n, one, many) { return KOS.ui.num(n) + " " + (n === 1 ? one : (many || one + "s")); }
+  var plural = KOS.ui.plural;
   function arrLen(v) { return Array.isArray(v) ? v.length : v && typeof v === "object" && Array.isArray(v.items) ? v.items.length : 0; }
 
   var jumped = null;

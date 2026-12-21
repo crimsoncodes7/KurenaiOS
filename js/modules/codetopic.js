@@ -28,7 +28,7 @@
 
   function U() { return KOS.code.ui(); }
   function announce(msg) { if (KOS.a11y && KOS.a11y.announce) KOS.a11y.announce(msg); }
-  function plural(n, one, many) { return n + " " + (n === 1 ? one : (many || one + "s")); }
+  var plural = KOS.ui.plural;
   function agoDays(ts) {
     if (!ts) return null;
     var d = KOS.code.daysBetween(KOS.code.isoOf(ts), KOS.srs.todayISO());

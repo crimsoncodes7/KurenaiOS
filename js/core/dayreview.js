@@ -48,7 +48,7 @@
   function rday(now) { return KOS.routines.routineDay(now); }
   function dow(day) { var p = day.split("-"); return new Date(+p[0], +p[1] - 1, +p[2], 12).getDay(); }
   function at(day, hm) { var p = day.split("-"), h = hm.split(":"); return new Date(+p[0], +p[1] - 1, +p[2], +h[0], +h[1]).getTime(); }
-  function plural(n, w, ws) { return n + " " + (n === 1 ? w : ws || w + "s"); }
+  var plural = KOS.ui.plural;
   function hmText(m) { m = Math.round(m || 0); var h = Math.floor(m / 60), r = m % 60; return h ? h + " h" + (r ? " " + pad(r) : "") : r + " min"; }
 
   /* ---------------- settings ---------------- */
