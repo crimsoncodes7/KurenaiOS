@@ -38,7 +38,7 @@
   }
 
   KOS.views.connections = function (main) {
-    main.appendChild(KOS.ui.pageHeader({ kicker: "Settings · 繋", title: "Connections", sub: "Google Calendar, Google Tasks and Todoist, kept in step with Calendar and Reminders." }));
+    main.appendChild(KOS.ui.pageHeader({ kicker: "The archive · 繋", title: "Connections", sub: "Google Calendar, Google Tasks and Todoist, kept in step with Calendar and Reminders." }));
     var grid = el("div", { class: "k-st-grid", "data-ui": "cx.page" });
     main.appendChild(grid);
     var busy = {};

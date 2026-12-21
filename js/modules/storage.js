@@ -50,7 +50,7 @@
   };
 
   KOS.views.storage = function (main) {
-    main.appendChild(KOS.ui.pageHeader({ kicker: "Settings · 庫", title: "Storage", sub: "What this device keeps, what's safe in your cloud, and room to free." }));
+    main.appendChild(KOS.ui.pageHeader({ kicker: "The archive · 庫", title: "Storage", sub: "What this device keeps, what's safe in your cloud, and room to free." }));
     var grid = el("div", { class: "k-st-grid", "data-ui": "storage.page" });
     main.appendChild(grid);
     var uploaded = {}, signed = !!(KOS.cloud && KOS.cloud.signedIn && KOS.cloud.signedIn());
@@ -193,6 +193,7 @@
         return line;
       });
       var by = card("By kind of data", "stores", rows);
+      by.appendChild(el("p", { class: "k-st-note", text: "The browser estimate above also counts cached app assets and code, not just your records." }));
       /* biggest first, once the sizes are in */
       function sortRows() {
         if (rows.some(function (r) { return !r.hasAttribute("data-bytes"); })) return;
@@ -244,17 +245,27 @@
 
       /* biggest, duplicates, unlinked */
       var big = local.slice().sort(function (a, b) { return b.size - a.size; }).slice(0, 8);
-      grid.appendChild(card("The biggest files", "biggest", big.length ? [el("ul", { class: "k-st-files" }, big.map(function (r) { return fileRow(r); }))] : [el("p", { class: "k-st-note", text: "No files on this device yet." })]));
       var groups = {};
       all.forEach(function (r) { if (r.hash) (groups[r.hash] = groups[r.hash] || []).push(r); });
       var dups = Object.keys(groups).map(function (h) { return groups[h]; }).filter(function (g) { return g.length > 1; });
-      grid.appendChild(card("Duplicates", "duplicates", dups.length ? [el("p", { class: "k-st-note", text: "The same content stored more than once (past papers added from two folders, say). Keep one; the others can go." }),
-        el("ul", { class: "k-st-files" }, dups.slice(0, 10).map(function (g) { return fileRow(g[0], [el("span", { class: "k-chip", "data-tone": "amber", text: "×" + g.length })]); }))]
-        : [el("p", { class: "k-st-note", text: "None: a file added twice is linked, not stored twice." })]));
       var loose = all.filter(function (r) { return r.store === "files" && !r.links.length; });
-      grid.appendChild(card("Not linked anywhere", "unlinked", loose.length ? [el("p", { class: "k-st-note", text: "In Files only. Attach them to a topic, an assignment or an assessment, or delete what you don't need." }),
-        el("ul", { class: "k-st-files" }, loose.slice(0, 10).map(function (r) { return fileRow(r, [el("button", { type: "button", class: "k-btn k-btn--sm", text: "Attach to…", onclick: function () { KOS.filesUI.attachTo(r.fileId, refresh); } })]); }))]
-        : [el("p", { class: "k-st-note", text: "Every file is linked somewhere." })]));
+      var emptyTidy = [];
+      if (big.length) grid.appendChild(card("The biggest files", "biggest", [el("ul", { class: "k-st-files" }, big.map(function (r) { return fileRow(r); }))]));
+      else emptyTidy.push(el("span", { "data-ui": "storage.biggest", text: "No files on this device yet" }));
+      if (dups.length) grid.appendChild(card("Duplicates", "duplicates", [el("p", { class: "k-st-note", text: "The same content stored more than once (past papers added from two folders, say). Keep one; the others can go." }),
+        el("ul", { class: "k-st-files" }, dups.slice(0, 10).map(function (g) { return fileRow(g[0], [el("span", { class: "k-chip", "data-tone": "amber", text: "×" + g.length })]); }))]));
+      else emptyTidy.push(el("span", { "data-ui": "storage.duplicates", text: "No duplicates" }));
+      if (loose.length) grid.appendChild(card("Not linked anywhere", "unlinked", [el("p", { class: "k-st-note", text: "In Files only. Attach them to a topic, an assignment or an assessment, or delete what you don't need." }),
+        el("ul", { class: "k-st-files" }, loose.slice(0, 10).map(function (r) { return fileRow(r, [el("button", { type: "button", class: "k-btn k-btn--sm", text: "Attach to…", onclick: function () { KOS.filesUI.attachTo(r.fileId, refresh); } })]); }))]));
+      else emptyTidy.push(el("span", { "data-ui": "storage.unlinked", text: "Every file is linked somewhere" }));
+      if (emptyTidy.length) {
+        var tidyLine = el("p", { class: "k-st-note" });
+        emptyTidy.forEach(function (n, idx) { if (idx) tidyLine.appendChild(document.createTextNode(" · ")); tidyLine.appendChild(n); });
+        tidyLine.appendChild(document.createTextNode("."));
+        var tidyCard = card(emptyTidy.length === 3 ? "Nothing to tidy" : "Also tidy", "tidy", [tidyLine]);
+        if (emptyTidy.length === 3) tidyCard.classList.add("k-st-wide");
+        grid.appendChild(tidyCard);
+      }
     }
     /* the state document's size against localStorage's room (about 5 MB on
        every browser this app runs in), its biggest parts, and how the last

@@ -153,7 +153,7 @@
   reg("app", "year-one", "One year in", "A year since your first day in KurenaiOS", [], [365],
     function () { var c = +st().created; return c > 0 ? Math.floor((Date.now() - c) / 86400000) : null; }, { unit: "days", glyph: "年" });
   reg("app", "early-bird", "Early bird", "Study sessions started between 04:00 and 07:00", ["ledger"], [1, 10, 50],
-    function (ctx) { return life(ctx, "early"); }, { unit: "sessions", glyph: "朝", title: { id: "early", name: "the Early Riser", tier: 3 } });
+    function (ctx) { return life(ctx, "early"); }, { unit: "sessions", glyph: "朝", title: { id: "early", name: "Early Riser", tier: 3 } });
   reg("app", "night-owl", "Night owl", "Study sessions finished between 23:00 and 03:00", ["ledger"], [1, 10, 50],
     function (ctx) { return life(ctx, "late"); }, { unit: "sessions", glyph: "夜", title: { id: "owl", name: "Night Owl", tier: 3 } });
   reg("app", "witching", "The witching hour", "Something done in the app between 03:00 and 04:00", ["ledger"], [1],
@@ -177,7 +177,7 @@
 
   /* ================= Set 3 · Streaks ================= */
   reg("streaks", "kept-going", "Kept going", "Your study streak at its longest", ["ledger"], [7, 30, 100, 365],
-    function () { return KOS.sessions.streaks().best || 0; }, { unit: "days", glyph: "連", title: { id: "unbroken", name: "the Unbroken", tier: 3 } });
+    function () { return KOS.sessions.streaks().best || 0; }, { unit: "days", glyph: "連", title: { id: "unbroken", name: "Unbroken", tier: 3 } });
   reg("streaks", "rest-is-work", "Rest is work too", "A rest streak (a day of leisure logged) this long", ["ledger"], [7, 30],
     function () { return KOS.sessions.streaks().rest || 0; }, { unit: "days", glyph: "休" });
   /* Mon–Sun weeks whose every day has study AND a completed routine — read
@@ -301,7 +301,7 @@
       return attempts().filter(function (e) {
         var mx = e.max || e.outOf; return e.predicted != null && e.marks != null && mx > 0 && Math.abs(100 * (e.predicted - e.marks) / mx) <= 5;
       }).length;
-    }, { unit: "papers", glyph: "己", title: { id: "clear-eyed", name: "the Clear-Eyed", tier: 3 } });
+    }, { unit: "papers", glyph: "己", title: { id: "clear-eyed", name: "Clear-Eyed", tier: 3 } });
 
   /* ================= Set 6 · Code ================= */
   function code() { return st().code || {}; }
@@ -423,7 +423,7 @@
   }
   function habits() { return KOS.routines && KOS.routines.all ? KOS.routines.all({ kind: "habit" }) : []; }
   reg("routines", "routine", "Routine", "Routines completed", ["routines"], [30, 100, 365, 1000],
-    function (ctx) { return life(ctx, "routine"); }, { unit: "routines", glyph: "習", title: { id: "steadfast", name: "the Steadfast", tier: 3 } });
+    function (ctx) { return life(ctx, "routine"); }, { unit: "routines", glyph: "習", title: { id: "steadfast", name: "Steadfast", tier: 3 } });
   reg("routines", "morning-person", "Morning person", "Morning Reviews finished in the last 60 days", ["routines"], [7, 21, 45],
     function () { return reviewsDone("morning"); }, { unit: "reviews", glyph: "暁" });
   reg("routines", "wind-down", "Wind down", "Evening Reviews finished in the last 60 days", ["routines"], [7, 21, 45],

@@ -1,4 +1,4 @@
-/* Kurenai OS — modules/files.js · KOS.views.files, KOS.filesUI (Archive › Files) */
+/* Kurenai OS — modules/files.js (Archive › Files) */
 (function () {
   "use strict";
   window.KOS = window.KOS || {};
@@ -205,7 +205,7 @@
     var scanBtn = KOS.fileScan ? el("button", { type: "button", class: "k-btn", "data-ui": "files.scan", text: "◫ Scan pages", onclick: function () {
       KOS.fileScan.open({ onDone: function (file) { F().add([file], { kind: "worksheet", link: folderLink() }, function (err, res) { F().report(res); }); } });
     } }) : null;
-    main.appendChild(KOS.ui.pageHeader({ kicker: "Archive · 紙", title: "Files", sub: "Every file you've added, in one place — search the names and the text inside them.", actions: [scanBtn, addBtn] }));
+    main.appendChild(KOS.ui.pageHeader({ kicker: "The archive · 紙", title: "Files", sub: "Every file you've added, in one place — search the names and the text inside them.", actions: [scanBtn, addBtn] }));
     main.appendChild(fileIn);
 
     var search = el("input", { type: "search", class: "k-input k-files-search", "data-ui": "files.search", placeholder: "Search names and the text inside PDFs…", "aria-label": "Search files" });
