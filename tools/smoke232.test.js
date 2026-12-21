@@ -45,10 +45,10 @@
    Run: node tools/smoke232.test.js                                        */
 "use strict";
 const fs = require("fs");
-const os = require("os");
 const path = require("path");
 const http = require("http");
-const { spawn, execFileSync, spawnSync } = require("child_process");
+const { spawnSync } = require("child_process");
+const { findChrome, launch } = require("./lib/chrome");
 
 const ROOT = path.join(__dirname, "..");
 const FIXED = Date.UTC(2026, 11, 14, 10, 0, 0);
@@ -57,16 +57,6 @@ const steps = [];
 function step(name, fn) { steps.push([name, fn]); }
 function assert(c, m) { if (!c) throw new Error(m); }
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-
-function findChrome() {
-  const c = [process.env.CHROME_PATH, "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
-    "/Applications/Chromium.app/Contents/MacOS/Chromium"].filter(Boolean);
-  for (const p of c) if (fs.existsSync(p)) return p;
-  for (const n of ["google-chrome", "chromium", "chromium-browser"]) {
-    try { return execFileSync("which", [n]).toString().trim(); } catch (e) { /* next */ }
-  }
-  return null;
-}
 
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css",
   ".json": "application/json", ".png": "image/png", ".jpg": "image/jpeg", ".webp": "image/webp", ".svg": "image/svg+xml",
@@ -84,42 +74,6 @@ function serve() {
     fs.createReadStream(f).pipe(res);
   });
   return new Promise((r) => srv.listen(0, "127.0.0.1", () => r(srv)));
-}
-
-async function launch(chromePath) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "kos-smoke232-"));
-  const proc = spawn(chromePath, ["--headless=new", "--remote-debugging-port=0", "--user-data-dir=" + dir,
-    "--no-first-run", "--no-default-browser-check", "--disable-extensions", "--hide-scrollbars", "--mute-audio", "about:blank"],
-    { stdio: "ignore" });
-  let port = null;
-  for (let i = 0; i < 100 && !port; i++) {
-    await sleep(100);
-    try { port = +fs.readFileSync(path.join(dir, "DevToolsActivePort"), "utf8").split("\n")[0]; } catch (e) { /* wait */ }
-  }
-  if (!port) { proc.kill(); throw new Error("Chrome did not open its DevTools port"); }
-  const list = await fetch("http://127.0.0.1:" + port + "/json/list").then((r) => r.json());
-  const target = list.find((t) => t.type === "page");
-  const ws = new WebSocket(target.webSocketDebuggerUrl);
-  await new Promise((res, rej) => { ws.addEventListener("open", res, { once: true }); ws.addEventListener("error", rej, { once: true }); });
-  const pending = new Map();
-  let seq = 0;
-  ws.addEventListener("message", (ev) => {
-    const msg = JSON.parse(String(ev.data));
-    if (msg.id && pending.has(msg.id)) {
-      const { res, rej } = pending.get(msg.id); pending.delete(msg.id);
-      msg.error ? rej(new Error(msg.error.message)) : res(msg.result || {});
-    }
-  });
-  const send = (method, params = {}) => new Promise((res, rej) => {
-    const id = ++seq; pending.set(id, { res, rej }); ws.send(JSON.stringify({ id, method, params }));
-  });
-  async function evaluate(expression) {
-    const out = await send("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true, userGesture: true });
-    if (out.exceptionDetails) throw new Error(out.exceptionDetails.exception?.description || out.exceptionDetails.text);
-    return out.result?.value;
-  }
-  function close() { try { ws.close(); } catch (e) { /* gone */ } proc.kill(); setTimeout(() => { try { fs.rmSync(dir, { recursive: true, force: true }); } catch (e) { /* busy */ } }, 150); }
-  return { send, evaluate, close };
 }
 
 function makePrelude(mode) {
@@ -863,8 +817,8 @@ async function main() {
       console.log(`\nSMOKE232 PASS — ${steps.length} / ${steps.length} steps`);
     }
   } finally {
-    ch.close();
-    chEmpty.close();
+    await ch.close();
+    await chEmpty.close();
     srv.close();
   }
 }

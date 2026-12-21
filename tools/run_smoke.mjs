@@ -20,6 +20,12 @@
                      env SMOKE_HEAVY_TIMEOUT)
      --no-retry      do not re-run a failed suite alone at the end
 
+   NOTHING IS LEFT BEHIND (Phase 5): each suite runs in its own process
+   group with its own temp folder, and when it ends — passed, failed, timed
+   out or interrupted with Ctrl-C — what is left of the group is stopped and
+   the folder goes. A suite that left files there is named in the summary.
+   SMOKE_DIR runs the suites of another folder (smoke248's own fixtures).
+
    The heavy suites (smoke56, smoke75) start first so the pool ends evenly,
    with their own longer limit. A suite that fails or times out in the pool
    is run again ALONE after it (the tail batch); the summary names every
@@ -37,13 +43,14 @@
    (cs_diff, sql_diff, fsrs_check, cs_wasm_check, validator_check) are not
    smoke suites and are never run here.                                     */
 import { spawn } from "node:child_process";
-import { readdirSync } from "node:fs";
-import { cpus } from "node:os";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync } from "node:fs";
+import { cpus, tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-const TOOLS = path.dirname(fileURLToPath(import.meta.url));
-const ROOT = path.join(TOOLS, "..");
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.join(HERE, "..");
+const TOOLS = process.env.SMOKE_DIR || HERE;
 
 const args = process.argv.slice(2);
 function opt(name, dflt) {
@@ -92,18 +99,43 @@ for (let r = 0; r < repeat; r++) suites.forEach((s) => queue.push(s));
 const t0 = Date.now();
 const label = (s) => s.replace(/\.test\.js$/, "");
 
+/* one temp folder for the run, one inside it for each suite. The names are
+   short: Chrome puts a socket under TMPDIR, and its path may be 104 letters. */
+const TMP = mkdtempSync(path.join(tmpdir(), "kg-"));
+const live = new Set(), litter = new Set();
+let runs = 0;
+function stopGroup(child) { try { process.kill(-child.pid, "SIGKILL"); } catch (e) { /* the group is empty */ } }
+const nap = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+function sweep(dir) {
+  for (let i = 0; i < 50; i++) {
+    try { rmSync(dir, { recursive: true, force: true }); } catch (e) { /* a process on its way out */ }
+    if (!existsSync(dir)) return;
+    nap(100);
+  }
+  console.log("run_smoke: could not remove " + dir);
+}
+process.on("exit", () => { live.forEach(stopGroup); sweep(TMP); });
+for (const [sig, code] of [["SIGINT", 130], ["SIGTERM", 143], ["SIGHUP", 129]]) process.on(sig, () => process.exit(code));
+
 function run(file, alone) {
   return new Promise((resolve) => {
     const started = Date.now();
-    const child = spawn(process.execPath, [path.join(TOOLS, file)], { cwd: ROOT, env: process.env, stdio: ["ignore", "pipe", "pipe"] });
+    const tmp = path.join(TMP, String(++runs));
+    mkdirSync(tmp);
+    const child = spawn(process.execPath, [path.join(TOOLS, file)], { cwd: ROOT, env: { ...process.env, TMPDIR: tmp }, stdio: ["ignore", "pipe", "pipe"], detached: true });
+    live.add(child);
     const out = [];
     child.stdout.on("data", (d) => out.push(d));
     child.stderr.on("data", (d) => out.push(d));
     let timedOut = false;
     const limit = alone || HEAVY.includes(file) ? heavyS : timeoutS;
-    const timer = setTimeout(() => { timedOut = true; child.kill("SIGKILL"); }, limit * 1000);
+    const timer = setTimeout(() => { timedOut = true; stopGroup(child); }, limit * 1000);
     child.on("close", (code, signal) => {
       clearTimeout(timer);
+      stopGroup(child);
+      live.delete(child);
+      if (!timedOut && readdirSync(tmp).some((f) => /^kos-/.test(f))) litter.add(label(file));
+      sweep(tmp);
       const ms = Date.now() - started;
       const ok = code === 0 && !timedOut;
       const r = { file, ok, code, signal, timedOut, ms, alone: !!alone, output: Buffer.concat(out).toString("utf8") };
@@ -139,6 +171,7 @@ failed.forEach((r) => {
 });
 console.log("\nrun_smoke: " + (results.length - failed.length) + " / " + results.length + " passed in " + wall + " s wall (" + cpu + " s summed)" +
   (recovered.length ? "; passed alone after failing under load: " + recovered.join(" ") : "") +
+  (litter.size ? "; left files behind (removed): " + [...litter].join(" ") : "") +
   (skipped.length ? "; skipped " + skipped.map(label).join(" ") : "") +
   (failed.length ? "; FAILED: " + [...new Set(failed.map((r) => label(r.file)))].join(" ") : ""));
 process.exit(failed.length ? 1 : 0);

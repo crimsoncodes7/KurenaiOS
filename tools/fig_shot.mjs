@@ -12,12 +12,11 @@
    Options: --all (also questions with no figure), --theme dawn, --width 900.
    Writes OUT-1.png, OUT-2.png, … (one per 2000 px) and prints their paths. */
 import { createRequire } from "module";
-import { spawn } from "node:child_process";
-import { mkdtempSync, rmSync, writeFileSync, readFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { writeFileSync, readFileSync } from "node:fs";
 import path from "node:path";
 const require = createRequire(import.meta.url);
 const { boot } = require("./lib/app-harness");
+const { findChrome, launch } = require("./lib/chrome");
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
 
 const args = process.argv.slice(2);
@@ -91,31 +90,22 @@ const page = '<!doctype html><html' + (theme ? ' data-theme="' + theme + '"' : "
   "<style>body{padding:24px;background:var(--bg);color:var(--text);font:15px/1.5 system-ui}section.shot{border:1px solid var(--line);border-radius:12px;padding:16px;margin:0 0 18px;background:var(--s1)}" +
   "h3{margin:0 0 8px;font:600 12px ui-monospace,monospace;color:var(--muted)}.lab{margin:12px 0 4px;font:600 11px system-ui;letter-spacing:.08em;text-transform:uppercase;color:var(--teal,#6cc)}" +
   ".lab.ms{color:var(--amber,#fb3)}.lab.none{color:var(--red,#f66)}.q{max-width:760px}</style></head><body>" + blocks.join("") + "</body></html>";
-const dir = mkdtempSync(path.join(tmpdir(), "figshot-"));
-const htmlFile = path.join(dir, "page.html");
+const chrome = await launch(findChrome(), { args: ["--allow-file-access-from-files"] });
+const { send } = chrome, htmlFile = path.join(chrome.dir, "page.html");
 writeFileSync(htmlFile, page);
-
-const PORT = 9400 + Math.floor(Math.random() * 400);
-const chrome = spawn("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", ["--headless=new", "--remote-debugging-port=" + PORT, "--user-data-dir=" + dir + "/prof", "--allow-file-access-from-files", "--no-first-run", "--hide-scrollbars", "about:blank"], { stdio: "ignore" });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-let ws, id = 0; const pend = {};
-for (let i = 0; i < 60 && !ws; i++) { try { const t = await (await fetch("http://127.0.0.1:" + PORT + "/json")).json(); const p = t.find((x) => x.type === "page"); if (p) ws = new WebSocket(p.webSocketDebuggerUrl); } catch (e) { /* not up yet */ } await sleep(250); }
-if (!ws) { console.error("Chrome did not start"); chrome.kill(); process.exit(1); }
-if (ws.readyState !== 1) await new Promise((r) => (ws.onopen = r));
-ws.onmessage = (m) => { const d = JSON.parse(m.data); if (d.id && pend[d.id]) { pend[d.id](d); delete pend[d.id]; } };
-const send = (method, params = {}) => new Promise((r) => { const i = ++id; pend[i] = r; ws.send(JSON.stringify({ id: i, method, params })); });
 await send("Page.enable");
 await send("Emulation.setDeviceMetricsOverride", { width, height: 1200, deviceScaleFactor: 1.5, mobile: false });
 await send("Page.navigate", { url: "file://" + htmlFile });
 await sleep(1500);
 const hRes = await send("Runtime.evaluate", { expression: "document.documentElement.scrollHeight", returnByValue: true });
-const H = hRes.result.result.value || 1200, SLICE = 2000, files = [];
+const H = hRes.result.value || 1200, SLICE = 2000, files = [];
 for (let y = 0, k = 1; y < H; y += SLICE, k++) {
   const r = await send("Page.captureScreenshot", { format: "png", captureBeyondViewport: true, clip: { x: 0, y, width, height: Math.min(SLICE, H - y), scale: 1 } });
   const f = out.replace(/\.png$/, "-" + k + ".png");
-  writeFileSync(f, Buffer.from(r.result.data, "base64"));
+  writeFileSync(f, Buffer.from(r.data, "base64"));
   files.push(f);
 }
-ws.close(); chrome.kill(); await sleep(300); rmSync(dir, { recursive: true, force: true });
+await chrome.close();
 console.log("fig_shot: " + blocks.length + " question(s) · " + files.join(" "));
 process.exit(0);
