@@ -34,9 +34,9 @@ Phases 1 to 4 and 6 below are released, and so are the features of Phase 5
 except where a heading says BACKLOG or PROPOSED. Their sections are kept as the
 record of what was asked for and decided. **What is left:**
 
-1. **The quality programme** ([qol/PLAN.md](qol/PLAN.md)): its Phase 5 (rules,
-   lints and infrastructure) and its Phase 6 (the review checklist and the
-   report). Its Phase 4, the guide, What's new and these documents, is released.
+1. **The quality programme** ([qol/PLAN.md](qol/PLAN.md)): its Phase 6 (the
+   per-page review checklist and the report). Its Phase 5 (rules, lints and
+   infrastructure) is built on `feat/phase-5` as `kos-qol-21`, not yet deployed.
 2. **Content, a unit or a paper at a time:** Japanese F3 on (5.5), the later
    units of Mind (5.9) and Creatives (5.7), and the full Companion for CS
    Paper 1 (partial today), Maths and F201 (5.8).

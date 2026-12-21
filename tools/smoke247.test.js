@@ -253,7 +253,7 @@ step("F · it costs boot nothing, and a lone side card spans its row", async () 
   for (const f of ["start", "study", "productivity", "collection", "archive", "shots"]) assert(block.includes("js/data/help/" + f + ".js"), "in page-help: " + f);
   const boot = [...eager.matchAll(/<script src="([^"]+)"/g)].map((m) => m[1].split("?")[0]).filter((f) => !/^https?:|env\.local/.test(f))
     .reduce((n, f) => n + fs.statSync(path.join(ROOT, f)).size, 0);
-  assert(boot <= 5353395, "boot JS " + boot + " B stays within 5,353,395 B");
+  assert(boot <= 5346528, "boot JS " + boot + " B stays within 5,346,528 B");
   assert(/\.k-subj-side > :only-child \{ grid-column: 1 \/ -1; \}/.test(read("css/views/study.css")), "a lone side card spans the row");
   assert(/\.k-help-pager \{ flex-direction: column; \}\n\.k-help-page \{ flex: none; \}/.test(read("css/views/archive.css")), "stacked on a phone, Previous and Next keep their own height");
 });

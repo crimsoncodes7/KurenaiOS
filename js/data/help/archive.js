@@ -41,7 +41,7 @@
       lead: "Changes save by themselves. A backup is one file with everything in it, and the best protection you have.",
       points: [
         "Export now and then, and keep the file somewhere else.",
-        "A restore replaces what is here. The app keeps a copy from before it.",
+        "A restore replaces what is here, but never a part the backup could not read. The app keeps a copy from before it.",
         "Passwords, keys and your past papers are left out. Connect your accounts again afterwards."
       ],
       open: ["Open Data & Backup", "data"],

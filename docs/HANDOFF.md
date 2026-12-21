@@ -10,12 +10,12 @@ accounts to talk to each other.
 ## 0. Where things stand (21 December 2026)
 
 - **The release, the service-worker version, the budgets and the gate** are in
-  `CLAUDE.md` › Current baseline, and nowhere else. Smoke suites 180–247 are
-  taken (210 on came with the QoL programme); the next new one is **248**.
+  `CLAUDE.md` › Current baseline, and nowhere else. Smoke suites 180–253 are
+  taken (210 on came with the QoL programme); the next new one is **254**.
 - **The quality programme** ([`docs/qol/PLAN.md`](qol/PLAN.md)): Phases 1 to 4
-  are released. Next is **Phase 5** (rules, lints and infrastructure, and Safari's
-  missing focus return from a dialog opened by a click), then **Phase 6** (a
-  per-page review checklist and the final report).
+  are released. **Phase 5** (rules, lints and infrastructure) is built on
+  `feat/phase-5` as `kos-qol-21`, waiting for review and a go-ahead to deploy.
+  Next is **Phase 6** (a per-page review checklist and the final report).
 - **After it:** the backlog in [`docs/ROADMAP.md`](ROADMAP.md).
 - The November handovers, kept for history:
   [`docs/archive/HANDOFF-2026-11.md`](archive/HANDOFF-2026-11.md).

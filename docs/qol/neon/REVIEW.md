@@ -9,7 +9,8 @@ This is how the reviewer (Claude) grades Neon's branches: `neon/qol-starter-1` (
 - **A branch passes** with no fail on an A, B or R line in any ticket, at most two "with notes"
   overall, and a gate that is green when I run it.
 
-Phase 5 turns this file into the review checklist for every contributor.
+The checklist for every contributor is now [`docs/REVIEW.md`](../../REVIEW.md); this file stays as the record
+of how these branches were graded.
 
 ## R · The three rules from probation (from batch 2; a fail here fails the ticket)
 

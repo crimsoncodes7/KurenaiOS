@@ -24,11 +24,11 @@ chronological diary here.
   before it, with what it shipped, its immutable URL and its branch, is in
   [`docs/RELEASES.md`](docs/RELEASES.md), newest first; a new release adds
   its entry there and changes only this line and the next here.
-- Service-worker version: `kos-qol-20`
-- Budgets the gate holds: boot JS 5,353,382 B (cap 5,370,002 B, and smoke242
-  holds it at 5,353,395 B); smoke119 0 CSS collisions; smoke230 9 touch
+- Service-worker version: `kos-qol-21`
+- Budgets the gate holds: boot JS 5,346,528 B (cap 5,370,002 B, and smoke242
+  holds it at 5,346,528 B); smoke119 0 CSS collisions; smoke230 9 touch
   keys / 64 controls. They only go down.
-- Required smoke gate: 227 / 227 suites (`""`, 2–156, 160–164, 180–238, 240–242 and 244–247) — `npm test`;
+- Required smoke gate: 233 / 233 suites (`""`, 2–156, 160–164, 180–238, 240–242 and 244–253) — `npm test`;
   what each suite holds: [`docs/SMOKE.md`](docs/SMOKE.md). New suites on this
   account are numbered from 180 (see `docs/HANDOFF.md`).
 - Backend as deployed (20 November 2026, the server-function clean-ups
@@ -54,6 +54,26 @@ chronological diary here.
 - Working from another Claude account or machine: [`docs/HANDOFF.md`](docs/HANDOFF.md)
   and the shared project memory in [`docs/memory/`](docs/memory/MEMORY.md).
 
+## Working rules
+
+For every contributor, person or agent. [`docs/REVIEW.md`](docs/REVIEW.md) is the
+checklist a change is reviewed against.
+
+1. **Ask before building** what nobody asked for. A fault found on the way is
+   reported, and fixed only when it is part of the task.
+2. **Reuse before writing.** Look in `js/core/ui.js`, `KOS.a11y` and the
+   registries (`KOS.subjects`, `KOS.stores`, `KOS.views`) first; smoke251 fails on
+   a new private copy of a shared helper.
+3. **Tokens only** for colours, z-index and widths (invariants 26a, 47, 70;
+   smoke250).
+4. **Read, then cite, the invariant a change touches.** A change that alters one
+   rewrites it in the same commit.
+5. **Check every device the change reaches:** Mac, iPad both ways up, Split View
+   and a phone, by touch and by keyboard.
+6. **What could not be read is not empty.** Never replace or delete stored data
+   because a read failed (invariant 7).
+7. **Keep Help and What's new in step** with what a page shows (invariant 169).
+
 ## Run, test and deploy
 
 There is no build step or bundler. Classic script tags allow `index.html` to run
@@ -63,7 +83,7 @@ from `file://`. Use HTTP for PWA, cloud and browser-audit work.
 python3 tools/dev_server.py 8765       # http.server with no-store, so edits show on one reload
 npm install jsdom fake-indexeddb       # test-only dependencies, once
 npm test                               # the whole smoke gate in parallel (tools/run_smoke.mjs; --skip, --repeat)
-for i in "" {2..156} {160..164} {180..238} {240..242} {244..247}; do node "tools/smoke${i}.test.js"; done   # the same, one at a time
+for i in "" {2..156} {160..164} {180..238} {240..242} {244..253}; do node "tools/smoke${i}.test.js"; done   # the same, one at a time
 node tools/fill_check.mjs              # every figure and part to fill in (5.19): figures compile, SQL runs, predicts run
 node tools/fig_lint.mjs                # every question shows what it points at; drawings have a drawn scheme (89c; --suggest, --json)
 node tools/fig_shot.mjs OUT.png KEY…   # screenshot a topic's figures and scheme figures (--paper ID, --deep ID, --spec FILE)
@@ -220,13 +240,15 @@ non-navigation redraw path.
   (every part but the stored files, `"kos_layout":"lines"`) and ONE LINE PER
   FILE, each file's content read in 3 MB slices and made base64 a slice at a
   time into a Blob (`KOS.attach.exportEach`), so no file is ever one string;
-  the restore and its confirm read the first line alone and then one file
-  line at a time (`KOS.attach.importBegin`/`importOne`). A part that cannot be
+  the confirm reads the first and last lines, the restore then one file
+  line at a time (`KOS.attach.importBegin`/`importOne`). The last line names
+  files that could not be read; such a backup, or one cut short, adds what
+  it holds and removes nothing (smoke150 D3). A part that cannot be
   read is NAMED (`missing`: in the file, the export's answer and the
   restore's report) instead of no backup being made (`snapshotFull(cb,
   {partial: true, files: false})`); a CHECKPOINT never asks for that and stays
-  all or nothing. The checkpoints themselves (`KOS.backup`) are still one
-  string each: the known limit for a very large file set.
+  all or nothing. The checkpoints themselves (`KOS.backup`) are kept in
+  chunks of about a megabyte (AP-90).
 
 ### Primary ownership map
 
@@ -305,7 +327,7 @@ domain file AND its line here, in the same commit.
 
 *Media schema, storage and sync*
 - **6** `mediadb.normalise()` is the schema gate; new query axes need a DB version, migration and indexes, and `syncId` stays stable.
-- **7** Every database uses its designated store with the data-namespace suffix and is listed in `KOS.stores`; backups exclude every credential.
+- **7** Every database uses its designated store with the data-namespace suffix and is listed in `KOS.stores`, which the backup, its restore and the checkpoints read; a part a backup could not read is kept, never emptied; backups exclude every credential.
 - **8** Vaults and search never read an unbounded collection; use indexes, cursor caps and 60-entry lazy batches.
 - **9** Pull sync owns list state but preserves the manual layer and local crop/source pairs; AniList-held lists follow the pull, app-only lists union.
 - **10** VN and Game progress is derived from one source via `mediadb.vnSource()`; never store a parallel progress value; a route counts only when cleared.

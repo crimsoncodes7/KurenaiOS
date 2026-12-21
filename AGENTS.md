@@ -18,6 +18,26 @@ assets. There is no active agent ownership split.
 - Secrets belong in local environment files or platform secret stores, never Git,
   logs, backups or deployed static assets.
 
+## Working rules
+
+For every contributor, person or agent. [`docs/REVIEW.md`](docs/REVIEW.md) is the
+checklist a change is reviewed against.
+
+1. **Ask before building** what nobody asked for. A fault found on the way is
+   reported, and fixed only when it is part of the task.
+2. **Reuse before writing.** Look in `js/core/ui.js`, `KOS.a11y` and the
+   registries (`KOS.subjects`, `KOS.stores`, `KOS.views`) first; smoke251 fails on
+   a new private copy of a shared helper.
+3. **Tokens only** for colours, z-index and widths (invariants 26a, 47, 70;
+   smoke250).
+4. **Read, then cite, the invariant a change touches.** A change that alters one
+   rewrites it in the same commit.
+5. **Check every device the change reaches:** Mac, iPad both ways up, Split View
+   and a phone, by touch and by keyboard.
+6. **What could not be read is not empty.** Never replace or delete stored data
+   because a read failed (invariant 7).
+7. **Keep Help and What's new in step** with what a page shows (invariant 169).
+
 ## Generated and gated files
 
 Never hand-edit:
@@ -185,6 +205,7 @@ first) and how to hand work over. In short:
 - `AGENTS.md`: short execution contract (this file).
 - `docs/ROADMAP.md`: everything deferred or still to build, in order, with
   what goes through Claude Design first.
+- `docs/REVIEW.md`: the checklist every change is reviewed against.
 - `docs/HANDOFF.md` and `docs/memory/`: working across accounts and machines,
   and the shared project memory.
 - `docs/code-plan.md`, `docs/reports-plan.md`, `docs/japanese-plan.md`,

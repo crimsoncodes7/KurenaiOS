@@ -485,7 +485,7 @@ step("Z · Boot JS 0 B delta (<= 5,370,002 B), smoke230 <= 9 keys, smoke119 === 
     .filter((s) => !s.startsWith("http") && s !== "js/env.local.js" && !held.has(s) && fs.existsSync(path.join(ROOT, s)));   /* the gitignored config is not app code (as smoke205) */
   const bootBytes = bootFiles.reduce((s, f) => s + fs.statSync(path.join(ROOT, f)).size, 0);
   assert(bootBytes <= 5370002, `Boot JS exceeds budget: ${bootBytes} > 5370002`);
-  assert(bootBytes <= 5353395, `Boot JS grew past Wave 11 baseline (5,353,395 B): ${bootBytes}`);
+  assert(bootBytes <= 5346528, `Boot JS grew past the Phase 5 baseline (5,346,528 B): ${bootBytes}`);
 
   /* smoke230 final burn-down ratchet */
   const b230 = JSON.parse(fs.readFileSync(path.join(ROOT, "tools/baselines/smoke230-touch.json"), "utf8"));
