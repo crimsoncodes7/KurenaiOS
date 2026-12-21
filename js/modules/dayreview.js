@@ -47,10 +47,10 @@
     open = st;
     var panel = el("div", { class: "k-rv", "data-ui": "review.sheet", "data-slot": slot, "data-dialog-box": "" });
     var overlay = el("div", { class: "k-dialog-overlay k-dr-overlay" }, [panel]);
-    overlay.close = function () { close(false); };
+    overlay.close = function () { if (overlay.parentNode) overlay.remove(); };
     st.overlay = overlay; st.panel = panel;
     paint();
-    KOS.ui.openDialog(overlay, { label: V().LABEL[slot], onClose: function () { if (open === st) { open = null; minimise(st); } paintChip(); } });
+    KOS.ui.openDialog(overlay, { label: V().LABEL[slot], onClose: function () { if (open === st) { open = null; minimise(st); under(st); } paintChip(); } });
     KOS.a11y && KOS.a11y.announce(V().LABEL[slot] + ". " + st.steps.length + " steps.");
     /* Kurenai's words, written ahead when they can be; the template meanwhile */
     if (V().cfg().words === "kurenai") {
@@ -78,7 +78,8 @@
     if (!st) return;
     open = null;
     if (!silent) minimise(st);
-    if (st.overlay && st.overlay.parentNode) st.overlay.remove();
+    if (st.overlay && st.overlay.close) st.overlay.close();
+    else if (st.overlay && st.overlay.parentNode) st.overlay.remove();
     paintChip();
     if (!silent) under(st);
   }
@@ -712,7 +713,7 @@
       V().cfg().portrait ? el("img", { class: "k-dr-gn-face", src: U().img("face.kurenai.evening"), alt: "" }) : null,
       el("h2", { class: "k-dr-gn-t", text: "Good night." }),
       el("p", { class: "k-dr-soft", text: (held ? "Alerts are held until the morning review at " + held + ". " : "") + (first ? "Tomorrow starts with " + (V().resolve(first) || {}).title + (first.action ? ": " + first.action : "") + "." : "") }),
-      el("button", { type: "button", class: "k-btn", "data-ui": "review.close", text: "Close", onclick: function () { open = null; st.overlay.remove(); paintChip(); under(st); } })
+      el("button", { type: "button", class: "k-btn", "data-ui": "review.close", text: "Close", onclick: function () { open = null; if (st.overlay.close) st.overlay.close(); else st.overlay.remove(); paintChip(); under(st); } })
     ]));
     KOS.a11y && KOS.a11y.announce("Good night." + (held ? " Alerts held until " + held + "." : ""));
   }
