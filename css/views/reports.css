@@ -362,7 +362,8 @@ button.k-rp-crumb:hover { background: none; color: var(--text); }
 .k-rp-hist--scores .k-rp-hist-bar { background: color-mix(in oklch, var(--text-2) 70%, transparent); }
 .k-rp-hist--scores > li[data-tone="green"] .k-rp-hist-bar { background: var(--green); }
 .k-rp-hist--scores > li[data-tone="alarm"] .k-rp-hist-bar { background: var(--alarm); }
-.k-rp-hist-n, .k-rp-hist-l { font-size: var(--fs-11); color: var(--muted); white-space: nowrap; text-align: center; }
+.k-rp-hist-n, .k-rp-hist-l { font-size: var(--fs-11); white-space: nowrap; text-align: center; }
+.k-rp-hist-l { color: var(--muted); }
 .k-rp-hist-n { color: var(--text-2); }
 .k-rp-habits { inline-size: 100%; border-collapse: collapse; font-size: var(--fs-12-5); }
 .k-rp-habits th { padding: var(--sp-3); font-weight: var(--weight-regular); color: var(--muted); text-align: center; }

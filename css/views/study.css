@@ -774,7 +774,8 @@ button.k-subj-next:hover { background: var(--s2); }
 .k-ed-ta, .k-ed-in, .k-ed-sel { inline-size: 100%; border-radius: var(--r-12); background: var(--code-bg); font-size: var(--fs-13); }
 .k-ed-ta { block-size: var(--ed-h, auto); font-family: var(--font-mono); line-height: 1.55; resize: vertical; }
 .k-ed-steps { display: flex; flex-direction: column; gap: var(--sp-8); }
-.k-ed-step, .k-ed-row { display: flex; flex-direction: column; gap: var(--sp-6); padding: var(--sp-10) var(--sp-12); border-radius: var(--r-14); background: var(--s1); }
+.k-ed-step, .k-ed-row { display: flex; flex-direction: column; gap: var(--sp-6); padding: var(--sp-10) var(--sp-12); border-radius: var(--r-14); }
+.k-ed-row { background: var(--s1); }
 .k-ed-step { background: var(--s2); }
 .k-ed-step-h, .k-ed-row-h { display: flex; align-items: center; gap: var(--sp-8); font-size: var(--fs-12-5); }
 .k-ed-row-h > b, .k-ed-step-h > b { white-space: nowrap; flex-shrink: 0; }

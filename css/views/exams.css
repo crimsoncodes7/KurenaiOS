@@ -88,7 +88,8 @@ b[data-tone="danger"] { color: var(--alarm); }
 
 /* ---------- the hub's head and tabs (29a) ---------- */
 .k-ex-head .k-pagehead-actions { flex-wrap: wrap; justify-content: flex-end; }
-.k-ex-seasonsw, .k-ex-quietsw { display: inline-flex; align-items: center; gap: var(--sp-8); font-size: var(--fs-13); color: var(--text-2); white-space: nowrap; cursor: pointer; }
+.k-ex-seasonsw, .k-ex-quietsw { display: inline-flex; align-items: center; gap: var(--sp-8); font-size: var(--fs-13); color: var(--text-2); cursor: pointer; }
+.k-ex-seasonsw { white-space: nowrap; }
 .k-ex-quietsw { padding: var(--sp-6) var(--sp-14) var(--sp-6) var(--sp-8); border-radius: var(--r-pill); background: var(--s1); white-space: normal; }
 .k-ex-tabsrow { display: flex; align-items: center; flex-wrap: wrap; gap: var(--sp-12); margin-block: calc(-1 * var(--sp-6)) var(--sp-4); }
 .k-ex-tabsrow > .k-scroller { max-inline-size: 100%; }
@@ -354,7 +355,8 @@ b[data-tone="danger"] { color: var(--alarm); }
 /* ---------- Readiness in depth (29g) ---------- */
 .k-ex-rgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-20); align-items: stretch; }
 .k-ex-rhead { display: flex; align-items: center; gap: var(--sp-10); }
-.k-ex-rrow, .k-ex-recrow { display: grid; grid-template-columns: var(--ex-ref-w) minmax(0, 1fr) auto; gap: var(--sp-10); align-items: center; inline-size: 100%; padding-block: var(--sp-8); border: 0; border-block-start: var(--hairline) solid var(--line); background: none; color: inherit; font: inherit; font-size: var(--fs-13); text-align: start; cursor: pointer; }
+.k-ex-rrow, .k-ex-recrow { display: grid; gap: var(--sp-10); align-items: center; inline-size: 100%; padding-block: var(--sp-8); border: 0; border-block-start: var(--hairline) solid var(--line); background: none; color: inherit; font: inherit; font-size: var(--fs-13); text-align: start; cursor: pointer; }
+.k-ex-rrow { grid-template-columns: var(--ex-ref-w) minmax(0, 1fr) auto; }
 .k-ex-recrow { grid-template-columns: var(--ex-ref-w) minmax(0, 1fr) var(--ex-bar-w) var(--sp-40); }
 .k-ex-recrow > :last-child { text-align: end; }
 .k-ex-recrow[data-weak] > :nth-child(2) { font-weight: var(--weight-semibold); }
@@ -468,7 +470,8 @@ button.k-ex-tag { cursor: pointer; min-block-size: var(--hit-dense); }
 .k-ex-tagset { display: flex; flex-wrap: wrap; gap: var(--sp-5); }
 
 /* the library (29z) */
-.k-ex-libhead, .k-ex-librow { display: grid; grid-template-columns: var(--bar-4) minmax(0, 1fr) var(--ex-wide-w) calc(var(--ex-wide-w) + var(--sp-20)) var(--ex-bar-w); gap: var(--sp-14); align-items: center; font-size: var(--fs-13); }
+.k-ex-libhead, .k-ex-librow { display: grid; grid-template-columns: var(--bar-4) minmax(0, 1fr) var(--ex-wide-w) calc(var(--ex-wide-w) + var(--sp-20)) var(--ex-bar-w); gap: var(--sp-14); align-items: center; }
+.k-ex-librow { font-size: var(--fs-13); }
 .k-ex-libhead { padding-block: var(--sp-8) var(--sp-4); font-size: var(--fs-11); letter-spacing: var(--track-kicker); text-transform: uppercase; color: var(--muted); font-weight: var(--weight-semibold); }
 .k-ex-librow { padding-block: var(--sp-10); border-block-start: var(--hairline) solid var(--line); }
 .k-ex-librow .k-ex-vbar { min-block-size: var(--sp-28); }
@@ -694,7 +697,8 @@ button.k-ex-ptr { inline-size: 100%; border-inline: 0; border-block-end: 0; back
 .k-ex-ytile[data-y="due"] { background: transparent; border: var(--hairline) dashed var(--text-2); }
 .k-ex-ylevel { font-size: var(--fs-11); letter-spacing: var(--track-kicker); text-transform: uppercase; font-weight: var(--weight-bold); color: var(--text-2); }
 .k-ex-ytile > b { font-size: var(--fs-14); }
-.k-ex-due, .k-ex-disc { display: flex; flex-direction: column; gap: var(--sp-2); padding-block: var(--sp-9); border-block-start: var(--hairline) solid var(--line); font-size: var(--fs-13-5); }
+.k-ex-due, .k-ex-disc { padding-block: var(--sp-9); border-block-start: var(--hairline) solid var(--line); font-size: var(--fs-13-5); }
+.k-ex-due { display: flex; flex-direction: column; gap: var(--sp-2); }
 .k-ex-disc { display: grid; grid-template-columns: var(--sp-64) minmax(0, 1fr); gap: var(--sp-10); }
 
 /* ---------- the playbook drawer (29r): modal, from the right ---------- */
