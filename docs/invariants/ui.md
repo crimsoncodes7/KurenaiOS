@@ -142,7 +142,9 @@ Read this file before editing or testing anything in its domain.
     sheets, 16px inputs and safe-area support (the 16px field rule lives in
     the LAST cascade layer, `floors` (`css/floors.css`, declared last in
     `css/tokens.css`), so no component or view class can bring back iOS's
-    zoom on focus (AX-01); only true floors belong in that layer). Generate icons with
+    zoom on focus (AX-01); only true floors belong in that layer; smoke250 C
+    measures every surface's fields, and every class list a script gives a
+    field, at both iPhone widths). Generate icons with
     `tools/gen_icons.mjs` (the header's bloom on
     the Graphite ground; never hand-edit the PNGs).
 41. `KOS.calendar.normalise()` is the event schema gate; `state.calendar.v` is not
@@ -294,7 +296,9 @@ Read this file before editing or testing anything in its domain.
     against `tools/baselines/smoke230-touch.json`, which only goes down;
     the dense exception is marked `data-hit="dense"` on the control or a
     container, never silenced in the baseline.
-70. Use shared `--z-*` tokens and account for ancestor stacking contexts.
+70. Use shared `--z-*` tokens and account for ancestor stacking contexts. A plain
+    number (−3 to 4) is only for the order of things inside ONE component; no
+    script sets a z-index (smoke250 A).
 71. `KOS.search.run()` is a pure cross-domain disclosure layer. It searches user
     study/organisation/Collection data but never credentials, provider kv/logs,
     sessions or Assistant audits; async results revalidate the active query.

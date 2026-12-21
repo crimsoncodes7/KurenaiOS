@@ -387,7 +387,7 @@ domain file AND its line here, in the same commit.
 - **67** A card with interactive descendants is not an ARIA button; use native buttons or `KOS.a11y.activate()`.
 - **68** Placeholder or state text is not an accessible name, and `el()` omits null or undefined attributes.
 - **69** Visual hit areas are at least 32px (44px on coarse pointers) without overlapping invisible targets; round controls stay circular; smoke230 ratchets it on touch.
-- **70** Stacking uses the shared `--z-*` tokens, accounting for ancestor stacking contexts.
+- **70** Stacking uses the shared `--z-*` tokens, accounting for ancestor stacking contexts; a plain −3 to 4 orders things inside one component only.
 - **71** `KOS.search.run()` is a pure read across user data and never searches credentials, provider logs, sessions or Assistant audits.
 - **71a** Assistant tools cover every domain but never read credentials or audit logs; topic-material edits wait for an approval card.
 - **71b** A scheduled Assistant message runs read-only and isolated, once per day, with the day claimed after a pull and before the model call.
