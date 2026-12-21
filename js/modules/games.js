@@ -310,7 +310,10 @@
     var hours = el("input", { type: "number", class: "k-input", "data-ui": "ui.quick-add vault.num", min: "0", step: "0.5",
       placeholder: "?", value: e.playtimeHours != null ? String(e.playtimeHours) : "",
       title: "Manual — no API exists to pull playtime from" });
-    var score = el("input", { type: "number", class: "k-input", "data-ui": "ui.quick-add vault.num", min: "0", max: "10", step: "0.5", value: String(e.score || 0) });
+    var scoreBox = isNew ? null : mv.scoreInput(e.score, "Score out of 10", { labeled: true });
+    var score = scoreBox ? scoreBox.querySelector("input")
+      : el("input", { type: "number", class: "k-input", "data-ui": "ui.quick-add vault.num vault.editor-score", min: "0", max: "10", step: "0.1", placeholder: "–", "aria-label": "Score out of 10" });
+    if (!scoreBox && e.score) score.value = String(e.score);
     var prio = el("select", { class: "k-input", "data-ui": "ui.status-select", title: "Feeds the backlog analytics below the vault" }, [["", "—"]].concat(
       KOS.mediadb.PRIORITIES.map(function (p2) { return [p2, KOS.media.PRIORITY_LABEL[p2]]; })
     ).map(function (o) { return el("option", { value: o[0], text: o[1] }); }));
@@ -399,6 +402,7 @@
         e.backlogPriority ? KOS.media.PRIORITY_LABEL[e.backlogPriority] + " priority" : null],
       bump: isNew ? null : { input: hours, label: function () { return "+1 hour played"; } },
       fav: isNew ? null : fav,
+      score: scoreBox,
       /* a new record starts where a record starts: its title */
       tabs: isNew ? [tabs[3], tabs[0], tabs[1], tabs[2]] : tabs,
       form: [
@@ -419,7 +423,7 @@
         mv.editorSection("progress", "Play state", "", [
           field("Status", status),
           field("Completion tier", tier),
-          field("Score /10", score),
+          isNew ? field("Score /10", score) : null,
           field("Playtime (hours)", hours),
           field("Started", started),
           field("Finished", finished)
@@ -476,7 +480,7 @@
       });
     } });
     KOS.medview.dialogBox(overlay, "vault.dialog games.bulk", "Bulk add — paste a list of titles",
-      "the quick-start path: no game API allows a browser import, but a pasted list is pure local parsing",
+      "paste titles locally, or use Find new (IGDB) and Steam library when signed in",
       el("div", { class: "k-dialog-body", "data-ui": "ui.form" }, [
         ta,
         el("p", { class: "k-field-hint", text: "One title per line. Each becomes a Planned draft with just the title — status, platform, playtime and the rest are filled in per game whenever you open it. Blank lines, repeats and titles already in the vault are skipped." })
@@ -594,8 +598,8 @@
           goBtn.disabled = true;
           goBtn.textContent = "Importing…";
           applySteamImport(chosen, function (err, rep) {
-            KOS.ui.toast(err ? "Import failed: " + err.message
-              : "Steam import: " + rep.added + " added, " + rep.updated + " gap-filled, " + rep.unchanged + " left untouched.", !!err);
+            if (err) KOS.medview.failToast("import from Steam", err);
+            else KOS.ui.toast("Steam import: " + rep.added + " added, " + rep.updated + " gap-filled, " + rep.unchanged + " left untouched.");
             close();
             onDone && onDone();
           });
@@ -630,6 +634,12 @@
     function render() {
       if (!KOS.gameapi.ready()) {
         note("Steam import runs through your cloud account — sign in from Archive › Backup & Restore first. Manual entry and bulk paste keep working without it.");
+        body.appendChild(el("div", { class: "k-cluster" }, [
+          el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", "data-ui": "games.steam-signin", text: "Sign in", onclick: function () {
+            overlay.close();
+            if (KOS.cloudui && KOS.cloudui.openSignIn) KOS.cloudui.openSignIn();
+          } })
+        ]));
         return;
       }
       note("Checking the Steam link…");
@@ -733,17 +743,19 @@
         area.layout(p.layout, LIST_COLS);
         if (err) {
           area.clear();
-          area.countLine.textContent = "Query failed: " + err.message;
+          if (typeof console !== "undefined" && console && console.warn) console.warn("[Collection] load games vault", err);
+          area.countLine.textContent = "Couldn't load the vault. Try again.";
           return;
         }
         var filtered = rail.status() || rail.customList() || platSel.value || genreSel.value || tierSel.value || search.value;
+        page.setEmpty(!rows.length && !filtered);
         area.countLine.textContent = rows.length + (rows.length === 1 ? " game" : " games") + (filtered ? " (filtered)" : "");
         if (!rows.length) {
           area.clear();
           area.holder.appendChild(mv.emptyState(
             filtered
               ? "Nothing matches this filter."
-              : "The Games vault is empty. Paste your library in bulk — one title per line, straight off Steam's library page — or add games one at a time. There's no import API a browser is allowed to use; this is the whole toolkit, honestly stated.",
+              : "The Games vault is empty. Paste your library in bulk, add games one at a time, or sign in to cloud sync to search IGDB and import your Steam library.",
             filtered ? [
               el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", "data-ui": "vault.clear-filters", text: "Clear filters", onclick: function () {
                 rail.clear(); platSel.value = ""; genreSel.value = ""; tierSel.value = ""; search.value = ""; bar.sync(); search.focus(); refresh(true);
