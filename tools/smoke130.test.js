@@ -376,9 +376,10 @@ step("Q · the study-block marks keep a fortnight, pruned off render", async () 
 });
 
 step("R · Help no longer says directives earn XP", async () => {
-  const src = require("fs").readFileSync(require("path").join(__dirname, "../js/modules/help.js"), "utf8");
+  /* Phase 4: the guide's words live in js/data/help; Home's entry says it */
+  const src = app.window.KOS_HELP.sections.flatMap((x) => x.entries).filter((e) => (e.views || []).includes("home")).map((e) => e.points.join(" ")).join(" ");
   assert(!/Ticks earn XP/.test(src), "the old line is gone");
-  assert(/sealed by the work itself/.test(src), "it says how a directive is sealed");
+  assert(/ticked by doing the work, never by hand/.test(src), "it says how a directive is sealed");
   eq(app.errors, [], "no page errors");
 });
 

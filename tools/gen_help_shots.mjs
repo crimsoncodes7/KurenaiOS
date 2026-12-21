@@ -140,7 +140,10 @@ async function browser(n) {
   const until = async (expr, ms, what) => { const t = Date.now(); while (Date.now() - t < ms) { if (await ev(expr).catch(() => 0)) return true; await sleep(100); } throw new Error("timed out: " + what); };
   await until("!!(window.KOS && KOS.show && document.readyState === 'complete' && KOS.store.state.ui.sampleSeeded && KOS.srs.dueCount && Object.keys(KOS.store.state.srs || {}).length)", 30000, "the Sample account");
   await ev(FILL);
-  return { n, send, ev, until, close() { try { ws.close(); } catch (e) { /* gone */ } proc.kill(); try { rmSync(dir, { recursive: true, force: true }); } catch (e) { /* busy */ } } };
+  return { n, send, ev, until, async close() { try { ws.close(); } catch (e) { /* gone */ }
+    /* the profile (~100 MB) goes only once Chrome has let go of it */
+    const gone = new Promise((r) => proc.once("exit", r)); proc.kill(); await Promise.race([gone, sleep(5000)]);
+    rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); } };
 }
 
 const made = {}, failed = [];
@@ -179,7 +182,7 @@ const t0 = Date.now(), queue = jobs.slice(), all = [];
 await Promise.all(Array.from({ length: Math.min(BROWSERS, jobs.length) }, async (_, n) => {
   const b = await browser(n); all.push(b);
   while (queue.length) { const p = queue.shift(); try { await shoot(b, p); } catch (e) { failed.push(e.message); } }
-  b.close();
+  await b.close();
 }));
 srv.close();
 const next = {};
