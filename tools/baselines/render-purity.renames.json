@@ -1111,6 +1111,9 @@
   {"surface": "wishlist", "hooks": "plan.purchase", "from": "^Purchased$", "to": "Mark purchased", "why": "Wave 10 CL-22: Want to buy row purchase button uses the action verb 'Mark purchased' matching the hero and dialog."},
   {"surface": "mediasync", "hooks": "sync.auto-toggle", "from": ".*", "retire": true, "why": "Wave 10 CL-33: Autonomous sync switch is disabled while neither AniList nor VNDB is connected."},
   {"surface": "mediasync", "hooks": "sync.auto-run", "from": ".*", "retire": true, "why": "Wave 10 CL-33: 'Run a cycle now' is disabled while neither AniList nor VNDB is connected."},
-  {"surface": "vn", "from": "^(In progress|Dropped)0$", "to": "$11", "why": "Wave 10: vn filterRail async reload() resolves with its real seeded count (1) on these two replay slots instead of the pre-reload 0 placeholder (same deterministic settle boundary that marked Planned0 missing in the baseline)."}
+  {"surface": "vn", "from": "^(In progress|Dropped)0$", "to": "$11", "why": "Wave 10: vn filterRail async reload() resolves with its real seeded count (1) on these two replay slots instead of the pre-reload 0 placeholder (same deterministic settle boundary that marked Planned0 missing in the baseline)."},
+  {"surface": "governor", "hooks": "gov.hp-preview-btn", "from": "^Off$", "to": "Critical", "why": "Wave 11 AG-13: HP preview button previously labelled 'Off' previews Critical (0 HP) and now reads 'Critical'."},
+  {"surface": "assistant", "hooks": "asst.hide-kurenai", "from": "^Hide Kurenai$", "dropEffects": {"nav": "^#/assistant/chat$", "announce": "^Kurenai hidden\\.$"}, "why": "Wave 11 AX-44: Hide Kurenai toggles the presence panel in place without calling KOS.show (keeping keyboard focus on Show Kurenai) and announces the state change."},
+  {"surface": "assistant", "from": "^Voice off$", "retire": true, "reachable": true, "dropEffects": {"nav": "^#/assistant/chat$", "announce": "^Voice (on|off)\\.$"}, "why": "Wave 11 AA-20/AX-44: Voice toggle now uses fixed label '♪ Voice' with aria-pressed and data-ui='asst.voice-toggle', toggling in place without calling KOS.show and announcing the state change."}
   ]
 }
