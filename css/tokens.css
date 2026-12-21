@@ -1398,6 +1398,8 @@ color-scheme: dark;
 --home-goal-ink: oklch(from var(--hero-tint) 0.82 calc(c + 0.01) calc(h - 35));
 --home-ring-track: oklch(from var(--hero-tint) calc(l + 0.12) c h);
 --home-xp-track: oklch(from var(--hero-tint) calc(l + 0.1) calc(c - 0.01) h);
+--home-meta-bg: transparent;
+--home-meta-pad: 0;
 --gv-hero-bg: oklch(from var(--hero-tint) calc(l + 0.02) c calc(h + 25));
 --gv-hero-scrim: linear-gradient(90deg, oklch(from var(--hero-tint) calc(l - 0.04) calc(c - 0.01) calc(h + 25) / 0.72) 18%, oklch(from var(--hero-tint) calc(l - 0.04) calc(c - 0.01) calc(h + 25) / 0.22) 60%, transparent);
 --gv-rank-ink: oklch(from var(--hero-tint) 0.82 calc(c + 0.02) calc(h + 15));

@@ -31,7 +31,7 @@
 .k-home-streak { color: var(--teal); }
 .k-home-quote { display: block; padding: 0; background: none; box-shadow: none; font-size: var(--fs-13-5); font-style: italic; color: var(--text-2); text-align: start; border-radius: var(--r-6); }
 .k-home-quote:hover { color: var(--text); background: none; }
-.k-home-level { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-6) var(--sp-10); margin-block-start: var(--sp-16); font-size: var(--fs-12); color: var(--text-2); min-inline-size: 0; }
+.k-home-level { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-6) var(--sp-10); margin-block-start: var(--sp-16); padding: var(--home-meta-pad); border-radius: var(--r-12); background: var(--home-meta-bg); inline-size: fit-content; max-inline-size: 100%; font-size: var(--fs-12); color: var(--text-2); min-inline-size: 0; }
 .k-home-level > * { flex: 0 0 auto; }
 .k-home-level b { color: var(--text); white-space: nowrap; }
 .k-home-level .k-bar { flex: 0 1 var(--home-xp-w); inline-size: auto; min-inline-size: var(--sp-40); --bar-h: var(--bar-6); background: var(--home-xp-track); --bar-c: var(--text); }
@@ -277,7 +277,7 @@ button.k-desk-row-v:hover { background: none; color: var(--desk-c); }
 .k-home-ring { --frame-out: var(--sp-4); }
 .k-home-greet { font-size: var(--fs-22); }
 /* HR-19: full-width XP bar on its own row under [Level | XP to next] so narrow phones never collide */
-.k-home-level { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--sp-6) var(--sp-10); }
+.k-home-level { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--sp-6) var(--sp-10); inline-size: auto; }
 .k-home-level > b { grid-column: 1; grid-row: 1; }
 .k-home-level > .k-mono { grid-column: 2; grid-row: 1; justify-self: end; white-space: nowrap; }
 .k-home-level > .k-bar { grid-column: 1 / -1; grid-row: 2; inline-size: 100%; }

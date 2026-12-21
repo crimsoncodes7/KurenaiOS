@@ -755,9 +755,9 @@ textarea.k-input { min-block-size: calc(var(--hit) * 2.6); line-height: var(--lh
 .k-msheet--full { block-size: 100dvh; max-block-size: none; border-radius: 0; padding-block-start: calc(var(--sp-12) + env(safe-area-inset-top)); }
 .k-msheet--full::before { display: none; }
 .k-msheet--tall { block-size: calc(100dvh - var(--sp-24)); }
-#toast { inset-block-end: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + var(--sp-12)); }
+#toast { bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + var(--sp-12)); }
 /* SY-13: lift toasts to top-centre while a flashcard or session runner is mounted on phones */
-body:has(.k-fc-rate, .k-ja-run, .k-mind-run) #toast { inset-block-start: calc(var(--topbar-h) + env(safe-area-inset-top) + var(--sp-8)); inset-block-end: auto; }
+body:has(.k-fc-rate, .k-ja-run, .k-mind-run) #toast { top: calc(var(--topbar-h) + env(safe-area-inset-top) + var(--sp-8)); bottom: auto; inset-block-end: auto; }
 .k-toast-i { border-radius: var(--r-16); }
 .k-btn.k-held-chip[data-state~="float"] { inset-block-end: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + var(--sp-12)); }
 .k-btn.k-held-chip { min-block-size: var(--hit-coarse); }

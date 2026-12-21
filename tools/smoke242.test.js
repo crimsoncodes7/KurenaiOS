@@ -269,6 +269,9 @@ step("A · AX-04 / AX-11 / AX-37: WCAG AA contrast on chips, danger/gold/shrine 
         res["hero:teal/tint"] = cr(toRGBA(rootCS.getPropertyValue("--teal")), ht);
         res["hero:amber/tint"] = cr(toRGBA(rootCS.getPropertyValue("--amber")), ht);
         res["hero:track/tint"] = cr(toRGBA(rootCS.getPropertyValue("--home-xp-track")), ht);
+        const lvl = document.querySelector(".k-home-level");
+        const lvlBg = lvl ? toRGBA(getComputedStyle(lvl).backgroundColor) : [0, 0, 0, 0];
+        res["hero:metaAlpha"] = +lvlBg[3].toFixed(2);
         res["scrim"] = rootCS.getPropertyValue("--home-hero-scrim").trim();
       }
       host.remove();
@@ -283,12 +286,12 @@ step("A · AX-04 / AX-11 / AX-37: WCAG AA contrast on chips, danger/gold/shrine 
     await sleep(100);
     const got = await CH_SAMPLE.evaluate(measureContrast);
     for (const [k, v] of Object.entries(got)) {
-      if (k === "scrim" || k === "hero:track/tint") continue;
+      if (k === "scrim" || k === "hero:track/tint" || k === "hero:metaAlpha") continue;
       assert(v >= 4.5, `${theme} ${k} contrast ${v} < 4.5`);
     }
     if (theme === "atelier-dawn") {
       assert(got["hero:track/tint"] >= 2.0, `Dawn XP track contrast too low: ${got["hero:track/tint"]}`);
-      assert(/0\.94.*0\.9/.test(got.scrim), `Dawn --home-hero-scrim not strengthened: ${got.scrim}`);
+      assert(got["hero:metaAlpha"] >= 0.85, `Dawn .k-home-level glass backing alpha too low: ${got["hero:metaAlpha"]}`);
     }
   }
   await CH_SAMPLE.evaluate(`document.documentElement.removeAttribute("data-theme")`);
