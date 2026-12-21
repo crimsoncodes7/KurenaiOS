@@ -68,7 +68,7 @@
     ["Titles", "achievements", "titles", "badges earned titles"],
     ["Kurenai", "assistant", undefined, "assistant ai chat ask"],
     ["Backup & Restore", "data", undefined, "backup restore export import data settings"],
-    ["Help & Guide", "help", undefined, "help guide docs how to manual"],
+    ["Help & Guide", "help", undefined, "help guide manual what's new"],
     ["Notifications", "notifications", undefined, "alerts bell inbox"],
     ["Storage", "storage", undefined, "space disk cache settings"],
     ["Pen and ink", "pen", undefined, "handwriting notebook stylus pencil"],

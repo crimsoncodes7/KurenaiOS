@@ -209,6 +209,26 @@
 .k-hfig-arc[data-tone="behind"] { stroke: oklch(var(--cal-l) var(--cal-c) var(--cal-iris)); }
 .k-hfig-notes { margin: 0; padding-inline-start: var(--sp-20); display: flex; flex-direction: column; gap: var(--sp-6); font-size: var(--fs-13); line-height: var(--lh-body); color: var(--text-2); }
 .k-hfig-notes > li::marker { font-family: var(--font-mono); font-weight: var(--weight-bold); color: var(--crimson); }
+/* an entry: a lead, then short points */
+.k-help-points { margin: var(--sp-10) 0 0; padding-inline-start: var(--sp-20); display: flex; flex-direction: column; gap: var(--sp-6); font-size: var(--fs-14); line-height: var(--lh-body); color: var(--text-2); }
+.k-help-points > li::marker { color: var(--muted); }
+.k-help-keys { margin-block-start: var(--sp-14); }
+/* where the right column has no room, this is the section's entries */
+.k-help-pick { display: none; inline-size: 100%; margin-block: var(--sp-10) var(--sp-16); }
+/* a picture of the page, its numbers live over it */
+.k-hshot { display: block; inline-size: 100%; padding: 0; border-radius: var(--r-14); cursor: zoom-in; }
+.k-hshot-box { position: relative; display: block; }
+.k-hshot-img { display: block; inline-size: 100%; block-size: auto; border-radius: var(--r-14); background: var(--s2); box-shadow: 0 0 0 var(--hairline) var(--line); }
+.k-hshot-n { inset-block-start: var(--y); inset-inline-start: var(--x); inset-inline-end: auto; inline-size: var(--sp-22); block-size: var(--sp-22); translate: -50% -50%; box-shadow: 0 0 0 var(--focus-width) var(--bg); }
+.k-hshot-gone { padding: var(--sp-18); border-radius: var(--r-14); box-shadow: inset 0 0 0 var(--hairline) var(--line); font-size: var(--fs-13); color: var(--muted); }
+.k-hshot-dialog { inline-size: min(var(--help-shot-w), 100%); }
+.k-hshot-pan { overflow: auto; border-radius: var(--r-14); overscroll-behavior: contain; }
+/* What's new: a day, and what changed */
+.k-help-entry:has(> .k-help-release) { display: flex; flex-direction: column; gap: var(--sp-24); }
+.k-help-release { display: grid; grid-template-columns: var(--help-day-w) minmax(0, 1fr); gap: var(--sp-16); }
+.k-help-release-d { padding-block-start: var(--sp-4); font-size: var(--fs-12-5); color: var(--muted); }
+.k-help-release .k-help-points { margin-block-start: 0; }
+.k-wn-list { display: flex; flex-direction: column; gap: var(--sp-20); }
 .k-help-kbd { padding: var(--sp-2) var(--sp-8); border-radius: var(--r-6); background: var(--s3); box-shadow: inset 0 0 0 var(--hairline) var(--line); font: var(--fs-11-5) var(--font-mono); color: var(--text); white-space: nowrap; }
 .k-help-card .k-card-row { gap: var(--sp-10); }
 .k-help-card .k-card-row:first-of-type { border-block-start: var(--hairline) solid var(--line); }
@@ -222,6 +242,7 @@
 .k-bk-top { grid-template-columns: minmax(0, 1fr); }
 .k-help { grid-template-columns: var(--help-nav-w) minmax(0, 1fr); }
 .k-help-aside { display: none; }
+.k-help-pick { display: block; }
 }
 
 @media (max-width: 1080px) {
@@ -267,6 +288,10 @@
 
 @media (max-width: 560px) {
 .k-help-pager { flex-direction: column; }
+.k-help-release { grid-template-columns: minmax(0, 1fr); gap: var(--sp-4); }
+/* the numbers are read from the legend; the picture opens at full size */
+.k-hshot-n { inline-size: var(--sp-18); block-size: var(--sp-18); }
+.k-hshot-pan > .k-hshot-box { inline-size: var(--help-shot-min); }
 }
 
 /* ---------- Files (files plan §8, Archive › Files) ---------- */
