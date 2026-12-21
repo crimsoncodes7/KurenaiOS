@@ -236,6 +236,7 @@
     forget: function (key) { if (key) delete kept[key]; else { kept = {}; keptOrder = []; visitMemo = {}; } },
     navigating: function () { return navigating; }
   };
+  window.addEventListener("kos-state-replaced", function (e) { if (e.detail.kind === "restore") KOS.view.forget(); });
 
   /* ================= keeping the reader's place ================= */
   function pathOf(node, root) {

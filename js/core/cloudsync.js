@@ -1140,20 +1140,10 @@
   }
 
   /* ---------------- pull: the state document ---------------- */
-  /* Refresh what the user is LOOKING AT after a pull — never navigate.
-     This used to route to state.ui.view, which after applyRemoteState was
-     the REMOTE document's view: a background pull dragged the reader onto
-     whatever page another signed-in device happened to be on, wiping any
-     in-progress inline editing with it. state.ui is per-device now, so
-     there is no remote view to obey; redraw in place and stay put. */
+  /* refresh what the user is LOOKING AT after a pull — never navigate */
   function rerenderCurrent(changed) {
     try {
-      /* cosmetics ride the state document: a fresh device pulls the owned
-         list and governor.theme but was left rendering the default theme
-         until a manual reload. Guarded — the app runs with no cloud. */
-      if (KOS.governor && KOS.governor.applyCosmetics) KOS.governor.applyCosmetics();
-      if (KOS.refreshHUD) KOS.refreshHUD();
-      if (KOS.refreshRailCounters) KOS.refreshRailCounters();
+      KOS.store.replaced("device", changed);   /* the theme, the HUD, the rail … */
       /* W2: only a page that reads what the pull moved is redrawn, and a
          page with work in it shows "Updated on another device · Refresh"
          instead (js/core/redraw.js). No keys = unknown = everything. */

@@ -1092,12 +1092,9 @@
     });
   }
 
-  /* Build 6.5 — an IMMEDIATE, synchronous write. The 120 ms debounce above is
-     a batching nicety, not a durability contract: at `pagehide` there is no
-     later tick to run it in, so a refresh could drop the last fraction of a
-     second of state. The Focus Timer calls this when the page is going away
-     so a reload can never cost a running session the time it had banked.
-     It cannot wait for the lock: the same check, merge and write, at once. */
+  /* an IMMEDIATE, synchronous write, for a page that is going away: there
+     is no later tick for the debounce to run in (invariant 4c). It cannot
+     wait for the lock: the same check, merge and write, at once. */
   function flush() {
     clearTimeout(saveTimer);
     saveTimer = null;
@@ -1109,9 +1106,16 @@
     return r === null && mirrorWriting ? mirrorWriting : Promise.resolve(!!r);
   }
 
+  /* THE STATE WAS REPLACED (invariant 164a): a restore, a cloud document
+     ("device") or another tab's ("tab"). Whatever keeps something read from
+     the state or the stores listens and reads it again; no caller lists them. */
+  function replaced(kind, changed) {
+    window.dispatchEvent(new window.CustomEvent("kos-state-replaced", { detail: { kind: kind, changed: changed || null } }));
+  }
   /* another tab wrote the document */
   function redrawQuietly(changed) {
     if (changed && !changed.length) return;       // only this device's `ui` moved: nothing a page shows
+    replaced("tab", changed);
     if (KOS.rerender) { try { KOS.rerender({ background: true, changed: changed || null, source: "tab" }); } catch (e) { /* a redraw is not data */ } }
   }
   function otherTabWrote() {
@@ -1237,6 +1241,7 @@
   KOS.store = {
     epoch: function () { return epoch; },
     docEpoch: function () { return docEpoch; },
+    replaced: replaced,
     state: state,
     save: save,
     flush: flush,
@@ -1559,6 +1564,7 @@
           report.cloud = !!(window.KOS && KOS.cloud && KOS.cloud.userId && KOS.cloud.userId());
           noteReport({ kind: "restore", from: report.from, lines: report.counts.concat(report.restoredSections.slice(1)),
             kept: report.kept, missing: report.missingSections });
+          replaced("restore");
           return done && done(null, report);
         }
         /* data-integrity#6: a part the file does not carry, or could not read

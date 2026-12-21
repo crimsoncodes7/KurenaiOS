@@ -134,7 +134,7 @@
           importBtn.textContent = "Import backup…";
           file.value = "";
           if (err) { KOS.ui.toast("Import failed: " + err.message, true); return; }
-          afterRestore();
+          KOS.show("home");
           reportToast(report);
         });
     }
@@ -277,7 +277,7 @@
         KOS.ui.toast("Saving a copy of this device first…");
         /* importFull re-baselines the cloud itself (noteRestore) */
         KOS.backup.restoreSafe(r.id).then(function () {
-          afterRestore();
+          KOS.show("home");
           KOS.ui.toast("Restored the checkpoint from " + when + ".", false, { label: "Details", run: function () { KOS.show("data"); } });
         }).catch(function (e) { KOS.ui.toast((e && e.message) || String(e), true); });
       });
@@ -304,19 +304,6 @@
       (r.missing || []).length ? el("p", { class: "k-bk-note", "data-tone": "danger", text: "Not restored: " + r.missing.join("; ") + "." }) : null,
       r.kind === "restore" ? el("p", { class: "k-bk-note", text: "If cloud sync is on, this restore became your account's copy at the next sync." }) : null
     ].filter(Boolean));
-  }
-  /* AA-17: a restore replaced the state and the stores in place. What this
-     page load holds in memory follows before Home is drawn: the rail's
-     profile card, the theme and cosmetics, the Files index, the ink index
-     and every page's kept place. */
-  function afterRestore() {
-    try { if (KOS.governor && KOS.governor.applyCosmetics) KOS.governor.applyCosmetics(); } catch (e) { /* cosmetic */ }
-    if (KOS.refreshHUD) KOS.refreshHUD();
-    if (KOS.refreshRailCounters) KOS.refreshRailCounters();
-    if (KOS.files && KOS.files.refresh) KOS.files.refresh(function () {});
-    if (KOS.ink && KOS.ink._reset) KOS.ink._reset();
-    if (KOS.view && KOS.view.forget) KOS.view.forget();
-    KOS.show("home");
   }
   function resetDialog(exportBtn) {
     var input = el("input", { type: "text", class: "k-input k-bk-type", autocomplete: "off", spellcheck: "false",

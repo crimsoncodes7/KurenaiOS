@@ -279,7 +279,7 @@ domain file AND its line here, in the same commit.
 *Achievements, the Badge Wall*
 - **161** Badges read their owner's record and never pay or track anything new; progress is never stored, only the earned tier.
 - **162** An earned badge tier is never taken back, and the cloud merge treats earned and monthly rollup values monotonically.
-- **163** Badge evaluation is quiet and once: owner events re-measure only their badges, first sweeps are silent, and each tier earned is one notification.
+- **163** Badge evaluation is quiet and once: owner events re-measure only their badges, first sweeps are silent, and each tier earned is one notification; a badge that cannot be read is named in the console once.
 
 
 ### `sync.md`
@@ -393,6 +393,7 @@ domain file AND its line here, in the same commit.
 - **71b** A scheduled Assistant message runs read-only and isolated, once per day, with the day claimed after a pull and before the model call.
 *The redraw policy, the view lifecycle and sessions in progress*
 - **164** Background changes reach a page only through `KOS.rerender` naming what moved, and each view declares the state keys it reads.
+- **164a** A restore, a cloud document and another tab's write send one `kos-state-replaced` event; each part that remembers something listens, and no caller keeps a list.
 - **165** A change the page reads is never applied under the reader: task pages hold it behind a chip until a safe point or Refresh.
 - **166** Each render has a life: `KOS.show` disposes the previous page first, and navigation closes dialogs and asks before losing unsaved work.
 - **167** A session in progress is one ledger entry found by `metrics.sid`, paid only by difference via `KOS.sessions.upsert`, and resumable per device.

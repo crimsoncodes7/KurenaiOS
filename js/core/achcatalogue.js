@@ -97,11 +97,11 @@
           rq.onsuccess = function (e) {
             var cur = e.target.result;
             if (!cur) { done(out); return; }
-            try { tally(cur.value || {}); } catch (rowErr) { if (window.KOS_DEBUG_ACH) window.KOS_DEBUG_ACH(rowErr); }
+            try { tally(cur.value || {}); } catch (rowErr) { KOS.achievements.fault("a Collection title", rowErr); }
             cur.continue();
           };
           rq.onerror = function () { done(null); };
-        } catch (e2) { done(null); }
+        } catch (e2) { KOS.achievements.fault("vault", e2); done(null); }
         function tally(v) {
             var pr = v.progress || {}, ex = v.externalIds || {}, extra = v.extra || {};
             var done2 = v.status === "completed";

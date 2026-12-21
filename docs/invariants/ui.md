@@ -352,6 +352,16 @@ Read this file before editing or testing anything in its domain.
     (`tools/lib/view-surfaces.js`). A change that touches nothing the page
     on screen reads redraws nothing and shows nothing. No keys = unknown =
     everything. A new state key a view draws from goes in that table.
+164a. THE STATE WAS REPLACED: ONE EVENT (Phase 5, smoke252). A restore (sent
+    once, after its last store is in), a cloud document and another tab's
+    write call `KOS.store.replaced(kind, changed)`, kind `restore`, `device`
+    or `tab`, which sends `kos-state-replaced` on the window. Whatever keeps
+    something it read from the state or the stores listens and reads it
+    again itself: the theme and HUD (governor), the rail's counts (hub), and
+    after a restore the Files index, the ink index and every page's kept
+    place. A new part that remembers something adds its own listener; no
+    caller keeps a list. The page itself still redraws only through
+    `KOS.rerender`.
 165. NEVER UNDER THE READER (decision B4). A change the page reads is
     applied at a safe point. On a TASK page (work lives in the page: a
     topic, a review, a lesson, a study space, the Exams hub, a vault, the

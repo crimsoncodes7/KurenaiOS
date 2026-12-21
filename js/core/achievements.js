@@ -239,6 +239,10 @@
      One per evaluation: every expensive read happens at most once, however
      many badges ask for it. Async sources (the vault, Money, the review log)
      are fetched only when a measured badge needs them. */
+  /* a badge or a source that cannot be read counts as "not yet"; it is
+     said in the console once a page load, or it would never be found */
+  var faults = {};
+  function fault(what, e) { if (!faults[what]) { faults[what] = 1; console.warn("achievements: " + what + " could not be measured", e); } }
   function makeCtx() {
     var memo = {}, waits = {};
     var ctx = {
@@ -256,7 +260,7 @@
             memo[key] = v; var q = waits[key]; delete waits[key];
             q.forEach(function (f) { f(v); });
           });
-        } catch (e) { if (!done) { done = true; memo[key] = null; var q2 = waits[key]; delete waits[key]; q2.forEach(function (f) { f(null); }); } }
+        } catch (e) { fault(key, e); if (!done) { done = true; memo[key] = null; var q2 = waits[key]; delete waits[key]; q2.forEach(function (f) { f(null); }); } }
       },
       life: function () { return ctx.once("life", lifetime); },
       scan: function () { return ctx.once("scan", scanLedger); },
@@ -271,7 +275,7 @@
     var tot;
     return d.tiers.map(function (t) {
       if (t !== "all") return +t;
-      if (tot === undefined) { try { tot = d.total ? d.total(ctx) : null; } catch (e) { tot = null; } }
+      if (tot === undefined) { try { tot = d.total ? d.total(ctx) : null; } catch (e) { fault(d.id, e); tot = null; } }
       return tot && tot > 0 ? tot : null;
     });
   }
@@ -307,7 +311,7 @@
       if (d.measure) d.measure(ctx, out);
       else if (d.v) out(d.v(ctx));
       else out(null);
-    } catch (e) { out(null); }
+    } catch (e) { fault(d.id, e); out(null); }
   }
   /* what a badge looks like now: a pure read (writes nothing) */
   function viewOf(d, ctx, v) {
@@ -329,16 +333,13 @@
       at: e ? e.at : null, lastAt: e ? Math.max.apply(null, Object.keys(e.t).map(function (k) { return e.t[k]; }).concat([e.at])) : null };
   }
   /* W8 (AX-25, AG-08, AP-15): THE VALUES LAST MEASURED, kept for list().
-     The Wall's tabs, the Seat (which asks twice a render), Edit your seat
-     and a celebration all read badge values; each used to measure all 254
-     from scratch. A kept value is reused while nothing it could read has
+     A kept value is reused while nothing it could read has
      moved: the day, a document taken in (another tab, the cloud, a
      restore), a bundle loaded, the session ledger, or a write to the
      vault, Money or the review log — any of those clears them all — and an
-     owner event (touch) drops its own badges at once. Ten minutes at most,
-     whatever happens. evaluate() always measures afresh (it is the
-     writer) and leaves what it measured here. Values only: the earned
-     tier is read fresh by viewOf every time. */
+     owner event (touch) drops its own badges at once. Ten minutes at most.
+     evaluate(), the writer, always measures afresh. Values only: viewOf
+     reads the earned tier fresh every time. */
   var vals = {}, valsKey = null, VAL_MS = 10 * 60 * 1000, lazyN = 0;
   if (KOS.lazy && KOS.lazy.on) KOS.lazy.on(function () { lazyN++; });
   function valsGate() {
@@ -452,7 +453,7 @@
             ui.achSeen[d.id] = v;
             wrote = true;
           }
-        } catch (err) { /* one badge's failure never stops the rest */ }
+        } catch (err) { fault(d.id, err); }   /* one badge never stops the rest */
         if (--left === 0) finish();
       });
     });
@@ -603,7 +604,7 @@
     def: def, defs: defs, sets: sets, set: set, setDefs: setDefs,
     lifetime: lifetime, rollup: rollup, scan: scanLedger, isStudy: isStudy,
     thresholds: thresholds, tierOf: tierOf, progressOf: progressOf,
-    makeCtx: makeCtx, list: list, counts: counts, viewOf: viewOf, measureOne: measureOne,
+    makeCtx: makeCtx, list: list, counts: counts, viewOf: viewOf, measureOne: measureOne, fault: fault,
     evaluate: evaluate, touch: touch, onSession: onSession, onProgress: onProgress,
     pingRule: pingRule, pingAllowed: pingAllowed,
     titles: titles, title: title, setTitle: setTitle, showcase: showcase, setShowcase: setShowcase,
