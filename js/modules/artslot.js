@@ -1,8 +1,6 @@
-/* KurenaiOS — the picture drawer every painted slot shares (design turn 34n,
-   roadmap 5.14). One picture · Rotate (by time or by condition) · Shuffle ·
-   Your own picture (an unlock). The rule is synced (`state.artSlots`); the
-   picture of the moment is a pure read (KOS.art.rotated). Opened from a
-   slot's chip (Home's hero) and from the Wardrobe. */
+/* KurenaiOS — the picture drawer every painted slot shares (roadmap 5.14).
+   The rule is synced (`state.artSlots`); the picture of the moment is a
+   pure read (KOS.art.rotated). */
 (function () {
   "use strict";
   window.KOS = window.KOS || {};
@@ -28,7 +26,8 @@
       return g;
     }
     function thumb(p, on, onClick) {
-      return el("button", { type: "button", class: "k-art-thumb", "data-slot": slot, "aria-pressed": on ? "true" : "false", "aria-label": p.name, onclick: onClick }, [
+      /* AX-41: Rotate only shows them */
+      return el(onClick ? "button" : "div", { type: onClick ? "button" : null, class: "k-art-thumb", "data-slot": slot, "aria-pressed": onClick ? String(!!on) : null, "aria-current": !onClick && on ? "true" : null, role: onClick ? null : "listitem", onclick: onClick }, [
         el("img", { src: A.src(p.id), alt: "", loading: "lazy" }), el("span", { text: p.name })]);
     }
     var peekOwn = !!(opts && opts.mode === "own");
@@ -71,7 +70,7 @@
           })));
           body.appendChild(el("p", { class: "k-muted k-art-small", text: "A condition that holds beats the time rule; the higher row wins. Otherwise the season decides." }));
         } else {
-          body.appendChild(el("div", { class: "k-art-thumbs" }, list.map(function (p) { return thumb(p, A.pick(slot) === p.id, null); })));
+          body.appendChild(el("div", { class: "k-art-thumbs", role: "list" }, list.map(function (p) { return thumb(p, A.pick(slot) === p.id, null); })));
         }
       } else if (c.mode === "own") {
         var mine = A.ownOf(slot);

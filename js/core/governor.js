@@ -703,8 +703,8 @@
       return afford
         ? el("button", { type: "button", class: "k-btn" + (primary ? " k-btn--primary" : ""), "data-ui": "gov.lock-unlock", "data-intent": primary ? "primary" : null,
           text: "Unlock · " + KOS.ui.num(it.price), onclick: function () {
-            KOS.ui.confirm({ title: "Unlock " + name + "?", mark: "解", confirm: "Unlock · ◈ " + KOS.ui.num(it.price),
-              body: "◈ " + KOS.ui.num(it.price) + " · ◈ " + KOS.ui.num(G().gold - it.price) + " left after" + also }, unlock); } })
+            KOS.ui.confirm({ title: "Unlock " + name + "?", mark: "解", confirm: "Unlock · " + KOS.ui.gold(it.price),
+              body: KOS.ui.gold(it.price) + " · " + KOS.ui.gold(G().gold - it.price) + " left after" + also }, unlock); } })
         : el("button", { type: "button", class: "k-btn" + (primary ? " k-btn--primary" : ""), "data-ui": "gov.lock-shop", "data-intent": primary ? "primary" : null,
           text: KOS.ui.num(it.price - G().gold) + " gold more · Labs →", onclick: toShop });
     }
@@ -1300,7 +1300,7 @@
     card.appendChild(el("dl", { class: "k-pc-meters" }, [
       meter("HP", p.hp + " / 100", p.hp, "hp", p.hpLabel),
       meter("XP", p.xpInto + " / " + p.xpNeed, p.xpPct, "xp", "Level " + (p.level + 1) + " next"),
-      meter("Gold", "◈ " + p.gold, null, "gold", null)
+      meter("Gold", KOS.ui.gold(p.gold), null, "gold", null)
     ]));
     card.appendChild(el("div", { class: "k-pc-foot", "data-ui": "gov.profile-foot" }, [
       el("button", { type: "button", class: "k-btn k-btn--sm", "data-ui": "gov.profile-action", text: "Edit status", onclick: edit }),

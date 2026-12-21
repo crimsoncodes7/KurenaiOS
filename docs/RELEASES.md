@@ -15,7 +15,23 @@ the service-worker version). Git holds the rest.
   `5bece3e`). `ai-chat` is deployed as version 6 (images for Gemini, 26 October 2026); the
   `kos_reports` migration `20261012000001` is applied; so is `kos_money`
   (`20261019000001`, 19 October 2026), live since the Money and Goals release.
-- Latest release: sw `kos-qol-18` (17 December 2026, on main; immutable
+- Latest release: sw `kos-qol-19` (21 December 2026, on main; immutable
+  @@URL@@). Branch `release/qol-19` (smoke233–238,
+  240–242, 245 and 246, gate 226): **Phase 3 complete.** Neon's W3/W9 Waves
+  3–12 with 13 absorbed (`neon/w3w9-12`, `115cf14c`, Carbon APPROVE): the
+  layout, touch, contrast and wording findings on Exams, ink and Files (3),
+  Home and Reports (4), Code (5), Japanese and Mind (6), Creatives, Money
+  and Goals (7, 9), Productivity (8), the Collection (10), the Governor,
+  Achievements, Shop and Assistant (11) and the shared CSS (12); smoke119 at
+  0 collisions, smoke230 at 9 keys / 64 controls. From Claude: the held list
+  (Sign in from the Assistant's own pages, signed-out Activity shows each
+  outcome, Find new says when AniList is not connected, Manage lists leaves
+  AniList's lists alone, the section strip scrolls with arrows at any
+  width); Home's tab title; Code retrieval cards added after their skill was
+  proven are scheduled, so 1.1, 1.8 and 2.1 can earn their fourth check; the
+  strip's arrows honour reduced motion; one gold glyph (◆) everywhere; the
+  picture drawer's Rotate pictures are no longer buttons.
+- Previous release: sw `kos-qol-18` (17 December 2026; immutable
   https://44300099.kurenai-os.pages.dev). Branch `release/qol-18` (smoke244,
   gate 215): Neon's W3/W9 Waves 1–2 (`neon/w3w9-2`, Carbon APPROVE) plus
   the items held for Claude — the phone ▾ sheet offers a page's own tabs
@@ -29,8 +45,8 @@ the service-worker version). Git holds the rest.
   Mangaka and Katas light their own rail item; Code and Creatives
   sub-pages keep their titles on iPhone; an event may end after midnight;
   a writing sprint counts its own words; Ask first pauses any Assistant
-  tool. Fixed on main after the deploy, not yet live: Home's tab title.
-- Previous release: sw `kos-qol-17` (13 December 2026; immutable
+  tool.
+- Before that: sw `kos-qol-17` (13 December 2026; immutable
   https://f2a44870.kurenai-os.pages.dev). Branch `release/qol-17` (smoke212 and 229, gate 211):
   N4b (`neon/phase3-wave4-n4b`, `473d14c8`) merged with Carbon's fixes —
   its 25 P3s and MG-47, closing `audit/2026-12` at 246 / 246; SY-32's

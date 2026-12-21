@@ -1,5 +1,11 @@
 # W3 / W9 for Neon: the wave plan (13 December 2026)
 
+> **COMPLETE (21 December 2026, kos-qol-19).** Waves 1–13 are merged
+> (`neon/w3w9-12`, `115cf14c`, Carbon APPROVE; Wave 9 went with 7, and 13 with
+> 11, so smoke239 and smoke243 do not exist). Claude closed the last tails in
+> smoke246: AX-14 (`mobile-shell.js`), SC-39 (`governor.js`) and AX-41
+> (`artslot.js`). AX-09's vibration is deferred to Phase 5 (`docs/qol/PLAN.md`).
+
 Phase 3's remaining work (`docs/qol/PLAN.md`): November's W3 (layout tiers,
 touch, layering) and W9 (polish and HCI) findings, plus the three ungrouped
 ones, after Carbon's read-only re-check against `kos-qol-17` (`8f0c7b03`).
@@ -518,7 +524,7 @@ are boot files (the byte-neutral rule applies).
 
 ## Held for Claude (Thursday, after the usage reset)
 
-> **Cleared on main (17 December 2026, unreleased, for kos-qol-19, smoke245).**
+> **Cleared (17 December 2026; released in kos-qol-19, smoke245).**
 > Every item in this list is fixed or confirmed fixed; nothing is held for
 > Wave 3 onwards.
 
@@ -598,5 +604,5 @@ including the header bell. The fix belongs in `ui.js`'s
 - smoke230's baseline down to the controls no wave could reach, each one
   named in a report.
 - smoke119's baseline without the collisions the renames cleared.
-- Gate 225 / 225.
+- Gate 225 / 225 (226 with smoke246).
 - The held list fixed by Claude, then `kos-qol-18`.

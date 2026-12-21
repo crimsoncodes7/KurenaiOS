@@ -106,7 +106,7 @@
         "aria-label": "Later section destinations", tabindex: "-1"
       });
       function page(direction) {
-        subnav.scrollBy({ left: direction * Math.max(160, subnav.clientWidth * 0.8), behavior: "smooth" });
+        subnav.scrollBy({ left: direction * Math.max(160, subnav.clientWidth * 0.8), behavior: KOS.ui.scrollBehavior() });
       }
       subnavPrev.addEventListener("click", function () { page(-1); });
       subnavNext.addEventListener("click", function () { page(1); });
