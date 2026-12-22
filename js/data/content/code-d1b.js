@@ -702,7 +702,7 @@ class Line { public Point From; }`),
       { ul: [
         "For a **reference** type, this table is about the reference. The object itself is on the heap.",
         "What C# **guarantees** is the behaviour: when a value is copied, and how long a variable lasts. The stack is how .NET keeps that promise, not part of it.",
-        "The stack is small: about a megabyte is usual. Too many frames end the program with a StackOverflowException, which cannot be caught (12.6).",
+        "The stack is small: one megabyte to a few, depending on the system. Too many frames end the program with a StackOverflowException, which cannot be caught (12.6).",
         "How .NET does it is its own affair. Since .NET 10 its optimiser can put a small array or a delegate on the **stack**, when it can prove that nothing outside the method will ever see it."
       ] },
       { h: "Counting" },
@@ -1083,7 +1083,7 @@ ${BYTES}
 `,
       examples: [{ stdin: "a short walk through memory", out: "7, allocates nothing" }],
       hidden: [{ stdin: "", out: "0, allocates nothing" }, { stdin: "  two   spaces ", out: "6, allocates nothing" }, { stdin: "one", out: "3, allocates nothing" }, { stdin: "at the end extraordinary", out: "13, allocates nothing" }],
-      rules: [uses(/static\s+int\s+Longest\s*\(\s*string/, "Keep static int Longest(string text)."), noUse(/\.Split\s*\(|Substring|\.ToArray\s*\(/, "No Split and no Substring: they make new objects."), uses(/GetAllocatedBytesForCurrentThread/, "Keep the measuring method as it is.", "measure")],
+      rules: [uses(/static\s+int\s+Longest\s*\(\s*string/, "Keep static int Longest(string text)."), uses(/GetAllocatedBytesForCurrentThread/, "Keep the measuring method as it is.", "measure")],
       hints: ["You need no words, only two numbers: the length of the word you are in, and the best so far.", "foreach (char c in text): on a space, set the current length to 0; on anything else, add 1 and keep the larger.", "foreach over a string becomes a plain loop over its characters and allocates nothing. LINQ over a string would allocate."],
       answer: C`string text = Console.ReadLine() ?? "";
 int longest = 0;
@@ -1175,7 +1175,7 @@ class Reader
     private void Show(string text) => Console.WriteLine($"{name}: {text}");
 }` },
     "D1.7-mark": { lesson: "D1.7", title: "Mark and sweep", tier: "stretch", minutes: 30, concepts: ["reachability"],
-      statement: ["Play the collector. The first line lists the **roots**. Each following line, up to an empty one, is an object and what it refers to: `A B C` means A refers to B and C, and a name alone is an object that refers to nothing.", "**Mark** everything reachable from the roots, however long the chain and even if it goes in a circle. Then print `kept` with the marked objects and `freed` with the rest, in alphabetical order, separated by spaces, or `none`. An object that is only mentioned in another's list, or as a root, exists too."],
+      statement: ["Play the collector. The first line lists the **roots**. Each following line, up to an empty one, is an object and what it refers to: `A B C` means A refers to B and C, and a name alone is an object that refers to nothing.", "**Mark** everything reachable from the roots, however long the chain and even if it goes in a circle. Keep the marked names in a set. Then print `kept` with the marked objects and `freed` with the rest, in alphabetical order, separated by spaces, or `none`. An object that is only mentioned in another's list, or as a root, exists too."],
       starter: C`string[] roots = (Console.ReadLine() ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries);
 var refers = new SortedDictionary<string, string[]>(StringComparer.Ordinal);
 string? line;
@@ -1872,7 +1872,7 @@ static TextReader Load()
   });
   K.add({ tasks: {
     "D1.8-all": { lesson: "D1.8", title: "All or nothing", tier: "core", minutes: 20, concepts: ["dispose-order", "dispose-ownership"],
-      statement: ["A `Rig` opens one `Device` for each name it is given. Opening a device whose name ends in `!` throws an `IOException`.", "Make `Rig` disposable. `Dispose` closes every device in reverse order. If a device cannot be opened, the constructor closes those that are already open, in reverse order, and lets the exception out. The starter's first lines and `Device` stay as they are."],
+      statement: ["A `Rig` opens one `Device` for each name it is given. Opening a device whose name ends in `!` throws an `IOException`.", "Make `Rig` disposable. `Dispose` closes every device in reverse order. If a device cannot be opened, the constructor closes those that are already open, in reverse order, and lets the exception out again with `throw;`. The starter's first lines and `Device` stay as they are."],
       starter: C`string[] names = (Console.ReadLine() ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries);
 try
 {
@@ -2213,7 +2213,7 @@ ${BYTES}`),
         ["an element of an array", "CS0611"],
         ["a type argument, as in `List<Span<int>>`", "CS9244"],
         ["an `object` or an interface: that would box it", "CS0029"],
-        ["captured by a lambda or a local function", "CS8175"],
+        ["captured by a lambda or a local function", "CS8175 (a parameter: CS9108)"],
         ["still needed after an `await` or a `yield return`", "CS4007"],
         ["returned, when it points at this method's own stack", "CS8352"]
       ] } },
@@ -2292,7 +2292,7 @@ Console.WriteLine($"{at} of {buffer.Length}: {buffer[..at]}");
 Span<char> tiny = stackalloc char[2];
 Console.WriteLine(1999.TryFormat(tiny, out _));`),
       { ul: [
-        "`stackalloc` takes room in the method's own frame. It is free, and gone when the method returns.",
+        "`stackalloc` takes room in the method's own frame. It asks the heap for nothing, and it is gone when the method returns.",
         "Its content is **undefined** until you write it. Use only the part you filled: `buffer[..at]`.",
         "The stack is small. Keep such buffers to about a thousand bytes, and never let the user's input choose the size: `Span<char> b = n <= 256 ? stackalloc char[n] : new char[n];`.",
         "Do not put `stackalloc` in a loop: each turn takes more room, and nothing is given back before the method ends."
@@ -2478,7 +2478,7 @@ Console.WriteLine(string.Join(" ", xs.ToArray()));`),
         ["CS8352", "a span would outlive the memory it points at", "Pitfalls"],
         ["CS8345", "a span as a field of a class or ordinary struct", "Pitfalls"],
         ["CS4007", "a span kept across `await` or `yield return`", "Pitfalls"],
-        ["CS8175", "a span used in a lambda or local function", "Rules"],
+        ["CS8175, CS9108", "a span from outside used in a lambda or local function", "Rules"],
         ["ArgumentOutOfRangeException", "a slice outside the span", "Pitfalls"]
       ] } }
     ],
@@ -2632,7 +2632,7 @@ static void TurnRound(Span<char> text)
     }
 }` },
     "D1.9-base": { lesson: "D1.9", title: "Any base, no strings", tier: "core", minutes: 25, concepts: ["stack-buffers"],
-      statement: ["Write `static bool TryWrite(int n, int radix, Span<char> into, out int written)`. It writes n (0 or more) in base `radix` (2 to 16, digits `0`–`9` then `A`–`F`) at the start of `into` and says how many characters it used. When there is not enough room it returns false, with `written` 0.", "Read lines `N RADIX ROOM` up to an empty line. For each, make a buffer of ROOM characters (at most 32) with `stackalloc`, and print the digits, or `no room`."],
+      statement: ["Write `static bool TryWrite(int n, int radix, Span<char> into, out int written)`. It writes n (0 or more) in base `radix` (2 to 16, digits `0`–`9` then `A`–`F`) at the start of `into` and says how many characters it used. Work out the digits yourself, in the buffer: no strings on the way. When there is not enough room it returns false, with `written` 0.", "Read lines `N RADIX ROOM` up to an empty line. For each, make a buffer of ROOM characters (at most 32) with `stackalloc`, and print the digits, or `no room`."],
       starter: C`Span<char> buffer = stackalloc char[32];
 string? line;
 while ((line = Console.ReadLine()) is not null && line != "")
