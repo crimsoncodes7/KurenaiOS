@@ -21,6 +21,7 @@ public class Milestone4
     [InlineData(1, "   ", false)]
     [InlineData(1, "On Fridays it closes at thr", false)]     // not whole words
     [InlineData(1, "ays it closes at three", false)]
+    [InlineData(1, "Library > Hours", false)]                 // the heading, not the text
     public void A_quote_holds_when_its_words_are_in_the_source_it_names(int source, string quote, bool holds)
         => Assert.Equal(holds, Citations.Holds(new Statement("It closes at three.", source, quote), Sent));
 
@@ -37,6 +38,13 @@ public class Milestone4
         Chunk[] sent = [new("a.md#1", "A", "The mock is in room 12.")];
         Assert.False(Citations.Holds(new Statement("Room 1.", 1, "mock is in room 1"), sent));
         Assert.True(Citations.Holds(new Statement("Room 12.", 1, "mock is in room 12"), sent));
+    }
+
+    [Fact]
+    public void A_quote_may_be_whole_further_on()
+    {
+        Chunk[] sent = [new("a.md#1", "A", "The first mock is in room 12. The second mock is in room 1.")];
+        Assert.True(Citations.Holds(new Statement("Room 1.", 1, "mock is in room 1"), sent));
     }
 
     [Fact]

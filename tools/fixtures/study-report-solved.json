@@ -14,8 +14,8 @@
     "arch": "arm64"
   },
   "source": {
-    "treeSha256": "6e93c1718e7b7e8626cc2fa1205aec9e8262f3822e48233d53eaabc7f4a9b9c5",
-    "gitCommit": "ba29250a3299a232b68288d77174511c88ae1e1c",
+    "treeSha256": "5c1c4a54be65f487d557aac05cf41e2a20ed98f4ec73d39f7fe387f1b0f2a4b8",
+    "gitCommit": "3619879585c7860356b1967f400e3338dd0f0f76",
     "dirty": false
   },
   "protected": {
@@ -25,10 +25,10 @@
       "Directory.Build.props": "20ba05de9808e2347b49b7fec883a9847080f2f7a7a85d95151b7f839711968e",
       "tests/Study.Acceptance/Study.Acceptance.csproj": "bbe41e7f46bb71e374333cc11f3ef66d74aaf621c94df9b02efee8c4ecd92ac5",
       "tests/Study.Acceptance/StandIns.cs": "cd3bc6d10ce57a5894c2c14646ebdd1dfa8ec2ff8292443e8887cc300708fd34",
-      "tests/Study.Acceptance/Milestone1.cs": "18e23f7965a151522048189bea19592f517d479fa71333a29683445fe998237c",
+      "tests/Study.Acceptance/Milestone1.cs": "39f99d18fc5401da8299d06ced7d3fe13a5596717cbe398cc512c1a1fef41469",
       "tests/Study.Acceptance/Milestone2.cs": "ea6336bd2ed884bd2bbf356291b4327256cde99393c59d7fcad7b9363534bfad",
-      "tests/Study.Acceptance/Milestone3.cs": "b8a47c153abb342d1069382fa4adc6c1c68081f5060814686dc7d04214cef5ff",
-      "tests/Study.Acceptance/Milestone4.cs": "349ecc4970b41246c147488895ac60e7000dd6175badd3977ce1c0800777b35c",
+      "tests/Study.Acceptance/Milestone3.cs": "4b06531fda2bb6a09429edda46c7261d0292f12218852156bd0e9abeb493cc88",
+      "tests/Study.Acceptance/Milestone4.cs": "9dfdaaaf383634d256fdce0cc33eacb4d4667ca3ddd9f9bc6de69c99c773bf10",
       "tests/Study.Acceptance/Milestone5.cs": "c83e2dded75dec660d5dd6db4b2aace7ef727b60e6a55a58f4ee4b4e2f2c76c1",
       ".kurenai/validate.cs": "798684e32fb474a06501a50598144a7da854632273b26faed635964eef36a2b6"
     }
@@ -38,20 +38,20 @@
       "id": "preflight",
       "ran": true,
       "exit": 0,
-      "ms": 91,
+      "ms": 167,
       "sdk": "10.0.302"
     },
     {
       "id": "restore",
       "ran": true,
       "exit": 0,
-      "ms": 548
+      "ms": 950
     },
     {
       "id": "build",
       "ran": true,
       "exit": 0,
-      "ms": 685,
+      "ms": 1279,
       "errors": 0,
       "warnings": 0
     },
@@ -59,8 +59,8 @@
       "id": "test",
       "ran": true,
       "exit": 0,
-      "ms": 1233,
-      "passed": 72,
+      "ms": 2179,
+      "passed": 77,
       "failed": 0,
       "skipped": 0
     }
@@ -73,7 +73,7 @@
         {
           "type": "tests",
           "ok": true,
-          "note": "10 passed, 0 failed"
+          "note": "12 passed, 0 failed"
         }
       ]
     },
@@ -95,7 +95,7 @@
         {
           "type": "tests",
           "ok": true,
-          "note": "9 passed, 0 failed"
+          "note": "10 passed, 0 failed"
         }
       ]
     },
@@ -106,7 +106,7 @@
         {
           "type": "tests",
           "ok": true,
-          "note": "26 passed, 0 failed"
+          "note": "28 passed, 0 failed"
         }
       ]
     },
@@ -143,7 +143,7 @@
     }
   ],
   "failures": [],
-  "startedAt": "2026-12-22T14:10:00Z",
-  "finishedAt": "2026-12-22T14:10:03Z",
-  "reportSha256": "d820b417ec5aaee382273d17f340abceea4af487721ab53b7c18b78eba237d13"
+  "startedAt": "2026-12-22T14:23:38Z",
+  "finishedAt": "2026-12-22T14:23:44Z",
+  "reportSha256": "b5c0c50111aa5098ab4e716654ddacf5896b17dee2b8d21008529eb336072da0"
 }

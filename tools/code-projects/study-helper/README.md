@@ -38,6 +38,9 @@ Once the milestones are done, try to do better. Change `floor`, `top` or the
 limit for a chunk, run `:evaluate`, and look at what was fixed **and** what
 broke. Put the default values back before you validate again.
 
+The floor of 0.2 suits these twelve closely: two right chunks score only 0.201
+and 0.203. So expect worse results on questions that you add.
+
 ## Your own notes and questions
 
 ```sh
@@ -70,15 +73,19 @@ IEmbeddingGenerator<string, Embedding<float>> generator = new OllamaSharp.Ollama
 IChatClient model = new OllamaSharp.OllamaApiClient(ollama, chats);
 ```
 
-**At a provider.** This costs money: `:evaluate` is up to one paid call for
-each question in the set. The question and the chunks that were found are sent
-to that company, so use notes that you may send. The key goes in user secrets
+**At a provider.** This costs money: `:evaluate` is up to one paid answer for
+each question in the set, and one paid vector if the embedding model is a
+provider's too. The question and the chunks that were found are sent to that
+company. With its embedding model, **every** chunk of your notes is sent, at
+each start of the program. So use notes that you may send. The key goes in user secrets
 or an environment variable, never in a file of this project. T3.1 has the code
 for one provider.
 
-Scores differ from one embedding model to the next, so choose the floor again,
-on your set. And a real model does not say the same thing every time: run the
-set more than once.
+Scores differ from one embedding model to the next, so choose the floor again.
+Choose it on one half of your questions and report the results on the other
+half: a floor always looks good on the questions that it was chosen on. And a
+real model does not say the same thing every time: run the set more than once,
+and as often before a change as after it.
 
 ## A model that you trained in Python (optional; Kurenai does not test it)
 

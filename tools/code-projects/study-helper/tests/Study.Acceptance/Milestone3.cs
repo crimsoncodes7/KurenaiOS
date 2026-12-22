@@ -76,12 +76,19 @@ public class Milestone3
     }
 
     [Fact]
+    public async Task An_answer_that_took_too_long_is_not_a_refusal()
+    {
+        StudyHelper helper = await HelperAsync(new Scripted { Fails = new TaskCanceledException("The time was up.") });
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => helper.AskAsync("closing time?"));
+    }
+
+    [Fact]
     public async Task One_question_does_not_reach_the_next()
     {
         var model = new Scripted(AtThree, Scripted.Says());
         StudyHelper helper = await HelperAsync(model);
         await helper.AskAsync("closing time?");
         await helper.AskAsync("the coach?");
-        Assert.DoesNotContain(model.Calls[1], m => m.Text.Contains("closing time?") || m.Text.Contains("library"));
+        Assert.DoesNotContain(model.Calls[1], m => m.Text.Contains("closing time?") || m.Text.Contains(Hours.Text));
     }
 }

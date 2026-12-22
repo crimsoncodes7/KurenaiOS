@@ -44,6 +44,13 @@ public class Milestone1
     }
 
     [Fact]
+    public void After_a_code_fence_headings_count_again()
+    {
+        var note = new Note("py.md", "# Python\n```\n# a comment\n```\n## Loops\nAgain and again.");
+        Assert.Equal(["py.md#1 | Python | ```\n# a comment\n```", "py.md#2 | Python > Loops | Again and again."], Show(Chunker.Cut(note)));
+    }
+
+    [Fact]
     public void A_deeper_heading_stays_in_the_text()
     {
         Chunk chunk = Assert.Single(Chunker.Cut(new Note("a.md", "# A\n### Small\nText.")));
@@ -58,6 +65,13 @@ public class Milestone1
             ["a.md#1 | A > B | One two three. Four five!", "a.md#2 | A > B | Six seven?", "a.md#3 | A > B | Eight nine ten eleven."],
             Show(Chunker.Cut(note, maxWords: 5)));
         Assert.Single(Chunker.Cut(note, maxWords: 11));
+    }
+
+    [Fact]
+    public void A_sentence_may_end_at_a_line_end_and_the_text_stays_as_it_was()
+    {
+        var note = new Note("a.md", "One two.\nThree four.\n\nFive  six. Seven.");
+        Assert.Equal(["One two.\nThree four.", "Five  six. Seven."], Chunker.Cut(note, maxWords: 4).Select(c => c.Text));
     }
 
     [Fact]
