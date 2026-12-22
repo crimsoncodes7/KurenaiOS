@@ -28,7 +28,7 @@
   var plural = KOS.ui.plural;
   function dayLabel(iso) { var d = new Date(iso + "T12:00:00"); return DOW[d.getDay()] + " " + d.getDate() + " " + MON[d.getMonth()]; }
   /* what "Coming later" covers today, read from what has shipped:
-     "units 10–12, capstones 3–4 and the tracks" */
+     "units 10–12, capstones 3–4, tracks T4–T9 and modules D2–D6" */
   function comingLater() {
     function runs(ns) {
       var out = [];
@@ -40,12 +40,18 @@
     }
     var us = C().units().filter(function (u) { return /^U\d+$/.test(u.ref) && !C().released(u.ref); })
       .map(function (u) { return parseInt(u.ref.slice(1), 10); });
-    var cs = Object.keys(K().CAPSTONES || {}).filter(function (id) { return !C().capstone(id); })
+    var cs = Object.keys(K().CAPSTONES || {}).filter(function (id) { return /^C\d+$/.test(id) && !C().capstone(id); })
       .map(function (id) { return parseInt(id.slice(1), 10); });
     var parts = [];
     if (us.length) parts.push((us.length === 1 ? "unit " : "units ") + runs(us));
     if (cs.length) parts.push((cs.length === 1 ? "capstone " : "capstones ") + runs(cs));
-    parts.push("the tracks");
+    /* a track or a module with no part released; its letter on both ends */
+    [[K().TRACKS, "track", "T"], [K().DEEPENING, "module", "D"]].forEach(function (g) {
+      var ns = g[0].filter(function (t) { return new RegExp("^" + g[2] + "\\d+$").test(t.id) && trackState(t) === "Coming later"; })
+        .map(function (t) { return parseInt(t.id.slice(1), 10); });
+      if (ns.length) parts.push(g[1] + (ns.length === 1 ? " " : "s ") + runs(ns).replace(/\d+/g, g[2] + "$&"));
+    });
+    if (!parts.length) return "nothing";
     return parts.length > 1 ? parts.slice(0, -1).join(", ") + " and " + parts[parts.length - 1] : parts[0];
   }
   function online() { return typeof navigator === "undefined" || navigator.onLine !== false; }
@@ -359,7 +365,7 @@
     if (i >= 0) return i;
     var stg = (K().STAGES || []).filter(function (s) { return s.capstone === ref; })[0];
     if (stg) return core.indexOf(stg.units[stg.units.length - 1]) + 1;
-    var tr = (K().TRACKS || []).filter(function (t) { return String(ref).indexOf(t.id) === 0; })[0];
+    var tr = C().branch(ref);
     if (tr) return Math.max.apply(null, [core.indexOf("B")].concat((tr.needs || []).map(function (u) { return core.indexOf(u); }))) + 1;
     return core.length + 1;
   }
@@ -389,7 +395,7 @@
   }
   function riderReached(p) {
     var begun = function (u) { return C().lessons().some(function (l) { return l.unit === u && C().studied(l.ref); }); };
-    var bridge = p.unit === "B", track = /^T\d/.test(p.unit);
+    var bridge = p.unit === "B", track = !!C().branch(p.unit);
     return begun(bridge ? "B" : p.unit) || (bridge ? C().unitState("U6").state === "done" : track ? C().unitState("B").state === "done" : C().unitState("U9").state === "done");
   }
   function riderSub(p) {
@@ -783,7 +789,7 @@
   function pageTrack(main, id) {
     var t = K().TRACKS.concat(K().DEEPENING).filter(function (x) { return x.id === id; })[0];
     if (!t) { redirectCode("track", id, "code", { page: "map" }, "That Code track was not found."); return; }
-    var isTrack = id.charAt(0) === "T";
+    var isTrack = id.charAt(0) !== "D";
     /* a track whose parts are in the spine lists them, part by part */
     var parts = C().units().filter(function (u) { return u.track === id; });
     var written = parts.filter(function (u) { return C().released(u.ref); });
@@ -835,6 +841,17 @@
         })() : null,
         /* a part built in Rider: its project's hub */
         (function () {
+          /* a track's capstone built in the app closes its last part */
+          var own = rel && u === parts[parts.length - 1] && Object.keys(K().CAPSTONES).filter(function (c) { return K().CAPSTONES[c].track === id && K().CAPSTONES[c].milestones; })[0];
+          if (own) {
+            var ov = C().capView(own);
+            return el("div", { class: "k-cx-partproj", "data-ui": "code.track-capstone" }, [
+              el("span", { class: "k-kicker", text: "Capstone" }),
+              el("b", { text: ov.spec.title }),
+              el("span", { class: "k-muted", text: ov.passAt ? "Passed." : C().buildView(own).milestones.filter(function (m) { return m.done; }).length + " of " + ov.spec.milestones.length + " milestones passed." }),
+              el("button", { type: "button", class: "k-btn k-btn--sm", text: "Open the capstone ›", onclick: function () { KOS.show("code", { page: "capstone", id: own }); } })
+            ]);
+          }
           var rp = rel && C().projects().filter(function (x) { return x.unit === u.ref; })[0];
           if (!rp) return null;
           var pv = C().projectView(rp.id);
@@ -1435,7 +1452,7 @@
       if (hinted && v.hint) { hintBtn.disabled = true; out.insertBefore(el("p", { class: "k-cx-why", text: "Hint · " + v.hint }), out.firstChild); };
       var ed = null, ans = null, inputs = null, parts = null;
       if (kind === "predict") {
-        card.appendChild(el("pre", { class: "k-cx-q-code k-mono", html: KOS.codeUI.highlight(v.src, C().runnerFor(cd.lesson) === "sql" ? "sql" : null) }));
+        card.appendChild(el("pre", { class: "k-cx-q-code k-mono", html: KOS.codeUI.highlight(v.src, C().langFor(cd.lesson)) }));
         ans = el("textarea", { class: "k-input k-cx-q-in k-mono", rows: "2", spellcheck: "false", "aria-label": "What it prints, one line per line of output", placeholder: "What it prints" });
         card.appendChild(ans);
       } else if (kind === "command") {
@@ -1447,7 +1464,7 @@
         parts = String(v.src).split("@@"); inputs = [];
         var pre = el("pre", { class: "k-cx-q-code k-cx-fill k-mono" });
         parts.forEach(function (part, i) {
-          pre.appendChild(el("span", { html: KOS.codeUI.highlight(part, C().runnerFor(cd.lesson) === "sql" ? "sql" : null) }));
+          pre.appendChild(el("span", { html: KOS.codeUI.highlight(part, C().langFor(cd.lesson)) }));
           if (i < parts.length - 1) { var inp = el("input", { type: "text", class: "k-cx-gap", "aria-label": "Gap " + (i + 1), size: "10", spellcheck: "false" }); inputs.push(inp); pre.appendChild(inp); }
         });
         card.appendChild(pre);
@@ -1527,7 +1544,7 @@
               return;
             }
             var real = r.ok ? KOS.codeRun.norm(r.stdout) : "";
-            if (r.ok && KOS.codeRun.sameAnswer(ans.value, r.stdout, C().runnerFor(cd.lesson) === "sql" ? "sql" : null)) return finish(true);
+            if (r.ok && KOS.codeRun.sameAnswer(ans.value, r.stdout, C().langFor(cd.lesson))) return finish(true);
             tryAgain("Not yet. " + (tries >= 3 ? "" : "Try again."));
           });
           return;
@@ -1759,34 +1776,41 @@
      26r · Code settings
      ====================================================================== */
   /* the full runtime's card in settings (26r): its state and what to do */
-  function runtimeState() {
-    var R = KOS.codeRun, box = el("div", { class: "k-cx-runstate", "data-ui": "code.runtime-state" });
+  /* which: "py" for Python's own (the Python path), else .NET's */
+  function runtimeState(which) {
+    var py = which === "py", name = py ? "Python" : "Full .NET runtime";
+    var R = py ? KOS.codePy : KOS.codeRun, box = el("div", { class: "k-cx-runstate", "data-ui": py ? "code.python-state" : "code.runtime-state" });
     function draw() {
       var rt = R.runtime();
       box.innerHTML = "";
       box.setAttribute("data-state", rt.state === "ready" ? "on" : rt.state);
       var words = {
-        absent: ["Not downloaded", "Units 7–9, 11 and 12 run on it: real .NET and the C# compiler, downloaded once."],
+        absent: ["Not downloaded", py ? "The Python path runs on it: Python 3.14 with NumPy, downloaded once." : "Units 7–9, 11 and 12 run on it: real .NET and the C# compiler, downloaded once."],
         idle: ["On this device", "Starts when a lesson needs it; works offline."],
-        downloading: ["Downloading · " + (rt.total ? Math.round(100 * rt.loaded / rt.total) : 0) + "%", "Units 1–6 still run meanwhile."],
-        ready: ["● Ready · works offline", "Started in " + (rt.ms / 1000).toFixed(1) + " s; compiles a program in about a second."],
+        downloading: ["Downloading · " + (rt.total ? Math.round(100 * rt.loaded / rt.total) : 0) + "%", py ? "The C# lessons still run meanwhile." : "Units 1–6 still run meanwhile."],
+        ready: ["● Ready · works offline", "Started in " + (rt.ms / 1000).toFixed(1) + " s" + (py ? "." : "; compiles a program in about a second.")],
         failed: ["Download stopped", rt.error || "Try again; what arrived is kept."],
         offline: ["Offline", "It downloads when you're back online."],
         file: ["Needs http(s)", "Open the app from its address, not as a file, to use it."]
       }[rt.state] || ["", ""];
-      box.appendChild(el("span", { class: "k-kicker", text: "Full .NET runtime" }));
+      box.appendChild(el("span", { class: "k-kicker", text: name }));
       var bw = box.appendChild(el("b", { text: words[0] })), sw = box.appendChild(el("small", { text: words[1] }));
       /* CO-40: wanted is not present — say so when its files have gone */
-      if (rt.state === "idle") R.runtimeHere().then(function (h) { if (!h) { bw.textContent = "Not on this device"; sw.textContent = "Its files have gone; it downloads again when a lesson needs it."; } });
+      if (rt.state === "idle" && R.runtimeHere) R.runtimeHere().then(function (h) { if (!h) { bw.textContent = "Not on this device"; sw.textContent = "Its files have gone; it downloads again when a lesson needs it."; } });
       var acts = [];
-      if (rt.state === "absent" || rt.state === "failed") acts.push(el("button", { type: "button", class: "k-btn k-btn--sm", "data-ui": "code.runtime-offer", text: rt.state === "failed" ? "Try again" : "Download…", onclick: function () { KOS.codeUI.runtimeOffer(); } }));
-      if (rt.wanted && rt.state !== "file") acts.push(el("button", { type: "button", class: "k-btn k-btn--sm k-btn--quiet", "data-ui": "code.runtime-remove", text: "Remove from this device",
-        onclick: function () { KOS.ui.confirm({ title: "Remove the full runtime?", body: "Its files leave this device; units 7–9, 11 and 12 offer the download again. Your code and progress are not affected.", danger: true, confirm: "Remove" }, function () { R.removeRuntime().then(function () { announce("Full runtime removed."); KOS.rerender(); }); }); } }));
+      if (rt.state === "absent" || rt.state === "failed") acts.push(el("button", { type: "button", class: "k-btn k-btn--sm", "data-ui": py ? "code.python-offer" : "code.runtime-offer", text: rt.state === "failed" ? "Try again" : "Download…", onclick: function () { KOS.codeUI.runtimeOffer(py ? { which: "py" } : undefined); } }));
+      if (rt.wanted && rt.state !== "file") acts.push(el("button", { type: "button", class: "k-btn k-btn--sm k-btn--quiet", "data-ui": py ? "code.python-remove" : "code.runtime-remove", text: "Remove from this device",
+        onclick: function () { KOS.ui.confirm({ title: py ? "Remove Python?" : "Remove the full runtime?", body: "Its files leave this device; " + (py ? "the Python lessons offer" : "units 7–9, 11 and 12 offer") + " the download again. Your code and progress are not affected.", danger: true, confirm: "Remove" }, function () { R.removeRuntime().then(function () { announce((py ? "Python" : "Full runtime") + " removed."); KOS.rerender(); }); }); } }));
       if (acts.length) box.appendChild(el("div", { class: "k-cx-runstate-acts" }, acts));
     }
-    var off = KOS.codeRun.onRuntime(function () { if (!box.isConnected) { off(); return; } draw(); });
+    var off = R.onRuntime(function () { if (!box.isConnected) { off(); return; } draw(); });
     draw();
     return box;
+  }
+  function pythonStorage() {
+    var out = el("strong", { text: "—" }), R = KOS.codePy;
+    if (R.runtime().wanted) R.runtimeSize().then(function (sz) { if (sz) out.textContent = KOS.ui.bytes(sz.bytes); });
+    return out;
   }
   function runtimeStorage() {
     var out = el("strong", { text: "—" });
@@ -1918,12 +1942,13 @@
     }
     var draftBytes = JSON.stringify(ui.drafts || {}).length;
     main.appendChild(el("div", { class: "k-cx-settings" }, [
-      el("section", { class: "k-card k-cx-set-wide", "aria-label": "Runner and full .NET runtime" }, [
-        el("div", { class: "k-card-head" }, [el("span", { class: "k-card-title", text: "Runner and full .NET runtime" })]),
+      el("section", { class: "k-card k-cx-set-wide", "aria-label": "Runners" }, [
+        el("div", { class: "k-card-head" }, [el("span", { class: "k-card-title", text: "Runners" })]),
         el("div", { class: "k-cx-runstates" }, [
           el("div", { class: "k-cx-runstate", "data-state": "on" }, [el("span", { class: "k-kicker", text: "In-app runner" }), el("b", { text: "● Ready · works offline" }),
             el("small", { text: "Units 1–6 · time limit " + KOS.codeRun.runnerStatus("interp").limitMs / 1000 + " seconds a run" })]),   // CO-41: the runner's own
-          runtimeState()
+          runtimeState(),
+          runtimeState("py")
         ]),
         el("p", { class: "k-cx-note", text: "Your code runs only on this device, in a worker with no network and no access to the rest of the app." }),
         el("p", { class: "k-cx-note", text: "Daily 20 picks from lessons you have covered, keeping one path in focus at a time." })
@@ -1932,7 +1957,8 @@
         el("div", { class: "k-card-head" }, [el("span", { class: "k-card-title", text: "Storage used by Code" })]),
         el("ul", { class: "k-insp-list" }, [
           el("li", {}, [el("span", { text: "Unsaved drafts on this device" }), el("strong", { text: KOS.ui.bytes(draftBytes) })]),
-          el("li", {}, [el("span", { text: "Full runtime" }), runtimeStorage()])
+          el("li", {}, [el("span", { text: "Full runtime" }), runtimeStorage()]),
+          el("li", {}, [el("span", { text: "Python" }), pythonStorage()])
         ]),
         el("button", { type: "button", class: "k-btn k-btn--sm", "data-ui": "code.clear-drafts", text: "Clear drafts",
           onclick: function () { KOS.ui.confirm({ title: "Clear every draft?", body: "Unsaved code in tasks on this device goes back to each task's starter. Passed tasks and your progress are not affected.", danger: true, confirm: "Clear drafts" }, function () { ui.drafts = {}; KOS.store.save(); announce("Drafts cleared."); KOS.rerender(); }); } })

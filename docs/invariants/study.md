@@ -77,7 +77,9 @@ Read this file before editing or testing anything in its domain.
     to `fill`), `predict` (C#: Run unlocks after an answer, the in-app
     interpreter), `lab` (an existing lab embedded, `KOS.sims.embed`) —
     rendered by content.js as a placeholder and mounted by `typeset()`
-    (`js/core/fillins.js`, `KOS.fillIns`). Nothing is stored, paid or
+    (`js/core/fillins.js`, `KOS.fillIns`; it rides `quiz-extra`, and
+    `typeset()` loads that bundle for the first part met without it,
+    smoke153). Nothing is stored, paid or
     rated: a fill-in is practice beside the notes. Every figure and part
     passes `node tools/fill_check.mjs` (figures compile, grids are well
     formed, every SQL answer runs in native SQLite and returns rows,

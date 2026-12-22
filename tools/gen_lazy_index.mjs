@@ -11,9 +11,10 @@
        f   flashcards: a count, or [third elements] where any card carries one
            (a card's schedule key comes from it, invariant 87)
        q/e quiz and exam item counts
-       r   Code: the ids of the runnable listings; pr its practice ids
+       r   Code: the ids of the runnable listings, in one string; pr its
+           practice ids, as "3.1.1" (p1–p3, f1, b1) when they run in order
        l   light fields kept whole (sims, gens, aqa, _examN)
-       h   the heavy fields left out
+       h   the heavy fields left out (a Code lesson's usual four are not said)
      KOS_CODE.CONCEPTS / TASKS / CARDS / CAPSTONES / PROJECTS / DATASETS
      KOS_EXAMS.index (all but its topic packs) and KOS_EXAMS.deep (papers → leaves)
 
@@ -75,11 +76,12 @@ export async function build() {
           if (b.callout && Array.isArray(b.callout.body)) walk(b.callout.body);
         });
       })(e.notes);
-      if (runs.length) row.r = runs;
+      if (runs.length) row.r = runs.join(" ");
       if (e.practice) {
         const pr = {};
         ["predict", "fill", "bug"].forEach((k) => { if (e.practice[k] && e.practice[k].length) pr[k] = e.practice[k].map((it) => it.id); });
-        row.pr = pr;
+        const n = [["predict", "p"], ["fill", "f"], ["bug", "b"]].map(([k, c]) => ((pr[k] || []).every((x, i) => x === c + (i + 1)) ? (pr[k] || []).length : -1));
+        row.pr = n.includes(-1) ? pr : n.join(".");
       }
     }
     const light = {}, heavy = [];
@@ -88,8 +90,9 @@ export async function build() {
       else light[k] = e[k];
     });
     if (Object.keys(light).length) row.l = light;
-    row.h = heavy.join(",");
-    ix.content.push([key, bundle, row]);
+    /* the bundle is always content-<subject>, so lazy.js works it out */
+    if (heavy.join(",") !== (sid === "code" ? "notes,practice,flashcards,quiz" : "")) row.h = heavy.join(",");
+    ix.content.push([key, row]);
   });
 
   /* ---- Code's registries ---- */

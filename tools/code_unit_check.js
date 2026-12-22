@@ -12,16 +12,26 @@
 "use strict";
 const { loadCode, variation, listings, runnerOf, seedOf } = require("./lib/code-content.js");
 const { loadSql } = require("./lib/sql-node.js");
+const { loadPy } = require("./lib/py-node.js");
 const { loadWasm } = require("./lib/cs-wasm-node.js");
 const { K, content, data, CSI } = loadCode();
 const prefix = process.argv[2];
 if (!prefix) { console.error("usage: node tools/code_unit_check.js <unit prefix, e.g. 12.>"); process.exit(2); }
 const norm = (s) => String(s == null ? "" : s).replace(/\r\n?/g, "\n").split("\n").map((l) => l.replace(/\s+$/, "")).join("\n").replace(/\n+$/, "");
 
+/* a check that found nothing to check is not clean */
+if (!Object.keys(content).some((k) => k.replace(/^code:/, "").startsWith(prefix)) && !Object.keys(K.CAPSTONES || {}).some((k) => k.startsWith(prefix) && K.CAPSTONES[k].milestones)) {
+  console.error("✗ nothing written matches " + prefix + " (is its file read by tools/lib/code-content.js?)"); process.exit(2);
+}
+
 (async () => {
-  const W = await loadWasm();
+  const PY = /^P/.test(prefix) ? await loadPy() : null;
+  if (PY) console.log("(" + PY.name + ")");
+  const W = PY ? null : await loadWasm();
   const SQ = await loadSql();
-  const run = (src, stdin, fs, lesson, db) => runnerOf(K, data, lesson) === "sql"
+  const run = (src, stdin, fs, lesson, db) => runnerOf(K, data, lesson) === "py"
+    ? Promise.resolve(PY.run({ src, stdin: stdin || "", fs }))
+    : runnerOf(K, data, lesson) === "sql"
     ? Promise.resolve(SQ.run({ src, seed: seedOf(K, data, { lesson, db }) }))
     : runnerOf(K, data, lesson) === "wasm"
     ? (W ? W.run({ files: [{ name: "Program.cs", src }], stdin: stdin || "", fs, nullable: true }) : Promise.reject(new Error("build the runtime: tools/build_cs_wasm.sh")))
@@ -76,10 +86,10 @@ const norm = (s) => String(s == null ? "" : s).replace(/\r\n?/g, "\n").split("\n
     if (!a.ok) say("task " + id + " answer: " + JSON.stringify(a.got) + " case " + JSON.stringify(a.c));
     if ((await passes(cases, t.rules, t.starter || "", t.fs, t.lesson)).ok) say("task " + id + " starter passes");
     if ((t.hints || []).length !== 3) say("task " + id + " hints");
-    (t.concepts || []).forEach((cn) => { if (!K.CONCEPTS[cn]) say("task " + id + " concept " + cn); });
+    (t.concepts || []).concat(t.requires || []).forEach((cn) => { if (!K.CONCEPTS[cn]) say("task " + id + " concept " + cn); });
     warn("task " + id, await run(t.answer, cases[0].stdin, cases[0].fs || t.fs, t.lesson));
   }
-  const unit = "u" + prefix.replace(".", "");
+  const unit = PY ? prefix.replace(".", "").toLowerCase() : "u" + prefix.replace(".", "");
   for (const id of Object.keys(K.CARDS).filter((i) => i.indexOf(unit + "-") === 0)) {
     const cd = K.CARDS[id];
     (cd.concepts || []).forEach((cn) => { if (!K.CONCEPTS[cn]) say("card " + id + " concept " + cn); });

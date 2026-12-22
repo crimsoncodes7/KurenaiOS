@@ -638,12 +638,28 @@ step("E · CO-14 / CO-18 / CO-31 / CO-35 / CO-37: Rider numeric sort, Settings g
       const r = p.getBoundingClientRect();
       const head = p.querySelector(".k-card-head");
       const meta = p.querySelector(".k-card-meta");
-      return { l: Math.round(r.left), r: Math.round(r.right), t: Math.round(r.top), w: Math.round(r.width), headH: Math.round(head.getBoundingClientRect().height), metaT: Math.round(meta.getBoundingClientRect().top), headT: Math.round(head.getBoundingClientRect().top) };
+      return { l: Math.round(r.left), r: Math.round(r.right), t: Math.round(r.top), b: Math.round(r.bottom), w: Math.round(r.width), headH: Math.round(head.getBoundingClientRect().height), metaT: Math.round(meta.getBoundingClientRect().top), headT: Math.round(head.getBoundingClientRect().top) };
     });
     return { gridRight: Math.round(gr.right), align: getComputedStyle(grid).alignItems, parts };
   })()`);
-  assert(t2.parts.length === 5 && t2.align === "start", `CO-31 T2 parts/align: ${JSON.stringify(t2)}`);
+  /* invariant 50d: cards in one row end on one line */
+  assert(t2.parts.length === 5 && t2.align === "stretch", `CO-31 T2 parts/align: ${JSON.stringify(t2)}`);
+  t2.parts.forEach((p) => t2.parts.forEach((q) => assert(p.t !== q.t || Math.abs(p.b - q.b) <= 1, `50d: the cards of one row end together: ${JSON.stringify(t2)}`)));
   assert(Math.abs(t2.parts[4].r - t2.gridRight) <= 4 && t2.parts[3].w > t2.parts[0].w, `CO-31 T2 row 2 empty cell: ${JSON.stringify(t2)}`);
+
+  /* 4a. an in-app capstone's brief is readable where the workspace stacks
+     (iPad portrait: it was 24px tall) */
+  await setVP(chSample, 820, 1180, true);
+  await show(chSample, "code", { page: "capstone", id: "C1" }, "[data-ui~='code.capstone']");
+  const briefH = await chSample.evaluate(`(async () => {
+    const tab = document.querySelector("[data-step='build']");
+    if (tab) tab.click();
+    await new Promise((r) => setTimeout(r, 400));
+    const b = document.querySelector("[data-ui~='code.cap-brief']");
+    return b ? { h: b.clientHeight, full: b.scrollHeight } : null;
+  })()`);
+  assert(briefH && briefH.h >= Math.min(400, briefH.full), `the brief at 820px: ${JSON.stringify(briefH)}`);
+  await setVP(chSample, 1440, 900, false);
 
   /* 5. CO-35: Retrieval Due listbox sets aria-activedescendant & updates stage on ArrowDown */
   await chSample.evaluate(`(() => {

@@ -17,7 +17,7 @@
 
    Run: node tools/smoke79.test.js                                        */
 "use strict";
-const { boot } = require("./lib/app-harness");
+const { boot, sharedStorage } = require("./lib/app-harness");
 
 const steps = [];
 function step(name, fn) { steps.push([name, fn]); }
@@ -111,6 +111,23 @@ step("B · queue and push: one commit with the app's paths, on an empty reposito
   assert(!GH.calls.some((c) => /PATCH/.test(c)) || GH.calls.filter((c) => /PATCH/.test(c)).length === 1, "one ref update");
 });
 
+step("B2 · a Python or SQL answer pushes under its own file name", async (app) => {
+  const K = app.KOS, G = K.codeGit, T = app.window.KOS_CODE.TASKS;
+  const first = (re) => K.code.task(Object.keys(T).find((id) => re.test(T[id].lesson)));
+  const py = first(/^PY1\.1$/), sql = first(/^T1\.2$/);
+  await G.queueTask(py, [{ name: "main.py", src: "print(1)" }]);
+  await G.queueTask(sql, [{ name: "query.sql", src: "SELECT 1;" }]);
+  const r = await G.push();
+  assert(r.ok, "the push worked: " + r.why);
+  const paths = Object.keys(GH.tree());
+  assert(paths.some((p) => /\/main\.py$/.test(p)) && paths.some((p) => /\/query\.sql$/.test(p)), "main.py and query.sql are in the tree: " + paths.join(", "));
+  /* every task and capstone in the app writes to a path the guard allows */
+  const bad = Object.keys(T).map((id) => "exercises/unit-01/x/" + K.code.fileFor(T[id].lesson))
+    .concat(Object.keys(app.window.KOS_CODE.CAPSTONES).map((id) => "capstones/x/" + K.code.fileFor(id)))
+    .filter((p) => G.guard([{ path: p, content: "1" }]));
+  assert(!bad.length, "refused: " + [...new Set(bad)].join(", "));
+});
+
 step("C · guards: a secret blocks, a strange path is refused, a moved head is rebuilt on", async (app) => {
   const K = app.KOS, G = K.codeGit, t = K.code.task("1.1-box");
   const head0 = GH.head;
@@ -141,6 +158,23 @@ step("D · privacy: no backup, no other host; the settings card draws without wr
   await K.codeGit.disconnect();
   assert(!(await K.codeGit.hasToken()), "Disconnect removes the token on this device");
   assert(app.errors.length === 0, "errors: " + app.errors.join(" | "));
+});
+
+step("E · codegit.js loads with Code: at boot only when pushes are waiting", async () => {
+  const { IDBFactory } = require("fake-indexeddb");
+  const local = sharedStorage(), indexedDB = new IDBFactory();
+  const a = await boot({ localStorage: local, indexedDB });
+  a.KOS.code.state().github = { repo: "me/work", branch: "main", mode: "auto", via: "token" };
+  a.KOS.store.save(); await a.KOS.store.flush(); await a.settle();
+  const quiet = await boot({ localStorage: local, indexedDB, lazy: true });
+  for (let i = 0; i < 6; i++) await quiet.settle();
+  assert(quiet.KOS.store.state.code.github.mode === "auto", "the second boot reads the same state");
+  assert(!quiet.KOS.codeGit, "nothing waiting: it is not loaded");
+  await new Promise((res) => a.KOS.mediadb.setKV("code.github.outbox", [{ path: "README.md", content: "x", label: "t", at: 1 }], res));
+  const busy = await boot({ localStorage: local, indexedDB, lazy: true });
+  for (let i = 0; i < 20 && !busy.KOS.codeGit; i++) await busy.settle();
+  assert(busy.KOS.codeGit, "pushes waiting: it loads and tries again");
+  assert(busy.errors.length === 0, "errors: " + busy.errors.join(" | "));
 });
 
 (async () => {

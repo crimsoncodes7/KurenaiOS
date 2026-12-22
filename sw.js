@@ -35,16 +35,30 @@
      any non-GET — is NOT intercepted at all. Authenticated and personalised
      responses must never sit in Cache Storage.
 
+   ONE RELEASE, WHOLE (invariant 37): for some seconds after a deploy the
+   server can still answer with the last release's files, and with the home
+   page for a file it does not know yet. So the deployed copy of this script
+   carries a fingerprint of every file it installs (FILES, stamped into dist/
+   by tools/stamp_sw.mjs) and keeps a file only when it matches. One that
+   does not is asked for again for about 40 seconds; if it never does, the
+   install fails, the version already here goes on as it was, and the browser
+   tries again at a later visit, keeping what it had.
+
    VERSION bumps on deploy force a full precache rebuild and old-cache
-   cleanup (belt and braces on top of SWR). Updates are SAFE by default: no
+   cleanup. Updates are SAFE by default: no
    skipWaiting at install — the new worker waits until the page offers the
    user a reload (js/core/pwa.js posts SKIP_WAITING on confirmation), so a
    running session never mixes old page + new assets.                       */
 /* eslint-env serviceworker */
 "use strict";
 
-var VERSION = "kos-qol-21";
-var STATIC_CACHE = "kos-static-" + VERSION;
+var VERSION = "kos-code-25";
+/* both stamped at the deploy (tools/stamp_sw.mjs), never here: {"js/core/store.js":
+   the first 16 hex digits of its SHA-256, …}, and one fingerprint of them all */
+var FILES = null;
+var BUILD = "";
+var STATIC_CACHE = "kos-static-" + VERSION + (BUILD && "-" + BUILD);
+var WAITS = [1000, 3000, 8000, 14000, 14000];   // between the rounds of an install
 var RUNTIME_CACHE = "kos-runtime-" + VERSION;
 var SQLITE_CACHE = "kos-sqlite-1.14.2";
 var PDF_CACHE = "kos-pdf-6.3.289-1.17.1";
@@ -62,6 +76,8 @@ var EXTRA_PRECACHE = [
   "js/labs/cs-wasm-worker.js",
   "js/labs/sql-worker.js",
   "js/labs/sql-run.js",
+  "js/labs/py-worker.js",
+  "js/labs/py-harness.js",
   /* the Rider validator, zipped into every exported project (offline export) */
   "assets/code/validator/validate.cs",
   "assets/brand/kurenai-bloom.png",
@@ -101,22 +117,71 @@ var EXTRA_PRECACHE = [
   "assets/assistant/voice/interaction/tablet-04.mp3"
 ];
 
+/* what the shell is made of: the extras, and every script and stylesheet
+   index.html names (tools/stamp_sw.mjs asks this too) */
+function shellFiles(html) {
+  var urls = new Set(EXTRA_PRECACHE);
+  var m;
+  var scriptRe = /<script[^>]*\ssrc="([^"]+)"/g;
+  while ((m = scriptRe.exec(html))) { if (!/^https?:/.test(m[1])) urls.add(m[1]); }
+  var linkRe = /<link[^>]*\shref="([^"]+\.css)"/g;
+  while ((m = linkRe.exec(html))) { if (!/^https?:/.test(m[1])) urls.add(m[1]); }
+  return Array.from(urls);
+}
+
+async function fingerprint(buf) {
+  var d = new Uint8Array(await crypto.subtle.digest("SHA-256", buf)), s = "";
+  for (var i = 0; i < 8; i++) s += (d[i] < 16 ? "0" : "") + d[i].toString(16);
+  return s;
+}
+/* a copy to keep when these are this release's bytes for u, else null */
+async function verified(res, u) {
+  if (!res || !res.ok) return null;
+  var buf = await res.arrayBuffer();
+  if (await fingerprint(buf) !== FILES[u]) return null;
+  return new Response(buf, { headers: { "Content-Type": res.headers.get("Content-Type") || "" } });
+}
+/* every file of this release or none: what is already right stays (an install
+   cut short carries on), the rest is asked for in rounds, twelve at a time */
+async function installWhole(cache) {
+  var left = Object.keys(FILES);
+  for (var round = 0; ; round++) {
+    var todo = left; left = [];
+    await Promise.all(Array.from({ length: 12 }, async function () {
+      for (var u; (u = todo.pop());) {
+        if (!round && await verified(await cache.match(u), u)) continue;
+        var ok = null;
+        /* past the browser's own cache; a second try is a new address too */
+        try { ok = await verified(await fetch(round ? u + "?kos=" + FILES[u] + "-" + round : u, { cache: "reload" }), u); } catch (err) { /* offline: next round */ }
+        if (ok) await cache.put(u, ok); else left.push(u);
+      }
+    }));
+    if (!left.length) return;
+    if (round === WAITS.length) throw new Error("Not updated: the server is still sending another release's " + left.slice(0, 3).join(", ") + (left.length > 3 ? " and " + (left.length - 3) + " more" : ""));
+    await new Promise(function (go) { setTimeout(go, WAITS[round]); });
+  }
+}
+/* may a file fetched later be kept? This release's own bytes; and never the
+   home page, which the server sends for a file it does not have */
+async function keepable(req, res) {
+  if (!res || !res.ok) return false;
+  var u = new URL(req.url).pathname.slice(new URL("./", self.location).pathname.length);
+  if (FILES && FILES[u]) return !!(await verified(res.clone(), u));
+  return /\.html$/.test(u) || !/^text\/html/.test(res.headers.get("Content-Type") || "");
+}
+
 self.addEventListener("install", function (e) {
   e.waitUntil((async function () {
     var cache = await caches.open(STATIC_CACHE);
+    if (FILES) { await installWhole(cache); return; }
+    /* a checkout, not a deploy: nothing to check against */
     var res = await fetch("index.html", { cache: "no-cache" });
     if (!res.ok) throw new Error("shell fetch failed: " + res.status);
     var html = await res.text();
     await cache.put("index.html", new Response(html, { headers: { "Content-Type": "text/html; charset=utf-8" } }));
-    var urls = new Set(EXTRA_PRECACHE);
-    var m;
-    var scriptRe = /<script[^>]*\ssrc="([^"]+)"/g;
-    while ((m = scriptRe.exec(html))) { if (!/^https?:/.test(m[1])) urls.add(m[1]); }
-    var linkRe = /<link[^>]*\shref="([^"]+\.css)"/g;
-    while ((m = linkRe.exec(html))) { if (!/^https?:/.test(m[1])) urls.add(m[1]); }
     /* individually, tolerating misses — js/env.local.js is gitignored and
        absent on a fresh checkout; its 404 must not fail the whole install */
-    await Promise.all([].concat.apply([], [Array.from(urls)]).map(function (u) {
+    await Promise.all(shellFiles(html).map(function (u) {
       return cache.add(u).catch(function () { return null; });
     }));
   })());
@@ -127,7 +192,7 @@ self.addEventListener("activate", function (e) {
   e.waitUntil((async function () {
     var names = await caches.keys();
     await Promise.all(names.map(function (n) {
-      if (n.indexOf("kos-") === 0 && n.indexOf("kos-csharp-") !== 0 && n !== STATIC_CACHE && n !== RUNTIME_CACHE && n !== PDF_CACHE && n !== SHARE_INBOX && n !== SQLITE_CACHE) return caches.delete(n);
+      if (n.indexOf("kos-") === 0 && n.indexOf("kos-csharp-") !== 0 && n.indexOf("kos-python-") !== 0 && n !== STATIC_CACHE && n !== RUNTIME_CACHE && n !== PDF_CACHE && n !== SHARE_INBOX && n !== SQLITE_CACHE) return caches.delete(n);
       return null;
     }));
     await self.clients.claim();
@@ -235,6 +300,7 @@ self.addEventListener("fetch", function (e) {
   }
 
   var rt = /\/assets\/code\/runtime\/([^/]+)\//.exec(url.pathname);
+  var py = /\/assets\/code\/python\/([^/]+)\//.exec(url.pathname);
   var sq = /\/assets\/code\/sqlite\//.test(url.pathname);
   if (/\/assets\/pdf\//.test(url.pathname)) {
     e.respondWith((async function () {
@@ -242,18 +308,18 @@ self.addEventListener("fetch", function (e) {
       var hit = await cache.match(req);
       if (hit) return hit;
       var res = await fetch(req);
-      if (res && res.ok) cache.put(req, res.clone());
+      if (await keepable(req, res)) cache.put(req, res.clone());
       return res;
     })());
     return;
   }
-  if (rt || sq) {
+  if (rt || sq || py) {
     e.respondWith((async function () {
-      var cache = await caches.open(sq ? SQLITE_CACHE : "kos-csharp-" + rt[1]);
+      var cache = await caches.open(sq ? SQLITE_CACHE : py ? "kos-python-" + py[1] : "kos-csharp-" + rt[1]);
       var hit = await cache.match(req);
       if (hit) return hit;
       var res = await fetch(req);
-      if (res && res.ok) cache.put(req, res.clone());
+      if (await keepable(req, res)) cache.put(req, res.clone());
       return res;
     })());
     return;
@@ -268,7 +334,7 @@ self.addEventListener("fetch", function (e) {
       }
       try {
         var fresh = await fetch(req);
-        if (fresh && fresh.ok) cache.put("index.html", fresh.clone());
+        if (fresh && fresh.ok && (!FILES || await verified(fresh.clone(), "index.html"))) cache.put("index.html", fresh.clone());
         return fresh;
       } catch (err) {
         var cached = await cache.match("index.html");
@@ -284,7 +350,7 @@ self.addEventListener("fetch", function (e) {
     if (hit) return hit;
     try {
       var res = await fetch(req);
-      if (res && res.ok) cache.put(req, res.clone());
+      if (await keepable(req, res)) cache.put(req, res.clone());
       return res;
     } catch (err) {
       return (await cache.match(req)) || new Response("", { status: 504, statusText: "offline" });

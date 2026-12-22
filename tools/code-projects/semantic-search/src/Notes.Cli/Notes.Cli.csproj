@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The command line (milestone 6). The notes folder is copied beside the program. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Notes.Search/Notes.Search.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="../../notes/**/*.md" LinkBase="notes" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

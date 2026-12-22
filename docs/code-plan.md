@@ -104,6 +104,30 @@ of their own:
 | **D5 Testing in depth**: unit vs integration vs end-to-end, mocking (NSubstitute), property-based testing (taste), `WebApplicationFactory`, Testcontainers, Avalonia headless, coverage, mutation testing (Stryker.NET), debugging and profiling (Rider, BenchmarkDotNet) | 10 | E | U10 | Mostly Rider |
 | **D6 Tooling, Git and collaboration**: rebase and conflicts, GitHub flow (PRs, reviews, issues), CI with GitHub Actions, NuGet packaging, build configurations, analyzers, `.editorconfig`, `dotnet format`, semantic versioning, licences and open source | 10 | E | Bridge B | Rider and GitHub |
 
+**D1, lesson by lesson (written 22 December 2026).** Three parts on the spine
+(`track: "D1"`, as a track's parts), all on the full C# runtime:
+
+- **D1A The language, further** — D1.1 Iterators and yield · D1.2 Deferred
+  execution · D1.3 Extension members, operators and indexers · D1.4 Patterns
+  in depth · D1.5 Immutability.
+- **D1B Memory** — D1.6 Structs, copies and layout · D1.7 The stack, the heap
+  and the garbage collector · D1.8 IDisposable, properly · D1.9 Span and ref
+  struct.
+- **D1C Types and metadata** — D1.10 Constraints and variance · D1.11
+  Reflection and attributes · D1.12 Expression trees, a taste · D1.13 Source
+  generators, a taste · D1.14 the project, MiniLinq and a zero-allocation
+  reader (in the app, as three tasks, like the Python tracks' projects).
+
+*How they are written.* T3's rule 8 (§3.3) holds here. The in-app runtime is
+Mono on WebAssembly: `GC.GetAllocatedBytesForCurrentThread`, reflection,
+expression trees (`Compile` included), `stackalloc`, `Unsafe.SizeOf` and
+C# 14 extension blocks all work there (tried), but exact byte counts, the
+number of generations and when an object is collected differ from .NET on a
+computer. So a program prints only what both agree on (`cs_diff` decides):
+zero or not zero, more or fewer, and warm-up before measuring. A source
+generator cannot run in the app: its code and output are `{code}` blocks from
+a real build. Speed is shown by counts, never by a clock.
+
 ### 3.3 Specialisation tracks (optional; each has a taster project that opens early)
 
 Each track has its own capstone. Each states, lesson by lesson, **where it
@@ -199,6 +223,48 @@ Rider. **Recommended way in:** PB (§3.6), not required. The from-scratch
 ML maths (regression, gradient descent, a neural network, a toy BPE and
 attention) lives in **PB**, where NumPy makes it clearer; the Python bridge
 of revision 1 is now the Python path itself.
+
+*T3, lesson by lesson (written 22 December 2026).* The lessons run in the app on
+the full C# runtime (`where: "sandbox"`), each program with its own scripted
+stand-in model, as T1D's bring their own fake server; the code that needs a
+real package, model or key is in the Rider projects.
+
+- **T3A Talking to a model** — T3.1 Ask a model from C# · T3.2 Streaming,
+  limits and cost · T3.3 Answers your program can read.
+- **T3B Search by meaning** — T3.4 Embeddings and cosine similarity · T3.5 A
+  search over your notes · T3.6 Running a model inside your app. Project:
+  Semantic search over your notes (`rp-t3b-search`).
+- **T3C Models that use tools** — T3.7 Tools and the calling loop · T3.8
+  Approval before anything changes · T3.9 Untrusted text, privacy and logs.
+  Project: A tool-calling assistant (`rp-t3c-assistant`).
+- **T3D Grounded answers** — T3.10 Chunks and retrieval · T3.11 Answers with
+  citations · T3.12 Evaluating an AI feature. The capstone CT3, A RAG study
+  helper (`rp-ct3-study`), is its Rider project.
+
+*How they are written.* (1) `Microsoft.Extensions.AI` 11.1.0 on .NET 10 is
+the library: `IChatClient`, `ChatMessage`, `ChatOptions`,
+`GetStreamingResponseAsync`, `AIFunctionFactory`, `UseFunctionInvocation`,
+`ApprovalRequiredAIFunction` (it answers with a `ToolApprovalRequestContent`;
+`CreateResponse(bool, string)`), `IEmbeddingGenerator`. It is not in the
+in-app runtime: a lesson's programs declare a small interface of the same
+shape and say so once, and the real library's code is a `{code}` block that
+was compiled and run in a scratch project first. (2) Stand-in models are
+scripted, so every output is the same on every machine; a lesson never
+presents one as a real model's answer. (3) No model name or price is stated
+as current: names come from configuration, prices are labelled made up. (4) A
+provider call is checked against the provider's current documentation and
+marked as not run. (5) A key lives in user secrets or the environment, never
+in a file of the project. (6) Projects build and pass offline with no key:
+acceptance tests use scripted clients; a real provider is an optional last
+step in the README, and no test checks it. (7) PB is recommended, not
+needed: a term PB teaches is explained in a sentence and linked. (8) What the
+wider suites reject, so write it right the first time: a callout's kind is
+`info`, `def`, `tip`, `warn`, `miscon`, `mnemonic`, `memorise`, `formula` or
+`key` (never `note`); a quiz's right answer is not the one long option (`node
+tools/quiz_bias.mjs <file>`); a quiz's `why` is a real sentence of four words
+or more; every skill has a task or practice item and a retrieval card; two
+flashcards never differ by one letter; an identifier with underscores is in
+backticks (smoke116, 138 and 221).
 
 **Other tracks, in a suggested order after T1–T3** (T5 and T8 swapped places on 23 October 2026: Games is T5, Computer systems T8):
 

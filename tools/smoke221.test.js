@@ -65,9 +65,9 @@ const EIGHT = ["var", "const", "escapes", "jagged", "unicode", "file-formats", "
 step("boot", async () => { await fresh(); });
 
 /* ---------------- A · every skill provable ---------------- */
-step("A · all 259 skills can be proven in the app", async () => {
+step("A · every skill can be proven in the app: the 259 of C# and SQL, T3's, and the Python path's", async () => {
   const C = K.code, CC = W.KOS_CODE.CONCEPTS;
-  eq(Object.keys(CC).length, 259, "the skill count");
+  eq(Object.keys(CC).filter((c) => !/^(P|T3|D)/.test(CC[c].lesson)).length, 259, "the skill count of C# and SQL");
   const by = {};
   C.allTasks().forEach((t) => { if (!t.retrievalOnly && C.lesson(t.lesson) && C.hasLesson(t.lesson)) (t.concepts || []).forEach((c) => { by[c] = by[c] || "task " + t.id; }); });
   C.lessons().forEach((l) => {

@@ -29,7 +29,7 @@
   var el = KOS.ui.el;
   var SID = "code";
   /* what each stage may use, for the Kurenai review's brief */
-  var STAGE_WORDS = { 1: "stage 1: variables, decisions, loops, methods, scope; no arrays or classes yet", 2: "stage 2: arrays, List, Dictionary, text, files and exceptions; no classes or LINQ yet", 3: "stage 3: classes, interfaces, inheritance, records, generics, delegates, events and LINQ; nullable reference types on", 4: "stage 4: a multi-project solution built in Rider — xUnit tests, test doubles and SOLID, async/await with cancellation, System.Text.Json, and data structures such as PriorityQueue", T1: "Track T1: an ASP.NET Core minimal API over EF Core and SQLite — REST routes, validation as problem details, migrations, an API key from configuration and user secrets, and end-to-end tests with WebApplicationFactory — built in Rider", T2: "Track T2: an Avalonia desktop app in MVVM with CommunityToolkit.Mvvm — navigation, validation, accessibility, a responsive layout, a publish profile and headless UI tests — built in Rider" };
+  var STAGE_WORDS = { 1: "stage 1: variables, decisions, loops, methods, scope; no arrays or classes yet", 2: "stage 2: arrays, List, Dictionary, text, files and exceptions; no classes or LINQ yet", 3: "stage 3: classes, interfaces, inheritance, records, generics, delegates, events and LINQ; nullable reference types on", 4: "stage 4: a multi-project solution built in Rider — xUnit tests, test doubles and SOLID, async/await with cancellation, System.Text.Json, and data structures such as PriorityQueue", T1: "Track T1: an ASP.NET Core minimal API over EF Core and SQLite — REST routes, validation as problem details, migrations, an API key from configuration and user secrets, and end-to-end tests with WebApplicationFactory — built in Rider", T2: "Track T2: an Avalonia desktop app in MVVM with CommunityToolkit.Mvvm — navigation, validation, accessibility, a responsive layout, a publish profile and headless UI tests — built in Rider", PY: "the Python path: idiomatic Python — dataclasses, comprehensions, generators, match, exceptions, the standard library and pytest", PB: "the machine-learning track: Python and NumPy only — cleaning and splitting data without leakage, a baseline, a model written from scratch and an honest evaluation", PA: "the data-analysis track: Python with pandas and NumPy — cleaning, grouping, joining and resampling tables, honest charts, uncertainty and testing a difference", T3: "Track T3: a .NET study helper over Microsoft.Extensions.AI — chunking, retrieval by embeddings, answers with checked citations, and an evaluation set run against scripted clients — built in Rider" };
   function C() { return KOS.code; }
   function announce(m) { if (KOS.a11y && KOS.a11y.announce) KOS.a11y.announce(m); }
   var plural = KOS.ui.plural;
@@ -204,7 +204,7 @@
     }
     /* the source a review sends: the draft, or for a Rider capstone the file pasted at the review */
     function capSrc() { return C().draft("cap:" + id) || spec.starter || ""; }
-    function srcName() { return spec.project ? "Your pasted file" : "Program.cs"; }
+    function srcName() { return spec.project ? "Your pasted file" : C().fileFor(id); }
 
     /* ② brief & build: the 26k workspace */
     var msPick = null;
@@ -225,7 +225,7 @@
       var initial = C().draft(key);
       var savedAt = el("span", { class: "k-cx-ws-saved", "data-ui": "code.cap-saved", text: initial != null ? "Saved on this device" : "Starter code" });
       var save = KOS.ui.debounce(function (val) { C().setDraft(key, val === spec.starter ? null : val); savedAt.textContent = "Saved on this device · " + timeLabel(Date.now()); }, 400);
-      var ed = KOS.codeUI.editor({ value: initial != null ? initial : spec.starter, file: "Program.cs", label: "Your capstone", minLines: 24, lesson: id,
+      var ed = KOS.codeUI.editor({ value: initial != null ? initial : spec.starter, file: C().fileFor(id), label: "Your capstone", minLines: 24, lesson: id,
         onRun: doRun, onChange: function (val) { savedAt.textContent = "● Saving…"; save(val); } });
 
       /* the toolbar */
@@ -303,7 +303,7 @@
         if (files) scroll.appendChild(files);
         scroll.appendChild(el("div", { class: "k-prose k-cx-capbrief", html: KOS.content.renderBlocks(spec.brief) }));
       }
-      var status = el("div", { class: "k-cx-ws-status" }, [el("span", { text: "Program.cs" }), savedAt, el("span", { text: (C().runnerFor(id) === "wasm" ? "full .NET runtime" : "in-app runner") + " · stage " + spec.stage + " C#" })]);
+      var status = el("div", { class: "k-cx-ws-status" }, [el("span", { text: C().fileFor(id) }), savedAt, el("span", { text: C().runnerFor(id) === "py" ? "Python" : (C().runnerFor(id) === "wasm" ? "full .NET runtime" : "in-app runner") + " · stage " + spec.stage + " C#" })]);
       body.appendChild(el("div", { class: "k-cx-ws", "data-ui": "code.cap-workspace" }, [
         toolbar,
         el("div", { class: "k-cx-ws-centre" }, [ed.el, toolwin]),
@@ -522,7 +522,7 @@
       body.removeAttribute("data-err");
       var sentList = Object.keys(on).filter(function (k) { return on[k]; });
       reviewReq = KOS.ai.chat("tutor", {
-        system: "You are Kurenai, the study companion in KurenaiOS, reviewing a student's C# capstone (" + (STAGE_WORDS[spec.track || spec.stage] || "stage " + spec.stage) + "). " +
+        system: "You are Kurenai, the study companion in KurenaiOS, reviewing a student's " + (C().runnerFor(id) === "py" ? "Python" : "C#") + " capstone (" + (STAGE_WORDS[spec.track || spec.stage] || "stage " + spec.stage) + "). " +
           "Write a short review in British English: what works, two or three specific improvements with line-level pointers, and one thing to try next. Plain prose in short paragraphs, no headings, no code longer than a line, no marks or grades.",
         messages: [{ role: "user", content: parts.join("\n\n") }],
         temperature: 0.4, maxTokens: 900

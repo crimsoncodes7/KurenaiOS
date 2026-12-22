@@ -36,16 +36,16 @@
   var worker = null, seq = 0, pending = {}, broken = false, loading = null, interpBusy = 0;
   var statusListeners = [];
   function runnerFor(arg) {
-    if (arg === "sql" || arg === "wasm" || arg === "interp") return arg;
+    if (arg === "sql" || arg === "wasm" || arg === "interp" || arg === "py") return arg;
     if (arg && typeof arg === "object") {
       if (arg.lang === "sql") return "sql";
-      if (arg.runner === "sql" || arg.runner === "wasm" || arg.runner === "interp") return arg.runner;
+      if (arg.runner === "sql" || arg.runner === "wasm" || arg.runner === "interp" || arg.runner === "py") return arg.runner;
       arg = arg.lesson;
     }
     return arg && KOS.code && KOS.code.runnerFor ? KOS.code.runnerFor(arg) : "interp";
   }
   function runnerName(which) {
-    return which === "sql" ? "SQLite" : which === "wasm" ? "The full .NET runtime" : "The in-app runner";
+    return which === "py" ? "Python" : which === "sql" ? "SQLite" : which === "wasm" ? "The full .NET runtime" : "The in-app runner";
   }
   function bootTimeoutErr(which, ms) {
     return { ok: false, stdout: "", steps: 0, ms: ms,
@@ -290,6 +290,8 @@
       if (req.seed == null && KOS.code && KOS.code.datasetFor) req.seed = KOS.code.datasetFor(req.lesson, req.db);
       return sqlRun(req);
     }
+    /* the Python path: js/core/codepy.js, which comes with content-code */
+    if (which === "py") return KOS.codePy ? KOS.codePy.run(req) : Promise.resolve(runnerFailedErr("py"));
     if (which === "wasm") return rtRun(Object.assign({}, req, { budget: 5e6, ms: 3000, nullable: req.nullable !== false }));
     if (canWork()) {
       if (!worker) worker = make();
@@ -318,6 +320,7 @@
   /* unified per-runner status: booting | ready | busy | failed */
   function runnerStatus(which) {
     var r = runnerFor(which);
+    if (r === "py") return KOS.codePy ? KOS.codePy.status() : { runner: "py", state: "ready", limitMs: WASM_WATCHDOG, bootMs: WASM_BOOT, error: null };
     if (r === "sql") {
       var sSt = (sqlBroken || sqlFailed) ? "failed" : (sqlw && !sqlReady) ? "booting" : Object.keys(sqlPending).length ? "busy" : "ready";
       return { runner: "sql", state: sSt, limitMs: WATCHDOG, bootMs: WATCHDOG + 4000, error: sqlError };
@@ -449,14 +452,14 @@
     if (!err) return null;
     var E = (window.KOS_CODE && window.KOS_CODE.ERRORS) || {};
     var d = E[err.code] || E[err.type] || null;
-    var kind = err.kind === "compile" ? "Compile error"
+    var kind = err.kind === "compile" ? (err.trace ? "Syntax error" : "Compile error")
       : err.kind === "exception" ? "Runtime exception"
       : err.kind === "timeout" ? "Did not finish"
       : err.kind === "unsupported" ? "Beyond the in-app runner"
-      : err.kind === "runtime" ? "Needs the full C# runtime"
+      : err.kind === "runtime" ? (err.runner === "py" ? "Needs Python" : "Needs the full C# runtime")
       : err.kind === "runner" ? (err.code === "BOOT_TIMEOUT" ? "Runner did not start" : "Runner problem")
       : err.kind === "sql" ? "SQLite error" : "Runner problem";
-    return { kind: kind, code: err.code, line: err.line || 0, msg: err.msg,
+    return { kind: kind, code: err.code, line: err.line || 0, msg: err.msg, trace: err.trace || null,
       plain: d ? d.plain : (err.kind === "runner" ? "Your code was not run. Try again." : null),
       usually: d ? d.usually : null };
   }
@@ -472,6 +475,7 @@
     runnerStatus: runnerStatus,
     status: status,
     onStatus: function (f) { statusListeners.push(f); return function () { statusListeners = statusListeners.filter(function (g) { return g !== f; }); }; },
+    _emit: emitStatus,
     RUNTIME_ID: RUNTIME_ID,
     runtime: runtime,
     startRuntime: rtStart,

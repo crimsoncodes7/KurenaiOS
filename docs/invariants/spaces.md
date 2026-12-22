@@ -71,8 +71,20 @@ Read this file before editing or testing anything in its domain.
     give just the values, a card's expected tables come from its own
     answer on the same data, and every program agrees with native SQLite
     (`node tools/sql_diff.mjs`) as C# agrees with .NET.
+    A PYTHON part (`where: "python"`: tracks PY, PA and PB,
+    docs/python-plan.md) holds the same contract in `main.py`: its error
+    pitfalls name a real Python exception, a program that raises one appears
+    only under Pitfalls, and every program agrees with ordinary `python3`
+    (`node tools/py_diff.mjs`). What the app's Python cannot run (pytest,
+    mypy, scikit-learn, PyTorch, matplotlib, Streamlit, a model's API) is a
+    `{code}` block whose output was captured from a real run, never made up.
+    A Python track's capstone (CPY, `track` with `milestones`) is built in
+    the app and opens from the track's last part (smoke76, smoke256).
+    A deepening module's parts (D1A…) sit on the spine as a track's do, their
+    module in `track`; `KOS.code.branch(ref)` finds either, and
+    `branchName` says "Track T1" or "Module D1".
 105. THE SANDBOX. Learner code runs only on the device, in one of two
-    runners — three with SQL. Units 1–6: `js/labs/cs-interp.js`, in a Worker with
+    runners — four with SQL and Python. Units 1–6: `js/labs/cs-interp.js`, in a Worker with
     fetch, XMLHttpRequest, importScripts and WebSocket removed, no DOM and
     no app data; the page's watchdog terminates it after 4 s; only file://
     and the test harness run it in the page. The sandbox units (7–9, 11, 12,
@@ -90,7 +102,17 @@ Read this file before editing or testing anything in its domain.
     (`js/labs/sql-worker.js`) that removes the network after SQLite loads
     and before any learner statement; made on the first SQL run, a fresh
     in-memory database each run, the same 4 s watchdog; SQLite is cached
-    cache-first in `kos-sqlite-<version>`, kept across deploys. A runner
+    cache-first in `kos-sqlite-<version>`, kept across deploys. PYTHON
+    (`KOS.code.runnerFor` = "py", `KOS.codePy`): CPython in WebAssembly
+    (Pyodide, every file's SHA-256 pinned in `tools/pyodide.lock.json`) in a
+    module worker (`js/labs/py-worker.js`) that removes the network and the
+    app's storage, and Python's own road to JavaScript (`js`, `pyodide`),
+    before the first learner program; a program stops itself past 2,000,000
+    lines or 3 s, with the same 9 s watchdog; each run starts in a fresh
+    folder with the modules of the last one gone. It is an optional download
+    like the full runtime (`state.ui.code.python`, `kos-python-<id>`); pandas
+    is fetched only when a program first imports it, by a new worker that
+    has it and is sealed the same way (smoke256). A runner
     still LOADING when a run's boot watchdog fires is never killed: the run
     answers "still loading" and the next finds it further on; only a worker
     that answered failed, or a run that hangs once ready, is replaced
@@ -119,11 +141,13 @@ Read this file before editing or testing anything in its domain.
     "No reward · why". HP gates nothing (invariant 2). A capstone pays its
     `reward` (stage 1: 150 XP, 40 gold, +10 HP; stage 2: 200 XP, 50 gold,
     +10 HP; stage 3: 250 XP, 60 gold, +10 HP; stage 4: 300 XP, 75 gold,
-    +10 HP; Tracks T1's and T2's: 250 XP, 60 gold, +10 HP each) once ever — a track project made of clue tasks (T1A's Missing
+    +10 HP; Tracks T1's, T2's, T3's, PA's and PB's: 250 XP, 60 gold, +10 HP each; the Python
+    gradebook's, a port of stage 2's: 200 XP, 50 gold, +10 HP) once ever — a track project made of clue tasks (T1A's Missing
     Mug: five stretch tasks) pays as its tasks do — and a Rider project pays its own (Bridge B: 120 XP,
     30 gold, +8 HP; unit 10: 150 XP, 40 gold, +8 HP; a track part's — T2A's taster, Your first window: 100 XP, 25 gold,
     +6 HP; T2B's The Reading List: 120 XP, 30 gold, +8 HP; T2C's Markdown
-    notes and T2D's Focus timer: 140 XP, 35 gold, +8 HP each; T1C's The Lending Library on EF Core: 150 XP,
+    notes, T2D's Focus timer, T3B's Semantic search and T3C's Tool-calling
+    assistant: 140 XP, 35 gold, +8 HP each; T1C's The Lending Library on EF Core: 150 XP,
     40 gold, +8 HP; T1D's Weather client: 140 XP, 35 gold, +8 HP; T1E's
     Loopback chat: 120 XP, 30 gold, +8 HP; T1B's
     Contacts on SQLite: 120 XP, 30 gold, +8 HP; a capstone's project
@@ -287,9 +311,12 @@ Read this file before editing or testing anything in its domain.
     push is ONE commit (Git Data API: a tree on the head, a commit, a
     fast-forward, never force; a moved head is rebuilt on, an empty
     repository gets a first commit) of app-owned paths only (an
-    allowlist), within 1 MB a file and 5 MB a push, and a secret scan
+    allowlist; an answer is `KOS.code.fileFor`'s name: `Program.cs`,
+    `main.py` or `query.sql`), within 1 MB a file and 5 MB a push, and a secret scan
     blocks it with the reason. Local first: a failed push never blocks
-    progress, and GitHub moves no XP, gold or HP. Katas
+    progress, and GitHub moves no XP, gold or HP. `codegit.js` rides
+    `page-code`; boot (`main.js`) loads it only for a GitHub sign-in
+    coming back, or in Automatic with pushes waiting (smoke79 E). Katas
     (`KOS.code.kataDraw`, `#/code/kata`) draw five practice questions from
     covered lessons, are recorded in `state.code.katas` and pay nothing.
     In Reports, `f.code` (`programming()` in `report.js`) counts what the

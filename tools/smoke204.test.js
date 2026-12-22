@@ -237,7 +237,7 @@ step("E · Zero flashcard SRS key shifts vs 98fb4205 & zero null bloat in lazy-i
     /* Confirm zero null entries in lazy-index.js row.f across all 69 touched topics */
     const lazyWin = {};
     vm.runInNewContext(fs.readFileSync(path.join(ROOT, "js/data/lazy-index.js"), "utf8"), { window: lazyWin });
-    const byTopic = new Map(lazyWin.KOS_LAZY_INDEX.content.map(([k, , row]) => [k, row]));
+    const byTopic = new Map(lazyWin.KOS_LAZY_INDEX.content.map(([k, row]) => [k, row]));
     for (const k of Object.keys(oldMoved)) {
       const f = byTopic.get(k).f;
       if (Array.isArray(f)) {

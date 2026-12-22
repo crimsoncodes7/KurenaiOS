@@ -256,6 +256,146 @@
       ["T2.18", "Accessibility", "Make every control reachable by keyboard and named for a screen reader."],
       ["T2.19", "Responsive layouts", "Adapt the layout to the window's size without a second copy of the UI."],
       ["T2.20", "Packaging and publishing", "Publish a self-contained app for macOS and Windows, with an icon and a version."]
+    ] },
+    { ref: "T3A", track: "T3", title: "Talking to a model", strands: ["E"], where: "sandbox", lessons: [
+      ["T3.1", "Ask a model from C#", "Send messages with roles through one interface, keep the key out of the code, and test against a stand-in."],
+      ["T3.2", "Streaming, limits and cost", "Show an answer as it arrives, cancel it, retry what may be retried, and count what it costs."],
+      ["T3.3", "Answers your program can read", "Ask for JSON that fits a C# type, check it, and decide what to do when it does not fit."]
+    ] },
+    { ref: "T3B", track: "T3", title: "Search by meaning", strands: ["E", "S"], where: "sandbox", lessons: [
+      ["T3.4", "Embeddings and cosine similarity", "Turn text into vectors and measure how close two meanings are."],
+      ["T3.5", "A search over your notes", "Index notes once, search them by meaning, and know when words work better."],
+      ["T3.6", "Running a model inside your app", "Load an ONNX model with ONNX Runtime, and see what a local model gives and costs."]
+    ] },
+    { ref: "T3C", track: "T3", title: "Models that use tools", strands: ["E"], where: "sandbox", lessons: [
+      ["T3.7", "Tools and the calling loop", "Offer the model methods it may ask for, run them, and send the results back."],
+      ["T3.8", "Approval before anything changes", "Let reading run freely and hold each change that matters for a yes, as KurenaiOS's own Assistant does."],
+      ["T3.9", "Untrusted text, privacy and logs", "Treat what a model reads as data, send only what is needed, and record what was done."]
+    ] },
+    { ref: "T3D", track: "T3", title: "Grounded answers", strands: ["E", "S"], where: "sandbox", lessons: [
+      ["T3.10", "Chunks and retrieval", "Cut notes into pieces worth finding and fetch the few that matter."],
+      ["T3.11", "Answers with citations", "Build the prompt from sources, check every citation, and say so when the notes do not answer."],
+      ["T3.12", "Evaluating an AI feature", "Measure retrieval and answers on a fixed set, so a change can be judged."]
+    ] },
+    /* the deepening modules (docs/code-plan.md §3.2): a part names its
+       module in `track`, as a track's parts do */
+    { ref: "D1A", track: "D1", title: "The language, further", strands: ["L"], where: "sandbox", lessons: [
+      ["D1.1", "Iterators and yield", "Write a sequence as a method that pauses, and see what the compiler makes of it."],
+      ["D1.2", "Deferred execution", "Know when a query runs, how often, and what it sees when it does."],
+      ["D1.3", "Extension members, operators and indexers", "Add to types you do not own, and give your own types +, == and []."],
+      ["D1.4", "Patterns in depth", "Combine list, property and relational patterns, and let the compiler find the case you forgot."],
+      ["D1.5", "Immutability", "Use readonly, init, records and immutable collections, and know what each one really stops."]
+    ] },
+    { ref: "D1B", track: "D1", title: "Memory", strands: ["L", "S"], where: "sandbox", lessons: [
+      ["D1.6", "Structs, copies and layout", "Predict every copy, size a struct, and choose between struct, class and record struct."],
+      ["D1.7", "The stack, the heap and the garbage collector", "Say where a value lives, what keeps an object alive, and count what a method allocates."],
+      ["D1.8", "IDisposable, properly", "Release what the collector cannot, in the right order, once, even when something fails."],
+      ["D1.9", "Span and ref struct", "Work on a slice of memory without copying it, inside the rules that keep it safe."]
+    ] },
+    { ref: "D1C", track: "D1", title: "Types and metadata", strands: ["L"], where: "sandbox", lessons: [
+      ["D1.10", "Constraints and variance", "Say what a type parameter must do, and why a list of cats is not a list of animals."],
+      ["D1.11", "Reflection and attributes", "Read a type while the program runs, and act on attributes of your own."],
+      ["D1.12", "Expression trees, a taste", "Hold a lambda as data, read it, and turn it into something else."],
+      ["D1.13", "Source generators, a taste", "See code written by the compiler from your code, and when it beats reflection."],
+      ["D1.14", "Project: MiniLinq and a zero-allocation reader", "Build your own Where, Select, Take and GroupBy, then a CSV reader that allocates nothing."]
+    ] },
+    /* the Python path (docs/code-plan.md §3.6, docs/python-plan.md) */
+    { ref: "PY1", track: "PY", title: "Python from C#", strands: ["E"], where: "python", lessons: [
+      ["PY1.1", "From Program.cs to main.py", "Run a Python file, print and read text, and let indentation do the work of braces."],
+      ["PY1.2", "Names, numbers and None", "Use names that hold any type, whole numbers with no limit, the two divisions, and None."],
+      ["PY1.3", "Strings and f-strings", "Slice, search, split and format text, and build it with f-strings."],
+      ["PY1.4", "Decisions and loops", "Branch with if, elif and match, loop with for and while, and know what counts as true."],
+      ["PY1.5", "Lists and slicing", "Grow, change, slice and sort lists, and know when two names share one list."],
+      ["PY1.6", "Tuples, unpacking and sets", "Return several values at once, take them apart by name, and use sets for membership and overlap."],
+      ["PY1.7", "Dictionaries", "Look values up by key, count and group with a dictionary, and handle a missing key."],
+      ["PY1.8", "Comprehensions and sorting by key", "Build lists, sets and dictionaries in one line, and sort by anything."],
+      ["PY1.9", "Functions", "Write functions with defaults, keyword arguments, *args and **kwargs, and avoid the mutable default."],
+      ["PY1.10", "Modules and the standard library", "Split a program into modules, guard its entry point, and use the batteries that come with Python."]
+    ] },
+    { ref: "PY2", track: "PY", title: "Pythonic code", strands: ["E"], where: "python", lessons: [
+      ["PY2.1", "Exceptions", "Catch exactly what you expect, raise your own errors, and ask forgiveness rather than permission."],
+      ["PY2.2", "Files, paths and with", "Read and write text files with pathlib, and let with close them."],
+      ["PY2.3", "CSV and JSON", "Read and write tables and nested data with the standard library."],
+      ["PY2.4", "Classes", "Write a class with attributes, methods and properties, and see what self is."],
+      ["PY2.5", "Dunder methods", "Make your objects print, compare, add, count and index like the built-in ones."],
+      ["PY2.6", "Dataclasses and enums", "Get the constructor, printing and equality written for you, and name a fixed set of choices."],
+      ["PY2.7", "Inheritance and duck typing", "Share behaviour through a base class, and accept anything that has the right methods."],
+      ["PY2.8", "Iterators and generators", "Produce values one at a time with yield, and see what a for loop really does."],
+      ["PY2.9", "Context managers", "Write your own with block, so clean-up always happens."],
+      ["PY2.10", "Closures and decorators", "Pass functions around, remember values between calls, and wrap a function without changing it."],
+      ["PY2.11", "Type hints and mypy", "Say what your functions take and return, and let a checker find the mistakes before a run does."]
+    ] },
+    { ref: "PY3", track: "PY", title: "Tooling, testing and NumPy", strands: ["E"], where: "python", lessons: [
+      ["PY3.1", "Environments and packages", "Give each project its own packages with venv, pip and uv, and pin what it needs."],
+      ["PY3.2", "Laying out a project", "Turn a script into a package with a pyproject.toml, a src folder and a command."],
+      ["PY3.3", "Testing: the first tests", "Write small tests with plain assert, and read what a failing one tells you."],
+      ["PY3.4", "Testing: fixtures and parameters", "Share set-up with fixtures, run one test over many cases, and test errors and files."],
+      ["PY3.5", "Debugging, logging and timing", "Read a traceback from the bottom up, log instead of printing, and measure before optimising."],
+      ["PY3.6", "Notebooks", "Work in cells with Jupyter, and avoid the out-of-order trap."],
+      ["PY3.7", "A first look at NumPy", "Do arithmetic on whole arrays at once instead of writing the loop."],
+      ["PY3.8", "Practise: the gradebook, in Python", "Port the C# gradebook to idiomatic Python, with its own tests."]
+    ] },
+    { ref: "PA1", track: "PA", title: "Working with data in pandas", strands: ["S"], where: "python", lessons: [
+      ["PA1.1", "Series and DataFrames", "Hold a table in one object, and ask it questions."],
+      ["PA1.2", "Reading and saving data", "Load a CSV with the right types, and write one back."],
+      ["PA1.3", "Selecting and filtering", "Pick the rows and columns you want, by label, position or condition."],
+      ["PA1.4", "New columns, text and dates", "Work out new columns from old ones, without a loop."],
+      ["PA1.5", "Cleaning a messy table", "Find missing, repeated and wrongly typed values, and decide what to do."],
+      ["PA1.6", "Grouping with groupby", "Split a table into groups, and sum up each one."],
+      ["PA1.7", "Joining and reshaping", "Put two tables together, and turn long data into wide."],
+      ["PA1.8", "Project: your study hours", "Answer questions about a term of study sessions."]
+    ] },
+    { ref: "PA2", track: "PA", title: "Exploring and showing data", strands: ["S"], where: "python", lessons: [
+      ["PA2.1", "Time series", "Total by week, smooth out the noise, and compare with last month."],
+      ["PA2.2", "SQL and pandas together", "Query a database from Python, and know which tool should do the work."],
+      ["PA2.3", "Choosing an honest chart", "Match the chart to the question, and spot one that misleads."],
+      ["PA2.4", "Drawing with matplotlib", "Draw, label and save a chart you would show someone."],
+      ["PA2.5", "Many variables with seaborn", "Compare groups side by side with small multiples."],
+      ["PA2.6", "Exploring a new dataset", "Work through a table you have never seen, in a sensible order."],
+      ["PA2.7", "Project: an open-data report", "Clean, explore and explain a weather record."]
+    ] },
+    { ref: "PA3", track: "PA", title: "Statistics, and telling the story", strands: ["S", "E"], where: "python", lessons: [
+      ["PA3.1", "Samples and uncertainty", "Say how sure you are of an average, with a confidence interval."],
+      ["PA3.2", "Testing a difference", "Decide whether two groups really differ, and what a p-value does not say."],
+      ["PA3.3", "Counts and fairness", "Check counts against what you expected with a chi-squared test."],
+      ["PA3.4", "Correlation and regression", "Measure a relationship, fit a line, and avoid claiming a cause."],
+      ["PA3.5", "Project: analyse a million pulls", "Test whether a game's drop rates are what it says they are."],
+      ["PA3.6", "A dashboard with Streamlit", "Turn an analysis into a page someone else can use."],
+      ["PA3.7", "Telling the story", "Lead with the finding, show the evidence, and say what you don't know."]
+    ] },
+    { ref: "PB1", track: "PB", title: "Machine learning from scratch", strands: ["S"], where: "python", lessons: [
+      ["PB1.1", "Learning from data", "Turn a question into features and labels, hold back a test set, and beat a baseline."],
+      ["PB1.2", "Data as matrices", "Hold a data set in arrays, standardise it, and measure distance without a loop."],
+      ["PB1.3", "Linear regression", "Fit the line that makes the squared error smallest, and read what its weights say."],
+      ["PB1.4", "Gradient descent", "Walk downhill to the best weights, and choose a learning rate that gets there."],
+      ["PB1.5", "Logistic regression", "Predict a probability, turn it into a yes or no, and train it with cross-entropy."],
+      ["PB1.6", "k-nearest neighbours", "Classify a point by its closest neighbours, and see what k does."],
+      ["PB1.7", "k-means clustering", "Find groups in data that has no labels."],
+      ["PB1.8", "Decision trees", "Split on the question that separates the classes best, and stop before it memorises."],
+      ["PB1.9", "A neural network: the forward pass", "Stack layers and activations, and see why the bends matter."],
+      ["PB1.10", "Backpropagation", "Work out every weight's gradient with the chain rule, check it, and train a network."]
+    ] },
+    { ref: "PB2", track: "PB", title: "The tools, used honestly", strands: ["S", "E"], where: "python", lessons: [
+      ["PB2.1", "Clean data, and leakage", "Repair and split real data without letting the answer leak into training."],
+      ["PB2.2", "scikit-learn", "Use one interface, fit and predict, for every model, and put the steps in a pipeline."],
+      ["PB2.3", "Judging a classifier", "Read a confusion matrix, and choose between precision and recall."],
+      ["PB2.4", "Overfitting and cross-validation", "Tell learning from memorising, and tune a model without fooling yourself."],
+      ["PB2.5", "PyTorch: tensors and autograd", "Use tensors that work out their own gradients."],
+      ["PB2.6", "PyTorch: the training loop", "Train a network in batches, and save the best one."],
+      ["PB2.7", "Convolutional networks", "Slide a small filter over an image, and build a CNN from it."],
+      ["PB2.8", "Project: a digit recogniser", "Read handwritten digits with your own network, then with PyTorch."],
+      ["PB2.9", "Project: a text classifier", "Sort messages by what they say, and report the result honestly."]
+    ] },
+    { ref: "PB3", track: "PB", title: "Language models", strands: ["S", "E"], where: "python", lessons: [
+      ["PB3.1", "Tokens", "Split text the way a language model does, with byte-pair encoding."],
+      ["PB3.2", "Embeddings", "Turn words into vectors, and measure how close two meanings are."],
+      ["PB3.3", "Attention", "Let each token look at the others, and work out by how much."],
+      ["PB3.4", "A transformer", "Put attention, position and feed-forward layers together, and sample text from it."],
+      ["PB3.5", "Project: a character-level mini-GPT", "Train a tiny language model on a small text, and watch it learn to spell."],
+      ["PB3.6", "Calling a model well", "Write a prompt that says what you need, and handle its answer, cost and failures."],
+      ["PB3.7", "Structured output and tools", "Get JSON you can check, and let a model ask your code to act."],
+      ["PB3.8", "Retrieval: answers from your notes", "Find the right passages, and have the model answer from them with sources."],
+      ["PB3.9", "Evaluating, local models and responsibility", "Test an AI feature, run a model on your own machine, and know when not to use one."]
     ] }
   ];
 
@@ -292,6 +432,7 @@
       sandbox: { label: "In-app sandbox", mark: "▹", hint: "Needs the full .NET runtime, offered from unit 7." },
       rider: { label: "Rider", mark: "⌘", hint: "Built in JetBrains Rider and brought back as a validation report." },
       external: { label: "External tools", mark: "⇱", hint: "Needs tools outside KurenaiOS, such as Python, Docker or a GPU." },
+      python: { label: "Python", mark: "◈", hint: "Runs on this device in real Python, downloaded once the first time a lesson needs it." },
       sql: { label: "SQL sandbox", mark: "▤", hint: "Runs on this device in SQLite, fetched once the first time a lesson runs SQL." }
     },
     /* the core path: four stages and the bridge between stages 2 and 3 */
@@ -309,7 +450,14 @@
       C4: { title: "A small service, tested", where: "rider" },
       /* a track's capstone: no stage; the last part's Rider project is its build */
       CT1: { title: "The Planner goes online", where: "rider", track: "T1" },
-      CT2: { title: "The Planner on the desktop", where: "rider", track: "T2" }
+      CT2: { title: "The Planner on the desktop", where: "rider", track: "T2" },
+      CT3: { title: "A RAG study helper", where: "rider", track: "T3" },
+      /* capstone 2 again, in Python, on its own cases (docs/python-plan.md) */
+      CPY: { title: "The gradebook, in Python", where: "python", track: "PY" },
+      /* the machine-learning track's, in the app: NumPy only */
+      CPB: { title: "From data to model", where: "python", track: "PB" },
+      /* the data-analysis track's, in the app: pandas */
+      CPA: { title: "A dashboard of your study data", where: "python", track: "PA" }
     },
     /* optional modules that go further into a core unit (plan §3.2) */
     DEEPENING: [
@@ -345,7 +493,13 @@
       { id: "T8", title: "Computer systems", lessons: 14, strands: ["S"], where: "app", needs: ["U12"],
         taster: "How C# runs", about: "Data representation, the CPU and memory, IL and the JIT, operating systems and low-level C#." },
       { id: "T9", title: "Theory of computation", lessons: 12, strands: ["S"], where: "app", needs: ["U12"],
-        taster: "A tiny calculator language", about: "Automata, grammars and parsing, an interpreter in C#, computability and complexity." }
+        taster: "A tiny calculator language", about: "Automata, grammars and parsing, an interpreter in C#, computability and complexity." },
+      { id: "PY", title: "Python for a C# programmer", lessons: 29, strands: ["E"], where: "python", needs: ["U6"],
+        taster: "From Program.cs to main.py", about: "Python beside the C# you know: its types, collections and functions, then classes, generators, decorators and type hints, then environments, pytest, notebooks and a first look at NumPy." },
+      { id: "PA", title: "Data analysis with Python", lessons: 22, strands: ["S", "E"], where: "python", needs: ["PY3"],
+        taster: "Series and DataFrames", about: "Tables in pandas: loading, cleaning, grouping and joining; then charts that tell the truth, the statistics to back a claim, and a dashboard of your own." },
+      { id: "PB", title: "AI, ML and language models", lessons: 28, strands: ["S", "E"], where: "python", needs: ["PY3"],
+        taster: "Learning from data", about: "Machine learning written from scratch in NumPy, from a straight line to a neural network; then scikit-learn and PyTorch, used honestly; then how language models work, and how to build with them." }
     ],
     /* filled by the lesson files (code-u*.js) through KOS_CODE.add() */
     CONCEPTS: {},
@@ -356,83 +510,7 @@
     WEEKEND: {},
     /* the error decoder (frame 26f2): the compiler's or runtime's words, one
        plain sentence, and what usually causes it */
-    ERRORS: {
-      CS0103: { plain: "You used a name C# has never seen at this point.", usually: "a typo, or a variable declared inside a block and used outside it." },
-      CS0029: { plain: "A value of one type was put where another type is needed.", usually: "a string where a number is expected — parse it first." },
-      CS0266: { plain: "This conversion can lose information, so C# wants you to say so with a cast.", usually: "a double stored in an int. Write (int) in front, or keep it a double." },
-      CS0019: { plain: "This operator does not work between these two types.", usually: "comparing or adding a string and a number." },
-      CS0165: { plain: "The variable is read before it has been given a value.", usually: "a variable declared without a value and only set inside an if." },
-      CS0128: { plain: "The same name is declared twice in one scope.", usually: "writing int or var again when you meant to update the variable." },
-      CS0136: { plain: "A name inside a block clashes with one outside it.", usually: "reusing an outer variable's name in a loop or lambda." },
-      CS0161: { plain: "Not every path through the method returns a value.", usually: "an if without an else, or a loop with no return after it." },
-      CS1002: { plain: "C# expected a semicolon to end the statement.", usually: "a missing ; at the end of the line above." },
-      CS1010: { plain: "A string or character literal was not closed.", usually: "a missing closing quote." },
-      CS1061: { plain: "That type has no member with this name.", usually: "Length on a List or Dictionary (they use Count), or a typo in a method name." },
-      CS1501: { plain: "No version of this method takes that many arguments.", usually: "an extra or missing argument." },
-      CS1503: { plain: "An argument has the wrong type for this parameter.", usually: "passing a string where the method wants a number." },
-      CS7036: { plain: "A required argument is missing from the call.", usually: "calling a method with fewer arguments than it declares." },
-      CS0220: { plain: "This constant arithmetic overflows its type at compile time.", usually: "int.MaxValue + 1 written out as constants." },
-      CS0428: { plain: "A method was used as if it were a value.", usually: "forgetting the () on a method call, such as Count instead of Count()." },
-      CS0021: { plain: "This value cannot be indexed with [ ].", usually: "indexing a sequence; call ToList() or ElementAt first." },
-      /* classes, objects and nullable (unit 7) */
-      CS0246: { plain: "C# does not know a type or namespace with this name.", usually: "a misspelt class name, or a missing using." },
-      CS0104: { plain: "Two namespaces in scope both have a type with this name.", usually: "two usings that clash; write the full name or an alias." },
-      CS0120: { plain: "An instance member was used through the class, with no object.", usually: "calling a non-static method as ClassName.Method(); make an object first." },
-      CS0122: { plain: "This member is private (or protected) and cannot be reached from here.", usually: "reading a private field from outside its class, or from a derived class." },
-      CS0191: { plain: "A readonly field can only be set in its declaration or a constructor.", usually: "assigning a readonly field in an ordinary method." },
-      CS0200: { plain: "This property has no setter you can use.", usually: "assigning a get-only property outside the constructor." },
-      CS0272: { plain: "The property's setter is private.", usually: "setting a { get; private set; } property from outside the class." },
-      CS0712: { plain: "A static class cannot be created with new.", usually: "new on a class that only holds static members." },
-      CS1717: { plain: "A variable is assigned to itself (warning).", usually: "name = name; in a constructor; write this.name = name;." },
-      CS8600: { plain: "A value that may be null is stored in a variable that says it never is (warning).", usually: "Console.ReadLine() into a string; use string? or ?? \"\"." },
-      CS8602: { plain: "A value that may be null is used without checking (warning).", usually: "calling a member on a string? or a field that was never set." },
-      CS8604: { plain: "A value that may be null is passed where null is not allowed (warning).", usually: "passing a string? to a parameter of type string." },
-      CS8618: { plain: "A non-nullable field or property may be left null by the constructor (warning).", usually: "a string or object member that no constructor sets; give it a value or make it nullable." },
-      CS8625: { plain: "null is written where the type says it never is null (warning).", usually: "assigning null to a string; declare it string?." },
-      CS8803: { plain: "Top-level statements must come before type declarations.", usually: "a class, enum or record written above the program's statements." },
-      CS8852: { plain: "This property is init-only: set it when the object is created, not afterwards.", usually: "assigning a record's positional property; use with { … } instead." },
-      /* inheritance, interfaces and value types (unit 8) */
-      CS0115: { plain: "There is no base method with this signature to override.", usually: "a different parameter list, or a typo in the name." },
-      CS0114: { plain: "This method hides an inherited virtual method (warning).", usually: "forgetting override; through a base variable the old method runs." },
-      CS0144: { plain: "An abstract class or interface cannot be created with new.", usually: "new Shape() when Shape is abstract; create a concrete derived class." },
-      CS0216: { plain: "An operator must be declared with its pair.", usually: "== without !=, or < without >." },
-      CS0500: { plain: "An abstract member cannot have a body.", usually: "an abstract method written with { }; end it with ; instead." },
-      CS0506: { plain: "Only a virtual, abstract or override method can be overridden.", usually: "override on a base method that is not marked virtual." },
-      CS0509: { plain: "This base class is sealed and cannot be inherited from.", usually: "deriving from string or another sealed type; hold one instead." },
-      CS0525: { plain: "An interface cannot hold fields.", usually: "data in an interface; declare a property { get; } instead." },
-      CS0534: { plain: "The class does not implement an abstract member it inherits.", usually: "a derived class missing an override of an abstract method." },
-      CS0535: { plain: "The class does not implement every member of an interface it promises.", usually: "a missing method or property, or one with a different signature." },
-      CS0558: { plain: "An operator must be public and static.", usually: "operator + written as an instance method." },
-      CS1612: { plain: "A struct returned by a property or indexer is a copy, so changing it would be lost.", usually: "list[0].X = 5 on a List of structs; replace the whole element." },
-      CS1654: { plain: "A foreach variable is read-only.", usually: "changing a struct's field through the loop variable; use a for loop." },
-      CS1721: { plain: "A class can have only one base class.", usually: "two classes after the colon; make the extra ones interfaces." },
-      CS8509: { plain: "The switch expression does not cover every value (warning).", usually: "no _ arm; a missing value throws SwitchExpressionException." },
-      CS8510: { plain: "This arm can never match: an earlier arm already covers it.", usually: "a general pattern above a more specific one; reorder them." },
-      /* generics, delegates, LINQ and iterators (unit 9) */
-      CS0070: { plain: "An event can only be raised (or replaced) inside the class that declares it.", usually: "Invoke or = on an event from outside; use += and -= there." },
-      CS0123: { plain: "No version of this method matches the delegate's parameters and return type.", usually: "a method of the wrong shape assigned to a Func or Action." },
-      CS0305: { plain: "This generic type needs its type arguments.", usually: "new List() instead of new List<int>()." },
-      CS0311: { plain: "The type argument does not satisfy the generic method's constraint.", usually: "a type that does not implement the interface named in where T : …." },
-      CS0411: { plain: "C# cannot work out the type arguments from the call.", usually: "a generic method whose arguments do not mention T; write Make<int>()." },
-      CS1106: { plain: "Extension methods must be in a non-generic static class.", usually: "the class holding a this-parameter method is not static." },
-      CS1622: { plain: "An iterator cannot return a value; it yields its items.", usually: "return list; inside a method with yield return." },
-      CS1623: { plain: "An iterator cannot have ref or out parameters.", usually: "ref on a parameter of a method that uses yield." },
-      CS1643: { plain: "Not every path through the lambda returns a value.", usually: "an if inside a statement lambda without a return after it." },
-      CS8917: { plain: "The lambda's type cannot be worked out.", usually: "var f = x => …; give x a type or assign it to a Func." },
-      FormatException: { plain: "The text could not be read as a number.", usually: "parsing input that is empty or contains letters. TryParse avoids the crash." },
-      OverflowException: { plain: "The value is too big or too small for its type.", usually: "parsing or converting a number outside the type's range in a checked context." },
-      DivideByZeroException: { plain: "An integer was divided by zero.", usually: "a count or divisor that can be 0 — check it first." },
-      IndexOutOfRangeException: { plain: "The code asked for an item past the end of the array.", usually: "a loop with <= Length. Use < Length." },
-      ArgumentOutOfRangeException: { plain: "An index or argument is outside the allowed range.", usually: "an index of Count or more on a List, or a negative length." },
-      NullReferenceException: { plain: "Something was null when the code used it.", usually: "a value that was never set, such as Console.ReadLine at the end of input." },
-      KeyNotFoundException: { plain: "The code read a key the Dictionary does not have.", usually: "reading with [ ] instead of TryGetValue or GetValueOrDefault." },
-      InvalidOperationException: { plain: "The operation is not allowed in the object's current state.", usually: "changing a collection inside its own foreach, or First() on an empty sequence." },
-      ArgumentException: { plain: "An argument was refused as invalid.", usually: "a constructor guarding its rules, or a duplicate key in ToDictionary." },
-      InvalidCastException: { plain: "The object is not of the type it was cast to.", usually: "(Circle)shape when the shape is a Square; test with is first." },
-      SwitchExpressionException: { plain: "A value matched no arm of a switch expression.", usually: "a switch with no _ arm (warning CS8509)." },
-      StackOverflow: { plain: "A method called itself too deeply.", usually: "a recursive method whose base case is never reached." },
-      TIMEOUT: { plain: "The program did not finish in time.", usually: "a loop whose condition never becomes false." }
-    },
+    ERRORS: {},   /* js/data/content/code-errors.js */
     /* A lesson is AUTHORED as its contract's layers, one {page} each (the
        problem, core idea, rules, variations, under the hood, choosing,
        pitfalls, connections, good practice, practise, quick reference).
@@ -504,6 +582,8 @@
              registration, js/core/lazy.js) */
           if (K[k][id] && !(window.KOS && KOS.lazy && KOS.lazy.isStub(K[k][id]))) (K.DUPES = K.DUPES || []).push(k + ":" + id);
           K[k][id] = Object.assign({ id: id }, src[id]);
+          /* a card with no title of its own is called by its first skill */
+          if (k === "CARDS" && !K[k][id].title && (src[id].concepts || []).length) K[k][id].title = (K.CONCEPTS[src[id].concepts[0]] || {}).name || id;
         });
       });
       var put = function (id, t) { if (K.TASKS[id]) (K.DUPES = K.DUPES || []).push("TASKS:" + id); K.TASKS[id] = t; };

@@ -112,7 +112,7 @@
      "sandbox" units (7–9, 11, 12; decision A, and unit 12 since its lists, trees and graphs are classes), the in-app interpreter otherwise */
   function runnerFor(ref) {
     var l = lesson(ref) || (K().CAPSTONES[ref] ? { where: K().CAPSTONES[ref].where } : null);
-    return l && l.where === "sandbox" ? "wasm" : l && l.where === "sql" ? "sql" : "interp";
+    return l && l.where === "sandbox" ? "wasm" : l && l.where === "sql" ? "sql" : l && l.where === "python" ? "py" : "interp";
   }
   /* an SQL lesson's dataset: the item's own db, else its part's */
   function datasetFor(ref, db) {
@@ -121,7 +121,9 @@
     return name && D[name] != null ? D[name] : "";
   }
   /* the file a learner's code is written in: query.sql for an SQL lesson */
-  function fileFor(ref) { return runnerFor(ref) === "sql" ? "query.sql" : "Program.cs"; }
+  function fileFor(ref) { var r = runnerFor(ref); return r === "sql" ? "query.sql" : r === "py" ? "main.py" : "Program.cs"; }
+  /* its language, as the highlighter and the editor name it */
+  function langFor(ref) { var r = runnerFor(ref); return r === "sql" ? "sql" : r === "py" ? "python" : null; }
   /* a unit's or part's name in words: Unit 7 · Bridge B · T1 Databases */
   function unitName(ref) {
     var u = unit(ref);
@@ -129,6 +131,13 @@
     if (u && u.track) return u.track + " " + u.title;
     return "Unit " + String(ref).slice(1);
   }
+  /* the track (T1, PY) or deepening module (D1) an id, a part (T1A) or a
+     lesson (D1.3) belongs to, or null; and its name: "Track T1", "Module D1" */
+  function branch(ref) {
+    ref = String(ref || "");
+    return (K().TRACKS || []).concat(K().DEEPENING || []).filter(function (t) { return ref.indexOf(t.id) === 0; })[0] || null;
+  }
+  function branchName(ref) { var t = branch(ref); return t ? ((K().DEEPENING || []).indexOf(t) >= 0 ? "Module " : "Track ") + t.id : ""; }
   function units() { return ((window.KOS_DATA && window.KOS_DATA.code && window.KOS_DATA.code.sections) || []); }
   function coreUnits() { return units().filter(function (u) { return !u.track; }); }
   function unit(ref) { return units().filter(function (u) { return u.ref === ref; })[0] || null; }
@@ -607,7 +616,7 @@
     var first = !r.paid;
     r.paid = true;
     var c = v.spec, refs = [];
-    lessons().forEach(function (l) { if (l.stage === c.stage) refs.push(SID + ":" + l.ref); });
+    lessons().forEach(function (l) { if (c.track ? l.track === c.track : !l.track && l.stage === c.stage) refs.push(SID + ":" + l.ref); });
     KOS.sessions.log({ type: "code", subject: SID, ref: refs.length ? refs[refs.length - 1].slice(SID.length + 1) : null,
       metrics: { kind: "capstone", id: id, first: first, rubric: v.rubric.total, max: v.rubric.max } });
     return { passed: true, paid: first, pay: first ? award({ kind: "capstone", id: id, first: true }) : null, at: r.passAt };
@@ -786,7 +795,7 @@
     var cd = card(cardId);
     if (!cd || typeof cd.vary !== "function") return null;
     var v = cd.vary(rng(hash(cardId + ":" + n) || 7), n);
-    return Object.assign({ n: n }, v);
+    return Object.assign({ n: n, label: cd.title }, v);
   }
   function cardRow(id) {
     var cd = card(id), s = S().cards[id];
@@ -1214,8 +1223,8 @@
     var u = unit(ref);
     if (u && u.track) return lock(u.track, cheap);
     /* a track or a deepening module */
-    var br = (K().TRACKS || []).concat(K().DEEPENING || []).filter(function (t) { return t.id === ref; })[0];
-    if (br) {
+    var br = branch(ref);
+    if (br && br.id === ref) {
       var parts = units().filter(function (x) { return x.track === br.id; }).map(function (x) { return x.ref; });
       if (parts.some(unitBegun)) return null;
       var left = (br.needs || []).filter(function (n) { return !unitFinished(n); });
@@ -1258,12 +1267,12 @@
     return v.accept.some(function (a) { try { return new RegExp(a, v.ci ? "i" : "").test(t); } catch (e) { return false; } });
   }
   KOS.code = {
-    runnerFor: runnerFor, fileFor: fileFor, datasetFor: datasetFor, unitName: unitName, commandMatches: commandMatches,
+    runnerFor: runnerFor, fileFor: fileFor, langFor: langFor, datasetFor: datasetFor, unitName: unitName, commandMatches: commandMatches,
     project: project, projects: projects, projectView: projectView, recordReport: recordReport,
     normaliseEvidence: normaliseEvidence, noteExport: noteExport, projectMilestonesOf: projectMilestonesOf,
     SID: SID, CHECKS: CHECKS, PAY: PAY, CARD_CAP: CARD_CAP,
     normalise: normalise, state: S, ui: U,
-    lessons: lessons, coreLessons: coreLessons, lesson: lesson, units: units, coreUnits: coreUnits, unit: unit, unitState: unitState, released: released,
+    branch: branch, branchName: branchName, lessons: lessons, coreLessons: coreLessons, lesson: lesson, units: units, coreUnits: coreUnits, unit: unit, unitState: unitState, released: released,
     content: content, hasLesson: hasLesson, tasksOf: tasksOf, task: task, card: card, concept: concept,
     conceptsOf: conceptsOf, allTasks: allTasks, allCards: allCards, practiceOf: practiceOf, listingsOf: listingsOf,
     evidence: evidence, syncChecks: syncChecks, markPage: markPage, markListing: markListing, studied: studied, tried: tried, repairStarted: repairStarted, lock: lock, isLocked: isLocked, unitFinished: unitFinished, unitBegun: unitBegun, restoreRetrieval: restoreRetrieval, scheduleMissed: scheduleMissed, capEarly: capEarly, afterContent: afterContent, earlyCap: earlyCap,

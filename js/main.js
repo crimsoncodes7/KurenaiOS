@@ -179,8 +179,15 @@
   /* Code: a retrieval's tick a later task or kata overwrote comes back
      (once per device), and early-stage cards come forward to their cap */
   if (KOS.code && KOS.code.afterContent) KOS.code.afterContent();
-  /* Code → GitHub: a device with pushes waiting tries again (automatic mode) */
-  if (KOS.codeGit) KOS.codeGit.boot();
+  /* Code → GitHub (codegit.js, in page-code) loads here only for a GitHub
+     sign-in coming back, or when this device has pushes waiting (automatic
+     mode); a Google or Todoist return is KOS.ext's */
+  (function () {
+    var git = function () { KOS.lazy.need("page-code").then(function () { KOS.codeGit.boot(); }, function () { /* offline: the next boot tries again */ }); };
+    if (/[?&]code=/.test(location.search) && !/[?&]state=ext-/.test(location.search)) return git();
+    var c = KOS.store.state.code, g = c && c.github;
+    if (g && g.mode === "auto" && KOS.mediadb) KOS.mediadb.getKV("code.github.outbox", function (e, box) { if (!e && Array.isArray(box) && box.length) git(); });
+  })();
   /* Google Calendar, Google Tasks and Todoist (roadmap 5.15): a sign-in
      coming back, the read-only copy, and the 15-minute cycle */
   if (KOS.ext) KOS.ext.boot();
