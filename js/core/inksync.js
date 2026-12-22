@@ -16,6 +16,12 @@
    a whole page or doc wins on either side (as in invariant 33). A doc
    marked `local` (a past paper kept "this device only") never leaves.
 
+   A SYNC SETTLES (invariant 136): the cloud keeps JSON as Postgres jsonb,
+   which hands an object back with its keys in another order, so records are
+   compared by what they hold and never as text; a doc is merged field by
+   field, so the device that changed nothing takes the other's; and what a
+   sync itself writes never asks for another sync.
+
    Status, for the chip: "synced", "syncing", "offline" (saved here),
    "conflict" (two copies wait); signed out, none at all. Zero Governor
    traffic; ink never goes in the state document.                         */
@@ -25,7 +31,23 @@
   var I = KOS.ink;
 
   /* ================= the merge (pure; also in Node) ================= */
-  function same(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
+  /* equal as JSON, whatever order the keys come in: undefined is a key left
+     out, and a number JSON cannot hold is null */
+  function plain(v) { return v === undefined || (typeof v === "number" && !isFinite(v)) ? null : v; }
+  function same(a, b) {
+    a = plain(a); b = plain(b);
+    if (a === b) return true;
+    if (!a || !b || typeof a !== "object" || typeof b !== "object" || Array.isArray(a) !== Array.isArray(b)) return false;
+    if (Array.isArray(a)) {
+      if (a.length !== b.length) return false;
+      for (var i = 0; i < a.length; i++) if (!same(a[i], b[i])) return false;
+      return true;
+    }
+    var k, n = 0;
+    for (k in a) if (a[k] !== undefined) { if (b[k] === undefined || !same(a[k], b[k])) return false; n++; }
+    for (k in b) if (b[k] !== undefined) n--;
+    return n === 0;
+  }
   function byId(list) { var m = {}; (list || []).forEach(function (it) { if (it && it.id) m[it.id] = it; }); return m; }
   /* items: base, local, remote → {items, clash: [ids]} */
   function mergeItems(base, local, remote) {
@@ -81,8 +103,22 @@
     return out;
   }
 
+  /* a doc's row: each field from the side that changed it, this device's
+     when both did. `held(id)`: a page this device has; a page it does not
+     hold is no change it made to the order. */
+  function mergeDoc(base, local, remote, held) {
+    var out = Object.assign({}, local, { at: Math.max(local.at || 0, remote.at || 0) });
+    ["title", "paper", "meta"].forEach(function (k) {
+      if (!(base ? same(local[k], base[k]) : local[k] == null)) return;
+      if (remote[k] == null) delete out[k]; else out[k] = remote[k];
+    });
+    out.pages = base && same(local.pages, heldPages(base, held)) ? remote.pages.slice() : mergeOrder(base && base.pages, local.pages, remote.pages);
+    return out;
+  }
+  function heldPages(row, held) { return (row.pages || []).filter(function (id) { return !held || held(id); }); }
+
   /* ================= the replication ================= */
-  var cloudApi = null, syncing = false, soonT = null, timer = null;
+  var cloudApi = null, syncing = false, again = false, soonT = null, timer = null;
   var state = { status: null, page: null, conflicts: [] };
   var PAGE = 300;
   function realCloud() {
@@ -116,7 +152,7 @@
 
   function syncCloud(cb) {
     cb = cb || function () {};
-    if (syncing) { cb(null, { skipped: true }); return; }
+    if (syncing) { again = true; cb(null, { skipped: true }); return; } /* asked for during a run: one more after it */
     if (!canSync()) { setStatus(signedIn() ? "offline" : null); cb(null, { skipped: true }); return; }
     if (typeof navigator !== "undefined" && navigator.onLine === false) { setStatus("offline"); cb(null, { skipped: true }); return; }
     syncing = true;
@@ -125,6 +161,7 @@
     function finish(err) {
       syncing = false;
       setStatus(err ? "offline" : "synced");
+      if (again) { again = false; soon(); }
       cb(err || null, out);
     }
     I.ready(function () {
@@ -182,7 +219,7 @@
       /* pulled = a page this device did not already hold as sent (DI-11's overlap asks for the
          last two minutes again, and this device's own page comes back the same) */
       if (!l) { out.pulled++; pages[id] = rp; w.pages.push(rp); w.base.push({ id: id, data: rp }); touchedDocs[rp.doc] = 1; return; }
-      if (same(l, rp)) { w.base.push({ id: id, data: rp }); return; }
+      if (same(l, rp)) { if (!b || !same(b, rp)) w.base.push({ id: id, data: rp }); return; }
       out.pulled++;
       if (b && same(l, b)) { pages[id] = rp; w.pages.push(rp); w.base.push({ id: id, data: rp }); touchedDocs[rp.doc] = 1; return; }
       var m = mergePage(b, l, rp);
@@ -195,6 +232,7 @@
         if (state.conflicts.indexOf(id) < 0) state.conflicts.push(id);
       }
     });
+    function held(id) { return !!pages[id]; }
     /* docs */
     Object.keys(remoteDocs).forEach(function (key) {
       var r = remoteDocs[key], l = docs[key], bk = "doc:" + key, b = base[bk] && base[bk].data;
@@ -208,10 +246,9 @@
       var rd = r.data_json;
       if (!rd || !Array.isArray(rd.pages)) return;
       if (l && l.local) return;
-      var merged = l ? Object.assign({}, l, { pages: mergeOrder(b && b.pages, l.pages, rd.pages), title: l.title || rd.title || undefined })
-        : Object.assign({ inked: {} }, rd);
-      if (b && l && same(l.paper, b.paper)) merged.paper = rd.paper;
-      docs[key] = merged;
+      /* the row this device last agreed (its own push, asked for again by the overlap) */
+      if (l && b && same(b, rd)) return;
+      docs[key] = l ? mergeDoc(b, l, rd, held) : Object.assign({ inked: {} }, rd);
       w.base.push({ id: bk, data: rd });
       touchedDocs[key] = 1;
     });
@@ -247,8 +284,9 @@
       Object.keys(docs).forEach(function (k) {
         var d = docs[k];
         if (d.local) return;
-        var row = docRow(d), bk = "doc:" + k;
-        if (!baseNow[bk] || !same(baseNow[bk].data, row)) push.push({ row: { id: bk, kind: "doc", doc: k, data_json: row, deleted: false }, base: { id: bk, data: row } });
+        var row = docRow(d), bk = "doc:" + k, agreed = baseNow[bk] && baseNow[bk].data;
+        /* an order that differs only by pages this device does not hold is agreed */
+        if (!agreed || !same(Object.assign({}, agreed, { pages: heldPages(agreed, held) }), row)) push.push({ row: { id: bk, kind: "doc", doc: k, data_json: row, deleted: false }, base: { id: bk, data: row } });
       });
       Object.keys(dead).forEach(function (id) {
         var x = dead[id];
@@ -356,13 +394,14 @@
     if (timer) return;
     setTimeout(function () { syncCloud(); }, 12000);
     timer = setInterval(function () { syncCloud(); }, 10 * 60 * 1000);
-    window.addEventListener("kos-ink", function () { soon(); });
+    /* writing asks for a sync; what a sync wrote does not, or it would run for ever */
+    window.addEventListener("kos-ink", function (e) { if (!(e && e.detail && e.detail.from === "sync")) soon(); });
     window.addEventListener("online", function () { syncCloud(); });
     if (typeof document !== "undefined") document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") soon(); });
   }
 
   KOS.inkSync = {
-    mergeItems: mergeItems, mergePage: mergePage, mergeOrder: mergeOrder,
+    mergeItems: mergeItems, mergePage: mergePage, mergeOrder: mergeOrder, mergeDoc: mergeDoc, same: same,
     syncCloud: syncCloud, start: start, soon: soon, status: function () { return state.status; },
     conflicts: conflicts, resolve: resolve, resolveDialog: resolveDialog, chip: chip,
     /* test seam: a fake kos_ink API (since, upsert) */
