@@ -123,7 +123,8 @@ def score(points, labels, k):
 
 
 for k in [1, 5, 25, 101, 299]:
-    print(f"k = {k:3}: train {score(X_train, y_train, k):.2f}, test {score(X_test, y_test, k):.2f}")`),
+    print(f"k = {k:3}: train {score(X_train, y_train, k):.2f}, "
+          f"test {score(X_test, y_test, k):.2f}")`),
       { ul: [
         "k = 1 is perfect in training, because each point's nearest neighbour is itself. On the test rows it copies every wrong label: **overfitting**.",
         "k = 299 is nearly everyone, so it says the most common class almost everywhere: **underfitting**.",
@@ -426,8 +427,8 @@ def kmeans(X, centres):
     for _ in range(50):
         d = ((X[:, None] - centres[None]) ** 2).sum(axis=2)
         group = d.argmin(axis=1)
-        centres = np.array([X[group == c].mean(axis=0) if (group == c).any() else centres[c]
-                            for c in range(len(centres))])
+        centres = np.array([X[group == c].mean(axis=0) if (group == c).any()
+                            else centres[c] for c in range(len(centres))])
     return d.min(axis=1).sum()
 
 
@@ -455,8 +456,8 @@ def best_inertia(X, k):
         for _ in range(25):
             d = ((X[:, None] - centres[None]) ** 2).sum(axis=2)
             group = d.argmin(axis=1)
-            centres = np.array([X[group == c].mean(axis=0) if (group == c).any() else centres[c]
-                                for c in range(k)])
+            centres = np.array([X[group == c].mean(axis=0) if (group == c).any()
+                                else centres[c] for c in range(k)])
         results.append(d.min(axis=1).sum())
     return min(results)
 
@@ -514,7 +515,8 @@ group = np.abs(x[:, None] - centres).argmin(axis=1)
 with np.errstate(invalid="ignore"):
     for c in range(2):
         mine = x[group == c]
-        print(f"centre {c}: {len(mine)} points, mean {np.float64(mine.sum()) / len(mine)}")`),
+        mean = np.float64(mine.sum()) / len(mine)
+        print(f"centre {c}: {len(mine)} points, mean {mean}")`),
       { ul: [ "Leave such a centre where it is, as `kmeans` above does, or move it to a point chosen at random." ] },
       { h: "The centres are a view of the data" },
       run("pit-view", "moving a centre changes a point", P`
@@ -639,7 +641,7 @@ for c in range(k):
     centre = X[group == c].mean(axis=0) if (group == c).any() else centres[c]
     print(" ".join(f"{v:.2f}" for v in centre))` },
     "PB1.7-settle": { lesson: "PB1.7", title: "Until it settles", tier: "core", minutes: 25, concepts: ["ml-kmeans", "ml-inertia"], requires: ["py-def"],
-      statement: ["The first line is one or more values of `k`. The later lines are points.", "For each `k`, start with the **first k points** as the centres. Repeat the two steps until no point changes group; a centre with no points stays where it is.", "Print `k`, the group sizes in order of group number, and the inertia from the final centres to two decimal places, as in the example."],
+      statement: ["The first line is one or more values of `k`. The later lines are points.", "For each `k`, start with the **first k points** as the centres. Give each point to its nearest centre (the smaller number on a tie), and repeat the two steps until no point changes group; a centre with no points stays where it is.", "Print `k`, the group sizes in order of group number, and the inertia from the final centres to two decimal places, as in the example."],
       starter: "import sys\n\nimport numpy as np\n\nks = [int(k) for k in input().split()]\nX = np.array([line.split() for line in sys.stdin], dtype=float)\n",
       examples: [{ stdin: "1 2\n1 1\n1 2\n8 8\n9 8\n2 1", out: "k=1 sizes 5 inertia 116.80\nk=2 sizes 3 2 inertia 1.83" }],
       hidden: [{ stdin: "3\n0\n1\n2\n10\n11\n30", out: "k=3 sizes 1 2 3 inertia 254.50" }, { stdin: "2 3\n5\n5\n5\n9", out: "k=2 sizes 1 3 inertia 0.00\nk=3 sizes 1 3 0 inertia 0.00" }],
@@ -1354,14 +1356,14 @@ print(sum(a * b + b for a, b in zip(sizes, sizes[1:])))`, why: "15 weights and 5
     quiz: [
       { q: "A network has five layers and no activations. It can learn…", opts: ["any shape at all", "XOR, but only after far more steps", "nothing", "only what one linear layer can"], ans: 3, why: "The product of the five matrices is one matrix." },
       { q: "The input is (64, 20) and the layer has 50 neurons. `W` is…", opts: ["(20, 50)", "(64, 50)", "(50, 64)", "(64, 20, 50)"], ans: 0, why: "Inputs by outputs. The batch size is not part of the weights." },
-      { q: "Weights start at 0.01 in a deep ReLU network. The signal…", opts: ["grows without limit", "stays level, whatever the depth", "shrinks towards 0", "turns negative"], ans: 2, why: "Each layer makes it smaller, and the shrinking multiplies." },
-      { q: "The last layer of a price predictor has a ReLU. The trouble is…", opts: ["it is too slow", "it cannot output anything below 0", "it needs softmax as well, to add up to 1", "nothing"], ans: 1, why: "And where the score is negative its slope is 0, so it cannot learn its way out." }
+      { q: "A deep ReLU network, 100 neurons a layer, starts with random weights of spread 0.01. The signal…", opts: ["grows without limit", "stays level, whatever the depth", "shrinks towards 0", "turns negative"], ans: 2, why: "Each layer makes it smaller, and the shrinking multiplies." },
+      { q: "The last layer of a model that predicts temperature in °C has a ReLU. The trouble is…", opts: ["it is too slow", "it cannot output anything below 0", "it needs softmax as well, to add up to 1", "nothing"], ans: 1, why: "And where the score is negative its slope is 0, so it cannot learn its way out." }
     ]
   });
 
   K.add({ tasks: {
     "PB1.9-layer": { lesson: "PB1.9", title: "One layer", tier: "warm-up", minutes: 12, concepts: ["ml-layer", "ml-relu"], requires: ["ml-matrix"],
-      statement: ["The first line is `d`, the number of inputs. The next `d` lines are the weight matrix `W`, one row an input and one column a neuron. Then comes one line of biases. The lines after it are examples.", "Print the layer's output for each example, after ReLU, to one decimal place and split by spaces. Then print `silent N`: how many neurons gave 0 for **every** example."],
+      statement: ["The first line is `d`, the number of inputs. The next `d` lines are the weight matrix `W`, one row an input and one column a neuron. Then comes one line of biases. The lines after it are examples.", "Print the layer's output for each example, after ReLU, to one decimal place and split by spaces: a score below 0 prints as `0.0`. Then print `silent N`: how many neurons gave 0 for **every** example."],
       starter: "import sys\n\nimport numpy as np\n\nd = int(input())\nW = np.array([input().split() for _ in range(d)], dtype=float)\nb = np.array(input().split(), dtype=float)\nX = np.array([line.split() for line in sys.stdin], dtype=float)\n",
       examples: [{ stdin: "2\n1 0 -1\n-2 1 -1\n1 0 0.5\n2 3\n5 1", out: "0.0 3.0 0.0\n4.0 1.0 0.0\nsilent 1" }],
       hidden: [{ stdin: "1\n1 -1\n0 0\n3\n-3", out: "3.0 0.0\n0.0 3.0\nsilent 0" }, { stdin: "3\n1\n1\n1\n-10\n1 2 3\n0 0 1", out: "0.0\n0.0\nsilent 1" }],
@@ -1380,7 +1382,7 @@ for row in H:
     print(" ".join(f"{v:.1f}" for v in row))
 print("silent", (H == 0).all(axis=0).sum())` },
     "PB1.9-network": { lesson: "PB1.9", title: "Run the network", tier: "core", minutes: 20, concepts: ["ml-layer", "ml-relu"], requires: ["py-json", "ml-sigmoid"],
-      statement: ["The first line is a network as JSON: a list of layers, each `{\"W\": ..., \"b\": ...}`, with `W` as (inputs, outputs). The later lines are examples.", "Run every example through it: ReLU after each layer but the last, and softmax at the end.", "Print `parameters N`. Then for each example print its class and that class's probability, to three decimal places."],
+      statement: ["The first line is a network as JSON: a list of layers, each `{\"W\": ..., \"b\": ...}`, with `W` as (inputs, outputs). The later lines are examples.", "Run every example through it: ReLU after each layer but the last, and softmax at the end.", "Print `parameters N`. Then for each example print its class (the smaller number on a tie) and that class's probability, to three decimal places."],
       starter: "import json\nimport sys\n\nimport numpy as np\n\nlayers = [(np.array(l[\"W\"], dtype=float), np.array(l[\"b\"], dtype=float)) for l in json.loads(input())]\nX = np.array([line.split() for line in sys.stdin], dtype=float)\n",
       examples: [{ stdin: "[{\"W\": [[1, 1], [1, 1]], \"b\": [0, -1]}, {\"W\": [[0, 2], [0, -4]], \"b\": [1, 0]}]\n0 0\n0 1\n1 1", out: "parameters 12\n0 0.731\n1 0.731\n0 0.731" }],
       hidden: [{ stdin: "[{\"W\": [[1, 0, -1]], \"b\": [0, 0.5, 0]}]\n2\n-3\n0", out: "parameters 6\n0 0.806\n2 0.922\n1 0.452" }, { stdin: "[{\"W\": [[1]], \"b\": [0]}, {\"W\": [[-1]], \"b\": [1]}, {\"W\": [[1, -1]], \"b\": [0, 0]}]\n3\n0.5\n-900", out: "parameters 8\n0 0.500\n0 0.731\n0 0.881" }],
@@ -1550,7 +1552,7 @@ for name, a, d in zip(["W1", "b1", "W2", "b2"], params, grads):
     print(name, "agrees:", np.abs(measured - d).max() < 1e-7)`, "", { "net.py": NET }),
       { ul: [ "`np.ndindex` gives every position in the array. Each entry is nudged up, then down, then put back." ] },
       { h: "Learning XOR" },
-      run("xor", "the weights we set by hand, found", P`
+      run("xor", "no weights set by hand this time", P`
 import numpy as np
 
 from net import backward, forward, loss, start
@@ -1589,7 +1591,8 @@ for step in range(2001):
     if step in (0, 100, 500, 2000):
         right = ((forward(X_test, params)[2] >= 0.5) == y_test).mean()
         print(f"step {step:4}: train loss {loss(X, y, params):.2f}, "
-              f"test loss {loss(X_test, y_test, params):.2f}, test accuracy {right:.2f}")
+              f"test loss {loss(X_test, y_test, params):.2f}, "
+              f"test accuracy {right:.2f}")
     for a, d in zip(params, backward(X, y, params)):
         a -= 0.5 * d
 
@@ -1618,7 +1621,8 @@ dS = (loss(S)[1] - np.eye(3)[y]) / 2          # (p - one-hot) / n
 print(np.round(dS, 3))
 nudge = np.zeros((2, 3))
 nudge[1, 2] = 1e-5
-print("one of them, by nudging:", round((loss(S + nudge)[0] - loss(S - nudge)[0]) / 2e-5, 3))`),
+slope = (loss(S + nudge)[0] - loss(S - nudge)[0]) / 2e-5
+print("one of them, by nudging:", round(slope, 3))`),
       page("Under the hood"),
       { ul: [
         "The pass back costs about as much as one or two passes forward, however many weights there are.",
