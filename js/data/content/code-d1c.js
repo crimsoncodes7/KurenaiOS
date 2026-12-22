@@ -148,7 +148,7 @@ static List<T> ReadAll<T>(string line) where T : IParsable<T>
         if (T.TryParse(part, null, out T? value)) found.Add(value);
     return found;
 }`),
-      { ul: [ "`null` is the format provider: null means the current culture. For a data file pass `CultureInfo.InvariantCulture` (5.5)." ] },
+      { ul: [ "`null` is the format provider: null means the current culture. For a data file pass `CultureInfo.InvariantCulture` (5.6)." ] },
       { h: "A static promise of your own" },
       run("own", "static abstract: every unit must say its name and its size", C`var run = new Length<Km>(3);
 Console.WriteLine(run);
@@ -343,7 +343,7 @@ both += s => Console.WriteLine($"{s.Length} letters");`),
       ] },
       page("Connections"),
       { ul: [
-        "**Back:** 9.1 and 9.2 generics; 9.3 delegates; 8.3 and 8.4 interfaces; 8.8 boxing; D1.3 a generic extension block.",
+        "**Back:** 9.1 and 9.2 generics; 9.3 delegates; 8.4 interfaces; 8.8 boxing; D1.3 a generic extension block.",
         "**Next:** D1.11 reads generic types while the program runs; D1.14 `Where<T>` and `GroupBy<TKey, T>` of your own.",
         "**AQA:** 4.1.2.3 inheritance and polymorphism: a `Cat` may stand in for an `Animal`. Variance asks when a **container** of cats may."
       ] },
@@ -684,6 +684,715 @@ readonly record struct Speed<TUnit>(decimal Value) where TUnit : ISpeedUnit
         return { prompt: "What does this print?", label: s[0] + "<" + of + ">", params: [],
           src: "object sink = " + s[1] + ";\nConsole.WriteLine(sink is " + s[0] + "<" + b + ">);\nConsole.WriteLine(sink is " + s[0] + "<" + d + ">);\nConsole.WriteLine(sink is " + s[0] + "<object>);\n\nclass " + b + ";\nclass " + d + " : " + b + ";",
           hint: "What accepts a type also accepts everything derived from it. It never accepts something more general." };
+      } }
+  } });
+
+  /* ================================================================
+     D1.11 Reflection and attributes
+     ================================================================ */
+  K.add({ concepts: {
+    "reflection-read": { name: "Reading a type while it runs", lesson: "D1.11", about: "GetType, its properties, and their values" },
+    "reflection-call": { name: "Making and calling by name", lesson: "D1.11", about: "find a type or method, create an object, invoke it" },
+    "own-attributes": { name: "Attributes of your own", lesson: "D1.11", about: "a class that derives from Attribute, and where it may stand" },
+    "attribute-reading": { name: "Acting on attributes", lesson: "D1.11", about: "a label does nothing until some code looks for it" }
+  } });
+  lesson("D1.11", {
+    notes: [
+      page("The problem it solves"),
+      { ul: [
+        "`JsonSerializer.Serialize(book)` writes every property of a `Book`. It was compiled years before you wrote `Book`. How does it know them?",
+        "xUnit runs every method with `[Fact]` above it (10.2). Nobody calls those methods by name. How does it find them?",
+        "The compiler keeps a description of every type in the finished program: names, properties, methods, attributes. This is **metadata**. **Reflection** is reading it while the program runs. An **attribute** is a label of your own in it."
+      ] },
+      page("Core idea"),
+      run("describe", "one method that can print any object", C`Console.WriteLine(Describe(new Book("Dune", 412)));
+Console.WriteLine(Describe(new { Name = "Ada", Mark = 91 }));
+
+static string Describe(object thing)
+{
+    Type type = thing.GetType();
+    var parts = type.GetProperties().Select(p => $"{p.Name} = {p.GetValue(thing)}");
+    return string.Join(", ", parts);
+}
+
+class Book(string title, int pages)
+{
+    public string Title { get; } = title;
+    public int Pages { get; } = pages;
+}`),
+      { ul: [
+        "`thing.GetType()` gives a `Type`: an object that describes the class `thing` was made from.",
+        "`GetProperties()` gives a `PropertyInfo` for each public property. It knows the property's `Name` and its type.",
+        "`p.GetValue(thing)` reads that property **from** `thing`. The `PropertyInfo` belongs to the type, so it needs to be told which object."
+      ] },
+      run("attribute", "a label on a property, and code that reads it", C`using System.Reflection;
+
+foreach (PropertyInfo p in typeof(Student).GetProperties())
+{
+    RangeAttribute? range = p.GetCustomAttribute<RangeAttribute>();
+    Console.WriteLine(range is null ? $"{p.Name}: anything" : $"{p.Name}: {range.Min} to {range.Max}");
+}
+
+class RangeAttribute(int min, int max) : Attribute
+{
+    public int Min { get; } = min;
+    public int Max { get; } = max;
+}
+
+class Student
+{
+    public string Name { get; set; } = "";
+    [Range(0, 100)] public int Mark { get; set; }
+}`),
+      { ul: [
+        "An attribute is a class that derives from `Attribute`. In the square brackets you may leave off the ending: `[Range(0, 100)]` means `RangeAttribute`.",
+        "`[Range(0, 100)]` **checks nothing**. `Mark = 500` still works. It is a note in the metadata, and it matters only when some code reads it."
+      ] },
+      page("Rules"),
+      { table: { head: ["You have", "Write", "You get"], rows: [
+        ["the name of a type, in the code", "`typeof(Book)`", "its `Type`, decided when you compile"],
+        ["an object", "`thing.GetType()`", "the `Type` it was really made from"],
+        ["a type parameter", "`typeof(T)`", "the type argument"],
+        ["a name in a string", "`type.GetProperty(\"Pages\")`", "a `PropertyInfo?`: **null** when there is none"],
+        ["a method", "`type.GetMethod(\"Add\")`", "a `MethodInfo?`"]
+      ] } },
+      run("types", "the variable's type, the object's type", C`Item x = new Book();
+Console.WriteLine($"{x.GetType().Name} {typeof(Item).Name}");
+Console.WriteLine(x.GetType() == typeof(Item));
+Console.WriteLine(x is Item);
+Console.WriteLine(typeof(Item).IsAssignableFrom(typeof(Book)));
+
+class Item;
+class Book : Item;`),
+      { ul: [
+        "`==` on two `Type` objects asks for **exactly** the same type. `is` and `IsAssignableFrom` accept derived types too.",
+        "Without arguments, `GetProperties`, `GetMethods` and the rest give the **public** members, inherited ones included; `p.DeclaringType` says which class one comes from. For anything else, pass `BindingFlags`: one of `Instance` or `Static`, together with one of `Public` or `NonPublic`.",
+        "Order: since .NET 7 it is always the same, and follows the order in the compiled file. In practice that is the order you wrote. If the order **matters**, say it in an attribute, and sort by it."
+      ] },
+      { h: "Rules for attributes" },
+      { ul: [
+        "The arguments must be constants, `typeof(…)`, or arrays of those (CS0182). A parameter may be a number type, `bool`, `char`, `string`, an enum, `Type` or `object`, but not a `decimal` or a `DateTime` (CS0181).",
+        "Constructor arguments come first. Properties with a setter can follow by name: `[Range(0, 100, Why = \"a mark\")]`.",
+        "`[AttributeUsage(…)]` on your attribute class says where it may stand, whether it may stand twice (`AllowMultiple`), and whether a derived class inherits it (`Inherited`, true unless you say otherwise)."
+      ] },
+      run("usage", "allowed on classes, more than once, not inherited", C`using System.Reflection;
+
+foreach (Type t in new[] { typeof(Phone), typeof(Folding) })
+{
+    var tags = t.GetCustomAttributes<TagAttribute>().Select(a => a.Text);
+    Console.WriteLine($"{t.Name}: {string.Join(", ", tags)}");
+}
+
+[AttributeUsage(AttributeTargets.Class, AllowMultiple = true, Inherited = false)]
+class TagAttribute(string text) : Attribute { public string Text => text; }
+
+[Tag("small"), Tag("cheap")] class Phone;
+class Folding : Phone;`),
+      page("Variations"),
+      { h: "A validator in ten lines" },
+      run("validate", "each rule is an attribute that can check a value", C`using System.Reflection;
+
+var form = new SignUp { Name = "", Age = 12 };
+foreach (string problem in Check(form)) Console.WriteLine(problem);
+
+static IEnumerable<string> Check(object thing)
+{
+    foreach (PropertyInfo p in thing.GetType().GetProperties())
+        foreach (RuleAttribute rule in p.GetCustomAttributes<RuleAttribute>())
+            if (!rule.Holds(p.GetValue(thing))) yield return $"{p.Name} {rule.Problem}";
+}
+
+abstract class RuleAttribute : Attribute
+{
+    public abstract bool Holds(object? value);
+    public abstract string Problem { get; }
+}
+
+class FilledAttribute : RuleAttribute
+{
+    public override bool Holds(object? value) => value is string { Length: > 0 };
+    public override string Problem => "must not be empty";
+}
+
+class AtLeastAttribute(int least) : RuleAttribute
+{
+    public override bool Holds(object? value) => value is int n && n >= least;
+    public override string Problem => $"must be at least {least}";
+}
+
+class SignUp
+{
+    [Filled] public string Name { get; set; } = "";
+    [AtLeast(13)] public int Age { get; set; }
+}`),
+      { ul: [ "`GetCustomAttributes<RuleAttribute>()` finds every attribute **derived** from `RuleAttribute`. A new rule is a new class, and `Check` stays as it is. ASP.NET Core checks its models in this way." ] },
+      { h: "Fill an object from text" },
+      run("fill", "find the property by name, convert, set", C`using System.Globalization;
+using System.Reflection;
+
+Settings s = Load<Settings>("Volume=7;Name=Study;Nope=1;Muted=true");
+Console.WriteLine($"{s.Name}, {s.Volume}, {s.Muted}");
+
+static T Load<T>(string text) where T : new()
+{
+    var made = new T();
+    foreach (string pair in text.Split(';'))
+    {
+        string[] kv = pair.Split('=');
+        PropertyInfo? p = typeof(T).GetProperty(kv[0]);
+        if (p is null) { Console.WriteLine($"no setting called {kv[0]}"); continue; }
+        p.SetValue(made, Convert.ChangeType(kv[1], p.PropertyType, CultureInfo.InvariantCulture));
+    }
+    return made;
+}
+
+class Settings
+{
+    public string Name { get; set; } = "";
+    public int Volume { get; set; }
+    public bool Muted { get; set; }
+}`),
+      { ul: [
+        "`Convert.ChangeType(text, type)` turns text into a number, a `bool`, a `DateTime`… It does not do enums or nullable types: use `Enum.Parse(type, text)`, and `Nullable.GetUnderlyingType(type)` to find the `int` in an `int?`.",
+        "`SetValue` also gets past `init`: that is a rule of the compiler. A property with no setter at all throws an ArgumentException."
+      ] },
+      { h: "Find every class of a kind" },
+      run("scan", "a new command needs no list to be added to", C`using System.Reflection;
+
+var commands = Assembly.GetExecutingAssembly().GetTypes()
+    .Where(t => typeof(ICommand).IsAssignableFrom(t) && t is { IsAbstract: false })
+    .OrderBy(t => t.Name, StringComparer.Ordinal)
+    .Select(t => (ICommand)Activator.CreateInstance(t)!);
+
+foreach (ICommand c in commands) c.Run();
+
+interface ICommand { void Run(); }
+class Hello : ICommand { public void Run() => Console.WriteLine("hello"); }
+class Bye : ICommand { public void Run() => Console.WriteLine("bye"); }`),
+      { ul: [
+        "An **assembly** is one compiled project: a `.dll`. `GetTypes()` lists every type in it. An interface counts as abstract, so `ICommand` itself drops out.",
+        "`Activator.CreateInstance(t)` makes an object with the parameterless constructor. `CreateInstance(t, a, b)` passes arguments. With no matching constructor it throws a MissingMethodException."
+      ] },
+      { h: "Call a method by its name" },
+      run("invoke", "GetMethod, then Invoke with the object and the arguments", C`using System.Reflection;
+
+var till = new Till();
+MethodInfo add = typeof(Till).GetMethod("Add")!;
+foreach (ParameterInfo p in add.GetParameters())
+    Console.WriteLine($"{p.ParameterType.Name} {p.Name}");
+
+object? total = add.Invoke(till, [3, 25]);
+Console.WriteLine(total);
+
+class Till
+{
+    private int pence;
+    public int Add(int count, int each) => pence += count * each;
+}`),
+      { ul: [ "Arguments travel as an `object[]`, so numbers are boxed. Nothing is checked before the call runs: a wrong number of them throws a TargetParameterCountException, a wrong type an ArgumentException." ] },
+      { h: "Build a generic type" },
+      run("generic", "typeof(List<>) is the pattern; MakeGenericType fills it in", C`using System.Collections;
+
+Type item = Type.GetType("System.Int32")!;
+var list = (IList)Activator.CreateInstance(typeof(List<>).MakeGenericType(item))!;
+list.Add(5);
+list.Add(6);
+Console.WriteLine($"{list.Count} items, each {list.GetType().GetGenericArguments()[0].Name}");
+Console.WriteLine(list is List<int>);`),
+      { h: "Attributes that the compiler reads" },
+      run("compiler", "the compiler fills in the text of the argument", C`using System.Runtime.CompilerServices;
+
+int mark = 120;
+Check(mark <= 100);
+Check(mark > 0);
+
+static void Check(bool ok, [CallerArgumentExpression(nameof(ok))] string what = "")
+{
+    if (!ok) Console.WriteLine($"not true: {what}");
+}`),
+      { ul: [
+        "A few attributes are instructions to the compiler. `[Obsolete(\"Use New.\")]` gives a warning at each use (CS0618). `[Conditional(\"DEBUG\")]` leaves the calls out of a build without that symbol.",
+        "Others are for a tool or a library: `[Fact]`, `[JsonPropertyName(\"id\")]`, and `[GeneratedRegex(…)]`, which D1.13 looks at."
+      ] },
+      page("Under the hood"),
+      { h: "An attribute is built when you ask" },
+      run("when", "no constructor runs until GetCustomAttribute, and then it runs each time", C`using System.Reflection;
+
+Console.WriteLine("start");
+var x = new Thing();
+Console.WriteLine("made a Thing");
+typeof(Thing).GetCustomAttribute<LoudAttribute>();
+typeof(Thing).GetCustomAttribute<LoudAttribute>();
+
+class LoudAttribute : Attribute
+{
+    public LoudAttribute() => Console.WriteLine("attribute built");
+}
+
+[Loud] class Thing;`),
+      { ul: [ "The compiled file holds only the attribute's name and its constant arguments. That is why the arguments must be constants." ] },
+      { h: "What it costs" },
+      run("cost", "GetValue boxes; a delegate made once does not", C`using System.Reflection;
+
+var book = new Book { Pages = 412 };
+PropertyInfo pages = typeof(Book).GetProperty("Pages")!;
+Func<Book, int> read = pages.GetMethod!.CreateDelegate<Func<Book, int>>();
+int sum = 0;
+
+Report("book.Pages", () => { sum += book.Pages; });
+Report("GetValue", () => { sum += (int)pages.GetValue(book)!; });
+Report("a delegate", () => { sum += read(book); });
+
+static void Report(string how, Action work) =>
+    Console.WriteLine($"{how}: {(Bytes(work) == 0 ? "nothing" : "allocates")}");
+${BYTES}
+
+class Book { public int Pages { get; set; } }`),
+      { ul: [
+        "Looking a member up by name and calling through it is much slower than ordinary code. For a form or a settings file nobody notices. For a million rows it matters.",
+        "The cure is to look **once**. Keep the `PropertyInfo`, or better a delegate made from it, in a `static` field or a dictionary keyed by `Type`.",
+        "A program published **trimmed** or as **Native AOT** leaves out members that nothing seems to use. A name in a string does not count as a use, so reflection may find nothing there. The build warns with codes that start `IL2` and `IL3`. D1.13 shows the way round."
+      ] },
+      page("Pitfalls"),
+      { h: "An argument that is not constant — CS0182" },
+      run("pit-const", "the value has to be known when you compile", C`Console.WriteLine("never built");
+
+class SinceAttribute(string date) : Attribute { public string Date => date; }
+
+[Since(DateTime.Now.ToString("yyyy-MM-dd"))]
+class Report;`),
+      "Write the constant itself: `[Since(\"2026-12-22\")]`. `nameof(…)` is a constant too, and so are constants joined with `+`.",
+      { h: "A name that is not there — NullReferenceException" },
+      run("pit-name", "Page was renamed Pages; the string was not", C`var p = typeof(Book).GetProperty("Page")!;
+Console.WriteLine(p.PropertyType.Name);
+
+class Book { public int Pages { get; set; } }`),
+      "`GetProperty` answers null. The `!` only silenced the warning. Use `nameof(Book.Pages)` when you know the class, and check for null when the name comes from outside.",
+      { h: "The error is inside another error" },
+      run("pit-wrapped", "a catch for the real type is never reached", C`var till = new Till();
+var pay = typeof(Till).GetMethod("Pay")!;
+try { pay.Invoke(till, [-5]); }
+catch (ArgumentOutOfRangeException) { Console.WriteLine("never here"); }
+catch (System.Reflection.TargetInvocationException e)
+{
+    Console.WriteLine($"{e.GetType().Name} around {e.InnerException!.GetType().Name}");
+}
+
+class Till
+{
+    public void Pay(int pence) => ArgumentOutOfRangeException.ThrowIfNegative(pence);
+}`),
+      "`Invoke` wraps what the method threw. Read `InnerException`, or pass `BindingFlags.DoNotWrapExceptions`.",
+      { h: "Two methods with one name — AmbiguousMatchException" },
+      run("pit-two", "which Add?", C`var add = typeof(Sums).GetMethod("Add")!;
+Console.WriteLine(add.Name);
+
+static class Sums
+{
+    public static int Add(int a, int b) => a + b;
+    public static double Add(double a, double b) => a + b;
+}`),
+      "Say which one, by its parameter types: `GetMethod(\"Add\", [typeof(int), typeof(int)])`.",
+      { h: "An attribute on a record's parameter" },
+      run("pit-record", "it landed on the parameter, not on the property", C`using System.Reflection;
+
+foreach (Type t in new[] { typeof(A), typeof(B) })
+    Console.WriteLine($"{t.Name}: {(t.GetProperty("Mark")!.GetCustomAttribute<KeyAttribute>() is null ? "nothing found" : "found")}");
+
+class KeyAttribute : Attribute;
+record A([Key] int Mark);
+record B([property: Key] int Mark);`),
+      "In a positional record write `[property: Key]`. A `field:` or `return:` in front chooses other targets in the same way.",
+      { h: "private is not a lock" },
+      run("pit-private", "reflection reads and writes private fields", C`using System.Reflection;
+
+var safe = new Safe();
+typeof(Safe).GetField("code", BindingFlags.NonPublic | BindingFlags.Instance)!.SetValue(safe, 1);
+Console.WriteLine(safe.Opens(1));
+
+class Safe
+{
+    private int code = 7294;
+    public bool Opens(int tried) => tried == code;
+}`),
+      "`private` protects your design from mistakes, not a secret from other code. And do not use this on a library's types: private names change without notice.",
+      page("Choosing"),
+      { table: { head: ["You want", "Use"], rows: [
+        ["different behaviour for each type", "an interface or a virtual method (8.2, 8.4)"],
+        ["the same code for many types", "generics (9.2, D1.10)"],
+        ["facts about a **member**, for some other code to read", "an attribute"],
+        ["to handle types that did not exist when you wrote the code", "reflection"],
+        ["the same, but fast, or in a trimmed app", "a source generator (D1.13)"]
+      ] } },
+      { ul: [ "A question to ask first: could each class just **say** it, through an interface? `IShape.Area` needs no reflection, and the compiler checks it." ] },
+      page("Connections"),
+      { ul: [
+        "**Back:** 7.3 properties; 8.6 polymorphism; D1.3 what an extension property is really called; D1.5 `init`; D1.10 `typeof` on generic types.",
+        "**Next:** D1.12 builds fast getters; D1.13 writes the code in advance; 10.2 `[Fact]` and `[InlineData]`; 11.2 JSON.",
+        "**AQA:** 4.1.2.3 classes and objects. Mind the word: in AQA's language an *attribute* of a class is what C# calls a field or a property. A C# attribute is a different thing."
+      ] },
+      page("Good practice"),
+      { ul: [
+        "Keep reflection at the **edges**: loading, saving, starting up. Keep it out of the logic.",
+        "Do it once and remember the answer.",
+        "Give an attribute class an `[AttributeUsage]`, so that a wrong place is an error (CS0592) and not a silent nothing.",
+        "Test it with a type that has none of the attributes, and with one that has several."
+      ] },
+      page("Practise"),
+      { ul: [ "**Tasks:** *What changed?*, *Rules on a form* and *A command line from methods*." ] },
+      page("Quick reference"),
+      run("qr", "read, change, make, label", C`using System.Reflection;
+
+object cup = Activator.CreateInstance(typeof(Cup))!;
+PropertyInfo ml = cup.GetType().GetProperty("Ml")!;
+ml.SetValue(cup, 250);
+Console.WriteLine($"{ml.Name} = {ml.GetValue(cup)} {ml.GetCustomAttribute<UnitAttribute>()?.Name}");
+
+[AttributeUsage(AttributeTargets.Property)]
+class UnitAttribute(string name) : Attribute { public string Name => name; }
+class Cup { [Unit("millilitres")] public int Ml { get; set; } }`),
+      { ul: [
+        "`typeof(T)` · `x.GetType()` · `GetProperties()` · `GetProperty(name)` · `GetValue(x)` · `SetValue(x, v)`.",
+        "`GetMethod(name)` · `Invoke(x, [a, b])` · `Activator.CreateInstance(type)` · `assembly.GetTypes()`.",
+        "`class NameAttribute(…) : Attribute` · `[Name(…)]` · `member.GetCustomAttribute<NameAttribute>()`.",
+        "Constants only in the brackets. Nothing happens until someone reads it."
+      ] },
+      { table: { head: ["Error", "Means", "Page"], rows: [
+        ["CS0182", "an attribute argument that is not a constant", "Pitfalls"],
+        ["CS0592", "an attribute in a place its usage forbids", "Good practice"],
+        ["NullReferenceException", "no member of that name", "Pitfalls"],
+        ["TargetInvocationException", "the invoked method threw: see InnerException", "Pitfalls"],
+        ["AmbiguousMatchException", "several overloads fit the name", "Pitfalls"]
+      ] } }
+    ],
+    practice: {
+      predict: [
+        { id: "p1", src: C`object x = new Van { Seats = 3 };
+foreach (var p in x.GetType().GetProperties().OrderBy(p => p.Name, StringComparer.Ordinal))
+    Console.Write($"{p.Name}:{p.CanWrite} ");
+
+class Vehicle { public int Wheels => 4; }
+class Van : Vehicle { public int Seats { get; set; } private int Dents { get; set; } }`, why: "Public properties only, but inherited ones too. Wheels has no setter.", concepts: ["reflection-read"] },
+        { id: "p2", src: C`using System.Reflection;
+
+var m = typeof(Maths).GetMethod("Power")!;
+Console.WriteLine(m.Invoke(null, [2, m.GetParameters().Length]));
+
+static class Maths
+{
+    public static int Power(int a, int b) { int r = 1; while (b-- > 0) r *= a; return r; }
+}`, why: "The method has two parameters, so this calls Power(2, 2). A static method takes null for the object.", concepts: ["reflection-call"] },
+        { id: "p3", src: C`using System.Reflection;
+
+var t = new Task { Title = "" };
+Console.WriteLine($"[{t.Title}]");
+Console.WriteLine(typeof(Task).GetProperty("Title")!.GetCustomAttribute<DefaultAttribute>()!.Text);
+
+class DefaultAttribute(string text) : Attribute { public string Text => text; }
+class Task { [Default("untitled")] public string Title { get; set; } = "new"; }`, why: "The attribute is only a label. Nobody reads it when the object is made, so Title is the empty text it was given.", concepts: ["attribute-reading"] }
+      ],
+      fill: [
+        { id: "f1", q: "Fill the gap so that the attribute is only allowed on properties.", src: C`using System.Reflection;
+
+Console.WriteLine(typeof(UnitAttribute).GetCustomAttribute<AttributeUsageAttribute>()!.ValidOn);
+
+[AttributeUsage(@@)]
+class UnitAttribute : Attribute;`, out: "Property", answer: "AttributeTargets.Property", concepts: ["own-attributes"] },
+        { id: "f2", q: "Fill the gap so that the property is read from the object.", src: C`object pot = new Pot { Litres = 3 };
+var p = pot.GetType().GetProperty("Litres")!;
+Console.WriteLine(p.@@);
+
+class Pot { public int Litres { get; set; } }`, out: "3", answer: "GetValue(pot)", concepts: ["reflection-read"] }
+      ],
+      bug: [
+        { id: "b1", q: "Both columns have a label: it should print Full name, Mark (%).", src: C`using System.Reflection;
+
+var labels = typeof(Row).GetProperties()
+    .Select(p => p.GetCustomAttribute<LabelAttribute>()?.Text ?? p.Name);
+Console.WriteLine(string.Join(", ", labels));
+
+class LabelAttribute(string text) : Attribute { public string Text => text; }
+record Row([Label("Full name")] string Name, [Label("Mark (%)")] int Mark);`, out: "Full name, Mark (%)", fixedText: "prints Full name, Mark (%)", why: "In a positional record the attribute goes to the constructor's parameter. Write [property: Label(\"Full name\")].", concepts: ["attribute-reading", "own-attributes"] },
+        { id: "b2", q: "It should list the names of the public methods the class itself declares: Open Shut.", src: C`var names = typeof(Door).GetMethods().Select(m => m.Name);
+Console.WriteLine(string.Join(" ", names));
+
+class Door
+{
+    public void Open() { }
+    public void Shut() { }
+    private void Creak() { }
+}`, out: "Open Shut", fixedText: "prints Open Shut", why: "GetMethods() includes what comes from object, such as ToString. Pass BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly.", concepts: ["reflection-read"] }
+      ]
+    },
+    flashcards: [
+      ["What is reflection?", "Reading a program's own metadata while it runs: its types, their members and their attributes."],
+      ["What is the difference between typeof(X) and x.GetType()?", "typeof takes the name of a type, at compile time. GetType asks an object what it was really made from."],
+      ["How do you read a property's value by reflection?", "`property.GetValue(thing)`: the PropertyInfo, given the object."],
+      ["What does GetProperty return for a name that does not exist?", "null. No exception is thrown until you use it."],
+      ["What does an attribute do by itself?", "Nothing. It is a label in the metadata, and some code has to look for it."],
+      ["How do you write an attribute called [Range]?", "A class `RangeAttribute` that derives from `Attribute`."],
+      ["What may be an argument of an attribute?", "A constant, a typeof expression, or an array of those."],
+      ["What does Invoke throw when the called method fails?", "TargetInvocationException. The real one is in InnerException."],
+      ["Where does an attribute on a positional record's parameter go?", "To the constructor parameter. `[property: …]` puts it on the property."],
+      ["How do you keep reflection from being slow?", "Look the member up once and keep it, best as a delegate."]
+    ],
+    quiz: [
+      { q: "You put `[Range(0, 100)]`, your own attribute, on `Mark` and then set `Mark = 500`. What happens?", opts: ["the setter throws", "the value becomes 100", "the compiler gives a warning", "Mark is 500"], ans: 3, why: "An attribute is a label. Something has to read it and check the value." },
+      { q: "`Item x = new Book();`, where Book derives from Item. What is `x.GetType() == typeof(Item)`?", opts: ["true: x is an Item", "false: it is a Book", "a compile error", "true only inside Item"], ans: 1, why: "GetType gives the exact type of the object, and == on types does not look at base classes." },
+      { q: "`method.Invoke(shop, args)` calls a method that throws a FormatException. Which catch gets it?", opts: ["`catch (TargetInvocationException)`", "`catch (FormatException)`", "`catch (InvalidCastException)`", "no catch can get it"], ans: 0, why: "Invoke wraps the exception. The FormatException is in its InnerException." },
+      { q: "Which of these is allowed as an attribute's argument?", opts: ["`DateTime.Today`", "`new Range(1, 5)`", "`typeof(Book)`", "`2.5m`"], ans: 2, why: "Constants, typeof and arrays of them are allowed. A decimal is not a type that attributes can store." },
+      { q: "A program writes a million objects to CSV with `GetProperties` and `GetValue` for each one. What helps most?", opts: ["marking the class sealed", "looking the properties up once", "making the properties static", "using fields in place of properties"], ans: 1, why: "The members of a type never change while it runs, so find them once, and turn them into delegates." }
+    ]
+  });
+  K.add({ tasks: {
+    "D1.11-changes": { lesson: "D1.11", title: "What changed?", tier: "core", minutes: 20, concepts: ["reflection-read"],
+      statement: ["Write `static List<string> Changes(object before, object after)`. The two objects are of the same type, which may be **any** type. It returns one line for each public property whose value differs, such as `Pages: 412 -> 420`, in the order the properties are declared. A null value is shown as `nothing`.", "The starter reads lines like `book Dune 412 - | Dune 420 lent` and prints the changes, or `no change`. Do not mention any property by name in `Changes`."],
+      starter: C`string? line;
+while ((line = Console.ReadLine()) is not null && line != "")
+{
+    string kind = line[..line.IndexOf(' ')];
+    string[] sides = line[(kind.Length + 1)..].Split(" | ");
+    var changes = Changes(Make(kind, sides[0].Split(' ')), Make(kind, sides[1].Split(' ')));
+    if (changes.Count == 0) Console.WriteLine("no change");
+    foreach (string c in changes) Console.WriteLine(c);
+}
+
+static object Make(string kind, string[] f) => kind == "book"
+    ? new Book(f[0], int.Parse(f[1]), f[2] == "-" ? null : f[2])
+    : new Mug(f[0], int.Parse(f[1]), f[2] == "full");
+
+static List<string> Changes(object before, object after)
+{
+    return [];
+}
+
+record Book(string Title, int Pages, string? Note);
+record Mug(string Colour, int Ml, bool Full);
+`,
+      examples: [{ stdin: "book Dune 412 - | Dune 420 lent\nmug red 300 full | red 300 full", out: "Pages: 412 -> 420\nNote: nothing -> lent\nno change" }],
+      hidden: [{ stdin: "mug red 300 full | blue 250 empty", out: "Colour: red -> blue\nMl: 300 -> 250\nFull: True -> False" }, { stdin: "book A 1 x | A 1 -\nbook A 1 - | A 1 -", out: "Note: x -> nothing\nno change" }],
+      rules: [uses(/GetProperties\s*\(/, "Ask the type for its properties."), uses(/\.GetValue\s*\(/, "Read each value with GetValue.", "value"), noUse(/\.(Title|Pages|Note|Colour|Ml|Full)\b|nameof/, "Changes must not know the properties of any one type.")],
+      hints: ["foreach (var p in before.GetType().GetProperties()) gives each property once. Read it from both objects.", "Use Equals(a, b) to compare: the values are objects, so == would compare references.", "In the text: a ?? \"nothing\" shows a null."],
+      answer: C`string? line;
+while ((line = Console.ReadLine()) is not null && line != "")
+{
+    string kind = line[..line.IndexOf(' ')];
+    string[] sides = line[(kind.Length + 1)..].Split(" | ");
+    var changes = Changes(Make(kind, sides[0].Split(' ')), Make(kind, sides[1].Split(' ')));
+    if (changes.Count == 0) Console.WriteLine("no change");
+    foreach (string c in changes) Console.WriteLine(c);
+}
+
+static object Make(string kind, string[] f) => kind == "book"
+    ? new Book(f[0], int.Parse(f[1]), f[2] == "-" ? null : f[2])
+    : new Mug(f[0], int.Parse(f[1]), f[2] == "full");
+
+static List<string> Changes(object before, object after)
+{
+    var found = new List<string>();
+    foreach (var p in before.GetType().GetProperties())
+    {
+        object? a = p.GetValue(before), b = p.GetValue(after);
+        if (!Equals(a, b)) found.Add($"{p.Name}: {a ?? "nothing"} -> {b ?? "nothing"}");
+    }
+    return found;
+}
+
+record Book(string Title, int Pages, string? Note);
+record Mug(string Colour, int Ml, bool Full);` },
+    "D1.11-rules": { lesson: "D1.11", title: "Rules on a form", tier: "core", minutes: 25, concepts: ["own-attributes", "attribute-reading"],
+      statement: ["The starter's class `SignUp` carries three attributes that do not exist yet, so it does not compile. Write them: `[Length(min, max)]` for a text's length, `[OneOf(\"A\", \"B\")]` for a list of allowed texts, and `[Between(min, max)]` for an `int`. Allow them on properties only.", "Then write `static List<string> Problems(object thing)`, for an object of any type. It returns the problems in the order of the properties: `Name must have 2 to 10 letters`, `Year must be one of 12, 13`, `Hours must be 1 to 40`. Do not change `SignUp`.", "The starter reads `NAME YEAR HOURS` lines up to an empty line, and prints the problems or `fine`."],
+      starter: C`string? line;
+while ((line = Console.ReadLine()) is not null && line != "")
+{
+    string[] p = line.Split(' ');
+    var problems = Problems(new SignUp { Name = p[0], Year = p[1], Hours = int.Parse(p[2]) });
+    Console.WriteLine(problems.Count == 0 ? "fine" : string.Join("; ", problems));
+}
+
+class SignUp
+{
+    [Length(2, 10)] public string Name { get; set; } = "";
+    [OneOf("12", "13")] public string Year { get; set; } = "";
+    [Between(1, 40)] public int Hours { get; set; }
+}
+`,
+      examples: [{ stdin: "Ada 12 5\nX 11 41", out: "fine\nName must have 2 to 10 letters; Year must be one of 12, 13; Hours must be 1 to 40" }],
+      hidden: [{ stdin: "Bartholomew 13 40\nKai 13 0", out: "Name must have 2 to 10 letters\nHours must be 1 to 40" }, { stdin: "Al 12 1\nAbcdefghij 13 40\nLin 14 7", out: "fine\nfine\nYear must be one of 12, 13" }],
+      rules: [uses(/class\s+LengthAttribute\b/, "Write a class LengthAttribute."), uses(/class\s+OneOfAttribute\b/, "Write a class OneOfAttribute.", "oneof"), uses(/AttributeUsage\s*\(\s*AttributeTargets\s*\.\s*Property/, "Say with AttributeUsage that they belong on properties.", "usage"), uses(/GetCustomAttributes?\b/, "Read the attributes with GetCustomAttribute(s).", "read")],
+      hints: ["An abstract class RuleAttribute : Attribute with public abstract string? Problem(object? value); lets one loop deal with all three. Put [AttributeUsage(AttributeTargets.Property)] on it.", "class OneOfAttribute(params string[] allowed) : RuleAttribute takes any number of texts.", "In Problems: for each property, for each p.GetCustomAttributes<RuleAttribute>(), if (rule.Problem(p.GetValue(thing)) is string text) add $\"{p.Name} {text}\". GetCustomAttributes<T> is an extension method in System.Reflection."],
+      answer: C`using System.Reflection;
+
+string? line;
+while ((line = Console.ReadLine()) is not null && line != "")
+{
+    string[] p = line.Split(' ');
+    var problems = Problems(new SignUp { Name = p[0], Year = p[1], Hours = int.Parse(p[2]) });
+    Console.WriteLine(problems.Count == 0 ? "fine" : string.Join("; ", problems));
+}
+
+static List<string> Problems(object thing)
+{
+    var found = new List<string>();
+    foreach (PropertyInfo p in thing.GetType().GetProperties())
+        foreach (RuleAttribute rule in p.GetCustomAttributes<RuleAttribute>())
+            if (rule.Problem(p.GetValue(thing)) is string text) found.Add($"{p.Name} {text}");
+    return found;
+}
+
+[AttributeUsage(AttributeTargets.Property)]
+abstract class RuleAttribute : Attribute
+{
+    public abstract string? Problem(object? value);
+}
+
+class LengthAttribute(int min, int max) : RuleAttribute
+{
+    public override string? Problem(object? value) =>
+        value is string s && s.Length >= min && s.Length <= max ? null : $"must have {min} to {max} letters";
+}
+
+class OneOfAttribute(params string[] allowed) : RuleAttribute
+{
+    public override string? Problem(object? value) =>
+        allowed.Contains(value as string) ? null : $"must be one of {string.Join(", ", allowed)}";
+}
+
+class BetweenAttribute(int min, int max) : RuleAttribute
+{
+    public override string? Problem(object? value) =>
+        value is int n && n >= min && n <= max ? null : $"must be {min} to {max}";
+}
+
+class SignUp
+{
+    [Length(2, 10)] public string Name { get; set; } = "";
+    [OneOf("12", "13")] public string Year { get; set; } = "";
+    [Between(1, 40)] public int Hours { get; set; }
+}` },
+    "D1.11-commands": { lesson: "D1.11", title: "A command line from methods", tier: "stretch", minutes: 35, concepts: ["reflection-call", "attribute-reading"],
+      statement: ["In the starter, each method of `Kitchen` with a `[Command(\"name\")]` is a command. Write the loop that runs them, so that a new method with the attribute works with no other change.", "Each line is a command and its arguments, up to an empty line. Find the method whose attribute has that name, turn each word into its parameter's type (`int`, `decimal` or `string`), call it on **one** `Kitchen` and print the result.", "Print `unknown: NAME` for a name that is not there, `NAME needs N` when the number of words is wrong, and `NAME failed: MESSAGE` when the method throws, with the method's own message. `help` prints each command's name and parameter names, in alphabetical order: `boil litres`."],
+      starter: C`using System.Globalization;
+using System.Reflection;
+
+var kitchen = new Kitchen();
+string? line;
+while ((line = Console.ReadLine()) is not null && line != "")
+{
+    string[] words = line.Split(' ');
+}
+
+[AttributeUsage(AttributeTargets.Method)]
+class CommandAttribute(string name) : Attribute { public string Name => name; }
+
+class Kitchen
+{
+    private int eggs = 2;
+
+    [Command("boil")] public string Boil(decimal litres) => $"{litres * 4} minutes";
+    [Command("buy")] public int Buy(int count, string what) => what == "eggs" ? eggs += count : count;
+    [Command("fry")] public string Fry(int count)
+    {
+        if (count > eggs) throw new InvalidOperationException($"only {eggs} eggs");
+        eggs -= count;
+        return $"{count} fried, {eggs} left";
+    }
+    public string Secret() => "not a command";
+}
+`,
+      examples: [{ stdin: "help\nboil 1.5\nfry 3\nbuy 4 eggs\nfry 3\nfry\nSecret", out: "boil litres\nbuy count what\nfry count\n6.0 minutes\nfry failed: only 2 eggs\n6\n3 fried, 3 left\nfry needs 1\nunknown: Secret" }],
+      hidden: [{ stdin: "Boil 1\nboil 0.5\nbuy 3 milk\nbuy 3", out: "unknown: Boil\n2.0 minutes\n3\nbuy needs 2" }, { stdin: "fry 2\nfry 1\nbuy 1 eggs\nfry 1\nboil 1 2", out: "2 fried, 0 left\nfry failed: only 0 eggs\n1\n1 fried, 0 left\nboil needs 1" }],
+      rules: [uses(/GetCustomAttribute/, "Find the methods by their attribute."), uses(/\.Invoke\s*\(/, "Call the method with Invoke.", "invoke"), noUse(/"(boil|fry|buy)"(?!\s*\)\s*\])|kitchen\s*\.\s*(Boil|Fry|Buy)|\.\s*(Boil|Fry|Buy)\s*\(/, "The loop must not know the commands by name.")],
+      hints: ["Once, before the loop: a Dictionary<string, MethodInfo>. For each method of typeof(Kitchen).GetMethods(), if m.GetCustomAttribute<CommandAttribute>() is { } c, add c.Name.", "The arguments: method.GetParameters() gives each ParameterType; Convert.ChangeType(words[i + 1], type, CultureInfo.InvariantCulture) turns the word into it.", "catch (TargetInvocationException e) and print e.InnerException!.Message. For help, order the names with StringComparer.Ordinal and join the name and the parameter names with spaces."],
+      answer: C`using System.Globalization;
+using System.Reflection;
+
+var kitchen = new Kitchen();
+var commands = new Dictionary<string, MethodInfo>();
+foreach (MethodInfo m in typeof(Kitchen).GetMethods())
+    if (m.GetCustomAttribute<CommandAttribute>() is { } c) commands[c.Name] = m;
+
+string? line;
+while ((line = Console.ReadLine()) is not null && line != "")
+{
+    string[] words = line.Split(' ');
+    if (words[0] == "help")
+        foreach (string name in commands.Keys.Order(StringComparer.Ordinal))
+            Console.WriteLine(string.Join(" ", commands[name].GetParameters().Select(p => p.Name).Prepend(name)));
+    else if (!commands.TryGetValue(words[0], out MethodInfo? method))
+        Console.WriteLine($"unknown: {words[0]}");
+    else if (method.GetParameters().Length != words.Length - 1)
+        Console.WriteLine($"{words[0]} needs {method.GetParameters().Length}");
+    else
+    {
+        object?[] values = method.GetParameters()
+            .Select((p, i) => Convert.ChangeType(words[i + 1], p.ParameterType, CultureInfo.InvariantCulture)).ToArray();
+        try { Console.WriteLine(method.Invoke(kitchen, values)); }
+        catch (TargetInvocationException e) { Console.WriteLine($"{words[0]} failed: {e.InnerException!.Message}"); }
+    }
+}
+
+[AttributeUsage(AttributeTargets.Method)]
+class CommandAttribute(string name) : Attribute { public string Name => name; }
+
+class Kitchen
+{
+    private int eggs = 2;
+
+    [Command("boil")] public string Boil(decimal litres) => $"{litres * 4} minutes";
+    [Command("buy")] public int Buy(int count, string what) => what == "eggs" ? eggs += count : count;
+    [Command("fry")] public string Fry(int count)
+    {
+        if (count > eggs) throw new InvalidOperationException($"only {eggs} eggs");
+        eggs -= count;
+        return $"{count} fried, {eggs} left";
+    }
+    public string Secret() => "not a command";
+}` }
+  }, cards: {
+    "uD111-read": { title: "What does the type say?", lesson: "D1.11", concepts: ["reflection-read"], kind: "predict",
+      vary: function (r, n) {
+        var k = 1 + r(50), q = [["CanWrite", "p.CanWrite"], ["the value", "p.GetValue(x)"], ["the type's name", "p.PropertyType.Name"], ["who declares it", "p.DeclaringType!.Name"]][n % 4];
+        var mid = pick(r, ["private int Hidden { get; set; }", "internal int Hidden { get; set; }", "protected int Hidden { get; set; }"]);
+        return { prompt: "What does this print?", label: q[0], params: [],
+          src: "Item x = new Lamp { Watts = " + k + " };\nforeach (var p in x.GetType().GetProperties().OrderBy(p => p.Name, StringComparer.Ordinal))\n    Console.WriteLine($\"{p.Name} {" + q[1] + "}\");\n\nclass Item { public string Code => \"i" + k + "\"; }\nclass Lamp : Item\n{\n    public int Watts { get; set; }\n    " + mid + "\n    public bool On => Watts > " + (r(2) ? k : k - 1) + ";\n}",
+          hint: "GetType gives the class the object was made from. Its public properties include the inherited ones." };
+      } },
+    "uD111-call": { title: "Call it by name", lesson: "D1.11", concepts: ["reflection-call"], kind: "write",
+      vary: function (r, n) {
+        var a = 2 + r(8), b = 1 + r(6), own = n % 2 === 0, cls = own ? "Robot" : "Sums";
+        var ops = [["Add", "a + b", function (x, y) { return x + y; }], ["Times", "a * b", function (x, y) { return x * y; }], ["Less", "a - b", function (x, y) { return x - y; }]], by = 1 + r(5);
+        var head = "string[] p = (Console.ReadLine() ?? \"\").Split(' ');\n" + (own ? "var robot = new Robot();\n" : "");
+        var decl = "\n" + (own ? "class Robot" : "static class Sums") + "\n{\n" + ops.map(function (o) { return "    public " + (own ? "" : "static ") + "int " + o[0] + "(int a, int b) => " + o[1] + (own ? " + " + by : "") + ";"; }).join("\n") + "\n}";
+        var out = function (o, x, y) { return String(o[2](x, y) + (own ? by : 0)); };
+        return { prompt: "The input is a method's name and two whole numbers. Find that method of `" + cls + "` by its name, call it " + (own ? "on `robot`" : "(it is static)") + ", and print the result. If there is no such method, print `no method`.", label: own ? "a method of an object" : "a static method", params: [cls], starter: head + decl,
+          cases: [{ stdin: "Add " + a + " " + b, out: out(ops[0], a, b) }, { stdin: "Times " + b + " " + a, out: out(ops[1], b, a) }, { stdin: "Halve 4 2", out: "no method" }],
+          rules: [{ id: "invoke", test: function (s) { return /GetMethods?\s*\(/.test(s) && /\.Invoke\s*\(/.test(s) && !/"(Add|Times|Less)"/.test(s); }, msg: "Use GetMethod and Invoke, and do not write the names yourself." }],
+          hint: "typeof(" + cls + ").GetMethod(p[0]) is null when there is none. Invoke takes the object" + (own ? "" : " (null for a static method)") + " and an object[] of arguments.",
+          answer: head + "var m = typeof(" + cls + ").GetMethod(p[0]);\nConsole.WriteLine(m is null ? \"no method\" : m.Invoke(" + (own ? "robot" : "null") + ", [int.Parse(p[1]), int.Parse(p[2])]));\n" + decl };
+      } },
+    "uD111-own": { title: "Write the attribute", lesson: "D1.11", concepts: ["own-attributes"], kind: "write",
+      vary: function (r, n) {
+        var a = [["Unit", "string", "Name", ["\"cm\"", "\"kg\""], ["cm", "kg"]], ["Column", "int", "Index", [String(2 + r(5)), String(8 + r(5))], null], ["Weight", "int", "Points", [String(10 + r(9)), String(40 + r(9))], null]][n % 3];
+        var shown = a[4] || a[3], target = r(2) ? "Property" : "Property | AttributeTargets.Field", simple = target === "Property";
+        var starter = "using System.Reflection;\n\nforeach (var p in typeof(Row).GetProperties())\n    Console.WriteLine($\"{p.Name}: {p.GetCustomAttribute<" + a[0] + "Attribute>()!." + a[2] + "}\");\nConsole.WriteLine(typeof(" + a[0] + "Attribute).GetCustomAttribute<AttributeUsageAttribute>()?.ValidOn);\n\nclass Row\n{\n    [" + a[0] + "(" + a[3][0] + ")] public int First { get; set; }\n    [" + a[0] + "(" + a[3][1] + ")] public int Second { get; set; }\n}\n";
+        return { prompt: "The starter uses an attribute `[" + a[0] + "(…)]` that does not exist. Write its class. It has a readable property `" + a[1] + " " + a[2] + "`, and it is allowed on " + (simple ? "properties only" : "properties and fields") + ".", label: "[" + a[0] + "(…)]", params: [a[0], a[2]], starter: starter,
+          cases: [{ stdin: "", out: "First: " + shown[0] + "\nSecond: " + shown[1] + "\n" + (simple ? "Property" : "Property, Field") }],
+          rules: [{ id: "attribute", test: function (s) { return new RegExp("class\\s+" + a[0] + "Attribute\\b").test(s) && /\[\s*AttributeUsage\s*\(/.test(s); }, msg: "Write class " + a[0] + "Attribute, with an [AttributeUsage]." }],
+          hint: "The class derives from Attribute, and its name ends in Attribute. [AttributeUsage(…)] above it takes AttributeTargets values, joined with |.",
+          answer: starter + "\n[AttributeUsage(AttributeTargets." + target + ")]\nclass " + a[0] + "Attribute(" + a[1] + " value) : Attribute { public " + a[1] + " " + a[2] + " => value; }" };
+      } },
+    "uD111-found": { title: "Is the attribute found?", lesson: "D1.11", concepts: ["attribute-reading"], kind: "predict",
+      vary: function (r, n) {
+        var v = pick(r, ["kg", "cm", "ml"]), read = "GetCustomAttribute<UnitAttribute>()?.Name ?? \"none\"", att = "\nclass UnitAttribute(string name) : Attribute { public string Name => name; }\n";
+        var c = [
+          ["on a record's parameter", "Console.WriteLine(typeof(Box).GetProperty(\"Size\")!." + read + ");\nConsole.WriteLine(typeof(Box).GetConstructors()[0].GetParameters()[0]." + read + ");\n" + att + "record Box([Unit(\"" + v + "\")] int Size);"],
+          ["aimed at the property", "Console.WriteLine(typeof(Box).GetProperty(\"Size\")!." + read + ");\nConsole.WriteLine(typeof(Box).GetConstructors()[0].GetParameters()[0]." + read + ");\n" + att + "record Box([property: Unit(\"" + v + "\")] int Size);"],
+          ["on a base class", "Console.WriteLine(typeof(Box)." + read + ");\nConsole.WriteLine(typeof(Crate)." + read + ");\n" + att + "[Unit(\"" + v + "\")] class Box;\nclass Crate : Box;"],
+          ["on a base class, not inherited", "Console.WriteLine(typeof(Box)." + read + ");\nConsole.WriteLine(typeof(Crate)." + read + ");\n\n[AttributeUsage(AttributeTargets.Class, Inherited = false)]" + att + "[Unit(\"" + v + "\")] class Box;\nclass Crate : Box;"]
+        ][n % 4];
+        return { prompt: "What does this print?", label: c[0], params: [], src: "using System.Reflection;\n\n" + c[1],
+          hint: "In a positional record a plain attribute goes to the parameter. A derived class inherits attributes unless the usage says no." };
       } }
   } });
 
