@@ -48,6 +48,7 @@ assets/code/runtime/
 # the Python runner (the Python path): fetched by tools/fetch_pyodide.mjs
 assets/code/python/
 .venv-tools/
+.venv-pa/
 tools/cs-wasm/bin/
 tools/cs-wasm/obj/
 

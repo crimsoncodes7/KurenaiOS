@@ -16,7 +16,8 @@
   var PYTHON_ID = "py-314.0.8";
   var DIR = "assets/code/python/" + PYTHON_ID + "/";
   var BOOT = 90000, WATCHDOG = 9000;
-  var w = null, seq = 0, pending = {}, state = null, listeners = [];
+  var DATA = /^[ \t]*(?:import|from)[ \t]+pandas\b/m;   // a program that needs the data pack
+  var w = null, withData = false, seq = 0, pending = {}, state = null, listeners = [];
   var info = { loaded: 0, total: 0, ms: 0, warm: 0, size: null, error: null };
 
   function ui() { var u = KOS.store && KOS.store.state && KOS.store.state.ui; return u ? (u.code = u.code || {}) : {}; }
@@ -42,7 +43,7 @@
   function failed(msg) { info.error = msg; kill("failed"); set(navigator.onLine === false ? "offline" : "failed"); }
   function make() {
     try {
-      var x = new window.Worker("js/labs/py-worker.js?id=" + encodeURIComponent(PYTHON_ID), { type: "module" });
+      var x = new window.Worker("js/labs/py-worker.js?id=" + encodeURIComponent(PYTHON_ID) + (withData ? "&data=1" : ""), { type: "module" });
       x.onmessage = function (ev) {
         var d = ev.data || {};
         if (d.type === "progress") { info.loaded = d.loaded; info.total = d.total; emit(); return; }
@@ -74,6 +75,8 @@
   function run(req) {
     var st = runtime().state;
     if (st === "absent" || st === "file") return Promise.resolve(needs(st));
+    /* pandas: the running worker is sealed, so one that has it takes over */
+    if (!withData && DATA.test([req.src || ""].concat((req.files || []).map(function (f) { return f.src || ""; }), Object.keys(req.fs || {}).map(function (n) { return /\.py$/.test(n) ? req.fs[n] : ""; })).join("\n"))) { withData = true; if (w) kill(); }
     if (!start()) return Promise.resolve(needs("failed"));
     var id = ++seq, ms = state === "ready" ? WATCHDOG : BOOT;
     var send = { files: req.files, src: req.src, stdin: req.stdin, fs: req.fs, mode: req.mode, call: req.call, budget: 2e6, ms: 3000 };
@@ -130,9 +133,9 @@
       card: "These lessons run on real Python in this browser, downloaded once and kept on this device.",
       cardFile: "These lessons run on real Python in this browser, which needs the app served over http(s) rather than opened as a file.",
       get: "Get Python", title: "This lesson runs on Python",
-      why: "The Python path runs real Python on this device. Download it once and it stays here, working offline afterwards. NumPy comes with it.",
+      why: "The Python path runs real Python on this device. Download it once and it stays here, working offline afterwards. NumPy comes with it; pandas (about 5 MB) is added the first time a data lesson needs it.",
       meanwhile: "the C# lessons still run meanwhile", offline: "The download starts when you're back online. The C# lessons run as normal."
     },
-    _reset: function () { kill(); state = null; info.error = null; }
+    _reset: function () { kill(); state = null; info.error = null; withData = false; }
   };
 })();

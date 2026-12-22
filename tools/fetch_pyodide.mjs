@@ -46,8 +46,13 @@ for (const n of CORE) files.push([n, await get(n, pinned(n))]);
 const pkgs = JSON.parse(files.find((f) => f[0] === "pyodide-lock.json")[1].toString()).packages;
 const np = pkgs.numpy;
 files.push([np.file_name, await get(np.file_name, np.sha256)]);
+/* the data pack (PA): pandas and what it needs, fetched by a device only when
+   a program first imports pandas (js/core/codepy.js) */
+const DATA = ["pandas", "python-dateutil", "six", "pytz"].map((n) => pkgs[n]);
+for (const p of DATA) files.push([p.file_name, await get(p.file_name, p.sha256)]);
+const inData = new Set(DATA.map((p) => p.file_name));
 fs.writeFileSync(LOCK, JSON.stringify({ id: ID, from: BASE, files: Object.fromEntries(files.map(([n, b]) => [n, sha(b)])) }, null, 2) + "\n");
-const m = { id: ID, packages: ["numpy"], files: files.map(([name, b]) => ({ name, bytes: b.length })), bytes: 0, gzipBytes: 0 };
-files.forEach(([, b]) => { m.bytes += b.length; m.gzipBytes += Math.min(b.length, zlib.gzipSync(b).length); });
+const m = { id: ID, packages: ["numpy"], files: files.map(([name, b]) => (inData.has(name) ? { name, bytes: b.length, pack: "data" } : { name, bytes: b.length })), bytes: 0, gzipBytes: 0, data: { packages: ["pandas"], bytes: 0 } };
+files.forEach(([n, b]) => { if (inData.has(n)) { m.data.bytes += b.length; return; } m.bytes += b.length; m.gzipBytes += Math.min(b.length, zlib.gzipSync(b).length); });
 fs.writeFileSync(path.join(DIR, "kurenai-runtime.json"), JSON.stringify(m));
 console.log("✓ " + ID + " in " + path.relative(ROOT, DIR) + ": " + files.length + " files, " + (m.bytes / 1e6).toFixed(1) + " MB (" + (m.gzipBytes / 1e6).toFixed(1) + " MB compressed)");

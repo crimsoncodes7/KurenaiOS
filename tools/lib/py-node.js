@@ -15,7 +15,9 @@ const HARNESS = require("../../js/labs/py-harness.js");
 const ROOT = path.join(__dirname, "..", "..");
 const ID = (/PYTHON_ID = "([^"]+)"/.exec(fs.readFileSync(path.join(ROOT, "js/core/codepy.js"), "utf8")) || [])[1];
 const DIR = path.join(ROOT, "assets/code/python", ID || "none");
-const PY = process.env.KOS_PYTHON || "python3";
+/* .venv-pa: python3 with the pandas and NumPy versions the app runs (PA) */
+const VENV = path.join(ROOT, ".venv-pa/bin/python3");
+const PY = process.env.KOS_PYTHON || (fs.existsSync(VENV) ? VENV : "python3");
 const ENV = Object.assign({}, process.env, { PYTHONHASHSEED: "0", PYTHONUTF8: "1", PYTHONDONTWRITEBYTECODE: "1" });
 
 function pyBatch(script, input) {
@@ -34,7 +36,9 @@ async function loadPy(opts) {
     const { pathToFileURL } = require("url");
     const { loadPyodide } = await import(pathToFileURL(path.join(DIR, "pyodide.mjs")).href);
     const py = await loadPyodide({ indexURL: DIR + "/", env: { PYTHONHASHSEED: "0", HOME: "/home/pyodide" } });
-    if (fs.readFileSync(path.join(DIR, "kurenai-runtime.json"), "utf8").includes("numpy")) await py.loadPackage("numpy", { messageCallback: () => {} });
+    const has = fs.readFileSync(path.join(DIR, "kurenai-runtime.json"), "utf8");
+    await py.loadPackage(has.includes("pandas") ? ["numpy", "pandas"] : "numpy", { messageCallback: () => {} });
+    if (has.includes("pandas")) py.runPython("import pandas");
     py.runPython(HARNESS);
     const f = py.globals.get("kurenai_run");
     const run = (req) => JSON.parse(f(JSON.stringify(req)));

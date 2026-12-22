@@ -117,6 +117,10 @@ else step("C · real Python in a real browser, sealed", async () => {
     }
     const net = await run("import urllib.request\nprint(urllib.request.urlopen('http://127.0.0.1:" + srv.address().port + "/').status)");
     assert(!net.ok, "the network answered: " + net.stdout);
+    /* pandas comes only when a program needs it: a sealed worker that has it takes over */
+    const pd = await run("import pandas as pd\nprint(pd.DataFrame({'s': ['a', 'b', 'a'], 'm': [1, 2, 3]}).groupby('s')['m'].sum().to_dict())");
+    eq([pd.ok, pd.stdout.trim()], [true, "{'a': 4, 'b': 2}"], "pandas, fetched on first use: " + JSON.stringify(pd.error));
+    assert(!(await run("import js")).ok, "the worker with pandas is sealed too");
     const card = await B.evaluate("document.querySelector('[data-ui=\"code.python-state\"]').textContent");
     assert(/Ready/.test(card), "Settings says ready: " + card);
   } finally { await B.close(); srv.close(); }

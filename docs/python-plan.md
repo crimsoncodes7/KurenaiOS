@@ -110,8 +110,50 @@ Everything above holds, and `js/data/content/code-py3.js` is a second model
   `code-pb2a.js`, PB2.5–2.9 `code-pb2b.js`, PB3.1–3.5 `code-pb3a.js`,
   PB3.6–3.9 `code-pb3b.js`; the capstone CPB goes at the end of `code-pb3b.js`.
 
+## The data-analysis track (PA)
+
+Opens after PY3. pandas 3.0.2 and SQLite run in the app: the first program
+that imports pandas makes the runner fetch it (about 5 MB, once) and start a
+sealed worker that has it. The first run after that takes a few seconds; the
+rest are quick. The same lesson contract as PY, and:
+
+- **pandas 3 ways.** Text columns are dtype `str`, not `object`; copy-on-write
+  is always on, so `df[mask]["x"] = 1` never changes `df` (teach
+  `df.loc[mask, "x"] = 1`); keep the examples plain; no
+  `inplace=True`, no `append`, no `iterrows` for arithmetic.
+- **Output must be exact and short.** Print small tables, `.to_string()`,
+  `.to_dict()` or formatted numbers. Round before printing a float. Never print
+  an object's address, a timing, today's date or an unseeded random number; use
+  `np.random.default_rng(seed)`.
+- **Data** is a small CSV in the item's `fs`, invented for the lesson and
+  called that. No real person's data. A set that claims to be real names its
+  source and licence, and is checked against it.
+- **Charts, seaborn, SciPy and Streamlit do not run in the app.** Show them as
+  `{code}` with output captured from a real run in `.venv-pa` (matplotlib
+  3.10.8, seaborn 0.13.2, SciPy 1.18.0, Streamlit 1.69.0), and draw the result
+  as an inline `{fig}` in theme colours. The runnable listing beside it works
+  out the numbers the chart draws. Statistics are written in NumPy first (a
+  permutation test, a bootstrap, chi-squared by simulation), then the SciPy
+  call is shown with its real answer.
+- **Statistics are exact.** Say what a test assumes. A p-value is the chance of
+  data at least this extreme if the null hypothesis is true: never "the chance
+  the result is luck". Link A-level Maths Statistics by name only.
+- **Tasks** are judged like PY's: `program` or `method` cases on exact output.
+- Concept ids `pd-…` (PA1), `da-…` (PA2, PA3); card ids `pa11-…`.
+- **Files:** `code-pa1a.js` (PA1.1–1.4), `code-pa1b.js` (PA1.5–1.8),
+  `code-pa2a.js` (PA2.1–2.4), `code-pa2b.js` (PA2.5–2.7), `code-pa3a.js`
+  (PA3.1–3.4), `code-pa3b.js` (PA3.5–3.7 and the capstone CPA).
+- **Capstone CPA**, "A dashboard of your study data": the analysis functions in
+  the app with acceptance cases (time by subject, by week, recall against
+  forecast, what moved the marks, one findings line), and a Streamlit page over
+  them to run on your own machine.
+- `tools/py_diff.mjs` and the suites use `.venv-pa/bin/python3` when it is
+  there: `python3 -m venv .venv-pa && .venv-pa/bin/pip install pandas==3.0.2
+  numpy==2.4.6 matplotlib==3.10.8 scipy==1.18.0 seaborn==0.13.2
+  streamlit==1.69.0`.
+
 ## Where it stands
 
-- 22 December 2026: the runner, the gates and the outline; PY1, PY2.1–2.5,
-  PY3 and the gradebook capstone (CPY, on capstone 2's own cases). PY2.6–2.11
-  and PB in progress.
+- 22 December 2026: the runner, the gates and the outline; PY1–PY3 and
+  the gradebook capstone (CPY, on capstone 2's own cases). PB in progress; PA
+  outlined.

@@ -8,20 +8,25 @@
 import "./py-harness.js";
 const id = new URL(self.location.href).searchParams.get("id") || "";
 const dir = new URL("../../assets/code/python/" + id.replace(/[^\w.-]/g, "") + "/", self.location.href).href;
+/* pandas rides only a worker that asks for it (?data=1): the seal below shuts
+   the network for good, so a pack is loaded before it or not at all */
+const data = new URL(self.location.href).searchParams.get("data") === "1";
 const post = (m) => self.postMessage(m);
 
 /* progress: the manifest names every file and its size; each is fetched
    once here, so it lands in the service worker's cache */
 async function download() {
   const m = await (await fetch(dir + "kurenai-runtime.json")).json();
+  const files = m.files.filter((f) => !f.pack || (data && f.pack === "data"));
+  const total = files.reduce((n, f) => n + f.bytes, 0);
   let loaded = 0;
-  post({ type: "progress", loaded, total: m.bytes });
-  await Promise.all(m.files.map(async (f) => {
+  post({ type: "progress", loaded, total });
+  await Promise.all(files.map(async (f) => {
     const r = await fetch(dir + f.name);
     if (!r.ok) throw new Error(f.name + " " + r.status);
     await r.arrayBuffer();
     loaded += f.bytes;
-    post({ type: "progress", loaded, total: m.bytes });
+    post({ type: "progress", loaded, total });
   }));
 }
 function seal(py) {
@@ -40,7 +45,8 @@ const ready = (async () => {
   await download();
   const { loadPyodide } = await import(dir + "pyodide.mjs");
   const py = await loadPyodide({ indexURL: dir, env: { PYTHONHASHSEED: "0", HOME: "/home/pyodide" } });
-  await py.loadPackage("numpy", { messageCallback: () => {} });
+  await py.loadPackage(data ? ["numpy", "pandas"] : "numpy", { messageCallback: () => {} });
+  if (data) py.runPython("import pandas");
   py.runPython(self.KOS_PY_HARNESS);
   const f = py.globals.get("kurenai_run");
   const t1 = performance.now();

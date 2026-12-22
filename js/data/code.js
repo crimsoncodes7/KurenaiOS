@@ -293,6 +293,34 @@
       ["PY3.7", "A first look at NumPy", "Do arithmetic on whole arrays at once instead of writing the loop."],
       ["PY3.8", "Practise: the gradebook, in Python", "Port the C# gradebook to idiomatic Python, with its own tests."]
     ] },
+    { ref: "PA1", track: "PA", title: "Working with data in pandas", strands: ["S"], where: "python", lessons: [
+      ["PA1.1", "Series and DataFrames", "Hold a table in one object, and ask it questions."],
+      ["PA1.2", "Reading and saving data", "Load a CSV with the right types, and write one back."],
+      ["PA1.3", "Selecting and filtering", "Pick the rows and columns you want, by label, position or condition."],
+      ["PA1.4", "New columns, text and dates", "Work out new columns from old ones, without a loop."],
+      ["PA1.5", "Cleaning a messy table", "Find missing, repeated and wrongly typed values, and decide what to do."],
+      ["PA1.6", "Grouping with groupby", "Split a table into groups, and sum up each one."],
+      ["PA1.7", "Joining and reshaping", "Put two tables together, and turn long data into wide."],
+      ["PA1.8", "Project: your study hours", "Answer questions about a term of study sessions."]
+    ] },
+    { ref: "PA2", track: "PA", title: "Exploring and showing data", strands: ["S"], where: "python", lessons: [
+      ["PA2.1", "Time series", "Total by week, smooth out the noise, and compare with last month."],
+      ["PA2.2", "SQL and pandas together", "Query a database from Python, and know which tool should do the work."],
+      ["PA2.3", "Choosing an honest chart", "Match the chart to the question, and spot one that misleads."],
+      ["PA2.4", "Drawing with matplotlib", "Draw, label and save a chart you would show someone."],
+      ["PA2.5", "Many variables with seaborn", "Compare groups side by side with small multiples."],
+      ["PA2.6", "Exploring a new dataset", "Work through a table you have never seen, in a sensible order."],
+      ["PA2.7", "Project: an open-data report", "Clean, explore and explain a weather record."]
+    ] },
+    { ref: "PA3", track: "PA", title: "Statistics, and telling the story", strands: ["S", "E"], where: "python", lessons: [
+      ["PA3.1", "Samples and uncertainty", "Say how sure you are of an average, with a confidence interval."],
+      ["PA3.2", "Testing a difference", "Decide whether two groups really differ, and what a p-value does not say."],
+      ["PA3.3", "Counts and fairness", "Check counts against what you expected with a chi-squared test."],
+      ["PA3.4", "Correlation and regression", "Measure a relationship, fit a line, and avoid claiming a cause."],
+      ["PA3.5", "Project: analyse a million pulls", "Test whether a game's drop rates are what it says they are."],
+      ["PA3.6", "A dashboard with Streamlit", "Turn an analysis into a page someone else can use."],
+      ["PA3.7", "Telling the story", "Lead with the finding, show the evidence, and say what you don't know."]
+    ] },
     { ref: "PB1", track: "PB", title: "Machine learning from scratch", strands: ["S"], where: "python", lessons: [
       ["PB1.1", "Learning from data", "Turn a question into features and labels, hold back a test set, and beat a baseline."],
       ["PB1.2", "Data as matrices", "Hold a data set in arrays, standardise it, and measure distance without a loop."],
@@ -421,6 +449,8 @@
         taster: "A tiny calculator language", about: "Automata, grammars and parsing, an interpreter in C#, computability and complexity." },
       { id: "PY", title: "Python for a C# programmer", lessons: 29, strands: ["L", "E"], where: "python", needs: ["U6"],
         taster: "From Program.cs to main.py", about: "Python beside the C# you know: its types, collections and functions, then classes, generators, decorators and type hints, then environments, pytest, notebooks and a first look at NumPy." },
+      { id: "PA", title: "Data analysis with Python", lessons: 22, strands: ["S", "E"], where: "python", needs: ["PY3"],
+        taster: "Series and DataFrames", about: "Tables in pandas: loading, cleaning, grouping and joining; then charts that tell the truth, the statistics to back a claim, and a dashboard of your own." },
       { id: "PB", title: "AI, ML and language models", lessons: 28, strands: ["S", "E"], where: "python", needs: ["PY3"],
         taster: "Learning from data", about: "Machine learning written from scratch in NumPy, from a straight line to a neural network; then scikit-learn and PyTorch, used honestly; then how language models work, and how to build with them." }
     ],
