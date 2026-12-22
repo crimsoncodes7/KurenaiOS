@@ -788,7 +788,7 @@
     var cd = card(cardId);
     if (!cd || typeof cd.vary !== "function") return null;
     var v = cd.vary(rng(hash(cardId + ":" + n) || 7), n);
-    return Object.assign({ n: n }, v);
+    return Object.assign({ n: n, label: cd.title }, v);
   }
   function cardRow(id) {
     var cd = card(id), s = S().cards[id];

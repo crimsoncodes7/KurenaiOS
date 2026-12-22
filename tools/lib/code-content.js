@@ -27,7 +27,7 @@ function loadCode() {
 
 function hash(s) { let x = 2166136261; s = String(s); for (let i = 0; i < s.length; i++) { x ^= s.charCodeAt(i); x = Math.imul(x, 16777619); } return x >>> 0; }
 function rng(seed) { let st = seed || 1; return (k) => { st ^= st << 13; st >>>= 0; st ^= st >>> 17; st ^= st << 5; st >>>= 0; return k ? st % k : st / 4294967296; }; }
-function variation(card, n) { return Object.assign({ n }, card.vary(rng(hash(card.id + ":" + n) || 7), n)); }
+function variation(card, n) { return Object.assign({ n, label: card.title }, card.vary(rng(hash(card.id + ":" + n) || 7), n)); }
 
 function listings(blocks, out) {
   (blocks || []).forEach((b) => {
