@@ -216,7 +216,7 @@ step("E · a scene: read against a clock, eight questions, twelve statements, th
   const two = playScene((k) => k === "real"); t = text(ui("mind.self"));
   assert(two.s !== one.s, "the second try is the other scene"); assert(/You turned down all 3/.test(t) && /Being caught would be normal too/.test(t), "not caught");
   assert(/met both scenes/.test(t), "a third try is less fair, and it says so");
-  playScene(() => true); assert(/more like guessing/.test(text(ui("mind.self"))), "yes to everything is not the effect");
+  playScene(() => true); t = text(ui("mind.self")); assert(/more like guessing/.test(t) && /Mistakes here are normal/.test(t) && !/Being caught/.test(t), "yes to everything is not the effect, and is not called being caught");
   playScene((k) => k === "never"); assert(/turned down all 3/.test(text(ui("mind.self"))), "nor is guessing alone");
   eq(app.errors, [], "no errors");
 });

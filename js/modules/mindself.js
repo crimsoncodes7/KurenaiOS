@@ -131,7 +131,7 @@
         var id = "ms-" + Math.random().toString(36).slice(2, 7);
         var ta = first(el("textarea", { id: id, class: "k-input k-mind-self-ta", rows: "9", "data-ui": "mind.self-recall", autocomplete: "off", autocapitalize: "none", autocorrect: "off", spellcheck: "false", "aria-describedby": id + "h", oninput: function () { memo.typed = ta.value; } }));
         ta.value = memo.typed || "";
-        return [el("div", { class: "k-field" }, [el("label", { "for": id, class: "k-mind-self-h", text: "Write every word you remember" }), el("small", { id: id + "h", class: "k-muted", text: "One word a line, in any order. Capitals do not matter." }), ta]),
+        return [el("div", { class: "k-field" }, [el("label", { "for": id, class: "k-mind-self-h", text: "Write every word you remember" }), el("small", { id: id + "h", class: "k-muted", text: "One word a line, in any order. Capitals and small slips in spelling do not matter." }), ta]),
           row([btn("I have finished", "mind.self-done", function () {
             var r = Y.score(memo.words, ta.value), secs = memo.counting ? COUNT_S - Math.max(0, memo.left) : 0;
             memo.tries.push({ words: memo.words, r: r, secs: secs });
@@ -247,6 +247,10 @@
     var meaning = c > r.guessed ? "You said yes to more of the details a question had slipped in than of the false ones nobody mentioned. That gap is what the effect looks like."
       : c ? "You said yes just as often to false details nobody had mentioned. That looks more like guessing than like the questions."
       : "You kept what you read apart from what you were asked. That is one small try, and here you knew a test was coming.";
+    /* being caught is only the word for it when the questions did more than guessing would */
+    var led = c > r.guessed, title = led ? "Being caught is normal" : c ? "Mistakes here are normal" : "Being caught would be normal too";
+    var why = c && !led ? "It is not a bad memory or a lack of care. After one reading, few people keep every detail."
+      : (c ? "It is not" : "It would not mean") + " a bad memory or a lack of care. A question sounds like a fact, and we rarely keep track of where a detail came from.";
     if (c && c < r.guessed) meaning = "You said yes more often to false details nobody had mentioned. That looks like guessing, not like the questions.";
     return [
       first(el("h2", { class: "k-mind-self-h", tabindex: "-1", "data-ui": "mind.self-head", text: head })),
@@ -264,7 +268,7 @@
         ]),
         el("div", { class: "k-mind-self-col" }, [
           el("div", { class: "k-mind-bx-tiles", "data-n": "3" }, [tile("Slipped in by a question", c, 3, "pos"), tile("False, never mentioned", r.guessed, 3), tile("Really in the scene", r.right, 6)]),
-          el("div", { class: "k-mind-self-note" }, [el("b", { text: c ? "Being caught is normal" : "Being caught would be normal too" }), bullets([meaning, (c ? "It is" : "It would") + " not " + (c ? "" : "mean ") + "a bad memory or a lack of care. A question sounds like a fact, and we rarely keep track of where a detail came from.", "Three details are a very small sample."])]),
+          el("div", { class: "k-mind-self-note" }, [el("b", { text: title }), bullets([meaning, why, "Three details are a very small sample."])]),
           KOS.mindUI.finding({ tag: "robust", t: "The misinformation effect", src: "Loftus, Miller & Burns (1978); McCloskey & Zaragoza (1985)",
             body: "People saw slides of a car accident. Those later asked a question that named the wrong road sign were more likely to pick that wrong sign. Why it happens is still argued over: the memory may change, or people may rely on the question because they do not remember the sign." })
         ])
