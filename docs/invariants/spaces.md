@@ -516,12 +516,18 @@ Read this file before editing or testing anything in its domain.
     bar is never lowered to make a rung reachable. The answers live in the
     stores that exist: an own explain-back in `explains[<concept>]`, the
     scenarios and the judgement in `state.mind.climb[<concept>]` (`apply`,
-    `judge`), a keyed map the cloud merge folds. The NEXT RUNG
+    `judge`), a keyed map the cloud merge folds — but ONE piece of writing
+    and its ticks (an explain-back, a judged case) merges WHOLE, the later
+    one, with `heldAt` kept from either side, and an answer that counts for
+    Apply is never lost to a miss on another device: a merge makes no rung
+    neither device earned (smoke258 D). The NEXT RUNG
     (`KOS.mind.nextRung`, a pure read over the same list of ways as `reach`)
     is offered on the concept's card in a lesson's Concepts tab once that
     lesson is begun, and as the Daily 15's one question on Tuesday and
     Thursday (and the weekend with no open Big Question) only when every
-    rung below it holds; a scenario missed today waits for tomorrow.
+    rung below it holds; a scenario missed today (again, too) waits for
+    tomorrow, and a lesson's prompt is asked there only once that lesson is
+    finished (on the card, an unread lesson says to read it first).
     A lesson asks ONE written prompt by its
     `kind` (an explain-back, or a position for a contested lesson);
     "Later" parks it and never blocks the other checks. A lesson's checks
