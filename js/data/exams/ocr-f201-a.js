@@ -261,9 +261,9 @@
           steps: [["The proliferation of devices is the growth in the NUMBER of devices that create data, such as the members' phones, watches and bike computers.", "MP1", "More devices"],
             ["The IoE is those devices being CONNECTED with people, process and data, so that the watch's data brings a member to help.", "MP2", "Joined up, so something happens"]] },
         { v: "E", t: "Why it is more than things", m: 2,
-          ctx: "A brewery's tanks send their temperature over the internet to a control room. The owner calls this “our Internet of Everything”.",
+          ctx: "A brewery's tanks send their temperature over the internet to a computer, which stores the readings. The owner calls this “our Internet of Everything”.",
           q: "Explain why the owner's description is not yet correct.",
-          steps: [["Only the tanks, which are things, have been connected so far.", "MP1", "What the brewery has: things sending readings"],
+          steps: [["Only things (the tanks) and their data have been connected so far.", "MP1", "What the brewery has: things sending readings, which is closer to the Internet of Things"],
             ["For the IoE, people and process must be connected too: for example, a brewer is alerted and the cooling is changed when a tank is too warm.", "MP2", "What is missing, in the brewery's terms"]] }
       ]
     }, {
@@ -298,9 +298,9 @@
             ["How this worked was published and copied in open-source tools such as Hadoop, so other organisations could process big data as well.", "MP2", "How the solution reached the archive"]] },
         { v: "E", t: "Web-based storage", m: 2,
           ctx: "Tiny Tides is a charity with four staff. It keeps nine years of underwater video that it could never have stored in its own office.",
-          q: "Describe how web-based storage has contributed to the evolution of big data, using Tiny Tides as an example.",
+          q: "Explain how web-based storage has changed which organisations can take part in big data.",
           steps: [["Data is kept on a provider's remote servers, paid for as it is used, so nobody has to buy their own servers first.", "MP1", "What web-based storage made possible"],
-            ["So even a small charity can keep years of video in place of deleting it, and the amount of data kept in the world has grown.", "MP2", "The effect: volume, and who can take part"]] }
+            ["So even a charity with four staff can keep nine years of video, where once only a large organisation could have afforded to.", "MP2", "The effect on who can keep big data, seen at Tiny Tides"]] }
       ]
     }, {
       id: "it.evolution-benefit", title: "Explain a benefit of a development",
@@ -418,8 +418,8 @@
         { arch: "it.evolution-name", ctx: "A wedding photographer uploads every picture to a provider's servers. She pays a monthly fee, which rises as she stores more." }],
       [1, 2, "State two characteristics of big data that the Internet of Everything (IoE) has increased.", ["Velocity of streamed data (1)", "Volume of data (1)", "Accept variety of data types in place of either", "Do not accept “value” or “speed of the internet”"], { arch: "it.evolution-contribution" }],
       [2, 2, "Describe how data warehouses contributed to the evolution of big data.", ["They gathered data from many of an organisation's systems into one place (1)", "They kept years of history so it could be analysed, which made keeping data normal (1)", "Accept: they were the start of large analytical data sets", "Do not accept a description of a building that stores goods, or of web-based storage"], { arch: "it.evolution-contribution" }],
-      [2, 2, "Explain one benefit to the toy maker of using search engine data.", ["Identify: a rise in searches shows a trend early, before it is seen in the shops (1)", "Expand: so the toy maker can order materials and have the toy ready before Christmas (1)", "Accept: searches show which countries or ages want the toy, so adverts can be targeted", "Do not accept “it can find information quickly” alone"],
-        { arch: "it.evolution-benefit", ctx: "A toy maker must decide in July which toys to make for Christmas. It can see how often each kind of toy is searched for." }],
+      [2, 2, "Explain one benefit to the food bank of connecting people and process as well as things.", ["Identify: the data reaches the right person at the right time, without anyone having to check the fridges (1)", "Expand: so a fridge is filled before it is empty, and no family is turned away (1)", "Accept: jobs are given out automatically, so volunteers have more time to help families", "Do not accept “everything is connected” alone"],
+        { arch: "it.evolution-benefit", ctx: "A food bank has connected its fridges to its van drivers' and volunteers' phones. When a fridge is nearly empty, the nearest driver is told and the volunteers are asked to pack a delivery." }],
       [2, 2, "Explain one limitation to the hotel of using connected devices from three different makers.", ["Identify: devices from different makers may not work together (1)", "Expand: so the locks, lights and heating could not share data, and staff would need to check three separate systems (1)", "Accept: the data arrives in different formats, so it is hard to combine", "Do not accept “devices can break” without a link to the different makers"],
         { arch: "it.evolution-limitation", ctx: "A hotel has smart locks from one maker, smart lights from a second and smart heating from a third. It wants them to act together when a guest checks in." }],
       [2, 2, "Explain one benefit to the orchestra of holding its data in a database management system.", ["Identify: the data can be searched and sorted quickly with a query (1)", "Expand: so the orchestra can list everyone who came to a concert last year and invite them back (1)", "Accept: less duplication, so one person does not get two letters", "Do not accept “it stores data”: a spreadsheet does that too"],
