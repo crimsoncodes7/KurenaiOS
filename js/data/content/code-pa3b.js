@@ -509,4 +509,558 @@ for line in sys.stdin:
         cases: [{ stdin: "", out: (k > 0 ? "+" : "") + k.toFixed(1) + "\n" + (Math.abs(k) > 1.96 ? "reject" : "no evidence") }],
         answer: head + "z = (mean - stated) / se\nprint(f\"{z:+.1f}\")\nprint(\"reject\" if abs(z) > 1.96 else \"no evidence\")" }; } }
   } });
+
+  /* ================================================================
+     PA3.6 A dashboard with Streamlit
+     ================================================================ */
+  var LOANS = "week,branch,kind,loans\n1,North,fiction,60\n1,North,factual,31\n1,North,film,17\n1,South,fiction,41\n1,South,factual,47\n1,South,film,9\n" +
+    "2,North,fiction,59\n2,North,factual,32\n2,North,film,20\n2,South,fiction,47\n2,South ,factual,47\n2,South,film,6\n" +
+    "3,North,fiction,57\n3,North,factual,38\n3,North,film,18\n3,South,fiction,39\n3,South,factual,48\n3,South,film,6\n" +
+    "4,North,fiction,56\n4,North,factual,31\n4,North,film,\n4,South,fiction,48\n4,South,factual,50\n4,South,film,9\n" +
+    "5,North,fiction,58\n5,North,factual,35\n5,North,film,12\n5,South,fiction,47\n5,South,factual,50\n5,South,film,10\n" +
+    "6,North,fiction,52\n6,North,factual,32\n6,North,film,16\n6,South,fiction,49\n6,South,factual,52\n6,South,film,10\n";
+  var LOANS_PY = P`
+"""The analysis behind the page. It never mentions Streamlit."""
+import pandas as pd
+
+
+def load(path):
+    df = pd.read_csv(path)
+    df["branch"] = df["branch"].str.strip()
+    return df
+
+
+def choose(df, branch="All", first=1):
+    """The rows for one branch (or All), from one week on."""
+    keep = df["week"] >= first
+    if branch != "All":
+        keep &= df["branch"] == branch
+    return df[keep]
+
+
+def by_week(df):
+    return df.groupby("week", as_index=False)["loans"].sum()
+
+
+def by_kind(df):
+    return df.groupby("kind", as_index=False)["loans"].sum()
+
+
+def headline(df):
+    """The numbers for the top of the page."""
+    weeks = by_week(df)["loans"]
+    return {"total": int(weeks.sum()),
+            "week": float(weeks.mean()),
+            "gaps": int(df["loans"].isna().sum())}` + "\n";
+  var LF = { "loans.csv": LOANS, "loans.py": LOANS_PY };
+
+  function ftxt(x, y, t, o) { o = o || {}; return { text: [x, y], t: t, size: o.size || 11.5, c: o.c || "text2", b: !!o.b, pos: o.pos || "e" }; }
+  function box(x0, y0, x1, y1, c, a) { return { poly: [[x0, y0], [x0, y1], [x1, y1], [x1, y0]], fill: c || "accent", alpha: a == null ? 0.35 : a, c: c || "accent", w: 1.2 }; }
+  function rule(x0, y0, x1, y1, c, w) { return { line: [[x0, y0], [x1, y1]], c: c || "muted", w: w || 1.2 }; }
+  /* the page as AppTest read it: branch All, from week 1 */
+  var PAGE = (function () {
+    var it = [box(4, 4, 150, 316, "muted", 0.1), ftxt(16, 28, "Branch"), box(16, 38, 138, 62, "muted", 0.05), ftxt(24, 50, "All", { c: "text" }),
+      ftxt(16, 88, "From week"), rule(18, 108, 136, 108, "muted", 3), { pt: [20, 108], c: "accent", r: 5 }, ftxt(16, 126, "1", { c: "accent" }),
+      ftxt(170, 24, "Library loans", { b: true, c: "text", size: 17 }), ftxt(170, 44, "Two branches, six weeks. The data is made up.", { size: 10.5 }),
+      ftxt(170, 68, "Loans"), ftxt(170, 90, "1,239", { c: "text", size: 18 }), ftxt(400, 68, "Mean a week"), ftxt(400, 90, "206.5", { c: "text", size: 18 }),
+      box(170, 106, 630, 130, "accent2", 0.18), ftxt(180, 118, "Rows with no count, left out: 1", { c: "text" }),
+      ftxt(170, 150, "Loans each week", { b: true, c: "text" }), ftxt(410, 150, "Loans by kind", { b: true, c: "text" })];
+    var px = function (i) { return 200 + i * 34; }, py = function (v) { return 286 - v * 0.5; };
+    it.push(rule(190, 286, 384, 286), ftxt(186, 286, "0", { pos: "w", size: 10 }), ftxt(186, py(200), "200", { pos: "w", size: 10 }));
+    [205, 211, 206, 194, 212, 211].forEach(function (v, i, a) { if (i) it.push(rule(px(i - 1), py(a[i - 1]), px(i), py(v), "accent", 2.4)); it.push(ftxt(px(i), 300, String(i + 1), { pos: "c", size: 10 })); });
+    it.push(rule(416, 286, 620, 286));
+    [["fiction", 613], ["factual", 493], ["film", 133]].forEach(function (k, i) { var x = 428 + i * 66, h = k[1] * 0.17; it.push(box(x, 286, x + 46, 286 - h), ftxt(x + 23, 300, k[0], { pos: "c", size: 10 }), ftxt(x + 23, 278 - h, String(k[1]), { pos: "c", size: 10 })); });
+    return { fig: { w: 640, h: 322, items: it, cap: "A sketch of the page, drawn from the values the test below read. On a real page the two charts sit one under the other, and the tick box comes last." } };
+  })();
+
+  K.add({ concepts: {
+    "da-rerun": { name: "Reruns and state", lesson: "PA3.6", about: "the whole script, again, at every click" },
+    "da-pagecache": { name: "Caching a load", lesson: "PA3.6", about: "read once, and hand out copies" },
+    "da-apart": { name: "Analysis apart from the page", lesson: "PA3.6", about: "functions you can test, a page that only shows" }
+  } });
+
+  K.lesson("PA3.6", {
+    notes: [
+      page("The problem it solves"),
+      { ul: [
+        "Your analysis answers one question. Then someone asks: \"and for South only?\"",
+        "You could change a line and run it again. They cannot.",
+        "A **dashboard** is a page with the numbers, the charts and a few controls, so they can ask for themselves.",
+        "**Streamlit** is a library that makes such a page from a Python script, with no HTML."
+      ] },
+      call("note", "Two places", [
+        "Streamlit does **not** run in this app. Its page runs on your own computer, and is shown here with what its own test tool printed.",
+        "The analysis behind the page does run here. So do the tasks."
+      ]),
+      page("Core idea"),
+      { ul: [
+        "Keep two files. `loans.py` does the analysis. `page.py` only shows it.",
+        "The data is `loans.csv`: a made-up library, two branches, six weeks, three kinds of loan."
+      ] },
+      py("loans.py", LOANS_PY.replace(/\n$/, "")),
+      run("numbers", "the analysis, with no page at all", P`
+import loans
+
+df = loans.load("loans.csv")
+for branch in ["All", "North", "South"]:
+    chosen = loans.choose(df, branch)
+    print(branch, loans.headline(chosen))
+print(loans.by_kind(df).to_string(index=False))`, "", LF),
+      { ul: [ "One row has no count. The function says so, because a page should too." ] },
+      { p: "Now the page. Each `st.` line puts one thing on it, from the top down:" },
+      py("page.py", P`
+import streamlit as st
+
+import loans
+
+
+@st.cache_data
+def load(path):
+    return loans.load(path)
+
+
+st.title("Library loans")
+st.caption("Two branches, six weeks. The data is made up.")
+df = load("loans.csv")
+
+with st.sidebar:
+    branch = st.selectbox("Branch", ["All", "North", "South"])
+    first = st.slider("From week", 1, 6, 1)
+
+chosen = loans.choose(df, branch, first)
+head = loans.headline(chosen)
+
+left, right = st.columns(2)
+left.metric("Loans", f"{head['total']:,}")
+right.metric("Mean a week", f"{head['week']:.1f}")
+if head["gaps"]:
+    st.warning(f"Rows with no count, left out: {head['gaps']}")
+
+st.subheader("Loans each week")
+st.line_chart(loans.by_week(chosen), x="week", y="loans")
+st.subheader("Loans by kind")
+st.bar_chart(loans.by_kind(chosen), x="kind", y="loans", sort="-loans")
+
+if st.checkbox("Show the rows"):
+    st.dataframe(chosen, hide_index=True)`),
+      PAGE,
+      { h: "Run it on your own computer" },
+      { ul: [ "Put the three files in one folder. Make a virtual environment there (PY3.1), then:" ] },
+      text("in the terminal", P`
+pip install streamlit==1.69.0
+streamlit run page.py --server.address localhost`),
+      text("what it prints", P`
+  You can now view your Streamlit app in your browser.
+
+  URL: http://localhost:8501`),
+      { ul: [
+        "Open that address. `localhost` means this computer, and 8501 is Streamlit's usual port.",
+        "Leave `--server.address localhost` out, and other devices on your network may be able to open the page too.",
+        "Save a change to the file, and the page offers to rerun. Ctrl + C in the terminal stops it.",
+        "Streamlit sends usage statistics to its makers unless you add `--browser.gatherUsageStats false`."
+      ] },
+      page("Rules"),
+      { ul: [
+        "**Every change to a control runs the whole script again, from top to bottom.**",
+        "A **widget** is a control. `st.slider(...)` draws one **and** returns its value now. There are no event handlers to write, unlike a C# window.",
+        "An ordinary variable is made again on every run, so it forgets.",
+        "What must last goes in **`st.session_state`**, a dictionary that outlives the run. There is one for each open page."
+      ] },
+      run("rerun", "a model of three clicks, in plain Python", P`
+def page(clicked, state):
+    clicks = 0                       # made again on every run
+    if clicked:
+        clicks += 1
+        state["saved"] += 1
+    print(f"clicks {clicks}, saved {state['saved']}")
+
+state = {"saved": 0}                 # stands in for st.session_state
+for clicked in [False, True, True, True]:
+    page(clicked, state)`),
+      py("counter.py: the same in Streamlit", P`
+import streamlit as st
+
+clicks = 0
+if "saved" not in st.session_state:
+    st.session_state["saved"] = 0
+
+if st.button("Click me"):
+    clicks += 1
+    st.session_state["saved"] += 1
+
+st.write(f"clicks {clicks}, saved {st.session_state['saved']}")`),
+      text("the line on the page, at first and after each of three clicks", P`
+clicks 0, saved 0
+clicks 1, saved 1
+clicks 1, saved 2
+clicks 1, saved 3`),
+      { ul: [ "The `if ... not in` line sets the start value once. Without it, every run would set `saved` back to 0." ] },
+      { h: "Caching: do the slow part once" },
+      { ul: [
+        "A rerun would read the file again at every click.",
+        "`@st.cache_data` above a function keeps its answers. The same arguments again give the kept answer, without running the function.",
+        "You know the idea: `functools.cache`, from PY2.10."
+      ] },
+      run("cache", "four runs of a page, one read a file", P`
+from functools import cache
+import loans
+
+@cache
+def load(path):
+    print("reading", path)
+    return loans.load(path)
+
+for branch in ["All", "North", "South", "All"]:
+    chosen = loans.choose(load("loans.csv"), branch)
+    print(branch, loans.headline(chosen)["total"])`, "", LF),
+      { ul: [
+        "One difference matters. `functools.cache` hands out the **same** table each time. `st.cache_data` hands out a fresh **copy**.",
+        "So on a page, changing the table you got cannot spoil the kept one."
+      ] },
+      page("Variations"),
+      { h: "Widgets become arguments" },
+      { ul: [ "The page asks. The function gets plain values. So you can try every setting without a page:" ] },
+      run("settings", "what a few settings would show", P`
+import loans
+
+df = loans.load("loans.csv")
+for branch, first in [("All", 1), ("South", 1), ("South", 4)]:
+    head = loans.headline(loans.choose(df, branch, first))
+    print(f"{branch:<6}from week {first}: {head['total']:>5,} loans, {head['week']:.1f} a week, gaps {head['gaps']}")`, "", LF),
+      { table: { head: ["Widget", "Gives you"], rows: [
+        ["`st.selectbox(\"Branch\", names)`", "the chosen item"],
+        ["`st.multiselect(\"Kinds\", kinds)`", "a list, perhaps empty"],
+        ["`st.slider(\"From week\", 1, 6, 1)`", "a number: lowest, highest, start"],
+        ["`st.checkbox(\"Show the rows\")`", "True or False"],
+        ["`st.button(\"Reset\")`", "True only in the run its click caused"],
+        ["`st.text_input(\"Name\")`", "text, always"]
+      ] } },
+      { h: "Layout" },
+      { ul: [
+        "`with st.sidebar:` puts what is inside it in a panel at the side.",
+        "`left, right = st.columns(2)` makes two columns. Call `left.metric(...)` to write in one.",
+        "`st.tabs([\"Weeks\", \"Kinds\"])` gives tabs, used the same way.",
+        "Put the answer at the top: headline numbers, then charts, then rows for anyone who wants them."
+      ] },
+      { h: "Charts need tidy data" },
+      { ul: [
+        "`st.line_chart` and `st.bar_chart` take a table, and the names of its x and y columns.",
+        "Bars of text sort A to Z unless you say. `sort=\"-loans\"` puts the largest first.",
+        "For labels, notes and limits, draw with matplotlib (PA2.4) and call `st.pyplot(fig)`."
+      ] },
+      run("chartdata", "check the numbers a chart will draw", P`
+import loans
+
+df = loans.load("loans.csv")
+weeks = loans.by_week(df)
+print(dict(zip(weeks["week"].tolist(), weeks["loans"].astype(int).tolist())))
+north4 = df[(df["branch"] == "North") & (df["week"] == 4)]
+print(north4.to_string(index=False))`, "", LF),
+      { ul: [ "The line dips in week 4. That is not a quiet week: North's films were never counted. This is why the page shows its warning." ] },
+      { h: "Nothing to show" },
+      { ul: [ "A reader will find the setting with no rows. Decide what the page says then." ] },
+      run("empty", "a table with no rows", P`
+import loans
+
+df = loans.load("loans.csv")
+none = loans.choose(df, "East")
+print(len(none), loans.headline(none))
+if none.empty:
+    print("No loans match these settings.")`, "", LF),
+      { ul: [ "On the page: `if chosen.empty:`, then `st.warning(...)`, then `st.stop()`, which ends the run there." ] },
+      page("Under the hood"),
+      { h: "Testing the analysis" },
+      { ul: [ "The functions take a table and return a value, so they are tested like any others (PY3.3)." ] },
+      run("checks", "facts that must hold, whatever the data", P`
+import loans
+
+df = loans.load("loans.csv")
+
+def test_branches_add_up():
+    parts = [loans.headline(loans.choose(df, b))["total"] for b in ["North", "South"]]
+    assert sum(parts) == loans.headline(df)["total"]
+
+def test_charts_agree():
+    assert loans.by_week(df)["loans"].sum() == loans.by_kind(df)["loans"].sum()
+
+def test_first_week():
+    assert loans.choose(df, first=4)["week"].min() == 4
+
+for test in [test_branches_add_up, test_charts_agree, test_first_week]:
+    test()
+    print("ok", test.__name__)`, "", LF),
+      { h: "Testing the page" },
+      { ul: [ "Streamlit's `AppTest` runs a page with no browser. It moves the widgets, and reads what the page shows. This is how the page above was checked." ] },
+      py("try_page.py, on your own computer", P`
+from streamlit.testing.v1 import AppTest
+
+
+def show(page):
+    print([f"{m.label}: {m.value}" for m in page.metric],
+          [w.value for w in page.warning])
+
+
+page = AppTest.from_file("page.py").run()
+print(page.title[0].value, "| errors:", len(page.exception))
+show(page)
+
+page.selectbox[0].select("South").run()
+show(page)
+
+page.slider[0].set_value(4).run()
+show(page)
+
+print("tables:", len(page.dataframe))
+page.checkbox[0].check().run()
+print("tables:", len(page.dataframe), page.dataframe[0].value.shape)`),
+      text("what it prints", P`
+Library loans | errors: 0
+['Loans: 1,239', 'Mean a week: 206.5'] ['Rows with no count, left out: 1']
+['Loans: 615', 'Mean a week: 102.5'] []
+['Loans: 325', 'Mean a week: 108.3'] []
+tables: 0
+tables: 1 (9, 4)`),
+      { ul: [
+        "Each `.run()` is one rerun. The numbers match the listings above.",
+        "It may also print a warning about a missing `ScriptRunContext`. Here you can ignore it."
+      ] },
+      page("Pitfalls"),
+      { h: "A colon missing after with — SyntaxError" },
+      run("pit-colon", "with opens a block, as if does", P`
+import streamlit as st
+
+with st.sidebar
+    st.write("Settings")`),
+      { h: "State read before it is set — KeyError" },
+      run("pit-state", "the first run has nothing saved", P`
+state = {}                    # st.session_state starts empty
+state["saved"] += 1`),
+      { h: "Text from a text box — TypeError" },
+      run("pit-text", "a slider or a number box gives a number", P`
+import loans
+
+df = loans.load("loans.csv")
+typed = "4"                   # what st.text_input gives
+print(loans.choose(df, "All", typed))`, "", LF),
+      { h: "Changing a cached table" },
+      run("pit-shared", "functools.cache hands out the same object", P`
+from functools import cache
+import loans
+
+@cache
+def load(path):
+    return loans.load(path)
+
+for _ in range(3):
+    df = load("loans.csv")
+    df["loans"] = df["loans"] * 2
+    print(int(df["loans"].sum()))`, "", LF),
+      { ul: [ "The true total is 1,239. Take a `.copy()` first, or use `st.cache_data`." ] },
+      { h: "Two widgets with the same label" },
+      { ul: [
+        "Two sliders both written `st.slider(\"Weeks\", 1, 6)` stop the page: \"There are multiple `slider` elements with the same auto-generated ID.\"",
+        "Give each its own `key=\"...\"`."
+      ] },
+      { h: "Run with python" },
+      { ul: [ "`python page.py` shows no page, only warnings. Use `streamlit run page.py`." ] },
+      page("Choosing"),
+      { table: { head: ["They need", "Make"], rows: [
+        ["one answer, once", "a sentence and a chart (PA3.7)"],
+        ["the same report each month", "a script that writes a file"],
+        ["to explore with you", "a notebook (PY3.6)"],
+        ["to ask their own questions", "a dashboard"]
+      ] } },
+      { ul: [ "Each control is a question the reader must answer. Two or three are plenty." ] },
+      page("Connections"),
+      { ul: [
+        "**Back:** PA2.3 and PA2.4 charts; PY2.10 decorators and `cache`; PY3.1 environments.",
+        "**Next:** PA3.7 decides what the page should say first.",
+        "**Later:** the capstone CPA puts a page over a term of study data.",
+        "**C#:** a desktop window keeps its objects and answers events. A Streamlit page starts again each time."
+      ] },
+      page("Good practice"),
+      { ul: [
+        "No arithmetic in `page.py`. If a number needs working out, it needs a function and a test.",
+        "Show what was left out, and where the data came from.",
+        "Before you put a page online, ask who may see the data in it. Never put a password or key in the script."
+      ] },
+      page("Practise"),
+      { ul: [ "**Tasks:** *A page that remembers*, *Read each file once* and *The numbers behind the page*." ] },
+      page("Quick reference"),
+      { table: { head: ["You want", "Write"], rows: [
+        ["start it", "`streamlit run page.py`"],
+        ["a heading, some text", "`st.title(...)`, `st.write(...)`"],
+        ["a headline number", "`st.metric(\"Loans\", \"1,239\")`"],
+        ["a control", "`branch = st.selectbox(\"Branch\", names)`"],
+        ["a side panel", "`with st.sidebar:`"],
+        ["columns", "`left, right = st.columns(2)`"],
+        ["a chart", "`st.line_chart(df, x=\"week\", y=\"loans\")`"],
+        ["a slow load", "`@st.cache_data`"],
+        ["something that lasts", "`st.session_state[\"saved\"]`"],
+        ["stop here", "`st.stop()`"],
+        ["a test", "`AppTest.from_file(\"page.py\").run()`"]
+      ] } }
+    ],
+    practice: {
+      predict: [
+        { id: "p1", src: P`
+def page(click, state):
+    seen = []
+    seen.append(click)
+    state["all"].append(click)
+    print(seen, len(state["all"]))
+
+state = {"all": []}
+for click in ["a", "b", "c"]:
+    page(click, state)`, why: "seen is a new list on every run. The list in state lives on.", concepts: ["da-rerun"] },
+        { id: "p2", src: P`
+from functools import cache
+
+@cache
+def load(name):
+    print("reading", name)
+    return len(name)
+
+print(load("north") + load("south") + load("north"))`, why: "Two different arguments, so two reads. The third call uses the kept answer.", concepts: ["da-pagecache"] },
+        { id: "p3", src: P`
+import pandas as pd
+
+def total(df, least=0):
+    return int(df[df["n"] >= least]["n"].sum())
+
+df = pd.DataFrame({"n": [5, 12, 9]})
+for value in [0, 9, 20]:          # three positions of a slider
+    print(total(df, value))`, why: "Each position is only an argument. Nothing is 20 or more, and an empty sum is 0.", concepts: ["da-apart"] }
+      ],
+      fill: [ { id: "f1", q: "Fill the gap: the table is read once, and `df` can be changed safely.", src: "from functools import cache\nimport pandas as pd\n\n@cache\ndef load():\n    return pd.DataFrame({\"n\": [1, 2]})\n\nfor _ in range(2):\n    df = load().@@()\n    df[\"n\"] += 10\nprint(load()[\"n\"].tolist())", out: "[1, 2]", answer: "copy", concepts: ["da-pagecache"] } ],
+      bug: [ { id: "b1", q: "Three clicks should end with total 3.", src: "def page(state):\n    state[\"total\"] = 0\n    state[\"total\"] += 1\n\nstate = {}\nfor _ in range(3):\n    page(state)\nprint(\"total\", state[\"total\"])", out: "total 3", fixedText: "prints total 3", why: "Every run sets it back to 0. Set it only when it is missing: if \"total\" not in state.", concepts: ["da-rerun"] } ]
+    },
+    flashcards: [
+      ["You move a slider. What does Streamlit run?", "The whole script again, from top to bottom."],
+      ["Where does a value go if it must outlive a rerun?", "`st.session_state`"],
+      ["What does `st.selectbox(...)` return?", "The item chosen now."],
+      ["What does `@st.cache_data` save you?", "Running the function again for arguments it has already seen."],
+      ["`st.cache_data` against `functools.cache`: what do you get back?", "A fresh copy, against the same object each time."],
+      ["Why keep the analysis out of the page file?", "It can be tested, and used again, without a page."],
+      ["How do you start a page?", "`streamlit run page.py`"]
+    ],
+    quiz: [
+      { q: "`count = 0` is on line 3 of a page, and a button's `if` adds 1. After five clicks `count` is…", opts: ["5", "0", "1", "an error"], ans: 2, why: "Each click runs the script again: 0, then 1." },
+      { q: "A cached `load(path)` runs again when…", opts: ["it is called with a new path", "any widget changes", "the page is scrolled", "five minutes have passed"], ans: 0, why: "New arguments, new answer. A time limit is only there if you give ttl=." },
+      { q: "The best place for \"mean loans a week\" is…", opts: ["inside the `st.metric` call", "in the sidebar block", "in `st.session_state`", "in a function in another file"], ans: 3, why: "There it can be tested, and the page only shows it." },
+      { q: "A selection has no rows. The page should…", opts: ["show zeros", "say so, and stop", "show the last selection again", "hide the widgets"], ans: 1, why: "st.warning, then st.stop(). Zeros would look like a measurement." }
+    ]
+  });
+
+  K.add({ tasks: {
+    "PA3.6-clicks": { lesson: "PA3.6", title: "A page that remembers", tier: "warm-up", minutes: 15, concepts: ["da-rerun"], requires: ["py-dict", "py-def"],
+      statement: ["This is a model of a page that adds up study minutes. `page(click, state)` runs once when the page opens, with `click` as `\"\"`, and once more for each line of input.", "A click is `add <minutes>`, `undo` (takes away the last entry; does nothing if there is none) or `clear` (takes away them all).", "On every run, deal with the click, then print the run's number, the total and how many entries there are, as in the example. Keep what must last in `state`, which starts empty."],
+      starter: "import sys\n\n\ndef page(click, state):\n    entries = []\n    runs = 1\n    print(f\"run {runs}: {sum(entries)} minutes, {len(entries)} entries\")\n\n\nstate = {}\npage(\"\", state)\nfor line in sys.stdin:\n    page(line.strip(), state)\n",
+      examples: [{ stdin: "add 30\nadd 45\nundo", out: "run 1: 0 minutes, 0 entries\nrun 2: 30 minutes, 1 entries\nrun 3: 75 minutes, 2 entries\nrun 4: 30 minutes, 1 entries" }],
+      hidden: [{ stdin: "undo\nadd 20\nclear\nadd 5", out: "run 1: 0 minutes, 0 entries\nrun 2: 0 minutes, 0 entries\nrun 3: 20 minutes, 1 entries\nrun 4: 0 minutes, 0 entries\nrun 5: 5 minutes, 1 entries" }, { stdin: "add 10\nadd 10\nundo\nundo\nundo\nadd 7", out: "run 1: 0 minutes, 0 entries\nrun 2: 10 minutes, 1 entries\nrun 3: 20 minutes, 2 entries\nrun 4: 10 minutes, 1 entries\nrun 5: 0 minutes, 0 entries\nrun 6: 0 minutes, 0 entries\nrun 7: 7 minutes, 1 entries" }],
+      hints: ["At the top of page: if \"entries\" not in state, set state[\"entries\"] = [] and state[\"runs\"] = 0.", "Then add 1 to state[\"runs\"], and change state[\"entries\"] with append, pop or clear.", "click.split()[1] is the minutes. Only pop when the list is not empty."],
+      answer: P`
+import sys
+
+
+def page(click, state):
+    if "entries" not in state:
+        state["entries"] = []
+        state["runs"] = 0
+    state["runs"] += 1
+    entries = state["entries"]
+    if click.startswith("add"):
+        entries.append(int(click.split()[1]))
+    elif click == "undo" and entries:
+        entries.pop()
+    elif click == "clear":
+        entries.clear()
+    print(f"run {state['runs']}: {sum(entries)} minutes, {len(entries)} entries")
+
+
+state = {}
+page("", state)
+for line in sys.stdin:
+    page(line.strip(), state)` },
+    "PA3.6-once": { lesson: "PA3.6", title: "Read each file once", tier: "core", minutes: 18, concepts: ["da-pagecache"], requires: ["py-cache", "pd-column"],
+      statement: ["`slow.read(name)` reads a CSV with a `loans` column, and prints `reading <name>` each time it does. Do not change `slow.py`.", "Each line of input is one run of a page: a file name, and a number to add to **every** row for that run only. Print the name and the total of the new column.", "Each file may be read only once, the first time it is needed. A number added in one run must not be there in the next."],
+      fs: { "slow.py": "import pandas as pd\n\n\ndef read(name):\n    print(\"reading\", name)\n    return pd.read_csv(name)\n", "north.csv": "week,loans\n1,40\n2,50\n3,45\n", "south.csv": "week,loans\n1,20\n2,30\n" },
+      starter: "import sys\n\nimport slow\n\nfor line in sys.stdin:\n    name, extra = line.split()\n    df = slow.read(name)\n    df[\"loans\"] += int(extra)\n    print(name, df[\"loans\"].sum())\n",
+      examples: [{ stdin: "north.csv 0\nnorth.csv 10\nnorth.csv 1", out: "reading north.csv\nnorth.csv 135\nnorth.csv 165\nnorth.csv 138" }],
+      hidden: [{ stdin: "south.csv 5\nnorth.csv 2\nsouth.csv 0\nnorth.csv 0", out: "reading south.csv\nsouth.csv 60\nreading north.csv\nnorth.csv 141\nsouth.csv 50\nnorth.csv 135" }, { stdin: "south.csv 100\nsouth.csv 100", out: "reading south.csv\nsouth.csv 250\nsouth.csv 250" }],
+      hints: ["Write load(name) with @cache above it, which returns slow.read(name).", "The cache hands out the same table each time, so do not change that one.", "df = load(name).copy() gives this run a table of its own."],
+      answer: P`
+import sys
+from functools import cache
+
+import slow
+
+
+@cache
+def load(name):
+    return slow.read(name)
+
+
+for line in sys.stdin:
+    name, extra = line.split()
+    df = load(name).copy()
+    df["loans"] += int(extra)
+    print(name, df["loans"].sum())` },
+    "PA3.6-panel": { lesson: "PA3.6", title: "The numbers behind the page", tier: "core", minutes: 20, concepts: ["da-apart"], requires: ["pd-mask", "pd-groupby", "py-def"],
+      statement: ["`loans.csv` has the columns `week`, `branch`, `kind` and `loans`. Some branch names have a space at the end, and some counts are missing.", "Write `headline(df, branch, first)`. It keeps one branch (or every branch, for `All`) from week `first` on, and **returns** what the page will show. It prints nothing.", "Each line of input is one setting: a branch, then a week. Print one line for it: the total, the mean of the weekly totals to one decimal place, and the number of rows with no count, as in the example. A missing count adds nothing to its week, but the week still counts in the mean. When no rows match, print `Nothing matches`."],
+      fs: { "loans.csv": LOANS },
+      starter: "import sys\n\nimport pandas as pd\n\n\ndef headline(df, branch, first):\n    return None\n\n\ndf = pd.read_csv(\"loans.csv\")\nfor line in sys.stdin:\n    branch, first = line.split()\n    print(headline(df, branch, int(first)))\n",
+      examples: [{ stdin: "All 1\nSouth 4\nEast 1", out: "1239 loans, 206.5 a week, 1 missing\n325 loans, 108.3 a week, 0 missing\nNothing matches" }],
+      hidden: [{ stdin: "North 4\nSouth 1\nAll 7\nAll 6", out: "292 loans, 97.3 a week, 1 missing\n615 loans, 102.5 a week, 0 missing\nNothing matches\n211 loans, 211.0 a week, 0 missing" }, { stdin: "North 1\nSouth 2", fs: { "loans.csv": "week,branch,kind,loans\n1,North ,film,4\n1,North,fiction,6\n2,North,film,\n2,South,film,3\n3,South ,film,8\n" }, out: "10 loans, 5.0 a week, 1 missing\n11 loans, 5.5 a week, 0 missing" }],
+      rules: [uses(/\breturn\b[^\n]*\S/, "Return the numbers from the function.")],
+      hints: ["Tidy the names once, before the loop: df[\"branch\"].str.strip().", "groupby(\"week\")[\"loans\"].sum() gives the weekly totals. A week with only missing counts has a total of 0, and still counts as a week.", "isna().sum() counts the gaps, and .empty finds a table with no rows."],
+      answer: P`
+import sys
+
+import pandas as pd
+
+
+def headline(df, branch, first):
+    keep = df["week"] >= first
+    if branch != "All":
+        keep &= df["branch"] == branch
+    chosen = df[keep]
+    if chosen.empty:
+        return None
+    weeks = chosen.groupby("week")["loans"].sum()
+    return int(weeks.sum()), weeks.mean(), int(chosen["loans"].isna().sum())
+
+
+df = pd.read_csv("loans.csv")
+df["branch"] = df["branch"].str.strip()
+for line in sys.stdin:
+    branch, first = line.split()
+    found = headline(df, branch, int(first))
+    if found is None:
+        print("Nothing matches")
+    else:
+        total, mean, gaps = found
+        print(f"{total} loans, {mean:.1f} a week, {gaps} missing")` }
+  } });
+
+  K.add({ cards: {
+    "pa36-rerun": { lesson: "PA3.6", kind: "predict", concepts: ["da-rerun"], vary: function (r) {
+      var xs = some(r, 3, 1, 9), name = pick(r, ["total", "score", "minutes"]);
+      return { prompt: "Each call of `page` is one rerun. What does this print?",
+        src: "def page(value, state):\n    here = 0\n    here += value\n    state[\"" + name + "\"] = state.get(\"" + name + "\", 0) + value\n    print(here, state[\"" + name + "\"])\n\nstate = {}\nfor value in [" + xs.join(", ") + "]:\n    page(value, state)",
+        why: "here starts again on every run. The value in state keeps growing." }; } },
+    "pa36-cache": { lesson: "PA3.6", kind: "write", concepts: ["da-pagecache"], vary: function (r) {
+      var xs = some(r, 3, 2, 30), k = 2 + r(4), word = pick(r, ["reading", "loading", "opening"]);
+      var head = "from functools import cache\nimport pandas as pd\n\ndef load():\n    print(\"" + word + "\")\n    return pd.DataFrame({\"n\": [" + xs.join(", ") + "]})\n";
+      return { prompt: "Make `load` run its body only once. Then, twice over: get the table, multiply `n` by " + k + " in a copy, and print its total. Both totals must be the same.", starter: head,
+        cases: [{ stdin: "", out: word + "\n" + k * sum(xs) + "\n" + k * sum(xs) }], rules: [uses(/@\s*(functools\.)?(lru_)?cache|cache\s*\(\s*load/, "Use a cache.")],
+        answer: head.replace("def load", "@cache\ndef load") + "\nfor _ in range(2):\n    df = load().copy()\n    df[\"n\"] = df[\"n\"] * " + k + "\n    print(df[\"n\"].sum())" }; } },
+    "pa36-apart": { lesson: "PA3.6", kind: "write", concepts: ["da-apart"], vary: function (r) {
+      var xs = some(r, 5, 1, 20), a = 3 + r(6), b = a + 3 + r(6);
+      var tot = function (m) { return sum(xs.filter(function (x) { return x >= m; })); };
+      var head = "import pandas as pd\n\ndf = pd.DataFrame({\"n\": [" + xs.join(", ") + "]})\n";
+      return { prompt: "A slider will give the least `n` to keep. Write `total(df, least)`, which **returns** the total of the rows kept. Then print it for " + a + " and for " + b + ".", starter: head,
+        cases: [{ stdin: "", out: tot(a) + "\n" + tot(b) }], rules: [uses(/def\s+total\s*\([\s\S]*\breturn\b/, "Write total, and return the number.")],
+        answer: head + "\ndef total(df, least):\n    return df[df[\"n\"] >= least][\"n\"].sum()\n\nprint(total(df, " + a + "))\nprint(total(df, " + b + "))" }; } }
+  } });
 })();
