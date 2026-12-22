@@ -27,7 +27,10 @@
     "py-enum": { name: "Enums", lesson: "PY2.6", about: "a fixed set of named choices" },
     "py-inherit": { name: "Inheritance and super", lesson: "PY2.7", about: "class Savings(Account)" },
     "py-duck": { name: "Duck typing", lesson: "PY2.7", about: "the right methods are enough" },
-    "py-abc": { name: "Abstract base classes", lesson: "PY2.7", about: "ABC and @abstractmethod" }
+    "py-abc": { name: "Abstract base classes", lesson: "PY2.7", about: "ABC and @abstractmethod" },
+    "py-iter": { name: "Iterators", lesson: "PY2.8", about: "iter, next and StopIteration" },
+    "py-yield": { name: "Generators and yield", lesson: "PY2.8", about: "a function that pauses" },
+    "py-lazy": { name: "Lazy pipelines", lesson: "PY2.8", about: "one item at a time, used once" }
   } });
 
   /* ================================================================
@@ -702,6 +705,243 @@ print(Admin("Ada").show())`, out: "Ada (admin)", fixedText: "prints Ada (admin)"
     ]
   });
 
+  /* ================================================================
+     PY2.8 Iterators and generators
+     ================================================================ */
+  K.lesson("PY2.8", {
+    notes: [
+      page("The problem it solves"),
+      { ul: [ "A list holds everything at once. For a file of ten million lines that is slow, and it may not fit.", "Often you need one item, then the next, and never the whole.", "An **iterator** hands over one item at a time. A **generator** is the easy way to write one: an ordinary function with `yield` in it.", "You have used iterators all along: every `for` loop asks one for its items." ] },
+      page("Core idea"),
+      run("next", "iter gets an iterator, next takes one item", P`
+names = ["Ada", "Bo"]
+it = iter(names)
+print(next(it))
+print(next(it))
+try:
+    next(it)
+except StopIteration:
+    print("Nothing left")`),
+      run("for", "what a for loop really does", P`
+names = ["Ada", "Bo"]
+
+for name in names:
+    print(name)
+
+it = iter(names)
+while True:
+    try:
+        name = next(it)
+    except StopIteration:
+        break
+    print(name)`),
+      { ul: [ "`for` calls `iter` once, then `next` again and again.", "`StopIteration` is the signal for \"no more\". The loop catches it for you." ] },
+      run("yield", "yield hands over a value and pauses", P`
+def countdown(n):
+    print("(start)")
+    while n > 0:
+        yield n
+        print("(back again)")
+        n -= 1
+    print("(end)")
+
+for x in countdown(2):
+    print("got", x)`),
+      { ul: [ "Follow the order. The function stops at `yield`, the loop body runs, then the function carries on from **where it stopped**, with its variables as they were.", "When the function ends, the loop ends." ] },
+      page("Rules"),
+      { ul: [
+        "A function with `yield` anywhere in it is a **generator function**.",
+        "Calling it runs **none** of its body. It gives you a generator, which starts at the first `next`.",
+        "A list can be looped over many times. An iterator goes forwards **once**, and then it is used up.",
+        "`next(it, default)` gives the default when nothing is left.",
+        "A generator has no `len` and no `[0]`: nobody knows yet what is coming.",
+        "`list(gen)` collects whatever is left."
+      ] },
+      run("once", "used up after one pass", P`
+def evens(limit):
+    for n in range(0, limit, 2):
+        yield n
+
+g = evens(7)
+print(next(g))
+print(list(g))
+print(list(g))
+print(next(g, "none"))`),
+      page("Variations"),
+      { h: "A generator in one line" },
+      run("genexp", "a comprehension in round brackets", P`
+words = ["tea", "sandwich", "cake"]
+lengths = (len(w) for w in words)
+print(next(lengths))
+print(sum(len(w) for w in words))
+print(any(len(w) > 5 for w in words))`),
+      { ul: [ "As the only argument, it needs no second pair of brackets.", "`any` stops at the first match, so later words are never measured." ] },
+      { h: "No end at all" },
+      run("infinite", "take what you need with islice", P`
+from itertools import islice
+
+def doubles(n):
+    while True:
+        yield n
+        n *= 2
+
+print(list(islice(doubles(1), 8)))
+for n in doubles(3):
+    if n > 50:
+        break
+print(n)`),
+      { h: "Handing on another iterable" },
+      run("from", "yield from passes on each item", P`
+def menu():
+    yield "Menu"
+    yield from ["tea", "cake"]
+    yield from range(2)
+
+print(list(menu()))`),
+      { h: "A pipeline" },
+      run("pipeline", "each stage pulls from the one before", P`
+import sys
+
+lines = (line.strip() for line in sys.stdin)
+full = (line for line in lines if line)
+marks = (int(line.split(",")[1]) for line in full)
+print(max(marks))`, "Ada,72\n\nBo,91\nCy,64"),
+      { ul: [ "Nothing is read until `max` asks. Then one line at a time goes through all three stages." ] },
+      { h: "Ready-made: itertools" },
+      run("itertools", "count, chain and groupby", P`
+from itertools import chain, count, groupby
+
+ids = count(100)
+print(next(ids), next(ids))
+print(list(chain([1, 2], (3, 4), "ab")))
+
+words = ["cat", "tea", "ox", "bird", "pi"]
+words.sort(key=len)
+for size, group in groupby(words, key=len):
+    print(size, list(group))`),
+      { ul: [ "`groupby` groups **neighbours** with the same key, so sort by that key first." ] },
+      { h: "Making your own class loop" },
+      run("class", "__iter__ written as a generator", P`
+class Playlist:
+    def __init__(self, songs):
+        self.songs = songs
+
+    def __iter__(self):
+        for i, song in enumerate(self.songs, start=1):
+            yield f"{i}. {song}"
+
+p = Playlist(["Rain", "Dawn"])
+print(list(p))
+print(list(p))`),
+      page("Under the hood"),
+      { ul: [
+        "Something you can loop over, an **iterable**, has `__iter__`, which returns an iterator.",
+        "An **iterator** has `__next__`, and its own `__iter__` returns itself.",
+        "Each loop over a list asks for a **new** iterator, so it starts again. A generator is its own iterator, so it cannot.",
+        "A paused generator keeps its variables and its place. It holds one item, however long the sequence."
+      ] },
+      run("proof", "one is new each time, the other is itself", P`
+xs = [1, 2, 3]
+print(iter(xs) is iter(xs))
+g = (x for x in xs)
+print(iter(g) is g)`),
+      page("Pitfalls"),
+      { h: "yield outside a function — SyntaxError" },
+      run("pit-outside", "it belongs inside def", P`
+for n in range(3):
+    yield n`),
+      { h: "Looping twice over one generator" },
+      run("pit-twice", "no error: the second pass is empty", P`
+marks = (int(w) for w in "72 48 91".split())
+print(max(marks))
+print(sum(marks))`),
+      { h: "Calling the function and nothing happens" },
+      run("pit-call", "the body never ran", P`
+def greet(names):
+    for name in names:
+        print("Hello", name)
+        yield name
+
+greet(["Ada", "Bo"])
+print("Done")`),
+      { h: "Asking for its length — TypeError" },
+      run("pit-len", "a generator does not know", P`
+evens = (n for n in range(10) if n % 2 == 0)
+print(len(evens))`),
+      { h: "next with nothing left — StopIteration" },
+      run("pit-empty", "give next a default", P`
+big = (n for n in [3, 5, 8] if n > 10)
+print(next(big))`),
+      { h: "groupby without sorting" },
+      run("pit-group", "tea turns up twice", P`
+from itertools import groupby
+
+orders = ["tea", "tea", "cake", "tea"]
+for name, group in groupby(orders):
+    print(name, len(list(group)))`),
+      page("Choosing"),
+      { table: { head: ["You need", "Use"], rows: [["the items more than once, or by position", "a list"], ["one pass over something long", "a generator"], ["a short filter fed to `sum`, `max`, `any`", "a generator expression"], ["the first few", "`islice(gen, n)`"], ["the first match", "`next(gen, None)`"]] } },
+      page("Connections"),
+      { ul: [ "**Back:** PY1.8 comprehensions; PY2.2, where a file gave you one line at a time. A file is an iterator.", "**In C#:** `IEnumerable` and `yield return` (9.11), and LINQ's deferred execution (9.10).", "**Next:** PY2.9 uses one `yield` to write a `with` block." ] },
+      page("Good practice"),
+      { ul: [ "`yield` items rather than building a list only to loop over it.", "Return a list when the caller will want it twice.", "Keep each stage of a pipeline to one job, with a name that says it." ] },
+      page("Practise"),
+      { ul: [ "**Tasks:** *Pairs of lines*, *First errors* and *Flatten*." ] },
+      page("Quick reference"),
+      { table: { head: ["Write", "Gives"], rows: [["`iter(xs)`", "an iterator over `xs`"], ["`next(it)`", "the next item, or StopIteration"], ["`next(it, None)`", "the next item, or `None`"], ["`yield x`", "hands over `x` and pauses"], ["`yield from xs`", "hands over each item of `xs`"], ["`(f(x) for x in xs)`", "a generator in one line"], ["`islice(gen, 5)`", "the first five"], ["`count(1)`", "1, 2, 3, … for ever"], ["`chain(a, b)`", "all of `a`, then all of `b`"], ["`groupby(xs, key=f)`", "runs of neighbours with the same key"]] } }
+    ],
+    practice: {
+      predict: [
+        { id: "p1", src: P`
+it = iter("abcd")
+next(it)
+print(next(it))
+print(list(it))`, why: "Two items are taken by next, and list collects the rest.", concepts: ["py-iter"] },
+        { id: "p2", src: P`
+def steps():
+    print("one")
+    yield 1
+    print("two")
+    yield 2
+
+g = steps()
+print("made")
+print(next(g))`, why: "Making the generator runs nothing; next runs it as far as the first yield.", concepts: ["py-yield"] },
+        { id: "p3", src: P`
+def check(n):
+    print("checking", n)
+    return n > 1
+
+print(any(check(n) for n in [1, 2, 3]))`, why: "any stops at 2, so 3 is never checked.", concepts: ["py-lazy"] }
+      ],
+      fill: [ { id: "f1", q: "Fill the gap so the generator hands over each square.", src: P`
+def squares(n):
+    for i in range(1, n + 1):
+        @@ i * i
+
+print(list(squares(4)))`, out: "[1, 4, 9, 16]", answer: "yield", concepts: ["py-yield"] } ],
+      bug: [ { id: "b1", q: "It should print how many marks there are and their total: 3 211.", src: P`
+marks = (int(w) for w in "72 48 91".split())
+count = len(list(marks))
+print(count, sum(marks))`, out: "3 211", fixedText: "prints 3 211", why: "list used the generator up, so sum had nothing. Make marks a list, with square brackets.", concepts: ["py-lazy"] } ]
+    },
+    flashcards: [
+      ["What does a `for` loop call to get each item?", "`next`, on the iterator that `iter` gave it."],
+      ["How does an iterator say it has finished?", "It raises `StopIteration`."],
+      ["What does calling a generator function run?", "Nothing yet: the body starts at the first `next`."],
+      ["What happens at `yield`?", "The value is handed over and the function pauses there."],
+      ["Loop over a generator a second time?", "It is empty: a generator is used up once."],
+      ["First match, or `None`?", "`next((x for x in xs if test(x)), None)`"],
+      ["What must you do before `groupby`?", "Sort by the same key."]
+    ],
+    quiz: [
+      { q: "`g = (n * n for n in range(10**9))` takes…", opts: ["almost no time or memory", "a gigabyte of memory", "several minutes to run", "an error: too many items"], ans: 0, why: "Nothing is worked out until something asks for an item." },
+      { q: "Which makes a function a generator?", opts: ["Its name", "Returning a list", "A yield in its body", "A decorator above it"], ans: 2, why: "One yield anywhere is enough." },
+      { q: "`next(it, 0)` on a finished iterator…", opts: ["raises StopIteration", "starts again from the first item", "returns None", "returns 0"], ans: 3, why: "The second argument is the default." },
+      { q: "Why can you loop over a list twice?", opts: ["Lists are copied by for", "Each loop gets a new iterator", "The iterator goes back to the start by itself", "You cannot"], ans: 1, why: "iter(xs) makes a fresh one each time." }
+    ]
+  });
+
   /* ---------------- tasks ---------------- */
   K.add({ tasks: {
     "PY2.6-stock": { lesson: "PY2.6", title: "Stock check", tier: "warm-up", minutes: 12, concepts: ["py-dataclass"], requires: ["py-for", "py-str"],
@@ -928,7 +1168,68 @@ tee = Tee([sys.stdout, counter])
 for number, line in enumerate(sys.stdin, start=1):
     text = line.rstrip("\n")
     print(f"{number}: {text}", file=tee)
-print(f"{counter.lines} lines, {counter.characters} characters")` }
+print(f"{counter.lines} lines, {counter.characters} characters")` },
+    "PY2.8-pairs": { lesson: "PY2.8", title: "Pairs of lines", tier: "warm-up", minutes: 10, concepts: ["py-iter"], requires: ["py-for", "py-str"],
+      statement: ["The input comes in pairs: a name on one line, that person's mark on the next.", "Print `name: mark` for each pair. If the last name has no mark after it, print `name: absent`.", "Take the second line of each pair with `next`."],
+      starter: "import sys\n\nfor line in sys.stdin:\n    print(line.strip())\n",
+      examples: [{ stdin: "Ada\n72\nBo\n48\nCy", out: "Ada: 72\nBo: 48\nCy: absent" }],
+      hidden: [{ stdin: "Di\n91", out: "Di: 91" }, { stdin: "Eve", out: "Eve: absent" }, { stdin: "", out: "" }],
+      rules: [uses(/\bnext\s*\(/, "Use next to take the mark.")],
+      hints: ["A for loop and next can share one iterator: lines = iter(sys.stdin).", "Inside for name in lines:, next(lines, \"absent\") takes the line after it.", "strip() both: each line still has its line end."],
+      answer: P`
+import sys
+
+lines = iter(sys.stdin)
+for name in lines:
+    mark = next(lines, "absent")
+    print(f"{name.strip()}: {mark.strip()}")` },
+    "PY2.8-errors": { lesson: "PY2.8", title: "First errors", tier: "core", minutes: 18, concepts: ["py-lazy", "py-yield"], requires: ["py-iter"],
+      statement: ["The first line of input is a whole number n. The rest is a log, one entry a line, such as `INFO started` or `ERROR disk full`.", "Write a generator `errors(lines)` that yields the message (the text after `ERROR `) of each error.", "Print the first n messages and read **no further** than you need. Then print `Next: ` and the line that comes after the last one you read, or `Next: nothing` at the end of the log."],
+      starter: P`
+import sys
+
+def errors(lines):
+    return [line for line in lines]
+
+n = int(input())
+`,
+      examples: [{ stdin: "2\nINFO started\nERROR disk full\nINFO retry\nERROR no network\nINFO stopped\nERROR late", out: "disk full\nno network\nNext: INFO stopped" }],
+      hidden: [{ stdin: "1\nERROR a\nERROR b", out: "a\nNext: ERROR b" }, { stdin: "3\nINFO x\nERROR only one", out: "only one\nNext: nothing" }, { stdin: "1\nINFO ERROR is a word\nERROR real\nINFO end", out: "real\nNext: INFO end" }],
+      rules: [uses(/\byield\b/, "Write errors as a generator, with yield.")],
+      hints: ["In errors: if line.startswith(\"ERROR \"): yield line[6:].strip()", "islice(errors(sys.stdin), n) stops as soon as it has n messages.", "next(sys.stdin, \"nothing\") is the first line that nobody has read yet."],
+      answer: P`
+import sys
+from itertools import islice
+
+def errors(lines):
+    for line in lines:
+        if line.startswith("ERROR "):
+            yield line[6:].strip()
+
+n = int(input())
+for message in islice(errors(sys.stdin), n):
+    print(message)
+print("Next:", next(sys.stdin, "nothing").strip())` },
+    "PY2.8-flatten": { lesson: "PY2.8", title: "Flatten", tier: "stretch", minutes: 15, concepts: ["py-yield"], requires: ["py-list"],
+      statement: ["Read one line of JSON: a list that may hold numbers, text and more lists, to any depth.", "Write a generator `flatten(items)` that yields every value that is not a list, in order. Print them on one line, split by spaces, then how many there were."],
+      starter: "import json\n\nitems = json.loads(input())\nprint(items)\n",
+      examples: [{ stdin: "[1, [2, [3, 4]], 5]", out: "1 2 3 4 5\n5" }],
+      hidden: [{ stdin: "[[[[\"deep\"]]], [], \"end\"]", out: "deep end\n2" }, { stdin: "[]", out: "\n0" }, { stdin: "[7]", out: "7\n1" }],
+      rules: [uses(/\byield\b/, "Write flatten as a generator, with yield.")],
+      hints: ["isinstance(item, list) tells you whether to go deeper.", "For a list inside the list: yield from flatten(item).", "You need the values twice, to print and to count: collect them with list() once."],
+      answer: P`
+import json
+
+def flatten(items):
+    for item in items:
+        if isinstance(item, list):
+            yield from flatten(item)
+        else:
+            yield item
+
+values = list(flatten(json.loads(input())))
+print(*values)
+print(len(values))` }
   } });
 
   /* ---------------- retrieval cards ---------------- */
@@ -967,6 +1268,24 @@ print(f"{counter.lines} lines, {counter.characters} characters")` }
         answer: "def total(things):\n    return sum(t." + m + "() for t in things)\n\nclass A:\n    def __init__(self, n):\n        self.n = n\n\n    def " + m + "(self):\n        return self.n * " + k + "\n\nclass B:\n    def __init__(self, n):\n        self.n = n\n\n    def " + m + "(self):\n        return self.n * self.n\n\nn = int(input())\nprint(total([A(n), B(n)]))" }; } },
     "py27-abc": { lesson: "PY2.7", kind: "predict", concepts: ["py-abc"], vary: function (r) {
       var w = pick(r, [["Shape", "area", "Square"], ["Exporter", "save", "Csv"], ["Game", "play", "Chess"]]), has = r(2), v = 1 + r(50);
-      return { prompt: "What does this print?", src: "from abc import ABC, abstractmethod\n\nclass " + w[0] + "(ABC):\n    @abstractmethod\n    def " + w[1] + "(self):\n        pass\n\nclass " + w[2] + "(" + w[0] + "):\n    def " + (has ? w[1] : w[1] + "_all") + "(self):\n        return " + v + "\n\nprint(\"ready\")\ntry:\n    x = " + w[2] + "()\n    print(x." + (has ? w[1] : w[1] + "_all") + "())\nexcept TypeError:\n    print(\"cannot create it\")", why: has ? "Every abstract method is written, so the object can be made." : w[1] + " is still abstract, so creating the object raises TypeError." }; } }
+      return { prompt: "What does this print?", src: "from abc import ABC, abstractmethod\n\nclass " + w[0] + "(ABC):\n    @abstractmethod\n    def " + w[1] + "(self):\n        pass\n\nclass " + w[2] + "(" + w[0] + "):\n    def " + (has ? w[1] : w[1] + "_all") + "(self):\n        return " + v + "\n\nprint(\"ready\")\ntry:\n    x = " + w[2] + "()\n    print(x." + (has ? w[1] : w[1] + "_all") + "())\nexcept TypeError:\n    print(\"cannot create it\")", why: has ? "Every abstract method is written, so the object can be made." : w[1] + " is still abstract, so creating the object raises TypeError." }; } },
+    "py28-next": { lesson: "PY2.8", kind: "predict", concepts: ["py-iter"], vary: function (r) {
+      var xs = some(r, 4, 1, 40), k = 1 + r(3);
+      return { prompt: "What does this print?", src: "it = iter([" + xs.join(", ") + "])\n" + "next(it)\n".repeat(k - 1) + "print(next(it))\nprint(sum(it))\nprint(next(it, \"done\"))", why: "Each next takes one item, sum takes all the rest, and then the default is used." }; } },
+    "py28-pause": { lesson: "PY2.8", kind: "predict", concepts: ["py-yield"], vary: function (r) {
+      var a = 1 + r(9), b = 1 + r(9), n = 1 + r(2);
+      return { prompt: "What does this print?", src: "def gen():\n    print(\"in\")\n    yield " + a + "\n    print(\"middle\")\n    yield " + b + "\n    print(\"out\")\n\ng = gen()\nprint(\"ready\")\n" + (n === 1 ? "print(next(g))\nprint(\"stop\")" : "for x in g:\n    print(x)"), why: "Nothing runs until the first next; each yield pauses until the one after." }; } },
+    "py28-write": { lesson: "PY2.8", kind: "write", concepts: ["py-yield"], vary: function (r) {
+      var w = pick(r, [["running", "the running total after each number", function (a) { var t = 0; return a.map(function (x) { return t += x; }); }, "    total = 0\n    for n in numbers:\n        total += n\n        yield total"],
+        ["changes", "each number minus the one before it (nothing for the first)", function (a) { return a.slice(1).map(function (x, i) { return x - a[i]; }); }, "    last = None\n    for n in numbers:\n        if last is not None:\n            yield n - last\n        last = n"],
+        ["records", "each number that is higher than every number before it (the first always is)", function (a) { var m = -1; return a.filter(function (x) { if (x > m) { m = x; return true; } return false; }); }, "    best = None\n    for n in numbers:\n        if best is None or n > best:\n            best = n\n            yield n"]]);
+      var xs = some(r, 5, 1, 30);
+      function f(a) { return "[" + w[2](a).join(", ") + "]"; }
+      return { prompt: "Write a generator `" + w[0] + "(numbers)` that yields " + w[1] + ".", starter: "def " + w[0] + "(numbers):\n    return numbers\n\nprint(list(" + w[0] + "([int(w) for w in input().split()])))",
+        cases: [{ stdin: xs.join(" "), out: f(xs) }, { stdin: "5 5 9 2", out: f([5, 5, 9, 2]) }], rules: [uses(/\byield\b/, "Use yield.")],
+        answer: "def " + w[0] + "(numbers):\n" + w[3] + "\n\nprint(list(" + w[0] + "([int(w) for w in input().split()])))" }; } },
+    "py28-once": { lesson: "PY2.8", kind: "predict", concepts: ["py-lazy"], vary: function (r) {
+      var xs = some(r, 3, 1, 9), gen = r(2);
+      return { prompt: "What does this print?", src: "xs = " + (gen ? "(" : "[") + "n * 2 for n in [" + xs.join(", ") + "]" + (gen ? ")" : "]") + "\nprint(sum(xs))\nprint(list(xs))", why: gen ? "Round brackets make a generator, and sum used it up." : "Square brackets make a list, which can be read again." }; } }
   } });
 })();
