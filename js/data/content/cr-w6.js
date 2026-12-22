@@ -142,5 +142,74 @@
       good: "The choice may feel too obvious to you, and the cost may arrive very fast. Both are normal. Pass if the character does one thing while another was open to them, and a reader could name the flaw although you never did. Ignore how likeable they are, and how things turn out for them.",
       ignore: IGNORE } });
 
+  /* ================= W6.3 · Two people, two wants ================= */
+  C["creatives:W6.3"] = {
+    pages: [
+      { t: "Different isn't enough", blocks: [
+        { p: "Two people can want different things and get on perfectly well. A story starts when both can't happen." },
+        { list: ["DIFFERENT: she wants tea, he wants a nap.", "OPPOSED: she wants the shop open until nine. He wants it shut by six."] },
+        { callout: { t: "This lesson's skill", body: "Two wants that can't both come true, and a good reason behind each one." } },
+        { p: "This is where characters show each other. We learn most about Nao when someone she likes is standing in her way." }
+      ] },
+      { t: "Find the one thing", blocks: [
+        { p: "Opposed wants usually meet in ONE thing that only one of them can have their way with." },
+        { list: ["One object: a key, a ticket, a photograph.", "One decision: sell or keep, tell or stay quiet.", "One time and place: the hall, Friday, seven o'clock.", "One person: who gets to look after her?"] },
+        { pair: { before: "Nao wants to keep the shop going. Itsuki wants to be a photographer.", after: "Nao wants the shop's front window for the festival menu. Itsuki has been promised the same window, in the same week, for his photographs.", why: "The same two people with the same two dreams. Now there is one window." } },
+        { callout: { t: "Try it on a pair you know", body: "Say it as one line: \"If ___ gets ___, then ___ can't ___.\" If you can't finish the line, the wants are only different." } }
+      ] },
+      { t: "Both of them are right", blocks: [
+        { p: "A character who is simply wrong is easy to beat, and easy to forget. Give each one a reason they could defend out loud." },
+        { ex: { label: "Nao's side", text: "\"Eighty people will walk past that window. If they don't see a menu, they'll walk on to the next shop.\"", note: "Read only this, and you are with Nao." } },
+        { ex: { label: "Itsuki's side", text: "\"Your dad promised me in April. I've told my grandmother. She's already on the train.\"", note: "Read only this, and you are with Itsuki." } },
+        { steps: ["Write A's reason in one sentence. Begin with \"I have to, because\".", "Do the same for B.", "Read both aloud, as if you meant them.", "If one sounds silly, that person needs a better reason, not a louder voice."] }
+      ] },
+      { t: "Give them both moves", blocks: [
+        { p: "If only one of them acts, the other one is furniture." },
+        { ex: { label: "Count the moves", text: "The menu was already in the window when Itsuki got there.\n\n\"It's just for this week,\" said Nao.\n\nHe put his box of frames on the counter, slowly, so that she could hear they were glass. \"My grandmother gets in at five.\"\n\n\"There's a wall by the stairs.\"\n\n\"It would be a good wall for a menu.\"\n\nNao looked at the box. Then she took out her tape and stuck down the last loose corner.", note: "Five moves. She takes the window. He brings his grandmother into it. She offers a wall. He offers it back. She answers with tape, not words." } },
+        { list: ["Each one TRIES something.", "Each try changes what the other one does next.", "When asking fails, they try a new way: they bargain, joke, blame, or go quiet."] }
+      ] },
+      { t: "What gives?", blocks: [
+        { p: "Two opposed wants can't both win. Something has to give." },
+        { list: ["One wins, and it costs them something between the two of them.", "One gives way, because they finally see what it means to the other.", "Both lose, because they fought too long.", "They find a third way. It feels earned only if it costs both of them something."] },
+        { callout: { t: "You don't have to settle it yet", body: "At this unit, your scene may stop while both of them still want it. Getting a whole story to its end is Writing 7." } },
+        { callout: { t: "Read as a writer", body: "Find two characters you like who want opposite things. Say each one's reason in a sentence. Which one do you agree with when the book is closed?" } }
+      ] },
+      { t: "Expected beginner output", blocks: [
+        { p: "This is what a first go at study c, \"One cat, two homes\", often looks like. It passes this unit's check." },
+        { beginner: { text: "The cat carrier was on the table.\n\"What's that for?\" said Chiyo.\n\"You know what it's for,\" said Emi.\n\"She lives here.\"\n\"She lives outside.\"\nThe cat was eating its dinner. \"It's really cold in Sapporo,\" Chiyo said. \"She'll hate it.\"\n\"I won't know anyone there,\" Emi said.\n\"I won't know anyone here.\"\nEmi opened the door of the carrier. Chiyo picked up the cat. They looked at each other and nobody said anything.", note: "The room is thin, and it just stops. But only one of them can have the cat, each has a reason we can feel, and each one tries more than once: a pass for this unit." } }
+      ] },
+      { t: "Quick reference", blocks: [
+        { list: ["Different is not opposed. Opposed means both can't happen.", "Find the one thing: an object, a decision, a time, a person.", "\"If A gets this, then B can't have that.\"", "Each has a reason they could defend out loud.", "Both make moves, and each move changes the next.", "Something gives, and it costs."] }
+      ] }
+    ],
+    flashcards: [
+      ["What is the difference between two different wants and two opposed wants?", "Different wants can both come true. Opposed wants can't: if one person gets theirs, the other loses theirs."],
+      ["What can you add to turn two different wants into opposed ones?", "One thing they both depend on: one object, one decision, one time and place, or one person."],
+      ["Why give both sides of a conflict a good reason?", "So the reader is torn. Someone who is simply wrong is easy to beat, and easy to forget."],
+      ["How can you check that a character's reason is strong enough?", "Say it out loud as if you meant it, starting \"I have to, because\". If it sounds silly, find a better one."],
+      ["What goes wrong if only one character acts in a conflict?", "The other becomes furniture. Both should try things, and each try should change what the other does next."],
+      ["When does a third way out feel earned?", "When it costs both of them something. A free solution makes the fight feel pointless."]
+    ]
+  };
+  CR.lesson({ id: "W6.3", unit: "W6", title: "Two people, two wants", min: 45, skill: "two people whose wants can't both come true",
+    studies: [
+      { id: "a", t: "Make them clash", min: 10, tool: "desk",
+        give: "Three pairs of people, each with a want and a reason", vary: "ONE want in each pair: change it so that both can't come true",
+        setup: "In each pair, both people can have what they want. Change ONE of the two wants so that they can't. Keep the people, the place and both reasons. Then finish the \"If\" line.\n\n1. A shared bedroom, 11 p.m.\nMika wants to finish her book, because it is due back at the library tomorrow.\nHer sister Rio wants to find her running shoes, because she has a race in the morning.\nChanged want:\nIf ___ gets ___, then ___ can't ___.\n\n2. The school garden.\nTaku wants to grow tomatoes, because his grandfather taught him how.\nMrs Imai wants to win a prize, because the school may close the garden.\nChanged want:\nIf ___ gets ___, then ___ can't ___.\n\n3. A small railway station.\nThe stationmaster wants to retire in spring, because his knees hurt on the steps.\nKana wants to photograph every train, because the line is about to close.\nChanged want:\nIf ___ gets ___, then ___ can't ___.\n" },
+      { id: "b", t: "The other one's side", min: 12, tool: "desk",
+        give: "One evening, told by the person who was hurt", vary: "WHOSE SIDE we are on: the same evening from the other person, with a reason we can respect",
+        setup: "Here is an evening, told by Mio.\n\nShun sold Grandpa's boat on a Tuesday, while I was at school. He didn't ask me. He didn't leave a note. There was just a patch of empty water where it used to be. When I got home he was at the kitchen table, counting the money for the second time, as if it might change.\n\"It was only a boat,\" he said.\nHe wouldn't look at me.\n\nNow tell the same evening as SHUN, in first person, in about 120 words. Keep every event and the words he says. Give him a reason that he could defend out loud. You may use one or two of these: the hole in the roof, the letter from the hospital, what Grandpa asked him.\n\n---\n\n" },
+      { id: "c", t: "One cat, two homes", min: 18, tool: "desk",
+        give: "Two friends, one cat, both reasons and the room", vary: "The MOVES only: about 200 words in which each of them tries at least twice",
+        setup: "Write one scene, about 200 words.\n\nWho: Chiyo and Emi, both 17, best friends.\nWhere: Chiyo's kitchen, the night before Emi moves to Sapporo.\nThe one thing: a stray cat they have fed together for two years.\nChiyo wants the cat to stay, because it is the last thing they still share.\nEmi wants to take the cat, because she won't know anybody there.\n\nEach of them tries at least two different ways. Neither of them is silly or cruel. Start with the cat carrier on the table. You may stop before it is settled.\n\n---\n\n" }
+    ],
+    check: { skill: "Two wants that can't both come true, with a reason behind each", rows: ["If one person gets what they want, does the other lose what they want?", "Does each person have a reason you could say out loud and mean?"],
+      good: "One side will come out stronger, because you will have a favourite. That's normal. Pass if both wants can't come true, and each person has a reason you could say out loud and mean. Ignore who wins, and whether the scene ends well.",
+      ignore: IGNORE } });
+
+  CR.unit("W6", { project: { t: "Someone worth following", after: "W6.3",
+    brief: "One character of your own, met three times: on paper, making a choice, and facing someone who wants the opposite. It needs no plot, because each piece stands alone. Then take the best one further.",
+    milestones: ["Their want, need and flaw, one line each, and how they pull", "A choice that shows the flaw, about 200 words", "A meeting with someone who wants the opposite, about 250 words", "The best piece again, with every line that explains them cut"] } });
+
   CR.spine();
 })();
