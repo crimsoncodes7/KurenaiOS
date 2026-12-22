@@ -500,10 +500,28 @@ Read this file before editing or testing anything in its domain.
     row), Apply (a scenario answered right at the first try, or on a later
     day than a miss — never straight after the answer was shown; MI-06),
     Evaluate (a position with an objection answered in ANY of its versions,
-    so a revision never takes it away — MI-04 — or a rubric row) — is DERIVED from evidence by `KOS.mind`
+    so a revision never takes it away — MI-04 — or a rubric row, or the
+    concept's own judged case in at least 20 words with ALL THREE rubric
+    rows ticked: a reason, the other side, a limit; a rewrite never takes
+    it away) — is DERIVED from evidence by `KOS.mind`
     and never stored or ticked. A concept's REACHABLE rungs (`KOS.mind.reach`,
     MI-03) are read from the same authored sources; a rung no exercise leads to is drawn "not in
     this unit yet" and the desk's bars and "furthest" count only concepts that can reach it.
+    EVERY CONCEPT OF A RELEASED UNIT REACHES ALL FOUR (22 December 2026,
+    smoke258): what the lessons and the checkpoint do not give it is
+    authored ON THE CONCEPT as `routes` (`explain` {q}, marked against its
+    key points; `apply` [scenarios], new situations no lesson asks about;
+    `evaluate` {case, q, rubric of reason/other/limit}, never one right
+    opinion), and `tools/mind_tree_check.mjs` fails the unit otherwise. A
+    bar is never lowered to make a rung reachable. The answers live in the
+    stores that exist: an own explain-back in `explains[<concept>]`, the
+    scenarios and the judgement in `state.mind.climb[<concept>]` (`apply`,
+    `judge`), a keyed map the cloud merge folds. The NEXT RUNG
+    (`KOS.mind.nextRung`, a pure read over the same list of ways as `reach`)
+    is offered on the concept's card in a lesson's Concepts tab once that
+    lesson is begun, and as the Daily 15's one question on Tuesday and
+    Thursday (and the weekend with no open Big Question) only when every
+    rung below it holds; a scenario missed today waits for tomorrow.
     A lesson asks ONE written prompt by its
     `kind` (an explain-back, or a position for a contested lesson);
     "Later" parks it and never blocks the other checks. A lesson's checks

@@ -191,7 +191,7 @@ step("G · a malformed state.mind is rebuilt as keyed maps", () => {
   K.store.state.mind = { v: 1, cards: [], lessons: "x", positions: null };
   M.setVote("F1.2", 1);
   const m = K.store.state.mind;
-  ["cards", "lessons", "explains", "positions", "parked", "checkpoints", "tensions", "bq", "paths"].forEach((k) =>
+  ["cards", "lessons", "explains", "positions", "parked", "checkpoints", "tensions", "bq", "paths", "climb"].forEach((k) =>
     assert(m[k] && typeof m[k] === "object" && !Array.isArray(m[k]), k + " is a keyed map"));
   eq(m.lessons["F1.2"].vote.i, 1, "and the write landed");
 });

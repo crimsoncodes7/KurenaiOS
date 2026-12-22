@@ -5,10 +5,12 @@ Moved out of `CLAUDE.md` on 17 November 2026 (W8, AP-20). The gate is
 holds in full. Add a new suite to this list and to the count and loop in
 `CLAUDE.md`.
 
-Gate: 237 / 237 suites (`""`, 2–156, 160–164, 180–238, 240–242, 244–257; 237 covers Waves 7 and 9 with 239 absorbed; 241 covers Wave 11 with Wave 13 helper adoption absorbed and 243 retired; 242 covers Wave 12 shared CSS).
+Gate: 238 / 238 suites (`""`, 2–156, 160–164, 180–238, 240–242, 244–258; 237 covers Waves 7 and 9 with 239 absorbed; 241 covers Wave 11 with Wave 13 helper adoption absorbed and 243 retired; 242 covers Wave 12 shared CSS).
 
 What the suites hold, newest first, as recorded at each release:
 
+
+258 is Mind's whole ladder (invariant 137): every concept of a released unit reaches Recall, Explain, Apply and Evaluate, and `tools/mind_tree_check.mjs` fails on a copy that loses a way up, gives a scenario's answer away by its length or drops a side of a judged case (A); one concept climbs all four on its own routes, each rung refused below its bar (B); nothing is paid and a rewrite never takes Evaluate away (C); `state.mind.climb` through the gate and the cloud merge, with the finished Daily 15 days kept in a rebuild (D); the Daily 15's rung question, its turns with the Field Guide and the Big Question, and its rest in Exam Season (E); the next rung on a concept's card (F).
 
 257 is Mind's and Creatives' lessons on first use (invariant 168): no content file of either at boot and no long text in the stand-ins (A); one account with work in both spaces booted eager and lazy, in Exam Season and out of it: the spine, locks, progress, evidence, ladder and reach, due queues, the Daily 15 and Daily Creative, milestones, badges, goals, today and the saved state are equal with nothing fetched or read early (B), and equal again once the real lessons have taken the stand-ins' places, once each and in order (C); every page opened cold, and every lesson and project, shows the eager boot's words (D, E); Today's Daily Creative writes the given text and a piece opened from Reports keeps its critique (F).
 

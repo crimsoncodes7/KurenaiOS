@@ -289,11 +289,19 @@ take to the Writing Desk (§10.1).
 A concept is authored once and reused everywhere:
 ```
 { id: "eudaimonia", name, gist (one line), keyPoints [3–5],
-  cards [[q, a], …], scenarios [...], confusables [ids],
+  cards [[q, a], …], routes {explain, apply, evaluate}, confusables [ids],
   links [{to, type}], sources [...], evidence: "robust"|"debated"|"failed"|null }
 ```
 Its id is stable, so cards, graph edges and journal links survive a
 rewrite (like invariant 87).
+
+`routes` holds what the lessons and the checkpoint do not already give the
+concept, so that every concept of a released unit can reach all four rungs
+(§4, invariant 137; `tools/mind_tree_check.mjs` fails the unit otherwise):
+- `explain` {q}: an explain-back, marked against the concept's key points.
+- `apply` [scenarios]: new situations, with a why for every option.
+- `evaluate` {case, q, rubric}: a case to judge. The rubric rewards a
+  reason, the other side and a limit, never one right opinion.
 
 ### 3.3 One written prompt (decision J)
 
@@ -351,7 +359,7 @@ Code's Daily 20 (invariant 108):
 |---|---|---|
 | ~4 | **Reviews** | Due concept cards (FSRS), capped at 15 a day |
 | ~8 | **One sitting** | The next part of the current lesson; a lesson is cut into sittings at page breaks |
-| ~3 | **One question** | A parked prompt (§3.3), a revisit (§5.3), a Field Guide item (§11.2), or the week's Big Question (§9.2) |
+| ~3 | **One question** | A parked prompt (§3.3), a revisit (§5.3), a Field Guide item (§11.2), a concept's next rung (§3.2), or the week's Big Question (§9.2) |
 
 - It is one Focus session, so it pays as study through the Governor's
   normal rule (invariant 4a). A 15-minute session earns one block.
