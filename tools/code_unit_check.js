@@ -19,6 +19,11 @@ const prefix = process.argv[2];
 if (!prefix) { console.error("usage: node tools/code_unit_check.js <unit prefix, e.g. 12.>"); process.exit(2); }
 const norm = (s) => String(s == null ? "" : s).replace(/\r\n?/g, "\n").split("\n").map((l) => l.replace(/\s+$/, "")).join("\n").replace(/\n+$/, "");
 
+/* a check that found nothing to check is not clean */
+if (!Object.keys(content).some((k) => k.replace(/^code:/, "").startsWith(prefix)) && !Object.keys(K.CAPSTONES || {}).some((k) => k.startsWith(prefix) && K.CAPSTONES[k].milestones)) {
+  console.error("✗ nothing written matches " + prefix + " (is its file read by tools/lib/code-content.js?)"); process.exit(2);
+}
+
 (async () => {
   const PY = /^P/.test(prefix) ? await loadPy() : null;
   if (PY) console.log("(" + PY.name + ")");
