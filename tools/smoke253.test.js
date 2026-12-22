@@ -17,7 +17,12 @@
      H · version 1 and the oldest layout: the state alone, no store touched;
          anything else is refused.
      I · a checkpoint holds and gives back the same parts.
-     J · no errors, no request.
+     J · the cloud after a restore (invariant 34): what the restore kept or
+         could not write is never deleted from the account, and what is
+         missing here comes back from it; a file store that will not read
+         during that sync stops it; a part restored whole is still the
+         whole truth.
+     K · no errors, no request.
 
    Run: node tools/smoke253.test.js */
 "use strict";
@@ -269,7 +274,119 @@ step("I · a checkpoint holds and gives back the same parts", async () => {
   await same(base, "back from the checkpoint");
 });
 
-step("J · no errors, no request", async () => {
+/* a signed-in account: the cloud's rows, behind cloudsync's own test seam */
+function cloud(user) {
+  const sv = { state: null, media: new Map(), files: new Map(), clock: w.Date.now() };
+  const copy = (o) => JSON.parse(JSON.stringify(o)), stamp = () => new Date(sv.clock += 1000).toISOString();
+  const since = (m, iso, o) => [...m.values()].filter((r) => !iso || r.updated_at > iso).sort((a, b) => a.updated_at < b.updated_at ? -1 : 1).slice(o, o + 500).map(copy);
+  const ids = (m, k, o) => [...m.values()].filter((r) => !r.deleted).slice(o, o + 1000).map((r) => ({ [k]: r[k] }));
+  const put = (m, k) => (rows, c) => c(null, rows.map((r) => { const row = Object.assign(copy(r), { updated_at: stamp() }); m.set(r[k], row); return { [k]: r[k], updated_at: row.updated_at }; }));
+  K.cloudsync._config({ session: { userId: user, email: "a@test" }, quiet: true, pushDebounce: 6e5, minPullGap: 0, bootDelay: 0, api: {
+    fetchState: (c) => c(null, sv.state && copy(sv.state)),
+    upsertState: (json, was, c) => {
+      if (was != null && (was === 0 ? sv.state : !sv.state || (sv.state.state_json.__seq || 0) !== was)) { c(null, null); return; }
+      sv.state = { state_json: copy(json), updated_at: stamp() }; c(null, { updated_at: sv.state.updated_at });
+    },
+    fetchMediaSince: (iso, o, c) => c(null, since(sv.media, iso, o)), upsertMedia: put(sv.media, "entry_id"),
+    countMedia: (c) => c(null, ids(sv.media, "entry_id", 0).length), listMediaIds: (o, c) => c(null, ids(sv.media, "entry_id", o)),
+    fetchFilesSince: (iso, o, c) => c(null, since(sv.files, iso, o)), upsertFiles: put(sv.files, "file_id"), listFileIds: (o, c) => c(null, ids(sv.files, "file_id", o)),
+    markUploaded: (id, c) => c(null, [{}]), uploadBinary: (p, b, m, c) => c(null, {}), downloadBinary: (p, c) => c(new Error("none")), removeBinary: (p, c) => c(null)
+  } });
+  /* another device's title and file, which this one has not seen */
+  sv.title = (id) => sv.media.set(id, { entry_id: id, module: "anime", deleted: false, updated_at: stamp(), data_json: { module: "anime", title: "Title " + id, status: "planned", syncId: id } });
+  sv.file = (id) => sv.files.set(id, { file_id: id, entry_id: "maths:1.1", name: id + ".pdf", mime_type: "application/pdf", size: 5, meta_json: { subject: "maths", ref: "1.1" }, deleted: false, updated_at: stamp() });
+  sv.gone = () => [...sv.media.values(), ...sv.files.values()].filter((r) => r.deleted).map((r) => r.entry_id && !r.file_id ? r.entry_id : r.file_id).sort();
+  return sv;
+}
+const FLAG = "cloudsync.restorePending", kv = (k) => cb((c) => K.mediadb.getKV(k, c));
+async function flagged() { for (let i = 0; i < 400; i++) { if (await kv(FLAG)) return; await app.settle(); } throw new Error("the restore was never noted"); }
+async function idle() { for (let i = 0; i < 2000 && K.cloudsync.getStatus().state === "syncing"; i++) await app.settle(); }
+async function sync() { await idle(); let e = null; try { await cb((c) => K.cloudsync.syncNow(c)); } catch (x) { e = x; } await idle(); return e; }
+const here = async () => [(await cb((c) => K.mediadb.query({}, c))).map((e) => e.syncId), (await cb((c) => K.attach.listMeta(c))).map((m) => m.fileId)];
+
+step("J · after a restore the cloud loses nothing the restore kept or could not write", async () => {
+  await restore(doc(full));
+  const sv = cloud("user-253");
+  eq(await sync(), null, "the first sync");
+  const mine = await here();
+  eq([sv.media.size, sv.files.size, sv.gone()], [3, 2, []], "the account holds what this device does");
+  let n = 0;
+  /* run: the restore. want: what the sync may delete, when it may */
+  async function after(what, run, want) {
+    const t = "t" + ++n, f = "f" + n;
+    sv.clock += 5 * 60000;   // past the two minutes a pull looks back (DI-11)
+    sv.title(t); sv.file(f);
+    const was = sv.gone();
+    await run(t, f);
+    await flagged();
+    eq(await sync(), null, what + ": the sync runs");
+    eq(sv.gone().filter((id) => was.indexOf(id) < 0), want ? want(t, f) : [], what + ": what the account lost");
+    eq(!!(await kv(FLAG)), false, what + ": and it is done with");
+    await sync();
+    const now = await here();
+    eq([now[0].indexOf(t) !== -1, now[1].indexOf(f) !== -1], want ? [!want(t, f).includes(t), !want(t, f).includes(f)] : [true, true], what + ": what the account still has is here");
+    mine[1].forEach((id) => assert(now[1].indexOf(id) !== -1 && !sv.files.get(id).deleted, what + ": this device's own files, here and there"));
+  }
+  const less = (...keys) => { const o = Object.assign({}, full); keys.forEach((k) => delete o[k]); return o; };
+  const said = (o, ...keys) => Object.assign(o, { missing: keys.map((part) => ({ part, reason: "the disk said no" })) });
+  const both = ["mediaEntries", "attachments"], noMedia = (blob) => stub(K.mediadb, "importAll", (v, c) => no(c), () => restore(blob));
+  await after("neither in the file", () => restore(doc(less(...both))));
+  await after("neither could be read when it was made", () => restore(doc(said(Object.assign({}, full, { mediaEntries: [], attachments: [] }), ...both))));
+  await after("neither would restore", () => stub(K.attach, "importAll", (v, c) => no(c), () => noMedia(doc(full))));
+  await after("neither would restore, in lines", () => stub(K.attach, "importBegin", no, () => noMedia(lines)));
+  await after("the files' store unavailable", () => stub(K.attach, "available", () => false, () => noMedia(lines)));
+  /* files whole, the Collection not: only the files' half is the truth,
+     so every file the backup does not hold goes and no title does */
+  await after("the Collection alone kept", () => restore(doc(less("mediaEntries"))), () => ["f1", "f2", "f3", "f4", "f5", "f6"]);
+  /* the Collection as it was kept is not pushed over a newer cloud row */
+  await after("a newer cloud row", async (t) => {
+    const row = sv.media.get(mine[0][0]);
+    row.data_json.title = "Renamed elsewhere"; row.updated_at = new Date(sv.clock += 1000).toISOString();
+    await restore(doc(less(...both)));
+  });
+  eq(sv.media.get(mine[0][0]).data_json.title, "Renamed elsewhere", "the other device's edit stands");
+  /* one file of two would not save: it is in the account, so it comes back,
+     though its row is older than anything a pull would look back to */
+  const one = K.attach.importOne;
+  await after("one file would not save", async () => {
+    let i = 0;
+    const r = await stub(K.attach, "importOne", (item, c) => i++ ? one(item, c) : no(c), () => noMedia(lines));
+    assert(r.missingSections.some((x) => /^files that did not restore: /.test(x)), "it is named: " + r.missingSections.join(" · "));
+    eq((await here())[1].length, 1, "one of the two is here");
+  });
+  /* a whole restore empties the Collection's settings, the sync's own notes
+     with them, so the device links again and takes in what the account has;
+     one that will not save here is not one the user deleted */
+  await after("a whole restore, linking again", () => restore(doc(full)));
+  const add = K.mediadb.add, remote = K.attach.putRemoteMeta, no2 = (id, real, k) => function (r, c) { if (r[k] === id) no(c); else real.apply(this, arguments); };
+  sv.clock += 5 * 60000; sv.title("bad-t"); sv.file("bad-f");
+  const lostSoFar = sv.gone();
+  await restore(doc(full));
+  await flagged();
+  await stub(K.mediadb, "add", no2("bad-t", add, "syncId"), () => stub(K.attach, "putRemoteMeta", no2("bad-f", remote, "fileId"), sync));
+  eq(sv.gone(), lostSoFar, "linking again: a title and a file that would not save stay in the account");
+  await cb((c) => K.cloudsync.syncNow(c));
+  assert((await here())[1].indexOf("bad-f") !== -1, "and the file comes at the next sync");
+  /* a note left by a version that did not say what it kept */
+  await after("an older version's note", () => cb((c) => K.mediadb.setKV(FLAG, true, c)));
+
+  /* the file store will not read while that sync runs */
+  sv.title("tx"); sv.file("fx");
+  const was = sv.gone(), list = K.attach.listMeta;
+  K.cloudsync.noteRestore();
+  await flagged();
+  let e;
+  K.attach.listMeta = (c) => setTimeout(() => c(new Error("the disk said no"), []), 0);
+  try { e = await sync(); } finally { K.attach.listMeta = list; }
+  eq([e && e.message, sv.gone(), !!(await kv(FLAG))], ["the disk said no", was, true], "it stops, deletes nothing, and is still to do");
+  /* and a whole restore is still the whole truth, both halves */
+  eq(await sync(), null, "the next one runs");
+  eq(sv.gone().filter((id) => was.indexOf(id) < 0), ["fx", "tx"], "what this device does not have is deleted");
+  eq(!!(await kv(FLAG)), false, "done");
+  K.cloudsync._config({ session: null });
+});
+
+step("K · no errors, no request", async () => {
   eq(app.errors, [], "no error");
   assert(!app.fetches.length, "no request: " + app.fetches.slice(0, 3).join(", "));
 });

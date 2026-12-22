@@ -1528,15 +1528,15 @@
         }
 
         /* one part after another, from the store registry */
-        var parts = KOS.stores.parts("restore");
+        var parts = KOS.stores.parts("restore"), left = {};
+        if (filesGone || !Array.isArray(backup.attachments)) left.files = 1;
+        function told() { return report.kept.length + report.missingSections.length; }
         (function step(i) {
-          var r = parts[i], next = function () { step(i + 1); };
+          var r = parts[i], n = told(), next = function () { if (told() > n) left[r.id] = 1; step(i + 1); };
           if (!r) {
-            /* Build 4a — a restore is authoritative for this account: cloud
-               sync must re-baseline (push everything, tombstone remote rows
-               the backup no longer carries) instead of trusting stale
-               watermarks. No-op when cloud sync is absent or signed out. */
-            if (KOS.cloudsync && KOS.cloudsync.noteRestore) KOS.cloudsync.noteRestore();
+            /* the restore is the truth for the account, but for the parts
+               kept or not written whole (left; invariant 34) */
+            if (KOS.cloudsync && KOS.cloudsync.noteRestore) KOS.cloudsync.noteRestore(left);
             finishReport();
             return;
           }

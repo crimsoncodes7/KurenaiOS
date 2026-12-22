@@ -314,7 +314,7 @@ domain file AND its line here, in the same commit.
 - **33b** `focus.active` is per device and owned by one tab through the `kos-focus` lock; it must never land on another device.
 - **33c** Many tabs share one state document: saves run under `kos-state-write` with a three-way merge; shared changes use `KOS.store.transact`.
 - **33d** A cloud document lands in one step: one tab cycles at a time, the local copy is kept first, and merge and replace run in one `KOS.store.transact`.
-- **34** Empty remote state cannot overwrite meaningful local data; first link is automatic and only after a verified checkpoint.
+- **34** Empty remote state cannot overwrite meaningful local data; first link is automatic and only after a verified checkpoint; a restore deletes from the account only what it replaced whole.
 - **35** The publishable key is public and RLS is the boundary; never commit or log a token or service-role key, and keep sessions out of backups.
 - **36** Attachment metadata and binaries sync automatically to the private bucket; a `local` file never leaves and only explicit Delete removes remotes.
 - **36a** A no-op merge never restamps `updatedAt`; `merge()` compares material fields so unchanged rows are not re-uploaded.

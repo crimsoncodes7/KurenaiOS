@@ -431,7 +431,7 @@ step("noteRestore tombstones remote rows absent locally and re-pushes the vault"
   KOS.cloudsync.noteRestore();
   /* wait for the restore flag itself, not a fixed time (audit AP-16) */
   for (const deadline = Date.now() + 30000; Date.now() < deadline;) {
-    if (await p(cb => KOS.mediadb.getKV("cloudsync.restorePending", cb)) === true) break;
+    if (await p(cb => KOS.mediadb.getKV("cloudsync.restorePending", cb))) break;
     await tick(10);
   }
   await sync();

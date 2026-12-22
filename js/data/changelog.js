@@ -10,8 +10,8 @@
    VERSION and every name in RELEASES.md to a row. Words are for the person
    using the app: what they can now do, never file names or ticket numbers. */
 window.KOS_CHANGELOG = [
-  { v: ["kos-qol-21"], d: "2026-12-21", t: "Safer backups", p: [
-    "A backup that missed something, or was cut short, no longer empties that part of the app when you restore it.",
+  { v: ["kos-qol-21"], d: "2026-12-22", t: "Safer backups", p: [
+    "A backup that missed something, or was cut short, no longer empties that part of the app when you restore it, here or on your other devices.",
     "Cards side by side fill their row again, on Home, Routines, Storage, Reports and the subject desks.",
     "The Reminders badge counts each overdue reminder once.",
     "Close a window and you are back on the button that opened it, in Safari too.",

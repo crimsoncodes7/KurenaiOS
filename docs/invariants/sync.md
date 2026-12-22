@@ -114,7 +114,18 @@ Read this file before editing or testing anything in its domain.
 34. Empty remote state cannot overwrite meaningful local state. First link is
     automatic in every case (adopt an empty device, upload to an empty account,
     merge two histories with no base); a restore/rebaseline is the only
-    unconditional overwrite and it preserves tombstones. WHAT COUNTS AS THE
+    unconditional overwrite and it preserves tombstones. A RESTORE DELETES
+    FROM THE ACCOUNT ONLY WHAT IT REPLACED WHOLE (`restoreReconcile`,
+    kos-qol-21, smoke253 J): `importFull` tells `noteRestore` which parts it
+    left — not in the backup, unreadable when it was made, or not written
+    whole here — and the next cycle tombstones no Collection row and no file
+    of such a part. A Collection it left keeps its watermarks, so it is not
+    pushed over newer cloud rows; a file that did not restore comes back from
+    the cloud. A read that fails there (the vault, the file store, either
+    cloud list) ends the cycle with the note still set, and a note from an
+    older version, which cannot say what it left, deletes nothing; nor does the cycle that
+    links the device again (a whole restore clears the sync's own notes), where
+    a row missing here is one that would not save. WHAT COUNTS AS THE
     USER'S DATA is one definition, `KOS.cloudsync.userData`: every record
     array and evidence map, a setting moved from its shipped value, a Daily
     Review ACTED in — never what a fresh boot plants (the SAMPLE events and
