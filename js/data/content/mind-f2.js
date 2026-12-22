@@ -640,7 +640,7 @@
         { list: ["Among early starters, the library makes no difference.", "Among late starters, it makes no difference.", "Early starters go to the library more AND pass more. That made the whole 20-point gap."] },
         { fork: { from: "Started early", to: ["Uses the library", "Passes the mock"], caption: "Starting early leads to both. Nothing here runs from the library to the pass." } },
         { callout: { t: "That is a confounder", body: "Something else that affects both things you are comparing. It makes them look linked when neither causes the other." } },
-        { h: "Four stories behind any link" },
+        { h: "Four usual stories behind a link" },
         { table: { head: ["A and B go together because…", "For example"], rows: [["A causes B", "The library helps people pass"], ["B causes A", "Doing well makes people want to revise there"], ["Something else causes both", "Starting early leads to both"], ["Chance", "It wouldn't happen again next year"]] } },
         { p: "A correlation says that two things move together. It never says which story is true." },
         { concepts: ["correlation", "confounder", "random-assignment", "post-hoc"] }
@@ -651,8 +651,8 @@
         { h: "One marshmallow now, or two later" },
         { evidence: { tag: "debated", t: "Waiting for a second treat", body: "Small children who waited longer for a second treat did better at school years later. That was often read as \"self-control causes success\". A larger study found a link about half as big. It shrank by about two thirds once children were compared with others from similar homes and with similar early skills.", src: "Shoda, Mischel & Peake 1990; Watts, Duncan & Quan 2018" } },
         { h: "How to beat a confounder" },
-        { list: ["Toss a coin for each student: heads goes to the library, tails doesn't.", "Now early starters land in both groups, in about equal numbers.", "So do the tired, the clever and the worried. Chance evens out even what you never thought of.", "If one group still passes more, the library is the likely reason."] },
-        { p: "That is random assignment. It is why a good experiment can show a cause when a survey can't." },
+        { list: ["Toss a coin for each student: heads goes to the library, tails doesn't.", "Now early starters land in both groups, in about equal numbers.", "With enough students, chance evens out even what you never thought of.", "If the library group then clearly passes more, the library is the likely reason."] },
+        { p: "That is random assignment. It is why one good experiment can show a cause when one survey can't." },
         { also: { ref: "maths:S2.2", t: "Maths measures how strong a correlation is." } },
         { h: "After it, so because of it?" },
         { list: ["\"I drank ginger tea, and my cold was gone within the week.\"", "Most colds go away on their own. Ask what would have happened anyway.", "This slip is called post hoc, from the Latin for \"after this\"."] }
@@ -660,7 +660,7 @@
       { t: "The pushback", blocks: [
         { h: "\"Correlation isn't causation\" can be lazy too" },
         { p: "Said on its own, it ends a conversation that should be starting." },
-        { list: ["A correlation IS evidence. If A causes B, you would expect one.", "Nobody assigned people at random to smoke. The case against smoking was built from correlations.", "Many studies agreed, heavier smokers were at more risk, the risk fell in people who stopped, and rival explanations failed one by one."] },
+        { list: ["A correlation IS evidence. If A causes B, you would expect one.", "Nobody assigned people at random to smoke. The case against smoking was built mostly from correlations.", "Many studies agreed, heavier smokers were at more risk, the risk fell in people who stopped, and rival explanations failed one by one."] },
         { p: "So the useful reply isn't \"correlation isn't causation\". It is \"what else could explain this, and how would we check?\"" }
       ] },
       { t: "Check", kind: "check" },
@@ -672,7 +672,7 @@
       { q: "Apply · In a primary school, children with bigger feet read better. What is the best explanation?", options: ["Reading more makes feet grow", "Bigger feet help with balance and focus", "Older children have both"], a: 2, apply: true, concept: "confounder",
         why: ["Nothing about reading could do that. Look for something behind both.", "It sounds like a mechanism, but ask first what else differs between the children.", "Age affects both. Compare children of the same age, and the link should go."] },
       { q: "Apply · A maker wants to know whether its app improves spelling. Which plan would tell it most?", options: ["Compare people who chose the app with people who didn't", "Ask the app's users if their spelling has got better", "Toss a coin for each volunteer: app or no app"], a: 2, apply: true, concept: "random-assignment",
-        why: ["People who choose a spelling app may care more about spelling already.", "They have nobody to compare themselves with, and they would like it to have worked.", "Chance makes the two groups alike at the start, so a gap at the end points to the app."] },
+        why: ["People who choose a spelling app may care more about spelling already.", "They have nobody to compare themselves with, and they would like it to have worked.", "Chance makes the two groups much alike at the start, so a clear gap at the end points to the app."] },
       { q: "Apply · \"I changed my pillow and slept badly that night. The pillow did it.\" What should you ask first?", options: ["How often do you sleep badly anyway?", "Which shop did you buy the pillow from?", "Why didn't you change it earlier than that?"], a: 0, apply: true, concept: "post-hoc",
         why: ["If one night in three is bad anyway, one bad night says very little about the pillow.", "The brand might matter later. First find out whether there is anything to explain.", "That is about the decision. It says nothing about what caused the bad night."] },
       { q: "Apply · People who keep their phone by the bed sleep worse. Which explanation fits?", options: ["The phone keeps them awake, and nothing else would fit", "Bad sleepers reach for a phone, and nothing else would fit", "Either could, and so could a worry that causes both"], a: 2, apply: true, concept: "correlation",
