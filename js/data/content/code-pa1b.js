@@ -843,4 +843,294 @@ print(len(grid.reset_index().melt(id_vars="name")))` }
         cases: [{ stdin: "", out: "[" + xs.join(", ") + "]" }], rules: [uses(/melt/, "Use melt.")],
         answer: head + "print(df.melt(id_vars=\"id\")[\"value\"].tolist())" }; } }
   } });
+  /* ================================================================
+     PA1.8 Project: your study hours
+     ================================================================ */
+  var STUDY = "start,subject,minutes,kind\n2026-01-05 16:00,computing,50,homework\n2026-01-06 16:00,maths,60,practice\n2026-01-07 17:00,computing,40,homework\n2026-01-07 18:45,maths,30,revision\n2026-01-08 17:15, Maths,45,homework\n2026-01-08 18:00,computing,50,revision\n2026-01-09 16:15,computing,50,practice\n2026-01-10 17:30,maths,40,revision\n2026-01-11 17:30,it,,practice\n2026-01-12 17:15,maths,75,revision\n2026-01-12 19:00,it,90,homework\n2026-01-13 17:30,Computing ,75,revision\n2026-01-14 16:30,computing,20,homework\n2026-01-16 17:30,it,50,practice\n2026-01-17 16:00,computing,40,homework\n2026-01-19 17:45,maths,75,revision\n2026-01-19 17:45,maths,75,revision\n2026-01-20 16:45,computing,60,revision\n2026-01-23 16:15,maths,40,revision\n2026-01-24 16:30,maths,30,homework\n2026-01-25 17:15,it,forty,homework\n2026-01-30 16:45,it,20,practice\n2026-01-31 17:15,maths,20,revision\n2026-02-01 16:30,computing,25,homework\n2026-02-03 17:30,computing,75,revision\n2026-02-03 18:00,computing,75,practice\n2026-02-04 16:30,it,75,revision\n2026-02-04 18:00,maths,30,revision\n2026-02-08 16:30,computing,600,revision\n2026-02-09 17:15,computing,40,revision\n2026-02-12 17:00,maths,75,revision\n2026-02-13 17:45,IT,50,revision\n2026-02-14 17:15,maths,75,revision\n2026-02-14 18:45,it,25,revision\n2026-02-23 16:45,maths,50,practice\n2026-02-24 17:45,computing,30,homework\n2026-02-25 16:45,it,75,revision\n2026-02-25 19:15,computing,20,revision\n2026-02-26 16:15,computing,40,revision\n2026-02-27 16:30,maths,30,practice\n2026-02-28 17:45,computing,90,revision\n2026-03-01 17:15,computing,30,homework\n2026-03-02 17:00,computing,0,homework\n2026-03-03 17:00,computing,40,homework\n2026-03-04 16:00,computing,90,practice\n2026-03-05 16:45,maths,45,revision\n2026-03-05 19:45,computing,90,revision\n2026-03-06 17:15,computing,60,revision\n2026-03-07 17:30,maths,60,revision\n2026-03-07 18:15,it,25,revision\n2026-03-08 16:30,maths,30,revision\n2026-03-09 16:00,computing,30,practice\n2026-03-09 16:00,computing,30,practice\n2026-03-10 16:15,it,90,practice\n2026-03-11 17:15,maths,25,revision\n2026-03-12 16:30,computing,75,practice\n2026-03-14 17:00,maths,25,revision\n2026-03-15 16:30,maths,45,practice\n2026-03-16 17:30,maths,20,revision\n2026-03-18 17:00,it,45,homework\n2026-03-19 16:30,maths,20,practice\n2026-03-20 17:15,maths,25,revision\n2026-03-22 17:30,computing,45,revision\n2026-03-23 17:30,maths,20,revision\n2026-03-24 16:45,maths,25,practice\n2026-03-25 17:45,computing,40,revision\n2026-03-27 16:45,maths,30,homework\n";
+  var SD = { "study.csv": STUDY };
+  var CLEAN = "import pandas as pd\n\ndf = pd.read_csv(\"study.csv\").drop_duplicates()\ndf[\"subject\"] = df[\"subject\"].str.strip().str.lower()\ndf[\"minutes\"] = pd.to_numeric(df[\"minutes\"], errors=\"coerce\")\ndf = df[df[\"minutes\"].between(5, 240)].copy()\ndf[\"start\"] = pd.to_datetime(df[\"start\"], format=\"%Y-%m-%d %H:%M\")\n";
+
+  K.add({ concepts: {
+    "pd-pipeline": { name: "A load-and-clean step", lesson: "PA1.8", about: "one function from file to tidy table" },
+    "pd-weekly": { name: "Totals by week", lesson: "PA1.8", about: "a Monday for each row, then groupby" },
+    "pd-streak": { name: "Runs of days", lesson: "PA1.8", about: "diff, cumsum, group and count" }
+  } });
+
+  K.lesson("PA1.8", {
+    notes: [
+      page("The problem it solves"),
+      { ul: [ "You have a term of study sessions and some questions.", "How many hours for each subject? Which week was busiest? What is your longest run of days?", "This project answers them with the tools of PA1.1 to PA1.7." ] },
+      page("Core idea"),
+      { ul: [
+        "Work in order: **look**, **clean**, **summarise**, **say what you found**.",
+        "`study.csv` is a made-up spring term: `start`, `subject`, `minutes`, `kind`.",
+        "A few faults have been put in on purpose."
+      ] },
+      run("look", "first look", P`
+import pandas as pd
+
+df = pd.read_csv("study.csv")
+print(df.shape)
+print(df.dtypes)
+print(df.head(4).to_string(index=False))`, "", SD),
+      { ul: [ "`minutes` is `str`: something in it is not a number.", "`start` is still text." ] },
+      run("faults", "count the faults", P`
+import pandas as pd
+
+df = pd.read_csv("study.csv")
+print(df.duplicated().sum(), "repeated rows")
+print(df["subject"].value_counts().to_dict())
+n = pd.to_numeric(df["minutes"], errors="coerce")
+print(df.loc[~n.between(5, 240), ["start", "minutes"]].to_string(index=False))`, "", SD),
+      page("Rules"),
+      { ul: [
+        "A **session** is one row. It counts only if its minutes are a number from 5 to 240.",
+        "Exact copies are removed first.",
+        "Subjects are compared without end spaces and in lower case.",
+        "A **week** runs Monday to Sunday and is named after its Monday.",
+        "A **streak** is a run of days in a row with at least one session."
+      ] },
+      { h: "Load and clean in one function" },
+      run("load", "everything in one place", P`
+import pandas as pd
+
+def load(path):
+    df = pd.read_csv(path).drop_duplicates()
+    df["subject"] = df["subject"].str.strip().str.lower()
+    df["minutes"] = pd.to_numeric(df["minutes"], errors="coerce")
+    df = df[df["minutes"].between(5, 240)].copy()
+    df["start"] = pd.to_datetime(df["start"], format="%Y-%m-%d %H:%M")
+    return df
+
+study = load("study.csv")
+print(len(study), int(study["minutes"].sum()))
+print(study["subject"].unique().tolist())`, "", SD),
+      { ul: [ "`copy()` says you mean to keep this filtered table and change it.", "One function means every later program starts from the same clean table." ] },
+      { h: "A record of the cleaning" },
+      run("record", "what was taken out, and why", P`
+import pandas as pd
+
+raw = pd.read_csv("study.csv")
+once = raw.drop_duplicates()
+good = pd.to_numeric(once["minutes"], errors="coerce").between(5, 240)
+print("rows read:", len(raw))
+print("repeats removed:", len(raw) - len(once))
+print("unusable minutes removed:", int((~good).sum()))
+print("rows kept:", int(good.sum()))`, "", SD),
+      page("Variations"),
+      { h: "Hours by subject" },
+      run("subject", "total, sessions and share", CLEAN + "\nby = df.groupby(\"subject\").agg(sessions=(\"minutes\", \"size\"),\n                              hours=(\"minutes\", \"sum\"))\nby[\"hours\"] = by[\"hours\"] / 60\nby[\"share\"] = by[\"hours\"] / by[\"hours\"].sum()\nprint(by.sort_values(\"hours\", ascending=False).round(2).to_string())", "", SD),
+      { h: "Subject against kind" },
+      run("kind", "a pivot of hours", CLEAN + "\ngrid = df.pivot_table(index=\"subject\", columns=\"kind\", values=\"minutes\",\n                      aggfunc=\"sum\", fill_value=0)\nprint((grid / 60).round(1).to_string())", "", SD),
+      { h: "Hours by week" },
+      run("monday", "give every row its Monday", CLEAN + "\nday = df[\"start\"].dt.normalize()\ndf[\"week\"] = day - pd.to_timedelta(day.dt.dayofweek, unit=\"D\")\nprint(df[[\"start\", \"week\"]].head(3).to_string(index=False))", "", SD),
+      { ul: [ "`normalize()` sets the clock time to midnight, leaving the date.", "Taking away `dayofweek` days steps back to Monday." ] },
+      run("weeks", "weeks with no sessions count too", CLEAN + "\nday = df[\"start\"].dt.normalize()\ndf[\"week\"] = day - pd.to_timedelta(day.dt.dayofweek, unit=\"D\")\nweekly = df.groupby(\"week\")[\"minutes\"].sum() / 60\nevery = pd.date_range(weekly.index.min(), weekly.index.max(), freq=\"7D\")\nweekly = weekly.reindex(every, fill_value=0)\nfor monday, hours in weekly.items():\n    print(monday.strftime(\"%d %b\"), f\"{hours:.1f}\")", "", SD),
+      { ul: [
+        "`groupby` only makes groups that exist, so a half term with no work would vanish.",
+        "`date_range` lists every Monday, and `reindex` lines the totals up with them, putting 0 where there is none.",
+        "The week of 16 February has no sessions: a half term."
+      ] },
+      { h: "The longest streak" },
+      run("runs", "mark where a new run starts", P`
+import pandas as pd
+
+days = pd.to_datetime(pd.Series(["2026-03-02", "2026-03-03", "2026-03-04",
+                                 "2026-03-07", "2026-03-08"]))
+new = days.diff() != pd.Timedelta(days=1)
+group = new.cumsum()
+print(new.tolist())
+print(group.tolist())
+print(days.groupby(group).size().tolist())`),
+      { ul: [
+        "`diff()` is each day minus the one before. The first has none.",
+        "A step that is not one day starts a new run, so `new` is True there.",
+        "`cumsum()` counts the Trues, giving each run its own number."
+      ] },
+      run("streak", "on the whole term", CLEAN + "\ndays = df[\"start\"].dt.normalize().drop_duplicates().sort_values()\nrun_id = (days.diff() != pd.Timedelta(days=1)).cumsum()\nlengths = days.groupby(run_id).agg([\"size\", \"min\", \"max\"])\nbest = lengths.sort_values(\"size\", ascending=False, kind=\"stable\").iloc[0]\nprint(int(best[\"size\"]), \"days\")\nprint(best[\"min\"].strftime(\"%d %b\"), \"to\", best[\"max\"].strftime(\"%d %b\"))", "", SD),
+      { ul: [ "2 March has one row, with 0 minutes. Cleaning removed it, so this run starts on 3 March." ] },
+      { h: "The findings line" },
+      run("finding", "one sentence, from the numbers", CLEAN + "\nhours = df.groupby(\"subject\")[\"minutes\"].sum() / 60\ntop = hours.idxmax()\nshare = hours[top] / hours.sum()\nprint(f\"Most time went on {top}: {hours[top]:.1f} hours, {share:.0%} of {hours.sum():.1f}.\")", "", SD),
+      { ul: [ "Every number in the sentence is computed, so it stays true when the data changes." ] },
+      page("Pitfalls"),
+      { h: "A quote missing in an f-string — SyntaxError" },
+      run("pit-fstring", "the text never ends", P`
+hours = 12.5
+print(f"Hours: {hours:.1f}`),
+      { h: "A column with a different case — KeyError" },
+      run("pit-key", "names must match exactly", P`
+import pandas as pd
+
+df = pd.read_csv("study.csv")
+print(df["Subject"])`, "", SD),
+      { h: "Dates left as text — AttributeError" },
+      run("pit-dt", "parse the dates first", P`
+import pandas as pd
+
+df = pd.read_csv("study.csv")
+print(df["start"].dt.dayofweek)`, "", SD),
+      { h: "A text column of numbers — TypeError" },
+      run("pit-text", "convert before adding up", P`
+import pandas as pd
+
+df = pd.read_csv("study.csv")
+print(df["minutes"].sum() / 60)`, "", SD),
+      { h: "A streak from unsorted days" },
+      run("pit-sort", "diff compares neighbours", P`
+import pandas as pd
+
+days = pd.to_datetime(pd.Series(["2026-03-04", "2026-03-02", "2026-03-03"]))
+one = pd.Timedelta(days=1)
+print((days.diff() == one).tolist())
+print((days.sort_values().diff() == one).tolist())`),
+      { h: "Sessions counted as days" },
+      run("pit-twice", "two sessions on one day", P`
+import pandas as pd
+
+days = pd.to_datetime(pd.Series(["2026-03-02", "2026-03-02", "2026-03-03"]))
+print(len(days), days.nunique())`),
+      { ul: [ "Remove repeated days before looking for runs, or a second session breaks the streak." ] },
+      page("Good practice"),
+      { ul: [ "Keep the raw file as it is; clean it in code.", "Print how many rows were dropped, so the reader can judge.", "Say what the data cannot show: hours at a desk are not the same as learning." ] },
+      page("Connections"),
+      { ul: [ "**Back:** PA1.5 cleaning, PA1.6 `groupby`, PA1.7 `pivot_table`.", "**Next:** PA2.1 treats dates as a time series.", "**Later:** the data capstone builds a dashboard on your own study data." ] },
+      page("Practise"),
+      { ul: [ "**Tasks:** *Load and clean*, *Hours by subject and week*, then *Streak and findings*." ] },
+      page("Quick reference"),
+      { table: { head: ["You want", "Write"], rows: [["Monday of a day", "`day - pd.to_timedelta(day.dt.dayofweek, unit=\"D\")`"], ["every Monday", "`pd.date_range(a, b, freq=\"7D\")`"], ["fill missing weeks", "`s.reindex(every, fill_value=0)`"], ["distinct days", "`d.drop_duplicates().sort_values()`"], ["new run here", "`d.diff() != pd.Timedelta(days=1)`"], ["run numbers", "`new.cumsum()`"], ["share", "`s / s.sum()`"]] } }
+    ],
+    practice: {
+      predict: [
+        { id: "p1", src: P`
+import pandas as pd
+s = pd.to_datetime(pd.Series(["2026-03-02 23:30", "2026-03-08 09:00"]))
+day = s.dt.normalize()
+week = day - pd.to_timedelta(day.dt.dayofweek, unit="D")
+print(week.dt.strftime("%d %b").tolist())`, why: "2 March is a Monday and 8 March the Sunday after, so both belong to the same week.", concepts: ["pd-weekly"] },
+        { id: "p2", src: P`
+import pandas as pd
+d = pd.to_datetime(pd.Series(["2026-01-30", "2026-01-31", "2026-02-01", "2026-02-03"]))
+ids = (d.diff() != pd.Timedelta(days=1)).cumsum()
+print(ids.tolist())`, why: "The month end is still one day on; 3 February follows a gap, so a new run starts.", concepts: ["pd-streak"] },
+        { id: "p3", src: P`
+import pandas as pd
+df = pd.DataFrame({"m": ["30", "??", "900"]})
+m = pd.to_numeric(df["m"], errors="coerce")
+print(int(m.between(5, 240).sum()))`, why: "The word becomes a gap, and 900 is out of range, so one row is kept.", concepts: ["pd-pipeline"] }
+      ],
+      fill: [ { id: "f1", q: "Fill the gap to number the runs of days.", src: "import pandas as pd\n\nd = pd.to_datetime(pd.Series([\"2026-03-02\", \"2026-03-05\"]))\nnew = d.diff() != pd.Timedelta(days=1)\nprint(new.@@().tolist())", out: "[1, 2]", answer: "cumsum", concepts: ["pd-streak"] } ],
+      bug: [ { id: "b1", q: "It should print the days studied: 2.", src: "import pandas as pd\n\nd = pd.to_datetime(pd.Series([\"2026-03-02\", \"2026-03-02\", \"2026-03-03\"]))\nprint(len(d))", out: "2", fixedText: "prints 2", why: "Count different days with d.nunique().", concepts: ["pd-streak"] } ]
+    },
+    flashcards: [
+      ["The order of a small analysis?", "Look, clean, summarise, say what you found."],
+      ["Why clean in one function?", "Every later step starts from the same tidy table."],
+      ["The Monday of a date `day`?", "`day - pd.to_timedelta(day.dt.dayofweek, unit=\"D\")`"],
+      ["Why `reindex` the weekly totals?", "A week with no rows would not appear."],
+      ["What starts a new run of days?", "A step from the day before that is not one day."],
+      ["What does `new.cumsum()` give?", "A number for each run."],
+      ["Days, not sessions?", "Drop repeated days first."]
+    ],
+    quiz: [
+      { q: "`groupby` on weeks with no sessions in one of them…", opts: ["shows that week as 0", "raises an error", "leaves that week out", "shows it as NaN"], ans: 2, why: "Only groups that exist are made." },
+      { q: "`day.dt.dayofweek` for a Monday is…", opts: ["0", "1", "7", "5"], ans: 0, why: "Monday counts as 0." },
+      { q: "Before `diff()` on a column of days, you should…", opts: ["convert them to text", "add one day", "sum them", "sort them and drop repeats"], ans: 3, why: "diff compares neighbours." },
+      { q: "Rows with minutes of 600 should be…", opts: ["set to 240", "removed, and counted", "kept", "changed to 60"], ans: 1, why: "An impossible value is not guessed at." }
+    ]
+  });
+
+  var MINI = "start,subject,minutes,kind\n2026-03-02 16:00,maths,60,homework\n2026-03-02 16:00,maths,60,homework\n2026-03-03 17:00, IT ,30,revision\n2026-03-04 17:00,computing,oops,revision\n2026-03-05 17:00,maths,50,practice\n2026-03-20 17:00,it,500,practice\n";
+  var TIDY = "start,subject,minutes,kind\n2026-03-02 16:00,maths,60,homework\n2026-03-03 16:00,Maths,90,revision\n2026-03-04 16:00,it,30,revision\n2026-03-16 16:00,computing,120,practice\n";
+
+  K.add({ tasks: {
+    "PA1.8-clean": { lesson: "PA1.8", title: "Load and clean", tier: "warm-up", minutes: 15, concepts: ["pd-pipeline"], requires: ["py-file"],
+      statement: ["`study.csv` is beside your program, with `start`, `subject`, `minutes` and `kind`.", "Clean it as the lesson does: remove exact copies; tidy `subject` (no end spaces, lower case); turn `minutes` into numbers and keep only 5 to 240.", "Print `rows: N`, then `minutes: M` as a whole number, then the sorted list of subjects."],
+      fs: SD,
+      starter: "import pandas as pd\n\ndf = pd.read_csv(\"study.csv\")\n",
+      examples: [{ stdin: "", out: "rows: 61\nminutes: 2870\n['computing', 'it', 'maths']" }],
+      hidden: [{ stdin: "", fs: { "study.csv": MINI }, out: "rows: 3\nminutes: 140\n['it', 'maths']" }, { stdin: "", fs: { "study.csv": TIDY }, out: "rows: 4\nminutes: 300\n['computing', 'it', 'maths']" }],
+      rules: [uses(/to_numeric/, "Turn minutes into numbers with to_numeric.")],
+      hints: ["drop_duplicates() first, then .str.strip().str.lower() on subject.", "pd.to_numeric(..., errors=\"coerce\"), then keep rows where it is between(5, 240).", "sorted(df[\"subject\"].unique().tolist()) gives the list."],
+      answer: P`
+import pandas as pd
+
+df = pd.read_csv("study.csv").drop_duplicates()
+df["subject"] = df["subject"].str.strip().str.lower()
+df["minutes"] = pd.to_numeric(df["minutes"], errors="coerce")
+df = df[df["minutes"].between(5, 240)]
+print("rows:", len(df))
+print("minutes:", int(df["minutes"].sum()))
+print(sorted(df["subject"].unique().tolist()))` },
+    "PA1.8-hours": { lesson: "PA1.8", title: "Hours by subject and week", tier: "core", minutes: 20, concepts: ["pd-weekly", "pd-pipeline"], requires: ["py-fstring"],
+      statement: ["`study.csv` is beside your program, in the same shape as the lesson's. Clean it the same way.", "First, print one line for each subject, most hours first: `subject hours`, with hours to 1 decimal place. Equal hours go in name order.", "Then print `busiest week: YYYY-MM-DD (H hours)`, using that week's Monday and hours to 1 decimal place. If two weeks tie, take the earlier."],
+      fs: SD,
+      starter: "import pandas as pd\n\ndf = pd.read_csv(\"study.csv\")\n",
+      examples: [{ stdin: "", out: "computing 21.3\nmaths 17.4\nit 9.1\nbusiest week: 2026-03-02 (7.3 hours)" }],
+      hidden: [{ stdin: "", fs: { "study.csv": MINI }, out: "maths 1.8\nit 0.5\nbusiest week: 2026-03-02 (2.3 hours)" }, { stdin: "", fs: { "study.csv": TIDY }, out: "maths 2.5\ncomputing 2.0\nit 0.5\nbusiest week: 2026-03-02 (3.0 hours)" }],
+      rules: [uses(/groupby/, "Total with groupby.")],
+      hints: ["hours = df.groupby(\"subject\")[\"minutes\"].sum() / 60, then sort_values(ascending=False, kind=\"stable\").", "Make week = day - pd.to_timedelta(day.dt.dayofweek, unit=\"D\"), with day = df[\"start\"].dt.normalize().", "weekly.idxmax() is the first Monday with the biggest total; .strftime(\"%Y-%m-%d\") writes it."],
+      answer: P`
+import pandas as pd
+
+df = pd.read_csv("study.csv").drop_duplicates()
+df["subject"] = df["subject"].str.strip().str.lower()
+df["minutes"] = pd.to_numeric(df["minutes"], errors="coerce")
+df = df[df["minutes"].between(5, 240)].copy()
+df["start"] = pd.to_datetime(df["start"], format="%Y-%m-%d %H:%M")
+
+hours = df.groupby("subject")["minutes"].sum() / 60
+for name, h in hours.sort_values(ascending=False, kind="stable").items():
+    print(f"{name} {h:.1f}")
+
+day = df["start"].dt.normalize()
+week = day - pd.to_timedelta(day.dt.dayofweek, unit="D")
+weekly = df.groupby(week)["minutes"].sum() / 60
+best = weekly.idxmax()
+print(f"busiest week: {best.strftime('%Y-%m-%d')} ({weekly[best]:.1f} hours)")` },
+    "PA1.8-streak": { lesson: "PA1.8", title: "Streak and findings", tier: "stretch", minutes: 25, concepts: ["pd-streak", "pd-pipeline"], requires: ["py-fstring"],
+      statement: ["`study.csv` is beside your program. Clean it as before.", "Print `longest streak: N days`, counting days with at least one usable session.", "Then print one findings line: `Most time went on X: H hours of T.` with the hours of the top subject and of everything, each to 1 decimal place. If subjects tie, take the first in name order."],
+      fs: SD,
+      starter: "import pandas as pd\n\ndf = pd.read_csv(\"study.csv\")\n",
+      examples: [{ stdin: "", out: "longest streak: 10 days\nMost time went on computing: 21.3 hours of 47.8." }],
+      hidden: [{ stdin: "", fs: { "study.csv": MINI }, out: "longest streak: 2 days\nMost time went on maths: 1.8 hours of 2.3." }, { stdin: "", fs: { "study.csv": TIDY }, out: "longest streak: 3 days\nMost time went on maths: 2.5 hours of 5.0." }],
+      hints: ["days = df[\"start\"].dt.normalize().drop_duplicates().sort_values().", "run_id = (days.diff() != pd.Timedelta(days=1)).cumsum(), then days.groupby(run_id).size().max().", "hours.idxmax() gives the first name with the most, because groupby sorts the names."],
+      answer: P`
+import pandas as pd
+
+df = pd.read_csv("study.csv").drop_duplicates()
+df["subject"] = df["subject"].str.strip().str.lower()
+df["minutes"] = pd.to_numeric(df["minutes"], errors="coerce")
+df = df[df["minutes"].between(5, 240)].copy()
+df["start"] = pd.to_datetime(df["start"], format="%Y-%m-%d %H:%M")
+
+days = df["start"].dt.normalize().drop_duplicates().sort_values()
+run_id = (days.diff() != pd.Timedelta(days=1)).cumsum()
+print(f"longest streak: {days.groupby(run_id).size().max()} days")
+
+hours = df.groupby("subject")["minutes"].sum() / 60
+top = hours.idxmax()
+print(f"Most time went on {top}: {hours[top]:.1f} hours of {hours.sum():.1f}.")` }
+  } });
+
+  K.add({ cards: {
+    "pa18-clean": { lesson: "PA1.8", kind: "write", concepts: ["pd-pipeline"], vary: function (r) {
+      var good = some(r, 3, 10, 90), bad = pick(r, ["0", "900", "x", "-20"]), i = r(4);
+      var all = good.map(String); all.splice(i, 0, bad);
+      var total = good[0] + good[1] + good[2];
+      var head = "import pandas as pd\n\ns = pd.Series([\"" + all.join("\", \"") + "\"])\n";
+      return { prompt: "Print the total of the values in `s` that are numbers from 5 to 240, as a whole number.", starter: head,
+        cases: [{ stdin: "", out: String(total) }], rules: [uses(/between|>=/, "State the range.")],
+        answer: head + "n = pd.to_numeric(s, errors=\"coerce\")\nprint(int(n[n.between(5, 240)].sum()))" }; } },
+    "pa18-week": { lesson: "PA1.8", kind: "write", concepts: ["pd-weekly"], vary: function (r) {
+      var d = 2 + r(27), dd = (d < 10 ? "0" : "") + d, monday = d - ((new Date(Date.UTC(2026, 2, d)).getUTCDay() + 6) % 7);
+      var head = "import pandas as pd\n\nday = pd.to_datetime(pd.Series([\"2026-03-" + dd + "\"]))\n";
+      return { prompt: "Print the list with the Monday of that week, as `YYYY-MM-DD` text.", starter: head,
+        cases: [{ stdin: "", out: "['2026-03-" + (monday < 10 ? "0" : "") + monday + "']" }], rules: [uses(/dayofweek|weekday/, "Work it out from the day of the week.")],
+        answer: head + "monday = day - pd.to_timedelta(day.dt.dayofweek, unit=\"D\")\nprint(monday.dt.strftime(\"%Y-%m-%d\").tolist())" }; } },
+    "pa18-streak": { lesson: "PA1.8", kind: "predict", concepts: ["pd-streak"], vary: function (r) {
+      var start = 1 + r(5), a = 1 + r(3), gap = 2 + r(3), b = 1 + r(3), days = [], i;
+      for (i = 0; i < a; i++) days.push(start + i);
+      for (i = 0; i < b; i++) days.push(start + a - 1 + gap + i);
+      var lit = days.map(function (n) { return "\"2026-05-" + (n < 10 ? "0" : "") + n + "\""; });
+      return { prompt: "What does this print?", src: "import pandas as pd\n\nd = pd.to_datetime(pd.Series([" + lit.join(", ") + "]))\nrun_id = (d.diff() != pd.Timedelta(days=1)).cumsum()\nprint(d.groupby(run_id).size().max())", why: "The gap splits the days into runs of " + a + " and " + b + "." }; } }
+  } });
 })();
