@@ -254,5 +254,117 @@
       } }
   });
 
+  /* ================= Y1.3 Meaning makes it stick ================= */
+  C({ id: "deep-processing", name: "Deep processing", lesson: "Y1.3", gist: "Working on what a thing means. It sticks better than working on how it looks or sounds.",
+    keyPoints: ["Working on meaning is deeper than working on looks or sound", "What you do with a thing decides how well it sticks", "Trying hard to remember adds little if you skip the meaning", "Practise in the way you will have to use it"],
+    cards: [["What is deep processing?", "Working on what something means and how it fits with what you know, not just on how it looks or sounds."],
+      ["A surprise memory test: which question about a word helped most, its capitals, its rhyme, or whether it fits a sentence?", "Whether it fits a sentence. You can't answer that without its meaning."],
+      ["When can shallow practice beat deep practice?", "When the test asks for the shallow thing, such as a rhyme or an exact spelling. Practise what you will need to do."]],
+    confusables: ["elaboration"], links: [{ to: "elaboration", type: "done by" }, { to: "attention", type: "needs" }] });
+  C({ id: "elaboration", name: "Elaboration", lesson: "Y1.3", gist: "Adding links between something new and what you already know.",
+    keyPoints: ["Elaboration ties something new to what you already know", "\"Why is that true?\" is the simplest way to start", "Each link is one more way back to the fact", "It needs some knowledge to work with, and a right answer"],
+    cards: [["What is elaboration?", "Tying something new to what you already know: a reason, an example, a comparison."],
+      ["What is the simplest question to elaborate a fact with?", "\"Why is that true?\" Answer it from what you already know, then check the answer."],
+      ["Deep processing and elaboration: what is the difference?", "Deep processing means working on the meaning at all. Elaboration is one way to do it: adding links to what you know.", "distinction"]],
+    confusables: ["deep-processing"], links: [{ to: "deep-processing", type: "a way to" }, { to: "retrieval-cues", type: "makes" }, { to: "background-knowledge", type: "needs" }] });
+  R("deep-processing", {
+    evaluate: judge("To prepare for a spelling bee, Tam writes each word out ten times. His sister says, \"That's shallow. Learn what they mean, and the spelling will come.\"",
+      "Whose advice should he take?",
+      "Takes a side, and says what the test will ask him to do",
+      "Gives the best point for the other side",
+      "Says for what kind of word, or test, your answer would change") });
+  R("elaboration", {
+    explain: { q: "Explain to a friend why asking \"why is that true?\" helps a fact to stick." },
+    evaluate: judge("Ivo is new to chemistry. For every fact in chapter one he makes up a reason of his own and moves on. \"I'm elaborating,\" he says. He hasn't checked any of them.",
+      "Is Ivo studying well?",
+      "Gives a verdict, and says what making up reasons does for him",
+      "Gives the best point for the opposite verdict",
+      "Says what he could change, or know first, that would alter your verdict") });
+  L({ id: "Y1.3", n: 3, unit: "Y1.U1", title: "Meaning makes it stick", kind: "explain",
+    can: "Turn a fact you are staring at into one that stays, by asking what it means, why it is true and where it belongs.",
+    concepts: ["deep-processing", "elaboration"], main: "deep-processing", sittings: [2],
+    prompt: { q: "Explain to a friend why copying a page out neatly can leave so little behind, and what to do instead." },
+    pages: [
+      { t: "Hook", kind: "hook", blocks: [
+        { story: "Ren has copied out the whole chapter. Twice. In blue, with a ruler. \"Beautiful,\" says Kurenai, and closes the book. \"What was it about?\" Ren opens his mouth. Ren closes his mouth. \"…It was about nine pages.\"" },
+        { vote: { q: "You see the word LANTERN for a moment, and answer one question about it. Later there is a surprise memory test. Which question would leave the word easiest to remember?", options: ["Is it in capital letters?", "Does it rhyme with \"pattern\"?", "Would it fit: \"She lit the ___\"?"] } }
+      ] },
+      { t: "The idea", blocks: [
+        { h: "It matters what you do with it" },
+        { p: "Each of those questions makes you work on the same word. They don't make you work on the same part of it." },
+        { table: { head: ["The question is about", "What you have to do", "Depth"], rows: [["How it looks", "Glance at the letters", "Shallow"], ["How it sounds", "Say it in your head", "In between"], ["What it means", "Think about lanterns, and about lighting one", "Deep"]] } },
+        { list: ["Deep processing is working on what a thing means.", "Copying neatly can be done with looks alone. So Ren's hand did the work, and Ren did not.", "You can't answer \"what does it mean?\" with looks alone."] },
+        { h: "Elaboration: give it neighbours" },
+        { p: "A fact on its own has one way in. Tie it to things you know, and it has several." },
+        { map: { rows: [{ t: "Ice floats on water", d: 0 }, { t: "Ice is less dense than water", j: "because", d: 1 }, { t: "Water spreads out as it freezes", j: "because", d: 2 }, { t: "A pipe can burst in a hard frost", j: "therefore", d: 3 }], caption: "One fact, three neighbours. Think of the burst pipe, and you can work your way back to the ice." } },
+        { list: ["Why is that true?", "What would be an example?", "What is it like, and how is it different?", "What follows from it?"] },
+        { p: "Any one of these will do. It takes a minute, and you can't do it while your mind is somewhere else." },
+        { h: "Organising: give it a place" },
+        { table: { head: ["Nine loose words", "Sorted"], rows: [["flute, drum, cello", "Wind: flute, oboe, clarinet"], ["oboe, violin, gong", "Strings: cello, violin, harp"], ["harp, clarinet, triangle", "Percussion: drum, gong, triangle"]] } },
+        { p: "Remember three headings, and each one hands you three words. It works for a chapter as well as for an orchestra." },
+        { concepts: ["deep-processing", "elaboration"] }
+      ] },
+      { t: "The case", blocks: [
+        { h: "The surprise test" },
+        { evidence: { tag: "robust", t: "Meaning beats looks", body: "Students answered one quick question about each word, then met a memory test they hadn't been told about. In the first experiment, where the answer had been yes, they recognised 18% of the words they had checked for capitals, 78% of those they had checked for rhyme and 96% of those they had fitted into a sentence.", src: "Craik & Tulving 1975, ten experiments" } },
+        { list: ["Nobody was trying to memorise anything.", "It wasn't only a matter of time, either. A slow, fiddly question about letters still left less behind than a quick one about meaning."] },
+        { evidence: { tag: "robust", t: "Trying is not the main thing", body: "Some people were told to remember a list of words. Others were only asked how pleasant each word was, with no mention of a test. The second group did about as well. Knowing that a test was coming helped only a little.", src: "Hyde & Jenkins 1973" } },
+        { h: "\"Why?\" at work" },
+        { evidence: { tag: "robust", t: "Asking why helps facts to stick", body: "Students read simple sentences about a man, such as what a hungry man did. Those asked to say why he might do it answered about 72% of later questions about who did what. Those who only read, or were handed a reason, answered about 37%.", src: "Pressley and colleagues 1987, as reported by Dunlosky and colleagues 2013" } },
+        { p: "Being handed a reason didn't help much. Finding one did." },
+        { h: "A place for everything" },
+        { evidence: { tag: "robust", t: "Sorted lists are easier to recall", body: "People studied over a hundred words. For some, the words were laid out as a tree, with each one under its kind. For others, the same words were in the same shape at random. Those with the real tree recalled far more, and used the headings to find the words.", src: "Bower, Clark, Lesgold & Winzenz 1969" } }
+      ] },
+      { t: "The pushback", blocks: [
+        { h: "Deep isn't always best" },
+        { evidence: { tag: "robust", t: "It depends on the test", body: "People worked on words by meaning or by rhyme. On an ordinary memory test, meaning won. When the test asked which new words rhymed with the old ones, those who had worked on rhyme did better.", src: "Morris, Bransford & Franks 1977" } },
+        { p: "So practise what you will be asked to do. For a spelling test, spell." },
+        { h: "How deep is deep?" },
+        { list: ["Critics saw a circle: \"It stuck because it was deep. How do we know it was deep? It stuck.\"", "It is a fair complaint. Nobody has a ruler for depth.", "The advice survives anyway: ask what it means, and compare with what you did before."] },
+        { h: "\"Why?\" needs something to work with" },
+        { list: ["If you know nothing about a subject, your \"because\" is a guess. A wrong reason sticks too.", "So check it. In a brand-new subject, get the basics first.", "Reviewers rate asking why as useful, not as magic. Most of the tests were on short facts, and soon after (Dunlosky and colleagues 2013)."] }
+      ] },
+      { t: "Check", kind: "check" },
+      { t: "Close", kind: "close" }
+    ],
+    check: [
+      { q: "Which of these works on the word RIVER most deeply?", options: ["Counting how many letters it has", "Repeating it aloud, over and over", "Thinking of one you have swum in"], a: 2,
+        why: ["That is about how it looks. You could do it in a language you can't read.", "That is about how it sounds. Your mind can wander while your mouth works.", "You need the meaning to do it, and it ties the word to something you know."] },
+      { q: "The students didn't know that a memory test was coming, and still remembered the words they had judged by meaning. What does that suggest?", options: ["People always guess when a test is coming", "What you do with a word matters a lot", "Surprise tests are easier than expected ones"], a: 1,
+        why: ["Then they would have remembered the capital-letter words just as well.", "The same students, the same test. Only the question they had answered was different.", "Nothing here compares the two kinds of test. The words differed in how they were worked on."] },
+      { q: "Apply · Priya has one evening for 20 biology terms. Which plan should leave the most behind?", options: ["Say in her own words what each one does", "Copy each one out in her very best handwriting", "Give each one a colour by its first letter"], a: 0, apply: true, concept: "deep-processing",
+        why: ["She can't do that without the meaning, so that is what she works on.", "Her hand can do it while her mind is elsewhere, as Ren's did.", "Sorting helps when the groups mean something. The first letter tells her nothing about the term."] },
+      { q: "Apply · \"The desert fox has very large ears.\" You want this fact to stick. Which question is the best one to ask?", options: ["Which page of the book was that on, left or right?", "How many words are there in that sentence?", "What use would big ears be in a hot place?"], a: 2, apply: true, concept: "elaboration",
+        why: ["That ties it to a page, not to anything about foxes.", "You would be working on how it looks, and learning nothing about ears.", "Answer it (big ears help it lose heat) and the fact has a reason to hold on to. Then check it."] },
+      { q: "Apply · Lena thinks hard about what ten French words mean. In the test she has to write them down, and she misspells six. What was missing?", options: ["Nothing: deep study helps with any test", "Practice at what the test asks", "More time spent on what they mean"], a: 1, apply: true, concept: "deep-processing",
+        why: ["It helps with a lot, but this test asked for letters, and she never worked on those.", "Meaning got her the right words. Only spelling them would have practised the spelling.", "She already knew what they meant. The marks went on something else."] }
+    ],
+    stories: "When your hero must remember a stranger's name, let her do something with it. \"Wren. Like the bird, and he never sits still.\" Your reader will remember it too, and for the same reason.",
+    ref: "Shallow: how it looks or sounds. Deep: what it means. To go deeper, ask why it is true, find an example, or sort it under a heading. Then practise it in the way you'll be asked for it.",
+    dialogue: { id: "Y1.3", title: "It was about nine pages", start: "a",
+      nodes: {
+        a: q("ren", "sceptical", "I copied every single word. Twice. How can I not know what it says?", [
+          c("You copied shapes, not meaning.", ["shapes", "meaning"], "b1", "You told Ren that he had copied shapes."),
+          c("Three times would have done it.", ["three", "times", "again"], "b2", "You thought that one more copy would do it."),
+          c("You were thinking of something else.", ["thinking", "else", "attention"], "b1", "You suspected that his mind was elsewhere.")],
+          c("", [], "b1", "You answered Ren in your own words.")),
+        b1: q("kurenai", "curious", "He has ten minutes left before the bell. What should he do with page one?", [
+          c("Close it and say what it means.", ["close", "say", "own words"], "c", "You told him to close the book and say what it means."),
+          c("Underline the important parts.", ["underline", "important", "highlight"], "c", "You told him to underline the important parts.")],
+          c("", [], "c", "You gave him a plan for ten minutes.")),
+        b2: q("kurenai", "thinking", "The first two copies left him with \"nine pages\". What would the third one do that they didn't?", [
+          c("Nothing new, really.", ["nothing", "new", "same"], "c", "You decided that a third copy would add nothing."),
+          c("More practice is always better.", ["more", "always", "better"], "c", "You held that more practice is always better.")],
+          c("", [], "c", "You asked what a third copy would add.")),
+        c: q("ren", "thinking", "All right. This line says that ice floats. I understand it. I don't need to do anything else with it, do I?", [
+          c("Ask why it floats.", ["why", "ask"], "e1", "You told Ren to ask why."),
+          c("Think of an example.", ["example", "think of"], "e1", "You told Ren to find an example."),
+          c("No. Understanding it is enough.", ["no", "understanding", "enough"], "e2", "You said that understanding it was enough.")],
+          c("", [], "e1", "You gave Ren something to do with the line.")),
+        e1: end("kurenai", "pleased", "Because water spreads out as it freezes. So pipes burst. So ponds freeze from the top. Now it has company. Next: why the middle of a list gets so lonely."),
+        e2: end("kurenai", "thinking", "He understood it today. A fact with nothing tied to it is hard to find again next week. Give it one neighbour, at least.")
+      } }
+  });
+
   M.spine();
 })();
