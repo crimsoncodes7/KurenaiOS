@@ -177,7 +177,7 @@
         { p: "In a line-up, a witness looks at several people, or their photos, and says which one it was, or that none of them was." },
         { list: ["One suspect only. The rest are known to be innocent.", "The suspect doesn't stand out from the others.", "She is told that the person may not be there at all.", "Whoever runs the test doesn't know which one is the suspect.", "She says how sure she is at once, before anyone reacts."] },
         { h: "Right face, wrong place" },
-        { p: "Memory often keeps what better than where from. Taking one source for another is called source confusion." },
+        { p: "Memory is often better at keeping a thing than at keeping where it came from. Taking one source for another is called source confusion." },
         { fork: { from: "His face feels familiar", to: ["He was in the café today", "He is on her bus each morning"], caption: "The feeling is the same. The source has to be worked out, and it can be worked out wrongly." } },
         { concepts: ["confidence-accuracy", "source-confusion"] }
       ] },
