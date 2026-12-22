@@ -294,12 +294,12 @@
     pages: [
       { t: "Hook", kind: "hook", blocks: [
         { story: "Ren has copied out the whole chapter. Twice. In blue, with a ruler. \"Beautiful,\" says Kurenai, and closes the book. \"What was it about?\" Ren opens his mouth. Ren closes his mouth. \"…It was about nine pages.\"" },
-        { vote: { q: "You see the word LANTERN for a moment, and answer one question about it. Later there is a surprise memory test. Which question would leave the word easiest to remember?", options: ["Is it in capital letters?", "Does it rhyme with \"pattern\"?", "Would it fit: \"She lit the ___\"?"] } }
+        { vote: { q: "You see the word CANDLE for a moment, and answer one question about it. Later there is a surprise memory test. Which question would leave the word easiest to remember?", options: ["Is it in capital letters?", "Does it rhyme with \"handle\"?", "Would it fit: \"She lit the ___\"?"] } }
       ] },
       { t: "The idea", blocks: [
         { h: "It matters what you do with it" },
         { p: "Each of those questions makes you work on the same word. They don't make you work on the same part of it." },
-        { table: { head: ["The question is about", "What you have to do", "Depth"], rows: [["How it looks", "Glance at the letters", "Shallow"], ["How it sounds", "Say it in your head", "In between"], ["What it means", "Think about lanterns, and about lighting one", "Deep"]] } },
+        { table: { head: ["The question is about", "What you have to do", "Depth"], rows: [["How it looks", "Glance at the letters", "Shallow"], ["How it sounds", "Say it in your head", "In between"], ["What it means", "Think about candles, and about lighting one", "Deep"]] } },
         { list: ["Deep processing is working on what a thing means.", "Copying neatly can be done with looks alone. So Ren's hand did the work, and Ren did not.", "You can't answer \"what does it mean?\" with looks alone."] },
         { h: "Elaboration: give it neighbours" },
         { p: "A fact on its own has one way in. Tie it to things you know, and it has several." },
@@ -329,7 +329,7 @@
         { h: "How deep is deep?" },
         { list: ["Critics saw a circle: \"It stuck because it was deep. How do we know it was deep? It stuck.\"", "It is a fair complaint. Nobody has a ruler for depth.", "The advice survives anyway: ask what it means, and compare with what you did before."] },
         { h: "\"Why?\" needs something to work with" },
-        { list: ["If you know nothing about a subject, your \"because\" is a guess. A wrong reason sticks too.", "So check it. In a brand-new subject, get the basics first.", "Reviewers rate asking why as useful, not as magic. Most of the tests were on short facts, and soon after (Dunlosky and colleagues 2013)."] }
+        { list: ["If you know nothing about a subject, your \"because\" is a guess. A wrong reason can stick too.", "So check it. In a brand-new subject, get the basics first.", "Reviewers rate asking why as useful, not as magic. Most of the tests were on short facts, and soon after (Dunlosky and colleagues 2013)."] }
       ] },
       { t: "Check", kind: "check" },
       { t: "Close", kind: "close" }
@@ -348,7 +348,7 @@
     ],
     stories: "When your hero must remember a stranger's name, let her do something with it. \"Wren. Like the bird, and he never sits still.\" Your reader will remember it too, and for the same reason.",
     ref: "Shallow: how it looks or sounds. Deep: what it means. To go deeper, ask why it is true, find an example, or sort it under a heading. Then practise it in the way you'll be asked for it.",
-    dialogue: { id: "Y1.3", title: "It was about nine pages", start: "a",
+    dialogue: twin({ id: "Y1.3", title: "It was about nine pages", start: "a",
       nodes: {
         a: q("ren", "sceptical", "I copied every single word. Twice. How can I not know what it says?", [
           c("You copied shapes, not meaning.", ["shapes", "meaning"], "b1", "You told Ren that he had copied shapes."),
@@ -357,11 +357,11 @@
           c("", [], "b1", "You answered Ren in your own words.")),
         b1: q("kurenai", "curious", "He has ten minutes left before the bell. What should he do with page one?", [
           c("Close it and say what it means.", ["close", "say", "own words"], "c", "You told him to close the book and say what it means."),
-          c("Underline the important parts.", ["underline", "important", "highlight"], "c", "You told him to underline the important parts.")],
+          c("Underline the important parts.", ["underline", "important", "highlight"], "c2", "You told him to underline the important parts.")],
           c("", [], "c", "You gave him a plan for ten minutes.")),
         b2: q("kurenai", "thinking", "The first two copies left him with \"nine pages\". What would the third one do that they didn't?", [
           c("Nothing new, really.", ["nothing", "new", "same"], "c", "You decided that a third copy would add nothing."),
-          c("More practice is always better.", ["more", "always", "better"], "c", "You held that more practice is always better.")],
+          c("More practice is always better.", ["more", "always", "better"], "c2", "You held that more practice is always better.")],
           c("", [], "c", "You asked what a third copy would add.")),
         c: q("ren", "thinking", "All right. This line says that ice floats. I understand it. I don't need to do anything else with it, do I?", [
           c("Ask why it floats.", ["why", "ask"], "e1", "You told Ren to ask why."),
@@ -370,7 +370,7 @@
           c("", [], "e1", "You gave Ren something to do with the line.")),
         e1: end("kurenai", "pleased", "Because water spreads out as it freezes. So pipes burst. So ponds freeze from the top. Now it has company. Next: why the middle of a list gets so lonely."),
         e2: end("kurenai", "thinking", "He understood it today. A fact with nothing tied to it is hard to find again next week. Give it one neighbour, at least.")
-      } }
+      } }, {"c2": "Then I'd have more ink on the page and still no idea what it says. All right. This line says that ice floats. I understand it. I don't need to do anything else with it, do I?"})
   });
 
   /* ================= Y1.4 First and last ================= */
