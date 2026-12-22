@@ -341,4 +341,343 @@ print("best", max(sorted(scores), key=scores.get))` }
       return { prompt: "Each line is a value of `k` and its validation accuracy. Print the `k` with the best accuracy, and the smallest one on a tie.", starter: "import sys\n\nrows = [line.split() for line in sys.stdin]\n",
         cases: [one(), one(), one()], answer: "import sys\n\nrows = [line.split() for line in sys.stdin]\nscores = {int(k): float(a) for k, a in rows}\nprint(max(sorted(scores), key=scores.get))" }; } }
   } });
+
+  /* ================================================================
+     PB1.7 k-means clustering
+     ================================================================ */
+  K.add({ concepts: {
+    "ml-kmeans": { name: "k-means", lesson: "PB1.7", about: "assign to the nearest centre, move the centres, repeat" },
+    "ml-inertia": { name: "Inertia and the elbow", lesson: "PB1.7", about: "how tight the groups are, and how many to ask for" }
+  } });
+
+  K.lesson("PB1.7", {
+    notes: [
+      page("The problem it solves"),
+      { ul: [
+        "So far every example came with its answer. Often there are none.",
+        "A shop has a thousand customers and wants to know if they fall into a few kinds. Nobody has labelled them.",
+        "Finding groups without labels is **clustering**. Learning without labels is **unsupervised** learning; with labels it is **supervised**."
+      ] },
+      page("Core idea"),
+      { ul: [
+        "Suppose there are k groups, each with a centre.",
+        "**Assign:** give every point to its nearest centre.",
+        "**Update:** move each centre to the mean of its points.",
+        "Repeat until nothing changes."
+      ] },
+      run("round", "two rounds, by hand", P`
+import numpy as np
+
+x = np.array([1.0, 2, 3, 10, 11, 12])
+centres = np.array([1.0, 3.0])            # a poor start
+
+for step in range(1, 4):
+    gaps = np.abs(x[:, None] - centres)   # (6, 2)
+    group = gaps.argmin(axis=1)
+    centres = np.array([x[group == c].mean() for c in range(2)])
+    print(f"round {step}: groups {group}, centres {np.round(centres, 2)}")`),
+      { ul: [ "Both centres began at the left. In round 2 the 3 changes sides, and the groups are right." ] },
+      text("one round", P`
+centres  ->  nearest centre for each point  ->  mean of each group
+   ^                                                  |
+   └──────────────── the new centres ─────────────────┘`),
+      page("Rules"),
+      { ul: [
+        "You choose **k**. The method finds where the groups are, not how many there are.",
+        "The start matters. The usual start is k different points from the data, chosen at random.",
+        "It stops when no point changes group. It always does stop.",
+        "The score is the **inertia**: the squared distance from each point to its own centre, added up. No round makes it bigger.",
+        "It uses distance, so standardise the features first."
+      ] },
+      run("kmeans", "the whole algorithm", P`
+import numpy as np
+
+
+def kmeans(X, k, rng, rounds=100):
+    centres = X[rng.choice(len(X), k, replace=False)]
+    for _ in range(rounds):
+        d = ((X[:, None] - centres[None]) ** 2).sum(axis=2)    # (n, k)
+        group = d.argmin(axis=1)
+        new = np.array([X[group == c].mean(axis=0) if (group == c).any() else centres[c]
+                        for c in range(k)])
+        if np.allclose(new, centres):
+            break
+        centres = new
+    return centres, group, d.min(axis=1).sum()
+
+
+# made-up data: three clouds of 50 points
+rng = np.random.default_rng(0)
+middles = np.array([[1.0, 1], [7, 1], [4, 6]])
+X = np.concatenate([m + rng.normal(size=(50, 2)) for m in middles])
+
+centres, group, inertia = kmeans(X, 3, np.random.default_rng(1))
+print(np.round(centres[centres[:, 0].argsort()], 1))
+print("sizes:", sorted(np.bincount(group).tolist()))
+print("inertia:", round(inertia))`),
+      { ul: [ "It was told nothing but k = 3. The centres it found are close to the ones that made the data." ] },
+      page("Variations"),
+      { h: "The start decides the finish" },
+      run("starts", "try several, keep the smallest inertia", P`
+import numpy as np
+
+
+def kmeans(X, centres):
+    for _ in range(50):
+        d = ((X[:, None] - centres[None]) ** 2).sum(axis=2)
+        group = d.argmin(axis=1)
+        centres = np.array([X[group == c].mean(axis=0) if (group == c).any() else centres[c]
+                            for c in range(len(centres))])
+    return d.min(axis=1).sum()
+
+
+rng = np.random.default_rng(0)
+X = np.concatenate([[m, 0] + rng.normal(0, 0.5, (30, 2)) for m in [0, 4, 20, 24]])
+found = []
+for seed in range(8):
+    start = X[np.random.default_rng(seed).choice(len(X), 4, replace=False)]
+    found.append(round(kmeans(X, start)))
+print(found)
+print("keep:", min(found))`),
+      { ul: [
+        "Only one of these eight starts found the four groups. In the others one centre covers two groups, while two centres share another.",
+        "No single step improves it, so it stays there. The cure is to start again and compare inertias."
+      ] },
+      { h: "How many groups? The elbow" },
+      run("elbow", "inertia for each k", P`
+import numpy as np
+
+
+def best_inertia(X, k):
+    results = []
+    for seed in range(5):
+        centres = X[np.random.default_rng(seed).choice(len(X), k, replace=False)]
+        for _ in range(25):
+            d = ((X[:, None] - centres[None]) ** 2).sum(axis=2)
+            group = d.argmin(axis=1)
+            centres = np.array([X[group == c].mean(axis=0) if (group == c).any() else centres[c]
+                                for c in range(k)])
+        results.append(d.min(axis=1).sum())
+    return min(results)
+
+
+rng = np.random.default_rng(0)
+X = np.concatenate([m + rng.normal(size=(50, 2)) for m in ([0, 0], [6, 0], [3, 5])])
+top = best_inertia(X, 1)
+for k in range(1, 7):
+    now = best_inertia(X, k)
+    print(k, f"{now:6.0f}", "#" * round(now / top * 40))`),
+      { ul: [
+        "More centres always fit more tightly, so the smallest inertia is no guide: with k = n it is 0.",
+        "Look for the **elbow**, where the big falls stop. Here that is 3."
+      ] },
+      { h: "It finds groups that are not there" },
+      run("none", "points scattered evenly", P`
+import numpy as np
+
+rng = np.random.default_rng(0)
+X = rng.uniform(size=(300, 2))            # no groups at all
+centres = X[:3].copy()
+for _ in range(50):
+    group = ((X[:, None] - centres[None]) ** 2).sum(axis=2).argmin(axis=1)
+    centres = np.array([X[group == c].mean(axis=0) for c in range(3)])
+print("three neat groups:", np.bincount(group))`),
+      { ul: [ "Ask for three and you get three, always. Whether they *mean* anything is for you to judge." ] },
+      { h: "Fewer colours in a picture" },
+      run("colours", "each pixel becomes its centre", P`
+import numpy as np
+
+# brightness of 12 pixels, 0 to 255
+pixels = np.array([12.0, 20, 15, 200, 210, 190, 90, 100, 18, 95, 205, 14])
+centres = np.array([0.0, 128, 255])
+for _ in range(10):
+    group = np.abs(pixels[:, None] - centres).argmin(axis=1)
+    centres = np.array([pixels[group == c].mean() for c in range(3)])
+print("palette:", np.round(centres, 1))
+print("codes:  ", group)`),
+      { ul: [ "Three brightnesses and twelve small codes in place of twelve numbers. This is a form of lossy compression." ] },
+      page("Pitfalls"),
+      { h: "A comma in the wrong place — SyntaxError" },
+      run("pit-comp", "a comprehension takes no comma before for", P`
+import numpy as np
+
+x = np.array([1.0, 2, 9])
+group = np.array([0, 0, 1])
+print([x[group == c].mean(), for c in range(2)])`),
+      { h: "A centre with no points" },
+      run("pit-empty", "0 divided by 0 is nan, and it spreads", P`
+import numpy as np
+
+x = np.array([1.0, 2, 3])
+centres = np.array([2.0, 50.0])
+group = np.abs(x[:, None] - centres).argmin(axis=1)
+with np.errstate(invalid="ignore"):
+    for c in range(2):
+        mine = x[group == c]
+        print(f"centre {c}: {len(mine)} points, mean {np.float64(mine.sum()) / len(mine)}")`),
+      { ul: [ "Leave such a centre where it is, as `kmeans` above does, or move it to a point chosen at random." ] },
+      { h: "The centres are a view of the data" },
+      run("pit-view", "moving a centre changes a point", P`
+import numpy as np
+
+x = np.array([1.0, 2, 9])
+centres = x[:2]            # needs .copy()
+centres[1] = 5.5
+print(x)`),
+      { h: "Group numbers are only names" },
+      run("pit-names", "the same grouping, no matches", P`
+import numpy as np
+
+run_a = np.array([0, 0, 1, 1, 2])
+run_b = np.array([2, 2, 0, 0, 1])
+print("same numbers:", (run_a == run_b).mean())
+pairs_a = run_a[:, None] == run_a
+pairs_b = run_b[:, None] == run_b
+print("same pairs together:", (pairs_a == pairs_b).mean())`),
+      { h: "One feature with huge numbers" },
+      run("pit-scale", "visits a month, pounds a year", P`
+import numpy as np
+
+X = np.array([[1.0, 5000], [1, 9000], [20, 5100], [20, 8900]])
+
+
+def groups(X):
+    centres = X[[0, 3]]
+    for _ in range(10):
+        g = ((X[:, None] - centres[None]) ** 2).sum(axis=2).argmin(axis=1)
+        centres = np.array([X[g == c].mean(axis=0) for c in range(2)])
+    return g
+
+
+print("raw:", groups(X))
+print("visits in the thousands:", groups(X * [1000, 1]))`),
+      { ul: [ "The units decided the groups. Standardise, so that no feature wins by its unit alone." ] },
+      page("Connections"),
+      { ul: [
+        "**Back:** PB1.2 for distances to several points at once; PB1.6 also works by nearness, but with labels.",
+        "**Maths:** the mean is the value with the smallest total squared distance to a set of numbers. That is why the update step can only help.",
+        "**Computer Science:** each round is O(nkd). It is a heuristic: good answers quickly, not always the best.",
+        "**Next:** PB1.8 returns to labels, with a model you can read."
+      ] },
+      page("Good practice"),
+      { ul: [
+        "Run it from several starts and keep the smallest inertia.",
+        "Describe each group from its centre, in the original units.",
+        "Check a few members of each group by eye.",
+        "k-means likes round groups of similar size. Long or nested shapes need another method."
+      ] },
+      page("Practise"),
+      { ul: [ "**Tasks:** *One round* and *Until it settles*." ] },
+      page("Quick reference"),
+      { table: { head: ["You want", "Write"], rows: [
+        ["distances to every centre", "`d = ((X[:, None] - centres[None]) ** 2).sum(axis=2)`"],
+        ["the assignment", "`group = d.argmin(axis=1)`"],
+        ["a new centre", "`X[group == c].mean(axis=0)`"],
+        ["the inertia", "`d.min(axis=1).sum()`"],
+        ["random starting points", "`X[rng.choice(len(X), k, replace=False)]`"],
+        ["the size of each group", "`np.bincount(group, minlength=k)`"],
+        ["finished", "`np.allclose(new, centres)`"]
+      ] } }
+    ],
+    practice: {
+      predict: [
+        { id: "p1", src: P`
+import numpy as np
+x = np.array([1.0, 4, 6, 9])
+centres = np.array([2.0, 8.0])
+print(np.abs(x[:, None] - centres).argmin(axis=1))`, why: "4 is 2 from the first centre and 4 from the second; 6 is the other way round.", concepts: ["ml-kmeans"] },
+        { id: "p2", src: P`
+import numpy as np
+x = np.array([1.0, 3, 10, 20])
+group = np.array([0, 0, 1, 1])
+print([float(x[group == c].mean()) for c in range(2)])`, why: "Each centre moves to the mean of its own points.", concepts: ["ml-kmeans"] },
+        { id: "p3", src: P`
+import numpy as np
+x = np.array([1.0, 3, 10])
+centres = np.array([2.0, 10.0])
+d = (x[:, None] - centres) ** 2
+print(d.min(axis=1).sum())`, why: "1 and 3 are each 1 from their centre, and 10 is on its own: 1 + 1 + 0.", concepts: ["ml-inertia"] }
+      ],
+      fill: [ { id: "f1", q: "Fill the gap to give each point to its nearest centre.", src: "import numpy as np\n\nd = np.array([[4.0, 1.0], [0.5, 9.0], [2.0, 3.0]])\nprint(d.argmin(axis=@@))", out: "[1 0 0]", answer: "1", concepts: ["ml-kmeans"] } ],
+      bug: [ { id: "b1", q: "It should print the inertia, 4.0.", src: "import numpy as np\n\nx = np.array([1.0, 3, 9, 11])\ncentres = np.array([2.0, 10.0])\nd = (x[:, None] - centres) ** 2\nprint(d.sum())", out: "4.0", fixedText: "prints 4.0", why: "Only the nearest centre counts for each point: `d.min(axis=1).sum()`.", concepts: ["ml-inertia"] } ]
+    },
+    flashcards: [
+      ["The two steps of k-means?", "Assign each point to its nearest centre; move each centre to the mean of its points."],
+      ["Supervised or unsupervised?", "Unsupervised: there are no labels."],
+      ["What is inertia?", "The squared distances from each point to its own centre, added up."],
+      ["Why not choose the k with the smallest inertia?", "It falls with every extra centre, down to 0 when k = n."],
+      ["What is the elbow?", "The k after which inertia stops falling by much."],
+      ["Why run it from several starts?", "A poor start can settle in a poor answer."],
+      ["The data has no groups. What does k-means find?", "k groups all the same."]
+    ],
+    quiz: [
+      { q: "Between two rounds of k-means the inertia can…", opts: ["go up or down", "go up, but only while the groups are still changing", "never go up", "go below zero"], ans: 2, why: "Each step can only bring points and centres closer, or leave them." },
+      { q: "Two runs number the same groups 0, 1, 2 and 2, 0, 1. This means…", opts: ["the runs disagree", "one run stopped too early", "k is wrong", "nothing"], ans: 3, why: "The numbers are only names." },
+      { q: "Inertia for k = 1 to 5: 900, 420, 130, 118, 109. Which k?", opts: ["3", "5, which has the smallest inertia", "1", "2"], ans: 0, why: "The large falls stop after 3." },
+      { q: "A centre is left with no points. A sensible thing to do is…", opts: ["stop with an error", "leave it, or move it to a random point", "set it to 0", "take the mean of the empty group and go on"], ans: 1, why: "The mean of nothing is nan, which spoils every later distance." }
+    ]
+  });
+
+  K.add({ tasks: {
+    "PB1.7-round": { lesson: "PB1.7", title: "One round", tier: "warm-up", minutes: 15, concepts: ["ml-kmeans"], requires: ["ml-distance"],
+      statement: ["The first line is `k`. The next `k` lines are centres, and the lines after them are points.", "Do one round. Print the group of each point on one line, split by spaces (from 0; the smaller number on a tie). Then print each new centre, its numbers to two decimal places. A centre with no points stays where it is."],
+      starter: "import sys\n\nimport numpy as np\n\nk = int(input())\nrows = np.array([line.split() for line in sys.stdin], dtype=float)\ncentres, X = rows[:k], rows[k:]\n",
+      examples: [{ stdin: "2\n0 0\n10 10\n1 1\n2 0\n9 9\n8 12", out: "0 0 1 1\n1.50 0.50\n8.50 10.50" }],
+      hidden: [{ stdin: "3\n0\n5\n99\n1\n4\n7", out: "0 1 1\n1.00\n5.50\n99.00" }, { stdin: "2\n0\n4\n2\n6", out: "0 1\n2.00\n6.00" }],
+      hints: ["d = ((X[:, None] - centres[None]) ** 2).sum(axis=2) has one row a point and one column a centre.", "group = d.argmin(axis=1), then X[group == c].mean(axis=0) for each c.", "(group == c).any() tells you if the centre has any points."],
+      answer: P`
+import sys
+
+import numpy as np
+
+k = int(input())
+rows = np.array([line.split() for line in sys.stdin], dtype=float)
+centres, X = rows[:k], rows[k:]
+group = ((X[:, None] - centres[None]) ** 2).sum(axis=2).argmin(axis=1)
+print(*group)
+for c in range(k):
+    centre = X[group == c].mean(axis=0) if (group == c).any() else centres[c]
+    print(" ".join(f"{v:.2f}" for v in centre))` },
+    "PB1.7-settle": { lesson: "PB1.7", title: "Until it settles", tier: "core", minutes: 25, concepts: ["ml-kmeans", "ml-inertia"], requires: ["py-def"],
+      statement: ["The first line is one or more values of `k`. The later lines are points.", "For each `k`, start with the **first k points** as the centres. Repeat the two steps until no point changes group; a centre with no points stays where it is.", "Print `k`, the group sizes in order of group number, and the inertia from the final centres to two decimal places, as in the example."],
+      starter: "import sys\n\nimport numpy as np\n\nks = [int(k) for k in input().split()]\nX = np.array([line.split() for line in sys.stdin], dtype=float)\n",
+      examples: [{ stdin: "1 2\n1 1\n1 2\n8 8\n9 8\n2 1", out: "k=1 sizes 5 inertia 116.80\nk=2 sizes 3 2 inertia 1.83" }],
+      hidden: [{ stdin: "3\n0\n1\n2\n10\n11\n30", out: "k=3 sizes 1 2 3 inertia 254.50" }, { stdin: "2 3\n5\n5\n5\n9", out: "k=2 sizes 1 3 inertia 0.00\nk=3 sizes 1 3 0 inertia 0.00" }],
+      hints: ["centres = X[:k].copy(), and group = None before the loop.", "In the loop: work out the new groups, stop if they equal the old ones, else move the centres.", "np.bincount(group, minlength=k) also counts the empty groups."],
+      answer: P`
+import sys
+
+import numpy as np
+
+ks = [int(k) for k in input().split()]
+X = np.array([line.split() for line in sys.stdin], dtype=float)
+
+
+def kmeans(k):
+    centres, group = X[:k].copy(), None
+    while True:
+        d = ((X[:, None] - centres[None]) ** 2).sum(axis=2)
+        new = d.argmin(axis=1)
+        if group is not None and (new == group).all():
+            return group, d.min(axis=1).sum()
+        group = new
+        for c in range(k):
+            if (group == c).any():
+                centres[c] = X[group == c].mean(axis=0)
+
+
+for k in ks:
+    group, inertia = kmeans(k)
+    print(f"k={k} sizes", *np.bincount(group, minlength=k), f"inertia {inertia:.2f}")` }
+  } });
+
+  K.add({ cards: {
+    "pb17-assign": { lesson: "PB1.7", kind: "predict", concepts: ["ml-kmeans"], vary: function (r) {
+      var a = r(5), b = a + 9 + 2 * r(4), xs = []; for (var i = 0; i < 4; i++) xs.push(i % 2 ? b - 1 - r(3) : a + r(4));
+      return { prompt: "What does this print?", src: "import numpy as np\n\nx = np.array([" + xs.join(", ") + "])\ncentres = np.array([" + b + ", " + a + "])\ngroup = np.abs(x[:, None] - centres).argmin(axis=1)\nprint(group)\nprint([float(x[group == c].mean()) for c in range(2)])", why: "Each point takes the number of its nearest centre, and each centre becomes the mean of its points." }; } },
+    "pb17-inertia": { lesson: "PB1.7", kind: "write", concepts: ["ml-inertia"], vary: function (r) {
+      var one = function () { var c = [r(10), 20 + r(10)], x = [], t = 0; for (var i = 0; i < 5; i++) { var g = r(2), e = r(9) - 4; x.push(c[g] + e); t += e * e; } return { stdin: c.join(" ") + "\n" + x.join(" "), out: t.toFixed(1) }; };
+      return { prompt: "The first line is the centres and the second the points, all single numbers. Print the inertia to 1 decimal place.", starter: "import numpy as np\n\ncentres = np.array(input().split(), dtype=float)\nx = np.array(input().split(), dtype=float)\n",
+        cases: [one(), one()], answer: "import numpy as np\n\ncentres = np.array(input().split(), dtype=float)\nx = np.array(input().split(), dtype=float)\nprint(f\"{((x[:, None] - centres) ** 2).min(axis=1).sum():.1f}\")" }; } }
+  } });
 })();
