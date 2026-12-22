@@ -1708,7 +1708,7 @@ The answer says five, and the note says three.`),
       { ul: [
         "An `IEvaluator` takes a question and an answer, and gives named **metrics**. Yours can stand beside the library's.",
         "The mark here was scripted. With a real judge each one is a paid call, and the marks need the check above: do they agree with yours?",
-        "The package's `Reporting` part can keep results and make a page of them. A list in a text file is a fine start."
+        "A third package, `Microsoft.Extensions.AI.Evaluation.Reporting`, can store results and make a report of them. A list in a text file is a fine start."
       ] },
       page("Under the hood"),
       run("margin", "how sure is a rate? roughly, 95 times in 100", C`foreach (int n in new[] { 10, 50, 200, 1000 })
