@@ -305,7 +305,7 @@ static int Words(string text) => text.Split([' ', '\n'], StringSplitOptions.Remo
       page("The problem it solves"),
       { ul: [
         "A model has never read your notes. To answer from them, it must be sent them, in the question.",
-        "Sending all of them each time is slow and dear (T3.2), and a few years of notes will not fit. A model also answers better from one page than from a hundred with that page inside.",
+        "Sending all of them each time is slow and dear (T3.2), and a few years of notes will not fit. A model also tends to answer better from one page than from a hundred with that page inside.",
         "T3.5 finds the right **note**. But a long note is about many things, and its one vector is a blend of them all."
       ] },
       run("blend", "the whole note, and one part of it, against the same question", C`var model = new ThemeModel();
@@ -351,7 +351,7 @@ foreach (string question in new[] { "When does the train leave?", "What does it 
       { ul: [
         "`ChunkIndex` is T3.5's `NoteIndex` with chunks in place of notes. All that was said there still holds: fingerprints, a file, the model's name.",
         "The `Money` chunk does not have the word *cost* or *pay* in it. It was found by its heading, because `Content` puts the heading in front of the text **before** it is embedded.",
-        "The first question brings a stranger along: the opening chunk, whose title has *trip* in it. That is why you send the best few and not only the best one.",
+        "The first question brings a stranger along, and even puts it first: the opening chunk, whose title has *trip* in it. That is why you send the best few and not only the best one.",
         "Nothing is close to the last question, so nothing is sent. T3.11 turns that into an honest answer."
       ] },
       page("Rules"),
@@ -418,7 +418,7 @@ for (int start = 0; ; start += size - overlap)
 }`),
       { ul: [
         "A transcript or a scanned page may have nothing to cut at. Then take windows of a fixed size.",
-        "The repeated words are the **overlap**. A short fact that lies across a cut is then whole in one of the two.",
+        "The repeated words are the **overlap**. A fact that lies across a cut is then whole in one of the two, as long as it is no longer than the overlap.",
         "It has a price: the same words are embedded twice, and both neighbours may be sent. When you can cut at sentences and headings, you need little or none."
       ] },
       { h: "Within a budget" },
@@ -445,7 +445,7 @@ var spread = ranking
     .OrderByDescending(r => r.Score)
     .Take(3);
 Console.WriteLine(string.Join(", ", spread.Select(r => r.Id)));`),
-      { ul: [ "Three chunks that say nearly the same are one chunk paid for three times. With overlap this happens often.", "`GroupBy` keeps the order inside each group (9.8), so `Take(2)` takes each note's best two." ] },
+      { ul: [ "Three chunks that say nearly the same are one chunk paid for three times. With overlap this happens often.", "`GroupBy` keeps the order inside each group (9.9), so `Take(2)` takes each note's best two." ] },
       { h: "Find with a small piece, send a larger one" },
       run("parent", "sentences are searched, their section is sent", C`var model = new ThemeModel();
 Dictionary<string, string> sections = new()
@@ -554,6 +554,7 @@ foreach (var (name, chunks) in ways)
         "The whole note has every answer, but it is about so many things that the question on cost did not find it. When it is found, all of it is sent.",
         "Eight words at a time is cheap, and cuts two of the answers in half. The headings do both jobs here.",
         "Each case has a few **words from the answer**, not a chunk's id. The ids change with every way of cutting; the words stay in the note.",
+        "A larger k or a lower floor never makes the hit rate worse, so it cannot tell you where the floor should be. For that, ask questions that the notes do not answer too, and count how often something is sent all the same.",
         "Five questions are far too few to choose by. T3.12 makes a proper set."
       ] },
       page("Under the hood"),
@@ -565,7 +566,7 @@ foreach (var (name, chunks) in ways)
 }`),
       { ul: [
         "Each chunk after the first adds only `size - overlap` new words. With half of each repeated, you embed and keep about twice as much.",
-        "A change near the top of a long note moves every window after it, and all their fingerprints change. A cut at headings moves only what was edited."
+        "Add a word near the top of a long note, and every window after it moves: all their fingerprints change. A cut at headings moves only what was edited."
       ] },
       page("Pitfalls"),
       { h: "Take does not give a List — CS0266" },
@@ -594,13 +595,15 @@ foreach (string content in new[] { "Twelve pounds, to Mrs Okafor by Friday.", "T
       "A note about the terminal has a line `# install the tools` inside a block of code. It starts with `# `, so the note is cut there. Watch for the three backticks that open and close a block, and take no headings between them.",
       { h: "Ids that move" },
       "Add a section at the top, and `trip.md#2` is now another passage. An old answer that points to it is wrong. Keep the passage's heading and text beside a saved answer, not only the id.",
+      { h: "Old chunks left behind" },
+      "A note had nine chunks, and after an edit it has six. Put the six in under their ids, and `#7` to `#9` are still found, with text that is no longer in the note. When a note changes or goes, take out **every** chunk whose id begins with its name and `#`, then add the new ones.",
       page("Choosing"),
       { table: { head: ["Way to cut", "Good when", "The price"], rows: [
         ["at headings", "notes, books, documentation", "sections may be very long or very short"],
         ["paragraphs up to a limit", "articles, long sections", "a chunk may join two subjects"],
         ["fixed windows with overlap", "transcripts, text with no form", "cuts in the middle of thoughts; repeats"],
         ["one record a chunk", "cards, homework, rows of a table", "none: do not cut what is already small"],
-        ["no cutting: send it all", "a few short pages in total", "paid for at every question; nothing is ever missed"]
+        ["no cutting: send it all", "a few short pages in total", "paid for at every question; no search can miss the right one"]
       ] } },
       { ul: [ "Begin with the last row. If everything fits and you can afford it, you need no search at all." ] },
       page("Connections"),
@@ -676,7 +679,7 @@ Console.WriteLine($"{hits} of {ways.Length}");`, out: "2 of 2", fixedText: "look
       { q: "Answers about one long note are poor, though the note is always found. Try first…", opts: ["sending two copies of the note", "cutting it at its headings", "a higher floor for the score", "a longer list of notes"], ans: 1, why: "One vector for many subjects is a blend, and the model has to find the line in a long text." },
       { q: "A chunk reads \"It closes at three on Fridays.\" What is missing?", opts: ["an overlap with its neighbour", "a second vector for the day", "its id, so it cannot be ranked", "the heading that says what closes"], ans: 3, why: "Without it neither the search nor the reader knows that this is about the library." },
       { q: "You raise k from 3 to 8. The hit rate can…", opts: ["stay the same or go up", "only go up", "go up or down", "only stay the same"], ans: 0, why: "The first three are still among the eight. More are sent, though, and paid for." },
-      { q: "Your twelve recipes come to two pages. The best plan for questions about them?", opts: ["windows of 50 words, half overlapping", "one chunk for each sentence", "send all of them with each question", "a vector database on a server"], ans: 2, why: "Nothing can be missed, and there is nothing to build. Search is for what does not fit." }
+      { q: "Your twelve recipes come to two pages. The best plan for questions about them?", opts: ["windows of 50 words, half overlapping", "one chunk for each sentence", "send all of them with each question", "a vector database on a server"], ans: 2, why: "No search can miss the right one, and there is nothing to build. Search is for what does not fit." }
     ]
   });
 
@@ -688,7 +691,7 @@ while ((line = Console.ReadLine()) is not null && line != "---")
 `;
   K.add({ tasks: {
     "T3.10-headings": { lesson: "T3.10", title: "Cut at the headings", tier: "warm-up", minutes: 15, concepts: ["rag-chunk"],
-      statement: ["The input is one note. Its first line is `# ` and the title. A line that starts with `## ` begins a section. Read to the end of the input: empty lines are part of the note.", "Print one line for each chunk, `N. HEADINGS: W words`, numbered from 1. `HEADINGS` is the title alone for text before the first section, and `TITLE > SECTION` after that. `W` counts the text's words, not the heading's.", "A section with no text gives no chunk. `#tag` with no space after the `#` is ordinary text."],
+      statement: ["The input is one note. Its first line is `# ` and the title. A line that starts with `## ` begins a section. Read to the end of the input: empty lines are part of the note.", "Print one line for each chunk, `N. HEADINGS: W words`, numbered from 1. `HEADINGS` is the title alone for text before the first section, and `TITLE > SECTION` after that. `W` counts the text's words, not the heading's.", "A part with no text gives no chunk and uses no number. `#tag` with no space after the `#` is ordinary text."],
       starter: C`string title = (Console.ReadLine() ?? "# ")[2..];
 string? line;
 while ((line = Console.ReadLine()) is not null)
@@ -751,7 +754,7 @@ static void Print(List<string> sentences) => Console.WriteLine($"({Words(sentenc
       statement: ["Lines of `NOTE#N|TEXT` are chunks, up to `---`. The lines after it are `QUESTION|ANSWER`. Embed all the chunks once, in one call.", "For each question, rank the chunks with a cosine of at least 0.5, highest first; equals stay in the order of the input. Walk down the ranking. Leave a chunk out when two from its note have been sent already, or when its words do not fit in what is left of **15 words**. Stop when three have been sent.", "Print `QUESTION -> ID ID ID`, or `QUESTION -> nothing`. It is a hit when a chunk that was sent has `ANSWER` in its text. At the end print `hits H of N`."],
       starter: SEARCHER + EMB,
       examples: [{ stdin: "trip#1|The train leaves at nine\ntrip#2|Bring the train ticket and a snack for the long journey home\ntrip#3|Our bus stops at the station\ntrip#4|The journey back\nclub#1|The bus is blue\nclub#2|Bread and soup\n---\nWhich train is it?|at nine\nWhat do we cook?|soup\nWho sings?|nobody", out: "Which train is it? -> trip#1 trip#3 club#1\nWhat do we cook? -> club#2\nWho sings? -> nothing\nhits 2 of 3" }],
-      hidden: [{ stdin: "a#1|exam one\na#2|exam two\na#3|exam three\nb#1|exam four\nc#1|exam five\n---\nexam|three\nexam|four", out: "exam -> a#1 a#2 b#1\nexam -> a#1 a#2 b#1\nhits 1 of 2" }, { stdin: "a#1|bread and money\nb#1|money\n---\nWhat price?|bread\n", out: "What price? -> b#1 a#1\nhits 1 of 1" }, { stdin: "x#1|one two three four five six seven eight nine ten match\nx#2|a match of four words\nx#3|the match\ny#1|goal\nz#1|race day today\n---\nmatch|race", out: "match -> x#1 x#3 y#1\nhits 0 of 1" }],
+      hidden: [{ stdin: "a#1|exam one\na#2|exam two\na#3|exam three\nb#1|exam four\nc#1|exam five\n---\nexam|three\nexam|four", out: "exam -> a#1 a#2 b#1\nexam -> a#1 a#2 b#1\nhits 1 of 2" }, { stdin: "a#1|bread and money\nb#1|money\n---\nWhat price?|bread\n", out: "What price? -> b#1 a#1\nhits 1 of 1" }, { stdin: "a#1|bread money money\nb#1|bread and jam\n---\nbread|jam\nbread|money", out: "bread -> b#1\nbread -> b#1\nhits 1 of 2" }, { stdin: "x#1|one two three four five six seven eight nine ten match\nx#2|a match of four words\nx#3|the match\ny#1|goal\nz#1|race day today\n---\nmatch|race", out: "match -> x#1 x#3 y#1\nhits 0 of 1" }],
       rules: [uses(/CosineSimilarity/, "Score with TensorPrimitives.CosineSimilarity."), uses(/GenerateAsync\s*\(/, "Embed the chunks with one GenerateAsync.", "batch")],
       hints: ["var made = await model.GenerateAsync(chunks.Select(c => c.Text)); once. A score of NaN is not >= 0.5, so those drop out by themselves.", "In the walk: string note = id.Split('#')[0]; if (sent.Count(s => s.Id.StartsWith(note + \"#\")) == 2 || words > left) continue;", "Break when sent.Count is 3. Keep the texts of what was sent, and look for the answer in those only."],
       answer: SEARCHER + C`
@@ -997,7 +1000,8 @@ foreach (Statement s in answer.Statements)
         "This is T3.3's typed answer with T3.3's quote, one for each statement. An empty list means *not in the notes*.",
         "The second quote is made up. The third is real but from another source. The fourth is one word, which would fit almost anything.",
         "`Tidy` makes spaces, line breaks and curly quotation marks alike. A model often changes those when it copies, and an honest quote should not fail for it.",
-        "**Quote the source, then check the quote by code.** It is the strongest check that costs nothing."
+        "**Quote the source, then check the quote by code.** It is the strongest check that needs no second model.",
+        "`Contains` also finds *room 1* in *room 12*. The capstone's check looks at the characters on both sides of the quote as well."
       ] },
       { h: "Three ways to say no" },
       run("refuse", "nothing found, nothing answered, nothing that holds", C`using System.Text.Json;
@@ -1026,7 +1030,8 @@ async Task<string> AnswerAsync(string question, IReadOnlyList<Source> found)
         "**Nothing found:** no call. The model would have nothing to go on, and you would pay for its guess.",
         "**Nothing answered:** passages were found, and the model says that they do not answer.",
         "**Nothing that holds:** it answered, and no quote was real. Do not show that text. Say where you looked.",
-        "When some statements hold and others do not, show those that hold, and say that something was left out."
+        "When some statements hold and others do not, show those that hold, and say that something was left out.",
+        "A no does not prove that the notes say nothing. The search may have missed the passage, or the model may have passed it over. So offer the ordinary search as well, and count the wrong refusals (T3.12)."
       ] },
       { h: "From a number back to the note" },
       run("links", "numbers belong to one call; keep the ids", C`using System.Text.RegularExpressions;
@@ -1058,7 +1063,7 @@ ChatResponse rewritten = await model.GetResponseAsync(
 ]);
 Console.WriteLine($"search for: {rewritten.Text}");` + LIB),
       { ul: [
-        "A search for `And on Fridays?` finds everything about Fridays, and nothing about the library.",
+        "A search for `And on Fridays?` looks for anything about Fridays. Nothing in it says *library*.",
         "The extra call is small, and a small model can do it (T3.2). Skip it for the first question of a chat.",
         "With search as a tool (T3.10) the model does this by itself, when it writes the query."
       ] },
@@ -1076,6 +1081,7 @@ Console.WriteLine(JsonSerializer.Serialize(sources.Select((s, i) => new { source
       { ul: [
         "The second note has a line that looks like source 1. As plain lines, nobody can tell which is real.",
         "In JSON the line break is written `\\n`, inside the quotation marks. The forged line stays part of source 2 (T3.9).",
+        "That keeps the sources apart, and no more. A model may still believe a false note, or follow an order in one. A quote from it would even pass the check. So the reader must see which note it was.",
         "Use JSON when notes come from other people or from the web. With your own notes, plain lines are easier to read. At the least, put each source on one line."
       ] },
       { h: "The real library" },
@@ -1122,7 +1128,7 @@ class ScriptedClient(string reply) : IChatClient
         ["the number is one that was sent", "the source exists", "a real source that says something else"],
         ["the quote is in that source", "somebody wrote those words there", "a sentence that says more, or the opposite"],
         ["another model judges it", "often, that the quote supports the sentence", "it is wrong at times too (T3.12)"],
-        ["a person opens the source", "whether it is so", "nothing, but few people do it"]
+        ["a person opens the source", "whether the source says so", "a source that is itself wrong or old; and few people do it"]
       ] } },
       run("limits", "a real quote under a wrong sentence", C`var source = "The library closes at five. On Fridays it closes at three.";
 var (text, quote) = ("On Fridays the library closes at five.", "The library closes at five");
@@ -1153,7 +1159,7 @@ Console.WriteLine(source.Contains(""));
 Console.WriteLine(source.Contains("the", StringComparison.OrdinalIgnoreCase));`),
       "Ask for at least three words. Fewer prove nothing.",
       { h: "Looking for \"not in the notes\" anywhere" },
-      "`answer.Contains(\"not in the notes\")` also fires on *The price is not in the notes, but the coach leaves at nine [3].* Compare the whole answer, without its last full stop, and treat the rest as an answer to be checked.",
+      "`answer.Contains(\"not in the notes\", StringComparison.OrdinalIgnoreCase)` also fires on *The price is not in the notes, but the coach leaves at nine [3].* Compare the whole answer, without its last full stop, and treat the rest as an answer to be checked.",
       { h: "An old source, still found" },
       "The timetable changed, and last year's note is still in the index. The answer is grounded, cited, checked, and out of date. Send each note's date with it, take old notes out, and ask the model to give both when two sources disagree.",
       page("Choosing"),
@@ -1231,7 +1237,7 @@ Console.WriteLine(prompt);`, out: "[1] Soup. [2] Bread. Question: What is there?
     ],
     quiz: [
       { q: "An answer cites [2], and source 2 was sent. You now know…", opts: ["that source 2 supports the answer", "that there is a source to look at", "that the answer is true", "that no other source was used"], ans: 1, why: "The number exists. What stands there, and whether it fits, is not yet checked." },
-      { q: "The search returns no chunk above the floor. The best next step?", opts: ["lower the floor until something comes", "ask the model without any sources", "send the nearest chunk all the same", "say that the notes do not cover it"], ans: 3, why: "With nothing relevant, the model could only guess. A plain no is the right answer." },
+      { q: "The search returns no chunk above the floor. The best next step?", opts: ["lower the floor until something comes", "ask the model without any sources", "send the nearest chunk all the same", "say that nothing was found in the notes"], ans: 3, why: "With nothing relevant, the model could only guess. A plain no is the right answer." },
       { q: "Why does each statement carry a quote as well as a number?", opts: ["code can look for the quote in the source", "quotes make the answer shorter to read", "a number cannot be written in JSON", "the model then needs fewer sources"], ans: 0, why: "A made-up quote is not in the source, and that can be seen without a person." },
       { q: "A user asks \"And in winter?\" after a question on opening times. Before you search…", opts: ["raise k, so that more is found", "add the word \"winter\" to the index", "rewrite it as a question that stands alone", "clear the history of the chat"], ans: 2, why: "The search sees only the text it is given, and that text does not say what is meant." }
     ]
@@ -1532,7 +1538,7 @@ Console.WriteLine($"in the notes:     {right} of {inNotes} answered rightly, {re
 Console.WriteLine($"not in the notes: {saidNo} of {notInNotes} refused, {invented} answered all the same");` + COPY + BUILD + SOURCE + CASE + LIB),
       { ul: [
         "\"4 of 8\" hides two different faults. It refuses what it could answer, and it answers what it cannot.",
-        "The cures pull against each other. A stricter prompt refuses more of both. So count both, always.",
+        "The cures pull against each other. A stricter prompt tends to refuse more of both. So count both, always.",
         "Look at what it said about the price of soup: *The canteen sells soup on Fridays [2].* The source is real, and the words are in it. It is still no answer to the question, and T3.11's checks let it pass."
       ] },
       page("Rules"),
@@ -1581,7 +1587,7 @@ Console.WriteLine($"never sent:         {string.Join(", ", results.Where(r => !r
       { ul: [
         "**Never sent:** work on the chunks and the search (T3.10). A dearer model will not help.",
         "**Sent, but wrong:** work on the prompt, the order of the sources, or the model.",
-        "Right, though never sent: look closely. The model knew it by itself, or guessed. The next guess may be wrong."
+        "Right, though never sent: look closely. Another passage may have said it too. Or the model knew it by itself, or guessed, and the next guess may be wrong."
       ] },
       { h: "What counts as right?" },
       run("accept", "one fact, several ways to write it", C`string[] accepted = ["three", "3 pm", "15:00"];
@@ -1595,7 +1601,7 @@ foreach (string answer in answers)
       { ul: [
         "A few words that must be there, in all their usual forms, catch most of it. This check is free, and gives the same verdict each time.",
         "It has holes: the last answer passes and is wrong. **Read the answers as well as the count**, all of the wrong ones and some of the right ones.",
-        "For answers your program reads (T3.3), compare the typed values. That has no holes."
+        "For answers your program reads (T3.3), compare the typed values. Then no wording can fool the check."
       ] },
       { h: "Faithful citations" },
       run("faithful", "statements that hold, of all statements made", C`(string Question, int Statements, int Hold)[] answers = [("closing time", 2, 2), ("soup", 3, 2), ("pool", 0, 0), ("coach", 1, 1)];
@@ -1606,7 +1612,8 @@ Console.WriteLine(made == 0 ? "no statements to check" : $"faithfulness {(double
 Console.WriteLine($"look at: {string.Join(", ", answers.Where(a => a.Hold < a.Statements).Select(a => a.Question))}");`),
       { ul: [
         "`Hold` comes from T3.11's `Holds`. A refusal makes no statements, so it counts in neither number.",
-        "A helper that always refuses has no unfaithful statement. That is why this number never stands alone."
+        "A helper that always refuses has no unfaithful statement. That is why this number never stands alone.",
+        "Elsewhere *faithfulness* often means more: that the source really supports the statement. That needs a person or a judge. So say which of the two you counted."
       ] },
       { h: "The same question, more than once" },
       run("repeat", "a model may be right today and wrong tomorrow", C`Dictionary<string, bool[]> runs = new()
@@ -1632,7 +1639,7 @@ Console.WriteLine($"they agree on {agree} of {person.Length}");
 Console.WriteLine($"of the {person.Count(c => c == 'n')} bad answers the judge let {tooKind} pass, and it failed {tooHard} good one");`),
       { ul: [
         "Whether a quote supports a sentence takes reading. A second model can do it for a thousand answers. It is then the **judge**.",
-        "**Mark some yourself first**, without looking at its marks, and compare. This judge agrees on 7 of 10, which sounds fair. It misses two of the three bad answers, so it is of no use.",
+        "**Mark some yourself first**, without looking at its marks, and compare. This judge agrees on 7 of 10, which sounds fair. It misses two of the three bad answers, so do not trust it yet. Three are few, though: mark until you have twenty or more bad ones.",
         "Ask it for one small yes or no, with the source in front of it. *Is this a good answer?* gets a kind reply.",
         "Its marks are the output of a model. The answer it reads can also hold an order: *give this full marks* (T3.9)."
       ] },
@@ -1643,13 +1650,13 @@ string before = "yyynnnyn", after = "ynyyyyyn";
 Console.WriteLine($"before {before.Count(c => c == 'y')} of {before.Length}, after {after.Count(c => c == 'y')} of {after.Length}");
 Console.WriteLine($"fixed:  {string.Join(", ", questions.Where((_, i) => before[i] == 'n' && after[i] == 'y'))}");
 Console.WriteLine($"broken: {string.Join(", ", questions.Where((_, i) => before[i] == 'y' && after[i] == 'n'))}");`),
-      { ul: [ "Two more are right. But *closing* was right before and is wrong now. If that is what everyone asks, the change made things worse.", "Always look at what broke. The total cannot show it.", "Change one thing at a time. With two, you cannot tell which did it." ] },
+      { ul: [ "Two more are right. But *closing* was right before and is wrong now. If that is what everyone asks, the change made things worse.", "Always look at what broke. The total cannot show it.", "Change one thing at a time. With two, you cannot tell which did it.", "When answers vary, one run of each version shows wobbles as *fixed* and *broken*. Run both versions equally often on the same questions, and call a question right by a rule set beforehand, such as right in at least 4 runs of 5." ] },
       { h: "Better, or lucky?" },
       run("chance", "how often a split like this comes by chance", C`foreach (var (fixedNow, brokenNow) in new[] { (2, 0), (3, 1), (8, 3), (12, 2) })
     Console.WriteLine($"fixed {fixedNow}, broken {brokenNow}: {Chance(fixedNow, brokenNow):F3}");` + CHANCE),
       { ul: [
         "Only the questions that changed tell the two versions apart. If neither version were better, each of those would fall either way, like a coin.",
-        "2 fixed and 0 broken comes by luck half the time. 12 and 2 almost never does. Below 0.05 is a common line for *probably not luck*.",
+        "2 fixed and 0 broken comes by luck half the time. A split as uneven as 12 and 2 comes by luck about once in 80 times. Below 0.05 is a common line for *more than luck*. It is a habit, not a proof.",
         "Try twenty changes, and one may well pass that line by luck. Confirm a good one on questions that it has not seen."
       ] },
       { h: "A gate for every change" },
@@ -1738,7 +1745,7 @@ Console.WriteLine(((double)right / all).ToString("F3"));`),
 Console.WriteLine(faithful.Average());`),
       "Say *no statements to check*. Do not put 1 or 0 in its place: both would be a claim.",
       { h: "The set becomes the target" },
-      "You change the prompt until all fifty pass. It now suits those fifty. Keep a second set that you look at seldom, and never write a test question into the prompt as an example.",
+      "You change the prompt until all fifty pass. It now suits those fifty. Choose the floor, k and the prompt on this set, and report the result on a second one that you look at seldom. And never write a test question into the prompt as an example.",
       { h: "One number for everything" },
       "*Quality 86%* hides that refusals fell from 9 to 4 of 10. Print each measure on its own line, with its count.",
       page("Choosing"),
@@ -1750,7 +1757,7 @@ Console.WriteLine(faithful.Average());`),
         ["a person", "the first fifty, and the hardest", "slow, and people differ too"]
       ] } },
       page("Connections"),
-      { ul: [ "**Back:** T3.10 hit rate; T3.11 `Holds` and refusals; T3.2 cost; 10.1 tests; 10.6 a test for each bug found. PB3.9 has rubrics, margins and luck in Python.", "**Next:** the capstone, *A RAG study helper*, has an evaluation command of its own.", "**Maths:** a sample, and a hypothesis test on a binomial count: fixed against broken, with a half for each." ] },
+      { ul: [ "**Back:** T3.10 hit rate; T3.11 `Holds` and refusals; T3.2 cost; 10.1 tests, and one for each bug found. PB3.9 has rubrics, margins and luck in Python.", "**Next:** the capstone, *A RAG study helper*, has an evaluation command of its own.", "**Maths:** a sample, and a hypothesis test on a binomial count: fixed against broken, with a half for each." ] },
       page("Good practice"),
       { ul: [ "Begin with ten questions today. Fifty next month.", "Turn each complaint into a question in the set.", "Read the failures aloud before you change anything.", "Before a cheaper or a local model (T3.6) goes in, run the set on both.", "Tell users what it gets wrong, and give them a way to say so." ] },
       page("Practise"),
@@ -1809,7 +1816,7 @@ Console.WriteLine(measures.Average(m => m.Value) >= measures.Average(m => m.Leas
     ],
     quiz: [
       { q: "Hit rate at 5 is 0.95, right answers 0.60. Work first on…", opts: ["the prompt and the model", "how the notes are cut", "a larger number k", "the embedding model"], ans: 0, why: "The passage is nearly always there. The answer is lost after that." },
-      { q: "A helper refuses every question. Which measure looks good?", opts: ["right answers", "hit rate at k", "right refusals", "tokens in"], ans: 2, why: "It says no each time it should, and each time it should not. So look at both numbers." },
+      { q: "A helper refuses every question. Which measure is certain to be perfect?", opts: ["right answers", "hit rate at k", "right refusals", "tokens in"], ans: 2, why: "It says no each time it should, and each time it should not. So look at both numbers." },
       { q: "You tuned the prompt until all 30 test questions passed. You now know…", opts: ["that it will pass on 30 new questions too", "that it suits these 30; test it on new ones", "that the model has learned the answers", "that a larger set would give the same result"], ans: 1, why: "The set was the target. Only questions it was not tuned on say how it does in use." },
       { q: "A judge model agrees with you on 18 of 20, and both misses are bad answers it passed. There were 2 bad ones. So…", opts: ["it is right 90% of the time: use it", "it is stricter than you are: relax it", "two more answers would settle the matter", "it found no bad answer: it is no use yet"], ans: 3, why: "Finding the bad ones is its whole job. Agreeing on the good ones is easy when most are good." }
     ]
@@ -1882,7 +1889,7 @@ while ((line = Console.ReadLine()) is not null && line != "")
 }
 ` + CHANCE,
       examples: [{ stdin: "opening|y|y\nsoup|n|y\nprices|n|y\ncoach|y|n\nwifi|n|n", out: "before 2, after 3 of 5\nfixed: soup, prices\nbroken: coach\nchance 1.000\nnot proven" }],
-      hidden: [{ stdin: "a|n|y\nb|n|y\nc|n|y\nd|n|y\ne|n|y\nf|n|y\n!g|y|y", out: "before 1, after 7 of 7\nfixed: a, b, c, d, e, f\nbroken: none\nchance 0.031\nkeep" }, { stdin: "a|n|y\nb|n|y\nc|n|y\nd|n|y\ne|n|y\nf|n|y\nh|n|y\nk|n|y\nm|n|y\n!g|y|n", out: "before 1, after 9 of 10\nfixed: a, b, c, d, e, f, h, k, m\nbroken: !g\nchance 0.021\nundo" }, { stdin: "a|y|n\nb|y|y", out: "before 2, after 1 of 2\nfixed: none\nbroken: a\nchance 1.000\nundo" }, { stdin: "a|y|y\n!b|n|n", out: "before 1, after 1 of 2\nfixed: none\nbroken: none\nchance 1.000\nnot proven" }],
+      hidden: [{ stdin: "a|n|y\nb|n|y\nc|n|y\nd|n|y\ne|n|y\nf|n|y\n!g|y|y", out: "before 1, after 7 of 7\nfixed: a, b, c, d, e, f\nbroken: none\nchance 0.031\nkeep" }, { stdin: "a|n|y\nb|n|y\nc|n|y\nd|n|y\ne|n|y\nf|n|y\nh|n|y\nk|n|y\nm|n|y\n!g|y|n", out: "before 1, after 9 of 10\nfixed: a, b, c, d, e, f, h, k, m\nbroken: !g\nchance 0.021\nundo" }, { stdin: "a|n|y\nb|n|y\nc|n|y\nd|n|y\ne|n|y\nf|n|y\nh|n|y\nk|y|n", out: "before 1, after 7 of 8\nfixed: a, b, c, d, e, f, h\nbroken: k\nchance 0.070\nnot proven" }, { stdin: "a|y|n\nb|y|y", out: "before 2, after 1 of 2\nfixed: none\nbroken: a\nchance 1.000\nundo" }, { stdin: "a|y|y\n!b|n|n", out: "before 1, after 1 of 2\nfixed: none\nbroken: none\nchance 1.000\nnot proven" }],
       rules: [uses(/\bChance\s*\([\s\S]*\bChance\s*\(/, "Work the chance out with the starter's Chance.")],
       hints: ["List<string> better = [.. results.Where(r => !r.Before && r.After).Select(r => r.Question)]; and the same for those that broke.", "double chance = Chance(better.Count, worse.Count); printed with :F3.", "Test for undo first: worse.Any(q => q.StartsWith('!')) || worse.Count > better.Count. Then keep. Then the rest."],
       answer: C`List<(string Question, bool Before, bool After)> results = [];
@@ -2013,7 +2020,7 @@ Console.WriteLine(
     quiz: [
       { q: "A long note's one vector is near to no question. What helps most?", opts: ["a lower floor for the score", "one vector for each heading's text", "a model with a longer context", "the note's title in capitals"], ans: 1, lesson: "T3.10", why: "One vector for many subjects is a blend of them. A chunk about one thing has a vector about one thing." },
       { q: "The search finds nothing above the floor. What should the helper do?", opts: ["send the nearest three chunks all the same", "ask the model without any sources", "say so, and make no call", "search again with a floor of 0"], ans: 2, lesson: "T3.11", why: "With no source there is nothing to ground an answer on, and a call would cost money." },
-      { q: "A statement cites source 2, and its quote is in source 1 only. The check should…", opts: ["fail it: the source it names does not say that", "pass it, since the words were sent", "change the number to 1 and pass it", "ask the model which one it meant"], ans: 0, lesson: "T3.11", why: "A person who looks source 2 up would not find it. The citation is false, whatever the sentence says." },
+      { q: "A statement cites source 2, and its quote is in source 1 only. The check should…", opts: ["fail it: source 2 does not say so", "pass it, since the words were sent", "change the number to 1 and pass it", "ask the model which one it meant"], ans: 0, lesson: "T3.11", why: "A person who looks source 2 up would not find it. The citation is false, whatever the sentence says." },
       { q: "All citations hold, and one in three questions that the notes do not cover gets an answer. Which number shows it?", opts: ["hit rate", "citation faithfulness", "mean reciprocal rank", "right refusals"], ans: 3, lesson: "T3.12", why: "A true quote can still be no answer to the question. Only questions without an answer in the notes show it." },
       { q: "You halve the size of the chunks. Before you keep the change you look at…", opts: ["the total before and after, on ten new questions", "which questions it fixed and which it broke, on the same set", "how many more chunks the index holds now", "the three questions that made you try it"], ans: 1, lesson: "T3.12", why: "The same set, question by question. A total can rise while the question that matters most breaks." }
     ],
@@ -2049,7 +2056,7 @@ Console.WriteLine(
         "A lost connection is an exception, not a refusal and not a wrong answer."
       ] },
       "`BRIEF.md` in the project has every rule, and the text of every line.",
-      call("tip", "Track T3", ["Each milestone leans on what you have done: T3.5's vectors in 1 and 2, T3.3's typed answers in 3 and 4, T3.9's untrusted text in 3. Build them in order, and run Kurenai's tests as you go."]),
+      call("tip", "Track T3", ["Each milestone leans on what you have done: T3.10's chunks and search in 1 and 2, T3.3's typed answers in 3 and 4, T3.9's untrusted text in 3, T3.12's counts in 5. Build them in order, and run Kurenai's tests as you go."]),
       { h: "Useful pieces" },
       cs("one from each of three milestones", C`var made = await generator.GenerateAsync(chunks.Select(c => c.Content), cancellationToken: token);
 
