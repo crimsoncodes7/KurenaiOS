@@ -257,6 +257,26 @@
       ["T2.19", "Responsive layouts", "Adapt the layout to the window's size without a second copy of the UI."],
       ["T2.20", "Packaging and publishing", "Publish a self-contained app for macOS and Windows, with an icon and a version."]
     ] },
+    { ref: "T3A", track: "T3", title: "Talking to a model", strands: ["E"], where: "sandbox", lessons: [
+      ["T3.1", "Ask a model from C#", "Send messages with roles through one interface, keep the key out of the code, and test against a stand-in."],
+      ["T3.2", "Streaming, limits and cost", "Show an answer as it arrives, cancel it, retry what may be retried, and count what it costs."],
+      ["T3.3", "Answers your program can read", "Ask for JSON that fits a C# type, check it, and decide what to do when it does not fit."]
+    ] },
+    { ref: "T3B", track: "T3", title: "Search by meaning", strands: ["E", "S"], where: "sandbox", lessons: [
+      ["T3.4", "Embeddings and cosine similarity", "Turn text into vectors and measure how close two meanings are."],
+      ["T3.5", "A search over your notes", "Index notes once, search them by meaning, and know when words work better."],
+      ["T3.6", "Running a model inside your app", "Load an ONNX model with ONNX Runtime, and see what a local model gives and costs."]
+    ] },
+    { ref: "T3C", track: "T3", title: "Models that use tools", strands: ["E"], where: "sandbox", lessons: [
+      ["T3.7", "Tools and the calling loop", "Offer the model methods it may ask for, run them, and send the results back."],
+      ["T3.8", "Approval before anything changes", "Let reading run freely and hold every change for a yes, as KurenaiOS's own Assistant does."],
+      ["T3.9", "Untrusted text, privacy and logs", "Treat what a model reads as data, send only what is needed, and record what was done."]
+    ] },
+    { ref: "T3D", track: "T3", title: "Grounded answers", strands: ["E", "S"], where: "sandbox", lessons: [
+      ["T3.10", "Chunks and retrieval", "Cut notes into pieces worth finding and fetch the few that matter."],
+      ["T3.11", "Answers with citations", "Build the prompt from sources, check every citation, and say so when the notes do not answer."],
+      ["T3.12", "Evaluating an AI feature", "Measure retrieval and answers on a fixed set, so a change can be judged."]
+    ] },
     /* the Python path (docs/code-plan.md §3.6, docs/python-plan.md) */
     { ref: "PY1", track: "PY", title: "Python from C#", strands: ["L"], where: "python", lessons: [
       ["PY1.1", "From Program.cs to main.py", "Run a Python file, print and read text, and let indentation do the work of braces."],

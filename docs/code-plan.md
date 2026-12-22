@@ -200,6 +200,41 @@ ML maths (regression, gradient descent, a neural network, a toy BPE and
 attention) lives in **PB**, where NumPy makes it clearer; the Python bridge
 of revision 1 is now the Python path itself.
 
+*T3, lesson by lesson (22 December 2026).* The lessons run in the app on
+the full C# runtime (`where: "sandbox"`), each program with its own scripted
+stand-in model, as T1D's bring their own fake server; the code that needs a
+real package, model or key is in the Rider projects.
+
+- **T3A Talking to a model** — T3.1 Ask a model from C# · T3.2 Streaming,
+  limits and cost · T3.3 Answers your program can read.
+- **T3B Search by meaning** — T3.4 Embeddings and cosine similarity · T3.5 A
+  search over your notes · T3.6 Running a model inside your app. Project:
+  Semantic search over your notes (`rp-t3b-search`).
+- **T3C Models that use tools** — T3.7 Tools and the calling loop · T3.8
+  Approval before anything changes · T3.9 Untrusted text, privacy and logs.
+  Project: A tool-calling assistant (`rp-t3c-assistant`).
+- **T3D Grounded answers** — T3.10 Chunks and retrieval · T3.11 Answers with
+  citations · T3.12 Evaluating an AI feature. The capstone CT3, A RAG study
+  helper (`rp-ct3-study`), is its Rider project.
+
+*How they are written.* (1) `Microsoft.Extensions.AI` 11.1.0 on .NET 10 is
+the library: `IChatClient`, `ChatMessage`, `ChatOptions`,
+`GetStreamingResponseAsync`, `AIFunctionFactory`, `UseFunctionInvocation`,
+`ApprovalRequiredAIFunction` (it answers with a `ToolApprovalRequestContent`;
+`CreateResponse(bool, string)`), `IEmbeddingGenerator`. It is not in the
+in-app runtime: a lesson's programs declare a small interface of the same
+shape and say so once, and the real library's code is a `{code}` block that
+was compiled and run in a scratch project first. (2) Stand-in models are
+scripted, so every output is the same on every machine; a lesson never
+presents one as a real model's answer. (3) No model name or price is stated
+as current: names come from configuration, prices are labelled made up. (4) A
+provider call is checked against the provider's current documentation and
+marked as not run. (5) A key lives in user secrets or the environment, never
+in a file of the project. (6) Projects build and pass offline with no key:
+acceptance tests use scripted clients; a real provider is an optional last
+step in the README, and no test checks it. (7) PB is recommended, not
+needed: a term PB teaches is explained in a sentence and linked.
+
 **Other tracks, in a suggested order after T1–T3** (T5 and T8 swapped places on 23 October 2026: Games is T5, Computer systems T8):
 
 | Track | Lessons | Strands | Where it runs |
