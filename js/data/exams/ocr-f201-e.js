@@ -452,7 +452,7 @@
   /* a practice answer's scheme: the level lines, then what an answer could contain */
   function levels(rows, content) {
     return rows.map(function (r) { return "Level " + r[0] + " (" + r[1] + " marks): " + r[2]; })
-      .concat(content.map(function (c) { return "Indicative content: " + c; }));
+      .concat(["Indicative content (develop some of these; not all are needed):"], content.map(function (c) { return "• " + c; }));
   }
   P.extended = {
     id: "it.extended",
@@ -461,7 +461,7 @@
       "Build each point as a chain: what happens, so what follows, so what it means for this organisation. 'This means that…' and 'which leads to…' keep it going.",
       "Analyse (6): two or three chains and a sentence that links them. About 9 minutes.",
       "Discuss (9): two developed benefits, two developed limitations, then a recommendation with its reasons. About 13 minutes.",
-      "Write about everything the bullet points under the question ask for. Leaving out the limitations or the recommendation keeps you below Level 3.",
+      "Write about everything that the question lists after 'In your answer you must write about'. Leaving out the limitations or the recommendation keeps you below Level 3.",
       "Use the scenario's own details (its numbers, its staff, its customers) in every paragraph, and the specification's terms with them."],
     traps: [{ text: "A long list of short, true points. It stays in Level 1 or low Level 2, because nothing is developed." },
       { text: "A generic answer that would fit any organisation. Without application it cannot reach Level 3, however accurate it is." },
@@ -497,7 +497,7 @@
         trap: "Defining transparency, accountability and fairness with no link to the drivers' data is knowledge only. It stays in Level 1." },
       { v: "D", t: "Discuss: AI in a factory", m: 9, levels: LV9,
         ctx: "Tamworth Glass makes 400,000 bottles a day. Twelve inspectors look for cracks as the bottles pass. The company is thinking about using cameras and a machine learning model, trained on images of good and cracked bottles, to do this instead.",
-        q: "Discuss whether Tamworth Glass should use the machine learning model to inspect its bottles.\n\nIn your answer you must write about:\n- any benefits to Tamworth Glass\n- any limitations to Tamworth Glass\n- your recommendation, with reasons.",
+        q: "Discuss whether Tamworth Glass should use the machine learning model to inspect its bottles. In your answer you must write about any benefits to Tamworth Glass, any limitations to Tamworth Glass, and your recommendation, with reasons.",
         steps: [["The model learns the pattern of a crack from thousands of labelled images, so it can check every one of the 400,000 bottles in the same way, day and night. Inspectors tire, and may miss cracks at the end of a shift.", "", "Benefit 1: shows how machine learning works and compares it with what happens now"],
           ["This means that fewer cracked bottles reach customers, so Tamworth has fewer returns and is less likely to be blamed when someone is cut by broken glass.", "", "Benefit 1 followed through to the business. Benefits alone can reach only Level 2"],
           ["The images also become data. If cracks rise on one line at one time of day, engineers can find the machine that causes them, so Tamworth wastes less glass and energy.", "", "Benefit 2: goes beyond the obvious one by using the data that the system creates"],
@@ -508,9 +508,9 @@
         trap: "'AI is more accurate than people' is a claim with no support. Say what it is trained on, and when it would be wrong." },
       { v: "E", t: "Discuss: remote monitoring of patients", m: 9, levels: LV9,
         ctx: "Kingsmarsh Medical Centre cares for 1,400 patients with diabetes, many of them over 70. It is thinking about giving each one a wearable glucose sensor. An app would send the readings to the centre, where software suggests changes to that patient's treatment for a nurse to approve.",
-        q: "Discuss whether Kingsmarsh Medical Centre should introduce this personalised healthcare for its patients.\n\nIn your answer you must write about:\n- any benefits to the patients and the centre\n- any limitations to the patients and the centre\n- your recommendation, with reasons.",
+        q: "Discuss whether Kingsmarsh Medical Centre should introduce this personalised healthcare for its patients. In your answer you must write about any benefits to the patients and the centre, any limitations to the patients and the centre, and your recommendation, with reasons.",
         steps: [["Treatment would be based on the patient's own readings all day, and not on one blood test at a check-up. A dangerous fall in glucose at night would be seen, and the dose changed to suit that person.", "", "Benefit 1: shows what 'personalised' means, with a clear example"],
-          ["This could prevent some emergencies and long-term damage, so patients stay healthier at home, and nurses spend their time on those whose readings show that they need help.", "", "The benefit is followed to the patients AND to the centre, as the bullet asks"],
+          ["This could prevent some emergencies and long-term damage, so patients stay healthier at home, and nurses spend their time on those whose readings show that they need help.", "", "The benefit is followed to the patients AND to the centre, as the question asks"],
           ["Readings from 1,400 patients would also show patterns across the group, such as a treatment that works poorly for one age group, so the centre could improve care for everyone.", "", "Benefit 2: uses the value of the combined data. Still Level 2 until the other side is developed"],
           ["However, many of these patients are over 70, and some will have no smartphone or will find the app difficult. If care moves to the app, those patients could get worse care than now: digital exclusion.", "", "Limitation 1, drawn from the patients' ages in the scenario and not from a memorised list"],
           ["Health data is also very sensitive. A breach at the centre or at the company that makes the app could reveal a patient's condition, and patients who fear this may refuse the sensor. Constant numbers may also make some of them anxious.", "", "Limitation 2: what could go wrong and how patients would react"],
@@ -519,7 +519,7 @@
         trap: "Writing only about the patients. The question names the centre as well, so both must appear on both sides." },
       { v: "F", t: "Discuss: predicting who will leave a university", m: 9, levels: LV9,
         ctx: "One in nine first-year students at Oakhurst University leaves before the end of the year. The university is thinking about using predictive data mining on attendance, library use, marks and online activity to find students who are likely to leave, so that tutors can contact them.",
-        q: "Discuss whether Oakhurst University should use predictive data mining in this way.\n\nIn your answer you must write about:\n- any benefits to Oakhurst University\n- any limitations to Oakhurst University\n- your recommendation, with reasons.",
+        q: "Discuss whether Oakhurst University should use predictive data mining in this way. In your answer you must write about any benefits to Oakhurst University, any limitations to Oakhurst University, and your recommendation, with reasons.",
         steps: [["Predictive data mining uses patterns in past students' data to estimate how likely each new student is to leave. Falling attendance and library use in October might be a pattern that came before many students left.", "", "Accurate knowledge of the technique, already applied to students"],
           ["Tutors could then offer help weeks before a student decides to go. If fewer than one in nine leave, the university keeps the fees that it would have lost, and its reputation improves.", "", "Benefit 1 developed: the early action, then the effect on the university"],
           ["It also directs a small team. Tutors cannot meet every first-year student each week, but they can meet the 50 with the highest scores.", "", "Benefit 2: how the output is used in practice"],
@@ -579,7 +579,7 @@
         "Fewer visits may be made because the sensors 'do the checking', so some residents become lonely.",
         "A Level 3 answer shows that the same data gives safety and takes away privacy, and says which residents gain or lose most."]),
         { refs: ["F201.5.2", "F201.4.2"], ctx: "Harbour View is a new building of 60 flats for people over 75. Every flat will have movement and fall sensors, a smart thermostat, voice-controlled lights and a connected front door." }],
-      [1, 9, "Discuss whether Bramble & Co should capture data from social media sites instead of using online surveys to find out what its customers want.\n\nIn your answer you must write about:\n- any benefits to Bramble & Co\n- any limitations to Bramble & Co\n- your recommendation, with reasons.", levels(LV9, [
+      [1, 9, "Discuss whether Bramble & Co should capture data from social media sites instead of using online surveys to find out what its customers want. In your answer you must write about any benefits to Bramble & Co, any limitations to Bramble & Co, and your recommendation, with reasons.", levels(LV9, [
         "Benefit: posts are made all the time and in large numbers, so Bramble sees a new taste as it appears and can bring out a flavour before its rivals.",
         "Benefit: people write what they think without being asked, so Bramble learns about things that it would not have put in a survey.",
         "Limitation: posts can be jokes, sarcasm, adverts or fake accounts (veracity), so Bramble could make a flavour that nobody wants.",
@@ -589,7 +589,7 @@
         "Surveys: Bramble chooses the questions and gets clear answers, but few people reply and those who do may have strong opinions.",
         "Recommendation: e.g. use both, with social media to spot ideas and a short survey to test them before money is spent. 'Instead of' can be rejected if the reasons support it."]),
         { refs: ["F201.1.3", "F201.2.1"], ctx: "Bramble & Co makes biscuits. It emails a survey to 20,000 customers each year and about 600 reply. Thousands of posts mention its biscuits every week." }],
-      [2, 9, "Discuss whether Tessel Games should replace its vendor-specific analytics software with open-source software.\n\nIn your answer you must write about:\n- any benefits to Tessel Games\n- any limitations to Tessel Games\n- your recommendation, with reasons.", levels(LV9, [
+      [2, 9, "Discuss whether Tessel Games should replace its vendor-specific analytics software with open-source software. In your answer you must write about any benefits to Tessel Games, any limitations to Tessel Games, and your recommendation, with reasons.", levels(LV9, [
         "Benefit: there is no licence fee, so a studio of 35 people can spend the money on making its next game.",
         "Benefit: the code can be changed, so its programmers can add the measures that matter in a game, such as where players give up on a level.",
         "Benefit: no vendor lock-in, so Tessel is not forced to accept a price rise or to move when a product is withdrawn.",
@@ -599,7 +599,7 @@
         "'Free' is not the same as no cost: staff time replaces the licence fee.",
         "Recommendation: e.g. change after the launch, starting with one game, because Tessel has programmers who can support it. A justified 'no' because of the launch is equally good."]),
         { refs: ["F201.2.4"], ctx: "Tessel Games is a studio of 35 people, 20 of them programmers. It uses vendor-specific software, with telephone support, to analyse how players use its games. The licence fee has just doubled and a new game is launched in four months." }],
-      [2, 9, "Discuss whether Bluegate Homes should use automated decision making to choose who is offered each home.\n\nIn your answer you must write about:\n- any benefits to Bluegate Homes and its applicants\n- any limitations to Bluegate Homes and its applicants\n- your recommendation, with reasons.", levels(LV9, [
+      [2, 9, "Discuss whether Bluegate Homes should use automated decision making to choose who is offered each home. In your answer you must write about any benefits to Bluegate Homes and its applicants, any limitations to Bluegate Homes and its applicants, and your recommendation, with reasons.", levels(LV9, [
         "Benefit: 8,000 applications can be compared in seconds, so an empty home is offered the same day and families wait less.",
         "Benefit: the same rules are applied to everyone, so an applicant does not depend on the opinion of one member of staff.",
         "Limitation: a model trained on past decisions copies past bias, so a group that was treated unfairly before is refused again and at scale.",
@@ -609,7 +609,7 @@
         "Reputation: an unfair refusal reported in the press would damage trust in a housing association.",
         "Recommendation: e.g. use the system to put applications in order, and have trained staff make the final offer and check results for each group. Full automation can be rejected because the effect on a person is so great."]),
         { refs: ["F201.4.2", "F201.4.1"], ctx: "Bluegate Homes is a housing association with 8,000 people on its waiting list. Four members of staff read every application, and an empty home stays empty for six weeks on average." }],
-      [3, 9, "Discuss whether Stagecrest Theatres should use the K-Means algorithm to decide how it markets its shows.\n\nIn your answer you must write about:\n- any benefits to Stagecrest Theatres\n- any limitations to Stagecrest Theatres\n- your recommendation, with reasons.", levels(LV9, [
+      [3, 9, "Discuss whether Stagecrest Theatres should use the K-Means algorithm to decide how it markets its shows. In your answer you must write about any benefits to Stagecrest Theatres, any limitations to Stagecrest Theatres, and your recommendation, with reasons.", levels(LV9, [
         "Knowledge: K-Means puts customers into a chosen number of groups (k) so that those in a group are alike; it is unsupervised, so no labels are needed.",
         "Benefit: it can find groups that nobody expected, such as people who come alone to weekday matinees, and an offer can be written for them.",
         "Benefit: it works quickly on all 700,000 bookings, so Stagecrest can group its customers again each season.",
@@ -621,7 +621,7 @@
         "UK GDPR: marketing emails still need consent, however well the groups are chosen.",
         "Recommendation: e.g. use it for one season with a few values of k, let staff who know the audience check that the groups make sense, and compare sales with last year."]),
         { refs: ["F201.3.1", "F201.2.6"], ctx: "Stagecrest Theatres owns 12 theatres. It holds 700,000 bookings and sends every customer the same monthly email. One seat in three is empty on weekdays." }],
-      [3, 9, "Discuss whether Wellow Vale Farmers should invest in precision agriculture.\n\nIn your answer you must write about:\n- any benefits to the farmers and the environment\n- any limitations to the farmers and the environment\n- your recommendation, with reasons.", levels(LV9, [
+      [3, 9, "Discuss whether Wellow Vale Farmers should invest in precision agriculture. In your answer you must write about any benefits to the farmers and the environment, any limitations to the farmers and the environment, and your recommendation, with reasons.", levels(LV9, [
         "Knowledge: soil sensors, drones and satellite images show what each part of a field needs, so water and fertiliser go only where they are needed.",
         "Benefit: less fertiliser and water are bought, so costs fall for farms that make little profit.",
         "Benefit: less fertiliser runs off into the river, so wildlife is protected and the farmers avoid a fine.",
