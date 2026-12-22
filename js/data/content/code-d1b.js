@@ -100,7 +100,7 @@ struct Counter
       { ul: [
         "`locked` may not change, and the compiler cannot promise that `Up` leaves it alone. So it copies `locked` and calls `Up` on the copy. This is a **defensive copy**.",
         "Mark a method `readonly` when it changes nothing: `public readonly int Double() => N * 2;`. Then no copy is needed.",
-        "In a `readonly struct` every method is like that, so the hidden copies are gone and nobody can be surprised."
+        "In a `readonly struct` every field must be `readonly` (CS8340) and every method is like that, so the hidden copies are gone."
       ] },
       run("zero", "three ways to get a Fraction, one constructor call", C`var made = new Fraction();
 Fraction zero = default;
@@ -702,7 +702,8 @@ class Line { public Point From; }`),
       { ul: [
         "For a **reference** type, this table is about the reference. The object itself is on the heap.",
         "What C# **guarantees** is the behaviour: when a value is copied, and how long a variable lasts. The stack is how .NET keeps that promise, not part of it.",
-        "So .NET is free to do better. Since .NET 10 its optimiser can put a small array or a delegate on the **stack**, when it can prove that nothing outside the method will ever see it."
+        "The stack is small: about a megabyte is usual. Too many frames end the program with a StackOverflowException, which cannot be caught (12.6).",
+        "How .NET does it is its own affair. Since .NET 10 its optimiser can put a small array or a delegate on the **stack**, when it can prove that nothing outside the method will ever see it."
       ] },
       { h: "Counting" },
       { ul: [
@@ -1358,7 +1359,8 @@ class Step : IDisposable
 }`),
       { ul: [
         "`using var x = …;` disposes at the end of the enclosing **block**; here, the method.",
-        "The last one opened is the first one closed. That is nearly always what you need: the room depends on the floor."
+        "The last one opened is the first one closed. That is nearly always what you need: the room depends on the floor.",
+        "A `using` variable cannot be given another object (CS1656): the first would never be closed."
       ] },
       run("fails", "an exception passes through, and everything is still closed", C`try
 {
