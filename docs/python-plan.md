@@ -154,6 +154,15 @@ rest are quick. The same lesson contract as PY, and:
 
 ## Where it stands
 
-- 22 December 2026: the runner, the gates and the outline; PY1–PY3 and
-  the gradebook capstone (CPY, on capstone 2's own cases). PB in progress; PA
-  outlined.
+- 22 December 2026, 04:56. Written and pushed: PY1–PY3 with CPY, PB1, PB2,
+  PB3.1–3.9, PA1. An independent check has covered PY1–PY3, CPY, PB1 and
+  PB2.1–2.4, and its fixes are in. smoke75 passed at 515d653f.
+- Being written: the capstone CPB, PA2, PA3 and the capstone CPA. Still to be
+  checked by someone who did not write it: PB2.5–2.9, PB3 with CPB, PA1, PA2,
+  PA3 with CPA. `git log --oneline` says which of these have landed
+  ("wip(code): <ref>" for a lesson, "fix(code): … checked" for a check).
+- Then: regenerate `js/data/lazy-index.js` (`node tools/gen_lazy_index.mjs`),
+  the full gate (`npm test`), smoke73's and smoke221's counts, a look at PA and
+  the two new capstones in the app at desktop, iPad and phone sizes, the docs
+  (ROADMAP, this section), then T3 and D1 onwards (docs/code-plan.md §3.7).
+- Needs the user: badge art for PY, PA and PB; a yes before any merge or deploy.
