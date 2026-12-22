@@ -124,9 +124,9 @@
         { p: "A button is a shape with words on it, so check it twice." },
         { list: ["The shape against the page: 3 : 1 or more.", "The label against the shape: 4.5 : 1 or more."] },
         { p: "If the label is in the background's colour, both tests use the same two colours, so the number is the same. In that case aim for 4.5 and you pass both at once." },
-        { ex: { label: "A light orange button on the off-white page", text: "#E8A13A on #FBF6EC is 2.03 : 1. The shape fails.\nAn off-white label on it has the same 2.03 : 1. The label fails too.", note: "It looks cheerful, and the words on it are nearly invisible." } },
+        { ex: { label: "A light orange button on the off-white page", text: "#E8A13A on #FBF6EC is 2.03 : 1. The shape fails.\nAn off-white label on it has the same 2.03 : 1. The label fails too.", note: "It looks cheerful, and the words on it are a struggle to read." } },
         { ex: { label: "Two ways to put it right", text: "1. A darker accent. #B4472E on #FBF6EC is 5.02 : 1, so an off-white label works.\n \n2. Keep the orange, and use a dark label. #2E2A25 on #E8A13A is 6.51 : 1. The shape is still pale against the page, so give the button a thin dark outline.", note: "The first is simpler. The second keeps the bright colour." } },
-        { callout: { t: "Watch this pair", body: "Dark text on a dark accent: #2E2A25 on #B4472E is only 2.63 : 1. Each of them is fine on the page, and they are unreadable together. Check every pair that really touches." } }
+        { callout: { t: "Watch this pair", body: "Dark text on a dark accent: #2E2A25 on #B4472E is only 2.63 : 1. Each of them is fine on the page, and together they are hard to read. Check every pair that really touches." } }
       ] },
       { t: "Fit the brief", blocks: [
         { p: "Three things about a palette carry its mood:" },
@@ -162,7 +162,7 @@
       ["A button's label uses the page's background colour. Which ratio should the accent reach?", "4.5 : 1. The shape and the label use the same two colours, so one number covers both."],
       ["How does an accent for a dark page differ from one for a light page?", "It has to be lighter. Deep reds and blues sink into a dark background."],
       ["You feel three colours aren't enough. What should you try before adding a hue?", "A lighter or darker version of a colour you already have, with its own job."],
-      ["Text and accent both pass on the background. Why might text ON the accent still fail?", "They are a new pair. Two dark colours can each pass on a light page and be unreadable together."],
+      ["Text and accent both pass on the background. Why might text ON the accent still fail?", "They are a new pair. Two dark colours can each pass on a light page and still be hard to read together."],
       ["What should you write down for every colour in a palette?", "Its code, its job and its contrast ratio against what it sits on."]
     ]
   };
@@ -178,6 +178,91 @@
     check: { skill: "Each colour has a job, and the accent is rare", rows: ["Can you say each colour's job in one word?", "Is the accent on one thing, or two at the most?"],
       good: "The colours may be safe, or a little dull. That is fine. Pass if a friend could say what each colour is for, and your eye goes to the accent. Ignore whether it is fashionable, and how exciting the layout is.",
       ignore: IGNORE } });
+
+  /* ================= D4.3 · Colour never works alone ================= */
+  C["creatives:D4.3"] = {
+    pages: [
+      { t: "Who doesn't get the message?", blocks: [
+        { ex: { label: "A sign on a door", text: "Rooms with a green dot are free. Rooms with a red dot are taken.", note: "Clear, unless you can't tell the two dots apart." } },
+        { p: "Quite a lot of people can't, some of the time or all of the time:" },
+        { list: ["Around 1 man in 12 and 1 woman in 200 of European descent find some reds and greens hard to tell apart. The figures differ in other populations.", "Anyone looking at a black and white print.", "Anyone with a phone in bright sun, or a screen turned down at night.", "Anyone who hasn't been told what your colours stand for."] },
+        { p: "WCAG makes this a rule at its most basic level, A: colour must not be the ONLY way you show something." },
+        { callout: { t: "This lesson's skill", body: "Take the colour away, and every meaning is still there." } },
+        { p: "That doesn't mean using less colour. It means giving colour a partner." }
+      ] },
+      { t: "Contrast doesn't save you here", blocks: [
+        { p: "Lesson 1 was about reading words on a background. This is a different problem: telling two colours APART." },
+        { ex: { label: "Three dots on a white page", text: "Free: #2F7F3A on #FFFFFF is 4.98 : 1\nBooked: #8F6B00 on #FFFFFF is 4.92 : 1\nClosed: #C93A3A on #FFFFFF is 5.06 : 1\n \n#2F7F3A on #8F6B00 is 1.01 : 1\n#2F7F3A on #C93A3A is 1.02 : 1", note: "All three show up well against the page. Against each other they have almost no contrast, so in black and white they are three grey dots." } },
+        { p: "You could make one much lighter and one much darker, and that helps. But the reader still has to remember which is which. A word doesn't need remembering." },
+        { pair: { before: "Three dots, ● ● ●, in green, amber and red.", after: "● Free, ◐ Booked, ✕ Closed, in the same three colours.", why: "The shape and the word carry the meaning. The colour makes it quicker to find." } }
+      ] },
+      { t: "Partners for colour", blocks: [
+        { p: "Any of these can stand beside a colour. The first is nearly always the best:" },
+        { list: ["A word: Free, Late, Needed, Sold out.", "A shape or an icon: a tick, a cross, an empty circle.", "A place: finished things on the left, unfinished on the right.", "Size or weight: the open tab is bold.", "A line: a link is underlined.", "A sign: + and − in front of an amount."] },
+        { pair: { before: "The boxes you have to fill in have red names.", after: "The boxes you have to fill in say \"(needed)\" after the name, in red.", why: "The red still helps you skim. The word tells everyone." } },
+        { pair: { before: "A sentence with one word in blue, which is a link.", after: "The same sentence with the blue word underlined.", why: "#1B4F9C on #1F1F1F is only 2.08 : 1, so beside near-black text a dark blue word hardly shows. The underline does." } },
+        { callout: { t: "Icons need care", body: "A tick and a cross are widely known. A leaf, a drop or a bolt isn't: people have to guess. If you made the icon up, put a word next to it." } }
+      ] },
+      { t: "Charts and maps", blocks: [
+        { p: "Charts break this rule most often, because a key at the side is the usual way to explain the lines." },
+        { ex: { label: "Four lines on one chart", text: "Mon to Thu, visitors to four stalls\nBread #2B6CB0 · Plants #B8442A · Books #3B7A2A · Toys #7B4FB5\nThe key is a row of four small squares under the chart.", note: "In black and white these four are nearly the same grey. Even in colour, your eye has to go back and forth between a line and the key." } },
+        { ex: { label: "The same chart, with its names on", text: "Each line has its name at its right-hand end: Bread, Plants, Books, Toys.\nThe name is in the line's own colour.\nThere is no key.", note: "Now the PLACE of the word does the work. The colour ties the word to the line." } },
+        { list: ["Write the name on the line, the bar or the slice, or right beside it.", "If the names won't fit, use different line styles: solid, dashed, dotted.", "On a map, give each kind of place its own shape as well as its own colour.", "If one line matters most, make it thick and dark, and the rest thin and grey."] }
+      ] },
+      { t: "The grey test", blocks: [
+        { steps: ["Take a screenshot or save a copy of the page.", "Turn the copy black and white with the photo editor on your phone or computer.", "Point at each thing that had a meaning. Say the meaning out loud.", "If you have to think, or remember the colour, give it a partner.", "Test the new version again."] },
+        { ex: { label: "A homework list, in grey", text: "French essay\nChemistry questions\nHistory reading\nMaths sheet", note: "In colour, two of these were red for late. In grey, nothing is late. The meaning is gone." } },
+        { ex: { label: "With a partner, in grey", text: "Late: French essay\nLate: Chemistry questions\n \nHistory reading, for Thursday\nMaths sheet, for Friday", note: "One word and one gap. You could print it on anything." } },
+        { callout: { t: "A strict test, on purpose", body: "Most colour-blind people do see colours, only some pairs look alike to them. Grey removes every hue, so a page that keeps its meaning in grey isn't leaning on any of them." } },
+        { p: "One more thing grey won't show you: to some people, reds look darker than they do to you. Red text on black is risky even when the number passes." }
+      ] },
+      { t: "Don't throw the colour out", blocks: [
+        { p: "It is tempting to finish this lesson with a grey page. Don't. Colour is the fastest signal there is for the people who can see it." },
+        { pair: { before: "A list of rooms with words only: Free, Closed, Free, Booked, Free.", after: "The same words, each with a dot in its colour and a shape of its own.", why: "With words alone you read every line. With both, most people find a free room at a glance, and everyone can check." } },
+        { list: ["Words carry the meaning.", "Shape and place back it up.", "Colour makes it fast."] },
+        { p: "It fits the last lesson too. Red, amber and green on a board are three jobs, not three accents: each of them means one thing, everywhere on the page." },
+        { callout: { t: "Same colour, same meaning", body: "If red means closed on this page, don't also use it for the button." } }
+      ] },
+      { t: "Material for the studies", blocks: [
+        { p: "Study a is the hierarchy drill from Design 1. It has no colour at all, which is the point: size and weight have to do everything." },
+        { ex: { label: "D4.3·b · A partner for each", text: "Page: 1080 by 1080, white, four equal strips. Make each strip exactly as it says, size 36, near-black #1F1F1F unless a colour is given.\n\n1. A form: Name, Email, Phone, Shoe size. Name and Email have to be filled in, so they are red, #C93A3A.\n2. A sentence: You can read the full rules before you enter. The words \"full rules\" are a link, so they are blue, #1B4F9C.\n3. A money list: Pocket money 15.00, Bus 3.20, Birthday 20.00, Lunch 4.75. Money in is green, #2F7F3A. Money out is red, #C93A3A.\n4. Three tabs: Today, This week, Later. You are on This week, so it is purple, #5B2A86.\n\nAdd ONE partner to each strip: a word, a sign, a shape, a line, a weight or a place. Leave the colours as they are.", note: "Try to use a different partner in each strip." } },
+        { ex: { label: "D4.3·c · The grey test", text: "Page: 1080 by 1080, white. Title: Music rooms, now (size 72, bold). Under it, six rows, size 36. Each row has the room's name and a dot 40 wide:\nRoom 1, the piano: green\nRoom 2, drums: red\nRoom 3: amber\nRoom 4: green\nRoom 5, very small: green\nRoom 6, recording: amber\n\nGreen #2F7F3A means free. Amber #8F6B00 means booked, but the person isn't here yet. Red #C93A3A means closed.\n\nThe page has no key. Give each of the three meanings a partner, so that someone who has never seen the board knows what every row means. Then make a second copy in black and white.", note: "Save both copies side by side in one picture: colour on the left, grey on the right." } }
+      ] },
+      { t: "Expected beginner output", blocks: [
+        { p: "A usual first go at \"The grey test\". It passes this unit's check." },
+        { beginner: { text: "Left, in colour. Room 1, the piano: a green dot, then FREE. Room 2, drums: a red dot, then CLOSED. Room 3: an amber dot, then BOOKED (not here yet).\nThe words are in capitals and don't line up, because the names are different lengths.\nRight, in grey. The dots are all the same grey. You can still read FREE, CLOSED and BOOKED on every row.", note: "The words would be quicker to scan on one shared left edge, and the dots have no shapes of their own. But the grey copy says everything the colour one says: a pass for this unit." } }
+      ] },
+      { t: "Quick reference", blocks: [
+        { list: ["Colour is never the only signal. (WCAG level A)", "A word is the best partner. Then shape, place, weight, line or sign.", "Good contrast with the page doesn't mean the colours differ from EACH OTHER.", "Links: underline them.", "Charts: names on the lines, no key.", "Made-up icon? Add a word.", "Grey test: say every meaning out loud.", "Keep the colour. It makes the page fast.", "Same colour, same meaning, all over the page."] }
+      ] }
+    ],
+    flashcards: [
+      ["What does \"colour must not be the only signal\" mean?", "Anything shown by colour must also be shown another way: by a word, shape, place, weight or line."],
+      ["Besides colour-blind readers, who misses a message that is only in colour?", "Anyone with a black and white print, a screen in bright sun, or no idea what the colours stand for."],
+      ["What is usually the best partner for a colour that carries meaning?", "A word. It needs no key and no memory."],
+      ["Red and green dots both pass 3 : 1 on a white page. Why can they still fail the reader?", "They pass against the page, not against each other. If they are equally light, they turn the same grey."],
+      ["How should you label the lines on a chart, instead of using a colour key?", "Write each line's name on the line or at its end, in the same colour."],
+      ["How do you do a grey test?", "Turn a copy black and white, point at everything that had a meaning, and see if you can still say it."],
+      ["Why keep the colour once a word already carries the meaning?", "It makes the page faster to scan for everyone who can see it."],
+      ["A link inside a sentence is only a different colour. What is the simplest fix?", "Underline it."]
+    ]
+  };
+  CR.lesson({ id: "D4.3", unit: "D4", title: "Colour never works alone", min: 40, skill: "meaning that survives without colour",
+    studies: [
+      { id: "a", t: "Order without colour", min: 8, tool: "drill:hierarchy",
+        give: "Two flyers with every line the same size, and no colour to help you", vary: "SIZE and weight only, until what matters most comes first without any colour" },
+      { id: "b", t: "A partner for each", min: 14, tool: "outside",
+        give: "Four small pieces of design that use colour as their only signal, with the words and the codes on the notes page \"Material for the studies\"", vary: "One added PARTNER for each, in " + FREE + ": a word, a sign, a shape, a line, a weight or a place. The colours stay as they are. Save it as a picture and add it here" },
+      { id: "c", t: "The grey test", min: 16, tool: "outside",
+        give: "A board of six music rooms with a green, amber or red dot each and no key. The rows and the codes are on the notes page \"Material for the studies\"", vary: "The PARTNER that each of the three meanings gets, in " + FREE + ". Then save the board beside a black and white copy of itself, in one picture, and add it here" }
+    ],
+    check: { skill: "Nothing is lost when the colour goes", rows: ["In black and white, can you still say what everything means?", "Does each meaning have a partner: a word, shape, place, size, weight, line or sign?"],
+      good: "Your labels may be clumsy, or a bit too many. That is fine. Pass if someone could read the black and white copy and miss nothing. Ignore how neat the icons are, and whether the page looks stylish.",
+      ignore: IGNORE } });
+
+  CR.unit("D4", { project: { t: "Your programme, in colour", after: "D4.3",
+    brief: "Take the programme you made in Design 3 (or any page of your own in black, white and grey) and give it a palette in " + FREE + ": a background, a text colour and one accent, with one or two helpers if you need them. All the text passes 4.5 : 1, the accent goes to one thing, and nothing is said by colour alone.",
+    milestones: ["The page in greys: every word passes 4.5 : 1, and it reads in the right order", "A palette card for your brief: each colour's code, its job and its contrast ratio", "The page in colour, with the accent on one thing. The layout stays as it is", "A grey test: a black and white copy, anything lost given a partner, saved as a second version"] } });
 
   CR.spine();
 })();
