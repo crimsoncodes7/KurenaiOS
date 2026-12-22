@@ -315,7 +315,7 @@
       { t: "The pushback", blocks: [
         { h: "The sum is exact. The inputs are guesses." },
         { p: "Nobody at the school knows how many essays are AI-written. The 5% is somebody's estimate. Change it, and the answer moves." },
-        { table: { head: ["If this many are AI-written", "Chance that a flagged essay is"], rows: [["1%", "about 17%"], ["5%", "about 51%"], ["20%", "about 83%"]] } },
+        { table: { head: ["If this many are AI-written", "Chance that a flagged essay is AI"], rows: [["1%", "about 17%"], ["5%", "about 51%"], ["20%", "about 83%"]] } },
         { list: ["So give a range, not one proud number.", "The sum still helps: it shows which guess matters most.", "And it is about an average essay. Your friend's drafts are evidence too, and the checker never saw them."] }
       ] },
       { t: "Check", kind: "check" },
