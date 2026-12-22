@@ -800,7 +800,7 @@
     practice: {
       predict: [
         { id: "p1", src: 'var t = Work();\nConsole.Write("A ");\nawait t;\nConsole.WriteLine("C");\n\nstatic async Task Work() { await Task.Delay(50); Console.Write("B "); }', why: "Work returns at its first wait; A prints, then B when the delay ends, then C after the await.", concepts: ["async-pitfalls"] },
-        { id: "p2", src: 'int n = 0;\nnew List<int> { 1, 2, 3 }.ForEach(async x => { await Task.Delay(50); n += x; });\nConsole.Write(n + " ");\nawait Task.Delay(200);\nConsole.WriteLine(n);', why: "ForEach does not wait for the async lambdas: 0 at once, 6 once they have all run.", concepts: ["async-pitfalls"] }
+        { id: "p2", src: 'int n = 0;\nnew List<int> { 1, 2, 3 }.ForEach(async x => { await Task.Delay(60 * x); n += x; });\nConsole.Write(n + " ");\nawait Task.Delay(500);\nConsole.WriteLine(n);', why: "ForEach does not wait for the async lambdas: 0 at once, 6 once they have all run.", concepts: ["async-pitfalls"] }
       ],
       fill: [
         { id: "f1", q: "Fill the gap with the return type that can be awaited.", src: 'await Save();\nConsole.WriteLine("saved");\n\nstatic async @@ Save() { await Task.Delay(10); }', out: "saved", answer: "Task", concepts: ["async-pitfalls"] }

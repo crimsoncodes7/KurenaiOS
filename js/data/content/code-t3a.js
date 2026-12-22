@@ -515,7 +515,10 @@ Console.WriteLine($"{messages[0].Role}, {messages[1].Role}");` + LIB, out: "syst
 List<ChatMessage> history = [new ChatMessage(ChatRole.User, "I am Ada.")];
 ChatResponse response = await client.GetResponseAsync(history);
 history.@@(response);
-Console.WriteLine($"{history.Count}: {history[1].Role} {history[1].Text}");` + LIB, out: "2: assistant Hello, Ada.", answer: "AddMessages", concepts: ["ai-chat"] }
+Console.WriteLine($"{history.Count}: {history[1].Role} {history[1].Text}");` + LIB, out: "2: assistant Hello, Ada.", answer: "AddMessages", concepts: ["ai-chat"] },
+        { id: "f3", q: "Fill the gap so the setting `AI:Model` is found among the environment variables.", src: C`var variables = new Dictionary<string, string> { ["AI__Key"] = "made-up", ["AI__Model"] = "small-1" };
+string setting = "AI:Model";
+Console.WriteLine(variables[setting.Replace(":", @@)]);`, out: "small-1", answer: "\"__\"", concepts: ["ai-key"] }
       ],
       bug: [
         { id: "b1", q: "The second answer should be `Your name is Ada.`", src: C`IChatClient client = new ScriptedClient(messages =>
@@ -685,6 +688,20 @@ class RememberingClient(IChatClient inner) : IChatClient
           rules: [uses(/GetResponseAsync\s*\(/, "Ask with GetResponseAsync.")],
           hint: "await model.GetResponseAsync([new ChatMessage(ChatRole.System, …), new ChatMessage(ChatRole.User, line)])",
           answer: top + "string? line;\nwhile ((line = Console.ReadLine()) is not null && line != \"\")\n{\n    ChatResponse response = await model.GetResponseAsync(\n        [new ChatMessage(ChatRole.System, " + JSON.stringify(sys) + "), new ChatMessage(ChatRole.User, line)]);\n    Console.WriteLine(response.Text);\n}" + LIB };
+      } },
+    "t3a-key": { title: "Ready to ask?", lesson: "T3.1", concepts: ["ai-key"], kind: "write",
+      vary: function (r) {
+        var part = pick(r, ["AI", "Notes", "Tutor", "Quiz"]), model = pick(r, ["small-1", "quick-2", "large-3"]), key = "made-up-" + (100 + r(900));
+        var top = "var settings = new Dictionary<string, string>();\nstring? line;\nwhile ((line = Console.ReadLine()) is not null && line != \"\")\n{\n    string[] pair = line.Split('=', 2);\n    settings[pair[0].Replace(\"__\", \":\")] = pair[1];\n}\n";
+        var K1 = part + "__Key=", M1 = part + "__Model=";
+        return { prompt: "The starter reads environment variables such as `" + part + "__Key` into settings such as `" + part + ":Key`. Print `ready: ` and the model's name when `" + part + ":Key` and `" + part + ":Model` both have a value. Otherwise print `set NAME` for each one that is missing or blank, the key first. Never print the key.",
+          label: part + ":Key and " + part + ":Model", params: [part],
+          starter: top + "\n",
+          cases: [{ stdin: [K1 + key, M1 + model].join("\n"), out: "ready: " + model }, { stdin: M1 + model, out: "set " + part + ":Key" },
+            { stdin: [K1 + "  ", "Other=1"].join("\n"), out: "set " + part + ":Key\nset " + part + ":Model" }, { stdin: K1 + key, out: "set " + part + ":Model" }],
+          rules: [],
+          hint: "settings.GetValueOrDefault(name), then string.IsNullOrWhiteSpace. Collect the missing names in a list.",
+          answer: top + "\nvar missing = new[] { \"" + part + ":Key\", \"" + part + ":Model\" }\n    .Where(name => string.IsNullOrWhiteSpace(settings.GetValueOrDefault(name))).ToList();\nforeach (string name in missing) Console.WriteLine($\"set {name}\");\nif (missing.Count == 0) Console.WriteLine($\"ready: {settings[\"" + part + ":Model\"]}\");" };
       } },
     "t3a-wrap": { title: "What reaches the model?", lesson: "T3.1", concepts: ["ai-client-design"], kind: "predict",
       vary: function (r) {
@@ -1879,6 +1896,20 @@ record Card(string Front, string Back, string Quote);` }
      retrieval cards for T3.3
      ================================================================ */
   K.add({ cards: {
+    "t3a-type": { title: "The type the reply fits", lesson: "T3.3", concepts: ["ai-structured"], kind: "write",
+      vary: function (r) {
+        var k = pick(r, [["Title", "Steps", "Minutes"], ["Topic", "Links", "Marks"], ["Name", "Tasks", "Days"]]), c = k.map(function (x) { return x.toLowerCase(); });
+        var n = 5 + r(60), a = pick(r, ["Essay", "Graphs", "Loops"]);
+        var top = "using System.Text.Json;\n\nvar strict = new JsonSerializerOptions(JsonSerializerOptions.Strict) { PropertyNamingPolicy = JsonNamingPolicy.CamelCase };\nstring? line;\nwhile ((line = Console.ReadLine()) is not null && line != \"\")\n{\n    Reply reply = JsonSerializer.Deserialize<Reply>(line, strict)!;\n    Console.WriteLine($\"{reply." + k[0] + "}: {reply." + k[1] + ".Count()}, {reply." + k[2] + "?.ToString() ?? \"not said\"}\");\n}\n\n";
+        function j(t, list, m) { var o = {}; o[c[0]] = t; o[c[1]] = list; o[c[2]] = m; return JSON.stringify(o); }
+        return { prompt: "Each line is a model's reply, such as `" + j(a, ["one", "two"], n) + "`. `" + c[2] + "` is a whole number, or `null` when the text did not say. Write the record `Reply` that these replies fit.",
+          label: c.join(", "), params: [c[0]],
+          starter: top + "record Reply();",
+          cases: [{ stdin: j(a, ["one", "two"], n), out: a + ": 2, " + n }, { stdin: [j(a, [], null), j("Trees", ["one"], 0)].join("\n"), out: a + ": 0, not said\nTrees: 1, 0" }],
+          rules: [],
+          hint: "One parameter for each property, in PascalCase: a string, an array of strings, and a number that can be null.",
+          answer: top + "record Reply(string " + k[0] + ", string[] " + k[1] + ", int? " + k[2] + ");" };
+      } },
     "t3a-fit": { title: "Which replies fit?", lesson: "T3.3", concepts: ["ai-check"], kind: "predict",
       vary: function (r) {
         var pool = ["{\"title\":\"Essay\",\"hour\":9}", "{\"title\":\"Essay\"}", "{\"title\":null,\"hour\":9}", "{\"title\":\"Essay\",\"hour\":\"nine\"}", "{\"title\":\"Essay\",\"hour\":9,\"day\":1}", "{\"hour\":9,\"title\":\"Essay\"}", "Essay at nine", "{\"title\":\"\",\"hour\":99}"], picks = [];

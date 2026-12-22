@@ -17,7 +17,7 @@
    the same settings.
 
    Not part of the jsdom smoke gate: it needs the .NET SDK. Run it before a
-   content release:   node tools/cs_diff.mjs [--no-cache]                  */
+   content release:   node tools/cs_diff.mjs [--no-cache] [--only T3.1,11.8]  */
 import { createRequire } from "module";
 import { execFileSync, spawn } from "child_process";
 import fs from "fs";
@@ -30,14 +30,17 @@ const { loadCode, programs, runnerOf } = require("./lib/code-content.js");
 const { loadWasm } = require("./lib/cs-wasm-node.js");
 const { K, content, CSI, data } = loadCode();
 /* SQL programs (T1A) are held to native SQLite by tools/sql_diff.mjs instead */
-const list = programs(K, content).map((p) => Object.assign(p, { runner: runnerOf(K, data, p.lesson) })).filter((p) => p.runner !== "sql" && p.runner !== "py");
+/* --only T3.1,11.8: just the lessons that start so */
+const only = process.argv.includes("--only") ? String(process.argv[process.argv.indexOf("--only") + 1] || "").split(",").filter(Boolean) : null;
+const list = programs(K, content).map((p) => Object.assign(p, { runner: runnerOf(K, data, p.lesson) })).filter((p) => p.runner !== "sql" && p.runner !== "py" && (!only || only.some((x) => String(p.lesson).startsWith(x))));
+if (!list.length) { console.error("cs_diff: no program matches --only " + (only || []).join(",")); process.exit(2); }
 const wasm = list.some((p) => p.runner === "wasm") ? await loadWasm() : null;
 if (list.some((p) => p.runner === "wasm") && !wasm) { console.error("cs_diff: units 7+ need the full runtime — run tools/build_cs_wasm.sh"); process.exit(2); }
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), "kos-csdiff-"));
 process.on("exit", () => fs.rmSync(dir, { recursive: true, force: true }));
 const cacheFile = path.join(os.tmpdir(), "kos-csdiff-cache.json");
 const cache = !process.argv.includes("--no-cache") && fs.existsSync(cacheFile) ? JSON.parse(fs.readFileSync(cacheFile, "utf8")) : {};
-const norm = (s) => String(s || "").split("\n").filter((l) => !/\.cs\(\d+,\d+\): warning /.test(l) && !/\.csproj : warning NU\d+/.test(l)).join("\n").replace(/\r\n?/g, "\n").split("\n").map((l) => l.replace(/\s+$/, "")).join("\n").replace(/\n+$/, "");
+const norm = (s) => String(s || "").split("\n").filter((l) => !/\.cs\(\d+,\d+\): warning /.test(l) && !/\.csproj : warning NU\d+/.test(l) && !/: warning MSB3026: /.test(l)).join("\n").replace(/\r\n?/g, "\n").split("\n").map((l) => l.replace(/\s+$/, "")).join("\n").replace(/\n+$/, "");
 
 try { execFileSync("dotnet", ["--version"], { stdio: "ignore" }); }
 catch (e) { console.error("cs_diff: the .NET SDK is not installed — nothing compared."); process.exit(2); }
@@ -80,7 +83,7 @@ async function dotnet(src, stdin, files, full) {
     }
   }
   const r = await run(file, stdin, cwd);
-  r.stdout = (r.stdout || "").split("\n").filter((l) => !/\.cs\(\d+,\d+\): warning /.test(l) && !/\.csproj : warning NU\d+/.test(l)).join("\n");
+  r.stdout = (r.stdout || "").split("\n").filter((l) => !/\.cs\(\d+,\d+\): warning /.test(l) && !/\.csproj : warning NU\d+/.test(l) && !/: warning MSB3026: /.test(l)).join("\n");
   const all = (r.stdout || "") + (r.stderr || "");
   let res;
   const ce = /error (CS\d{4})/.exec(all);
