@@ -988,5 +988,471 @@ for line in sys.stdin:
         answer: "import sys\n\nREADS = {\"" + reads.join("\", \"") + "\"}\nCHANGES = {\"" + change.join("\", \"") + "\"}\nfor line in sys.stdin:\n    name = line.strip()\n    print(\"run\" if name in READS else \"ask\" if name in CHANGES else \"refuse\")" }; } }
   } });
 
+  /* ================================================================
+     PB3.8 Retrieval: answers from your notes
+     ================================================================ */
+  K.add({ concepts: {
+    "lm-retrieve": { name: "Retrieval", lesson: "PB3.8", about: "cut into passages, score them, take the top k" },
+    "lm-ground": { name: "Answers with sources", lesson: "PB3.8", about: "from the passages, or \"not in the notes\"" },
+    "lm-hitrate": { name: "Hit rate at k", lesson: "PB3.8", about: "was the right passage among the first k?" }
+  } });
+
+  var CLUB = P`
+Meetings: The club meets every Tuesday in room 12. Bring a laptop if you have one.
+Batteries: Charge each battery in the metal box. Never leave a battery charging overnight.
+Motors: Every robot has two motors. Switch the robot off before you touch a wheel.
+Sensors: The light sensor finds the line on the floor. Clean the sensor with a dry cloth.
+Contest: The contest is held in March. Each team needs three people and one robot.
+Borrowing: You may borrow a robot for one week. Sign the book in the cupboard first.
+Repairs: Put a broken robot on the red shelf. Write the fault on a label.` + "\n";
+  var NOTES = { "notes.txt": CLUB, "search.py": P`
+"""TF-IDF search over notes.txt: the steps from this lesson, in one class."""
+import re
+from pathlib import Path
+
+import numpy as np
+
+
+def words(text):
+    return re.findall(r"[a-z0-9]+", text.lower())
+
+
+def load(file="notes.txt"):
+    return Path(file).read_text(encoding="utf-8").splitlines()
+
+
+class Index:
+    def __init__(self, passages):
+        self.passages = passages
+        self.vocab = sorted({w for p in passages for w in words(p)})
+        counts = np.array([self.count(p) for p in passages], dtype=float)
+        self.idf = np.log(len(passages) / (counts > 0).sum(axis=0))
+        table = counts * self.idf
+        self.table = table / np.linalg.norm(table, axis=1, keepdims=True)
+
+    def count(self, text):
+        found = words(text)
+        return [found.count(w) for w in self.vocab]
+
+    def search(self, question, k=2):
+        """The k best passages as (score, passage number), best first."""
+        q = np.array(self.count(question)) * self.idf
+        size = np.linalg.norm(q)
+        if size == 0:
+            return []
+        scores = self.table @ (q / size)
+        best = np.argsort(-scores, kind="stable")[:k]
+        return [(float(scores[i]), int(i) + 1) for i in best if scores[i] > 0]
+` + "\n", "model.py": P`
+"""A stand-in for a language model: fixed rules, no learning, no network.
+
+It copies the sentence that shares most words with the question. If no
+sentence shares two, it says so when the prompt allows that, and otherwise
+makes something up, as a real model may."""
+import re
+
+COMMON = set("a an and are can do does i in is it may my of on the to we what when where which who you".split())
+
+
+def words(text):
+    return set(re.findall(r"[a-z0-9]+", text.lower())) - COMMON
+
+
+def complete(messages):
+    prompt = messages[-1]["content"]
+    asked = words(prompt.rsplit("Question:", 1)[1])
+    best, reply = 1, None
+    for number, passage in re.findall(r"^\[(\d+)\] (.+)$", prompt, re.M):
+        for sentence in re.split(r"(?<=\.) ", passage.split(": ", 1)[1]):
+            shared = len(asked & words(sentence))
+            if shared > best:
+                best, reply = shared, f"{sentence} [{number}]"
+    if reply:
+        return reply
+    return "Not in the notes." if "not in the notes" in prompt.lower() else "It costs 5 pounds."
+` + "\n" };
+
+  K.lesson("PB3.8", {
+    notes: [
+      page("The problem it solves"),
+      { ul: [
+        "A model knows what was in its training text. It has never seen your notes.",
+        "Ask it about them, and it may write something that sounds right and is made up. That is often called a **hallucination**.",
+        "You could send all your notes with each question. That is costly (PB3.6), and a big set will not fit.",
+        "So first **find** the few passages that matter, then ask the model to answer from those."
+      ] },
+      call("note", "What is made up here", [
+        "`notes.txt` is the handbook of a robot club that does not exist: seven passages, one a line, each with a title.",
+        "`model.py` is a stand-in with fixed rules. It copies the sentence that shares the most words with the question."
+      ]),
+      page("Core idea"),
+      { ul: [ "**Retrieval** is the finding. The whole plan is called **retrieval-augmented generation**, or RAG:" ] },
+      { ol: [ "Cut the notes into short passages, called **chunks**.", "Turn each chunk into a vector.", "Turn the question into a vector in the same way.", "Take the k chunks nearest to it: the **top k**.", "Put them in the prompt with the question, and ask for an answer with its source." ] },
+      run("overlap", "a first score: how many words do they share?", P`
+from search import load, words
+
+question = set(words("When is the contest held?"))
+for number, passage in enumerate(load(), start=1):
+    shared = question & set(words(passage))
+    print(number, passage.split(":")[0], sorted(shared))`, "", NOTES),
+      { ul: [ "Passage 5 wins. But `is` and `the` count as much as `contest`, and every passage has `the`.", "A word should count for more when few passages have it." ] },
+      run("idf", "rare words weigh more", P`
+import math
+
+from search import load, words
+
+passages = [set(words(p)) for p in load()]
+for word in ["the", "robot", "contest"]:
+    have = sum(word in p for p in passages)
+    print(f"{word:<8} in {have} of {len(passages)}, weight {math.log(len(passages) / have):.2f}")`, "", NOTES),
+      { ul: [
+        "That weight is the **inverse document frequency** (IDF): the log of all passages over the passages with the word.",
+        "A **TF-IDF** vector has a place for each word: how often it comes in the passage (the term frequency) times its weight."
+      ] },
+      run("search", "TF-IDF vectors and cosine similarity (PB3.2), in search.py", P`
+from search import Index, load
+
+index = Index(load())
+print(index.table.shape)
+for question in ["When is the contest held?", "Can I borrow a robot?"]:
+    print(question)
+    for score, number in index.search(question, k=2):
+        print(f"  {score:.2f} [{number}] {index.passages[number - 1][:42]}")`, "", NOTES),
+      { ul: [ "Seven passages, one column for each different word.", "Open `search.py` to read it: about 40 lines, and nothing in it is new." ] },
+      page("Rules"),
+      { ul: [
+        "Turn the question into a vector with the **same** words and weights as the passages.",
+        "Rank by cosine similarity, so that a long passage does not win by its length.",
+        "Give each passage a number, and ask for that number with the answer.",
+        "Tell the model to say `Not in the notes` when they do not hold the answer.",
+        "Measure the finding on its own, before you look at any answers."
+      ] },
+      page("Variations"),
+      { h: "Building the prompt" },
+      run("prompt", "instructions, numbered passages, then the question", P`
+from search import Index, load
+
+
+def build(question, found, passages):
+    lines = ["Answer from the passages only, and give the number of the passage.",
+             "If they do not hold the answer, reply: Not in the notes.", ""]
+    lines += [f"[{number}] {passages[number - 1]}" for _, number in found]
+    return "\n".join(lines + ["", "Question: " + question])
+
+
+index = Index(load())
+question = "Where do I put a broken robot?"
+print(build(question, index.search(question), index.passages))`, "", NOTES),
+      { h: "The answer, with its source" },
+      run("answer", "one question the notes answer, and one they do not", P`
+from model import complete
+from search import Index, load
+
+RULES = ("Answer from the passages only, and give the number of the passage.\n"
+         "If they do not hold the answer, reply: Not in the notes.\n\n")
+index = Index(load())
+
+
+def ask(question, rules=RULES):
+    found = index.search(question)
+    passages = "\n".join(f"[{n}] {index.passages[n - 1]}" for _, n in found)
+    prompt = f"{rules}{passages}\n\nQuestion: {question}"
+    return complete([{"role": "user", "content": prompt}])
+
+
+print(ask("Where do I put a broken robot?"))
+print(ask("What does the robot club cost?"))
+print(ask("What does the robot club cost?", rules=""))`, "", NOTES),
+      { ul: [ "The last line is the danger. With no instruction to say so, the stand-in makes up a price that is nowhere in the notes.", "The instruction helps a real model too, but does not cure it. So check the source." ] },
+      { h: "Checking the source" },
+      run("source", "is the passage real, and are the words in it?", P`
+import re
+
+from search import load
+
+passages = load()
+
+
+def check(reply):
+    match = re.fullmatch(r"(.+) \[(\d+)\]", reply)
+    if match is None:
+        return "no source"
+    quote, number = match[1], int(match[2])
+    if not 1 <= number <= len(passages):
+        return "no such passage"
+    return "ok" if quote in passages[number - 1] else "not in that passage"
+
+
+print(check("Put a broken robot on the red shelf. [7]"))
+print(check("Put a broken robot on the blue shelf. [7]"))
+print(check("The contest is held in March. [12]"))
+print(check("It costs 5 pounds."))`, "", NOTES),
+      { ul: [ "This works because the answer is an exact copy. If the model may use its own words, code can check only the number, and a person must read the passage.", "So show the passage beside the answer. A **citation** is there to be followed." ] },
+      { h: "How well does the finding work?" },
+      { ul: [ "Write some questions, and note by hand which passage answers each.", "**Hit rate at k**: the share of questions whose right passage is among the first k found." ] },
+      run("hits", "eight questions, marked by hand", P`
+from search import Index, load
+
+TESTS = [("When is the contest held?", 5), ("Can I borrow a robot?", 6),
+         ("How do I clean the sensor?", 4), ("Which room is the club in?", 1),
+         ("How many people are in a team?", 5), ("How long can I keep a robot?", 6),
+         ("How many days can one team keep a robot?", 6),
+         ("When do we gather?", 1)]
+
+index = Index(load())
+for k in (1, 2, 3):
+    hits = [right in [n for _, n in index.search(q, k)] for q, right in TESTS]
+    print(f"k = {k}: {sum(hits)} of {len(hits)}, {sum(hits) / len(hits):.3f}")
+print([q for q, hit in zip([q for q, _ in TESTS], hits) if not hit])`, "", NOTES),
+      { ul: [
+        "If the right passage was not found, no prompt can put the answer right. This number tells you which half to repair.",
+        "A larger k finds more, and also sends more that does not matter. Choose the smallest k that does the job.",
+        "Eight questions are a small sample: one more hit moves the rate by 0.125. PB3.9 returns to that."
+      ] },
+      { h: "The same meaning in other words" },
+      { ul: [ "`When do we gather?` shares no useful word with `The club meets every Tuesday`. TF-IDF compares spelling, not meaning.", "**Embeddings** (PB3.2) can bring the two together. In a real program, an embedding model turns each passage into one vector, and the rest stays as it is." ] },
+      run("embed", "hand-set word vectors, to show the idea", P`
+import numpy as np
+
+#                 meeting  time  fixing
+vec = {"gather": [0.9, 0.2, 0.0], "meets": [1.0, 0.1, 0.0], "tuesday": [0.5, 0.6, 0.1],
+       "when": [0.1, 0.8, 0.1], "broken": [0.0, 0.1, 1.0], "shelf": [0.1, 0.0, 0.5]}
+
+
+def embed(text):
+    rows = [vec[w] for w in text.lower().split() if w in vec]
+    mean = np.mean(rows, axis=0)
+    return mean / np.linalg.norm(mean)
+
+
+question = embed("when do we gather")
+for passage in ["the club meets every tuesday", "a broken robot goes on the shelf"]:
+    print(f"{question @ embed(passage):.2f} {passage}")`),
+      { ul: [ "TF-IDF is still good at exact names, codes and rare words, and needs no model. Many systems use both and join the two rankings." ] },
+      { h: "Cutting long notes" },
+      run("chunks", "eight words a chunk, each starting six after the last", P`
+text = ("Charge each battery in the metal box and never leave "
+        "a battery charging overnight in the club room").split()
+size, step = 8, 6
+for start in range(0, len(text), step):
+    print(start, " ".join(text[start:start + size]))
+    if start + size >= len(text):
+        break`),
+      { ul: [
+        "The two repeated words are the **overlap**. It helps when a fact lies across a cut.",
+        "Real chunks are often a few hundred tokens. Too short loses the sense, and too long mixes subjects.",
+        "Cut at headings and paragraphs where you can. Keep the title with each chunk, as `notes.txt` does."
+      ] },
+      page("Pitfalls"),
+      { h: "A bracket left open in an f-string — SyntaxError" },
+      run("pit-fstring", "every { needs its }", P`
+number, passage = 5, "The contest is held in March."
+print(f"[{number] {passage}")`),
+      { h: "A new vocabulary for the question — ValueError" },
+      run("pit-vocab", "five words will not multiply with three", P`
+import numpy as np
+
+table = np.array([[1, 0, 1, 1, 0], [0, 1, 1, 0, 1]])   # two passages, five words
+question = np.array([1, 1, 1])                         # its own three words
+print(table @ question)`),
+      { h: "Taking the worst passages" },
+      run("pit-order", "argsort goes from the smallest up", P`
+import numpy as np
+
+scores = np.array([0.1, 0.7, 0.0, 0.4])
+print("wrong:", np.argsort(scores)[:2])
+print("right:", np.argsort(-scores)[:2])`),
+      { h: "There is always a nearest passage" },
+      run("pit-nearest", "the top hit for a question the notes cannot answer", P`
+from search import Index, load
+
+index = Index(load())
+score, number = index.search("Who won the football on Tuesday?", k=1)[0]
+print(f"{score:.2f}", index.passages[number - 1][:44])`, "", NOTES),
+      { ul: [ "One shared word is enough. The first k are the best there are, which does not make them good." ] },
+      { h: "Plurals and endings are other words" },
+      run("pit-plural", "the notes say motors, so motor finds nothing", P`
+from search import Index, load
+
+index = Index(load())
+for question in ["two motors", "the motor", "charge the battery", "chargers"]:
+    print(question, [(round(s, 2), n) for s, n in index.search(question, k=1)])`, "", NOTES),
+      page("Connections"),
+      { ul: [ "**Back:** PB3.2 gave vectors and cosine similarity, PB3.6 the cost of a long prompt. Searching can be a tool the model asks for, as in PB3.7.", "Maths: logarithms, and the angle between vectors. Computer Science: a search engine ranks pages from an index in much the same way.", "**Next:** PB3.9 judges the answers, and shows what a hostile passage can do." ] },
+      page("Good practice"),
+      { ul: [ "Start with TF-IDF. Move to embeddings when your test questions show that you need them.", "Make the vectors again when the notes change, or the answers will be out of date.", "Write the test questions before you tune, in the words that real people would use.", "Notes sent to a service leave your computer. Ask first whether they may." ] },
+      page("Practise"),
+      { ul: [ "**Tasks:** *Hit rate at k*, *Search the handbook* and *Follow the source*." ] },
+      page("Quick reference"),
+      { table: { head: ["You want", "Write"], rows: [
+        ["the words of a text", "`re.findall(r\"[a-z0-9]+\", text.lower())`"],
+        ["the weight of a word", "`log(passages / passages with it)`"],
+        ["a TF-IDF vector", "`counts * idf`"],
+        ["every score at once", "`unit_table @ unit_question`"],
+        ["the top k", "`np.argsort(-scores)[:k]`"],
+        ["chunks that overlap", "`range(0, n, step)`, with `step < size`"],
+        ["hit rate at k", "right passage in the first k, over all questions"],
+        ["an honest answer", "\"If they do not hold the answer, reply: Not in the notes.\""]
+      ] } }
+    ],
+    practice: {
+      predict: [
+        { id: "p1", src: P`
+import numpy as np
+
+scores = np.array([0.2, 0.0, 0.9, 0.5])
+print([int(i) + 1 for i in np.argsort(-scores)[:2]])`, why: "The highest score is third, the next is fourth, and passages are numbered from 1.", concepts: ["lm-retrieve"] },
+        { id: "p2", src: P`
+tests = [(5, [5, 2, 1]), (3, [6, 3, 2]), (7, [1, 2, 4]), (2, [4, 6, 2])]
+for k in (1, 2, 3):
+    print(k, sum(right in found[:k] for right, found in tests) / len(tests))`, why: "One right passage comes first, one second, one third, and one is never found.", concepts: ["lm-hitrate"] },
+        { id: "p3", src: P`
+import re
+
+reply = "It meets in room 12 [1]. Bring a laptop [4]."
+cited = [int(n) for n in re.findall(r"\[(\d+)\]", reply)]
+print(cited, [n for n in cited if n > 3])`, why: "Only numbers in square brackets count, so 12 is not a source. If three passages were sent, 4 is not one of them.", concepts: ["lm-ground"] }
+      ],
+      fill: [
+        { id: "f1", q: "Chunks of 5 words should overlap by 2. Fill in the step.", src: "words = list(range(11))\nfor start in range(0, 9, @@):\n    print(words[start:start + 5])", out: "[0, 1, 2, 3, 4]\n[3, 4, 5, 6, 7]\n[6, 7, 8, 9, 10]", answer: "3", concepts: ["lm-retrieve"] }
+      ],
+      bug: [ { id: "b1", q: "It should print the numbers of the two best passages, best first.", src: "import numpy as np\n\nscores = np.array([0.1, 0.8, 0.3, 0.6])\nprint([int(i) + 1 for i in np.argsort(scores)[:2]])", out: "[2, 4]", fixedText: "prints [2, 4]", why: "argsort puts the smallest first. Sort the negated scores.", concepts: ["lm-retrieve"] } ]
+    },
+    flashcards: [
+      ["What are the steps of retrieval-augmented generation?", "Cut into chunks, make vectors, find the top k for the question, put them in the prompt, answer with sources."],
+      ["What is a hallucination?", "Something a model states that is made up, often in a confident tone."],
+      ["What does IDF do?", "It gives a word more weight when few passages contain it: log of all passages over those with the word."],
+      ["What is hit rate at k?", "The share of test questions whose right passage is among the first k found."],
+      ["Why measure retrieval on its own?", "If the right passage was not found, no prompt can repair the answer."],
+      ["When do embeddings beat TF-IDF?", "When the question and the notes say the same thing in different words."],
+      ["Why do chunks overlap?", "So that a fact lying across a cut is likely to be whole in one of them."]
+    ],
+    quiz: [
+      { q: "The answer is wrong, and the right passage was not in the prompt. Work first on…", opts: ["the wording of the instructions", "the temperature", "the length of the answer", "the search"], ans: 3, why: "The model never saw what it needed." },
+      { q: "Raising k from 3 to 10 will never…", opts: ["cost more tokens", "lower the hit rate", "send passages that do not matter", "bring in the right passage for a question that had missed it"], ans: 1, why: "The first 3 are still among the first 10. The other three can all happen." },
+      { q: "A word that is in every passage has an IDF of…", opts: ["0", "1", "the number of passages", "a large number, because it is so common"], ans: 0, why: "log(N / N) = log 1 = 0, so it does not count." },
+      { q: "The reply cites passage [2]. This proves that…", opts: ["the answer is true", "passage 2 was the nearest", "nothing yet: somebody must look at passage 2", "the model cannot have made anything up"], ans: 2, why: "A citation can be wrong like any other output. It tells you where to look." }
+    ]
+  });
+
+  K.add({ tasks: {
+    "PB3.8-hits": { lesson: "PB3.8", title: "Hit rate at k", tier: "warm-up", minutes: 12, concepts: ["lm-hitrate"], requires: ["py-slice"],
+      statement: ["Line 1 is k. Each later line is one test question: the number of the right passage, a colon, then the passages that were found, best first. Nothing may have been found.", "Print the hits as `2 of 3`, then the hit rate at k to three decimal places."],
+      starter: "import sys\n\nk = int(input())\n",
+      examples: [{ stdin: "2\n5: 5 2 1\n3: 6 1 3\n7: 1 7 4", out: "2 of 3\n0.667" }],
+      hidden: [{ stdin: "1\n5: 5 2\n1:\n12: 1 2\n2: 12 2", out: "1 of 4\n0.250" }, { stdin: "3\n4: 9 8 4\n4: 9 8 7 4", out: "1 of 2\n0.500" }, { stdin: "5\n1:\n2:", out: "0 of 2\n0.000" }],
+      hints: ["Split each line at the colon: the right passage, then the list.", "Turn the found passages into ints, so that 1 is not mistaken for part of 12.", "A hit is right in found[:k]. A list shorter than k is no problem for a slice."],
+      answer: P`
+import sys
+
+k = int(input())
+hits = total = 0
+for line in sys.stdin:
+    right, found = line.split(":")
+    total += 1
+    hits += int(right) in [int(n) for n in found.split()][:k]
+print(f"{hits} of {total}")
+print(f"{hits / total:.3f}")` },
+    "PB3.8-search": { lesson: "PB3.8", title: "Search the handbook", tier: "core", minutes: 30, concepts: ["lm-retrieve"], requires: ["np-array", "py-dict"],
+      statement: [
+        "`notes.txt` has one passage a line, beginning with its title and a colon. Read a question, and rank the passages by TF-IDF and cosine similarity.",
+        "Words are runs of letters and digits in lower case, and the title counts as part of its passage. A word's weight is the natural log of the number of passages over the number that have it. A vector's entry is the word's count times its weight.",
+        "Print the titles of the two best passages, best first, each with its score to three decimal places. Leave out any that score 0. If none is left, print `not in the notes`."
+      ],
+      starter: "import re\nfrom pathlib import Path\n\nimport numpy as np\n\npassages = Path(\"notes.txt\").read_text(encoding=\"utf-8\").splitlines()\nquestion = input()\n",
+      fs: { "notes.txt": CLUB },
+      examples: [{ stdin: "When is the contest held?", out: "Contest 0.646" }],
+      hidden: [{ stdin: "Who has a dry cloth to clean the floor?", out: "Sensors 0.489\nMotors 0.130" }, { stdin: "THE CUPBOARD", out: "Borrowing 0.324" }, { stdin: "why?", out: "not in the notes" }, { stdin: "one robot", out: "Borrowing 0.169\nContest 0.146" }],
+      hints: ["Build one sorted vocabulary from all the passages, and one function that counts those words in any text. Use it for the passages and for the question.", "idf = np.log(len(passages) / (counts > 0).sum(axis=0)). Multiply the counts by it, then divide each row by its length.", "A question with no known word is all zeros. Test its length before you divide. np.argsort(-scores)[:2] gives the best two."],
+      answer: P`
+import re
+from pathlib import Path
+
+import numpy as np
+
+passages = Path("notes.txt").read_text(encoding="utf-8").splitlines()
+question = input()
+
+
+def words(text):
+    return re.findall(r"[a-z0-9]+", text.lower())
+
+
+vocab = sorted({w for p in passages for w in words(p)})
+
+
+def count(text):
+    found = words(text)
+    return np.array([found.count(w) for w in vocab], dtype=float)
+
+
+counts = np.array([count(p) for p in passages])
+idf = np.log(len(passages) / (counts > 0).sum(axis=0))
+table = counts * idf
+q = count(question) * idf
+size = np.linalg.norm(q)
+if size == 0:
+    print("not in the notes")
+else:
+    scores = table @ q / (np.linalg.norm(table, axis=1) * size)
+    for i in np.argsort(-scores)[:2]:
+        if scores[i] > 0:
+            print(passages[i].split(":")[0], f"{scores[i]:.3f}")` },
+    "PB3.8-source": { lesson: "PB3.8", title: "Follow the source", tier: "core", minutes: 20, concepts: ["lm-ground"], requires: ["py-str"],
+      statement: [
+        "Line 1 is the number of passages. That many lines follow, one passage each, numbered from 1. Every line after them is a model's reply.",
+        "A good reply is an exact quotation from a passage, a space, and the passage's number in square brackets. Or it is exactly `Not in the notes.`",
+        "For each reply print `ok`, `says it is not there`, `no source` (it does not end with a number in brackets), `no such passage`, or `not in passage N`."
+      ],
+      starter: "import sys\n\ncount = int(input())\npassages = [input() for _ in range(count)]\nfor line in sys.stdin:\n    print(\"ok\")\n",
+      examples: [{ stdin: "2\nThe club meets every Tuesday in room 12.\nThe contest is held in March.\nThe contest is held in March. [2]\nThe contest is held in May. [2]\nNot in the notes.", out: "ok\nnot in passage 2\nsays it is not there" }],
+      hidden: [{ stdin: "2\nThe club meets every Tuesday in room 12.\nThe contest is held in March.\nThe contest is held in March. [1]\nThe contest is held in March. [3]\nThe contest is held in March.\nroom 12 [1]\nThe contest is held in March. [0]", out: "not in passage 1\nno such passage\nno source\nok\nno such passage" }, { stdin: "1\nShelf [2] is red.\nShelf [2] is red. [1]\nShelf [2] is red.\nIt is not in the notes. [1]\nred [one]", out: "ok\nno source\nnot in passage 1\nno source" }],
+      hints: ["Test for Not in the notes. first.", "re.fullmatch(r\"(.+) \\[(\\d+)\\]\", reply) gives the quotation and the number, or None. The number at the end is the one that counts.", "Check that the number is from 1 to the count before you use it as an index: passages[-1] is a real passage too."],
+      answer: P`
+import re
+import sys
+
+count = int(input())
+passages = [input() for _ in range(count)]
+
+
+def check(reply):
+    if reply == "Not in the notes.":
+        return "says it is not there"
+    match = re.fullmatch(r"(.+) \[(\d+)\]", reply)
+    if match is None:
+        return "no source"
+    number = int(match[2])
+    if not 1 <= number <= count:
+        return "no such passage"
+    return "ok" if match[1] in passages[number - 1] else f"not in passage {number}"
+
+
+for line in sys.stdin:
+    print(check(line.strip()))` }
+  }, cards: {
+    "pb38-topk": { lesson: "PB3.8", kind: "write", concepts: ["lm-retrieve"], vary: function (r) {
+      /* different scores, so the order is never in doubt */
+      function set(n) { var pool = [], o = []; for (var i = 1; i < 99; i++) pool.push(i); while (o.length < n) o.push(pool.splice(r(pool.length), 1)[0]); return o; }
+      function c(k, s) { var ix = s.map(function (_, i) { return i; }).sort(function (a, b) { return s[b] - s[a]; }).slice(0, k); return { stdin: k + "\n" + s.map(function (x) { return (x / 100).toFixed(2); }).join(" "), out: ix.map(function (i) { return i + 1; }).join(" ") }; }
+      return { prompt: "Line 1 is k. Line 2 has the score of each passage, in order. Print the numbers of the k best passages, best first, counting passages from 1.", starter: "k = int(input())\nscores = [float(x) for x in input().split()]\n",
+        cases: [c(2, set(5)), c(1 + r(4), set(6)), c(1, [5, 90, 10])],
+        answer: "k = int(input())\nscores = [float(x) for x in input().split()]\nbest = sorted(range(len(scores)), key=lambda i: -scores[i])[:k]\nprint(*[i + 1 for i in best])" }; } },
+    "pb38-chunk": { lesson: "PB3.8", kind: "predict", concepts: ["lm-retrieve"], vary: function (r) {
+      var size = 3 + r(2), over = 1 + r(2), n = 7 + r(4), all = "abcdefghijk".slice(0, n);
+      return { prompt: "What does this print?", src: "words = list(\"" + all + "\")\nsize, overlap = " + size + ", " + over + "\nfor start in range(0, len(words), size - overlap):\n    print(\"\".join(words[start:start + size]))\n    if start + size >= len(words):\n        break", why: "Each chunk starts " + (size - over) + " after the last, so it repeats " + over + (over > 1 ? " words." : " word.") }; } },
+    "pb38-hit": { lesson: "PB3.8", kind: "write", concepts: ["lm-hitrate"], vary: function (r) {
+      var n = pick(r, [4, 5, 8, 10]), k = 1 + r(3), rows = [], h = 0;
+      for (var i = 0; i < n; i++) { var place = r(5); rows.push(String(place)); if (place > 0 && place <= k) h++; }
+      return { prompt: "Line 1 is k. Line 2 has, for each question, the place at which the right passage was found: 1 is first, and 0 means never. Print the hit rate at k to three decimal places.", starter: "k = int(input())\nplaces = [int(n) for n in input().split()]\n",
+        cases: [{ stdin: k + "\n" + rows.join(" "), out: (h / n).toFixed(3) }, { stdin: "2\n0 0 1 2 3", out: "0.400" }],
+        answer: "k = int(input())\nplaces = [int(n) for n in input().split()]\nprint(f\"{sum(1 <= p <= k for p in places) / len(places):.3f}\")" }; } },
+    "pb38-cite": { lesson: "PB3.8", kind: "write", concepts: ["lm-ground"], vary: function (r) {
+      var n = 2 + r(4), a = 1 + r(n), day = pick(r, ["Tuesday", "Friday", "Monday"]), room = n + 5 + r(20);
+      return { prompt: n + " passages were sent, numbered from 1. Read a reply. Print `ok` if it cites at least one passage, like `[2]`, and every number it cites was sent. Otherwise print `check`.", starter: "import re\n\nreply = input()\n",
+        cases: [{ stdin: "It meets on " + day + " in room " + room + " [" + a + "].", out: "ok" }, { stdin: "It meets on " + day + " [" + a + "]. Bring a pen [" + (n + 1 + r(3)) + "].", out: "check" }, { stdin: "It meets in room " + a + ".", out: "check" }, { stdin: "It meets on " + day + " [0].", out: "check" }],
+        answer: "import re\n\nreply = input()\ncited = [int(n) for n in re.findall(r\"\\[(\\d+)\\]\", reply)]\nprint(\"ok\" if cited and all(1 <= n <= " + n + " for n in cited) else \"check\")" }; } }
+  } });
+
   /* NEXT */
 })();
