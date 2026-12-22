@@ -144,6 +144,19 @@ step("G · every figure and part in the content passes tools/fill_check.mjs", ()
   assert(/\d+ sql/.test(out) && !/ 0 sql/.test(out), "the SQL parts were walked: " + out.split("\n")[0]);
 });
 
+step("lazy · a part met before its bundle still mounts, and boot does not carry it", async () => {
+  const L = await boot({ clock: "2026-11-16T10:00:00", lazy: true });
+  await L.settle();
+  assert(!L.KOS.fillIns, "fillins.js is not at boot");
+  const box = L.document.createElement("div");
+  box.innerHTML = L.KOS.content.renderBlocks([{ grid: { cols: ["x", "y"], rows: [["1", "2"]] } }]);
+  L.document.body.appendChild(box);
+  L.KOS.content.typeset(box);
+  for (let i = 0; i < 10 && !box.querySelector("input"); i++) await L.settle();
+  assert(box.querySelector("[data-ui~='content.fill'] input"), "the grid is there to fill in");
+  eq(L.errors, [], "no errors");
+});
+
 (async () => {
   let failed = 0;
   for (const [name, fn] of steps) {

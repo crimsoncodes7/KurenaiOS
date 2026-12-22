@@ -28,7 +28,7 @@
   var plural = KOS.ui.plural;
   function dayLabel(iso) { var d = new Date(iso + "T12:00:00"); return DOW[d.getDay()] + " " + d.getDate() + " " + MON[d.getMonth()]; }
   /* what "Coming later" covers today, read from what has shipped:
-     "units 10–12, capstones 3–4 and the tracks" */
+     "units 10–12, capstones 3–4, tracks T4–T9 and modules D2–D6" */
   function comingLater() {
     function runs(ns) {
       var out = [];
@@ -40,12 +40,18 @@
     }
     var us = C().units().filter(function (u) { return /^U\d+$/.test(u.ref) && !C().released(u.ref); })
       .map(function (u) { return parseInt(u.ref.slice(1), 10); });
-    var cs = Object.keys(K().CAPSTONES || {}).filter(function (id) { return !C().capstone(id); })
+    var cs = Object.keys(K().CAPSTONES || {}).filter(function (id) { return /^C\d+$/.test(id) && !C().capstone(id); })
       .map(function (id) { return parseInt(id.slice(1), 10); });
     var parts = [];
     if (us.length) parts.push((us.length === 1 ? "unit " : "units ") + runs(us));
     if (cs.length) parts.push((cs.length === 1 ? "capstone " : "capstones ") + runs(cs));
-    parts.push("the tracks");
+    /* a track or a module with no part released; its letter on both ends */
+    [[K().TRACKS, "track", "T"], [K().DEEPENING, "module", "D"]].forEach(function (g) {
+      var ns = g[0].filter(function (t) { return new RegExp("^" + g[2] + "\\d+$").test(t.id) && trackState(t) === "Coming later"; })
+        .map(function (t) { return parseInt(t.id.slice(1), 10); });
+      if (ns.length) parts.push(g[1] + (ns.length === 1 ? " " : "s ") + runs(ns).replace(/\d+/g, g[2] + "$&"));
+    });
+    if (!parts.length) return "nothing";
     return parts.length > 1 ? parts.slice(0, -1).join(", ") + " and " + parts[parts.length - 1] : parts[0];
   }
   function online() { return typeof navigator === "undefined" || navigator.onLine !== false; }

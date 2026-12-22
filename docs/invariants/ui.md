@@ -521,7 +521,8 @@ Read this file before editing or testing anything in its domain.
     `KOS.quiz.mountExam`, `splitPoints`, `weightOf` and `_renderSummary`;
     `quiz.js` keeps the MCQ engine, a `mountExam` stand-in that waits for
     the bundle and a plain score until it is in; the topic page, Code, the
-    exams pages and Due's questions run load it)
+    exams pages and Due's questions run load it; the fill-in parts,
+    `KOS.fillIns`, ride it too)
     and the Badge Wall (`page-achievements`, which the Governor's page loads
     too; the medal, the earned toasts and the Wall card stay), plus the
     remaining page and feature splits: the subject desk (`page-subject`,

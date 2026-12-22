@@ -300,7 +300,7 @@
       ["D1.14", "Project: MiniLinq and a zero-allocation reader", "Build your own Where, Select, Take and GroupBy, then a CSV reader that allocates nothing."]
     ] },
     /* the Python path (docs/code-plan.md §3.6, docs/python-plan.md) */
-    { ref: "PY1", track: "PY", title: "Python from C#", strands: ["L"], where: "python", lessons: [
+    { ref: "PY1", track: "PY", title: "Python from C#", strands: ["E"], where: "python", lessons: [
       ["PY1.1", "From Program.cs to main.py", "Run a Python file, print and read text, and let indentation do the work of braces."],
       ["PY1.2", "Names, numbers and None", "Use names that hold any type, whole numbers with no limit, the two divisions, and None."],
       ["PY1.3", "Strings and f-strings", "Slice, search, split and format text, and build it with f-strings."],
@@ -312,7 +312,7 @@
       ["PY1.9", "Functions", "Write functions with defaults, keyword arguments, *args and **kwargs, and avoid the mutable default."],
       ["PY1.10", "Modules and the standard library", "Split a program into modules, guard its entry point, and use the batteries that come with Python."]
     ] },
-    { ref: "PY2", track: "PY", title: "Pythonic code", strands: ["L", "E"], where: "python", lessons: [
+    { ref: "PY2", track: "PY", title: "Pythonic code", strands: ["E"], where: "python", lessons: [
       ["PY2.1", "Exceptions", "Catch exactly what you expect, raise your own errors, and ask forgiveness rather than permission."],
       ["PY2.2", "Files, paths and with", "Read and write text files with pathlib, and let with close them."],
       ["PY2.3", "CSV and JSON", "Read and write tables and nested data with the standard library."],
@@ -494,7 +494,7 @@
         taster: "How C# runs", about: "Data representation, the CPU and memory, IL and the JIT, operating systems and low-level C#." },
       { id: "T9", title: "Theory of computation", lessons: 12, strands: ["S"], where: "app", needs: ["U12"],
         taster: "A tiny calculator language", about: "Automata, grammars and parsing, an interpreter in C#, computability and complexity." },
-      { id: "PY", title: "Python for a C# programmer", lessons: 29, strands: ["L", "E"], where: "python", needs: ["U6"],
+      { id: "PY", title: "Python for a C# programmer", lessons: 29, strands: ["E"], where: "python", needs: ["U6"],
         taster: "From Program.cs to main.py", about: "Python beside the C# you know: its types, collections and functions, then classes, generators, decorators and type hints, then environments, pytest, notebooks and a first look at NumPy." },
       { id: "PA", title: "Data analysis with Python", lessons: 22, strands: ["S", "E"], where: "python", needs: ["PY3"],
         taster: "Series and DataFrames", about: "Tables in pandas: loading, cleaning, grouping and joining; then charts that tell the truth, the statistics to back a claim, and a dashboard of your own." },

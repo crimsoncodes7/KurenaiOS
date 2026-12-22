@@ -468,7 +468,11 @@
      ready yet — in that case retry once the window finishes loading. */
   function typeset(container) {
     scrollTables(container);
-    if (window.KOS.fillIns) KOS.fillIns.mount(container);
+    /* the parts to fill in ride quiz-extra, which topic, Code and question
+       pages load first; anywhere else the first one brings it */
+    if (KOS.fillIns) KOS.fillIns.mount(container);
+    else if (KOS.lazy && container && container.querySelector && container.querySelector("[data-ui~='content.fill']"))
+      KOS.lazy.need("quiz-extra").then(function () { KOS.fillIns.mount(container); }, function () { /* offline: the slot stays empty */ });
     if (window.renderMathInElement) {
       window.renderMathInElement(container, {
         delimiters: [
