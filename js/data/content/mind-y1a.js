@@ -16,11 +16,17 @@
   }
   function c(t, keys, next, took) { return { t: t, keys: keys, next: next, took: took }; }
   function q(who, face, say, choices, other) { return { who: who, face: face, say: say, choices: choices, other: other }; }
+  /* the last question again, said to somebody who took another road to it: news = { id: what is said } */
+  function twin(d, news) {
+    var n = d.nodes.c;
+    Object.keys(news).forEach(function (id) { d.nodes[id] = q(n.who, n.face, news[id], n.choices, n.other); });
+    return d;
+  }
   function end(who, face, say) { return { end: true, who: who, face: face, say: say }; }
 
   /* ================= Y1.1 Attention is the gate ================= */
   C({ id: "attention", name: "Attention", lesson: "Y1.1", gist: "Picking out a little of what reaches you. What it leaves out is rarely remembered.",
-    keyPoints: ["Far more reaches your senses than you can take in", "Attention picks a little of it to work on", "What you don't attend to is rarely stored", "So a lot of \"forgetting\" was never learning in the first place"],
+    keyPoints: ["Far more reaches your senses than you can take in", "Attention picks a little of it to work on", "What you don't attend to is rarely stored", "So some \"forgetting\" is a thing that never went in"],
     cards: [["What does attention do?", "It picks out a little of what reaches your senses, so that you can work on it."],
       ["You can't remember a name you heard a minute ago. What may have gone wrong, other than forgetting?", "You may never have stored it. If your attention was elsewhere, there is little to forget."],
       ["Why isn't having your eyes on a page the same as studying it?", "Eyes can rest on words while attention is elsewhere. What you don't attend to is rarely stored."]],
@@ -31,10 +37,10 @@
       ["Someone looked straight at a thing and didn't see it. How is that possible?", "Looking and attending are different. The eyes can point at it while attention is on another task."]],
     confusables: ["divided-attention"], links: [{ to: "attention", type: "a cost of" }, { to: "calibration", type: "surprises" }] });
   C({ id: "divided-attention", name: "Divided attention", lesson: "Y1.1", gist: "Two tasks that both need thought share one supply, and swapping between them costs.",
-    keyPoints: ["Two tasks that both need thought share one supply of attention", "What feels like doing both is mostly swapping between them", "Each swap costs a little time and some mistakes", "Learning suffers more from sharing than remembering does"],
+    keyPoints: ["Two tasks that both need thought share one supply of attention", "What feels like doing both is mostly swapping between them", "Each swap costs a little time and some mistakes", "Sharing harms memory most while you are learning"],
     cards: [["What is a switching cost?", "The extra time and mistakes that come from swapping from one task to another."],
       ["Inattentional blindness and divided attention: what is the difference?", "Blindness: attention is all on one thing, so you miss another. Divided: attention is shared between two tasks, so both suffer.", "distinction"],
-      ["When does sharing your attention harm memory more: while learning something, or while recalling it?", "While learning it. Recall gets slower, but memory itself drops far less."]],
+      ["When does sharing your attention harm memory more: while learning something, or while recalling it?", "While learning it. A second task during recall takes much less away from what you remember."]],
     confusables: ["inattentional-blindness"], links: [{ to: "attention", type: "shares out" }, { to: "working-memory", type: "crowds" }] });
   R("attention", {
     evaluate: judge("A student sits in the front row, silent, eyes on the board for the whole hour. Afterwards he can't say what the lesson was about. \"I was paying attention,\" he says. \"I just have a bad memory.\"",
@@ -83,19 +89,19 @@
         { list: ["The radiologists weren't careless. They were searching hard for something else.", "Their eyes landed on it. Their attention didn't."] },
         { h: "\"I can do both\"" },
         { p: "Two tasks that both need thought share one supply of attention. So you swap. Here is what swapping can cost, with made-up numbers:" },
-        { table: { head: ["A chapter that takes 40 minutes", "Time"], rows: [["Read straight through", "40 minutes"], ["A look at your phone every 5 minutes", "7 looks"], ["Each look: 20 seconds, plus 40 to find your place", "1 minute"], ["The chapter now takes", "47 minutes"]] } },
+        { table: { head: ["One chapter", "What it takes"], rows: [["Read straight through", "40 minutes"], ["A look at your phone after every 5 minutes of reading", "7 looks"], ["Each look: 20 seconds, plus 40 to find your place", "1 minute"], ["The chapter with the looks", "47 minutes"]] } },
         { evidence: { tag: "robust", t: "Swapping has a price", body: "Right after a switch from one task to another, people are slower and usually make more mistakes. Having time to get ready makes the cost smaller, but doesn't remove it.", src: "Monsell 2003, a review" } },
-        { evidence: { tag: "robust", t: "Sharing attention while you learn", body: "People learned words while also doing a second task. They remembered far fewer later. Doing the second task while recalling the words did much less harm: recall was slower, but memory held up.", src: "Craik, Govoni, Naveh-Benjamin & Anderson 1996" } },
+        { evidence: { tag: "robust", t: "Sharing attention while you learn", body: "People learned words while also doing a second task. They remembered far fewer later. Doing the second task while recalling the words took away much less, though they were slower at the second task.", src: "Craik, Govoni, Naveh-Benjamin & Anderson 1996" } },
         { p: "So the time to guard your attention is while the thing is going in." }
       ] },
       { t: "The pushback", blocks: [
         { h: "\"But I always notice things\"" },
-        { p: "Most people think so. In one American survey, about 78% agreed that something unexpected will grab your attention even when you are busy (Simons & Chabris 2011)." },
+        { p: "Most people think so. In one American survey, about 78% agreed that people generally notice something unexpected, even while attending to something else (Simons & Chabris 2011)." },
         { list: ["You can't notice your own misses. Nobody tells you about the hat.", "So \"I always notice\" is what it feels like, whether or not it is true."] },
         { h: "Does unattended mean gone?" },
-        { list: ["Not always. Some of what you don't attend to still has small effects on you.", "People told to ignore a voice sometimes catch their own name in it. In one careful repeat, about 29% did (Röer & Cowan 2021).", "So the gate is not a wall. But what slips past it is little to build an exam answer on."] },
+        { list: ["Not always. As a group, people who say they saw nothing still do better than chance when asked where it was (Nartker and colleagues 2025).", "People told to ignore a voice sometimes catch their own name in it. In one careful repeat, about 29% did (Röer & Cowan 2021).", "So the gate is not a wall. But what slips past it is little to build an exam answer on."] },
         { h: "Is a phone on the desk enough?" },
-        { evidence: { tag: "debated", t: "A silent phone drains your mind", body: "One study found that people did worse on thinking tasks with their own phone in sight, even silent. A careful repeat of one of its experiments found no difference. Reviews of later studies don't settle it.", src: "Ward, Duke, Gneezy & Bos 2017; Ruiz Pardo & Minda 2022" } },
+        { evidence: { tag: "debated", t: "A silent phone drains your mind", body: "One study found that people did worse on thinking tasks with their own phone in sight, even silent. A careful repeat of one of its experiments found no difference. Later reviews disagree: some find a small cost, others find none.", src: "Ward, Duke, Gneezy & Bos 2017; Ruiz Pardo & Minda 2022" } },
         { p: "USING a phone while you learn is a different matter. That is a second task." }
       ] },
       { t: "Check", kind: "check" },
@@ -108,14 +114,14 @@
         why: ["The same eyes were finding tiny lumps. Focus wasn't the trouble.", "It could be seen by anyone told to look for it. What mattered was what they were searching for.", "The eyes pointed at it while attention was on lumps. That is why it went unseen."] },
       { q: "Apply · Mei reads a page while planning her weekend. At the bottom she can't say what it was about. What is the best thing to do?", options: ["Read it again, with the planning put aside", "Rest, as her memory must be worn out by now", "Read on, as the page will come back to her later"], a: 0, apply: true, concept: "attention",
         why: ["The page never got past the gate. She needs to attend to it once, not to remember harder.", "Nothing points to a tired memory. Her attention was simply somewhere else.", "It can't come back if it was never stored."] },
-      { q: "Apply · A driver looks carefully for cars at a junction, then pulls out in front of a cyclist. \"I looked, and there was nothing there!\" What probably happened?", options: ["Nobody at the junction could have seen the cyclist", "He saw the cyclist, then forgot", "Searching for cars, he missed a bicycle"], a: 2, apply: true, concept: "inattentional-blindness",
-        why: ["Possible, but he was close enough to be pulled out on. The driver's own words point elsewhere.", "Forgetting needs something stored. More likely he was never noticed.", "Attention was set for cars. A bicycle in plain view can slip past that."] },
+      { q: "Apply · A driver looks carefully for cars at a junction, then pulls out in front of a cyclist. \"I looked, and there was nothing there!\" What probably happened?", options: ["Nobody at the junction could have seen the cyclist", "He never really looked, whatever he says", "Searching for cars, he missed a bicycle"], a: 2, apply: true, concept: "inattentional-blindness",
+        why: ["Possible, but he was close enough to be pulled out on. The driver's own words point elsewhere.", "He looked, and carefully. But pointing your eyes at a thing isn't the same as attending to it.", "Attention was set for cars. A bicycle in plain view can slip past that."] },
       { q: "Apply · Theo answers messages while he watches a recorded lesson. He says, \"I'm fast, so I lose nothing.\" What is he leaving out?", options: ["Swaps cost time, and learning suffers", "Messages are harder work than lessons are", "Fast people are the worst at swapping tasks"], a: 0, apply: true, concept: "divided-attention",
         why: ["He pays at every swap, and he is sharing his attention at the moment that harms memory most.", "It doesn't matter which one is harder. Both need thought, so they compete.", "Nothing here says so. Fast or slow, he is still swapping."] }
     ],
     stories: "Show the clue on page two, while your hero is busy counting something else. She looked straight at it. When she remembers the room later, let there be a gap where it should be, and let your reader fill it.",
     ref: "Attention is the gate: what you don't attend to is rarely stored. Inattentional blindness: missing what is in plain view. Divided attention: every swap costs, and it hurts most while you are learning.",
-    dialogue: { id: "Y1.1", title: "Whose hat?", start: "a",
+    dialogue: twin({ id: "Y1.1", title: "Whose hat?", start: "a",
       nodes: {
         a: q("ren", "sceptical", "I was in the room the whole time. If a woman in a big hat had walked in, I'd have seen her. So was she really there?", [
           c("She was. You were busy counting.", ["busy", "counting", "count"], "b1", "You told Ren that his counting hid the visitor."),
@@ -124,7 +130,7 @@
           c("", [], "b1", "You answered Ren in your own words.")),
         b1: q("kurenai", "curious", "The plants are wet, so she was here. Ren's eyes were open. What was missing?", [
           c("His attention.", ["attention", "attend"], "c", "You said that his attention was missing."),
-          c("Nothing. He's just careless.", ["nothing", "careless", "just"], "c", "You called it carelessness.")],
+          c("Nothing. He's just careless.", ["nothing", "careless", "just"], "c2", "You called it carelessness.")],
           c("", [], "c", "You looked for what was missing.")),
         b2: q("kurenai", "thinking", "Forgotten in ten seconds? Ask him the colour of the hat. If he ever had it, a hint might bring it back. What if no hint does?", [
           c("Then he never stored it.", ["never", "stored", "store"], "c", "You decided that it was never stored."),
@@ -137,7 +143,7 @@
           c("", [], "e1", "You gave Ren your own advice.")),
         e1: end("kurenai", "pleased", "So the question is never whether you miss things. It is whether you chose what to miss. Next: how much fits on the desk behind the gate."),
         e2: end("kurenai", "thinking", "The radiologists had years of practice, and most of them missed a gorilla. Practice makes you better at finding what you are looking for.")
-      } }
+      } }, {"c2": "Careless? I counted all fifty-two! My mind was on the cards, that's all. So from now on I'll attend to everything. Problem solved?"})
   });
 
   /* ================= Y1.2 Working memory ================= */
