@@ -452,7 +452,7 @@ print(a.reshape(2, -1).shape, a.dtype)`, why: "-1 means \"whatever is left\": 3 
       { q: "`w.grad` is 6 after one `backward()`. You run the same loss again without a reset. What is it now?", opts: ["0", "6", "12", "36"], ans: 2, why: "The second 6 is added to the first." },
       { q: "In `p = w * x`, what is the slope of `p` with respect to `w`?", opts: ["`x`", "`w`", "`1`", "`w * x`"], ans: 0, why: "Move w by a little, and p moves x times as much." },
       { q: "`backward()` complains about a tensor of 32 losses. What is the usual fix?", opts: ["Call it 32 times", "Take their mean first", "Turn them into whole numbers", "Use `no_grad`"], ans: 1, why: "It starts from a single number." },
-      { q: "A NumPy array goes in with `from_numpy` and the layer complains about `Double`. Why?", opts: ["The array is too large", "The shape is wrong", "It has no gradient", "The array is `float64`"], ans: 3, why: "NumPy's default is float64. Call .float()." }
+      { q: "A NumPy array goes in with `from_numpy` and the layer complains about `Double`. Why?", opts: ["The array is too large to convert", "The shape is wrong", "It has no gradient", "The array is `float64`"], ans: 3, why: "NumPy's default is float64. Call .float()." }
     ]
   });
 
@@ -552,6 +552,561 @@ for name, value in names.items():
     "pb25-adds": { lesson: "PB2.5", kind: "predict", concepts: ["ml-accumulate"], vary: function (r) {
       var a = 2 + r(7), b = 2 + r(7), n = 2 + r(3);
       return { prompt: "`Value` is the small autograd from the lesson. What does this print?", fs: TF, src: "from tiny import Value\n\nw = Value(1.0)\nfor turn in range(" + n + "):\n    (w * " + a + ".0).backward()\nprint(w.grad)\nw.grad = 0.0\n(w * " + b + ".0).backward()\nprint(w.grad)", why: "The slope is " + a + " each time and it adds up " + n + " times. After the reset there is only the new one, " + b + "." }; } }
+  } });
+
+
+  /* ================================================================
+     PB2.6 PyTorch: the training loop
+     ================================================================ */
+  K.add({ concepts: {
+    "ml-batch": { name: "Mini-batches and epochs", lesson: "PB2.6", about: "shuffle, slice, step on each slice" },
+    "ml-loop": { name: "The training loop", lesson: "PB2.6", about: "forward, loss, backward, step, zero" },
+    "ml-earlystop": { name: "Keeping the best weights", lesson: "PB2.6", about: "validation loss, a copy, and patience" }
+  } });
+
+  /* the small network PB2.6 and PB2.8 share */
+  var NET = P`
+import numpy as np
+
+
+def rings(n, seed):
+    """Made-up points: class 1 inside a circle, one label in ten wrong."""
+    rng = np.random.default_rng(seed)
+    X = rng.uniform(-1, 1, (n, 2))
+    y = ((X ** 2).sum(axis=1) < 0.5).astype(int)
+    wrong = rng.random(n) < 0.1
+    return X, np.where(wrong, 1 - y, y)
+
+
+def softmax(scores):
+    e = np.exp(scores - scores.max(axis=1, keepdims=True))
+    return e / e.sum(axis=1, keepdims=True)
+
+
+def cross_entropy(scores, y):
+    return -np.log(softmax(scores)[np.arange(len(y)), y]).mean()
+
+
+class Net:
+    """One hidden layer with ReLU. Scores out, one a class."""
+
+    def __init__(self, inputs, hidden, classes, seed=0):
+        rng = np.random.default_rng(seed)
+        self.params = {
+            "W1": rng.normal(0, np.sqrt(2 / inputs), (inputs, hidden)),
+            "b1": np.zeros(hidden),
+            "W2": rng.normal(0, np.sqrt(2 / hidden), (hidden, classes)),
+            "b2": np.zeros(classes),
+        }
+
+    def forward(self, X):
+        p = self.params
+        self.X = X
+        self.H = np.maximum(0, X @ p["W1"] + p["b1"])
+        return self.H @ p["W2"] + p["b2"]
+
+    def backward(self, scores, y):
+        d = softmax(scores)
+        d[np.arange(len(y)), y] -= 1
+        d /= len(y)
+        back = (d @ self.params["W2"].T) * (self.H > 0)
+        return {"W1": self.X.T @ back, "b1": back.sum(axis=0),
+                "W2": self.H.T @ d, "b2": d.sum(axis=0)}
+`;
+  var NF = { "net.py": NET };
+
+  K.lesson("PB2.6", {
+    notes: [
+      page("The problem it solves"),
+      { ul: [
+        "Autograd gives you gradients. You still need everything round it: layers, a loss, a way to step, and a way to know when to stop.",
+        "Working out the gradient from **all** the rows for every single step is slow, and a big data set does not fit in memory.",
+        "If you train too long, the last weights are not the best ones.",
+        "One loop answers all of this. Nearly every PyTorch program contains it."
+      ] },
+      page("Core idea"),
+      { ul: [
+        "Take a small **batch** of rows. Work out the loss and its gradients on those rows only. Step. Take the next batch.",
+        "Once through all the rows is an **epoch**.",
+        "After each epoch, measure the loss on **validation** rows (PB2.4). Keep a copy of the weights that did best."
+      ] },
+      run("loop", "the whole loop in NumPy", P`
+import numpy as np
+from net import rings, cross_entropy, Net
+
+X, y = rings(60, seed=1)
+X_val, y_val = rings(200, seed=2)
+net = Net(2, 64, 2)
+rng = np.random.default_rng(0)
+
+for epoch in range(1, 26):
+    order = rng.permutation(len(X))             # shuffle
+    for start in range(0, len(X), 20):
+        rows = order[start:start + 20]          # one batch
+        scores = net.forward(X[rows])           # forward
+        grads = net.backward(scores, y[rows])   # backward
+        for name in grads:                      # step
+            net.params[name] -= 0.3 * grads[name]
+    if epoch % 5 == 0:
+        print(f"epoch {epoch:2}",
+              f"train {cross_entropy(net.forward(X), y):.3f}",
+              f"val {cross_entropy(net.forward(X_val), y_val):.3f}")`, "", NF),
+      { ul: [
+        "`net.py` holds a network with one hidden layer, as in PB1.10, and `rings`: made-up points, class 1 inside a circle, with one label in ten deliberately wrong.",
+        "60 rows in batches of 20 is 3 steps an epoch."
+      ] },
+      page("Rules"),
+      { ol: [
+        "**Forward**: `scores = model(xb)`",
+        "**Loss**: `loss = loss_fn(scores, yb)`",
+        "**Zero**: `optimiser.zero_grad()`",
+        "**Backward**: `loss.backward()`",
+        "**Step**: `optimiser.step()`"
+      ] },
+      { ul: [
+        "Zero may come first instead, but it must come before `backward()`.",
+        "**Shuffle** the training rows each epoch. Do not bother with validation rows: the order changes nothing.",
+        "Validation rows are only measured. They never reach `backward()`.",
+        "Call `model.train()` before training and `model.eval()` before measuring."
+      ] },
+      run("batches", "every row once, the last batch may be short", P`
+import numpy as np
+
+rng = np.random.default_rng(0)
+order = rng.permutation(10)
+seen = []
+for start in range(0, 10, 4):
+    rows = order[start:start + 4]
+    seen.extend(rows)
+    print("batch of", len(rows))
+print(np.sort(seen))`),
+      page("Variations"),
+      { h: "A model in PyTorch" },
+      { ul: [
+        "`nn.Linear(2, 64)` is a layer: weights, biases and `x @ W + b`.",
+        "A model is a class that inherits from `nn.Module`. Make the layers in `__init__`; use them in `forward`.",
+        "Call `model(x)`, not `model.forward(x)`."
+      ] },
+      { code: { lang: "python", cap: "one hidden layer (your own computer)", src: P`
+import torch
+from torch import nn
+
+
+class Net(nn.Module):
+    def __init__(self, inputs, hidden, classes):
+        super().__init__()
+        self.first = nn.Linear(inputs, hidden)
+        self.second = nn.Linear(hidden, classes)
+
+    def forward(self, x):
+        return self.second(torch.relu(self.first(x)))
+
+
+torch.manual_seed(0)
+model = Net(2, 64, 2)
+for name, p in model.named_parameters():
+    print(name, tuple(p.shape))
+print(sum(p.numel() for p in model.parameters()), "weights")
+print(model(torch.zeros(5, 2)).shape)` } },
+      sh("output", "first.weight (64, 2)\nfirst.bias (64,)\nsecond.weight (2, 64)\nsecond.bias (2,)\n322 weights\ntorch.Size([5, 2])"),
+      { ul: [
+        "`super().__init__()` must come first, or the layers are not registered.",
+        "PyTorch keeps a layer's weights as (outputs, inputs), the other way round from our `W1`.",
+        "The model ends in raw **scores**, also called **logits**. There is no softmax in it."
+      ] },
+      { h: "The loss takes scores, not probabilities" },
+      { ul: [ "`nn.CrossEntropyLoss` does the softmax itself. Do it in the model too and it happens **twice**." ] },
+      run("logits", "softmax twice flattens a confident answer", P`
+import numpy as np
+from net import softmax, cross_entropy
+
+scores = np.array([[6.0, 0.0, 0.0]])
+y = np.array([0])
+print(np.round(softmax(scores), 3), f"{cross_entropy(scores, y):.3f}")
+
+twice = softmax(softmax(scores))
+print(np.round(twice, 3), f"{cross_entropy(softmax(scores), y):.3f}")`, "", NF),
+      { ul: [ "The answer is right and sure, but the second loss stays high. Training still runs, only badly." ] },
+      { h: "The whole loop in PyTorch" },
+      { code: { lang: "python", cap: "batches, Adam, validation, and the best weights kept", src: P`
+import copy
+
+import numpy as np
+import torch
+from torch import nn
+from torch.utils.data import DataLoader, TensorDataset
+
+
+def rings(n, seed):
+    rng = np.random.default_rng(seed)
+    X = rng.uniform(-1, 1, (n, 2))
+    y = ((X ** 2).sum(axis=1) < 0.5).astype(int)
+    wrong = rng.random(n) < 0.1
+    y = np.where(wrong, 1 - y, y)
+    return torch.tensor(X, dtype=torch.float32), torch.tensor(y)
+
+
+torch.manual_seed(0)
+train = TensorDataset(*rings(60, seed=1))
+loader = DataLoader(train, batch_size=20, shuffle=True)
+X_val, y_val = rings(200, seed=2)
+
+model = nn.Sequential(nn.Linear(2, 64), nn.ReLU(), nn.Linear(64, 2))
+loss_fn = nn.CrossEntropyLoss()
+optimiser = torch.optim.Adam(model.parameters(), lr=0.01)
+
+best, best_state, waited = float("inf"), None, 0
+for epoch in range(1, 501):
+    model.train()
+    for xb, yb in loader:
+        loss = loss_fn(model(xb), yb)
+        optimiser.zero_grad()
+        loss.backward()
+        optimiser.step()
+
+    model.eval()
+    with torch.no_grad():
+        val = loss_fn(model(X_val), y_val).item()
+    if val < best:
+        best, best_epoch, waited = val, epoch, 0
+        best_state = copy.deepcopy(model.state_dict())
+    else:
+        waited += 1
+        if waited == 20:
+            break
+
+print("stopped after epoch", epoch)
+print(f"last weights: {val:.2f}")
+model.load_state_dict(best_state)
+with torch.no_grad():
+    val = loss_fn(model(X_val), y_val).item()
+print(f"best weights: {val:.2f}, from epoch {best_epoch}")
+torch.save(model.state_dict(), "best.pt")` } },
+      sh("output", "stopped after epoch 41\nlast weights: 0.51\nbest weights: 0.44, from epoch 21"),
+      { ul: [
+        "`nn.Sequential` is enough when the layers simply follow each other.",
+        "A **Dataset** answers \"how many rows?\" and \"give me row i\". `TensorDataset` wraps tensors you already have.",
+        "A **DataLoader** shuffles it and hands it out in batches.",
+        "`state_dict()` is a dictionary from each weight's name to its tensor."
+      ] },
+      { h: "Load the weights again" },
+      { code: { lang: "python", cap: "build the same shape, then fill it", src: P`
+import torch
+from torch import nn
+
+
+def build():
+    return nn.Sequential(nn.Linear(2, 64), nn.ReLU(), nn.Linear(64, 2))
+
+
+torch.manual_seed(0)
+model = build()
+torch.save(model.state_dict(), "best.pt")
+print(list(model.state_dict()))
+
+again = build()
+again.load_state_dict(torch.load("best.pt", weights_only=True))
+again.eval()
+x = torch.ones(1, 2)
+print(torch.equal(model(x), again(x)))` } },
+      sh("output", "['0.weight', '0.bias', '2.weight', '2.bias']\nTrue"),
+      { ul: [ "The file holds only weights, so keep the code that builds the model beside it.", "`weights_only=True` refuses anything but plain data. That is the pickle danger of PB2.2, closed." ] },
+      { h: "When validation loss turns" },
+      run("turn", "carry on training, and look at both losses", P`
+import numpy as np
+from net import rings, cross_entropy, Net
+
+X, y = rings(60, seed=1)
+X_val, y_val = rings(200, seed=2)
+net = Net(2, 64, 2)
+rng = np.random.default_rng(0)
+
+for epoch in range(1, 401):
+    order = rng.permutation(60)
+    for start in range(0, 60, 20):
+        rows = order[start:start + 20]
+        grads = net.backward(net.forward(X[rows]), y[rows])
+        for name in grads:
+            net.params[name] -= 0.3 * grads[name]
+    if epoch in (5, 25, 100, 400):
+        scores = net.forward(X_val)
+        print(f"epoch {epoch:3}",
+              f"train {cross_entropy(net.forward(X), y):.2f}",
+              f"val {cross_entropy(scores, y_val):.2f}",
+              f"val accuracy {(scores.argmax(axis=1) == y_val).mean():.2f}")`, "", NF),
+      { ul: [
+        "The training loss goes on falling: the net is learning the wrong labels by heart.",
+        "The validation loss falls, then climbs. That is overfitting.",
+        "Validation **accuracy** hardly moves. The net is not wrong more often. It is **surer** when it is wrong, and cross-entropy punishes that."
+      ] },
+      { h: "Patience" },
+      run("patience", "stop after three epochs with nothing better", P`
+val_losses = [0.70, 0.52, 0.45, 0.47, 0.44, 0.46, 0.48, 0.45, 0.60]
+
+best, waited = float("inf"), 0
+for epoch, val in enumerate(val_losses, start=1):
+    if val < best:
+        best, best_epoch, waited = val, epoch, 0
+    else:
+        waited += 1
+        if waited == 3:
+            break
+print("stopped after epoch", epoch)
+print("keep epoch", best_epoch, "with", best)`),
+      { ul: [ "This is **early stopping**. Validation loss wobbles, so one bad epoch is not a reason to stop.", "Epoch 4 was worse than 3, and epoch 5 was the best of all." ] },
+      { h: "Batch size" },
+      run("noise", "how far a batch's gradient is from the full one", P`
+import numpy as np
+from net import rings, Net
+
+X, y = rings(1000, seed=1)
+net = Net(2, 16, 2)
+rng = np.random.default_rng(0)
+full = net.backward(net.forward(X), y)["W1"]
+
+for size in [1, 10, 100]:
+    off = []
+    for _ in range(200):
+        rows = rng.choice(1000, size, replace=False)
+        g = net.backward(net.forward(X[rows]), y[rows])["W1"]
+        off.append(np.linalg.norm(g - full))
+    print(f"batch {size:3}: off by {np.mean(off):.2f}")`, "", NF),
+      { ul: [
+        "A small batch gives a rougher direction, but many more steps for the same work.",
+        "Ten times the rows makes it about three times better: √10, as with the standard error of a mean."
+      ] },
+      { h: "Optimisers" },
+      run("optimisers", "60 steps down a long, narrow valley", P`
+import numpy as np
+
+steep = np.array([1.0, 50.0])       # loss = w0**2 / 2 + 50 * w1**2 / 2
+
+
+def run(kind, rate):
+    w = np.array([10.0, 1.0])
+    m, v = np.zeros(2), np.zeros(2)
+    for t in range(1, 61):
+        g = steep * w
+        if kind == "sgd":
+            w = w - rate * g
+        elif kind == "momentum":
+            m = 0.9 * m + g
+            w = w - rate * m
+        else:                       # Adam
+            m = 0.9 * m + 0.1 * g
+            v = 0.999 * v + 0.001 * g ** 2
+            w = w - rate * (m / (1 - 0.9 ** t)) / (
+                np.sqrt(v / (1 - 0.999 ** t)) + 1e-8)
+    return (steep * w ** 2).sum() / 2
+
+
+for kind, rate in [("sgd", 0.03), ("momentum", 0.03), ("adam", 0.5)]:
+    print(f"{kind:<9}{run(kind, rate):.3f}")`),
+      { ul: [
+        "**SGD** (stochastic gradient descent) is the plain step on a batch. Here the steep side limits the rate, and the gentle side crawls.",
+        "**Momentum** adds up recent gradients, like a rolling ball.",
+        "**Adam** also gives each weight its own step size. It is a good first choice, with `lr=0.001`."
+      ] },
+      page("Under the hood"),
+      { ul: [
+        "`train()` and `eval()` change how some layers behave. They do not train or measure anything.",
+        "**Dropout** is one such layer. In training it sets a random share of its inputs to 0, so the net cannot lean on any one of them. In eval mode it does nothing."
+      ] },
+      { code: { lang: "python", cap: "the same layer in both modes", src: P`
+import torch
+from torch import nn
+
+torch.manual_seed(0)
+drop = nn.Dropout(p=0.5)
+x = torch.ones(8)
+drop.train()
+print(drop(x))
+drop.eval()
+print(drop(x))` } },
+      sh("output", "tensor([0., 0., 2., 0., 0., 0., 2., 2.])\ntensor([1., 1., 1., 1., 1., 1., 1., 1.])"),
+      run("dropout", "why the survivors are doubled", P`
+import numpy as np
+
+rng = np.random.default_rng(0)
+x = np.ones(100_000)
+keep = rng.random(x.size) >= 0.5
+dropped = np.where(keep, x / 0.5, 0.0)
+print(sorted(set(dropped.tolist())), f"{dropped.mean():.2f}")`),
+      { ul: [
+        "Dividing by the share kept leaves the average the same, so eval mode needs no change.",
+        "`eval()` and `no_grad()` are different jobs. One changes the layers; the other stops the recording. Measuring needs both."
+      ] },
+      page("Pitfalls"),
+      { h: "A loop without its colon — SyntaxError" },
+      run("pit-colon", "expected ':'", P`
+for epoch in range(3)
+    print(epoch)`),
+      { h: "Keeping a name, not a copy" },
+      run("pit-copy", "the best weights change with the rest", P`
+import numpy as np
+
+params = {"w": np.array([1.0, 2.0])}
+best = dict(params)                     # a new dict, the same arrays
+safe = {k: v.copy() for k, v in params.items()}
+
+params["w"] -= 0.5                      # training carries on
+print(best["w"], safe["w"])`),
+      { ul: [ "`state_dict()` also points at the live weights. That is why the loop used `copy.deepcopy`." ] },
+      { h: "A column minus a row" },
+      run("pit-shape", "no error, and a loss that means nothing", P`
+import numpy as np
+
+guess = np.array([[1.0], [2.0], [3.0]])     # (3, 1), as a layer gives it
+y = np.array([1.0, 2.0, 3.0])               # (3,)
+print((guess - y).shape, f"{((guess - y) ** 2).mean():.2f}")
+print(f"{((guess[:, 0] - y) ** 2).mean():.2f}")`),
+      { ul: [ "Every guess was perfect. Broadcasting compared each guess with **every** answer. `nn.MSELoss` warns about this; your own formula will not." ] },
+      { h: "Batches that are not shuffled" },
+      run("pit-order", "the file was sorted by class", P`
+import numpy as np
+
+y = np.array([0] * 6 + [1] * 6)
+print([y[s:s + 4].tolist() for s in range(0, 12, 4)])
+order = np.random.default_rng(1).permutation(12)
+print([y[order][s:s + 4].tolist() for s in range(0, 12, 4)])`),
+      { ul: [ "In sorted order, the first step sees only class 0 and the last only class 1. Each undoes the other." ] },
+      { h: "Averaging batches of different sizes" },
+      run("pit-mean", "the short batch counts as much as a full one", P`
+losses, sizes = [0.2, 0.2, 1.0], [100, 100, 10]
+print(f"{sum(losses) / 3:.3f}")
+print(f"{sum(a * n for a, n in zip(losses, sizes)) / sum(sizes):.3f}")`),
+      page("Connections"),
+      { ul: [
+        "**Back:** PB1.10 — the gradients in `net.py`. PB2.4 — validation, and why the test set waits.",
+        "**Maths:** the standard error of a mean falls as 1/√n. So does the noise in a batch.",
+        "**C#:** a DataLoader is an `IEnumerable` of batches, read with a loop.",
+        "**Next:** PB2.7 changes the layers and leaves this loop alone."
+      ] },
+      page("Good practice"),
+      { ul: [
+        "First make the net learn **one** batch by heart. If it cannot, there is a bug.",
+        "Print both losses from the first run.",
+        "Tune the learning rate before anything else: try 0.1, 0.01, 0.001.",
+        "Save the best weights to a file, with the settings that made them."
+      ] },
+      page("Practise"),
+      { ul: [ "**Tasks:** *Early stopping* and *A training loop of your own*." ] },
+      page("Quick reference"),
+      { table: { head: ["Job", "PyTorch"], rows: [
+        ["wrap the data", "`TensorDataset(X, y)`"],
+        ["batches", "`DataLoader(data, batch_size=32, shuffle=True)`"],
+        ["layers in a row", "`nn.Sequential(nn.Linear(2, 64), nn.ReLU(), ...)`"],
+        ["loss for classes", "`nn.CrossEntropyLoss()(scores, labels)`"],
+        ["loss for numbers", "`nn.MSELoss()(guess, y)`"],
+        ["optimiser", "`torch.optim.Adam(model.parameters(), lr=0.001)`"],
+        ["one step", "`zero_grad()`, `backward()`, `step()`"],
+        ["measure", "`model.eval()` and `with torch.no_grad():`"],
+        ["keep the best", "`copy.deepcopy(model.state_dict())`"],
+        ["save, load", "`torch.save(state, f)`, `torch.load(f, weights_only=True)`"]
+      ] } }
+    ],
+    practice: {
+      predict: [
+        { id: "p1", src: P`
+rows, size, epochs = 50, 20, 4
+steps = 0
+for epoch in range(epochs):
+    for start in range(0, rows, size):
+        steps += 1
+print(steps)`, why: "Batches of 20, 20 and 10: three steps an epoch, four epochs.", concepts: ["ml-batch"] },
+        { id: "p2", src: P`
+best, kept = 9.0, None
+for epoch, val in enumerate([0.9, 0.5, 0.6, 0.4, 0.7], start=1):
+    if val < best:
+        best, kept = val, epoch
+print(kept, best)`, why: "Epoch 4 has the lowest validation loss. The last epoch is not the best.", concepts: ["ml-earlystop"] }
+      ],
+      fill: [ { id: "f1", q: "Fill the gap so the weight moves downhill.", src: "w, rate = 5.0, 0.25\nfor step in range(3):\n    grad = 2 * w\n    w @@ rate * grad\nprint(w)", out: "0.625", answer: "-=", concepts: ["ml-loop"] } ],
+      bug: [ { id: "b1", q: "The best weights should still be [1. 2.] after training goes on.", src: "import numpy as np\n\nw = np.array([1.0, 2.0])\nbest = w\nw -= 1.0\nprint(best)", out: "[1. 2.]", fixedText: "prints [1. 2.]", why: "best and w are the same array: keep w.copy().", concepts: ["ml-earlystop"] } ]
+    },
+    flashcards: [
+      ["Name the five parts of a training step.", "Forward, loss, zero the gradients, backward, step."],
+      ["What is an epoch?", "Once through all the training rows."],
+      ["Why use batches rather than all the rows?", "Many cheap steps in roughly the right direction beat one exact, slow step, and a batch fits in memory."],
+      ["What does `CrossEntropyLoss` expect?", "Raw scores (no softmax) and whole-number class labels."],
+      ["`eval()` or `no_grad()`: which does what?", "`eval()` changes layers such as dropout. `no_grad()` stops recording."],
+      ["What is patience in early stopping?", "How many epochs without a better validation loss you allow before stopping."],
+      ["Why copy the best weights?", "Training changes the live arrays in place, so a plain reference changes too."]
+    ],
+    quiz: [
+      { q: "The training loss falls and the validation loss has risen for 20 epochs. What do you keep?", opts: ["The last weights", "The weights with the highest training accuracy", "The weights with the lowest validation loss", "A fresh start"], ans: 2, why: "Validation stands for new rows; the later weights are overfitted." },
+      { q: "1,000 rows, batches of 64. How many steps in an epoch?", opts: ["16", "15", "64", "1,000"], ans: 0, why: "15 full batches make 960 rows, and the last 40 make one more." },
+      { q: "Predictions from a net with dropout change each time you ask. What was forgotten?", opts: ["`zero_grad()`", "Shuffling", "`backward()`", "`eval()`"], ans: 3, why: "In training mode dropout is still switching inputs off at random." },
+      { q: "Where should `optimiser.zero_grad()` go?", opts: ["Between backward and step", "Before backward", "Once, before the loop", "After each epoch"], ans: 1, why: "Between backward and step it would wipe the gradient you are about to use." }
+    ]
+  });
+
+  K.add({ tasks: {
+    "PB2.6-stop": { lesson: "PB2.6", title: "Early stopping", tier: "warm-up", minutes: 12, concepts: ["ml-earlystop"], requires: ["py-fstring"],
+      statement: ["The first line is the patience, a whole number. The second is the validation loss after each epoch.", "Go through the epochs, counting from 1. Stop when there have been that many epochs **in a row** with no loss lower than the best so far. An equal loss is not lower.", "Print the epoch training stopped after, then the epoch to keep, then its loss to three decimals, separated by spaces. If patience never runs out, training stops after the last epoch."],
+      starter: "patience = int(input())\nlosses = [float(v) for v in input().split()]\n",
+      examples: [{ stdin: "2\n0.9 0.5 0.6 0.4 0.41 0.45 0.1", out: "6 4 0.400" }],
+      hidden: [{ stdin: "3\n0.8 0.7 0.6 0.5", out: "4 4 0.500" }, { stdin: "1\n0.5 0.5 0.2", out: "2 1 0.500" }, { stdin: "2\n1 2 0.9 2 0.8 3 4 0.1", out: "7 5 0.800" }],
+      hints: ["Keep three things: best, best_epoch and waited.", "A lower loss sets best and best_epoch, and puts waited back to 0. Anything else adds 1.", "break when waited equals patience; the loop variable still holds the epoch."],
+      answer: P`
+patience = int(input())
+losses = [float(v) for v in input().split()]
+
+best, best_epoch, waited = float("inf"), 0, 0
+for epoch, loss in enumerate(losses, start=1):
+    if loss < best:
+        best, best_epoch, waited = loss, epoch, 0
+    else:
+        waited += 1
+        if waited == patience:
+            break
+print(epoch, best_epoch, f"{best:.3f}")` },
+    "PB2.6-train": { lesson: "PB2.6", title: "A training loop of your own", tier: "core", minutes: 30, concepts: ["ml-batch", "ml-loop"], requires: ["np-array"],
+      statement: ["Fit the line `guess = w * x + b` in mini-batches.", "The first line is `size epochs rate`. The second is the x values and the third the y values.", { ul: [
+        "Start from `w = 0` and `b = 0`. Do **not** shuffle, so the answer can be checked: take the rows in order, `size` at a time. The last batch may be shorter.",
+        "For each batch, work out the gradient of the **mean** squared error over that batch, and step both numbers.",
+        "After each epoch, work out the mean squared error over **all** the rows."
+      ] }, "Print one line an epoch: the epoch, then w, b and that error, each to three decimals."],
+      starter: "import numpy as np\n\nsize, epochs, rate = input().split()\nx = np.array(input().split(), dtype=float)\ny = np.array(input().split(), dtype=float)\n",
+      examples: [{ stdin: "2 2 0.1\n1 2 3\n3 5 7", out: "1 2.680 1.260 2.933\n2 1.788 0.846 0.364" }],
+      hidden: [{ stdin: "1 3 0.05\n0 1 2 -1\n1 3 5 -1", out: "1 1.166 0.723 1.351\n2 1.635 0.976 0.209\n3 1.829 1.053 0.038" }, { stdin: "10 2 0.1\n1 2 3\n3 5 7", out: "1 2.267 1.000 0.332\n2 2.018 0.893 0.005" }],
+      hints: ["range(0, len(x), size) gives where each batch starts; x[start:start + size] is the batch.", "error = w * xb + b - yb; the slopes are (2 * error * xb).mean() and (2 * error).mean().", "Work out both slopes before changing w or b, and the epoch's error only after the last batch."],
+      answer: P`
+import numpy as np
+
+size, epochs, rate = input().split()
+size, epochs, rate = int(size), int(epochs), float(rate)
+x = np.array(input().split(), dtype=float)
+y = np.array(input().split(), dtype=float)
+
+w = b = 0.0
+for epoch in range(1, epochs + 1):
+    for start in range(0, len(x), size):
+        xb, yb = x[start:start + size], y[start:start + size]
+        error = w * xb + b - yb
+        dw = (2 * error * xb).mean()
+        db = (2 * error).mean()
+        w -= rate * dw
+        b -= rate * db
+    mse = ((w * x + b - y) ** 2).mean()
+    print(epoch, f"{w:.3f} {b:.3f} {mse:.3f}")` }
+  } });
+
+  K.add({ cards: {
+    "pb26-steps": { lesson: "PB2.6", kind: "write", concepts: ["ml-batch"], vary: function (r) {
+      var size = pick(r, [8, 16, 20, 32]), rows = size * (2 + r(6)) + (r(3) ? 1 + r(size - 1) : 0), ep = 2 + r(5);
+      function out(a, b, c) { return Math.ceil(a / b) * c + "\n" + (a % b || b); }
+      return { prompt: "The input is `rows size epochs`. Print how many steps training takes, then the size of the last batch in an epoch. A short last batch still counts as a step.", starter: "rows, size, epochs = map(int, input().split())\n",
+        cases: [{ stdin: [rows, size, ep].join(" "), out: out(rows, size, ep) }, { stdin: "40 20 3", out: "6\n20" }, { stdin: "41 20 1", out: "3\n1" }],
+        answer: "rows, size, epochs = map(int, input().split())\nsteps = (rows + size - 1) // size\nprint(steps * epochs)\nprint(rows % size or size)" }; } },
+    "pb26-step": { lesson: "PB2.6", kind: "predict", concepts: ["ml-loop"], vary: function (r) {
+      var w = 4 * (2 + r(6)), t = 4 * r(3), k = 2 + r(2);
+      var v = w; for (var i = 0; i < k; i++) v = v - 0.25 * 2 * (v - t);
+      return { prompt: "What does this print?", src: "w = " + w + ".0\nfor step in range(" + k + "):\n    grad = 2 * (w - " + t + ")\n    w -= 0.25 * grad\nprint(w)", why: "Each step goes half of the way to " + t + ", so " + k + " steps reach " + v + "." }; } },
+    "pb26-best": { lesson: "PB2.6", kind: "predict", concepts: ["ml-earlystop"], vary: function (r) {
+      var a = 60 + r(20), b = a - 5 - r(10), c = b + 1 + r(5), d = b + 2 + r(5), e = b - 1 - r(9);
+      var L = [a, b, c, d, e].map(function (x) { return "0." + x; });
+      return { prompt: "Early stopping with a patience of 2. What does this print?", src: "best, waited = 9.0, 0\nfor epoch, val in enumerate([" + L.join(", ") + "], start=1):\n    if val < best:\n        best, kept, waited = val, epoch, 0\n    else:\n        waited += 1\n        if waited == 2:\n            break\nprint(epoch, kept, best)", why: "Epochs 3 and 4 are no better than epoch 2, so it stops there and never sees epoch 5." }; } }
   } });
 
 })();
