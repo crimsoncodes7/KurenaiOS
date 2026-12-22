@@ -83,12 +83,16 @@ if [ -n "$LIVE2D_LEAK" ]; then
   exit 1
 fi
 
+# the worker carries a fingerprint of every file it installs, so a device that
+# updates while Cloudflare is still catching up never keeps a mixed copy
+# (invariant 37, smoke255). Last: nothing in $DIST may change after it.
+node tools/stamp_sw.mjs "$DIST"
+
 COUNT=$(find "$DIST" -type f | wc -l | tr -d " ")
 SIZE=$(du -sh "$DIST" | cut -f1)
 SWV=$(grep -o 'VERSION = "[^"]*"' sw.js | head -1)
 echo "staged: $COUNT files, $SIZE — sw.js $SWV"
-echo "REMINDER: bump the sw.js VERSION when deploying changed assets so old"
-echo "caches clean up promptly (stale-while-revalidate refreshes regardless)."
+echo "REMINDER: bump the sw.js VERSION when deploying changed assets."
 
 if [ "${1:-}" = "--stage" ]; then
   echo "(stage-only run — nothing uploaded)"

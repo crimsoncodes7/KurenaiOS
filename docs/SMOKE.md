@@ -5,10 +5,12 @@ Moved out of `CLAUDE.md` on 17 November 2026 (W8, AP-20). The gate is
 holds in full. Add a new suite to this list and to the count and loop in
 `CLAUDE.md`.
 
-Gate: 234 / 234 suites (`""`, 2–156, 160–164, 180–238, 240–242 and 244–254; 237 covers Waves 7 and 9 with 239 absorbed; 241 covers Wave 11 with Wave 13 helper adoption absorbed and 243 retired; 242 covers Wave 12 shared CSS).
+Gate: 235 / 235 suites (`""`, 2–156, 160–164, 180–238, 240–242 and 244–255; 237 covers Waves 7 and 9 with 239 absorbed; 241 covers Wave 11 with Wave 13 helper adoption absorbed and 243 retired; 242 covers Wave 12 shared CSS).
 
 What the suites hold, newest first, as recorded at each release:
 
+
+255 is an update that lands while the server is still catching up (kos-qol-22, invariant 37), in a real Chrome with the real `sw.js` and stamping tool over a small site: a first install is whole (A); over a half-stale server the update is not ready until every file is its own release's (B); one that never catches up is dropped, the version here runs on, offline too, and the next try asks only for what is missing (C); the same `VERSION` deployed twice never writes into the cache in use (D); a file fetched later is kept only when it is right (E); the tool covers every script and stylesheet and the deploy stamps last (F). kos-qol-21's worker fails B to E.
 
 254 is the rows of cards (kos-qol-21, invariant 50d), in a real Chrome, in the Sample and the Empty account, at 1470, 1180 and 820: on every surface two cards side by side end on one line (A; 84 did not in kos-qol-20); the last row of Storage, Connections and the checkpoints has no empty cell (B); an empty Today and an empty Due now say so in the middle of the card (C). 234, 236, 238 and 241 asserted `align-items: start` for the same rows, and 235 a fixed height; they now measure the cards.
 

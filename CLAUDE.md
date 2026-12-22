@@ -28,7 +28,7 @@ chronological diary here.
 - Budgets the gate holds: boot JS 5,346,475 B (cap 5,370,002 B, and smoke242
   holds it at 5,346,528 B); smoke119 0 CSS collisions; smoke230 9 touch
   keys / 64 controls. They only go down.
-- Required smoke gate: 234 / 234 suites (`""`, 2–156, 160–164, 180–238, 240–242 and 244–254) — `npm test`;
+- Required smoke gate: 235 / 235 suites (`""`, 2–156, 160–164, 180–238, 240–242 and 244–255) — `npm test`;
   what each suite holds: [`docs/SMOKE.md`](docs/SMOKE.md). New suites on this
   account are numbered from 180 (see `docs/HANDOFF.md`).
 - Backend as deployed (20 November 2026, the server-function clean-ups
@@ -83,7 +83,7 @@ from `file://`. Use HTTP for PWA, cloud and browser-audit work.
 python3 tools/dev_server.py 8765       # http.server with no-store, so edits show on one reload
 npm install jsdom fake-indexeddb       # test-only dependencies, once
 npm test                               # the whole smoke gate in parallel (tools/run_smoke.mjs; --skip, --repeat)
-for i in "" {2..156} {160..164} {180..238} {240..242} {244..254}; do node "tools/smoke${i}.test.js"; done   # the same, one at a time
+for i in "" {2..156} {160..164} {180..238} {240..242} {244..255}; do node "tools/smoke${i}.test.js"; done   # the same, one at a time
 node tools/fill_check.mjs              # every figure and part to fill in (5.19): figures compile, SQL runs, predicts run
 node tools/fig_lint.mjs                # every question shows what it points at; drawings have a drawn scheme (89c; --suggest, --json)
 node tools/fig_shot.mjs OUT.png KEY…   # screenshot a topic's figures and scheme figures (--paper ID, --deep ID, --spec FILE)
@@ -369,7 +369,7 @@ domain file AND its line here, in the same commit.
 - **29** The VN CG gallery is a counter only, and content warnings are set manually.
 - **30** Vault hero choice lives in `hero.<module>` kv, not on the entry; a new upload needs the unlock and VN/Games add no network fallback.
 *PWA, responsive foundations and shared primitives*
-- **37** The service worker never caches APIs or non-GET requests, and a navigation serves the `index.html` cached with its own version.
+- **37** The service worker never caches APIs or non-GET requests, a navigation serves the `index.html` cached with its own version, and an install keeps only files whose fingerprint is its own release's.
 - **38** `skipWaiting()` runs only after the user confirms; bump `sw.js` `VERSION` on every asset deployment.
 - **39** Persistent storage is requested sparingly and never promised; Background Sync is an enhancement, not the correctness path.
 - **40** Phone layout begins at 700px, and the 16px field rule lives in the last cascade layer, `floors`, so nothing reintroduces iOS zoom.

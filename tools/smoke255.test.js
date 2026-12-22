@@ -1,0 +1,205 @@
+/* Kurenai OS — smoke255.test.js
+   An update that lands while the server is still catching up (invariant 37;
+   found at the kos-qol-21 deploy), in a real Chrome.
+
+   For some seconds after a deploy Cloudflare answers with a mix: the new
+   sw.js, some of the last release's files, and the home page with "200 OK"
+   for a file it does not know yet. The worker keeps what it installs until
+   the next release, so a mix kept is a broken app for days.
+
+   The site here is small; sw.js and the stamping tool are the real ones
+   (only the waits between rounds are shortened). The server can be told to
+   send another release's file, or the home page, for any path.
+
+     A · a first install holds every file of its release.
+     B · an update over a half-stale server that catches up: not ready while
+         a file is wrong, then whole, every byte the new release's.
+     C · a server that never catches up: the update is dropped, the version
+         here goes on whole, offline too; and the next try installs, asking
+         only for what it did not have.
+     D · the same VERSION deployed twice never writes into the cache in use.
+     E · a file fetched later (evicted, or not in the shell) is kept only
+         when it is this release's, and never the home page in its place.
+     F · the tool: on the real tree it lists the page's every script and
+         stylesheet; it stops on a file that was not staged; the checkout's
+         sw.js is never stamped, and the deploy stamps last.
+
+   Run: node tools/smoke255.test.js */
+"use strict";
+const fs = require("fs"), os = require("os"), path = require("path"), http = require("http"), vm = require("vm");
+const { spawnSync } = require("child_process");
+const { findChrome, launch } = require("./lib/chrome");
+const ROOT = path.join(__dirname, "..");
+const SW = fs.readFileSync(process.env.KOS_SW || path.join(ROOT, "sw.js"), "utf8");
+const TMP = fs.mkdtempSync(path.join(os.tmpdir(), "kos-smoke255-site-"));
+process.on("exit", () => fs.rmSync(TMP, { recursive: true, force: true }));
+const CHROME = findChrome(), HOST = "kos.test";
+
+const steps = [];
+const step = (n, f) => steps.push([n, f]);
+function assert(c, m) { if (!c) throw new Error(m); }
+function eq(a, b, m) { const x = JSON.stringify(a), y = JSON.stringify(b); if (x !== y) throw new Error(m + ":\n       got  " + x + "\n       want " + y); }
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+const EXTRA = (() => { const c = vm.createContext({ URL, self: { location: new URL("https://x.test/sw.js"), addEventListener() {} } }); vm.runInContext(SW, c); return [...c.EXTRA_PRECACHE]; })();
+const stamp = (dir) => spawnSync(process.execPath, [path.join(ROOT, "tools/stamp_sw.mjs"), dir], { encoding: "utf8" });
+
+/* one release: `v` is in every file, `version` is sw.js's own */
+function release(v, version, more = []) {
+  const dir = path.join(TMP, v), js = ["js/a.js", "js/b.js", "js/lazy.js"].concat(more);
+  const put = (f, t) => { fs.mkdirSync(path.dirname(path.join(dir, f)), { recursive: true }); fs.writeFileSync(path.join(dir, f), t); };
+  EXTRA.forEach((f) => put(f, f + " " + v));
+  js.forEach((f) => put(f, "(window.GOT = window.GOT || []).push('" + f + " " + v + "');"));
+  put("css/a.css", "body { --v: '" + v + "' }");
+  put("assets/later.png", "later " + v);
+  put("index.html", '<!doctype html><title>' + v + '</title><link rel="stylesheet" href="css/a.css">' +
+    js.filter((f) => f !== "js/lazy.js").map((f) => '<script src="' + f + '"></script>').join("") + '<template data-lazy="x"><script src="js/lazy.js"></script></template>');
+  put("sw.js", SW.replace(/var VERSION = "[^"]+";/, 'var VERSION = "' + version + '";').replace(/var WAITS = \[[^\]]+\];/, "var WAITS = [150, 150, 300, 300, 300];"));
+  if (!process.env.KOS_SW) { const r = stamp(dir); if (r.status) throw new Error(r.stderr); }
+  return dir;
+}
+
+/* the server: `live` is deployed; `wrong` says what it still gets wrong: path → another release's folder, or "home" */
+const server = { live: null, wrong: new Map(), hits: [], off: false, port: 0 };
+const TYPE = { ".js": "application/javascript", ".css": "text/css", ".html": "text/html; charset=utf-8", ".png": "image/png", ".webmanifest": "application/manifest+json" };
+const srv = http.createServer((q, r) => {
+  const u = new URL(q.url, "http://x"), f = u.pathname === "/" ? "index.html" : u.pathname.slice(1);
+  if (server.off) { q.socket.destroy(); return; }
+  server.hits.push(f);
+  let dir = server.wrong.get(f) || server.live, file = f;
+  if (dir === "home" || !fs.existsSync(path.join(dir, f))) { if (dir === "home") dir = server.live; file = "index.html"; }   // as Cloudflare Pages does
+  r.writeHead(200, { "content-type": TYPE[path.extname(file)] || "application/octet-stream", "cache-control": "public, max-age=0, must-revalidate" });
+  r.end(fs.readFileSync(path.join(dir, file)));
+});
+
+let B, r1, r2, r3, r4;
+const ev = (x) => B.evaluate(x);
+const url = () => "http://" + HOST + ":" + server.port + "/";
+async function open() { await B.send("Page.navigate", { url: url() }); for (let i = 0; i < 100; i++) { await sleep(50); if (await ev("document.readyState === 'complete' && location.host === '" + HOST + ":" + server.port + "'").catch(() => false)) return; } throw new Error("the page did not open"); }
+const got = () => ev("[document.title].concat(window.GOT || [], [getComputedStyle(document.body).getPropertyValue('--v')])");
+const whole = (v, more = []) => [v].concat(["js/a.js", "js/b.js"].concat(more).map((f) => f + " " + v), ["'" + v + "'"]);
+/* register or look for an update, and watch the worker it brings to its end */
+const update = () => ev(`(async () => {
+  const reg = await navigator.serviceWorker.register("sw.js"), was = reg.installing || reg.waiting || reg.active;
+  let w = reg.installing; if (!w) { const seen = new Promise((g) => reg.addEventListener("updatefound", () => g(reg.installing), { once: true })); await reg.update().catch(() => null); w = reg.installing || await Promise.race([seen, new Promise((g) => setTimeout(() => g(null), 400))]); }
+  if (!w) return "no update";
+  window.W = w; return w.state; })()`);
+const ended = () => ev(`(async () => { const w = window.W; while (w.state === "installing") await new Promise((g) => setTimeout(g, 30)); if (w.state === "activating") await new Promise((g) => setTimeout(g, 200)); return w.state; })()`);
+const swap = async () => { await ev(`(async () => { const r = await navigator.serviceWorker.getRegistration(); const c = new Promise((g) => navigator.serviceWorker.addEventListener("controllerchange", g, { once: true })); r.waiting.postMessage({ type: "SKIP_WAITING" }); await c; })()`); await open(); };
+/* every file in the caches of a version whose text is not that release's */
+const wrongIn = (version, v) => ev(`(async () => { const out = []; for (const n of await caches.keys()) if (n.indexOf("kos-static-${version}") === 0) { const c = await caches.open(n); for (const q of await c.keys()) { const t = await (await c.match(q)).text(); if (t.indexOf("${v}") < 0) out.push(new URL(q.url).pathname); } } return out.sort(); })()`);
+const held = (version) => ev(`(async () => { let n = []; for (const k of await caches.keys()) if (k.indexOf("kos-static-${version}") === 0) n = n.concat((await (await caches.open(k)).keys()).map((q) => new URL(q.url).pathname.slice(1))); return n.sort(); })()`);
+const shell = (more = []) => ["index.html", "css/a.css", "js/a.js", "js/b.js", "js/lazy.js"].concat(more, EXTRA).sort();
+
+step("A · a first install holds every file of its release", async () => {
+  r1 = release("one", "kos-t-1");
+  server.live = r1;
+  await open();
+  await update();
+  eq(await ended(), "activated", "installed and running");
+  eq([await held("kos-t-1"), await wrongIn("kos-t-1", "one")], [shell(), []], "all of it, and right");
+  await open();
+  eq(await got(), whole("one"), "the page");
+});
+
+step("B · an update over a half-stale server is whole or not ready", async () => {
+  r2 = release("two", "kos-t-2", ["js/new.js"]);
+  server.live = r2;
+  /* the last release's script, style and page, and the home page for a file it does not know */
+  server.wrong = new Map([["js/a.js", r1], ["css/a.css", r1], ["js/lazy.js", r1], ["index.html", r1], ["js/new.js", "home"], ["icons/icon-192.png", r1]]);
+  eq(await update(), "installing", "the update is found");
+  await sleep(250);
+  eq(await ev("window.W.state"), "installing", "and is not ready while files are wrong");
+  await open();
+  eq(await got(), whole("one"), "the page meanwhile is the version here, whole");
+  await update();
+  server.wrong.clear();
+  eq(await ended(), "installed", "ready once the server has caught up");
+  eq([await held("kos-t-2"), await wrongIn("kos-t-2", "two")], [shell(["js/new.js"]), []], "every file, and every one the new release's");
+  await swap();
+  eq(await got(), whole("two", ["js/new.js"]), "the page after the update");
+  assert(!(await ev("caches.keys()")).some((n) => /kos-t-1/.test(n)), "the old version's files are gone");
+});
+
+step("C · a server that never catches up: the update is dropped, and tried again", async () => {
+  r3 = release("three", "kos-t-3", ["js/new.js"]);
+  server.live = r3;
+  server.wrong = new Map([["js/b.js", r2]]);
+  eq(await update(), "installing", "found");
+  eq(await ended(), "redundant", "and dropped");
+  eq(await ev("navigator.serviceWorker.getRegistration().then((r) => [!!r.waiting, !!r.installing, r.active.state])"), [false, false, "activated"], "the version here still runs");
+  server.off = true;
+  await open();
+  eq(await got(), whole("two", ["js/new.js"]), "whole, with no network");
+  server.off = false;
+  server.wrong.clear();
+  server.hits = [];
+  await update();
+  eq(await ended(), "installed", "the next try installs");
+  eq(server.hits.filter((f) => f !== "sw.js"), ["js/b.js"], "asking only for what it did not have");
+  eq(await wrongIn("kos-t-3", "three"), [], "whole");
+  await swap();
+  eq(await got(), whole("three", ["js/new.js"]), "the page after it");
+});
+
+step("D · the same VERSION deployed twice never writes into the cache in use", async () => {
+  r4 = release("four", "kos-t-3", ["js/new.js"]);
+  server.live = r4;
+  await update();
+  eq(await ended(), "installed", "it installs beside");
+  await open();
+  eq(await got(), whole("three", ["js/new.js"]), "the page here is still one release");
+  await swap();
+  eq(await got(), whole("four", ["js/new.js"]), "and then the other");
+});
+
+step("E · a file fetched later is kept only when it is this release's", async () => {
+  const load = (f) => ev(`fetch("${f}").then((r) => r.text())`);
+  const inCache = (f) => held("kos-t-3").then((n) => n.indexOf(f) !== -1);
+  /* evicted by the browser, and the server is a release behind */
+  await ev(`(async () => { for (const n of await caches.keys()) await (await caches.open(n)).delete("js/lazy.js"); })()`);
+  server.wrong = new Map([["js/lazy.js", r3], ["assets/later.png", "home"]]);
+  assert(/three/.test(await load("js/lazy.js")), "what the server has is what the page gets");
+  eq(await inCache("js/lazy.js"), false, "but it is not kept");
+  assert(/<!doctype/.test(await load("assets/later.png")), "the home page in a picture's place");
+  eq(await inCache("assets/later.png"), false, "is not kept either");
+  server.wrong.clear();
+  await load("js/lazy.js"); await load("assets/later.png"); await sleep(100);
+  eq([await inCache("js/lazy.js"), await inCache("assets/later.png"), await wrongIn("kos-t-3", "four")], [true, true, []], "the right ones are");
+});
+
+step("F · the tool, and where it runs", async () => {
+  assert(/var FILES = null;/.test(SW) && /var BUILD = "";/.test(SW), "the checkout's sw.js is not stamped");
+  const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
+  const c = vm.createContext({ URL, self: { location: new URL("https://x.test/sw.js"), addEventListener() {} } });
+  vm.runInContext(SW, c);
+  const list = new Set(c.shellFiles(html)), named = [...html.matchAll(/<(?:script|link)[^>]*\s(?:src|href)="([^"]+\.(?:js|css))"/g)].map((m) => m[1]).filter((u) => !/^https?:/.test(u));
+  eq([named.length > 250, named.filter((u) => !list.has(u))], [true, []], "every script and stylesheet the page names");
+  eq([...list].filter((u) => u !== "js/env.local.js" && !fs.existsSync(path.join(ROOT, u))), [], "and every one exists");
+  const bad = release("bad", "kos-t-9");
+  fs.writeFileSync(path.join(bad, "sw.js"), SW);
+  fs.rmSync(path.join(bad, "js/b.js"));
+  const r = stamp(bad);
+  eq([r.status, /not staged: js\/b\.js/.test(r.stderr)], [1, true], "a file that was not staged stops it");
+  eq(stamp(ROOT).status, 2, "and it refuses the checkout");
+  const sh = fs.readFileSync(path.join(ROOT, "tools/deploy_pages.sh"), "utf8"), at = sh.indexOf('node tools/stamp_sw.mjs "$DIST"');
+  assert(at > 0 && at < sh.indexOf('"--stage"', at) && !/\b(cp|rm|mv|sed)\b.*\$DIST/.test(sh.slice(at)), "the deploy stamps, after its last change to the staged copy and before the upload");
+});
+
+(async () => {
+  if (!CHROME || process.env.CI) { console.log("  SKIP · no Chrome, or CI"); console.log("smoke255: skipped"); return; }
+  await new Promise((r) => srv.listen(0, "127.0.0.1", r));
+  server.port = srv.address().port;
+  let failed = 0;
+  try {
+    /* a name of its own: on localhost the worker is network-first (invariant 37) */
+    B = await launch(CHROME, { args: ["--host-resolver-rules=MAP " + HOST + " 127.0.0.1", "--unsafely-treat-insecure-origin-as-secure=http://" + HOST + ":" + server.port] });
+    await B.send("Page.enable");
+    for (const [n, f] of steps) {
+      try { await f(); console.log("  ok " + n); } catch (e) { failed++; console.log("  FAIL " + n + "\n    " + e.message); }
+    }
+  } catch (e) { failed++; console.log("  FAIL " + (e.stack || e)); }
+  finally { if (B) await B.close(); srv.closeAllConnections(); srv.close(); }
+  console.log("smoke255: " + (steps.length - failed) + "/" + steps.length + " steps");
+  process.exit(failed ? 1 : 0);
+})();
