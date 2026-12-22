@@ -20,7 +20,7 @@
       { t: "A grid is a decision you make once", blocks: [
         { p: "Placing every block by eye means a new decision every time. A grid makes the decision once, and every block after that obeys it." },
         { p: "In the pictures below, each row is one block on a page twelve columns wide. The solid bar is the columns the block fills. The thin line is the columns left empty." },
-        { ex: { label: "Placed by eye", text: "▁████████▁▁▁  Title\n██████▁▁▁▁▁▁  Picture\n▁▁▁█████████  Text\n▁▁▁▁▁█████▁▁  Button", note: "Four blocks, four different left edges and four different right edges. Nothing is wrong on its own, and the page still wobbles." } },
+        { ex: { label: "Placed by eye", text: "▁████████▁▁▁  Title\n██████▁▁▁▁▁▁  Picture\n▁▁▁█████████  Text\n▁▁▁▁▁█████▁▁  Button", note: "Four blocks, four different left edges and four different right edges. These bars are rounded to whole columns; on the real page the sides fall in between them too. Nothing is wrong on its own, and the page still wobbles." } },
         { ex: { label: "Placed on a grid", text: "████████████  Title\n████████▁▁▁▁  Picture\n████████▁▁▁▁  Text\n████▁▁▁▁▁▁▁▁  Button", note: "One left edge. The blocks are still different widths, but now the widths look chosen." } },
         { callout: { t: "This lesson's skill", body: "Set up columns, gutters and margins, and keep every block to them." } }
       ] },
@@ -28,7 +28,7 @@
         { ex: { label: "One page, four columns", text: "M ███ g ███ g ███ g ███ M", note: "M is a margin, one at each end. Each solid bar is one column. g is a gutter: four columns, three gutters." } },
         { list: ["Margin: the empty strip round the outside of the page.", "Column: an upright strip that holds things.", "Gutter: the empty gap between two columns.", "There is always one gutter fewer than there are columns."] },
         { p: "Blocks live in the columns. Margins and gutters stay empty, and that empty space is what keeps things apart." },
-        { pair: { before: "Margins 24, gutters 40.", after: "Margins 60, gutters 24.", why: "When the outside is tighter than the inside, the blocks seem to slide off the page. A margin wider than the gutter holds them together." } },
+        { pair: { before: "Margins 24, gutters 40.", after: "Margins 60, gutters 40.", why: "When the outside is tighter than the inside, the blocks can seem to slide off the page. A margin wider than the gutter usually holds them together." } },
         { callout: { t: "A starting point", body: "On a square post 1080 pixels wide, try margins of 60 and gutters of 24. They aren't magic numbers. They are just safe ones to begin with." } }
       ] },
       { t: "The column sum", blocks: [
@@ -41,7 +41,7 @@
       { t: "How many columns?", blocks: [
         { p: "Use the fewest that let you do what you need." },
         { list: ["Two: a picture beside some text.", "Three or four: a notice, a post, a small flyer.", "Six or twelve: a page with many blocks of different widths."] },
-        { p: "Twelve columns doesn't mean twelve things in a row. It means more places where a block may start and stop." },
+        { p: "Design 1 used twelve because twelve divides so many ways. It doesn't mean twelve things in a row. It means more places where a block may start and stop." },
         { pair: { before: "A title, a picture and one line of text on twelve columns.", after: "The same three things on four columns.", why: "With so few blocks, twelve columns give you more choices than you need. Four make the page almost lay itself out." } },
         { callout: { t: "Changing your mind", body: "If a block keeps wanting to sit between two columns, the number of columns may be wrong. Change the grid, then move everything to the new one. Don't make a special rule for one block." } }
       ] },
@@ -61,8 +61,9 @@
       ] },
       { t: "Material for the studies", blocks: [
         { p: "Copy from here when you start. Study a is a drill in the app and needs nothing." },
+        { p: "When a study wants two or three copies in one picture, put the copies side by side on the screen and take a screenshot of them all." },
         { ex: { label: "D3.1·b · Boxes into columns", text: "Page: 1080 by 1080, with the four pale columns from the page before this one.\n\nFive plain grey boxes. Draw them exactly here first:\nTitle: left 75, width 730, top 60, height 150\nPicture: left 40, width 480, top 250, height 400\nText: left 545, width 430, top 250, height 200\nDate: left 590, width 260, top 480, height 80\nButton: left 610, width 300, top 580, height 70\n\nNow change only the LEFT and the WIDTH of each box. Leave every top and height alone.", note: "Type the box's name inside it. No other text and no colour." } },
-        { ex: { label: "D3.1·c · One page, two margins", text: "Two copies of the same page, 1080 by 1080, four columns, gutters 24.\n\nCopy 1: margins 24. Columns 240 wide, starting at 24, 288, 552 and 816.\nCopy 2: margins 96. Columns 204 wide, starting at 96, 324, 552 and 780.\n\nThe words, in one plain typeface:\nMending Morning (size 88, bold, columns 1 to 4)\nBring something broken. Take it home working. (size 32, columns 1 to 3)\nSaturday, 10 till 1 (size 32, bold, columns 1 and 2)\nThe old library, upstairs (size 32, columns 3 and 4)\nLamps, zips, toasters and bikes. The tea is free. You don't need to book. (size 28, columns 1 and 2)", note: "Same words, same sizes, same columns by number. Only the margin changes, and the columns change with it." } }
+        { ex: { label: "D3.1·c · One page, two margins", text: "Two copies of the same page, 1080 by 1080, four columns, gutters 24.\n\nCopy 1: margins 24. Columns 240 wide, starting at 24, 288, 552 and 816.\nCopy 2: margins 96. Columns 204 wide, starting at 96, 324, 552 and 780.\n\nThe words, in one plain typeface:\nMending Morning (size 88, bold, columns 1 to 4)\nBring something broken. Take it home working. (size 32, columns 1 to 3)\nSaturday, 10 till 1 (size 32, bold, columns 1 and 2)\nThe old library, upstairs (size 32, columns 3 and 4)\nLamps, zips, toasters and bikes. The tea is free. You don't need to book. (size 28, columns 1 and 2)", note: "Same words, same sizes, same columns by number. Choose the heights on copy 1, then use the same heights on copy 2. Only the margin changes, and the columns change with it." } }
       ] },
       { t: "Expected beginner output", blocks: [
         { p: "A usual first go at \"Boxes into columns\". It passes this unit's check." },
@@ -80,7 +81,7 @@
       ["Which should usually be wider, the margin or the gutter?", "The margin. It holds the page together; a tight margin makes the blocks seem to slide off."],
       ["Where should a block on a grid start and stop?", "It starts where a column starts and stops where a column stops, never inside a gutter."],
       ["Columns are 222 wide with gutters of 24. How wide is a block that fills two of them?", "468: two columns plus the gutter between them (222 + 24 + 222)."],
-      ["Does a twelve-column grid mean twelve things side by side?", "No. It means more places where a block may start and stop."]
+      ["What do twelve columns give you, if not twelve things side by side?", "More places where a block may start and stop. A block can fill any number of them."]
     ]
   };
   CR.lesson({ id: "D3.1", unit: "D3", title: "Columns, gutters and margins", min: 40, skill: "a grid set up with columns, gutters and margins, and kept to",
@@ -107,7 +108,7 @@
         { callout: { t: "This lesson's skill", body: "Blocks fill whole columns, and they share two left edges, three at most." } }
       ] },
       { t: "Spanning: width says how important", blocks: [
-        { p: "To span is to stretch over several columns. A wider block looks more important, so choose the span by the job." },
+        { p: "To span is to stretch over several columns. A wider block usually looks more important, so choose the span by the job." },
         { ex: { label: "Twelve columns, shared out", text: "████████████  12: the title, or one big picture\n████████▁▁▁▁  8 + 4: one leads, one supports\n██████▁▁▁▁▁▁  6 + 6: two equals\n████▁▁▁▁▁▁▁▁  4 + 4 + 4: three of a kind", note: "Each bar shows only the first block of the row. The widths in a full row always add up to 12." } },
         { p: "On a square post with margins of 60 and gutters of 24, one of twelve columns is 58 wide. The useful spans are:" },
         { list: ["3 columns: 222", "4 columns: 304", "6 columns: 468", "8 columns: 632", "9 columns: 714", "12 columns: 960"] },
@@ -121,7 +122,7 @@
       ] },
       { t: "Left, right or centre", blocks: [
         { p: "Text lined up on the left gives you a clean edge: every line starts in the same place. Centred text doesn't, because each line starts somewhere new." },
-        { list: ["Left: use it for almost everything, and always for more than two or three lines.", "Centred: a short title on its own, with other centred things around it.", "Right: a short label or a number that belongs to an edge on the right."] },
+        { list: ["Left: use it for almost everything, and nearly always for more than two or three lines.", "Centred: a short title on its own, with other centred things around it.", "Right: a short label or a number that belongs to an edge on the right."] },
         { pair: { before: "A centred title, a left-aligned paragraph, a centred button.", after: "All three on the left edge of column 1.", why: "Mixing the two gives the eye two systems to follow. Choose one for the page." } },
         { callout: { t: "Line up the letters, not the box", body: "In some apps a text box has a little empty space inside it, so the letters start a few pixels in. If the letters look indented next to a picture, move the box out until the LETTERS meet the edge." } },
         { p: "A button is the other way round. Its shape is what the eye sees, so line up the shape and let its label sit inside." }
@@ -133,7 +134,7 @@
         { list: ["Break it once on a page.", "Break it by a whole number of columns, two or more. One column looks like a slip.", "Break it for the thing you most want seen."] }
       ] },
       { t: "A page, put right", blocks: [
-        { p: "A notice for a book swap, on twelve columns. Nothing is resized here. The blocks only move and stretch." },
+        { p: "A notice for a book swap, on twelve columns. The words and their sizes stay as they are. The blocks only move, or fill a different number of columns." },
         { ex: { label: "Before", text: "▁▁████████▁▁  Swap Shelf\n▁██████▁▁▁▁▁  Picture of the shelf\n▁▁▁▁▁▁▁████▁  Take one, leave one\n▁▁▁██████▁▁▁  Every lunchtime, by the library stairs\n▁▁▁▁████▁▁▁▁  Three rules for the shelf", note: "Five blocks, five left edges: 3, 2, 8, 4 and 5." } },
         { steps: ["Choose the main edge. Here it is column 1. The title and the picture go there.", "Give the picture 8 columns, because it leads.", "That leaves columns 9 to 12. The short lines go there, one above the other.", "The rules are long, so they go back to column 1, under the picture."] },
         { ex: { label: "After", text: "████████████  Swap Shelf\n████████▁▁▁▁  Picture of the shelf\n▁▁▁▁▁▁▁▁████  Take one, leave one\n▁▁▁▁▁▁▁▁████  Every lunchtime, by the library stairs\n████████▁▁▁▁  Three rules for the shelf", note: "Two left edges: 1 and 9. The rules are as wide as the picture above them, so they share a right edge too." } }
@@ -154,7 +155,7 @@
     flashcards: [
       ["In a grid layout, what does it mean for a block to span?", "It stretches over several columns, covering the gutters between them."],
       ["Every block is on the grid but the page still looks messy. What should you count?", "The different left edges. Aim for two, and three at most."],
-      ["What does a wider span say about a block?", "That it is more important than the narrower blocks near it."],
+      ["What does a wider span say about a block?", "Usually, that it is more important than the narrower blocks near it."],
       ["Two blocks on a page are the same kind of thing. How should their widths compare?", "Exactly the same. Nearly the same looks like a slip."],
       ["On twelve columns, which split suits one leading picture and some supporting text?", "8 + 4: the picture leads and the text supports."],
       ["Why does centred text look less tidy than left-aligned text when there are many lines?", "Each centred line starts in a new place, so there is no shared left edge."],
@@ -190,6 +191,7 @@
         { list: ["8: inside a group (a name and its line).", "16: between small things that belong together (a heading and its text).", "32: between groups.", "64: the margins, and round the most important thing."] },
         { p: "Doubling makes the steps easy to see. As with sizes and widths, a small difference looks like a mistake." },
         { pair: { before: "Gaps of 20, 24, 26 and 30 on one page.", after: "Gaps of 16 and 32.", why: "Nobody can see why 24 and 26 are different. Everyone can see that 32 is more than 16." } },
+        { p: "Lessons 1 and 2 used margins of 60. From here they are 64, so that the margin is on the scale too. Gutters can join it: with margins of 64 and gutters of 32, a 1080 page has four columns of 214, or twelve of 50." },
         { callout: { t: "Other scales work too", body: "Many designers also use 24 and 48, and some start from 4 or 10. What matters is that the list is short and that you keep to it." } }
       ] },
       { t: "Inside, then between", blocks: [
@@ -221,7 +223,7 @@
       ] },
       { t: "Material for the studies", blocks: [
         { ex: { label: "D3.3·a · Two gaps", text: "Page: 1080 by 1080, margins 64, everything on the left margin. One plain typeface, black on white.\n\nNine lines of text, in this order. Start with a gap of 24 between every line:\nMonday (size 40, bold)\nChess in the canteen (size 28)\nBoards provided (size 28)\nWednesday (size 40, bold)\nFilm club, room 12 (size 28)\nBring something to sit on (size 28)\nFriday (size 40, bold)\nStargazing on the field (size 28)\nOnly if it's clear (size 28)\n\nChoose TWO numbers from 8, 16, 32 and 64: one for the gaps inside a day, one for the gaps between days.\nThere are six gaps inside days and two between them.", note: "Same words, same sizes, same left edge. Only two numbers are yours." } },
-        { ex: { label: "D3.3·b · Eight gaps", text: "Page: 1080 by 1080, margins 64. Everything starts on the left margin.\n\nFrom top to bottom, with each block's height and the gap under it NOW:\nThis Saturday (size 28): 40 high, then 13\nThe Lost Glove Fair (size 88, bold): 120 high, then 21\nFind yours, or take a stranger's (size 36): 48 high, then 37\nPicture, a flat grey box 952 wide: 352 high, then 22\nHow it works (size 36, bold): 48 high, then 19\nBring the glove you still have (size 28): 40 high, then 11\nLook along the tables for its twin (size 28): 40 high, then 17\nNo luck? Swap it for a prettier one (size 28): 40 high, then 28\nTown hall, 11 till 2, free (size 28, bold): 40 high\n\nThe page has 952 for everything. The nine blocks take 768, so your eight gaps may add up to 184 at the most.", note: "Change the eight gaps to 8, 16, 32 or 64. You will have to choose where the big ones go." } }
+        { ex: { label: "D3.3·b · Eight gaps", text: "Page: 1080 by 1080, margins 64. Everything starts on the left margin.\n\nFrom top to bottom, with each block's height and the gap under it NOW:\nThis Saturday (size 28): 40 high, then 13\nThe Lost Glove Fair (size 88, bold): 120 high, then 21\nFind yours, or take a stranger's (size 36): 48 high, then 37\nPicture, a flat grey box 952 wide: 352 high, then 22\nHow it works (size 36, bold): 48 high, then 19\nBring the glove you still have (size 28): 40 high, then 11\nLook along the tables for its twin (size 28): 40 high, then 17\nNo luck? Swap it for a prettier one (size 28): 40 high, then 28\nTown hall, 11 till 2, free (size 28, bold): 40 high\n\nThe page has 952 for everything. The nine blocks take 768, so your eight gaps may add up to 184 at the most.", note: "Change the eight gaps to 8, 16, 32 or 64. You will have to choose where the big ones go. If a text box comes out taller in your app and the page won't fit, make the picture shorter. Don't touch the scale." } }
       ] },
       { t: "Expected beginner output", blocks: [
         { p: "A usual first go at \"Eight gaps\". It passes this unit's check." },
@@ -254,7 +256,7 @@
       ignore: IGNORE } });
 
   CR.unit("D3", { project: { t: "A programme on a grid", after: "D3.3",
-    brief: "One square page (1080 by 1080) in " + FREE + ": the programme for a day of three or more events, real or made up. Black, white and one grey only. Every block fills whole columns, there are three left edges at most, and every gap comes from 8, 16, 32 and 64. Keep the file: in Design 4 you will colour it.",
+    brief: "One square page (1080 by 1080) in " + FREE + ": the programme for a day of three or more events, real or made up. Black, white and one grey only. Every block fills whole columns, there are three left edges at most, and every gap comes from 8, 16, 32 and 64, the margins (64) and the gutters (16 or 32) too. Keep the file: in Design 4 you will colour it.",
     milestones: ["The words, in reading order, and three tiny layouts of them drawn as boxes (five minutes each)", "The grid, with one grey box for each block: the column sum written at the side, three left edges at most", "The words and the picture in their boxes, in three text sizes at most", "A spacing pass: every gap from the scale, saved as a second version"] } });
 
   CR.spine();
