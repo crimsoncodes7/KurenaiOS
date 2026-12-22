@@ -635,4 +635,645 @@ Console.WriteLine($"{xs[0].Ml} {c.Ml}");${decl}`]
       } }
   } });
 
+  /* ================================================================
+     D1.7 The stack, the heap and the garbage collector
+     ================================================================ */
+  /* the measuring method, the same in every program that counts bytes */
+  var BYTES = C`
+static long Bytes(Action work)
+{
+    work();
+    long before = GC.GetAllocatedBytesForCurrentThread();
+    work();
+    return GC.GetAllocatedBytesForCurrentThread() - before;
+}`;
+  K.add({ concepts: {
+    "where-values-live": { name: "Where a value lives", lesson: "D1.7", about: "a value lives where its variable lives" },
+    "reachability": { name: "What keeps an object alive", lesson: "D1.7", about: "roots, and every chain of references from them" },
+    "counting-allocations": { name: "Counting allocations", lesson: "D1.7", about: "how many bytes a piece of code asks the heap for" },
+    "managed-leaks": { name: "Leaks the collector cannot see", lesson: "D1.7", about: "static lists, caches and events that never let go" }
+  } });
+  lesson("D1.7", {
+    notes: [
+      page("The problem it solves"),
+      { ul: [
+        "\"Structs live on the stack, classes live on the heap.\" You will hear this everywhere, and it is **wrong**. A struct inside an array is on the heap, with the array.",
+        "It matters when a program slows down because it makes too much rubbish, or when its memory grows all day although \"C# cleans up by itself\".",
+        "This lesson gives the rule that is right, a way to **measure** what a method allocates, and the few things that keep objects alive for too long."
+      ] },
+      page("Core idea"),
+      { callout: { t: "def", h: "The rule", body: ["**A value lives where its variable lives.** An object made with `new` from a class, an array or a string lives on the heap, and variables hold references to it."] } },
+      run("places", "one struct type, five places", C`object? box = null;
+Point[]? row = null;
+Line? line = null;
+int seen = 0;
+
+Say("a local variable", () => { var p = new Point(1, 2); seen += p.X; });
+Say("elements of an array", () => { row = new Point[8]; row[3] = new Point(1, 2); });
+Say("a field of an object", () => { line = new Line { From = new Point(1, 2) }; });
+Say("boxed as object", () => { box = new Point(1, 2); });
+Say("captured by a lambda", () => { var p = new Point(1, 2); Func<int> f = () => p.X; seen += f(); });
+
+static void Say(string where, Action work) =>
+    Console.WriteLine($"{where}: {(Bytes(work) == 0 ? "no heap" : "heap")}");
+${BYTES}
+
+readonly record struct Point(int X, int Y);
+class Line { public Point From; }`),
+      { ul: [
+        "`Point` is a struct all five times. Only the **local variable** needed nothing from the heap.",
+        "In the array, the points lie inside the array object. In `Line`, the point is part of the line object. The box is an object made to hold it.",
+        "A captured local lives in an object the compiler makes, because the lambda may outlive the method (9.4).",
+        "`Bytes` runs the work twice and counts the second run. *Rules* explains why."
+      ] },
+      txt("three local variables, and what each one holds", C`stack: Main's frame            heap
+  p     (1, 2)
+  row   ------------------->   Point[] (0,0) (0,0) (0,0) (1,2) ...
+  line  ------------------->   Line    From = (1, 2)`),
+      page("Rules"),
+      { table: { head: ["The variable is…", "The value lives…", "Until…"], rows: [
+        ["a local or a parameter", "in the method's **frame** on the stack, or in a processor register", "the method returns"],
+        ["a field of a class", "inside that object, on the heap", "the object is collected"],
+        ["an array element", "inside the array, on the heap", "the array is collected"],
+        ["a field of a struct", "wherever that struct lives", "the struct goes"],
+        ["`static`", "in storage that belongs to the type", "the program ends"],
+        ["captured by a lambda, or kept across a `yield return` or an `await`", "in an object the compiler makes, on the heap", "the object is collected"]
+      ] } },
+      { ul: [
+        "For a **reference** type, this table is about the reference. The object itself is on the heap.",
+        "What C# **guarantees** is the behaviour: when a value is copied, and how long a variable lasts. The stack is how .NET keeps that promise, not part of it.",
+        "So .NET is free to do better. Since .NET 10 its optimiser can put a small array or a delegate on the **stack**, when it can prove that nothing outside the method will ever see it."
+      ] },
+      { h: "Counting" },
+      { ul: [
+        "`GC.GetAllocatedBytesForCurrentThread()` is the number of bytes this thread has ever asked the heap for. It only goes up: freeing does not lower it.",
+        "Take it before and after, and subtract. The **first** run of any code also builds things that are kept, such as `static` fields and cached lambdas. So run the work once to **warm up**, then measure.",
+        "Exact counts depend on the runtime and the computer. **Zero** or not zero, and more or fewer, are what you can compare.",
+        "An optimised build (`-c Release`) may remove an allocation that these programs show. Measure the build you ship."
+      ] },
+      { h: "What the collector does" },
+      { ul: [
+        "The **garbage collector** (GC) runs when it judges that enough has been allocated. It starts from the **roots**: locals of running methods, `static` fields, and a few handles of the runtime's own.",
+        "Everything it can reach from a root by following references stays. The rest is unreachable, and its memory is used again.",
+        "You do not decide **when**. An unreachable object may stay in memory for a long time."
+      ] },
+      run("reach", "100 photos are made; the album holds every fourth", C`using System.Runtime.CompilerServices;
+
+var album = new List<Photo>();
+var watch = Load(album);
+Collect();
+Console.WriteLine($"in the album: {album.Count}");
+Console.WriteLine($"the 25 are alive: {album.All(p => p.Data.Length > 0)}");
+Console.WriteLine($"most others are gone: {watch.Count(w => w.TryGetTarget(out _)) < 50}");
+
+album.Clear();
+Collect();
+Console.WriteLine($"album cleared, most of all are gone: {watch.Count(w => w.TryGetTarget(out _)) < 10}");
+
+static void Collect() { GC.Collect(); GC.WaitForPendingFinalizers(); GC.Collect(); }
+
+[MethodImpl(MethodImplOptions.NoInlining)]
+static List<WeakReference<Photo>> Load(List<Photo> album)
+{
+    var watch = new List<WeakReference<Photo>>();
+    for (int i = 0; i < 100; i++)
+    {
+        var p = new Photo();
+        if (i % 4 == 0) album.Add(p);
+        watch.Add(new WeakReference<Photo>(p));
+    }
+    return watch;
+}
+
+class Photo { public byte[] Data = new byte[1000]; }`),
+      { ul: [
+        "A `WeakReference<T>` points at an object **without** keeping it alive. `TryGetTarget` says whether it is still there.",
+        "`Load` is a method of its own (`NoInlining` keeps it one), so no local of the main program still holds a photo.",
+        "`GC.Collect()` is here to show the effect. In a real program, leave the timing to the collector."
+      ] },
+      page("Variations"),
+      { h: "Two objects that point at each other" },
+      run("cycle", "a ring of references does not keep itself alive", C`using System.Runtime.CompilerServices;
+
+var watch = Rings();
+GC.Collect();
+GC.WaitForPendingFinalizers();
+GC.Collect();
+Console.WriteLine($"most rings are gone: {watch.Count(w => w.IsAlive) < 10}");
+
+[MethodImpl(MethodImplOptions.NoInlining)]
+static List<WeakReference> Rings()
+{
+    var watch = new List<WeakReference>();
+    for (int i = 0; i < 100; i++)
+    {
+        var a = new Person();
+        var b = new Person { Friend = a };
+        a.Friend = b;
+        watch.Add(new WeakReference(a));
+    }
+    return watch;
+}
+
+class Person { public Person? Friend; }`),
+      { ul: [ "The question is never \"does anyone refer to it?\" but \"can a **root** reach it?\". Nobody outside the ring can." ] },
+      { h: "What does this line cost?" },
+      run("costs", "everyday lines, measured", C`string name = "Ada";
+int n = 4, seen = 0;
+var list = new List<int> { 1, 2, 3 };
+IEnumerable<int> same = list;
+
+Say("name + n", () => { string s = name + n; seen += s.Length; });
+Say("Substring", () => { seen += name.Substring(1).Length; });
+Say("list[0]", () => { seen += list[0]; });
+Say("foreach over List", () => { foreach (int x in list) seen += x; });
+Say("foreach over IEnumerable", () => { foreach (int x in same) seen += x; });
+Say("Where", () => { foreach (int x in list.Where(x => x > 1)) seen += x; });
+Say("an int as an object", () => { object o = n; seen += (int)o; });
+
+static void Say(string what, Action work) =>
+    Console.WriteLine($"{what}: {(Bytes(work) == 0 ? "nothing" : "allocates")}");
+${BYTES}`),
+      { ul: [
+        "Every new string is a new object.",
+        "`foreach` over a `List<T>` uses its **struct** enumerator, so it costs nothing. Through `IEnumerable<T>` that struct has to be boxed.",
+        "A LINQ call makes an iterator object, however long the list is. That is a small price; it matters only in code that runs very often."
+      ] },
+      { h: "Capture, or not" },
+      run("capture", "a lambda that captures makes an object each time", C`int[] marks = { 4, 7, 2, 9 };
+int limit = 5, hits = 0;
+
+long fixedLimit = Bytes(() => { hits = marks.Count(static m => m > 5); });
+long captured = Bytes(() => { int above = limit; hits = marks.Count(m => m > above); });
+Console.WriteLine($"no capture: {(fixedLimit == 0 ? "nothing" : "allocates")}");
+Console.WriteLine($"captures above: {(captured == 0 ? "nothing" : "allocates")}");
+${BYTES}`),
+      { ul: [ "A lambda with no capture is made once and kept. `static` in front of it lets the compiler check that it captures nothing (9.4)." ] },
+      { h: "Use it again" },
+      run("reuse", "a new list, a list with room, and one list emptied each time", C`var kept = new List<int>();
+
+long grown = Bytes(() => { var xs = new List<int>(); Fill(xs); });
+long sized = Bytes(() => { var xs = new List<int>(100); Fill(xs); });
+long reused = Bytes(() => { kept.Clear(); Fill(kept); });
+Console.WriteLine($"a known size costs less: {sized < grown}");
+Console.WriteLine($"cleared and reused: {(reused == 0 ? "nothing" : "allocates")}");
+
+static void Fill(List<int> xs) { for (int i = 0; i < 100; i++) xs.Add(i); }
+${BYTES}`),
+      { ul: [
+        "A growing list makes a new, larger array and copies into it, again and again. Say the size when you know it.",
+        "`Clear()` empties a list and keeps its array."
+      ] },
+      { h: "An event that never lets go" },
+      run("event", "nobody holds the pages, except the feed", C`var feed = new Feed();
+OpenAndClose(feed, unsubscribe: false);
+OpenAndClose(feed, unsubscribe: false);
+feed.Post("news");
+Console.WriteLine($"{feed.Listeners} listening");
+
+OpenAndClose(feed, unsubscribe: true);
+Console.WriteLine($"{feed.Listeners} listening");
+
+static void OpenAndClose(Feed feed, bool unsubscribe)
+{
+    var page = new Page();
+    feed.Posted += page.Show;
+    if (unsubscribe) feed.Posted -= page.Show;
+}
+
+class Feed
+{
+    public event Action<string>? Posted;
+    public void Post(string text) => Posted?.Invoke(text);
+    public int Listeners => Posted?.GetInvocationList().Length ?? 0;
+}
+
+class Page { public void Show(string text) => Console.WriteLine($"a closed page shows {text}"); }`),
+      { ul: [
+        "`feed.Posted += page.Show` stores a delegate, and the delegate refers to the page (9.7). As long as the feed lives, so does every page.",
+        "This is the commonest **memory leak** in C#: the objects are reachable, so the collector is right to keep them. The fix is `-=`. D1.8 wraps it so that it cannot be forgotten."
+      ] },
+      page("Under the hood"),
+      { ul: [
+        "Allocating is cheap: .NET hands out the next free bytes and moves a pointer. The cost comes later, when the collector must look at what is still alive.",
+        "Most objects die young. So the heap is split into **generations**. New objects are in generation 0, which is collected often and quickly. What survives moves to 1, and then to 2, which is collected seldom.",
+        "After a collection the survivors may be moved together, and every reference to them is updated. So an object has no fixed address.",
+        "An array of 85,000 bytes or more goes to the **large object heap**, which is collected together with generation 2. Making many of these is the expensive kind of allocation."
+      ] },
+      cs("which generation is it in? (.NET 10 on a computer)", C`var kept = new object();
+Console.Write(GC.GetGeneration(kept));
+GC.Collect();
+Console.Write(" " + GC.GetGeneration(kept));
+GC.Collect();
+Console.WriteLine(" " + GC.GetGeneration(kept));
+Console.WriteLine($"80,000 bytes: {GC.GetGeneration(new byte[80_000])}");
+Console.WriteLine($"90,000 bytes: {GC.GetGeneration(new byte[90_000])}");`),
+      txt("its output", C`0 1 2
+80,000 bytes: 0
+90,000 bytes: 2`),
+      { ul: [ "This is not run here: the runtime in this app has only two generations, so it prints other numbers. That is the best reason not to build a program on them." ] },
+      page("Pitfalls"),
+      { h: "A ref parameter in a lambda — CS1628" },
+      run("pit-ref", "the lambda may outlive the variable", C`int score = 0;
+Action add = Adder(ref score);
+add();
+Console.WriteLine(score);
+
+static Action Adder(ref int n) => () => n++;`),
+      "The compiler *cannot use ref, out, or in parameter 'n' inside* a lambda. A captured variable moves to the heap so that it can outlive the method. A `ref` parameter is somebody else's variable: it cannot be moved. Copy it into a local, or pass an object.",
+      { h: "More than one array can hold — OutOfMemoryException" },
+      run("pit-big", "one array of two thousand million ints", C`try
+{
+    var all = new int[int.MaxValue];
+    Console.WriteLine(all.Length);
+}
+catch (OutOfMemoryException) { Console.WriteLine("refused: OutOfMemoryException"); }`),
+      "An array is **one** block, and there is a limit to its length. Usually this exception means something simpler: a list that is never emptied. Read a file line by line (6.2) rather than all at once.",
+      { h: "Measuring the first run" },
+      run("pit-warm", "the same call, twice", C`long first = Once(() => Codes.Of("Leeds"));
+long second = Once(() => Codes.Of("Leeds"));
+Console.WriteLine($"the first run costs more: {first > second}");
+
+static long Once(Action work)
+{
+    long before = GC.GetAllocatedBytesForCurrentThread();
+    work();
+    return GC.GetAllocatedBytesForCurrentThread() - before;
+}
+
+static class Codes
+{
+    private static readonly Dictionary<string, string> all = new() { ["Leeds"] = "LS", ["York"] = "YO" };
+    public static string Of(string town) => all[town];
+}`),
+      "The first call also built the dictionary. Warm up, then measure, or you will blame the wrong line.",
+      { h: "A cache with no limit" },
+      run("pit-cache", "static, so it is a root; and it only grows", C`for (int i = 0; i < 1000; i++) Pictures.Get($"pic{i}");
+Console.WriteLine($"{Pictures.Count} pictures kept, for ever");
+
+static class Pictures
+{
+    private static readonly Dictionary<string, byte[]> cache = new();
+    public static int Count => cache.Count;
+    public static byte[] Get(string name)
+    {
+        if (!cache.TryGetValue(name, out var data)) cache[name] = data = new byte[1000];
+        return data;
+    }
+}`),
+      "A cache needs a rule for **removing**: a largest size, or an age.",
+      page("Choosing"),
+      { table: { head: ["What you see", "What to do"], rows: [
+        ["the program is fast enough", "nothing. Clear code first"],
+        ["a loop runs millions of times and allocates in each turn", "measure it with `Bytes`; then reuse, avoid the capture, or use a span (D1.9)"],
+        ["memory grows all day", "look for what **holds** the objects: static collections, caches, events"],
+        ["a file or connection stays open", "not the collector's job: `Dispose` (D1.8)"],
+        ["you are about to call `GC.Collect()`", "do not. It costs more than it saves, and hides the cause"]
+      ] } },
+      page("Connections"),
+      { ul: [
+        "**Back:** 8.8 value types and boxing; 9.4 closures; 9.7 events; D1.1 an iterator's locals; D1.6 copies.",
+        "**Next:** D1.8 what the collector does not release; D1.9 memory without the heap; 12.6 stack frames in recursion.",
+        "**AQA:** 4.1.1.15 stack frames: return address, parameters and local variables. 4.2.1.4 dynamic data structures take their memory from the heap; memory that is never given back is a memory leak."
+      ] },
+      page("Good practice"),
+      { ul: [
+        "Do not choose a struct \"because it is on the stack\". Choose it because it is a small value (D1.6).",
+        "Measure before you change anything, and again after it.",
+        "Keep variables in the smallest scope. What is no longer reachable needs no `x = null;`.",
+        "Whoever writes `+=` on a long-lived object plans the `-=` at the same time."
+      ] },
+      page("Practise"),
+      { ul: [ "**Tasks:** *The longest word, for nothing*, *Listeners that let go* and *Mark and sweep*." ] },
+      page("Quick reference"),
+      run("qr", "measure one piece of code", C`int seen = 0;
+int[] xs = { 3, 1, 2 };
+Console.WriteLine(Bytes(() => { foreach (int x in xs) seen += x; }) == 0 ? "allocates nothing" : "allocates");
+${BYTES}`),
+      { ul: [
+        "A value lives where its variable lives: frame, object, array, box.",
+        "Heap: every class object, array, string, box and capturing lambda.",
+        "Alive means reachable from a root: a local in use, a `static`, and everything they refer to.",
+        "Leaks: static collections, caches without a limit, events without `-=`."
+      ] },
+      { table: { head: ["Error", "Means", "Page"], rows: [
+        ["CS1628", "a `ref`, `in` or `out` parameter used in a lambda", "Pitfalls"],
+        ["CS8820", "a `static` lambda that captures a variable", "Variations"],
+        ["OutOfMemoryException", "too much asked for, or far too much kept", "Pitfalls"],
+        ["StackOverflowException", "too many frames: a recursion without an end (12.6)", "Rules"]
+      ] } }
+    ],
+    practice: {
+      predict: [
+        { id: "p1", src: C`var steps = new List<Action>();
+int shared = 0;
+for (int i = 0; i < 3; i++)
+{
+    int own = 0;
+    steps.Add(() => { own++; shared++; Console.Write($"{own}{shared} "); });
+}
+foreach (Action s in steps) s();
+steps[0]();
+Console.WriteLine();`, why: "Each turn of the loop makes a new variable `own`, kept by its own lambda in its own object. `shared` is one variable that all three hold.", concepts: ["where-values-live"] },
+        { id: "p2", src: C`int seen = 0;
+long a = Bytes(() => { var p = (X: 1, Y: 2); seen += p.X; });
+long b = Bytes(() => { var p = new[] { 1, seen }; seen += p[0]; });
+long c = Bytes(() => { var p = "tea" + seen; seen += p.Length; });
+Console.WriteLine($"{a == 0} {b == 0} {c == 0}");
+${BYTES}`, why: "A tuple is a struct in a local variable. The array and the new string are objects on the heap.", concepts: ["counting-allocations", "where-values-live"] },
+        { id: "p3", src: C`var clock = new Clock();
+for (int i = 0; i < 3; i++)
+{
+    var a = new Alarm(clock);
+    if (i == 1) a.Off();
+}
+clock.Tick();
+Console.WriteLine();
+
+class Clock
+{
+    public event Action? Ticked;
+    public void Tick() => Ticked?.Invoke();
+}
+
+class Alarm
+{
+    private readonly Clock clock;
+    public Alarm(Clock c) { clock = c; c.Ticked += Ring; }
+    public void Off() => clock.Ticked -= Ring;
+    private void Ring() => Console.Write("ring ");
+}`, why: "No variable holds the alarms after the loop, but the clock's event does. Only the second one was unsubscribed.", concepts: ["managed-leaks"] }
+      ],
+      fill: [
+        { id: "f1", q: "Fill the gap so that emptying the list keeps its array, and nothing is allocated.", src: C`var buffer = new List<int>();
+long used = Bytes(() =>
+{
+    buffer.@@();
+    for (int i = 0; i < 50; i++) buffer.Add(i);
+});
+Console.WriteLine(used == 0 ? "nothing" : "allocates");
+${BYTES}`, out: "nothing", answer: "Clear", concepts: ["counting-allocations"] },
+        { id: "f2", q: "Which list of names can the collector free after this? Fill the gap with `a`, `b` or `c`: the only one no root can reach.", src: C`List<string>? a = new() { "Ada" }, b = new() { "Kai" }, c = new() { "Lin" };
+var all = new List<List<string>> { a, c };
+a = null;
+b = null;
+string free = "@@";
+Console.WriteLine(free == "b" && all.Count == 2 && c != null ? "right" : "still reachable");`, out: "right", answer: "b", concepts: ["reachability"] }
+      ],
+      bug: [
+        { id: "b1", q: "Closing a window must stop it listening: it should print 0.", src: C`var shop = new Shop();
+for (int i = 0; i < 3; i++)
+{
+    var w = new Window(shop);
+    w.Close();
+}
+Console.WriteLine(shop.Listeners);
+
+class Shop
+{
+    public event Action? Changed;
+    public int Listeners => Changed?.GetInvocationList().Length ?? 0;
+}
+
+class Window
+{
+    private readonly Shop shop;
+    public Window(Shop s) { shop = s; shop.Changed += () => Draw(); }
+    public void Close() => shop.Changed -= () => Draw();
+    private void Draw() { }
+}`, out: "0", fixedText: "prints 0", why: "The two lambdas are two different delegates, so -= finds nothing to remove. Subscribe and unsubscribe with the method itself: += Draw and -= Draw.", concepts: ["managed-leaks"] },
+        { id: "b2", q: "Adding up should allocate nothing.", src: C`int total = 0;
+IEnumerable<int> marks = new List<int> { 5, 6, 7 };
+long used = Bytes(() => { foreach (int m in marks) total += m; });
+Console.WriteLine(used == 0 ? "nothing" : "allocates");
+${BYTES}`, out: "nothing", fixedText: "prints nothing", why: "Through IEnumerable<int> the list's struct enumerator is boxed for each walk. Declare marks as a List<int>.", concepts: ["counting-allocations"] }
+      ]
+    },
+    flashcards: [
+      ["Where does a value live?", "Where its variable lives: in a frame, inside an object, inside an array, or in a box."],
+      ["Where are the elements of a Point[] when Point is a struct?", "On the heap, inside the array object."],
+      ["Why does a captured local variable move to the heap?", "The lambda may be called after the method has returned and its frame is gone."],
+      ["What does C# itself guarantee about the stack?", "Nothing. It guarantees copying and lifetimes; the stack is how .NET does it."],
+      ["What is a root?", "A place the collector starts from: a local of a running method, a static field, or a runtime handle."],
+      ["When may the collector free an object?", "When no root can reach it. When it really does so is up to the collector."],
+      ["Do two objects that refer to each other keep each other alive?", "Not by themselves. If no root reaches either, both can go."],
+      ["How do you count what a piece of code allocates?", "Run it once, then compare GC.GetAllocatedBytesForCurrentThread() before and after a second run."],
+      ["Why is generation 0 collected most often?", "Most objects die young, so a quick look at the newest ones frees the most."],
+      ["How does an event cause a memory leak?", "The publisher's delegate refers to the listener, so it stays reachable until -= removes it."]
+    ],
+    quiz: [
+      { q: "`class Order { public decimal Total; }` Where is the `Total` of an order?", opts: ["on the stack: decimal is a struct", "inside the Order object, on the heap", "in a box of its own on the heap", "in static storage, with the class"], ans: 1, why: "A field lives inside its object, and an object of a class is on the heap." },
+      { q: "`var a = new Node(); a.Next = new Node(); a = null;` in a method that goes on. Which nodes can be freed?", opts: ["both", "only the first", "only the second", "neither: they are linked"], ans: 0, why: "The local was the only way in. With it gone, neither node can be reached from a root." },
+      { q: "A server's memory grows by 1 MB an hour and never falls. What is the most likely cause?", opts: ["the collector is switched off", "too many structs on the stack", "a static collection that is only added to", "strings, which cannot be collected"], ans: 2, why: "Reachable objects are kept, and a static field is a root. Look for what holds on." },
+      { q: "Which loop allocates in every turn?", opts: ["one that adds an int to a total", "one that writes to an array element", "one that calls Clear and refills a list", "one that stores an int in an object variable"], ans: 3, why: "Storing an int as an object boxes it, and each box is a new object on the heap." },
+      { q: "Why run the code once before measuring what it allocates?", opts: ["to fill the processor's cache", "to leave out what is built only once", "to make the collector run first", "to get an average of two runs"], ans: 1, why: "Static fields and cached lambdas are made on first use and kept, so they are not part of the running cost." }
+    ]
+  });
+  K.add({ tasks: {
+    "D1.7-longest": { lesson: "D1.7", title: "The longest word, for nothing", tier: "core", minutes: 15, concepts: ["counting-allocations"],
+      statement: ["Write `static int Longest(string text)`: the length of the longest word in a line, where words are separated by one or more spaces. It must allocate **nothing**.", "The starter prints the result, and whether a call allocates. Its `Longest` gives the right number, but it builds a string for every word."],
+      starter: C`string text = Console.ReadLine() ?? "";
+int longest = 0;
+long used = Bytes(() => { longest = Longest(text); });
+Console.WriteLine($"{longest}, {(used == 0 ? "allocates nothing" : "allocates")}");
+
+static int Longest(string text) => text.Split(' ').Max(w => w.Length);
+${BYTES}
+`,
+      examples: [{ stdin: "a short walk through memory", out: "7, allocates nothing" }],
+      hidden: [{ stdin: "", out: "0, allocates nothing" }, { stdin: "  two   spaces ", out: "6, allocates nothing" }, { stdin: "one", out: "3, allocates nothing" }, { stdin: "at the end extraordinary", out: "13, allocates nothing" }],
+      rules: [uses(/static\s+int\s+Longest\s*\(\s*string/, "Keep static int Longest(string text)."), noUse(/\.Split\s*\(|Substring|\.ToArray\s*\(/, "No Split and no Substring: they make new objects."), uses(/GetAllocatedBytesForCurrentThread/, "Keep the measuring method as it is.", "measure")],
+      hints: ["You need no words, only two numbers: the length of the word you are in, and the best so far.", "foreach (char c in text): on a space, set the current length to 0; on anything else, add 1 and keep the larger.", "foreach over a string becomes a plain loop over its characters and allocates nothing. LINQ over a string would allocate."],
+      answer: C`string text = Console.ReadLine() ?? "";
+int longest = 0;
+long used = Bytes(() => { longest = Longest(text); });
+Console.WriteLine($"{longest}, {(used == 0 ? "allocates nothing" : "allocates")}");
+
+static int Longest(string text)
+{
+    int best = 0, current = 0;
+    foreach (char c in text)
+    {
+        current = c == ' ' ? 0 : current + 1;
+        best = Math.Max(best, current);
+    }
+    return best;
+}
+${BYTES}` },
+    "D1.7-listeners": { lesson: "D1.7", title: "Listeners that let go", tier: "core", minutes: 20, concepts: ["managed-leaks"],
+      statement: ["A `Feed` raises `Posted`, and every open `Reader` prints what is posted. In the starter a closed reader goes on printing, because the feed still refers to it.", "Give `Reader` a method `Close()` that lets go, and use it. Commands, one per line up to an empty line: `open NAME`, `close NAME`, `post WORD`. Opening a name that is already open, or closing one that is not, prints `no`. At the end print `listening N`."],
+      starter: C`var feed = new Feed();
+var open = new Dictionary<string, Reader>();
+string? line;
+while ((line = Console.ReadLine()) is not null && line != "")
+{
+    string[] p = line.Split(' ');
+    if (p[0] == "open") open[p[1]] = new Reader(p[1], feed);
+    else if (p[0] == "close") open.Remove(p[1]);
+    else feed.Post(p[1]);
+}
+Console.WriteLine($"listening {feed.Listeners}");
+
+class Feed
+{
+    public event Action<string>? Posted;
+    public void Post(string text) => Posted?.Invoke(text);
+    public int Listeners => Posted?.GetInvocationList().Length ?? 0;
+}
+
+class Reader
+{
+    public Reader(string name, Feed feed) =>
+        feed.Posted += text => Console.WriteLine($"{name}: {text}");
+}
+`,
+      examples: [{ stdin: "open Ada\nopen Kai\npost hello\nclose Ada\npost again\nclose Ada", out: "Ada: hello\nKai: hello\nKai: again\nno\nlistening 1" }],
+      hidden: [{ stdin: "open A\nopen A\npost x\nclose A\npost y", out: "no\nA: x\nlistening 0" }, { stdin: "post x\nclose B", out: "no\nlistening 0" }, { stdin: "open A\nclose A\nopen A\npost z", out: "A: z\nlistening 1" }],
+      rules: [uses(/\bClose\s*\(\s*\)/, "Write Reader.Close()."), uses(/-=/, "Unsubscribe with -=.", "unsubscribe")],
+      hints: ["A lambda cannot be unsubscribed unless you kept it. Make the handler a method, Show(string text), and subscribe that.", "Reader keeps its name and its feed in fields. Constructor: feed.Posted += Show; Close: feed.Posted -= Show;", "open: if (open.ContainsKey(name)) print no. close: if (open.Remove(name, out var r)) r.Close(); else print no."],
+      answer: C`var feed = new Feed();
+var open = new Dictionary<string, Reader>();
+string? line;
+while ((line = Console.ReadLine()) is not null && line != "")
+{
+    string[] p = line.Split(' ');
+    if (p[0] == "open")
+    {
+        if (open.ContainsKey(p[1])) Console.WriteLine("no");
+        else open[p[1]] = new Reader(p[1], feed);
+    }
+    else if (p[0] == "close")
+    {
+        if (open.Remove(p[1], out Reader? r)) r.Close();
+        else Console.WriteLine("no");
+    }
+    else feed.Post(p[1]);
+}
+Console.WriteLine($"listening {feed.Listeners}");
+
+class Feed
+{
+    public event Action<string>? Posted;
+    public void Post(string text) => Posted?.Invoke(text);
+    public int Listeners => Posted?.GetInvocationList().Length ?? 0;
+}
+
+class Reader
+{
+    private readonly string name;
+    private readonly Feed feed;
+
+    public Reader(string name, Feed feed)
+    {
+        this.name = name;
+        this.feed = feed;
+        feed.Posted += Show;
+    }
+
+    public void Close() => feed.Posted -= Show;
+    private void Show(string text) => Console.WriteLine($"{name}: {text}");
+}` },
+    "D1.7-mark": { lesson: "D1.7", title: "Mark and sweep", tier: "stretch", minutes: 30, concepts: ["reachability"],
+      statement: ["Play the collector. The first line lists the **roots**. Each following line, up to an empty one, is an object and what it refers to: `A B C` means A refers to B and C, and a name alone is an object that refers to nothing.", "**Mark** everything reachable from the roots, however long the chain and even if it goes in a circle. Then print `kept` with the marked objects and `freed` with the rest, in alphabetical order, separated by spaces, or `none`. An object that is only mentioned in another's list, or as a root, exists too."],
+      starter: C`string[] roots = (Console.ReadLine() ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries);
+var refers = new SortedDictionary<string, string[]>(StringComparer.Ordinal);
+string? line;
+while ((line = Console.ReadLine()) is not null && line != "")
+{
+    string[] p = line.Split(' ');
+    refers[p[0]] = p[1..];
+}
+`,
+      examples: [{ stdin: "A\nA B\nB C\nD E\nE D", out: "kept A B C\nfreed D E" }],
+      hidden: [{ stdin: "\nA B\nB A", out: "kept none\nfreed A B" }, { stdin: "X Y\nX Z\nZ X\nQ", out: "kept X Y Z\nfreed Q" }, { stdin: "a\na b\nb c\nc d\nd a\ne a", out: "kept a b c d\nfreed e" }, { stdin: "A\nA", out: "kept A\nfreed none" }],
+      rules: [uses(/HashSet|SortedSet/, "Keep the marked objects in a set.")],
+      hints: ["All the names: the roots, every key of refers, and every name in its lists. A SortedSet<string>(StringComparer.Ordinal) keeps them in order.", "Marking: push the roots on a Stack<string>. While it holds anything, pop one; if marked.Add(name) is true, push everything it refers to.", "marked.Add answers false for a name that is already marked. That is what stops a circle from going round for ever."],
+      answer: C`string[] roots = (Console.ReadLine() ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries);
+var refers = new SortedDictionary<string, string[]>(StringComparer.Ordinal);
+var all = new SortedSet<string>(roots, StringComparer.Ordinal);
+string? line;
+while ((line = Console.ReadLine()) is not null && line != "")
+{
+    string[] p = line.Split(' ');
+    refers[p[0]] = p[1..];
+    all.UnionWith(p);
+}
+
+var marked = new HashSet<string>();
+var waiting = new Stack<string>(roots);
+while (waiting.Count > 0)
+{
+    string name = waiting.Pop();
+    if (!marked.Add(name)) continue;
+    if (refers.TryGetValue(name, out string[]? next))
+        foreach (string n in next) waiting.Push(n);
+}
+Console.WriteLine("kept " + List(all.Where(marked.Contains)));
+Console.WriteLine("freed " + List(all.Where(n => !marked.Contains(n))));
+
+static string List(IEnumerable<string> names)
+{
+    string text = string.Join(" ", names);
+    return text == "" ? "none" : text;
+}` }
+  }, cards: {
+    "uD17-where": { title: "Does it need the heap?", lesson: "D1.7", concepts: ["where-values-live"], kind: "predict",
+      vary: function (r, n) {
+        var x = 1 + r(9), y = 1 + r(9);
+        var all = [
+          ["a local struct", C`var p = new Spot(${x}, ${y}); seen += p.X;`],
+          ["a struct as object", C`object o = new Spot(${x}, ${y}); seen += o is Spot ? 1 : 0;`],
+          ["structs in an array", C`var ps = new Spot[${2 + x}]; seen += ps[1].X;`],
+          ["a struct inside a class", C`var h = new Holder { At = new Spot(${x}, ${y}) }; seen += h.At.Y;`],
+          ["a copy of a local struct", C`var p = new Spot(${x}, ${y}); var q = p with { X = ${y} }; seen += q.X;`],
+          ["a captured struct", C`var p = new Spot(${x}, ${y}); Func<int> f = () => p.X + p.Y; seen += f();`]
+        ];
+        var a = n % 2 === 0 ? all[0] : all[4], b = all[1 + (n + r(2)) % 3], c = pick(r, [all[5], all[0], all[4], all[1]]);
+        if (c === a) c = all[5];
+        if (c === b) c = all[2];
+        var three = [[a, b, c], [b, a, c], [c, b, a]][n % 3];
+        return { prompt: "`Heap` says whether a piece of code asked the heap for memory. What does this print?", label: three.map(function (t) { return t[0]; }).join(" · "), params: [],
+          src: "int seen = 0;\n" + three.map(function (t) { return "Heap(() => { " + t[1] + " });"; }).join("\n") + "\n\nstatic void Heap(Action work) => Console.WriteLine(Bytes(work) == 0 ? \"no\" : \"yes\");\n" + BYTES + "\n\nreadonly record struct Spot(int X, int Y);\nclass Holder { public Spot At; }",
+          hint: "A value lives where its variable lives. Which of these variables are inside an object?" };
+      } },
+    "uD17-reach": { title: "Who can still be reached?", lesson: "D1.7", concepts: ["reachability"], kind: "predict",
+      vary: function (r, n) {
+        var names = pick(r, [["a", "b", "c", "d"], ["p", "q", "r", "s"], ["w", "x", "y", "z"]]);
+        var cut = n % 3, ring = r(2) === 0, root = r(2);
+        var L = names.map(function (s) { return "var " + s + " = new Node(\"" + s + "\");"; });
+        var links = names[0] + ".Next = " + names[1] + ";\n" + names[1] + ".Next = " + names[2] + ";\n" + names[2] + ".Next = " + names[3] + ";\n" + (ring ? names[3] + ".Next = " + names[0] + ";\n" : "");
+        return { prompt: "Suppose `root` is the only root the collector has. `Mark` follows the references as the collector would. What does this print?", label: ring ? "a ring with one link changed" : "a chain with one link changed", params: [],
+          src: L.join("\n") + "\n" + links + names[cut] + ".Next = " + (cut === 1 ? names[3] : "null") + ";\nNode root = " + names[root] + ";\nConsole.WriteLine(Mark(root));\n\nstatic string Mark(Node? n)\n{\n    var seen = new HashSet<Node>();\n    while (n is not null && seen.Add(n)) n = n.Next;\n    return string.Join(\" \", seen.Select(x => x.Name).Order());\n}\n\nclass Node(string name) { public string Name => name; public Node? Next; }",
+          hint: "Start at root and follow Next. A node nobody on that path refers to is garbage, whatever it refers to itself." };
+      } },
+    "uD17-count": { title: "Nothing, or something?", lesson: "D1.7", concepts: ["counting-allocations"], kind: "predict",
+      vary: function (r, n) {
+        var k = 20 + r(60), lim = 1 + r(9);
+        var free = [
+          ["foreach over a List", "foreach (int x in list) seen += x;"],
+          ["a loop over an array", "for (int i = 0; i < array.Length; i++) seen += array[i];"],
+          ["clear and refill", "list.Clear(); for (int i = 0; i < " + k + "; i++) list.Add(i);"],
+          ["a lambda with no capture", "seen += array.Count(static x => x > " + lim + ");"]
+        ], paid = [
+          ["foreach over IEnumerable", "foreach (int x in same) seen += x;"],
+          ["a new list each time", "var xs = new List<int>(); for (int i = 0; i < " + k + "; i++) xs.Add(i); seen += xs.Count;"],
+          ["a string with a number", "string s = word + seen; seen = s.Length;"],
+          ["a lambda that captures", "int above = seen % " + lim + "; seen = array.Count(x => x > above);"],
+          ["a substring", "seen += word.Substring(1, 2).Length;"]
+        ];
+        var a = pick(r, free), b = pick(r, paid), flip = n % 2 === 0, two = flip ? [a, b] : [b, a];
+        return { prompt: "`Heap` says whether a second run of the code allocates. What does this print?", label: two[0][0] + ", then " + two[1][0], params: [],
+          src: "int seen = 0;\nstring word = \"" + pick(r, ["memory", "garbage", "pointer"]) + "\";\nint[] array = { 3, 8, 5 };\nvar list = new List<int> { 1, 2, 3 };\nIEnumerable<int> same = list;\nHeap(() => { " + two[0][1] + " });\nHeap(() => { " + two[1][1] + " });\n\nstatic void Heap(Action work) => Console.WriteLine(Bytes(work) == 0 ? \"nothing\" : \"allocates\");\n" + BYTES,
+          hint: "Every new class object, array, string and box is on the heap. A List's own foreach is a struct; behind IEnumerable it is boxed." };
+      } },
+    "uD17-leak": { title: "How many still listen?", lesson: "D1.7", concepts: ["managed-leaks"], kind: "predict",
+      vary: function (r, n) {
+        var k = 3 + r(4), off = r(2) + 2, form = n % 3;
+        var handler = form === 1 ? ["() => Ring()", "() => Ring()"] : ["Ring", "Ring"];
+        return { prompt: "What does this print?", label: ["-= with the method", "-= with a new lambda", "one closed, the rest forgotten"][form], params: [],
+          src: "var bell = new Bell();\nfor (int i = 1; i <= " + k + "; i++)\n{\n    var d = new Door(bell);\n    if (i " + (form === 2 ? "== 1" : "% " + off + " == 0") + ") d.Close();\n}\nConsole.WriteLine(bell.Listeners);\n\nclass Bell\n{\n    public event Action? Rang;\n    public int Listeners => Rang?.GetInvocationList().Length ?? 0;\n}\n\nclass Door\n{\n    private readonly Bell bell;\n    public Door(Bell b) { bell = b; bell.Rang += " + handler[0] + "; }\n    public void Close() => bell.Rang -= " + handler[1] + ";\n    private void Ring() { }\n}",
+          hint: "-= removes a delegate only when it is for the same method on the same object. A new lambda never matches an old one." };
+      } }
+  } });
+
 })();
