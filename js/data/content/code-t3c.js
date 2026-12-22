@@ -1345,7 +1345,7 @@ history.Add(new ChatMessage(ChatRole.User, "Did it go?"));
 Console.WriteLine($"{await client.GetResponseAsync(history, options)} ({sent} sent)");
 Console.WriteLine($"results the model saw: {model.Calls[^1].Count(m => m.Role == ChatRole.Tool)}");
 ` + REQUESTS + LIB_APPROVE),
-      "The library marks the request as dealt with, so the change is not made twice. But the result went down with the failed call, and the model may well ask again. Keep each result when the tool runs (T3.9's `FunctionInvoker` is the place). After a failure, put the request and its result into the history yourself. And save the history **after** a change: a copy from before the yes can be answered again, and then the change runs again.",
+      "The library marks the request as dealt with, so the change is not made twice. But the result went down with the failed call, and the model may well ask again. Retries (T3.2) belong **under** the loop, round the model: then only the call is repeated, never a tool. For the rest, keep each result when the tool runs (T3.9's `FunctionInvoker` is the place). After a failure, put the request and its result into the history yourself. And save the history **after** a change: a copy from before the yes can be answered again, and then the change runs again.",
       page("Choosing"),
       { table: { head: ["The change", "Do", "Because"], rows: [
         ["small, and you can put it back exactly", "run it, show it, offer Undo", "fewer questions, each one read"],
