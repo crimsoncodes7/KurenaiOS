@@ -480,4 +480,292 @@ print(pd.read_sql_query(sql, con, params=(pass_mark,)).to_string(index=False))` 
         cases: [{ stdin: "", out: "{'" + order[0][0] + "': " + order[0][1] + ", '" + order[1][0] + "': " + order[1][1] + "}" }], rules: [uses(/groupby/, "Use groupby.")],
         answer: head + "print(df.groupby(\"item\")[\"n\"].sum().to_dict())" }; } }
   } });
+
+  /* ================================================================
+     PA2.3 Choosing an honest chart
+     ================================================================ */
+  function ftxt(x, y, t, o) { o = o || {}; return { text: [x, y], t: t, size: o.size || 11.5, c: o.c || "text2", b: !!o.b, pos: o.pos || "c" }; }
+  function box(x0, y0, x1, y1, c) { return { poly: [[x0, y0], [x0, y1], [x1, y1], [x1, y0]], fill: c || "accent", alpha: 0.35, c: c || "accent", w: 1.4 }; }
+  function rule(x0, y0, x1, y1, c) { return { line: [[x0, y0], [x1, y1]], c: c || "muted", w: 1.3 }; }
+  /* bars from `base` to `top` in a panel starting at x */
+  function barPanel(x, title, names, vals, base, top) {
+    var it = [ftxt(x + 140, 16, title, { b: true, c: "text", size: 12.5 }),
+      rule(x + 30, 190, x + 280, 190), rule(x + 30, 36, x + 30, 190),
+      ftxt(x + 22, 190, String(base), { pos: "w", c: "muted" }), ftxt(x + 22, 40, String(top), { pos: "w", c: "muted" })];
+    vals.forEach(function (v, i) {
+      var bx = x + 44 + i * 58, h = 150 * (v - base) / (top - base);
+      it.push(box(bx, 190, bx + 38, 190 - h), ftxt(bx + 19, 183 - h, String(v)), ftxt(bx + 19, 204, names[i]));
+    });
+    return it;
+  }
+  var CLUBS = ["art", "chess", "choir", "drama"], HAPPY = [92, 94, 95, 97];
+  var TRUNC = { fig: { w: 640, h: 216, items: [].concat(barPanel(0, "Axis starts at 90", CLUBS, HAPPY, 90, 98), barPanel(330, "Axis starts at 0", CLUBS, HAPPY, 0, 100)),
+    cap: "Made-up share of members who would recommend their club, per cent. Both panels draw the same four numbers." } };
+
+  var SHARE = [["bus", 23], ["walk", 21], ["car", 20], ["bike", 19], ["train", 17]];
+  var PIE = (function () {
+    var it = [ftxt(120, 16, "Pie", { b: true, c: "text", size: 12.5 }), ftxt(440, 16, "Sorted bars", { b: true, c: "text", size: 12.5 })];
+    var at = 90, tones = ["accent", "accent2", "good", "danger", "muted"];
+    SHARE.forEach(function (s, i) {
+      var from = at - 3.6 * s[1], mid = (at + from) / 2 * Math.PI / 180;
+      it.push({ arc: [120, 116, 68, from, at], fill: tones[i], alpha: 0.45, c: tones[i] });
+      it.push(ftxt(120 + 88 * Math.cos(mid), 116 - 88 * Math.sin(mid), s[0]));
+      at = from;
+      var y = 38 + i * 32;
+      it.push(ftxt(330, y + 10, s[0], { pos: "w" }), box(336, y, 336 + s[1] * 11, y + 20), ftxt(342 + s[1] * 11, y + 10, String(s[1]), { pos: "e" }));
+    });
+    return { fig: { w: 640, h: 216, items: it, cap: "Made-up share of pupils by way of travel, per cent. Which is second: walk or car? The bars answer at once." } };
+  })();
+
+  var ICE = [20, 25, 40, 55, 80, 95], BURN = [4, 5, 9, 12, 18, 20], MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun"];
+  function scalePanel(x, title, rtop) {
+    var it = [ftxt(x + 140, 16, title, { b: true, c: "text", size: 12.5 }), rule(x + 42, 190, x + 250, 190), rule(x + 42, 36, x + 42, 190), rule(x + 250, 36, x + 250, 190),
+      ftxt(x + 40, 40, "100", { pos: "w", c: "accent" }), ftxt(x + 40, 190, "0", { pos: "w", c: "accent" }),
+      ftxt(x + 258, 40, String(rtop), { pos: "e", c: "accent2" }), ftxt(x + 258, 190, "0", { pos: "e", c: "accent2" })];
+    var px = function (i) { return x + 56 + i * 36; };
+    [[ICE, 100, "accent", null], [BURN, rtop, "accent2", "5 4"]].forEach(function (s) {
+      for (var i = 1; i < 6; i++) it.push({ line: [[px(i - 1), 190 - 154 * s[0][i - 1] / s[1]], [px(i), 190 - 154 * s[0][i] / s[1]]], c: s[2], w: 2.4, dash: s[3] });
+    });
+    MON.forEach(function (m, i) { it.push(ftxt(px(i), 204, m, { size: 10.5 })); });
+    return it;
+  }
+  var TWIN = { fig: { w: 640, h: 216, items: [].concat(scalePanel(0, "Right axis to 21", 21), scalePanel(320, "Right axis to 80", 80)),
+    cap: "Made-up figures: ice creams sold (solid, left axis) and sunburn cases (dashed, right axis). Only the right axis changes." } };
+
+  var BAR = "def bars(table, unit=1):\n    for name, value in table.items():\n        print(f\"{name:<7}{'#' * round(value / unit)} {value}\")\n";
+
+  K.add({ concepts: {
+    "da-choose": { name: "Choosing a chart", lesson: "PA2.3", about: "the question picks the chart" },
+    "da-mislead": { name: "Honest axes and order", lesson: "PA2.3", about: "zero, sorting, scales, pies, colours" },
+    "da-spread": { name: "Showing spread", lesson: "PA2.3", about: "histogram bins, medians and boxes" }
+  } });
+
+  K.lesson("PA2.3", {
+    notes: [
+      page("The problem it solves"),
+      { ul: [ "A chart is a claim. People believe the picture before they read the numbers.", "The same numbers can be drawn to look large or small.", "An honest chart answers the question, and does not push the reader." ] },
+      page("Core idea"),
+      { ul: [
+        "Start from the **question**, then pick the chart.",
+        "A **bar chart** compares amounts between groups. A **line chart** shows change over time.",
+        "A **scatter plot** shows how two numbers go together. A **histogram** shows how one number is spread.",
+        "A **box plot** sums up a spread in five numbers, to compare several groups."
+      ] },
+      run("first", "a bar chart made of text, so you can see it", BAR + "\nbars({\"tea\": 12, \"coffee\": 30, \"cocoa\": 6}, unit=2)"),
+      { ul: [ "Each `#` stands for 2 cups. The length is the message, so it must be fair.", "These lessons use text charts in the app. PA2.4 draws real ones." ] },
+      page("Rules"),
+      { ul: [
+        "A bar's **length** is its value, so the value axis of a bar chart **starts at 0**.",
+        "A line chart may start elsewhere, because the slope carries the message. Say where it starts.",
+        "Sort bars by size, unless the groups have a natural order such as months.",
+        "Use one colour for one meaning. Grey the rest.",
+        "Label every axis, with units."
+      ] },
+      run("sorted", "sorted bars are read at a glance", BAR + "\nshare = {\"bus\": 23, \"walk\": 21, \"car\": 20, \"bike\": 19, \"train\": 17}\nbars(dict(sorted(share.items(), key=lambda p: -p[1])))"),
+      PIE,
+      { ul: [ "A **pie chart** asks the eye to compare angles, which it does badly.", "Sorted bars compare lengths on one line, which it does well.", "A pie is fair only for two or three parts of one whole." ] },
+      page("Variations"),
+      { h: "An axis that does not start at zero" },
+      run("zero", "how tall the bars look", P`
+happy = {"art": 92, "chess": 94, "choir": 95, "drama": 97}
+for base in [90, 0]:
+    low = happy["art"] - base
+    high = happy["drama"] - base
+    print(f"from {base}: drama is {high / low:.2f} times as tall as art")`),
+      TRUNC,
+      { ul: [ "The real gap is 97 against 92: about 1.05 times.", "From 90, the same gap looks like 3.5 times." ] },
+      { h: "Time needs its own order" },
+      run("order", "sorting months hides the trend", BAR + "\nsales = {\"Jan\": 20, \"Feb\": 25, \"Mar\": 40, \"Apr\": 55}\nbars(sales, unit=5)\nprint()\nbars(dict(sorted(sales.items(), key=lambda p: -p[1])), unit=5)"),
+      { h: "One number: histogram" },
+      run("bins", "count the values in each range", P`
+import numpy as np
+
+marks = [34, 41, 47, 52, 53, 55, 58, 61, 62, 64, 66, 71, 74, 88]
+counts, edges = np.histogram(marks, bins=[30, 40, 50, 60, 70, 80, 90])
+for n, lo in zip(counts, edges):
+    print(f"{int(lo)}+ {'#' * int(n)}")`),
+      { ul: [ "`np.histogram` returns the count in each **bin** and the bin edges.", "Each bin holds its left edge, not its right; the last holds both." ] },
+      run("fewbins", "the number of bins changes the picture", P`
+import numpy as np
+
+marks = [34, 41, 47, 52, 53, 55, 58, 61, 62, 64, 66, 71, 74, 88]
+for bins in [2, 6]:
+    counts, edges = np.histogram(marks, bins=bins, range=(30, 90))
+    print(bins, "bins:", counts.tolist())`),
+      { ul: [ "Too few bins hide the shape; too many leave noise. Try two or three, and say which you used." ] },
+      { h: "Spread, not just the mean" },
+      run("spread", "the same mean, very different classes", P`
+import numpy as np
+
+a = [48, 49, 50, 51, 52]
+b = [20, 30, 50, 70, 80]
+for name, marks in [("a", a), ("b", b)]:
+    q1, med, q3 = np.percentile(marks, [25, 50, 75])
+    print(name, float(np.mean(marks)), min(marks), float(q1), float(med), float(q3), max(marks))`),
+      { ul: [ "Two bars of the mean would look identical.", "A **box plot** draws the five numbers: smallest, lower quartile, median, upper quartile, largest.", "A mean with no spread hides how sure you should be." ] },
+      { h: "Two numbers: scatter" },
+      run("scatter", "correlation finds straight lines only", P`
+import numpy as np
+
+x = np.array([-3, -2, -1, 0, 1, 2, 3])
+line = 2 * x + 1
+curve = x * x
+print(f"{np.corrcoef(x, line)[0, 1]:.2f}")
+print(f"{np.corrcoef(x, curve)[0, 1]:.2f}")`),
+      { ul: [ "`np.corrcoef` gives r, from -1 to 1. The curve is a strong pattern, yet r is 0.", "Plot the points before you trust r. Two things going together does not show that one causes the other." ] },
+      { h: "Too many groups" },
+      run("other", "keep the biggest, add up the rest", P`
+import pandas as pd
+
+votes = pd.Series({"pizza": 40, "curry": 25, "pasta": 18, "soup": 7,
+                   "salad": 5, "stew": 3, "rice": 2})
+votes = votes.sort_values(ascending=False)
+top = votes.head(3).to_dict()
+top["other"] = int(votes.iloc[3:].sum())
+print(top)`),
+      { ul: [ "Ten colours cannot be told apart. Keep a few, and put the rest in **other**.", "Label the bars directly instead of using a key." ] },
+      { h: "Two scales on one chart" },
+      TWIN,
+      { ul: [ "With two axes, the writer chooses how the lines cross and how close they sit.", "Changing the right axis alone changes the story." ] },
+      run("index", "one scale: both as a share of their start", P`
+import pandas as pd
+
+d = pd.DataFrame({"ice": [20, 25, 40, 55, 80, 95],
+                  "burn": [4, 5, 9, 12, 18, 20]},
+                 index=["Jan", "Feb", "Mar", "Apr", "May", "Jun"])
+print((d / d.iloc[0] * 100).round().astype(int).to_string())`),
+      { ul: [ "An **index** sets the first value to 100, so both lines share one axis.", "Or draw two charts, one above the other." ] },
+      page("Under the hood"),
+      { ul: [ "A reader judges position along one scale best, then length, then angle and area, and colour shade worst.", "That is why sorted bars and dot plots beat pies and bubbles." ] },
+      run("round", "rounded shares need not add to 100", P`
+shares = [1 / 3] * 3
+print([f"{s:.0%}" for s in shares])
+print(sum(round(s * 100) for s in shares))`),
+      page("Pitfalls"),
+      { h: "A quote missing in an f-string — SyntaxError" },
+      run("pit-quote", "the braces close, the text does not", P`
+value = 30
+print(f"cups: {value})`),
+      { h: "A bar of 2.5 characters — TypeError" },
+      run("pit-float", "text repeats a whole number of times", P`
+value = 5
+print("#" * (value / 2))`),
+      { h: "Bins that do not increase — ValueError" },
+      run("pit-bins", "edges must go up", P`
+import numpy as np
+
+print(np.histogram([1, 2, 3], bins=[0, 3, 2]))`),
+      { h: "A sort thrown away" },
+      run("pit-sort", "sort_values returns a new Series", P`
+import pandas as pd
+
+s = pd.Series({"tea": 12, "coffee": 30})
+s.sort_values(ascending=False)
+print(s.index.tolist())
+s = s.sort_values(ascending=False)
+print(s.index.tolist())`),
+      { h: "Shares of the wrong total" },
+      run("pit-total", "three parts out of five is not the whole", P`
+votes = {"pizza": 40, "curry": 25, "pasta": 15, "soup": 20}
+top = {k: votes[k] for k in ["pizza", "curry"]}
+print(f"{top['pizza'] / sum(top.values()):.0%}")
+print(f"{top['pizza'] / sum(votes.values()):.0%}")`),
+      { ul: [ "The first answer makes pizza look like most of the school. Say what the total is." ] },
+      { h: "A mean that one value pulls" },
+      run("pit-mean", "one large value moves it", P`
+import numpy as np
+
+pay = [20, 21, 22, 23, 200]
+print(float(np.mean(pay)), float(np.median(pay)))`),
+      page("Choosing"),
+      { table: { head: ["The question", "Chart", "Watch"], rows: [["which group is biggest?", "sorted bar", "start at 0"], ["how does it change over time?", "line", "keep time order"], ["how is one number spread?", "histogram", "try several bins"], ["how do several groups' spreads compare?", "box plot", "say how many in each"], ["do two numbers go together?", "scatter", "look for curves and outliers"], ["parts of one whole?", "bar (pie for 2 or 3)", "say the total"]] } },
+      page("Connections"),
+      { ul: [ "**Back:** PA1.6 summaries per group; Maths Statistics for histograms, box plots and correlation.", "**Next:** PA2.4 draws these with matplotlib.", "**Later:** PA2.5 compares many groups side by side with seaborn." ] },
+      page("Good practice"),
+      { ul: [ "Write the question first, then the chart.", "Put the finding in the title: *Coffee outsells tea*.", "Show the numbers that matter, and say how many records they come from.", "Ask a friend what the chart says. If they say something else, redraw it." ] },
+      page("Practise"),
+      { ul: [ "**Tasks:** *Fair bars* and *Bins and middles*." ] },
+      page("Quick reference"),
+      { table: { head: ["Chart", "Use for"], rows: [["bar", "amounts by group"], ["line", "change over time"], ["scatter", "two numbers"], ["histogram", "spread of one number"], ["box", "spread across groups"], ["honest bars", "from 0, sorted"], ["index to 100", "two series on one axis"]] } }
+    ],
+    practice: {
+      predict: [
+        { id: "p1", src: "a, b = 52, 56\nfor base in [50, 0]:\n    print(f\"{(b - base) / (a - base):.1f}\")", why: "From 50 the bars are 2 and 6 tall; from 0 they are 52 and 56.", concepts: ["da-mislead"] },
+        { id: "p2", src: "import numpy as np\ncounts, edges = np.histogram([1, 2, 4, 5, 6], bins=[0, 2, 4, 6])\nprint(counts.tolist())", why: "Each bin keeps its left edge, and the last keeps 6 too.", concepts: ["da-spread"] },
+        { id: "p3", src: "import pandas as pd\ns = pd.Series({\"x\": 3, \"y\": 9, \"z\": 5})\nprint(s.sort_values(ascending=False).index.tolist())", why: "Largest first: the order of a good bar chart.", concepts: ["da-choose"] }
+      ],
+      fill: [ { id: "f1", q: "Fill the gap so the largest bar comes first.", src: "import pandas as pd\n\ns = pd.Series({\"tea\": 2, \"cocoa\": 7})\nprint(s.sort_values(@@=False).index.tolist())", out: "['cocoa', 'tea']", answer: "ascending", concepts: ["da-choose"] } ],
+      bug: [ { id: "b1", q: "It should show b as 1.2 times a.", src: "a, b = 50, 60\nbase = 40\nprint(f\"{(b - base) / (a - base):.1f}\")", out: "1.2", fixedText: "prints 1.2", why: "A bar's length is its value, so the axis starts at 0: base = 0.", concepts: ["da-mislead"] } ]
+    },
+    flashcards: [
+      ["Which chart for amounts by group?", "A bar chart, sorted, from zero."],
+      ["Which chart for change over time?", "A line chart, in time order."],
+      ["Which chart for how one number is spread?", "A histogram."],
+      ["Why must bar charts start at zero?", "The length of a bar stands for its value."],
+      ["Why are pies hard to read?", "The eye compares angles badly."],
+      ["What is wrong with two y axes?", "The scales can be chosen to tell any story."],
+      ["What does a box plot show?", "Smallest, lower quartile, median, upper quartile, largest."]
+    ],
+    quiz: [
+      { q: "You want to show how test scores are spread in one class. Use…", opts: ["a line chart of the pupils", "a pie chart of each score", "a histogram", "a bar of the mean"], ans: 2, why: "A histogram shows the spread of one number." },
+      { q: "A bar chart's axis starts at 80. The effect is…", opts: ["differences look bigger than they are", "differences look smaller than they are", "nothing changes at all", "the bars become lines"], ans: 0, why: "The lengths no longer match the values." },
+      { q: "Two charts of the same two series use different right axes. The lines…", opts: ["mean the same, so it is fine", "are always correlated", "cannot be drawn honestly at all on any chart", "can be made to look close or apart"], ans: 3, why: "The writer chooses the second scale." },
+      { q: "To compare two series with very different units on one axis…", opts: ["add them together first", "index both to 100 at the start", "use a pie for each one", "drop the smaller series"], ans: 1, why: "Then both show change from the same start." }
+    ]
+  });
+
+  K.add({ tasks: {
+    "PA2.3-bars": { lesson: "PA2.3", title: "Fair bars", tier: "warm-up", minutes: 15, concepts: ["da-choose", "da-mislead"], requires: ["py-input"],
+      statement: ["Read a number `n`, then `n` lines, each a name and a whole number, such as `tea 12`.", "Print a text bar chart, largest first; names with equal numbers go A to Z. Each line is the name, a space, one `#` for each **whole 5** of the value, a space and the value.", "Bars start from zero, so 12 has 2 marks and 4 has none."],
+      starter: "n = int(input())\n",
+      examples: [{ stdin: "3\ntea 12\ncoffee 30\ncocoa 6", out: "coffee ###### 30\ntea ## 12\ncocoa # 6" }],
+      hidden: [{ stdin: "4\nb 10\na 10\nc 4\nd 25", out: "d ##### 25\na ## 10\nb ## 10\nc  4" }, { stdin: "2\nx 0\ny 5", out: "y # 5\nx  0" }, { stdin: "3\nz 99\nm 100\nk 100", out: "k #################### 100\nm #################### 100\nz ################### 99" }],
+      hints: ["Store (name, value) pairs, then sort with key=lambda p: (-p[1], p[0]).", "value // 5 is the number of whole fives.", "print(name, \"#\" * (value // 5), value) puts single spaces between, two when the bar is empty."],
+      answer: P`
+n = int(input())
+rows = []
+for _ in range(n):
+    name, value = input().split()
+    rows.append((name, int(value)))
+rows.sort(key=lambda p: (-p[1], p[0]))
+for name, value in rows:
+    print(name, "#" * (value // 5), value)` },
+    "PA2.3-spread": { lesson: "PA2.3", title: "Bins and middles", tier: "core", minutes: 18, concepts: ["da-spread"], requires: ["py-input"],
+      statement: ["Read one line of whole marks from 0 to 100, separated by spaces.", "Count them in the bins 0 to 19, 20 to 39, 40 to 59, 60 to 79 and 80 to 100. For each, print the lower edge, a space, the count, using `np.histogram`.", "Then print `mean` and `median` to one decimal place, as `mean 55.0` and `median 57.0`."],
+      starter: "import numpy as np\n\nmarks = [int(x) for x in input().split()]\n",
+      examples: [{ stdin: "12 45 55 61 90", out: "0 1\n20 0\n40 2\n60 1\n80 1\nmean 52.6\nmedian 55.0" }],
+      hidden: [{ stdin: "20 40 60 80 100", out: "0 0\n20 1\n40 1\n60 1\n80 2\nmean 60.0\nmedian 60.0" }, { stdin: "19 19 20 79", out: "0 2\n20 1\n40 0\n60 1\n80 0\nmean 34.2\nmedian 19.5" }, { stdin: "100", out: "0 0\n20 0\n40 0\n60 0\n80 1\nmean 100.0\nmedian 100.0" }],
+      rules: [uses(/histogram/, "Count with np.histogram.")],
+      hints: ["The edges are [0, 20, 40, 60, 80, 100].", "zip(edges, counts) pairs each lower edge with its count.", "f\"mean {np.mean(marks):.1f}\" and np.median."],
+      answer: P`
+import numpy as np
+
+marks = [int(x) for x in input().split()]
+counts, edges = np.histogram(marks, bins=[0, 20, 40, 60, 80, 100])
+for lo, n in zip(edges, counts):
+    print(int(lo), int(n))
+print(f"mean {np.mean(marks):.1f}")
+print(f"median {np.median(marks):.1f}")` }
+  } });
+
+  K.add({ cards: {
+    "pa23-ratio": { lesson: "PA2.3", kind: "predict", concepts: ["da-mislead"], vary: function (r) {
+      var base = 40 + r(5) * 5, a = base + 2 + r(3), b = a + 2 + r(5);
+      return { prompt: "How many times as tall does b look from " + base + ", and from 0?", src: "a, b = " + a + ", " + b + "\nprint(f\"{(b - " + base + ") / (a - " + base + "):.2f}\")\nprint(f\"{b / a:.2f}\")", why: "Cutting the axis makes the gap look larger." }; } },
+    "pa23-order": { lesson: "PA2.3", kind: "write", concepts: ["da-choose"], vary: function (r) {
+      var names = pick(r, [["tea", "cocoa", "juice"], ["cat", "dog", "hen"], ["red", "blue", "tan"]]), vals = [1 + r(10), 12 + r(10), 24 + r(10)];
+      var k = r(3), v = vals.slice(k).concat(vals.slice(0, k));
+      var head = "import pandas as pd\n\ns = pd.Series({\"" + names[0] + "\": " + v[0] + ", \"" + names[1] + "\": " + v[1] + ", \"" + names[2] + "\": " + v[2] + "})\n";
+      var order = [0, 1, 2].sort(function (i, j) { return v[j] - v[i]; }).map(function (i) { return "'" + names[i] + "'"; });
+      return { prompt: "Print the names in the order a sorted bar chart would use, largest first.", starter: head,
+        cases: [{ stdin: "", out: "[" + order.join(", ") + "]" }], rules: [uses(/sort_values|sorted|nlargest/, "Sort the values.")],
+        answer: head + "print(s.sort_values(ascending=False).index.tolist())" }; } },
+    "pa23-median": { lesson: "PA2.3", kind: "write", concepts: ["da-spread"], vary: function (r) {
+      var xs = some(r, 4, 1, 30).concat([60 + r(40)]), s = xs.slice().sort(function (a, b) { return a - b; });
+      var mean = xs.reduce(function (a, b) { return a + b; }, 0) / 5;
+      var head = "import numpy as np\n\nmarks = [" + xs.join(", ") + "]\n";
+      return { prompt: "Print the mean and then the median of `marks`, each to one decimal place.", starter: head,
+        cases: [{ stdin: "", out: mean.toFixed(1) + "\n" + s[2].toFixed(1) }], rules: [uses(/median/, "Use the median.")],
+        answer: head + "print(f\"{np.mean(marks):.1f}\")\nprint(f\"{np.median(marks):.1f}\")" }; } }
+  } });
 })();
