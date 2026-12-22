@@ -694,4 +694,284 @@ for i, (name, points, diff) in enumerate(table, start=1):
       var xs = some(r, 4, -3, 9), k = r(4);
       return { prompt: "What does this print?", src: "xs = [" + xs.join(", ") + "]\nprint(any(x < 0 for x in xs))\nprint(all(x > " + k + " for x in xs))\nprint(sum(1 for x in xs if x > " + k + "))", why: "any needs one match, all needs every item, and sum of 1s counts." }; } }
   } });
+
+  /* ================================================================
+     PY1.9 Functions
+     ================================================================ */
+  K.add({ concepts: {
+    "py-def": { name: "def and return", lesson: "PY1.9", about: "a function, and what it hands back" },
+    "py-args": { name: "Arguments", lesson: "PY1.9", about: "defaults, keywords, *args, **kwargs" },
+    "py-scope": { name: "Local names", lesson: "PY1.9", about: "what a function can see and change" }
+  } });
+
+  K.lesson("PY1.9", {
+    notes: [
+      page("The problem it solves"),
+      { ul: [ "The same steps in three places means three places to fix.", "A **function** names the steps once; you pass in what differs and get a result back.", "You know this as a method. Python's needs no class, no types and no braces." ] },
+      page("Core idea"),
+      run("def", "def, parameters, return", P`
+def area(width, height):
+    return width * height
+
+print(area(3, 4))
+print(area(2.5, 2))`),
+      { ul: [ "`def name(parameters):` then an indented body.", "No return type and no parameter types: any value may be passed.", "Define a function **above** the line that calls it." ] },
+      cs("the same in C#", 'static int Area(int width, int height) => width * height;\nConsole.WriteLine(Area(3, 4));'),
+      run("none", "no return means None", P`
+def greet(name):
+    print("Hi", name)
+
+result = greet("Ada")
+print(result)`),
+      { ul: [ "`print` shows a value; `return` **hands it back** to the caller.", "A function that reaches its end, or says bare `return`, gives `None`. Python has no `void`." ] },
+      page("Rules"),
+      { ul: [
+        "Positional arguments fill parameters from the left. **Keyword** arguments name theirs, in any order, after the positional ones.",
+        "Parameters with defaults come after those without.",
+        "A default is worked out **once**, when the `def` runs.",
+        "A name assigned anywhere in a function is **local** to it for the whole body.",
+        "`*args` collects extra positional arguments into a tuple; `**kwargs` collects extra keywords into a dictionary.",
+        "Parameters after a bare `*` can only be passed by name."
+      ] },
+      run("defaults", "defaults and keywords", P`
+def price(cost, rate=20, currency="£"):
+    return f"{currency}{cost * (100 + rate) / 100:.2f}"
+
+print(price(10))
+print(price(10, 5))
+print(price(10, currency="€"))
+print(price(currency="$", cost=4))`),
+      { ul: [ "C# has optional and named arguments too (3.4). C# also overloads; Python has one function per name." ] },
+      page("Variations"),
+      { h: "Any number of arguments" },
+      run("args", "*args is a tuple", P`
+def total(*numbers):
+    print(numbers)
+    return sum(numbers)
+
+print(total(1, 2, 3))
+print(total())
+marks = [72, 48]
+print(total(*marks))`),
+      { ul: [ "`*marks` at the call **spreads** the list into separate arguments." ] },
+      run("kwargs", "**kwargs is a dictionary", P`
+def tag(name, **attrs):
+    for key, value in attrs.items():
+        name += f" {key}={value}"
+    return name
+
+print(tag("img", src="cat.png", width=40))
+settings = {"width": 8}
+print(tag("hr", **settings))`),
+      { h: "Keyword-only arguments" },
+      run("only", "a bare * forces the name", P`
+def resize(width, *, height=10, keep=False):
+    return width, height, keep
+
+print(resize(5))
+print(resize(5, keep=True, height=2))`),
+      { h: "Returning several values" },
+      run("pair", "it is one tuple", P`
+def split_name(full):
+    first, last = full.split()
+    return first, last
+
+first, last = split_name("Ada Lovelace")
+print(last, first)`),
+      { h: "Docstrings" },
+      run("doc", "the first line can describe the function", P`
+def area(width, height):
+    """Return the area of a rectangle."""
+    return width * height
+
+print(area.__doc__)`),
+      { ul: [ "A text on the first line of the body is the function's help. `help(area)` shows it." ] },
+      { h: "Functions are values" },
+      run("values", "pass one, store one", P`
+def double(x):
+    return x * 2
+
+def apply(f, xs):
+    return [f(x) for x in xs]
+
+ops = {"double": double, "negate": lambda x: -x}
+print(apply(double, [1, 2, 3]))
+print(apply(ops["negate"], [1, 2]))`),
+      page("Under the hood"),
+      { ul: [
+        "An argument is a new name for the **same** object. Changing a list inside changes the caller's list.",
+        "Assigning a new value to the parameter only moves the local name.",
+        "C#'s `ref` and `out` have no equivalent: return the new value instead."
+      ] },
+      run("share", "change the list, or move the name", P`
+def add_one(xs):
+    xs.append(1)
+
+def replace(xs):
+    xs = [9]
+
+nums = []
+add_one(nums)
+replace(nums)
+print(nums)`),
+      page("Pitfalls"),
+      { h: "A default before a plain parameter — SyntaxError" },
+      run("pit-order", "defaults go last", P`
+def greet(greeting="Hi", name):
+    print(greeting, name)`),
+      { h: "A mutable default — the list is shared" },
+      run("pit-default", "the list is made once", P`
+def add(item, basket=[]):
+    basket.append(item)
+    return basket
+
+print(add("egg"))
+print(add("milk"))`),
+      run("fix-default", "the fix: default to None", P`
+def add(item, basket=None):
+    if basket is None:
+        basket = []
+    basket.append(item)
+    return basket
+
+print(add("egg"))
+print(add("milk"))`),
+      { h: "Assigning a global inside — UnboundLocalError" },
+      run("pit-scope", "count is local all through the function", P`
+count = 0
+
+def bump():
+    count += 1
+
+bump()`),
+      { h: "Too few arguments — TypeError" },
+      run("pit-args", "every parameter without a default is needed", P`
+def area(width, height):
+    return width * height
+
+area(3)`),
+      { h: "Forgetting return — TypeError" },
+      run("pit-return", "the sum is printed, not handed back", P`
+def add(a, b):
+    print(a + b)
+
+total = add(1, 2) + 3`),
+      { h: "Forgetting the brackets" },
+      run("pit-call", "no call, no error, and the wrong answer", P`
+def ready():
+    return False
+
+if ready:
+    print("go")`),
+      call("mistake", "global is rarely the answer", [ "`global count` would make the line work.", "Passing `count` in and returning the new value is easier to test." ]),
+      page("Choosing"),
+      { table: { head: ["You need", "Write"], rows: [["an optional value", "`def f(x, step=1)`"], ["a flag that reads clearly", "`def f(x, *, loud=False)`"], ["any number of values", "`def f(*values)`"], ["a throwaway key function", "`lambda`"]] } },
+      page("Connections"),
+      { ul: [ "**Back:** 3.1–3.5 methods, PY1.6 unpacking, PY1.8 keys.", "**Next:** PY1.10 puts functions in modules.", "**Later:** PY2 turns functions into methods of classes, and meets generators." ] },
+      page("Good practice"),
+      { ul: [ "Return a value rather than printing inside, and print where you call.", "Use keywords for anything that is unclear at the call, such as `True`.", "Never use a list, set or dictionary as a default.", "Keep a function to one job and name it with a verb." ] },
+      page("Practise"),
+      { ul: [ "**Tasks:** *Grade it* and *Pipeline*." ] },
+      page("Quick reference"),
+      { table: { head: ["C#", "Python"], rows: [["`int F(int x)`", "`def f(x):`"], ["`void F()`", "`def f():` returns None"], ["`F(x: 1)`", "`f(x=1)`"], ["`int F(int x = 2)`", "`def f(x=2):`"], ["`params int[] xs`", "`*xs`"], ["`out` / `ref`", "return a tuple"], ["`x => x * 2`", "`lambda x: x * 2`"], ["`/// <summary>`", "a docstring"]] } }
+    ],
+    practice: {
+      predict: [
+        { id: "p1", src: P`
+def f(a, b=2, c=3):
+    return a + b * c
+
+print(f(1), f(1, c=10))`, why: "b and c take their defaults unless given; c by name.", concepts: ["py-args"] },
+        { id: "p2", src: P`
+def g(x):
+    x = x + 1
+
+n = 5
+g(n)
+print(n)`, why: "Only the local name moved.", concepts: ["py-scope"] },
+        { id: "p3", src: P`
+def h(x):
+    if x > 0:
+        return "up"
+
+print(h(3), h(-1))`, why: "Without a return, a function gives None.", concepts: ["py-def"] }
+      ],
+      fill: [ { id: "f1", q: "Fill the gap so any number of numbers can be passed.", src: "def total(@@):\n    return sum(nums)\n\nprint(total(1, 2, 3))", out: "6", answer: "*nums", concepts: ["py-args"] } ],
+      bug: [ { id: "b1", q: "It should print 1 twice.", src: "def fresh(x, seen=[]):\n    seen.append(x)\n    return len(seen)\n\nprint(fresh(\"a\"))\nprint(fresh(\"b\"))", out: "1\n1", fixedText: "prints 1 then 1", why: "The default list is shared between calls; use None and make a new list.", concepts: ["py-scope"] } ]
+    },
+    flashcards: [
+      ["What does a function with no `return` give?", "`None`"],
+      ["What is `args` in `def f(*args)`?", "A tuple of the extra positional arguments."],
+      ["What is `kwargs` in `def f(**kwargs)`?", "A dictionary of the extra keyword arguments."],
+      ["Safe default for a list parameter?", "`None`, then make the list inside."],
+      ["Why can `count += 1` fail inside a function?", "Assigning makes `count` local: UnboundLocalError."],
+      ["Force `loud` to be named?", "`def f(x, *, loud=False)`"],
+      ["Spread a list into arguments?", "`f(*xs)`"]
+    ],
+    quiz: [
+      { q: "When is a default value worked out?", opts: ["At every single call", "Once, when def runs", "At the first call", "When it is read"], ans: 1, why: "Which is why a list default is shared." },
+      { q: "`def f(a, *b)`; after `f(1, 2, 3)`, `b` is…", opts: ["`[2, 3]`", "`3`", "`(1, 2, 3)`", "`(2, 3)`"], ans: 3, why: "*b collects what is left into a tuple." },
+      { q: "Which call is a SyntaxError?", opts: ["`f(a=1, 2)`", "`f(1, b=2)`", "`f(b=2, a=1)`", "`f(*xs, c=1)`"], ans: 0, why: "A positional argument cannot follow a keyword one." },
+      { q: "A function appends to the list it was given. The caller's list…", opts: ["stays as it was", "is replaced by a copy", "changes too", "becomes read-only"], ans: 2, why: "Both names refer to one list." }
+    ]
+  });
+
+  K.add({ tasks: {
+    "PY1.9-grade": { lesson: "PY1.9", title: "Grade it", tier: "warm-up", minutes: 10, concepts: ["py-def", "py-args"], requires: ["py-if"],
+      statement: ["Write `grade(mark, boundary=40)` that **returns** `\"pass\"` when the mark is at least the boundary, else `\"fail\"`.", "Then read a mark and a boundary from one line (the boundary may be missing) and print the result."],
+      starter: "parts = input().split()\n",
+      examples: [{ stdin: "55", out: "pass" }, { stdin: "55 60", out: "fail" }],
+      hidden: [{ stdin: "40", out: "pass" }, { stdin: "39", out: "fail" }, { stdin: "70 70", out: "pass" }],
+      rules: [uses(/def\s+grade\s*\([^)]*boundary\s*=\s*40/, "Define grade with boundary=40.")],
+      hints: ["The body is one if with two returns.", "numbers = [int(p) for p in parts]", "grade(*numbers) uses the default when only one number was given."],
+      answer: P`
+def grade(mark, boundary=40):
+    if mark >= boundary:
+        return "pass"
+    return "fail"
+
+parts = input().split()
+print(grade(*[int(p) for p in parts]))` },
+    "PY1.9-pipeline": { lesson: "PY1.9", title: "Pipeline", tier: "core", minutes: 15, concepts: ["py-def", "py-args", "py-scope"], requires: ["py-dict", "py-comp"],
+      statement: ["The first line is a list of whole numbers. The second lists operations by name: `double`, `square`, `inc`.", "Write `apply_all(value, *funcs)`, which returns `value` after each function in turn. Print the numbers with every operation applied, split by spaces."],
+      starter: "def double(x):\n    return x * 2\n\nnums = [int(w) for w in input().split()]\nnames = input().split()\n",
+      examples: [{ stdin: "1 2 3\ndouble inc", out: "3 5 7" }],
+      hidden: [{ stdin: "1 2 3\ninc double", out: "4 6 8" }, { stdin: "4\nsquare square", out: "256" }, { stdin: "-3 0\nsquare inc", out: "10 1" }],
+      rules: [uses(/def\s+apply_all\s*\(\s*\w+\s*,\s*\*\w+/, "Define apply_all with a *parameter.")],
+      hints: ["Keep the functions in a dictionary by name.", "funcs = [ops[n] for n in names], then apply_all(x, *funcs).", "Inside apply_all, loop: value = f(value)."],
+      answer: P`
+def double(x):
+    return x * 2
+
+def square(x):
+    return x * x
+
+def inc(x):
+    return x + 1
+
+def apply_all(value, *funcs):
+    for f in funcs:
+        value = f(value)
+    return value
+
+ops = {"double": double, "square": square, "inc": inc}
+nums = [int(w) for w in input().split()]
+funcs = [ops[n] for n in input().split()]
+print(*[apply_all(x, *funcs) for x in nums])` }
+  } });
+
+  K.add({ cards: {
+    "py19-default": { lesson: "PY1.9", kind: "predict", concepts: ["py-args"], vary: function (r) {
+      var a = 1 + r(9), b = 1 + r(9), c = 1 + r(9);
+      return { prompt: "What does this print?", src: "def f(x, y=" + b + ", z=1):\n    return x * y + z\n\nprint(f(" + a + "))\nprint(f(" + a + ", z=" + c + "))\nprint(f(" + a + ", " + c + "))", why: "Unnamed values fill parameters from the left; z= names one." }; } },
+    "py19-scope": { lesson: "PY1.9", kind: "predict", concepts: ["py-scope"], vary: function (r) {
+      var v = 2 + r(8), how = pick(r, ["xs.append(" + v + ")", "xs = [" + v + "]", "xs += [" + v + "]"]);
+      return { prompt: "What does this print?", src: "def f(xs):\n    " + how + "\n\nnums = [1]\nf(nums)\nprint(nums)", why: how.indexOf("xs = ") === 0 ? "Assigning moves only the local name." : "This changes the list itself, which the caller shares." }; } },
+    "py19-write": { lesson: "PY1.9", kind: "write", concepts: ["py-def"], vary: function (r) {
+      var w = pick(r, [["square", "x * x", function (x) { return x * x; }], ["treble", "x * 3", function (x) { return x * 3; }], ["is_even", "x % 2 == 0", function (x) { return x % 2 === 0 ? "True" : "False"; }]]);
+      var a = 2 + r(20);
+      return { prompt: "Write `" + w[0] + "(x)` that returns " + (w[0] === "square" ? "x squared" : w[0] === "treble" ? "three times x" : "whether x is even") + ". Read a whole number and print `" + w[0] + "` of it.", starter: "x = int(input())\n",
+        cases: [{ stdin: String(a), out: String(w[2](a)) }, { stdin: "7", out: String(w[2](7)) }, { stdin: "8", out: String(w[2](8)) }], rules: [uses(new RegExp("def\\s+" + w[0]), "Define " + w[0] + ".")],
+        answer: "def " + w[0] + "(x):\n    return " + w[1] + "\n\nprint(" + w[0] + "(int(input())))" }; } }
+  } });
 })();
