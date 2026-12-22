@@ -349,5 +349,67 @@
       } }
   });
 
+  /* ================= Y1.9 Checkpoint: the witness's statement ================= */
+  L({ id: "Y1.9", n: 9, unit: "Y1.U1", title: "Checkpoint: the witness's statement", kind: "checkpoint",
+    can: "Read two statements by one honest witness, and say what each can and can't tell you.",
+    concepts: [], main: null,
+    pages: [
+      { t: "The case of the model ship", blocks: [
+        { h: "Saturday, the winter fair" },
+        { story: "At twenty past four the model ship is gone from the display table. Mika ran the raffle stall across the hall. She is honest, she wants to help, and she has now made two statements. \"They don't match,\" says Ren. \"So she's lying.\" Kurenai lays them side by side. \"Or she's remembering,\" she says." },
+        { table: { head: ["She was asked", "First: 20 minutes after", "Second: nine days after"], rows: [
+          ["Who was at the table?", "\"Somebody in a grey coat. I didn't see a face.\"", "\"The caretaker, in his grey coat.\""],
+          ["Carrying anything?", "\"I don't know.\"", "\"His red toolbox.\""],
+          ["What else?", "\"No bear. I'd have noticed a bear.\"", "\"The blue cloth was on the table, like always.\""],
+          ["How sure are you?", "\"About 50%.\"", "\"100%.\""]] } },
+        { h: "What Kurenai found out" },
+        { list: [
+          "While it happened, Mika was counting tickets and answering messages.",
+          "The door camera can't see the table. It does show the school's bear mascot walking right past her stall.",
+          "That evening somebody wrote in the class chat: \"Was it the man with the red toolbox?\"",
+          "On Tuesday the head showed her one photo, the caretaker's, and asked, \"Do you know him?\"",
+          "On Thursday she said, \"It could have been him.\" The head said, \"That's what we thought. Well done.\"",
+          "A photo of the display table from that Saturday shows bare wood."] },
+        { p: "Nobody knows who took the ship. You don't have to say who did. You have to say what Mika's memory can and can't tell us." }
+      ] }
+    ]
+  });
+  M.checkpoint({ unit: "Y1.U1", title: "How memory works checkpoint · the witness's statement",
+    concepts: ["attention", "inattentional-blindness", "divided-attention", "working-memory", "chunking", "deep-processing", "elaboration", "primacy", "recency", "forgetting-curve", "interference", "retrieval-cues", "reconstruction", "schema", "misinformation-effect", "confidence-accuracy", "source-confusion", "consolidation"],
+    cards: ["attention:0", "divided-attention:0", "chunking:0", "elaboration:0", "primacy:0", "recency:0", "forgetting-curve:0", "interference:0", "schema:1", "misinformation-effect:1", "source-confusion:0", "consolidation:0"],
+    apply: [
+      { q: "The camera shows the bear walking right past Mika's stall. She says that there was no bear. What is the best explanation?", options: ["She has a reason to keep quiet about the bear", "Her attention was on the tickets, so she missed it", "It went by too quickly for anyone's eyes to catch it"], a: 1, concept: "inattentional-blindness",
+        why: ["Nothing suggests that. Honest people miss large things in plain view when they are busy.", "Counting took her attention. What isn't attended to can pass right in front of you unseen.", "It walked past her stall. She had time to see it, and nothing to spare for noticing it."] },
+      { q: "Mika says, \"I was counting and answering messages at once, so I was wide awake to everything.\" What does that suggest about her view of the table?", options: ["Little of it is likely to have been stored", "Being so busy made her notice more of it", "All of it is stored, and only has to be found"], a: 0, concept: "divided-attention",
+        why: ["Two tasks were already sharing one supply. The table got what was left.", "It feels like that. But each task takes from the others, and so does every swap between them.", "What was never attended to was mostly never stored. No amount of asking will find it."] },
+      { q: "Mid-count, a helper calls out ten prize numbers to Mika, one after another, before she has found a pen. What will she most likely write down?", options: ["All ten of them, since she heard them just now", "None of them, since nothing lasts without a pen", "A few of them, since ten is too many to hold"], a: 2, concept: "working-memory",
+        why: ["Just having heard them isn't enough. There is room for only a few separate things at once.", "A few will still be there. Working memory is small, not empty.", "Ten separate numbers won't fit, and she was already holding her count."] },
+      { q: "Another stallholder saw the grey coat too, and nobody has talked to him yet. When should you ask him what he saw?", options: ["In a week or so, when all the fuss has died down", "Any day will do, as it fades at a steady rate", "As soon as you can, since most is lost early"], a: 2, concept: "forgetting-curve",
+        why: ["By then much of the detail may have gone, and the chat will have had a week to work on him.", "It isn't steady. The curve drops fast at first and then flattens.", "The early loss is the steepest. Ask soon, and before he hears anybody else's version."] },
+      { q: "The second statement has a blue cloth on the table, \"like always\". The photo shows bare wood. Where did the cloth most likely come from?", options: ["From how that table looks at most fairs", "From a careful second look on that day", "From the message sent to the class chat"], a: 0, concept: "schema",
+        why: ["\"Like always\" gives it away. Her outline of the fair filled the gap with what is usual.", "A second look would have shown bare wood. The cloth wasn't there to be seen.", "The chat spoke of a toolbox and a man. It said nothing about a cloth."] },
+      { q: "The red toolbox is in the second statement, and not in the first. What is its most likely source?", options: ["Her own memory, which came back bit by bit", "Somebody's question in the class chat", "Her outline of what a thief usually carries"], a: 1, concept: "misinformation-effect",
+        why: ["Memories can come back, but this detail was handed to her that same evening. That is far likelier.", "The question took a man with a red toolbox for granted. Nine days later he is in her memory.", "A toolbox isn't part of most people's idea of a thief. And the chat named this very one, red and all."] },
+      { q: "Mika says, \"When I picture it, the caretaker's face just feels right.\" What else could make his face feel that way?", options: ["His grey coat, which is easy to remember", "Her good eyesight, even across the hall", "The photo that she was shown on Tuesday"], a: 2, concept: "source-confusion",
+        why: ["A coat isn't a face. At first she said that she hadn't seen one.", "She told us that she saw no face. Good eyes can't add one afterwards.", "It made his face familiar. She may be taking \"I've seen him\" for \"I saw him there\"."] },
+      { q: "She has gone from 50% to 100% sure. What does the rise tell you?", options: ["Little, since it came after praise", "A lot, since she has had time to think", "That she was too modest the first time"], a: 0, concept: "confidence-accuracy",
+        why: ["\"Well done\" makes people surer without giving them any more memory. The 50% is the number to keep.", "Time brought the chat, a photo and praise. None of them is a better look at the table.", "Nothing suggests it. At 50%, with no face seen, her first answer fits what she could have stored."] },
+      { q: "It is Saturday again, half an hour after the ship went. You want more of what Mika really saw, and nothing else. What is the best way?", options: ["Show her the photos of all the staff, one by one", "Stand her at her stall and ask what she saw", "Ask whether the thief was tall, and had a beard"], a: 1, concept: "retrieval-cues",
+        why: ["She saw no face. Photos would only make some faces familiar.", "The place itself brings back what was stored there, and the open question adds nothing.", "Each question hands her a detail. A tall man with a beard may be there next week."] },
+      { q: "The head says, \"She has slept on it nine times. By now her memory has settled and filled itself in.\" What is the best reply?", options: ["It would take far more than nine nights to fill in a face", "Sleep wears a memory away, so nothing can be left by now", "Sleep may settle what she took in, but it adds no face"], a: 2, concept: "consolidation",
+        why: ["No number of nights would do it. There was no face there to begin with.", "It is the other way round: on average, people keep a little more after sleep.", "Consolidation works on what was stored. \"I didn't see a face\" is what was stored."] }
+    ],
+    map: { claims: ["Mika's second statement is weak evidence against the caretaker.", "What it adds could have come from somewhere other than the hall.", "The red toolbox was in the class chat that same evening.", "At first she said that she hadn't seen a face.", "She is 100% certain now.", "She became certain only after the head said \"well done\"."],
+      model: [{ t: 0, j: null, d: 0 }, { t: 1, j: "because", d: 1 }, { t: 2, j: "because", d: 2 }, { t: 3, j: "because", d: 1 }, { t: 4, j: "but", d: 1 }, { t: 5, j: "but", d: 2 }] },
+    synthesis: { q: "The head says: \"Her second statement is fuller, and she's certain. I'm going to act on it.\" Write a short reply in a few bullets. Which statement deserves more weight, and why? How did the second one get fuller and surer? What should happen next?",
+      rubric: [
+        { t: "Gives the first statement more weight, and says why: it came sooner, and before anyone had suggested anything", concept: "forgetting-curve", rung: "Explain" },
+        { t: "Traces at least one added detail to where it probably came from: the chat, the photo or how things usually look", concept: "misinformation-effect", rung: "Explain" },
+        { t: "Explains why 100% now means less than 50% did then", concept: "confidence-accuracy", rung: "Explain" },
+        { t: "Says what Mika could hardly have stored while she was counting and answering messages", concept: "attention", rung: "Explain" },
+        { t: "Is fair to her: she isn't lying, and part of what she says, such as the grey coat, may well be right", concept: "reconstruction", rung: "Evaluate" },
+        { t: "Suggests a next step that doesn't lean on her memory, and that could also clear the caretaker", concept: "source-confusion", rung: "Evaluate" }] }
+  });
+
   M.spine();
 })();
