@@ -75,5 +75,74 @@
       good: "One or two of your events will still be plain bad luck, and that's normal. Pass if most of them are joined by \"so\" or \"but\", and each step costs more or leaves less of a way back. Ignore whether the plot is original, and how nicely each event is written.",
       ignore: IGNORE } });
 
+  /* ================= W7.2 · Kishotenketsu ================= */
+  C["creatives:W7.2"] = {
+    pages: [
+      { t: "A story in four parts", blocks: [
+        { p: "Three acts turn on a fight: someone wants something and has to pay for it. There is another shape, and it can turn without one." },
+        { list: ["起 KI, introduce: a person, a place, an ordinary thing.", "承 SHŌ, develop: a little more of the same. Nothing has to go wrong.", "転 TEN, turn: something new, from another angle. It seems not to belong.", "結 KETSU, bring together: now we see how it all belongs."] },
+        { callout: { t: "This lesson's skill", body: "Turn a story by adding something NEW, then join it to what we already know." } },
+        { p: "Put the four together and you have the name: kishōtenketsu (ki-shō-ten-ketsu)." }
+      ] },
+      { t: "Where it comes from", blocks: [
+        { list: ["It began in China, as a way to describe poems of four lines: open, continue, turn, close.", "Japan took it up, first for poetry.", "Today it is taught there for essays and talks too, and many four-panel comics follow it."] },
+        { callout: { t: "Don't overclaim it", body: "It isn't \"how Japanese stories work\". Most anime, novels and light novels are full of conflict. And a story in four parts may have a fight in it. It just doesn't NEED one." } },
+        { p: "You have probably read hundreds of these already. In a four-panel gag, panel three is the odd one, and panel four makes sense of it." }
+      ] },
+      { t: "One story, four parts", blocks: [
+        { ex: { label: "Two chairs", text: "KI. Every morning at seven, the old man on the corner puts two folding chairs outside his door.\n\nSHŌ. He sits in one of them and drinks his tea. At nine he folds them both and goes in. The people on the street have stopped wondering about the other chair.\n\nTEN. Three streets away, a nurse finishes her night shift. Today she takes the long way home.\n\nKETSU. It is ten to nine. The second chair has been in the sun since seven. She sits down in it, and he pours.", note: "Nobody wins and nobody loses. The story still moves, because we understand the chair in a new way." } },
+        { steps: ["Read it again and cover the last part.", "Ask: why are we suddenly with a nurse? That small itch is the turn doing its job.", "Uncover the last part. The itch goes."] }
+      ] },
+      { t: "The turn", blocks: [
+        { p: "The turn is the hardest part, because your hand will want to write a problem." },
+        { pair: { before: "One of the chairs breaks, and the old man falls.", after: "Three streets away, a nurse finishes her night shift.", why: "The first is a problem to solve. The second is a new piece that has to fit somewhere." } },
+        { list: ["Go to another PLACE: meanwhile, somewhere else.", "Go to another PERSON who touches the same thing.", "Go to another TIME: years before, or the morning after.", "Change the ANGLE: the same thing, seen from very close or very far away."] },
+        { callout: { t: "A turn is not a trick", body: "\"It was all a dream\" throws away the first two parts. A good turn makes them mean more." } }
+      ] },
+      { t: "Bringing it together", blocks: [
+        { p: "The last part puts the new thing beside the old ones. It doesn't say what we should learn." },
+        { pair: { before: "And so the old man and the nurse both understood that nobody has to be lonely.", after: "She sits down in it, and he pours.", why: "The first tells us the moral. The second lets us find it." } },
+        { steps: ["Pick one thing from the first half: the chair.", "Put the person or place from the turn next to it.", "Let one small action join them.", "Stop one sentence sooner than you want to."] }
+      ] },
+      { t: "Which shape, when?", blocks: [
+        { p: "Each shape leaves the reader with a different question." },
+        { list: ["Three acts: will they manage it, and what will it cost?", "Four parts: how do these things belong together?"] },
+        { ex: { label: "Nao again, with no fight at all", text: "KI. At the top of the hill, Nao always rings her bell twice.\n\nSHŌ. The street knows the sound. The florist takes her buckets in. The barber puts his light on.\n\nTEN. In the hospital above the hill, a boy who can't sleep has a notebook. There is a time on every line.\n\nKETSU. On Thursday it rained, and the bell was eleven minutes late. When it rang at last, a hand came out of a window on the third floor and waved.", note: "The same girl on the same hill as in the last lesson. This time nothing is at stake, and it still turns." } },
+        { callout: { t: "Read as a writer", body: "Find a four-panel comic or a quiet chapter you like. Which panel or page is the turn? What new thing does it bring in?" } }
+      ] },
+      { t: "Expected beginner output", blocks: [
+        { p: "This is what a first go at study c, \"Take out the fight\", often looks like (parts 3 and 4 only). It passes this unit's check." },
+        { beginner: { text: "3. There is a man who came to the market every year but this year he is in hospital. His daughter stands between the two stalls and holds up her phone so he can listen.\n4. He can hear the singing and the radio at the same time. He closes his eyes. He says that's exactly what summer sounds like. So the two sounds were good together all along.", note: "The last sentence explains the point, so it can go. But the phone call is a new place and a new person, nobody has to lose, and the two old sounds meet in it: a pass for this unit." } }
+      ] },
+      { t: "Quick reference", blocks: [
+        { list: ["起 introduce · 承 develop · 転 turn · 結 bring together.", "The turn brings something new, not something wrong.", "New place, new person, new time, new angle.", "The turn should itch: \"why are you telling me this?\"", "The end joins it to the first half, and explains nothing.", "Conflict is allowed. It just isn't needed."] }
+      ] }
+    ],
+    flashcards: [
+      ["What do the four parts of kishōtenketsu do, in order?", "Introduce, develop, turn, bring together (ki, shō, ten, ketsu)."],
+      ["Where did the four-part shape come from?", "Classical Chinese poetry: a way to describe how a four-line poem opens, continues, turns and closes. Japan took it up later."],
+      ["How is a turn different from a problem?", "A problem asks to be solved. A turn brings in something new that has to be fitted to what we know."],
+      ["What are four ways to make a turn?", "Go to another place, another person or another time, or see the same thing from a new angle."],
+      ["What does the last part of a four-part story do?", "It joins the new thing to the old ones, often through one small action, without stating a moral."],
+      ["Do all Japanese stories use kishōtenketsu?", "No. Most novels, anime and light novels have plenty of conflict. It's one shape among several."],
+      ["Why is \"it was all a dream\" a poor turn?", "It throws the first two parts away. A good turn makes them mean more."]
+    ]
+  };
+  CR.lesson({ id: "W7.2", unit: "W7", title: "Kishōtenketsu: a turn without a fight", min: 40, skill: "a turn that brings in something new, then joins up",
+    studies: [
+      { id: "a", t: "The missing turn", min: 10, tool: "desk",
+        give: "Two stories with the first, second and last parts written", vary: "The TURN only: two or three sentences each, so that the ending makes sense",
+        setup: "Parts 1, 2 and 4 are written. Write only part 3, the turn: two or three sentences. Bring in something new (a person, a place, a time or an angle). It isn't a problem or a fight. When it is right, part 4 will suddenly make sense.\n\nSTORY A\n1. Every evening at closing time, the librarian finds the same book on the wrong shelf.\n2. She puts it back. She used to be annoyed. Now she looks for it before she looks for her keys.\n3.\n\n4. On Friday she takes the book down herself. She puts it on the wrong shelf, a little lower than usual, where a small hand could reach.\n\nSTORY B\n1. The last train stops at Minami at 11:52. Nobody ever gets off.\n2. The guard opens the doors anyway. He counts to twenty, looks at the empty platform, and closes them.\n3.\n\n4. At 11:52 the guard opens the doors and counts to twenty. Then he lifts one hand to the lit window across the road.\n" },
+      { id: "b", t: "The missing end", min: 8, tool: "desk",
+        give: "Two stories with the first three parts written", vary: "The LAST part only: one to three sentences that join everything and explain nothing",
+        setup: "Parts 1, 2 and 3 are written. Write only part 4: one to three sentences. Join the new thing to the old ones with one small action. Don't tell us what it means.\n\nSTORY A\n1. Grandmother can't read the labels any more, so she knows her spices by their smell.\n2. She opens each jar, breathes in, and says the name aloud. She is never wrong.\n3. In a flat in Osaka, her grandson has burned his third dinner this week.\n4.\n\nSTORY B\n1. At the end of August, the school pool is drained.\n2. The caretaker sweeps the floor of the deep end. He finds four hairbands, a coin and half a pair of goggles, and he keeps them in a jar.\n3. In February, a girl stands at the fence in her winter coat. She is moving her arms, slowly, as if through water.\n4.\n" },
+      { id: "c", t: "Take out the fight", min: 15, tool: "desk",
+        give: "A four-part story that turns on a quarrel", vary: "Parts 3 and 4 only: turn it with something new, so that nobody has to win",
+        setup: "This story turns on a quarrel. Keep parts 1 and 2 exactly as they are. Write new parts 3 and 4, about 100 words in all, so that the story turns on something NEW and nobody has to win or lose.\n\n1. Two stalls stand side by side at the summer market. One sells grilled corn. The other sells shaved ice.\n2. The corn seller sings while he works. The ice seller turns her radio up, so that she won't hear him. This has gone on for nine summers.\n\nThe old version, for you to replace:\n3. On the last night, the corn seller moves his sign in front of her stall. She shouts. He shouts back. A crowd gathers to watch.\n4. The organiser makes him move it. The ice seller has won. She sells out by eight.\n\nYour version:\n3.\n\n4.\n" }
+    ],
+    check: { skill: "The turn brings in something new, and the end joins it up", rows: ["Does part 3 bring in something new, such as a person, a place, a time or an angle?", "Does part 4 join the new thing to the old ones without explaining it?"],
+      good: "Your turn may feel random, or much too neat. Both are normal for a first few. Pass if part 3 brings in something new instead of a fight, and part 4 joins it to the first half without telling us the lesson. Ignore how deep it is, and whether every sentence is pretty.",
+      ignore: IGNORE } });
+
   CR.spine();
 })();
