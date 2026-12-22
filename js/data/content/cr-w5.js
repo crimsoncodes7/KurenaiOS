@@ -144,5 +144,74 @@
       good: "It will feel rude to cut so much, and you may come in a little too late or hang on for one line too many. Pass if the want is under way in the first few lines and the scene stops soon after its turn. Ignore whether every sentence is graceful: polish and revision are Writing 8.",
       ignore: IGNORE } });
 
+  /* ================= W5.3 · 300 words with a turn ================= */
+  C["creatives:W5.3"] = {
+    pages: [
+      { t: "What fits in 300 words", blocks: [
+        { p: "300 words is about a page. It's enough for a whole scene, if you keep it to one of everything." },
+        { list: ["One place.", "One stretch of time, with no jumps.", "Two people.", "One want.", "One turn."] },
+        { h: "A rough budget" },
+        { list: ["The opening, about 70 words: who, where, the want.", "The push, about 120 words: two tries, both blocked.", "The turn, about 80 words.", "After it, about 30 words: one action, and out."] },
+        { callout: { t: "This lesson's skill", body: "A whole short scene that turns, from its late door to its early one." } },
+        { p: "The budget is a guide, not a rule. What matters is the shape: the push gets the most words, and very few come after the turn." }
+      ] },
+      { t: "The push: two different tries", blocks: [
+        { p: "The middle is where short scenes go flat. The usual reason is one try, repeated." },
+        { pair: { before: "\"Please let me.\" \"No.\" \"Please!\" \"I said no.\"", after: "\"One minute. I only want the tune.\" \"They've cut the power.\" \"There's a light on in your hut.\"", why: "Asking again isn't a second try. In the second version every line changes what the other person can say next." } },
+        { steps: ["Try the obvious way. It is blocked, with a REASON.", "Answer that reason. It is blocked again, a little less firmly.", "The second try costs something: a promise, a secret, some pride."] },
+        { callout: { t: "Give the obstacle a reason", body: "If the other person is only being difficult, the scene is a wall. If they have a reason, it's a scene." } }
+      ] },
+      { t: "A whole scene to read", blocks: [
+        { ex: { label: "The plan", text: "WANT: Ayame wants to record the rooftop carousel's tune before it is scrapped.\nIN THE WAY: the caretaker has been told not to switch it on.\nTURN: the music has been broken for years. The tune she remembers was him, whistling.\nAFTER: she points the recorder at him.", note: "Four lines, written before the scene." } },
+        { ex: { label: "The scene", text: "\"It's scrap in the morning,\" said the caretaker. \"I'm not to switch it on.\"\n\nAyame held up the recorder so that he could see how small it was. \"One minute. I only want the tune.\"\n\nBehind him the carousel stood under its cover at the edge of the department store roof. One painted hoof stuck out at the bottom. The wind kept lifting the cover and putting it down again.\n\n\"They've cut the power,\" he said.\n\n\"There's a light on in your hut.\"\n\nHe looked at the hut as if it had let him down. \"That's for the kettle. What do you want it for, anyway?\"\n\n\"My mum brought me up here every Sunday when I was small. I can remember all of the tune except how it ends.\" She hadn't meant to tell anyone that. She hummed what she had: up, up, down, a turn, and then nothing. \"See? It stops there. It's been stopping there for years.\"\n\nThe caretaker rubbed the back of his neck. Then he took a ring of keys off his belt, went into the hut and pulled something heavy.\n\nUnder the cover the horses began to go round. Ayame held out the recorder and waited. The motor hummed. Something knocked, once each time round. That was all.\n\n\"Where's the music?\" she said.\n\n\"Broke. Before you were born, I should think.\" He was watching the horses, not her. \"It was always going to be mended. But people brought their children up, and it was so quiet.\"\n\n\"I remember it, though.\"\n\n\"Yes,\" said the caretaker. His ears had gone red. \"Well. I used to whistle.\"\n\nThe horses went round. Ayame turned the recorder away from the carousel and held it up to him.\n\n\"From the beginning,\" she said.", note: "Read it once as a reader. The next page takes it apart." } }
+      ] },
+      { t: "Taking it apart", blocks: [
+        { list: ["The opening, 70 words. We come in on a \"no\". The want is in the second paragraph. One exact detail (the hoof) stands for the whole carousel.", "The push, 115 words. Try one: only a minute. Blocked: no power. Try two: she admits that she can't remember the end. That one costs her something, and it moves him.", "The turn, 84 words. It starts well: he switches it on. Then there is no music, and we find out why.", "After it, 23 words. One action and one line of speech. No thank-you, no walk home."] },
+        { p: "That is 292 words in all, and the shares are close to the budget." },
+        { h: "Compare the two ends" },
+        { p: "At the start she wants a machine's tune. At the end she wants his. Nobody has to say so, because the recorder moves." },
+        { callout: { t: "What to copy", body: "Copy the shape, not the style: a want, two different tries, a turn you can point to, and out." } }
+      ] },
+      { t: "Check your own", blocks: [
+        { steps: ["Read ONLY your first line and your last line. What is different between them?", "Underline the turn. If you can't find it, write it as one plain sentence, then put that sentence in.", "Count the tries. If the second repeats the first, make it cost something.", "Cut anything above the late door and anything below the early one."] },
+        { p: "Too long? Take one exchange out of the push. Leave the turn alone." },
+        { p: "Too short? You have probably rushed the push. Give the obstacle its reason." },
+        { callout: { t: "Leave it for a day", body: "If you can, check it tomorrow. You will see what is on the page instead of what you meant to write." } }
+      ] },
+      { t: "Expected beginner output", blocks: [
+        { p: "A usual first go at \"The whole scene\": two brothers, one telescope. It passes this unit's check." },
+        { beginner: { text: "\"You're not taking the telescope,\" Ryo said.\nShun was putting it in a box. \"Yes I am.\"\n\"It's both of ours. Dad gave it to both of us.\"\n\"I'm the oldest,\" said Shun. He put some jumpers on top of it.\nThe room looked really empty. There were marks on the wall where his posters used to be. Ryo sat on the bed. He was annoyed.\n\"You won't even use it. There's too many lights in the city.\"\n\"I might.\"\n\"I'll give you my bike.\"\nShun stopped. \"You love that bike.\"\n\"I know. So give me the telescope.\"\n\"I can't,\" said Shun.\n\"Why not?\"\nShun didn't answer so Ryo pulled the box over and took the jumpers out. The telescope was in two pieces. The glass at the end was cracked.\n\"I dropped it in March,\" Shun said. \"I was going to get it fixed and send it back and you would never know.\"\nRyo thought about all the times he had asked to use it and Shun had said it was too cloudy. It wasn't cloudy. He realised his brother had been lying but in a nice way.\nHe put the jumpers back and closed the box. \"Send it back when it's done,\" he said.", note: "It's short (206 words), \"He was annoyed\" names the feeling, and \"lying but in a nice way\" explains what we had already seen. But there is one want, the second try costs him his bike, and you can point to the turn (the telescope in two pieces): a pass for this unit." } }
+      ] },
+      { t: "Quick reference", blocks: [
+        { list: ["One place, one stretch of time, two people, one want, one turn.", "Plan in four lines first.", "About 70 opening, 120 push, 80 turn, 30 after.", "Two DIFFERENT tries. The second one costs something.", "The obstacle has a reason.", "First line and last line: what is different?", "Too long: cut from the push, never the turn."] }
+      ] }
+    ],
+    flashcards: [
+      ["What should a 300-word scene have only one of?", "One place, one stretch of time, one want and one turn."],
+      ["Which part of a short scene should get the most words?", "The push: the tries and what blocks them. Very few words come after the turn."],
+      ["Why is asking \"Please?\" again not a second try?", "It changes nothing. A second try takes a new way in, and it costs the person something."],
+      ["Why should the person in the way have a reason?", "Without one they are only a wall. With one, both sides want something, and the scene has two people in it."],
+      ["What does reading only the first and last lines of your scene tell you?", "Whether something has changed. If nothing is different, the scene hasn't turned."],
+      ["Your short scene is 80 words over. What do you cut first?", "One exchange from the push, plus anything before the late door or after the early one. Leave the turn alone."],
+      ["You can't find the turn in your draft. What should you do?", "Write the change as one plain sentence, then put that sentence into the scene."]
+    ]
+  };
+  CR.lesson({ id: "W5.3", unit: "W5", title: "300 words with a turn", min: 35, skill: "a whole short scene that turns",
+    studies: [
+      { id: "a", t: "Write the push", min: 12, tool: "desk",
+        give: "A scene's opening, its turn and its ending, all written", vary: "The PUSH: about 100 words, two different tries, both blocked with a reason",
+        setup: "The opening and the end of this scene are written. Write the middle: about 100 words in which Natsuki tries TWICE to get the mask, in two different ways, and the boy has a reason to say no each time. Don't give the ending away.\n\nWhat you know: Natsuki is sixteen, and she had a mask just like this one when she was small. She is back in the town for one night.\n\nNatsuki found it on a hook at the back of the stall, behind the dragons: a fox mask with one ear chipped.\n\n\"That one's not for sale,\" said the boy at the table.\n\n[write the push here]\n\nThe boy took the mask down and turned it over. Inside, in a small child's pencil, was a name. It was hers.\n\n\"You lent it to me,\" he said. \"Ten years ago. I bring it every summer, in case.\"\n\nNatsuki sat down on the crate next to his.\n" },
+      { id: "b", t: "The whole scene", min: 20, tool: "desk", target: 300,
+        give: "The full plan: who, where, the want, the obstacle, the turn and what comes after", vary: "The TELLING: about 300 words, from the late door to the early one",
+        setup: "Write this scene in about 300 words. The plan is done for you.\n\nWHO and WHERE: Ryo and his older brother Shun, in the bedroom they share. Shun moves out in the morning, and he is packing.\nWANT: Ryo wants Shun to leave the telescope behind.\nIN THE WAY: Shun says he is taking it, and won't say why.\nTURN: Ryo finds out that the telescope is broken. Shun was taking it away to have it mended before Ryo noticed.\nAFTER: one action from Ryo. Don't explain it.\n\nWhen you finish, delete this plan, so that the counter shows your scene's own words.\n\nYour scene:\n\n" }
+    ],
+    check: { skill: "One want, two tries and a turn", rows: ["Does someone try at least twice, in two different ways?", "Can you point to the line where the scene turns?"],
+      good: "It may run short or long, be nearly all talk, and explain itself once or twice. That is fine. Pass if someone wants one thing, tries for it twice, and you can point to the line where it turns. Ignore how deep the people are and the structure of any bigger story: those are the next two units.",
+      ignore: IGNORE } });
+
+  CR.unit("W5", { project: { t: "A scene of your own", after: "W5.3",
+    brief: "One place, two people, one want and one turn, in about 400 words. The place can be the room from your Writing 4 project.",
+    milestones: ["The plan in four lines: want, in the way, turn, after", "The first half, about 250 words: the late door and two different tries", "The second half, about 150 words: the turn, and out", "A pass on both doors, with one exact detail or one sound added, saved as a second version"] } });
+
   CR.spine();
 })();
