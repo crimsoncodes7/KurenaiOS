@@ -1897,5 +1897,568 @@ for line in sys.stdin:
         answer: "import re\n\nmessage = input()\nprint(re.sub(r\"\\d{6,}\", \"[number]\", message))" }; } }
   } });
 
-  /* the capstone goes here */
+  /* ================================================================
+     CPB From data to model
+     The track's capstone: a messy file, a split by date, a model written in
+     NumPy, honest scores and a model card. Both files are made up by a
+     program: north.csv has a real pattern in it, south.csv a weak one, so
+     one model beats its baseline on accuracy and the other does not.
+     Nothing is random, and the split dates keep every printed value and
+     every chance clear of a rounding edge, so another correct program
+     (Newton's method, say) prints the same text.
+     ================================================================ */
+  var NORTH =
+    "bike,date,kind,age,km,pads,hires,workshop,broke\n" +
+    "N001,2024-09-28,cargo,17,1188,3.0,65,50,1\nN002,2024-02-09,city,16,279,3.1,25,0,0\nN003,2024-10-13,city,23,699,3.3,39,0,0\nN004,2024-03-15,city,65,277,4.4,15,0,0\nN005,2024-08-10,city,70,442,3.6,89,0,0\n" +
+    "N006,2024-08-16,city,17,434,3.9,68,0,0\nN007,2024-01-23,cargo,30,981,3.7,49,0,0\nN008,2024-03-04,city,14,986,3.2,79,0,0\nN009,2024-09-29,electric,66,390,4.4,77,0,0\nN010,2024-01-22,city,22,913 km,3.2,48,0,0\n" +
+    "N011,2024-07-06,electric,46,419,4.2,129,0,0\nN012,2024-03-25,cargo,38,591,2.2,83,0,0\nN013,2024-07-19,electric,54,899,3.0,57,30,1\nN014,2024-01-05,electric,41,1684,1.8,110,40,1\nN015,2024-08-10,city,37,1724,1.2,74,85,1\n" +
+    "N016,2024-08-03,cargo,46,769,,101,100,1\nN017,2024-06-28,cargo,5,480,3.3,97,120,1\nN018,2024-04-16,cargo,62,1167,2.8,68,0,0\nN019,2024-07-29,city,41,659,3.5,41,0,0\nN020,2024-01-15,city,30,479,,86,0,0\n" +
+    "N021,2024-06-14,city,47,811,2.4,54,0,0\nN022,2024-05-29,CITY,2,1460,2.5,72,0,0\nN023,2024-08-14,electric,46,378,3.6,61,0,0\nN024,2024-10-16,city,58,586,3.6,100,0,0\nN025,2024-10-21,cargo,61,430,3.7,66,0,0\n" +
+    "N026,2024-03-28,electric,68,556,2.2,82,120,1\nN027,2024-07-17,cargo,45,1049,2.5,80,90,1\nN028,2024-09-25,city,26,519,4.0,41,0,0\nN029,2024-10-17,electric,4,1775,1.4,69,75,1\nN030,2024-08-29,city,68,623,3.1,115,0,0\n" +
+    "N031,2024-04-23,electric,47,789,3.9,79,0,0\nN032,2024-02-19,electric,37,972,2.9,53,0,0\nN033,2024-05-22,electric,52,193,3.3,77,0,0\nN034,2024-05-30,city,57,1426,2.2,102,60,1\nN035,2024-09-04,electric,48,946,2.5,77,30,1\n" +
+    "N036,2024-07-05,city,5,949,2.9,99,90,1\nN037,2024-07-02,city,66,325,4.0,102,0,0\nN038,2024-03-24,city,51,212,4.6,93,0,0\nN039,2024-09-27,city,67,1319,3.2,36,0,0\nN040,2024-01-08,electric,-1,903,2.8,53,0,0\n" +
+    "N041,2024-09-27,cargo,,2374,0.6,98,110,1\nN042,2024-03-02,electric,43,762,2.9,53,0,0\nN043,2024-06-22,city,46,1749,2.2,90,60,1\nN044,2024-05-05,city,70,752,3.7,87,0,0\nN045,2024-06-23,electric,35,355,2.7,56,0,0\n" +
+    "N046,2024-04-09,electric,41,162,3.7,48,0,0\nN047,2024-04-03,city,72,1419,3.2,77,105,1\nN048,2024-03-03,electric,37,728,3.2,65,0,0\nN049,2024-08-03,electric,50,751,2.9,67,0,0\nN050,2024-09-28,city,12,972,3.0,67,0,0\n" +
+    "N051,2024-05-15,cargo,47,1024,2.2,117,95,1\nN052,2024-09-24,city,55,157,4.2,61,0,0\nN053,2024-10-17,cargo,38,339,3.0,83,0,0\nN054,2024-04-09,city,65,1244,2.1,92,85,1\nN055,2024-09-17,CITY,38,550,4.1,95,0,0\n" +
+    "N056,2024-06-14,cargo,34,1072,,89,0,0\nN057,2024-07-06,cargo,70,901,1.8,72,65,1\nN058,2024-05-04,city,9,1238,2.6,15,0,0\nN059,2024-09-04,Electric,39,584,1.8,30,100,1\nN060,2024-06-26,electric,23,1226,1.7,27,0,0\n" +
+    "N061,2024-02-23,city,31,1302,1.7,111,105,1\nN062,2024-08-22,city,11,983,3.9,68,0,0\nN063,2024-02-11,city,17,461,3.3,75,0,0\nN064,2024-06-29,city,47,768,3.3,47,0,0\nN065,2024-10-01,electric,32,1170,2.4,38,0,0\n" +
+    "N066,2024-10-03,cargo,17,478,3.6,89,0,0\nN067,2024-05-11,electric,18,627,2.8,111,0,0\nN068,2024-04-20,city,55,809,3.1,70,0,0\nN069,2024-02-20,city,40,568,2.3,100,0,0\nN070,2024-08-29,city,7,1351,2.4,39,0,0\n" +
+    "N071,2024-07-10,electric,51,655,3.2,91,0,0\nN072,2024-08-24,electric,39,1219,2.7,53,120,1\nN073,2024-01-01,city,4,1155,3.5,90,0,0\nN074,2024-01-20,city,62,372,3.4,66,0,0\nN075,2024-01-29,electric,69,324,2.6,91,0,0\n" +
+    "N076,2024-10-26,city,3,377,3.5,49,0,0\nN077,2024-01-04,city,18,708,4.2,65,0,0\nN078,2024-07-22,city,64,1262,2.1,80,55,1\nN079,2024-09-12,city,28,141,4.7,64,0,0\nN080,2024-05-21,electric,14,808,3.1,85,35,1\n" +
+    "N081,2024-01-19,city,11,680,3.6,78,0,0\nN082,2024-09-26,electric,43,1001,3.2,81,0,0\nN083,2024-06-28,city,70,785,3.5,63,75,1\nN084,2024-09-03,cargo,31,851,3.5,64,0,0\nN085,2024-06-24,electric,37,275,4.2,108,0,0\n" +
+    "N086,2024-10-14,city,61,636,2.7,100,0,0\nN087,2024-05-04,cargo,30,612,3.2,112,0,0\nN088,2024-01-05,city,71,132,4.4,33,0,0\nN089,2024-02-04,cargo,37,438,3.0,89,0,0\nN090,2024-02-10,City,66,412,4.7,33,0,0\n" +
+    "N091,2024-08-11,electric,64,914,2.6,96,0,0\nN092,2024-03-26,city,18,572,4.1,121,0,0\nN010,2024-01-22,City,22,913,3.2,48,0,0\nN093,2024-01-18,city,44,854,,53,0,0\nN094,2024-01-14,city,31,243,3.6,97,0,0\n" +
+    "N095,2024-03-12,cargo,60,552,3.3,108,0,0\nN096,2024-06-11,electric,71,2663,0.8,94,120,1\nN097,2024-04-03,electric,36,1196,2.6,53,0,0\nN098,2024-08-24,city,51,1097,3.4,76,0,0\nN099,2024-05-09,city,29,228,4.5,25,0,0\n" +
+    "N100,2024-04-04,city,31,1178,3.1,97,0,0\nN101,2024-03-31,city,3,317,4.4,16,0,0\nN102,2024-02-04,cargo,68,1021,2.0,90,65,1\nN103,2024-07-29,city,6,2066,0.6,88,35,1\nN104,2024-05-12,cargo,35,894,3.2,107,0,0\n" +
+    "N105,2024-08-10,cargo,52,750,2.8,71,0,0\nN106,2024-10-24,city,18,305,2.4,99,0,0\nN107,2024-05-28,city,38,716,3.0,59,0,0\nN108,2024-03-05,city,39,436,2.7,61,0,0\nN109,2024-06-28,cargo,53,669,2.4,72,50,1\n" +
+    "N110,2024-03-16,city,64,376,3.3,80,0,0\nN111,2024-05-04,city,3,612,3.4,107,0,0\nN112,2024-06-27,cargo,34,1622 km,2.1,64,85,1\nN113,2024-04-23,cargo,52,509,3.1,95,0,0\nN114,2024-07-18,city,64,656,3.2,64,0,0\n" +
+    "N115,2024-08-03,city,52,615,3.5,66,40,1\nN116,2024-06-01,city,13,880,3.0,68,0,0\nN117,2024-02-20,city,7,741,3.1,35,0,0\nN118,2024-05-11,electric,36,1992,1.0,102,105,1\nN119,2024-01-27,city,5,905,2.1,98,35,1\n" +
+    "N120,2024-08-20,electric,71,451,4.5,84,0,0\nN121,2024-10-12,cargo,54,961,3.1,58,65,1\nN122,2024-02-04,city,45,298,3.7,45,0,0\nN123,2024-01-19,city,48,1566,1.3,93,110,1\nN124,2024-06-28,city,12,213,5.0,63,0,0\n" +
+    "N125,2024-05-27,city,36,72,4.6,70,0,0\nN126,2024-10-22,city,53,1156,1.8,44,0,0\nN127,2024-02-11,Electric,54,761,4.3,97,0,0\nN128,2024-08-01,cargo,41,1362,1.4,38,25,1\nN129,2024-09-03,electric,26,621,3.6,95,0,0\n" +
+    "N130,2024-06-26,cargo,68,258,4.4,71,0,0\nN131,2024-02-15,cargo,47,985,3.0,23,0,0\nN132,2024-03-27,cargo,30,266,2.9,52,0,0\nN133,2024-04-16,electric,2,557,4.5,101,0,0\nN134,2024-03-17,city,46,463,2.4,50,0,0\n" +
+    "N135,2024-05-02,city,28,1664,3.1,73,115,1\nN136,2024-05-21,electric,45,235,4.1,95,0,0\nN137,2024-05-25,electric,18,415,2.9,64,0,0\nN138,2024-10-18,cargo,43,1133,2.0,70,65,1\nN139,2024-04-02,cargo,44,540,2.4,86,0,0\n" +
+    "N140,2024-10-19,CITY,15,685,2.9,62,0,0\nN141,2024-04-21,electric,47,880,3.2,105,0,0\nN142,2024-09-11,cargo,68,994,3.2,53,95,1\nN143,2024-04-15,city,36,1071,3.4,81,0,0\nN144,2024-05-22,cargo,37,2464,0.9,32,80,1\n" +
+    "N145,2024-07-17,cargo,41,711,2.4,91,0,0\nN146,2024-07-10,electric,16,2033,1.1,32,30,1\nN147,2024-09-23,cargo,38,1590,1.3,64,60,1\nN148,2024-01-14,electric,6,984,2.9,62,70,1\nN149,2024-03-31,city,16,642,3.2,76,0,0\n" +
+    "N150,2024-01-09,city,58,1551,1.9,92,75,1\nN151,2024-10-17,electric,58,396,3.1,89,0,0\nN152,2024-01-29,electric,50,714,2.6,78,45,1\nN153,2024-06-07,electric,25,705,2.8,69,0,0\nN154,2024-07-31,electric,25,364,4.0,110,0,0\n" +
+    "N155,2024-09-27,electric,28,1953,0.4,60,60,1\nN156,2024-08-26,city,4,539,2.8,59,0,0\nN157,2024-08-20,electric,25,1225,,59,65,1\nN158,2024-10-22,electric,17,699,4.5,60,0,0\nN159,2024-07-31,city,26,517,3.9,65,0,0\n" +
+    "N160,2024-09-15,cargo,30,134,4.1,58,0,0\nN161,2024-07-31,city,13,1724,2.2,99,0,0\nN162,2024-07-19,city,56,1010,3.1,81,100,1\nN163,2024-04-28,city,29,503,3.9,80,105,1\nN164,2024-09-16,electric,46,338,3.5,133,0,0\n" +
+    "N165,2024-08-24,city,63,1207,3.1,68,60,1\nN166,2024-06-05,Electric,71,665,2.8,61,45,1\nN167,2024-04-30,city,25,323,2.9,77,0,0\nN168,2024-08-24, city,53,307,4.2,86,0,0\nN169,2024-05-10,electric,23,1281,3.2,66,0,0\n" +
+    "N170,2024-01-29,city,64,1075,2.3,69,60,1\nN171,2024-03-22,electric,48,1897,1.6,32,100,1\nN172,2024-05-09,City,8,983,3.1,84,0,0\nN173,2024-07-12,city,,1642,,67,120,1\nN174,2024-08-20,city,52,328,3.8,121,0,0\n" +
+    "N175,2024-01-02,city,24,761,3.3,67,0,0\nN176,2024-01-16,electric,46,597,4.3,82,0,0\nN177,2024-07-12,electric,41,1257,2.9,74,90,1\nN178,2024-02-02,city,21,271,,109,0,0\nN179,2024-01-20,cargo,33,801,3.3,95,0,0\n" +
+    "N180,2024-02-28,city,61,522,2.6,66,0,0\nN181,2024-07-06,CITY,65,1169,2.4,38,0,0\nN182,2024-08-28,cargo,20,758,3.1,,0,0\nN183,2024-08-25,electric,38,800,2.5,74,0,0\nN184,2024-09-12,city,32,1270,2.1,64,110,1\n" +
+    "N185,2024-02-28,city,48,225,4.1,99,0,0\nN186,2024-02-07,cargo,50,706,3.3,75,0,0\nN187,2024-07-11,city,26,195,3.5,95,0,0\nN188,2024-05-01,electric,13,639,2.5,76,0,\nN189,2024-02-05,city,55,692,4.1,49,35,1\n" +
+    "N190,2024-09-08,City,51,334,3.7,90,0,0\nN191,2024-06-24,electric,55,617,2.3,104,115,1\nN192,2024-02-05,cargo,20,727,2.9,54,110,1\nN193,2024-05-11,city,45,449,3.5,72,0,0\nN194,2024-08-27,city,31,522,4.8,65,0,0\n" +
+    "N195,2024-02-14,electric,48,855,2.6,114,40,1\nN196,2024-08-23,city,59,450,3.3,71,0,0\nN197,2024-10-13,city,21,894,3.5,51,0,0\nN198,2024-02-18,city,4,1110,2.7,74,35,1\nN199,2024-08-23,cargo,48,1665,2.5,62,115,1\n" +
+    "N200,2024-08-22,cargo,50,786,3.7,118,110,1\nN201,2024-01-21,city,43,857,1.6,57,0,0\nN202,2024-02-26,city,36,449,3.3,72,0,0\nN203,2024-08-23,electric,30,830,2.6,95,0,0\nN204,2024-09-11,electric,35,873,3.2,85,0,0\n" +
+    "N205,2024-08-27,city,15,1095,3.1,9,0,0\nN206,2024-04-22,city,8,1333,2.9,121,0,0\nN106,2024-10-24,city,18,305,2.4,99,0,0\nN207,2024-04-29,cargo,11,347,2.7,53,0,0\nN208,2024-03-25,cargo,45,1638,1.7,103,110,1\n" +
+    "N209,2024-09-12,city,34,1261,2.5,105,0,0\nN210,2024-10-17,city,16,194,3.9,74,0,0\nN211,2024-08-10,city,41,580,3.5,70,0,0\nN212,2024-09-10,city,54,20 km,3.3,77,0,0\nN213,2024-08-27,city,6,503,3.8,58,0,0\n" +
+    "N214,2024-02-17,city,31,1440,1.7,78,0,0\nN215,2024-03-16,city,51,574,4.2,80,0,0\nN216,2024-09-27,electric,7,439,3.9,21,0,0\nN217,2024-01-07,city,53,869,2.7,40,0,0\nN218,2024-02-17,city,65,1346,1.6,74,35,1\n" +
+    "N219,2024-10-17,cargo,26,915,3.4,59,0,0\nN220,2024-01-02,electric,31,516,3.9,14,0,0\nN221,2024-03-15,city,53,580 km,2.7,63,0,0\nN222,2024-05-30,city,54,565,3.0,96,0,0\nN223,2024-06-16,city,68,436,3.8,66,85,1\n" +
+    "N224,2024-10-16,city,36,532,2.9,76,0,0\nN225,2024-07-19,electric,28,950 km,3.0,108,90,1\nN226,2024-07-31,city,57,1275,3.6,82,0,0\nN227,2024-01-20,electric,34,442,3.9,70,0,0\nN228,2024-08-27,city,63,511,3.8,68,0,0\n" +
+    "N229,2024-08-12,cargo,14,524,3.2,88,0,0\nN230,2024-08-02,electric,6,1345,1.8,27,0,0\nN231,2024-08-16,city,67,1573,,89,30,1\nN232,2024-06-06,cargo,34,496,3.9,85,0,0\nN233,2024-05-24,electric,18,1247,2.4,42,0,0\n" +
+    "N234,2024-08-26,Cargo,37,1773,1.1,104,65,1\nN235,2024-06-26,electric,69,646,2.8,70,0,0\nN236,2024-06-13,city,999,890,3.5,103,0,0\nN237,2024-08-29,cargo,69,172,3.5,45,0,0\nN238,2024-01-03,city,21,1217,2.5,58,0,0\n" +
+    "N239,2024-04-24,city,3,790,3.6,50,0,\nN240,2024-08-08,electric,5,793,2.8,92,0,0\nN241,2024-02-05,cargo,45,766,3.4,71,0,0\nN242,2024-08-20,city,10,579,2.7,69,0,0\nN223,2024-06-16,city,68,436,3.8,66,85,1\n" +
+    "N243,2024-05-29,city,51,1473,1.6,114,75,1\nN244,2024-05-19,electric,42,451,3.1,60,0,0\nN245,2024-02-22,city,27,310,4.2,85,0,0\nN246,2024-07-06,electric,51,1896,2.9,59,100,1\nN247,2024-08-19,ELECTRIC,10,528,3.4,101,0,0\n" +
+    "N248,2024-05-05,cargo,63,540,3.4,77,0,0\nN249,2024-02-24,electric,55,870,2.7,86,100,1\nN250,2024-05-23,city,66,552,4.7,88,0,0\nN251,2024-07-06,cargo,65,1068,2.8,87,30,1\nN252,2024-03-16,electric,,396,3.5,93,0,0\n" +
+    "N253,2024-08-27,city,61,682,1.9,95,95,1\nN254,2024-09-11,electric,51,1235,1.9,148,105,1\nN255,2024-02-01,electric,70,316,4.8,65,0,0\nN256,2024-07-20,city,4,458,3.6,86,0,0\nN257,2024-06-26,cargo,42,792,3.2,42,0,0\n" +
+    "N258,2024-03-26,city,9,550,4.0,62,0,0\nN259,2024-10-11,city,18,483,3.6,71,0,0\nN260,2024-05-07,electric,15,651,3.8,103,0,0\nN261,2024-06-03,electric,40,97,3.8,95,0,0\nN262,2024-06-06,city,41,1118,3.1,92,0,0\n" +
+    "N263,2024-05-02,electric,,364,4.4,95,0,0\nN264,2024-08-26,cargo,36,418,,85,0,0\nN265,2024-07-29,cargo,28,609,3.3,98,0,0\nN266,2024-06-04,electric,53,271,2.7,68,0,0\nN267,2024-05-18,cargo,46,873,3.0,75,0,0\n" +
+    "N268,2024-08-23,city,11,649,3.2,63,0,0\nN269,2024-06-23,electric,53,890,2.7,101,0,0\nN270,2024-03-23,cargo,69,1388,2.5,25,60,1\nN271,2024-03-24,City,15,1853,2.6,50,0,0\nN272,2024-09-09,city,33,854,2.3,95,0,0\n" +
+    "N273,2024-07-02,electric,9,635,3.1,40,0,0\nN274,2024-03-17,electric,20,1046,1.7,43,105,1\nN275,2024-07-23, city,27,525,3.9,41,0,0\nN276,2024-08-24,city,34,597,4.1,70,0,0\nN277,2024-03-04,electric,66,859,3.4,82,0,0\n" +
+    "N278,2024-07-24,electric,14,1992,2.0,84,30,1\nN279,2024-09-09,cargo,23,701,3.3,104,0,0\nN280,2024-05-11,cargo,8,624,2.2,116,85,1\nN281,2024-02-06,electric,16,770,2.2,63,0,0\nN282,2024-01-04,cargo,22,1104,2.6,79,0,0\n" +
+    "N283,2024-07-25,city,2,1338,2.5,29,0,0\nN284,2024-06-21,cargo,49,801,3.6,43,0,0\nN285,2024-10-13,cargo,71,2290,0.8,33,90,1\nN286,2024-06-25,city,28,1934,1.8,92,35,1\nN287,2024-06-13,electric,9,549,4.1,92,0,0\n" +
+    "N288,2024-10-22,city,44,522,4.2,66,0,0\nN289,2024-04-06,electric,,146 km,3.7,65,0,0\nN290,2024-09-01,cargo,17,1483,1.4,86,60,1\nN291,2024-07-04,city,12,1342,2.7,110,0,0\nN292,2024-04-07,city,39,885,3.8,40,0,0\n" +
+    "N293,2024-07-06,electric,13,535,3.6,59,0,0\nN294,2024-08-02,electric,62,306,4.3,61,0,0\nN295,2024-09-27,cargo,43,368,3.4,108,0,0\nN296,2024-02-10,city,26,1458,2.7,82,100,1\nN297,2024-04-16,city,35,1163,3.2,47,0,0\n" +
+    "N298,2024-01-08,city,59,414,,85,0,0\nN299,2024-02-19,city,31,440,2.4,40,0,0\nN300,2024-03-23,cargo,66,616 km,3.6,46,0,0\n";
+  var SOUTH =
+    "bike,date,kind,age,km,pads,hires,workshop,broke\n" +
+    "S001,2024-06-25,electric,29,177,3.9,50,0,0\nS002,2024-09-23,city,51,1111 km,3.0,29,120,1\nS003,2024-07-07,cargo,62,2094,0.6,100,25,1\nS004,2024-02-01,city,69,632,3.4,108,0,0\nS005,2024-08-07,city,10,387,4.3,82,0,0\n" +
+    "S006,2024-03-12,city,58,799,3.2,93,0,0\nS007,2024-02-06,cargo,30,577,3.3,71,80,1\nS008,2024-03-27,electric,47,1490,2.8,28,0,0\nS009,2024-07-27,city,3,336,3.8,53,0,0\nS010,2024-07-07,city,5,668,3.2,59,0,0\n" +
+    "S011,2024-08-14,city,14,658,3.4,82,0,0\nS012,2024-05-05,city,57,782,3.8,92,0,0\nS013,2024-06-30,cargo,47,1241,2.3,29,0,0\nS014,2024-08-13,electric,22,1144,1.7,67,95,1\nS015,2024-02-22,electric,28,636,2.6,4,45,1\n" +
+    "S016,2024-08-03,cargo,14,1720 km,1.3,91,50,1\nS017,2024-06-21,city,58,376,3.6,68,0,0\nS018,2024-05-12,city,50,1430,2.6,99,0,0\nS019,2024-06-08,city,48,299,3.8,39,0,0\nS020,2024-03-28,city,3,1435,2.3,86,0,0\n" +
+    "S021,2024-04-28,electric,39,1033,1.9,45,20,1\nS022,2024-04-18,city,3,537,4.1,56,0,0\nS023,2024-02-16,city,59,1123,2.1,67,50,1\nS024,2024-05-09,city,46,876,2.9,71,0,0\nS025,2024-05-26,electric,51,890,2.8,34,0,0\n" +
+    "S026,2024-03-02,city,10,969,2.7,67,0,0\nS027,2024-03-09,electric,68,327,3.5,107,0,0\nS028,2024-06-04,electric,57,811,3.2,54,0,0\nS029,2024-03-27,city,14,433,4.2,95,0,0\nS030,2024-04-03,city,69,244,3.8,73,0,0\n" +
+    "S031,2024-05-31,electric,66,475,3.3,42,0,0\nS032,2024-07-05,cargo,46,820,2.1,66,50,1\nS033,2024-03-17,electric,61,890,3.8,110,0,0\nS034,2024-03-28,city,22,561,3.1,37,0,0\nS035,2024-02-20,city,35,803,,65,0,0\n" +
+    "S036,2024-02-06,city,68,836,3.2,94,0,0\nS037,2024-05-06,electric,26,590,3.9,46,0,0\nS038,2024-06-05,city,20,1459,2.0,50,0,0\nS039,2024-08-07,city,6,464,4.1,51,0,0\nS016,2024-08-03,Cargo,14,1720,1.3,91,50,1\n" +
+    "S040,2024-08-10,electric,55,846 km,2.6,19,0,0\nS041,2024-08-11,electric,23,458,3.5,24,0,0\nS042,2024-09-27,cargo,63,473,3.5,69,0,0\nS043,2024-02-02,electric,69,1420,2.3,73,115,1\nS044,2024-03-19,cargo,46,710,3.0,80,0,0\n" +
+    "S045,2024-05-27,city,34,1670,2.5,44,45,1\nS046,2024-05-28,CITY,28,545,4.0,90,0,0\nS047,2024-08-31,city,39,1228,1.8,86,60,\nS048,2024-03-23, city,47,574,3.6,77,0,0\nS049,2024-09-04,city,44,1496,1.8,44,0,0\n" +
+    "S050,2024-09-04,electric,24,875,3.3,88,0,0\nS051,2024-08-19,city,60,2170,1.3,74,0,0\nS052,2024-08-07,city,40,1704,2.0,81,0,0\nS053,2024-05-02,city,71,840,2.3,59,0,0\nS054,2024-06-12,electric,60,573,4.2,88,0,0\n" +
+    "S055,2024-04-16,cargo,6,576,3.1,64,0,0\nS056,2024-09-15,cargo,11,579,3.4,61,0,0\nS057,2024-05-12,cargo,17,1530,2.0,85,85,1\nS058,2024-02-25,cargo,30,1435,2.7,83,0,0\nS059,2024-08-11,city,20,1875,2.6,95,0,0\n" +
+    "S060,2024-09-22,cargo,60,2172,1.3,73,75,1\nS061,2024-05-21,city,41,359,2.7,84,0,0\nS062,2024-06-03,city,67,313,3.0,62,0,0\nS063,2024-08-19,electric,4,1341,2.6,46,0,0\nS064,2024-03-09,electric,999,298,4.6,87,0,0\n" +
+    "S065,2024-02-01,electric,15,772,3.3,71,0,0\nS066,2024-05-15,electric,53,919,3.2,26,0,0\nS067,2024-05-31,city,53,1661,,103,85,1\nS068,2024-06-05,cargo,52,764,2.5,66,0,0\nS069,2024-02-28,electric,47,736,3.0,65,0,0\n" +
+    "S070,2024-08-02,cargo,68,642,3.9,24,0,0\nS071,2024-02-29,electric,12,395,4.4,68,0,0\nS072,2024-03-08,city,12,1373,1.6,40,45,1\nS073,2024-06-26,city,10,651,2.3,,0,0\nS074,2024-03-20,electric,25,351,4.2,12,0,0\n" +
+    "S075,2024-06-01,cargo,57,329,3.4,84,115,1\nS076,2024-04-01,electric,4,583,3.4,95,20,1\nS077,2024-06-05,city,10,198,4.2,61,0,0\nS078,2024-02-03,electric,52,1492,2.5,81,110,1\nS079,2024-05-22,cargo,21,2860,0.4,34,105,1\n" +
+    "S080,2024-05-28,city,30,496,4.2,58,0,0\nS081,2024-04-10,city,66,1462,1.6,61,0,0\nS082,2024-02-09,city,13,188,3.3,100,0,0\nS083,2024-04-17,city,67,680,3.0,72,90,1\nS084,2024-08-21,City,66,742,4.3,55,0,0\n" +
+    "S085,2024-04-06,electric,57,1219,1.7,53,30,1\nS086,2024-08-14,city,3,285,4.1,111,0,0\nS087,2024-06-22,city,28,261,4.1,60,0,0\nS088,2024-02-27,cargo,68,358,3.8,46,0,0\nS089,2024-02-28,city,70,699,2.8,75,0,0\n" +
+    "S090,2024-04-01,electric,21,268,2.6,110,0,0\nS091,2024-04-05,cargo,36,959,2.8,82,45,1\nS092,2024-05-28,electric,57,431,3.5,99,0,0\nS093,2024-05-21,cargo,63,538,3.0,63,0,0\nS094,2024-07-22,city,29,980,2.3,68,35,1\n" +
+    "S095,2024-09-27,city,7,611,3.0,40,0,0\nS096,2024-04-14,cargo,61,886,,84,0,0\nS097,2024-06-19,city,41,461,2.2,99,95,1\nS098,2024-03-01,electric,68,1563,2.2,53,0,0\nS099,2024-07-29,electric,71,449,4.6,44,0,0\n" +
+    "S100,2024-03-26,cargo,21,405,4.1,54,0,0\nS101,2024-03-14,electric,68,891,3.1,61,0,0\nS102,2024-02-26,city,58,798,4.7,53,0,0\nS103,2024-02-22,city,23,1016,3.0,67,0,\nS104,2024-06-07,electric,53,508,3.4,44,115,1\n" +
+    "S105,2024-05-07,city,29,438,3.0,35,35,1\nS106,2024-02-23,cargo,,1365,3.2,46,0,0\nS107,2024-02-13,city,19,725 km,3.6,58,85,1\nS108,2024-04-28,electric,60,1452,2.0,59,45,1\nS109,2024-04-02,Electric,28,504,4.1,79,0,0\n" +
+    "S110,2024-06-29,cargo,56,278,3.5,78,0,0\nS111,2024-04-21,city,25,1473,1.6,36,20,1\nS112,2024-07-04,cargo,48,615,2.3,93,0,0\nS113,2024-03-19,electric,64,418,4.5,48,0,0\nS114,2024-04-17,city,44,1103,3.1,98,0,0\n" +
+    "S115,2024-09-12,cargo,29,1130,1.5,53,0,0\nS116,2024-09-08,city,46,486,2.8,94,0,0\nS117,2024-07-26,electric,24,883,1.8,105,0,0\nS118,2024-02-24,electric,14,554,4.1,34,0,0\nS119,2024-05-16,cargo,23,1969,1.2,93,30,1\n" +
+    "S120,2024-08-23,city,38,313,4.2,97,80,1\nS121,2024-09-01,city,41,657,3.3,80,0,0\nS122,2024-04-18,city,64,311,3.8,74,0,0\nS123,2024-07-05,electric,4,781,2.7,77,0,0\nS124,2024-08-22,electric,39,399,3.8,53,0,0\n" +
+    "S125,2024-07-16, city,69,1550,2.8,83,0,0\nS126,2024-05-29,cargo,62,723,2.9,61,0,0\nS127,2024-06-28,cargo,64,1106,2.8,84,0,0\nS128,2024-04-15,electric,50,477,3.4,47,0,0\nS129,2024-04-07,electric,50,318,4.4,26,0,0\n" +
+    "S130,2024-07-11,ELECTRIC,65,1275,2.2,101,0,0\nS131,2024-09-08,electric,61,426,5.0,101,0,0\nS132,2024-03-10,electric,35,736,3.1,56,0,0\nS133,2024-04-03,city,-1,264,3.9,23,0,0\nS134,2024-06-15,city,19,658,2.9,83,0,0\n" +
+    "S135,2024-02-10,electric,60,835,3.7,63,0,0\nS136,2024-03-16,city,46,519,3.5,70,85,1\nS137,2024-04-05,electric,48,617,3.3,87,0,0\nS138,2024-07-20,electric,44,558,2.3,27,0,0\nS139,2024-02-26,city,16,704,3.0,55,0,0\n" +
+    "S140,2024-05-05,city,52,1031,3.1,35,35,1\nS141,2024-06-09,cargo,12,1152,3.4,67,0,0\nS142,2024-02-14,city,46,416,4.3,49,0,0\nS143,2024-08-13,city,6,432,4.0,58,0,0\nS144,2024-03-15,city,23,760,3.0,83,55,1\n" +
+    "S145,2024-05-31,electric,44,1798,3.1,58,0,0\nS146,2024-08-11,city,54,1486,1.6,77,0,0\nS147,2024-07-05,electric,,820,3.5,66,0,0\nS148,2024-05-03,electric,18,1212,3.2,60,0,0\nS149,2024-07-03,cargo,47,1208,1.9,76,0,0\n" +
+    "S150,2024-06-17,electric,45,703,3.1,82,0,0\nS151,2024-08-28,electric,24,816,2.7,74,75,1\nS152,2024-08-02,electric,42,996,2.0,93,0,0\nS153,2024-06-03,city,56,536,3.9,51,0,0\nS154,2024-06-09,electric,49,858,2.8,61,115,1\n" +
+    "S155,2024-04-30,city,66,923,2.5,72,0,0\nS156,2024-02-06,city,13,872,,66,0,0\nS157,2024-05-28,city,58,1284,3.1,70,0,0\nS158,2024-08-12,city,71,646,3.0,90,40,1\nS031,2024-05-31,electric,66,475,3.3,42,0,0\n" +
+    "S159,2024-09-05,city,71,1933,0.7,51,0,0\nS160,2024-07-14,city,37,224,4.9,90,0,0\n";
+  K.capstone("CPB", {
+    minutes: 300,
+    summary: "A messy file, a model you write yourself in NumPy, and a one-page report that says honestly how good it is.",
+    fs: { "north.csv": NORTH, "south.csv": SOUTH },
+    quiz: [
+      { q: "A gap in a test row is filled with the median of…", opts: ["the test rows", "all the rows", "the training rows", "the row's own numbers"], ans: 2, lesson: "PB2.1", why: "Every number you fill or scale with is learned from the training part, then used unchanged on the test part." },
+      { q: "One row in ten is a 1. A model says 0 every time. Its recall is…", opts: ["0", "0.1", "0.5", "0.9"], ans: 0, lesson: "PB2.3", why: "It finds none of the real 1s. Its accuracy is 0.9, which is why accuracy alone can mislead." },
+      { q: "In logistic regression, `p` is the predicted chance and `y` the label. The slope of the loss for one weight is the mean of…", opts: ["`(p - y) ** 2`", "`p * (1 - p)`", "`y * np.log(p)`", "`(p - y) * x`"], ans: 3, lesson: "PB1.5", why: "The error times the input, averaged over the rows. The squared error belongs to linear regression." },
+      { q: "A model scores 0.99 on its training rows and 0.71 on the test rows. It is…", opts: ["learning too slowly", "overfitting", "well tuned", "underfitting"], ans: 1, lesson: "PB2.4", why: "It has memorised its own rows. A model that underfits does badly on both parts." },
+      { q: "A model gets 80 of 100 test rows right. The rough 95% margin is…", opts: ["0.01", "0.04", "0.08", "0.20"], ans: 2, lesson: "PB2.9", why: "1.96 * sqrt(0.8 * 0.2 / 100) is about 0.08, so the accuracy is roughly 0.72 to 0.88." }
+    ],
+    brief: [
+      "A bike-hire company inspects its bikes and wants to know which ones will **break down in the next 30 days**. Take its file all the way to a model, and report honestly on what you built.",
+      "`main.py` reads commands, one a line, and answers each. Use NumPy and the standard library only: you write the model yourself.",
+      { h: "The files" },
+      "`north.csv` and `south.csv` are inspections from two depots. Both are **made up** for this capstone. One row is one inspection:",
+      { table: { head: ["Column", "What it holds"], rows: [
+        ["`bike`, `date`", "the bike's number, and the day it was inspected, such as `2024-07-15`"],
+        ["`kind`", "`city`, `cargo` or `electric`"],
+        ["`age`", "the bike's age in months"],
+        ["`km`", "kilometres since its last service"],
+        ["`pads`", "millimetres of brake pad left"],
+        ["`hires`", "hires in the last month"],
+        ["`workshop`", "minutes in the workshop in the 30 days **after** the inspection"],
+        ["`broke`", "the label: 1 if it broke down in those 30 days, 0 if not"]
+      ] } },
+      { h: "Cleaning, in this order" },
+      { ul: [
+        "Strip the spaces round every value, and put `kind` in lower case.",
+        "Some `km` values have a unit, such as `1107 km`. Remove it. Count these over every row in the file.",
+        "Remove a row when an earlier row now has all the same values.",
+        "Remove rows with no label.",
+        "An age below 0 or above 240 is impossible. Make it a gap.",
+        "Count the gaps, but do not fill them yet. The impossible ages are gaps too."
+      ] },
+      { h: "The split" },
+      { ul: [
+        "Rows dated **before** the split date are for training. That date and later are the test rows.",
+        "The model will be used on future inspections, so it is tested on later ones.",
+        "Everything the model learns comes from the training rows: medians, means, spreads and weights."
+      ] },
+      { h: "The model" },
+      { ul: [
+        "Logistic regression on six features, in this order: `age`, `km`, `pads`, `hires`, then two flags, `cargo` and `electric`.",
+        "A flag is 1 for that kind and 0 for the rest. A city bike has 0 in both, so it needs no flag. Any other kind counts as city.",
+        "`workshop` is **not** a feature. It is filled in after a breakdown, so on the day of an inspection nobody knows it.",
+        "Fill each gap with the training median (`np.nanmedian`).",
+        "Then standardise the four number columns with the mean and `np.std` of the filled training rows. Leave the flags as 0 and 1.",
+        "Start every weight and `b` at 0. The loss is the mean cross-entropy, with nothing added.",
+        "Train until the loss stops falling. Using every row in each step, a rate of 0.5 and 3000 steps is enough. Stopping early gives other weights.",
+        "The mechanics chose the threshold before any training: check a bike when its chance is **0.30 or more**. A missed breakdown costs more than a wasted check."
+      ] },
+      { h: "The commands" },
+      { table: { head: ["Command", "Answer"], rows: [
+        ["`load <file>`", "cleans the file and prints the report in milestone 1; forgets the last split and model"],
+        ["`split <date>`", "the size of each part and how many broke down; forgets the last model"],
+        ["`columns`", "from the training rows, the mean of each number column for the bikes that were fine and the ones that broke, gaps ignored, to 1 decimal place"],
+        ["`baseline`", "the commonest training label (0 on a tie), and the test accuracy of always saying it"],
+        ["`train`", "the rows used, the loss before and after, then each weight and `b` (called `start`) with its sign"],
+        ["`predict <age> <km> <pads> <hires> <kind>`", "the chance, then `check it` or `leave it`; `?` is a gap, and `kind` may be in any case"],
+        ["`test`", "the confusion matrix, accuracy, precision and recall on the test rows, then the accuracy on the training rows"],
+        ["`card`", "the model card in milestone 5"],
+        ["`help`", "`Commands: load <file>, split <date>, columns, baseline, train, predict <age> <km> <pads> <hires> <kind>, test, card, help, quit`"],
+        ["`quit`", "`Goodbye.` and the program ends"]
+      ] } },
+      { ul: [
+        "A blank line is ignored. When the input runs out, the program ends quietly.",
+        "Chances, weights and shares print with `.2f`, and the loss with `.3f`. Round only when you print.",
+        "In `columns` and `train`, names are left-aligned in 10. In `test` the names are left-aligned in 8. Columns of numbers are right-aligned in 8."
+      ] },
+      { h: "Scores and margins" },
+      { ul: [
+        "Every score is a share, `right / total`. Its margin is `1.96 * sqrt(p * (1 - p) / total)`: a rough 95% interval.",
+        "`test` and `baseline` print `0.81 give or take 0.07 (94 of 116)`, or `n/a (0 of 0)` when there is nothing to divide by.",
+        "The card prints the two ends instead: `0.81, from 0.74 to 0.88`, or `n/a`. Keep the ends inside 0 to 1.",
+        "**Strongest number** is the one of `age`, `km`, `pads` and `hires` with the largest weight, ignoring its sign.",
+        "**On accuracy** says `better than the baseline` only when the accuracy minus its margin is above the baseline's accuracy. If not, it says `not shown to be better than the baseline`."
+      ] },
+      { h: "When something is missing" },
+      { table: { head: ["What happened", "What to print"], rows: [
+        ["no such file", "`No file called west.csv.` (what was loaded before stays)"],
+        ["`load` alone", "`Load which file?`"],
+        ["any command that needs a file, before one is loaded", "`Load a file first.`"],
+        ["`columns`, `baseline`, `train`, `predict`, `test` or `card` before a split", "`Split the data first.`"],
+        ["`predict`, `test` or `card` before training", "`Train a model first.`"],
+        ["`split` without a real date", "`Use: split <date>, such as 2024-08-01`"],
+        ["a split that leaves a part empty", "`Both parts need rows.` (the last split stays)"],
+        ["`predict` with the wrong number of words, or a word that is not a number", "`Use: predict <age> <km> <pads> <hires> <kind>`"],
+        ["anything else", "`Unknown command: dance. Type help.`"]
+      ] } },
+      { ul: [ "Check them in that order: the file, then the split, then the model, then the words of the command." ] },
+      call("tip", "No seed to set", [
+        "Nothing here is random: the split is by date and the weights start at 0.",
+        "So any program that follows the rules prints the same answers, however it is written."
+      ]),
+      { h: "Going further, on your own computer" },
+      { ul: [
+        "This part is optional, and no test checks it.",
+        "**ONNX** is a file format for trained models, so that one language can train a model and another can run it.",
+        "Train the same model with scikit-learn, save it with the `skl2onnx` package, and load it in C# with the `Microsoft.ML.OnnxRuntime` package.",
+        "scikit-learn's `LogisticRegression` adds a penalty on large weights by default, so its weights will differ a little from yours."
+      ] }
+    ],
+    starter: P`
+"""From data to model. north.csv and south.csv are beside this file."""
+import csv
+import sys
+
+import numpy as np
+
+NUMBERS = ["age", "km", "pads", "hires"]
+FLAGS = ["cargo", "electric"]
+CHECK_AT = 0.30
+
+
+def main():
+    for line in sys.stdin:
+        words = line.split()
+        if not words:
+            continue
+        match [words[0].lower(), *words[1:]]:
+            case ["quit", *_]:
+                print("Goodbye.")
+                break
+            # milestone 1: load, help and anything else
+
+
+if __name__ == "__main__":
+    main()`,
+    milestones: [
+      { id: "m1", title: "Load and clean", about: "The command loop, load with its report, help, quit, and the messages for a missing file and an unknown command.", cases: [
+        { stdin: "load north.csv\nquit\nload south.csv", out: "Read 303 rows from north.csv\nUnits removed from km: 7\nRepeated rows removed: 3\nRows with no label removed: 2\nImpossible ages made gaps: 2\nGaps: age 7, km 0, pads 10, hires 1\nKept 298 rows, 82 broke down\nGoodbye." },
+        { stdin: "columns\nload south.csv\n\nload north.csv", out: "Load a file first.\nRead 162 rows from south.csv\nUnits removed from km: 4\nRepeated rows removed: 2\nRows with no label removed: 2\nImpossible ages made gaps: 2\nGaps: age 4, km 0, pads 4, hires 1\nKept 158 rows, 37 broke down\nRead 303 rows from north.csv\nUnits removed from km: 7\nRepeated rows removed: 3\nRows with no label removed: 2\nImpossible ages made gaps: 2\nGaps: age 7, km 0, pads 10, hires 1\nKept 298 rows, 82 broke down", hidden: true },
+        { stdin: "load west.csv\nload\ntrain\ndance\nhelp", out: "No file called west.csv.\nLoad which file?\nLoad a file first.\nUnknown command: dance. Type help.\nCommands: load <file>, split <date>, columns, baseline, train, predict <age> <km> <pads> <hires> <kind>, test, card, help, quit", hidden: true }
+      ] },
+      { id: "m2", title: "Split, look and score a baseline", about: "The split by date, the means of each column in the training rows, and the score any model has to beat. Look at workshop in the output of columns: this is what a leak looks like.", cases: [
+        { stdin: "load north.csv\nsplit 2024-07-15\ncolumns\nbaseline", out: "Read 303 rows from north.csv\nUnits removed from km: 7\nRepeated rows removed: 3\nRows with no label removed: 2\nImpossible ages made gaps: 2\nGaps: age 7, km 0, pads 10, hires 1\nKept 298 rows, 82 broke down\nSplit at 2024-07-15\nTraining: 182 rows, 49 broke down\nTest: 116 rows, 33 broke down\ncolumn        fine   broke\nage           36.7    43.5\nkm           658.0  1232.5\npads           3.3     2.3\nhires         71.7    79.7\nworkshop       0.0    77.9\nAlways say 0\nAccuracy  0.72 give or take 0.08 (83 of 116)" },
+        { stdin: "load north.csv\ncolumns\nbaseline\nsplit soon\nsplit 2023-01-01\nsplit 2025-01-01\nsplit 2024-06-02\nbaseline\ncolumns", out: "Read 303 rows from north.csv\nUnits removed from km: 7\nRepeated rows removed: 3\nRows with no label removed: 2\nImpossible ages made gaps: 2\nGaps: age 7, km 0, pads 10, hires 1\nKept 298 rows, 82 broke down\nSplit the data first.\nSplit the data first.\nUse: split <date>, such as 2024-08-01\nBoth parts need rows.\nBoth parts need rows.\nSplit at 2024-06-02\nTraining: 138 rows, 32 broke down\nTest: 160 rows, 50 broke down\nAlways say 0\nAccuracy  0.69 give or take 0.07 (110 of 160)\ncolumn        fine   broke\nage           36.2    41.8\nkm           660.4  1219.6\npads           3.3     2.3\nhires         70.7    81.6\nworkshop       0.0    78.1", hidden: true },
+        { stdin: "split 2024-07-15\nload south.csv\nsplit 2024-06-16\ncolumns\nbaseline\nload north.csv\nbaseline", out: "Load a file first.\nRead 162 rows from south.csv\nUnits removed from km: 4\nRepeated rows removed: 2\nRows with no label removed: 2\nImpossible ages made gaps: 2\nGaps: age 4, km 0, pads 4, hires 1\nKept 158 rows, 37 broke down\nSplit at 2024-06-16\nTraining: 101 rows, 26 broke down\nTest: 57 rows, 11 broke down\ncolumn        fine   broke\nage           42.9    39.0\nkm           729.2  1110.7\npads           3.4     2.5\nhires         66.4    61.8\nworkshop       0.0    65.6\nAlways say 0\nAccuracy  0.81 give or take 0.10 (46 of 57)\nRead 303 rows from north.csv\nUnits removed from km: 7\nRepeated rows removed: 3\nRows with no label removed: 2\nImpossible ages made gaps: 2\nGaps: age 7, km 0, pads 10, hires 1\nKept 298 rows, 82 broke down\nSplit the data first.", hidden: true }
+      ] },
+      { id: "m3", title: "Train the model", about: "Fill, scale and train on the training rows only. Then predict for one bike, with the medians, means and spreads kept from training.", cases: [
+        { stdin: "load north.csv\nsplit 2024-07-15\ntrain\npredict 30 900 2.0 90 city\npredict 60 1500 1.5 80 cargo", out: "Read 303 rows from north.csv\nUnits removed from km: 7\nRepeated rows removed: 3\nRows with no label removed: 2\nImpossible ages made gaps: 2\nGaps: age 7, km 0, pads 10, hires 1\nKept 298 rows, 82 broke down\nSplit at 2024-07-15\nTraining: 182 rows, 49 broke down\nTest: 116 rows, 33 broke down\nTrained on 182 rows\nLoss 0.693 to 0.357\nage       +0.52\nkm        +1.21\npads      -1.06\nhires     +0.59\ncargo     +0.40\nelectric  +0.45\nstart     -1.79\n0.49 check it\n0.96 check it" },
+        { stdin: "load north.csv\nsplit 2024-07-15\npredict 30 900 2.0 90 city\ntrain\npredict ? 300 ? 60 cargo\npredict 48 ? 2.4 ? Electric\npredict 48 900 2.4\npredict old 900 2.4 60 city", out: "Read 303 rows from north.csv\nUnits removed from km: 7\nRepeated rows removed: 3\nRows with no label removed: 2\nImpossible ages made gaps: 2\nGaps: age 7, km 0, pads 10, hires 1\nKept 298 rows, 82 broke down\nSplit at 2024-07-15\nTraining: 182 rows, 49 broke down\nTest: 116 rows, 33 broke down\nTrain a model first.\nTrained on 182 rows\nLoss 0.693 to 0.357\nage       +0.52\nkm        +1.21\npads      -1.06\nhires     +0.59\ncargo     +0.40\nelectric  +0.45\nstart     -1.79\n0.04 leave it\n0.39 check it\nUse: predict <age> <km> <pads> <hires> <kind>\nUse: predict <age> <km> <pads> <hires> <kind>", hidden: true },
+        { stdin: "train\nload south.csv\ntrain\nsplit 2024-06-16\ntrain\npredict 24 640 1.8 95 city", out: "Load a file first.\nRead 162 rows from south.csv\nUnits removed from km: 4\nRepeated rows removed: 2\nRows with no label removed: 2\nImpossible ages made gaps: 2\nGaps: age 4, km 0, pads 4, hires 1\nKept 158 rows, 37 broke down\nSplit the data first.\nSplit at 2024-06-16\nTraining: 101 rows, 26 broke down\nTest: 57 rows, 11 broke down\nTrained on 101 rows\nLoss 0.693 to 0.449\nage       -0.22\nkm        +0.01\npads      -1.29\nhires     -0.15\ncargo     +0.32\nelectric  +0.24\nstart     -1.49\n0.67 check it", hidden: true }
+      ] },
+      { id: "m4", title: "Test it honestly", about: "The confusion matrix, three scores with their margins, and the training accuracy beside them.", cases: [
+        { stdin: "load north.csv\nsplit 2024-07-15\ntrain\ntest", out: "Read 303 rows from north.csv\nUnits removed from km: 7\nRepeated rows removed: 3\nRows with no label removed: 2\nImpossible ages made gaps: 2\nGaps: age 7, km 0, pads 10, hires 1\nKept 298 rows, 82 broke down\nSplit at 2024-07-15\nTraining: 182 rows, 49 broke down\nTest: 116 rows, 33 broke down\nTrained on 182 rows\nLoss 0.693 to 0.357\nage       +0.52\nkm        +1.21\npads      -1.06\nhires     +0.59\ncargo     +0.40\nelectric  +0.45\nstart     -1.79\n           leave   check\nfine          68      15\nbroke          7      26\nAccuracy  0.81 give or take 0.07 (94 of 116)\nPrecision 0.63 give or take 0.15 (26 of 41)\nRecall    0.79 give or take 0.14 (26 of 33)\nTraining accuracy 0.81 give or take 0.06 (148 of 182)" },
+        { stdin: "load south.csv\nsplit 2024-06-16\ntest\ntrain\ntest", out: "Read 162 rows from south.csv\nUnits removed from km: 4\nRepeated rows removed: 2\nRows with no label removed: 2\nImpossible ages made gaps: 2\nGaps: age 4, km 0, pads 4, hires 1\nKept 158 rows, 37 broke down\nSplit at 2024-06-16\nTraining: 101 rows, 26 broke down\nTest: 57 rows, 11 broke down\nTrain a model first.\nTrained on 101 rows\nLoss 0.693 to 0.449\nage       -0.22\nkm        +0.01\npads      -1.29\nhires     -0.15\ncargo     +0.32\nelectric  +0.24\nstart     -1.49\n           leave   check\nfine          27      19\nbroke          3       8\nAccuracy  0.61 give or take 0.13 (35 of 57)\nPrecision 0.30 give or take 0.17 (8 of 27)\nRecall    0.73 give or take 0.26 (8 of 11)\nTraining accuracy 0.76 give or take 0.08 (77 of 101)", hidden: true },
+        { stdin: "load north.csv\nsplit 2024-10-24\ntrain\ntest\nsplit 2024-06-02\ntest\ntrain\ntest", out: "Read 303 rows from north.csv\nUnits removed from km: 7\nRepeated rows removed: 3\nRows with no label removed: 2\nImpossible ages made gaps: 2\nGaps: age 7, km 0, pads 10, hires 1\nKept 298 rows, 82 broke down\nSplit at 2024-10-24\nTraining: 296 rows, 82 broke down\nTest: 2 rows, 0 broke down\nTrained on 296 rows\nLoss 0.693 to 0.336\nage       +0.68\nkm        +1.46\npads      -1.03\nhires     +0.46\ncargo     +1.03\nelectric  +0.74\nstart     -2.04\n           leave   check\nfine           2       0\nbroke          0       0\nAccuracy  1.00 give or take 0.00 (2 of 2)\nPrecision n/a (0 of 0)\nRecall    n/a (0 of 0)\nTraining accuracy 0.82 give or take 0.04 (242 of 296)\nSplit at 2024-06-02\nTraining: 138 rows, 32 broke down\nTest: 160 rows, 50 broke down\nTrain a model first.\nTrained on 138 rows\nLoss 0.693 to 0.312\nage       +0.41\nkm        +1.18\npads      -1.27\nhires     +0.64\ncargo     +0.17\nelectric  +0.83\nstart     -2.27\n           leave   check\nfine          94      16\nbroke         16      34\nAccuracy  0.80 give or take 0.06 (128 of 160)\nPrecision 0.68 give or take 0.13 (34 of 50)\nRecall    0.68 give or take 0.13 (34 of 50)\nTraining accuracy 0.86 give or take 0.06 (119 of 138)", hidden: true }
+      ] },
+      { id: "m5", title: "The model card", about: "One page, printed from the results, that says what the model is for, how good it is and what was not tested.", cases: [
+        { stdin: "load north.csv\nsplit 2024-07-15\ntrain\ncard", out: "Read 303 rows from north.csv\nUnits removed from km: 7\nRepeated rows removed: 3\nRows with no label removed: 2\nImpossible ages made gaps: 2\nGaps: age 7, km 0, pads 10, hires 1\nKept 298 rows, 82 broke down\nSplit at 2024-07-15\nTraining: 182 rows, 49 broke down\nTest: 116 rows, 33 broke down\nTrained on 182 rows\nLoss 0.693 to 0.357\nage       +0.52\nkm        +1.21\npads      -1.06\nhires     +0.59\ncargo     +0.40\nelectric  +0.45\nstart     -1.79\nMODEL CARD\nPurpose: choose which hire bikes to check, from one inspection\nData: 298 rows from north.csv, made up\nTraining: 182 rows before 2024-07-15\nTest: 116 rows from 2024-07-15 on\nFeatures: age, km, pads, hires, kind\nLeft out: workshop, filled in after a breakdown\nCheck a bike at: 0.30\nBaseline accuracy: 0.72\nAccuracy: 0.81, from 0.74 to 0.88\nPrecision: 0.63, from 0.49 to 0.78\nRecall: 0.79, from 0.65 to 0.93\nStrongest number: km\nOn accuracy: better than the baseline\nNot tested: another depot, another year, real bikes" },
+        { stdin: "load south.csv\ncard\nsplit 2024-06-16\ncard\ntrain\ncard", out: "Read 162 rows from south.csv\nUnits removed from km: 4\nRepeated rows removed: 2\nRows with no label removed: 2\nImpossible ages made gaps: 2\nGaps: age 4, km 0, pads 4, hires 1\nKept 158 rows, 37 broke down\nSplit the data first.\nSplit at 2024-06-16\nTraining: 101 rows, 26 broke down\nTest: 57 rows, 11 broke down\nTrain a model first.\nTrained on 101 rows\nLoss 0.693 to 0.449\nage       -0.22\nkm        +0.01\npads      -1.29\nhires     -0.15\ncargo     +0.32\nelectric  +0.24\nstart     -1.49\nMODEL CARD\nPurpose: choose which hire bikes to check, from one inspection\nData: 158 rows from south.csv, made up\nTraining: 101 rows before 2024-06-16\nTest: 57 rows from 2024-06-16 on\nFeatures: age, km, pads, hires, kind\nLeft out: workshop, filled in after a breakdown\nCheck a bike at: 0.30\nBaseline accuracy: 0.81\nAccuracy: 0.61, from 0.49 to 0.74\nPrecision: 0.30, from 0.12 to 0.47\nRecall: 0.73, from 0.46 to 0.99\nStrongest number: pads\nOn accuracy: not shown to be better than the baseline\nNot tested: another depot, another year, real bikes", hidden: true },
+        { stdin: "load north.csv\nsplit 2024-10-24\ntrain\ncard\nload south.csv\ncard", out: "Read 303 rows from north.csv\nUnits removed from km: 7\nRepeated rows removed: 3\nRows with no label removed: 2\nImpossible ages made gaps: 2\nGaps: age 7, km 0, pads 10, hires 1\nKept 298 rows, 82 broke down\nSplit at 2024-10-24\nTraining: 296 rows, 82 broke down\nTest: 2 rows, 0 broke down\nTrained on 296 rows\nLoss 0.693 to 0.336\nage       +0.68\nkm        +1.46\npads      -1.03\nhires     +0.46\ncargo     +1.03\nelectric  +0.74\nstart     -2.04\nMODEL CARD\nPurpose: choose which hire bikes to check, from one inspection\nData: 298 rows from north.csv, made up\nTraining: 296 rows before 2024-10-24\nTest: 2 rows from 2024-10-24 on\nFeatures: age, km, pads, hires, kind\nLeft out: workshop, filled in after a breakdown\nCheck a bike at: 0.30\nBaseline accuracy: 1.00\nAccuracy: 1.00, from 1.00 to 1.00\nPrecision: n/a\nRecall: n/a\nStrongest number: km\nOn accuracy: not shown to be better than the baseline\nNot tested: another depot, another year, real bikes\nRead 162 rows from south.csv\nUnits removed from km: 4\nRepeated rows removed: 2\nRows with no label removed: 2\nImpossible ages made gaps: 2\nGaps: age 4, km 0, pads 4, hires 1\nKept 158 rows, 37 broke down\nSplit the data first.", hidden: true }
+      ] }
+    ],
+    rubric: [
+      { id: "correct", title: "Correctness · acceptance tests", auto: true, max: 12 },
+      { id: "honest", title: "Honest method", max: 4, guide: ["The test rows are used in training", "Split first, but some numbers come from every row", "Every number comes from the training rows", "And you compared with the baseline and read the margins", "And you can say why each rule is there, and what is still not tested"] },
+      { id: "numpy", title: "NumPy, not loops", max: 4, guide: ["A loop over every row in each step", "Some arrays, with loops round them", "Each training step is a few lines on whole arrays", "Masks for the parts and the counts", "The shapes are clear from the names, with no repeated sums"] },
+      { id: "structure", title: "Structure and names", max: 4, guide: ["One long block", "A few functions", "Cleaning, model, scores and commands kept apart", "Each score is worked out in one place and used by both test and card", "Another person could swap the model without touching the rest"] }
+    ],
+    writeupMin: 80,
+    writeupPrompts: [
+      "On south.csv the model scores below the baseline on accuracy. Would you still use it? Say what each kind of mistake costs.",
+      "What would have happened if workshop had been a feature? How would you notice in a file where nobody had told you?",
+      "Which number on your model card do you trust least, and what data would you collect next?"
+    ],
+    reward: { xp: 250, gold: 60, hp: 10 },
+    answer: P`
+"""From data to model: which bikes will break down in the next 30 days?"""
+import csv
+import sys
+from datetime import date
+
+import numpy as np
+
+HELP = ("Commands: load <file>, split <date>, columns, baseline, train, "
+        "predict <age> <km> <pads> <hires> <kind>, test, card, help, quit")
+NUMBERS = ["age", "km", "pads", "hires"]
+FLAGS = ["cargo", "electric"]       # a city bike has 0 in both
+LEAK = "workshop"                   # written down after the breakdown
+CHECK_AT = 0.30
+RATE, STEPS = 0.5, 3000
+
+
+class Problem(Exception):
+    """Something to tell the person, in their words."""
+
+
+# ---------- milestone 1: load and clean ----------
+
+def tidy(row):
+    """One row with its text put right. True if km had a unit."""
+    row = {name: value.strip() for name, value in row.items()}
+    row["kind"] = row["kind"].lower()
+    had_unit = row["km"].endswith("km")
+    row["km"] = row["km"].removesuffix("km").strip()
+    return row, had_unit
+
+
+def number(text):
+    return float(text) if text else np.nan
+
+
+def load(file):
+    """The clean columns as arrays, and the report of what was changed."""
+    try:
+        with open(file, newline="", encoding="utf-8") as f:
+            pairs = [tidy(row) for row in csv.DictReader(f)]
+    except FileNotFoundError:
+        raise Problem(f"No file called {file}.") from None
+    units = sum(had_unit for _, had_unit in pairs)
+    different = [dict(t) for t in dict.fromkeys(tuple(row.items()) for row, _ in pairs)]
+    rows = [row for row in different if row["broke"]]
+
+    data = {name: np.array([number(row[name]) for row in rows]) for name in [*NUMBERS, LEAK]}
+    impossible = (data["age"] < 0) | (data["age"] > 240)
+    data["age"][impossible] = np.nan
+    data["kind"] = np.array([row["kind"] for row in rows])
+    data["date"] = np.array([row["date"] for row in rows])
+    data["y"] = np.array([int(row["broke"]) for row in rows])
+
+    gaps = ", ".join(f"{name} {np.isnan(data[name]).sum()}" for name in NUMBERS)
+    report = [f"Read {len(pairs)} rows from {file}",
+              f"Units removed from km: {units}",
+              f"Repeated rows removed: {len(pairs) - len(different)}",
+              f"Rows with no label removed: {len(different) - len(rows)}",
+              f"Impossible ages made gaps: {impossible.sum()}",
+              f"Gaps: {gaps}",
+              f"Kept {len(rows)} rows, {data['y'].sum()} broke down"]
+    return data, report
+
+
+# ---------- milestone 3: the model ----------
+
+class Model:
+    """Logistic regression. Everything it knows comes from the rows given to fit."""
+
+    def fit(self, numbers, kinds, y):
+        self.median = np.nanmedian(numbers, axis=0)
+        filled = self.fill(numbers)
+        self.mean, self.spread = filled.mean(axis=0), filled.std(axis=0)
+        X = self.features(numbers, kinds)
+        self.w, self.b = np.zeros(X.shape[1]), 0.0
+        self.start_loss = self.loss(X, y)
+        for _ in range(STEPS):
+            error = self.sigmoid(X @ self.w + self.b) - y
+            self.w -= RATE * X.T @ error / len(y)
+            self.b -= RATE * error.mean()
+        self.end_loss = self.loss(X, y)
+
+    def fill(self, numbers):
+        return np.where(np.isnan(numbers), self.median, numbers)
+
+    def features(self, numbers, kinds):
+        scaled = (self.fill(numbers) - self.mean) / self.spread
+        flags = [kinds == flag for flag in FLAGS]
+        return np.column_stack([scaled, *flags])
+
+    @staticmethod
+    def sigmoid(z):
+        return 1 / (1 + np.exp(-z))
+
+    def loss(self, X, y):
+        p = np.clip(self.sigmoid(X @ self.w + self.b), 1e-12, 1 - 1e-12)
+        return -(y * np.log(p) + (1 - y) * np.log(1 - p)).mean()
+
+    def chance(self, numbers, kinds):
+        return self.sigmoid(self.features(numbers, kinds) @ self.w + self.b)
+
+
+# ---------- milestone 4: scores ----------
+
+def share(right, total):
+    """A share with its rough 95% margin."""
+    if not total:
+        return "n/a (0 of 0)"
+    p = right / total
+    return f"{p:.2f} give or take {margin(p, total):.2f} ({right} of {total})"
+
+
+def margin(p, n):
+    return 1.96 * np.sqrt(p * (1 - p) / n)
+
+
+def between(right, total):
+    """A share with the two ends of its interval, kept inside 0 to 1."""
+    if not total:
+        return "n/a"
+    p = right / total
+    m = margin(p, total)
+    return f"{p:.2f}, from {max(p - m, 0):.2f} to {min(p + m, 1):.2f}"
+
+
+class Session:
+    """What has been loaded, split and trained so far."""
+
+    def __init__(self):
+        self.data = self.day = self.model = None
+
+    def need(self, stage):
+        if self.data is None:
+            raise Problem("Load a file first.")
+        if stage != "load" and self.day is None:
+            raise Problem("Split the data first.")
+        if stage == "train" and self.model is None:
+            raise Problem("Train a model first.")
+
+    def load(self, file):
+        self.data, report = load(file)
+        self.file, self.day, self.model = file, None, None
+        return report
+
+    def split(self, day):
+        self.need("load")
+        try:
+            day = date.fromisoformat(day).isoformat()
+        except ValueError:
+            raise Problem("Use: split <date>, such as 2024-08-01") from None
+        early = self.data["date"] < day
+        if early.all() or not early.any():
+            raise Problem("Both parts need rows.")
+        self.day, self.early, self.model = day, early, None
+        yield f"Split at {day}"
+        for name, part in (("Training", early), ("Test", ~early)):
+            yield f"{name}: {part.sum()} rows, {self.data['y'][part].sum()} broke down"
+
+    def part(self, mask):
+        """The numbers, the kinds and the labels of one part."""
+        numbers = np.column_stack([self.data[name] for name in NUMBERS])
+        return numbers[mask], self.data["kind"][mask], self.data["y"][mask]
+
+    def columns(self):
+        self.need("split")
+        y = self.data["y"][self.early]
+        yield f"{'column':<10}{'fine':>8}{'broke':>8}"
+        for name in [*NUMBERS, LEAK]:
+            values = self.data[name][self.early]
+            yield f"{name:<10}{np.nanmean(values[y == 0]):>8.1f}{np.nanmean(values[y == 1]):>8.1f}"
+
+    def baseline_right(self):
+        """The commonest training label, and how many test rows it gets right."""
+        y = self.data["y"]
+        guess = int(y[self.early].mean() > 0.5)
+        return guess, int((y[~self.early] == guess).sum()), int((~self.early).sum())
+
+    def baseline(self):
+        self.need("split")
+        guess, right, total = self.baseline_right()
+        yield f"Always say {guess}"
+        yield f"Accuracy  {share(right, total)}"
+
+    def train(self):
+        self.need("split")
+        self.model = Model()
+        self.model.fit(*self.part(self.early))
+        yield f"Trained on {self.early.sum()} rows"
+        yield f"Loss {self.model.start_loss:.3f} to {self.model.end_loss:.3f}"
+        for name, weight in zip([*NUMBERS, *FLAGS], self.model.w):
+            yield f"{name:<10}{weight:+.2f}"
+        yield f"{'start':<10}{self.model.b:+.2f}"
+
+    def predict(self, *words):
+        self.need("train")
+        try:
+            *texts, kind = words
+            values = [np.nan if t == "?" else float(t) for t in texts]
+            if len(values) != len(NUMBERS):
+                raise ValueError
+        except ValueError:
+            raise Problem("Use: predict <age> <km> <pads> <hires> <kind>") from None
+        p = self.model.chance(np.array([values]), np.array([kind.lower()]))[0]
+        yield f"{p:.2f} {'check it' if p >= CHECK_AT else 'leave it'}"
+
+    def confusion(self, mask):
+        """TN, FP, FN and TP on one part."""
+        numbers, kinds, y = self.part(mask)
+        said = self.model.chance(numbers, kinds) >= CHECK_AT
+        return [int(((y == truth) & (said == guess)).sum()) for truth in (0, 1) for guess in (0, 1)]
+
+    def test(self):
+        self.need("train")
+        tn, fp, fn, tp = self.confusion(~self.early)
+        yield f"{'':<8}{'leave':>8}{'check':>8}"
+        yield f"{'fine':<8}{tn:>8}{fp:>8}"
+        yield f"{'broke':<8}{fn:>8}{tp:>8}"
+        yield f"Accuracy  {share(tn + tp, tn + fp + fn + tp)}"
+        yield f"Precision {share(tp, tp + fp)}"
+        yield f"Recall    {share(tp, tp + fn)}"
+        tn, fp, fn, tp = self.confusion(self.early)
+        yield f"Training accuracy {share(tn + tp, tn + fp + fn + tp)}"
+
+    def card(self):
+        self.need("train")
+        tn, fp, fn, tp = self.confusion(~self.early)
+        _, base, n = self.baseline_right()
+        accuracy = (tn + tp) / n
+        better = accuracy - margin(accuracy, n) > base / n
+        strongest = NUMBERS[int(np.abs(self.model.w[:len(NUMBERS)]).argmax())]
+        yield "MODEL CARD"
+        yield "Purpose: choose which hire bikes to check, from one inspection"
+        yield f"Data: {len(self.early)} rows from {self.file}, made up"
+        yield f"Training: {self.early.sum()} rows before {self.day}"
+        yield f"Test: {n} rows from {self.day} on"
+        yield f"Features: {', '.join([*NUMBERS, 'kind'])}"
+        yield f"Left out: {LEAK}, filled in after a breakdown"
+        yield f"Check a bike at: {CHECK_AT:.2f}"
+        yield f"Baseline accuracy: {base / n:.2f}"
+        yield f"Accuracy: {between(tn + tp, n)}"
+        yield f"Precision: {between(tp, tp + fp)}"
+        yield f"Recall: {between(tp, tp + fn)}"
+        yield f"Strongest number: {strongest}"
+        yield f"On accuracy: {'better than the baseline' if better else 'not shown to be better than the baseline'}"
+        yield "Not tested: another depot, another year, real bikes"
+
+
+def answer(session, command, args):
+    """The lines that answer one command."""
+    match [command, *args]:
+        case ["help", *_]:
+            return [HELP]
+        case ["load", file]:
+            return session.load(file)
+        case ["load", *_]:
+            raise Problem("Load which file?")
+        case ["split", *_]:
+            return session.split(args[0] if args else "")
+        case ["predict", *_]:
+            return session.predict(*args)
+        case ["columns" | "baseline" | "train" | "test" | "card", *_]:
+            return getattr(session, command)()
+        case _:
+            raise Problem(f"Unknown command: {command}. Type help.")
+
+
+def main():
+    session = Session()
+    for line in sys.stdin:
+        words = line.split()
+        if not words:
+            continue
+        command, *args = words
+        if command.lower() == "quit":
+            print("Goodbye.")
+            break
+        try:
+            for text in answer(session, command.lower(), args):
+                print(text)
+        except Problem as e:
+            print(e)
+
+
+if __name__ == "__main__":
+    main()`
+  });
 })();
