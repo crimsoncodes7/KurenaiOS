@@ -310,9 +310,12 @@ Read this file before editing or testing anything in its domain.
     push is ONE commit (Git Data API: a tree on the head, a commit, a
     fast-forward, never force; a moved head is rebuilt on, an empty
     repository gets a first commit) of app-owned paths only (an
-    allowlist), within 1 MB a file and 5 MB a push, and a secret scan
+    allowlist; an answer is `KOS.code.fileFor`'s name: `Program.cs`,
+    `main.py` or `query.sql`), within 1 MB a file and 5 MB a push, and a secret scan
     blocks it with the reason. Local first: a failed push never blocks
-    progress, and GitHub moves no XP, gold or HP. Katas
+    progress, and GitHub moves no XP, gold or HP. `codegit.js` rides
+    `page-code`; boot (`main.js`) loads it only for a GitHub sign-in
+    coming back, or in Automatic with pushes waiting (smoke79 E). Katas
     (`KOS.code.kataDraw`, `#/code/kata`) draw five practice questions from
     covered lessons, are recorded in `state.code.katas` and pay nothing.
     In Reports, `f.code` (`programming()` in `report.js`) counts what the

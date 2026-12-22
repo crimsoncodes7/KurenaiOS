@@ -5,6 +5,7 @@
    never creates or deletes one. It writes only the paths it owns —
 
      exercises/unit-NN/<task>/Program.cs + README.md   a task's first pass
+                              (main.py for Python, query.sql for SQL)
      capstones/<id>/Program.cs + WRITEUP.md            a submitted capstone
      .kurenai/reports/<project>/<date>-<sha>.json      an imported Rider report
      .github/workflows/kurenai-validate.yml           the CI workflow, on request
@@ -40,7 +41,7 @@
   var TOKEN = "github.token", OUTBOX = "code.github.outbox", STATUS = "code.github.status";
   var MODES = ["off", "checkpoint", "auto"];
   var FILE_MAX = 1024 * 1024, PUSH_MAX = 5 * 1024 * 1024;
-  var ALLOW = /^(README\.md|exercises\/unit-[0-9a-z]+\/[A-Za-z0-9._-]+\/(Program\.cs|README\.md)|capstones\/[A-Za-z0-9._-]+\/(Program\.cs|WRITEUP\.md)|\.kurenai\/reports\/[A-Za-z0-9._-]+\/[A-Za-z0-9._-]+\.json|\.kurenai\/manifest\.json|\.github\/workflows\/kurenai-validate\.yml)$/;
+  var ALLOW = /^(README\.md|exercises\/unit-[0-9a-z]+\/[A-Za-z0-9._-]+\/(Program\.cs|main\.py|query\.sql|README\.md)|capstones\/[A-Za-z0-9._-]+\/(Program\.cs|main\.py|WRITEUP\.md)|\.kurenai\/reports\/[A-Za-z0-9._-]+\/[A-Za-z0-9._-]+\.json|\.kurenai\/manifest\.json|\.github\/workflows\/kurenai-validate\.yml)$/;
   var SECRETS = [
     [/gh[pousr]_[A-Za-z0-9]{30,}/, "a GitHub token"],
     [/github_pat_[A-Za-z0-9_]{40,}/, "a GitHub token"],
