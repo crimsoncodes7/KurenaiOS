@@ -14,9 +14,9 @@
   C["creatives:W4.1"] = {
     pages: [
       { t: "Take the eyes away", blocks: [
-        { p: "Most first descriptions are a list of what the eye sees, left to right." },
+        { p: "Many first descriptions are a list of what the eye sees." },
         { ex: { label: "A list for the eyes", text: "The classroom had twenty desks. There was a blackboard at the front. The walls were white and there was a clock.", note: "Nothing is wrong with it. But it could be any classroom, and nobody seems to be in it." } },
-        { p: "The quickest way out is to take the eyes away. Choose ONE other sense and tell the whole room through it." },
+        { p: "One quick way out is to take the eyes away. Choose ONE other sense and tell the whole room through it." },
         { callout: { t: "This lesson's skill", body: "One room, one sense, from the first line to the last." } },
         { p: "This is useful in a visual novel, too. The background picture already shows the room. The text can add what a picture can't: the sound, the smell, the cold." }
       ] },
@@ -35,21 +35,21 @@
       { t: "Two slips to catch", blocks: [
         { h: "A stray sense" },
         { p: "Sight creeps back in, usually as an adjective." },
-        { pair: { before: "The red kettle whistled on the old white stove.", after: "The kettle whistled and spat.", why: "Red, old and white are for the eyes. In a piece that is sound only, they go." } },
+        { pair: { before: "The red kettle whistled on the old white stove.", after: "The kettle whistled on the stove.", why: "Red, old and white are for the eyes. In a piece that is sound only, they go. Nothing else had to change." } },
         { h: "The middleman" },
         { p: "\"She heard\", \"he could smell\" and \"I felt\" stand between the reader and the sense." },
-        { pair: { before: "She could hear a clock ticking in the next room.", after: "In the next room a clock ticked.", why: "We are already behind her eyes (Writing 2), so we know who hears it." } },
+        { pair: { before: "She could hear a clock ticking in the next room.", after: "A clock ticked in the next room.", why: "We are already behind her eyes (Writing 2), so we know who hears it." } },
         { callout: { t: "When to keep it", body: "Keep \"she heard\" when the hearing is the event: \"Then she heard it.\" Cut it when it only introduces a sound." } }
       ] },
       { t: "Built in four passes", blocks: [
         { p: "The room: a ramen shop after closing. The sense: sound." },
-        { steps: ["LIST what can make a sound: chairs, the shutter, coins, the fridge, a tap.", "Give each one a VERB: chairs clack, the shutter rattles, coins slide, the fridge shudders, the tap drips.", "ORDER them. Here: loudest first, quietest last.", "CUT every colour and every \"she heard\"."] },
-        { ex: { label: "The result", text: "Chairs clacked upside down on to the tables, one, two, six. The shutter came down in a long rattle and hit the step. Coins slid out of the jar and were counted, twice, under somebody's breath. Then only the fridge. Then the fridge shuddered and gave up, and there was the tap: one drop, a wait, one drop.", note: "Five sources, one sense. The order does something as well: we hear the shop empty." } },
+        { steps: ["LIST what can make a sound: chairs, the shutter, coins, the fridge, a tap.", "Give each one a VERB: chairs clack, the shutter rattles, coins slide, the fridge shudders, the tap drips.", "ORDER them. Here: the big noises first, the quietest last.", "CUT every colour and every \"she heard\"."] },
+        { ex: { label: "The result", text: "Chairs clacked on to the tables, one, two, six. The shutter came down in a long rattle and hit the step. Coins slid out of the jar and were counted, twice, under somebody's breath. Then only the fridge. Then the fridge shuddered and gave up, and there was the tap: one drop, a wait, one drop.", note: "Five sources, one sense. The order does something as well: we hear the shop empty." } },
         { callout: { t: "Pick an order", body: "Loud to quiet, near to far, or the order someone would meet them walking in. Any order beats a heap." } }
       ] },
       { t: "Expected beginner output", blocks: [
         { p: "This is what a first go at \"The pool before it opens\" usually looks like. It passes this unit's check." },
-        { beginner: { text: "The water was slapping on the tiles, slap, slap. There was a hum from the pump and it didn't stop. Nao's feet made a wet noise when she walked. Somewhere a door banged. The caretaker's keys were jingling and then they got quieter. The water was very blue. Rain was hitting the roof really loudly. The clock ticked.", note: "One stray sense (\"very blue\"), some weak verbs, and it reads like a list. But nearly every line is a sound, and you can name what makes each one: a pass for this unit." } }
+        { beginner: { text: "The water was slapping on the tiles, slap, slap. There was a hum from the pump and it didn't stop. Nao's feet made a wet noise when she walked. Somewhere a door banged. The caretaker's keys were jingling and then they got quieter. The water was very blue. Rain was hitting the roof really loudly. The clock ticked.", note: "It's short (58 words), with one stray sense (\"very blue\") and some weak verbs, and it reads like a list. But nearly every line is a sound, and you can name what makes each one: a pass for this unit." } }
       ] },
       { t: "Quick reference", blocks: [
         { list: ["One room, ONE sense, start to finish.", "List five sources first, then write.", "The source is the subject; give it a verb.", "Labels (noisy, nasty, cosy) → the thing itself.", "Hunt for stray colours and shapes.", "Cut \"she heard\" unless the hearing is the event.", "Give the details an order."] }
@@ -69,7 +69,7 @@
     studies: [
       { id: "a", t: "Catch the stray senses", min: 6, tool: "desk",
         give: "A paragraph told by sound, with four sentences that slip into another sense", vary: "Those FOUR sentences only: turn each into something heard",
-        setup: "This paragraph is meant to be SOUND only. Four sentences use another sense. Find them and change each one into something heard. Leave every other sentence alone.\n\nThe new sentence can be about something else in the same place: a wall can't be heard, but a light in the ceiling can.\n\nIt was eleven at night in the launderette. One drum turned at the far end, and a zip ticked against the glass each time it came round. The walls were pale green. Rain tapped at the door. The air smelled of washing powder. A coin dropped, rolled and settled. An old man in a brown hat was folding shirts. Behind the counter a radio talked to nobody, too low to catch the words. The bench was cold. Then the drum slowed, clicked and stopped.\n" },
+        setup: "This paragraph is meant to be SOUND only. Four sentences use another sense. Find them and change each one into something heard. Leave every other sentence alone.\n\nThe new sentence can be about something else in the same place: a wall can't be heard, but a light in the ceiling can hum.\n\nIt was eleven at night in the launderette. One drum turned at the far end, and a zip ticked against the glass each time it came round. The walls were pale green. Rain tapped at the door. The air smelled of washing powder. A coin dropped, rolled and settled. An old man in a brown hat was folding shirts. Behind the counter a radio talked to nobody, too low to catch the words. The bench was cold. Then the drum slowed, clicked and stopped.\n" },
       { id: "b", t: "Lights out", min: 8, tool: "desk",
         give: "A room already described by eye, and someone crossing it", vary: "The SENSE only: the same room, in the same order, by touch",
         setup: "The power has gone. Rewrite this room by TOUCH only: Haru crosses it with his hands out. Keep the same things in the same order. No colours, no light, nothing seen.\n\nHaru crossed his grandfather's study. The desk was dark wood, scratched at one corner. A wool coat hung over the back of the chair. Books were stacked on the floor, some of them open. A fan stood by the wall, switched off. The curtains were thick and grey. He pulled them back, and the window was wet.\n\nYour version, by touch:\n\n" },
@@ -86,7 +86,7 @@
     pages: [
       { t: "The list nobody can hold", blocks: [
         { ex: { label: "A full list", text: "On the desk there was a lamp, a pot of pens, a diary, a ruler, a stapler, a plant, two books, a mug and a photo in a frame.", note: "Nine things, and no picture. They all weigh the same, so none of them matters." } },
-        { ex: { label: "One detail", text: "The photo on the desk had been turned to face the wall.", note: "One thing. You supplied the desk yourself, and now you have a question." } },
+        { ex: { label: "One detail", text: "The photo on the desk had been turned to face the wall.", note: "One thing. You supplied the rest of the desk yourself, and now you have a question." } },
         { p: "Readers have seen desks before. Give them one or two good details and they build the rest." },
         { callout: { t: "This lesson's skill", body: "Choose ONE exact detail that does the work of the whole list." } }
       ] },
@@ -101,12 +101,12 @@
       { t: "A part for the whole", blocks: [
         { p: "The best details are evidence. One small thing stands for a whole room, or for a whole life." },
         { h: "The fact, and a thing that proves it" },
-        { list: ["He has stopped keeping track → The calendar on the wall still says March.", "She is expecting someone → Two cups are out, one with a saucer on top to keep it warm.", "The shop is struggling → The tins stand one deep, pulled to the front of the shelf.", "The children have grown → Pencil marks climb the door frame, the top one above the light switch."] },
+        { list: ["He has stopped keeping track → The calendar on the wall still says March.", "She is expecting someone → Two cups are out, one with a saucer on top to keep it warm.", "The shop is struggling → The tins stand one deep, pulled to the front of the shelf.", "The children have grown → Pencil marks climb the door frame, from below the handle to above their mother's head."] },
         { callout: { t: "Give the thing, then stop", body: "\"The calendar still said March, which showed he had given up\" does the reader's half of the work. Leave the second part out and let them find it." } }
       ] },
       { t: "The any-room test", blocks: [
         { p: "Ask of every detail: would this be true of almost any room like it? If so, the reader has already put it there." },
-        { pair: { before: "The bathroom had a sink, a mirror and a toothbrush in a glass.", after: "There were two toothbrushes in the bathroom, and one was still in its wrapper.", why: "Sinks and mirrors come free. A second toothbrush, still wrapped, doesn't: somebody is hoping for a guest." } },
+        { pair: { before: "The bathroom had a sink, a mirror and a toothbrush in a glass.", after: "There were two toothbrushes in the bathroom, and one was still in its wrapper.", why: "Sinks and mirrors come free. A second toothbrush, still wrapped, doesn't. Perhaps somebody is hoping for a guest." } },
         { pair: { before: "The library was quiet and full of books.", after: "In the library, somebody had left a scarf on every chair at the window table.", why: "\"Quiet and full of books\" is every library. The scarves are this one, today." } },
         { steps: ["Write the whole list. It's how you find the good one.", "Cross out whatever any room like it would have.", "Of what is left, keep the one or two that make you ask a question."] }
       ] },
@@ -118,7 +118,7 @@
       ] },
       { t: "Expected beginner output", blocks: [
         { p: "A usual first go at \"Say it with a thing\". It passes this unit's check." },
-        { beginner: { text: "1. There was a massive pot on the cooker with one potato in it.\n2. Her posters were gone and you could see the marks where they used to be. There was also a box.\n3. The teacher had a drawer full of spare pens and cereal bars for people who forgot theirs.\n4. The shop had three tins left and a sign saying it was closing for ever.", note: "The last one says the fact out loud, and \"There was also a box\" adds nothing. But most of these are exact things you can draw a meaning from, and none is a long list: a pass for this unit." } }
+        { beginner: { text: "1. There was a massive pot on the cooker with one potato in it.\n2. Her posters were gone and you could see the marks where they used to be. There was also a box.\n3. The teacher had a drawer full of spare pens and cereal bars for people who forgot theirs.\n4. The shop had three tins left and a sign saying it was closing for ever.", note: "The last one says the fact out loud, and \"There was also a box\" could be any box. But most of these are exact things you can draw a meaning from, and none is a long list: a pass for this unit." } }
       ] },
       { t: "Quick reference", blocks: [
         { list: ["One or two details, never the whole list.", "Down the ladder: kind → which kind → this one → what has happened to it.", "Any-room test: if every room has it, cut it.", "The best detail is evidence of something.", "Give the thing, then stop. Don't explain it.", "Old, messy and cosy are labels: find the thing behind them."] }
@@ -128,7 +128,7 @@
       ["Why does a long list of details give a weaker picture than one good one?", "Everything in a list weighs the same, so nothing stands out. One exact detail lets the reader build the rest."],
       ["What are the four steps for making a plain detail exact?", "The kind of thing, which kind, this one, and what has happened to it."],
       ["What is the any-room test?", "Ask whether almost any room like it would have this detail. If so, cut it: the reader has already imagined it."],
-      ["Why does \"what has happened to it\" make a detail strong?", "It holds time. Cold tea with a skin on top means somebody made it and never drank it."],
+      ["You are describing an object. Why is it strong to say what has HAPPENED to it?", "It holds time. Cold tea with a skin on top means somebody made it and never drank it."],
       ["What does it mean for a detail to stand for the whole?", "One small thing is evidence of something bigger, as a calendar still on March shows someone has stopped keeping track."],
       ["Why not add \"which showed that he was lonely\" after a good detail?", "It does the reader's half of the work. The detail has more force when they find the meaning themselves."],
       ["\"He had an old bag.\" How could you show \"old\" instead of saying it?", "Give the thing that proves it: \"One strap of his bag was mended with fishing line.\""]
@@ -161,7 +161,7 @@
         { p: "In Writing 2 you held one point of view. This is the same rule for description: only what THIS person would notice, in words THEY would use." }
       ] },
       { t: "What they notice", blocks: [
-        { p: "Four things decide what someone sees first." },
+        { p: "Four things help to decide what someone sees first." },
         { list: ["Their job: a cleaner sees the skirting board.", "What they want: someone who is late sees clocks and doors.", "What they know: a stranger sees a door, the owner sees the door that sticks.", "Where they are: a small child sees the legs of the table."] },
         { pair: { before: "The restaurant had red lamps, twelve tables and a fish tank.", after: "Twelve tables, and nine of them hadn't been cleared. Behind the bar a tap was still running.", why: "A list for nobody became what a waiter sees at the start of a shift: work." } },
         { steps: ["Who is it, and what do they want in the next ten minutes?", "What would they look at first?", "What would they never notice? Leave it out, even if you like it."] }
@@ -171,7 +171,7 @@
         { h: "The same fog" },
         { list: ["A baker: like flour when a bag splits.", "A driver: like a windscreen that won't clear.", "A child: like the inside of a pillow."] },
         { pair: { before: "The old lift groaned like a dying dragon.", after: "The old lift groaned like his father getting out of a chair.", why: "He has never met a dragon. The second one comes from his own life, and we meet his father on the way." } },
-        { callout: { t: "One a paragraph", body: "Comparisons are strong. Two close together get in each other's way." } }
+        { callout: { t: "One a paragraph", body: "Comparisons are strong. Two close together often get in each other's way." } }
       ] },
       { t: "The same street, two moods", blocks: [
         { p: "A mood chooses what we notice, too. So you can show a feeling without naming it." },
@@ -198,16 +198,16 @@
       ["Someone late for a train walks into a café. What do they notice first?", "Things tied to what they want: the clock, the door, the queue."],
       ["What does a comparison tell us besides what a thing is like?", "Who is speaking. People compare things with what they know from their own life."],
       ["How can description show a mood without naming it?", "Let the mood choose which details are noticed, and how they are taken."],
-      ["What should you do with a good detail this viewer would never notice?", "Leave it out, or save it for a viewer who would."],
+      ["You have a good detail, but the person looking would never notice it. What should you do?", "Leave it out, or save it for somebody who would."],
       ["What quick test shows that a description belongs to its viewer?", "Swap in another viewer. If nothing would need to change, it isn't theirs yet."],
-      ["How is this skill linked to point of view?", "It is the same rule for description: only what this person could notice, in words they would use."]
+      ["How is choosing what a character notices linked to point of view?", "It is the same rule, used on description: only what this person would notice, in words they would use."]
     ]
   };
   CR.lesson({ id: "W4.3", unit: "W4", title: "Who is looking?", min: 30, skill: "description that shows who is looking",
     studies: [
       { id: "a", t: "Comparisons from their world", min: 6, tool: "desk",
         give: "Six unfinished sentences, each with the person who says it", vary: "The COMPARISON only: finish each one from that person's own life",
-        setup: "Finish each sentence with a comparison THIS person would make, from their own job or life. Keep the words you are given.\n\n1. A goalkeeper looks at an empty car park.\nThe car park was as empty as \n\n2. A baker picks up snow.\nThe snow felt like \n\n3. A fisherman stands on a crowded train.\nThe crowd moved like \n\n4. A six-year-old hears thunder.\nThe thunder sounded like \n\n5. A piano teacher opens a garden gate.\nThe gate squeaked like \n\n6. A chess player watches two cats on a wall.\nThe cats sat like \n" },
+        setup: "Finish each sentence with a comparison THIS person would make, from their own job or life. Keep the words you are given.\n\n1. A goalkeeper looks at an empty car park.\nThe car park was as empty as \n\n2. A carpenter picks up snow.\nThe snow felt like \n\n3. A fisherman stands on a crowded train.\nThe crowd moved like \n\n4. A six-year-old hears thunder.\nThe thunder sounded like \n\n5. A piano teacher opens a garden gate.\nThe gate squeaked like \n\n6. A chess player watches two cats on a wall.\nThe cats sat like \n" },
       { id: "b", t: "The same walk, a new mood", min: 10, tool: "desk",
         give: "One walk home, the person, and five things she passes in order", vary: "The MOOD only: tell the walk twice, with the feeling never named",
         setup: "Tell this walk TWICE, in three to five sentences each time. Use the same five things in the same order. Change only the mood. Never name the feeling (no happy, sad, nervous, and so on).\n\nWho: Aya, walking home.\nThe five things: a bus pulling away, a dog tied up outside a shop, a boy bouncing a ball against a wall, a poster coming unstuck, her own front door.\n\n1. She has just heard that she got the part in the play:\n\n\n2. She has just heard that her best friend is moving away:\n\n" },
