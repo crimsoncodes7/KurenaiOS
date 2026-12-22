@@ -276,8 +276,8 @@ train = np.array([1.0, 2.0, 3.0])
 test = np.array([30.0])
 both = np.concatenate([train, test])
 
-print("leaky ", ((train - both.mean()) / both.std()).round(2))
-print("honest", ((train - train.mean()) / train.std()).round(2))`),
+print("leaky ", (train - both.mean()) / both.std())
+print("honest", (train - train.mean()) / train.std())`),
       { ul: [ "No error appears. The only guard is the order of the steps." ] },
       page("Choosing"),
       { table: { head: ["Situation", "Reasonable choice"], rows: [["a few gaps, plenty of rows", "drop the rows (training only)"], ["many gaps, or gaps that may mean something", "fill, and add a was-missing column"], ["skewed numbers", "median rather than mean"], ["a category with few values", "one-hot"], ["a date", "parts of it, or days since a fixed date"], ["the future is what you predict", "split by time"], ["the same thing appears in many rows", "keep all its rows on one side of the split"]] } },
@@ -412,5 +412,471 @@ for name, part in (("train", train), ("test", test)):
       return { prompt: "Line 1 is the training values, line 2 the test values; `?` is a gap, only in the test line. Print the test values with each gap replaced by the training median, as whole numbers.", starter: "import numpy as np\n",
         cases: [{ stdin: xs.join(" ") + "\n? " + y, out: med + " " + y }, { stdin: "1 9 2\n100 ? ?", out: "100 2 2" }],
         answer: "import numpy as np\n\nm = np.median([int(x) for x in input().split()])\nprint(*[int(m) if w == \"?\" else int(w) for w in input().split()])" }; } }
+  } });
+
+  /* ================================================================
+     PB2.2 scikit-learn
+     ================================================================ */
+  K.add({ concepts: {
+    "ml-estimator": { name: "The estimator interface", lesson: "PB2.2", about: "fit, predict, transform, score" },
+    "ml-pipeline": { name: "Pipelines", lesson: "PB2.2", about: "preparation and model as one object" },
+    "ml-persist": { name: "Saving a model", lesson: "PB2.2", about: "joblib, and only files you trust" }
+  } });
+
+  /* the little library the listings and tasks share */
+  var KIT = P`
+import numpy as np
+
+
+class Scaler:
+    def fit(self, X, y=None):
+        self.mean_ = X.mean(axis=0)
+        self.std_ = X.std(axis=0)
+        return self
+
+    def transform(self, X):
+        return (X - self.mean_) / self.std_
+
+
+class Centroid:
+    def fit(self, X, y):
+        self.classes_ = np.unique(y)
+        self.centres_ = np.array([X[y == c].mean(axis=0) for c in self.classes_])
+        return self
+
+    def predict(self, X):
+        d = ((X[:, None] - self.centres_) ** 2).sum(axis=2)
+        return self.classes_[d.argmin(axis=1)]
+
+    def score(self, X, y):
+        return (self.predict(X) == y).mean()
+`;
+  var KF = { "kit.py": KIT };
+
+  K.lesson("PB2.2", {
+    notes: [
+      page("The problem it solves"),
+      { ul: [ "You have written regression, k-NN and trees by hand. Each had its own function names, its own shapes and its own place to standardise.", "**scikit-learn** gives every model the same few methods, so you can swap one for another and join steps together.", "It runs on your own computer (`uv add scikit-learn`); the app has NumPy only, so here you build the same interface yourself." ] },
+      page("Core idea"),
+      { table: { head: ["Method", "Who has it", "What it does"], rows: [["`fit(X, y)`", "everything", "learns from data, returns the object"], ["`predict(X)`", "models", "answers for new rows"], ["`transform(X)`", "preparers", "changes the data"], ["`score(X, y)`", "models", "one number: accuracy, or R² for regression"]] } },
+      { ul: [ "An object with `fit` is an **estimator**. What it learned is kept in attributes ending in `_`, such as `mean_`.", "`X` is a table (rows, columns), even with one column. `y` is a list of answers." ] },
+      run("own", "a model of your own with the same methods", P`
+import numpy as np
+
+
+class Majority:
+    def fit(self, X, y):
+        values, counts = np.unique(y, return_counts=True)
+        self.answer_ = values[counts.argmax()]
+        return self
+
+    def predict(self, X):
+        return np.full(len(X), self.answer_)
+
+    def score(self, X, y):
+        return (self.predict(X) == y).mean()
+
+
+X = np.zeros((5, 1))
+y = np.array([0, 1, 1, 1, 0])
+model = Majority().fit(X, y)
+print(model.predict(X[:3]))
+print(f"{model.score(X, y):.2f}")`),
+      { ul: [ "`fit` returns `self`, so the two calls chain.", "This \"always guess the common answer\" model is the **baseline** every real one must beat." ] },
+      { code: { lang: "python", cap: "split, scale, fit, score (your own computer)", src: P`
+import numpy as np
+from sklearn.linear_model import LogisticRegression
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+
+rng = np.random.default_rng(0)
+n = 200
+hours = rng.uniform(0, 10, n)
+sleep = rng.uniform(4, 9, n)
+passed = (hours + 0.8 * sleep + rng.normal(0, 2, n) > 10).astype(int)
+X = np.column_stack([hours, sleep])
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X, passed, test_size=0.25, random_state=0, stratify=passed)
+print(X_train.shape, X_test.shape)
+print(f"{y_train.mean():.3f} {y_test.mean():.3f}")
+
+scaler = StandardScaler().fit(X_train)
+model = LogisticRegression()
+model.fit(scaler.transform(X_train), y_train)
+print(model.predict(scaler.transform(X_test))[:8])
+print(f"{model.score(scaler.transform(X_test), y_test):.3f}")
+print(np.round(model.coef_, 2), np.round(model.intercept_, 2))` } },
+      sh("output", "(150, 2) (50, 2)\n0.573 0.580\n[0 1 0 0 0 1 1 0]\n0.880\n[[1.98 0.78]] [0.5]"),
+      page("Rules"),
+      { ul: [
+        "`train_test_split` shuffles. Give it a `random_state` so the split is the same every run.",
+        "`stratify=y` keeps the share of each class the same in both parts (above: 0.573 and 0.580).",
+        "Call `fit` or `fit_transform` on **training** data only. Test data gets `transform` or `predict`.",
+        "Settings go in the constructor, `KNeighborsClassifier(n_neighbors=5)`; data goes in `fit`.",
+        "A trailing `_` means \"learned by fit\". Before `fit` it does not exist."
+      ] },
+      run("split", "a stratified split by hand", P`
+import numpy as np
+
+y = np.array([0] * 8 + [1] * 4)
+rng = np.random.default_rng(0)
+test = []
+for c in np.unique(y):
+    rows = rng.permutation(np.flatnonzero(y == c))
+    test.extend(rows[: len(rows) // 4])
+train = np.setdiff1d(np.arange(len(y)), test)
+
+print(len(train), len(test))
+print(f"{y[train].mean():.3f} {y[test].mean():.3f}")`),
+      page("Variations"),
+      { h: "A preparer: StandardScaler in NumPy" },
+      run("scaler", "fit learns, transform applies", P`
+import numpy as np
+from kit import Scaler
+
+train = np.array([[1.0, 100.0], [2.0, 200.0], [3.0, 300.0]])
+test = np.array([[4.0, 150.0]])
+
+scaler = Scaler().fit(train)
+print(scaler.mean_)
+print(scaler.transform(train).round(2))
+print(scaler.transform(test).round(2))`, "", KF),
+      { ul: [ "The `Scaler` and `Centroid` classes live in a file `kit.py` beside your program.", "The test row is measured with the training mean and spread, so it can land well outside them." ] },
+      { h: "A pipeline: steps as one object" },
+      run("pipeline", "write it once, so nothing can be forgotten", P`
+import numpy as np
+from kit import Scaler, Centroid
+
+
+class Pipeline:
+    def __init__(self, *steps):
+        self.steps = steps
+
+    def fit(self, X, y):
+        for step in self.steps[:-1]:
+            X = step.fit(X, y).transform(X)
+        self.steps[-1].fit(X, y)
+        return self
+
+    def predict(self, X):
+        for step in self.steps[:-1]:
+            X = step.transform(X)
+        return self.steps[-1].predict(X)
+
+
+X = np.array([[1.0, 100], [2, 120], [3, 110], [8, 900], [9, 880], [7, 950]])
+y = np.array([0, 0, 0, 1, 1, 1])
+pipe = Pipeline(Scaler(), Centroid()).fit(X, y)
+print(pipe.predict(np.array([[2.0, 150], [8, 700]])))`, "", KF),
+      { ul: [ "`fit` fits every preparer on the training rows. `predict` only **transforms** them.", "That is why a pipeline prevents leakage: there is no way to refit on the test rows by accident, and cross-validation (PB2.4) refits the whole thing inside every fold." ] },
+      { code: { lang: "python", cap: "the leak from PB2.1, then the same with a pipeline", src: P`
+import numpy as np
+from sklearn.feature_selection import SelectKBest, f_classif
+from sklearn.linear_model import LogisticRegression
+from sklearn.model_selection import cross_val_score
+from sklearn.pipeline import make_pipeline
+
+rng = np.random.default_rng(0)
+X = rng.standard_normal((60, 2000))
+y = np.arange(60) % 2                      # unrelated to X
+
+picked = SelectKBest(f_classif, k=20).fit_transform(X, y)
+leaky = cross_val_score(LogisticRegression(), picked, y, cv=5)
+
+pipe = make_pipeline(SelectKBest(f_classif, k=20), LogisticRegression())
+honest = cross_val_score(pipe, X, y, cv=5)
+
+print(f"leaky  {leaky.mean():.3f}")
+print(f"honest {honest.mean():.3f}")` } },
+      sh("output", "leaky  0.900\nhonest 0.417"),
+      { h: "Different columns, different steps" },
+      { ul: [ "`ColumnTransformer` gives each group of columns its own preparer: numbers filled and scaled, words one-hot encoded." ] },
+      { code: { lang: "python", cap: "ColumnTransformer inside a Pipeline", src: P`
+import numpy as np
+import pandas as pd
+from sklearn.compose import ColumnTransformer
+from sklearn.impute import SimpleImputer
+from sklearn.linear_model import LogisticRegression
+from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import OneHotEncoder, StandardScaler
+
+train = pd.DataFrame({
+    "hours": [1, 2, np.nan, 7, 8, 9],
+    "school": ["north", "south", "north", "south", "north", "south"],
+    "passed": [0, 0, 0, 1, 1, 1],
+})
+new = pd.DataFrame({"hours": [np.nan, 9], "school": ["east", "north"]})
+
+numbers = Pipeline([("fill", SimpleImputer(strategy="median")),
+                    ("scale", StandardScaler())])
+columns = ColumnTransformer([
+    ("num", numbers, ["hours"]),
+    ("cat", OneHotEncoder(handle_unknown="ignore"), ["school"]),
+])
+model = Pipeline([("prep", columns), ("fit", LogisticRegression())])
+model.fit(train[["hours", "school"]], train["passed"])
+
+print(np.round(model["prep"].transform(new), 2))
+print(model.predict(new))` } },
+      sh("output", "[[0.44 0.   0.  ]\n [1.1  1.   0.  ]]\n[1 1]"),
+      { ul: [ "The unknown school `east` became two zeros. The gap was filled with the training median." ] },
+      { h: "Swapping the model" },
+      run("swap", "one loop, any model with fit and score", P`
+import numpy as np
+from kit import Centroid
+
+
+class Nearest:
+    def fit(self, X, y):
+        self.X_, self.y_ = X, y
+        return self
+
+    def score(self, X, y):
+        d = ((X[:, None] - self.X_) ** 2).sum(axis=2)
+        return (self.y_[d.argmin(axis=1)] == y).mean()
+
+
+rng = np.random.default_rng(0)
+X = rng.uniform(-1, 1, (300, 2))
+y = ((X ** 2).sum(axis=1) < 0.5).astype(int)
+for model in [Centroid(), Nearest()]:
+    model.fit(X[:200], y[:200])
+    print(f"{type(model).__name__:<10}{model.score(X[200:], y[200:]):.2f}")`, "", KF),
+      { ul: [ "The points are labelled by whether they fall inside a circle. A single centre for each class cannot describe a circle; a neighbour can." ] },
+      { code: { lang: "python", cap: "the same idea with three real models", src: P`
+import numpy as np
+from sklearn.linear_model import LogisticRegression
+from sklearn.model_selection import train_test_split
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.tree import DecisionTreeClassifier
+
+rng = np.random.default_rng(0)
+X = rng.uniform(-1, 1, (300, 2))
+y = (X[:, 0] ** 2 + X[:, 1] ** 2 < 0.5).astype(int)   # inside a circle
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, random_state=0, stratify=y)
+
+for model in [LogisticRegression(),
+              KNeighborsClassifier(n_neighbors=5),
+              DecisionTreeClassifier(max_depth=5, random_state=0)]:
+    pipe = make_pipeline(StandardScaler(), model)
+    pipe.fit(X_train, y_train)
+    print(f"{type(model).__name__:<24}{pipe.score(X_test, y_test):.3f}")` } },
+      sh("output", "LogisticRegression      0.507\nKNeighborsClassifier    0.960\nDecisionTreeClassifier  0.867"),
+      { h: "Saving a fitted model" },
+      { code: { lang: "python", cap: "save the whole pipeline, load it later", src: P`
+import joblib
+import numpy as np
+from sklearn.linear_model import LogisticRegression
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+
+X = np.array([[1.0], [2.0], [3.0], [7.0], [8.0], [9.0]])
+y = np.array([0, 0, 0, 1, 1, 1])
+pipe = make_pipeline(StandardScaler(), LogisticRegression()).fit(X, y)
+
+joblib.dump(pipe, "model.joblib")
+again = joblib.load("model.joblib")
+print(again.predict([[2.5], [6.0]]))
+print((again.predict(X) == pipe.predict(X)).all())` } },
+      sh("output", "[0 1]\nTrue"),
+      { ul: [ "Save the **pipeline**, not just the model, or the preparing is lost.", "Note the version of scikit-learn beside the file: another version may not load it correctly." ] },
+      page("Under the hood"),
+      { ul: [ "`joblib` uses Python's **pickle**. Loading a pickle can run any code the file asks for.", "So **never load a model file you do not trust**, however it was described to you." ] },
+      run("pickle", "loading ran a function the file chose", P`
+import pickle
+
+
+class Trap:
+    def __reduce__(self):
+        return (print, ("this ran just by loading the file",))
+
+
+data = pickle.dumps(Trap())
+result = pickle.loads(data)
+print(result)`),
+      { ul: [ "Here it only printed. A hostile file could delete files or send them away.", "For models from strangers, use a format that holds only numbers, or do not use them." ] },
+      page("Pitfalls"),
+      { h: "A positional argument after a keyword one — SyntaxError" },
+      run("pit-order", "names go last", P`
+def split(X, y, test_size=0.25):
+    return X, y
+
+split(X=[1], [0])`),
+      { h: "Predicting before fit — AttributeError" },
+      run("pit-unfitted", "the learned attribute does not exist yet", P`
+from kit import Scaler
+import numpy as np
+
+Scaler().transform(np.array([1.0]))`, "", KF),
+      { h: "fit that returns nothing — AttributeError" },
+      run("pit-self", "chaining gets None", P`
+class Model:
+    def fit(self, X, y):
+        self.mean_ = sum(y) / len(y)
+
+    def predict(self, X):
+        return [self.mean_] * len(X)
+
+
+print(Model().fit([1], [2]).predict([1]))`),
+      { h: "A method without self — TypeError" },
+      run("pit-noself", "Python passes the object first", P`
+class Model:
+    def fit(X, y):
+        return "fitted"
+
+
+Model().fit([1], [2])`),
+      { h: "Fitting the scaler on the test rows" },
+      run("pit-refit", "no error, a different scale", P`
+import numpy as np
+from kit import Scaler
+
+train = np.array([[1.0], [2.0], [3.0]])
+test = np.array([[10.0], [11.0], [12.0]])
+
+scaler = Scaler().fit(train)
+print(scaler.transform(test).round(2).ravel())
+print(Scaler().fit(test).transform(test).round(2).ravel())`, "", KF),
+      { ul: [ "The second line throws away that these values are far above anything seen." ] },
+      page("Choosing"),
+      { table: { head: ["First try", "When"], rows: [["a baseline (most common answer)", "always, before anything"], ["logistic or linear regression", "you want something simple and readable"], ["k-nearest neighbours", "few columns, oddly shaped classes"], ["a tree or forest", "mixed columns, rules that bend"], ["a neural network (PB2.5 on)", "images, sound, text and lots of data"]] } },
+      page("Connections"),
+      { ul: [ "**Back:** PY2.6 — classes. PB1.6 and PB1.8 — k-NN and trees, which you built yourself.", "**C#:** an interface with `Fit` and `Predict`; here there is no declaration, only matching names.", "**Next:** PB2.3 asks whether a score means anything." ] },
+      page("Good practice"),
+      { ul: [ "Put every learned preparation inside the pipeline.", "Set `random_state` wherever an object shuffles or picks at random.", "Start with defaults and a baseline before tuning." ] },
+      page("Practise"),
+      { ul: [ "**Tasks:** *A scaler of your own* and *A pipeline of your own*." ] },
+      page("Quick reference"),
+      { table: { head: ["Job", "scikit-learn"], rows: [["split", "`train_test_split(X, y, test_size=0.25, random_state=0, stratify=y)`"], ["scale", "`StandardScaler()`"], ["fill gaps", "`SimpleImputer(strategy=\"median\")`"], ["one-hot", "`OneHotEncoder(handle_unknown=\"ignore\")`"], ["join steps", "`make_pipeline(a, b)` or `Pipeline([...])`"], ["columns by type", "`ColumnTransformer([...])`"], ["learn, answer", "`m.fit(X, y)`, `m.predict(X)`"], ["measure", "`m.score(X, y)`"], ["save, load", "`joblib.dump(m, f)`, `joblib.load(f)`"]] } }
+    ],
+    practice: {
+      predict: [
+        { id: "p1", src: P`
+import numpy as np
+from kit import Scaler
+
+s = Scaler().fit(np.array([[2.0], [4.0], [6.0]]))
+print(s.mean_, s.transform(np.array([[4.0]])))`, fs: KF, why: "The mean is 4, so a 4 becomes 0.", concepts: ["ml-estimator"] },
+        { id: "p2", src: P`
+class A:
+    def fit(self):
+        self.n_ = 3
+
+
+a = A()
+print(hasattr(a, "n_"))
+a.fit()
+print(hasattr(a, "n_"))`, why: "The learned attribute exists only after fit.", concepts: ["ml-estimator"] }
+      ],
+      fill: [ { id: "f1", q: "Fill the gap so fit can be chained.", src: "class M:\n    def fit(self, y):\n        self.top_ = max(y)\n        return @@\n\n\nprint(M().fit([1, 5, 2]).top_)", out: "5", answer: "self", concepts: ["ml-estimator"] } ],
+      bug: [ { id: "b1", q: "The test value 10 should be scaled with the training data, giving [8.] on the middle row.", src: "import numpy as np\nfrom kit import Scaler\n\ntrain = np.array([[1.0], [3.0]])\ntest = np.array([[10.0]])\ns = Scaler().fit(test)\nprint(s.transform(test)[0])", fs: KF, out: "[8.]", fixedText: "prints [8.]", why: "Fit on train (mean 2, spread 1), then transform test.", concepts: ["ml-pipeline"] } ]
+    },
+    flashcards: [
+      ["What do all estimators have?", "`fit`"],
+      ["What does `transform` do?", "Changes data using what `fit` learned."],
+      ["Why does a pipeline prevent leakage?", "Its preparers are fitted only by `fit`, on the training rows, and only applied by `predict`."],
+      ["What does `stratify=y` do?", "Keeps each class's share the same in both parts."],
+      ["Why never load an unknown model file?", "Loading a pickle can run any code."],
+      ["What does a trailing `_` mean?", "A value learned by `fit`."]
+    ],
+    quiz: [
+      { q: "You have test rows and a fitted `StandardScaler`. Which call?", opts: ["`fit(X_test)`", "`fit_transform(X_test)`", "`transform(X_test)`", "`predict(X_test)`"], ans: 2, why: "Use what was learned from training." },
+      { q: "A pipeline of scaler then model: what does `predict` do to the scaler?", opts: ["Only transforms with it", "Refits it on the new rows", "Skips it", "Fits it on everything"], ans: 0, why: "fit happens in pipeline.fit, never in predict." },
+      { q: "A model file arrives by email from a stranger. What should you do?", opts: ["Load it to see", "Load it in the same folder", "Rename it first", "Do not load it"], ans: 3, why: "A pickle can run code as it loads." },
+      { q: "`random_state=0` in `train_test_split`…", opts: ["turns shuffling off", "makes the same split each run", "puts the first rows in test", "improves accuracy"], ans: 1, why: "A seeded shuffle can be repeated." }
+    ]
+  });
+
+  K.add({ tasks: {
+    "PB2.2-scaler": { lesson: "PB2.2", title: "A scaler of your own", tier: "warm-up", minutes: 15, concepts: ["ml-estimator"], requires: ["py-class"],
+      statement: ["Write a class `MinMax` with `fit(X)` and `transform(X)`. It maps each column so that the **training** minimum becomes 0 and the maximum 1: `(x - min) / (max - min)`. Keep them in `min_` and `max_`, and have `fit` return `self`.", "The first line is the training values of one column, the second the test values. Print the transformed test values to two decimal places."],
+      starter: "import numpy as np\n\n\nclass MinMax:\n    pass\n\n\ntrain = np.array(input().split(), dtype=float).reshape(-1, 1)\ntest = np.array(input().split(), dtype=float).reshape(-1, 1)\nfor v in MinMax().fit(train).transform(test):\n    print(f\"{v[0]:.2f}\")\n",
+      examples: [{ stdin: "10 20 30\n20 40", out: "0.50\n1.50" }],
+      hidden: [{ stdin: "5 1 9\n1 9 5 0", out: "0.00\n1.00\n0.50\n-0.12" }, { stdin: "-4 4\n0", out: "0.50" }],
+      rules: [uses(/min_/, "Keep what fit learned in min_ and max_."), uses(/return self/, "fit returns self.", "self")],
+      hints: ["X.min(axis=0) and X.max(axis=0) give a value for each column.", "fit stores them on self and returns self.", "transform returns (X - self.min_) / (self.max_ - self.min_)."],
+      answer: P`
+import numpy as np
+
+
+class MinMax:
+    def fit(self, X):
+        self.min_ = X.min(axis=0)
+        self.max_ = X.max(axis=0)
+        return self
+
+    def transform(self, X):
+        return (X - self.min_) / (self.max_ - self.min_)
+
+
+train = np.array(input().split(), dtype=float).reshape(-1, 1)
+test = np.array(input().split(), dtype=float).reshape(-1, 1)
+for v in MinMax().fit(train).transform(test):
+    print(f"{v[0]:.2f}")` },
+    "PB2.2-pipe": { lesson: "PB2.2", title: "A pipeline of your own", tier: "core", minutes: 25, concepts: ["ml-pipeline", "ml-estimator"], requires: ["py-class"],
+      statement: ["`kit.py` is beside your program, with `Scaler` and `Centroid`. Write `Pipeline(*steps)` with `fit(X, y)`, `predict(X)` and `score(X, y)`: every step but the last prepares, the last is the model.", "Each input line is `height weight label`; after a blank line come rows to predict, as `height weight`. Fit a pipeline of a `Scaler` and a `Centroid`, then print the training score to two decimals and the predicted labels, separated by spaces."],
+      fs: KF,
+      starter: "import sys\n\nimport numpy as np\nfrom kit import Scaler, Centroid\n",
+      examples: [{ stdin: "1 100 a\n2 120 a\n8 900 b\n9 880 b\n\n2 150\n8 700", out: "1.00\na b" }],
+      hidden: [
+        { stdin: "1 500 a\n3 100 a\n5 450 b\n7 150 b\n\n6 120\n2 480", out: "1.00\nb a" },
+        { stdin: "1 1 x\n2 2 x\n9 9 y\n3 3 y\n\n1 1\n9 9\n4 4", out: "0.75\nx y y" }
+      ],
+      rules: [uses(/class\s+Pipeline/, "Write the Pipeline class.")],
+      hints: ["In fit: for each preparer, X = step.fit(X, y).transform(X), then fit the last step on X.", "In predict: only transform with the preparers, then call the last step's predict.", "Read the two blocks with sys.stdin.read().strip().split(\"\\n\\n\")."],
+      answer: P`
+import sys
+
+import numpy as np
+from kit import Scaler, Centroid
+
+
+class Pipeline:
+    def __init__(self, *steps):
+        self.steps = steps
+
+    def fit(self, X, y):
+        for step in self.steps[:-1]:
+            X = step.fit(X, y).transform(X)
+        self.steps[-1].fit(X, y)
+        return self
+
+    def predict(self, X):
+        for step in self.steps[:-1]:
+            X = step.transform(X)
+        return self.steps[-1].predict(X)
+
+    def score(self, X, y):
+        return (self.predict(X) == y).mean()
+
+
+known, new = sys.stdin.read().strip().split("\n\n")
+rows = [line.split() for line in known.split("\n")]
+X = np.array([r[:2] for r in rows], dtype=float)
+y = np.array([r[2] for r in rows])
+pipe = Pipeline(Scaler(), Centroid()).fit(X, y)
+print(f"{pipe.score(X, y):.2f}")
+unseen = np.array([line.split() for line in new.split("\n")], dtype=float)
+print(*pipe.predict(unseen))` }
+  } });
+
+  K.add({ cards: {
+    "pb22-scale": { lesson: "PB2.2", kind: "predict", concepts: ["ml-estimator"], vary: function (r) {
+      var a = 1 + r(9), d = 1 + r(5), t = a + d * (2 + r(4));
+      return { prompt: "`Scaler` standardises with the training mean and spread. What does this print?", fs: KF, src: "import numpy as np\nfrom kit import Scaler\n\ns = Scaler().fit(np.array([[" + a + ".0], [" + (a + 2 * d) + ".0]]))\nprint(s.mean_[0], s.std_[0])\nprint(s.transform(np.array([[" + t + ".0]]))[0, 0])", why: "Mean " + (a + d) + ", spread " + d + ": take away the mean, divide by the spread." }; } },
+    "pb22-baseline": { lesson: "PB2.2", kind: "write", concepts: ["ml-estimator"], vary: function (r) {
+      var w = pick(r, [["no", "yes"], ["cat", "dog"], ["low", "high"]]), a = 3 + r(4), b = 1 + r(a - 1);
+      var labels = []; for (var i = 0; i < a; i++) labels.push(w[0]); for (var j = 0; j < b; j++) labels.push(w[1]);
+      return { prompt: "Write a class `Majority` with `fit(y)` (returns self) and `predict(n)`, which gives `n` copies of the commonest training label. Line 1 is the labels, line 2 is `n`. Print the predictions.", starter: "",
+        cases: [{ stdin: labels.join(" ") + "\n2", out: w[0] + " " + w[0] }, { stdin: "z q z\n3", out: "z z z" }], rules: [uses(/class\s+Majority/, "Write the class.")],
+        answer: "class Majority:\n    def fit(self, y):\n        self.answer_ = max(y, key=y.count)\n        return self\n\n    def predict(self, n):\n        return [self.answer_] * n\n\n\nmodel = Majority().fit(input().split())\nprint(*model.predict(int(input())))" }; } },
+    "pb22-fill": { lesson: "PB2.2", kind: "predict", concepts: ["ml-pipeline"], vary: function (r) {
+      var a = 1 + r(5), b = a + 2 + r(5), t = b + 3 + r(9);
+      return { prompt: "What does this print?", src: "import numpy as np\n\ntrain = np.array([" + a + ".0, " + b + ".0])\ntest = np.array([" + t + ".0])\nlow, high = train.min(), train.max()\nscaled = (test - low) / (high - low)\nprint(scaled[0] > 1, test.min() > high)", why: "The test value is beyond the training range, and the scaling uses that range." }; } }
   } });
 })();
