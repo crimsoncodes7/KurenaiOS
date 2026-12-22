@@ -172,7 +172,7 @@
     check: [
       { q: "What does the spacing effect say?", options: ["Short sessions are easier to fit into a week", "The same study lasts longer when spread out", "You need more hours if you want it to last"], a: 1,
         why: ["That may be true, but it is about your diary, not your memory.", "Same time, more days, and more is left later.", "The hours can stay the same. It is where you put them that changes."] },
-      { q: "You learn one thing for next week and another for next summer. How should the gaps compare?", options: ["Longer for next summer", "Longer for next week", "The same for both"], a: 0,
+      { q: "You learn one thing for next week and another for next summer. How should the gaps compare?", options: ["Longer for the summer", "Longer for next week", "The same gap for both"], a: 0,
         why: ["The further away the day you need it, the longer the best gap.", "A long gap before a near test leaves no time to come back at all.", "In the study of odd facts, the best gap went from 1 day to 3 weeks as the test moved away."] },
       { q: "Apply · Lina has two hours to give to chemistry. The test is in ten days. Which plan should leave her with the most?", options: ["Two hours tonight, while it is still fresh", "Two hours on the evening before the test", "Half an hour on each of four of the days"], a: 2, apply: true, concept: "spacing-effect",
         why: ["Going over what is still fresh does little, and then ten days of forgetting follow.", "It may do for the test. Much of it will fade soon after.", "Four half hours is the same two hours, with time in between to begin to forget."] },
@@ -205,6 +205,112 @@
           c("", [], "e1", "You helped him with the test he has tomorrow.")),
         e1: end("kurenai", "pleased", "Tonight gets him through tomorrow. The look next week is the one that keeps it. Ren, put it in the calendar before you shut the book."),
         e2: end("kurenai", "thinking", "Not much use for the summer. For nine o'clock tomorrow it may do quite well. Match the method to the day you need it.")
+      } }
+  });
+
+  /* ================= Y1.12 Mix it up ================= */
+  C({ id: "interleaving", name: "Interleaving", lesson: "Y1.12", gist: "Mixing kinds of question in one session, so that you have to tell them apart.",
+    keyPoints: ["Interleaving mixes different kinds of question in one session", "Blocked practice does all of one kind, then all of the next", "Mixed practice makes you choose the method as well as use it", "It helps most with things that are easy to confuse", "It feels worse while you do it"],
+    cards: [["What is interleaving?", "Mixing different kinds of question in one session, instead of doing all of one kind before the next."],
+      ["What does mixed practice train that blocked practice leaves out?", "Working out which method a question needs, before you use it."],
+      ["Spacing and interleaving: what is the difference?", "Spacing is about when you come back to something. Interleaving is about what you put next to it.", "distinction"],
+      ["When does interleaving help most?", "When the things you mix are similar and easy to confuse."]],
+    confusables: ["spacing-effect"], links: [{ to: "desirable-difficulty", type: "is one" }, { to: "spacing-effect", type: "brings some" }] });
+  C({ id: "desirable-difficulty", name: "Desirable difficulty", lesson: "Y1.12", gist: "Something that slows you down now and helps the learning last.",
+    keyPoints: ["Some difficulties slow you down today and help you remember later", "Recalling, spacing and mixing are the usual examples", "The effort has to go into the thing you are learning", "You have to be able to manage it, or it is only a difficulty"],
+    cards: [["What is a desirable difficulty?", "A difficulty that makes practice harder now, and helps the learning last or carry over to new questions."],
+      ["What two things make a difficulty a desirable one?", "The effort goes into the thing you are learning, and you know enough to manage it."],
+      ["Name three desirable difficulties.", "Recalling instead of rereading, leaving gaps between sessions, and mixing kinds of question."]],
+    links: [{ to: "testing-effect", type: "for example" }, { to: "fluency-illusion", type: "hidden by" }] });
+  R("interleaving", {
+    evaluate: judge("A guitar pupil has three new chord changes to learn. His teacher wants him to switch between all three from the first day. He would rather play each one until it is smooth before he starts the next.",
+      "Whose plan is better for the first week?",
+      "Picks one, and says what that order trains",
+      "Gives the best point for the other plan",
+      "Says when in his learning, or for what kind of skill, your answer would change") });
+  R("desirable-difficulty", {
+    explain: { q: "Explain to a friend why harder practice can be better practice, and why it isn't always." },
+    evaluate: judge("A student's notes are such a mess that she can never find anything in them. \"Good,\" says her friend. \"Having to struggle for it will help you remember.\"",
+      "Is the friend right?",
+      "Gives a verdict, and says what the effort is going into",
+      "Gives the best point for the opposite verdict",
+      "Describes a change to the notes, or to how she uses them, that would alter your verdict") });
+  L({ id: "Y1.12", n: 3, unit: "Y1.U2", title: "Mix it up", kind: "explain",
+    can: "Mix what is easy to confuse, and tell a useful difficulty from a useless one.",
+    concepts: ["interleaving", "desirable-difficulty"], main: "interleaving", sittings: [2],
+    prompt: { q: "Explain to a friend why shuffled homework can teach more than tidy homework, and when shuffling won't help." },
+    pages: [
+      { t: "Hook", kind: "hook", blocks: [
+        { story: "Ren's homework is four questions on length, then four on gradient, then four on midpoints. He gets all twelve right, whistling. On Friday the test asks its questions in any order it likes. He reads the first one. The whistling stops. \"Which one is this?\"" },
+        { vote: { q: "Why is Ren stuck?", options: ["He did too few questions of each kind", "He never had to choose the method", "He is nervous, and that is all"] } }
+      ] },
+      { t: "The idea", blocks: [
+        { h: "Same questions, another order" },
+        { table: { head: ["", "The order", "What you practise"], rows: [["Blocked", "A A A · B B B · C C C", "Using a method you've just been shown"], ["Interleaved", "A B C · B C A · C A B", "Seeing which method it is, then using it"]] } },
+        { p: "In a block, the heading at the top of the page does the choosing for you. In an exam there is no heading." },
+        { h: "They look alike. They work differently" },
+        { table: { head: ["The question", "The method", "The answer"], rows: [["Find the length of the line from (2, 1) to (8, 9).", "Pythagoras: √(6² + 8²)", "10"], ["Find the gradient of the line from (2, 1) to (8, 9).", "Rise over run: 8 ÷ 6", "4/3"]] } },
+        { p: "Do ten of the first kind in a row, and by the third you have stopped reading the question. Mix the two, and you have to read every one." },
+        { h: "Harder now, better later" },
+        { list: ["Mixed practice is slower, and you get more wrong while you practise.", "A difficulty that slows you down now and helps the learning last is called a desirable difficulty.", "You have met two already: recalling instead of rereading, and leaving gaps."] },
+        { callout: { t: "Two tests for \"desirable\"", body: "Does the effort go into the thing you are learning? And do you know enough to manage it? If either answer is no, it is only a difficulty." } },
+        { concepts: ["interleaving", "desirable-difficulty"] }
+      ] },
+      { t: "The case", blocks: [
+        { h: "Four strange solids" },
+        { p: "Students learned to find the volume of four solids they had never met. Chance decided who practised them one kind at a time, and who practised them mixed." },
+        { table: { head: ["", "One kind at a time", "Mixed"], rows: [["While they practised", "89% right", "60% right"], ["On a test a week later", "20% right", "63% right"]] } },
+        { p: "Anyone watching the practice would have picked the wrong group (Rohrer & Taylor 2007). But that was only 18 students. So the idea was tried in schools." },
+        { evidence: { tag: "robust", t: "Mixed maths homework", body: "54 classes of 12- and 13-year-olds had mostly mixed or mostly blocked maths homework for four months. Chance decided which. Then everybody did the same mixed review. A month later came a surprise test: 61% for the mixed classes, 38% for the others. Their teachers said that the mixed homework took longer.", src: "Rohrer, Dedrick, Hartwig & Cheung 2020" } },
+        { evidence: { tag: "robust", t: "It works, and it doesn't feel like it", body: "120 students learned to recognise the styles of 12 painters, some painters mixed together and some one at a time. 78% of the students did better with the mixed ones. And 78% of the students said that one at a time had been just as good, or better.", src: "Kornell & Bjork 2008" } }
+      ] },
+      { t: "The pushback", blocks: [
+        { h: "Where mixing doesn't help" },
+        { evidence: { tag: "debated", t: "It depends what you mix", body: "A review of 59 studies found a clear gain for telling similar paintings apart, a smaller one for maths, and none that was certain for reading passages. With lists of words, one kind at a time did better. In another study, mixing flashcards from two unrelated subjects gave no reliable gain.", src: "Brunmair & Richter 2019; Hausman & Kornell 2014" } },
+        { list: ["Mix things you might confuse: length with gradient, one tense with another.", "Hopping between history and chemistry isn't the same thing.", "Meet each method on its own first. In the school study, every skill was taught before it was mixed.", "Mixing also leaves gaps between questions of one kind. So part of its gain may be spacing."] },
+        { h: "\"If it's hard, it must be working\"" },
+        { evidence: { tag: "failed", t: "The font that was meant to help you remember", body: "A typeface was designed to be hard to read, so that readers would work harder and remember more. In four experiments people did find it harder. They didn't remember more.", src: "Taylor, Sanson, Burnell, Wade & Garry 2020" } },
+        { p: "The effort went into making out the letters. It has to go into the ideas." }
+      ] },
+      { t: "Check", kind: "check" },
+      { t: "Close", kind: "close" }
+    ],
+    check: [
+      { q: "What is interleaving?", options: ["Splitting one topic over several days", "Mixing kinds of question in one session", "Doing one kind until you find it easy"], a: 1,
+        why: ["That is spacing. The two often come together, but they aren't the same.", "A B C, B C A: you have to see which kind each one is.", "That is blocked practice, the thing it is compared with."] },
+      { q: "Apply · You have an hour. Which pair is most worth mixing, question by question?", options: ["French verbs, and the dates of the Tudors", "Essay plans, and labelling a plant cell", "Questions on area, and on perimeter"], a: 2, apply: true, concept: "interleaving",
+        why: ["Nobody mistakes a verb for a date, so there is nothing to learn to tell apart.", "They are too unlike to be confused. Changing over may be a rest, but that is another matter.", "They look alike and need different methods. Mixing makes you choose."] },
+      { q: "Apply · Which of these is a desirable difficulty when you learn the steps of a proof?", options: ["Recalling the steps before you look at them", "Reading the steps while loud music is playing", "Reading the steps in very small, faint print"], a: 0, apply: true, concept: "desirable-difficulty",
+        why: ["The effort goes into the steps, and that is what you want to keep.", "The effort goes into shutting out the music.", "The effort goes into making out the letters. That is the typeface mistake."] },
+      { q: "Apply · Kai has never met simultaneous equations. His tutor starts him on a mixed exam paper covering ten topics. He can't begin a single question. Is this a desirable difficulty?", options: ["No: he can't yet manage any of it", "Yes: the harder it is, the better", "Yes: every failure teaches him something"], a: 0, apply: true, concept: "desirable-difficulty",
+        why: ["A difficulty only helps if you know enough to get somewhere with it. Teach him first, then mix.", "Harder is only better when the effort leads somewhere.", "A mistake can teach you something once you can see what went wrong. He can't start."] },
+      { q: "Apply · Mia gets 95% on homework that is all one kind, and 65% when three kinds are mixed. What should she make of it?", options: ["Mixing has damaged what she knew", "The one-kind score flattered her", "She should go back to one kind"], a: 1, apply: true, concept: "interleaving",
+        why: ["She knows what she knew. The mixed set asks for something more.", "There, the heading told her which method to use. The mixed score is nearer to what an exam asks.", "It would feel better. It would also hide the very thing she needs to practise."] }
+    ],
+    stories: "A fencer beats every drill her master names aloud. In her first duel nobody names anything. Show the half second in which she waits to be told.",
+    ref: "Interleaving: mix kinds of question that are easy to confuse, so that you practise choosing. Learn each one first. A desirable difficulty slows you down now and helps later, but only if the effort goes into the thing you're learning and you can manage it.",
+    dialogue: { id: "Y1.12", title: "Six out of twelve", start: "a",
+      nodes: {
+        a: q("ren", "sceptical", "In order, I got eleven out of twelve. Shuffled, I got six. You've made me worse!", [
+          c("You're practising how to choose now.", ["practising", "choose", "choosing"], "b1", "You told Ren that he is practising the choice as well."),
+          c("The order was helping you before.", ["order", "helping", "before"], "b2", "You told Ren that the order had been helping him."),
+          c("Then go back to one kind at a time.", ["go back", "one kind", "then"], "b1", "You let him go back to one kind at a time.")],
+          c("", [], "b1", "You answered Ren in your own words.")),
+        b1: q("kurenai", "curious", "What can he learn from a shuffled set that a tidy one would never show him?", [
+          c("How the kinds differ.", ["kinds", "differ", "apart"], "c", "You said that shuffling shows how the kinds differ."),
+          c("Nothing. The questions are the same.", ["nothing", "same", "questions"], "c", "You said that the same questions teach the same things.")],
+          c("", [], "c", "You looked for what shuffling adds.")),
+        b2: q("kurenai", "thinking", "On Friday, will the paper tell him which chapter each question came from?", [
+          c("No. He'll have to work it out.", ["no", "work", "out"], "c", "You said that he'll have to work out the method himself."),
+          c("Some questions give you a hint.", ["some", "hint", "give"], "c", "You thought that some questions would give it away.")],
+          c("", [], "c", "You compared the homework with the exam.")),
+        c: q("ren", "amused", "Fine. Harder is better. Tonight I'll revise in the bath, in the dark, in Latin.", [
+          c("Only if the effort goes into the maths.", ["effort", "maths", "only"], "e1", "You said that the effort has to go into the maths."),
+          c("Good. Harder is always better.", ["good", "harder", "always"], "e2", "You agreed that harder is always better."),
+          c("The dark won't teach you a thing.", ["dark", "teach", "thing"], "e1", "You told him that the dark teaches him nothing.")],
+          c("", [], "e1", "You had a view on the bath.")),
+        e1: end("kurenai", "pleased", "Mixed questions make him work at choosing. The dark only makes him work at seeing. Keep the first, Ren, and turn on the light."),
+        e2: end("kurenai", "thinking", "Then the best textbook would be the one that nobody can read. Ask what the effort is going into.")
       } }
   });
   M.spine();
