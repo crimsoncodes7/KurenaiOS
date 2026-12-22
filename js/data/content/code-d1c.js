@@ -773,7 +773,7 @@ class Item;
 class Book : Item;`),
       { ul: [
         "`==` on two `Type` objects asks for **exactly** the same type. `is` and `IsAssignableFrom` accept derived types too.",
-        "Without arguments, `GetProperties`, `GetMethods` and the rest give the **public** members, inherited ones included; `p.DeclaringType` says which class one comes from. For anything else, pass `BindingFlags`: one of `Instance` or `Static`, together with one of `Public` or `NonPublic`.",
+        "Without arguments, `GetProperties`, `GetMethods` and the rest give the **public** members, inherited ones included; `p.DeclaringType` says which class one comes from. For anything else, pass `BindingFlags`: at least one of `Instance` and `Static`, together with at least one of `Public` and `NonPublic`.",
         "Order: since .NET 7 it is always the same, and follows the order in the compiled file. In practice that is the order you wrote. If the order **matters**, say it in an attribute, and sort by it."
       ] },
       { h: "Rules for attributes" },
@@ -1956,7 +1956,7 @@ record Book(string Title, int Pages, decimal Price);
 `,
       examples: [{ stdin: "Pages > 300\nPages < 300 and Price < 5\nYear = 1965", out: "x => (x.Pages > 300)\nDune, Emma\nx => ((x.Pages < 300) AndAlso (x.Price < 5))\nHeidi\nno property Year" }],
       hidden: [{ stdin: "Title = Ubik\nPages > 9000", out: "x => (x.Title == \"Ubik\")\nUbik\nx => (x.Pages > 9000)\nnone" }, { stdin: "Pages > 1 and Pages < 475 and Price > 4.5\nPages = 224 and Cost < 1", out: "x => (((x.Pages > 1) AndAlso (x.Pages < 475)) AndAlso (x.Price > 4.5))\nDune, Emma, Ubik\nno property Cost" }],
-      rules: [uses(/Expression\s*\.\s*Parameter\s*\(/, "Make the parameter with Expression.Parameter."), uses(/Expression\s*\.\s*Lambda\s*</, "Finish with Expression.Lambda<…>.", "lambda"), uses(/Parse\s*<\s*T\s*>\s*\(\s*string/, "Write Parse<T>(string text), for any type.", "generic")],
+      rules: [uses(/Expression\s*\.\s*Parameter\s*\(/, "Make the parameter with Expression.Parameter."), uses(/Expression\s*\.\s*Lambda\s*[<(]/, "Finish with Expression.Lambda.", "lambda"), uses(/Parse\s*<\s*T\s*>\s*\(\s*string/, "Write Parse<T>(string text), for any type.", "generic")],
       hints: ["One parameter for the whole filter: var x = Expression.Parameter(typeof(T), \"x\"); then a loop over text.Split(\" and \").", "typeof(T).GetProperty(name) is null when there is none. Its PropertyType goes to Convert.ChangeType(value, type, CultureInfo.InvariantCulture), and the result into Expression.Constant.", "Choose Expression.GreaterThan, LessThan or Equal by the sign. Keep Expression? all: all = all is null ? one : Expression.AndAlso(all, one);"],
       answer: C`using System.Globalization;
 using System.Linq.Expressions;
@@ -2141,7 +2141,7 @@ partial class Song
     }
 }`),
       { ul: [
-        "A **partial property** (C# 13) or a partial method with an access word such as `public` **must** be written in the other half (CS8795).",
+        "A **partial property** (C# 13) or a partial method with an access word such as `public` **must** be written in the other half. If it is not, the error is CS8795 for a method and CS9248 for a property.",
         "A partial method that is `void`, with no access word, **may** be left out. Then the call disappears too: `OnRenaming` was never written, and nothing happens. Generators leave such hooks for you to fill in.",
         "`field` is the hidden field of the property (C# 14). The halves of a member must agree in types and access words."
       ] },
@@ -2259,17 +2259,19 @@ static class Commands
 }`),
       { ul: [ "Nothing is searched at start-up. And `new Hello()` is a real use of the class, so a trimmed app keeps it." ] },
       { h: "Generators you already have" },
-      cs("two that come with .NET", C`static partial class Codes
+      cs("two that come with .NET", C`Console.WriteLine(Codes.Room().IsMatch("B12"));
+Console.WriteLine(JsonSerializer.Serialize(new Book("Dune", 412), BookJson.Default.Book));
+
+record Book(string Title, int Pages);
+
+static partial class Codes
 {
     [GeneratedRegex("^[A-Z][0-9]{2}$")]
     public static partial Regex Room();
 }
 
 [JsonSerializable(typeof(Book))]
-partial class BookJson : JsonSerializerContext;
-
-Console.WriteLine(Codes.Room().IsMatch("B12"));
-Console.WriteLine(JsonSerializer.Serialize(new Book("Dune", 412), BookJson.Default.Book));`),
+partial class BookJson : JsonSerializerContext;`),
       cs("from the file that [GeneratedRegex] wrote", C`if ((uint)slice.Length < 3 ||
     !char.IsAsciiLetterUpper(slice[0]) || // Match a character in the set [A-Z].
     !char.IsAsciiDigit(slice[1]) || // Match a character in the set [0-9] exactly 2 times.
@@ -2408,7 +2410,7 @@ partial class Point
       ] },
       { table: { head: ["Error", "Means", "Page"], rows: [
         ["CS0260", "your class does not say `partial`", "Pitfalls"],
-        ["CS8795", "the generated half is missing", "Pitfalls"],
+        ["CS8795, or CS9248 for a property", "the generated half is missing", "Pitfalls"],
         ["CS0111", "both halves wrote the same member", "Pitfalls"],
         ["SwitchExpressionException", "generated code met a value it has no arm for", "Pitfalls"]
       ] } }
@@ -2633,7 +2635,7 @@ static string ClassText(string type, string[] names) => $$"""
     }
     """;` },
     "D1.13-steps": { lesson: "D1.13", title: "Has anything changed?", tier: "stretch", minutes: 25, concepts: ["generator-steps"],
-      statement: ["Play the compiler's part. Each line is a class as it stands after one more edit, such as `[Describe] Book: Title, Pages // the main one`. Go through a generator's three steps.", "**Find:** only a class that starts with `[Describe]` counts. **Read:** make a model, a record of the name and the properties, that ignores spaces and everything from `//` on. **Write:** compare it with the last model of the same class.", "Print `write NAME.g.cs` when there is none yet or it differs, `keep NAME.g.cs` when it is equal, `remove NAME.g.cs` when a class that had a file has lost its attribute, and `skip NAME` when it never had one. The order of the properties matters. Stop at an empty line, and print `N written`."],
+      statement: ["Play the compiler's part. Each line is a class as it stands after one more edit, such as `[Describe] Book: Title, Pages // the main one`. Go through a generator's three steps.", "**Find:** only a class that starts with `[Describe]` counts. **Read:** make a model, a record of the name and the properties, that ignores spaces and everything from `//` on. **Write:** compare it with the last model of the same class.", "Print `write NAME.g.cs` when there is none yet or it differs, `keep NAME.g.cs` when it is equal, `remove NAME.g.cs` when a class that has a file has lost its attribute, and `skip NAME` when there is no attribute and no file. The order of the properties matters. Stop at an empty line, and print `N written`."],
       starter: C`string? line;
 while ((line = Console.ReadLine()) is not null && line != "")
 {
@@ -3317,7 +3319,7 @@ ${COUNTED}
 `,
       examples: [{ stdin: "letter\npear\nfig\nplum\napple\nfennel", out: "asked 0\np: pear plum (2), asked 5\nf: fig fennel (2), asked 5\na: apple (1), asked 5" }],
       hidden: [{ stdin: "length\nto\nbe\nor\nnot\nto\nbee", out: "asked 0\n2: to be or to (4), asked 6\n3: not bee (2), asked 6" }, { stdin: "letter", out: "asked 0" }, { stdin: "last\ntea\nbun\nsoda\ntea", out: "asked 0\na: tea soda tea (3), asked 4\nn: bun (1), asked 4" }],
-      rules: [uses(/class\s+\w+\s*<[^>]+>\s*(\([^)]*\))?\s*:\s*IGrouping</, "Write a class that implements IGrouping."), uses(/yield\s+return\s+\w+\s*;[\s\S]*yield\s+return/, "Hand the groups out with yield return.", "yield"), noUse(/\bEnumerable\s*\.|\.ToLookup\s*\(|[^q\s]\s*\.\s*GroupBy\s*[<(]/, "Write it yourself: no Enumerable, ToLookup or LINQ's GroupBy.")],
+      rules: [uses(/class\s+\w+\s*<[^>]+>\s*(\([^)]*\))?\s*:[^{;]*\bIGrouping\s*</, "Write a class that implements IGrouping."), uses(/yield\s+return[\s\S]*yield\s+return/, "Hand the groups out with yield return.", "yield"), noUse(/\bEnumerable\s*\.|\.ToLookup\s*\(|[^q\s]\s*\.\s*GroupBy\s*[<(]/, "Write it yourself: no Enumerable, ToLookup or LINQ's GroupBy.")],
       hints: ["class Group<TKey, T>(TKey key) : IGrouping<TKey, T> has a Key, a List<T> to fill, and GetEnumerator, which returns the list's own. The old IEnumerable.GetEnumerator is needed too, as in Counted.", "public static IEnumerable<IGrouping<TKey, T>> GroupBy<T, TKey>(this IEnumerable<T> source, Func<T, TKey> key) where TKey : notnull", "In the iterator: a Dictionary<TKey, Group<TKey, T>> to find a group, and a List of the groups for the order. After the loop over the source: foreach (var g in order) yield return g;"],
       answer: C`string by = Console.ReadLine() ?? "";
 var words = new List<string>();
