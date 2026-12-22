@@ -211,7 +211,7 @@ long = pd.DataFrame({"week": ["1", "2", "10"], "height": [3, 5, 21]})
 print(long.sort_values("week")["week"].tolist())
 long["week"] = long["week"].astype(int)
 print(long.sort_values("week")["week"].tolist())`),
-      { ul: [ "A chart would put week 10 second. Make numbers numbers before you draw." ] },
+      { ul: [ "A chart of the sorted table would put week 10 second. Turn the weeks into numbers before you draw." ] },
       { h: "Averaging groups you did not mean to" },
       run("pit-mix", "no hue: sun and shade are mixed", LONG + "print(long.groupby(\"week\")[\"height\"].mean().round(2).tolist())", "", G),
       { ul: [ "No error: one line, the mean of everything. Ask what each point is the mean **of**." ] },
@@ -431,7 +431,7 @@ print(df["fixed"].value_counts().to_dict())`, "", R),
       { ul: [
         "On the rows that chose it, the column looked strong. On new rows the link is gone.",
         "The rows that gave you an idea cannot also test it.",
-        "Keep some rows back before you look, or collect new ones. PA3.3 counts this problem properly."
+        "Keep some rows back before you look, or collect new ones. PA3.2 counts this problem properly."
       ] },
       run("split", "choose the halves at random, not by order", P`
 import numpy as np
@@ -445,8 +445,8 @@ print(sorted(explore["id"].tolist()))
 print(sorted(keep["id"].tolist()))`),
       { ul: [ "A table is often sorted by date or group, so its first half is not like its second." ] },
       page("Pitfalls"),
-      { h: "A quote inside an f-string — SyntaxError" },
-      run("pit-quote", "the string ends too soon", P`
+      { h: "A quote left out inside an f-string — SyntaxError" },
+      run("pit-quote", "the quote after n is missing", P`
 import pandas as pd
 
 df = pd.DataFrame({"n": [1, 2]})
@@ -835,7 +835,7 @@ for decade, row in d.iterrows():
       starter: "import pandas as pd\n\ndf = pd.read_csv(\"years.csv\")\n",
       examples: [{ stdin: "", out: "change +0.7\nyears 3 3\noverlap yes" }],
       hidden: [{ stdin: "", fs: { "years.csv": "year,high\n1990,15.0\n1991,15.4\n2000,14.0\n2001,14.5\n2002,14.3\n" }, out: "change -0.9\nyears 2 3\noverlap yes" },
-        { stdin: "", fs: { "years.csv": "year,high\n1999,10.0\n2000,11.0\n2001,11.5\n" }, out: "change +1.2\nyears 1 2\noverlap no" }],
+        { stdin: "", fs: { "years.csv": "year,high\n1999,10.0\n2000,11.0\n2001,11.6\n" }, out: "change +1.3\nyears 1 2\noverlap no" }],
       hints: ["early = df.loc[df[\"year\"] < 2000, \"high\"], and late likewise.", "f\"{x:+.1f}\" always writes the sign.", "Some early year beats some late year exactly when early.max() > late.min()."],
       answer: P`
 import pandas as pd

@@ -53,7 +53,7 @@ print(sum(r["maths"] for r in rows))
 
 marks = pd.DataFrame(rows)
 print(marks["maths"].sum())`),
-      cs("the C# you know: a list of records, asked with LINQ", "record Mark(string Name, int Maths);\n\nvar rows = new List<Mark> { new(\"Ada\", 91), new(\"Kai\", 74), new(\"Lin\", 88) };\nConsole.WriteLine(rows.Sum(r => r.Maths));"),
+      cs("the C# you know: a list of records, asked with LINQ", "var rows = new List<Mark> { new(\"Ada\", 91), new(\"Kai\", 74), new(\"Lin\", 88) };\nConsole.WriteLine(rows.Sum(r => r.Maths));\n\nrecord Mark(string Name, int Maths);"),
       { ul: [ "A list of records is organised by **rows**: one object for each student.", "A DataFrame is organised by **columns**: one typed block of values for each fact." ] },
       page("Rules"),
       { ul: [
@@ -512,7 +512,7 @@ print(len(df))
 print(df.isna().sum().to_dict())
 print(f"{df['maths'].mean():.1f}")` },
     "PA1.2-clean": { lesson: "PA1.2", title: "A clean copy", tier: "core", minutes: 18, concepts: ["pd-readcsv", "pd-writefile"], requires: ["py-file"],
-      statement: ["`raw.csv` has the columns `id`, `day`, `minutes` and `notes`, split by semicolons. `?` means the minutes are missing.", "Load only `id`, `day` and `minutes`. Keep `id` as text and `day` as a date.", "Save the result to `clean.csv` with commas and no index. Then print the dtype of `day` starting `datetime64`, as `True` or `False`, and print the file."],
+      statement: ["`raw.csv` has the columns `id`, `day`, `minutes` and `notes`, split by semicolons. `?` means the minutes are missing.", "Load only `id`, `day` and `minutes`. Keep `id` as text and `day` as a date.", "Save the result to `clean.csv` with commas and no index. Then print `True` if the dtype of `day` starts with `datetime64`, or `False` if not. Last, print the file."],
       fs: { "raw.csv": "id;day;minutes;notes\n007;2026-03-02;45;ok\n012;2026-03-03;?;left early\n" },
       starter: "import pandas as pd\n",
       examples: [{ stdin: "", out: "True\nid,day,minutes\n007,2026-03-02,45.0\n012,2026-03-03," }],
@@ -760,7 +760,7 @@ print(s.index.tolist(), s.iloc[0, 0], s.loc[0, "n"])`, why: "Labels travel with 
 
   K.add({ tasks: {
     "PA1.3-both": { lesson: "PA1.3", title: "Who passed both?", tier: "warm-up", minutes: 12, concepts: ["pd-mask", "pd-locate"], requires: ["py-input"],
-      statement: ["`class.csv` is beside your program: `name`, `form`, `maths`, `art`.", "Read a pass mark, then a form. Print the list of names in that form who got the pass mark or more in **both** subjects, in the file's order."],
+      statement: ["`class.csv` is beside your program: `name`, `form`, `maths`, `art`.", "Read a pass mark, then a form. Print the list of names in that form who got the pass mark or more in **both** subjects, in the file's order. Use a mask, not a loop."],
       fs: C,
       starter: "import pandas as pd\n\ndf = pd.read_csv(\"class.csv\")\n",
       examples: [{ stdin: "50\nA", out: "['Ada', 'Lin']" }],
@@ -808,7 +808,7 @@ print(out.to_string(index=False))` }
       var head = "import pandas as pd\n\ndf = pd.DataFrame({\"n\": [" + xs.join(", ") + "]})\n";
       var want = xs.filter(function (x) { return x < lo || x > hi; });
       return { prompt: "Print the list of values in `n` that are below " + lo + " or above " + hi + ".", starter: head,
-        cases: [{ stdin: "", out: "[" + want.join(", ") + "]" }], rules: [uses(/\||between/, "Join two masks, or turn between over.")],
+        cases: [{ stdin: "", out: "[" + want.join(", ") + "]" }], rules: [uses(/[|~]|between|query/, "Join two masks, or turn one over.")],
         answer: head + "print(df.loc[(df[\"n\"] < " + lo + ") | (df[\"n\"] > " + hi + "), \"n\"].tolist())" }; } },
     "pa13-set": { lesson: "PA1.3", kind: "write", concepts: ["pd-setloc"], vary: function (r) {
       var xs = some(r, 5, 1, 40), cut = 8 + r(20), col = pick(r, ["score", "stock", "age"]);
@@ -1032,7 +1032,7 @@ print(d.dt.month.tolist(), (d - d.iloc[0]).dt.days.tolist())`, why: "to_datetime
 
   K.add({ tasks: {
     "PA1.4-register": { lesson: "PA1.4", title: "Tidy the register", tier: "warm-up", minutes: 15, concepts: ["pd-stracc", "pd-derive"], requires: ["py-str"],
-      statement: ["`register.csv` is beside your program, with the columns `name` and `mark`. The names have stray spaces and capitals.", "Add the tidy name (no end spaces, each word with one capital) and a `result`: `pass` for 40 or more, `retake` otherwise.", "Print the two new and tidied columns, `name` and `result`, with `to_string(index=False)`."],
+      statement: ["`register.csv` is beside your program, with the columns `name` and `mark`. The names have stray spaces and capitals.", "Add the tidy name (no end spaces, each word with one capital) and a `result`: `pass` for 40 or more, `retake` otherwise. Use column methods, not a loop or `apply`.", "Print the two new and tidied columns, `name` and `result`, with `to_string(index=False)`."],
       fs: { "register.csv": "name,mark\n  ada WEST,72\nkai reed  ,39\nLIN WU,40\n" },
       starter: "import numpy as np\nimport pandas as pd\n\ndf = pd.read_csv(\"register.csv\")\n",
       examples: [{ stdin: "", out: "    name result\nAda West   pass\nKai Reed retake\n  Lin Wu   pass" }],

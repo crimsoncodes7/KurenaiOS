@@ -168,7 +168,7 @@ print(s.pct_change().round(2).tolist())`, why: "The first has nothing before it.
     flashcards: [
       ["How do you take all of April from a date index?", "`s.loc[\"2026-04\"]`"],
       ["What day does `\"W\"` end on?", "Sunday, and the label is that Sunday."],
-      ["Which frequency is month start?", "`\"MS\"`. `\"M\"` is no longer allowed."],
+      ["Which frequency is month start?", "`\"MS\"`. `resample` no longer takes `\"M\"`."],
       ["What does `asfreq(\"D\")` do with missing days?", "Adds them with `NaN`."],
       ["Why a rolling window of 7 days?", "Each window holds one of each weekday."],
       ["What does `shift(7)` count?", "Rows, so make the rows daily first."],
@@ -592,7 +592,7 @@ marks = [34, 41, 47, 52, 53, 55, 58, 61, 62, 64, 66, 71, 74, 88]
 for bins in [2, 6]:
     counts, edges = np.histogram(marks, bins=bins, range=(30, 90))
     print(bins, "bins:", counts.tolist())`),
-      { ul: [ "Too few bins hide the shape; too many leave noise. Try two or three, and say which you used." ] },
+      { ul: [ "Too few bins hide the shape; too many leave noise. Try a few different numbers of bins, and say which you used." ] },
       { h: "Spread, not just the mean" },
       run("spread", "the same mean, very different classes", P`
 import numpy as np
@@ -602,7 +602,7 @@ b = [20, 30, 50, 70, 80]
 for name, marks in [("a", a), ("b", b)]:
     q1, med, q3 = np.percentile(marks, [25, 50, 75])
     print(name, float(np.mean(marks)), min(marks), float(q1), float(med), float(q3), max(marks))`),
-      { ul: [ "Two bars of the mean would look identical.", "A **box plot** draws the five numbers: smallest, lower quartile, median, upper quartile, largest.", "A mean with no spread hides how sure you should be." ] },
+      { ul: [ "Two bars of the mean would look identical.", "A **box plot** draws the five numbers: smallest, lower quartile, median, upper quartile, largest. PA2.5 marks values far from the rest as dots.", "A mean with no spread hides how sure you should be." ] },
       { h: "Two numbers: scatter" },
       run("scatter", "correlation finds straight lines only", P`
 import numpy as np
@@ -665,7 +665,7 @@ print(s.index.tolist())
 s = s.sort_values(ascending=False)
 print(s.index.tolist())`),
       { h: "Shares of the wrong total" },
-      run("pit-total", "three parts out of five is not the whole", P`
+      run("pit-total", "two parts out of four are not the whole", P`
 votes = {"pizza": 40, "curry": 25, "pasta": 15, "soup": 20}
 top = {k: votes[k] for k in ["pizza", "curry"]}
 print(f"{top['pizza'] / sum(top.values()):.0%}")
@@ -734,7 +734,7 @@ for name, value in rows:
       statement: ["Read one line of whole marks from 0 to 100, separated by spaces.", "Count them in the bins 0 to 19, 20 to 39, 40 to 59, 60 to 79 and 80 to 100. For each, print the lower edge, a space, the count, using `np.histogram`.", "Then print `mean` and `median` to one decimal place, as `mean 55.0` and `median 57.0`."],
       starter: "import numpy as np\n\nmarks = [int(x) for x in input().split()]\n",
       examples: [{ stdin: "12 45 55 61 90", out: "0 1\n20 0\n40 2\n60 1\n80 1\nmean 52.6\nmedian 55.0" }],
-      hidden: [{ stdin: "20 40 60 80 100", out: "0 0\n20 1\n40 1\n60 1\n80 2\nmean 60.0\nmedian 60.0" }, { stdin: "19 19 20 79", out: "0 2\n20 1\n40 0\n60 1\n80 0\nmean 34.2\nmedian 19.5" }, { stdin: "100", out: "0 0\n20 0\n40 0\n60 0\n80 1\nmean 100.0\nmedian 100.0" }],
+      hidden: [{ stdin: "20 40 60 80 100", out: "0 0\n20 1\n40 1\n60 1\n80 2\nmean 60.0\nmedian 60.0" }, { stdin: "19 19 20 78", out: "0 2\n20 1\n40 0\n60 1\n80 0\nmean 34.0\nmedian 19.5" }, { stdin: "100", out: "0 0\n20 0\n40 0\n60 0\n80 1\nmean 100.0\nmedian 100.0" }],
       rules: [uses(/histogram/, "Count with np.histogram.")],
       hints: ["The edges are [0, 20, 40, 60, 80, 100].", "zip(edges, counts) pairs each lower edge with its count.", "f\"mean {np.mean(marks):.1f}\" and np.median."],
       answer: P`
@@ -999,7 +999,7 @@ print(colours["computing"])`),
       { q: "`ax.plot` is given 3 x values and 2 y values. It…", opts: ["raises ValueError", "draws two points only", "pads y with a zero", "draws nothing quietly"], ans: 0, why: "Lengths must match." },
       { q: "A figure of 6 by 4 inches at 100 dpi is…", opts: ["6 x 4 pixels", "60 x 40 pixels", "600 x 400 pixels", "1000 x 800 pixels"], ans: 2, why: "Inches times dots per inch." },
       { q: "Which is better than a legend for two lines?", opts: ["no names at all, only colour", "the name at the end of each line", "one very long title instead", "a second y axis for one"], ans: 1, why: "Nothing to match up." },
-      { q: "Which stays readable when printed in grey?", opts: ["red and green solid lines", "blue and vermillion solid lines", "two shades of the same blue", "a solid line and a dashed one"], ans: 3, why: "The style does not depend on colour." }
+      { q: "Which is certain to stay readable when printed in grey?", opts: ["red and green solid lines", "blue and vermillion solid lines", "two shades of the same blue", "a solid line and a dashed one"], ans: 3, why: "The style does not depend on colour." }
     ]
   });
 
@@ -1061,7 +1061,7 @@ if not close:
       var w = 4 + r(5), h = 2 + r(4), dpi = pick(r, [100, 150, 200]);
       return { prompt: "A figure is " + w + " by " + h + " inches, saved at " + dpi + " dpi. What does this print?", src: "w, h, dpi = " + w + ", " + h + ", " + dpi + "\nprint(f\"{w * dpi} x {h * dpi}\")", why: "Inches times dots per inch." }; } },
     "pa24-grey": { lesson: "PA2.4", kind: "predict", concepts: ["da-readable"], vary: function (r) {
-      var a = 10 + r(60), gap = pick(r, [2, 4, 6, 15, 30, 40]), x = a / 100, y = (a + gap) / 100;
+      var a = 10 + r(50), gap = pick(r, [2, 4, 6, 15, 30, 40]), x = a / 100, y = (a + gap) / 100;
       return { prompt: "Two colours have these luminances. Will they need a second cue in grey? What does it print?", src: "a, b = " + x + ", " + y + "\nprint(\"add a marker\" if abs(a - b) < 0.1 else \"distinct\")", why: gap < 10 ? "The gap is under 0.1." : "The gap is well over 0.1." }; } }
   } });
 })();

@@ -69,7 +69,7 @@ print(df[df.duplicated(keep=False)].to_string(index=False))
 df = df.drop_duplicates()
 print(len(df))`, "", T),
       { ul: [ "`keep=False` marks every copy, so you can see them all.", "Without it, the first copy counts as the original." ] },
-      run("subset", "repeated in one column", P`
+      run("subset", "repeated in the columns you choose", P`
 import pandas as pd
 
 df = pd.read_csv("sales.csv")
@@ -316,7 +316,7 @@ print(df.to_string(index=False))` }
       xs.forEach(function (x) { if (seen.indexOf(x) < 0) seen.push(x); });
       var head = "import pandas as pd\n\ndf = pd.DataFrame({\"n\": [" + xs.join(", ") + "]})\n";
       return { prompt: "Print the number of repeated rows, then the values of `n` without repeats, as a list.", starter: head,
-        cases: [{ stdin: "", out: (xs.length - seen.length) + "\n[" + seen.join(", ") + "]" }], rules: [uses(/duplicated|drop_duplicates/, "Use pandas to find the repeats.")],
+        cases: [{ stdin: "", out: (xs.length - seen.length) + "\n[" + seen.join(", ") + "]" }], rules: [uses(/duplicate|unique/, "Use pandas to find the repeats.")],
         answer: head + "print(df.duplicated().sum())\nprint(df.drop_duplicates()[\"n\"].tolist())" }; } },
     "pa15-coerce": { lesson: "PA1.5", kind: "write", concepts: ["pd-coerce"], vary: function (r) {
       var xs = some(r, 3, 1, 60), word = pick(r, ["?", "none", "n.k.", "ten"]), i = r(4);
@@ -559,7 +559,7 @@ totals = df.groupby("house")["points"].sum()
 for house, total in totals.sort_values(ascending=False, kind="stable").items():
     print(house, total)` },
     "PA1.6-report": { lesson: "PA1.6", title: "The house report", tier: "core", minutes: 20, concepts: ["pd-agg", "pd-transform", "pd-groupby"], requires: ["py-input"],
-      statement: ["`sports.csv` is beside your program, with `house`, `event` and `points`. Some points are missing.", "Read a number `n`. Leave out every house with fewer than `n` rows.", "For the houses left, print a table with `house` as the index and the columns `entries` (rows), `scored` (values of points) and `mean` (to 2 decimal places), using `to_string()`."],
+      statement: ["`sports.csv` is beside your program, with `house`, `event` and `points`. Some points are missing.", "Read a number `n`. Leave out every house with fewer than `n` rows, using `filter` or `transform`.", "For the houses left, print a table with `house` as the index and the columns `entries` (rows), `scored` (values of points) and `mean` (to 2 decimal places), using `to_string()`."],
       fs: { "sports.csv": "house,event,points\nOak,run,7\nElm,run,5\nAsh,swim,9\nOak,swim,4\nElm,swim,\nOak,run,10\nAsh,run,3\n" },
       starter: "import pandas as pd\n\ndf = pd.read_csv(\"sports.csv\")\nn = int(input())\n",
       examples: [{ stdin: "3", out: "       entries  scored  mean\nhouse                       \nOak          3       3   7.0" }],
