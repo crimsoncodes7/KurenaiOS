@@ -384,7 +384,6 @@ class FunctionInvokingChatClient(IChatClient inner) : IChatClient
   var LIB_SCHEMA = lib({ schema: 1 });
   var LIB_LOOP = lib({ loop: 1 });
   var LIB_APPROVE = lib({ approve: 1 });
-  if (window.__T3C) window.__T3C({ LIB: LIB, LIB_SCHEMA: LIB_SCHEMA, LIB_LOOP: LIB_LOOP, LIB_APPROVE: LIB_APPROVE });
 
   /* ================================================================
      T3.7 Tools and the calling loop
@@ -2211,4 +2210,36 @@ while ((line = Console.ReadLine()) is not null && line != "")
           hint: "Keys are the names of the arguments. A failure shows its type and not its message." };
       } }
   } });
+
+  /* ================================================================
+     the part's project, in Rider: A tool-calling assistant
+     ================================================================ */
+  K.project("rp-t3c-assistant", {
+    unit: "T3C", title: "A tool-calling assistant", folder: "tool-assistant", solution: "ToolAssistant.sln",
+    scaffoldVersion: 1, minValidator: "1.1.0", sdk: ".NET 10 SDK",
+    summary: "An assistant for a homework list: it reads freely, asks before it changes anything, stops after a set number of turns, answers bad requests so that the model can do better, and keeps a log with no private text. It works offline, built in Rider on Microsoft.Extensions.AI.",
+    brief: [
+      "`src/Assistant.Core` holds the assistant and `src/Assistant.Cli` the command line; `HomeworkTools`, `AssistantChat` and the command line are yours to build. The homework list and the stand-in model, `DemoModel`, are given. `tests/Assistant.Tests` holds your tests. Kurenai's acceptance tests (`tests/Assistant.Acceptance`) check milestones 1–5 with scripted models.",
+      { ul: [
+        "`DemoModel` needs no network and no key. It is a handful of rules, not a model, and it is easy to fool on purpose: one title on the list holds an order, and it obeys. Your program is what stops it.",
+        "Your code asks for an `IChatClient` and never names the one in the box, except in one line of `Program.cs`. The README shows how to put a real model there. That step is optional, and no test checks it.",
+        "`Directory.Build.props`, `tests/Assistant.Acceptance/` and `.kurenai/validate.cs` are **protected**."
+      ] }
+    ],
+    milestones: [
+      { id: "m1", title: "Tools and their questions", lessons: ["T3.7", "T3.8"], about: "One tool that reads and two that wait for a yes, and the question a person is asked, with the title in it.", checks: [{ type: "tests", class: "Milestone1" }, { type: "source", path: "src/Assistant.Core", contains: ["ApprovalRequiredAIFunction\\("] }] },
+      { id: "m2", title: "The loop, with a limit", lessons: ["T3.7"], about: "One conversation, reading tools that run, and at most a set number of calls to the model for a question.", checks: [{ type: "tests", class: "Milestone2" }] },
+      { id: "m3", title: "Nothing changes without a yes", lessons: ["T3.8"], about: "Each change waits, is run once after a yes, and is declined after a no, a new question or a change to the record.", checks: [{ type: "tests", class: "Milestone3" }, { type: "source", path: "src/Assistant.Core", contains: ["ToolApprovalRequestContent", "CreateResponse"] }] },
+      { id: "m4", title: "Errors that the model can read", lessons: ["T3.7"], about: "Unknown tools, bad arguments and failures are all answered, and nothing private is in the answer.", checks: [{ type: "tests", class: "Milestone4" }] },
+      { id: "m5", title: "A log with no private text", lessons: ["T3.9"], about: "What was asked, approved, declined, run or failed, by the names in your own code.", checks: [{ type: "tests", class: "Milestone5" }] },
+      { id: "m6", title: "The command line, tested and committed", lessons: ["T3.7", "T3.8", "T3.9"], about: "Questions, a yes or a no for each change, and the log; five or more of your own tests; no warnings; committed.",
+        checks: [
+          { type: "source", path: "src/Assistant.Cli", contains: ["IChatClient", "AnswerAsync"] },
+          { type: "run", project: "src/Assistant.Cli", stdin: "delete 1\nyes\ndelete 3\nyes\nwhat is there for maths?\nadd physics: Circuits, Friday\nyes\nwhat is there for art?\nno\n:log\n:quit\n", contains: ["There is no homework.", "delete_homework(id): asked", "delete_homework(id): approved", "list_homework(subject): ok, 21 characters", "add_homework(subject, title, due): approved", "delete_homework(id): declined", "Bye."] },
+          { type: "owntests", prefix: "Assistant.Tests.", min: 5 }, { type: "warnings", max: 0 }, { type: "git" }
+        ] }
+    ],
+    protected: ["Directory.Build.props", "tests/Assistant.Acceptance/Assistant.Acceptance.csproj", "tests/Assistant.Acceptance/Scripted.cs", "tests/Assistant.Acceptance/Milestone1.cs", "tests/Assistant.Acceptance/Milestone2.cs", "tests/Assistant.Acceptance/Milestone3.cs", "tests/Assistant.Acceptance/Milestone4.cs", "tests/Assistant.Acceptance/Milestone5.cs", ".kurenai/validate.cs"],
+    reward: { xp: 140, gold: 35, hp: 8 }
+  });
 })();

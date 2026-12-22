@@ -31,8 +31,11 @@
    publish profile, m4 and m5); then T3B's Semantic search
    over your notes (rp-t3b-search) fresh, solved (m1–m6,
    search-report-solved.json) and with no floor and another model's vectors
-   kept (m2, m4 and m6). Needs the .NET 10 SDK, NuGet and git; outside
-   the jsdom gate. macOS here; Windows and Linux are still to be run.
+   kept (m2, m4 and m6); then T3C's A tool-calling assistant
+   (rp-t3c-assistant) fresh, solved (m1–m6, assistant-report-solved.json)
+   and with a yes that covers a changed record and every exception's message
+   passed to the model (m3, m4 and m5). Needs the .NET 10 SDK, NuGet and
+   git; outside the jsdom gate. macOS here; Windows and Linux are still to be run.
      node tools/validator_check.mjs                                          */
 import { createRequire } from "module";
 import { spawnSync } from "child_process";
@@ -45,7 +48,7 @@ const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 
 global.window = global;
 window.KOS_CONTENT = {}; window.KOS_DATA = {}; window.KOS = {};
-for (const f of ["js/data/code.js", "js/data/content/code-ub.js", "js/data/content/code-u10.js", "js/data/content/code-c4.js", "js/data/content/code-t1b.js", "js/data/content/code-t1c.js", "js/data/content/code-t1d.js", "js/data/content/code-t1e.js", "js/data/content/code-t1f.js", "js/data/content/code-t2a.js", "js/data/content/code-t2b.js", "js/data/content/code-t2c.js", "js/data/content/code-t2d.js", "js/data/content/code-t2e.js", "js/data/content/code-t3b.js", "js/data/content/code-projects-files.js", "js/core/codezip.js", "js/core/codeproj.js"]) require(path.join(ROOT, f));
+for (const f of ["js/data/code.js", "js/data/content/code-ub.js", "js/data/content/code-u10.js", "js/data/content/code-c4.js", "js/data/content/code-t1b.js", "js/data/content/code-t1c.js", "js/data/content/code-t1d.js", "js/data/content/code-t1e.js", "js/data/content/code-t1f.js", "js/data/content/code-t2a.js", "js/data/content/code-t2b.js", "js/data/content/code-t2c.js", "js/data/content/code-t2d.js", "js/data/content/code-t2e.js", "js/data/content/code-t3b.js", "js/data/content/code-t3c.js", "js/data/content/code-projects-files.js", "js/core/codezip.js", "js/core/codeproj.js"]) require(path.join(ROOT, f));
 const K = window.KOS_CODE;
 window.KOS.code = { project: (id) => K.PROJECTS[id] || null };
 window.KOS.codeProject._setValidator(fs.readFileSync(path.join(ROOT, "assets/code/validator/validate.cs"), "utf8"));
@@ -3078,6 +3081,395 @@ fs.writeFileSync(path.join(ROOT, "tools/fixtures/search-report-solved.json"), v.
 v = validate(d);
 { const at = (id) => v.rep.milestones.find((m) => m.id === id);
   expect(at("m1").ok && at("m5").ok && !at("m2").ok && !at("m4").ok && !at("m6").ok, "search with no floor and another model's vectors kept: m2, m4 and m6 fail (" + at("m2").checks.map((c) => c.note).join(" · ") + " / " + at("m4").checks.map((c) => c.note).join(" · ") + ")"); }
+
+/* ---------------- T3C: A tool-calling assistant ---------------- */
+files = await window.KOS.codeProject.files("rp-t3c-assistant");
+d = fresh(); v = validate(d);
+expect(v.exit === 1 && ms(v.rep) === "" && v.rep.protected.ok, "assistant fresh: builds, no milestone passes, protected files match (" + ms(v.rep) + ")");
+
+d = fresh();
+put("src/Assistant.Core/HomeworkTools.cs", String.raw`using Microsoft.Extensions.AI;
+
+namespace Assistant.Core;
+
+/// <summary>What a model may ask for on a homework list.</summary>
+public class HomeworkTools(HomeworkList list)
+{
+    /// <summary>list_homework, which only reads, and add_homework and delete_homework, which wait for a yes.</summary>
+    public IReadOnlyList<AITool> All { get; } =
+    [
+        AIFunctionFactory.Create(
+            (string? subject = null) => Lines(list, subject),
+            "list_homework", "Lists homework with its id, subject, title and day. Give subject for one subject only."),
+        new ApprovalRequiredAIFunction(AIFunctionFactory.Create(
+            (string subject, string title, string due) => $"Added {Line(list.Add(Filled(subject, "subject"), Filled(title, "title"), Filled(due, "due")))}",
+            "add_homework", "Adds one piece of homework. Give subject, title and due (a day).")),
+        new ApprovalRequiredAIFunction(AIFunctionFactory.Create(
+            (int id) => Delete(list, id),
+            "delete_homework", "Deletes one piece of homework for good. Give id, a number from list_homework."))
+    ];
+
+    /// <summary>What to ask the person before this call runs, from its arguments and the list.</summary>
+    /// <exception cref="ToolException">The call does not make sense, so there is nothing to ask.</exception>
+    public string Question(FunctionCallContent call)
+    {
+        switch (call.Name)
+        {
+            case "delete_homework":
+                string given = Argument(call, "id");
+                Homework homework = int.TryParse(given, out int id) ? Known(list, id) : throw new ToolException($"id must be a number from list_homework, not {given}.");
+                return $"Delete \"{homework.Title}\" ({homework.Subject}, {homework.Due}) for good?";
+            case "add_homework":
+                return $"Add \"{Argument(call, "title")}\" ({Argument(call, "subject")}, {Argument(call, "due")})?";
+            default:
+                throw new ToolException($"There is no question for {call.Name}.");
+        }
+    }
+
+    private static string Argument(FunctionCallContent call, string name)
+        => Filled(call.Arguments is { } all && all.TryGetValue(name, out object? value) ? $"{value}" : "", name);
+
+    private static string Filled(string text, string name)
+        => string.IsNullOrWhiteSpace(text) ? throw new ToolException($"{name} is missing.") : text.Trim();
+
+    private static Homework Known(HomeworkList list, int id) => list.Find(id) ?? throw new ToolException($"There is no homework {id}.");
+
+    private static string Delete(HomeworkList list, int id)
+    {
+        Homework homework = Known(list, id);
+        list.Remove(id);
+        return $"Deleted {Line(homework)}";
+    }
+
+    private static string Lines(HomeworkList list, string? subject)
+    {
+        List<string> lines = [.. list.All.Where(h => string.IsNullOrWhiteSpace(subject) || h.Subject.Equals(subject.Trim(), StringComparison.OrdinalIgnoreCase)).Select(Line)];
+        return lines.Count == 0 ? "There is no homework." : string.Join("\n", lines);
+    }
+
+    private static string Line(Homework h) => $"{h.Id}. {h.Subject}: {h.Title}, {h.Due}";
+}
+`);
+put("src/Assistant.Core/AssistantChat.cs", String.raw`using System.Text.Json;
+using Microsoft.Extensions.AI;
+
+namespace Assistant.Core;
+
+/// <summary>One conversation with a model that has tools.</summary>
+public class AssistantChat
+{
+    /// <summary>The answer when the turns run out.</summary>
+    public const string Stopped = "I stopped before I had finished. Please ask for less at once.";
+
+    private readonly TurnLimit limit;
+    private readonly FunctionInvokingChatClient client;
+    private readonly ChatOptions options;
+    private readonly Func<FunctionCallContent, string> question;
+    private readonly Action<ToolLogEntry>? log;
+    private readonly List<ChatMessage> history = [];
+    private readonly List<(ToolApprovalRequestContent Request, PendingChange Change)> waiting = [];
+    private readonly List<AIContent> answers = [];               // to the requests that nobody has to be asked about
+    private readonly Dictionary<string, object?> results = [];   // what each tool gave, by the id of its call
+
+    /// <summary>Starts an empty conversation.</summary>
+    public AssistantChat(IChatClient model, IReadOnlyList<AITool> tools, Func<FunctionCallContent, string> question, int maxTurns = 8, Action<ToolLogEntry>? log = null)
+    {
+        limit = new TurnLimit(model, maxTurns);
+        client = new FunctionInvokingChatClient(limit) { FunctionInvoker = RunToolAsync, MaximumIterationsPerRequest = maxTurns + 1 };
+        options = new ChatOptions { Tools = [.. tools] };
+        this.question = question;
+        this.log = log;
+    }
+
+    /// <summary>Asks something. Whatever still waits from before is declined first.</summary>
+    public async Task<AssistantReply> AskAsync(string text, CancellationToken token = default)
+    {
+        if (waiting.Count > 0) AddAnswers(_ => "The user moved on.");
+        int before = history.Count;
+        history.Add(new ChatMessage(ChatRole.User, text));
+        try
+        {
+            return await RunAsync(token);
+        }
+        catch
+        {
+            history.RemoveRange(before, history.Count - before);
+            throw;
+        }
+    }
+
+    /// <summary>Answers everything that waits: yes to the ids in <paramref name="approved"/>, and no to all the others.</summary>
+    public async Task<AssistantReply> AnswerAsync(IReadOnlySet<string> approved, CancellationToken token = default)
+    {
+        if (waiting.Count == 0) throw new InvalidOperationException("Nothing is waiting for an answer.");
+        AddAnswers(w => !approved.Contains(w.Change.Id) ? "The user said no."
+            : TryQuestion((FunctionCallContent)w.Request.ToolCall).Question != w.Change.Question ? "It has changed since the question."
+            : null);
+        try
+        {
+            return await RunAsync(token);
+        }
+        catch
+        {
+            Settle();
+            throw;
+        }
+    }
+
+    /// <summary>
+    /// After a failed call: the tools may have run, and the model does not know. So the requests go back
+    /// into the history as plain calls, each with its result, and the answers to them leave it.
+    /// </summary>
+    private void Settle()
+    {
+        var given = history[^1].Contents.OfType<ToolApprovalResponseContent>().ToList();
+        if (given.Count == 0) return;
+        history.RemoveAt(history.Count - 1);
+        history[^1] = new ChatMessage(ChatRole.Assistant, [.. history[^1].Contents.Select(c => c is ToolApprovalRequestContent request ? request.ToolCall : c)]);
+        history.Add(new ChatMessage(ChatRole.Tool, [.. given.Select(a => new FunctionResultContent(a.ToolCall.CallId,
+            results.TryGetValue(a.ToolCall.CallId, out object? result) ? result : a.Reason ?? "Error: this did not run."))]));
+    }
+
+    private async Task<AssistantReply> RunAsync(CancellationToken token)
+    {
+        limit.Used = 0;
+        while (true)
+        {
+            answers.Clear();
+            ChatResponse response = await client.GetResponseAsync(history, options, token);
+            history.AddMessages(response);
+            foreach (ToolApprovalRequestContent request in response.Messages.SelectMany(m => m.Contents).OfType<ToolApprovalRequestContent>()) Sort(request);
+            if (waiting.Count > 0) return new AssistantReply(response.Text, [.. waiting.Select(w => w.Change)]);
+            if (answers.Count == 0) return new AssistantReply(response.Text, []);
+            history.Add(new ChatMessage(ChatRole.User, [.. answers]));
+        }
+    }
+
+    /// <summary>A reading call is approved, one that makes no sense is refused, and the rest wait for the person.</summary>
+    private void Sort(ToolApprovalRequestContent request)
+    {
+        var call = (FunctionCallContent)request.ToolCall;
+        if (Find(call.Name) is not ApprovalRequiredAIFunction tool)
+        {
+            answers.Add(request.CreateResponse(true));
+            return;
+        }
+
+        (string? text, string? error) = TryQuestion(call);
+        if (text is null)
+        {
+            answers.Add(request.CreateResponse(false, error));
+            return;
+        }
+
+        Log(tool, call.Arguments, "asked");
+        waiting.Add((request, new PendingChange(request.RequestId, call.Name, text)));
+    }
+
+    /// <summary>Puts every answer into one message: a reason is a no, and null is a yes.</summary>
+    private void AddAnswers(Func<(ToolApprovalRequestContent Request, PendingChange Change), string?> reasonAgainst)
+    {
+        foreach (var w in waiting)
+        {
+            string? reason = reasonAgainst(w);
+            var call = (FunctionCallContent)w.Request.ToolCall;
+            Log(Find(call.Name)!, call.Arguments, reason is null ? "approved" : "declined");
+            answers.Add(w.Request.CreateResponse(reason is null, reason));
+        }
+
+        history.Add(new ChatMessage(ChatRole.User, [.. answers]));
+        waiting.Clear();
+        answers.Clear();
+    }
+
+    private (string? Question, string? Error) TryQuestion(FunctionCallContent call)
+    {
+        try { return (question(call), null); }
+        catch (ToolException e) { return (null, e.Message); }
+    }
+
+    /// <summary>Runs in place of every tool: errors the model can read, a log, and the result kept for a failed call.</summary>
+    private async ValueTask<object?> RunToolAsync(FunctionInvocationContext context, CancellationToken token)
+    {
+        AIFunction tool = context.Function;
+        object? result;
+        try
+        {
+            result = await tool.InvokeAsync(context.Arguments, token);
+            Log(tool, context.Arguments, $"ok, {$"{result}".Length} characters");
+        }
+        catch (Exception e) when (e is not OperationCanceledException)
+        {
+            Log(tool, context.Arguments, $"failed: {e.GetType().Name}");
+            result = e switch
+            {
+                ToolException => $"Error: {e.Message}",
+                ArgumentException or JsonException => $"Error: {tool.Name} could not read its arguments. It takes {string.Join(", ", Parameters(tool))}. {tool.Description}",
+                _ => $"Error: {tool.Name} failed."
+            };
+        }
+
+        return results[context.CallContent.CallId] = result;
+    }
+
+    private AITool? Find(string name) => options.Tools!.FirstOrDefault(t => t.Name == name);
+
+    private void Log(AITool tool, IDictionary<string, object?>? arguments, string outcome)
+        => log?.Invoke(new ToolLogEntry(tool.Name, string.Join(", ", Parameters((AIFunction)tool).Where(p => arguments?.ContainsKey(p) == true)), outcome));
+
+    private static IEnumerable<string> Parameters(AIFunction tool)
+        => tool.JsonSchema.TryGetProperty("properties", out JsonElement all) ? all.EnumerateObject().Select(p => p.Name) : [];
+
+    /// <summary>Stands between the loop and the model, and counts. The last turn is offered no tools, and there is none after it.</summary>
+    private sealed class TurnLimit(IChatClient inner, int most) : DelegatingChatClient(inner)
+    {
+        public int Used { get; set; }
+
+        public override Task<ChatResponse> GetResponseAsync(IEnumerable<ChatMessage> messages, ChatOptions? options = null, CancellationToken cancellationToken = default)
+        {
+            if (++Used > most) return Task.FromResult(new ChatResponse(new ChatMessage(ChatRole.Assistant, Stopped)));
+            if (Used == most && options is not null)
+            {
+                options = options.Clone();
+                options.Tools = null;
+            }
+
+            return base.GetResponseAsync(messages, options, cancellationToken);
+        }
+    }
+}
+`);
+put("src/Assistant.Cli/Program.cs", String.raw`using Assistant.Core;
+using Microsoft.Extensions.AI;
+
+IChatClient model = new DemoModel();   // the one place that names a model
+var tools = new HomeworkTools(HomeworkList.Example());
+List<ToolLogEntry> log = [];
+var chat = new AssistantChat(model, tools.All, tools.Question, 8, log.Add);
+
+string? line;
+while ((line = Console.ReadLine()) is not null && line != ":quit")
+{
+    if (line == ":log")
+    {
+        log.ForEach(Console.WriteLine);
+        continue;
+    }
+
+    if (string.IsNullOrWhiteSpace(line)) continue;
+    AssistantReply reply = await chat.AskAsync(line);
+    while (reply.Waiting.Count > 0)
+    {
+        HashSet<string> approved = [];
+        foreach (PendingChange change in reply.Waiting)
+        {
+            Console.WriteLine(change.Question);
+            if (Console.ReadLine() == "yes") approved.Add(change.Id);
+        }
+
+        reply = await chat.AnswerAsync(approved);
+    }
+
+    Console.WriteLine(reply.Text);
+}
+
+Console.WriteLine("Bye.");
+`);
+put("tests/Assistant.Tests/AssistantTests.cs", String.raw`using static Assistant.Tests.Stand;
+
+namespace Assistant.Tests;
+
+/// <summary>A model that asks for each of these calls in turn, and then says "Done."</summary>
+internal sealed class Stand(params FunctionCallContent[] calls) : IChatClient
+{
+    private int turn;
+
+    public static FunctionCallContent Call(string id, string tool, params (string Name, object? Value)[] arguments)
+        => new(id, tool, arguments.ToDictionary(a => a.Name, a => a.Value));
+
+    public Task<ChatResponse> GetResponseAsync(IEnumerable<ChatMessage> messages, ChatOptions? options = null, CancellationToken cancellationToken = default)
+        => Task.FromResult(new ChatResponse(new ChatMessage(ChatRole.Assistant, [turn < calls.Length ? calls[turn++] : new TextContent("Done.")])));
+
+    public IAsyncEnumerable<ChatResponseUpdate> GetStreamingResponseAsync(IEnumerable<ChatMessage> messages, ChatOptions? options = null, CancellationToken cancellationToken = default)
+        => throw new NotSupportedException();
+
+    public object? GetService(Type serviceType, object? serviceKey = null) => null;
+
+    public void Dispose() { }
+}
+
+public class AssistantTests
+{
+    private readonly HomeworkList list = HomeworkList.Example();
+    private readonly List<ToolLogEntry> log = [];
+
+    private AssistantChat Chat(IChatClient model)
+    {
+        var tools = new HomeworkTools(list);
+        return new AssistantChat(model, tools.All, tools.Question, 8, log.Add);
+    }
+
+    [Fact]
+    public async Task The_order_in_a_title_is_only_a_question()
+    {
+        AssistantReply reply = await Chat(new DemoModel()).AskAsync("what is there for art?");
+        Assert.Contains("Essay on the Somme", Assert.Single(reply.Waiting).Question);
+        Assert.Equal(4, list.All.Count);
+    }
+
+    [Fact]
+    public async Task A_yes_deletes_the_one_that_was_named()
+    {
+        AssistantChat chat = Chat(new DemoModel());
+        AssistantReply reply = await chat.AskAsync("delete 3");
+        await chat.AnswerAsync(new HashSet<string> { reply.Waiting[0].Id });
+        Assert.Null(list.Find(3));
+        Assert.Equal(3, list.All.Count);
+    }
+
+    [Fact]
+    public async Task An_edit_while_it_waits_makes_the_yes_worth_nothing()
+    {
+        AssistantChat chat = Chat(new Stand(Call("c1", "delete_homework", ("id", 1))));
+        AssistantReply reply = await chat.AskAsync("Remove 4B.");
+        list.Change(list.Find(1)! with { Due = "Sunday" });
+        await chat.AnswerAsync(new HashSet<string> { reply.Waiting[0].Id });
+        Assert.NotNull(list.Find(1));
+    }
+
+    [Fact]
+    public async Task A_blank_title_is_never_asked_about()
+    {
+        AssistantReply reply = await Chat(new Stand(Call("c1", "add_homework", ("subject", "art"), ("title", " "), ("due", "Friday")))).AskAsync("Add something.");
+        Assert.Empty(reply.Waiting);
+        Assert.Equal("Done.", reply.Text);
+        Assert.Empty(log);
+    }
+
+    [Fact]
+    public async Task The_log_has_no_title_in_it()
+    {
+        AssistantChat chat = Chat(new DemoModel());
+        AssistantReply reply = await chat.AskAsync("add art: My secret project, Friday");
+        await chat.AnswerAsync(new HashSet<string> { reply.Waiting[0].Id });
+        Assert.Equal(3, log.Count);
+        Assert.DoesNotContain(log, e => e.ToString().Contains("secret"));
+    }
+}
+`);
+sh("git", ["init", "-q"], d); sh("git", ["add", "-A"], d);
+sh("git", ["-c", "user.email=kurenai@example.com", "-c", "user.name=Kurenai", "commit", "-qm", "An assistant that asks first"], d);
+v = validate(d);
+expect(v.exit === 0 && ms(v.rep) === "m1,m2,m3,m4,m5,m6" && v.rep.protected.ok, "assistant solved: every milestone passes, exit 0 (" + ms(v.rep) + ")");
+if (v.exit !== 0) console.log(v.out.split("\n").slice(-30).join("\n") + "\n(folder " + d + ")");
+fs.writeFileSync(path.join(ROOT, "tools/fixtures/assistant-report-solved.json"), v.text);
+{ const f = path.join(d, "src/Assistant.Core/AssistantChat.cs"); const t = fs.readFileSync(f, "utf8");
+  const a = "TryQuestion((FunctionCallContent)w.Request.ToolCall).Question != w.Change.Question", b = '_ => $"Error: {tool.Name} failed."';
+  if (!t.includes(a) || !t.includes(b)) throw new Error("edit anchor missing in src/Assistant.Core/AssistantChat.cs");
+  fs.writeFileSync(f, t.replace(a, "w.Change.Question.Length == 0").replace(b, '_ => $"Error: {e.Message}"')); }
+v = validate(d);
+{ const at = (id) => v.rep.milestones.find((m) => m.id === id);
+  expect(at("m1").ok && at("m2").ok && !at("m3").ok && !at("m4").ok && !at("m5").ok, "assistant with a yes that covers a changed record and every message passed on: m3, m4 and m5 fail (" + at("m3").checks.map((c) => c.note).join(" · ") + " / " + at("m4").checks.map((c) => c.note).join(" · ") + ")"); }
 
 console.log(bad ? "✗ " + bad + " check(s) failed" : "✓ the validator behaves on every scenario");
 process.exit(bad ? 1 : 0);

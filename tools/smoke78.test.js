@@ -246,6 +246,19 @@ step("K · T3B: Semantic search over your notes, under Track T3", async (app) =>
   assert(app.errors.length === 0, "errors: " + app.errors.join(" | "));
 });
 
+step("L · T3C: A tool-calling assistant, under Track T3", async (app) => {
+  const K = app.KOS, P = K.codeProject, g = K.store.state.governor, id = "rp-t3c-assistant";
+  const files = await P.files(id);
+  assert(files["ToolAssistant.sln"] && files["tests/Assistant.Acceptance/Scripted.cs"] && files["src/Assistant.Core/DemoModel.cs"], "the scaffold, its stand-in included");
+  const res = await P.check(dated("tools/fixtures/assistant-report-solved.json", app, 2));
+  assert(res.outcome === "accepted" && res.completes && res.reward.xp === 140, "accepted with its reward: " + (res.msg || JSON.stringify(res.mismatched)));
+  const xp0 = g.xp, r = P.apply(res);
+  assert(r.ok && r.newly.join() === "m1,m2,m3,m4,m5,m6" && g.xp - xp0 === 140, "every milestone, paid once");
+  K.show("code", { page: "project", id }); await app.settle();
+  assert(/Track T3 · T3C/.test(app.document.querySelector("#main").textContent), "the hub names Track T3 · T3C");
+  assert(app.errors.length === 0, "errors: " + app.errors.join(" | "));
+});
+
 (async () => {
   let failed = 0;
   const app = await boot();
