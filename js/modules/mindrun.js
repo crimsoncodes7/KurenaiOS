@@ -1,6 +1,9 @@
 /* Kurenai OS — modules/mindrun.js (KOS.mindRun)
    Mind's flows that open over a page (design 32g–32h, 32i–32m, 32o):
      explain(id, o)        the explain-back: write in bullets, then tick the key points (32g)
+     judge(concept, o)     a concept's own judged case: write, then a rubric of three (reason, other
+                           side, limit) — the way to Evaluate where no position gives it
+     rungCard(concept, o)  a concept's next rung and the way up it (its own card, the Daily 15)
      position(id, o)       the position card: options, confidence, one line of reason, and the
                            optional objection + reply that unlocks Evaluate (32h); o.revise
      revisitCard(id, o)    "In October you said X because Y. Still true?" Keep · Revise · Retire (32l)
@@ -11,7 +14,7 @@
    never rewarded (decision I). Kurenai discusses and never grades (invariant 140).             */
 (function () {
   "use strict";
-  var el = KOS.ui.el;
+  var el = KOS.ui.el, SID = "mind";
   function M() { return KOS.mind; }
   function UI() { return KOS.mindUI; }
   function announce(m) { if (KOS.a11y && KOS.a11y.announce) KOS.a11y.announce(m); }
@@ -21,70 +24,163 @@
   function dmy(ts) { var d = new Date(ts); return d.getDate() + " " + MON[d.getMonth()]; }
   function nextDow(iso) { var d = new Date(iso + "T12:00:00"); return ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][d.getDay()]; }
 
-  /* ================= the explain-back (32g) ================= */
-  function explain(id, o) {
-    o = o || {};
-    var l = M().lesson(id); if (!l || l.kind !== "explain" || !l.prompt) return;
-    var c = M().concept(l.main), prev = M().peek().explains[id];
-    var draft = prev ? prev.bullets.slice() : [], ticks = prev ? Object.assign({}, prev.ticks) : {};
-    var sh = UI().sheet({ kicker: id + " · the one prompt · explain-back", title: l.prompt.q, hook: "mind.explain", body: [], foot: [] });
+  /* ================= writing, then marking your own words (32g) ================= */
+  /* writeSheet(w, o): one sheet, two steps — write in bullets, then tick what they cover. The
+     explain-back and the judged case are the same flow with their own words and their own bar.
+     w = { ui, kicker, title, lead, hint, label, empty, tickT, tickP, rows: [{ t, k }], bullets, ticks,
+           later(), back, ask: { text, run(draft) }, save(draft, ticks) → { lad, t, p } | null } */
+  function writeSheet(w, o) {
+    var draft = w.bullets, ticks = w.ticks;
+    var sh = UI().sheet({ kicker: w.kicker, title: w.title, hook: w.ui, body: [], foot: [] });
     var body = sh.box.querySelector(".k-mind-sheet-body"), foot = sh.box.querySelector(".k-dialog-foot");
+    function clear() { body.innerHTML = ""; foot.innerHTML = ""; }
+    function doneBtn() { foot.appendChild(el("span")); foot.appendChild(el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", text: "Done", onclick: sh.close })); }
     function later() {
-      M().park(id); changed(id);
-      var day = nextDow(KOS.srs.todayISO());
+      w.later();
       announce("Parked for a coming Daily 15.");
-      body.innerHTML = ""; foot.innerHTML = "";
+      clear();
       body.appendChild(el("div", { class: "k-mind-done", "data-ui": "mind.parked" }, [el("span", { class: "k-mind-done-g", "aria-hidden": "true", text: "⏸" }),
         el("div", {}, [el("b", { text: "Parked. It will be a Daily 15 question soon." }), el("p", { class: "k-muted", text: "The check stays open; nothing reads as missed." })])]));
-      foot.appendChild(el("span")); foot.appendChild(el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", text: "Done", onclick: sh.close }));
+      doneBtn();
       if (o.onDone) o.onDone("later");
     }
     function step1() {
-      body.innerHTML = ""; foot.innerHTML = "";
-      var bb = UI().bullets({ value: draft, label: "Your explain-back", onChange: function (v) { draft = v; } });
+      clear();
+      var bb = UI().bullets({ value: draft, label: w.label, onChange: function (v) { draft = v; } });
       var msg = el("p", { class: "k-mind-err", role: "alert", hidden: "" });
-      body.appendChild(el("p", { class: "k-muted", text: "Three bullets or three sentences, in your own words." }));
+      if (w.lead) body.appendChild(el("p", { class: "k-mind-read k-mind-case", text: w.lead }));
+      body.appendChild(el("p", { class: "k-muted", text: w.hint }));
       body.appendChild(bb.node); body.appendChild(msg);
-      foot.appendChild(el("button", { type: "button", class: "k-btn", "data-ui": "mind.later", text: "Later", title: "Parks it for a coming Daily 15", onclick: later }));
-      foot.appendChild(el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", "data-ui": "mind.explain-next", text: "Done writing ›",
-        onclick: function () { draft = bb.value(); if (!draft.length) { msg.hidden = false; msg.textContent = "Add one bullet, or choose Later."; return; } step2(); } }));
+      foot.appendChild(w.later ? el("button", { type: "button", class: "k-btn", "data-ui": "mind.later", text: "Later", title: "Parks it for a coming Daily 15", onclick: later })
+        : el("button", { type: "button", class: "k-btn", text: "Not now", onclick: sh.close }));
+      foot.appendChild(el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", "data-ui": w.ui + "-next", text: "Done writing ›",
+        onclick: function () { draft = bb.value(); if (!draft.length) { msg.hidden = false; msg.textContent = w.later ? "Add one bullet, or choose Later." : "Add one bullet, or choose Not now."; return; } step2(); } }));
       setTimeout(bb.focus, 30);
     }
     function step2() {
-      body.innerHTML = ""; foot.innerHTML = "";
+      clear();
       body.appendChild(el("ul", { class: "k-mind-yours" }, draft.map(function (b) { return el("li", { text: b }); })));
-      body.appendChild(el("h3", { class: "k-mind-sub", text: "Which key points did you cover?" }));
-      body.appendChild(el("p", { class: "k-muted", text: "Tick what is in your own words, even roughly. You are the judge here." }));
+      body.appendChild(el("h3", { class: "k-mind-sub", text: w.tickT }));
+      body.appendChild(el("p", { class: "k-muted", text: w.tickP }));
       var count = el("span");
-      var saveBtn = el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", "data-ui": "mind.explain-save", onclick: save }, [count]);
-      function paint() { var n = Object.keys(ticks).filter(function (k) { return ticks[k]; }).length; count.textContent = n ? "Save · " + n + " of " + c.keyPoints.length : "Save · not yet"; }
-      body.appendChild(el("div", { class: "k-mind-ticks", role: "group", "aria-label": "Key points" }, c.keyPoints.map(function (kp, i) {
+      var saveBtn = el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", "data-ui": w.ui + "-save", onclick: save }, [count]);
+      function paint() { var n = Object.keys(ticks).filter(function (k) { return ticks[k]; }).length; count.textContent = n ? "Save · " + n + " of " + w.rows.length : "Save · not yet"; }
+      body.appendChild(el("div", { class: "k-mind-ticks", role: "group", "aria-label": w.rowsLabel }, w.rows.map(function (row, i) {
         var cb = el("input", { type: "checkbox", class: "k-box", onchange: function () { ticks[i] = cb.checked; paint(); } });
         cb.checked = !!ticks[i];
-        return el("label", { class: "k-mind-tick", "data-ui": "mind.keypoint" }, [cb, el("span", { text: kp })]);
+        return el("label", { class: "k-mind-tick", "data-ui": "mind.keypoint" }, [cb, el("span", {}, [row.k ? el("b", { text: row.k + ". " }) : null, row.t].filter(Boolean))]);
       })));
       foot.appendChild(el("button", { type: "button", class: "k-btn", text: "‹ Edit", onclick: step1 }));
-      foot.appendChild(el("button", { type: "button", class: "k-btn", "data-ui": "mind.ask-check", text: "Ask Kurenai to check it",
-        onclick: function () { ask({ lesson: id, concept: l.main, mode: "check", typed: draft.join("\n"), extras: { explain: true } }); } }));
+      foot.appendChild(el("button", { type: "button", class: "k-btn", "data-ui": w.ask.ui, text: w.ask.text, onclick: function () { w.ask.run(draft.join("\n")); } }));
       foot.appendChild(saveBtn);
       paint();
     }
     function save() {
-      var r = M().saveExplain(id, draft, ticks);
+      var r = w.save(draft, ticks);
       if (!r) return;
-      changed(id);
-      body.innerHTML = ""; foot.innerHTML = "";
-      var lad = M().ladder(l.main);
-      body.appendChild(el("div", { class: "k-mind-done", "data-ui": "mind.explain-saved" }, [UI().ladder(lad),
-        el("div", {}, [el("b", { text: r.reached ? c.name + " reaches Explain." : lad && lad.rungs[1] ? "Saved. " + c.name + " is at Explain." : "Saved." }),
-          el("p", { class: "k-muted", text: r.short ? "Explain counts once the explain-back holds " + M().EXPLAIN_WORDS + " words or more of your own; edit it any time."
-            : r.ticked + " of " + r.of + " key points" + (r.ticked < r.of ? ". The rest come back in your reviews." : ".") })])]));
-      announce(r.reached ? "Saved. " + c.name + " reaches Explain." : "Saved.");
-      foot.appendChild(el("span")); foot.appendChild(el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", text: "Done", onclick: sh.close }));
+      clear();
+      body.appendChild(el("div", { class: "k-mind-done", "data-ui": w.ui + "-saved" }, [UI().ladder(r.lad),
+        el("div", {}, [el("b", { text: r.t }), el("p", { class: "k-muted", text: r.p })])]));
+      announce(r.t);
+      doneBtn();
       if (o.onDone) o.onDone("saved");
     }
     step1();
     return sh;
+  }
+  /* the explain-back: explain(id) for a lesson's one prompt, or a concept's own (invariant 137) */
+  function explain(id, o) {
+    o = o || {};
+    var l = M().lesson(id), own = l ? null : M().routes(id).explain;
+    if (l ? l.kind !== "explain" || !l.prompt : !own) return;
+    var cid = l ? l.main : id, c = M().concept(cid), prev = M().peek().explains[id], ref = l ? id : c.lesson;
+    return writeSheet({ ui: "mind.explain", kicker: l ? id + " · the one prompt · explain-back" : c.name + " · explain-back", title: l ? l.prompt.q : own.q,
+      hint: "Three bullets or three sentences, in your own words.", label: "Your explain-back",
+      tickT: "Which key points did you cover?", tickP: "Tick what is in your own words, even roughly. You are the judge here.", rowsLabel: "Key points",
+      rows: c.keyPoints.map(function (t) { return { t: t }; }), bullets: prev ? prev.bullets.slice() : [], ticks: prev ? Object.assign({}, prev.ticks) : {},
+      later: l ? function () { M().park(id); changed(id); } : null,
+      ask: { ui: "mind.ask-check", text: "Ask Kurenai to check it", run: function (t) { ask({ lesson: l ? id : null, concept: cid, mode: "check", typed: t, extras: { explain: !!l } }); } },
+      save: function (draft, ticks) {
+        var r = M().saveExplain(id, draft, ticks); if (!r) return null;
+        changed(ref);
+        var lad = M().ladder(cid);
+        return { lad: lad, t: r.reached ? c.name + " reaches Explain." : lad && lad.rungs[1] ? "Saved. " + c.name + " is at Explain." : "Saved.",
+          p: r.short ? "Explain counts once the explain-back holds " + M().EXPLAIN_WORDS + " words or more of your own; edit it any time."
+            : r.ticked + " of " + r.of + " key points" + (r.ticked < r.of ? ". The rest come back in your reviews." : ".") };
+      } }, o);
+  }
+  /* the judged case: a concept's own way to Evaluate. The rubric asks for a reason, the other side
+     and a limit; no answer is the right one */
+  var ROW = { reason: "A reason", other: "The other side", limit: "A limit" };
+  function leftOf(ev, ticks) { return ev.rubric.filter(function (_, i) { return !(ticks && ticks[i]); }).map(function (x) { return ROW[x.k].toLowerCase(); }); }
+  function judge(cid, o) {
+    o = o || {};
+    var c = M().concept(cid), ev = M().routes(cid).evaluate; if (!ev) return;
+    var prev = (M().peek().climb[cid] || {}).judge;
+    return writeSheet({ ui: "mind.judge", kicker: c.name + " · judge a case", title: ev.q, lead: ev.case,
+      hint: "Say where you land and why. Then the best point on the other side, and where your view stops holding. No answer is the right one.", label: "Your judgement",
+      tickT: "What does your judgement do?", tickP: "Tick what is there in your own words. Evaluate needs all three.", rowsLabel: "Rubric",
+      rows: ev.rubric.map(function (r) { return { k: ROW[r.k], t: r.t }; }), bullets: prev ? prev.bullets.slice() : [], ticks: prev ? Object.assign({}, prev.ticks) : {},
+      ask: { ui: "mind.ask-push", text: "Ask Kurenai to push back", run: function (t) { ask({ concept: cid, mode: "push", typed: t, about: ev.case + " " + ev.q }); } },
+      save: function (draft, ticks) {
+        var r = M().saveJudgement(cid, draft, ticks); if (!r) return null;
+        changed(c.lesson);
+        var lad = M().ladder(cid), gone = leftOf(ev, ticks);
+        return { lad: lad, t: r.reached ? c.name + " reaches Evaluate." : lad && lad.rungs[3] ? "Saved. " + c.name + " is at Evaluate." : "Saved.",
+          p: gone.length ? "Still to add for Evaluate: " + gone.join(", ") + ". Edit it any time."
+            : r.short ? "Evaluate counts once the judgement holds " + M().JUDGE_WORDS + " words or more of your own; edit it any time."
+            : "A reason, the other side and a limit: that is what the rung asks for." };
+      } }, o);
+  }
+
+  /* ================= a concept's next rung (invariant 137) ================= */
+  var RUNG_WORD = { 1: "Explain it back", 2: "A new scenario", 3: "Judge a case" };
+  /* rungCard(concept, { onDone, daily, onSkip }) → the one next rung and the way up it, or null when
+     nothing is left to climb. On the concept's own card, and in the Daily 15 (`daily` names the
+     concept and opens a scenario at once). */
+  function rungCard(cid, o) {
+    o = o || {};
+    var c = M().concept(cid), n = M().nextRung(cid); if (!c || !n) return null;
+    var l = n.lesson ? M().lesson(n.lesson) : null, own = M().routes(cid);
+    var box = el("section", { class: "k-mind-next", "data-ui": "mind.next-rung", "data-rung": n.name, "data-via": n.via, "aria-label": "Next rung for " + c.name + ": " + n.name });
+    var fin = function (r) { if (r !== "later" && o.onDone) o.onDone(r); };
+    /* the Daily 15 names the rung and the concept above the card itself */
+    function row(t, sub, btn, run, lead) {
+      box.innerHTML = "";
+      if (!o.daily) box.appendChild(el("span", { class: "k-kicker", text: "Next rung · " + n.name }));
+      if (lead) box.appendChild(el("p", { class: "k-mind-read", text: lead }));
+      box.appendChild(el("b", { class: "k-mind-next-t", text: t }));
+      if (sub) box.appendChild(el("small", { class: "k-muted", text: sub }));
+      var bs = [btn ? el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", "data-ui": "mind.rung-go", text: btn, onclick: run }) : null,
+        o.onSkip ? el("button", { type: "button", class: "k-btn", "data-ui": "mind.rung-skip", text: "Not today", onclick: o.onSkip }) : null].filter(Boolean);
+      if (bs.length) box.appendChild(el("div", { class: o.daily ? "k-mind-thumb" : "k-mind-row" }, bs));
+    }
+    function open(page) { if (page != null) { var ui = M().ui(); ui.page = ui.page || {}; ui.page[l.id] = page; KOS.store.save(); } KOS.show("ref", { subject: SID, ref: l.id }); }
+    function scenario(ans) {
+      var it = own.apply[n.i], r = ans != null ? M().answerApply(cid, n.i, ans) : null;
+      box.innerHTML = "";
+      box.appendChild(KOS.mindTopic.askCard(it, { title: "A new scenario", chip: "Apply", answer: ans, pick: scenario,
+        why: r ? { late: r.ok && !r.counts, text: r.ok ? (r.counts ? "Right. " : "Right, but after the answer was shown: it counts for Apply on another day. ") + r.why
+          : "Not quite. " + r.why + " " + r.right } : null,
+        foot: r ? el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", "data-ui": "mind.rung-done", text: "Done ›", onclick: function () { fin("saved"); } }) : null }));
+      if (r) { changed(c.lesson); announce(r.ok ? "Right." + (r.counts ? " " + c.name + " reaches Apply." : "") : "Not quite."); var b = box.querySelector("[data-ui='mind.rung-done']"); if (b) b.focus(); }
+      else if (o.onSkip) box.appendChild(el("div", { class: "k-mind-thumb" }, [el("button", { type: "button", class: "k-btn", "data-ui": "mind.rung-skip", text: "Not today", onclick: o.onSkip })]));
+    }
+    if (n.wait) row("Enough scenarios for today.", "A miss shows the answer, so the next try counts from tomorrow.");
+    else if (n.via === "checkpoint") row("The " + n.unit + " checkpoint asks for this one.", "It comes at the end of the unit.", "Open " + n.lesson, function () { open(); });
+    else if (n.unread) row(n.lesson + " asks for this one.", l.title + ": read it first.", "Open " + n.lesson, function () { open(); });
+    else if (n.via === "check") row("A scenario in " + n.lesson + "'s check.", "It counts at the first try, or on a later day than a miss.", "Open the check", function () { open(M().pages(n.lesson).map(function (p) { return p.kind; }).indexOf("check")); });
+    else if (n.rung === 2) { if (o.daily) scenario(); else row("Use it somewhere new.", "One short scenario. It counts at the first try, or on a later day than a miss.", "Try it", function () { scenario(); var f = box.querySelector(".k-qz-opt"); if (f) f.focus(); }); }
+    else if (n.via === "own" && n.rung === 1) row(own.explain.q, M().peek().explains[cid] ? "Saved, not there yet: more of the key points, in your own words." : "Three bullets, then tick the key points you covered.",
+      M().peek().explains[cid] ? "Add to it" : "Write it", function () { explain(cid, { onDone: fin }); });
+    else if (n.via === "own") { var had = (M().peek().climb[cid] || {}).judge, gone = had ? leftOf(own.evaluate, had.ticks) : [];
+      row(own.evaluate.q, had ? "Saved, not there yet" + (gone.length ? ": still to add " + gone.join(", ") + "." : ": a little more in your own words.") : "A reason, the other side and a limit. No answer is the right one.",
+        had ? "Add to it" : "Judge it", function () { judge(cid, { onDone: fin }); }, own.evaluate.case); }
+    else if (n.rung === 1) row(l.prompt.q, n.lesson + "'s one prompt.", "Write it", function () { explain(n.lesson, { onDone: fin }); });
+    else { var pos = !!M().latest(n.lesson);
+      row(l.prompt.q, pos ? "You have a position. Add its strongest objection and your reply." : "A position, its strongest objection and your reply.", pos ? "Add the objection" : "Take a position",
+        function () { position(n.lesson, { revise: pos, onDone: fin }); }); }
+    return box;
   }
 
   /* ================= the position card (32h) ================= */
@@ -140,7 +236,7 @@
         el("div", { class: "k-mind-poscard-h" }, [UI().kind("position"), el("span", { class: "k-mono", text: "v" + v.n + " · " + dmy(v.at) })]),
         el("b", { text: l.prompt.options[v.answer] + " · " + v.conf + "%" }),
         v.reason ? el("p", { class: "k-mind-read", text: "\"" + v.reason + "\"" }) : null,
-        v.objection && v.reply ? el("p", { class: "k-muted", text: "With an objection answered, " + M().concept(l.main).name.toLowerCase() + " reaches Evaluate." }) : null,
+        v.objection && v.reply ? el("p", { class: "k-muted", text: "With an objection answered, " + M().inText(M().concept(l.main)) + " reaches Evaluate." }) : null,
         lad ? UI().ladder(lad) : null,
         el("small", { class: "k-muted", text: "Comes back in about two weeks: \"Still true?\"" })
       ].filter(Boolean)));
@@ -267,7 +363,7 @@
     var ex = M().peek().explains[ctx.lesson || ""], pos = ctx.lesson ? M().latest(ctx.lesson) : null;
     var extras = { explain: !!(ctx.extras && ctx.extras.explain), position: false, entry: null };
     var typed = ctx.typed || "";
-    var sh = UI().sheet({ kicker: "Ask Kurenai", title: c ? "About " + (l ? l.id + " · " : "") + c.name.toLowerCase() : "Ask Kurenai", hook: "mind.ask", body: [], foot: [], scrimCloses: false });
+    var sh = UI().sheet({ kicker: "Ask Kurenai", title: c ? "About " + (l ? l.id + " · " : "") + M().inText(c) : "Ask Kurenai", hook: "mind.ask", body: [], foot: [], scrimCloses: false });
     var body = sh.box.querySelector(".k-mind-sheet-body"), foot = sh.box.querySelector(".k-dialog-foot");
     var req = null;
     function pickMode() {
@@ -288,6 +384,7 @@
       parts.push("Mode: " + (MODES.filter(function (m) { return m[0] === mode; })[0] || ["", "Check my explain-back"])[1]);
       if (c) parts.push("Concept: " + c.name + " — " + c.gist + (c.keyPoints && mode === "check" ? "\nKey points: " + c.keyPoints.join("; ") : ""));
       if (l) parts.push("Lesson: " + l.id + " " + l.title);
+      if (ctx.about) parts.push("The case they are judging: " + ctx.about);
       if (typed.trim()) parts.push("The learner asks or says: \"" + typed.trim() + "\"");
       if (extras.explain && ex) parts.push("Their explain-back: " + ex.bullets.join(" / "));
       if (extras.position && pos) parts.push("Their position: " + l.prompt.options[pos.answer] + ", " + pos.conf + "% — " + (pos.reason || ""));
@@ -299,6 +396,7 @@
       body.appendChild(el("p", { text: "This goes to Kurenai once, when you press Send. Journal entries never go unless you add one by hand." }));
       var fixed = [["Mode", (MODES.filter(function (m) { return m[0] === mode; })[0] || ["", "Check my explain-back"])[1] + " · a fixed prompt"]];
       if (c) fixed.push(["The concept and the lesson", c.name + (l ? " · " + l.id : "")]);
+      if (ctx.about) fixed.push(["The case", ctx.about]);
       if (typed.trim()) fixed.push(["Your typed words", "\"" + typed.trim() + "\""]);
       body.appendChild(el("ul", { class: "k-mind-sent", "data-ui": "mind.what-is-sent" }, fixed.map(function (f) { return el("li", {}, [el("b", { text: f[0] }), el("span", { text: f[1] })]); })));
       body.appendChild(el("h3", { class: "k-kicker", text: "Extras · tick to include" }));
@@ -386,7 +484,7 @@
         onclick: function () {
           if (saved) { sh.close(); KOS.show("mind", { page: "journal" }); return; }
           saved = true;
-          KOS.mindJournal.add({ kind: "reflection", title: (MODES.filter(function (m) { return m[0] === mode; })[0] || ["", "Kurenai"])[1] + (c ? " on " + c.name.toLowerCase() : ""),
+          KOS.mindJournal.add({ kind: "reflection", title: (MODES.filter(function (m) { return m[0] === mode; })[0] || ["", "Kurenai"])[1] + (c ? " on " + M().inText(c) : ""),
             text: (typed.trim() ? "Q: " + typed.trim() + "\n\n" : "") + t, concepts: c ? [c.id] : [], lesson: ctx.lesson || null, src: { kind: "kurenai", ref: mode } }, function (err) {
             if (err) { saved = false; KOS.ui.toast("Couldn't save to the Journal on this device.", true); return; }
             save.textContent = "In your Journal ›";
@@ -489,5 +587,5 @@
     return sh;
   }
 
-  KOS.mindRun = { explain: explain, position: position, revisitCard: revisitCard, dialogue: dialogue, ask: ask, capture: capture, MODES: MODES };
+  KOS.mindRun = { explain: explain, judge: judge, rungCard: rungCard, RUNG_WORD: RUNG_WORD, position: position, revisitCard: revisitCard, dialogue: dialogue, ask: ask, capture: capture, MODES: MODES };
 })();

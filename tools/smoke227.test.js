@@ -188,7 +188,7 @@ step("D · Mind: F1 open; F2, a Psychology unit and a Crossing locked; F1 finish
   const cp = W.KOS_MIND.CHECKPOINTS.F1;
   const apply = {}; (cp.apply || []).forEach((_, i) => { apply[i] = true; });
   const ticks = {}; ((cp.synthesis && cp.synthesis.rubric) || []).forEach((_, i) => { ticks[i] = true; });
-  assert(K.mind.recordCheckpoint("F1", { apply, synth: { bullets: ["a b c"], ticks } }).pass, "the checkpoint passes");
+  assert(K.mind.recordCheckpoint("F1", { apply, synth: { bullets: ["The friend is half right, since losing a streak does sting, but many people feeling it is not a reason that the argument holds."], ticks } }).pass, "the checkpoint passes");
   eq(K.mind.lock("F2"), null, "F1 finished: F2 opens, with no prompt written and no card reviewed");
   assert(!K.mind.unitLessons("F1").some((l) => K.mind.evidence(l.id).retrieval), "no retrieval happened");
   assert(K.mind.lock("Y1.U1"), "Y1 still waits on the whole Foundation path (F2)");

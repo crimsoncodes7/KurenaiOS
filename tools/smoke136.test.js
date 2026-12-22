@@ -88,7 +88,7 @@ step("B · MI-01: the checkpoint lesson reaches Completed", async () => {
   function window_lesson() { return app.window.KOS_MIND.LESSONS[id]; }
   assert((l || window_lesson()), "F1.8 exists");
   M.pages(id).forEach((_, i) => M.markPage(id, i));
-  M.recordCheckpoint("F1", { cards: 8, apply: { 0: true, 1: true }, synth: { bullets: ["fine"], ticks: { 0: true, 1: true } } });
+  M.recordCheckpoint("F1", { cards: 8, apply: { 0: true, 1: true }, synth: { bullets: ["The friend is half right, since losing a streak does sting, but many people feeling it is not a reason that the argument holds."], ticks: { 0: true, 1: true } } });
   const cp = app.window.KOS_MIND.CHECKPOINTS.F1;
   cp.concepts.forEach((cid) => { M.introduce(cid); });
   const st = K.store.state.mind;

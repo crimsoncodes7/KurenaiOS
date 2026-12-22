@@ -18,10 +18,10 @@
 - [After-FSRS release](after-fsrs-branch.md) — Focus switch, FSRS3, closed-app runner, GitHub App; RELEASED 2026-10-22 (13cef94, kos-runner-2); env.local.js is deferred
 - [iPad and Pencil](ipad-phase.md) — Phase 6 + Files plan R0–R4 RELEASED (kos-files-1, 445e2aae); next: art/shop audit 5.13 on request; match desktop on iPad
 - [User-made assets](user-made-assets.md) — ask the user for Gemini images / VOICEVOX audio via the manifest; never SVG stand-ins
-- [Mind study space](mind-study-space.md) — roadmap 5.9; platform + F1 RELEASED 2026-10-29 (kos-mind-1, cc2bc15); smokes 109–111; adapt the design to the app, no Mind streak
+- [Mind study space](mind-study-space.md) — roadmap 5.9; platform + F1 RELEASED 2026-10-29 (kos-mind-1, cc2bc15); F1 deepened + F2 RELEASED 2026-12-22 (kos-mind-2); next Y1; smokes 109–111, 257–259; adapt the design to the app, no Mind streak
 - [Daily Review and Routines](routines-review.md) — 5.10 RELEASED kos-routines-1, follow-up kos-routines-2 + runner v6; next: Files plan 5.11 (decisions await)
 - [Art and shop audit](art-shop-audit.md) — 5.13/5.14 RELEASED 2026-11-01 (kos-artshop-1, 87dad81e); left: Wallpaper area, desk/page-header rotation
-- [Creatives study space](creatives-study-space.md) — 5.7.3 on feat/creatives; Platform 1 + Art 1–3 RELEASED 2026-10-30 (kos-creatives-1, 1e058d00)
+- [Creatives study space](creatives-study-space.md) — 5.7.3 on feat/creatives; Platform 1 + Art 1–3 RELEASED 2026-10-30 (kos-creatives-1, 1e058d00); Writing 4–8 + Design 3–4 RELEASED 2026-12-22 (kos-mind-2); next Editing 1
 - [Google/Todoist integrations](integrations-google-todoist.md) — 5.15 RELEASED 2026-10-30 (kos-connect-1, d47701df), smoke112; real sign-in not yet tried
 - [Design handoffs are a guide](design-handoff-not-1to1.md) — never 1:1; match Code's desk; minimal text; side column never taller than the hero
 - [Achievements badge wall](achievements-badge-wall.md) — 5.16/5.17 RELEASED 2026-10-31 (kos-achievements-1, 65c61e27); all art imported; left: showcase drag-reorder, leave-with-changes prompt

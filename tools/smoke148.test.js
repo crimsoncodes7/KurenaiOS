@@ -183,15 +183,20 @@ step("E · CC-12, CC-13, CM-12, CM-24: the renderer reads the notation", () => {
 /* ---------------- F ---------------- */
 step("F · MI-03: the ladder knows its reachable rungs", () => {
   const M = K.mind;
-  eq(M.reach("premise"), [true, false, false, false], "premise has only Recall so far");
+  /* every released concept reaches all four now (invariant 137, smoke258); a concept with cards and
+     nothing else, as a unit half written would have, still says which rungs are missing */
+  app.window.KOS_MIND.CONCEPTS.zzCardsOnly = { id: "zzCardsOnly", name: "Cards only", lesson: "F1.1", gist: "x", keyPoints: ["x"], cards: [["q", "a"]] };
+  eq(M.reach("premise"), [true, true, true, true], "premise has all four");
+  eq(M.reach("zzCardsOnly"), [true, false, false, false], "only Recall");
   eq(M.reach("induction"), [true, true, true, true], "induction has all four");
-  const l = M.ladder("premise");
+  const l = M.ladder("zzCardsOnly");
   eq(l.reach, [true, false, false, false], "the ladder carries it");
   const big = K.mindUI.ladder(l, { large: true });
   eq(Array.from(big.querySelectorAll("[data-state='none']")).length, 3, "three rungs drawn as not in this unit");
   const st = M.deskStats ? M.deskStats() : null; void st;
-  const rc = M.reachCounts(["premise", "induction"]);
+  const rc = M.reachCounts(["zzCardsOnly", "induction"]);
   eq(rc, [2, 1, 1, 1], "reach counts");
+  delete app.window.KOS_MIND.CONCEPTS.zzCardsOnly;
 });
 step("F · JM-04: Y3's units are numbered like the rest", () => {
   const ids = [];

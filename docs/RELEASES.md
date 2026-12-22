@@ -15,7 +15,29 @@ the service-worker version). Git holds the rest.
   `5bece3e`). `ai-chat` is deployed as version 6 (images for Gemini, 26 October 2026); the
   `kos_reports` migration `20261012000001` is applied; so is `kos_money`
   (`20261019000001`, 19 October 2026), live since the Money and Goals release.
-- Latest release: sw `kos-code-25` (22 December 2026, main 7d3a5a7f; immutable
+- Latest release: sw `kos-mind-2` (22 December 2026, main MERGESHA; immutable
+  IMMUTABLE). Branch `feat/spaces-mind-creatives`;
+  smoke257–259, gate 239, invariants 33, 137, 141 and 168:
+  **Mind F2, Writing 4–8 and Design 3–4.** 28 lessons, each unit checked by an
+  agent that did not write it (123 faults fixed). Mind: every F1 concept
+  reaches all four rungs (`routes` on the concept, the next rung on its card
+  and in the Daily 15), and unit F2, Evidence and belief: seven lessons,
+  seventeen concepts, six dialogues, its checkpoint and the Bayes box
+  (`#/mind/bayes`), every number worked out again by
+  `tools/mind_numbers_check.mjs`. Creatives: Writing 4–8 and Design 3–4, 21
+  lessons and seven projects, each unit registering from its own file; the
+  notes show every colour they name. A Mind checkpoint keeps the ladder's
+  bars: a synthesis of at least 20 words before its ticks count, and no Apply
+  from a scenario retaken the day it was missed (saved progress stands). Mind's
+  explain-backs, judged cases and answers merge whole. Mind's and Creatives'
+  lessons load on first use: boot JS 5,248,320 B, from 5,333,961.
+  KNOWN LIMITS: (1) Not tried on a real iPad. (2) A few of F2's study details
+  were confirmed only from secondary sources (Matthews 2000, Fischhoff 1977,
+  Shoda 1990) or not looked up (Klayman and Ha 1987; Gigerenzer, Hoffrage and
+  Kleinbölting 1991; Wegener's dates). (3) The Writing Desk's counter includes
+  a study's setup text until it is deleted; W5.3b says so. (4) The new units
+  have no pictures or badges of their own.
+- Previous release: sw `kos-code-25` (22 December 2026, main 7d3a5a7f; immutable
   https://d3919d54.kurenai-os.pages.dev). Branch `feat/code-python`;
   smoke255 and 256, gate 236, invariants 37, 104–106, 110, 89b and 168:
   **Python, AI in .NET and advanced C#.** 105 lessons, each checked by an agent

@@ -305,7 +305,7 @@
     "japanese.facets", "japanese.lessons", "japanese.checkpoints", "japanese.mined", "japanese.input", "japanese.fluency",
     "creatives.lessons", "creatives.works", "creatives.projects", "creatives.paid", "creatives.firsts",
     "mind.cards", "mind.lessons", "mind.explains", "mind.positions", "mind.parked", "mind.checkpoints",
-    "mind.tensions", "mind.bq", "mind.paths",
+    "mind.tensions", "mind.bq", "mind.paths", "mind.climb",
     "achievements.earned", "media.shrine.order", "media.shrine.notes",
     "exams.prefs", "artSlots", "todo.autoChecked", "oop.links", "folders"
   ];

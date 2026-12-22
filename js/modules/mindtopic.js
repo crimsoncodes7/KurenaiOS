@@ -44,6 +44,11 @@
     if (b.notes) return el("ol", { class: "k-mind-numnotes" }, b.notes.map(function (x) { return el("li", { text: x }); }));
     if (b.std) return UI().std(b.std);
     if (b.map) return el("figure", { class: "k-mind-fig" }, [UI().argmap({ rows: b.map.rows, caption: b.map.caption })]);
+    if (b.freq) return KOS.mindLab.tree(b.freq);
+    if (b.fork) return KOS.mindLab.fork(b.fork);
+    if (b.people) return KOS.mindLab.people(b.people, b.people).node;
+    if (b.lab) return KOS.mindLab.launcher({ key: ref, "case": b.lab["case"], t: b.lab.t });
+    if (b.also) return also(b.also);
     if (b.evidence) return UI().finding(b.evidence);
     if (b.callout) return el("aside", { class: "k-mind-callout", "data-ui": "mind.callout" }, [el("b", { text: b.callout.t }), el("p", { text: b.callout.body })]);
     if (b.table) {
@@ -58,6 +63,13 @@
     }).filter(Boolean)));
     if (b.vote) return vote(b.vote, ref);
     return el("span");
+  }
+  /* the same idea in another subject: a topic ref (invariant 26e), named from that subject's own spec */
+  function topicName(sid, ref) { var l = (KOS.hub.BYREF[sid] || {})[ref]; return KOS.subjects.short(sid) + " " + ref + (l ? " " + l.title : ""); }
+  function also(a) {
+    var p = a.ref.split(":");
+    return el("aside", { class: "k-mind-also", "data-ui": "mind.also" }, [el("span", { text: a.t }),
+      el("button", { type: "button", class: "k-btn k-btn--sm", text: topicName(p[0], p[1]) + " ›", onclick: function () { KOS.show("ref", { subject: p[0], ref: p[1] }); } })]);
   }
   function vote(v, ref) {
     var rec = (M().peek().lessons[ref] || {}).vote, pick = rec ? rec.i : null;
@@ -133,38 +145,45 @@
         return;
       }
       var it = items[cur];
-      var card = el("div", { class: "k-card k-qz-card" });
-      card.appendChild(el("div", { class: "k-qz-head" }, [
-        el("span", { class: "k-qz-title", text: "Question " + (cur + 1) + " of " + items.length }),
-        it.apply ? el("span", { class: "k-chip", text: "Apply scenario" }) : null,
-        el("span", { class: "k-qz-meta k-qz-tools", text: right + " right so far" })
-      ].filter(Boolean)));
-      card.appendChild(el("div", { class: "k-qz-q", text: it.q.replace(/^Apply · /, "") }));
-      var res = answer != null && answer >= 0 ? { ok: answer === it.a } : null;
-      card.appendChild(el("div", { class: "k-qz-opts", role: "group", "aria-label": "Answers" }, it.options.map(function (op, i) {
-        var st = res ? (i === it.a ? "right" : i === answer ? "wrong" : null) : null;
-        return el("button", { type: "button", class: "k-qz-opt", "data-ui": "mind.check-option", "data-state": st, disabled: res ? "" : null,
-          onclick: function () { pick(i); } }, [
+      var res = answer != null && answer >= 0 ? { ok: answer === it.a } : null, foot = null, why = null;
+      if (res) {
+        /* MI-06: a scenario right only after its answer was shown passes the check, not Apply */
+        var late = res.ok && it.apply && rec()[cur] && rec()[cur].apply === false;
+        why = { late: late, text: (res.ok ? (late ? "Right, but after the answer was shown: it counts for Apply on another day. " : "Right. ") : "Not quite. ") + whyOf(it, answer) };
+        var nx = (function () { var r2 = rec(); for (var k = 1; k <= items.length; k++) { var j = (cur + k) % items.length; if (!(r2[j] && r2[j].ok)) return j; } return -1; })();
+        foot = el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", text: nx < 0 ? "Finish the check ›" : res.ok ? "Next ›" : "Next, and come back to this ›", onclick: next });
+      }
+      box.appendChild(askCard(it, { title: "Question " + (cur + 1) + " of " + items.length, chip: it.apply ? "Apply scenario" : null, meta: right + " right so far",
+        answer: res ? answer : null, pick: pick, why: why, foot: foot }));
+    }
+    draw();
+    return box;
+  }
+  /* why: one text, or one an option (a miss reads its own, then the right one's) */
+  function whyOf(it, i) { return !Array.isArray(it.why) ? it.why : i === it.a ? it.why[i] : it.why[i] + " " + it.why[it.a]; }
+  /* one question with its options, before or after an answer: a lesson's check and a concept's own
+     scenario draw the same card. o = { title, chip, meta, answer, pick(i), why: { text, late }, foot } */
+  function askCard(it, o) {
+    var done = o.answer != null;
+    return el("div", { class: "k-card k-qz-card" }, [
+      el("div", { class: "k-qz-head" }, [
+        el("span", { class: "k-qz-title", text: o.title }),
+        o.chip ? el("span", { class: "k-chip", text: o.chip }) : null,
+        o.meta ? el("span", { class: "k-qz-meta k-qz-tools", text: o.meta }) : null
+      ].filter(Boolean)),
+      el("div", { class: "k-qz-q", text: it.q.replace(/^Apply · /, "") }),
+      el("div", { class: "k-qz-opts", role: "group", "aria-label": "Answers" }, it.options.map(function (op, i) {
+        var st = done ? (i === it.a ? "right" : i === o.answer ? "wrong" : null) : null;
+        return el("button", { type: "button", class: "k-qz-opt", "data-ui": "mind.check-option", "data-state": st, disabled: done ? "" : null,
+          onclick: function () { o.pick(i); } }, [
           el("span", { class: "k-qz-letter", "aria-hidden": "true", text: "ABCD"[i] }),
           el("span", { class: "k-qz-opt-t", text: op }),
           st === "right" ? el("span", { class: "k-qz-verdict", text: "✓ Right" }) : st === "wrong" ? el("span", { class: "k-qz-verdict", text: "✗ Not this" }) : null
         ].filter(Boolean));
-      })));
-      if (res) {
-        /* MI-06: a scenario right only after its answer was shown passes the check, not Apply */
-        var late = res.ok && it.apply && rec()[cur] && rec()[cur].apply === false;
-        card.appendChild(el("p", { class: "k-qz-why", role: "status", "data-ui": late ? "mind.apply-later" : null,
-          text: (res.ok ? (late ? "Right, but after the answer was shown: it counts for Apply on another day. " : "Right. ") : "Not quite. ") + it.why }));
-        var nx = (function () { var r2 = rec(); for (var k = 1; k <= items.length; k++) { var j = (cur + k) % items.length; if (!(r2[j] && r2[j].ok)) return j; } return -1; })();
-        card.appendChild(el("div", { class: "k-qz-foot" }, [
-          el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", text: nx < 0 ? "Finish the check ›" : res.ok ? "Next ›" : "Next, and come back to this ›",
-            onclick: next })
-        ]));
-      }
-      box.appendChild(card);
-    }
-    draw();
-    return box;
+      })),
+      o.why ? el("p", { class: "k-qz-why", role: "status", "data-ui": o.why.late ? "mind.apply-later" : null, text: o.why.text }) : null,
+      o.foot ? el("div", { class: "k-qz-foot" }, [o.foot]) : null
+    ].filter(Boolean));
   }
   /* Close (32f): the vote's return, the one prompt, For your stories, the dialogue, the reference */
   function close(ref, l) {
@@ -367,21 +386,33 @@
       panel.appendChild(article);
     }
     function renderConcepts(panel) {
-      panel.appendChild(el("div", { class: "k-mind-concepts", "data-ui": "mind.concepts" }, (l.concepts || []).map(function (cid) {
-        var c = M().concept(cid), lad = M().ladder(cid);
-        return el("section", { class: "k-card k-mind-concept", "data-ui": "mind.concept", "data-concept": cid, "aria-label": c.name }, [
+      var met = M().metConcepts();
+      function card(cid) {
+        var c = M().concept(cid), lad = M().ladder(cid), own = M().peek().climb[cid] || {}, node;
+        /* the next rung (invariant 137): offered once the lesson is begun; the card redraws when it moves */
+        function again() { changed(ref); if (node.isConnected) node.replaceWith(card(cid)); }
+        node = el("section", { class: "k-card k-mind-concept", "data-ui": "mind.concept", "data-concept": cid, "aria-label": c.name }, [
           el("div", { class: "k-mind-concept-h" }, [el("b", { text: c.name })]),
           el("p", { class: "k-mind-read", text: c.gist }),
           el("ul", { class: "k-mind-list" }, c.keyPoints.map(function (k) { return el("li", { text: k }); })),
           UI().ladder(lad, { large: true }),
+          met.indexOf(cid) >= 0 ? KOS.mindRun.rungCard(cid, { onDone: again }) : null,
           c.links && c.links.length ? el("p", { class: "k-mind-links" }, [el("span", { class: "k-muted", text: "Neighbours: " })].concat(c.links.map(function (ln) {
-            var to = M().concept(ln.to);
+            var to = M().concept(ln.to), out = ln.ref ? ln.ref.split(":") : null;
+            if (out) return el("button", { type: "button", class: "k-chip k-mind-linkbtn", "data-ui": "mind.concept-topic", text: ln.type + " · " + topicName(out[0], out[1]),
+              onclick: function () { KOS.show("ref", { subject: out[0], ref: out[1] }); } });
             return to ? el("button", { type: "button", class: "k-chip k-mind-linkbtn", "data-ui": "mind.concept-neighbour", text: ln.type + " · " + to.name,
               onclick: function () { KOS.show("ref", { subject: SID, ref: to.lesson, tab: "concepts", concept: to.id }); } }) : null;
           }).filter(Boolean))) : null,
-          el("button", { type: "button", class: "k-btn k-btn--sm", text: "Ask Kurenai about " + c.name.toLowerCase(), onclick: function () { KOS.mindRun.ask({ lesson: ref, concept: cid }); } })
+          el("div", { class: "k-mind-row" }, [
+            el("button", { type: "button", class: "k-btn k-btn--sm", text: "Ask Kurenai about " + M().inText(c), onclick: function () { KOS.mindRun.ask({ lesson: ref, concept: cid }); } }),
+            M().peek().explains[cid] ? el("button", { type: "button", class: "k-btn k-btn--sm", "data-ui": "mind.own-explain", text: "Your explain-back", onclick: function () { KOS.mindRun.explain(cid, { onDone: again }); } }) : null,
+            own.judge ? el("button", { type: "button", class: "k-btn k-btn--sm", "data-ui": "mind.own-judge", text: "Your judgement", onclick: function () { KOS.mindRun.judge(cid, { onDone: again }); } }) : null
+          ].filter(Boolean))
         ].filter(Boolean));
-      })));
+        return node;
+      }
+      panel.appendChild(el("div", { class: "k-mind-concepts", "data-ui": "mind.concepts" }, (l.concepts || []).map(card)));
       var nav = KOS.currentNav && KOS.currentNav(), targetConcept = nav && nav.arg && nav.arg.concept;
       if (targetConcept) {
         setTimeout(function () {
@@ -542,5 +573,5 @@
     return ctx;
   }
 
-  KOS.mindTopic = { begin: begin, spine: spine, pageBody: pageBody, block: block, check: check };
+  KOS.mindTopic = { begin: begin, spine: spine, pageBody: pageBody, block: block, check: check, askCard: askCard, whyOf: whyOf };
 })();

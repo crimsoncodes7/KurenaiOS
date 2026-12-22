@@ -5,11 +5,14 @@
    per key, invariant 33):
      cards[<concept>:<i>]  a concept card's memory on KOS.fsrs (s, d, ivl, due, last, reps, lapses, g)
      lessons[id]           { pages: {i: ts}, vote: {i, at}, check: {qi: {ok, at}}, startAt, doneAt, paidAt }
-     explains[lesson]      { bullets, ticks: {i: true}, at }          the lesson's one explain-back
+     explains[id]          { bullets, ticks: {i: true}, at }          a lesson's one explain-back, or a concept's own
+     climb[concept]        { apply: {i: {ok, at, apply}}, judge: {bullets, ticks, at, heldAt} }   a concept's own
+                             scenarios and judged case (KOS_MIND.CONCEPTS[id].routes); heldAt: the bar was met once
      positions[lesson]     { versions: {vid: {at, answer, conf, reason, objection, reply, changed}},
                              retiredAt, revisit: {stage, due}, kept: {at: 1} }   never overwritten (138)
      parked[lesson]        ts — the one prompt parked with "Later" (never counted as missed)
-     checkpoints[unit]     { cards, apply: {qi: ok}, synth: {bullets, ticks}, map, doneAt (passed), paidAt,
+     checkpoints[unit]     { cards, apply: {qi: true: it counts for Apply}, answers: {qi: {ok, at, apply}},
+                             synth: {bullets, ticks}, map, doneAt (passed), paidAt,
                              lastAt, tries }   the best of every attempt, merged by OR
      tensions[id]          { at, state: "done" | "later" }
      bq[week]              { q, lines: {day: text}, synth, closedAt }   the Big Question's thread
@@ -38,6 +41,7 @@
   var LESSON_PAY = { xp: 12, gold: 2, hp: 2 }, CHECK_PAY = { xp: 50, gold: 12, hp: 4 }, PATH_PAY = { xp: 120, gold: 30, hp: 8 };
   var EXPLAIN_SHARE = 0.6;              // key points ticked for Explain: 3 of 4, 2 of 3
   var EXPLAIN_WORDS = 12;               // MI-06: the explain-back's own words before its ticks count
+  var JUDGE_WORDS = 20;                 // a judged case, and a checkpoint's synthesis: its own words before its ticks count
   var REVISITS = [14, 60, 180];         // a position comes back: about 2 weeks, 2 months, 6 months (§5.3)
   var RUNGS = ["Recall", "Explain", "Apply", "Evaluate"];
   var CHECKS = ["Pages read", "Check passed", "Prompt done", "First retrieval passed"];
@@ -50,11 +54,12 @@
   function rid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
 
   /* ---------------- the gate ---------------- */
-  var PARTS = ["cards", "lessons", "explains", "positions", "parked", "checkpoints", "tensions", "bq", "paths"];
+  var PARTS = ["cards", "lessons", "explains", "positions", "parked", "checkpoints", "tensions", "bq", "paths", "climb"];
   function normalise(m) {
     m = obj(m);
     var out = { v: 1 };
     PARTS.forEach(function (k) { out[k] = obj(m[k]); });
+    if (m.daily15) out.daily15 = obj(m.daily15);   // the finished days (GO-34) outlive a rebuild
     return out;
   }
   function S() {
@@ -86,6 +91,8 @@
   }
   function concepts() { return Object.keys(M().CONCEPTS).map(concept); }
   function cardKeys(cid) { var c = concept(cid); return c && c.cards ? c.cards.map(function (_, i) { return cid + ":" + i; }) : []; }
+  /* is this a card the content has? (the schedule asks; only a page reads its words) */
+  function hasCard(key) { var i = key.lastIndexOf(":"), c = concept(key.slice(0, i)); return !!(c && c.cards && c.cards[+key.slice(i + 1)]); }
   function cardOf(key) { var i = key.lastIndexOf(":"), c = concept(key.slice(0, i)); return c && c.cards ? { concept: c, q: c.cards[+key.slice(i + 1)][0], a: c.cards[+key.slice(i + 1)][1], kind: c.cards[+key.slice(i + 1)][2] || null } : null; }
   function pages(id) { var l = lesson(id); return l && l.pages ? l.pages : []; }
   function checkItems(id) { var l = lesson(id); return l && l.check ? l.check : []; }
@@ -109,20 +116,25 @@
     store.save();
     return r.vote;
   }
+  /* MI-06: a wrong answer shows the right one, so a right answer straight after it passes the
+     check but is no evidence of Apply: `apply` holds only on a first try, or on a later day.
+     The one rule for a lesson's check and a concept's own scenarios */
+  function dayOf(ts) { var d = new Date(ts); return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
+  function noteAnswer(map, i, ok) {
+    var prev = map[i];
+    if (!prev || !prev.ok) map[i] = { ok: ok, at: Date.now(), apply: ok && (!prev || dayOf(prev.at) < today()) };
+    else if (prev.apply === false && dayOf(prev.at) < today()) { prev.apply = ok; prev.at = Date.now(); }   // a miss here shows the answer again
+    return !!map[i].apply;
+  }
   /* answerCheck(id, qi, choice) → { ok, why } — a wrong answer explains and carries no penalty;
      the check passes once every item has been answered right (invariant 137: from evidence only) */
   function answerCheck(id, qi, choice) {
     var item = checkItems(id)[qi]; if (!item) return null;
     var ok = +choice === item.a, r = rec(id);
     r.check = obj(r.check);
-    var prev = r.check[qi];
-    /* MI-06: a wrong answer shows the right one, so a right answer straight after it passes the
-       check but is no evidence of Apply: `apply` holds only on a first try, or on a later day */
-    var dayOf = function (ts) { var d = new Date(ts); return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); };
-    if (!prev || !prev.ok) r.check[qi] = { ok: ok, at: Date.now(), apply: ok && (!prev || dayOf(prev.at) < today()) };
-    else if (ok && prev.apply === false && dayOf(prev.at) < today()) { prev.apply = true; prev.at = Date.now(); }
+    var counts = noteAnswer(r.check, qi, ok);
     store.save(); syncChecks(id); maybeFinish(id);
-    return { ok: ok, why: item.why || "", counts: !!(r.check[qi] && r.check[qi].apply) };
+    return { ok: ok, why: item.why || "", counts: counts };
   }
   function checkPassed(id) {
     var items = checkItems(id), r = obj(peek().lessons[id]), c = obj(r.check);
@@ -134,23 +146,58 @@
   }
 
   /* ---------------- the one written prompt (decision J) ---------------- */
-  /* saveExplain(id, bullets, ticks) — the explain-back: the bullets and which key points the
-     learner says they covered. The ticks are the evidence for Explain. */
+  function tidyBullets(list) { return (list || []).map(function (b) { return String(b || "").trim().slice(0, 400); }).filter(Boolean).slice(0, 12); }
+  function tidyTicks(ticks) { var t = {}; Object.keys(obj(ticks)).forEach(function (k) { if (ticks[k]) t[k] = true; }); return t; }
+  /* saveExplain(id, bullets, ticks) — an explain-back: the bullets and which key points the
+     learner says they covered. The ticks are the evidence for Explain. `id` is a lesson (its one
+     prompt) or a concept with an explain-back of its own (routes.explain). */
   function explainWords(e) {
     return ((e && e.bullets) || []).join(" ").split(/\s+/).filter(function (w) { return /[A-Za-z0-9\u3040-\u9fff]/.test(w); }).length;
   }
   function saveExplain(id, bullets, ticks) {
     if (KOS.achievements) KOS.achievements.touch("mind");   // the Badge Wall (roadmap 5.16)
-    var l = lesson(id); if (!l || l.kind !== "explain") return null;
-    var st = S(), list = (bullets || []).map(function (b) { return String(b || "").trim().slice(0, 400); }).filter(Boolean).slice(0, 12);
+    var l = lesson(id), main = l ? l.main : id;
+    if (l ? l.kind !== "explain" : !routes(id).explain) return null;
+    var st = S(), list = tidyBullets(bullets), tk = tidyTicks(ticks);
     if (!list.length) return null;
-    var tk = {};
-    Object.keys(obj(ticks)).forEach(function (k) { if (ticks[k]) tk[k] = true; });
-    var before = rung(l.main, "Explain");
+    var before = rung(main, "Explain");
     st.explains[id] = { bullets: list, ticks: tk, at: Date.now() };
     delete st.parked[id];
     store.save(); syncChecks(id);
-    return { reached: !before && rung(l.main, "Explain"), short: explainWords(st.explains[id]) < EXPLAIN_WORDS, ticked: Object.keys(tk).length, of: (concept(l.main) || {}).keyPoints ? concept(l.main).keyPoints.length : 0 };
+    return { reached: !before && rung(main, "Explain"), short: explainWords(st.explains[id]) < EXPLAIN_WORDS, ticked: Object.keys(tk).length, of: (concept(main) || {}).keyPoints ? concept(main).keyPoints.length : 0 };
+  }
+
+  /* ---------------- a concept's own routes (invariant 137) ---------------- */
+  /* authored on the concept for the rungs its lessons do not give: routes = { explain: { q },
+     apply: [{ q, options, a, why: [one an option] }], evaluate: { case, q, rubric: [{ k: "reason" |
+     "other" | "limit", t }] } }. The explain-back is marked against the concept's key points. */
+  function routes(cid) { var c = concept(cid); return obj(c && c.routes); }
+  function climb(cid) { var st = S(); return (st.climb[cid] = obj(st.climb[cid])); }
+  /* answerApply(concept, i, choice) → { ok, why, counts } — the same rule as a check's scenario */
+  function answerApply(cid, i, choice) {
+    var it = (routes(cid).apply || [])[i]; if (!it || !(+choice >= 0 && +choice < it.options.length)) return null;
+    if (KOS.achievements) KOS.achievements.touch("mind");
+    var r = climb(cid), ok = +choice === it.a;
+    r.apply = obj(r.apply);
+    var counts = noteAnswer(r.apply, i, ok);
+    store.save();
+    return { ok: ok, why: it.why[choice], right: it.why[it.a], counts: counts };
+  }
+  /* saveJudgement(concept, bullets, ticks) — a case judged against its rubric: every row (a reason,
+     the other side, a limit) in the learner's own words. Once met it stays met, as a position's
+     answered objection does: a rewrite never takes the rung away. */
+  function judgeMet(cid, j) {
+    var rows = (routes(cid).evaluate || {}).rubric || [], t = obj(j && j.ticks);
+    return rows.length > 0 && explainWords(j) >= JUDGE_WORDS && rows.every(function (_, i) { return t[i]; });
+  }
+  function saveJudgement(cid, bullets, ticks) {
+    var ev = routes(cid).evaluate, list = tidyBullets(bullets); if (!ev || !list.length) return null;
+    if (KOS.achievements) KOS.achievements.touch("mind");
+    var r = climb(cid), before = rung(cid, "Evaluate"), was = obj(r.judge), j = { bullets: list, ticks: tidyTicks(ticks), at: Date.now() };
+    if (was.heldAt || judgeMet(cid, j)) j.heldAt = was.heldAt || j.at;
+    r.judge = j;
+    store.save();
+    return { reached: !before && rung(cid, "Evaluate"), short: explainWords(j) < JUDGE_WORDS, ticked: Object.keys(j.ticks).length, of: ev.rubric.length };
   }
   /* takePosition(id, v) — a new version, never an overwrite (invariant 138). v = { answer, conf
      (50–99), reason, objection, reply, changed } */
@@ -183,7 +230,10 @@
   function position(id) {
     var l = lesson(id), vs = versions(id); if (!l || !vs.length) return null;
     var p = obj(peek().positions[id]);
-    return { lesson: id, q: l.prompt.q, options: l.prompt.options, versions: vs, current: vs[vs.length - 1], retiredAt: p.retiredAt || null, revisit: p.revisit || null };
+    /* the question's words are read when a page draws them: a count of
+       positions or what is due needs none (they load with content-mind) */
+    return { lesson: id, get q() { return lesson(id).prompt.q; }, get options() { return lesson(id).prompt.options; },
+      versions: vs, current: vs[vs.length - 1], retiredAt: p.retiredAt || null, revisit: p.revisit || null };
   }
   function positions() {
     return Object.keys(peek().positions).map(position).filter(Boolean).sort(function (a, b) { return b.current.at - a.current.at; });
@@ -245,7 +295,7 @@
   /* rateCard(key, grade 1–4) — one rating: the schedule moves, the review log gets one row */
   function rateCard(key, g) {
     g = Math.max(1, Math.min(4, Math.round(+g) || 3));
-    var st = S(), s = st.cards[key]; if (!s || !cardOf(key)) return null;
+    var st = S(), s = st.cards[key]; if (!s || !hasCard(key)) return null;
     var t = today(), nx = scheduleOf(s, g, key, t);
     if (g === 1) { s.lapses = (s.lapses || 0) + 1; s.reps = 0; } else s.reps = (s.reps || 0) + 1;
     s.s = r4(nx.s); s.d = r4(nx.d); s.ivl = nx.ivl; s.g = g;
@@ -255,14 +305,14 @@
       KOS.reviewLog.add({ key: "mind:" + key, ts: Date.now(), day: t, g: g, el: nx.el,
         s0: nx.before ? nx.before.s : null, d0: nx.before ? nx.before.d : null, s1: s.s, d1: s.d, ivl: s.ivl, src: "mind" });
     }
-    syncConcept(cardOf(key).concept.id);
+    syncConcept(key.slice(0, key.lastIndexOf(":")));
     return { key: key, grade: g, ivl: s.ivl, due: s.due };
   }
   /* due(t) → card keys due by t, oldest first, at most 15 (the Daily 15's cap, §5.2) */
   function due(t, all) {
     t = t || today();
     var c = peek().cards;
-    var keys = Object.keys(c).filter(function (k) { return c[k].due && c[k].due <= t && cardOf(k); })
+    var keys = Object.keys(c).filter(function (k) { return c[k].due && c[k].due <= t && hasCard(k); })
       .sort(function (a, b) { return c[a].due < c[b].due ? -1 : c[a].due > c[b].due ? 1 : a < b ? -1 : 1; });
     return all ? keys : keys.slice(0, DAILY_CARDS);
   }
@@ -310,27 +360,56 @@
      the same sources the ladder reads. A rung with no exercise behind it
      (most fallacies have no Explain or Evaluate route yet) is drawn as
      "not in this unit" and left out of the bars and "furthest", instead of
-     an empty rung no work could fill. Content is static: kept per concept. */
-  var reachMemo = {};
+     an empty rung no work could fill. Content is static: kept per concept,
+     and read again once the lessons themselves are in. */
+  var reachMemo = {}, waysMemo = {};
+  if (KOS.lazy && KOS.lazy.on) KOS.lazy.on(function (name) { if (name === "content-mind") { reachMemo = {}; waysMemo = {}; } });
   function reach(cid) {
-    if (reachMemo[cid]) return reachMemo[cid];
-    var c = concept(cid); if (!c) return [false, false, false, false];
-    var r = [cardKeys(cid).length > 0, false, false, false];
+    return reachMemo[cid] || (reachMemo[cid] = [0, 1, 2, 3].map(function (i) { return waysTo(cid, i).length > 0; }));
+  }
+  /* waysTo(concept, rung index) → the exercises that lead there, in the order they are met: a lesson's
+     prompt or check, the concept's own, then the checkpoint. The one list `reach` and the next rung read. */
+  function waysTo(cid, i) { var k = cid + ":" + i; return waysMemo[k] || (waysMemo[k] = findWays(cid, i)); }
+  function findWays(cid, i) {
+    var c = concept(cid), r = routes(cid), out = [], kp = !!(c && c.keyPoints && c.keyPoints.length); if (!c) return out;
+    if (i === 0) return cardKeys(cid).length ? [{ via: "cards" }] : [];
     Object.keys(M().LESSONS).forEach(function (lid) {
       var l = M().LESSONS[lid];
-      if (l.kind === "explain" && l.main === cid && c.keyPoints && c.keyPoints.length) r[1] = true;
-      (l.check || []).forEach(function (it) { if (it.apply && it.concept === cid) r[2] = true; });
-      if (l.kind === "contested" && l.prompt && (l.concepts || []).indexOf(cid) >= 0) r[3] = true;
+      if (i === 1 && l.kind === "explain" && l.prompt && l.main === cid && kp) out.push({ via: "lesson", lesson: lid });
+      if (i === 2) (l.check || []).forEach(function (it, qi) { if (it.apply && it.concept === cid) out.push({ via: "check", lesson: lid, i: qi }); });
+      if (i === 3 && l.kind === "contested" && l.prompt && (l.concepts || []).indexOf(cid) >= 0) out.push({ via: "lesson", lesson: lid });
     });
+    if (i === 1 && r.explain && kp) out.push({ via: "own" });
+    if (i === 2) (r.apply || []).forEach(function (_, k) { out.push({ via: "own", i: k }); });
+    if (i === 3 && r.evaluate && (r.evaluate.rubric || []).length) out.push({ via: "own" });
     Object.keys(M().CHECKPOINTS).forEach(function (u) {
-      var cp = M().CHECKPOINTS[u];
-      (cp.apply || []).forEach(function (it) { if (it.concept === cid) r[2] = true; });
-      ((cp.synthesis && cp.synthesis.rubric) || []).forEach(function (row) {
-        if (row.concept !== cid) return;
-        if (row.rung === "Evaluate") r[3] = true; else r[1] = true;
-      });
+      var cp = M().CHECKPOINTS[u], hit = i === 2 ? (cp.apply || []).some(function (it) { return it.concept === cid; }) :
+        ((cp.synthesis && cp.synthesis.rubric) || []).some(function (row) { return row.concept === cid && (row.rung === "Evaluate") === (i === 3); });
+      if (hit) out.push({ via: "checkpoint", unit: u, lesson: (unitLessons(u).filter(function (l) { return l.kind === "checkpoint"; })[0] || {}).id });
     });
-    return (reachMemo[cid] = r);
+    return out;
+  }
+  /* nextRung(concept) → { concept, rung, name, via, lesson, i, wait, ready } or null once Explain, Apply
+     and Evaluate all hold (Recall is the cards'). `unread`: the lesson that asks has not been begun,
+     so the way up is to read it first. `ready`: every rung below it holds, so it can be asked
+     for in a Daily 15. `wait`: every scenario was missed today, and a try counts from tomorrow. */
+  function nextRung(cid) {
+    var lad = ladder(cid), t = today(), i = 1; if (!lad) return null;
+    while (i < 4 && (lad.rungs[i] || !lad.reach[i])) i++;
+    if (i > 3) return null;
+    var ways = waysTo(cid, i), own = obj(peek().climb[cid]);
+    var spent = function (w) {
+      /* a checkpoint is spent for today once each of its scenarios on this concept was missed today */
+      if (w.via === "checkpoint" && i === 2) {
+        var r = obj(peek().checkpoints[w.unit]);
+        return M().CHECKPOINTS[w.unit].apply.every(function (it, qi) { var b = it.concept === cid ? cpBefore(r, qi) : null; return it.concept !== cid || (!!b && dayOf(b.at) >= t); });
+      }
+      var a = w.via === "own" && i === 2 ? obj(own.apply)[w.i] : w.via === "check" ? obj(obj(peek().lessons[w.lesson]).check)[w.i] : null;
+      return !!a && dayOf(a.at) >= t;
+    };
+    var unread = function (w) { return (w.via === "lesson" || w.via === "check") && !peek().lessons[w.lesson]; };
+    var open = ways.filter(function (x) { return !spent(x); }), w = open.filter(function (x) { return !unread(x); })[0] || open[0];
+    return Object.assign({ concept: cid, rung: i, name: RUNGS[i], wait: !w, unread: !!w && unread(w), ready: lad.rungs.slice(0, i).every(function (on, k) { return on || !lad.reach[k]; }) }, w || ways[0]);
   }
   /* evidence for one concept, read: each rung names what holds it */
   function ladder(cid) {
@@ -339,12 +418,12 @@
     var keys = cardKeys(cid), cards = keys.map(function (k) { return st.cards[k]; });
     var rated = cards.filter(function (s) { return s && s.reps > 0; }).length;
     var recall = keys.length > 0 && cards.every(function (s) { return s && s.last && s.g > 1; });
-    /* Explain: an explain-back about this concept with enough key points ticked, or a checkpoint
-       synthesis whose rubric rows for it are ticked */
+    /* Explain: an explain-back about this concept (a lesson's prompt or its own) with enough key
+       points ticked, or a checkpoint synthesis whose rubric rows for it are ticked */
     var explainFrom = null;
     Object.keys(st.explains).forEach(function (lid) {
       var l = lesson(lid), e = st.explains[lid];
-      if (!l || l.main !== cid || !c.keyPoints) return;
+      if ((l ? l.main : lid) !== cid || !c.keyPoints) return;
       /* MI-06: one bullet "x" with three ticks is not an explanation */
       if (explainWords(e) < EXPLAIN_WORDS) return;
       var n = Object.keys(obj(e.ticks)).filter(function (k) { return +k < c.keyPoints.length; }).length;
@@ -370,6 +449,10 @@
       var l = lesson(lid); if (!l || (l.concepts || []).indexOf(cid) < 0) return;
       if (versions(lid).some(function (v) { return v.objection && v.reply; })) evaluate = { lesson: lid };
     });
+    /* and the concept's own scenarios and judged case */
+    var own = obj(st.climb[cid]);
+    (routes(cid).apply || []).forEach(function (_, i) { var a = obj(own.apply)[i]; if (a && a.ok && a.apply !== false) applyN++; });
+    if (!evaluate && own.judge && (own.judge.heldAt || judgeMet(cid, own.judge))) evaluate = { own: true };
     var rungs = [recall, !!explainFrom, applyN > 0, !!evaluate];
     var level = 0;
     rungs.forEach(function (on, i) { if (on) level = i + 1; });
@@ -460,16 +543,52 @@
     var a = (cp.apply || []).length, rb = ((cp.synthesis && cp.synthesis.rubric) || []).length;
     return { apply: Math.ceil(a * 2 / 3), applyOf: a, rubric: Math.ceil(rb / 2), rubricOf: rb };
   }
+  /* the words a synthesis has towards JUDGE_WORDS, counted as they are saved: a word counts three
+     times at most and a stray letter not at all, so one letter typed twenty times is not an answer */
+  function synthWords(bullets) {
+    var seen = Object.create(null);
+    return tidyBullets(bullets).join(" ").split(/\s+/).filter(function (w) {
+      w = w.toLowerCase().replace(/[^a-z0-9\u00c0-\u024f\u3040-\u9fff]/g, "");
+      return w && !/^[b-hj-z]$/.test(w) && (seen[w] = (seen[w] || 0) + 1) <= 3;
+    }).length;
+  }
   function cpRule(u) {
     var cp = M().CHECKPOINTS[u]; if (!cp) return "";
     var n = cpNeed(cp);
-    return "To pass: " + n.apply + " of " + n.applyOf + " scenarios right and " + n.rubric + " of " + n.rubricOf + " rubric points.";
+    return "To pass: " + n.apply + " of " + n.applyOf + " scenarios right and " + n.rubric + " of " + n.rubricOf + " rubric points, with a judgement of at least " + JUDGE_WORDS + " words.";
+  }
+  /* what this checkpoint knows of a scenario already: its answer, or, from before answers were
+     kept (22 December 2026), a right one that stands or a miss at the last try */
+  function cpBefore(r, qi) {
+    var a = obj(r.answers)[qi]; if (a) return a;
+    if (obj(r.apply)[qi]) return { ok: true, at: +r.lastAt || 0, apply: true };
+    return r.tries ? { ok: false, at: +r.lastAt || 0 } : null;
+  }
+  function cpNote(r, qi, ok) {
+    var was = cpBefore(r, qi);
+    r.answers = obj(r.answers); r.apply = obj(r.apply);
+    if (was) r.answers[qi] = was;
+    var counts = noteAnswer(r.answers, qi, ok);
+    if (counts) r.apply[qi] = true;
+    return counts;
+  }
+  /* answerScenario(unit, qi, choice) → { ok, counts } — a checkpoint's scenario, marked when it is
+     answered, since that is when the answer is shown: the same rule as a lesson's check (MI-06).
+     Right straight after a miss is right for the pass, and no evidence of Apply until another day. */
+  function answerScenario(u, qi, choice) {
+    var cp = M().CHECKPOINTS[u], it = cp && (cp.apply || [])[qi]; if (!it || !(+choice >= 0 && +choice < it.options.length)) return null;
+    if (KOS.achievements) KOS.achievements.touch("mind");
+    var st = S(), r = st.checkpoints[u] = obj(st.checkpoints[u]), ok = +choice === it.a, counts = cpNote(r, qi, ok);
+    store.save();
+    return { ok: ok, counts: counts };
   }
   /* recordCheckpoint(unit, { cards, apply: {qi: ok}, synth: {bullets, ticks}, map })
-       → { pass, paid, right, rubric, of, need, missing: {apply, rubric} }
+       → { pass, paid, right, rubric, of, need, missing: {apply, rubric, words} }
      Only a PASS finishes the checkpoint, and only the FIRST pass pays (paidAt). The record keeps
      the BEST of every attempt: a scenario right or a rubric point ticked once stays (merged by OR),
-     so a retake never lowers a rung (invariant 137); the newest bullets and map are kept. */
+     so a retake never lowers a rung (invariant 137); the newest map is kept. TICKS MARK WORDS: a
+     synthesis under JUDGE_WORDS has none, so it neither passes nor gives a rung, and it never
+     replaces one that was long enough. Ticks saved before this rule stand. */
   function recordCheckpoint(u, o) {
     if (KOS.achievements) KOS.achievements.touch("mind");   // the Badge Wall (roadmap 5.16)
     var cp = M().CHECKPOINTS[u]; if (!cp) return null;
@@ -477,14 +596,16 @@
     var need = cpNeed(cp);
     var right = Object.keys(obj(o.apply)).filter(function (k) { return o.apply[k] && +k >= 0 && +k < need.applyOf; }).length;
     var sy = obj(o.synth);
-    var ticked = Object.keys(obj(sy.ticks)).filter(function (k) { return sy.ticks[k] && +k >= 0 && +k < need.rubricOf; }).length;
-    var pass = right >= need.apply && ticked >= need.rubric;
+    var bullets = tidyBullets(sy.bullets), wrote = synthWords(bullets), long = wrote >= JUDGE_WORDS;
+    var marked = Object.keys(obj(sy.ticks)).filter(function (k) { return sy.ticks[k] && +k >= 0 && +k < need.rubricOf; }).length;
+    var ticked = long ? marked : 0, pass = right >= need.apply && ticked >= need.rubric;
     var st = S(), r = st.checkpoints[u] = obj(st.checkpoints[u]);
     r.cards = Math.max(+r.cards || 0, Math.max(0, +o.cards || 0));
-    r.apply = obj(r.apply); Object.keys(obj(o.apply)).forEach(function (k) { if (o.apply[k]) r.apply[k] = true; });
-    var bullets = (sy.bullets || []).map(function (b) { return String(b || "").trim().slice(0, 400); }).filter(Boolean).slice(0, 12);
-    r.synth = { bullets: bullets.length ? bullets : (obj(r.synth).bullets || []), ticks: obj(obj(r.synth).ticks) };
-    Object.keys(obj(sy.ticks)).forEach(function (k) { if (sy.ticks[k]) r.synth.ticks[k] = true; });
+    /* a scenario answered on the page is noted already (answerScenario); one that was not is noted here */
+    r.apply = obj(r.apply); Object.keys(obj(o.apply)).forEach(function (k) { if (o.apply[k] && !obj(r.answers)[k]) cpNote(r, k, true); });
+    var had = obj(r.synth), kept = had.bullets || [];
+    r.synth = { bullets: long || !kept.length ? bullets : kept, ticks: obj(had.ticks) };
+    if (long) Object.keys(obj(sy.ticks)).forEach(function (k) { if (sy.ticks[k]) r.synth.ticks[k] = true; });
     if (o.map) r.map = o.map;
     r.lastAt = Date.now();
     r.tries = (+r.tries || 0) + 1;
@@ -501,7 +622,7 @@
     if (l) syncChecks(l.id);
     if (pass) maybePath(u);
     return { pass: pass, paid: first, passedAt: r.doneAt || null, right: right, rubric: ticked, of: need.rubricOf, need: need,
-      missing: { apply: Math.max(0, need.apply - right), rubric: Math.max(0, need.rubric - ticked) } };
+      missing: { apply: Math.max(0, need.apply - right), rubric: Math.max(0, need.rubric - marked), words: Math.max(0, JUDGE_WORDS - wrote) } };
   }
   /* a path completes when every PLANNED lesson of every unit is done — never on released ones only */
   function maybePath(unitId) {
@@ -728,17 +849,27 @@
     var to = breaks.filter(function (b) { return b >= first; })[0];
     return { from: first, to: to == null ? n - 1 : to };
   }
-  /* the question slot: a parked prompt, then a revisit, then a tension, then a Field Guide item,
-     then the week's Big Question (32ab) */
+  /* the question slot: a parked prompt, then a revisit, then a tension; then by the day, a Field
+     Guide item (Mon, Wed, Fri), a concept's next rung (Tue, Thu) and the week's Big Question
+     (Sat, Sun) — each gives way to the others when it has nothing to ask (32ab, §5.1) */
+  function dayPick(pool, t) {
+    var h = 0, s = String(t || today()); for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+    return pool.length ? pool[h % pool.length] : null;
+  }
+  /* a concept whose next rung can be done here and now: every rung below it holds, and the way up is
+     its own exercise or a finished lesson's prompt (a check or a checkpoint is a page of its own) */
+  function rungItem(t) {
+    var met = {}; metConcepts().forEach(function (id) { met[id] = 1; });
+    return dayPick(Object.keys(M().CONCEPTS).filter(function (id) { return met[id]; }).map(nextRung).filter(function (n) {
+      return n && n.ready && !n.wait && (n.via === "own" || (n.via === "lesson" && finished(n.lesson))); }), t);
+  }
   function fieldItem(t) {
     var pool = [];
     lessons().forEach(function (l) {
       if (!finished(l.id) || !l.field) return;
       l.field.forEach(function (f, i) { pool.push({ lesson: l.id, i: i, item: f }); });
     });
-    if (!pool.length) return null;
-    var h = 0, s = String(t || today()); for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
-    return pool[h % pool.length];
+    return dayPick(pool, t);
   }
   function question(t) {
     t = t || today();
@@ -751,8 +882,11 @@
     var day = new Date(t + "T12:00:00").getDay();
     var fi = fieldItem(t);
     if (fi && day % 2 === 1) return { kind: "field", lesson: fi.lesson, i: fi.i };
+    var ri = rungItem(t), rq = ri && { kind: "rung", concept: ri.concept, rung: ri.rung };
+    if (rq && (day === 2 || day === 4)) return rq;
     var b = bq(t);
     if (b && b.q && !b.closedAt) return { kind: "bq", sunday: day === 0 };
+    if (rq) return rq;
     if (fi) return { kind: "field", lesson: fi.lesson, i: fi.i };
     return { kind: "bq", sunday: day === 0, empty: !(b && b.q) };
   }
@@ -772,14 +906,18 @@
 
   KOS.mind = {
     SID: SID, RUNGS: RUNGS, CHECKS: CHECKS, REVISITS: REVISITS, REVIEW_CAP: REVIEW_CAP, DAILY_CARDS: DAILY_CARDS,
-    LESSON_PAY: LESSON_PAY, CHECK_PAY: CHECK_PAY, PATH_PAY: PATH_PAY, EXPLAIN_WORDS: EXPLAIN_WORDS,
+    LESSON_PAY: LESSON_PAY, CHECK_PAY: CHECK_PAY, PATH_PAY: PATH_PAY, EXPLAIN_WORDS: EXPLAIN_WORDS, JUDGE_WORDS: JUDGE_WORDS,
     normalise: normalise, peek: peek, ui: ui, peekUi: peekUi,
+    /* a concept's name inside a sentence: "validity", but "Bayes' rule" (proper: true) */
+    inText: function (c) { return c.proper ? c.name : c.name.charAt(0).toLowerCase() + c.name.slice(1); },
     concept: concept, concepts: concepts, lesson: lesson, content: content, lessons: lessons, unit: unit, pathOf: pathOf, unitLessons: unitLessons,
     cardKeys: cardKeys, cardOf: cardOf, pages: pages, checkItems: checkItems, hasPrompt: hasPrompt,
     markPage: markPage, setVote: setVote, answerCheck: answerCheck, checkPassed: checkPassed, pagesRead: pagesRead,
     saveExplain: saveExplain, takePosition: takePosition, versions: versions, latest: latest, position: position, positions: positions,
     keepPosition: keepPosition, retirePosition: retirePosition, revisitsDue: revisitsDue, park: park, promptDone: promptDone, parkedList: parkedList,
     introduce: introduce, preview: preview, rateCard: rateCard, due: due, finishReviews: finishReviews, syncReviews: syncReviews, paidToday: paidToday,
+    synthWords: synthWords, answerScenario: answerScenario,
+    routes: routes, answerApply: answerApply, saveJudgement: saveJudgement, waysTo: waysTo, nextRung: nextRung, rungItem: rungItem,
     ladder: ladder, rung: rung, reach: reach, metConcepts: metConcepts, rungCounts: rungCounts, reachCounts: reachCounts, furthest: furthest,
     evidence: evidence, syncChecks: syncChecks, syncAll: syncAll, finished: finished, completed: completed, maybeFinish: maybeFinish, recordCheckpoint: recordCheckpoint, cpRule: cpRule, award: award,
     started: started, unitState: unitState, lock: lock, nextLesson: nextLesson, currentUnit: currentUnit, suggestedNext: suggestedNext, stats: stats,

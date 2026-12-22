@@ -102,6 +102,9 @@
   function study(lid, sid) { var l = lesson(lid); return l ? (l.studies || []).filter(function (s) { return s.id === sid; })[0] || null : null; }
   function content(id) { return (window.KOS_CONTENT || {})[SID + ":" + id] || null; }
   function pagesOf(id) { var c = content(id); return c && c.pages ? c.pages : []; }
+  /* what the evidence counts, known before the lesson's words are in (js/core/lazy.js) */
+  function lazySum(id) { return KOS.lazy ? KOS.lazy.summary(content(id)) : null; }
+  function pageCount(id) { var s = lazySum(id); return s ? s.pages : pagesOf(id).length; }
 
   /* ---------------- reading ---------------- */
   function markPage(id, i) {
@@ -268,17 +271,21 @@
     return l.studies.every(function (s) { return studyWorks(lid, s.id).length > 0; });
   }
   function studyPassed(lid, sid) { return studyWorks(lid, sid).some(function (w) { return w.check && w.check.pass; }); }
-  function cardKeys(lid) { var c = content(lid); return c && c.flashcards ? c.flashcards.map(function (_, i) { return SID + ":" + lid + ":" + i; }) : []; }
+  function cardKeys(lid) {
+    var s = lazySum(lid), f = s ? s.cards : (content(lid) || {}).flashcards || 0, n = f.length == null ? f : f.length, out = [];
+    for (var i = 0; i < n; i++) out.push(SID + ":" + lid + ":" + i);
+    return out;
+  }
   function cardHeld(lid) { return cardKeys(lid).some(function (k) { var m = KOS.srs.peek(k); return !!(m && m.reps > 0); }); }
   function evidence(lid) {
-    var l = lesson(lid), rec = obj(peek().lessons[lid]), pages = pagesOf(lid);
-    var read = Object.keys(obj(rec.pages)).filter(function (i) { return +i < pages.length; }).length;
+    var l = lesson(lid), rec = obj(peek().lessons[lid]), pages = pageCount(lid);
+    var read = Object.keys(obj(rec.pages)).filter(function (i) { return +i < pages; }).length;
     var studies = l ? l.studies || [] : [];
     var saved = studies.filter(function (s) { return studyWorks(lid, s.id).length; }).length;
     var passed = studies.filter(function (s) { return studyPassed(lid, s.id); }).length;
     var cards = cardKeys(lid), held = cards.filter(function (k) { var m = KOS.srs.peek(k); return !!(m && m.reps > 0); }).length;
-    return { pages: pages.length, read: read, studies: studies.length, saved: saved, passed: passed, cards: cards.length, held: held,
-      checks: [pages.length > 0 && read >= pages.length, studies.length > 0 && saved >= studies.length, studies.length > 0 && passed >= studies.length, held > 0] };
+    return { pages: pages, read: read, studies: studies.length, saved: saved, passed: passed, cards: cards.length, held: held,
+      checks: [pages > 0 && read >= pages, studies.length > 0 && saved >= studies.length, studies.length > 0 && passed >= studies.length, held > 0] };
   }
   function done(lid) { return evidence(lid).checks.every(Boolean); }
   function syncChecks(lid) {

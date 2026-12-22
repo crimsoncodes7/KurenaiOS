@@ -100,6 +100,25 @@
       el(opts.card ? "p" : "figcaption", { class: "k-cr-beginner-note", text: bg.note })
     ].filter(Boolean));
   }
+  /* a colour named by its code is also SHOWN: a chip of the colour before it, or, for "#text on
+     #background", the two together. The words stay as written; the chip is CSS, hidden from a
+     screen reader, and is the real colour in every theme. */
+  var HEX = /#[0-9A-F]{6}\b(?: on (#[0-9A-F]{6})\b)?/gi;
+  function showColours(root) {
+    var walk = document.createTreeWalker(root, 4 /* text */), found = [], n;
+    while ((n = walk.nextNode())) if (n.data.search(HEX) >= 0) found.push(n);
+    found.forEach(function (t) {
+      var out = document.createDocumentFragment(), at = 0;
+      t.data.replace(HEX, function (m, bg, i) {
+        out.appendChild(document.createTextNode(t.data.slice(at, i)));
+        out.appendChild(el("span", { class: "k-cr-hex", "aria-hidden": "true", "data-ui": "cr.colour", "data-pair": bg ? "on" : null, style: "--ink: " + m.slice(0, 7) + "; --on: " + (bg || m.slice(0, 7)) }));
+        at = i;
+      });
+      out.appendChild(document.createTextNode(t.data.slice(at)));
+      t.parentNode.replaceChild(out, t);
+    });
+    return root;
+  }
   KOS.crStudyCard = studyCard;
   KOS.crBeginner = beginnerFigure;
   KOS.crStartStudy = startStudy;
@@ -194,7 +213,7 @@
         pageSelect.value = String(cur);
         article.innerHTML = "";
         article.appendChild(el("h2", { class: "k-cr-page-t", text: pages[cur].t }));
-        article.appendChild(el("div", { class: "k-cr-page" }, pages[cur].blocks.map(block)));
+        article.appendChild(showColours(el("div", { class: "k-cr-page" }, pages[cur].blocks.map(block))));
         if (moved && article.scrollIntoView) article.scrollIntoView({ block: "start", behavior: KOS.ui.scrollBehavior() });
         stepPrev.disabled = cur === 0; stepNext.disabled = cur === pages.length - 1;
         foot.innerHTML = "";

@@ -1280,6 +1280,11 @@ current .NET before it ships (as CS Paper 1's 100 listings were).
    **RELEASED 30 October 2026** as sw `kos-creatives-1`
    (https://1e058d00.kurenai-os.pages.dev), all 48 pictures in. Then Art units 1–3 with
    the sketchbook (31f–31i).
+   **RELEASED 22 December 2026** (`kos-mind-2`):
+   Writing 4–8 (description, scene, character, structure, revision) and
+   Design 3–4 (grids, colour), 21 lessons and 7 projects, each unit
+   checked by a second agent; 45 lessons in all. The lessons load on first
+   use (invariant 168). Next: Editing, Design 5+, Art 4–5.
 4. **Code content** — DONE 23 October 2026: units 10–12 and capstone 4
    complete the core path (unit 10 and capstone 4 in Rider, validator
    1.1.0; units 11–12 on the full runtime). What remains is the deepening
@@ -1303,7 +1308,12 @@ current .NET before it ships (as CS Paper 1's 100 listings were).
 > the Daily 15, the path, the Journal (`kurenai-os-mind`, `kos_mind`
 > applied), positions with the belief timeline, the checkpoint with the
 > Argument Mapper, Ask Kurenai's four modes and two Assistant read tools
-> (invariants 137–141, smoke109–111). Next: F2 (Bayes), then Y1. The
+> (invariants 137–141, smoke109–111). Next: F2 (Bayes), then Y1.
+> **RELEASED 22 December 2026** (`kos-mind-2`):
+> every F1 concept can reach all four rungs (invariant 137, smoke258), and
+> unit F2, Evidence and belief: seven lessons, seventeen concepts, six
+> dialogues, the checkpoint and the Bayes box (`#/mind/bayes`, smoke259).
+> Next: Y1. The
 > Atlas, the Theatre, the labs and the Field Guide come with later units.
 
 - **What:** one non-exam subject, "Mind", with Foundation, Psychology,

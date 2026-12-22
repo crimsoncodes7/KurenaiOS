@@ -10,6 +10,14 @@
    VERSION and every name in RELEASES.md to a row. Words are for the person
    using the app: what they can now do, never file names or ticket numbers. */
 window.KOS_CHANGELOG = [
+  { v: ["kos-mind-2"], d: "2026-12-22", t: "Evidence and belief, scenes and colour", p: [
+    "Mind has its second unit, Evidence and belief: seven lessons on how sure to be, what a test result really tells you, and when a link is not a cause.",
+    "The Bayes box is Mind's first lab. Move three sliders and watch 1,000 people sort themselves.",
+    "Every idea in What makes an argument good can now reach all four steps, from Recall to Evaluate. Its card shows the next one.",
+    "Creatives has five more Writing units (description, scenes, character, structure and revision) and two more in Graphic design (grids and colour): 21 lessons and seven projects.",
+    "Graphic design's colour notes show each colour beside its code.",
+    "A Mind checkpoint now asks for at least 20 words of your own, and a scenario you retake straight after a miss counts for Apply from the next day. What you have already passed stays passed.",
+    "The app starts lighter: Mind's and Creatives' lessons load when you open them."], open: ["Open Mind", "subject", "mind"] },
   { v: ["kos-code-25"], d: "2026-12-22", t: "Python, AI in .NET and advanced C#", p: [
     "Code has Python: 29 lessons for someone who knows C#, then two tracks, Data analysis (22) and AI, ML and language models (28), each with a capstone. It opens after unit 6.",
     "Python runs in the app, once you have downloaded it to this device. You need no other program.",

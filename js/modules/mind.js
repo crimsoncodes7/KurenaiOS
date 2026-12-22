@@ -4,6 +4,7 @@
      #/mind/path                 32c  Foundation · Psychology · Philosophy · Crossings, every path and unit
      #/mind/journal              32n  the Journal: five kinds, filters, the Big Question thread, export
      #/mind/positions            32k  every position and version, the belief timeline, revisits, tensions
+     #/mind/bayes                32w  the Bayes box (mindlab.js), also on the desk once Mind is begun
      #/mind/daily                32z  the Daily 15: reviews · one sitting · one question (phone first)
      KOS.mindPages.checkpoint    32y  a unit's checkpoint, on its lesson's page
    The lesson is the shared topic page (hub.js + mindtopic.js). Pages read through KOS.mind and
@@ -117,7 +118,7 @@
         el("span", { class: "k-card-title", text: "Subject analytics" }), el("span", { class: "k-card-meta", text: "this subject only" }),
         el("details", { class: "k-sa-help" }, [el("summary", { class: "k-link", text: "What do these mean?" }), el("div", { class: "k-sa-help-body" }, [
           el("p", { text: "Mastery averages each lesson's evidence checks: every page read, the check passed, its written prompt done and its cards held." }),
-          el("p", { text: "A concept climbs a ladder: Recall (its cards hold), Explain (an explain-back covers its key points), Apply (a scenario answered right) and Evaluate (a position with an objection answered). Every rung comes from evidence, never from a box you tick." })])])
+          el("p", { text: "A concept climbs a ladder: Recall (its cards hold), Explain (an explain-back covers its key points), Apply (a scenario answered right) and Evaluate (a position with an objection answered, or a case judged from both sides). Every rung comes from evidence, never from a box you tick." })])])
       ]),
       el("div", { class: "k-sa-grid", "data-ui": "study.analytics-grid" }, [
         tile("Mastery", st.mastery + "%", false, st.mastery, "var(--subj-c)"),
@@ -132,6 +133,7 @@
     ]);
     main.appendChild(el("div", { class: "k-subj-row" }, [analytics, journalCard()]));
     main.appendChild(corePath());
+    if (!first) main.appendChild(labRow());
     main.appendChild(milestonesCard());
   };
   function tile(k, v, empty, pct, c) {
@@ -236,6 +238,15 @@
     ]);
   }
 
+  /* Mind's lab, on the desk once Mind is begun: it is never locked and nothing in it counts */
+  function labRow() {
+    return el("section", { class: "k-card k-mind-duebar", "data-ui": "mind.lab-row", "aria-label": "Lab: the Bayes box" }, [
+      el("span", { class: "k-mind-duebar-t" }, [el("span", { class: "k-kicker", text: "Lab" }), el("b", { text: "The Bayes box" }),
+        el("span", { class: "k-muted", text: "Drag a base rate and a test's mistakes, and watch 1,000 people." })]),
+      el("button", { type: "button", class: "k-btn", "data-ui": "mind.lab-go", text: "Open the lab", onclick: function () { KOS.show("mind", { page: "bayes" }); } })
+    ]);
+  }
+
   function milestonesCard() {
     var ms = M().milestones();
     return el("section", { class: "k-card k-mind-miles", "data-ui": "mind.milestones", "aria-label": "Milestones" }, [
@@ -273,6 +284,7 @@
     shellActions();
     if (page === "journal") return journal(main, arg);
     if (page === "positions") return positionsPage(main);
+    if (page === "bayes") return KOS.mindLab.page(main, arg);
     if (page !== "path") { redirectMind(page, { page: "path" }, "That Mind page was not found."); return; }
     return pathPage(main);
   };
@@ -564,7 +576,7 @@
       box.appendChild(stepStrip());
       if (run.step === "intro") {
         box.appendChild(el("p", { text: rec && rec.doneAt ? "Passed: " + when(rec.doneAt) + " · " + Object.keys((rec.synth && rec.synth.ticks) || {}).length + " of " + cp.synthesis.rubric.length + " rubric points." :
-          rec && rec.lastAt ? "Not passed yet · last try " + when(rec.lastAt) + "." : "Cards, three scenarios, the map, then a short judgement." }));
+          rec && rec.lastAt ? "Not passed yet · last try " + when(rec.lastAt) + "." : "Cards, " + (["", "one", "two", "three", "four", "five"][cp.apply.length] || cp.apply.length) + " scenarios, the map, then a short judgement." }));
         box.appendChild(el("p", { class: "k-muted", "data-ui": "mind.cp-rule", text: M().cpRule(l.unit) }));
         box.appendChild(el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", "data-ui": "mind.cp-start", text: rec && (rec.doneAt || rec.lastAt) ? "Retake" : "Start the checkpoint",
           onclick: function () { run = ui.cp[l.unit] = { step: "cards", i: 0, cards: 0, apply: {}, map: null, synth: [], ticks: {} }; save(); draw(); } }));
@@ -647,11 +659,12 @@
       card.appendChild(el("div", { class: "k-qz-q", text: it.q }));
       function pick(i) {
         if (ans != null) return;
-        run.ans = i; if (i === it.a) run.apply[run.i] = true; save();
-        announce(i === it.a ? "Right." : "Not quite."); draw();
+        var out = M().answerScenario(l.unit, run.i, i);
+        run.ans = i; run.late = out.ok && !out.counts; if (out.ok) run.apply[run.i] = true; save();
+        announce(out.ok ? "Right." : "Not quite."); draw();
       }
       function next() {
-        run.ans = null; run.i++; if (run.i >= cp.apply.length) { run.step = "map"; run.i = 0; }
+        run.ans = null; run.late = false; run.i++; if (run.i >= cp.apply.length) { run.step = "map"; run.i = 0; }
         save(); draw();
       }
       card.appendChild(el("div", { class: "k-qz-opts", role: "group", "aria-label": "Answers" }, it.options.map(function (op, i) {
@@ -663,7 +676,7 @@
         ].filter(Boolean));
       })));
       if (ans != null) {
-        card.appendChild(el("p", { class: "k-qz-why", role: "status", text: it.why }));
+        card.appendChild(el("p", { class: "k-qz-why", role: "status", "data-ui": "mind.cp-why", text: (run.late ? "Right, but after the answer was shown: it counts for Apply on another day. " : "") + KOS.mindTopic.whyOf(it, ans) }));
         card.appendChild(el("div", { class: "k-qz-foot" }, [
           el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", text: "Next ›", onclick: next })
         ]));
@@ -700,8 +713,13 @@
     }
     function synthStep() {
       box.appendChild(el("p", { class: "k-mind-read", text: cp.synthesis.q }));
-      var bb = UI().bullets({ value: run.synth, label: "Your judgement", onChange: function (v) { run.synth = v; save(); } });
+      var bb = UI().bullets({ value: run.synth, label: "Your judgement", onChange: function (v) { run.synth = v; save(); count(); } });
       box.appendChild(bb.node);
+      /* the bar said as it is typed, like a capstone's write-up */
+      var need = M().JUDGE_WORDS, words = el("p", { class: "k-mind-cp-words", "data-ui": "mind.cp-words", "aria-live": "polite" });
+      var left = function () { return Math.max(0, need - M().synthWords(bb.value())); };
+      function count() { var n = left(); words.textContent = KOS.ui.plural(M().synthWords(bb.value()), "word") + (n ? " · " + n + " more to go" : " · enough"); KOS.ui.state(words, "enough", !n); }
+      box.appendChild(words); count();
       box.appendChild(el("h3", { class: "k-mind-sub", text: "Mark it against the rubric" }));
       box.appendChild(el("div", { class: "k-mind-ticks", role: "group", "aria-label": "Rubric" }, cp.synthesis.rubric.map(function (row, i) {
         var cb = el("input", { type: "checkbox", class: "k-box", onchange: function () { run.ticks[i] = cb.checked; save(); } });
@@ -714,6 +732,7 @@
         el("button", { type: "button", class: "k-btn", text: "Ask Kurenai for a second look", onclick: function () { KOS.mindRun.ask({ mode: "differently", typed: bb.value().join("\n"), lesson: null }); } }),
         el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", "data-ui": "mind.cp-finish", text: "Finish checkpoint", onclick: function () {
           var v = bb.value(); if (!v.length) { msg.hidden = false; msg.textContent = "Add one bullet first."; return; }
+          if (left()) { msg.hidden = false; msg.textContent = "Say a little more first: the ticks count once it holds " + need + " words or more of your own (" + left() + " to go)."; bb.focus(); return; }
           var out = M().recordCheckpoint(l.unit, { cards: run.cards, apply: run.apply, synth: { bullets: v, ticks: run.ticks }, map: run.map });
           run.step = "done"; run.result = out; save();
           announce((out.pass ? "Checkpoint passed. " : "Not passed yet. ") + out.rubric + " of " + out.of + " rubric points.");
@@ -727,6 +746,7 @@
       var bits = [];
       if (m.apply) bits.push(m.apply + " more scenario" + (m.apply > 1 ? "s" : "") + " right");
       if (m.rubric) bits.push(m.rubric + " more rubric point" + (m.rubric > 1 ? "s" : ""));
+      if (m.words) bits.push(m.words + " more word" + (m.words > 1 ? "s" : "") + " in your judgement");
       return bits.length ? "To pass you need " + bits.join(" and ") + "." : "";
     }
     function doneStep() {
@@ -821,6 +841,7 @@
     }
     function qLabel(q) {
       return q.kind === "parked" ? "A parked prompt · " + q.lesson : q.kind === "revisit" ? "A revisit · your " + q.lesson + " position" : q.kind === "tension" ? "A tension between two answers"
+        : q.kind === "rung" ? KOS.mindRun.RUNG_WORD[q.rung] + " · " + M().concept(q.concept).name
         : q.kind === "field" ? "Field Guide · name it" : q.sunday ? "The Big Question · Sunday synthesis" : "The week's Big Question";
     }
     /* part 1 · reviews: canonical KOS.flashcards.session over Mind's FSRS cards,
@@ -902,6 +923,11 @@
       if (q.kind === "tension") {
         var tn = (window.KOS_MIND.TENSIONS || []).filter(function (x) { return x.id === q.id; })[0];
         if (tn) { body.appendChild(tensionCard(tn)); body.appendChild(el("button", { type: "button", class: "k-btn", text: "Done ›", onclick: fin })); return; }
+      }
+      if (q.kind === "rung") {
+        var rc = KOS.mindRun.rungCard(q.concept, { daily: true, onDone: fin, onSkip: function () { d.qSkipped = true; fin(); } });
+        if (!rc) return nextAfter("question");
+        body.appendChild(rc); return;
       }
       if (q.kind === "field") {
         var fl = M().lesson(q.lesson), it = fl.field[q.i], picked = null;

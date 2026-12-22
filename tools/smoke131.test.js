@@ -49,15 +49,16 @@ step("A · a checkpoint with nothing right pays nothing and is not passed (MI-05
   const r = K.store.state.mind.checkpoints.F1;
   assert(!r.doneAt && !r.paidAt, "the checkpoint is not marked passed");
   assert(!M.finished("F1.8"), "the checkpoint lesson is not finished");
-  eq(out.missing, { apply: 2, rubric: 2 }, "it says what is missing");
+  eq(out.missing, { apply: 2, rubric: 2, words: 16 }, "it says what is missing");
   K.show("ref", { subject: "mind", ref: "F1.8" }); await app.settle();
   const rule = q("mind.cp-rule");
-  assert(rule && /To pass: 2 of 3 scenarios right and 2 of 4 rubric points\./.test(rule.textContent), "the page states the rule: " + (rule && rule.textContent));
+  assert(rule && /To pass: 2 of 3 scenarios right and 2 of 4 rubric points, with a judgement of at least 20 words\./.test(rule.textContent), "the page states the rule: " + (rule && rule.textContent));
 });
 
 step("B · the first pass pays once (50 XP, 12 gold, +4 HP)", () => {
+  K.store.state.mind.checkpoints.F1.lastAt -= 2 * 864e5;   /* the failed try was days ago (a same-day retake gives no Apply: smoke258 G) */
   const s0 = snap(), n0 = entries("mind").length;
-  const out = M.recordCheckpoint("F1", { cards: 6, apply: { 0: true, 1: true }, synth: { bullets: ["no streak"], ticks: { 0: true, 1: true } } });
+  const out = M.recordCheckpoint("F1", { cards: 6, apply: { 0: true, 1: true }, synth: { bullets: ["The friend is half right, since losing a streak does sting, but many people feeling it is not a reason that the argument holds."], ticks: { 0: true, 1: true } } });
   assert(out.pass && out.paid, "a pass pays: " + JSON.stringify(out));
   eq([gov().xp - s0.xp, gov().gold - s0.gold, gov().hp - s0.hp, entries("mind").length - n0], [50, 12, 4, 1], "50 XP, 12 gold, +4 HP, one entry");
   assert(M.finished("F1.8"), "the checkpoint lesson is finished");
@@ -79,7 +80,7 @@ step("C · a worse retake pays nothing and lowers no rung (the best attempt is k
 
 step("D · a second pass pays nothing", () => {
   const s0 = snap(), n0 = entries("mind").length;
-  const out = M.recordCheckpoint("F1", { cards: 8, apply: { 0: true, 1: true, 2: true }, synth: { bullets: ["all"], ticks: { 0: true, 1: true, 2: true, 3: true } } });
+  const out = M.recordCheckpoint("F1", { cards: 8, apply: { 0: true, 1: true, 2: true }, synth: { bullets: ["The friend is half right, since losing a streak does sting, but many people feeling it is not a reason that the argument holds."], ticks: { 0: true, 1: true, 2: true, 3: true } } });
   assert(out.pass && !out.paid, "passed again, not paid");
   eq(snap(), s0, "nothing moved");
   eq(entries("mind").length, n0, "no entry");

@@ -487,7 +487,8 @@ Read this file before editing or testing anything in its domain.
 168. BOOT LOADS THE APP, NOT THE CURRICULUM (W2, AP-01; `js/core/lazy.js`,
     smoke142). The scripts inside a `<template data-lazy="NAME">` block of
     `index.html` are a BUNDLE (`exam-index`, `exams-deep`, `content-compsci`,
-    `content-maths`, `content-it`, `content-code`, `code-projects`): inert at
+    `content-maths`, `content-it`, `content-code`, `content-mind`,
+    `content-creatives`, `code-projects`): inert at
     boot and injected, in order, the first time something needs them. The
     tags ARE the manifest: the service worker's precache and every test
     loader read the same tags, so nothing else lists the files, and a file
@@ -546,15 +547,35 @@ Read this file before editing or testing anything in its domain.
     LaTeX-to-ink (`ink-tex`), extra search domains (`search-more`) and the
     Sample account builder (`sample`). The authoritative bundle-to-view table
     lives in `js/core/lazy.js` (`PAGES`, `SPACE_DESK`, `SPACE_TOPIC`), and
-    `smoke142` verifies every one of the 46 `<template data-lazy>` bundles in
+    `smoke142` verifies every one of the `<template data-lazy>` bundles in
     `index.html`. A boot part
     keeps every TICKER, LISTENER and REGISTRATION its module had at load (a
     page bundle holds none, so nothing waits for a page to be opened to
     run): the notes' Write it out listener is `inkui.js`'s and loads the
     drills first. The split is always the same: the boot part exports what
     the page reads (`_k`), the page aliases it, and a mutable value is read
-    through a getter. Mind and Creatives content and the remaining modules
-    still load at boot.
+    through a getter. Japanese's content, Creatives' curriculum file
+    (`js/data/creatives.js`: the tracks and the lessons it defines itself)
+    and the remaining modules still load at boot.
+    MIND'S AND CREATIVES' LESSONS (22 Dec 2026, smoke257): every
+    `js/data/content/mind-*.js` rides `content-mind` and every `cr-*.js`
+    `content-creatives`. They register through `KOS_MIND.concept`, `lesson`,
+    `checkpoint`, `tension` and `KOS_CR.lesson`, `unit`, so their stand-ins go
+    in through the same functions, in the same order, and the spine is built
+    from them; the real one then takes its stand-in's place (a unit lists a
+    lesson once, a tension pair is replaced by its id). `SPACES` in
+    `tools/gen_lazy_index.mjs` names the LIGHT fields: ids, titles, kinds,
+    concept links, the Apply and rung marks, minutes and tools, and how many
+    pages, cards, key points, check items, field items and studies there are.
+    A new unit needs only a regenerate; a new field that a computation reads
+    is added to `SPACES`. The words (pages, prompts, options, whys, rubrics,
+    dialogues, a study's setup) stay out, so a computation counts and never
+    reads them: `KOS.mind`'s due queue asks `hasCard`, not `cardOf`, a
+    position's `q` and `options` are read when drawn, and `KOS.creatives`
+    counts pages and cards from `KOS.lazy.summary`. Whatever shows or writes
+    a lesson's words waits for its bundle (`NEEDS.mind`, `NEEDS.creatives`,
+    the subject and topic pages by subject, a review run by its cards, Today's
+    Daily Creative, a piece opened from Reports).
     Until a bundle
     is in, `js/data/lazy-index.js` (GENERATED; `node tools/gen_lazy_index.mjs`
     after changing a lazy file, smoke142 B fails when it is stale) puts a

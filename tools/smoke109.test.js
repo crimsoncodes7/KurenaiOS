@@ -156,7 +156,7 @@ step("E · a revisit kept moves to the next stage; a retired position stops comi
 /* ---------------- F ---------------- */
 step("F · a checkpoint pays once and can be retaken", () => {
   const x0 = gov().xp, g0 = gov().gold, n0 = mindEntries().length;
-  const out = M.recordCheckpoint("F1", { cards: 8, apply: { 0: true, 1: true }, synth: { bullets: ["no streak"], ticks: { 0: true, 1: true } } });
+  const out = M.recordCheckpoint("F1", { cards: 8, apply: { 0: true, 1: true }, synth: { bullets: ["The friend is half right, since losing a streak does sting, but many people feeling it is not a reason that the argument holds."], ticks: { 0: true, 1: true } } });
   assert(out && out.pass && out.paid, "the first pass pays (2 of 3 scenarios, 2 of 4 rubric points; MI-05, smoke131)");
   eq([gov().xp - x0, gov().gold - g0, mindEntries().length - n0], [50, 12, 1], "50 XP, 12 gold, one entry");
   const again = M.recordCheckpoint("F1", { cards: 8, apply: {}, synth: { bullets: ["again"], ticks: {} } });
@@ -191,7 +191,7 @@ step("G · a malformed state.mind is rebuilt as keyed maps", () => {
   K.store.state.mind = { v: 1, cards: [], lessons: "x", positions: null };
   M.setVote("F1.2", 1);
   const m = K.store.state.mind;
-  ["cards", "lessons", "explains", "positions", "parked", "checkpoints", "tensions", "bq", "paths"].forEach((k) =>
+  ["cards", "lessons", "explains", "positions", "parked", "checkpoints", "tensions", "bq", "paths", "climb"].forEach((k) =>
     assert(m[k] && typeof m[k] === "object" && !Array.isArray(m[k]), k + " is a keyed map"));
   eq(m.lessons["F1.2"].vote.i, 1, "and the write landed");
 });

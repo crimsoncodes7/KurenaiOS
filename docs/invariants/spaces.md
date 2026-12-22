@@ -497,13 +497,37 @@ Read this file before editing or testing anything in its domain.
     facet), checks and Journal links point at the id. A concept's ladder —
     Recall (every card rated Hard or better), Explain (an explain-back of
     at least 12 words ticking 60% of its key points, or a checkpoint rubric
-    row), Apply (a scenario answered right at the first try, or on a later
+    row ticked beside a synthesis of at least 20 words), Apply (a scenario answered right at the first try, or on a later
     day than a miss — never straight after the answer was shown; MI-06),
     Evaluate (a position with an objection answered in ANY of its versions,
-    so a revision never takes it away — MI-04 — or a rubric row) — is DERIVED from evidence by `KOS.mind`
+    so a revision never takes it away — MI-04 — or a rubric row, or the
+    concept's own judged case in at least 20 words with ALL THREE rubric
+    rows ticked: a reason, the other side, a limit; a rewrite never takes
+    it away) — is DERIVED from evidence by `KOS.mind`
     and never stored or ticked. A concept's REACHABLE rungs (`KOS.mind.reach`,
     MI-03) are read from the same authored sources; a rung no exercise leads to is drawn "not in
     this unit yet" and the desk's bars and "furthest" count only concepts that can reach it.
+    EVERY CONCEPT OF A RELEASED UNIT REACHES ALL FOUR (22 December 2026,
+    smoke258): what the lessons and the checkpoint do not give it is
+    authored ON THE CONCEPT as `routes` (`explain` {q}, marked against its
+    key points; `apply` [scenarios], new situations no lesson asks about;
+    `evaluate` {case, q, rubric of reason/other/limit}, never one right
+    opinion), and `tools/mind_tree_check.mjs` fails the unit otherwise. A
+    bar is never lowered to make a rung reachable. The answers live in the
+    stores that exist: an own explain-back in `explains[<concept>]`, the
+    scenarios and the judgement in `state.mind.climb[<concept>]` (`apply`,
+    `judge`), a keyed map the cloud merge folds — but ONE piece of writing
+    and its ticks (an explain-back, a judged case) merges WHOLE, the later
+    one, with `heldAt` kept from either side, and an answer that counts for
+    Apply is never lost to a miss on another device: a merge makes no rung
+    neither device earned (smoke258 D). The NEXT RUNG
+    (`KOS.mind.nextRung`, a pure read over the same list of ways as `reach`)
+    is offered on the concept's card in a lesson's Concepts tab once that
+    lesson is begun, and as the Daily 15's one question on Tuesday and
+    Thursday (and the weekend with no open Big Question) only when every
+    rung below it holds; a scenario missed today (again, too) waits for
+    tomorrow, and a lesson's prompt is asked there only once that lesson is
+    finished (on the card, an unread lesson says to read it first).
     A lesson asks ONE written prompt by its
     `kind` (an explain-back, or a position for a contested lesson);
     "Later" parks it and never blocks the other checks. A lesson's checks
@@ -521,8 +545,19 @@ Read this file before editing or testing anything in its domain.
     invariant 167; MI-22), and each
     "One more card set" its own entry (MI-20); a lesson's first finish 12 XP, 2
     gold, +2 HP; a unit checkpoint 50/12/+4 on its FIRST PASS only (at least two thirds of
-    the scenarios right and half the rubric in one attempt, `KOS.mind.cpRule`, stated on the
-    page; the record keeps the best of every attempt, so a retake never lowers a rung); a path 120/30/+8. Writing —
+    the scenarios right, half the rubric and a synthesis of at least 20 words of the learner's
+    own (`JUDGE_WORDS`, a judged case's bar) in one attempt, `KOS.mind.cpRule`, stated on the
+    page; the record keeps the best of every attempt, so a retake never lowers a rung).
+    A CHECKPOINT KEEPS THE LADDER'S BARS (22 December 2026, smoke258 G): a shorter synthesis
+    cannot be finished on the page, and in the model its ticks are never kept, pay nothing and
+    give no rung. A scenario is marked when it is ANSWERED (`answerScenario`,
+    `checkpoints[<unit>].answers`, by the one rule a lesson's check uses), so a miss is
+    remembered even when that try is never finished: right again the same day counts for the
+    pass, and for Apply only on a later day. `answers` merges whole like any answer. A word counts towards the
+    twenty three times at most and a stray letter not at all (`synthWords`), so one letter typed
+    twenty times is not an answer. In a merge the longer synthesis stays with every tick earned,
+    and of two answers that do not count the later time stays. Evidence
+    saved before this (no `answers`, a one-word synthesis) keeps its pass, its pay and its rungs; a path 120/30/+8. Writing —
     explain-backs, positions, the Journal, dialogues, Ask Kurenai — pays
     nothing. The Daily 15 is computed from the date and the evidence
     (`planDay`: reviews · one sitting · one question; 5 minutes of reviews
@@ -568,6 +603,12 @@ Read this file before editing or testing anything in its domain.
     Robust, Debated or Failed to replicate (`KOS.mindUI.finding`) and names
     its study on the lesson's Sources tab. Primary sources come from
     public-domain translations only. Numbers (Bayes, payoffs, odds) are
-    checked by program before they are written. The art is original and
+    checked by program before they are written: F2's are worked out again
+    from their inputs by `tools/mind_numbers_check.mjs`, which fails on a
+    number nobody worked out. The Bayes box (`KOS.mindLab`, `#/mind/bayes`,
+    and in place in F2.3 and F2.4) takes all its arithmetic from the pure
+    `KOS.bayes`: its counts are whole people that always add up, and a
+    chance is never rounded to 0% or 100%. It is never locked, works
+    offline, and keeps, pays and rates nothing. The art is original and
     AI-assisted (Gemini; one philosopher card in ChatGPT), credited on the
     Path page.

@@ -20,4 +20,6 @@ Platform 1 finished in code 2026-10-30: phone desk (31s), opt-in "Made this mont
 
 Art units 1–3 built 2026-10-30 on the new sketchbook (js/modules/crsketch.js, Momentum via inkPad.mount({momentum})); All 48 pictures imported (the 12 redos landed 2026-10-30, 3a777c4).
 
-**How to apply:** for new pictures: review, import with `python3 -I prototypes/japanese-space/art_import.py art-source/creatives assets/creatives/img` (move report.json out of assets), add ids to KOS_CR.ART. Next build: Art 4–5 or Design 3+. Ask before a production deploy ([[act-without-asking]]); never SVG stand-ins ([[user-made-assets]]).
+RELEASED 2026-12-22 as `kos-mind-2`: Writing 4-8 and Design 3-4 (21 lessons), each unit registering itself from its own lazy file; notes draw a chip for every colour code.
+
+**How to apply:** for new pictures: review, import with `python3 -I prototypes/japanese-space/art_import.py art-source/creatives assets/creatives/img` (move report.json out of assets), add ids to KOS_CR.ART. Next build: Art 4–5, Editing or Design 5+. Ask before a production deploy ([[act-without-asking]]); never SVG stand-ins ([[user-made-assets]]).

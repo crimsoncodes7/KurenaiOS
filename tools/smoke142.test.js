@@ -205,6 +205,7 @@ step("A · boot parses under the budget, and every lazy file is one tag in one b
   const IX = JSON.parse(ixSrc.slice(ixSrc.indexOf("{", ixAt), ixSrc.indexOf(";\n", ixAt)));
   const named = new Set((IX.content || []).map((r) => "content-" + r[0].slice(0, r[0].indexOf(":"))));
   if (IX.code && Object.keys(IX.code).length) named.add("content-code");
+  Object.keys(IX.spaces || {}).forEach((sid) => named.add("content-" + sid));
   if (IX.exams && IX.exams.index) named.add("exam-index");
   if (IX.exams && IX.exams.deep) named.add("exams-deep");
   assert(named.size >= 4, "the index names its bundles: " + [...named]);
@@ -438,13 +439,13 @@ step("J · every page that names what it needs opens from cold without an early 
     ["review", { tab: "due", run: "all" }, ["content-compsci", "content-maths", "content-it"]],
     ["cardstats", undefined, ["content-compsci", "content-maths", "content-it"]],
     /* W8 (AP-01 stage 2): page modules on first use */
-    ["code", "units", ["content-code", "page-code"]], ["subject", "mind", ["page-mind"]], ["subject", "ja", ["page-ja"]],
-    ["ref", { subject: "mind", ref: E.KOS.hub.LEAVES.mind[0].ref }, ["page-mind"]],
-    ["money", undefined, ["page-money"]], ["governor", undefined, ["page-governor", "page-achievements"]], ["mind", undefined, ["page-mind"]],
+    ["code", "units", ["content-code", "page-code"]], ["subject", "mind", ["page-mind", "content-mind"]], ["subject", "ja", ["page-ja"]],
+    ["ref", { subject: "mind", ref: E.KOS.hub.LEAVES.mind[0].ref }, ["page-mind", "content-mind"]],
+    ["money", undefined, ["page-money"]], ["governor", undefined, ["page-governor", "page-achievements"]], ["mind", undefined, ["page-mind", "content-mind"]],
     ["japanese", undefined, ["page-ja"]], ["help", undefined, ["page-help"]], ["shrine", undefined, ["page-shrine"]],
     ["reports", undefined, ["page-reports"]], ["mediasync", undefined, ["page-sync"]],
     /* 1A, 20 Nov 2026: Creatives' pages and Backup & Restore */
-    ["creatives", { page: "drills" }, ["page-creatives"]], ["subject", "creatives", ["page-creatives"]], ["data", undefined, ["page-data"]],
+    ["creatives", { page: "drills" }, ["page-creatives", "content-creatives"]], ["subject", "creatives", ["page-creatives", "content-creatives"]], ["data", undefined, ["page-data"]],
     /* 1C, 20 Nov 2026: Settings › Storage */
     ["storage", undefined, ["page-storage"]], ["connections", undefined, ["page-connections"]],
     ["matrix", undefined, ["page-matrix"]], ["notifications", undefined, ["page-notifications"]],

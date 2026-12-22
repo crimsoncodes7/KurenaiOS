@@ -48,7 +48,8 @@
     });
   });
   function unit(id, def) { Object.assign(UNITS[id], def); }
-  function lesson(def) { LESSONS[def.id] = def; UNITS[def.unit].lessons.push(def.id); }
+  /* the real lesson takes the place of its stand-in (js/core/lazy.js) and is listed once */
+  function lesson(def) { LESSONS[def.id] = def; if (UNITS[def.unit].lessons.indexOf(def.id) < 0) UNITS[def.unit].lessons.push(def.id); }
 
   /* ================= Art · Units 1–3 (the sketchbook: "sketch" studies) =================
      A sketch study may carry `timer` (minutes, a countdown the learner starts), `momentum` (the
@@ -420,9 +421,10 @@
     "cr.step.A3.3.4"
   ];
 
-  window.KOS_CR = { TRACKS: TRACKS, UNITS: UNITS, LESSONS: LESSONS, ART: ART };
-
-  /* the spine: released units only, staged by track */
+  /* the spine: released units only, staged by track. A unit whose lessons live in its own content
+     file (js/data/content/cr-w4.js on) registers them through KOS_CR.lesson() and KOS_CR.unit(),
+     then calls KOS_CR.spine() */
+  function spine() {
   window.KOS_DATA = window.KOS_DATA || {};
   window.KOS_DATA.creatives = {
     id: "creatives", name: "Creatives", board: "Art, design, editing and writing",
@@ -435,4 +437,7 @@
       });
     }))
   };
+  }
+  window.KOS_CR = { TRACKS: TRACKS, UNITS: UNITS, LESSONS: LESSONS, ART: ART, lesson: lesson, unit: unit, spine: spine };
+  spine();
 })();

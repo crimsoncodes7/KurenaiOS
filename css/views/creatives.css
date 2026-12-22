@@ -89,6 +89,10 @@
 .k-cr-ex, .k-cr-beginner { margin: 0; display: flex; flex-direction: column; gap: var(--sp-8); padding: var(--sp-14) var(--sp-16); border-radius: var(--r-14); background: var(--s1); }
 .k-cr-ex-text, .k-cr-beginner-text, .k-cr-mine-text { margin: 0; display: flex; flex-direction: column; gap: var(--sp-8); font-family: var(--font-read); font-size: var(--fs-16); line-height: var(--lh-read); }
 .k-cr-ex-text p, .k-cr-beginner-text p, .k-cr-mine-text p { margin: 0; white-space: pre-wrap; }
+/* a colour code in the notes, shown: the colour alone, or the text colour on its background */
+.k-cr-hex { display: inline-block; vertical-align: middle; box-sizing: border-box; width: var(--sp-20); height: var(--sp-20); margin-inline-end: var(--sp-6); border-radius: var(--r-6); border: 1px solid var(--line); background: var(--on); }
+.k-cr-hex[data-pair] { width: auto; height: auto; padding: var(--sp-2) var(--sp-8); color: var(--ink); font-family: var(--font-ui); font-size: var(--fs-14); line-height: 1.4; }
+.k-cr-hex[data-pair]::before { content: "Aa"; }
 .k-cr-ex-note, .k-cr-beginner-note { font-family: var(--font-ui); font-size: var(--fs-13); color: var(--muted); }
 .k-cr-beginner { border: var(--hairline) dashed color-mix(in oklch, var(--text-2) 45%, transparent); }
 .k-cr-beginner-h { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-8); flex-wrap: wrap; }

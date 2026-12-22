@@ -62,7 +62,7 @@
     creatives: { v: 1, lessons: {}, works: {}, projects: {}, paid: {}, firsts: {} },
     /* Mind (roadmap 5.9, core/mind.js): concept cards (on KOS.fsrs), lesson evidence, the one
        written prompt, versioned positions, checkpoints — keyed maps throughout */
-    mind: { v: 1, cards: {}, lessons: {}, explains: {}, positions: {}, parked: {}, checkpoints: {}, tensions: {}, bq: {}, paths: {} },
+    mind: { v: 1, cards: {}, lessons: {}, explains: {}, positions: {}, parked: {}, checkpoints: {}, tensions: {}, bq: {}, paths: {}, climb: {} },
     /* Achievements (roadmap 5.16, core/achievements.js): the tiers earned (never taken back), the
        ledger's monthly rollup, the showcase and the title — progress itself is never stored */
     achievements: { v: 1, earned: {}, months: {}, showcase: [], title: null },

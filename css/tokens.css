@@ -471,6 +471,7 @@ color-scheme: dark;
 --mind-pcard-min: 270px;
 --mind-tl-min: 520px;
 --mind-search-w: 220px;
+--mind-bx-key: 230px;   /* the Bayes box: one row of the picture's key */
 /* the Badge Wall (roadmap 5.16): medallions, the set panels, the overlay and the ping */
 --ach-medal: 88px;
 --ach-medal-sm: 44px;
