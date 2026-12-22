@@ -101,7 +101,7 @@
         { h: "Does unattended mean gone?" },
         { list: ["Not always. As a group, people who say they saw nothing still do better than chance when asked where it was (Nartker and colleagues 2025).", "People told to ignore a voice sometimes catch their own name in it. In one careful repeat, about 29% did (Röer & Cowan 2021).", "So the gate is not a wall. But little slips past it."] },
         { h: "Is a phone on the desk enough?" },
-        { evidence: { tag: "debated", t: "A silent phone drains your mind", body: "In one study, people did worse on thinking tasks with their own phone in sight, even silent. A careful repeat found no difference. Later reviews disagree: some find a small cost, others find none.", src: "Ward, Duke, Gneezy & Bos 2017; Ruiz Pardo & Minda 2022" } },
+        { evidence: { tag: "debated", t: "A silent phone drains your mind", body: "In one study, people did worse on thinking tasks with their own phone in sight, even silent. A careful repeat found no difference. Later reviews disagree: some find a small cost, others find none.", src: "Ward, Duke, Gneezy & Bos 2017; Ruiz Pardo & Minda 2022; reviews: Böttger et al. 2023, Hartanto et al. 2024" } },
         { p: "USING a phone while you learn is a different matter. That is a second task." }
       ] },
       { t: "Check", kind: "check" },
@@ -559,7 +559,7 @@
         { evidence: { tag: "robust", t: "There is no one number", body: "In a review of many studies, the loss after three days to a week ran from about 2% to about 89%. It depended on what people had learned, how, and how they were tested.", src: "Thalheimer 2010, a review for people who design training" } },
         { evidence: { tag: "robust", t: "Some of it stays", body: "733 people were tested on Spanish from school, up to 50 years later. Much went in the first three to six years. What was left held for up to 30 years before it slipped again. Those who had studied for longer kept more.", src: "Bahrick 1984" } },
         { h: "A famous story that didn't hold up" },
-        { evidence: { tag: "failed", t: "Learn underwater, recall underwater", body: "Many textbooks say that divers recall words best where they learned them, on land or underwater. When 16 divers did it again in a careful repeat, the matching place gave no advantage.", src: "Godden & Baddeley 1975; Murre 2021" } },
+        { evidence: { tag: "failed", t: "The underwater lists", body: "Many textbooks say that divers recall words best where they learned them, on land or underwater. When 16 divers did it again in a careful repeat, the matching place gave no advantage.", src: "Godden & Baddeley 1975; Murre 2021" } },
         { p: "A matching room does give a small gain on average (Smith & Vela 2001, a review). But headings, questions and reasons are cues that you can take in with you." },
         { callout: { t: "Why your own log looks different", body: "KurenaiOS brings a card back before you are likely to lose it, so your bars stay high. A true forgetting curve needs things that were left alone." } }
       ] },
