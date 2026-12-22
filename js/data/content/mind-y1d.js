@@ -138,5 +138,105 @@
         e2: end("kurenai", "thinking", "Then he'll study happily, and that counts. But easy and learned are different things, and Friday's quiz only asks about one of them.")
       } }
   });
+
+  /* ================= Y1.15 Worth remembering? (contested: a position) ================= */
+  C({ id: "cognitive-offloading", name: "Cognitive offloading", lesson: "Y1.15", gist: "Letting something outside your head do some of the thinking or remembering.",
+    keyPoints: ["Something outside your head does part of the work: a list, a phone, your fingers", "It frees your mind for the task in front of you", "What you hand over, you tend to remember less well", "If you set out to remember it anyway, you can win much of that back"],
+    cards: [["What is cognitive offloading?", "Letting something outside your head do part of the thinking or remembering, such as a list, a calculator or a phone."],
+      ["What does offloading give you, and what does it cost?", "It frees your mind for the task in hand. What you handed over tends to be remembered less well."],
+      ["You want to use notes and still remember what is in them. What helps?", "Decide that you mean to remember it, and test yourself without the notes. Storing it won't do that for you."]],
+    links: [{ to: "working-memory", type: "takes a load off" }, { to: "background-knowledge", type: "can't replace" }, { to: "fluency-illusion", type: "can feed" }] });
+  C({ id: "background-knowledge", name: "Background knowledge", lesson: "Y1.15", gist: "What you already know about a subject, which new things have to be understood through.",
+    keyPoints: ["It is what you already know before you read, hear or look something up", "New things make sense by joining on to it", "It tells you what to look up, and whether to believe what you find", "It has to be in your head at the moment you need it"],
+    cards: [["Why does background knowledge help you to understand a text?", "New things join on to what you know, and you can fill in what the writer left out."],
+      ["Why can't a search fully replace background knowledge?", "You need some knowledge to know what to ask, to follow the answer, and to judge whether it is any good."]],
+    links: [{ to: "schema", type: "is built into" }, { to: "chunking", type: "makes possible" }, { to: "cognitive-offloading", type: "limits" }] });
+  R("cognitive-offloading", {
+    explain: { q: "Explain to a friend what you gain and what you lose when your phone remembers something for you." },
+    apply: [{ q: "Sana is following a long recipe. She keeps losing her place, because she is trying to hold every step in her head. She doesn't need to know it by heart. What should she do?", options: ["Prop the recipe up and tick off the steps", "Learn the recipe properly before she starts to cook", "Try harder to concentrate on each step"], a: 0,
+      why: ["Nothing is lost: she never needed to remember it. Now her mind is free for the cooking.", "That works, but it is a lot of effort for something she doesn't want to keep.", "She is already concentrating. The trouble is how much she is trying to hold at once."] }] });
+  R("background-knowledge", {
+    explain: { q: "Explain to a friend why somebody who can look up every word may still not understand a page." },
+    apply: [{ q: "A strong reader who has never sailed and a weaker reader who sails every week both read a page about a boat race. Who is likely to follow the race better?", options: ["The strong reader, because reading is reading", "The sailor, who can picture it", "Neither: they have the same page in front of them"], a: 1,
+      why: ["Reading skill helps a great deal. But the page will leave out what every sailor knows.", "Each sentence joins on to something the sailor has already seen. That can make up for weaker reading.", "The page is the same. What they bring to it isn't."] }] });
+  L({ id: "Y1.15", n: 6, unit: "Y1.U2", title: "Is it worth remembering what you can look up?", kind: "contested",
+    can: "Say what looking things up can and can't do for you, and take a position on what is worth keeping in your head.",
+    concepts: ["cognitive-offloading", "background-knowledge"], main: "background-knowledge", sittings: [2],
+    prompt: { q: "Is it worth remembering what you can look up?", options: ["Yes: you can't think with what isn't in your head", "Only the basics: look up the rest", "Mostly no: learn to search and to judge instead", "It depends how often, and how fast, you need it"] },
+    pages: [
+      { t: "Hook", kind: "hook", blocks: [
+        { story: "\"Why would anyone learn dates?\" Ren holds up his phone. \"Every date there is, in my pocket.\" Kurenai doesn't look up from her book. \"Then ask it something about the year 1600.\" Ren gets his thumbs ready. Then he stops. \"…Ask it what?\"" },
+        { vote: { q: "Suppose you could look anything up in five seconds, anywhere. How much would still be worth knowing by heart?", options: ["Almost nothing", "Only what I need in a hurry", "Quite a lot", "As much as now"] } }
+      ] },
+      { t: "The idea", blocks: [
+        { h: "Handing it over" },
+        { p: "A shopping list, a calculator, an alarm, counting on your fingers. Each lets something outside your head do part of the work. That is cognitive offloading." },
+        { table: { head: ["What you gain", "What you pay"], rows: [["Your mind is free for the task in hand", "You tend to remember less of what you handed over"], ["It doesn't forget, or get tired", "It isn't there in an exam, or with a flat battery"], ["It can hold far more than you can", "You have to know what to ask it for"]] } },
+        { callout: { t: "An old worry", body: "In one of Plato's dialogues, Socrates tells a story in which writing is accused of making people forgetful. We know about the worry because Plato wrote it down." } },
+        { h: "What knowing already does" },
+        { p: "Read this once:" },
+        { callout: { t: "From a match report", body: "With one wicket left, the better batter turned down an easy run." } },
+        { list: ["If you know cricket, you see why at once. One run would put the weaker batter in to face the next ball.", "If you don't, you may know every word and still be lost.", "There is no hard word here to look up. What is missing is something the writer thought you knew."] },
+        { p: "That is background knowledge: what you already know, which everything new has to be understood through." },
+        { concepts: ["cognitive-offloading", "background-knowledge"] }
+      ] },
+      { t: "The case", blocks: [
+        { h: "What you hand over, you tend to lose" },
+        { evidence: { tag: "robust", t: "Hand it over, and less stays", body: "Visitors to a museum remembered less about objects they had photographed whole than about objects they had only looked at. Later laboratory studies agree, though why it happens is still argued over. In a copying task, people who leaned on the model in front of them did the task better and remembered less of it. But when people had to lean on it and knew that a memory test was coming, almost all of the loss went away.", src: "Henkel 2014; Soares & Storm 2018; Grinschgl, Papenmeier & Meyerhoff 2021" } },
+        { evidence: { tag: "debated", t: "\"The computer will remember it\"", body: "In 2011, people who typed facts into a computer remembered fewer of them if they thought the computer would keep them. Another experiment in that paper, on whether hard questions bring computers to mind, did not work when a larger team repeated it in 2018. The saving result did come back in 2021, but only when people had seen for themselves that the saving worked.", src: "Sparrow, Liu & Wegner 2011; Camerer and colleagues 2018; Schooler & Storm 2021" } },
+        { h: "But handing over can help" },
+        { evidence: { tag: "debated", t: "Save it, and learn the next thing better", body: "People studied one list of words, then another. When they could save the first list before going on, they remembered more of the second. Other teams have found this too, but not with every way of running the test.", src: "Storm & Stone 2015; Runge, Frings & Tempel 2019; Tsai and colleagues 2023" } },
+        { h: "And knowing helps you to understand" },
+        { evidence: { tag: "robust", t: "Weak readers who knew the game", body: "Sixty-four pupils read about part of a baseball game, then acted it out with figures on a model field. Those who knew baseball did better, and strong readers who didn't know it did no better than weak readers who didn't. That is one small study with one text. A review of 23 studies of younger pupils agrees that knowledge helps, by an amount that depends on the text and the reader.", src: "Recht & Leslie 1988; review, Smith, Snow, Serry & Hammond 2021" } }
+      ] },
+      { t: "The pushback", blocks: [
+        { h: "The best case for looking it up" },
+        { list: ["Time is short. An hour spent on facts you can find is an hour not spent on using them.", "Memory makes mistakes. A good reference makes fewer, and can be corrected.", "Pilots use checklists and cooks use recipes. Nobody thinks less of them."] },
+        { h: "The best case for remembering" },
+        { list: ["Ideas can only meet in your head if they are both in there.", "You need to know something to ask a good question, and to notice a bad answer.", "Looking up one thing is quick. Looking up every third thing on a page isn't reading any more."] },
+        { evidence: { tag: "debated", t: "Finding it can feel like knowing it", body: "After looking up explanations online, people thought they could explain other, unrelated things better than people who hadn't searched. Later work suggests that this depends on how fast and easy the search was.", src: "Fisher, Goddu & Keil 2015; Eliseev & Marsh 2023" } },
+        { callout: { t: "Where they really disagree", body: "Both sides use lists, and both sides know things. The argument is about which knowledge you think WITH, and which you only need to find. Where would you draw that line in your own subject?" } }
+      ] },
+      { t: "Check", kind: "check" },
+      { t: "Close", kind: "close" }
+    ],
+    check: [
+      { q: "Which of these is cognitive offloading?", options: ["Forgetting a name as soon as you hear it", "Learning a phone number by saying it over", "Setting an alarm for the end of a break"], a: 2,
+        why: ["That is just forgetting. Nothing outside your head is keeping the name for you.", "That is the opposite: you are putting it into your own head.", "The alarm watches the clock, so your mind is free for something else."] },
+      { q: "Apply · In a talk, Ren photographs every slide and never looks at the photos again. What is the likeliest result?", options: ["He remembers the slides better, since he chose each shot", "He remembers less than if he had just watched", "It makes no difference what he does with his phone"], a: 1, apply: true, concept: "cognitive-offloading",
+        why: ["It feels like taking part. But taking a picture isn't the same as taking it in.", "That is what the photo studies tend to find. The photos would only pay off if he used them.", "The studies did find a difference, and not in his favour."] },
+      { q: "Apply · You are writing about why a war began, and you know nothing about the period. You can look up any fact you like. What will you miss most?", options: ["Knowing which facts to ask for", "The exact date on which it was declared", "How to spell the names of the generals"], a: 0, apply: true, concept: "background-knowledge",
+        why: ["A search answers questions. It takes some knowledge to have the right ones.", "One search will find it. That is what looking things up is good at.", "Easy to look up, and it matters least of the three."] },
+      { q: "Apply · You have an exam without notes in a month. Which of these is it safest to leave to your phone?", options: ["The formulas, since they are easy to find", "The key words, since they are in the book", "The day and the room of the exam"], a: 2, apply: true, concept: "cognitive-offloading",
+        why: ["The phone won't be there when you need them. You also spot which one fits by knowing them.", "The questions are written in those words. Without them, you may not see what is being asked.", "You need it once, exactly right, with the phone in your hand. A perfect thing to hand over."] },
+      { q: "Apply · Mira looks up every unknown word in an article on chess, and still can't follow it. Why, most likely?", options: ["Her dictionary gave the wrong meanings", "The writer left out what players know", "She should have read it faster"], a: 1, apply: true, concept: "background-knowledge",
+        why: ["Possible, but even perfect meanings wouldn't tell her why a move was brave.", "Writers skip what they think you know. No single word marks the gap, so she can't look it up.", "Speed isn't the trouble. She is missing something that isn't on the page."] }
+    ],
+    stories: "A society where a machine remembers everything has one person who still knows things by heart. Don't let the machine break. Let it give a perfect answer to the wrong question, and let your character be the only one who notices.",
+    ref: "Offloading: hand part of the work to a list or a phone. It frees your mind, and less of it stays. Background knowledge: what new things are understood through. Keep what you think with; look up what you only need to find.",
+    dialogue: { id: "Y1.15", title: "Every date in my pocket", start: "a",
+      nodes: {
+        a: q("ren", "amused", "I have every fact in the world in my pocket. Tell me one good reason to learn any of them.", [
+          c("You won't know what to ask.", ["ask", "wont", "question"], "b1", "You said that you need to know something before you can ask."),
+          c("There isn't one. Save your energy.", ["isnt", "save", "energy", "none"], "b2", "You agreed that there was no need to learn facts."),
+          c("Your battery will die one day.", ["battery", "die", "flat", "phone"], "b2", "You said that a phone can let you down.")],
+          c("", [], "b1", "You gave Ren a reason of your own.")),
+        b1: q("ren", "thinking", "I can ask it what to ask! \"What matters about the year 1600?\" There. Done.", [
+          c("How will you tell if the answer is any good?", ["good", "tell", "judge", "true"], "c", "You asked how he would judge the answer."),
+          c("That's a decent start, actually.", ["decent", "start", "actually"], "c", "You gave Ren credit for a good first question.")],
+          c("", [], "c", "You looked at what Ren's search would give him.")),
+        b2: q("kurenai", "curious", "Say the battery never dies. You're reading, and every line has something you don't know. How does that go?", [
+          c("Slowly. I'd lose the thread.", ["slow", "thread", "lose", "lost"], "c", "You saw that looking everything up breaks the thread."),
+          c("Fine. I'd look each one up.", ["fine", "each", "look"], "c", "You were happy to look up every line.")],
+          c("", [], "c", "You imagined reading with nothing in your head.")),
+        c: q("kurenai", "thinking", "So where would you draw the line? What goes in your head, and what stays in the phone?", [
+          c("In my head: whatever I use all the time.", ["use", "time", "often", "head"], "e1", "You kept what you use all the time, and left the rest."),
+          c("In my head: what I need to understand the rest.", ["understand", "rest", "need"], "e1", "You kept what makes the rest make sense."),
+          c("As little as possible in my head.", ["little", "possible", "nothing"], "e2", "You kept as little as you could.")],
+          c("", [], "e1", "You drew your own line.")),
+        e1: end("kurenai", "pleased", "Good. Then you're not choosing between a head and a phone. You're choosing what each of them is for."),
+        e2: end("ren", "surprised", "Even I'd keep more than that! If my head is empty, who's reading the answers?")
+      } }
+  });
   M.spine();
 })();
