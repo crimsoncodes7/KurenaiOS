@@ -535,31 +535,32 @@
         { h: "Fast, then slow" },
         { list: ["Learn something once and leave it, and much of the loss comes early.", "What is left goes more and more slowly.", "Drawn as a line, it drops like a slide and then runs almost flat. That is the forgetting curve."] },
         { h: "Three ways to have \"forgotten\"" },
-        { table: { head: ["What went wrong", "What it is like", "What would help"], rows: [["It never went in", "You weren't attending, so there is nothing to find", "Learn it properly, once"], ["Something similar is in the way", "Your old phone number comes instead of the new one", "Keep lookalikes apart, and practise telling them apart"], ["You can't find it", "\"It begins with a B…\"", "A cue: a heading, a first letter, a question"]] } },
+        { table: { head: ["What went wrong", "What it is like", "What would help"], rows: [["It never went in", "You weren't attending, so there is nothing to find", "Learn it properly, once"], ["Something similar is in the way", "Your old phone number comes instead of the new one", "Learn lookalikes at different times, then practise telling them apart"], ["You can't find it", "\"It begins with a B…\"", "A cue: a heading, a first letter, a question"]] } },
         { list: ["The second is interference. It runs both ways: new can block old, and old can block new.", "The third is a missing retrieval cue. The memory is stored, but you can't reach it from here."] },
         { callout: { t: "So the clock isn't the whole story", body: "Time passes in all three. What you attended to, what came after and what hints you have all matter too." } },
         { concepts: ["forgetting-curve", "interference", "retrieval-cues"] }
       ] },
       { t: "The case", blocks: [
         { h: "One man and a great many syllables" },
-        { p: "Hermann Ebbinghaus wanted to measure memory itself, without meaning helping. So he made up syllables such as WUX and ZOF, learned lists of them by heart, and learned them again after a wait." },
+        { p: "Hermann Ebbinghaus wanted to measure memory itself, without meaning helping. So he made up syllables that meant nothing (think of WUX or ZOF), learned lists of them by heart, and learned them again after a wait." },
         { p: "He timed himself. If a list took 100 seconds to learn, and 66 seconds to learn again a day later, he had saved 34 seconds: 34%." },
         { table: { head: ["Wait", "Work saved on learning again"], rows: [["20 minutes", "58%"], ["1 hour", "44%"], ["9 hours", "36%"], ["1 day", "34%"], ["2 days", "28%"], ["6 days", "25%"], ["31 days", "21%"]] } },
         { list: ["In the first day, savings fell from 100% to 34%: 66 points.", "In the next 30 days they fell from 34% to 21%: only 13 points."] },
         { evidence: { tag: "robust", t: "The shape comes back", body: "In 2015 another man spent 70 hours doing it all again, with the same method. His curve had much the same shape. The numbers were his own: after 31 days he saved only about 4%, where Ebbinghaus had saved 21%.", src: "Ebbinghaus 1885; Murre & Dros 2015; one person each" } },
         { h: "What came after matters" },
-        { evidence: { tag: "robust", t: "Similar things get in the way", body: "Rugby players tried to name the teams they had met that season. Some had missed games through injury. How many games they had played since mattered more than how long ago a match had been.", src: "Baddeley & Hitch 1977" } },
+        { evidence: { tag: "robust", t: "Similar things get in the way", body: "People learned a list of adjectives, then spent ten minutes on something else. A second list with much the same meanings did the most harm to the first. Numbers did far less. Later work adds that not every kind of likeness hurts.", src: "McGeoch & McDonald 1931" } },
+        { p: "It happens outside the lab too. Rugby players tried to name the teams they had met that season. How many games they had played since mattered more than how long ago a match had been (Baddeley & Hitch 1977)." },
         { h: "Stored, but out of reach" },
         { evidence: { tag: "robust", t: "A cue brings words back", body: "People heard lists of words that belonged to kinds, such as animals or fruit. Those who were given the names of the kinds recalled more. When people who had recalled without help were then given the names, they found extra words that they had missed.", src: "Tulving & Pearlstone 1966" } }
       ] },
       { t: "The pushback", blocks: [
         { h: "What the curve does NOT say" },
-        { table: { head: ["You may read", "In fact"], rows: [["\"You forget 80% in a week\"", "He measured time saved, not the share he could recall"], ["\"Science has shown it for everyone\"", "The famous numbers come from one man, on syllables with no meaning"], ["\"Everything fades like that\"", "Things with meaning, learned well, can last for decades"]] } },
+        { table: { head: ["You may read", "In fact"], rows: [["\"You forget 80% in a week\"", "He measured time saved, not the share he could recall"], ["\"Science has shown it for everyone\"", "The famous numbers come from one man, on syllables with no meaning"], ["\"Everything fades like that\"", "Some things, learned well, last for decades"]] } },
         { evidence: { tag: "robust", t: "There is no one number", body: "A review looked at what people had lost after between three days and a week. It ran from about 2% to about 89%, depending on what they had learned, how, and how they were tested.", src: "Thalheimer 2010, a review for people who design training" } },
-        { evidence: { tag: "robust", t: "Some of it stays", body: "733 people were tested on Spanish that they had learned at school, up to 50 years before. Much was lost in the first three to six years. What was left after that mostly held for decades. Those who had studied it for longer, and done better, kept more.", src: "Bahrick 1984" } },
+        { evidence: { tag: "robust", t: "Some of it stays", body: "733 people were tested on Spanish that they had learned at school, up to 50 years before. Much was lost in the first three to six years. What was left then held for up to 30 years before it slipped again. Those who had studied it for longer, and done better, kept more.", src: "Bahrick 1984" } },
         { h: "A famous story that didn't hold up" },
         { evidence: { tag: "failed", t: "Learn underwater, recall underwater", body: "Divers were said to recall words best in the place where they had learned them, on land or underwater. It is in many textbooks. When 16 divers did it again in a careful repeat, the matching place gave them no advantage.", src: "Godden & Baddeley 1975; Murre 2021" } },
-        { p: "Cues work. That doesn't mean you must revise in the exam hall. Headings, questions and reasons are cues you can take in with you." },
+        { p: "Studies in ordinary rooms do find a small gain from a matching place (Smith & Vela 2001, a review). Cues work. That doesn't mean you must revise in the exam hall. Headings, questions and reasons are cues you can take in with you." },
         { callout: { t: "Why your own log looks different", body: "KurenaiOS brings a card back before you are likely to lose it, and well-known cards wait longest. So your bars stay high. A true forgetting curve needs things that were left alone." } }
       ] },
       { t: "Check", kind: "check" },
@@ -581,7 +582,7 @@
     ],
     stories: "He swears that he has forgotten her. Then a stranger on the train peels an orange, and the whole kitchen comes back. A memory isn't gone until every cue is. Choose which one you leave lying about.",
     ref: "The forgetting curve: steep at first, then nearly flat. No single percentage fits. Interference: similar things compete. Retrieval cues: stored isn't the same as reachable. Before you say \"gone\", try a cue.",
-    dialogue: { id: "Y1.5", title: "Thirty on Friday", start: "a",
+    dialogue: twin({ id: "Y1.5", title: "Thirty on Friday", start: "a",
       nodes: {
         a: q("ren", "conceding", "It's Friday. I got four. Out of thirty! On Monday I had every one of them. Where did they go?", [
           c("Most went on the first day.", ["first", "day", "early"], "b1", "You told Ren that most of the loss came early."),
@@ -594,7 +595,7 @@
           c("", [], "c", "You chose a day to open the drawer.")),
         b2: q("kurenai", "thinking", "Let's see. Ren, one of them was a kind of bird, and it starts with S. …Ah, look at his face. What did I just give him?", [
           c("A cue.", ["cue", "hint", "clue"], "c", "You said that Kurenai had given him a cue."),
-          c("The answer.", ["answer", "told"], "c", "You thought that Kurenai had given the answer away.")],
+          c("The answer.", ["answer", "told"], "c2", "You thought that Kurenai had given the answer away.")],
           c("", [], "c", "You asked what a hint does.")),
         c: q("ren", "thinking", "So it's twenty-six out of thirty gone in four days. Is that the law of forgetting? Can I put it on a poster?", [
           c("No. That was you, with that list.", ["you", "that list", "one"], "e1", "You told Ren that one list doesn't make a law."),
@@ -603,7 +604,7 @@
           c("", [], "e1", "You helped Ren with his poster.")),
         e1: end("kurenai", "pleased", "Then the poster can say: fast at first, slower later, and never the same number twice. Next: what comes back isn't always what went in."),
         e2: end("kurenai", "thinking", "On which list? Tested how? Somebody else may lose three. Draw him a curve if you like, Ren, but leave the numbers off.")
-      } }
+      } }, {"c2": "She never said the word. I did! So it was in there. All the same, it's twenty-six out of thirty gone in four days. Is that the law of forgetting? Can I put it on a poster?"})
   });
 
   M.spine();
