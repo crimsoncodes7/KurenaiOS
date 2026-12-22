@@ -97,7 +97,8 @@ class ToolCallContent(string callId) : AIContent
 class FunctionCallContent(string callId, string name, IDictionary<string, object?>? arguments = null) : ToolCallContent(callId)
 {
     public string Name { get; } = name;
-    public IDictionary<string, object?>? Arguments { get; set; } = arguments;
+    public IDictionary<string, object?>? Arguments { get; set; } = arguments;` + (a ? C`
+    public bool InformationalOnly { get; set; }   // true once the loop has dealt with it` : "") + C`
 }
 
 class FunctionResultContent(string callId, object? result) : AIContent
@@ -346,7 +347,12 @@ class FunctionInvokingChatClient(IChatClient inner) : IChatClient
 
         async Task RunAnsweredAsync()   // the yes and no answers that came in with the messages
         {
-            var done = sent.SelectMany(m => m.Contents).OfType<FunctionResultContent>().Select(r => r.CallId).ToHashSet();
+            var done = sent.SelectMany(m => m.Contents).Select(c => c switch
+            {
+                FunctionResultContent result => result.CallId,
+                ToolApprovalResponseContent { ToolCall: FunctionCallContent { InformationalOnly: true } call } => call.CallId,
+                _ => ""
+            }).ToHashSet();
             List<ToolApprovalResponseContent> answers = [.. sent.SelectMany(m => m.Contents).OfType<ToolApprovalResponseContent>().Where(r => !done.Contains(r.ToolCall.CallId))];
             string open = string.Join(", ", sent.SelectMany(m => m.Contents).OfType<ToolApprovalRequestContent>()
                 .Where(r => !done.Contains(r.ToolCall.CallId) && answers.All(a => a.RequestId != r.RequestId)).Select(r => $"'{r.ToolCall.CallId}'"));
@@ -357,6 +363,7 @@ class FunctionInvokingChatClient(IChatClient inner) : IChatClient
             var asked = new ChatMessage(ChatRole.Assistant, [.. answers.Select(a => a.ToolCall)]);
             sent.Add(asked);
             made.Add(asked);
+            foreach (FunctionCallContent call in answers.Select(a => a.ToolCall).OfType<FunctionCallContent>()) call.InformationalOnly = true;
             if (answers.Any(a => !a.Approved))
             {
                 var refused = new ChatMessage(ChatRole.Tool, [.. answers.Where(a => !a.Approved).Select(a =>
@@ -1321,6 +1328,25 @@ await client.GetResponseAsync(history, options);
 Console.WriteLine($"left: {string.Join(", ", homework)}");
 ` + DELETER + REQUESTS + LIB_APPROVE),
       "The library runs the call inside the **answer**; the real one does too. So keep the request on your side, and take only an id and a yes or no from a browser or a phone. Then call `CreateResponse` on the request you kept.",
+      { h: "The change was made, and the next call failed" },
+      run("pit-failed", "the note is sent; then the model cannot be reached", C`int sent = 0;
+AIFunction send = AIFunctionFactory.Create((string to) => { sent++; return $"Sent to {to}."; }, "send_note", "Sends the note.");
+var options = new ChatOptions { Tools = [new ApprovalRequiredAIFunction(send)] };
+var model = new ScriptedClient(messages => messages[^1].Role == ChatRole.Tool ? throw new HttpRequestException("503")
+    : messages.Count == 1 ? Reply.Ask("send_note", ("to", "Ada")) : "I do not know.");
+IChatClient client = new FunctionInvokingChatClient(model);
+List<ChatMessage> history = [new ChatMessage(ChatRole.User, "Send it to Ada.")];
+ChatResponse response = await client.GetResponseAsync(history, options);
+history.AddMessages(response);
+history.Add(new ChatMessage(ChatRole.User, [Requests(response)[0].CreateResponse(true)]));
+try { await client.GetResponseAsync(history, options); }
+catch (HttpRequestException e) { Console.WriteLine($"{e.Message}, and {sent} note sent"); }
+
+history.Add(new ChatMessage(ChatRole.User, "Did it go?"));
+Console.WriteLine($"{await client.GetResponseAsync(history, options)} ({sent} sent)");
+Console.WriteLine($"results the model saw: {model.Calls[^1].Count(m => m.Role == ChatRole.Tool)}");
+` + REQUESTS + LIB_APPROVE),
+      "The library marks the request as dealt with, so the change is not made twice. But the result went down with the failed call, and the model may well ask again. Keep each result when the tool runs (T3.9's `FunctionInvoker` is the place). After a failure, put the request and its result into the history yourself. And save the history **after** a change: a copy from before the yes can be answered again, and then the change runs again.",
       page("Choosing"),
       { table: { head: ["The change", "Do", "Because"], rows: [
         ["small, and you can put it back exactly", "run it, show it, offer Undo", "fewer questions, each one read"],
