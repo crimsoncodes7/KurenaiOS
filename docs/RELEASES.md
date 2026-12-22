@@ -15,8 +15,8 @@ the service-worker version). Git holds the rest.
   `5bece3e`). `ai-chat` is deployed as version 6 (images for Gemini, 26 October 2026); the
   `kos_reports` migration `20261012000001` is applied; so is `kos_money`
   (`20261019000001`, 19 October 2026), live since the Money and Goals release.
-- Latest release: sw `kos-inksync-1` (22 December 2026, main MAINSHA; immutable
-  IMMUTABLE). Branch `fix/ink-sync-loop`; smoke260, gate 240,
+- Latest release: sw `kos-inksync-1` (22 December 2026, main c699ed93; immutable
+  https://c06a26f3.kurenai-os.pages.dev). Branch `fix/ink-sync-loop`; smoke260, gate 240,
   invariant 136: **handwriting sync settles.** The cloud showed 125,000
   uploads to `kos_ink` in six days: Postgres jsonb returns keys in another
   order and records were compared as text, so a notebook's row always looked

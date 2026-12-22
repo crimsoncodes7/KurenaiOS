@@ -1,6 +1,6 @@
 ---
 name: project-branch-and-release-state
-description: "Which git branch is live, what is deployed — check git before trusting this; prod kos-mind-2 (Phase 5 complete); next Phase 6 on the user's go-ahead"
+description: "Which git branch is live, what is deployed — check git before trusting this; prod kos-inksync-1 (Phase 5 complete); next Phase 6 on the user's go-ahead"
 metadata:
   node_type: memory
   type: project
@@ -8,7 +8,9 @@ metadata:
   modified: 2026-11-17T21:04:49.853Z
 ---
 
-**22 Dec 2026 (newest): kos-mind-2 RELEASED** (main 193ed111 + docs, tag kos-mind-2, immutable https://38090139.kurenai-os.pages.dev, gate 239; feat/spaces-mind-creatives deleted). Before it the same day: kos-code-25. New suites from 260. feat/phase-6 still waits for the user's W10 checklist.
+**22 Dec 2026 (newest): kos-inksync-1 RELEASED** (main c699ed93 + docs, tag kos-inksync-1, immutable https://c06a26f3.kurenai-os.pages.dev, gate 240). Handwriting sync looped: Postgres jsonb reorders keys, so never compare a cloud record as JSON text. New suites from 261. A new worktree needs js/env.local.js and assets/code/runtime + python copied in (smoke75/76, deploy). Open: a doc's `logged`/`item`/`marks` do not sync.
+
+**22 Dec 2026 (earlier): kos-mind-2 RELEASED** (main 193ed111 + docs, tag kos-mind-2, immutable https://38090139.kurenai-os.pages.dev, gate 239; feat/spaces-mind-creatives deleted). Before it the same day: kos-code-25. New suites from 260. feat/phase-6 still waits for the user's W10 checklist.
 
 **22 Dec 2026 (earlier): kos-qol-21 RELEASED** (main 18184c1e + docs, tag kos-qol-21, immutable https://5eb9e9bd.kurenai-os.pages.dev, gate 234; feat/phase-5 deleted). Phase 5 COMPLETE, with the card-row layout fix (smoke254) and the audit's blocker: a restore deletes from the account only what it replaced whole (invariant 34, smoke253 J). Backup parts live in js/core/stores.js only (a new store = one row). Rules and checklist: docs/REVIEW.md. New suites from 255. Next: Phase 6, on the user's go-ahead. Open: right after a deploy the edge serves some old files for seconds and sw.js can keep them (docs/HANDOFF.md); wait a minute before checking or opening the app.
 
