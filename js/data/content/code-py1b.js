@@ -243,4 +243,240 @@ for label, group in (("Both:", chess & drama), ("Chess only:", chess - drama), (
         cases: [{ stdin: xs.join(" "), out: f(xs) }, { stdin: "10 2 10 9 2", out: f([10, 2, 10, 9, 2]) }],
         answer: "xs = [int(w) for w in input().split()]\nprint(*" + (keep ? "dict.fromkeys(xs)" : "sorted(set(xs))") + ")" }; } }
   } });
+
+  /* ================================================================
+     PY1.7 Dictionaries
+     ================================================================ */
+  K.add({ concepts: {
+    "py-dict": { name: "Dictionaries", lesson: "PY1.7", about: "key to value" },
+    "py-dict-get": { name: "Missing keys", lesson: "PY1.7", about: "in, get, KeyError" },
+    "py-count-group": { name: "Counting and grouping", lesson: "PY1.7", about: "get and setdefault" }
+  } });
+
+  K.lesson("PY1.7", {
+    notes: [
+      page("The problem it solves"),
+      { ul: [ "A list finds things by **position**. Often you have a name, not a position: the mark for Ada, the price of tea.", "A **dictionary** goes straight from a key to its value.", "It is C#'s `Dictionary<K,V>`, with less to write." ] },
+      page("Core idea"),
+      run("make", "key: value, in curly brackets", P`
+marks = {"Ada": 72, "Bo": 48}
+print(marks["Ada"])
+marks["Cy"] = 91      # add
+marks["Bo"] = 55      # change
+print(marks)
+print(len(marks))`),
+      { ul: [ "`d[key]` reads a value.", "`d[key] = value` adds the key, or changes it if it is there.", "No `Add` method and no types to declare." ] },
+      cs("the same in C#", 'var marks = new Dictionary<string, int> { ["Ada"] = 72, ["Bo"] = 48 };\nmarks["Cy"] = 91;\nConsole.WriteLine(marks["Ada"]);'),
+      run("missing", "test first, or give a default", P`
+marks = {"Ada": 72}
+print("Ada" in marks, "Di" in marks)
+print(marks.get("Di"))
+print(marks.get("Di", 0))`),
+      { ul: [ "`in` looks at the **keys**, like `ContainsKey`.", "`get` returns `None`, or your default, when the key is missing.", "Neither one adds the key." ] },
+      cs("C#'s TryGetValue does the job of get", 'if (marks.TryGetValue("Di", out int m)) Console.WriteLine(m);\nelse Console.WriteLine(0);'),
+      page("Rules"),
+      { ul: [
+        "`d[key]` on a missing key raises `KeyError`.",
+        "A key appears **once**. Writing it again replaces the value.",
+        "Keys must be unchangeable: text, numbers and tuples are fine, lists are not.",
+        "A dictionary keeps the order in which keys were first added.",
+        "`{}` is an empty dictionary.",
+        "Keys are case-sensitive: `\"Ada\"` and `\"ada\"` differ."
+      ] },
+      run("order", "insertion order is kept", P`
+d = {}
+d["b"] = 2
+d["a"] = 1
+d["b"] = 3        # keeps its place
+print(d)
+print(list(d))`),
+      page("Variations"),
+      { h: "Walking a dictionary" },
+      run("walk", "keys, values and items", P`
+prices = {"tea": 2, "cake": 4}
+for item in prices:                 # keys
+    print(item, end=" ")
+print()
+for item, price in prices.items():
+    print(f"{item}: {price}")
+print(sum(prices.values()))`),
+      { h: "Counting" },
+      run("count", "get with 0, then add one", P`
+votes = "red blue red green red blue".split()
+count = {}
+for v in votes:
+    count[v] = count.get(v, 0) + 1
+print(count)
+print(max(count, key=count.get))`),
+      { ul: [ "`max(count, key=count.get)` picks the key with the largest value (more in PY1.8)." ] },
+      { h: "Grouping" },
+      run("group", "setdefault makes the list the first time", P`
+pupils = [("10A", "Ada"), ("10B", "Bo"), ("10A", "Cy")]
+forms = {}
+for form, name in pupils:
+    forms.setdefault(form, []).append(name)
+print(forms)`),
+      { h: "Dictionaries inside dictionaries" },
+      run("nested", "one key at a time", P`
+school = {"Ada": {"maths": 72, "art": 65}, "Bo": {"maths": 48}}
+print(school["Ada"]["art"])
+school["Bo"]["art"] = 80
+print(school["Bo"])
+print(school.get("Cy", {}).get("maths", "none"))`),
+      { h: "Removing and merging" },
+      run("remove", "del, pop, and |", P`
+stock = {"pen": 3, "pad": 0, "ink": 5}
+del stock["pad"]
+left = stock.pop("ink")
+print(stock, left)
+print(stock.pop("glue", 0))
+more = stock | {"pen": 9, "tape": 1}
+print(more)
+print(stock)`),
+      { ul: [ "`|` makes a new dictionary; the right-hand value wins.", "`pop` with a default does not fail on a missing key." ] },
+      page("Under the hood"),
+      { ul: [
+        "A dictionary is a hash table, like `Dictionary<K,V>`: reading and writing by key take about the same time however large it is.",
+        "Python also remembers the insertion order. C# does not promise any order.",
+        "`.items()`, `.keys()` and `.values()` are **views**: they show later changes, so take `list(...)` to keep a copy."
+      ] },
+      page("Pitfalls"),
+      { h: "A missing comma — SyntaxError" },
+      run("pit-comma", "pairs are split by commas", P`
+prices = {"tea": 2 "cake": 4}
+print(prices)`),
+      { h: "A missing key — KeyError" },
+      run("pit-key", "use get or in", P`
+prices = {"tea": 2}
+print(prices["Tea"])`),
+      { h: "Changing size while looping — RuntimeError" },
+      run("pit-size", "loop over a copy of the keys", P`
+stock = {"pen": 0, "ink": 5}
+for item in stock:
+    if stock[item] == 0:
+        del stock[item]`),
+      { h: "A list as a key — TypeError" },
+      run("pit-list", "use a tuple", P`
+seats = {}
+seats[[1, 2]] = "Ada"`),
+      { h: "Unpacking a dictionary gives keys — TypeError" },
+      run("pit-pairs", "ask for items()", P`
+ages = {1: 30, 2: 40}
+for key, value in ages:
+    print(key, value)`),
+      call("mistake", "in looks at keys, not values", [ "`72 in marks` is `False` even if Ada's mark is 72.", "Use `72 in marks.values()`." ]),
+      page("Choosing"),
+      { table: { head: ["You need", "Use"], rows: [["look up by name", "dict"], ["items in order, found by position", "list"], ["only whether it is there", "set"]] } },
+      page("Connections"),
+      { ul: [ "**Back:** 4.3 `Dictionary`, PY1.5 lists, PY1.6 sets and tuple keys.", "**Next:** PY1.8 builds dictionaries in one line.", "**Later:** PY1.10's `Counter` and `defaultdict` do counting and grouping for you." ] },
+      page("Good practice"),
+      { ul: [ "Use `get` or `in` when a key may be missing; let `KeyError` show when it must be there.", "Loop with `.items()` when you need both.", "Name it after what it holds: `price_of`, `marks_by_name`." ] },
+      page("Practise"),
+      { ul: [ "**Tasks:** *Stock check* and *Word tally*." ] },
+      page("Quick reference"),
+      { table: { head: ["C#", "Python"], rows: [["`new Dictionary<string,int>()`", "`{}`"], ["`d[k] = v;`", "`d[k] = v`"], ["`d.ContainsKey(k)`", "`k in d`"], ["`d.TryGetValue(k, out v)`", "`v = d.get(k)`"], ["`d.GetValueOrDefault(k, 0)`", "`d.get(k, 0)`"], ["`d.Remove(k)`", "`d.pop(k, None)`"], ["`foreach (var p in d)`", "`for k, v in d.items():`"], ["`d.Count`", "`len(d)`"]] } }
+    ],
+    practice: {
+      predict: [
+        { id: "p1", src: P`
+d = {"a": 1}
+d["a"] = 2
+d["b"] = 3
+print(len(d), d["a"])`, why: "The second write to a replaces the first.", concepts: ["py-dict"] },
+        { id: "p2", src: P`
+d = {"x": 5}
+print(d.get("y", -1), "y" in d)`, why: "get gives the default and adds nothing.", concepts: ["py-dict-get"] },
+        { id: "p3", src: P`
+g = {}
+for w in "aa b ac".split():
+    g.setdefault(w[0], []).append(w)
+print(g)`, why: "Words are grouped under their first letter.", concepts: ["py-count-group"] }
+      ],
+      fill: [ { id: "f1", q: "Fill the gap so each letter is counted.", src: "c = {}\nfor ch in \"aba\":\n    c[ch] = c.@@ + 1\nprint(c)", out: "{'a': 2, 'b': 1}", answer: "get(ch, 0)", concepts: ["py-count-group"] } ],
+      bug: [ { id: "b1", q: "It should print each name with its age.", src: "ages = {\"Ada\": 17, \"Bo\": 16}\nfor name, age in ages.keys():\n    print(name, age)", out: "Ada 17\nBo 16", fixedText: "prints Ada 17 then Bo 16", why: "keys() gives names only; items() gives pairs.", concepts: ["py-dict"] } ]
+    },
+    flashcards: [
+      ["Read a key that may be missing?", "`d.get(k)`, or `d.get(k, default)`."],
+      ["Does `x in d` test keys or values?", "Keys."],
+      ["Walk keys and values together?", "`for k, v in d.items():`"],
+      ["Count an item in one line?", "`c[x] = c.get(x, 0) + 1`"],
+      ["Add to a list that may not exist yet?", "`d.setdefault(k, []).append(x)`"],
+      ["What does `a | b` do for dictionaries?", "Makes a new one; b's values win."]
+    ],
+    quiz: [
+      { q: "`d[\"k\"]` when `k` is missing…", opts: ["returns None", "raises KeyError", "adds k with None", "returns 0"], ans: 1, why: "Square brackets insist the key is there." },
+      { q: "Which can be a dictionary key?", opts: ["`[1, 2]`", "`{1, 2}`", "`{1: 2}`", "`(1, 2)`"], ans: 3, why: "A key must not be changeable." },
+      { q: "In what order does a dictionary print?", opts: ["In the order the keys were first added", "In alphabetical order of the keys", "In no fixed order, as in C#", "In order of the values"], ans: 0, why: "Python keeps insertion order." },
+      { q: "`d.setdefault(\"a\", [])` when `a` exists…", opts: ["empties it", "returns a new list", "returns the old value", "raises an error"], ans: 2, why: "It only sets the default when the key is missing." }
+    ]
+  });
+
+  K.add({ tasks: {
+    "PY1.7-stock": { lesson: "PY1.7", title: "Stock check", tier: "warm-up", minutes: 10, concepts: ["py-dict", "py-dict-get"], requires: ["py-str", "py-for"],
+      statement: ["The first line holds the stock as `item:count` pairs, split by spaces. Each later line asks about one item.", "For each question print `item count`, or `item not stocked`. An item with a count of 0 **is** stocked."],
+      starter: "import sys\n\npairs = input().split()\n",
+      examples: [{ stdin: "pen:3 pad:0\npen\nink\npad", out: "pen 3\nink not stocked\npad 0" }],
+      hidden: [{ stdin: "a:1 b:2 a:5\na\nb", out: "a 5\nb 2" }, { stdin: "cup:0\nmug\ncup", out: "mug not stocked\ncup 0" }],
+      rules: [], hints: ["pair.split(\":\") gives the name and the count.", "Build a dictionary first, then read the rest with for line in sys.stdin.", "Test with item in stock: a count of 0 is falsy, so if stock.get(item) would be wrong."],
+      answer: P`
+import sys
+
+stock = {}
+for pair in input().split():
+    name, count = pair.split(":")
+    stock[name] = int(count)
+for line in sys.stdin:
+    item = line.strip()
+    if item in stock:
+        print(item, stock[item])
+    else:
+        print(item, "not stocked")` },
+    "PY1.7-tally": { lesson: "PY1.7", title: "Word tally", tier: "core", minutes: 15, concepts: ["py-count-group", "py-dict"], requires: ["py-str", "py-for"],
+      statement: ["Read text to the end of the input. Count the words, treating `Cat` and `cat` as the same. Words are split by spaces; there is no punctuation.", "Print each word with its count, in the order the words **first appear**: `the 3`."],
+      starter: "import sys\n\ncounts = {}\n",
+      examples: [{ stdin: "The cat saw the dog\nthe Dog ran", out: "the 3\ncat 1\nsaw 1\ndog 2\nran 1" }],
+      hidden: [{ stdin: "a a a", out: "a 3" }, { stdin: "Zed apple zed", out: "zed 2\napple 1" }],
+      rules: [], hints: ["for line in sys.stdin, then for word in line.lower().split().", "counts[word] = counts.get(word, 0) + 1.", "A dictionary keeps insertion order, so just loop over counts.items()."],
+      answer: P`
+import sys
+
+counts = {}
+for line in sys.stdin:
+    for word in line.lower().split():
+        counts[word] = counts.get(word, 0) + 1
+for word, n in counts.items():
+    print(word, n)` },
+    "PY1.7-forms": { lesson: "PY1.7", title: "Register by form", tier: "stretch", minutes: 15, concepts: ["py-count-group", "py-dict"], requires: ["py-list", "py-for"],
+      statement: ["Each line of input is `form name`. Read to the end of the input.", "Print a line for each form, forms in alphabetical order: `10A (2): Ada Cy`, with the names in the order read."],
+      starter: "import sys\n\nforms = {}\n",
+      examples: [{ stdin: "10B Bo\n10A Ada\n10A Cy", out: "10A (2): Ada Cy\n10B (1): Bo" }],
+      hidden: [{ stdin: "9C Di", out: "9C (1): Di" }, { stdin: "B x\nA y\nB z\nA w", out: "A (2): y w\nB (2): x z" }],
+      rules: [], hints: ["forms.setdefault(form, []).append(name)", "sorted(forms) gives the keys in order.", "len(forms[form]) is the count; \" \".join(forms[form]) joins the names."],
+      answer: P`
+import sys
+
+forms = {}
+for line in sys.stdin:
+    form, name = line.split()
+    forms.setdefault(form, []).append(name)
+for form in sorted(forms):
+    names = forms[form]
+    print(f"{form} ({len(names)}): {' '.join(names)}")` }
+  } });
+
+  K.add({ cards: {
+    "py17-update": { lesson: "PY1.7", kind: "predict", concepts: ["py-dict"], vary: function (r) {
+      var a = 1 + r(20), b = 1 + r(20), c = 1 + r(20), k = pick(r, ["pen", "cup", "mug"]);
+      return { prompt: "What does this print?", src: "d = {\"" + k + "\": " + a + "}\nd[\"pad\"] = " + b + "\nd[\"" + k + "\"] += " + c + "\nprint(d)\nprint(len(d))", why: "Updating a key keeps its place; a new key goes to the end." }; } },
+    "py17-get": { lesson: "PY1.7", kind: "predict", concepts: ["py-dict-get"], vary: function (r) {
+      var v = r(10), key = pick(r, ["\"a\"", "\"b\"", "\"A\""]);
+      return { prompt: "What does this print?", src: "d = {\"a\": " + v + ", \"b\": 0}\nprint(d.get(" + key + ", -1))\nprint(" + key + " in d)", why: "get gives the default only when the key is missing, and keys are case-sensitive." }; } },
+    "py17-count": { lesson: "PY1.7", kind: "write", concepts: ["py-count-group"], vary: function (r) {
+      var names = ["red", "blue", "green"], words = [];
+      for (var i = 0; i < 7; i++) words.push(names[r(3)]);
+      function f(ws) { var c = {}; ws.forEach(function (w) { c[w] = (c[w] || 0) + 1; }); return Object.keys(c).map(function (w) { return w + " " + c[w]; }).join("\n"); }
+      return { prompt: "Read a line of words split by spaces. Print each word and how often it appears, one a line, in the order first seen.", starter: "words = input().split()\n",
+        cases: [{ stdin: words.join(" "), out: f(words) }, { stdin: "z y z z", out: "z 3\ny 1" }],
+        answer: "c = {}\nfor w in input().split():\n    c[w] = c.get(w, 0) + 1\nfor w, n in c.items():\n    print(w, n)" }; } }
+  } });
 })();
