@@ -1414,4 +1414,413 @@ for row in P:
       return { prompt: "The lines are an example, the two rows of `W` (inputs, outputs), and `b`. Print the layer's two outputs after ReLU, split by a space.", starter: "import numpy as np\n\nx = np.array(input().split(), dtype=int)\nW = np.array([input().split(), input().split()], dtype=int)\nb = np.array(input().split(), dtype=int)\n",
         cases: [one(), one(), { stdin: "1 1\n1 -1\n1 -1\n0 0", out: "2 0" }], answer: "import numpy as np\n\nx = np.array(input().split(), dtype=int)\nW = np.array([input().split(), input().split()], dtype=int)\nb = np.array(input().split(), dtype=int)\nprint(*np.maximum(0, x @ W + b))" }; } }
   } });
+
+  /* ================================================================
+     PB1.10 Backpropagation
+     ================================================================ */
+  /* the lesson's own network, saved beside the later listings as net.py */
+  var NET = P`
+import numpy as np
+
+
+def start(rng, inputs, hidden):
+    W1 = rng.normal(0, np.sqrt(2 / inputs), (inputs, hidden))
+    W2 = rng.normal(0, np.sqrt(2 / hidden), (hidden, 1))
+    return [W1, np.zeros(hidden), W2, np.zeros(1)]
+
+
+def forward(X, params):
+    W1, b1, W2, b2 = params
+    Z = X @ W1 + b1                       # (n, hidden)
+    H = np.maximum(0, Z)                  # (n, hidden)
+    p = 1 / (1 + np.exp(-(H @ W2 + b2)))  # (n, 1)
+    return Z, H, p
+
+
+def loss(X, y, params):
+    p = np.clip(forward(X, params)[2], 1e-12, 1 - 1e-12)
+    return -(y * np.log(p) + (1 - y) * np.log(1 - p)).mean()
+
+
+def backward(X, y, params):
+    W1, b1, W2, b2 = params
+    Z, H, p = forward(X, params)
+    dS = (p - y) / len(X)                 # (n, 1)       the score
+    dW2 = H.T @ dS                        # (hidden, 1)
+    db2 = dS.sum(axis=0)                  # (1,)
+    dH = dS @ W2.T                        # (n, hidden)  back through W2
+    dZ = dH * (Z > 0)                     # (n, hidden)  back through ReLU
+    dW1 = X.T @ dZ                        # (inputs, hidden)
+    db1 = dZ.sum(axis=0)                  # (hidden,)
+    return [dW1, db1, dW2, db2]
+`;
+
+  K.add({ concepts: {
+    "ml-chain": { name: "The chain rule, step by step", lesson: "PB1.10", about: "multiply the slopes on the way back" },
+    "ml-backprop": { name: "Backpropagation", lesson: "PB1.10", about: "every layer's gradients, checked, then training" }
+  } });
+
+  K.lesson("PB1.10", {
+    notes: [
+      page("The problem it solves"),
+      { ul: [
+        "Gradient descent needs the slope of the loss for **every** weight.",
+        "Nudging each weight in turn would need two runs of the network a weight. With a million weights, one step would take two million runs.",
+        "**Backpropagation** finds all of them in one pass forward and one pass back. It is the chain rule, with the work arranged so that nothing is done twice."
+      ] },
+      page("Core idea"),
+      { ul: [
+        "Break the sum into small steps, and keep the result of each.",
+        "Start at the loss. Go back one step at a time.",
+        "At each step, multiply by that step's own slope."
+      ] },
+      run("chain", "two steps forward, two steps back", P`
+x, y, w = 3.0, 10.0, 2.0
+
+z = w * x                  # step 1
+loss = (z - y) ** 2        # step 2
+print("z =", z, " loss =", loss)
+
+dz = 2 * (z - y)           # how the loss changes with z
+dw = dz * x                # z changes by x for each unit of w
+print("dz =", dz, " dw =", dw)
+
+h = 1e-6
+nudged = (((w + h) * x - y) ** 2 - ((w - h) * x - y) ** 2) / (2 * h)
+print("by nudging:", round(nudged, 3))`),
+      text("forward along the top, back along the bottom", P`
+ w = 2 --( * 3 )--> z = 6 --( (z - 10)² )--> loss = 16
+dw = -24 <--( * 3 )-- dz = -8 <--( 2(z - 10) )-- 1`),
+      { ul: [ "`dz` is short for *the slope of the loss with respect to z*. Every `d` name in this lesson means that." ] },
+      page("Rules"),
+      { ul: [
+        "A gradient has **the same shape** as the thing it belongs to. `dW` is shaped like `W`.",
+        "Through `out = A @ W`: `dW = A.T @ d_out`, and `dA = d_out @ W.T`.",
+        "Through `+ b`: `db = d_out.sum(axis=0)`, because every row used the same `b`.",
+        "Through ReLU: keep the slope where the score was above 0, and make it 0 elsewhere.",
+        "Through sigmoid with cross-entropy together: `(p - y) / n`, as in PB1.5.",
+        "Work out every gradient first. Change the weights after."
+      ] },
+      run("shapes", "one hidden layer, both ways", P`
+import numpy as np
+
+rng = np.random.default_rng(0)
+X = rng.normal(size=(5, 2))
+y = np.array([[1.0], [0], [1], [0], [1]])
+W1, b1 = rng.normal(size=(2, 4)), np.zeros(4)
+W2, b2 = rng.normal(size=(4, 1)), np.zeros(1)
+
+Z = X @ W1 + b1                          # forward
+H = np.maximum(0, Z)
+p = 1 / (1 + np.exp(-(H @ W2 + b2)))
+
+dS = (p - y) / len(X)                    # back
+dW2, db2 = H.T @ dS, dS.sum(axis=0)
+dH = dS @ W2.T
+dZ = dH * (Z > 0)
+dW1, db1 = X.T @ dZ, dZ.sum(axis=0)
+
+for name, a, d in [("W1", W1, dW1), ("b1", b1, db1), ("W2", W2, dW2), ("b2", b2, db2)]:
+    print(name, a.shape, d.shape)`),
+      { ul: [ "The shapes nearly write the code. `dW2` must be (4, 1), and `H.T @ dS` is the only product of (5, 4) and (5, 1) that gives it." ] },
+      page("Variations"),
+      { h: "Check it before you trust it" },
+      run("check", "`net.py` holds the same steps as functions", P`
+import numpy as np
+
+from net import backward, loss, start
+
+rng = np.random.default_rng(0)
+X = rng.normal(size=(20, 3))
+y = rng.integers(0, 2, (20, 1))
+params = start(rng, 3, 5)
+grads = backward(X, y, params)
+
+h = 1e-5
+for name, a, d in zip(["W1", "b1", "W2", "b2"], params, grads):
+    measured = np.zeros(a.shape)
+    for i in np.ndindex(a.shape):
+        old = a[i]
+        a[i] = old + h
+        up = loss(X, y, params)
+        a[i] = old - h
+        down = loss(X, y, params)
+        a[i] = old
+        measured[i] = (up - down) / (2 * h)
+    print(name, "agrees:", np.abs(measured - d).max() < 1e-7)`, "", { "net.py": NET }),
+      { ul: [ "`np.ndindex` gives every position in the array. Each entry is nudged up, then down, then put back." ] },
+      { h: "Learning XOR" },
+      run("xor", "the weights we set by hand, found", P`
+import numpy as np
+
+from net import backward, forward, loss, start
+
+X = np.array([[0.0, 0], [0, 1], [1, 0], [1, 1]])
+y = np.array([[0], [1], [1], [0]])
+params = start(np.random.default_rng(1), 2, 8)
+
+for step in range(2001):
+    if step in (0, 100, 500, 2000):
+        print(f"step {step:4}: loss {loss(X, y, params):.3f}")
+    for a, d in zip(params, backward(X, y, params)):
+        a -= 0.5 * d
+print("answers:", np.round(forward(X, params)[2].ravel(), 2))`, "", { "net.py": NET }),
+      { h: "Two moons" },
+      run("moons", "a learning curve in numbers, and the boundary", P`
+import numpy as np
+
+from net import backward, forward, loss, start
+
+
+def moons(rng, n):
+    y = np.arange(n) % 2
+    t = rng.uniform(0, np.pi, n)
+    a = np.where(y == 0, np.cos(t), 1 - np.cos(t))
+    b = np.where(y == 0, np.sin(t), 0.5 - np.sin(t))
+    return np.column_stack([a, b]) + rng.normal(0, 0.15, (n, 2)), y.reshape(-1, 1)
+
+
+rng = np.random.default_rng(0)
+X, y = moons(rng, 200)
+X_test, y_test = moons(rng, 200)
+params = start(rng, 2, 16)
+
+for step in range(2001):
+    if step in (0, 100, 500, 2000):
+        right = ((forward(X_test, params)[2] >= 0.5) == y_test).mean()
+        print(f"step {step:4}: train loss {loss(X, y, params):.2f}, "
+              f"test loss {loss(X_test, y_test, params):.2f}, test accuracy {right:.2f}")
+    for a, d in zip(params, backward(X, y, params)):
+        a -= 0.5 * d
+
+for b in np.linspace(1.2, -0.7, 9):
+    row = np.column_stack([np.linspace(-1.2, 2.2, 40), np.full(40, b)])
+    print("".join(".#"[int(v)] for v in forward(row, params)[2].ravel() >= 0.5))`, "", { "net.py": NET }),
+      { ul: [
+        "The two groups curl round each other, and the boundary has learnt to curl between them.",
+        "Watch both losses. If the training loss falls while the test loss climbs, the network has begun to memorise: stop there."
+      ] },
+      { h: "Several classes" },
+      run("softmax", "softmax and cross-entropy: the same simple slope", P`
+import numpy as np
+
+S = np.array([[2.0, 1.0, 0.0], [0.0, 0.5, 0.2]])
+y = np.array([0, 2])
+
+
+def loss(S):
+    e = np.exp(S - S.max(axis=1, keepdims=True))
+    P = e / e.sum(axis=1, keepdims=True)
+    return -np.log(P[np.arange(2), y]).mean(), P
+
+
+dS = (loss(S)[1] - np.eye(3)[y]) / 2          # (p - one-hot) / n
+print(np.round(dS, 3))
+nudge = np.zeros((2, 3))
+nudge[1, 2] = 1e-5
+print("one of them, by nudging:", round((loss(S + nudge)[0] - loss(S - nudge)[0]) / 2e-5, 3))`),
+      page("Under the hood"),
+      { ul: [
+        "The pass back costs about as much as one or two passes forward, however many weights there are.",
+        "The price is memory: `Z` and `H` are kept until the pass back has used them.",
+        "Libraries record each step as you do it and run this for you. That is **autograd**, in PB2.5."
+      ] },
+      page("Pitfalls"),
+      { h: "Two statements on one line — SyntaxError" },
+      run("pit-line", "they need a line each", P`
+import numpy as np
+
+dS = np.ones((4, 1))
+db2 = dS.sum(axis=0) dH = dS @ np.ones((1, 3))
+print(db2)`),
+      { h: "The bias gradient is not summed — ValueError" },
+      run("pit-axis", "one slope a row, where one in all is needed", P`
+import numpy as np
+
+b = np.zeros(3)
+dZ = np.ones((5, 3))
+b -= 0.1 * dZ.sum(axis=0)
+print(b)
+b -= 0.1 * dZ`),
+      { h: "No bend, no XOR" },
+      run("pit-linear", "stuck at the loss of a coin toss", P`
+import numpy as np
+
+X = np.array([[0.0, 0], [0, 1], [1, 0], [1, 1]])
+y = np.array([[0], [1], [1], [0]])
+rng = np.random.default_rng(1)
+W1, W2 = rng.normal(size=(2, 8)), rng.normal(size=(8, 1))
+b = np.zeros(1)
+for step in range(2000):
+    H = X @ W1                               # no ReLU
+    p = 1 / (1 + np.exp(-(H @ W2 + b)))
+    dS = (p - y) / 4
+    dW1, dW2 = X.T @ (dS @ W2.T), H.T @ dS
+    W1 -= 0.5 * dW1
+    W2 -= 0.5 * dW2
+    b -= 0.5 * dS.sum(axis=0)
+print("answers:", np.round(p.ravel(), 2))`),
+      { h: "Forgetting to zero" },
+      run("pit-zero", "old slopes are added to the new ones", P`
+def walk(zero):
+    w, dw = 0.0, 0.0
+    for step in range(20):
+        if zero:
+            dw = 0.0
+        dw += 2 * (w - 3)
+        w -= 0.1 * dw
+    return round(w, 2)
+
+
+print("zeroed each step:", walk(True))
+print("never zeroed:    ", walk(False))`),
+      { ul: [ "Code that adds gradients up must clear them before each step. PyTorch adds, so there you will meet this one again." ] },
+      { h: "ReLU left out of the pass back" },
+      run("pit-gate", "silent neurons are given a slope", P`
+import numpy as np
+
+Z = np.array([[1.5, -0.5, 2.0]])
+dH = np.array([[0.2, 0.4, -0.1]])
+print("wrong:", dH)
+print("right:", dH * (Z > 0))`),
+      page("Connections"),
+      { ul: [
+        "**Back:** PB1.4 for the loop and the check, PB1.5 for `p - y`, PB1.9 for the shapes.",
+        "**Maths:** the chain rule, `dy/dx = dy/du × du/dx`, used once for each step.",
+        "**Computer Science:** keeping each result so it is never worked out twice is dynamic programming.",
+        "**Next:** PB2.1 turns to real data, and PB2.5 to a library that writes the pass back for you."
+      ] },
+      page("Good practice"),
+      { ul: [
+        "Check the gradients once, on a tiny network, before any long run.",
+        "Check the first loss: about 0.69 for a yes or no, if the scores start near 0.",
+        "Then try to learn four or five rows perfectly. If it cannot, there is a bug.",
+        "Print the training and the test loss together."
+      ] },
+      page("Practise"),
+      { ul: [ "**Tasks:** *Back through three steps* and *Train the network*." ] },
+      page("Quick reference"),
+      { table: { head: ["Going forward", "Going back"], rows: [
+        ["`p = sigmoid(S)`, cross-entropy", "`dS = (p - y) / n`"],
+        ["`P = softmax(S)`, cross-entropy", "`dS = (P - one_hot) / n`"],
+        ["`S = H @ W + b`", "`dW = H.T @ dS`"],
+        ["", "`db = dS.sum(axis=0)`"],
+        ["", "`dH = dS @ W.T`"],
+        ["`H = np.maximum(0, Z)`", "`dZ = dH * (Z > 0)`"],
+        ["a check", "`(loss(w + h) - loss(w - h)) / (2 * h)`"]
+      ] } }
+    ],
+    practice: {
+      predict: [
+        { id: "p1", src: P`
+x, w, b, y = 2.0, 3.0, 1.0, 5.0
+z = w * x + b
+dz = 2 * (z - y)
+print(z, dz, dz * x, dz)`, why: "z is 7, so dz is 4. The slope for w is dz times x; for b it is dz itself.", concepts: ["ml-chain"] },
+        { id: "p2", src: P`
+import numpy as np
+Z = np.array([[2.0, -1.0], [-3.0, 4.0]])
+dH = np.ones((2, 2))
+print(dH * (Z > 0))`, why: "The slope passes only where the score was above 0.", concepts: ["ml-backprop"] },
+        { id: "p3", src: P`
+import numpy as np
+H = np.ones((10, 4))
+dS = np.ones((10, 3))
+print((H.T @ dS).shape, dS.sum(axis=0).shape)`, why: "The same shapes as W, (4, 3), and b, (3,).", concepts: ["ml-backprop"] }
+      ],
+      fill: [ { id: "f1", q: "Fill the gap to carry the slope back through the layer to its inputs.", src: "import numpy as np\n\nW = np.array([[1.0, 2.0], [0.0, 1.0], [3.0, 0.0]])   # 3 inputs, 2 outputs\ndS = np.array([[1.0, -1.0]])\nprint(dS @ @@)", out: "[[-1. -1.  3.]]", answer: "W.T", concepts: ["ml-backprop"] } ],
+      bug: [ { id: "b1", q: "It should print 8.0, the slope of the loss for w1.", src: "x, w1, w2, y = 2.0, 3.0, 1.0, 4.0\nh = w1 * x\nout = w2 * h\ndout = 2 * (out - y)\ndh = dout * w2\ndw1 = dh * h\nprint(dw1)", out: "8.0", fixedText: "prints 8.0", why: "h = w1 * x, so h changes by x for each unit of w1: `dw1 = dh * x`.", concepts: ["ml-chain"] } ]
+    },
+    flashcards: [
+      ["What does backpropagation compute?", "The slope of the loss for every weight, in one pass back."],
+      ["What shape is `dW`?", "The same shape as `W`."],
+      ["`S = H @ W`. What is `dW`?", "`H.T @ dS`"],
+      ["`S = H @ W`. What is `dH`?", "`dS @ W.T`"],
+      ["How does a slope go back through ReLU?", "It passes where the score was above 0, and becomes 0 elsewhere."],
+      ["Why is `db` a sum over the rows?", "Every row used the same bias, so their slopes add up."],
+      ["How do you test a pass back?", "Nudge each weight on a tiny network and compare."]
+    ],
+    quiz: [
+      { q: "Why not find every gradient by nudging?", opts: ["It gives the wrong sign", "It works only for a network with a single layer", "It takes two runs a weight", "It needs labels"], ans: 2, why: "It is right, and hopeless for a million weights." },
+      { q: "`Z` is negative for one neuron on every row. Its weights in this step…", opts: ["do not change", "change the most, to bring it back above 0", "become 0", "turn negative"], ans: 0, why: "ReLU's slope there is 0, so no slope reaches them." },
+      { q: "XOR training is stuck at a loss of 0.693. Look first for…", opts: ["too many hidden neurons for four rows", "a missing activation", "a seed that is not 0", "too few rows"], ans: 1, why: "0.693 is a coin toss: without a bend the network is one line." },
+      { q: "`X` is (50, 8) and `dZ` is (50, 32). `dW1` is…", opts: ["`X @ dZ`, (50, 32)", "`dZ.T @ X`, which is (32, 8), like W1", "`X * dZ`, (50, 8)", "`X.T @ dZ`, (8, 32)"], ans: 3, why: "Inputs by outputs, the shape of `W1`." }
+    ]
+  });
+
+  K.add({ tasks: {
+    "PB1.10-chain": { lesson: "PB1.10", title: "Back through three steps", tier: "warm-up", minutes: 15, concepts: ["ml-chain"], requires: ["ml-relu", "ml-gradient"],
+      statement: ["A network with one neuron a layer: `z = w1 * x + b1`, `h = relu(z)`, `out = w2 * h + b2`, and the loss is `(out - y) ** 2`.", "One line gives `x y w1 b1 w2 b2`. Print `loss`, `dw2`, `db2`, `dw1` and `db1`, one a line, each name with its value to two decimal places.", "Take the slope of ReLU at 0 as 0."],
+      starter: "x, y, w1, b1, w2, b2 = map(float, input().split())\n",
+      examples: [{ stdin: "2 7 1 1 3 -1", out: "loss 1.00\ndw2 6.00\ndb2 2.00\ndw1 12.00\ndb1 6.00" }],
+      hidden: [{ stdin: "3 1 -1 0.5 2 2", out: "loss 1.00\ndw2 0.00\ndb2 2.00\ndw1 0.00\ndb1 0.00" }, { stdin: "0.5 4 2 1 -1.5 0", out: "loss 49.00\ndw2 -28.00\ndb2 -14.00\ndw1 10.50\ndb1 21.00" }],
+      hints: ["dout = 2 * (out - y) is the first step back. db2 is the same number.", "dw2 = dout * h, and dh = dout * w2.", "dz = dh if z > 0, else 0.0; then dw1 = dz * x and db1 = dz."],
+      answer: P`
+x, y, w1, b1, w2, b2 = map(float, input().split())
+z = w1 * x + b1
+h = max(0.0, z)
+out = w2 * h + b2
+dout = 2 * (out - y)
+dh = dout * w2
+dz = dh if z > 0 else 0.0
+for name, value in [("loss", (out - y) ** 2), ("dw2", dout * h), ("db2", dout), ("dw1", dz * x), ("db1", dz)]:
+    print(f"{name} {value:.2f}")` },
+    "PB1.10-train": { lesson: "PB1.10", title: "Train the network", tier: "core", minutes: 30, concepts: ["ml-backprop", "ml-chain"], requires: ["ml-layer", "ml-entropy", "ml-descent", "py-json"],
+      statement: ["The first line is the starting weights as JSON, with keys `W1`, `b1`, `W2` and `b2`. The second is a learning rate and a number of steps. Each later line is one example: its features, then its label, 0 or 1.", "The network is `sigmoid(relu(X @ W1 + b1) @ W2 + b2)`, and the loss is the mean cross-entropy. Train with every example in each step.", "Print `start L` and `end L`, the loss before and after to three decimal places, then the answers (1 if the probability is at least 0.5) split by spaces."],
+      starter: "import json\nimport sys\n\nimport numpy as np\n\nstart = json.loads(input())\nW1, b1, W2, b2 = [np.array(start[k], dtype=float) for k in (\"W1\", \"b1\", \"W2\", \"b2\")]\nrate, steps = input().split()\nrate, steps = float(rate), int(steps)\nrows = np.array([line.split() for line in sys.stdin], dtype=float)\nX, y = rows[:, :-1], rows[:, -1:]          # y is (n, 1)\n",
+      examples: [{ stdin: "{\"W1\": [[1, -1, 0.5], [-1, 1, 0.5]], \"b1\": [0, 0, 0], \"W2\": [[0.5], [0.4], [-0.3]], \"b2\": [0]}\n0.5 500\n0 0 0\n0 1 1\n1 0 1\n1 1 0", out: "start 0.589\nend 0.007\n0 1 1 0" }],
+      hidden: [{ stdin: "{\"W1\": [[1, -1]], \"b1\": [0, 0], \"W2\": [[0.1], [0.2]], \"b2\": [0.3]}\n0.2 1\n-2 1\n0.5 0\n3 1", out: "start 0.575\nend 0.552\n1 1 1" }, { stdin: "{\"W1\": [[1, -1]], \"b1\": [0, 0], \"W2\": [[0.1], [0.2]], \"b2\": [0]}\n0.3 200\n-2 1\n0.2 0\n3 1\n-0.3 0", out: "start 0.624\nend 0.024\n1 0 1 0" }],
+      hints: ["Forward: Z = X @ W1 + b1, H = np.maximum(0, Z), p = sigmoid(H @ W2 + b2). Keep all three.", "Back: dS = (p - y) / len(X), then dW2, db2, dH = dS @ W2.T, dZ = dH * (Z > 0), dW1, db1.", "Work out all four gradients before you change any weight, and clip p inside the loss only."],
+      answer: P`
+import json
+import sys
+
+import numpy as np
+
+start = json.loads(input())
+W1, b1, W2, b2 = [np.array(start[k], dtype=float) for k in ("W1", "b1", "W2", "b2")]
+rate, steps = input().split()
+rate, steps = float(rate), int(steps)
+rows = np.array([line.split() for line in sys.stdin], dtype=float)
+X, y = rows[:, :-1], rows[:, -1:]          # y is (n, 1)
+
+
+def forward():
+    Z = X @ W1 + b1
+    H = np.maximum(0, Z)
+    return Z, H, 1 / (1 + np.exp(-(H @ W2 + b2)))
+
+
+def loss():
+    p = np.clip(forward()[2], 1e-12, 1 - 1e-12)
+    return -(y * np.log(p) + (1 - y) * np.log(1 - p)).mean()
+
+
+print(f"start {loss():.3f}")
+for _ in range(steps):
+    Z, H, p = forward()
+    dS = (p - y) / len(X)
+    dW2, db2 = H.T @ dS, dS.sum(axis=0)
+    dZ = (dS @ W2.T) * (Z > 0)
+    dW1, db1 = X.T @ dZ, dZ.sum(axis=0)
+    for a, d in [(W1, dW1), (b1, db1), (W2, dW2), (b2, db2)]:
+        a -= rate * d
+print(f"end {loss():.3f}")
+print(*(forward()[2].ravel() >= 0.5).astype(int))` }
+  } });
+
+  K.add({ cards: {
+    "pb110-chain": { lesson: "PB1.10", kind: "predict", concepts: ["ml-chain"], vary: function (r) {
+      var x = 1 + r(5), w = pick(r, [-2, -1, 1, 2, 3]), v = pick(r, [-2, 2, 3]), y = w * x * v + pick(r, [-3, -2, -1, 1, 2]);
+      return { prompt: "What does this print?", src: "x, y = " + x + ", " + y + "\nw, v = " + w + ", " + v + "\nz = w * x\nout = v * z\ndout = 2 * (out - y)\ndv = dout * z\ndw = dout * v * x\nprint(out, dout)\nprint(dv, dw)", why: "Start with the slope at the output. Going back to v multiplies it by z; going back to w multiplies it by v, then by x." }; } },
+    "pb110-shapes": { lesson: "PB1.10", kind: "predict", concepts: ["ml-backprop"], vary: function (r) {
+      var n = 10 * (1 + r(9)), i = 2 + r(7), o = i + 1 + r(8);
+      return { prompt: "`S = H @ W + b`, and `dS` is the slope for `S`. What does this print?", src: "import numpy as np\n\nH = np.zeros((" + n + ", " + i + "))\nW = np.zeros((" + i + ", " + o + "))\ndS = np.zeros((" + n + ", " + o + "))\nprint((H.T @ dS).shape)\nprint((dS @ W.T).shape)\nprint(dS.sum(axis=0).shape)", why: "The gradients for W, H and b: each has the shape of the thing it belongs to." }; } },
+    "pb110-back": { lesson: "PB1.10", kind: "write", concepts: ["ml-backprop"], vary: function (r) {
+      var one = function () { var z = [], d = [], i; for (i = 0; i < 4; i++) { z.push(pick(r, [-3, -2, -1, 1, 2, 3])); d.push(1 + r(5)); } z[r(4)] = -1; z[r(4)] = 2;
+        var x = 2 + r(4), g = z.map(function (v, k) { return v > 0 ? d[k] : 0; });
+        return { stdin: x + "\n" + z.join(" ") + "\n" + d.join(" "), out: g.join(" ") + "\n" + g.map(function (v) { return v * x; }).join(" ") }; };
+      return { prompt: "A layer had one input `x`, scores `z = x * W + b`, and `h = relu(z)`. The lines are `x`, `z`, and `dh`, the slope of the loss for each `h`. Print the slope for each score, then the slope for each weight, split by spaces.", starter: "import numpy as np\n\nx = int(input())\nz = np.array(input().split(), dtype=int)\ndh = np.array(input().split(), dtype=int)\n",
+        cases: [one(), one()], answer: "import numpy as np\n\nx = int(input())\nz = np.array(input().split(), dtype=int)\ndh = np.array(input().split(), dtype=int)\ndz = dh * (z > 0)\nprint(*dz)\nprint(*(dz * x))" }; } }
+  } });
 })();
