@@ -147,15 +147,15 @@
         { list: ["Straight after learning, it is all still in your mind. Going over it again is easy, and does little.", "A few days later, some of it has slipped. Now you have to work to get it back.", "That work seems to be part of what makes it last. The full reason is still argued about."] },
         { h: "How long should the gap be?" },
         { list: ["The longer you need to remember it, the longer the gap.", "For a test next week, come back tomorrow.", "For an exam in the summer, come back tomorrow, then next week, then next month."] },
-        { callout: { t: "Your flashcards already do this", body: "A card you get right in Review goes away, and the wait usually grows each time you know it. A card you miss comes back sooner. So it is meant to feel as if you had nearly forgotten." } },
+        { callout: { t: "Your flashcards already do this", body: "A card you get right in Review goes away, and the wait usually grows each time you know it. A card you miss comes back sooner. The aim is to show you each card just as it starts to slip." } },
         { concepts: ["spacing-effect"] }
       ] },
       { t: "The case", blocks: [
         { h: "Postmen at the keyboard" },
         { p: "The British Post Office had to teach postmen to type. In one study, 72 of them were put into four groups by chance, and each group had a different timetable. Here are the two extremes." },
         { table: { head: ["Practice each day", "Hours to learn the keyboard", "So the days it took"], rows: [["1 hour", "about 35", "about 35"], ["2 hours, twice", "about 50", "about 12"]] } },
-        { list: ["An hour a day saved about 15 hours of practice.", "When everyone was asked later, the hour-a-day group was the least happy with its timetable. Slow and steady didn't feel fast."] },
-        { evidence: { tag: "robust", t: "Practice goes further when it is spread", body: "That is one study, of one skill. The same pattern has turned up again and again, with words, facts and movements.", src: "Baddeley & Longman 1978" } },
+        { list: ["An hour a day saved about 15 hours of practice.", "When everyone was asked later, the hour-a-day group was the least happy with its timetable. They had watched the others finish weeks sooner."] },
+        { evidence: { tag: "robust", t: "Practice goes further when it is spread", body: "That is one study, of one skill. Reviews that cover hundreds of experiments find the same pattern, with words, facts and movements. How much it helps depends on the task.", src: "Baddeley & Longman 1978; reviews, Cepeda and others 2006; Donovan & Radosevich 1999" } },
         { evidence: { tag: "robust", t: "The best gap grows with the wait", body: "More than 1,350 people learned 32 odd facts, went over them again after a gap, and were tested up to a year later. A gap of some days beat no gap. The best one tried was 1 day when the test was a week away, and 3 weeks when it was almost a year away.", src: "Cepeda, Vul, Rohrer, Wixted & Pashler 2008" } }
       ] },
       { t: "The pushback", blocks: [
@@ -174,7 +174,7 @@
         why: ["That may be true, but it is about your diary, not your memory.", "Same time, more days, and more is left later.", "The hours can stay the same. It is where you put them that changes."] },
       { q: "You learn one thing for next week and another for next summer. How should the gaps compare?", options: ["Longer for the summer", "Longer for next week", "The same gap for both"], a: 0,
         why: ["The further away the day you need it, the longer the best gap.", "A long gap before a near test leaves no time to come back at all.", "In the study of odd facts, the best gap went from 1 day to 3 weeks as the test moved away."] },
-      { q: "Apply · Lina has two hours to give to chemistry. The test is in ten days. Which plan should leave her with the most?", options: ["Two hours tonight, while it is still fresh", "Two hours on the evening before the test", "Half an hour on each of four of the days"], a: 2, apply: true, concept: "spacing-effect",
+      { q: "Apply · Lina has two hours to give to chemistry. The test is in ten days. Which plan should leave her with the most?", options: ["Two hours tonight, while it is still fresh", "Two hours on the evening before the test", "Half an hour on each of four days"], a: 2, apply: true, concept: "spacing-effect",
         why: ["Going over what is still fresh does little, and then ten days of forgetting follow.", "It may do for the test. Much of it will fade soon after.", "Four half hours is the same two hours, with time in between to begin to forget."] },
       { q: "Apply · Theo goes over twenty new words six times in a row. By the last round he gets them all right, with no effort. What should he conclude?", options: ["They are in his mind for now, and may not last", "They are learned, so he need not see them again", "He should do six more rounds before he stops"], a: 0, apply: true, concept: "spacing-effect",
         why: ["He has only seen them with no gap at all. Tomorrow will tell him more.", "Being easy after five rounds in a row says little about next week.", "With no gap, more rounds add little. The same time tomorrow would do more."] },
@@ -187,12 +187,12 @@
       nodes: {
         a: q("ren", "amused", "By Tuesday I'll have forgotten half of Saturday. How is that a better plan?", [
           c("Getting it back is what makes it stick.", ["getting", "stick", "back"], "b1", "You told Ren that getting it back is what makes it stick."),
-          c("It isn't. Saturday is wasted.", ["isnt", "wasted", "saturday"], "b2", "You agreed that Saturday would be wasted."),
+          c("It isn't. Saturday is wasted.", ["isnt", "wasted", "saturday"], "b2", "You agreed that Saturday would be wasted, though getting it back is what helps it last."),
           c("You'd forget it after Friday as well.", ["forget", "friday", "after"], "b2", "You pointed out that he'll forget it after Friday too.")],
           c("", [], "b1", "You answered Ren in your own words.")),
         b1: q("kurenai", "curious", "Suppose he opens his notes on Tuesday and nothing has slipped at all. What would you say about the gap?", [
           c("It could have been longer.", ["longer", "could"], "c", "You said that a gap with no forgetting could be longer."),
-          c("It was perfect. He lost nothing.", ["perfect", "lost", "nothing"], "c", "You liked a gap in which nothing was lost.")],
+          c("It was perfect. He lost nothing.", ["perfect", "lost", "nothing"], "c", "You liked a gap in which nothing was lost. It could have been a longer one.")],
           c("", [], "c", "You judged the gap by what had slipped.")),
         b2: q("kurenai", "thinking", "Say he does it all on Thursday, and Friday goes well. When will he need this history again?", [
           c("In the summer exam, months from now.", ["summer", "exam", "months"], "c", "You looked ahead to the summer exam."),
