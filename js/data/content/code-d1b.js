@@ -2144,4 +2144,627 @@ sealed class Lease(Pool pool, int number) : IDisposable
       } }
   } });
 
+  /* ================================================================
+     D1.9 Span and ref struct
+     ================================================================ */
+  K.add({ concepts: {
+    "spans": { name: "Slices without copies", lesson: "D1.9", about: "Span<T> and ReadOnlySpan<T>: a view of memory that already exists" },
+    "span-text": { name: "Reading text without new strings", lesson: "D1.9", about: "cut and parse a string through ReadOnlySpan<char>" },
+    "stack-buffers": { name: "Small buffers on the stack", lesson: "D1.9", about: "stackalloc, TryFormat, and how much was written" },
+    "ref-structs": { name: "ref structs and their limits", lesson: "D1.9", about: "a value that may never leave the stack, and one of your own" }
+  } });
+  lesson("D1.9", {
+    notes: [
+      page("The problem it solves"),
+      { ul: [
+        "To read the month from `2026-12-22` you write `int.Parse(date.Substring(5, 2))`. That makes a new string, `12`, only to throw it away.",
+        "For one date it does not matter. For a file of a million lines, cut into ten pieces each, it is ten million strings for the collector (D1.7).",
+        "A **span** is a way to say \"these characters, over there\" without copying them."
+      ] },
+      page("Core idea"),
+      run("slice", "a range of an array copies; a span does not", C`int[] marks = { 1, 2, 3, 4, 5 };
+int[] copy = marks[1..3];
+Span<int> view = marks.AsSpan(1..3);
+
+copy[0] = 99;
+view[1] = 30;
+Console.WriteLine(string.Join(" ", marks));
+Console.WriteLine($"{view.Length} items: {view[0]} {view[1]}");`),
+      { ul: [
+        "`Span<int>` is a **view** of part of the array: where it starts, and how long it is. Nothing was copied.",
+        "Writing through the view changed the array. Writing to `copy` did not.",
+        "Slicing a span gives another span: `view[1..]`. It costs the same for three items and for three million."
+      ] },
+      run("text", "the month, with and without a new string", C`string date = "2026-12-22";
+int month = 0;
+
+long cut = Bytes(() => { month = int.Parse(date.Substring(5, 2)); });
+long view = Bytes(() => { month = int.Parse(date.AsSpan(5, 2)); });
+Console.WriteLine(month);
+Console.WriteLine($"Substring: {(cut == 0 ? "nothing" : "allocates")}");
+Console.WriteLine($"AsSpan: {(view == 0 ? "nothing" : "allocates")}");
+${BYTES}`),
+      { ul: [
+        "`AsSpan` on a string gives a `ReadOnlySpan<char>`: a string never changes, so its span cannot be written to.",
+        "`int.Parse`, `double.Parse`, `DateOnly.Parse` and many others accept such a span."
+      ] },
+      page("Rules"),
+      { table: { head: ["From", "You get", "Can write?"], rows: [
+        ["an array `T[]`", "`Span<T>` or `ReadOnlySpan<T>`", "with `Span<T>`"],
+        ["a `string`", "`ReadOnlySpan<char>`", "no"],
+        ["`stackalloc T[n]`", "`Span<T>`", "yes"],
+        ["`CollectionsMarshal.AsSpan(list)`", "`Span<T>`", "yes, until the list grows"],
+        ["`[1, 2, 3]`", "either", "with `Span<T>`"]
+      ] } },
+      { ul: [
+        "C# 14 converts an array or a string to a span by itself: pass `xs` where a `ReadOnlySpan<int>` is wanted, or call a span's extension method on it.",
+        "`s[i]` outside the span throws `IndexOutOfRangeException`. `s[a..b]` or `Slice` outside it throws `ArgumentOutOfRangeException`. You can never read past the end.",
+        "A span has no LINQ. Use a `foreach`, or its own methods: `IndexOf`, `Contains`, `StartsWith`, `Trim`, `Reverse`, `Sort`, `SequenceEqual`, `CopyTo`, `Fill`."
+      ] },
+      { h: "Where a span may live" },
+      { ul: [
+        "A span may point at memory on the **stack**, which is gone when the method returns. So the compiler makes sure that no span lives longer than the memory it points at.",
+        "The means is `ref struct`. `Span<T>` is one. A `ref struct` may be a local, a parameter, a return value, or a field of **another** `ref struct`. It never goes to the heap."
+      ] },
+      { table: { head: ["Not allowed", "Error"], rows: [
+        ["a field of a class or an ordinary struct", "CS8345"],
+        ["an element of an array", "CS0611"],
+        ["a type argument, as in `List<Span<int>>`", "CS9244"],
+        ["an `object` or an interface: that would box it", "CS0029"],
+        ["captured by a lambda or a local function", "CS8175"],
+        ["still needed after an `await` or a `yield return`", "CS4007"],
+        ["returned, when it points at this method's own stack", "CS8352"]
+      ] } },
+      run("generic", "a generic method can accept one, when it promises not to box", C`Console.WriteLine(CountAll("banana", 'a'));
+Console.WriteLine(CountAll(new[] { 3, 1, 3 }, 3));
+Console.WriteLine(Describe(new Meters(4)));
+
+static int CountAll<T>(ReadOnlySpan<T> xs, T wanted) where T : IEquatable<T>
+{
+    int n = 0;
+    foreach (T x in xs) if (x.Equals(wanted)) n++;
+    return n;
+}
+
+static string Describe<T>(T thing) where T : IShow, allows ref struct => thing.Show();
+
+interface IShow { string Show(); }
+ref struct Meters(int value) : IShow { public string Show() => $"{value} m"; }`),
+      { ul: [ "`allows ref struct` (C# 13) opens a type parameter to ref structs. The method then may not box or store its argument." ] },
+      page("Variations"),
+      { h: "Work through a line" },
+      run("numbers", "find the comma, take what is before it, keep the rest", C`string line = "12,7,,30";
+int total = 0;
+long used = Bytes(() => { total = Sum(line); });
+Console.WriteLine($"{total}, {(used == 0 ? "nothing allocated" : "allocates")}");
+
+static int Sum(ReadOnlySpan<char> rest)
+{
+    int sum = 0;
+    while (!rest.IsEmpty)
+    {
+        int comma = rest.IndexOf(',');
+        ReadOnlySpan<char> field = comma < 0 ? rest : rest[..comma];
+        rest = comma < 0 ? default : rest[(comma + 1)..];
+        if (int.TryParse(field, out int n)) sum += n;
+    }
+    return sum;
+}
+${BYTES}`),
+      { ul: [ "This is the shape of almost every reader made of spans: a `rest` that gets shorter. `default` is the empty span." ] },
+      { h: "Let Split find the pieces" },
+      run("split", "Split on a span gives ranges, not strings", C`ReadOnlySpan<char> line = "Ada;Computing;91";
+foreach (Range r in line.Split(';'))
+    Console.WriteLine($"{r} is {line[r]}");
+
+Span<Range> parts = stackalloc Range[3];
+int count = line.Split(parts, ';');
+Console.WriteLine($"{count} parts, the mark is {int.Parse(line[parts[2]])}");`),
+      { h: "Ask about text without cutting it" },
+      run("ask", "patterns and comparisons work on spans", C`foreach (string s in new[] { "GET /home", "POST /login", "PING" })
+    Console.WriteLine(Kind(s));
+
+static string Kind(ReadOnlySpan<char> request)
+{
+    int space = request.IndexOf(' ');
+    ReadOnlySpan<char> verb = space < 0 ? request : request[..space];
+    return verb switch
+    {
+        "GET" => "read",
+        "POST" => $"write to {request[(space + 1)..]}",
+        _ => "unknown"
+    };
+}`),
+      { ul: [ "A string constant is a pattern for a `ReadOnlySpan<char>` too (D1.4). `s.StartsWith(\"GET\")` and `s.SequenceEqual(\"GET\")` ask the same way." ] },
+      { h: "A small buffer on the stack" },
+      run("buffer", "TryFormat writes into your buffer and says how much", C`Span<char> buffer = stackalloc char[16];
+int at = 0;
+foreach (int n in new[] { 7, 42, 1999 })
+{
+    n.TryFormat(buffer[at..], out int written);
+    at += written;
+    buffer[at++] = '.';
+}
+Console.WriteLine($"{at} of {buffer.Length}: {buffer[..at]}");
+
+Span<char> tiny = stackalloc char[2];
+Console.WriteLine(1999.TryFormat(tiny, out _));`),
+      { ul: [
+        "`stackalloc` takes room in the method's own frame. It is free, and gone when the method returns.",
+        "Its content is **undefined** until you write it. Use only the part you filled: `buffer[..at]`.",
+        "The stack is small. Keep such buffers to about a thousand bytes, and never let the user's input choose the size: `Span<char> b = n <= 256 ? stackalloc char[n] : new char[n];`.",
+        "Do not put `stackalloc` in a loop: each turn takes more room, and nothing is given back before the method ends."
+      ] },
+      { h: "A ref struct of your own" },
+      run("words", "a word reader that works with foreach and allocates nothing", C`int letters = 0;
+string text = "  spans are  views ";
+foreach (ReadOnlySpan<char> word in new Words(text)) Console.Write($"[{word}]");
+Console.WriteLine();
+
+long used = Bytes(() => { foreach (var w in new Words(text)) letters += w.Length; });
+Console.WriteLine(used == 0 ? "nothing" : "allocates");
+${BYTES}
+
+ref struct Words(ReadOnlySpan<char> text)
+{
+    private ReadOnlySpan<char> rest = text;
+    public ReadOnlySpan<char> Current { get; private set; }
+    public Words GetEnumerator() => this;
+
+    public bool MoveNext()
+    {
+        rest = rest.TrimStart(' ');
+        if (rest.IsEmpty) return false;
+        int end = rest.IndexOf(' ');
+        if (end < 0) end = rest.Length;
+        Current = rest[..end];
+        rest = rest[end..];
+        return true;
+    }
+}`),
+      { ul: [
+        "`foreach` needs `GetEnumerator`, `MoveNext` and `Current`, not an interface (D1.1). So a ref struct can be walked.",
+        "`Words` holds a span, so it **must** be a `ref struct`.",
+        "Give a ref struct a public `void Dispose()`, and `using` accepts it without `IDisposable`."
+      ] },
+      { h: "When it has to be stored: Memory<T>" },
+      run("memory", "Memory is the slice you may keep in a class", C`var page = new Page("chapter one: spans".AsMemory(13));
+Console.WriteLine(page.Title.ToString());
+Console.WriteLine(page.FirstLetter);
+
+class Page(ReadOnlyMemory<char> title)
+{
+    public ReadOnlyMemory<char> Title => title;
+    public char FirstLetter => title.Span[0];
+}`),
+      { ul: [ "`Memory<T>` is an ordinary struct: it can be a field, sit in a list, and live across an `await`. It never points at the stack. Ask it for its `.Span` when you are ready to work." ] },
+      page("Under the hood"),
+      { ul: [ "A span is two fields: a **ref** to the first item, and a length. A field that is a `ref` is allowed only in a `ref struct`. Here is one written by hand." ] },
+      run("byhand", "a span of ints, in a few lines", C`using System.Runtime.CompilerServices;
+
+int[] xs = { 1, 2, 3, 4 };
+var view = new View(ref xs[1], 2);
+view[0] = 20;
+view[1]++;
+Console.WriteLine(string.Join(" ", xs));
+try { view[2] = 0; }
+catch (IndexOutOfRangeException) { Console.WriteLine("outside the view"); }
+
+readonly ref struct View
+{
+    private readonly ref int first;
+    private readonly int length;
+
+    public View(ref int first, int length)
+    {
+        this.first = ref first;
+        this.length = length;
+    }
+
+    public ref int this[int i]
+    {
+        get
+        {
+            if (i < 0 || i >= length) throw new IndexOutOfRangeException();
+            return ref Unsafe.Add(ref first, i);
+        }
+    }
+}`),
+      { ul: [
+        "The indexer returns a `ref` (D1.6), which is why `view[1]++` reaches the array.",
+        "`Unsafe.Add` steps i items on from the first. It checks nothing, so the check above it is what keeps the view safe. The real `Span<T>` works like this, and the JIT leaves out checks it can prove are not needed.",
+        "A `ref` into an array keeps the whole array alive. If the collector moves the array, the `ref` is updated too."
+      ] },
+      { table: { head: ["Work", "Copies", "New object"], rows: [
+        ["`text.Substring(a, n)`", "n characters", "a string"],
+        ["`xs[a..b]` on an array", "b − a items", "an array"],
+        ["`span[a..b]`", "none", "none"],
+        ["`text.Split(',')`", "all of them", "an array, and a string for each part"],
+        ["`span.Split(',')`", "none", "none"],
+        ["`span.ToString()`, `span.ToArray()`", "all of them", "one"]
+      ] } },
+      page("Pitfalls"),
+      { h: "Returning your own stack — CS8352" },
+      run("pit-return", "the buffer is gone when Digits returns", C`Console.WriteLine(Digits(255).Length);
+
+static ReadOnlySpan<char> Digits(int n)
+{
+    Span<char> buffer = stackalloc char[12];
+    n.TryFormat(buffer, out int used);
+    return buffer[..used];
+}`),
+      "The message says that `buffer` *may expose referenced variables outside of their declaration scope*. Let the **caller** bring the buffer: `static int Digits(int n, Span<char> into)`. Or return a string.",
+      { h: "A span in a class — CS8345" },
+      run("pit-field", "an object lives on the heap; a span may not", C`var p = new Parser("3 + 4");
+Console.WriteLine(p.Next());
+
+class Parser(string text)
+{
+    private ReadOnlySpan<char> rest = text;
+    public char Next() => rest[0];
+}`),
+      "Make `Parser` a `ref struct`, or keep a `ReadOnlyMemory<char>`, or keep the string and a position.",
+      { h: "A span across await — CS4007" },
+      cs("the state machine would have to store the span on the heap", C`static async Task Show()
+{
+    Span<int> marks = new int[] { 4, 7 };
+    await Task.Delay(1);
+    Console.WriteLine(marks[0]);
+}`),
+      txt("what dotnet build says", C`error CS4007: Instance of type 'System.Span<int>' cannot be preserved across 'await' or 'yield' boundary.`),
+      "Finish with the span before the `await`, or keep the array, or a `Memory<int>`, and take a new span afterwards.",
+      { h: "Comparing with ==" },
+      run("pit-equal", "== asks: the same place? SequenceEqual asks: the same content?", C`ReadOnlySpan<char> a = "tea";
+ReadOnlySpan<char> b = "tea time".AsSpan(0, 3);
+Console.WriteLine($"{a == b} {a.SequenceEqual(b)} {b is "tea"}");`),
+      { h: "A slice that does not fit — ArgumentOutOfRangeException" },
+      run("pit-range", "the line is shorter than you thought", C`ReadOnlySpan<char> line = "2026-12";
+Console.WriteLine(int.Parse(line[..4]));
+Console.WriteLine(int.Parse(line.Slice(8, 2)));`),
+      "Spans do not make bad input safe. Check `line.Length`, or look for the separator with `IndexOf`.",
+      { h: "A span of a list that has grown" },
+      run("pit-stale", "the list moved to a bigger array; the span did not", C`using System.Runtime.InteropServices;
+
+var list = new List<int> { 1, 2, 3, 4 };
+Span<int> view = CollectionsMarshal.AsSpan(list);
+list.Add(5);
+view[0] = 100;
+Console.WriteLine($"view {view[0]}, list {list[0]}");`),
+      "No crash and no warning: you write to an array that nobody uses any more. Take the span after the last `Add`.",
+      page("Choosing"),
+      { table: { head: ["You need", "Use"], rows: [
+        ["to read part of a text or array, inside a method", "`ReadOnlySpan<T>`"],
+        ["to change part of an array in place", "`Span<T>`"],
+        ["to keep the slice in an object, or across an `await`", "`Memory<T>` or `ReadOnlyMemory<T>`"],
+        ["a small working buffer", "`stackalloc` into a `Span<T>`"],
+        ["to keep the text itself for later", "a `string`: call `ToString()` once"],
+        ["a line of code that runs a few times", "`Substring` and `Split`. They are easier to read"]
+      ] } },
+      page("Connections"),
+      { ul: [
+        "**Back:** 5.1 `Substring`; 5.2 `Split`; D1.1 `foreach` without an interface; D1.6 `ref`; D1.7 counting allocations.",
+        "**Next:** D1.10 more constraints; D1.14 a CSV reader that allocates nothing; 11.1 streams read into a `Span<byte>`.",
+        "**AQA:** 4.2.1.2 arrays: items side by side in memory, which is why a start and a length are enough."
+      ] },
+      page("Good practice"),
+      { ul: [
+        "Take a `ReadOnlySpan<T>` as the parameter of a method that only reads. Callers can pass an array, a string, a slice or a stack buffer.",
+        "Let the caller own the memory: `TryFormat(Span<char> into, out int written)` is the shape to copy.",
+        "Use spans where a measurement shows allocations that matter. Elsewhere the plain version is easier to read.",
+        "Turn a slice into a `string` once, at the point where you keep it."
+      ] },
+      page("Practise"),
+      { ul: [ "**Tasks:** *Add up a line*, *Turn a sentence round*, *Any base, no strings* and *Settings, pair by pair*." ] },
+      page("Quick reference"),
+      run("qr", "look, cut, parse, write", C`ReadOnlySpan<char> line = "width=120";
+int eq = line.IndexOf('=');
+ReadOnlySpan<char> key = line[..eq];
+int value = int.Parse(line[(eq + 1)..]);
+Console.WriteLine($"{key} {value}");
+
+Span<int> xs = stackalloc int[4];
+xs.Fill(2);
+xs[1..3].Clear();
+Console.WriteLine(string.Join(" ", xs.ToArray()));`),
+      { ul: [
+        "`xs.AsSpan(a..b)` views. `xs[a..b]` on an array copies.",
+        "`text.AsSpan(start, length)` · `IndexOf` · `[..i]` · `[(i + 1)..]` · `int.Parse(span)`.",
+        "A ref struct: locals, parameters, results, fields of ref structs. Never the heap.",
+        "`Memory<T>` to keep it; `.Span` to use it."
+      ] },
+      { table: { head: ["Error", "Means", "Page"], rows: [
+        ["CS8352", "a span would outlive the memory it points at", "Pitfalls"],
+        ["CS8345", "a span as a field of a class or ordinary struct", "Pitfalls"],
+        ["CS4007", "a span kept across `await` or `yield return`", "Pitfalls"],
+        ["CS8175", "a span used in a lambda or local function", "Rules"],
+        ["ArgumentOutOfRangeException", "a slice outside the span", "Pitfalls"]
+      ] } }
+    ],
+    practice: {
+      predict: [
+        { id: "p1", src: C`int[] xs = { 5, 6, 7, 8 };
+Span<int> tail = xs.AsSpan(1);
+Span<int> last = tail[^2..];
+int[] kept = last.ToArray();
+last[0] = 0;
+tail[0] = 1;
+Console.WriteLine($"{string.Join(" ", xs)} | {string.Join(" ", kept)}");`, why: "tail and last look into the same array, so both changes land in xs. ToArray made a copy before them.", concepts: ["spans"] },
+        { id: "p2", src: C`ReadOnlySpan<char> s = "id=42;x";
+int a = s.IndexOf('='), b = s.IndexOf(';');
+var piece = s[(a + 1)..b];
+Console.WriteLine($"{piece.Length} {int.Parse(piece) + 1} {s[b..].Length}");`, why: "The piece is 42. s[b..] starts at the semicolon itself, so it holds two characters.", concepts: ["span-text"] },
+        { id: "p3", src: C`Span<char> room = stackalloc char[5];
+bool one = 123.TryFormat(room, out int n);
+bool two = 456.TryFormat(room[n..], out int m);
+Console.WriteLine($"{one} {n} {two} {m} {room[..n]}");`, why: "After 123 only two places are left, so 456 does not fit: TryFormat answers false and has written 0.", concepts: ["stack-buffers"] }
+      ],
+      fill: [
+        { id: "f1", q: "Fill the gap so that the change reaches the array.", src: C`int[] xs = { 1, 2, 3 };
+var part = xs.@@(1, 2);
+part[0] = 9;
+Console.WriteLine(string.Join(" ", xs));`, out: "1 9 3", answer: "AsSpan", concepts: ["spans"] },
+        { id: "f2", q: "Fill the gap so that `Cursor` may hold a span.", src: C`var c = new Cursor("abc");
+c.Skip();
+Console.WriteLine(c.Left);
+
+@@ struct Cursor(ReadOnlySpan<char> text)
+{
+    private ReadOnlySpan<char> rest = text;
+    public void Skip() => rest = rest[1..];
+    public int Left => rest.Length;
+}`, out: "2", answer: "ref", concepts: ["ref-structs"] }
+      ],
+      bug: [
+        { id: "b1", q: "Two slices with the same letters should count as equal: it should print same.", src: C`string text = "go go";
+ReadOnlySpan<char> a = text.AsSpan(0, 2), b = text.AsSpan(3, 2);
+Console.WriteLine(a == b ? "same" : "different");`, out: "same", fixedText: "prints same", why: "== on spans asks whether they are the same piece of memory. Use a.SequenceEqual(b) to compare the content.", concepts: ["spans"] },
+        { id: "b2", q: "It should print the number that was written: 95.", src: C`Span<char> buffer = stackalloc char[6];
+buffer.Fill('-');
+95.TryFormat(buffer, out int written);
+Console.WriteLine(buffer.ToString());`, out: "95", fixedText: "prints 95", why: "The buffer is longer than the number. Only the first `written` characters belong to it: buffer[..written].ToString().", concepts: ["stack-buffers"] }
+      ]
+    },
+    flashcards: [
+      ["What is a Span<T>?", "A view of items that lie side by side in memory: a reference to the first one, and a length."],
+      ["What is the difference between xs[1..3] and xs.AsSpan(1..3) on an array?", "The range makes a new array with copies. The span looks at the same items."],
+      ["What does a string's AsSpan return?", "A ReadOnlySpan<char>: a view of its characters that cannot be written to."],
+      ["What is a ref struct?", "A struct that can never be on the heap: no class field, no boxing, no lambda capture, no life across await."],
+      ["Why may a method not return a span of its own stackalloc?", "The memory is gone when the method returns, so the span would point at nothing."],
+      ["What does `==` compare on two spans?", "Whether they are the same memory and length. SequenceEqual compares the content."],
+      ["Which type do you use to keep a slice in a class?", "Memory<T> or ReadOnlyMemory<T>; take its Span when you work with it."],
+      ["What is in a buffer just after stackalloc?", "Nothing you can rely on: write before you read."],
+      ["What does TryFormat do when the buffer is too small?", "It returns false, and no exception is thrown."],
+      ["What does Split on a ReadOnlySpan<char> give you?", "Ranges, one for each part. Use line[range] to see the text."]
+    ],
+    quiz: [
+      { q: "You take a slice of 1,000 items from a span of 1,000,000. What is copied?", opts: ["1,000 items", "1,000,000 items", "no items at all", "one item, the first"], ans: 2, why: "A slice is a new start and a new length over the same memory." },
+      { q: "Why does `class Reader { Span<byte> data; }` not compile?", opts: ["Span<byte> needs a constructor", "a span may point into the stack", "a class may not hold a struct", "byte is not allowed in a span"], ans: 1, why: "Spans are ref structs and never go to the heap, where every object of a class lives." },
+      { q: "A method needs an async read into a buffer it keeps in a field. Which type fits?", opts: ["Memory<byte>", "Span<byte>", "ref byte", "ReadOnlySpan<byte>"], ans: 0, why: "Memory<T> is an ordinary struct, so it may be a field and live across an await." },
+      { q: "`Span<int> xs = stackalloc int[n];` where the user types n. What is the danger?", opts: ["the numbers start at zero", "the collector frees it too early", "it is slower than a new array", "a large n overflows the stack"], ans: 3, why: "The stack is small, and running out of it ends the program with no chance to catch it. Cap n, and use an array above the cap." },
+      { q: "Which call still allocates?", opts: ["int.Parse(line.AsSpan(0, 4))", "line.AsSpan().Trim().ToString()", "line.AsSpan().IndexOf(';')", "line.AsSpan()[2..6].Length"], ans: 1, why: "ToString builds a new string from the slice. The other three only look at the characters." }
+    ]
+  });
+  K.add({ tasks: {
+    "D1.9-sum": { lesson: "D1.9", title: "Add up a line", tier: "core", minutes: 20, concepts: ["span-text"],
+      statement: ["Write `static int Sum(ReadOnlySpan<char> line)`. The line holds whole numbers separated by semicolons, with spaces around some of them. A piece that is not a number counts as 0. It must allocate **nothing**.", "The starter reads the line, prints the sum and says whether a call allocated."],
+      starter: C`string line = Console.ReadLine() ?? "";
+int sum = 0;
+long used = Bytes(() => { sum = Sum(line); });
+Console.WriteLine($"{sum}, {(used == 0 ? "allocates nothing" : "allocates")}");
+
+static int Sum(ReadOnlySpan<char> line) =>
+    line.ToString().Split(';').Sum(p => int.TryParse(p, out int n) ? n : 0);
+${BYTES}
+`,
+      examples: [{ stdin: "12; 7 ;x;-4", out: "15, allocates nothing" }],
+      hidden: [{ stdin: "", out: "0, allocates nothing" }, { stdin: "5", out: "5, allocates nothing" }, { stdin: ";;8;", out: "8, allocates nothing" }, { stdin: "1000000;1;1", out: "1000002, allocates nothing" }],
+      rules: [uses(/int\s+Sum\s*\(\s*ReadOnlySpan<\s*char\s*>/, "Keep Sum(ReadOnlySpan<char> line)."), uses(/GetAllocatedBytesForCurrentThread/, "Keep the measuring method as it is.", "measure"), noUse(/\.ToString\s*\(\s*\)\s*\.|Substring|\.ToArray\s*\(/, "No new strings or arrays: slice the span.")],
+      hints: ["Keep a span called rest. While it is not empty, find the next ';' with rest.IndexOf(';').", "field = at < 0 ? rest : rest[..at]; then rest = at < 0 ? default : rest[(at + 1)..];", "int.TryParse(field, out int n) takes the span as it is, and ignores spaces around the number. Or: foreach (Range r in line.Split(';')) and line[r]."],
+      answer: C`string line = Console.ReadLine() ?? "";
+int sum = 0;
+long used = Bytes(() => { sum = Sum(line); });
+Console.WriteLine($"{sum}, {(used == 0 ? "allocates nothing" : "allocates")}");
+
+static int Sum(ReadOnlySpan<char> line)
+{
+    int total = 0;
+    ReadOnlySpan<char> rest = line;
+    while (!rest.IsEmpty)
+    {
+        int at = rest.IndexOf(';');
+        ReadOnlySpan<char> field = at < 0 ? rest : rest[..at];
+        rest = at < 0 ? default : rest[(at + 1)..];
+        if (int.TryParse(field, out int n)) total += n;
+    }
+    return total;
+}
+${BYTES}` },
+    "D1.9-round": { lesson: "D1.9", title: "Turn a sentence round", tier: "core", minutes: 20, concepts: ["spans"],
+      statement: ["Write `static void TurnRound(Span<char> text)`, which puts the **words** of a sentence in the opposite order **in place**: `one two three` becomes `three two one`. Words are separated by single spaces. Make no new array and no new string.", "There is a neat way: reverse all the characters, and then reverse each word. The starter reads a line into a `char[]`, calls `TurnRound` and prints the result; then it turns only the part after the first space, as `head | tail`, or `-` when there is no space."],
+      starter: C`char[] text = (Console.ReadLine() ?? "").ToCharArray();
+TurnRound(text);
+Console.WriteLine(new string(text));
+
+int space = Array.IndexOf(text, ' ');
+if (space < 0) Console.WriteLine("-");
+else
+{
+    TurnRound(text.AsSpan(space + 1));
+    Console.WriteLine($"{new string(text, 0, space)} | {new string(text, space + 1, text.Length - space - 1)}");
+}
+
+static void TurnRound(Span<char> text)
+{
+}
+`,
+      examples: [{ stdin: "one two three", out: "three two one\nthree | one two" }],
+      hidden: [{ stdin: "word", out: "word\n-" }, { stdin: "", out: "\n-" }, { stdin: "a bc def g", out: "g def bc a\ng | a bc def" }],
+      rules: [uses(/void\s+TurnRound\s*\(\s*Span<\s*char\s*>/, "Keep TurnRound(Span<char> text)."), noUse(/\.Split\s*\(|\.ToArray\s*\(|new\s+char\s*\[|string\.Join|\.ToString\s*\(/, "In place: no Split, no new array, no new string.")],
+      hints: ["text.Reverse(); on a Span<char> reverses it in place. Now every word is in the right place, but backwards.", "Walk with a start: find the next space from start on: int end = text[start..].IndexOf(' ');", "The word is text[start..(start + end)], or text[start..] when end is -1. Reverse it, and move start past the space."],
+      answer: C`char[] text = (Console.ReadLine() ?? "").ToCharArray();
+TurnRound(text);
+Console.WriteLine(new string(text));
+
+int space = Array.IndexOf(text, ' ');
+if (space < 0) Console.WriteLine("-");
+else
+{
+    TurnRound(text.AsSpan(space + 1));
+    Console.WriteLine($"{new string(text, 0, space)} | {new string(text, space + 1, text.Length - space - 1)}");
+}
+
+static void TurnRound(Span<char> text)
+{
+    text.Reverse();
+    Span<char> rest = text;
+    while (!rest.IsEmpty)
+    {
+        int end = rest.IndexOf(' ');
+        if (end < 0)
+        {
+            rest.Reverse();
+            return;
+        }
+        rest[..end].Reverse();
+        rest = rest[(end + 1)..];
+    }
+}` },
+    "D1.9-base": { lesson: "D1.9", title: "Any base, no strings", tier: "core", minutes: 25, concepts: ["stack-buffers"],
+      statement: ["Write `static bool TryWrite(int n, int radix, Span<char> into, out int written)`. It writes n (0 or more) in base `radix` (2 to 16, digits `0`–`9` then `A`–`F`) at the start of `into` and says how many characters it used. When there is not enough room it returns false, with `written` 0.", "Read lines `N RADIX ROOM` up to an empty line. For each, make a buffer of ROOM characters (at most 32) with `stackalloc`, and print the digits, or `no room`."],
+      starter: C`Span<char> buffer = stackalloc char[32];
+string? line;
+while ((line = Console.ReadLine()) is not null && line != "")
+{
+    string[] p = line.Split(' ');
+    Span<char> room = buffer[..int.Parse(p[2])];
+}
+`,
+      examples: [{ stdin: "10 2 8\n255 16 2\n255 2 7\n0 2 1", out: "1010\nFF\nno room\n0" }],
+      hidden: [{ stdin: "2147483647 2 32\n2147483647 16 7", out: "1111111111111111111111111111111\nno room" }, { stdin: "7 8 1\n8 8 1\n8 8 2\n0 10 0", out: "7\nno room\n10\nno room" }],
+      rules: [uses(/bool\s+TryWrite\s*\(\s*int\s+\w+\s*,\s*int\s+\w+\s*,\s*Span<\s*char\s*>\s+\w+\s*,\s*out\s+int/, "Write TryWrite(int n, int radix, Span<char> into, out int written)."), uses(/stackalloc/, "Keep the buffer on the stack.", "stackalloc"), noUse(/Convert\.ToString|\.Insert\s*\(|\+=\s*"|new\s+char\s*\[|StringBuilder/, "Work out the digits yourself, in the buffer.")],
+      hints: ["The last digit is n % radix, and n / radix is the rest. A do … while loop gives 0 its one digit.", "The digits come out backwards. Fill into[used++] and, at the end, into[..used].Reverse();", "Before each digit: if (used == into.Length) { written = 0; return false; }. A digit is \"0123456789ABCDEF\"[n % radix]."],
+      answer: C`Span<char> buffer = stackalloc char[32];
+string? line;
+while ((line = Console.ReadLine()) is not null && line != "")
+{
+    string[] p = line.Split(' ');
+    Span<char> room = buffer[..int.Parse(p[2])];
+    if (TryWrite(int.Parse(p[0]), int.Parse(p[1]), room, out int written))
+        Console.WriteLine(room[..written].ToString());
+    else
+        Console.WriteLine("no room");
+}
+
+static bool TryWrite(int n, int radix, Span<char> into, out int written)
+{
+    written = 0;
+    int used = 0;
+    do
+    {
+        if (used == into.Length) return false;
+        into[used++] = "0123456789ABCDEF"[n % radix];
+        n /= radix;
+    }
+    while (n > 0);
+    into[..used].Reverse();
+    written = used;
+    return true;
+}` },
+    "D1.9-pairs": { lesson: "D1.9", title: "Settings, pair by pair", tier: "stretch", minutes: 30, concepts: ["ref-structs", "span-text"],
+      statement: ["Write a `ref struct Pairs` that walks settings such as `width=120&dark&name=Ada` with `foreach`, allocating **nothing**. After each `MoveNext`, `Current` is a `Pair`: a `readonly ref struct` of your own with two `ReadOnlySpan<char>` properties, `Key` and `Value`. A part without `=` has an empty value; empty parts are skipped; only the first `=` counts.", "The starter prints each pair as `KEY: VALUE` (`-` for an empty value), then `N pairs`, and whether counting them allocated."],
+      starter: C`string text = Console.ReadLine() ?? "";
+foreach (Pair p in new Pairs(text))
+    Console.WriteLine($"{p.Key}: {(p.Value.IsEmpty ? "-" : p.Value)}");
+
+int count = 0;
+long used = Bytes(() =>
+{
+    count = 0;
+    foreach (Pair p in new Pairs(text)) count++;
+});
+Console.WriteLine($"{count} pairs, {(used == 0 ? "allocates nothing" : "allocates")}");
+${BYTES}
+`,
+      examples: [{ stdin: "width=120&dark&name=Ada", out: "width: 120\ndark: -\nname: Ada\n3 pairs, allocates nothing" }],
+      hidden: [{ stdin: "", out: "0 pairs, allocates nothing" }, { stdin: "&&a=1&&b=&", out: "a: 1\nb: -\n2 pairs, allocates nothing" }, { stdin: "sum=1+1=2", out: "sum: 1+1=2\n1 pairs, allocates nothing" }],
+      rules: [uses(/ref\s+struct\s+Pairs\b/, "Pairs is a ref struct."), uses(/readonly\s+ref\s+struct\s+Pair\b/, "Pair is a readonly ref struct.", "pair"), uses(/GetAllocatedBytesForCurrentThread/, "Keep the measuring method as it is.", "measure"), noUse(/Substring|\.ToString\s*\(/, "No new strings: Key and Value are slices.")],
+      hints: ["readonly ref struct Pair(ReadOnlySpan<char> key, ReadOnlySpan<char> value) { public ReadOnlySpan<char> Key { get; } = key; public ReadOnlySpan<char> Value { get; } = value; }", "Pairs keeps rest, has GetEnumerator() => this, and Current as a property of type Pair. A ref struct may hold another ref struct.", "MoveNext: while rest is not empty, cut off the part before the next '&'; skip it if it is empty; otherwise look for '=' in it, set Current and return true. After the loop, return false."],
+      answer: C`string text = Console.ReadLine() ?? "";
+foreach (Pair p in new Pairs(text))
+    Console.WriteLine($"{p.Key}: {(p.Value.IsEmpty ? "-" : p.Value)}");
+
+int count = 0;
+long used = Bytes(() =>
+{
+    count = 0;
+    foreach (Pair p in new Pairs(text)) count++;
+});
+Console.WriteLine($"{count} pairs, {(used == 0 ? "allocates nothing" : "allocates")}");
+${BYTES}
+
+readonly ref struct Pair(ReadOnlySpan<char> key, ReadOnlySpan<char> value)
+{
+    public ReadOnlySpan<char> Key { get; } = key;
+    public ReadOnlySpan<char> Value { get; } = value;
+}
+
+ref struct Pairs(ReadOnlySpan<char> text)
+{
+    private ReadOnlySpan<char> rest = text;
+    public Pair Current { get; private set; }
+    public Pairs GetEnumerator() => this;
+
+    public bool MoveNext()
+    {
+        while (!rest.IsEmpty)
+        {
+            int and = rest.IndexOf('&');
+            ReadOnlySpan<char> part = and < 0 ? rest : rest[..and];
+            rest = and < 0 ? default : rest[(and + 1)..];
+            if (part.IsEmpty) continue;
+            int eq = part.IndexOf('=');
+            Current = eq < 0 ? new Pair(part, default) : new Pair(part[..eq], part[(eq + 1)..]);
+            return true;
+        }
+        return false;
+    }
+}` }
+  }, cards: {
+    "uD19-view": { title: "View or copy of the array?", lesson: "D1.9", concepts: ["spans"], kind: "predict",
+      vary: function (r, n) {
+        var xs = [1 + r(9), 1 + r(9), 1 + r(9), 1 + r(9), 1 + r(9)], a = r(3), b = a + 2, v = 10 + r(80);
+        var how = [["a range of the array", "int[] part = xs[" + a + ".." + b + "];"], ["a span", "Span<int> part = xs.AsSpan(" + a + ".." + b + ");"], ["a slice of a span", "Span<int> all = xs;\nSpan<int> part = all.Slice(" + a + ", 2);"]][n % 3];
+        return { prompt: "What does this print?", label: how[0], params: [],
+          src: "int[] xs = { " + xs.join(", ") + " };\n" + how[1] + "\npart[1] = " + v + ";\nxs[" + a + "] = 0;\nConsole.WriteLine($\"{string.Join(\" \", xs)} | {part[0]} {part[1]}\");",
+          hint: "A range of an array is a new array. A span looks at the old one, so changes show on both sides." };
+      } },
+    "uD19-text": { title: "Read it without cutting it", lesson: "D1.9", concepts: ["span-text"], kind: "write",
+      vary: function (r, n) {
+        var sep = pick(r, [",", ";", "/", "|"]), job = [["Total", "the sum"], ["Largest", "the largest"], ["Count", "how many there are above " + (5 + r(10))]][n % 3], lim = parseInt((/\d+/.exec(job[1]) || [0])[0], 10);
+        var go = function (xs) { return n % 3 === 0 ? xs.reduce(function (a, b) { return a + b; }, 0) : n % 3 === 1 ? Math.max.apply(Math, xs) : xs.filter(function (x) { return x > lim; }).length; };
+        var lists = [[3 + r(9), 20 + r(9), 1 + r(5)], [7 + r(20)], [15 + r(9), 2, 40, 8 + r(9), 1]];
+        var starter = "string line = Console.ReadLine() ?? \"\";\nint answer = 0;\nlong used = Bytes(() => { answer = " + job[0] + "(line); });\nConsole.WriteLine($\"{answer} {(used == 0 ? \"nothing\" : \"allocates\")}\");\n" + BYTES + "\n";
+        var each = ["result += n;", "result = Math.Max(result, n);", "if (n > " + lim + ") result++;"][n % 3];
+        return { prompt: "Write `static int " + job[0] + "(ReadOnlySpan<char> line)`. The line holds positive whole numbers separated by `" + sep + "`; return " + job[1] + ". It must allocate nothing.", label: job[0] + ", separated by " + sep, params: [job[0], sep], starter: starter,
+          cases: lists.map(function (xs) { return { stdin: xs.join(sep), out: go(xs) + " nothing" }; }),
+          rules: [{ id: "span", test: function (s) { return /\(\s*ReadOnlySpan<\s*char\s*>/.test(s); }, msg: "Take the line as a ReadOnlySpan<char>." }],
+          hint: "foreach (Range r in line.Split('" + sep + "')) and int.Parse(line[r]). Or walk with IndexOf and a rest that gets shorter.",
+          answer: starter + "\nstatic int " + job[0] + "(ReadOnlySpan<char> line)\n{\n    int result = 0;\n    foreach (Range r in line.Split('" + sep + "'))\n    {\n        int n = int.Parse(line[r]);\n        " + each + "\n    }\n    return result;\n}" };
+      } },
+    "uD19-buffer": { title: "How much was written?", lesson: "D1.9", concepts: ["stack-buffers"], kind: "predict",
+      vary: function (r, n) {
+        var a = pick(r, [7, 42, 150, 2027]), b = pick(r, [5, 88, 316, 4096]), size = 4 + r(4);
+        return { prompt: "What does this print?", label: "two numbers in " + size + " places", params: [],
+          src: "Span<char> room = stackalloc char[" + size + "];\nroom.Fill('.');\nint at = 0;\nforeach (int n in new[] { " + a + ", " + b + " })\n{\n    if (n.TryFormat(room[at..], out int written)) at += written;\n    else Console.WriteLine($\"{n} does not fit\");\n}\nConsole.WriteLine($\"{at} {room[..at]}\");",
+          hint: "TryFormat writes only when the whole number fits in the slice it is given. room[at..] is what is left." };
+      } },
+    "uD19-refstruct": { title: "Follow the reader", lesson: "D1.9", concepts: ["ref-structs"], kind: "predict",
+      vary: function (r, n) {
+        var words = pick(r, [["red", "green", "blue"], ["one", "two", "three"], ["north", "east", "south"]]), sep = pick(r, ["-", ":", "+"]), copy = n % 2 === 0;
+        return { prompt: "What does this print?", label: copy ? "a second reader is a copy" : "one reader, by ref", params: [],
+          src: "var a = new Reader(\"" + words.join(sep) + "\");\nConsole.WriteLine(a.Next().ToString());\n" + (copy ? "var b = a;\n" : "ref Reader b = ref a;\n") + "Console.WriteLine(b.Next().ToString());\nConsole.WriteLine(a.Next().ToString());\n\nref struct Reader(ReadOnlySpan<char> text)\n{\n    private ReadOnlySpan<char> rest = text;\n    public ReadOnlySpan<char> Next()\n    {\n        int at = rest.IndexOf('" + sep + "');\n        var part = at < 0 ? rest : rest[..at];\n        rest = at < 0 ? default : rest[(at + 1)..];\n        return part;\n    }\n}",
+          hint: "A ref struct is still a struct: assigning it copies its place in the text. A ref local is a second name for the same one." };
+      } }
+  } });
+
 })();
