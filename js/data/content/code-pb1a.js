@@ -971,7 +971,7 @@ for step in range(1, 31):
       { ul: [
         "The **loss** is the number we want small.",
         "The **gradient** is its slope. Negative here means the loss falls as `w` grows, so we should go right.",
-        "`w = w - rate * gradient(w)` always goes downhill: the minus sign turns the slope round.",
+        "`w = w - rate * gradient(w)` always heads downhill: the minus sign turns the slope round.",
         "Near the bottom the slope is gentle, so the steps shrink by themselves."
       ] },
       page("Rules"),
@@ -1415,7 +1415,8 @@ odds = []
 for hours in [4, 5, 6]:
     p = 1 / (1 + np.exp(-(w * hours + b)))
     odds.append(p / (1 - p))
-    print(f"{hours} hours: p = {p:.2f}, odds = {odds[-1]:.2f}, log-odds = {np.log(odds[-1]):.2f}")
+    print(f"{hours} hours: p = {p:.2f}, odds = {odds[-1]:.2f}, "
+          f"log-odds = {np.log(odds[-1]):.2f}")
 print(f"each time times {odds[1] / odds[0]:.2f}, which is e to the {w}")`),
       { ul: [ "**Odds** are p against 1 - p. The score *is* the log of the odds, and each unit of `x` adds `w` to it." ] },
       { h: "Moving the threshold" },
@@ -1476,7 +1477,7 @@ print("loss if the answer is class 1:", round(-np.log(p[1]), 3))`),
 p = 0.8
 if p = 0.8:
     print("likely")`),
-      { h: "log of 0 — ValueError, or nan in NumPy" },
+      { h: "log of 0 — ValueError, or a nan loss in NumPy" },
       run("pit-log", "clip the probability first", P`
 import math
 
