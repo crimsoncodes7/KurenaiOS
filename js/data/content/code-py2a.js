@@ -53,7 +53,7 @@ except ValueError as e:
       { ul: [
         "`catch` is `except`; `throw` is `raise`.",
         "Name the type. `except ValueError:` catches that type and its subclasses, nothing else.",
-        "Several types in one clause go in a tuple: `except (ValueError, ZeroDivisionError):`.",
+        "Several types in one clause go in a tuple: `except (ValueError, ZeroDivisionError):`. From Python 3.14 the brackets may be left out, unless there is an `as`.",
         "Clauses are tried top to bottom, and only the first match runs. Put the narrow one first.",
         "The name in `as e` disappears when its `except` block ends. Copy the message out if you need it later.",
         "Catch only where you can do something useful. Otherwise let it travel up."
