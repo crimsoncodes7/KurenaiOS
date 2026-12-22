@@ -36,14 +36,15 @@ const of = (total, pct) => whole(total * pct / 100);
 const SUMS = {
   "F2.1": {
     /* the ends and the middle of the dial; the jar of 100; the said levels; an app's 30%; 71 and 72
-       as two numbers nobody can tell apart; 1,000 raffle tickets; 20 claims at each level */
+       as two numbers nobody can tell apart; 1,000 raffle tickets with one prize; an invented record
+       of 100 claims at each level, right 60, 70 and 80 times; 20 predictions at 90% */
     given: [0, 50, 100, 95, 70, 60, 80, 90, 10, 99, 30, 71, 72, 20, 1000],
     says: [
-      ...[[60, 12], [80, 14], [99, 16]].map(([, right]) => right + " of 20, or " + share(right, 20 - right)),
       "90% of 20 is " + of(20, 90), "About " + of(20, 90), "About " + of(20, 50),
       "You are " + share(999, 1, 1) + " sure it has lost",
       "wrong one day in " + ["", "", "two", "three", "four", "five"][whole(100 / (100 - 80))]
-    ]
+    ],
+    rows: [[60, 60], [80, 70], [99, 80]].map(([said, right]) => [said + "% sure", right + " times", said - right > 15 ? "far too sure" : said > right ? "too sure" : "spot on"])
   },
   "F2.2": {
     /* 1 in 100 are foxes, the lantern 99% right for both; 1 in 1,000 and 1 in 2 for the other towns;

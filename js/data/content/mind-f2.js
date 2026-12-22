@@ -44,7 +44,7 @@
       "Names a belief, or a moment, where your answer would change") });
   R("calibration", {
     explain: { q: "Explain to a friend how to find out whether someone is well calibrated." },
-    evaluate: judge("Two friends predict quiz scores. Noor says 60% every time and is right 60% of the time. Eli says 90% or 10%, and is right a bit less often than he says.",
+    evaluate: judge("Two friends give the home team's chance before every match. Noor always says 60%, and home teams do win 60% of the time. Eli says 90% or 10%, and he is a bit too sure: his 90% teams win about 80% of the time.",
       "Whose predictions would you rather have?",
       "Picks one, and says what makes those predictions more use to you",
       "Says what someone who picked the other would point to",
@@ -70,8 +70,8 @@
       ] },
       { t: "The case", blocks: [
         { h: "Are your numbers any good?" },
-        { p: "One claim can't tell you. Keep a record of many. Here is an invented one, with 20 claims at each level." },
-        { table: { head: ["She said", "She was right", "So at that level she is"], rows: [["60% sure", "12 of 20, or 60%", "spot on"], ["80% sure", "14 of 20, or 70%", "a little too sure"], ["99% sure", "16 of 20, or 80%", "far too sure"]] } },
+        { p: "One claim can't tell you. Keep a record of many. Here is an invented one, with 100 claims at each level." },
+        { table: { head: ["She said", "Right, out of 100", "So at that level she is"], rows: [["60% sure", "60 times", "spot on"], ["80% sure", "70 times", "too sure"], ["99% sure", "80 times", "far too sure"]] } },
         { list: ["Well calibrated: the first two columns match.", "Overconfident: right less often than you said."] },
         { evidence: { tag: "robust", t: "\"Certain\" is often wrong", body: "People answered general-knowledge questions and said how sure they were. When they said they were certain, they were wrong far more often than certainty allows. How big the gap is depends a lot on which questions are asked.", src: "Fischhoff, Slovic & Lichtenstein 1977; on the choice of questions, Gigerenzer, Hoffrage & Kleinbölting 1991" } },
         { evidence: { tag: "robust", t: "Some people are well calibrated", body: "When experienced weather forecasters gave a chance of rain, it rained about that often. They make the same kind of forecast again and again, and soon find out whether they were right.", src: "Murphy & Winkler 1977, US forecasters" } }
@@ -81,7 +81,7 @@
         { p: "Nobody can feel the difference between 71% and 72%. So why pretend?" },
         { list: ["Fair. Use round numbers: 60, 70, 80, 90.", "But 60% and 90% call for different actions, and \"probably\" hides which one you mean.", "A number can be shown to be wrong. \"Probably\" never can."] },
         { h: "Is being nearly certain enough to know?" },
-        { list: ["A raffle has 1,000 tickets. You hold one. You are 99.9% sure it has lost.", "Most people still won't say \"I know it lost\" before the draw.", "So knowing may be more than having a high number. Philosophers still argue about what the extra is."] }
+        { list: ["A raffle has 1,000 tickets and one prize. You hold one ticket. You are 99.9% sure it has lost.", "Most people still won't say \"I know it lost\" before the draw.", "So knowing may be more than having a high number. Philosophers still argue about what the extra is."] }
       ] },
       { t: "Check", kind: "check" },
       { t: "Close", kind: "close" }
@@ -93,8 +93,8 @@
         why: ["That would mean she was less sure than she should have been.", "90% of 20 is 18. A few misses are part of the deal.", "That is what 50% would look like. She would be badly overconfident."] },
       { q: "Apply · An app gives a 30% chance of rain. It rains. Was the app wrong?", options: ["Yes: it said it wouldn't rain", "No: rain proves that it was right", "You can't tell from one day"], a: 2, apply: true, concept: "calibration",
         why: ["It didn't say that. It said rain was less likely than not, but quite possible.", "One wet day doesn't show that 30% was the right number either.", "Look at all its 30% days. If it rained on about 30% of them, the app is well calibrated."] },
-      { q: "Apply · Ren says, \"I'm 100% sure the café is open.\" You show him a photo of a \"Closed\" sign from this morning. If he meant 100%, what should he do?", options: ["Drop to about 50%", "Stay at 100%", "Drop to 0%"], a: 1, apply: true, concept: "credence",
-        why: ["That would be sensible, but it means that he was never at 100%.", "Absurd, and that is the point. 100% leaves no room for any evidence, even a photo.", "That swaps one certainty for another. Moving at all shows he wasn't at 100%."] }
+      { q: "Apply · Ren says, \"I'm 100% sure the café is open.\" You show him a photo of a \"Closed\" sign from this morning. If he really meant 100%, where does the photo leave him?", options: ["Down at about 50%", "Still at 100%", "Down at 0%"], a: 1, apply: true, concept: "credence",
+        why: ["A drop would be sensible, but it would show that he was never at 100%.", "Absurd, and that is the point. 100% leaves no room for any evidence, even a photo.", "That swaps one certainty for another. Moving at all shows he wasn't at 100%."] }
     ],
     stories: "Give two characters the same belief and different numbers. The one at 60% checks the door. The one at 99% walks through it.",
     ref: "Credence: how sure you are, from 0% to 100%. Keep off both ends. Calibration: of the things you call 80% likely, about 80% turn out true.",
@@ -119,7 +119,7 @@
           c("It depends on what you'd seen so far.", ["depend", "seen", "evidence"], "e1", "You judged the number by the evidence he had.")],
           c("", [], "e1", "You answered Ren in your own words.")),
         e1: end("kurenai", "pleased", "So judge a number by the evidence behind it, and a person by all their numbers. Next: where a starting number comes from."),
-        e2: end("kurenai", "thinking", "Then a forecaster who says 80% is wrong one day in five, however good she is. Keep that in mind for F2.2.")
+        e2: end("kurenai", "thinking", "Then a well-calibrated forecaster who says 80% is wrong one day in five, and she is doing her job perfectly.")
       } }
   });
 
@@ -172,7 +172,7 @@
       ] },
       { t: "The idea", blocks: [
         { h: "Don't calculate. Count." },
-        { p: "Send 10,000 townsfolk past the lantern." },
+        { p: "Send 10,000 townsfolk past the lantern. (When a test says yes, that is called a positive. Here, a glow is a positive.)" },
         { freq: { n: 10000, base: 10, hit: 99, wrong: 1, crowd: "townsfolk", has: ["fox", "foxes"], not: ["person", "people"], pos: "lantern glows", neg: "lantern dark", caption: "Of 10,000 townsfolk, 100 are foxes. The lantern gets 1 in 100 of each group wrong." } },
         { list: ["The lantern glows for 99 foxes.", "It also glows for 99 people, by mistake.", "So it glows 198 times, and 99 of those are foxes.", "Exactly half. When it glows, your friend is as likely a person as a fox."] },
         { callout: { t: "The base rate did that", body: "Only 1% of the town are foxes. The lantern is rarely wrong about a person, but there are so many people that its few mistakes match its hits." } },
