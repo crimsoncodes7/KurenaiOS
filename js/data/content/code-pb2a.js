@@ -282,7 +282,7 @@ print("honest", (train - train.mean()) / train.std())`),
       page("Choosing"),
       { table: { head: ["Situation", "Reasonable choice"], rows: [["a few gaps, plenty of rows", "drop the rows (training only)"], ["many gaps, or gaps that may mean something", "fill, and add a was-missing column"], ["skewed numbers", "median rather than mean"], ["a category with few values", "one-hot"], ["a date", "parts of it, or days since a fixed date"], ["the future is what you predict", "split by time"], ["the same thing appears in many rows", "keep all its rows on one side of the split"]] } },
       page("Connections"),
-      { ul: [ "**Back:** PY2.4 — reading CSV files. PB1.1 — holding back a test set; PB1.2 — standardising.", "**Maths:** median, quartiles and outliers are your statistics, used on a table.", "**Next:** PB2.2 packs the \"learn from training, apply to test\" rule into objects that cannot forget it." ] },
+      { ul: [ "**Back:** PY2.3 — reading CSV files. PB1.1 — holding back a test set; PB1.2 — standardising.", "**Maths:** median, quartiles and outliers are your statistics, used on a table.", "**Next:** PB2.2 packs the \"learn from training, apply to test\" rule into objects that cannot forget it." ] },
       page("Good practice"),
       { ul: [ "Never edit the original file. Cleaning is a program, so it can be run again.", "Count the rows before and after each step, and know where they went.", "Write down what each column means and when it becomes known.", "A score that seems too good is a bug until shown otherwise." ] },
       page("Practise"),
@@ -456,7 +456,7 @@ class Centroid:
   K.lesson("PB2.2", {
     notes: [
       page("The problem it solves"),
-      { ul: [ "You have written regression, k-NN and trees by hand. Each had its own function names, its own shapes and its own place to standardise.", "**scikit-learn** gives every model the same few methods, so you can swap one for another and join steps together.", "It runs on your own computer (`uv add scikit-learn`); the app has NumPy only, so here you build the same interface yourself." ] },
+      { ul: [ "You have written regression, k-NN and trees by hand. Each had its own function names, its own shapes and its own place to standardise.", "**scikit-learn** gives every model the same few methods, so you can swap one for another and join steps together.", "It runs on your own computer (`uv add scikit-learn`); the app does not have it, so here you build the same interface yourself." ] },
       page("Core idea"),
       { table: { head: ["Method", "Who has it", "What it does"], rows: [["`fit(X, y)`", "everything", "learns from data, returns the object"], ["`predict(X)`", "models", "answers for new rows"], ["`transform(X)`", "preparers", "changes the data"], ["`score(X, y)`", "models", "one number: accuracy, or R² for regression"]] } },
       { ul: [ "An object with `fit` is an **estimator**. What it learned is kept in attributes ending in `_`, such as `mean_`.", "`X` is a table (rows, columns), even with one column. `y` is a list of answers." ] },
@@ -746,7 +746,7 @@ print(Scaler().fit(test).transform(test).round(2).ravel())`, "", KF),
       page("Choosing"),
       { table: { head: ["First try", "When"], rows: [["a baseline (most common answer)", "always, before anything"], ["logistic or linear regression", "you want something simple and readable"], ["k-nearest neighbours", "few columns, oddly shaped classes"], ["a tree or forest", "mixed columns, rules that bend"], ["a neural network (PB2.5 on)", "images, sound, text and lots of data"]] } },
       page("Connections"),
-      { ul: [ "**Back:** PY2.6 — classes. PB1.6 and PB1.8 — k-NN and trees, which you built yourself.", "**C#:** an interface with `Fit` and `Predict`; here there is no declaration, only matching names.", "**Next:** PB2.3 asks whether a score means anything." ] },
+      { ul: [ "**Back:** PY2.4 — classes. PB1.6 and PB1.8 — k-NN and trees, which you built yourself.", "**C#:** an interface with `Fit` and `Predict`; here there is no declaration, only matching names.", "**Next:** PB2.3 asks whether a score means anything." ] },
       page("Good practice"),
       { ul: [ "Put every learned preparation inside the pipeline.", "Set `random_state` wherever an object shuffles or picks at random.", "Start with defaults and a baseline before tuning." ] },
       page("Practise"),
@@ -774,7 +774,7 @@ a.fit()
 print(hasattr(a, "n_"))`, why: "The learned attribute exists only after fit.", concepts: ["ml-estimator"] }
       ],
       fill: [ { id: "f1", q: "Fill the gap so fit can be chained.", src: "class M:\n    def fit(self, y):\n        self.top_ = max(y)\n        return @@\n\n\nprint(M().fit([1, 5, 2]).top_)", out: "5", answer: "self", concepts: ["ml-estimator"] } ],
-      bug: [ { id: "b1", q: "The test value 10 should be scaled with the training data, giving [8.] on the middle row.", src: "import numpy as np\nfrom kit import Scaler\n\ntrain = np.array([[1.0], [3.0]])\ntest = np.array([[10.0]])\ns = Scaler().fit(test)\nprint(s.transform(test)[0])", fs: KF, out: "[8.]", fixedText: "prints [8.]", why: "Fit on train (mean 2, spread 1), then transform test.", concepts: ["ml-pipeline"] } ]
+      bug: [ { id: "b1", q: "The test value 10 should be scaled with the training data, giving [8.].", src: "import numpy as np\nfrom kit import Scaler\n\ntrain = np.array([[1.0], [3.0]])\ntest = np.array([[10.0]])\ns = Scaler().fit(test)\nprint(s.transform(test)[0])", fs: KF, out: "[8.]", fixedText: "prints [8.]", why: "Fit on train (mean 2, spread 1), then transform test.", concepts: ["ml-pipeline"] } ]
     },
     flashcards: [
       ["What do all estimators have?", "`fit`"],
@@ -1002,7 +1002,7 @@ scores = [rng.choice(correct, len(correct)).mean() for _ in range(2000)]
 low, high = np.percentile(scores, [2.5, 97.5])
 print(f"accuracy {correct.mean():.2f}")
 print(f"95% of resamples: {low:.2f} to {high:.2f}")`),
-      { ul: [ "Draw 20 rows **with replacement**, score them, repeat 2000 times. The middle 95% of the scores is a rough interval.", "On 20 rows \"85%\" could easily be 70% or 100%. Do not call one model better because it got one more row right." ] },
+      { ul: [ "Draw 20 rows **with replacement**, score them, repeat 2000 times. The middle 95% of the scores is a rough interval.", "A model that scores 85% on these 20 rows could score 70% or 100% on another 20. Do not call one model better because it got one more row right." ] },
       { h: "The library way (your own computer)" },
       { code: { lang: "python", cap: "a rare fault, 1000 made-up parts", src: P`
 import numpy as np
@@ -1294,7 +1294,7 @@ w = fit(x, y, degree, ridge)          # refit on all 40
 print(f"test error {mse(w, x_test, y_test):.3f}")`, "", W),
       { ul: [ "**Grid search** tries every combination and keeps the best by cross-validation.", "Then the chosen settings are refitted on all the working rows, and the test set is used once." ] },
       { h: "Regularisation: ridge" },
-      { ul: [ "An overfitted polynomial has huge weights that cancel each other.", "**Ridge** adds a penalty of `ridge × (sum of squared weights)` to the error, so big weights cost something. The constant term is not penalised." ] },
+      { ul: [ "An overfitted polynomial has huge weights that cancel each other.", "**Ridge** adds a penalty of `ridge × (sum of squared weights)` to the sum of squared errors, so big weights cost something. The constant term is not penalised." ] },
       run("ridge", "degree 12, tamed", P`
 import numpy as np
 from wave import x, y, fit, mse
@@ -1339,7 +1339,7 @@ for n in [12, 25, 50, 100, 400]:
         w = fit(X[:n], Y[:n], degree)
         print(f"{n:>3} rows, degree {degree}: train {mse(w, X[:n], Y[:n]):.2f}"
               f"  new {mse(w, Xv, Yv):.2f}")`, "", W),
-      { ul: [ "Degree 1: both errors stay high and close together. **More data will not help**; the model is too simple.", "Degree 7: a wide gap on few rows that closes as rows arrive. **More data helps** an overfitting model." ] },
+      { ul: [ "Degree 1: the two errors come together, and stay high. From there **more data will not help**; the model is too simple.", "Degree 7: a wide gap on few rows that closes as rows arrive. **More data helps** an overfitting model." ] },
       { h: "The library way (your own computer)" },
       { code: { lang: "python", cap: "cross-validation and grid search", src: P`
 import numpy as np
@@ -1410,7 +1410,7 @@ from wave import x, y, kfold
 order = np.argsort(x, kind="stable")
 print(f"as stored {kfold(x, y, 5).mean():.2f}")
 print(f"sorted    {kfold(x[order], y[order], 5).mean():.2f}")`, "", W),
-      { ul: [ "Each fold of sorted data is a stretch the model never saw, so it has to guess beyond its range.", "**Shuffle** before folding, unless time order matters, and then fold forwards in time." ] },
+      { ul: [ "Each fold of sorted data is a stretch the model never saw, and at the two ends it has to guess beyond its range.", "**Shuffle** before folding, unless time order matters, and then fold forwards in time." ] },
       { h: "Choosing on the test set" },
       run("pit-peek", "the best of many coins looks skilful", P`
 import numpy as np
