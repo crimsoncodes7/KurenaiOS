@@ -141,7 +141,7 @@
         setup: "Two scenes are planned for you. Don't write the middle. For each one write only the FIRST two sentences and the LAST two.\n\n1. WHO and WHERE: Jun, seventeen, and the driver of the last bus, at the stop.\nWANT: Jun wants to ride home without a ticket. He has lost his wallet.\nIN THE WAY: the driver has heard that story once already tonight.\nTURN: the driver lets him on, if he will sit at the front and keep him awake.\n\nFIRST: \n\nLAST: \n\n2. WHO and WHERE: Rin and her grandmother, in the kitchen.\nWANT: Rin wants the recipe for the New Year soup written down.\nIN THE WAY: her grandmother says that it can't be written down.\nTURN: Rin sees that her grandmother can't make out the lines on the paper any more.\n\nFIRST: \n\nLAST: \n" }
     ],
     check: { skill: "The scene starts late and stops early", rows: ["Is somebody already after something in the first few lines?", "Does it stop within a line or two of the turn?"],
-      good: "It will feel rude to cut so much, and you may come in a little too late or hang on for one line too many. Pass if the want is under way in the first few lines and the scene stops soon after its turn. Ignore whether every sentence is graceful: polish and revision are Writing 8.",
+      good: "It will feel rude to cut so much, and you may come in a little too late or hang on for one line too many. Pass if the want is under way in the first few lines and the scene stops soon after its turn. Ignore the structure around it and whether every sentence is graceful: those are Writing 7 and 8.",
       ignore: IGNORE } });
 
   /* ================= W5.3 · 300 words with a turn ================= */
