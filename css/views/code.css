@@ -505,7 +505,7 @@ button.k-cx-maprow:hover { background: var(--s2); }
 .k-cx-track { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-18); }
 .k-cx-track > :last-child:nth-child(odd) { grid-column: 1 / -1; }
 /* a track's parts (T1…): one card each, three across */
-.k-cx-parts { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); align-items: start; gap: var(--sp-18); margin-block-start: var(--sp-18); }
+.k-cx-parts { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); align-items: stretch; gap: var(--sp-18); margin-block-start: var(--sp-18); }
 .k-cx-part { grid-column: span 2; display: flex; flex-direction: column; gap: var(--sp-10); padding: var(--sp-16) var(--sp-18); }
 .k-cx-parts > .k-cx-part:nth-last-child(2):nth-child(3n + 1), .k-cx-parts > .k-cx-part:last-child:nth-child(3n + 2) { grid-column: span 3; }
 .k-cx-parts > .k-cx-part:last-child:nth-child(3n + 1) { grid-column: 1 / -1; }

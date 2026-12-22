@@ -29,7 +29,7 @@
   var el = KOS.ui.el;
   var SID = "code";
   /* what each stage may use, for the Kurenai review's brief */
-  var STAGE_WORDS = { 1: "stage 1: variables, decisions, loops, methods, scope; no arrays or classes yet", 2: "stage 2: arrays, List, Dictionary, text, files and exceptions; no classes or LINQ yet", 3: "stage 3: classes, interfaces, inheritance, records, generics, delegates, events and LINQ; nullable reference types on", 4: "stage 4: a multi-project solution built in Rider — xUnit tests, test doubles and SOLID, async/await with cancellation, System.Text.Json, and data structures such as PriorityQueue", T1: "Track T1: an ASP.NET Core minimal API over EF Core and SQLite — REST routes, validation as problem details, migrations, an API key from configuration and user secrets, and end-to-end tests with WebApplicationFactory — built in Rider", T2: "Track T2: an Avalonia desktop app in MVVM with CommunityToolkit.Mvvm — navigation, validation, accessibility, a responsive layout, a publish profile and headless UI tests — built in Rider" };
+  var STAGE_WORDS = { 1: "stage 1: variables, decisions, loops, methods, scope; no arrays or classes yet", 2: "stage 2: arrays, List, Dictionary, text, files and exceptions; no classes or LINQ yet", 3: "stage 3: classes, interfaces, inheritance, records, generics, delegates, events and LINQ; nullable reference types on", 4: "stage 4: a multi-project solution built in Rider — xUnit tests, test doubles and SOLID, async/await with cancellation, System.Text.Json, and data structures such as PriorityQueue", T1: "Track T1: an ASP.NET Core minimal API over EF Core and SQLite — REST routes, validation as problem details, migrations, an API key from configuration and user secrets, and end-to-end tests with WebApplicationFactory — built in Rider", T2: "Track T2: an Avalonia desktop app in MVVM with CommunityToolkit.Mvvm — navigation, validation, accessibility, a responsive layout, a publish profile and headless UI tests — built in Rider", PY: "the Python path: idiomatic Python — dataclasses, comprehensions, generators, match, exceptions, the standard library and pytest", PB: "the machine-learning track: Python and NumPy only — cleaning and splitting data without leakage, a baseline, a model written from scratch and an honest evaluation" };
   function C() { return KOS.code; }
   function announce(m) { if (KOS.a11y && KOS.a11y.announce) KOS.a11y.announce(m); }
   var plural = KOS.ui.plural;
@@ -522,7 +522,7 @@
       body.removeAttribute("data-err");
       var sentList = Object.keys(on).filter(function (k) { return on[k]; });
       reviewReq = KOS.ai.chat("tutor", {
-        system: "You are Kurenai, the study companion in KurenaiOS, reviewing a student's C# capstone (" + (STAGE_WORDS[spec.track || spec.stage] || "stage " + spec.stage) + "). " +
+        system: "You are Kurenai, the study companion in KurenaiOS, reviewing a student's " + (C().runnerFor(id) === "py" ? "Python" : "C#") + " capstone (" + (STAGE_WORDS[spec.track || spec.stage] || "stage " + spec.stage) + "). " +
           "Write a short review in British English: what works, two or three specific improvements with line-level pointers, and one thing to try next. Plain prose in short paragraphs, no headings, no code longer than a line, no marks or grades.",
         messages: [{ role: "user", content: parts.join("\n\n") }],
         temperature: 0.4, maxTokens: 900

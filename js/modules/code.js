@@ -835,6 +835,17 @@
         })() : null,
         /* a part built in Rider: its project's hub */
         (function () {
+          /* a track's capstone built in the app closes its last part */
+          var own = rel && u === parts[parts.length - 1] && Object.keys(K().CAPSTONES).filter(function (c) { return K().CAPSTONES[c].track === id && K().CAPSTONES[c].milestones; })[0];
+          if (own) {
+            var ov = C().capView(own);
+            return el("div", { class: "k-cx-partproj", "data-ui": "code.track-capstone" }, [
+              el("span", { class: "k-kicker", text: "Capstone" }),
+              el("b", { text: ov.spec.title }),
+              el("span", { class: "k-muted", text: ov.passAt ? "Passed." : C().buildView(own).milestones.filter(function (m) { return m.done; }).length + " of " + ov.spec.milestones.length + " milestones passed." }),
+              el("button", { type: "button", class: "k-btn k-btn--sm", text: "Open the capstone ›", onclick: function () { KOS.show("code", { page: "capstone", id: own }); } })
+            ]);
+          }
           var rp = rel && C().projects().filter(function (x) { return x.unit === u.ref; })[0];
           if (!rp) return null;
           var pv = C().projectView(rp.id);

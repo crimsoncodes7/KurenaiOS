@@ -609,7 +609,7 @@
     var first = !r.paid;
     r.paid = true;
     var c = v.spec, refs = [];
-    lessons().forEach(function (l) { if (l.stage === c.stage) refs.push(SID + ":" + l.ref); });
+    lessons().forEach(function (l) { if (c.track ? l.track === c.track : !l.track && l.stage === c.stage) refs.push(SID + ":" + l.ref); });
     KOS.sessions.log({ type: "code", subject: SID, ref: refs.length ? refs[refs.length - 1].slice(SID.length + 1) : null,
       metrics: { kind: "capstone", id: id, first: first, rubric: v.rubric.total, max: v.rubric.max } });
     return { passed: true, paid: first, pay: first ? award({ kind: "capstone", id: id, first: true }) : null, at: r.passAt };
