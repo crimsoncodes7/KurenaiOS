@@ -16,7 +16,7 @@
    Shape: KOS_EXAMS.essentials[preset] =
      {glance: [[label, value]], objectives: [{code, what, spot}], structure:
       [{marks, levels?, how: [steps]}], notExaminable: [..], booklet: {given: [..],
-      learn: [..]}, templates: [{w, frame, eg}], routine: [..], night: [..]}
+      learn: [..]}, paper: {extended: [marks], areas}, templates: [{w, frame, eg}], routine: [..], night: [..]}
    A preset with no entry of its own reads its board's (`board:<name>`). */
 (function () {
   "use strict";
@@ -25,6 +25,9 @@
 
   /* ---------------- OCR F201 ---------------- */
   E["ocr-f201"] = {
+    /* read by the paper engine: one extended answer of each size, and at
+       least one question from every topic area */
+    paper: { extended: [6, 9], areas: true },
     glance: [
       ["Time", "1 h 30 min"], ["Marks", "60, every question compulsory"], ["Pace", "1.5 minutes a mark"],
       ["Scenario", "One short scenario that develops through the whole paper — every answer is about that organisation"],
@@ -53,7 +56,7 @@
       "Anything outside the F201 topic areas: F200's content is assumed knowledge, not re-examined as itself."
     ],
     templates: [
-      { w: "Identify / State", frame: "Name it — one word or a short phrase. No explanation is credited.", eg: "Velocity." },
+      { w: "Identify / State", frame: "Name it — one word or a short phrase. No explanation is credited.", eg: "Velocity of streamed data." },
       { w: "Describe", frame: "Say what it is / what happens, with enough detail for each mark.", eg: "Data wrangling transforms raw data from several sources into one usable format so it can be analysed." },
       { w: "Explain (2)", frame: "[Point] (1) so / because / which means [effect for the organisation] (1).", eg: "Stock levels can be tracked (1) so the retailer reorders popular items before they sell out (1)." },
       { w: "Explain one benefit and one limitation (4)", frame: "Benefit: [point] (1) so [effect for them] (1). Limitation: [point] (1) so [effect for them] (1).", eg: "Benefit: storms are forecast earlier (1) so turbines can be protected (1). Limitation: the sensors and processing are costly (1) which adds to the company's costs (1)." },

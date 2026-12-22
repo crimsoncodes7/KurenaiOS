@@ -5,7 +5,6 @@
   var X = window.KOS_EXAMS = window.KOS_EXAMS || {};
   var D = X.deep = X.deep || {};
   var P = D["ocr-f201"] = D["ocr-f201"] || { leaves: {} };
-  P.partial = true;   /* until every leaf is written: the wiring step takes this line out */
   var L = P.leaves;
 
   /* a small data table as aligned text (records are named by their ID, never by a row number) */

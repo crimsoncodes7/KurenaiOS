@@ -43,8 +43,8 @@
         parts: [
           { label: "(a)", command: "State", ref: "F201.1.1", marks: 1,
             q: "State the characteristic of big data that relates to the speed at which the smart meter readings arrive at Coastline.",
-            ms: ["Velocity (1)"],
-            guide: "Accept \"velocity of streamed data\". Do not accept volume." },
+            ms: ["Velocity of streamed data (1)"],
+            guide: "Do not accept \"velocity\" alone: give the specification's full name. Do not accept volume of data." },
           { label: "(b)", command: "State", ref: "F201.1.1", marks: 2,
             q: "State two ways the variety of Coastline's data could characterise it as big data.",
             ms: ["Max 2 from:",

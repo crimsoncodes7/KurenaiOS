@@ -40,8 +40,8 @@
         parts: [
           { label: "(a)", command: "State", ref: "F201.1.1", marks: 1,
             q: "State the characteristic of big data that describes how far the data can be trusted to be accurate.",
-            ms: ["Veracity (1)"],
-            guide: "Do not accept validity or variability." },
+            ms: ["Veracity of data (1)"],
+            guide: "Do not accept \"veracity\" alone: give the specification's full name. Do not accept validity or variability of data inconsistencies." },
           { label: "(b)", command: "Explain", ref: "F201.1.1", marks: 2,
             q: "Explain how the value of the Freshway Card data helps to define it as big data.",
             ms: ["Value is the useful insight that can be gained from the data once it is analysed (1)",

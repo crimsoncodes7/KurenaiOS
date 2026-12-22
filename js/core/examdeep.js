@@ -254,7 +254,7 @@
     if (d.extended) d.extended.practice.forEach(function (p) {
       if (on && p.refs.length && !p.refs.some(function (r) { return on[d.sid + ":" + r]; })) return;
       var it = itemOf(d, p, null);
-      it.key = p.refs.length ? d.sid + ":" + p.refs[0] : null; it.ref = p.refs[0] || ""; it.extended = true; it.arch = d.extended.id; it.origin = "KurenaiOS · extended answer";
+      it.key = p.refs.length ? d.sid + ":" + p.refs[0] : null; it.ref = p.refs[0] || ""; it.refs = p.refs; it.extended = true; it.arch = d.extended.id; it.origin = "KurenaiOS · extended answer";
       out.push(it);
     });
     return out;

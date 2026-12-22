@@ -38,8 +38,8 @@
         parts: [
           { label: "(a)", command: "Identify", ref: "F201.1.2", marks: 1,
             q: "Identify the development that allows the council's road sensors, buses and bins to send data to its data platform over the internet.",
-            ms: ["Internet of Everything / IoE (1)"],
-            guide: "Accept Internet of Things / IoT." },
+            ms: ["Internet of Everything (IoE) (1)"],
+            guide: "Do not accept Internet of Things / IoT: it connects things only, and the specification's development is the Internet of Everything." },
           { label: "(b)", command: "Explain", ref: "F201.1.2", marks: 2,
             q: "Explain how the proliferation of devices generating digital data has contributed to the evolution of big data.",
             ms: ["People and organisations own far more devices that create data all the time, e.g. phones, wearables, sensors (1)",

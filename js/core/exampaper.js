@@ -54,6 +54,10 @@
       out.questions = Math.max(6, Math.round(out.marks / 6));
       out.title = a ? a.title : "Practice paper";
     }
+    /* the paper's own shape, where its essentials state one: the marks of its
+       extended answers, and whether every topic area is asked */
+    var es = pid && KOS_EXAMS.essentials && KOS_EXAMS.essentials[pid];
+    if (es && es.paper) out.shape = es.paper;
     out.mins = mins || Math.round(out.marks * (out.board === "AQA" ? 1.5 : 1.2));
     out.extra = E().extraTimeOf(a);
     out.allowed = Math.round(out.mins * (1 + out.extra / 100));
@@ -87,9 +91,23 @@
     var LET = "abcdefghij";
     return picked.map(function (it, i) {
       return { n: i + 1, id: it.id, key: it.key, ref: it.ref, title: it.title, ctx: it.ctx, fig: it.fig, src: it.src, origin: it.origin || null, marks: it.marks,
-        parts: it.parts.map(function (p, j) { return { label: it.parts.length > 1 ? "(" + LET.charAt(j) + ")" : "", q: p.q, code: p.code || null, fig: p.fig, msFig: p.msFig, marks: p.marks, ms: p.ms, chips: chips(p) }; }) };
+        parts: it.parts.map(function (p, j) { return { label: it.parts.length > 1 ? "(" + LET.charAt(j) + ")" : "", q: p.q, code: p.code || null, fig: p.fig, msFig: p.msFig, marks: p.marks, ms: p.ms, chips: chips(p) }; }).map(levelled) };
     });
   }
+  /* a bank answer marked by level, in the authored papers' form: its scheme's
+     "Level 3 (5–6 marks): …" lines become the descriptors and its "• …" lines
+     the indicative content, marked mark by mark */
+  var LEVEL_RE = /^Level \d+ \(\d+–\d+ marks?\): /;
+  function levelled(part) {
+    var lv = part.ms.filter(function (t) { return LEVEL_RE.test(t); });
+    if (!lv.length) return part;
+    part.levels = lv.concat(["0 marks: nothing worthy of credit."]);
+    part.indicative = part.ms.filter(function (t) { return /^• /.test(t); }).map(function (t) { return t.slice(2); });
+    part.ms = ["Levels of response: mark with the level descriptors (" + part.marks + ")"];
+    part.chips = markChips(part.marks);
+    return part;
+  }
+  function markChips(n) { return Array.from({ length: n }, function (x, k) { return { id: "m" + k, label: String(k + 1), value: 1, line: null }; }); }
   /* the shapes "due by pattern": in at least half the sittings, absent
      from the last two — a predicted paper leans on them a little */
   function dueShapes(pid) {
@@ -126,7 +144,7 @@
           table: p.table || null, fill: p.fill || null, levels: p.levels || null, indicative: p.indicative || null, guide: p.guide || "", dependsOn: p.dependsOn || null,
           fig: p.fig, msFig: p.msFig };
         /* a levels-of-response part is marked by level: one chip a mark */
-        part.chips = p.levels ? Array.from({ length: p.marks }, function (x, k) { return { id: "m" + k, label: String(k + 1), value: 1, line: null }; }) : chips(part);
+        part.chips = p.levels ? markChips(p.marks) : chips(part);
         return part;
       });
       var m = parts.reduce(function (t, p) { return t + p.marks; }, 0);
@@ -152,16 +170,19 @@
     var pid = DD() ? DD().paperOf(a, true) : null;
     /* PREDICTED: the full Companion's original questions, weighted to the
        paper's high-yield leaves and its shapes due by pattern; one extended
-       answer, last */
+       answer, last — or the ones its blueprint's shape names (OCR's F201: a
+       6 and a 9), with every topic area of the scope asked */
     if (pid) {
-      var due = dueShapes(pid), ext = null;
+      var due = dueShapes(pid), ext = null, shape = bp.shape || null, exts = [];
       DD().bank(pid, E().leaves(a)).forEach(function (it) {
+        if (it.extended && shape) { exts.push(it); return; }
         if (it.extended) { if (!ext || rand() < 0.5) ext = it; return; }
         var lw = w && w.leaves[it.key] ? w.leaves[it.key].mean : 0.5;
         pool.push({ it: it, w: (0.5 + lw) * (due[it.arch] ? 1.5 : 1) * (it.d === 3 ? 1.2 : 1), r: rand() });
       });
-      var pr = pick(pool, ext ? target - ext.marks : target);
-      if (ext) pr.picked.push(ext), pr.sum += ext.marks;
+      exts = shape ? extendeds(a, seed, exts, shape.extended) : ext ? [ext] : [];
+      var pr = pick(pool, target - exts.reduce(function (t, x) { return t + x.marks; }, 0), !!(shape && shape.areas));
+      exts.forEach(function (x) { pr.picked.push(x); pr.sum += x.marks; });
       return { aid: a.id, seed: seed, kind: "predicted", title: "Predicted paper " + seed, for: a.title, subject: a.subject, board: bp.board, blueprint: bp,
         questions: number(pr.picked), marks: pr.sum, mins: minsFor(bp, pr.sum), allowed: allowedFor(bp, pr.sum) };
     }
@@ -183,12 +204,39 @@
   function minsFor(bp, sum) { return sum === bp.marks ? bp.mins : Math.round(bp.perMark * sum * 100 / (100 + bp.extra)); }
   function allowedFor(bp, sum) { return sum === bp.marks ? bp.allowed : Math.round(bp.perMark * sum); }
 
+  /* one extended answer of each size the shape names, in its order. They turn
+     with the seed, so the next paper sets different ones; one wholly inside
+     the scope comes before one that only touches it, and two on the same leaf
+     are not set together where another will do. */
+  function extendeds(a, seed, items, sizes) {
+    var on = {}, out = [], used = {};
+    E().leaves(a).forEach(function (k) { on[k] = true; });
+    function free(it) { return !it.refs.some(function (r) { return used[r]; }); }
+    sizes.forEach(function (m, i) {
+      var all = items.filter(function (it) { return it.marks === m; });
+      var whole = all.filter(function (it) { return it.refs.every(function (r) { return on[a.subject + ":" + r]; }); });
+      var list = C().shuffle(whole.length ? whole : all, C().rng(a.id + ":extended:" + m));
+      if (!list.length) return;
+      var at = (i ? seed + Math.floor(seed / list.length) : seed) % list.length;
+      list = list.slice(at).concat(list.slice(0, at));
+      var it = list.filter(free)[0] || list[0];
+      it.refs.forEach(function (r) { used[r] = true; });
+      out.push(it);
+    });
+    return out;
+  }
   /* weighted order (an exponential race, −ln r ÷ weight, stable by seed),
      at most two items a leaf, until the marks reach the target; then short
      to long */
-  function pick(pool, target) {
+  function pick(pool, target, areas) {
     var picked = [], sum = 0, perLeaf = {};
     pool.sort(function (x, y) { return (-Math.log(x.r || 1e-9) / x.w) - (-Math.log(y.r || 1e-9) / y.w); });
+    /* a paper that asks every topic area takes each one's first item first */
+    if (areas) {
+      var seen = {}, first = [], rest = [];
+      pool.forEach(function (c) { var n = E().nodeOf(c.it.key), u = n ? n.unit : c.it.ref; (seen[u] ? rest : first).push(c); seen[u] = true; });
+      pool = first.concat(rest);
+    }
     pool.forEach(function (c) {
       if (sum >= target) return;
       if ((perLeaf[c.it.key] || 0) >= 2) return;

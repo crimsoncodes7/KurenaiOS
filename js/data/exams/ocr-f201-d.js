@@ -5,7 +5,6 @@
   var X = window.KOS_EXAMS = window.KOS_EXAMS || {};
   var D = X.deep = X.deep || {};
   var P = D["ocr-f201"] = D["ocr-f201"] || { leaves: {} };
-  P.partial = true;   /* until every leaf is written: the wiring step takes this line out */
   var L = P.leaves;
 
   /* a drawn decision tree: the first test, a test on each side, four leaves */

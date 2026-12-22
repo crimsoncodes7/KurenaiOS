@@ -18,6 +18,7 @@
   function today() { return KOS.srs.todayISO(); }
   function html(tag, cls, str) { var n = el(tag, { class: cls }); n.innerHTML = str; return n; }
   function inline(text) { return KOS.content && KOS.content.inline ? KOS.content.inline(String(text || "")) : KOS.ui.esc(String(text || "")); }
+  function rich(text) { return KOS.content && KOS.content.rich ? KOS.content.rich(String(text || "")) : inline(text); }
   function typeset(node) { if (KOS.content && KOS.content.typeset) { try { KOS.content.typeset(node); } catch (e) { /* KaTeX not loaded */ } } return node; }
   function blocks(list) { return KOS.content && KOS.content.renderBlocks ? KOS.content.renderBlocks(list || []) : ""; }
 
@@ -128,7 +129,7 @@
       var reveal = u.btn(it.kind === "recog" ? "Show the shape" : "Show the answer", "primary", function () { ans.hidden = false; marks.hidden = false; reveal.hidden = true; typeset(ans); marks.firstChild.focus(); }, { "data-ui": "exams.drill-show" });
       body.appendChild(el("div", { class: "k-ex-inline" }, [u.muted("Question " + (i + 1) + " of " + dr.items.length + " · " + it.ref + " " + it.title), el("span", { class: "k-ex-grow" }),
         u.squares(dr.items.length, i)]));
-      if (it.ctx) body.appendChild(html("p", "", inline(it.ctx)));
+      if (it.ctx) body.appendChild(html("div", "k-prose", rich(it.ctx)));
       if (recog) body.appendChild(u.muted("Name the shape and your first move, then check.", "k-ex-small"));
       if (it.code) body.appendChild(el("pre", { class: "k-ex-pre", text: Array.isArray(it.code) ? it.code.join("\n") : typeof it.code === "object" ? String(it.code.src || "") : String(it.code) }));
       body.appendChild(html("div", "k-ex-drill-q", inline(it.q) + (it.marks ? " <span class=\"k-mono k-ex-muted\">(" + it.marks + ")</span>" : "")));
@@ -302,13 +303,13 @@
     }));
     if (on.variations && pk.variations.length) page("Worked variations", pk.variations.map(function (x) {
       return el("div", { class: "k-ex-pnote" }, [el("h2", { text: (x.leaf ? x.leaf.ref + " · " : "") + x.a.title })].concat(x.a.variations.map(function (v) {
-        return el("div", {}, [html("p", "", "<b>" + v.v + " · " + KOS.ui.esc(v.t) + "</b> (" + v.m + ") " + inline(v.q)), v.code ? el("pre", { class: "k-ex-pre", text: v.code.join("\n") }) : null,
+        return el("div", {}, [html("p", "", "<b>" + v.v + " · " + KOS.ui.esc(v.t) + "</b> (" + v.m + ") " + (v.ctx ? "" : inline(v.q))), v.ctx ? html("div", "k-prose", rich(v.ctx) + "<p>" + inline(v.q) + "</p>") : null, v.code ? el("pre", { class: "k-ex-pre", text: v.code.join("\n") }) : null,
           el("ol", {}, v.steps.map(function (st) { return html("li", "", inline(st.text) + (st.marks ? " <b>[" + KOS.ui.esc(st.marks) + "]</b>" : "")); }))].filter(Boolean));
       })));
     }));
     if (on.packs && pk.packs.length) page("Subtopic packs", pk.packs.map(function (p) {
       return el("div", { class: "k-ex-pnote" }, [el("h2", { text: p.leaf.ref + " " + p.leaf.title + " · " + p.marks + " marks" }),
-        el("ol", {}, p.items.map(function (it) { return html("li", "", inline(it.parts[0].q) + " (" + it.marks + ")"); })),
+        el("ol", {}, p.items.map(function (it) { return html("li", "", (it.ctx ? "<div class=\"k-prose\">" + rich(it.ctx) + "</div>" : "") + inline(it.parts[0].q) + " (" + it.marks + ")"); })),
         el("p", {}, [el("b", { text: "Mark scheme" })]),
         el("ol", {}, p.items.map(function (it) { return html("li", "", it.parts[0].ms.map(inline).join("; ")); }))]);
     }));
