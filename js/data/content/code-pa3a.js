@@ -75,7 +75,7 @@ counts, edges = np.histogram(means, bins=np.arange(34, 48))
 print(counts.tolist())`),
       { fig: { x: [33, 48], y: [0, 1400], h: 280, pad: { l: 44, r: 40 }, axes: { x: "hours", y: "samples" }, items: [
         { bars: bars(34, 1, [0, 7, 95, 343, 773, 1225, 1172, 824, 381, 137, 34, 6, 3]), fill: "accent", alpha: 0.35 },
-        { vline: 40.1, label: "population mean, 40.1" }
+        { vline: 40.1, label: "population mean, 40.1", c: "text" }
       ], cap: "The 5,000 sample means from the program: 94% of them are from 37 to 43 hours." } },
       { ul: [
         "The batteries differ by about 10 hours. The **means** differ by only about 1.6.",
@@ -383,5 +383,409 @@ print(f"interval {low:.1f} to {high:.1f}")` }
       return { prompt: "Print the 95% confidence interval for the mean, using 1.96, as `low to high` with two decimal places.", starter: head,
         cases: [{ stdin: "", out: (mean - 1.96 * se).toFixed(2) + " to " + (mean + 1.96 * se).toFixed(2) }],
         answer: head + "se = s / np.sqrt(n)\nprint(f\"{mean - 1.96 * se:.2f} to {mean + 1.96 * se:.2f}\")" }; } }
+  } });
+
+  /* ================================================================
+     PA3.2 Testing a difference
+     ================================================================ */
+
+  K.add({ concepts: {
+    "da-permtest": { name: "Permutation tests", lesson: "PA3.2", about: "shuffle the labels, and see what chance does" },
+    "da-pvalue": { name: "The p-value", lesson: "PA3.2", about: "its exact meaning, one tail or two" },
+    "da-errors": { name: "Errors and effect size", lesson: "PA3.2", about: "false alarms, misses, many tests" }
+  } });
+
+  K.lesson("PA3.2", {
+    notes: [
+      page("The problem it solves"),
+      { ul: [
+        "24 students learn the same topic. Chance puts 12 in each of two groups.",
+        "One group quizzes itself. The other rereads the notes. (The marks here are made up.)",
+        "The quiz group scores 3.9 marks more, on average.",
+        "But two random groups never score exactly the same. Is 3.9 more than chance alone would often give?"
+      ] },
+      page("Core idea"),
+      { ul: [
+        "The **null hypothesis**, H₀: the method makes no difference. Any gap comes from who landed in which group.",
+        "The **alternative hypothesis**, H₁: the method does make a difference.",
+        "If H₀ is true, the labels \"quiz\" and \"reread\" mean nothing. So you may shuffle them.",
+        "Shuffle many times, and note the gap each time. That shows what chance alone does. Then see where 3.9 falls."
+      ] },
+      run("observed", "the real gap, and one shuffle", P`
+import numpy as np
+
+quiz = np.array([31, 27, 34, 29, 36, 25, 33, 30, 35, 28, 32, 26])
+reread = np.array([26, 24, 30, 22, 31, 27, 25, 33, 21, 28, 29, 23])
+observed = quiz.mean() - reread.mean()
+print(f"observed gap {observed:.2f}")
+
+rng = np.random.default_rng(1)
+both = np.concatenate([quiz, reread])
+mixed = rng.permutation(both)
+print(f"after a shuffle {mixed[:12].mean() - mixed[12:].mean():.2f}")`),
+      { ul: [ "`rng.permutation` returns the same 24 marks in a new order. The first 12 are now called \"quiz\"." ] },
+      run("test", "10,000 shuffles: a permutation test", P`
+import numpy as np
+
+quiz = np.array([31, 27, 34, 29, 36, 25, 33, 30, 35, 28, 32, 26])
+reread = np.array([26, 24, 30, 22, 31, 27, 25, 33, 21, 28, 29, 23])
+observed = quiz.mean() - reread.mean()
+
+rng = np.random.default_rng(0)
+both = np.concatenate([quiz, reread])
+rows = np.tile(both, (10_000, 1))           # 10,000 copies, one a row
+mixed = rng.permuted(rows, axis=1)          # shuffle each row by itself
+gaps = mixed[:, :12].mean(axis=1) - mixed[:, 12:].mean(axis=1)
+
+extreme = (np.abs(gaps) >= np.abs(observed) - 1e-9).sum()
+print(extreme, "of 10000 at least as far from 0")
+print(f"p-value {(extreme + 1) / (10_000 + 1):.3f}")
+counts, _ = np.histogram(gaps, bins=np.arange(-6.5, 7.5))
+print(counts.tolist())`),
+      /* drawn 8 to the right, so that the upright axis is not in the middle of the bars */
+      { fig: { x: [0.5, 15.5], y: [0, 2500], h: 280, pad: { l: 44, r: 40 }, axes: { x: "marks", y: "shuffles", xt: [-6, -4, -2, 0, 2, 4, 6].map(function (v) { return { v: v + 8, label: String(v).replace("-", "−") }; }) }, items: [
+        { bars: bars(1.5, 1, [0, 28, 149, 500, 1112, 1979, 2360, 1940, 1252, 515, 148, 17, 0]), fill: "accent", alpha: 0.35 },
+        { vline: 11.92, label: "observed, 3.92", c: "text" },
+        { vline: 4.08, c: "text" }
+      ], cap: "The gap in 10,000 shuffles, when only chance is at work. About 2% lie on or beyond the two dashed lines." } },
+      { ul: [ "A gap of 3.9 or more, either way, turns up in only about 2% of the shuffles.", "Chance alone would seldom do this. That is evidence against H₀." ] },
+      page("Rules"),
+      call("key", "The p-value, exactly", [
+        "The probability, **if the null hypothesis is true**, of a result at least as extreme as the one observed."
+      ]),
+      { ul: [
+        "It is worked out **assuming** H₀. So it cannot be the probability that H₀ is true.",
+        "It is not \"the chance the result is luck\". It says nothing about how **large** the difference is.",
+        "Choose the **significance level**, α (often 0.05), **before** you see the data.",
+        "p ≤ α: **reject H₀**. The result is called statistically significant.",
+        "p > α: there is **not enough evidence** to reject H₀. That does not show H₀ is true.",
+        "Add 1 to both counts: the real arrangement is one of the possible ones. So p is never 0."
+      ] },
+      { h: "One tail or two" },
+      { ul: [
+        "**Two-tailed**, H₁: the means **differ**. Count gaps at least as large in either direction.",
+        "**One-tailed**, H₁: quizzing gives **more**. Count only gaps that way.",
+        "Choose before you look. Choosing the side after you see the data doubles your false alarms."
+      ] },
+      run("tails", "the same shuffles, two questions", P`
+import numpy as np
+
+quiz = np.array([31, 27, 34, 29, 36, 25, 33, 30, 35, 28, 32, 26])
+reread = np.array([26, 24, 30, 22, 31, 27, 25, 33, 21, 28, 29, 23])
+observed = quiz.mean() - reread.mean()
+rng = np.random.default_rng(0)
+rows = np.tile(np.concatenate([quiz, reread]), (10_000, 1))
+mixed = rng.permuted(rows, axis=1)
+gaps = mixed[:, :12].mean(axis=1) - mixed[:, 12:].mean(axis=1)
+
+one = (gaps >= observed - 1e-9).sum()
+two = (np.abs(gaps) >= np.abs(observed) - 1e-9).sum()
+print(f"one tail  {(one + 1) / 10_001:.3f}")
+print(f"two tails {(two + 1) / 10_001:.3f}")`),
+      page("Variations"),
+      { h: "Two ways to be wrong" },
+      { table: { head: ["", "H₀ is true", "H₀ is false"], rows: [
+        ["You reject H₀", "**Type I error**: a false alarm", "right"],
+        ["You do not reject H₀", "right", "**Type II error**: a miss"]
+      ] } },
+      { ul: [
+        "If H₀ is true, a test at the 5% level raises a false alarm about 5% of the time. That is what the level means. (It can be a little less, when only certain p-values are possible.)",
+        "The **power** of a test is its chance of finding a difference that is really there: 1 minus the chance of a type II error.",
+        "More data, or a larger real difference, gives more power."
+      ] },
+      run("errors", "4,000 experiments with 5 in each group", P`
+from itertools import combinations
+
+import numpy as np
+
+picks = list(combinations(range(10), 5))     # every way to choose 5 from 10
+sign = np.full((len(picks), 10), -1.0)
+for row, pick in enumerate(picks):
+    sign[row, list(pick)] = 1.0
+print(len(picks), "ways to split")
+
+rng = np.random.default_rng(1)
+for shift in [0, 1, 2]:
+    data = rng.normal(0, 1, size=(10, 4000))
+    data[:5] += shift                         # the real difference
+    gaps = np.abs(sign @ data)                # one row a split, one column an experiment
+    p = (gaps >= gaps[0] - 1e-9).mean(axis=0)
+    print(f"real difference {shift}: rejected {(p <= 0.05).mean():.0%}")`),
+      { ul: [
+        "With groups this small you can try **every** split, so no random numbers are needed for p. `picks[0]` is the real one.",
+        "No real difference: about 5% false alarms.",
+        "A real difference of one standard deviation: found only about a quarter of the time. \"Not significant\" was usually a miss."
+      ] },
+      { h: "How large is it?" },
+      { ul: [
+        "The **effect size** is the difference itself. Give it in its own units first: 3.9 marks out of 40.",
+        "**Cohen's d** divides it by the standard deviation, so different studies can be compared."
+      ] },
+      run("size", "a tiny effect, a very small p-value", P`
+from statistics import NormalDist
+
+import numpy as np
+
+rng = np.random.default_rng(8)
+a = rng.normal(60.2, 12, size=50_000)
+b = rng.normal(60.0, 12, size=50_000)
+gap = a.mean() - b.mean()
+se = np.sqrt(a.var(ddof=1) / len(a) + b.var(ddof=1) / len(b))
+p = 2 * (1 - NormalDist().cdf(abs(gap / se)))
+d = gap / np.sqrt((a.var(ddof=1) + b.var(ddof=1)) / 2)
+print(f"gap {gap:.2f} marks, p = {p:.4f}, d = {d:.3f}")`),
+      { ul: [
+        "With 50,000 in each group the gap is close to normally distributed, so the normal distribution gives p.",
+        "Significant does not mean important. A gain of 0.2 of a mark is of no use to anyone."
+      ] },
+      { h: "Many tests at once" },
+      run("many", "the chance of at least one false alarm", P`
+for tests in [1, 5, 20]:
+    plain = 1 - 0.95 ** tests
+    strict = 1 - (1 - 0.05 / tests) ** tests
+    print(f"{tests:>2} tests: {plain:.0%}, or {strict:.1%} with 0.05 / {tests}")`),
+      { ul: [
+        "That is for independent tests with every H₀ true. Test 20 things that do nothing, and one is likely to look significant.",
+        "The **Bonferroni** correction: divide α by the number of tests. Say how many you did, not just the one that worked.",
+        "Checking as the data comes in, and stopping when p is small, is many tests too. Here the standard deviation is known to be 1:"
+      ] },
+      run("peek", "ten looks instead of one, with nothing there", P`
+import numpy as np
+
+rng = np.random.default_rng(2)
+x = rng.normal(0, 1, size=(5000, 100))      # 5,000 experiments, true mean 0
+looks = np.arange(10, 101, 10)
+z = x.cumsum(axis=1)[:, looks - 1] / np.sqrt(looks)
+print(f"one look at the end: {(np.abs(z[:, -1]) > 1.96).mean():.0%} false alarms")
+print(f"stop at any look:    {(np.abs(z) > 1.96).any(axis=1).mean():.0%} false alarms")`),
+      { h: "Welch's t-test" },
+      { ul: [
+        "**Welch's t** is the gap divided by its standard error. It does not assume that the two groups have equal spreads.",
+        "Its null hypothesis is that the two **population means** are equal."
+      ] },
+      run("welch", "the statistic by hand", P`
+import numpy as np
+
+quiz = np.array([31, 27, 34, 29, 36, 25, 33, 30, 35, 28, 32, 26])
+reread = np.array([26, 24, 30, 22, 31, 27, 25, 33, 21, 28, 29, 23])
+se = np.sqrt(quiz.var(ddof=1) / len(quiz) + reread.var(ddof=1) / len(reread))
+print(f"standard error {se:.3f}")
+print(f"t = {(quiz.mean() - reread.mean()) / se:.3f}")`),
+      { ul: [ "SciPy turns t into a p-value. It is not in the app: run this on your own computer." ] },
+      py("Welch's test, its interval, and SciPy's own permutation test", P`
+import numpy as np
+from scipy import stats
+
+quiz = np.array([31, 27, 34, 29, 36, 25, 33, 30, 35, 28, 32, 26])
+reread = np.array([26, 24, 30, 22, 31, 27, 25, 33, 21, 28, 29, 23])
+
+res = stats.ttest_ind(quiz, reread, equal_var=False)
+print(f"Welch: t = {res.statistic:.3f}, df = {res.df:.1f}, p = {res.pvalue:.4f}")
+low, high = res.confidence_interval(0.95)
+print(f"95% interval for the difference: {low:.2f} to {high:.2f}")
+
+
+def gap(x, y, axis):
+    return x.mean(axis=axis) - y.mean(axis=axis)
+
+
+res = stats.permutation_test((quiz, reread), gap, n_resamples=10_000,
+                             alternative="two-sided", rng=np.random.default_rng(0))
+print(f"permutation: p = {res.pvalue:.4f}")`),
+      text("what it prints", P`
+Welch: t = 2.607, df = 22.0, p = 0.0161
+95% interval for the difference: 0.80 to 7.03
+permutation: p = 0.0184`),
+      { ul: [
+        "`equal_var=False` asks for Welch. Left out, you get Student's test, which assumes equal spreads.",
+        "The interval is for the difference in means. It does not contain 0, which agrees with p < 0.05, and it shows how uncertain the size is.",
+        "The three p-values are close, because the tests ask nearly the same question."
+      ] },
+      { table: { head: ["Test", "It assumes"], rows: [
+        ["permutation", "under H₀ every relabelling is equally likely: random groups, or two samples from the same distribution"],
+        ["Welch's t", "independent random samples, each roughly normal or large enough for its mean to be"]
+      ] } },
+      page("Under the hood"),
+      { ul: [
+        "24 students can be split into two groups of 12 in 2,704,156 ways. H₀ makes every one equally likely.",
+        "The exact p-value is the share of those with a gap at least as large. 10,000 random shuffles estimate it.",
+        "The estimate has a standard error too, √(p(1 − p) / 10,000): about 0.0014 here."
+      ] },
+      page("Pitfalls"),
+      { h: "=< for ≤ — SyntaxError" },
+      run("pit-le", "the equals sign comes second", P`
+p = 0.02
+if p =< 0.05:
+    print("reject")`),
+      { h: "shuffle returns nothing — TypeError" },
+      run("pit-shuffle", "it changes the array; permutation returns a new one", P`
+import numpy as np
+
+rng = np.random.default_rng(0)
+marks = np.array([31, 27, 26, 24])
+mixed = rng.shuffle(marks)
+print(mixed[:2])`),
+      { h: "A tail lost to a minus sign" },
+      run("pit-tail", "the groups the other way round", P`
+import numpy as np
+
+gaps = np.array([-4, -3, -2, -1, -1, 0, 1, 1, 2, 3, 4])
+observed = -3
+print((gaps >= observed).sum(), "of", len(gaps))
+print((np.abs(gaps) >= abs(observed)).sum(), "of", len(gaps))`),
+      { ul: [ "Take the size of **both** sides for a two-tailed test." ] },
+      { h: "Pairs treated as two groups" },
+      run("pit-pairs", "the same eight people, before and after", P`
+import numpy as np
+
+before = np.array([41, 55, 62, 48, 70, 35, 58, 66])
+after = np.array([44, 57, 66, 49, 73, 39, 60, 69])
+change = after - before
+rng = np.random.default_rng(0)
+
+mixed = rng.permuted(np.tile(np.concatenate([before, after]), (5000, 1)), axis=1)
+gaps = mixed[:, :8].mean(axis=1) - mixed[:, 8:].mean(axis=1)
+print(f"as two groups {(np.abs(gaps) >= change.mean() - 1e-9).mean():.2f}")
+
+flips = rng.choice([-1, 1], size=(5000, 8)) * change
+print(f"as pairs      {(np.abs(flips.mean(axis=1)) >= change.mean() - 1e-9).mean():.3f}")`),
+      { ul: [ "Everyone improved, but the differences **between** people hid it.", "For pairs, H₀ says each change could as well have been a fall: so flip its sign at random. In SciPy, `ttest_rel` tests pairs." ] },
+      { h: "p equals 0" },
+      run("pit-zero", "none in 200 is not never", P`
+extreme, shuffles = 0, 200
+print(extreme / shuffles)
+print(f"{(extreme + 1) / (shuffles + 1):.3f}")`),
+      page("Choosing"),
+      { table: { head: ["You have", "Use"], rows: [
+        ["two groups, and any statistic (median, range…)", "a permutation test"],
+        ["two groups, comparing means", "Welch's t-test, or a permutation test"],
+        ["the same people twice", "a test on the changes: `ttest_rel`, or sign flips"],
+        ["counts in categories", "chi-squared (PA3.3)"],
+        ["the size of a difference", "a confidence interval"]
+      ] } },
+      page("Connections"),
+      { ul: [
+        "**Maths Statistics:** the same H₀, H₁, significance level and tails as your binomial and normal hypothesis tests. Only the distribution under H₀ is new: here you make it by shuffling.",
+        "**Back:** PA3.1 standard errors and intervals.",
+        "**Next:** PA3.3 tests counts. **Later:** PA3.4 says why chance must choose the groups before you may claim a cause."
+      ] },
+      page("Good practice"),
+      { ul: [
+        "Write down H₀, H₁, the test, α and the size of the sample before you collect the data.",
+        "Report the difference, its interval **and** p: \"3.9 marks more (95% interval 0.8 to 7.0, p = 0.02)\".",
+        "Report the tests that found nothing, too."
+      ] },
+      page("Practise"),
+      { ul: [ "**Tasks:** *Which results stand?* and *Every split*." ] },
+      page("Quick reference"),
+      { table: { head: ["You want", "Write"], rows: [
+        ["one shuffle", "`rng.permutation(both)`"],
+        ["a shuffle a row", "`rng.permuted(np.tile(both, (10_000, 1)), axis=1)`"],
+        ["two tails", "`(np.abs(gaps) >= np.abs(observed)).sum()`"],
+        ["p", "`(extreme + 1) / (shuffles + 1)`"],
+        ["every split", "`combinations(range(n), k)`"],
+        ["Welch in SciPy", "`stats.ttest_ind(a, b, equal_var=False)`"],
+        ["Bonferroni", "reject when `p <= alpha / tests`"]
+      ] } }
+    ],
+    practice: {
+      predict: [
+        { id: "p1", src: P`
+import numpy as np
+gaps = np.array([0, 2, -3, 1, 3, -1, 4, -2, 0])
+observed = 3
+print((gaps >= observed).sum(), (np.abs(gaps) >= observed).sum())
+print(((np.abs(gaps) >= observed).sum() + 1) / (len(gaps) + 1))`, why: "3 and 4 are at least 3; so is the size of −3. Then add 1 to both counts: 4 / 10.", concepts: ["da-pvalue"] },
+        { id: "p2", src: P`
+from itertools import combinations
+splits = list(combinations([1, 2, 6, 9], 2))
+print(len(splits))
+print([sum(s) for s in splits])`, why: "Four values split into two pairs in 6 ways. These are the first group's totals.", concepts: ["da-permtest"] },
+        { id: "p3", src: P`
+alpha = 0.05
+ps = [0.004, 0.03, 0.2, 0.012]
+print([p <= alpha for p in ps].count(True))
+print([p <= alpha / len(ps) for p in ps].count(True))`, why: "Bonferroni's limit is 0.05 / 4 = 0.0125.", concepts: ["da-errors"] }
+      ],
+      fill: [ { id: "f1", q: "Fill the gap: gaps at least as large as the observed one, in either direction.", src: "import numpy as np\n\ngaps = np.array([-5, 1, 5, 0, 6])\nobserved = -5\nprint(int((np.abs(gaps) @@ abs(observed)).sum()))", out: "3", answer: ">=", concepts: ["da-pvalue"] } ],
+      bug: [ { id: "b1", q: "It should shuffle the marks and print how many there are: 4.", src: "import numpy as np\n\nrng = np.random.default_rng(0)\nboth = np.array([31, 27, 26, 24])\nmixed = rng.shuffle(both)\nprint(len(mixed))", out: "4", fixedText: "prints 4", why: "shuffle changes the array and returns None; use rng.permutation(both).", concepts: ["da-permtest"] } ]
+    },
+    flashcards: [
+      ["What is a p-value?", "The probability, if the null hypothesis is true, of a result at least as extreme as the one observed."],
+      ["Why may a permutation test shuffle the labels?", "If H₀ is true, the labels make no difference, so every arrangement is equally likely."],
+      ["p > α means…", "Not enough evidence to reject H₀. It does not show that H₀ is true."],
+      ["Type I against type II error?", "Rejecting a true H₀ (a false alarm), against not rejecting a false one (a miss)."],
+      ["What is power?", "The chance of rejecting H₀ when a real difference of a given size exists."],
+      ["Ten tests at once: Bonferroni's limit for α = 0.05?", "0.005 for each test."],
+      ["What does Welch's t-test not assume?", "That the two populations have the same spread."]
+    ],
+    quiz: [
+      { q: "p = 0.03. Which is right?", opts: ["There is a 3% chance that H₀ is true", "There is a 97% chance that quizzing yourself really raises marks", "If H₀ is true, a result at least this extreme has a 3% chance", "The difference is 3% of the mean"], ans: 2, why: "p is worked out assuming H₀. It is not a probability about H₀." },
+      { q: "You choose the 5% level, and H₀ is true. How often will the test reject it?", opts: ["Never", "About 5% of the time", "About 95% of the time", "It depends how large the effect is"], ans: 1, why: "That is what the level sets: the rate of type I errors." },
+      { q: "A huge study finds p = 0.0001 and a gain of 0.1 marks out of 100. The gain is…", opts: ["significant, but too small to matter", "large, because p is so small", "zero, because it would round to nothing at all", "probably a type II error"], ans: 0, why: "p is not the size of the effect." },
+      { q: "You see that group B did better, then choose a one-tailed test for B. The real false-alarm rate is about…", opts: ["2.5% when you planned 5%", "5%, exactly as you planned", "0%, since you looked at the data", "10% when you planned 5%"], ans: 3, why: "You would have done the same for A: both tails, 5% each." }
+    ]
+  });
+
+  K.add({ tasks: {
+    "PA3.2-many": { lesson: "PA3.2", title: "Which results stand?", tier: "warm-up", minutes: 12, concepts: ["da-errors", "da-pvalue"], requires: ["py-comp", "py-fstring"],
+      statement: ["The first line is a significance level, the second the p-values of several independent tests.", "Print how many are significant on their own, how many still are with the Bonferroni correction, and the chance of at least one false alarm if every H₀ is true and each test uses the plain level (two decimal places).", "A p-value **equal** to its limit is significant."],
+      starter: "alpha = float(input())\nps = [float(p) for p in input().split()]\n",
+      examples: [{ stdin: "0.05\n0.003 0.04 0.3 0.02", out: "significant 3\nbonferroni 1\nfalse alarm 0.19" }],
+      hidden: [{ stdin: "0.05\n0.05", out: "significant 1\nbonferroni 1\nfalse alarm 0.05" }, { stdin: "0.01\n0.01 0.0004 0.2 0.009 0.5 0.6 0.7 0.8", out: "significant 3\nbonferroni 1\nfalse alarm 0.08" }, { stdin: "0.1\n0.9 0.8 0.4", out: "significant 0\nbonferroni 0\nfalse alarm 0.27" }],
+      hints: ["Count with sum(p <= alpha for p in ps).", "Bonferroni's limit is alpha / len(ps).", "The chance that none is a false alarm is (1 - alpha) ** len(ps). Take it from 1."],
+      answer: P`
+alpha = float(input())
+ps = [float(p) for p in input().split()]
+print("significant", sum(p <= alpha for p in ps))
+print("bonferroni", sum(p <= alpha / len(ps) for p in ps))
+print(f"false alarm {1 - (1 - alpha) ** len(ps):.2f}")` },
+    "PA3.2-exact": { lesson: "PA3.2", title: "Every split", tier: "core", minutes: 22, concepts: ["da-permtest", "da-pvalue"], requires: ["np-vector", "py-for"],
+      statement: ["Two lines of whole numbers: two small groups, not always the same size.", "Do an **exact** permutation test. Pool the values, and try **every** way to choose the first group from them.", "Print the observed gap (first mean minus second, two decimal places), the number of splits, and the two-tailed p-value (four decimal places): the share of splits whose gap is at least as far from 0. The real split is one of them, so do not add 1.", "Two equal gaps can differ in the last decimal place: count a split when its size is at least the observed size minus 1e-9."],
+      starter: "from itertools import combinations\n\nfirst = [int(x) for x in input().split()]\nsecond = [int(x) for x in input().split()]\nboth = first + second\n",
+      examples: [{ stdin: "9 12 11\n5 8 7", out: "gap 4.00\nsplits 20\np 0.1000" }],
+      hidden: [{ stdin: "3 4 5 2\n9 8 7 12", out: "gap -5.50\nsplits 70\np 0.0286" }, { stdin: "5 9\n6 1 2", out: "gap 4.00\nsplits 10\np 0.3000" }, { stdin: "4 4\n4 4 4", out: "gap 0.00\nsplits 10\np 1.0000" }, { stdin: "10 14 8 13 9\n11 12 7 15 10 6", out: "gap 0.63\nsplits 462\np 0.7641" }],
+      rules: [uses(/combinations\s*\(|permutations\s*\(/, "Try every split with combinations.")],
+      hints: ["for pick in combinations(range(len(both)), len(first)): gives the positions of one first group.", "Its total is sum(both[i] for i in pick). The rest have sum(both) minus that.", "Compare abs(gap) with abs(observed) - 1e-9, and divide the count by the number of splits."],
+      answer: P`
+from itertools import combinations
+
+first = [int(x) for x in input().split()]
+second = [int(x) for x in input().split()]
+both = first + second
+
+
+def gap(total):
+    return total / len(first) - (sum(both) - total) / len(second)
+
+
+observed = gap(sum(first))
+gaps = [gap(sum(both[i] for i in pick)) for pick in combinations(range(len(both)), len(first))]
+extreme = sum(abs(g) >= abs(observed) - 1e-9 for g in gaps)
+print(f"gap {observed:.2f}")
+print(f"splits {len(gaps)}")
+print(f"p {extreme / len(gaps):.4f}")` }
+  } });
+
+  K.add({ cards: {
+    "pa32-perm": { lesson: "PA3.2", kind: "write", concepts: ["da-permtest"], vary: function (r) {
+      var a = some(r, 3, 12, 30), b = some(r, 3, 8, 24), all = a.concat(b), T = sum(all), obs = Math.abs(2 * sum(a) - T), n = 0;
+      for (var i = 0; i < 6; i++) for (var j = i + 1; j < 6; j++) for (var k = j + 1; k < 6; k++) if (Math.abs(2 * (all[i] + all[j] + all[k]) - T) >= obs) n++;
+      var head = "from itertools import combinations\n\na = [" + a.join(", ") + "]\nb = [" + b.join(", ") + "]\n";
+      return { prompt: "Try every way to choose 3 of the 6 values as the first group. Print how many of the 20 splits have a gap between the means at least as large as the real one, in either direction.", starter: head,
+        cases: [{ stdin: "", out: String(n) }],
+        answer: head + "both = a + b\nobserved = abs(sum(a) - sum(b))\nprint(sum(abs(2 * sum(both[i] for i in p) - sum(both)) >= observed for p in combinations(range(6), 3)))" }; } },
+    "pa32-pvalue": { lesson: "PA3.2", kind: "write", concepts: ["da-pvalue"], vary: function (r) {
+      var g = some(r, 19, -6, 6), obs = (3 + r(3)) * (r(2) ? 1 : -1), n = g.filter(function (x) { return Math.abs(x) >= Math.abs(obs); }).length;
+      var head = "import numpy as np\n\ngaps = np.array([" + g.join(", ") + "])\nobserved = " + obs + "\n";
+      return { prompt: "`gaps` holds the gap from each of 19 shuffles. Print the two-tailed p-value to two decimal places, counting the real arrangement too.", starter: head,
+        cases: [{ stdin: "", out: ((n + 1) / 20).toFixed(2) }],
+        answer: head + "extreme = (np.abs(gaps) >= abs(observed)).sum()\nprint(f\"{(extreme + 1) / (len(gaps) + 1):.2f}\")" }; } },
+    "pa32-errors": { lesson: "PA3.2", kind: "write", concepts: ["da-errors"], vary: function (r) {
+      var k = 3 + r(28), a = [0.01, 0.05, 0.1][r(3)];
+      var head = "tests, alpha = " + k + ", " + a + "\n";
+      return { prompt: "Every H₀ is true and the tests are independent. Print the chance of at least one false alarm, to three decimal places, then the Bonferroni limit for each test, to five.", starter: head,
+        cases: [{ stdin: "", out: (1 - Math.pow(1 - a, k)).toFixed(3) + "\n" + (a / k).toFixed(5) }],
+        answer: head + "print(f\"{1 - (1 - alpha) ** tests:.3f}\")\nprint(f\"{alpha / tests:.5f}\")" }; } }
   } });
 })();
