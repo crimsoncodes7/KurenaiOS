@@ -96,5 +96,84 @@
       good: "It will look plain, and one side may still be a little off. That is fine. Pass if you can point to the column edge that nearly every side sits on, and nothing leaks into a gutter or a margin. Ignore colour, and whether anyone would stop to look at it: those are later units.",
       ignore: IGNORE } });
 
+  /* ================= D3.2 · Alignment and spanning ================= */
+  C["creatives:D3.2"] = {
+    pages: [
+      { t: "Count the left edges", blocks: [
+        { p: "A page can sit on a grid perfectly and still look messy. Twelve columns offer twelve places to start, and if you use most of them you are back where you began." },
+        { ex: { label: "On the grid, and restless", text: "▁██████████▁  Title\n▁▁███████▁▁▁  Picture\n██████▁▁▁▁▁▁  Text\n▁▁▁▁███▁▁▁▁▁  Button", note: "Every side is on a column. But there are four left edges: columns 2, 3, 1 and 5." } },
+        { ex: { label: "On the grid, and calm", text: "████████████  Title\n████████▁▁▁▁  Picture\n▁▁▁▁▁▁▁▁████  Text\n▁▁▁▁▁▁▁▁████  Button", note: "Two left edges: column 1 and column 9. The text and the button sit in the space beside the picture." } },
+        { p: "Your eye reads a shared edge as a line, even though nobody drew it. Fewer lines, calmer page." },
+        { callout: { t: "This lesson's skill", body: "Blocks fill whole columns, and they share two left edges, three at most." } }
+      ] },
+      { t: "Spanning: width says how important", blocks: [
+        { p: "To span is to stretch over several columns. A wider block looks more important, so choose the span by the job." },
+        { ex: { label: "Twelve columns, shared out", text: "████████████  12: the title, or one big picture\n████████▁▁▁▁  8 + 4: one leads, one supports\n██████▁▁▁▁▁▁  6 + 6: two equals\n████▁▁▁▁▁▁▁▁  4 + 4 + 4: three of a kind", note: "Each bar shows only the first block of the row. The widths in a full row always add up to 12." } },
+        { p: "On a square post with margins of 60 and gutters of 24, one of twelve columns is 58 wide. The useful spans are:" },
+        { list: ["3 columns: 222", "4 columns: 304", "6 columns: 468", "8 columns: 632", "9 columns: 714", "12 columns: 960"] },
+        { p: "Check: 632 + 24 + 304 = 960. An 8 and a 4, with their gutter, fill the row exactly." }
+      ] },
+      { t: "Equal, or clearly not equal", blocks: [
+        { p: "In Design 1 a small step in size looked like a mistake. Widths behave the same way." },
+        { pair: { before: "A picture 482 wide beside text 454 wide.", after: "A picture 468 wide beside text 468 wide.", why: "The first pair is nearly equal, so it looks like a slip. If two things are equals, give them the same span." } },
+        { pair: { before: "A photo of the band and the ticket price, 6 columns each.", after: "The photo 8 columns, the ticket price 4.", why: "They aren't equals. The picture brings people in and the price is one fact. Now the widths say so." } },
+        { callout: { t: "Ask one question", body: "\"Are these two the same kind of thing?\" If yes, the same span. If no, make the difference plain." } }
+      ] },
+      { t: "Left, right or centre", blocks: [
+        { p: "Text lined up on the left gives you a clean edge: every line starts in the same place. Centred text doesn't, because each line starts somewhere new." },
+        { list: ["Left: use it for almost everything, and always for more than two or three lines.", "Centred: a short title on its own, with other centred things around it.", "Right: a short label or a number that belongs to an edge on the right."] },
+        { pair: { before: "A centred title, a left-aligned paragraph, a centred button.", after: "All three on the left edge of column 1.", why: "Mixing the two gives the eye two systems to follow. Choose one for the page." } },
+        { callout: { t: "Line up the letters, not the box", body: "In some apps a text box has a little empty space inside it, so the letters start a few pixels in. If the letters look indented next to a picture, move the box out until the LETTERS meet the edge." } },
+        { p: "A button is the other way round. Its shape is what the eye sees, so line up the shape and let its label sit inside." }
+      ] },
+      { t: "Breaking an edge on purpose", blocks: [
+        { p: "One block that ignores the shared edge gets noticed. That is useful once." },
+        { ex: { label: "One break", text: "████████████  Title\n███████▁▁▁▁▁  Text\n▁▁▁█████████  A line someone said\n███████▁▁▁▁▁  Text", note: "Three blocks agree on column 1, so the one that starts at column 4 looks deliberate." } },
+        { ex: { label: "Too many breaks", text: "████████████  Title\n▁███████▁▁▁▁  Text\n▁▁▁█████████  A line someone said\n▁▁███████▁▁▁  Text", note: "Now nothing agrees, so nothing stands out." } },
+        { list: ["Break it once on a page.", "Break it by a whole number of columns, two or more. One column looks like a slip.", "Break it for the thing you most want seen."] }
+      ] },
+      { t: "A page, put right", blocks: [
+        { p: "A notice for a book swap, on twelve columns. Nothing is resized here. The blocks only move and stretch." },
+        { ex: { label: "Before", text: "▁▁████████▁▁  Swap Shelf\n▁██████▁▁▁▁▁  Picture of the shelf\n▁▁▁▁▁▁▁████▁  Take one, leave one\n▁▁▁██████▁▁▁  Every lunchtime, by the library stairs\n▁▁▁▁████▁▁▁▁  Three rules for the shelf", note: "Five blocks, five left edges: 3, 2, 8, 4 and 5." } },
+        { steps: ["Choose the main edge. Here it is column 1. The title and the picture go there.", "Give the picture 8 columns, because it leads.", "That leaves columns 9 to 12. The short lines go there, one above the other.", "The rules are long, so they go back to column 1, under the picture."] },
+        { ex: { label: "After", text: "████████████  Swap Shelf\n████████▁▁▁▁  Picture of the shelf\n▁▁▁▁▁▁▁▁████  Take one, leave one\n▁▁▁▁▁▁▁▁████  Every lunchtime, by the library stairs\n████████▁▁▁▁  Three rules for the shelf", note: "Two left edges: 1 and 9. The rules are as wide as the picture above them, so they share a right edge too." } }
+      ] },
+      { t: "Material for the studies", blocks: [
+        { p: "Study a is a drill in the app. It tells you how many blocks are on the grid, and whether they share their left edges." },
+        { ex: { label: "D3.2·b · Three splits", text: "Three copies of one page, 1080 by 1080, margins 60, twelve columns, gutters 24. One plain typeface. A flat grey box is the picture.\n\nThe same on every copy:\nNight Garden (size 96, bold): left 60, width 960, top 60\nPicture and text: top 240. The picture is 600 high.\n\nCopy 1, 6 + 6: picture left 60, width 468. Text left 552, width 468.\nCopy 2, 8 + 4: picture left 60, width 632. Text left 716, width 304.\nCopy 3, 4 + 8: picture left 60, width 304. Text left 388, width 632.\n\nThe text (size 28): The botanic garden stays open until eleven on Friday. Bring a torch with a red filter so that the moths stay calm. A guide leaves from the glasshouse every half hour. Children are welcome, and so are people who have never looked at a moth on purpose.", note: "Only the split changes. The words, the sizes and the heights stay the same." } },
+        { ex: { label: "D3.2·c · Seven edges to three", text: "One page, 1080 by 1080, margins 60, twelve columns, gutters 24. Column 1 starts at 60. Each column after it starts 82 further on: 60, 142, 224, 306, 388, 470, 552, 634, 716, 798, 880, 962.\n\nThe seven blocks, and the columns they fill now:\nOpen Rehearsal (size 88, bold): columns 2 to 11\nThe school jazz band, with the mistakes left in (size 36): columns 3 to 10\nA picture, one flat grey box 380 high: columns 1 to 7\nThursday, 4.15 to 5.30 (size 32, bold): columns 8 to 12\nThe small hall (size 32): columns 9 to 12\nCome in, sit anywhere and leave when you like. We play one tune three times and argue about it in between. (size 28): columns 5 to 12\nBring a friend (size 28, inside a dark button 80 high): columns 6 to 8\n\nLeft edges now: 2, 3, 1, 8, 9, 5 and 6. Seven blocks, seven edges.", note: "Choose new columns for each block. Move things up or down only to stop them overlapping. Keep every word and every size." } }
+      ] },
+      { t: "Expected beginner output", blocks: [
+        { p: "A usual first go at \"Seven edges to three\". It passes this unit's check." },
+        { beginner: { text: "Title: columns 1 to 12. Subtitle: columns 1 to 12.\nPicture: columns 1 to 7.\nThursday and The small hall: columns 8 to 12, beside the picture.\nThe paragraph: columns 1 to 7, under the picture.\nThe button: columns 10 to 12, at the bottom right.\nThere is a big hole under \"The small hall\".", note: "The button has gone off to an edge of its own, and there is a hole on the right. But every block fills whole columns, and seven left edges have become three (1, 8 and 10): a pass for this unit." } }
+      ] },
+      { t: "Quick reference", blocks: [
+        { list: ["On the grid isn't enough. Share edges too.", "Two left edges, three at most.", "Wider = more important.", "Equals: the same span. Not equals: a plain difference.", "8 + 4 leads and supports. 6 + 6 is two equals. 4 + 4 + 4 is a set.", "Left-align anything longer than two or three lines.", "Line up the letters of text and the shape of a button.", "Break the edge once, by two columns or more."] }
+      ] }
+    ],
+    flashcards: [
+      ["In a grid layout, what does it mean for a block to span?", "It stretches over several columns, covering the gutters between them."],
+      ["Every block is on the grid but the page still looks messy. What should you count?", "The different left edges. Aim for two, and three at most."],
+      ["What does a wider span say about a block?", "That it is more important than the narrower blocks near it."],
+      ["Two blocks on a page are the same kind of thing. How should their widths compare?", "Exactly the same. Nearly the same looks like a slip."],
+      ["On twelve columns, which split suits one leading picture and some supporting text?", "8 + 4: the picture leads and the text supports."],
+      ["Why does centred text look less tidy than left-aligned text when there are many lines?", "Each centred line starts in a new place, so there is no shared left edge."],
+      ["A paragraph's letters look indented beside a picture on the same edge. What do you line up?", "The letters themselves, not the text box, which may have a little empty space inside it."],
+      ["How do you break a shared edge so that it looks deliberate?", "Do it once, by two whole columns or more, for the thing you most want seen."]
+    ]
+  };
+  CR.lesson({ id: "D3.2", unit: "D3", title: "Alignment and spanning", min: 45, skill: "blocks that span whole columns and share few left edges",
+    studies: [
+      { id: "a", t: "Two left edges", min: 8, tool: "drill:grid",
+        give: "Two pages of four blocks, knocked off a twelve-column grid", vary: "Where each block STARTS: bring the four of them down to one or two shared left edges. Then widen or narrow each one until its other side is on a line" },
+      { id: "b", t: "Three splits", min: 16, tool: "outside",
+        give: "One notice about a night garden, with every word, size and position worked out. The numbers are on the notes page \"Material for the studies\"", vary: "Only how the twelve columns are SPLIT between the picture and the text, in " + FREE + ": 6 + 6, then 8 + 4, then 4 + 8. Save all three in one picture, and write under each what it makes you look at first" },
+      { id: "c", t: "Seven edges to three", min: 20, tool: "outside",
+        give: "A notice for an open rehearsal: seven blocks with seven different left edges. The words, the sizes and the columns are on the notes page \"Material for the studies\"", vary: "Which COLUMNS each block fills, in " + FREE + ", until there are three left edges or fewer. Keep every word and every size. Save it as a picture and add it here" }
+    ],
+    check: { skill: "Whole columns, few left edges", rows: ["Does every block fill whole columns?", "On any one page, are there three left edges or fewer?"],
+      good: "There may be a hole somewhere, and it may feel stiff. That is fine. Pass if you can put a ruler down the page and find most blocks starting on it, with three left edges at most. Ignore how big the gaps are (that is the next lesson), and colour.",
+      ignore: IGNORE } });
+
   CR.spine();
 })();
