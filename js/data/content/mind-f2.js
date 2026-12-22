@@ -491,8 +491,8 @@
       ["What goes wrong if you give a strange claim a credence of 0%?", "No evidence could ever move you, even if the claim turned out to be true."]],
     links: [{ to: "base-rate", type: "starts from" }, { to: "updating", type: "is a case of" }] });
   C({ id: "independent-evidence", name: "Independent evidence", lesson: "F2.5", gist: "Clues that could not both be wrong for the same reason.",
-    keyPoints: ["Two sources are independent if one's mistake doesn't cause the other's", "The strengths of independent clues multiply", "A copy of a clue adds nothing", "Many voices may trace back to one source"],
-    cards: [["When are two pieces of evidence independent?", "When a mistake in one would not also cause a mistake in the other."],
+    keyPoints: ["Two sources are independent if they wouldn't both be wrong for the same reason", "The strengths of independent clues multiply", "A copy of a clue adds nothing", "Many voices may trace back to one source"],
+    cards: [["When are two pieces of evidence independent?", "When they wouldn't both be wrong for the same reason: neither copies the other, and nothing else could fool both."],
       ["Ten sites repeat one post. How many pieces of evidence do you have?", "About one. The other nine are copies, and would be wrong for the same reason."]],
     links: [{ to: "likelihood-ratio", type: "multiplies" }, { to: "extraordinary-claims", type: "can support" }, { to: "bandwagon", type: "guards against" }] });
   R("extraordinary-claims", {
@@ -510,22 +510,22 @@
       ] },
       { t: "The idea", blocks: [
         { h: "Same clue, different start" },
-        { p: "Say that her message is 90 times likelier if she really saw it than if she didn't. That is strong evidence. Now watch where it lands." },
+        { p: "Say that, for each animal, her message is 90 times likelier if she really saw one than if she didn't. That is strong evidence. Now watch where it lands." },
         { table: { head: ["She says she saw", "Before her message", "After it"], rows: [["a deer", "1 in 10", "about 91%"], ["a wolf", "1 in 10,000", "about 0.9%"], ["a dragon", "1 in a billion", "about 1 in 11 million"]] } },
-        { list: ["You trusted her equally each time.", "The claims began in different places, so they ended in different places.", "For the wolf, \"she mistook a dog for one\" is still far likelier than \"there was a wolf\"."] },
+        { list: ["You trusted her equally each time.", "The claims began in different places, so they ended in different places.", "For the wolf, an honest mistake, such as a big grey dog, is still far likelier than a wolf."] },
         { h: "How a strange claim can win" },
-        { p: "A second friend, on the far side of the park, messages you about a wolf. She hasn't heard from the first. Independent clues multiply: 90 × 90 = 8,100." },
+        { p: "A second friend, just as careful, messages you about a wolf on the far side of the park. She hasn't heard from the first. If the two clues are independent, their strengths multiply: 90 × 90 = 8,100." },
         { table: { head: ["Who says wolf", "How sure you should be"], rows: [["One friend", "about 0.9%"], ["Two, separately", "about 45%"], ["Three, separately", "about 99%"], ["Three, but two only heard it from the first", "still about 0.9%"]] } },
-        { callout: { t: "Copies don't count", body: "Two clues are independent if one being wrong wouldn't make the other wrong. A repeat of the same message is not a second clue." } },
+        { callout: { t: "Copies don't count", body: "Two clues are independent if nothing that would make one wrong would make the other wrong too. A repeat isn't a second clue. Nor is a second friend fooled by the same grey dog." } },
         { concepts: ["extraordinary-claims", "independent-evidence"] }
       ] },
       { t: "The case", blocks: [
         { h: "For the slogan: the psychologist who found the future" },
-        { evidence: { tag: "failed", t: "\"Feeling the future\"", body: "A respected psychologist reported nine experiments, with more than 1,000 people, which seemed to show that events can affect us before they happen. The results passed the usual tests of the time and appeared in a leading journal. When others repeated the experiments, the effect was not there.", src: "Bem 2011; repeats by Ritchie, Wiseman & French 2012 and by Galak and colleagues 2012" } },
+        { evidence: { tag: "failed", t: "\"Feeling the future\"", body: "A respected psychologist reported nine experiments, with more than 1,000 people, which seemed to show that events can affect us before they happen. The results passed the usual tests of the time and appeared in a leading journal. When other teams repeated two of the experiments with far more people, the effect was not there. The author and a few others still defend it.", src: "Bem 2011; repeats by Ritchie, Wiseman & French 2012 and by Galak and colleagues 2012" } },
         { list: ["The evidence was of the usual kind. The claim was not.", "\"Something small went wrong in the method\" started out far likelier than \"the future reaches back\".", "It helped push psychologists to tighten their methods."] },
         { h: "Against it: the continents that moved" },
-        { p: "In 1912 Alfred Wegener argued that the continents drift. He had matching fossils and rocks on both sides of an ocean. Many geologists found the idea absurd: what could push a continent? It was widely accepted only in the 1960s, when new evidence came from the sea floor. He had died in 1930." },
-        { list: ["The claim was extraordinary, and it was right.", "Were the doubters careful, or was the bar set too high? People still disagree."] }
+        { p: "In 1912 Alfred Wegener argued that the continents drift. He had matching fossils and rocks on both sides of an ocean. Many geologists found the idea absurd: what could push a continent? It was widely accepted only in the 1960s, when new evidence came from the sea floor. He had died in 1930. He was right that they move, though not about what moves them." },
+        { list: ["The claim was extraordinary, and at its heart it was right.", "Were the doubters careful, or was the bar set too high? People still disagree."] }
       ] },
       { t: "The pushback", blocks: [
         { h: "Who decides what is extraordinary?" },
