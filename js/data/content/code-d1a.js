@@ -1668,4 +1668,596 @@ readonly record struct Angle
           hint: "^1 is the last. a..b starts at a and stops before b. A char in the brackets picks the other indexer." };
       } }
   } });
+
+  /* ================================================================
+     D1.4 Patterns in depth
+     ================================================================ */
+  K.add({ concepts: {
+    "list-patterns": { name: "List patterns", lesson: "D1.4", about: "match a sequence by its items, and name the rest with .." },
+    "nested-patterns": { name: "Patterns inside patterns", lesson: "D1.4", about: "property paths and records within records" },
+    "pattern-logic": { name: "and, or and not in patterns", lesson: "D1.4", about: "which binds first, and where brackets are needed" },
+    "exhaustive-switch": { name: "Covering every case", lesson: "D1.4", about: "leave out the catch-all, so the compiler names what is missing" }
+  } });
+  lesson("D1.4", {
+    aqa: "4.12.3.1",
+    notes: [
+      page("The problem it solves"),
+      { ul: [
+        "8.10 matched one value against one pattern at a time: a type, a range, a property, a short list.",
+        "Real data is nested. A command is a list of words, some of them numbers. An order has a customer, who has an address. A formula is a tree.",
+        "Patterns **nest** as well. One pattern can describe the whole shape and name the parts you need. And if you leave out the catch-all arm, the compiler tells you which case you forgot."
+      ] },
+      page("Core idea"),
+      run("commands", "each arm is the shape of one command", C`foreach (string line in new[] { "add tea 2", "add milk", "add tea lots", "say good morning all", "quit", "fly home" })
+    Console.WriteLine(Reply(line.Split(' ')));
+
+static string Reply(string[] words) => words switch
+{
+    ["add", var item, var n] when int.TryParse(n, out int count) => $"{count} of {item}",
+    ["add", var item] => $"1 of {item}",
+    ["add", ..] => "add NAME [NUMBER]",
+    ["say", .. var rest] => $"({rest.Length} words) {string.Join(" ", rest)}",
+    ["quit"] => "goodbye",
+    [var other, ..] => $"I do not know '{other}'",
+    [] => "say something"
+};`),
+      { ul: [
+        "`[\"add\", var item]` matches an array of **exactly two** items, the first of them `\"add\"`. It names the second.",
+        "`..` is the **slice**: any number of items, none included. `.. var rest` names them.",
+        "`when` adds a test that no pattern can make. If it fails, the next arm is tried: that is how `add tea lots` reaches the help line."
+      ] },
+      run("nested", "property patterns go as deep as the data", C`var orders = new[]
+{
+    new Order(new Customer("Ada", new Address("Leeds", "UK")), new[] { 12, 80 }),
+    new Order(new Customer("Kai", new Address("Lyon", "FR")), new[] { 5 }),
+    new Order(new Customer("Lin", null), new[] { 9, 9, 9 })
+};
+foreach (var order in orders)
+    Console.WriteLine(order switch
+    {
+        { Customer: { Name: var who, Address: null } } => $"{who}: where to?",
+        { Customer.Address.Country: "UK", Lines: [.., > 50] } => "UK, ends with a big item",
+        { Customer.Address: { Country: not "UK", City: var city } } => $"abroad, to {city}",
+        _ => "ordinary"
+    });
+
+record Order(Customer Customer, int[] Lines);
+record Customer(string Name, Address? Address);
+record Address(string City, string Country);`),
+      { ul: [
+        "`{ Customer.Address.Country: \"UK\" }` is short for three nested braces. If anything on the way is null, the pattern does not match. Nothing crashes.",
+        "Any pattern may stand after a colon: here a constant, a list pattern, `not \"UK\"` and `var city`."
+      ] },
+      page("Rules"),
+      { table: { head: ["Write", "Matches"], rows: [
+        ["`[1, 2]`", "exactly those two items"],
+        ["`[1, .., 9]`", "at least two: starts with 1, ends with 9"],
+        ["`{ }`", "anything that is not null"],
+        ["`var x`", "anything, null included"],
+        ["`string s`", "a string, never null"],
+        ["`> 0 and < 10`", "both"],
+        ["`not (1 or 2)`", "neither"]
+      ] } },
+      run("logic", "not binds tightest, then and, then or", C`Console.WriteLine("n   not 1 or 2   not (1 or 2)");
+foreach (int n in new[] { 1, 2, 3 })
+    Console.WriteLine($"{n}   {n is not 1 or 2,-10}   {n is not (1 or 2)}");
+
+int age = 15;
+Console.WriteLine(age is >= 13 and < 18 or > 64);
+Console.WriteLine(age is >= 13 and (< 14 or > 64));`),
+      { ul: [
+        "`not 1 or 2` means `(not 1) or 2`, which is true for 2. The SDK's compiler warns about it: CS9336, *The pattern is redundant*.",
+        "The values in a pattern are **constants**: `> limit` with a variable is CS9135. Use `when n > limit`.",
+        "A variable may not be declared under `or` or `not` (CS8780): the compiler could not say whether it was set.",
+        "A list pattern needs a `Count` or `Length` and an indexer. An `IEnumerable<T>` has neither (CS8985).",
+        "There may be one `..` in each list pattern (CS8980).",
+        "A constant matches only its own type. An `object` that holds the int 5 is not `5L`."
+      ] },
+      page("Variations"),
+      { h: "Head and tail" },
+      run("head", "the first item, and the rest, which is a shorter list", C`Console.WriteLine(Sum(new[] { 3, 4, 5 }));
+Console.WriteLine(Describe(new[] { "tea", "milk", "jam" }));
+
+static int Sum(int[] xs) => xs switch
+{
+    [] => 0,
+    [var head, .. var tail] => head + Sum(tail)
+};
+
+static string Describe(string[] xs) => xs switch
+{
+    [] => "nothing",
+    [var only] => only,
+    [.. var most, var last] => $"{string.Join(", ", most)} and {last}"
+};`),
+      { ul: [ "Naming a slice of an array **copies** it, so `Sum` copies the array once for each item. It is a clear way to think and a costly way to add up. `..` with no name copies nothing." ] },
+      { h: "Text is a list of characters" },
+      run("text", "strip the quotes, spot a comment, read a hex colour", C`foreach (string s in new[] { "\"hello\"", "# a note", "#ff8800", "plain" })
+    Console.WriteLine(s switch
+    {
+        ['"', .. var inner, '"'] => $"quoted: {inner}",
+        ['#', ' ', .. var note] => $"comment: {note}",
+        ['#', .. { Length: 6 } hex] => $"colour: {hex}",
+        _ => $"text: {s}"
+    });`),
+      { ul: [ "`.. { Length: 6 } hex` puts a pattern **on the slice**: six characters are left, and they are called hex." ] },
+      { h: "A state machine as a table" },
+      run("states", "two enums at once: where it is, and what happens", C`var door = Door.Closed;
+foreach (var action in new[] { Act.Open, Act.Lock, Act.Close, Act.Lock, Act.Open })
+{
+    var next = Next(door, action);
+    Console.WriteLine($"{door} + {action} = {(next == door ? "no change" : next)}");
+    door = next;
+}
+
+static Door Next(Door door, Act act) => (door, act) switch
+{
+    (Door.Closed, Act.Open) => Door.Open,
+    (Door.Open, Act.Close) => Door.Closed,
+    (Door.Closed, Act.Lock) => Door.Locked,
+    (Door.Locked, Act.Unlock) => Door.Closed,
+    _ => door
+};
+
+enum Door { Open, Closed, Locked }
+enum Act { Open, Close, Lock, Unlock }`),
+      { h: "A tree taken apart" },
+      run("tree", "simplify a formula: the patterns are the rules of algebra", C`Expr formula = new Add(new Mul(new Num(1), new Var("x")), new Mul(new Num(0), new Var("y")));
+Console.WriteLine(Show(formula));
+Console.WriteLine(Show(Simplify(formula)));
+
+static Expr Simplify(Expr e) => e switch
+{
+    Add(var a, var b) => (Simplify(a), Simplify(b)) switch
+    {
+        (Num(0), var x) => x,
+        (var x, Num(0)) => x,
+        (Num(var m), Num(var n)) => new Num(m + n),
+        var (x, y) => new Add(x, y)
+    },
+    Mul(var a, var b) => (Simplify(a), Simplify(b)) switch
+    {
+        (Num(0), _) or (_, Num(0)) => new Num(0),
+        (Num(1), var x) => x,
+        (var x, Num(1)) => x,
+        var (x, y) => new Mul(x, y)
+    },
+    _ => e
+};
+
+static string Show(Expr e) => e switch
+{
+    Num(var value) => value.ToString(),
+    Var(var name) => name,
+    Add(var a, var b) => $"({Show(a)} + {Show(b)})",
+    Mul(var a, var b) => $"{Show(a)}*{Show(b)}",
+    _ => throw new ArgumentException($"not an expression: {e}")
+};
+
+abstract record Expr;
+record Num(int Value) : Expr;
+record Var(string Name) : Expr;
+record Add(Expr Left, Expr Right) : Expr;
+record Mul(Expr Left, Expr Right) : Expr;`),
+      { ul: [
+        "`Mul(var a, var b)` is a **positional** pattern: is it a `Mul`, and if so, deconstruct it. Records come with that (8.7); for a class of your own, write a `Deconstruct` method.",
+        "`(Num(0), var x) => x` reads as the rule it is: 0 + x = x."
+      ] },
+      { h: "Let the compiler find the case you forgot" },
+      run("exhaustive", "every combination is covered, so no catch-all is needed", C`foreach (var kind in Enum.GetValues<Ticket>())
+    Console.WriteLine($"{kind}: {Price(kind, false)} / {Price(kind, true)}");
+
+static int Price(Ticket kind, bool weekend) => (kind, weekend) switch
+{
+    (Ticket.Child, _) => 4,
+    (Ticket.Student or Ticket.Senior, false) => 6,
+    (Ticket.Student or Ticket.Senior, true) => 8,
+    (Ticket.Adult, false) => 9,
+    (Ticket.Adult, true) => 11
+};
+
+enum Ticket { Child, Student, Adult, Senior }`),
+      { ul: [
+        "This is **exhaustive**: every named value has an arm. Add `Family` to the enum, and the compiler names the hole at once: warning CS8509, *For example, the pattern '(Ticket.Family, _)' is not covered*.",
+        "Had you written `_ => 11`, it would have stayed silent, and families would have paid 11.",
+        "For an enum one milder warning remains, CS8524, because `(Ticket)99` is possible. A common choice is to switch CS8524 off and turn CS8509 into an **error** in the project file.",
+        "For a class hierarchy the compiler cannot know every derived type, so a catch-all is needed. Make it `throw`, as `Show` does."
+      ] },
+      page("Under the hood"),
+      { ul: [
+        "A switch need not be a list of tests run from top to bottom. The compiler merges the arms into a **decision tree**, so that one answer can serve several arms.",
+        "The **result** is always that of the first arm that matches. The tests on the way are its own business."
+      ] },
+      run("dag", "three arms ask for Temperature; it is read once", C`var probe = new Probe(35);
+string word = probe switch
+{
+    { Temperature: < 0 } => "ice",
+    { Temperature: < 30 } => "mild",
+    { Temperature: >= 30 } => "hot",
+    _ => "no reading"
+};
+Console.WriteLine($"{word}, read {probe.Reads} time(s)");
+
+class Probe(int temperature)
+{
+    public int Reads { get; private set; }
+    public int Temperature { get { Reads++; return temperature; } }
+}`),
+      { ul: [
+        "How often a property is read, and in what order, is **not promised**. A property used in a pattern must give the same answer each time and have no side effects.",
+        "A list pattern costs what the `if` you would have written costs: a look at the length, then reads by index."
+      ] },
+      page("Pitfalls"),
+      { h: "An arm already covered — CS8510" },
+      run("pit-order", "[_, ..] takes every list that has an item", C`Console.WriteLine(Name(new[] { 7 }));
+
+static string Name(int[] xs) => xs switch
+{
+    [] => "none",
+    [_, ..] => "some",
+    [var only] => $"just {only}"
+};`),
+      "The special case goes above the general one.",
+      { h: "A case nobody covered — SwitchExpressionException" },
+      run("pit-missing", "warning CS8509 when it is built, a crash when it is run", C`foreach (int mark in new[] { 80, 50, 20 })
+    Console.WriteLine(mark switch { > 50 => "pass", < 50 => "retake" });`),
+      "The warning gives the missing value: *For example, the pattern '50' is not covered*.",
+      { h: "A variable is not a constant — CS9135" },
+      run("pit-constant", "patterns are fixed when the program is built", C`int limit = 10;
+Console.WriteLine(12 is > limit);`),
+      "Write `n > limit`, or an arm with `when n > limit`. A `const int limit` would do.",
+      { h: "null on the way" },
+      run("pit-null", "both lines ask for a missing name, and both answer False", C`var parcel = new Parcel(null);
+Console.WriteLine(parcel is { To.Name: "Ada" });
+Console.WriteLine(parcel is { To.Name: null });
+Console.WriteLine(parcel is { To: null } or { To.Name: null });
+
+record Parcel(Person? To);
+record Person(string? Name);`),
+      "`{ To.Name: null }` first needs a `To`. To say \"no name, for whatever reason\", cover both, or write `parcel.To?.Name is null`.",
+      page("Choosing"),
+      { table: { head: ["Use", "When"], rows: [
+        ["`is` with a pattern", "one shape matters: `if (order is { Customer.Address: { } a })`"],
+        ["a switch expression", "each shape gives a value"],
+        ["`when`", "the test needs a variable, a method call or two parts compared"],
+        ["virtual methods (8.6)", "the types are yours, and new types will be added more often than new operations"],
+        ["a dictionary", "it is a plain lookup from one constant to one value, perhaps read from a file"]
+      ] } },
+      page("Connections"),
+      { ul: [
+        "**Back:** 8.10 the kinds of pattern; 8.7 records deconstruct; 7.9 enums; 4.7 tuples.",
+        "**Next:** D1.9 matching a `ReadOnlySpan<char>`, where a slice copies nothing; D1.12 expression trees are taken apart in this way; 12.9 evaluating a formula with a stack.",
+        "**AQA:** 4.12.3.1 head and tail of a list; 4.4.2.1 finite state machines: a transition table in code."
+      ] },
+      page("Good practice"),
+      { ul: [
+        "On an enum leave out `_`, and let CS8509 tell you when it grows.",
+        "Put brackets round `or` after `not` or `and`. Nobody should have to remember which binds first.",
+        "If a pattern no longer fits on a line, name part of it or move the arm's work into a method."
+      ] },
+      page("Practise"),
+      { ul: [ "**Tasks:** *Orders for a robot*, *Every ticket has a price* and *Simplify a formula*." ] },
+      page("Quick reference"),
+      run("qr", "list, property, logical and positional patterns together", C`object[] things = { new[] { 1, 2, 3 }, "hey", new Point(0, 4), 7, 'x' };
+foreach (object o in things)
+    Console.WriteLine(o switch
+    {
+        int[] and [var first, .., var last] => $"{first} to {last}",
+        string { Length: > 2 } s => s,
+        Point(0, var y) => $"on the axis at {y}",
+        int and (< 5 or > 6) => "a number, but not 5 or 6",
+        _ => "?"
+    });
+
+record Point(int X, int Y);`),
+      { ul: [
+        "`[a, b]` exactly two · `[a, ..]` at least one · `[.. var most, var last]`",
+        "`{ A.B: pattern }` · `{ }` not null · `Type(p1, p2)` · `Type { P: … } name`",
+        "`not`, then `and`, then `or`. Use brackets.",
+        "Constants only. Variables go in `when`."
+      ] },
+      { table: { head: ["Error", "Means", "Page"], rows: [
+        ["CS8510", "an earlier arm already covers this one", "Pitfalls"],
+        ["CS9135", "a variable where a constant is needed", "Pitfalls"],
+        ["CS8780", "a variable declared under `or` or `not`", "Rules"],
+        ["CS8985", "a list pattern on something with no length", "Rules"],
+        ["CS8509 (warning)", "a case is missing, and the message names one", "Pitfalls"]
+      ] } }
+    ],
+    practice: {
+      predict: [
+        { id: "p1", src: C`foreach (string s in new[] { "GET /home", "GET", "PUT /a b", "" })
+    Console.Write(s.Split(' ') switch
+    {
+        ["GET", var path] => path,
+        [_, _] => "two",
+        [_, .. var rest] => rest.Length.ToString(),
+        [] => "none"
+    } + " ");
+Console.WriteLine();`, why: "GET alone has a rest of 0. \"PUT /a b\" is three words, so its rest is 2. Splitting \"\" gives one empty string, so its rest is 0, not none.", concepts: ["list-patterns"] },
+        { id: "p2", src: C`foreach (int n in new[] { 0, 5, 12 })
+    Console.Write($"{n is not 0 and < 10} {n is not (0 or < 10)} | ");
+Console.WriteLine();`, why: "Left: not 0, and also below 10. Right: neither 0 nor below 10.", concepts: ["pattern-logic"] },
+        { id: "p3", src: C`var a = new Trip(new Stop("York", 3), new Stop("Leeds", 9));
+Console.WriteLine(a switch
+{
+    { From.Name: "York", To.Platform: < 5 } => "one",
+    { To: { Name: ['L', ..], Platform: var p } } => $"two {p}",
+    _ => "three"
+});
+
+record Trip(Stop From, Stop To);
+record Stop(string Name, int Platform);`, why: "The first arm needs a To platform below 5; it is 9. The second matches Leeds by its first letter and names the platform.", concepts: ["nested-patterns"] }
+      ],
+      fill: [
+        { id: "f1", q: "Fill the gap so that rest holds every word after the first.", src: C`if ("tell Ada the kettle is on".Split(' ') is ["tell", var who, @@])
+    Console.WriteLine($"{who}: {string.Join(" ", rest)}");`, out: "Ada: the kettle is on", answer: ".. var rest", concepts: ["list-patterns"] },
+        { id: "f2", q: "Fill the gap with a pattern for the case that is not covered. Do not use _.", src: C`Console.WriteLine(Wear(false, true));
+
+static string Wear(bool sun, bool wind) => (sun, wind) switch
+{
+    (true, _) => "hat",
+    (false, false) => "nothing",
+    @@ => "coat"
+};`, out: "coat", answer: "(false, true)", concepts: ["exhaustive-switch"] }
+      ],
+      bug: [
+        { id: "b1", q: "Only 1, 6 and 7 are free days. The program should print free for 1, 6 and 7 and work for the rest: free work work work work free free.", src: C`for (int day = 1; day <= 7; day++)
+    Console.Write((day is not 1 or 6 or 7 ? "work" : "free") + " ");
+Console.WriteLine();`, out: "free work work work work free free", fixedText: "prints free for 6 and 7 too", why: "not binds first: (not 1) or 6 or 7. Write day is not (1 or 6 or 7).", concepts: ["pattern-logic"] },
+        { id: "b2", q: "A parcel with no address should say ask, and one going abroad should say post.", src: C`foreach (var p in new[] { new Parcel(null), new Parcel(new Address("FR")), new Parcel(new Address("UK")) })
+    Console.WriteLine(p switch
+    {
+        { To.Country: "UK" } => "van",
+        { To.Country: null } => "ask",
+        _ => "post"
+    });
+
+record Parcel(Address? To);
+record Address(string Country);`, out: "ask\npost\nvan", fixedText: "prints ask first", why: "{ To.Country: null } needs a To to look inside. The missing address is { To: null }.", concepts: ["nested-patterns"] }
+      ]
+    },
+    flashcards: [
+      ["What does `[\"add\", var item]` match?", "A list of exactly two items whose first is \"add\"; item names the second."],
+      ["What does `..` mean in a list pattern?", "Any number of items, none included. `.. var rest` names them."],
+      ["In what order do not, and, or bind in a pattern?", "not first, then and, then or."],
+      ["What does `n is not 1 or 2` really test?", "(not 1) or 2, which is true for 2. Write `not (1 or 2)`."],
+      ["What does the pattern `{ }` match?", "Any value that is not null."],
+      ["In `{ Customer.Address.City: \"Leeds\" }`, what happens if Address is null?", "The pattern does not match. There is no exception."],
+      ["Why leave `_` out of a switch over an enum?", "So that warning CS8509 names any value you forgot, now or when the enum grows."],
+      ["Where can a variable be compared inside a switch?", "In a when clause; patterns take only constants (CS9135)."],
+      ["Does naming a slice of an array copy it?", "Yes: `.. var rest` makes a new array. A bare `..` copies nothing."]
+    ],
+    quiz: [
+      { q: "Which pattern matches a list with **at least one** item?", opts: ["[_, _]", "[..]", "[_, ..]", "[{ }]"], ans: 2, why: "The _ takes one item and the slice takes whatever is left, even nothing." },
+      { q: "`x is { }` is true when…", opts: ["x has no properties", "x is an empty list", "x is not null", "x is a record"], ans: 2, why: "A property pattern with nothing in it only checks for null." },
+      { q: "A colleague adds `Family` to an enum. Your switch over it has no `_` arm. What happens at the next build?", opts: ["warning CS8509 names the missing value", "the build fails with a type error", "nothing: it is only found at run time", "the compiler adds an arm that returns null"], ans: 0, why: "The switch is no longer exhaustive, and the message gives Ticket.Family as an example." },
+      { q: "`case int n or long n:` does not compile. Why?", opts: ["long and int are the same type", "a variable may not be declared under or", "or works only with numbers, not types", "n is declared twice, so rename one"], ans: 1, why: "CS8780: only one side matches, so the other variable would have no value." },
+      { q: "A property that counts its own reads is used in a switch. How many reads may you rely on?", opts: ["one for each arm", "exactly one", "two", "no particular number"], ans: 3, why: "The compiler decides how to test; only which arm wins is promised." }
+    ]
+  });
+  K.add({ tasks: {
+    "D1.4-robot": { lesson: "D1.4", title: "Orders for a robot", tier: "core", minutes: 20, concepts: ["list-patterns"],
+      statement: ["A robot starts at 0, 0. Read commands, one per line, until a blank line or the end, and answer each with **one** switch expression on `line.Split(' ')`:", "`go north`, `go south`, `go east`, `go west` move it one step (north is y + 1, east is x + 1). `go DIRECTION N` moves N steps. `where` prints `X, Y`. `say …` prints the words after `say`, in capitals. `go` with anything else prints `go where?`. Any other line prints `unknown: FIRST-WORD`. Moves print `ok`."],
+      starter: C`int x = 0, y = 0;
+string? line;
+while ((line = Console.ReadLine()) is not null && line != "")
+{
+    string[] words = line.Split(' ');
+}
+`,
+      examples: [{ stdin: "go north\ngo east 5\nwhere\nsay beep beep\ngo up\ndance now", out: "ok\nok\n5, 1\nBEEP BEEP\ngo where?\nunknown: dance" }],
+      hidden: [{ stdin: "go west 3\ngo south 2\nwhere\nsay", out: "ok\nok\n-3, -2\n" }, { stdin: "go\ngo north two\nwhere", out: "go where?\ngo where?\n0, 0" }],
+      rules: [uses(/words\s+switch/, "Use one switch expression: words switch { … }."), uses(/\[\s*"say"\s*,\s*\.\.\s*(var|string\[\])\s+\w+\s*\]/, "Match say with a named slice: [\"say\", .. var rest].", "slice"), uses(/\[\s*"go"\s*,\s*\.\.\s*\]/, "Catch the other go lines with [\"go\", ..].", "go")],
+      hints: ["A helper does the moving: string Move(string way, int n) changes x or y and returns \"ok\", or returns \"go where?\" for another word.", "[\"go\", var way] => Move(way, 1), [\"go\", var way, var n] when int.TryParse(n, out int steps) => Move(way, steps), [\"go\", ..] => \"go where?\"", "[\"say\", .. var rest] => string.Join(\" \", rest).ToUpper(), [var first, ..] => $\"unknown: {first}\""],
+      answer: C`int x = 0, y = 0;
+string? line;
+while ((line = Console.ReadLine()) is not null && line != "")
+{
+    string[] words = line.Split(' ');
+    Console.WriteLine(words switch
+    {
+        ["where"] => $"{x}, {y}",
+        ["go", var way] => Move(way, 1),
+        ["go", var way, var n] when int.TryParse(n, out int steps) => Move(way, steps),
+        ["go", ..] => "go where?",
+        ["say", .. var rest] => string.Join(" ", rest).ToUpper(),
+        [var first, ..] => $"unknown: {first}",
+        [] => ""
+    });
+}
+
+string Move(string way, int n)
+{
+    (int dx, int dy) = way switch
+    {
+        "north" => (0, 1),
+        "south" => (0, -1),
+        "east" => (1, 0),
+        "west" => (-1, 0),
+        _ => (0, 0)
+    };
+    if ((dx, dy) is (0, 0)) return "go where?";
+    x += dx * n;
+    y += dy * n;
+    return "ok";
+}` },
+    "D1.4-tickets": { lesson: "D1.4", title: "Every ticket has a price", tier: "core", minutes: 15, concepts: ["exhaustive-switch", "pattern-logic"],
+      statement: ["Write `Price(Ticket kind, int hour)` as **one** switch expression over the tuple `(kind, hour)`, with no catch-all arm, so that the compiler can check it.", "Children pay 3 at any hour. Before 10 and from 19 on, students pay 5 and adults 8. From 10 to 18, students pay 7 and adults 12. Members pay 0, except from 10 to 18, when they pay 2. Each line is `KIND HOUR`; print the price."],
+      starter: C`string? line;
+while ((line = Console.ReadLine()) is not null && line != "")
+{
+    string[] p = line.Split(' ');
+    var kind = Enum.Parse<Ticket>(p[0]);
+    int hour = int.Parse(p[1]);
+}
+
+enum Ticket { Child, Student, Adult, Member }
+`,
+      examples: [{ stdin: "Child 12\nStudent 9\nStudent 10\nAdult 18\nAdult 19\nMember 12", out: "3\n5\n7\n12\n8\n2" }],
+      hidden: [{ stdin: "Member 9\nMember 19\nChild 23\nStudent 18\nAdult 10", out: "0\n0\n3\n7\n12" }],
+      rules: [uses(/\(\s*kind\s*,\s*hour\s*\)\s*switch/, "Switch on (kind, hour)."), noUse(/[,{]\s*(_|var\s+\w+)\s*=>/, "No catch-all arm: name every case.", "discard"), uses(/>=\s*10\s+and\s+(<\s*19|<=\s*18)/, "Write the busy hours as one pattern: >= 10 and < 19.", "and")],
+      hints: ["(Ticket.Child, _) => 3 covers every hour for a child.", "The quiet hours are < 10 or >= 19; the busy ones are >= 10 and < 19.", "(Ticket.Student, < 10 or >= 19) => 5, (Ticket.Student, >= 10 and < 19) => 7, and the same two arms for Adult and Member."],
+      answer: C`string? line;
+while ((line = Console.ReadLine()) is not null && line != "")
+{
+    string[] p = line.Split(' ');
+    var kind = Enum.Parse<Ticket>(p[0]);
+    int hour = int.Parse(p[1]);
+    Console.WriteLine(Price(kind, hour));
+}
+
+static int Price(Ticket kind, int hour) => (kind, hour) switch
+{
+    (Ticket.Child, _) => 3,
+    (Ticket.Student, < 10 or >= 19) => 5,
+    (Ticket.Student, >= 10 and < 19) => 7,
+    (Ticket.Adult, < 10 or >= 19) => 8,
+    (Ticket.Adult, >= 10 and < 19) => 12,
+    (Ticket.Member, < 10 or >= 19) => 0,
+    (Ticket.Member, >= 10 and < 19) => 2
+};
+
+enum Ticket { Child, Student, Adult, Member }` },
+    "D1.4-derive": { lesson: "D1.4", title: "Simplify a formula", tier: "stretch", minutes: 30, concepts: ["nested-patterns"],
+      statement: ["Each line is a formula in postfix form (12.9): operands first, then the operator. `x 1 * 0 +` is `x*1 + 0`. The starter reads it into a tree of records.", "Write `Simplify`, which works from the leaves up and applies these rules: `0 + e` and `e + 0` are e; `1 * e` and `e * 1` are e; `0 * e` and `e * 0` are 0; two numbers are worked out; `e + e` for two equal parts is `2 * e`. Print each simplified formula with the starter's `Show`."],
+      starter: C`string? line;
+while ((line = Console.ReadLine()) is not null && line != "")
+{
+    Console.WriteLine(Show(Simplify(Read(line))));
+}
+
+static Expr Simplify(Expr e) => e;
+
+static Expr Read(string line)
+{
+    var stack = new Stack<Expr>();
+    foreach (string w in line.Split(' '))
+    {
+        if (w is "+" or "*")
+        {
+            Expr right = stack.Pop(), left = stack.Pop();
+            stack.Push(w == "+" ? new Add(left, right) : new Mul(left, right));
+        }
+        else stack.Push(int.TryParse(w, out int n) ? new Num(n) : new Var(w));
+    }
+    return stack.Pop();
+}
+
+static string Show(Expr e) => e switch
+{
+    Num(var value) => value.ToString(),
+    Var(var name) => name,
+    Add(var a, var b) => $"({Show(a)} + {Show(b)})",
+    Mul(var a, var b) => $"{Show(a)}*{Show(b)}",
+    _ => throw new ArgumentException($"not an expression: {e}")
+};
+
+abstract record Expr;
+record Num(int Value) : Expr;
+record Var(string Name) : Expr;
+record Add(Expr Left, Expr Right) : Expr;
+record Mul(Expr Left, Expr Right) : Expr;
+`,
+      examples: [{ stdin: "x 1 * 0 +\nx x +\n2 3 + y *", out: "x\n2*x\n5*y" }],
+      hidden: [{ stdin: "0 a b + * c +", out: "c" }, { stdin: "a b + a b + +", out: "2*(a + b)" }, { stdin: "4\n1 1 * z +", out: "4\n(1 + z)" }],
+      rules: [uses(/Num\(\s*0\s*\)/, "Match zero with a nested pattern: Num(0)."), uses(/Simplify\s*\(\s*\w+(\.\w+)?\s*\)[\s\S]*Simplify\s*\(/, "Simplify both sides first.", "recursive"), noUse(/\.Value\s*==|is\s+Num\s*&&/, "Let the patterns look inside: no .Value ==.")],
+      hints: ["Outer switch: Add(var a, var b) => (Simplify(a), Simplify(b)) switch { … }, the same for Mul, and _ => e.", "Records compare by value, so equal parts are (var p, var q) when p == q => new Mul(new Num(2), p). Put it after the arm for two numbers.", "The last arm of each inner switch builds the node again from the simplified parts: var (p, q) => new Add(p, q)."],
+      answer: C`string? line;
+while ((line = Console.ReadLine()) is not null && line != "")
+{
+    Console.WriteLine(Show(Simplify(Read(line))));
+}
+
+static Expr Simplify(Expr e) => e switch
+{
+    Add(var a, var b) => (Simplify(a), Simplify(b)) switch
+    {
+        (Num(0), var x) => x,
+        (var x, Num(0)) => x,
+        (Num(var m), Num(var n)) => new Num(m + n),
+        (var p, var q) when p == q => new Mul(new Num(2), p),
+        var (p, q) => new Add(p, q)
+    },
+    Mul(var a, var b) => (Simplify(a), Simplify(b)) switch
+    {
+        (Num(0), _) or (_, Num(0)) => new Num(0),
+        (Num(1), var x) => x,
+        (var x, Num(1)) => x,
+        (Num(var m), Num(var n)) => new Num(m * n),
+        var (p, q) => new Mul(p, q)
+    },
+    _ => e
+};
+
+static Expr Read(string line)
+{
+    var stack = new Stack<Expr>();
+    foreach (string w in line.Split(' '))
+    {
+        if (w is "+" or "*")
+        {
+            Expr right = stack.Pop(), left = stack.Pop();
+            stack.Push(w == "+" ? new Add(left, right) : new Mul(left, right));
+        }
+        else stack.Push(int.TryParse(w, out int n) ? new Num(n) : new Var(w));
+    }
+    return stack.Pop();
+}
+
+static string Show(Expr e) => e switch
+{
+    Num(var value) => value.ToString(),
+    Var(var name) => name,
+    Add(var a, var b) => $"({Show(a)} + {Show(b)})",
+    Mul(var a, var b) => $"{Show(a)}*{Show(b)}",
+    _ => throw new ArgumentException($"not an expression: {e}")
+};
+
+abstract record Expr;
+record Num(int Value) : Expr;
+record Var(string Name) : Expr;
+record Add(Expr Left, Expr Right) : Expr;
+record Mul(Expr Left, Expr Right) : Expr;` }
+  }, cards: {
+    "uD14-list": { title: "Which shape matches?", lesson: "D1.4", concepts: ["list-patterns"], kind: "predict",
+      vary: function (r, n) {
+        var a = 1 + r(4), len = [1, 2, 3, 4], lists = [];
+        len.forEach(function (k) { var x = []; for (var i = 0; i < k; i++) x.push(i === 0 && r(2) ? a : 1 + r(9)); lists.push("new[] { " + x.join(", ") + " }"); });
+        var i = r(4), j = (i + 1 + r(3)) % 4;
+        return { prompt: "What does this print?", label: "lists of " + len[i] + " and " + len[j], params: [],
+          src: "foreach (int[] xs in new[] { " + lists[i] + ", " + lists[j] + ", new int[0] })\n    Console.Write(xs switch\n    {\n        [] => \"none\",\n        [" + a + ", .. var rest] => $\"rest {rest.Length}\",\n        [var x, var y] => $\"sum {x + y}\",\n        [.., var last] => $\"last {last}\"\n    } + \" | \");\nConsole.WriteLine();",
+          hint: "Take the arms in order. Without .. the length must be exact; .. stands for any number of items, even none." };
+      } },
+    "uD14-logic": { title: "Where do the brackets go?", lesson: "D1.4", concepts: ["pattern-logic"], kind: "predict",
+      vary: function (r, n) {
+        var a = 1 + r(3), b = a + 1 + r(3), c = b + 2 + r(3);
+        var pats = ["not " + a + " or " + b, "not (" + a + " or " + b + ")", "> " + a + " and < " + c + " or 0", "> " + a + " and (< " + b + " or > " + c + ")"];
+        var p = pats[n % 4];
+        return { prompt: "What does this print?", label: "is " + p, params: [],
+          src: "foreach (int n in new[] { 0, " + a + ", " + b + ", " + (c + 1) + " })\n    Console.Write((n is " + p + ") + \" \");\nConsole.WriteLine();",
+          hint: "not binds first, then and, then or. Brackets change that." };
+      } },
+    "uD14-nested": { title: "Look inside the record", lesson: "D1.4", concepts: ["nested-patterns"], kind: "predict",
+      vary: function (r, n) {
+        var city = pick(r, ["Leeds", "York", "Bath"]), age = 10 + r(20), k = n % 3;
+        var made = k === 0 ? "new Home(\"" + city + "\")" : k === 1 ? "null" : "new Home(\"Oslo\")";
+        return { prompt: "What does this print?", label: k === 1 ? "no home at all" : "a home in " + (k === 0 ? city : "Oslo"), params: [],
+          src: "var p = new Person(\"Ada\", " + age + ", " + made + ");\nConsole.WriteLine(p switch\n{\n    { Home.City: \"" + city + "\", Age: >= 18 } => \"adult here\",\n    { Home.City: { Length: <= 5 } c } => $\"in {c}\",\n    { Home: null, Name: var who } => $\"{who} has no home\",\n    _ => \"other\"\n});\n\nrecord Person(string Name, int Age, Home? Home);\nrecord Home(string City);",
+          hint: "A path through a null does not match, and does not crash. Every part inside one pair of braces must hold." };
+      } },
+    "uD14-exhaustive": { title: "Cover every case", lesson: "D1.4", concepts: ["exhaustive-switch"], kind: "write",
+      vary: function (r, n) {
+        var on = 1 + r(5), dim = 6 + r(5), off = 12 + r(5);
+        var f = function (m, s) { return m === "Off" ? off : m === "Dim" ? dim : s ? on : on + 20; };
+        var modes = ["Off", "Dim", "On"];
+        var cases = [0, 1, 2].map(function (i) { return modes.map(function (m, j) { return m + " " + ((i + j) % 2 === 0); }); });
+        var starter = "string? line;\nwhile ((line = Console.ReadLine()) is not null && line != \"\")\n{\n    string[] p = line.Split(' ');\n    Console.WriteLine(Code(Enum.Parse<Mode>(p[0]), bool.Parse(p[1])));\n}\n\nenum Mode { Off, Dim, On }\n";
+        return { prompt: "Write `static int Code(Mode mode, bool saving)` as one switch expression over `(mode, saving)` with no catch-all arm: Off gives " + off + " and Dim gives " + dim + ", saving or not; On gives " + on + " when saving and " + (on + 20) + " when not.", label: "Off " + off + ", Dim " + dim + ", On " + on, params: [String(off), String(dim), String(on)], starter: starter,
+          cases: cases.map(function (ls) { return { stdin: ls.join("\n"), out: ls.map(function (l) { var p = l.split(" "); return f(p[0], p[1] === "true"); }).join("\n") }; }),
+          rules: [{ id: "all", test: function (s) { return /switch\s*\{/.test(s) && !/[,{]\s*(_|var\s+\w+)\s*=>/.test(s); }, msg: "One switch expression, every case named, no catch-all arm." }],
+          hint: "(Mode.Off, _) covers both values of saving. On needs two arms.",
+          answer: starter.replace("\nenum Mode", "\nstatic int Code(Mode mode, bool saving) => (mode, saving) switch\n{\n    (Mode.Off, _) => " + off + ",\n    (Mode.Dim, _) => " + dim + ",\n    (Mode.On, true) => " + on + ",\n    (Mode.On, false) => " + (on + 20) + "\n};\n\nenum Mode") };
+      } }
+  } });
 })();
