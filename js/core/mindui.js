@@ -26,7 +26,7 @@
       lad && lad.rungs[0] ? "cards holding" : lad && lad.rated ? lad.rated + " of " + lad.cards + " cards rated" : "cards from tomorrow",
       lad && lad.explain ? (lad.explain.of ? "explain-back, " + lad.explain.ticked + " of " + lad.explain.of + " points" : "checkpoint synthesis") : "an explain-back",
       lad && lad.apply ? lad.apply + (lad.apply === 1 ? " scenario right" : " scenarios right") : "a scenario answered",
-      lad && lad.evaluate ? (lad.evaluate.lesson ? "a position with an objection answered" : "a checkpoint judgement") : "a position with an objection answered"
+      lad && lad.evaluate ? (lad.evaluate.lesson ? "a position with an objection answered" : lad.evaluate.own ? "a case judged from both sides" : "a checkpoint judgement") : "a judgement that weighs both sides"
     ];
     return el("ol", { class: "k-mind-rungs", "data-ui": "mind.ladder-large", "aria-label": "Ladder: " + name }, RUNG.map(function (r, i) {
       var on = !!(lad && lad.rungs[i]), none = !!(lad && lad.reach && !lad.reach[i] && !on);

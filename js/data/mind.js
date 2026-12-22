@@ -8,7 +8,7 @@
                 every path and unit the plan names (n = its planned lessons), released or not:
                 the path page shows the whole map, the spine only what has shipped
      LESSONS:   { id: { id, unit, title, kind, concepts, prompt, sittings, pages… } }   by lesson()
-     CONCEPTS:  { id: { id, name, gist, keyPoints, cards, confusables, links, evidence, lesson } }
+     CONCEPTS:  { id: { id, name, gist, keyPoints, cards, confusables, links, routes, evidence, lesson } }
      CHECKPOINTS: { unit: { unit, title, cards, apply, synthesis: { q, rubric } } }
      TENSIONS:  [{ id, a: { lesson, answer }, b: { lesson, answer }, q, tree }]   authored, never inferred
      ORDER:     the agreed order (F → Y1 → P1 → X3, then yours; decision 2.2)
@@ -52,8 +52,11 @@
 
   var LESSONS = {}, CONCEPTS = {}, CHECKPOINTS = {}, TENSIONS = [];
   /* concept(def): { id, name, gist, keyPoints [3–5], cards [[q, a]…], confusables [ids], links
-     [{ to, type }], evidence: robust | debated | failed | null, src } — authored once and reused
-     by every lesson, card and edge that names it (invariant 137: the id is stable) */
+     [{ to, type }], routes?, evidence: robust | debated | failed | null, src } — authored once and
+     reused by every lesson, card and edge that names it (invariant 137: the id is stable).
+     routes: the way to a rung no lesson or checkpoint gives, so every concept of a released unit
+     can reach all four (tools/mind_tree_check.mjs): { explain: { q }, apply: [{ q, options, a,
+     why: [one an option] }], evaluate: { case, q, rubric: [{ k: reason | other | limit, t } ×3] } } */
   function concept(c) { CONCEPTS[c.id] = c; return c.id; }
   /* lesson(def): { id, unit, title, kind: explain | contested | checkpoint, concepts [ids], main
      (the concept the explain-back is about), prompt, sittings [page index a sitting ends after],

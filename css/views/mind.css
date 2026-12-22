@@ -238,6 +238,13 @@ button.k-mind-map-t { cursor: pointer; }
 .k-mind-concept { display: grid; gap: var(--sp-10); }
 .k-mind-concept-h { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-10); }
 .k-mind-concept p { margin: 0; }
+/* the next rung: the one thing that moves this concept up (its card, the Daily 15) */
+.k-mind-next { display: grid; gap: var(--sp-6); justify-items: start; padding: var(--sp-14) var(--sp-16); border-radius: var(--r-12); border: var(--hairline) solid color-mix(in oklch, var(--mind) 40%, transparent); background: color-mix(in oklch, var(--mind) 8%, transparent); }
+.k-mind-next > .k-qz-card, .k-mind-next > .k-mind-thumb { inline-size: 100%; }
+.k-mind-next:has(> .k-qz-card) { padding: 0; border: 0; background: none; gap: var(--sp-10); }
+.k-mind-next-t { font-size: var(--fs-15); line-height: var(--lh-snug); }
+.k-mind-next > .k-mind-row, .k-mind-next > .k-mind-thumb { margin-block-start: var(--sp-4); }
+.k-mind-case { margin: 0; padding-inline-start: var(--sp-14); border-inline-start: var(--sp-3) solid var(--mind); }
 .k-mind-links { display: flex; flex-wrap: wrap; gap: var(--sp-6); align-items: center; margin: 0; font-size: var(--fs-13); }
 .k-mind-linkbtn { cursor: pointer; font: inherit; color: inherit; background: var(--s2); }
 .k-mind-linkbtn:hover { border-color: var(--mind); }

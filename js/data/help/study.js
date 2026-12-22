@@ -138,6 +138,7 @@
     { title: "Mind", views: ["mind"],
       lead: "Philosophy and psychology in short lessons, each built round ideas you learn to recall, explain and use.",
       points: [
+        "A lesson's “Concepts” tab shows each idea's next rung: explain it, use it, judge it.",
         "Findings say how well they have held up: robust, debated or failed to replicate.",
         "“Positions” keeps what you think and why. A change of mind adds to it and never replaces it.",
         "The “Journal” is private. Reports and Kurenai never quote it."

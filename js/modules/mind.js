@@ -117,7 +117,7 @@
         el("span", { class: "k-card-title", text: "Subject analytics" }), el("span", { class: "k-card-meta", text: "this subject only" }),
         el("details", { class: "k-sa-help" }, [el("summary", { class: "k-link", text: "What do these mean?" }), el("div", { class: "k-sa-help-body" }, [
           el("p", { text: "Mastery averages each lesson's evidence checks: every page read, the check passed, its written prompt done and its cards held." }),
-          el("p", { text: "A concept climbs a ladder: Recall (its cards hold), Explain (an explain-back covers its key points), Apply (a scenario answered right) and Evaluate (a position with an objection answered). Every rung comes from evidence, never from a box you tick." })])])
+          el("p", { text: "A concept climbs a ladder: Recall (its cards hold), Explain (an explain-back covers its key points), Apply (a scenario answered right) and Evaluate (a position with an objection answered, or a case judged from both sides). Every rung comes from evidence, never from a box you tick." })])])
       ]),
       el("div", { class: "k-sa-grid", "data-ui": "study.analytics-grid" }, [
         tile("Mastery", st.mastery + "%", false, st.mastery, "var(--subj-c)"),
@@ -821,6 +821,7 @@
     }
     function qLabel(q) {
       return q.kind === "parked" ? "A parked prompt · " + q.lesson : q.kind === "revisit" ? "A revisit · your " + q.lesson + " position" : q.kind === "tension" ? "A tension between two answers"
+        : q.kind === "rung" ? KOS.mindRun.RUNG_WORD[q.rung] + " · " + M().concept(q.concept).name
         : q.kind === "field" ? "Field Guide · name it" : q.sunday ? "The Big Question · Sunday synthesis" : "The week's Big Question";
     }
     /* part 1 · reviews: canonical KOS.flashcards.session over Mind's FSRS cards,
@@ -902,6 +903,11 @@
       if (q.kind === "tension") {
         var tn = (window.KOS_MIND.TENSIONS || []).filter(function (x) { return x.id === q.id; })[0];
         if (tn) { body.appendChild(tensionCard(tn)); body.appendChild(el("button", { type: "button", class: "k-btn", text: "Done ›", onclick: fin })); return; }
+      }
+      if (q.kind === "rung") {
+        var rc = KOS.mindRun.rungCard(q.concept, { daily: true, onDone: fin, onSkip: function () { d.qSkipped = true; fin(); } });
+        if (!rc) return nextAfter("question");
+        body.appendChild(rc); return;
       }
       if (q.kind === "field") {
         var fl = M().lesson(q.lesson), it = fl.field[q.i], picked = null;

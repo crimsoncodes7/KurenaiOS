@@ -61,7 +61,8 @@ function lazyBundles(html) {
    must read before its bundle is in is added HERE (smoke257 fails on the miss). */
 const SPACES = {
   mind: { global: "KOS_MIND", file: "js/data/mind.js", bundle: "content-mind", regs: {
-    CONCEPTS: { keep: ["id", "name", "lesson"], list: { cards: [] }, count: ["keyPoints"] },
+    CONCEPTS: { keep: ["id", "name", "lesson"], list: { cards: [] }, count: ["keyPoints"],
+      one: { routes: { keep: [], list: { apply: [] }, one: { explain: { keep: [] }, evaluate: { keep: [], count: ["rubric"] } } } } },
     LESSONS: { keep: ["id", "n", "unit", "title", "kind", "can", "concepts", "main", "sittings"],
       list: { pages: ["kind"], check: ["apply", "concept"], field: [] }, one: { prompt: { keep: [] } } },
     CHECKPOINTS: { keep: ["unit", "title", "concepts"], list: { apply: ["concept"] },
