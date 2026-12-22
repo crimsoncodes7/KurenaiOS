@@ -420,9 +420,10 @@
     "cr.step.A3.3.4"
   ];
 
-  window.KOS_CR = { TRACKS: TRACKS, UNITS: UNITS, LESSONS: LESSONS, ART: ART };
-
-  /* the spine: released units only, staged by track */
+  /* the spine: released units only, staged by track. A unit whose lessons live in its own content
+     file (js/data/content/cr-w4.js on) registers them through KOS_CR.lesson() and KOS_CR.unit(),
+     then calls KOS_CR.spine() */
+  function spine() {
   window.KOS_DATA = window.KOS_DATA || {};
   window.KOS_DATA.creatives = {
     id: "creatives", name: "Creatives", board: "Art, design, editing and writing",
@@ -435,4 +436,7 @@
       });
     }))
   };
+  }
+  window.KOS_CR = { TRACKS: TRACKS, UNITS: UNITS, LESSONS: LESSONS, ART: ART, lesson: lesson, unit: unit, spine: spine };
+  spine();
 })();
