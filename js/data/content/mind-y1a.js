@@ -366,5 +366,114 @@
       } }
   });
 
+  /* ================= Y1.4 First and last ================= */
+  C({ id: "primacy", name: "Primacy effect", lesson: "Y1.4", gist: "The first few things in a list are remembered better than the middle.",
+    keyPoints: ["The first few things in a list beat the middle", "The usual reason: they get the most practice while the list goes on", "It survives a short wait", "Giving less time to each thing makes it smaller"],
+    cards: [["What is the primacy effect?", "The first few things in a list are remembered better than the ones in the middle."],
+      ["Why are the first words in a list usually remembered well?", "There is little else to think about yet, so you go over them more. That gives them a better chance of lasting."],
+      ["Primacy and recency: which one survives 30 seconds of counting before you write?", "Primacy. The first words keep their lead, while the last words lose theirs.", "distinction"]],
+    confusables: ["recency"], links: [{ to: "recency", type: "pairs with" }, { to: "working-memory", type: "uses" }] });
+  C({ id: "recency", name: "Recency effect", lesson: "Y1.4", gist: "The last few things in a list are remembered best, if you are asked straight away.",
+    keyPoints: ["The last few things in a list do best if you are asked at once", "The usual reason: they are still in working memory", "A short, busy wait takes most of it away", "Why it also appears over longer times is still argued about"],
+    cards: [["What is the recency effect?", "The last few things in a list are remembered best, as long as you are asked straight away."],
+      ["What happens to the recency effect if you count aloud for 30 seconds before recalling?", "It goes, or nearly goes. The usual reason is that the counting pushes the last words out of working memory."],
+      ["You can say the end of a list perfectly the moment it stops. What does that tell you about tomorrow?", "Very little. You may just be reading it off working memory. Wait, do something else, then try."]],
+    confusables: ["primacy"], links: [{ to: "primacy", type: "pairs with" }, { to: "working-memory", type: "read from" }, { to: "fluency-illusion", type: "can cause" }] });
+  R("primacy", {
+    evaluate: judge("A choir director always starts practice with the song that needs the most work. \"They remember the start best,\" she says. A singer replies, \"That's from lists of words. We're not a list.\"",
+      "Should the director keep her rule?",
+      "Takes a side, and says how far the list finding reaches here",
+      "Gives the best point for the other side",
+      "Names another reason, or a result, that would change your answer") });
+  R("recency", {
+    explain: { q: "Explain to a friend why the last words of a list are easy to say at once, and gone a minute later." },
+    evaluate: judge("A teacher ends each lesson by reading out five key facts. The class chants them back perfectly. \"See?\" he says. \"They've learned them.\"",
+      "Has the class learned them?",
+      "Gives a verdict, and says where the facts may be coming from",
+      "Gives the best point for the teacher's side",
+      "Says what he could do to find out, and what result would change your mind") });
+  L({ id: "Y1.4", n: 4, unit: "Y1.U1", title: "First and last", kind: "explain",
+    can: "Predict which part of a list will slip away, and rescue it.",
+    concepts: ["primacy", "recency"], main: "primacy", sittings: [2],
+    prompt: { q: "Explain to a friend why the start of a list is remembered better than the middle, and how the end is different." },
+    pages: [
+      { t: "Hook", kind: "hook", blocks: [
+        { story: "Kurenai reads out fifteen things to buy for the festival, once. \"Say them back,\" she says, and Ren manages six. She turns over a slip of paper that she wrote before she began. All six are on it. \"How?\" says Ren." },
+        { vote: { q: "Kurenai can't read minds. Which of the fifteen did she write down?", options: ["The first six", "The last six", "Some from each end", "The six most interesting"] } },
+        { self: { lab: "order", t: "Before you find out, try it: 15 words, once each. Which will stay with you?" } }
+      ] },
+      { t: "The idea", blocks: [
+        { h: "Where a thing sits changes its chances" },
+        { p: "Read people a list once and ask for it straight away, in any order. Average over many people, and the same shape appears:" },
+        { table: { head: ["Place in the list", "How it does", "The usual reason"], rows: [["The first few", "Well", "Practised most: nothing else was in the way yet"], ["The middle", "Worst", "Little practice, and pushed off the desk"], ["The last few", "Best of all, if asked at once", "Still on the desk"]] } },
+        { list: ["Primacy effect: the first few beat the middle.", "Recency effect: the last few beat the middle, if you are asked at once."] },
+        { p: "So Kurenai wrote down a few from the top and a few from the bottom. On one person and one list she could easily have been wrong. She got lucky, and she knows it." },
+        { h: "Two effects, not one" },
+        { p: "If the reasons in that table are right, you should be able to remove one effect and leave the other. What would you try?" },
+        { list: ["To hurt the last few: fill the desk with something else before you ask.", "To hurt the first few: read faster, so that there is less time to practise them."] },
+        { callout: { t: "This is what a good idea does", body: "It doesn't only explain what you have seen. It says what should happen next, so that you could find it wrong." } },
+        { concepts: ["primacy", "recency"] }
+      ] },
+      { t: "The case", blocks: [
+        { h: "The shape" },
+        { evidence: { tag: "robust", t: "Ends beat the middle", body: "People heard lists of 10 to 40 words and wrote down what they could at once. Lists of every length gave the same shape. The first few words did well, the last several did best, and the middle was low and flat.", src: "Murdock 1962" } },
+        { h: "Taking away the end" },
+        { evidence: { tag: "robust", t: "Thirty seconds of counting", body: "Some people wrote the words down straight away. Others first counted aloud for 10 or 30 seconds. After 30 seconds the last words had lost their lead. The first words kept theirs. In another experiment, reading the list more slowly helped the earlier words and not the last ones.", src: "Glanzer & Cunitz 1966" } },
+        { p: "Each effect moved without the other. That is good evidence that they have different causes. The lab in this lesson makes you count, too. Try it again without counting, and compare your last five." },
+        { h: "Watching the practice happen" },
+        { evidence: { tag: "robust", t: "The first words get more turns", body: "People were asked to say aloud whatever they were going over as the list went by. The first words came up again and again. The more often a word was said, the better its chance of being recalled later.", src: "Rundus 1971" } },
+        { h: "What to do with it" },
+        { list: ["Shuffle. If you always start at the top, the top gets all the good places.", "Start in the middle now and then.", "Cut long lists up. One list of 15 has one start and one end. Three lists of 5 have three of each.", "Don't trust the end of a list you have only just read. Do something else, then test it."] }
+      ] },
+      { t: "The pushback", blocks: [
+        { h: "The desk isn't the whole story" },
+        { evidence: { tag: "debated", t: "Why are the last things best?", body: "People did a distracting task after every item, the last one included. The desk should have been empty. The last items still did best. So something more than working memory can favour what came last.", src: "Bjork & Whitten 1974" } },
+        { p: "One rival idea: the last things stand out, like the nearest trees in a long row beside a road. Researchers still argue about whether you need the desk, the row of trees, or both." },
+        { h: "How far does it stretch?" },
+        { list: ["The findings are about lists of separate things, usually words.", "A lesson isn't a list. It has a point, and some parts of it matter more than others.", "So \"put the big idea first\" is a sensible guess for a lesson. It is not something these studies showed."] },
+        { p: "And first impressions of people are another question. How you judge a stranger isn't settled by how you remember a shopping list." }
+      ] },
+      { t: "Check", kind: "check" },
+      { t: "Close", kind: "close" }
+    ],
+    check: [
+      { q: "What is the primacy effect?", options: ["The most important things are remembered best", "The first few things beat the middle ones", "The newest things are the easiest to recall"], a: 1,
+        why: ["\"Primacy\" is about place, not importance. The first word can be a dull one.", "It is about where things sit in the list, whatever they are.", "That is closer to recency: the last few do best when you are asked at once."] },
+      { q: "After 30 seconds of counting aloud, the last words of a list lose their lead. What is the usual explanation?", options: ["They were only in working memory", "Counting tires people out for all of the words", "The first words come back and push them out"], a: 0,
+        why: ["The counting needs the same small desk, so what was on it goes.", "Then the first words would suffer as well. They kept their lead.", "Nothing suggests that. The counting came in between, and that is what took the room."] },
+      { q: "Apply · A coach reads out ten instructions and asks for them back at once. The team gets the last three right. What should she conclude?", options: ["They will know the last three tomorrow", "They stopped listening to the first seven", "The last three may be gone in a minute"], a: 2, apply: true, concept: "recency",
+        why: ["They may be reading them off the desk. That says little about tomorrow.", "Good recall of the end doesn't show that. The end has an advantage however well you listen.", "They could still be in working memory. She should ask again after the warm-up."] },
+      { q: "Apply · Every evening Sol goes through the same 20 words from the top. He knows the first few perfectly and keeps missing the middle. What should he change first?", options: ["Go through the list from the top, more slowly", "Shuffle the words before he starts each time", "Leave the middle, since it is always the worst"], a: 1, apply: true, concept: "primacy",
+        why: ["The same words would still get the best place, evening after evening.", "Then no word is always stuck in the middle, and the good places are shared out.", "The middle is worst because of where it sits. Those words are no harder than the rest."] },
+      { q: "Apply · Two people hear the same list of names. Ana is asked at once. Ben is asked after a busy half-minute of mental sums. How should Ben's result differ?", options: ["He should lose names from all over the list", "He should lose the first names most of all", "He should lose mostly names from the end"], a: 2, apply: true, concept: "recency",
+        why: ["A long wait may do that. A busy half-minute hits the end hardest.", "Those had the most practice, and they hold up well over a short wait.", "The sums fill working memory, and that is where the last names were."] }
+    ],
+    stories: "In a list of suspects, your reader will hold on to the first name and the last. So hide the culprit in the middle, between a man with a parrot and a woman who shouts.",
+    ref: "First few: practised most, and they last (primacy). Last few: still on the desk, and soon gone (recency). The middle suffers. Shuffle, cut long lists up, and test after a gap.",
+    dialogue: { id: "Y1.4", title: "The slip of paper", start: "a",
+      nodes: {
+        a: q("ren", "surprised", "She wrote down my six before she had even read the list! How did she know?", [
+          c("She guessed from both ends.", ["ends", "both", "first", "last"], "b1", "You told Ren that she had guessed from both ends."),
+          c("She knows what you like.", ["like", "knows", "interest"], "b2", "You thought that she knows what Ren likes."),
+          c("It was luck.", ["luck", "lucky", "chance"], "b1", "You put it down to luck.")],
+          c("", [], "b1", "You answered Ren in your own words.")),
+        b1: q("kurenai", "curious", "Partly luck, I admit. But suppose I'd made Ren count backwards for half a minute before he answered. Which should I have left off my slip?", [
+          c("The last ones.", ["last", "end", "bottom"], "c", "You said that the counting would cost him the last ones."),
+          c("The first ones.", ["first", "start", "top"], "c", "You said that the counting would cost him the first ones.")],
+          c("", [], "c", "You thought about what the counting would do.")),
+        b2: q("kurenai", "thinking", "Then I should be right about any list, whatever order I read it in. How would you test that?", [
+          c("Read it in another order.", ["order", "another", "shuffle"], "c", "You suggested reading the list in another order."),
+          c("Ask what he likes.", ["ask", "likes"], "c", "You suggested asking Ren what he likes.")],
+          c("", [], "c", "You looked for a test.")),
+        c: q("ren", "thinking", "So next time I'll just say them all back really fast. Then I'll have them for the shop. Right?", [
+          c("No. Go over the middle first.", ["middle", "go over", "no"], "e1", "You told Ren to work on the middle."),
+          c("Wait a minute, then try again.", ["wait", "minute", "later", "try again"], "e1", "You told Ren to wait, and then test himself."),
+          c("Yes, if you say them fast enough.", ["yes", "fast", "enough"], "e2", "You thought that speed would do it.")],
+          c("", [], "e1", "You gave Ren a plan for the shop.")),
+        e1: end("kurenai", "pleased", "What you can say this second and what you will still have at the shop are two different things. Next: how fast the second one goes."),
+        e2: end("kurenai", "thinking", "He'd be reading them off the desk. The shop is ten minutes away, and there is a dog on the way.")
+      } }
+  });
+
   M.spine();
 })();
