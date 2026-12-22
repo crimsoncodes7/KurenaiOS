@@ -974,4 +974,296 @@ print(*[apply_all(x, *funcs) for x in nums])` }
         cases: [{ stdin: String(a), out: String(w[2](a)) }, { stdin: "7", out: String(w[2](7)) }, { stdin: "8", out: String(w[2](8)) }], rules: [uses(new RegExp("def\\s+" + w[0]), "Define " + w[0] + ".")],
         answer: "def " + w[0] + "(x):\n    return " + w[1] + "\n\nprint(" + w[0] + "(int(input())))" }; } }
   } });
+
+  /* ================================================================
+     PY1.10 Modules and the standard library
+     ================================================================ */
+  var TOOLS = P`
+def area(width, height):
+    return width * height
+
+def perimeter(width, height):
+    return 2 * (width + height)`;
+  var GREET = P`
+def hello(name):
+    return f"Hello, {name}"
+
+print("greet: __name__ is", __name__)
+
+if __name__ == "__main__":
+    print(hello("tester"))`;
+
+  K.add({ concepts: {
+    "py-import": { name: "Modules and import", lesson: "PY1.10", about: "import, from, as" },
+    "py-main-guard": { name: "The main guard", lesson: "PY1.10", about: "if __name__ == \"__main__\"" },
+    "py-collections": { name: "The standard library", lesson: "PY1.10", about: "Counter, deque, math, datetime" }
+  } });
+
+  K.lesson("PY1.10", {
+    notes: [
+      page("The problem it solves"),
+      { ul: [ "One long file gets hard to read, and you cannot reuse its parts.", "Much of what you need is already written and ships with Python.", "A **module** is just a `.py` file; `import` brings its names in." ] },
+      page("Core idea"),
+      run("import", "import the module, use the dot", P`
+import math
+
+print(math.sqrt(16))
+print(math.floor(3.7), math.ceil(3.2))
+print(f"{math.pi:.4f}")`),
+      { ul: [ "`import math` gives one name, `math`; reach inside with a dot, like `Math.Sqrt`." ] },
+      run("own", "your own file beside main.py", P`
+import tools
+
+print(tools.area(3, 4))
+print(tools.perimeter(3, 4))`, "", { "tools.py": TOOLS }),
+      { code: { lang: "python", cap: "tools.py", src: TOOLS } },
+      { ul: [ "The file name without `.py` is the module name.", "No namespace, class or project file is needed." ] },
+      cs("the C# way of naming where things are", 'using System;\nConsole.WriteLine(Math.Sqrt(16));'),
+      page("Rules"),
+      { ul: [
+        "`import m` — use `m.name`.",
+        "`from m import a, b` — use `a` and `b` by themselves.",
+        "`import m as x` or `from m import a as y` renames.",
+        "Imports go at the **top** of the file.",
+        "Avoid `from m import *`: you cannot tell where a name came from.",
+        "A module's code runs **once**, on the first import; later imports reuse it.",
+        "`__name__` is `\"__main__\"` in the file you run, and the module's name when imported."
+      ] },
+      run("forms", "three ways to import", P`
+from math import gcd, sqrt as root
+import statistics as stats
+
+print(gcd(12, 18), root(49))
+print(stats.mean([2, 4, 9]))`),
+      page("Variations"),
+      { h: "The main guard" },
+      run("guard", "code that runs only when the file is run itself", P`
+import greet
+
+print(greet.hello("Ada"))
+print("main: __name__ is", __name__)`, "", { "greet.py": GREET }),
+      { code: { lang: "python", cap: "greet.py", src: GREET } },
+      { ul: [ "`greet`'s first `print` ran on import; the guarded test line did not.", "Running `python3 greet.py` would print both." ] },
+      { h: "A module runs once" },
+      run("once", "the second import does nothing", P`
+import counter
+import counter
+
+counter.total += 5
+import counter
+print(counter.total)`, "", { "counter.py": "print(\"loading counter\")\ntotal = 0" }),
+      { h: "math" },
+      run("math", "whole-number and exact helpers", P`
+import math
+
+print(math.isqrt(50), math.factorial(5))
+print(math.isclose(0.1 + 0.2, 0.3))
+print(math.prod([2, 3, 4]))`),
+      { h: "random, with a seed" },
+      run("random", "the same seed gives the same run", P`
+import random
+
+random.seed(7)
+print(random.randint(1, 6), random.randint(1, 6))
+print(random.choice(["tea", "coffee", "water"]))
+cards = [1, 2, 3, 4, 5]
+random.shuffle(cards)
+print(cards)`),
+      { ul: [ "`seed` fixes the sequence, so a test can repeat it. Leave it out for a fresh one." ] },
+      { h: "datetime" },
+      run("dates", "dates you can subtract", P`
+from datetime import date, timedelta
+
+exam = date(2027, 1, 15)
+today = date(2026, 12, 22)
+print((exam - today).days)
+print(today + timedelta(days=10))
+print(exam.strftime("%A %d %B"))`),
+      { h: "collections" },
+      run("counter", "Counter counts for you", P`
+from collections import Counter
+
+votes = Counter("red blue red green red blue".split())
+print(votes["red"], votes["pink"])
+print(votes.most_common(2))`),
+      run("defaultdict", "defaultdict makes the missing value", P`
+from collections import defaultdict
+
+forms = defaultdict(list)
+for form, name in [("10A", "Ada"), ("10B", "Bo"), ("10A", "Cy")]:
+    forms[form].append(name)
+print(dict(forms))`),
+      run("deque", "a queue that is quick at both ends", P`
+from collections import deque
+
+line = deque(["Ada", "Bo"])
+line.append("Cy")
+line.appendleft("Zed")
+print(line.popleft())
+print(line.popleft())
+print(list(line), len(line))`),
+      { h: "string and statistics" },
+      run("string", "ready-made alphabets", P`
+import string
+import statistics
+
+print(string.ascii_lowercase[:6], string.digits)
+marks = [72, 48, 91, 64, 72]
+print(statistics.median(marks), statistics.mode(marks))
+print(f"{statistics.stdev(marks):.2f}")`),
+      page("Under the hood"),
+      { ul: [
+        "`import` looks in the list `sys.path`: the folder of the file you run comes first, then the library.",
+        "Python keeps each loaded module in `sys.modules`, so a second import finds it there.",
+        "The library is many modules of Python and C. Only what you import is loaded.",
+        "Packages from others are installed with a tool such as `pip` (PY3)."
+      ] },
+      page("Pitfalls"),
+      { h: "The words in the wrong order — SyntaxError" },
+      run("pit-order", "from comes first", P`
+import sqrt from math`),
+      { h: "A name used without its module — NameError" },
+      run("pit-name", "import math gives only math", P`
+import math
+print(sqrt(16))`),
+      { h: "A module that does not exist — ModuleNotFoundError" },
+      run("pit-missing", "check the spelling", P`
+import mathss`),
+      { h: "A name the module does not have — ImportError" },
+      run("pit-import", "there is no squareroot", P`
+from math import squareroot`),
+      { h: "A file named after a library — AttributeError" },
+      run("pit-shadow", "your file is found first", P`
+import calendar
+
+print(calendar.isleap(2028))`, "", { "calendar.py": "# my own list of dates\nexams = [\"15 January\"]" }),
+      call("mistake", "Do not name your files after modules", [ "`random.py`, `string.py` and `calendar.py` hide the real ones.", "Rename your file, such as `dice_game.py`." ]),
+      page("Choosing"),
+      { table: { head: ["You want", "Use"], rows: [["how often each appears", "`Counter`"], ["a list or total per key", "`defaultdict`"], ["a queue", "`deque`"], ["days between dates", "`datetime.date`"], ["repeatable chance", "`random` with a seed"], ["mean, median", "`statistics`"]] } },
+      page("Connections"),
+      { ul: [ "**Back:** 4.5 queues, 5.9 dates, PY1.7 counting.", "**Next:** PY2, where you write your own classes.", "**Later:** PY3 installs packages and tests modules with pytest." ] },
+      page("Good practice"),
+      { ul: [ "Put imports at the top, one module a line.", "Prefer `import math` to `from math import *`.", "Guard your script code with `if __name__ == \"__main__\":`.", "Check the library before you write it yourself." ] },
+      page("Practise"),
+      { ul: [ "**Tasks:** *Days to go*, *Ticket queue* and *Port the gradebook*." ] },
+      page("Quick reference"),
+      { table: { head: ["C#", "Python"], rows: [["`using System.Text;`", "`import string`"], ["`Math.Sqrt(x)`", "`math.sqrt(x)`"], ["`new Random(7)`", "`random.seed(7)`"], ["`new DateTime(2027, 1, 15)`", "`date(2027, 1, 15)`"], ["`(b - a).Days`", "`(b - a).days`"], ["`Queue<T>`", "`deque`"], ["`Enqueue` / `Dequeue`", "`append` / `popleft`"], ["`static void Main`", "`if __name__ == \"__main__\":`"]] } }
+    ],
+    practice: {
+      predict: [
+        { id: "p1", src: P`
+from collections import Counter
+
+c = Counter("banana")
+print(c.most_common(1))`, why: "a appears three times, more than b or n.", concepts: ["py-collections"] },
+        { id: "p2", src: P`
+import math
+
+print(math.ceil(7 / 2), math.floor(7 / 2), 7 // 2)`, why: "7 / 2 is 3.5: ceil goes up, floor and // go down.", concepts: ["py-import"] },
+        { id: "p3", src: P`
+print(__name__ == "__main__")`, why: "The file you run is called __main__.", concepts: ["py-main-guard"] }
+      ],
+      fill: [ { id: "f1", q: "Fill the gap so sqrt works as written.", src: "from @@ import sqrt\n\nprint(sqrt(25))", out: "5.0", answer: "math", concepts: ["py-import"] } ],
+      bug: [ { id: "b1", q: "It should print Ada, who joined first.", src: "from collections import deque\n\nq = deque()\nq.append(\"Ada\")\nq.append(\"Bo\")\nprint(q.pop())", out: "Ada", fixedText: "prints Ada", why: "pop takes from the right; popleft takes from the front.", concepts: ["py-collections"] } ]
+    },
+    flashcards: [
+      ["Use `sqrt` without `math.`?", "`from math import sqrt`"],
+      ["How often does a module's code run?", "Once, on the first import."],
+      ["`__name__` in the file you run?", "`\"__main__\"`"],
+      ["Count items in one line?", "`Counter(xs)`"],
+      ["Take from the front of a queue?", "`q.popleft()` on a `deque`."],
+      ["Make random numbers repeat?", "`random.seed(n)`"],
+      ["Why is a file called `random.py` a bad idea?", "It hides the library module."]
+    ],
+    quiz: [
+      { q: "Which line lets you write `floor(x)`?", opts: ["`import math`", "`from math import floor`", "`import floor`", "`using math`"], ans: 1, why: "from brings the name itself in." },
+      { q: "When does code under `if __name__ == \"__main__\":` run?", opts: ["On every import", "Never, it is a comment", "Only when that file is the one run", "Only when imported twice"], ans: 2, why: "Imported modules have their own name." },
+      { q: "`Counter(\"aab\")[\"z\"]` is…", opts: ["0", "a KeyError", "None", "-1"], ans: 0, why: "A Counter gives 0 for what it never saw." },
+      { q: "Where does `import` look first?", opts: ["The standard library", "The installed packages", "The newest file on disk", "The script's own folder"], ans: 3, why: "That is how your file can hide a module." }
+    ]
+  });
+
+  K.add({ tasks: {
+    "PY1.10-days": { lesson: "PY1.10", title: "Days to go", tier: "warm-up", minutes: 10, concepts: ["py-import", "py-collections"], requires: ["py-str", "py-unpack"],
+      statement: ["Read two dates, one per line, each written `year-month-day` (such as `2026-12-22`). The second is later or the same.", "Print the number of days from the first to the second, then the name of the weekday of the second."],
+      starter: "from datetime import date\n",
+      examples: [{ stdin: "2026-12-22\n2027-01-15", out: "24\nFriday" }],
+      hidden: [{ stdin: "2028-02-28\n2028-03-01", out: "2\nWednesday" }, { stdin: "2026-05-05\n2026-05-05", out: "0\nTuesday" }],
+      rules: [uses(/\bdatetime\b/, "Use the datetime module.")],
+      hints: ["date.fromisoformat(input()) reads that format.", "Subtracting dates gives a timedelta with .days.", "b.strftime(\"%A\") is the weekday's name."],
+      answer: P`
+from datetime import date
+
+a = date.fromisoformat(input())
+b = date.fromisoformat(input())
+print((b - a).days)
+print(b.strftime("%A"))` },
+    "PY1.10-queue": { lesson: "PY1.10", title: "Ticket queue", tier: "core", minutes: 15, concepts: ["py-collections", "py-import"], requires: ["py-dict", "py-if"],
+      statement: ["Commands arrive one per line to the end of the input:", { ul: ["`join NAME` adds NAME to the back of the queue;", "`vip NAME` adds NAME to the front;", "`serve` removes the front person and prints `serving NAME`, or `empty` if nobody is waiting."] }, "Then print `served:` followed by each name and how many times it was served, most often first, ties in the order first served. Each on its own line as `NAME n`."],
+      starter: "import sys\nfrom collections import deque, Counter\n\nqueue = deque()\n",
+      examples: [{ stdin: "join Ada\njoin Bo\nvip Cy\nserve\nserve\njoin Cy\nserve\nserve\nserve", out: "serving Cy\nserving Ada\nserving Bo\nserving Cy\nempty\nserved:\nCy 2\nAda 1\nBo 1" }],
+      hidden: [{ stdin: "serve", out: "empty\nserved:" }, { stdin: "join A\njoin B\nserve\nserve\njoin B\nserve", out: "serving A\nserving B\nserving B\nserved:\nB 2\nA 1" }],
+      rules: [uses(/\bdeque\b/, "Use a deque for the queue.")],
+      hints: ["queue.appendleft(name) puts someone at the front.", "popleft() takes the front; test `if queue:` first.", "served = Counter(); served[name] += 1; then served.most_common()."],
+      answer: P`
+import sys
+from collections import deque, Counter
+
+queue = deque()
+served = Counter()
+for line in sys.stdin:
+    match line.split():
+        case ["join", name]:
+            queue.append(name)
+        case ["vip", name]:
+            queue.appendleft(name)
+        case ["serve"]:
+            if queue:
+                name = queue.popleft()
+                served[name] += 1
+                print("serving", name)
+            else:
+                print("empty")
+print("served:")
+for name, n in served.most_common():
+    print(name, n)` },
+    "PY1.10-port": { lesson: "PY1.10", title: "Port the gradebook", tier: "stretch", minutes: 20, concepts: ["py-collections", "py-main-guard"], requires: ["py-fstring", "py-def"],
+      statement: ["Port this C# program to Python. It must print the same text.", { code: { lang: "csharp", src: "var marks = new Dictionary<string, List<int>>();\nstring line;\nwhile ((line = Console.ReadLine()) != null)\n{\n    var parts = line.Split(' ');\n    if (!marks.ContainsKey(parts[0])) marks[parts[0]] = new List<int>();\n    marks[parts[0]].Add(int.Parse(parts[1]));\n}\nvar names = new List<string>(marks.Keys);\nnames.Sort();\nforeach (var name in names)\n{\n    var list = marks[name];\n    int total = 0, best = list[0];\n    foreach (var m in list) { total += m; best = Math.Max(best, m); }\n    double mean = (double)total / list.Count;\n    Console.WriteLine($\"{name}: mean {mean:F1}, best {best}\");\n}" } }, "Use a `defaultdict` and put the program in a `main()` function called from the guard."],
+      starter: "import sys\nfrom collections import defaultdict\n\ndef main():\n    marks = defaultdict(list)\n",
+      examples: [{ stdin: "Bo 50\nAda 70\nBo 61\nAda 90", out: "Ada: mean 80.0, best 90\nBo: mean 55.5, best 61" }],
+      hidden: [{ stdin: "Cy 7", out: "Cy: mean 7.0, best 7" }, { stdin: "Z 1\nA 2\nZ 2\nZ 2", out: "A: mean 2.0, best 2\nZ: mean 1.7, best 2" }],
+      rules: [uses(/defaultdict\s*\(\s*list/, "Use a defaultdict(list)."), uses(/__name__\s*==\s*["']__main__["']/, "Call main() from the __name__ guard.")],
+      hints: ["for line in sys.stdin, then name, mark = line.split().", "for name in sorted(marks): the sorted names.", "sum(xs) / len(xs) and max(xs); format the mean with :.1f."],
+      answer: P`
+import sys
+from collections import defaultdict
+
+def main():
+    marks = defaultdict(list)
+    for line in sys.stdin:
+        name, mark = line.split()
+        marks[name].append(int(mark))
+    for name in sorted(marks):
+        xs = marks[name]
+        print(f"{name}: mean {sum(xs) / len(xs):.1f}, best {max(xs)}")
+
+if __name__ == "__main__":
+    main()` }
+  } });
+
+  K.add({ cards: {
+    "py110-math": { lesson: "PY1.10", kind: "predict", concepts: ["py-import"], vary: function (r) {
+      var a = 3 + r(20), b = 2 + r(5), c = 1 + r(5);
+      return { prompt: "What does this print?", src: "import math\nfrom math import gcd\n\nprint(math.ceil(" + a + " / " + b + "), math.floor(" + a + " / " + b + "))\nprint(gcd(" + (b * c) + ", " + (b * (c + 1)) + "))", why: "ceil rounds up, floor down, and gcd is the largest number dividing both." }; } },
+    "py110-guard": { lesson: "PY1.10", kind: "predict", concepts: ["py-main-guard"], vary: function (r) {
+      var n = 1 + r(20), neg = r(2);
+      return { prompt: "What does this print?", src: "def double(x):\n    return x * 2\n\nprint(\"ready\")\nif __name__ " + (neg ? "!=" : "==") + " \"__main__\":\n    print(double(" + n + "))", why: "The file you run has __name__ equal to \"__main__\"." }; } },
+    "py110-count": { lesson: "PY1.10", kind: "write", concepts: ["py-collections"], vary: function (r) {
+      var names = ["ant", "bee", "cat", "dog"], words = [];
+      for (var i = 0; i < 8; i++) words.push(names[r(4)]);
+      function f(ws) { var order = [], c = {}; ws.forEach(function (w) { if (!c[w]) { c[w] = 0; order.push(w); } c[w]++; }); var best = order[0]; order.forEach(function (w) { if (c[w] > c[best]) best = w; }); return best + " " + c[best]; }
+      return { prompt: "Read a line of words. Print the most common word and its count; on a tie, the one seen first. Use a Counter.", starter: "words = input().split()\n",
+        cases: [{ stdin: words.join(" "), out: f(words) }, { stdin: "y x x y z", out: "y 2" }], rules: [uses(/Counter/, "Use a Counter.")],
+        answer: "from collections import Counter\n\nword, n = Counter(input().split()).most_common(1)[0]\nprint(word, n)" }; } }
+  } });
 })();
