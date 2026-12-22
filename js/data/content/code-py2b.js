@@ -30,7 +30,9 @@
     "py-abc": { name: "Abstract base classes", lesson: "PY2.7", about: "ABC and @abstractmethod" },
     "py-iter": { name: "Iterators", lesson: "PY2.8", about: "iter, next and StopIteration" },
     "py-yield": { name: "Generators and yield", lesson: "PY2.8", about: "a function that pauses" },
-    "py-lazy": { name: "Lazy pipelines", lesson: "PY2.8", about: "one item at a time, used once" }
+    "py-lazy": { name: "Lazy pipelines", lesson: "PY2.8", about: "one item at a time, used once" },
+    "py-with-class": { name: "Context manager classes", lesson: "PY2.9", about: "__enter__ and __exit__" },
+    "py-contextmanager": { name: "@contextmanager", lesson: "PY2.9", about: "try, yield, finally" }
   } });
 
   /* ================================================================
@@ -942,6 +944,339 @@ print(count, sum(marks))`, out: "3 211", fixedText: "prints 3 211", why: "list u
     ]
   });
 
+  /* ================================================================
+     PY2.9 Context managers
+     ================================================================ */
+  K.lesson("PY2.9", {
+    notes: [
+      page("The problem it solves"),
+      { ul: [ "Some things come in pairs: open and close, lock and unlock, change a setting and put it back.", "The second half is the one that gets forgotten, or skipped when an error jumps past it.", "`with` guarantees it. You have used it for files; this lesson shows how to make **your own** objects work with it.", "An object that works with `with` is a **context manager**." ] },
+      page("Core idea"),
+      run("class", "two methods: one going in, one coming out", P`
+class Section:
+    def __init__(self, name):
+        self.name = name
+
+    def __enter__(self):
+        print("start", self.name)
+        return self
+
+    def __exit__(self, exc_type, exc, tb):
+        print("end", self.name)
+
+with Section("notes") as s:
+    print("working on", s.name)
+print("after")`),
+      { ul: [ "`__enter__` runs first. What it **returns** is what `as` names.", "`__exit__` runs when the block ends, however it ends." ] },
+      run("error", "an error does not skip the clean-up", P`
+class Section:
+    def __enter__(self):
+        print("start")
+
+    def __exit__(self, exc_type, exc, tb):
+        print("end, because of", exc_type.__name__)
+
+try:
+    with Section():
+        print("before")
+        int("x")
+        print("never printed")
+except ValueError:
+    print("caught outside")`),
+      run("manager", "the same thing as one function", P`
+from contextlib import contextmanager
+
+@contextmanager
+def section(name):
+    print("start", name)
+    try:
+        yield name.upper()
+    finally:
+        print("end", name)
+
+with section("notes") as title:
+    print("working on", title)`),
+      { ul: [ "Before the `yield` is the way in; after it is the way out.", "The value you `yield` is what `as` names.", "`finally` makes the way out run after an error too.", "This is a generator (PY2.8) that yields exactly once." ] },
+      page("Rules"),
+      { ul: [
+        "`__enter__(self)` takes nothing else. Return `self`, or whatever the block should use.",
+        "`__exit__(self, exc_type, exc, tb)` takes three things about the error: its class, the error itself and its traceback. All three are `None` when the block ended well.",
+        "If `__exit__` returns something true, the error is **swallowed** and the program goes on after the block.",
+        "If it returns nothing, the error carries on outwards. That is what you want nearly every time.",
+        "`return`, `break` and `continue` inside the block also run `__exit__`.",
+        "Several managers are entered left to right, and left in the **opposite** order."
+      ] },
+      run("args", "the three arguments", P`
+class Watch:
+    def __enter__(self):
+        return self
+
+    def __exit__(self, exc_type, exc, tb):
+        if exc_type is None:
+            print("ended well")
+        else:
+            print(exc_type.__name__, "-", exc)
+        return exc_type is ZeroDivisionError
+
+with Watch():
+    print(6 / 3)
+with Watch():
+    print(6 / 0)
+print("still running")`),
+      page("Variations"),
+      { h: "Change something, then put it back" },
+      run("restore", "the caller's setting is safe", P`
+from contextlib import contextmanager
+
+settings = {"theme": "dawn", "size": 12}
+
+@contextmanager
+def using(**changes):
+    before = dict(settings)
+    settings.update(changes)
+    try:
+        yield settings
+    finally:
+        settings.clear()
+        settings.update(before)
+
+with using(size=20):
+    print(settings)
+print(settings)`),
+      { h: "Several at once" },
+      run("several", "last in, first out", P`
+from contextlib import contextmanager
+
+@contextmanager
+def door(name):
+    print("open", name)
+    try:
+        yield
+    finally:
+        print("close", name)
+
+with door("outer"), door("inner"):
+    print("inside")`),
+      { h: "Ignoring one kind of error" },
+      run("suppress", "suppress, instead of try … except … pass", P`
+from contextlib import suppress
+from pathlib import Path
+
+with suppress(FileNotFoundError):
+    Path("old.txt").unlink()
+    print("deleted")
+print("carry on")`),
+      { ul: [ "The rest of the block is skipped, just as in a `try`." ] },
+      { h: "Catching what is printed" },
+      run("redirect", "redirect_stdout sends print somewhere else", P`
+import io
+from contextlib import redirect_stdout
+
+def report():
+    print("Total: 5")
+
+page = io.StringIO()
+with redirect_stdout(page):
+    report()
+print("Caught:", page.getvalue().strip())`),
+      { h: "Leaving early" },
+      run("return", "return still runs the way out", P`
+from contextlib import contextmanager
+
+@contextmanager
+def logged(name):
+    print("->", name)
+    try:
+        yield
+    finally:
+        print("<-", name)
+
+def find(items, wanted):
+    with logged("find"):
+        for i, item in enumerate(items):
+            if item == wanted:
+                return i
+
+print(find(["tea", "cake"], "cake"))`),
+      page("Under the hood"),
+      { ul: [ "`with` is short for a `try` you would have to get right every time.", "The way in is **outside** the `try`: if `__enter__` fails, there is nothing to clean up, so `__exit__` does not run." ] },
+      run("longhand", "roughly what with does", P`
+class Section:
+    def __enter__(self):
+        print("start")
+        return self
+
+    def __exit__(self, exc_type, exc, tb):
+        print("end")
+
+manager = Section()
+s = manager.__enter__()
+try:
+    print("inside")
+except BaseException as e:
+    if not manager.__exit__(type(e), e, e.__traceback__):
+        raise
+else:
+    manager.__exit__(None, None, None)`),
+      page("Pitfalls"),
+      { h: "Leaving out as — SyntaxError" },
+      run("pit-as", "the name comes after as", P`
+with open("notes.txt") f:
+    print(f.read())`),
+      { h: "No try and finally round the yield" },
+      run("pit-finally", "the error skipped the clean-up: no \"close\"", P`
+from contextlib import contextmanager
+
+@contextmanager
+def door():
+    print("open")
+    yield
+    print("close")
+
+try:
+    with door():
+        int("x")
+except ValueError:
+    print("caught")`),
+      { h: "__enter__ returns nothing — AttributeError" },
+      run("pit-enter", "as names None", P`
+class Section:
+    def __init__(self, name):
+        self.name = name
+
+    def __enter__(self):
+        print("start")
+
+    def __exit__(self, exc_type, exc, tb):
+        print("end")
+
+with Section("notes") as s:
+    print(s.name)`),
+      { h: "__exit__ without its three arguments — TypeError" },
+      run("pit-exit", "it fails only on the way out", P`
+class Section:
+    def __enter__(self):
+        return self
+
+    def __exit__(self):
+        print("end")
+
+with Section():
+    print("inside")`),
+      { h: "Returning True hides every error" },
+      run("pit-true", "no error, and no answer", P`
+class Quiet:
+    def __enter__(self):
+        return self
+
+    def __exit__(self, exc_type, exc, tb):
+        return True
+
+total = 0
+with Quiet():
+    total = 5 + "5"
+print("Total:", total)`),
+      { h: "Forgetting @contextmanager — TypeError" },
+      run("pit-decorator", "a plain generator is not a context manager", P`
+def door():
+    print("open")
+    yield
+    print("close")
+
+with door():
+    print("inside")`),
+      page("Choosing"),
+      { table: { head: ["You need", "Use"], rows: [["a simple before and after", "`@contextmanager`"], ["an object with other methods too", "a class with `__enter__` and `__exit__`"], ["to look at the error, or swallow some", "a class"], ["to ignore one known error", "`suppress`"], ["clean-up in one place only", "plain `try … finally`"]] } },
+      page("Connections"),
+      { ul: [ "**Back:** PY2.2 used `with` on files; PY2.1 `try … finally`; PY2.8 `yield`.", "**In C#:** a file you `Close` in a `finally` (6.4) is the same promise; `using` and `IDisposable` make it automatic. `Dispose` is not told about the error; `__exit__` is.", "**Next:** PY2.10 explains the `@` line." ] },
+      page("Good practice"),
+      { ul: [ "Put `try` and `finally` round the `yield` every time.", "Swallow only the errors you named, never all of them.", "Keep the block short: only what needs the open thing goes inside." ] },
+      page("Practise"),
+      { ul: [ "**Tasks:** *Tags* and *All or nothing*." ] },
+      page("Quick reference"),
+      { table: { head: ["You want", "Write"], rows: [["the way in", "`def __enter__(self): … return self`"], ["the way out", "`def __exit__(self, exc_type, exc, tb):`"], ["to swallow an error", "`return True` from `__exit__`"], ["one from a function", "`@contextmanager`, then `try: yield` and `finally:`"], ["two at once", "`with a() as x, b() as y:`"], ["to ignore an error", "`with suppress(KeyError):`"], ["to catch printed text", "`with redirect_stdout(io.StringIO()) as out:`"]] } },
+      { table: { head: ["The block…", "`exc_type` is", "Then"], rows: [["ends normally", "`None`", "carries on"], ["raises, and `__exit__` returns nothing", "the error's class", "the error carries on outwards"], ["raises, and `__exit__` returns `True`", "the error's class", "carries on after the block"]] } }
+    ],
+    practice: {
+      predict: [
+        { id: "p1", src: P`
+class Box:
+    def __enter__(self):
+        print("in")
+        return 5
+
+    def __exit__(self, exc_type, exc, tb):
+        print("out")
+
+with Box() as b:
+    print(b + 1)`, why: "as names what __enter__ returned, not the Box.", concepts: ["py-with-class"] },
+        { id: "p2", src: P`
+from contextlib import contextmanager
+
+@contextmanager
+def tag(name):
+    print("<" + name + ">")
+    yield
+    print("</" + name + ">")
+
+with tag("b"), tag("i"):
+    print("hi")`, why: "The last one entered is the first one left.", concepts: ["py-contextmanager"] },
+        { id: "p3", src: P`
+from contextlib import suppress
+
+with suppress(KeyError):
+    print("a")
+    {}["x"]
+    print("b")
+print("c")`, why: "The error ends the block; suppress only stops it going further.", concepts: ["py-with-class"] }
+      ],
+      fill: [ { id: "f1", q: "Fill the gap so `bye` is printed even after the error.", src: P`
+from contextlib import contextmanager
+
+@contextmanager
+def visit():
+    print("hello")
+    try:
+        yield
+    @@:
+        print("bye")
+
+try:
+    with visit():
+        raise ValueError
+except ValueError:
+    print("caught")`, out: "hello\nbye\ncaught", answer: "finally", concepts: ["py-contextmanager"] } ],
+      bug: [ { id: "b1", q: "It should print start, then Ada, then end.", src: P`
+class Session:
+    def __init__(self, user):
+        self.user = user
+
+    def __enter__(self):
+        print("start")
+
+    def __exit__(self, exc_type, exc, tb):
+        print("end")
+
+with Session("Ada") as s:
+    print(s.user)`, out: "start\nAda\nend", fixedText: "prints start, Ada, end", why: "__enter__ must return self for as to name the session.", concepts: ["py-with-class"] } ]
+    },
+    flashcards: [
+      ["Which two methods make a context manager?", "`__enter__` and `__exit__`"],
+      ["What does `as x` name?", "Whatever `__enter__` returned."],
+      ["What are `__exit__`'s arguments after a block with no error?", "`None`, three times."],
+      ["How does `__exit__` swallow an error?", "It returns something true."],
+      ["In `@contextmanager`, what goes round the `yield`?", "`try` and `finally`"],
+      ["`with a(), b():` — which is left first?", "`b`, the last one entered."],
+      ["Ignore a missing file in one line?", "`with suppress(FileNotFoundError):`"]
+    ],
+    quiz: [
+      { q: "A `return` runs inside a `with` block. `__exit__`…", opts: ["is skipped", "runs before it returns", "runs only if there was an error", "must be called by hand"], ans: 1, why: "However the block is left, __exit__ runs." },
+      { q: "`__exit__` has no return statement and the block raised ValueError. Next…", opts: ["the ValueError carries on", "the program goes on after the block", "the block runs again", "a TypeError is raised instead"], ans: 0, why: "It returned None, which is false, so nothing was swallowed." },
+      { q: "`@contextmanager` needs a function that…", opts: ["returns self", "takes three arguments", "has no arguments", "yields once"], ans: 3, why: "The yield splits the way in from the way out." },
+      { q: "`__enter__` itself raises an error. Does `__exit__` run?", opts: ["Yes, always", "Only with finally", "No", "Only if it returns True"], ans: 2, why: "The block was never entered, so there is nothing to leave." }
+    ]
+  });
+
   /* ---------------- tasks ---------------- */
   K.add({ tasks: {
     "PY2.6-stock": { lesson: "PY2.6", title: "Stock check", tier: "warm-up", minutes: 12, concepts: ["py-dataclass"], requires: ["py-for", "py-str"],
@@ -1229,7 +1564,97 @@ def flatten(items):
 
 values = list(flatten(json.loads(input())))
 print(*values)
-print(len(values))` }
+print(len(values))` },
+    "PY2.9-tags": { lesson: "PY2.9", title: "Tags", tier: "warm-up", minutes: 12, concepts: ["py-contextmanager"], requires: ["py-for", "py-fstring"],
+      statement: ["Write a context manager `tag(name)` with `@contextmanager`. It prints `<name>` on the way in and `</name>` on the way out.", "The first line of input is a heading; the rest are list items. Print the heading inside `h1`, then every item inside `li`, all of them inside one `ul`. Every tag and every piece of text has its own line.", "An item `STOP` ends the page: raise `ValueError` there and catch it outside the `ul`, then print `stopped`. The tags must still be closed."],
+      starter: "import sys\nfrom contextlib import contextmanager\n\nheading = input()\n",
+      examples: [{ stdin: "Shopping\ntea\ncake", out: "<h1>\nShopping\n</h1>\n<ul>\n<li>\ntea\n</li>\n<li>\ncake\n</li>\n</ul>" }],
+      hidden: [{ stdin: "Plan\nread\nSTOP\nsleep", out: "<h1>\nPlan\n</h1>\n<ul>\n<li>\nread\n</li>\n<li>\n</li>\n</ul>\nstopped" }, { stdin: "Empty", out: "<h1>\nEmpty\n</h1>\n<ul>\n</ul>" }],
+      rules: [uses(/@(contextlib\.)?contextmanager/, "Write tag with @contextmanager."), uses(/\bfinally\b/, "Close the tag in a finally, so an error cannot skip it.", "finally")],
+      hints: ["Print the opening tag, then try: yield, then finally: print the closing one.", "Two with blocks inside each other: tag(\"ul\") round the loop, tag(\"li\") round each item.", "Raise the ValueError inside the li block, before printing the item."],
+      answer: P`
+import sys
+from contextlib import contextmanager
+
+@contextmanager
+def tag(name):
+    print(f"<{name}>")
+    try:
+        yield
+    finally:
+        print(f"</{name}>")
+
+with tag("h1"):
+    print(input())
+try:
+    with tag("ul"):
+        for line in sys.stdin:
+            item = line.strip()
+            with tag("li"):
+                if item == "STOP":
+                    raise ValueError
+                print(item)
+except ValueError:
+    print("stopped")` },
+    "PY2.9-undo": { lesson: "PY2.9", title: "All or nothing", tier: "core", minutes: 20, concepts: ["py-with-class"], requires: ["py-str", "py-fstring"],
+      statement: ["Everyone starts with 100. Each line of input is one **transaction** of one or more moves, split by spaces: `Ada>Bo:50 Bo>Cy:120`. The moves are made in order.", "A move that would leave someone below 0 raises `ValueError`, and then **none** of that line's moves may count.", "Write a class `Transaction` that takes the dictionary of balances. Going in, it remembers them. Coming out after a `ValueError`, it puts them back, prints `undone` and swallows the error. After no error it prints `done`. Any other error must carry on.", "At the end print each name and balance, in the order the names first appeared."],
+      starter: P`
+import sys
+
+balances = {}
+for line in sys.stdin:
+    for move in line.split():
+        people, amount = move.split(":")
+        giver, taker = people.split(">")
+        for name in (giver, taker):
+            balances.setdefault(name, 100)
+        balances[giver] -= int(amount)
+        balances[taker] += int(amount)
+
+for name, amount in balances.items():
+    print(name, amount)
+`,
+      examples: [{ stdin: "Ada>Bo:50 Bo>Cy:120\nAda>Bo:10 Ada>Cy:60", out: "done\nundone\nAda 50\nBo 30\nCy 220" }],
+      hidden: [{ stdin: "A>B:100\nA>B:1\nB>A:200", out: "done\nundone\ndone\nA 200\nB 0" }, { stdin: "A>B:30 B>C:131\nC>A:5", out: "undone\ndone\nA 105\nB 100\nC 95" }],
+      rules: [uses(/def\s+__exit__/, "Write Transaction as a class with __enter__ and __exit__.")],
+      hints: ["Set up the names before the with block, so putting the balances back does not lose them.", "__enter__ keeps dict(self.balances), a copy. To put it back, change the same dictionary: self.balances.update(self.before).", "In __exit__: if exc_type is ValueError, put it back, print undone and return True. If exc_type is None, print done."],
+      answer: P`
+import sys
+
+class Transaction:
+    def __init__(self, balances):
+        self.balances = balances
+
+    def __enter__(self):
+        self.before = dict(self.balances)
+        return self
+
+    def __exit__(self, exc_type, exc, tb):
+        if exc_type is None:
+            print("done")
+        elif exc_type is ValueError:
+            self.balances.update(self.before)
+            print("undone")
+            return True
+
+balances = {}
+for line in sys.stdin:
+    moves = []
+    for move in line.split():
+        people, amount = move.split(":")
+        giver, taker = people.split(">")
+        for name in (giver, taker):
+            balances.setdefault(name, 100)
+        moves.append((giver, taker, int(amount)))
+    with Transaction(balances):
+        for giver, taker, amount in moves:
+            if balances[giver] < amount:
+                raise ValueError(f"{giver} has too little")
+            balances[giver] -= amount
+            balances[taker] += amount
+
+for name, amount in balances.items():
+    print(name, amount)` }
   } });
 
   /* ---------------- retrieval cards ---------------- */
@@ -1286,6 +1711,17 @@ print(len(values))` }
         answer: "def " + w[0] + "(numbers):\n" + w[3] + "\n\nprint(list(" + w[0] + "([int(w) for w in input().split()])))" }; } },
     "py28-once": { lesson: "PY2.8", kind: "predict", concepts: ["py-lazy"], vary: function (r) {
       var xs = some(r, 3, 1, 9), gen = r(2);
-      return { prompt: "What does this print?", src: "xs = " + (gen ? "(" : "[") + "n * 2 for n in [" + xs.join(", ") + "]" + (gen ? ")" : "]") + "\nprint(sum(xs))\nprint(list(xs))", why: gen ? "Round brackets make a generator, and sum used it up." : "Square brackets make a list, which can be read again." }; } }
+      return { prompt: "What does this print?", src: "xs = " + (gen ? "(" : "[") + "n * 2 for n in [" + xs.join(", ") + "]" + (gen ? ")" : "]") + "\nprint(sum(xs))\nprint(list(xs))", why: gen ? "Round brackets make a generator, and sum used it up." : "Square brackets make a list, which can be read again." }; } },
+    "py29-exit": { lesson: "PY2.9", kind: "predict", concepts: ["py-with-class"], vary: function (r) {
+      var fails = r(3) > 0, swallow = r(2), e = pick(r, [["int(\"x\")", "ValueError"], ["[][0]", "IndexError"], ["1 / 0", "ZeroDivisionError"]]), n = 1 + r(50);
+      return { prompt: "What does this print?", src: "class Room:\n    def __enter__(self):\n        print(\"in\")\n        return " + n + "\n\n    def __exit__(self, exc_type, exc, tb):\n        print(\"out\", exc_type is None)\n        return " + (swallow ? "True" : "False") + "\n\ntry:\n    with Room() as x:\n        " + (fails ? e[0] : "x += 1") + "\n        print(x)\n    print(\"after\")\nexcept " + e[1] + ":\n    print(\"caught\")", why: !fails ? "No error, so exc_type is None and the program goes on." : swallow ? "__exit__ returned True, so the error went no further." : "__exit__ ran, then the error carried on to the except." }; } },
+    "py29-write": { lesson: "PY2.9", kind: "write", concepts: ["py-contextmanager"], vary: function (r) {
+      var w = pick(r, [["BEGIN", "END"], ["open", "close"], ["on", "off"], ["{", "}"]]), n = 1 + r(40);
+      return { prompt: "Write a context manager `wrap()` with `@contextmanager` that prints `" + w[0] + "` going in and `" + w[1] + "` coming out, even after an error.", starter: "from contextlib import contextmanager\n\n\ntry:\n    with wrap():\n        print(int(input()))\nexcept ValueError:\n    print(\"bad\")",
+        cases: [{ stdin: String(n), out: w[0] + "\n" + n + "\n" + w[1] }, { stdin: "x", out: w[0] + "\n" + w[1] + "\nbad" }], rules: [uses(/@(contextlib\.)?contextmanager/, "Use @contextmanager.")],
+        answer: "from contextlib import contextmanager\n\n@contextmanager\ndef wrap():\n    print(\"" + w[0] + "\")\n    try:\n        yield\n    finally:\n        print(\"" + w[1] + "\")\n\ntry:\n    with wrap():\n        print(int(input()))\nexcept ValueError:\n    print(\"bad\")" }; } },
+    "py29-order": { lesson: "PY2.9", kind: "predict", concepts: ["py-contextmanager"], vary: function (r) {
+      var i = r(8), a = NAMES[i], b = NAMES[(i + 1 + r(6)) % 8], v = 1 + r(90);
+      return { prompt: "What does this print?", src: "from contextlib import contextmanager\n\n@contextmanager\ndef guest(name):\n    print(name, \"arrives\")\n    try:\n        yield " + v + "\n    finally:\n        print(name, \"leaves\")\n\nwith guest(\"" + a + "\") as x, guest(\"" + b + "\"):\n    print(x)", why: "They are entered left to right and left in the opposite order; as names the yielded value." }; } }
   } });
 })();
