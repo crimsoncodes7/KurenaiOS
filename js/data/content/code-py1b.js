@@ -151,7 +151,7 @@ seen.add("a")`),
 points = set()
 points.add((1, 2))
 points.add([3, 4])`),
-      call("mistake", "A set is not a list", [ "`s[0]` is a TypeError: there is no first item.", "Use `sorted(s)` when you need an order." ]),
+      call("miscon", "A set is not a list", [ "`s[0]` is a TypeError: there is no first item.", "Use `sorted(s)` when you need an order." ]),
       page("Choosing"),
       { table: { head: ["You need", "Use"], rows: [["a sequence that changes", "list"], ["a fixed group, or a key", "tuple"], ["each value once, quick `in`", "set"]] } },
       page("Connections"),
@@ -364,7 +364,7 @@ seats[[1, 2]] = "Ada"`),
 ages = {1: 30, 2: 40}
 for key, value in ages:
     print(key, value)`),
-      call("mistake", "in looks at keys, not values", [ "`72 in marks` is `False` even if Ada's mark is 72.", "Use `72 in marks.values()`." ]),
+      call("miscon", "in looks at keys, not values", [ "`72 in marks` is `False` even if Ada's mark is 72.", "Use `72 in marks.values()`." ]),
       page("Choosing"),
       { table: { head: ["You need", "Use"], rows: [["look up by name", "dict"], ["items in order, found by position", "list"], ["only whether it is there", "set"]] } },
       page("Connections"),
@@ -863,7 +863,7 @@ def ready():
 
 if ready:
     print("go")`),
-      call("mistake", "global is rarely the answer", [ "`global count` would make the line work.", "Passing `count` in and returning the new value is easier to test." ]),
+      call("miscon", "global is rarely the answer", [ "`global count` would make the line work.", "Passing `count` in and returning the new value is easier to test." ]),
       page("Choosing"),
       { table: { head: ["You need", "Write"], rows: [["an optional value", "`def f(x, step=1)`"], ["a flag that reads clearly", "`def f(x, *, loud=False)`"], ["any number of values", "`def f(*values)`"], ["a throwaway key function", "`lambda`"]] } },
       page("Connections"),
@@ -1137,7 +1137,7 @@ from math import squareroot`),
 import calendar
 
 print(calendar.isleap(2028))`, "", { "calendar.py": "# my own list of dates\nexams = [\"15 January\"]" }),
-      call("mistake", "Do not name your files after modules", [ "`random.py`, `string.py` and `calendar.py` hide the real ones.", "Rename your file, such as `dice_game.py`." ]),
+      call("miscon", "Do not name your files after modules", [ "`random.py`, `string.py` and `calendar.py` hide the real ones.", "Rename your file, such as `dice_game.py`." ]),
       page("Choosing"),
       { table: { head: ["You want", "Use"], rows: [["how often each appears", "`Counter`"], ["a list or total per key", "`defaultdict`"], ["a queue", "`deque`"], ["days between dates", "`datetime.date`"], ["repeatable chance", "`random` with a seed"], ["mean, median", "`statistics`"]] } },
       page("Connections"),
@@ -1176,8 +1176,8 @@ print(__name__ == "__main__")`, why: "The file you run is called __main__.", con
       ["Why is a file called `random.py` a bad idea?", "It hides the library module."]
     ],
     quiz: [
-      { q: "Which line lets you write `floor(x)`?", opts: ["`import math`", "`from math import floor`", "`import floor`", "`using math`"], ans: 1, why: "from brings the name itself in." },
-      { q: "When does code under `if __name__ == \"__main__\":` run?", opts: ["On every import", "Never, it is a comment", "Only when that file is the one run", "Only when imported twice"], ans: 2, why: "Imported modules have their own name." },
+      { q: "Which line lets you write `floor(x)`?", opts: ["`import math`", "`from math import floor`", "`import math.floor()`", "`using math`"], ans: 1, why: "from brings the name itself in." },
+      { q: "When does code under `if __name__ == \"__main__\":` run?", opts: ["Every time the file is imported", "Never, it is a comment", "Only when that file is the one run", "Only when imported twice"], ans: 2, why: "Imported modules have their own name." },
       { q: "`Counter(\"aab\")[\"z\"]` is…", opts: ["0", "a KeyError", "None", "-1"], ans: 0, why: "A Counter gives 0 for what it never saw." },
       { q: "Where does `import` look first?", opts: ["The standard library", "The installed packages", "The newest file on disk", "The script's own folder"], ans: 3, why: "That is how your file can hide a module." }
     ]

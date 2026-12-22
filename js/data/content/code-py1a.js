@@ -144,7 +144,7 @@ total = 0
 for n in [1, 2, 3]:
     total += n
     print("Total:", total)`),
-      call("mistake", "Read an error from the bottom", [ "The **last line** names the error and says what went wrong.", "The lines above it show where, with the file and the line number." ]),
+      call("miscon", "Read an error from the bottom", [ "The **last line** names the error and says what went wrong.", "The lines above it show where, with the file and the line number." ]),
       page("Connections"),
       { ul: [ "**Back:** 1.1–1.6 — `Console.WriteLine`, `ReadLine`, `int.Parse`.", "**Next:** PY1.2 looks at the values themselves.", "**Later:** PY3.5 reads longer tracebacks and uses the debugger." ] },
       page("Good practice"),
@@ -185,7 +185,7 @@ for n in [4, 5, 6]:
       { q: "Where does a Python file start running?", opts: ["In a method called Main", "At its first line", "In the first function", "In the first class"], ans: 1, why: "The file runs from top to bottom." },
       { q: "`input()` reads `42`. What is its type?", opts: ["int", "float", "str", "It depends on the text"], ans: 2, why: "input always returns text; int() converts it." },
       { q: "A file has a missing colon on line 20. How many lines run?", opts: ["19", "20", "All the others", "None"], ans: 3, why: "The whole file is parsed before anything runs." },
-      { q: "What ends an `if` block?", opts: ["A closing brace", "The word end", "A line with less indent", "A blank line"], ans: 2, why: "Going back to the old indent ends the block." }
+      { q: "What ends an `if` block?", opts: ["A closing brace, as in C#", "The word end", "A line with less indent", "A blank line"], ans: 2, why: "Going back to the old indent ends the block." }
     ]
   });
 
@@ -209,7 +209,7 @@ print(7 // 2)    # whole part, rounded down
 print(7 % 2)     # remainder
 print(6 / 2)
 print(2 ** 10)   # to the power of`),
-      call("mistake", "This one catches C# programmers", [ "In C#, `7 / 2` is `3`. In Python it is `3.5`.", "Use `//` when you want a whole number." ]),
+      call("miscon", "This one catches C# programmers", [ "In C#, `7 / 2` is `3`. In Python it is `3.5`.", "Use `//` when you want a whole number." ]),
       page("Rules"),
       { ul: [
         "`int` has **no limit**: it grows as large as it needs. There is no `long` and no overflow.",
@@ -797,9 +797,9 @@ print(xs[0], ys[0])`, why: "sorted leaves the original alone.", concepts: ["py-l
       ["`first, *rest = [1, 2, 3]`?", "`first` is 1; `rest` is `[2, 3]`."]
     ],
     quiz: [
-      { q: "`b = a` for a list…", opts: ["copies the items", "copies only the first level", "gives one list two names", "is an error"], ans: 2, why: "Assignment never copies." },
-      { q: "`[1, 2] + [3]` is…", opts: ["`[1, 2, 3]`", "`[4, 5]`", "`[[1, 2], [3]]`", "an error"], ans: 0, why: "+ joins lists." },
-      { q: "Which removes and returns the last item?", opts: ["`xs.remove()`", "`xs.pop()`", "`xs.last()`", "`del xs`"], ans: 1, why: "pop with no index takes the last." },
+      { q: "`b = a` for a list…", opts: ["copies the items", "copies only the first level", "gives one list two names", "is an error"], ans: 2, why: "Assignment never copies. Both names mean one list." },
+      { q: "`[1, 2] + [3]` is…", opts: ["`[1, 2, 3]`", "`[4, 5]`", "`[[1, 2], [3]]`", "an error"], ans: 0, why: "`+` joins two lists into a new one." },
+      { q: "Which takes the final item off `xs` and returns it?", opts: ["`xs.remove()`", "`xs.pop()`", "`xs.last()`", "`del xs`"], ans: 1, why: "pop with no index takes the last." },
       { q: "`xs = xs.sort()` leaves `xs` as…", opts: ["the sorted list", "the old list", "an empty list", "None"], ans: 3, why: "sort returns None, and that is what you kept." }
     ]
   });

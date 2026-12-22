@@ -224,10 +224,10 @@ print((a + b).to_dict())`, why: "The labels are matched, so m gets 1 + 20.", con
       ["How does `s + t` pair up values?", "By label, not by position."]
     ],
     quiz: [
-      { q: "`len(df)` on a table of 30 rows and 4 columns is…", opts: ["4", "120", "30", "34"], ans: 2, why: "len counts rows." },
+      { q: "`len(df)` on a table of 30 rows and 4 columns is…", opts: ["4", "120", "30", "34"], ans: 2, why: "`len` counts rows, not columns." },
       { q: "`describe()` on a table with a name column and two mark columns shows…", opts: ["the two mark columns", "all three columns", "only the name column", "an error"], ans: 0, why: "By default only number columns are summed up." },
       { q: "`df[\"a\"] * df[\"b\"]` gives…", opts: ["one number", "a new DataFrame of every pair", "an error", "a Series, one product a row"], ans: 3, why: "Arithmetic is row by row." },
-      { q: "A column of whole numbers with one value missing has dtype…", opts: ["int64", "float64", "str", "bool"], ans: 1, why: "NaN is a float, so the column becomes float64." }
+      { q: "A column of whole numbers with one value missing has dtype…", opts: ["int64", "float64", "string", "bool"], ans: 1, why: "NaN is a float, so the column becomes float64." }
     ]
   });
 
@@ -490,9 +490,9 @@ print(df.to_csv(index=False), end="")`, why: "A header line, then one line a row
     ],
     quiz: [
       { q: "A score column has one `-` in it. Without help, its dtype is…", opts: ["float64", "int64", "str", "bool"], ans: 2, why: "The whole column stays text." },
-      { q: "`Unnamed: 0` appears after saving and loading. The cause is…", opts: ["the index was saved as a column", "a missing header in the data", "a semicolon separator", "usecols was not given"], ans: 0, why: "Save with index=False." },
-      { q: "`parse_dates` meets one value that is not a date. It…", opts: ["stops with an error", "drops that row", "makes that value today", "leaves the whole column as text"], ans: 3, why: "So check the dtype afterwards." },
-      { q: "A column of product codes such as 007 should be loaded as…", opts: ["float64", "str, with dtype=", "a date", "int64"], ans: 1, why: "A code is a name, not a quantity." }
+      { q: "`Unnamed: 0` appears after saving and loading. The cause is…", opts: ["the index was saved as a column", "a missing header in the data", "a semicolon separator", "usecols was not given"], ans: 0, why: "The row labels were saved as a column. Save with `index=False`." },
+      { q: "`parse_dates` meets one value that is not a date. It…", opts: ["stops with an error", "drops that row", "makes that value today", "leaves the column as text"], ans: 3, why: "So check the dtype afterwards." },
+      { q: "A column of product codes such as 007 should be loaded as…", opts: ["float64, to be safe", "str, with dtype=", "a date", "int64"], ans: 1, why: "A code is a name, not a quantity." }
     ]
   });
 
@@ -754,7 +754,7 @@ print(s.index.tolist(), s.iloc[0, 0], s.loc[0, "n"])`, why: "Labels travel with 
       { q: "`df.iloc[0:3]` on five rows gives…", opts: ["4 rows", "an error", "2 rows", "3 rows"], ans: 3, why: "Positions 0, 1 and 2." },
       { q: "Which keeps rows where `a` is not 5?", opts: ["`df[not df[\"a\"] == 5]`", "`df[~(df[\"a\"] == 5)]`", "`df[!(df[\"a\"] == 5)]`", "`df.loc(df[\"a\"] != 5)`"], ans: 1, why: "~ turns a mask over." },
       { q: "After `df.sort_values(\"a\")` on its own line, `df` is…", opts: ["unchanged", "sorted", "empty", "sorted only in column a"], ans: 0, why: "A new table is returned and thrown away." },
-      { q: "In pandas 3, `part = df[df[\"a\"] > 0]` then changing `part`…", opts: ["changes df too", "raises an error", "leaves df as it was", "changes df only for numbers"], ans: 2, why: "Copy-on-write." }
+      { q: "In pandas 3, `part = df[df[\"a\"] > 0]` then changing `part`…", opts: ["changes df too", "raises an error", "leaves df as it was", "changes df only for numbers"], ans: 2, why: "This is copy-on-write: a selection behaves as its own copy." }
     ]
   });
 
@@ -1023,10 +1023,10 @@ print(d.dt.month.tolist(), (d - d.iloc[0]).dt.days.tolist())`, why: "to_datetime
       ["Why avoid a loop over rows?", "It runs Python once a row; column methods do the job in one go."]
     ],
     quiz: [
-      { q: "`s.where(s > 10, 0)` changes…", opts: ["the values over 10", "every value", "the values that are 10 or less", "nothing"], ans: 2, why: "where keeps what passes." },
+      { q: "`s.where(s > 10, 0)` changes…", opts: ["the values that are over 10", "every value", "the values that are 10 or less", "nothing"], ans: 2, why: "`where` keeps what passes and replaces the rest." },
       { q: "`s.map({\"a\": 1})` on the values a and b gives…", opts: ["1 and NaN", "1 and b", "a KeyError", "1 and 0"], ans: 0, why: "A value with no key becomes missing." },
       { q: "`pd.cut` with bins `[0, 50, 100]` puts 50 in…", opts: ["the second range", "both ranges", "no range", "the first range"], ans: 3, why: "The right edge belongs to the range." },
-      { q: "`df[\"d\"].dt.year` fails with AttributeError when…", opts: ["a date is in the past", "the column is still text", "the column has one row", "the year is a leap year"], ans: 1, why: "Parse the dates first." }
+      { q: "`df[\"d\"].dt.year` fails with AttributeError when…", opts: ["a date is in the past", "the column is still text", "the column has one row", "the year is a leap year"], ans: 1, why: "Text has no year to give. Parse the dates first." }
     ]
   });
 

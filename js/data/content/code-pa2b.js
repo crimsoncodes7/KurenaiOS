@@ -521,8 +521,8 @@ print(first["n"].tolist(), rest["n"].tolist())`, why: "Every other row from posi
       ["Two columns go together. Does one cause the other?", "Not shown: something else may drive both."]
     ],
     quiz: [
-      { q: "You find 40 rows but 38 different ids. First step?", opts: ["delete two rows at random", "look at the rows that share an id", "take the mean", "draw a chart"], ans: 1, why: "They may be repeats, or two different things." },
-      { q: "You try fifty columns and one correlates well. It is…", opts: ["an idea to test on other rows", "proof of a cause", "certainly noise", "a fault in pandas"], ans: 0, why: "The best of many looks good by chance." },
+      { q: "You find 40 rows but 38 different ids. First step?", opts: ["delete two of the rows at random", "look at the rows that share an id", "take the mean", "draw a chart"], ans: 1, why: "They may be repeats, or two different things." },
+      { q: "You try fifty columns and one correlates well. It is…", opts: ["an idea to test on other rows", "proof that one causes the other", "certainly noise", "a fault in pandas"], ans: 0, why: "The best of many looks good by chance." },
       { q: "`isna().mean()` gives…", opts: ["the mean of the gaps", "the number of gaps", "the share of values missing", "the mean without gaps"], ans: 2, why: "True counts as 1." },
       { q: "A date column loaded as `str`. You should first…", opts: ["sort it as it is", "drop it", "count its letters", "convert it to dates"], ans: 3, why: "Ranges of text are alphabetical." }
     ]
@@ -787,7 +787,7 @@ print((y + (m == 12)).tolist())`, why: "December is moved to the next year, so t
     quiz: [
       { q: "2025 runs to September. Its rain total, beside full years, is…", opts: ["a fair comparison", "too low, as months are missing", "too high, as autumn is wet", "the same as a normal year"], ans: 1, why: "Compare complete years only." },
       { q: "`skiprows=4` is used because…", opts: ["the file has four columns", "four months are missing", "four rows are repeated", "four lines of header come first"], ans: 3, why: "They are not data." },
-      { q: "Averages rose, but the ranges overlap. You can say…", opts: ["the average was higher in the later years", "every later year was warmer", "nothing changed at all", "the cause was the site"], ans: 0, why: "Say what the average did, and no more." },
+      { q: "Averages rose, but the ranges overlap. You can say…", opts: ["the average was higher in the later years", "every later year was warmer than before", "nothing changed at all", "the cause was the site"], ans: 0, why: "Say what the average did, and no more." },
       { q: "Rain in one month is missing. In the file it should stay…", opts: ["0.0", "the yearly mean", "a gap", "the month before"], ans: 2, why: "A made-up value would look like a measurement." }
     ]
   });

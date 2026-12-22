@@ -535,7 +535,7 @@ print(df.groupby("k").filter(lambda t: len(t) > 1)["n"].tolist())`, why: "transf
       ["In what order do the groups come out?", "Sorted by key."]
     ],
     quiz: [
-      { q: "`df.groupby(\"k\")` on its own line…", opts: ["prints the groups", "changes df", "sums each column", "makes groups but works out nothing"], ans: 3, why: "A summary has to be asked for." },
+      { q: "`df.groupby(\"k\")` on its own line…", opts: ["prints every group in turn", "changes df", "sums each column", "makes groups, nothing more"], ans: 3, why: "A summary has to be asked for." },
       { q: "A group of 4 rows with 1 gap: `size` and `count` are…", opts: ["4 and 3", "3 and 4", "4 and 4", "3 and 3"], ans: 0, why: "Only count skips the gap." },
       { q: "To add each house's mean as a new column, use…", opts: ["`agg`", "`transform`", "`filter`", "`value_counts`"], ans: 1, why: "It returns one value for each row." },
       { q: "Grouping by two columns gives an index with…", opts: ["one level", "no names", "two levels", "row numbers"], ans: 2, why: "A MultiIndex, one level a key." }
@@ -777,10 +777,10 @@ print(d.pivot_table(index="r", columns="c", values="v", aggfunc="sum", fill_valu
       ["Wide to long?", "`melt`"]
     ],
     quiz: [
-      { q: "An inner merge keeps…", opts: ["all left rows", "all right rows", "only keys in both", "every key"], ans: 2, why: "The rest are dropped." },
+      { q: "An inner merge keeps…", opts: ["all left rows", "all right rows", "only keys in both", "every key"], ans: 2, why: "Rows with no partner are dropped." },
       { q: "`pivot_table` with two values for one cell, by default…", opts: ["takes the mean", "raises an error", "takes the first", "adds them"], ans: 0, why: "Its default summary is the mean." },
-      { q: "A column of whole numbers after a left merge with a gap is…", opts: ["int64", "str", "Int64", "float64"], ans: 3, why: "int64 cannot hold NaN." },
-      { q: "`melt` makes data…", opts: ["wider", "longer", "sorted", "unique"], ans: 1, why: "Columns become rows." }
+      { q: "A column of whole numbers after a left merge with a gap is…", opts: ["int64", "string", "Int64", "float64"], ans: 3, why: "`int64` cannot hold NaN, so the column becomes `float64`." },
+      { q: "`melt` makes data…", opts: ["wider", "longer", "sorted", "unique"], ans: 1, why: "Each column becomes rows, so the table is longer." }
     ]
   });
 
@@ -1032,9 +1032,9 @@ print(int(m.between(5, 240).sum()))`, why: "The word becomes a gap, and 900 is o
     ],
     quiz: [
       { q: "`groupby` on weeks with no sessions in one of them…", opts: ["shows that week as 0", "raises an error", "leaves that week out", "shows it as NaN"], ans: 2, why: "Only groups that exist are made." },
-      { q: "`day.dt.dayofweek` for a Monday is…", opts: ["0", "1", "7", "5"], ans: 0, why: "Monday counts as 0." },
-      { q: "Before `diff()` on a column of days, you should…", opts: ["convert them to text", "add one day", "sum them", "sort them and drop repeats"], ans: 3, why: "diff compares neighbours." },
-      { q: "Rows with minutes of 600 should be…", opts: ["set to 240", "removed, and counted", "kept", "changed to 60"], ans: 1, why: "An impossible value is not guessed at." }
+      { q: "`day.dt.dayofweek` for a Monday is…", opts: ["0", "1", "7", "5"], ans: 0, why: "Monday counts as 0 and Sunday as 6." },
+      { q: "Before `diff()` on a column of days, you should…", opts: ["convert them to text first", "add one day", "sum them", "sort them and drop repeats"], ans: 3, why: "`diff` compares each value with the one before it." },
+      { q: "Rows with minutes of 600 should be…", opts: ["set to 240, the limit", "removed, and counted", "kept", "changed to 60"], ans: 1, why: "An impossible value is not guessed at." }
     ]
   });
 

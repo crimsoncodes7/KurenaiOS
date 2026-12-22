@@ -1739,7 +1739,7 @@ print((H.T @ dS).shape, dS.sum(axis=0).shape)`, why: "The same shapes as W, (4, 
       ["What does backpropagation compute?", "The slope of the loss for every weight, in one pass back."],
       ["What shape is `dW`?", "The same shape as `W`."],
       ["`S = H @ W`. What is `dW`?", "`H.T @ dS`"],
-      ["`S = H @ W`. What is `dH`?", "`dS @ W.T`"],
+      ["How do you send the slope back past `S = H @ W` to the layer before?", "`dH = dS @ W.T`"],
       ["How does a slope go back through ReLU?", "It passes where the score was above 0, and becomes 0 elsewhere."],
       ["Why is `db` a sum over the rows?", "Every row used the same bias, so their slopes add up."],
       ["How do you test a pass back?", "Nudge each weight on a tiny network and compare."]

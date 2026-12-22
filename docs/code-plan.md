@@ -233,7 +233,14 @@ marked as not run. (5) A key lives in user secrets or the environment, never
 in a file of the project. (6) Projects build and pass offline with no key:
 acceptance tests use scripted clients; a real provider is an optional last
 step in the README, and no test checks it. (7) PB is recommended, not
-needed: a term PB teaches is explained in a sentence and linked.
+needed: a term PB teaches is explained in a sentence and linked. (8) What the
+wider suites reject, so write it right the first time: a callout's kind is
+`info`, `def`, `tip`, `warn`, `miscon`, `mnemonic`, `memorise`, `formula` or
+`key` (never `note`); a quiz's right answer is not the one long option (`node
+tools/quiz_bias.mjs <file>`); a quiz's `why` is a real sentence of four words
+or more; every skill has a task or practice item and a retrieval card; two
+flashcards never differ by one letter; an identifier with underscores is in
+backticks (smoke116, 138 and 221).
 
 **Other tracks, in a suggested order after T1–T3** (T5 and T8 swapped places on 23 October 2026: Games is T5, Computer systems T8):
 

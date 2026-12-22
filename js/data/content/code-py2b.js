@@ -706,7 +706,7 @@ print(Admin("Ada").show())`, out: "Ada (admin)", fixedText: "prints Ada (admin)"
       ["What is the MRO?", "The order Python searches a class and its bases for a method."]
     ],
     quiz: [
-      { q: "A subclass writes `__init__` and never calls `super()`. Then…", opts: ["the base's runs first anyway", "the base's never runs", "Python raises an error at once", "the base's runs afterwards"], ans: 1, why: "Your __init__ replaces the base's; calling it is up to you." },
+      { q: "A subclass writes `__init__` and never calls `super()`. Then…", opts: ["the base's runs first anyway", "the base's never runs", "Python raises an error at once", "the base's runs afterwards"], ans: 1, why: "Your `__init__` replaces the base's; calling it is up to you." },
       { q: "Where must `virtual` go in Python so a method can be overridden?", opts: ["Above the base's method", "Above the subclass's method", "On both", "Nowhere"], ans: 3, why: "Every method can be overridden." },
       { q: "A subclass leaves out an abstract method. When do you find out?", opts: ["When you create one", "When the class is defined", "When the method is called", "Never"], ans: 0, why: "The TypeError comes from trying to make the object." },
       { q: "`print(x, file=out)` needs `out` to…", opts: ["inherit from a file class", "be a real open file", "have a write method", "be registered with print first"], ans: 2, why: "That is duck typing: the method is all that matters." }
@@ -1276,7 +1276,7 @@ with Session("Ada") as s:
       ["Ignore a missing file in one line?", "`with suppress(FileNotFoundError):`"]
     ],
     quiz: [
-      { q: "A `return` runs inside a `with` block. `__exit__`…", opts: ["is skipped", "runs before it returns", "runs only if there was an error", "must be called by hand"], ans: 1, why: "However the block is left, __exit__ runs." },
+      { q: "A `return` runs inside a `with` block. `__exit__`…", opts: ["is skipped", "runs before it returns", "runs only if there was an error", "must be called by hand"], ans: 1, why: "However the block is left, `__exit__` runs." },
       { q: "`__exit__` has no return statement and the block raised ValueError. Next…", opts: ["the ValueError carries on", "the program goes on after the block", "the block runs again", "a TypeError is raised instead"], ans: 0, why: "It returned None, which is false, so nothing was swallowed." },
       { q: "`@contextmanager` needs a function that…", opts: ["returns self", "takes three arguments", "has no arguments", "yields once"], ans: 3, why: "The yield splits the way in from the way out." },
       { q: "`__enter__` itself raises an error. Does `__exit__` run?", opts: ["Yes, always", "Only with finally", "No", "Only if it returns True"], ans: 2, why: "The block was never entered, so there is nothing to leave." }

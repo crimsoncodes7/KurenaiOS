@@ -685,7 +685,7 @@ print((again.predict(X) == pipe.predict(X)).all())` } },
       sh("output", "[0 1]\nTrue"),
       { ul: [ "Save the **pipeline**, not just the model, or the preparing is lost.", "Note the version of scikit-learn beside the file: another version may not load it correctly." ] },
       page("Under the hood"),
-      { ul: [ "`joblib` uses Python's **pickle**. Loading a pickle can run any code the file asks for.", "So **never load a model file you do not trust**, however it was described to you." ] },
+      { ul: [ "`joblib` uses Python's **pickle**. Loading a pickle can run any code the file asks for.", "So **never load a model file you do not trust**, however it was described to you.", "A small model that is only numbers can be kept as JSON instead, which is read and never run." ] },
       run("pickle", "loading ran a function the file chose", P`
 import pickle
 
@@ -862,7 +862,49 @@ y = np.array([r[2] for r in rows])
 pipe = Pipeline(Scaler(), Centroid()).fit(X, y)
 print(f"{pipe.score(X, y):.2f}")
 unseen = np.array([line.split() for line in new.split("\n")], dtype=float)
-print(*pipe.predict(unseen))` }
+print(*pipe.predict(unseen))` },
+    "PB2.2-save": { lesson: "PB2.2", title: "A model file that cannot run code", tier: "core", minutes: 20, concepts: ["ml-persist"], requires: ["py-file", "py-json"],
+      statement: ["Read commands, one a line, until the input ends.", "`fit 2 4 6` works out the mean and the spread (NumPy's `std`) of the training values, saves them to `model.json` with `\"version\": 1`, and prints `saved`.", "`use 8 10` loads the file and prints each value scaled with the saved numbers, to two decimals. If the version in the file is not 1, print `wrong version` instead. An old `model.json` is already beside your program."],
+      fs: { "model.json": "{\"version\": 0, \"mean\": 5, \"spread\": 1}" },
+      starter: "import json\nimport sys\n\nimport numpy as np\n\nfor line in sys.stdin:\n    command, *words = line.split()\n    values = np.array(words, dtype=float)\n",
+      examples: [{ stdin: "use 8\nfit 2 4 6\nuse 8 10", out: "wrong version\nsaved\n2.45 3.67" }],
+      hidden: [
+        { stdin: "fit 10 30\nuse 20 50\nfit 0 2\nuse 20", out: "saved\n0.00 3.00\nsaved\n19.00" },
+        { stdin: "use 1 2 3", out: "wrong version" }
+      ],
+      rules: [uses(/json\.loads?\(/, "Read the file back with json, not pickle.")],
+      hints: ["json.dump cannot save a NumPy number in every case: wrap the mean and the spread in float().", "Open the file again inside use, so that what you print comes from the file.", "Check model[\"version\"] before anything else."],
+      answer: P`
+import json
+import sys
+
+import numpy as np
+
+
+def save(path, values):
+    model = {"version": 1, "mean": float(values.mean()), "spread": float(values.std())}
+    with open(path, "w") as file:
+        json.dump(model, file)
+
+
+def load(path):
+    with open(path) as file:
+        model = json.load(file)
+    return model if model["version"] == 1 else None
+
+
+for line in sys.stdin:
+    command, *words = line.split()
+    values = np.array(words, dtype=float)
+    if command == "fit":
+        save("model.json", values)
+        print("saved")
+        continue
+    model = load("model.json")
+    if model is None:
+        print("wrong version")
+    else:
+        print(*[f"{v:.2f}" for v in (values - model["mean"]) / model["spread"]])` }
   } });
 
   K.add({ cards: {
@@ -877,7 +919,12 @@ print(*pipe.predict(unseen))` }
         answer: "class Majority:\n    def fit(self, y):\n        self.answer_ = max(y, key=y.count)\n        return self\n\n    def predict(self, n):\n        return [self.answer_] * n\n\n\nmodel = Majority().fit(input().split())\nprint(*model.predict(int(input())))" }; } },
     "pb22-fill": { lesson: "PB2.2", kind: "predict", concepts: ["ml-pipeline"], vary: function (r) {
       var a = 1 + r(5), b = a + 2 + r(5), t = b + 3 + r(9);
-      return { prompt: "What does this print?", src: "import numpy as np\n\ntrain = np.array([" + a + ".0, " + b + ".0])\ntest = np.array([" + t + ".0])\nlow, high = train.min(), train.max()\nscaled = (test - low) / (high - low)\nprint(scaled[0] > 1, test.min() > high)", why: "The test value is beyond the training range, and the scaling uses that range." }; } }
+      return { prompt: "What does this print?", src: "import numpy as np\n\ntrain = np.array([" + a + ".0, " + b + ".0])\ntest = np.array([" + t + ".0])\nlow, high = train.min(), train.max()\nscaled = (test - low) / (high - low)\nprint(scaled[0] > 1, test.min() > high)", why: "The test value is beyond the training range, and the scaling uses that range." }; } },
+    "pb22-json": { lesson: "PB2.2", kind: "write", concepts: ["ml-persist"], vary: function (r) {
+      var w = 2 + r(7), b = 1 + r(20), x = 2 + r(8);
+      return { prompt: "Line 1 is a saved model as JSON, with `w` and `b`. Line 2 is a whole number `x`. Load the model and print `w * x + b`.", starter: "import json\n",
+        cases: [{ stdin: "{\"w\": " + w + ", \"b\": " + b + "}\n" + x, out: String(w * x + b) }, { stdin: "{\"b\": 5, \"w\": 3}\n4", out: "17" }], rules: [uses(/json\.loads\(/, "Read the line with json.loads.")],
+        answer: "import json\n\nmodel = json.loads(input())\nprint(model[\"w\"] * int(input()) + model[\"b\"])" }; } }
   } });
 
   /* ================================================================
@@ -1196,7 +1243,10 @@ print(f"{((gap > 0).sum() + 0.5 * (gap == 0).sum()) / gap.size:.3f}")` }
       return { prompt: "What does this print?", src: "import numpy as np\n\np = np.array([" + ps.join(", ") + "])\npred = p >= " + t + "\nprint(pred.sum(), pred.astype(int))", why: "Everything at or above the threshold is a yes." }; } },
     "pb23-acc": { lesson: "PB2.3", kind: "predict", concepts: ["ml-confusion"], vary: function (r) {
       var pos = pick(r, [1, 2, 4, 5]), n = 20;
-      return { prompt: "A model says no to everything. What does this print?", src: "import numpy as np\n\ny = np.array([1] * " + pos + " + [0] * " + (n - pos) + ")\npred = np.zeros(" + n + ", dtype=int)\nprint(f\"{(pred == y).mean():.2f}\", ((pred == 1) & (y == 1)).sum())", why: "Accuracy is the share of the common class, and nothing is found." }; } }
+      return { prompt: "A model says no to everything. What does this print?", src: "import numpy as np\n\ny = np.array([1] * " + pos + " + [0] * " + (n - pos) + ")\npred = np.zeros(" + n + ", dtype=int)\nprint(f\"{(pred == y).mean():.2f}\", ((pred == 1) & (y == 1)).sum())", why: "Accuracy is the share of the common class, and nothing is found." }; } },
+    "pb23-rank": { lesson: "PB2.3", kind: "predict", concepts: ["ml-uncertain"], vary: function (r) {
+      var pos = [3 + r(6), 3 + r(6)], neg = [1 + r(6), 1 + r(6)];
+      return { prompt: "The scores of two faulty parts and two good ones. What does this print?", src: "bad = [" + pos.join(", ") + "]\ngood = [" + neg.join(", ") + "]\nwins = sum(b > g for b in bad for g in good)\nprint(wins, len(bad) * len(good))", why: "Every faulty part is compared with every good one. With no ties, wins over pairs is the ROC AUC." }; } }
   } });
 
   /* ================================================================

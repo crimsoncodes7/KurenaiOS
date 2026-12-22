@@ -245,7 +245,7 @@ print(sys.version_info.major)`),
       { h: "Installed somewhere else — ModuleNotFoundError" },
       run("pit-missing", "the package is in another environment, or none", P`
 import requestz`),
-      call("mistake", "\"But I installed it!\"", [ "Then `pip` and `python` are from different places.", "Use `python -m pip install …`, or `uv add`, so both are the same one." ]),
+      call("miscon", "\"But I installed it!\"", [ "Then `pip` and `python` are from different places.", "Use `python -m pip install …`, or `uv add`, so both are the same one." ]),
       { h: "A terminal command in a Python file — SyntaxError" },
       run("pit-shell", "pip is typed in the terminal", P`
 pip install requests
@@ -289,9 +289,9 @@ print(importlib.util.find_spec("nosuchthing"))`, why: "find_spec gives None when
       ["`requests~=2.32` allows…", "2.32 or later, but not 3.0."]
     ],
     quiz: [
-      { q: "You ran `pip install rich`, but `import rich` fails. Most likely…", opts: ["rich is broken", "pip and python are from different environments", "you must restart the computer", "import needs a version"], ans: 1, why: "`python -m pip` makes sure they are the same one." },
+      { q: "You ran `pip install rich`, but `import rich` fails. Most likely…", opts: ["rich is broken", "pip and python are from different environments", "the computer must be restarted first", "import needs a version"], ans: 1, why: "`python -m pip` makes sure they are the same one." },
       { q: "Which file says what a project needs?", opts: ["`.venv`", "`main.py`", "`pyproject.toml`", "`site-packages`"], ans: 2, why: "The lock file then records exactly what was installed." },
-      { q: "`uv run main.py`…", opts: ["runs it in the project's environment", "uploads it", "installs Python globally", "compiles it to an exe"], ans: 0, why: "uv makes the environment first if it has to." },
+      { q: "`uv run main.py`…", opts: ["runs it in the project's environment", "uploads it", "installs Python for every user", "compiles it to an exe"], ans: 0, why: "uv makes the environment first if it has to." },
       { q: "Where should a project's environment live?", opts: ["In the system Python", "In your home folder, shared", "On GitHub", "In `.venv`, beside the code"], ans: 3, why: "One each, easy to find and to delete." }
     ]
   });
@@ -421,8 +421,8 @@ print(shop.total([1, 2, 3]))`, fs: SHOP, why: "__init__.py brought total into th
     quiz: [
       { q: "Where do the tests go?", opts: ["In `__init__.py`", "In `tests/`", "In `.venv`", "In `pyproject.toml`"], ans: 1, why: "Beside the source, so they are not shipped with it." },
       { q: "`import shop.report` looks for…", opts: ["a class report in shop.py", "`report/shop.py`", "`shop/report.py`", "a package called shop.report on PyPI"], ans: 2, why: "A dot in an import is a step into a folder." },
-      { q: "Why keep `print` out of most functions?", opts: ["Returned values can be tested and reused", "print is slow", "Packages cannot print", "It breaks imports"], ans: 0, why: "Let main do the printing." },
-      { q: "`gradebook = \"gradebook:main\"` under `[project.scripts]` means…", opts: ["run main.py", "the version is main", "import only main", "the command gradebook calls main() in gradebook"], ans: 3, why: "The part after the colon is the function." }
+      { q: "Why keep `print` out of most functions?", opts: ["Returned values can be tested and reused", "print is slow", "A module in a package cannot print", "It breaks imports"], ans: 0, why: "Let main do the printing." },
+      { q: "`gradebook = \"gradebook:main\"` under `[project.scripts]` means…", opts: ["run main.py", "the version is main", "only main can be imported from gradebook", "the command gradebook calls main() in gradebook"], ans: 3, why: "The part after the colon is the function." }
     ]
   });
 
@@ -656,7 +656,7 @@ pytest.main()`, fs: T, why: "The missing key raises KeyError, which is what the 
       { q: "pytest prints `..F.` What happened?", opts: ["Four failed", "One of four failed", "Three failed", "It stopped at the third"], ans: 1, why: "One character a test, and F is a failure." },
       { q: "Which is the best expected value for `area(3, 4)`?", opts: ["`area(3, 4)`", "`3 * 4`, copied from the code", "`12`", "`anything > 0`"], ans: 2, why: "Work it out yourself, so the test can disagree with the code." },
       { q: "In a failure report, the `E` lines are…", opts: ["the values on each side", "the errors in pytest", "the end of the test", "extra tests"], ans: 0, why: "They show what the assert really compared." },
-      { q: "A bug is reported. What first?", opts: ["Rewrite the function", "Delete the failing test", "Add a print", "Write a test that fails because of it"], ans: 3, why: "Then you know when it is fixed, and that it stays fixed." }
+      { q: "A bug is reported. What first?", opts: ["Rewrite the function more simply", "Delete the failing test", "Add a print", "Write a test that fails because of it"], ans: 3, why: "Then you know when it is fixed, and that it stays fixed." }
     ]
   });
 
@@ -931,8 +931,8 @@ pytest.main()`, fs: T, why: "Each test gets a list of its own.", concepts: ["py-
     ],
     quiz: [
       { q: "Three cases, and the second fails. What do you see?", opts: ["One failure, the rest not run", "One failed and two passed", "Three failures", "An error in pytest"], ans: 1, why: "Each case is its own test." },
-      { q: "Best way to test code that rolls dice?", opts: ["Run it until it passes", "Test only the type", "Pass the roll in, and give a fixed one", "Do not test it"], ans: 2, why: "Then the answer is known." },
-      { q: "`def test_x(basket):` and there is no such fixture…", opts: ["basket is None", "the test is skipped", "pytest makes an empty one", "an error: fixture 'basket' not found"], ans: 3, why: "pytest lists the fixtures it does have." },
+      { q: "Best way to test code that rolls dice?", opts: ["Run it many times until it passes", "Test only the type", "Pass the roll in, and give a fixed one", "Do not test it"], ans: 2, why: "Then the answer is known." },
+      { q: "`def test_x(basket):` and there is no such fixture…", opts: ["basket is None", "the test is skipped", "pytest makes an empty one for you", "an error: fixture 'basket' not found"], ans: 3, why: "pytest lists the fixtures it does have." },
       { q: "Which belongs in a fixture?", opts: ["Set-up that several tests need", "The assert", "Every number in the test", "The function being tested"], ans: 0, why: "Keep what the test is about in the test." }
     ]
   });
@@ -1109,9 +1109,9 @@ print(steps)`, why: "0 + 1 + 2 + 3 + 4.", concepts: ["py-timing"] }
       ["Why count steps rather than time them?", "A count is the same on every run and computer."]
     ],
     quiz: [
-      { q: "The traceback ends in a library's file. Where do you look?", opts: ["In the library", "At the last line that is your own code", "At the first line only", "On the internet"], ans: 1, why: "You probably passed the library something wrong." },
-      { q: "`except Exception: pass` is bad because…", opts: ["it is slow", "it only works once", "it hides mistakes you did not expect", "it is a syntax error"], ans: 2, why: "A misspelt name would vanish without a word." },
-      { q: "Your program is slow. First…", opts: ["measure where the time goes", "rewrite it in C#", "remove the functions", "add more memory"], ans: 0, why: "It is rarely where you think." },
+      { q: "The traceback ends in a library's file. Where do you look?", opts: ["In the library", "At the last line that is your own code", "At the first line, and no further", "On the internet"], ans: 1, why: "You probably passed the library something wrong." },
+      { q: "`except Exception: pass` is bad because…", opts: ["it is slow", "it only works the first time", "it hides mistakes you did not expect", "it is a syntax error"], ans: 2, why: "A misspelt name would vanish without a word." },
+      { q: "Your program is slow. First…", opts: ["measure where the time goes", "rewrite it in C#", "take the functions out", "add more memory"], ans: 0, why: "It is rarely where you think." },
       { q: "Which shows by default?", opts: ["`log.debug`", "`log.info`", "Neither, and nothing else either", "`log.warning`"], ans: 3, why: "The default level is WARNING." }
     ]
   });
@@ -1202,7 +1202,7 @@ print(round(memory["price"], 2))`),
       { h: "A % command in a .py file — SyntaxError" },
       run("pit-magic", "Python does not know it", P`
 %timeit sum(range(10))`),
-      call("mistake", "Before you share one", [ "The outputs are saved in the file: tables of names, and keys you printed.", "Clear them, or look through them, before you commit it." ]),
+      call("miscon", "Before you share one", [ "The outputs are saved in the file: tables of names, and keys you printed.", "Clear them, or look through them, before you commit it." ]),
       page("Choosing"),
       { table: { head: ["A notebook", "A .py file"], rows: [["exploring data", "a program people run"], ["a chart beside its explanation", "code that needs tests"], ["trying an idea", "code used in two places"], ["teaching and reports", "anything that runs by itself"]] } },
       page("Connections"),
@@ -1243,9 +1243,9 @@ print(counts == sorted(counts))`, why: "The third cell ran before the second.", 
     ],
     quiz: [
       { q: "The cells show `[1]`, `[5]`, `[3]`. You should…", opts: ["trust the output", "restart and run all", "renumber them", "delete the second"], ans: 1, why: "They were run out of order, so the result may not be repeatable." },
-      { q: "You edit cell 1, but cell 2 still shows the old answer. Why?", opts: ["The file was not saved", "Python cached it", "Neither cell has been run again", "Cells cannot depend on each other"], ans: 2, why: "Editing runs nothing." },
-      { q: "Which is a poor fit for a notebook?", opts: ["A program that runs every night by itself", "A first look at a data set", "A chart with notes", "Trying an idea"], ans: 0, why: "Use a .py file, with tests." },
-      { q: "`!ls` works in a notebook because…", opts: ["it is Python", "ls is a module", "the kernel is Linux", "Jupyter passes the line to the terminal"], ans: 3, why: "In a .py file it is a syntax error." }
+      { q: "You edit cell 1, but cell 2 still shows the old answer. Why?", opts: ["The file was not saved", "Python cached it", "Neither cell has been run again", "Cells cannot depend on each other"], ans: 2, why: "Editing a cell does not run it. Run cell 1, then cell 2." },
+      { q: "Which is a poor fit for a notebook?", opts: ["A program that runs every night by itself", "A first look at a data set you were sent", "A chart with notes", "Trying an idea"], ans: 0, why: "Use a .py file, with tests." },
+      { q: "`!ls` works in a notebook because…", opts: ["it is Python", "ls is a module", "the kernel always runs on Linux", "Jupyter passes the line to the terminal"], ans: 3, why: "In a .py file it is a syntax error." }
     ]
   });
 
@@ -1429,7 +1429,7 @@ print(a[a > 6])`, why: "The mask keeps the ones where the test is True.", concep
       ["Join two masks?", "`(a > 1) & (a < 9)`, with the brackets."]
     ],
     quiz: [
-      { q: "Why is NumPy faster than a loop?", opts: ["It guesses", "It uses less precise numbers", "One type, one block of memory, a compiled loop", "It skips the zeros"], ans: 2, why: "The loop still happens, but not in Python." },
+      { q: "Why is NumPy faster than a loop?", opts: ["It guesses", "It rounds, using less precise numbers", "One type, one block of memory, a compiled loop", "It skips the zeros"], ans: 2, why: "The loop still happens, but not in Python." },
       { q: "`np.array([1, 2, 3]) + 10` gives…", opts: ["`[1 2 3 10]`", "`[11 12 13]`", "an error", "`16`"], ans: 1, why: "The 10 is stretched to every element." },
       { q: "A table has shape (100, 4). `a.max(axis=0)` has…", opts: ["4 values", "100 values", "1 value", "400 values"], ans: 0, why: "It goes down the rows, one answer a column." },
       { q: "`if marks > 40:` on an array fails because…", opts: ["arrays cannot be compared", "40 is not an array", "it needs a loop", "there are many answers, not one"], ans: 3, why: "Say (marks > 40).any() or .all()." }
@@ -1632,10 +1632,10 @@ match "set Ada maths 90".split():
       ["Sort highest first, ties A to Z?", "`key=lambda s: (-s.score, s.name)`"]
     ],
     quiz: [
-      { q: "What is the first step of a port?", opts: ["Translate line by line", "Pin down what the old program does", "Choose a framework", "Delete the old one"], ans: 1, why: "Its cases become the new program's tests." },
-      { q: "Why does `read_mark` raise instead of printing?", opts: ["Printing is slow", "Python has no print in functions", "The caller decides what to do, and a test can check it", "It is shorter"], ans: 2, why: "Work and talk are kept apart." },
+      { q: "What is the first step of a port?", opts: ["Translate it one line at a time", "Pin down what the old program does", "Choose a framework", "Delete the old one"], ans: 1, why: "Its cases become the new program's tests." },
+      { q: "Why does `read_mark` raise instead of printing?", opts: ["Printing is slow", "A function in Python is not able to print", "The caller decides what to do, and it can be tested", "It is shorter"], ans: 2, why: "Work and talk are kept apart." },
       { q: "`if m:` where m is a mark is wrong for…", opts: ["a mark of 0", "a mark of 100", "every mark", "no mark at all"], ans: 0, why: "0 is false, though it is a real mark." },
-      { q: "Which is the sign of C# written in Python?", opts: ["A dataclass", "A comprehension", "An f-string", "`for i in range(len(xs))` everywhere"], ans: 3, why: "Loop over the things themselves." }
+      { q: "Which is the sign of C# written in Python?", opts: ["A dataclass", "A comprehension inside a call", "An f-string", "`for i in range(len(xs))` everywhere"], ans: 3, why: "Loop over the things themselves." }
     ]
   });
 
@@ -2233,7 +2233,7 @@ for line in sys.stdin:
       { q: "`counts = {}; counts[\"x\"] += 1` gives…", opts: ["counts[\"x\"] is 1", "a KeyError", "a TypeError", "nothing happens"], ans: 1, lesson: "PY1.7", why: "Reading a missing key fails; use get, a Counter or a defaultdict." },
       { q: "`def add(x, xs=[])`: what goes wrong?", opts: ["Every call shares one list", "A list cannot be a default", "xs is always empty", "Nothing"], ans: 0, lesson: "PY1.9", why: "The default is made once, when the function is defined." },
       { q: "Which catches only text that is not a number?", opts: ["`except:`", "`except Exception:`", "`except ValueError:`", "`except int:`"], ans: 2, lesson: "PY2.1", why: "Catch exactly what you expect." },
-      { q: "A dataclass field that is a list needs…", opts: ["`= []`", "`= list`", "no default, ever", "`= field(default_factory=list)`"], ans: 3, lesson: "PY2.6", why: "So that each object gets its own list." },
+      { q: "A dataclass field that is a list needs…", opts: ["`= []`", "`= field(default=list())`", "no default, ever", "`= field(default_factory=list)`"], ans: 3, lesson: "PY2.6", why: "So that each object gets its own list." },
       { q: "After `g = (x for x in [1, 2])`, `sum(g)` and then `sum(g)` again gives…", opts: ["3 and 3", "3 and 0", "an error", "0 and 3"], ans: 1, lesson: "PY2.8", why: "A generator is used up once." }
     ],
     brief: [

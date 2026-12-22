@@ -323,7 +323,7 @@ print(low < 53 < high, low < 54 < high)`, why: "54 is just more than 1.96 standa
       ["`np.std` divides by…", "n. Pass `ddof=1` for n − 1."]
     ],
     quiz: [
-      { q: "s is 15 and n is 25. The standard error of the mean is…", opts: ["0.6", "3", "15", "75"], ans: 1, why: "15 / √25." },
+      { q: "s is 15 and n is 25. The standard error of the mean is…", opts: ["0.6", "3", "15", "75"], ans: 1, why: "15 / √25 is 15 / 5, which is 3." },
       { q: "A 95% interval for a mean mark is 61 to 67. Which is right?", opts: ["95% of students scored from 61 to 67", "The mean of a new sample has a 95% chance of lying from 61 to 67", "The method catches the population mean about 95% of the time", "The population mean moves between 61 and 67"], ans: 2, why: "The 95% belongs to the method, not to the marks or to one interval." },
       { q: "An online poll of a site's own fans gets a million answers. Its interval for everyone is…", opts: ["narrow, but may be round the wrong value", "narrow, so it can be trusted", "wide, because so many different people answered", "correct once it is bootstrapped"], ans: 0, why: "Size does not mend a biased sample." },
       { q: "You have 30 values. Each bootstrap resample should hold…", opts: ["29", "15", "1,000", "30"], ans: 3, why: "The same size as the sample, so that it varies as much." }

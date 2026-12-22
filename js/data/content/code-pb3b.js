@@ -94,7 +94,7 @@ def complete(messages, max_tokens=50):
         "That call is unlike any function you have written. It can be slow, it can fail, it costs money, and its answer may be wrong.",
         "This lesson makes the call well: say clearly what you want, know what it costs, and be ready for a bad answer or none."
       ] },
-      call("note", "The model here is a stand-in", [
+      call("info", "The model here is a stand-in", [
         "Programs in the app cannot use the network. So `model.py` is a **stand-in**: about 60 lines of plain Python with fixed rules. It understands nothing.",
         "It is built to show each idea in this lesson. A real model is far more able, and far less predictable.",
         "The job: sort made-up messages to a library desk into `loan`, `fault` or `other`."
@@ -573,7 +573,7 @@ def delete_task(id):
         "A model can also only write. It cannot look in your list or change it.",
         "Both have one answer. The model writes **data in a form you set**, and your code reads it, checks it, and decides what to do."
       ] },
-      call("note", "Two stand-ins", [
+      call("info", "Two stand-ins", [
         "`Script` hands back replies written beforehand, one a call. `complete` follows fixed rules and asks for tools. Neither understands anything.",
         "Both are in `model.py`. The mistakes they make were put there on purpose, because real models make them too."
       ]),
@@ -1081,7 +1081,7 @@ def complete(messages):
         "You could send all your notes with each question. That is costly (PB3.6), and a big set will not fit.",
         "So first **find** the few passages that matter, then ask the model to answer from those."
       ] },
-      call("note", "What is made up here", [
+      call("info", "What is made up here", [
         "`notes.txt` is the handbook of a robot club that does not exist: seven passages, one a line, each with a title.",
         "`model.py` is a stand-in with fixed rules. It copies the sentence that shares the most words with the question."
       ]),
@@ -1499,7 +1499,7 @@ def complete(messages):
         "So an AI feature needs what any program needs: tests. Here the output varies, and some of it will be wrong.",
         "This lesson also asks where your text goes, what a hostile text can do, and when a model is the wrong tool."
       ] },
-      call("note", "The models here are stand-ins", [
+      call("info", "The models here are stand-ins", [
         "The first is the desk's `model.py` from PB3.6. The second is built to be fooled, so that you can watch an attack in safety.",
         "Their scores say nothing about any real model. The method is what you keep."
       ]),

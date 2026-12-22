@@ -710,7 +710,7 @@ print(float(np.mean(pay)), float(np.median(pay)))`),
       { q: "You want to show how test scores are spread in one class. Use…", opts: ["a line chart of the pupils", "a pie chart of each score", "a histogram", "a bar of the mean"], ans: 2, why: "A histogram shows the spread of one number." },
       { q: "A bar chart's axis starts at 80. The effect is…", opts: ["differences look bigger than they are", "differences look smaller than they are", "nothing changes at all", "the bars become lines"], ans: 0, why: "The lengths no longer match the values." },
       { q: "Two charts of the same two series use different right axes. The lines…", opts: ["mean the same, so it is fine", "are always correlated", "cannot be drawn honestly at all on any chart", "can be made to look close or apart"], ans: 3, why: "The writer chooses the second scale." },
-      { q: "To compare two series with very different units on one axis…", opts: ["add them together first", "index both to 100 at the start", "use a pie for each one", "drop the smaller series"], ans: 1, why: "Then both show change from the same start." }
+      { q: "To compare two series with very different units on one axis…", opts: ["add them together before drawing", "index both to 100 at the start", "use a pie for each one", "drop the smaller series"], ans: 1, why: "Then both show change from the same start." }
     ]
   });
 
@@ -996,7 +996,7 @@ print(colours["computing"])`),
       ["Save or show first?", "Save first, then show."]
     ],
     quiz: [
-      { q: "`ax.plot` is given 3 x values and 2 y values. It…", opts: ["raises ValueError", "draws two points only", "pads y with a zero", "draws nothing quietly"], ans: 0, why: "Lengths must match." },
+      { q: "`ax.plot` is given 3 x values and 2 y values. It…", opts: ["raises ValueError", "draws two points only", "pads y with a zero", "draws nothing quietly"], ans: 0, why: "Every x needs a y, so the lengths must match." },
       { q: "A figure of 6 by 4 inches at 100 dpi is…", opts: ["6 x 4 pixels", "60 x 40 pixels", "600 x 400 pixels", "1000 x 800 pixels"], ans: 2, why: "Inches times dots per inch." },
       { q: "Which is better than a legend for two lines?", opts: ["no names at all, only colour", "the name at the end of each line", "one very long title instead", "a second y axis for one"], ans: 1, why: "Nothing to match up." },
       { q: "Which is certain to stay readable when printed in grey?", opts: ["red and green solid lines", "blue and vermillion solid lines", "two shades of the same blue", "a solid line and a dashed one"], ans: 3, why: "The style does not depend on colour." }

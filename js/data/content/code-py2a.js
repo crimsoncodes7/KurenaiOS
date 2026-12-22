@@ -217,7 +217,7 @@ def mean(marks):
 
 print(mean([4, 8]))
 print(mean([]))`),
-      call("mistake", "Where assert belongs", [ "`assert` is a check on **your own** reasoning, and `python -O` removes every one.", "For bad input from a person or a file, `raise ValueError(...)`." ]),
+      call("miscon", "Where assert belongs", [ "`assert` is a check on **your own** reasoning, and `python -O` removes every one.", "For bad input from a person or a file, `raise ValueError(...)`." ]),
       page("Choosing"),
       { table: { head: ["Situation", "Do"], rows: [["you can fix or report it here", "`except` that type"], ["clean-up that must happen", "`finally` (or `with`, PY2.2)"], ["a caller gave a bad value", "`raise ValueError`"], ["your program's own failure", "your own exception class"], ["\"this can never happen\"", "`assert`"], ["nothing useful to do", "do not catch it"]] } },
       page("Connections"),
@@ -1695,7 +1695,7 @@ print(len({Word("a"), Word("a"), Word("b")}))`, out: "2", fixedText: "prints 2",
       ["How do you make `for x in obj` work?", "`__iter__`, for example `return iter(self._items)`."]
     ],
     quiz: [
-      { q: "A class has `__repr__` only. What does `print(obj)` show?", opts: ["A memory address", "The `__repr__` text", "Nothing at all, a blank line", "An error about `__str__`"], ans: 1, why: "__str__ falls back to __repr__." },
+      { q: "A class has `__repr__` only. What does `print(obj)` show?", opts: ["A memory address", "The `__repr__` text", "Nothing at all, a blank line", "An error about `__str__`"], ans: 1, why: "With no `__str__`, Python uses `__repr__`." },
       { q: "`__lt__` gets an object it cannot compare with. It should return…", opts: ["`False`", "`NotImplementedError`", "`NotImplemented`", "`-1`"], ans: 2, why: "Python can then try the other side, or raise TypeError." },
       { q: "Two equal objects in a set must have…", opts: ["the same hash", "the same id and name", "`__lt__`", "`__len__`"], ans: 0, why: "A set looks by hash first, then by ==." },
       { q: "An object has `__len__` returning 0 and no `__bool__`. In `if obj:` it is…", opts: ["true, being an object", "an error", "`None`", "false"], ans: 3, why: "Truth falls back to the length." }
