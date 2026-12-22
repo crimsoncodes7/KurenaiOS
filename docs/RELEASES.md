@@ -15,6 +15,28 @@ the service-worker version). Git holds the rest.
   `5bece3e`). `ai-chat` is deployed as version 6 (images for Gemini, 26 October 2026); the
   `kos_reports` migration `20261012000001` is applied; so is `kos_money`
   (`20261019000001`, 19 October 2026), live since the Money and Goals release.
+- PREPARED, NOT DEPLOYED: sw `kos-code-25` (branch `feat/code-python`; no
+  merge, tag or deploy yet, and the date and address are written in then).
+  smoke256, gate 235, invariants 104–106, 110, 89b and 168:
+  **Python, AI in .NET and advanced C#.** 105 lessons, each checked by an agent
+  that did not write it. The Python path (docs/python-plan.md): PY 29, PA 22
+  and PB 28 with capstones CPY, CPA and CPB, in the app on Pyodide
+  `py-314.0.8`, an optional download with pandas fetched on first use. T3, AI
+  in .NET apps: 12 lessons on a small stand-in library, Semantic search over
+  your notes, A tool-calling assistant, and CT3, A RAG study helper. D1,
+  Advanced C# and the runtime: 14 lessons with MiniLinq. An in-app capstone's
+  brief is readable where the workspace stacks (it was 24px tall at 820px);
+  11.8's counter no longer races; 32 more compiler errors in plain words;
+  Python and SQL answers push to GitHub; `codegit.js`, `codeproj.js` and
+  `fillins.js` left boot. Boot JS 5,333,961 B. `cs_diff` 12,492 programs,
+  `sql_diff` 484, `validator_check` on every project.
+  KNOWN LIMITS: (1) CS4007, a span kept across an `await` or `yield` (D1.9),
+  shows in the app as an internal runner error, not a compile error; the
+  lesson gives the message a real build prints. (2) No live AI service was
+  called: the provider calls in PB3.6, PB3.7, PB3.9 and T3 were compared with
+  the official documentation, or compiled and run on scripted models. (3) The
+  Rider projects were validated on macOS only. (4) The new tracks have no
+  badges yet. (5) The Python download was not tried on a real iPad.
 - Latest release: sw `kos-qol-21` (22 December 2026, on main; immutable
   https://5eb9e9bd.kurenai-os.pages.dev). Branch `feat/phase-5` (smoke248–254, gate
   234, invariants 34 and 50d): **Phase 5, rules and infrastructure.** A

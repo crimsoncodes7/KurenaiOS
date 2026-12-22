@@ -10,6 +10,13 @@
    VERSION and every name in RELEASES.md to a row. Words are for the person
    using the app: what they can now do, never file names or ticket numbers. */
 window.KOS_CHANGELOG = [
+  { v: ["kos-code-25"], d: "2026-12-22", t: "Python, AI in .NET and advanced C#", p: [
+    "Code has Python: 29 lessons for someone who knows C#, then two tracks, Data analysis (22) and AI, ML and language models (28), each with a capstone. It opens after unit 6.",
+    "Python runs in the app, once you have downloaded it to this device. You need no other program.",
+    "Track T3, AI in .NET apps: 12 lessons, two Rider projects and a capstone, a study helper that answers from your notes. It needs no key.",
+    "Module D1, Advanced C# and the runtime: 14 lessons on iterators, memory, spans, reflection and more.",
+    "A capstone's brief can be read on an iPad held upright. It was a thin strip.",
+    "32 more compiler errors are explained in plain words, and the Curriculum map lists only what is still to come."], open: ["Open the Curriculum map", "code", { page: "map" }] },
   { v: ["kos-qol-21"], d: "2026-12-22", t: "Safer backups", p: [
     "A backup that missed something, or was cut short, no longer empties that part of the app when you restore it, here or on your other devices.",
     "Cards side by side fill their row again, on Home, Routines, Storage, Reports and the subject desks.",

@@ -24,8 +24,8 @@ chronological diary here.
   before it, with what it shipped, its immutable URL and its branch, is in
   [`docs/RELEASES.md`](docs/RELEASES.md), newest first; a new release adds
   its entry there and changes only this line and the next here.
-- Service-worker version: `kos-qol-21`
-- Budgets the gate holds: boot JS 5,346,475 B (cap 5,370,002 B, and smoke242
+- Service-worker version: `kos-code-25` (prepared on `feat/code-python`, NOT deployed; production is still `kos-qol-21`)
+- Budgets the gate holds: boot JS 5,333,961 B (cap 5,370,002 B, and smoke242
   holds it at 5,346,528 B); smoke119 0 CSS collisions; smoke230 9 touch
   keys / 64 controls. They only go down.
 - Required smoke gate: 235 / 235 suites (`""`, 2–156, 160–164, 180–238, 240–242, 244–254 and 256) — `npm test`;

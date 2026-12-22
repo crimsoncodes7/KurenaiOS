@@ -25,6 +25,11 @@ accounts to talk to each other.
 - **After it:** the backlog in [`docs/ROADMAP.md`](ROADMAP.md).
 - The November handovers, kept for history:
   [`docs/archive/HANDOFF-2026-11.md`](archive/HANDOFF-2026-11.md).
+- **Prepared, not deployed:** `kos-code-25` on `feat/code-python` (Python, T3
+  and D1; the entry is at the top of [`docs/RELEASES.md`](RELEASES.md)). It
+  waits for the user's yes to merge, tag and deploy. It uses smoke 256; 255 is
+  `feat/phase-6`'s, so the next new one is **257**. The update fix below is
+  commit `ce1917bf` on `feat/phase-6`, and is not on this branch.
 
 ## 1. Start of every session (either account)
 
