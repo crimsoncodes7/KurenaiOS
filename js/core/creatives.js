@@ -272,7 +272,7 @@
   }
   function studyPassed(lid, sid) { return studyWorks(lid, sid).some(function (w) { return w.check && w.check.pass; }); }
   function cardKeys(lid) {
-    var s = lazySum(lid), c = s ? null : content(lid), n = s ? (Array.isArray(s.cards) ? s.cards.length : s.cards) : c && c.flashcards ? c.flashcards.length : 0, out = [];
+    var s = lazySum(lid), f = s ? s.cards : (content(lid) || {}).flashcards || 0, n = f.length == null ? f : f.length, out = [];
     for (var i = 0; i < n; i++) out.push(SID + ":" + lid + ":" + i);
     return out;
   }
