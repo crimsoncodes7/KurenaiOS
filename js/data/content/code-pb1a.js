@@ -324,4 +324,302 @@ print(f"test {accuracy(best, x_test, y_test):.2f}")` }
         cases: [{ stdin: a.join(" ") + "\n" + b.join(" "), out: m(a, b) }, { stdin: c.join(" ") + "\n" + d.join(" "), out: m(c, d) }],
         answer: "import numpy as np\n\ntruth = np.array(input().split(), dtype=float)\nguess = np.array(input().split(), dtype=float)\nprint(f\"{np.abs(guess - truth).mean():.2f}\")" }; } }
   } });
+
+  /* ================================================================
+     PB1.2 Data as matrices
+     ================================================================ */
+  K.add({ concepts: {
+    "ml-matrix": { name: "A data set as a matrix", lesson: "PB1.2", about: "rows are examples, X @ w, one-hot, shapes" },
+    "ml-scale": { name: "Standardising", lesson: "PB1.2", about: "mean 0, spread 1, from the training rows" },
+    "ml-distance": { name: "Distance to every row", lesson: "PB1.2", about: "broadcast, square, add across" }
+  } });
+
+  K.lesson("PB1.2", {
+    notes: [
+      page("The problem it solves"),
+      { ul: [
+        "Every model in this part does the same few things: multiply features by weights, add up, compare rows.",
+        "Written as loops, that is slow and hides the idea.",
+        "Put the data in a matrix and each one is a single line."
+      ] },
+      page("Core idea"),
+      run("matrix", "one row an example, one column a feature", P`
+import numpy as np
+
+# made-up flats: size in square metres, rooms, km to the station
+X = np.array([[50.0, 2, 1.0],
+              [80.0, 3, 4.0],
+              [65.0, 3, 0.5],
+              [30.0, 1, 2.0]])
+y = np.array([210.0, 260.0, 280.0, 130.0])   # price, thousands
+
+n, d = X.shape
+print(n, "examples,", d, "features")
+print("one example:", X[2])
+print("one feature:", X[:, 0])`),
+      { p: "A **linear model** has one weight for each feature. Its prediction is the features times the weights, added up:" },
+      run("weights", "every prediction in one step", P`
+import numpy as np
+
+X = np.array([[50.0, 2, 1.0],
+              [80.0, 3, 4.0]])
+w = np.array([3.0, 20.0, -10.0])
+
+print(50 * 3 + 2 * 20 + 1 * -10)    # the first row by hand
+print(X @ w)                        # every row`),
+      text("the shapes: the inner numbers must match, and vanish", P`
+   X      @    w     ->  predictions
+(2, 3)    @   (3,)   ->  (2,)
+    └── same ──┘`),
+      page("Rules"),
+      { ul: [
+        "`X` is `(n, d)`: n examples, d features. `y` is `(n,)`. `w` is `(d,)`.",
+        "`X @ w` needs the columns of `X` to equal the length of `w`. The answer has one number a row.",
+        "`axis=0` goes down the rows: one answer for each **feature**. `axis=1` goes across: one for each **example**.",
+        "Features come in different units, so **standardise** them: take away the column's mean, divide by its standard deviation.",
+        "Take the mean and the deviation from the **training rows only**, and use the same two on the test rows."
+      ] },
+      run("standard", "mean 0 and spread 1 in every column", P`
+import numpy as np
+
+X = np.array([[50.0, 2], [80.0, 3], [65.0, 3], [30.0, 1]])
+mean = X.mean(axis=0)
+std = X.std(axis=0)
+print("mean:", np.round(mean, 2))
+print("std: ", np.round(std, 2))
+
+Z = (X - mean) / std
+print(np.round(Z, 2))
+print("new std:", np.round(Z.std(axis=0), 2))`),
+      { ul: [
+        "`X - mean` works because the one row of means is **broadcast**: used for every row.",
+        "A 1.0 in `Z` means *one standard deviation above the average*, whatever the unit was."
+      ] },
+      page("Variations"),
+      { h: "The test rows use the training numbers" },
+      run("train-stats", "a new flat, on the training scale", P`
+import numpy as np
+
+train = np.array([[50.0, 2], [80.0, 3], [65.0, 3], [30.0, 1]])
+test = np.array([[80.0, 3]])
+mean, std = train.mean(axis=0), train.std(axis=0)
+
+print("right:", np.round((test - mean) / std, 2))
+print("same as training row 1:", np.round((train[1] - mean) / std, 2))`),
+      { ul: [ "The same flat gets the same numbers in both sets. With the test set's own mean it would not." ] },
+      { h: "A column that never changes" },
+      run("constant", "its deviation is 0, so divide by 1", P`
+import numpy as np
+
+X = np.array([[1.0, 7], [3.0, 7], [5.0, 7]])
+std = X.std(axis=0)
+std[std == 0] = 1
+print(np.round((X - X.mean(axis=0)) / std, 2))`),
+      { h: "Words as columns: one-hot" },
+      run("onehot", "one column for each kind", P`
+import numpy as np
+
+fuel = ["petrol", "electric", "petrol", "diesel"]
+kinds = sorted(set(fuel))
+codes = [kinds.index(f) for f in fuel]
+print(kinds, codes)
+
+table = np.eye(len(kinds))[codes]
+print(table)`),
+      { ul: [
+        "`np.eye(3)` has 1s on the diagonal. Picking row 2 of it gives `[0. 0. 1.]`.",
+        "Codes 0, 1, 2 used as one feature would say petrol is *twice* electric. One-hot makes no such claim."
+      ] },
+      { h: "Distance from one point to every row" },
+      run("distance", "subtract, square, add across, root", P`
+import numpy as np
+
+X = np.array([[0.0, 0], [3.0, 4], [6.0, 8], [1.0, 1]])
+point = np.array([0.0, 0])
+
+gaps = X - point                          # (4, 2)
+d = np.sqrt((gaps ** 2).sum(axis=1))      # (4,)
+print(np.round(d, 3))
+print("order, nearest first:", d.argsort())`),
+      { ul: [ "This is Pythagoras, with as many sides as there are features." ] },
+      { h: "Every pair at once" },
+      run("pairs", "an extra axis does the pairing", P`
+import numpy as np
+
+A = np.array([[0.0, 0], [3.0, 4]])            # (2, 2)
+B = np.array([[0.0, 0], [6.0, 8], [3.0, 0]])  # (3, 2)
+gaps = A[:, None, :] - B[None, :, :]
+print(gaps.shape)
+print(np.sqrt((gaps ** 2).sum(axis=2)))`),
+      page("Under the hood"),
+      { ul: [
+        "Broadcasting lines the shapes up from the **right**.",
+        "Two sizes fit if they are equal, or one of them is 1 or missing. That one is repeated."
+      ] },
+      text("three cases", P`
+(4, 3) - (3,)    ->  (4, 3)   the row is repeated 4 times
+(4, 1) - (4,)    ->  (4, 4)   both are repeated: every pair!
+(4, 3) - (4,)    ->  error    3 against 4`),
+      page("Pitfalls"),
+      { h: "The brackets do not close — SyntaxError" },
+      run("pit-bracket", "count them from the inside", P`
+import numpy as np
+
+X = np.array([[1.0, 2], [3.0, 4]])
+print(np.sqrt((X ** 2).sum(axis=1))`),
+      { h: "The wrong number of weights — ValueError" },
+      run("pit-matmul", "three features, two weights", P`
+import numpy as np
+
+X = np.ones((4, 3))
+w = np.array([1.0, 2.0])
+print(X @ w)`),
+      { h: "(n,) against (n, 1): no error at all" },
+      run("pit-column", "sixteen numbers instead of four", P`
+import numpy as np
+
+y = np.array([1.0, 2, 3, 4])
+guess = y.reshape(-1, 1)            # a column, (4, 1)
+print((guess - y).shape)
+print("error of a perfect guess:", np.abs(guess - y).mean())
+print("flattened first:", np.abs(guess.ravel() - y).mean())`),
+      { h: "Standardising the test set by itself" },
+      run("pit-own", "two very big flats become average", P`
+import numpy as np
+
+train = np.array([30.0, 50, 65, 80])
+test = np.array([200.0, 210])
+print("own numbers:     ", (test - test.mean()) / test.std())
+print("training numbers:", np.round((test - train.mean()) / train.std(), 1))`),
+      { h: "No axis: one mean for everything" },
+      run("pit-axis", "metres and rooms averaged together", P`
+import numpy as np
+
+X = np.array([[50.0, 2], [80.0, 3]])
+print(X.mean())
+print(X.mean(axis=0))`),
+      page("Connections"),
+      { ul: [
+        "**Back:** PY3.7 for `axis`, masks and broadcasting; PB1.1 for the split.",
+        "**Maths:** `X @ w` is a matrix times a vector, one scalar product a row. Standardising is the z of the normal distribution.",
+        "**Next:** PB1.3 finds the weights. PB1.6 and PB1.7 are built on the distances."
+      ] },
+      page("Good practice"),
+      { ul: [
+        "Write the shape beside each new array as a comment: `# (n, d)`.",
+        "When a result looks odd, print `.shape` before anything else.",
+        "Keep `y` as `(n,)`. If a tool hands you `(n, 1)`, call `.ravel()`.",
+        "Keep the training mean and deviation: every new example needs them."
+      ] },
+      page("Practise"),
+      { ul: [ "**Tasks:** *On the training scale* and *The nearest row*." ] },
+      page("Quick reference"),
+      { table: { head: ["You want", "Write"], rows: [
+        ["examples, features", "`n, d = X.shape`"],
+        ["predictions", "`X @ w`"],
+        ["one mean a feature", "`X.mean(axis=0)`"],
+        ["standardised", "`(X - mean) / std`"],
+        ["one-hot rows", "`np.eye(k)[codes]`"],
+        ["distances to a point", "`np.sqrt(((X - p) ** 2).sum(axis=1))`"],
+        ["nearest first", "`d.argsort()`"],
+        ["(n, 1) to (n,)", "`a.ravel()`"]
+      ] } }
+    ],
+    practice: {
+      predict: [
+        { id: "p1", src: P`
+import numpy as np
+X = np.array([[1, 2], [3, 4], [0, 5]])
+w = np.array([10, 1])
+print(X @ w)`, why: "One answer a row: ten times the first feature, plus the second.", concepts: ["ml-matrix"] },
+        { id: "p2", src: P`
+import numpy as np
+print(np.eye(3)[[2, 0]])`, why: "Row 2 of the identity, then row 0.", concepts: ["ml-matrix"] },
+        { id: "p3", src: P`
+import numpy as np
+X = np.array([[0.0, 0], [6.0, 8]])
+p = np.array([3.0, 4])
+print(np.sqrt(((X - p) ** 2).sum(axis=1)))`, why: "Both rows are 3 across and 4 up from the point: 5 away.", concepts: ["ml-distance"] }
+      ],
+      fill: [ { id: "f1", q: "Fill the gap so the test value is put on the training scale.", src: "import numpy as np\n\ntrain = np.array([2.0, 4.0, 6.0, 8.0])\ntest = np.array([5.0, 10.0])\nz = (test - @@.mean()) / train.std()\nprint(np.round(z, 2))", out: "[0.   2.24]", answer: "train", concepts: ["ml-scale"] } ],
+      bug: [ { id: "b1", q: "It should print one mean for each feature: [2. 20.].", src: "import numpy as np\n\nX = np.array([[1.0, 10.0], [3.0, 30.0]])\nprint(X.mean(axis=1))", out: "[ 2. 20.]", fixedText: "prints [ 2. 20.]", why: "`axis=0` goes down the rows and gives one answer a column.", concepts: ["ml-matrix"] } ]
+    },
+    flashcards: [
+      ["The shape of `X`?", "(examples, features)."],
+      ["The shape of `X @ w` when `X` is (100, 5)?", "(100,): one prediction a row. `w` must be (5,)."],
+      ["Standardise a column?", "Take away its mean, divide by its standard deviation."],
+      ["Whose mean do you use on the test rows?", "The training rows' mean."],
+      ["Why one-hot instead of codes 0, 1, 2?", "Codes claim an order and sizes the kinds do not have."],
+      ["Distance from `p` to every row?", "`np.sqrt(((X - p) ** 2).sum(axis=1))`"],
+      ["(4, 1) minus (4,) gives…", "(4, 4): every pair, with no error."]
+    ],
+    quiz: [
+      { q: "`X` is (200, 6). `X.std(axis=0)` has…", opts: ["200 numbers", "1 number", "1,200 numbers", "6 numbers"], ans: 3, why: "One for each feature." },
+      { q: "A test column is standardised with its own mean. What goes wrong?", opts: ["Python raises an error", "It is no longer on the scale the model was trained on", "Nothing at all: each set should have its own mean of 0", "The labels change"], ans: 1, why: "The same flat would get different numbers in the two sets." },
+      { q: "`X @ w` fails with X (50, 4) and w (50,). Why?", opts: ["w needs one weight a feature: 4", "w has to be sorted into order first", "X must be square", "@ needs whole numbers"], ans: 0, why: "The inner sizes must match: 4 and 4." },
+      { q: "Five colours, one-hot, are how many columns?", opts: ["1", "2", "5", "It depends on how many rows there are"], ans: 2, why: "One column for each kind." }
+    ]
+  });
+
+  K.add({ tasks: {
+    "PB1.2-scale": { lesson: "PB1.2", title: "On the training scale", tier: "warm-up", minutes: 15, concepts: ["ml-scale"], requires: ["np-vector"],
+      statement: ["The first line is a whole number `n`. The next `n` lines are the training rows; the lines after them are test rows. The numbers on a line are split by spaces.", "Standardise the test rows with the training mean and standard deviation. A column that never changes in training is divided by 1.", "Print each test row's numbers to two decimal places, split by spaces."],
+      starter: "import sys\n\nimport numpy as np\n\nn = int(input())\nrows = np.array([line.split() for line in sys.stdin], dtype=float)\n",
+      examples: [{ stdin: "2\n1 10\n3 30\n4 25\n1 50", out: "2.00 0.50\n-1.00 3.00" }],
+      hidden: [{ stdin: "3\n5 1\n5 2\n5 6\n7 4", out: "2.00 0.46" }, { stdin: "4\n2\n4\n6\n8\n10\n1", out: "2.24\n-1.79" }],
+      hints: ["train, test = rows[:n], rows[n:]", "std = train.std(axis=0), then std[std == 0] = 1.", "Loop over the finished rows, and join f\"{v:.2f}\" for each value."],
+      answer: P`
+import sys
+
+import numpy as np
+
+n = int(input())
+rows = np.array([line.split() for line in sys.stdin], dtype=float)
+train, test = rows[:n], rows[n:]
+mean, std = train.mean(axis=0), train.std(axis=0)
+std[std == 0] = 1
+for row in (test - mean) / std:
+    print(" ".join(f"{v:.2f}" for v in row))` },
+    "PB1.2-nearest": { lesson: "PB1.2", title: "The nearest row", tier: "core", minutes: 15, concepts: ["ml-distance", "ml-matrix"], requires: ["np-array"],
+      statement: ["The first line is a point. Each later line is a name and that many numbers.", "Print the names in order of distance from the point, nearest first, each with its distance to two decimal places. Rows that are equally far stay in the order they came.", "Work out all the distances at once, with `axis`."],
+      starter: "import sys\n\nimport numpy as np\n\npoint = np.array(input().split(), dtype=float)\n",
+      examples: [{ stdin: "0 0\nAda 3 4\nBo 1 1\nCy 0 2", out: "Bo 1.41\nCy 2.00\nAda 5.00" }],
+      hidden: [{ stdin: "1 2 3\nfar 9 9 9\nhere 1 2 3\nx 1 2 5\ny 3 2 3", out: "here 0.00\nx 2.00\ny 2.00\nfar 12.21" }],
+      rules: [uses(/axis\s*=/, "Add along an axis, for every row at once.")],
+      hints: ["Collect names in a list and the numbers in a list of rows, then X = np.array(rows, dtype=float).", "np.sqrt(((X - point) ** 2).sum(axis=1)) gives one distance a row.", "d.argsort(kind=\"stable\") gives the row numbers, nearest first, with ties in order."],
+      answer: P`
+import sys
+
+import numpy as np
+
+point = np.array(input().split(), dtype=float)
+names, rows = [], []
+for line in sys.stdin:
+    name, *numbers = line.split()
+    names.append(name)
+    rows.append(numbers)
+X = np.array(rows, dtype=float)
+d = np.sqrt(((X - point) ** 2).sum(axis=1))
+for i in d.argsort(kind="stable"):
+    print(f"{names[i]} {d[i]:.2f}")` }
+  } });
+
+  K.add({ cards: {
+    "pb12-matmul": { lesson: "PB1.2", kind: "predict", concepts: ["ml-matrix"], vary: function (r) {
+      var a = some(r, 4, 0, 6), w = [1 + r(4), pick(r, [10, 5, -1, 2])];
+      return { prompt: "What does this print?", src: "import numpy as np\n\nX = np.array([[" + a[0] + ", " + a[1] + "],\n              [" + a[2] + ", " + a[3] + "]])\nw = np.array([" + w.join(", ") + "])\nprint(X @ w)", why: "Each row's features times the weights, added up." }; } },
+    "pb12-shape": { lesson: "PB1.2", kind: "predict", concepts: ["ml-matrix", "ml-distance"], vary: function (r) {
+      var n = 3 + r(40), d = 2 + r(7), q = pick(r, [["((X - X[0]) ** 2).sum(axis=1)", "One total for each row."], ["X.mean(axis=0)", "One mean for each column."], ["X @ np.ones(" + d + ")", "One answer for each row."], ["X - X.mean(axis=0)", "The row of means is used for every row; the shape stays."]]);
+      return { prompt: "What does this print?", src: "import numpy as np\n\nX = np.zeros((" + n + ", " + d + "))\nprint((" + q[0] + ").shape)", why: q[1] }; } },
+    "pb12-scale": { lesson: "PB1.2", kind: "write", concepts: ["ml-scale"], vary: function (r) {
+      /* two values m - s and m + s: the mean is m and the deviation s */
+      var one = function () { var m = 5 + r(20), s = pick(r, [2, 4, 5]), k = pick(r, [-2, -1, 1, 2, 3]); return { stdin: (m - s) + " " + (m + s) + "\n" + (m + k * s) + " " + (m + s), out: k.toFixed(2) + "\n1.00" }; };
+      return { prompt: "The first line is training values and the second test values. Print each test value standardised with the training mean and deviation, to 2 decimal places, one a line.", starter: "import numpy as np\n\ntrain = np.array(input().split(), dtype=float)\ntest = np.array(input().split(), dtype=float)\n",
+        cases: [one(), one()], answer: "import numpy as np\n\ntrain = np.array(input().split(), dtype=float)\ntest = np.array(input().split(), dtype=float)\nfor z in (test - train.mean()) / train.std():\n    print(f\"{z:.2f}\")" }; } },
+    "pb12-nearest": { lesson: "PB1.2", kind: "write", concepts: ["ml-distance"], vary: function (r) {
+      var one = function () { var p = some(r, 2, 0, 9), at = r(4), rows = []; for (var i = 0; i < 4; i++) { var k = i === at ? 1 : 3 + i; rows.push([p[0] + (r(2) ? k : -k), p[1] + (r(2) ? 1 : -1)]); }
+        return { stdin: p.join(" ") + "\n" + rows.map(function (x) { return x.join(" "); }).join("\n"), out: at + "\n1.41" }; };
+      return { prompt: "The first line is a point; the later lines are rows of a matrix. Print the number of the nearest row (from 0), then its distance to 2 decimal places.", starter: "import sys\n\nimport numpy as np\n\npoint = np.array(input().split(), dtype=float)\nX = np.array([line.split() for line in sys.stdin], dtype=float)\n",
+        cases: [one(), one()], rules: [uses(/axis\s*=/, "Work out every distance at once, with an axis.")], answer: "import sys\n\nimport numpy as np\n\npoint = np.array(input().split(), dtype=float)\nX = np.array([line.split() for line in sys.stdin], dtype=float)\nd = np.sqrt(((X - point) ** 2).sum(axis=1))\nprint(d.argmin())\nprint(f\"{d.min():.2f}\")" }; } }
+  } });
 })();
