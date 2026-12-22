@@ -215,10 +215,19 @@
     /* in the order the files would have filled it: a deck and the due
        queue break ties by it */
     (ix.content || []).forEach(function (row) {
-      var key = row[0], bundle = row[1], r = row[2];
+      /* packed by gen_lazy_index.mjs: the bundle is the subject's, a Code
+         lesson's usual heavy fields go unsaid, its listing ids are one
+         string and its practice ids "3.1.1" (p1–p3, f1, b1) */
+      var key = row[0], sid = key.slice(0, key.indexOf(":")), bundle = "content-" + sid, r = row[1], pr = r.pr || null;
       if (!known[bundle]) return;
-      C[key] = stub(Object.assign({}, r.l || {}), heavyMap(r.h, bundle), key,
-        { bundle: bundle, pages: r.p || 0, cards: r.f || 0, quiz: r.q || 0, exam: r.e || 0, runs: r.r || [], practice: r.pr || null });
+      if (typeof pr === "string") {
+        var n = pr.split("."); pr = {};
+        [["predict", "p"], ["fill", "f"], ["bug", "b"]].forEach(function (k, i) {
+          if (+n[i]) pr[k[0]] = Array.apply(null, Array(+n[i])).map(function (x, j) { return k[1] + (j + 1); });
+        });
+      }
+      C[key] = stub(Object.assign({}, r.l || {}), heavyMap(r.h == null && sid === "code" ? "notes,practice,flashcards,quiz" : r.h, bundle), key,
+        { bundle: bundle, pages: r.p || 0, cards: r.f || 0, quiz: r.q || 0, exam: r.e || 0, runs: r.r ? r.r.split(" ") : [], practice: pr });
     });
     var K = window.KOS_CODE, code = ix.code || {};
     if (K && known["content-code"]) {

@@ -203,7 +203,7 @@ step("A · boot parses under the budget, and every lazy file is one tag in one b
   const ixSrc = fs.readFileSync(path.join(ROOT, "js/data/lazy-index.js"), "utf8");
   const ixAt = ixSrc.indexOf("window.KOS_LAZY_INDEX");
   const IX = JSON.parse(ixSrc.slice(ixSrc.indexOf("{", ixAt), ixSrc.indexOf(";\n", ixAt)));
-  const named = new Set((IX.content || []).map((r) => r[1]));
+  const named = new Set((IX.content || []).map((r) => "content-" + r[0].slice(0, r[0].indexOf(":"))));
   if (IX.code && Object.keys(IX.code).length) named.add("content-code");
   if (IX.exams && IX.exams.index) named.add("exam-index");
   if (IX.exams && IX.exams.deep) named.add("exams-deep");
@@ -570,7 +570,7 @@ step("M · CC-29: once its bundle is in, every content key holds what the eager 
   await K.lazy.need(K.lazy.names().filter((n) => /^content-/.test(n)));
   for (let i = 0; i < 6; i++) await app.settle();
   const C = app.window.KOS_CONTENT, short = [], nested = [];
-  rows.forEach(([k, , s]) => {
+  rows.forEach(([k, s]) => {
     const e = C[k];
     if (!e || K.lazy.isStub(e)) { short.push(k + " still a stand-in"); return; }
     if (s && s.e != null && (e.exam || []).length !== s.e) short.push(k + " " + (e.exam || []).length + " of " + s.e);
