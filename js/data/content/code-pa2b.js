@@ -367,20 +367,16 @@ print(df.head(3).to_string(index=False))
 print(len(df), "rows,", df["id"].nunique(), "different ids")
 print(df.duplicated().sum(), "repeated row")`, "", R),
       { ul: [ "One row should be one repair. There is one row more than there are ids, so one repair is written twice." ] },
-      run("types", "step 2: shape and types", P`
+      run("types", "steps 2 and 3: shape, types and what is missing", P`
 import pandas as pd
 
 df = pd.read_csv("repairs.csv", parse_dates=["date"])
 print(df.shape)
-print(df.dtypes.astype(str).to_string())`, "", R),
-      { ul: [ "`age` is `float64` although ages are whole: a sign of gaps." ] },
-      run("gaps", "step 3: what is missing?", P`
-import pandas as pd
-
-df = pd.read_csv("repairs.csv", parse_dates=["date"])
+print(df.dtypes.astype(str).to_string())
 gaps = df.isna().sum()
 print(gaps[gaps > 0].to_string())
 print((df.isna().mean() * 100).round(1)[gaps > 0].to_dict())`, "", R),
+      { ul: [ "`age` is `float64` although ages are whole: a sign of gaps." ] },
       { ul: [ "`isna().mean()` is the share of each column that is missing." ] },
       run("ranges", "step 4: lowest, middle and highest", P`
 import pandas as pd
@@ -408,7 +404,7 @@ print(df["fixed"].value_counts().to_dict())`, "", R),
         "Read counts beside shares: 2 of 3 is not the same news as 200 of 300.",
         "A pattern is a **question**, not yet a finding."
       ] },
-      run("pairs", "step 6: a number for each group", CLEAN + "g = df.groupby(\"category\")\nprint(g[\"minutes\"].median().to_string())\nprint(pd.crosstab(df[\"category\"], df[\"fixed\"]).to_string())", "", R),
+      run("pairs", "step 6: words against words and numbers", CLEAN + "g = df.groupby(\"category\")\nprint(g[\"minutes\"].median().to_string())\nprint(pd.crosstab(df[\"category\"], df[\"fixed\"]).to_string())", "", R),
       { ul: [ "`crosstab` counts the rows for each pair of values.", "Radios take longest. Toasters are fixed least often: 2 of 8." ] },
       run("corr", "step 6: numbers against numbers", CLEAN + "print(df[[\"age\", \"minutes\", \"cost\"]].corr().round(2).to_string())", "", R),
       { ul: [
@@ -431,8 +427,7 @@ print(df["fixed"].value_counts().to_dict())`, "", R),
       page("Under the hood"),
       { h: "Search hard enough and something turns up" },
       { ul: [ "Below, `y` and forty columns are **random noise**. Nothing is linked to anything.", "Pick the column with the strongest correlation on the first 30 rows." ] },
-      run("search", "the best of forty, on the first half", NOISE + "r = t.iloc[:30].corrwith(y.iloc[:30])\nbest = r.abs().idxmax()\nprint(best, round(float(r[best]), 2))", "", null),
-      run("held", "the same column on the 30 rows kept back", NOISE + "best = t.iloc[:30].corrwith(y.iloc[:30]).abs().idxmax()\nprint(best, round(float(t[best].iloc[30:].corr(y.iloc[30:])), 2))", "", null),
+      run("search", "the best of forty, then on the 30 rows kept back", NOISE + "r = t.iloc[:30].corrwith(y.iloc[:30])\nbest = r.abs().idxmax()\nprint(\"first half:\", best, round(float(r[best]), 2))\nprint(\"kept back: \", best, round(float(t[best].iloc[30:].corr(y.iloc[30:])), 2))"),
       { ul: [
         "On the rows that chose it, the column looked strong. On new rows the link is gone.",
         "The rows that gave you an idea cannot also test it.",
@@ -475,12 +470,6 @@ import pandas as pd
 
 df = pd.read_csv("repairs.csv")
 print(round(df["age"].mean(), 1), df["age"].median())`, "", R),
-      { h: "Gaps skipped without a word" },
-      run("pit-gaps", "the mean of what is there", P`
-import pandas as pd
-
-cost = pd.Series([2.0, None, None, None])
-print(cost.mean(), cost.sum(), cost.count(), len(cost))`),
       { h: "Yes of nothing" },
       run("pit-share", "a share without its count", P`
 import pandas as pd
@@ -595,5 +584,288 @@ print(f"{check[name].corr(check['y']):.2f}")` }
       var xs = some(r, 6, 1, 50), k = 2 + r(3);
       return { prompt: "What does this print?", src: "import pandas as pd\n\ns = pd.Series([" + xs.join(", ") + "])\nexplore, keep = s.iloc[:" + k + "], s.iloc[" + k + ":]\nprint(explore.max(), keep.max())",
         why: "The first " + k + " rows are explored; the others are kept back for a check." }; } }
+  } });
+
+  /* ================================================================
+     PA2.7 Project: an open-data report
+     ================================================================ */
+  /* A made-up weather station, built by whole-number arithmetic so that the
+     file is the same everywhere. Values are tenths until they are written. */
+  var WEATHER = (function () {
+    var seed = 27;
+    function noise(k) { seed = (seed * 48271) % 2147483647; return (seed % (2 * k + 1)) - k; }
+    function pad(s, n) { s = String(s); while (s.length < n) s = " " + s; return s; }
+    function t(v) { return (v / 10).toFixed(1); }
+    var TMAX = [65, 70, 95, 124, 158, 186, 208, 204, 176, 134, 94, 70],
+      TMIN = [12, 10, 22, 36, 62, 92, 112, 110, 92, 66, 38, 16],
+      RAIN = [820, 600, 570, 540, 560, 600, 560, 700, 640, 900, 880, 900],
+      SUN = [500, 750, 1100, 1550, 1900, 1850, 1900, 1800, 1350, 950, 600, 450];
+    var lines = ["Nowhere Moor (a made-up station, for this lesson)",
+      "Monthly weather. --- is missing. * is estimated.",
+      "  year  mm   tmax   tmin   af   rain    sun",
+      "             degC   degC days     mm  hours"];
+    for (var y = 1981; y <= 2025; y++) {
+      var warm = Math.floor((y - 1981) / 4), mood = noise(5);
+      for (var m = 1; m <= (y === 2025 ? 9 : 12); m++) {
+        var hi = TMAX[m - 1] + warm + mood + noise(12), lo = TMIN[m - 1] + warm + mood + noise(10);
+        var rain = RAIN[m - 1] + noise(350), sun = SUN[m - 1] + noise(250);
+        var af = Math.max(0, Math.floor((45 - lo) / 3));
+        var hiText = t(hi) + (noise(30) === 0 ? "*" : "");
+        var rainText = noise(150) === 0 ? "---" : t(rain);
+        var sunText = y < 1986 ? "---" : t(sun);
+        lines.push(pad(y, 6) + pad(m, 4) + pad(hiText, 7) + pad(t(lo), 7) + pad(af, 5) + pad(rainText, 7) + pad(sunText, 7) + (y === 2025 ? "  Provisional" : ""));
+      }
+    }
+    return lines.join("\n") + "\n";
+  })();
+  var W = { "weather.txt": WEATHER };
+  var READ = "import pandas as pd\n\nnames = [\"year\", \"month\", \"tmax\", \"tmin\", \"af\", \"rain\", \"sun\", \"note\"]\ndf = pd.read_csv(\"weather.txt\", sep=r\"\\s+\", skiprows=4, names=names,\n                 na_values=\"---\")\n";
+  var LOAD = READ + "for c in [\"tmax\", \"tmin\", \"rain\", \"sun\"]:\n    df[c] = pd.to_numeric(df[c].astype(\"str\").str.rstrip(\"*\"))\n";
+  var ANNUAL = LOAD + "months = df.groupby(\"year\")[\"month\"].count()\nfull = df[df[\"year\"].isin(months[months == 12].index)]\nyears = full.groupby(\"year\")[[\"tmax\", \"tmin\"]].mean()\nyears[\"rain\"] = full.groupby(\"year\")[\"rain\"].sum(min_count=12)\n";
+  var SEASONS = LOAD + "month_season = {12: \"winter\", 1: \"winter\", 2: \"winter\",\n                3: \"spring\", 4: \"spring\", 5: \"spring\",\n                6: \"summer\", 7: \"summer\", 8: \"summer\",\n                9: \"autumn\", 10: \"autumn\", 11: \"autumn\"}\ndf[\"season\"] = df[\"month\"].map(month_season)\ndf[\"syear\"] = df[\"year\"] + (df[\"month\"] == 12)\ns = df.groupby([\"syear\", \"season\"])[\"tmax\"].agg([\"mean\", \"count\"])\ns = s[s[\"count\"] == 3].reset_index()\ns[\"decade\"] = s[\"syear\"] // 10 * 10\n";
+
+  var SRC_chart = "import matplotlib.pyplot as plt\n\ndecades = [\"1980s\", \"1990s\", \"2000s\", \"2010s\", \"2020s\"]\nsummer = [20.06, 19.98, 20.33, 20.73, 21.18]\nwinter = [6.86, 6.98, 7.46, 7.48, 7.49]\n\nfig, ax = plt.subplots(figsize=(6, 4))\nfor name, values, mark in [(\"summer\", summer, \"o\"), (\"winter\", winter, \"s\")]:\n    ax.plot(decades, values, marker=mark)\n    ax.text(4.15, values[-1], name, va=\"center\")\nax.set_xlim(-0.3, 4.8)\nax.set_ylim(0, 25)\nax.set_title(\"Made-up station: average daily high\")\nax.set_ylabel(\"temperature (degrees C)\")\nfig.savefig(\"report.png\", dpi=150)\nprint([t.get_text() for t in ax.texts])\nprint(ax.get_ylim()[0], ax.get_ylim()[1])\nplt.close(fig)";
+  var OUT_chart = "['summer', 'winter']\n0.0 25.0";
+  var CHART = (function () {
+    var px = function (i) { return 70 + i * 90; }, y = function (v) { return 196 - v * 6.6; };
+    var it = [rule(44, 196, 470, 196), rule(44, 26, 44, 196)];
+    [0, 5, 10, 15, 20, 25].forEach(function (v) { it.push(ftxt(38, y(v), String(v), { pos: "w", c: "muted", size: 10.5 })); });
+    ["1980s", "1990s", "2000s", "2010s", "2020s"].forEach(function (d, i) { it.push(ftxt(px(i), 210, d, { size: 10.5 })); });
+    [["summer", [20.06, 19.98, 20.33, 20.73, 21.18], "accent", null], ["winter", [6.86, 6.98, 7.46, 7.48, 7.49], "accent2", "5 4"]].forEach(function (s) {
+      for (var i = 1; i < 5; i++) it.push(rule(px(i - 1), y(s[1][i - 1]), px(i), y(s[1][i]), s[2], 2.4, s[3]));
+      s[1].forEach(function (v, i) { it.push({ pt: [px(i), y(v)], c: s[2], r: 3.4 }, ftxt(px(i), y(v) - 11, v.toFixed(1), { size: 10.5 })); });
+      it.push(ftxt(px(4) + 16, y(s[1][4]), s[0], { pos: "e", c: s[2] }));
+    });
+    return { fig: { w: 500, h: 224, items: it, cap: "Made-up station: average daily high in °C for summer (solid) and winter (dashed), by decade. The 2020s hold only six years." } };
+  })();
+
+  K.add({ concepts: {
+    "da-awkward": { name: "Awkward files", lesson: "PA2.7", about: "header lines, spaces, markers for gaps and guesses" },
+    "da-periods": { name: "Decades and seasons", lesson: "PA2.7", about: "complete periods only, compared fairly" },
+    "da-finding": { name: "A finding and its limits", lesson: "PA2.7", about: "one claim, its size, and what it does not show" }
+  } });
+
+  K.lesson("PA2.7", {
+    notes: [
+      page("The problem it solves"),
+      { ul: [
+        "A weather record is a long, real kind of file: header lines, spaces for separators, and marks that mean missing or estimated.",
+        "This project takes one from the raw file to a short, honest report.",
+        "**The data here is made up.** It is built to look like a UK station's monthly file. No real station is used, and nothing in it says anything about real climate."
+      ] },
+      page("Core idea"),
+      { table: { head: ["Stage", "What you do"], rows: [["read", "skip the header, split on spaces, name the columns"], ["clean", "deal with the gaps and the marks"], ["compare", "whole years, decades, seasons"], ["report", "one finding, its size, and its limits"]] } },
+      { ul: [ "`weather.txt` holds one row a month from 1981 to September 2025.", "`tmax` and `tmin` are the average daily high and low in °C. `af` counts days of air frost, `rain` is mm, `sun` is hours." ] },
+      run("raw", "look at the file before reading it", P`
+with open("weather.txt") as f:
+    lines = f.read().splitlines()
+print(len(lines), "lines")
+for line in lines[:6]:
+    print(line)
+print(lines[-1])`, "", W),
+      { ul: [
+        "Four header lines, then the data.",
+        "Columns are split by **any number of spaces**.",
+        "`---` means missing. `*` after a number means estimated. Recent rows end `Provisional`: not yet final."
+      ] },
+      run("read", "read it: spaces, skipped lines, named columns", READ + "print(df.shape)\nprint(df.dtypes.astype(str).to_dict())\nprint(df.isna().sum().to_dict())", "", W),
+      { ul: [
+        "`sep=r\"\\s+\"` splits on runs of spaces. The `r` keeps the backslash as it is.",
+        "We name eight columns, so the `Provisional` word has somewhere to go. Elsewhere `note` is missing.",
+        "`tmax` came in as text, because some values carry a `*`."
+      ] },
+      page("Rules"),
+      { ul: [
+        "Record what a mark meant before you remove it.",
+        "Never fill a gap with 0: 0 mm of rain is a claim.",
+        "Compare only complete years and complete seasons.",
+        "Total rain; average temperature."
+      ] },
+      run("flags", "keep a note of the estimates, then strip them", READ + "for c in [\"tmax\", \"tmin\", \"rain\", \"sun\"]:\n    text = df[c].astype(\"str\")\n    print(c, int(text.str.endswith(\"*\").sum()), end=\"; \")\n    df[c] = pd.to_numeric(text.str.rstrip(\"*\"))\nprint()\nprint(df.dtypes.astype(str).to_dict())", "", W),
+      { ul: [ "Three estimates, all in `tmax`. So few that they cannot move a decade's average far." ] },
+      run("ranges", "are the values possible?", LOAD + "print(df[[\"tmax\", \"tmin\", \"af\", \"rain\", \"sun\"]].agg([\"min\", \"max\"]).to_string())\nprint(int((df[\"tmin\"] > df[\"tmax\"]).sum()), \"months with low above high\")\nprint(df.loc[df[\"sun\"].isna(), \"year\"].max(), \"is the last year without sunshine\")", "", W),
+      run("complete", "which years have all twelve months?", LOAD + "months = df.groupby(\"year\")[\"month\"].count()\nprint(months[months < 12].to_dict())\nprint(df.loc[df[\"rain\"].isna(), [\"year\", \"month\"]].to_string(index=False))", "", W),
+      { ul: [ "2025 stops in September. A rain total for it would look dry for no reason." ] },
+      run("annual", "one row a year", ANNUAL + "print(years.head(3).round(1).to_string())\nprint(len(years), \"complete years\")\nprint(int(years[\"rain\"].isna().sum()), \"without a full rain total\")", "", W),
+      { ul: [ "`sum(min_count=12)` gives a gap, not a short total, when any month is missing." ] },
+      page("Variations"),
+      { h: "Decades" },
+      run("decades", "average the years in each decade", ANNUAL + "d = years.groupby(years.index // 10 * 10)\ntable = d.mean().round(2)\ntable[\"n\"] = d.size()\nprint(table.to_string())", "", W),
+      { ul: [
+        "`n` is how many years each row rests on. The first and last decades are short.",
+        "Temperature climbs. Rain goes up and down with no clear direction."
+      ] },
+      { h: "Seasons" },
+      { ul: [ "Weather seasons are whole months: winter is December, January and February.", "December belongs to the **next** year's winter, so one winter is not split between two years." ] },
+      run("seasons", "complete seasons only", SEASONS + "table = s.pivot_table(index=\"decade\", columns=\"season\", values=\"mean\")\nprint(table.round(2).to_string())", "", W),
+      py("report.py: the two seasons as a chart", SRC_chart),
+      out(OUT_chart),
+      CHART,
+      page("Under the hood"),
+      { h: "Is the difference bigger than the noise?" },
+      { ul: [ "Years differ from each other a lot. Look at the spread before trusting an average." ] },
+      run("noise", "summers before 1990, and from 2010", SEASONS + "summer = s[s[\"season\"] == \"summer\"]\nfor name, part in [(\"1981-89\", summer[summer[\"syear\"] < 1990]),\n                   (\"2010-25\", summer[summer[\"syear\"] >= 2010])]:\n    m = part[\"mean\"]\n    print(name, len(m), round(m.mean(), 1), round(m.min(), 1), round(m.max(), 1))", "", W),
+      { ul: [
+        "The later summers average about 0.8 °C warmer.",
+        "The ranges overlap: the warmest early summer beat the coolest late one.",
+        "So one hot summer proves nothing. The average over many years is what moved."
+      ] },
+      run("slope", "a straight line through the yearly means", ANNUAL + "import numpy as np\n\nslope = np.polyfit(years.index, years[\"tmax\"], 1)[0]\nprint(f\"{slope * 10:.2f} degrees a decade\")", "", W),
+      { h: "The finding" },
+      { ul: [
+        "**At this made-up station, summer daily highs averaged about 0.8 °C more in 2010–2025 than in 1981–1989.**",
+        "Limits: one station; only 9 and 16 summers; summers overlap; nothing here says **why**.",
+        "A real report would also ask: did the instruments or the site change? Are provisional values revised later?"
+      ] },
+      { ul: [ "Real station records are published, for example by the Met Office. Before using one, read its licence and file notes on the source page, and name both in your report." ] },
+      page("Pitfalls"),
+      { h: "A pattern left unclosed — SyntaxError" },
+      run("pit-quote", "the sep string never ends", P`
+import pandas as pd
+
+df = pd.read_csv("weather.txt", sep=r"\s+, skiprows=4)`, "", W),
+      { h: "A mean of text — TypeError" },
+      run("pit-star", "the * keeps tmax as text", READ + "print(df[\"tmax\"].mean())", "", W),
+      { h: "Comma is not the separator" },
+      run("pit-sep", "one wide column, and no error", P`
+import pandas as pd
+
+df = pd.read_csv("weather.txt", skiprows=4, header=None)
+print(df.shape)`, "", W),
+      { ul: [ "One column where you expected seven is the sign. Check the shape after every read." ] },
+      { h: "A part year looks dry" },
+      run("pit-part", "nine months against twelve", LOAD + "rain = df.groupby(\"year\")[\"rain\"].sum()\nprint(rain.tail(3).round(1).to_string())", "", W),
+      { h: "A gap summed as nothing" },
+      run("pit-sum", "sum of no values is 0", P`
+import pandas as pd
+
+rain = pd.Series([None, None], dtype="float64")
+print(rain.sum(), rain.sum(min_count=1))`),
+      { h: "A column name from another file — KeyError" },
+      run("pit-key", "names are what you gave them", LOAD + "print(df[\"Tmax\"].mean())", "", W),
+      page("Choosing"),
+      { table: { head: ["To show", "Use"], rows: [["change over many years", "a line of yearly or decade means"], ["seasons side by side", "a table by decade, or one line a season"], ["how much years vary", "min and max, or a box plot a decade"]] } },
+      { ul: [ "Decade means are smooth and easy to read, but hide the wild years. Show the spread too." ] },
+      page("Connections"),
+      { ul: [ "**Back:** PA1.5 cleaning; PA2.1 time series; PA2.3 honest charts; PA2.6 an order of work.", "**Next:** PA3 asks how sure you can be about a difference.", "**Geography and Maths:** trends, averages and spread." ] },
+      page("Good practice"),
+      { ul: [ "Keep the raw file unchanged, and make every change in code.", "Count the rows you drop, and say why.", "State the size of a difference, not just its direction.", "Put the limits beside the finding, not in small print at the end." ] },
+      page("Practise"),
+      { ul: [ "**Tasks:** *Read the record*, *Decades and seasons* and *One honest finding*." ] },
+      page("Quick reference"),
+      { table: { head: ["You want", "Write"], rows: [["split on spaces", "`sep=r\"\\s+\"`"], ["skip header lines", "`skiprows=4`"], ["your own names", "`names=[...]`"], ["a gap mark", "`na_values=\"---\"`"], ["strip a trailing mark", "`s.str.rstrip(\"*\")`"], ["the decade", "`year // 10 * 10`"], ["a total only if complete", "`sum(min_count=12)`"]] } }
+    ],
+    practice: {
+      predict: [
+        { id: "p1", src: P`
+import pandas as pd
+y = pd.Series([1989, 1990, 1999, 2000, 2025])
+print((y // 10 * 10).tolist())`, why: "Whole-number division drops the last digit; times 10 puts a 0 back.", concepts: ["da-periods"] },
+        { id: "p2", fs: { "a.txt": "head\n1  5.0*\n2  ---\n" }, src: P`
+import pandas as pd
+df = pd.read_csv("a.txt", sep=r"\s+", skiprows=1, names=["m", "t"],
+                 na_values="---")
+print(df["t"].isna().sum(), df["t"].iloc[0])`, why: "--- becomes a gap. The starred value stays as text, star and all.", concepts: ["da-awkward"] },
+        { id: "p3", src: P`
+import pandas as pd
+m = pd.Series([12, 1, 2, 3])
+y = pd.Series([2001, 2002, 2002, 2002])
+print((y + (m == 12)).tolist())`, why: "December is moved to the next year, so the winter stays together.", concepts: ["da-periods"] }
+      ],
+      fill: [ { id: "f1", q: "Fill the gap: remove the estimate mark.", src: "import pandas as pd\n\ns = pd.Series([\"5.0*\", \"6.1\"])\nprint(pd.to_numeric(s.str.@@(\"*\")).tolist())", out: "[5.0, 6.1]", answer: "rstrip", concepts: ["da-awkward"] } ],
+      bug: [ { id: "b1", q: "A year with a missing month should show a gap, not a smaller total.", src: "import pandas as pd\n\ns = pd.Series([4.0, None, 6.0])\nprint(s.sum())", out: "nan", fixedText: "prints nan", why: "Use s.sum(min_count=3).", concepts: ["da-finding"] } ]
+    },
+    flashcards: [
+      ["Read columns split by runs of spaces?", "`sep=r\"\\s+\"`"],
+      ["What does a `*` on a value usually need?", "Note it, then strip it: `str.rstrip(\"*\")`."],
+      ["The decade of a year?", "`year // 10 * 10`"],
+      ["Which year does December's winter belong to?", "The next one."],
+      ["Why drop a part year before comparing rain?", "Its total is short only because months are missing."],
+      ["What belongs beside every finding?", "Its size and its limits."],
+      ["Does a trend show its cause?", "No. It shows that something changed."]
+    ],
+    quiz: [
+      { q: "2025 runs to September. Its rain total, beside full years, is…", opts: ["a fair comparison", "too low, as months are missing", "too high, as autumn is wet", "the same as a normal year"], ans: 1, why: "Compare complete years only." },
+      { q: "`skiprows=4` is used because…", opts: ["the file has four columns", "four months are missing", "four rows are repeated", "four lines of header come first"], ans: 3, why: "They are not data." },
+      { q: "Averages rose, but the ranges overlap. You can say…", opts: ["the average was higher in the later years", "every later year was warmer", "nothing changed at all", "the cause was the site"], ans: 0, why: "Say what the average did, and no more." },
+      { q: "Rain in one month is missing. In the file it should stay…", opts: ["0.0", "the yearly mean", "a gap", "the month before"], ans: 2, why: "A made-up value would look like a measurement." }
+    ]
+  });
+
+  var MINI = "Test station (made up)\nMonthly data.\n year mm tmax tmin\n          degC degC\n";
+  K.add({ tasks: {
+    "PA2.7-read": { lesson: "PA2.7", title: "Read the record", tier: "warm-up", minutes: 15, concepts: ["da-awkward"], requires: ["pd-coerce"],
+      statement: ["`station.txt` has four header lines, then the columns `year`, `month`, `tmax` and `tmin`, split by spaces. `---` means missing and `*` marks an estimate.", "Print the number of rows, then the number of estimated `tmax` values, then the number of missing `tmax` values, then the mean `tmax` to 2 places."],
+      fs: { "station.txt": MINI + " 2000   1   6.0   1.0\n 2000   2   7.0*  2.0\n 2000   3   ---   3.0\n 2000   4  12.0   4.0\n" },
+      starter: "import pandas as pd\n",
+      examples: [{ stdin: "", out: "4\n1\n1\n8.33" }],
+      hidden: [{ stdin: "", fs: { "station.txt": MINI + " 2001   6  19.0*  9.0\n 2001   7  20.0*  9.5\n 2001   8  ---    ---\n 2001   9  16.5   8.0\n 2001  10  ---    7.0\n" }, out: "5\n2\n2\n18.50" }],
+      hints: ["read_csv with sep=r\"\\s+\", skiprows=4, names=[...] and na_values=\"---\".", "Count str.endswith(\"*\") on the text first: df[\"tmax\"].astype(\"str\").", "Then pd.to_numeric(text.str.rstrip(\"*\")) gives numbers, with gaps kept."],
+      answer: P`
+import pandas as pd
+
+df = pd.read_csv("station.txt", sep=r"\s+", skiprows=4,
+                 names=["year", "month", "tmax", "tmin"], na_values="---")
+text = df["tmax"].astype("str")
+print(len(df))
+print(int(text.str.endswith("*").sum()))
+df["tmax"] = pd.to_numeric(text.str.rstrip("*"))
+print(df["tmax"].isna().sum())
+print(f"{df['tmax'].mean():.2f}")` },
+    "PA2.7-decades": { lesson: "PA2.7", title: "Decades and seasons", tier: "core", minutes: 25, concepts: ["da-periods"], requires: ["pd-groupby"],
+      statement: ["`temps.csv` has the columns `year`, `month` and `tmax`, already clean.", "Keep complete summers only (June, July and August all present). Find each summer's mean, then the mean of those for each decade.", "Print one line a decade, oldest first: the decade, the mean to 2 places, and the number of summers, as `1990 19.00 1`."],
+      fs: { "temps.csv": "year,month,tmax\n1998,6,18\n1998,7,20\n1998,8,19\n2004,6,20\n2004,7,22\n2004,8,21\n2005,6,19\n2005,7,19\n2005,8,19\n2006,6,30\n2006,7,30\n" },
+      starter: "import pandas as pd\n\ndf = pd.read_csv(\"temps.csv\")\n",
+      examples: [{ stdin: "", out: "1990 19.00 1\n2000 20.00 2" }],
+      hidden: [{ stdin: "", fs: { "temps.csv": "year,month,tmax\n1989,1,5\n1989,6,17\n1989,7,18\n1989,8,19\n1990,6,21\n1990,7,21\n1990,8,24\n1991,8,40\n1992,6,16\n1992,7,18\n1992,8,20\n" }, out: "1980 18.00 1\n1990 20.00 2" }],
+      hints: ["Keep rows with df[\"month\"].isin([6, 7, 8]).", "groupby(\"year\")[\"tmax\"].agg([\"mean\", \"count\"]), then keep count == 3.", "Group the kept means by years.index // 10 * 10, and use agg([\"mean\", \"count\"])."],
+      answer: P`
+import pandas as pd
+
+df = pd.read_csv("temps.csv")
+june_to_aug = df[df["month"].isin([6, 7, 8])]
+years = june_to_aug.groupby("year")["tmax"].agg(["mean", "count"])
+years = years[years["count"] == 3]
+d = years.groupby(years.index // 10 * 10)["mean"].agg(["mean", "count"])
+for decade, row in d.iterrows():
+    print(decade, f"{row['mean']:.2f}", int(row["count"]))` },
+    "PA2.7-finding": { lesson: "PA2.7", title: "One honest finding", tier: "stretch", minutes: 20, concepts: ["da-finding"], requires: ["pd-mask"],
+      statement: ["`years.csv` has the columns `year` and `high`, one complete year a row. Compare the years before 2000 (early) with the years from 2000 (late).", "Print three lines: `change X` (late mean minus early mean, 1 place, with a sign such as `+0.5` or `-0.5`), `years N M` (how many early and late), and `overlap yes` if any early year is higher than any late year, otherwise `overlap no`."],
+      fs: { "years.csv": "year,high\n1997,13.0\n1998,14.0\n1999,13.3\n2000,13.6\n2001,14.4\n2002,14.3\n" },
+      starter: "import pandas as pd\n\ndf = pd.read_csv(\"years.csv\")\n",
+      examples: [{ stdin: "", out: "change +0.7\nyears 3 3\noverlap yes" }],
+      hidden: [{ stdin: "", fs: { "years.csv": "year,high\n1990,15.0\n1991,15.4\n2000,14.0\n2001,14.5\n2002,14.3\n" }, out: "change -0.9\nyears 2 3\noverlap yes" },
+        { stdin: "", fs: { "years.csv": "year,high\n1999,10.0\n2000,11.0\n2001,11.5\n" }, out: "change +1.2\nyears 1 2\noverlap no" }],
+      hints: ["early = df.loc[df[\"year\"] < 2000, \"high\"], and late likewise.", "f\"{x:+.1f}\" always writes the sign.", "Some early year beats some late year exactly when early.max() > late.min()."],
+      answer: P`
+import pandas as pd
+
+df = pd.read_csv("years.csv")
+early = df.loc[df["year"] < 2000, "high"]
+late = df.loc[df["year"] >= 2000, "high"]
+print(f"change {late.mean() - early.mean():+.1f}")
+print("years", len(early), len(late))
+print("overlap", "yes" if early.max() > late.min() else "no")` }
+  } });
+
+  K.add({ cards: {
+    "pa27-awkward": { lesson: "PA2.7", kind: "write", concepts: ["da-awkward"], vary: function (r) {
+      var mark = pick(r, ["*", "#", "e"]), xs = some(r, 3, 2, 30), k = r(3);
+      var parts = xs.map(function (x, i) { return "\"" + x + (i === k ? mark : "") + "\""; });
+      var head = "import pandas as pd\n\ns = pd.Series([" + parts.join(", ") + "])\n";
+      return { prompt: "A `" + mark + "` marks an estimate. Print the total of `s` as a number.", starter: head,
+        cases: [{ stdin: "", out: String(xs[0] + xs[1] + xs[2]) }], rules: [uses(/rstrip|replace|strip/, "Strip the mark first.")],
+        answer: head + "print(pd.to_numeric(s.str.rstrip(\"" + mark + "\")).sum())" }; } },
+    "pa27-periods": { lesson: "PA2.7", kind: "predict", concepts: ["da-periods"], vary: function (r) {
+      var ys = some(r, 4, 1981, 2029);
+      return { prompt: "What does this print?", src: "import pandas as pd\n\ny = pd.Series([" + ys.join(", ") + "])\nprint((y // 10 * 10).value_counts().sort_index().to_dict())",
+        why: "Each year falls into its decade, and value_counts counts them." }; } },
+    "pa27-finding": { lesson: "PA2.7", kind: "write", concepts: ["da-finding"], vary: function (r) {
+      var a = 10 + r(5), early = [a, a + 2], late = [a + 3 + r(3), a + 1];
+      var head = "import pandas as pd\n\nearly = pd.Series([" + early.join(", ") + "])\nlate = pd.Series([" + late.join(", ") + "])\n";
+      var change = (late[0] + late[1] - early[0] - early[1]) / 2;
+      return { prompt: "Print the change in the mean (late minus early) to 1 place, with its sign.", starter: head,
+        cases: [{ stdin: "", out: (change >= 0 ? "+" : "") + change.toFixed(1) }], rules: [uses(/mean/, "Compare the means.")],
+        answer: head + "print(f\"{late.mean() - early.mean():+.1f}\")" }; } }
   } });
 })();
