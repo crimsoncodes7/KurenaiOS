@@ -931,4 +931,373 @@ print(f"R2 {1 - left / start:.2f}")` }
       return { prompt: "The first line is the true values and the second the guesses. Print R² to 2 decimal places.", starter: "import numpy as np\n\ny = np.array(input().split(), dtype=float)\nguess = np.array(input().split(), dtype=float)\n",
         cases: [one(), one()], answer: "import numpy as np\n\ny = np.array(input().split(), dtype=float)\nguess = np.array(input().split(), dtype=float)\nleft = ((y - guess) ** 2).sum()\nstart = ((y - y.mean()) ** 2).sum()\nprint(f\"{1 - left / start:.2f}\")" }; } }
   } });
+
+  /* ================================================================
+     PB1.4 Gradient descent
+     ================================================================ */
+  K.add({ concepts: {
+    "ml-gradient": { name: "The gradient", lesson: "PB1.4", about: "which way is up, worked out and checked" },
+    "ml-descent": { name: "Gradient descent", lesson: "PB1.4", about: "small steps downhill, and how big a step" }
+  } });
+
+  K.lesson("PB1.4", {
+    notes: [
+      page("The problem it solves"),
+      { ul: [
+        "Linear regression has a formula for its best weights. Almost no other model does.",
+        "**Gradient descent** needs no formula for the answer. It needs only the slope of the error where you are now.",
+        "Every neural network, and every language model, is trained this way."
+      ] },
+      page("Core idea"),
+      { ul: [
+        "Picture the error as a valley, and yourself in fog on its side.",
+        "Feel which way the ground slopes. Take a small step down. Repeat."
+      ] },
+      run("walk", "down one curve, lowest at w = 3", P`
+def loss(w):
+    return (w - 3) ** 2
+
+
+def gradient(w):
+    return 2 * (w - 3)      # differentiate the line above
+
+
+w = 0.0
+rate = 0.1
+for step in range(1, 31):
+    w = w - rate * gradient(w)
+    if step in (1, 2, 3, 10, 30):
+        print(f"step {step:2}: w = {w:.3f}  loss = {loss(w):.4f}")`),
+      { ul: [
+        "The **loss** is the number we want small.",
+        "The **gradient** is its slope. Negative here means the loss falls as `w` grows, so we should go right.",
+        "`w = w - rate * gradient(w)` always goes downhill: the minus sign turns the slope round.",
+        "Near the bottom the slope is gentle, so the steps shrink by themselves."
+      ] },
+      page("Rules"),
+      { ul: [
+        "One step: work out **every** gradient at the current weights, then change every weight.",
+        "The **learning rate** sets the size of the step. You choose it; training does not.",
+        "Too small: safe but slow. Too big: each step jumps over the valley and lands higher up."
+      ] },
+      { h: "The gradient of the mean squared error" },
+      { p: "Take the line `guess = w * x + b`, and one example with `error = guess - y`." },
+      { ul: [
+        "Its loss is `error ** 2`.",
+        "Differentiate the square: `2 * error`, times how fast the error itself changes.",
+        "The error changes by `x` for each unit of `w`. So the slope for `w` is `2 * error * x`.",
+        "It changes by 1 for each unit of `b`. So the slope for `b` is `2 * error`.",
+        "The loss is the mean over all the examples, and so are the gradients."
+      ] },
+      run("line", "the line from PB1.3, by walking", P`
+import numpy as np
+
+x = np.array([1.0, 2, 3, 4, 5])
+y = np.array([52.0, 55, 61, 64, 68])
+
+w, b, rate = 0.0, 0.0, 0.05
+for step in range(1500):
+    error = w * x + b - y
+    dw = (2 * error * x).mean()
+    db = (2 * error).mean()
+    w -= rate * dw
+    b -= rate * db
+print(f"w = {w:.2f}, b = {b:.2f}")`),
+      { ul: [ "The formula gave 4.10 and 47.70. Same line, no formula." ] },
+      page("Variations"),
+      { h: "Three learning rates" },
+      run("rates", "ten steps each, from w = 0", P`
+def descend(rate):
+    w = 0.0
+    for _ in range(10):
+        w -= rate * 2 * (w - 3)
+    return w
+
+
+for rate in [0.01, 0.3, 1.1]:
+    print(f"rate {rate}: w = {descend(rate):.2f}")`),
+      { ul: [
+        "0.01 is still far from 3. 0.3 is there.",
+        "1.1 has **diverged**: every step lands further away than the last."
+      ] },
+      { h: "Many weights at once" },
+      run("matrix", "one gradient a weight, in one line", P`
+import numpy as np
+
+rng = np.random.default_rng(0)
+X = rng.normal(size=(200, 3))
+y = X @ np.array([2.0, -1.0, 0.5]) + 4 + rng.normal(0, 0.3, 200)
+A = np.column_stack([X, np.ones(200)])
+
+w = np.zeros(4)
+for step in range(200):
+    error = A @ w - y                      # (200,)
+    grad = 2 / len(y) * A.T @ error        # (4,)
+    w -= 0.1 * grad
+
+exact, *_ = np.linalg.lstsq(A, y, rcond=None)
+print("descent:", np.round(w, 2))
+print("lstsq:  ", np.round(exact, 2))`),
+      text("why A.T: each weight needs its own column times the errors", P`
+ A.T    @  error   ->  gradient
+(4, n)  @  (n,)    ->  (4,)`),
+      { h: "Check a gradient" },
+      run("check", "nudge each weight and measure", P`
+import numpy as np
+
+rng = np.random.default_rng(1)
+A = rng.normal(size=(20, 3))
+y = rng.normal(size=20)
+w = np.array([0.5, -1.0, 2.0])
+
+
+def loss(w):
+    return ((A @ w - y) ** 2).mean()
+
+
+formula = 2 / len(y) * A.T @ (A @ w - y)
+measured = np.zeros(3)
+h = 1e-5
+for i in range(3):
+    nudge = np.zeros(3)
+    nudge[i] = h
+    measured[i] = (loss(w + nudge) - loss(w - nudge)) / (2 * h)
+print("formula: ", np.round(formula, 3))
+print("measured:", np.round(measured, 3))`),
+      { ul: [
+        "This is a **finite difference**: the change in the loss over a tiny change in one weight.",
+        "It is far too slow to train with. It is the best way to find a mistake in your formula."
+      ] },
+      { h: "Scaling the features" },
+      run("scaling", "steps until the loss is within 1% of the best", P`
+import numpy as np
+
+rng = np.random.default_rng(0)
+size = rng.uniform(30, 120, 100)
+rooms = rng.integers(1, 6, 100)
+y = 3 * size + 20 * rooms + 40 + rng.normal(0, 10, 100)
+
+
+def steps(X, rate):
+    A = np.column_stack([X, np.ones(100)])
+    best = ((A @ np.linalg.lstsq(A, y, rcond=None)[0] - y) ** 2).mean()
+    w = np.zeros(3)
+    for step in range(1, 5001):
+        error = A @ w - y
+        w -= rate * 2 / 100 * A.T @ error
+        if (error ** 2).mean() < best * 1.01:
+            return step
+    return "more than 5000"
+
+
+X = np.column_stack([size, rooms])
+Z = (X - X.mean(axis=0)) / X.std(axis=0)
+print("raw, rate 0.0001:      ", steps(X, 0.0001))
+print("standardised, rate 0.1:", steps(Z, 0.1))`),
+      { ul: [
+        "Raw sizes are large, so their gradient is large, and only a tiny rate avoids divergence.",
+        "That rate is hopeless for the other weights. Standardised, one rate suits them all."
+      ] },
+      { h: "Stop when it stops improving" },
+      run("stop", "a limit as well, in case it never does", P`
+w, last = 0.0, float("inf")
+for step in range(1, 1001):
+    w -= 0.1 * 2 * (w - 3)
+    loss = (w - 3) ** 2
+    if last - loss < 1e-6:
+        break
+    last = loss
+print(f"stopped after {step} steps at w = {w:.3f}")`),
+      { h: "Mini-batches" },
+      run("batches", "a few rows for each step", P`
+import numpy as np
+
+rng = np.random.default_rng(0)
+x = rng.normal(size=1000)
+y = 3 * x + 2 + rng.normal(0, 0.5, 1000)
+
+w, b = 0.0, 0.0
+for epoch in range(1, 4):
+    order = rng.permutation(1000)
+    for start in range(0, 1000, 50):
+        rows = order[start:start + 50]
+        error = w * x[rows] + b - y[rows]
+        w -= 0.05 * (2 * error * x[rows]).mean()
+        b -= 0.05 * (2 * error).mean()
+    print(f"epoch {epoch}: w = {w:.2f}, b = {b:.2f}")`),
+      { ul: [
+        "A **batch** of 50 gives a rough gradient, twenty times cheaper than the full one.",
+        "One pass over all the rows is an **epoch**. Here each epoch is 20 steps.",
+        "The path wobbles. It still gets there, and huge data sets leave no other choice."
+      ] },
+      page("Pitfalls"),
+      { h: "A bracket left open — SyntaxError" },
+      run("pit-bracket", "Python reports where it opened", P`
+w = 0.0
+for _ in range(10):
+    w -= 0.1 * (2 * (w - 3)
+print(w)`),
+      { h: "Plus instead of minus" },
+      run("pit-plus", "uphill, faster and faster", P`
+w = 0.0
+for step in range(1, 5):
+    w += 0.1 * 2 * (w - 3)
+    print(f"{w:.2f}", end="  ")
+print("the lowest point is 3")`),
+      { h: "A rate that is too big" },
+      run("pit-rate", "a loss that grows is the sign", P`
+import numpy as np
+
+x = np.array([1.0, 2, 3, 4, 5])
+y = 2 * x
+w = 0.0
+for step in range(5):
+    error = w * x - y
+    print(f"loss {(error ** 2).mean():.1f}")
+    w -= 0.1 * (2 * error * x).mean()`),
+      { h: "The second gradient sees the new weight" },
+      run("pit-order", "work out both first, then change both", P`
+x, y, rate = 2.0, 10.0, 0.1
+
+w, b = 0.0, 0.0
+w -= rate * 2 * (w * x + b - y) * x
+b -= rate * 2 * (w * x + b - y)        # w has already moved
+print(f"mixed:    w = {w:.1f}, b = {b:.1f}")
+
+w, b = 0.0, 0.0
+error = w * x + b - y
+w, b = w - rate * 2 * error * x, b - rate * 2 * error
+print(f"together: w = {w:.1f}, b = {b:.1f}")`),
+      { h: "The missing .T — ValueError" },
+      run("pit-transpose", "four columns against twenty errors", P`
+import numpy as np
+
+A = np.ones((20, 4))
+error = np.ones(20)
+print(A @ error)`),
+      page("Connections"),
+      { ul: [
+        "**Back:** PB1.3 for the loss, PB1.2 for standardising.",
+        "**Maths:** differentiation and the chain rule. A gradient of 0 marks a stationary point. For this loss there is one, and it is the minimum.",
+        "**Next:** PB1.5 changes the model and the loss. The loop stays the same.",
+        "**Later:** PB1.10 finds the gradients of a whole network."
+      ] },
+      page("Good practice"),
+      { ul: [
+        "Print the loss every so often. It should fall, quickly and then slowly.",
+        "Try rates a factor of ten apart: 1, 0.1, 0.01. Keep the largest that falls smoothly.",
+        "Standardise first.",
+        "Check a new gradient with finite differences once, on a small example."
+      ] },
+      page("Practise"),
+      { ul: [ "**Tasks:** *A few steps down* and *Fit by walking*." ] },
+      page("Quick reference"),
+      { table: { head: ["You want", "Write"], rows: [
+        ["one step", "`w -= rate * grad`"],
+        ["the gradient of MSE for w", "`(2 * error * x).mean()`"],
+        ["and for b", "`(2 * error).mean()`"],
+        ["for every weight", "`2 / n * A.T @ (A @ w - y)`"],
+        ["a check on weight i", "`(loss(w + nudge) - loss(w - nudge)) / (2 * h)`"],
+        ["batches", "`order[start:start + size]` of a new shuffle each epoch"],
+        ["loss grows", "make the rate smaller; check the sign"]
+      ] } }
+    ],
+    practice: {
+      predict: [
+        { id: "p1", src: P`
+w = 10.0
+for _ in range(2):
+    w -= 0.5 * 2 * (w - 4)
+    print(w)`, why: "The gradient at 10 is 12, and half of it is 6: straight to the bottom. There the slope is 0.", concepts: ["ml-descent"] },
+        { id: "p2", src: P`
+import numpy as np
+x = np.array([1.0, 2.0])
+y = np.array([3.0, 5.0])
+error = 0 * x + 0 - y
+print((2 * error * x).mean(), (2 * error).mean())`, why: "The errors are -3 and -5. Both gradients are negative, so both weights will grow.", concepts: ["ml-gradient"] },
+        { id: "p3", src: P`
+w = 1.0
+for _ in range(3):
+    w -= 1.5 * 2 * w
+    print(w)`, why: "The loss is w², lowest at 0. The rate is too big, so each step lands twice as far away on the other side.", concepts: ["ml-descent"] }
+      ],
+      fill: [ { id: "f1", q: "Fill the gap so the gradient has one number a weight.", src: "import numpy as np\n\nA = np.array([[1.0, 1], [2.0, 1], [3.0, 1]])\ny = np.array([3.0, 5, 7])\nw = np.zeros(2)\ngrad = 2 / 3 * A@@ @ (A @ w - y)\nprint(np.round(grad, 2))", out: "[-22.67 -10.  ]", answer: ".T", concepts: ["ml-gradient"] } ],
+      bug: [ { id: "b1", q: "It should walk to the bottom and print 3.00.", src: "w = 0.0\nfor _ in range(100):\n    w = w + 0.1 * 2 * (w - 3)\nprint(f\"{w:.2f}\")", out: "3.00", fixedText: "prints 3.00", why: "The gradient points uphill, so take it away: `w - 0.1 * ...`.", concepts: ["ml-descent"] } ]
+    },
+    flashcards: [
+      ["One step of gradient descent?", "`w -= rate * gradient`"],
+      ["Why minus?", "The gradient points uphill."],
+      ["The learning rate is too big. What do you see?", "The loss goes up: it diverges."],
+      ["The gradient of MSE for `w` in `w * x + b`?", "The mean of `2 * error * x`, with error = guess - y."],
+      ["Why check with finite differences?", "To find a mistake in the gradient formula."],
+      ["Why standardise first?", "One learning rate then suits every weight."],
+      ["An epoch?", "One pass over all the training rows."]
+    ],
+    quiz: [
+      { q: "The gradient at the current `w` is -6. The next `w` will be…", opts: ["larger", "smaller", "the same", "zero, since the slope is negative"], ans: 0, why: "Taking away a negative number adds." },
+      { q: "The loss prints 40, 90, 210, 480. First thing to try?", opts: ["More steps, because it is still moving", "A larger batch", "A new seed", "A smaller learning rate"], ans: 3, why: "A growing loss is what divergence looks like." },
+      { q: "A mini-batch step uses…", opts: ["one weight only", "some of the rows", "all the rows, but only some of the features", "the test rows"], ans: 1, why: "A rough gradient from a few rows, and many more steps." },
+      { q: "`A` is (500, 8) and `error` is (500,). The gradient is…", opts: ["`A @ error`, 500 numbers", "`error @ error`, 1 number", "`A.T @ error`, 8 numbers", "`A * error`, 4,000 numbers"], ans: 2, why: "One number for each of the 8 weights." }
+    ]
+  });
+
+  K.add({ tasks: {
+    "PB1.4-steps": { lesson: "PB1.4", title: "A few steps down", tier: "warm-up", minutes: 12, concepts: ["ml-descent"], requires: ["py-for", "py-fstring"],
+      statement: ["The loss is `(w - t) ** 2 + 1`. One line gives `t`, the starting `w`, the learning rate and the number of steps.", "After each step print `w` and the loss there, both to three decimal places. Then print `closer` if the last `w` is nearer to `t` than the start was, else `diverged`."],
+      starter: "t, w, rate, steps = input().split()\nt, w, rate, steps = float(t), float(w), float(rate), int(steps)\n",
+      examples: [{ stdin: "3 0 0.1 3", out: "0.600 6.760\n1.080 4.686\n1.464 3.359\ncloser" }],
+      hidden: [{ stdin: "2 1 1.5 3", out: "4.000 5.000\n-2.000 17.000\n10.000 65.000\ndiverged" }, { stdin: "-1 4 0.5 2", out: "-1.000 1.000\n-1.000 1.000\ncloser" }],
+      hints: ["The + 1 moves the curve up but does not change its slope: the gradient is 2 * (w - t).", "w -= rate * 2 * (w - t), then print w and the loss.", "Keep the start in its own name, and compare abs(w - t) with abs(start - t)."],
+      answer: P`
+t, w, rate, steps = input().split()
+t, w, rate, steps = float(t), float(w), float(rate), int(steps)
+start = w
+for _ in range(steps):
+    w -= rate * 2 * (w - t)
+    print(f"{w:.3f} {(w - t) ** 2 + 1:.3f}")
+print("closer" if abs(w - t) < abs(start - t) else "diverged")` },
+    "PB1.4-fit": { lesson: "PB1.4", title: "Fit by walking", tier: "core", minutes: 20, concepts: ["ml-gradient", "ml-descent"], requires: ["ml-mse"],
+      statement: ["Three lines: the x values, the y values, then a learning rate and a number of steps.", "Start with `w = 0` and `b = 0`, and take that many steps down the mean squared error of `w * x + b`, using every point in each step. Change both together.", "Print `start L` (the loss before any step), then `w W`, `b B` and `end L`, all to three decimal places."],
+      starter: "import numpy as np\n\nx = np.array(input().split(), dtype=float)\ny = np.array(input().split(), dtype=float)\nrate, steps = input().split()\nrate, steps = float(rate), int(steps)\n",
+      examples: [{ stdin: "1 2 3 4 5\n52 55 61 64 68\n0.05 100", out: "start 3634.000\nw 6.278\nb 39.838\nend 11.629" }],
+      hidden: [{ stdin: "0 1 2\n1 3 5\n0.1 1", out: "start 11.667\nw 0.867\nb 0.600\nend 3.207" }, { stdin: "1 2\n3 3\n0.1 2", out: "start 9.000\nw 1.170\nb 0.810\nend 0.531" }],
+      rules: [avoid(/lstsq|polyfit/, "Walk there: no ready-made fit.")],
+      hints: ["error = w * x + b - y, at the top of the loop.", "dw = (2 * error * x).mean() and db = (2 * error).mean(), both before you change anything.", "Write loss(w, b) once, and call it before and after the loop."],
+      answer: P`
+import numpy as np
+
+x = np.array(input().split(), dtype=float)
+y = np.array(input().split(), dtype=float)
+rate, steps = input().split()
+rate, steps = float(rate), int(steps)
+
+
+def loss(w, b):
+    return ((w * x + b - y) ** 2).mean()
+
+
+w, b = 0.0, 0.0
+print(f"start {loss(w, b):.3f}")
+for _ in range(steps):
+    error = w * x + b - y
+    dw = (2 * error * x).mean()
+    db = (2 * error).mean()
+    w -= rate * dw
+    b -= rate * db
+print(f"w {w:.3f}")
+print(f"b {b:.3f}")
+print(f"end {loss(w, b):.3f}")` }
+  } });
+
+  K.add({ cards: {
+    "pb14-step": { lesson: "PB1.4", kind: "predict", concepts: ["ml-descent"], vary: function (r) {
+      var t = 1 + r(9), w = t + pick(r, [-8, -4, 4, 8]), rate = pick(r, ["0.25", "0.5", "0.125", "1.0"]);
+      return { prompt: "What does this print?", src: "w = " + w + ".0\nfor _ in range(2):\n    w -= " + rate + " * 2 * (w - " + t + ")\n    print(w)", why: "Each step takes away the rate times the slope, 2 * (w - " + t + ")." }; } },
+    "pb14-grad": { lesson: "PB1.4", kind: "write", concepts: ["ml-gradient"], vary: function (r) {
+      var one = function () { var x = [1 + r(5), 1 + r(5), 2 + r(5), 1 + r(3)], y = some(r, 4, 0, 12), w = r(5) - 1, b = 1 + r(4), dw = 0, db = 0;
+        x.forEach(function (v, i) { var e = w * v + b - y[i]; dw += 2 * e * v; db += 2 * e; });
+        return { stdin: x.join(" ") + "\n" + y.join(" ") + "\n" + w + " " + b, out: (dw / 4).toFixed(2) + "\n" + (db / 4).toFixed(2) }; };
+      return { prompt: "The lines are x values, y values, then `w` and `b`. For the mean squared error of `w * x + b`, print its gradient for w, then for b, to 2 decimal places.", starter: "import numpy as np\n\nx = np.array(input().split(), dtype=float)\ny = np.array(input().split(), dtype=float)\nw, b = map(float, input().split())\n",
+        cases: [one(), one()], answer: "import numpy as np\n\nx = np.array(input().split(), dtype=float)\ny = np.array(input().split(), dtype=float)\nw, b = map(float, input().split())\nerror = w * x + b - y\nprint(f\"{(2 * error * x).mean():.2f}\")\nprint(f\"{(2 * error).mean():.2f}\")" }; } }
+  } });
 })();
