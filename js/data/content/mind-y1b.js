@@ -69,7 +69,7 @@
         { h: "Not a recording: a rebuild" },
         { list: ["You don't store a film of your day.", "You store pieces: what it meant, a few details, how it felt.", "To remember, you put the scene together again from those pieces.", "Where a piece is missing, something likely goes in."] },
         { p: "Say you try to recall a café you sat in last week. Three things go into the picture:" },
-        { table: { head: ["Where it comes from", "What it adds", "Was it there?"], rows: [["What you noticed", "a chipped blue cup", "Yes"], ["What cafés are usually like", "an apron on the barista", "You never looked"], ["What a friend said later", "\"that awful music\"", "You only heard it from her"]] } },
+        { table: { head: ["Where it comes from", "What it adds", "Was it there?"], rows: [["What you noticed", "a chipped blue cup", "Yes"], ["What cafés are usually like", "an apron on the barista", "No. You filled it in"], ["What a friend said later", "\"that awful music\"", "You only heard it from her"]] } },
         { list: ["In your head, all three look the same.", "Nothing marks the apron as a guess."] },
         { h: "The outline that fills the gaps" },
         { p: "A schema is your outline of how something usually goes. You have one for cafés, lessons, birthdays and boss fights." },
