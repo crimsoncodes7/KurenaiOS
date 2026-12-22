@@ -277,6 +277,28 @@
       ["T3.11", "Answers with citations", "Build the prompt from sources, check every citation, and say so when the notes do not answer."],
       ["T3.12", "Evaluating an AI feature", "Measure retrieval and answers on a fixed set, so a change can be judged."]
     ] },
+    /* the deepening modules (docs/code-plan.md §3.2): a part names its
+       module in `track`, as a track's parts do */
+    { ref: "D1A", track: "D1", title: "The language, further", strands: ["L"], where: "sandbox", lessons: [
+      ["D1.1", "Iterators and yield", "Write a sequence as a method that pauses, and see what the compiler makes of it."],
+      ["D1.2", "Deferred execution", "Know when a query runs, how often, and what it sees when it does."],
+      ["D1.3", "Extension members, operators and indexers", "Add to types you do not own, and give your own types +, == and []."],
+      ["D1.4", "Patterns in depth", "Combine list, property and relational patterns, and let the compiler find the case you forgot."],
+      ["D1.5", "Immutability", "Use readonly, init, records and immutable collections, and know what each one really stops."]
+    ] },
+    { ref: "D1B", track: "D1", title: "Memory", strands: ["L", "S"], where: "sandbox", lessons: [
+      ["D1.6", "Structs, copies and layout", "Predict every copy, size a struct, and choose between struct, class and record struct."],
+      ["D1.7", "The stack, the heap and the garbage collector", "Say where a value lives, what keeps an object alive, and count what a method allocates."],
+      ["D1.8", "IDisposable, properly", "Release what the collector cannot, in the right order, once, even when something fails."],
+      ["D1.9", "Span and ref struct", "Work on a slice of memory without copying it, inside the rules that keep it safe."]
+    ] },
+    { ref: "D1C", track: "D1", title: "Types and metadata", strands: ["L"], where: "sandbox", lessons: [
+      ["D1.10", "Constraints and variance", "Say what a type parameter must do, and why a list of cats is not a list of animals."],
+      ["D1.11", "Reflection and attributes", "Read a type while the program runs, and act on attributes of your own."],
+      ["D1.12", "Expression trees, a taste", "Hold a lambda as data, read it, and turn it into something else."],
+      ["D1.13", "Source generators, a taste", "See code written by the compiler from your code, and when it beats reflection."],
+      ["D1.14", "Project: MiniLinq and a zero-allocation reader", "Build your own Where, Select, Take and GroupBy, then a CSV reader that allocates nothing."]
+    ] },
     /* the Python path (docs/code-plan.md §3.6, docs/python-plan.md) */
     { ref: "PY1", track: "PY", title: "Python from C#", strands: ["L"], where: "python", lessons: [
       ["PY1.1", "From Program.cs to main.py", "Run a Python file, print and read text, and let indentation do the work of braces."],
@@ -432,7 +454,9 @@
       /* capstone 2 again, in Python, on its own cases (docs/python-plan.md) */
       CPY: { title: "The gradebook, in Python", where: "python", track: "PY" },
       /* the machine-learning track's, in the app: NumPy only */
-      CPB: { title: "From data to model", where: "python", track: "PB" }
+      CPB: { title: "From data to model", where: "python", track: "PB" },
+      /* the data-analysis track's, in the app: pandas */
+      CPA: { title: "A dashboard of your study data", where: "python", track: "PA" }
     },
     /* optional modules that go further into a core unit (plan §3.2) */
     DEEPENING: [

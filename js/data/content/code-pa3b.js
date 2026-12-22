@@ -426,7 +426,7 @@ print("reject" if abs(z) > 1.96 else "no evidence")`, why: "The mean is 2 standa
       { q: "Pulls are independent at 2%. You have missed 49 times. The chance on pull 50 is…", opts: ["nearly 100%", "2%", "about 64%", "4%"], ans: 1, why: "No memory. 64% is the chance of at least one rare in 50 pulls, seen from the start." },
       { q: "In this lesson's game, after 60 misses…", opts: ["the next pull is more likely to be rare", "nothing at all has changed", "the counter goes back to 0", "the average wait left is shorter"], ans: 3, why: "Each pull is still 1% until the 80th, but that promise is now 20 pulls away." },
       { q: "A game states 1% with pity at 80. You measure 1.8% over a million pulls. This is…", opts: ["what the rule predicts", "proof of a false rate", "too few pulls to judge", "a mistake in the interval"], ans: 0, why: "Pity lifts the overall rate to 1.81%." },
-      { q: "Why put the interval on the waits when there is pity?", opts: ["Waits are whole numbers", "There are more waits than pulls", "The pulls are not independent of each other", "The mean wait is always normal"], ans: 2, why: "The formula for a share needs independent pulls. The waits restart after each rare." }
+      { q: "Why put the interval on the waits when there is pity?", opts: ["Waits are whole numbers", "There are more waits than there are pulls", "The pulls are not independent of each other", "The mean wait is always normal"], ans: 2, why: "The formula for a share needs independent pulls. The waits restart after each rare." }
     ]
   });
 
@@ -570,7 +570,7 @@ def headline(df):
     [205, 211, 206, 194, 212, 211].forEach(function (v, i, a) { if (i) it.push(rule(px(i - 1), py(a[i - 1]), px(i), py(v), "accent", 2.4)); it.push(ftxt(px(i), 300, String(i + 1), { pos: "c", size: 10 })); });
     it.push(rule(416, 286, 620, 286));
     [["fiction", 613], ["factual", 493], ["film", 133]].forEach(function (k, i) { var x = 428 + i * 66, h = k[1] * 0.17; it.push(box(x, 286, x + 46, 286 - h), ftxt(x + 23, 300, k[0], { pos: "c", size: 10 }), ftxt(x + 23, 278 - h, String(k[1]), { pos: "c", size: 10 })); });
-    return { fig: { w: 640, h: 322, items: it, cap: "A sketch of the page, drawn from the values the test below read. On a real page the two charts sit one under the other, and the tick box comes last." } };
+    return { fig: { w: 640, h: 322, items: it, cap: "A sketch of the page as it opens, drawn from the numbers loans.py gives. On a real page the two charts sit one under the other, and the tick box comes last." } };
   })();
 
   K.add({ concepts: {
@@ -588,7 +588,7 @@ def headline(df):
         "A **dashboard** is a page with the numbers, the charts and a few controls, so they can ask for themselves.",
         "**Streamlit** is a library that makes such a page from a Python script, with no HTML."
       ] },
-      call("note", "Two places", [
+      call("info", "Two places", [
         "Streamlit does **not** run in this app. Its page runs on your own computer, and is shown here with what its own test tool printed.",
         "The analysis behind the page does run here. So do the tasks."
       ]),
@@ -1082,7 +1082,7 @@ for line in sys.stdin:
       ftxt(440, 78, "no reminder", { pos: "w" }), box(448, 60, 448 + 14 * 11, 96, "muted"), ftxt(454 + 14 * 11, 78, "14%", { c: "text", b: true }),
       ftxt(440, 138, "reminder", { pos: "w" }), box(448, 120, 448 + 8 * 11, 156, "accent"), ftxt(454 + 8 * 11, 138, "8%", { c: "text", b: true }),
       rule(448, 48, 448, 168), ftxt(448, 186, "share of 600 booked visits missed, in each group", { size: 10.5, pos: "c" }));
-    return { fig: { w: 660, h: 222, items: it, cap: "The same made-up data, twice. Left: every number, and the reader must find the point. Right: one claim, and the chart that supports it." } };
+    return { fig: { w: 660, h: 222, items: it, cap: "The same made-up data, twice. Left: every number (grey is no reminder, colour is a reminder), and the reader must find the point. Right: one claim, and the chart that supports it." } };
   })();
 
   K.add({ concepts: {
@@ -1500,4 +1500,942 @@ print(f"Based on {n1 + n2} people.")` }
         cases: [{ stdin: "", out: (k === 5 ? "True" : "False") + "\n" + k }],
         answer: head + "print((new > old).all())\nprint((new > old).sum())" }; } }
   } });
+
+  /* ================================================================
+     Capstone CPA · A dashboard of your study data (docs/python-plan.md,
+     invariant 104): analysis functions over three messy files, judged in
+     the app; the Streamlit page over them is for the learner's own
+     computer. Two made-up terms, and a tiny third to check by hand. The
+     figures were chosen so that no printed value sits on a rounding edge.
+     ================================================================ */
+  var TERM = {
+    "autumn_sessions.csv": P`
+date,start,subject,minutes
+2025-09-08,18:45,physics,55
+2025-09-08,19:45,computing,45
+2025-09-09,18:00,physics,40
+2025-09-10,17:45,Physics ,70
+2025-09-11,19:15,maths,45
+2025-09-12,18:45,physics,20
+2025-09-15,17:15,CS,25
+2025-09-16,20:30,computing,30
+2025-09-17,16:45,physics,70 min
+2025-09-17,20:45,maths,40
+2025-09-18,17:00,maths,70
+2025-09-18,17:00,MATHS,70
+2025-09-20,16:00,maths,65
+2025-09-22,16:15,computing,55
+2025-09-22,18:30,physics,60
+22/09/2025,20:00,maths,30
+2025-09-24,17:15,maths,65
+2025-09-26,16:30,physics,50
+2025-09-29,20:00,physics,65
+2025-09-30,17:15,computing,30
+2025-09-30,20:30,maths,65
+2025-10-01,17:30,Physics,100
+2025-10-04,20:45,computing,25
+2025-10-06,18:00,physics,55
+2025-10-06,20:30,maths,55
+2025-10-07,16:30,maths,30
+2025-10-08,16:00,maths,
+2025-10-09,16:45,maths,25
+2025-10-09,17:00,physics,65
+2025-10-10,17:30,maths,65
+2025-10-11,18:00,CS,20
+2025-10-11,18:00,CS,20 min
+2025-10-13,16:30,computing,60
+2025-10-13,19:30,physics,50
+2025-10-14,20:45,physics,50
+2025-10-15,16:45,maths,45 min
+2025-10-15,17:00,physics,65
+2025-10-17,16:00,physics,20
+2025-10-20,18:15,physics,65
+2025-10-22,19:45,maths,95
+2025-10-23,19:30,computing,55
+2025-10-23,19:45,maths,90
+2025-10-24,17:45,computing,0
+2025-11-03,18:00,physics,75
+2025-11-03,19:45,maths,60
+2025-11-04,18:15,computing,55
+2025-11-04,19:30,maths,65
+2025-11-05,16:45,maths,70
+2025-11-05,20:45,computing,50
+2025-11-06,19:15,Computing ,50
+2025-11-07,18:45,computing,60
+2025-11-07,20:30,maths,40
+2025-11-08,17:30,maths,45
+2025-11-08,18:45,computing,50
+10/11/2025,20:30,physics,30
+2025-11-11,20:00,computing,30
+2025-11-11,20:15,physics,55
+2025-11-12,17:45,maths,70
+2025-11-12,18:30,physics,80
+2025-11-12,20:30,computing,70
+2025-11-13,17:15,physics,900
+2025-11-13,18:15,maths,55
+2025-11-14,19:00,computing,60 min
+2025-11-18,19:45,physics,35
+2025-11-18,20:15,computing,15
+2025-11-20,17:45,maths,70
+2025-11-21,17:15,physics,65
+2025-11-22,17:45,physics,75
+2025-11-22,18:00,computing,
+2025-11-24,16:30,physics,95
+2025-11-24,17:45,maths,55
+2025-11-25,18:00,physics,65
+2025-11-25,20:00,computing,50
+2025-11-26,17:15,Physics ,45
+2025-11-26,19:15,computing,50
+2025-11-27,16:45,maths,50
+2025-11-27,18:15,computing,65
+27/11/2025,16:45,maths,50
+2025-11-27,18:30,physics,60
+2025-11-28,19:30,computing,20
+2025-11-29,17:45,physics,80
+2025-11-29,19:00,computing,40` + "\n",
+    "autumn_marks.csv": P`
+date,subject,score,out_of
+2025-09-19,maths,13,20
+2025-09-18,computing,30,40
+2025-09-19,physics,15,25
+2025-09-26,maths,17,20
+2025-09-25,computing,,40
+2025-09-26,physics,9,25
+2025-10-03,maths,12,20
+2025-10-02, Computing,30,40
+2025-10-03,physics,13,25
+2025-10-10,maths,19,20
+2025-10-09,computing,31,40
+2025-10-10,physics,44,25
+2025-10-17,maths,15,20
+2025-10-16,computing,30,40
+2025-10-17,physics,12,25
+2025-10-24,maths,18,20
+2025-10-23,computing,28,40
+2025-10-24,physics,9,25
+2025-11-07,maths,18,20
+2025-11-06,computing,absent,40
+2025-11-07,physics,9,25
+2025-11-14,maths,15,20
+2025-11-13,computing,37,40
+2025-11-14,physics,12,25
+2025-11-21,maths,9,20
+2025-11-20,computing,33,40
+2025-11-21,physics,10,25
+2025-11-28,maths,14,20
+2025-11-27,computing,37,40
+2025-11-28,physics,19,25` + "\n",
+    "autumn_recall.csv": P`
+date,subject,forecast,recalled
+2025-09-08,maths,0.60,no
+2025-09-09,maths,0.72,yes
+2025-09-09,physics,0.56,yes
+2025-09-10,physics,0.66,yes
+2025-09-10,maths,0.67,yes
+2025-09-10,computing,0.63,Yes
+2025-09-11,maths,0.86,no
+2025-09-11,physics,0.92,yes
+2025-09-12,computing,0.68,no
+2025-09-12,maths,0.86,no
+2025-09-12,maths,0.74,yes
+2025-09-12,physics,0.86,yes
+2025-09-12,physics,76,no
+2025-09-13,maths,0.94,yes
+2025-09-13,maths,0.72,yes
+2025-09-13,computing,0.96,yes
+2025-09-15,maths,0.92,yes
+2025-09-15,maths,0.63,no
+2025-09-16,maths,0.69,yes
+2025-09-17,physics,0.59,no
+2025-09-17,computing,0.66,yes
+2025-09-17,physics,0.69,no
+2025-09-18,computing,0.88,yes
+2025-09-18,computing,0.94,yes
+2025-09-18,physics,0.89,yes
+2025-09-18,maths,0.76,no
+2025-09-19,maths,0.91,no
+2025-09-19,computing,0.65,yes
+2025-09-19,physics,0.91,no
+2025-09-20,physics,0.83,yes
+2025-09-20,maths,0.98,yes
+2025-09-20,physics,0.87,yes
+2025-09-22,maths,0.62,yes
+2025-09-22,maths,0.71,
+2025-09-22,computing,0.87,no
+2025-09-23,physics,0.97,yes
+2025-09-23,computing,0.80,yes
+2025-09-23,physics,0.92,yes
+2025-09-23,computing,0.58,no
+2025-09-23,physics,0.85,no
+2025-09-23,maths,0.98,no
+2025-09-23,physics,0.90,no
+2025-09-24,computing,0.79,yes
+2025-09-24,computing,0.65,yes
+2025-09-25,maths,0.95,yes
+2025-09-25,maths,0.76,yes
+2025-09-27,computing,0.65,yes
+2025-09-27,maths,0.88,no
+2025-09-29,computing,0.85,yes
+2025-09-29,maths,0.69,no
+2025-09-29,computing,0.67,no
+2025-09-29,computing,0.92,yes
+2025-09-30,physics,0.78,yes
+2025-09-30,physics,0.76,no
+2025-09-30,physics,0.70,no
+2025-10-01,maths,0.94,yes
+2025-10-02,maths,0.98,yes
+2025-10-02,computing,0.78,no
+2025-10-02,physics,0.60,yes
+2025-10-03,physics,0.96,yes
+2025-10-04,computing,0.94,Yes
+2025-10-04,computing,0.86,yes
+2025-10-04,physics,0.59,yes
+2025-10-04,computing,0.97,yes
+2025-10-06,maths,0.88,no
+2025-10-06,physics,0.75,yes
+2025-10-07,maths,0.62,yes
+2025-10-08,computing,0.65,yes
+2025-10-08,physics,0.56,yes
+2025-10-09,physics,0.69,yes
+2025-10-09,physics,0.96,yes
+2025-10-09,maths,0.68,yes
+2025-10-09,maths,0.63,yes
+2025-10-10,physics,0.95,no
+2025-10-10,computing,0.61,no
+2025-10-10,physics,0.81,yes
+2025-10-10,computing,0.88,yes
+2025-10-10,maths,0.74,yes
+2025-10-10,computing,0.97,yes
+2025-10-11,maths,0.99,no
+2025-10-13,maths,0.58,yes
+2025-10-13,maths,0.76,no
+2025-10-13,physics,0.85,yes
+2025-10-13,computing,0.88,yes
+2025-10-14,computing,0.62,yes
+2025-10-14,computing,0.87,yes
+2025-10-14,maths,0.95,yes
+2025-10-14,maths,0.98,yes
+2025-10-15,computing,0.63,no
+2025-10-15,maths,0.85,yes
+2025-10-16,maths,80,yes
+2025-10-16,computing,0.55,no
+2025-10-17,computing,0.68,yes
+2025-10-17,maths,0.63,no
+2025-10-18,computing,0.58,no
+2025-10-18,physics,0.86,yes
+2025-10-20,maths,0.71,no
+2025-10-20,computing,0.67,no
+2025-10-21,physics,0.60,no
+2025-10-21,maths,0.57,no
+2025-10-21,physics,0.62,yes
+2025-10-21,computing,0.72,
+2025-10-22,maths,0.89,no
+2025-10-22,computing,0.93,yes
+2025-10-23,physics,0.70,yes
+2025-10-23,maths,0.76,yes
+2025-10-23,computing,0.92,yes
+2025-10-24,maths,0.67,no
+2025-10-24,maths,0.87,yes
+2025-10-25,computing,0.86,yes
+2025-10-25,computing,0.65,yes
+2025-10-25,physics,0.68,no
+2025-11-03,maths,0.68,no
+2025-11-03,maths,0.79,no
+2025-11-03,maths,0.83,yes
+2025-11-04,physics,0.65,yes
+2025-11-04,computing,0.60,no
+2025-11-04,maths,0.91,yes
+2025-11-05,computing,0.82,yes
+2025-11-06,computing,0.77,no
+2025-11-06,computing,0.85,no
+2025-11-06,computing,0.80,yes
+2025-11-06,maths,0.57,yes
+2025-11-07,maths,0.82,yes
+2025-11-07,computing,0.66,no
+2025-11-07,computing,0.72,yes
+2025-11-08,maths,0.95,yes
+2025-11-08,maths,0.65,yes
+2025-11-10,computing,0.89,yes
+2025-11-10,physics,0.79,no
+2025-11-12,maths,0.58,yes
+2025-11-12,physics,0.65,yes
+2025-11-12,computing,0.91,yes
+2025-11-12,physics,0.61,yes
+2025-11-13,maths,0.58,yes
+2025-11-13,computing,0.80,yes
+2025-11-13,physics,0.99,yes
+2025-11-13,maths,0.80,yes
+2025-11-13,physics,0.79,yes
+2025-11-13,physics,0.59,no
+2025-11-13,physics,64,no
+2025-11-14,maths,0.58,no
+2025-11-14,maths,0.94,yes
+2025-11-14,computing,0.81,yes
+2025-11-17,maths,0.75,yes
+2025-11-17,maths,0.65,no
+2025-11-17,computing,0.62,yes
+2025-11-17,physics,0.90,yes
+2025-11-18,physics,0.97,yes
+2025-11-18,physics,0.82,yes
+2025-11-18,computing,0.59,no
+2025-11-18,maths,0.78,no
+2025-11-19,maths,0.81,no
+2025-11-19,maths,0.80,yes
+2025-11-20,physics,0.69,yes
+2025-11-20,computing,0.59,yes
+2025-11-20,physics,0.59,no
+2025-11-20,physics,0.68,yes
+2025-11-22,maths,0.82,yes
+2025-11-22,maths,0.78,no
+2025-11-24,computing,0.87,yes
+2025-11-24,maths,0.83,yes
+2025-11-24,maths,0.67,no
+2025-11-24,computing,0.90,yes
+2025-11-25,computing,0.72,no
+2025-11-25,physics,0.66,no
+2025-11-26,maths,0.93,yes
+2025-11-26,maths,0.98,yes
+2025-11-27,computing,0.65,no
+2025-11-28,computing,0.84,yes
+2025-11-29,physics,0.88,yes
+2025-11-29,physics,0.62,no
+2025-11-29,maths,0.57,yes
+2025-11-29,computing,0.98,yes
+2025-11-29,physics,0.55,yes
+2025-11-29,physics,0.95,yes` + "\n",
+    "spring_sessions.csv": P`
+date,start,subject,minutes
+2026-01-12,17:00,maths,65
+2026-01-12,18:15,history,40
+2026-01-13,19:30,Maths,65
+2026-01-13,20:30,french,35
+2026-01-13,20:30,french,35 min
+2026-01-13,20:45,history,15
+2026-01-14,20:15,history,30 min
+2026-01-15,18:45,maths,40
+15/01/2026,20:15,french,40
+2026-01-16,16:30,history,15
+2026-01-17,20:45,French ,55
+2026-01-17,21:00,history,45
+2026-01-19,17:30,french,30
+2026-01-19,20:15,history,
+2026-01-21,17:00,history,55
+2026-01-21,20:15,french,25
+2026-01-22,19:15,history,20
+2026-01-22,19:30,maths,45
+2026-01-23,17:00,history,720
+2026-01-23,17:15,french,35
+2026-01-24,16:15,history,65
+2026-01-26,19:30,maths,50
+2026-01-27,17:45,maths,70 min
+2026-01-28,16:15,maths,55
+2026-01-28,19:15,history,30
+2026-01-28,19:15,HISTORY,30
+2026-01-29,19:15,french,20
+2026-01-30,17:30,maths,40
+2026-01-31,17:30,french,30
+2026-02-02,20:45,history,55
+2026-02-03,17:45,history,40
+2026-02-03,19:15,french,30
+2026-02-05,17:30,maths,15
+2026-02-05,19:00,history,55
+2026-02-05,20:45,french,35
+2026-02-06,16:30,french,40
+2026-02-07,16:45,maths,75
+2026-02-09,19:15,french,45
+2026-02-10,20:45,french,45
+2026-02-12,16:00,maths,35
+2026-02-12,16:45,history,55
+2026-02-12,17:15,french,35
+2026-02-13,17:45,history,65
+2026-02-13,19:30,french,35
+2026-02-14,20:45,maths,70
+2026-02-23,16:30,maths,55
+2026-02-23,16:45,history,40
+2026-02-26,17:45,maths,45
+2026-02-27,19:45,history,60
+2026-02-28,16:00,french,55
+2026-03-03,18:00,french,25
+2026-03-03,18:45,maths,35
+2026-03-06,17:15,maths,50
+2026-03-07,16:15,history,15
+2026-03-07,18:30,maths,60
+2026-03-07,19:00,french,55` + "\n",
+    "spring_marks.csv": P`
+date,subject,score,out_of
+2026-01-22,history,30,40
+2026-01-23,maths,18,25
+2026-01-30,french,13,20
+2026-01-29,history,absent,40
+2026-01-30,maths,15,25
+2026-02-05, History,25,40
+2026-02-06,maths,14,25
+2026-02-12,history,29,40
+2026-02-13,maths,31,25
+2026-02-27,french,11,20
+2026-02-26,history,32,40
+2026-02-27,maths,13,25
+2026-03-05,history,26,40
+2026-03-06,maths,16,25` + "\n",
+    "spring_recall.csv": P`
+date,subject,forecast,recalled
+2026-01-12,french,0.78,no
+2026-01-13,french,0.75,no
+2026-01-13,maths,0.88,yes
+2026-01-13,french,0.96,yes
+2026-01-14,maths,0.95,yes
+2026-01-14,maths,0.83,yes
+2026-01-14,maths,0.71,yes
+2026-01-14,maths,0.97,yes
+2026-01-16,history,0.96,yes
+2026-01-16,history,0.80,Yes
+2026-01-16,french,75,no
+2026-01-20,french,0.94,yes
+2026-01-20,french,0.95,yes
+2026-01-20,maths,0.96,yes
+2026-01-21,french,0.98,yes
+2026-01-22,maths,0.72,yes
+2026-01-23,history,0.86,yes
+2026-01-24,maths,0.86,yes
+2026-01-24,history,0.91,yes
+2026-01-24,history,0.83,yes
+2026-01-24,maths,0.78,
+2026-01-24,maths,0.95,yes
+2026-01-26,history,0.90,yes
+2026-01-26,french,0.96,yes
+2026-01-27,french,0.73,yes
+2026-01-27,history,0.92,yes
+2026-01-27,french,0.89,no
+2026-01-27,maths,0.87,yes
+2026-01-28,french,0.83,yes
+2026-01-28,french,0.91,yes
+2026-01-29,history,0.91,yes
+2026-01-31,french,0.71,yes
+2026-01-31,french,0.85,no
+2026-02-02,history,0.85,yes
+2026-02-02,french,0.83,yes
+2026-02-02,maths,0.96,yes
+2026-02-03,maths,0.89,yes
+2026-02-05,french,0.75,no
+2026-02-05,french,0.79,yes
+2026-02-06,french,0.91,yes
+2026-02-06,french,0.84,no
+2026-02-07,maths,0.83,yes
+2026-02-07,history,0.95,yes
+2026-02-07,french,0.79,yes
+2026-02-09,maths,0.73,
+2026-02-09,history,0.73,yes
+2026-02-10,maths,0.77,yes
+2026-02-10,french,0.94,yes
+2026-02-11,french,0.72,no
+2026-02-12,french,0.88,yes
+2026-02-12,maths,0.85,yes
+2026-02-13,maths,0.78,yes
+2026-02-13,french,0.85,yes
+2026-02-14,french,0.77,no
+2026-02-14,history,0.79,yes
+2026-02-23,history,0.96,yes
+2026-02-23,history,0.97,yes
+2026-02-25,maths,0.87,yes
+2026-02-25,maths,0.72,yes
+2026-02-25,french,0.97,yes
+2026-02-26,history,0.80,yes
+2026-02-26,history,0.78,
+2026-02-27,french,0.81,yes
+2026-02-27,french,0.97,yes
+2026-02-27,maths,0.93,yes
+2026-02-28,history,0.79,no
+2026-03-02,history,0.72,yes
+2026-03-02,history,0.71,yes
+2026-03-03,history,0.87,yes
+2026-03-03,history,0.83,yes
+2026-03-04,maths,0.94,yes
+2026-03-04,history,0.95,yes
+2026-03-04,maths,0.76,yes
+2026-03-04,history,0.87,yes
+2026-03-05,maths,0.92,yes
+2026-03-06,maths,0.95,yes
+2026-03-07,maths,0.89,no` + "\n",
+    "trial_sessions.csv": P`
+date,start,subject,minutes
+2025-06-02,17:00,art,30
+2025-06-03,16:30,Biology ,45 min
+03/06/2025,16:30,biology,45
+2025-06-04,18:00,art,
+2025-06-05,17:15,ART,60
+2025-06-10,17:00,biology,45
+2025-06-24,19:00,biology,40
+2025-06-26,17:00,art,40` + "\n",
+    "trial_marks.csv": P`
+date,subject,score,out_of
+2025-06-06,art,15,20
+2025-06-06,biology,12,20
+2025-06-17,biology,11,20
+2025-06-24,Biology ,13,25
+2025-06-27,biology,absent,20
+2025-06-27,art,21,20
+2025-06-28,art,17,20` + "\n",
+    "trial_recall.csv": P`
+date,subject,forecast,recalled
+2025-06-03,art,0.50,yes
+2025-06-04,biology,0.60,yes
+2025-06-05,art,0.65,Yes
+2025-06-05,art,0.65,yes
+2025-06-10,biology,80,yes
+2025-06-11,biology,0.82,
+2025-06-24,biology,0.70,yes
+2025-06-25,art,0.55,yes
+2025-06-26,art,0.60,yes
+2025-06-27,biology,0.45,yes
+2025-06-27,art,90,no` + "\n"
+  };
+
+  K.capstone("CPA", {
+    minutes: 300,
+    summary: "Three messy files from a term of study become a few checked findings: where the time went, how well recall was forecast, and what went with better marks.",
+    fs: TERM,
+    quiz: [
+      { q: "`df.drop_duplicates()` is run before the text is tidied. `Maths` and `maths ` in two copies of one row…", opts: ["count as one row", "stop the program", "stay as two rows", "both disappear"], ans: 2, lesson: "PA1.5", why: "They are different text. Tidy first, then look for repeats." },
+      { q: "You group by week, and nothing was studied in half term. That week…", opts: ["is missing until you add it", "shows as 0", "shows as NaN", "joins the week before"], ans: 0, lesson: "PA2.1", why: "groupby only knows the weeks it meets. Reindex over every week, with 0 for none." },
+      { q: "Of 100 cards, 80 were recalled. A rough 95% interval for the true share is…", opts: ["79% to 81%", "60% to 100%", "76% to 84%", "72% to 88%"], ans: 3, lesson: "PA3.5", why: "1.96 × √(0.8 × 0.2 / 100) is about 0.08." },
+      { q: "Within each subject, more time goes with better marks. All together, r is close to 0. Why?", opts: ["The sums must be wrong", "The subject with most time has the lowest marks", "There are too many marks", "r cannot be used twice"], ans: 1, lesson: "PA3.4", why: "The subject is a confounder. Compare like with like: one subject at a time." },
+      { q: "The best first line for a summary is…", opts: ["what you found, with its number", "how the files were cleaned", "which library you used", "the limits of the data"], ans: 0, lesson: "PA3.7", why: "The finding first. The rest supports it." }
+    ],
+    brief: [
+      "Someone kept a term of study data: their **sessions**, their **marks**, and a **forecast** for each flashcard of how likely they were to remember it. The files are messy. Turn them into findings you would be willing to act on.",
+      "`main.py` reads commands, one a line, and answers each. Use pandas. All the data is **made up** for this capstone.",
+      { h: "The files" },
+      "There are three terms: `autumn`, `spring` and `trial`. Each has three files, such as `autumn_sessions.csv`. `trial` is small enough to check by hand, so start with it.",
+      { table: { head: ["File", "Columns", "One row is"], rows: [
+        ["`<term>_sessions.csv`", "`date`, `start`, `subject`, `minutes`", "one study session"],
+        ["`<term>_marks.csv`", "`date`, `subject`, `score`, `out_of`", "one test"],
+        ["`<term>_recall.csv`", "`date`, `subject`, `forecast`, `recalled`", "one flashcard: the forecast chance of remembering it, then `yes` or `no`"]
+      ] } },
+      { h: "Cleaning, in this order" },
+      { ul: [
+        "**Every file:** strip the spaces round every value. Put `subject` in lower case. `cs` means `computing`.",
+        "**Dates** are written `2025-09-08`. A few in sessions are day first, `08/09/2025`, which is the same day.",
+        "**Minutes** sometimes have a unit, such as `45 min`. Remove it.",
+        "**Sessions:** remove a row when an earlier row now has all the same values (`repeated`). Then remove rows with no minutes (`no minutes`). Then remove rows with under 1 or over 300 minutes (`impossible`).",
+        "**Marks:** a score that is empty or `absent` is no score: remove the row (`no score`). Then remove rows where the score is below 0 or above `out_of` (`impossible`).",
+        "**Recall:** a forecast above 1 was typed as a percentage: 85 means 0.85. Remove rows with nothing in `recalled` (`no answer`). `Yes` and `yes` are the same.",
+        "Do **not** remove repeats from marks or recall. Two cards on one day may have the same values."
+      ] },
+      { h: "Time" },
+      { ul: [
+        "`subjects` lists each subject's time, its share of all the time, and its number of sessions. Most time first; equal times go A to Z.",
+        "A week starts on a **Monday**, and is named by that Monday's date.",
+        "`weeks` lists every week from the first session's to the last session's, in order. A week with no sessions is still a week, with `0 h 00`.",
+        "Print time as hours and minutes, with two figures for the minutes: 125 minutes is `2 h 05`."
+      ] },
+      { h: "Recall against forecast" },
+      { ul: [
+        "Put the cards in four bands by forecast: `under 0.70`, `0.70 to 0.79`, `0.80 to 0.89`, `0.90 and over`. A forecast of exactly 0.80 is in the third.",
+        "For each band, give the number of cards, the mean forecast, the share recalled, and the **gap**: share recalled minus mean forecast, in percentage points. A band with nothing in it says `no cards`.",
+        "Then the same for `all` the cards.",
+        "The **verdict** is about all the cards. Let p be the share recalled, n the number of cards, and m = 1.96 × √(p(1 − p) / n).",
+        "If p + m is below the mean forecast: `forgetting more than forecast`. If p − m is above it: `remembering more than forecast`. If neither: `in line with the forecast`."
+      ] },
+      { h: "Marks and time" },
+      { ul: [
+        "A mark's percentage is 100 × score / out_of.",
+        "Its **time before** is the minutes spent on that subject in the **7 days before** the test: from 7 days earlier up to the day before. The day of the test does not count. It may be 0.",
+        "For each subject, A to Z, give the number of marks, the mean percentage, and r: the correlation (PA3.4) between time before and percentage.",
+        "With fewer than 3 marks, or when all the times or all the percentages are the same, there is no r. Print `too few to say`.",
+        "Then a line called `together`, with every mark in one group.",
+        "The next line counts the subjects with r above 0, out of the subjects that have an r. Do not count `together`. If no subject has an r, the line is `Too few marks to compare with time.`",
+        "The last line is always the same. These numbers show an **association**. Nobody chose the study time at random, so they cannot show a cause."
+      ] },
+      { h: "The summary" },
+      { ul: [
+        "`most on` is the first subject in `subjects`. The busiest week is the one with the most minutes; if two are equal, the earlier.",
+        "`Marks` gives the mean of every mark's percentage, then the words of the count line from `marks` with a small first letter and no full stop.",
+        "`Left out` counts the rows removed from all three files, out of all the rows read.",
+        "The `Limits` line is always the same."
+      ] },
+      { h: "The commands" },
+      { table: { head: ["Command", "Answer"], rows: [
+        ["`load <term>`", "cleans the three files and counts what was removed, as in milestone 1"],
+        ["`subjects`", "time by subject"],
+        ["`weeks`", "time by week, then the total"],
+        ["`recall`", "recall against forecast, then the verdict"],
+        ["`marks`", "marks and the time before them"],
+        ["`summary`", "the findings"],
+        ["`help`", "`Commands: load <term>, subjects, weeks, recall, marks, summary, help, quit`"],
+        ["`quit`", "`Goodbye.` and the program ends"]
+      ] } },
+      { ul: [ "A command may be in capitals. A blank line is ignored. When the input runs out, the program ends quietly.", "Extra spaces between words or numbers matter only at the start of a line and inside it: match the layout below." ] },
+      { h: "The layout" },
+      { table: { head: ["Line", "How it is spaced"], rows: [
+        ["`subjects`", "name left-aligned in 10, time right-aligned in 9, share in 5, sessions in 4, then ` sessions`"],
+        ["`weeks`", "the date, then the time right-aligned in 9"],
+        ["`recall`", "band left-aligned in 14, cards right-aligned in 3, then ` cards, forecast `…"],
+        ["`marks`", "name left-aligned in 10, marks right-aligned in 3, then ` marks, mean `…"]
+      ] } },
+      { ul: [
+        "Shares and percentages print as whole numbers. The gap is a whole number with its sign, and r has its sign and two decimal places.",
+        "Round **only when you print**. So a gap may differ by 1 from the two rounded numbers beside it.",
+        "Always write `cards`, `marks`, `sessions`, `weeks` and `subjects`, even after a 1."
+      ] },
+      { h: "When something is missing" },
+      { table: { head: ["What happened", "What to print"], rows: [
+        ["no files for that term", "`No files for winter.` (what was loaded before stays)"],
+        ["`load` alone", "`Load which term?`"],
+        ["a command that needs data, before a load", "`Load a term first.`"],
+        ["anything else, loaded or not", "`Unknown command: dance. Type help.`"]
+      ] } },
+      call("tip", "Keep the numbers apart from the words", [
+        "Write functions that return tables and numbers, and other functions that turn them into lines.",
+        "`summary` then uses the same numbers as `weeks` and `recall`, and a page can use them too."
+      ]),
+      { h: "Going further: a page, on your own computer" },
+      { ul: [
+        "This part is optional, and no test checks it. Streamlit does not run in the app (PA3.6).",
+        "Copy `main.py` and the CSV files into a folder on your computer, and save this beside them as `page.py`.",
+        "It uses the reference answer's names: `load`, `by_week`, `by_band`, `hours` and `show_summary`. Change them to yours.",
+        "Start it with `streamlit run page.py --server.address localhost`."
+      ] },
+      py("page.py, over the same functions", P`
+import streamlit as st
+
+import main as study
+
+
+@st.cache_data
+def load(term):
+    return study.load(term)
+
+
+st.title("My term")
+term = st.sidebar.selectbox("Term", ["autumn", "spring", "trial"])
+data = load(term)
+heading, *findings = study.show_summary(data)
+
+for line in findings:
+    st.write("- " + line)
+
+weeks = study.by_week(data["sessions"])
+left, right = st.columns(2)
+left.metric("Total time", study.hours(weeks.sum()))
+right.metric("Weeks with none", int((weeks == 0).sum()))
+
+st.subheader("Minutes each week")
+st.bar_chart(weeks.rename_axis("week").reset_index(), x="week", y="minutes")
+st.subheader("Recall against forecast")
+st.dataframe(study.by_band(data["recall"]).round(2))`),
+      text("what Streamlit's AppTest read from it: the two numbers, and the recall finding, for autumn and then trial", P`
+autumn | errors: 0
+['67 h 15', '1'] - Recall: 66% against a forecast of 77%, forgetting more than forecast
+trial | errors: 0
+['4 h 20', '1'] - Recall: 90% against a forecast of 64%, remembering more than forecast`),
+      { ul: [ "Your own data would go in the same three files. Keep it on your computer: a study log says a lot about a person." ] }
+    ],
+    starter: P`
+"""A term of study data. The files for autumn, spring and trial are beside this one."""
+import sys
+
+import pandas as pd
+
+
+def main():
+    data = None
+    for line in sys.stdin:
+        words = line.split()
+        if not words:
+            continue
+        match [words[0].lower(), *words[1:]]:
+            case ["quit", *_]:
+                print("Goodbye.")
+                break
+            # milestone 1: load, help and anything else
+
+
+if __name__ == "__main__":
+    main()`,
+    milestones: [
+      { id: "m1", title: "Load and clean", about: "The command loop, load with its counts, help, quit, and the messages for a missing term and an unknown command.", cases: [
+        { stdin: "load trial\nquit\nweeks", out: "Loaded trial\nsessions: read 8, repeated 1, no minutes 1, impossible 0, kept 6\nmarks: read 7, no score 1, impossible 1, kept 5\nrecall: read 11, no answer 1, kept 10\nGoodbye." },
+        { stdin: "load autumn", out: "Loaded autumn\nsessions: read 82, repeated 3, no minutes 2, impossible 2, kept 75\nmarks: read 30, no score 2, impossible 1, kept 27\nrecall: read 176, no answer 2, kept 174" },
+        { stdin: "\nLOAD spring\n\nload trial", out: "Loaded spring\nsessions: read 56, repeated 2, no minutes 1, impossible 1, kept 52\nmarks: read 14, no score 1, impossible 1, kept 12\nrecall: read 77, no answer 3, kept 74\nLoaded trial\nsessions: read 8, repeated 1, no minutes 1, impossible 0, kept 6\nmarks: read 7, no score 1, impossible 1, kept 5\nrecall: read 11, no answer 1, kept 10", hidden: true },
+        { stdin: "subjects\nload\nload winter\ndance\nHelp\nload trial\nplot", out: "Load a term first.\nLoad which term?\nNo files for winter.\nUnknown command: dance. Type help.\nCommands: load <term>, subjects, weeks, recall, marks, summary, help, quit\nLoaded trial\nsessions: read 8, repeated 1, no minutes 1, impossible 0, kept 6\nmarks: read 7, no score 1, impossible 1, kept 5\nrecall: read 11, no answer 1, kept 10\nUnknown command: plot. Type help.", hidden: true }
+      ] },
+      { id: "m2", title: "Where the time went", about: "subjects and weeks. Remember the week with no sessions, and the order when two subjects are equal.", cases: [
+        { stdin: "load trial\nsubjects\nweeks", out: "Loaded trial\nsessions: read 8, repeated 1, no minutes 1, impossible 0, kept 6\nmarks: read 7, no score 1, impossible 1, kept 5\nrecall: read 11, no answer 1, kept 10\nart          2 h 10  50%   3 sessions\nbiology      2 h 10  50%   3 sessions\n2025-06-02   2 h 15\n2025-06-09   0 h 45\n2025-06-16   0 h 00\n2025-06-23   1 h 20\nTotal 4 h 20 over 4 weeks, 1 with none" },
+        { stdin: "load autumn\nsubjects\nweeks", out: "Loaded autumn\nsessions: read 82, repeated 3, no minutes 2, impossible 2, kept 75\nmarks: read 30, no score 2, impossible 1, kept 27\nrecall: read 176, no answer 2, kept 174\nphysics     27 h 40  41%  28 sessions\nmaths       22 h 45  34%  24 sessions\ncomputing   16 h 50  25%  23 sessions\n2025-09-08   4 h 35\n2025-09-15   5 h 00\n2025-09-22   4 h 20\n2025-09-29   4 h 45\n2025-10-06   5 h 15\n2025-10-13   4 h 50\n2025-10-20   5 h 05\n2025-10-27   0 h 00\n2025-11-03  10 h 20\n2025-11-10   7 h 30\n2025-11-17   4 h 20\n2025-11-24  11 h 15\nTotal 67 h 15 over 12 weeks, 1 with none" },
+        { stdin: "weeks\nload spring\nload winter\nweeks\nsubjects", out: "Load a term first.\nLoaded spring\nsessions: read 56, repeated 2, no minutes 1, impossible 1, kept 52\nmarks: read 14, no score 1, impossible 1, kept 12\nrecall: read 77, no answer 3, kept 74\nNo files for winter.\n2026-01-12   7 h 25\n2026-01-19   4 h 35\n2026-01-26   4 h 55\n2026-02-02   5 h 45\n2026-02-09   6 h 25\n2026-02-16   0 h 00\n2026-02-23   4 h 15\n2026-03-02   4 h 00\nTotal 37 h 20 over 8 weeks, 1 with none\nmaths       14 h 30  39%  17 sessions\nhistory     11 h 40  31%  17 sessions\nfrench      11 h 10  30%  18 sessions", hidden: true }
+      ] },
+      { id: "m3", title: "Recall against forecast", about: "Four bands, all the cards, and a verdict that allows for luck.", cases: [
+        { stdin: "load autumn\nrecall", out: "Loaded autumn\nsessions: read 82, repeated 3, no minutes 2, impossible 2, kept 75\nmarks: read 30, no score 2, impossible 1, kept 27\nrecall: read 176, no answer 2, kept 174\nunder 0.70     67 cards, forecast 63%, recalled 54%, gap -9\n0.70 to 0.79   26 cards, forecast 75%, recalled 50%, gap -25\n0.80 to 0.89   42 cards, forecast 85%, recalled 79%, gap -6\n0.90 and over  39 cards, forecast 95%, recalled 85%, gap -10\nall           174 cards, forecast 77%, recalled 66%, gap -11\nVerdict: forgetting more than forecast" },
+        { stdin: "load trial\nrecall", out: "Loaded trial\nsessions: read 8, repeated 1, no minutes 1, impossible 0, kept 6\nmarks: read 7, no score 1, impossible 1, kept 5\nrecall: read 11, no answer 1, kept 10\nunder 0.70      7 cards, forecast 57%, recalled 100%, gap +43\n0.70 to 0.79    1 cards, forecast 70%, recalled 100%, gap +30\n0.80 to 0.89    1 cards, forecast 80%, recalled 100%, gap +20\n0.90 and over   1 cards, forecast 90%, recalled 0%, gap -90\nall            10 cards, forecast 64%, recalled 90%, gap +26\nVerdict: remembering more than forecast", hidden: true },
+        { stdin: "recall\nload spring\nrecall", out: "Load a term first.\nLoaded spring\nsessions: read 56, repeated 2, no minutes 1, impossible 1, kept 52\nmarks: read 14, no score 1, impossible 1, kept 12\nrecall: read 77, no answer 3, kept 74\nunder 0.70    no cards\n0.70 to 0.79   21 cards, forecast 75%, recalled 67%, gap -8\n0.80 to 0.89   25 cards, forecast 85%, recalled 84%, gap -1\n0.90 and over  28 cards, forecast 94%, recalled 100%, gap +6\nall            74 cards, forecast 86%, recalled 85%, gap -1\nVerdict: in line with the forecast", hidden: true }
+      ] },
+      { id: "m4", title: "What went with better marks", about: "The time before each test, one correlation a subject, and an association stated as one.", cases: [
+        { stdin: "load trial\nmarks", out: "Loaded trial\nsessions: read 8, repeated 1, no minutes 1, impossible 0, kept 6\nmarks: read 7, no score 1, impossible 1, kept 5\nrecall: read 11, no answer 1, kept 10\nart         2 marks, mean 80%, too few to say\nbiology     3 marks, mean 56%, r +0.79\ntogether    5 marks, mean 65%, r +0.52\nMore time went with better marks in 1 of 1 subjects.\nThis is an association. It does not show that the time caused the marks." },
+        { stdin: "load autumn\nmarks", out: "Loaded autumn\nsessions: read 82, repeated 3, no minutes 2, impossible 2, kept 75\nmarks: read 30, no score 2, impossible 1, kept 27\nrecall: read 176, no answer 2, kept 174\ncomputing   8 marks, mean 80%, r +0.80\nmaths      10 marks, mean 75%, r +0.66\nphysics     9 marks, mean 48%, r +0.85\ntogether   27 marks, mean 67%, r +0.27\nMore time went with better marks in 3 of 3 subjects.\nThis is an association. It does not show that the time caused the marks.", hidden: true },
+        { stdin: "load spring\nmarks\nload autumn\nmarks", out: "Loaded spring\nsessions: read 56, repeated 2, no minutes 1, impossible 1, kept 52\nmarks: read 14, no score 1, impossible 1, kept 12\nrecall: read 77, no answer 3, kept 74\nfrench      2 marks, mean 60%, too few to say\nhistory     5 marks, mean 71%, r -0.30\nmaths       5 marks, mean 61%, r -0.38\ntogether   12 marks, mean 65%, r -0.09\nMore time went with better marks in 0 of 2 subjects.\nThis is an association. It does not show that the time caused the marks.\nLoaded autumn\nsessions: read 82, repeated 3, no minutes 2, impossible 2, kept 75\nmarks: read 30, no score 2, impossible 1, kept 27\nrecall: read 176, no answer 2, kept 174\ncomputing   8 marks, mean 80%, r +0.80\nmaths      10 marks, mean 75%, r +0.66\nphysics     9 marks, mean 48%, r +0.85\ntogether   27 marks, mean 67%, r +0.27\nMore time went with better marks in 3 of 3 subjects.\nThis is an association. It does not show that the time caused the marks.", hidden: true }
+      ] },
+      { id: "m5", title: "The findings", about: "A summary that someone could read in half a minute, built from the numbers above.", cases: [
+        { stdin: "load autumn\nsummary", out: "Loaded autumn\nsessions: read 82, repeated 3, no minutes 2, impossible 2, kept 75\nmarks: read 30, no score 2, impossible 1, kept 27\nrecall: read 176, no answer 2, kept 174\nFINDINGS: autumn\nTime: 67 h 15 over 12 weeks, most on physics (41%)\nBusiest week: 2025-11-24, 11 h 15\nRecall: 66% against a forecast of 77%, forgetting more than forecast\nMarks: mean 67%, more time went with better marks in 3 of 3 subjects\nLimits: one person, one term; a link is not a cause\nLeft out: 12 of 288 rows" },
+        { stdin: "summary\nload spring\nsummary", out: "Load a term first.\nLoaded spring\nsessions: read 56, repeated 2, no minutes 1, impossible 1, kept 52\nmarks: read 14, no score 1, impossible 1, kept 12\nrecall: read 77, no answer 3, kept 74\nFINDINGS: spring\nTime: 37 h 20 over 8 weeks, most on maths (39%)\nBusiest week: 2026-01-12, 7 h 25\nRecall: 85% against a forecast of 86%, in line with the forecast\nMarks: mean 65%, more time went with better marks in 0 of 2 subjects\nLimits: one person, one term; a link is not a cause\nLeft out: 9 of 147 rows", hidden: true },
+        { stdin: "load trial\nsummary\nload autumn\nsubjects\nload trial\nsummary\nquit", out: "Loaded trial\nsessions: read 8, repeated 1, no minutes 1, impossible 0, kept 6\nmarks: read 7, no score 1, impossible 1, kept 5\nrecall: read 11, no answer 1, kept 10\nFINDINGS: trial\nTime: 4 h 20 over 4 weeks, most on art (50%)\nBusiest week: 2025-06-02, 2 h 15\nRecall: 90% against a forecast of 64%, remembering more than forecast\nMarks: mean 65%, more time went with better marks in 1 of 1 subjects\nLimits: one person, one term; a link is not a cause\nLeft out: 5 of 26 rows\nLoaded autumn\nsessions: read 82, repeated 3, no minutes 2, impossible 2, kept 75\nmarks: read 30, no score 2, impossible 1, kept 27\nrecall: read 176, no answer 2, kept 174\nphysics     27 h 40  41%  28 sessions\nmaths       22 h 45  34%  24 sessions\ncomputing   16 h 50  25%  23 sessions\nLoaded trial\nsessions: read 8, repeated 1, no minutes 1, impossible 0, kept 6\nmarks: read 7, no score 1, impossible 1, kept 5\nrecall: read 11, no answer 1, kept 10\nFINDINGS: trial\nTime: 4 h 20 over 4 weeks, most on art (50%)\nBusiest week: 2025-06-02, 2 h 15\nRecall: 90% against a forecast of 64%, remembering more than forecast\nMarks: mean 65%, more time went with better marks in 1 of 1 subjects\nLimits: one person, one term; a link is not a cause\nLeft out: 5 of 26 rows\nGoodbye.", hidden: true }
+      ] }
+    ],
+    rubric: [
+      { id: "correct", title: "Correctness · acceptance tests", auto: true, max: 12 },
+      { id: "honest", title: "Honest findings", max: 4, guide: ["Numbers with no comparison", "Each number has a comparison", "How sure, and what was left out, are said too", "And nothing is called a cause that is only a link", "And you can say what would change your mind"] },
+      { id: "pandas", title: "pandas, not loops", max: 4, guide: ["Loops over rows for most of the work", "Some whole columns, with loops round them", "groupby and masks for every total", "Bands and missing weeks handled by pandas too", "Each table is made once, in a few clear lines"] },
+      { id: "structure", title: "Numbers apart from words", max: 4, guide: ["One long block", "A few functions, which work out and print together", "Functions that return tables, others that print them", "The summary reuses those functions, with no repeated sums", "A page or a test could use them without a change"] }
+    ],
+    writeupMin: 80,
+    writeupPrompts: [
+      "In autumn, r is positive in every subject, but smaller for all the marks together. Explain why to someone who has never heard of r.",
+      "The autumn forecasts were too hopeful. What would you change about how this person revises, and how sure are you?",
+      "Which cleaning rule could have changed a finding if you had got it wrong? How would you have noticed?"
+    ],
+    reward: { xp: 250, gold: 60, hp: 10 },
+    answer: P`
+"""A term of study data: load and clean it, and say what it shows."""
+import sys
+from math import sqrt
+
+import pandas as pd
+
+HELP = "Commands: load <term>, subjects, weeks, recall, marks, summary, help, quit"
+BANDS = ["under 0.70", "0.70 to 0.79", "0.80 to 0.89", "0.90 and over"]
+
+
+class Problem(Exception):
+    """Something to tell the person, in their words."""
+
+
+# ---------- milestone 1: load and clean ----------
+
+def read(term, name):
+    """One file as text, with the spaces and the subject names put right."""
+    df = pd.read_csv(f"{term}_{name}.csv", dtype="str", keep_default_na=False)
+    df = df.apply(lambda column: column.str.strip())
+    df["subject"] = df["subject"].str.lower().replace("cs", "computing")
+    return df
+
+
+def dates(text):
+    """Dates written 2025-09-08 or 08/09/2025."""
+    iso = pd.to_datetime(text, format="%Y-%m-%d", errors="coerce")
+    return iso.fillna(pd.to_datetime(text, format="%d/%m/%Y", errors="coerce"))
+
+
+def clean_sessions(df):
+    df["date"] = dates(df["date"])
+    df["minutes"] = pd.to_numeric(df["minutes"].str.removesuffix("min").str.strip())
+    once = df.drop_duplicates()
+    timed = once.dropna(subset=["minutes"])
+    kept = timed[timed["minutes"].between(1, 300)].astype({"minutes": "int64"})
+    return kept, {"read": len(df), "repeated": len(df) - len(once),
+                  "no minutes": len(once) - len(timed),
+                  "impossible": len(timed) - len(kept), "kept": len(kept)}
+
+
+def clean_marks(df):
+    df["date"] = dates(df["date"])
+    df["score"] = pd.to_numeric(df["score"].replace("absent", ""))
+    df["out_of"] = pd.to_numeric(df["out_of"])
+    scored = df.dropna(subset=["score"])
+    kept = scored[scored["score"].between(0, scored["out_of"])].copy()
+    kept["percent"] = 100 * kept["score"] / kept["out_of"]
+    return kept, {"read": len(df), "no score": len(df) - len(scored),
+                  "impossible": len(scored) - len(kept), "kept": len(kept)}
+
+
+def clean_recall(df):
+    df["forecast"] = pd.to_numeric(df["forecast"])
+    percent = df["forecast"] > 1
+    df.loc[percent, "forecast"] = df["forecast"] / 100
+    kept = df[df["recalled"] != ""].copy()
+    kept["recalled"] = kept["recalled"].str.lower() == "yes"
+    return kept, {"read": len(df), "no answer": len(df) - len(kept), "kept": len(kept)}
+
+
+def load(term):
+    """The three clean tables, and a count of every row left out."""
+    try:
+        raw = {name: read(term, name) for name in ["sessions", "marks", "recall"]}
+    except FileNotFoundError:
+        raise Problem(f"No files for {term}.") from None
+    clean = {"sessions": clean_sessions, "marks": clean_marks, "recall": clean_recall}
+    data, counts = {"term": term}, {}
+    for name, df in raw.items():
+        data[name], counts[name] = clean[name](df)
+    data["counts"] = counts
+    return data
+
+
+# ---------- milestone 2: time ----------
+
+def by_subject(sessions):
+    """Minutes, share and sessions for each subject, the most time first."""
+    out = sessions.groupby("subject", as_index=False).agg(
+        minutes=("minutes", "sum"), sessions=("minutes", "size"))
+    out["share"] = out["minutes"] / out["minutes"].sum()
+    return out.sort_values(["minutes", "subject"], ascending=[False, True])
+
+
+def by_week(sessions):
+    """Minutes in each week, by its Monday. A week with no sessions is 0."""
+    monday = sessions["date"] - pd.to_timedelta(sessions["date"].dt.weekday, unit="D")
+    totals = sessions.groupby(monday)["minutes"].sum()
+    every = pd.date_range(monday.min(), monday.max(), freq="7D")
+    return totals.reindex(every, fill_value=0)
+
+
+# ---------- milestone 3: recall against forecast ----------
+
+def by_band(recall):
+    """Cards, mean forecast and share recalled in each band of forecast."""
+    band = pd.cut(recall["forecast"], [0, 0.7, 0.8, 0.9, 1.01], right=False, labels=BANDS)
+    return recall.groupby(band, observed=False).agg(
+        cards=("recalled", "size"), forecast=("forecast", "mean"), recalled=("recalled", "mean"))
+
+
+def recall_verdict(recall):
+    p, n = recall["recalled"].mean(), len(recall)
+    margin = 1.96 * sqrt(p * (1 - p) / n)
+    if p + margin < recall["forecast"].mean():
+        return "forgetting more than forecast"
+    if p - margin > recall["forecast"].mean():
+        return "remembering more than forecast"
+    return "in line with the forecast"
+
+
+# ---------- milestone 4: marks and time ----------
+
+def with_time(marks, sessions):
+    """The marks, with the minutes on that subject in the 7 days before each."""
+    def before(mark):
+        days = (mark["date"] - sessions["date"]).dt.days
+        near = (sessions["subject"] == mark["subject"]) & days.between(1, 7)
+        return sessions.loc[near, "minutes"].sum()
+
+    return marks.assign(before=marks.apply(before, axis=1))
+
+
+def link(marks):
+    """The correlation of minutes and percent, or None if there is too little."""
+    if len(marks) < 3 or marks["before"].nunique() < 2 or marks["percent"].nunique() < 2:
+        return None
+    return marks["before"].corr(marks["percent"])
+
+
+def links(marks):
+    """One correlation a subject, by name."""
+    return {subject: link(rows) for subject, rows in marks.groupby("subject")}
+
+
+def links_line(found):
+    known = [r for r in found.values() if r is not None]
+    if not known:
+        return "too few marks to compare with time"
+    return f"more time went with better marks in {sum(r > 0 for r in known)} of {len(known)} subjects"
+
+
+# ---------- the words ----------
+
+def hours(minutes):
+    return f"{minutes // 60} h {minutes % 60:02d}"
+
+
+def show_load(data):
+    yield f"Loaded {data['term']}"
+    for name, counts in data["counts"].items():
+        yield f"{name}: " + ", ".join(f"{what} {n}" for what, n in counts.items())
+
+
+def show_subjects(data):
+    for row in by_subject(data["sessions"]).itertuples():
+        yield f"{row.subject:<10}{hours(row.minutes):>9}{row.share:>5.0%}{row.sessions:>4} sessions"
+
+
+def show_weeks(data):
+    weeks = by_week(data["sessions"])
+    for monday, minutes in weeks.items():
+        yield f"{monday:%Y-%m-%d}{hours(minutes):>9}"
+    yield f"Total {hours(weeks.sum())} over {len(weeks)} weeks, {(weeks == 0).sum()} with none"
+
+
+def recall_line(name, cards, forecast, recalled):
+    if not cards:
+        return f"{name:<14}no cards"
+    return (f"{name:<14}{cards:>3} cards, forecast {forecast:.0%}, recalled {recalled:.0%}, "
+            f"gap {100 * (recalled - forecast):+.0f}")
+
+
+def show_recall(data):
+    recall = data["recall"]
+    for row in by_band(recall).itertuples():
+        yield recall_line(*row)
+    yield recall_line("all", len(recall), recall["forecast"].mean(), recall["recalled"].mean())
+    yield "Verdict: " + recall_verdict(recall)
+
+
+def show_marks(data):
+    marks = with_time(data["marks"], data["sessions"])
+    found = links(marks)
+    for name, rows, r in [*((s, marks[marks["subject"] == s], r) for s, r in found.items()),
+                          ("together", marks, link(marks))]:
+        yield (f"{name:<10}{len(rows):>3} marks, mean {rows['percent'].mean():.0f}%, "
+               + ("too few to say" if r is None else f"r {r:+.2f}"))
+    line = links_line(found)
+    yield line[0].upper() + line[1:] + "."
+    yield "This is an association. It does not show that the time caused the marks."
+
+
+def show_summary(data):
+    sessions, recall, marks = data["sessions"], data["recall"], data["marks"]
+    top, weeks = by_subject(sessions).iloc[0], by_week(sessions)
+    counts = data["counts"].values()
+    read, kept = sum(c["read"] for c in counts), sum(c["kept"] for c in counts)
+    yield f"FINDINGS: {data['term']}"
+    yield f"Time: {hours(weeks.sum())} over {len(weeks)} weeks, most on {top['subject']} ({top['share']:.0%})"
+    yield f"Busiest week: {weeks.idxmax():%Y-%m-%d}, {hours(weeks.max())}"
+    yield (f"Recall: {recall['recalled'].mean():.0%} against a forecast of "
+           f"{recall['forecast'].mean():.0%}, {recall_verdict(recall)}")
+    yield f"Marks: mean {marks['percent'].mean():.0f}%, {links_line(links(with_time(marks, sessions)))}"
+    yield "Limits: one person, one term; a link is not a cause"
+    yield f"Left out: {read - kept} of {read} rows"
+
+
+SHOW = {"subjects": show_subjects, "weeks": show_weeks, "recall": show_recall,
+        "marks": show_marks, "summary": show_summary}
+
+
+def main():
+    data = None
+    for line in sys.stdin:
+        words = line.split()
+        if not words:
+            continue
+        command = words[0].lower()
+        try:
+            if command == "quit":
+                print("Goodbye.")
+                break
+            elif command == "help":
+                print(HELP)
+            elif command == "load":
+                if len(words) == 1:
+                    raise Problem("Load which term?")
+                data = load(words[1])
+                print("\n".join(show_load(data)))
+            elif command not in SHOW:
+                raise Problem(f"Unknown command: {words[0]}. Type help.")
+            elif data is None:
+                raise Problem("Load a term first.")
+            else:
+                print("\n".join(SHOW[command](data)))
+        except Problem as e:
+            print(e)
+
+
+if __name__ == "__main__":
+    main()`
+  });
 })();
