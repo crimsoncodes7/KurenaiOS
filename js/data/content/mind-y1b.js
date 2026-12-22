@@ -249,5 +249,105 @@
       } }
   });
 
+  /* ================= Y1.8 What sleep does for memory ================= */
+  C({ id: "consolidation", name: "Consolidation", lesson: "Y1.8", gist: "After you learn something, the memory goes on settling. Sleep seems to help.",
+    keyPoints: ["Consolidation is a new memory becoming more stable after you learn it", "It goes on after the studying stops, awake as well as asleep", "On average people keep a little more after sleep than after the same time awake", "Sleep works on what you took in; it can't add what you never learned"],
+    cards: [["What is consolidation?", "The way a new memory becomes more stable after you have learned it, awake or asleep."],
+      ["How big is the effect of sleep on remembering what you learned before it?", "Real on average, but small to medium, and it varies with the task and the test."],
+      ["Name two explanations of why sleep helps memory.", "Shelter: nothing new comes in to get in the way. Active work: the sleeping brain goes over the new memories."],
+      ["Why can't sleep help with a page you never took in?", "Consolidation settles what was stored. If nothing was stored, there is nothing to settle."]],
+    links: [{ to: "forgetting-curve", type: "slows" }, { to: "interference", type: "may shelter from" }] });
+  R("consolidation", {
+    apply: [
+      { q: "A friend plays a recording of French verbs all night while he sleeps. He has never studied them. From what you know about consolidation, what should he expect in the morning?", options: ["Most of the verbs, since the brain is busy settling memories at night", "Little or nothing, since there was nothing there to settle", "The first and last verbs, but none of the ones in the middle"], a: 1,
+        why: ["It is busy with what he took in while he was awake. These verbs never got in.", "Consolidation works on memories that already exist. He has to learn them first.", "That pattern comes from a list you pay attention to. He was asleep."] },
+      { q: "You learn a dance on Monday, sleep, and find it a little easier on Tuesday. Your brother says that this proves sleep improved it. What is the fairest reply?", options: ["It fits, but resting or just getting warmed up could also explain it", "He is right: a skill can only get any better while you are fast asleep", "He is wrong: sleep has nothing to do with skills or with movement"], a: 0,
+        why: ["One person and one night can't separate sleep from the other things that changed.", "Skills also get better while you practise, and some of the gain after a break is simply rest.", "That goes too far the other way. Sleep and skills have been linked in many studies. How is debated."] }],
+    evaluate: judge("A school wants to help its pupils remember more. It could start an hour later, or it could keep the hour and use it for revision. The head says, \"Sleep fixes memories. Science says so. Start later.\"",
+      "Is the head's reason good enough?",
+      "Takes a side, and uses what studies of sleep and memory do or don't show",
+      "Gives the best point for the other plan",
+      "Names what you would need to know about these pupils, or this plan, to change your mind") });
+  L({ id: "Y1.8", n: 8, unit: "Y1.U1", title: "What sleep does for memory", kind: "explain",
+    can: "Say how sleep helps memory, how much, and which parts scientists still argue about.",
+    concepts: ["consolidation"], main: "consolidation", sittings: [2],
+    prompt: { q: "Explain to a friend what sleep does for what they learned today, without overselling it." },
+    pages: [
+      { t: "Hook", kind: "hook", blocks: [
+        { story: "Kurenai and Ren learn the same twenty words. She learns them at nine in the evening, goes to bed, and is tested at nine in the morning. He learns them at nine in the morning, has a normal day, and is tested at nine in the evening. Twelve hours each. \"May the better brain win,\" says Ren." },
+        { vote: { q: "Who will remember more?", options: ["Kurenai, who slept", "Ren, who was awake", "No difference: it's twelve hours each"] } }
+      ] },
+      { t: "The idea", blocks: [
+        { h: "Learning goes on after you stop" },
+        { list: ["A new memory is fragile. Then it becomes more stable.", "That settling is called consolidation.", "Some of it happens in hours. Some of it can go on for weeks or longer.", "It happens while you are awake too. Sleep seems to be a good time for it."] },
+        { h: "Two ways that sleep could help" },
+        { table: { head: ["Idea", "What sleep would do", "If only this were true"], rows: [["Shelter", "Keep new things out, so nothing gets in the way", "Quiet rest while awake could do the same job"], ["Active work", "Go over the day's new memories and strengthen them", "Sleep would do something that rest can't"]] } },
+        { list: ["The first is Y1.5's interference: a day is full of new things, and a night isn't.", "For the second, there are signs that the sleeping brain replays patterns from the day.", "Both could be true. How much each one does is still argued about."] },
+        { callout: { t: "It settles. It doesn't add.", body: "Sleep can only work on what got in. If you weren't attending, or never understood it, there is little there to settle." } },
+        { concepts: ["consolidation"] }
+      ] },
+      { t: "The case", blocks: [
+        { h: "A century of the hook's experiment" },
+        { p: "In 1924 John Jenkins and Karl Dallenbach had people learn lists of made-up syllables, then tested them after hours of sleep or hours awake. After sleep they had kept more. It was a tiny study. So what happens when you add up all the later ones?" },
+        { evidence: { tag: "robust", t: "People keep more after sleep", body: "One review added up 271 groups of people from 177 papers. On average, those who slept between learning and the test remembered more than those who stayed awake. The gap was medium-sized. It shrank, but didn't vanish, once the authors allowed for studies that find nothing and never get published.", src: "Berres & Erdfelder 2021; the first study, Jenkins & Dallenbach 1924" } },
+        { h: "How big is that, really?" },
+        { p: "Take one person at random who slept and one who didn't. How often does the sleeper remember more? With no effect at all it would be 50 times in 100." },
+        { table: { head: ["What was compared", "The sleeper does better, in 100 pairs"], rows: [["Slept or awake after learning, all studies", "about 62"], ["The same, allowing for missing studies", "about 58"], ["Slept or kept up all night, before learning", "about 67"], ["Slept or kept up all night, after learning", "about 58"]] } },
+        { list: ["So it is real, and it is modest. Plenty of people who stay awake beat plenty who sleep.", "The biggest number is for sleep before learning. A tired brain takes less in."] },
+        { evidence: { tag: "robust", t: "A night without sleep costs you", body: "Another review added up studies in which people were kept awake all night, either before learning or after it. Both hurt memory, and the night before hurt more. The authors add a warning: many of the studies were small, and some with no effect are probably missing.", src: "Newbury, Crowley, Rastle & Tamminen 2021 (the last two rows above)" } }
+      ] },
+      { t: "The pushback", blocks: [
+        { h: "Not every finding has held up" },
+        { evidence: { tag: "failed", t: "Sleep as armour", body: "A much-cited study found that sleep protects a memory against something confusing that you learn next day. When another team repeated it with about twice as many people, the confusing words did as much harm to the sleepers as to those who had stayed awake. They don't say there is no such protection, only that the evidence for it is weaker than it looked.", src: "Ellenbogen, Hulbert, Jiang & Stickgold 2009; repeated by Bailes, Caldwell, Wamsley & Tucker 2020" } },
+        { evidence: { tag: "debated", t: "How strong is it, and why?", body: "Two sleep researchers looked back over their own field. Several of its key findings had not come out the same way when they were repeated. Their view: sleep's help may be smaller, more tied to the kind of task, and less reliable than the textbooks say.", src: "Cordi & Rasch 2021" } },
+        { evidence: { tag: "debated", t: "A nudge in the night", body: "In one version, you learn where objects go while each one makes its own sound. Later, in deep sleep, some of those sounds are played softly. Over 91 experiments with cues like these, the cued memories came out a little stronger on average. The results vary a lot, and it does nothing for things you never learned.", src: "Hu, Cheng, Chiu & Paller 2020, a review of sleep cueing" } },
+        { h: "Was it the sleep?" },
+        { p: "Look at the hook again. Ren was tested in the evening and Kurenai in the morning. If she wins, sleep isn't the only difference: the time of day is different too. That is a confounder. Good studies add a second pair who are tested at the same hour, or use a daytime nap." },
+        { callout: { t: "What this lesson is not", body: "It says what studies of memory have found. It isn't advice about how you should sleep. If your sleep worries you, talk to someone you trust or to a doctor." } }
+      ] },
+      { t: "Check", kind: "check" },
+      { t: "Close", kind: "close" }
+    ],
+    check: [
+      { q: "What is consolidation?", options: ["Going over your notes again before bed", "A new memory becoming more stable", "Swapping old memories for new ones"], a: 1,
+        why: ["That is studying. Consolidation is what happens to the memory afterwards, without you trying.", "It starts after you learn, and it goes on both awake and asleep.", "Nothing has to be thrown out. The new memory itself is settling."] },
+      { q: "Over all the studies, how much does sleep after learning help?", options: ["A lot: people who sleep nearly always win", "Not at all, once you count every study", "Somewhat: a modest gain, on average"], a: 2,
+        why: ["The sleeper wins about 58 to 62 times in 100. Without any effect it would be 50.", "It shrinks when missing studies are allowed for, but it doesn't vanish.", "It is real on average, and too small to count on for one person on one night."] },
+      { q: "Apply · Ana read a chapter while she watched a film, and took in almost nothing. \"It's fine,\" she says, \"I'll sleep on it.\" What does consolidation do for her?", options: ["Very little: not much got in", "A great deal: that is what the night is for", "It brings back the parts that she missed"], a: 0, apply: true, concept: "consolidation",
+        why: ["Attention is the gate. What didn't get in can't be made stable.", "The night works on what the day took in, and this chapter barely got in.", "Nothing brings back what was never stored. She has to read it again."] },
+      { q: "Apply · The night before a test, Ben can sleep now, or stay up all night with chapters he hasn't seen. Going only by the memory studies, what is the main cost of staying up?", options: ["None, because he gets eight more hours to study in", "He would forget everything that he learned last week", "New pages go in badly, and settling is disturbed"], a: 2, apply: true, concept: "consolidation",
+        why: ["The hours aren't free. A tired brain takes less in, and that is the larger effect in the studies.", "Far too strong. The effects are modest averages, not a wipe-out.", "Both sides are hurt: learning when you haven't slept, and keeping what you have just learned."] },
+      { q: "Apply · A study tests sleepers at 9 a.m. and non-sleepers at 9 p.m. The sleepers win. What would best show that it was the sleep?", options: ["A nap study: both groups are tested at the same hour", "A larger study, with the same two times for the tests", "Asking the people in each group how well they slept"], a: 0, apply: true, concept: "consolidation",
+        why: ["Now the time of day is the same for both, and only the sleep differs.", "More people would repeat the same problem more exactly. The time of day still differs.", "Useful to know, but it doesn't separate sleep from the hour of the test."] }
+    ],
+    stories: "A character who has been up all night still remembers last year perfectly well. It is tonight that won't stay: the name she was just told, the turning she just took. Let the mistake come from there.",
+    ref: "Consolidation: a new memory settles after you learn it. Sleep helps a modest amount on average, and a night without it hurts new learning more. It works only on what got in. Why it helps is still argued about.",
+    dialogue: { id: "Y1.8", title: "I'll sleep on it", start: "a",
+      nodes: {
+        a: q("ren", "amused", "So I read the chapter once, go to bed, and my brain does the rest. Perfect. What's wrong with that?", [
+          c("It can only settle what got in.", ["settle", "got in", "only"], "b1", "You told Ren that sleep works on what got in."),
+          c("Nothing. That's what sleep is for.", ["nothing", "for"], "b2", "You agreed that sleep would do the rest."),
+          c("The effect is smaller than you think.", ["smaller", "effect", "small"], "b1", "You told Ren that the effect is modest.")],
+          c("", [], "b1", "You answered Ren in your own words.")),
+        b1: q("kurenai", "curious", "Then is it worth going to bed at all, with a test tomorrow?", [
+          c("Yes. Tired brains take less in.", ["yes", "tired", "less in"], "c", "You said that a tired brain learns badly."),
+          c("Yes, for more reasons than memory.", ["reasons", "more reasons"], "c", "You said that sleep isn't only about memory."),
+          c("Not if there's a chapter left to read.", ["chapter", "left", "not if"], "c", "You put the unread chapter first.")],
+          c("", [], "c", "You weighed a night's sleep.")),
+        b2: q("kurenai", "thinking", "Ren read it once, on his phone, with music on. How much did he hand over for the night to work on?", [
+          c("Not much, then.", ["not much", "little"], "c", "You saw that little had gone in."),
+          c("Enough. He did read it.", ["enough", "read"], "c", "You counted one distracted reading as enough.")],
+          c("", [], "c", "You guessed what had gone in.")),
+        c: q("ren", "sceptical", "I saw a headline: \"Sleep doubles your memory.\" Do I believe it?", [
+          c("No. Ask how big, and in how many people.", ["how big", "how many", "many people"], "e1", "You asked how big the effect was, and in whom."),
+          c("Yes. There's a hundred years of research.", ["hundred", "years", "yes"], "e2", "You leaned on a century of research."),
+          c("No. Sleep does nothing for memory.", ["does nothing", "nothing"], "e3", "You threw the whole finding out.")],
+          c("", [], "e1", "You judged the headline yourself.")),
+        e1: end("kurenai", "pleased", "Those two questions do for most headlines. Here the answer is: real, modest, and still being argued about."),
+        e2: end("kurenai", "thinking", "A hundred years says that it helps. It doesn't say \"doubles\". A true finding can still have a false headline."),
+        e3: end("ren", "conceding", "Now that's too far, even for me. It's small. It isn't nothing.")
+      } }
+  });
+
   M.spine();
 })();
