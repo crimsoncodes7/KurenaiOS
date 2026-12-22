@@ -96,5 +96,88 @@
       good: "The colours may look dull or muddy once they pass. That is fine. Pass if every word clears 4.5 : 1 and still reads in black and white. Ignore whether the colours suit each other: that is the next lesson.",
       ignore: IGNORE } });
 
+  /* ================= D4.2 · A palette with jobs ================= */
+  C["creatives:D4.2"] = {
+    pages: [
+      { t: "Three colours, three jobs", blocks: [
+        { p: "A palette isn't a set of colours you like. It's a cast, and each member has a job." },
+        { list: ["Background: most of the page. It sets the mood and stays quiet.", "Text: everything that is read.", "Accent: the one thing you want noticed or pressed."] },
+        { ex: { label: "A palette, written down properly", text: "Background: #FBF6EC, a warm off-white\nText: #2E2A25, a brown that is nearly black\nAccent: #B4472E, brick red\n \nText #2E2A25 on #FBF6EC is 13.23 : 1\nAccent #B4472E on #FBF6EC is 5.02 : 1", note: "A name, a code, a job and a ratio. If you can't write the job, you don't need the colour." } },
+        { pair: { before: "\"I'll use teal, coral, mustard and navy.\"", after: "\"Off-white behind, dark brown to read, brick red for the button.\"", why: "The first is a list of colours. The second tells you what goes where, so the page is half designed." } },
+        { callout: { t: "This lesson's skill", body: "Every colour has one job, and the accent goes to the one thing that matters." } }
+      ] },
+      { t: "An accent works because it is rare", blocks: [
+        { ex: { label: "The accent everywhere", text: "Red title. Red line under it. Red date. Red star. Red box round the picture. Red button.", note: "Six red things. Where should you press? The button is only one more red thing." } },
+        { ex: { label: "The accent once", text: "Dark title. Dark date. Plain picture. Red button.", note: "One red thing. Nobody has to look for it." } },
+        { p: "A common rule of thumb is about 60% background, 30% text and quiet areas, 10% accent. Treat 10% as a ceiling, not a target. On a page with a lot of empty space, one small button is plenty." },
+        { list: ["One accent job on a page: the thing to press, OR the date, OR the price.", "Two at the very most, and only if they say the same thing.", "If the accent isn't getting noticed, take it away from something else. Don't make it brighter."] },
+        { callout: { t: "Test it", body: "Look away, look back, and notice where your eye lands. If it isn't on the accent, something else is competing with it." } }
+      ] },
+      { t: "Choose them in order", blocks: [
+        { steps: ["Read the brief. Is this a light page or a dark one?", "Choose the background: clearly light or clearly dark, with only a little colour in it.", "Choose the text from the other end. Give it a hint of the background's hue, so that the two feel related.", "Choose an accent whose hue is NOT the background's. Move its lightness until it passes.", "Write down the codes, the jobs and the ratios."] },
+        { pair: { before: "Background pure white, text pure black, accent pure blue.", after: "Background #F2F5EC, text #25352A, accent #A63D74.", why: "Nothing is wrong with the first, but it says nothing either. In the second, the pale green and the dark green belong together, and the plum stands out from both." } },
+        { p: "Its ratios: #25352A on #F2F5EC is 11.75 : 1, and #A63D74 on #F2F5EC is 5.38 : 1. Both pass AA for any text." },
+        { callout: { t: "A dark page works the same way", body: "Swap the ends: a very dark background, pale text, and an accent that is LIGHTER than you expect. Deep reds and blues sink into a dark page." } },
+        { pair: { before: "#C2452D on #16202E is 3.27 : 1.", after: "#E8735A on #16202E is 5.49 : 1.", why: "The same red family, two steps lighter. On navy it now reads as text as well as a shape." } }
+      ] },
+      { t: "The accent has two tests", blocks: [
+        { p: "A button is a shape with words on it, so check it twice." },
+        { list: ["The shape against the page: 3 : 1 or more.", "The label against the shape: 4.5 : 1 or more."] },
+        { p: "If the label is in the background's colour, both tests use the same two colours, so the number is the same. In that case aim for 4.5 and you pass both at once." },
+        { ex: { label: "A light orange button on the off-white page", text: "#E8A13A on #FBF6EC is 2.03 : 1. The shape fails.\nAn off-white label on it has the same 2.03 : 1. The label fails too.", note: "It looks cheerful, and the words on it are nearly invisible." } },
+        { ex: { label: "Two ways to put it right", text: "1. A darker accent. #B4472E on #FBF6EC is 5.02 : 1, so an off-white label works.\n \n2. Keep the orange, and use a dark label. #2E2A25 on #E8A13A is 6.51 : 1. The shape is still pale against the page, so give the button a thin dark outline.", note: "The first is simpler. The second keeps the bright colour." } },
+        { callout: { t: "Watch this pair", body: "Dark text on a dark accent: #2E2A25 on #B4472E is only 2.63 : 1. Each of them is fine on the page, and they are unreadable together. Check every pair that really touches." } }
+      ] },
+      { t: "Fit the brief", blocks: [
+        { p: "Three things about a palette carry its mood:" },
+        { list: ["Light or dark: a light page feels like daytime, a dark one like evening.", "Warm or cool: oranges and reds feel close, blues and greens feel further off.", "Strong or muted: strong colours are loud, greyed ones are calm."] },
+        { ex: { label: "One page, two briefs", text: "A spring plant sale\nBackground #F2F5EC, text #25352A, accent #A63D74\n#25352A on #F2F5EC is 11.75 : 1\n#A63D74 on #F2F5EC is 5.38 : 1\n \nAn evening of ghost stories\nBackground #1B1A22, text #D9D4E3, accent #8FD0B4\n#D9D4E3 on #1B1A22 is 11.89 : 1\n#8FD0B4 on #1B1A22 is 9.73 : 1", note: "The same layout and the same three jobs. Only the codes change, and nobody would mix up the two pages." } },
+        { p: "Colours don't have fixed meanings. Red can say sale, danger, luck or love, depending on where you are and what is next to it. So start from the brief, not from a list of what colours \"mean\"." },
+        { callout: { t: "Steal the hue", body: "If the page has a photo, pick the accent's hue from something small in it: a scarf, a sign. Then fix its lightness until it passes." } }
+      ] },
+      { t: "More room without more colours", blocks: [
+        { p: "Sometimes three feel too few. Before you add a hue, make a lighter or darker version of one you already have." },
+        { ex: { label: "Two helpers for the brick palette", text: "Quiet text: #6E655A, the brown made lighter, for small details\nPanel: #F0E4CE, the off-white made darker, for a box behind something\n \n#6E655A on #FBF6EC is 5.31 : 1\n#2E2A25 on #F0E4CE is 11.33 : 1\n#6E655A on #F0E4CE is 4.55 : 1\n#B4472E on #F0E4CE is 4.30 : 1", note: "Look at the last one. The brick red passes on the page (5.02) and just misses for text on the panel. As a button shape it is still fine, because a shape needs 3." } },
+        { p: "So a palette with helpers has more pairs to check. Check each pair where you actually use it." },
+        { list: ["Three jobs and up to two helpers is a full palette.", "A helper has a job too: quiet, or panel.", "If a helper is only used once, try the page without it."] }
+      ] },
+      { t: "Material for the studies", blocks: [
+        { p: "Study a is the palette drill again, with a stricter target. In the drill, the button's label is in your background colour, so the accent's number is the label's number too. That's why 3 isn't enough here." },
+        { ex: { label: "D4.2·b · Cast the colours", text: "Page: 1080 by 1080, margins 64. Ten parts, from top to bottom:\n1. The page itself\n2. The Long Table (size 96, bold)\n3. A small star after the title\n4. A thin line under the title, 952 wide\n5. Sunday at one (size 40, bold)\n6. The community garden, Pond Street (size 28)\n7. A flat box for a picture, 952 wide and 360 high\n8. Everyone brings one dish and one chair. We bring the table, and it is forty metres long. (size 28)\n9. A button, 300 wide and 88 high\n10. Its label: Bring a dish (size 28, bold)\n\nYour three colours:\nA #FBF6EC, off-white\nB #2E2A25, dark brown\nC #B4472E, brick red\n#2E2A25 on #FBF6EC is 13.23 : 1\n#B4472E on #FBF6EC is 5.02 : 1\n#2E2A25 on #B4472E is 2.63 : 1", note: "Give each of the ten parts A, B or C. You choose the parts, not the colours. A part may also be left out, if you can't say what its job is." } },
+        { ex: { label: "D4.2·c · New brief, same page", text: "Take your finished page from study b. Every part keeps its job. Choose ONE brief and find three new colours for it:\n \nA late-night radio show about space\nA chess final, very serious\nA beach clean on the first day of summer\nA reading of ghost stories in a library\n \nWrite down three words for the mood first. Then choose in order: background, text, accent.\nThe text must pass 4.5 : 1 on the background, and so must the accent, because the button's label is in the background's colour.", note: "Change three codes and nothing else. If you want to move something, write it down for another day." } }
+      ] },
+      { t: "Expected beginner output", blocks: [
+        { p: "A usual first go at \"Cast the colours\". It passes this unit's check." },
+        { beginner: { text: "Off-white page. Dark brown title, line, date, place and details.\nThe picture is a flat dark brown box.\nThe button is brick red with an off-white label. The star is brick red too.\nI left everything else in.\nIt looks like an old café menu.", note: "The star shares the accent without having anything to say, and the big brown box is heavy. But you can name the job of all three colours, and the button is still the first thing you notice: a pass for this unit." } }
+      ] },
+      { t: "Quick reference", blocks: [
+        { list: ["Background, text, accent. One job each.", "The accent works because it is rare. One job a page.", "In order: background, text, accent.", "Text shares a hint of the background's hue. The accent doesn't.", "A button has two tests: shape 3 : 1, label 4.5 : 1.", "On a dark page the accent has to be light.", "Need more? A lighter or darker version, not a new hue.", "Check every pair that touches.", "Write down code, job and ratio."] }
+      ] }
+    ],
+    flashcards: [
+      ["What are the three jobs in a simple palette?", "Background, text and one accent."],
+      ["Why does an accent colour stop working when it is used in six places?", "It works by being rare. If six things share it, none of them stands out."],
+      ["In what order should you choose a palette's colours?", "Background, then text from the other end of the lightness range, then the accent."],
+      ["A button needs two contrast checks. What are they?", "Its shape against the page, 3 : 1 or more, and its label against its shape, 4.5 : 1 or more."],
+      ["A button's label uses the page's background colour. Which ratio should the accent reach?", "4.5 : 1. The shape and the label use the same two colours, so one number covers both."],
+      ["How does an accent for a dark page differ from one for a light page?", "It has to be lighter. Deep reds and blues sink into a dark background."],
+      ["You feel three colours aren't enough. What should you try before adding a hue?", "A lighter or darker version of a colour you already have, with its own job."],
+      ["Text and accent both pass on the background. Why might text ON the accent still fail?", "They are a new pair. Two dark colours can each pass on a light page and be unreadable together."],
+      ["What should you write down for every colour in a palette?", "Its code, its job and its contrast ratio against what it sits on."]
+    ]
+  };
+  CR.lesson({ id: "D4.2", unit: "D4", title: "A palette with jobs", min: 45, skill: "three colours with one job each, and an accent that is rare",
+    studies: [
+      { id: "a", t: "An accent that carries its label", min: 8, tool: "drill:palette",
+        give: "Two briefs, each with a background, a text colour and an accent to put right", vary: "The ACCENT. Settle the background and the text in the first minute, then leave them. Move the accent's hue and lightness until it suits the brief and reaches 4.5 : 1, not only 3" },
+      { id: "b", t: "Cast the colours", min: 18, tool: "outside",
+        give: "A notice for a long lunch, ten numbered parts, and three colours with their contrasts. All of it is on the notes page \"Material for the studies\"", vary: "Which of the three COLOURS each part gets, in " + FREE + ". The words, the sizes and the codes stay as they are. Save it as a picture and add it here" },
+      { id: "c", t: "New brief, same page", min: 18, tool: "outside",
+        give: "Your page from \"Cast the colours\", with every part's job already decided, and four briefs to choose from on the notes page \"Material for the studies\"", vary: "The three colour CODES only, in " + FREE + ", to suit the brief you choose. Text and accent both pass 4.5 : 1 on the background. Write the brief and the two ratios under it, save it as a picture and add it here" }
+    ],
+    check: { skill: "Each colour has a job, and the accent is rare", rows: ["Can you say each colour's job in one word?", "Is the accent on one thing, or two at the most?"],
+      good: "The colours may be safe, or a little dull. That is fine. Pass if a friend could say what each colour is for, and your eye goes to the accent. Ignore whether it is fashionable, and how exciting the layout is.",
+      ignore: IGNORE } });
+
   CR.spine();
 })();
