@@ -288,4 +288,267 @@ print(df[["paper1", "paper2"]].mean().round(1).to_dict())` }
         starter: head, cases: [{ stdin: "", out: String(total) }], rules: [avoid(/\bfor\b/, "No loop: multiply the columns.")],
         answer: head + "print((df[\"" + names[0] + "\"] * df[\"" + names[1] + "\"]).sum())" }; } }
   } });
+
+  /* ================================================================
+     PA1.2 Reading and saving data
+     ================================================================ */
+  var LOG = "date,subject,minutes,score\n2026-03-02,maths,45,72\n2026-03-03,art,30,-\n2026-03-04,cs,,80\n2026-03-06,maths,50,65\n";
+  var L = { "log.csv": LOG };
+
+  K.add({ concepts: {
+    "pd-readcsv": { name: "Loading a CSV", lesson: "PA1.2", about: "types, dates, missing marks" },
+    "pd-loadcheck": { name: "Checking a load", lesson: "PA1.2", about: "shape, dtypes, gaps" },
+    "pd-writefile": { name: "Saving a table", lesson: "PA1.2", about: "CSV and JSON, without the index" }
+  } });
+
+  K.lesson("PA1.2", {
+    notes: [
+      page("The problem it solves"),
+      { ul: [ "Real tables live in files, and a file is only text.", "Someone, or something, must decide which text is a number, which is a date and which means \"nothing here\".", "`read_csv` guesses. You tell it where it would guess wrong, then check what you got." ] },
+      page("Core idea"),
+      { ul: [ "`pd.read_csv(\"file.csv\")` reads a **CSV** file (comma-separated values) into a DataFrame.", "The first line gives the column names.", "The lessons here use a small made-up study log, `log.csv`, beside the program." ] },
+      run("first", "from a file to a table", P`
+import pandas as pd
+
+log = pd.read_csv("log.csv")
+print(log)`, "", L),
+      { ul: [ "The empty field became `NaN`, a missing value.", "The `-` stayed as text: pandas does not know you meant \"no score\"." ] },
+      run("guess", "what it decided each column is", P`
+import pandas as pd
+
+log = pd.read_csv("log.csv")
+print(log.dtypes)`, "", L),
+      { ul: [ "`date` is `str`: dates are not spotted unless you ask.", "`minutes` is `float64`, because one value is missing.", "`score` is `str`, spoilt by a single `-`." ] },
+      page("Rules"),
+      { ul: [
+        "`na_values=[\"-\"]` adds more words that mean missing.",
+        "`parse_dates=[\"date\"]` turns a column into dates.",
+        "`usecols=[...]` loads only the columns you name.",
+        "`dtype={\"code\": \"str\"}` fixes a column's type yourself.",
+        "These names must match the header line exactly."
+      ] },
+      run("missing", "say that - means nothing", P`
+import pandas as pd
+
+log = pd.read_csv("log.csv", na_values=["-"])
+print(log.dtypes)
+print(log.isna().sum())
+print(log["score"].mean().round(2))`, "", L),
+      { ul: [ "`isna()` is True where a value is missing, so its sum counts the gaps in each column.", "`mean()` skips missing values: this is the mean of the three scores there are." ] },
+      run("dates", "real dates can be compared and subtracted", P`
+import pandas as pd
+
+log = pd.read_csv("log.csv", parse_dates=["date"])
+print(log["date"].dtype)
+print(log["date"].max())
+print((log["date"].max() - log["date"].min()).days)`, "", L),
+      { ul: [ "A `datetime64` column holds moments in time, not text.", "The `[us]` means it counts in microseconds." ] },
+      page("Variations"),
+      { h: "Only some columns" },
+      run("usecols", "leave the rest in the file", P`
+import pandas as pd
+
+log = pd.read_csv("log.csv", usecols=["subject", "minutes"])
+print(log)`, "", L),
+      { h: "Text that looks like a number" },
+      run("codes", "leading zeros matter in a code", P`
+import pandas as pd
+
+print(pd.read_csv("parts.csv")["code"].tolist())
+parts = pd.read_csv("parts.csv", dtype={"code": "str"})
+print(parts["code"].tolist())`, "", { "parts.csv": "code,stock\n007,4\n012,9\n" }),
+      { h: "Words that already mean missing" },
+      run("defaults", "NA, None, null and empty are missing by default", P`
+import pandas as pd
+
+print(pd.read_csv("who.csv")["code"].isna().sum())
+kept = pd.read_csv("who.csv", keep_default_na=False)
+print(kept["code"].tolist())`, "", { "who.csv": "code,n\nNA,1\nNone,2\n,3\nnull,4\nUK,5\n" }),
+      { ul: [ "If `NA` is real data (Namibia's country code, say), turn the defaults off and name your own with `na_values`." ] },
+      { h: "Another separator" },
+      run("semi", "semicolons between fields, commas in decimals", P`
+import pandas as pd
+
+prices = pd.read_csv("prices.csv", sep=";", decimal=",")
+print(prices)
+print(prices["price"].sum())`, "", { "prices.csv": "item;price\npen;0,80\npad;2,50\n" }),
+      { h: "Missing values in whole numbers" },
+      run("int", "Int64, with a capital I, can hold a gap", P`
+import pandas as pd
+
+log = pd.read_csv("log.csv", dtype={"minutes": "Int64"})
+print(log["minutes"])`, "", L),
+      { h: "Writing a CSV" },
+      run("write", "index=False leaves the row numbers out", P`
+import pandas as pd
+
+log = pd.read_csv("log.csv", na_values=["-"])
+maths = log[log["subject"] == "maths"]
+maths.to_csv("maths.csv", index=False)
+with open("maths.csv") as f:
+    print(f.read(), end="")`, "", L),
+      { ul: [ "`log[log[\"subject\"] == \"maths\"]` keeps the maths rows; PA1.3 is about that.", "`to_csv()` with no file name returns the text instead." ] },
+      { h: "JSON" },
+      run("json", "a list of objects, in and out", P`
+import pandas as pd
+
+books = pd.read_json("books.json")
+print(books)
+books.to_json("out.json", orient="records")
+with open("out.json") as f:
+    print(f.read())`, "", { "books.json": "[{\"title\": \"Dune\", \"pages\": 412},\n {\"title\": \"Emma\", \"pages\": null}]\n" }),
+      { ul: [ "**JSON** is the text format of web data: lists and objects.", "`orient=\"records\"` writes one object a row.", "For date columns add `date_format=\"iso\"`, or they are written as large numbers." ] },
+      page("Under the hood"),
+      { ul: [ "`read_csv` reads every field as text, then tries to turn each whole column into numbers.", "One stray word, and the whole column stays text. It does not stop to tell you." ] },
+      run("check", "check a load before trusting it", P`
+import pandas as pd
+
+log = pd.read_csv("log.csv", na_values=["-"], parse_dates=["date"])
+print(log.shape)
+print(log.dtypes.astype(str).to_dict())
+print(log.isna().sum().to_dict())
+assert len(log) == 4, "rows lost"
+assert log["score"].between(0, 100).sum() == log["score"].count()
+print("load looks right")`, "", L),
+      { ul: [ "Check the **row count**, the **types**, the **gaps** and the **range** of the values.", "`count()` counts the values that are not missing." ] },
+      page("Pitfalls"),
+      { h: "A quote left open — SyntaxError" },
+      run("pit-quote", "the file name never closes", P`
+import pandas as pd
+
+log = pd.read_csv("log.csv)
+print(log)`, "", L),
+      { h: "The wrong file name — FileNotFoundError" },
+      run("pit-file", "the path starts from the folder you run in", P`
+import pandas as pd
+
+log = pd.read_csv("logs.csv")`, "", L),
+      { h: "A column that is not there — ValueError" },
+      run("pit-cols", "usecols matches capitals too", P`
+import pandas as pd
+
+log = pd.read_csv("log.csv", usecols=["Subject"])`, "", L),
+      { h: "A mean of a text column — TypeError" },
+      run("pit-str", "one - made score text", P`
+import pandas as pd
+
+log = pd.read_csv("log.csv")
+print(log["score"].mean())`, "", L),
+      { h: "A bad date, and no error" },
+      run("pit-date", "the column quietly stays text", P`
+import pandas as pd
+
+log = pd.read_csv("when.csv", parse_dates=["day"])
+print(log["day"].dtype)
+print(log["day"].max())`, "", { "when.csv": "day\n2026-03-02\nsoon\n2026-03-04\n" }),
+      { h: "An extra column after saving" },
+      run("pit-index", "the index was written too", P`
+import pandas as pd
+
+log = pd.read_csv("log.csv")
+log.to_csv("copy.csv")
+print(pd.read_csv("copy.csv").columns.tolist())`, "", L),
+      page("Choosing"),
+      { table: { head: ["Format", "Good for", "Watch out for"], rows: [["CSV", "flat tables; any program opens it", "types are lost, so say them again on loading"], ["JSON", "web data, nested values", "larger; dates need `date_format=\"iso\"`"], ["SQLite", "several tables, and questions across them", "PA2.2"]] } },
+      page("Connections"),
+      { ul: [ "**Back:** PY2.4 reading CSV and JSON by hand with the standard library.", "**Next:** PA1.3 picks rows and columns out of the table.", "**Later:** PA1.5 cleans a file that is wrong in several ways." ] },
+      page("Good practice"),
+      { ul: [ "Never edit the original file by hand. Load it, clean it in code, save a new one.", "Name the types and missing words in `read_csv`, so the next load is the same.", "Write with `index=False` unless the index means something." ] },
+      page("Practise"),
+      { ul: [ "**Tasks:** *Count the gaps* and *A clean copy*." ] },
+      page("Quick reference"),
+      { table: { head: ["You want", "Write"], rows: [["load a CSV", "`pd.read_csv(\"a.csv\")`"], ["more missing words", "`na_values=[\"-\"]`"], ["dates", "`parse_dates=[\"date\"]`"], ["some columns", "`usecols=[\"a\", \"b\"]`"], ["a type", "`dtype={\"code\": \"str\"}`"], ["gaps per column", "`df.isna().sum()`"], ["save", "`df.to_csv(\"b.csv\", index=False)`"], ["JSON", "`pd.read_json`, `df.to_json(orient=\"records\")`"]] } }
+    ],
+    practice: {
+      predict: [
+        { id: "p1", fs: { "a.csv": "x,y\n1,a\n2,b\n,c\n" }, src: P`
+import pandas as pd
+df = pd.read_csv("a.csv")
+print(df.shape, df["x"].dtype)
+print(df["x"].sum())`, why: "The gap makes x float64, and sum skips it.", concepts: ["pd-readcsv"] },
+        { id: "p2", fs: { "a.csv": "id,score\n01,7\n02,?\n" }, src: P`
+import pandas as pd
+df = pd.read_csv("a.csv", na_values=["?"])
+print(df["id"].tolist())
+print(df.isna().sum().to_dict())`, why: "id is read as a number, so the zeros go; ? is now missing.", concepts: ["pd-readcsv", "pd-loadcheck"] },
+        { id: "p3", src: P`
+import pandas as pd
+df = pd.DataFrame({"a": [1, 2]})
+print(df.to_csv(index=False), end="")`, why: "A header line, then one line a row, with no index.", concepts: ["pd-writefile"] }
+      ],
+      fill: [ { id: "f1", q: "Fill the gap so that score loads as a number.", src: "import pandas as pd\n\ndf = pd.read_csv(\"a.csv\", @@=[\"absent\"])\nprint(df[\"score\"].dtype)", out: "float64", answer: "na_values", fs: { "a.csv": "score\n4\nabsent\n" }, concepts: ["pd-readcsv"] } ],
+      bug: [ { id: "b1", q: "The saved file should have just the columns name and mark.", src: "import pandas as pd\n\ndf = pd.DataFrame({\"name\": [\"Ada\"], \"mark\": [91]})\ndf.to_csv(\"out.csv\")\nprint(pd.read_csv(\"out.csv\").columns.tolist())", out: "['name', 'mark']", fixedText: "prints ['name', 'mark']", why: "Without index=False the row numbers are saved as a column.", concepts: ["pd-writefile"] } ]
+    },
+    flashcards: [
+      ["How do you make `?` count as missing?", "`na_values=[\"?\"]` in `read_csv`."],
+      ["How do you load a column as dates?", "`parse_dates=[\"date\"]`"],
+      ["Why is a column of whole numbers `float64` after loading?", "A value is missing, and NaN is a float."],
+      ["One stray word in a number column: what type is it?", "`str`, with no warning."],
+      ["Gaps in each column?", "`df.isna().sum()`"],
+      ["Keep the index out of a saved CSV?", "`to_csv(path, index=False)`"],
+      ["Four checks after a load?", "Row count, types, gaps, range."]
+    ],
+    quiz: [
+      { q: "A score column has one `-` in it. Without help, its dtype is…", opts: ["float64", "int64", "str", "bool"], ans: 2, why: "The whole column stays text." },
+      { q: "`Unnamed: 0` appears after saving and loading. The cause is…", opts: ["the index was saved as a column", "a missing header in the data", "a semicolon separator", "usecols was not given"], ans: 0, why: "Save with index=False." },
+      { q: "`parse_dates` meets one value that is not a date. It…", opts: ["stops with an error", "drops that row", "makes that value today", "leaves the whole column as text"], ans: 3, why: "So check the dtype afterwards." },
+      { q: "A column of product codes such as 007 should be loaded as…", opts: ["float64", "str, with dtype=", "a date", "int64"], ans: 1, why: "A code is a name, not a quantity." }
+    ]
+  });
+
+  K.add({ tasks: {
+    "PA1.2-gaps": { lesson: "PA1.2", title: "Count the gaps", tier: "warm-up", minutes: 12, concepts: ["pd-readcsv", "pd-loadcheck"], requires: ["py-dict"],
+      statement: ["`marks.csv` is beside your program, with the columns `name`, `maths` and `art`. A missing mark is empty or the word `absent`.", "Load it so that both mark columns are numbers. Print the number of rows, then a dictionary of the missing values in each column, then the mean maths mark to one decimal place."],
+      fs: { "marks.csv": "name,maths,art\nAda,91,85\nKai,absent,66\nLin,88,\nMo,70,59\n" },
+      starter: "import pandas as pd\n",
+      examples: [{ stdin: "", out: "4\n{'name': 0, 'maths': 1, 'art': 1}\n83.0" }],
+      hidden: [{ stdin: "", fs: { "marks.csv": "name,maths,art\nBo,absent,absent\nCy,50,1\nDi,61,\n" }, out: "3\n{'name': 0, 'maths': 1, 'art': 2}\n55.5" }],
+      hints: ["read_csv takes na_values, a list of extra words for missing.", "df.isna().sum().to_dict() gives the gaps.", "f\"{df['maths'].mean():.1f}\" rounds to one place."],
+      answer: P`
+import pandas as pd
+
+df = pd.read_csv("marks.csv", na_values=["absent"])
+print(len(df))
+print(df.isna().sum().to_dict())
+print(f"{df['maths'].mean():.1f}")` },
+    "PA1.2-clean": { lesson: "PA1.2", title: "A clean copy", tier: "core", minutes: 18, concepts: ["pd-readcsv", "pd-writefile"], requires: ["py-file"],
+      statement: ["`raw.csv` has the columns `id`, `day`, `minutes` and `notes`, split by semicolons. `?` means the minutes are missing.", "Load only `id`, `day` and `minutes`. Keep `id` as text and `day` as a date.", "Save the result to `clean.csv` with commas and no index. Then print the dtype of `day` starting `datetime64`, as `True` or `False`, and print the file."],
+      fs: { "raw.csv": "id;day;minutes;notes\n007;2026-03-02;45;ok\n012;2026-03-03;?;left early\n" },
+      starter: "import pandas as pd\n",
+      examples: [{ stdin: "", out: "True\nid,day,minutes\n007,2026-03-02,45.0\n012,2026-03-03," }],
+      hidden: [{ stdin: "", fs: { "raw.csv": "id;day;minutes;notes\n001;2025-12-31;?;x\n100;2026-01-01;5;y\n020;2026-01-02;90;z\n" }, out: "True\nid,day,minutes\n001,2025-12-31,\n100,2026-01-01,5.0\n020,2026-01-02,90.0" }],
+      rules: [uses(/to_csv/, "Save the table with to_csv.")],
+      hints: ["sep=\";\" sets the separator; usecols picks the three columns.", "Also pass dtype={\"id\": \"str\"}, parse_dates=[\"day\"] and na_values=[\"?\"].", "str(df[\"day\"].dtype).startswith(\"datetime64\") is the check."],
+      answer: P`
+import pandas as pd
+
+df = pd.read_csv("raw.csv", sep=";", usecols=["id", "day", "minutes"],
+                 dtype={"id": "str"}, parse_dates=["day"], na_values=["?"])
+df.to_csv("clean.csv", index=False)
+print(str(df["day"].dtype).startswith("datetime64"))
+with open("clean.csv") as f:
+    print(f.read(), end="")` }
+  } });
+
+  K.add({ cards: {
+    "pa12-missing": { lesson: "PA1.2", kind: "predict", concepts: ["pd-readcsv"], vary: function (r) {
+      var word = pick(r, ["?", "-", "none given"]), xs = some(r, 3, 1, 50), gap = r(3), told = r(2);
+      var lines = xs.map(function (x, i) { return i === gap ? word : String(x); });
+      return { prompt: "What does this print?", fs: { "a.csv": "n\n" + lines.join("\n") + "\n" },
+        src: "import pandas as pd\n\ndf = pd.read_csv(\"a.csv\"" + (told ? ", na_values=[\"" + word + "\"]" : "") + ")\nprint(df[\"n\"].dtype)\nprint(df[\"n\"].isna().sum())",
+        why: told ? "The word is now missing, so the column is numbers with one gap." : "The stray word keeps the whole column as text, with nothing missing." }; } },
+    "pa12-check": { lesson: "PA1.2", kind: "write", concepts: ["pd-loadcheck"], vary: function (r) {
+      var cols = pick(r, [["x", "y"], ["age", "score"], ["day", "steps"]]), rows = [], gaps = [0, 0], n = 3 + r(3);
+      for (var i = 0; i < n; i++) { var row = some(r, 2, 1, 40).map(String), j = r(4); if (j < 2) { row[j] = ""; gaps[j]++; } rows.push(row.join(",")); }
+      var fs = { "a.csv": cols.join(",") + "\n" + rows.join("\n") + "\n" };
+      return { prompt: "`a.csv` is beside your program. Print the number of rows, then the total number of missing values in the whole table.", starter: "import pandas as pd\n\ndf = pd.read_csv(\"a.csv\")\n", fs: fs,
+        cases: [{ stdin: "", out: n + "\n" + (gaps[0] + gaps[1]) }], rules: [uses(/isna|isnull|count/, "Ask the table where the gaps are.")],
+        answer: "import pandas as pd\n\ndf = pd.read_csv(\"a.csv\")\nprint(len(df))\nprint(df.isna().sum().sum())" }; } },
+    "pa12-save": { lesson: "PA1.2", kind: "write", concepts: ["pd-writefile"], vary: function (r) {
+      var key = pick(r, ["item", "name", "city"]), v = pick(r, [["pen", "pad"], ["Ada", "Kai"], ["York", "Hull"]]), xs = some(r, 2, 1, 99);
+      var head = "import pandas as pd\n\ndf = pd.DataFrame({\"" + key + "\": [\"" + v[0] + "\", \"" + v[1] + "\"], \"n\": [" + xs.join(", ") + "]})\n";
+      return { prompt: "Print `df` as CSV text, without the index.", starter: head,
+        cases: [{ stdin: "", out: key + ",n\n" + v[0] + "," + xs[0] + "\n" + v[1] + "," + xs[1] }], rules: [uses(/to_csv/, "Use to_csv.")],
+        answer: head + "print(df.to_csv(index=False), end=\"\")" }; } }
+  } });
 })();
