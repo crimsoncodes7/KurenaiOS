@@ -24,8 +24,8 @@
       ["What turns flashcards from reading into retrieval practice?", "Saying your answer before you turn the card over."]],
     links: [{ to: "feedback", type: "stronger with" }, { to: "spacing-effect", type: "works well with" }, { to: "retrieval-cues", type: "practises using" }] });
   C({ id: "feedback", name: "Feedback", lesson: "Y1.10", gist: "Finding out what the right answer was, so that a mistake can be mended.",
-    keyPoints: ["Feedback shows you the right answer after you have tried", "It matters most when your answer was wrong", "Without it, a mistake can stay with you", "Try first, then look: the order matters"],
-    cards: [["When you practise from memory, when does feedback help most?", "After a wrong answer, when it shows you what the right one was."],
+    keyPoints: ["Feedback shows you the right answer after you have tried", "It matters most when your answer was wrong, or only a guess", "Without it, a mistake can stay with you", "Try first, then look: the order matters"],
+    cards: [["When you practise from memory, when does feedback help most?", "After a wrong answer or a guess, when it shows you what the right one was."],
       ["Why try to answer before you look?", "The attempt is what strengthens the memory. Looking first turns it back into reading."]],
     links: [{ to: "testing-effect", type: "completes" }, { to: "metacognition", type: "informs" }] });
   R("testing-effect", {
@@ -65,7 +65,7 @@
         { table: { head: ["The final test came", "Read it twice", "Read it, then recalled it"], rows: [["5 minutes later", "81%", "75%"], ["2 days later", "54%", "68%"], ["1 week later", "42%", "56%"]] } },
         { list: ["After five minutes, reading twice is ahead. That is why it feels as if it works.", "Two days later it has fallen behind, and it stays behind."] },
         { evidence: { tag: "robust", t: "Recalling beats rereading", body: "That table is from one well-known study. A review of many such experiments found a clear advantage for recalling over studying again. Another review, of more than 48,000 students, found that quizzes help in real classrooms too.", src: "Roediger & Karpicke 2006; reviews, Rowland 2014; Yang and others 2021" } },
-        { evidence: { tag: "robust", t: "After a mistake, see the right answer", body: "258 people learned words in a language they didn't know. Seeing the right answer after a mistake made a big difference to what they knew a week later. After a right answer, feedback added little. Reviews disagree about how much feedback adds overall.", src: "Pashler, Cepeda, Wixted & Rohrer 2005" } }
+        { evidence: { tag: "robust", t: "After a mistake, see the right answer", body: "258 people learned words in a language they didn't know. Seeing the right answer after a mistake made a big difference to what they knew a week later. After a right answer, it added little. A later study found one exception: it also helps when you were right but not sure. Reviews disagree about how much feedback adds overall.", src: "Pashler, Cepeda, Wixted & Rohrer 2005; Butler, Karpicke & Roediger 2008; reviews, Rowland 2014; Adesope and others 2017" } }
       ] },
       { t: "The pushback", blocks: [
         { h: "\"That's only learning by rote\"" },
@@ -86,7 +86,7 @@
       { q: "Apply · Sana has twenty minutes. Her history test is next Friday. Which of these is retrieval practice?", options: ["Writing the notes out again, in two neat colours", "Listing the causes from memory, then checking", "Reading the notes aloud to her brother, twice"], a: 1, apply: true, concept: "testing-effect",
         why: ["The words go from the page to her pen. Her memory isn't asked for anything.", "She has to find the causes herself, and then she sees what she missed.", "Aloud or not, the answers are in front of her the whole time."] },
       { q: "Apply · Omar answers twenty practice questions from memory. He never looks at the answers. What is he losing?", options: ["The chance to put his mistakes right", "Nothing, since effort is all that counts", "Everything he gained on the right ones"], a: 0, apply: true, concept: "feedback",
-        why: ["He may go on believing his wrong answers. Seeing the right ones is what mends them.", "Effort helps with what he got right. It can't tell him what he got wrong.", "Those still gain from being recalled. It is the wrong ones that need him to look."] },
+        why: ["He may go on believing his wrong answers. Seeing the right ones is what mends them.", "Effort helps with what he got right. It can't tell him what he got wrong.", "Those still gain from being recalled. It is the wrong ones that most need him to look."] },
       { q: "Apply · Bea opens a topic she has never been taught. She shuts the book at once and tries to recall it. Nothing comes. What should she do?", options: ["Keep trying, since effort alone builds it", "Give up on recalling this topic for good", "Read until it makes sense, then recall it"], a: 2, apply: true, concept: "testing-effect",
         why: ["There is nothing stored yet. A guess can help, but only if she then sees the answer.", "Recalling will work here. It is just too early for it.", "First it has to go in. After that, pulling it out is what keeps it there."] }
     ],
@@ -101,11 +101,11 @@
           c("", [], "b1", "You answered Ren in your own words.")),
         b1: q("kurenai", "curious", "He wrote down four ideas out of ten, and he feels terrible. After his third reading he felt wonderful. Which feeling would you trust?", [
           c("The terrible one. It's a real result.", ["terrible", "real", "result"], "c", "You trusted the result over the feeling."),
-          c("The wonderful one. He did read it all.", ["wonderful", "did read", "all"], "c", "You gave him credit for the reading.")],
+          c("The wonderful one. He did read it all.", ["wonderful", "did read", "all"], "c", "You trusted the good feeling, though the page held only four of the ten.")],
           c("", [], "c", "You weighed a good feeling against a bad result.")),
         b2: q("kurenai", "thinking", "Six of the ten ideas are missing. He has five minutes. What should he do with them?", [
           c("Look up those six, then try once more.", ["look", "six", "once more"], "c", "You sent him to the six gaps, and then back to recalling."),
-          c("Read the whole chapter again.", ["whole", "chapter", "again"], "c", "You sent him back to the whole chapter.")],
+          c("Read the whole chapter again.", ["whole", "chapter", "again"], "c", "You sent him back to the whole chapter, though only six ideas were missing.")],
           c("", [], "c", "You chose what to do about the gaps.")),
         c: q("ren", "thinking", "What if I write down something wrong? Won't I just teach myself the mistake?", [
           c("Not if you check it afterwards.", ["check", "afterwards", "not if"], "e1", "You said that checking takes the danger out of a mistake."),
