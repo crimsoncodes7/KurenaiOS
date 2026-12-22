@@ -128,6 +128,21 @@
      are the same one FSRS memory: field by field, a Mac review and an iPad
      review mixed one card's stability with the other's due (invariant 111). */
   var FACET_PATH = /^(?:(?:japanese\.facets|mind\.cards|code\.cards)\.[^.]+|srs\..+)$/;
+  /* Mind's evidence is words and the ticks that mark THEM: field by field, one device's long
+     explain-back and the other's ticks made a rung neither had earned (invariant 137). An
+     explain-back and a judged case merge whole, the later one, and a judgement keeps `heldAt`,
+     the time its bar was first met, from either side. A scenario's answer that counts for Apply
+     is never lost to a miss elsewhere; else one that was right, else the later. */
+  var MIND_WORDS = /^mind\.(?:explains\..+|climb\..+\.judge)$/, MIND_ANSWER = /^mind\.(?:lessons\..+\.check|climb\..+\.apply)\.\d+$/;
+  function mindMerge(l, r, answer, preferRemote) {
+    function rank(a) { return a.ok ? (a.apply !== false ? 2 : 1) : 0; }
+    var d = answer ? rank(r) - rank(l) : 0;
+    if (!d) d = (+r.at || 0) - (+l.at || 0);
+    var win = d > 0 || (!d && preferRemote) ? r : l;
+    if (answer || (!l.heldAt && !r.heldAt)) return win;
+    win = clone(win); win.heldAt = Math.min(l.heldAt || Infinity, r.heldAt || Infinity);
+    return win;
+  }
   /* an earned badge (state.achievements.earned[id], roadmap 5.16) and a month
      of the ledger's rollup (state.achievements.months[m]) only ever go UP
      (invariant 162): merged field by field, numbers by the larger — times
@@ -538,6 +553,10 @@
     if (typeof path === "string" && FACET_PATH.test(path) && isPlain(l) && isPlain(r)) {
       ctx.stats.conflicts++;
       return String(r.last || "") > String(l.last || "") ? r : l;
+    }
+    if (typeof path === "string" && isPlain(l) && isPlain(r) && (MIND_WORDS.test(path) || MIND_ANSWER.test(path))) {
+      ctx.stats.conflicts++;
+      return mindMerge(l, r, MIND_ANSWER.test(path), ctx.preferRemote);
     }
     if (isPlain(l) && isPlain(r)) {
       var bb = isPlain(b) ? b : null;

@@ -121,7 +121,7 @@
       hint: "Say where you land and why. Then the best point on the other side, and where your view stops holding. No answer is the right one.", label: "Your judgement",
       tickT: "What does your judgement do?", tickP: "Tick what is there in your own words. Evaluate needs all three.", rowsLabel: "Rubric",
       rows: ev.rubric.map(function (r) { return { k: ROW[r.k], t: r.t }; }), bullets: prev ? prev.bullets.slice() : [], ticks: prev ? Object.assign({}, prev.ticks) : {},
-      ask: { ui: "mind.ask-push", text: "Ask Kurenai to push back", run: function (t) { ask({ concept: cid, mode: "push", typed: t }); } },
+      ask: { ui: "mind.ask-push", text: "Ask Kurenai to push back", run: function (t) { ask({ concept: cid, mode: "push", typed: t, about: ev.case + " " + ev.q }); } },
       save: function (draft, ticks) {
         var r = M().saveJudgement(cid, draft, ticks); if (!r) return null;
         changed(c.lesson);
@@ -168,6 +168,7 @@
     }
     if (n.via === "checkpoint") row("The " + n.unit + " checkpoint asks for this one.", "It comes at the end of the unit.", "Open " + n.lesson, function () { open(); });
     else if (n.wait) row("Enough scenarios for today.", "A miss shows the answer, so the next try counts from tomorrow.");
+    else if (n.unread) row(n.lesson + " asks for this one.", l.title + ": read it first.", "Open " + n.lesson, function () { open(); });
     else if (n.via === "check") row("A scenario in " + n.lesson + "'s check.", "It counts at the first try, or on a later day than a miss.", "Open the check", function () { open(M().pages(n.lesson).map(function (p) { return p.kind; }).indexOf("check")); });
     else if (n.rung === 2) { if (o.daily) scenario(); else row("Use it somewhere new.", "One short scenario. It counts at the first try, or on a later day than a miss.", "Try it", function () { scenario(); var f = box.querySelector(".k-qz-opt"); if (f) f.focus(); }); }
     else if (n.via === "own" && n.rung === 1) row(own.explain.q, M().peek().explains[cid] ? "Saved, not there yet: more of the key points, in your own words." : "Three bullets, then tick the key points you covered.",
@@ -383,6 +384,7 @@
       parts.push("Mode: " + (MODES.filter(function (m) { return m[0] === mode; })[0] || ["", "Check my explain-back"])[1]);
       if (c) parts.push("Concept: " + c.name + " — " + c.gist + (c.keyPoints && mode === "check" ? "\nKey points: " + c.keyPoints.join("; ") : ""));
       if (l) parts.push("Lesson: " + l.id + " " + l.title);
+      if (ctx.about) parts.push("The case they are judging: " + ctx.about);
       if (typed.trim()) parts.push("The learner asks or says: \"" + typed.trim() + "\"");
       if (extras.explain && ex) parts.push("Their explain-back: " + ex.bullets.join(" / "));
       if (extras.position && pos) parts.push("Their position: " + l.prompt.options[pos.answer] + ", " + pos.conf + "% — " + (pos.reason || ""));
@@ -394,6 +396,7 @@
       body.appendChild(el("p", { text: "This goes to Kurenai once, when you press Send. Journal entries never go unless you add one by hand." }));
       var fixed = [["Mode", (MODES.filter(function (m) { return m[0] === mode; })[0] || ["", "Check my explain-back"])[1] + " · a fixed prompt"]];
       if (c) fixed.push(["The concept and the lesson", c.name + (l ? " · " + l.id : "")]);
+      if (ctx.about) fixed.push(["The case", ctx.about]);
       if (typed.trim()) fixed.push(["Your typed words", "\"" + typed.trim() + "\""]);
       body.appendChild(el("ul", { class: "k-mind-sent", "data-ui": "mind.what-is-sent" }, fixed.map(function (f) { return el("li", {}, [el("b", { text: f[0] }), el("span", { text: f[1] })]); })));
       body.appendChild(el("h3", { class: "k-kicker", text: "Extras · tick to include" }));

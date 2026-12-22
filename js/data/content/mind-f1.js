@@ -69,8 +69,8 @@
   C({ id: "false-dilemma", name: "False dilemma", lesson: "F1.5", gist: "Offering two options when there are more.",
     keyPoints: ["Only two options are offered", "Others are left out or ignored", "Rejecting one is taken to prove the other"],
     cards: [["What is a false dilemma?", "Presenting two options as the only ones when others exist, so that rejecting one seems to force the other."]] });
-  C({ id: "bandwagon", name: "Bandwagon", lesson: "F1.5", gist: "Treating popularity as evidence that something is true or right.",
-    keyPoints: ["\"Everyone does it\" is offered as the reason", "How many believe something is not evidence it is true", "Popularity can be a clue about experience, never a proof"],
+  C({ id: "bandwagon", name: "Bandwagon", lesson: "F1.5", gist: "Treating popularity as proof that something is true or right.",
+    keyPoints: ["\"Everyone does it\" is offered as the reason", "How many people believe something doesn't show that it is true", "Popularity can be a clue about experience, never a proof"],
     cards: [["What is the bandwagon fallacy?", "Treating how many people believe or do something as a reason it is true or right."]] });
   C({ id: "slippery-slope", name: "Slippery slope", lesson: "F1.5", gist: "Claiming one step must lead to an extreme, without showing each link.",
     keyPoints: ["A small step is said to lead to an extreme", "The links in between are not shown", "A slope argument with each link supported can be fair"],
@@ -98,7 +98,7 @@
   R("argument", {
     evaluate: judge("A friend says: \"Good friends don't need arguments. If you have to give me reasons, you don't trust me.\"",
       "Should people who trust each other still give reasons?",
-      "Says where you land, and why reasons do or don't matter between friends",
+      "Takes a side, and says what reasons add, or don't, where there is already trust",
       "Gives the best point for the view you turned down",
       "Names a situation where your answer would change") });
   R("premise", {
@@ -113,7 +113,7 @@
         options: ["None, because it is only an order", "One: two people slipped this month", "Two: the wet floor and the slips"], a: 2,
         why: ["The order carries a claim, that you should walk, and reasons are given for it.",
           "The slips are one reason. The wet floor is offered as a reason too.",
-          "Each line is a separate reason to walk. No signal word marks either of them."] }],
+          "The first two lines are each a reason to walk. No signal word marks either of them."] }],
     evaluate: judge("\"We should get a dog. Dogs make people happier, we have a garden, and I've always wanted one.\"",
       "Which of the three premises carries the most weight?",
       "Picks one premise and says why it carries more than the others",
@@ -123,7 +123,7 @@
     explain: { q: "Explain to a friend how to find an argument's conclusion, wherever it sits." },
     evaluate: judge("A game review spends four paragraphs on a slow start, dull music and long loading times. It never says whether to buy the game.",
       "Should a writer state the conclusion, or leave it to the reader?",
-      "Takes a side and gives a reason for it",
+      "Takes a side, and says what stating the conclusion gains or costs",
       "Gives the best point for doing it the other way",
       "Names a kind of writing where your answer would not hold") });
   R("standard-form", {
@@ -134,9 +134,9 @@
           "Without it, the bakery's closing day says nothing about today. It stays.",
           "It adds pressure, not a claim the conclusion rests on. Standard form cuts it."] },
       { q: "\"We should cancel the picnic. The forecast says rain, and the park has no shelter.\" Which is its standard form?",
-        options: ["1. Cancel the picnic. 2. Rain is forecast. ∴ There is no shelter.", "1. Rain is forecast. 2. There is no shelter. ∴ Cancel the picnic.", "1. Rain is forecast. ∴ There is no shelter, so cancel the picnic."], a: 1,
-        why: ["This makes the picnic a reason for there being no shelter. What was said first is the conclusion.",
-          "Both reasons are numbered, and what they support comes after ∴, even though it was said first.",
+        options: ["1. Rain is forecast. 2. There is no shelter. ∴ Cancel the picnic.", "1. Cancel the picnic. 2. Rain is forecast. ∴ There is no shelter.", "1. Rain is forecast. ∴ There is no shelter, so cancel the picnic."], a: 0,
+        why: ["Both reasons are numbered, and what they support comes after ∴, even though it was said first.",
+          "This makes the picnic a reason for there being no shelter. What was said first is the conclusion.",
           "The rain does not show there is no shelter. That is a second reason and needs its own line."] }],
     evaluate: judge("A friend sends you a long, upset message about why you owe them an apology. You turn it into four numbered premises and a conclusion, and send it back.",
       "Was standard form the right tool here?",
@@ -144,7 +144,7 @@
       "Gives the best point for the opposite verdict",
       "Says when you would use standard form with a friend, and when you wouldn't") });
   R("hidden-premise", {
-    evaluate: judge("\"She hasn't replied for two days, so she's angry with you.\" You could say the hidden premise out loud: anyone who takes two days to reply is angry.",
+    evaluate: judge("\"She hasn't replied for two days, so she's angry with you.\" You could say the hidden premise out loud: she only goes this quiet when she's angry with you.",
       "Is it always worth saying a hidden premise out loud?",
       "Takes a side, and says what naming it gains or costs",
       "Gives the best reason someone would do the opposite",
@@ -154,7 +154,7 @@
       "How much should it matter that an argument is invalid?",
       "Says how much it matters, using what validity does or doesn't show",
       "Gives the strongest point for the friend you side against",
-      "Names something the invalid argument still leaves open") });
+      "Names an argument where being invalid would matter much more, or much less") });
   R("soundness", {
     explain: { q: "Explain to a friend what makes an argument sound, and where to attack a valid one." },
     evaluate: judge("\"Any film that makes a whole row cry is a great film. This one made our whole row cry. So it is a great film.\" The argument is valid.",
@@ -171,11 +171,11 @@
           "That would fit \"most members need a form\". This rule covers every member under 18.",
           "A rule can be a premise. Put with Aisha's age, it supports a conclusion about her."] },
       { q: "The last digit of a code is missing. You know that nine of the ten digits are wrong, so it must be the tenth, 7. A friend adds: \"Nobody ever picks 7.\" What does that do to your reasoning?",
-        options: ["It weakens it: this is new evidence", "Nothing: if you're right so far, it's 7", "It turns it into a guess about the odds"], a: 1,
+        options: ["It weakens it: this is new evidence", "It turns it into a guess about the odds", "Nothing: if you're right so far, it's 7"], a: 2,
         why: ["New evidence can weaken an induction. Here, if your premises are true, the digit can't be anything but 7.",
-          "Adding a premise never weakens a valid deduction. The fact could only matter by showing that a premise is false.",
-          "You didn't use odds. You ruled out every other digit."] }],
-    evaluate: judge("A manager wants one rule that settles every case: \"Anyone who is late three times loses a shift. No exceptions.\" Each decision then follows from the rule.",
+          "You didn't use odds. You ruled out every other digit.",
+          "Adding a premise never weakens a valid deduction. The fact could only matter by showing that a premise is false."] }],
+    evaluate: judge("A manager wants one rule that settles every case: \"Anyone who is late three times loses a shift. No exceptions.\" Each decision then follows from the rule and the record of who was late.",
       "Is it better to decide by a strict rule, or case by case?",
       "Takes a side, and says what a conclusion that has to follow gains or costs",
       "Gives the best point for deciding the other way",
@@ -227,9 +227,9 @@
     explain: { q: "Explain to a friend why \"everyone does it\" proves nothing, and what popularity can still tell you." },
     apply: [
       { q: "A poster says, \"Nine million people have switched to our rice. Shouldn't you?\" What does the number show about whether the rice is good?",
-        options: ["It proves it: that many can't be wrong", "Little: it shows how many bought it", "It proves the opposite: popular is bad"], a: 1,
-        why: ["That many people can be wrong, or can all have seen the same poster.",
-          "It is evidence about sales. Whether the rice is good needs a reason about the rice.",
+        options: ["Little: it shows how many bought it", "It proves it: that many can't be wrong", "It proves the opposite: popular is bad"], a: 0,
+        why: ["It is evidence about sales. Whether the rice is good needs a reason about the rice.",
+          "That many people can be wrong, or can all have seen the same poster.",
           "Being popular isn't a fault either. The number doesn't settle it in either direction."] },
       { q: "You're choosing a film with friends. Which reason leans on the bandwagon?",
         options: ["\"It's two hours, so we'd be home by ten.\"", "\"The whole year saw it, so it's good.\"", "\"I liked the last one this director made.\""], a: 1,
@@ -248,6 +248,12 @@
       "Gives a verdict, and says which link is or isn't supported",
       "Gives the best point for the opposite verdict",
       "Says what you would need to find out to change your mind") });
+  R("charity", {
+    evaluate: judge("A friend writes: \"Nobody who watches the dubbed version really likes the show.\" You could answer what she wrote, or the milder point she probably meant: that a dub loses something.",
+      "Should you answer someone's exact words, or what they most likely meant?",
+      "Takes a side, and says what the charitable reading gains or risks here",
+      "Gives the best point for answering the other way",
+      "Names a case where you would do the opposite") });
   R("steelman", {
     explain: { q: "Explain to a friend what steelmanning is, and how it goes further than charity." } });
 

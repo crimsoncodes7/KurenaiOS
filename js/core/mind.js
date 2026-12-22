@@ -122,7 +122,7 @@
   function noteAnswer(map, i, ok) {
     var prev = map[i];
     if (!prev || !prev.ok) map[i] = { ok: ok, at: Date.now(), apply: ok && (!prev || dayOf(prev.at) < today()) };
-    else if (ok && prev.apply === false && dayOf(prev.at) < today()) { prev.apply = true; prev.at = Date.now(); }
+    else if (prev.apply === false && dayOf(prev.at) < today()) { prev.apply = ok; prev.at = Date.now(); }   // a miss here shows the answer again
     return !!map[i].apply;
   }
   /* answerCheck(id, qi, choice) → { ok, why } — a wrong answer explains and carries no penalty;
@@ -389,7 +389,8 @@
     return out;
   }
   /* nextRung(concept) → { concept, rung, name, via, lesson, i, wait, ready } or null once Explain, Apply
-     and Evaluate all hold (Recall is the cards'). `ready`: every rung below it holds, so it can be asked
+     and Evaluate all hold (Recall is the cards'). `unread`: the lesson that asks has not been begun,
+     so the way up is to read it first. `ready`: every rung below it holds, so it can be asked
      for in a Daily 15. `wait`: every scenario was missed today, and a try counts from tomorrow. */
   function nextRung(cid) {
     var lad = ladder(cid), t = today(), i = 1; if (!lad) return null;
@@ -400,8 +401,9 @@
       var a = w.via === "own" && i === 2 ? obj(own.apply)[w.i] : w.via === "check" ? obj(obj(peek().lessons[w.lesson]).check)[w.i] : null;
       return !!a && dayOf(a.at) >= t;
     };
-    var w = ways.filter(function (x) { return !spent(x); })[0];
-    return Object.assign({ concept: cid, rung: i, name: RUNGS[i], wait: !w, ready: lad.rungs.slice(0, i).every(function (on, k) { return on || !lad.reach[k]; }) }, w || ways[0]);
+    var unread = function (w) { return (w.via === "lesson" || w.via === "check") && !peek().lessons[w.lesson]; };
+    var open = ways.filter(function (x) { return !spent(x); }), w = open.filter(function (x) { return !unread(x); })[0] || open[0];
+    return Object.assign({ concept: cid, rung: i, name: RUNGS[i], wait: !w, unread: !!w && unread(w), ready: lad.rungs.slice(0, i).every(function (on, k) { return on || !lad.reach[k]; }) }, w || ways[0]);
   }
   /* evidence for one concept, read: each rung names what holds it */
   function ladder(cid) {
@@ -811,11 +813,11 @@
     return pool.length ? pool[h % pool.length] : null;
   }
   /* a concept whose next rung can be done here and now: every rung below it holds, and the way up is
-     its own exercise or a lesson's prompt (a check or a checkpoint is a page of its own) */
+     its own exercise or a finished lesson's prompt (a check or a checkpoint is a page of its own) */
   function rungItem(t) {
     var met = {}; metConcepts().forEach(function (id) { met[id] = 1; });
     return dayPick(Object.keys(M().CONCEPTS).filter(function (id) { return met[id]; }).map(nextRung).filter(function (n) {
-      return n && n.ready && !n.wait && (n.via === "own" || n.via === "lesson"); }), t);
+      return n && n.ready && !n.wait && (n.via === "own" || (n.via === "lesson" && finished(n.lesson))); }), t);
   }
   function fieldItem(t) {
     var pool = [];
