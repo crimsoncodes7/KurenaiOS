@@ -10,6 +10,7 @@
   var P = function (s) { return String.raw(s).replace(/^\n/, "").replace(/\s+$/, ""); };
   function run(id, cap, src, stdin, fs) { var r = { id: id, cap: cap, src: src, stdin: stdin || "" }; if (fs) r.fs = fs; return { run: r }; }
   function page(t) { return { page: t }; }
+  function cs(cap, src) { return { code: { lang: "csharp", cap: cap, src: src } }; }
   function pick(r, list) { return list[r(list.length)]; }
   function some(r, n, lo, hi) { var o = []; for (var i = 0; i < n; i++) o.push(lo + r(hi - lo + 1)); return o; }
   function uses(re, msg, id) { return { id: id || "uses", test: function (s) { return re.test(s); }, msg: msg }; }
@@ -325,5 +326,279 @@ print(df.to_string(index=False))` }
       return { prompt: "Print the number of values in `s` that are not numbers, then the total of the rest as a whole number.", starter: head,
         cases: [{ stdin: "", out: "1\n" + total }], rules: [uses(/to_numeric/, "Use to_numeric.")],
         answer: head + "n = pd.to_numeric(s, errors=\"coerce\")\nprint(n.isna().sum())\nprint(int(n.sum()))" }; } }
+  } });
+  /* ================================================================
+     PA1.6 Grouping with groupby
+     ================================================================ */
+  var SPORTS = "house,event,year,points\nOak,run,12,7\nElm,run,12,5\nAsh,swim,13,9\nOak,swim,13,4\nElm,swim,12,8\nOak,run,13,10\nAsh,run,12,3\n,swim,12,6\nElm,run,13,2\nAsh,swim,12,\n";
+  var SP = { "sports.csv": SPORTS };
+
+  K.add({ concepts: {
+    "pd-groupby": { name: "groupby", lesson: "PA1.6", about: "split, apply, combine" },
+    "pd-agg": { name: "Summaries per group", lesson: "PA1.6", about: "agg with names, size and count" },
+    "pd-transform": { name: "transform and filter", lesson: "PA1.6", about: "keep the rows, or whole groups" }
+  } });
+
+  K.lesson("PA1.6", {
+    notes: [
+      page("The problem it solves"),
+      { ul: [ "\"What did each house score?\" is one question asked once for every house.", "By hand, that means a dictionary of running totals.", "`groupby` does the splitting for you, whatever the question." ] },
+      page("Core idea"),
+      { ul: [
+        "**Split** the rows into groups that share a value.",
+        "**Apply** a summary to each group.",
+        "**Combine** the answers into one new table.",
+        "`sports.csv` is a made-up sports day: `house`, `event`, `year` and `points`. One house and one score are missing."
+      ] },
+      run("hand", "split, apply, combine by hand", P`
+import pandas as pd
+
+df = pd.read_csv("sports.csv")
+totals = {}
+for house in ["Ash", "Elm", "Oak"]:
+    part = df[df["house"] == house]
+    totals[house] = int(part["points"].sum())
+print(totals)`, "", SP),
+      run("first", "the same, in one line", P`
+import pandas as pd
+
+df = pd.read_csv("sports.csv")
+print(df.groupby("house")["points"].sum())`, "", SP),
+      { ul: [
+        "`groupby(\"house\")` makes the groups, `[\"points\"]` picks the column, `sum()` is the summary.",
+        "The result is a Series. Its index is the house names, in sorted order.",
+        "The totals are decimals because one missing score makes the column `float64`.",
+        "The row with no house is not there."
+      ] },
+      cs("the C# you know: GroupBy, then Sum on each group", "var totals = rows.GroupBy(r => r.House)\n                 .Select(g => new { House = g.Key, Total = g.Sum(r => r.Points) });"),
+      page("Rules"),
+      { ul: [
+        "`groupby` on its own works out nothing: ask the groups for a summary.",
+        "Pick the column **before** summarising, unless you want every column.",
+        "Common summaries: `sum`, `mean`, `min`, `max`, `count`, `nunique` (how many different values).",
+        "`size()` counts **rows**. `count()` counts values that are not missing.",
+        "Rows whose key is missing are left out, unless you pass `dropna=False`."
+      ] },
+      run("size", "size against count", P`
+import pandas as pd
+
+df = pd.read_csv("sports.csv")
+g = df.groupby("house")
+print(g.size())
+print(g["points"].count())`, "", SP),
+      { ul: [ "Ash has three rows but only two scores." ] },
+      run("missing", "keep the rows with no key", P`
+import pandas as pd
+
+df = pd.read_csv("sports.csv")
+print(df.groupby("house", dropna=False)["points"].sum())`, "", SP),
+      page("Variations"),
+      { h: "Several keys" },
+      run("two", "a group for each pair", P`
+import pandas as pd
+
+df = pd.read_csv("sports.csv")
+print(df.groupby(["house", "event"])["points"].sum())`, "", SP),
+      { ul: [ "The index now has two levels: a **MultiIndex**. The outer name is printed once." ] },
+      run("flat", "as_index=False gives ordinary columns", P`
+import pandas as pd
+
+df = pd.read_csv("sports.csv")
+out = df.groupby(["house", "event"], as_index=False)["points"].sum()
+print(out)`, "", SP),
+      { ul: [ "`reset_index()` on a grouped result does the same." ] },
+      { h: "Several summaries" },
+      run("list", "a list of names to agg", P`
+import pandas as pd
+
+df = pd.read_csv("sports.csv")
+print(df.groupby("house")["points"].agg(["sum", "mean", "max"]))`, "", SP),
+      run("named", "choose the column names yourself", P`
+import pandas as pd
+
+df = pd.read_csv("sports.csv")
+out = df.groupby("house").agg(
+    total=("points", "sum"),
+    best=("points", "max"),
+    entries=("event", "size"),
+)
+print(out)`, "", SP),
+      { ul: [ "Each one is `new_name=(column, summary)`. This is **named aggregation**." ] },
+      { h: "Sorting the answer" },
+      run("sort", "biggest first", P`
+import pandas as pd
+
+df = pd.read_csv("sports.csv")
+totals = df.groupby("house")["points"].sum()
+print(totals.sort_values(ascending=False))
+print(totals.idxmax())`, "", SP),
+      { h: "A value for every row: transform" },
+      run("transform", "each row beside its house total", P`
+import pandas as pd
+
+df = pd.read_csv("sports.csv").dropna()
+df["house_total"] = df.groupby("house")["points"].transform("sum")
+df["share"] = (df["points"] / df["house_total"]).round(2)
+print(df.to_string(index=False))`, "", SP),
+      { ul: [
+        "`agg` gives one row for each group.",
+        "`transform` gives one value for each **original row**, so it can be a new column."
+      ] },
+      { h: "Whole groups: filter" },
+      run("filter", "keep the houses that pass a test", P`
+import pandas as pd
+
+df = pd.read_csv("sports.csv")
+big = df.groupby("house").filter(lambda t: t["points"].sum() >= 15)
+print(big.to_string(index=False))`, "", SP),
+      { ul: [ "The function gets one group, as a table, and returns True or False.", "A group is kept or dropped whole. The rows stay in their old order." ] },
+      page("Under the hood"),
+      { ul: [ "A grouped object can be looped over: each turn gives a key and the rows of that group.", "Use it to look, not to add up: `sum()` is shorter and faster." ] },
+      run("loop", "what the groups hold", P`
+import pandas as pd
+
+df = pd.read_csv("sports.csv")
+for house, part in df.groupby("house"):
+    print(house, part["event"].tolist())`, "", SP),
+      page("Pitfalls"),
+      { h: "A colon for an equals sign — SyntaxError" },
+      run("pit-colon", "named aggregation uses =", P`
+import pandas as pd
+
+df = pd.DataFrame({"k": ["a"], "n": [1]})
+print(df.groupby("k").agg(total: ("n", "sum")))`),
+      { h: "Text in a mean — TypeError" },
+      run("pit-mean", "pick the number column first", P`
+import pandas as pd
+
+df = pd.read_csv("sports.csv")
+print(df.groupby("house").mean())`, "", SP),
+      { h: "A column that is not there — KeyError" },
+      run("pit-key", "names must match exactly", P`
+import pandas as pd
+
+df = pd.read_csv("sports.csv")
+print(df.groupby("House")["points"].sum())`, "", SP),
+      { h: "A sum of words" },
+      run("pit-words", "text is joined, not added", P`
+import pandas as pd
+
+df = pd.read_csv("sports.csv")
+print(df.groupby("house").sum())`, "", SP),
+      { ul: [ "`sum` joins the event names together, and adds the year groups, which means nothing." ] },
+      { h: "Rows quietly missing" },
+      run("pit-drop", "the totals do not add up", P`
+import pandas as pd
+
+df = pd.read_csv("sports.csv")
+print(df["points"].sum())
+print(df.groupby("house")["points"].sum().sum())`, "", SP),
+      { ul: [ "The six points with no house are in the first number only." ] },
+      page("Choosing"),
+      { table: { head: ["You want", "Use"], rows: [["one row for each group", "`agg`, or `sum`, `mean`…"], ["a column on the original table", "`transform`"], ["rows of the groups that pass", "`filter`"], ["rows that pass on their own", "a mask (PA1.3)"], ["how often each value occurs", "`value_counts()`"]] } },
+      page("Connections"),
+      { ul: [ "**Back:** PY1.7 counting with dictionaries; PA1.3 masks.", "**Next:** PA1.7 joins tables and turns long into wide.", "**Later:** PA2.2 does this in SQL with `GROUP BY`." ] },
+      page("Good practice"),
+      { ul: [ "Check the group totals against the whole total.", "Print `size()` beside a mean: a mean of two values says little.", "Give summaries names that say what they are." ] },
+      page("Practise"),
+      { ul: [ "**Tasks:** *House totals* and *The house report*." ] },
+      page("Quick reference"),
+      { table: { head: ["You want", "Write"], rows: [["total per group", "`df.groupby(\"k\")[\"n\"].sum()`"], ["rows per group", "`df.groupby(\"k\").size()`"], ["several keys", "`df.groupby([\"a\", \"b\"])`"], ["ordinary columns", "`as_index=False`"], ["named summaries", "`.agg(total=(\"n\", \"sum\"))`"], ["one per row", "`.transform(\"sum\")`"], ["whole groups", "`.filter(lambda t: ...)`"], ["keep missing keys", "`dropna=False`"]] } }
+    ],
+    practice: {
+      predict: [
+        { id: "p1", src: P`
+import pandas as pd
+df = pd.DataFrame({"k": ["b", "a", "b"], "n": [1, 2, 3]})
+print(df.groupby("k")["n"].sum().to_dict())`, why: "The keys come out sorted, and b holds 1 and 3.", concepts: ["pd-groupby"] },
+        { id: "p2", src: P`
+import pandas as pd
+df = pd.DataFrame({"k": ["a", "a", "b"], "n": [4.0, None, 6.0]})
+g = df.groupby("k")["n"]
+print(g.size().tolist(), g.count().tolist(), g.mean().tolist())`, why: "size counts rows; count and mean ignore the gap.", concepts: ["pd-agg"] },
+        { id: "p3", src: P`
+import pandas as pd
+df = pd.DataFrame({"k": ["x", "y", "x"], "n": [2, 9, 3]})
+print(df.groupby("k")["n"].transform("max").tolist())
+print(df.groupby("k").filter(lambda t: len(t) > 1)["n"].tolist())`, why: "transform gives a value per row; filter keeps whole groups in the old order.", concepts: ["pd-transform"] }
+      ],
+      fill: [ { id: "f1", q: "Fill the gap to count the rows in each group.", src: "import pandas as pd\n\ndf = pd.DataFrame({\"k\": [\"a\", \"b\", \"a\"]})\nprint(df.groupby(\"k\").@@().to_dict())", out: "{'a': 2, 'b': 1}", answer: "size", concepts: ["pd-agg"] } ],
+      bug: [ { id: "b1", q: "It should print each row's total for its group: [5, 9, 5].", src: "import pandas as pd\n\ndf = pd.DataFrame({\"k\": [\"x\", \"y\", \"x\"], \"n\": [2, 9, 3]})\nprint(df.groupby(\"k\")[\"n\"].sum().tolist())", out: "[5, 9, 5]", fixedText: "prints [5, 9, 5]", why: "sum gives one value a group; transform(\"sum\") gives one a row.", concepts: ["pd-transform"] } ]
+    },
+    flashcards: [
+      ["The three steps of `groupby`?", "Split, apply, combine."],
+      ["`size()` against `count()`?", "Rows, against values that are not missing."],
+      ["What happens to a row with a missing key?", "It is left out, unless `dropna=False`."],
+      ["How do you write a named summary?", "`agg(total=(\"points\", \"sum\"))`"],
+      ["`agg` against `transform`?", "One row a group, against one value a row."],
+      ["What does `filter` keep or drop?", "Whole groups."],
+      ["In what order do the groups come out?", "Sorted by key."]
+    ],
+    quiz: [
+      { q: "`df.groupby(\"k\")` on its own line…", opts: ["prints the groups", "changes df", "sums each column", "makes groups but works out nothing"], ans: 3, why: "A summary has to be asked for." },
+      { q: "A group of 4 rows with 1 gap: `size` and `count` are…", opts: ["4 and 3", "3 and 4", "4 and 4", "3 and 3"], ans: 0, why: "Only count skips the gap." },
+      { q: "To add each house's mean as a new column, use…", opts: ["`agg`", "`transform`", "`filter`", "`value_counts`"], ans: 1, why: "It returns one value for each row." },
+      { q: "Grouping by two columns gives an index with…", opts: ["one level", "no names", "two levels", "row numbers"], ans: 2, why: "A MultiIndex, one level a key." }
+    ]
+  });
+
+  K.add({ tasks: {
+    "PA1.6-totals": { lesson: "PA1.6", title: "House totals", tier: "warm-up", minutes: 12, concepts: ["pd-groupby"], requires: ["py-dict"],
+      statement: ["`sports.csv` is beside your program, with the columns `house`, `event` and `points`.", "Print each house and its total points, best first, one a line as `house total` with the total as a whole number. Houses on equal points go in name order."],
+      fs: { "sports.csv": "house,event,points\nOak,run,7\nElm,run,5\nAsh,swim,9\nOak,swim,4\nElm,swim,8\nAsh,run,3\n" },
+      starter: "import pandas as pd\n\ndf = pd.read_csv(\"sports.csv\")\n",
+      examples: [{ stdin: "", out: "Elm 13\nAsh 12\nOak 11" }],
+      hidden: [{ stdin: "", fs: { "sports.csv": "house,event,points\nOak,run,5\nAsh,run,2\nAsh,swim,3\nElm,run,1\n" }, out: "Ash 5\nOak 5\nElm 1" }, { stdin: "", fs: { "sports.csv": "house,event,points\nZed,run,1\nBay,run,20\n" }, out: "Bay 20\nZed 1" }],
+      rules: [uses(/groupby/, "Group the rows with groupby.")],
+      hints: ["totals = df.groupby(\"house\")[\"points\"].sum() is already in name order.", "sort_values(ascending=False, kind=\"stable\") keeps equal totals in name order.", "for house, total in totals.items(): print(house, total)."],
+      answer: P`
+import pandas as pd
+
+df = pd.read_csv("sports.csv")
+totals = df.groupby("house")["points"].sum()
+for house, total in totals.sort_values(ascending=False, kind="stable").items():
+    print(house, total)` },
+    "PA1.6-report": { lesson: "PA1.6", title: "The house report", tier: "core", minutes: 20, concepts: ["pd-agg", "pd-transform", "pd-groupby"], requires: ["py-input"],
+      statement: ["`sports.csv` is beside your program, with `house`, `event` and `points`. Some points are missing.", "Read a number `n`. Leave out every house with fewer than `n` rows.", "For the houses left, print a table with `house` as the index and the columns `entries` (rows), `scored` (values of points) and `mean` (to 2 decimal places), using `to_string()`."],
+      fs: { "sports.csv": "house,event,points\nOak,run,7\nElm,run,5\nAsh,swim,9\nOak,swim,4\nElm,swim,\nOak,run,10\nAsh,run,3\n" },
+      starter: "import pandas as pd\n\ndf = pd.read_csv(\"sports.csv\")\nn = int(input())\n",
+      examples: [{ stdin: "3", out: "       entries  scored  mean\nhouse                       \nOak          3       3   7.0" }],
+      hidden: [
+        { stdin: "2", out: "       entries  scored  mean\nhouse                       \nAsh          2       2   6.0\nElm          2       1   5.0\nOak          3       3   7.0" },
+        { stdin: "1", fs: { "sports.csv": "house,event,points\nA,run,1\nA,run,2\nA,run,2\nB,run,4\n" }, out: "       entries  scored  mean\nhouse                       \nA            3       3  1.67\nB            1       1  4.00" }
+      ],
+      rules: [uses(/\.agg\s*\(/, "Make the columns with agg."), uses(/filter|transform/, "Pick the houses with filter or transform.")],
+      hints: ["df = df.groupby(\"house\").filter(lambda t: len(t) >= n).", "agg(entries=(\"points\", \"size\"), scored=(\"points\", \"count\"), mean=(\"points\", \"mean\")).", "out[\"mean\"] = out[\"mean\"].round(2) before printing."],
+      answer: P`
+import pandas as pd
+
+df = pd.read_csv("sports.csv")
+n = int(input())
+df = df.groupby("house").filter(lambda t: len(t) >= n)
+out = df.groupby("house").agg(entries=("points", "size"),
+                              scored=("points", "count"),
+                              mean=("points", "mean"))
+out["mean"] = out["mean"].round(2)
+print(out.to_string())` }
+  } });
+
+  K.add({ cards: {
+    "pa16-sum": { lesson: "PA1.6", kind: "predict", concepts: ["pd-groupby"], vary: function (r) {
+      var xs = some(r, 4, 1, 9), ks = pick(r, [["a", "b"], ["x", "y"], ["m", "k"]]), seq = [ks[0], ks[1], ks[r(2)], ks[r(2)]];
+      return { prompt: "What does this print?", src: "import pandas as pd\n\ndf = pd.DataFrame({\"k\": [\"" + seq.join("\", \"") + "\"], \"n\": [" + xs.join(", ") + "]})\nprint(df.groupby(\"k\")[\"n\"].sum().to_dict())", why: "Each key adds its own rows, and the keys come out sorted." }; } },
+    "pa16-agg": { lesson: "PA1.6", kind: "write", concepts: ["pd-agg"], vary: function (r) {
+      var xs = some(r, 5, 1, 30), ks = ["a", "b", "a", "b", pick(r, ["a", "b"])];
+      var head = "import pandas as pd\n\ndf = pd.DataFrame({\"k\": [\"" + ks.join("\", \"") + "\"], \"n\": [" + xs.join(", ") + "]})\n";
+      var max = {}; ks.forEach(function (k, i) { max[k] = Math.max(max[k] || 0, xs[i]); });
+      return { prompt: "Print a dictionary of the biggest `n` in each group `k`.", starter: head,
+        cases: [{ stdin: "", out: "{'a': " + max.a + ", 'b': " + max.b + "}" }], rules: [uses(/groupby/, "Use groupby.")],
+        answer: head + "print(df.groupby(\"k\")[\"n\"].max().to_dict())" }; } },
+    "pa16-trans": { lesson: "PA1.6", kind: "write", concepts: ["pd-transform"], vary: function (r) {
+      var xs = some(r, 4, 1, 20), ks = pick(r, [["a", "b", "a", "b"], ["a", "a", "b", "b"], ["b", "a", "a", "a"]]);
+      var sum = {}; ks.forEach(function (k, i) { sum[k] = (sum[k] || 0) + xs[i]; });
+      var head = "import pandas as pd\n\ndf = pd.DataFrame({\"k\": [\"" + ks.join("\", \"") + "\"], \"n\": [" + xs.join(", ") + "]})\n";
+      return { prompt: "Print a list with, for every row, the total of `n` in that row's group `k`.", starter: head,
+        cases: [{ stdin: "", out: "[" + ks.map(function (k) { return sum[k]; }).join(", ") + "]" }], rules: [uses(/transform/, "Use transform.")],
+        answer: head + "print(df.groupby(\"k\")[\"n\"].transform(\"sum\").tolist())" }; } }
   } });
 })();
