@@ -315,7 +315,7 @@ print(cats, [int("green" == c) for c in cats])`, why: "Green was never seen, so 
     quiz: [
       { q: "A churn model uses a column `refund_issued`, filled in after a customer leaves. What is wrong?", opts: ["It is not scaled", "It leaks the answer", "It has too few values", "It must be one-hot"], ans: 1, why: "At prediction time the refund has not happened yet." },
       { q: "Where should the mean used for scaling come from?", opts: ["All the rows", "The test rows", "The training rows", "The next year's rows"], ans: 2, why: "Otherwise the test set has helped to prepare the model." },
-      { q: "A column of areas has one value of 7900 m² among flats. Best first step?", opts: ["Check it, then treat it as a gap if wrong", "Delete the whole column", "Replace it with the test median", "Leave it: models ignore odd values"], ans: 0, why: "Look before you change; a real but unusual value stays." },
+      { q: "A column of areas has one value of 7900 m² among flats. Best first step?", opts: ["Check it, and gap it if wrong", "Delete the whole column", "Replace it with the test median", "Leave it: models ignore odd values"], ans: 0, why: "Look before you change; a real but unusual value stays." },
       { q: "Test accuracy on a new problem is 100%. What should you do?", opts: ["Publish it", "Train for longer", "Use a bigger model", "Look for leakage"], ans: 3, why: "A score that perfect usually means the answer got in." }
     ]
   });
@@ -788,7 +788,7 @@ print(hasattr(a, "n_"))`, why: "The learned attribute exists only after fit.", c
       { q: "You have test rows and a fitted `StandardScaler`. Which call?", opts: ["`fit(X_test)`", "`fit_transform(X_test)`", "`transform(X_test)`", "`predict(X_test)`"], ans: 2, why: "Use what was learned from training." },
       { q: "A pipeline of scaler then model: what does `predict` do to the scaler?", opts: ["Only transforms with it", "Refits it on the new rows", "Skips it", "Fits it on everything"], ans: 0, why: "fit happens in pipeline.fit, never in predict." },
       { q: "A model file arrives by email from a stranger. What should you do?", opts: ["Load it to see", "Load it in the same folder", "Rename it first", "Do not load it"], ans: 3, why: "A pickle can run code as it loads." },
-      { q: "`random_state=0` in `train_test_split`…", opts: ["turns shuffling off", "makes the same split each run", "puts the first rows in test", "improves accuracy"], ans: 1, why: "A seeded shuffle can be repeated." }
+      { q: "`random_state=0` in `train_test_split`…", opts: ["turns shuffling off", "makes the same split each run", "puts the first rows in the test part", "improves accuracy"], ans: 1, why: "A seeded shuffle can be repeated." }
     ]
   });
 
@@ -1111,10 +1111,10 @@ print((p >= 0.5).astype(int))`, why: "A score on the line counts as yes with >=.
       ["Why can accuracy mislead?", "With a rare class, predicting the common one scores high and finds nothing."]
     ],
     quiz: [
-      { q: "A test for a rare illness is 99% accurate, and only 0.5% have it. What should you also ask?", opts: ["Its precision and recall", "Its file size", "The colour of the chart", "Its training time"], ans: 0, why: "Predicting healthy for everyone would be 99.5% accurate." },
+      { q: "A test for a rare illness is 99% accurate, and only 0.5% have it. What should you also ask?", opts: ["Its precision and recall", "How large the model file is", "The colour of the chart", "Its training time"], ans: 0, why: "Predicting healthy for everyone would be 99.5% accurate." },
       { q: "Missing a fault is very costly. You should…", opts: ["raise the threshold", "report accuracy only", "drop the faulty rows", "lower the threshold"], ans: 3, why: "A lower line catches more of the real faults." },
-      { q: "Two models score 85% and 90% on 20 test rows. Conclusion?", opts: ["The second is clearly better", "The first is leaking", "The difference could easily be chance", "Use the first"], ans: 2, why: "One row is 5 points; the intervals overlap." },
-      { q: "ROC AUC measures…", opts: ["the share of correct answers", "how well positives are ranked above negatives", "the number of false alarms", "the threshold"], ans: 1, why: "It is the chance a random positive scores higher." }
+      { q: "Two models score 85% and 90% on 20 test rows. Conclusion?", opts: ["The second is clearly the better of the two", "The first is leaking", "The difference could easily be chance", "Use the first"], ans: 2, why: "One row is 5 points; the intervals overlap." },
+      { q: "ROC AUC measures…", opts: ["the share of correct answers at a threshold of one half", "how well positives are ranked above negatives", "the number of false alarms", "the threshold"], ans: 1, why: "It is the chance a random positive scores higher." }
     ]
   });
 
@@ -1197,5 +1197,352 @@ print(f"{((gap > 0).sum() + 0.5 * (gap == 0).sum()) / gap.size:.3f}")` }
     "pb23-acc": { lesson: "PB2.3", kind: "predict", concepts: ["ml-confusion"], vary: function (r) {
       var pos = pick(r, [1, 2, 4, 5]), n = 20;
       return { prompt: "A model says no to everything. What does this print?", src: "import numpy as np\n\ny = np.array([1] * " + pos + " + [0] * " + (n - pos) + ")\npred = np.zeros(" + n + ", dtype=int)\nprint(f\"{(pred == y).mean():.2f}\", ((pred == 1) & (y == 1)).sum())", why: "Accuracy is the share of the common class, and nothing is found." }; } }
+  } });
+
+  /* ================================================================
+     PB2.4 Overfitting and cross-validation
+     ================================================================ */
+  K.add({ concepts: {
+    "ml-overfit": { name: "Overfitting and underfitting", lesson: "PB2.4", about: "training error against validation error" },
+    "ml-crossval": { name: "Cross-validation", lesson: "PB2.4", about: "k folds, and the test set once" },
+    "ml-regular": { name: "Regularisation", lesson: "PB2.4", about: "ridge keeps the weights small" }
+  } });
+
+  /* made-up points on a noisy wave: x, y to work with; x_test, y_test held back */
+  var WAVE = P`
+import numpy as np
+
+rng = np.random.default_rng(0)
+x = rng.uniform(-1, 1, 40)
+y = np.sin(3 * x) + rng.normal(0, 0.3, 40)
+x_test = rng.uniform(-1, 1, 40)
+y_test = np.sin(3 * x_test) + rng.normal(0, 0.3, 40)
+
+
+def fit(x, y, degree, ridge=0.0):
+    A = np.vander(x, degree + 1, increasing=True)
+    penalty = np.sqrt(ridge) * np.eye(degree + 1)[1:]
+    A = np.vstack([A, penalty])
+    y = np.concatenate([y, np.zeros(degree)])
+    return np.linalg.lstsq(A, y, rcond=None)[0]
+
+
+def mse(w, x, y):
+    guess = np.vander(x, len(w), increasing=True) @ w
+    return ((guess - y) ** 2).mean()
+
+
+def kfold(x, y, degree, k=5, ridge=0.0):
+    rows = np.arange(len(x))
+    scores = []
+    for fold in np.array_split(rows, k):
+        rest = np.setdiff1d(rows, fold)
+        w = fit(x[rest], y[rest], degree, ridge)
+        scores.append(mse(w, x[fold], y[fold]))
+    return np.array(scores)
+`;
+  var W = { "wave.py": WAVE };
+
+  K.lesson("PB2.4", {
+    notes: [
+      page("The problem it solves"),
+      { ul: [ "A model that remembers every training row scores perfectly on them, and badly on anything new.", "A model too simple for the shape of the data does badly on both.", "You need a way to tell these apart, and to choose settings without fooling yourself." ] },
+      page("Core idea"),
+      run("degrees", "training error falls; error on new points does not", P`
+from wave import x, y, fit, mse
+
+for degree in [1, 3, 5, 9, 12]:
+    w = fit(x[:20], y[:20], degree)
+    print(f"degree {degree:>2}: train {mse(w, x[:20], y[:20]):.2f}"
+          f"  new {mse(w, x[20:], y[20:]):.2f}")`, "", W),
+      { ul: [ "`wave.py` holds 40 made-up points on a noisy wave, and `fit` for a polynomial of any degree. A higher degree bends more.", "**Degree 1** is **underfitting**: high error on both.", "**Degree 12** is **overfitting**: the training error keeps falling while the error on new points explodes.", "The best is in between: here around degree 3." ] },
+      page("Rules"),
+      { table: { head: ["Set", "Used for", "How often"], rows: [["**training**", "learning the weights", "as much as you like"], ["**validation**", "choosing the settings", "many times"], ["**test**", "the final, honest number", "**once**"]] } },
+      { ul: [ "A **setting** (degree, k, tree depth, ridge strength) is chosen by you, not learned by `fit`. Also called a hyperparameter.", "If you change anything after seeing the test score, it is no longer a test score.", "With little data, replace the single validation set with **cross-validation**." ] },
+      page("Variations"),
+      { h: "k-fold, by hand" },
+      run("folds", "each row is validated exactly once", P`
+import numpy as np
+
+rows = np.arange(10)
+for n, fold in enumerate(np.array_split(rows, 5)):
+    rest = np.setdiff1d(rows, fold)
+    print(n, fold, rest)`),
+      { ul: [ "Split into k parts. Train on k − 1, validate on the one left out, do it k times, and **average**." ] },
+      run("cv", "averaging is steadier than one split", P`
+from wave import x, y, kfold
+
+for degree in [1, 3, 5, 7, 9]:
+    s = kfold(x, y, degree)
+    print(f"degree {degree}: mean {s.mean():.2f}  "
+          f"folds from {s.min():.2f} to {s.max():.2f}")`, "", W),
+      { ul: [ "One split could have said almost anything: look how far apart the folds are.", "The spread also tells you not to make much of a small difference in the means." ] },
+      { h: "Choosing, then testing once" },
+      run("choose", "grid search, then one look at the test set", P`
+from wave import x, y, x_test, y_test, fit, mse, kfold
+
+results = []
+for degree in [1, 3, 5, 9, 12]:
+    for ridge in [0.001, 0.01, 0.1, 1]:
+        score = kfold(x, y, degree, ridge=ridge).mean()
+        results.append((score, degree, ridge))
+
+score, degree, ridge = min(results)
+print("chosen: degree", degree, "ridge", ridge)
+print(f"cv error   {score:.3f}")
+w = fit(x, y, degree, ridge)          # refit on all 40
+print(f"test error {mse(w, x_test, y_test):.3f}")`, "", W),
+      { ul: [ "**Grid search** tries every combination and keeps the best by cross-validation.", "Then the chosen settings are refitted on all the working rows, and the test set is used once." ] },
+      { h: "Regularisation: ridge" },
+      { ul: [ "An overfitted polynomial has huge weights that cancel each other.", "**Ridge** adds a penalty of `ridge × (sum of squared weights)` to the error, so big weights cost something. The constant term is not penalised." ] },
+      run("ridge", "degree 12, tamed", P`
+import numpy as np
+from wave import x, y, fit, mse
+
+for ridge in [0, 0.001, 0.01, 0.1, 1]:
+    w = fit(x[:20], y[:20], 12, ridge)
+    print(f"{ridge:<6}train {mse(w, x[:20], y[:20]):.2f}  "
+          f"new {mse(w, x[20:], y[20:]):.2f}  "
+          f"biggest weight {np.abs(w[1:]).max():.0f}")`, "", W),
+      { ul: [ "A tiny penalty fixes most of the trouble. Too much (1) pushes back towards underfitting." ] },
+      { h: "The same story with k-nearest neighbours" },
+      run("knn", "k is the setting: small k memorises", P`
+import numpy as np
+from wave import x, y
+
+
+def knn(train, new, k):
+    order = np.argsort(np.abs(new[:, None] - x[train][None]), axis=1,
+                       kind="stable")
+    return y[train][order[:, :k]].mean(axis=1)
+
+
+tr, va = np.arange(20), np.arange(20, 40)
+for k in [1, 3, 7, 15, 20]:
+    a = ((knn(tr, x[tr], k) - y[tr]) ** 2).mean()
+    b = ((knn(tr, x[va], k) - y[va]) ** 2).mean()
+    print(f"k {k:>2}: train {a:.2f}  new {b:.2f}")`, "", W),
+      { ul: [ "k = 1 has zero training error: it simply looks up the answer. k = 20 is the average of everything." ] },
+      { h: "Learning curves" },
+      run("curve", "error against the amount of training data", P`
+import numpy as np
+from wave import fit, mse
+
+rng = np.random.default_rng(1)
+X = rng.uniform(-1, 1, 400)
+Y = np.sin(3 * X) + rng.normal(0, 0.3, 400)
+Xv = rng.uniform(-1, 1, 400)
+Yv = np.sin(3 * Xv) + rng.normal(0, 0.3, 400)
+
+for n in [12, 25, 50, 100, 400]:
+    for degree in [1, 7]:
+        w = fit(X[:n], Y[:n], degree)
+        print(f"{n:>3} rows, degree {degree}: train {mse(w, X[:n], Y[:n]):.2f}"
+              f"  new {mse(w, Xv, Yv):.2f}")`, "", W),
+      { ul: [ "Degree 1: both errors stay high and close together. **More data will not help**; the model is too simple.", "Degree 7: a wide gap on few rows that closes as rows arrive. **More data helps** an overfitting model." ] },
+      { h: "The library way (your own computer)" },
+      { code: { lang: "python", cap: "cross-validation and grid search", src: P`
+import numpy as np
+from sklearn.linear_model import Ridge
+from sklearn.model_selection import (GridSearchCV, KFold, cross_val_score,
+                                     train_test_split)
+from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import PolynomialFeatures
+
+rng = np.random.default_rng(0)
+x = rng.uniform(-1, 1, 60).reshape(-1, 1)
+y = np.sin(3 * x[:, 0]) + rng.normal(0, 0.3, 60)
+X_pool, X_test, y_pool, y_test = train_test_split(
+    x, y, test_size=20, random_state=0)
+
+pipe = Pipeline([("powers", PolynomialFeatures(include_bias=False)),
+                 ("ridge", Ridge())])
+folds = KFold(n_splits=5, shuffle=True, random_state=0)
+scores = cross_val_score(pipe.set_params(powers__degree=3), X_pool, y_pool,
+                         cv=folds, scoring="neg_mean_squared_error")
+print(np.round(-scores, 3))
+
+grid = {"powers__degree": [1, 3, 5, 9, 12],
+        "ridge__alpha": [0.001, 0.01, 0.1, 1]}
+search = GridSearchCV(pipe, grid, cv=folds, scoring="neg_mean_squared_error")
+search.fit(X_pool, y_pool)
+print(search.best_params_)
+print(f"cv error   {-search.best_score_:.3f}")
+test = np.mean((search.predict(X_test) - y_test) ** 2)
+print(f"test error {test:.3f}")` } },
+      sh("output", "[0.206 0.188 0.047 0.415 0.205]\n{'powers__degree': 3, 'ridge__alpha': 0.01}\ncv error   0.108\ntest error 0.122"),
+      { ul: [ "Scores are **negative** errors there, because the library always prefers a bigger score.", "`step__setting` names a setting inside a pipeline." ] },
+      { code: { lang: "python", cap: "a learning curve", src: P`
+import numpy as np
+from sklearn.model_selection import KFold, learning_curve
+from sklearn.neighbors import KNeighborsRegressor
+
+rng = np.random.default_rng(0)
+x = rng.uniform(-1, 1, 200).reshape(-1, 1)
+y = np.sin(3 * x[:, 0]) + rng.normal(0, 0.3, 200)
+
+sizes, train, val = learning_curve(
+    KNeighborsRegressor(n_neighbors=5), x, y,
+    train_sizes=[20, 40, 80, 160],
+    cv=KFold(5), scoring="neg_mean_squared_error")
+for n, a, b in zip(sizes, -train.mean(axis=1), -val.mean(axis=1)):
+    print(f"{n:>4} rows  train {a:.3f}  validation {b:.3f}")` } },
+      sh("output", "  20 rows  train 0.119  validation 0.151\n  40 rows  train 0.088  validation 0.114\n  80 rows  train 0.097  validation 0.119\n 160 rows  train 0.078  validation 0.116"),
+      { ul: [ "With `matplotlib` you would draw the two lines. The gap is what to watch." ] },
+      page("Under the hood"),
+      { ul: [ "Error on new data comes from three places. **Bias**: the model cannot take the right shape. **Variance**: it changes a lot with the particular rows. **Noise**: no model can remove it.", "Simple models have high bias; flexible ones, high variance. Settings trade one for the other.", "The wave here has noise of 0.3, so no model can expect a mean squared error much below 0.3² = 0.09." ] },
+      page("Pitfalls"),
+      { h: "A loop without its colon — SyntaxError" },
+      run("pit-colon", "for needs a colon", P`
+for k in [3, 5, 10]
+    print(k)`),
+      { h: "Too many folds — ValueError" },
+      run("pit-empty", "more folds than rows leaves empty ones", P`
+import numpy as np
+
+for fold in np.array_split(np.arange(3), 5):
+    print(fold.max())`),
+      { h: "Folding sorted data" },
+      run("pit-sorted", "no error: the folds are not alike", P`
+import numpy as np
+from wave import x, y, kfold
+
+order = np.argsort(x, kind="stable")
+print(f"as stored {kfold(x, y, 5).mean():.2f}")
+print(f"sorted    {kfold(x[order], y[order], 5).mean():.2f}")`, "", W),
+      { ul: [ "Each fold of sorted data is a stretch the model never saw, so it has to guess beyond its range.", "**Shuffle** before folding, unless time order matters, and then fold forwards in time." ] },
+      { h: "Choosing on the test set" },
+      run("pit-peek", "the best of many coins looks skilful", P`
+import numpy as np
+
+rng = np.random.default_rng(0)
+test = rng.integers(0, 2, 40)
+models = rng.integers(0, 2, (200, 40))     # 200 coin-tossing "models"
+
+best = models[(models == test).mean(axis=1).argmax()]
+print(f"best on test  {(best == test).mean():.2f}")
+fresh = rng.integers(0, 2, 4000)
+again = rng.integers(0, 2, 4000)
+print(f"on new rows   {(fresh == again).mean():.2f}")`),
+      { ul: [ "Try enough settings on one set and one will look good by luck." ] },
+      { h: "Trusting the training error" },
+      run("pit-train", "a perfect score that means nothing", P`
+import numpy as np
+from wave import x, y
+
+nearest = np.abs(x[:, None] - x[None]).argmin(axis=1)
+print(f"training error {((y[nearest] - y) ** 2).mean():.2f}")`, "", W),
+      page("Choosing"),
+      { table: { head: ["You see", "Likely cause", "Try"], rows: [["high training and validation error", "underfitting", "a richer model, more features, less penalty"], ["low training, high validation", "overfitting", "more data, a simpler model, more penalty"], ["both low and close", "a good fit", "leave it; test once"], ["validation much lower than test", "too much tuning on validation", "cross-validate; simpler grid"], ["a score too good to be true", "leakage (PB2.1)", "look for it"]] } },
+      page("Connections"),
+      { ul: [ "**Back:** PB1.3 — squared error; PB1.6 and PB1.8 — k and tree depth.", "**Maths:** polynomials; a mean of squares, and variance from statistics.", "**Next:** PB2.5 starts PyTorch, where the same curves tell you when to stop training." ] },
+      page("Good practice"),
+      { ul: [ "Set the test set aside first and leave it alone.", "Cross-validate the whole pipeline, so preparation is refitted inside every fold.", "Report the spread of the folds, not only the mean.", "Prefer the simplest setting that is nearly as good as the best." ] },
+      page("Practise"),
+      { ul: [ "**Tasks:** *The folds*, *Choose the degree* and *Ridge for one weight*." ] },
+      page("Quick reference"),
+      { table: { head: ["Job", "Here", "sklearn"], rows: [["folds", "`np.array_split(rows, k)`", "`KFold(k, shuffle=True, random_state=0)`"], ["score each fold", "a loop", "`cross_val_score(model, X, y, cv=folds)`"], ["try settings", "two loops and `min`", "`GridSearchCV(pipe, grid)`"], ["ridge", "add penalty rows", "`Ridge(alpha=…)`"], ["learning curve", "fit on the first n", "`learning_curve`"]] } }
+    ],
+    practice: {
+      predict: [
+        { id: "p1", src: P`
+import numpy as np
+for fold in np.array_split(np.arange(7), 3):
+    print(fold)`, why: "When the rows do not divide evenly, the first folds get one more.", concepts: ["ml-crossval"] },
+        { id: "p2", src: P`
+train_error, new_error = 0.01, 0.9
+print("overfit" if new_error > 2 * train_error else "fine")`, why: "A tiny training error with a large one on new data is the sign of overfitting.", concepts: ["ml-overfit"] }
+      ],
+      fill: [ { id: "f1", q: "Fill the gap so the rows not in the fold are used for training.", src: "import numpy as np\n\nrows = np.arange(6)\nfold = np.array([2, 3])\nprint(np.@@(rows, fold))", out: "[0 1 4 5]", answer: "setdiff1d", concepts: ["ml-crossval"] } ],
+      bug: [ { id: "b1", q: "It should print the mean of the fold errors, 0.30.", src: "import numpy as np\n\nscores = np.array([0.2, 0.4, 0.3])\nprint(f\"{scores.min():.2f}\")", out: "0.30", fixedText: "prints 0.30", why: "Cross-validation reports the average, not the luckiest fold.", concepts: ["ml-crossval"] } ]
+    },
+    flashcards: [
+      ["What is overfitting?", "Learning the training rows' noise, so new data does badly."],
+      ["Sign of underfitting?", "Training and validation errors are both high."],
+      ["What does k-fold do?", "Trains k times, validating each part once, and averages."],
+      ["How often is the test set used?", "Once, at the end."],
+      ["What does ridge penalise?", "Large weights (the sum of their squares)."],
+      ["When will more data not help?", "When the model underfits."]
+    ],
+    quiz: [
+      { q: "Training error 0.01, validation error 0.60. First thing to try?", opts: ["A more complex model", "Less training data", "More data or a simpler model", "Report the training error as the result"], ans: 2, why: "That wide gap is overfitting." },
+      { q: "You pick the tree depth with the best test accuracy. The test score is now…", opts: ["too high, being chosen on it", "exact", "too low", "just as trustworthy as before"], ans: 0, why: "It helped to choose, so it is no longer unseen." },
+      { q: "5-fold cross-validation trains a model…", opts: ["once", "twice", "once per row", "five times"], ans: 3, why: "One for each fold left out." },
+      { q: "Ridge with a very large penalty tends to…", opts: ["overfit more", "underfit", "ignore the constant term only", "need no data"], ans: 1, why: "Weights are pushed towards zero, so the curve flattens." }
+    ]
+  });
+
+  K.add({ tasks: {
+    "PB2.4-folds": { lesson: "PB2.4", title: "The folds", tier: "warm-up", minutes: 12, concepts: ["ml-crossval"], requires: ["py-for"],
+      statement: ["The input is `n k`. Split the rows 0 to n − 1 into k folds in order, sized as evenly as possible, earlier folds taking the extra ones.", "For each fold print `fold: rest`, with the numbers separated by spaces."],
+      starter: "import numpy as np\n\nn, k = map(int, input().split())\n",
+      examples: [{ stdin: "5 2", out: "0 1 2: 3 4\n3 4: 0 1 2" }],
+      hidden: [{ stdin: "7 3", out: "0 1 2: 3 4 5 6\n3 4: 0 1 2 5 6\n5 6: 0 1 2 3 4" }, { stdin: "4 4", out: "0: 1 2 3\n1: 0 2 3\n2: 0 1 3\n3: 0 1 2" }],
+      hints: ["np.array_split(np.arange(n), k) makes the folds with the right sizes.", "np.setdiff1d(rows, fold) is everything else.", "print(*fold, end=\": \") keeps both on one line, or join the strings."],
+      answer: P`
+import numpy as np
+
+n, k = map(int, input().split())
+rows = np.arange(n)
+for fold in np.array_split(rows, k):
+    rest = np.setdiff1d(rows, fold)
+    print(" ".join(map(str, fold)) + ": " + " ".join(map(str, rest)))` },
+    "PB2.4-degree": { lesson: "PB2.4", title: "Choose the degree", tier: "core", minutes: 20, concepts: ["ml-overfit", "ml-crossval"], requires: ["py-for"],
+      statement: ["`wave.py` is beside your program, with `x`, `y`, `fit(x, y, degree)` and `mse(w, x, y)`. The input is `k` then a list of degrees.", "Do k-fold cross-validation yourself (folds in order, as `np.array_split` makes them), over all 40 rows. Print each degree with its mean error to three decimals, then `best D` for the lowest mean (the lower degree on a tie)."],
+      fs: W,
+      starter: "import numpy as np\nfrom wave import x, y, fit, mse\n\nk, *degrees = map(int, input().split())\n",
+      examples: [{ stdin: "5 1 3", out: "1 0.290\n3 0.147\nbest 3" }],
+      hidden: [{ stdin: "5 9 5 1", out: "9 0.754\n5 0.126\n1 0.290\nbest 5" }, { stdin: "4 3 5", out: "3 0.137\n5 0.132\nbest 5" }],
+      rules: [avoid(/\bkfold\b/, "Write the folds yourself.")],
+      hints: ["For each degree, loop over np.array_split(np.arange(len(x)), k).", "Fit on np.setdiff1d(rows, fold), then measure with mse on the fold; average the k values.", "Keep (mean, degree) pairs and take min."],
+      answer: P`
+import numpy as np
+from wave import x, y, fit, mse
+
+k, *degrees = map(int, input().split())
+rows = np.arange(len(x))
+results = []
+for degree in degrees:
+    errors = []
+    for fold in np.array_split(rows, k):
+        rest = np.setdiff1d(rows, fold)
+        errors.append(mse(fit(x[rest], y[rest], degree), x[fold], y[fold]))
+    mean = sum(errors) / k
+    print(f"{degree} {mean:.3f}")
+    results.append((mean, degree))
+print("best", min(results)[1])` },
+    "PB2.4-ridge": { lesson: "PB2.4", title: "Ridge for one weight", tier: "stretch", minutes: 20, concepts: ["ml-regular"], requires: ["py-fstring"],
+      statement: ["For one weight and no constant term, the ridge answer is `w = sum(x*y) / (sum(x*x) + penalty)`.", "Line 1 is the x values, line 2 the y values, line 3 the penalties. For each penalty print it as typed, then `w` to three decimals."],
+      starter: "import numpy as np\n\nx = np.array(input().split(), dtype=float)\ny = np.array(input().split(), dtype=float)\n",
+      examples: [{ stdin: "1 2 3\n2 4 6\n0 14", out: "0 2.000\n14 1.000" }],
+      hidden: [{ stdin: "-1 1\n-5 5\n0 2 8", out: "0 5.000\n2 2.500\n8 1.000" }, { stdin: "2\n10\n0 1 100", out: "0 5.000\n1 4.000\n100 0.192" }],
+      hints: ["(x * y).sum() and (x * x).sum() are the two totals.", "Read the penalties with input().split() and keep them as text for printing.", "Use float(text) in the sum."],
+      answer: P`
+import numpy as np
+
+x = np.array(input().split(), dtype=float)
+y = np.array(input().split(), dtype=float)
+for text in input().split():
+    w = (x * y).sum() / ((x * x).sum() + float(text))
+    print(f"{text} {w:.3f}")` }
+  } });
+
+  K.add({ cards: {
+    "pb24-folds": { lesson: "PB2.4", kind: "predict", concepts: ["ml-crossval"], vary: function (r) {
+      var n = 5 + r(6), k = 2 + r(3);
+      return { prompt: "What does this print?", src: "import numpy as np\n\nfolds = np.array_split(np.arange(" + n + "), " + k + ")\nprint([len(f) for f in folds])\nprint(folds[-1])", why: "The extra rows go to the first folds." }; } },
+    "pb24-mean": { lesson: "PB2.4", kind: "write", concepts: ["ml-crossval"], vary: function (r) {
+      var xs = [1 + r(9), 1 + r(9), 1 + r(9), 1 + r(9)];
+      function f(a) { return (a.reduce(function (s, v) { return s + v; }, 0) / 10 / a.length).toFixed(3); }
+      var list = xs.map(function (v) { return (v / 10).toFixed(1); });
+      return { prompt: "Read the errors of the folds. Print their mean to three decimals.", starter: "",
+        cases: [{ stdin: list.join(" "), out: f(xs) }, { stdin: "0.2 0.4", out: "0.300" }],
+        answer: "errors = [float(v) for v in input().split()]\nprint(f\"{sum(errors) / len(errors):.3f}\")" }; } },
+    "pb24-diagnose": { lesson: "PB2.4", kind: "predict", concepts: ["ml-overfit"], vary: function (r) {
+      var cases = [[0.4, 0.42], [0.02, 0.5], [0.08, 0.09], [0.35, 0.4], [0.01, 0.8]], c = pick(r, cases);
+      return { prompt: "What does this print?", src: "train, new = " + c[0] + ", " + c[1] + "\nif train > 0.3:\n    print(\"underfit\")\nelif new > 2 * train:\n    print(\"overfit\")\nelse:\n    print(\"good\")", why: "High on both is underfitting; a big gap is overfitting." }; } },
+    "pb24-ridge": { lesson: "PB2.4", kind: "predict", concepts: ["ml-regular"], vary: function (r) {
+      var a = 2 + r(4), lam = pick(r, [0, a * a, 3 * a * a]);
+      return { prompt: "What does this print?", src: "x, y, penalty = " + a + ", " + 4 * a + ", " + lam + "\nprint(x * y / (x * x + penalty))", why: "The penalty is added to the bottom, shrinking the weight towards 0." }; } }
   } });
 })();
