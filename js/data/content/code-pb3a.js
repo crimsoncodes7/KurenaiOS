@@ -1129,4 +1129,429 @@ for row in weights @ x:
         cases: [{ stdin: xs.join(" "), out: f(xs) }, { stdin: "7", out: "7.00" }], rules: [uses(/tril/, "Make the mask with np.tril.")],
         answer: "import numpy as np\n\nx = np.array(input().split(), dtype=float)\nallowed = np.tril(np.ones((x.size, x.size)))\nweights = allowed / allowed.sum(axis=1, keepdims=True)\nprint(\" \".join(f\"{v:.2f}\" for v in weights @ x))" }; } }
   } });
+
+  /* ================================================================
+     PB3.4 A transformer
+     ================================================================ */
+  K.add({ concepts: {
+    "lm-block": { name: "The transformer block", lesson: "PB3.4", about: "look round, then think" },
+    "lm-loss": { name: "Next-token loss", lesson: "PB3.4", about: "how surprised was it by the next token?" },
+    "lm-sampling": { name: "Sampling", lesson: "PB3.4", about: "temperature and top-k" }
+  } });
+
+  /* the whole model, as the "whole" listing writes it */
+  var GPT_SRC = P`
+import numpy as np
+
+
+def softmax(x):
+    e = np.exp(x - x.max(axis=-1, keepdims=True))
+    return e / e.sum(axis=-1, keepdims=True)
+
+
+def layer_norm(x):
+    return (x - x.mean(-1, keepdims=True)) / np.sqrt(x.var(-1, keepdims=True) + 1e-5)
+
+
+def attend(x, w, heads):
+    T, d = x.shape
+    q, k, v = ((x @ w[name]).reshape(T, heads, d // heads).swapaxes(0, 1)
+               for name in ("q", "k", "v"))
+    scores = q @ k.swapaxes(1, 2) / np.sqrt(d // heads)
+    scores = np.where(np.tril(np.ones((T, T))) == 1, scores, -np.inf)
+    return (softmax(scores) @ v).swapaxes(0, 1).reshape(T, d) @ w["join"]
+
+
+def block(x, w, heads):
+    x = x + attend(layer_norm(x), w, heads)
+    return x + np.maximum(0, layer_norm(x) @ w["up"]) @ w["down"]
+
+
+def make(V, window, d, layers, seed=0):
+    rng = np.random.default_rng(seed)
+    new = lambda *shape: rng.normal(0, 0.05, shape)
+    return {"tok": new(V, d), "pos": new(window, d), "out": new(d, V),
+            "blocks": [{"q": new(d, d), "k": new(d, d), "v": new(d, d), "join": new(d, d),
+                        "up": new(d, 4 * d), "down": new(4 * d, d)} for _ in range(layers)]}
+
+
+def forward(ids, model, heads=2):
+    x = model["tok"][ids] + model["pos"][:len(ids)]
+    for w in model["blocks"]:
+        x = block(x, w, heads)
+    return layer_norm(x) @ model["out"]`;
+  var GPT = { "gpt.py": "\"\"\"This lesson's transformer: the forward pass, with random weights.\"\"\"\n" + GPT_SRC + "\n" };
+
+  K.lesson("PB3.4", {
+    notes: [
+      page("The problem it solves"),
+      { ul: [
+        "Attention mixes what tokens know. By itself it does not know the order, and mixing is all it does.",
+        "A **transformer** adds what is missing: positions, a small network to work on each mix, and a way to stack many layers so that they can still be trained.",
+        "Its one job: given some tokens, say how likely each token in the vocabulary is to come **next**. Writing is doing that again and again."
+      ] },
+      page("Core idea"),
+      { table: { head: ["Part", "What it does", "Shape out"], rows: [
+        ["token table + position table", "what each token is, and where it is", "(T, d)"],
+        ["block, repeated", "attention looks round, feed-forward works on each token", "(T, d)"],
+        ["output matrix", "a score for every token in the vocabulary", "(T, V)"],
+        ["softmax", "the scores as probabilities", "(T, V)"]
+      ] } },
+      { ul: [ "T is the number of tokens, d the length of each vector and V the size of the vocabulary." ] },
+      run("embed", "what it is, plus where it is", P`
+import numpy as np
+
+rng = np.random.default_rng(0)
+V, window, d = 10, 8, 4
+tok = rng.normal(size=(V, d))
+pos = rng.normal(size=(window, d))
+
+ids = np.array([3, 7, 3])
+x = tok[ids] + pos[:len(ids)]
+print(x.shape)
+print("token 3, both places, before:", np.allclose(tok[ids][0], tok[ids][2]))
+print("token 3, both places, after: ", np.allclose(x[0], x[2]))`),
+      { ul: [ "The position table has one learnt row for each place, and is a lookup like the token table.", "Now the same token in two places is two different vectors, so order can matter." ] },
+      { h: "The whole forward pass" },
+      run("whole", "a small GPT-style model: random weights, real shapes", GPT_SRC + P`
+
+
+
+ids = np.array([3, 7, 3, 1, 9])
+logits = forward(ids, make(V=10, window=8, d=16, layers=2))
+print("logits", logits.shape)
+print("next: ", np.round(softmax(logits[-1]), 2))`),
+      { ul: [
+        "`forward` gives one row of **logits**, raw scores, for each token. The last row is about the token that has not been written yet.",
+        "The weights are random, so every token is about equally likely. Training changes the numbers, never this code.",
+        "`gpt.py`, beside the listings below, holds these functions."
+      ] },
+      page("Rules"),
+      { ul: [
+        "**Residual:** each part adds to `x` and never replaces it: `x = x + part(x)`.",
+        "**Layer norm:** before each part, give every token's vector a mean of 0 and a spread of 1.",
+        "**Feed-forward:** two matrices with a ReLU between, on each token by itself. It is usually 4 times wider inside.",
+        "A block takes (T, d) and returns (T, d). That is why blocks can be stacked.",
+        "The **context window** is the most tokens it can see at once. What does not fit is not seen at all."
+      ] },
+      call("tip", "Left out to keep it short", [ "Real layer norms also learn a scale and a shift for each number, and most matrices have a bias to add.", "Many models use a smoother curve than ReLU, and another way to mark positions. The plan is the same." ]),
+      page("Variations"),
+      { h: "The loss: next-token cross-entropy" },
+      run("shift", "the text is its own answer sheet", P`
+text = "hello"
+inputs, targets = text[:-1], text[1:]
+for i in range(len(inputs)):
+    print(f"given {inputs[:i + 1]!r:<8} predict {targets[i]!r}")`),
+      { ul: [ "The targets are the inputs moved along by one. Nobody has to label anything.", "Thanks to the causal mask, one pass trains on every position at once." ] },
+      run("loss", "minus the log of the probability it gave the right token", P`
+import numpy as np
+
+from gpt import forward, make, softmax
+
+V = 10
+ids = np.random.default_rng(1).integers(0, V, size=9)
+inputs, targets = ids[:-1], ids[1:]
+probs = softmax(forward(inputs, make(V, window=8, d=16, layers=2)))
+right = probs[np.arange(len(targets)), targets]
+print(f"loss of the random model  {-np.log(right).mean():.2f}")
+print(f"loss of a uniform guess   {np.log(V):.2f}")
+for p in (0.5, 0.9, 0.01):
+    print(f"p = {p}: loss {-np.log(p):.2f}")`, "", GPT),
+      { ul: [ "It is the cross-entropy of PB1.5, with V classes in place of two.", "Know the starting point: a model that knows nothing scores about **ln V**. A loss far above that at the start means a bug, or weights that start too large." ] },
+      { h: "Temperature" },
+      run("temp", "divide the logits before softmax", P`
+import numpy as np
+
+from gpt import softmax
+
+logits = np.array([2.0, 1.0, 0.0, -1.0])
+for temperature in (0.5, 1.0, 2.0):
+    print(temperature, np.round(softmax(logits / temperature), 3))`, "", GPT),
+      { ul: [ "Below 1, the likely tokens become likelier: safer and duller. Above 1, the choices even out: more varied, more mistakes." ] },
+      { h: "Top-k" },
+      run("topk", "only the k best may be picked", P`
+import numpy as np
+
+from gpt import softmax
+
+
+def top_k(logits, k):
+    cut = np.sort(logits)[-k]
+    return np.where(logits >= cut, logits, -np.inf)
+
+
+logits = np.array([2.0, 1.0, 0.0, -1.0])
+print(np.round(softmax(top_k(logits, 2)), 3))
+rng = np.random.default_rng(0)
+print(rng.choice(4, size=12, p=softmax(top_k(logits, 2))))`, "", GPT),
+      { ul: [ "A large vocabulary has thousands of unlikely tokens, and together they get picked now and then. Top-k rules them out." ] },
+      { h: "Writing: predict, pick, add, repeat" },
+      run("generate", "one token at a time, inside the window", P`
+import numpy as np
+
+from gpt import forward, make, softmax
+
+
+def generate(model, ids, n, window, temperature=1.0, seed=0):
+    rng = np.random.default_rng(seed)
+    ids = list(ids)
+    for _ in range(n):
+        logits = forward(np.array(ids[-window:]), model)[-1]
+        ids.append(int(rng.choice(len(logits), p=softmax(logits / temperature))))
+    return ids
+
+
+letters = "abcdefgh "
+model = make(len(letters), window=6, d=16, layers=2)
+for seed in (0, 1):
+    print("".join(letters[i] for i in generate(model, [0], 20, 6, seed=seed)))`, "", GPT),
+      { ul: [ "`ids[-window:]` keeps the most recent tokens. The older ones are forgotten.", "Untrained, it writes nonsense. PB3.5 trains one." ] },
+      page("Under the hood"),
+      { h: "Why add, and why normalise?" },
+      run("residual", "a signal through 20 layers", P`
+import numpy as np
+
+from gpt import layer_norm
+
+rng = np.random.default_rng(0)
+d = 64
+start = rng.normal(size=(1, d))
+plain = added = start
+for _ in range(20):
+    W = rng.normal(0, 1 / np.sqrt(d), (d, d))
+    plain = np.maximum(0, plain @ W)
+    added = added + np.maximum(0, layer_norm(added) @ W)
+print(f"at the start:      size {start.std():.4f}")
+print(f"replace each time: size {plain.std():.4f}")
+print(f"add each time:     size {added.std():.4f}")`, "", GPT),
+      { ul: [ "Replaced at each layer, the signal has nearly died out by the end, and so would the gradients on the way back.", "Added, it survives. A layer has only to learn a change, and the gradient has a straight road down through the sums." ] },
+      { h: "Counting the parameters" },
+      run("count", "by adding up the arrays, and by a formula", P`
+from gpt import make
+
+V, window, d, layers = 50, 32, 64, 3
+model = make(V, window, d, layers)
+arrays = [model["tok"], model["pos"], model["out"]]
+for w in model["blocks"]:
+    arrays += w.values()
+print(sum(a.size for a in arrays))
+print(V * d + window * d + layers * 12 * d * d + d * V)`, "", GPT),
+      { ul: [ "In a block: four d × d matrices for attention, and d × 4d twice for feed-forward. That is 12d².", "So doubling d makes the blocks four times larger." ] },
+      run("gpt2", "the smallest GPT-2, from its published sizes", P`
+V, window, d, layers = 50257, 1024, 768, 12
+attention = 4 * (d * d + d)
+feed_forward = (d * 4 * d + 4 * d) + (4 * d * d + d)
+norms = 2 * 2 * d
+total = V * d + window * d + layers * (attention + feed_forward + norms) + 2 * d
+print(f"{total:,}")`),
+      { ul: [ "Here the biases and layer-norm weights are counted. The output matrix is not: GPT-2 uses the token table again for it.", "At 4 bytes each, that is about 500 MB." ] },
+      page("Pitfalls"),
+      { h: "A hyphen in a name — SyntaxError" },
+      run("pit-hyphen", "Python reads top minus k", P`
+top-k = 5
+print(top-k)`),
+      { h: "More tokens than the window — ValueError" },
+      run("pit-window", "eight positions, ten tokens: crop first", P`
+import numpy as np
+
+from gpt import forward, make
+
+model = make(V=10, window=8, d=16, layers=1)
+ids = np.arange(10)
+print(forward(ids[-8:], model).shape)
+print(forward(ids, model).shape)`, "", GPT),
+      { h: "Targets that were never moved along" },
+      run("pit-shift", "a model that only copies its input looks perfect", P`
+import numpy as np
+
+from gpt import softmax
+
+ids = np.array([3, 1, 4, 1, 5])
+copycat = softmax(20.0 * np.eye(6)[ids])
+rows = np.arange(4)
+print(f"wrong, ids[:-1]: {-np.log(copycat[rows, ids[:-1]]).mean():.2f}")
+print(f"right, ids[1:]:  {-np.log(copycat[rows, ids[1:]]).mean():.2f}")`, "", GPT),
+      { h: "Temperature 0" },
+      run("pit-zero", "a division by zero; take the argmax instead", P`
+import numpy as np
+
+from gpt import softmax
+
+logits = np.array([2.0, 1.0, 0.0])
+with np.errstate(all="ignore"):
+    print(softmax(logits / 0))
+print(logits.argmax())`, "", GPT),
+      { h: "Always taking the likeliest token" },
+      run("pit-greedy", "the first line goes round for ever; the second is sampled", P`
+import numpy as np
+
+from gpt import softmax
+
+words = ["the", "cat", "sat", "on", "mat", "."]
+#                  the cat sat on  mat .
+logits = np.array([[0, 3, 0, 0, 2, 0],    # after the
+                   [0, 0, 3, 1, 0, 1],    # after cat
+                   [0, 0, 0, 3, 0, 1],    # after sat
+                   [3, 0, 0, 0, 0, 0],    # after on
+                   [0, 0, 0, 0, 0, 3],    # after mat
+                   [3, 0, 0, 0, 0, 0]])   # after .
+rng = np.random.default_rng(1)
+for greedy in (True, False):
+    ids = [0]
+    for _ in range(11):
+        row = logits[ids[-1]]
+        ids.append(int(row.argmax() if greedy else rng.choice(6, p=softmax(row / 1.5))))
+    print(" ".join(words[i] for i in ids))`, "", GPT),
+      page("Connections"),
+      { ul: [ "**Back:** PB3.3 is the heart of the block. PB1.9 is the feed-forward part, and PB1.10 is how all of it is trained.", "**Next:** PB3.5 trains one on a small text.", "**Later:** PB3.6 sets temperature and works within the context window of a real model." ] },
+      page("Good practice"),
+      { ul: [ "Check the loss before any training: it should be near ln V.", "Change the last token and check that no earlier row of logits moves. If one does, the mask is wrong.", "Fix the seed when you compare two temperatures, or you are comparing luck." ] },
+      page("Practise"),
+      { ul: [ "**Tasks:** *Count the parameters*, *How surprised?* and *Pick the next token*." ] },
+      page("Quick reference"),
+      { table: { head: ["Step", "Code"], rows: [
+        ["start", "`x = tok[ids] + pos[:T]`"],
+        ["look round", "`x = x + attend(layer_norm(x))`"],
+        ["work on each token", "`x = x + feed_forward(layer_norm(x))`"],
+        ["finish", "`logits = layer_norm(x) @ out`"],
+        ["targets", "`ids[1:]`, for the inputs `ids[:-1]`"],
+        ["loss", "`-np.log(probs[np.arange(T), targets]).mean()`"],
+        ["knowing nothing", "`np.log(V)`"],
+        ["temperature", "`softmax(logits / temperature)`"],
+        ["top-k", "`np.where(logits >= np.sort(logits)[-k], logits, -np.inf)`"],
+        ["pick", "`rng.choice(V, p=probs)`"]
+      ] } }
+    ],
+    practice: {
+      predict: [
+        { id: "p1", src: P`
+ids = [5, 2, 9, 4]
+inputs, targets = ids[:-1], ids[1:]
+print(inputs)
+print(targets)`, why: "Each target is the token after its input.", concepts: ["lm-loss"] },
+        { id: "p2", src: P`
+import numpy as np
+from gpt import forward, make
+model = make(V=30, window=8, d=16, layers=3)
+print(forward(np.array([1, 2, 3, 4]), model).shape)`, fs: GPT, why: "A row for each of the 4 tokens, a score for each of the 30 in the vocabulary.", concepts: ["lm-block"] },
+        { id: "p3", src: P`
+import numpy as np
+logits = np.array([0.5, 4.0, 1.0, 3.0])
+cut = np.sort(logits)[-2]
+print(logits >= cut)`, why: "The second largest is 3.0, so two tokens stay.", concepts: ["lm-sampling"] }
+      ],
+      fill: [
+        { id: "f1", q: "Fill the gap to work out what a uniform guess over 27 characters scores.", src: "import numpy as np\n\nprint(f\"{np.@@(27):.3f}\")", out: "3.296", answer: "log", concepts: ["lm-loss"] }
+      ],
+      bug: [ { id: "b1", q: "A low temperature should make the best token more likely. It should print True.", src: "import numpy as np\n\n\ndef probs(logits, temperature):\n    e = np.exp(logits * temperature)\n    return e / e.sum()\n\n\nlogits = np.array([2.0, 1.0])\nprint(bool(probs(logits, 0.5)[0] > probs(logits, 1.0)[0]))", out: "True", fixedText: "prints True", why: "Divide by the temperature: a small one then stretches the gaps.", concepts: ["lm-sampling"] } ]
+    },
+    flashcards: [
+      ["What are the two parts of a transformer block?", "Attention, then a feed-forward network, each with a layer norm before it and its input added back."],
+      ["Why add positions?", "Attention alone cannot tell one order of the tokens from another."],
+      ["What is a residual connection?", "`x = x + part(x)`: the layer adds a change, so signal and gradient get through a deep stack."],
+      ["What are logits?", "Raw scores, one for each token in the vocabulary, before softmax."],
+      ["What are the targets for `ids[:-1]`?", "`ids[1:]`: the same text, moved along by one."],
+      ["What loss should an untrained model have?", "About ln V, the same as a uniform guess."],
+      ["What does a low temperature do?", "Makes the likely tokens likelier still: safer, less varied text."],
+      ["What does top-k do?", "Lets only the k best-scoring tokens be picked."]
+    ],
+    quiz: [
+      { q: "An untrained model with 65 characters should start with a loss of about…", opts: ["0", "1/65", "4.17", "65"], ans: 2, why: "ln 65 is 4.17." },
+      { q: "Which part works on each token by itself?", opts: ["The feed-forward network", "Attention", "The causal mask, which hides the later tokens from the earlier ones", "The softmax over scores"], ans: 0, why: "Attention is the only part where tokens exchange anything." },
+      { q: "Doubling d makes the blocks' weights…", opts: ["twice as many", "the same", "sixteen times as many", "four times as many"], ans: 3, why: "They number 12d² a block." },
+      { q: "Your chat is longer than the context window. The model…", opts: ["reads it more slowly, but reads all of it", "sees only the part that is kept", "raises its temperature", "makes its window bigger"], ans: 1, why: "What does not fit is dropped or shortened by the program round it." }
+    ]
+  });
+
+  K.add({ tasks: {
+    "PB3.4-params": { lesson: "PB3.4", title: "Count the parameters", tier: "warm-up", minutes: 12, concepts: ["lm-block"], requires: ["py-fstring"],
+      statement: ["Read four whole numbers from one line: the vocabulary size V, the window, the vector length d and the number of blocks.", "For this lesson's model, print the parameters outside the blocks (token table, position table, output matrix), those in one block, and the total, each on its own line with commas between thousands. A block has four d × d matrices, one d × 4d and one 4d × d."],
+      starter: "V, window, d, layers = map(int, input().split())\n",
+      examples: [{ stdin: "50 32 64 3", out: "8,448\n49,152\n155,904" }],
+      hidden: [{ stdin: "10 8 16 0", out: "448\n3,072\n448" }, { stdin: "50000 2048 512 8", out: "52,248,576\n3,145,728\n77,414,400" }],
+      hints: ["Each table's size is its rows times its columns: V * d, window * d and d * V.", "4 * d * d for attention, and 2 * d * 4 * d for feed-forward.", "f\"{n:,}\" writes the commas."],
+      answer: P`
+V, window, d, layers = map(int, input().split())
+outside = V * d + window * d + d * V
+block = 4 * d * d + 2 * d * 4 * d
+print(f"{outside:,}")
+print(f"{block:,}")
+print(f"{outside + layers * block:,}")` },
+    "PB3.4-loss": { lesson: "PB3.4", title: "How surprised?", tier: "core", minutes: 22, concepts: ["lm-loss"], requires: ["np-array"],
+      statement: ["The first line is a text as token ids. Then comes one line of logits for every token but the last: what the model said after reading that far.", "Print the mean cross-entropy of the tokens that really came next, then the loss of a uniform guess over the same vocabulary, each to three decimal places. Then print `better` if the model beats the guess, else `no better`."],
+      starter: "import sys\n\nimport numpy as np\n\nids = np.array(input().split(), dtype=int)\nlogits = np.array([line.split() for line in sys.stdin], dtype=float)\n",
+      examples: [{ stdin: "0 1 2\n0 3 0\n0 1 2", out: "0.251\n1.099\nbetter" }],
+      hidden: [{ stdin: "2 2 0 1\n0 0 4 0\n0 0 4 0\n4 0 0 0", out: "2.720\n1.386\nno better" }, { stdin: "1 0\n5 5", out: "0.693\n0.693\nno better" }, { stdin: "3 0 3\n900 0 0 899\n0 1 0 2.5", out: "0.320\n1.386\nbetter" }],
+      hints: ["Row i of the logits is about token i + 1, so the targets are ids[1:].", "Softmax each row, taking the row's maximum away first so that 900 does not overflow.", "probs[np.arange(len(targets)), targets] picks one probability a row. The guess scores np.log of the number of columns."],
+      answer: P`
+import sys
+
+import numpy as np
+
+ids = np.array(input().split(), dtype=int)
+logits = np.array([line.split() for line in sys.stdin], dtype=float)
+targets = ids[1:]
+e = np.exp(logits - logits.max(axis=1, keepdims=True))
+probs = e / e.sum(axis=1, keepdims=True)
+loss = -np.log(probs[np.arange(len(targets)), targets]).mean()
+guess = np.log(logits.shape[1])
+print(f"{loss:.3f}")
+print(f"{guess:.3f}")
+print("better" if loss < guess - 1e-9 else "no better")` },
+    "PB3.4-sampler": { lesson: "PB3.4", title: "Pick the next token", tier: "stretch", minutes: 30, concepts: ["lm-sampling"], requires: ["np-vector"],
+      statement: ["Line 1 is the logits, no two equal. Line 2 is a temperature and k. Line 3 is some random numbers from 0 up to 1, already drawn.", "Keep the k best logits, divide by the temperature and take the softmax. Print the probabilities to three decimal places.", "Then, for each random number u, pick the first token whose running total of probability is more than u, and print the picks on one line. A temperature of 0 means the best token always has probability 1."],
+      starter: "import numpy as np\n\nlogits = np.array(input().split(), dtype=float)\ntemperature, k = input().split()\ndraws = [float(u) for u in input().split()]\n",
+      examples: [{ stdin: "2 1 0 -1\n1 2\n0.1 0.7 0.8", out: "0.731 0.269 0.000 0.000\n0 0 1" }],
+      hidden: [{ stdin: "0 3 1\n0.5 3\n0 0.02 0.99", out: "0.002 0.980 0.018\n0 1 2" }, { stdin: "1 5 2 4\n0 3\n0.2 0.9", out: "0.000 1.000 0.000 0.000\n1 1" }, { stdin: "1 2 3\n4 1\n0.5", out: "0.000 0.000 1.000\n2" }],
+      hints: ["np.sort(logits)[-int(k)] is the smallest logit that stays; np.where turns the rest into -np.inf.", "Deal with temperature 0 first: zeros, with a 1 at logits.argmax().", "np.cumsum(probs) is the running total, and (totals > u).argmax() is the first place where it is more than u."],
+      answer: P`
+import numpy as np
+
+logits = np.array(input().split(), dtype=float)
+temperature, k = input().split()
+draws = [float(u) for u in input().split()]
+temperature, k = float(temperature), int(k)
+
+if temperature == 0:
+    probs = np.zeros(logits.size)
+    probs[logits.argmax()] = 1
+else:
+    kept = np.where(logits >= np.sort(logits)[-k], logits, -np.inf) / temperature
+    e = np.exp(kept - kept.max())
+    probs = e / e.sum()
+print(" ".join(f"{p:.3f}" for p in probs))
+totals = np.cumsum(probs)
+print(" ".join(str((totals > u).argmax()) for u in draws))` }
+  }, cards: {
+    "pb34-size": { lesson: "PB3.4", kind: "write", concepts: ["lm-block"], vary: function (r) {
+      function f(d, n) { return String(12 * d * d * n); }
+      var d = 8 * (1 + r(16)), n = 1 + r(8);
+      return { prompt: "A block has four d × d matrices, one d × 4d and one 4d × d. Read d and the number of blocks from one line, and print how many weights the blocks have in all.", starter: "",
+        cases: [{ stdin: d + " " + n, out: f(d, n) }, { stdin: "2 3", out: f(2, 3) }],
+        answer: "d, layers = map(int, input().split())\nprint(layers * (4 * d * d + 2 * d * 4 * d))" }; } },
+    "pb34-shapes": { lesson: "PB3.4", kind: "predict", concepts: ["lm-block"], vary: function (r) {
+      var V = 10 * (2 + r(6)), T = 2 + r(6), d = 8 * (1 + r(3)), n = 1 + r(3);
+      return { prompt: "`gpt.py` holds this lesson's model. What does this print?", fs: GPT, src: "import numpy as np\n\nfrom gpt import forward, make\n\nmodel = make(V=" + V + ", window=8, d=" + d + ", layers=" + n + ")\nids = np.arange(" + T + ")\nprint(model[\"tok\"][ids].shape)\nprint(forward(ids, model).shape)", why: "The blocks keep (T, d); the output matrix turns d numbers into one score for each of the V tokens." }; } },
+    "pb34-shift": { lesson: "PB3.4", kind: "predict", concepts: ["lm-loss"], vary: function (r) {
+      var w = pick(r, ["token", "learn", "model", "python", "layer", "attend"]), i = 1 + r(3);
+      return { prompt: "What does this print?", src: "text = \"" + w + "\"\ninputs, targets = text[:-1], text[1:]\nprint(inputs[:" + i + "], targets[" + (i - 1) + "])\nprint(len(inputs))", why: "The target at each place is the character after the input there." }; } },
+    "pb34-surprise": { lesson: "PB3.4", kind: "write", concepts: ["lm-loss"], vary: function (r) {
+      function f(ps) { return (-ps.reduce(function (a, p) { return a + Math.log(p); }, 0) / ps.length).toFixed(2); }
+      function clear(ps) { var x = -ps.reduce(function (a, p) { return a + Math.log(p); }, 0) / ps.length * 100; return Math.abs(x % 1 - 0.5) > 0.02; }
+      var ps;
+      do { ps = some(r, 3, 1, 19).map(function (n) { return n * 5 / 100; }); } while (!clear(ps));
+      return { prompt: "A line holds the probability a model gave to each token that really came next. Print its loss, the mean of −ln p, to two decimal places.", starter: "import numpy as np\n",
+        cases: [{ stdin: ps.join(" "), out: f(ps) }, { stdin: "0.5 0.25", out: f([0.5, 0.25]) }],
+        answer: "import numpy as np\n\np = np.array(input().split(), dtype=float)\nprint(f\"{-np.log(p).mean():.2f}\")" }; } },
+    "pb34-temp": { lesson: "PB3.4", kind: "predict", concepts: ["lm-sampling"], vary: function (r) {
+      var t = pick(r, ["0.1", "0.2", "5.0", "10.0"]), a = 1 + r(3), low = +t < 1;
+      return { prompt: "What does this print?", src: "import numpy as np\n\n\ndef best(logits, temperature):\n    e = np.exp(logits / temperature)\n    return (e / e.sum()).max()\n\n\nlogits = np.array([" + a + ".0, 0.0, -1.0])\nprint(bool(best(logits, " + t + ") > best(logits, 1.0)))", why: low ? "A low temperature stretches the gaps, so the best token gains." : "A high temperature shrinks the gaps, so the best token loses some of its lead." }; } },
+    "pb34-topk": { lesson: "PB3.4", kind: "write", concepts: ["lm-sampling"], vary: function (r) {
+      var k = 2 + r(2);
+      function f(xs) { var cut = xs.slice().sort(function (a, b) { return b - a; })[k - 1]; return xs.map(function (x, i) { return x >= cut ? i : -1; }).filter(function (i) { return i >= 0; }).join(" "); }
+      var xs = []; while (xs.length < 5) { var v = r(30) - 10; if (xs.indexOf(v) < 0) xs.push(v); }
+      return { prompt: "Read a line of logits, no two equal. Print the ids of the " + k + " largest, in order of id, split by spaces.", starter: "import numpy as np\n",
+        cases: [{ stdin: xs.join(" "), out: f(xs) }, { stdin: "9 1 8 2 7", out: f([9, 1, 8, 2, 7]) }],
+        answer: "import numpy as np\n\nlogits = np.array(input().split(), dtype=float)\nkept = np.where(logits >= np.sort(logits)[-" + k + "])[0]\nprint(\" \".join(str(i) for i in kept))" }; } }
+  } });
 })();
