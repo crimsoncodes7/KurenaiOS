@@ -143,7 +143,7 @@ merges = train("low low lower lowest", 4)
 print(encode("lower slow", merges))
 print(encode("glow", merges))
 print(encode("new", merges))`, "", BPE),
-      { ul: [ "`slow` was never in the training text, yet it is only two tokens.", "`new` falls back to letters. Nothing is unreadable, as long as every character is in the vocabulary." ] },
+      { ul: [ "`slow` was never in the training text, yet it is only two tokens.", "`new` falls back to letters. But `n` was never in the training text, so it is not in the vocabulary and has no id. Starting from bytes, below, mends that." ] },
       page("Variations"),
       { h: "Bytes, so no character is ever missing" },
       run("bytes", "UTF-8 writes every character as 1 to 4 bytes", P`
@@ -491,7 +491,7 @@ print(f"cat, kitten: {cosine(cat, kitten):.3f}")
 print(f"cat, crown:  {cosine(cat, crown):.3f}")`),
       page("Rules"),
       { ul: [
-        "The **dot product** multiplies matching numbers and adds them up. It is large when two vectors point the same way, and also when they are simply long.",
+        "The **dot product** multiplies matching numbers and adds them up. It is large when two vectors point much the same way, but it also grows with their lengths.",
         "**Cosine similarity** divides by both lengths, so only direction counts: 1 is the same way, 0 is at right angles, −1 is opposite.",
         "One number in a row seldom means anything by itself. Meaning is in how close whole rows are.",
         "Vectors from two different models cannot be compared, even if they are the same size."
@@ -692,7 +692,7 @@ print(table[ids].shape)`, why: "One row of 64 for each of the four ids; a repeat
       ["How is an embedding table used?", "As a row lookup: `table[ids]`."],
       ["What is wrong with one-hot vectors?", "They are very long, and every two different words are equally unlike."],
       ["Cosine similarity of a and b?", "`a @ b` divided by both lengths: 1 same way, 0 at right angles, −1 opposite."],
-      ["Why not rank by dot product alone?", "A long vector scores high whatever its direction."],
+      ["Why not rank by dot product alone?", "A long vector can score higher than one that points a closer way."],
       ["What does averaging word vectors lose?", "The order of the words."],
       ["Where does bias in embeddings come from?", "From the text they learnt from: they repeat its habits."]
     ],
@@ -1841,7 +1841,7 @@ for start in rng.integers(0, len(text) - window, size=3):
       { ul: [
         "**Step 0:** a little worse than the uniform 3.37, and no words at all.",
         "**Step 50:** spaces in about the right places. It is near the bigram model.",
-        "**Step 200:** real words, and near misses such as `hack` and `bournd`. The held-out loss is the lowest of the five.",
+        "**Step 200:** real words, and near misses such as `weighter` and `bournd`. The held-out loss is the lowest of the five.",
         "**Steps 500 and 1000:** the training loss is nearly 0 and the samples read well. The held-out loss is getting **worse**.",
         "Your figures may differ a little, on another computer or version."
       ] },

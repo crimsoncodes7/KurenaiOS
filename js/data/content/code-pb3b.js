@@ -351,7 +351,7 @@ for system in ["Answer with one word: loan or fault.",
         ["a chat that remembers", "send every earlier message again"],
         ["the cost of a call", "`(tin * price_in + tout * price_out) / 1_000_000`"],
         ["to know if it was cut off", "read the stop reason"],
-        ["the wait before try n (from 0)", "`min(longest, 2 ** n)`, with jitter"],
+        ["the wait after failed try n (from 0)", "`min(longest, 2 ** n)`, with jitter"],
         ["to retry", "timeout, busy, rate limit"],
         ["not to retry", "wrong key, bad request, too long"]
       ] } }
@@ -1337,7 +1337,7 @@ print(cited, [n for n in cited if n > 3])`, why: "Only numbers in square bracket
 
   K.add({ tasks: {
     "PB3.8-hits": { lesson: "PB3.8", title: "Hit rate at k", tier: "warm-up", minutes: 12, concepts: ["lm-hitrate"], requires: ["py-slice"],
-      statement: ["Line 1 is k. Each later line is one test question: the number of the right passage, a colon, then the passages that were found, best first. Nothing may have been found.", "Print the hits as `2 of 3`, then the hit rate at k to three decimal places."],
+      statement: ["Line 1 is k. Each later line is one test question: the number of the right passage, a colon, then the passages that were found, best first. That list may be empty.", "Print the hits as `2 of 3`, then the hit rate at k to three decimal places."],
       starter: "import sys\n\nk = int(input())\n",
       examples: [{ stdin: "2\n5: 5 2 1\n3: 6 1 3\n7: 1 7 4", out: "2 of 3\n0.667" }],
       hidden: [{ stdin: "1\n5: 5 2\n1:\n12: 1 2\n2: 12 2", out: "1 of 4\n0.250" }, { stdin: "3\n4: 9 8 4\n4: 9 8 7 4", out: "1 of 2\n0.500" }, { stdin: "5\n1:\n2:", out: "0 of 2\n0.000" }],
@@ -1528,7 +1528,7 @@ print("always loan:", sum(label == "loan" for _, label in TESTS), "of", len(TEST
       { ul: [
         "This is an **exact check**: one right answer, compared after tidying. Use it whenever you can. It is cheap, and always gives the same verdict.",
         "The last line is a baseline (PB1.1). A model must beat it to be worth its cost.",
-        "Read every miss. Here one word, `screen`, hid what the message was about."
+        "Read every miss. In the first, one word, `screen`, hid what the message was about."
       ] },
       run("rubric", "for a free answer, a list of yes-or-no checks", P`
 import re
