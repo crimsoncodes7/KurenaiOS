@@ -959,4 +959,431 @@ for item in sorted(saved):
         cases: [{ stdin: JSON.stringify((function () { var o = {}; o[k] = a; return o; })()), out: f(a) }, { stdin: JSON.stringify((function () { var o = {}; o[k] = b; return o; })()), out: f(b) }],
         answer: "import json\n\ndata = json.loads(input())\nprint(" + op[1] + "(data[\"" + k + "\"]))" }; } }
   } });
+
+  /* ================================================================
+     PY2.4 Classes
+     ================================================================ */
+  K.add({ concepts: {
+    "py-class": { name: "Classes and objects", lesson: "PY2.4", about: "one design, many objects" },
+    "py-self": { name: "self and methods", lesson: "PY2.4", about: "the object the method works on" },
+    "py-property": { name: "Properties", lesson: "PY2.4", about: "a method read like an attribute" }
+  } });
+
+  K.lesson("PY2.4", {
+    notes: [
+      page("The problem it solves"),
+      { ul: [ "A pupil has a name, a form and some marks. Three loose lists soon fall out of step.", "A **class** describes one kind of thing: the data it holds and what it can do.", "An **object** is one example of it. One class, as many objects as you like." ] },
+      page("Core idea"),
+      run("first", "a class, then two objects", P`
+class Dog:
+    def __init__(self, name, age):
+        self.name = name
+        self.age = age
+
+    def bark(self):
+        return f"{self.name} says woof"
+
+rex = Dog("Rex", 3)
+bella = Dog("Bella", 5)
+print(rex.bark())
+print(bella.bark())
+print(rex.age + bella.age)`),
+      { ul: [ "`class Dog:` starts the design. `Dog(\"Rex\", 3)` builds an object: there is no `new`.", "`__init__` runs straight after, to set the new object up. It is the constructor.", "`self.name = name` gives **this** object an **attribute** called `name`.", "A `def` inside a class is a **method**." ] },
+      cs("the same class in C#", 'class Dog\n{\n    public string Name;\n    public int Age;\n    public Dog(string name, int age) { Name = name; Age = age; }\n    public string Bark() => $"{Name} says woof";\n}'),
+      run("self", "self is the object before the dot", P`
+class Counter:
+    def __init__(self):
+        self.count = 0
+
+    def add(self, n):
+        self.count += n
+
+a = Counter()
+b = Counter()
+a.add(5)            # self is a, n is 5
+Counter.add(b, 2)   # the same call written out
+print(a.count, b.count)`),
+      { ul: [ "`self` is C#'s `this`, but you write it: it is the first parameter of every ordinary method.", "`a.add(5)` means `Counter.add(a, 5)`.", "Inside a method, always say `self.count`. A bare `count` is a different, local name.", "`self` is a convention, not a keyword. Use it anyway." ] },
+      page("Rules"),
+      { ul: [
+        "Class names are `CapWords`; attributes and methods are `snake_case`.",
+        "Attributes are not declared. They exist once something assigns them, so assign them all in `__init__`.",
+        "`__init__` returns nothing.",
+        "Passing or assigning an object shares it, as a C# class does.",
+        "There is no `private`. A leading underscore, `_balance`, means \"please leave this alone\"."
+      ] },
+      run("share", "two names, one object", P`
+class Player:
+    def __init__(self, name):
+        self.name = name
+        self.score = 0
+
+p = Player("Ada")
+q = p
+q.score += 10
+print(p.score, p is q)`),
+      page("Variations"),
+      { h: "Class attributes: one for them all" },
+      run("classattr", "shared until an object gets its own", P`
+class Pupil:
+    school = "Kurenai High"
+
+    def __init__(self, name):
+        self.name = name
+
+a = Pupil("Ada")
+b = Pupil("Bo")
+print(a.school, "|", b.school)
+Pupil.school = "North High"
+print(a.school, "|", b.school)
+a.school = "South High"
+print(a.school, "|", b.school, "|", Pupil.school)`),
+      { ul: [ "Written in the class body: one value on the **class**, like a `static` field.", "Reading `a.school` looks on the object first, then on the class.", "Assigning `a.school = …` makes a new attribute on that one object." ] },
+      { h: "The underscore" },
+      run("under", "a hint, not a lock", P`
+class Safe:
+    def __init__(self):
+        self._pin = 1234
+
+    def opens(self, guess):
+        return guess == self._pin
+
+s = Safe()
+print(s.opens(1111), s.opens(1234))
+print(s._pin)`),
+      { h: "A property: looks like data, runs a method" },
+      run("property", "no brackets to read it", P`
+class Rectangle:
+    def __init__(self, width, height):
+        self.width = width
+        self.height = height
+
+    @property
+    def area(self):
+        return self.width * self.height
+
+r = Rectangle(3, 4)
+print(r.area)
+r.width = 10
+print(r.area)`),
+      { h: "A setter that checks" },
+      run("setter", "every assignment goes through it", P`
+class Account:
+    def __init__(self, balance):
+        self.balance = balance      # uses the setter too
+
+    @property
+    def balance(self):
+        return self._balance
+
+    @balance.setter
+    def balance(self, value):
+        if value < 0:
+            raise ValueError("balance cannot be negative")
+        self._balance = value
+
+a = Account(50)
+a.balance += 25
+print(a.balance)
+try:
+    a.balance = -1
+except ValueError as e:
+    print(e)
+print(a.balance)`),
+      { ul: [ "The property is `balance`; the value is stored in `_balance`.", "Callers write `a.balance`, as with a C# property.", "Start with a plain attribute. Change it to a property later: the callers need not change." ] },
+      { h: "classmethod: another way to build one" },
+      run("classmethod", "cls is the class itself", P`
+class Point:
+    def __init__(self, x, y):
+        self.x = x
+        self.y = y
+
+    @classmethod
+    def from_text(cls, text):
+        x, y = text.split(",")
+        return cls(int(x), int(y))
+
+p = Point.from_text("3,4")
+print(p.x + p.y)`),
+      { ul: [ "Python allows one `__init__` for a class. Extra constructors are class methods, by custom named `from_…`." ] },
+      { h: "staticmethod: a helper that needs neither" },
+      run("static", "no self, no cls", P`
+class Temperature:
+    def __init__(self, celsius):
+        self.celsius = celsius
+
+    @staticmethod
+    def to_f(c):
+        return c * 9 / 5 + 32
+
+    def fahrenheit(self):
+        return Temperature.to_f(self.celsius)
+
+print(Temperature.to_f(100))
+print(Temperature(20).fahrenheit())`),
+      { ul: [ "It is a plain function kept with the class it belongs to. A function outside the class is often just as good." ] },
+      page("Under the hood"),
+      { ul: [ "An object's attributes live in a dictionary of its own.", "`vars(obj)` shows it.", "That is why a new attribute can be added at any time, and why a misspelt one is not refused." ] },
+      run("vars", "the object's own dictionary", P`
+class Book:
+    shelf = "A"
+
+    def __init__(self, title):
+        self.title = title
+
+b = Book("Emma")
+print(vars(b))
+b.pages = 448
+print(vars(b))
+print(b.shelf, "shelf" in vars(b))`),
+      page("Pitfalls"),
+      { h: "A keyword as an attribute — SyntaxError" },
+      run("pit-keyword", "class is taken; write form", P`
+class Pupil:
+    def __init__(self, name):
+        self.class = "10B"`),
+      { h: "No self in the method — TypeError" },
+      run("pit-noself", "Python passes the object anyway", P`
+class Greeter:
+    def hello():
+        print("hello")
+
+Greeter().hello()`),
+      { h: "Forgetting self. — the value is lost" },
+      run("pit-local", "name = name sets nothing on the object", P`
+class Cat:
+    def __init__(self, name):
+        name = name
+
+print(Cat("Tom").name)`),
+      { h: "A list on the class is shared by every object" },
+      run("pit-shared", "one basket between them", P`
+class Basket:
+    items = []
+
+    def add(self, item):
+        self.items.append(item)
+
+a = Basket()
+b = Basket()
+a.add("apple")
+print(b.items)`),
+      { ul: [ "The fix: `self.items = []` in `__init__`, so each object gets its own." ] },
+      { h: "A method without brackets is always true" },
+      run("pit-brackets", "the method is not called", P`
+class Queue:
+    def __init__(self):
+        self.people = []
+
+    def is_empty(self):
+        return len(self.people) == 0
+
+q = Queue()
+q.people.append("Ada")
+if q.is_empty:
+    print("nobody waiting")
+print(q.is_empty())`),
+      { h: "A misspelt attribute makes a new one" },
+      run("pit-typo", "no error, wrong object state", P`
+class Player:
+    def __init__(self):
+        self.score = 0
+
+p = Player()
+p.scroe = 10
+print(p.score)`),
+      page("Choosing"),
+      { table: { head: ["You want", "Write"], rows: [["data that each object has its own of", "`self.x = …` in `__init__`"], ["one constant for all of them", "a class attribute"], ["something worked out from other data", "`@property`"], ["a check on every assignment", "a property with a setter"], ["a second way to construct", "`@classmethod`"], ["one value and nothing to do", "no class: a plain variable or a tuple"]] } },
+      page("Connections"),
+      { ul: [ "**Back:** PY1.7, dictionaries; PY1.9, functions; PY2.1, your own exception class.", "**Next:** PY2.5, making objects print, compare and add.", "**Later:** PY2.6 writes `__init__` for you; PY2.7 is inheritance. C#'s units 7–9 cover the same ideas." ] },
+      page("Good practice"),
+      { ul: [ "Set every attribute in `__init__`.", "Never put a list or dictionary on the class unless it is meant to be shared.", "Keep attributes plain until you need a check.", "Give a method a verb for a name, a property a noun." ] },
+      page("Practise"),
+      { ul: [ "**Tasks:** *Tally counter*, *Thermostat* and *Register*." ] },
+      page("Quick reference"),
+      { table: { head: ["C#", "Python"], rows: [["`new Dog(\"Rex\")`", "`Dog(\"Rex\")`"], ["a constructor", "`def __init__(self, …):`"], ["`this.name`", "`self.name`"], ["`static` field", "class attribute"], ["`private int balance;`", "`self._balance` (by custom)"], ["`get` / `set`", "`@property` / `@x.setter`"], ["overloaded constructor", "`@classmethod` `from_…`"], ["`static` method", "`@staticmethod`"]] } }
+    ],
+    practice: {
+      predict: [
+        { id: "p1", src: P`
+class Box:
+    def __init__(self, n=1):
+        self.n = n
+
+    def double(self):
+        self.n *= 2
+
+a = Box()
+b = Box(5)
+a.double()
+a.double()
+print(a.n, b.n)`, why: "Each object has its own n; only a was doubled.", concepts: ["py-class"] },
+        { id: "p2", src: P`
+class T:
+    total = 0
+
+    def __init__(self):
+        T.total += 1
+        self.number = T.total
+
+a = T()
+b = T()
+print(a.number, b.number, a.total)`, why: "total belongs to the class, so both objects see the same one.", concepts: ["py-class", "py-self"] },
+        { id: "p3", src: P`
+class Sq:
+    def __init__(self, side):
+        self.side = side
+
+    @property
+    def area(self):
+        return self.side ** 2
+
+s = Sq(2)
+s.side = 6
+print(s.area)`, why: "The property works it out afresh each time it is read.", concepts: ["py-property"] }
+      ],
+      fill: [ { id: "f1", q: "Fill the gap so the method changes this object.", src: "class C:\n    def __init__(self):\n        self.n = 0\n\n    def up(@@):\n        self.n += 1\n\nc = C()\nc.up()\nprint(c.n)", out: "1", answer: "self", concepts: ["py-self"] } ],
+      bug: [ { id: "b1", q: "It should print ['Ada'] then []. Give each team its own list.", src: P`
+class Team:
+    members = []
+
+a = Team()
+b = Team()
+a.members.append("Ada")
+print(a.members)
+print(b.members)`, out: "['Ada']\n[]", fixedText: "prints ['Ada'] then []", why: "Create the list on the object: self.members = [] in __init__.", concepts: ["py-class"] } ]
+    },
+    flashcards: [
+      ["Python's constructor method?", "`__init__`"],
+      ["What is `self`?", "The object the method was called on; C#'s `this`, written out."],
+      ["`obj.go(2)` is the same call as…", "`Class.go(obj, 2)`"],
+      ["Where does a class attribute live?", "On the class, shared by every object."],
+      ["What does `@property` do?", "Lets a method be read like an attribute, without brackets."],
+      ["What does `_name` mean?", "A private-by-custom name: nothing enforces it."],
+      ["First parameter of a `@classmethod`?", "`cls`, the class itself."]
+    ],
+    quiz: [
+      { q: "How do you make a `Dog` object?", opts: ["`new Dog(\"Rex\")`", "`Dog.__init__(\"Rex\")`", "`Dog(\"Rex\")`", "`create Dog(\"Rex\")`"], ans: 2, why: "Calling the class builds an object." },
+      { q: "A method is written `def reset():` in a class. Calling `obj.reset()` raises…", opts: ["a TypeError", "a NameError, as `self` is unknown", "a SyntaxError", "nothing"], ans: 0, why: "Python passes the object, and there is no parameter for it." },
+      { q: "`a.school = \"X\"`, where `school` is a class attribute. What changes?", opts: ["Every object's school", "Only `a` has a new value", "The value held on the class itself", "It is an error"], ans: 1, why: "Assigning through an object makes an attribute on that object." },
+      { q: "When should you turn an attribute into a property?", opts: ["Always, from the start", "When it is a number", "When another class needs to read it from outside", "When it needs a check or a calculation"], ans: 3, why: "Callers need not change when you do." }
+    ]
+  });
+
+  K.add({ tasks: {
+    "PY2.4-tally": { lesson: "PY2.4", title: "Tally counter", tier: "warm-up", minutes: 12, concepts: ["py-class", "py-self"], requires: ["py-for", "py-if"],
+      statement: ["Write a class `Tally` with a name and a count that starts at 0. It has `add()` (add one) and `report()`, which returns `name: count`.", "The first line of input names two tallies. Each following line is one of those names: add one to it. Then print both reports, in the order named."],
+      starter: "import sys\n\nfirst, second = input().split()\n",
+      examples: [{ stdin: "cats dogs\ncats\ndogs\ncats", out: "cats: 2\ndogs: 1" }],
+      hidden: [{ stdin: "a b", out: "a: 0\nb: 0" }, { stdin: "up down\ndown\ndown\ndown", out: "up: 0\ndown: 3" }],
+      rules: [uses(/class\s+Tally\b/, "Write a class called Tally.")],
+      hints: ["__init__(self, name) sets self.name and self.count = 0.", "Keep the two objects in a dictionary by name.", "for line in sys.stdin: tallies[line.strip()].add()."],
+      answer: P`
+import sys
+
+class Tally:
+    def __init__(self, name):
+        self.name = name
+        self.count = 0
+
+    def add(self):
+        self.count += 1
+
+    def report(self):
+        return f"{self.name}: {self.count}"
+
+first, second = input().split()
+tallies = {first: Tally(first), second: Tally(second)}
+for line in sys.stdin:
+    tallies[line.strip()].add()
+print(tallies[first].report())
+print(tallies[second].report())` },
+    "PY2.4-thermo": { lesson: "PY2.4", title: "Thermostat", tier: "core", minutes: 15, concepts: ["py-property", "py-class"], requires: ["py-try", "py-raise"],
+      statement: ["Write a class `Thermostat` whose `target` starts at 20 and must stay from 5 to 30. Use a property; its setter raises `ValueError` outside that range.", "Give it a read-only property `target_f`: the target in Fahrenheit, `target * 9 / 5 + 32`.", "Each input line is a new target (a whole number). For each print `ok` or `rejected`, then finally `C F`, the current target and its Fahrenheit value to one decimal place."],
+      starter: "import sys\n\nclass Thermostat:\n    def __init__(self):\n        self.target = 20\n",
+      examples: [{ stdin: "25\n40\n8", out: "ok\nrejected\nok\n8 46.4" }],
+      hidden: [{ stdin: "4\n31", out: "rejected\nrejected\n20 68.0" }, { stdin: "5\n30", out: "ok\nok\n30 86.0" }],
+      rules: [uses(/@target\.setter/, "Check the value in a property setter."), uses(/@property[\s\S]*def\s+target_f\b/, "Make target_f a property.", "tf")],
+      hints: ["Store the value in self._target.", "if not 5 <= value <= 30: raise ValueError.", "Put the assignment in try, and print ok in else."],
+      answer: P`
+import sys
+
+class Thermostat:
+    def __init__(self):
+        self.target = 20
+
+    @property
+    def target(self):
+        return self._target
+
+    @target.setter
+    def target(self, value):
+        if not 5 <= value <= 30:
+            raise ValueError("out of range")
+        self._target = value
+
+    @property
+    def target_f(self):
+        return self._target * 9 / 5 + 32
+
+t = Thermostat()
+for line in sys.stdin:
+    try:
+        t.target = int(line)
+    except ValueError:
+        print("rejected")
+    else:
+        print("ok")
+print(f"{t.target} {t.target_f:.1f}")` },
+    "PY2.4-register": { lesson: "PY2.4", title: "Register", tier: "stretch", minutes: 18, concepts: ["py-class", "py-self", "py-property"], requires: ["py-for", "py-str"],
+      statement: ["Each line of input is `name:mark,mark,…`; a pupil may have no marks (`Bo:`).", "Write a class `Pupil` with a class method `from_line(line)` that builds one, and a property `best` (the highest mark, or `None`).", "Print `name best` for each pupil in input order, then `Top: name`, the pupil with the highest best (first if tied), or `Top: none` if nobody has a mark."],
+      starter: "import sys\n\nclass Pupil:\n    pass\n",
+      examples: [{ stdin: "Ada:5,9\nBo:\nCy:9,2", out: "Ada 9\nBo None\nCy 9\nTop: Ada" }],
+      hidden: [{ stdin: "Di:", out: "Di None\nTop: none" }, { stdin: "Eve:0\nFinn:", out: "Eve 0\nFinn None\nTop: Eve" }],
+      rules: [uses(/@classmethod/, "Build pupils with a class method."), uses(/@property/, "Make best a property.", "prop")],
+      hints: ["name, rest = line.strip().split(\":\")", "[int(m) for m in rest.split(\",\") if m] is empty when there are none.", "Keep the pupil with the best so far; test best is not None, because 0 is a real mark."],
+      answer: P`
+import sys
+
+class Pupil:
+    def __init__(self, name, marks):
+        self.name = name
+        self.marks = marks
+
+    @classmethod
+    def from_line(cls, line):
+        name, rest = line.strip().split(":")
+        return cls(name, [int(m) for m in rest.split(",") if m])
+
+    @property
+    def best(self):
+        return max(self.marks) if self.marks else None
+
+top = None
+for line in sys.stdin:
+    p = Pupil.from_line(line)
+    print(p.name, p.best)
+    if p.best is not None and (top is None or p.best > top.best):
+        top = p
+print("Top:", top.name if top else "none")` }
+  } });
+
+  K.add({ cards: {
+    "py24-init": { lesson: "PY2.4", kind: "predict", concepts: ["py-class", "py-self"], vary: function (r) {
+      var a = 1 + r(20), b = 1 + r(20), d = 1 + r(9);
+      return { prompt: "What does this print?", src: "class P:\n    def __init__(self, n):\n        self.n = n\n\n    def add(self, k):\n        self.n += k\n\na = P(" + a + ")\nb = P(" + b + ")\n" + pick(r, ["a", "b"]) + ".add(" + d + ")\nprint(a.n, b.n)", why: "Only the object before the dot is changed." }; } },
+    "py24-shared": { lesson: "PY2.4", kind: "predict", concepts: ["py-class"], vary: function (r) {
+      var where = r(2), x = pick(r, NAMES), y = pick(r, NAMES);
+      var body = where ? "    def __init__(self):\n        self.items = []" : "    items = []";
+      return { prompt: "What does this print?", src: "class Bag:\n" + body + "\n\na = Bag()\nb = Bag()\na.items.append(\"" + x + "\")\nb.items.append(\"" + y + "\")\nprint(a.items)", why: where ? "Each object made its own list." : "One list on the class is shared by both." }; } },
+    "py24-prop": { lesson: "PY2.4", kind: "predict", concepts: ["py-property"], vary: function (r) {
+      var v = 1 + r(20), w = r(2) ? -(1 + r(9)) : 1 + r(40);
+      return { prompt: "What does this print?", src: "class S:\n    def __init__(self, n):\n        self._n = n\n\n    @property\n    def n(self):\n        return self._n\n\n    @n.setter\n    def n(self, value):\n        self._n = max(value, 0)\n\ns = S(" + v + ")\ns.n = " + w + "\nprint(s.n)", why: "The setter runs on assignment and never stores a negative number." }; } },
+    "py24-write": { lesson: "PY2.4", kind: "write", concepts: ["py-class", "py-self"], vary: function (r) {
+      var w = pick(r, [["Lamp", "on", "toggle"], ["Door", "open", "push"], ["Alarm", "armed", "press"]]), a = 1 + r(5), b = a + 1;
+      function f(n) { return n % 2 ? "True" : "False"; }
+      return { prompt: "Write a class `" + w[0] + "` with `" + w[1] + "` starting False and a method `" + w[2] + "()` that flips it. Read a number n, call the method n times and print `" + w[1] + "`.", starter: "",
+        cases: [{ stdin: String(a), out: f(a) }, { stdin: String(b), out: f(b) }, { stdin: "0", out: "False" }], rules: [uses(new RegExp("class\\s+" + w[0] + "\\b"), "Write the class.")],
+        answer: "class " + w[0] + ":\n    def __init__(self):\n        self." + w[1] + " = False\n\n    def " + w[2] + "(self):\n        self." + w[1] + " = not self." + w[1] + "\n\nx = " + w[0] + "()\nfor i in range(int(input())):\n    x." + w[2] + "()\nprint(x." + w[1] + ")" }; } }
+  } });
 })();
