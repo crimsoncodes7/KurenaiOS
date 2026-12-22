@@ -238,5 +238,55 @@
         e2: end("ren", "surprised", "Even I'd keep more than that! If my head is empty, who's reading the answers?")
       } }
   });
+
+  /* ================= Y1.16 Checkpoint: repair a study plan ================= */
+  L({ id: "Y1.16", n: 7, unit: "Y1.U2", title: "Checkpoint: repair a study plan", kind: "checkpoint",
+    can: "Find what is wrong with a study plan, repair it without adding an hour, and say what your repair can't promise.",
+    concepts: [], main: null,
+    pages: [
+      { t: "Tomo's plan", blocks: [
+        { h: "Fourteen days, three topics, twelve hours" },
+        { story: "Tomo has a physics test in fourteen days: circuits, waves and forces, all in one paper, with no notes allowed. He can spare twelve hours. He puts his plan on the table with a flourish. \"It's a good plan,\" he says. \"I like it already.\" Kurenai reads it twice. \"It is a very comfortable plan,\" she says." },
+        { table: { head: ["When", "What Tomo will do", "Why, he says"], rows: [
+          ["Days 1 to 10", "Nothing yet", "\"I'd only forget it before the test.\""],
+          ["Day 11", "Circuits, 4 hours", "\"One topic at a time, so I don't mix them up.\""],
+          ["Day 12", "Waves, 4 hours", "\"Same again.\""],
+          ["Day 13", "Forces, 4 hours", "\"Freshest for the day after!\""],
+          ["Day 14", "The test", "\"Easy.\""]] } },
+        { p: "And each evening will go like this:" },
+        { list: ["He highlights the chapter, then reads it three times. \"By the third time it goes straight in.\"", "He listens to talks instead of drawing the circuits. \"I'm an auditory learner.\"", "He saves the formulas on his phone. \"No point learning those.\"", "He skips the practice paper. \"I'd only get things wrong.\""] },
+        { p: "Every one of his reasons has something in it. Look for what each one gets right before you repair it. You may move his twelve hours about, but you can't add to them." }
+      ] }
+    ]
+  });
+  M.checkpoint({ unit: "Y1.U2", title: "Learning on purpose · repair a study plan",
+    concepts: ["testing-effect", "feedback", "spacing-effect", "interleaving", "desirable-difficulty", "metacognition", "fluency-illusion", "learning-styles", "deliberate-practice", "cognitive-offloading", "background-knowledge"],
+    cards: ["testing-effect:0", "feedback:0", "spacing-effect:0", "interleaving:0", "desirable-difficulty:0", "metacognition:0", "fluency-illusion:0", "learning-styles:1", "deliberate-practice:0", "cognitive-offloading:1", "background-knowledge:1"],
+    apply: [
+      { q: "Tomo has twelve hours and not a minute more. Which change to his timetable would help him most?", options: ["One hour on each of twelve evenings", "The same three evenings, but a whole week earlier", "Two evenings of six hours, right before the test"], a: 0, concept: "spacing-effect",
+        why: ["Still twelve hours. But now he can come back to each topic several times, after a gap.", "That leaves a week to forget in, and he still meets each topic only once.", "Even more crowded together. Some of it may last until the morning, and little for long after."] },
+      { q: "He plans to read each chapter three times. What should take the place of the second and third readings?", options: ["Reading it aloud, so that he hears it as well", "Copying the key points into a neater set of notes", "Closing the book and writing what he recalls"], a: 2, concept: "testing-effect",
+        why: ["He would still be going over what is in front of him, and never fetching it from memory.", "Neat notes are pleasant to own. But the book is open the whole time he makes them.", "Fetching it is what strengthens it, and what the test will ask of him. Then he opens the book to check."] },
+      { q: "\"By the third time it goes straight in,\" says Tomo. What does that ease tell him?", options: ["That he will be able to recall it in the test", "That the page has become familiar", "That he is reading too fast to learn from it"], a: 1, concept: "fluency-illusion",
+        why: ["That is just how it feels. But recognising a page isn't the same as producing it without one.", "Easy reading comes from having just read it. Whether he can recall it is another question, and he hasn't asked it.", "His speed isn't the trouble. The feeling would be the same if he read slowly."] },
+      { q: "By day 9 he has met all three topics, but in mixed questions he keeps picking the wrong formula. What should he practise with?", options: ["A shuffled set, so that he has to choose", "A full set on circuits, then waves, then forces", "The list of formulas, written out until it is perfect"], a: 0, concept: "interleaving",
+        why: ["Choosing is what he gets wrong, and only a mixed set makes him choose. The test will be mixed too.", "The heading would tell him which formula to use. He would never practise choosing.", "He would know all the formulas, and still not know which one a question wants."] },
+      { q: "Tomo listens to talks about circuits because he is \"an auditory learner\". What would you tell him?", options: ["Keep to the talks: you know your own style best", "Draw the circuits, as the test will ask you to", "Switch to videos: most people are visual learners"], a: 1, concept: "learning-styles",
+        why: ["He knows what he likes. The studies don't show that matching it will teach him more.", "A circuit is a drawing, whoever is learning it. He can still enjoy a talk on the way to school.", "That swaps one label for another. Choose by the material, not by a type of person."] },
+      { q: "Tomo wants his phone to do some of the remembering. Which of these should he hand over to it?", options: ["The formulas, which are quick to look up", "What the symbols mean, which is in the book", "The timetable of what to study, and when"], a: 2, concept: "cognitive-offloading",
+        why: ["No notes are allowed. What is on his phone will be outside the room.", "He needs those to read the questions at all, and the book stays outside too.", "A reminder does that job perfectly, and his mind is free for the physics."] },
+      { q: "He gives in and tries the practice paper: 14 out of 20. What should he do with it?", options: ["Study the 6 he missed, and retry them later", "Put it away: 14 is a good score already", "Do the whole of the same paper again straight away"], a: 0, concept: "feedback",
+        why: ["The wrong answers show him where to work. Trying again after a gap shows whether it worked.", "The score is the least useful part of it. The 6 misses are the part that can help him.", "With the answers fresh, he would do well, and learn mostly that he can remember for an hour."] }
+    ],
+    map: { claims: ["Tomo's plan will probably let him down.", "He meets each topic on one evening and never comes back to it.", "What is learnt in one go tends to fade sooner than the same hours spread out.", "He never has to answer anything until the test.", "He is giving the test a full twelve hours."],
+      model: [{ t: 0, j: null, d: 0 }, { t: 1, j: "because", d: 1 }, { t: 2, j: "because", d: 2 }, { t: 3, j: "because", d: 1 }, { t: 4, j: "but", d: 1 }] },
+    synthesis: { q: "Write Tomo a repaired plan for the same twelve hours, in a few bullets: what he does, when, and how he will find out what he doesn't know yet. He will say that it feels harder than his. Answer that too, and end with one thing your plan can't promise.",
+      rubric: [
+        { t: "Comes back to every topic at least once after a gap, and stays within twelve hours", concept: "spacing-effect", rung: "Explain" },
+        { t: "Has him answer from memory first, then check", concept: "testing-effect", rung: "Explain" },
+        { t: "Says why feeling harder isn't a sign that the plan is worse", concept: "desirable-difficulty", rung: "Explain" },
+        { t: "Gives him a way to find out what he doesn't know that isn't just how it feels", concept: "metacognition", rung: "Evaluate" },
+        { t: "Names a real limit of the plan, or something that Tomo's own plan got right", concept: "spacing-effect", rung: "Evaluate" }] }
+  });
   M.spine();
 })();
