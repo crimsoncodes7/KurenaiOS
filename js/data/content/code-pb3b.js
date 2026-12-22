@@ -506,5 +506,487 @@ for n, outcome in enumerate(outcomes, start=1):
       return { prompt: "What does this print?", src: "waits = [min(" + top + ", " + base + " * 2 ** n) for n in range(" + n + ")]\nprint(waits)\nprint(sum(waits), \"s at most\")", why: "Each wait is twice the last, until it meets the limit of " + top + "." }; } }
   } });
 
-  /* PB3.7 */
+  /* ================================================================
+     PB3.7 Structured output and tools
+     ================================================================ */
+  K.add({ concepts: {
+    "lm-json": { name: "Structured output", lesson: "PB3.7", about: "ask for JSON, check it, ask again" },
+    "lm-tools": { name: "The tool loop", lesson: "PB3.7", about: "the model asks, your code acts" },
+    "lm-guard": { name: "Allow-lists and approval", lesson: "PB3.7", about: "what may run, and who says yes" }
+  } });
+
+  var AGENT = { "model.py": P`
+"""Stand-ins for a language model: no learning, no network."""
+import json
+
+DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"]
+
+
+class Script:
+    """Hands back replies written beforehand, whatever it is asked."""
+
+    def __init__(self, *replies):
+        self.replies = list(replies)
+
+    def complete(self, messages):
+        return self.replies.pop(0)
+
+
+def complete(messages):
+    """Fixed rules that ask for tools. It returns a tool call or a text."""
+    asked = [m["content"] for m in messages if m["role"] == "user"][-1].lower()
+    results = [json.loads(m["content"]) for m in messages if m["role"] == "tool"]
+    day = next((d for d in DAYS if d.lower() in asked), "Monday")
+    if not results:
+        return {"tool": "find_tasks", "args": {"day": day}}
+    last = results[-1]
+    if "error" in last:
+        return {"text": f"I could not do that: {last['error']}."}
+    if last == {"deleted": True}:
+        return {"text": "Done."}
+    if not last:
+        return {"text": f"Nothing is due on {day}."}
+    if "delete" in asked:                       # it takes the first one it sees
+        return {"tool": "delete_task", "args": {"id": last[0]["id"]}}
+    return {"text": f"Due on {day}: " + ", ".join(t["title"] for t in last) + "."}
+` + "\n", "homework.py": P`
+"""A made-up homework list, and the two things that can be done to it."""
+TASKS = [{"id": 1, "title": "Physics quiz", "day": "Friday"},
+         {"id": 2, "title": "History essay", "day": "Friday"},
+         {"id": 3, "title": "Maths sheet", "day": "Tuesday"}]
+
+
+def find_tasks(day):
+    return [t for t in TASKS if t["day"] == day]
+
+
+def delete_task(id):
+    TASKS[:] = [t for t in TASKS if t["id"] != id]
+    return {"deleted": True}
+` + "\n" };
+
+  K.lesson("PB3.7", {
+    notes: [
+      page("The problem it solves"),
+      { ul: [
+        "A model answers in prose. A program needs fields: a subject, a number, a date.",
+        "A model can also only write. It cannot look in your list or change it.",
+        "Both have one answer. The model writes **data in a form you set**, and your code reads it, checks it, and decides what to do."
+      ] },
+      call("note", "Two stand-ins", [
+        "`Script` hands back replies written beforehand, one a call. `complete` follows fixed rules and asks for tools. Neither understands anything.",
+        "Both are in `model.py`. The mistakes they make were put there on purpose, because real models make them too."
+      ]),
+      page("Core idea"),
+      run("parse", "ask for JSON, and the reply becomes a dictionary", P`
+import json
+
+from model import Script
+
+model = Script('{"subject": "Maths", "title": "Exercise 4B", "minutes": 40}')
+prompt = """Take the homework out of the note.
+Reply with JSON only: {"subject": text, "title": text, "minutes": whole number}
+
+Note: Maths, exercise 4B, should take forty minutes."""
+
+data = json.loads(model.complete([{"role": "user", "content": prompt}]))
+print(data["title"], data["minutes"] + 5)`, "", AGENT),
+      { ul: [ "Getting data in a set form is called **structured output**. Say the exact keys and types, and that nothing else should come with them.", "PY2.3's `json.loads` turns the text into Python values." ] },
+      run("check", "it parses, and it is still wrong", P`
+import json
+
+SUBJECTS = ["History", "Maths", "Physics"]
+
+
+def problems(text):
+    try:
+        data = json.loads(text)
+    except json.JSONDecodeError:
+        return ["the reply is not JSON"]
+    if not isinstance(data, dict):
+        return ["the reply is not one object"]
+    found = []
+    if data.get("subject") not in SUBJECTS:
+        found.append(f"subject must be one of {SUBJECTS}")
+    if type(data.get("minutes")) is not int or not 5 <= data["minutes"] <= 300:
+        found.append("minutes must be a whole number from 5 to 300")
+    return found
+
+
+print(problems('{"subject": "Maths", "minutes": 40}'))
+print(problems('{"subject": "Sums", "minutes": "forty"}'))
+print(problems('It is Maths.'))`),
+      { ul: [ "**Validating** is checking that the values are ones you can use. It comes after parsing, and before anything else.", "Three questions: is it JSON, has it the right shape, are the values allowed?" ] },
+      run("again", "if it is wrong, say what is wrong, and ask again", P`
+import json
+
+from model import Script
+
+model = Script('{"minutes": "forty"}', '{"minutes": 40}')
+
+
+def problems(text):
+    try:
+        ok = type(json.loads(text)["minutes"]) is int
+    except (json.JSONDecodeError, KeyError, TypeError):
+        ok = False
+    return [] if ok else ["minutes must be a whole number"]
+
+
+def ask(question, tries=3):
+    messages = [{"role": "user", "content": question}]
+    for attempt in range(tries):
+        text = model.complete(messages)
+        wrong = problems(text)
+        print(text, wrong)
+        if not wrong:
+            return json.loads(text)
+        messages += [{"role": "assistant", "content": text},
+                     {"role": "user", "content": "Fix this: " + "; ".join(wrong)}]
+    return None
+
+
+print(ask("How long? Reply with JSON."))`, "", AGENT),
+      { ul: [ "The model gets its own answer back, with the fault named, so it can see what to change.", "Every try costs tokens, so stop after two or three. `None` means that a person must look." ] },
+      page("Rules"),
+      { ul: [
+        "Nothing the model writes is trusted until your code has checked it.",
+        "**The model never runs anything.** It asks, and your code decides.",
+        "Only tools on your list can run. That is an **allow-list**: everything not on it is refused.",
+        "Check the arguments of every call as you would check a form filled in by a stranger.",
+        "A tool that changes, sends, buys or deletes waits for a person to say yes."
+      ] },
+      page("Variations"),
+      { h: "A tool call is only data" },
+      run("call", "the model asks for something; nothing has happened yet", P`
+from model import complete
+
+reply = complete([{"role": "user", "content": "What is due on Friday?"}])
+print(reply)`, "", AGENT),
+      { ul: [ "A **tool** is a function of yours that the model is told about: its name, what it does, and its arguments.", "When it would help, the model answers with a **tool call**: the name, and the arguments to use." ] },
+      { h: "The loop" },
+      run("loop", "ask, run, send the result back, ask again", P`
+import json
+
+from homework import find_tasks
+from model import complete
+
+TOOLS = {"find_tasks": find_tasks}
+
+messages = [{"role": "user", "content": "What is due on Friday?"}]
+for step in range(5):
+    reply = complete(messages)
+    if "text" in reply:
+        print(reply["text"])
+        break
+    result = TOOLS[reply["tool"]](**reply["args"])
+    print(reply["tool"], reply["args"], "gave", len(result), "tasks")
+    messages += [{"role": "assistant", "content": json.dumps(reply)},
+                 {"role": "tool", "content": json.dumps(result)}]
+else:
+    print("stopped: too many steps")`, "", AGENT),
+      { ul: [
+        "The model asks for `find_tasks`. Your code runs it, and adds the result to the messages. With the result to read, the model writes its answer.",
+        "`**reply[\"args\"]` passes the dictionary as named arguments (PY1.9).",
+        "The `for` limits the steps. A model that keeps asking would otherwise run, and charge, for ever. The `else` runs only if there was no `break`.",
+        "A program that lets a model choose its next step like this is often called an **agent**."
+      ] },
+      { h: "Only what is on the list, with checked arguments" },
+      run("allow", "each refusal is a result the model can read", P`
+from homework import find_tasks
+from model import DAYS
+
+TOOLS = {"find_tasks": find_tasks}
+
+
+def run_tool(name, args):
+    if name not in TOOLS:
+        return {"error": f"there is no tool called {name}"}
+    if set(args) != {"day"} or args["day"] not in DAYS:
+        return {"error": "day must be a school day, such as Monday"}
+    return TOOLS[name](**args)
+
+
+print(run_tool("find_tasks", {"day": "Tuesday"}))
+print(run_tool("find_tasks", {"day": "tomorrow"}))
+print(run_tool("send_email", {"to": "everyone"}))`, "", AGENT),
+      { ul: [ "The errors go back to the model as results, so that it can try a better call.", "Never use `eval`, or look up a function by whatever name the model wrote. The dictionary is the list." ] },
+      { h: "A person says yes" },
+      run("approve", "the request was to delete the essay; the answer typed is no", P`
+import json
+
+import homework
+from model import complete
+
+
+def run_tool(name, args):
+    if name == "find_tasks":
+        return homework.find_tasks(**args)
+    if name != "delete_task":
+        return {"error": f"there is no tool called {name}"}
+    task = next((t for t in homework.TASKS if t["id"] == args.get("id")), None)
+    if task is None:
+        return {"error": "there is no such task"}
+    print(f"Delete {task['title']}, due {task['day']}? (yes or no)")
+    if input() != "yes":
+        return {"error": "the person said no"}
+    return homework.delete_task(task["id"])
+
+
+messages = [{"role": "user", "content": "Delete my essay, due Friday."}]
+for step in range(5):
+    reply = complete(messages)
+    if "text" in reply:
+        print(reply["text"])
+        break
+    result = run_tool(reply["tool"], reply["args"])
+    messages += [{"role": "assistant", "content": json.dumps(reply)},
+                 {"role": "tool", "content": json.dumps(result)}]
+print(len(homework.TASKS), "tasks left")`, "no", AGENT),
+      { ul: [
+        "It asked to delete the quiz, not the essay: a well-formed call, on the allow-list, with a real id, and wrong.",
+        "Only a person could tell, and only because the question showed the **title**. `Delete task 1?` would have got a yes.",
+        "Reading needs no approval here. Changing does."
+      ] },
+      { h: "In a real service" },
+      py("one provider's library, on your own computer (not run here)", P`
+import json
+import os
+
+from openai import OpenAI
+
+client = OpenAI(api_key=os.environ["OPENAI_API_KEY"])
+tools = [{
+    "type": "function",
+    "name": "find_tasks",
+    "description": "List the homework due on one school day.",
+    "strict": True,
+    "parameters": {
+        "type": "object",
+        "properties": {
+            "day": {"type": "string",
+                    "enum": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"]},
+        },
+        "required": ["day"],
+        "additionalProperties": False,
+    },
+}]
+messages = [{"role": "user", "content": "What is due on Friday?"}]
+for step in range(5):
+    response = client.responses.create(
+        model=os.environ["MODEL_NAME"], tools=tools, input=messages)
+    calls = [item for item in response.output if item.type == "function_call"]
+    if not calls:
+        print(response.output_text)
+        break
+    messages += response.output
+    for item in calls:                      # there may be more than one
+        result = run_tool(item.name, json.loads(item.arguments))
+        messages.append({"type": "function_call_output", "call_id": item.call_id,
+                         "output": json.dumps(result)})`),
+      { ul: [
+        "This one is OpenAI's, only as an example, from its documentation of December 2026. `run_tool` is the function you wrote above.",
+        "The loop is the same. What is new is `parameters`: a **JSON Schema**, a standard way to write down which keys and types are allowed.",
+        "Many services can hold the model to a schema, here with `strict`. That fixes the shape. It cannot make a value true, so your own checks stay."
+      ] },
+      page("Pitfalls"),
+      { h: "A bracket left open — SyntaxError" },
+      run("pit-bracket", "nested dictionaries make it easy", P`
+tool = {"name": "find_tasks",
+        "args": {"day": "Friday"}
+print(tool["name"])`),
+      { h: "Single quotes are not JSON — JSONDecodeError" },
+      run("pit-quotes", "Python's own way to print a dictionary is not JSON", P`
+import json
+
+print(json.dumps({"day": "Friday"}))
+print(json.loads(str({"day": "Friday"})))`),
+      { h: "Words round the JSON" },
+      run("pit-words", "cut from the first { to the last }, then check as usual", P`
+import json
+
+reply = 'Here you are:\n{"minutes": 40}\nAnything else?'
+try:
+    json.loads(reply)
+except json.JSONDecodeError:
+    print("not JSON as it stands")
+print(json.loads(reply[reply.index("{"):reply.rindex("}") + 1]))`),
+      { h: "True counts as a whole number" },
+      run("pit-bool", "in Python, bool is a kind of int", P`
+import json
+
+minutes = json.loads('{"minutes": true}')["minutes"]
+print(isinstance(minutes, int), type(minutes) is int)`),
+      { h: "Running what the model wrote" },
+      run("pit-eval", "eval runs whatever is in the text, not only what you had in mind", P`
+notes = ["Physics quiz", "History essay"]
+reply = "notes.clear()"         # you expected something like len(notes)
+eval(reply)
+print(notes)`),
+      page("Connections"),
+      { ul: [ "**Back:** PY2.3 reads JSON, PY1.9 unpacks arguments, PB3.6 sends the messages. Computer Science: validation, and least privilege — give a program only the rights it needs.", "**Next:** PB3.8 gives the model your notes to answer from. Searching them can be a tool too.", "**Later:** PB3.9 shows a document that tries to give the model orders. The allow-list and the approval are what stop it." ] },
+      page("Good practice"),
+      { ul: [ "Give a tool one job, a plain name, and few arguments.", "Keep reading tools and changing tools in separate lists.", "Show the person what will change in words, not in ids.", "Log every call with its arguments and its result.", "Test your loop with a script of bad replies. It needs no real model." ] },
+      page("Practise"),
+      { ul: [ "**Tasks:** *Is the reply usable?* and *The tool loop*." ] },
+      page("Quick reference"),
+      { table: { head: ["You want", "Write"], rows: [
+        ["text to data", "`json.loads(text)`, in a `try`"],
+        ["data to text", "`json.dumps(data)`"],
+        ["a key that may be missing", "`data.get(\"minutes\")`"],
+        ["a whole number, not a bool", "`type(x) is int`"],
+        ["a second try", "send the reply back, with what is wrong"],
+        ["only known tools", "`if name not in TOOLS: ...`"],
+        ["exactly the right arguments", "`set(args) == {\"day\"}`"],
+        ["to run it", "`TOOLS[name](**args)`"],
+        ["no endless loop", "`for step in range(5): ... else: ...`"]
+      ] } }
+    ],
+    practice: {
+      predict: [
+        { id: "p1", src: P`
+import json
+
+data = json.loads('{"done": true, "minutes": 40, "note": null}')
+print(data)`, why: "JSON's true and null become Python's True and None.", concepts: ["lm-json"] },
+        { id: "p2", src: P`
+replies = [{"tool": "find"}, {"tool": "find"}, {"text": "Two tasks."}]
+runs = 0
+for reply in replies:
+    if "text" in reply:
+        print(reply["text"], runs)
+        break
+    runs += 1`, why: "Two tool calls run before the model writes its answer.", concepts: ["lm-tools"] },
+        { id: "p3", src: P`
+READS, CHANGES = {"find", "count"}, {"delete"}
+for name in ["count", "delete", "send"]:
+    print(name, "run" if name in READS else "ask" if name in CHANGES else "refuse")`, why: "Reading runs, a change asks a person, and a name on neither list is refused.", concepts: ["lm-guard"] }
+      ],
+      fill: [
+        { id: "f1", q: "Fill the gap so that the dictionary's items become named arguments.", src: "def find(day, limit):\n    return f\"{limit} tasks on {day}\"\n\n\nargs = {\"limit\": 2, \"day\": \"Friday\"}\nprint(find(@@args))", out: "2 tasks on Friday", answer: "**", concepts: ["lm-tools"] }
+      ],
+      bug: [ { id: "b1", q: "A minutes value of `true` should be refused, but it is let through.", src: "import json\n\nfor text in ['{\"minutes\": 40}', '{\"minutes\": true}', '{\"minutes\": \"40\"}']:\n    value = json.loads(text)[\"minutes\"]\n    print(\"ok\" if isinstance(value, int) else \"refused\")", out: "ok\nrefused\nrefused", fixedText: "refuses true", why: "True is an instance of int. Compare the type itself: type(value) is int.", concepts: ["lm-json"] } ]
+    },
+    flashcards: [
+      ["What is structured output?", "A model's answer in a form you set, usually JSON with named keys and types."],
+      ["Three checks on a JSON reply?", "It parses, it has the right shape, and its values are allowed."],
+      ["The reply fails a check. What do you send next?", "The reply itself, with what is wrong. Stop after two or three tries."],
+      ["Who runs a tool?", "Your code. The model only writes the name and the arguments."],
+      ["What is an allow-list?", "The names that may be used. Anything not on it is refused."],
+      ["Which tools need a person's approval?", "Those that change, send, buy or delete something."],
+      ["Why limit the steps of a tool loop?", "A model may never stop asking, and every step costs time and money."]
+    ],
+    quiz: [
+      { q: "A service holds the model to your JSON Schema. You still need to check…", opts: ["that the brackets match", "whether the values are true and allowed", "that the keys are in quotes", "nothing more, because the schema covers all of it"], ans: 1, why: "A schema fixes the shape. A well-formed wrong answer passes it." },
+      { q: "The model asks for a tool that is not in your dictionary. You should…", opts: ["look for a function of that name with getattr", "stop the whole program", "pick the nearest name on the list", "send back an error it can read"], ans: 3, why: "It may then ask for a tool that exists. Nothing outside the list ever runs." },
+      { q: "The best question to a person before a deletion is…", opts: ["Delete History essay, due Friday?", "Delete task 2?", "Run delete_task with the arguments the model has chosen?", "Continue?"], ans: 0, why: "They can only catch a mistake they can see." },
+      { q: "In the tool loop, a result is added to the messages because…", opts: ["the model is trained on it", "it makes the reply valid JSON", "the model keeps nothing between calls", "the person has to approve it"], ans: 2, why: "The next call must contain everything the model needs to answer." }
+    ]
+  });
+
+  K.add({ tasks: {
+    "PB3.7-check": { lesson: "PB3.7", title: "Is the reply usable?", tier: "warm-up", minutes: 15, concepts: ["lm-json"], requires: ["py-json", "py-try"],
+      statement: ["Each line of input is a model's reply. It should be a JSON object with a `subject` (Maths, Physics or History) and `minutes` (a whole number from 5 to 300).", "For each line, print `ok`, or the first of these that is true: `not JSON`, `not an object`, `bad subject`, `bad minutes`. A missing key counts as bad. So do `true` and `40.0` for the minutes."],
+      starter: "import json\nimport sys\n\nfor line in sys.stdin:\n    data = json.loads(line)\n    print(\"ok\")\n",
+      examples: [{ stdin: "{\"subject\": \"Maths\", \"minutes\": 40}\nIt is Maths.\n{\"subject\": \"Maths\", \"minutes\": \"forty\"}", out: "ok\nnot JSON\nbad minutes" }],
+      hidden: [{ stdin: "[\"Maths\", 40]\n{\"minutes\": 40}\n{\"subject\": \"History\"}\n40", out: "not an object\nbad subject\nbad minutes\nnot an object" }, { stdin: "{\"subject\": \"Physics\", \"minutes\": true}\n{\"subject\": \"Physics\", \"minutes\": 40.0}\n{\"subject\": \"Physics\", \"minutes\": 5}\n{\"subject\": \"Physics\", \"minutes\": 301}", out: "bad minutes\nbad minutes\nok\nbad minutes" }, { stdin: "{'subject': 'Maths', 'minutes': 40}\n{\"subject\": \"Sums\", \"minutes\": 0}\n{\"subject\": null, \"minutes\": 9}", out: "not JSON\nbad subject\nbad subject" }],
+      hints: ["Catch json.JSONDecodeError round json.loads, and nothing wider.", "isinstance(data, dict) tells you whether it is an object. Use data.get for keys that may be missing.", "type(minutes) is int refuses True, 40.0, a string and None, all at once."],
+      answer: P`
+import json
+import sys
+
+
+def verdict(text):
+    try:
+        data = json.loads(text)
+    except json.JSONDecodeError:
+        return "not JSON"
+    if not isinstance(data, dict):
+        return "not an object"
+    if data.get("subject") not in ("Maths", "Physics", "History"):
+        return "bad subject"
+    minutes = data.get("minutes")
+    if type(minutes) is not int or not 5 <= minutes <= 300:
+        return "bad minutes"
+    return "ok"
+
+
+for line in sys.stdin:
+    print(verdict(line))` },
+    "PB3.7-loop": { lesson: "PB3.7", title: "The tool loop", tier: "core", minutes: 30, concepts: ["lm-tools", "lm-guard"], requires: ["py-json", "py-dict"],
+      statement: [
+        "Line 1 is what the person answers whenever they are asked: `yes` or `no`. Each later line is the model's next reply, in JSON: a tool call such as `{\"tool\": \"count\", \"args\": {\"item\": \"pens\"}}`, or a last answer such as `{\"text\": \"Done.\"}`.",
+        "The cupboard is in the starter. `count` takes an `item` and gives how many there are. `remove` takes an `item` and a `number`, takes that many out, and gives how many are left. It changes something, so it runs only on a `yes`.",
+        "Print the result of each call: the number, or `error: no such tool`, `error: bad arguments`, `error: refused`, tested in that order. The arguments must be exactly the ones named, the item must be in the cupboard, and the number must be a whole number from 1 to what is there.",
+        "On a text, print it and stop. After five calls with no text, print `stopped: too many steps` and stop."
+      ],
+      starter: "import json\nimport sys\n\ncupboard = {\"pens\": 12, \"rulers\": 3}\napproval = input()\n",
+      examples: [{ stdin: "yes\n{\"tool\": \"count\", \"args\": {\"item\": \"pens\"}}\n{\"tool\": \"remove\", \"args\": {\"item\": \"pens\", \"number\": 5}}\n{\"text\": \"There are 7 pens left.\"}", out: "12\n7\nThere are 7 pens left." }],
+      hidden: [
+        { stdin: "no\n{\"tool\": \"remove\", \"args\": {\"item\": \"pens\", \"number\": 5}}\n{\"tool\": \"count\", \"args\": {\"item\": \"pens\"}}\n{\"text\": \"Nothing was taken.\"}\n{\"tool\": \"count\", \"args\": {\"item\": \"pens\"}}", out: "error: refused\n12\nNothing was taken." },
+        { stdin: "yes\n{\"tool\": \"open_door\", \"args\": {}}\n{\"tool\": \"remove\", \"args\": {\"item\": \"rulers\", \"number\": 4}}\n{\"tool\": \"remove\", \"args\": {\"item\": \"rulers\", \"number\": -2}}\n{\"tool\": \"count\", \"args\": {\"item\": \"glue\"}}\n{\"text\": \"Sorry.\"}", out: "error: no such tool\nerror: bad arguments\nerror: bad arguments\nerror: bad arguments\nSorry." },
+        { stdin: "yes\n" + Array(6).join("{\"tool\": \"remove\", \"args\": {\"item\": \"pens\", \"number\": 1}}\n") + "{\"tool\": \"count\", \"args\": {\"item\": \"pens\"}}", out: "11\n10\n9\n8\n7\nstopped: too many steps" },
+        { stdin: "yes\n{\"tool\": \"remove\", \"args\": {\"item\": \"pens\"}}\n{\"tool\": \"remove\", \"args\": {\"item\": \"pens\", \"number\": \"2\"}}\n{\"tool\": \"count\", \"args\": {\"item\": \"pens\", \"all\": true}}\n{\"tool\": \"remove\", \"args\": {\"item\": \"rulers\", \"number\": 3}}\n{\"text\": \"No rulers left.\"}", out: "error: bad arguments\nerror: bad arguments\nerror: bad arguments\n0\nNo rulers left." }
+      ],
+      hints: ["Keep the argument names each tool needs in a dictionary: {\"count\": {\"item\"}, \"remove\": {\"item\", \"number\"}}. A name not in it is no tool.", "Compare set(args) with those names first. Only then is it safe to read args[\"item\"] and args[\"number\"].", "Count the calls as you go through the lines. When five have run and no text has come, print the message and stop."],
+      answer: P`
+import json
+import sys
+
+cupboard = {"pens": 12, "rulers": 3}
+approval = input()
+NEEDS = {"count": {"item"}, "remove": {"item", "number"}}
+
+
+def run_tool(name, args):
+    if name not in NEEDS:
+        return "error: no such tool"
+    if set(args) != NEEDS[name] or args["item"] not in list(cupboard):
+        return "error: bad arguments"
+    item = args["item"]
+    if name == "count":
+        return cupboard[item]
+    number = args["number"]
+    if type(number) is not int or not 1 <= number <= cupboard[item]:
+        return "error: bad arguments"
+    if approval != "yes":
+        return "error: refused"
+    cupboard[item] -= number
+    return cupboard[item]
+
+
+calls = 0
+for line in sys.stdin:
+    reply = json.loads(line)
+    if "text" in reply:
+        print(reply["text"])
+        break
+    print(run_tool(reply["tool"], reply["args"]))
+    calls += 1
+    if calls == 5:
+        print("stopped: too many steps")
+        break` }
+  }, cards: {
+    "pb37-parse": { lesson: "PB3.7", kind: "write", concepts: ["lm-json"], vary: function (r) {
+      var key = pick(r, ["minutes", "marks", "pages", "score"]), lo = 1 + r(5), hi = 20 + 10 * r(9), good = lo + r(hi - lo);
+      function j(v) { return "{\"" + key + "\": " + v + "}"; }
+      return { prompt: "Read one line, a model's reply. If it is JSON for an object whose `" + key + "` is a whole number from " + lo + " to " + hi + ", print that number. Otherwise print `ask again`.", starter: "import json\n\nreply = input()\n",
+        cases: [{ stdin: j(good), out: String(good) }, { stdin: j("\"" + good + "\""), out: "ask again" }, { stdin: j(hi + 1), out: "ask again" }, { stdin: "Sure! " + j(good), out: "ask again" }, { stdin: "{}", out: "ask again" }],
+        answer: "import json\n\nreply = input()\ntry:\n    data = json.loads(reply)\nexcept json.JSONDecodeError:\n    data = None\nvalue = data.get(\"" + key + "\") if isinstance(data, dict) else None\nprint(value if type(value) is int and " + lo + " <= value <= " + hi + " else \"ask again\")" }; } },
+    "pb37-types": { lesson: "PB3.7", kind: "predict", concepts: ["lm-json"], vary: function (r) {
+      var n = 5 + r(60), v = pick(r, ["true", "false", "null"]), k = pick(r, ["done", "late", "checked"]);
+      return { prompt: "What does this print?", src: "import json\n\ndata = json.loads('{\"minutes\": " + pick(r, [n, "\"" + n + "\""]) + ", \"" + k + "\": " + v + "}')\nprint(type(data[\"minutes\"]).__name__, data[\"" + k + "\"])\nprint(data.get(\"title\"))", why: "Quotes make a str. true, false and null become True, False and None. A missing key gives None with get." }; } },
+    "pb37-loop": { lesson: "PB3.7", kind: "predict", concepts: ["lm-tools"], vary: function (r) {
+      var a = 1 + r(8), limit = 2 + r(2), n = 1 + r(4), nums = some(r, n, 1, 9);
+      return { prompt: "What does this print?", src: "def add(n):\n    global total\n    total += n\n    return total\n\n\ntotal = " + a + "\ntools = {\"add\": add}\nreplies = [" + nums.map(function (x) { return "{\"tool\": \"add\", \"args\": {\"n\": " + x + "}}"; }).join(",\n           ") + ",\n           {\"text\": \"Done.\"}]\nfor step in range(" + limit + "):\n    reply = replies[step]\n    if \"text\" in reply:\n        print(reply[\"text\"])\n        break\n    print(tools[reply[\"tool\"]](**reply[\"args\"]))\nelse:\n    print(\"too many steps\")", why: "Each call runs and prints the new total. The loop ends at a text, or after " + limit + " steps." }; } },
+    "pb37-allow": { lesson: "PB3.7", kind: "write", concepts: ["lm-guard"], vary: function (r) {
+      var reads = pick(r, [["find", "count"], ["read", "list"], ["search", "show"]]), change = pick(r, [["delete", "send"], ["move", "pay"], ["rename", "add"]]);
+      var odd = pick(r, ["shutdown", "Find", "eval", "format"]), four = [reads[r(2)], change[r(2)], odd, change[0]];
+      function v(n) { return reads.indexOf(n) >= 0 ? "run" : change.indexOf(n) >= 0 ? "ask" : "refuse"; }
+      return { prompt: "`" + reads.join("` and `") + "` only read. `" + change.join("` and `") + "` change something. For each tool name in the input, one a line, print `run`, `ask` (a person must approve) or `refuse` (it is on no list).", starter: "import sys\n",
+        cases: [{ stdin: four.join("\n"), out: four.map(v).join("\n") }, { stdin: reads[1] + "\n" + change[1] + "\nformat_disk", out: "run\nask\nrefuse" }],
+        answer: "import sys\n\nREADS = {\"" + reads.join("\", \"") + "\"}\nCHANGES = {\"" + change.join("\", \"") + "\"}\nfor line in sys.stdin:\n    name = line.strip()\n    print(\"run\" if name in READS else \"ask\" if name in CHANGES else \"refuse\")" }; } }
+  } });
+
+  /* NEXT */
 })();
