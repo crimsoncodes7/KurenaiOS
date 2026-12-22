@@ -1063,4 +1063,441 @@ for line in sys.stdin:
         cases: [{ stdin: "", out: tot(a) + "\n" + tot(b) }], rules: [uses(/def\s+total\s*\([\s\S]*\breturn\b/, "Write total, and return the number.")],
         answer: head + "\ndef total(df, least):\n    return df[df[\"n\"] >= least][\"n\"].sum()\n\nprint(total(df, " + a + "))\nprint(total(df, " + b + "))" }; } }
   } });
+
+  /* ================================================================
+     PA3.7 Telling the story
+     ================================================================ */
+  var VISITS = "month,group,booked,missed\nJan,none,98,15\nJan,reminder,102,9\nFeb,none,95,12\nFeb,reminder,97,8\nMar,none,104,16\nMar,reminder,101,7\n" +
+    "Apr,none,99,9\nApr,reminder,96,10\nMay,none,101,17\nMay,reminder,103,8\nJun,none,103,15\nJun,reminder,101,6\n";
+  var V = { "visits.csv": VISITS };
+  /* the same finding twice: every number, then the one comparison */
+  var STORY = (function () {
+    var it = [ftxt(16, 18, "Missed visits by month and group", { b: true, c: "text", size: 12.5 }), rule(40, 196, 316, 196)];
+    [["Jan", 15.3, 8.8], ["Feb", 12.6, 8.2], ["Mar", 15.4, 6.9], ["Apr", 9.1, 10.4], ["May", 16.8, 7.8], ["Jun", 14.6, 5.9]].forEach(function (m, i) {
+      var x = 46 + i * 45, y = function (v) { return 196 - v * 8.4; };
+      it.push(box(x, 196, x + 17, y(m[1]), "muted"), box(x + 19, 196, x + 36, y(m[2]), "accent"), ftxt(x + 18, 210, m[0], { pos: "c", size: 10.5 }));
+    });
+    [0, 5, 10, 15].forEach(function (v) { it.push(ftxt(36, 196 - v * 8.4, String(v), { pos: "w", size: 10, c: "muted" })); });
+    it.push(ftxt(350, 18, "A text reminder cut missed visits from 14% to 8%", { b: true, c: "text", size: 12.5 }),
+      ftxt(440, 78, "no reminder", { pos: "w" }), box(448, 60, 448 + 14 * 11, 96, "muted"), ftxt(454 + 14 * 11, 78, "14%", { c: "text", b: true }),
+      ftxt(440, 138, "reminder", { pos: "w" }), box(448, 120, 448 + 8 * 11, 156, "accent"), ftxt(454 + 8 * 11, 138, "8%", { c: "text", b: true }),
+      rule(448, 48, 448, 168), ftxt(448, 186, "share of 600 booked visits missed, in each group", { size: 10.5, pos: "c" }));
+    return { fig: { w: 660, h: 222, items: it, cap: "The same made-up data, twice. Left: every number, and the reader must find the point. Right: one claim, and the chart that supports it." } };
+  })();
+
+  K.add({ concepts: {
+    "da-headline": { name: "A number with its comparison", lesson: "PA3.7", about: "against what, in points or as a share" },
+    "da-plainly": { name: "Saying how sure, in plain words", lesson: "PA3.7", about: "a range, the limits, and no jargon" },
+    "da-checkclaim": { name: "Checking a claim", lesson: "PA3.7", about: "each sentence against the data" }
+  } });
+
+  K.lesson("PA3.7", {
+    notes: [
+      page("The problem it solves"),
+      { ul: [
+        "You did the work: loaded, cleaned, charted, tested. Now someone has two minutes to read about it.",
+        "They will not open your code. They want to know what you found, and whether to trust it.",
+        "Most reports tell the story in the order the work was done. The reader needs it the other way round: **the finding first**."
+      ] },
+      page("Core idea"),
+      { table: { head: ["Part", "It answers"], rows: [
+        ["1. Finding", "What did you find? One sentence, with a number."],
+        ["2. Evidence", "What is that based on? The comparison, and one chart."],
+        ["3. How sure", "How far could the number be out?"],
+        ["4. Limits", "What does this not show?"],
+        ["5. Next", "What should happen now?"]
+      ] } },
+      { ul: [
+        "The example: a clinic tries a text reminder. For six months, each booked visit is put in one of two groups **at random**: a reminder, or none.",
+        "`visits.csv` is **made up**. It holds the visits booked and missed, by month and group."
+      ] },
+      run("totals", "the evidence, in one small table", P`
+import pandas as pd
+
+df = pd.read_csv("visits.csv")
+table = df.groupby("group")[["booked", "missed"]].sum()
+table["share"] = (100 * table["missed"] / table["booked"]).round(1)
+print(table.to_string())`, "", V),
+      { p: "Here is that as a report:" },
+      call("key", "The report", [
+        "**A text reminder cut missed visits from 14% to 8%.**",
+        "We compared 600 visits with a reminder to 600 without. Chance decided who got one.",
+        "The true cut is likely to be between 2 and 10 visits in every 100.",
+        "This was one clinic, for six months. We did not measure the cost.",
+        "We suggest sending the reminder to everyone, and counting again in six months."
+      ]),
+      { ul: [
+        "No code, no method first, no p-value. Someone who reads only the first line has the main point.",
+        "\"Cut\" says the reminder was the **cause**. It is fair here only because chance made the groups (PA3.4). Without that, write \"was linked with\"."
+      ] },
+      page("Rules"),
+      { h: "A headline number needs a comparison" },
+      { ul: [
+        "\"48 visits were missed\" means nothing alone. Is that a lot? Out of how many? Against what?",
+        "Give the share, what you compare it with, and the size of the gap."
+      ] },
+      run("gap", "one gap, said in three ways", P`
+none, reminder = 84 / 600, 48 / 600
+
+print(f"{none:.0%} to {reminder:.0%}")
+print(f"{100 * (none - reminder):.0f} percentage points fewer")
+print(f"{(none - reminder) / none:.0%} fewer")
+print(f"about {100 * (none - reminder):.0f} in every 100 visits")`),
+      { ul: [
+        "**Percentage points** are the plain subtraction: 14% − 8% = 6 points.",
+        "**\"43% fewer\"** is the gap as a share of where you started. It is true too, and sounds larger.",
+        "Writing \"6% fewer\" is wrong: 6% of 14% is less than 1 point.",
+        "Always give both real shares, so the reader can see the start and the end."
+      ] },
+      { h: "Say how sure you are" },
+      { ul: [ "For two independent shares, the standard error of the gap is √(p₁(1 − p₁)/n₁ + p₂(1 − p₂)/n₂)." ] },
+      run("sure", "from an interval to a sentence", P`
+from math import sqrt
+
+p1, n1 = 84 / 600, 600
+p2, n2 = 48 / 600, 600
+gap = p1 - p2
+se = sqrt(p1 * (1 - p1) / n1 + p2 * (1 - p2) / n2)
+low, high = gap - 1.96 * se, gap + 1.96 * se
+print(f"gap {100 * gap:.1f} points, 95% interval {100 * low:.1f} to {100 * high:.1f}")
+
+visits = 1000        # a month at this clinic
+print(f"in {visits} visits: about {visits * gap:.0f} fewer missed,")
+print(f"perhaps as few as {visits * low:.0f} or as many as {visits * high:.0f}")`),
+      { ul: [
+        "Turn the interval into something the reader can picture: visits, hours, pounds.",
+        "If the interval includes 0, the finding is \"no clear difference\". Say that first, just as plainly.",
+        "The formula treats each visit as independent. If a few people book often, the true range is wider. That is a limit to state."
+      ] },
+      { h: "One chart, one claim" },
+      STORY,
+      { ul: [
+        "Make the title the finding, not the topic.",
+        "Draw only what the claim needs. Bars start at 0.",
+        "If you have two claims, use two charts."
+      ] },
+      page("Variations"),
+      { h: "Check every sentence" },
+      { ul: [ "Here are four sentences from a first draft. Each one is a claim, so each can be tested." ] },
+      run("claims", "a line of code for each sentence", P`
+import pandas as pd
+
+df = pd.read_csv("visits.csv")
+df["share"] = df["missed"] / df["booked"]
+month = df.pivot(index="month", columns="group", values="share")
+total = df.groupby("group")[["booked", "missed"]].sum()
+share = total["missed"] / total["booked"]
+
+claims = {
+    "Fewer visits were missed with a reminder": share["reminder"] < share["none"],
+    "Missed visits were halved": share["reminder"] <= share["none"] / 2,
+    "It helped in every month": (month["reminder"] < month["none"]).all(),
+    "It helped in most months": (month["reminder"] < month["none"]).mean() > 0.5,
+}
+for text, holds in claims.items():
+    print("true " if holds else "FALSE", text)`, "", V),
+      { ul: [ "Two sentences go. \"Every\", \"always\", \"halved\" and \"most\" are the words to check first." ] },
+      run("month", "the month that did not fit", P`
+import pandas as pd
+
+df = pd.read_csv("visits.csv")
+df["share"] = 100 * df["missed"] / df["booked"]
+month = df.pivot(index="month", columns="group", values="share")
+month["gap"] = month["none"] - month["reminder"]
+print(month.loc[["Jan", "Feb", "Mar", "Apr", "May", "Jun"]].round(1).to_string())`, "", V),
+      { ul: [
+        "In April the reminder group did slightly worse. With about 100 visits in a group, chance can do that.",
+        "Each gap is worked out before rounding, so May shows 9.1 and not 9.0. Round last.",
+        "Mention it. A reader who finds it alone will wonder what else you left out."
+      ] },
+      { h: "Let the data write the numbers" },
+      { ul: [ "Numbers typed by hand go out of date when the data changes. Put them in with an f-string." ] },
+      run("report", "the report, from the file", P`
+from math import sqrt
+import pandas as pd
+
+def report(df):
+    t = df.groupby("group")[["booked", "missed"]].sum()
+    p = t["missed"] / t["booked"]
+    gap = p["none"] - p["reminder"]
+    se = sqrt((p * (1 - p) / t["booked"]).sum())
+    low, high = 100 * (gap - 1.96 * se), 100 * (gap + 1.96 * se)
+    if low > 0:
+        first = f"A reminder cut missed visits from {p['none']:.0%} to {p['reminder']:.0%}."
+    elif high < 0:
+        first = f"With a reminder, more visits were missed: {p['reminder']:.0%}, not {p['none']:.0%}."
+    else:
+        first = "We found no clear difference with a reminder."
+    return [first,
+            f"Based on {t['booked'].sum():,} visits, put in two groups at random.",
+            f"Likely size of the cut: {low:.0f} to {high:.0f} in every 100 visits.",
+            f"One clinic, {df['month'].nunique()} months. The cost was not measured."]
+
+df = pd.read_csv("visits.csv")
+print("\n".join(report(df)))
+print()
+print("\n".join(report(df[df["month"].isin(["Apr", "May"])])))`, "", V),
+      { ul: [ "With two months of data the first line changes by itself. The range now includes 0, so it does not claim a cut.", "A minus number in that range means more missed, not fewer. A real report would say so in words." ] },
+      { h: "Words for a reader who is not a statistician" },
+      { table: { head: ["Instead of", "Write"], rows: [
+        ["statistically significant (p = 0.002)", "a gap this large would be rare if the reminder did nothing"],
+        ["95% CI [2.5, 9.5]", "likely to be between 2 and 10 in every 100"],
+        ["n = 1,200", "based on 1,200 visits"],
+        ["the data proves", "the data suggests, or shows here"],
+        ["no significant effect", "we could not tell whether it helped"]
+      ] } },
+      { ul: [ "Keep the exact figures and the method at the end, for anyone who wants to check." ] },
+      { h: "The chart, on your own computer" },
+      { ul: [ "matplotlib is not in the app. This program draws the right-hand chart, and prints what it drew." ] },
+      py("story.py, with visits.csv beside it", P`
+import matplotlib
+matplotlib.use("Agg")                      # draw to a file, not a window
+import matplotlib.pyplot as plt
+import pandas as pd
+
+df = pd.read_csv("visits.csv")
+t = df.groupby("group")[["booked", "missed"]].sum()
+share = (100 * t["missed"] / t["booked"]).loc[["reminder", "none"]]
+
+fig, ax = plt.subplots(figsize=(6, 2.4))
+bars = ax.barh(["reminder", "no reminder"], share, color=["#b3263a", "#9a9a9a"])
+ax.bar_label(bars, fmt="%.0f%%", padding=4)
+ax.set_title(f"A text reminder cut missed visits from {share['none']:.0f}% to {share['reminder']:.0f}%", loc="left")
+ax.set_xlabel("share of booked visits missed, %")
+ax.set_xlim(0, 16)
+ax.spines[["top", "right"]].set_visible(False)
+fig.tight_layout()
+fig.savefig("story.png", dpi=150)
+print(ax.get_title(loc="left"))
+print([float(b.get_width()) for b in bars])`),
+      text("what it prints", P`
+A text reminder cut missed visits from 14% to 8%
+[8.0, 14.0]`),
+      page("Under the hood"),
+      { ul: [ "Behind \"rare if the reminder did nothing\" is the shuffle from PA3.2. 132 of 1,200 visits were missed. Deal out 600 at random, and count the missed ones:" ] },
+      run("chance", "10,000 deals with no effect", P`
+import numpy as np
+
+rng = np.random.default_rng(0)
+dealt = rng.hypergeometric(132, 1068, 600, size=10_000)    # missed, kept, how many dealt
+as_far = np.abs(dealt - 66) >= 66 - 48                     # 66 is the fair share
+print("middle half", np.percentile(dealt, [25, 75]).astype(int).tolist())
+print(f"{as_far.sum()} of 10000 are as far from 66 as 48 is")
+print(f"p-value {(as_far.sum() + 1) / 10_001:.4f}")`),
+      { ul: [
+        "`hypergeometric` deals items without putting them back, like a shuffle, and counts one kind.",
+        "This is the check. The report needs only its meaning."
+      ] },
+      page("Pitfalls"),
+      { h: "A brace left open in the sentence — SyntaxError" },
+      run("pit-brace", "each { needs its }", P`
+share = 0.08
+print(f"{share:.0% of visits were missed")`),
+      { h: "A change from nothing — ZeroDivisionError" },
+      run("pit-zero", "there is no percentage change from 0", P`
+before, after = 0, 6
+print(f"{(after - before) / before:.0%} more")`),
+      { ul: [ "Write \"from none to 6\"." ] },
+      { h: "A large percentage of a small number" },
+      run("pit-double", "\"the risk doubled\"", P`
+before, after = 2 / 10_000, 4 / 10_000
+print(f"{(after - before) / before:.0%} more")
+print(f"{10_000 * (after - before):.0f} more in every 10,000")`),
+      { ul: [ "Both are true. Give the second one, or both." ] },
+      { h: "Averaging the shares" },
+      run("pit-average", "a small group counts as much as a large one", P`
+booked = [10, 990]
+missed = [5, 99]
+shares = [m / b for m, b in zip(missed, booked)]
+print(f"{sum(shares) / 2:.1%} is the average of two shares")
+print(f"{sum(missed) / sum(booked):.1%} of all visits were missed")`),
+      { h: "The best month chosen" },
+      run("pit-cherry", "true, and misleading", P`
+import pandas as pd
+
+df = pd.read_csv("visits.csv")
+df["share"] = 100 * df["missed"] / df["booked"]
+month = df.pivot(index="month", columns="group", values="share")
+gap = month["none"] - month["reminder"]
+print(f"best month: {gap.max():.0f} points, in {gap.idxmax()}")
+print(f"worst month: {gap.min():.0f} points, in {gap.idxmin()}")`, "", V),
+      { ul: [ "Choosing the month after seeing the results is **cherry-picking**. Report the whole period, chosen before you looked." ] },
+      { h: "Too many digits" },
+      run("pit-digits", "seven people do not give five figures", P`
+yes, asked = 3, 7
+print(f"{yes / asked:.3%} said yes")
+print(f"{yes} of {asked} said yes")`),
+      page("Choosing"),
+      { table: { head: ["Your finding", "The chart"], rows: [
+        ["one group differs from another", "two or three sorted bars"],
+        ["something changed over time", "one line, with the change marked"],
+        ["two things move together", "a scatter plot, and no word of cause"],
+        ["one number", "no chart: a sentence"],
+        ["many exact values", "a table, at the end"]
+      ] } },
+      page("Connections"),
+      { ul: [
+        "**Back:** PA2.3 honest charts; PA2.7 a finding and its limits; PA3.1 intervals; PA3.4 causes.",
+        "**Next:** the capstone CPA ends with a findings summary, written by your program and checked against its data.",
+        "**Computing NEA:** an evaluation has the same shape: a claim, the evidence for it, and what is still wrong."
+      ] },
+      page("Good practice"),
+      { ul: [
+        "Write the finding before the report. If you cannot say it in one sentence, the analysis is not finished.",
+        "Ask someone to read the first two lines, then to tell you what you found.",
+        "Report what you looked for and did not find. Say how many things you tried.",
+        "Name the source of the data, and every row you left out."
+      ] },
+      page("Practise"),
+      { ul: [ "**Tasks:** *A number and its comparison*, *Does the draft hold?* and *Say how sure*." ] },
+      page("Quick reference"),
+      { table: { head: ["You want", "Write"], rows: [
+        ["the order", "finding, evidence, how sure, limits, next"],
+        ["the gap in points", "`100 * (p1 - p2)`"],
+        ["the gap as a share", "`(p1 - p2) / p1`"],
+        ["standard error of the gap", "`sqrt(p1*(1-p1)/n1 + p2*(1-p2)/n2)`"],
+        ["a share in a sentence", "`f\"{p:.0%}\"`"],
+        ["true in every month?", "`(a < b).all()`"],
+        ["true in most?", "`(a < b).mean() > 0.5`"],
+        ["one share for the whole", "`missed.sum() / booked.sum()`"]
+      ] } }
+    ],
+    practice: {
+      predict: [
+        { id: "p1", src: P`
+before, after = 0.20, 0.15
+print(f"{100 * (before - after):.0f} points fewer")
+print(f"{(before - after) / before:.0%} fewer")`, why: "20% to 15% is 5 points. 5 is a quarter of 20.", concepts: ["da-headline"] },
+        { id: "p2", src: P`
+import pandas as pd
+a = pd.Series([4, 6, 9, 3])
+b = pd.Series([5, 8, 7, 6])
+print((a < b).all(), (a < b).mean())`, why: "True in three of the four rows. So \"in most\" holds, and \"in every\" does not.", concepts: ["da-checkclaim"] },
+        { id: "p3", src: P`
+def verdict(low, high):
+    if low > 0:
+        return "higher"
+    if high < 0:
+        return "lower"
+    return "no clear difference"
+
+print(verdict(1.2, 4.0))
+print(verdict(-0.3, 5.1))`, why: "The second range includes 0, so the data fits a rise and also no change.", concepts: ["da-plainly"] }
+      ],
+      fill: [ { id: "f1", q: "Fill the gap: is every shop's new figure above its old one?", src: "import pandas as pd\n\nold = pd.Series([5, 7, 6])\nnew = pd.Series([6, 9, 8])\nprint((new > old).@@())", out: "True", answer: "all", concepts: ["da-checkclaim"] } ],
+      bug: [ { id: "b1", q: "Sales went from 40 to 50. It should print the rise as a share of the start: 25%.", src: "before, after = 40, 50\nprint(f\"{(after - before) / after:.0%}\")", out: "25%", fixedText: "prints 25%", why: "Divide by where you started: before.", concepts: ["da-headline"] } ]
+    },
+    flashcards: [
+      ["What comes first in a report?", "The finding: one sentence, with a number."],
+      ["The five parts, in order?", "Finding, evidence, how sure, limits, next."],
+      ["14% falls to 8%. By how many percentage points?", "6."],
+      ["14% falls to 8%. By what share of the start?", "About 43%."],
+      ["The interval for a gap includes 0. What do you write?", "No clear difference."],
+      ["When may you write that A caused B?", "When chance decided who got A, as in a randomised trial. If not, write \"was linked with\"."],
+      ["What is cherry-picking?", "Choosing the part of the data that fits the claim, after seeing the results."]
+    ],
+    quiz: [
+      { q: "The best title for the chart is…", opts: ["Missed visits by group", "Reminders and visits, January to June", "Reminders cut missed visits from 14% to 8%", "Figure 1: a comparison of the two groups"], ans: 2, why: "It says the finding. The others say only the topic." },
+      { q: "A pass rate goes from 50% to 60%. It rose by…", opts: ["10 percentage points", "10%", "60%", "20 percentage points"], ans: 0, why: "As a share of the start it is 20%, which is why the word \"points\" matters." },
+      { q: "People who chose to join a course scored more. You may write…", opts: ["the course raised scores", "the course is proved to work", "scores rose by chance", "people on the course scored more"], ans: 3, why: "They chose for themselves, so something else about them may explain it." },
+      { q: "Your finding failed in one month of six. You should…", opts: ["remove that month", "say so in the report", "report only the best month", "change \"every\" to \"always\""], ans: 1, why: "An honest report shows what does not fit." }
+    ]
+  });
+
+  K.add({ tasks: {
+    "PA3.7-headline": { lesson: "PA3.7", title: "A number and its comparison", tier: "warm-up", minutes: 12, concepts: ["da-headline"], requires: ["py-fstring", "py-if"],
+      statement: ["Read two lines, before and after. Each has a total and how many of them were late.", "Print the two shares, the change in percentage points, and the change as a share of the start, each to one decimal place, as in the examples. Use `fewer` or `more`. If the two shares are equal, print `no change` in place of the last two lines.", "If nothing was late before, there is no share of the start: leave that line out."],
+      starter: "total1, late1 = map(int, input().split())\ntotal2, late2 = map(int, input().split())\n",
+      examples: [{ stdin: "600 84\n600 48", out: "14.0% to 8.0%\n6.0 points fewer\n42.9% fewer" }, { stdin: "50 0\n40 2", out: "0.0% to 5.0%\n5.0 points more" }],
+      hidden: [{ stdin: "200 10\n150 12", out: "5.0% to 8.0%\n3.0 points more\n60.0% more" }, { stdin: "40 10\n80 20", out: "25.0% to 25.0%\nno change" }, { stdin: "30 0\n90 0", out: "0.0% to 0.0%\nno change" }],
+      hints: ["p1 = late1 / total1, and the same for p2.", "Points are 100 * abs(p2 - p1). The word depends on which is larger.", "The share of the start is abs(p2 - p1) / p1, printed with :.1%, and only when p1 is above 0."],
+      answer: P`
+total1, late1 = map(int, input().split())
+total2, late2 = map(int, input().split())
+p1, p2 = late1 / total1, late2 / total2
+print(f"{p1:.1%} to {p2:.1%}")
+if p1 == p2:
+    print("no change")
+else:
+    word = "more" if p2 > p1 else "fewer"
+    print(f"{100 * abs(p2 - p1):.1f} points {word}")
+    if p1 > 0:
+        print(f"{abs(p2 - p1) / p1:.1%} {word}")` },
+    "PA3.7-draft": { lesson: "PA3.7", title: "Does the draft hold?", tier: "core", minutes: 20, concepts: ["da-checkclaim"], requires: ["pd-readcsv", "pd-groupby"],
+      statement: ["`visits.csv` has the columns `month`, `group` (`none` or `reminder`), `booked` and `missed`, with one row for each month and group.", "Each line of input is a claim from a draft. Print the claim, then `: true` or `: false`.",
+        { ul: [ "`lower`: over the whole period, the reminder group missed a smaller share than the other group.", "`halved`: that share is half of the other group's, or less.", "`every`: the reminder group's share was smaller in every month.", "`most`: it was smaller in more than half of the months." ] }],
+      fs: V,
+      starter: "import sys\n\nimport pandas as pd\n\ndf = pd.read_csv(\"visits.csv\")\nfor line in sys.stdin:\n    claim = line.strip()\n    print(f\"{claim}: true\")\n",
+      examples: [{ stdin: "lower\nhalved\nevery\nmost", out: "lower: true\nhalved: false\nevery: false\nmost: true" }],
+      hidden: [{ stdin: "halved\nmost\nevery\nlower", fs: { "visits.csv": "month,group,booked,missed\nJan,none,10,4\nJan,reminder,100,41\nFeb,none,100,60\nFeb,reminder,10,7\n" }, out: "halved: false\nmost: false\nevery: false\nlower: true" }, { stdin: "every\nhalved\nlower", fs: { "visits.csv": "month,group,booked,missed\nMay,reminder,50,5\nMay,none,40,8\nJun,none,60,12\nJun,reminder,50,5\n" }, out: "every: true\nhalved: true\nlower: true" }],
+      hints: ["For the whole period, add up booked and missed for each group first, then divide.", "For the months, make a share column, then df.pivot(index=\"month\", columns=\"group\", values=\"share\").", "smaller = month[\"reminder\"] < month[\"none\"]; then smaller.all() and smaller.mean() > 0.5. For halved, compare 2 * reminder with none."],
+      answer: P`
+import sys
+
+import pandas as pd
+
+df = pd.read_csv("visits.csv")
+total = df.groupby("group")[["booked", "missed"]].sum()
+share = total["missed"] / total["booked"]
+df["share"] = df["missed"] / df["booked"]
+month = df.pivot(index="month", columns="group", values="share")
+smaller = month["reminder"] < month["none"]
+
+checks = {
+    "lower": share["reminder"] < share["none"],
+    "halved": 2 * share["reminder"] <= share["none"],
+    "every": smaller.all(),
+    "most": smaller.mean() > 0.5,
+}
+for line in sys.stdin:
+    claim = line.strip()
+    print(f"{claim}: {'true' if checks[claim] else 'false'}")` },
+    "PA3.7-sure": { lesson: "PA3.7", title: "Say how sure", tier: "core", minutes: 22, concepts: ["da-plainly", "da-headline"], requires: ["py-def", "py-fstring"],
+      statement: ["Read two lines, one for each group: its name (one word), how many people were in it, and how many finished a course. Chance decided the groups.", "Find the gap: the first group's share minus the second's. Its 95% interval is gap ± 1.96 × √(p₁(1 − p₁)/n₁ + p₂(1 − p₂)/n₂).", "Print three lines. The first is the finding: `More finished with <first name>: 45% against 30%.` if the whole interval is above 0, `Fewer finished with <first name>: 30% against 45%.` if it is all below 0, and `No clear difference between <first name> and <second name>.` if not.", "The second is the interval in points with a sign, to one decimal place. The third is the number of people in total."],
+      starter: "from math import sqrt\n\nname1, n1, done1 = input().split()\nname2, n2, done2 = input().split()\n",
+      examples: [{ stdin: "video 200 90\nbook 200 60", out: "More finished with video: 45% against 30%.\nLikely gap: +5.6 to +24.4 points.\nBased on 400 people." }],
+      hidden: [{ stdin: "video 40 18\nbook 40 12", out: "No clear difference between video and book.\nLikely gap: -6.0 to +36.0 points.\nBased on 80 people." }, { stdin: "alone 300 120\npairs 250 150", out: "Fewer finished with alone: 40% against 60%.\nLikely gap: -28.2 to -11.8 points.\nBased on 550 people." }],
+      hints: ["Turn the counts into whole numbers, then p = done / n for each.", "Test low > 0 first, then high < 0. What is left is no clear difference.", "f\"{100 * low:+.1f}\" always prints the sign, and :.0% gives a whole percentage."],
+      answer: P`
+from math import sqrt
+
+name1, n1, done1 = input().split()
+name2, n2, done2 = input().split()
+n1, n2 = int(n1), int(n2)
+p1, p2 = int(done1) / n1, int(done2) / n2
+gap = p1 - p2
+se = sqrt(p1 * (1 - p1) / n1 + p2 * (1 - p2) / n2)
+low, high = gap - 1.96 * se, gap + 1.96 * se
+if low > 0:
+    print(f"More finished with {name1}: {p1:.0%} against {p2:.0%}.")
+elif high < 0:
+    print(f"Fewer finished with {name1}: {p1:.0%} against {p2:.0%}.")
+else:
+    print(f"No clear difference between {name1} and {name2}.")
+print(f"Likely gap: {100 * low:+.1f} to {100 * high:+.1f} points.")
+print(f"Based on {n1 + n2} people.")` }
+  } });
+
+  K.add({ cards: {
+    "pa37-headline": { lesson: "PA3.7", kind: "write", concepts: ["da-headline"], vary: function (r) {
+      var a = pick(r, [20, 40, 60, 80]), b = a + pick(r, [-0.5, -0.25, 0.25, 0.5]) * a, up = b > a;
+      var head = "before, after = " + a / 100 + ", " + b / 100 + "\n";
+      return { prompt: "Two shares. Print the change in percentage points, then the change as a share of the start, as whole numbers with `more` or `fewer`, such as `4 points fewer` and `10% fewer`.", starter: head,
+        cases: [{ stdin: "", out: Math.abs(b - a) + " points " + (up ? "more" : "fewer") + "\n" + Math.round(100 * Math.abs(b - a) / a) + "% " + (up ? "more" : "fewer") }],
+        answer: head + "word = \"more\" if after > before else \"fewer\"\ngap = abs(after - before)\nprint(f\"{100 * gap:.0f} points {word}\")\nprint(f\"{gap / before:.0%} {word}\")" }; } },
+    "pa37-plainly": { lesson: "PA3.7", kind: "write", concepts: ["da-plainly"], vary: function (r) {
+      var gap = pick(r, [-9, -6, -3, 3, 6, 9]), half = pick(r, [2, 4, 5, 7]), lo = gap - half, hi = gap + half;
+      var head = "gap, margin = " + gap + ", " + half + "\n";
+      return { prompt: "`gap` is new minus old, in points, and `margin` is 1.96 standard errors. Print `higher`, `lower` or `no clear difference`, then the two ends of the interval with their signs, such as `+1 to +5`.", starter: head,
+        cases: [{ stdin: "", out: (lo > 0 ? "higher" : hi < 0 ? "lower" : "no clear difference") + "\n" + (lo >= 0 ? "+" : "") + lo + " to " + (hi >= 0 ? "+" : "") + hi }],
+        answer: head + "low, high = gap - margin, gap + margin\nprint(\"higher\" if low > 0 else \"lower\" if high < 0 else \"no clear difference\")\nprint(f\"{low:+} to {high:+}\")" }; } },
+    "pa37-checkclaim": { lesson: "PA3.7", kind: "write", concepts: ["da-checkclaim"], vary: function (r) {
+      var old = some(r, 5, 10, 30), every = r(2), now = old.map(function (x) { return x + 1 + r(5); });
+      if (!every) { now[r(5)] -= 9; if (r(2)) { now[0] = old[0] - 2; now[1] = old[1] - 1; now[2] = old[2] - 3; } }
+      var k = now.filter(function (x, i) { return x > old[i]; }).length;
+      var head = "import pandas as pd\n\nold = pd.Series([" + old.join(", ") + "])\nnew = pd.Series([" + now.join(", ") + "])\n";
+      return { prompt: "A draft says \"sales rose in every shop\". Each row is one shop. Print `True` or `False` for that claim, then the number of shops where sales rose.", starter: head,
+        cases: [{ stdin: "", out: (k === 5 ? "True" : "False") + "\n" + k }],
+        answer: head + "print((new > old).all())\nprint((new > old).sum())" }; } }
+  } });
 })();
