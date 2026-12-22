@@ -128,8 +128,22 @@ const SUMS = {
       const all = (a, b) => { const k = of(a, 80) + of(b, 40); return k + " of 100: " + share(k, 100 - k); };
       return [["Started early", cell(75, 80), cell(25, 80)], ["Started late", cell(25, 40), cell(75, 40)], ["Everyone", all(75, 25), all(25, 75)]];
     })()
+  },
+  "F2.7": {
+    /* the log: 600, 300 and 100 of 1,000; the case left open in 10, 40 and 60%; the window in 20, 20
+       and 80%; the last checks' 90 and 1, 50 and 50, 95 and 90; 7 p.m. */
+    given: [7, 1000, 600, 300, 100, 10, 40, 60, 20, 80, 90, 1, 50, 95],
+    says: (() => {
+      const a = [of(600, 10), of(300, 40), of(100, 60)], A = a[0] + a[1] + a[2];
+      const b = [of(a[0], 20), of(a[1], 20), of(a[2], 80)], T = b[0] + b[1] + b[2], v = share(b[2], T - b[2]);
+      return [
+        "only " + a[2] + " of those: 60% of 100", a[0] + " tidied, " + a[1] + " borrowed and " + a[2] + " taken", a[1] + " of " + A + " were borrowed: " + share(a[1], A - a[1]),
+        "Start from the " + a[0] + ", " + a[1] + " and " + a[2], b[0] + " tidied, " + b[1] + " borrowed and " + b[2] + " taken", b[2] + " out of " + T + " is about " + v,
+        "Of the " + T + " cases that fit both clues, " + b[2] + " were visitors", whole(80 / 20) + " times likelier with a visitor", "You stay at about " + v, "About " + share(1, 2),
+        "from about " + v + " to about " + share(b[2] * 90, (T - b[2]) * 1), "a number near " + v, "still about " + share(T - b[2], b[2])
+      ];
+    })()
   }
-  /*NEXT*/
 };
 
 const problems = [];

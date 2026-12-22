@@ -710,6 +710,42 @@
       } }
   });
 
-  /*NEXT*/
+  /* ================= F2.7 Checkpoint: the detective's update ================= */
+  L({ id: "F2.7", n: 7, unit: "F2", title: "Checkpoint: the detective's update", kind: "checkpoint",
+    can: "Follow a mystery clue by clue, and end exactly as sure as the evidence allows.",
+    concepts: [], main: null,
+    pages: [
+      { t: "The case of the missing score", blocks: [
+        { h: "Friday, 7 p.m., the music room" },
+        { story: "The orchestra's only handwritten score has gone from its case. The concert is tomorrow. A visiting orchestra rehearsed here this afternoon, and the first violin is already pointing at them. Kurenai opens a notebook instead. \"Before anybody accuses anybody,\" she says, \"how do things usually go missing here?\"" },
+        { p: "The caretaker has a log of 1,000 things that went missing at the school. In each case it says what had really happened, and what the room looked like." },
+        { table: { head: ["What had happened", "Of 1,000", "Case left open", "Window unlatched"], rows: [["Tidied away", "600", "10%", "20%"], ["Borrowed by a player", "300", "40%", "20%"], ["Taken by a visitor", "100", "60%", "80%"]] } },
+        { list: ["Clue A: the case was left open.", "Clue B: the window is unlatched.", "Clue C: the second violin says, \"I heard from the caretaker that the window was unlatched.\""] },
+        { p: "Take the clues one at a time. Count, and keep the counts: you will need them. Suppose that A and B don't affect each other." }
+      ] }
+    ]
+  });
+  M.checkpoint({ unit: "F2", title: "F2 checkpoint · the detective's update",
+    concepts: ["credence", "base-rate", "test-errors", "bayes-rule", "flipped-conditional", "likelihood-ratio", "updating", "confirmation-bias", "extraordinary-claims", "independent-evidence", "confounder"],
+    cards: ["base-rate:0", "test-errors:1", "bayes-rule:0", "flipped-conditional:0", "likelihood-ratio:1", "independent-evidence:0", "calibration:1", "confounder:0"],
+    apply: [
+      { q: "Clue A: the case was left open. Count the cases in the log that fit. Which explanation is now the likeliest?", options: ["A visitor took it", "A player borrowed it", "It was only tidied away"], a: 1, concept: "base-rate",
+        why: ["An open case fits a visitor best, but there are only 60 of those: 60% of 100. The base rate matters.", "60 tidied, 120 borrowed and 60 taken fit an open case. So 120 of 240 were borrowed: 50%.", "It was the likeliest before the clue. Now only 60 of those 600 cases still fit."] },
+      { q: "Clue B: the window is unlatched too. Start from the 60, 120 and 60 that are left. How likely is it now that a visitor took the score?", options: ["80%", "About 57%", "About 33%"], a: 1, concept: "bayes-rule",
+        why: ["That flips the conditional: 80% of visitors leave the window unlatched. You need the share of these cases that are visitors.", "12 tidied, 24 borrowed and 48 taken still fit. 48 out of 84 is about 57%.", "That is one explanation out of three, as if all were equally likely. The clues say otherwise."] },
+      { q: "Clue C: the second violin says that the window was unlatched. She heard it from the caretaker, who told you the same. How far should you move?", options: ["Up again: that is two witnesses", "Down: she is only gossiping", "Not at all: it is the same clue"], a: 2, concept: "independent-evidence",
+        why: ["Two voices, one source. If the caretaker is wrong, so is she.", "A repeat gives you no reason to doubt the window. It just gives you nothing new.", "It repeats clue B, so you would hear it whoever took the score. You stay at about 57%."] },
+      { q: "You can check one more thing before the first violin makes a scene. Which would help you most?", options: ["Footprints under the window: 90% likely with a visitor, 1% otherwise", "A chair out of place: 50% likely with a visitor, 50% likely otherwise", "The visitors were in a hurry: 95% likely with a visitor, 90% otherwise"], a: 0, concept: "likelihood-ratio",
+        why: ["90 times likelier with a visitor. Finding them would take you from about 57% to about 99%. Finding none would take you well down.", "As likely either way, so it is worth nothing, whatever you find.", "95 against 90 is barely above 1. People are nearly always in a hurry."] }
+    ],
+    map: { claims: ["A visitor probably took the score.", "Of the 84 cases that fit both clues, 48 were visitors.", "An unlatched window is 4 times likelier with a visitor.", "Most things that go missing here were only tidied away.", "When things are tidied away, the case is rarely left open."],
+      model: [{ t: 0, j: null, d: 0 }, { t: 1, j: "because", d: 1 }, { t: 2, j: "because", d: 2 }, { t: 3, j: "but", d: 1 }, { t: 4, j: "but", d: 2 }] },
+    synthesis: { q: "The first violin says: \"Open case, open window, and two people say so. It was the visitors. I'm telling the head tonight.\" In a few bullets: how sure should she be, and what should she do first?",
+      rubric: [
+        { t: "Gives a number near 57%, or says \"more likely than not, but far from certain\"", concept: "updating", rung: "Explain" },
+        { t: "Says that the second person adds nothing, because she only repeats the caretaker", concept: "independent-evidence", rung: "Explain" },
+        { t: "Gives the other explanations their due: tidied or borrowed is still about 43%", concept: "base-rate", rung: "Evaluate" },
+        { t: "Suggests a check that could show the visitors did NOT take it", concept: "confirmation-bias", rung: "Evaluate" }] }
+  });
   M.spine();
 })();
