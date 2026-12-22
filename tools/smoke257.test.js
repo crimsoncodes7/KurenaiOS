@@ -219,6 +219,11 @@ step("C · the real lessons take the stand-ins' places, once each and in order, 
   eq(JSON.stringify(all(W)) === JSON.stringify(all(E.window)), true, "the registries are the eager boot's, in its order");
   Object.values(W.KOS_CR.UNITS).forEach((u) => eq(u.lessons.length, new Set(u.lessons).size, u.id + " lists each lesson once"));
   same(await snap(L), first, "after the bundles");
+  /* a tension pair registered again (its stand-in first, then the real one) stays one, in its place */
+  const T = W.KOS_MIND, n = T.TENSIONS.length;
+  T.tension({ id: "t-a", a: {}, b: {} }); T.tension({ id: "t-b", a: {}, b: {} }); T.tension({ id: "t-a", a: {}, b: {}, q: "Both?" });
+  eq(T.TENSIONS.slice(n).map((t) => [t.id, t.q]), [["t-a", "Both?"], ["t-b", undefined]], "a tension replaces its stand-in");
+  T.TENSIONS.length = n;
   /* a search takes every subject's content in first (smoke142 K): then it finds what eager finds */
   await z.all(); await settle(L);
   ["argument", "the clear sentence", "two ideas", "validity"].forEach((q) => {
