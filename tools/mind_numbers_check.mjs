@@ -71,19 +71,34 @@ const SUMS = {
     given: [5, 80, 4, 1000, 35, 24, 20, 18, 98, 980, 1, 90, 10, 50, 2, 3],
     figures: [{ n: 1000, base: 50, hit: 80, wrong: 4 }],
     says: (() => {
-      const ai = of(1000, 5), st = 1000 - ai, a = of(ai, 80), b = of(st, 4), d3 = (v) => String(Number((v / 1000).toFixed(3)));
+      const ai = of(1000, 5), st = 1000 - ai, a = of(ai, 80), b = of(st, 4);
       return [
         "Flagged: " + a + " AI essays and " + b + " student essays. That is " + (a + b),
         a + " of " + (a + b) + ", or about " + share(a, b), a + " of " + ai + ", or " + share(a, ai - a),
-        "P(AI and flag) = 0.80 × " + d3(ai) + " = " + d3(a), "P(student and flag) = 0.04 × " + d3(st) + " = " + d3(b),
-        "P(any flag) = " + d3(a) + " + " + d3(b) + " = " + d3(a + b), d3(a) + " ÷ " + d3(a + b) + ", or about " + (a / (a + b)).toFixed(2),
         a + ", " + b + " and " + (a + b) + ", each divided by 1,000",
         "18 + 98 = " + (18 + 98) + " times, and 18 of those were stolen. That is about " + share(18, 98), "18 out of " + (18 + 98),
         of(of(1000, 1), 90) + " of the " + of(1000, 1) + " get flagged, and so do " + of(990, 10) + " of the other " + (1000 - 10),
         "2 in 1,000 people become " + 2 * 1.5 + " in 1,000", "The sum says " + share(a, b)
       ];
     })(),
-    rows: [1, 5, 20].map((p) => [p + "%", "about " + share(p * 80, (100 - p) * 4)])
+    rows: [1, 5, 20].map((p) => [p + "%", "about " + share(p * 80, (100 - p) * 4)]).concat([
+      ["P(AI and flag)", "0.80 × 0.05", String(whole(80 * 5) / 10000)], ["P(student and flag)", "0.04 × 0.95", String(whole(4 * 95) / 10000)],
+      ["P(any flag)", "0.04 + 0.038", String((400 + 380) / 10000)], ["P(AI | flag)", "0.04 ÷ 0.078", "about " + (400 / 780).toFixed(2)]])
+  },
+  "F2.4": {
+    /* the keyring: 5% fans, 30% and 2%; starts of 1, 10 and 50% and clues of 3, 10 and 100; Wason's
+       own numbers (2, 4, 6; 8, 10, 12; 1, 2, 3); the three clues' 90/80, 20/1, 40/40 */
+    given: [5, 30, 2, 1, 10, 50, 3, 100, 4, 6, 8, 12, 90, 80, 20, 40],
+    says: (() => {
+      const r = whole(30 / 2), o = whole(95 / 5), land = (start, k) => share(start * k, 100 - start);
+      return [
+        "30 ÷ 2 = " + r, r + " times likelier on a fan", "1 fan for every " + o + " others", "Before: 1 to " + o, "After: " + r + " to " + o,
+        r + " out of " + (r + o) + ", or about " + share(r, o), "About " + land(10, 3), "10% is 1 to " + whole(90 / 10) + ". Three times heavier is 3 to 9, and that is 3 out of " + (3 + 9),
+        "from 1% to about " + land(1, 10) + ", another from 50% to about " + land(50, 10), "20 ÷ 1 = " + 20 / 1,
+        ...(3 * 40 > 100 ? ["Three times 40% would be over 100%"] : ["never"])
+      ];
+    })(),
+    rows: [1, 10, 50].map((s) => [s + "%"].concat([3, 10, 100].map((k) => (Number.isInteger(100 * s * k / (s * k + 100 - s)) ? "" : "about ") + share(s * k, 100 - s))))
   }
   /*NEXT*/
 };

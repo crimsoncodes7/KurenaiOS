@@ -864,6 +864,8 @@
     SID: SID, RUNGS: RUNGS, CHECKS: CHECKS, REVISITS: REVISITS, REVIEW_CAP: REVIEW_CAP, DAILY_CARDS: DAILY_CARDS,
     LESSON_PAY: LESSON_PAY, CHECK_PAY: CHECK_PAY, PATH_PAY: PATH_PAY, EXPLAIN_WORDS: EXPLAIN_WORDS, JUDGE_WORDS: JUDGE_WORDS,
     normalise: normalise, peek: peek, ui: ui, peekUi: peekUi,
+    /* a concept's name inside a sentence: "validity", but "Bayes' rule" (proper: true) */
+    inText: function (c) { return c.proper ? c.name : c.name.charAt(0).toLowerCase() + c.name.slice(1); },
     concept: concept, concepts: concepts, lesson: lesson, content: content, lessons: lessons, unit: unit, pathOf: pathOf, unitLessons: unitLessons,
     cardKeys: cardKeys, cardOf: cardOf, pages: pages, checkItems: checkItems, hasPrompt: hasPrompt,
     markPage: markPage, setVote: setVote, answerCheck: answerCheck, checkPassed: checkPassed, pagesRead: pagesRead,

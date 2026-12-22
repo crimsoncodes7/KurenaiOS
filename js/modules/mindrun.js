@@ -236,7 +236,7 @@
         el("div", { class: "k-mind-poscard-h" }, [UI().kind("position"), el("span", { class: "k-mono", text: "v" + v.n + " · " + dmy(v.at) })]),
         el("b", { text: l.prompt.options[v.answer] + " · " + v.conf + "%" }),
         v.reason ? el("p", { class: "k-mind-read", text: "\"" + v.reason + "\"" }) : null,
-        v.objection && v.reply ? el("p", { class: "k-muted", text: "With an objection answered, " + M().concept(l.main).name.toLowerCase() + " reaches Evaluate." }) : null,
+        v.objection && v.reply ? el("p", { class: "k-muted", text: "With an objection answered, " + M().inText(M().concept(l.main)) + " reaches Evaluate." }) : null,
         lad ? UI().ladder(lad) : null,
         el("small", { class: "k-muted", text: "Comes back in about two weeks: \"Still true?\"" })
       ].filter(Boolean)));
@@ -363,7 +363,7 @@
     var ex = M().peek().explains[ctx.lesson || ""], pos = ctx.lesson ? M().latest(ctx.lesson) : null;
     var extras = { explain: !!(ctx.extras && ctx.extras.explain), position: false, entry: null };
     var typed = ctx.typed || "";
-    var sh = UI().sheet({ kicker: "Ask Kurenai", title: c ? "About " + (l ? l.id + " · " : "") + c.name.toLowerCase() : "Ask Kurenai", hook: "mind.ask", body: [], foot: [], scrimCloses: false });
+    var sh = UI().sheet({ kicker: "Ask Kurenai", title: c ? "About " + (l ? l.id + " · " : "") + M().inText(c) : "Ask Kurenai", hook: "mind.ask", body: [], foot: [], scrimCloses: false });
     var body = sh.box.querySelector(".k-mind-sheet-body"), foot = sh.box.querySelector(".k-dialog-foot");
     var req = null;
     function pickMode() {
@@ -484,7 +484,7 @@
         onclick: function () {
           if (saved) { sh.close(); KOS.show("mind", { page: "journal" }); return; }
           saved = true;
-          KOS.mindJournal.add({ kind: "reflection", title: (MODES.filter(function (m) { return m[0] === mode; })[0] || ["", "Kurenai"])[1] + (c ? " on " + c.name.toLowerCase() : ""),
+          KOS.mindJournal.add({ kind: "reflection", title: (MODES.filter(function (m) { return m[0] === mode; })[0] || ["", "Kurenai"])[1] + (c ? " on " + M().inText(c) : ""),
             text: (typed.trim() ? "Q: " + typed.trim() + "\n\n" : "") + t, concepts: c ? [c.id] : [], lesson: ctx.lesson || null, src: { kind: "kurenai", ref: mode } }, function (err) {
             if (err) { saved = false; KOS.ui.toast("Couldn't save to the Journal on this device.", true); return; }
             save.textContent = "In your Journal ›";

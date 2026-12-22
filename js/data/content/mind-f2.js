@@ -247,7 +247,7 @@
     cards: [["What are natural frequencies?", "Counts of people from one starting group, such as \"40 of the 50\", used in place of percentages."],
       ["What are the first two splits when you count your way through a test?", "First by who has it (the base rate), then each part by who tests positive."]],
     links: [{ to: "base-rate", type: "starts from" }, { to: "bayes-rule", type: "shows" }] });
-  C({ id: "bayes-rule", name: "Bayes' rule", lesson: "F2.3", gist: "Of everyone with this evidence, what share has the thing?",
+  C({ id: "bayes-rule", name: "Bayes' rule", proper: true, lesson: "F2.3", gist: "Of everyone with this evidence, what share has the thing?",
     keyPoints: ["It turns a starting chance and some evidence into a new chance", "Count those who have it AND show the evidence", "Divide by everyone who shows the evidence, right or wrong", "It needs a base rate, a hit rate and a false-alarm rate"],
     cards: [["Say Bayes' rule in plain words.", "Of everyone who shows this evidence, take the share who really have the thing."],
       ["Which three numbers does Bayes' rule need for a yes-or-no test?", "The base rate, the hit rate and the false-alarm rate."],
@@ -307,8 +307,8 @@
         { evidence: { tag: "robust", t: "Counts are easier than percentages", body: "Psychologists set the same kind of puzzle in two ways: as percentages, or as counts of people. Across 35 papers, about 4% of people solved it with percentages and about 24% with counts. That is a big help, though most people still got it wrong. Why counts help is still debated.", src: "Gigerenzer & Hoffrage 1995; review by McDowell & Jacobs 2017" } },
         { h: "The same thing in symbols" },
         { p: "P(AI | flag) means \"the chance of AI, given a flag\". The line is read \"given\"." },
-        { std: { premises: ["P(AI and flag) = 0.80 × 0.05 = 0.04", "P(student and flag) = 0.04 × 0.95 = 0.038", "P(any flag) = 0.04 + 0.038 = 0.078"], conclusion: "P(AI | flag) = 0.04 ÷ 0.078, or about 0.51" } },
-        { p: "Those are the counts again: 40, 38 and 78, each divided by 1,000." },
+        { table: { head: ["In symbols", "The sum", "Answer"], rows: [["P(AI and flag)", "0.80 × 0.05", "0.04"], ["P(student and flag)", "0.04 × 0.95", "0.038"], ["P(any flag)", "0.04 + 0.038", "0.078"], ["P(AI | flag)", "0.04 ÷ 0.078", "about 0.51"]] } },
+        { p: "The first three are the counts again: 40, 38 and 78, each divided by 1,000." },
         { also: { ref: "maths:S3.2", t: "This is conditional probability from your Maths course." } }
       ] },
       { t: "The pushback", blocks: [
@@ -360,6 +360,126 @@
           c("", [], "e1", "You chose what to do in your own words.")),
         e1: end("kurenai", "pleased", "A flag is a reason to look, not a verdict. The next lesson is about how much each new look should move you."),
         e2: end("kurenai", "thinking", "At 51%, nearly half the students you punished would be honest. And 5% went up to 51%, so the flag did say something.")
+      } }
+  });
+
+  /* ================= F2.4 Updating ================= */
+  C({ id: "likelihood-ratio", name: "Likelihood ratio", lesson: "F2.4", gist: "How many times likelier the clue is if the claim is true than if it isn't.",
+    keyPoints: ["Ask how likely the clue is if the claim is true", "Ask again supposing the claim is false", "Divide the first by the second: that is the clue's strength", "A ratio of 1 tells you nothing, and below 1 counts against the claim"],
+    cards: [["What is a likelihood ratio, in plain words?", "How many times likelier you are to see the clue if the claim is true than if it is false."],
+      ["A clue is just as likely whether or not the claim is true. How far should it move you?", "Not at all. Its ratio is 1."],
+      ["What does a likelihood ratio below 1 mean?", "The clue is likelier if the claim is false, so it should make you less sure."]],
+    links: [{ to: "updating", type: "sets the size of" }, { to: "test-errors", type: "built from" }] });
+  C({ id: "updating", name: "Updating", lesson: "F2.4", gist: "Moving your credence by as much as the evidence is worth, and no more.",
+    keyPoints: ["Begin from where you were, not from zero", "Move by the strength of the clue", "Strong evidence moves you a lot, weak evidence a little", "Your new credence is the starting point for the next clue"],
+    cards: [["What two things decide where you land after a new clue?", "Where you started, and how strong the clue is."],
+      ["After updating on one clue, where do you start for the next?", "From your new credence. What you believed after the first clue is the start for the second."]],
+    links: [{ to: "credence", type: "changes" }, { to: "likelihood-ratio", type: "uses" }, { to: "bayes-rule", type: "the everyday form of" }] });
+  C({ id: "confirmation-bias", name: "Confirmation bias", lesson: "F2.4", gist: "Looking for, noticing and trusting what fits the view you already hold.",
+    keyPoints: ["You look for cases that fit your view", "You notice and remember the ones that do", "Clues that would show up either way get counted as support", "The cure is to look where you would expect to be proved wrong"],
+    cards: [["What is confirmation bias?", "Looking for, noticing and trusting evidence that fits what you already believe, more than evidence that doesn't."],
+      ["What is a good test to run against confirmation bias?", "One that would come out differently if you were wrong."]],
+    links: [{ to: "updating", type: "gets in the way of" }, { to: "likelihood-ratio", type: "ignores" }] });
+  R("likelihood-ratio", {
+    explain: { q: "Explain to a friend why a clue that fits your idea can still be worth nothing." },
+    evaluate: judge("Your friend hasn't replied since lunch. You think, \"She's annoyed with me.\" She is also in lessons all afternoon, and she often forgets her phone.",
+      "How much should her silence count as evidence that she is annoyed?",
+      "Compares how likely the silence is if she is annoyed with how likely it is if she isn't",
+      "Gives the best point for reading it the other way",
+      "Names a further clue that would really tell the two apart") });
+  R("updating", {
+    evaluate: judge("For years Dev has been sure that he is bad at maths. He gets the top mark in a test. \"That was luck,\" he says, and he doesn't change his mind at all.",
+      "Is Dev being reasonable?",
+      "Gives a verdict, and says how far one good mark should move someone who was very sure",
+      "Gives the best point for the opposite verdict",
+      "Says what would have to happen next for your verdict to change") });
+  R("confirmation-bias", {
+    explain: { q: "Explain to a friend what confirmation bias is, and one thing to do about it." },
+    evaluate: judge("Kaya has decided which phone to buy. She now reads only good reviews of it. \"I'm not testing my choice,\" she says. \"I'm enjoying it.\"",
+      "Is there anything wrong with what she is doing?",
+      "Takes a side, and says what her reading is for",
+      "Gives the best point for the other side",
+      "Says what would have to change for your answer to flip") });
+  L({ id: "F2.4", n: 4, unit: "F2", title: "Updating: how much should this change my mind?", kind: "explain",
+    can: "Judge how strong a clue is, and move by that much.",
+    concepts: ["updating", "likelihood-ratio", "confirmation-bias"], main: "updating", sittings: [2],
+    prompt: { q: "Explain to a friend how to decide how far a new clue should move you." },
+    pages: [
+      { t: "Hook", kind: "hook", blocks: [
+        { story: "First day at a new school. The girl two rows in front has a keyring on her bag, from the odd little series that you love and nobody else has heard of. Your heart jumps. Finally, someone to talk to about episode nine." },
+        { vote: { q: "How sure are you that she's a fan?", options: ["Certain", "More likely than not", "A bit less likely than not", "No surer than before"] } }
+      ] },
+      { t: "The idea", blocks: [
+        { h: "Ask the same question twice" },
+        { list: ["If she IS a fan, how likely is that keyring?", "If she ISN'T, how likely is it?"] },
+        { p: "Suppose 30% of fans carry one, and so do 2% of everyone else: gifts, second-hand bags, \"it looked cute\"." },
+        { list: ["30 ÷ 2 = 15.", "The keyring is 15 times likelier on a fan than on anyone else.", "That number is the strength of the clue. Its name is the likelihood ratio."] },
+        { h: "Then start from where you were" },
+        { p: "Say 5% of students are fans: 1 fan for every 19 others. The keyring makes the fan side 15 times heavier." },
+        { list: ["Before: 1 to 19.", "After: 15 to 19.", "That is 15 out of 34, or about 44%."] },
+        { p: "So a bit less likely than not. But it was 5% a minute ago. Say hello." },
+        { callout: { t: "Updating", body: "Where you land = where you started, moved by the strength of the clue. Don't jump to certain. Don't stay still either." } },
+        { concepts: ["updating", "likelihood-ratio", "confirmation-bias"] }
+      ] },
+      { t: "The case", blocks: [
+        { h: "How far different clues move you" },
+        { table: { head: ["You start at", "Clue 3 times likelier", "10 times likelier", "100 times likelier"], rows: [["1%", "about 3%", "about 9%", "about 50%"], ["10%", "25%", "about 53%", "about 92%"], ["50%", "75%", "about 91%", "about 99%"]] } },
+        { list: ["A weak clue moves you a little, wherever you start.", "From 1%, even a very strong clue only gets you to a coin flip."] },
+        { lab: { "case": "keyring", t: "It starts on the keyring. Find what makes the clue worth nothing." } },
+        { h: "What gets in the way" },
+        { evidence: { tag: "robust", t: "Testing only where you expect a yes", body: "People were told that 2, 4, 6 fits a secret rule, and could try other sets of three to work it out. Most tried sets that fitted their own idea, such as 8, 10, 12, heard \"yes\", and announced a wrong rule. The rule was any three numbers going up. Trying 1, 2, 3 would have given a surprise.", src: "Wason 1960. Klayman & Ha 1987 argue that testing where you expect a yes is often sensible, and fails when your idea is too narrow" } },
+        { p: "A \"yes\" to 8, 10, 12 was coming whether they were right or wrong. Ratio: 1. It taught them nothing, and it felt like proof." }
+      ] },
+      { t: "The pushback", blocks: [
+        { h: "\"I never have these numbers\"" },
+        { p: "True. Nobody has counted keyrings. So what is the use?" },
+        { list: ["You can still ask the two questions, and answer \"about the same\", \"a bit likelier\" or \"much likelier\".", "\"About the same\" is the answer that saves you most often.", "Decide how you will read a clue BEFORE you see it. Afterwards it is easy to pick numbers that suit you."] },
+        { h: "\"Then why do honest people still disagree?\"" },
+        { list: ["They started in different places.", "One goes from 1% to about 9%, another from 50% to about 91%, on the very same clue.", "Both moved the right way. More shared evidence should bring them closer."] }
+      ] },
+      { t: "Check", kind: "check" },
+      { t: "Close", kind: "close" }
+    ],
+    check: [
+      { q: "A clue is 10 times likelier if the claim is true than if it is false. What does the 10 tell you?", options: ["That the claim is 10% likely", "That the clue is strong", "That the claim is now true"], a: 1,
+        why: ["The 10 describes the clue. How likely the claim is also depends on where you started.", "It says how hard the clue pushes, not where you end up.", "No ratio makes a claim certain. It moves you from your starting point."] },
+      { q: "Apply · Ren thinks the café's owner is a retired spy. \"She never talks about her past!\" What is that clue worth?", options: ["A lot: a spy would keep quiet", "Very little: few owners would say", "Nothing yet: he has to ask her first"], a: 1, apply: true, concept: "likelihood-ratio",
+        why: ["A spy would. So would nearly every other café owner, and that is what counts.", "The silence is about as likely either way, so the ratio is close to 1.", "He can judge the clue now. It is weak because it fits both stories."] },
+      { q: "Apply · You are 10% sure that a shop has moved. Then you see a sign that is 3 times likelier if it has. Where should you be now?", options: ["About 25%", "About 30%", "About 90%"], a: 0, apply: true, concept: "updating",
+        why: ["10% is 1 to 9. Three times heavier is 3 to 9, and that is 3 out of 12.", "Close, but you can't just multiply the percentage. Three times 40% would be over 100%.", "A clue with a ratio of 3 is a nudge. It can't take you nearly all the way."] },
+      { q: "Apply · Mia thinks that her wifi is only slow on Mondays. It has been slow for the last three Mondays. What should she check next?", options: ["Another Monday", "Whether her friends agree", "A few other days"], a: 2, apply: true, concept: "confirmation-bias",
+        why: ["She expects a yes, and she would get one even if it were slow every day.", "They may only be agreeing with her. The wifi on other days is what settles it.", "If it is slow on Tuesday too, her idea is wrong. This is the test that could show it."] },
+      { q: "Apply · Which clue is the stronger evidence that he is the gardener?", options: ["Muddy boots: 90% of gardeners have them, and so do 80% of others here", "A seed packet: 20% of gardeners carry one, and so do 1% of others here", "A straw hat: 40% of gardeners wear one, and so do 40% of all the others here"], a: 1, apply: true, concept: "likelihood-ratio",
+        why: ["90 against 80 is barely more than 1. Everyone here has muddy boots.", "20 ÷ 1 = 20 times likelier for a gardener, even though most gardeners don't carry one.", "40 against 40 is exactly 1. The hat tells you nothing."] }
+    ],
+    field: [
+      { line: "\"I knew he was unreliable. He was late today. Last week? Oh, he was on time, but that doesn't count.\"", a: "confirmation-bias", options: ["confirmation-bias", "false-dilemma", "bandwagon", "base-rate-neglect"] },
+      { line: "\"My horoscope said I'd have a small worry today, and I did. It's never wrong!\"", a: "confirmation-bias", options: ["ad-hominem", "straw-man", "slippery-slope", "confirmation-bias"] }
+    ],
+    stories: "A red herring is a clue that would be there anyway. Let your detective be thrilled by it, and leave a quiet clue on the same page that could only point one way.",
+    ref: "Ask twice: how likely is this clue if I'm right, and if I'm wrong? The ratio is its strength. Start from where you were, and move by that much. A clue that fits both stories is worth nothing.",
+    dialogue: { id: "F2.4", title: "She laughed at my joke", start: "a",
+      nodes: {
+        a: q("ren", "pleased", "She laughed at my joke. She definitely wants to be friends. That's evidence, isn't it?", [
+          c("Some. Does she laugh at everyone's jokes?", ["everyone", "some", "others"], "b1", "You asked whether she laughs at everyone's jokes."),
+          c("Yes! That's a clear sign.", ["yes", "clear", "sign", "definitely"], "b2", "You took the laugh as a clear sign."),
+          c("No. A laugh isn't evidence.", ["isnt", "no", "not"], "b2", "You said that a laugh isn't evidence at all.")],
+          c("", [], "b1", "You weighed the laugh in your own words.")),
+        b1: q("ren", "thinking", "She laughs at everything, to be fair. Even the fire drill. So what's my laugh worth?", [
+          c("Hardly anything: it was coming anyway.", ["hardly", "anyway", "little", "nothing"], "c", "You saw that a laugh she gives everyone is worth very little."),
+          c("Still a lot. She was looking at you.", ["still", "lot", "looking"], "c", "You added a second clue: that she was looking at him.")],
+          c("", [], "c", "You decided what the laugh was worth.")),
+        b2: q("kurenai", "curious", "Then tell me two things. How likely is that laugh if she wants to be friends? And if she doesn't?", [
+          c("Likely either way: she laughs a lot.", ["either way", "both", "laughs a lot"], "c", "You found the laugh likely either way."),
+          c("Much likelier if she wants to be friends.", ["much", "wants", "likelier"], "c", "You judged the laugh much likelier from a friend.")],
+          c("", [], "c", "You answered both halves of the question.")),
+        c: q("kurenai", "thinking", "What could Ren look for that would really tell the two apart?", [
+          c("Whether she comes over to talk to him.", ["comes", "talk", "over", "starts"], "e1", "You picked a clue that a stranger would rarely give."),
+          c("Whether she laughs again tomorrow.", ["again", "tomorrow", "laughs"], "e2", "You picked another laugh."),
+          c("He could just ask her.", ["ask", "just"], "e1", "You told Ren to ask.")],
+          c("", [], "e1", "You suggested a better clue.")),
+        e1: end("kurenai", "pleased", "Good. You looked for something that would come out differently if he were wrong. That is the whole skill."),
+        e2: end("ren", "conceding", "She'll laugh tomorrow whatever happens, won't she? I need a clue that could let me down.")
       } }
   });
 

@@ -404,7 +404,7 @@
               onclick: function () { KOS.show("ref", { subject: SID, ref: to.lesson, tab: "concepts", concept: to.id }); } }) : null;
           }).filter(Boolean))) : null,
           el("div", { class: "k-mind-row" }, [
-            el("button", { type: "button", class: "k-btn k-btn--sm", text: "Ask Kurenai about " + c.name.toLowerCase(), onclick: function () { KOS.mindRun.ask({ lesson: ref, concept: cid }); } }),
+            el("button", { type: "button", class: "k-btn k-btn--sm", text: "Ask Kurenai about " + M().inText(c), onclick: function () { KOS.mindRun.ask({ lesson: ref, concept: cid }); } }),
             M().peek().explains[cid] ? el("button", { type: "button", class: "k-btn k-btn--sm", "data-ui": "mind.own-explain", text: "Your explain-back", onclick: function () { KOS.mindRun.explain(cid, { onDone: again }); } }) : null,
             own.judge ? el("button", { type: "button", class: "k-btn k-btn--sm", "data-ui": "mind.own-judge", text: "Your judgement", onclick: function () { KOS.mindRun.judge(cid, { onDone: again }); } }) : null
           ].filter(Boolean))

@@ -427,7 +427,7 @@ button.k-mind-map-t { cursor: pointer; }
 .k-mind-ppl path[data-mark="fn"] { fill: none; stroke: var(--mind); stroke-width: 1.4; }
 .k-mind-ppl path[data-mark="fp"] { fill: var(--amber); }
 .k-mind-ppl path[data-mark="tn"] { fill: var(--muted); }
-.k-mind-ppl-key { display: grid; grid-template-columns: repeat(auto-fit, minmax(var(--mind-bx-key), 1fr)); gap: var(--sp-6) var(--sp-16); font-size: var(--fs-13-5); }
+.k-mind-ppl-key { display: grid; grid-template-columns: repeat(auto-fit, minmax(max(var(--mind-bx-key), 40%), 1fr)); gap: var(--sp-6) var(--sp-16); font-size: var(--fs-13-5); }
 .k-mind-ppl-key > div { display: grid; grid-template-columns: var(--sp-16) var(--sp-40) minmax(0, 1fr); gap: var(--sp-6); align-items: baseline; }
 .k-mind-ppl-key b { text-align: end; }
 .k-mind-ppl-i { inline-size: var(--sp-16); block-size: var(--sp-16); align-self: center; }
