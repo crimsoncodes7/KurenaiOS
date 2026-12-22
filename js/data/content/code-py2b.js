@@ -32,7 +32,10 @@
     "py-yield": { name: "Generators and yield", lesson: "PY2.8", about: "a function that pauses" },
     "py-lazy": { name: "Lazy pipelines", lesson: "PY2.8", about: "one item at a time, used once" },
     "py-with-class": { name: "Context manager classes", lesson: "PY2.9", about: "__enter__ and __exit__" },
-    "py-contextmanager": { name: "@contextmanager", lesson: "PY2.9", about: "try, yield, finally" }
+    "py-contextmanager": { name: "@contextmanager", lesson: "PY2.9", about: "try, yield, finally" },
+    "py-closure": { name: "Closures", lesson: "PY2.10", about: "a function that remembers" },
+    "py-decorator": { name: "Decorators", lesson: "PY2.10", about: "wrap a function with @" },
+    "py-cache": { name: "cache and partial", lesson: "PY2.10", about: "functools: remember, or pre-fill" }
   } });
 
   /* ================================================================
@@ -1277,6 +1280,362 @@ with Session("Ada") as s:
     ]
   });
 
+  /* ================================================================
+     PY2.10 Closures and decorators
+     ================================================================ */
+  K.lesson("PY2.10", {
+    notes: [
+      page("The problem it solves"),
+      { ul: [ "You want ten functions to count their calls, or check who is asking, or try again after an error.", "Pasting the same lines into all ten is slow, and hides what each one is for.", "A **decorator** puts that code in one place and adds it with one line, `@counted`, above each function.", "It rests on two ideas: a function is a **value**, and an inner function **remembers** the names around it." ] },
+      page("Core idea"),
+      run("values", "a function is a value like any other", P`
+def shout(text):
+    return text.upper() + "!"
+
+f = shout
+print(f("hi"))
+
+tools = {"shout": shout, "length": len}
+for name, tool in tools.items():
+    print(name, tool("tea"))`),
+      { ul: [ "`shout` is the function; `shout(\"hi\")` calls it. Leave the brackets off to pass it around." ] },
+      run("closure", "the inner function remembers count", P`
+def make_counter():
+    count = 0
+
+    def step():
+        nonlocal count
+        count += 1
+        return count
+
+    return step
+
+a = make_counter()
+b = make_counter()
+print(a(), a(), a())
+print(b())`),
+      { ul: [ "`make_counter` has finished, but `step` still has its `count`. That is a **closure**.", "Each call to `make_counter` makes a new `count`, so `a` and `b` are separate." ] },
+      run("byhand", "a decorator takes a function and returns another", P`
+def polite(func):
+    def wrapper(name):
+        return "Please, " + func(name)
+    return wrapper
+
+def ask(name):
+    return "pass the salt, " + name
+
+ask = polite(ask)
+print(ask("Bo"))
+
+@polite
+def order(name):
+    return "bring tea, " + name
+
+print(order("Cy"))`),
+      { ul: [ "`@polite` above `def order` means exactly `order = polite(order)` after it.", "The name `order` now points at `wrapper`, which calls the original inside." ] },
+      page("Rules"),
+      { ul: [
+        "An inner function can **read** the outer names freely.",
+        "To **move** an outer name with `=` or `+=`, say `nonlocal name` first. Changing a list in place needs nothing.",
+        "A closure keeps the **name**, not the value it had. It looks when it is called.",
+        "A wrapper takes `*args, **kwargs` and passes them on, so it fits any function.",
+        "A wrapper must **return** what the function returned.",
+        "Put `@functools.wraps(func)` on the wrapper, so the function keeps its own name and docstring."
+      ] },
+      run("general", "the shape to copy", P`
+from functools import wraps
+
+def logged(func):
+    @wraps(func)
+    def wrapper(*args, **kwargs):
+        print("calling", func.__name__, args, kwargs)
+        result = func(*args, **kwargs)
+        print("returned", result)
+        return result
+    return wrapper
+
+@logged
+def price(item, count=1):
+    """Price in pence."""
+    return len(item) * 100 * count
+
+total = price("tea", count=2)
+print(total, price.__name__, "-", price.__doc__)`),
+      page("Variations"),
+      { h: "A function made to order" },
+      run("maker", "the closure keeps the rate", P`
+def taxed(rate):
+    def add(pence):
+        return pence + pence * rate // 100
+    return add
+
+food = taxed(0)
+books = taxed(20)
+print(food(500), books(500))`),
+      { h: "A decorator with its own argument" },
+      run("repeat", "one more layer: repeat(3) returns the decorator", P`
+from functools import wraps
+
+def repeat(times):
+    def decorator(func):
+        @wraps(func)
+        def wrapper(*args, **kwargs):
+            for _ in range(times):
+                result = func(*args, **kwargs)
+            return result
+        return wrapper
+    return decorator
+
+@repeat(3)
+def knock():
+    print("knock")
+
+knock()`),
+      { h: "More than one" },
+      run("stack", "the nearest to def goes on first", P`
+def bold(func):
+    def wrapper():
+        return "<b>" + func() + "</b>"
+    return wrapper
+
+def italic(func):
+    def wrapper():
+        return "<i>" + func() + "</i>"
+    return wrapper
+
+@bold
+@italic
+def word():
+    return "tea"
+
+print(word())`),
+      { h: "Remembering answers: cache" },
+      run("cache", "each question is worked out once", P`
+from functools import cache
+
+calls = 0
+
+@cache
+def fib(n):
+    global calls
+    calls += 1
+    return n if n < 2 else fib(n - 1) + fib(n - 2)
+
+print(fib(30))
+print("worked out", calls, "times")
+fib(30)
+print("still", calls)`),
+      { ul: [ "Without `@cache`, `fib(30)` would take over two million calls." ] },
+      { h: "Filling in an argument early: partial" },
+      run("partial", "a new function with some arguments set", P`
+from functools import partial
+
+binary = partial(int, base=2)
+print(binary("1010"), binary("11"))
+
+row = partial(print, sep=" | ")
+row("Ada", 72)`),
+      { h: "Signing functions up" },
+      run("register", "a decorator may return the function unchanged", P`
+commands = {}
+
+def command(func):
+    commands[func.__name__] = func
+    return func
+
+@command
+def greet(who):
+    return f"Hello {who}"
+
+@command
+def leave(who):
+    return f"Bye {who}"
+
+print(sorted(commands))
+print(commands["leave"]("Ada"))`),
+      page("Under the hood"),
+      { ul: [
+        "`def` is a statement that runs. A decorator runs **then**, once, not at each call.",
+        "The names a closure keeps live in small **cells** shared by the outer and inner functions.",
+        "Without `wraps`, the function you see is the wrapper, name and all."
+      ] },
+      run("when", "at def time, and what wraps saves", P`
+def tag(func):
+    print("decorating", func.__name__)
+    def wrapper():
+        return func()
+    return wrapper
+
+@tag
+def tea():
+    return "tea"
+
+print("defined")
+print(tea.__name__)
+
+def outer(x):
+    return lambda: x
+
+print(outer(5).__closure__[0].cell_contents)`),
+      page("Pitfalls"),
+      { h: "nonlocal on a name at file level — SyntaxError" },
+      run("pit-nonlocal", "nonlocal is for an outer function; the file's own names need global", P`
+count = 0
+
+def step():
+    nonlocal count
+    count += 1
+
+step()`),
+      { h: "Forgetting nonlocal — UnboundLocalError" },
+      run("pit-local", "+= makes count local to step", P`
+def make_counter():
+    count = 0
+    def step():
+        count += 1
+        return count
+    return step
+
+print(make_counter()())`),
+      { h: "Functions made in a loop" },
+      run("pit-loop", "all three share one n; n=n keeps each value", P`
+late = []
+for n in [1, 2, 3]:
+    late.append(lambda x: x * n)
+print([f(10) for f in late])
+
+fixed = []
+for n in [1, 2, 3]:
+    fixed.append(lambda x, n=n: x * n)
+print([f(10) for f in fixed])`),
+      { h: "The wrapper returns nothing" },
+      run("pit-return", "no error: the answer is lost", P`
+def logged(func):
+    def wrapper(*args):
+        print("calling")
+        func(*args)
+    return wrapper
+
+@logged
+def add(a, b):
+    return a + b
+
+print(add(2, 3))`),
+      { h: "Leaving off a decorator's brackets — TypeError" },
+      run("pit-brackets", "knock was taken as times", P`
+def repeat(times):
+    def decorator(func):
+        def wrapper():
+            for _ in range(times):
+                func()
+        return wrapper
+    return decorator
+
+@repeat
+def knock():
+    print("knock")
+
+knock()`),
+      { h: "cache needs arguments it can look up — TypeError" },
+      run("pit-cache", "pass a tuple, not a list", P`
+from functools import cache
+
+@cache
+def total(marks):
+    return sum(marks)
+
+print(total((1, 2, 3)))
+print(total([1, 2, 3]))`),
+      page("Choosing"),
+      { table: { head: ["You need", "Use"], rows: [["one remembered value", "a closure"], ["several, with several methods", "a class (PY2.4)"], ["the same extra step on many functions", "a decorator"], ["a before and after round a few lines", "a context manager (PY2.9)"], ["the same questions asked again and again", "`@cache`"], ["a function with an argument filled in", "`partial`"]] } },
+      page("Connections"),
+      { ul: [ "**Back:** PY1.9 `*args` and `**kwargs`; `@property`, `@dataclass` and `@contextmanager` are all decorators.", "**In C#:** lambdas capture names the same way (9.4). C#'s `[Attributes]` look like `@` but only label; a decorator **runs**.", "**Next:** PY2.11 says what a function takes and returns.", "**Later:** PY3.4's test fixtures are decorators." ] },
+      page("Good practice"),
+      { ul: [ "Always use `wraps`: errors and help then show the real name.", "Do not cache a function that prints, reads a file or changes anything: the second call would skip it.", "Two decorators on one function is plenty." ] },
+      page("Practise"),
+      { ul: [ "**Tasks:** *Tills*, *Try again* and *Ways up the stairs*." ] },
+      page("Quick reference"),
+      { table: { head: ["You want", "Write"], rows: [["to pass a function", "its name, with no brackets"], ["to move an outer function's name", "`nonlocal count`"], ["to decorate", "`@logged` above `def`"], ["the same, by hand", "`f = logged(f)`"], ["to keep the name and docstring", "`@wraps(func)` on the wrapper"], ["a wrapper for any function", "`def wrapper(*args, **kwargs):`"], ["to remember answers", "`@cache`"], ["to remember only the last 100", "`@lru_cache(maxsize=100)`"], ["to fill in an argument", "`partial(int, base=2)`"], ["each value in a loop", "`lambda x, n=n: x * n`"]] } }
+    ],
+    practice: {
+      predict: [
+        { id: "p1", src: P`
+def keeper():
+    items = []
+    def add(x):
+        items.append(x)
+        return len(items)
+    return add
+
+a = keeper()
+a("tea")
+print(a("cake"))
+print(keeper()("pie"))`, why: "Each call to keeper makes a new list, and add keeps hold of its own.", concepts: ["py-closure"] },
+        { id: "p2", src: P`
+def star(func):
+    def wrapper(x):
+        return "*" + func(x) + "*"
+    return wrapper
+
+@star
+@star
+def low(x):
+    return x.lower()
+
+print(low("TEA"))`, why: "The function is wrapped twice, so there are two stars on each side.", concepts: ["py-decorator"] },
+        { id: "p3", src: P`
+from functools import cache
+
+@cache
+def square(n):
+    print("working")
+    return n * n
+
+print(square(4))
+print(square(4))`, why: "The second call finds the answer and never runs the body.", concepts: ["py-cache"] }
+      ],
+      fill: [ { id: "f1", q: "Fill the gap so the counter can move.", src: P`
+def counter():
+    n = 0
+    def step():
+        @@ n
+        n += 1
+        return n
+    return step
+
+c = counter()
+c()
+print(c())`, out: "2", answer: "nonlocal", concepts: ["py-closure"] } ],
+      bug: [ { id: "b1", q: "It should print 12.", src: P`
+def doubled(func):
+    def wrapper(*args):
+        result = func(*args)
+        result * 2
+    return wrapper
+
+@doubled
+def add(a, b):
+    return a + b
+
+print(add(2, 4))`, out: "12", fixedText: "prints 12", why: "The wrapper worked the answer out but never returned it.", concepts: ["py-decorator"] } ]
+    },
+    flashcards: [
+      ["What is a closure?", "An inner function that keeps using the names of the function it was made in."],
+      ["Change an outer function's `count` from inside?", "Say `nonlocal count` first."],
+      ["What does `@logged` above `def f` mean?", "`f = logged(f)`"],
+      ["Why does a wrapper take `*args, **kwargs`?", "So it fits a function with any parameters."],
+      ["What does `@wraps(func)` save?", "The original's name and docstring."],
+      ["When does a decorator run?", "Once, when the `def` runs."],
+      ["What must a cached function's arguments be?", "Hashable: a tuple, not a list."]
+    ],
+    quiz: [
+      { q: "`@a` is above `@b`, above `def f`. This is…", opts: ["`f = b(a(f))`", "`f = a(b(f))`", "`f = a(f) + b(f)`", "`f = a(f)`, then b is ignored"], ans: 1, why: "The nearest to def goes on first." },
+      { q: "Three lambdas are made in a loop over `n`. Called later, they use…", opts: ["the last n", "the n each was made with", "the first n", "0"], ans: 0, why: "They share one n and look at it when they are called." },
+      { q: "`@repeat(3)`: what must `repeat(3)` return?", opts: ["The number 3", "The result of calling the function", "A decorator", "None"], ans: 2, why: "Python then hands the function to whatever repeat(3) gave back." },
+      { q: "Which function is safe to `@cache`?", opts: ["One that prints a receipt", "One that reads the next line of input", "One that adds to a list", "One that only works out a number"], ans: 3, why: "The cached call skips the body, so nothing but the answer may matter." }
+    ]
+  });
+
   /* ---------------- tasks ---------------- */
   K.add({ tasks: {
     "PY2.6-stock": { lesson: "PY2.6", title: "Stock check", tier: "warm-up", minutes: 12, concepts: ["py-dataclass"], requires: ["py-for", "py-str"],
@@ -1654,7 +2013,113 @@ for line in sys.stdin:
             balances[taker] += amount
 
 for name, amount in balances.items():
-    print(name, amount)` }
+    print(name, amount)` },
+    "PY2.10-tills": { lesson: "PY2.10", title: "Tills", tier: "warm-up", minutes: 12, concepts: ["py-closure"], requires: ["py-str", "py-fstring"],
+      statement: ["Write `make_till(name)`. It returns a function `sell(pence)` that adds to that till's own total and returns `name: total`.", "Each line of input is a till's name and an amount in pence. Make a till the first time its name appears, then print what its `sell` returns.", "Keep each total in a closure: no class and no global."],
+      starter: "import sys\n\ndef make_till(name):\n    total = 0\n\ntills = {}\n",
+      examples: [{ stdin: "front 120\nback 50\nfront 80", out: "front: 120\nback: 50\nfront: 200" }],
+      hidden: [{ stdin: "a 1\na 2\na 3", out: "a: 1\na: 3\na: 6" }, { stdin: "x 5\ny 5\nz 5\nx 1", out: "x: 5\ny: 5\nz: 5\nx: 6" }],
+      rules: [uses(/\bnonlocal\b/, "Move the total with nonlocal."), avoid(/\bglobal\b|^\s*class\b/m, "No global and no class here: the closure keeps the total.")],
+      hints: ["sell is a def inside make_till; end make_till with return sell.", "Inside sell: nonlocal total, then total += pence.", "tills is a dictionary from a name to its sell function: tills[name](int(pence))."],
+      answer: P`
+import sys
+
+def make_till(name):
+    total = 0
+
+    def sell(pence):
+        nonlocal total
+        total += pence
+        return f"{name}: {total}"
+
+    return sell
+
+tills = {}
+for line in sys.stdin:
+    name, pence = line.split()
+    if name not in tills:
+        tills[name] = make_till(name)
+    print(tills[name](int(pence)))` },
+    "PY2.10-retry": { lesson: "PY2.10", title: "Try again", tier: "core", minutes: 20, concepts: ["py-decorator"], requires: ["py-closure"],
+      statement: ["Write a decorator `retry(times)`. The decorated function is called up to `times` times. Each `ValueError` prints `attempt K failed`; the first call that works gives the answer. If every attempt fails, the **last error is raised again**.", "The starter's `read_mark` reads one line and raises `ValueError` unless it is a whole number from 0 to 80. Decorate it. The first line of input is how many attempts are allowed.", "Print `mark: N`, or `gave up` if the error came out. Then print the function's `__name__`, which must still be `read_mark`."],
+      starter: P`
+from functools import wraps
+
+times = int(input())
+
+def read_mark():
+    """Read one mark out of 80."""
+    mark = int(input())
+    if not 0 <= mark <= 80:
+        raise ValueError("out of range")
+    return mark
+
+print("mark:", read_mark())
+`,
+      examples: [{ stdin: "3\nabc\n95\n64", out: "attempt 1 failed\nattempt 2 failed\nmark: 64\nread_mark" }],
+      hidden: [{ stdin: "2\nx\ny\n50", out: "attempt 1 failed\nattempt 2 failed\ngave up\nread_mark" }, { stdin: "5\n0", out: "mark: 0\nread_mark" }, { stdin: "1\n81\n80", out: "attempt 1 failed\ngave up\nread_mark" }],
+      rules: [uses(/^\s*@retry\s*\(/m, "Put @retry(times) above read_mark.", "retry"), uses(/@(functools\.)?wraps\s*\(/, "Keep the name with @wraps(func).", "wraps")],
+      hints: ["Three layers: retry(times) returns decorator, decorator(func) returns wrapper.", "In wrapper: for k in range(1, times + 1): try: return func(*args, **kwargs).", "In the except, print the failure; if k == times, a bare raise sends the same error on."],
+      answer: P`
+from functools import wraps
+
+times = int(input())
+
+def retry(times):
+    def decorator(func):
+        @wraps(func)
+        def wrapper(*args, **kwargs):
+            for k in range(1, times + 1):
+                try:
+                    return func(*args, **kwargs)
+                except ValueError:
+                    print("attempt", k, "failed")
+                    if k == times:
+                        raise
+        return wrapper
+    return decorator
+
+@retry(times)
+def read_mark():
+    """Read one mark out of 80."""
+    mark = int(input())
+    if not 0 <= mark <= 80:
+        raise ValueError("out of range")
+    return mark
+
+try:
+    print("mark:", read_mark())
+except ValueError:
+    print("gave up")
+print(read_mark.__name__)` },
+    "PY2.10-stairs": { lesson: "PY2.10", title: "Ways up the stairs", tier: "core", minutes: 15, concepts: ["py-cache"], requires: ["py-if"],
+      statement: ["You climb a staircase 1, 2 or 3 steps at a time. Read the number of steps n and print how many different ways there are to the top.", "The ways to n are the ways to n − 1, n − 2 and n − 3 added together. There is one way to climb 0 steps, and none to climb fewer than 0.", "Write it as a function that calls itself. The starter is right but far too slow for 80 steps: fix that without changing its body."],
+      starter: P`
+def ways(n):
+    if n < 0:
+        return 0
+    if n == 0:
+        return 1
+    return ways(n - 1) + ways(n - 2) + ways(n - 3)
+
+print(ways(int(input())))
+`,
+      examples: [{ stdin: "4", out: "7" }],
+      hidden: [{ stdin: "0", out: "1" }, { stdin: "5", out: "13" }, { stdin: "80", out: "918838005896863447985" }],
+      rules: [uses(/@(functools\.)?(lru_)?cache\b/, "Let functools remember the answers.")],
+      hints: ["The slow version works out ways(5) again and again.", "from functools import cache", "Put @cache on the line above def ways(n):"],
+      answer: P`
+from functools import cache
+
+@cache
+def ways(n):
+    if n < 0:
+        return 0
+    if n == 0:
+        return 1
+    return ways(n - 1) + ways(n - 2) + ways(n - 3)
+
+print(ways(int(input())))` }
   } });
 
   /* ---------------- retrieval cards ---------------- */
@@ -1722,6 +2187,27 @@ for name, amount in balances.items():
         answer: "from contextlib import contextmanager\n\n@contextmanager\ndef wrap():\n    print(\"" + w[0] + "\")\n    try:\n        yield\n    finally:\n        print(\"" + w[1] + "\")\n\ntry:\n    with wrap():\n        print(int(input()))\nexcept ValueError:\n    print(\"bad\")" }; } },
     "py29-order": { lesson: "PY2.9", kind: "predict", concepts: ["py-contextmanager"], vary: function (r) {
       var i = r(8), a = NAMES[i], b = NAMES[(i + 1 + r(6)) % 8], v = 1 + r(90);
-      return { prompt: "What does this print?", src: "from contextlib import contextmanager\n\n@contextmanager\ndef guest(name):\n    print(name, \"arrives\")\n    try:\n        yield " + v + "\n    finally:\n        print(name, \"leaves\")\n\nwith guest(\"" + a + "\") as x, guest(\"" + b + "\"):\n    print(x)", why: "They are entered left to right and left in the opposite order; as names the yielded value." }; } }
+      return { prompt: "What does this print?", src: "from contextlib import contextmanager\n\n@contextmanager\ndef guest(name):\n    print(name, \"arrives\")\n    try:\n        yield " + v + "\n    finally:\n        print(name, \"leaves\")\n\nwith guest(\"" + a + "\") as x, guest(\"" + b + "\"):\n    print(x)", why: "They are entered left to right and left in the opposite order; as names the yielded value." }; } },
+    "py210-counter": { lesson: "PY2.10", kind: "predict", concepts: ["py-closure"], vary: function (r) {
+      var s = r(20), d = 1 + r(5), t = 1 + r(9), n = 1 + r(3);
+      return { prompt: "What does this print?", src: "def make(start, step):\n    n = start\n    def move():\n        nonlocal n\n        n += step\n        return n\n    return move\n\na = make(" + s + ", " + d + ")\nb = make(" + t + ", 10)\n" + "a()\n".repeat(n) + "print(a())\nprint(b())", why: "Each closure has its own n, and it keeps moving between calls." }; } },
+    "py210-loop": { lesson: "PY2.10", kind: "predict", concepts: ["py-closure"], vary: function (r) {
+      var fix = r(2), xs = some(r, 3, 1, 9), x = 2 + r(8);
+      return { prompt: "What does this print?", src: "fs = []\nfor n in [" + xs.join(", ") + "]:\n    fs.append(lambda x" + (fix ? ", n=n" : "") + ": x * n)\nprint([f(" + x + ") for f in fs])", why: fix ? "n=n keeps each value as the lambda is made." : "All three look at the same n, which is now the last one." }; } },
+    "py210-wrap": { lesson: "PY2.10", kind: "write", concepts: ["py-decorator"], vary: function (r) {
+      var k = 2 + r(8), w = pick(r, [["scaled", "multiplies the function's answer by " + k, function (v) { return v * k; }, "func(*args, **kwargs) * " + k], ["raised", "adds " + k + " to the function's answer", function (v) { return v + k; }, "func(*args, **kwargs) + " + k], ["capped", "gives the function's answer, but never more than " + (k * 5), function (v) { return Math.min(v, k * 5); }, "min(func(*args, **kwargs), " + (k * 5) + ")"]]);
+      var a = 1 + r(20), b = 1 + r(20);
+      function f(x, y) { return w[2](x + y) + "\nadd"; }
+      return { prompt: "Write a decorator `" + w[0] + "` that " + w[1] + ". It must fit any arguments and keep the function's name.", starter: "from functools import wraps\n\n\n@" + w[0] + "\ndef add(a, b):\n    return a + b\n\nprint(add(int(input()), b=int(input())))\nprint(add.__name__)",
+        cases: [{ stdin: a + "\n" + b, out: f(a, b) }, { stdin: "50\n50", out: f(50, 50) }, { stdin: "1\n0", out: f(1, 0) }],
+        answer: "from functools import wraps\n\ndef " + w[0] + "(func):\n    @wraps(func)\n    def wrapper(*args, **kwargs):\n        return " + w[3] + "\n    return wrapper\n\n@" + w[0] + "\ndef add(a, b):\n    return a + b\n\nprint(add(int(input()), b=int(input())))\nprint(add.__name__)" }; } },
+    "py210-cache": { lesson: "PY2.10", kind: "predict", concepts: ["py-cache"], vary: function (r) {
+      var a = 1 + r(5), b = 6 + r(5), xs = pick(r, [[a, a, b], [a, b, a, b], [b, b, b], [a, b, a]]), k = 2 + r(4);
+      return { prompt: "What does this print?", src: "from functools import cache\n\ncalls = 0\n\n@cache\ndef times(n):\n    global calls\n    calls += 1\n    return n * " + k + "\n\nprint(sum(times(n) for n in [" + xs.join(", ") + "]))\nprint(calls)", why: "The body runs once for each different n; the other answers are remembered." }; } },
+    "py210-partial": { lesson: "PY2.10", kind: "write", concepts: ["py-cache"], vary: function (r) {
+      var w = pick(r, [["power", "    return base ** exponent", "base, exponent", "exponent", 2 + r(2), function (x, k) { return Math.pow(x, k); }], ["share", "    return total // people", "total, people", "people", 2 + r(6), function (x, k) { return Math.floor(x / k); }], ["add_tax", "    return price + price * rate // 100", "price, rate", "rate", 5 * (1 + r(5)), function (x, k) { return x + Math.floor(x * k / 100); }]]), x = 5 + r(60);
+      return { prompt: "Use `partial` to make `quick`, which is `" + w[0] + "` with `" + w[3] + "` set to " + w[4] + ". Read a whole number and print `quick` of it.", starter: "from functools import partial\n\ndef " + w[0] + "(" + w[2] + "):\n" + w[1] + "\n",
+        cases: [{ stdin: String(x), out: String(w[5](x, w[4])) }, { stdin: "20", out: String(w[5](20, w[4])) }], rules: [uses(/\bpartial\s*\(/, "Make quick with partial.")],
+        answer: "from functools import partial\n\ndef " + w[0] + "(" + w[2] + "):\n" + w[1] + "\n\nquick = partial(" + w[0] + ", " + w[3] + "=" + w[4] + ")\nprint(quick(int(input())))" }; } }
   } });
 })();
