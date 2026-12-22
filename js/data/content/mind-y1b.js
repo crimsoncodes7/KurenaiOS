@@ -143,5 +143,111 @@
       } }
   });
 
+  /* ================= Y1.7 Should one confident eyewitness be enough? ================= */
+  C({ id: "confidence-accuracy", name: "Confidence and accuracy", lesson: "Y1.7", gist: "How sure a witness is can tell you something, if you ask at the right time and in a fair way.",
+    keyPoints: ["At a first, fair test, surer witnesses tend to be right more often", "Low confidence at the first test is a warning sign, however fair the test", "Confidence can grow later without any new memory, as when someone says \"well done\"", "Even a very sure witness can be wrong"],
+    cards: [["When does a witness's confidence tell you most about whether they are right?", "At the first test, if the test is fair and nobody has reacted to their answer yet."],
+      ["How can a witness become surer without remembering anything more?", "By hearing that they were right, or by being asked again and again."],
+      ["What does low confidence at the first test tell you?", "That the risk of a mistake is high, even if the witness sounds certain later on."]],
+    links: [{ to: "calibration", type: "is a case of" }, { to: "misinformation-effect", type: "is blind to" }] });
+  C({ id: "source-confusion", name: "Source confusion", lesson: "Y1.7", gist: "Remembering something, but being wrong about where it came from.",
+    keyPoints: ["You can remember a thing and lose track of where it came from", "The source is often worked out when you recall it, and it can be worked out wrongly", "A face can be familiar for an innocent reason", "Asking \"where do I know this from?\" is a check, not a cure"],
+    cards: [["What is source confusion?", "Remembering something but being wrong about where it came from: seen, heard, read or imagined."],
+      ["A face in a line-up feels familiar. Why might that mislead a witness?", "It may be familiar from somewhere else, such as a bus, a shop or a photo shown earlier."],
+      ["Source confusion and the misinformation effect: what is the difference?", "The misinformation effect is a false detail turning up in a memory. Source confusion is one way it happens: you take what you heard for what you saw.", "distinction"]],
+    confusables: ["misinformation-effect"], links: [{ to: "misinformation-effect", type: "helps explain" }, { to: "independent-evidence", type: "can fake" }] });
+  R("confidence-accuracy", {
+    explain: { q: "Explain to a friend when \"I'm certain\" is good evidence, and when it isn't." } });
+  R("source-confusion", {
+    explain: { q: "Explain to a friend how you can remember something clearly and still be wrong about where you got it." } });
+  L({ id: "Y1.7", n: 7, unit: "Y1.U1", title: "Should one confident eyewitness be enough?", kind: "contested",
+    can: "Say when a witness's confidence means something, and take a position on how far to trust it.",
+    concepts: ["confidence-accuracy", "source-confusion"], main: "confidence-accuracy", sittings: [2],
+    prompt: { q: "Should one confident eyewitness be enough to decide who did it?", options: ["Yes, if she was sure at a first, fair test", "Yes, unless someone can show a reason to doubt her", "No: something else should always back her up", "It depends on what happens to the person she names"] },
+    pages: [
+      { t: "Hook", kind: "hook", blocks: [
+        { story: "The café's lucky cat is gone from the counter. The only customer at the time was Mika. The owner lays six photos on the table, and she points at once. \"Him. I'm completely sure. I'd know that face anywhere.\" The owner nods slowly. Then he picks up the phone." },
+        { vote: { q: "How much should \"completely sure\" add?", options: ["A lot: she was there", "A little: people do make mistakes", "Nothing: anyone can feel sure", "It depends on how she was asked"] } }
+      ] },
+      { t: "The idea", blocks: [
+        { h: "Sure when? Sure how?" },
+        { p: "For years many psychologists said that a witness's confidence tells you almost nothing. The answer now looks more interesting. It depends on when you ask, and how." },
+        { table: { head: ["When she says how sure she is", "What it tells you"], rows: [["At the first test, and the test was fair", "Quite a lot. Surer witnesses are right more often"], ["At the first test, and she is unsure", "A warning. The risk of a mistake is high"], ["Later, after \"well done\" or many retellings", "Very little. It may have grown by itself"]] } },
+        { h: "What makes a test fair?" },
+        { list: ["One suspect only. The rest are known to be innocent.", "The suspect doesn't stand out from the others.", "She is told that the person may not be there at all.", "Whoever runs the test doesn't know which one is the suspect.", "She says how sure she is at once, before anyone reacts."] },
+        { h: "Right face, wrong place" },
+        { p: "Memory often keeps what better than where from. Taking one source for another is called source confusion." },
+        { fork: { from: "His face feels familiar", to: ["He was in the café today", "He is on her bus each morning"], caption: "The feeling is the same. The source has to be worked out, and it can be worked out wrongly." } },
+        { concepts: ["confidence-accuracy", "source-confusion"] }
+      ] },
+      { t: "The case", blocks: [
+        { h: "For trusting her: the first answer means something" },
+        { evidence: { tag: "robust", t: "Surer, and more often right", body: "Two researchers went through many experiments, and studies done with police forces, in which adults picked someone from a line-up. When the test was fair and it was the first one, confidence and accuracy went together, and very sure witnesses were seldom wrong. When they were unsure, the risk of a mistake was high under any conditions.", src: "Wixted & Wells 2017, a review of many studies" } },
+        { h: "Against: how sureness grows" },
+        { evidence: { tag: "robust", t: "\"Good, you identified the suspect\"", body: "People watched a video of someone, then picked a person from a line-up. The real person wasn't among them, so everyone was wrong. Some, chosen at random, were told, \"Good, you identified the suspect.\" Asked later, those people said they had been surer all along, had had a better view and had paid more attention. Studies with about 7,000 people in all have found the same.", src: "Wells & Bradfield 1998; added up by Steblay, Wells & Douglass 2014" } },
+        { list: ["Nothing about their memory had improved.", "They weren't pretending. The praise changed how they saw their own memory."] },
+        { h: "Against: an innocent face" },
+        { evidence: { tag: "debated", t: "The bystander who gets picked", body: "People watched a film of a robbery. Some had also seen an innocent man elsewhere in it. They were nearly three times as likely to pick him from the line-up as people who hadn't. Most of those who picked him thought the two men were one person, and a warning that they weren't put it right. Other studies, in shops, mostly didn't find the effect. When it happens is still being worked out.", src: "Ross, Ceci, Dunning & Toglia 1994; mostly not found by Read and colleagues 1990" } }
+      ] },
+      { t: "The pushback", blocks: [
+        { h: "How far does it hold outside the laboratory?" },
+        { evidence: { tag: "debated", t: "Real cases are messier", body: "In the United States, DNA tests have cleared people whom a witness had wrongly named. Researchers could get the records of 161 of those trials. In 91 of them, 57%, the records show an early warning: the witness had been unsure, had picked somebody else or nobody, or had never seen the face. Some researchers say that listening to the first answer would have helped. Others say the records are too thin to tell, and that sure first answers can be wrong as well.", src: "Garrett 2011, as counted by Berkowitz, Garrett, Fenn & Loftus 2022; the other side, Wixted & Wells 2017" } },
+        { h: "The best case for \"enough\"" },
+        { list: ["Many wrongs have one witness and nothing else. If one is never enough, nobody can put those right.", "A sure first answer in a fair test is real evidence. Ignoring it is a mistake too.", "We trust one careful person's word all the time."] },
+        { h: "The best case for \"never enough\"" },
+        { p: "Suppose, to pick a number, that witnesses this sure are right 95 times in 100. That sounds like plenty." },
+        { list: ["In 1,000 such cases, 50 innocent people are named.", "You can't tell which 50. Those witnesses are as sure as the rest.", "A second clue that doesn't depend on her memory would catch many of them."] },
+        { callout: { t: "Where they really disagree", body: "Both sides can agree about how memory works. The argument is about which mistake is worse, naming the wrong person or letting the right one go, and how much of each we can live with. A study can't settle that for you." } },
+        { note: "This lesson is about evidence. What the law asks for differs from country to country, and it isn't covered here." }
+      ] },
+      { t: "Check", kind: "check" },
+      { t: "Close", kind: "close" }
+    ],
+    check: [
+      { q: "When does a witness's confidence tell you most?", options: ["At a first, fair test, before anyone reacts", "On the day that everything is finally decided", "After she has told the story many times over"], a: 0,
+        why: ["Nothing has had a chance to push it up or down yet. That is why it is written down there and then.", "By then she may have been praised, questioned and shown photos. Her sureness may have grown by itself.", "Retelling makes a story smoother and easier to say. It adds no new memory."] },
+      { q: "Apply · Mika picks a photo and says, \"I think so… maybe 40%.\" The owner says, \"That's who we thought!\" A week later she says that she was always sure. What should you use?", options: ["The later answer, since she has had time to think", "The first answer, before the owner said anything", "The middle of the two, to be fair to both of them"], a: 1, apply: true, concept: "confidence-accuracy",
+        why: ["What came in between was praise, not a better look. Time added sureness and no memory.", "It is the only one that came from her memory alone. At 40% it is a warning, not a yes.", "One of the two is spoiled. Mixing it in only spoils the other."] },
+      { q: "Apply · You tell a great joke at lunch as your own. Your friend says he told it to you last month. You honestly remember making it up. What probably happened?", options: ["You stole it on purpose, and won't admit it", "He is remembering your joke as being his own", "You kept the joke and lost its source"], a: 2, apply: true, concept: "source-confusion",
+        why: ["You honestly remember making it up. A thief would know where it came from.", "That happens too, so it is worth asking. But he can name when he told you, and you can't say when you made it up.", "The words stayed and the source didn't. With no source attached, \"I thought of it\" is an easy guess."] },
+      { q: "Apply · Before the line-up, a helper shows a witness one man's photo and asks, \"Have you ever seen him?\" Next day she picks that man. Why is that a problem?", options: ["He may be familiar only from the photo", "One night is too long to remember a face", "She can't be sure of anything after a photo"], a: 0, apply: true, concept: "source-confusion",
+        why: ["His face would feel familiar either way. She can't easily tell the photo from the scene.", "Faces can last far longer than a night. The trouble is what was added in between.", "Too strong. She may well be right, but her pick no longer shows that she saw him there."] },
+      { q: "Apply · Two witnesses, two fair first tests. One says \"certain\", and the other says \"it could be him\". They pick different people. Which is the fairest reading?", options: ["The certain one is right, so the other can be dropped", "Neither tells you anything, since memory can't be trusted", "Lean towards the certain one, then look for more"], a: 2, apply: true, concept: "confidence-accuracy",
+        why: ["Likelier, not settled. A sure witness can be wrong, and the other one disagrees.", "In fair first tests, surer witnesses are right more often. That is worth something.", "Her sureness counts here. It moves you, and then you check."] }
+    ],
+    stories: "Give a mystery an honest witness who is wrong. Show the small moment that made her certain: a nod, a photo, a \"well done\". The reader should be able to find it later.",
+    ref: "Ask once, fairly and early, and write down how sure they are. That number means something. A later one may only be an echo. A familiar face may be familiar from somewhere else.",
+    dialogue: { id: "Y1.7", title: "I'd know that face anywhere", start: "a",
+      nodes: {
+        a: q("ren", "serious", "She was there, and she's certain. What more do you want?", [
+          c("To know when she became certain.", ["when", "became"], "b1", "You asked Ren when she became certain."),
+          c("Something that isn't her memory.", ["something", "isnt", "else"], "b2", "You wanted a clue from outside her head."),
+          c("Nothing. That's enough for me.", ["nothing", "enough"], "b3", "You took her word as enough.")],
+          c("", [], "b1", "You answered Ren in your own words.")),
+        b1: q("kurenai", "curious", "At first she said, \"I think it's him.\" The owner smiled. Now it's \"I'm certain.\" What changed?", [
+          c("Only how sure she feels.", ["only", "feels", "sure"], "c", "You said that only her sureness had grown."),
+          c("She thought it over and remembered.", ["thought", "remembered", "over"], "c", "You thought that more memory had come back."),
+          c("The owner told her with a smile.", ["owner", "smile", "told"], "c", "You blamed the smile.")],
+          c("", [], "c", "You looked for what had changed.")),
+        b2: q("ren", "sceptical", "There isn't anything else. No camera, no prints. Do we just let him go?", [
+          c("Yes. One memory isn't enough.", ["yes", "one memory"], "c", "You would let him go rather than rely on one memory."),
+          c("Not if her first answer was sure.", ["first", "not if"], "c", "You would act on a first answer that was sure."),
+          c("Keep looking before we decide.", ["looking", "before", "keep"], "c", "You put off deciding until there was more.")],
+          c("", [], "c", "You faced having nothing else.")),
+        b3: q("kurenai", "thinking", "Suppose you were the one she pointed at, and you had been at home all day.", [
+          c("Then I'd want a second clue.", ["second", "clue", "want"], "c", "In his place, you wanted a second clue."),
+          c("I'd accept it. Mistakes happen.", ["accept", "mistakes", "happen"], "c", "You held to your rule, even against yourself.")],
+          c("", [], "c", "You put yourself in his place.")),
+        c: q("ren", "thinking", "So which is worse: we blame someone who didn't do it, or we let off someone who did?", [
+          c("Blaming someone who didn't.", ["blaming", "didnt", "innocent"], "e1", "You said that blaming the wrong person is worse."),
+          c("Letting off someone who did.", ["letting", "off", "did"], "e2", "You said that letting the right person go is worse."),
+          c("They're equally bad.", ["equal", "same", "equally"], "e3", "You weighed the two mistakes the same.")],
+          c("", [], "e3", "You answered Ren in your own words.")),
+        e1: end("kurenai", "pleased", "Then you'll ask for more than one memory, and you'll sometimes let the right person go. Say so when you take your position."),
+        e2: end("kurenai", "thinking", "Then one good witness may do for you. The price is that some of the people named will be innocent, and you won't know which."),
+        e3: end("ren", "amused", "Equal? Then the likelier story wins every time, even at 51%. I'm not sure that you'd really want that.")
+      } }
+  });
+
   M.spine();
 })();
