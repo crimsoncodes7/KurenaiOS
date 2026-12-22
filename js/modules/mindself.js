@@ -140,7 +140,7 @@
     }, ["words", "count"]);
   }
   var PLACES = ["First five", "Middle five", "Last five"];
-  function counted(s) { return s >= COUNT_S ? "Counted for 20 s" : s > 0 ? "Counted for " + s + " s" : "No counting"; }
+  function counted(s) { return s >= COUNT_S ? "Counted 20 s" : s > 0 ? "Counted " + s + " s" : "No counting"; }
   function orderResult(memo, again) {
     var tries = memo.tries, x = tries[tries.length - 1], r = x.r;
     function gap(a) { var d = r.thirds[a] - r.thirds[1]; return d > 0 ? d + " ahead of the middle" : d < 0 ? -d + " behind the middle" : "level with the middle"; }
@@ -237,7 +237,7 @@
   }
   function sceneResult(memo, s, again) {
     var r = Y.tally(memo.deal, memo.ans), c = r.caught;
-    var head = c ? c + " of 3 false details came from our questions" : "None of our 3 false details caught you";
+    var head = c ? "You took in " + c + " of the 3 details our questions slipped in" : "You turned down all 3 details our questions slipped in";
     /* the question as it was asked, with the slipped-in words marked */
     function marked(a) { var i = a.slip.indexOf(a.said); return [a.slip.slice(0, i), el("mark", { class: "k-mind-self-mark", text: a.said }), a.slip.slice(i + a.said.length)]; }
     function tile(t, n, of, k) { return el("div", { class: "k-mind-bx-tile", "data-ui": "mind.self-tally", "data-result": k }, [el("span", { text: t }), el("strong", { text: n + " of " + of }), el("small", { text: "you said were in the scene" })]); }
@@ -261,7 +261,7 @@
         ]),
         el("div", { class: "k-mind-self-col" }, [
           el("div", { class: "k-mind-bx-tiles", "data-n": "3" }, [tile("Slipped in by a question", c, 3, "pos"), tile("False, never mentioned", r.guessed, 3), tile("Really in the scene", r.right, 6)]),
-          el("div", { class: "k-mind-self-note" }, [el("b", { text: "Being caught is normal" }), bullets([meaning, "It is not a bad memory or a lack of care. A question sounds like a fact, and we rarely keep track of where a detail came from.", "Three details are a very small sample."])]),
+          el("div", { class: "k-mind-self-note" }, [el("b", { text: c ? "Being caught is normal" : "Being caught would be normal too" }), bullets([meaning, (c ? "It is" : "It would") + " not " + (c ? "" : "mean ") + "a bad memory or a lack of care. A question sounds like a fact, and we rarely keep track of where a detail came from.", "Three details are a very small sample."])]),
           KOS.mindUI.finding({ tag: "robust", t: "The misinformation effect", src: "Loftus, Miller & Burns (1978); McCloskey & Zaragoza (1985)",
             body: "People saw slides of a car accident. Those later asked a question that named the wrong road sign were more likely to pick that wrong sign. Why it happens is still argued over: the memory may change, or people may rely on the question because they do not remember the sign." })
         ])
@@ -327,7 +327,7 @@
           el("tbody", {}, b.bins.map(function (x) {
             return el("tr", { "data-state": x.few ? "few" : null }, [el("th", { scope: "row", text: x.t }),
               el("td", { class: "k-mind-self-bar" }, [el("i", { "aria-hidden": "true", style: "--p: " + (x.pct || 0) + "%" })]),
-              el("td", { class: "k-mono", text: x.few ? (x.n ? "too few" : "none") : x.pct + "%" }), el("td", { class: "k-mono", text: KOS.ui.num(x.n) })]);
+              el("td", { class: "k-mono", text: x.few ? (x.n ? "few" : "none") : x.pct + "%" }), el("td", { class: "k-mono", text: KOS.ui.num(x.n) })]);
           }))
         ]),
         small("In all, you remembered " + b.pct + "% of them. A gap with under " + Y.MIN_BIN + " reviews gets no bar.")]);
@@ -350,7 +350,7 @@
   }
   function page(main, arg) {
     var l = byId(arg && arg.id) || LABS[0];
-    main.appendChild(KOS.ui.pageHeader({ kicker: "Mind · Lab", title: "Memory, tried on yourself", sub: l.say }));
+    main.appendChild(KOS.ui.pageHeader({ kicker: "Mind · Lab", title: "Memory labs", sub: l.say }));
     main.appendChild(el("nav", { class: "k-mind-bx-cases k-mind-self-nav", "aria-label": "Memory labs" }, LABS.map(function (x) {
       return el("button", { type: "button", class: "k-mind-bx-case", "data-ui": "mind.self-tab", "data-lab": x.id, "aria-current": x === l ? "page" : null, text: x.t,
         onclick: function () { if (x !== l) KOS.show("mind", { page: "memory", id: x.id }); } });

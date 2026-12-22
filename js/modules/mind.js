@@ -5,7 +5,7 @@
      #/mind/journal              32n  the Journal: five kinds, filters, the Big Question thread, export
      #/mind/positions            32k  every position and version, the belief timeline, revisits, tensions
      #/mind/bayes                32w  the Bayes box (mindlab.js), also on the desk once Mind is begun
-     #/mind/memory[/<lab>]       32v  the memory labs, tried on yourself (mindself.js), beside it on the desk
+     #/mind/memory[/<lab>]       32v  the memory labs, tried on yourself (mindself.js), beside the Bayes box on the desk
      #/mind/daily                32z  the Daily 15: reviews · one sitting · one question (phone first)
      KOS.mindPages.checkpoint    32y  a unit's checkpoint, on its lesson's page
    The lesson is the shared topic page (hub.js + mindtopic.js). Pages read through KOS.mind and
@@ -249,7 +249,7 @@
     }
     return el("div", { class: "k-mind-labs" }, [
       lab("bayes", "mind.lab", "The Bayes box", "Drag a base rate and a test's mistakes, and watch 1,000 people."),
-      lab("memory", "mind.memory", "Memory, tried on yourself", "Fifteen words, a scene to remember, and your own review log.")
+      lab("memory", "mind.memory", "Memory labs", "Fifteen words, a scene to remember, and your own review log.")
     ]);
   }
 

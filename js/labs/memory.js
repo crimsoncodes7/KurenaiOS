@@ -115,7 +115,7 @@
   }
 
   /* ================= curve: the learner's own review log ================= */
-  var BINS = [["1 day", 1, 1], ["2 to 3 days", 2, 3], ["4 to 7 days", 4, 7], ["1 to 3 weeks", 8, 21], ["Over 3 weeks", 22, Infinity]];
+  var BINS = [["1 day", 1, 1], ["2–3 days", 2, 3], ["4–7 days", 4, 7], ["1–3 weeks", 8, 21], ["3+ weeks", 22, Infinity]];
   var MIN_ALL = 30, MIN_BIN = 10, MIN_CARDS = 3;
   /* a card seen before and brought back a day or more later. A first look and a second go the same
      day are not a test of keeping; exam questions, quiz questions and redo items are not cards. */
