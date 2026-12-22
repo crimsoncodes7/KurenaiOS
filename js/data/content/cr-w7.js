@@ -144,5 +144,75 @@
       good: "Your turn may feel random, or much too neat. Both are normal for a first few. Pass if part 3 brings in something new instead of a fight, and part 4 joins it to the first half without telling us the lesson. Ignore how deep it is, and whether every sentence is pretty.",
       ignore: IGNORE } });
 
+  /* ================= W7.3 · The shape of one light-novel volume ================= */
+  C["creatives:W7.3"] = {
+    pages: [
+      { t: "One book, one open door", blocks: [
+        { p: "A light novel is usually a slim illustrated paperback, and often one book of a series. So it has two jobs that seem to fight." },
+        { list: ["It has to END. The reader closes the book satisfied.", "It has to leave a door OPEN. The reader wants the next one."] },
+        { callout: { t: "This lesson's skill", body: "A volume that answers its own question, and leaves exactly one door open." } },
+        { p: "A first volume has to work alone. When it comes out, nobody can be sure there will be a second." }
+      ] },
+      { t: "Two questions", blocks: [
+        { p: "Doing both jobs is easy once you see that they are two different questions." },
+        { list: ["The VOLUME QUESTION is raised early and answered in this book.", "The SERIES QUESTION is bigger. It is touched in this book, and left open."] },
+        { ex: { label: "Nao, as volume one", text: "Volume question: will Nao get eighty bowls out by nine on festival night?\nAnswer: yes, but not alone.\n\nSeries question: why did her older brother leave the shop, and will he come back?", note: "The first can be answered in one night. The second could last for years." } },
+        { steps: ["Ask: what would a reader be ANGRY not to know by the last page? That's the volume question.", "Ask: what would they be HAPPY to wonder about until the next book? That's the series question.", "If one question is in both answers, you have a cliffhanger, not an ending."] }
+      ] },
+      { t: "What a volume is made of", blocks: [
+        { p: "Volumes differ, but if you open a few you will keep meeting the same parts." },
+        { list: ["COLOUR PAGES at the front: the cast, and one moment from the story.", "A PROLOGUE: a page or a few, and a promise of what is coming.", "The CHAPTERS: often four to six long ones, sometimes many short ones.", "DRAWINGS inside, at the moments worth a picture.", "An EPILOGUE: the story breathes out, and the door opens.", "An AFTERWORD: the author says hello."] },
+        { callout: { t: "Write towards the pictures", body: "Choose three moments you would want drawn: one early, one in the middle, one near the end. If you can't find three, too much of your plan is people thinking." } },
+        { callout: { t: "Read as a writer", body: "Take a light novel or a manga volume you have finished. What did it answer? What did it leave open? One line each." } }
+      ] },
+      { t: "A chapter is a small promise", blocks: [
+        { p: "Each chapter works like a tiny volume: it raises something, changes something, and ends with a small hook." },
+        { ex: { label: "The whole volume in seven lines", text: "PROLOGUE. A wet hill, 6:52 p.m. A bike goes over. We don't know who, or why.\n\n1. The rider leaves, so Nao says yes to eighty bowls. Hook: the poster is already up.\n\n2. She keeps up, but one bowl goes out cold. Hook: the complaint in her pocket.\n\n3. Itsuki offers to help, and she sends him away. Hook: he has seen her shoulder.\n\n4. The hill again. The story catches up with the prologue. Hook: her father is holding the complaint.\n\n5. She asks the whole street for help, and the last bowl goes out at two minutes to nine.\n\nEPILOGUE. The phone rings. One bowl, no onions.", note: "The three acts are still here. Chapter 1 locks the door, 2 to 4 raise the price, 5 is the last choice." } },
+        { callout: { t: "The hook is a question, not a cliff", body: "Not every chapter needs someone in danger. \"He has seen her shoulder\" is enough to turn the page." } }
+      ] },
+      { t: "The last page: close, then open", blocks: [
+        { steps: ["CLOSE: show one small thing that is different now.", "BREATHE: let nothing go wrong for a moment.", "OPEN: bring in one new thing, in the last lines.", "STOP. Don't explain why it matters."] },
+        { ex: { label: "Read this as a writer", text: "On Monday there were two names on the delivery board: Nao, and under it, in blue chalk, Itsuki. He had drawn a small bike next to his.\n\nNao was wiping the last table when the phone rang. She let it ring twice, because now she could.\n\n\"One bowl,\" said the voice. \"No onions. Extra pepper.\"\n\nAt the sink, her father stopped moving.\n\nNobody had ordered it that way for four years.", note: "The two names close the volume. The order opens the series. Nobody says the word \"brother\"." } },
+        { pair: { before: "Volume one ends as the bike goes over on the hill.", after: "Volume one ends with the last bowl delivered, and then the phone rings.", why: "The first stops in the middle, and feels like a trick. The second finishes, and then opens." } },
+        { callout: { t: "One door", body: "Three open doors feel like an unfinished book. One feels like a promise." } }
+      ] },
+      { t: "Expected beginner output", blocks: [
+        { p: "This is what a first go at study c, \"The last page\", often looks like. It passes this unit's check." },
+        { beginner: { text: "On Monday Kotone swept up the popcorn. There was a lot of it because sixty people had come. The man from the town hall had taken the red notice off the door.\nShe felt really happy and she knew the cinema was safe now. She sat down in seat 60, which was hers.\nThen she looked up at the shelf where the film tin was. The lock was open. She hadn't opened it. Who had?", note: "\"She felt really happy\" tells us what the missing notice already showed, and \"Who had?\" asks what we are asking anyway. But the volume is closed, and there is one new door: a pass for this unit." } }
+      ] },
+      { t: "Quick reference", blocks: [
+        { list: ["Volume question: answered in this book.", "Series question: touched, and left open.", "Angry not to know = this volume. Happy to wonder = the series.", "Chapter = raise something, change something, small hook.", "Last page: close, breathe, open, stop.", "One door, not three."] }
+      ] }
+    ],
+    flashcards: [
+      ["What is a volume question?", "The question raised early in a book and answered by the end of that same book."],
+      ["What is a series question?", "A bigger question that a volume touches and leaves open for later books."],
+      ["How can you sort a volume question from a series question?", "If a reader would be angry not to know, answer it now. If they'd be happy to wonder, leave it open."],
+      ["Why should a first volume work on its own?", "Nobody can be sure there will be a second one, and the reader deserves an ending."],
+      ["What three things does a chapter do?", "It raises something, changes something, and ends with a small hook."],
+      ["In what order does a good epilogue work?", "Close (show what has changed), breathe, open one door, stop."],
+      ["Why is one open door better than three?", "One feels like a promise. Three feel like a book that isn't finished."]
+    ]
+  };
+  CR.lesson({ id: "W7.3", unit: "W7", title: "The shape of one light-novel volume", min: 45, skill: "a volume that ends and leaves one door open",
+    studies: [
+      { id: "a", t: "Two questions", min: 10, tool: "desk",
+        give: "Three ideas for a first volume", vary: "The QUESTIONS only: one that the book answers, and one that it leaves open",
+        setup: "For each idea write three lines.\nVOLUME QUESTION: a yes-or-no question that this one book will answer.\nANSWER: how it ends, in one line.\nSERIES QUESTION: one bigger question, left open.\n\n1. Kotone inherits a tiny cinema with sixty seats. The town will pull it down in thirty days, unless she can fill every seat for one night. Her grandfather has left her a locked film tin with her name on it.\nVOLUME QUESTION:\nANSWER:\nSERIES QUESTION:\n\n2. A boy who can't tell a lie joins the drama club. The club must win a prize at the spring festival, or it closes. Somebody in the club knows why he can't lie.\nVOLUME QUESTION:\nANSWER:\nSERIES QUESTION:\n\n3. Two rival repair shops share one wall. A customer who won't give his name has cut a broken robot in half, and given one half to each shop. He wants it whole in a week.\nVOLUME QUESTION:\nANSWER:\nSERIES QUESTION:\n" },
+      { id: "b", t: "The last three lines", min: 12, tool: "desk",
+        give: "A volume planned as far as chapter 3, with both of its questions", vary: "The LAST three lines of the plan: chapter 4, chapter 5 and the epilogue",
+        setup: "This volume is planned as far as chapter 3. Write the last three lines, one or two sentences each. Chapter 4 is the worst moment, and it happens because of chapters 1 to 3. Chapter 5 answers the volume question. The epilogue leaves the series question open.\n\nVolume question: will Kotone fill all sixty seats for one night?\nSeries question: what is in the locked film tin?\n\nPROLOGUE. An empty cinema. A film is running, and nobody is watching it.\n1. Kotone inherits the cinema, so she promises the town a full house within thirty days. Hook: there is a red notice on the door.\n2. She gives tickets away, but only nine people come, and four of them fall asleep. Hook: one old woman stays behind and asks about the tin.\n3. She tells everyone that a famous actor will be there on the last night, so the tickets go fast. Hook: it isn't true.\n4.\n\n5.\n\nEPILOGUE.\n" },
+      { id: "c", t: "The last page", min: 15, tool: "desk",
+        give: "How the volume ends, and the one thing that is still unknown", vary: "The EPILOGUE only: about 120 words that close the book and open one door",
+        setup: "Write the last page of this volume, about 120 words.\n\nHow chapter 5 ended: Kotone went on stage and told everyone the truth. Some people left. The rest rang their friends. Fifty-nine seats were full when the lights went down. She sat in the sixtieth herself. The cinema is saved.\nStill unknown: what is in the locked film tin with her name on it.\n\nStart on Monday morning. First show ONE small thing that is different now. Let it be quiet. Then open one door, and stop.\n\n---\n\n" }
+    ],
+    check: { skill: "The volume ends, and one door stays open", rows: ["Does the volume answer its own question?", "Is exactly one bigger question left open?"],
+      good: "Your ending may come too fast, and your last line may push too hard. Both are normal. Pass if the volume's own question gets a clear answer, and exactly one bigger question is left open. Ignore whether you would really want to write all of it, and how polished the last page is.",
+      ignore: IGNORE } });
+
+  CR.unit("W7", { project: { t: "Volume one, on one page", after: "W7.3",
+    brief: "Plan a story of your own at the size of one volume. Use three acts or four parts, whichever suits it. You aren't writing the book: at the end you will have a plan you could follow, and its last page.",
+    milestones: ["Who it is about, the volume question and the series question", "The big events, one line each: three acts or four parts", "A line for each chapter, with its small hook", "The last page, about 150 words, with one door open"] } });
+
   CR.spine();
 })();
