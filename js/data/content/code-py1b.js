@@ -193,7 +193,7 @@ print(len(t), len("four"))`, why: "The comma makes a tuple of one item.", concep
       { q: "Which is a tuple?", opts: ["`(3)`", "`[3]`", "`3,`", "`{3}`"], ans: 2, why: "The comma makes the tuple." },
       { q: "`{1, 2} - {2, 3}` is…", opts: ["`{1}`", "`{3}`", "`{1, 3}`", "`{2}`"], ans: 0, why: "Difference keeps what only the left has." },
       { q: "`x, y = 1, 2, 3` gives…", opts: ["x = 1, y = 2", "x = 1, y = (2, 3)", "a TypeError", "a ValueError"], ans: 3, why: "There are more values than names." },
-      { q: "Why is `in` quick on a set?", opts: ["It keeps the items sorted", "It looks the value up by its hash", "It only checks the first few", "It remembers past answers"], ans: 1, why: "A set is a hash table, like HashSet." }
+      { q: "Why is `in` quick on a set?", opts: ["It keeps the items sorted and halves the search", "It looks the value up by its hash", "It only checks the first few", "It remembers past answers"], ans: 1, why: "A set is a hash table, like HashSet." }
     ]
   });
 
@@ -406,8 +406,8 @@ print(g)`, why: "Words are grouped under their first letter.", concepts: ["py-co
     quiz: [
       { q: "`d[\"k\"]` when `k` is missing…", opts: ["returns None", "raises KeyError", "adds k with None", "returns 0"], ans: 1, why: "Square brackets insist the key is there." },
       { q: "Which can be a dictionary key?", opts: ["`[1, 2]`", "`{1, 2}`", "`{1: 2}`", "`(1, 2)`"], ans: 3, why: "A key must not be changeable." },
-      { q: "In what order does a dictionary print?", opts: ["In the order the keys were first added", "In alphabetical order of the keys", "In no fixed order, as in C#", "In order of the values"], ans: 0, why: "Python keeps insertion order." },
-      { q: "`d.setdefault(\"a\", [])` when `a` exists…", opts: ["empties it", "returns a new list", "returns the old value", "raises an error"], ans: 2, why: "It only sets the default when the key is missing." }
+      { q: "In what order does a dictionary print?", opts: ["In the order the keys were first added", "In alphabetical order of the keys, like a phone book", "In no fixed order, as in C#", "In order of the values"], ans: 0, why: "Python keeps insertion order." },
+      { q: "`d.setdefault(\"a\", [])` when `a` exists…", opts: ["empties it", "returns a new empty list", "returns the old value", "raises an error"], ans: 2, why: "It only sets the default when the key is missing." }
     ]
   });
 
@@ -478,5 +478,220 @@ for form in sorted(forms):
       return { prompt: "Read a line of words split by spaces. Print each word and how often it appears, one a line, in the order first seen.", starter: "words = input().split()\n",
         cases: [{ stdin: words.join(" "), out: f(words) }, { stdin: "z y z z", out: "z 3\ny 1" }],
         answer: "c = {}\nfor w in input().split():\n    c[w] = c.get(w, 0) + 1\nfor w, n in c.items():\n    print(w, n)" }; } }
+  } });
+
+  /* ================================================================
+     PY1.8 Comprehensions and sorting by key
+     ================================================================ */
+  K.add({ concepts: {
+    "py-comp": { name: "Comprehensions", lesson: "PY1.8", about: "build a collection in one line" },
+    "py-sort-key": { name: "Sorting by a key", lesson: "PY1.8", about: "key=, lambda, ties" },
+    "py-any-all": { name: "any, all and sum", lesson: "PY1.8", about: "one answer from many" }
+  } });
+
+  K.lesson("PY1.8", {
+    notes: [
+      page("The problem it solves"),
+      { ul: [ "Again and again you write: make an empty list, loop, test, append.", "And you want data **in order**: by mark, by name, by length.", "A **comprehension** builds the collection in one line; `key=` tells `sorted` what to compare." ] },
+      page("Core idea"),
+      run("loop", "the loop you know, then one line", P`
+marks = [72, 38, 91]
+
+doubled = []
+for m in marks:
+    doubled.append(m * 2)
+print(doubled)
+
+print([m * 2 for m in marks])`),
+      { ul: [ "Read it as: **this**, for each **item**, in **that**.", "The result is a new list; `marks` is unchanged." ] },
+      run("filter", "if at the end keeps some items", P`
+marks = [72, 38, 91, 40]
+passed = [m for m in marks if m >= 40]
+print(passed)`),
+      run("key", "sorted by whatever you say", P`
+words = ["pear", "fig", "banana"]
+print(sorted(words))
+print(sorted(words, key=len))
+print(sorted(words, key=len, reverse=True))`),
+      { ul: [ "`key=` is a function. It is called once on each item, and the results are compared.", "Here it is `len`, with no brackets: you pass the function, you do not call it." ] },
+      cs("the loop and the sort in C#", 'var passed = new List<int>();\nforeach (var m in marks)\n    if (m >= 40) passed.Add(m);\nwords.Sort((a, b) => a.Length - b.Length);'),
+      page("Rules"),
+      { ul: [
+        "`[...]` makes a list, `{...}` a set, `{k: v for ...}` a dictionary.",
+        "An `if` **after** `for` filters. An `if … else` goes **before** `for` and chooses a value.",
+        "The comprehension's name does not leak out of it.",
+        "`sorted` returns a new list; `list.sort` changes the list. Both take `key=` and `reverse=`.",
+        "Sorting is **stable**: equal keys keep their original order."
+      ] },
+      run("else", "choosing is not filtering", P`
+marks = [72, 38, 91]
+print([("pass" if m >= 40 else "retake") for m in marks])
+print([m for m in marks if m >= 40])`),
+      run("sets", "set and dictionary comprehensions", P`
+words = ["Ada", "bo", "ADA"]
+print(sorted({w.lower() for w in words}))
+print({w: len(w) for w in words})`),
+      page("Variations"),
+      { h: "A lambda is a small nameless function" },
+      run("lambda", "lambda item: value", P`
+pupils = [("Cy", 91), ("Ada", 72), ("Bo", 91)]
+print(sorted(pupils, key=lambda p: p[1]))`),
+      { ul: [ "`lambda p: p[1]` means: given `p`, give back `p[1]`." ] },
+      { h: "A tuple key breaks ties" },
+      run("ties", "mark down, then name up", P`
+pupils = [("Cy", 91), ("Ada", 72), ("Bo", 91)]
+for name, mark in sorted(pupils, key=lambda p: (-p[1], p[0])):
+    print(name, mark)`),
+      { ul: [ "Tuples compare part by part. A minus sign turns one number round; `reverse=True` would turn both." ] },
+      { h: "min and max with a key" },
+      { ul: [ "A key can be any function, including one you write with `def` (PY1.9)." ] },
+      run("minmax", "the item, not the key", P`
+pupils = [("Cy", 91), ("Ada", 72)]
+def mark_of(p):
+    return p[1]
+
+print(max(pupils, key=mark_of))
+print(min(pupils, key=mark_of)[0])`),
+      { h: "any, all and sum" },
+      run("any", "a generator expression: no brackets needed", P`
+marks = [72, 38, 91]
+print(any(m < 40 for m in marks))
+print(all(m >= 40 for m in marks))
+print(sum(1 for m in marks if m >= 40))
+print(sum(m for m in marks))`),
+      { h: "Two loops in one" },
+      run("nested", "read left to right, like nested for", P`
+sizes = ["S", "M"]
+colours = ["red", "blue"]
+print([s + "-" + c for s in sizes for c in colours])
+grid = [[1, 2], [3, 4]]
+print([n for row in grid for n in row])`),
+      { h: "When a loop is clearer" },
+      run("clear", "several steps deserve a loop", P`
+totals = {}
+for line in ["Ada 5", "Bo 3", "Ada 2"]:
+    name, n = line.split()
+    totals[name] = totals.get(name, 0) + int(n)
+print(totals)`),
+      page("Under the hood"),
+      { ul: [
+        "A comprehension is a loop that Python builds and runs for you.",
+        "`(x for x in xs)` is a **generator**: it makes one value at a time, so `sum` and `any` need no list. PY2 covers generators.",
+        "`any` stops at the first true value and `all` at the first false one.",
+        "`sorted` calls `key` once per item, not once per comparison."
+      ] },
+      page("Pitfalls"),
+      { h: "if … else in the wrong place — SyntaxError" },
+      run("pit-else", "else goes before the for", P`
+marks = [72, 38]
+print([m for m in marks if m >= 40 else 0])`),
+      { h: "Calling the key — TypeError" },
+      run("pit-call", "pass len, not len()", P`
+words = ["pear", "fig"]
+print(sorted(words, key=len()))`),
+      { h: "Sorting mixed types — TypeError" },
+      run("pit-mixed", "text and numbers have no order", P`
+print(sorted([3, "2", 1]))`),
+      { h: "Numbers as text sort as text" },
+      run("pit-text", "no error, wrong order", P`
+ids = ["10", "9", "2"]
+print(sorted(ids))
+print(sorted(ids, key=int))`),
+      { h: "Indexing a set comprehension — TypeError" },
+      run("pit-brace", "braces give a set, which has no index", P`
+xs = {n for n in [3, 1, 3]}
+print(xs[0])`),
+      { h: "Using the name after the comprehension — NameError" },
+      run("pit-leak", "it lives only inside", P`
+squares = [n * n for n in range(3)]
+print(n)`),
+      call("tip", "A generator is used once", [ "A generator passed to `sum` or `any` is read once. Store a list if you need it twice." ]),
+      page("Choosing"),
+      { table: { head: ["You want", "Write"], rows: [["a new list, same length", "`[f(x) for x in xs]`"], ["some of the items", "`[x for x in xs if test]`"], ["one yes or no", "`any(...)` or `all(...)`"], ["several steps or a running total", "a `for` loop"]] } },
+      page("Connections"),
+      { ul: [ "**Back:** 4.8 sorting, PY1.5–1.7.", "**Next:** PY1.9 writes functions, including ones to pass as a key.", "**Later:** PY2 meets generators, PY3.7 NumPy." ] },
+      page("Good practice"),
+      { ul: [ "One comprehension, one idea: if it needs two ifs and two loops, write a loop.", "Do not use a comprehension only for its side effects, such as printing.", "Name a key function when the lambda gets long." ] },
+      page("Practise"),
+      { ul: [ "**Tasks:** *Passing names* and *League table*." ] },
+      page("Quick reference"),
+      { table: { head: ["C#", "Python"], rows: [["loop + `Add`", "`[f(x) for x in xs]`"], ["loop + `if` + `Add`", "`[x for x in xs if c]`"], ["`list.Sort((a, b) => …)`", "`xs.sort(key=…)`"], ["a flag set in a loop", "`any(c for x in xs)`"], ["a count in a loop", "`sum(1 for x in xs if c)`"], ["`p => p.Item2`", "`lambda p: p[1]`"]] } }
+    ],
+    practice: {
+      predict: [
+        { id: "p1", src: P`
+print([n * n for n in range(5) if n % 2 == 1])`, why: "Only odd n pass the filter; they are squared.", concepts: ["py-comp"] },
+        { id: "p2", src: P`
+words = ["bb", "a", "cc"]
+print(sorted(words, key=len))`, why: "a is shortest; bb and cc tie and keep their order.", concepts: ["py-sort-key"] },
+        { id: "p3", src: P`
+xs = [2, 4, 6]
+print(all(x % 2 == 0 for x in xs), any(x > 5 for x in xs))`, why: "Every number is even, and 6 is over 5.", concepts: ["py-any-all"] }
+      ],
+      fill: [ { id: "f1", q: "Fill the gap to sort by the last letter.", src: "w = [\"ab\", \"ca\"]\nprint(sorted(w, key=@@))", out: "['ca', 'ab']", answer: "lambda s: s[-1]", concepts: ["py-sort-key"] } ],
+      bug: [ { id: "b1", q: "It should print the marks of 40 and over.", src: "marks = [30, 50, 40]\nprint([m for m in marks if m > 40])", out: "[50, 40]", fixedText: "prints [50, 40]", why: "> leaves out 40 itself; >= keeps it.", concepts: ["py-comp"] } ]
+    },
+    flashcards: [
+      ["Double every item of `xs`?", "`[x * 2 for x in xs]`"],
+      ["Keep only the positives?", "`[x for x in xs if x > 0]`"],
+      ["Sort by the second part of each pair?", "`sorted(ps, key=lambda p: p[1])`"],
+      ["Score high first, then name A–Z?", "`key=lambda p: (-p[1], p[0])`"],
+      ["Is any item negative?", "`any(x < 0 for x in xs)`"],
+      ["What makes a dictionary comprehension?", "`{k: v for ...}`"],
+      ["Does a stable sort keep ties in order?", "Yes: equal keys stay as they were."]
+    ],
+    quiz: [
+      { q: "`[x for x in range(4) if x]` is…", opts: ["`[0, 1, 2, 3]`", "`[1, 2, 3]`", "`[0]`", "`[True, True, True]`"], ans: 1, why: "0 counts as false." },
+      { q: "`max([\"aa\", \"b\", \"ccc\"], key=len)` gives…", opts: ["3", "`\"b\"`", "`\"aa\"`", "`\"ccc\"`"], ans: 3, why: "max returns the item, not its key." },
+      { q: "Where does `else` go in a comprehension?", opts: ["Before the for", "After the final if", "At the very end", "Nowhere at all"], ans: 0, why: "`a if c else b` is a value, so it comes first." },
+      { q: "`{c for c in \"level\"}` has how many items?", opts: ["5", "2", "3", "4"], ans: 2, why: "A set keeps l, e and v once each." }
+    ]
+  });
+
+  K.add({ tasks: {
+    "PY1.8-passed": { lesson: "PY1.8", title: "Passing names", tier: "warm-up", minutes: 10, concepts: ["py-comp", "py-any-all"], requires: ["py-str", "py-unpack"],
+      statement: ["Each line of input is a name and a mark. Read to the end of the input.", "Print a list of the names with a mark of 40 or more, in the order read. Then print `All passed: True` or `All passed: False`."],
+      starter: "import sys\n\nrows = [line.split() for line in sys.stdin]\n",
+      examples: [{ stdin: "Ada 72\nBo 38\nCy 40", out: "['Ada', 'Cy']\nAll passed: False" }],
+      hidden: [{ stdin: "Di 100", out: "['Di']\nAll passed: True" }, { stdin: "Eve 9\nFinn 39", out: "[]\nAll passed: False" }],
+      rules: [uses(/\[[^\]]*\bfor\b/, "Use a comprehension.")],
+      hints: ["Each row is [name, mark]; the mark is text.", "[name for name, mark in rows if int(mark) >= 40]", "all(int(mark) >= 40 for _, mark in rows)"],
+      answer: P`
+import sys
+
+rows = [line.split() for line in sys.stdin]
+print([name for name, mark in rows if int(mark) >= 40])
+print("All passed:", all(int(mark) >= 40 for _, mark in rows))` },
+    "PY1.8-league": { lesson: "PY1.8", title: "League table", tier: "core", minutes: 15, concepts: ["py-sort-key", "py-comp"], requires: ["py-fstring", "py-for"],
+      statement: ["Each line of input is a team, its points and its goal difference. Read to the end of the input.", "Print the table: most points first; equal points, the better goal difference first; still equal, team name A to Z. Number the rows: `1. Ajax 9 4`."],
+      starter: "import sys\n\nteams = [line.split() for line in sys.stdin]\n",
+      examples: [{ stdin: "Lions 6 2\nBears 9 -1\nOwls 6 5", out: "1. Bears 9 -1\n2. Owls 6 5\n3. Lions 6 2" }],
+      hidden: [{ stdin: "Zed 3 0\nAnt 3 0\nBee 3 1", out: "1. Bee 3 1\n2. Ant 3 0\n3. Zed 3 0" }, { stdin: "A 10 1\nB 9 20", out: "1. A 10 1\n2. B 9 20" }],
+      rules: [uses(/key\s*=/, "Sort with key=.")],
+      hints: ["The key can be a tuple: (-points, -difference, name).", "Convert with int inside the key, or first.", "enumerate(sorted(...), start=1) numbers the rows."],
+      answer: P`
+import sys
+
+teams = [line.split() for line in sys.stdin]
+table = sorted(teams, key=lambda t: (-int(t[1]), -int(t[2]), t[0]))
+for i, (name, points, diff) in enumerate(table, start=1):
+    print(f"{i}. {name} {points} {diff}")` }
+  } });
+
+  K.add({ cards: {
+    "py18-comp": { lesson: "PY1.8", kind: "predict", concepts: ["py-comp"], vary: function (r) {
+      var xs = some(r, 5, 1, 12), k = 3 + r(6), f = pick(r, ["x * 2", "x - 1", "x % 3"]);
+      return { prompt: "What does this print?", src: "xs = [" + xs.join(", ") + "]\nprint([" + f + " for x in xs if x > " + k + "])\nprint([x > " + k + " for x in xs[:3]])", why: "The if filters items; without one, the expression is applied to every item." }; } },
+    "py18-sort": { lesson: "PY1.8", kind: "write", concepts: ["py-sort-key"], vary: function (r) {
+      var mode = r(2), ws = [];
+      var pool = ["fig", "banana", "pear", "kiwi", "cherry", "date", "plum", "apple"];
+      while (ws.length < 5) { var w = pick(r, pool); if (ws.indexOf(w) < 0) ws.push(w); }
+      function f(a) { return a.slice().sort(function (x, y) { return (mode ? y.length - x.length : x.length - y.length) || (x < y ? -1 : x > y ? 1 : 0); }).join(" "); }
+      return { prompt: "Read a line of words. Print them " + (mode ? "longest" : "shortest") + " first; equal lengths in alphabetical order. Split them with spaces.", starter: "words = input().split()\n",
+        cases: [{ stdin: ws.join(" "), out: f(ws) }, { stdin: "bb a ccc aa", out: f(["bb", "a", "ccc", "aa"]) }],
+        answer: "words = input().split()\nprint(*sorted(words, key=lambda w: (" + (mode ? "-len(w)" : "len(w)") + ", w)))" }; } },
+    "py18-any": { lesson: "PY1.8", kind: "predict", concepts: ["py-any-all"], vary: function (r) {
+      var xs = some(r, 4, -3, 9), k = r(4);
+      return { prompt: "What does this print?", src: "xs = [" + xs.join(", ") + "]\nprint(any(x < 0 for x in xs))\nprint(all(x > " + k + " for x in xs))\nprint(sum(1 for x in xs if x > " + k + "))", why: "any needs one match, all needs every item, and sum of 1s counts." }; } }
   } });
 })();
