@@ -156,8 +156,8 @@ rest are quick. The same lesson contract as PY, and:
 
 - 22 December 2026, 08:50. Written and pushed: all of PY, PB and PA (79
   lessons) with CPY, CPB and CPA. Checked by someone who did not write them,
-  with the fixes in: PY, PB, PA1 and PA2, with CPY and CPB. PA3 with CPA is
-  being checked.
+  with the fixes in: all of it. A capstone's brief was 24px tall on an iPad
+  in portrait (every in-app capstone, on the live site too); fixed here.
 - The content index is packed (`tools/gen_lazy_index.mjs`, read by
   `js/core/lazy.js`); boot is about 5.34 MB of the 5.37 MB allowed.
 - Being written now: T3 (docs/code-plan.md §3.3, files `code-t3a.js` to

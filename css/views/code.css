@@ -713,7 +713,8 @@ button.k-cx-dia[data-state~="passed"] { background: var(--code); }
 .k-cx-ws { grid-template-columns: minmax(0, 1fr); grid-template-areas: "bar" "centre" "ms" "status"; }
 .k-cx-ws-centre { border-inline-end: 0; border-block-end: var(--hairline) solid var(--line); }
 .k-cx-ws-ms { block-size: auto; min-block-size: 0; }
-.k-cx-ws-ms-body { max-block-size: var(--cx-ws-ms-max-h); }
+/* stacked, the panel has no height to share out: the brief sizes itself, up to its cap */
+.k-cx-ws-ms-body { flex: 0 1 auto; max-block-size: var(--cx-ws-ms-max-h); }
 .k-cx-capfacts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .k-cx-rubrow { grid-template-columns: minmax(0, 1fr) var(--cx-rub-mark-w) minmax(0, 1fr); }
 .k-cx-rub-k { display: none; }
