@@ -150,5 +150,78 @@
       good: "Your first details may be a bit too odd, and you will want to explain them. Both are normal. Pass if most of your details are clearly THIS thing and you stopped at one or two. Ignore whether a reader would guess exactly what you meant.",
       ignore: IGNORE } });
 
+  /* ================= W4.3 · Who is looking? ================= */
+  C["creatives:W4.3"] = {
+    pages: [
+      { t: "Nobody sees the same room", blocks: [
+        { p: "There is no one right description of a room. It depends on who has just walked in. Here is one hallway, twice." },
+        { ex: { label: "A removal man", text: "Third floor, no lift. A piano, of course. The door was narrow, the corner behind it was worse, and somebody had put down a carpet the colour of milk.", note: "He sees weight, width and trouble. He never mentions the paintings." } },
+        { ex: { label: "A girl of six", text: "The table had feet like a lion. Underneath it was a whole other room, and in the other room there was a marble.", note: "She is low down, so she gets the underneath." } },
+        { callout: { t: "This lesson's skill", body: "Describe a place so that the reader learns who is looking at it." } },
+        { p: "In Writing 2 you held one point of view. This is the same rule for description: only what THIS person would notice, in words THEY would use." }
+      ] },
+      { t: "What they notice", blocks: [
+        { p: "Four things decide what someone sees first." },
+        { list: ["Their job: a cleaner sees the skirting board.", "What they want: someone who is late sees clocks and doors.", "What they know: a stranger sees a door, the owner sees the door that sticks.", "Where they are: a small child sees the legs of the table."] },
+        { pair: { before: "The restaurant had red lamps, twelve tables and a fish tank.", after: "Twelve tables, and nine of them hadn't been cleared. Behind the bar a tap was still running.", why: "A list for nobody became what a waiter sees at the start of a shift: work." } },
+        { steps: ["Who is it, and what do they want in the next ten minutes?", "What would they look at first?", "What would they never notice? Leave it out, even if you like it."] }
+      ] },
+      { t: "Comparisons from their own life", blocks: [
+        { p: "When people say what a thing is LIKE, they reach for something they know. So a comparison gives its owner away." },
+        { h: "The same fog" },
+        { list: ["A baker: like flour when a bag splits.", "A driver: like a windscreen that won't clear.", "A child: like the inside of a pillow."] },
+        { pair: { before: "The old lift groaned like a dying dragon.", after: "The old lift groaned like his father getting out of a chair.", why: "He has never met a dragon. The second one comes from his own life, and we meet his father on the way." } },
+        { callout: { t: "One a paragraph", body: "Comparisons are strong. Two close together get in each other's way." } }
+      ] },
+      { t: "The same street, two moods", blocks: [
+        { p: "A mood chooses what we notice, too. So you can show a feeling without naming it." },
+        { ex: { label: "After good news", text: "The bakery had its door propped open. Somebody's radio was playing the right song. The traffic lights went green for her, one after another, all the way down the hill.", note: "Everything seems to be on her side." } },
+        { ex: { label: "After bad news", text: "The bakery had its door propped open, letting all the heat out. Somebody's radio was on. The traffic lights went green, one after another, and she stood at the crossing and let them.", note: "The same door, radio and lights. No word says how she feels." } },
+        { callout: { t: "Try the other weather", body: "Rain for sad and sun for happy is the first idea everybody has. Bad news on a bright morning is often stronger." } }
+      ] },
+      { t: "Changing the eyes, step by step", blocks: [
+        { p: "The place: a garage. In it: tools on hooks, one empty hook, a radio, an oil stain, a calendar of mountains." },
+        { p: "Who is looking: a woman who has come back to clear out her father's house." },
+        { steps: ["What does she want? To get it over with.", "What does she look at first? The wall of tools, because it was always the first thing she saw.", "What stops her? The empty hook.", "What does she not notice? The radio, the stain, the calendar. All three go."] },
+        { ex: { label: "The result", text: "Every tool hung on its own hook, with its outline drawn round it in marker so that nobody could put it back in the wrong place. One outline was empty. She checked the bench, and then the floor, and then she stopped checking, because there was nobody left to tell.", note: "Nobody says she misses him. What she looks for says it." } }
+      ] },
+      { t: "Expected beginner output", blocks: [
+        { p: "A usual first go at \"One café, two people\". It passes this unit's check." },
+        { beginner: { text: "1. The counter still had the dent from the delivery trolley. They had moved the sugar. The clock was five minutes fast like always, she used to set it like that so people wouldn't miss their trains. The new cups were too thin.\n2. The clock said ten past six. There was a table by the door where you could see the platform so he sat there. His bag took up the whole other chair. He was really nervous. The sandwiches cost loads.", note: "Kai's feeling is named out loud (\"really nervous\"), and the two sound a bit alike. But Mrs Oda sees what has changed, and Kai sees the clock and the door. You couldn't swap them: a pass for this unit." } }
+      ] },
+      { t: "Quick reference", blocks: [
+        { list: ["Who is looking, and what do they want right now?", "First: what they'd notice. Never: what they wouldn't.", "Job, want, knowledge and position choose the details.", "Comparisons come from their own life.", "Mood picks the details. Don't name the mood.", "Test: could you swap the viewer and change nothing? Then it isn't theirs yet."] }
+      ] }
+    ],
+    flashcards: [
+      ["Why would two people describe the same room differently?", "Each notices what their job, their want, their knowledge and their position point them to."],
+      ["Someone late for a train walks into a café. What do they notice first?", "Things tied to what they want: the clock, the door, the queue."],
+      ["What does a comparison tell us besides what a thing is like?", "Who is speaking. People compare things with what they know from their own life."],
+      ["How can description show a mood without naming it?", "Let the mood choose which details are noticed, and how they are taken."],
+      ["What should you do with a good detail this viewer would never notice?", "Leave it out, or save it for a viewer who would."],
+      ["What quick test shows that a description belongs to its viewer?", "Swap in another viewer. If nothing would need to change, it isn't theirs yet."],
+      ["How is this skill linked to point of view?", "It is the same rule for description: only what this person could notice, in words they would use."]
+    ]
+  };
+  CR.lesson({ id: "W4.3", unit: "W4", title: "Who is looking?", min: 30, skill: "description that shows who is looking",
+    studies: [
+      { id: "a", t: "Comparisons from their world", min: 6, tool: "desk",
+        give: "Six unfinished sentences, each with the person who says it", vary: "The COMPARISON only: finish each one from that person's own life",
+        setup: "Finish each sentence with a comparison THIS person would make, from their own job or life. Keep the words you are given.\n\n1. A goalkeeper looks at an empty car park.\nThe car park was as empty as \n\n2. A baker picks up snow.\nThe snow felt like \n\n3. A fisherman stands on a crowded train.\nThe crowd moved like \n\n4. A six-year-old hears thunder.\nThe thunder sounded like \n\n5. A piano teacher opens a garden gate.\nThe gate squeaked like \n\n6. A chess player watches two cats on a wall.\nThe cats sat like \n" },
+      { id: "b", t: "The same walk, a new mood", min: 10, tool: "desk",
+        give: "One walk home, the person, and five things she passes in order", vary: "The MOOD only: tell the walk twice, with the feeling never named",
+        setup: "Tell this walk TWICE, in three to five sentences each time. Use the same five things in the same order. Change only the mood. Never name the feeling (no happy, sad, nervous, and so on).\n\nWho: Aya, walking home.\nThe five things: a bus pulling away, a dog tied up outside a shop, a boy bouncing a ball against a wall, a poster coming unstuck, her own front door.\n\n1. She has just heard that she got the part in the play:\n\n\n2. She has just heard that her best friend is moving away:\n\n" },
+      { id: "c", t: "One café, two people", min: 12, tool: "desk",
+        give: "A café, what is in it, and two people with a reason to be there", vary: "WHO IS LOOKING: about 50 words for each of them",
+        setup: "Describe this café twice, in about 50 words each time. Choose what each person would notice and leave the rest out. Never say who they are or how they feel.\n\nThe place: a station café at six in the morning.\nIn it: a long counter, a clock, cups on a shelf, a glass case of sandwiches, a table by the door, a view of the platform, a sugar bowl, a price list, a scratched floor.\n\n1. Mrs Oda, who owned this café for thirty years and sold it last spring. She has not been in since:\n\n\n2. Kai, eighteen, who is leaving home today. His train goes in twenty minutes:\n\n" }
+    ],
+    check: { skill: "The description shows who is looking", rows: ["Would it have to change if somebody else were looking?", "Did you mostly show the job or the feeling, without naming it?"],
+      good: "Your two people may sound alike, and a feeling may get named out loud. That is normal. Pass if what gets noticed clearly belongs to this person and most of the feeling is left for the reader to find. Ignore their past and their secrets: building a whole character is Writing 6.",
+      ignore: IGNORE } });
+
+  CR.unit("W4", { project: { t: "A room you know", after: "W4.3",
+    brief: "One real room you know well, in three short passes: by one sense, by one exact detail, then through the eyes of someone with a reason to be there. It ends as one description of about 200 words.",
+    milestones: ["The room through ONE sense that isn't sight, about 80 words", "A list of ten things in it, cut to the one or two that say most, each made exact", "Someone walks in: about 200 words through their eyes, using the best of both, saved as a second version"] } });
+
   CR.spine();
 })();
