@@ -104,7 +104,7 @@
       ] },
       { t: "Same moment, different flaw", blocks: [
         { p: "Give three people the same trouble, and the flaw picks the door." },
-        { ex: { label: "The trouble: a customer rings to say the soup was cold", text: "Nao hides problems.\n\"Thank you for telling us,\" she said, and told nobody.\n\nItsuki has to be liked.\n\"My fault,\" he said, though it wasn't his delivery.\n\nKei has to be right.\n\"Cold? And what time did you open the door?\"", note: "One event, three people. You could name each flaw, and none of them is named." } },
+        { ex: { label: "The trouble: a customer rings to say the soup was cold", text: "Nao hides problems.\n\"Thank you for telling us,\" she said, and told nobody.\n\nItsuki has to be liked.\n\"My fault,\" he said, though it wasn't his delivery.\n\nKei has to be right.\n\"Cold? And what time did you open the door?\"", note: "One event, three people. The first line of each is a label for you. The second line is the story, and it doesn't need the label." } },
         { callout: { t: "The swap test", body: "Put a different character into your scene. If nothing changes, the choice isn't showing THIS one yet." } },
         { callout: { t: "Read as a writer", body: "Pick a character you love from a book, an anime or a VN. Name one choice that made things worse. What strength was it, pushed too far?" } }
       ] },
