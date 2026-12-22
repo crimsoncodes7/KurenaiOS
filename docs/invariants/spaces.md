@@ -603,12 +603,16 @@ Read this file before editing or testing anything in its domain.
     Robust, Debated or Failed to replicate (`KOS.mindUI.finding`) and names
     its study on the lesson's Sources tab. Primary sources come from
     public-domain translations only. Numbers (Bayes, payoffs, odds) are
-    checked by program before they are written: F2's are worked out again
-    from their inputs by `tools/mind_numbers_check.mjs`, which fails on a
+    checked by program before they are written: F2's and Y1's are worked out again
+    from their inputs, or held to the study they come from, by `tools/mind_numbers_check.mjs`, which fails on a
     number nobody worked out. The Bayes box (`KOS.mindLab`, `#/mind/bayes`,
     and in place in F2.3 and F2.4) takes all its arithmetic from the pure
     `KOS.bayes`: its counts are whole people that always add up, and a
     chance is never rounded to 0% or 100%. It is never locked, works
-    offline, and keeps, pays and rates nothing. The art is original and
+    offline, and keeps, pays and rates nothing. So are Y1's three memory labs
+    (`KOS.mindSelf` over the pure `KOS.memory`, `#/mind/memory[/<lab>]` and in place in
+    Y1.4, Y1.5 and Y1.6; smoke262): word recall, a scene with slipped-in details and the
+    learner's own review log. Each lets you try before it tells the finding, calls one try
+    a small sample, shows no invented figure and, with too few reviews, says so. The art is original and
     AI-assisted (Gemini; one philosopher card in ChatGPT), credited on the
     Path page.

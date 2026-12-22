@@ -5,10 +5,16 @@ Moved out of `CLAUDE.md` on 17 November 2026 (W8, AP-20). The gate is
 holds in full. Add a new suite to this list and to the count and loop in
 `CLAUDE.md`.
 
-Gate: 240 / 240 suites (`""`, 2–156, 160–164, 180–238, 240–242, 244–260; 237 covers Waves 7 and 9 with 239 absorbed; 241 covers Wave 11 with Wave 13 helper adoption absorbed and 243 retired; 242 covers Wave 12 shared CSS).
+Gate: 243 / 243 suites (`""`, 2–156, 160–164, 180–238, 240–242, 244–263; 237 covers Waves 7 and 9 with 239 absorbed; 241 covers Wave 11 with Wave 13 helper adoption absorbed and 243 retired; 242 covers Wave 12 shared CSS).
 
 What the suites hold, newest first, as recorded at each release:
 
+
+263 is Mind's Y1, Learning and memory (invariants 137, 141, 168): sixteen lessons in two units, every page drawn, every concept able to reach four rungs, evidence with a tag and a source; both checkpoints keep the 20-word bar and the next-day rule for Apply; the prerequisite locks hold; the labs open inside Y1.4, Y1.5 and Y1.6; a lazy boot computes what an eager one does; `tools/mind_numbers_check.mjs` passes and fails on a changed Y1 number.
+
+262 is Mind's three memory labs, tried on yourself (`KOS.memory`, `KOS.mindSelf`, `#/mind/memory[/<lab>]`; invariants 76, 137, 141, 166): word recall scored at its edges, the scene and what its questions slipped in, your own review log in bins worked by hand with a low-data answer; nothing is written, paid or rated; timers stop when the page is left; the keyboard in a real Chrome.
+
+261 is the full Companion for OCR IT F201 (invariants 125, 127, 130): the per-leaf contract over all 15 leaves with OCR's 1 to 4 mark questions, the 6 and the 9 as extended answers marked by level; it is complete, not partial; predicted papers are 60 marks with one 6 and one 9 over every topic area, original and reproducible; packs, sets, the drill and a lazy boot; pages write nothing. `node tools/smoke261.test.js F201.2` checks the leaves under one reference.
 
 260 is handwriting sync settling (invariant 136), over a fake cloud that reorders keys as Postgres jsonb does: a record is compared by what it holds (A); one device sends each row once and then nothing (B); with the timers running, writing starts one sync, a sync's own writes start none, and strokes saved during a sync are sent after it (C); two devices settle after strokes on both, a reorder, a title and a paper on one, a title on both, and a page added on each with one deleted (D); a page only one device holds is not fought over (E).
 

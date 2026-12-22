@@ -17,7 +17,7 @@ const SURFACES = [
   ["exams"], ["exams", "readiness"], ["exams", "plan"], ["exams", "practice"], ["pacing"], ["pacing", { tab: "braid" }], ["errorlog"],
   ["code", { page: "map" }], ["code", { page: "skills" }], ["code", { page: "retrieval" }],
   ["japanese", { page: "path" }], ["japanese", { page: "kana" }], ["japanese", { page: "reviews" }], ["japanese", { page: "skills" }],
-  ["mind", { page: "path" }], ["mind", { page: "daily" }], ["mind", { page: "journal" }], ["mind", { page: "positions" }], ["mind", { page: "bayes" }],
+  ["mind", { page: "path" }], ["mind", { page: "daily" }], ["mind", { page: "journal" }], ["mind", { page: "positions" }], ["mind", { page: "bayes" }], ["mind", { page: "memory" }],
   ["creatives", { page: "tracks" }], ["creatives", { page: "log" }], ["creatives", { page: "portfolio" }],
   ["focus"], ["reminders"], ["routines"], ["routines", "routines"], ["routines", "history"], ["routines", "settings"], ["calendar"],
   ["money"], ["money", "transactions"], ["money", "budgets"], ["money", "recurring"], ["money", "pots"], ["money", "month"],

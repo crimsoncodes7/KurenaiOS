@@ -39,7 +39,7 @@ record of what was asked for and decided. **What is left:**
    infrastructure) was released as `kos-qol-21` on 22 December 2026.
 2. **Content, a unit or a paper at a time:** Japanese F3 on (5.5), the later
    units of Mind (5.9) and Creatives (5.7), and the full Companion for CS
-   Paper 1 (partial today), Maths and F201 (5.8).
+   Paper 1 (partial today) and Maths (5.8; F201's is built).
 3. **The backlog:** 5.18, 5.19's remainder, 5.20 and 5.23.
 4. **Parked:** the table near the end.
 
@@ -1197,8 +1197,9 @@ current .NET before it ships (as CS Paper 1's 100 listings were).
 > (smoke93); phase 6's first paper, the exhaustive Companion for CS
 > Paper 2 — every shape of 4.5–4.12 worked with AQA mark points, practice
 > sets, subtopic packs, predicted papers and the recognition drill
-> (smoke94). Next: the same for CS Paper 1, then Maths Papers 1–3 and
-> F201, one paper per release.
+> (smoke94). OCR IT F201 is the second full one (built 23 December 2026 on
+> `feat/f201-and-mind-y1`, not yet released, smoke261). Next: the rest of CS
+> Paper 1, then Maths Papers 1–3, one paper per release.
 
 - **What:** Study → Exams & Papers grows into the hub where assessments,
   readiness, practice evidence, revision planning and goals meet.
@@ -1313,7 +1314,10 @@ current .NET before it ships (as CS Paper 1's 100 listings were).
 > every F1 concept can reach all four rungs (invariant 137, smoke258), and
 > unit F2, Evidence and belief: seven lessons, seventeen concepts, six
 > dialogues, the checkpoint and the Bayes box (`#/mind/bayes`, smoke259).
-> Next: Y1. The
+> **BUILT 23 December 2026** on `feat/f201-and-mind-y1` (not yet released):
+> path Y1, Learning and memory: U1 How memory works (nine lessons) and U2
+> Learning on purpose (seven), twenty-nine concepts, and three memory labs
+> tried on yourself (`#/mind/memory`, smoke262, smoke263). Next: P1. The
 > Atlas, the Theatre, the labs and the Field Guide come with later units.
 
 - **What:** one non-exam subject, "Mind", with Foundation, Psychology,

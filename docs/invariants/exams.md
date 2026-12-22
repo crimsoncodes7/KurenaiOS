@@ -98,7 +98,13 @@ Read this file before editing or testing anything in its domain.
     `custom-mock` and `<assessment>:<seed>`. Where a paper has its full
     Companion (phase 6, invariant 130) the paper is PREDICTED: its
     original practice questions only, weighted to the high-yield leaves
-    and the shapes due by pattern, one extended answer last; `pack-<ref>`
+    and the shapes due by pattern, one extended answer last. A paper whose essentials
+    state its shape (`KOS_EXAMS.essentials[<paper>].paper`, read by `blueprint` as
+    `shape`) follows that instead: OCR's F201 sets exactly one 6-mark and one 9-mark
+    extended answer, last, turned with the seed so the next paper sets different
+    ones, and at least one question of 1 to 4 marks from every topic area in the
+    scope (smoke261). An extended answer whose scheme gives level descriptors carries
+    them and is marked mark by mark, as an authored paper's is; `pack-<ref>`
     and `set-<ref>` are a leaf's subtopic pack and practice set. A paper is the board paper's
     marks exactly where its items allow (topped up with the largest item that fits the gap) and
     then takes the board paper's own time (EX-25). The tally prints each scheme line beside
@@ -145,7 +151,10 @@ Read this file before editing or testing anything in its domain.
     session; a mixed batch counts only its flashcards). Pages only read
     (smoke89 I).
 130. THE FULL COMPANION IS AUTHORED, ORIGINAL AND MEASURED (phase 6, one
-    board paper per release; CS Paper 2 first). Every question and worked
+    board paper per release; CS Paper 2 first, smoke94; OCR IT F201 second,
+    smoke261: points-marked questions of 1 to 4 marks, the 6 and the 9 marked by
+    level; with no indexed sitting and no examiner's report its shapes show no
+    frequency and its traps cite no series). Every question and worked
     answer in `js/data/exams/` is written by KurenaiOS and says so on
     every page; real questions appear only as references (series and
     number, "Log this question"), and every trap that cites a series is a
