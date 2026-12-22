@@ -18,8 +18,9 @@
    pct(f)  → "9%", "about 51%", "under 0.1%"       tenths(v) → "0.1%"                              */
 (function (root) {
   "use strict";
-  function clamp(v, max) { v = Math.round(+v || 0); return Math.max(0, Math.min(max, v)); }
-  function norm(x) { x = x || {}; return { base: clamp(x.base, 1000), hit: clamp(x.hit, 100), wrong: clamp(x.wrong, 100) }; }
+  /* an input as a whole number from 0 to max; anything unreadable is 0 */
+  function whole(v, max) { v = Math.round(+v || 0); return Math.max(0, Math.min(max, v)); }
+  function norm(x) { x = x || {}; return { base: whole(x.base, 1000), hit: whole(x.hit, 100), wrong: whole(x.wrong, 100) }; }
   function counts(x, n, twice) {
     x = norm(x); n = n || 1000;
     var has = Math.round(n * x.base / 1000), not = n - has, k = twice ? 2 : 1, d = Math.pow(100, k);

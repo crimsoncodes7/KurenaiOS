@@ -16,8 +16,8 @@
   "use strict";
   var el = KOS.ui.el, B = KOS.bayes, NS = "http://www.w3.org/2000/svg";
   var COLS = 40, ROWS = 25, CELL = 10;
-  function num(n) { return Number(n).toLocaleString("en-GB"); }
-  function many(n, pair) { return num(n) + " " + pair[n === 1 ? 0 : 1]; }
+  var num = KOS.ui.num;
+  function many(n, pair) { return KOS.ui.plural(n, pair[0], pair[1]); }
   function announce(m) { if (KOS.a11y && KOS.a11y.announce) KOS.a11y.announce(m); }
 
   /* ---------------- the frequency tree, and a common cause (the same shape) ---------------- */
