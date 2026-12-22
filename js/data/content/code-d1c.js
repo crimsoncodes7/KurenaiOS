@@ -28,14 +28,21 @@
   function pick(r, list) { return list[r(list.length)]; }
   function uses(re, msg, id) { return { id: id || "uses", test: function (s) { return re.test(s); }, msg: msg }; }
   function noUse(re, msg, id) { return { id: id || "avoid", test: function (s) { return !re.test(s); }, msg: msg }; }
-  /* the measuring method of D1.7, the same in every program that counts bytes */
+  /* The measuring method, the same in every program here that counts bytes.
+     The smallest of ten runs, not one run after a warm-up: the runtime in the
+     app sometimes adds 24 or 48 bytes of its own to an early run while it
+     improves hot code. What the code itself allocates is in every run. */
   var BYTES = C`
 static long Bytes(Action work)
 {
-    work();
-    long before = GC.GetAllocatedBytesForCurrentThread();
-    work();
-    return GC.GetAllocatedBytesForCurrentThread() - before;
+    long least = long.MaxValue;
+    for (int run = 1; run <= 10; run++)
+    {
+        long before = GC.GetAllocatedBytesForCurrentThread();
+        work();
+        least = Math.Min(least, GC.GetAllocatedBytesForCurrentThread() - before);
+    }
+    return least;
 }`;
 
   /* ================================================================
@@ -2706,6 +2713,813 @@ record Model(string Type, string Properties);` }
         return { prompt: "What does this print?", label: ways[a][0] + "; " + ways[b][0], params: [],
           src: "var mug = new Mug { Ml = " + k + " };\nvar ml = typeof(Mug).GetProperty(\"Ml\")!;\nvar size = Size.L;\nint sum = 0;\nstring text = \"\";\n" + go(ways[a]) + "\n" + go(ways[b]) + "\nConsole.WriteLine($\"{sum > 0} {text}\");\n" + BYTES + "\n\nclass Mug { public int Ml { get; set; } }\nenum Size { S, M, L }\nstatic class SizeText\n{\n    public static string ToText(this Size s) => s switch { Size.S => \"S\", Size.M => \"M\", Size.L => \"L\", _ => s.ToString() };\n}",
           hint: "GetValue puts an int in a box. Code that names the member, or returns a constant text, has nothing to make." };
+      } }
+  } });
+
+  /* ================================================================
+     D1.14 Project: MiniLinq and a zero-allocation reader
+     ================================================================ */
+  /* a source that counts what it is asked for; the endless numbers */
+  var COUNTED = C`class Counted<T>(IEnumerable<T> items) : IEnumerable<T>
+{
+    public int Asked { get; private set; }
+    public IEnumerator<T> GetEnumerator()
+    {
+        foreach (T item in items) { Asked++; yield return item; }
+    }
+    System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator() => GetEnumerator();
+}`;
+  var NUMBERS = C`static IEnumerable<int> Numbers()
+{
+    for (int n = 1; ; n++) yield return n;
+}`;
+  K.add({ concepts: {
+    "own-linq": { name: "LINQ operators of your own", lesson: "D1.14", about: "an extension method that checks, and an iterator that works" },
+    "proving-lazy": { name: "Proving that code is lazy", lesson: "D1.14", about: "a source that counts what it is asked for" },
+    "own-groupby": { name: "Grouping by hand", lesson: "D1.14", about: "read everything, keep the order in which keys appeared" },
+    "csv-spans": { name: "A reader that allocates nothing", lesson: "D1.14", about: "fields as slices of the line, and a measurement to prove it" }
+  } });
+  lesson("D1.14", {
+    notes: [
+      page("The problem it solves"),
+      { ul: [
+        "You have used `Where`, `Select`, `Take` and `GroupBy` since unit 9. In the first half of this project you write them. Then nothing in LINQ is a mystery.",
+        "In the second half you read CSV text and make **no** new object: not one string, not one array.",
+        "The two halves are opposites. LINQ is short and general, and pays with a few objects. Spans are longer and exact, and pay nothing. A good programmer can do both, and knows when."
+      ] },
+      page("Core idea"),
+      { ul: [
+        "Work in this order: **write** the operator, **prove** what it does with a count, and only then go on.",
+        "To prove that something is lazy you need a source that can tell you how much it was asked for. This one counts."
+      ] },
+      run("counted", "ask for two results, and see how far the source was read", C`var source = new Counted<int>(Numbers());
+var query = source.Where(n => n % 3 == 0).Take(2);
+Console.WriteLine($"built the query: asked {source.Asked}");
+Console.WriteLine($"{string.Join(" ", query)}: asked {source.Asked}");
+Console.WriteLine($"{string.Join(" ", query)}: asked {source.Asked}");
+
+${NUMBERS}
+
+${COUNTED}`),
+      { ul: [
+        "`Numbers()` never ends. So a program that finishes has already shown that nobody tried to read it all.",
+        "Building the query asks for **nothing** (D1.2). Two results need the numbers 1 to 6. Walking the query a second time reads six more.",
+        "This is .NET's own LINQ. Yours must give the same counts."
+      ] },
+      page("Rules"),
+      { h: "What each operator promises" },
+      { table: { head: ["Operator", "Asks the source", "Keeps", "Stops"], rows: [
+        ["`Where`", "until one item passes", "nothing", "when the source ends"],
+        ["`Select`", "once for each result", "nothing", "when the source ends"],
+        ["`Take(n)`", "at most n times. For 0, never", "a counter", "after n items, **without** asking for one more"],
+        ["`GroupBy`", "for everything, at the first `MoveNext`", "all items", "when the source ends"]
+      ] } },
+      { ul: [
+        "All four do nothing until they are walked, and start again at each walk.",
+        "All four refuse a null source or function **at once**, in the call itself. So each is two methods: a plain one that checks, and an iterator that works (D1.1).",
+        "`GroupBy` gives the groups in the order in which their keys **first appeared**, and the items of a group in the order of the source."
+      ] },
+      run("promises", "how much each one asks for, before the first result comes out", C`Try("Where", s => s.Where(n => n > 2));
+Try("Select", s => s.Select(n => n * 10));
+Try("Take(0)", s => s.Take(0));
+Try("GroupBy", s => s.GroupBy(n => n % 2).Select(g => g.Key));
+
+static void Try(string name, Func<IEnumerable<int>, IEnumerable<int>> build)
+{
+    var source = new Counted<int>([1, 2, 3, 4, 5]);
+    using IEnumerator<int> walk = build(source).GetEnumerator();
+    string first = walk.MoveNext() ? $"{walk.Current}" : "none";
+    Console.WriteLine($"{name}: first result {first}, asked {source.Asked}");
+}
+
+${COUNTED}`),
+      { h: "What the CSV reader promises" },
+      { ul: [
+        "A field ends at a comma or at the end of the line. A comma at the very end means that one more, **empty** field follows.",
+        "A field in double quotes may hold commas. The quotes are not part of the field.",
+        "Each field is a `ReadOnlySpan<char>` into the text. Once warmed up, reading allocates zero bytes."
+      ] },
+      page("Variations"),
+      { h: "An operator that LINQ does not have" },
+      run("every", "check at once, then hand over to a local iterator", C`var source = new Counted<int>(Numbers());
+Console.WriteLine($"{string.Join(" ", source.Every(4).Take(3))}: asked {source.Asked}");
+try { source.Every(0); }
+catch (ArgumentOutOfRangeException) { Console.WriteLine("refused before any walk"); }
+
+${NUMBERS}
+
+static class MoreLinq
+{
+    public static IEnumerable<T> Every<T>(this IEnumerable<T> source, int step)
+    {
+        ArgumentNullException.ThrowIfNull(source);
+        ArgumentOutOfRangeException.ThrowIfLessThan(step, 1);
+        return Walk();
+
+        IEnumerable<T> Walk()
+        {
+            int n = 0;
+            foreach (T item in source)
+                if (++n % step == 0) yield return item;
+        }
+    }
+}
+
+${COUNTED}`),
+      { ul: [
+        "This is the shape of every operator you will write. `this IEnumerable<T> source` makes it an extension method (9.6).",
+        "`foreach` inside the iterator gives you the rest: it asks for one item at a time, and when your caller stops early it disposes the source's enumerator."
+      ] },
+      { h: "Your name against LINQ's" },
+      run("query", "a Where of your own is used even by the query syntax", C`var words = new List<string> { "tea", "milk", "bun" };
+var shorts = from w in words where w.Length == 3 select w;
+Console.WriteLine(string.Join(" ", shorts));
+
+static class MiniLinq
+{
+    public static IEnumerable<T> Where<T>(this IEnumerable<T> source, Func<T, bool> test)
+    {
+        Console.WriteLine("(my Where)");
+        foreach (T item in source) if (test(item)) yield return item;
+    }
+}`),
+      { ul: [
+        "`where w.Length == 3` is only another way to write `.Where(w => w.Length == 3)`. The compiler looks for a method of that name.",
+        "It searches your own namespace first, and only then the ones you are `using`. So here your `Where` wins over `System.Linq`. If both came from a `using`, the call would be ambiguous (CS0121).",
+        "In the tasks the starter says `MiniLinq.Where(…)`, so that there is no doubt whose method runs."
+      ] },
+      { h: "Count for each key, in order of appearance" },
+      run("tally", "a dictionary to find, a list to remember the order", C`foreach (var (key, count) in Tally("banana split".Where(char.IsLetter)))
+    Console.Write($"{key}{count} ");
+Console.WriteLine();
+
+static List<(T Key, int Count)> Tally<T>(IEnumerable<T> source) where T : notnull
+{
+    var place = new Dictionary<T, int>();
+    var order = new List<(T Key, int Count)>();
+    foreach (T item in source)
+    {
+        if (!place.TryGetValue(item, out int at))
+        {
+            at = place[item] = order.Count;
+            order.Add((item, 0));
+        }
+        order[at] = (item, order[at].Count + 1);
+    }
+    return order;
+}`),
+      { ul: [
+        "The order in which a `Dictionary` lists its keys is **not** promised (4.3). The list keeps the promise.",
+        "`GroupBy` is the same with a list of items in place of a count. A group must be an `IGrouping<TKey, T>`: a sequence that also has a `Key`."
+      ] },
+      { h: "The fields of a plain line" },
+      run("fields", "a ref struct for foreach, as in D1.9, that gets the last field right", C`foreach (string line in new[] { "maths,2,90", "it,,", "" })
+{
+    foreach (ReadOnlySpan<char> field in new Fields(line)) Console.Write($"[{field}]");
+    Console.WriteLine();
+}
+
+ref struct Fields(ReadOnlySpan<char> line)
+{
+    private ReadOnlySpan<char> rest = line;
+    private bool done;
+    public ReadOnlySpan<char> Current { get; private set; }
+    public Fields GetEnumerator() => this;
+
+    public bool MoveNext()
+    {
+        if (done) return false;
+        int comma = rest.IndexOf(',');
+        Current = comma < 0 ? rest : rest[..comma];
+        if (comma < 0) done = true;
+        else rest = rest[(comma + 1)..];
+        return true;
+    }
+}`),
+      { ul: [
+        "\"Is `rest` empty?\" is the wrong question: after `it,,` it is empty, and one more field is due. The flag `done` says it plainly.",
+        "Your reader also needs the quotes: when a field **starts** with `\"`, look for the closing one, and only then for the comma."
+      ] },
+      { h: "Find the column, then add it up" },
+      run("measure", "the same total with Split and with spans", C`string text = string.Join("\n", Enumerable.Range(1, 200).Select(i => $"row {i},{i % 7},x"));
+int split = 0, spans = 0;
+long splitBytes = Bytes(() => { split = WithSplit(text); });
+long spanBytes = Bytes(() => { spans = WithSpans(text); });
+Console.WriteLine($"Split: {split}, {(splitBytes == 0 ? "nothing" : "allocates")}");
+Console.WriteLine($"spans: {spans}, {(spanBytes == 0 ? "nothing" : "allocates")}");
+Console.WriteLine($"Split needs over 20 bytes for each row: {splitBytes > 200 * 20}");
+
+static int WithSplit(string text) => text.Split('\n').Sum(line => int.Parse(line.Split(',')[1]));
+
+static int WithSpans(ReadOnlySpan<char> text)
+{
+    int total = 0;
+    foreach (Range line in text.Split('\n'))
+    {
+        ReadOnlySpan<char> rest = text[line];
+        rest = rest[(rest.IndexOf(',') + 1)..];
+        total += int.Parse(rest[..rest.IndexOf(',')]);
+    }
+    return total;
+}
+${BYTES}`),
+      { h: "Totals for each name, still with no string" },
+      run("lookup", "a dictionary of strings that can be asked with a span", C`var hours = new Dictionary<string, int> { ["maths"] = 0, ["it"] = 0 };
+string text = "maths,2\nit,1\nmaths,3";
+
+void AddUp()
+{
+    var bySpan = hours.GetAlternateLookup<ReadOnlySpan<char>>();
+    ReadOnlySpan<char> all = text;
+    foreach (Range r in all.Split('\n'))
+    {
+        ReadOnlySpan<char> line = all[r];
+        int comma = line.IndexOf(',');
+        bySpan[line[..comma]] += int.Parse(line[(comma + 1)..]);
+    }
+}
+
+AddUp();
+Console.WriteLine($"maths {hours["maths"]}, it {hours["it"]}");
+Console.WriteLine(Bytes(AddUp) == 0 ? "nothing" : "allocates");
+${BYTES}`),
+      { ul: [ "`GetAlternateLookup` (.NET 9) finds a `string` key from a span. Only a key that is **new** has to become a string, once." ] },
+      page("Under the hood"),
+      { h: "What your LINQ costs" },
+      run("cost", "the operators cost the same for 10 items and for 1,000", C`int[] few = new int[10], many = new int[1000];
+int seen = 0;
+long a = Bytes(() => { foreach (int x in Keep(few, x => x == 0)) seen++; });
+long b = Bytes(() => { foreach (int x in Keep(many, x => x == 0)) seen++; });
+Console.WriteLine($"{(a == 0 ? "nothing" : "something")}, and {(a == b ? "the same" : "more")} for the longer one");
+
+static IEnumerable<T> Keep<T>(IEnumerable<T> source, Func<T, bool> test)
+{
+    foreach (T item in source) if (test(item)) yield return item;
+}
+${BYTES}`),
+      { ul: [
+        "Each operator makes one iterator object for a walk, and `foreach` over an array through `IEnumerable<T>` makes an enumerator. The **items** cost nothing extra. That is the good side of being lazy.",
+        "`Split` is different: its cost grows with the text, since every field becomes a string.",
+        "`GroupBy` keeps every item, so it grows with the source. It has no other choice: the last item may belong to the first group.",
+        ".NET's own operators do the same work, with short cuts for arrays, lists and pairs such as `Where(…).Select(…)`."
+      ] },
+      page("Pitfalls"),
+      { h: "A Take that asks for one too many" },
+      run("pit-take", "right answer, wrong count", C`var source = new Counted<int>(Numbers());
+Console.WriteLine($"{string.Join(" ", TakeSome(source, 3))}: asked {source.Asked}");
+
+static IEnumerable<T> TakeSome<T>(IEnumerable<T> source, int count)
+{
+    foreach (T item in source)
+    {
+        if (count-- == 0) yield break;
+        yield return item;
+    }
+}
+
+${NUMBERS}
+
+${COUNTED}`),
+      "It fetches the fourth item only to find that it is not wanted. If the source is a keyboard or a network, the program waits for something it does not need. Stop **after** the last item, before the loop asks again.",
+      { h: "Two Wheres from two usings — CS0121" },
+      run("pit-ambiguous", "MiniLinq is in a namespace, so it no longer comes first", C`using MiniLinq;
+
+var xs = new List<int> { 1, 2, 3 };
+Console.WriteLine(xs.Where(x => x > 1).Count());
+
+namespace MiniLinq
+{
+    static class Operators
+    {
+        public static IEnumerable<T> Where<T>(this IEnumerable<T> source, Func<T, bool> test)
+        {
+            foreach (T item in source) if (test(item)) yield return item;
+        }
+    }
+}`),
+      "Call it by its class, `Operators.Where(xs, …)`, or give your operator a name that LINQ does not have.",
+      { h: "Measuring with a span — CS8175" },
+      run("pit-lambda", "a span may not be captured by the lambda you measure", C`ReadOnlySpan<char> line = "4,5";
+int comma = 0;
+Console.WriteLine(Bytes(() => { comma = line.IndexOf(','); }));
+${BYTES}`),
+      "Capture the **string**, and make the span inside the lambda, or pass the string to a method that takes a span.",
+      { h: "A quote that never closes — ArgumentOutOfRangeException" },
+      run("pit-quote", "IndexOf says -1, and the slice believes it", C`ReadOnlySpan<char> line = "\"Smith, Ada,91";
+int close = line[1..].IndexOf('"');
+Console.WriteLine($"closing quote at {close}");
+ReadOnlySpan<char> name = line.Slice(1, close);
+Console.WriteLine(name.ToString());`),
+      "Test for -1. Then decide: a FormatException that names the line, or the rest of the line as the field.",
+      { h: "The first run is not free" },
+      run("pit-warm", "one measurement, taken at the first call", C`string[]? names = null;
+int length = 0;
+Action work = () =>
+{
+    names ??= ["Mon", "Tue", "Wed"];
+    length = names[1].Length;
+};
+
+for (int i = 1; i <= 3; i++)
+{
+    long before = GC.GetAllocatedBytesForCurrentThread();
+    work();
+    long used = GC.GetAllocatedBytesForCurrentThread() - before;
+    Console.WriteLine($"run {i}: {(used == 0 ? "nothing" : "allocates")}");
+}`),
+      { ul: [
+        "The first run prepares things that are kept: here an array, elsewhere a table inside the library.",
+        "The runtime may also add a few bytes of its own to an **early** run, while it improves the code. So one warm-up (D1.7) is not always enough.",
+        "`Bytes` in this lesson therefore runs the work ten times and takes the **smallest** answer. What your code allocates itself is in every run, so it cannot hide."
+      ] },
+      page("Choosing"),
+      { table: { head: ["The job", "Use"], rows: [
+        ["most code, most days", "LINQ from .NET. It is tested, and quick enough"],
+        ["a step that LINQ lacks, used in several places", "an operator of your own"],
+        ["text read once, or a small file", "`Split`. Everybody can read it"],
+        ["millions of lines, or a loop that must not disturb the collector", "spans, with a measurement beside them"],
+        ["CSV from other people", "a tested CSV library. Doubled quotes and line breaks inside a field are waiting for you"]
+      ] } },
+      page("Connections"),
+      { ul: [
+        "**Back:** 9.8 and 9.9 LINQ; 9.11 and D1.1 `yield`; D1.2 deferred execution; D1.7 counting allocations; D1.9 spans; D1.10 `where TKey : notnull`.",
+        "**Next:** 11.1 reads the text from a file; module D3 measures time as well as memory.",
+        "**AQA:** 4.12.2.1 map, filter and reduce as higher-order functions: `Select` is map and `Where` is filter; 4.2.1.2 arrays."
+      ] },
+      page("Good practice"),
+      { ul: [
+        "Compare your operator with the library's: same input, same output, same count.",
+        "Test the edges: an empty source, `Take(0)`, a walk that stops early, a second walk.",
+        "Keep the slow and clear version beside the fast one, in a test. It tells you when the fast one is wrong.",
+        "Say in a comment that a method allocates nothing, and keep the measurement that proves it. Remember that the work it measures runs ten times."
+      ] },
+      page("Practise"),
+      { ul: [ "**Tasks, in order:** *MiniLinq: Where, Select and Take*, *MiniLinq: GroupBy*, then *A CSV reader that allocates nothing*." ] },
+      page("Quick reference"),
+      run("qr", "an operator, in its two halves", C`Console.WriteLine(string.Join(" ", new[] { 5, 6, 7 }.WithPlace()));
+
+static class MoreLinq
+{
+    public static IEnumerable<string> WithPlace<T>(this IEnumerable<T> source)
+    {
+        ArgumentNullException.ThrowIfNull(source);
+        return Walk(source);
+
+        static IEnumerable<string> Walk(IEnumerable<T> source)
+        {
+            int n = 0;
+            foreach (T item in source) yield return $"{++n}:{item}";
+        }
+    }
+}`),
+      { ul: [
+        "Check in the plain method. `yield` in the inner one.",
+        "`Take`: nothing for 0, and stop before asking again.",
+        "`GroupBy`: a dictionary to find a group, a list for the order, `IGrouping<TKey, T>` for the type.",
+        "A CSV line: `rest`, `IndexOf(',')`, a `done` flag. Quotes first, comma second."
+      ] },
+      { table: { head: ["Error", "Means", "Page"], rows: [
+        ["CS0121", "your operator and LINQ's both come from a `using`", "Pitfalls"],
+        ["CS8175", "a span captured by a lambda", "Pitfalls"],
+        ["ArgumentOutOfRangeException", "a slice made from an IndexOf of -1", "Pitfalls"]
+      ] } }
+    ],
+    practice: {
+      predict: [
+        { id: "p1", src: C`var source = new Counted<int>(Numbers());
+var q = source.Select(n => n * n).Where(n => n % 2 == 0).Take(2);
+Console.WriteLine($"{source.Asked}, {string.Join(" ", q)}, {source.Asked}");
+
+${NUMBERS}
+
+${COUNTED}`, why: "The even squares are 4 and 16, from 2 and 4. So the source is asked for 1, 2, 3 and 4, and only when the query is walked.", concepts: ["proving-lazy"] },
+        { id: "p2", src: C`foreach (var g in "to be or not to be".Split(' ').GroupBy(w => w[0]))
+    Console.Write($"{g.Key}:{string.Join("+", g)} ");
+Console.WriteLine();`, why: "Groups come in the order in which their keys first appear, not in alphabetical order.", concepts: ["own-groupby"] },
+        { id: "p3", src: C`ReadOnlySpan<char> line = "a,,c,";
+int fields = 1;
+foreach (char ch in line) if (ch == ',') fields++;
+int last = line.LastIndexOf(',');
+Console.WriteLine($"{fields} fields, the last has {line[(last + 1)..].Length} characters");`, why: "Three commas separate four fields. After the last comma there is still a field, and it is empty.", concepts: ["csv-spans"] }
+      ],
+      fill: [
+        { id: "f1", q: "Fill the gap so that the check happens in the call and the work happens later.", src: C`var q = Repeat("la", 3);
+Console.WriteLine(string.Join(" ", q));
+
+static IEnumerable<string> Repeat(string text, int times)
+{
+    ArgumentOutOfRangeException.ThrowIfNegative(times);
+    @@ Walk();
+
+    IEnumerable<string> Walk()
+    {
+        for (int i = 0; i < times; i++) yield return text;
+    }
+}`, out: "la la la", answer: "return", concepts: ["own-linq"] },
+        { id: "f2", q: "Fill the gap so that the rest of the line starts after the comma.", src: C`ReadOnlySpan<char> rest = "tea,120";
+int comma = rest.IndexOf(',');
+rest = rest[@@..];
+Console.WriteLine(int.Parse(rest));`, out: "120", answer: "(comma + 1)", concepts: ["csv-spans"] }
+      ],
+      bug: [
+        { id: "b1", q: "Until should stop at the first word that passes the test and ask for no more: it should print asked 2.", src: C`var source = new Counted<string>(["go", "stop", "go", "go"]);
+foreach (string w in Until(source, w => w == "stop")) { }
+Console.WriteLine($"asked {source.Asked}");
+
+static IEnumerable<T> Until<T>(IEnumerable<T> source, Func<T, bool> test)
+{
+    bool found = false;
+    foreach (T item in source)
+    {
+        if (test(item)) found = true;
+        if (!found) yield return item;
+    }
+}
+
+${COUNTED}`, out: "asked 2", fixedText: "prints asked 2", why: "The loop goes on to the end of the source and only hides what it reads. Write if (test(item)) yield break;.", concepts: ["proving-lazy", "own-linq"] },
+        { id: "b2", q: "The line has three fields, and the last is empty: it should print 3.", src: C`ReadOnlySpan<char> rest = "it,2,";
+int fields = 0;
+while (!rest.IsEmpty)
+{
+    int comma = rest.IndexOf(',');
+    fields++;
+    rest = comma < 0 ? default : rest[(comma + 1)..];
+}
+Console.WriteLine(fields);`, out: "3", fixedText: "prints 3", why: "After the last comma rest is empty, but a field is still to come. Keep a flag that is set when no comma was found.", concepts: ["csv-spans"] }
+      ]
+    },
+    flashcards: [
+      ["How do you prove that a query is lazy?", "Give it a source that counts how often it is asked, and look before and after the walk."],
+      ["Why is a LINQ operator written as two methods?", "The plain one checks its arguments at once. The iterator inside it runs only when walked."],
+      ["What must Take(n) not do after the n-th item?", "Ask the source for another one."],
+      ["In what order does GroupBy give its groups?", "In the order in which each key first appears in the source."],
+      ["Why must GroupBy read the whole source before the first group?", "The last item may still belong to the first group."],
+      ["Which interface is a group?", "`IGrouping<TKey, T>`: a sequence of items with a `Key`."],
+      ["Why does your own Where win over System.Linq in the same namespace?", "The compiler looks in the enclosing namespaces before it looks at the usings."],
+      ["How many fields has the CSV line `a,b,`?", "Three. The last one is empty."],
+      ["Does a lazy Where allocate more for a longer source?", "No. It makes its iterator once for each walk, whatever the length."],
+      ["Why keep the simple Split version of a fast reader?", "As a test: it shows when the fast one gives a wrong answer."]
+    ],
+    quiz: [
+      { q: "`source.Where(n => n > 10).Take(1)` is walked, and the source counts 1, 2, 3… How often is it asked?", opts: ["1", "10", "11", "12"], ans: 2, why: "The first number over 10 is 11. Take stops as soon as it has handed that on." },
+      { q: "A `GroupBy` of your own works through the source inside the call and returns a finished list. What is different from LINQ's?", opts: ["the groups come out unsorted", "the source is read too early", "the items lose their order", "each key appears twice"], ans: 1, why: "LINQ waits for the first MoveNext. An early reading misses items added later, and costs time even if nobody walks the result." },
+      { q: "Your `Take` checks `count < 1` inside the iterator and throws there. When does the caller see the exception?", opts: ["at the first MoveNext", "when calling Take", "when compiling", "when the walk ends"], ans: 0, why: "Code in an iterator runs only when it is walked. A check belongs in the plain method around it." },
+      { q: "A reader made of spans still allocates. Which line is the likely cause?", opts: ["`rest = rest[(at + 1)..];`", "`if (field.IsEmpty) continue;`", "`total += int.Parse(field);`", "`names.Add(field.ToString());`"], ans: 3, why: "ToString makes a new string for each field. Slicing, testing and parsing a span make nothing." },
+      { q: "`\"Smith, Ada\",91` is cut with `Split(',')`. How many parts come out?", opts: ["2, without quotes", "2, with quotes", "3", "1"], ans: 2, why: "Split knows nothing about quotes, so it also cuts at the comma inside the name." }
+    ]
+  });
+  K.add({ tasks: {
+    "D1.14-lazy": { lesson: "D1.14", title: "MiniLinq: Where, Select and Take", tier: "core", minutes: 30, concepts: ["own-linq", "proving-lazy"],
+      statement: ["Write a static class `MiniLinq` with your own `Where`, `Select` and `Take`, as extension methods on `IEnumerable<T>`, with `yield return`. They must refuse a null source or function with an `ArgumentNullException` **in the call**, and do nothing else until they are walked.", "The starter builds a query from each line, over a source that never ends. `div 3 take 2` means: keep the multiples of 3, then take two. `times 10` multiplies each by 10. It prints the results and how often the source had been asked: before the walk, after one walk, and after two.", "`Take` must ask for nothing when the count is 0 or less, and never for one item too many. Stop at an empty line."],
+      starter: C`Console.WriteLine($"checked at once:{Refuses("Where", () => MiniLinq.Where<int>(null!, n => true))}"
+    + Refuses("Select", () => MiniLinq.Select<int, int>(Numbers(), null!))
+    + Refuses("Take", () => MiniLinq.Take<int>(null!, 1)));
+
+string? line;
+while ((line = Console.ReadLine()) is not null && line != "")
+{
+    var source = new Counted<int>(Numbers());
+    IEnumerable<int> query = source;
+    string[] p = line.Split(' ');
+    for (int i = 0; i < p.Length; i += 2)
+    {
+        int k = int.Parse(p[i + 1]);
+        query = p[i] switch
+        {
+            "div" => MiniLinq.Where(query, n => n % k == 0),
+            "times" => MiniLinq.Select(query, n => n * k),
+            _ => MiniLinq.Take(query, k)
+        };
+    }
+    int before = source.Asked;
+    string results = string.Join(" ", query);
+    int once = source.Asked;
+    foreach (int n in query) { }
+    Console.WriteLine($"[{results}] asked {before}, {once}, {source.Asked}");
+}
+
+static string Refuses(string name, Action call)
+{
+    try { call(); return ""; }
+    catch (ArgumentNullException) { return " " + name; }
+}
+
+${NUMBERS}
+
+${COUNTED}
+`,
+      examples: [{ stdin: "div 3 take 2\ntake 3 times 10", out: "checked at once: Where Select Take\n[3 6] asked 0, 6, 12\n[10 20 30] asked 0, 3, 6" }],
+      hidden: [{ stdin: "take 0\ntake -1 times 2", out: "checked at once: Where Select Take\n[] asked 0, 0, 0\n[] asked 0, 0, 0" }, { stdin: "take 7 div 2\ntimes 3 div 2 take 2 times 5\ntake 5 take 2", out: "checked at once: Where Select Take\n[2 4 6] asked 0, 7, 14\n[30 60] asked 0, 4, 8\n[1 2] asked 0, 2, 4" }],
+      rules: [uses(/static\s+class\s+MiniLinq\b/, "Write a static class MiniLinq."), uses(/yield\s+return[\s\S]*yield\s+return[\s\S]*yield\s+return[\s\S]*yield\s+return/, "Write each of the three with yield return.", "yield"), uses(/this\s+IEnumerable</, "Make them extension methods.", "this"), noUse(/\bEnumerable\s*\.|\bLinq\s*\.\s*Enumerable|\.ToList\s*\(|\.ToArray\s*\(/, "Write them yourself: no Enumerable, and no list in between.")],
+      hints: ["Each one is a pair: the public method checks with ArgumentNullException.ThrowIfNull and returns Walk(); a local function Walk() has the foreach and the yield return.", "Select has two type parameters: IEnumerable<TResult> Select<T, TResult>(this IEnumerable<T> source, Func<T, TResult> change).", "Take: if (count <= 0) yield break; before the loop. In it, yield return item; and then if (--left == 0) yield break;. Use a local variable for left, set in Walk, or a second walk starts at 0."],
+      answer: C`Console.WriteLine($"checked at once:{Refuses("Where", () => MiniLinq.Where<int>(null!, n => true))}"
+    + Refuses("Select", () => MiniLinq.Select<int, int>(Numbers(), null!))
+    + Refuses("Take", () => MiniLinq.Take<int>(null!, 1)));
+
+string? line;
+while ((line = Console.ReadLine()) is not null && line != "")
+{
+    var source = new Counted<int>(Numbers());
+    IEnumerable<int> query = source;
+    string[] p = line.Split(' ');
+    for (int i = 0; i < p.Length; i += 2)
+    {
+        int k = int.Parse(p[i + 1]);
+        query = p[i] switch
+        {
+            "div" => MiniLinq.Where(query, n => n % k == 0),
+            "times" => MiniLinq.Select(query, n => n * k),
+            _ => MiniLinq.Take(query, k)
+        };
+    }
+    int before = source.Asked;
+    string results = string.Join(" ", query);
+    int once = source.Asked;
+    foreach (int n in query) { }
+    Console.WriteLine($"[{results}] asked {before}, {once}, {source.Asked}");
+}
+
+static string Refuses(string name, Action call)
+{
+    try { call(); return ""; }
+    catch (ArgumentNullException) { return " " + name; }
+}
+
+${NUMBERS}
+
+${COUNTED}
+
+static class MiniLinq
+{
+    public static IEnumerable<T> Where<T>(this IEnumerable<T> source, Func<T, bool> test)
+    {
+        ArgumentNullException.ThrowIfNull(source);
+        ArgumentNullException.ThrowIfNull(test);
+        return Walk();
+
+        IEnumerable<T> Walk()
+        {
+            foreach (T item in source)
+                if (test(item)) yield return item;
+        }
+    }
+
+    public static IEnumerable<TResult> Select<T, TResult>(this IEnumerable<T> source, Func<T, TResult> change)
+    {
+        ArgumentNullException.ThrowIfNull(source);
+        ArgumentNullException.ThrowIfNull(change);
+        return Walk();
+
+        IEnumerable<TResult> Walk()
+        {
+            foreach (T item in source) yield return change(item);
+        }
+    }
+
+    public static IEnumerable<T> Take<T>(this IEnumerable<T> source, int count)
+    {
+        ArgumentNullException.ThrowIfNull(source);
+        return Walk();
+
+        IEnumerable<T> Walk()
+        {
+            if (count <= 0) yield break;
+            int left = count;
+            foreach (T item in source)
+            {
+                yield return item;
+                if (--left == 0) yield break;
+            }
+        }
+    }
+}` },
+    "D1.14-group": { lesson: "D1.14", title: "MiniLinq: GroupBy", tier: "core", minutes: 30, concepts: ["own-groupby", "proving-lazy", "own-linq"],
+      statement: ["Add the operator that cannot stream. Write `MiniLinq.GroupBy(source, key)`, which returns an `IEnumerable<IGrouping<TKey, T>>`, and a class of your own that is the `IGrouping<TKey, T>`.", "The groups come in the order in which their keys first appear, and the items in the order of the source. Nothing is read until the first group is asked for; then everything is.", "The first line is `letter`, `length` or `last`: what to group by. Then come words, one per line, up to an empty line. The starter prints each group, with how often the source has been asked."],
+      starter: C`string by = Console.ReadLine() ?? "";
+var words = new List<string>();
+string? line;
+while ((line = Console.ReadLine()) is not null && line != "") words.Add(line);
+
+if (by == "length") Show(words, w => w.Length);
+else if (by == "last") Show(words, w => w[^1]);
+else Show(words, w => w[0]);
+
+static void Show<TKey>(List<string> words, Func<string, TKey> key) where TKey : notnull
+{
+    var source = new Counted<string>(words);
+    IEnumerable<IGrouping<TKey, string>> groups = MiniLinq.GroupBy(source, key);
+    Console.WriteLine($"asked {source.Asked}");
+    foreach (IGrouping<TKey, string> g in groups)
+        Console.WriteLine($"{g.Key}: {string.Join(" ", g)} ({g.Count()}), asked {source.Asked}");
+}
+
+${COUNTED}
+`,
+      examples: [{ stdin: "letter\npear\nfig\nplum\napple\nfennel", out: "asked 0\np: pear plum (2), asked 5\nf: fig fennel (2), asked 5\na: apple (1), asked 5" }],
+      hidden: [{ stdin: "length\nto\nbe\nor\nnot\nto\nbee", out: "asked 0\n2: to be or to (4), asked 6\n3: not bee (2), asked 6" }, { stdin: "letter", out: "asked 0" }, { stdin: "last\ntea\nbun\nsoda\ntea", out: "asked 0\na: tea soda tea (3), asked 4\nn: bun (1), asked 4" }],
+      rules: [uses(/class\s+\w+\s*<[^>]+>\s*(\([^)]*\))?\s*:\s*IGrouping</, "Write a class that implements IGrouping."), uses(/yield\s+return\s+\w+\s*;[\s\S]*yield\s+return/, "Hand the groups out with yield return.", "yield"), noUse(/\bEnumerable\s*\.|\.ToLookup\s*\(|[^q\s]\s*\.\s*GroupBy\s*[<(]/, "Write it yourself: no Enumerable, ToLookup or LINQ's GroupBy.")],
+      hints: ["class Group<TKey, T>(TKey key) : IGrouping<TKey, T> has a Key, a List<T> to fill, and GetEnumerator, which returns the list's own. The old IEnumerable.GetEnumerator is needed too, as in Counted.", "public static IEnumerable<IGrouping<TKey, T>> GroupBy<T, TKey>(this IEnumerable<T> source, Func<T, TKey> key) where TKey : notnull", "In the iterator: a Dictionary<TKey, Group<TKey, T>> to find a group, and a List of the groups for the order. After the loop over the source: foreach (var g in order) yield return g;"],
+      answer: C`string by = Console.ReadLine() ?? "";
+var words = new List<string>();
+string? line;
+while ((line = Console.ReadLine()) is not null && line != "") words.Add(line);
+
+if (by == "length") Show(words, w => w.Length);
+else if (by == "last") Show(words, w => w[^1]);
+else Show(words, w => w[0]);
+
+static void Show<TKey>(List<string> words, Func<string, TKey> key) where TKey : notnull
+{
+    var source = new Counted<string>(words);
+    IEnumerable<IGrouping<TKey, string>> groups = MiniLinq.GroupBy(source, key);
+    Console.WriteLine($"asked {source.Asked}");
+    foreach (IGrouping<TKey, string> g in groups)
+        Console.WriteLine($"{g.Key}: {string.Join(" ", g)} ({g.Count()}), asked {source.Asked}");
+}
+
+${COUNTED}
+
+static class MiniLinq
+{
+    public static IEnumerable<IGrouping<TKey, T>> GroupBy<T, TKey>(this IEnumerable<T> source, Func<T, TKey> key) where TKey : notnull
+    {
+        ArgumentNullException.ThrowIfNull(source);
+        ArgumentNullException.ThrowIfNull(key);
+        return Walk();
+
+        IEnumerable<IGrouping<TKey, T>> Walk()
+        {
+            var found = new Dictionary<TKey, Group<TKey, T>>();
+            var order = new List<Group<TKey, T>>();
+            foreach (T item in source)
+            {
+                TKey k = key(item);
+                if (!found.TryGetValue(k, out Group<TKey, T>? group))
+                {
+                    found[k] = group = new Group<TKey, T>(k);
+                    order.Add(group);
+                }
+                group.Items.Add(item);
+            }
+            foreach (Group<TKey, T> group in order) yield return group;
+        }
+    }
+}
+
+class Group<TKey, T>(TKey key) : IGrouping<TKey, T>
+{
+    public TKey Key => key;
+    public List<T> Items { get; } = [];
+    public IEnumerator<T> GetEnumerator() => Items.GetEnumerator();
+    System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator() => GetEnumerator();
+}` },
+    "D1.14-csv": { lesson: "D1.14", title: "A CSV reader that allocates nothing", tier: "stretch", minutes: 40, concepts: ["csv-spans"],
+      statement: ["Write a `ref struct CsvFields` that walks the fields of one line with `foreach`. A field may stand in double quotes, and may then hold commas; `Current` leaves the quotes out. (No field holds a quote of its own, and every quote is closed.) A comma at the end means one more, empty field.", "Then write `static decimal Total(ReadOnlySpan<char> text, int column)`. The text is a whole CSV file: a header, then rows, with `\\n` between them. Add up one column, counted from 0. A field that is not a number counts as 0. Both must allocate **nothing**.", "The first line of the input is the column; the rest, up to an empty line, is the CSV. The starter shows the fields of the first row, and compares your total with one made by `Split`, which goes wrong at a comma inside quotes."],
+      starter: C`using System.Globalization;
+
+int column = int.Parse(Console.ReadLine() ?? "0");
+var lines = new List<string>();
+string? line;
+while ((line = Console.ReadLine()) is not null && line != "") lines.Add(line);
+string text = string.Join('\n', lines);
+
+foreach (ReadOnlySpan<char> field in new CsvFields(lines[1])) Console.Write($"[{field}]");
+Console.WriteLine();
+
+decimal fast = 0, slow = 0;
+long fastBytes = Bytes(() => { fast = Total(text, column); });
+long slowBytes = Bytes(() => { slow = SplitTotal(text, column); });
+Console.WriteLine($"spans: {fast}, {(fastBytes == 0 ? "allocates nothing" : "allocates")}");
+Console.WriteLine($"Split: {slow}, {(slowBytes == 0 ? "allocates nothing" : "allocates")}");
+
+static decimal SplitTotal(string text, int column) =>
+    text.Split('\n').Skip(1).Sum(row => row.Split(',') is var p && column < p.Length
+        && decimal.TryParse(p[column], NumberStyles.Number, CultureInfo.InvariantCulture, out decimal n) ? n : 0);
+${BYTES}
+`,
+      examples: [{ stdin: "1\nname,hours,room\n\"Smith, Ada\",2.5,B1\nKai,4,", out: "[Smith, Ada][2.5][B1]\nspans: 6.5, allocates nothing\nSplit: 4, allocates" }],
+      hidden: [{ stdin: "2\na,b,c\n1,,3\n4,5,\n7,8,x\n1,1,\"2\"", out: "[1][][3]\nspans: 5, allocates nothing\nSplit: 3, allocates" }, { stdin: "0\nn\n12", out: "[12]\nspans: 12, allocates nothing\nSplit: 12, allocates" }, { stdin: "3\na,b,c,d\n\"x,y\",\"\",\"p,q,r\",\"10.25\"\n,,,\n1,2,3,4", out: "[x,y][][p,q,r][10.25]\nspans: 14.25, allocates nothing\nSplit: 4, allocates" }],
+      rules: [uses(/ref\s+struct\s+CsvFields\b/, "CsvFields is a ref struct."), uses(/decimal\s+Total\s*\(\s*ReadOnlySpan<\s*char\s*>/, "Write Total(ReadOnlySpan<char> text, int column).", "total"), uses(/GetAllocatedBytesForCurrentThread/, "Keep the measuring method as it is.", "measure"), noUse(/\.ToString\s*\(|Substring|\.ToArray\s*\(|new\s+string\s*\(|Regex/, "No new strings or arrays: slice the text.")],
+      hints: ["Start from the ref struct Fields in the notes: rest, done, Current, GetEnumerator() => this, MoveNext().", "In MoveNext, when rest starts with '\"': int close = rest[1..].IndexOf('\"'); Current is rest.Slice(1, close), and rest goes on at close + 2. Then look for the comma in what is left: if there is none, done = true.", "Total: a loop over text.Split('\\n') gives the range of each line; skip the first. Count the fields with an int, and parse the one at column with decimal.TryParse(field, NumberStyles.Number, CultureInfo.InvariantCulture, out decimal n)."],
+      answer: C`using System.Globalization;
+
+int column = int.Parse(Console.ReadLine() ?? "0");
+var lines = new List<string>();
+string? line;
+while ((line = Console.ReadLine()) is not null && line != "") lines.Add(line);
+string text = string.Join('\n', lines);
+
+foreach (ReadOnlySpan<char> field in new CsvFields(lines[1])) Console.Write($"[{field}]");
+Console.WriteLine();
+
+decimal fast = 0, slow = 0;
+long fastBytes = Bytes(() => { fast = Total(text, column); });
+long slowBytes = Bytes(() => { slow = SplitTotal(text, column); });
+Console.WriteLine($"spans: {fast}, {(fastBytes == 0 ? "allocates nothing" : "allocates")}");
+Console.WriteLine($"Split: {slow}, {(slowBytes == 0 ? "allocates nothing" : "allocates")}");
+
+static decimal SplitTotal(string text, int column) =>
+    text.Split('\n').Skip(1).Sum(row => row.Split(',') is var p && column < p.Length
+        && decimal.TryParse(p[column], NumberStyles.Number, CultureInfo.InvariantCulture, out decimal n) ? n : 0);
+${BYTES}
+
+static decimal Total(ReadOnlySpan<char> text, int column)
+{
+    decimal total = 0;
+    bool header = true;
+    foreach (Range row in text.Split('\n'))
+    {
+        if (header) { header = false; continue; }
+        int at = 0;
+        foreach (ReadOnlySpan<char> field in new CsvFields(text[row]))
+        {
+            if (at++ != column) continue;
+            if (decimal.TryParse(field, NumberStyles.Number, CultureInfo.InvariantCulture, out decimal n)) total += n;
+            break;
+        }
+    }
+    return total;
+}
+
+ref struct CsvFields(ReadOnlySpan<char> line)
+{
+    private ReadOnlySpan<char> rest = line;
+    private bool done;
+    public ReadOnlySpan<char> Current { get; private set; }
+    public CsvFields GetEnumerator() => this;
+
+    public bool MoveNext()
+    {
+        if (done) return false;
+        int comma;
+        if (rest is ['"', ..])
+        {
+            int close = rest[1..].IndexOf('"');
+            Current = rest.Slice(1, close);
+            rest = rest[(close + 2)..];
+            comma = rest.IndexOf(',');
+        }
+        else
+        {
+            comma = rest.IndexOf(',');
+            Current = comma < 0 ? rest : rest[..comma];
+        }
+        if (comma < 0) done = true;
+        else rest = rest[(comma + 1)..];
+        return true;
+    }
+}` }
+  }, cards: {
+    "uD114-operator": { title: "One operator of your own", lesson: "D1.14", concepts: ["own-linq"], kind: "write",
+      vary: function (r, n) {
+        var k = 2 + r(3), v = [
+          ["Drop", "int count", "leaves out the first `count` items and gives the rest", ".Drop(" + k + ")", function (xs) { return xs.slice(k); }, "int seen = 0;\n        foreach (T item in source)\n            if (++seen > count) yield return item;"],
+          ["Until", "Func<T, bool> test", "gives items up to the first one that passes `test`. That one is left out, and nothing after it is asked for", ".Until(x => x > " + (20 + k) + ")", function (xs) { var i = xs.findIndex(function (x) { return x > 20 + k; }); return i < 0 ? xs : xs.slice(0, i); }, "foreach (T item in source)\n        {\n            if (test(item)) yield break;\n            yield return item;\n        }"],
+          ["Doubled", "int times", "gives every item `times` times in a row", ".Doubled(" + k + ")", function (xs) { return [].concat.apply([], xs.map(function (x) { return Array(k).fill(x); })); }, "foreach (T item in source)\n            for (int i = 0; i < times; i++) yield return item;"]
+        ][n % 3];
+        var lists = [[4 + r(9), 30 + r(9), 1 + r(9), 40 + r(9), 2], [7 + r(9)], [50, 3, 8, 9]];
+        var starter = "int[] xs = (Console.ReadLine() ?? \"\").Split(' ').Select(int.Parse).ToArray();\nConsole.WriteLine(string.Join(\" \", xs" + v[3] + "));\n";
+        return { prompt: "Write an extension method `" + v[0] + "<T>(this IEnumerable<T> source, " + v[1] + ")` with `yield return`. It " + v[2] + ".", label: v[0], params: [v[0], String(k)], starter: starter,
+          cases: lists.map(function (xs) { return { stdin: xs.join(" "), out: v[4](xs).join(" ") }; }),
+          rules: [{ id: "yield", test: function (s) { return /yield\s+return/.test(s) && /this\s+IEnumerable</.test(s) && !/\.(Skip|TakeWhile|SelectMany|ToList)\s*\(/.test(s); }, msg: "Write an extension method with yield return, and no LINQ inside it." }],
+          hint: "public static IEnumerable<T> " + v[0] + "<T>(this IEnumerable<T> source, …) in a static class, with a foreach over source.",
+          answer: starter + "\nstatic class Mine\n{\n    public static IEnumerable<T> " + v[0] + "<T>(this IEnumerable<T> source, " + v[1] + ")\n    {\n        " + v[5] + "\n    }\n}" };
+      } },
+    "uD114-asked": { title: "How far is the source read?", lesson: "D1.14", concepts: ["proving-lazy"], kind: "predict",
+      vary: function (r, n) {
+        var k = 2 + r(3), t = 2 + r(2), q = [["filter, then take", ".Where(n => n % " + k + " == 0).Take(" + t + ")"], ["take, then filter", ".Take(" + (k * t + 1) + ").Where(n => n % " + k + " == 0)"], ["take, then sort", ".Take(" + (3 + k) + ").OrderByDescending(n => n).Take(" + t + ")"], ["skip, then take", ".Skip(" + k + ").Take(" + t + ")"]][n % 4];
+        return { prompt: "What does this print?", label: q[0], params: [],
+          src: "var source = new Counted<int>(Numbers());\nvar query = source" + q[1] + ";\nConsole.WriteLine(source.Asked);\nConsole.WriteLine(string.Join(\" \", query));\nConsole.WriteLine(source.Asked);\n\n" + NUMBERS + "\n\n" + COUNTED,
+          hint: "Nothing is asked for until the query is walked. Take stops the walk when it has enough. A sort reads all it can get." };
+      } },
+    "uD114-group": { title: "Group in order of appearance", lesson: "D1.14", concepts: ["own-groupby"], kind: "write",
+      vary: function (r, n) {
+        var v = [["Sums", "the sum of its numbers", function (ys) { return ys.reduce(function (a, b) { return a + b; }, 0); }, "total + number", "0"], ["Counts", "how many numbers it has", function (ys) { return ys.length; }, "total + 1", "0"], ["Tops", "its largest number", function (ys) { return Math.max.apply(Math, ys); }, "Math.Max(total, number)", "int.MinValue"]][n % 3];
+        var pool = pick(r, [["tea", "bun", "pie"], ["red", "blue", "green"], ["maths", "it", "art"]]);
+        var mk = function (order) { return order.map(function (i) { return [pool[i], 1 + r(9)]; }); };
+        var sets = [mk([2, 0, 2, 1, 0]), mk([1]), mk([1, 2, 1, 1])];
+        var out = function (rows) { var keys = []; rows.forEach(function (x) { if (keys.indexOf(x[0]) < 0) keys.push(x[0]); }); return keys.map(function (q) { return q + " " + v[2](rows.filter(function (x) { return x[0] === q; }).map(function (x) { return x[1]; })); }).join("\n"); };
+        var starter = "var rows = new List<(string Key, int Number)>();\nstring? line;\nwhile ((line = Console.ReadLine()) is not null && line != \"\")\n    rows.Add((line.Split(' ')[0], int.Parse(line.Split(' ')[1])));\nforeach (var (key, value) in " + v[0] + "(rows)) Console.WriteLine($\"{key} {value}\");\n";
+        return { prompt: "Write `static List<(string Key, int Value)> " + v[0] + "(List<(string Key, int Number)> rows)`. For each key it gives " + v[1] + ". The keys come in the order in which they first appear. Do it without `GroupBy`.", label: v[0], params: [v[0]], starter: starter,
+          cases: sets.map(function (rows) { return { stdin: rows.map(function (x) { return x.join(" "); }).join("\n"), out: out(rows) }; }),
+          rules: [{ id: "byhand", test: function (s) { return !/GroupBy|ToLookup|AggregateBy|CountBy/.test(s); }, msg: "Group by hand: no GroupBy, ToLookup, CountBy or AggregateBy." }],
+          hint: "A Dictionary<string, int> says where a key stands in the result list. A key that is not in it yet goes to the end of the list.",
+          answer: starter + "\nstatic List<(string Key, int Value)> " + v[0] + "(List<(string Key, int Number)> rows)\n{\n    var place = new Dictionary<string, int>();\n    var result = new List<(string Key, int Value)>();\n    foreach (var (key, number) in rows)\n    {\n        if (!place.TryGetValue(key, out int at))\n        {\n            at = place[key] = result.Count;\n            result.Add((key, " + v[4] + "));\n        }\n        int total = result[at].Value;\n        result[at] = (key, " + v[3] + ");\n    }\n    return result;\n}" };
+      } },
+    "uD114-field": { title: "One field, no strings", lesson: "D1.14", concepts: ["csv-spans"], kind: "write",
+      vary: function (r, n) {
+        var sep = pick(r, [",", ";", "|", "\\t"]), real = sep === "\\t" ? "\t" : sep, last = n % 2 === 0, name = last ? "LastNumber" : "Number";
+        var a = 1 + r(90), b = 1 + r(90), c = 1 + r(90), at = 1 + r(2);
+        var rows = [["row", a, b, c], [b, c, a], ["x", "y", "z", c, a]];
+        var starter = "string line = Console.ReadLine() ?? \"\";\nint answer = 0;\nlong used = Bytes(() => { answer = " + name + "(line" + (last ? "" : ", " + at) + "); });\nConsole.WriteLine($\"{answer} {(used == 0 ? \"nothing\" : \"allocates\")}\");\n" + BYTES + "\n";
+        var val = function (row) { var x = last ? row[row.length - 1] : row[at]; return typeof x === "number" ? x : 0; };
+        return { prompt: "Write `static int " + name + "(ReadOnlySpan<char> line" + (last ? "" : ", int column") + ")`. The fields are separated by `" + sep + "`. Return the " + (last ? "last field" : "field at `column`, counted from 0,") + " as a number, or 0 when it is not one. It must allocate nothing.", label: name + ", separated by " + (sep === "\\t" ? "a tab" : sep), params: [name, sep], starter: starter,
+          cases: rows.map(function (row) { return { stdin: row.join(real), out: val(row) + " nothing" }; }),
+          rules: [{ id: "span", test: function (s) { return new RegExp("int\\s+" + name + "\\s*\\(\\s*ReadOnlySpan<\\s*char\\s*>").test(s); }, msg: "Take the line as a ReadOnlySpan<char>." }],
+          hint: last ? "LastIndexOf finds the last separator, and gives -1 when there is none: -1 + 1 is the start of the line. int.TryParse takes a span." : "foreach (Range r in line.Split('" + sep + "')) counts the fields. int.TryParse takes the slice line[r].",
+          answer: starter + (last
+            ? "\nstatic int LastNumber(ReadOnlySpan<char> line) =>\n    int.TryParse(line[(line.LastIndexOf('" + sep + "') + 1)..], out int n) ? n : 0;"
+            : "\nstatic int Number(ReadOnlySpan<char> line, int column)\n{\n    int at = 0;\n    foreach (Range r in line.Split('" + sep + "'))\n        if (at++ == column) return int.TryParse(line[r], out int n) ? n : 0;\n    return 0;\n}") };
       } }
   } });
 
