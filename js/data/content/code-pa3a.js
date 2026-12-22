@@ -788,4 +788,423 @@ print(f"p {extreme / len(gaps):.4f}")` }
         cases: [{ stdin: "", out: (1 - Math.pow(1 - a, k)).toFixed(3) + "\n" + (a / k).toFixed(5) }],
         answer: head + "print(f\"{1 - (1 - alpha) ** tests:.3f}\")\nprint(f\"{alpha / tests:.5f}\")" }; } }
   } });
+
+  /* ================================================================
+     PA3.3 Counts and fairness
+     ================================================================ */
+  K.add({ concepts: {
+    "da-chistat": { name: "The chi-squared statistic", lesson: "PA3.3", about: "how far counts are from what you expected" },
+    "da-chisim": { name: "Chi-squared by simulation", lesson: "PA3.3", about: "what chance gives, and degrees of freedom" },
+    "da-twoway": { name: "Two-way tables", lesson: "PA3.3", about: "are two categories independent?" }
+  } });
+
+  K.lesson("PA3.3", {
+    notes: [
+      page("The problem it solves"),
+      { ul: [
+        "You roll a die 120 times. A fair die should give each face about 20 times.",
+        "You get 13, 22, 16, 17, 18 and 34. (These rolls are made up.)",
+        "Six gaps, some up and some down. Is the die unfair, or is this ordinary chance?",
+        "The **chi-squared test** turns all the gaps into one number, and asks how often chance alone gives one that large."
+      ] },
+      page("Core idea"),
+      { ul: [
+        "**Observed** counts, O: what you got.",
+        "**Expected** counts, E: what the null hypothesis predicts. Here H₀ is \"the die is fair\", so each E is 120 / 6 = 20.",
+        "For each category, work out (O − E)² / E. Add them up. That is **chi-squared**, χ²."
+      ] },
+      run("stat", "chi-squared by hand", P`
+import numpy as np
+
+observed = np.array([13, 22, 16, 17, 18, 34])
+expected = np.full(6, observed.sum() / 6)
+parts = (observed - expected) ** 2 / expected
+print("expected", expected.tolist())
+print("parts   ", parts.round(2).tolist())
+print(f"chi-squared {parts.sum():.2f}")`),
+      { ul: [
+        "Squaring stops the ups and downs cancelling.",
+        "Dividing by E keeps it fair: 14 too many matters more when you expected 20 than when you expected 2,000.",
+        "The six gives 9.8 of the 13.9. It is where the die looks odd."
+      ] },
+      { p: "Is 13.9 large? Roll a fair die 120 times, 10,000 times over, and see:" },
+      run("sim", "what a fair die does", P`
+import numpy as np
+
+observed = np.array([13, 22, 16, 17, 18, 34])
+expected = 20
+chi = ((observed - expected) ** 2 / expected).sum()
+
+rng = np.random.default_rng(0)
+rolls = rng.multinomial(120, [1 / 6] * 6, size=10_000)
+print("one fair game", rolls[0].tolist())
+fair = ((rolls - expected) ** 2 / expected).sum(axis=1)
+
+extreme = (fair >= chi - 1e-9).sum()
+print(f"{extreme} of 10000 reach {chi:.1f}")
+print(f"p-value {(extreme + 1) / 10_001:.3f}")
+counts, _ = np.histogram(fair, bins=np.arange(0, 22))
+print(counts.tolist())`),
+      { ul: [ "`rng.multinomial(n, shares)` puts n things into categories at random, and returns the counts. With `size` it gives one row a repeat." ] },
+      { fig: { x: [0, 21], y: [0, 1700], h: 280, pad: { l: 44, r: 40 }, axes: { x: "χ²", y: "games" }, items: [
+        { bars: bars(0, 1, [324, 1123, 1480, 1542, 1332, 1128, 845, 628, 473, 343, 252, 176, 122, 81, 55, 28, 27, 13, 6, 7, 3]), fill: "accent", alpha: 0.35 },
+        { fn: "1329.8*x^1.5*exp(0-x/2)", from: 0, to: 21, c: "accent2", w: 2 },
+        { vline: 13.9, label: "observed, 13.9", c: "text" }
+      ], cap: "χ² for 10,000 games with a fair die. The curve is the chi-squared distribution with 5 degrees of freedom." } },
+      { ul: [ "A fair die reaches 13.9 in about 1.6% of games. At the 5% level you reject H₀: there is evidence that the die is not fair." ] },
+      page("Rules"),
+      { ul: [
+        "χ² is 0 when every count is exactly as expected. It is never negative.",
+        "Only a **large** χ² is evidence against H₀, so p is the share at or **above** yours. A gap up or down both make it larger.",
+        "The p-value means what it did in PA3.2: the chance, if H₀ is true, of a χ² at least this large.",
+        "Use **counts**, never percentages or averages.",
+        "Each thing is counted once, in one category, and does not affect the others.",
+        "The expected counts must add up to the same total as the observed ones."
+      ] },
+      { h: "Degrees of freedom" },
+      { ul: [
+        "The **degrees of freedom**, df, is the number of counts that are free to vary.",
+        "With 6 faces and a fixed total of 120, five counts fix the sixth. So df = categories − 1 = 5.",
+        "More categories give more gaps to add, so an ordinary χ² is larger. On average it equals df."
+      ] },
+      run("df", "ordinary chance, for 4, 6 and 10 categories", P`
+import numpy as np
+
+rng = np.random.default_rng(0)
+for k in [4, 6, 10]:
+    counts = rng.multinomial(20 * k, [1 / k] * k, size=10_000)
+    chi = ((counts - 20) ** 2 / 20).sum(axis=1)
+    top = np.percentile(chi, 95)
+    print(f"{k:>2} categories, df {k - 1}: mean {chi.mean():.1f}, 5% are above {top:.1f}")`),
+      { ul: [ "The same χ² of 13.9 would be ordinary for 10 categories, and rare for 4." ] },
+      page("Variations"),
+      { h: "Shares that are not equal" },
+      { ul: [ "A game says its prizes are 70% common, 25% rare and 5% epic. You count 200 of them." ] },
+      run("shares", "expected = total × share", P`
+import numpy as np
+
+observed = np.array([150, 40, 10])
+expected = observed.sum() * np.array([0.70, 0.25, 0.05])
+print("expected", expected.round(1).tolist())
+chi = ((observed - expected) ** 2 / expected).sum()
+
+rng = np.random.default_rng(1)
+fair = rng.multinomial(200, [0.70, 0.25, 0.05], size=10_000)
+sims = ((fair - expected) ** 2 / expected).sum(axis=1)
+p = ((sims >= chi - 1e-9).sum() + 1) / 10_001
+print(f"chi-squared {chi:.2f}, p = {p:.2f}")`),
+      { ul: [ "p is large. These counts are what the stated shares often give. That does not prove the shares are right." ] },
+      { h: "A two-way table" },
+      { ul: [
+        "Now each thing has **two** categories. 160 made-up students: which year, and how they travel.",
+        "H₀: the two are **independent**. The year tells you nothing about the travel.",
+        "Then each expected count is row total × column total / grand total."
+      ] },
+      run("twoway", "expected counts if year does not matter", P`
+import numpy as np
+
+#                   bus walk car
+table = np.array([[36, 24, 20],     # year 12
+                  [20, 36, 24]])    # year 13
+rows = table.sum(axis=1)
+cols = table.sum(axis=0)
+expected = np.outer(rows, cols) / table.sum()
+print(expected)
+chi = ((table - expected) ** 2 / expected).sum()
+df = (len(rows) - 1) * (len(cols) - 1)
+print(f"chi-squared {chi:.3f}, df {df}")`),
+      { ul: [
+        "`np.outer(a, b)` multiplies every item of `a` by every item of `b`, into a table.",
+        "df = (rows − 1) × (columns − 1). The totals fix the last row and the last column."
+      ] },
+      { p: "For the p-value, use the idea from PA3.2. If year does not matter, you may shuffle it:" },
+      run("shuffle", "5,000 shuffles of the travel labels", P`
+import numpy as np
+
+table = np.array([[36, 24, 20],
+                  [20, 36, 24]])
+expected = np.outer(table.sum(axis=1), table.sum(axis=0)) / table.sum()
+chi = ((table - expected) ** 2 / expected).sum()
+
+year = np.repeat([0, 0, 0, 1, 1, 1], table.ravel())     # one label a student
+travel = np.repeat([0, 1, 2, 0, 1, 2], table.ravel())
+rng = np.random.default_rng(0)
+extreme = 0
+for _ in range(5000):
+    cell = year * 3 + rng.permutation(travel)           # 0 to 5
+    mixed = np.bincount(cell, minlength=6).reshape(2, 3)
+    extreme += ((mixed - expected) ** 2 / expected).sum() >= chi - 1e-9
+print(f"p-value {(extreme + 1) / 5001:.3f}")`),
+      { ul: [ "The totals stay the same in every shuffle, so the expected counts do too.", "p is below 0.05: evidence that year and travel are linked. It does not say why." ] },
+      { h: "Small expected counts" },
+      { ul: [
+        "The smooth chi-squared curve is an **approximation**. It is good when the expected counts are large enough.",
+        "The usual rule: every **expected** count should be at least **5**. (It is about E, not O.)",
+        "If not, join categories that belong together, or simulate."
+      ] },
+      run("small", "false alarms when E is 0.4", P`
+import numpy as np
+
+shares = np.array([0.94, 0.02, 0.02, 0.02])
+rng = np.random.default_rng(0)
+limit = 7.815                                # the curve's 5% point for df 3
+for n in [20, 1000]:
+    e = n * shares
+    counts = rng.multinomial(n, shares, size=20_000)
+    chi = ((counts - e) ** 2 / e).sum(axis=1)
+    print(f"n {n:>4}, smallest E {e.min():.1f}: {(chi > limit).mean():.1%} rejected")`),
+      { ul: [ "It should be 5%. With 20 things it is nearly double." ] },
+      { h: "The same in SciPy" },
+      { ul: [ "SciPy knows the curve, so there is no simulation. It is not in the app: run this on your own computer." ] },
+      py("chisquare for one list, chi2_contingency for a table", P`
+import numpy as np
+from scipy import stats
+
+rolls = [13, 22, 16, 17, 18, 34]
+res = stats.chisquare(rolls)                 # equal expected counts, unless given
+print(f"die: chi2 = {res.statistic:.2f}, p = {res.pvalue:.4f}")
+
+res = stats.chisquare([150, 40, 10], f_exp=[140, 50, 10])
+print(f"prizes: chi2 = {res.statistic:.2f}, p = {res.pvalue:.4f}")
+
+travel = np.array([[36, 24, 20], [20, 36, 24]])
+res = stats.chi2_contingency(travel)
+print(f"travel: chi2 = {res.statistic:.3f}, df = {res.dof}, p = {res.pvalue:.4f}")
+
+pages = np.array([[30, 70], [44, 56]])
+for correction in [True, False]:
+    res = stats.chi2_contingency(pages, correction=correction)
+    print(f"pages, correction={correction}: chi2 = {res.statistic:.3f}, p = {res.pvalue:.4f}")
+
+try:
+    stats.chisquare([30, 70], f_exp=[40, 50])
+except ValueError as e:
+    print("totals of 100 and 90:", type(e).__name__)`),
+      text("what it prints", P`
+die: chi2 = 13.90, p = 0.0163
+prizes: chi2 = 2.71, p = 0.2574
+travel: chi2 = 7.335, df = 2, p = 0.0255
+pages, correction=True: chi2 = 3.625, p = 0.0569
+pages, correction=False: chi2 = 4.204, p = 0.0403
+totals of 100 and 90: ValueError`),
+      { ul: [
+        "The first three agree with the lesson's own numbers.",
+        "The **2 by 2** table gives two answers. With df = 1, `chi2_contingency` applies **Yates' correction** unless you say `correction=False`: it moves each observed count 0.5 towards its expected count.",
+        "That makes χ² smaller and p larger, so it is more cautious. Here it is the difference between 0.057 and 0.040.",
+        "It does nothing to larger tables. Say which you used, and choose before you look.",
+        "`chisquare` stops when the two totals differ. Your own NumPy version would not."
+      ] },
+      page("Under the hood"),
+      { ul: [
+        "When E is large, each gap (O − E) is close to normally distributed. The **chi-squared distribution** with df = k is the total of k squared standard normal values.",
+        "So for df = 1, χ² is the square of one normal value, and the normal distribution gives p. For df = 2, p is exactly e to the power −χ²/2."
+      ] },
+      run("exact", "SciPy's p-values, from the standard library", P`
+from math import exp, sqrt
+from statistics import NormalDist
+
+print(f"travel, df 2: {exp(-7.335 / 2):.4f}")
+
+table = [30, 70, 44, 56]
+expected = [37, 63, 37, 63]
+for move in [0.5, 0]:
+    chi = sum((abs(o - e) - move) ** 2 / e for o, e in zip(table, expected))
+    p = 2 * (1 - NormalDist().cdf(sqrt(chi)))
+    print(f"pages, moved {move}: {chi:.3f}, p = {p:.4f}")`),
+      page("Pitfalls"),
+      { h: "A comma missing in a table — SyntaxError" },
+      run("pit-comma", "between two numbers in a row", P`
+import numpy as np
+
+table = np.array([[36, 24 20],
+                  [20, 36, 24]])
+print(table.sum())`),
+      { h: "Totals that will not multiply — ValueError" },
+      run("pit-shape", "two totals against three: use np.outer", P`
+import numpy as np
+
+table = np.array([[36, 24, 20], [20, 36, 24]])
+print(table.sum(axis=1) * table.sum(axis=0) / table.sum())`),
+      { h: "Percentages in place of counts" },
+      run("pit-percent", "the same shares, a different answer", P`
+import numpy as np
+
+def chi(observed):
+    expected = observed.sum() / len(observed)
+    return ((observed - expected) ** 2 / expected).sum()
+
+print(f"{chi(np.array([240, 160])):.1f}")   # 400 answers
+print(f"{chi(np.array([60, 40])):.1f}")     # the same as percentages`),
+      { ul: [ "χ² grows with the number of things counted. Percentages throw that number away." ] },
+      { h: "Dividing by the observed counts" },
+      run("pit-observed", "a zero count breaks it, and the rest are wrong", P`
+import numpy as np
+
+observed = np.array([5, 25, 30])
+expected = np.array([20, 20, 20])
+print(f"{((observed - expected) ** 2 / observed).sum():.2f} is wrong")
+print(f"{((observed - expected) ** 2 / expected).sum():.2f} is right")`),
+      { h: "Expected counts with another total" },
+      run("pit-total", "check that the two totals match", P`
+import numpy as np
+
+observed = np.array([52, 48])
+expected = np.array([60, 60])
+print(observed.sum() == expected.sum())
+print(f"{((observed - expected) ** 2 / expected).sum():.2f}")`),
+      page("Choosing"),
+      { table: { head: ["You have", "Use"], rows: [
+        ["one list of counts, and expected shares", "chi-squared, df = categories − 1"],
+        ["a table of two categories", "chi-squared, df = (rows − 1)(columns − 1)"],
+        ["yes or no, against one stated chance", "a binomial test"],
+        ["expected counts under 5", "join categories, or simulate"],
+        ["measurements, not counts", "a test of means (PA3.2)"]
+      ] } },
+      page("Connections"),
+      { ul: [
+        "**Maths Statistics:** the binomial hypothesis test handles two categories, a success or not. Chi-squared handles many at once. (The chi-squared test itself is in Further Maths.)",
+        "**Back:** PA1.6 groups and counts; PA3.2 the p-value and the shuffle.",
+        "**Next:** PA3.4 looks at two **measurements** together. **Later:** PA3.5 tests a game's drop rates."
+      ] },
+      page("Good practice"),
+      { ul: [
+        "Fix the expected shares before you see the counts, from a rule or a claim.",
+        "Look at the parts, not only the total: they show which category is odd.",
+        "Report the counts, χ², df and p. The reader can then check you."
+      ] },
+      page("Practise"),
+      { ul: [ "**Tasks:** *Is it fair?*, *How often by chance?* and *Two categories*." ] },
+      page("Quick reference"),
+      { table: { head: ["You want", "Write"], rows: [
+        ["χ²", "`((o - e) ** 2 / e).sum()`"],
+        ["expected, from shares", "`o.sum() * shares`"],
+        ["expected, in a table", "`np.outer(rows, cols) / table.sum()`"],
+        ["simulated counts", "`rng.multinomial(n, shares, size=10_000)`"],
+        ["p by simulation", "`((sims >= chi - 1e-9).sum() + 1) / (len(sims) + 1)`"],
+        ["one list, in SciPy", "`stats.chisquare(o, f_exp=e)`"],
+        ["a table, in SciPy", "`stats.chi2_contingency(table)`"]
+      ] } }
+    ],
+    practice: {
+      predict: [
+        { id: "p1", src: P`
+import numpy as np
+o = np.array([12, 8, 10])
+e = np.array([10, 10, 10])
+print(((o - e) ** 2 / e).tolist())
+print(((o - e) ** 2 / e).sum().round(2), "df", len(o) - 1)`, why: "4 / 10 twice, and 0. Three categories leave two free.", concepts: ["da-chistat"] },
+        { id: "p2", src: P`
+import numpy as np
+table = np.array([[10, 20], [30, 40]])
+print(table.sum(axis=1).tolist(), table.sum(axis=0).tolist())
+print((np.outer(table.sum(axis=1), table.sum(axis=0)) / 100).tolist())`, why: "Row total × column total / 100: 30 × 40 / 100 = 12, and so on.", concepts: ["da-twoway"] },
+        { id: "p3", src: P`
+import numpy as np
+sims = np.array([0.4, 5.2, 1.1, 7.9, 2.6, 0.9, 3.3, 6.1, 1.8])
+print((sims >= 5.2).sum())
+print(((sims >= 5.2).sum() + 1) / (len(sims) + 1))`, why: "5.2, 7.9 and 6.1 are at least 5.2. Add 1 to both counts: 4 / 10.", concepts: ["da-chisim"] }
+      ],
+      fill: [ { id: "f1", q: "Fill the gap: the table of expected counts, before dividing by the total.", src: "import numpy as np\n\nrows, cols = np.array([40, 60]), np.array([50, 50])\nprint((np.@@(rows, cols) / 100).tolist())", out: "[[20.0, 20.0], [30.0, 30.0]]", answer: "outer", concepts: ["da-twoway"] } ],
+      bug: [ { id: "b1", q: "It should print chi-squared for these counts against 25 each: 4.0.", src: "import numpy as np\n\no = np.array([30, 20, 30, 20])\ne = np.full(4, 25)\nprint(float(((o - e) / e).sum()))", out: "4.0", fixedText: "prints 4.0", why: "Square each gap first: (o - e) ** 2 / e. Without it they cancel.", concepts: ["da-chistat"] } ]
+    },
+    flashcards: [
+      ["The chi-squared statistic?", "The sum of (O − E)² / E over the categories."],
+      ["df for one list of k categories with a fixed total?", "k − 1"],
+      ["df for a table with r rows and c columns?", "(r − 1)(c − 1)"],
+      ["Expected count in a two-way table?", "Row total × column total / grand total."],
+      ["What does H₀ say for a two-way table?", "The two categories are independent."],
+      ["The usual rule for small counts?", "Every expected count should be at least 5; if not, join categories or simulate."],
+      ["What does SciPy do to a 2 by 2 table unless told?", "Yates' correction: each observed count moves 0.5 towards its expected count, so p is larger."]
+    ],
+    quiz: [
+      { q: "A spinner has 8 equal parts. df for testing whether it is fair is…", opts: ["8", "7", "1", "the number of spins minus 1"], ans: 1, why: "Categories minus 1. The number of spins does not matter." },
+      { q: "χ² is exactly 0. That means…", opts: ["the test has failed", "H₀ has been shown to be certainly true", "p is 0", "every count equals its expected count"], ans: 3, why: "No gaps at all. p would be 1, and H₀ is still not proved." },
+      { q: "In a two-way table, a row total is 40, a column total 30 and the grand total 120. E is…", opts: ["10", "35", "70", "1,200"], ans: 0, why: "40 × 30 / 120." },
+      { q: "One category has O = 3 and E = 8. Is the rule about small counts broken?", opts: ["Yes, because 3 is less than 5", "Yes, because the gap is 5 or more", "No, because the rule is about E", "No, because the rule is only for tables"], ans: 2, why: "Expected counts should be at least 5. An observed one can be anything." }
+    ]
+  });
+
+  K.add({ tasks: {
+    "PA3.3-die": { lesson: "PA3.3", title: "Is it fair?", tier: "warm-up", minutes: 12, concepts: ["da-chistat"], requires: ["np-vector", "py-fstring"],
+      statement: ["Read one line of counts: how often each side of a die came up. The die may have any number of sides.", "If it is fair, every side has the same expected count. Print that count (one decimal place), chi-squared (two decimal places) and the degrees of freedom."],
+      starter: "import numpy as np\n\nobserved = np.array(input().split(), dtype=int)\n",
+      examples: [{ stdin: "8 12 9 11 6 14", out: "expected 10.0\nchi-squared 4.20\ndf 5" }],
+      hidden: [{ stdin: "61 39", out: "expected 50.0\nchi-squared 4.84\ndf 1" }, { stdin: "5 5 5 5", out: "expected 5.0\nchi-squared 0.00\ndf 3" }, { stdin: "0 9 4 7 3 10 2 5", out: "expected 5.0\nchi-squared 16.80\ndf 7" }],
+      hints: ["expected = observed.sum() / len(observed)", "Square each gap, divide by expected, then add.", "df is the number of sides minus 1."],
+      answer: P`
+import numpy as np
+
+observed = np.array(input().split(), dtype=int)
+expected = observed.sum() / len(observed)
+chi = ((observed - expected) ** 2 / expected).sum()
+print(f"expected {expected:.1f}")
+print(f"chi-squared {chi:.2f}")
+print("df", len(observed) - 1)` },
+    "PA3.3-chance": { lesson: "PA3.3", title: "How often by chance?", tier: "core", minutes: 20, concepts: ["da-chisim", "da-chistat"], requires: ["np-vector", "py-fstring"],
+      statement: ["Three lines: a seed, the observed counts, and the expected shares as percentages that add up to 100.", "Print chi-squared (two decimal places). Then simulate: take 5,000 sets of counts in **one** call, `rng.multinomial(n, shares, size=5000)`, with shares as fractions, so that your random numbers match the test's.", "Print the p-value to three decimal places: the share of sets whose chi-squared is at least yours, with 1 added to both counts. Compare with `chi - 1e-9`, because equal values can differ in the last decimal place."],
+      starter: "import numpy as np\n\nrng = np.random.default_rng(int(input()))\nobserved = np.array(input().split(), dtype=int)\nshares = np.array(input().split(), dtype=float) / 100\n",
+      examples: [{ stdin: "0\n150 40 10\n70 25 5", out: "chi-squared 2.71\np 0.258" }],
+      hidden: [{ stdin: "3\n20 10 8 12\n25 25 25 25", out: "chi-squared 6.64\np 0.086" }, { stdin: "8\n9 1\n50 50", out: "chi-squared 6.40\np 0.019" }, { stdin: "5\n10 20 30 40\n10 20 30 40", out: "chi-squared 0.00\np 1.000" }],
+      rules: [uses(/multinomial\s*\(/, "Simulate with rng.multinomial.")],
+      hints: ["expected = observed.sum() * shares", "Each row of the simulated counts is one set: (sims - expected) ** 2 / expected, then sum(axis=1).", "p is ((sim_chi >= chi - 1e-9).sum() + 1) / 5001."],
+      answer: P`
+import numpy as np
+
+rng = np.random.default_rng(int(input()))
+observed = np.array(input().split(), dtype=int)
+shares = np.array(input().split(), dtype=float) / 100
+n = observed.sum()
+expected = n * shares
+chi = ((observed - expected) ** 2 / expected).sum()
+sims = rng.multinomial(n, shares, size=5000)
+sim_chi = ((sims - expected) ** 2 / expected).sum(axis=1)
+extreme = (sim_chi >= chi - 1e-9).sum()
+print(f"chi-squared {chi:.2f}")
+print(f"p {(extreme + 1) / 5001:.3f}")` },
+    "PA3.3-table": { lesson: "PA3.3", title: "Two categories", tier: "core", minutes: 20, concepts: ["da-twoway", "da-chistat"], requires: ["np-array", "py-for"],
+      statement: ["Each line is one row of a two-way table of counts.", "Print the table of expected counts if the two categories are independent, one row a line, each count to one decimal place with a space between. Then print chi-squared (two decimal places) and the degrees of freedom.", "Last, print `small` if any **expected** count is under 5, and `ok` if not."],
+      starter: "import sys\n\nimport numpy as np\n\ntable = np.array([line.split() for line in sys.stdin], dtype=int)\n",
+      examples: [{ stdin: "36 24 20\n20 36 24", out: "28.0 30.0 22.0\n28.0 30.0 22.0\nchi-squared 7.34\ndf 2\nok" }],
+      hidden: [{ stdin: "30 70\n44 56", out: "37.0 63.0\n37.0 63.0\nchi-squared 4.20\ndf 1\nok" }, { stdin: "3 12\n17 28\n10 30", out: "4.5 10.5\n13.5 31.5\n12.0 28.0\nchi-squared 2.49\ndf 2\nsmall" }, { stdin: "8 2 10\n12 3 15", out: "8.0 2.0 10.0\n12.0 3.0 15.0\nchi-squared 0.00\ndf 2\nsmall" }],
+      hints: ["rows = table.sum(axis=1) and cols = table.sum(axis=0).", "expected = np.outer(rows, cols) / table.sum()", "df is (rows - 1) * (columns - 1), and expected.min() < 5 finds a small one."],
+      answer: P`
+import sys
+
+import numpy as np
+
+table = np.array([line.split() for line in sys.stdin], dtype=int)
+rows, cols = table.sum(axis=1), table.sum(axis=0)
+expected = np.outer(rows, cols) / table.sum()
+for row in expected:
+    print(" ".join(f"{e:.1f}" for e in row))
+print(f"chi-squared {((table - expected) ** 2 / expected).sum():.2f}")
+print("df", (len(rows) - 1) * (len(cols) - 1))
+print("small" if expected.min() < 5 else "ok")` }
+  } });
+
+  K.add({ cards: {
+    "pa33-stat": { lesson: "PA3.3", kind: "write", concepts: ["da-chistat"], vary: function (r) {
+      var k = 3 + r(4), e = [10, 20, 25, 50][r(4)], d = some(r, k - 1, -7, 7), chi;
+      d[0] = 3 + r(5); d[1] = -(1 + r(4)); d.push(-sum(d.slice(0, k - 1)));
+      if (Math.abs(d[k - 1]) >= e) { d = d.map(function (x, i) { return i === 0 ? 4 : i === 1 ? -4 : 0; }); }
+      chi = sum(d.map(function (x) { return x * x; })) / e;
+      var head = "import numpy as np\n\nobserved = np.array([" + d.map(function (x) { return e + x; }).join(", ") + "])\n";
+      return { prompt: "H₀ says that every category is equally likely. Print chi-squared to two decimal places, then the degrees of freedom.", starter: head,
+        cases: [{ stdin: "", out: chi.toFixed(2) + "\n" + (k - 1) }],
+        answer: head + "expected = observed.sum() / len(observed)\nprint(f\"{((observed - expected) ** 2 / expected).sum():.2f}\")\nprint(len(observed) - 1)" }; } },
+    "pa33-sim": { lesson: "PA3.3", kind: "write", concepts: ["da-chisim"], vary: function (r) {
+      var s = some(r, 19, 2, 140).map(function (x) { return x / 10; }), chi = s[r(19)], n = s.filter(function (x) { return x >= chi; }).length;
+      var head = "import numpy as np\n\nsims = np.array([" + s.join(", ") + "])\nchi = " + chi + "\n";
+      return { prompt: "`sims` holds chi-squared from 19 simulations in which H₀ is true. `chi` is the observed one. Print the p-value to two decimal places, with 1 added to both counts.", starter: head,
+        cases: [{ stdin: "", out: ((n + 1) / 20).toFixed(2) }],
+        answer: head + "print(f\"{((sims >= chi).sum() + 1) / (len(sims) + 1):.2f}\")" }; } },
+    "pa33-table": { lesson: "PA3.3", kind: "write", concepts: ["da-twoway"], vary: function (r) {
+      var a = some(r, 5, 8, 20), t = [a.slice(0, 3), a.slice(3)], i = r(2), j = r(3);
+      t[1].push(100 - sum(a));
+      var row = sum(t[i]), col = t[0][j] + t[1][j];
+      var head = "import numpy as np\n\ntable = np.array([" + t.map(function (x) { return "[" + x.join(", ") + "]"; }).join(", ") + "])\n";
+      return { prompt: "If the two categories are independent, what count do you expect in row " + i + ", column " + j + " (counting from 0)? Print it to two decimal places, then the table's degrees of freedom.", starter: head,
+        cases: [{ stdin: "", out: (row * col / 100).toFixed(2) + "\n2" }],
+        answer: head + "expected = np.outer(table.sum(axis=1), table.sum(axis=0)) / table.sum()\nprint(f\"{expected[" + i + ", " + j + "]:.2f}\")\nprint((table.shape[0] - 1) * (table.shape[1] - 1))" }; } }
+  } });
 })();
