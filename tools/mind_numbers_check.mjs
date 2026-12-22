@@ -99,6 +99,20 @@ const SUMS = {
       ];
     })(),
     rows: [1, 10, 50].map((s) => [s + "%"].concat([3, 10, 100].map((k) => (Number.isInteger(100 * s * k / (s * k + 100 - s)) ? "" : "about ") + share(s * k, 100 - s))))
+  },
+  "F2.5": {
+    /* her word is 90 times likelier if true; starts of 1 in 10, in 10,000 and in a billion; the
+       study's nine experiments and "more than 1,000"; the boss: 1 in 1,000 (0.1%) */
+    given: [90, 1, 10, 10000, 1000, 0.1, 0],
+    says: [
+      "90 × 90 = " + n(90 * 90), "gets you to about " + share(90, 999), "About " + share(90, 999) + ": up from 0.1%"
+    ],
+    rows: [
+      ["a deer", "1 in 10", "about " + share(90, 9)], ["a wolf", "1 in 10,000", "about " + share(90, 9999, 1)],
+      ["a dragon", "1 in a billion", "about 1 in " + Math.round((90 + 999999999) / 90 / 1e6) + " million"],
+      ["One friend", "about " + share(90, 9999, 1)], ["Two, separately", "about " + share(90 ** 2, 9999)], ["Three, separately", "about " + share(90 ** 3, 9999)],
+      ["Three, but two only heard it from the first", "still about " + share(90, 9999, 1)]
+    ]
   }
   /*NEXT*/
 };
@@ -110,7 +124,7 @@ function strings(v, key, out) {
   else if (v && typeof v === "object") Object.keys(v).forEach((k) => strings(v[k], k, out));
   return out;
 }
-const tokens = (t) => (t.replace(/\b[A-Z]\d+(\.\d+)*\b/g, " ").replace(/\b(1[5-9]|20)\d\d\b/g, " ").match(/\d[\d,]*(\.\d+)?/g) || []).map((x) => x.replace(/,/g, "").replace(/\.$/, ""));
+const tokens = (t) => (t.replace(/\b[A-Z]\d+(\.\d+)*\b/g, " ").replace(/\b(1[5-9]|20)\d\ds?\b/g, " ").match(/\d[\d,]*(\.\d+)?/g) || []).map((x) => x.replace(/,/g, "").replace(/\.$/, ""));
 
 let phrases = 0, numbers = 0;
 Object.values(M.LESSONS).filter((l) => l.unit === "F2").sort((a, b) => a.n - b.n).forEach((l) => {

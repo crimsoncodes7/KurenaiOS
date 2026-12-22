@@ -483,6 +483,98 @@
       } }
   });
 
+  /* ================= F2.5 Extraordinary claims (contested: a position) ================= */
+  C({ id: "extraordinary-claims", name: "Extraordinary claims", lesson: "F2.5", gist: "The less likely a claim was to begin with, the more evidence it takes to make it likely.",
+    keyPoints: ["An extraordinary claim starts with a very low credence", "The same evidence takes it less far up", "So it needs stronger evidence, or more of it, to become likely", "Low is not zero: enough evidence can still get there"],
+    cards: [["Why does an unlikely claim need stronger evidence?", "It starts from a lower credence, so the same clue leaves it lower. It takes more to make it likely."],
+      ["What goes wrong if you give a strange claim a credence of 0%?", "No evidence could ever move you, even if the claim turned out to be true."]],
+    links: [{ to: "base-rate", type: "starts from" }, { to: "updating", type: "is a case of" }] });
+  C({ id: "independent-evidence", name: "Independent evidence", lesson: "F2.5", gist: "Clues that could not both be wrong for the same reason.",
+    keyPoints: ["Two sources are independent if one's mistake doesn't cause the other's", "The strengths of independent clues multiply", "A copy of a clue adds nothing", "Many voices may trace back to one source"],
+    cards: [["When are two pieces of evidence independent?", "When a mistake in one would not also cause a mistake in the other."],
+      ["Ten sites repeat one post. How many pieces of evidence do you have?", "About one. The other nine are copies, and would be wrong for the same reason."]],
+    links: [{ to: "likelihood-ratio", type: "multiplies" }, { to: "extraordinary-claims", type: "can support" }, { to: "bandwagon", type: "guards against" }] });
+  R("extraordinary-claims", {
+    explain: { q: "Explain to a friend why you'd believe her about a deer but not, at first, about a wolf." } });
+  R("independent-evidence", {
+    explain: { q: "Explain to a friend why ten people saying the same thing might be only one piece of evidence." } });
+  L({ id: "F2.5", n: 5, unit: "F2", title: "Extraordinary claims", kind: "contested",
+    can: "Weigh a strange claim fairly, and take a position on how much evidence it should need.",
+    concepts: ["extraordinary-claims", "independent-evidence"], main: "extraordinary-claims", sittings: [2],
+    prompt: { q: "Should extraordinary claims need extraordinary evidence?", options: ["Yes: the stranger the claim, the more it needs", "Yes, but only because it starts lower", "No: every claim should meet the same standard", "It depends who decides what is extraordinary"] },
+    pages: [
+      { t: "Hook", kind: "hook", blocks: [
+        { story: "Your friend messages you from the park. She is honest, and she is careful. Version one: \"I just saw a deer!\" Version two: \"I just saw a wolf!\" Version three: \"I just saw a dragon!\" Same friend, same park, same word for it." },
+        { vote: { q: "Which would you believe on her word alone?", options: ["All three", "The deer and the wolf", "Only the deer", "None of them"] } }
+      ] },
+      { t: "The idea", blocks: [
+        { h: "Same clue, different start" },
+        { p: "Say that her message is 90 times likelier if she really saw it than if she didn't. That is strong evidence. Now watch where it lands." },
+        { table: { head: ["She says she saw", "Before her message", "After it"], rows: [["a deer", "1 in 10", "about 91%"], ["a wolf", "1 in 10,000", "about 0.9%"], ["a dragon", "1 in a billion", "about 1 in 11 million"]] } },
+        { list: ["You trusted her equally each time.", "The claims began in different places, so they ended in different places.", "For the wolf, \"she mistook a dog for one\" is still far likelier than \"there was a wolf\"."] },
+        { h: "How a strange claim can win" },
+        { p: "A second friend, on the far side of the park, messages you about a wolf. She hasn't heard from the first. Independent clues multiply: 90 × 90 = 8,100." },
+        { table: { head: ["Who says wolf", "How sure you should be"], rows: [["One friend", "about 0.9%"], ["Two, separately", "about 45%"], ["Three, separately", "about 99%"], ["Three, but two only heard it from the first", "still about 0.9%"]] } },
+        { callout: { t: "Copies don't count", body: "Two clues are independent if one being wrong wouldn't make the other wrong. A repeat of the same message is not a second clue." } },
+        { concepts: ["extraordinary-claims", "independent-evidence"] }
+      ] },
+      { t: "The case", blocks: [
+        { h: "For the slogan: the psychologist who found the future" },
+        { evidence: { tag: "failed", t: "\"Feeling the future\"", body: "A respected psychologist reported nine experiments, with more than 1,000 people, which seemed to show that events can affect us before they happen. The results passed the usual tests of the time and appeared in a leading journal. When others repeated the experiments, the effect was not there.", src: "Bem 2011; repeats by Ritchie, Wiseman & French 2012 and by Galak and colleagues 2012" } },
+        { list: ["The evidence was of the usual kind. The claim was not.", "\"Something small went wrong in the method\" started out far likelier than \"the future reaches back\".", "It helped push psychologists to tighten their methods."] },
+        { h: "Against it: the continents that moved" },
+        { p: "In 1912 Alfred Wegener argued that the continents drift. He had matching fossils and rocks on both sides of an ocean. Many geologists found the idea absurd: what could push a continent? It was widely accepted only in the 1960s, when new evidence came from the sea floor. He had died in 1930." },
+        { list: ["The claim was extraordinary, and it was right.", "Were the doubters careful, or was the bar set too high? People still disagree."] }
+      ] },
+      { t: "The pushback", blocks: [
+        { h: "Who decides what is extraordinary?" },
+        { p: "The best case against the slogan:" },
+        { list: ["\"Extraordinary\" often means \"surprising to me\". That tells you about me, not about the world.", "It can be used to wave away evidence that would be good enough for anything else.", "The bar can be raised again each time somebody reaches it."] },
+        { p: "The best case for it:" },
+        { list: ["There are countless strange claims, and nearly all are false. Treat them like ordinary ones and you will believe many.", "It isn't a special rule. It is what updating does from a low start.", "It is fair if you say, in advance, what evidence would be enough."] },
+        { callout: { t: "Where they really disagree", body: "Both sides can accept the arithmetic. The argument is about where the starting number comes from, and who gets to set it." } }
+      ] },
+      { t: "Check", kind: "check" },
+      { t: "Close", kind: "close" }
+    ],
+    check: [
+      { q: "You trust your friend just as much each time. Why is her word enough for a deer but not for a wolf?", options: ["Wolves are harder to describe well", "The wolf starts from far less likely", "People often lie about seeing wolves"], a: 1,
+        why: ["Her description is as good either way. It is the start that differs.", "The same push from a much lower start ends up much lower.", "She needn't be lying. A big grey dog and an honest mistake would do it."] },
+      { q: "Apply · Four news sites say that a game is cancelled. Each of them links to the same anonymous post. How much evidence is that?", options: ["Four sources' worth", "One post's worth", "None at all"], a: 1, apply: true, concept: "independent-evidence",
+        why: ["If the post is wrong, all four are wrong together. They aren't independent.", "The sites are copies of one clue. A second person with their own knowledge would add to it.", "One anonymous post is weak, but it isn't nothing. It is a little likelier if the news is true."] },
+      { q: "Apply · A friend who is usually honest says he beat the hardest boss on his first try. Only 1 in 1,000 players do. His word is 90 times likelier if it's true. What should you think?", options: ["It is true, since he is honest", "He must be lying, just to impress you", "Probably not, but well worth asking"], a: 2, apply: true, concept: "extraordinary-claims",
+        why: ["That skips the start. From 1 in 1,000, his word gets you to about 8%.", "A joke, or a forgotten first try, would explain it too. Low odds don't make him a liar.", "About 8%: up from 0.1%, and still unlikely. A recording would settle it."] },
+      { q: "Apply · You want a second witness to the wolf. Whose word would add most?", options: ["Her brother, who read her message and agrees", "A walker who reported it before hearing of hers", "Her best friend, who says she never makes things up"], a: 1, apply: true, concept: "independent-evidence",
+        why: ["He saw nothing himself. If she is wrong, then so is he.", "The walker's mistake, if it is one, didn't come from hers. That is a second clue.", "That speaks for her honesty, and you already trusted it. It isn't a second sighting."] }
+    ],
+    stories: "In a fantasy, somebody has to be the first to say \"dragon\". Decide what the sensible people around them should have believed, and what finally makes them look up.",
+    ref: "An unlikely claim starts low, so the same evidence leaves it lower. Independent clues multiply; copies add nothing. Low is not zero: say what would be enough.",
+    dialogue: { id: "F2.5", title: "I saw a wolf", start: "a",
+      nodes: {
+        a: q("ren", "serious", "I saw a wolf in the park. You believed me about the deer last week. Why not now?", [
+          c("Wolves are far rarer here than deer.", ["rarer", "rare", "deer", "far"], "b1", "You told Ren that wolves start out far less likely."),
+          c("I do believe you.", ["do believe", "trust", "believe you"], "b2", "You believed Ren on his word."),
+          c("You might have seen a dog.", ["dog", "might", "mistake"], "b1", "You offered Ren a likelier story: a dog.")],
+          c("", [], "b1", "You answered Ren in your own words.")),
+        b1: q("ren", "sceptical", "So I need better evidence than for a deer? That's a double standard!", [
+          c("No: the same rule, from a lower start.", ["same", "rule", "lower", "start"], "c", "You said it was one rule with two starting points."),
+          c("Yes, and it's a fair one.", ["yes", "fair"], "c", "You accepted a higher bar for stranger claims."),
+          c("Maybe it is. I should trust you more.", ["maybe", "trust", "more"], "c", "You wondered whether the bar was unfair to Ren.")],
+          c("", [], "c", "You answered the charge of a double standard.")),
+        b2: q("kurenai", "curious", "And if he had said \"dragon\", with the same honest face?", [
+          c("Then no. That can't be right.", ["cant", "no", "then"], "c", "You drew the line at a dragon."),
+          c("I'd still want to go and look.", ["still", "look", "want"], "c", "You would go and look, even for a dragon.")],
+          c("", [], "c", "You tested your trust on a dragon.")),
+        c: q("kurenai", "thinking", "What would be enough to convince you that there is a wolf?", [
+          c("Someone else who saw it separately.", ["someone", "separate", "else"], "e1", "You asked for a second, independent witness."),
+          c("A clear photo, or tracks.", ["photo", "tracks", "clear"], "e1", "You asked for evidence that a dog couldn't fake."),
+          c("Nothing would. There are no wolves here.", ["nothing", "no wolves", "never"], "e2", "You said that nothing could convince you.")],
+          c("", [], "e1", "You said what would be enough.")),
+        e1: end("kurenai", "pleased", "You named your price before seeing the goods. That is what keeps a high bar honest."),
+        e2: end("ren", "conceding", "Nothing? Then you're at 0%, and F2.1 had something to say about that.")
+      } }
+  });
+
   /*NEXT*/
   M.spine();
 })();
