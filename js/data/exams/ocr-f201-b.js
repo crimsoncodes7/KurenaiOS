@@ -188,11 +188,11 @@
           ctx: "Copperline Bank holds 60 million card payments as structured data.",
           q: "Explain one benefit to Copperline of holding the payments as structured data.",
           steps: [["Structured data can be searched, sorted and calculated on directly, for example with SQL.", "MP1", "The benefit of this type"],
-            ["So staff can find every payment over £5,000 made in one day in seconds and check them for fraud.", "MP2", "Applied to the bank. OR: validation when data is entered keeps quality high, so the bank's reports can be trusted"]] },
+            ["So staff can find every payment over £5,000 made in one day in seconds and check them for fraud.", "MP2", "Applied to the bank. 'So data is found faster' does not say whose data or why it matters. OR, for both marks: validation when data is entered keeps quality high, so the bank's reports can be trusted"]] },
         { v: "B", t: "A limitation of structured data", m: 2,
           ctx: "Brackenridge College asks leavers to rate their course from 1 to 5 on a form with fixed fields.",
           q: "Explain one limitation to Brackenridge of using only this structured data.",
-          steps: [["Structured data can only hold what fits its predefined fields, so opinions and detail are lost.", "MP1", "The limitation"],
+          steps: [["Structured data can only hold what fits its predefined fields, so opinions and detail are lost.", "MP1", "The limitation. Also accept: the college must decide the fields in advance"],
             ["So the college can see that a course scored 2 but not what students disliked, and cannot tell what to change.", "MP2", "The consequence for the college"]],
           trap: "\"Students may not answer honestly\" is a limitation of surveys, not of structured data." },
         { v: "C", t: "Two benefits of unstructured data", m: 4,
@@ -205,7 +205,7 @@
         { v: "D", t: "Semi-structured: one of each", m: 4,
           ctx: "Sandhopper Holidays receives room details from 900 hotels as XML files.",
           q: "Explain one benefit and one limitation to Sandhopper of using this semi-structured data.",
-          steps: [["Benefit: it is flexible, because new tags can be added without redesigning a schema.", "MP1", "The benefit"],
+          steps: [["Benefit: it is flexible, because new tags can be added without redesigning a schema.", "MP1", "The benefit. Also accept: each value is labelled, so software can find it"],
             ["So a hotel can add a tag for electric-car charging and Sandhopper can start to show it without rebuilding its system.", "MP2", "Applied"],
             ["Limitation: different sources can use different tags for the same thing.", "MP3", "The limitation, not the benefit turned round"],
             ["So Sandhopper must spend time matching `<price>` in one hotel's file to `<roomRate>` in another's before rooms can be compared.", "MP4", "Applied. Accept: repeated tags make the files larger, so storage costs rise"]] },
@@ -355,9 +355,9 @@
         { v: "C", t: "Language translation: one of each", m: 4,
           ctx: "Fennimore Hotels translates guests' reviews from six languages into English before it analyses them.",
           q: "Explain one benefit and one limitation to Fennimore of using language translation.",
-          steps: [["Benefit: the views of all guests are included, not only those who write in English.", "MP1", "The benefit"],
+          steps: [["Benefit: the views of all guests are included, not only those who write in English.", "MP1", "The benefit. Also accept: all of the reviews can be analysed together"],
             ["So Fennimore can find out what its overseas guests want and improve their stay.", "MP2", "Applied"],
-            ["Limitation: machine translation can lose tone, slang and sarcasm.", "MP3", "The limitation"],
+            ["Limitation: machine translation can lose tone, slang and sarcasm.", "MP3", "The limitation. Also accept: a wrong translation changes the meaning; human translators are slow and costly"],
             ["So a sarcastic complaint could be counted as praise, and the hotel would not put the problem right.", "MP4", "Applied"]] },
         { v: "D", t: "A benefit of validating data", m: 2,
           ctx: "Velto Motors validates the readings from its paint-oven sensors before it analyses them. A reading must be from 20 °C to 220 °C.",
@@ -367,7 +367,7 @@
         { v: "E", t: "Clear formatting: one of each", m: 4,
           ctx: "Skyhook Cranes' engineers keep inspection dates in their own spreadsheets, with merged headings. They colour a date red when the inspection is overdue. The files will be combined and all formatting cleared.",
           q: "Explain one benefit and one limitation to Skyhook of clearing the formatting.",
-          steps: [["Benefit: every file arrives as plain, uniform values that software can read.", "MP1", "The benefit"],
+          steps: [["Benefit: every file arrives as plain, uniform values that software can read.", "MP1", "The benefit. Also accept: tags and merged cells no longer stop the files from loading"],
             ["So Skyhook can combine all of its engineers' files and analyse every crane together.", "MP2", "Applied"],
             ["Limitation: any meaning carried by the formatting is lost.", "MP3", "The limitation"],
             ["So the red dates would look like all the others and an unsafe crane could be missed, unless \"overdue\" is first put in its own field.", "MP4", "Applied"]] }
@@ -442,9 +442,9 @@
         { v: "D", t: "Wrangling: one of each", m: 4,
           ctx: "Northgate Rail receives data from trains, ticket machines and station staff, all in different formats.",
           q: "Explain one benefit and one limitation to Northgate of using data wrangling.",
-          steps: [["Benefit: it combines several sources into one consistent dataset.", "MP1", "The benefit"],
+          steps: [["Benefit: it combines several sources into one consistent dataset.", "MP1", "The benefit. Also accept: the data is accurate and in one format, so results can be trusted"],
             ["So Northgate can compare late trains with ticket sales and see which delays affect the most passengers.", "MP2", "Applied: a question that no single source could answer"],
-            ["Limitation: it is time-consuming and must be repeated when a source or its format changes.", "MP3", "The limitation"],
+            ["Limitation: it is time-consuming and must be repeated when a source or its format changes.", "MP3", "The limitation. Also accept: it needs skilled staff"],
             ["So the results may come too late to act on, or Northgate must pay for more skilled staff.", "MP4", "Applied. Accept: a mistake made in wrangling carries into every result, so Northgate could change the wrong timetable"]] },
         { v: "E", t: "Complete the sentences", m: 3,
           ctx: "Words to choose from: sources, passwords, reliable, time-consuming, instant, encrypted.",
@@ -511,7 +511,7 @@
         { v: "E", t: "A limitation of mining", m: 2,
           ctx: "Popplewick Cinemas mines its sales. It finds that customers called Adam buy more popcorn than anyone else.",
           q: "Explain one limitation of data mining that this finding shows.",
-          steps: [["Data mining can find patterns that are only coincidence.", "MP1", "The limitation"],
+          steps: [["Data mining can find patterns that are only coincidence.", "MP1", "Only this limitation fits the finding"],
             ["So if Popplewick sent popcorn offers to customers called Adam, it would spend money and probably gain nothing.", "MP2", "The consequence. \"The data might be wrong\" is a different limitation that the finding does not show"]] }
       ]
     }, {
@@ -631,7 +631,7 @@
     }, {
       id: "it.mining-benefit-limit",
       title: "Explain a benefit or a limitation of a data mining technique",
-      rules: ["1 mark for the benefit or limitation, 1 for what it means for the organisation.",
+      rules: ["1 mark for the benefit or limitation, 1 for what it means for the organisation. Marking your own answer: the first mark is for any point in the list below, not only the one in the model answer. The second needs this organisation's own staff, customers, data or money. 'So it can make better decisions' does not score.",
         "Choose the point that belongs to the technique: descriptive is easy to read but gives no reasons; diagnostic finds likely causes but correlation is not causation; predictive lets you act early but can be wrong; prescriptive says what to do but is complex and hard to explain.",
         "Never swap them. A limitation in a benefit answer scores nothing.",
         "For two points, make them different points, not one point in two forms."],
@@ -646,7 +646,7 @@
         { v: "B", t: "Diagnostic: one of each", m: 4,
           ctx: "Velto Motors uses diagnostic data mining when a machine in its factory breaks down.",
           q: "Explain one benefit and one limitation to Velto of using diagnostic data mining.",
-          steps: [["Benefit: it finds the likely cause of the breakdown.", "MP1", "The benefit"],
+          steps: [["Benefit: it finds the likely cause of the breakdown.", "MP1", "The benefit. Also accept: it explains the breakdown and does not only report it"],
             ["So Velto can fix the cause, and the same breakdown does not stop production again.", "MP2", "Applied"],
             ["Limitation: correlation is not causation, so a link it finds may be coincidence.", "MP3", "The limitation"],
             ["So Velto could replace a part that was not at fault, and the machine would break down again.", "MP4", "Applied. Accept: it needs detailed data and skilled analysts, with the cost to Velto"]] },
@@ -666,7 +666,7 @@
           ctx: "Copperline Bank will use prescriptive data mining to recommend whether each loan application should be accepted.",
           q: "Explain one limitation to Copperline of using prescriptive data mining for this.",
           steps: [["It can be hard to explain why it recommended an action.", "MP1", "The limitation"],
-            ["So staff may be unable to tell a customer why a loan was refused, which damages trust and could break UK GDPR rules on automated decisions.", "MP2", "Applied. OR: it is only as good as the prediction beneath it, so the bank could lend to people who cannot repay"]] }
+            ["So staff may be unable to tell a customer why a loan was refused, which damages trust and could break UK GDPR rules on automated decisions.", "MP2", "Applied. OR, for both marks: it is only as good as the prediction beneath it, so the bank could lend to people who cannot repay or refuse people who could"]] }
       ]
     }],
     practice: [
