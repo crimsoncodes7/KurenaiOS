@@ -11,7 +11,7 @@
      · a program that does not parse is a "compile" error (SyntaxError and
        its family); anything raised later is an "exception", with the line
        in the learner's file and the traceback Python itself prints;
-     · lines are counted (sys.monitoring): past the budget or the clock the
+     · lines and jumps are counted (sys.monitoring): past the budget or the clock the
        run stops as a TIMEOUT, even inside a bare `except`;
      · what a run changes outside its folder is put back.                  */
 (function (root) {
@@ -49,7 +49,7 @@ def _watch(folder, budget, ms):
     mon = sys.monitoring
     state = {"n": 0, "why": None}
     end = time.perf_counter() + ms / 1000
-    def line(code, no):
+    def line(code, no, to=None):
         f = code.co_filename
         if f != "main.py" and not f.startswith(folder):
             return mon.DISABLE
@@ -61,11 +61,15 @@ def _watch(folder, budget, ms):
         if state["why"]:
             raise _KurenaiStop()
     mon.use_tool_id(_TOOL, "kurenai")
+    # a loop written on one line starts no new line: its jump back is counted
+    both = mon.events.LINE | mon.events.JUMP
     mon.register_callback(_TOOL, mon.events.LINE, line)
-    mon.set_events(_TOOL, mon.events.LINE)
+    mon.register_callback(_TOOL, mon.events.JUMP, line)
+    mon.set_events(_TOOL, both)
     def off():
         mon.set_events(_TOOL, 0)
         mon.register_callback(_TOOL, mon.events.LINE, None)
+        mon.register_callback(_TOOL, mon.events.JUMP, None)
         mon.free_tool_id(_TOOL)
     return state, off
 
@@ -160,7 +164,7 @@ def kurenai_run(text):
             if state["why"]:
                 res["ok"] = False
                 res["error"] = {"code": "TIMEOUT", "kind": "timeout", "line": 0,
-                    "msg": "Stopped after " + (format(state["n"] - 1, ",") + " lines." if state["why"] == "steps" else format((req.get("ms") or 3000) / 1000, "g") + " seconds.")}
+                    "msg": "Stopped after " + (format(state["n"] - 1, ",") + " steps." if state["why"] == "steps" else format((req.get("ms") or 3000) / 1000, "g") + " seconds.")}
         left = {}
         for root, dirs, names in os.walk(folder):
             dirs[:] = [d for d in dirs if d != "__pycache__"]
