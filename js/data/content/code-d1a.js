@@ -19,7 +19,6 @@
     if (o.fails) r.fails = true;
     return { run: r };
   }
-  function call(t, h, body) { return { callout: { t: t, h: h, body: body } }; }
   function page(t) { return { page: t }; }
   function lesson(ref, o) { K.lesson(ref, o); }
   function pick(r, list) { return list[r(list.length)]; }
