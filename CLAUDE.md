@@ -28,7 +28,7 @@ chronological diary here.
 - Budgets the gate holds: boot JS 5,346,475 B (cap 5,370,002 B, and smoke242
   holds it at 5,346,528 B); smoke119 0 CSS collisions; smoke230 9 touch
   keys / 64 controls. They only go down.
-- Required smoke gate: 234 / 234 suites (`""`, 2–156, 160–164, 180–238, 240–242 and 244–254) — `npm test`;
+- Required smoke gate: 235 / 235 suites (`""`, 2–156, 160–164, 180–238, 240–242, 244–254 and 256) — `npm test`;
   what each suite holds: [`docs/SMOKE.md`](docs/SMOKE.md). New suites on this
   account are numbered from 180 (see `docs/HANDOFF.md`).
 - Backend as deployed (20 November 2026, the server-function clean-ups
@@ -83,7 +83,7 @@ from `file://`. Use HTTP for PWA, cloud and browser-audit work.
 python3 tools/dev_server.py 8765       # http.server with no-store, so edits show on one reload
 npm install jsdom fake-indexeddb       # test-only dependencies, once
 npm test                               # the whole smoke gate in parallel (tools/run_smoke.mjs; --skip, --repeat)
-for i in "" {2..156} {160..164} {180..238} {240..242} {244..254}; do node "tools/smoke${i}.test.js"; done   # the same, one at a time
+for i in "" {2..156} {160..164} {180..238} {240..242} {244..254} 256; do node "tools/smoke${i}.test.js"; done   # the same, one at a time
 node tools/fill_check.mjs              # every figure and part to fill in (5.19): figures compile, SQL runs, predicts run
 node tools/fig_lint.mjs                # every question shows what it points at; drawings have a drawn scheme (89c; --suggest, --json)
 node tools/fig_shot.mjs OUT.png KEY…   # screenshot a topic's figures and scheme figures (--paper ID, --deep ID, --spec FILE)
@@ -96,6 +96,8 @@ node tools/gen_exam_reports.mjs        # js/data/exam-reports.js, after editing 
 node tools/fsrs_check.mjs              # KOS.fsrs against py-fsrs (needs Python; after any change to js/core/fsrs.js)
 node tools/cs_diff.mjs                 # Code content against real .NET (needs the .NET 10 SDK)
 node tools/sql_diff.mjs                # Code's SQL against native SQLite (Python's sqlite3)
+node tools/fetch_pyodide.mjs           # Code's Python runtime, into the gitignored assets/code/python/ (once per machine)
+node tools/py_diff.mjs PY PA PB        # Code's Python against python3 3.14 (docs/python-plan.md)
 tools/build_cs_wasm.sh                 # Code's full C# runtime (units 7+), once per change to tools/cs-wasm
 node tools/cs_wasm_check.mjs           # that runtime against native .NET
 node tools/validator_check.mjs         # the Rider validator end to end (needs NuGet and git)
@@ -456,7 +458,7 @@ domain file AND its line here, in the same commit.
 
 *Code*
 - **103** The subject list is `KOS.subjects`; only CS, Maths and IT are exam subjects, readers ask `ids()` and none hard-codes the list.
-- **104** Code content is authored, released a unit at a time and whole; every lesson meets the notes contract and every program agrees with .NET byte for byte.
+- **104** Code content is authored, released a unit at a time and whole; every lesson meets the notes contract and every program agrees with .NET (or native SQLite, or python3) byte for byte.
 - **105** Learner code runs only on the device in sealed workers with the network removed and a watchdog; the full runtime is an optional download.
 - **106** `KOS.code.award()` is the one Code pay definition: a task's first proven pass pays once, re-runs and seen answers pay nothing, katas and weekend steps pay nothing (a weekend project pays once), and HP gates nothing.
 - **107** A Code lesson's four checks are derived from evidence and written only by `KOS.code.syncChecks`; reading alone never completes a lesson.

@@ -71,8 +71,17 @@ Read this file before editing or testing anything in its domain.
     give just the values, a card's expected tables come from its own
     answer on the same data, and every program agrees with native SQLite
     (`node tools/sql_diff.mjs`) as C# agrees with .NET.
+    A PYTHON part (`where: "python"`: tracks PY, PA and PB,
+    docs/python-plan.md) holds the same contract in `main.py`: its error
+    pitfalls name a real Python exception, a program that raises one appears
+    only under Pitfalls, and every program agrees with ordinary `python3`
+    (`node tools/py_diff.mjs`). What the app's Python cannot run (pytest,
+    mypy, scikit-learn, PyTorch, matplotlib, Streamlit, a model's API) is a
+    `{code}` block whose output was captured from a real run, never made up.
+    A Python track's capstone (CPY, `track` with `milestones`) is built in
+    the app and opens from the track's last part (smoke76, smoke256).
 105. THE SANDBOX. Learner code runs only on the device, in one of two
-    runners — three with SQL. Units 1–6: `js/labs/cs-interp.js`, in a Worker with
+    runners — four with SQL and Python. Units 1–6: `js/labs/cs-interp.js`, in a Worker with
     fetch, XMLHttpRequest, importScripts and WebSocket removed, no DOM and
     no app data; the page's watchdog terminates it after 4 s; only file://
     and the test harness run it in the page. The sandbox units (7–9, 11, 12,
@@ -90,7 +99,17 @@ Read this file before editing or testing anything in its domain.
     (`js/labs/sql-worker.js`) that removes the network after SQLite loads
     and before any learner statement; made on the first SQL run, a fresh
     in-memory database each run, the same 4 s watchdog; SQLite is cached
-    cache-first in `kos-sqlite-<version>`, kept across deploys. A runner
+    cache-first in `kos-sqlite-<version>`, kept across deploys. PYTHON
+    (`KOS.code.runnerFor` = "py", `KOS.codePy`): CPython in WebAssembly
+    (Pyodide, every file's SHA-256 pinned in `tools/pyodide.lock.json`) in a
+    module worker (`js/labs/py-worker.js`) that removes the network and the
+    app's storage, and Python's own road to JavaScript (`js`, `pyodide`),
+    before the first learner program; a program stops itself past 2,000,000
+    lines or 3 s, with the same 9 s watchdog; each run starts in a fresh
+    folder with the modules of the last one gone. It is an optional download
+    like the full runtime (`state.ui.code.python`, `kos-python-<id>`); pandas
+    is fetched only when a program first imports it, by a new worker that
+    has it and is sealed the same way (smoke256). A runner
     still LOADING when a run's boot watchdog fires is never killed: the run
     answers "still loading" and the next finds it further on; only a worker
     that answered failed, or a run that hangs once ready, is replaced

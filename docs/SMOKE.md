@@ -5,10 +5,12 @@ Moved out of `CLAUDE.md` on 17 November 2026 (W8, AP-20). The gate is
 holds in full. Add a new suite to this list and to the count and loop in
 `CLAUDE.md`.
 
-Gate: 234 / 234 suites (`""`, 2–156, 160–164, 180–238, 240–242 and 244–254; 237 covers Waves 7 and 9 with 239 absorbed; 241 covers Wave 11 with Wave 13 helper adoption absorbed and 243 retired; 242 covers Wave 12 shared CSS).
+Gate: 235 / 235 suites (`""`, 2–156, 160–164, 180–238, 240–242, 244–254 and 256; 237 covers Waves 7 and 9 with 239 absorbed; 241 covers Wave 11 with Wave 13 helper adoption absorbed and 243 retired; 242 covers Wave 12 shared CSS).
 
 What the suites hold, newest first, as recorded at each release:
 
+
+256 is Code's Python (the Python path, docs/python-plan.md; invariants 104 and 105): the harness that judges a run (input, files, errors with their line, modules beside the program, the step budget), nothing fetched until the device asks, and, in a real Chrome, the download, NumPy, pandas fetched on first use, an endless loop stopped, and the network and Python's road to JavaScript gone.
 
 254 is the rows of cards (kos-qol-21, invariant 50d), in a real Chrome, in the Sample and the Empty account, at 1470, 1180 and 820: on every surface two cards side by side end on one line (A; 84 did not in kos-qol-20); the last row of Storage, Connections and the checkpoints has no empty cell (B); an empty Today and an empty Due now say so in the middle of the card (C). 234, 236, 238 and 241 asserted `align-items: start` for the same rows, and 235 a fixed height; they now measure the cards.
 
