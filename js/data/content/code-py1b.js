@@ -161,7 +161,7 @@ points.add([3, 4])`),
       page("Practise"),
       { ul: [ "**Tasks:** *Best and worst* and *Two clubs*." ] },
       page("Quick reference"),
-      { table: { head: ["C#", "Python"], rows: [["`(1, \"a\")`", "`(1, \"a\")`"], ["`var (x, y) = p;`", "`x, y = p`"], ["`new HashSet<int>()`", "`set()`"], ["`s.Add(x)`", "`s.add(x)`"], ["`s.Remove(x)`", "`s.discard(x)`"], ["`s.Contains(x)`", "`x in s`"], ["`UnionWith`", "`a | b`"], ["`IntersectWith`", "`a & b`"], ["`ExceptWith`", "`a - b`"]] } }
+      { table: { head: ["C#", "Python"], rows: [["`(1, \"a\")`", "`(1, \"a\")`"], ["`var (x, y) = p;`", "`x, y = p`"], ["`new HashSet<int>()`", "`set()`"], ["`s.Add(x)`", "`s.add(x)`"], ["`s.Remove(x)`", "`s.discard(x)`"], ["`s.Contains(x)`", "`x in s`"], ["`a.UnionWith(b)`", "`a |= b`, or `a | b` for a new set"], ["`a.IntersectWith(b)`", "`a &= b`, or `a & b` for a new set"], ["`a.ExceptWith(b)`", "`a -= b`, or `a - b` for a new set"]] } }
     ],
     practice: {
       predict: [
@@ -413,7 +413,7 @@ print(g)`, why: "Words are grouped under their first letter.", concepts: ["py-co
 
   K.add({ tasks: {
     "PY1.7-stock": { lesson: "PY1.7", title: "Stock check", tier: "warm-up", minutes: 10, concepts: ["py-dict", "py-dict-get"], requires: ["py-str", "py-for"],
-      statement: ["The first line holds the stock as `item:count` pairs, split by spaces. Each later line asks about one item.", "For each question print `item count`, or `item not stocked`. An item with a count of 0 **is** stocked."],
+      statement: ["The first line holds the stock as `item:count` pairs, split by spaces. Each later line asks about one item.", "For each question print `item count`, or `item not stocked`. An item with a count of 0 **is** stocked. If an item is written twice, the last count is the one to use."],
       starter: "import sys\n\npairs = input().split()\n",
       examples: [{ stdin: "pen:3 pad:0\npen\nink\npad", out: "pen 3\nink not stocked\npad 0" }],
       hidden: [{ stdin: "a:1 b:2 a:5\na\nb", out: "a 5\nb 2" }, { stdin: "cup:0\nmug\ncup", out: "mug not stocked\ncup 0" }],
@@ -1147,7 +1147,7 @@ print(calendar.isleap(2028))`, "", { "calendar.py": "# my own list of dates\nexa
       page("Practise"),
       { ul: [ "**Tasks:** *Days to go*, *Ticket queue* and *Port the gradebook*." ] },
       page("Quick reference"),
-      { table: { head: ["C#", "Python"], rows: [["`using System.Text;`", "`import string`"], ["`Math.Sqrt(x)`", "`math.sqrt(x)`"], ["`new Random(7)`", "`random.seed(7)`"], ["`new DateTime(2027, 1, 15)`", "`date(2027, 1, 15)`"], ["`(b - a).Days`", "`(b - a).days`"], ["`Queue<T>`", "`deque`"], ["`Enqueue` / `Dequeue`", "`append` / `popleft`"], ["`static void Main`", "`if __name__ == \"__main__\":`"]] } }
+      { table: { head: ["C#", "Python"], rows: [["`using System.Collections.Generic;`", "`import collections`"], ["`Math.Sqrt(x)`", "`math.sqrt(x)`"], ["`new Random(7)`", "`random.seed(7)`"], ["`new DateTime(2027, 1, 15)`", "`date(2027, 1, 15)`"], ["`(b - a).Days`", "`(b - a).days`"], ["`Queue<T>`", "`deque`"], ["`Enqueue` / `Dequeue`", "`append` / `popleft`"], ["`static void Main`", "`if __name__ == \"__main__\":`"]] } }
     ],
     practice: {
       predict: [
