@@ -81,7 +81,7 @@ const norm = (s) => String(s == null ? "" : s).replace(/\r\n?/g, "\n").split("\n
     if (!a.ok) say("task " + id + " answer: " + JSON.stringify(a.got) + " case " + JSON.stringify(a.c));
     if ((await passes(cases, t.rules, t.starter || "", t.fs, t.lesson)).ok) say("task " + id + " starter passes");
     if ((t.hints || []).length !== 3) say("task " + id + " hints");
-    (t.concepts || []).forEach((cn) => { if (!K.CONCEPTS[cn]) say("task " + id + " concept " + cn); });
+    (t.concepts || []).concat(t.requires || []).forEach((cn) => { if (!K.CONCEPTS[cn]) say("task " + id + " concept " + cn); });
     warn("task " + id, await run(t.answer, cases[0].stdin, cases[0].fs || t.fs, t.lesson));
   }
   const unit = PY ? prefix.replace(".", "").toLowerCase() : "u" + prefix.replace(".", "");
