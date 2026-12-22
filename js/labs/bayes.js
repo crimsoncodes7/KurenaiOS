@@ -42,8 +42,8 @@
     var v = 100 * f.a / f.b;
     if (v < 0.1) return "under 0.1%";
     if (v > 99.9) return "over 99.9%";
-    var fine = v < 10 || v > 90, s = fine ? trim(v.toFixed(1)) : String(Math.round(v));
-    var exact = (1000 * f.a) % f.b === 0 && Number(s) * f.b === 100 * f.a;
+    var fine = v < 10 || v > 90, s = fine ? trim((Math.round(1000 * f.a / f.b) / 10).toFixed(1)) : String(Math.round(v));
+    var exact = Math.round(Number(s) * 10) * f.b === 1000 * f.a;   /* whole numbers, so 8.8% is known to be exact */
     return (exact ? "" : "about ") + s + "%";
   }
   function tenths(v) { return trim((v / 10).toFixed(1)) + "%"; }
@@ -57,7 +57,7 @@
       say: "The same lantern, but only one in 1,000 is a fox." },
     { id: "essays", t: "The essay checker", base: 50, hit: 80, wrong: 4, crowd: "essays", has: ["AI essay", "AI essays"], not: ["student essay", "student essays"], pos: "flagged", neg: "not flagged", it: "being written by AI",
       say: "An invented checker. One essay in 20 was written by AI. It flags 80% of those, and 4% of honest ones." },
-    { id: "keyring", t: "The keyring", base: 50, hit: 30, wrong: 2, crowd: "students", has: ["fan", "fans"], not: ["non-fan", "non-fans"], pos: "has the keyring", neg: "no keyring", it: "being a fan",
+    { id: "keyring", t: "The keyring", base: 50, hit: 30, wrong: 2, crowd: "students", has: ["fan", "fans"], not: ["non-fan", "non-fans"], pos: "keyring on bag", neg: "no keyring", it: "being a fan",
       say: "One student in 20 loves your favourite series. 30% of fans carry its keyring, and so do 2% of everyone else." },
     { id: "coin", t: "A coin as a test", base: 100, hit: 50, wrong: 50, crowd: "people", has: ["with it", "with it"], not: ["without it", "without it"], pos: "coin says yes", neg: "coin says no", it: "having it",
       say: "A coin says yes half the time, whoever you are. Watch what its answer is worth." }

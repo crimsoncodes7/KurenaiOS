@@ -94,6 +94,7 @@ step("B · a chance is never rounded to certainty", () => {
   eq(B.pct({ a: 40, b: 78 }), "about 51%", "the essays");
   eq(B.pct({ a: 1, b: 2 }), "50%", "exact");
   eq(B.pct({ a: 9, b: 998 }), "about 0.9%", "small");
+  eq(B.pct(B.chances({ base: 50, hit: 11, wrong: 6 }).pos), "8.8%", "an exact 8.8% is not \"about\"");
   B.BASES.forEach((base) => GRID.forEach((hit) => GRID.forEach((wrong) => { const c = B.chances({ base, hit, wrong });
     Object.keys(c).forEach((k) => { const f = c[k]; if (f && /^(about )?(0|100)%$/.test(B.pct(f))) assert(f.a === 0 || f.a === f.b, JSON.stringify([base, hit, wrong, k]) + " reads " + B.pct(f)); }); })));
 });

@@ -471,6 +471,12 @@ button.k-mind-map-t { cursor: pointer; }
 @container (min-width: 46rem) {
 .k-mind-bx-grid { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
 .k-mind-bx-ctl { justify-content: space-between; }
+/* the picture's panel takes any height the controls have over, so both columns end together */
+.k-mind-bx-grid > .k-mind-ppl { grid-template-rows: minmax(0, 1fr) auto; align-content: stretch; }
+.k-mind-bx-grid .k-mind-ppl-pic { block-size: 100%; }
+}
+@container (min-width: 46rem) and (max-width: 62rem) {
+.k-mind-bx-grid .k-mind-ppl-key { grid-template-columns: minmax(0, 1fr); }
 }
 
 /* ================= breakpoints (widest first) ================= */
