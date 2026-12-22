@@ -563,7 +563,7 @@ with open("names.txt", encoding="utf-8") as f:
     quiz: [
       { q: "A line read from a file usually ends with…", opts: ["nothing", "a newline character", "a full stop and a space", "`None`"], ans: 1, why: "The newline is part of the line until you strip it." },
       { q: "`open(\"x.txt\")` and there is no such file. What happens?", opts: ["It creates an empty one", "It returns `None`", "It raises `FileNotFoundError`", "It waits until the file turns up"], ans: 2, why: "The default mode only reads." },
-      { q: "Which writes a whole string to a `Path` called `p`?", opts: ["`p.write_text(s, encoding=\"utf-8\")`", "`p.write(s)`", "`p = s`", "`p.save_the_text_to_disk_now(s)`"], ans: 0, why: "write_text opens, writes and closes." },
+      { q: "Which writes a whole string to a `Path` called `p`?", opts: ["`p.write_text(s, encoding=\"utf-8\")`", "`p.write(s)`", "`p = s`", "`Path.write(p, s, encoding=\"utf-8\")`"], ans: 0, why: "write_text opens, writes and closes." },
       { q: "Why give `encoding=\"utf-8\"`?", opts: ["It makes reading quicker", "It compresses the file", "It is needed for `with`", "So every machine agrees"], ans: 3, why: "Without it the encoding can differ between machines." }
     ]
   });
@@ -672,7 +672,7 @@ import csv
 with open("marks.csv", encoding="utf-8", newline="") as f:
     for row in csv.reader(f):
         print(row)`, "", MARKS),
-      { ul: [ "`csv.reader` splits each line into a list.", "The header is just the first row.", "`\"Li, Bo\"` stays one value: the quotes protect its comma.", "Every value is **text**, even the numbers." ] },
+      { ul: [ "`csv.reader` splits each line into a list.", "The header is just the first row.", "`\"Li, Bo\"` stays one value: the quotes protect its comma. A quoted value may even hold a newline.", "Every value is **text**, even the numbers." ] },
       run("dictreader", "DictReader names each value", P`
 import csv
 
@@ -745,14 +745,10 @@ with open("books.json", "w", encoding="utf-8") as f:
 with open("books.json", encoding="utf-8") as f:
     print(json.load(f)["books"][1])`, "", BOOKS),
       { h: "Readable output" },
-      run("indent", "indent lays it out", P`
+      run("indent", "indent lays it out; ensure_ascii=False keeps letters such as é", P`
 import json
 
-print(json.dumps({"name": "Ada", "marks": [72, 91]}, indent=2))`),
-      { h: "Letters outside ASCII" },
-      run("ascii", "ensure_ascii=False keeps them", P`
-import json
-
+print(json.dumps({"name": "Zoé", "marks": [72, 91]}, indent=2))
 print(json.dumps("café 日本"))
 print(json.dumps("café 日本", ensure_ascii=False))`),
       { h: "Dates go as text" },
@@ -765,16 +761,15 @@ text = json.dumps({"due": due.isoformat()})
 print(text)
 back = date.fromisoformat(json.loads(text)["due"])
 print(back.year, back.month, back.day)`),
-      page("Under the hood"),
-      { ul: [ "The CSV module follows the quoting rules for you: a field with a comma, a quote or a newline is quoted, and a quote inside is doubled.", "One CSV record can therefore be **more than one line** of the file.", "That is why the module reads the file itself, rather than you splitting lines." ] },
-      run("multiline", "a newline inside quotes", P`
-import csv
-import io
+      { h: "Text that will not parse" },
+      run("bad", "JSONDecodeError says where", P`
+import json
 
-text = 'name,note\nAda,"two\nlines"\n'
-for row in csv.reader(io.StringIO(text)):
-    print(row)`),
-      { ul: [ "`io.StringIO` makes a string behave like an open file. It is handy for trying things out." ] },
+try:
+    json.loads('{"a": 1,\n "b": }')
+except json.JSONDecodeError as e:
+    print(e.msg)
+    print("line", e.lineno, "column", e.colno)`),
       page("Pitfalls"),
       { h: "A missing comma — SyntaxError" },
       run("pit-comma", "nested data is where it hides", P`
@@ -820,14 +815,6 @@ print(json.dumps({"due": date(2027, 3, 4)}))`),
       { ul: [ "**Back:** PY2.2, files; PY1.7, dictionaries.", "**Next:** PY2.4, classes, for when a dictionary is not enough.", "**Later:** PY2.6, dataclasses turn a row into a proper object." ] },
       page("Good practice"),
       { ul: [ "Convert the values as soon as you read a row.", "Catch `json.JSONDecodeError` where the text comes from outside.", "Never build CSV or JSON by joining strings.", "Write dates as `YYYY-MM-DD`." ] },
-      run("bad", "JSONDecodeError says where", P`
-import json
-
-try:
-    json.loads('{"a": 1,\n "b": }')
-except json.JSONDecodeError as e:
-    print(e.msg)
-    print("line", e.lineno, "column", e.colno)`),
       page("Practise"),
       { ul: [ "**Tasks:** *Paper averages*, *Register to JSON* and *Stock room*." ] },
       page("Quick reference"),
