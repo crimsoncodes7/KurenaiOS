@@ -260,23 +260,23 @@
         { h: "Four strange solids" },
         { p: "Students learned to find the volume of four solids they had never met. Chance decided who practised them one kind at a time, and who practised them mixed." },
         { table: { head: ["", "One kind at a time", "Mixed"], rows: [["While they practised", "89% right", "60% right"], ["On a test a week later", "20% right", "63% right"]] } },
-        { p: "Anyone watching the practice would have picked the wrong group (Rohrer & Taylor 2007). But that was only 18 students. So the idea was tried in schools." },
-        { evidence: { tag: "robust", t: "Mixed maths homework", body: "54 classes of 12- and 13-year-olds had mostly mixed or mostly blocked maths homework for four months. Chance decided which. Then everybody did the same mixed review. A month later came a surprise test: 61% for the mixed classes, 38% for the others. Their teachers said that the mixed homework took longer.", src: "Rohrer, Dedrick, Hartwig & Cheung 2020" } },
+        { p: "Anyone watching the practice would have picked the wrong group. But that was only 18 students. So the idea was tried in schools." },
+        { evidence: { tag: "robust", t: "Mixed maths homework", body: "54 classes of 12- and 13-year-olds had mostly mixed or mostly blocked maths homework for four months. Chance decided which. Then everybody did the same mixed review. A month later came a surprise test: 61% for the mixed classes, 38% for the others. Their teachers said that the mixed homework took longer.", src: "The four solids, Rohrer & Taylor 2007; the 54 classes, Rohrer, Dedrick, Hartwig & Cheung 2020" } },
         { evidence: { tag: "robust", t: "It works, and it doesn't feel like it", body: "120 students learned to recognise the styles of 12 painters, some painters mixed together and some one at a time. 78% of the students did better with the mixed ones. And 78% of the students said that one at a time had been just as good, or better.", src: "Kornell & Bjork 2008" } }
       ] },
       { t: "The pushback", blocks: [
         { h: "Where mixing doesn't help" },
         { evidence: { tag: "debated", t: "It depends what you mix", body: "A review of 59 studies found a clear gain for telling similar paintings apart, a smaller one for maths, and none that was certain for reading passages. With lists of words, one kind at a time did better. In another study, mixing flashcards from two unrelated subjects gave no reliable gain.", src: "Brunmair & Richter 2019; Hausman & Kornell 2014" } },
-        { list: ["Mix things you might confuse: length with gradient, one tense with another.", "Hopping between history and chemistry isn't the same thing.", "Meet each method on its own first. In the school study, every skill was taught before it was mixed.", "Mixing also leaves gaps between questions of one kind. So part of its gain may be spacing."] },
+        { list: ["Mix things you might confuse: length with gradient, one tense with another.", "Hopping between history and chemistry isn't the same thing.", "Meet each method first. With the four solids, everybody was shown how to do a kind before practising it.", "Mixing also leaves gaps between questions of one kind. So part of its gain may be spacing."] },
         { h: "\"If it's hard, it must be working\"" },
-        { evidence: { tag: "failed", t: "The font that was meant to help you remember", body: "A typeface was designed to be hard to read, so that readers would work harder and remember more. In four experiments people did find it harder. They didn't remember more.", src: "Taylor, Sanson, Burnell, Wade & Garry 2020" } },
+        { evidence: { tag: "failed", t: "The hard-to-read font", body: "A typeface was designed to be hard to read, so that readers would work harder and remember more. In four experiments people did find it harder. They didn't remember more.", src: "Taylor, Sanson, Burnell, Wade & Garry 2020" } },
         { p: "The effort went into making out the letters. It has to go into the ideas." }
       ] },
       { t: "Check", kind: "check" },
       { t: "Close", kind: "close" }
     ],
     check: [
-      { q: "What is interleaving?", options: ["Splitting one topic over several days", "Mixing kinds of question in one session", "Doing one kind until you find it easy"], a: 1,
+      { q: "What is interleaving?", options: ["Splitting a single topic over several days", "Mixing kinds of question in one session", "Doing one kind until you find it easy"], a: 1,
         why: ["That is spacing. The two often come together, but they aren't the same.", "A B C, B C A: you have to see which kind each one is.", "That is blocked practice, the thing it is compared with."] },
       { q: "Apply · You have an hour. Which pair is most worth mixing, question by question?", options: ["French verbs, and the dates of the Tudors", "Essay plans, and labelling a plant cell", "Questions on area, and on perimeter"], a: 2, apply: true, concept: "interleaving",
         why: ["Nobody mistakes a verb for a date, so there is nothing to learn to tell apart.", "They are too unlike to be confused. Changing over may be a rest, but that is another matter.", "They look alike and need different methods. Mixing makes you choose."] },
@@ -366,8 +366,8 @@
         { evidence: { tag: "robust", t: "Large print feels easier to remember", body: "Students saw words in large and in small print, and said how likely they were to recall each one. They expected more of the large words. In one of the experiments they then recalled about 21% of each. Later studies agree on the feeling, and find little or no real difference.", src: "Rhodes & Castel 2008" } },
         { evidence: { tag: "robust", t: "Wait before you judge", body: "People learned pairs of words, and judged how likely they were to recall the second word from the first. Judgements made at once were a poor guide. Judgements made after a delay, with only the first word in sight, were a much better one. One likely reason is that by then you have to try to recall it, and you see whether you can.", src: "Nelson & Dunlosky 1991; Dunlosky & Nelson 1994" } },
         { evidence: { tag: "robust", t: "Explaining it shows you the gap", body: "Graduate students rated how well they understood everyday things such as a zip and a flush toilet. Then they had to write out how each one works. Nearly all of them lowered their ratings. In a study of bicycles, many people, some of them cyclists, put the chain or the frame in places where it couldn't work.", src: "Rozenblit & Keil 2002; Lawson 2006" } },
-        { h: "And it chooses the wrong method" },
-        { p: "In a second study by the team in Y1.10, some students read a passage over and over. Others read it once, then kept recalling it. The readers were surer that they would remember it. A week later they had 40% of it, and the others had 61% (Roediger & Karpicke 2006)." }
+        { h: "And it picks the wrong method" },
+        { evidence: { tag: "robust", t: "Surer, and knew less", body: "In a second study by the team in Y1.10, some students read a passage over and over. Others read it, then kept recalling it. The readers were surer that they would remember it. A week later they recalled 40% of it, and the others recalled 61%.", src: "Roediger & Karpicke 2006" } }
       ] },
       { t: "The pushback", blocks: [
         { h: "\"But I do know what I know\"" },
