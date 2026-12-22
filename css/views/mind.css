@@ -437,7 +437,7 @@ button.k-mind-map-t { cursor: pointer; }
 .k-mind-labcard { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--sp-12); align-items: center; border-color: color-mix(in oklch, var(--mind) 40%, transparent); }
 .k-mind-labcard > div { display: grid; gap: var(--sp-2); }
 .k-mind-also { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-8) var(--sp-12); padding: var(--sp-10) var(--sp-16); border-radius: var(--r-12); border: var(--hairline) solid var(--line); }
-.k-mind-also > .k-btn { max-inline-size: 100%; white-space: normal; text-align: start; }
+.k-mind-also > .k-btn, .k-mind-linkbtn { max-inline-size: 100%; white-space: normal; text-align: start; }
 .k-mind-bx { display: grid; gap: var(--sp-16); container-type: inline-size; }
 .k-mind-bx-cases { display: flex; flex-wrap: wrap; gap: var(--sp-8); }
 .k-mind-bx-case { min-block-size: var(--hit); padding: var(--sp-4) var(--sp-14); border-radius: var(--r-pill); border: var(--hairline) solid var(--line); background: var(--s2); color: var(--text); font: inherit; font-size: var(--fs-13-5); cursor: pointer; }

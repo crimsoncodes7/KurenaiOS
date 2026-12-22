@@ -10,15 +10,16 @@
    and then every number left in the text must be one of those: a number nobody worked out fails.
    Years and references (F1.4, S3.2) are not numbers. The figures ({ freq }, { people }) are drawn
    from the same inputs by js/labs/bayes.js, and those inputs are checked here too.
-   Exit 1 on any problem.   Run: node tools/mind_numbers_check.mjs                              */
+   Exit 1 on any problem.   Run: node tools/mind_numbers_check.mjs [a copy's folder, for smoke259] */
 import fs from "node:fs";
 import path from "node:path";
 import vm from "node:vm";
 import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
 
-const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
-const B = createRequire(import.meta.url)(path.join(ROOT, "js/labs/bayes.js"));
+const HERE = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
+const ROOT = path.resolve(process.argv[2] || HERE);
+const B = createRequire(import.meta.url)(path.join(HERE, "js/labs/bayes.js"));
 const win = { KOS: {} };
 win.window = win;
 const ctx = vm.createContext(win);

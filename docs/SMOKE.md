@@ -5,10 +5,12 @@ Moved out of `CLAUDE.md` on 17 November 2026 (W8, AP-20). The gate is
 holds in full. Add a new suite to this list and to the count and loop in
 `CLAUDE.md`.
 
-Gate: 238 / 238 suites (`""`, 2–156, 160–164, 180–238, 240–242, 244–258; 237 covers Waves 7 and 9 with 239 absorbed; 241 covers Wave 11 with Wave 13 helper adoption absorbed and 243 retired; 242 covers Wave 12 shared CSS).
+Gate: 239 / 239 suites (`""`, 2–156, 160–164, 180–238, 240–242, 244–259; 237 covers Waves 7 and 9 with 239 absorbed; 241 covers Wave 11 with Wave 13 helper adoption absorbed and 243 retired; 242 covers Wave 12 shared CSS).
 
 What the suites hold, newest first, as recorded at each release:
 
+
+259 is Mind's F2, Evidence and belief, and its lab, the Bayes box (invariants 137, 141, 168): the box's five chances equal exact fractions worked out a second way over a grid that includes 0%, 100% and a test nobody passes, and its counts are whole and always add up (A); no chance is rounded to certainty (B); labelled native sliders with their value in words, a picture of 1,000 with its counts, a plain answer when there are no positives, "Ask twice" (C); using all of it writes nothing to the state or the device, pays and rates nothing, and a redraw keeps the visit's numbers (D); it opens from the desk, `#/mind/bayes[/<story>]` and in place in F2.3 and F2.4, and loads with `page-mind` (E); every page of the seven lessons opens, the frequency trees show the box's counts, Maths links reach real topics, a missed question reads its own why and then the right one's, the checkpoint counts its own scenarios (F); `tools/mind_numbers_check.mjs` passes, and fails on a copy with one number wrong (G); Tab, the arrows, End and Space work it in a real Chrome (H).
 
 258 is Mind's whole ladder (invariant 137): every concept of a released unit reaches Recall, Explain, Apply and Evaluate, and `tools/mind_tree_check.mjs` fails on a copy that loses a way up, gives a scenario's answer away by its length or drops a side of a judged case (A); one concept climbs all four on its own routes, each rung refused below its bar (B); nothing is paid and a rewrite never takes Evaluate away (C); `state.mind.climb` through the gate and the cloud merge, with the finished Daily 15 days kept in a rebuild (D); the Daily 15's rung question, its turns with the Field Guide and the Big Question, and its rest in Exam Season (E); the next rung on a concept's card (F).
 

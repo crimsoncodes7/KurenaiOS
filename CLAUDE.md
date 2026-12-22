@@ -28,7 +28,7 @@ chronological diary here.
 - Budgets the gate holds: boot JS 5,333,961 B (cap 5,370,002 B, and smoke242
   holds it at 5,346,528 B); smoke119 0 CSS collisions; smoke230 9 touch
   keys / 64 controls. They only go down.
-- Required smoke gate: 238 / 238 suites (`""`, 2–156, 160–164, 180–238, 240–242, 244–258) — `npm test`;
+- Required smoke gate: 239 / 239 suites (`""`, 2–156, 160–164, 180–238, 240–242, 244–259) — `npm test`;
   what each suite holds: [`docs/SMOKE.md`](docs/SMOKE.md). New suites on this
   account are numbered from 180 (see `docs/HANDOFF.md`).
 - Backend as deployed (20 November 2026, the server-function clean-ups
@@ -83,11 +83,12 @@ from `file://`. Use HTTP for PWA, cloud and browser-audit work.
 python3 tools/dev_server.py 8765       # http.server with no-store, so edits show on one reload
 npm install jsdom fake-indexeddb       # test-only dependencies, once
 npm test                               # the whole smoke gate in parallel (tools/run_smoke.mjs; --skip, --repeat)
-for i in "" {2..156} {160..164} {180..238} {240..242} {244..258}; do node "tools/smoke${i}.test.js"; done   # the same, one at a time
+for i in "" {2..156} {160..164} {180..238} {240..242} {244..259}; do node "tools/smoke${i}.test.js"; done   # the same, one at a time
 node tools/fill_check.mjs              # every figure and part to fill in (5.19): figures compile, SQL runs, predicts run
 node tools/fig_lint.mjs                # every question shows what it points at; drawings have a drawn scheme (89c; --suggest, --json)
 node tools/fig_shot.mjs OUT.png KEY…   # screenshot a topic's figures and scheme figures (--paper ID, --deep ID, --spec FILE)
 node tools/gen_moved_cards.mjs         # js/data/moved-cards.js: Maths' several-step cards that live as exam questions (5.19; --check)
+node tools/mind_tree_check.mjs         # Mind: every dialogue, lesson and concept keeps its contract; mind_numbers_check.mjs works F2's numbers out again
 node tools/ja_valid_check.mjs          # Japanese: kana, conjugation, every validator, strokes on every kana
 node tools/gen_ja_strokes.mjs --check  # the kana stroke data matches KanjiVG
 node tools/bake_ja_audio.mjs           # Japanese's audio pack: the cast on ElevenLabs, the narrator on VOICEVOX (open the app); --check, --dry
@@ -482,7 +483,7 @@ domain file AND its line here, in the same commit.
 - **138** Mind positions are versioned under random keys and never overwritten, so two devices' revisions both survive the merge.
 - **139** The Mind Journal is private and local first in `kurenai-os-mind`, replicated to `kos_mind`; Reports and the Assistant never quote entries.
 - **140** Mind dialogues are authored offline trees; Ask Kurenai sends only what is shown, once per press, and never sets mastery, a position or a checkpoint.
-- **141** Every Mind psychology finding is marked Robust, Debated or Failed to replicate and names its study; numbers are checked by program before writing.
+- **141** Every Mind psychology finding is marked Robust, Debated or Failed to replicate and names its study; numbers are checked by program (`tools/mind_numbers_check.mjs` for F2), and the Bayes box keeps, pays and rates nothing.
 
 
 ### `exams.md`

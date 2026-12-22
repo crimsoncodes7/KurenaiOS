@@ -494,8 +494,10 @@ the results stay on the device:
   tit-for-tat, grudger, random, your own rules) and watch a round-robin
   play out;
 - **Monty Hall:** play 20 rounds, then simulate 10,000;
-- **the Bayes box:** drag a base rate and a test's accuracy, and watch
-  the frequency tree and the posterior update.
+- **the Bayes box** (built with F2): drag a base rate and a test's two
+  error rates, and watch 1,000 people and the chance after each result;
+  "Ask twice" adds a second, independent test. In F2.3, F2.4 and on the
+  desk.
 
 Y6 then teaches you to test the difference between your result and the
 published one, using the statistics you are learning in Maths.
