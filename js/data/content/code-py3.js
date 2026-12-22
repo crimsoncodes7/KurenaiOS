@@ -31,6 +31,10 @@ import contextlib, inspect, io, pathlib, re, sys, tempfile
 _fixtures = {}
 
 
+class _SetUp(Exception):
+    """The test never started: something it asked for failed."""
+
+
 class raises:
     def __init__(self, kind, match=None):
         self.kind, self.match, self.value = kind, match, None
@@ -107,6 +111,8 @@ def _one(f, given):
             elif name == "capsys":
                 got = capture
             else:
+                if name not in _fixtures:
+                    raise LookupError(f"fixture '{name}' not found")
                 make = _fixtures[name]
                 got = make(**{n: value(n) for n in inspect.signature(make).parameters})
                 if inspect.isgenerator(got):
@@ -117,7 +123,11 @@ def _one(f, given):
 
         try:
             with contextlib.redirect_stdout(capture.buffer):
-                f(**{n: value(n) for n in inspect.signature(f).parameters})
+                try:
+                    ready = {n: value(n) for n in inspect.signature(f).parameters}
+                except Exception as e:
+                    raise _SetUp(str(e) if isinstance(e, LookupError) else f"{type(e).__name__}: {e}")
+                f(**ready)
         finally:
             for g in reversed(open_):
                 next(g, None)
@@ -125,7 +135,7 @@ def _one(f, given):
 
 def main(args=None):
     names = sys._getframe(1).f_globals
-    passed = failed = 0
+    passed = failed = errors = 0
     for name, f in list(names.items()):
         if not name.startswith("test_") or not callable(f):
             continue
@@ -133,17 +143,19 @@ def main(args=None):
             label = name + ("[" + "-".join(str(v) for v in row) + "]" if row else "")
             try:
                 _one(f, dict(zip(keys, row)))
+            except _SetUp as e:
+                errors += 1
+                print(f"{label} ERROR: {e}")
             except Exception as e:
                 failed += 1
                 print(f"{label} FAILED: {type(e).__name__}{': ' + str(e) if str(e) else ''}")
             else:
                 passed += 1
                 print(f"{label} PASSED")
-    if failed or not passed:
-        print(f"{failed} failed, {passed} passed" if failed else "no tests ran")
-    else:
-        print(f"{passed} passed")
-    return 1 if failed else 0
+    told = [f"{failed} failed"] * bool(failed) + [f"{passed} passed"] * bool(passed or failed)
+    told += [f"{errors} error{'s' * (errors > 1)}"] * bool(errors)
+    print(", ".join(told) or "no tests ran")
+    return 1 if failed or errors else 0
 `;
   var T = { "pytest.py": PYTEST };
   function withT(o) { return Object.assign({}, T, o || {}); }
@@ -819,7 +831,7 @@ import pytest
 def test_less(a, b):
     assert a < b`),
       { h: "A misspelt fixture" },
-      run("pit-spell", "here a KeyError; pytest says fixture 'baskt' not found", P`
+      run("pit-spell", "fixture 'baskt' not found: an error, as the test never started", P`
 import pytest
 
 
