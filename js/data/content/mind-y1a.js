@@ -434,7 +434,7 @@
       ] },
       { t: "The pushback", blocks: [
         { h: "The desk isn't the whole story" },
-        { evidence: { tag: "debated", t: "Why are the last things best?", body: "People did a distracting task after every item, the last one included. The desk should have been empty. The last items still did best. So something more than working memory can favour what came last.", src: "Bjork & Whitten 1974" } },
+        { evidence: { tag: "debated", t: "Why are the last things best?", body: "People saw pairs of words, and did a distracting task after every pair, the last one included. The desk should have been empty. The last pairs still did better than the middle. So something more than working memory can favour what came last.", src: "Bjork & Whitten 1974" } },
         { p: "One rival idea: the last things stand out, like the nearest trees in a long row beside a road. Researchers still argue about whether you need the desk, the row of trees, or both." },
         { h: "How far does it stretch?" },
         { list: ["The findings are about lists of separate things, usually words.", "A lesson isn't a list. It has a point, and some parts of it matter more than others.", "So \"put the big idea first\" is a sensible guess for a lesson. It is not something these studies showed."] },
@@ -451,13 +451,13 @@
       { q: "Apply · A coach reads out ten instructions and asks for them back at once. The team gets the last three right. What should she conclude?", options: ["They will know the last three tomorrow", "They stopped listening to the first seven", "The last three may be gone in a minute"], a: 2, apply: true, concept: "recency",
         why: ["They may be reading them off the desk. That says little about tomorrow.", "Good recall of the end doesn't show that. The end has an advantage however well you listen.", "They could still be in working memory. She should ask again after the warm-up."] },
       { q: "Apply · Every evening Sol goes through the same 20 words from the top. He knows the first few perfectly and keeps missing the middle. What should he change first?", options: ["Go through the list from the top, more slowly", "Shuffle the words before he starts each time", "Leave the middle, since it is always the worst"], a: 1, apply: true, concept: "primacy",
-        why: ["The same words would still get the best place, evening after evening.", "Then no word is always stuck in the middle, and the good places are shared out.", "The middle is worst because of where it sits. Those words are no harder than the rest."] },
+        why: ["The same words would still get the best place, evening after evening.", "Then no word is always stuck in the middle, and the good places are shared out.", "The middle is worst because of where it sits. Those words are probably no harder than the rest."] },
       { q: "Apply · Two people hear the same list of names. Ana is asked at once. Ben is asked after a busy half-minute of mental sums. How should Ben's result differ?", options: ["He should lose names from all over the list", "He should lose the first names most of all", "He should lose mostly names from the end"], a: 2, apply: true, concept: "recency",
         why: ["A long wait may do that. A busy half-minute hits the end hardest.", "Those had the most practice, and they hold up well over a short wait.", "The sums fill working memory, and that is where the last names were."] }
     ],
     stories: "In a list of suspects, your reader will hold on to the first name and the last. So hide the culprit in the middle, between a man with a parrot and a woman who shouts.",
     ref: "First few: practised most, and they last (primacy). Last few: still on the desk, and soon gone (recency). The middle suffers. Shuffle, cut long lists up, and test after a gap.",
-    dialogue: { id: "Y1.4", title: "The slip of paper", start: "a",
+    dialogue: twin({ id: "Y1.4", title: "The slip of paper", start: "a",
       nodes: {
         a: q("ren", "surprised", "She wrote down my six before she had even read the list! How did she know?", [
           c("She guessed from both ends.", ["ends", "both", "first", "last"], "b1", "You told Ren that she had guessed from both ends."),
@@ -466,11 +466,11 @@
           c("", [], "b1", "You answered Ren in your own words.")),
         b1: q("kurenai", "curious", "Partly luck, I admit. But suppose I'd made Ren count backwards for half a minute before he answered. Which should I have left off my slip?", [
           c("The last ones.", ["last", "end", "bottom"], "c", "You said that the counting would cost him the last ones."),
-          c("The first ones.", ["first", "start", "top"], "c", "You said that the counting would cost him the first ones.")],
+          c("The first ones.", ["first", "start", "top"], "c2", "You said that the counting would cost him the first ones.")],
           c("", [], "c", "You thought about what the counting would do.")),
         b2: q("kurenai", "thinking", "Then I should be right about any list, whatever order I read it in. How would you test that?", [
           c("Read it in another order.", ["order", "another", "shuffle"], "c", "You suggested reading the list in another order."),
-          c("Ask what he likes.", ["ask", "likes"], "c", "You suggested asking Ren what he likes.")],
+          c("Ask what he likes.", ["ask", "likes"], "c3", "You suggested asking Ren what he likes.")],
           c("", [], "c", "You looked for a test.")),
         c: q("ren", "thinking", "So next time I'll just say them all back really fast. Then I'll have them for the shop. Right?", [
           c("No. Go over the middle first.", ["middle", "go over", "no"], "e1", "You told Ren to work on the middle."),
@@ -479,7 +479,7 @@
           c("", [], "e1", "You gave Ren a plan for the shop.")),
         e1: end("kurenai", "pleased", "What you can say this second and what you will still have at the shop are two different things. Next: how fast the second one goes."),
         e2: end("kurenai", "thinking", "He'd be reading them off the desk. The shop is ten minutes away, and there is a dog on the way.")
-      } }
+      } }, {"c2": "No, I'd been saying those to myself since she began. Counting would wipe out the end. So next time I'll just say them all back really fast, before it goes. Then I'll have them for the shop. Right?", "c3": "I like noodles. Noodles were eighth, and I forgot them. So it isn't that. Next time I'll just say them all back really fast. Then I'll have them for the shop. Right?"})
   });
 
   /* ================= Y1.5 The forgetting curve ================= */
