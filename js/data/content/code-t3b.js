@@ -1897,4 +1897,36 @@ class Careful(string path) : IForgetting
           hint: "Numbers times bytes, over a million. Then compare each size with " + d + " MB." };
       } }
   } });
+
+  /* ================================================================
+     the part's project, in Rider: Semantic search over your notes
+     ================================================================ */
+  K.project("rp-t3b-search", {
+    unit: "T3B", title: "Semantic search over your notes", folder: "semantic-search", solution: "SemanticSearch.sln",
+    scaffoldVersion: 1, minValidator: "1.1.0", sdk: ".NET 10 SDK",
+    summary: "A search over a folder of notes, by meaning and by words: an index of vectors kept in a file, made again only for notes that changed, and a command line. It works offline, built in Rider on Microsoft.Extensions.AI.",
+    brief: [
+      "`src/Notes.Search` is the search and `src/Notes.Cli` the command line; both are yours to build. `NoteFolder` reads the notes and `LocalEmbeddings` makes the vectors: they are given. `tests/Notes.Tests` holds your tests. Kurenai's acceptance tests (`tests/Notes.Acceptance`) check milestones 1–5 with vectors set by hand.",
+      { ul: [
+        "`LocalEmbeddings` needs no network and no key. It counts words and parts of words, with ten short lists of words that belong together. It is not a trained model, and its own comment says what it cannot do.",
+        "Your code asks for an `IEmbeddingGenerator<string, Embedding<float>>` and never names the one in the box, except in one line of `Program.cs`. The README shows how to put a real model there. That step is optional, and no test checks it.",
+        "`Directory.Build.props`, `tests/Notes.Acceptance/` and `.kurenai/validate.cs` are **protected**."
+      ] }
+    ],
+    milestones: [
+      { id: "m1", title: "How alike?", lessons: ["T3.4"], about: "Cosine similarity: 0 for a vector of zeros, and an ArgumentException for two lengths.", checks: [{ type: "tests", class: "Milestone1" }] },
+      { id: "m2", title: "Index once, search often", lessons: ["T3.4", "T3.5"], about: "All the notes in one call; a search embeds only the query; nearest first, above a floor.", checks: [{ type: "tests", class: "Milestone2" }] },
+      { id: "m3", title: "Only what changed", lessons: ["T3.5"], about: "A SHA256 fingerprint for each note: new and changed ones are embedded, gone ones leave, and a failed call spoils nothing.", checks: [{ type: "tests", class: "Milestone3" }, { type: "source", path: "src/Notes.Search", contains: ["SHA256"] }] },
+      { id: "m4", title: "Saved in a file", lessons: ["T3.5"], about: "JSON with the model's name, written to a second file and moved; empty when it is missing, damaged or another model's.", checks: [{ type: "tests", class: "Milestone4" }, { type: "source", path: "src/Notes.Search", contains: ["File\\.Move"] }] },
+      { id: "m5", title: "Words as well as meaning", lessons: ["T3.5"], about: "A ranking by shared words, and two rankings joined by place.", checks: [{ type: "tests", class: "Milestone5" }] },
+      { id: "m6", title: "The command line, tested and committed", lessons: ["T3.4", "T3.5", "T3.6"], about: "Load, update, save, then one search a line; the generator made in one place; five or more of your own tests; no warnings; committed.",
+        checks: [
+          { type: "source", path: "src/Notes.Cli", contains: ["IEmbeddingGenerator<", "LoadAsync", "SaveAsync"] },
+          { type: "run", project: "src/Notes.Cli", stdin: "loaf\nCS1503\nOkafor\nthe journey by bus\nzebra xylophone\n:quit\n", contains: ["8 notes", "1. Bread (food/bread.md)", "1. CS1503 (school/cs1503.md)", "1. January mocks (school/mocks.md)", "1. Getting to Leeds (travel.md)", "Nothing found.", "Bye."] },
+          { type: "owntests", prefix: "Notes.Tests.", min: 5 }, { type: "warnings", max: 0 }, { type: "git" }
+        ] }
+    ],
+    protected: ["Directory.Build.props", "tests/Notes.Acceptance/Notes.Acceptance.csproj", "tests/Notes.Acceptance/HandMade.cs", "tests/Notes.Acceptance/Milestone1.cs", "tests/Notes.Acceptance/Milestone2.cs", "tests/Notes.Acceptance/Milestone3.cs", "tests/Notes.Acceptance/Milestone4.cs", "tests/Notes.Acceptance/Milestone5.cs", ".kurenai/validate.cs"],
+    reward: { xp: 140, gold: 35, hp: 8 }
+  });
 })();

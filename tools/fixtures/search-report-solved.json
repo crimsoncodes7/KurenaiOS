@@ -1,0 +1,170 @@
+{
+  "schema": "kurenai.validation/1",
+  "project": {
+    "id": "rp-t3b-search",
+    "scaffoldVersion": 1
+  },
+  "validator": {
+    "version": "1.1.1",
+    "sha256": "798684e32fb474a06501a50598144a7da854632273b26faed635964eef36a2b6"
+  },
+  "env": {
+    "sdk": "10.0.302",
+    "os": "macOS 27.0.1",
+    "arch": "arm64"
+  },
+  "source": {
+    "treeSha256": "bffe37586ad0f48593d76705487e14223f66b7ad7d13045e42657b6ea84db756",
+    "gitCommit": "741771a053ee57961f06a5aea7a87333ee1b5a84",
+    "dirty": false
+  },
+  "protected": {
+    "ok": true,
+    "mismatched": [],
+    "files": {
+      "Directory.Build.props": "20ba05de9808e2347b49b7fec883a9847080f2f7a7a85d95151b7f839711968e",
+      "tests/Notes.Acceptance/Notes.Acceptance.csproj": "bab9a0f2891f68f3afbc5a58d4fa63c278a30b0086c055cc89b2892fc4decbb0",
+      "tests/Notes.Acceptance/HandMade.cs": "0692c4a694c0d8d0c70e1a876c328c09101296e67d3d57539debb4ce8bf5b05c",
+      "tests/Notes.Acceptance/Milestone1.cs": "bf8bf18b09407bfe05d5c2bbb66062a96599a80501592b0313f013eb32c58a33",
+      "tests/Notes.Acceptance/Milestone2.cs": "b95c2335c192ac0c6cb46a389237840ba8500ed13a85aa7bddcee25a729b6160",
+      "tests/Notes.Acceptance/Milestone3.cs": "128d73524b3ec1482c3d362bfe77b3d8e0bd96a00ecdd35faf264785608aece2",
+      "tests/Notes.Acceptance/Milestone4.cs": "3fd1feb4a0fdeb5b64765e10081669562b727df7817d70ecebae07f0b574c46c",
+      "tests/Notes.Acceptance/Milestone5.cs": "7e3a67bd5ba6f6646bfa7715f7664999105f1b87ef59e2884559e2f09c5d52d0",
+      ".kurenai/validate.cs": "798684e32fb474a06501a50598144a7da854632273b26faed635964eef36a2b6"
+    }
+  },
+  "steps": [
+    {
+      "id": "preflight",
+      "ran": true,
+      "exit": 0,
+      "ms": 147,
+      "sdk": "10.0.302"
+    },
+    {
+      "id": "restore",
+      "ran": true,
+      "exit": 0,
+      "ms": 949
+    },
+    {
+      "id": "build",
+      "ran": true,
+      "exit": 0,
+      "ms": 1309,
+      "errors": 0,
+      "warnings": 0
+    },
+    {
+      "id": "test",
+      "ran": true,
+      "exit": 0,
+      "ms": 1674,
+      "passed": 49,
+      "failed": 0,
+      "skipped": 0
+    }
+  ],
+  "milestones": [
+    {
+      "id": "m1",
+      "ok": true,
+      "checks": [
+        {
+          "type": "tests",
+          "ok": true,
+          "note": "7 passed, 0 failed"
+        }
+      ]
+    },
+    {
+      "id": "m2",
+      "ok": true,
+      "checks": [
+        {
+          "type": "tests",
+          "ok": true,
+          "note": "9 passed, 0 failed"
+        }
+      ]
+    },
+    {
+      "id": "m3",
+      "ok": true,
+      "checks": [
+        {
+          "type": "tests",
+          "ok": true,
+          "note": "7 passed, 0 failed"
+        },
+        {
+          "type": "source",
+          "ok": true,
+          "note": "as asked"
+        }
+      ]
+    },
+    {
+      "id": "m4",
+      "ok": true,
+      "checks": [
+        {
+          "type": "tests",
+          "ok": true,
+          "note": "10 passed, 0 failed"
+        },
+        {
+          "type": "source",
+          "ok": true,
+          "note": "as asked"
+        }
+      ]
+    },
+    {
+      "id": "m5",
+      "ok": true,
+      "checks": [
+        {
+          "type": "tests",
+          "ok": true,
+          "note": "10 passed, 0 failed"
+        }
+      ]
+    },
+    {
+      "id": "m6",
+      "ok": true,
+      "checks": [
+        {
+          "type": "source",
+          "ok": true,
+          "note": "as asked"
+        },
+        {
+          "type": "run",
+          "ok": true,
+          "note": "output as expected"
+        },
+        {
+          "type": "owntests",
+          "ok": true,
+          "note": "6 of your tests pass, 0 fail (at least 5 needed)"
+        },
+        {
+          "type": "warnings",
+          "ok": true,
+          "note": "0 warning(s), at most 0"
+        },
+        {
+          "type": "git",
+          "ok": true,
+          "note": "committed, clean"
+        }
+      ]
+    }
+  ],
+  "failures": [],
+  "startedAt": "2026-12-22T09:21:08Z",
+  "finishedAt": "2026-12-22T09:21:13Z",
+  "reportSha256": "3aa453e9e26721f2035879c32c5644e3a123d82500de72290fef75ed4feb6e71"
+}

@@ -28,7 +28,10 @@
    notification, m4), Markdown notes (a Click handler and stale files, m2
    and m3), Focus timer (the real clock instead of the injected one, m2)
    and the capstone, The Planner on the desktop (a fixed layout and no
-   publish profile, m4 and m5). Needs the .NET 10 SDK, NuGet and git; outside
+   publish profile, m4 and m5); then T3B's Semantic search
+   over your notes (rp-t3b-search) fresh, solved (m1–m6,
+   search-report-solved.json) and with no floor and another model's vectors
+   kept (m2, m4 and m6). Needs the .NET 10 SDK, NuGet and git; outside
    the jsdom gate. macOS here; Windows and Linux are still to be run.
      node tools/validator_check.mjs                                          */
 import { createRequire } from "module";
@@ -42,7 +45,7 @@ const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 
 global.window = global;
 window.KOS_CONTENT = {}; window.KOS_DATA = {}; window.KOS = {};
-for (const f of ["js/data/code.js", "js/data/content/code-ub.js", "js/data/content/code-u10.js", "js/data/content/code-c4.js", "js/data/content/code-t1b.js", "js/data/content/code-t1c.js", "js/data/content/code-t1d.js", "js/data/content/code-t1e.js", "js/data/content/code-t1f.js", "js/data/content/code-t2a.js", "js/data/content/code-t2b.js", "js/data/content/code-t2c.js", "js/data/content/code-t2d.js", "js/data/content/code-t2e.js", "js/data/content/code-projects-files.js", "js/core/codezip.js", "js/core/codeproj.js"]) require(path.join(ROOT, f));
+for (const f of ["js/data/code.js", "js/data/content/code-ub.js", "js/data/content/code-u10.js", "js/data/content/code-c4.js", "js/data/content/code-t1b.js", "js/data/content/code-t1c.js", "js/data/content/code-t1d.js", "js/data/content/code-t1e.js", "js/data/content/code-t1f.js", "js/data/content/code-t2a.js", "js/data/content/code-t2b.js", "js/data/content/code-t2c.js", "js/data/content/code-t2d.js", "js/data/content/code-t2e.js", "js/data/content/code-t3b.js", "js/data/content/code-projects-files.js", "js/core/codezip.js", "js/core/codeproj.js"]) require(path.join(ROOT, f));
 const K = window.KOS_CODE;
 window.KOS.code = { project: (id) => K.PROJECTS[id] || null };
 window.KOS.codeProject._setValidator(fs.readFileSync(path.join(ROOT, "assets/code/validator/validate.cs"), "utf8"));
@@ -2841,6 +2844,240 @@ fs.writeFileSync(path.join(ROOT, "tools/fixtures/planner-api-report-solved.json"
 v = validate(d);
 { const at = (id) => v.rep.milestones.find((m) => m.id === id);
   expect(at("m1").ok && at("m2").ok && !at("m3").ok && !at("m4").ok, "planner-api with EnsureCreated and open when no key is set: m3 and m4 fail (" + at("m3").checks.map((c) => c.note).join(" · ") + " / " + at("m4").checks.map((c) => c.note).join(" · ") + ")"); }
+
+/* ---------------- T3B: Semantic search over your notes ---------------- */
+files = await window.KOS.codeProject.files("rp-t3b-search");
+d = fresh(); v = validate(d);
+expect(v.exit === 1 && ms(v.rep) === "" && v.rep.protected.ok, "search fresh: builds, no milestone passes, protected files match (" + ms(v.rep) + ")");
+
+d = fresh();
+put("src/Notes.Search/Similarity.cs", String.raw`namespace Notes.Search;
+
+/// <summary>How alike two vectors are.</summary>
+public static class Similarity
+{
+    /// <summary>The cosine similarity, from -1 to 1. When either vector is all zeros, 0.</summary>
+    /// <exception cref="ArgumentException">The vectors have different lengths.</exception>
+    public static float Cosine(ReadOnlySpan<float> a, ReadOnlySpan<float> b)
+    {
+        if (a.Length != b.Length) throw new ArgumentException($"Vectors of {a.Length} and {b.Length} numbers cannot be compared.");
+        float dot = 0, squaresA = 0, squaresB = 0;
+        for (int i = 0; i < a.Length; i++)
+        {
+            dot += a[i] * b[i];
+            squaresA += a[i] * a[i];
+            squaresB += b[i] * b[i];
+        }
+        return squaresA == 0 || squaresB == 0 ? 0 : dot / (MathF.Sqrt(squaresA) * MathF.Sqrt(squaresB));
+    }
+}
+`);
+put("src/Notes.Search/NoteIndex.cs", String.raw`using System.Security.Cryptography;
+using System.Text;
+using System.Text.Json;
+using Microsoft.Extensions.AI;
+
+namespace Notes.Search;
+
+/// <summary>One vector a note, made once and searched many times.</summary>
+public class NoteIndex(IEmbeddingGenerator<string, Embedding<float>> generator, string model)
+{
+    private record Entry(string Id, string Hash, float[] Vector);
+    private record Saved(string Model, List<Entry> Entries);
+
+    private readonly IEmbeddingGenerator<string, Embedding<float>> generator = generator;
+    private readonly string model = model;
+    private Dictionary<string, Entry> entries = [];
+
+    /// <summary>How many notes the index holds.</summary>
+    public int Count => entries.Count;
+
+    /// <summary>Brings the index into step with the notes. Embeds only what is new or changed, in one call.</summary>
+    public async Task<IndexChanges> UpdateAsync(IReadOnlyList<Note> notes, CancellationToken token = default)
+    {
+        List<Note> added = [.. notes.Where(n => !entries.ContainsKey(n.Id))];
+        List<Note> changed = [.. notes.Where(n => entries.TryGetValue(n.Id, out Entry? e) && e.Hash != Fingerprint(n))];
+        List<Note> stale = [.. added, .. changed];
+
+        var next = new Dictionary<string, Entry>();
+        foreach (Note note in notes.Except(stale)) next[note.Id] = entries[note.Id];
+        int kept = next.Count;
+        if (stale.Count > 0)
+        {
+            var made = await generator.GenerateAsync(stale.Select(n => n.Content), cancellationToken: token);
+            for (int i = 0; i < stale.Count; i++)
+                next[stale[i].Id] = new Entry(stale[i].Id, Fingerprint(stale[i]), made[i].Vector.ToArray());
+        }
+        int removed = entries.Keys.Except(next.Keys).Count();
+        entries = next;
+        return new IndexChanges(added.Count, changed.Count, removed, kept);
+    }
+
+    /// <summary>The notes nearest to the query, nearest first; equal scores in the order of their ids.</summary>
+    public async Task<IReadOnlyList<Hit>> SearchAsync(string query, int top = 5, float floor = 0.25f, CancellationToken token = default)
+    {
+        if (string.IsNullOrWhiteSpace(query)) return [];
+        ReadOnlyMemory<float> vector = await generator.GenerateVectorAsync(query, cancellationToken: token);
+        return [.. entries.Values
+            .Select(e => new Hit(e.Id, Similarity.Cosine(vector.Span, e.Vector)))
+            .Where(h => h.Score >= floor)
+            .OrderByDescending(h => h.Score)
+            .ThenBy(h => h.Id, StringComparer.Ordinal)
+            .Take(top)];
+    }
+
+    /// <summary>Writes the index to a file, whole or not at all.</summary>
+    public async Task SaveAsync(string path, CancellationToken token = default)
+    {
+        string temporary = path + ".tmp";
+        await File.WriteAllTextAsync(temporary, JsonSerializer.Serialize(new Saved(model, [.. entries.Values])), token);
+        File.Move(temporary, path, overwrite: true);
+    }
+
+    /// <summary>Reads an index back. An empty one when the file is missing, damaged, or made by another model.</summary>
+    public static async Task<NoteIndex> LoadAsync(string path, IEmbeddingGenerator<string, Embedding<float>> generator, string model, CancellationToken token = default)
+    {
+        var index = new NoteIndex(generator, model);
+        if (!File.Exists(path)) return index;
+        try
+        {
+            Saved? saved = JsonSerializer.Deserialize<Saved>(await File.ReadAllTextAsync(path, token), JsonSerializerOptions.Strict);
+            if (saved?.Model == model) index.entries = saved.Entries.ToDictionary(e => e.Id);
+        }
+        catch (JsonException)
+        {
+            // a damaged index is made again from the notes
+        }
+        return index;
+    }
+
+    private static string Fingerprint(Note note) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(note.Content)));
+}
+`);
+put("src/Notes.Search/Ranking.cs", String.raw`namespace Notes.Search;
+
+/// <summary>A search by words, and joining two rankings into one.</summary>
+public static class Ranking
+{
+    /// <summary>The ids of the notes that share a word with the query, the most shared words first.</summary>
+    public static IReadOnlyList<string> ByWords(IReadOnlyList<Note> notes, string query)
+    {
+        HashSet<string> wanted = Words(query);
+        return [.. notes
+            .Select(n => (n.Id, Shared: Words(n.Content).Count(wanted.Contains)))
+            .Where(n => n.Shared > 0)
+            .OrderByDescending(n => n.Shared)
+            .Select(n => n.Id)];
+    }
+
+    /// <summary>One ranking from several, by reciprocal rank fusion.</summary>
+    public static IReadOnlyList<string> Join(params IReadOnlyList<string>[] rankings)
+    {
+        List<string> met = [.. rankings.SelectMany(r => r).Distinct()];
+        var points = met.ToDictionary(id => id, _ => 0.0);
+        foreach (IReadOnlyList<string> ranking in rankings)
+            for (int i = 0; i < ranking.Count; i++)
+                points[ranking[i]] += 1.0 / (60 + i + 1);
+        return [.. met.OrderByDescending(id => points[id])];
+    }
+
+    private static HashSet<string> Words(string text)
+    {
+        string spaced = string.Concat(text.ToLowerInvariant().Select(c => char.IsLetterOrDigit(c) ? c : ' '));
+        return [.. spaced.Split(' ', StringSplitOptions.RemoveEmptyEntries).Where(w => w.Length >= 3)];
+    }
+}
+`);
+put("src/Notes.Cli/Program.cs", String.raw`using Microsoft.Extensions.AI;
+using Notes.Search;
+
+string notesFolder = args.Length > 0 ? args[0] : Path.Combine(AppContext.BaseDirectory, "notes");
+string indexFile = Path.Combine(AppContext.BaseDirectory, "notes-index.json");
+
+string model = LocalEmbeddings.Model;
+using IEmbeddingGenerator<string, Embedding<float>> generator = new LocalEmbeddings();
+
+List<Note> notes = NoteFolder.Read(notesFolder);
+NoteIndex index = await NoteIndex.LoadAsync(indexFile, generator, model);
+IndexChanges changes = await index.UpdateAsync(notes);
+await index.SaveAsync(indexFile);
+Console.WriteLine($"{index.Count} notes");
+Console.WriteLine($"({changes.Added} new, {changes.Changed} changed, {changes.Removed} removed)");
+
+string? line;
+while ((line = Console.ReadLine()) is not null)
+{
+    string query = line.Trim();
+    if (query == ":quit") break;
+    if (query.Length == 0) continue;
+
+    IReadOnlyList<Hit> meaning = await index.SearchAsync(query);
+    List<string> found = [.. Ranking.Join([.. meaning.Select(h => h.Id)], Ranking.ByWords(notes, query)).Take(3)];
+    if (found.Count == 0) Console.WriteLine("Nothing found.");
+    for (int i = 0; i < found.Count; i++)
+        Console.WriteLine($"{i + 1}. {notes.First(n => n.Id == found[i]).Title} ({found[i]})");
+}
+Console.WriteLine("Bye.");
+`);
+put("tests/Notes.Tests/SearchTests.cs", String.raw`using System.Text;
+
+namespace Notes.Tests;
+
+public class SearchTests
+{
+    static readonly Note Soup = new("soup.md", "Soup", "Leeks and a potato."), Bike = new("bike.md", "Bike", "The tyre is flat.");
+
+    static async Task<NoteIndex> Index(params Note[] notes)
+    {
+        var index = new NoteIndex(new LocalEmbeddings(), LocalEmbeddings.Model);
+        await index.UpdateAsync(notes);
+        return index;
+    }
+
+    [Fact]
+    public async Task Another_word_for_it_finds_the_note()
+        => Assert.Equal("soup.md", (await (await Index(Soup, Bike)).SearchAsync("a recipe"))[0].Id);
+
+    [Fact]
+    public async Task A_word_it_does_not_know_finds_nothing()
+        => Assert.Empty(await (await Index(Soup, Bike)).SearchAsync("zebra"));
+
+    [Fact]
+    public async Task Emptying_the_folder_empties_the_index()
+    {
+        var index = await Index(Soup, Bike);
+        Assert.Equal(new IndexChanges(0, 0, 2, 0), await index.UpdateAsync([]));
+        Assert.Equal(0, index.Count);
+    }
+
+    [Fact]
+    public void A_word_said_twice_counts_once()
+        => Assert.Equal(["bike.md", "soup.md"], Ranking.ByWords([Bike, Soup], "potato potato tyre"));
+
+    [Fact]
+    public void A_folder_is_read_with_its_titles()
+    {
+        string folder = Directory.CreateTempSubdirectory("notes-").FullName;
+        File.WriteAllText(Path.Combine(folder, "a.md"), "# Tea\nHot.", Encoding.UTF8);
+        File.WriteAllText(Path.Combine(folder, "b.md"), "No heading.", Encoding.UTF8);
+        Assert.Equal([new Note("a.md", "Tea", "Hot."), new Note("b.md", "b", "No heading.")], NoteFolder.Read(folder));
+        Directory.Delete(folder, recursive: true);
+    }
+}
+`);
+sh("git", ["init", "-q"], d); sh("git", ["add", "-A"], d);
+sh("git", ["-c", "user.email=kurenai@example.com", "-c", "user.name=Kurenai", "commit", "-qm", "A search over my notes"], d);
+v = validate(d);
+expect(v.exit === 0 && ms(v.rep) === "m1,m2,m3,m4,m5,m6" && v.rep.protected.ok, "search solved: every milestone passes, exit 0 (" + ms(v.rep) + ")");
+if (v.exit !== 0) console.log(v.out.split("\n").slice(-30).join("\n") + "\n(folder " + d + ")");
+fs.writeFileSync(path.join(ROOT, "tools/fixtures/search-report-solved.json"), v.text);
+{ const f = path.join(d, "src/Notes.Search/NoteIndex.cs"); const t = fs.readFileSync(f, "utf8");
+  const a = "if (saved?.Model == model)", b = "            .Where(h => h.Score >= floor)\n";
+  if (!t.includes(a) || !t.includes(b)) throw new Error("edit anchor missing in src/Notes.Search/NoteIndex.cs");
+  fs.writeFileSync(f, t.replace(a, "if (saved is not null)").replace(b, "")); }
+v = validate(d);
+{ const at = (id) => v.rep.milestones.find((m) => m.id === id);
+  expect(at("m1").ok && at("m5").ok && !at("m2").ok && !at("m4").ok && !at("m6").ok, "search with no floor and another model's vectors kept: m2, m4 and m6 fail (" + at("m2").checks.map((c) => c.note).join(" · ") + " / " + at("m4").checks.map((c) => c.note).join(" · ") + ")"); }
 
 console.log(bad ? "✗ " + bad + " check(s) failed" : "✓ the validator behaves on every scenario");
 process.exit(bad ? 1 : 0);
