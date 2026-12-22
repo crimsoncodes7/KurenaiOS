@@ -77,5 +77,72 @@
       good: "Your turn may be small, sudden or a bit convenient. That is fine. Pass if you can put your finger on the line where it changes, and the last moment isn't the same as the first. Ignore how deep the people are and how it would fit a longer story's structure: those are later units.",
       ignore: IGNORE } });
 
+  /* ================= W5.2 · In late, out early ================= */
+  C["creatives:W5.2"] = {
+    pages: [
+      { t: "The long walk to the door", blocks: [
+        { p: "Beginners often start a scene at breakfast. The reader has to sit through the journey before anything happens." },
+        { ex: { label: "Too early", text: "Haruka woke at seven. She had toast. She put on her coat, because it was cold, and walked to the station, where she waited six minutes for the train. She got off at Minami and climbed the hill to the hospital. She asked at the desk and took the lift to the fourth floor. She knocked and went in.\n\n\"Grandpa,\" she said, \"who is the woman in this photo?\"", note: "59 words of travel, and then the scene starts." } },
+        { ex: { label: "In late", text: "\"Grandpa,\" said Haruka, before she had even sat down by the bed, \"who is the woman in this photo?\"", note: "The hospital, the hurry and the want, all at once. We don't miss the toast." } },
+        { callout: { t: "This lesson's skill", body: "Start as late as you can. Stop as soon as you can." } }
+      ] },
+      { t: "Finding the late door", blocks: [
+        { p: "The late door is the last moment before the want meets the obstacle." },
+        { steps: ["Find the first line where somebody or something pushes back.", "Go back one or two lines from there.", "Start the scene at that point and cut everything above it.", "Read it again. Is there anything the reader now badly needs?"] },
+        { pair: { before: "Ren got up early, practised on the bus what he was going to say, and reached the bookshop at nine. He went in and said hello to the owner.", after: "\"We're not hiring,\" said the owner, before Ren had let go of the bookshop door.", why: "The first line holds the want (a job) and the obstacle (no)." } },
+        { h: "Three openings that are already late" },
+        { list: ["A line of speech from the middle of the argument.", "An action that is half done.", "A thing that is in the wrong place."] }
+      ] },
+      { t: "Late, but not lost", blocks: [
+        { p: "Within the first few lines the reader needs to know three things: who, where, and what somebody wants. Pack them into an action instead of explaining them." },
+        { pair: { before: "Mei worked in her aunt's flower shop on Saturdays. Her aunt was very strict about being late, and today Mei was late.", after: "Mei tied her apron with one hand and turned the flower shop's clock back five minutes with the other. Her aunt was already on the stairs.", why: "The job, the place, the strict aunt and the want (not to be caught) are all in what she does." } },
+        { callout: { t: "How to tell you came in TOO late", body: "If a reader would have to stop and ask who is talking, or where they are, you cut too much. Put back one line, not a page." } }
+      ] },
+      { t: "Leaving early", blocks: [
+        { p: "Once it has turned, the scene is over, even if the people in it go on talking. Four things to cut:" },
+        { list: ["Goodbyes and thank-yous.", "The walk home.", "The thought that explains what it all meant.", "Everybody agreeing with each other."] },
+        { pair: { before: "\"It's been ringing,\" he said. \"Your mother. Eleven times.\" Mei took the phone and thanked him. In the corridor she thought about how worried she was, and then she rang her mother back.", after: "\"It's been ringing,\" he said. \"Your mother. Eleven times.\" Mei didn't take it.", why: "The turn lands, and one small action shows that it landed. The reader carries on without you." } },
+        { p: "Good last lines are usually an action, a thing or a line of speech. A thought that explains is usually one line too many." },
+        { callout: { t: "Where to see it", body: "Look at the last line of a chapter in a light novel you like. It often stops on the very thing that makes you turn the page." } }
+      ] },
+      { t: "Both doors at once", blocks: [
+        { ex: { label: "Before", text: "The bell for lunch went at twelve. Sora queued for a curry bun, paid for it and looked for somewhere to sit. He saw Yui by the window. He had been meaning to talk to her since Monday. He walked over and sat down.\n\n\"You took my name off the list,\" he said.\n\n\"You said you couldn't sing.\"\n\n\"I said I was scared to.\"\n\nYui looked at him for a moment. Then she got a pen out of her bag and held it out.\n\nSora smiled and thanked her. He realised that he should have been honest from the start. They finished their lunch and talked about the concert, and then the bell went and they walked back to class.", note: "120 words." } },
+        { ex: { label: "After", text: "\"You took my name off the list,\" said Sora, and he put his lunch tray down opposite hers.\n\n\"You said you couldn't sing.\"\n\n\"I said I was scared to.\"\n\nYui looked at him for a moment. Then she got a pen out of her bag and held it out.", note: "49 words, and nothing we needed has gone. The lunch tray was added: it tells us where we are." } },
+        { p: "The middle didn't change at all. Only the doors moved." }
+      ] },
+      { t: "Expected beginner output", blocks: [
+        { p: "A usual first go at \"Both doors\", which asks for the first two and last two sentences of two scenes. It passes this unit's check." },
+        { beginner: { text: "1. FIRST: \"I've lost my wallet,\" Jun told the bus driver. \"That's what the last one said,\" said the driver.\nLAST: \"Sit at the front and talk to me so I don't fall asleep,\" the driver said. Jun sat down and the bus drove away into the night.\n2. FIRST: It was a cold day in December and Rin was at her grandmother's house. She asked her to write down the recipe for the soup.\nLAST: Grandma held the pen but she didn't write anything. Rin took the pen and said she would do it.", note: "The second opening warms up with the weather, and \"into the night\" is one phrase too many. But somebody wants something by the second sentence each time, and both stop soon after the turn: a pass for this unit." } }
+      ] },
+      { t: "Quick reference", blocks: [
+        { list: ["Late door: just before the want meets the obstacle.", "No waking up, no breakfast, no bus.", "First few lines: who, where, what they want, packed into an action.", "Reader lost? Put back ONE line.", "Early door: one line after the turn, two at most.", "Cut goodbyes, walks home and the moral.", "End on an action, a thing or a line of speech."] }
+      ] }
+    ],
+    flashcards: [
+      ["What does \"in late, out early\" mean for a scene?", "Start just before the want meets the obstacle, and stop just after the turn."],
+      ["How do you find the latest place a scene can start?", "Find the first line where something pushes back, go back a line or two, and start there."],
+      ["Which three things does a reader need in a scene's first few lines?", "Who it is, where they are, and what somebody wants."],
+      ["How can you tell you have started a scene too late?", "A reader would have to stop and ask who is talking or where they are. Put back one line."],
+      ["What usually needs cutting after the turn?", "Goodbyes, the walk home, everyone agreeing, and the thought that explains what it meant."],
+      ["What makes a good last line for a scene?", "An action, a thing or a line of speech, rather than a thought that explains."],
+      ["You need the reader to know her aunt is strict. How can you do it without explaining?", "Put it in an action: she turns the clock back five minutes before her aunt comes down."]
+    ]
+  };
+  CR.lesson({ id: "W5.2", unit: "W5", title: "In late, out early", min: 30, skill: "a scene that starts late and stops early",
+    studies: [
+      { id: "a", t: "Cut the run-up", min: 6, tool: "desk",
+        give: "A finished scene with a long run-up in front of it", vary: "Where it STARTS: cut from the front only, and add back one line at most",
+        setup: "This scene starts far too early. Cut from the FRONT only. You may write one new line to stop the reader getting lost. Change nothing after \"I'd like a job\".\n\nTakumi set his alarm for five but was awake before it. He washed, ate half a rice ball and fed the dog. It was still dark. He cycled along the river, past the school and the closed shops, and over the bridge. The fish market was already busy. He locked up his bike, walked past the crab stall and the squid stall, and found the one with the blue roof. His father had worked there once, before he went away. Takumi had never been there on his own. He waited for two customers to finish.\n\n\"I'd like a job,\" he told the man.\n\n\"You're Kenji's boy.\" The man didn't stop gutting the fish. \"No.\"\n\n\"You don't know what I can do.\"\n\n\"I know what he did. He owed me two months' work and a van.\"\n\nTakumi took off his jacket, hung it on the hook by the ice, and picked up the other knife.\n\n\"Then I'll start with the two months,\" he said.\n" },
+      { id: "b", t: "Cut the goodbye", min: 6, tool: "desk",
+        give: "A scene that starts well and then won't end", vary: "Where it STOPS: cut from the end only",
+        setup: "This scene goes on too long after its turn. Cut from the END only. Decide where the last line is. If you want to, write one new last line of ten words or fewer.\n\n\"It's not for sale,\" said the woman, with her hand flat on the lid of the piano.\n\n\"It's got a price on it,\" said Emi.\n\n\"That's an old label.\"\n\nEmi took out the envelope: a year of Saturdays, in small notes. She put it down on the lid, next to the hand. \"Could I play it, then? Once?\"\n\nThe woman moved her hand.\n\nEmi played the only piece she knew all the way through. When she looked up, the woman was peeling off the label with her thumbnail.\n\n\"Thursdays,\" the woman said. \"After four. Bring your own music.\"\n\nEmi was very happy. She said thank you three times, and the woman said that she was welcome. They talked about how the piano had belonged to the woman's son, and how nobody had played it for years. Emi realised that some things matter more than money. She put the envelope back in her bag, said goodbye and walked to the bus stop. On the bus she looked out of the window and thought about Thursday. When she got home she told her mother all about it.\n" },
+      { id: "c", t: "Both doors", min: 14, tool: "desk",
+        give: "Two scenes, fully planned: who, where, the want, the obstacle and the turn", vary: "The DOORS: only the first two sentences and the last two of each",
+        setup: "Two scenes are planned for you. Don't write the middle. For each one write only the FIRST two sentences and the LAST two.\n\n1. WHO and WHERE: Jun, seventeen, and the driver of the last bus, at the stop.\nWANT: Jun wants to ride home without a ticket. He has lost his wallet.\nIN THE WAY: the driver has heard that story once already tonight.\nTURN: the driver lets him on, if he will sit at the front and keep him awake.\n\nFIRST: \n\nLAST: \n\n2. WHO and WHERE: Rin and her grandmother, in the kitchen.\nWANT: Rin wants the recipe for the New Year soup written down.\nIN THE WAY: her grandmother says that it can't be written down.\nTURN: Rin sees that her grandmother can't make out the lines on the paper any more.\n\nFIRST: \n\nLAST: \n" }
+    ],
+    check: { skill: "The scene starts late and stops early", rows: ["Is somebody already after something in the first few lines?", "Does it stop within a line or two of the turn?"],
+      good: "It will feel rude to cut so much, and you may come in a little too late or hang on for one line too many. Pass if the want is under way in the first few lines and the scene stops soon after its turn. Ignore whether every sentence is graceful: polish and revision are Writing 8.",
+      ignore: IGNORE } });
+
   CR.spine();
 })();
