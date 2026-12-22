@@ -122,6 +122,125 @@
       } }
   });
 
+  /* ================= F2.2 Base rates ================= */
+  C({ id: "base-rate", name: "Base rate", lesson: "F2.2", gist: "How common something is in the group, before you look at this case.",
+    keyPoints: ["A base rate is how common something is in a group, before you look at the case in front of you", "It is where your credence should start", "When something is rare, false alarms can outnumber real finds", "Which group you count changes the base rate"],
+    cards: [["What is a base rate?", "How common something is in a group, before you look at the particular case."],
+      ["Something is rare and a good test says yes. Why might it still be wrong?", "The many who don't have it can produce more false alarms than the few who have it produce real finds."],
+      ["Where does a base rate fit when you form a credence?", "It is the starting point. The evidence about this case then moves you up or down from it."]],
+    links: [{ to: "credence", type: "starts" }, { to: "base-rate-neglect", type: "ignored in" }] });
+  C({ id: "base-rate-neglect", name: "Base-rate neglect", lesson: "F2.2", gist: "Judging by the evidence in front of you and forgetting how rare the thing is.",
+    keyPoints: ["The vivid evidence gets all the attention", "How common the thing is gets left out", "Rare things then seem far likelier than they are", "The cure is to ask: out of how many?"],
+    cards: [["What is base-rate neglect?", "Judging how likely something is from the evidence in front of you, while leaving out how common it is."],
+      ["What question protects you from base-rate neglect?", "\"Out of how many?\" Picture the whole group, then count everyone who would give the same result."]],
+    links: [{ to: "base-rate", type: "forgets" }] });
+  C({ id: "test-errors", name: "Two ways to be wrong", lesson: "F2.2", gist: "A test can miss what is there, or raise a false alarm. Those are two separate numbers.",
+    keyPoints: ["A miss: it says no when the answer is yes", "A false alarm: it says yes when the answer is no", "Each has its own rate, and one can be good while the other is bad", "\"99% accurate\" doesn't say which rate it means"],
+    cards: [["Name the two ways a yes-or-no test can be wrong.", "A miss (it says no when the answer is yes) and a false alarm (it says yes when the answer is no)."],
+      ["Hit rate and false-alarm rate: what is each one a share of?", "Hit rate: of those who have it, how many test positive. False-alarm rate: of those who don't, how many test positive.", "distinction"],
+      ["A test is \"99% accurate\". What should you ask?", "How often is it right for those who have it, and how often is it wrong for those who don't?"]],
+    links: [{ to: "base-rate", type: "combines with" }] });
+  R("base-rate", {
+    evaluate: judge("A music teacher tells every beginner: \"Most people who start the violin have stopped within two years.\" One beginner says, \"That's about them. It isn't about me.\"",
+      "How much should the beginner let that base rate shape her plans?",
+      "Takes a side, and says what the base rate does or doesn't tell her",
+      "Gives the best point for the other side",
+      "Names something about her, or the group, that would change the answer") });
+  R("base-rate-neglect", {
+    explain: { q: "Explain to a friend why a rare thing can seem likelier than it is." },
+    evaluate: judge("A shop's alarm beeps at a customer. The guard knows that nearly every beep turns out to be a tag someone forgot to remove. He stops and searches her anyway, \"because the alarm went off\".",
+      "Was he right to act on the beep?",
+      "Gives a verdict that uses how rare real thefts are among the beeps",
+      "Gives the best point for the opposite verdict",
+      "Says what would have to be different for you to change your verdict") });
+  R("test-errors", {
+    explain: { q: "Explain to a friend why \"99% accurate\" is not enough to judge a test by." },
+    evaluate: judge("A school is choosing a smoke alarm for the science block. One never misses a fire but goes off by mistake most weeks. The other is almost never wrong when it sounds, but misses a slow fire now and then.",
+      "Which one should the school choose?",
+      "Picks one, and says which kind of mistake matters more here",
+      "Gives the best point for the other alarm",
+      "Says what could happen over time that would weaken your choice") });
+  L({ id: "F2.2", n: 2, unit: "F2", title: "Base rates: the test that is 99% accurate", kind: "explain",
+    can: "Ask \"out of how many?\" before you trust a positive result.",
+    concepts: ["base-rate", "base-rate-neglect", "test-errors"], main: "base-rate", sittings: [2],
+    prompt: { q: "Explain to a friend how a test that is 99% accurate can be wrong half the time it says yes." },
+    pages: [
+      { t: "Hook", kind: "hook", blocks: [
+        { story: "In a mountain town, one person in every 100 is a fox in disguise. The town keeps a lantern that glows near foxes. It is right 99% of the time, for foxes and for people. Tonight, as your new friend walks past, it glows." },
+        { vote: { q: "How likely is it that your friend is a fox?", options: ["About 99%", "About 90%", "About 50%", "About 1%"] } }
+      ] },
+      { t: "The idea", blocks: [
+        { h: "Don't calculate. Count." },
+        { p: "Send 10,000 townsfolk past the lantern." },
+        { freq: { n: 10000, base: 10, hit: 99, wrong: 1, crowd: "townsfolk", has: ["fox", "foxes"], not: ["person", "people"], pos: "lantern glows", neg: "lantern dark", caption: "Of 10,000 townsfolk, 100 are foxes. The lantern gets 1 in 100 of each group wrong." } },
+        { list: ["The lantern glows for 99 foxes.", "It also glows for 99 people, by mistake.", "So it glows 198 times, and 99 of those are foxes.", "Exactly half. When it glows, your friend is as likely a person as a fox."] },
+        { callout: { t: "The base rate did that", body: "Only 1% of the town are foxes. The lantern is rarely wrong about a person, but there are so many people that its few mistakes match its hits." } },
+        { h: "What \"99% accurate\" leaves out" },
+        { list: ["Hit rate: of the foxes, how many make it glow?", "False-alarm rate: of the people, how many make it glow?", "These are two separate numbers. \"99% accurate\" squeezes them into one."] },
+        { p: "Take a broken lantern that never glows. It is right about all 9,900 people and wrong about all 100 foxes. That makes it 99% accurate, and it has never found a fox." },
+        { concepts: ["base-rate", "base-rate-neglect", "test-errors"] }
+      ] },
+      { t: "The case", blocks: [
+        { h: "Same lantern, three towns" },
+        { table: { head: ["Foxes in the town", "When it glows, chance of a fox"], rows: [["1 in 1,000", "about 9%"], ["1 in 100", "50%"], ["1 in 2", "99%"]] } },
+        { list: ["The lantern didn't change. The town did.", "\"99%\" is the right answer only where half the town are foxes."] },
+        { h: "Doctors got it wrong too" },
+        { evidence: { tag: "robust", t: "Base-rate neglect", body: "Sixty doctors and medical students were given a made-up test: 1 person in 1,000 has the disease, and 5% of healthy people test positive by mistake. What is the chance that someone who tests positive has it? The usual answer is about 2%. Only 11 of the 60 said so. The most common reply was 95%.", src: "Casscells, Schoenberger & Graboys 1978; asked again with similar results, Manrai and colleagues 2014" } },
+        { p: "Count it. Of 1,000 people, 1 has the disease. About 50 of the other 999 test positive by mistake. So about 1 positive in 51 is real, even if the test never misses." },
+        { callout: { t: "About real test results", body: "These numbers are made up to show the counting. A real result depends on things you can't see from here, such as why the test was done. Ask whoever ordered it what it means." } }
+      ] },
+      { t: "The pushback", blocks: [
+        { h: "\"But my friend isn't a random person\"" },
+        { p: "True. So which group should you count?" },
+        { list: ["In the whole town, 1 in 100 is a fox.", "Among people who leave no footprints in snow, it could be 1 in 2.", "Pick the narrowest group that fits your friend AND that you have good numbers for."] },
+        { list: ["A group too wide ignores what you know.", "A group too narrow has nobody left in it to count.", "There is no perfect rule for choosing. Say which group you used, so that others can argue with it."] }
+      ] },
+      { t: "Check", kind: "check" },
+      { t: "Close", kind: "close" }
+    ],
+    check: [
+      { q: "What is a base rate?", options: ["How often a test gives the right answer", "How common something is in a group", "How sure you feel at the start"], a: 1,
+        why: ["That is about the test. The base rate is about the group, before any test.", "It's the share of the group that has it, before you look at one case.", "A feeling may start anywhere. The base rate is a count of a group."] },
+      { q: "The lantern is moved to a town where 1 in 1,000 is a fox. It glows. Compared with the first town, a fox is now…", options: ["less likely", "just as likely", "more likely, as foxes are special there"], a: 0,
+        why: ["Fewer foxes means fewer real glows, while the mistakes stay about as common.", "The lantern is the same, but the group isn't. The answer depends on both.", "Being special doesn't make them common. Rarer foxes make each glow weaker."] },
+      { q: "Apply · 2,000 people leave a library. 1% have a book they forgot to check out, and the gate beeps for 90% of them. It also beeps for 5% of everyone else. It beeps at Sam. Which is likelier?", options: ["Sam forgot a book", "Sam did nothing wrong", "The two are equally likely"], a: 1, apply: true, concept: "base-rate",
+        why: ["That is 18 people: 90% of 20. The gate also beeps for 99 people with nothing to hide.", "5% of the other 1,980 is 99 false alarms, against 18 real ones.", "Count both groups: 18 forgot a book, and 99 didn't."] },
+      { q: "Apply · In a game, 1% of players cheat. A cheat detector is \"right about 99% of players\". What must you ask before you trust it?", options: ["How many players there are", "How many cheats it catches", "How long it has been running"], a: 1, apply: true, concept: "test-errors",
+        why: ["More players would not tell you what kind of mistakes it makes.", "It could reach 99% by never accusing anyone. You need its hit rate and its false-alarm rate.", "A detector that catches nobody can run for years."] },
+      { q: "Apply · \"She reads poetry and wears black. She must be a poet, not a nurse.\" What has been left out?", options: ["There are far more nurses than poets", "Not all poets wear black or read poetry", "Nurses are often very busy people"], a: 0, apply: true, concept: "base-rate-neglect",
+        why: ["Even if few nurses fit the picture, there are so many nurses that plenty will.", "True, but it isn't what makes the guess weak. The sizes of the two groups do.", "That says nothing about how many people of each kind fit the description."] }
+    ],
+    field: [
+      { line: "\"The scanner beeped, and it's 95% accurate. So there's a 95% chance he's stealing.\"", a: "base-rate-neglect", options: ["base-rate-neglect", "ad-hominem", "bandwagon", "false-dilemma"] },
+      { line: "\"He's tall and quick, so he's probably a professional basketball player.\"", a: "base-rate-neglect", options: ["straw-man", "slippery-slope", "base-rate-neglect", "ad-hominem"] }
+    ],
+    stories: "Give your world a perfect-looking test for a rare thing: the witch-stone, the android scan. Then follow someone it was wrong about. Your readers will side with the test at first.",
+    ref: "Base rate: how common it is before you look. Out of how many? Count the real finds and the false alarms, then compare. A test has two error rates: misses and false alarms.",
+    dialogue: { id: "F2.2", title: "The lantern glowed. Now what?", start: "a",
+      nodes: {
+        a: q("ren", "serious", "The lantern glowed at her. It's right 99% of the time. I'm not sitting next to a fox. What would you tell me?", [
+          c("Ask how many foxes there are first.", ["how many", "foxes", "rare", "base"], "b1", "You asked Ren how many foxes there are."),
+          c("99% is good enough. Move seats.", ["99", "enough", "move", "seat"], "b2", "You began by trusting the 99%."),
+          c("Test her again.", ["again", "test", "twice"], "b1", "You wanted a second test.")],
+          c("", [], "b1", "You answered Ren in your own words.")),
+        b1: q("kurenai", "curious", "One person in 100 is a fox. Out of 10,000 people, who makes the lantern glow?", [
+          c("99 foxes and 99 people.", ["foxes and", "both", "99 people"], "c", "You counted 99 foxes and 99 people."),
+          c("Mostly foxes.", ["mostly", "most"], "c", "You expected mostly foxes, before counting the people.")],
+          c("", [], "c", "You tried to count who sets it off.")),
+        b2: q("kurenai", "thinking", "It is wrong about 1 person in 100. There are 9,900 people. How many glow by mistake?", [
+          c("99. As many as the foxes.", ["99", "many as", "same"], "c", "You found 99 mistakes, the same as the number of foxes caught."),
+          c("Hardly any.", ["hardly", "few", "any"], "c", "You guessed hardly any, though 1% of 9,900 is 99.")],
+          c("", [], "c", "You looked for the mistakes.")),
+        c: q("ren", "conceding", "So it's a coin flip. Then the lantern is useless?", [
+          c("No. It took her from 1% to 50%.", ["from", "50", "moved", "no"], "e1", "You saw that the glow still moved her from 1% to 50%."),
+          c("Yes. A coin flip tells you nothing.", ["yes", "nothing", "useless", "coin"], "e2", "You called a 50% answer useless."),
+          c("It's good for choosing who to test again.", ["again", "choosing", "who", "second"], "e1", "You used the lantern to choose who to test again.")],
+          c("", [], "e1", "You judged the lantern in your own words.")),
+        e1: end("kurenai", "pleased", "It moved you a long way, just not all the way. F2.4 is about how far a clue should move you."),
+        e2: end("kurenai", "thinking", "Look at where you started, though: 1%. A clue that takes you from 1% to 50% has done a great deal.")
+      } }
+  });
+
   /*NEXT*/
   M.spine();
 })();

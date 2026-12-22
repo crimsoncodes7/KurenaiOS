@@ -6,6 +6,7 @@
              it comes from): nothing to work out;
      says    phrases made HERE from the inputs. Each must be in the lesson word for word, so a
              changed input or a slip in the text fails;
+     rows    a table's rows, made here the same way;
    and then every number left in the text must be one of those: a number nobody worked out fails.
    Years and references (F1.4, S3.2) are not numbers. The figures ({ freq }, { people }) are drawn
    from the same inputs by js/labs/bayes.js, and those inputs are checked here too.
@@ -42,6 +43,26 @@ const SUMS = {
       "You are " + share(999, 1, 1) + " sure it has lost",
       "wrong one day in " + ["", "", "two", "three", "four", "five"][whole(100 / (100 - 80))]
     ]
+  },
+  "F2.2": {
+    /* 1 in 100 are foxes, the lantern 99% right for both; 1 in 1,000 and 1 in 2 for the other towns;
+       the study's own figures (1 in 1,000, 5%, 11 of 60, most said 95%); a library gate: 2,000
+       people, 1%, 90%, 5%; a detector's 99% and 1%; the vote's 90; the scanner's 95% */
+    given: [1, 100, 99, 10000, 1000, 2, 5, 11, 60, 95, 90, 2000],
+    figures: [{ n: 10000, base: 10, hit: 99, wrong: 1 }],
+    says: [
+      "Of 10,000 townsfolk, " + of(10000, 1) + " are foxes",
+      "The lantern glows for " + of(100, 99) + " foxes", "It also glows for " + of(9900, 1) + " people",
+      "it glows " + (of(100, 99) + of(9900, 1)) + " times", "and " + of(100, 99) + " of those are foxes",
+      ...(share(99, 99) === "50%" ? ["Exactly half", "About 50%"] : ["never"]),
+      "right about all " + n(10000 - 100) + " people and wrong about all " + of(10000, 1) + " foxes. That makes it " + share(9900, 100) + " accurate",
+      "The usual answer is about " + share(1, 999 * 0.05),
+      "About " + Math.round(999 * 0.05) + " of the other " + (1000 - 1), "about 1 positive in " + Math.round(1 + 999 * 0.05),
+      "That is " + of(of(2000, 1), 90) + " people: 90% of " + of(2000, 1),
+      "5% of the other " + n(2000 - 20) + " is " + of(1980, 5) + " false alarms, against 18",
+      "1% of " + n(9900) + " is " + of(9900, 1), "from 1% to " + share(99, 99)
+    ],
+    rows: [["1 in 1,000", "about " + share(of(100, 99), of(99900, 1))], ["1 in 100", share(99, 99)], ["1 in 2", share(99, 1)]]
   }
   /*NEXT*/
 };
@@ -64,6 +85,10 @@ Object.values(M.LESSONS).filter((l) => l.unit === "F2").sort((a, b) => a.n - b.n
   const text = strings(parts, "", []), all = text.join("\n");
   const known = new Set((S.given || []).map(String));
   (S.says || []).forEach((p) => { phrases++; if (!all.includes(p)) bad("the sums give \"" + p + "\", which the text does not say"); tokens(p).forEach((t) => known.add(t)); });
+  /* a table's rows, whole */
+  const rows = [];
+  (l.pages || []).forEach((p) => (p.blocks || []).forEach((b) => { if (b.table) b.table.rows.forEach((r) => rows.push(JSON.stringify(r))); }));
+  (S.rows || []).forEach((r) => { phrases++; if (!rows.includes(JSON.stringify(r))) bad("the sums give the row " + JSON.stringify(r) + ", which no table has"); r.forEach((x) => tokens(x).forEach((t) => known.add(t))); });
   /* a figure's own inputs */
   (l.pages || []).forEach((p) => (p.blocks || []).forEach((b) => {
     const x = b.freq || b.people;
