@@ -190,12 +190,15 @@ step("A · CO-05 / CO-11 / CO-12 / CO-34: Code desk analytics, hero focus, stage
       const hero = document.querySelector("[data-ui~='code.hero']");
       return {
         saH: Math.round(sa.getBoundingClientRect().height),
+        /* it ends with the card beside it (50d), with little room to spare */
+        ragged: Math.round(Math.abs(sa.getBoundingClientRect().bottom - sa.nextElementSibling.getBoundingClientRect().bottom)),
+        slack: Math.round(sa.getBoundingClientRect().height - sa.querySelector(".k-sa-grid").getBoundingClientRect().height - sa.querySelector(".k-card-head").getBoundingClientRect().height),
         tileRows: rows.length,
         shH: Math.round(sh.getBoundingClientRect().height),
         focusInHero: !!(foc && hero && hero.contains(foc))
       };
     })()`);
-    assert(mac.tileRows === 2 && mac.saH < 320, `CO-05 Mac ${label} analytics stretched: ${JSON.stringify(mac)}`);
+    assert(mac.tileRows === 2 && mac.ragged <= 2 && mac.slack < 170, `CO-05 Mac ${label} analytics stretched: ${JSON.stringify(mac)}`);
     assert(mac.shH <= 64 && mac.focusInHero, `CO-11 Mac ${label} stage-head/focus: ${JSON.stringify(mac)}`);
 
     await setVP(ch, 820, 1180, true);

@@ -590,9 +590,9 @@ step("E · Routines & Daily Review: all 15 open findings + AA-04/PR-34/SH-12 ver
     KOS.dayReview.setConfig(orig);
     /* PR-15: no duplicate Templates header button */
     const dupTemplates = document.querySelectorAll("[data-ui~='routine.templates']").length;
-    /* PR-22: desktop 2-col layout with align-items: start */
+    /* PR-22: with nothing due the three cards share a row and end together (50d) */
     const todayGrid = document.querySelector(".k-rt-today");
-    const todayCs = todayGrid ? getComputedStyle(todayGrid) : null;
+    const todayFeet = todayGrid ? [...todayGrid.children].map((c) => c.getBoundingClientRect()) : [];
     /* PR-40: .k-rt-grow.k-ellipsis display:block and .k-rt-mark flex-shrink:0 */
     const threeEl = document.querySelector(".k-rt-three-mini .k-rt-grow.k-ellipsis");
     const markEl = document.querySelector(".k-rt-three-mini .k-rt-mark");
@@ -601,7 +601,7 @@ step("E · Routines & Daily Review: all 15 open findings + AA-04/PR-34/SH-12 ver
       ordered,
       due17Slot: due17 ? due17.slot : null,
       dupTemplates,
-      alignItems: todayCs ? todayCs.alignItems : null,
+      todayRagged: todayFeet.length ? Math.max(...todayFeet.map((r) => r.bottom)) - Math.min(...todayFeet.filter((r) => !todayFeet.some((o) => o.top >= r.bottom - 2 && o.left < r.right - 4 && o.right > r.left + 4)).map((r) => r.bottom)) : 999,
       threeDisplay: threeEl ? getComputedStyle(threeEl).display : "none",
       markShrink: markEl ? getComputedStyle(markEl).flexShrink : "none"
     };
@@ -609,7 +609,7 @@ step("E · Routines & Daily Review: all 15 open findings + AA-04/PR-34/SH-12 ver
   assert(revLogic.tplText.includes("Revision Block 24 is 11 days away.") && !revLogic.tplText.includes(".."), `AA-21/PR-38 failed: ${revLogic.tplText}`);
   assert(revLogic.ordered && revLogic.due17Slot === null, `PR-31 failed: ${JSON.stringify(revLogic)}`);
   assert(revLogic.dupTemplates === 0, `PR-15 duplicate Templates button present`);
-  assert(revLogic.alignItems === "start", `PR-22 .k-rt-today not align-items:start: ${revLogic.alignItems}`);
+  assert(revLogic.todayRagged <= 2, `PR-22 Routines' Today cards end apart: ${revLogic.todayRagged}px`);
   if (revLogic.threeDisplay !== "none") assert(revLogic.threeDisplay === "block" && revLogic.markShrink === "0", `PR-40 failed: ${JSON.stringify(revLogic)}`);
 
   /* 2. PR-05 / PR-30 / PR-19 / PR-29 & Review Sheet Escape/✕ focus restoration */

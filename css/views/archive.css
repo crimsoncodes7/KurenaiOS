@@ -358,8 +358,11 @@ button.k-files-way:hover { background: var(--s2); }
 .k-ex-files { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--sp-4); font-size: var(--fs-13); }
 
 /* ---------- Storage (files plan §7) ---------- */
-.k-st-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(var(--st-card-min), 1fr)); gap: var(--sp-16); align-items: start; }
-.k-st-wide { grid-column: 1 / -1; }
+/* wrapping lines, not a grid: the last line shares the width too, so no
+   empty cell is left beside it (invariant 50d) */
+.k-st-grid { display: flex; flex-wrap: wrap; gap: var(--sp-16); }
+.k-st-grid > * { flex: 1 1 var(--st-card-min); min-inline-size: 0; }
+.k-st-grid > .k-st-wide { flex-basis: 100%; }
 .k-st-card { display: flex; flex-direction: column; gap: var(--sp-10); }
 .k-st-row { display: flex; align-items: center; gap: var(--sp-10); justify-content: space-between; font-size: var(--fs-13); }
 .k-st-row-t { flex: 1 1 auto; color: var(--text-2); }
@@ -406,6 +409,11 @@ button.k-files-way:hover { background: var(--s2); }
 .k-scan-thumb { display: block; inline-size: var(--scan-thumb); block-size: auto; border-radius: var(--r-6); }
 .k-scan-actions { gap: var(--sp-8); justify-content: center; }
 
+/* two across: the longest card takes its own line, so nothing short stands
+   beside it */
+@media (max-width: 1240px) {
+.k-st-grid > .k-st-kinds { flex-basis: 100%; }
+}
 @media (max-width: 1080px) {
 .k-files { grid-template-columns: minmax(0, 1fr); }
 .k-files-side { position: static; display: grid; grid-template-columns: repeat(auto-fit, minmax(var(--files-card-min), 1fr)); }

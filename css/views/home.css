@@ -60,7 +60,7 @@
 .k-home-goal-extra[hidden] { display: none; }
 .k-home-goal-more { align-self: flex-start; font-size: var(--fs-12-5); }
 .k-home-rt-more { margin-block-start: var(--sp-6); font-size: var(--fs-12-5); }
-.k-home-up-foot { display: flex; align-items: center; gap: var(--sp-10); margin-block-start: var(--sp-10); }
+.k-home-up-foot { display: flex; align-items: center; gap: var(--sp-10); margin-block-start: auto; padding-block-start: var(--sp-10); }
 .k-home-up-foot > .k-home-goals-all { margin-inline-start: auto; margin-block-start: 0; }
 /* Critical (7a·crit): the hero's hue swings from blue to crimson, the
    recovery wins are outlined crimson checks; nothing else changes */
@@ -104,7 +104,7 @@ button.k-check-row:hover .k-check-row-text { color: var(--text); text-decoration
    report card had a row of its own with nothing beside it). The pair
    spans the two right columns with the same gap, so its cards line up
    with the report and the plan below. */
-.k-home-mid { display: grid; grid-template-columns: var(--home-next-w) minmax(0, 1fr) minmax(0, 1fr); gap: var(--sp-20); align-items: start; }
+.k-home-mid { display: grid; grid-template-columns: var(--home-next-w) minmax(0, 1fr) minmax(0, 1fr); gap: var(--sp-20); }
 .k-home-mid > .k-home-pair { grid-column: span 2; }
 .k-home-mid:has(> .k-rp-home[hidden]) > .k-plan, .k-home-mid > .k-rp-home:last-child { grid-column: span 2; }
 .k-upnext { display: flex; flex-direction: column; padding: var(--sp-22) var(--sp-24); }
@@ -136,13 +136,16 @@ button.k-check-row:hover .k-check-row-text { color: var(--text); text-decoration
 .k-kv-k { inline-size: var(--kv-k-w); flex: 0 0 auto; color: var(--muted); }
 .k-kv-v { flex: 1 1 0; min-inline-size: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .k-kv-bar { inline-size: var(--row-bar-w); flex: 0 0 auto; --bar-h: var(--bar-6); }
-.k-upnext-foot { display: flex; align-items: center; gap: var(--sp-8); margin-block-start: var(--sp-14); padding-block-start: var(--sp-14); }
+.k-upnext-foot { display: flex; align-items: center; gap: var(--sp-8); margin-block-start: auto; padding-block-start: var(--sp-14); }
 .k-upnext-foot > .k-btn--primary { flex: 1 1 0; }
 .k-upnext[data-state~="live"] .k-upnext-head .k-kicker { color: var(--crimson); }
 
-.k-home-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-20); align-items: start; min-inline-size: 0; }
+.k-home-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-20); min-inline-size: 0; }
 .k-home-pair[data-state~="one-up"] { grid-template-columns: minmax(0, 1fr); }
-.k-home-pair > .k-card { padding: var(--sp-20) var(--sp-24); }
+.k-home-pair > .k-card { display: flex; flex-direction: column; padding: var(--sp-20) var(--sp-24); }
+/* every card reaches the foot of its row (invariant 50d): the rows share a
+   taller card's height up to a limit, the links sit at its foot */
+.k-home-pair .k-day-row { flex: 1 0 auto; max-block-size: calc(var(--sp-48) * 2); }
 
 .k-hours { display: flex; flex-direction: column; padding: var(--sp-22) var(--sp-24); }
 .k-hours-big { display: flex; align-items: baseline; gap: var(--sp-8); margin-block-start: var(--sp-6); }
@@ -151,6 +154,8 @@ button.k-check-row:hover .k-check-row-text { color: var(--text); text-decoration
 .k-hours-big .k-hours-d { margin-inline-start: auto; font-size: var(--fs-12); color: var(--teal); }
 .k-hours-big .k-hours-d[data-state~="down"] { color: var(--muted); }
 .k-hours-chart[hidden] { display: none; }
+/* no chart yet: the two facts take its room, one under the other */
+.k-hours:has(> .k-hours-chart[hidden]) > .k-hours-facts { flex: 1 1 auto; grid-template-columns: minmax(0, 1fr); align-content: space-evenly; row-gap: var(--sp-12); }
 .k-hours-chart { flex: 1 1 0; min-block-size: var(--home-chart-h); display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)) auto; column-gap: var(--sp-12); margin-block-start: var(--sp-14); }
 .k-hours-day { display: flex; flex-direction: column; align-items: stretch; gap: var(--sp-6); min-inline-size: 0; }
 /* the track: the value label's room at the top, then the scale */
@@ -180,7 +185,7 @@ button.k-hours-fact:hover .k-hours-fact-v { color: var(--crimson); }
 .k-split-legend b { color: var(--c); font-weight: var(--weight-semibold); margin-inline-end: var(--sp-4); }
 
 /* the week's plan (KOS.pacingHomeCard) */
-.k-plan { padding: var(--sp-22) var(--sp-24); }
+.k-plan { display: flex; flex-direction: column; padding: var(--sp-22) var(--sp-24); }
 .k-plan-head { display: flex; flex-direction: column; gap: var(--sp-6); margin-block-end: var(--sp-6); }
 .k-plan-head-top { display: flex; align-items: center; gap: var(--sp-10); min-inline-size: 0; }
 .k-plan-head-top > .k-link { margin-inline-start: auto; white-space: nowrap; }
@@ -204,7 +209,7 @@ button.k-hours-fact:hover .k-hours-fact-v { color: var(--crimson); }
 .k-plan-row .k-chip { flex: 0 0 auto; --chip-c: var(--text-2); background: var(--s2); white-space: nowrap; }
 .k-plan-row[data-state~="is-carried"] .k-chip { --chip-c: var(--amber); background: var(--wash-amber); }
 .k-plan-day { inline-size: var(--tile); text-align: end; font-size: var(--fs-12); color: var(--muted); }
-.k-plan-foot { display: flex; flex-direction: column; align-items: flex-start; gap: var(--sp-6); font-size: var(--fs-12-5); color: var(--muted); padding-block-start: var(--sp-10); border-block-start: var(--hairline) solid var(--line); }
+.k-plan-foot { margin-block-start: auto; display: flex; flex-direction: column; align-items: flex-start; gap: var(--sp-6); font-size: var(--fs-12-5); color: var(--muted); padding-block-start: var(--sp-10); border-block-start: var(--hairline) solid var(--line); }
 .k-plan-foot .k-soft { color: var(--text-2); }
 .k-plan-class { line-height: var(--lh-snug); }
 .k-plan-more { padding: 0; background: none; box-shadow: none; color: var(--muted); font-size: var(--fs-12-5); min-block-size: 0; line-height: inherit; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: var(--sp-3); }
@@ -247,6 +252,7 @@ button.k-desk-row-v:hover { background: none; color: var(--desk-c); }
 
 /* ---------- the tiers, widest first ---------- */
 @media (max-width: 1240px) {
+.k-hours:has(> .k-hours-chart[hidden]) > .k-hours-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .k-home-mid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .k-home-mid > .k-upnext, .k-home-mid > .k-plan, .k-home-mid:has(> .k-rp-home[hidden]) > .k-hours { grid-column: 1 / -1; }
 .k-desks { grid-auto-columns: calc((100% - var(--sp-14)) / 2); }
@@ -310,7 +316,7 @@ button.k-desk-row-v:hover { background: none; color: var(--desk-c); }
 .k-home-upswitch { margin-inline-start: auto; font-size: var(--fs-12-5); background: var(--s2); }
 .k-home-upswitch .k-seg-item { padding: var(--sp-5) var(--sp-12); }
 .k-home-goals { display: flex; flex-direction: column; }
-.k-home-goal-list { flex: 1 1 auto; }
+.k-home-goal-list { flex: 1 1 auto; display: flex; flex-direction: column; }
 .k-home-goal-list > .k-day-row:first-child { border-block-start: 0; }
 .k-home-goal-ringcol { display: flex; flex-direction: column; align-items: center; gap: var(--sp-2); flex: 0 0 auto; }
 .k-home-goalnum { inline-size: var(--goal-num); block-size: var(--goal-num); flex: 0 0 auto; display: grid; place-items: center; border-radius: 50%; background: conic-gradient(var(--crimson) 0 var(--p, 0%), var(--s2) var(--p, 0%) 100%); }

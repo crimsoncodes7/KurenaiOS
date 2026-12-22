@@ -11,7 +11,7 @@
                            touch); iPhone XP bar spans full width on row 2
      B · HR-06 / HR-28     Daily goal '+N more' expands all directives & primary
                            CTA starts first unchecked; Routines '+N more habits'
-     C · HR-10 / GO-20 /   Home middle rows align-items:start & hide empty
+     C · HR-10 / GO-20 /   Home middle rows end together & hide empty
          HR-11             charts; Goals card prints unit once; Upcoming keeps
                            near exam visible with '+N more' & honest link label
      D · HR-15 / HR-20     Week's plan keeps 'Pacing →' on row 1, wraps titles,
@@ -332,14 +332,14 @@ async function main() {
         const chart = document.querySelector("[data-ui~='home.week']");
         const foot = document.querySelector(".k-upnext-foot");
         return {
-          midAlign: mid && getComputedStyle(mid).alignItems,
-          pairAlign: pair && getComputedStyle(pair).alignItems,
+          /* the two rows' cards end together (invariant 50d; smoke254 has every page) */
+          ragged: [mid, pair].map((g) => { const by = {}; [...g.children].forEach((c) => { const r = c.getBoundingClientRect(); if (r.height) (by[Math.round(r.top)] = by[Math.round(r.top)] || []).push(r.bottom); }); return Math.max(...Object.values(by).map((b) => Math.max(...b) - Math.min(...b))); }),
           chartHidden: !!(chart && chart.hidden && chart.getBoundingClientRect().height === 0),
           footMarginTop: foot && getComputedStyle(foot).marginTop
         };
       })()`);
-      assert(emp.midAlign === "start" && emp.pairAlign === "start" && emp.chartHidden,
-        "HR-10: Empty Home stretched cards or rendered empty Study hours chart: " + JSON.stringify(emp));
+      assert(emp.ragged.every((d) => d <= 2) && emp.chartHidden,
+        "HR-10: Empty Home's cards stop short of their row, or an empty Study hours chart shows: " + JSON.stringify(emp));
 
       /* HR-10: reportcard hides empty chart when chartDays is false */
       const rcHide = await ch.evaluate(`(async () => {
@@ -516,9 +516,10 @@ async function main() {
           const last = c.lastElementChild ? c.lastElementChild.getBoundingClientRect() : r;
           return { title: c.getAttribute("aria-label"), h: Math.round(r.height), emptyTail: Math.round(r.bottom - last.bottom) };
         });
-        return { isMasonry: !!m, align: m && getComputedStyle(m).alignItems, cards };
+        const feet = m ? [...m.children].map((c) => Math.round(c.lastElementChild.getBoundingClientRect().bottom)) : [];
+        return { isMasonry: !!m, ragged: Math.max(...feet) - Math.min(...feet), cards };
       })()`);
-      assert(hr25.isMasonry && hr25.align === "start" && hr25.cards.every((c) => c.emptyTail < 60),
+      assert(hr25.isMasonry && hr25.ragged <= 2 && hr25.cards.every((c) => c.emptyTail < 60),
         "HR-25: Thin weekly report still stretches cards with dead space: " + JSON.stringify(hr25));
 
       /* HR-14: Story player header controls at Mac 1440, iPad landscape 1180, iPad portrait 820, iPhone 402 & 375 */

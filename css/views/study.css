@@ -12,7 +12,6 @@
 
 /* ================= the subject desk (frame 8a) ================= */
 .k-subj-row { display: grid; grid-template-columns: minmax(0, 1fr) var(--subj-side-w); gap: var(--sp-20); }
-.k-subj-row:has(> .k-sa) { align-items: start; }
 .k-subj-row--even { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); }
 
 .k-subj-hero {
@@ -83,7 +82,7 @@ button.k-subj-next:hover { background: var(--s2); }
 .k-sa-help > summary::-webkit-details-marker { display: none; }
 .k-sa-help-body { position: absolute; inset-inline: var(--sp-20); inset-block-start: calc(var(--sp-16) + var(--sp-28)); z-index: var(--z-menu); display: flex; flex-direction: column; gap: var(--sp-8); padding: var(--sp-14) var(--sp-16); border-radius: var(--r-16); background: var(--s3); box-shadow: var(--elev-2); font-size: var(--fs-13); color: var(--text-2); }
 .k-sa-help-fact { color: var(--text); font-weight: var(--weight-medium); }
-.k-sa-grid { flex: 0 0 auto; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: auto; gap: var(--sp-16) var(--sp-20); }
+.k-sa-grid { flex: 0 0 auto; margin-block: auto; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: auto; gap: var(--sp-16) var(--sp-20); }
 .k-sa-tile { display: flex; flex-direction: column; justify-content: flex-start; padding-block: var(--sp-4); min-inline-size: 0; }
 .k-sa-k { font-size: var(--fs-12-5); color: var(--muted); }
 .k-sa-v { font-size: var(--fs-27); font-weight: var(--weight-semibold); letter-spacing: var(--track-figure); margin-block-start: var(--sp-4); white-space: nowrap; }

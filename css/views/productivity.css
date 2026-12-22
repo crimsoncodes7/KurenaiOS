@@ -851,7 +851,9 @@
 @media (max-width: 1240px) {
 .k-pace-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .k-cal { grid-template-columns: minmax(0, 1fr); }
-.k-cal-side { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+.k-cal-side { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.k-cal-side > .k-card { display: flex; flex-direction: column; }
+.k-cal-side > .k-card > .k-card-title + p:last-child { margin-block: auto; text-align: center; }
 .k-rem { grid-template-columns: var(--rem-side-w) minmax(0, 1fr); }
 .k-rem-insp { grid-column: 2; position: static; }
 :root[data-shell="ready"] .k-rem > .k-rem-insp { display: none; }

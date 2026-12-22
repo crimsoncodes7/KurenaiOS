@@ -28,7 +28,7 @@ chronological diary here.
 - Budgets the gate holds: boot JS 5,346,528 B (cap 5,370,002 B, and smoke242
   holds it at 5,346,528 B); smoke119 0 CSS collisions; smoke230 9 touch
   keys / 64 controls. They only go down.
-- Required smoke gate: 233 / 233 suites (`""`, 2–156, 160–164, 180–238, 240–242 and 244–253) — `npm test`;
+- Required smoke gate: 234 / 234 suites (`""`, 2–156, 160–164, 180–238, 240–242 and 244–254) — `npm test`;
   what each suite holds: [`docs/SMOKE.md`](docs/SMOKE.md). New suites on this
   account are numbered from 180 (see `docs/HANDOFF.md`).
 - Backend as deployed (20 November 2026, the server-function clean-ups
@@ -83,7 +83,7 @@ from `file://`. Use HTTP for PWA, cloud and browser-audit work.
 python3 tools/dev_server.py 8765       # http.server with no-store, so edits show on one reload
 npm install jsdom fake-indexeddb       # test-only dependencies, once
 npm test                               # the whole smoke gate in parallel (tools/run_smoke.mjs; --skip, --repeat)
-for i in "" {2..156} {160..164} {180..238} {240..242} {244..253}; do node "tools/smoke${i}.test.js"; done   # the same, one at a time
+for i in "" {2..156} {160..164} {180..238} {240..242} {244..254}; do node "tools/smoke${i}.test.js"; done   # the same, one at a time
 node tools/fill_check.mjs              # every figure and part to fill in (5.19): figures compile, SQL runs, predicts run
 node tools/fig_lint.mjs                # every question shows what it points at; drawings have a drawn scheme (89c; --suggest, --json)
 node tools/fig_shot.mjs OUT.png KEY…   # screenshot a topic's figures and scheme figures (--paper ID, --deep ID, --spec FILE)
@@ -386,6 +386,7 @@ domain file AND its line here, in the same commit.
 - **50a** A page description is the page header's one-line sub-line via `KOS.ui.pageHeader({sub})`, never a paragraph.
 - **50b** An in-page workspace switcher rides the page header's action slot and never restates the section nav.
 - **50c** `statTile` is for a genuine metric strip; a few week or page facts go on the section header's sub-line instead.
+- **50d** Cards side by side in one row end on one line: the row stretches and the short card uses its room (smoke254).
 *Category 7 Study and Collection*
 - **51** The specification spine is Study's only section list and owns expansion, current-location marking and the compact drawer.
 - **52** Topic pages are content-first with one header, one static study-nav row and one inspector as the sole state surface.

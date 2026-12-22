@@ -209,10 +209,16 @@ button.k-rp-crumb:hover { background: none; color: var(--text); }
 .k-rp-daytile-v { font-size: var(--fs-12); color: var(--teal); }
 
 /* ---------- one report (25a): a grid whose rows close themselves ---------- */
-.k-rp-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) minmax(0, 1fr); gap: var(--sp-14); align-items: start; }
+.k-rp-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) minmax(0, 1fr); gap: var(--sp-14); }
 .k-rp-grid > * { grid-column: span var(--span3, 1); }
-.k-rp-masonry { display: grid; grid-template-columns: repeat(var(--n, 1), minmax(0, 1fr)); gap: var(--sp-14); align-items: start; }
+.k-rp-masonry { display: grid; grid-template-columns: repeat(var(--n, 1), minmax(0, 1fr)); gap: var(--sp-14); }
 .k-rp-masonry-col { display: flex; flex-direction: column; gap: var(--sp-14); min-inline-size: 0; }
+/* the columns end together (invariant 50d): a column's last card takes what
+   is left, and its closing list spreads its rows over it */
+.k-rp-masonry-col > :last-child, .k-rp-masonry-col > .k-rp-card:last-child > :last-child:not(.k-rp-card-head) { flex: 1 1 auto; }
+.k-rp-masonry-col > .k-rp-card:last-child > .k-rp-topics:last-child > li { flex: 1 1 auto; display: grid; max-block-size: calc(var(--sp-40) * 2); }
+.k-rp-masonry[data-state~="measure"] { align-items: start; }
+.k-rp-masonry[data-state~="measure"] > .k-rp-masonry-col > :last-child { flex: 0 0 auto; }
 .k-rp-topics, .k-rp-plan, .k-rp-done, .k-rp-highs, .k-rp-flow, .k-rp-next, .k-rp-creators, .k-rp-dna, .k-rp-tlist, .k-rp-genres, .k-rp-decks { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
 .k-rp-topics { container-type: inline-size; }
 .k-rp-topic { display: grid; grid-template-columns: var(--sp-18) minmax(0, 1fr) var(--rp-topic-time) var(--rp-topic-rev) var(--rp-topic-st); align-items: center; gap: var(--sp-8); inline-size: 100%; min-block-size: var(--sp-32); padding: 0; border-block-start: var(--hairline) solid var(--line); border-radius: 0; background: none; box-shadow: none; text-align: start; font-size: var(--fs-13); }
@@ -752,7 +758,7 @@ button.k-rp-crumb:hover { background: none; color: var(--text); }
 .k-rp-home-row-t { flex: 1 1 0; display: flex; flex-direction: column; min-inline-size: 0; }
 .k-rp-home-row-t > .k-mono { font-size: var(--fs-12); color: var(--text-2); }
 .k-rp-home-row-t > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.k-rp-home-go { display: flex; align-items: center; gap: var(--sp-12); inline-size: 100%; margin-block-start: var(--sp-4); padding: var(--sp-12) 0 0; border-block-start: var(--hairline) solid var(--line); border-radius: 0; background: none; box-shadow: none; text-align: start; font-size: var(--fs-14); font-weight: var(--weight-semibold); }
+.k-rp-home-go { display: flex; align-items: center; gap: var(--sp-12); inline-size: 100%; margin-block-start: auto; padding: var(--sp-12) 0 0; border-block-start: var(--hairline) solid var(--line); border-radius: 0; background: none; box-shadow: none; text-align: start; font-size: var(--fs-14); font-weight: var(--weight-semibold); }
 .k-rp-home-go > span:first-child { flex: 1 1 auto; }
 .k-rp-home-go:hover { background: none; }
 .k-rp-home-arrow { display: grid; place-items: center; flex: 0 0 auto; inline-size: var(--rp-hero-btn); block-size: var(--rp-hero-btn); border-radius: 50%; background: var(--text); color: var(--bg); transition: transform var(--dur-fast) var(--ease); }

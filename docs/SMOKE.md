@@ -5,10 +5,12 @@ Moved out of `CLAUDE.md` on 17 November 2026 (W8, AP-20). The gate is
 holds in full. Add a new suite to this list and to the count and loop in
 `CLAUDE.md`.
 
-Gate: 233 / 233 suites (`""`, 2–156, 160–164, 180–238, 240–242 and 244–253; 237 covers Waves 7 and 9 with 239 absorbed; 241 covers Wave 11 with Wave 13 helper adoption absorbed and 243 retired; 242 covers Wave 12 shared CSS).
+Gate: 234 / 234 suites (`""`, 2–156, 160–164, 180–238, 240–242 and 244–254; 237 covers Waves 7 and 9 with 239 absorbed; 241 covers Wave 11 with Wave 13 helper adoption absorbed and 243 retired; 242 covers Wave 12 shared CSS).
 
 What the suites hold, newest first, as recorded at each release:
 
+
+254 is the rows of cards (kos-qol-21, invariant 50d), in a real Chrome, in the Sample and the Empty account, at 1470, 1180 and 820: on every surface two cards side by side end on one line (A; 84 did not in kos-qol-20); the last row of Storage, Connections and the checkpoints has no empty cell (B); an empty Today and an empty Due now say so in the middle of the card (C). 234, 236, 238 and 241 asserted `align-items: start` for the same rows, and 235 a fixed height; they now measure the cards.
 
 253 is the full backup, part by part (Phase 5, kos-qol-21, invariant 7), in jsdom, written against the hand-written branches before the store registry took over and passing both unchanged: each of the eleven parts as its store exports it (A); there and back in both layouts, in one fixed order, then the cloud told and the restore announced once (B); an empty device's backup (C); each part in turn unreadable, absent, failing to restore, or its store unavailable, with the report's exact words and this device's own kept (D–G); version 1 and the oldest layout (H); a checkpoint (I).
 

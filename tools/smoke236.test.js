@@ -357,7 +357,7 @@ step("B · JM-03 / JM-14 / JM-15 / JM-23 / JM-35 / JM-39: Rework, Settings/Licen
       `JM-23 ${w}×${h} Kana scroller: ${JSON.stringify(kana)}`);
   }
 
-  /* 4. JM-35: Checkpoints 3-skill 80% subtitle, align-items: start, single-line verdict row */
+  /* 4. JM-35: Checkpoints 3-skill 80% subtitle, cards of a row equal, single-line verdict row */
   await setVP(chSample, 1440, 900, false);
   const cp = await chSample.evaluate(`(() => {
     const j = KOS.store.state.japanese;
@@ -372,10 +372,10 @@ step("B · JM-03 / JM-14 / JM-15 / JM-23 / JM-35 / JM-39: Rework, Settings/Licen
     const verR = row && row.querySelector(".k-ja-cp-v").getBoundingClientRect();
     const sameLine = !!(barR && verR && Math.abs((barR.top + barR.height / 2) - (verR.top + verR.height / 2)) <= 8);
     j.checkpoints = orig; KOS.store.save();
-    return { sub, align: getComputedStyle(list).alignItems, cards, sameLine };
+    return { sub, cards, sameLine };
   })()`);
   assert(/Three skill sections; each skill needs 80%/.test(cp.sub), `JM-35 subtitle: ${cp.sub}`);
-  assert(cp.align === "start" && cp.cards.length >= 2 && cp.cards[0] > cp.cards[1] + 20, `JM-35 card stretch: ${JSON.stringify(cp)}`);
+  assert(cp.cards.length >= 2 && Math.abs(cp.cards[0] - cp.cards[1]) <= 2, `JM-35 a scored card and the one beside it end apart (50d): ${JSON.stringify(cp)}`);
   assert(cp.sameLine, `JM-35 verdict wrapped below bar: ${JSON.stringify(cp)}`);
 
   /* 5. JM-39: Skill map Fluency drops Reading speed & uses UI font; By unit unstretched */
@@ -795,21 +795,26 @@ step("E · MI-12 / MI-13 / MI-17 / MI-18 / MI-19: Ask grid padding, Dialogue Ski
   assert(/two weeks on/.test(mi18.revKicker) && mi18.stageAfterKeep === 1 && mi18.hasUndoKeep && mi18.stageAfterUndo === 0, `MI-18 Keep+Undo: ${JSON.stringify(mi18)}`);
   assert(mi18.retiredAfter && !mi18.retiredAfterUndo, `MI-18 Retire+Undo: ${JSON.stringify(mi18)}`);
 
-  /* 4. MI-19: Mind polish across Empty & Sample (Journal card align-self, Path align-items + 2-col Foundation, clean search placeholder, compact selects, intrinsic Retake/Revise) */
+  /* 4. MI-19: Mind polish across Empty & Sample (Journal card and Path rows end together, 2-col Foundation, clean search placeholder, compact selects, intrinsic Retake/Revise) */
   await setVP(chEmpty, 1440, 900, false);
   await show(chEmpty, "subject", "mind", "[data-ui~='mind.journal-card']");
-  const jCardAlign = await chEmpty.evaluate("getComputedStyle(document.querySelector('[data-ui~=\"mind.journal-card\"]')).alignSelf");
-  assert(jCardAlign === "start", `MI-19 Empty Journal card align-self: ${jCardAlign}`);
+  const jCard = await chEmpty.evaluate(`(() => {
+    const c = document.querySelector("[data-ui~='mind.journal-card']"), r = c.getBoundingClientRect(), a = c.previousElementSibling.getBoundingClientRect();
+    const h = c.firstElementChild.getBoundingClientRect(), p = c.lastElementChild.getBoundingClientRect();
+    return { ragged: Math.abs(r.bottom - a.bottom), off: Math.round(Math.abs((p.top - h.bottom) - (r.bottom - p.bottom))) };
+  })()`);
+  assert(jCard.ragged <= 2 && jCard.off <= 30, `MI-19 Empty Journal card fills its row, its line in the middle (50d): ${JSON.stringify(jCard)}`);
 
   await show(chSample, "mind", { page: "path" }, ".k-mind-pgrid");
   const pathRes = await chSample.evaluate(`(() => {
     const grids = [...document.querySelectorAll(".k-mind-pgrid")];
-    const align = getComputedStyle(grids[0]).alignItems;
+    const p = grids[1] || grids[0], hs = [...p.children].filter((c) => Math.abs(c.getBoundingClientRect().top - p.getBoundingClientRect().top) < 3).map((c) => c.getBoundingClientRect().bottom);
+    const ragged = Math.max(...hs) - Math.min(...hs);
     const ulist = document.querySelector(".k-mind-pcard[data-layout='wide'] .k-mind-ulist");
     const uCols = ulist ? getComputedStyle(ulist).gridTemplateColumns.split(" ").length : 0;
-    return { align, uCols };
+    return { ragged, uCols };
   })()`);
-  assert(pathRes.align === "start" && pathRes.uCols === 2, `MI-19 Path grid/Foundation: ${JSON.stringify(pathRes)}`);
+  assert(pathRes.ragged <= 2 && pathRes.uCols === 2, `MI-19 Path grid/Foundation: ${JSON.stringify(pathRes)}`);
 
   await show(chSample, "mind", { page: "journal" }, ".k-mind-jtools");
   const jPol = await chSample.evaluate(`(() => {

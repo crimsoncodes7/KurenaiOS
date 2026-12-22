@@ -56,7 +56,7 @@
      E · Storage & Archive AA-23, AA-28 (unified 'The archive · <kanji>'
                            kickers across Storage, Backup, Help,
                            Notifications, Connections, Pen & ink, Files;
-                           Storage align-items:start & folded 'Nothing to
+                           Storage rows end together & folded 'Nothing to
                            tidy' empty state preserving smoke106 hooks)
      F · Overflow & Routes Both iPhone widths (402×874 & 375×812, DPR 2,
                            coarse) zero horizontal overflow (Sample & Empty)
@@ -797,14 +797,15 @@ step("E · AA-23 & AA-28: Storage folded empty state & unified Archive kickers",
   await showView(CH_EMPTY, "storage");
   const stEmpty = await CH_EMPTY.evaluate(`(() => {
     const grid = document.querySelector("[data-ui~='storage.page']");
-    const cs = grid ? getComputedStyle(grid) : null;
+    const by = {}; [...(grid ? grid.children : [])].forEach((c) => { const r = c.getBoundingClientRect(); (by[Math.round(r.top)] = by[Math.round(r.top)] || []).push(r.bottom); });
+    const ragged = Math.max(...Object.values(by).map((b) => Math.max(...b) - Math.min(...b)));
     const tidy = document.querySelector("[data-ui~='storage.tidy']");
     const hooks = ["storage.page", "storage.free", "storage.biggest", "storage.duplicates", "storage.unlinked"]
       .every((h) => !!document.querySelector("[data-ui~='" + h + "']"));
     const kicker = document.querySelector("[data-ui~='ui.page-kicker']")?.textContent?.trim() || "";
-    return { alignItems: cs?.alignItems, hasTidy: !!tidy, hooks, kicker };
+    return { ragged, hasTidy: !!tidy, hooks, kicker };
   })()`);
-  assert(stEmpty.alignItems === "start", "AA-23: Storage grid aligns items to start: " + stEmpty.alignItems);
+  assert(stEmpty.ragged <= 2, "AA-23: Storage's cards end apart in their row (50d): " + stEmpty.ragged);
   assert(stEmpty.hasTidy && stEmpty.hooks, "AA-23: Empty Storage folds tidy cards while keeping smoke106 hooks: " + JSON.stringify(stEmpty));
   assert(stEmpty.kicker === "The archive · 庫", "AA-28: Storage kicker is 'The archive · 庫', got: " + stEmpty.kicker);
 

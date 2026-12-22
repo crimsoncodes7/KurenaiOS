@@ -196,6 +196,14 @@ Read this file before editing or testing anything in its domain.
 50c. Three figures do not need three card-sized boxes. `statTile` is for a
     genuine metric strip; a short set of week/page facts belongs on the owning
     section header's sub-line, still under the invariant 77 zero rule.
+50d. Cards side by side in one row END ON ONE LINE: the row stretches, and
+    never takes `align-items: start` to hide a short card (kos-qol-18 to 20
+    did, and left a hole under each). The short card uses its room instead:
+    one line of "nothing here" stands in its middle, its rows share the
+    height up to a limit, its links and button sit at its foot. A last row
+    leaves no empty cell. smoke254 measures it on every page, at the Mac and
+    both iPad sizes; a card that must keep its own height is named there with
+    the reason. A test asserts what the page looks like, never the CSS value.
 
 ### Category 7 Study and Collection (51–63)
 

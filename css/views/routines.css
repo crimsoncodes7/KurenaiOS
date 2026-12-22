@@ -115,15 +115,17 @@
 
 /* ================= the page ================= */
 .k-rt-page { display: flex; flex-direction: column; gap: var(--sp-20); margin-block-start: var(--sp-16); min-inline-size: 0; }
-/* Today (33j): due-now wide on left, reviews + habits stacked on right (no dead stretch) */
-.k-rt-today { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: var(--sp-20); align-items: start; }
-.k-rt-today > .k-card { block-size: auto; }
+/* Today (33j): due-now wide on left, reviews + habits stacked on right;
+   with nothing due the three stand side by side. Every card reaches the foot of its row (50d) */
+.k-rt-today { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: var(--sp-20); grid-template-rows: auto 1fr; }
 .k-rt-today > .k-rt-duenow { grid-column: 1; grid-row: 1 / span 2; }
 .k-rt-today > .k-rt-reviews { grid-column: 2; grid-row: 1; }
 .k-rt-today > .k-rt-habitcard { grid-column: 2; grid-row: 2; }
+.k-rt-today:has(> .k-rt-duenow > .k-empty) { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: auto; }
+.k-rt-today:has(> .k-rt-duenow > .k-empty) > .k-card { grid-column: auto; grid-row: auto; }
+.k-rt-today > .k-rt-duenow { order: -1; }
 .k-rt-three-mini { margin-block-start: auto; padding-block-start: var(--sp-6); border-block-start: var(--hairline) solid var(--line); }
 .k-rt-habitcard .k-rt-habits { flex: 1 1 auto; }
-.k-rt-duenow .k-empty { flex: 1 1 auto; }
 /* the first-visit offer (33n) */
 .k-rt-offercard.k-rt-offer { display: grid; grid-template-columns: var(--rt-spot-w) minmax(0, 1fr); gap: var(--sp-28); align-items: center; }
 .k-rt-spot { inline-size: 100%; block-size: var(--rt-spot-h); object-fit: contain; }
@@ -474,9 +476,10 @@ button.k-rt-cell { cursor: pointer; }
 
 /* ================= the five tiers, widest first ================= */
 @media (max-width: 1240px) {
-.k-rt-today { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.k-rt-today, .k-rt-today:has(> .k-rt-duenow > .k-empty) { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto; }
 .k-rt-today > .k-rt-duenow, .k-rt-today > .k-rt-reviews { grid-column: auto; grid-row: auto; }
-.k-rt-today > .k-rt-habitcard { grid-column: 1 / -1; grid-row: auto; }
+.k-rt-today > .k-rt-duenow { order: 0; }
+.k-rt-today > .k-rt-habitcard, .k-rt-today:has(> .k-rt-duenow > .k-empty) > .k-rt-habitcard { grid-column: 1 / -1; grid-row: auto; }
 .k-rt-tpls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .k-rt-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .k-rt-cards > :last-child { grid-column: auto; }
@@ -496,8 +499,8 @@ button.k-rt-cell { cursor: pointer; }
 .k-rpl-side { display: none; }
 }
 @media (max-width: 860px) {
-.k-rt-today, .k-rt-settings, .k-rt-cards { grid-template-columns: minmax(0, 1fr); }
-.k-rt-today > .k-rt-habitcard { grid-column: auto; }
+.k-rt-today, .k-rt-today:has(> .k-rt-duenow > .k-empty), .k-rt-settings, .k-rt-cards { grid-template-columns: minmax(0, 1fr); }
+.k-rt-today > .k-rt-habitcard, .k-rt-today:has(> .k-rt-duenow > .k-empty) > .k-rt-habitcard { grid-column: auto; }
 .k-rt-offercard.k-rt-offer { grid-template-columns: minmax(0, 1fr); }
 .k-rt-spot { block-size: var(--rt-cover-h); }
 .k-dr-overlay { padding: var(--sp-12); }
