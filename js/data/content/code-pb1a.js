@@ -622,4 +622,313 @@ for i in d.argsort(kind="stable"):
       return { prompt: "The first line is a point; the later lines are rows of a matrix. Print the number of the nearest row (from 0), then its distance to 2 decimal places.", starter: "import sys\n\nimport numpy as np\n\npoint = np.array(input().split(), dtype=float)\nX = np.array([line.split() for line in sys.stdin], dtype=float)\n",
         cases: [one(), one()], rules: [uses(/axis\s*=/, "Work out every distance at once, with an axis.")], answer: "import sys\n\nimport numpy as np\n\npoint = np.array(input().split(), dtype=float)\nX = np.array([line.split() for line in sys.stdin], dtype=float)\nd = np.sqrt(((X - point) ** 2).sum(axis=1))\nprint(d.argmin())\nprint(f\"{d.min():.2f}\")" }; } }
   } });
+
+  /* ================================================================
+     PB1.3 Linear regression
+     ================================================================ */
+  K.add({ concepts: {
+    "ml-linear": { name: "Fitting a line", lesson: "PB1.3", about: "slope, intercept, lstsq and the column of ones" },
+    "ml-mse": { name: "Squared error and R²", lesson: "PB1.3", about: "what the fit makes small, and how good it is" }
+  } });
+
+  K.lesson("PB1.3", {
+    notes: [
+      page("The problem it solves"),
+      { ul: [
+        "You have points on a scatter graph, and you want the line that fits them best.",
+        "By eye, everyone draws a different one. We need a number that says how bad a line is, and then the line that makes it smallest.",
+        "Linear regression is that line. It is the first model to try on any quantity."
+      ] },
+      page("Core idea"),
+      run("residuals", "how far each point is from a line", P`
+import numpy as np
+
+# made-up data: hours revised, mark
+x = np.array([1.0, 2, 3, 4, 5])
+y = np.array([52.0, 55, 61, 64, 68])
+
+
+def mse(slope, intercept):
+    residual = y - (slope * x + intercept)
+    return (residual ** 2).mean()
+
+
+print("residuals of y = 5x + 45:", y - (5 * x + 45))
+print("its MSE:", mse(5, 45))
+print("a flat line at 60:", mse(0, 60))
+print("y = 4x + 48:", mse(4, 48))`),
+      { ul: [
+        "A **residual** is the true value minus the prediction.",
+        "Square each one and take the mean: the **mean squared error**, MSE. Smaller is better.",
+        "Squaring stops plus and minus cancelling, and makes one big miss count for more than several small ones."
+      ] },
+      { p: "The line with the smallest MSE can be worked out directly:" },
+      run("formula", "the best slope and intercept", P`
+import numpy as np
+
+x = np.array([1.0, 2, 3, 4, 5])
+y = np.array([52.0, 55, 61, 64, 68])
+
+dx, dy = x - x.mean(), y - y.mean()
+slope = (dx * dy).sum() / (dx ** 2).sum()
+intercept = y.mean() - slope * x.mean()
+print(f"mark = {slope:.2f} * hours + {intercept:.2f}")
+
+guess = slope * x + intercept
+print(f"MSE: {((y - guess) ** 2).mean():.2f}")
+print(f"3.5 hours: {slope * 3.5 + intercept:.2f}")`),
+      page("Rules"),
+      { ul: [
+        "The slope is how much the prediction changes when the feature goes up by **one unit**.",
+        "The intercept is the prediction when every feature is 0. It may make no sense on its own.",
+        "The best line always passes through the point of means.",
+        "With several features there is one weight for each, plus the intercept: `X @ w + b`.",
+        "To let one matrix product do it all, give `X` an extra **column of ones**. Its weight is the intercept."
+      ] },
+      run("lstsq", "the same line from NumPy", P`
+import numpy as np
+
+x = np.array([1.0, 2, 3, 4, 5])
+y = np.array([52.0, 55, 61, 64, 68])
+
+A = np.column_stack([x, np.ones(len(x))])
+print(A[:2])
+w, *_ = np.linalg.lstsq(A, y, rcond=None)
+print(np.round(w, 2))`),
+      { ul: [
+        "`lstsq` is *least squares*: it finds the `w` that makes the squared error of `A @ w` smallest.",
+        "It returns four things. The weights are the first; `*_` collects the rest."
+      ] },
+      page("Variations"),
+      { h: "Several features" },
+      run("several", "made-up flats, made with a known rule", P`
+import numpy as np
+
+rng = np.random.default_rng(0)
+n = 200
+size = rng.uniform(30, 120, n)       # square metres
+km = rng.uniform(0, 10, n)           # to the station
+noise = rng.normal(0, 5, n)
+price = 3 * size - 8 * km + 40 + noise   # the rule to find
+
+A = np.column_stack([size, km, np.ones(n)])
+w, *_ = np.linalg.lstsq(A, price, rcond=None)
+for name, weight in zip(["size", "km", "intercept"], w):
+    print(f"{name:<10}{weight:7.1f}")`),
+      { ul: [
+        "The fit found numbers close to the ones that made the data: 3, -8 and 40.",
+        "Read a weight as: *with the other features held still*, one more kilometre takes about 8 thousand off."
+      ] },
+      { h: "How good is it? R²" },
+      run("r2", "1 is perfect, 0 is no better than the mean", P`
+import numpy as np
+
+
+def r2(y, guess):
+    left = ((y - guess) ** 2).sum()
+    start = ((y - y.mean()) ** 2).sum()
+    return 1 - left / start
+
+
+x = np.array([1.0, 2, 3, 4, 5])
+y = np.array([52.0, 55, 61, 64, 68])
+print(f"the best line: {r2(y, 4.1 * x + 47.7):.3f}")
+print(f"always the mean: {r2(y, np.full(5, 60.0)):.3f}")
+print(f"a silly line: {r2(y, 10 * x):.3f}")`),
+      { ul: [
+        "R² is the share of the spread in `y` that the model explains.",
+        "It can go **below 0**: worse than always saying the mean, the baseline from PB1.1."
+      ] },
+      { h: "Which feature matters most?" },
+      run("compare", "standardise before you compare weights", P`
+import numpy as np
+
+rng = np.random.default_rng(0)
+size = rng.uniform(30, 120, 200)
+km = rng.uniform(0, 10, 200)
+price = 3 * size - 8 * km + 40
+
+X = np.column_stack([size, km])
+Z = (X - X.mean(axis=0)) / X.std(axis=0)
+A = np.column_stack([Z, np.ones(200)])
+w, *_ = np.linalg.lstsq(A, price, rcond=None)
+print("size:", round(w[0]), " km:", round(w[1]))`),
+      { ul: [ "The raw weight of `km` is bigger, 8 against 3. But sizes vary far more than distances, so size moves the price more." ] },
+      { h: "One wild point" },
+      run("outlier", "squaring lets it pull the line", P`
+import numpy as np
+
+
+def line(x, y):
+    dx = x - x.mean()
+    slope = (dx * (y - y.mean())).sum() / (dx ** 2).sum()
+    return round(slope, 2), round(y.mean() - slope * x.mean(), 2)
+
+
+x = np.array([1.0, 2, 3, 4, 5, 6])
+y = np.array([52.0, 55, 61, 64, 68, 72])
+print("clean:  ", *line(x, y))
+y[5] = 12      # typed wrongly: 72 became 12
+print("one slip:", *line(x, y))`),
+      page("Pitfalls"),
+      { h: "One bracket too many — SyntaxError" },
+      run("pit-bracket", "nothing opened it", P`
+import numpy as np
+
+x = np.array([1.0, 2, 3])
+guess = 4 * x + 48)
+print(guess)`),
+      { h: "All four results used as the weights — ValueError" },
+      run("pit-four", "lstsq returns a tuple", P`
+import numpy as np
+
+A = np.array([[1.0, 1], [2.0, 1], [3.0, 1]])
+w = np.linalg.lstsq(A, np.array([3.0, 5, 7]), rcond=None)
+print(A @ w)`),
+      { h: "No column of ones" },
+      run("pit-ones", "the line is forced through 0", P`
+import numpy as np
+
+x = np.array([1.0, 2, 3, 4, 5])
+y = np.array([52.0, 55, 61, 64, 68])
+w, *_ = np.linalg.lstsq(x.reshape(-1, 1), y, rcond=None)
+print("slope:", np.round(w, 2))
+print("guess for 1 hour:", np.round(w[0] * 1, 1), "true:", y[0])`),
+      { h: "Outside the data" },
+      run("pit-outside", "the line does not know the paper is out of 100", P`
+print("5 hours: ", round(4.1 * 5 + 47.7, 1))
+print("20 hours:", round(4.1 * 20 + 47.7, 1))`),
+      { h: "Two columns that say the same thing" },
+      run("pit-same", "the weight is shared out", P`
+import numpy as np
+
+metres = np.array([1.0, 2, 3, 4])
+y = 10 * metres
+A = np.column_stack([metres, metres])
+w, _, rank, _ = np.linalg.lstsq(A, y, rcond=None)
+print(np.round(w, 2), "different columns:", rank)`),
+      { ul: [ "5 and 5, or 10 and 0, or 13 and -3: all fit equally well. The predictions are fine; the separate weights mean nothing." ] },
+      page("Connections"),
+      { ul: [
+        "**Back:** PB1.2 for `X @ w`; PB1.1 for the baseline.",
+        "**Maths:** this is the regression line of y on x from Statistics. Its warnings hold here too: do not extrapolate, and correlation is not cause.",
+        "**Next:** PB1.4 finds the same weights by small steps, which works for models with no formula."
+      ] },
+      page("Good practice"),
+      { ul: [
+        "Plot or print the residuals. A pattern in them means a straight line is the wrong shape.",
+        "Fit on the training rows; report MAE or R² on the test rows.",
+        "Say *is linked to*, not *causes*, when you read a weight.",
+        "Look at an outlier before you remove it. It may be the most interesting row."
+      ] },
+      page("Practise"),
+      { ul: [ "**Tasks:** *The best line* and *Weights and R²*." ] },
+      page("Quick reference"),
+      { table: { head: ["You want", "Write"], rows: [
+        ["residuals", "`y - guess`"],
+        ["mean squared error", "`((y - guess) ** 2).mean()`"],
+        ["the slope", "`(dx * dy).sum() / (dx ** 2).sum()`"],
+        ["the intercept", "`y.mean() - slope * x.mean()`"],
+        ["a column of ones", "`np.column_stack([X, np.ones(len(X))])`"],
+        ["every weight", "`w, *_ = np.linalg.lstsq(A, y, rcond=None)`"],
+        ["R²", "`1 - ((y - guess) ** 2).sum() / ((y - y.mean()) ** 2).sum()`"]
+      ] } }
+    ],
+    practice: {
+      predict: [
+        { id: "p1", src: P`
+import numpy as np
+x = np.array([1.0, 2, 3, 4])
+y = np.array([5.0, 7, 12, 14])
+residual = y - (3 * x + 2)
+print(residual, (residual ** 2).mean())`, why: "Two points miss, each by 1. The squares are 0, 1, 1 and 0.", concepts: ["ml-mse"] },
+        { id: "p2", src: P`
+import numpy as np
+x = np.array([0.0, 1, 2])
+print(np.column_stack([x, np.ones(3)]).shape)`, why: "One column for the feature and one of ones.", concepts: ["ml-linear"] },
+        { id: "p3", src: P`
+slope, intercept = 2.5, 10
+print(slope * 4 + intercept)
+print((slope * 5 + intercept) - (slope * 4 + intercept))`, why: "One more unit of the feature adds exactly the slope.", concepts: ["ml-linear"] }
+      ],
+      fill: [ { id: "f1", q: "Fill the gap to get the weights alone.", src: "import numpy as np\n\nA = np.array([[1.0, 1], [2.0, 1], [3.0, 1]])\ny = np.array([3.0, 5, 7])\nw, @@ = np.linalg.lstsq(A, y, rcond=None)\nprint(np.round(w, 2))", out: "[2. 1.]", answer: "*_", concepts: ["ml-linear"] } ],
+      bug: [ { id: "b1", q: "It should print 0.0: always saying the mean explains nothing.", src: "import numpy as np\n\ny = np.array([2.0, 4, 9])\nguess = np.full(3, y.mean())\nleft = ((y - guess) ** 2).sum()\nstart = (y ** 2).sum()\nprint(1 - left / start)", out: "0.0", fixedText: "prints 0.0", why: "Compare with the spread about the mean: `((y - y.mean()) ** 2).sum()`.", concepts: ["ml-mse"] } ]
+    },
+    flashcards: [
+      ["What is a residual?", "The true value minus the prediction."],
+      ["What does linear regression make smallest?", "The mean squared error."],
+      ["The slope, in words?", "How much the prediction changes for one more unit of the feature."],
+      ["Why the column of ones?", "Its weight is the intercept. Without it the line goes through 0."],
+      ["R² of 0?", "No better than always predicting the mean."],
+      ["Can R² be negative?", "Yes: the model is worse than the mean."],
+      ["Why does one outlier matter so much?", "Its error is squared, so it pulls the line towards itself."]
+    ],
+    quiz: [
+      { q: "The weight on `km` is -8, with price in thousands. It means…", opts: ["price is 8 thousand at 0 km", "distance explains 8% of the price", "each extra km goes with 8 thousand less, other features equal", "a flat 8 km out from the station is worth nothing, whatever its size"], ans: 2, why: "A weight is the change for one unit of its feature." },
+      { q: "Why square the residuals?", opts: ["So that opposite errors cannot cancel", "To make them all smaller", "To change the units to those of the feature", "Because NumPy needs it"], ans: 0, why: "It also makes large misses count for more." },
+      { q: "A model has R² = -0.4 on the test rows. It is…", opts: ["40% accurate", "sloping downwards", "impossible, so there is a bug in the R² formula", "worse than saying the mean"], ans: 3, why: "R² is 0 for the mean, and has no lower limit." },
+      { q: "Marks were fitted for 1 to 5 hours. The line's guess for 30 hours is…", opts: ["as reliable as the others", "not to be trusted", "always too low, since marks keep rising", "exactly the intercept"], ans: 1, why: "Nothing in the data says the line goes on that far." }
+    ]
+  });
+
+  K.add({ tasks: {
+    "PB1.3-line": { lesson: "PB1.3", title: "The best line", tier: "warm-up", minutes: 15, concepts: ["ml-linear"], requires: ["np-vector"],
+      statement: ["The first line is the x values, the second the y values, and the third one new x.", "Fit the line with the smallest squared error. Print `slope S`, `intercept I` and `guess G` (for the new x), each to two decimal places."],
+      starter: "import numpy as np\n\nx = np.array(input().split(), dtype=float)\ny = np.array(input().split(), dtype=float)\nnew = float(input())\n",
+      examples: [{ stdin: "1 2 3 4 5\n52 55 61 64 68\n3.5", out: "slope 4.10\nintercept 47.70\nguess 62.05" }],
+      hidden: [{ stdin: "0 10\n5 25\n-1", out: "slope 2.00\nintercept 5.00\nguess 3.00" }, { stdin: "2 4 9 1\n8 7 1 9\n6", out: "slope -1.00\nintercept 10.25\nguess 4.25" }],
+      hints: ["dx = x - x.mean() and dy = y - y.mean().", "slope = (dx * dy).sum() / (dx ** 2).sum()", "intercept = y.mean() - slope * x.mean()"],
+      answer: P`
+import numpy as np
+
+x = np.array(input().split(), dtype=float)
+y = np.array(input().split(), dtype=float)
+new = float(input())
+dx, dy = x - x.mean(), y - y.mean()
+slope = (dx * dy).sum() / (dx ** 2).sum()
+intercept = y.mean() - slope * x.mean()
+print(f"slope {slope:.2f}")
+print(f"intercept {intercept:.2f}")
+print(f"guess {slope * new + intercept:.2f}")` },
+    "PB1.3-weights": { lesson: "PB1.3", title: "Weights and R²", tier: "core", minutes: 20, concepts: ["ml-linear", "ml-mse"], requires: ["ml-matrix"],
+      statement: ["The first line is the feature names. Each later line is one example: its features in that order, then its label.", "Fit one weight a feature and an intercept. Print each name with its weight, then `intercept` with its own, then `R2` with the model's R² on these rows. Use one space, and two decimal places."],
+      starter: "import sys\n\nimport numpy as np\n\nnames = input().split()\nrows = np.array([line.split() for line in sys.stdin], dtype=float)\n",
+      examples: [{ stdin: "size km\n50 1 190\n80 4 250\n65 2 235\n30 2 150\n90 9 215", out: "size 2.41\nkm -10.16\nintercept 92.53\nR2 0.96" }],
+      hidden: [{ stdin: "a\n1 3\n2 5\n3 4\n4 9", out: "a 1.70\nintercept 1.00\nR2 0.70" }, { stdin: "a b\n1 0 7\n0 1 1\n1 1 6\n2 1 11\n3 5 12", out: "a 5.00\nb -1.00\nintercept 2.00\nR2 1.00" }],
+      hints: ["X, y = rows[:, :-1], rows[:, -1] cuts off the last column.", "A = np.column_stack([X, np.ones(len(X))]), and then lstsq.", "guess = A @ w. R² is 1 minus the squares left over, divided by the squares about the mean."],
+      answer: P`
+import sys
+
+import numpy as np
+
+names = input().split()
+rows = np.array([line.split() for line in sys.stdin], dtype=float)
+X, y = rows[:, :-1], rows[:, -1]
+A = np.column_stack([X, np.ones(len(X))])
+w, *_ = np.linalg.lstsq(A, y, rcond=None)
+for name, weight in zip(names + ["intercept"], w):
+    print(f"{name} {weight:.2f}")
+left = ((y - A @ w) ** 2).sum()
+start = ((y - y.mean()) ** 2).sum()
+print(f"R2 {1 - left / start:.2f}")` }
+  } });
+
+  K.add({ cards: {
+    "pb13-mse": { lesson: "PB1.3", kind: "predict", concepts: ["ml-mse"], vary: function (r) {
+      var m = 1 + r(4), c = r(6), e = [r(4) - 2, 1 + r(3), -r(3), pick(r, [-1, 1, 2])];
+      var y = e.map(function (d, i) { return m * (i + 1) + c + d; });
+      return { prompt: "What does this print?", src: "import numpy as np\n\nx = np.array([1, 2, 3, 4])\ny = np.array([" + y.join(", ") + "])\nresidual = y - (" + m + " * x + " + c + ")\nprint(residual)\nprint((residual ** 2).mean())", why: "True minus predicted, then the mean of the squares." }; } },
+    "pb13-line": { lesson: "PB1.3", kind: "write", concepts: ["ml-linear"], vary: function (r) {
+      /* 0, 1, 2, 3 with an error pattern that leaves the best line alone: 1, -1, -1, 1 */
+      var one = function () { var m = pick(r, [-3, -2, 2, 3, 4, 5]), c = 5 + r(20), k = 1 + r(3); return { stdin: "0 1 2 3\n" + [1, -1, -1, 1].map(function (s, i) { return m * i + c + s * k; }).join(" "), out: m.toFixed(2) + "\n" + c.toFixed(2) }; };
+      return { prompt: "The first line is x values and the second y values. Print the slope and then the intercept of the best-fitting line, to 2 decimal places.", starter: "import numpy as np\n\nx = np.array(input().split(), dtype=float)\ny = np.array(input().split(), dtype=float)\n",
+        cases: [one(), one()], answer: "import numpy as np\n\nx = np.array(input().split(), dtype=float)\ny = np.array(input().split(), dtype=float)\nA = np.column_stack([x, np.ones(len(x))])\nw, *_ = np.linalg.lstsq(A, y, rcond=None)\nfor v in w:\n    print(f\"{v:.2f}\")" }; } },
+    "pb13-r2": { lesson: "PB1.3", kind: "write", concepts: ["ml-mse"], vary: function (r) {
+      var one = function () { var y = [2, 4, 6, 8].map(function (v) { return v + r(4) * 5; }), g = y.map(function (v) { return v + r(5) - 2; });
+        var mean = y.reduce(function (a, b) { return a + b; }) / 4, left = 0, start = 0; y.forEach(function (v, i) { left += (v - g[i]) * (v - g[i]); start += (v - mean) * (v - mean); });
+        var v = 1 - left / start, edge = Math.abs(v * 1000 - Math.round(v * 1000 / 10) * 10);
+        return edge > 4.8 && edge < 5.2 ? { stdin: "2 4 6 8\n2 4 6 6", out: "0.80" } : { stdin: y.join(" ") + "\n" + g.join(" "), out: v.toFixed(2) }; };
+      return { prompt: "The first line is the true values and the second the guesses. Print R² to 2 decimal places.", starter: "import numpy as np\n\ny = np.array(input().split(), dtype=float)\nguess = np.array(input().split(), dtype=float)\n",
+        cases: [one(), one()], answer: "import numpy as np\n\ny = np.array(input().split(), dtype=float)\nguess = np.array(input().split(), dtype=float)\nleft = ((y - guess) ** 2).sum()\nstart = ((y - y.mean()) ** 2).sum()\nprint(f\"{1 - left / start:.2f}\")" }; } }
+  } });
 })();
