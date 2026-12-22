@@ -4,6 +4,7 @@
    (js/data/content/mind-f1.js says what each part is), each lesson with its own concepts and their
    routes. F2 adds these page blocks, all drawn by js/modules/mindlab.js or mindtopic.js:
      { freq: { n, base, hit, wrong, crowd, has, not, pos, neg, caption } }   a frequency tree
+     { fork: { from, to: [a, b], caption } }  one cause with two effects
      { people: { base, hit, wrong, … } }      1,000 people as a picture
      { lab: { case, t } }                     the Bayes box, opened in place
      { also: { ref: "maths:S3.2", t } }       the same idea in another subject
@@ -572,6 +573,140 @@
           c("", [], "e1", "You said what would be enough.")),
         e1: end("kurenai", "pleased", "You named your price before seeing the goods. That is what keeps a high bar honest."),
         e2: end("ren", "conceding", "Nothing? Then you're at 0%, and F2.1 had something to say about that.")
+      } }
+  });
+
+  /* ================= F2.6 Correlation, causation and confounders ================= */
+  C({ id: "correlation", name: "Correlation", lesson: "F2.6", gist: "Two things that go up and down together. It is a clue, not a cause.",
+    keyPoints: ["A correlation means two things vary together", "One may cause the other, in either direction", "Something else may cause both, or it may be chance", "It is a reason to look closer, not proof of a cause"],
+    cards: [["What does a correlation tell you?", "That two things vary together. It doesn't tell you why."],
+      ["Name four things that could explain a correlation between A and B.", "A causes B. B causes A. Something else causes both. Chance."]],
+    links: [{ to: "confounder", type: "may come from" }, { ref: "maths:S2.2", type: "measured in" }] });
+  C({ id: "confounder", name: "Confounder", lesson: "F2.6", gist: "Something else that affects both things, and makes them look linked.",
+    keyPoints: ["A confounder affects both of the things you are comparing", "It can create a link where neither causes the other", "It can also hide or shrink a real effect", "To check, compare people who are alike on it"],
+    cards: [["What is a confounder?", "Something else that affects both things you are comparing, and so can make them look linked."],
+      ["How can you check whether a suspected confounder explains a link?", "Compare only people who are alike on it. If the link disappears, the confounder explained it."]],
+    links: [{ to: "correlation", type: "explains some" }, { to: "random-assignment", type: "defeated by" }] });
+  C({ id: "random-assignment", name: "Random assignment", lesson: "F2.6", gist: "Let chance decide who gets what, so the groups start out alike.",
+    keyPoints: ["Chance decides who goes in which group", "On average the groups then start out alike, even in ways you never thought of", "So a clear difference afterwards points to the thing you changed", "It isn't always possible, or right, to do"],
+    cards: [["Why assign people to groups at random?", "So that the groups start out alike on average, even in ways nobody thought of. A later difference then points to what you changed."],
+      ["Random assignment and a random sample: what is the difference?", "A random sample decides who is studied. Random assignment decides who gets which treatment.", "distinction"]],
+    links: [{ to: "confounder", type: "balances out" }, { ref: "maths:S1.1", type: "compare with" }] });
+  C({ id: "post-hoc", name: "Post hoc", lesson: "F2.6", gist: "It came after, so it was caused by it. Not necessarily.",
+    keyPoints: ["One thing follows another, so the first gets the credit", "A cause does come first, but plenty of other things came first too", "Ask what would have happened anyway"],
+    cards: [["What is the post hoc fallacy?", "Deciding that one thing caused another only because it came first."],
+      ["What question tests a post hoc claim?", "\"What would have happened anyway?\""]],
+    links: [{ to: "correlation", type: "a cousin of" }, { to: "slippery-slope", type: "also guesses causes" }] });
+  R("correlation", {
+    explain: { q: "Explain to a friend what a correlation can and can't tell you." },
+    evaluate: judge("A headline says, \"Teens who eat breakfast get better grades.\" A parent reads it and starts making breakfast every day. A neighbour shrugs: \"Correlation isn't causation.\"",
+      "Who is being more sensible?",
+      "Picks one, and says what the correlation does or doesn't support",
+      "Gives the best point for the other person",
+      "Says how the answer would change if breakfast were costly or risky") });
+  R("confounder", {
+    evaluate: judge("A friend answers every study you mention with, \"There's probably a confounder.\" She never says what it might be.",
+      "Is she thinking well?",
+      "Gives a verdict, and says what naming a possible confounder adds",
+      "Gives the best point for the opposite verdict",
+      "Names a kind of study where her reply would be fair, or unfair") });
+  R("random-assignment", {
+    explain: { q: "Explain to a friend why tossing a coin can make a comparison fair." },
+    evaluate: judge("A school wants to know whether a new reading course works. It could toss a coin for every pupil, or give the course to the pupils who are furthest behind.",
+      "Which should it do?",
+      "Picks one, and says what the school would learn, or who would gain",
+      "Gives the best point for the other choice",
+      "Suggests what would change your answer, or a way to get some of both") });
+  R("post-hoc", {
+    explain: { q: "Explain to a friend why \"it happened after\" is not enough to show \"it happened because\"." },
+    evaluate: judge("Every time Theo wears his grandfather's watch to a match, his team seems to win. He knows that it can't matter. He still won't go without it.",
+      "Is it unreasonable of him to keep wearing it?",
+      "Gives a verdict, and separates what he believes from what he does",
+      "Gives the best point for the opposite verdict",
+      "Names a case where the same habit would do harm") });
+  L({ id: "F2.6", n: 6, unit: "F2", title: "Correlation, causation and confounders", kind: "explain",
+    can: "Look for what else could explain a link before you call it a cause.",
+    concepts: ["correlation", "confounder", "random-assignment", "post-hoc"], main: "confounder", sittings: [2],
+    prompt: { q: "Explain to a friend what a confounder is, with an example of your own." },
+    pages: [
+      { t: "Hook", kind: "hook", blocks: [
+        { story: "A school counts. Of 100 students who use the library, 70 passed the mock. Of 100 who don't, only 50 did. The head is delighted. From Monday, an hour in the library is compulsory for everybody." },
+        { vote: { q: "Will the new rule raise the pass rate?", options: ["Yes, the numbers show it", "Maybe: something else could explain them", "No, it will make things worse"] } }
+      ] },
+      { t: "The idea", blocks: [
+        { h: "Ask who goes to the library" },
+        { p: "Someone thinks to ask when each student started revising. Split both groups by that (the school is invented):" },
+        { table: { head: ["", "Uses the library", "Doesn't"], rows: [["Started early", "60 of 75 passed: 80%", "20 of 25 passed: 80%"], ["Started late", "10 of 25 passed: 40%", "30 of 75 passed: 40%"], ["Everyone", "70 of 100: 70%", "50 of 100: 50%"]] } },
+        { list: ["Among early starters, the library makes no difference.", "Among late starters, it makes no difference.", "Early starters go to the library more AND pass more. That made the whole 20-point gap."] },
+        { fork: { from: "Started early", to: ["Uses the library", "Passes the mock"], caption: "Starting early leads to both. Nothing here runs from the library to the pass." } },
+        { callout: { t: "That is a confounder", body: "Something else that affects both things you are comparing. It makes them look linked when neither causes the other." } },
+        { h: "Four stories behind any link" },
+        { table: { head: ["A and B go together because…", "For example"], rows: [["A causes B", "The library helps people pass"], ["B causes A", "Doing well makes people want to revise there"], ["Something else causes both", "Starting early leads to both"], ["Chance", "It wouldn't happen again next year"]] } },
+        { p: "A correlation says that two things move together. It never says which story is true." },
+        { concepts: ["correlation", "confounder", "random-assignment", "post-hoc"] }
+      ] },
+      { t: "The case", blocks: [
+        { h: "Storks and babies" },
+        { p: "Across 17 European countries, those with more storks tend to have more births each year. Storks don't bring babies. One likely reason is size: a big country has room for more of both (Matthews 2000)." },
+        { h: "One marshmallow now, or two later" },
+        { evidence: { tag: "debated", t: "Waiting for a second treat", body: "Small children who waited longer for a second treat did better at school years later. That was often read as \"self-control causes success\". A larger study found a link about half as big. It shrank by about two thirds once children were compared with others from similar homes and with similar early skills.", src: "Shoda, Mischel & Peake 1990; Watts, Duncan & Quan 2018" } },
+        { h: "How to beat a confounder" },
+        { list: ["Toss a coin for each student: heads goes to the library, tails doesn't.", "Now early starters land in both groups, in about equal numbers.", "So do the tired, the clever and the worried. Chance evens out even what you never thought of.", "If one group still passes more, the library is the likely reason."] },
+        { p: "That is random assignment. It is why a good experiment can show a cause when a survey can't." },
+        { also: { ref: "maths:S2.2", t: "Maths measures how strong a correlation is." } },
+        { h: "After it, so because of it?" },
+        { list: ["\"I drank ginger tea, and my cold was gone within the week.\"", "Most colds go away on their own. Ask what would have happened anyway.", "This slip is called post hoc, from the Latin for \"after this\"."] }
+      ] },
+      { t: "The pushback", blocks: [
+        { h: "\"Correlation isn't causation\" can be lazy too" },
+        { p: "Said on its own, it ends a conversation that should be starting." },
+        { list: ["A correlation IS evidence. If A causes B, you would expect one.", "Nobody assigned people at random to smoke. The case against smoking was built from correlations.", "Many studies agreed, heavier smokers were at more risk, the risk fell in people who stopped, and rival explanations failed one by one."] },
+        { p: "So the useful reply isn't \"correlation isn't causation\". It is \"what else could explain this, and how would we check?\"" }
+      ] },
+      { t: "Check", kind: "check" },
+      { t: "Close", kind: "close" }
+    ],
+    check: [
+      { q: "What makes something a confounder?", options: ["It affects both things you compare", "It happens between the two things", "It just makes the results hard to read"], a: 0,
+        why: ["That is how it can make two things move together when neither causes the other.", "Something in between is part of how one causes the other. A confounder sits behind both.", "Untidy results are a nuisance. A confounder can sit behind a very tidy one."] },
+      { q: "Apply · In a primary school, children with bigger feet read better. What is the best explanation?", options: ["Reading more makes feet grow", "Bigger feet help with balance and focus", "Older children have both"], a: 2, apply: true, concept: "confounder",
+        why: ["Nothing about reading could do that. Look for something behind both.", "It sounds like a mechanism, but ask first what else differs between the children.", "Age affects both. Compare children of the same age, and the link should go."] },
+      { q: "Apply · A maker wants to know whether its app improves spelling. Which plan would tell it most?", options: ["Compare people who chose the app with people who didn't", "Toss a coin for each volunteer: app or no app", "Ask the app's users if their spelling has got better"], a: 1, apply: true, concept: "random-assignment",
+        why: ["People who choose a spelling app may care more about spelling already.", "Chance makes the two groups alike at the start, so a gap at the end points to the app.", "They have nobody to compare themselves with, and they would like it to have worked."] },
+      { q: "Apply · \"I changed my pillow and slept badly that night. The pillow did it.\" What should you ask first?", options: ["How often do you sleep badly anyway?", "Which shop did you buy the pillow from?", "Why didn't you change it earlier than that?"], a: 0, apply: true, concept: "post-hoc",
+        why: ["If one night in three is bad anyway, one bad night says very little about the pillow.", "The brand might matter later. First find out whether there is anything to explain.", "That is about the decision. It says nothing about what caused the bad night."] },
+      { q: "Apply · People who keep their phone by the bed sleep worse. Which explanation fits?", options: ["The phone keeps them awake, and nothing else would fit", "Bad sleepers reach for a phone, and nothing else would fit", "Either could, and so could a worry that causes both"], a: 2, apply: true, concept: "correlation",
+        why: ["It may well do. But the same link would appear if poor sleep came first.", "That is B causing A, and it is possible. So is the other direction.", "The link alone can't choose between them. You would need a comparison that can."] }
+    ],
+    field: [
+      { line: "\"I started wearing this bracelet in May, and I haven't been ill since. It works.\"", a: "post-hoc", options: ["post-hoc", "confounder", "straw-man", "bandwagon"] },
+      { line: "\"People who own a boat live longer. So buy a boat!\" (Boat owners also tend to be richer.)", a: "confounder", options: ["ad-hominem", "post-hoc", "confounder", "false-dilemma"] },
+      { line: "\"The new manager came, and then sales went up. What a manager!\"", a: "post-hoc", options: ["false-dilemma", "post-hoc", "ad-hominem", "slippery-slope"] }
+    ],
+    stories: "A village blames the stranger because the well went dry after she arrived. Let your reader notice the confounder before the villagers do: what brought her there also dried the well.",
+    ref: "Correlation: they move together. Ask: does A cause B, does B cause A, does something else cause both, or is it chance? A confounder affects both. Random assignment evens confounders out. After is not because.",
+    dialogue: { id: "F2.6", title: "The compulsory library hour", start: "a",
+      nodes: {
+        a: q("ren", "sceptical", "70% against 50%! And you're still telling the head not to do it? What more do you want?", [
+          c("To know who chooses the library.", ["who", "chooses", "kind"], "b1", "You asked who chooses to use the library."),
+          c("Nothing. That's a big gap.", ["nothing", "big", "gap"], "b2", "You found the gap convincing."),
+          c("A fair test: toss a coin.", ["coin", "test", "random", "toss"], "b1", "You asked for a fair test.")],
+          c("", [], "b1", "You answered Ren in your own words.")),
+        b1: q("kurenai", "curious", "Early starters use the library more, and they pass more. What happens if you compare only early starters with each other?", [
+          c("The gap disappears.", ["disappear", "gone", "vanish", "gap"], "c", "You saw the gap disappear once like was compared with like."),
+          c("Library users still win.", ["still", "win", "users"], "c", "You expected the library to matter anyway.")],
+          c("", [], "c", "You compared like with like.")),
+        b2: q("kurenai", "thinking", "Tall children are better at long division than short ones. That is a big gap too. Would you stretch them?", [
+          c("No: they're just older.", ["older", "age", "no"], "c", "You spotted age behind the tall children."),
+          c("That's different, though.", ["different", "though"], "c", "You weren't sure the two cases were alike.")],
+          c("", [], "c", "You looked at a gap with another cause.")),
+        c: q("ren", "thinking", "But an hour in the library can't hurt. Even if it's only a correlation, why not do it?", [
+          c("It costs an hour they could use better.", ["costs", "hour", "better", "time"], "e1", "You counted what the hour costs."),
+          c("Fine, but measure whether it works.", ["measure", "fine", "check"], "e1", "You let it go ahead, as long as someone checks."),
+          c("True. Do it anyway.", ["true", "anyway", "do it"], "e2", "You said to do it anyway.")],
+          c("", [], "e1", "You weighed a cheap guess.")),
+        e1: end("kurenai", "pleased", "A cheap guess can be worth trying. Just don't call it proved, and look at what happens. Next: the checkpoint, and a missing score."),
+        e2: end("kurenai", "thinking", "Then promise me one thing: someone writes down the pass rate, and what else changed that year.")
       } }
   });
 

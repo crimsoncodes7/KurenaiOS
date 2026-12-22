@@ -3,6 +3,7 @@
    shares with F2's lessons. All the arithmetic is KOS.bayes (js/labs/bayes.js).
 
      tree(o)          a frequency tree: the crowd, split by who has it, each split by the test
+     fork(o)          one cause with two effects: a confounder
      people(x, o)     1,000 people as a picture and a key, the same picture the box moves
      box(o)           the box: three sliders, the picture, the chances after each result, and "ask
                       twice"; o.case is the set case it opens on, o.memo where this visit keeps it
@@ -19,17 +20,27 @@
   function many(n, pair) { return num(n) + " " + pair[n === 1 ? 0 : 1]; }
   function announce(m) { if (KOS.a11y && KOS.a11y.announce) KOS.a11y.announce(m); }
 
-  /* ---------------- the frequency tree ---------------- */
+  /* ---------------- the frequency tree, and a common cause (the same shape) ---------------- */
   /* (divs in list roles: a lesson page styles its own ul and li) */
+  function node(n, t, st) { return el("div", { class: "k-mind-tree-n", "data-state": st || null }, [el("b", { text: num(n) }), el("span", { text: t })]); }
+  function kids(list) { return el("div", { class: "k-mind-tree-k", role: "list" }, list.map(function (k) { return el("div", { role: "listitem" }, k); })); }
   function tree(o) {
     var c = B.counts(o, o.n), has = o.has, not = o.not;
-    function node(n, t, st) { return el("div", { class: "k-mind-tree-n", "data-state": st || null }, [el("b", { text: num(n) }), el("span", { text: t })]); }
-    function kids(list) { return el("div", { class: "k-mind-tree-k", role: "list" }, list.map(function (k) { return el("div", { role: "listitem" }, k); })); }
     return el("figure", { class: "k-mind-fig k-mind-tree", "data-ui": "mind.freq-tree" }, [
       el("div", { role: "list", "aria-label": "A frequency tree of " + num(c.n) + " " + o.crowd }, [el("div", { role: "listitem" }, [node(c.n, o.crowd), kids([
         [node(c.has, has[1]), kids([[node(c.tp, o.pos, "pos")], [node(c.fn, o.neg)]])],
         [node(c.not, not[1]), kids([[node(c.fp, o.pos, "pos")], [node(c.tn, o.neg)]])]
       ])])]),
+      o.caption ? el("figcaption", { class: "k-mind-map-cap", text: o.caption }) : null
+    ].filter(Boolean));
+  }
+
+  /* fork(o): one cause, two effects (a confounder), read as a sentence by a screen reader */
+  function fork(o) {
+    function box1(t, st) { return el("div", { class: "k-mind-tree-n", "data-state": st || null }, [el("span", { class: "k-mind-tree-t", text: t })]); }
+    return el("figure", { class: "k-mind-fig k-mind-tree", "data-ui": "mind.fork" }, [
+      el("div", { role: "img", "aria-label": o.from + " leads to: " + o.to.join(", and to: ") + "." }, [box1(o.from, "pos"),
+        el("div", { class: "k-mind-tree-k" }, o.to.map(function (t) { return el("div", {}, [el("i", { class: "k-mind-tree-a" }), box1(t)]); }))]),
       o.caption ? el("figcaption", { class: "k-mind-map-cap", text: o.caption }) : null
     ].filter(Boolean));
   }
@@ -214,5 +225,5 @@
     main.appendChild(box({ "case": arg && arg.id, memo: memo }));
   }
 
-  KOS.mindLab = { tree: tree, people: people, box: box, launcher: launcher, page: page };
+  KOS.mindLab = { tree: tree, fork: fork, people: people, box: box, launcher: launcher, page: page };
 })();

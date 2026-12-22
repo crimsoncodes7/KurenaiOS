@@ -420,6 +420,9 @@ button.k-mind-map-t { cursor: pointer; }
 .k-mind-tree-n { display: grid; justify-items: center; align-content: center; padding: var(--sp-8) var(--sp-6); border-radius: var(--r-10); border: var(--hairline) solid var(--line); background: var(--s2); text-align: center; line-height: var(--lh-snug); }
 .k-mind-tree-n b { font-family: var(--font-mono); font-size: var(--fs-17); }
 .k-mind-tree-n span { color: var(--text-2); font-size: var(--fs-12-5); }
+.k-mind-tree-n .k-mind-tree-t { color: var(--text); font-size: var(--fs-14); }
+/* an arrowhead at the end of a cause's line */
+.k-mind-tree-a { position: absolute; inset-block-start: calc(-1 * var(--sp-8)); inset-inline-start: 50%; inline-size: var(--sp-8); block-size: var(--sp-8); border: solid var(--muted); border-width: 0 var(--hairline) var(--hairline) 0; transform: translate(-50%, -20%) rotate(45deg); }
 .k-mind-tree-n[data-state="pos"] { border-color: var(--mind); background: color-mix(in oklab, var(--mind) 18%, var(--s2)); }
 .k-mind-ppl { display: grid; gap: var(--sp-12); align-content: start; }
 .k-mind-ppl-pic { display: block; inline-size: 100%; block-size: auto; padding: var(--sp-8); border-radius: var(--r-12); background: var(--s3); }

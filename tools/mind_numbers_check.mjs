@@ -113,6 +113,21 @@ const SUMS = {
       ["One friend", "about " + share(90, 9999, 1)], ["Two, separately", "about " + share(90 ** 2, 9999)], ["Three, separately", "about " + share(90 ** 3, 9999)],
       ["Three, but two only heard it from the first", "still about " + share(90, 9999, 1)]
     ]
+  },
+  "F2.6": {
+    /* 100 and 100 students; 75 and 25 of the library users started early and late, the other way
+       round for the rest; early starters pass 80%, late ones 40%; the stork study's 17 countries;
+       "two thirds" and "half" are the study's own words */
+    given: [100, 17],
+    says: (() => {
+      const lib = of(75, 80) + of(25, 40), no = of(25, 80) + of(75, 40);
+      return ["Of 100 students who use the library, " + lib + " passed", "Of 100 who don't, only " + no + " did", "the whole " + (lib - no) + "-point gap", share(lib, 100 - lib) + " against " + share(no, 100 - no)];
+    })(),
+    rows: (() => {
+      const cell = (size, pct) => of(size, pct) + " of " + size + " passed: " + share(of(size, pct), size - of(size, pct));
+      const all = (a, b) => { const k = of(a, 80) + of(b, 40); return k + " of 100: " + share(k, 100 - k); };
+      return [["Started early", cell(75, 80), cell(25, 80)], ["Started late", cell(25, 40), cell(75, 40)], ["Everyone", all(75, 25), all(25, 75)]];
+    })()
   }
   /*NEXT*/
 };

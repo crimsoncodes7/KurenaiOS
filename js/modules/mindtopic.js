@@ -45,6 +45,7 @@
     if (b.std) return UI().std(b.std);
     if (b.map) return el("figure", { class: "k-mind-fig" }, [UI().argmap({ rows: b.map.rows, caption: b.map.caption })]);
     if (b.freq) return KOS.mindLab.tree(b.freq);
+    if (b.fork) return KOS.mindLab.fork(b.fork);
     if (b.people) return KOS.mindLab.people(b.people, b.people).node;
     if (b.lab) return KOS.mindLab.launcher({ key: ref, "case": b.lab["case"], t: b.lab.t });
     if (b.also) return also(b.also);
