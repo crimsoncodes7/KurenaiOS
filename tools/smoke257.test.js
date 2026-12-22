@@ -180,11 +180,21 @@ step("B · before the bundles every figure is the eager boot's, nothing fetched,
   eq(L.lazy.loaded, [], "computing fetched nothing");
   same(first, await snap(E2), "lazy against eager");
   assert(first.mind.due[0][1].length && first.creatives.stats.due && first.today.length === 2 && first.season === false, "the figures are not empty: " + JSON.stringify(first.today));
-  assert(first.creatives.plan.some((p) => p.state === "paused") && first.mind.due.some((d) => d[4].exam), "Exam Season is among the days");
   await settle(L); await settle(E2); await L.KOS.store.flush(); await E2.KOS.store.flush();
   const stateOf = (app) => { const d = dump(app.window), k = Object.keys(fx.storage).find((x) => { try { return !!JSON.parse(fx.storage[x]).srs; } catch (e) { return false; } }); const s = JSON.parse(d[k]); ((s.goals && s.goals.items) || []).forEach((g) => delete g.lastMeasuredAt); return s; };
   same(stateOf(L), stateOf(E2), "the saved state");
   E2.window.close();
+});
+
+step("B · the same in Exam Season", async () => {
+  /* 45 days on: the exam is 15 days out */
+  const o = { storage: fx.storage, indexedDB: fx.indexedDB, clock: "2026-11-08T10:00:00" };
+  const a = await lazyBoot(fx, { clock: o.clock }), b = await boot(o); await settle(b);
+  const sa = await snap(a);
+  same(sa, await snap(b), "lazy against eager");
+  assert(sa.season && sa.mind.due[0][4].exam && sa.creatives.plan[0].state === "paused", "the season is on: Mind reviews only, the Daily Creative rests");
+  eq([a.lazy.loaded, missList(a)], [[], []], "nothing fetched, nothing read early");
+  a.window.close(); b.window.close();
 });
 
 step("B · the parts a stand-in owes are named: a direct read is a miss, never undefined text in silence", async () => {
