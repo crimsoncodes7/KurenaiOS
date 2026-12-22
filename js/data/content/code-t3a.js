@@ -688,4 +688,586 @@ class RememberingClient(IChatClient inner) : IChatClient
           hint: "The wrapper answers by itself once the limit is passed, so those calls never reach the model." };
       } }
   } });
+
+  /* ================================================================
+     T3.2 Streaming, limits and cost
+     ================================================================ */
+  K.add({ concepts: {
+    "ai-stream": { name: "Streaming an answer", lesson: "T3.2", about: "await foreach over the pieces, then one response" },
+    "ai-limits": { name: "Limits, stops and retries", lesson: "T3.2", about: "why an answer ended, cancelling it, what to try again" },
+    "ai-cost": { name: "What a call costs", lesson: "T3.2", about: "tokens in and out, prices per million, a budget" }
+  } });
+
+  /* a retrying wrapper, shown in full once and used again in the pitfalls */
+  var RETRYING = C`
+
+class RetryingClient(IChatClient inner, int tries) : IChatClient
+{
+    public async Task<ChatResponse> GetResponseAsync(IEnumerable<ChatMessage> messages, ChatOptions? options = null, CancellationToken cancellationToken = default)
+    {
+        for (int attempt = 1; ; attempt++)
+        {
+            try
+            {
+                return await inner.GetResponseAsync(messages, options, cancellationToken);
+            }
+            catch (HttpRequestException e) when (attempt < tries && MayPass(e.StatusCode))
+            {
+                Console.WriteLine($"attempt {attempt}: {e.Message}, trying again");
+                await Task.Delay(10 * (1 << attempt), cancellationToken);   // a real app waits seconds
+            }
+        }
+    }
+
+    public IAsyncEnumerable<ChatResponseUpdate> GetStreamingResponseAsync(IEnumerable<ChatMessage> messages, ChatOptions? options = null, CancellationToken cancellationToken = default)
+        => inner.GetStreamingResponseAsync(messages, options, cancellationToken);
+
+    static bool MayPass(HttpStatusCode? code) => code is null || (int)code is 408 or 429 or >= 500;
+}`;
+
+  lesson("T3.2", {
+    notes: [
+      page("The problem it solves"),
+      { ul: [
+        "A model writes its answer a piece at a time. A long one can take many seconds, and a blank screen for that long looks broken.",
+        "The call can also be cut short, fail, or be no longer wanted. And every call costs money, by its length.",
+        "**Streaming** shows the pieces as they come. This lesson adds that, stops an answer early, retries what is worth retrying, and counts the bill.",
+        "T1.20 taught timeouts, cancellation and backoff for any HTTP call. All of it still holds. Here is what a model changes."
+      ] },
+      page("Core idea"),
+      run("stream", "await foreach takes each piece as it arrives (11.5)", C`IChatClient client = new ScriptedClient("A loop repeats a block of code.") { PieceMs = 100 };
+
+await foreach (ChatResponseUpdate update in client.GetStreamingResponseAsync("What is a loop?"))
+    Console.Write($"[{update.Text}]");
+Console.WriteLine();` + LIB_STREAM),
+      { ul: [
+        "`GetStreamingResponseAsync` takes the same messages and options. It returns an `IAsyncEnumerable<ChatResponseUpdate>`: a sequence whose next item may need waiting for.",
+        "An **update** is one piece of the answer. A piece is not always a word, and a space comes with it when it has one: join them with nothing between.",
+        "The last piece here has no text. It carries why the answer ended, and the token counts. Any piece may be empty, so do not treat one as the end.",
+        "The stand-in waits 100 ms before each word (`PieceMs`), to act like a slow model."
+      ] },
+      run("collect", "show the pieces, keep them, then make one response", C`IChatClient client = new ScriptedClient("A loop repeats a block of code.");
+List<ChatMessage> history = [new ChatMessage(ChatRole.User, "What is a loop?")];
+
+List<ChatResponseUpdate> updates = [];
+await foreach (ChatResponseUpdate update in client.GetStreamingResponseAsync(history))
+{
+    Console.Write(update.Text);      // on the screen at once
+    updates.Add(update);
+}
+Console.WriteLine();
+
+ChatResponse response = updates.ToChatResponse();
+history.AddMessages(response);
+Console.WriteLine($"{response.FinishReason}, {response.Usage?.OutputTokenCount} tokens out, {history.Count} messages");` + LIB_STREAM),
+      { ul: [ "`ToChatResponse()` puts the pieces together, so the rest of the program is the same as in T3.1. The whole answer joins the history as **one** message." ] },
+      page("Rules"),
+      { table: { head: ["`FinishReason`", "What happened", "What to do"], rows: [
+        ["`Stop`", "the model had finished", "use the answer"],
+        ["`Length`", "it reached `MaxOutputTokens` or the model's own limit", "the text is cut off: say so, or ask again with more room"],
+        ["`ContentFilter`", "the service held it back", "tell the user plainly; the same text will be held back again"],
+        ["`ToolCalls`", "it wants one of your methods run", "T3.7"],
+        ["null", "the service did not say", "do not assume it finished"]
+      ] } },
+      { table: { head: ["What went wrong", "Try again?", "Why"], rows: [
+        ["429, a rate limit; 5xx; no connection", "yes, after a wait, a few times", "it may pass"],
+        ["no answer before your deadline", "yes, once or twice", "asking changes nothing on the server, but the first try may still be charged"],
+        ["400: too long, or an option it does not accept", "no: change the request", "it fails the same way each time"],
+        ["401, 403: the key", "no: tell whoever runs the app", "waiting does not mend a key"],
+        ["the user pressed Stop", "never", "they asked for less, not more"]
+      ] } },
+      { ul: [
+        "**`MaxOutputTokens` cuts; it does not shorten.** It protects your bill. To get a short answer, ask for one in the system message.",
+        "The **context window** is the most tokens a model can take in one call: your messages, and on most services the answer too. A long chat outgrows it.",
+        "Pass a `CancellationToken` to every call. Leaving the loop early (`break`, or a cancelled token) ends the request."
+      ] },
+      page("Variations"),
+      { h: "An answer cut short" },
+      run("cut", "the same reply, with and without a limit", C`IChatClient client = new ScriptedClient(messages => "A loop repeats a block of code.");
+
+foreach (int? limit in new int?[] { null, 4 })
+{
+    ChatResponse response = await client.GetResponseAsync("What is a loop?", new ChatOptions { MaxOutputTokens = limit });
+    string text = response.FinishReason == ChatFinishReason.Length ? response.Text + " … (cut short)" : response.Text;
+    Console.WriteLine($"{response.FinishReason}: {text}");
+}` + LIB_STREAM),
+      { h: "The user presses Stop" },
+      run("stop", "cancel, and keep what was already shown", C`IChatClient client = new ScriptedClient("A loop repeats a block of code until a test fails.") { PieceMs = 100 };
+using var stop = new CancellationTokenSource();
+string shown = "";
+int pieces = 0;
+try
+{
+    await foreach (ChatResponseUpdate update in client.GetStreamingResponseAsync("What is a loop?", cancellationToken: stop.Token))
+    {
+        shown += update.Text;
+        if (++pieces == 3) stop.Cancel();   // the user presses Stop
+    }
+    Console.WriteLine($"finished: {shown}");
+}
+catch (OperationCanceledException) when (stop.IsCancellationRequested)
+{
+    Console.WriteLine($"stopped: {shown}");
+}` + LIB_STREAM),
+      { ul: [
+        "Stopping is not an error, so no error message. The half answer stays on the screen, marked as stopped.",
+        "What was written before the stop has been paid for."
+      ] },
+      { h: "How long is too long?" },
+      run("patience", "a limit on the whole answer, or on the silence between pieces", C`IChatClient client = new ScriptedClient(messages => "A loop repeats a block.") { PieceMs = 200 };
+
+foreach (bool restart in new[] { false, true })
+{
+    using var patience = new CancellationTokenSource(restart ? 600 : 500);
+    string shown = "";
+    try
+    {
+        await foreach (ChatResponseUpdate update in client.GetStreamingResponseAsync("What is a loop?", cancellationToken: patience.Token))
+        {
+            shown += update.Text;
+            if (restart) patience.CancelAfter(600);   // it is still talking: wait again
+        }
+        Console.WriteLine($"finished: {shown}");
+    }
+    catch (OperationCanceledException)
+    {
+        Console.WriteLine($"gave up: {shown}");
+    }
+}` + LIB_STREAM),
+      { ul: [ "The first run allows 500 ms for everything and cuts a healthy answer. The second allows 600 ms of **silence**, and starts the clock again at each piece.", "For a stream, limit the silence. For a whole response, limit the total, and make it generous." ] },
+      { h: "Retrying, as a wrapper" },
+      run("retry", "busy twice, then an answer", C`using System.Net;
+
+int calls = 0;
+var model = new ScriptedClient(messages => ++calls switch
+{
+    1 => throw new HttpRequestException("the service is busy", null, HttpStatusCode.ServiceUnavailable),
+    2 => throw new HttpRequestException("too many requests", null, HttpStatusCode.TooManyRequests),
+    _ => "A loop repeats a block of code."
+});
+IChatClient client = new RetryingClient(model, tries: 4);
+Console.WriteLine(await client.GetResponseAsync("What is a loop?"));
+Console.WriteLine($"{calls} calls");` + RETRYING + LIB_STREAM),
+      { ul: [
+        "It is T3.1's wrapper with T1.20's loop inside. The code that asks does not change.",
+        "**Look before you write one.** Many provider packages retry by themselves: one read for this lesson tries three times in all unless told otherwise. Set that number, and do not add a second loop round it (see Pitfalls).",
+        "`HttpRequestException` is what this stand-in throws. Each provider's package has its own exception types: catch those in the one place that makes the client."
+      ] },
+      { h: "A stream that breaks half-way" },
+      run("drop", "the user has already seen part of it", C`ScriptedClient[] tries =
+[
+    new ScriptedClient("A loop repeats a block of code.") { DropAfter = 3 },
+    new ScriptedClient("Loops run the same code again.")
+];
+foreach (ScriptedClient client in tries)
+{
+    string shown = "";
+    try
+    {
+        await foreach (ChatResponseUpdate update in client.GetStreamingResponseAsync("What is a loop?"))
+            shown += update.Text;
+        Console.WriteLine($"finished: {shown}");
+        break;
+    }
+    catch (IOException)
+    {
+        Console.WriteLine($"lost after: {shown}");
+    }
+}` + LIB_STREAM),
+      { ul: [ "The second try is a **new** answer, often in other words. It does not carry on from the first. Clear what was shown, or keep it and let the user press Try again.", "That is why `RetryingClient` passes a stream straight through: only the page knows what is on the screen." ] },
+      { h: "What it costs" },
+      { ul: [ "Providers quote a price for a **million tokens**, one for input and a higher one for output. The prices here are made up. Real ones change: read the provider's page, and keep them in settings." ] },
+      run("cost", "decimal, because it is money", C`var price = new Price(InPerMillion: 2.00m, OutPerMillion: 10.00m);   // made up
+
+var usage = new UsageDetails { InputTokenCount = 1_500, OutputTokenCount = 400 };
+decimal one = price.Of(usage);
+Console.WriteLine($"one call:      £{one:0.0000}");
+Console.WriteLine($"1,000 a day:   £{one * 1_000:0.00}");
+Console.WriteLine($"for 30 days:   £{one * 1_000 * 30:0.00}");
+
+record Price(decimal InPerMillion, decimal OutPerMillion)
+{
+    public decimal Of(UsageDetails usage) =>
+        ((usage.InputTokenCount ?? 0) * InPerMillion + (usage.OutputTokenCount ?? 0) * OutPerMillion) / 1_000_000m;
+}` + LIB_STREAM),
+      { ul: [ "One call is a fraction of a penny. A thousand users asking every day are not.", "In a chat the input grows with each turn, because everything is sent again. PB3.6 works out by how much. Send only the newest turns that fit: the task *Keep what fits*." ] },
+      { h: "A budget that says no" },
+      run("budget", "a wrapper that adds up the bill and stops at a limit", C`var model = new ScriptedClient(messages => "A loop repeats a block of code.");
+var client = new BudgetClient(model, limit: 30);
+
+foreach (string question in new[] { "What is a loop?", "Say it more simply, please.", "And once more?", "Thank you." })
+{
+    try
+    {
+        ChatResponse response = await client.GetResponseAsync(question);
+        Console.WriteLine($"{response.Usage?.TotalTokenCount} tokens, {client.Used} so far");
+    }
+    catch (OutOfBudgetException e)
+    {
+        Console.WriteLine($"not sent: {e.Message}");
+    }
+}
+
+class OutOfBudgetException(string message) : Exception(message);
+
+class BudgetClient(IChatClient inner, long limit) : IChatClient
+{
+    public long Used { get; private set; }
+
+    public async Task<ChatResponse> GetResponseAsync(IEnumerable<ChatMessage> messages, ChatOptions? options = null, CancellationToken cancellationToken = default)
+    {
+        if (Used >= limit) throw new OutOfBudgetException($"{Used} of {limit} tokens are used");
+        ChatResponse response = await inner.GetResponseAsync(messages, options, cancellationToken);
+        Used += response.Usage?.TotalTokenCount ?? 0;
+        return response;
+    }
+
+    public IAsyncEnumerable<ChatResponseUpdate> GetStreamingResponseAsync(IEnumerable<ChatMessage> messages, ChatOptions? options = null, CancellationToken cancellationToken = default)
+        => throw new NotSupportedException("This budget counts whole responses only.");
+}` + LIB_STREAM),
+      { ul: [ "The third call began under the limit and ended over it. Nobody knows an answer's length beforehand, so keep some room, and set `MaxOutputTokens`." ] },
+      { h: "The real library" },
+      cs("Microsoft.Extensions.AI 11.1.0: a cache and a retrying client, run in a scratch project", C`using Microsoft.Extensions.AI;
+using Microsoft.Extensions.Caching.Distributed;
+using Microsoft.Extensions.Caching.Memory;
+using Microsoft.Extensions.Options;
+
+var model = new BusyModel();
+IDistributedCache cache = new MemoryDistributedCache(Options.Create(new MemoryDistributedCacheOptions()));
+IChatClient client = new ChatClientBuilder(model)
+    .UseDistributedCache(cache)
+    .Use(inner => new RetryingClient(inner, tries: 3))
+    .Build();
+
+Console.WriteLine(await client.GetResponseAsync("What is a loop?"));
+Console.WriteLine($"calls so far: {model.Calls}");
+Console.WriteLine(await client.GetResponseAsync("What is a loop?"));
+Console.WriteLine($"calls so far: {model.Calls}");
+
+class RetryingClient(IChatClient inner, int tries) : DelegatingChatClient(inner)
+{
+    public override async Task<ChatResponse> GetResponseAsync(IEnumerable<ChatMessage> messages, ChatOptions? options = null, CancellationToken cancellationToken = default)
+    {
+        for (int attempt = 1; ; attempt++)
+        {
+            try
+            {
+                return await base.GetResponseAsync(messages, options, cancellationToken);
+            }
+            catch (HttpRequestException e) when (attempt < tries && (e.StatusCode is null || (int)e.StatusCode is 408 or 429 or >= 500))
+            {
+                await Task.Delay(100 * (1 << (attempt - 1)), cancellationToken);
+            }
+        }
+    }
+}
+class BusyModel : IChatClient
+{
+    public int Calls { get; private set; }
+
+    public Task<ChatResponse> GetResponseAsync(IEnumerable<ChatMessage> messages, ChatOptions? options = null, CancellationToken cancellationToken = default)
+        => ++Calls == 1
+            ? throw new HttpRequestException("busy", null, System.Net.HttpStatusCode.ServiceUnavailable)
+            : Task.FromResult(new ChatResponse(new ChatMessage(ChatRole.Assistant, "A loop repeats a block of code.")));
+
+    public IAsyncEnumerable<ChatResponseUpdate> GetStreamingResponseAsync(IEnumerable<ChatMessage> messages, ChatOptions? options = null, CancellationToken cancellationToken = default)
+        => throw new NotSupportedException();
+    public object? GetService(Type serviceType, object? serviceKey = null) => null;
+    public void Dispose() { }
+}`),
+      txt("what it printed", "A loop repeats a block of code.\ncalls so far: 2\nA loop repeats a block of code.\ncalls so far: 2"),
+      { ul: [
+        "`ChatClientBuilder` stacks wrappers round a client: the first one named is the outermost. A question goes through the cache, then the retries, then to the model.",
+        "The first question took two calls, because the first was refused. The second was the same question, so the cache answered it and no call was made.",
+        "`DelegatingChatClient` is the library's base class for a wrapper. Override what you change; the rest is passed on.",
+        "The cache there lives in memory. It suits answers that may be repeated, never a chat about one person that another could be shown."
+      ] },
+      page("Under the hood"),
+      { ul: [ "A stream is one HTTP response whose body stays open. Most providers send **server-sent events**: a line beginning `data:` for each piece, with JSON after it. The names inside differ, and the package reads them for you." ] },
+      run("sse", "reading the lines by hand", C`using System.Text.Json;
+
+string[] body =
+[
+    "data: {\"text\":\"A loop\"}", "",
+    "data: {\"text\":\" repeats\"}", "",
+    "data: {\"text\":\" code.\",\"finish\":\"stop\"}", "",
+    "data: [DONE]"
+];
+foreach (string line in body)
+{
+    if (!line.StartsWith("data: ")) continue;
+    string data = line["data: ".Length..];
+    if (data == "[DONE]") break;
+    using JsonDocument piece = JsonDocument.Parse(data);
+    Console.Write(piece.RootElement.GetProperty("text").GetString());
+    if (piece.RootElement.TryGetProperty("finish", out JsonElement why)) Console.WriteLine($" ({why.GetString()})");
+}`),
+      page("Pitfalls"),
+      { h: "foreach without await — CS8414" },
+      run("pit-foreach", "an async sequence needs an async loop", C`IChatClient client = new ScriptedClient("Hello there.");
+foreach (ChatResponseUpdate update in client.GetStreamingResponseAsync("Hi"))
+    Console.Write(update.Text);` + LIB_STREAM),
+      "`await foreach (…)`. The compiler's message suggests it.",
+      { h: "Counting on a count — InvalidOperationException" },
+      run("pit-usage", "this service reported no usage", C`var response = new ChatResponse(new ChatMessage(ChatRole.Assistant, "Hello."));
+long tokens = response.Usage?.TotalTokenCount ?? 0;
+Console.WriteLine($"with ?? 0: {tokens}");
+long? reported = response.Usage?.TotalTokenCount;
+Console.WriteLine($"with .Value: {reported.Value}");` + LIB_STREAM),
+      "`?? 0` keeps the program running, but a bill of 0 is also wrong. Log that the count was missing.",
+      { h: "A cost of nothing" },
+      run("pit-int", "whole numbers divide to whole numbers (1.4)", C`long tokens = 400_000;
+decimal price = 2.00m;
+Console.WriteLine($"£{tokens / 1_000_000 * price:0.00}");
+Console.WriteLine($"£{tokens / 1_000_000m * price:0.00}");`),
+      "The first line divides one `long` by another, so 0.4 becomes 0. The `m` makes it a `decimal` division.",
+      { h: "Retries inside retries" },
+      run("pit-nested", "three tries, each of which is three tries", C`using System.Net;
+
+int calls = 0;
+var model = new ScriptedClient(messages =>
+{
+    calls++;
+    throw new HttpRequestException("busy", null, HttpStatusCode.ServiceUnavailable);
+});
+IChatClient client = new RetryingClient(new RetryingClient(model, 3), 3);
+try { await client.GetResponseAsync("What is a loop?"); }
+catch (HttpRequestException) { Console.WriteLine($"gave up after {calls} calls"); }` + RETRYING.replace(C`                Console.WriteLine($"attempt {attempt}: {e.Message}, trying again");
+`, "").replace("10 * (1 << attempt)", "10") + LIB_STREAM),
+      "Your loop round a package that retries already does this. The user waits for all nine, and a busy service gets busier. Retry in one layer only.",
+      { h: "Treating Stop as a failure" },
+      "`catch (Exception)` round a stream also catches the cancellation, and the user reads \"Something went wrong\" for pressing a button. Catch `OperationCanceledException` first, and look at whose token was cancelled (T1.20).",
+      page("Choosing"),
+      { table: { head: ["Way to ask", "Good when", "The price"], rows: [
+        ["`GetStreamingResponseAsync`", "a person reads the answer as it comes", "stops, breaks and retries are the page's business"],
+        ["`GetResponseAsync`", "your code uses the answer: a title, a label, JSON (T3.3)", "nothing to show until it is done"],
+        ["a small model", "sorting, titles, short extracts", "weaker on hard questions: measure it (T3.12)"],
+        ["a cached answer", "the same request comes again", "it may be out of date; keep private text apart"]
+      ] } },
+      page("Connections"),
+      { ul: [ "**Back:** 11.7 cancellation; T1.20 timeouts, transient errors and backoff; T2.13 a window that stays alive while it waits; T3.1 wrappers. PB3.6 has cost and the growing chat in Python.", "**Next:** T3.3 needs whole responses, and checks `FinishReason` first; T3.9 what to log; T3.12 measuring a cheaper model." ] },
+      page("Good practice"),
+      { ul: [ "Every answer on screen can be stopped, and shows when it was cut short.", "Log the model, the tokens, the finish reason and the time of every call.", "Set `MaxOutputTokens` on every call, and a spending limit with the provider too.", "Retry in one layer, a few times, with waits that grow." ] },
+      page("Practise"),
+      { ul: [ "**Tasks:** *The bill*, *Enough, thank you* and *Keep what fits*." ] },
+      page("Quick reference"),
+      run("qr", "stream, collect, check why it ended", C`IChatClient client = new ScriptedClient("Blue on most days.");
+List<ChatResponseUpdate> updates = [];
+await foreach (var update in client.GetStreamingResponseAsync("The sky?", new ChatOptions { MaxOutputTokens = 3 }))
+    updates.Add(update);
+ChatResponse response = updates.ToChatResponse();
+Console.WriteLine($"{response.Text} ({response.FinishReason}, {response.Usage?.OutputTokenCount} out)");` + LIB_STREAM),
+      { ul: [ "`await foreach (var u in client.GetStreamingResponseAsync(messages, options, token))`.", "`updates.ToChatResponse()`, then `history.AddMessages(response)`.", "`FinishReason`: `Stop` finished, `Length` cut short.", "Cost = (in × price in + out × price out) ÷ 1,000,000, in `decimal`." ] },
+      { table: { head: ["Error", "Means", "Page"], rows: [["CS8414", "foreach on an async sequence: await foreach", "Pitfalls"], ["InvalidOperationException", ".Value of a token count that was not reported", "Pitfalls"], ["OperationCanceledException", "the token was cancelled: a stop or a time limit", "Variations"]] } }
+    ],
+    practice: {
+      predict: [
+        { id: "p1", src: C`IChatClient client = new ScriptedClient("one two three four five");
+int pieces = 0;
+await foreach (var update in client.GetStreamingResponseAsync("Count", new ChatOptions { MaxOutputTokens = 3 }))
+{
+    if (update.Text != "") pieces++;
+    if (update.FinishReason is not null) Console.WriteLine($"{pieces} {update.FinishReason}");
+}` + LIB_STREAM, why: "Three words fit; the reply had five, so it was cut: length.", concepts: ["ai-stream", "ai-limits"] },
+        { id: "p2", src: C`decimal inPrice = 3m, outPrice = 15m;   // made up, per million
+Console.WriteLine($"{(200_000 * inPrice + 20_000 * outPrice) / 1_000_000m:0.00}");`, why: "0.60 for the input and 0.30 for the output.", concepts: ["ai-cost"] },
+        { id: "p3", src: C`IChatClient client = new ScriptedClient("a b c d");
+string shown = "";
+await foreach (var update in client.GetStreamingResponseAsync("Go"))
+{
+    shown += update.Text;
+    if (shown.Contains('c')) break;
+}
+Console.WriteLine($"[{shown}]");` + LIB_STREAM, why: "break leaves after the piece with c; each later piece brought its own space.", concepts: ["ai-stream"] }
+      ],
+      fill: [
+        { id: "f1", q: "Fill the gap so the cut answer is noticed.", src: C`IChatClient client = new ScriptedClient("It is a long story.");
+ChatResponse response = await client.GetResponseAsync("Why?", new ChatOptions { MaxOutputTokens = 2 });
+if (response.FinishReason == ChatFinishReason.@@) Console.WriteLine($"{response.Text}… (cut short)");` + LIB_STREAM, out: "It is… (cut short)", answer: "Length", concepts: ["ai-limits"] },
+        { id: "f2", q: "Fill the gap to make one response of the pieces.", src: C`IChatClient client = new ScriptedClient("All in one.");
+List<ChatResponseUpdate> updates = [];
+await foreach (var update in client.GetStreamingResponseAsync("Go")) updates.Add(update);
+Console.WriteLine(updates.@@.Text);` + LIB_STREAM, out: "All in one.", answer: "ToChatResponse()", concepts: ["ai-stream"] }
+      ],
+      bug: [
+        { id: "b1", q: "It should print `A loop repeats code.`", src: C`IChatClient client = new ScriptedClient("A loop repeats code.");
+string text = "";
+await foreach (var update in client.GetStreamingResponseAsync("What is a loop?"))
+    text = update.Text;
+Console.WriteLine(text);` + LIB_STREAM, out: "A loop repeats code.", fixedText: "the whole answer", why: "Each piece replaces the last, and the last one is empty. Add them up: `text += update.Text;`.", concepts: ["ai-stream"] },
+        { id: "b2", q: "A wrong key should be tried once: `1 call(s)`.", src: C`using System.Net;
+
+int calls = 0;
+IChatClient client = new ScriptedClient(messages =>
+{
+    calls++;
+    throw new HttpRequestException("wrong key", null, HttpStatusCode.Unauthorized);
+});
+for (int attempt = 1; attempt <= 3; attempt++)
+{
+    try { await client.GetResponseAsync("Hi"); break; }
+    catch (HttpRequestException) { await Task.Delay(10); }
+}
+Console.WriteLine($"{calls} call(s)");` + LIB_STREAM, out: "1 call(s)", fixedText: "one call", why: "It retries every failure. A 401 will not pass: leave the loop unless the status is 408, 429 or 5xx.", concepts: ["ai-limits"] }
+      ]
+    },
+    flashcards: [
+      ["What does GetStreamingResponseAsync return, and how is it read?", "An IAsyncEnumerable<ChatResponseUpdate>, read with await foreach: one piece of the answer at a time."],
+      ["How do streamed pieces become one response?", "Collect the updates in a list, then updates.ToChatResponse()."],
+      ["What does FinishReason Length tell you?", "The answer hit a limit and is cut off. It is not complete."],
+      ["Does MaxOutputTokens make an answer brief?", "No, it cuts it. Ask for a short answer in the instructions."],
+      ["Which failures of a model call are worth another try?", "Rate limits (429), 408, 5xx and lost connections. Not a bad request, a wrong key or a user's Stop."],
+      ["A stream breaks half-way. Can a retry carry on from there?", "No. It is a new answer, so clear what was shown or let the user choose."],
+      ["How is a call's cost worked out?", "Tokens in × the input price plus tokens out × the output price, divided by a million."],
+      ["Why limit the silence of a stream and not its total time?", "A long answer that keeps arriving is healthy; a long silence is not."]
+    ],
+    quiz: [
+      { q: "An answer ends with FinishReason Length. The best thing to do?", opts: ["show it as it is, since all of it arrived", "send the same call again unchanged", "say it was cut short, or allow more tokens", "treat it as a wrong key and stop"], ans: 2, why: "It hit the limit. The same call would be cut again." },
+      { q: "Your package already retries twice. You wrap it in your own loop of three. A dead service gets…", opts: ["up to nine calls", "exactly three calls", "up to five calls", "one call and an error"], ans: 0, why: "Each of your three tries is three tries inside: the first and two more." },
+      { q: "The price is 5 in and 20 out for a million tokens (made up). 100,000 in and 10,000 out cost…", opts: ["25.00", "2.50", "7.00", "0.70"], ans: 3, why: "0.50 for the input and 0.20 for the output." },
+      { q: "When is GetResponseAsync the better choice?", opts: ["a chat window that a person reads", "a label your code uses to sort a message", "a long essay, shown while it is written", "an answer the user may want to stop"], ans: 1, why: "Code needs the whole answer; there is nobody to show the pieces to." }
+    ]
+  });
+
+  var ENOUGH = C`var client = new ScriptedClient(messages =>
+    $"You asked about {messages[^1].Text}. It has a long history. Many books describe it. Ask me for more.");
+int sentences = int.Parse(Console.ReadLine() ?? "1");
+`;
+  var FITS = C`int[] first = (Console.ReadLine() ?? "").Split(' ').Select(int.Parse).ToArray();
+int window = first[0], reserve = first[1];
+List<ChatMessage> history = [];
+string? line;
+while ((line = Console.ReadLine()) is not null && line != "")
+{
+    string[] parts = line.Split(": ", 2);
+    history.Add(new ChatMessage(new ChatRole(parts[0]), parts[1]));
+}
+`;
+  K.add({ tasks: {
+    "T3.2-bill": { lesson: "T3.2", title: "The bill", tier: "warm-up", minutes: 12, concepts: ["ai-cost"],
+      statement: ["The first line has two prices for a million tokens: input, then output. They are made up. Each later line is `NAME IN OUT`: a feature of the app and the tokens it used today. A service that reported nothing has `-` for both.", "Print `NAME £COST` with four decimal places, or `NAME unknown`. Then print `total £T`, and `N not counted` when N is above 0. Use `decimal`."],
+      starter: C`string[] prices = (Console.ReadLine() ?? "").Split(' ');
+`,
+      examples: [{ stdin: "2.00 10.00\ntitles 12000 900\nchat 480000 61000\nsearch - -", out: "titles £0.0330\nchat £1.5700\nsearch unknown\ntotal £1.6030\n1 not counted" }],
+      hidden: [{ stdin: "0.50 1.50\ntags 1000 200", out: "tags £0.0008\ntotal £0.0008" }, { stdin: "3 15\na - -\nb - -", out: "a unknown\nb unknown\ntotal £0.0000\n2 not counted" }],
+      rules: [uses(/decimal/, "Money is decimal.")],
+      hints: ["decimal inPrice = decimal.Parse(prices[0]), outPrice = decimal.Parse(prices[1]);", "decimal cost = (long.Parse(parts[1]) * inPrice + long.Parse(parts[2]) * outPrice) / 1_000_000m;", "Add up the exact costs and round only when you print: {total:0.0000}."],
+      answer: C`string[] prices = (Console.ReadLine() ?? "").Split(' ');
+decimal inPrice = decimal.Parse(prices[0]), outPrice = decimal.Parse(prices[1]);
+decimal total = 0;
+int unknown = 0;
+string? line;
+while ((line = Console.ReadLine()) is not null && line != "")
+{
+    string[] parts = line.Split(' ');
+    if (parts[1] == "-")
+    {
+        unknown++;
+        Console.WriteLine($"{parts[0]} unknown");
+        continue;
+    }
+    decimal cost = (long.Parse(parts[1]) * inPrice + long.Parse(parts[2]) * outPrice) / 1_000_000m;
+    total += cost;
+    Console.WriteLine($"{parts[0]} £{cost:0.0000}");
+}
+Console.WriteLine($"total £{total:0.0000}");
+if (unknown > 0) Console.WriteLine($"{unknown} not counted");` },
+    "T3.2-enough": { lesson: "T3.2", title: "Enough, thank you", tier: "core", minutes: 20, concepts: ["ai-stream", "ai-limits"],
+      statement: ["The first line is S, how many sentences the reader wants. Each later line is a question.", "Stream each answer and leave the stream as soon as the Sth sentence has ended (a piece whose text ends in a full stop). Print what was shown, then `(stopped after P pieces)`; or `(finished)` when the answer ended by itself first. Count only pieces that have text."],
+      starter: ENOUGH + LIB_STREAM,
+      examples: [{ stdin: "1\nloops\nthe French Revolution", out: "You asked about loops.\n(stopped after 4 pieces)\nYou asked about the French Revolution.\n(stopped after 6 pieces)" }],
+      hidden: [{ stdin: "2\nSQL", out: "You asked about SQL. It has a long history.\n(stopped after 9 pieces)" }, { stdin: "9\ntea", out: "You asked about tea. It has a long history. Many books describe it. Ask me for more.\n(finished)" }],
+      rules: [uses(/await\s+foreach/, "Read the stream with await foreach."), uses(/GetStreamingResponseAsync\s*\(/, "Use GetStreamingResponseAsync.", "stream")],
+      hints: ["string shown = \"\"; int pieces = 0, ended = 0; bool stopped = false; for each question.", "if (update.Text == \"\") continue; shown += update.Text; pieces++; if (update.Text.EndsWith('.')) ended++;", "if (ended == sentences) { stopped = true; break; } — break leaves the loop and ends the request."],
+      answer: ENOUGH + C`string? line;
+while ((line = Console.ReadLine()) is not null && line != "")
+{
+    string shown = "";
+    int pieces = 0, ended = 0;
+    bool stopped = false;
+    await foreach (ChatResponseUpdate update in client.GetStreamingResponseAsync(line))
+    {
+        if (update.Text == "") continue;
+        shown += update.Text;
+        pieces++;
+        if (update.Text.EndsWith('.')) ended++;
+        if (ended == sentences)
+        {
+            stopped = true;
+            break;
+        }
+    }
+    Console.WriteLine(shown);
+    Console.WriteLine(stopped ? $"(stopped after {pieces} pieces)" : "(finished)");
+}` + LIB_STREAM },
+    "T3.2-fits": { lesson: "T3.2", title: "Keep what fits", tier: "stretch", minutes: 25, concepts: ["ai-cost", "ai-chat"],
+      statement: ["A long chat must be cut down before it is sent. The first line is `WINDOW RESERVE`: the most tokens the model can take, and how many of those to leave for its answer. The other lines are the messages, `role: text`; the starter reads them into `history`. The first is the system message. Count one word as one token.", "Always keep the system message. Then keep the newest messages, in a row, that still fit in WINDOW − RESERVE. If the oldest one kept is an assistant message, drop it too: an answer without its question confuses a model.", "Print the kept messages in order as `role: text`, then `T tokens, D dropped`."],
+      starter: FITS + LIB,
+      examples: [{ stdin: "20 6\nsystem: Be brief.\nuser: What is a list?\nassistant: It grows.\nuser: And an array?\nassistant: Its size is fixed.\nuser: Which is faster?", out: "system: Be brief.\nuser: And an array?\nassistant: Its size is fixed.\nuser: Which is faster?\n12 tokens, 2 dropped" }],
+      hidden: [{ stdin: "17 6\nsystem: Be brief.\nuser: What is a list?\nassistant: It grows.\nuser: And an array?\nassistant: Its size is fixed.\nuser: Which is faster?", out: "system: Be brief.\nuser: Which is faster?\n5 tokens, 4 dropped" }, { stdin: "100 10\nsystem: Hi.\nuser: a b c", out: "system: Hi.\nuser: a b c\n4 tokens, 0 dropped" }, { stdin: "8 4\nsystem: Be very brief.\nuser: a b c d e", out: "system: Be very brief.\n3 tokens, 1 dropped" }],
+      rules: [uses(/ChatRole\.(Assistant|User)/, "Look at the role of the oldest message kept.")],
+      hints: ["int left = window - reserve - Count(history[0]); int start = history.Count;", "while (start > 1 && Count(history[start - 1]) <= left) { start--; left -= Count(history[start]); }", "if (start < history.Count && history[start].Role == ChatRole.Assistant) start++; then keep history[0] and everything from start on."],
+      answer: FITS + C`
+int left = window - reserve - Count(history[0]);
+int start = history.Count;
+while (start > 1 && Count(history[start - 1]) <= left)
+{
+    start--;
+    left -= Count(history[start]);
+}
+if (start < history.Count && history[start].Role == ChatRole.Assistant) start++;
+
+List<ChatMessage> kept = [history[0], .. history.Skip(start)];
+foreach (ChatMessage message in kept) Console.WriteLine($"{message.Role}: {message.Text}");
+Console.WriteLine($"{kept.Sum(Count)} tokens, {history.Count - kept.Count} dropped");
+
+static int Count(ChatMessage message) => message.Text.Split(' ', StringSplitOptions.RemoveEmptyEntries).Length;` + LIB }
+  } });
+
+  /* ================================================================
+     retrieval cards for T3.2
+     ================================================================ */
+  K.add({ cards: {
+    "t3a-finish": { title: "Finished, or cut?", lesson: "T3.2", concepts: ["ai-limits"], kind: "predict",
+      vary: function (r) {
+        var replies = ["A loop repeats code.", "Yes.", "It depends on the size of the list.", "An array has a fixed size."];
+        var a = pick(r, replies), b = pick(r, replies), limit = 2 + r(4);
+        return { prompt: "What does this print? The stand-in counts one word as one token.", label: "two replies, at most " + limit + " tokens", params: [],
+          src: "IChatClient client = new ScriptedClient(" + JSON.stringify(a) + ", " + JSON.stringify(b) + ");\nvar options = new ChatOptions { MaxOutputTokens = " + limit + " };\nfor (int i = 0; i < 2; i++)\n{\n    ChatResponse response = await client.GetResponseAsync(\"Go on\", options);\n    Console.WriteLine($\"{response.Text} | {response.FinishReason} {response.Usage?.OutputTokenCount}\");\n}" + LIB_STREAM,
+          hint: "A reply that fits ends with stop; a longer one is cut at the limit and ends with length." };
+      } },
+    "t3a-again": { title: "Worth another try?", lesson: "T3.2", concepts: ["ai-limits"], kind: "predict",
+      vary: function (r) {
+        var pool = [429, 500, 503, 400, 401, 408, 529], codes = [], i;
+        for (i = 0; i < 3; i++) codes.push(pick(r, pool));
+        return { prompt: "What does this print?", label: "a service that answers " + codes.join(", ") + ", then 200", params: [],
+          src: "var answers = new Queue<int>([" + codes.join(", ") + ", 200]);\nfor (int attempt = 1; attempt <= 3; attempt++)\n{\n    int code = answers.Dequeue();\n    Console.Write(code + \" \");\n    if (code == 200) break;\n    if (code is not (408 or 429 or >= 500)) { Console.Write(\"no use \"); break; }\n    if (attempt == 3) Console.Write(\"gave up \");\n}\nConsole.WriteLine($\"| {answers.Count} left\");",
+          hint: "408, 429 and 5xx may pass. 400 and 401 will not. There are three tries at most." };
+      } },
+    "t3a-cost": { title: "The cost of one call", lesson: "T3.2", concepts: ["ai-cost"], kind: "write",
+      vary: function (r) {
+        var pi = 1 + r(5), po = pi * (3 + r(3));
+        function c(ti, to) { return { stdin: ti + " " + to, out: ((ti * pi + to * po) / 1000000).toFixed(4) }; }
+        return { prompt: "Read one line: the tokens in and the tokens out. A million tokens cost " + pi + " in and " + po + " out (made-up prices). Print the cost of the call with four decimal places, worked out in `decimal`.",
+          label: pi + " in and " + po + " out for a million", params: [String(pi), String(po)],
+          starter: "long[] tokens = (Console.ReadLine() ?? \"\").Split(' ').Select(long.Parse).ToArray();\n",
+          cases: [c((1 + r(90)) * 1000, (1 + r(20)) * 1000), c(400000, 0), c(100, 700)],
+          rules: [uses(/decimal|\dm\b/, "Work in decimal.")],
+          hint: "(tokens[0] * IN + tokens[1] * OUT) / 1_000_000m",
+          answer: "long[] tokens = (Console.ReadLine() ?? \"\").Split(' ').Select(long.Parse).ToArray();\ndecimal cost = (tokens[0] * " + pi + "m + tokens[1] * " + po + "m) / 1_000_000m;\nConsole.WriteLine($\"{cost:0.0000}\");" };
+      } },
+    "t3a-stream": { title: "Show it as it comes", lesson: "T3.2", concepts: ["ai-stream"], kind: "write",
+      vary: function (r) {
+        var end = pick(r, ["done", "end", "finished"]);
+        var top = "string reply = Console.ReadLine() ?? \"\";\nIChatClient client = new ScriptedClient(reply);\n";
+        function c(t) { return { stdin: t, out: t.split(" ").map(function (w, i) { return "[" + (i ? " " : "") + w + "]"; }).join("") + "\n" + end + ": " + t }; }
+        return { prompt: "Ask the client `Go on` and stream the answer. Write each piece that has text at once, as `[PIECE]` on one line. When it ends, print `" + end + ": ` and the whole answer on the next line.",
+          label: "pieces, then “" + end + "”", params: [end],
+          starter: top + LIB_STREAM,
+          cases: [c("A list can grow."), c("Yes."), c("An array has a fixed size.")],
+          rules: [uses(/await\s+foreach/, "Read the stream with await foreach.")],
+          hint: "await foreach (var update in client.GetStreamingResponseAsync(\"Go on\")) { if (update.Text == \"\") continue; … }",
+          answer: top + "string whole = \"\";\nawait foreach (var update in client.GetStreamingResponseAsync(\"Go on\"))\n{\n    if (update.Text == \"\") continue;\n    Console.Write($\"[{update.Text}]\");\n    whole += update.Text;\n}\nConsole.WriteLine();\nConsole.WriteLine($\"" + end + ": {whole}\");" + LIB_STREAM };
+      } }
+  } });
 })();
