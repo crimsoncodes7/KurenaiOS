@@ -154,26 +154,21 @@ rest are quick. The same lesson contract as PY, and:
 
 ## Where it stands
 
-- 22 December 2026, 09:15. Written and pushed: all of PY, PB and PA (79
-  lessons) with CPY, CPB and CPA. Checked by someone who did not write them,
-  with the fixes in: all of it. A capstone's brief was 24px tall on an iPad
-  in portrait (every in-app capstone, on the live site too); fixed here.
-- The content index is packed (`tools/gen_lazy_index.mjs`, read by
-  `js/core/lazy.js`); `codegit.js` loads with Code; boot is about 5.33 MB of the 5.37 MB
-  allowed.
-- A Python or SQL answer could not be pushed to GitHub (the path guard knew
-  only `Program.cs`); fixed, smoke79 B2.
-- The full gate at 08442e69 with T3 and D1 emptied: 234 of 235, and the one
-  failure (smoke242, boot size) is fixed. Run again on
-  4c6d53b4, emptied the same way: 235 of 235 (smoke240 and 241 failed under
-  load and passed alone). To rebuild that state: check out 4c6d53b4, put each
-  `code-t3*.js` and `code-d1*.js` back to the version that added it, then
-  `node tools/gen_lazy_index.mjs`.
-- Being written now: T3 (docs/code-plan.md §3.3, files `code-t3a.js` to
-  `code-t3d.js`) and D1 (§3.2, `code-d1a.js` to `code-d1c.js`). `git log
-  --oneline` says which lessons have landed ("wip(code): <ref>").
-- Then: an independent check of T3, `node tools/gen_lazy_index.mjs`, the full
-  gate (`npm test`) with no writer working in the folder, ROADMAP, then D2, D3
-  and onwards (§3.7).
-- Needs the user: badge art for PY, PA, PB, T3 and D1; a yes before any merge
-  or deploy.
+- 22 December 2026, 15:05. PAUSED HERE at the user's request, before D2.
+  Written, checked by an agent that did not write it, and pushed to
+  `feat/code-python`: PY (29 lessons), PB (28), PA (22) with CPY, CPB and
+  CPA; T3 (12) with two Rider projects and CT3; D1 (14) with MiniLinq.
+- At 832208f6: the full gate 235 of 235 (eight suites failed under load and
+  passed alone); `cs_diff` 12,492 of 12,492; `sql_diff` 484 of 484;
+  `validator_check` passes on every project. Boot is about 5.33 MB of the
+  5.3465 MB smoke242 allows.
+- Not merged or deployed. Before a release: the user's yes; badge art for
+  PY, PA, PB, T3 and D1 (`js/core/achcatalogue.js` lists T1's and T2's);
+  `sw.js` VERSION; a look on a real iPad, the Python download included.
+- Known and left: the in-app C# runner reports CS4007 (a span kept across an
+  await) as an internal error, not a compile error; no real model or provider
+  was called for T3 or PB3; the Rider projects were validated on macOS only.
+- The Python work alone could go first: the gate also passed 235 of 235 on
+  4c6d53b4 with each `code-t3*.js` and `code-d1*.js` put back to the version
+  that added it, then `node tools/gen_lazy_index.mjs`.
+- Next in the order (code-plan §3.7): D2, D3, T5, D4–D6, T4, T6–T9.
