@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The helper: chunks, search, a grounded prompt, checked citations and an evaluation. Yours to build. -->
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.AI" Version="11.1.0" />
+  </ItemGroup>
+</Project>

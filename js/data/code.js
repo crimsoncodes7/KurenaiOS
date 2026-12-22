@@ -451,6 +451,7 @@
       /* a track's capstone: no stage; the last part's Rider project is its build */
       CT1: { title: "The Planner goes online", where: "rider", track: "T1" },
       CT2: { title: "The Planner on the desktop", where: "rider", track: "T2" },
+      CT3: { title: "A RAG study helper", where: "rider", track: "T3" },
       /* capstone 2 again, in Python, on its own cases (docs/python-plan.md) */
       CPY: { title: "The gradebook, in Python", where: "python", track: "PY" },
       /* the machine-learning track's, in the app: NumPy only */

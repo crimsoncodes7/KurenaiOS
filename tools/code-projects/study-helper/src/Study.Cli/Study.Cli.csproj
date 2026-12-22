@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The command line (milestone 5). The notes and the questions are copied beside the program. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Study.Core/Study.Core.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="../../notes/**/*.md" LinkBase="notes" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../questions.json" Link="questions.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

@@ -1972,4 +1972,107 @@ Console.WriteLine(
       } }
   } });
 
+  /* ================================================================
+     the capstone's project (its build); the capstone pays, not it
+     ================================================================ */
+  K.project("rp-ct3-study", {
+    unit: "T3D", capstone: "CT3", title: "A RAG study helper", folder: "study-helper", solution: "StudyHelper.sln",
+    scaffoldVersion: 1, minValidator: "1.1.0", sdk: ".NET 10 SDK",
+    summary: "Track T3's capstone: answers from a folder of notes, with a checked source for each statement, a refusal when the notes do not say, and an evaluation on a fixed set of questions, built and proven in Rider.",
+    brief: [
+      "The Track T3 capstone's project. Its milestones are the capstone's build: an accepted report passes them, and the capstone pays when it is submitted.",
+      { ul: [
+        "It needs no key, no network and no model of your own. `LocalEmbeddings` and `DemoModel` stand in, and the tests' models are scripted.",
+        "The types, the reading of files, the notes and the questions are written for you. `Chunker`, `ChunkIndex`, `StudyHelper`, `Citations`, `Evaluation` and the command line are yours.",
+        "`Directory.Build.props`, `tests/Study.Acceptance/` and `.kurenai/validate.cs` are **protected**."
+      ] }
+    ],
+    milestones: [
+      { id: "m1", title: "Chunks", lessons: ["T3.10"], about: "One chunk for each heading's text, with the headings above it; long texts cut between sentences.", checks: [{ type: "tests", class: "Milestone1" }] },
+      { id: "m2", title: "Index and retrieve", lessons: ["T3.10"], about: "All the chunks embedded in one call; a search with a floor, a top and a budget of words.", checks: [{ type: "tests", class: "Milestone2" }] },
+      { id: "m3", title: "A grounded prompt, or no call", lessons: ["T3.11"], about: "Rules apart from the notes, numbered sources as JSON, one call, and none when nothing was found.", checks: [{ type: "tests", class: "Milestone3" }] },
+      { id: "m4", title: "Checked citations", lessons: ["T3.11"], about: "Each quote found in the source it names, among those that were sent; the rest taken out and counted.", checks: [{ type: "tests", class: "Milestone4" }] },
+      { id: "m5", title: "Measured, tested and committed", lessons: ["T3.12"], about: "Hit rate, right answers, right refusals and faithfulness on the fixed set; the command line, five or more of your tests, no warnings, committed.",
+        checks: [
+          { type: "tests", class: "Milestone5" },
+          { type: "run", project: "src/Study.Cli", stdin: "When does the library close on Fridays?\nHow much is lunch in the canteen?\n\n:evaluate\n:quit\n",
+            contains: ["5 notes, 13 chunks", "On Fridays the library closes at three [1]", "[1] School library > Opening hours (school/library.md)", "Not in your notes.", "hit rate: 8 of 9", "right answers: 8 of 9", "right refusals: 2 of 3", "citation faithfulness: 9 of 10", "invented: How long is the Maths mock?", "Bye."] },
+          { type: "owntests", prefix: "Study.Tests.", min: 5 }, { type: "warnings", max: 0 }, { type: "git" }
+        ] }
+    ],
+    protected: ["Directory.Build.props", "tests/Study.Acceptance/Study.Acceptance.csproj", "tests/Study.Acceptance/StandIns.cs", "tests/Study.Acceptance/Milestone1.cs", "tests/Study.Acceptance/Milestone2.cs", "tests/Study.Acceptance/Milestone3.cs", "tests/Study.Acceptance/Milestone4.cs", "tests/Study.Acceptance/Milestone5.cs", ".kurenai/validate.cs"],
+    /* the capstone pays, once (invariant 106) */
+    reward: null
+  });
+
+  K.capstone("CT3", {
+    track: "T3",
+    minutes: 480,
+    project: "rp-ct3-study",
+    summary: "A study helper that answers from a folder of notes and nothing else: chunks and search, a grounded prompt, every citation checked, a plain refusal, and an evaluation that says how good it is. Made in Rider and proven by validation reports.",
+    quiz: [
+      { q: "A long note's one vector is near to no question. What helps most?", opts: ["a lower floor for the score", "one vector for each heading's text", "a model with a longer context", "the note's title in capitals"], ans: 1, lesson: "T3.10", why: "One vector for many subjects is a blend of them. A chunk about one thing has a vector about one thing." },
+      { q: "The search finds nothing above the floor. What should the helper do?", opts: ["send the nearest three chunks all the same", "ask the model without any sources", "say so, and make no call", "search again with a floor of 0"], ans: 2, lesson: "T3.11", why: "With no source there is nothing to ground an answer on, and a call would cost money." },
+      { q: "A statement cites source 2, and its quote is in source 1 only. The check should…", opts: ["fail it: the source it names does not say that", "pass it, since the words were sent", "change the number to 1 and pass it", "ask the model which one it meant"], ans: 0, lesson: "T3.11", why: "A person who looks source 2 up would not find it. The citation is false, whatever the sentence says." },
+      { q: "All citations hold, and one in three questions that the notes do not cover gets an answer. Which number shows it?", opts: ["hit rate", "citation faithfulness", "mean reciprocal rank", "right refusals"], ans: 3, lesson: "T3.12", why: "A true quote can still be no answer to the question. Only questions without an answer in the notes show it." },
+      { q: "You halve the size of the chunks. Before you keep the change you look at…", opts: ["the total before and after, on ten new questions", "which questions it fixed and which it broke, on the same set", "how many more chunks the index holds now", "the three questions that made you try it"], ans: 1, lesson: "T3.12", why: "The same set, question by question. A total can rise while the question that matters most breaks." }
+    ],
+    brief: [
+      "Build **a RAG study helper**. RAG is short for *retrieval-augmented generation*: find the right passages first, then let a model answer from them. Yours answers from a folder of notes, shows the source of each statement, and says so when the notes do not have the answer. You build it in **Rider**, and bring each milestone back as a validation report.",
+      { h: "The solution" },
+      { table: { head: ["Project", "What it holds"], rows: [
+        ["`src/Study.Core`", "`Types.cs`, `Files`, `LocalEmbeddings`, `DemoModel`: **written for you**. `Chunker`, `ChunkIndex`, `StudyHelper`, `Citations`, `Evaluation`: stubs to build"],
+        ["`src/Study.Cli`", "the command line: a question a line, and `:evaluate`"],
+        ["`notes`, `questions.json`", "five notes, and the fixed set: nine questions that they answer and three that they do not"],
+        ["`tests/Study.Tests`", "**your** tests; it starts with one example"],
+        ["`tests/Study.Acceptance`", "Kurenai's tests for milestones 1–5 (**protected**)"]
+      ] } },
+      { h: "From a question to an answer" },
+      { ol: [
+        "**Cut** the notes at their headings, once, and embed the chunks in one call.",
+        "**Find** the nearest chunks: above a floor, at most four, within 200 words. With none, refuse and stop here.",
+        "**Ask** the model once. The rules are the system message. The question and the numbered sources are one JSON object, so a note cannot forge a source.",
+        "**Check** each statement that comes back: was that source sent, and are the quoted words in it, whole?",
+        "**Show** what holds, with its sources. With nothing left, refuse."
+      ] },
+      { h: "How good is it?" },
+      { ul: [
+        "`:evaluate` runs the fixed set and prints four measures, each with its count: hit rate, right answers, right refusals and citation faithfulness.",
+        "Then a line for each miss: `search`, `refused`, `wrong` or `invented`. It tells you which half to work on.",
+        "The stand-ins are not models, and they miss some of the set. That is what the evaluation is for. Do not mend the questions."
+      ] },
+      { h: "The rules that are easy to miss" },
+      { ul: [
+        "A line that starts with `# ` inside a code fence is no heading.",
+        "`room 1` is not a quote from `room 12`.",
+        "A model may leave out any part of its reply, whatever your types say. Then the statement does not hold, and nothing is thrown.",
+        "A lost connection is an exception, not a refusal and not a wrong answer."
+      ] },
+      "`BRIEF.md` in the project has every rule, and the text of every line.",
+      call("tip", "Track T3", ["Each milestone leans on what you have done: T3.5's vectors in 1 and 2, T3.3's typed answers in 3 and 4, T3.9's untrusted text in 3. Build them in order, and run Kurenai's tests as you go."]),
+      { h: "Useful pieces" },
+      cs("one from each of three milestones", C`var made = await generator.GenerateAsync(chunks.Select(c => c.Content), cancellationToken: token);
+
+string json = JsonSerializer.Serialize(new { question, sources = sources.Select((s, i) => new { source = i + 1, note = s.Heading, text = s.Text }) });
+
+ChatResponse<Grounded> response = await model.GetResponseAsync<Grounded>(messages, cancellationToken: token);
+if (response.TryGetResult(out Grounded? reply)) …`),
+      { h: "Going further (no test checks it)" },
+      { ul: [
+        "Put a real model in, on your own machine or at a provider, and run the same set. `README.md` shows the lines to change.",
+        "Search by words as well as by meaning (T3.5), and see what it fixes and what it breaks.",
+        "Load a model that you trained in Python (T3.6). `forget.onnx` could say which note you should look at again."
+      ] }
+    ],
+    rubric: [
+      { id: "correct", title: "Correctness · validation milestones", auto: true, max: 12 },
+      { id: "design", title: "Design", max: 4, guide: ["One long file", "Split up, but parts know too much about each other", "Cutting, searching, asking, checking and counting stand apart", "Models only behind their interfaces, made in one place", "Another model or another way to search would be one small change"] },
+      { id: "trust", title: "Honesty with the user", max: 4, guide: ["Shows whatever the model said", "Shows sources, unchecked", "Checked sources, and a plain refusal", "Says when something was taken out, and why", "A stranger could look up any statement in seconds"] },
+      { id: "tests", title: "Tests and evaluation", max: 4, guide: ["The right answer only", "Some failures tested", "Every rule, when it holds and when it does not", "Replies with parts missing, and a set of your own", "A change made because of the numbers, and compared question by question"] }
+    ],
+    writeupMin: 100,
+    writeupPrompts: ["Follow one wrong or refused answer from the question to the screen. In which step was it lost, and how do you know?", "Your checks let a true quote pass that does not answer the question. How could you catch that, and what would it cost?", "What did you try to change after the first evaluation? What did it fix, what did it break, and did you keep it?"],
+    reward: { xp: 250, gold: 60, hp: 10 }
+  });
+
 })();

@@ -1,0 +1,14 @@
+[
+  { "text": "What does TCP do about lost packets?", "note": "cs/networks.md", "mustSay": "asks again" },
+  { "text": "Why is UDP used for live video?", "note": "cs/networks.md", "mustSay": "quicker" },
+  { "text": "What happens when the switch fails?", "note": "cs/networks.md", "mustSay": "network stops" },
+  { "text": "What is the worst case of bubble sort?", "note": "cs/sorting.md", "mustSay": "O(n^2)" },
+  { "text": "What does merge sort need?", "note": "cs/sorting.md", "mustSay": "extra memory" },
+  { "text": "What is the magnitude of a unit vector?", "note": "maths/vectors.md", "mustSay": "1" },
+  { "text": "When does the library close on Fridays?", "note": "school/library.md", "mustSay": "three" },
+  { "text": "What is the fine when I am late with a novel?", "note": "school/library.md", "mustSay": "10 pence" },
+  { "text": "Where is the Maths mock?", "note": "school/mocks.md", "mustSay": "room 12" },
+  { "text": "How long is the Maths mock?" },
+  { "text": "Who invented quick sort?" },
+  { "text": "How much is lunch in the canteen?" }
+]

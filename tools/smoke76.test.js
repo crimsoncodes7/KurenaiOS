@@ -31,6 +31,9 @@
      G · Track T1's (CT1), The Planner goes online, the same way: T1F's
          Rider project (an ASP.NET Core API tested with
          WebApplicationFactory), tools/fixtures/planner-api-report-solved.json.
+     H · Track T3's (CT3), A RAG study helper, the same way: T3D's Rider
+         project (scripted models, no key),
+         tools/fixtures/study-report-solved.json.
    tools/cs_diff.mjs additionally runs the reference against .NET.
 
    Run:
@@ -157,7 +160,7 @@ step("D · every step draws without writing; the path and map open it", async ()
 });
 
 step("E · capstone 4 is built in Rider: validator milestones, the capstone pays once", async () => {
-  assert(riderCaps.join() === "C4,CT1,CT2", "capstone 4 and Tracks T1 and T2's are the Rider capstones: " + riderCaps.join());
+  assert(riderCaps.join() === "C4,CT1,CT2,CT3", "capstone 4 and Tracks T1, T2 and T3's are the Rider capstones: " + riderCaps.join());
   const c = K.CAPSTONES.C4, p = K.PROJECTS[c.project];
   assert(c.where === "rider" && c.stage === 4 && p && p.capstone === "C4" && !p.reward && p.files && p.files["RevisionPlanner.sln"], "C4's project: its scaffold, linked back, no reward of its own");
   assert(c.quiz.length === 5 && c.quiz.every((q) => q.opts && q.ans >= 0 && q.ans < q.opts.length && q.why && content["code:" + q.lesson]), "the quiz (5, each linked to a written lesson)");
@@ -245,6 +248,8 @@ step("F · a track's capstone: Track T2's, built in Rider, on the track page", (
   trackCapstone("CT2", "T2", "T2E", "PlannerDesktop.sln", "planner-desktop-report-solved.json", 250, 60));
 step("G · Track T1's capstone: The Planner goes online, an API built in Rider", () =>
   trackCapstone("CT1", "T1", "T1F", "PlannerApi.sln", "planner-api-report-solved.json", 250, 60));
+step("H · Track T3's capstone: A RAG study helper, built in Rider with no key", () =>
+  trackCapstone("CT3", "T3", "T3D", "StudyHelper.sln", "study-report-solved.json", 250, 60));
 
 (async () => {
   let failed = 0;
