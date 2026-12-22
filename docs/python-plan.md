@@ -154,12 +154,17 @@ rest are quick. The same lesson contract as PY, and:
 
 ## Where it stands
 
-- 22 December 2026, 08:50. Written and pushed: all of PY, PB and PA (79
+- 22 December 2026, 09:15. Written and pushed: all of PY, PB and PA (79
   lessons) with CPY, CPB and CPA. Checked by someone who did not write them,
   with the fixes in: all of it. A capstone's brief was 24px tall on an iPad
   in portrait (every in-app capstone, on the live site too); fixed here.
 - The content index is packed (`tools/gen_lazy_index.mjs`, read by
-  `js/core/lazy.js`); boot is about 5.34 MB of the 5.37 MB allowed.
+  `js/core/lazy.js`); `codegit.js` loads with Code; boot is about 5.33 MB of the 5.37 MB
+  allowed.
+- A Python or SQL answer could not be pushed to GitHub (the path guard knew
+  only `Program.cs`); fixed, smoke79 B2.
+- The full gate at 08442e69 with T3 and D1 emptied: 234 of 235, and the one
+  failure (smoke242, boot size) is fixed. Being run again on 4c6d53b4.
 - Being written now: T3 (docs/code-plan.md §3.3, files `code-t3a.js` to
   `code-t3d.js`) and D1 (§3.2, `code-d1a.js` to `code-d1c.js`). `git log
   --oneline` says which lessons have landed ("wip(code): <ref>").
