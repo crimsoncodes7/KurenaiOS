@@ -313,5 +313,111 @@
         e2: end("kurenai", "thinking", "Then the best textbook would be the one that nobody can read. Ask what the effort is going into.")
       } }
   });
+
+  /* ================= Y1.13 Knowing what you know ================= */
+  C({ id: "metacognition", name: "Metacognition", lesson: "Y1.13", gist: "Judging your own thinking and learning, and deciding what to do next.",
+    keyPoints: ["Metacognition is thinking about your own thinking", "In study it means judging what you know, and choosing what to do about it", "You stop studying when you think you know it, so a bad judgement costs you", "Judge after a wait, with the answer out of sight", "Choose what to study next from the result, not from the feeling"],
+    cards: [["What is metacognition?", "Thinking about your own thinking. In study: judging what you know, and deciding what to do next."],
+      ["You want to know whether you'll remember something. When, and how, should you check?", "After a wait, with the answer out of sight, by trying to recall it."],
+      ["Why does a wrong judgement of what you know do harm?", "It decides what you study. If you think you know it, you stop too soon."]],
+    links: [{ to: "calibration", type: "aims at" }, { to: "fluency-illusion", type: "misled by" }, { to: "testing-effect", type: "informed by" }] });
+  C({ id: "fluency-illusion", name: "The fluency illusion", lesson: "Y1.13", gist: "Taking \"this is easy to read\" to mean \"I know this\".",
+    keyPoints: ["When something is easy to take in, it feels as if you know it", "The ease can come from the page, not from your memory", "Recognising an answer isn't the same as recalling it", "Shut the book and produce it to find out"],
+    cards: [["What is the fluency illusion?", "Mistaking how easily something goes in for how well you know it."],
+      ["Recognising and recalling: what is the difference?", "Recognising is knowing it when you see it. Recalling is producing it with nothing in front of you.", "distinction"],
+      ["You follow a worked solution with no trouble. What has that shown?", "That you can follow it. Only doing one on your own shows whether you can do it."]],
+    links: [{ to: "metacognition", type: "misleads" }, { to: "desirable-difficulty", type: "argues against" }] });
+  R("metacognition", {
+    evaluate: judge("Before he marks a practice paper, Sam writes down how sure he is of each answer. It adds ten minutes. His sister says that he should spend those ten minutes on more questions.",
+      "Is Sam's habit worth the time?",
+      "Takes a side, and says what he can or can't learn from his guesses",
+      "Gives the best point for the other side",
+      "Says when, or for whom, the answer would change") });
+  R("fluency-illusion", {
+    explain: { q: "Explain to a friend why notes that are easy to read can fool you about what you know." },
+    evaluate: judge("A teacher explains everything so clearly that nobody ever has to ask a question. Her students love it. A colleague says, \"It's too smooth. They only think they've learned it.\"",
+      "Is the colleague right to worry?",
+      "Gives a verdict, and separates feeling that you've learned from having learned",
+      "Gives the best point for the opposite verdict",
+      "Says what evidence, or what change to the lessons, would settle it for you") });
+  L({ id: "Y1.13", n: 4, unit: "Y1.U2", title: "Knowing what you know", kind: "explain",
+    can: "Find out what you really know before the exam does.",
+    concepts: ["metacognition", "fluency-illusion"], main: "metacognition", sittings: [2],
+    prompt: { q: "Explain to a friend how to find out what they really know, and why the feeling of knowing isn't enough." },
+    pages: [
+      { t: "Hook", kind: "hook", blocks: [
+        { story: "\"Of course I know what a bicycle looks like. I ride one every day.\" Kurenai hands Ren a pencil. \"Draw it, then. The frame, the pedals and the chain.\" Ren draws two very confident wheels. Then the pencil slows down." },
+        { vote: { q: "Before you try it: how well could you draw a bicycle that would work?", options: ["Well: I've seen thousands", "Roughly", "Badly"] } },
+        { p: "Now try it, on any scrap of paper. Then check it against a photo or the real thing. Where did you go wrong?" }
+      ] },
+      { t: "The idea", blocks: [
+        { h: "Two jobs at once" },
+        { list: ["When you study, you do two things. You learn, and you judge how well you've learned.", "The second is metacognition: thinking about your own thinking.", "It decides everything else. You stop studying a thing when you think you know it."] },
+        { h: "\"It feels easy, so I must know it\"" },
+        { p: "A clear page is easy to read. So is a page you've read before. That ease feels just like knowing. But it may come from the page, and the page won't be there in the exam. This is the fluency illusion." },
+        { table: { head: ["What you notice", "What you conclude", "What it may only mean"], rows: [["This page looks familiar", "I know this", "You've seen it before"], ["Every step made sense", "I could do that", "You can follow someone who can"], ["I said it straight after reading it", "It has gone in", "It hadn't left yet"]] } },
+        { h: "A better gauge" },
+        { list: ["Wait. A few minutes at least, and a day is better.", "Shut the book.", "Produce it: say it, write it, solve one.", "Check it.", "Choose what to study next from what you got wrong."] },
+        { callout: { t: "You've met this in Foundation", body: "F2.1 asked whether your numbers matched your results, and called it calibration. This is the same question, asked about your own memory." } },
+        { concepts: ["metacognition", "fluency-illusion"] }
+      ] },
+      { t: "The case", blocks: [
+        { h: "Three ways the feeling goes wrong" },
+        { evidence: { tag: "robust", t: "Large print feels easier to remember", body: "Students saw words in large and in small print, and said how likely they were to recall each one. They expected more of the large words. In one of the experiments they then recalled about 21% of each. Later studies agree on the feeling, and find little or no real difference.", src: "Rhodes & Castel 2008" } },
+        { evidence: { tag: "robust", t: "Wait before you judge", body: "People learned pairs of words, and judged how likely they were to recall the second word from the first. Judgements made at once were a poor guide. Judgements made after a delay, with only the first word in sight, were a much better one. One likely reason is that by then you have to try to recall it, and you see whether you can.", src: "Nelson & Dunlosky 1991; Dunlosky & Nelson 1994" } },
+        { evidence: { tag: "robust", t: "Explaining it shows you the gap", body: "Graduate students rated how well they understood everyday things such as a zip and a flush toilet. Then they had to write out how each one works. Nearly all of them lowered their ratings. In a study of bicycles, many people, some of them cyclists, put the chain or the frame in places where it couldn't work.", src: "Rozenblit & Keil 2002; Lawson 2006" } },
+        { h: "And it chooses the wrong method" },
+        { p: "In a second study by the team in Y1.10, some students read a passage over and over. Others read it once, then kept recalling it. The readers were surer that they would remember it. A week later they had 40% of it, and the others had 61% (Roediger & Karpicke 2006)." }
+      ] },
+      { t: "The pushback", blocks: [
+        { h: "\"But I do know what I know\"" },
+        { list: ["Often you do. Things you know well do come easily, so ease is a real clue.", "It misleads you when the ease comes from somewhere else: the print, the clear teacher, the answer in front of you.", "A feeling you have after you've tried to recall is worth a lot more than one you have before."] },
+        { h: "It can be too harsh as well" },
+        { list: ["Spaced and mixed practice feel bad. You may come away sure that you know nothing.", "Don't trust that feeling either. Count what you got right."] },
+        { h: "\"Checking takes time\"" },
+        { p: "It does. So check a sample: a few questions from each topic, not all of it. That is enough to choose what comes next. And checking by recall isn't lost time, because it is studying too." }
+      ] },
+      { t: "Check", kind: "check" },
+      { t: "Close", kind: "close" }
+    ],
+    check: [
+      { q: "What does metacognition mean when you are studying?", options: ["Judging what you know, and acting on it", "Knowing more facts than other people do", "Thinking faster when the clock is running"], a: 0,
+        why: ["It is the part of you that decides whether to go on, go back or stop.", "You can know a great deal and still judge badly which parts you know.", "Speed is a separate thing. This is about how well you see your own learning."] },
+      { q: "Apply · Jo reads a model answer and nods at every line. \"I could have written that.\" What has she shown?", options: ["That she could write one just as good", "That she'll remember it until the exam", "That she can follow what it says"], a: 2, apply: true, concept: "fluency-illusion",
+        why: ["Perhaps she could. She hasn't tried, so she doesn't know.", "It is clear while it is in front of her. That says little about next month.", "Following is a start. To see whether she can write one, she has to write one."] },
+      { q: "Apply · Amir learned thirty words this morning. He wants to know which of them still need work. What is his best check?", options: ["Go down the list and tick those he recognises", "Cover the meanings tonight and say each one", "Rate every word now, while it's still fresh"], a: 1, apply: true, concept: "metacognition",
+        why: ["He may recognise all thirty and be able to recall ten.", "There is a wait, the answers are hidden, and he has to produce them.", "Straight after learning, nearly everything feels known."] },
+      { q: "Apply · A video explains gears so smoothly that Zoe gives her understanding 9 out of 10. What would best show whether the 9 is right?", options: ["Watching it again to see if it is still clear", "Explaining gears on her own, step by step", "Asking friends whether it was clear to them"], a: 1, apply: true, concept: "fluency-illusion",
+        why: ["It will be. The video is doing the explaining, not Zoe.", "Without the video, she will find the step where her explanation stops.", "That would tell her about the video. She needs to know about herself."] },
+      { q: "Apply · Priya has one evening left. On quick questions she gets 9 out of 10 on cells, 4 on enzymes and 8 on genes. All three count for the same marks. What should she do first?", options: ["Enzymes: that is where the gap is", "Cells: it feels good to get them right", "A third of the evening on each topic"], a: 0, apply: true, concept: "metacognition",
+        why: ["She has a result, and she uses it to choose. That is the whole point of checking.", "It would feel good, and it would teach her very little.", "Fair to the topics, but not to her marks. She has more to gain on enzymes."] }
+    ],
+    stories: "A guide is sure of the path across the marsh. She has walked it behind her father a hundred times. Now let her go first, in fog, with someone she loves behind her.",
+    ref: "Metacognition: judging what you know and choosing what to do next. The fluency illusion: easy to read feels like known. Wait, shut the book, produce it, check it. Then study what you got wrong.",
+    dialogue: { id: "Y1.13", title: "Where the chain goes", start: "a",
+      nodes: {
+        a: q("ren", "surprised", "I ride the thing every day! How can I not know where the chain goes?", [
+          c("You've never needed to know.", ["never", "needed"], "b1", "You told Ren that he had never needed to know."),
+          c("Riding isn't the same as explaining.", ["riding", "same", "explain"], "b1", "You told Ren that riding and explaining are different."),
+          c("You do know. You just can't draw.", ["do know", "draw", "just"], "b2", "You blamed the drawing.")],
+          c("", [], "b1", "You answered Ren in your own words.")),
+        b1: q("kurenai", "curious", "He felt sure, and the paper said otherwise. Where else might that happen to him this week?", [
+          c("With notes he has read many times.", ["notes", "read", "times"], "c", "You thought of the notes he keeps rereading."),
+          c("In a subject that feels easy.", ["subject", "feels", "easy"], "c", "You thought of the subjects that feel easy.")],
+          c("", [], "c", "You looked for the same trap somewhere else.")),
+        b2: q("kurenai", "thinking", "Then here is a test with no drawing in it. The chain runs from the pedals to which wheel?", [
+          c("The back wheel.", ["back"], "c", "You said that it runs to the back wheel, and it does."),
+          c("The front wheel, I think.", ["front", "think"], "c", "You said the front wheel. It runs to the back one, so the drawing wasn't to blame.")],
+          c("", [], "c", "You tried the question without a pencil.")),
+        c: q("ren", "serious", "So I can't trust the feeling that I know something. Then what can I trust?", [
+          c("What you can do with the book shut.", ["book", "shut", "do"], "e1", "You told him to trust what he can do with the book shut."),
+          c("How sure you are the next day.", ["sure", "next", "day"], "e2", "You told him to ask himself again the next day."),
+          c("Nothing, really.", ["nothing", "really"], "e3", "You told him to trust nothing.")],
+          c("", [], "e1", "You told him what you would trust.")),
+        e1: end("kurenai", "pleased", "Wait a little, shut the book and see what comes out. Then let that choose what you study. Next: some things that everyone says about learning."),
+        e2: end("kurenai", "pleased", "Better than asking at once. Better still if he tries to recall it first, and only then says how sure he is."),
+        e3: end("kurenai", "thinking", "That goes too far. The feeling is a clue, but it often arrives too early. Try to recall it first, then ask how sure you are.")
+      } }
+  });
   M.spine();
 })();
