@@ -269,11 +269,11 @@ print((w * 5).requires_grad, (w.detach() * 5).requires_grad)` } },
       run("train", "the line from PB1.4, with no gradient written out", P`
 from tiny import Value
 
-xs = [1.0, 2.0, 3.0, 4.0, 5.0]
+xs = [-2.0, -1.0, 0.0, 1.0, 2.0]
 ys = [52.0, 55.0, 61.0, 64.0, 68.0]
 w, b = Value(0.0), Value(0.0)
 
-for step in range(1500):
+for step in range(100):
     loss = Value(0.0)
     for x, y in zip(xs, ys):
         e = w * x + b - y
@@ -281,27 +281,28 @@ for step in range(1500):
     loss = loss * (1 / len(xs))
     w.grad = b.grad = 0.0
     loss.backward()
-    w.data -= 0.05 * w.grad
-    b.data -= 0.05 * b.grad
+    w.data -= 0.1 * w.grad
+    b.data -= 0.1 * b.grad
 print(f"w = {w.data:.2f}, b = {b.data:.2f}")`, "", TF),
+      { ul: [ "`x` is measured from its middle, 3, so 100 steps are enough. The slope is the 4.10 of PB1.4, and `b` is now the height at the middle." ] },
       { code: { lang: "python", cap: "the same loop in PyTorch, on whole arrays", src: P`
 import torch
 
-x = torch.tensor([1.0, 2.0, 3.0, 4.0, 5.0])
+x = torch.tensor([-2.0, -1.0, 0.0, 1.0, 2.0])
 y = torch.tensor([52.0, 55.0, 61.0, 64.0, 68.0])
 w = torch.tensor(0.0, requires_grad=True)
 b = torch.tensor(0.0, requires_grad=True)
 
-for step in range(1500):
+for step in range(100):
     loss = ((w * x + b - y) ** 2).mean()
     loss.backward()
     with torch.no_grad():
-        w -= 0.05 * w.grad
-        b -= 0.05 * b.grad
+        w -= 0.1 * w.grad
+        b -= 0.1 * b.grad
     w.grad.zero_()
     b.grad.zero_()
 print(f"w = {w.item():.2f}, b = {b.item():.2f}")` } },
-      sh("output", "w = 4.10, b = 47.70"),
+      sh("output", "w = 4.10, b = 60.00"),
       page("Under the hood"),
       { ul: [
         "The values and their parents form a **graph**: values are the nodes, and an arrow runs from each to what it was made from.",
@@ -2102,7 +2103,7 @@ for name, guess in [("network", predict(net, X_test)),
     margin = 1.96 * np.sqrt(p * (1 - p) / len(y_test))
     print(f"{name:<13}{p:.2f} give or take {margin:.2f}")`, "", DF),
       { ul: [
-        "The margin is the 95% interval of PB2.3. With 100 images it is wide.",
+        "The margin is a rough 95% interval, as in PB2.3, from a formula instead of resampling: `1.96 * sqrt(p * (1 - p) / n)`. With 100 images it is wide.",
         "So the honest sentence is: *the network did slightly better on these 100 images, but not by enough to be sure it is better.*",
         "Both scores are below their validation scores. That may be chance, with only 40 validation images. There is another possible reason, under *Under the hood*."
       ] },
