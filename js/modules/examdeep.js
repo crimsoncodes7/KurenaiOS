@@ -137,13 +137,14 @@
     var u = U(), A = x.a, d = x.d, board = d.board;
     var vs = A.variations, cur = vs.filter(function (v) { return v.v === openVar(A.id); })[0] || vs[0];
     var unit = x.leaf ? KOS.spec.node(d.sid, x.leaf.unit) : null;
-    /* the breadcrumb: a paper that is one unit has named it already */
-    var unitTold = !!unit && d.title.indexOf(unit.title) !== -1;
+    /* the breadcrumb: a paper that is one unit has named it already, as the
+       extended answers' own title does */
+    var unitTold = unit ? d.title.indexOf(unit.title) !== -1 : /^Extended answers/.test(A.title);
     wrap.appendChild(el("div", { class: "k-ex-crumb", "data-ui": "exams.deep-crumb" }, [
       el("button", { type: "button", class: "k-link", text: d.title, onclick: function () { KOS.show("exams", { id: a.id, tab: "deep" }); } }),
       unitTold ? null : el("span", { "aria-hidden": "true", text: "›" }), unitTold ? null : unit ? el("span", { text: unit.ref + " " + unit.title }) : el("span", { text: "Extended answers" }),
       x.leaf ? el("span", { "aria-hidden": "true", text: "›" }) : null, x.leaf ? el("span", { text: x.leaf.ref + " " + x.leaf.title }) : null,
-      el("span", { "aria-hidden": "true", text: "›" }), el("b", { text: A.title }), el("span", { class: "k-ex-crumb-acts" }, [u.tierChip(a.tier, true),
+      el("span", { class: "k-ex-crumb-last" }, [el("span", { "aria-hidden": "true", text: "›" }), el("b", { text: A.title })]), el("span", { class: "k-ex-crumb-acts" }, [u.tierChip(a.tier, true),
       board ? u.btn("Playbook · " + board, "sm", function () { G().playbook(board, a); }) : null,
       x.leaf ? u.btn("Open " + x.leaf.ref + " notes", "quiet sm", function () { KOS.show("ref", { subject: d.sid, ref: x.leaf.ref }); }) : null].filter(Boolean))].filter(Boolean)));
     var left = el("div", { class: "k-ex-col" }), side = el("div", { class: "k-ex-side" });
@@ -277,7 +278,7 @@
       el("div", { class: "k-ex-vgrid", role: "list" }, vs.map(function (v) {
         var on = cur && v.v === cur.v, ok = DD().isWorked(pid, A.id, v.v);
         return el("button", { type: "button", role: "listitem", class: "k-ex-vtile", "aria-current": on ? "true" : null, "data-ui": "exams.deep-vtile", onclick: function () { if (!on) { setOpenVar(A.id, v.v); KOS.rerender(); U().announce("Variation " + v.v + " open."); } } }, [
-          el("span", { class: "k-ex-inline" }, [el("span", { class: "k-ex-vkey k-ex-vkey--sm", "aria-hidden": "true", text: v.v }), el("b", { class: "k-ex-ell", text: v.t })]),
+          el("span", { class: "k-ex-inline" }, [el("span", { class: "k-ex-vkey k-ex-vkey--sm", "aria-hidden": "true", text: v.v }), el("b", { class: "k-ex-vname", text: v.t })]),
           u.muted(u.plural(v.m, "mark") + " · " + u.plural(v.steps.length, "step"), "k-ex-small"),
           el("span", { class: "k-ex-small", "data-tone": ok ? "ok" : null, text: ok ? "✓ worked" : on ? "open now" : "not yet" })]);
       }))], "k-ex-fill", "exams.deep-vars");

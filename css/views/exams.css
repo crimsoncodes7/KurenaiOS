@@ -644,7 +644,7 @@ button.k-ex-tag { cursor: pointer; min-block-size: var(--hit-dense); }
 .k-ex-frow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--sp-12); align-items: baseline; padding-block: var(--sp-10); border-block-start: var(--hairline) solid var(--line); }
 .k-ex-frow-b { max-block-size: var(--ex-frow-max); overflow: hidden; font-size: var(--fs-14); line-height: 1.45; min-inline-size: 0; mask-image: linear-gradient(to bottom, var(--text) 70%, transparent); }
 .k-ex-frow-b p, .k-ex-frow-b ul { margin: 0; }
-.k-ex-trap-mark { display: grid; place-items: center; inline-size: var(--sp-24); block-size: var(--sp-24); border-radius: 50%; background: var(--alarm-wash); color: var(--alarm-soft); font-weight: var(--weight-bold); font-size: var(--fs-13); }
+.k-ex-trap-mark { display: grid; flex: none; place-items: center; inline-size: var(--sp-24); block-size: var(--sp-24); border-radius: 50%; background: var(--alarm-wash); color: var(--alarm-soft); font-weight: var(--weight-bold); font-size: var(--fs-13); }
 .k-ex-trap-why { flex: 1 1 auto; font-size: var(--fs-13); line-height: var(--lh-body); color: var(--text-2); }
 .k-ex-labs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-14); }
 .k-ex-lab { display: grid; grid-template-columns: var(--ex-lab-art) minmax(0, 1fr); overflow: hidden; min-inline-size: 0; border-radius: var(--r-20); background: var(--s2); }
@@ -858,6 +858,7 @@ button.k-ex-ptr { inline-size: 100%; border-inline: 0; border-block-end: 0; back
 .k-ex-tally-got { text-align: end; }
 .k-ex-chips { display: flex; flex-wrap: wrap; gap: var(--sp-6); }
 .k-ex-mchip { display: inline-flex; align-items: center; gap: var(--sp-4); min-block-size: var(--sp-26); padding: var(--sp-3) var(--sp-9); border: 0; border-radius: var(--r-pill); background: none; box-shadow: inset 0 0 0 var(--hairline) var(--line); color: var(--muted); font: var(--weight-semibold) var(--fs-11-5) var(--font-mono); cursor: pointer; }
+@media (pointer: coarse) { .k-xq-qhead > button { min-inline-size: var(--hit-coarse); } }
 @media (pointer: coarse) { .k-ex-mchip { min-block-size: var(--hit-coarse); min-inline-size: var(--hit-coarse); justify-content: center; } }
 .k-ex-mchip[aria-pressed="true"] { background: color-mix(in oklch, var(--s, var(--muted)) 26%, transparent); box-shadow: none; color: var(--text); }
 .k-ex-mchip[data-zero] { color: var(--text-2); }
@@ -890,6 +891,7 @@ button.k-ex-ptr { inline-size: 100%; border-inline: 0; border-block-end: 0; back
 
 /* ---------- the full Companion (phase 6, frames 29p, 29q) ---------- */
 .k-ex-crumb { display: flex; align-items: center; flex-wrap: wrap; gap: var(--sp-8); font-size: var(--fs-13); color: var(--muted); }
+.k-ex-crumb-last { display: inline-flex; gap: var(--sp-8); }
 .k-ex-crumb-acts { display: inline-flex; align-items: center; flex-wrap: wrap; gap: var(--sp-8); margin-inline-start: auto; }
 .k-ex-crumb b { color: var(--text); font-weight: var(--weight-semibold); }
 .k-ex-mks { display: inline-flex; flex-wrap: wrap; gap: var(--sp-5); }
@@ -907,7 +909,10 @@ button.k-ex-ptr { inline-size: 100%; border-inline: 0; border-block-end: 0; back
 .k-ex-code-n { color: var(--muted); text-align: end; font-size: var(--fs-11-5); }
 .k-ex-code-t { white-space: pre; }
 /* a table of records: its own box scrolls, its values keep their spaces */
-.k-ex-dtable { max-inline-size: 100%; overflow-x: auto; border-radius: var(--r-14); background: var(--code-bg); }
+.k-ex-dtable { max-inline-size: 100%; overflow-x: auto; border-radius: var(--r-14); background-color: var(--code-bg); background-attachment: local, local, scroll, scroll; background-repeat: no-repeat;
+  /* an edge with more behind it is shaded, and clears at the end of the scroll */
+  background-image: linear-gradient(90deg, var(--code-bg) 40%, transparent), linear-gradient(270deg, var(--code-bg) 40%, transparent), linear-gradient(90deg, color-mix(in oklch, var(--text) 26%, transparent), transparent), linear-gradient(270deg, color-mix(in oklch, var(--text) 26%, transparent), transparent);
+  background-position: left, right, left, right; background-size: var(--sp-40) 100%, var(--sp-40) 100%, var(--sp-16) 100%, var(--sp-16) 100%; }
 .k-ex-dtable table { inline-size: 100%; border-collapse: collapse; font: var(--fs-13) / 1.5 var(--font-mono); }
 .k-ex-dtable th, .k-ex-dtable td { padding: var(--sp-7) var(--sp-12); text-align: start; white-space: pre; }
 .k-ex-dtable th { color: var(--muted); font-weight: var(--weight-semibold); }
@@ -926,6 +931,8 @@ button.k-ex-ptr { inline-size: 100%; border-inline: 0; border-block-end: 0; back
 .k-ex-vtile { display: flex; flex-direction: column; gap: var(--sp-5); min-inline-size: 0; padding: var(--sp-12) var(--sp-14); border: 0; border-radius: var(--r-14); background: var(--s2); color: var(--text); font: inherit; text-align: start; cursor: pointer; }
 .k-ex-vtile[aria-current="true"] { box-shadow: inset 0 0 0 var(--sp-2) var(--text); }
 .k-ex-vtile[aria-current="true"] .k-ex-vkey--sm { background: var(--text); color: var(--bg); }
+.k-ex-vtile > .k-ex-inline { flex-wrap: nowrap; align-items: flex-start; }
+.k-ex-vname { min-inline-size: 0; }
 .k-ex-vtile [data-tone="ok"] { color: var(--green); }
 .k-ex-rule { display: grid; grid-template-columns: var(--sp-16) minmax(0, 1fr); gap: var(--sp-10); padding-block: var(--sp-7); font-size: var(--fs-13); line-height: 1.45; color: var(--text-2); }
 .k-ex-rule + .k-ex-rule { border-block-start: var(--hairline) solid var(--line); }
@@ -968,6 +975,8 @@ button.k-ex-ptr { inline-size: 100%; border-inline: 0; border-block-end: 0; back
 
 /* ---------- breakpoints, widest first (invariant 48) ---------- */
 @media (max-width: 1240px) {
+.k-ex-dtable table { font-size: var(--fs-12); }
+.k-ex-dtable th, .k-ex-dtable td { padding: var(--sp-6) var(--sp-8); }
 .k-ex-hero { grid-template-columns: auto minmax(0, 1fr); }
 .k-ex-hero-after { grid-column: 1 / -1; padding-inline-start: 0; padding-block-start: var(--sp-12); border-inline-start: 0; border-block-start: var(--hairline) solid var(--line); }
 .k-ex-libhead, .k-ex-librow { grid-template-columns: var(--bar-4) minmax(0, 1fr) auto auto auto; }
@@ -1016,6 +1025,10 @@ button.k-ex-ptr { inline-size: 100%; border-inline: 0; border-block-end: 0; back
 }
 @media (max-width: 700px) {
 .k-ex-step { grid-template-columns: minmax(0, 1fr); gap: var(--sp-6); }
+.k-ex-vtitle { max-inline-size: calc(100% - var(--ex-vkey) - var(--sp-8)); }
+/* a two-column part to fill in keeps its answer boxes on the screen */
+.k-ex-deep .k-fill-grid[style*="--fill-cols: 2"] { min-inline-size: 0; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.k-ex-deep .k-fill-grid[style*="--fill-cols: 2"] .k-fill-tr > * { white-space: normal; overflow-wrap: anywhere; }
 .k-ex-vgrid { grid-template-columns: minmax(0, 1fr); }
 .k-ex-deep-units { grid-template-columns: minmax(0, 1fr); }
 .k-ex-hero { grid-template-columns: auto minmax(0, 1fr); gap: var(--sp-14); padding: var(--sp-16); }
@@ -1395,6 +1408,8 @@ button.k-ex-tag { min-block-size: var(--hit-coarse); padding-inline: var(--sp-12
 .k-xr-td0 { font-weight: var(--weight-bold); white-space: pre-line; }
 .k-xr-bounds .k-xr-tr { grid-template-columns: calc(2 * var(--ex-num-w)) repeat(calc(var(--n) - 1), minmax(0, 1fr)); }
 .k-xr-grids { display: grid; grid-template-columns: repeat(auto-fit, minmax(var(--xs-week-min), 1fr)); gap: var(--sp-12); }
+/* four grids stand two by two, never three and one */
+.k-xr-grids:has(> :nth-child(4):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .k-xr-grid { display: flex; flex-direction: column; gap: var(--sp-6); padding: var(--sp-14) var(--sp-16); border-radius: var(--r-16); background: var(--s2); font-size: var(--fs-13); }
 .k-xr-ol, .k-xr-ul { margin: 0; padding-inline-start: var(--sp-20); display: flex; flex-direction: column; gap: var(--sp-4); color: var(--text-2); font-size: var(--fs-13-5); }
 .k-xr-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(var(--xs-week-min), 1fr)); gap: var(--sp-16); }
