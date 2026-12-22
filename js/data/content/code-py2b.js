@@ -35,7 +35,10 @@
     "py-contextmanager": { name: "@contextmanager", lesson: "PY2.9", about: "try, yield, finally" },
     "py-closure": { name: "Closures", lesson: "PY2.10", about: "a function that remembers" },
     "py-decorator": { name: "Decorators", lesson: "PY2.10", about: "wrap a function with @" },
-    "py-cache": { name: "cache and partial", lesson: "PY2.10", about: "functools: remember, or pre-fill" }
+    "py-cache": { name: "cache and partial", lesson: "PY2.10", about: "functools: remember, or pre-fill" },
+    "py-hints": { name: "Type hints", lesson: "PY2.11", about: "n: int and -> str" },
+    "py-optional": { name: "X | None and narrowing", lesson: "PY2.11", about: "test for None first" },
+    "py-mypy": { name: "Checking with mypy", lesson: "PY2.11", about: "find the mistake before the run" }
   } });
 
   /* ================================================================
@@ -1636,6 +1639,236 @@ print(add(2, 4))`, out: "12", fixedText: "prints 12", why: "The wrapper worked t
     ]
   });
 
+  /* ================================================================
+     PY2.11 Type hints and mypy
+     (each `$ mypy` block is what mypy 2.5.0 printed for the program
+     directly above it, saved as main.py)
+     ================================================================ */
+  function sh(cap, src) { return { code: { lang: "text", cap: cap, src: src } }; }
+  K.lesson("PY2.11", {
+    notes: [
+      page("The problem it solves"),
+      { ul: [ "C# will not build a program that passes text where a number belongs. Python runs it, and it fails later, or quietly gives a wrong answer.", "**Type hints** say what a function takes and returns.", "A **checker** such as mypy reads the hints and lists the mistakes without running anything.", "You get much of what C#'s compiler gave you, and you choose how much of it you want." ] },
+      page("Core idea"),
+      run("hints", ": type after a name, -> type for the result", P`
+def average(marks: list[int]) -> float:
+    return sum(marks) / len(marks)
+
+ages: dict[str, int] = {"Ada": 17}
+name = "Ada"
+print(average([72, 48, 90]), ages[name])`),
+      sh("the checker is happy", "$ mypy main.py\nSuccess: no issues found in 1 source file"),
+      { ul: [ "`marks: list[int]` reads \"marks is a list of ints\".", "`-> float` is what comes back.", "`name` needs no hint: the checker sees that `\"Ada\"` is text." ] },
+      run("nocheck", "Python itself ignores the hints", P`
+def double(n: int) -> int:
+    return n * 2
+
+print(double(21))
+print(double("ab"))`),
+      sh("mypy does not", "$ mypy main.py\nmain.py:5: error: Argument 1 to \"double\" has incompatible type \"str\"; expected \"int\"  [arg-type]\nFound 1 error in 1 file (checked 1 source file)"),
+      { ul: [ "The program runs and prints `abab`. **Nothing is checked at run time.**", "mypy names the line, says what is wrong, and gives the kind of error in brackets.", "mypy cannot run inside this app. The blocks marked `$` show what it printed on a computer." ] },
+      page("Rules"),
+      { ul: [
+        "A parameter: `name: type`. With a default: `count: int = 1`.",
+        "The result: `-> type` before the colon. A function that returns nothing is `-> None`.",
+        "Collections say what they hold: `list[int]`, `set[str]`, `dict[str, int]`, `tuple[str, int]`.",
+        "`int | None` means \"an int, or None\". It is C#'s `int?`.",
+        "Before you use such a value, **test for `None`**. After the test, the checker knows better: that is **narrowing**.",
+        "An empty collection needs a hint, as there is nothing to guess from: `names: list[str] = []`.",
+        "A function with **no** hints is not checked inside. You can add them one function at a time."
+      ] },
+      run("maybe", "it works today, and will not when nobody is found", P`
+def find(names: list[str], wanted: str) -> int | None:
+    for i, name in enumerate(names):
+        if name == wanted:
+            return i
+    return None
+
+place = find(["Ada", "Bo"], "Bo")
+print("Place", place + 1)`),
+      sh("the None you forgot", "$ mypy main.py\nmain.py:8: error: Unsupported operand types for + (\"None\" and \"int\")  [operator]\nmain.py:8: note: Left operand is of type \"int | None\"\nFound 1 error in 1 file (checked 1 source file)"),
+      run("narrow", "after the test, place is an int", P`
+def find(names: list[str], wanted: str) -> int | None:
+    for i, name in enumerate(names):
+        if name == wanted:
+            return i
+    return None
+
+for wanted in ["Bo", "Zed"]:
+    place = find(["Ada", "Bo"], wanted)
+    if place is None:
+        print(wanted, "is not here")
+    else:
+        print(wanted, "is at place", place + 1)`),
+      sh("fixed", "$ mypy main.py\nSuccess: no issues found in 1 source file"),
+      page("Variations"),
+      { h: "Functions and anything you can loop over" },
+      run("callable", "Callable[[what it takes], what it returns]", P`
+from collections.abc import Callable, Iterable
+
+def total(items: Iterable[str], price: Callable[[str], int]) -> int:
+    return sum(price(item) for item in items)
+
+print(total(["tea", "cake"], len))
+print(total({"tea": 1, "pie": 2}, lambda item: 100))`),
+      { ul: [ "`Iterable[str]` accepts a list, a set, a dictionary's keys or a generator. Take the loosest type you can work with." ] },
+      { h: "A short name for a long type" },
+      run("alias", "type makes an alias", P`
+type Marks = dict[str, list[int]]
+
+def best(marks: Marks) -> dict[str, int]:
+    return {name: max(ms) for name, ms in marks.items()}
+
+print(best({"Ada": [72, 91], "Bo": [48, 64]}))`),
+      { h: "A dictionary with known keys" },
+      run("typed", "TypedDict: still a plain dict when it runs", P`
+from typing import TypedDict
+
+class Song(TypedDict):
+    title: str
+    seconds: int
+
+a: Song = {"title": "Rain", "seconds": 201}
+b: Song = {"title": "Dawn"}
+print(a["seconds"], len(b))`),
+      sh("the key that is not there", "$ mypy main.py\nmain.py:8: error: Missing key \"seconds\" for TypedDict \"Song\"  [typeddict-item]\nFound 1 error in 1 file (checked 1 source file)"),
+      { h: "One function for every type: generics" },
+      run("generic", "[T] says the types must match, whatever they are", P`
+def first[T](items: list[T]) -> T | None:
+    return items[0] if items else None
+
+number = first([5, 6])
+word = first(["tea", "cake"])
+print(number, word, first([]))`),
+      { ul: [ "`T` stands for a type chosen at each call: give it a `list[str]` and it returns `str | None`." ] },
+      { h: "Any: stop checking here" },
+      run("any", "what json.loads gives back is Any", P`
+import json
+from typing import Any
+
+data: Any = json.loads('{"name": "Ada", "mark": 72}')
+mark: int = data["mark"]
+print(mark + 1)`),
+      { ul: [ "The checker allows everything on an `Any`. Give the value a real type as soon as you can, as `mark` does." ] },
+      { h: "A little at a time: gradual typing" },
+      run("gradual", "no hints on add, so nothing inside it is checked", P`
+def add(a, b):
+    return a + b
+
+def show(n: int) -> None:
+    print("n is", n)
+
+show(add(2, 3))`),
+      sh("--strict asks for hints everywhere", "$ mypy main.py\nSuccess: no issues found in 1 source file\n\n$ mypy --strict main.py\nmain.py:1: error: Function is missing a type annotation  [no-untyped-def]\nmain.py:7: error: Call to untyped function \"add\" in typed context  [no-untyped-call]\nFound 2 errors in 1 file (checked 1 source file)"),
+      page("Under the hood"),
+      { ul: [ "Python stores the hints with the function and does nothing else with them.", "Other tools read them: mypy, your editor's suggestions, and `@dataclass`, which uses them to find its fields." ] },
+      run("stored", "the hints are only data", P`
+import inspect
+
+def area(width: int, height: int = 1) -> int:
+    return width * height
+
+print(area.__annotations__)
+print(inspect.signature(area))`),
+      page("Pitfalls"),
+      { h: "The arrow after the colon — SyntaxError" },
+      run("pit-arrow", "-> int goes before the :", P`
+def area(w: int, h: int): -> int
+    return w * h`),
+      { h: "A hint does not convert" },
+      run("pit-convert", "no error: age is still text", P`
+age: int = input()
+print(age * 2)`, "17"),
+      sh("mypy saw it", "$ mypy main.py\nmain.py:1: error: Incompatible types in assignment (expression has type \"str\", variable has type \"int\")  [assignment]\nFound 1 error in 1 file (checked 1 source file)"),
+      { h: "Using a value that may be None — TypeError" },
+      run("pit-none", "get gives None for a missing key", P`
+stock: dict[str, int] = {"tea": 4}
+left = stock.get("cake")
+print(left - 1)`),
+      { h: "A hint with no value makes no name — NameError" },
+      run("pit-bare", "it is a note, not a declaration", P`
+total: int
+print(total)`),
+      { h: "Testing for list[int] — TypeError" },
+      run("pit-isinstance", "isinstance(xs, list) is as far as it goes", P`
+xs = [1, 2]
+print(isinstance(xs, list))
+print(isinstance(xs, list[int]))`),
+      { h: "Any hides the mistake — AttributeError" },
+      run("pit-any", "a list has no add, and Any kept that quiet", P`
+from typing import Any
+
+names: Any = ["Ada"]
+names.add("Bo")`),
+      sh("nothing to say about an Any", "$ mypy main.py\nSuccess: no issues found in 1 source file"),
+      page("Choosing"),
+      { table: { head: ["You have", "Hint"], rows: [["a list you only loop over", "`Iterable[int]`"], ["a list you return", "`list[int]`"], ["a result that may be missing", "`int | None`"], ["a record you design", "a dataclass (PY2.6)"], ["a dictionary read from JSON", "`TypedDict`"], ["any object with a certain method", "`Protocol` (PY2.7)"], ["no idea yet", "no hint, rather than `Any`"]] } },
+      page("Connections"),
+      { ul: [ "**Back:** PY1.2, where the value has the type; PY1.9 functions; PY2.6, where hints make the fields.", "**In C#:** `int | None` is `int?` (7.8), and `[T]` is a generic method (9.2).", "**Next:** PY3.1 installs tools like mypy for one project." ] },
+      page("Good practice"),
+      { ul: [ "Hint every function's parameters and result; leave ordinary local names alone.", "Fix what the checker found. `# type: ignore` on a line silences it, so use it last and say why.", "Run mypy with your tests, before every commit." ] },
+      page("Practise"),
+      { ul: [ "**Tasks:** *Signatures* and *What the checker found*." ] },
+      page("Quick reference"),
+      { table: { head: ["C#", "Python"], rows: [["`int Twice(int n)`", "`def twice(n: int) -> int:`"], ["`void Show(string s)`", "`def show(s: str) -> None:`"], ["`List<int>`", "`list[int]`"], ["`Dictionary<string, int>`", "`dict[str, int]`"], ["`int?`", "`int | None`"], ["`(string, int)`", "`tuple[str, int]`"], ["`T First<T>(List<T> xs)`", "`def first[T](xs: list[T]) -> T:`"]] } },
+      { table: { head: ["Command", "Does"], rows: [["`mypy main.py`", "checks one file and what it imports"], ["`mypy src`", "checks a whole folder"], ["`mypy --strict src`", "also asks for a hint on every function"]] } },
+      { table: { head: ["mypy says", "Means"], rows: [["`[arg-type]`", "the wrong type was passed in"], ["`[return-value]`", "the wrong type is returned"], ["`[return]`", "one way through returns nothing"], ["`[assignment]`", "the value does not fit the name's hint"], ["`[operator]`", "often a `None` you have not tested for"]] } }
+    ],
+    practice: {
+      predict: [
+        { id: "p1", src: P`
+def triple(n: int) -> int:
+    return n * 3
+
+print(triple("7"))`, why: "The hint is not checked or used to convert, so the text is repeated.", concepts: ["py-hints"] },
+        { id: "p2", src: P`
+def index(text: str, letter: str) -> int | None:
+    place = text.find(letter)
+    return None if place == -1 else place
+
+for letter in "kz":
+    at = index("kurenai", letter)
+    print("none" if at is None else at)`, why: "k is at 0, which is not None; z is not there. Testing `if at` would have got k wrong.", concepts: ["py-optional"] },
+        { id: "p3", src: P`
+def half(n: int) -> int:
+    return n / 2
+
+print(half(8))`, why: "mypy would report the float in a function that says int; Python just prints it.", concepts: ["py-mypy", "py-hints"] }
+      ],
+      fill: [ { id: "f1", q: "Fill the gap: the result is text, or None.", src: P`
+import inspect
+
+def nickname(name: str) -> @@:
+    return name[:3] if len(name) > 5 else None
+
+print(nickname("Lovelace"), nickname("Ada"))
+print(inspect.signature(nickname))`, out: "Lov None\n(name: str) -> str | None", answer: "str | None", concepts: ["py-optional", "py-hints"] } ],
+      bug: [ { id: "b1", q: "mypy says: Unsupported operand types for + (\"None\" and \"int\"). A missing item should count as 0.", src: P`
+stock: dict[str, int] = {"tea": 4}
+
+def after_delivery(name: str, extra: int) -> int:
+    return stock.get(name) + extra
+
+print(after_delivery("tea", 2))
+print(after_delivery("cake", 5))`, out: "6\n5", fixedText: "prints 6, then 5", why: "get gives None for a missing key. stock.get(name, 0) always gives an int.", concepts: ["py-mypy", "py-optional"] } ]
+    },
+    flashcards: [
+      ["Hint a function that takes an int and returns text?", "`def f(n: int) -> str:`"],
+      ["What does Python do with a hint when the program runs?", "Stores it, and nothing else."],
+      ["\"An int, or nothing\"?", "`int | None`"],
+      ["What is narrowing?", "After a test such as `is None`, the checker knows the exact type."],
+      ["The hint for a function that takes a str and returns an int?", "`Callable[[str], int]`"],
+      ["What does `Any` do?", "Turns checking off for that value."],
+      ["Check a file with mypy?", "`mypy main.py`"]
+    ],
+    quiz: [
+      { q: "`def f(n: int)` is called with `f(\"x\")`. At run time…", opts: ["the call goes ahead", "TypeError before the body runs", "\"x\" is converted with int", "Python prints a warning"], ans: 0, why: "Hints are not checked when the program runs." },
+      { q: "mypy reports `[operator]` on `place + 1`, where `place` is `int | None`. The best fix is…", opts: ["add `# type: ignore` to that line", "make the hint `Any`", "write `int(place) + 1`", "test `place is None` first"], ans: 3, why: "The None is real: decide what should happen when it comes." },
+      { q: "A function only loops over what it is given. The best hint is…", opts: ["`list`", "`Any`", "`Iterable[str]`", "`Callable[[str], None]`"], ans: 2, why: "It then takes a list, a set or a generator." },
+      { q: "A file has no hints at all. Plain `mypy` on it…", opts: ["reports every function as an error", "skips the insides of its functions", "refuses to run", "adds the hints to the file"], ans: 1, why: "That is gradual typing: you get checks where you add hints." }
+    ]
+  });
+
   /* ---------------- tasks ---------------- */
   K.add({ tasks: {
     "PY2.6-stock": { lesson: "PY2.6", title: "Stock check", tier: "warm-up", minutes: 12, concepts: ["py-dataclass"], requires: ["py-for", "py-str"],
@@ -2119,7 +2352,82 @@ def ways(n):
         return 1
     return ways(n - 1) + ways(n - 2) + ways(n - 3)
 
-print(ways(int(input())))` }
+print(ways(int(input())))` },
+    "PY2.11-sign": { lesson: "PY2.11", title: "Signatures", tier: "warm-up", minutes: 10, concepts: ["py-hints"], requires: ["py-list"],
+      statement: ["The program works but says nothing about its types. Add hints to the three functions, and change nothing else:", { ul: ["`average` takes a list of whole numbers and returns a decimal number;", "`longest` takes a list of text and returns text, or `None` when the list is empty;", "`tally` takes a list of text and returns a dictionary from text to whole numbers."] }, "The last lines print each function's signature, so you can see your hints."],
+      starter: P`
+import inspect
+
+def average(marks):
+    return sum(marks) / len(marks) if marks else 0.0
+
+def longest(words):
+    return max(words, key=len) if words else None
+
+def tally(words):
+    return {w: words.count(w) for w in words}
+
+words = input().split()
+print(average([len(w) for w in words]), longest(words), tally(words))
+for f in (average, longest, tally):
+    print(f.__name__ + str(inspect.signature(f)))
+`,
+      examples: [{ stdin: "tea cake tea ox", out: "3.0 cake {'tea': 2, 'cake': 1, 'ox': 1}\naverage(marks: list[int]) -> float\nlongest(words: list[str]) -> str | None\ntally(words: list[str]) -> dict[str, int]" }],
+      hidden: [{ stdin: "\n", out: "0.0 None {}\naverage(marks: list[int]) -> float\nlongest(words: list[str]) -> str | None\ntally(words: list[str]) -> dict[str, int]" }],
+      rules: [], hints: ["A parameter's hint goes after its name: marks: list[int].", "The result's hint goes before the last colon: -> float:", "\"Text, or None\" is str | None."],
+      answer: P`
+import inspect
+
+def average(marks: list[int]) -> float:
+    return sum(marks) / len(marks) if marks else 0.0
+
+def longest(words: list[str]) -> str | None:
+    return max(words, key=len) if words else None
+
+def tally(words: list[str]) -> dict[str, int]:
+    return {w: words.count(w) for w in words}
+
+words = input().split()
+print(average([len(w) for w in words]), longest(words), tally(words))
+for f in (average, longest, tally):
+    print(f.__name__ + str(inspect.signature(f)))` },
+    "PY2.11-found": { lesson: "PY2.11", title: "What the checker found", tier: "core", minutes: 15, concepts: ["py-mypy", "py-optional"], requires: ["py-hints"],
+      statement: ["The starter adds up an order. It works for `tea cake`, but mypy is not happy:", { code: { lang: "text", src: "$ mypy main.py\nmain.py:9: error: Unsupported operand types for + (\"int\" and \"None\")  [operator]\nmain.py:9: note: Right operand is of type \"int | None\"\nFound 1 error in 1 file (checked 1 source file)" } }, "It is right: `tea pizza` crashes. Fix `total` so an item with no price prints `No price: pizza` and is left out of the sum. Leave `price_of` as it is, and do not silence the checker.", "An item that costs 0 is not missing: it is simply free."],
+      starter: P`
+prices: dict[str, int] = {"tea": 250, "cake": 300, "water": 0}
+
+def price_of(name: str) -> int | None:
+    return prices.get(name)
+
+def total(names: list[str]) -> int:
+    result = 0
+    for name in names:
+        result += price_of(name)
+    return result
+
+print("Total:", total(input().split()))
+`,
+      examples: [{ stdin: "tea pizza cake", out: "No price: pizza\nTotal: 550" }],
+      hidden: [{ stdin: "tea cake", out: "Total: 550" }, { stdin: "water tea", out: "Total: 250" }, { stdin: "x y", out: "No price: x\nNo price: y\nTotal: 0" }],
+      rules: [uses(/price_of\s*\(\s*name\s*:\s*str\s*\)\s*->\s*int\s*\|\s*None/, "Leave price_of and its hints as they are.", "same"), avoid(/type:\s*ignore|\bAny\b|\bcast\b/, "Fix the None instead of silencing the checker.")],
+      hints: ["Keep the answer in a name first: price = price_of(name).", "Test it with if price is None:, not if not price:, or free water counts as missing.", "In the else the checker knows price is an int, so result += price is fine."],
+      answer: P`
+prices: dict[str, int] = {"tea": 250, "cake": 300, "water": 0}
+
+def price_of(name: str) -> int | None:
+    return prices.get(name)
+
+def total(names: list[str]) -> int:
+    result = 0
+    for name in names:
+        price = price_of(name)
+        if price is None:
+            print("No price:", name)
+        else:
+            result += price
+    return result
+
+print("Total:", total(input().split()))` }
   } });
 
   /* ---------------- retrieval cards ---------------- */
@@ -2208,6 +2516,33 @@ print(ways(int(input())))` }
       var w = pick(r, [["power", "    return base ** exponent", "base, exponent", "exponent", 2 + r(2), function (x, k) { return Math.pow(x, k); }], ["share", "    return total // people", "total, people", "people", 2 + r(6), function (x, k) { return Math.floor(x / k); }], ["add_tax", "    return price + price * rate // 100", "price, rate", "rate", 5 * (1 + r(5)), function (x, k) { return x + Math.floor(x * k / 100); }]]), x = 5 + r(60);
       return { prompt: "Use `partial` to make `quick`, which is `" + w[0] + "` with `" + w[3] + "` set to " + w[4] + ". Read a whole number and print `quick` of it.", starter: "from functools import partial\n\ndef " + w[0] + "(" + w[2] + "):\n" + w[1] + "\n",
         cases: [{ stdin: String(x), out: String(w[5](x, w[4])) }, { stdin: "20", out: String(w[5](20, w[4])) }], rules: [uses(/\bpartial\s*\(/, "Make quick with partial.")],
-        answer: "from functools import partial\n\ndef " + w[0] + "(" + w[2] + "):\n" + w[1] + "\n\nquick = partial(" + w[0] + ", " + w[3] + "=" + w[4] + ")\nprint(quick(int(input())))" }; } }
+        answer: "from functools import partial\n\ndef " + w[0] + "(" + w[2] + "):\n" + w[1] + "\n\nquick = partial(" + w[0] + ", " + w[3] + "=" + w[4] + ")\nprint(quick(int(input())))" }; } },
+    "py211-ignored": { lesson: "PY2.11", kind: "predict", concepts: ["py-hints"], vary: function (r) {
+      var d = 2 + r(8), k = 2 + r(2), text = r(2);
+      return { prompt: "What does this print?", src: "def times(n: int) -> int:\n    return n * " + k + "\n\nx: int = " + (text ? "\"" + d + "\"" : d) + "\nprint(times(x))", why: text ? "Hints neither check nor convert, so the text is repeated." : "The value is a real int, so it is ordinary arithmetic." }; } },
+    "py211-sign": { lesson: "PY2.11", kind: "write", concepts: ["py-hints"], vary: function (r) {
+      var w = pick(r, [["lengths", "words", "list[str]", "a list of text", "list[int]", "a list of whole numbers: the length of each", "[len(w) for w in words]", "[3, 4]"], ["index", "words", "list[str]", "a list of text", "dict[str, int]", "a dictionary from each text to its length", "{w: len(w) for w in words}", "{'tea': 3, 'cake': 4}"], ["mean", "words", "list[str]", "a list of text", "float", "their mean length, a decimal number", "sum(len(w) for w in words) / len(words)", "3.5"], ["ends", "words", "list[str]", "a list of text", "tuple[str, str]", "the first and the last, as a tuple", "(words[0], words[-1])", "('tea', 'cake')"]]);
+      return { prompt: "Write `" + w[0] + "(" + w[1] + ")` with full type hints. It takes " + w[3] + " and returns " + w[5] + ".", starter: "import inspect\n\n\nprint(" + w[0] + "([\"tea\", \"cake\"]))\nprint(inspect.signature(" + w[0] + "))",
+        cases: [{ stdin: "", out: w[7] + "\n(" + w[1] + ": " + w[2] + ") -> " + w[4] }],
+        answer: "import inspect\n\ndef " + w[0] + "(" + w[1] + ": " + w[2] + ") -> " + w[4] + ":\n    return " + w[6] + "\n\nprint(" + w[0] + "([\"tea\", \"cake\"]))\nprint(inspect.signature(" + w[0] + "))" }; } },
+    "py211-none": { lesson: "PY2.11", kind: "write", concepts: ["py-optional"], vary: function (r) {
+      var k = 5 + r(30), w = pick(r, [["first number above " + k, function (a) { return a.filter(function (x) { return x > k; })[0]; }, "n > " + k], ["first number below " + k, function (a) { return a.filter(function (x) { return x < k; })[0]; }, "n < " + k], ["first even number", function (a) { return a.filter(function (x) { return x % 2 === 0; })[0]; }, "n % 2 == 0"]]);
+      var xs = some(r, 4, 1, 60);
+      function f(a) { var v = w[1](a); return (v === undefined ? "nothing" : String(v)) + "\n(numbers: list[int]) -> int | None"; }
+      return { prompt: "Write `pick(numbers)` with type hints: it takes a list of whole numbers and returns the " + w[0] + ", or `None`. Then print `nothing` instead when the result is `None`.", starter: "import inspect\n\n\nnumbers = [int(w) for w in input().split()]\nfound = pick(numbers)\nprint(found)\nprint(inspect.signature(pick))",
+        cases: [{ stdin: xs.join(" "), out: f(xs) }, { stdin: "\n", out: f([]) }, { stdin: "0 99", out: f([0, 99]) }],
+        answer: "import inspect\n\ndef pick(numbers: list[int]) -> int | None:\n    for n in numbers:\n        if " + w[2] + ":\n            return n\n    return None\n\nnumbers = [int(w) for w in input().split()]\nfound = pick(numbers)\nprint(\"nothing\" if found is None else found)\nprint(inspect.signature(pick))" }; } },
+    "py211-mypy": { lesson: "PY2.11", kind: "write", concepts: ["py-mypy"], vary: function (r) {
+      var k = 2 + r(8), n = 1 + r(30), w = pick(r, [
+        ["main.py:2: error: Incompatible return value type (got \"int\", expected \"str\")  [return-value]", "print the number times " + k + " and a `!`",
+          "def label(n: int) -> str:\n    return n * " + k + "\n\nprint(label(int(input())) + \"!\")", "def label(n: int) -> str:\n    return str(n * " + k + ")\n\nprint(label(int(input())) + \"!\")", [[String(n), n * k + "!"], ["1", k + "!"]]],
+        ["main.py:4: error: Argument 1 to \"total\" has incompatible type \"list[str]\"; expected \"list[int]\"  [arg-type]", "print the sum of the numbers, times " + k,
+          "def total(prices: list[int]) -> int:\n    return sum(prices) * " + k + "\n\nprint(total(input().split()))", "def total(prices: list[int]) -> int:\n    return sum(prices) * " + k + "\n\nprint(total([int(w) for w in input().split()]))", [[n + " 4", String((n + 4) * k)], ["5", String(5 * k)]]],
+        ["main.py:4: error: Unsupported operand types for + (\"None\" and \"int\")  [operator]", "add " + k + " to what is in stock, counting a missing item as 0",
+          "stock: dict[str, int] = {\"tea\": " + n + "}\n\ndef after(name: str) -> int:\n    return stock.get(name) + " + k + "\n\nprint(after(input()))", "stock: dict[str, int] = {\"tea\": " + n + "}\n\ndef after(name: str) -> int:\n    return stock.get(name, 0) + " + k + "\n\nprint(after(input()))", [["tea", String(n + k)], ["cake", String(k)]]],
+        ["main.py:1: error: Missing return statement  [return]", "print `pass` for a mark of " + (30 + k) + " or more and `fail` for anything less",
+          "def grade(mark: int) -> str:\n    if mark >= " + (30 + k) + ":\n        return \"pass\"\n\nprint(grade(int(input())))", "def grade(mark: int) -> str:\n    if mark >= " + (30 + k) + ":\n        return \"pass\"\n    return \"fail\"\n\nprint(grade(int(input())))", [[String(30 + k), "pass"], [String(29 + k), "fail"]]]]);
+      return { prompt: "mypy says `" + w[0] + "`. Fix the program without changing its hints. It should " + w[1] + ".", starter: w[2],
+        cases: w[4].map(function (c) { return { stdin: c[0], out: c[1] }; }), rules: [avoid(/type:\s*ignore|\bAny\b/, "Fix it rather than silencing the checker.")], answer: w[3] }; } }
   } });
 })();
