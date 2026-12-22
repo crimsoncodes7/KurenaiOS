@@ -1164,6 +1164,7 @@
     if (document.documentElement.hasAttribute("data-focus"))
       document.documentElement.setAttribute("data-focus", v ? "minimised" : "stage");
     if (v) placeMini();
+    else { stageArt = null; render(); }   /* with a scene worn meanwhile */
     /* the setup page under a live session says so instead of offering a second start */
     if (v && store.state.ui.view === "focus") KOS.rerender();
   }
@@ -1279,8 +1280,7 @@
 
     /* ---- full stage ---- */
     stageEl.innerHTML = "";
-    /* the scene behind the stage (34m): one node kept across the ticks, so
-       the picture is never fetched or redrawn again; it never animates */
+    /* the scene behind the stage: one node kept across the ticks */
     if (stageArt) stageEl.appendChild(stageArt);
     else if (KOS.art) stageArt = KOS.art.layer(stageEl, "focus", { eager: true });
     /* SC-14: the scene on screen, so a bright room can carry its own scrim and glass */

@@ -385,7 +385,7 @@ step("nav: Collection keeps vaults primary and reaches the queue through Wishlis
   const active = document.querySelector("#subnav [data-ui~='shell.subnav-item'][data-state~='active']");
   if (!active || !active.getAttribute("aria-label").includes("Wishlist")) throw new Error("Wishlist nav state was not retained");
 });
-step("backup coverage: wishlist rides the localStorage state (exportJSON serialises it)", async () => {
+step("backup coverage: wishlist rides the localStorage state (snapshotFull serialises it)", async () => {
   const raw = JSON.parse(JSON.stringify(KOS.store.state));
   if (!raw.wishlist || !raw.wishlist.budget) throw new Error("wishlist not part of the serialised state");
   if (!Array.isArray(raw.wishlist.budget.history)) throw new Error("history not serialised");

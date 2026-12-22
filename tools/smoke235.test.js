@@ -42,10 +42,10 @@
    Run: node tools/smoke235.test.js                                        */
 "use strict";
 const fs = require("fs");
-const os = require("os");
 const path = require("path");
 const http = require("http");
-const { spawn, execFileSync, spawnSync } = require("child_process");
+const { spawnSync } = require("child_process");
+const { findChrome, launch } = require("./lib/chrome");
 
 const ROOT = path.join(__dirname, "..");
 const FIXED = Date.UTC(2026, 11, 14, 10, 0, 0);
@@ -54,16 +54,6 @@ const steps = [];
 function step(name, fn) { steps.push([name, fn]); }
 function assert(c, m) { if (!c) throw new Error(m); }
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-
-function findChrome() {
-  const c = [process.env.CHROME_PATH, "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
-    "/Applications/Chromium.app/Contents/Chromium"].filter(Boolean);
-  for (const p of c) if (fs.existsSync(p)) return p;
-  for (const n of ["google-chrome", "chromium", "chromium-browser"]) {
-    try { return execFileSync("which", [n]).toString().trim(); } catch (e) { /* next */ }
-  }
-  return null;
-}
 
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css",
   ".json": "application/json", ".png": "image/png", ".jpg": "image/jpeg", ".webp": "image/webp", ".svg": "image/svg+xml",
@@ -81,42 +71,6 @@ function serve() {
     fs.createReadStream(f).pipe(res);
   });
   return new Promise((r) => srv.listen(0, "127.0.0.1", () => r(srv)));
-}
-
-async function launch(chromePath) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "kos-smoke235-"));
-  const proc = spawn(chromePath, ["--headless=new", "--remote-debugging-port=0", "--user-data-dir=" + dir,
-    "--no-first-run", "--no-default-browser-check", "--disable-extensions", "--hide-scrollbars", "--mute-audio", "about:blank"],
-    { stdio: "ignore" });
-  let port = null;
-  for (let i = 0; i < 100 && !port; i++) {
-    await sleep(100);
-    try { port = +fs.readFileSync(path.join(dir, "DevToolsActivePort"), "utf8").split("\n")[0]; } catch (e) { /* wait */ }
-  }
-  if (!port) { proc.kill(); throw new Error("Chrome did not open its DevTools port"); }
-  const list = await fetch("http://127.0.0.1:" + port + "/json/list").then((r) => r.json());
-  const target = list.find((t) => t.type === "page");
-  const ws = new WebSocket(target.webSocketDebuggerUrl);
-  await new Promise((res, rej) => { ws.addEventListener("open", res, { once: true }); ws.addEventListener("error", rej, { once: true }); });
-  const pending = new Map();
-  let seq = 0;
-  ws.addEventListener("message", (ev) => {
-    const msg = JSON.parse(String(ev.data));
-    if (msg.id && pending.has(msg.id)) {
-      const { res, rej } = pending.get(msg.id); pending.delete(msg.id);
-      msg.error ? rej(new Error(msg.error.message)) : res(msg.result || {});
-    }
-  });
-  const send = (method, params = {}) => new Promise((res, rej) => {
-    const id = ++seq; pending.set(id, { res, rej }); ws.send(JSON.stringify({ id, method, params }));
-  });
-  async function evaluate(expression) {
-    const out = await send("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true, userGesture: true });
-    if (out.exceptionDetails) throw new Error(out.exceptionDetails.exception?.description || out.exceptionDetails.text);
-    return out.result?.value;
-  }
-  function close() { try { ws.close(); } catch (e) { /* gone */ } proc.kill(); setTimeout(() => { try { fs.rmSync(dir, { recursive: true, force: true }); } catch (e) { /* busy */ } }, 150); }
-  return { send, evaluate, close };
 }
 
 function makePrelude(mode) {
@@ -236,12 +190,15 @@ step("A · CO-05 / CO-11 / CO-12 / CO-34: Code desk analytics, hero focus, stage
       const hero = document.querySelector("[data-ui~='code.hero']");
       return {
         saH: Math.round(sa.getBoundingClientRect().height),
+        /* it ends with the card beside it (50d), with little room to spare */
+        ragged: Math.round(Math.abs(sa.getBoundingClientRect().bottom - sa.nextElementSibling.getBoundingClientRect().bottom)),
+        slack: Math.round(sa.getBoundingClientRect().height - sa.querySelector(".k-sa-grid").getBoundingClientRect().height - sa.querySelector(".k-card-head").getBoundingClientRect().height),
         tileRows: rows.length,
         shH: Math.round(sh.getBoundingClientRect().height),
         focusInHero: !!(foc && hero && hero.contains(foc))
       };
     })()`);
-    assert(mac.tileRows === 2 && mac.saH < 320, `CO-05 Mac ${label} analytics stretched: ${JSON.stringify(mac)}`);
+    assert(mac.tileRows === 2 && mac.ragged <= 2 && mac.slack < 170, `CO-05 Mac ${label} analytics stretched: ${JSON.stringify(mac)}`);
     assert(mac.shH <= 64 && mac.focusInHero, `CO-11 Mac ${label} stage-head/focus: ${JSON.stringify(mac)}`);
 
     await setVP(ch, 820, 1180, true);
@@ -793,8 +750,8 @@ step("Z · Boot JS <= 5,370,002 B, smoke230 & smoke119 ratchets, gen_lazy_index,
     if (failed) process.exitCode = 1;
     else console.log("\nSMOKE235 OK — " + steps.length + " steps");
   } finally {
-    if (chSample) chSample.close();
-    if (chEmpty) chEmpty.close();
+    if (chSample) await chSample.close();
+    if (chEmpty) await chEmpty.close();
     if (srv) srv.close();
   }
 })();

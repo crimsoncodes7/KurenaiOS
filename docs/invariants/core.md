@@ -384,4 +384,6 @@ Read this file before editing or testing anything in its domain.
     (kind `achievement`, id `ach:<badge>:<tier>`); pings are never in the
     ledger and come at most once per badge per 10 seconds, every step for a
     target of 20 or fewer, else each quarter of the tier's interval
-    (`state.ui.achPings`).
+    (`state.ui.achPings`). A badge or a source whose read throws counts as
+    not yet and is named in the console once a page load
+    (`KOS.achievements.fault`, smoke252 E); it never stops the others.

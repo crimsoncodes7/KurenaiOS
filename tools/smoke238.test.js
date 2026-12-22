@@ -35,10 +35,10 @@
    Run: node tools/smoke238.test.js                                        */
 "use strict";
 const fs = require("fs");
-const os = require("os");
 const path = require("path");
 const http = require("http");
-const { spawn, execFileSync, spawnSync } = require("child_process");
+const { spawnSync } = require("child_process");
+const { findChrome, launch } = require("./lib/chrome");
 
 const ROOT = path.join(__dirname, "..");
 const FIXED = Date.UTC(2026, 11, 14, 10, 0, 0);
@@ -47,16 +47,6 @@ const steps = [];
 function step(name, fn) { steps.push([name, fn]); }
 function assert(c, m) { if (!c) throw new Error(m); }
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-
-function findChrome() {
-  const c = [process.env.CHROME_PATH, "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
-    "/Applications/Chromium.app/Contents/Chromium"].filter(Boolean);
-  for (const p of c) if (fs.existsSync(p)) return p;
-  for (const n of ["google-chrome", "chromium", "chromium-browser"]) {
-    try { return execFileSync("which", [n]).toString().trim(); } catch (e) { /* next */ }
-  }
-  return null;
-}
 
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css",
   ".json": "application/json", ".png": "image/png", ".jpg": "image/jpeg", ".webp": "image/webp", ".svg": "image/svg+xml",
@@ -74,42 +64,6 @@ function serve() {
     fs.createReadStream(f).pipe(res);
   });
   return new Promise((r) => srv.listen(0, "127.0.0.1", () => r(srv)));
-}
-
-async function launch(chromePath) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "kos-smoke238-"));
-  const proc = spawn(chromePath, ["--headless=new", "--remote-debugging-port=0", "--user-data-dir=" + dir,
-    "--no-first-run", "--no-default-browser-check", "--disable-extensions", "--hide-scrollbars", "--mute-audio", "about:blank"],
-    { stdio: "ignore" });
-  let port = null;
-  for (let i = 0; i < 100 && !port; i++) {
-    await sleep(100);
-    try { port = +fs.readFileSync(path.join(dir, "DevToolsActivePort"), "utf8").split("\n")[0]; } catch (e) { /* wait */ }
-  }
-  if (!port) { proc.kill(); throw new Error("Chrome did not open its DevTools port"); }
-  const list = await fetch("http://127.0.0.1:" + port + "/json/list").then((r) => r.json());
-  const target = list.find((t) => t.type === "page");
-  const ws = new WebSocket(target.webSocketDebuggerUrl);
-  await new Promise((res, rej) => { ws.addEventListener("open", res, { once: true }); ws.addEventListener("error", rej, { once: true }); });
-  const pending = new Map();
-  let seq = 0;
-  ws.addEventListener("message", (ev) => {
-    const msg = JSON.parse(String(ev.data));
-    if (msg.id && pending.has(msg.id)) {
-      const { res, rej } = pending.get(msg.id); pending.delete(msg.id);
-      msg.error ? rej(new Error(msg.error.message)) : res(msg.result || {});
-    }
-  });
-  const send = (method, params = {}) => new Promise((res, rej) => {
-    const id = ++seq; pending.set(id, { res, rej }); ws.send(JSON.stringify({ id, method, params }));
-  });
-  async function evaluate(expression) {
-    const out = await send("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true, userGesture: true });
-    if (out.exceptionDetails) throw new Error(out.exceptionDetails.exception?.description || out.exceptionDetails.text);
-    return out.result?.value;
-  }
-  function close() { try { ws.close(); } catch (e) { /* gone */ } proc.kill(); setTimeout(() => { try { fs.rmSync(dir, { recursive: true, force: true }); } catch (e) { /* busy */ } }, 150); }
-  return { send, evaluate, close };
 }
 
 function makePrelude(mode) {
@@ -636,9 +590,9 @@ step("E · Routines & Daily Review: all 15 open findings + AA-04/PR-34/SH-12 ver
     KOS.dayReview.setConfig(orig);
     /* PR-15: no duplicate Templates header button */
     const dupTemplates = document.querySelectorAll("[data-ui~='routine.templates']").length;
-    /* PR-22: desktop 2-col layout with align-items: start */
+    /* PR-22: with nothing due the three cards share a row and end together (50d) */
     const todayGrid = document.querySelector(".k-rt-today");
-    const todayCs = todayGrid ? getComputedStyle(todayGrid) : null;
+    const todayFeet = todayGrid ? [...todayGrid.children].map((c) => c.getBoundingClientRect()) : [];
     /* PR-40: .k-rt-grow.k-ellipsis display:block and .k-rt-mark flex-shrink:0 */
     const threeEl = document.querySelector(".k-rt-three-mini .k-rt-grow.k-ellipsis");
     const markEl = document.querySelector(".k-rt-three-mini .k-rt-mark");
@@ -647,7 +601,7 @@ step("E · Routines & Daily Review: all 15 open findings + AA-04/PR-34/SH-12 ver
       ordered,
       due17Slot: due17 ? due17.slot : null,
       dupTemplates,
-      alignItems: todayCs ? todayCs.alignItems : null,
+      todayRagged: todayFeet.length ? Math.max(...todayFeet.map((r) => r.bottom)) - Math.min(...todayFeet.filter((r) => !todayFeet.some((o) => o.top >= r.bottom - 2 && o.left < r.right - 4 && o.right > r.left + 4)).map((r) => r.bottom)) : 999,
       threeDisplay: threeEl ? getComputedStyle(threeEl).display : "none",
       markShrink: markEl ? getComputedStyle(markEl).flexShrink : "none"
     };
@@ -655,7 +609,7 @@ step("E · Routines & Daily Review: all 15 open findings + AA-04/PR-34/SH-12 ver
   assert(revLogic.tplText.includes("Revision Block 24 is 11 days away.") && !revLogic.tplText.includes(".."), `AA-21/PR-38 failed: ${revLogic.tplText}`);
   assert(revLogic.ordered && revLogic.due17Slot === null, `PR-31 failed: ${JSON.stringify(revLogic)}`);
   assert(revLogic.dupTemplates === 0, `PR-15 duplicate Templates button present`);
-  assert(revLogic.alignItems === "start", `PR-22 .k-rt-today not align-items:start: ${revLogic.alignItems}`);
+  assert(revLogic.todayRagged <= 2, `PR-22 Routines' Today cards end apart: ${revLogic.todayRagged}px`);
   if (revLogic.threeDisplay !== "none") assert(revLogic.threeDisplay === "block" && revLogic.markShrink === "0", `PR-40 failed: ${JSON.stringify(revLogic)}`);
 
   /* 2. PR-05 / PR-30 / PR-19 / PR-29 & Review Sheet Escape/✕ focus restoration */
@@ -901,8 +855,8 @@ step("Z · Boot JS <= 5,370,002 B, per-file boot deltas <= 0 B, smoke230 & smoke
     if (failed) process.exitCode = 1;
     else console.log("\nSMOKE238 OK — " + steps.length + " steps");
   } finally {
-    if (chSample) chSample.close();
-    if (chEmpty) chEmpty.close();
+    if (chSample) await chSample.close();
+    if (chEmpty) await chEmpty.close();
     if (srv) srv.close();
   }
 })();

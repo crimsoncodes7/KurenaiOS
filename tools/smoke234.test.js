@@ -11,7 +11,7 @@
                            touch); iPhone XP bar spans full width on row 2
      B · HR-06 / HR-28     Daily goal '+N more' expands all directives & primary
                            CTA starts first unchecked; Routines '+N more habits'
-     C · HR-10 / GO-20 /   Home middle rows align-items:start & hide empty
+     C · HR-10 / GO-20 /   Home middle rows end together & hide empty
          HR-11             charts; Goals card prints unit once; Upcoming keeps
                            near exam visible with '+N more' & honest link label
      D · HR-15 / HR-20     Week's plan keeps 'Pacing →' on row 1, wraps titles,
@@ -33,10 +33,10 @@
    Run: node tools/smoke234.test.js                                        */
 "use strict";
 const fs = require("fs");
-const os = require("os");
 const path = require("path");
 const http = require("http");
-const { spawn, execFileSync, spawnSync } = require("child_process");
+const { spawnSync } = require("child_process");
+const { findChrome, launch } = require("./lib/chrome");
 
 const ROOT = path.join(__dirname, "..");
 const FIXED = Date.UTC(2026, 11, 14, 10, 0, 0);
@@ -45,16 +45,6 @@ const steps = [];
 function step(name, fn) { steps.push([name, fn]); }
 function assert(c, m) { if (!c) throw new Error(m); }
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-
-function findChrome() {
-  const c = [process.env.CHROME_PATH, "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
-    "/Applications/Chromium.app/Contents/Chromium"].filter(Boolean);
-  for (const p of c) if (fs.existsSync(p)) return p;
-  for (const n of ["google-chrome", "chromium", "chromium-browser"]) {
-    try { return execFileSync("which", [n]).toString().trim(); } catch (e) { /* next */ }
-  }
-  return null;
-}
 
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css",
   ".json": "application/json", ".png": "image/png", ".jpg": "image/jpeg", ".webp": "image/webp", ".svg": "image/svg+xml",
@@ -72,42 +62,6 @@ function serve() {
     fs.createReadStream(f).pipe(res);
   });
   return new Promise((r) => srv.listen(0, "127.0.0.1", () => r(srv)));
-}
-
-async function launch(chromePath) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "kos-smoke234-"));
-  const proc = spawn(chromePath, ["--headless=new", "--remote-debugging-port=0", "--user-data-dir=" + dir,
-    "--no-first-run", "--no-default-browser-check", "--disable-extensions", "--hide-scrollbars", "--mute-audio", "about:blank"],
-    { stdio: "ignore" });
-  let port = null;
-  for (let i = 0; i < 100 && !port; i++) {
-    await sleep(100);
-    try { port = +fs.readFileSync(path.join(dir, "DevToolsActivePort"), "utf8").split("\n")[0]; } catch (e) { /* wait */ }
-  }
-  if (!port) { proc.kill(); throw new Error("Chrome did not open its DevTools port"); }
-  const list = await fetch("http://127.0.0.1:" + port + "/json/list").then((r) => r.json());
-  const target = list.find((t) => t.type === "page");
-  const ws = new WebSocket(target.webSocketDebuggerUrl);
-  await new Promise((res, rej) => { ws.addEventListener("open", res, { once: true }); ws.addEventListener("error", rej, { once: true }); });
-  const pending = new Map();
-  let seq = 0;
-  ws.addEventListener("message", (ev) => {
-    const msg = JSON.parse(String(ev.data));
-    if (msg.id && pending.has(msg.id)) {
-      const { res, rej } = pending.get(msg.id); pending.delete(msg.id);
-      msg.error ? rej(new Error(msg.error.message)) : res(msg.result || {});
-    }
-  });
-  const send = (method, params = {}) => new Promise((res, rej) => {
-    const id = ++seq; pending.set(id, { res, rej }); ws.send(JSON.stringify({ id, method, params }));
-  });
-  async function evaluate(expression) {
-    const out = await send("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true, userGesture: true });
-    if (out.exceptionDetails) throw new Error(out.exceptionDetails.exception?.description || out.exceptionDetails.text);
-    return out.result?.value;
-  }
-  function close() { try { ws.close(); } catch (e) { /* gone */ } proc.kill(); setTimeout(() => { try { fs.rmSync(dir, { recursive: true, force: true }); } catch (e) { /* busy */ } }, 150); }
-  return { send, evaluate, close };
 }
 
 function makePrelude(mode) {
@@ -378,14 +332,14 @@ async function main() {
         const chart = document.querySelector("[data-ui~='home.week']");
         const foot = document.querySelector(".k-upnext-foot");
         return {
-          midAlign: mid && getComputedStyle(mid).alignItems,
-          pairAlign: pair && getComputedStyle(pair).alignItems,
+          /* the two rows' cards end together (invariant 50d; smoke254 has every page) */
+          ragged: [mid, pair].map((g) => { const by = {}; [...g.children].forEach((c) => { const r = c.getBoundingClientRect(); if (r.height) (by[Math.round(r.top)] = by[Math.round(r.top)] || []).push(r.bottom); }); return Math.max(...Object.values(by).map((b) => Math.max(...b) - Math.min(...b))); }),
           chartHidden: !!(chart && chart.hidden && chart.getBoundingClientRect().height === 0),
           footMarginTop: foot && getComputedStyle(foot).marginTop
         };
       })()`);
-      assert(emp.midAlign === "start" && emp.pairAlign === "start" && emp.chartHidden,
-        "HR-10: Empty Home stretched cards or rendered empty Study hours chart: " + JSON.stringify(emp));
+      assert(emp.ragged.every((d) => d <= 2) && emp.chartHidden,
+        "HR-10: Empty Home's cards stop short of their row, or an empty Study hours chart shows: " + JSON.stringify(emp));
 
       /* HR-10: reportcard hides empty chart when chartDays is false */
       const rcHide = await ch.evaluate(`(async () => {
@@ -562,9 +516,10 @@ async function main() {
           const last = c.lastElementChild ? c.lastElementChild.getBoundingClientRect() : r;
           return { title: c.getAttribute("aria-label"), h: Math.round(r.height), emptyTail: Math.round(r.bottom - last.bottom) };
         });
-        return { isMasonry: !!m, align: m && getComputedStyle(m).alignItems, cards };
+        const feet = m ? [...m.children].map((c) => Math.round(c.lastElementChild.getBoundingClientRect().bottom)) : [];
+        return { isMasonry: !!m, ragged: Math.max(...feet) - Math.min(...feet), cards };
       })()`);
-      assert(hr25.isMasonry && hr25.align === "start" && hr25.cards.every((c) => c.emptyTail < 60),
+      assert(hr25.isMasonry && hr25.ragged <= 2 && hr25.cards.every((c) => c.emptyTail < 60),
         "HR-25: Thin weekly report still stretches cards with dead space: " + JSON.stringify(hr25));
 
       /* HR-14: Story player header controls at Mac 1440, iPad landscape 1180, iPad portrait 820, iPhone 402 & 375 */
@@ -790,8 +745,8 @@ async function main() {
       console.log(`\nSMOKE234 PASS — ${steps.length} / ${steps.length} steps`);
     }
   } finally {
-    ch.close();
-    chEmpty.close();
+    await ch.close();
+    await chEmpty.close();
     srv.close();
   }
 }

@@ -149,7 +149,7 @@
     }
 
     /* ---------------- the account's copy arriving (41b) ---------------- */
-    function count(n, one, many) { return KOS.ui.num(n) + " " + (n === 1 ? one : many); }
+    var count = KOS.ui.plural;
     function arriving(email) {
       answer("signin");
       head.querySelector(".k-wel-name").textContent = "Bringing your data";
@@ -163,8 +163,8 @@
         var done = !!(KOS.cloudsync && KOS.cloudsync.settled && KOS.cloudsync.settled());
         var s = store.state, topics = Object.keys(s.progress || {}).length, cards = Object.keys(s.srs || {}).length;
         var rows = [
-          ["Your study", done ? count(topics, "topic", "topics") + " · " + count(cards, "card", "cards") : "on its way"],
-          ["Collection", media == null ? "on its way" : count(media, "title", "titles")],
+          ["Your study", done ? count(topics, "topic") + " · " + count(cards, "card") : "on its way"],
+          ["Collection", media == null ? "on its way" : count(media, "title")],
           ["Sessions and routines", done ? count((s.sessions || []).length, "entry", "entries") : "on its way"]
         ];
         list.innerHTML = "";

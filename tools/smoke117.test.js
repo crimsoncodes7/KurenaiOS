@@ -34,6 +34,11 @@
          and nothing throws. The Governor's page and Home draw afterwards
          with everything worn.
 
+     E · EVERY SURFACE IT CLAIMS: the shop's preview says where a kind shows
+         (WHERE in governor-ui.js). Each item, once worn, is found on each of
+         those surfaces as drawn, and the one worn before it is gone. A kind
+         or a caption changed there must be changed in SURFACES here.
+
    RATCHETED: tools/baselines/smoke117-cosmetics.json holds today's
    violations (item or pattern · problem). The suite fails only on one not
    listed, and lists baseline entries that no longer occur.
@@ -45,6 +50,7 @@
 const fs = require("fs");
 const path = require("path");
 const { boot } = require("./lib/app-harness");
+const { seedAccount } = require("./lib/seed");
 
 const ROOT = path.join(__dirname, "..");
 const BASELINE = path.join(ROOT, "tools", "baselines", "smoke117-cosmetics.json");
@@ -256,6 +262,64 @@ step("D · buy and wear every item in the shop; it is owned, worn and drawn", as
   }
   assert(sold.length > 50, "pressed Buy on every item sold (" + sold.length + ")");
   console.log("       bought and wore " + sold.length + " items; app errors during the run: " + (app.errors.length - before));
+});
+
+/* kind -> [the shop's caption, {surface: [what to show, where the item is drawn]}] */
+const attrs = (sel) => [...app.document.querySelectorAll(sel)].flatMap((n) => [n, ...n.querySelectorAll("*")]).flatMap((n) => [...n.attributes].map((a) => a.value)).join("\n");
+const page = (view, arg) => () => K.show(view, arg);
+const drawnAs = (it) => "assets/app/img/" + it.art + ".webp";
+const SURFACES = {
+  outfit: ["On the Assistant panel and the Stage", { "the Assistant": [page("assistant"), (it) => attrs("#main").includes("app/img/" + it.art + ".webp")],
+    "the shop's Stage": [page("governor", "shop"), (it) => attrs("[data-ui~='gov.treasury']").includes(drawnAs(it))] }],
+  scene: ["Behind the Focus timer", { "the running Focus timer, opened again": [() => { const press = (h) => app.document.querySelector("[data-ui~='" + h + "']").click(); press("focus.minimise"); press("focus.expand"); }, (it) => app.document.querySelector("[data-ui~='focus.stage']").getAttribute("data-scene") === it.scene && attrs("[data-ui~='focus.stage']").includes(drawnAs(it))] }],
+  hall: ["Behind the Shrine's rank 01", { "the Shrine": [page("shrine"), (it) => attrs("[data-ui~='shrine.hall']").includes(drawnAs(it))] }],
+  banner: ["Your profile banner and the Seat's stage", { "the Seat": [page("governor"), (it) => attrs("[data-ui~='gov.seat']").includes(drawnAs(it))] }],
+  finish: ["Your shared cards", { "the share card": [page("home"), (it) => K.reportShare.finishItem() === G.item(it.id) && K.reportShare.finishChoices().some((c) => c.id === it.id)] }],
+  avatar: ["Your portrait, everywhere it shows", { "the rail": [page("home"), (it) => attrs("#hud").includes(drawnAs(it))], "Home": [page("home"), (it) => attrs("#main").includes(drawnAs(it))],
+    "the Seat": [page("governor"), (it) => attrs("[data-ui~='gov.seat']").includes(drawnAs(it))] }],
+  frame: ["Round your portrait", { "the rail": [page("home"), (it) => attrs("#hud").split("\n").includes(it.id)], "Home": [page("home"), (it) => attrs("#main").split("\n").includes(it.id)],
+    "the Seat": [page("governor"), (it) => attrs("[data-ui~='gov.seat']").split("\n").includes(it.id)] }],
+  seal: ["Your portrait's badge · the share card", { "the Seat's portrait": [page("governor"), (it) => attrs("[data-ui~='gov.seat']").includes(drawnAs(it))],
+    "the share card": [page("home"), (it) => (G.sealMark() || {}).art === drawnAs(it)] }],
+  shelfskin: ["The Books shelf", { "the shelf": [page("books"), (it) => { const n = app.document.querySelector("[data-ui~='books.shelves']"); return !!n && n.getAttribute("data-skin") === it.id && decodeURIComponent(n.getAttribute("style") || "").includes(drawnAs(it)); }] }],
+  shrinestyle: ["The Shrine's cards", { "the Shrine": [page("shrine"), (it) => { const n = app.document.querySelector("[data-ui~='shrine.hall']"); return !!n && n.getAttribute("data-skin") === it.id && (n.getAttribute("style") || "").includes(drawnAs(it)); }] }],
+  paper: ["New notebooks start on it", { "a new notebook": [page("home"), (it) => K.ink.blankPage("smoke117:" + it.id).paper === it.paper] }],
+  penset: ["New strokes are written in it", { "a new stroke": [page("home"), (it) => K.inkUI.withSet({}).ps === it.penset] }],
+  theme: ["The whole app", { "the page": [page("home"), (it) => app.document.documentElement.dataset.theme === it.theme] }]
+};
+/* how each kind is worn, as the Wardrobe does it */
+const PUT = {
+  seal: (it) => G.setSeal(it.id), theme: (it) => G.setTheme(it.theme), shelfskin: (it) => G.setShelfSkin(it.id), shrinestyle: (it) => G.setShrineStyle(it.id),
+  frame: (it) => { K.store.state.governor.avatar.frame = it.id; K.refreshHUD(); }, banner: (it) => G.setBanner(it.id),
+  avatar: (it) => { Object.assign(K.store.state.governor.avatar, { kind: "art", art: it.id }); K.refreshHUD(); }
+};
+step("E · each item is drawn on every surface the shop names", async () => {
+  const gui = read("js/modules/governor-ui.js"), where = new Function("return " + /var WHERE = (\{[\s\S]*?\});/.exec(gui)[1])();
+  Object.keys(where).forEach((k) => { if (k === "lab" || k === "unlock") return; assert(SURFACES[k], "SURFACES has " + k); assert(SURFACES[k][0] === where[k], "the shop now says " + k + " shows \"" + where[k] + "\": check SURFACES." + k); });
+  await seedAccount(app); await app.settle();
+  const g = K.store.state.governor;
+  g.themeFollow = false; g.seal = null; g.banner = null; g.shelfSkin = null; g.shrineStyle = null;
+  ["outfit", "scene", "hall", "finish", "paper", "penset"].forEach((k) => G.wear(k, null));
+  (K.store.state.media = K.store.state.media || {}).books = { tab: "physical", physLayout: "shelf", layout: "grid", sort: "updated" };
+  K.focus.start({ kind: "study", mode: "custom", workMin: 25, breakMin: 5 }); await app.settle();
+  assert(app.document.querySelector("[data-ui~='focus.stage']"), "a Focus session is on screen");
+  let n = 0;
+  for (const kind of Object.keys(SURFACES)) {
+    let last = null;
+    for (const it of cat.filter((x) => x.kind === kind && !x.retired)) {
+      (PUT[kind] || ((x) => G.wear(kind, x.id)))(it);
+      for (const [name, [show, drawn]] of Object.entries(SURFACES[kind][1])) {
+        K.show("notifications"); show(); let ok = false;
+        for (let i = 0; i < 12 && !ok; i++) { await app.settle(); try { ok = !!drawn(it); } catch (e) { ok = false; } }
+        n++;
+        if (!ok) violate(it.id + " · not drawn on " + name);
+        else if (last && drawn(last)) violate(last.id + " · still on " + name + " after " + it.id);
+      }
+      last = it;
+    }
+  }
+  assert(n > 100, "the surfaces were looked at (" + n + ")");
+  console.log("       " + n + " items × surfaces looked at");
 });
 
 step("the ratchet: no new cosmetics violation", () => {

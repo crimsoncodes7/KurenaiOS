@@ -171,19 +171,12 @@
   }
 
   /* ============================================================
-     THE DIALOG PRIMITIVE  (Category 7 Phase B — audit G-10/G-11/U-03/U-04)
+     THE DIALOG PRIMITIVE
 
-     Before this, every one of the app's ~30 modals was a bare <div> on a
-     scrim: no role="dialog", no aria-modal, no accessible name, no focus
-     trap (Tab from the last control walked off into the page behind), no
-     body scroll lock, and no focus restoration on close. Screen-reader
-     users could not tell a modal had opened; keyboard users fell behind
-     the scrim and could not get back.
-
-     openDialog() is now the ONE way a modal enters the document. It takes
-     an overlay the caller has already built — the visual design of each
-     modal stays exactly where it was — and adds the behaviour every dialog
-     must have. There is deliberately no styling here.
+     The ONE way a modal enters the document (invariant 49). It takes an
+     overlay the caller has built and adds what every dialog must have:
+     role, name, focus trap, scroll lock, Escape, and focus back to the
+     control that opened it. No styling here.
 
      opts:
        label        accessible name when the modal has no visible heading
@@ -192,12 +185,21 @@
        initialFocus element to focus on open (default: the first control
                     that is not destructive, else the box itself)
        escape       false to opt out of Escape-closes (a nested cropper)
+       returnFocus  where focus goes on close (default: what opened it)
        onClose      run when the dialog leaves the document, however it left
      ============================================================ */
   var dialogStack = [];
   var dlgSeq = 0;
   var FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]),' +
     ' select:not([disabled]), textarea:not([disabled]), summary, [tabindex]:not([tabindex="-1"])';
+
+  /* Safari does not focus a clicked button: focus stays on the page or a
+     box around it. So the last control clicked is the opener then; a key
+     press forgets it (the keyboard's focus is always the real one). */
+  var clicked = null;
+  function pressed(e) { clicked = e.type === "click" && e.target.closest ? e.target.closest(FOCUSABLE) : null; }
+  document.addEventListener("click", pressed, true);
+  document.addEventListener("keydown", pressed, true);
 
   function focusablesIn(root) {
     return Array.prototype.filter.call(root.querySelectorAll(FOCUSABLE), function (n) {
@@ -212,12 +214,11 @@
   function openDialog(overlay, opts) {
     opts = opts || {};
     var box = overlay.querySelector("[data-ui~='ui.dialog'], [data-ui~='ui.confirm'], [data-dialog-box]") || overlay;
-    var restoreTo = document.activeElement;
-    /* every dialog gets the shared frame and its hooks, however it was
-       built — idempotent for markup that already carries them */
+    var restoreTo = opts.returnFocus || document.activeElement;
+    if (!opts.returnFocus && clicked && restoreTo && restoreTo.contains(clicked)) restoreTo = clicked;
+    /* the shared frame and hooks, however the dialog was built */
     overlay.classList.add("k-dialog-overlay");
     if (box !== overlay) box.classList.add("k-dialog");
-    /* the hooks every dialog carries, however it was built */
     function hook(n, h) { var v = n.getAttribute("data-ui") || ""; if ((" " + v + " ").indexOf(" " + h + " ") === -1) n.setAttribute("data-ui", (v + " " + h).trim()); }
     hook(overlay, "ui.dialog-overlay");
     if (box !== overlay) hook(box, "ui.dialog");
@@ -234,10 +235,8 @@
         box.setAttribute("aria-label", opts.label);
       }
     }
-    /* the page behind must not scroll under the scrim, and must not lose
-       its scroll position when the dialog closes (that is why this is an
-       attribute cleared with the last dialog, not an inline style stashed
-       per dialog) */
+    /* the page behind must not scroll, nor lose its place when the dialog
+       closes: an attribute cleared with the last dialog */
     document.documentElement.setAttribute("data-scroll-lock", "");
 
     function onKey(e) {
@@ -289,10 +288,9 @@
     dialogStack.push(rec);
     document.addEventListener("keydown", onKey, true);
 
-    /* teardown must run however the dialog left: overlay.remove(), a
-       parent removeChild, or a whole-subtree replacement. One observer on
-       body catches all three; the remove() wrapper keeps it synchronous
-       for the common path (and for jsdom, where observers are async). */
+    /* teardown runs however the dialog left the document: one observer on
+       body catches every way, and the remove() wrapper keeps the common
+       path synchronous (and jsdom, where observers are async). */
     var nativeRemove = overlay.remove;
     overlay.remove = function () { teardown(); overlay.remove = nativeRemove; return nativeRemove.call(overlay); };
     if (typeof window.MutationObserver === "function") {
@@ -384,14 +382,15 @@
     openDialog(overlay, { labelledBy: title, initialFocus: opts.danger ? cancelBtn : confirmBtn });
   }
 
-  /* ---- number formatting (audit U-27) ----
-     "12344 gold" everywhere. One helper, used by the HUD, the hero and the
-     Gold Shop, so a balance never reads as a raw integer again. */
+  /* ---- numbers in text: never a raw integer ---- */
   function num(n) {
     var v = Number(n);
     if (!isFinite(v)) return String(n);
     return v.toLocaleString(undefined, { maximumFractionDigits: Math.abs(v) < 10 && v % 1 ? 1 : 0 });
   }
+
+  /* "1 card", "1,200 cards"; pass the plural when it is not one + "s" */
+  function plural(n, one, many) { return num(n) + " " + (n === 1 ? one : many || one + "s"); }
 
   /* a PERSISTENT notice across the top of the page, for what a toast is too
      brief for: data at risk (the state document's storage, store.js RC5).
@@ -438,7 +437,7 @@
   function scrollBehavior() { return reducedMotion() ? "auto" : "smooth"; }
   function gold(n) { return "\u25C6 " + num(n); }
   KOS.ui = { el: el, toast: toast, flashSaved: flashSaved, esc: esc, debounce: debounce, bytes: bytes,
-    confirm: confirmModal, openDialog: openDialog, topDialog: topDialog, closeDialogs: closeDialogs, num: num,
+    confirm: confirmModal, openDialog: openDialog, topDialog: topDialog, closeDialogs: closeDialogs, num: num, plural: plural,
     setClass: setClass, state: state, hasState: hasState, hookify: hookify, hook: hook, banner: banner,
     reducedMotion: reducedMotion, scrollBehavior: scrollBehavior, gold: gold };
   /* notices the store raised before this file loaded */
@@ -901,6 +900,7 @@
     if (!openMenu) return;
     var m = openMenu;
     openMenu = null;
+    clicked = m.btn;   /* a dialog its item opens goes back to the button */
     document.removeEventListener("keydown", m.onKey, true);
     document.removeEventListener("pointerdown", m.onDown, true);
     window.removeEventListener("resize", m.onDismiss, true);

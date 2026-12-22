@@ -24,11 +24,11 @@ chronological diary here.
   before it, with what it shipped, its immutable URL and its branch, is in
   [`docs/RELEASES.md`](docs/RELEASES.md), newest first; a new release adds
   its entry there and changes only this line and the next here.
-- Service-worker version: `kos-qol-20`
-- Budgets the gate holds: boot JS 5,353,382 B (cap 5,370,002 B, and smoke242
-  holds it at 5,353,395 B); smoke119 0 CSS collisions; smoke230 9 touch
+- Service-worker version: `kos-qol-21`
+- Budgets the gate holds: boot JS 5,346,528 B (cap 5,370,002 B, and smoke242
+  holds it at 5,346,528 B); smoke119 0 CSS collisions; smoke230 9 touch
   keys / 64 controls. They only go down.
-- Required smoke gate: 227 / 227 suites (`""`, 2–156, 160–164, 180–238, 240–242 and 244–247) — `npm test`;
+- Required smoke gate: 234 / 234 suites (`""`, 2–156, 160–164, 180–238, 240–242 and 244–254) — `npm test`;
   what each suite holds: [`docs/SMOKE.md`](docs/SMOKE.md). New suites on this
   account are numbered from 180 (see `docs/HANDOFF.md`).
 - Backend as deployed (20 November 2026, the server-function clean-ups
@@ -54,6 +54,26 @@ chronological diary here.
 - Working from another Claude account or machine: [`docs/HANDOFF.md`](docs/HANDOFF.md)
   and the shared project memory in [`docs/memory/`](docs/memory/MEMORY.md).
 
+## Working rules
+
+For every contributor, person or agent. [`docs/REVIEW.md`](docs/REVIEW.md) is the
+checklist a change is reviewed against.
+
+1. **Ask before building** what nobody asked for. A fault found on the way is
+   reported, and fixed only when it is part of the task.
+2. **Reuse before writing.** Look in `js/core/ui.js`, `KOS.a11y` and the
+   registries (`KOS.subjects`, `KOS.stores`, `KOS.views`) first; smoke251 fails on
+   a new private copy of a shared helper.
+3. **Tokens only** for colours, z-index and widths (invariants 26a, 47, 70;
+   smoke250).
+4. **Read, then cite, the invariant a change touches.** A change that alters one
+   rewrites it in the same commit.
+5. **Check every device the change reaches:** Mac, iPad both ways up, Split View
+   and a phone, by touch and by keyboard.
+6. **What could not be read is not empty.** Never replace or delete stored data
+   because a read failed (invariant 7).
+7. **Keep Help and What's new in step** with what a page shows (invariant 169).
+
 ## Run, test and deploy
 
 There is no build step or bundler. Classic script tags allow `index.html` to run
@@ -63,7 +83,7 @@ from `file://`. Use HTTP for PWA, cloud and browser-audit work.
 python3 tools/dev_server.py 8765       # http.server with no-store, so edits show on one reload
 npm install jsdom fake-indexeddb       # test-only dependencies, once
 npm test                               # the whole smoke gate in parallel (tools/run_smoke.mjs; --skip, --repeat)
-for i in "" {2..156} {160..164} {180..238} {240..242} {244..247}; do node "tools/smoke${i}.test.js"; done   # the same, one at a time
+for i in "" {2..156} {160..164} {180..238} {240..242} {244..254}; do node "tools/smoke${i}.test.js"; done   # the same, one at a time
 node tools/fill_check.mjs              # every figure and part to fill in (5.19): figures compile, SQL runs, predicts run
 node tools/fig_lint.mjs                # every question shows what it points at; drawings have a drawn scheme (89c; --suggest, --json)
 node tools/fig_shot.mjs OUT.png KEY…   # screenshot a topic's figures and scheme figures (--paper ID, --deep ID, --spec FILE)
@@ -220,13 +240,15 @@ non-navigation redraw path.
   (every part but the stored files, `"kos_layout":"lines"`) and ONE LINE PER
   FILE, each file's content read in 3 MB slices and made base64 a slice at a
   time into a Blob (`KOS.attach.exportEach`), so no file is ever one string;
-  the restore and its confirm read the first line alone and then one file
-  line at a time (`KOS.attach.importBegin`/`importOne`). A part that cannot be
+  the confirm reads the first and last lines, the restore then one file
+  line at a time (`KOS.attach.importBegin`/`importOne`). The last line names
+  files that could not be read; such a backup, or one cut short, adds what
+  it holds and removes nothing (smoke150 D3). A part that cannot be
   read is NAMED (`missing`: in the file, the export's answer and the
   restore's report) instead of no backup being made (`snapshotFull(cb,
   {partial: true, files: false})`); a CHECKPOINT never asks for that and stays
-  all or nothing. The checkpoints themselves (`KOS.backup`) are still one
-  string each: the known limit for a very large file set.
+  all or nothing. The checkpoints themselves (`KOS.backup`) are kept in
+  chunks of about a megabyte (AP-90).
 
 ### Primary ownership map
 
@@ -279,7 +301,7 @@ domain file AND its line here, in the same commit.
 *Achievements, the Badge Wall*
 - **161** Badges read their owner's record and never pay or track anything new; progress is never stored, only the earned tier.
 - **162** An earned badge tier is never taken back, and the cloud merge treats earned and monthly rollup values monotonically.
-- **163** Badge evaluation is quiet and once: owner events re-measure only their badges, first sweeps are silent, and each tier earned is one notification.
+- **163** Badge evaluation is quiet and once: owner events re-measure only their badges, first sweeps are silent, and each tier earned is one notification; a badge that cannot be read is named in the console once.
 
 
 ### `sync.md`
@@ -292,7 +314,7 @@ domain file AND its line here, in the same commit.
 - **33b** `focus.active` is per device and owned by one tab through the `kos-focus` lock; it must never land on another device.
 - **33c** Many tabs share one state document: saves run under `kos-state-write` with a three-way merge; shared changes use `KOS.store.transact`.
 - **33d** A cloud document lands in one step: one tab cycles at a time, the local copy is kept first, and merge and replace run in one `KOS.store.transact`.
-- **34** Empty remote state cannot overwrite meaningful local data; first link is automatic and only after a verified checkpoint.
+- **34** Empty remote state cannot overwrite meaningful local data; first link is automatic and only after a verified checkpoint; a restore deletes from the account only what it replaced whole.
 - **35** The publishable key is public and RLS is the boundary; never commit or log a token or service-role key, and keep sessions out of backups.
 - **36** Attachment metadata and binaries sync automatically to the private bucket; a `local` file never leaves and only explicit Delete removes remotes.
 - **36a** A no-op merge never restamps `updatedAt`; `merge()` compares material fields so unchanged rows are not re-uploaded.
@@ -305,7 +327,7 @@ domain file AND its line here, in the same commit.
 
 *Media schema, storage and sync*
 - **6** `mediadb.normalise()` is the schema gate; new query axes need a DB version, migration and indexes, and `syncId` stays stable.
-- **7** Every database uses its designated store with the data-namespace suffix and is listed in `KOS.stores`; backups exclude every credential.
+- **7** Every database uses its designated store with the data-namespace suffix and is listed in `KOS.stores`, which the backup, its restore and the checkpoints read; a part a backup could not read is kept, never emptied; backups exclude every credential.
 - **8** Vaults and search never read an unbounded collection; use indexes, cursor caps and 60-entry lazy batches.
 - **9** Pull sync owns list state but preserves the manual layer and local crop/source pairs; AniList-held lists follow the pull, app-only lists union.
 - **10** VN and Game progress is derived from one source via `mediadb.vnSource()`; never store a parallel progress value; a route counts only when cleared.
@@ -359,11 +381,12 @@ domain file AND its line here, in the same commit.
 - **46** Calendar category colour flows through `--ev-hue` everywhere.
 - **47** Only five width breakpoints exist (1240, 1080, 860, 700, 560); other reflow needs are handled intrinsically.
 - **48** Within a component, media query tiers are written widest-first.
-- **49** `KOS.ui.openDialog()` is the only modal insertion route; danger dialogs focus Cancel and never confirm on Enter.
+- **49** `KOS.ui.openDialog()` is the only modal insertion route; danger dialogs focus Cancel and never confirm on Enter; focus goes back to what opened it, in Safari too.
 - **50** Repeated UI uses the shared `KOS.ui` primitives (tabs, scroller, pageHeader and so on), and horizontal overflow must be declared.
 - **50a** A page description is the page header's one-line sub-line via `KOS.ui.pageHeader({sub})`, never a paragraph.
 - **50b** An in-page workspace switcher rides the page header's action slot and never restates the section nav.
 - **50c** `statTile` is for a genuine metric strip; a few week or page facts go on the section header's sub-line instead.
+- **50d** Cards side by side in one row end on one line: the row stretches and the short card uses its room (smoke254).
 *Category 7 Study and Collection*
 - **51** The specification spine is Study's only section list and owns expansion, current-location marking and the compact drawer.
 - **52** Topic pages are content-first with one header, one static study-nav row and one inspector as the sole state surface.
@@ -387,12 +410,13 @@ domain file AND its line here, in the same commit.
 - **67** A card with interactive descendants is not an ARIA button; use native buttons or `KOS.a11y.activate()`.
 - **68** Placeholder or state text is not an accessible name, and `el()` omits null or undefined attributes.
 - **69** Visual hit areas are at least 32px (44px on coarse pointers) without overlapping invisible targets; round controls stay circular; smoke230 ratchets it on touch.
-- **70** Stacking uses the shared `--z-*` tokens, accounting for ancestor stacking contexts.
+- **70** Stacking uses the shared `--z-*` tokens, accounting for ancestor stacking contexts; a plain −3 to 4 orders things inside one component only.
 - **71** `KOS.search.run()` is a pure read across user data and never searches credentials, provider logs, sessions or Assistant audits.
 - **71a** Assistant tools cover every domain but never read credentials or audit logs; topic-material edits wait for an approval card.
 - **71b** A scheduled Assistant message runs read-only and isolated, once per day, with the day claimed after a pull and before the model call.
 *The redraw policy, the view lifecycle and sessions in progress*
 - **164** Background changes reach a page only through `KOS.rerender` naming what moved, and each view declares the state keys it reads.
+- **164a** A restore, a cloud document and another tab's write send one `kos-state-replaced` event; each part that remembers something listens, and no caller keeps a list.
 - **165** A change the page reads is never applied under the reader: task pages hold it behind a chip until a safe point or Refresh.
 - **166** Each render has a life: `KOS.show` disposes the previous page first, and navigation closes dialogs and asks before losing unsaved work.
 - **167** A session in progress is one ledger entry found by `metrics.sid`, paid only by difference via `KOS.sessions.upsert`, and resumable per device.

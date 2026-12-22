@@ -22,7 +22,7 @@
     var days = Math.floor((Date.now() - ts) / 864e5);
     return days <= 0 ? "today" : days === 1 ? "yesterday" : days + " days ago";
   }
-  function plural(n, one, many) { return KOS.ui.num(n) + " " + (n === 1 ? one : (many || one + "s")); }
+  var plural = KOS.ui.plural;
   function arrLen(v) { return Array.isArray(v) ? v.length : v && typeof v === "object" && Array.isArray(v.items) ? v.items.length : 0; }
 
   var jumped = null;
@@ -93,9 +93,11 @@
           if (!stOf) { file.value = ""; KOS.ui.toast("That file is not a KurenaiOS backup.", true); return; }
           var when = data.exportedAt ? new Date(data.exportedAt).toLocaleString("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "an unknown date";
           var n = function (st) { return st && Array.isArray(st.sessions) ? st.sessions.length : 0; };
+          /* a Collection the backup could not read is not "0 titles": it is kept (Phase 5) */
+          var noMedia = data.state && (!data.mediaEntries || (data.missing || []).some(function (m) { return m && m.part === "mediaEntries"; }));
           var titles = function (x) { return Array.isArray(x) ? x.length : 0; };
           KOS.ui.confirm({ danger: true, title: "Replace everything on this device?", confirm: "Replace with this backup", mark: "替",
-            body: "The backup is from " + when + ": " + n(stOf) + " sessions and " + titles(data.mediaEntries) + " Collection titles. " +
+            body: "The backup is from " + when + ": " + n(stOf) + " sessions and " + (noMedia ? "no Collection, so the one here stays. " : titles(data.mediaEntries) + " Collection titles. ") +
               "This device has " + n(store.state) + " sessions now. A copy of this device is saved and checked first, " +
               "and if cloud sync is on, the restored data replaces the cloud's on the next sync." },
             function () { restoreNow(picked); },
@@ -132,7 +134,7 @@
           importBtn.textContent = "Import backup…";
           file.value = "";
           if (err) { KOS.ui.toast("Import failed: " + err.message, true); return; }
-          afterRestore();
+          KOS.show("home");
           reportToast(report);
         });
     }
@@ -275,7 +277,7 @@
         KOS.ui.toast("Saving a copy of this device first…");
         /* importFull re-baselines the cloud itself (noteRestore) */
         KOS.backup.restoreSafe(r.id).then(function () {
-          afterRestore();
+          KOS.show("home");
           KOS.ui.toast("Restored the checkpoint from " + when + ".", false, { label: "Details", run: function () { KOS.show("data"); } });
         }).catch(function (e) { KOS.ui.toast((e && e.message) || String(e), true); });
       });
@@ -302,19 +304,6 @@
       (r.missing || []).length ? el("p", { class: "k-bk-note", "data-tone": "danger", text: "Not restored: " + r.missing.join("; ") + "." }) : null,
       r.kind === "restore" ? el("p", { class: "k-bk-note", text: "If cloud sync is on, this restore became your account's copy at the next sync." }) : null
     ].filter(Boolean));
-  }
-  /* AA-17: a restore replaced the state and the stores in place. What this
-     page load holds in memory follows before Home is drawn: the rail's
-     profile card, the theme and cosmetics, the Files index, the ink index
-     and every page's kept place. */
-  function afterRestore() {
-    try { if (KOS.governor && KOS.governor.applyCosmetics) KOS.governor.applyCosmetics(); } catch (e) { /* cosmetic */ }
-    if (KOS.refreshHUD) KOS.refreshHUD();
-    if (KOS.refreshRailCounters) KOS.refreshRailCounters();
-    if (KOS.files && KOS.files.refresh) KOS.files.refresh(function () {});
-    if (KOS.ink && KOS.ink._reset) KOS.ink._reset();
-    if (KOS.view && KOS.view.forget) KOS.view.forget();
-    KOS.show("home");
   }
   function resetDialog(exportBtn) {
     var input = el("input", { type: "text", class: "k-input k-bk-type", autocomplete: "off", spellcheck: "false",

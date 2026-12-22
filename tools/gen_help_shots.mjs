@@ -15,12 +15,12 @@
    blocked, so covers are the app's own placeholders and no third-party art
    is ever in a picture; pages the Sample account leaves thin are filled in
    memory here, never in js/core/sample.js. */
-import { spawn } from "node:child_process";
+import { createRequire } from "node:module";
 import { createServer } from "node:http";
-import { existsSync, readFileSync, readdirSync, writeFileSync, mkdtempSync, rmSync, statSync, createReadStream, mkdirSync, unlinkSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { existsSync, readFileSync, readdirSync, writeFileSync, statSync, createReadStream, mkdirSync, unlinkSync } from "node:fs";
 import path from "node:path";
 import vm from "node:vm";
+const { findChrome, launch } = createRequire(import.meta.url)("./lib/chrome.js");
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
 const OUT = path.join(ROOT, "assets/help"), DATA = path.join(ROOT, "js/data/help/shots.js");
@@ -111,23 +111,7 @@ const FILL = `(async () => {
 })()`;
 
 async function browser(n) {
-  const dir = mkdtempSync(path.join(tmpdir(), "kos-help-"));
-  const proc = spawn(process.env.CHROME_PATH || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", ["--headless=new", "--remote-debugging-port=0",
-    "--user-data-dir=" + dir, "--no-first-run", "--disable-extensions", "--hide-scrollbars", "--mute-audio", "about:blank"], { stdio: "ignore" });
-  let port = null;
-  for (let i = 0; i < 100 && !port; i++) { await sleep(100); try { port = +readFileSync(path.join(dir, "DevToolsActivePort"), "utf8").split("\n")[0]; } catch (e) { /* wait */ } }
-  if (!port) throw new Error("Chrome did not open");
-  const target = (await fetch(`http://127.0.0.1:${port}/json/list`).then((r) => r.json())).find((t) => t.type === "page");
-  const ws = new WebSocket(target.webSocketDebuggerUrl), waits = new Map();
-  await new Promise((r) => { ws.onopen = r; });
-  let seq = 0;
-  ws.onmessage = (e) => { const m = JSON.parse(e.data); if (waits.has(m.id)) { waits.get(m.id)(m); waits.delete(m.id); } };
-  const send = (method, params = {}) => new Promise((ok, no) => { const id = ++seq; waits.set(id, (m) => (m.error ? no(new Error(m.error.message)) : ok(m.result))); ws.send(JSON.stringify({ id, method, params })); });
-  const ev = async (expression) => {
-    const o = await send("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true });
-    if (o.exceptionDetails) throw new Error(o.exceptionDetails.exception?.description || o.exceptionDetails.text);
-    return o.result.value;
-  };
+  const { send, evaluate: ev, close } = await launch(findChrome());
   await send("Page.enable"); await send("Network.enable");
   /* by host: the app's own files have these names in them too */
   await send("Network.setBlockedURLs", { urls: ["anilist.co", "vndb.org", "supabase.co", "googleapis.com", "openlibrary.org", "steampowered.com", "igdb.com"].flatMap((h) => [`*://${h}/*`, `*://*.${h}/*`]) });
@@ -140,10 +124,7 @@ async function browser(n) {
   const until = async (expr, ms, what) => { const t = Date.now(); while (Date.now() - t < ms) { if (await ev(expr).catch(() => 0)) return true; await sleep(100); } throw new Error("timed out: " + what); };
   await until("!!(window.KOS && KOS.show && document.readyState === 'complete' && KOS.store.state.ui.sampleSeeded && KOS.srs.dueCount && Object.keys(KOS.store.state.srs || {}).length)", 30000, "the Sample account");
   await ev(FILL);
-  return { n, send, ev, until, async close() { try { ws.close(); } catch (e) { /* gone */ }
-    /* the profile (~100 MB) goes only once Chrome has let go of it */
-    const gone = new Promise((r) => proc.once("exit", r)); proc.kill(); await Promise.race([gone, sleep(5000)]);
-    rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); } };
+  return { n, send, ev, until, close };
 }
 
 const made = {}, failed = [];

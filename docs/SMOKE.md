@@ -5,10 +5,26 @@ Moved out of `CLAUDE.md` on 17 November 2026 (W8, AP-20). The gate is
 holds in full. Add a new suite to this list and to the count and loop in
 `CLAUDE.md`.
 
-Gate: 227 / 227 suites (`""`, 2–156, 160–164, 180–238, 240–242 and 244–247; 237 covers Waves 7 and 9 with 239 absorbed; 241 covers Wave 11 with Wave 13 helper adoption absorbed and 243 retired; 242 covers Wave 12 shared CSS).
+Gate: 234 / 234 suites (`""`, 2–156, 160–164, 180–238, 240–242 and 244–254; 237 covers Waves 7 and 9 with 239 absorbed; 241 covers Wave 11 with Wave 13 helper adoption absorbed and 243 retired; 242 covers Wave 12 shared CSS).
 
 What the suites hold, newest first, as recorded at each release:
 
+
+254 is the rows of cards (kos-qol-21, invariant 50d), in a real Chrome, in the Sample and the Empty account, at 1470, 1180 and 820: on every surface two cards side by side end on one line (A; 84 did not in kos-qol-20); the last row of Storage, Connections and the checkpoints has no empty cell (B); an empty Today and an empty Due now say so in the middle of the card (C). 234, 236, 238 and 241 asserted `align-items: start` for the same rows, and 235 a fixed height; they now measure the cards.
+
+253 is the full backup, part by part (Phase 5, kos-qol-21, invariant 7), in jsdom, written against the hand-written branches before the store registry took over and passing both unchanged: each of the eleven parts as its store exports it (A); there and back in both layouts, in one fixed order, then the cloud told and the restore announced once (B); an empty device's backup (C); each part in turn unreadable, absent, failing to restore, or its store unavailable, with the report's exact words and this device's own kept (D–G); version 1 and the oldest layout (H); a checkpoint (I); and the cloud after a restore (J, invariant 34): against a signed-in account, nothing the restore kept or could not write is deleted from it, a file that would not save comes back, a kept Collection is not pushed over a newer row, and a file store that will not read stops the sync, a device linking again deletes nothing it failed to save, and a part restored whole still deletes what it does not hold.
+
+252 is the state-replaced event (invariant 164a) and badge faults (163), in jsdom: a restore, a cloud document and another tab each send one `kos-state-replaced`; the theme, the HUD and the rail counts follow; the Reminders badge counts an overdue reminder once; a badge that cannot be read is named in the console once.
+
+251 is the shared-helper lint, a source scan: `KOS.ui.plural` counts in one place, and a new private copy of a small helper (pad, iso, dayLabel, hm and the rest) or another plural written by hand fails against `tools/baselines/smoke251-helpers.json`, which only shrinks.
+
+250 is three style rules nothing measured, a source scan and headless Chrome: z-index from the `--z-*` scale, a plain −3 to 4 only inside one component (invariant 70); no new raw colour in a script, against `tools/baselines/smoke250-colours.json` (26a); every field 16 px or more at both iPhone widths (40).
+
+249 is where focus goes when a dialog closes (invariant 49), in jsdom: back to what opened it, by keyboard, by a click in a browser that does not focus a clicked button (Safari), and from a ▾ menu's item.
+
+248 is the test tools themselves: `tools/lib/chrome.js` is the one way a suite starts Chrome, and it and `run_smoke` leave no process or temporary folder behind.
+
+Phase 5 also added steps to three suites: 116 I–L (explanations that only name the answer, two-option questions, stems that lean on another question, markdown drawn as text), 117 E (every shop item is found on every surface the shop names) and 150 D2 and D3 (a Collection or files a backup could not read, or a backup cut short, never empty this device's).
 
 247 is Phase 4, Help & Guide (kos-qol-20, invariant 169), in jsdom: every view has an entry, every label, link, old address and hook it names is real, and the lines stay short (A); the pictures exist with their marks inside, match `gen_help_shots --check` and are never precached (B); What's new leads with `sw.js`'s `VERSION` and has a row for every name in `docs/RELEASES.md` (C); the note shows once a version on each device, what is owed is right, and it stays silent in every case the invariant names (D); the picker, the enlarged picture and focus (E); the guide is lazy and boot does not grow; the lone side card spans its row (F).
 

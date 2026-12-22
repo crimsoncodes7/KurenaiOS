@@ -120,7 +120,7 @@ button.k-mind-map-t { cursor: pointer; }
 .k-mind-duebar { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-12); flex-wrap: wrap; }
 .k-mind-duebar-t { display: flex; align-items: baseline; gap: var(--sp-10); flex-wrap: wrap; }
 .k-mind-offline { margin: 0; padding: var(--sp-8) var(--sp-12); border-radius: var(--r-8); background: var(--s2); color: var(--text-2); font-size: var(--fs-13); }
-.k-mind-jcard { display: flex; flex-direction: column; gap: var(--sp-8); align-self: start; }
+.k-mind-jcard { display: flex; flex-direction: column; gap: var(--sp-8); }
 .k-mind-qcard { display: grid; gap: var(--sp-10); margin-block-start: var(--sp-16); }
 .k-mind-qlist { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-8); }
 .k-mind-qitem { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-10); flex-wrap: wrap; padding: var(--sp-10) var(--sp-12); border-radius: var(--r-10); background: var(--s2); }
@@ -154,7 +154,8 @@ button.k-mind-map-t { cursor: pointer; }
 .k-mind-credits b { color: var(--text-2); }
 .k-mind-hsec { margin-block-end: var(--sp-28); }
 .k-mind-hsec > .k-sectionhead { flex-wrap: wrap; row-gap: var(--sp-4); }
-.k-mind-pgrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--sp-14); align-items: start; }
+.k-mind-jcard > p:last-child { margin-block: auto; text-align: center; }
+.k-mind-pgrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--sp-14); }
 .k-mind-ulist { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-8); }
 /* the last row closes up: its last card widens over the empty tracks (no dead space) */
 .k-mind-pgrid > :last-child:nth-child(4n + 1) { grid-column: span 4; }

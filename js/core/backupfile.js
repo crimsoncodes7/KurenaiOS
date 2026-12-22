@@ -1,40 +1,29 @@
 /* Kurenai OS — js/core/backupfile.js
-   The backup FILE, written and read in pieces (quality programme W1,
-   DI-09's second half).
+   The backup FILE, written and read in pieces (DI-09): as one string, a few
+   hundred megabytes of files makes an iPad's Safari reload the page.
 
-   The full backup used to be one JSON.stringify of everything, every
-   stored file inside it as base64: with a few hundred megabytes of files
-   that is a string of several hundred megabytes, built twice over, and an
-   iPad's Safari reloads the page rather than finish it — silently. Reading
-   it back made the same string again.
-
-   THE LAYOUT. Still one JSON document (an older copy of the app reads it
-   whole), laid out in lines:
+   THE LAYOUT. One JSON document (an older copy of the app reads it whole),
+   laid out in lines; JSON.stringify writes no newline of its own:
 
      {"kos_backup_version":2,"kos_layout":"lines", …every other part…,"attachments":[
      {…one file, its content as base64…}
      ,{…the next…}
      ]}
 
-   JSON.stringify writes no newline of its own, so every newline in the
-   file is one of these. The first line is everything but the files; each
-   further line is ONE file.
+   The first line is written before the files are read, so a file store that
+   fails is named in the LAST one, `],"missing":[…]}` (the same key again: a
+   reader of the whole document takes the later).
 
-   WRITING (`write`): the first line from `KOS.store.snapshotFull` with the
-   files left out; then each file in turn (`KOS.attach.exportEach`), its
-   content read in 3 MB slices and turned into base64 slice by slice, the
-   pieces gathered into a Blob — so no more than one slice is a string at a
-   time, and the browser may keep the Blob on disk. A part that could not
-   be read is NAMED (`missing`, in the file and in the result), never a
-   reason to write no backup at all; a file the browser can no longer read
-   rides by its record and is marked `unreadable`, as before.
+   WRITING (`write`): the first line from `KOS.store.snapshotFull`, then each
+   file in turn (`KOS.attach.exportEach`) in 3 MB slices, gathered into a
+   Blob. A part that could not be read is NAMED (`missing`, in the file and
+   in the result); a file the browser can no longer read rides by its record,
+   marked `unreadable`.
 
-   READING (`head`, `read`): the first line alone answers "what is in this
-   backup" for the confirm; the restore takes the first line, then one file
-   line at a time (`KOS.attach.importBegin`/`importOne`). A file in the old
-   one-document layout is read whole, as it always was.
-
-   Nothing here touches the Governor, the network or the cloud. */
+   READING (`head`, `read`): the first and last lines answer "what is in this
+   backup"; the restore then takes one file line at a time. When the files
+   are not all there (named so, or the backup is cut short) it ADDS those it
+   has and removes none. A one-document file is read whole. */
 (function () {
   "use strict";
   var KOS = window.KOS = window.KOS || {};
@@ -113,7 +102,7 @@
       head = snap = first = null;
       function finish(e) {
         if (e) missing.push({ part: "attachments", reason: e.message || String(e) });
-        out.add("]}\n");
+        out.add(e ? '],"missing":' + JSON.stringify(missing) + "}\n" : "]}\n");
         cb(null, { blob: out.blob(), files: n, missing: missing, unreadable: unreadable });
       }
       if (!(KOS.attach && KOS.attach.available && KOS.attach.available() && KOS.attach.exportEach)) { finish(null); return; }
@@ -167,6 +156,18 @@
       });
     })();
   }
+  /* what the last line says of the files (above), added to `parsed` */
+  var TAIL = '],"missing":';
+  function ending(file, parsed, cb) {
+    readText(file.slice(Math.max(0, file.size - 16384)), function (err, t) {
+      var last = String(t || "").replace(/\n$/, "").split("\n").pop(), said = null;
+      if (!err && last !== "]}") {
+        if (last.indexOf(TAIL) === 0) try { said = JSON.parse(last.slice(TAIL.length, -1)); } catch (e) { /* cut short */ }
+        parsed.missing = said || (parsed.missing || []).concat({ part: "attachments", reason: "the backup is cut short" });
+      }
+      cb(null, parsed, true);
+    });
+  }
   /* what the backup holds, without its files: cb(err, backup, streamed) */
   function head(file, cb) {
     isLines(file, function (yes) {
@@ -185,7 +186,7 @@
         got = true;
         var parsed;
         try { parsed = JSON.parse(line + "]}"); } catch (e) { cb(new Error("The backup's first line does not read: " + e.message)); return; }
-        cb(null, parsed, true);
+        ending(file, parsed, cb);
       }, function (err) { if (!got) cb(err || new Error("The backup is empty")); });
     });
   }
@@ -197,16 +198,27 @@
       if (err) { cb(err); return; }
       if (!streamed) { cb(null, backup, null); return; }
       cb(null, backup, function eachFile(onItem, done) {
-        var lineNo = 0, bad = [];
-        lines(file, function (line, next) {
+        var lineNo = 0, bad = [], here = null, top = 0;
+        /* not all the files are in it: this device keeps its own, and one it
+           does not have comes in under a number nothing here holds */
+        if ((backup.missing || []).some(function (m) { return m && m.part === "attachments"; }) && KOS.attach && KOS.attach.listMeta) {
+          KOS.attach.listMeta(function (e, rows) {
+            if (e) { done(e, bad); return; }
+            here = {};
+            rows.forEach(function (r) { here[r.fileId] = true; top = Math.max(top, +r.id || 0); });
+            go();
+          });
+        } else go();
+        function go() { lines(file, function (line, next) {
           lineNo++;
           if (lineNo === 1) { next(); return; }
           var t = line.charAt(0) === "," ? line.slice(1) : line;
-          if (!t || t === "]}") { next(); return; }
+          if (!t || t === "]}" || t.indexOf(TAIL) === 0) { next(); return; }
           var item;
           try { item = JSON.parse(t); } catch (e) { bad.push("line " + lineNo); next(); return; }
+          if (here) { if (item.fileId && here[item.fileId]) { next(); return; } item.id = ++top; }
           onItem(item, next);
-        }, function (e2) { done(e2 || null, bad); });
+        }, function (e2) { done(e2 || null, bad); }); }
       });
     });
   }

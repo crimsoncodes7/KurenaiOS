@@ -142,7 +142,9 @@ Read this file before editing or testing anything in its domain.
     sheets, 16px inputs and safe-area support (the 16px field rule lives in
     the LAST cascade layer, `floors` (`css/floors.css`, declared last in
     `css/tokens.css`), so no component or view class can bring back iOS's
-    zoom on focus (AX-01); only true floors belong in that layer). Generate icons with
+    zoom on focus (AX-01); only true floors belong in that layer; smoke250 C
+    measures every surface's fields, and every class list a script gives a
+    field, at both iPhone widths). Generate icons with
     `tools/gen_icons.mjs` (the header's bloom on
     the Graphite ground; never hand-edit the PNGs).
 41. `KOS.calendar.normalise()` is the event schema gate; `state.calendar.v` is not
@@ -169,7 +171,11 @@ Read this file before editing or testing anything in its domain.
 48. Within a component, media tiers are written widest-first.
 49. `KOS.ui.openDialog()` is the only modal insertion route. It owns name, modal
     semantics, focus trap/restore, scroll lock and Escape. Danger dialogs focus
-    Cancel and never confirm on Enter.
+    Cancel and never confirm on Enter. On close focus goes back to the control
+    that opened it, or to `returnFocus`: Safari does not focus a clicked
+    button, so when focus is only on something AROUND the last control clicked,
+    that control is the opener; a dialog from a ▾ menu goes back to the menu's
+    button (smoke249).
 50. Repeated UI uses `KOS.ui.tabs`, `emptyState`, `statTile`, `scroller`,
     `pageHeader`, `sectionHeader` and `num`. Horizontal overflow must be declared.
     The compact section `<nav>` is the sole scroller exception: preserve its nav
@@ -190,6 +196,14 @@ Read this file before editing or testing anything in its domain.
 50c. Three figures do not need three card-sized boxes. `statTile` is for a
     genuine metric strip; a short set of week/page facts belongs on the owning
     section header's sub-line, still under the invariant 77 zero rule.
+50d. Cards side by side in one row END ON ONE LINE: the row stretches, and
+    never takes `align-items: start` to hide a short card (kos-qol-18 to 20
+    did, and left a hole under each). The short card uses its room instead:
+    one line of "nothing here" stands in its middle, its rows share the
+    height up to a limit, its links and button sit at its foot. A last row
+    leaves no empty cell. smoke254 measures it on every page, at the Mac and
+    both iPad sizes; a card that must keep its own height is named there with
+    the reason. A test asserts what the page looks like, never the CSS value.
 
 ### Category 7 Study and Collection (51–63)
 
@@ -290,7 +304,9 @@ Read this file before editing or testing anything in its domain.
     against `tools/baselines/smoke230-touch.json`, which only goes down;
     the dense exception is marked `data-hit="dense"` on the control or a
     container, never silenced in the baseline.
-70. Use shared `--z-*` tokens and account for ancestor stacking contexts.
+70. Use shared `--z-*` tokens and account for ancestor stacking contexts. A plain
+    number (−3 to 4) is only for the order of things inside ONE component; no
+    script sets a z-index (smoke250 A).
 71. `KOS.search.run()` is a pure cross-domain disclosure layer. It searches user
     study/organisation/Collection data but never credentials, provider kv/logs,
     sessions or Assistant audits; async results revalidate the active query.
@@ -344,6 +360,16 @@ Read this file before editing or testing anything in its domain.
     (`tools/lib/view-surfaces.js`). A change that touches nothing the page
     on screen reads redraws nothing and shows nothing. No keys = unknown =
     everything. A new state key a view draws from goes in that table.
+164a. THE STATE WAS REPLACED: ONE EVENT (Phase 5, smoke252). A restore (sent
+    once, after its last store is in), a cloud document and another tab's
+    write call `KOS.store.replaced(kind, changed)`, kind `restore`, `device`
+    or `tab`, which sends `kos-state-replaced` on the window. Whatever keeps
+    something it read from the state or the stores listens and reads it
+    again itself: the theme and HUD (governor), the rail's counts (hub), and
+    after a restore the Files index, the ink index and every page's kept
+    place. A new part that remembers something adds its own listener; no
+    caller keeps a list. The page itself still redraws only through
+    `KOS.rerender`.
 165. NEVER UNDER THE READER (decision B4). A change the page reads is
     applied at a safe point. On a TASK page (work lives in the page: a
     topic, a review, a lesson, a study space, the Exams hub, a vault, the

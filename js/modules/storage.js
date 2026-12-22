@@ -192,7 +192,7 @@
         KOS.stores.size(r.id, function (err, b) { cell.textContent = err ? "—" : size(b); line.setAttribute("data-bytes", String(b || 0)); sortRows(); });
         return line;
       });
-      var by = card("By kind of data", "stores", rows);
+      var by = card("By kind of data", "stores", rows); by.classList.add("k-st-kinds");
       by.appendChild(el("p", { class: "k-st-note", text: "The browser estimate above also counts cached app assets and code, not just your records." }));
       /* biggest first, once the sizes are in */
       function sortRows() {

@@ -18,11 +18,22 @@ Read this file before editing or testing anything in its domain.
    `-statemirror`. THE STORE REGISTRY (`js/core/stores.js`, `KOS.stores`,
    RC4) has one row per database: what it holds, the key the full backup
    carries it under (or why it does not), its count and what Reset
-   everything does to it. Backup & Restore's "What a backup covers" and
+   everything does to it. THE FULL BACKUP, ITS RESTORE AND THE CHECKPOINTS
+   READ THE SAME ROWS (Phase 5): a new store that rides the backup is one row
+   (`own`, `part`, `got`, `none`), never a branch in store.js; smoke253 takes
+   every part there and back. Backup & Restore's "What a backup covers" and
    "Not in the file", and Reset everything (a verified checkpoint, then
    every database but the checkpoints, keeping only the provider sign-ins
    in the media kv, then the state and a reload) are drawn from it; a
-   database opened anywhere and missing from it fails smoke134 U. Pictures and personal media never ride the state
+   database opened anywhere and missing from it fails smoke134 U. A RESTORE
+   REPLACES ONLY WHAT THE BACKUP READ: a part it does not carry, or names in
+   `missing`, leaves this device's own as it is and the report says it was
+   kept — an empty list beside a `missing` mark is not the truth (Phase 5: the
+   Collection was emptied by one, and the sync after a restore would have
+   deleted the account's; smoke150 D2). The files are written after the
+   first line, so the backup file's LAST line names them when they could not
+   all be read; that backup, and one cut short, adds the files it holds and
+   removes none (it used to remove them all; smoke150 D3). Pictures and personal media never ride the state
    document: the profile picture and banner are file records
    (`KOS.profilePics`) and mined lines are in `kurenai-os-ja-mined`.
 8. Vaults and search never render/read an unbounded collection: use indexes,

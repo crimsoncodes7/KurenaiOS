@@ -12,6 +12,8 @@
   function P() { return KOS.examPapers; }
   function emit() { try { window.dispatchEvent(new window.CustomEvent("kos-files-index")); } catch (e) { /* old engine */ } }
 
+  window.addEventListener("kos-state-replaced", function (e) { if (e.detail.kind === "restore") refresh(); });
+
   /* ---------------- the index ---------------- */
   function fromAttach(m) {
     var links = A().cleanLinks(m.links || []);

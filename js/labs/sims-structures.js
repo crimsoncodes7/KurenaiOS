@@ -23,7 +23,7 @@
     }
     return n;
   }
-  function plural(n, w) { return n + " " + w + (n === 1 ? "" : "s"); }
+  var plural = KOS.ui.plural;
 
   /* =================== the linked list =================== */
   var LIST_SEED = [12, 19, 23, 31, 38, 44, 57, 63];

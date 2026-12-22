@@ -1408,6 +1408,7 @@
     if (wasOpen) { btn.setAttribute("aria-expanded", "true"); }
   }
   KOS.refreshHUD = refreshHUD;
+  window.addEventListener("kos-state-replaced", function () { KOS.governor.applyCosmetics(); refreshHUD(); });
 
   /* test/dev helper: own every catalog item (used by the smoke suites so the
      lab steps run against a fresh store) */

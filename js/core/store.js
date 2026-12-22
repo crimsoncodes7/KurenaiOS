@@ -1092,12 +1092,9 @@
     });
   }
 
-  /* Build 6.5 — an IMMEDIATE, synchronous write. The 120 ms debounce above is
-     a batching nicety, not a durability contract: at `pagehide` there is no
-     later tick to run it in, so a refresh could drop the last fraction of a
-     second of state. The Focus Timer calls this when the page is going away
-     so a reload can never cost a running session the time it had banked.
-     It cannot wait for the lock: the same check, merge and write, at once. */
+  /* an IMMEDIATE, synchronous write, for a page that is going away: there
+     is no later tick for the debounce to run in (invariant 4c). It cannot
+     wait for the lock: the same check, merge and write, at once. */
   function flush() {
     clearTimeout(saveTimer);
     saveTimer = null;
@@ -1109,9 +1106,16 @@
     return r === null && mirrorWriting ? mirrorWriting : Promise.resolve(!!r);
   }
 
+  /* THE STATE WAS REPLACED (invariant 164a): a restore, a cloud document
+     ("device") or another tab's ("tab"). Whatever keeps something read from
+     the state or the stores listens and reads it again; no caller lists them. */
+  function replaced(kind, changed) {
+    window.dispatchEvent(new window.CustomEvent("kos-state-replaced", { detail: { kind: kind, changed: changed || null } }));
+  }
   /* another tab wrote the document */
   function redrawQuietly(changed) {
     if (changed && !changed.length) return;       // only this device's `ui` moved: nothing a page shows
+    replaced("tab", changed);
     if (KOS.rerender) { try { KOS.rerender({ background: true, changed: changed || null, source: "tab" }); } catch (e) { /* a redraw is not data */ } }
   }
   function otherTabWrote() {
@@ -1237,6 +1241,7 @@
   KOS.store = {
     epoch: function () { return epoch; },
     docEpoch: function () { return docEpoch; },
+    replaced: replaced,
     state: state,
     save: save,
     flush: flush,
@@ -1348,45 +1353,13 @@
       save();
     },
 
-    exportJSON: function () {
-      var blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
-      var a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = "kurenai-os-backup-" + new Date().toISOString().slice(0, 10) + ".json";
-      document.body.appendChild(a);
-      a.click();
-      setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 400);
-    },
-
-    importJSON: function (file, done) {
-      var reader = new FileReader();
-      reader.onload = function () {
-        try {
-          var incoming = JSON.parse(reader.result);
-          if (!incoming || typeof incoming !== "object" || !("progress" in incoming)) {
-            throw new Error("Not a Kurenai OS backup file");
-          }
-          Object.keys(state).forEach(function (k) { delete state[k]; });
-          Object.assign(state, deepMerge(JSON.parse(JSON.stringify(DEFAULTS)), incoming));
-          scrubLegacy(state);
-          save();
-          done && done(null);
-        } catch (e) { done && done(e); }
-      };
-      reader.onerror = function () { done && done(new Error("Could not read file")); };
-      reader.readAsText(file);
-    },
-
     /* --- R3 fix: unified full-coverage backup/restore ---
        Combines localStorage state + the media vault (entries + non-token KV)
-       + document attachments into one JSON file. AniList/VNDB tokens are
-       deliberately excluded — a backup file may be copied, shared, or stored
-       in less-secure locations than the browser itself; after a restore the
-       user reconnects services the same way they did originally.            */
-    /* Build the complete backup object WITHOUT downloading it — the R3
-       serializer, shared by the backup export and the Build 4a first-time
-       cloud migration so there is exactly one representation of "all of
-       the user's data". cb(err, result). */
+       + document attachments into one JSON file. AniList/VNDB tokens are left
+       out — a backup file may be copied, shared or stored anywhere — so the
+       user reconnects services after a restore.                            */
+    /* The complete backup object, not downloaded: the one representation of
+       "all of the user's data". cb(err, result). */
     /* opts.files === false leaves the stored files out (the streamed file
        writes them itself, one at a time, DI-09); opts.partial names a part
        that fails in `result.missing` and carries on. A CHECKPOINT never asks
@@ -1402,102 +1375,20 @@
         attachments: []
       };
 
-      var steps = 0, completed = 0, hadError = false;
-      function stepDone(err, part) {
-        if (hadError) return;
-        if (err && !opts.partial) { hadError = true; cb(err); return; }
-        if (err) (result.missing = result.missing || []).push({ part: part, reason: (err && err.message) || String(err) });
-        if (++completed >= steps) cb(null, result);
-      }
-
-      if (window.KOS && KOS.mediadb && KOS.mediadb.available()) {
-        steps++;
-        KOS.mediadb.exportAll(function (err, data) {
-          if (!err) { result.mediaEntries = data.entries; result.mediaKV = data.kv; }
-          stepDone(err, "mediaEntries");
+      /* every part from the store registry (js/core/stores.js) */
+      var parts = KOS.stores.parts("write").filter(function (r) { return KOS.stores.owner(r) && (opts.files !== false || r.id !== "files"); });
+      var left = parts.length, failed = false;
+      if (!left) cb(null, result);
+      parts.forEach(function (r) {
+        KOS.stores.owner(r).exportAll(function (err, v) {
+          if (failed) return;
+          if (err && !opts.partial) { failed = true; cb(err); return; }
+          if (err) (result.missing = result.missing || []).push({ part: r.backup, reason: err.message || String(err) });
+          else if (r.take) r.take(result, v);
+          else if ((v = v || r.none)) result[r.backup] = v;
+          if (!--left) cb(null, result);
         });
-      }
-      if (opts.files !== false && window.KOS && KOS.attach && KOS.attach.available()) {
-        steps++;
-        KOS.attach.exportAll(function (err, items) {
-          if (!err) result.attachments = items;
-          stepDone(err, "attachments");
-        });
-      }
-      /* Money's transactions (roadmap 5.4) live in their own IndexedDB */
-      if (window.KOS && KOS.money && KOS.money.available()) {
-        steps++;
-        KOS.money.exportAll(function (err, dump) {
-          if (!err) result.money = dump;
-          stepDone(err, "money");
-        });
-      }
-      /* the review log (roadmap 5.6) lives in its own IndexedDB */
-      if (window.KOS && KOS.reviewLog && KOS.reviewLog.available()) {
-        steps++;
-        KOS.reviewLog.exportAll(function (err, rows) {
-          if (!err) result.reviews = rows;
-          stepDone(err, "reviews");
-        });
-      }
-      /* Mind's Journal (roadmap 5.9, invariant 139) lives in its own IndexedDB */
-      if (window.KOS && KOS.mindJournal && KOS.mindJournal.available()) {
-        steps++;
-        KOS.mindJournal.exportAll(function (err, dump) {
-          if (!err && dump) result.mind = dump;
-          stepDone(err, "mind");
-        });
-      }
-      /* handwriting (roadmap 6.1) lives in its own IndexedDB */
-      if (window.KOS && KOS.ink && KOS.ink.available()) {
-        steps++;
-        KOS.ink.exportAll(function (err, dump) {
-          if (!err && dump) result.ink = dump;
-          stepDone(err, "ink");
-        });
-      }
-      /* Creatives' files (roadmap 5.7 item 3) live in their own IndexedDB */
-      if (window.KOS && KOS.creatives && KOS.creatives.files.available()) {
-        steps++;
-        KOS.creatives.files.exportAll(function (err, dump) {
-          if (!err && dump) result.creatives = dump;
-          stepDone(err, "creatives");
-        });
-      }
-      /* the session ledger's archive, entries past the 2,000 cap (DI-10);
-         this and the next three are written even when empty (AA-30) */
-      if (window.KOS && KOS.ledgerArchive && KOS.ledgerArchive.available()) {
-        steps++;
-        KOS.ledgerArchive.exportAll(function (err, rows) {
-          if (!err) result.ledger = rows || [];
-          stepDone(err, "ledger");
-        });
-      }
-      /* Japanese mined lines, this device's only (DI-25, invariant 115) */
-      if (window.KOS && KOS.jaMined && KOS.jaMined.available()) {
-        steps++;
-        KOS.jaMined.exportAll(function (err, rows) {
-          if (!err) result.jaMined = rows || [];
-          stepDone(err, "jaMined");
-        });
-      }
-      /* saved Reports and their boundary snapshots (AA-13, DI-09) */
-      if (window.KOS && KOS.reportStore && KOS.reportStore.exportAll && KOS.reportStore.available()) {
-        steps++;
-        KOS.reportStore.exportAll(function (err, dump) {
-          if (!err) result.reports = dump || { reports: [], snapshots: [] };
-          stepDone(err, "reports");
-        });
-      }
-      /* recorded exam attempts (docs/exams-rework-plan.md §8.1) */
-      if (window.KOS && KOS.attempts && KOS.attempts.available()) {
-        steps++;
-        KOS.attempts.exportAll(function (err, rows) {
-          if (!err) result.attempts = rows || [];
-          stepDone(err, "attempts");
-        });
-      }
-      if (steps === 0) cb(null, result);
+      });
     },
 
     /* the backup FILE (DI-09): written in pieces by KOS.backupFile, one
@@ -1562,10 +1453,13 @@
           report.cloud = !!(window.KOS && KOS.cloud && KOS.cloud.userId && KOS.cloud.userId());
           noteReport({ kind: "restore", from: report.from, lines: report.counts.concat(report.restoredSections.slice(1)),
             kept: report.kept, missing: report.missingSections });
+          replaced("restore");
           return done && done(null, report);
         }
-        /* data-integrity#6: a part the file does not carry leaves this device's own as it is */
-        function keep(part, label) { if (!backup[part]) report.kept.push(label); return !backup[part]; }
+        /* data-integrity#6: a part the file does not carry, or could not read
+           (`missing`; its empty list is not the truth), leaves this device's own */
+        function lost(part) { return gone.some(function (m) { return m && m.part === part; }); }
+        function keep(part, label) { var k = !backup[part] || lost(part); if (k) report.kept.push(label); return k; }
 
         if (version < 2) {
           report.missingSections.push(
@@ -1575,30 +1469,16 @@
           return finishReport();
         }
 
-        function restoreMedia(next) {
-          if (!window.KOS || !KOS.mediadb || !KOS.mediadb.available()) {
-            report.missingSections.push("media vault (IndexedDB unavailable)");
-            return next();
-          }
-          var data = { entries: backup.mediaEntries || [], kv: backup.mediaKV || [] };
-          KOS.mediadb.importAll(data, function (err) {
-            if (err) report.missingSections.push("media vault (error: " + err.message + ")");
-            else report.restoredSections.push("media vault (" + data.entries.length + " entries)");
-            next();
-          });
-        }
-
-        var filesGone = gone.some(function (m) { return m && m.part === "attachments"; });
+        var filesGone = lost("attachments");
         function restoreFiles(next) {
           if (eachFile) {
-            /* one file at a time; the store is emptied only when the first
-               file arrives (a backup with none leaves the files as they are,
-               as the one-document layout always did) */
+            /* one file at a time; the store is emptied when the first one
+               arrives, never by a backup without all its files */
             if (!window.KOS || !KOS.attach || !KOS.attach.available()) {
               report.missingSections.push("attachments (IndexedDB unavailable)");
               return next();
             }
-            var begun = false, put = 0, failed = [];
+            var begun = filesGone, put = 0, failed = [];
             eachFile(function (item, nx) {
               function one() {
                 KOS.attach.importOne(item, function (e) {
@@ -1647,131 +1527,29 @@
           });
         }
 
-        function restoreMoney(next) {
-          if (keep("money", "money transactions")) return next();
-          if (!window.KOS || !KOS.money || !KOS.money.available()) {
-            report.missingSections.push("money transactions (IndexedDB unavailable)");
-            return next();
+        /* one part after another, from the store registry */
+        var parts = KOS.stores.parts("restore"), left = {};
+        if (filesGone || !Array.isArray(backup.attachments)) left.files = 1;
+        function told() { return report.kept.length + report.missingSections.length; }
+        (function step(i) {
+          var r = parts[i], n = told(), next = function () { if (told() > n) left[r.id] = 1; step(i + 1); };
+          if (!r) {
+            /* the restore is the truth for the account, but for the parts
+               kept or not written whole (left; invariant 34) */
+            if (KOS.cloudsync && KOS.cloudsync.noteRestore) KOS.cloudsync.noteRestore(left);
+            finishReport();
+            return;
           }
-          KOS.money.importAll(backup.money, function (err, out) {
-            if (err) report.missingSections.push("money transactions (error: " + err.message + ")");
-            else report.restoredSections.push("money transactions (" + out.tx + ")");
+          if (r.id === "files") { restoreFiles(next); return; }
+          if (keep(r.backup, r.kept || r.part)) { next(); return; }
+          var own = KOS.stores.owner(r), v = r.give ? r.give(backup) : backup[r.backup];
+          if (!own) { report.missingSections.push(r.part + " (IndexedDB unavailable)"); next(); return; }
+          own.importAll(v, function (err, out) {
+            if (err) report.missingSections.push(r.part + " (error: " + err.message + ")");
+            else report.restoredSections.push(r.part + " (" + (out ? out[r.got] : v[r.got].length) + (r.of ? " " + r.of : "") + ")");
             next();
           });
-        }
-
-        function restoreReviews(next) {
-          if (keep("reviews", "the review log")) return next();
-          if (!window.KOS || !KOS.reviewLog || !KOS.reviewLog.available()) {
-            report.missingSections.push("review log (IndexedDB unavailable)");
-            return next();
-          }
-          KOS.reviewLog.importAll(backup.reviews, function (err, out) {
-            if (err) report.missingSections.push("review log (error: " + err.message + ")");
-            else report.restoredSections.push("review log (" + out.rows + " reviews)");
-            next();
-          });
-        }
-
-        function restoreInk(next) {
-          if (keep("ink", "handwriting")) return next();
-          if (!window.KOS || !KOS.ink || !KOS.ink.available()) {
-            report.missingSections.push("handwriting (IndexedDB unavailable)");
-            return next();
-          }
-          KOS.ink.importAll(backup.ink, function (err, out) {
-            if (err) report.missingSections.push("handwriting (error: " + err.message + ")");
-            else report.restoredSections.push("handwriting (" + out.pages + " pages)");
-            next();
-          });
-        }
-
-        function restoreCreatives(next) {
-          if (keep("creatives", "creative work")) return next();
-          if (!window.KOS || !KOS.creatives || !KOS.creatives.files.available()) {
-            report.missingSections.push("creative work (IndexedDB unavailable)");
-            return next();
-          }
-          KOS.creatives.files.importAll(backup.creatives, function (err, out) {
-            if (err) report.missingSections.push("creative work (error: " + err.message + ")");
-            else report.restoredSections.push("creative work (" + out.files + " files)");
-            next();
-          });
-        }
-
-        function restoreMind(next) {
-          if (keep("mind", "Mind's Journal")) return next();
-          if (!window.KOS || !KOS.mindJournal || !KOS.mindJournal.available()) {
-            report.missingSections.push("Mind's Journal (IndexedDB unavailable)");
-            return next();
-          }
-          KOS.mindJournal.importAll(backup.mind, function (err, out) {
-            if (err) report.missingSections.push("Mind's Journal (error: " + err.message + ")");
-            else report.restoredSections.push("Mind's Journal (" + out.entries + " entries)");
-            next();
-          });
-        }
-
-        function restoreLedger(next) {
-          if (keep("ledger", "older sessions")) return next();
-          if (!window.KOS || !KOS.ledgerArchive || !KOS.ledgerArchive.available()) {
-            report.missingSections.push("older sessions (IndexedDB unavailable)");
-            return next();
-          }
-          KOS.ledgerArchive.importAll(backup.ledger, function (err, out) {
-            if (err) report.missingSections.push("older sessions (error: " + err.message + ")");
-            else report.restoredSections.push("older sessions (" + out.entries + ")");
-            next();
-          });
-        }
-
-        function restoreJaMined(next) {
-          if (keep("jaMined", "mined Japanese lines")) return next();
-          if (!window.KOS || !KOS.jaMined || !KOS.jaMined.available()) {
-            report.missingSections.push("mined Japanese lines (IndexedDB unavailable)");
-            return next();
-          }
-          KOS.jaMined.importAll(backup.jaMined, function (err, out) {
-            if (err) report.missingSections.push("mined Japanese lines (error: " + err.message + ")");
-            else report.restoredSections.push("mined Japanese lines (" + out.lines + ")");
-            next();
-          });
-        }
-
-        function restoreReports(next) {
-          if (keep("reports", "saved reports")) return next();
-          if (!window.KOS || !KOS.reportStore || !KOS.reportStore.importAll || !KOS.reportStore.available()) {
-            report.missingSections.push("saved reports (IndexedDB unavailable)");
-            return next();
-          }
-          KOS.reportStore.importAll(backup.reports, function (err, out) {
-            if (err) report.missingSections.push("saved reports (error: " + err.message + ")");
-            else report.restoredSections.push("saved reports (" + out.reports + ")");
-            next();
-          });
-        }
-
-        function restoreAttempts(next) {
-          if (keep("attempts", "recorded attempts")) return next();
-          if (!window.KOS || !KOS.attempts || !KOS.attempts.available()) {
-            report.missingSections.push("recorded attempts (IndexedDB unavailable)");
-            return next();
-          }
-          KOS.attempts.importAll(backup.attempts, function (err, out) {
-            if (err) report.missingSections.push("recorded attempts (error: " + err.message + ")");
-            else report.restoredSections.push("recorded attempts (" + out.rows + ")");
-            next();
-          });
-        }
-
-        restoreMedia(function () { restoreFiles(function () { restoreMoney(function () { restoreReviews(function () { restoreInk(function () { restoreCreatives(function () { restoreMind(function () { restoreLedger(function () { restoreJaMined(function () { restoreReports(function () { restoreAttempts(function () {
-          /* Build 4a — a restore is authoritative for this account: cloud
-             sync must re-baseline (push everything, tombstone remote rows
-             the backup no longer carries) instead of trusting stale
-             watermarks. No-op when cloud sync is absent or signed out. */
-          if (window.KOS && KOS.cloudsync && KOS.cloudsync.noteRestore) KOS.cloudsync.noteRestore();
-          finishReport();
-        }); }); }); }); }); }); }); }); }); }); });
+        })(0);
       }
       if (window.KOS && KOS.backupFile && file && typeof file.slice === "function") {
         KOS.backupFile.read(file, function (err, parsed, eachFile) {

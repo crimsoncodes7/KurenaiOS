@@ -16,7 +16,7 @@
   function mins(hm) { var p = String(hm).split(":"); return +p[0] * 60 + +p[1]; }
   function hmText(m) { m = Math.round(m || 0); var h = Math.floor(m / 60), r = m % 60; return h ? h + " h" + (r ? " " + pad(r) : "") : r + " min"; }
   function dayLabel(iso, opts) { var p = iso.split("-"); return new Date(+p[0], +p[1] - 1, +p[2], 12).toLocaleDateString("en-GB", opts || { weekday: "short", day: "numeric" }); }
-  function plural(n, w, ws) { return n + " " + (n === 1 ? w : ws || w + "s"); }
+  var plural = KOS.ui.plural;
 
   function tile(mark, tone, small) {
     return el("span", { class: "k-rt-tile" + (small ? " k-rt-tile--sm" : ""), "data-tone": tone || null, lang: "ja", "aria-hidden": "true", text: mark || "習" });

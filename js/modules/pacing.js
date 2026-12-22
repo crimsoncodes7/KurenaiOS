@@ -655,7 +655,7 @@
      Supports My plan, In class, or Both; optional ticked & exam-planner rows;
      previews exact 2–4 week moves with real Pacing subject cards before
      committing one write through KOS.pacing.shiftPlan with Undo on toast. */
-  function plural(n, word) { return n + " " + word + (n === 1 ? "" : "s"); }
+  var plural = KOS.ui.plural;
   function shiftDialog(selected, onDone) {
     var overlay, step = "config";
     var thisWb = (KOS.pacing.currentWeek() || selected || {}).wb || "";

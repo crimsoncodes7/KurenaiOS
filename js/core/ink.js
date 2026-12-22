@@ -679,6 +679,8 @@
     movePage: movePage, deletePage: deletePage, duplicatePage: duplicatePage,
     deleteDoc: deleteDoc, setDocMeta: setDocMeta, docsWith: docsWith, allDocs: allDocs, appendImage: appendImage,
     exportAll: exportAll, importAll: importAll, syncRead: syncRead, syncWrite: syncWrite, notify: notify,
-    _reset: function () { if (db) { try { db.close(); } catch (e) { /* closed */ } } db = null; index = {}; loaded = false; loading = false; waiting = []; }
+    _reset: reset
   };
+  function reset() { if (db) { try { db.close(); } catch (e) { /* closed */ } } db = null; index = {}; loaded = false; loading = false; waiting = []; }
+  window.addEventListener("kos-state-replaced", function (e) { if (e.detail.kind === "restore") reset(); });
 })();

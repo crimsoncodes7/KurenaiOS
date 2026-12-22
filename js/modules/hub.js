@@ -78,7 +78,7 @@
     var p = store.peekProgress(sid, ref);
     if (!p) return 0;
     if (p.status === "done") return 100;
-    return p.check.filter(Boolean).length * 25;
+    return (p.check || []).filter(Boolean).length * 25;
   }
   function subjectStats(sid) {
     var s = { none: 0, started: 0, paused: 0, done: 0, total: LEAVES[sid].length, checkSum: 0 };
@@ -332,12 +332,12 @@
     if (KOS.assignments && KOS.assignments.urgent) count("pc-assign", KOS.assignments.urgent().length);
     if (KOS.errorLog && KOS.errorLog.openCount) count("pc-errorlog", KOS.errorLog.openCount());
     if (KOS.reminders && KOS.reminders.counts) {
-      var rc = KOS.reminders.counts().sections || {};
-      count("pc-rem", (rc.today || 0) + (rc.overdue || 0));
+      count("pc-rem", KOS.reminders.counts().sections.today);   /* Today holds the overdue too */
     }
     if (KOS.notify && KOS.notify.unread) count("pc-notify", KOS.notify.unread());
   }
   KOS.refreshRailCounters = refreshRailCounters;
+  window.addEventListener("kos-state-replaced", refreshRailCounters);
 
   /* ---------- tree ---------- */
   var TREE_OVERLAY_Q = "(max-width: 860px)";

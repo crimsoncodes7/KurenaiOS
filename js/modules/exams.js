@@ -64,7 +64,7 @@
     var h = Math.floor(m / 60), r = Math.round(m % 60);
     return (h ? h + " h" : "") + (r ? (h ? " " : "") + r + (h ? "" : " min") : "");
   }
-  function plural(n, one, many) { return n + " " + (n === 1 ? one : many || one + "s"); }
+  var plural = KOS.ui.plural;
   function pc(v) { return Math.round(100 * v) + "%"; }
   function hueOf(a) { return a && HUE[a.subject] ? HUE[a.subject] : "var(--muted)"; }
   function announce(t) { if (KOS.a11y && KOS.a11y.announce) KOS.a11y.announce(t); }

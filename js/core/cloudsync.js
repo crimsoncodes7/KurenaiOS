@@ -16,9 +16,8 @@
                  again. No device ever asks which copy to keep.
    - kos_media:  one row per vault entry, keyed by the entry's syncId
                  (mediadb v8). Per-entry last-write-wins.
-   - kos_files:  attachment METADATA (auto-synced). Binary content uploads
-                 only through the explicit "Sync files now" action, into the
-                 private kos-attachments bucket under <uid>/<fileId>/<name>.
+   - kos_files:  attachment METADATA; binaries go to the private
+                 kos-attachments bucket under <uid>/<fileId>/<name>.
 
    TIMESTAMPS — all remote updated_at values are SERVER-generated (trigger);
    the client never supplies one and never compares its own clock against
@@ -27,21 +26,15 @@
      cleanLocal is the LOCAL updatedAt recorded at the last successful push
      or pull-apply of that entry (client clock vs itself — skew-proof);
    - the state doc is dirty iff hash(state) !== meta.lastPushedHash.
-   Because dirtiness is derived, a missed change notification is only a
-   missed shortcut — the next cycle still finds the work.
+   A missed change note costs nothing: the next cycle finds the work.
 
-   ORDER — push first, then pull (autosync doctrine: local edits are the
-   newest truth). Echo protection: applying a push records the returned
-   updated_at, and the pull skips any row whose updated_at we recorded —
-   our own writes can never boomerang into another push. Ties: a row with
-   an updated_at equal to the recorded one is by construction the same
-   write → no-op; a genuinely newer remote row simply applies.
+   ORDER — push first, then pull (local edits are the newest truth). A push
+   records the returned updated_at and the pull skips any row at that
+   stamp, so our own writes never come back as another push.
 
    PROMPTNESS — a real local change schedules a cycle after a short quiet
-   period; a successful push also broadcasts a one-line "changed" note on
-   a Realtime channel for the account, and every other open device pulls
-   within a couple of seconds of hearing it. The timers behind that are a
-   safety net, not the sync path.
+   period, and a push tells the account's other open devices over Realtime;
+   the timers are a safety net, not the sync path.
 
    REWARD NEUTRALITY — this engine NEVER calls KOS.sessions.log or
    KOS.media.logActivity and never schedules a mediapush. Pull-applies go
@@ -50,13 +43,10 @@
    across the fleet). Deletions applied from remote use skipTombstone so a
    pulled deletion can't re-queue itself.
 
-   FIRST LINK — the first sign-in of an account on a device needs no
-   decision from the user. An empty device adopts the account; an empty
-   account receives the device; when both hold data the media vault merges
-   per entry (matched by external id or title, so the same show tracked on
-   two devices becomes ONE row) and the state documents merge with no
-   common ancestor. An empty remote can never replace non-empty local
-   data.                                                                    */
+   FIRST LINK — needs no decision: an empty device adopts the account, an
+   empty account receives the device, and when both hold data the vault
+   merges per entry (external id or title) and the state documents with no
+   common ancestor. An empty remote never replaces local data. */
 (function () {
   "use strict";
   window.KOS = window.KOS || {};
@@ -91,7 +81,7 @@
   /* a first-link backup that would not verify: wait this long before the
      next AUTOMATIC try (doubling, six hours at most); Sync now always tries */
   var LINK_RETRY = 5 * 60 * 1000, LINK_RETRY_MAX = 6 * 60 * 60 * 1000, LINK_CONSENT_AFTER = 3;
-  var RESTORE_FLAG = "cloudsync.restorePending";  // set by store.importFull
+  var RESTORE_FLAG = "cloudsync.restorePending";  // store.importFull: the parts it left
   var DELETES_KEY = "cloudsync.pendingDeletes";       // owned by mediadb
   var FILE_DELETES_KEY = "cloudsync.filesPendingDeletes"; // owned by attachments
 
@@ -1140,20 +1130,10 @@
   }
 
   /* ---------------- pull: the state document ---------------- */
-  /* Refresh what the user is LOOKING AT after a pull — never navigate.
-     This used to route to state.ui.view, which after applyRemoteState was
-     the REMOTE document's view: a background pull dragged the reader onto
-     whatever page another signed-in device happened to be on, wiping any
-     in-progress inline editing with it. state.ui is per-device now, so
-     there is no remote view to obey; redraw in place and stay put. */
+  /* refresh what the user is LOOKING AT after a pull — never navigate */
   function rerenderCurrent(changed) {
     try {
-      /* cosmetics ride the state document: a fresh device pulls the owned
-         list and governor.theme but was left rendering the default theme
-         until a manual reload. Guarded — the app runs with no cloud. */
-      if (KOS.governor && KOS.governor.applyCosmetics) KOS.governor.applyCosmetics();
-      if (KOS.refreshHUD) KOS.refreshHUD();
-      if (KOS.refreshRailCounters) KOS.refreshRailCounters();
+      KOS.store.replaced("device", changed);   /* the theme, the HUD, the rail … */
       /* W2: only a page that reads what the pull moved is redrawn, and a
          page with work in it shows "Updated on another device · Refresh"
          instead (js/core/redraw.js). No keys = unknown = everything. */
@@ -1560,12 +1540,11 @@
   }
 
   /* ---------------- restore reconcile ----------------
-     After importFull the local data is authoritative: every watermark is
-     stale, and remote rows the backup no longer contains must be
-     tombstoned — otherwise the next pull resurrects them.               */
-  function restoreReconcile(meta, done) {
-    meta.media = {};
-    meta.files = {};
+     After importFull the local data is the truth: remote rows the backup
+     does not hold are tombstoned, never for a part it left (34). */
+  function restoreReconcile(meta, left, done) {
+    if (!left.media) meta.media = {};
+    if (!left.files) meta.files = {};
     meta.state = { remoteTs: null, lastPushedHash: null, seq: 0 };
     cleanStateHash = null;
     KOS.mediadb.query({}, function (err, locals) {
@@ -1574,7 +1553,8 @@
       locals.forEach(function (e) { if (e.syncId) have[e.syncId] = true; });
       var missing = [];
       var offset = 0;
-      (function page() {
+      if (left.media) filesPass();
+      else (function page() {
         api().listMediaIds(offset, function (e2, rows) {
           if (e2) { done(e2); return; }
           rows = rows || [];
@@ -1600,7 +1580,15 @@
         }
         if (!KOS.attach || !KOS.attach.available()) { finish(); return; }
         KOS.attach.listMeta(function (e3, items) {
-          (items || []).forEach(function (m) { if (m.fileId) haveF[m.fileId] = true; });
+          if (e3) { done(e3); return; }
+          items.forEach(function (m) { if (m.fileId) haveF[m.fileId] = true; });
+          if (left.files) {
+            /* a file that did not restore comes back from the cloud */
+            Object.keys(meta.files).forEach(function (id) { if (!haveF[id]) delete meta.files[id]; });
+            meta.cursor.files = null;
+            finish();
+            return;
+          }
           var offsetF = 0;
           (function pageF() {
             api().listFileIds(offsetF, function (e4, rows) {
@@ -1675,7 +1663,8 @@
      try { if (KOS.store.sync) KOS.store.sync(); } catch (eS) { /* the cycle reads the state as it is */ }
      loadMeta(function (e0, meta) {
       if (e0) { finish(e0); return; }
-      blocked = meta.linked ? null : (meta.linkFail || null);
+      var fresh = !meta.linked;
+      blocked = fresh ? meta.linkFail || null : null;
 
       function main() {
         KOS.mediadb.getKV(RESTORE_FLAG, function (eR, restorePending) {
@@ -1721,7 +1710,9 @@
               });
             });
           }
-          if (restorePending && meta.linked) restoreReconcile(meta, afterReconcile);
+          /* fresh: a link just took in every row, so one missing here failed to
+             save. true: an older version's note, which did not say what it left */
+          if (restorePending && meta.linked) restoreReconcile(meta, fresh || restorePending === true ? { media: 1, files: 1 } : restorePending, afterReconcile);
           else afterReconcile(null);
         });
       }
@@ -2024,9 +2015,9 @@
       cycle("change");
     }, PUSH_DEBOUNCE);
   }
-  function noteRestore() {
+  function noteRestore(left) {
     if (!KOS.mediadb || !KOS.mediadb.available()) return;
-    KOS.mediadb.setKV(RESTORE_FLAG, true, function () { noteChange("restore"); });
+    KOS.mediadb.setKV(RESTORE_FLAG, left || {}, function () { noteChange("restore"); });
   }
   function syncNow(cb) { cycle("manual", cb); }
   function retry(cb) { lastError = null; cycle("retry", cb); }

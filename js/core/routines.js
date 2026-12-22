@@ -909,7 +909,7 @@
     if (!a || !AUTO[a.src]) return "";
     var subj = a.subject && KOS.subjects && KOS.subjects.meta(a.subject);
     var on = subj ? " on " + subj.name : "";
-    function pl(n, w, ws) { return n + " " + (n === 1 ? w : ws || w + "s"); }
+    var pl = KOS.ui.plural;
     return {
       study: a.n + " min of study" + on, focus: a.n + " min of Focus" + on,
       cards: pl(a.n, "card") + " reviewed" + (subj ? " in " + subj.name : ""),

@@ -14,7 +14,7 @@
     if (t === "" || !isFinite(n) || n < lo || n > hi) { KOS.ui.toast("Enter a number from " + lo + " to " + hi + ".", true); return null; }
     return n;
   }
-  function plural(n, w) { return n + " " + w + (n === 1 ? "" : "s"); }
+  var plural = KOS.ui.plural;
   function rnd(lo, hi) { return lo + Math.floor(Math.random() * (hi - lo + 1)); }
   function stepMeta(i, n) { return n > 1 ? "Step " + (i + 1) + " of " + n : null; }
 

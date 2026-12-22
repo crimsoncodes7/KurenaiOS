@@ -405,8 +405,18 @@ step("U · RC4: every database the app opens is in the store registry, and the r
   const fromReg = K.stores.list().filter((r) => r.backup).map((r) => r.backup);
   fromReg.forEach((k) => assert(parts.has(k), k + " is in the registry's backup but not checkpointed"));
   [...parts].filter((k) => k !== "state" && k !== "mediaKV").forEach((k) => assert(fromReg.indexOf(k) !== -1, k + " is checkpointed but the registry does not say the backup carries it"));
-  const storeSrc = fs.readFileSync(path.join(ROOT, "js/core/store.js"), "utf8");
-  fromReg.forEach((k) => assert(new RegExp("result\\." + k + "\\b|\\b" + k + ": \\[\\]").test(storeSrc), "snapshotFull writes " + k));
+  /* and the backup reads them from there (Phase 5): each row says who exports it, and no list of parts is kept by hand */
+  K.stores.list().filter((r) => r.backup).forEach((r) => {
+    const o = K.stores.owner(r);
+    assert(o && o.exportAll && o.importAll && r.part, r.id + " says who exports and restores it, and what a report calls it");
+  });
+  eq(K.stores.parts("write").length, fromReg.length, "every one is written");
+  eq(K.stores.parts("restore").length, fromReg.length, "and restored");
+  ["js/core/store.js", "js/core/backup.js"].forEach((f) => {
+    const src = fs.readFileSync(path.join(ROOT, f), "utf8");
+    fromReg.filter((k) => ["mediaEntries", "attachments"].indexOf(k) < 0).forEach((k) =>
+      assert(!new RegExp("(result|backup)\\." + k + "\\b|\"" + k + "\",").test(src), f + " names the part " + k + " by hand: it belongs in js/core/stores.js"));
+  });
   eq(K.stores.name("money"), "kurenai-os-money", "a name in the real namespace");
 });
 

@@ -28,7 +28,7 @@
   function C() { return KOS.code; }
   function announce(m) { if (KOS.a11y && KOS.a11y.announce) KOS.a11y.announce(m); }
   function num(n) { return KOS.ui.num ? KOS.ui.num(n) : String(n); }
-  function plural(n, one, many) { return num(n) + " " + (n === 1 ? one : (many || one + "s")); }
+  var plural = KOS.ui.plural;
   function dayLabel(ts) { return new Date(ts).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" }); }
   function x(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
   function attr(s) { return x(s).replace(/"/g, "&quot;"); }

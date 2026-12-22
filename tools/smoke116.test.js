@@ -37,6 +37,16 @@
          (it needs KOS, which only the page provides) is reported as not
          checkable — step A loads it for real.
 
+     I · QUIZ EXPLANATIONS that explain nothing: a `why` that is missing, or
+         three words or fewer with no maths or code in it ("Definition.").
+     J · TWO-OPTION QUESTIONS: a coin toss is not a question.
+     K · STEMS THAT LEAN ON ANOTHER QUESTION ("the same graph", "the previous
+         part"): items are asked alone and in any order. LEAN_OK lists the
+         few that only sound like it, each read by hand.
+     L · DRAWN MARKDOWN: a card, a quiz item, an exam item or a worked step
+         whose text still shows **, __ or a leading # once KOS.content.inline
+         has drawn it (maths and code set aside).
+
    RATCHETED: tools/baselines/smoke116-content.json holds today's
    violations as counts by key (and each subject's A/B share). The suite
    fails only on a violation not in it (or a count, or a share, that grew),
@@ -381,8 +391,59 @@ step("H · validate_content errors (CC-11)", () => {
     notCheckable + " file(s) the validator cannot evaluate alone (loaded in A instead)");
 });
 
+/* the quiz items of every leaf: [key, item] */
+const quizItems = () => Object.keys(CONTENT).sort().flatMap((key) => ((CONTENT[key] && CONTENT[key].quiz) || []).map((q) => [key, q]));
+const thinWhy = (why) => { why = String(why == null ? "" : why).trim(); return !why || (!/[$`]/.test(why) && why.split(/\s+/).length <= 3); };
+const LEAN = /\b(previous|above|last) (question|part|answer|item)\b|\bthe same (tree|graph|table|function|curve|triangle|network|data)\b|^(now|then|hence|and)\b/i;
+const LEAN_OK = [["compsci:4.7.3.5", "AND R0, R1, #15"], ["compsci:4.9.4.3", "A host is 192.168.64.10/20."]];
+/* what is left on the page once the text is drawn: tags, code and maths go */
+function strayMarks(text) {
+  const t = K.content.inline(String(text == null ? "" : text)).replace(/<code>[\s\S]*?<\/code>/g, " ").replace(/<[^>]+>/g, "").replace(/\$\$[\s\S]*?\$\$|\$[^$\n]+\$/g, " ");
+  const m = /\*\*|(?:^|\s)__[A-Za-z][^_]*__(?=\s|$|[.,;:])|(?:^|\n)(?:# [A-Z]|#{2,4} \S)/.exec(t);
+  return m ? m[0].trim() : "";
+}
+
+step("I · quiz explanations that explain", () => {
+  quizItems().forEach(([key, q]) => { if (thinWhy(q.why)) hit("thinExplanations", key); });
+  assert(thinWhy("Definition.") && thinWhy("") && !thinWhy("$x = 2$") && !thinWhy("A stack is last in, first out."), "the check bites");
+  console.log("       " + Object.values(found.thinExplanations || {}).reduce((a, b) => a + b, 0) + " of " + quizItems().length + " explanations are three words or fewer");
+});
+
+step("J · every question has more than two options", () => {
+  quizItems().forEach(([key, q]) => { if (Array.isArray(q.opts) && q.opts.length < 3) hit("twoOptions", key + " · \"" + short(q.q) + "\""); });
+  console.log("       " + Object.keys(found.twoOptions || {}).length + " question(s) with two");
+});
+
+step("K · every question stands on its own", () => {
+  const used = new Set();
+  quizItems().forEach(([key, q]) => {
+    if (!LEAN.test(String(q.q || ""))) return;
+    const ok = LEAN_OK.find(([k, begins]) => k === key && String(q.q).indexOf(begins) === 0);
+    if (ok) { used.add(ok); return; }
+    hit("leaningStems", key + " · \"" + short(q.q) + "\"");
+  });
+  assert(used.size === LEAN_OK.length, "LEAN_OK names only questions that are there");
+  Object.keys(found.leaningStems || {}).forEach((k) => console.log("       " + k));
+});
+
+step("L · no markdown left on the page", () => {
+  let n = 0;
+  const look = (key, what, text) => { if (typeof text !== "string") return; n++; const m = strayMarks(text); if (m) hit("drawnMarkdown", key + " · " + what + " · " + m + " · \"" + short(text) + "\""); };
+  Object.keys(CONTENT).sort().forEach((key) => {
+    const e = CONTENT[key] || {};
+    (e.flashcards || []).forEach((c) => cardText(c).forEach((t) => look(key, "card", t)));
+    (e.quiz || []).forEach((q) => [q.q, q.why].concat(q.opts || []).forEach((t) => look(key, "quiz", t)));
+    (e.exam || []).forEach((it) => [it].concat(it.parts || []).forEach((p) => [p.q, p.ctx].concat(p.ms || []).forEach((t) => look(key, "exam", t))));
+    walk(e.notes, (b) => { if (b.worked && Array.isArray(b.worked.steps)) b.worked.steps.forEach((st) => (typeof st === "string" ? [st] : Object.values(st || {})).forEach((t) => look(key, "worked", t))); });
+  });
+  assert(strayMarks("a **b") === "**" && strayMarks("## Title") && !strayMarks("**bold** and `a ** b` and $x**2$"), "the check bites");
+  assert(n > 20000, "the text was read (" + n + ")");
+  console.log("       " + n + " pieces of text; " + Object.keys(found.drawnMarkdown || {}).length + " show a mark");
+});
+
 step("the ratchet: nothing new, nothing worse", () => {
-  const CHECKS = ["nearDuplicateCards", "sameCardAcrossDecks", "markSchemes", "unknownCallouts", "duplicateIds", "duplicateSources", "validatorErrors"];
+  const CHECKS = ["nearDuplicateCards", "sameCardAcrossDecks", "markSchemes", "unknownCallouts", "duplicateIds", "duplicateSources", "validatorErrors",
+    "thinExplanations", "twoOptions", "leaningStems", "drawnMarkdown"];
   if (WRITE) {
     const out = {
       _about: "smoke116: today's content violations, as counts by key, and each subject's multiple-choice A/B share. The suite fails only on a key " +
