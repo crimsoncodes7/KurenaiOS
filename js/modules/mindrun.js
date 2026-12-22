@@ -112,6 +112,7 @@
   /* the judged case: a concept's own way to Evaluate. The rubric asks for a reason, the other side
      and a limit; no answer is the right one */
   var ROW = { reason: "A reason", other: "The other side", limit: "A limit" };
+  function leftOf(ev, ticks) { return ev.rubric.filter(function (_, i) { return !(ticks && ticks[i]); }).map(function (x) { return ROW[x.k].toLowerCase(); }); }
   function judge(cid, o) {
     o = o || {};
     var c = M().concept(cid), ev = M().routes(cid).evaluate; if (!ev) return;
@@ -124,7 +125,7 @@
       save: function (draft, ticks) {
         var r = M().saveJudgement(cid, draft, ticks); if (!r) return null;
         changed(c.lesson);
-        var lad = M().ladder(cid), gone = ev.rubric.filter(function (_, i) { return !ticks[i]; }).map(function (x) { return ROW[x.k].toLowerCase(); });
+        var lad = M().ladder(cid), gone = leftOf(ev, ticks);
         return { lad: lad, t: r.reached ? c.name + " reaches Evaluate." : lad && lad.rungs[3] ? "Saved. " + c.name + " is at Evaluate." : "Saved.",
           p: gone.length ? "Still to add for Evaluate: " + gone.join(", ") + ". Edit it any time."
             : r.short ? "Evaluate counts once the judgement holds " + M().JUDGE_WORDS + " words or more of your own; edit it any time."
@@ -143,9 +144,11 @@
     var l = n.lesson ? M().lesson(n.lesson) : null, own = M().routes(cid);
     var box = el("section", { class: "k-mind-next", "data-ui": "mind.next-rung", "data-rung": n.name, "data-via": n.via, "aria-label": "Next rung for " + c.name + ": " + n.name });
     var fin = function (r) { if (r !== "later" && o.onDone) o.onDone(r); };
-    function row(t, sub, btn, run) {
+    /* the Daily 15 names the rung and the concept above the card itself */
+    function row(t, sub, btn, run, lead) {
       box.innerHTML = "";
-      box.appendChild(el("span", { class: "k-kicker", text: o.daily ? n.name + " · " + c.name : "Next rung · " + n.name }));
+      if (!o.daily) box.appendChild(el("span", { class: "k-kicker", text: "Next rung · " + n.name }));
+      if (lead) box.appendChild(el("p", { class: "k-mind-read", text: lead }));
       box.appendChild(el("b", { class: "k-mind-next-t", text: t }));
       if (sub) box.appendChild(el("small", { class: "k-muted", text: sub }));
       var bs = [btn ? el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", "data-ui": "mind.rung-go", text: btn, onclick: run }) : null,
@@ -156,7 +159,6 @@
     function scenario(ans) {
       var it = own.apply[n.i], r = ans != null ? M().answerApply(cid, n.i, ans) : null;
       box.innerHTML = "";
-      if (o.daily) box.appendChild(el("span", { class: "k-kicker", text: n.name + " · " + c.name }));
       box.appendChild(KOS.mindTopic.askCard(it, { title: "A new scenario", chip: "Apply", answer: ans, pick: scenario,
         why: r ? { late: r.ok && !r.counts, text: r.ok ? (r.counts ? "Right. " : "Right, but after the answer was shown: it counts for Apply on another day. ") + r.why
           : "Not quite. " + r.why + " " + r.right } : null,
@@ -168,12 +170,15 @@
     else if (n.wait) row("Enough scenarios for today.", "A miss shows the answer, so the next try counts from tomorrow.");
     else if (n.via === "check") row("A scenario in " + n.lesson + "'s check.", "It counts at the first try, or on a later day than a miss.", "Open the check", function () { open(M().pages(n.lesson).map(function (p) { return p.kind; }).indexOf("check")); });
     else if (n.rung === 2) { if (o.daily) scenario(); else row("Use it somewhere new.", "One short scenario. It counts at the first try, or on a later day than a miss.", "Try it", function () { scenario(); var f = box.querySelector(".k-qz-opt"); if (f) f.focus(); }); }
-    else if (n.via === "own") row(n.rung === 1 ? own.explain.q : own.evaluate.q, n.rung === 1 ? "Three bullets, then tick the key points you covered." : "A reason, the other side and a limit. No answer is the right one.",
-      n.rung === 1 ? "Write it" : "Judge it", function () { (n.rung === 1 ? explain : judge)(cid, { onDone: fin }); });
+    else if (n.via === "own" && n.rung === 1) row(own.explain.q, M().peek().explains[cid] ? "Saved, not there yet: more of the key points, in your own words." : "Three bullets, then tick the key points you covered.",
+      M().peek().explains[cid] ? "Add to it" : "Write it", function () { explain(cid, { onDone: fin }); });
+    else if (n.via === "own") { var had = (M().peek().climb[cid] || {}).judge, gone = had ? leftOf(own.evaluate, had.ticks) : [];
+      row(own.evaluate.q, had ? "Saved, not there yet" + (gone.length ? ": still to add " + gone.join(", ") + "." : ": a little more in your own words.") : "A reason, the other side and a limit. No answer is the right one.",
+        had ? "Add to it" : "Judge it", function () { judge(cid, { onDone: fin }); }, own.evaluate.case); }
     else if (n.rung === 1) row(l.prompt.q, n.lesson + "'s one prompt.", "Write it", function () { explain(n.lesson, { onDone: fin }); });
-    else { var had = !!M().latest(n.lesson);
-      row(l.prompt.q, had ? "You have a position. Add its strongest objection and your reply." : "A position, its strongest objection and your reply.", had ? "Add the objection" : "Take a position",
-        function () { position(n.lesson, { revise: had, onDone: fin }); }); }
+    else { var pos = !!M().latest(n.lesson);
+      row(l.prompt.q, pos ? "You have a position. Add its strongest objection and your reply." : "A position, its strongest objection and your reply.", pos ? "Add the objection" : "Take a position",
+        function () { position(n.lesson, { revise: pos, onDone: fin }); }); }
     return box;
   }
 

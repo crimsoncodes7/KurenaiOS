@@ -17,13 +17,13 @@
      · its own routes are whole: a scenario has 3 or 4 options, one right answer that is not the
        longest, and a why for every option, and repeats no question a lesson or checkpoint asks; a
        judged case has a rubric of exactly a reason, the other side and a limit.
-   Exit 1 on any problem.   Run: node tools/mind_tree_check.mjs                                  */
+   Exit 1 on any problem.   Run: node tools/mind_tree_check.mjs [a copy's folder, for smoke258]    */
 import fs from "node:fs";
 import path from "node:path";
 import vm from "node:vm";
 import { fileURLToPath } from "node:url";
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const ROOT = path.resolve(process.argv[2] || path.join(path.dirname(fileURLToPath(import.meta.url)), ".."));
 const win = { KOS: {} };
 win.window = win;
 const ctx = vm.createContext(win);

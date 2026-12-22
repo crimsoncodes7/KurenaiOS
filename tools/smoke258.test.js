@@ -1,0 +1,274 @@
+/* Kurenai OS — smoke258.test.js
+   Mind: every concept can climb the whole ladder (roadmap 5.9; invariant 137).
+
+   The claims:
+
+     A · THE WHOLE LADDER. Every concept of a released unit has a real exercise behind each of
+         Recall, Explain, Apply and Evaluate, and tools/mind_tree_check.mjs fails when one loses its
+         way up, when a scenario's answer gives itself away, or when a judged case drops a side.
+     B · EACH RUNG NEEDS ITS EVIDENCE. One concept climbs all four on its own routes: an explain-back
+         that is too short or covers too little gives no Explain; a scenario right after its answer
+         was shown gives no Apply that day; a judgement that is too short or leaves out a row gives no
+         Evaluate. Nothing below a rung is given by the rung above it.
+     C · WRITING PAYS NOTHING, and a rewrite never takes Evaluate away.
+     D · THE STORE. `climb` is a keyed map through the gate and the cloud merge, counts as this
+         device's own data, and a rebuild keeps the finished Daily 15 days.
+     E · THE DAILY 15 asks for a rung only when every rung below it holds and it can be done there,
+         takes turns with the Field Guide and the Big Question, holds its pick all day, and rests in
+         Exam Season.
+     F · THE PAGE. A concept's card offers its next rung once its lesson is begun, redraws when the
+         rung moves, keeps what was written within reach, and writes nothing when drawn.
+
+   Run: node tools/smoke258.test.js                                                            */
+"use strict";
+const fs = require("fs"), os = require("os"), path = require("path");
+const { spawnSync } = require("child_process");
+const { boot, ROOT } = require("./lib/app-harness");
+
+const steps = [];
+function step(name, fn) { steps.push([name, fn]); }
+function assert(c, m) { if (!c) throw new Error(m); }
+function eq(a, b, m) { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Error(m + ": got " + JSON.stringify(a) + ", want " + JSON.stringify(b)); }
+
+const TUESDAY = "2026-12-22", CID = "straw-man", LESSON = "F1.5";
+const DAY = 864e5;
+let app, K, M, doc;
+const words = (n) => Array.from({ length: n }, (_, i) => "word" + i).join(" ");
+const rungs = (id) => M.ladder(id).rungs.map((on) => (on ? 1 : 0)).join("");
+const purse = () => { const g = K.store.state.governor; return JSON.stringify([g.xp, g.gold, g.hp, K.sessions.all().length]); };
+const ui = (hook, root) => (root || doc).querySelector("[data-ui~='" + hook + "']");
+const card = (id) => doc.querySelector("[data-ui~='mind.concept'][data-concept='" + id + "']");
+function finish(id) {
+  M.pages(id).forEach((_, i) => M.markPage(id, i));
+  M.checkItems(id).forEach((it, qi) => M.answerCheck(id, qi, it.a));
+}
+const hold = (id) => M.cardKeys(id).forEach((k) => M.rateCard(k, 3));
+
+/* ---------------- A ---------------- */
+function check(root) { return spawnSync(process.execPath, [path.join(ROOT, "tools/mind_tree_check.mjs")].concat(root ? [root] : []), { encoding: "utf8" }); }
+step("A · every concept reaches all four rungs", async () => {
+  app = await boot({ clock: TUESDAY + "T10:00:00" });
+  K = app.KOS; M = K.mind; doc = app.document;
+  eq(app.errors, [], "boot errors");
+  const ids = M.concepts().map((c) => c.id);
+  assert(ids.length >= 16, "F1's sixteen concepts and more: " + ids.length);
+  ids.forEach((id) => {
+    eq(M.reach(id), [true, true, true, true], id + "'s reach");
+    [0, 1, 2, 3].forEach((i) => assert(M.waysTo(id, i).length, id + " has a way to " + M.RUNGS[i]));
+  });
+  eq(check().status, 0, "the release check passes");
+});
+step("A · the release check fails on a rung with no way up, a longest right answer, or a missing side", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "kos-smoke258-"));
+  try {
+    ["js/core", "js/data/content", "assets/mind"].forEach((d) => fs.mkdirSync(path.join(dir, d), { recursive: true }));
+    fs.symlinkSync(path.join(ROOT, "assets/mind/img"), path.join(dir, "assets/mind/img"));
+    const files = ["js/core/mindtree.js", "js/core/mind.js", "js/data/mind.js"]
+      .concat(fs.readdirSync(path.join(ROOT, "js/data/content")).filter((f) => /^mind-/.test(f)).map((f) => "js/data/content/" + f));
+    files.forEach((f) => fs.copyFileSync(path.join(ROOT, f), path.join(dir, f)));
+    eq(check(dir).status, 0, "the copy passes as it is");
+    const tail = path.join(dir, "js/data/content/mind-zz.js"), C = 'window.KOS_MIND.CONCEPTS["straw-man"].routes';
+    [["delete " + C + ".explain;", /straw-man: cannot reach Explain/],
+      ["delete " + C + ".apply;", /straw-man: cannot reach Apply/],
+      ["delete " + C + ".evaluate;", /straw-man: cannot reach Evaluate/],
+      ['window.KOS_MIND.CONCEPTS["straw-man"].cards = [];', /straw-man: cannot reach Recall/],
+      ["var it = " + C + ".apply[0]; it.options[it.a] += ' and a good deal more than any other option says';", /the right option is the longest/],
+      [C + ".apply[0].why.pop();", /a why for every option/],
+      [C + ".apply[0].q = window.KOS_MIND.LESSONS['F1.5'].check[0].q;", /already asks this/],
+      [C + ".evaluate.rubric.splice(1, 1);", /not a reason, the other side and a limit/]
+    ].forEach(([js, want]) => {
+      fs.writeFileSync(tail, js);
+      const r = check(dir);
+      assert(r.status === 1 && want.test(r.stderr), js + " should fail with " + want + ": " + r.status + " " + r.stderr.slice(0, 300));
+    });
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
+/* ---------------- F, first half: nothing offered before the lesson is begun ---------------- */
+step("F · a concept you have not met offers no rung", async () => {
+  K.show("ref", { subject: "mind", ref: LESSON, tab: "concepts" }); await app.settle();
+  assert(card(CID), "the concept's card is drawn");
+  assert(!ui("mind.next-rung"), "and offers nothing yet");
+});
+
+/* ---------------- B, C ---------------- */
+let paid;
+step("B · Recall is the cards', and gives nothing above it", () => {
+  finish(LESSON);
+  eq(rungs(CID), "0000", "a lesson finished is no rung of this concept");
+  eq([M.nextRung(CID).name, M.nextRung(CID).via, M.nextRung(CID).ready], ["Explain", "own", false], "the next rung to write, not ready before the cards hold");
+  hold(CID);
+  eq(rungs(CID), "1000", "the cards hold");
+  eq(M.nextRung(CID).ready, true, "now Explain is ready");
+  paid = purse();
+});
+step("B · Explain needs twelve words and 60% of the key points", () => {
+  const n = M.concept(CID).keyPoints.length, all = {}; for (let i = 0; i < n; i++) all[i] = true;
+  let r = M.saveExplain(CID, [words(M.EXPLAIN_WORDS - 1)], all);
+  assert(r.short && !r.reached, "one word short"); eq(rungs(CID), "1000", "too short holds nothing");
+  r = M.saveExplain(CID, [words(20)], { 0: true });
+  eq([r.reached, rungs(CID)], [false, "1000"], "one key point of three is not enough");
+  r = M.saveExplain(CID, [words(M.EXPLAIN_WORDS)], { 0: true, 2: true });
+  eq([r.reached, r.ticked, r.of, rungs(CID)], [true, 2, n, "1100"], "two of three in twelve words reaches Explain");
+  eq(M.ladder(CID).explain, { lesson: CID, ticked: 2, of: n }, "and says what holds it");
+  eq(M.saveExplain("argument", [words(20)], all), null, "a concept whose explain-back is a lesson's has none of its own");
+});
+step("B · Apply needs a scenario right at the first try, or on a later day than a miss", () => {
+  const sc = M.routes(CID).apply; assert(sc.length >= 2, "two scenarios");
+  eq([M.nextRung(CID).name, M.nextRung(CID).i], ["Apply", 0], "the first scenario is next");
+  let r = M.answerApply(CID, 0, (sc[0].a + 1) % sc[0].options.length);
+  assert(!r.ok && r.why === sc[0].why[(sc[0].a + 1) % sc[0].options.length] && r.right === sc[0].why[sc[0].a], "a miss says why, for the option picked and the right one");
+  r = M.answerApply(CID, 0, sc[0].a);
+  eq([r.ok, r.counts, rungs(CID)], [true, false, "1100"], "right after the answer was shown is no evidence");
+  eq([M.nextRung(CID).i, M.nextRung(CID).wait], [1, false], "the other scenario is next");
+  M.answerApply(CID, 1, (sc[1].a + 1) % sc[1].options.length);
+  eq(M.nextRung(CID).wait, true, "both missed today: nothing to answer until tomorrow");
+  assert(!M.rungItem(TUESDAY) || M.rungItem(TUESDAY).concept !== CID, "and the Daily 15 does not ask");
+  Object.values(K.store.state.mind.climb[CID].apply).forEach((a) => { a.at -= DAY; });
+  eq([M.nextRung(CID).i, M.nextRung(CID).wait], [0, false], "a day later it can be tried again");
+  r = M.answerApply(CID, 0, sc[0].a);
+  eq([r.counts, rungs(CID)], [true, "1110"], "right on a later day reaches Apply");
+  eq([M.answerApply(CID, 9, 0), M.answerApply(CID, 0, 9)], [null, null], "no such scenario, no such option");
+  /* a first-try right answer, on another concept, counts at once */
+  M.answerApply("bandwagon", 0, M.routes("bandwagon").apply[0].a);
+  eq(rungs("bandwagon"), "0010", "and gives Apply alone, not the rungs below it");
+});
+step("B · Evaluate needs twenty words, a reason, the other side and a limit", () => {
+  eq([M.nextRung(CID).name, M.nextRung(CID).via, M.nextRung(CID).ready], ["Evaluate", "own", true], "the judged case is next");
+  const all = { 0: true, 1: true, 2: true };
+  let r = M.saveJudgement(CID, [words(M.JUDGE_WORDS - 1)], all);
+  eq([r.short, r.reached, rungs(CID)], [true, false, "1110"], "a word short");
+  [0, 1, 2].forEach((out) => {
+    const t = Object.assign({}, all); delete t[out];
+    r = M.saveJudgement(CID, [words(40)], t);
+    eq([r.reached, rungs(CID)], [false, "1110"], "without row " + out);
+  });
+  eq(M.saveJudgement(CID, ["  "], all), null, "ticks with no words save nothing");
+  r = M.saveJudgement(CID, [words(M.JUDGE_WORDS)], all);
+  eq([r.reached, rungs(CID), M.ladder(CID).level, M.nextRung(CID)], [true, "1111", 4, null], "all three in twenty words: the top of the ladder");
+  assert(M.rungCounts()[3] >= 1, "and the desk and the badge count it");
+});
+step("C · none of it paid, and a rewrite never takes Evaluate away", () => {
+  eq(purse(), paid, "no XP, gold, HP or ledger entry from the climb");
+  M.saveJudgement(CID, ["I have changed my mind."], { 0: true });
+  eq(rungs(CID), "1111", "still at Evaluate");
+  eq(K.store.state.mind.climb[CID].judge.bullets, ["I have changed my mind."], "with the newest words kept");
+  eq(purse(), paid, "still nothing paid");
+});
+
+/* ---------------- D ---------------- */
+step("D · climb goes through the gate, and a rebuild keeps the finished days", () => {
+  const keep = K.store.state.mind;
+  const old = JSON.parse(JSON.stringify(keep)); delete old.climb; old.daily15 = { "2026-12-21": 1 };
+  K.store.state.mind = old;                          /* an account from before this release */
+  eq(M.ladder(CID).rungs, [true, true, false, false], "read as nothing answered yet");
+  assert(!("climb" in K.store.state.mind), "and a read writes nothing");
+  M.answerApply(CID, 0, 0);
+  assert(K.store.state.mind.climb[CID], "the first write makes the map");
+  eq(K.store.state.mind.daily15, { "2026-12-21": 1 }, "the finished days survive the rebuild");
+  K.store.state.mind.climb = "x"; M.answerApply(CID, 0, 0);
+  assert(K.store.state.mind.climb[CID].apply[0], "a malformed map is rebuilt");
+  K.store.state.mind = keep;
+});
+step("D · two devices' climbs both survive the merge", () => {
+  const base = JSON.parse(JSON.stringify(K.store.state)), a = JSON.parse(JSON.stringify(base)), b = JSON.parse(JSON.stringify(base));
+  a.mind.climb.premise = { apply: { 0: { ok: true, at: 1, apply: true } } };
+  a.mind.climb.deduction = { apply: { 0: { ok: true, at: 1, apply: true } } };
+  b.mind.climb.premise = { judge: { bullets: ["b"], ticks: { 0: true }, at: 2 } };
+  b.mind.climb.deduction = { apply: { 1: { ok: false, at: 2, apply: false } } };
+  const out = K.cloudmerge.merge(base, a, b).doc.mind.climb;
+  assert(out.premise.apply[0].ok && out.premise.judge.bullets[0] === "b", "one concept, two rungs: " + JSON.stringify(out.premise));
+  eq(Object.keys(out.deduction.apply), ["0", "1"], "two scenarios of one concept");
+  assert(out[CID].judge.heldAt, "and what both had is kept");
+  assert(/"mind\.climb"/.test(fs.readFileSync(path.join(ROOT, "js/core/cloudsync.js"), "utf8")), "a climb is this device's own data on a first link");
+});
+
+/* ---------------- E ---------------- */
+step("E · the Daily 15 asks for a rung whose lower rungs all hold, one it can do there", () => {
+  ["F1.1", "F1.2"].forEach(finish);
+  ["false-dilemma", "premise", "argument", "conclusion"].forEach(hold);
+  const days = Array.from({ length: 60 }, (_, i) => K.srs.addDays(TUESDAY, i));
+  const seen = {};
+  days.forEach((d) => {
+    const n = M.rungItem(d); if (!n) return;
+    seen[n.concept] = n;
+    const l = M.ladder(n.concept);
+    assert(l.rungs.slice(0, n.rung).every(Boolean) && !l.rungs[n.rung], n.concept + " is asked its lowest open rung");
+    assert(/^(own|lesson)$/.test(n.via) && !n.wait, n.concept + " by " + n.via);
+  });
+  assert(seen.premise && seen["false-dilemma"] && seen.argument, "the ready ones take turns: " + Object.keys(seen));
+  eq([seen.argument.via, seen.argument.lesson], ["lesson", "F1.1"], "a lesson's own prompt is the way when it has one");
+  assert(!seen["standard-form"] && !seen["bandwagon"], "never one whose cards do not hold");
+  eq(M.rungItem(TUESDAY), M.rungItem(TUESDAY), "one pick a day");
+});
+step("E · it takes turns with the Field Guide and the Big Question, and rests in Exam Season", () => {
+  const week = () => [1, 2, 3, 4, 5, 6, 7].map((i) => M.question(K.srs.addDays("2026-12-20", i)).kind);
+  eq(week(), ["field", "rung", "field", "rung", "field", "rung", "rung"], "with no Big Question this week, Monday to Sunday");
+  M.setBq("Is a promise an argument?");
+  const on = [2, 4, 6, 7].map((i) => M.question(K.srs.addDays("2026-12-20", i)).kind);
+  eq(on, ["rung", "rung", "bq", "bq"], "an open Big Question keeps the weekend");
+  M.park("F1.2");
+  eq(M.question(TUESDAY).kind, "parked", "a parked prompt still comes first");
+  delete K.store.state.mind.parked["F1.2"];
+  const season = K.exams.season; K.exams.season = () => ({ on: true });
+  try { eq(M.planDay(TUESDAY).question, null, "reviews only"); } finally { K.exams.season = season; }
+});
+step("E · the Daily 15's question is the rung, and Not today ends it without a mark", async () => {
+  const q = M.question(TUESDAY), before = JSON.stringify(K.store.state.mind.climb);
+  K.show("mind", { page: "daily" }); await app.settle();
+  assert(ui("mind.daily-run").textContent.includes(K.mindRun.RUNG_WORD[q.rung] + " · " + M.concept(q.concept).name), "the plan names it");
+  K.store.state.ui.mind.daily.step = "question"; K.rerender(); await app.settle();
+  const c = ui("mind.next-rung");
+  assert(c && c.getAttribute("data-rung") === M.RUNGS[q.rung], "the rung's card is the question");
+  ui("mind.rung-skip", c).click(); await app.settle();
+  assert(ui("mind.daily-done"), "the day is done");
+  eq(JSON.stringify(K.store.state.mind.climb), before, "and nothing was recorded");
+});
+
+/* ---------------- F ---------------- */
+step("F · the concept's card climbs: write, answer, judge", async () => {
+  const id = "false-dilemma";
+  K.show("ref", { subject: "mind", ref: LESSON, tab: "concepts" }); await app.settle();
+  assert(!ui("mind.next-rung", card(CID)), "nothing is left to offer at the top");
+  assert(ui("mind.own-explain", card(CID)) && ui("mind.own-judge", card(CID)), "what was written is within reach");
+  const drawn = JSON.stringify(K.store.state.mind);
+  K.rerender(); await app.settle();
+  eq(JSON.stringify(K.store.state.mind), drawn, "drawing writes nothing");
+  async function write(kind, text, ticks) {
+    ui("mind.rung-go", card(id)).click(); await app.settle();
+    const sh = ui("mind." + kind), t = sh.querySelector("textarea");
+    t.value = text; t.dispatchEvent(new app.window.Event("input"));
+    ui("mind." + kind + "-next", sh).click(); await app.settle();
+    [...sh.querySelectorAll("input[type='checkbox']")].forEach((cb, i) => { if (ticks[i] !== cb.checked) cb.click(); });
+    ui("mind." + kind + "-save", sh).click(); await app.settle();
+    const said = ui("mind." + kind + "-saved", sh).textContent;
+    sh.querySelector("[data-intent='primary']").click(); await app.settle();
+    return said;
+  }
+  assert(/reaches Explain/.test(await write("explain", words(15), [true, true, false])), "Explain");
+  eq(ui("mind.next-rung", card(id)).getAttribute("data-rung"), "Apply", "the card moves on to Apply");
+  ui("mind.rung-go", card(id)).click(); await app.settle();
+  const it = M.routes(id).apply[0];
+  card(id).querySelectorAll("[data-ui~='mind.check-option']")[it.a].click(); await app.settle();
+  assert(card(id).textContent.includes(it.why[it.a]), "the answer says why");
+  ui("mind.rung-done", card(id)).click(); await app.settle();
+  eq(ui("mind.next-rung", card(id)).getAttribute("data-rung"), "Evaluate", "then to Evaluate");
+  assert(ui("mind.next-rung", card(id)).textContent.includes(M.routes(id).evaluate.case), "with its case");
+  assert(/Still to add for Evaluate: a limit/.test(await write("judge", words(30), [true, true, false])), "a missing row is named");
+  assert(/still to add a limit/.test(ui("mind.next-rung", card(id)).textContent), "and the card remembers it");
+  assert(/reaches Evaluate/.test(await write("judge", words(30), [true, true, true])), "Evaluate");
+  assert(!ui("mind.next-rung", card(id)), "the top of the ladder");
+  eq(app.errors, [], "no errors");
+});
+
+(async () => {
+  let failed = 0;
+  for (const [name, fn] of steps) {
+    try { await fn(); console.log("  ok  " + name); }
+    catch (e) { failed++; console.log("  FAIL " + name + "\n       " + (e && e.stack || e)); }
+  }
+  console.log("\n" + "=".repeat(30));
+  if (failed) { console.log("SMOKE258 FAIL — " + failed + " step(s)"); process.exit(1); }
+  console.log("SMOKE258 PASS — every Mind concept can climb the whole ladder (" + steps.length + " steps).");
+  process.exit(0);
+})();

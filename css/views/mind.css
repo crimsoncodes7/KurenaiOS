@@ -30,7 +30,7 @@
 .k-mind-ladder { display: inline-flex; align-items: center; gap: var(--sp-6); font-size: var(--fs-12-5); color: var(--text-2); white-space: nowrap; }
 .k-mind-ladder .k-mind-bars { block-size: var(--sp-16); }
 .k-mind-rungs { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--sp-8); }
-.k-mind-rung { display: grid; gap: var(--sp-2); padding: var(--sp-10) var(--sp-12); border-radius: var(--r-10); background: var(--s2); border: var(--hairline) dashed var(--line); }
+.k-mind-rung { display: grid; align-content: start; gap: var(--sp-2); padding: var(--sp-10) var(--sp-12); border-radius: var(--r-10); background: var(--s2); border: var(--hairline) dashed var(--line); }
 .k-mind-rung[data-state="on"] { border-style: solid; border-color: color-mix(in oklch, var(--mind) 45%, transparent); }
 .k-mind-rung[data-state="none"] { opacity: 0.55; }
 .k-mind-rung b { font-size: var(--fs-13-5); }
@@ -241,7 +241,8 @@ button.k-mind-map-t { cursor: pointer; }
 /* the next rung: the one thing that moves this concept up (its card, the Daily 15) */
 .k-mind-next { display: grid; gap: var(--sp-6); justify-items: start; padding: var(--sp-14) var(--sp-16); border-radius: var(--r-12); border: var(--hairline) solid color-mix(in oklch, var(--mind) 40%, transparent); background: color-mix(in oklch, var(--mind) 8%, transparent); }
 .k-mind-next > .k-qz-card, .k-mind-next > .k-mind-thumb { inline-size: 100%; }
-.k-mind-next:has(> .k-qz-card) { padding: 0; border: 0; background: none; gap: var(--sp-10); }
+.k-mind-next > .k-qz-card { padding: 0; border: 0; box-shadow: none; background: none; }
+.k-mind-next .k-qz-why { margin-block-start: var(--sp-14); }
 .k-mind-next-t { font-size: var(--fs-15); line-height: var(--lh-snug); }
 .k-mind-next > .k-mind-row, .k-mind-next > .k-mind-thumb { margin-block-start: var(--sp-4); }
 .k-mind-case { margin: 0; padding-inline-start: var(--sp-14); border-inline-start: var(--sp-3) solid var(--mind); }
