@@ -1300,4 +1300,350 @@ print(f"end {loss(w, b):.3f}")` }
       return { prompt: "The lines are x values, y values, then `w` and `b`. For the mean squared error of `w * x + b`, print its gradient for w, then for b, to 2 decimal places.", starter: "import numpy as np\n\nx = np.array(input().split(), dtype=float)\ny = np.array(input().split(), dtype=float)\nw, b = map(float, input().split())\n",
         cases: [one(), one()], answer: "import numpy as np\n\nx = np.array(input().split(), dtype=float)\ny = np.array(input().split(), dtype=float)\nw, b = map(float, input().split())\nerror = w * x + b - y\nprint(f\"{(2 * error * x).mean():.2f}\")\nprint(f\"{(2 * error).mean():.2f}\")" }; } }
   } });
+
+  /* ================================================================
+     PB1.5 Logistic regression
+     ================================================================ */
+  K.add({ concepts: {
+    "ml-sigmoid": { name: "Scores to probabilities", lesson: "PB1.5", about: "sigmoid, log-odds, softmax, the threshold" },
+    "ml-entropy": { name: "Cross-entropy", lesson: "PB1.5", about: "the loss for a probability, and its gradient" }
+  } });
+
+  K.lesson("PB1.5", {
+    notes: [
+      page("The problem it solves"),
+      { ul: [
+        "Now the label is yes or no: passed, spam, ill.",
+        "You want more than a yes. You want *how sure*: a probability from 0 to 1.",
+        "A straight line cannot give that, because it never stops at 0 or 1."
+      ] },
+      run("line", "a line fitted to 0s and 1s", P`
+import numpy as np
+
+# made-up data: hours revised, passed or not
+x = np.array([1.0, 2, 3, 4, 5, 6, 7, 20])
+y = np.array([0, 0, 0, 1, 0, 1, 1, 1])
+A = np.column_stack([x, np.ones(8)])
+w, *_ = np.linalg.lstsq(A, y, rcond=None)
+for hours in [0, 6, 20]:
+    print(hours, "hours:", round(w[0] * hours + w[1], 2))`),
+      { ul: [ "1.22 is not a probability. And one student with 20 hours has flattened the line, so 6 hours looks like a coin toss." ] },
+      page("Core idea"),
+      { ul: [
+        "Work out a **score** as before: `w * x + b`. It can be any number.",
+        "Squash it into 0 to 1 with the **sigmoid**: `1 / (1 + e^-score)`."
+      ] },
+      run("sigmoid", "an S-shaped curve", P`
+import numpy as np
+
+
+def sigmoid(z):
+    return 1 / (1 + np.exp(-z))
+
+
+for z in [-6, -2, 0, 2, 6]:
+    p = sigmoid(z)
+    print(f"{z:3} {p:.3f} " + "#" * round(p * 40))`),
+      { ul: [
+        "A score of 0 is a probability of 0.5. The curve is symmetrical about that point.",
+        "Far out it flattens: it gets close to 0 and 1 and never reaches them."
+      ] },
+      text("logistic regression, whole", P`
+features  ->  score = w * x + b  ->  p = sigmoid(score)  ->  yes if p >= 0.5`),
+      page("Rules"),
+      { ul: [
+        "Labels are **0 and 1**. `p` is the probability of a 1.",
+        "The loss is **cross-entropy**: minus the log of the probability you gave to what really happened.",
+        "The gradient is simple: `error = p - y`, then `(error * x).mean()` for `w` and `error.mean()` for `b`.",
+        "There is no formula for the best weights. Train with gradient descent."
+      ] },
+      run("entropy", "sure and wrong costs most", P`
+import numpy as np
+
+for p in [0.99, 0.9, 0.5, 0.1, 0.01]:
+    print(f"gave the truth {p:4}: loss {-np.log(p):.3f}")`),
+      run("train", "the loop from PB1.4, two lines changed", P`
+import numpy as np
+
+
+def sigmoid(z):
+    return 1 / (1 + np.exp(-z))
+
+
+def loss(p, y):
+    return -(y * np.log(p) + (1 - y) * np.log(1 - p)).mean()
+
+
+x = np.array([1.0, 2, 3, 4, 5, 6, 7, 8])
+y = np.array([0, 0, 0, 1, 0, 1, 1, 1])
+
+w, b = 0.0, 0.0
+for step in range(5001):
+    p = sigmoid(w * x + b)
+    if step in (0, 100, 5000):
+        print(f"step {step:4}: loss {loss(p, y):.3f}")
+    error = p - y
+    dw, db = (error * x).mean(), error.mean()
+    w -= 0.1 * dw
+    b -= 0.1 * db
+
+print(f"w = {w:.2f}, b = {b:.2f}")
+for hours in [2, 4, 6]:
+    print(hours, "hours:", round(sigmoid(w * hours + b), 2))`),
+      { ul: [
+        "Before training every probability is 0.5, and the loss is 0.693, which is `ln 2`. Check that your own training starts there.",
+        "`y * log(p) + (1 - y) * log(1 - p)` picks one of the two logs: when `y` is 1 the second part is 0."
+      ] },
+      page("Variations"),
+      { h: "The decision boundary" },
+      run("boundary", "where the score is 0", P`
+w, b = 1.27, -5.7
+
+print("changes over at", round(-b / w, 2), "hours")
+for hours in [4, 5]:
+    print(hours, "yes" if w * hours + b >= 0 else "no")`),
+      { ul: [
+        "`p >= 0.5` and `score >= 0` are the same test.",
+        "With two features the boundary is a straight line across the graph. With more it is a flat plane. Logistic regression cannot bend it."
+      ] },
+      { h: "What a weight says: log-odds" },
+      run("odds", "one more hour multiplies the odds", P`
+import numpy as np
+
+w, b = 1.27, -5.7
+odds = []
+for hours in [4, 5, 6]:
+    p = 1 / (1 + np.exp(-(w * hours + b)))
+    odds.append(p / (1 - p))
+    print(f"{hours} hours: p = {p:.2f}, odds = {odds[-1]:.2f}, log-odds = {np.log(odds[-1]):.2f}")
+print(f"each time times {odds[1] / odds[0]:.2f}, which is e to the {w}")`),
+      { ul: [ "**Odds** are p against 1 - p. The score *is* the log of the odds, and each unit of `x` adds `w` to it." ] },
+      { h: "Moving the threshold" },
+      run("threshold", "catch more, or accuse fewer", P`
+import numpy as np
+
+# made-up: the model's probability of spam, and the truth
+p = np.array([0.95, 0.80, 0.65, 0.45, 0.40, 0.30, 0.20, 0.05])
+spam = np.array([1, 1, 0, 1, 0, 1, 0, 0])
+for limit in [0.25, 0.5, 0.9]:
+    said = p >= limit
+    caught = (said & (spam == 1)).sum()
+    wrongly = (said & (spam == 0)).sum()
+    print(f"limit {limit}: caught {caught} of 4, wrongly accused {wrongly}")`),
+      { ul: [ "0.5 is only a habit. Choose it from what each kind of mistake costs. PB2.3 does this properly." ] },
+      { h: "Check the gradient" },
+      run("check", "p - y really is the slope", P`
+import numpy as np
+
+rng = np.random.default_rng(0)
+x = rng.normal(size=30)
+y = (x + rng.normal(size=30) > 0).astype(float)
+
+
+def loss(w, b):
+    p = 1 / (1 + np.exp(-(w * x + b)))
+    return -(y * np.log(p) + (1 - y) * np.log(1 - p)).mean()
+
+
+w, b, h = 0.7, -0.2, 1e-5
+error = 1 / (1 + np.exp(-(w * x + b))) - y
+print(f"formula:  {(error * x).mean():.4f} {error.mean():.4f}")
+dw = (loss(w + h, b) - loss(w - h, b)) / (2 * h)
+db = (loss(w, b + h) - loss(w, b - h)) / (2 * h)
+print(f"measured: {dw:.4f} {db:.4f}")`),
+      { h: "More than two classes: softmax" },
+      run("softmax", "one score a class, probabilities that add to 1", P`
+import numpy as np
+
+
+def softmax(scores):
+    e = np.exp(scores - scores.max())
+    return e / e.sum()
+
+
+p = softmax(np.array([2.0, 1.0, -1.0]))
+print(np.round(p, 3), "sum", round(p.sum(), 3))
+print("class", p.argmax())
+print("loss if the answer is class 1:", round(-np.log(p[1]), 3))`),
+      { ul: [
+        "Raise e to each score, then divide by the total. The biggest score gets the biggest share.",
+        "Taking away the largest score first changes nothing, and keeps `exp` from overflowing.",
+        "The loss is still minus the log of what the true class was given."
+      ] },
+      page("Pitfalls"),
+      { h: "= where == was meant — SyntaxError" },
+      run("pit-equals", "one = stores, two compare", P`
+p = 0.8
+if p = 0.8:
+    print("likely")`),
+      { h: "log of 0 — ValueError, or nan in NumPy" },
+      run("pit-log", "clip the probability first", P`
+import math
+
+import numpy as np
+
+p = np.array([1.0, 0.3])
+y = np.array([1, 0])
+safe = np.clip(p, 1e-12, 1 - 1e-12)
+print(f"clipped: {-(y * np.log(safe) + (1 - y) * np.log(1 - safe)).mean():.3f}")
+with np.errstate(all="ignore"):
+    print("not clipped:", -(y * np.log(p) + (1 - y) * np.log(1 - p)).mean())
+print(math.log(0))`),
+      { h: "Brackets missing from the sigmoid" },
+      run("pit-sigmoid", "1 / 1, and then + e", P`
+import numpy as np
+
+z = 2.0
+print(round(1 / 1 + np.exp(-z), 3))
+print(round(1 / (1 + np.exp(-z)), 3))`),
+      { h: "The threshold used on the score" },
+      run("pit-score", "a score of 0.3 is a yes", P`
+import numpy as np
+
+score = np.array([-1.0, 0.3, 2.0])
+p = 1 / (1 + np.exp(-score))
+print("wrong:", score >= 0.5)
+print("right:", p >= 0.5)`),
+      { h: "Classes that separate perfectly" },
+      run("pit-perfect", "the weight never settles", P`
+import numpy as np
+
+x = np.array([-2.0, -1, 1, 2])
+y = np.array([0, 0, 1, 1])
+w = 0.0
+for step in range(1, 5001):
+    w -= 0.5 * ((1 / (1 + np.exp(-w * x)) - y) * x).mean()
+    if step in (50, 500, 5000):
+        print(f"step {step}: w = {w:.1f}")`),
+      { ul: [ "A larger `w` always makes it a little surer, so it grows for ever. Stop after a fixed number of steps. PB2.4 shows a better cure." ] },
+      page("Connections"),
+      { ul: [
+        "**Back:** PB1.4 for the loop; PB1.1 for accuracy and the baseline.",
+        "**Maths:** `e` and `ln`, the laws of logs, and the chain rule. `ln` of a product is a sum, which is why logs of probabilities are added.",
+        "**Next:** PB1.6 classifies with no training at all.",
+        "**Later:** one neuron in PB1.9 is this model. Softmax and cross-entropy train the language models of PB3."
+      ] },
+      page("Good practice"),
+      { ul: [
+        "Standardise the features, as for any gradient descent.",
+        "Report the probability as well as the yes or no.",
+        "Clip `p` inside the loss, not in the model.",
+        "Watch the loss while training, and judge with accuracy on the test rows."
+      ] },
+      page("Practise"),
+      { ul: [ "**Tasks:** *Score, probability, answer* and *Train a yes or no*." ] },
+      page("Quick reference"),
+      { table: { head: ["You want", "Write"], rows: [
+        ["a probability", "`p = 1 / (1 + np.exp(-(X @ w + b)))`"],
+        ["the loss", "`-(y * np.log(p) + (1 - y) * np.log(1 - p)).mean()`"],
+        ["the gradient for w", "`X.T @ (p - y) / n`"],
+        ["for b", "`(p - y).mean()`"],
+        ["yes or no", "`p >= 0.5`"],
+        ["the boundary, one feature", "`-b / w`"],
+        ["never log 0", "`np.clip(p, 1e-12, 1 - 1e-12)`"],
+        ["several classes", "`e / e.sum()` with `e = np.exp(s - s.max())`"]
+      ] } }
+    ],
+    practice: {
+      predict: [
+        { id: "p1", src: P`
+import numpy as np
+z = np.array([0.0, 50.0])
+print(np.round(1 / (1 + np.exp(-z)), 3))`, why: "A score of 0 is a coin toss; a large one is as good as certain.", concepts: ["ml-sigmoid"] },
+        { id: "p2", src: P`
+import numpy as np
+p = np.array([0.8, 0.4])
+y = np.array([1, 0])
+print(np.round(y * p + (1 - y) * (1 - p), 2))`, why: "The probability given to what really happened: 0.8 to the yes, and 1 - 0.4 to the no.", concepts: ["ml-entropy"] },
+        { id: "p3", src: P`
+import numpy as np
+score = np.array([-3.0, 0.1, 4.0])
+p = 1 / (1 + np.exp(-score))
+print((p >= 0.5).sum())`, why: "p is at least 0.5 exactly when the score is at least 0.", concepts: ["ml-sigmoid"] }
+      ],
+      fill: [ { id: "f1", q: "Fill the gap with the error the gradient uses.", src: "import numpy as np\n\nx = np.array([1.0, 2.0])\ny = np.array([0, 1])\np = np.array([0.5, 0.5])\nprint(((@@) * x).mean())", out: "-0.25", answer: "p - y", concepts: ["ml-entropy"] } ],
+      bug: [ { id: "b1", q: "It should print 0.5 for a score of 0.", src: "import numpy as np\n\n\ndef sigmoid(z):\n    return 1 / 1 + np.exp(-z)\n\n\nprint(float(sigmoid(0)))", out: "0.5", fixedText: "prints 0.5", why: "Division comes before addition: `1 / (1 + np.exp(-z))`.", concepts: ["ml-sigmoid"] } ]
+    },
+    flashcards: [
+      ["The sigmoid?", "`1 / (1 + e^-z)`: any score to a number between 0 and 1."],
+      ["`sigmoid(0)`?", "0.5"],
+      ["Cross-entropy for one example?", "Minus the log of the probability given to the true class."],
+      ["The gradient for `w`?", "The mean of `(p - y) * x`."],
+      ["What is the score, in terms of odds?", "The log of p / (1 - p)."],
+      ["Where is the decision boundary?", "Where the score is 0, so p is 0.5."],
+      ["What does softmax do?", "Turns one score a class into probabilities that add to 1."]
+    ],
+    quiz: [
+      { q: "The model gives 0.01 to something that then happens. The loss for it is…", opts: ["about 0.01", "0", "large", "negative, because it was wrong"], ans: 2, why: "-ln 0.01 is about 4.6. Sure and wrong costs most." },
+      { q: "Lowering the threshold from 0.5 to 0.2 makes a spam filter…", opts: ["catch more spam, and accuse more good messages", "more accurate in every way, on any set of messages", "need training again", "catch less spam"], ans: 0, why: "More messages are called spam, right ones and wrong ones." },
+      { q: "Why not fit a straight line to the 0s and 1s?", opts: ["lstsq cannot take whole numbers", "It needs more data than logistic regression does", "The line would be flat", "Its answers go below 0 and above 1"], ans: 3, why: "They cannot be read as probabilities." },
+      { q: "Three scores go into softmax. The answers…", opts: ["are each 0 or 1", "add up to 1", "are the scores in order", "are each more than a third, since there are three"], ans: 1, why: "Each is a share of the total." }
+    ]
+  });
+
+  K.add({ tasks: {
+    "PB1.5-answer": { lesson: "PB1.5", title: "Score, probability, answer", tier: "warm-up", minutes: 12, concepts: ["ml-sigmoid"], requires: ["ml-matrix"],
+      statement: ["The first line is the weights, the second is `b`, and the third is a threshold. Each later line is one example's features.", "For each example print its probability to three decimal places, then `yes` if it is at least the threshold, else `no`."],
+      starter: "import sys\n\nimport numpy as np\n\nw = np.array(input().split(), dtype=float)\nb = float(input())\nlimit = float(input())\nX = np.array([line.split() for line in sys.stdin], dtype=float)\n",
+      examples: [{ stdin: "1 -2\n0.5\n0.5\n2 1\n0 1\n-0.5 0", out: "0.622 yes\n0.182 no\n0.500 yes" }],
+      hidden: [{ stdin: "2\n-1\n0.8\n1\n2\n0", out: "0.731 no\n0.953 yes\n0.269 no" }],
+      hints: ["score = X @ w + b gives one score a row.", "p = 1 / (1 + np.exp(-score))", "Loop over p, and compare each with limit, not with 0.5."],
+      answer: P`
+import sys
+
+import numpy as np
+
+w = np.array(input().split(), dtype=float)
+b = float(input())
+limit = float(input())
+X = np.array([line.split() for line in sys.stdin], dtype=float)
+p = 1 / (1 + np.exp(-(X @ w + b)))
+for value in p:
+    print(f"{value:.3f}", "yes" if value >= limit else "no")` },
+    "PB1.5-train": { lesson: "PB1.5", title: "Train a yes or no", tier: "core", minutes: 25, concepts: ["ml-entropy", "ml-sigmoid"], requires: ["ml-descent", "ml-gradient"],
+      statement: ["Three lines: the x values, the labels (0 or 1), then a learning rate and a number of steps.", "Start at `w = 0`, `b = 0`, and train with every point in each step. The loss is the mean cross-entropy.", "Print `start L` and `end L` (the loss before and after), `boundary B` (the x where p is 0.5) and `accuracy A` at a threshold of 0.5. Three decimal places for the first three, two for the last."],
+      starter: "import numpy as np\n\nx = np.array(input().split(), dtype=float)\ny = np.array(input().split(), dtype=float)\nrate, steps = input().split()\nrate, steps = float(rate), int(steps)\n",
+      examples: [{ stdin: "1 2 3 4 5 6 7 8\n0 0 0 1 0 1 1 1\n0.1 3000", out: "start 0.693\nend 0.313\nboundary 4.484\naccuracy 0.75" }],
+      hidden: [{ stdin: "-2 -1 1 3\n0 0 1 1\n0.5 20", out: "start 0.693\nend 0.070\nboundary 0.033\naccuracy 1.00" }, { stdin: "0 1 2 3 4\n1 1 0 1 0\n0.2 500", out: "start 0.693\nend 0.485\nboundary 2.562\naccuracy 0.60" }],
+      hints: ["error = sigmoid(w * x + b) - y, then dw = (error * x).mean() and db = error.mean().", "Write loss(w, b): -(y * np.log(p) + (1 - y) * np.log(1 - p)).mean().", "The score w * x + b is 0 at x = -b / w."],
+      answer: P`
+import numpy as np
+
+x = np.array(input().split(), dtype=float)
+y = np.array(input().split(), dtype=float)
+rate, steps = input().split()
+rate, steps = float(rate), int(steps)
+
+
+def predict(w, b):
+    return 1 / (1 + np.exp(-(w * x + b)))
+
+
+def loss(w, b):
+    p = np.clip(predict(w, b), 1e-12, 1 - 1e-12)
+    return -(y * np.log(p) + (1 - y) * np.log(1 - p)).mean()
+
+
+w, b = 0.0, 0.0
+print(f"start {loss(w, b):.3f}")
+for _ in range(steps):
+    error = predict(w, b) - y
+    dw, db = (error * x).mean(), error.mean()
+    w -= rate * dw
+    b -= rate * db
+print(f"end {loss(w, b):.3f}")
+print(f"boundary {-b / w:.3f}")
+print(f"accuracy {((predict(w, b) >= 0.5) == y).mean():.2f}")` }
+  } });
+
+  K.add({ cards: {
+    "pb15-score": { lesson: "PB1.5", kind: "predict", concepts: ["ml-sigmoid"], vary: function (r) {
+      var w = pick(r, [1, 2, 3, -1, -2]), cut = 1 + r(6), xs = [cut - 1 - r(3), cut, cut + 1 + r(3)];
+      return { prompt: "What does this print?", src: "import numpy as np\n\nw, b = " + w + ", " + (-w * cut) + "\nfor x in [" + xs.join(", ") + "]:\n    p = 1 / (1 + np.exp(-(w * x + b)))\n    print(x, \"yes\" if p >= 0.5 else \"no\")", why: "p is at least 0.5 exactly when the score, w * x + b, is at least 0. It is 0 at x = " + cut + "." }; } },
+    "pb15-loss": { lesson: "PB1.5", kind: "write", concepts: ["ml-entropy"], vary: function (r) {
+      var one = function () { var p = [], y = some(r, 4, 0, 1), t = 0; for (var i = 0; i < 4; i++) { p.push((1 + r(9)) / 10); t -= Math.log(y[i] ? p[i] : 1 - p[i]); }
+        var v = t / 4, f = v * 1000 - Math.floor(v * 1000); return Math.abs(f - 0.5) < 0.01 ? { stdin: "0.5 0.5\n1 0", out: "0.693" } : { stdin: p.join(" ") + "\n" + y.join(" "), out: v.toFixed(3) }; };
+      return { prompt: "The first line is the predicted probabilities of a 1, and the second is the labels. Print the mean cross-entropy to 3 decimal places.", starter: "import numpy as np\n\np = np.array(input().split(), dtype=float)\ny = np.array(input().split(), dtype=float)\n",
+        cases: [one(), one()], answer: "import numpy as np\n\np = np.array(input().split(), dtype=float)\ny = np.array(input().split(), dtype=float)\nprint(f\"{-(y * np.log(p) + (1 - y) * np.log(1 - p)).mean():.3f}\")" }; } }
+  } });
 })();
