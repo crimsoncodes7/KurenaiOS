@@ -1626,4 +1626,919 @@ for r in range(0, rows - 1, 2):
       return { prompt: "A dense layer against a layer of 3 × 3 filters. What does this print?", src: "side, units = " + side + ", " + f + "\nprint(side * side * units + units)\nprint(3 * 3 * units + units)", why: "Dense: every one of " + side * side + " pixels to every unit. The filters: 9 weights and a bias each, whatever the image size." }; } }
   } });
 
+
+  /* ================================================================
+     PB2.8 Project: a digit recogniser
+     ================================================================ */
+  K.add({ concepts: {
+    "ml-image": { name: "Images as rows", lesson: "PB2.8", about: "read, scale, flatten, and look at them" },
+    "ml-misses": { name: "Reading the mistakes", lesson: "PB2.8", about: "a matrix of ten classes, and the misses themselves" },
+    "ml-group": { name: "Splitting by source", lesson: "PB2.8", about: "one person's rows stay on one side" }
+  } });
+
+  /* 320 of the 1,797 images that ship with scikit-learn (load_digits):
+     E. Alpaydin and C. Kaynak, "Optical Recognition of Handwritten Digits",
+     UCI Machine Learning Repository, 1998, doi 10.24432/C50P49, CC BY 4.0.
+     Changed here: a balanced selection, each pixel (0–16) one character, 0–g.
+     Lines 1–180 train, 181–220 validate, 221–320 test (from later in the file). */
+  var DIGITS = P`
+4 0001b00000078000001d6220007f098005ga0g6004fgdg100003fa000002g400
+6 000cd000005g800000dg300000ed000000fc720000dgdg30007gbf800019fb30
+2 0004fc00003gfe00008d8g000016fb00018df10009gg500003dggb500003bg90
+7 0078dgf100774bc000008d100488ff6002bff400000g5000009f100000d50000
+3 007fd10008d6f400021dd000002fb1000001cc1000001a8000845e90007dd900
+5 00ca000000egge0000dgfa1000bgg70000047g7000004g900054cg40009gga00
+9 00bc000002gggd0003gcae0001g1cf0000dg9f20000309b000009f40009cd300
+0 005d910000dfaf5003f20b8004c008800580098004b01c7002e5ac00006da000
+8 009e810000ceec00009a0f40003gce20004gg20003g8ad2001f13g8000bgfb10
+1 000cd500000bg900003fg60007fgg200001gg300001gg600001gg600000bga00
+8 0048g500009g8b00005a0d20000d4f200009g800008fe50000g5e400006gc100
+4 00099000003g900003ea02000ag57f1002bfgd100007g3000006f0000004g500
+7 003cgg6000ab7gb000002ea005b89g3009gggg900149g600000be000004g5000
+0 002fd30000afbf0003g60a0004g8038008e3048003f1037000eb6e50004cf600
+1 0000cd100008gf2000aggc0004gggd000474g6000001g8000001g8000000cc00
+2 0001ee30000abd8000070d8000007f10048cf40006gg6000002cc4200001dg50
+5 03f8860004gggd2003g9200002ggf3000076c9000001ea00005ef20001fe1000
+9 019gd70007e4ac0006f9gb00009b7e0000000f2000000b6003d85e50009eda10
+6 0009a000007g700000dd100000f7000004gfc70002gc4ba0008e59e00006ce90
+3 00afe4000046dg200003g9000001g6000000ac0000001g4001956g7000ecfb20
+2 002gd100006fg7000036g8000003g600001dd00006eg400009ggda30004bfga0
+0 004eb00003ffg90008d03f1008c0086008c0088005d1088002fecf60005gf800
+7 002bg40000c9bf1000204g0000028f1004gggf700364g3000006b000000c7000
+6 000bg800006gd300008g800000dg200000fg500002ggg50001agge00000cgf00
+9 000ce100009ga500008d5e00002egg4000004aa0000004g0002649g0001bgf70
+5 00fggc2002gfcc3004g8000008gc400000cgg0000003g8000269g80001fgf300
+3 04eggc1002c7eg600005ga000004g7000004g6000001fb00018aga0005ggf100
+4 001a9000009f400001g5000004g14e4004gceg500017g9000002g400000ad000
+8 005ef400008gge00005gg900000fg100001gd00000bfe50000cc8f10005ggg20
+1 000bg500000ag500004gg5000bggg300058eg200000eg200000bg2000008g800
+9 005d400000fee50000c78g10004dgg1000000f2000000e6000278g40006cda00
+6 000g7000006g400000bf000000cc000000fgg80000cgdf8000cg7df0001bgf90
+0 002c400001cgg30007g64d0008g60d5001g5079000g808c000deega0004ef700
+2 006da30005fbgb000260gc000000gc000007g600005fa00000bg8400008edc40
+1 00005e3000009g800009gg5001dfcg1004c3af000000bc0000008c0000005d40
+4 0003g300000agb00004gg80002ecg5000ageggb005cdg8300002f3000004c000
+7 00age10000egg7000015g700002agb6007ggfc700bafa000006g200000d90000
+5 02eggd5007gd88100af000000ag0000007g6000001cg8000018ga00003gf1000
+3 01bce60001648g7000003g500002e9000004g7000001ed000001ce0005cf9100
+8 002dd100008ge400005ga840001gga2002fdc00005c3f10000e3d400003fd100
+1 00007e700003gg90006fgg6005gggg200488gg000003gg300001dg0000008f00
+0 002fd00000dgg90005g96g4005g31e7006g40g8003gc6gc000eggg40002df800
+7 008gd000007eg400001cgdc100bgge9000age100000e9000003g100000c90000
+2 003dc20000edfb0000708f000000d6000003g400000db000003gc810003gb800
+9 00af700004gdbb000agcfg4003cceg400000ag4000009g400044ff0001cfc300
+8 000ac300008gfe00005gag10005gga1001gcg80001g34g4000cb4g90002aed40
+6 002eb00000ag100001g9000004g5000005gccb1004geaeb002fa6ga0003fga10
+4 0002f800000bg400009gg00003fgg0000cggge6006cegc500008d0000002e100
+3 02ege40004b5dc000002f7000004g4000001dd1000002g400013bf2001cg9200
+5 02ggge5009gb683009g2000003gd1000008gc000000cg400001bg60004gg8000
+7 006gggga006a8eg300004g80002aef60006ggg70000f9000006g600000ad1000
+6 003d600000af200002f3000004e0000004eegd2003g914c000ea5bb0003df800
+1 0000ad700005ggb0004egg7003eggg4007gggg40002dgg30000bgg000002dg10
+3 005bgg8000fe8cf000002e900000bc100001g5000001e9000014f900007gb200
+2 004eg40003ggg60008gcg700035cf000000fc000006g2000008gc510004ggf40
+4 000c4000006f200000g5044004f23f9002fggg400028g8000008f000000b9000
+0 002ed00000aff80002g74f0004g40d7004g10a8004g51cb001fedg30003cd500
+9 006cd50002g98f2008c03f8004fcgd100022g6000001g1000005g000003ge000
+5 04d9830005gecc6008g1000003gb1000008g9000000ag000011ce00004ee3000
+8 005ef20000de9a0000f82f3000bc9e20007ge20000deg40003f8ea00006gg800
+2 005ff20003g9g5000591g100000a9000001g30000099000000be7620006ggf20
+6 002c800000cd500001g1000002e0000002g5aa4000ge86d000d924e0003agg70
+3 02bgf2000cfcg4000336g200002fc000003ggc1000016fa0006c8eb001gggb30
+9 004cgc0005g84c200c600d4006gdgg7000341880000004c000892990002dgf30
+0 009gfe1001ff5a7006g1018008d004800760066005900d1000g5cc00008fa100
+5 0038990006gc85000bd0000009ga50000038da1000000a7000524d80007ge800
+4 004g600000cf100001gb000008g307400cg6bg7007ggf300004ga000004g6000
+8 005cfa1002e7497007f70980015fbd30003fg50000f9c70000f58c00004egb00
+7 003bgg40009ccg9000001g800009eg90001gge500006g400000be000001f7000
+1 000ad000000dg500000gg400003gg700007gg900009gga0000agge0000157f80
+8 004be40005d4970007aad200019gf20000879c0000c01e5000b60780002fgf40
+0 003bga0000agae6000f70b8003g2088004c0098006f10c8003fa8f40005ce900
+7 008gg10001cag5000003g6000006g20004cegc500cggec50006d000000b80000
+1 000cf200000dg800000eg900000dg600007gg30001ggg100008gg2000009g700
+3 00cggd1004f9cg200020bf00000cg4000008gd1000006g6000466g6000cgg900
+6 000bg200007g820000f7000000g4310001gggg4000ec46c000ag5af0002bgc80
+2 00agg70006f9ec000350d800000ad000002g400000c8000000gdb83000cggg50
+4 0007c000003e600000b8001004g31aa008gced3002cag5000006g0000006d000
+5 005bgc0000gc430004g6300004fgg90000003g6000000b6000018f10006gd100
+9 0005dg80008f67e002g11ba004gfgg6000445f10000098000002f1000006a000
+0 004dc10002fegd0006g46g5008f10c8008c00c8005d01d8001facg30006gd400
+7 002aacfa009gc8f600d904c101g31d20005097000003d100000c7000000e2000
+3 008cce3000bbag2000009d00000egd0000088g4000300g4001g99f2001bef300
+6 001be600004ge40000cg200002ggc50007gggg3003f50fd000bgega0000cd910
+9 003ea30000aedf1000c44g40006ffg8000188e80002009b000ga8cc0007cee60
+5 01889d8002ggge9003g2000005ggf10005a8f5000000d70000fcg20000bg9000
+8 001be50001ge6d1009e20g4005d06g1001fggc00005e3d40003f7g10000bg800
+1 0018g700003ggc0001fggc0003cfgc000008ga00000bge00000bgg100005d700
+2 007d300000fgb00000e5f3000062e5000000c8000006g440007gggg3006f6991
+4 0004c000000cg800004gf80001f8e70006g8ee400agggd100002g4000004d200
+7 001bcde5007fbag600a702g201g10c8002b04e100001e4000008e000000f7000
+2 007f600004g9e30002e0d6000020ba000000d6000005f700009gggf0006f7461
+5 00389be1009gggd000g5800004ggg60002929a0000008800008cd500005da100
+9 007ea70005gege0007b09e1004e7bg50009ffc800001189000ebaf90009dd900
+8 0046b50002e72f0004800a2000e88d1000fag70001a01a4000c20680006ab710
+3 003ed00002g9g20004c3g000029fga10000b8g6000600c8000ea5g70003dgb10
+6 002cg600005gc40000fe000002ge880004ggdf8004gb1cc000bgcef00018cc60
+4 00059000002ee200006ebc0003f3ba0008b0da200agggf30004af00000089000
+0 002f8000007ef80007f33f0006g1098004c0088000c30c70009ddf100019c500
+1 0002gf300008gg40009gge0007gggc000008gc000007gc000004gg700000dg70
+1 0007gc00007ggc0003ggg80007ggg800000bgc000007gf000006gg500006ff20
+3 009a200008gga0000774g2000008g500000age2000002e7000ba4bc0008egf60
+2 01bc100008gc90000787c0000114e0000005b000000b900001eggfa000db8c80
+4 0005b000000ad000000gg600009cg50002g4g70009gegg30038bg8100005d000
+7 002888c200cgeef100e90c6000a28b000002e30000098000000e4000003f0000
+9 005df60002g9gd0004e0ag2004fbfg10007a3d8000300c5000db4g40007egb10
+5 00bffg9004ge893004c0000006gf300003bbc0000002g00002c9g00000bg8000
+6 000bgc10005gag4002fa081005g9100008gg900002gag60000bgg7000018d000
+0 003b600000aeg20003f1bb0004c02g2007c00c8004e01f8002feff10005de500
+8 008b8a0003f8cg4003c03g2000bafa00004gg60000794g0000cb5g00003a9300
+8 0009g900003f5g00007c7c00001gg500002ge10003g89b0000cd4c800008ege0
+5 00dgggd004g9854009f782000bggef1001304g4000008e0000b8g60001fga000
+6 003cg60000dgc40003g9000006d5400008e3g20004g4d70000bbbe00003cgf00
+1 005e1000009g400000cg400000cg8000009gb0000008g2000038fdb8005gggga
+9 003afe4002e79g8007c3eg0002egdg0000000g0001300e0005f82g00004bgf00
+3 002bc10002e998000ac0d6000652d200000a90000001a91000670c60001cgg50
+4 000ca000004g500000f72e1006g29gb009e9gf6005ggg100002bd000000cd000
+2 003bd10006gbd6001g80b4000440g0000005b00000089000000c9450001edcf5
+7 003fgg60003e7f3000004e000029fge0007ge62000088000002g2000005c0000
+0 004fe40001e8ad1005d00g3006c00d3007c00e3001g00e3000abce00001bc300
+7 004fgc000069ca000000a9000024fa4002fggf70008d9000001g4000006d0000
+1 006g4000004g9000007gc00000dgf00000dfg2000012f8000069efd7005fggf3
+5 009ggd2002f233000790140008c7de7006g805800130096000341f00007gc700
+0 000g600000bggb0004gbde0007c13d0004a00g0002e01g1000979e00001bf300
+3 0007da0000ad5d0007c088000663f1000002d90000000b70005912c00009fg90
+4 000ca000004g393000e76g2003f2aa000a91gca00ebegb1009gf9000000e8000
+2 009fd00005e7d2000ca1d0000476b000000a6000001f0000009b065000bgggg3
+6 002dg80001dga70005g9000007g7000009ggd10005g6e90000dcef00003cgb00
+9 002bd40001d78f0006b05d000972ee0003ef8f1000000b5000b70a70004aff30
+8 0003ed30000c9880000c8b600007eb10018cf50006e04c00007c1f200003df20
+6 001c2000006d000000b8000001f1000002f2ed4002fga5e0009d49e0000adc30
+1 005a8800000ggf20007ggd0000agg400009gg00000agg000008gf000002b9000
+5 006dfgb000ab885002d0000004b7850007geae2001712c300058e600008c5000
+0 007gf40000eg9f2001fc198004g007a007d00ab007c02f6003fcee1000age400
+4 0001f500000cg000007gg30005g8g8300bgcggc00bgfg7200142g0000002e000
+7 002bggg4005b88g100000e60002adgd000cgg9200025e000000b9000000g6000
+2 02bgf2000cgfg4000232g400000ae000004g500000cc3b9000gggg6000efc500
+8 005cg70005e49f5004d6e62001eg200003fc900005c0a70003f42f00005ee700
+3 0029d80001eb8e0009e0e6000024f0000006cc200000099000ed4ab0003aef50
+9 00017fb0000b83d000a62cb001gcgg7002ge7c2000003b000000790000009600
+7 0016cg9000afad9000210e200006cgf0005gge700036f00000079000000b2000
+4 0002e200001df60000cfcb0005g4f6000cf8ggb006ggg8200026g0000002e000
+9 00017ce1001d84d000ag9fb001gffg3000b93e00000059000000780000008600
+6 001a0000004f000000ab000000d9320000dggf4000dd64c0009b59f2002cgc60
+3 006egg2005gdbg000072fc000007gd1000006fa000000f90003b8g60007gg800
+5 00fcb62004gfcca007e100000ac3100008gge2000188g800001bf20000dg6000
+0 001dc100009ggc0000e60d3006a00a6007d0098003g13e7000bggg10000bg600
+8 003cb40004fdcg0009e00c2000db7f30000fg700005gae2000bd0880002cgg70
+1 0038bb10003ggc00002fgc00000gg700001fga00001gg600003gg500002fg600
+2 003cgg3002ggbg4008e2ag100553g400000bc000003g5230003gcf60000fg800
+5 00bgggg205ggea4005g5000001fa0000006g80000009e0000005g30000agd100
+3 0069b9000dgfff000452f6000003f60000006f60000005c00005dg90003dc710
+6 0006b000000fa000007f200000g6000003g7550002gd9db0008d75f30005bdc2
+0 003b710000afee0002ga1c4002g3048005c0068001c00b9000f9ef10004ff400
+2 007ff50006gcgc000170ga00000af000001g700000ad151000ccdf3000agd300
+8 003df50001fdaf0002g3290000cde70000ag900001g49b1000f30880003cfc70
+7 0008ef70004gcfe000110bc000246ef004gggg5008c7ec000004g300000b7000
+9 00019g90001bdec101fd4gg302gggfc000784e5000005e00000089000000c600
+4 0005b060003f76g100d91d7006f26f000ea0ec300eggge3005bed20000079000
+1 005cc81000aggf0000bgg80004ggg40003gga00000dgg30000dgg000002ac000
+8 002ce80000ddfc0005f2a60002ede100000bfd10001f3e70006d1g40001cgb00
+0 002df80000aeab8000g1009003d0008004c0018005c00a0000f87a00004ee100
+5 02cdgg400bgd74100de0000001fc0000006g3000000d7000035g700003df0000
+4 0003f500001fb00000af230005g46g100af49g200cgggd200147g4000004f000
+3 01cgd20005e6dc000003f700002g8000001cgb1000005f7000604e7000ggf810
+7 00dgf20005e5f7000020c7000059g700008ggga0002g3000008d000000f70000
+1 001bf800000fg800000dga00000gg600002gg600005gg500005gf100002ff300
+6 006d000000fc000000g6000003geb50005gcbg6006g92g9000de8g80004fgd20
+9 002aab0000a99g0000e06f0000be9g1000000d3000000c300a950f10002egd00
+2 03gf600005eeg0000006e000000db000005g300001ea000009g88a5004ggge30
+4 0001d200000ce000006e000001e5000009c0c7000ce6ge1006ggg5000003e000
+0 007fe80001f75e5000f80a7003g60c8005g20c8004g31g4005gaec00008ff200
+1 01dda00001dgf00000cgg00000ggc00000fgd10000fgb00000ggg50000egf810
+7 005ggg9000164ce000000f900046bg1000fggg90002ab010002f300000ba0000
+8 0018ee2001dggg5007gaag4003gefc00003cga000009gg30000fgg40000bgc20
+6 002g8000008g600000fa000004g2000008ggge2008g74g8001g96g40003cgc00
+2 05gf500002cfg000000ee200002g900000bg200004g800000dgb883006gggg70
+9 0019db0000abcg1000f4cg1000cgbf1000000e0000003e0004c8ab000029g600
+5 007d860000gfgea004gd100001ag90000005d0000005f000008b8000009g3000
+3 007ggga000aa5cg200007f60001dgd000007cg6000002g600029be10005gf500
+7 004fgdda00cdafe202g62e6001509b00007cge60008ffb20002g8000007f4000
+6 002e5000009c000001f1000003f0000006gggd1002g847b000cb18b0003cgf40
+4 0001f2000005f040000d81g3005f25f005fggg800ecceg200000cc000002g500
+9 01cga10008c3b8000cd6c80003fggg1000000d60000006b000d005c000cggg80
+2 008c500003g8c10000e0c3000030c3000003e0000005c000005g644000eggge0
+3 00egf3000065d8000008g500000bga0001304f8006f009f005g56ee001bgge20
+1 001e2000000g5000000ea000000bg1000003e60000008c0000aedg83002bcfgf
+0 006gc10003g59d0005c00c6008e2078007c2048004c0097003g57e20007gd300
+8 00ag800007d4e70007d27800007gg50001cdf60003g24d6004g41bc0007fge20
+5 03abcc6008eb884008a7300008gef4000220690000004c000184aa0002fgd200
+1 003da100003gg400001gg200006gg100004gg100004gg300007gg000002eg500
+7 003fggc000cc7g6004c09d000011d700008dgg6000cfc610000f5000003g2000
+9 00cfd20001g55d00017d084006bddf40019ccd1000000b60000005e000adcf60
+5 017fgge00agb631007ggc00008gcg4000140d8000000f8000007g20000df5000
+6 0019f100009e400000g3000006d0000004ecgd3002fd43d0009824g10009cc80
+4 0008e000005g719302fc0dg409gaagb004fgge100001f9000005g300000be000
+2 008ff20002gdca0003f19b000001f800000ad100008g700006ggd7610075cgf2
+0 005f900000f6b60007900e000590086004d0048001g004b000f75g40002ff500
+3 007ef70006g87g400b61ae100104g6000002bd1000000b7000348e3000adc400
+8 02fc100004gdd00000e3fc50005ggb0002dde20005d0680004b01f0002cgg700
+5 019ggf3008gc883006g9300008ggg4000364db0000008d000058fa0000bgb100
+6 0007b000001ga000007b000000b8110000cggf5000eb01f0006b13e20008gg70
+0 005g800000a5c60004e02d0004a009800580088002b0096000f68f10004dc300
+8 00af800000g4b35000e57a70004dcb00002ec00001e7c40007a03c0001abca00
+1 000fc100005gg600002gg300002gg100006gd000001gg200003gf300000fg100
+7 006gdce100e44f400170a7000002d100029egc00046f24100067000000a40000
+4 003f700003fb117008g20df008gdeg500089fd000008g200000cc000003g4000
+3 01cgg9000bf97g300d31af10000bg8000005fg5000000ad000748f9000dggc10
+2 00ag800004gdg30000c1b6000000c8000000e5000007g640005gggg400bf9860
+9 007cb10000ca5e0006dd3f00089bg80001ba9b1000000d6000000ac0008cgd20
+7 004dgg7000fa7g1007c0c7000953g20002bggc7005agc830003f2000006e0000
+8 03g9200003gdc00000cbea60002fga20006ef10003f4970006d1a90002bce400
+6 000d6000005g800000b8000000d4000000efge5000d700d100a605e0002dcf40
+0 004ee20005gb7a0004g40b1007e1075004a0077001c00c3000966d00000ae400
+2 005gf30000dfe70000d4d8000000g5000007g000006f900002ggg9d300529ge3
+4 000b8000008f202102g504g305g8bg9004fedg200000aa000003g3000009b000
+9 002c9000001f7900000b1e1000a8bd10009eg90000001a30000003e2005edea1
+3 01cgd7000cb44f0008306e200009g80000015d3000000780000009a000aade10
+5 00agf82009gc89300dg9000007gga00007d8g4000001g500002cf10000dg6000
+1 001be500000fgb00005gg800005gg500004gg300009gg200008ge000002dg900
+1 0004fc00005fgb0008ggg4000ebbg2000007g0000009g2000009g3000005g500
+6 000ed100004gb00000cg100001fge10004gc8c7002f808g200ae9ff1001ege20
+3 02afgge007b46f900006fc00003g9000005g8000000bf2000016g20001gg6000
+2 01dgf6000af9bf000790cc000000f6000008f100002fa00000aga9g200dgfb40
+4 0001e500000bb000009c100005f102400e700da00fgggg500388fa000003f200
+8 005cga0006gd3f100b855a0004b2c200006g6000002f8000008d8000005f4000
+0 028fga000bga4f100cd00d500bd00f7008g00f6006g15g2002g6fc00007ge100
+5 002cgg7000ad783002f600000be7510005gggf6000444e8000047e50002ff500
+7 00cggc000064ad100000d9000059ggc003ggb300007d000000b8000000g30000
+9 009ga20000geba0001g9cf00007fgg80000a6ga000001f9000017g80006gge10
+6 0009d000003f400000cb000000gb840000fg8c5000ed01f1008c04g20008cda1
+0 004df60000fb2e2003e10c4005c0095005500c2004902d2000d2e700005g7000
+7 005ef20006gaf800014088000017gg8000dgg400006a9000000d4000005f2000
+4 0007e000004g500000e900a307f009f00cf8afa008fcgc100005f3000009d000
+9 009gga0002g9bb0000f7cg30007gff7000000aa000000ba000b26g60009ggb10
+3 00aggb0001b76g300000af000000f7000000f90000007d000054ag0000agga00
+2 01dgg50007a4ac000000b7000002f200000c7000006c100000g3153001fggf30
+1 003cc300004gg400005gg50000bgf00000cge00000dg9000007ga100005de400
+8 00dggf2000edbg2000bdf600005ga00000aef00001e3f70006b0f60001dgf300
+5 047dgg400bge92000e5000000c80000009c0000002dg9000013eg30004egd000
+6 000gb000006ga00000bb000000cfb50000efcfb000cd00g5006f4bg4000dge90
+8 0068fd1001ggbf4000f98f2000agga0000dga00004fac00002f5f000008ga000
+9 006e760001e6dg1005c09g3001fedb80000008800000078001e21c10004df500
+0 000gb10000dga90002gb1e2003g1087004d0089003g10a9000a83g40001bgd10
+2 004gg40000cb7b0000925c0000007b000000d6000002g100001ffa10005g8bb0
+7 009dgg4002c54e4000005d000003dc50000dec80000d6000004e100000e70000
+4 0002f800001fd300009d100001f605b007e01f8008f9fg3001bgga000002f500
+5 02gggg3001gd640009g3000009gd700003bdg90000007g1002b5ce0003ggg500
+1 000gd000000ff000000gd000003gb000002gc000003gc000001gc000000cf100
+3 01dgg8000bd4d7000717g100005gf90000368f80006107d004g52da001cggb10
+3 00dgg90002g77g000040ba00001de3000007fb1000012da000891cb000bggf10
+8 006cd70000gagc0000d7g900001fd000002gd00000a7a20000d4d300007f9000
+7 018gf00004d5g0000000g0000017e62000cged80008g4000005f000000e80000
+6 000g6000003g6000009g000000cgc91000fgedc000ef70f6009e47f8001dggc1
+9 008gd20002g8be1003g1cg5000cggd90000429e0004508d001gb1d70008fgf10
+4 0001bc000009d100008f300002g615200cd8dg900ggdbg600340be000001gc00
+2 007ge300009ebf0000150f5000000g5000003g400001ce10005cgge1008gead3
+1 002ee000001fg200000eg300000ag500000ce100000dd000001gb000002fc000
+5 0049dd0001df62000097000000d3400002ggg80002b30a4000254f10003ce800
+0 00age20003g98e0005g32f6005g30ca007e00cb007g13g5004g7cb1000age300
+6 006e100000ca000003g1000005e0420007gggg5004g609b000e85d90005dgc10
+7 0019ggg1008faed000e60e6000626g30000cgga00006g8000007d000000e6000
+0 002fd200008gfc00009e1f5000ed0b9003gb0c9002g32g6001dbfe00004gf500
+9 00bggc0003g7eg1000fefg60002a9f90000009a000000c80006b6f50009ggc00
+8 004cd50003f8af2003e22f3000agg7000007df30002b1c5000791e20004gg700
+3 00cgf10005gaf8000173e600000cg7000003dg6000400fb002gabg7000agga10
+5 01cccf6001e5541000c0000008ggf80001445c7000000b400272ac0002gf8100
+4 000c7000006f110001e8a80006f0dc600efcgg900agfg810000ag100000c9000
+2 03gf10000agf60000dad8000013ba000000f8000004ga57001dgggg002efb830
+1 0000bf100006gg2003dggg0009gcge000130gd000000ed000000cg5000008g70
+4 000e8000003g300000c9970006f1eb600de8gg7008ggg300001be000000ee000
+5 00898c8000cea85001e2000006gcc80001447f7000000a7001c49f10009ge300
+3 01cgg90002e59e000001cb00000cg60000028f5000200b9004e44e6000fggb10
+6 000e4000006d100000f4000004g7420008gb9f5005e10a9000bc5d50001dg900
+9 01ad920002c4ca0000e5bb0000288f2000000c50000004c0004108b000bgge30
+8 0004ee10003eca4003d4086003f92f10002agd000000ce400002c9300002ge00
+7 002dg90000cc7g3001e30g400004ag60000dgg900005d100000b9000001g4000
+2 02fd10000dce70000866d0000005f000000ba000002g500000bgdec003ge8870
+1 0003cc20007fgg0004f9eg300200eg000000eg000000fd000000ge100003gd20
+0 002f500000bgg60003e37g30078008800580048004c0088000e98g20003ef600
+2 005d700000cce20000c0c6000061f3000006b000005e300000bg82630048agc1
+6 00069000002f8000004g5000009c7c20009gfd6000de2d6000efdg40001aga00
+9 006ggb0001g88g60008gegb000143a800000097000001e100047b900009ga100
+0 00ad500003ggga0008g16g5008b009c00a8008c008b008b003ga8f90009gga10
+3 004gg9000019ag100005fg10000ag5000002g6000000aa0000b8ce10005dgf00
+1 001fe10002dgg30005ggg40004ggg100007gd000005gb000004ga000002gb000
+8 002bec3000ee9f8005c05f2003gbf300001eg400000f5f00001gab00000fd200
+5 0099cc0000ea830000d6300000dgfc2000000590000002c000512b8000aggb10
+4 001c7000008e100000f7035005g04f4005gggf2000bcg8000005g300000da000
+7 03dgd00009d8g510008egg50008gf200002g7000007g400000f9000002f30000
+8 0009ga00001f5g3000d40f5000fbeg2008ggd50003ff1000009ga000000af000
+0 002gc10000bfdb0002g90e2004gc0b5004g60c7000f11f9000a9af20002dg800
+2 02dgc00009fag3000575g300000ae000005g700000eg137103gcagb100dgd710
+3 009gga0000999f0000006e000002f700001eg400005gg8000006g40000bgc000
+7 007eg50000gcfc000030e900005cgfa008ggd600039g600000ac100000c50000
+9 0004bff201agdee205gggge000988f9000001g200000aa000001g6000003g200
+1 000c9000002gg000003gg100004gd000003gb000005ga000002ga000000bd000
+6 0009b000001gb000006g100000bb671000defg8000cd55d0006e8fc0000agc20
+4 000e5000005g500000dc013004g51fb00af4dg3008ggga0002bcf100000g9000
+5 00agge0004gea8000dg810000cggd2000389g5000003g600005cf20000cf5000
+0 009db10000649e1000150b4000de075003e10a4003e02f1002d8cb00008ea100
+5 00cggf3004gg62100eg4000009gg5000007f8000000cb000005g700000ef0000
+9 0008ae3001dd9c8006g88g4005ggg9000058ec000003g500000f8000001c2000
+6 001d2000009e200003g7000003g7000005gg810003fbed2000agagf0001aec70
+8 002ab100005e3c00006d3f00008ff90002gb900002e2a0000076d000001f6000
+3 008fg60000dddd000026g9000003g2000000aa0000005f000074bg10007gg800
+4 00008a000000d6000005d000002e3aa001efag600eecfg2003008e0000005a00
+2 008g800000agg3000024e4000008e000005g800002fe763005gfgf3000ad8200
+1 004ege1002egg80004gge30004gga00000cdc00001egf30000aggc000029fg80
+7 007ggf50009cfg7000009f10007cff8001gggd50000ea000005g2000008e1000
+1 00bfc100007gg70000cggg1000dggd2000egg40002gge00000ege000008gd100
+5 003ege0003cg81000fgc00000agg8000007bf1000007g100008fg200004g9000
+9 018df50008e7ge000ac1ag2002cefg4000044f800000099000971ac0006dgf60
+2 04ff800008ggg3000101f5000000b6000003f200004fge6006ggfb3007eb0000
+0 001df80000be8f0002g30d2005f00a5003a00a5003d01f3000cabb00001cb400
+3 006bgd5002ggggc000005g40000af500009g300000dgd1000005ge00005eb600
+6 005g500000ce100000fa000003g9100007ggg90001ga8g6000ce59d0004ffc30
+7 002eg800004cgb000000gc000003g900025agc200gggge30044ec000002g7000
+4 0000d8000005g300000ea29001bd0af00cf57ea01fgggg400443ae000000f700
+8 007eb00001gd221003g94d40007gge0000bgg90000g9af0001g25g40007fgg30`;
+  var RECOG = P`
+import numpy as np
+from net import Net, cross_entropy
+
+LEVELS = "0123456789abcdefg"        # 0 is blank paper, g (16) is solid ink
+
+
+def load():
+    """Three parts: 180 to train on, 40 to validate, 100 to test."""
+    X, y = [], []
+    with open("digits.txt", encoding="utf-8") as f:
+        for line in f:
+            label, pixels = line.split()
+            y.append(int(label))
+            X.append([LEVELS.index(ch) for ch in pixels])
+    X, y = np.array(X) / 16, np.array(y)
+    return (X[:180], y[:180]), (X[180:220], y[180:220]), (X[220:], y[220:])
+
+
+def fit(train, val, hidden=32, rate=0.3, epochs=60, seed=0):
+    X, y = train
+    net = Net(64, hidden, 10, seed)
+    rng = np.random.default_rng(seed)
+    best = float("inf")
+    for epoch in range(1, epochs + 1):
+        order = rng.permutation(len(X))
+        for start in range(0, len(X), 20):
+            rows = order[start:start + 20]
+            grads = net.backward(net.forward(X[rows]), y[rows])
+            for name in grads:
+                net.params[name] -= rate * grads[name]
+        loss = cross_entropy(net.forward(val[0]), val[1])
+        if loss < best:
+            best, net.best_epoch = loss, epoch
+            kept = {k: v.copy() for k, v in net.params.items()}
+    net.params = kept
+    return net
+
+
+def predict(net, X):
+    return net.forward(X).argmax(axis=1)
+
+
+def picture(pixels):
+    for row in pixels.reshape(8, 8):
+        print("".join(" .:o#"[int(v * 4)] for v in row).rstrip())
+`;
+  var DF = { "digits.txt": DIGITS, "net.py": NET, "recogniser.py": RECOG };
+
+
+  K.lesson("PB2.8", {
+    notes: [
+      page("The problem it solves"),
+      { ul: [
+        "The goal: a program that is shown a small picture of a handwritten digit and says which it is.",
+        "You have every part already: a network, a training loop, validation, a confusion matrix. A **project** is putting them in the right order, and then being honest about the result.",
+        "You do it twice: here with your own NumPy network, then with PyTorch on your own computer."
+      ] },
+      { h: "The data" },
+      { ul: [
+        "**Source:** E. Alpaydin and C. Kaynak, *Optical Recognition of Handwritten Digits*, UCI Machine Learning Repository, 1998, doi.org/10.24432/C50P49.",
+        "**Licence:** Creative Commons Attribution 4.0 (CC BY 4.0): anyone may use and change it, giving credit. creativecommons.org/licenses/by/4.0",
+        "scikit-learn ships 1,797 of the images as `load_digits()`. Each is 8 × 8, with ink from 0 to 16. Its notes say they come from 13 people.",
+        "**Changed here:** `digits.txt` holds 320 of them, the same number of each digit. A line is the label, then 64 characters, one a pixel: `0` to `9`, then `a` to `g` for 10 to 16."
+      ] },
+      page("Core idea"),
+      { ol: [
+        "**Look** at the data.",
+        "**Split** it, and put the test part away.",
+        "Score something simple: the **baseline**.",
+        "**Train**, choosing with the validation part.",
+        "**Test once.**",
+        "Look at the **misses**, one by one.",
+        "**Report**: the score, how sure you are of it, and what it does not cover."
+      ] },
+      run("look", "step 1: counts, sizes and one picture", P`
+import numpy as np
+from recogniser import load, picture
+
+train, val, test = load()
+for name, (X, y) in [("train", train), ("val", val), ("test", test)]:
+    print(f"{name:<6}{X.shape} each digit {np.bincount(y)[0]} times")
+X, y = train
+print("ink from", X.min(), "to", X.max())
+print("this is a", y[0])
+picture(X[0])`, "", DF),
+      { ul: [ "An image is a **row of 64 numbers** to the network. `picture` turns it back into a square, for you." ] },
+      page("Rules"),
+      { ul: [
+        "Look at the images before training, not after.",
+        "Scale the pixels to run from 0 to 1. Whatever you do to a training image, do to every image.",
+        "The validation part chooses the epoch and the settings. The test part is used at the very end.",
+        "Always give the baseline beside the score.",
+        "Give the number of test images as well: 90 of 100 is not as certain as 900 of 1,000.",
+        "If several rows come from one person, keep that person on **one side** of the split."
+      ] },
+      page("Variations"),
+      { h: "Step 3: two baselines" },
+      run("baseline", "guess one digit, or compare with the average of each", P`
+import numpy as np
+from recogniser import load, picture
+
+(X, y), (X_val, y_val), _ = load()
+print("always 0:    ", (y_val == 0).mean())
+
+means = np.array([X[y == d].mean(axis=0) for d in range(10)])
+far = ((X_val[:, None] - means) ** 2).sum(axis=2)
+print("nearest mean:", (far.argmin(axis=1) == y_val).mean())
+picture(means[3])`, "", DF),
+      { ul: [ "The average 3 still looks like a 3. Comparing with ten averages is already a good recogniser, so the network has something real to beat." ] },
+      { h: "Step 4: train" },
+      { ul: [ "`recogniser.py` holds `load`, `fit`, `predict` and `picture`. `net.py` is the network of PB2.6." ] },
+      { code: { lang: "python", cap: "recogniser.py: the loop of PB2.6, keeping the best epoch", src: RECOG.slice(RECOG.indexOf("def fit"), RECOG.indexOf("def picture")).replace(/\s+$/, "") } },
+      run("train", "64 inputs, 32 hidden units, 10 scores", P`
+from recogniser import load, fit, predict
+
+train, val, test = load()
+net = fit(train, val)
+print("weights:", sum(p.size for p in net.params.values()))
+print("best epoch:", net.best_epoch, "of 60")
+for name, (X, y) in [("train", train), ("val", val)]:
+    print(f"{name:<6}{(predict(net, X) == y).mean():.3f}")`, "", DF),
+      { ul: [ "More than 2,000 weights and only 180 images: it can learn them all by heart, and does. Only the validation score means anything." ] },
+      { h: "Step 5: test once, and say how sure" },
+      run("test", "the net and the baseline, with a margin", P`
+import numpy as np
+from recogniser import load, fit, predict
+
+train, val, (X_test, y_test) = load()
+net = fit(train, val)
+X, y = train
+means = np.array([X[y == d].mean(axis=0) for d in range(10)])
+nearest = ((X_test[:, None] - means) ** 2).sum(axis=2).argmin(axis=1)
+
+for name, guess in [("network", predict(net, X_test)),
+                    ("nearest mean", nearest)]:
+    p = (guess == y_test).mean()
+    margin = 1.96 * np.sqrt(p * (1 - p) / len(y_test))
+    print(f"{name:<13}{p:.2f} give or take {margin:.2f}")`, "", DF),
+      { ul: [
+        "The margin is the 95% interval of PB2.3. With 100 images it is wide.",
+        "So the honest sentence is: *the network did slightly better on these 100 images, but not by enough to be sure it is better.*",
+        "Both scores are below their validation scores. That may be chance, with only 40 validation images. There is another possible reason, under *Under the hood*."
+      ] },
+      { h: "Step 6: where it goes wrong" },
+      run("matrix", "rows are the truth, columns the answer", P`
+import numpy as np
+from recogniser import load, fit, predict
+
+train, val, (X, y) = load()
+guess = predict(fit(train, val), X)
+matrix = np.zeros((10, 10), dtype=int)
+np.add.at(matrix, (y, guess), 1)
+
+print("  " + "".join(f"{d:>3}" for d in range(10)))
+for d, row in enumerate(matrix):
+    print(f"{d}:" + "".join(f"{n or '.':>3}" for n in row))`, "", DF),
+      { ul: [
+        "The diagonal is right answers, out of 10 in each row. Everything off it is a miss.",
+        "`np.add.at(matrix, (y, guess), 1)` adds 1 to a cell for each image, even when a cell comes up twice.",
+        "Read along a row: where do the 3s go? Read down a column: what does it wrongly call a 2?"
+      ] },
+      run("misses", "look at them: the truth, then the net's two best guesses", P`
+import numpy as np
+from net import softmax
+from recogniser import load, fit, picture
+
+train, val, (X, y) = load()
+net = fit(train, val)
+chance = softmax(net.forward(X))
+guess = chance.argmax(axis=1)
+wrong = np.flatnonzero(guess != y)
+print(len(wrong), "misses")
+for i in wrong[:2]:
+    first, second = np.argsort(-chance[i])[:2]
+    print(f"a {y[i]}, taken for {first} ({chance[i, first]:.1f})"
+          f" or {second} ({chance[i, second]:.1f})")
+    picture(X[i])
+sure = chance.max(axis=1)
+print(f"sureness: right {sure[guess == y].mean():.2f},"
+      f" wrong {sure[guess != y].mean():.2f}")`, "", DF),
+      { ul: [
+        "Some misses would puzzle a person too. Others show a gap in the training images.",
+        "It is less sure when it is wrong. A real program could hand the doubtful ones to a person."
+      ] },
+      { h: "One pixel to the side" },
+      run("shift", "the same images, moved, before and after a fix", P`
+import numpy as np
+from recogniser import load, fit, predict
+
+
+def move(X, right):
+    images = np.pad(X.reshape(-1, 8, 8), ((0, 0), (0, 0), (1, 1)))
+    return images[:, :, 1 - right:9 - right].reshape(-1, 64)
+
+
+(X, y), val, (X_test, y_test) = load()
+more = np.vstack([move(X, d) for d in (-1, 0, 1)])
+nets = {"as given": fit((X, y), val),
+        "with moved copies": fit((more, np.tile(y, 3)), val)}
+for name, net in nets.items():
+    print(f"{name:<18}", *[f"{(predict(net, move(X_test, d)) == y_test).mean():.2f}"
+                           for d in (-1, 0, 1)])`, "", DF),
+      { ul: [
+        "The columns are the test images moved left, as they are, and moved right.",
+        "The first net saw only centred digits, so one pixel ruins it. The test score never showed that.",
+        "Training on moved copies repairs it. This is **augmentation**: changes that do not change the answer. Do not use one that does: a 6 turned upside down is a 9."
+      ] },
+      { h: "Draw your own" },
+      run("draw", "change the picture and run it again", P`
+import numpy as np
+from net import softmax
+from recogniser import load, fit
+
+drawing = """
+..#####.
+......#.
+.....#..
+....#...
+.#####..
+...#....
+..#.....
+..#.....
+"""
+x = np.array([[float(ch == "#") for ch in "".join(drawing.split())]])
+train, val, _ = load()
+chance = softmax(fit(train, val).forward(x))[0]
+print("I read a", chance.argmax())`, "", DF),
+      { h: "All of the data, in PyTorch" },
+      { ul: [ "On your own computer: `uv add torch scikit-learn`. A dense net, then a CNN, each trained three times from different starting weights." ] },
+      { code: { lang: "python", cap: "two models, two ways to split", src: P`
+import copy
+
+import numpy as np
+import torch
+from sklearn.datasets import load_digits
+from torch import nn
+
+digits = load_digits()
+X = torch.tensor(digits.images / 16, dtype=torch.float32)[:, None]
+y = torch.tensor(digits.target)
+
+
+def dense():
+    return nn.Sequential(nn.Flatten(), nn.Linear(64, 64), nn.ReLU(),
+                         nn.Linear(64, 10))
+
+
+def cnn():
+    return nn.Sequential(
+        nn.Conv2d(1, 16, 3, padding=1), nn.ReLU(), nn.MaxPool2d(2),
+        nn.Conv2d(16, 32, 3, padding=1), nn.ReLU(), nn.MaxPool2d(2),
+        nn.Flatten(), nn.Linear(32 * 2 * 2, 10))
+
+
+def fit(model, train, val, epochs=60):
+    loss_fn = nn.CrossEntropyLoss()
+    optimiser = torch.optim.Adam(model.parameters(), lr=0.003)
+    best = float("inf")
+    for epoch in range(epochs):
+        model.train()
+        for rows in train[torch.randperm(len(train))].split(32):
+            loss = loss_fn(model(X[rows]), y[rows])
+            optimiser.zero_grad()
+            loss.backward()
+            optimiser.step()
+        model.eval()
+        with torch.no_grad():
+            loss = loss_fn(model(X[val]), y[val]).item()
+        if loss < best:
+            best, state = loss, copy.deepcopy(model.state_dict())
+    model.load_state_dict(state)
+
+
+def accuracy(model, rows):
+    with torch.no_grad():
+        return (model(X[rows]).argmax(1) == y[rows]).float().mean().item()
+
+
+print(tuple(X.shape))
+in_order = torch.arange(len(X))
+mixed = torch.tensor(np.random.default_rng(0).permutation(len(X)))
+for title, order in [("in file order", in_order), ("mixed up", mixed)]:
+    train, val, test = order[:1000], order[1000:1200], order[1200:]
+    for build in (dense, cnn):
+        scores = []
+        for seed in range(3):
+            torch.manual_seed(seed)
+            model = build()
+            fit(model, train, val)
+            scores.append(accuracy(model, test))
+        print(f"{title:<14}{build.__name__:<6}",
+              *[f"{s:.3f}" for s in scores])` } },
+      sh("output", "(1797, 1, 8, 8)\nin file order dense  0.925 0.933 0.928\nin file order cnn    0.955 0.950 0.945\nmixed up      dense  0.975 0.975 0.973\nmixed up      cnn    0.987 0.985 0.985"),
+      { ul: [
+        "Each score is on 597 test images. The CNN beats the dense net every time, in both halves.",
+        "The dense net has 4,810 weights and the CNN 6,090. It is not winning by being much bigger."
+      ] },
+      page("Under the hood"),
+      { ul: [
+        "Look at the two halves of that output. The same model on the same images scores several points **higher** when the rows are mixed up first. Why?",
+        "The images come from 13 people. The file is not mixed, so images near each other may well be by the same hand.",
+        "Mixed up, nearly every person would have some digits in training and some in the test. The net has then met that handwriting before. That is **leakage** (PB2.1).",
+        "The file does not say who wrote what, so this is the likely reason, not a proven one. The lower score is the safer promise for a **new** person's writing."
+      ] },
+      run("writers", "made-up writers, each with a style, split both ways", P`
+import numpy as np
+
+rng = np.random.default_rng(0)
+shapes = rng.normal(0, 1, (10, 20))         # one pattern a digit
+styles = rng.normal(0, 2, (12, 20))         # one habit a writer
+writer = np.repeat(np.arange(12), 30)
+digit = np.tile(np.arange(10), 36)
+X = shapes[digit] + styles[writer] + rng.normal(0, 0.7, (360, 20))
+
+
+def score(test):
+    train = ~test
+    d = ((X[test][:, None] - X[train]) ** 2).sum(axis=2)
+    return (digit[train][d.argmin(axis=1)] == digit[test]).mean()
+
+
+print(f"rows at random: {score(rng.random(360) < 0.25):.2f}")
+print(f"new writers:    {score(writer >= 9):.2f}")`),
+      { ul: [ "When you know the source of each row, split by the source. In scikit-learn: `GroupShuffleSplit` or `GroupKFold`." ] },
+      page("Pitfalls"),
+      { h: "return outside the function — SyntaxError" },
+      run("pit-return", "one line lost its indent", P`
+def accuracy(guess, y):
+    right = sum(g == t for g, t in zip(guess, y))
+return right / len(y)`),
+      { h: "Reading a level as a number — ValueError" },
+      run("pit-level", "g is not a digit", P`
+line = "00fg"
+print([int(ch) for ch in line])`),
+      { ul: [ "Use `LEVELS.index(ch)`. (`int(ch, 17)` works too: these are base-17 digits.)" ] },
+      { h: "Showing a batch as one picture — ValueError" },
+      run("pit-reshape", "100 images are not 8 × 8", P`
+import numpy as np
+
+batch = np.zeros((100, 64))
+print(batch[0].reshape(8, 8).shape)
+print(batch.reshape(8, 8).shape)`),
+      { h: "Forgetting to scale" },
+      run("pit-scale", "ink from 0 to 16, with the same learning rate", P`
+from recogniser import load, fit, predict
+
+(X, y), (X_val, y_val), _ = load()
+net = fit((X * 16, y), (X_val * 16, y_val))
+print("not scaled", (predict(net, X_val * 16) == y_val).mean())
+net = fit((X, y), (X_val, y_val))
+print("scaled    ", (predict(net, X_val) == y_val).mean())`, "", DF),
+      { ul: [ "Inputs 16 times as big make steps that overshoot at once. No better than a guess, and no error message." ] },
+      { h: "One number that hides a class" },
+      run("pit-class", "accuracy looks fine; one digit is never found", P`
+import numpy as np
+
+y = np.repeat(np.arange(10), 20)
+guess = np.where(y == 8, 3, y)
+print("accuracy", (guess == y).mean())
+print("share of 8s found", (guess[y == 8] == 8).mean())`),
+      page("Connections"),
+      { ul: [
+        "**Back:** PB2.1 — leakage. PB2.3 — the matrix and the margin. PB2.6 — the loop. PB2.7 — the CNN.",
+        "**Computer Science:** an image as an array of pixels, and each pixel's depth: 17 levels need 5 bits.",
+        "**Maths:** the margin comes from the binomial distribution, using its normal approximation.",
+        "**Next:** PB2.9 does the same for text."
+      ] },
+      page("Good practice"),
+      { ul: [
+        "Write the report as you go. State the source, the split, the baseline, the score, the margin and what was not tested.",
+        "Train from a few seeds, and give all the scores, not the best.",
+        "Test the ways the real thing will differ: moved, thicker, from another person.",
+        "Try the simple model first. Sometimes it is enough."
+      ] },
+      page("Practise"),
+      { ul: [ "**Tasks**, building the project in order: *Show a digit*, *Train the recogniser*, *Where it goes wrong* and *Keep a writer together*." ] },
+      page("Quick reference"),
+      { table: { head: ["Step", "Code"], rows: [
+        ["load (scikit-learn)", "`load_digits().images`, `.target`"],
+        ["scale", "`X / 16`"],
+        ["for a dense net", "`X.reshape(len(X), -1)`"],
+        ["for a CNN", "`X[:, None]`, giving (n, 1, 8, 8)"],
+        ["confusion matrix", "`np.add.at(m, (y, guess), 1)`"],
+        ["found, for each digit", "`m.diagonal() / m.sum(axis=1)`"],
+        ["the misses", "`np.flatnonzero(guess != y)`"],
+        ["margin", "`1.96 * sqrt(p * (1 - p) / n)`"],
+        ["split by person", "`GroupShuffleSplit`, `GroupKFold`"]
+      ] } }
+    ],
+    practice: {
+      predict: [
+        { id: "p1", src: P`
+import numpy as np
+
+y = np.array([3, 3, 8, 8, 8])
+guess = np.array([3, 8, 8, 8, 3])
+m = np.zeros((10, 10), dtype=int)
+np.add.at(m, (y, guess), 1)
+print(m[3, 8], m[8, 8], m[:, 3].sum())`, why: "One 3 was called 8, two 8s were right, and 3 was the answer twice.", concepts: ["ml-misses"] },
+        { id: "p2", src: P`
+LEVELS = "0123456789abcdefg"
+print([LEVELS.index(ch) / 16 for ch in "08cg"])`, why: "The levels are 0, 8, 12 and 16, and dividing by 16 puts them between 0 and 1.", concepts: ["ml-image"] }
+      ],
+      fill: [ { id: "f1", q: "Fill the gap so the test part is every row by writers C and D, and nobody is on both sides.", src: "import numpy as np\n\nwriter = np.array([\"A\", \"C\", \"B\", \"D\", \"A\", \"C\"])\ntest = np.@@(writer, [\"C\", \"D\"])\nprint(np.flatnonzero(test), np.flatnonzero(~test))", out: "[1 3 5] [0 2 4]", answer: "isin", concepts: ["ml-group"] } ],
+      bug: [ { id: "b1", q: "Row 1 of the matrix should show two 1s taken for 7.", src: "import numpy as np\n\ny = np.array([1, 1, 7])\nguess = np.array([7, 7, 7])\nm = np.zeros((10, 10), dtype=int)\nm[y, guess] += 1\nprint(m[1, 7], m[7, 7])", out: "2 1", fixedText: "prints 2 1", why: "+= with repeated places counts each only once. Use np.add.at(m, (y, guess), 1).", concepts: ["ml-misses"] } ]
+    },
+    flashcards: [
+      ["Put these in order: train, split, test, baseline, look.", "Look, split, baseline, train, test."],
+      ["In a confusion matrix with the truth in rows, what is a column?", "Everything the model called that class, right or wrong."],
+      ["Why divide pixel values by their maximum?", "Large inputs make large gradients, and the steps overshoot."],
+      ["What is augmentation?", "Training on changed copies whose answer is the same, such as an image moved by a pixel."],
+      ["Several rows come from each person. How do you split?", "By person: all of one person's rows go on one side."],
+      ["What belongs in an honest result?", "The score, the baseline, how many test rows, the margin, and what was not tested."],
+      ["How wide is the margin for 90% on 100 images?", "About 6 points either way."]
+    ],
+    quiz: [
+      { q: "A net scores 0.90 and the baseline 0.87, on 100 test images. What can you say?", opts: ["The net is 3 points better, for certain", "The baseline is useless", "The test set is broken", "It may be better; test on more"], ans: 3, why: "Each score has a margin of about 6 points, so a gap of 3 could be chance." },
+      { q: "A recogniser scores well in testing but badly on a new phone's photos. What is the likeliest cause?", opts: ["The test images were too narrow a sample", "Too many classes", "The confusion matrix was read the wrong way round", "It needs a softmax"], ans: 0, why: "A test set measures only what it contains." },
+      { q: "Which change would be a bad augmentation for digits?", opts: ["Move it by one pixel", "Make it slightly thicker", "Turn it upside down", "Add a little noise"], ans: 2, why: "An upside-down 6 is a 9: the answer changes." },
+      { q: "In the matrix, row 5 has a 4 in column 6. What does it mean?", opts: ["Four 6s were called 5", "Four 5s were called 6", "Four 5s were right", "Six 4s were missed"], ans: 1, why: "Rows are the truth and columns the answers." }
+    ]
+  });
+
+  K.add({ tasks: {
+    "PB2.8-show": { lesson: "PB2.8", title: "Show a digit", tier: "warm-up", minutes: 12, concepts: ["ml-image"], requires: ["py-str"],
+      statement: ["Step 1 of the project: read the data's own format and look at it.", "Each input line is a label, a space, then 64 characters: the pixels, row by row. `0` to `9` are 0 to 9, and `a` to `g` are 10 to 16.", { ul: [
+        "Print the label, then the share of ink, to two decimals: the mean pixel divided by 16.",
+        "Then print the 8 rows. A pixel is `.` when it is 0, `+` from 1 to 8, and `#` above 8."
+      ] }],
+      starter: "import sys\n\nLEVELS = \"0123456789abcdefg\"\n",
+      examples: [{ stdin: "0 007cd20000ed8d0003g10b2004e005800580058004g02e7002gaef10006ee400", out: "0 0.30\n..+##+..\n..##+#..\n.+#+.#+.\n.+#..++.\n.++..++.\n.+#.+#+.\n.+####+.\n..+##+.." }],
+      hidden: [{ stdin: "1 000c7000000ef000000eg100000fg200000dg100000eg100000eg1000006g200\n4 0003f400004gc00000cf343007g53f800dgdfg200cgggd000045g8000001g400", out: "1 0.22\n...#+...\n...##...\n...##+..\n...##+..\n...##+..\n...##+..\n...##+..\n...+#+..\n4 0.34\n...+#+..\n..+##...\n..##+++.\n.+#++#+.\n.#####+.\n.#####..\n..++#+..\n...+#+.." }, { stdin: "8 gggggggg0000000088888888999999991111111100000000gggggggg00000000", out: "8 0.39\n########\n........\n++++++++\n########\n++++++++\n........\n########\n........" }],
+      hints: ["LEVELS.index(ch) turns a character into its number.", "sum(levels) / 64 / 16 is the share of ink.", "Row r is levels[r * 8:r * 8 + 8]."],
+      answer: P`
+import sys
+
+LEVELS = "0123456789abcdefg"
+
+for line in sys.stdin.read().split("\n"):
+    if not line.strip():
+        continue
+    label, pixels = line.split()
+    levels = [LEVELS.index(ch) for ch in pixels]
+    print(label, f"{sum(levels) / 64 / 16:.2f}")
+    for r in range(8):
+        row = levels[r * 8:r * 8 + 8]
+        print("".join("." if v == 0 else "+" if v <= 8 else "#" for v in row))` },
+    "PB2.8-train": { lesson: "PB2.8", title: "Train the recogniser", tier: "core", minutes: 40, concepts: ["ml-image", "ml-batch", "ml-loop"], requires: ["np-array", "py-def"],
+      statement: ["Steps 2 to 4: train your own network, then read some digits with it.", "Beside your program are `digits.txt` (320 lines, as in *Show a digit*) and `net.py`, with `Net(inputs, hidden, classes, seed)`, its `forward` and `backward`, and `cross_entropy`. Write the loading and the training loop yourself.", { ul: [
+        "Lines 1–180 are for training, 181–220 for validation, and the rest for testing.",
+        "Each input line is 64 characters: a picture that is not in the file. Print the digit you read in each, separated by spaces."
+      ] }, "The pictures are clear ones. Networks of 12 to 128 hidden units, with rates from 0.05 to 0.5, all read them correctly when this task was made. If yours does not, look at its validation accuracy: it should be about 0.9 or more."],
+      fs: { "digits.txt": DIGITS, "net.py": NET },
+      starter: "import sys\n\nimport numpy as np\nfrom net import Net, cross_entropy\n\nLEVELS = \"0123456789abcdefg\"\nrng = np.random.default_rng(0)\n",
+      examples: [{ stdin: "007cd20000ed8d0003g10b2004e005800580058004g02e7002gaef10006ee400\n0003f400004gc00000cf343007g53f800dgdfg200cgggd000045g8000001g400\n00cgggf0003428f000024bb0006fggc00056f720000ad000004g200000eb0000", out: "0 4 7" }],
+      hidden: [
+        { stdin: "000c7000000ef000000eg100000fg200000dg100000eg100000eg1000006g200\n03fg80000edag2000532g2000003g2000009c000001g8020008gegf002ggfc90\n00agga1004gbbg300191af100005ga0000007fa0000007g002c74ef100bggf40\n08gcfg700dge64100ca0000003ga0000006f90000004g2000146g50007gga000", out: "1 2 3 5" },
+        { stdin: "002da00000ad000000g6000003g8200007gggb0004g24b9001db8cc0001cge40\n000ag700002f4e20000d8g00000age10008gg70001f68c0001d5c900001bf600\n01egf40004g9bf3006g18g2002eafg60003b8f5000001g500033bf1000dge400\n005cgg7000a94bc000000d70002afgd000edga100034g200000d9000006d0000\n000d9000004f300000b9640005g3d8100eg9gg900cgggb30004ce000000ca000", out: "6 8 9 7 4" }
+      ],
+      rules: [uses(/\.backward\s*\(/, "Train the network: call backward in your loop."), uses(/16/, "Scale the pixels from 0–16 to 0–1.", "scale")],
+      hints: ["Read each line into LEVELS.index(ch) numbers, make an array and divide by 16. Do the same to the input pictures.", "For each of 60 epochs: shuffle, take 20 rows at a time, forward, backward, then net.params[name] -= 0.3 * grads[name].", "net.forward(X).argmax(axis=1) gives the digits. Keeping the epoch with the best validation loss is good practice, but the pictures can be read without it."],
+      answer: P`
+import sys
+
+import numpy as np
+from net import Net, cross_entropy
+
+LEVELS = "0123456789abcdefg"
+rng = np.random.default_rng(0)
+
+
+def pixels(text):
+    return [LEVELS.index(ch) for ch in text]
+
+
+with open("digits.txt", encoding="utf-8") as f:
+    lines = [line.split() for line in f]
+X = np.array([pixels(p) for _, p in lines]) / 16
+y = np.array([int(label) for label, _ in lines])
+
+net = Net(64, 32, 10, seed=0)
+best = float("inf")
+for epoch in range(60):
+    order = rng.permutation(180)
+    for start in range(0, 180, 20):
+        rows = order[start:start + 20]
+        grads = net.backward(net.forward(X[rows]), y[rows])
+        for name in grads:
+            net.params[name] -= 0.3 * grads[name]
+    loss = cross_entropy(net.forward(X[180:220]), y[180:220])
+    if loss < best:
+        best = loss
+        kept = {k: v.copy() for k, v in net.params.items()}
+net.params = kept
+
+new = np.array([pixels(line) for line in sys.stdin.read().split()]) / 16
+print(*net.forward(new).argmax(axis=1))` },
+    "PB2.8-wrong": { lesson: "PB2.8", title: "Where it goes wrong", tier: "core", minutes: 25, concepts: ["ml-misses"], requires: ["np-array"],
+      statement: ["Step 6. The first line holds the true digits and the second the net's answers, separated by spaces.", { ul: [
+        "Print the accuracy to two decimals.",
+        "For each digit that appears in the truth, in order, print the digit, how many were found, and how many there were, as `3 7/9`.",
+        "Then print the commonest mix-up as `3 as 8: 2 times`. On a tie, take the smaller true digit, then the smaller answer. With no mistakes, print `no mistakes`."
+      ] }],
+      starter: "import numpy as np\n\ny = np.array(input().split(), dtype=int)\nguess = np.array(input().split(), dtype=int)\n",
+      examples: [{ stdin: "3 3 3 3 8 8 1\n3 8 8 2 8 3 1", out: "0.43\n1 1/1\n3 1/4\n8 1/2\n3 as 8: 2 times" }],
+      hidden: [{ stdin: "0 5 9\n0 5 9", out: "1.00\n0 1/1\n5 1/1\n9 1/1\nno mistakes" }, { stdin: "7 7 1 1 4 4\n1 1 7 7 4 9", out: "0.17\n1 0/2\n4 1/2\n7 0/2\n1 as 7: 2 times" }],
+      hints: ["Fill a 10 × 10 array with np.add.at(matrix, (y, guess), 1).", "matrix[d, d] is how many were found and matrix[d].sum() how many there were.", "Set the diagonal to 0 with np.fill_diagonal. argmax then gives the first largest cell, and divmod(cell, 10) its row and column."],
+      answer: P`
+import numpy as np
+
+y = np.array(input().split(), dtype=int)
+guess = np.array(input().split(), dtype=int)
+
+matrix = np.zeros((10, 10), dtype=int)
+np.add.at(matrix, (y, guess), 1)
+print(f"{(y == guess).mean():.2f}")
+for d in range(10):
+    if matrix[d].sum():
+        print(d, f"{matrix[d, d]}/{matrix[d].sum()}")
+
+np.fill_diagonal(matrix, 0)
+if matrix.max():
+    truth, answer = divmod(int(matrix.argmax()), 10)
+    print(f"{truth} as {answer}: {matrix.max()} times")
+else:
+    print("no mistakes")` },
+    "PB2.8-group": { lesson: "PB2.8", title: "Keep a writer together", tier: "core", minutes: 20, concepts: ["ml-group"], requires: ["py-str"],
+      statement: ["You have collected digits yourself, and you know who wrote each.", "The first line is how many writers to hold back for the test. Each line after it is `writer digit`; the rows are numbered from 0.", { ul: [
+        "Hold back the writers that come **last** in sorted order.",
+        "Print `train` and its row numbers, then `test` and its row numbers.",
+        "Print `test has no` and the digits from 0 to 9 that are not in the test part, or `test has every digit`."
+      ] }],
+      starter: "import sys\n\nlines = sys.stdin.read().split(\"\\n\")\nhold = int(lines[0])\n",
+      examples: [{ stdin: "1\nw2 0\nw1 5\nw3 7\nw1 0\nw3 0", out: "train 0 1 3\ntest 2 4\ntest has no 1 2 3 4 5 6 8 9" }],
+      hidden: [{ stdin: "2\nbo 0\nal 1\nbo 1\ncy 2\ncy 3\nbo 4\nbo 5\ncy 6\nal 6\ncy 7\ncy 8\ncy 9", out: "train 1 8\ntest 0 2 3 4 5 6 7 9 10 11\ntest has every digit" }, { stdin: "1\nz 3\ny 3\nz 4\nx 9", out: "train 1 3\ntest 0 2\ntest has no 0 1 2 5 6 7 8 9" }],
+      hints: ["sorted(set(writers)) lists each writer once; the last hold of them go to the test.", "A row is a test row when its writer is held back.", "Build the set of digits in the test part, then list the digits in range(10) that are missing from it."],
+      answer: P`
+import sys
+
+lines = sys.stdin.read().split("\n")
+hold = int(lines[0])
+rows = [line.split() for line in lines[1:] if line.strip()]
+held = sorted({writer for writer, _ in rows})[-hold:]
+
+train = [i for i, (writer, _) in enumerate(rows) if writer not in held]
+test = [i for i, (writer, _) in enumerate(rows) if writer in held]
+print("train", *train)
+print("test", *test)
+
+there = {int(rows[i][1]) for i in test}
+missing = [d for d in range(10) if d not in there]
+if missing:
+    print("test has no", *missing)
+else:
+    print("test has every digit")` }
+  } });
+
+  K.add({ cards: {
+    "pb28-levels": { lesson: "PB2.8", kind: "write", concepts: ["ml-image"], vary: function (r) {
+      var L = "0123456789abcdefg", t = "";
+      for (var i = 0; i < 8; i++) t += L[r(17)];
+      function out(s) { return s.split("").map(function (c) { return (L.indexOf(c) / 16).toFixed(4); }).join(" "); }
+      return { prompt: "One row of a digit's pixels: `0`–`9` are 0 to 9 and `a`–`g` are 10 to 16. Print each pixel divided by 16, to four decimals, separated by spaces.", starter: "LEVELS = \"0123456789abcdefg\"\n",
+        cases: [{ stdin: t, out: out(t) }, { stdin: "048cg", out: "0.0000 0.2500 0.5000 0.7500 1.0000" }],
+        answer: "LEVELS = \"0123456789abcdefg\"\nprint(*[f\"{LEVELS.index(ch) / 16:.4f}\" for ch in input()])" }; } },
+    "pb28-matrix": { lesson: "PB2.8", kind: "predict", concepts: ["ml-misses"], vary: function (r) {
+      var a = r(3), b = 1 + a + r(3), y = [a, a, a, b, b], g = y.map(function (t) { return r(2) ? t : (t === a ? b : a); });
+      return { prompt: "What does this print?", src: "import numpy as np\n\ny = np.array([" + y.join(", ") + "])\nguess = np.array([" + g.join(", ") + "])\nm = np.zeros((10, 10), dtype=int)\nnp.add.at(m, (y, guess), 1)\nprint(m[" + a + ", " + a + "], m[" + a + ", " + b + "], m[" + b + ", " + a + "])", why: "The row is the truth and the column the answer: " + a + " right, " + a + " called " + b + ", then " + b + " called " + a + "." }; } },
+    "pb28-group": { lesson: "PB2.8", kind: "write", concepts: ["ml-group"], vary: function (r) {
+      var n = 6 + r(4), names = ["ann", "ben", "cat"], w = [];
+      for (var i = 0; i < n; i++) w.push(i < 3 ? names[i] : names[r(3)]);
+      var held = pick(r, names);
+      function out(w, h) { var a = [], b = []; w.forEach(function (x, i) { (x === h ? b : a).push(i); }); return a.join(" ") + "\n" + b.join(" "); }
+      return { prompt: "Line 1 says who wrote each row, line 2 which writer to hold back. Print the training row numbers, then on the next line the test row numbers, so that no writer is on both sides. Rows count from 0.", starter: "writers = input().split()\nheld = input()\n",
+        cases: [{ stdin: w.join(" ") + "\n" + held, out: out(w, held) }, { stdin: "a b a c\na", out: "1 3\n0 2" }],
+        answer: "writers = input().split()\nheld = input()\nprint(*[i for i, w in enumerate(writers) if w != held])\nprint(*[i for i, w in enumerate(writers) if w == held])" }; } }
+  } });
+
 })();
