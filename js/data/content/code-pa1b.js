@@ -990,10 +990,10 @@ import pandas as pd
 days = pd.to_datetime(pd.Series(["2026-03-02", "2026-03-02", "2026-03-03"]))
 print(len(days), days.nunique())`),
       { ul: [ "Remove repeated days before looking for runs, or a second session breaks the streak." ] },
-      page("Good practice"),
-      { ul: [ "Keep the raw file as it is; clean it in code.", "Print how many rows were dropped, so the reader can judge.", "Say what the data cannot show: hours at a desk are not the same as learning." ] },
       page("Connections"),
       { ul: [ "**Back:** PA1.5 cleaning, PA1.6 `groupby`, PA1.7 `pivot_table`.", "**Next:** PA2.1 treats dates as a time series.", "**Later:** the data capstone builds a dashboard on your own study data." ] },
+      page("Good practice"),
+      { ul: [ "Keep the raw file as it is; clean it in code.", "Print how many rows were dropped, so the reader can judge.", "Say what the data cannot show: hours at a desk are not the same as learning." ] },
       page("Practise"),
       { ul: [ "**Tasks:** *Load and clean*, *Hours by subject and week*, then *Streak and findings*." ] },
       page("Quick reference"),
