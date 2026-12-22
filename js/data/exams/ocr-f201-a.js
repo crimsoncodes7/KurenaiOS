@@ -21,9 +21,9 @@
         { text: "“Big data just means a lot of data.” Volume is one of six characteristics: a small, fast or untrustworthy stream is described by a different one." }],
       variations: [
         { v: "A", t: "One clue, one name", m: 1,
-          ctx: "Redkite Air Ambulance flies patients to hospital. While the helicopter is in the air, the patient's heart rate and oxygen level are streamed to the waiting doctors.",
-          q: "State the characteristic of big data that relates to how quickly these readings reach the doctors.",
-          steps: [["Velocity of streamed data.", "MP1", "“How quickly” is the clue: velocity is the speed at which data is generated and streamed in"]],
+          ctx: "Redkite Air Ambulance flies patients to hospital. While the helicopter is in the air, the patient's heart rate and oxygen level reach the waiting doctors within a second of being measured.",
+          q: "State the characteristic of big data that this transfer of readings shows.",
+          steps: [["Velocity of streamed data.", "MP1", "“Within a second” is the clue: velocity is the speed at which data is generated and streamed in"]],
           trap: "“Real-time data” describes the readings; it is not the name of a characteristic." },
         { v: "B", t: "Three situations at one organisation", m: 3,
           ctx: "Wavecrest Ferries runs car ferries to twelve islands. Its data manager notes three things:\n\n- (i) it holds eighteen years of bookings, and more are added every day\n- (ii) some passengers type a false phone number when they book\n- (iii) comparing bookings with fuel use has shown which sailings lose money.",
@@ -204,7 +204,7 @@
       ]
     }],
     practice: [
-      [1, 1, "State the characteristic of big data that relates to the kinds of data the company holds.", ["Variety of data types (1)", "Do not accept “variability” or “different data”"],
+      [1, 1, "State the characteristic of big data that relates to the kinds of data the company holds.", ["Variety of data types (1)", "Do not accept “variety” alone, “variability” or “different data”: the full name is wanted"],
         { arch: "it.6vs-name", ctx: "Earshot makes podcasts. It holds the recordings, a typed transcript of each episode and a table of listener ratings." }],
       [1, 1, "State what is meant by variability of data inconsistencies.", ["How far the data is inconsistent or changes over time, in its flow, its format or its meaning (1)", "Do not accept “many different types of data”: that is variety of data types"], { arch: "it.6vs-name" }],
       [1, 2, "State the first and the last of the six steps for analysing big data.", ["First: data collection (1)", "Last: data consumption (1)", "Do not accept “data analysis” as the last step"], { arch: "it.six-steps-name" }],
@@ -217,7 +217,7 @@
       [3, 2, "Explain why the manager's statement is not a good test of whether the data is big data.", ["There is no fixed size at which data becomes big data (1)", "It is big when it outgrows the station's ordinary tools, for example because it arrives too fast or is too varied, even if the total is small (1)", "Accept a named characteristic other than volume, with its reason, for the second mark"],
         { arch: "it.6vs-define", ctx: "A radio station receives live messages, voice notes and photos from listeners all day. Its manager says: “We only have 400 GB, so this cannot be big data.”" }],
       [3, 2, "Explain why the manager could be wrong to say that the data has high veracity.", ["Passing the check only shows that each postcode is in the right format (1)", "The customer may still have typed a postcode that is not theirs, so the leisure centre cannot trust where its customers live (1)", "Accept: other fields may be missing, out of date or duplicated", "Do not accept “postcodes can be wrong” with no link to the check"],
-        { arch: "it.6vs-name", ctx: "A leisure centre's website checks that every postcode is in the right format. All 60,000 postcodes passed. The manager says: “So our data has high veracity.”" }],
+        { arch: "it.6vs-use", ctx: "A leisure centre's website checks that every postcode is in the right format. All 60,000 postcodes passed. The manager says: “So our data has high veracity.”" }],
       [3, 4, "Explain two characteristics of big data that the organisers should consider before they build the system.", ["First characteristic named and seen in the marathon, e.g. velocity of streamed data: times arrive every second as runners cross the mats (1)", "Developed, e.g. so they need real-time processing or families will see old positions (1)", "Second characteristic, e.g. variability of data inconsistencies: almost all the data comes on one day (1)", "Developed, e.g. so they should rent capacity for that day and not pay for it all year (1)", "Accept volume, variety, veracity or value, each with its own development", "Do not accept two developments of the same characteristic"],
         { arch: "it.6vs-use", ctx: "The organisers of a city marathon want an app that shows families where each of 30,000 runners is during the race." }],
       [3, 4, "Explain the effect on the project if (i) the data storing step and (ii) the data analysis step are done badly.", ["(i) Water readings could be lost, slow to reach or not secure (1)", "(i) so there would be gaps, and the later steps could miss the day a river was polluted (1)", "(ii) A pattern could be misread, or chance taken for a real trend (1)", "(ii) so the rivers trust could blame the wrong cause and spend money on the wrong river (1)", "Do not accept “the results would be bad” with no effect on the trust"],
