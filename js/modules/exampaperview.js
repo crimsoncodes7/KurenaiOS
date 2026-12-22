@@ -121,6 +121,9 @@
     draw();
     if (window.ResizeObserver) { var ro = new ResizeObserver(function () { fitSheets(pages); }); ro.observe(pages); if (KOS.view && KOS.view.onDispose) KOS.view.onDispose(function () { ro.disconnect(); }); }
     var authored = P().authoredList ? P().authoredList(a) : [];
+    /* the papers beside this one: the one before it and the two after */
+    var from = leafRun ? 1 : Math.max(1, +paper.seed - 1);
+    var near = [0, 1, 2, 3].map(function (i) { return from + i; }).filter(function (n) { return String(n) !== String(paper.seed); }).slice(0, 3);
     var side = el("div", { class: "k-ex-side" }, [
       u.card([u.chead("This paper", "seed " + paper.seed),
         u.kv("Marks", String(paper.marks)), u.kv("Questions", String(paper.questions.length)),
@@ -129,7 +132,8 @@
         paper.kind === "authored"
           ? u.muted("Shaped like " + (bp.title || a.title) + ": " + paper.marks + " marks, " + paper.questions.length + " questions, short to long.", "k-ex-small")
           : bp.paper
-            ? u.muted("Shaped like " + bp.title + ": " + bp.marks + " marks, about " + bp.questions + " questions a sitting, short to long.", "k-ex-small")
+            /* only a paper with real sittings has a count of questions to quote */
+            ? u.muted("Shaped like " + bp.title + ": " + bp.marks + " marks" + (bp.sittings ? ", about " + bp.questions + " questions a sitting" : " in " + hm(bp.mins)) + ", short to long.", "k-ex-small")
             : u.muted("Shaped to the assessment's marks.", "k-ex-small")], "", "exams.paper-bp"),
       u.card([u.chead("Where the questions come from", "")].concat(paper.kind === "authored" ? [
         el("p", { class: "k-ex-small", text: "Written whole by KurenaiOS in the board's format — not a board paper." }),
@@ -140,7 +144,7 @@
         el("p", { class: "k-ex-small", text: leafRun ? "The original practice questions of " + paper.title.replace(/^\S+ \S+ /, "") + " " + paper.for + ", easiest first, written by KurenaiOS. Not a board paper." :
           "Original questions written by KurenaiOS for this paper's question shapes, weighted to its high-yield topics and to the shapes due by their pattern. Not a board paper, and not a prediction of one." }),
         el("p", { class: "k-ex-small k-ex-muted", text: "The mark scheme names each question's shape." })]), "", "exams.paper-src"),
-      u.card([u.chead("Another paper", leafRun ? "the whole scope" : paper.kind === "authored" ? "the other papers" : "the same scope, a different draw")].concat([1, 2, 3, 4].filter(function (n) { return String(n) !== String(paper.seed); }).slice(0, 3).map(function (n) {
+      u.card([u.chead("Another paper", leafRun ? "the whole scope" : paper.kind === "authored" ? "the other papers" : "the same scope, a different draw")].concat(near.map(function (n) {
         var au = authored[n - 1];
         var label = au ? au.title + (au.org ? " · " + au.org : "") : (paper.kind === "practice" || paper.kind === "authored" ? "Practice paper " : "Predicted paper ") + n;
         return el("button", { type: "button", class: "k-ex-ptr k-link", "data-ui": "exams.paper-seed", onclick: function () { KOS.show("exams", { id: a.id, tab: "paper", sub: String(n) }); } }, [label, el("span", { class: "k-ex-grow" }), "›"]);
@@ -171,8 +175,11 @@
     if (pf) out.push(pf);
     return el("div", { class: "k-ex-pbody" }, out);
   }
+  /* OCR's print: marks in square brackets and no total line. An authored
+     paper says its format; one drawn from the bank goes by its board. */
+  function ocr(paper) { return paper.format === "ocr-case" || (!paper.format && paper.board === "OCR"); }
   function marksTag(paper, m) {
-    if (paper.format === "ocr-case") return "[" + m + "]";
+    if (ocr(paper)) return "[" + m + "]";
     if (paper.format === "aqa") return "[" + m + (m === 1 ? " mark]" : " marks]");
     return "(" + m + ")";
   }
@@ -196,8 +203,9 @@
     return { el: s, body: body, sink: body, foot: foot, used: 0 };
   }
   /* lay units onto sheets. A unit: { build(lines, cont, final) → node,
-     lines (answer lines it may split), est (px without lines) }. `fresh`
-     makes a sheet (and says where its units go). */
+     lines (answer lines it may split), est (px without lines), keep (it
+     goes with the unit after it: a question's context never ends a sheet) }.
+     `fresh` makes a sheet (and says where its units go). */
   function paginate(units, fresh, o) {
     o = o || {};
     var host = el("div", { class: "k-ex-measure", "aria-hidden": "true", "data-size": o.large ? "large" : null });
@@ -222,7 +230,8 @@
     }
     function empty() { return !cur.sink.children.length; }
     next();
-    units.forEach(function (u) {
+    units.forEach(function (u, i) {
+      var before = i ? units[i - 1] : null;
       var left = u.lines || 0, cont = false;
       for (var guard = 0; guard < 40; guard++) {
         if (tryPut(u, left, cont, true)) return;
@@ -232,7 +241,18 @@
           if (tryPut(u, k, cont, false)) { left -= k; cont = true; placed = true; }
         }
         if (placed) { next(); continue; }
-        if (!empty()) { next(); continue; }
+        if (!empty()) {
+          var lead = before && before.keep && !cont ? cur.sink.lastChild : null;
+          if (lead && lead === cur.sink.firstChild) {
+            /* the context has the sheet already: its part's words join it */
+            if (left && tryPut(u, 0, false, false)) { cont = true; next(); continue; }
+            lead = null;
+          }
+          if (lead) cur.used -= before.est || 40;
+          next();
+          if (lead) { cur.sink.appendChild(lead); cur.used += before.est || 40; }
+          continue;
+        }
         /* alone on an empty sheet and still too tall: the words alone, then
            the lines overleaf; failing that it is placed as it is */
         if (!cont && left && tryPut(u, 0, false, false)) { cont = true; next(); continue; }
@@ -263,28 +283,28 @@
         el("h1", { text: paper.title + ": " + a.title }),
         el("div", { class: "k-ex-cover-meta" }, [el("span", { text: "Time: " + hm(paper.mins) + (bp.extra ? " (" + hm(paper.allowed) + " with extra time)" : "") }), el("span", { text: "Total marks: " + paper.marks })]),
         a.calculator ? el("div", { text: a.calculator === "allowed" ? "You may use a calculator." : "You may not use a calculator." }) : null].filter(Boolean)),
-      paper.format === "ocr-case" ? el("div", { class: "k-ex-cover-sec" }, [el("b", { text: "Instructions" }), el("div", { text: "• Use black ink." }),
+      ocr(paper) ? el("div", { class: "k-ex-cover-sec" }, [el("b", { text: "Instructions" }), el("div", { text: "• Use black ink." }),
         el("div", { text: "• Write your answer to each question in the space provided." }), el("div", { text: "• Answer all the questions." })]) :
       el("div", { class: "k-ex-cover-sec" }, [el("b", { text: "Instructions" }), el("div", { text: "• Use black ink or ball-point pen." }), el("div", { text: "• Answer all questions in the spaces provided." }),
         el("div", { text: "• Show your working: answers without working may not gain full credit." }),
         bp.board === "Edexcel" ? el("div", { text: "• Give inexact answers to three significant figures unless the question says otherwise." }) : null].filter(Boolean)),
-      paper.format === "ocr-case" ? el("div", { class: "k-ex-cover-sec" }, [el("b", { text: "Information" }), el("div", { text: "• The total mark for this paper is " + paper.marks + "." }),
-        el("div", { text: "• The marks for each question are shown in brackets [ ]." }), el("div", { text: "• Every question is about " + (paper.org || "one organisation") + "." })]) :
+      ocr(paper) ? el("div", { class: "k-ex-cover-sec" }, [el("b", { text: "Information" }), el("div", { text: "• The total mark for this paper is " + paper.marks + "." }),
+        el("div", { text: "• The marks for each question are shown in brackets [ ]." }), el("div", { text: paper.format ? "• Every question is about " + (paper.org || "one organisation") + "." : "• There are " + paper.questions.length + " questions. They get longer through the paper." })]) :
       el("div", { class: "k-ex-cover-sec" }, [el("b", { text: "Information" }), el("div", { text: "• There are " + paper.questions.length + " questions. The total mark is " + paper.marks + "." }),
         el("div", { text: "• The marks for each question are shown in brackets." }), el("div", { text: "• Questions get longer through the paper." })]),
       el("div", { class: "k-ex-cover-sec" }, [el("b", { text: "Advice" }), el("div", { text: "• Read each question carefully. Keep an eye on the time: about " + (Math.round(bp.perMark * 10) / 10) + " minutes a mark." })]),
-      el("div", { class: "k-ex-cover-grid" }, paper.questions.slice(0, 24).map(function (q) { return el("span", { text: "Q" + q.n }); }))
+      el("div", { class: "k-ex-cover-grid" }, (ocr(paper) ? paper.questions : paper.questions.slice(0, 24)).map(function (q) { return el("span", { text: "Q" + q.n }); }))
     ].forEach(function (n) { cover.body.appendChild(n); });
     /* the questions, a part at a time */
     var units = [];
     if (paper.context) units.push({ est: 90, build: function () { return el("p", { class: "k-ex-pcontext", "data-ui": "exams.pcontext", text: paper.context }); } });
     paper.questions.forEach(function (q) {
       var lead = true;
-      if (q.ctx || q.fig) { units.push({ est: 50 + (q.fig ? 300 : 0), build: function () { return el("div", { class: "k-ex-su" }, [el("b", { class: "k-ex-pq-n", text: String(q.n) }),
+      if (q.ctx || q.fig) { units.push({ keep: ocr(paper), est: 50 + (q.fig ? 300 : 0), build: function () { return el("div", { class: "k-ex-su" }, [el("b", { class: "k-ex-pq-n", text: String(q.n) }),
         el("div", {}, [q.ctx ? html("div", "k-ex-pq-ctx k-prose", rich(q.ctx)) : null, figEl(q.fig)].filter(Boolean))]); } }); lead = false; }
       q.parts.forEach(function (p, j) {
         var num = lead && j === 0 ? String(q.n) : "", last = j === q.parts.length - 1, lbl = fmtPartLabel(q.parts, j);
-        var total = last && !(paper.format === "ocr-case" || paper.format === "aqa") ? function () { return el("div", { class: "k-ex-pq-total", text: "(Total for Question " + q.n + " is " + q.marks + (q.marks === 1 ? " mark)" : " marks)") }); } : null;
+        var total = last && !(ocr(paper) || paper.format === "aqa") ? function () { return el("div", { class: "k-ex-pq-total", text: "(Total for Question " + q.n + " is " + q.marks + (q.marks === 1 ? " mark)" : " marks)") }); } : null;
         var textLen = String(p.q || "").length + (p.table ? 260 : 0) + (p.fill ? 200 : 0) + (p.code ? codeText(p.code).split("\n").length * 22 : 0) + (p.fig ? 1200 : 0);
         units.push({ lines: Math.min(18, p.marks * 2 + 2), est: 30 + Math.ceil(textLen / 80) * 21, build: function (n, cont, final) {
           var kids = cont ? [el("span"), el("div", { class: "k-ex-small k-ex-pq-cont", text: "Question " + q.n + p.label + " continued" }), el("b")]

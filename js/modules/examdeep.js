@@ -84,6 +84,10 @@
     indexPage(wrap, a, pid);
   }
 
+  /* the authored papers come first (KOS.examPaper), so the first predicted
+     one is the number after them */
+  function firstPredicted(a) { return KOS.examPaper.authoredList(a).length + 1; }
+
   /* ================= the paper's full Companion ================= */
   function indexPage(wrap, a, pid) {
     var u = U(), ix = DD().index(a), d = DD().data(pid);
@@ -96,7 +100,7 @@
         el("p", { class: "k-ex-ghero-line", text: u.plural(ix.archetypes, "question shape") + " in your scope, " + u.plural(ix.variations, "worked variation") + " with " + board + "'s mark points, " +
           u.plural(ix.practice, "practice question") + " with mark schemes. Every question here is written by KurenaiOS; real ones are referenced, never shown." }),
         el("div", { class: "k-ex-actions" }, [
-          u.btn("Predicted paper 1", "primary", function () { KOS.show("exams", { id: a.id, tab: "paper", sub: "1" }); }, { "data-ui": "exams.deep-predicted" }),
+          u.btn("Predicted paper " + firstPredicted(a), "primary", function () { KOS.show("exams", { id: a.id, tab: "paper", sub: String(firstPredicted(a)) }); }, { "data-ui": "exams.deep-predicted" }),
           u.btn("Recognition drill · 20", "", function () { G().drill(a, { recog: true }); }, { "data-ui": "exams.recog-start" }),
           ix.extended ? u.btn("Extended answers", "", function () { KOS.show("exams", { id: a.id, tab: "deep", sub: ix.extended.id }); }, { "data-ui": "exams.deep-extended" }) : null,
           board ? u.btn("Playbook · " + board, "quiet", function () { G().playbook(board, a); }) : null].filter(Boolean))]),
@@ -323,7 +327,7 @@
     var u = U();
     return u.card([u.chead("Practise it as a paper", "written by KurenaiOS"),
       html("p", "k-ex-small", "A predicted paper draws on every shape in your scope, weighted to the paper's high-yield topics" + (x.leaf ? "; the subtopic pack is five questions from " + KOS.ui.esc(x.leaf.ref) + " alone." : ".")),
-      el("div", { class: "k-ex-actions" }, [u.btn("Predicted paper 1", "sm", function () { KOS.show("exams", { id: a.id, tab: "paper", sub: "1" }); }),
+      el("div", { class: "k-ex-actions" }, [u.btn("Predicted paper " + firstPredicted(a), "sm", function () { KOS.show("exams", { id: a.id, tab: "paper", sub: String(firstPredicted(a)) }); }, { "data-ui": "exams.deep-topredicted" }),
         u.btn("Recognition drill · 20", "quiet sm", function () { G().drill(a, { recog: true }); })])], "k-ex-topaper", "exams.deep-paper");
   }
   function ptr(a, pid, q) {
