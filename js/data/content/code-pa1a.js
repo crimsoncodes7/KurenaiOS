@@ -451,7 +451,7 @@ print(pd.read_csv("copy.csv").columns.tolist())`, "", L),
       page("Choosing"),
       { table: { head: ["Format", "Good for", "Watch out for"], rows: [["CSV", "flat tables; any program opens it", "types are lost, so say them again on loading"], ["JSON", "web data, nested values", "larger; dates need `date_format=\"iso\"`"], ["SQLite", "several tables, and questions across them", "PA2.2"]] } },
       page("Connections"),
-      { ul: [ "**Back:** PY2.4 reading CSV and JSON by hand with the standard library.", "**Next:** PA1.3 picks rows and columns out of the table.", "**Later:** PA1.5 cleans a file that is wrong in several ways." ] },
+      { ul: [ "**Back:** PY2.3 reading CSV and JSON by hand with the standard library.", "**Next:** PA1.3 picks rows and columns out of the table.", "**Later:** PA1.5 cleans a file that is wrong in several ways." ] },
       page("Good practice"),
       { ul: [ "Never edit the original file by hand. Load it, clean it in code, save a new one.", "Name the types and missing words in `read_csv`, so the next load is the same.", "Write with `index=False` unless the index means something." ] },
       page("Practise"),
@@ -817,5 +817,276 @@ print(out.to_string(index=False))` }
       return { prompt: "Set every `" + col + "` below " + cut + " to 0, then print the column as a list.", starter: head,
         cases: [{ stdin: "", out: "[" + xs.map(function (x) { return x < cut ? 0 : x; }).join(", ") + "]" }], rules: [uses(/\.loc\s*\[|\.where|\.mask/, "Change df without a loop or a chained assignment.")],
         answer: head + "df.loc[df[\"" + col + "\"] < " + cut + ", \"" + col + "\"] = 0\nprint(df[\"" + col + "\"].tolist())" }; } }
+  } });
+
+  /* ================================================================
+     PA1.4 New columns, text and dates
+     ================================================================ */
+  var RES = "student,date,code,mark\n ada west ,2026-03-02,M,91\nKAI REED,2026-03-07,A,38\nLin Wu,2026-04-18,M,65\n mo ali,2026-05-30,C,40\n";
+  var S = { "results.csv": RES };
+
+  K.add({ concepts: {
+    "pd-derive": { name: "New columns", lesson: "PA1.4", about: "assign, where, map, cut" },
+    "pd-stracc": { name: "The .str accessor", lesson: "PA1.4", about: "text methods on a column" },
+    "pd-dtacc": { name: "The .dt accessor", lesson: "PA1.4", about: "parts of dates, and gaps" }
+  } });
+
+  K.lesson("PA1.4", {
+    notes: [
+      page("The problem it solves"),
+      { ul: [ "The column you need is often not in the file.", "It has to be worked out: a grade from a mark, a tidy name from a messy one, a weekday from a date.", "pandas can do each of these to a whole column at once." ] },
+      page("Core idea"),
+      { ul: [ "Write the rule once, on the column.", "Number columns take `+ - * /` and comparisons.", "Text columns have `.str`, date columns have `.dt`. These are **accessors**: doors to a set of methods for one type." ] },
+      run("first", "a sum, a choice and a lookup", P`
+import numpy as np
+import pandas as pd
+
+df = pd.read_csv("results.csv")
+df["out_of_50"] = df["mark"] / 2
+df["result"] = np.where(df["mark"] >= 40, "pass", "retake")
+df["subject"] = df["code"].map({"M": "maths", "A": "art"})
+print(df[["mark", "out_of_50", "result", "subject"]].to_string(index=False))`, "", S),
+      { ul: [
+        "`np.where(test, a, b)` takes `a` where the test is True and `b` elsewhere.",
+        "`map` swaps each value using a dictionary. `C` is not a key, so it became `NaN`."
+      ] },
+      page("Rules"),
+      { ul: [
+        "`df[\"new\"] = ...` changes `df`. `df.assign(new=...)` returns a new table and leaves `df` alone.",
+        "`s.where(test, other)` **keeps** `s` where the test is True, and uses `other` elsewhere.",
+        "`.str` works on text columns, `.dt` on datetime columns, and each gives a new Series.",
+        "Dates must be loaded or converted as dates first."
+      ] },
+      run("assign", "a new table, several columns", P`
+import pandas as pd
+
+df = pd.DataFrame({"mark": [91, 38, 65]})
+out = df.assign(half=df["mark"] / 2,
+                above=lambda t: t["half"] - 20)
+print(out)
+print(df.columns.tolist())`),
+      { ul: [ "A `lambda` in `assign` gets the table as it is so far, so it can use `half`." ] },
+      run("where", "keep, or replace", P`
+import pandas as pd
+
+mark = pd.Series([91, 38, 65])
+print(mark.where(mark >= 40, 40).tolist())
+print(mark.where(mark >= 40).tolist())
+print(mark.clip(upper=80).tolist())`),
+      { ul: [ "With no `other`, the rejected values become `NaN`.", "`clip` holds values inside a lower and an upper limit." ] },
+      page("Variations"),
+      { h: "Text" },
+      run("str", "tidy the names", P`
+import pandas as pd
+
+df = pd.read_csv("results.csv")
+name = df["student"].str.strip().str.title()
+print(name.tolist())
+print(name.str.split().str[0].tolist())
+print(name.str.len().tolist())`, "", S),
+      run("contains", "tests on text make masks", P`
+import pandas as pd
+
+df = pd.read_csv("results.csv")
+lower = df["student"].str.strip().str.lower()
+print(lower.str.contains("a").tolist())
+print(lower.str.startswith("k").tolist())
+print(lower.str.replace(" ", "_").tolist())`, "", S),
+      { h: "Dates" },
+      run("dt", "the parts of a date", P`
+import pandas as pd
+
+df = pd.read_csv("results.csv", parse_dates=["date"])
+print(df["date"].dt.month.tolist())
+print(df["date"].dt.day_name().tolist())
+print((df["date"].dt.dayofweek >= 5).tolist())
+print(df["date"].dt.strftime("%d/%m/%Y").tolist())`, "", S),
+      { ul: [ "`dayofweek` counts Monday as 0, so 5 and 6 are the weekend.", "`strftime` turns dates back into text, in the layout you give." ] },
+      run("gaps", "subtracting dates", P`
+import pandas as pd
+
+df = pd.read_csv("results.csv", parse_dates=["date"])
+since = df["date"] - pd.Timestamp("2026-03-01")
+print(since.dt.days.tolist())
+later = df["date"] + pd.Timedelta(days=7)
+print(later.dt.strftime("%d %b").tolist())`, "", S),
+      { ul: [ "A **Timestamp** is one date; a **Timedelta** is a length of time." ] },
+      { h: "Bands" },
+      run("cut", "cut sorts numbers into named ranges", P`
+import pandas as pd
+
+mark = pd.Series([91, 38, 65, 40, 70])
+band = pd.cut(mark, bins=[0, 40, 70, 100], labels=["low", "mid", "high"])
+print(band.tolist())
+print(band.value_counts(sort=False).to_dict())`),
+      { ul: [ "Each range includes its right edge: 40 is `low` and 70 is `mid`.", "`right=False` includes the left edge instead." ] },
+      page("Under the hood"),
+      { ul: [ "A column sum on numbers runs in compiled code.", "`apply(f)` calls your Python function once for every value. `iterrows` is slower still: it builds a Series for every row.", "Reach for them only when no column method does the job." ] },
+      run("rows", "a row from iterrows has one type", P`
+import pandas as pd
+
+df = pd.DataFrame({"count": [2, 3], "price": [1.5, 0.5]})
+for _, row in df.iterrows():
+    print(row["count"], row["price"])
+print((df["count"] * df["price"]).tolist())`),
+      { ul: [ "The whole numbers came back as `2.0`: a row is one Series, with one dtype." ] },
+      run("last", "when the rule needs a real function", P`
+import pandas as pd
+
+def initials(name):
+    return "".join(word[0] for word in name.split()).upper()
+
+names = pd.Series(["ada west", "kai reed", "lin wu"])
+print(names.apply(initials).tolist())`),
+      page("Pitfalls"),
+      { h: "A bracket short — SyntaxError" },
+      run("pit-bracket", "count the closing brackets", P`
+import pandas as pd
+
+df = pd.DataFrame({"mark": [91, 38]})
+df["half"] = (df["mark"] / 2
+print(df)`),
+      { h: "A text method on a column — AttributeError" },
+      run("pit-upper", "go through .str", P`
+import pandas as pd
+
+name = pd.Series(["ada", "kai"])
+print(name.upper())`),
+      { h: ".dt on text — AttributeError" },
+      run("pit-dt", "the dates were never parsed", P`
+import pandas as pd
+
+df = pd.read_csv("results.csv")
+print(df["date"].dt.month)`, "", S),
+      { h: "if inside np.where — ValueError" },
+      run("pit-if", "join tests with &, not and", P`
+import numpy as np
+import pandas as pd
+
+mark = pd.Series([91, 38])
+print(np.where(mark > 40 and mark < 90, "mid", "other"))`),
+      { h: "contains reads a pattern" },
+      run("pit-regex", "a dot means any character", P`
+import pandas as pd
+
+code = pd.Series(["a.1", "b2"])
+print(code.str.contains(".").tolist())
+print(code.str.contains(".", regex=False).tolist())`),
+      { ul: [ "`contains` treats its text as a **regular expression**, a pattern language. `regex=False` means plain text." ] },
+      { h: "A value on the bottom edge" },
+      run("pit-edge", "0 falls outside the first range", P`
+import pandas as pd
+
+mark = pd.Series([0, 40])
+print(pd.cut(mark, bins=[0, 40, 100], labels=["low", "high"]).tolist())
+print(pd.cut(mark, bins=[0, 40, 100], labels=["low", "high"],
+             include_lowest=True).tolist())`),
+      page("Choosing"),
+      { table: { head: ["The new value is", "Use"], rows: [["a sum of columns", "`df[\"a\"] * df[\"b\"]`"], ["one of two things", "`np.where`"], ["a replacement for some values", "`where`, or `df.loc[mask, col] = ...`"], ["a lookup", "`map` with a dictionary"], ["a range", "`pd.cut`"], ["anything else", "`apply`, as a last resort"]] } },
+      page("Connections"),
+      { ul: [ "**Back:** PY1.3 string methods; PY1.8 lambdas; PY3.7 `np.where`.", "**Next:** PA1.5 cleans a messy table with these tools.", "**Later:** PA2.1 works with dates as a time series." ] },
+      page("Good practice"),
+      { ul: [ "Keep the original column; write the worked-out one beside it.", "Tidy text before comparing it: strip, then one case.", "Before writing a loop over rows, look for a column method." ] },
+      page("Practise"),
+      { ul: [ "**Tasks:** *Tidy the register* and *The session log*." ] },
+      page("Quick reference"),
+      { table: { head: ["You want", "Write"], rows: [["either of two", "`np.where(mask, a, b)`"], ["keep or replace", "`s.where(mask, other)`"], ["look up", "`s.map({\"M\": \"maths\"})`"], ["tidy text", "`s.str.strip().str.title()`"], ["text holds", "`s.str.contains(\"x\", regex=False)`"], ["weekday", "`s.dt.day_name()`"], ["days between", "`(a - b).dt.days`"], ["ranges", "`pd.cut(s, bins=[...], labels=[...])`"]] } }
+    ],
+    practice: {
+      predict: [
+        { id: "p1", src: P`
+import numpy as np
+import pandas as pd
+s = pd.Series([3, 8, 5])
+print(np.where(s > 4, "big", "small").tolist())
+print(s.where(s > 4, 0).tolist())`, why: "np.where picks between two values; where keeps the ones that pass.", concepts: ["pd-derive"] },
+        { id: "p2", src: P`
+import pandas as pd
+s = pd.Series([" mo ALI "])
+t = s.str.strip().str.title()
+print(t.tolist(), t.str.len().tolist())`, why: "The end spaces go, and each word gets one capital.", concepts: ["pd-stracc"] },
+        { id: "p3", src: P`
+import pandas as pd
+d = pd.to_datetime(pd.Series(["2026-01-31", "2026-02-02"]))
+print(d.dt.month.tolist(), (d - d.iloc[0]).dt.days.tolist())`, why: "to_datetime converts text; two days separate the dates.", concepts: ["pd-dtacc"] }
+      ],
+      fill: [ { id: "f1", q: "Fill the gap to get the weekday names.", src: "import pandas as pd\n\nd = pd.to_datetime(pd.Series([\"2026-03-02\"]))\nprint(d.@@.day_name().tolist())", out: "['Monday']", answer: "dt", concepts: ["pd-dtacc"] } ],
+      bug: [ { id: "b1", q: "It should print both names in capitals.", src: "import pandas as pd\n\nnames = pd.Series([\"ada\", \"kai\"])\nprint(names.upper().tolist())", out: "['ADA', 'KAI']", fixedText: "prints ['ADA', 'KAI']", why: "Text methods live under .str.", concepts: ["pd-stracc"] } ]
+    },
+    flashcards: [
+      ["`df[\"x\"] = ...` against `df.assign(x=...)`?", "Changes df, against returning a new table."],
+      ["What does `s.where(mask, 0)` keep?", "The values where the mask is True."],
+      ["A key missing from the dictionary in `map`?", "The result is `NaN`."],
+      ["Upper case a text column?", "`s.str.upper()`"],
+      ["The month of each date?", "`s.dt.month`"],
+      ["Does `pd.cut` include the right edge of a range?", "Yes, unless `right=False`."],
+      ["Why avoid a loop over rows?", "It runs Python once a row; column methods do the job in one go."]
+    ],
+    quiz: [
+      { q: "`s.where(s > 10, 0)` changes…", opts: ["the values over 10", "every value", "the values that are 10 or less", "nothing"], ans: 2, why: "where keeps what passes." },
+      { q: "`s.map({\"a\": 1})` on the values a and b gives…", opts: ["1 and NaN", "1 and b", "a KeyError", "1 and 0"], ans: 0, why: "A value with no key becomes missing." },
+      { q: "`pd.cut` with bins `[0, 50, 100]` puts 50 in…", opts: ["the second range", "both ranges", "no range", "the first range"], ans: 3, why: "The right edge belongs to the range." },
+      { q: "`df[\"d\"].dt.year` fails with AttributeError when…", opts: ["a date is in the past", "the column is still text", "the column has one row", "the year is a leap year"], ans: 1, why: "Parse the dates first." }
+    ]
+  });
+
+  K.add({ tasks: {
+    "PA1.4-register": { lesson: "PA1.4", title: "Tidy the register", tier: "warm-up", minutes: 15, concepts: ["pd-stracc", "pd-derive"], requires: ["py-str"],
+      statement: ["`register.csv` is beside your program, with the columns `name` and `mark`. The names have stray spaces and capitals.", "Add the tidy name (no end spaces, each word with one capital) and a `result`: `pass` for 40 or more, `retake` otherwise.", "Print the two new and tidied columns, `name` and `result`, with `to_string(index=False)`."],
+      fs: { "register.csv": "name,mark\n  ada WEST,72\nkai reed  ,39\nLIN WU,40\n" },
+      starter: "import numpy as np\nimport pandas as pd\n\ndf = pd.read_csv(\"register.csv\")\n",
+      examples: [{ stdin: "", out: "    name result\nAda West   pass\nKai Reed retake\n  Lin Wu   pass" }],
+      hidden: [{ stdin: "", fs: { "register.csv": "name,mark\n mo ALI ,0\nzed,100\n" }, out: "  name result\nMo Ali retake\n   Zed   pass" }],
+      rules: [avoid(/^\s*for\b|iterrows|\.apply\s*\(/m, "Work on the whole column.")],
+      hints: ["df[\"name\"].str.strip() removes the end spaces; .str.title() fixes the capitals.", "np.where(df[\"mark\"] >= 40, \"pass\", \"retake\") makes the result.", "df[[\"name\", \"result\"]].to_string(index=False)."],
+      answer: P`
+import numpy as np
+import pandas as pd
+
+df = pd.read_csv("register.csv")
+df["name"] = df["name"].str.strip().str.title()
+df["result"] = np.where(df["mark"] >= 40, "pass", "retake")
+print(df[["name", "result"]].to_string(index=False))` },
+    "PA1.4-sessions": { lesson: "PA1.4", title: "The session log", tier: "core", minutes: 20, concepts: ["pd-dtacc", "pd-derive"], requires: ["py-input"],
+      statement: ["Each line of input is a date (`2026-03-02`) and a number of minutes.", "Add a `day` column with the weekday's name, and a `band`: `short` for up to 30 minutes, `medium` for up to 60, `long` above that.", "Print the table with `to_string(index=False)`, then the total minutes done at the weekend."],
+      starter: "import sys\n\nimport pandas as pd\n\nrows = [line.split() for line in sys.stdin]\ndf = pd.DataFrame(rows, columns=[\"date\", \"minutes\"])\ndf[\"minutes\"] = df[\"minutes\"].astype(int)\n",
+      examples: [{ stdin: "2026-03-02 30\n2026-03-07 45\n2026-03-08 90", out: "      date  minutes      day   band\n2026-03-02       30   Monday  short\n2026-03-07       45 Saturday medium\n2026-03-08       90   Sunday   long\n135" }],
+      hidden: [{ stdin: "2026-05-01 60\n2026-05-02 31\n2026-05-04 61", out: "      date  minutes      day   band\n2026-05-01       60   Friday medium\n2026-05-02       31 Saturday medium\n2026-05-04       61   Monday   long\n31" }],
+      rules: [uses(/pd\.cut|np\.where|\.loc/, "Make the bands without a loop."), uses(/\.dt\./, "Use the .dt accessor.")],
+      hints: ["df[\"date\"] = pd.to_datetime(df[\"date\"]) first.", "pd.cut(df[\"minutes\"], bins=[0, 30, 60, 100000], labels=[\"short\", \"medium\", \"long\"]).", "df.loc[df[\"date\"].dt.dayofweek >= 5, \"minutes\"].sum()."],
+      answer: P`
+import sys
+
+import pandas as pd
+
+rows = [line.split() for line in sys.stdin]
+df = pd.DataFrame(rows, columns=["date", "minutes"])
+df["minutes"] = df["minutes"].astype(int)
+df["date"] = pd.to_datetime(df["date"])
+df["day"] = df["date"].dt.day_name()
+df["band"] = pd.cut(df["minutes"], bins=[0, 30, 60, 100000],
+                    labels=["short", "medium", "long"])
+print(df.to_string(index=False))
+print(df.loc[df["date"].dt.dayofweek >= 5, "minutes"].sum())` }
+  } });
+
+  K.add({ cards: {
+    "pa14-where": { lesson: "PA1.4", kind: "predict", concepts: ["pd-derive"], vary: function (r) {
+      var xs = some(r, 4, 1, 20), t = 6 + r(9), fill = pick(r, [0, -1, 99]);
+      return { prompt: "What does this print?", src: "import pandas as pd\n\ns = pd.Series([" + xs.join(", ") + "])\nprint(s.where(s >= " + t + ", " + fill + ").tolist())", why: "where keeps the values that pass and replaces the rest." }; } },
+    "pa14-str": { lesson: "PA1.4", kind: "write", concepts: ["pd-stracc"], vary: function (r) {
+      var words = pick(r, [["red", "blue", "green"], ["pen", "pad", "ink"], ["york", "hull", "bath"], ["oak", "elm", "ash"]]), i = r(3);
+      var messy = words.map(function (w, j) { return (j === i ? "  " : "") + (r(2) ? w.toUpperCase() : w) + (j === (i + 1) % 3 ? " " : ""); });
+      var head = "import pandas as pd\n\ns = pd.Series([\"" + messy.join("\", \"") + "\"])\n";
+      return { prompt: "Strip the spaces from `s`, make it lower case, and print it as a list.", starter: head,
+        cases: [{ stdin: "", out: "['" + words.join("', '") + "']" }], rules: [uses(/\.str\./, "Use the .str accessor.")],
+        answer: head + "print(s.str.strip().str.lower().tolist())" }; } },
+    "pa14-date": { lesson: "PA1.4", kind: "write", concepts: ["pd-dtacc"], vary: function (r) {
+      var a = 1 + r(12), b = a + 1 + r(14), m = pick(r, ["01", "03", "05", "10"]);
+      function d(n) { return "2026-" + m + "-" + (n < 10 ? "0" : "") + n; }
+      var head = "import pandas as pd\n\nd = pd.to_datetime(pd.Series([\"" + d(a) + "\", \"" + d(b) + "\"]))\n";
+      return { prompt: "Print the number of days from the first date in `d` to the second.", starter: head,
+        cases: [{ stdin: "", out: String(b - a) }], rules: [uses(/days|\.dt\./, "Subtract the dates.")],
+        answer: head + "print((d.iloc[1] - d.iloc[0]).days)" }; } }
   } });
 })();
