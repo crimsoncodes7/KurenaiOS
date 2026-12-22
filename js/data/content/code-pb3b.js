@@ -404,8 +404,8 @@ while True:
       ["Which failures should you not retry?", "Those in the request itself: a wrong key, a bad format, a prompt that is too long."]
     ],
     quiz: [
-      { q: "A chat gets dearer with each turn because…", opts: ["the price of a token rises", "the model learns from it", "the earlier turns are sent again", "the temperature goes up"], ans: 2, why: "The model keeps nothing, so the past is part of every prompt." },
-      { q: "The reply is `Loan.` and your code wants `loan`. The best first step is to…", opts: ["show an example of the exact answer, and still tidy and check the reply", "raise the temperature", "accept any reply that has the letters in it somewhere", "send the same prompt until it matches"], ans: 0, why: "Ask clearly, then check. Matching letters anywhere would accept \"not a loan\"." },
+      { q: "A chat gets dearer with each turn because…", opts: ["each token is charged at a higher price later on", "the model learns from it", "the earlier turns are sent again", "the temperature goes up"], ans: 2, why: "The model keeps nothing, so the past is part of every prompt." },
+      { q: "The reply is `Loan.` and your code wants `loan`. The best first step is to…", opts: ["show an example answer, then tidy and check the reply", "raise the temperature", "accept any reply that has the letters l, o, a, n in it somewhere", "send the same prompt until it matches"], ans: 0, why: "Ask clearly, then check. Matching letters anywhere would accept \"not a loan\"." },
       { q: "Which failure is worth trying again?", opts: ["The key is wrong", "The prompt is too long", "A message has no role", "The service is busy"], ans: 3, why: "Only that one can pass without a change from you." },
       { q: "The stop reason says the limit was reached. The reply is…", opts: ["as short as you asked", "cut off", "free", "checked"], ans: 1, why: "The limit cuts the answer wherever it has got to." }
     ]
@@ -880,7 +880,7 @@ for name in ["count", "delete", "send"]:
       { q: "A service holds the model to your JSON Schema. You still need to check…", opts: ["that the brackets match", "whether the values are true and allowed", "that the keys are in quotes", "nothing more, because the schema covers all of it"], ans: 1, why: "A schema fixes the shape. A well-formed wrong answer passes it." },
       { q: "The model asks for a tool that is not in your dictionary. You should…", opts: ["look for a function of that name with getattr", "stop the whole program", "pick the nearest name on the list", "send back an error it can read"], ans: 3, why: "It may then ask for a tool that exists. Nothing outside the list ever runs." },
       { q: "The best question to a person before a deletion is…", opts: ["Delete History essay, due Friday?", "Delete task 2?", "Run delete_task with the arguments the model has chosen?", "Continue?"], ans: 0, why: "They can only catch a mistake they can see." },
-      { q: "In the tool loop, a result is added to the messages because…", opts: ["the model is trained on it", "it makes the reply valid JSON", "the model keeps nothing between calls", "the person has to approve it"], ans: 2, why: "The next call must contain everything the model needs to answer." }
+      { q: "In the tool loop, a result is added to the messages because…", opts: ["the model is trained on it", "it makes the reply valid JSON", "the model keeps nothing between calls", "the person has to approve it before the loop can end"], ans: 2, why: "The next call must contain everything the model needs to answer." }
     ]
   });
 
@@ -1331,7 +1331,7 @@ print(cited, [n for n in cited if n > 3])`, why: "Only numbers in square bracket
       { q: "The answer is wrong, and the right passage was not in the prompt. Work first on…", opts: ["the wording of the instructions", "the temperature", "the length of the answer", "the search"], ans: 3, why: "The model never saw what it needed." },
       { q: "Raising k from 3 to 10 will never…", opts: ["cost more tokens", "lower the hit rate", "send passages that do not matter", "bring in the right passage for a question that had missed it"], ans: 1, why: "The first 3 are still among the first 10. The other three can all happen." },
       { q: "A word that is in every passage has an IDF of…", opts: ["0", "1", "the number of passages", "a large number, because it is so common"], ans: 0, why: "log(N / N) = log 1 = 0, so it does not count." },
-      { q: "The reply cites passage [2]. This proves that…", opts: ["the answer is true", "passage 2 was the nearest", "nothing yet: somebody must look at passage 2", "the model cannot have made anything up"], ans: 2, why: "A citation can be wrong like any other output. It tells you where to look." }
+      { q: "The reply cites passage [2]. This proves that…", opts: ["the answer is true", "passage 2 was the nearest", "nothing, until somebody looks at passage 2", "the model cannot have made up any part of its answer"], ans: 2, why: "A citation can be wrong like any other output. It tells you where to look." }
     ]
   });
 
@@ -1785,9 +1785,9 @@ print(asked, "run" if asked in ALLOWED else "refused")`, why: "The text can make
     ],
     quiz: [
       { q: "Prompt B scores 9 of 10 and prompt A scores 8 of 10. You should…", opts: ["switch to B, since it is 10% better", "test on more questions", "keep A because it was there first", "add the question that A missed to its prompt as an example"], ans: 1, why: "One question is easily luck. The last choice would leak a test question." },
-      { q: "The surest protection against prompt injection is…", opts: ["a firm sentence in the system message", "a lower temperature", "marks round the outside text", "code that limits what the model can cause"], ans: 3, why: "The others may help. Only the last holds when the model has been fooled." },
+      { q: "The surest protection against prompt injection is…", opts: ["a firm sentence in the system message, in capitals", "a lower temperature", "marks round the outside text", "code that limits what the model can cause"], ans: 3, why: "The others may help. Only the last holds when the model has been fooled." },
       { q: "A model has 8,000 million parameters at 4 bits each. They take about…", opts: ["4 GB", "8 GB", "32 GB", "2 GB"], ans: 0, why: "Half a byte each." },
-      { q: "Which job suits a language model best?", opts: ["Adding up a till", "Deciding who gets a place at a school", "A first draft that a person will check", "Finding the order with number 40718823"], ans: 2, why: "Code adds and searches exactly. A decision about a person needs a person." }
+      { q: "Which job suits a language model best?", opts: ["Adding up a till", "Deciding who gets a place at a school", "A first draft that a person will check", "Finding the one order that has the number 40718823"], ans: 2, why: "Code adds and searches exactly. A decision about a person needs a person." }
     ]
   });
 
