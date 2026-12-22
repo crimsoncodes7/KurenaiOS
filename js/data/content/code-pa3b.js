@@ -426,7 +426,7 @@ print("reject" if abs(z) > 1.96 else "no evidence")`, why: "The mean is 2 standa
       { q: "Pulls are independent at 2%. You have missed 49 times. The chance on pull 50 is…", opts: ["nearly 100%", "2%", "about 64%", "4%"], ans: 1, why: "No memory. 64% is the chance of at least one rare in 50 pulls, seen from the start." },
       { q: "In this lesson's game, after 60 misses…", opts: ["the next pull is more likely to be rare", "nothing at all has changed", "the counter goes back to 0", "the average wait left is shorter"], ans: 3, why: "Each pull is still 1% until the 80th, but that promise is now 20 pulls away." },
       { q: "A game states 1% with pity at 80. You measure 1.8% over a million pulls. This is…", opts: ["what the rule predicts", "proof of a false rate", "too few pulls to judge", "a mistake in the interval"], ans: 0, why: "Pity lifts the overall rate to 1.81%." },
-      { q: "Why put the interval on the waits when there is pity?", opts: ["Waits are whole numbers", "There are more waits than there are pulls", "The pulls are not independent of each other", "The mean wait is always normal"], ans: 2, why: "The formula for a share needs independent pulls. The waits restart after each rare." }
+      { q: "Why put the interval on the waits when there is pity?", opts: ["Waits are whole numbers", "There are more waits than there are pulls", "The pulls are not independent", "The mean wait is always normal"], ans: 2, why: "The formula for a share needs independent pulls. The waits restart after each rare." }
     ]
   });
 
@@ -946,8 +946,8 @@ for value in [0, 9, 20]:          # three positions of a slider
     ],
     quiz: [
       { q: "`count = 0` is on line 3 of a page, and a button's `if` adds 1. After five clicks `count` is…", opts: ["5", "0", "1", "an error"], ans: 2, why: "Each click runs the script again: 0, then 1." },
-      { q: "A cached `load(path)` runs again when…", opts: ["it is called with a new path", "any widget changes", "the page is scrolled", "five minutes have passed"], ans: 0, why: "New arguments, new answer. A time limit is only there if you give ttl=." },
-      { q: "The best place for \"mean loans a week\" is…", opts: ["inside the `st.metric` call", "in the sidebar block", "in `st.session_state`", "in a function in another file"], ans: 3, why: "There it can be tested, and the page only shows it." },
+      { q: "A cached `load(path)` runs again when…", opts: ["it is called with a new path", "any widget on the page changes", "the page is scrolled", "five minutes have passed"], ans: 0, why: "New arguments, new answer. A time limit is only there if you give ttl=." },
+      { q: "The best place for \"mean loans a week\" is…", opts: ["inside the `st.metric` call itself", "in the sidebar block", "in `st.session_state`", "in a function in another file"], ans: 3, why: "There it can be tested, and the page only shows it." },
       { q: "A selection has no rows. The page should…", opts: ["show zeros", "say so, and stop", "show the last selection again", "hide the widgets"], ans: 1, why: "st.warning, then st.stop(). Zeros would look like a measurement." }
     ]
   });
@@ -1397,9 +1397,9 @@ print(verdict(-0.3, 5.1))`, why: "The second range includes 0, so the data fits 
       ["What is cherry-picking?", "Choosing the part of the data that fits the claim, after seeing the results."]
     ],
     quiz: [
-      { q: "The best title for the chart is…", opts: ["Missed visits by group", "Reminders and visits, January to June", "Reminders cut missed visits from 14% to 8%", "Figure 1: a comparison of the two groups"], ans: 2, why: "It says the finding. The others say only the topic." },
+      { q: "The best title for the chart is…", opts: ["Missed visits by group", "Reminders and visits, January to June", "Reminders cut missed visits from 14% to 8%", "Figure 1: a comparison of visits in the two groups"], ans: 2, why: "It says the finding. The others say only the topic." },
       { q: "A pass rate goes from 50% to 60%. It rose by…", opts: ["10 percentage points", "10%", "60%", "20 percentage points"], ans: 0, why: "As a share of the start it is 20%, which is why the word \"points\" matters." },
-      { q: "People who chose to join a course scored more. You may write…", opts: ["the course raised scores", "the course is proved to work", "scores rose by chance", "people on the course scored more"], ans: 3, why: "They chose for themselves, so something else about them may explain it." },
+      { q: "People who chose to join a course scored more. You may write…", opts: ["the course raised scores", "the course is now proved to work well", "scores rose by chance", "people on the course scored more"], ans: 3, why: "They chose for themselves, so something else about them may explain it." },
       { q: "Your finding failed in one month of six. You should…", opts: ["remove that month", "say so in the report", "report only the best month", "change \"every\" to \"always\""], ans: 1, why: "An honest report shows what does not fit." }
     ]
   });
@@ -1996,10 +1996,10 @@ date,subject,forecast,recalled
     fs: TERM,
     quiz: [
       { q: "`df.drop_duplicates()` is run before the text is tidied. `Maths` and `maths ` in two copies of one row…", opts: ["count as one row", "stop the program", "stay as two rows", "both disappear"], ans: 2, lesson: "PA1.5", why: "They are different text. Tidy first, then look for repeats." },
-      { q: "You group by week, and nothing was studied in half term. That week…", opts: ["is missing until you add it", "shows as 0", "shows as NaN", "joins the week before"], ans: 0, lesson: "PA1.8", why: "groupby only knows the weeks it meets. Reindex over every week, with 0 for none." },
+      { q: "You group by week, and nothing was studied in half term. That week…", opts: ["is missing until you add it", "shows as a total of 0", "shows as NaN, for no value", "is joined to the week before it"], ans: 0, lesson: "PA1.8", why: "groupby only knows the weeks it meets. Reindex over every week, with 0 for none." },
       { q: "Of 100 cards, 80 were recalled. A rough 95% interval for the true share is…", opts: ["79% to 81%", "60% to 100%", "76% to 84%", "72% to 88%"], ans: 3, lesson: "PA3.5", why: "1.96 × √(0.8 × 0.2 / 100) is about 0.08." },
-      { q: "Within each subject, more time goes with better marks. All together, r is close to 0. Why?", opts: ["The sums must be wrong", "The subject with most time has the lowest marks", "There are too many marks", "r cannot be used twice"], ans: 1, lesson: "PA3.4", why: "The subject is a confounder. Compare like with like: one subject at a time." },
-      { q: "The best first line for a summary is…", opts: ["what you found, with its number", "how the files were cleaned", "which library you used", "the limits of the data"], ans: 0, lesson: "PA3.7", why: "The finding first. The rest supports it." }
+      { q: "Within each subject, more time goes with better marks. All together, r is close to 0. Why?", opts: ["The sums must be wrong somewhere", "The subject with most time has the lowest marks", "There are too many marks for one r to be worked out", "r cannot be used twice on one set"], ans: 1, lesson: "PA3.4", why: "The subject is a confounder. Compare like with like: one subject at a time." },
+      { q: "The best first line for a summary is…", opts: ["what you found, with its number", "how the three files were cleaned", "which library you used", "the limits of the data"], ans: 0, lesson: "PA3.7", why: "The finding first. The rest supports it." }
     ],
     brief: [
       "Someone kept a term of study data: their **sessions**, their **marks**, and a **forecast** for each flashcard of how likely they were to remember it. The files are messy. Turn them into findings you would be willing to act on.",
