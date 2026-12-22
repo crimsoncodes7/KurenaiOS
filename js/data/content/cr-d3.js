@@ -62,7 +62,7 @@
       { t: "Material for the studies", blocks: [
         { p: "Copy from here when you start. Study a is a drill in the app and needs nothing." },
         { ex: { label: "D3.1·b · Boxes into columns", text: "Page: 1080 by 1080, with the four pale columns from the page before this one.\n\nFive plain grey boxes. Draw them exactly here first:\nTitle: left 75, width 730, top 60, height 150\nPicture: left 40, width 480, top 250, height 400\nText: left 545, width 430, top 250, height 200\nDate: left 590, width 260, top 480, height 80\nButton: left 610, width 300, top 580, height 70\n\nNow change only the LEFT and the WIDTH of each box. Leave every top and height alone.", note: "Type the box's name inside it. No other text and no colour." } },
-        { ex: { label: "D3.1·c · One page, two margins", text: "Two copies of the same page, 1080 by 1080, four columns, gutters 24.\n\nCopy 1: margins 24. Columns 240 wide, starting at 24, 288, 552 and 816.\nCopy 2: margins 96. Columns 204 wide, starting at 96, 324, 552 and 780.\n\nThe words, in one plain typeface:\nMending Morning (size 88, bold, columns 1 to 4)\nBring something broken. Take it home working. (size 40, columns 1 to 3)\nSaturday, 10 till 1 (size 32, bold, columns 1 and 2)\nThe old library, upstairs (size 32, columns 3 and 4)\nLamps, zips, toasters and bikes. The tea is free. You don't need to book. (size 28, columns 1 and 2)", note: "Same words, same sizes, same columns by number. Only the margin changes, and the columns change with it." } }
+        { ex: { label: "D3.1·c · One page, two margins", text: "Two copies of the same page, 1080 by 1080, four columns, gutters 24.\n\nCopy 1: margins 24. Columns 240 wide, starting at 24, 288, 552 and 816.\nCopy 2: margins 96. Columns 204 wide, starting at 96, 324, 552 and 780.\n\nThe words, in one plain typeface:\nMending Morning (size 88, bold, columns 1 to 4)\nBring something broken. Take it home working. (size 32, columns 1 to 3)\nSaturday, 10 till 1 (size 32, bold, columns 1 and 2)\nThe old library, upstairs (size 32, columns 3 and 4)\nLamps, zips, toasters and bikes. The tea is free. You don't need to book. (size 24, columns 1 and 2)", note: "Same words, same sizes, same columns by number. Only the margin changes, and the columns change with it." } }
       ] },
       { t: "Expected beginner output", blocks: [
         { p: "A usual first go at \"Boxes into columns\". It passes this unit's check." },
@@ -141,7 +141,7 @@
       { t: "Material for the studies", blocks: [
         { p: "Study a is a drill in the app. It tells you how many blocks are on the grid, and whether they share their left edges." },
         { ex: { label: "D3.2·b · Three splits", text: "Three copies of one page, 1080 by 1080, margins 60, twelve columns, gutters 24. One plain typeface. A flat grey box is the picture.\n\nThe same on every copy:\nNight Garden (size 96, bold): left 60, width 960, top 60\nPicture and text: top 240. The picture is 600 high.\n\nCopy 1, 6 + 6: picture left 60, width 468. Text left 552, width 468.\nCopy 2, 8 + 4: picture left 60, width 632. Text left 716, width 304.\nCopy 3, 4 + 8: picture left 60, width 304. Text left 388, width 632.\n\nThe text (size 28): The botanic garden stays open until eleven on Friday. Bring a torch with a red filter so that the moths stay calm. A guide leaves from the glasshouse every half hour. Children are welcome, and so are people who have never looked at a moth on purpose.", note: "Only the split changes. The words, the sizes and the heights stay the same." } },
-        { ex: { label: "D3.2·c · Seven edges to three", text: "One page, 1080 by 1080, margins 60, twelve columns, gutters 24. Column 1 starts at 60. Each column after it starts 82 further on: 60, 142, 224, 306, 388, 470, 552, 634, 716, 798, 880, 962.\n\nThe seven blocks, and the columns they fill now:\nOpen Rehearsal (size 88, bold): columns 2 to 11\nThe school jazz band, with the mistakes left in (size 36): columns 3 to 10\nA picture, one flat grey box 380 high: columns 1 to 7\nThursday, 4.15 to 5.30 (size 32, bold): columns 8 to 12\nThe small hall (size 32): columns 9 to 12\nCome in, sit anywhere and leave when you like. We play one tune three times and argue about it in between. (size 28): columns 5 to 12\nBring a friend (size 28, inside a dark button 80 high): columns 6 to 8\n\nLeft edges now: 2, 3, 1, 8, 9, 5 and 6. Seven blocks, seven edges.", note: "Choose new columns for each block. Move things up or down only to stop them overlapping. Keep every word and every size." } }
+        { ex: { label: "D3.2·c · Seven edges to three", text: "One page, 1080 by 1080, margins 60, twelve columns, gutters 24. Column 1 starts at 60. Each column after it starts 82 further on: 60, 142, 224, 306, 388, 470, 552, 634, 716, 798, 880, 962.\n\nThe seven blocks, and the columns they fill now:\nOpen Rehearsal (size 88, bold): columns 2 to 11\nThe school jazz band, with the mistakes left in (size 32): columns 3 to 10\nA picture, one flat grey box 380 high: columns 1 to 7\nThursday, 4.15 to 5.30 (size 32, bold): columns 8 to 12\nThe small hall (size 32): columns 9 to 12\nCome in, sit anywhere and leave when you like. We play one tune three times and argue about it in between. (size 24): columns 5 to 12\nBring a friend (size 24, inside a dark button 80 high): columns 6 to 8\n\nLeft edges now: 2, 3, 1, 8, 9, 5 and 6. Seven blocks, seven edges.", note: "Choose new columns for each block. Move things up or down only to stop them overlapping. Keep every word and every size." } }
       ] },
       { t: "Expected beginner output", blocks: [
         { p: "A usual first go at \"Seven edges to three\". It passes this unit's check." },
@@ -174,6 +174,88 @@
     check: { skill: "Whole columns, few left edges", rows: ["Does every block fill whole columns?", "On any one page, are there three left edges or fewer?"],
       good: "There may be a hole somewhere, and it may feel stiff. That is fine. Pass if you can put a ruler down the page and find most blocks starting on it, with three left edges at most. Ignore how big the gaps are (that is the next lesson), and colour.",
       ignore: IGNORE } });
+
+  /* ================= D3.3 · Rhythm: spacing on a scale ================= */
+  C["creatives:D3.3"] = {
+    pages: [
+      { t: "The gaps are part of the design", blocks: [
+        { p: "Columns settle left and right. This lesson settles up and down: the gaps between one thing and the next." },
+        { ex: { label: "Every gap the same", text: "Soup of the day\nTomato and basil, with bread\nSandwich\nCheese and pickle\nCake\nWhatever Dad baked", note: "Six lines. Which ones belong together? You have to read them to find out." } },
+        { ex: { label: "The same six lines, two different gaps", text: "Soup of the day\nTomato and basil, with bread\n \nSandwich\nCheese and pickle\n \nCake\nWhatever Dad baked", note: "A small gap inside a dish, a big gap between dishes. You can see three dishes before you read a word." } },
+        { pair: { before: "Gaps of 13, 22, 17, 30 and 11, each one set by eye.", after: "Gaps of 8, 32, 8, 32 and 8.", why: "Five gaps in five sizes don't say anything clearly. Two sizes say one thing: these belong together, those don't." } },
+        { callout: { t: "This lesson's skill", body: "Every gap comes from one short scale, and bigger gaps separate bigger parts." } }
+      ] },
+      { t: "A scale: four gaps and no others", blocks: [
+        { p: "A spacing scale is a short list of gaps that you allow yourself. This is a good first one, and each step is double the last:" },
+        { list: ["8: inside a group (a name and its line).", "16: between small things that belong together (a heading and its text).", "32: between groups.", "64: the margins, and round the most important thing."] },
+        { p: "Doubling makes the steps easy to see. As with sizes and widths, a small difference looks like a mistake." },
+        { pair: { before: "Gaps of 20, 24, 26 and 30 on one page.", after: "Gaps of 16 and 32.", why: "Nobody can see why 24 and 26 are different. Everyone can see that 32 is more than 16." } },
+        { callout: { t: "Other scales work too", body: "Many designers also use 24 and 48, and some start from 4 or 10. What matters is that the list is short and that you keep to it." } }
+      ] },
+      { t: "Inside, then between", blocks: [
+        { p: "Design 1 said it in one line: the space between groups is bigger than the space inside them. A scale turns that into numbers." },
+        { steps: ["Mark the groups. A group is a set of lines that would move together.", "Put the smallest gap inside each group: 8.", "Put a gap at least twice as big between the groups: 16 or 32.", "Put the biggest gap round the outside: 64."] },
+        { ex: { label: "A contact card", text: "Noor Halabi\nViolin repairs\n \n07700 900 142\nThe yellow door, Mill Lane\n \nTuesday to Friday, 9 to 4", note: "8 inside a group, 32 between groups. Who · how to find her · when: three groups, made by gaps alone." } },
+        { p: "A heading belongs to the text BELOW it, so it needs less space under it than over it." },
+        { pair: { before: "A heading with 24 above it and 24 below it.", after: "A heading with 32 above it and 16 below it.", why: "With equal gaps it floats between two paragraphs. Now it clearly starts the second one." } }
+      ] },
+      { t: "Rhythm: the same gap for the same reason", blocks: [
+        { p: "When the same gap keeps coming back for the same reason, the page has a beat. The reader learns it in a second and stops noticing the layout." },
+        { ex: { label: "A list with a beat", text: "Friday: pottery for beginners\nBring an apron\n \nSaturday: bread in one hour\nBring a tin\n \nSunday: mend a jumper\nBring the jumper", note: "8, 32, 8, 32, 8. Once you have set the first event, the other two set themselves." } },
+        { list: ["Same relation, same gap, every time.", "If one gap has to be different, ask what it is telling the reader.", "Use the scale across as well as down: the gap beside a small picture can be 16 too."] },
+        { callout: { t: "The lines of a paragraph count too", body: "The smallest beat is the leading from Design 2. Text of size 16 with lines 24 apart has leading of 1.5, and text of size 28 with lines 40 apart has about 1.43. Both are comfortable, and 24 and 40 are multiples of 8." } }
+      ] },
+      { t: "Does it all fit?", blocks: [
+        { p: "Gaps take up room. Add up the page before you start moving things." },
+        { ex: { label: "A square post, 1080 high, margins 64", text: "Room for everything: 1080 − 64 − 64 = 952\n\nThe blocks: title 120, picture 400, text 200\n120 + 400 + 200 = 720\n\nLeft for gaps: 952 − 720 = 232\n\nTitle to picture 32, picture to text 32: that is 64\nLeft over: 232 − 64 = 168", note: "168 spare pixels, and nothing for them to do. That is good news." } },
+        { p: "What do you do with the spare space?" },
+        { pair: { before: "Share it out: gaps of 116 and 116.", after: "Keep the gaps at 32 and leave the 168 empty at the bottom.", why: "Stretched gaps leave three things floating apart. Kept gaps hold the group together, and the space below looks calm." } },
+        { p: "Another good choice is to make the picture bigger: 568 high instead of 400 uses all of it." },
+        { p: "Too little room? Cut words or make the picture smaller. Don't squeeze the gaps: they are what makes the page readable." }
+      ] },
+      { t: "Measuring a gap fairly", blocks: [
+        { p: "A text box is a little taller than its letters, because leading adds some space above and below each line. So a gap measured between boxes looks slightly bigger than its number." },
+        { list: ["Measure every gap the same way, always box to box or always letters to letters.", "Set the leading first, then the gaps.", "If a gap beside big text still looks too wide, go one step down your scale. Don't invent a number."] },
+        { p: "A quick way to be exact in any app: draw a small square 32 by 32 and use it as a spacer. Slide it between two groups, bring the lower one up until it touches, then move the spacer to the next gap. Make another one 8 by 8." },
+        { callout: { t: "Squint", body: "Blur your eyes. If you can still count the groups, the gaps are doing their work." } }
+      ] },
+      { t: "Material for the studies", blocks: [
+        { ex: { label: "D3.3·a · Two gaps", text: "Page: 1080 by 1080, margins 64, everything on the left margin. One plain typeface, black on white.\n\nNine lines of text, in this order. Start with a gap of 24 between every line:\nMonday (size 40, bold)\nChess in the canteen (size 28)\nBoards provided (size 28)\nWednesday (size 40, bold)\nFilm club, room 12 (size 28)\nBring something to sit on (size 28)\nFriday (size 40, bold)\nStargazing on the field (size 28)\nOnly if it's clear (size 28)\n\nChoose TWO numbers from 8, 16, 32 and 64: one for the gaps inside a day, one for the gaps between days.\nThere are six gaps inside days and two between them.", note: "Same words, same sizes, same left edge. Only two numbers are yours." } },
+        { ex: { label: "D3.3·b · Eight gaps", text: "Page: 1080 by 1080, margins 64. Everything starts on the left margin.\n\nFrom top to bottom, with each block's height and the gap under it NOW:\nThis Saturday (size 24): 32 high, then 13\nThe Lost Glove Fair (size 88, bold): 120 high, then 21\nFind yours, or take a stranger's (size 36): 48 high, then 37\nPicture, a flat grey box 952 wide: 392 high, then 22\nHow it works (size 36, bold): 48 high, then 19\nBring the glove you still have (size 24): 32 high, then 11\nLook along the tables for its twin (size 24): 32 high, then 17\nNo luck? Swap it for a prettier one (size 24): 32 high, then 28\nTown hall, 11 till 2, free (size 24, bold): 32 high\n\nThe page has 952 for everything. The nine blocks take 768, so your eight gaps may add up to 184 at the most.", note: "Change the eight gaps to 8, 16, 32 or 64. You will have to choose where the big ones go." } }
+      ] },
+      { t: "Expected beginner output", blocks: [
+        { p: "A usual first go at \"Eight gaps\". It passes this unit's check." },
+        { beginner: { text: "This Saturday, then 8\nThe Lost Glove Fair, then 16\nFind yours, or take a stranger's, then 32\nThe picture, then 32\nHow it works, then 16\nThe three rules, with 8 and 8 between them, then 16\nTown hall, 11 till 2, free\nThere is an empty strip at the bottom.", note: "The town hall line is a bit too close to the three rules: 16 where 32 would set it apart. But every gap is from the scale, they add up to 136, and the top, the picture and the rules are three clear groups: a pass for this unit." } }
+      ] },
+      { t: "Quick reference", blocks: [
+        { list: ["Choose a short scale: 8, 16, 32, 64.", "8 inside, 16 for a heading and its text, 32 between groups, 64 outside.", "Between is at least twice inside.", "A heading: more space above it than below.", "Same relation, same gap.", "Add up the heights and the gaps before you start.", "Spare space stays in one place. Don't stretch the gaps.", "Too tight? Cut words, not gaps."] }
+      ] }
+    ],
+    flashcards: [
+      ["What is a spacing scale?", "A short list of gap sizes you allow yourself, such as 8, 16, 32 and 64, used for every gap."],
+      ["Why does a spacing scale often double at each step?", "Each step is easy to see. Small differences between gaps look like mistakes."],
+      ["Using the scale 8, 16, 32, 64, which gap might go inside a group and which between groups?", "8 inside and 32 between. The gap between should be at least twice the gap inside."],
+      ["Should a heading have more space above it or below it?", "Above. It belongs to the text below it, so it sits closer to that."],
+      ["What gives a list of events a visual rhythm?", "The same gap used for the same reason every time."],
+      ["A layout has spare space left over. Why not share it out between all the gaps?", "Stretched gaps make the groups drift apart. Keep the gaps and leave the space in one place, or make the picture bigger."],
+      ["A page is 1080 high with margins of 64. How much height is left for blocks and gaps?", "952: 1080 minus 64 at the top and 64 at the bottom."],
+      ["A page is too full. What should you cut before you squeeze the gaps?", "Words, or the size of the picture. The gaps are what make the page readable."]
+    ]
+  };
+  CR.lesson({ id: "D3.3", unit: "D3", title: "Rhythm: spacing on a scale", min: 30, skill: "gaps chosen from one short scale, with bigger gaps between bigger parts",
+    studies: [
+      { id: "a", t: "Two gaps", min: 12, tool: "outside",
+        give: "Nine lines about three days' clubs, all spaced 24 apart so that no groups show. The words and sizes are on the notes page \"Material for the studies\"", vary: "Only TWO numbers, in " + FREE + ": the gap inside a day and the gap between days, both from 8, 16, 32 and 64. Save it as a picture and add it here" },
+      { id: "b", t: "Eight gaps", min: 18, tool: "outside",
+        give: "A finished notice for a lost glove fair whose eight gaps were done by eye: 13, 21, 37, 22, 19, 11, 17 and 28. The words, sizes and heights are on the notes page \"Material for the studies\"", vary: "Only the EIGHT GAPS, in " + FREE + ": change each one to 8, 16, 32 or 64, adding up to 184 at most. Write the eight numbers at the side, then save it as a picture and add it here" }
+    ],
+    check: { skill: "Gaps come from one short scale", rows: ["Is every gap one of the numbers on your scale?", "Squinting, can you count the groups?"],
+      good: "One gap may still be a step too big or too small, and there may be an empty strip at the bottom. That is fine. Pass if every gap is a number from your scale and the groups show when you squint. Ignore colour, and how exciting it looks: those are later units.",
+      ignore: IGNORE } });
+
+  CR.unit("D3", { project: { t: "A programme on a grid", after: "D3.3",
+    brief: "One square page (1080 by 1080) in " + FREE + ": the programme for a day of three or more events, real or made up. Black, white and one grey only. Every block fills whole columns, there are three left edges at most, and every gap comes from 8, 16, 32 and 64. Keep the file: in Design 4 you will colour it.",
+    milestones: ["The words, in reading order, and three tiny layouts of them drawn as boxes (five minutes each)", "The grid, with one grey box for each block: the column sum written at the side, three left edges at most", "The words and the picture in their boxes, in three text sizes at most", "A spacing pass: every gap from the scale, saved as a second version"] } });
 
   CR.spine();
 })();
