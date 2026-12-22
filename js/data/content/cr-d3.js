@@ -197,13 +197,13 @@
       { t: "Inside, then between", blocks: [
         { p: "Design 1 said it in one line: the space between groups is bigger than the space inside them. A scale turns that into numbers." },
         { steps: ["Mark the groups. A group is a set of lines that would move together.", "Put the smallest gap inside each group: 8.", "Put a gap at least twice as big between the groups: 16 or 32.", "Put the biggest gap round the outside: 64."] },
-        { ex: { label: "A contact card", text: "Noor Halabi\nViolin repairs\n \n07700 900 142\nThe yellow door, Mill Lane\n \nTuesday to Friday, 9 to 4", note: "8 inside a group, 32 between groups. Who · how to find her · when: three groups, made by gaps alone." } },
+        { ex: { label: "A contact card", text: "Noor Halabi\nViolin repairs\n \n07700 900 142\nThe yellow door, Mill Lane\n \nTuesday to Friday, 9 to 4", note: "On your page: 8 inside a group, 32 between groups. Who · how to find her · when: three groups, made by gaps alone." } },
         { p: "A heading belongs to the text BELOW it, so it needs less space under it than over it." },
         { pair: { before: "A heading with 24 above it and 24 below it.", after: "A heading with 32 above it and 16 below it.", why: "With equal gaps it floats between two paragraphs. Now it clearly starts the second one." } }
       ] },
       { t: "Rhythm: the same gap for the same reason", blocks: [
         { p: "When the same gap keeps coming back for the same reason, the page has a beat. The reader learns it in a second and stops noticing the layout." },
-        { ex: { label: "A list with a beat", text: "Friday: pottery for beginners\nBring an apron\n \nSaturday: bread in one hour\nBring a tin\n \nSunday: mend a jumper\nBring the jumper", note: "8, 32, 8, 32, 8. Once you have set the first event, the other two set themselves." } },
+        { ex: { label: "A list with a beat", text: "Friday: pottery for beginners\nBring an apron\n \nSaturday: bread in one hour\nBring a tin\n \nSunday: mend a jumper\nBring the jumper", note: "On your page: 8, 32, 8, 32, 8. Once you have set the first event, the other two set themselves." } },
         { list: ["Same relation, same gap, every time.", "If one gap has to be different, ask what it is telling the reader.", "Use the scale across as well as down: the gap beside a small picture can be 16 too."] },
         { callout: { t: "The lines of a paragraph count too", body: "The smallest beat is the leading from Design 2. Text of size 16 with lines 24 apart has leading of 1.5, and text of size 28 with lines 40 apart has about 1.43. Both are comfortable, and 24 and 40 are multiples of 8." } }
       ] },
