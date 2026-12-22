@@ -104,7 +104,7 @@ of their own:
 | **D5 Testing in depth**: unit vs integration vs end-to-end, mocking (NSubstitute), property-based testing (taste), `WebApplicationFactory`, Testcontainers, Avalonia headless, coverage, mutation testing (Stryker.NET), debugging and profiling (Rider, BenchmarkDotNet) | 10 | E | U10 | Mostly Rider |
 | **D6 Tooling, Git and collaboration**: rebase and conflicts, GitHub flow (PRs, reviews, issues), CI with GitHub Actions, NuGet packaging, build configurations, analyzers, `.editorconfig`, `dotnet format`, semantic versioning, licences and open source | 10 | E | Bridge B | Rider and GitHub |
 
-**D1, lesson by lesson (22 December 2026).** Three parts on the spine
+**D1, lesson by lesson (written 22 December 2026).** Three parts on the spine
 (`track: "D1"`, as a track's parts), all on the full C# runtime:
 
 - **D1A The language, further** — D1.1 Iterators and yield · D1.2 Deferred
@@ -224,7 +224,7 @@ ML maths (regression, gradient descent, a neural network, a toy BPE and
 attention) lives in **PB**, where NumPy makes it clearer; the Python bridge
 of revision 1 is now the Python path itself.
 
-*T3, lesson by lesson (22 December 2026).* The lessons run in the app on
+*T3, lesson by lesson (written 22 December 2026).* The lessons run in the app on
 the full C# runtime (`where: "sandbox"`), each program with its own scripted
 stand-in model, as T1D's bring their own fake server; the code that needs a
 real package, model or key is in the Rider projects.

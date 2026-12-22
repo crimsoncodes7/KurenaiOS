@@ -141,12 +141,13 @@ Read this file before editing or testing anything in its domain.
     "No reward · why". HP gates nothing (invariant 2). A capstone pays its
     `reward` (stage 1: 150 XP, 40 gold, +10 HP; stage 2: 200 XP, 50 gold,
     +10 HP; stage 3: 250 XP, 60 gold, +10 HP; stage 4: 300 XP, 75 gold,
-    +10 HP; Tracks T1's, T2's and PB's: 250 XP, 60 gold, +10 HP each; the Python
+    +10 HP; Tracks T1's, T2's, T3's, PA's and PB's: 250 XP, 60 gold, +10 HP each; the Python
     gradebook's, a port of stage 2's: 200 XP, 50 gold, +10 HP) once ever — a track project made of clue tasks (T1A's Missing
     Mug: five stretch tasks) pays as its tasks do — and a Rider project pays its own (Bridge B: 120 XP,
     30 gold, +8 HP; unit 10: 150 XP, 40 gold, +8 HP; a track part's — T2A's taster, Your first window: 100 XP, 25 gold,
     +6 HP; T2B's The Reading List: 120 XP, 30 gold, +8 HP; T2C's Markdown
-    notes and T2D's Focus timer: 140 XP, 35 gold, +8 HP each; T1C's The Lending Library on EF Core: 150 XP,
+    notes, T2D's Focus timer, T3B's Semantic search and T3C's Tool-calling
+    assistant: 140 XP, 35 gold, +8 HP each; T1C's The Lending Library on EF Core: 150 XP,
     40 gold, +8 HP; T1D's Weather client: 140 XP, 35 gold, +8 HP; T1E's
     Loopback chat: 120 XP, 30 gold, +8 HP; T1B's
     Contacts on SQLite: 120 XP, 30 gold, +8 HP; a capstone's project

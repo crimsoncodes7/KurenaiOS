@@ -269,7 +269,7 @@
     ] },
     { ref: "T3C", track: "T3", title: "Models that use tools", strands: ["E"], where: "sandbox", lessons: [
       ["T3.7", "Tools and the calling loop", "Offer the model methods it may ask for, run them, and send the results back."],
-      ["T3.8", "Approval before anything changes", "Let reading run freely and hold every change for a yes, as KurenaiOS's own Assistant does."],
+      ["T3.8", "Approval before anything changes", "Let reading run freely and hold each change that matters for a yes, as KurenaiOS's own Assistant does."],
       ["T3.9", "Untrusted text, privacy and logs", "Treat what a model reads as data, send only what is needed, and record what was done."]
     ] },
     { ref: "T3D", track: "T3", title: "Grounded answers", strands: ["E", "S"], where: "sandbox", lessons: [
