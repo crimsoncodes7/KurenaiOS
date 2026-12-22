@@ -73,6 +73,8 @@ public members stay as they are.
    waits it prints the question and reads a line: only `yes` is a yes. Then it
    prints the answer. `:log` prints the log so far, one entry a line,
    such as `delete_homework(id): asked`. `:quit` prints `Bye.`
+   The validator reads whole lines, so print each question, answer and entry
+   on a line of its own, with no prompt such as `> ` in front.
 
    Also: at least five of your own tests, no compiler warnings, and the work
    committed with Git.
