@@ -176,7 +176,7 @@ def main(args=None):
       page("Core idea"),
       sh("the built-in way", "python3 -m venv .venv            # make the environment, once\nsource .venv/bin/activate       # use it (Windows: .venv\\Scripts\\activate)\npython -m pip install requests  # goes into .venv only\ndeactivate                      # stop using it"),
       { ul: [ "`.venv` is a folder with its own `python` and its own packages.", "While it is active, `python` and `pip` mean the ones inside it.", "It can always be made again, so it never goes into Git." ] },
-      sh("the quick way: uv does all of it", "uv init gradebook     # a new project\nuv add requests       # install it and write it down\nuv run gradebook      # run the project, in its environment"),
+      sh("the quick way: uv does all of it", "uv init gradebook     # a new project, in its own folder\ncd gradebook\nuv add requests       # install it and write it down\nuv run gradebook      # run the project, in its environment"),
       { ul: [ "`uv` is one fast tool for environments, packages and Python versions.", "It makes `.venv` for you, so there is nothing to activate." ] },
       page("Rules"),
       { ul: [
@@ -293,7 +293,7 @@ print(importlib.util.find_spec("nosuchthing"))`, why: "find_spec gives None when
       page("The problem it solves"),
       { ul: [ "One file is fine for a script. A program that grows needs somewhere for its modules, its tests and its list of packages.", "Python has a usual shape for that. Follow it, and other people — and every tool — know where to look." ] },
       page("Core idea"),
-      sh("what `uv init gradebook` makes, once you add tests", "gradebook/\n├── pyproject.toml        name, version, what it needs\n├── uv.lock               exactly what it got\n├── README.md\n├── .python-version\n├── src/\n│   └── gradebook/        the package: import gradebook\n│       ├── __init__.py\n│       └── marks.py\n└── tests/\n    └── test_marks.py"),
+      sh("what `uv init gradebook` makes, once you add your code and tests", "gradebook/\n├── pyproject.toml        name, version, what it needs\n├── uv.lock               exactly what it got\n├── README.md\n├── .python-version\n├── src/\n│   └── gradebook/        the package: import gradebook\n│       ├── __init__.py\n│       └── marks.py\n└── tests/\n    └── test_marks.py"),
       { ul: [ "`pyproject.toml` is the project file, like `.csproj`.", "A **package** is a folder of modules. `__init__.py` runs when the package is imported, and may be empty.", "Tests sit beside the code, not in it." ] },
       run("package", "a package beside main.py", P`
 import shop
@@ -396,7 +396,7 @@ print(shop.total([1, 2, 3]))`, fs: SHOP, why: "__init__.py brought total into th
         { id: "f1", q: "Fill the gap to read a TOML file.", src: "import @@\n\nprint(tomllib.loads('name = \"shop\"')[\"name\"])", out: "shop", answer: "tomllib", concepts: ["py-layout"] },
         { id: "f2", q: "Fill the gap so main runs only when the file is run, not imported.", src: "def main():\n    print(\"running\")\n\n\nif __name__ == @@:\n    main()", out: "running", answer: "\"__main__\"", concepts: ["py-layout"] }
       ],
-      bug: [ { id: "b1", q: "It should print 5.00. The package shop has report.py with line(prices).", src: "import shop\nprint(shop.line([2, 3]))", fs: SHOP, out: "Total: 5.00", fixedText: "prints Total: 5.00", why: "line is in shop.report: import it from there.", concepts: ["py-package"] } ]
+      bug: [ { id: "b1", q: "It should print Total: 5.00. The package shop has report.py with line(prices).", src: "import shop\nprint(shop.line([2, 3]))", fs: SHOP, out: "Total: 5.00", fixedText: "prints Total: 5.00", why: "line is in shop.report: import it from there.", concepts: ["py-package"] } ]
     },
     flashcards: [
       ["What is a package?", "A folder of modules, imported by its name."],
@@ -1027,8 +1027,8 @@ except KeyError as e:
     for frame in traceback.extract_tb(e.__traceback__):
         print(frame.name, "-", frame.line)`),
       page("Pitfalls"),
-      { h: "The line above the one it names — SyntaxError" },
-      run("pit-above", "the bracket opened on line 1", P`
+      { h: "A bracket that is never closed — SyntaxError" },
+      run("pit-above", "it names the line where the bracket opened", P`
 print(sum([1, 2, 3])
 print("done")`),
       { h: "Hiding the evidence" },
@@ -1584,8 +1584,8 @@ print(sum(marks))`),
 marks = [80, 0, None]
 print([m for m in marks if m])
 print([m for m in marks if m is not None])`),
-      { h: "Rounding is not always what C# prints" },
-      run("pit-round", "check the acceptance cases, not your memory", P`
+      { h: "A tie does not always round up" },
+      run("pit-round", "73.25 goes to the even digit, as with C#'s F1; 73.35 is stored a little low", P`
 print(f"{73.25:.1f}", f"{73.35:.1f}")`),
       page("Connections"),
       { ul: [ "**Back:** capstone 2 — open your C# beside it. PY2.6 dataclasses, PY2.8 generators, PY3.4 parametrised tests.", "**Next:** the capstone, *The gradebook, in Python*.", "**Later:** PB starts from the same skills: load, clean, check, report." ] },
@@ -2097,7 +2097,7 @@ for number, line in enumerate(sys.stdin, start=2):
             marks[subject] = None
     print(name, marks)` },
     "PY3.8-subject": { lesson: "PY3.8", title: "The subject report", tier: "core", minutes: 20, concepts: ["py-port"], requires: ["py-sort-key", "py-fstring"],
-      statement: ["`marks.csv` is beside your program: a header, then students. A mark may be empty.", "Read subject names, one per line, and answer as the C# gradebook does:", { ul: ["`maths · 4 marks · mean 73.2 · highest 91 (Ada) · lowest 40 (Zed)`, where the first in the file wins a tie;", "`art · no marks` when every mark is missing;", "`No subject called music.`"] }],
+      statement: ["`marks.csv` is beside your program: a header, then students. A mark may be empty.", "Read subject names, one per line, and answer as the C# gradebook does:", { ul: ["`maths · 4 marks · mean 73.2 · highest 91 (Ada) · lowest 40 (Zed)`, where the first in the file wins a tie;", "`art · no marks` when every mark is missing;", "the word is always `marks`, even for one;", "`No subject called music.`"] }],
       fs: { "marks.csv": MARKS },
       starter: "import csv\nimport sys\n",
       examples: [{ stdin: "maths\nmusic", out: "maths · 4 marks · mean 73.2 · highest 91 (Ada) · lowest 40 (Zed)\nNo subject called music." }],
@@ -2226,12 +2226,12 @@ for line in sys.stdin:
     ],
     brief: [
       "Build the gradebook of **capstone 2** again, in idiomatic Python. It must behave exactly the same: the acceptance tests are the same ones.",
-      { ul: [ "Have your C# version open. Port what it **does**, not how it is written.", "The rules below are capstone 2's. Where they mention C#, use Python's own way." ] }
+      { ul: [ "Have your C# version open. Port what it **does**, not how it is written.", "The rules below are capstone 2's. Where they mention C#, use Python's own way.", "`help`, `quit` and `Unknown command` work before a file is loaded too; only the other commands say `Load a file first.`" ] }
     ].concat(C2.brief.slice(1).filter(function (b) { return !(b.callout || b.code || (b.h === "Useful pieces")); }).map(function (b) {
       return b.ul ? { ul: b.ul.map(function (t) { return t.replace("(`F1`)", "(`.1f`)").replace("(`Console.ReadLine()` gives `null`)", "(the loop over `sys.stdin` finishes)"); }) } : b;
     })).concat([
       { h: "Made for Python" },
-      { ul: [ "One `Student` object, not parallel lists.", "Functions that return or raise; one place that prints.", "Two decimals of care: check `mean` and `average` against the cases, since rounding differs between languages.", "Then write your tests on your own computer with real pytest: the boundaries, the messy file and the missing one." ] }
+      { ul: [ "One `Student` object, not parallel lists.", "Functions that return or raise; one place that prints.", "Rounding is the same with `.1f` as with C#'s `F1`: a mean of 73.25 prints as `73.2`, not `73.3`.", "Then write your tests on your own computer with real pytest: the boundaries, the messy file and the missing one." ] }
     ]),
     starter: P`
 """The gradebook. marks.csv, messy.csv and empty.csv are beside this file."""
