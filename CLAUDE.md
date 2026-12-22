@@ -28,7 +28,7 @@ chronological diary here.
 - Budgets the gate holds: boot JS 5,333,961 B (cap 5,370,002 B, and smoke242
   holds it at 5,346,528 B); smoke119 0 CSS collisions; smoke230 9 touch
   keys / 64 controls. They only go down.
-- Required smoke gate: 239 / 239 suites (`""`, 2–156, 160–164, 180–238, 240–242, 244–259) — `npm test`;
+- Required smoke gate: 240 / 240 suites (`""`, 2–156, 160–164, 180–238, 240–242, 244–260) — `npm test`;
   what each suite holds: [`docs/SMOKE.md`](docs/SMOKE.md). New suites on this
   account are numbered from 180 (see `docs/HANDOFF.md`).
 - Backend as deployed (20 November 2026, the server-function clean-ups
@@ -83,7 +83,7 @@ from `file://`. Use HTTP for PWA, cloud and browser-audit work.
 python3 tools/dev_server.py 8765       # http.server with no-store, so edits show on one reload
 npm install jsdom fake-indexeddb       # test-only dependencies, once
 npm test                               # the whole smoke gate in parallel (tools/run_smoke.mjs; --skip, --repeat)
-for i in "" {2..156} {160..164} {180..238} {240..242} {244..259}; do node "tools/smoke${i}.test.js"; done   # the same, one at a time
+for i in "" {2..156} {160..164} {180..238} {240..242} {244..260}; do node "tools/smoke${i}.test.js"; done   # the same, one at a time
 node tools/fill_check.mjs              # every figure and part to fill in (5.19): figures compile, SQL runs, predicts run
 node tools/fig_lint.mjs                # every question shows what it points at; drawings have a drawn scheme (89c; --suggest, --json)
 node tools/fig_shot.mjs OUT.png KEY…   # screenshot a topic's figures and scheme figures (--paper ID, --deep ID, --spec FILE)
@@ -511,7 +511,7 @@ domain file AND its line here, in the same commit.
 - **133** Stroke colours are theme roles read live (`KOS.inkUI.palette`), never hex values, and paper is CSS from the theme.
 - **134** Writing is evidence only: pages, strokes and drills move no XP, gold or HP and log no session.
 - **135** Handwriting is read by Kurenai only when asked and switched on; each request shows What is sent first, and replies only suggest and write nothing.
-- **136** Ink lives in `kurenai-os-ink`, never in the state document; it rides the full backup and syncs per stroke to `kos_ink`, never discarding a clash.
+- **136** Ink lives in `kurenai-os-ink`, never in the state document; it rides the full backup and syncs per stroke to `kos_ink`, never discarding a clash; a sync settles and never starts itself again.
 *Files*
 - **150** `KOS.files` indexes the file stores: one file per hash with many links, deleted only when nothing else links it.
 - **151** The original file is never changed; writing on it is an ink layer, one per attempt on a past paper; every Download or Share of a written-on file gives a new PDF with the writing unless switched off.

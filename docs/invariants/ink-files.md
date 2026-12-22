@@ -126,7 +126,16 @@ Read this file before editing or testing anything in its domain.
     device's and holds the other copy until the user chooses (Keep this
     device's, Keep the other, Keep both as two pages) — never discarded.
     A doc marked `local` (a paper's writing kept "this device only")
-    never leaves. EXPORT (`KOS.inkExport`): a page as PNG, a notebook as
+    never leaves. A SYNC SETTLES (smoke260): once two devices agree, no
+    cycle sends, writes or announces anything. Records are compared by
+    what they hold (`KOS.inkSync.same`), never as JSON text, because
+    Postgres jsonb returns an object's keys in another order; a doc is
+    merged field by field (`mergeDoc`: title, paper, meta and the page
+    order each from the side that changed it, this device's when both
+    did), so the device that changed nothing takes the other's; and
+    `kos-ink` says `from: "sync"` when the sync wrote it, which starts no
+    sync. A save asks for one itself, and one asked for during a run is
+    made after it. EXPORT (`KOS.inkExport`): a page as PNG, a notebook as
     PDF (pdf-lib, vendored in `assets/pdf/pdf-lib/`), on white with the
     ink in Atelier Dawn.
 

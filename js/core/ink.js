@@ -456,8 +456,9 @@
   }
   function flushWaiting() { var w = waiting; waiting = []; w.forEach(function (f) { try { f(); } catch (e) { /* a listener's own error */ } }); }
 
-  function notify(key) {
-    try { window.dispatchEvent(new CustomEvent("kos-ink", { detail: { doc: key } })); } catch (e) { /* no events */ }
+  /* from: "sync" when the sync engine wrote it (KOS.inkSync starts no sync for those) */
+  function notify(key, from) {
+    try { window.dispatchEvent(new CustomEvent("kos-ink", { detail: { doc: key, from: from || null } })); } catch (e) { /* no events */ }
   }
   function doc(key) { return index[key] || null; }
   /* "Pages written": pages with ink, and when the last was written (null
@@ -525,7 +526,7 @@
   function setDocPaper(key, paper) {
     if (!index[key]) return;
     var d = Object.assign({}, index[key], { paper: paper });
-    tx(["docs"], "readwrite", function (t) { putDoc(t, d); });
+    tx(["docs"], "readwrite", function (t) { putDoc(t, d); }, function (err) { if (!err && KOS.inkSync) KOS.inkSync.soon(); });
   }
   function movePage(key, from, to, cb) {
     var d = index[key];
@@ -640,7 +641,7 @@
         (w.docs || []).forEach(function (d) { keys[d.key] = 1; });
         (w.pages || []).forEach(function (p) { keys[p.doc] = 1; });
         (w.dropDocs || []).forEach(function (k) { keys[k] = 1; });
-        Object.keys(keys).forEach(notify);
+        Object.keys(keys).forEach(function (k) { notify(k, "sync"); });
         try { window.dispatchEvent(new CustomEvent("kos-ink-sync", { detail: { pages: (w.pages || []).map(function (p) { return p.id; }) } })); } catch (e) { /* no events */ }
       }
       if (cb) cb(err);
@@ -657,7 +658,7 @@
       dump.pages.forEach(function (p) { if (p && typeof p.id === "string" && typeof p.doc === "string" && Array.isArray(p.items)) t.objectStore("pages").put(p); });
       dump.docs.forEach(function (d) { if (d && typeof d.key === "string" && Array.isArray(d.pages)) putDoc(t, d); });
     }, function (err) {
-      if (!err) { Object.keys(index).forEach(notify); gone.forEach(function (k) { if (!index[k]) notify(k); }); }
+      if (!err) { Object.keys(index).forEach(function (k) { notify(k); }); gone.forEach(function (k) { if (!index[k]) notify(k); }); }
       cb(err, { docs: dump.docs.length, pages: dump.pages.length });
     });
   }
