@@ -2541,4 +2541,667 @@ else:
         answer: "writers = input().split()\nheld = input()\nprint(*[i for i, w in enumerate(writers) if w != held])\nprint(*[i for i, w in enumerate(writers) if w == held])" }; } }
   } });
 
+
+  /* ================================================================
+     PB2.9 Project: a text classifier
+     ================================================================ */
+  K.add({ concepts: {
+    "ml-bag": { name: "Bag of words", lesson: "PB2.9", about: "messages as counts, over the training vocabulary" },
+    "ml-bayes": { name: "Naive Bayes", lesson: "PB2.9", about: "how likely each word is in each class, in logs" },
+    "ml-report": { name: "An honest report", lesson: "PB2.9", about: "baseline, margin, each class, and the limits" }
+  } });
+
+  /* made up for this lesson: 90 messages to an imaginary school office.
+     Lines 1–60 train, 61–90 test, the same share of each label in both. */
+  var MESSAGES = P`
+tech I forgot my password and cannot open my homework
+tech I was sent a strange email asking for my password
+timetable what time does the library open on monday
+lost I lost my locker key
+timetable do we have games if it rains on tuesday
+timetable is the maths lesson on friday cancelled
+lost did anyone find a red scarf after assembly
+timetable we had no teacher in period 5 today
+timetable can I change from drama to art next term
+tech the website says my account is locked
+lost found one white earphone near the canteen
+tech the library computer is stuck on the update screen
+lost there is a purse on the bench outside
+timetable is homework club still on after school today
+lost is there a lost property box
+tech the projector remote needs new batteries
+tech the app closes as soon as I log in
+timetable when does the lunch break start on wednesday
+timetable can I move my music lesson to lunch
+lost I lost my calculator in the maths room
+lost my pencil case is missing since period 2
+timetable which room is the english exam in
+tech my email will not send files bigger than a photo
+tech the wifi is very slow in the library today
+timetable is there school on the first of may
+tech the printer says it is out of paper but it is full
+lost my glasses were on the desk and now they are gone
+tech the screen in the common room is flickering
+lost I found a set of keys by the gate
+lost a small green notebook was found in room 8
+tech can you install the drawing app on my laptop
+tech the laptop battery only lasts ten minutes
+tech the printer is printing everything in pink
+tech the keyboard on computer 7 has two broken keys
+tech the charger for the laptop trolley is broken
+timetable is period 3 a free period this week
+lost have you seen a grey hat with a white stripe
+timetable is there a lesson after the assembly
+timetable are lessons shorter on the last day of term
+timetable how long is the maths exam on monday
+lost my laptop charger is missing from my bag
+tech the scanner sends blank pages to my email
+tech please can someone reset my password
+tech no sound from the speakers in the hall
+lost a black umbrella was left in the library
+tech my laptop will not turn on after the update
+tech my files have not saved to the shared drive
+timetable when are the mock exams
+timetable who is teaching physics on thursday
+tech the touch screen in room 4 is not working
+timetable has the french lesson moved to another room
+tech computer 3 in the art room will not start
+tech the sound on the hall computer is too quiet
+lost I left my blue coat in the hall
+timetable is the computer science lesson in room 12 or 14
+tech my account shows the wrong name
+timetable which period is assembly tomorrow
+timetable what room is chemistry in today
+lost someone has picked up my jumper by mistake
+lost I left my lunch box on the science block stairs
+timetable what day does the new term start
+timetable my history lesson clashes with music practice
+tech wifi keeps dropping in the science block
+lost a watch was handed in at lunch
+lost has anyone handed in a silver water bottle
+tech I get an error when I open the maths app
+timetable I need a copy of my new timetable
+tech the camera on the laptop is not working
+timetable can I swap my art lesson to the morning
+lost my bag was on the bus and now it is gone
+tech I cannot open the homework file on my phone
+tech I cannot log in to my account since this morning
+tech how do I connect my phone to the wifi
+lost I think I left my phone in the art room
+tech is there a cable to connect my laptop to the projector
+tech the internet is down in the whole maths block
+tech the printer in the library is jammed again
+lost my homework folder is not where I left it
+timetable the room on my timetable does not match the door
+tech the projector in room 12 shows a blue screen
+lost I cannot find my bus pass
+tech my password does not work on the laptops
+timetable the bus is late so I will miss period 1
+timetable what time does school finish before the holiday
+timetable my friend and I have different lunch breaks
+timetable my timetable shows two lessons at the same time
+lost my football boots are not in the changing room
+tech the mouse is missing from computer 9
+lost I dropped a ring near the sports hall
+timetable does the week start with timetable a or b`;
+  var WORDS = P`
+import re
+
+import numpy as np
+
+CLASSES = ["lost", "tech", "timetable"]
+
+
+def tokens(text):
+    return re.findall(r"[a-z']+", text.lower())
+
+
+def load():
+    """The first 60 messages to train on, the last 30 to test."""
+    with open("messages.txt", encoding="utf-8") as f:
+        rows = [line.strip().split(" ", 1) for line in f]
+    texts = [text for _, text in rows]
+    y = np.array([CLASSES.index(label) for label, _ in rows])
+    return (texts[:60], y[:60]), (texts[60:], y[60:])
+
+
+def vocabulary(texts):
+    return sorted({word for text in texts for word in tokens(text)})
+
+
+def bag(texts, vocab):
+    """One row a message, one column a word, holding counts."""
+    column = {word: i for i, word in enumerate(vocab)}
+    X = np.zeros((len(texts), len(vocab)))
+    for row, text in enumerate(texts):
+        for word in tokens(text):
+            if word in column:
+                X[row, column[word]] += 1
+    return X
+
+
+class NaiveBayes:
+    def __init__(self, extra=1.0):
+        self.extra = extra
+
+    def fit(self, X, y):
+        k = len(CLASSES)
+        self.prior_ = np.log([(y == c).mean() for c in range(k)])
+        counts = np.array([X[y == c].sum(axis=0) for c in range(k)])
+        counts = counts + self.extra
+        self.words_ = np.log(counts / counts.sum(axis=1, keepdims=True))
+        return self
+
+    def scores(self, X):
+        return self.prior_ + X @ self.words_.T
+
+    def predict(self, X):
+        return self.scores(X).argmax(axis=1)
+`;
+  var MF = { "messages.txt": MESSAGES, "words.py": WORDS };
+
+
+  K.lesson("PB2.9", {
+    notes: [
+      page("The problem it solves"),
+      { ul: [
+        "A school office gets messages all day. Some need a technician, some are about the timetable, some are about lost things.",
+        "The goal: read a message and say which of the three it is, so that it goes to the right person.",
+        "A model needs numbers, and a message is not numbers. The new part of this project is turning **words into columns**.",
+        "The 90 messages here were **made up** for this lesson. Remember that when you read the score."
+      ] },
+      page("Core idea"),
+      { ul: [
+        "A **bag of words** counts how often each word comes up and forgets the order.",
+        "The words you count are the **vocabulary**: one column a word, one row a message.",
+        "From there it is a table like any other."
+      ] },
+      run("bag", "two messages become two rows", P`
+import re
+
+
+def tokens(text):
+    return re.findall(r"[a-z']+", text.lower())
+
+
+train = ["I lost my key", "My key is on my desk"]
+vocab = sorted({w for text in train for w in tokens(text)})
+print(vocab)
+for text in train + ["Lost: my UMBRELLA!"]:
+    words = tokens(text)
+    print([words.count(v) for v in vocab])`),
+      { ul: [
+        "A **token** is one piece of text; here, a word in lower case with no punctuation.",
+        "`umbrella` was never seen in training, so it has no column and is ignored. That is the honest behaviour: on the day of training, you could not have known it."
+      ] },
+      run("look", "the data: how many, and a few of them", P`
+import numpy as np
+from words import load, CLASSES
+
+(texts, y), (test_texts, y_test) = load()
+print("train", dict(zip(CLASSES, np.bincount(y).tolist())))
+print("test ", dict(zip(CLASSES, np.bincount(y_test).tolist())))
+for text, label in list(zip(texts, y))[:4]:
+    print(f"{CLASSES[label]:<10}{text}")`, "", MF),
+      page("Rules"),
+      { ul: [
+        "Split first. Build the vocabulary from the **training** messages only.",
+        "Clean every message the same way: one `tokens` function, used everywhere.",
+        "The baseline is always guessing the commonest **training** label.",
+        "Choose the settings by cross-validation on the training rows. Then test once.",
+        "Report each class, not only the total. One class may be doing badly.",
+        "Say where the data came from, and what the result does not show."
+      ] },
+      page("Variations"),
+      { h: "Naive Bayes, the idea" },
+      { ul: [
+        "For each class, ask: if this message were `lost`, how likely are these words?",
+        "Multiply the chance of the class by the chance of each word in it. The largest answer wins.",
+        "It is called **naive** because it treats the words as independent. They are not, but it often works well anyway."
+      ] },
+      run("bayes", "four messages, by hand", P`
+train = {"tech": ["my printer is broken", "reset my password"],
+         "lost": ["i lost my coat", "found a coat"]}
+vocab = sorted({w for ts in train.values() for t in ts for w in t.split()})
+message = "my coat is broken"
+print(len(vocab), "words in the vocabulary")
+
+for label, texts in train.items():
+    words = " ".join(texts).split()
+    score = 2 / 4                       # two of the four messages
+    for w in message.split():
+        chance = (words.count(w) + 1) / (len(words) + len(vocab))
+        print(f"  {label} {w:<7}{words.count(w)} + 1 of {len(words)}"
+              f" + {len(vocab)} = {chance:.3f}")
+        score *= chance
+    print(f"{label}: {score:.7f}")`),
+      { ul: [
+        "`broken` never came up under `lost`. Without the **+ 1**, its chance would be 0, and one word would rule the class out for ever.",
+        "Adding a little to every count is **smoothing**. The size of the vocabulary goes underneath, so the chances still add up to 1.",
+        "It chose `tech`, although a coat is mentioned: `is` and `broken` outweighed it. Four messages are not much to go on."
+      ] },
+      { h: "Add logs instead of multiplying" },
+      run("logs", "why every real version does", P`
+import math
+
+chance = 0.001
+print(chance ** 120)
+print(f"{120 * math.log(chance):.1f}")`),
+      { ul: [ "A long message multiplies the answer down to 0.0, for every class. Logs turn the product into a sum, and the largest is still the largest." ] },
+      { h: "The version we use" },
+      { ul: [ "`words.py` sits beside the listings, with `tokens`, `load`, `vocabulary`, `bag` and this class. `messages.txt` holds the messages, a label first on each line." ] },
+      { code: { lang: "python", cap: "Naive Bayes: counts in fit, one matrix product to score", src: WORDS.slice(WORDS.indexOf("class NaiveBayes")) } },
+      { h: "Choose the smoothing" },
+      run("choose", "5-fold cross-validation, the vocabulary built inside each fold", P`
+import numpy as np
+from words import load, vocabulary, bag, NaiveBayes
+
+(texts, y), _ = load()
+texts = np.array(texts)
+fold = np.arange(60) % 5
+for extra in [0.1, 1, 10]:
+    scores = []
+    for k in range(5):
+        train = fold != k
+        vocab = vocabulary(texts[train])
+        model = NaiveBayes(extra).fit(bag(texts[train], vocab), y[train])
+        guess = model.predict(bag(texts[~train], vocab))
+        scores.append((guess == y[~train]).mean())
+    print(f"extra {extra:<4} {np.mean(scores):.2f}"
+          f"  folds {min(scores):.2f} to {max(scores):.2f}")`, "", MF),
+      { ul: [
+        "`_` in the first line is the test part, left alone.",
+        "0.1 wins, so we use it. With so few words, adding 10 to every count drowns the real ones."
+      ] },
+      { h: "Test once" },
+      run("test", "against the baseline, with a margin", P`
+import numpy as np
+from words import load, vocabulary, bag, NaiveBayes
+
+(texts, y), (test_texts, y_test) = load()
+vocab = vocabulary(texts)
+model = NaiveBayes(0.1).fit(bag(texts, vocab), y)
+guess = model.predict(bag(test_texts, vocab))
+
+commonest = np.bincount(y).argmax()
+p = (guess == y_test).mean()
+margin = 1.96 * np.sqrt(p * (1 - p) / len(y_test))
+print("words:", len(vocab))
+print(f"baseline {(y_test == commonest).mean():.2f}")
+print(f"model    {p:.2f} give or take {margin:.2f}")`, "", MF),
+      { h: "Each class" },
+      run("classes", "rows are the truth, columns the answer", P`
+import numpy as np
+from words import load, vocabulary, bag, NaiveBayes, CLASSES
+
+(texts, y), (test_texts, y_test) = load()
+vocab = vocabulary(texts)
+model = NaiveBayes(0.1).fit(bag(texts, vocab), y)
+guess = model.predict(bag(test_texts, vocab))
+
+matrix = np.zeros((3, 3), dtype=int)
+np.add.at(matrix, (y_test, guess), 1)
+print(matrix)
+for c, name in enumerate(CLASSES):
+    right = matrix[c, c]
+    print(f"{name:<10}precision {right / matrix[:, c].sum():.2f}"
+          f"  recall {right / matrix[c].sum():.2f}")`, "", MF),
+      { ul: [ "Four of the ten timetable messages went elsewhere. In this office, that is four people waiting for the wrong person." ] },
+      { h: "Read the misses" },
+      run("misses", "and the words it had never met", P`
+from words import load, vocabulary, bag, tokens, NaiveBayes, CLASSES
+
+(texts, y), (test_texts, y_test) = load()
+vocab = vocabulary(texts)
+model = NaiveBayes(0.1).fit(bag(texts, vocab), y)
+guess = model.predict(bag(test_texts, vocab))
+
+for text, truth, g in zip(test_texts, y_test, guess):
+    if CLASSES[truth] == "timetable" and g != truth:
+        new = [w for w in tokens(text) if w not in vocab]
+        print(f"{CLASSES[g]}? {text}")
+        print("   new:", " ".join(new))
+
+every = [w for text in test_texts for w in tokens(text)]
+new = sum(w not in vocab for w in every)
+print(f"{new} of {len(every)} test words were new")`, "", MF),
+      { ul: [
+        "The word `timetable` itself never came up in the training messages. No setting repairs that. More messages would.",
+        "Reading the misses told us more than the score did."
+      ] },
+      run("telling", "the words that point most strongly to each class", P`
+import numpy as np
+from words import load, vocabulary, bag, NaiveBayes, CLASSES
+
+(texts, y), _ = load()
+vocab = vocabulary(texts)
+model = NaiveBayes(0.1).fit(bag(texts, vocab), y)
+for c, name in enumerate(CLASSES):
+    others = np.delete(model.words_, c, axis=0).max(axis=0)
+    lead = np.round(model.words_[c] - others, 6)
+    best = sorted(zip(-lead, vocab))[:6]
+    print(f"{name:<10}", *[w for _, w in best])`, "", MF),
+      { ul: [ "Most make sense. `not` for tech is honest too: \"not working\". Always look: a strange word here is often a leak, such as a signature that only one class has." ] },
+      { h: "TF-IDF: common words count less" },
+      run("tfidf", "how often here, times how rare elsewhere", P`
+import numpy as np
+
+vocab = ["coat", "my", "printer"]
+counts = np.array([[1.0, 2, 0],         # one row a message
+                   [0, 1, 1],
+                   [0, 1, 0]])
+n = len(counts)
+idf = np.log(n / (counts > 0).sum(axis=0)) + 1
+print(idf.round(2))
+weighted = counts * idf
+weighted /= np.linalg.norm(weighted, axis=1, keepdims=True)
+print(weighted.round(2))`),
+      { ul: [
+        "**IDF** (inverse document frequency) is large for a word in few messages. `my` is in all three, so it gets the smallest, 1.",
+        "Each row is then scaled to length 1, so a long message does not win by being long.",
+        "The IDF numbers are learned, so they too come from the training messages only.",
+        "scikit-learn adds 1 to both numbers inside the log, so its values differ slightly."
+      ] },
+      { h: "The same project in scikit-learn" },
+      { code: { lang: "python", cap: "messages.txt beside it (your own computer)", src: P`
+from sklearn.dummy import DummyClassifier
+from sklearn.feature_extraction.text import CountVectorizer, TfidfVectorizer
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import classification_report
+from sklearn.model_selection import cross_val_score
+from sklearn.naive_bayes import MultinomialNB
+from sklearn.pipeline import make_pipeline
+
+with open("messages.txt", encoding="utf-8") as f:
+    rows = [line.strip().split(" ", 1) for line in f]
+labels = [label for label, _ in rows]
+texts = [text for _, text in rows]
+train, y_train = texts[:60], labels[:60]
+test, y_test = texts[60:], labels[60:]
+
+words = r"[a-z']+"
+models = {
+    "always the commonest": DummyClassifier(),
+    "counts + naive Bayes": make_pipeline(
+        CountVectorizer(token_pattern=words), MultinomialNB(alpha=0.1)),
+    "TF-IDF + logistic": make_pipeline(
+        TfidfVectorizer(token_pattern=words), LogisticRegression(alpha=0.1)),
+}
+best = None
+for name, model in models.items():
+    score = cross_val_score(model, train, y_train, cv=5).mean()
+    print(f"{name:<22}{score:.2f}")
+    if best is None or score > best[0]:
+        best = (score, name, model)
+
+score, name, model = best
+print("chosen:", name)
+print(classification_report(y_test, model.fit(train, y_train).predict(test)))` } },
+      sh("output", "always the commonest  0.40\ncounts + naive Bayes  0.72\nTF-IDF + logistic     0.68\nchosen: counts + naive Bayes\n              precision    recall  f1-score   support\n\n        lost       0.60      0.75      0.67         8\n        tech       0.67      0.67      0.67        12\n   timetable       0.75      0.60      0.67        10\n\n    accuracy                           0.67        30\n   macro avg       0.67      0.67      0.67        30\nweighted avg       0.68      0.67      0.67        30"),
+      { ul: [
+        "The pipeline builds the vocabulary inside `fit`, so each fold gets its own. It cannot leak.",
+        "The test scores for each class are the ones you worked out by hand. The cross-validation score differs a little because its folds are different.",
+        "`alpha` on `LogisticRegression` is new in scikit-learn 1.10. Older code has `C`, which is 1 / alpha."
+      ] },
+      { h: "The results paragraph" },
+      { p: "This is the part other people read. Everything in it was printed above:" },
+      { ul: [
+        "*Naive Bayes on word counts sorted 67% of 30 unseen messages correctly, give or take 17 points. Always answering \"tech\" gets 40%.*",
+        "*It was weakest at finding timetable messages (recall 0.60). About a quarter of the words in the test messages had never been seen in training.*",
+        "*The 90 messages were made up by one author, so this shows that the method works, not how well it would do in a real office. It should not send messages on by itself yet.*"
+      ] },
+      page("Under the hood"),
+      { ul: [
+        "Leakage in text is easy to miss, because building a vocabulary does not feel like training.",
+        "Below, only the 40 \"most telling\" words are kept. They are chosen once with all 90 labels, and once with the training labels."
+      ] },
+      run("leak", "the same model; only the choice of words changes", P`
+import numpy as np
+from words import load, vocabulary, bag, NaiveBayes
+
+(texts, y), (test_texts, y_test) = load()
+
+
+def telling(texts, y, n=40):
+    vocab = vocabulary(texts)
+    there = bag(texts, vocab) > 0
+    share = np.array([there[y == c].mean(axis=0) for c in range(3)])
+    gap = np.round(share.max(axis=0) - share.min(axis=0), 6)
+    return [vocab[i] for i in np.argsort(-gap, kind="stable")[:n]]
+
+
+leaky = telling(texts + test_texts, np.concatenate([y, y_test]))
+honest = telling(texts, y)
+for name, vocab in [("leaky ", leaky), ("honest", honest)]:
+    model = NaiveBayes(0.1).fit(bag(texts, vocab), y)
+    guess = model.predict(bag(test_texts, vocab))
+    print(name, f"{(guess == y_test).mean():.2f}")`, "", MF),
+      { ul: [ "The leaky version had already seen which words matter in the test messages. Its extra points would vanish on the next message." ] },
+      page("Pitfalls"),
+      { h: "A quote inside the same quotes — SyntaxError" },
+      run("pit-quote", "the text ends too early", P`
+text = 'I can't log in'
+print(text.split())`),
+      { ul: [ "Use the other quotes: `\"I can't log in\"`." ] },
+      { h: "A new word — KeyError" },
+      run("pit-key", "the vocabulary does not hold every word", P`
+column = {"key": 0, "lost": 1}
+row = [0, 0]
+for word in "lost umbrella".split():
+    row[column[word]] += 1`),
+      { ul: [ "Check `if word in column` first, as `bag` does." ] },
+      { h: "Cleaning only one side" },
+      run("pit-clean", "no error, and the words no longer match", P`
+import re
+
+vocab = {"lost", "my", "key"}
+text = "LOST: my key!"
+print([w for w in text.split() if w in vocab])
+print([w for w in re.findall(r"[a-z']+", text.lower()) if w in vocab])`),
+      { h: "The order is gone" },
+      run("pit-order", "two different messages, one bag", P`
+a = "the room is not free it is taken"
+b = "the room is free it is not taken"
+print(sorted(a.split()) == sorted(b.split()))
+pairs = [list(zip(t.split(), t.split()[1:])) for t in (a, b)]
+print(("not", "free") in pairs[0], ("not", "free") in pairs[1])`),
+      { ul: [ "Pairs of words, or **bigrams**, bring some order back: `ngram_range=(1, 2)` in scikit-learn. They also bring many more columns." ] },
+      { h: "A zero wipes out a class" },
+      run("pit-zero", "no smoothing", P`
+import numpy as np
+
+counts = np.array([[3.0, 0.0], [1.0, 4.0]])
+with np.errstate(divide="ignore"):
+    print(np.log(counts / counts.sum(axis=1, keepdims=True)).round(2))
+more = counts + 1
+print(np.log(more / more.sum(axis=1, keepdims=True)).round(2))`),
+      page("Connections"),
+      { ul: [
+        "**Back:** PB2.1 — leakage. PB2.3 — precision and recall. PB2.4 — cross-validation.",
+        "**Maths:** Bayes' theorem and independent events. Naive Bayes is conditional probability from A-level Statistics, with many words.",
+        "**Computer Science:** the vocabulary is a hash table from a word to its column.",
+        "**Next:** PB3.1 cuts text into better pieces than words, and PB3.2 puts words with like meanings close together."
+      ] },
+      page("Good practice"),
+      { ul: [
+        "Read fifty messages yourself before writing any code.",
+        "Keep the simple model as the one to beat, even if you go on to a larger one.",
+        "Real messages hold names and private matters. Ask before collecting them, keep as little as you can, and never paste them into a public tool.",
+        "When a wrong answer matters, let the program suggest and a person decide."
+      ] },
+      page("Practise"),
+      { ul: [ "**Tasks**, building the project in order: *Count the words*, *Naive Bayes by hand* and *An honest report*." ] },
+      page("Quick reference"),
+      { table: { head: ["Job", "By hand", "scikit-learn"], rows: [
+        ["words", "`re.findall(r\"[a-z']+\", text.lower())`", "`token_pattern`"],
+        ["counts", "`bag(texts, vocab)`", "`CountVectorizer()`"],
+        ["rare words count more", "`np.log(n / df) + 1`", "`TfidfVectorizer()`"],
+        ["smoothed chance", "`(count + a) / (total + a * len(vocab))`", "`MultinomialNB(alpha=a)`"],
+        ["score a class", "`log prior + sum of log chances`", "`model.predict(texts)`"],
+        ["baseline", "commonest training label", "`DummyClassifier()`"],
+        ["each class", "`m[c, c] / m[:, c].sum()`, `m[c, c] / m[c].sum()`", "`classification_report(y, guess)`"],
+        ["no leaks", "vocabulary from training rows", "`make_pipeline(vectoriser, model)`"]
+      ] } }
+    ],
+    practice: {
+      predict: [
+        { id: "p1", src: P`
+vocab = ["key", "lost", "my"]
+words = "my dog lost my lead".split()
+print([words.count(v) for v in vocab])`, why: "No key, one lost, two my. dog and lead have no column.", concepts: ["ml-bag"] },
+        { id: "p2", src: P`
+count, total, vocab = 0, 6, 10
+print((count + 1) / (total + 1 * vocab))`, why: "A word never seen in the class still gets a small chance: 1 / 16.", concepts: ["ml-bayes"] },
+        { id: "p3", src: P`
+train = ["ham", "ham", "spam", "ham"]
+test = ["spam", "ham", "spam", "spam"]
+guess = max(sorted(set(train)), key=train.count)
+print(guess, sum(t == guess for t in test) / len(test))`, why: "The baseline takes the commonest training label, ham, and is right on one test row in four.", concepts: ["ml-report"] }
+      ],
+      fill: [ { id: "f1", q: "Fill the gap so the vocabulary does not leak.", src: "train = [\"lost key\", \"my key\"]\ntest = [\"lost hat\"]\nvocab = sorted({w for text in @@ for w in text.split()})\nprint(vocab)", out: "['key', 'lost', 'my']", answer: "train", concepts: ["ml-bag"] } ],
+      bug: [ { id: "b1", q: "Smoothed chances over the whole vocabulary should add up to 1.0.", src: "counts = [2, 1, 0, 1]\nchances = [(c + 1) / (sum(counts) + 1) for c in counts]\nprint(sum(chances))", out: "1.0", fixedText: "prints 1.0", why: "One was added to each of the four counts, so add len(counts) underneath, not 1.", concepts: ["ml-bayes"] } ]
+    },
+    flashcards: [
+      ["What does a bag of words keep, and what does it lose?", "It keeps how often each word comes up and loses the order."],
+      ["Which messages does the vocabulary come from?", "The training messages only."],
+      ["Why add a little to every count in naive Bayes?", "One unseen word would otherwise make the whole class impossible."],
+      ["Why add logs instead of multiplying chances?", "The product of many small numbers becomes 0.0."],
+      ["What is naive about naive Bayes?", "It treats the words as independent of each other."],
+      ["What does TF-IDF do to a word that is in every message?", "Gives it the smallest weight."],
+      ["What goes in an honest results paragraph?", "The score, the baseline, the number of test rows, the margin, the weakest class, and the limits of the data."]
+    ],
+    quiz: [
+      { q: "A test message contains a word that training never saw. What should the bag do?", opts: ["Add a column for it", "Leave the word out", "Refuse the message", "Rebuild the vocabulary with it"], ans: 1, why: "The columns were fixed in training, and the model has no weight for the new word." },
+      { q: "Accuracy is 0.92 and the commonest class is 91% of the rows. What have you learned?", opts: ["The model is excellent", "The data is balanced", "Almost nothing yet", "It must be overfitted"], ans: 2, why: "Guessing the commonest class scores 0.91. Look at each class." },
+      { q: "Where should the IDF values be worked out?", opts: ["From the training messages", "From all the messages together", "From the test messages", "From each message by itself"], ans: 0, why: "They are learned from data, like a mean or a vocabulary." },
+      { q: "A spam filter must almost never hide a real message. What matters most for the spam class?", opts: ["Recall", "Accuracy", "The size of the vocabulary", "Precision"], ans: 3, why: "Precision asks: of the messages called spam, how many were?" }
+    ]
+  });
+
+  K.add({ tasks: {
+    "PB2.9-count": { lesson: "PB2.9", title: "Count the words", tier: "warm-up", minutes: 15, concepts: ["ml-bag"], requires: ["py-str"],
+      statement: ["Turn messages into rows of counts. The input is training messages, one a line, then a blank line, then new messages.", { ul: [
+        "A word is a run of letters `a` to `z` and apostrophes, after making the text lower case.",
+        "The vocabulary is the sorted words of the **training** messages.",
+        "Print the vocabulary on one line, separated by spaces.",
+        "For each **new** message print its counts, in vocabulary order, then `new` and how many of its words were not in the vocabulary."
+      ] }],
+      starter: "import re\nimport sys\n\ntrain, new = sys.stdin.read().split(\"\\n\\n\")\n",
+      examples: [{ stdin: "I lost my key\nMy key is on my desk\n\nLost: my UMBRELLA!\nis my key on my chair?", out: "desk i is key lost my on\n0 0 0 0 1 1 0 new 1\n0 0 1 1 0 2 1 new 1" }],
+      hidden: [{ stdin: "can't log in\nLOG IN, please\n\nI can't, can I?", out: "can't in log please\n1 0 0 0 new 3" }, { stdin: "a b a\n\nb b b a c1c", out: "a b\n1 3 new 2" }],
+      hints: ["re.findall(r\"[a-z']+\", text.lower()) gives the words.", "sorted({...}) over the words of the training lines only is the vocabulary.", "words.count(v) for each v in the vocabulary; the new ones are sum(w not in vocab for w in words)."],
+      answer: P`
+import re
+import sys
+
+
+def tokens(text):
+    return re.findall(r"[a-z']+", text.lower())
+
+
+train, new = sys.stdin.read().split("\n\n")
+vocab = sorted({w for line in train.split("\n") for w in tokens(line)})
+print(*vocab)
+for line in new.strip().split("\n"):
+    words = tokens(line)
+    counts = [words.count(v) for v in vocab]
+    print(*counts, "new", sum(w not in vocab for w in words))` },
+    "PB2.9-bayes": { lesson: "PB2.9", title: "Naive Bayes by hand", tier: "core", minutes: 35, concepts: ["ml-bayes", "ml-bag"], requires: ["py-def"],
+      statement: ["Train naive Bayes and sort new messages. The input is training lines, `label` then the message in lower case, then a blank line, then new messages. Words are separated by spaces.", { ul: [
+        "A class's prior is its share of the training messages.",
+        "The chance of a word in a class is `(count + 1) / (words in the class + size of the vocabulary)`. The vocabulary is every word in the training messages.",
+        "Ignore words that are not in the vocabulary. Add logs; some messages are long.",
+        "Labels in a tie: the first in sorted order wins."
+      ] }, "For each new message print the label and the model's probability for it, to two decimals. The probabilities of the labels are their scores, taken out of the logs and divided by their sum."],
+      starter: "import math\nimport sys\n\ntrain, new = sys.stdin.read().split(\"\\n\\n\")\n",
+      examples: [{ stdin: "tech my printer is broken\ntech reset my password\nlost i lost my coat\nlost found a coat\n\nmy coat is broken\nfound my umbrella", out: "tech 0.67\nlost 0.57" }],
+      hidden: [
+        { stdin: "a x x y\nb y z\na x\n\nz\nx y\nq q", out: "b 0.58\na 0.80\na 0.67" },
+        { stdin: "no the bus is late the bus the bus\nyes we won the match\nyes we won again\n\n" + new Array(151).join("the bus is late ") + "\n" + new Array(151).join("won ") + "again", out: "no 1.00\nyes 1.00" }
+      ],
+      hints: ["Keep, for each label, the list of all its words; count from that.", "score = log(prior) + the sum of log((words.count(w) + 1) / (len(words) + len(vocab))) over the known words.", "Take the largest score away from every score before math.exp, so nothing underflows; then divide by the sum."],
+      answer: P`
+import math
+import sys
+
+train, new = sys.stdin.read().split("\n\n")
+rows = [line.split() for line in train.split("\n")]
+labels = sorted({row[0] for row in rows})
+vocab = {w for row in rows for w in row[1:]}
+words = {c: [w for row in rows if row[0] == c for w in row[1:]]
+         for c in labels}
+prior = {c: sum(row[0] == c for row in rows) / len(rows) for c in labels}
+
+
+def score(c, message):
+    total = math.log(prior[c])
+    for w in message:
+        if w in vocab:
+            chance = (words[c].count(w) + 1) / (len(words[c]) + len(vocab))
+            total += math.log(chance)
+    return total
+
+
+for line in new.strip().split("\n"):
+    scores = [score(c, line.split()) for c in labels]
+    top = max(scores)
+    shares = [math.exp(s - top) for s in scores]
+    print(labels[scores.index(top)], f"{1 / sum(shares):.2f}")` },
+    "PB2.9-report": { lesson: "PB2.9", title: "An honest report", tier: "core", minutes: 25, concepts: ["ml-report"], requires: ["py-fstring"],
+      statement: ["The first line is the training labels, the second the true test labels, and the third the model's answers.", { ul: [
+        "`baseline`: guess the commonest **training** label (first in sorted order on a tie). Print its test accuracy.",
+        "`model`: the accuracy, then `+-` and the margin `1.96 * sqrt(p * (1 - p) / n)`.",
+        "For each label in the truth, sorted: its precision, its recall and how many there were. If the model never gave that label, its precision is `none`.",
+        "A verdict: `better than the baseline` if the model's accuracy **minus the margin** is above the baseline; otherwise `not shown to be better`."
+      ] }, "Print every number to two decimals, except the counts, laid out as in the example."],
+      starter: "import math\n\ntrain = input().split()\ntruth = input().split()\nguess = input().split()\n",
+      examples: [{ stdin: "a a b b a\na a b b\na b b b", out: "baseline 0.50\nmodel 0.75 +- 0.42\na 1.00 0.50 2\nb 0.67 1.00 2\nnot shown to be better" }],
+      hidden: [{ stdin: "x x y z\nx y z y x y z y y y\nx y z y x y z y y x", out: "baseline 0.20\nmodel 0.90 +- 0.19\nx 0.67 1.00 2\ny 1.00 0.83 6\nz 1.00 1.00 2\nbetter than the baseline" }, { stdin: "p q\np p p q\np p p p", out: "baseline 0.75\nmodel 0.75 +- 0.42\np 0.75 1.00 3\nq none 0.00 1\nnot shown to be better" }],
+      hints: ["max(sorted(set(train)), key=train.count) is the commonest label, and the first of a tie.", "precision: of the places where guess is the label, how many are right. recall: of the places where truth is the label, how many are right.", "Check that the label is in guess before dividing for the precision."],
+      answer: P`
+import math
+
+train = input().split()
+truth = input().split()
+guess = input().split()
+n = len(truth)
+
+common = max(sorted(set(train)), key=train.count)
+baseline = truth.count(common) / n
+p = sum(t == g for t, g in zip(truth, guess)) / n
+margin = 1.96 * math.sqrt(p * (1 - p) / n)
+print(f"baseline {baseline:.2f}")
+print(f"model {p:.2f} +- {margin:.2f}")
+for label in sorted(set(truth)):
+    right = sum(t == g == label for t, g in zip(truth, guess))
+    called = guess.count(label)
+    precision = f"{right / called:.2f}" if called else "none"
+    print(label, precision, f"{right / truth.count(label):.2f}",
+          truth.count(label))
+if p - margin > baseline:
+    print("better than the baseline")
+else:
+    print("not shown to be better")` }
+  } });
+
+  K.add({ cards: {
+    "pb29-bag": { lesson: "PB2.9", kind: "write", concepts: ["ml-bag"], vary: function (r) {
+      var pool = pick(r, [["bus", "late", "my", "room"], ["app", "key", "lost", "my"], ["bag", "new", "red", "the"]]);
+      var train = [0, 1, 2, 3, 4].map(function () { return pool[r(4)]; }), test = [0, 1, 2, 3].map(function () { return pool[r(4)]; }).concat(["hat"]);
+      function out(a, b) { var v = a.filter(function (x, i) { return a.indexOf(x) === i; }).sort(); return v.join(" ") + "\n" + v.map(function (x) { return b.filter(function (y) { return y === x; }).length; }).join(" "); }
+      return { prompt: "Line 1 is a training message, line 2 a new one, in lower case with spaces between words. Print the training vocabulary in sorted order, then the new message's count of each of those words.", starter: "train = input().split()\nnew = input().split()\n",
+        cases: [{ stdin: train.join(" ") + "\n" + test.join(" "), out: out(train, test) }, { stdin: "my key my door\nmy my cat", out: "door key my\n0 0 2" }],
+        answer: "train = input().split()\nnew = input().split()\nvocab = sorted(set(train))\nprint(*vocab)\nprint(*[new.count(w) for w in vocab])" }; } },
+    "pb29-smooth": { lesson: "PB2.9", kind: "predict", concepts: ["ml-bayes"], vary: function (r) {
+      var c = r(4), sum = pick(r, [16, 20, 32, 40]), v = 4 + r(6), t = sum - v;
+      return { prompt: "The smoothed chance of a word in a class. What does this print?", src: "count, words_in_class, vocabulary = " + c + ", " + t + ", " + v + "\nprint(count + 1, words_in_class + vocabulary)\nprint((count + 1) / (words_in_class + vocabulary))", why: "One is added to every word's count, so the vocabulary's size is added underneath: " + (c + 1) + " / " + sum + "." }; } },
+    "pb29-base": { lesson: "PB2.9", kind: "write", concepts: ["ml-report"], vary: function (r) {
+      var L = pick(r, [["ham", "spam"], ["fault", "query"], ["no", "yes"]]), k = r(2), big = L[k], small = L[1 - k];
+      var train = [big, small, big, big, small], test = [0, 1, 2, 3].map(function () { return L[r(2)]; });
+      function acc(test, c) { return (test.filter(function (x) { return x === c; }).length / test.length).toFixed(2); }
+      return { prompt: "Line 1 is the training labels, line 2 the test labels. Print the baseline: the commonest training label, then its accuracy on the test labels to two decimals. There is no tie.", starter: "train = input().split()\ntest = input().split()\n",
+        cases: [{ stdin: train.join(" ") + "\n" + test.join(" "), out: big + " " + acc(test, big) }, { stdin: "a b b\na a b a", out: "b 0.25" }],
+        answer: "train = input().split()\ntest = input().split()\nguess = max(set(train), key=train.count)\nprint(guess, f\"{test.count(guess) / len(test):.2f}\")" }; } }
+  } });
+
 })();
