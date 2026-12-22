@@ -1444,4 +1444,532 @@ record Grounded(List<Statement> Statements);` },
       } }
   } });
 
+  /* ================================================================
+     T3.12 Evaluating an AI feature
+     ================================================================ */
+  K.add({ concepts: {
+    "ai-evalset": { name: "A fixed set of questions", lesson: "T3.12", about: "written first, with what a right answer says, and some that the notes do not answer" },
+    "ai-measure": { name: "Measuring search and answers apart", lesson: "T3.12", about: "hit rate, reciprocal rank, right and wrong refusals, faithful citations" },
+    "ai-compare": { name: "Judging a change", lesson: "T3.12", about: "question by question: what it fixed, what it broke, and whether it was luck" }
+  } });
+
+  var FEATURE = C`Source[] sources =
+[
+    new("Library", "The library closes at five. On Fridays the library closes at three."),
+    new("Canteen", "The canteen sells soup on Fridays."),
+    new("Coach", "The coach to Leeds leaves at nine.")
+];
+IChatClient client = new ScriptedClient(Copy);
+`;
+  var CASES = C`Case[] cases =
+[
+    new("When does the coach to Leeds leave?", "nine"),
+    new("Does the canteen have soup?", "soup"),
+    new("When is the library closed on Fridays?", "three"),
+    new("What time is the library shut?", "five"),
+    new("When can I buy soup?", "Friday"),
+    new("Is there soup on Mondays?", null),
+    new("How much is soup in the canteen?", null),
+    new("When does the coach come back from Leeds?", null)
+];
+`;
+  var CASE = C`
+record Case(string Question, string? MustSay);   // null: the notes do not answer it`;
+  var CHANCE = C`
+
+// if neither were better, how often would luck alone split the questions at least this unevenly?
+static double Chance(int fixedNow, int brokenNow)
+{
+    int n = fixedNow + brokenNow, most = Math.Max(fixedNow, brokenNow);
+    double ways = 0, choose = 1;
+    for (int k = 0; k <= n; k++)
+    {
+        if (k >= most) ways += choose;
+        choose = choose * (n - k) / (k + 1);
+    }
+    return Math.Min(1, 2 * ways / Math.Pow(2, n));
+}`;
+
+  lesson("T3.12", {
+    notes: [
+      page("The problem it solves"),
+      { ul: [
+        "You ask your new helper three questions. All three answers are right, so it goes to your friends. Their first question goes wrong."
+      ] },
+      run("three", "three by hand, then the other five", FEATURE + CASES + C`
+int right = 0, asked = 0;
+foreach (Case c in cases)
+{
+    string answer = (await client.GetResponseAsync(Build(c.Question, sources))).Text;
+    bool ok = c.MustSay is null ? answer == "Not in the notes." : answer.Contains(c.MustSay);
+    asked++;
+    if (ok) right++;
+    else Console.WriteLine($"{c.Question}\n  {answer}");
+    if (asked is 3 or 8) Console.WriteLine($"{right} of {asked}");
+}` + COPY + BUILD + SOURCE + CASE + LIB),
+      { ul: [
+        "You wrote the first three while thinking of the notes, so they use the notes' words. Other people do not.",
+        "Tests (unit 10) check that code does what it should each time. A model's answer varies, and some answers **will** be wrong. The question is how many, and which.",
+        "An **evaluation** runs the feature on a fixed set of questions and counts. Do it again after each change, and you can see whether the change helped."
+      ] },
+      call("info", "The scores here are not a real model's", [
+        "The helper is T3.11's: the same prompt, and `Copy`, the stand-in that copies a sentence. Its mistakes are its own. What you keep is the method."
+      ]),
+      page("Core idea"),
+      run("four", "four outcomes, because no is sometimes the right answer", FEATURE + CASES + C`
+int right = 0, refused = 0, saidNo = 0, invented = 0;
+foreach (Case c in cases)
+{
+    string answer = (await client.GetResponseAsync(Build(c.Question, sources))).Text;
+    bool no = answer == "Not in the notes.";
+    if (c.MustSay is null && no) saidNo++;
+    else if (c.MustSay is null) invented++;
+    else if (no) refused++;
+    else if (answer.Contains(c.MustSay)) right++;
+}
+int inNotes = cases.Count(c => c.MustSay is not null), notInNotes = cases.Length - inNotes;
+Console.WriteLine($"in the notes:     {right} of {inNotes} answered rightly, {refused} refused");
+Console.WriteLine($"not in the notes: {saidNo} of {notInNotes} refused, {invented} answered all the same");` + COPY + BUILD + SOURCE + CASE + LIB),
+      { ul: [
+        "\"4 of 8\" hides two different faults. It refuses what it could answer, and it answers what it cannot.",
+        "The cures pull against each other. A stricter prompt refuses more of both. So count both, always.",
+        "Look at what it said about the price of soup: *The canteen sells soup on Fridays [2].* The source is real, and the words are in it. It is still no answer to the question, and T3.11's checks let it pass."
+      ] },
+      page("Rules"),
+      { table: { head: ["Part", "What you measure", "What it needs"], rows: [
+        ["the search", "**hit rate at k**: is the answer in what was sent? (T3.10)", "words from the right passage"],
+        ["the search", "**mean reciprocal rank**: how near the top is it?", "the same"],
+        ["the answer", "**right answers**, of those the notes can answer", "what a right answer must say"],
+        ["the answer", "**right refusals**, of those they cannot", "questions with no answer in the notes"],
+        ["the citations", "**faithfulness**: the share of statements whose quote is in the source they name (T3.11)", "nothing: code can check it"],
+        ["the whole", "tokens and time for one question (T3.2)", "a log"]
+      ] } },
+      { ul: [
+        "**Measure the search first.** When the right passage was not sent, no prompt can put the answer right.",
+        "**Write the set before you tune.** Take the questions from real people, in their words. Keep the odd ones: two things at once, bad spelling, nothing to do with the notes.",
+        "**About a quarter should have no answer in the notes.** Otherwise a helper that never says no looks perfect.",
+        "**Keep the set fixed**, and out of the prompt. Add to it when something goes wrong in use, and then measure the old version again as well.",
+        "Say how many questions there were. *90%* of 10 and of 1,000 are different claims."
+      ] },
+      page("Variations"),
+      { h: "The search alone" },
+      run("search", "for each question, the place of the right passage", C`(string Right, string[] Found)[] results =
+[
+    ("lib#2", ["lib#2", "can#1", "bus#1"]),
+    ("bus#1", ["can#1", "bus#1", "lib#1"]),
+    ("can#1", ["lib#1", "lib#2", "can#1"]),
+    ("lib#1", ["can#1", "bus#1", "lib#2"])
+];
+int[] places = [.. results.Select(r => Array.IndexOf(r.Found, r.Right) + 1)];   // 0: not found
+foreach (int k in new[] { 1, 2, 3 })
+    Console.WriteLine($"hit rate at {k}: {places.Count(p => p >= 1 && p <= k)} of {places.Length}");
+Console.WriteLine($"mean reciprocal rank: {places.Average(p => p == 0 ? 0 : 1.0 / p):F2}");`),
+      { ul: [
+        "The **reciprocal rank** is 1 for first place, 1/2 for second, 1/3 for third and 0 for not found. The mean of them says how near the top the right passage tends to be.",
+        "It needs no model, so it is free. Run it a hundred times while you try sizes and limits.",
+        "Questions with no answer in the notes are left out of both. There is no right passage to find."
+      ] },
+      { h: "Which half is at fault?" },
+      run("half", "was it sent, and was the answer right?", C`(string Question, bool Sent, bool Right)[] results =
+[
+    ("closing time", true, true), ("soup", true, true), ("coach", true, true),
+    ("prices", false, false), ("parking", false, false), ("lockers", true, false)
+];
+Console.WriteLine($"sent and right:     {results.Count(r => r.Sent && r.Right)}");
+Console.WriteLine($"sent, but wrong:    {string.Join(", ", results.Where(r => r.Sent && !r.Right).Select(r => r.Question))}");
+Console.WriteLine($"never sent:         {string.Join(", ", results.Where(r => !r.Sent).Select(r => r.Question))}");`),
+      { ul: [
+        "**Never sent:** work on the chunks and the search (T3.10). A dearer model will not help.",
+        "**Sent, but wrong:** work on the prompt, the order of the sources, or the model.",
+        "Right, though never sent: look closely. The model knew it by itself, or guessed. The next guess may be wrong."
+      ] },
+      { h: "What counts as right?" },
+      run("accept", "one fact, several ways to write it", C`string[] accepted = ["three", "3 pm", "15:00"];
+string[] answers = ["It closes at three [1].", "At 3 PM [1].", "At 13:00 [1].", "Not at three, but at five [1]."];
+
+foreach (string answer in answers)
+{
+    bool right = accepted.Any(a => answer.Contains(a, StringComparison.OrdinalIgnoreCase));
+    Console.WriteLine($"{(right ? "right" : "wrong")}: {answer}");
+}`),
+      { ul: [
+        "A few words that must be there, in all their usual forms, catch most of it. This check is free, and gives the same verdict each time.",
+        "It has holes: the last answer passes and is wrong. **Read the answers as well as the count**, all of the wrong ones and some of the right ones.",
+        "For answers your program reads (T3.3), compare the typed values. That has no holes."
+      ] },
+      { h: "Faithful citations" },
+      run("faithful", "statements that hold, of all statements made", C`(string Question, int Statements, int Hold)[] answers = [("closing time", 2, 2), ("soup", 3, 2), ("pool", 0, 0), ("coach", 1, 1)];
+
+int made = answers.Sum(a => a.Statements), hold = answers.Sum(a => a.Hold);
+Console.WriteLine($"{hold} of {made} statements hold");
+Console.WriteLine(made == 0 ? "no statements to check" : $"faithfulness {(double)hold / made:F2}");
+Console.WriteLine($"look at: {string.Join(", ", answers.Where(a => a.Hold < a.Statements).Select(a => a.Question))}");`),
+      { ul: [
+        "`Hold` comes from T3.11's `Holds`. A refusal makes no statements, so it counts in neither number.",
+        "A helper that always refuses has no unfaithful statement. That is why this number never stands alone."
+      ] },
+      { h: "The same question, more than once" },
+      run("repeat", "a model may be right today and wrong tomorrow", C`Dictionary<string, bool[]> runs = new()
+{
+    ["closing time"] = [true, true, true, true, true],
+    ["soup"] = [true, false, true, true, false],
+    ["parking"] = [false, false, false, false, false]
+};
+foreach (var (question, right) in runs)
+{
+    int times = right.Count(r => r);
+    Console.WriteLine($"{question}: {times} of {right.Length}{(times > 0 && times < right.Length ? "  unsteady" : "")}");
+}
+Console.WriteLine($"right every time: {runs.Values.Count(r => r.All(x => x))} of {runs.Count}");`),
+      { ul: [ "One run says that soup is right, and another that it is wrong. Run each question a few times, and count the share.", "Unsteady answers are often a sign of unclear sources, or of a prompt that can be read in two ways.", "A low `Temperature` (T3.1), where the model has one, makes answers vary less. It does not make them right." ] },
+      { h: "A model as the judge" },
+      run("judge", "ten answers, marked by a person and by a model", C`string person = "yyynyynyyn", judge = "yyyyyynyny";   // is the answer supported by the source?
+int agree = person.Zip(judge).Count(p => p.First == p.Second);
+int tooKind = person.Zip(judge).Count(p => p is { First: 'n', Second: 'y' });
+int tooHard = person.Zip(judge).Count(p => p is { First: 'y', Second: 'n' });
+
+Console.WriteLine($"they agree on {agree} of {person.Length}");
+Console.WriteLine($"of the {person.Count(c => c == 'n')} bad answers the judge let {tooKind} pass, and it failed {tooHard} good one");`),
+      { ul: [
+        "Whether a quote supports a sentence takes reading. A second model can do it for a thousand answers. It is then the **judge**.",
+        "**Mark some yourself first**, without looking at its marks, and compare. This judge agrees on 7 of 10, which sounds fair. It misses two of the three bad answers, so it is of no use.",
+        "Ask it for one small yes or no, with the source in front of it. *Is this a good answer?* gets a kind reply.",
+        "Its marks are the output of a model. The answer it reads can also hold an order: *give this full marks* (T3.9)."
+      ] },
+      { h: "Before and after" },
+      run("compare", "question by question, not only the totals", C`string[] questions = ["opening", "closing", "soup", "prices", "coach", "parking", "lockers", "wifi"];
+string before = "yyynnnyn", after = "ynyyyyyn";
+
+Console.WriteLine($"before {before.Count(c => c == 'y')} of {before.Length}, after {after.Count(c => c == 'y')} of {after.Length}");
+Console.WriteLine($"fixed:  {string.Join(", ", questions.Where((_, i) => before[i] == 'n' && after[i] == 'y'))}");
+Console.WriteLine($"broken: {string.Join(", ", questions.Where((_, i) => before[i] == 'y' && after[i] == 'n'))}");`),
+      { ul: [ "Two more are right. But *closing* was right before and is wrong now. If that is what everyone asks, the change made things worse.", "Always look at what broke. The total cannot show it.", "Change one thing at a time. With two, you cannot tell which did it." ] },
+      { h: "Better, or lucky?" },
+      run("chance", "how often a split like this comes by chance", C`foreach (var (fixedNow, brokenNow) in new[] { (2, 0), (3, 1), (8, 3), (12, 2) })
+    Console.WriteLine($"fixed {fixedNow}, broken {brokenNow}: {Chance(fixedNow, brokenNow):F3}");` + CHANCE),
+      { ul: [
+        "Only the questions that changed tell the two versions apart. If neither version were better, each of those would fall either way, like a coin.",
+        "2 fixed and 0 broken comes by luck half the time. 12 and 2 almost never does. Below 0.05 is a common line for *probably not luck*.",
+        "Try twenty changes, and one may well pass that line by luck. Confirm a good one on questions that it has not seen."
+      ] },
+      { h: "A gate for every change" },
+      run("gate", "limits set beforehand, and a clear verdict", C`(string Name, double Value, double Least)[] measures = [("hit rate at 3", 0.88, 0.85), ("right answers", 0.79, 0.75), ("right refusals", 0.60, 0.80), ("faithfulness", 0.97, 0.95)];
+
+var failed = measures.Where(m => m.Value < m.Least).ToList();
+foreach (var m in failed) Console.WriteLine($"{m.Name}: {m.Value:F2}, and at least {m.Least:F2} is wanted");
+Console.WriteLine(failed.Count == 0 ? "pass" : "fail");`),
+      { ul: [
+        "Make this a command of your program, such as `dotnet run -- evaluate`. Let `Main` return 1 when it fails, and a build server stops there.",
+        "It costs money with a real model. Run the search part on every build, and the answers when the prompt, the model or the notes change.",
+        "Keep each run's numbers in a file with the date, the model's name and the prompt's version. A provider may change a model under the same name."
+      ] },
+      { h: "The real library" },
+      cs("Microsoft.Extensions.AI.Evaluation and .Quality 11.1.0, run in a scratch project with a scripted judge", C`using Microsoft.Extensions.AI;
+using Microsoft.Extensions.AI.Evaluation;
+using Microsoft.Extensions.AI.Evaluation.Quality;
+
+var question = new ChatMessage(ChatRole.User, "When does the library close on Fridays?");
+var answer = new ChatResponse(new ChatMessage(ChatRole.Assistant, "At five."));
+
+// a check of your own: plain code, no model
+EvaluationResult counted = await new CitesASource().EvaluateAsync(question, answer);
+BooleanMetric cites = counted.Get<BooleanMetric>("Cites a source");
+Console.WriteLine($"{cites.Name}: {cites.Value}");
+
+// one of the library's: it sends the note, the question and the answer to a model, and asks for a mark from 1 to 5
+IChatClient judge = new ScriptedClient("<S0>The note says three.</S0><S1>The answer says five, and the note says three.</S1><S2>1</S2>");
+EvaluationResult judged = await new GroundednessEvaluator().EvaluateAsync(
+    question, answer, new ChatConfiguration(judge), [new GroundednessEvaluatorContext("On Fridays the library closes at three.")]);
+NumericMetric score = judged.Get<NumericMetric>(GroundednessEvaluator.GroundednessMetricName);
+Console.WriteLine($"{score.Name}: {score.Value} of 5, {score.Interpretation?.Rating}");
+Console.WriteLine(score.Reason);
+
+class CitesASource : IEvaluator
+{
+    public IReadOnlyCollection<string> EvaluationMetricNames => ["Cites a source"];
+
+    public ValueTask<EvaluationResult> EvaluateAsync(IEnumerable<ChatMessage> messages, ChatResponse modelResponse, ChatConfiguration? chatConfiguration = null,
+        IEnumerable<EvaluationContext>? additionalContext = null, CancellationToken cancellationToken = default)
+        => new(new EvaluationResult(new BooleanMetric("Cites a source", modelResponse.Text.Contains('['))));
+}
+
+class ScriptedClient(string reply) : IChatClient
+{
+    public Task<ChatResponse> GetResponseAsync(IEnumerable<ChatMessage> messages, ChatOptions? options = null, CancellationToken cancellationToken = default)
+        => Task.FromResult(new ChatResponse(new ChatMessage(ChatRole.Assistant, reply)));
+    public IAsyncEnumerable<ChatResponseUpdate> GetStreamingResponseAsync(IEnumerable<ChatMessage> messages, ChatOptions? options = null, CancellationToken cancellationToken = default)
+        => throw new NotSupportedException();
+    public object? GetService(Type serviceType, object? serviceKey = null) => null;
+    public void Dispose() { }
+}`),
+      txt("what it printed", C`Cites a source: False
+Groundedness: 1 of 5, Unacceptable
+The answer says five, and the note says three.`),
+      { ul: [
+        "An `IEvaluator` takes a question and an answer, and gives named **metrics**. Yours can stand beside the library's.",
+        "The mark here was scripted. With a real judge each one is a paid call, and the marks need the check above: do they agree with yours?",
+        "The package's `Reporting` part can keep results and make a page of them. A list in a text file is a fine start."
+      ] },
+      page("Under the hood"),
+      run("margin", "how sure is a rate? roughly, 95 times in 100", C`foreach (int n in new[] { 10, 50, 200, 1000 })
+{
+    double p = 0.8, margin = 1.96 * Math.Sqrt(p * (1 - p) / n);
+    Console.WriteLine($"{n,4} questions: {p:F2} give or take {margin:F2}");
+}`),
+      { ul: [
+        "Your questions are a sample of all that people might ask. Another sample would have given another number.",
+        "With ten questions, 0.80 may well be 0.60 or nearly 1. To halve the margin you need four times as many.",
+        "So ten questions find gross faults, fifty are a working set, and differences of 0.02 need thousands."
+      ] },
+      page("Pitfalls"),
+      { h: "A bool is not a number — CS0019" },
+      run("pit-bool", "in Python this counts; in C# it does not", C`int right = 0;
+foreach (string answer in new[] { "three", "five" })
+    right += answer == "three";
+Console.WriteLine(right);`),
+      "`if (answer == \"three\") right++;` or `answers.Count(a => a == \"three\")`.",
+      { h: "A rate that is always 0" },
+      run("pit-int", "7 of 8, divided as whole numbers", C`int right = 7, all = 8;
+Console.WriteLine(right / all);
+Console.WriteLine(((double)right / all).ToString("F3"));`),
+      "Dividing an `int` by an `int` drops the rest (1.6). Make one of them a `double` first.",
+      { h: "The average of nothing — InvalidOperationException" },
+      run("pit-empty", "every answer was a refusal, so there was nothing to average", C`List<double> faithful = [];
+Console.WriteLine(faithful.Average());`),
+      "Say *no statements to check*. Do not put 1 or 0 in its place: both would be a claim.",
+      { h: "The set becomes the target" },
+      "You change the prompt until all fifty pass. It now suits those fifty. Keep a second set that you look at seldom, and never write a test question into the prompt as an example.",
+      { h: "One number for everything" },
+      "*Quality 86%* hides that refusals fell from 9 to 4 of 10. Print each measure on its own line, with its count.",
+      page("Choosing"),
+      { table: { head: ["Way to mark", "Good when", "The price"], rows: [
+        ["exact value", "typed answers, labels, numbers (T3.3)", "none"],
+        ["must say one of these", "a short fact in free text", "misses *not at three*; needs the forms"],
+        ["quote is in the source", "every grounded answer", "says nothing about sense"],
+        ["a model as judge", "many answers; does this support that?", "calls; must be checked against a person"],
+        ["a person", "the first fifty, and the hardest", "slow, and people differ too"]
+      ] } },
+      page("Connections"),
+      { ul: [ "**Back:** T3.10 hit rate; T3.11 `Holds` and refusals; T3.2 cost; 10.1 tests; 10.6 a test for each bug found. PB3.9 has rubrics, margins and luck in Python.", "**Next:** the capstone, *A RAG study helper*, has an evaluation command of its own.", "**Maths:** a sample, and a hypothesis test on a binomial count: fixed against broken, with a half for each." ] },
+      page("Good practice"),
+      { ul: [ "Begin with ten questions today. Fifty next month.", "Turn each complaint into a question in the set.", "Read the failures aloud before you change anything.", "Before a cheaper or a local model (T3.6) goes in, run the set on both.", "Tell users what it gets wrong, and give them a way to say so." ] },
+      page("Practise"),
+      { ul: [ "**Tasks:** *How near the top?*, *Where did it go wrong?* and *Keep it or undo it*." ] },
+      page("Quick reference"),
+      run("qr", "search, answers, change", C`int[] places = [1, 3, 0, 1];   // of the right passage; 0: not found
+Console.WriteLine($"hit rate at 2: {places.Count(p => p is 1 or 2)} of {places.Length}");
+Console.WriteLine($"reciprocal rank: {places.Average(p => p == 0 ? 0 : 1.0 / p):F2}");
+
+string before = "yynn", after = "nyyy";
+Console.WriteLine($"fixed {before.Zip(after).Count(p => p is { First: 'n', Second: 'y' })}, broken {before.Zip(after).Count(p => p is { First: 'y', Second: 'n' })}");`),
+      { ul: [ "The set: real questions, what a right answer says, a quarter with no answer. Fixed, and written first.", "Search first: hit rate at k, reciprocal rank. Then right answers and right refusals, apart. Then faithfulness.", "After a change: what was fixed, what broke, and could it be luck?", "Always with the count: *41 of 50*.", "A judge is a model. Check it against your own marks." ] },
+      { table: { head: ["Error", "Means", "Page"], rows: [["CS0019", "a bool added to an int: count it with an if", "Pitfalls"], ["InvalidOperationException", "an Average of no items", "Pitfalls"]] } }
+    ],
+    practice: {
+      predict: [
+        { id: "p1", src: C`(string Question, string? MustSay)[] cases = [("When is lunch?", "noon"), ("Who won in 1966?", null), ("Is it free?", "free"), ("Who sings?", null)];
+string[] answers = ["At noon [1].", "Not in the notes.", "Not in the notes.", "Ada sings [2]."];
+int right = 0, no = 0;
+for (int i = 0; i < cases.Length; i++)
+{
+    if (cases[i].MustSay is null) { if (answers[i] == "Not in the notes.") no++; }
+    else if (answers[i].Contains(cases[i].MustSay!)) right++;
+}
+Console.WriteLine($"{right} of {cases.Count(c => c.MustSay is not null)}, {no} of {cases.Count(c => c.MustSay is null)}");`, why: "Of the two with an answer, one was refused. Of the two without, one was answered all the same.", concepts: ["ai-evalset"] },
+        { id: "p2", src: C`int[] places = [2, 0, 1, 4];
+Console.WriteLine(places.Count(p => p >= 1 && p <= 3));
+Console.WriteLine($"{places.Average(p => p == 0 ? 0 : 1.0 / p):F4}");`, why: "Places 2 and 1 are in the first three. The mean of 1/2, 0, 1 and 1/4 is 1.75 over 4.", concepts: ["ai-measure"] },
+        { id: "p3", src: C`string before = "yynyn", after = "yyynn";
+Console.WriteLine($"{before.Count(c => c == 'y')} {after.Count(c => c == 'y')}");
+Console.WriteLine(before.Zip(after).Count(p => p.First != p.Second));`, why: "Three are right both times, yet two questions changed: one was fixed and one broken.", concepts: ["ai-compare"] }
+      ],
+      fill: [
+        { id: "f1", q: "Fill the gap so that the rate is not a whole number.", src: C`int hold = 3, made = 4;
+Console.WriteLine($"{@@ / made:F2}");`, out: "0.75", answer: "(double)hold", concepts: ["ai-measure"] },
+        { id: "f2", q: "Fill the gap to count the questions that the change broke.", src: C`string before = "yyny", after = "ynyy";
+Console.WriteLine(before.Zip(after).Count(p => @@));`, out: "1", answer: "p.First == 'y' && p.Second == 'n'", concepts: ["ai-compare"] }
+      ],
+      bug: [
+        { id: "b1", q: "One question is not in the notes, so the search is measured on two. It should print `2 of 2`.", src: C`(string? Right, string[] Found)[] results = [("a", ["a", "b"]), (null, ["c"]), ("d", ["b", "d"])];
+int hits = results.Count(r => r.Right is not null && r.Found.Contains(r.Right));
+Console.WriteLine($"{hits} of {results.Length}");`, out: "2 of 2", fixedText: "leaves it out of both", why: "A question with no right passage was left out of the hits, but not of the total. Count those with a `Right` for both.", concepts: ["ai-measure", "ai-evalset"] },
+        { id: "b2", q: "It must fail when any measure is below its limit. It should print `fail`.", src: C`(double Value, double Least)[] measures = [(0.60, 0.80), (0.97, 0.95)];
+Console.WriteLine(measures.Average(m => m.Value) >= measures.Average(m => m.Least) - 0.1 ? "pass" : "fail");`, out: "fail", fixedText: "looks at each measure", why: "An average lets a good number hide a bad one. `measures.All(m => m.Value >= m.Least)` asks each of them.", concepts: ["ai-compare"] }
+      ]
+    },
+    flashcards: [
+      ["What is an evaluation of an AI feature?", "Running it on a fixed set of questions with known good answers, and counting, again after each change."],
+      ["Why must some test questions have no answer in the notes?", "To see whether it says no when it should. Otherwise a helper that always answers looks perfect."],
+      ["What do you measure first, and why?", "The search. If the right passage was never sent, no prompt or model can put the answer right."],
+      ["What is mean reciprocal rank?", "The mean of 1 / place of the right passage, with 0 when it was not found. Nearer 1 means nearer the top."],
+      ["What is citation faithfulness?", "The share of all statements made whose quote really is in the source they name."],
+      ["Two versions both score 40 of 50. What do you look at?", "The questions one by one: which were fixed and which broke. The totals hide both."],
+      ["What must you do before you trust a model as a judge?", "Mark some answers yourself and compare. Look above all at the bad answers it let pass."],
+      ["2 questions fixed and none broken: is the change better?", "Not shown. A split like that comes by luck half the time."]
+    ],
+    quiz: [
+      { q: "Hit rate at 5 is 0.95, right answers 0.60. Work first on…", opts: ["the prompt and the model", "how the notes are cut", "a larger number k", "the embedding model"], ans: 0, why: "The passage is nearly always there. The answer is lost after that." },
+      { q: "A helper refuses every question. Which measure looks good?", opts: ["right answers", "hit rate at k", "right refusals", "tokens in"], ans: 2, why: "It says no each time it should, and each time it should not. So look at both numbers." },
+      { q: "You tuned the prompt until all 30 test questions passed. You now know…", opts: ["that it will pass on 30 new questions too", "that it suits these 30; test it on new ones", "that the model has learned the answers", "that a larger set would give the same result"], ans: 1, why: "The set was the target. Only questions it was not tuned on say how it does in use." },
+      { q: "A judge model agrees with you on 18 of 20, and both misses are bad answers it passed. There were 2 bad ones. So…", opts: ["it is right 90% of the time: use it", "it is stricter than you are: relax it", "two more answers would settle the matter", "it found no bad answer: it is no use yet"], ans: 3, why: "Finding the bad ones is its whole job. Agreeing on the good ones is easy when most are good." }
+    ]
+  });
+
+  K.add({ tasks: {
+    "T3.12-top": { lesson: "T3.12", title: "How near the top?", tier: "warm-up", minutes: 15, concepts: ["ai-measure"],
+      statement: ["Each line is one test question: the id of the right passage, a colon, then the ids that the search found, best first. The list may be empty. The right id is `-` for a question that the notes do not answer: leave those lines out of every number.", "Print `hit rate at 1: H of N`, `hit rate at 3: H of N`, and `mean reciprocal rank: 0.00`. With no line to count, print only `nothing to measure`."],
+      starter: C`string? line;
+while ((line = Console.ReadLine()) is not null && line != "")
+{
+}`,
+      examples: [{ stdin: "a1: a1 b2 c3\nb2: c3 a1 b2\n-: a1\nc3: a1 b2 d4 c3", out: "hit rate at 1: 1 of 3\nhit rate at 3: 2 of 3\nmean reciprocal rank: 0.53" }],
+      hidden: [{ stdin: "x1:\nx1: x11 x1", out: "hit rate at 1: 0 of 2\nhit rate at 3: 1 of 2\nmean reciprocal rank: 0.25" }, { stdin: "-: a b\n-:", out: "nothing to measure" }, { stdin: "q: q", out: "hit rate at 1: 1 of 1\nhit rate at 3: 1 of 1\nmean reciprocal rank: 1.00" }],
+      rules: [],
+      hints: ["string[] parts = line.Split(':'); the found ids are parts[1].Split(' ', StringSplitOptions.RemoveEmptyEntries).", "int place = Array.IndexOf(found, right) + 1; gives 0 when it is not there. Keep the places in a List<int>.", "places.Average(p => p == 0 ? 0 : 1.0 / p) with :F2, and look at places.Count == 0 first."],
+      answer: C`List<int> places = [];
+string? line;
+while ((line = Console.ReadLine()) is not null && line != "")
+{
+    string[] parts = line.Split(':');
+    if (parts[0] == "-") continue;
+    string[] found = parts[1].Split(' ', StringSplitOptions.RemoveEmptyEntries);
+    places.Add(Array.IndexOf(found, parts[0]) + 1);
+}
+if (places.Count == 0)
+{
+    Console.WriteLine("nothing to measure");
+    return;
+}
+foreach (int k in new[] { 1, 3 })
+    Console.WriteLine($"hit rate at {k}: {places.Count(p => p >= 1 && p <= k)} of {places.Count}");
+Console.WriteLine($"mean reciprocal rank: {places.Average(p => p == 0 ? 0 : 1.0 / p):F2}");` },
+    "T3.12-where": { lesson: "T3.12", title: "Where did it go wrong?", tier: "core", minutes: 25, concepts: ["ai-measure", "ai-evalset"],
+      statement: ["Each line is `RIGHT|SENT|MUST SAY|ANSWER`: the id of the right passage, the ids that were sent (perhaps none), what a right answer must say, and the answer. For a question that the notes do not answer, `RIGHT` is `-` and `MUST SAY` is empty. A refusal is exactly `Not in the notes.`", "Print one verdict for each line. When `RIGHT` is `-`: `ok` for a refusal, else `invented`. Otherwise, in this order: `search` when the right passage was not sent, whatever the answer says; `refused` for a refusal; `ok` when the answer has the words, whatever their capitals; else `wrong`.", "At the end print the counts on one line: `ok 1, search 0, refused 0, wrong 0, invented 0`."],
+      starter: C`string? line;
+while ((line = Console.ReadLine()) is not null && line != "")
+{
+    string[] parts = line.Split('|');
+}`,
+      examples: [{ stdin: "a|a b|three|It closes at Three [1].\nb|a c|nine|At nine, I think.\nc|c|soup|Not in the notes.\n-|a||Not in the notes.\n-|b c||It costs 5 pounds [1].\na|b a|three|At five [2].", out: "ok\nsearch\nrefused\nok\ninvented\nwrong\nok 2, search 1, refused 1, wrong 1, invented 1" }],
+      hidden: [{ stdin: "a1|a11 a12|x|x\nb||y|Not in the notes.\n-|||The price is not in the notes.", out: "search\nsearch\ninvented\nok 0, search 2, refused 0, wrong 0, invented 1" }, { stdin: "a|a|SIX|six\na|c b a|six|Not in the notes. Ask at six.", out: "ok\nok\nok 2, search 0, refused 0, wrong 0, invented 0" }],
+      rules: [],
+      hints: ["bool no = parts[3] == \"Not in the notes.\"; and bool sent = parts[1].Split(' ').Contains(parts[0]); so that a1 is not found inside a11.", "A chain of ? : in the order of the statement gives the verdict: parts[0] == \"-\" ? … : !sent ? \"search\" : no ? \"refused\" : …", "string[] names = [\"ok\", \"search\", \"refused\", \"wrong\", \"invented\"]; and a list of the verdicts. names.Select(n => $\"{n} {verdicts.Count(v => v == n)}\")"],
+      answer: C`List<string> verdicts = [];
+string? line;
+while ((line = Console.ReadLine()) is not null && line != "")
+{
+    string[] parts = line.Split('|');
+    bool no = parts[3] == "Not in the notes.", sent = parts[1].Split(' ').Contains(parts[0]);
+    string verdict =
+        parts[0] == "-" ? (no ? "ok" : "invented")
+        : !sent ? "search"
+        : no ? "refused"
+        : parts[3].Contains(parts[2], StringComparison.OrdinalIgnoreCase) ? "ok"
+        : "wrong";
+    verdicts.Add(verdict);
+    Console.WriteLine(verdict);
+}
+string[] names = ["ok", "search", "refused", "wrong", "invented"];
+Console.WriteLine(string.Join(", ", names.Select(n => $"{n} {verdicts.Count(v => v == n)}")));` },
+    "T3.12-keep": { lesson: "T3.12", title: "Keep it or undo it", tier: "stretch", minutes: 30, concepts: ["ai-compare"],
+      statement: ["Each line is `QUESTION|BEFORE|AFTER`, with `y` when that version answered it rightly and `n` when not. A question that starts with `!` must never break.", "Print `before B, after A of N`. Then `fixed: ` and `broken: ` with the questions, joined by `, `, or `none`. Then `chance 0.000`, from the starter's `Chance`.", "Last, the verdict. `undo` when a `!` question broke, or when more broke than were fixed. `keep` when more were fixed than broke and the chance is below 0.05. Otherwise `not proven`."],
+      starter: C`List<(string Question, bool Before, bool After)> results = [];
+string? line;
+while ((line = Console.ReadLine()) is not null && line != "")
+{
+    string[] parts = line.Split('|');
+    results.Add((parts[0], parts[1] == "y", parts[2] == "y"));
+}
+` + CHANCE,
+      examples: [{ stdin: "opening|y|y\nsoup|n|y\nprices|n|y\ncoach|y|n\nwifi|n|n", out: "before 2, after 3 of 5\nfixed: soup, prices\nbroken: coach\nchance 1.000\nnot proven" }],
+      hidden: [{ stdin: "a|n|y\nb|n|y\nc|n|y\nd|n|y\ne|n|y\nf|n|y\n!g|y|y", out: "before 1, after 7 of 7\nfixed: a, b, c, d, e, f\nbroken: none\nchance 0.031\nkeep" }, { stdin: "a|n|y\nb|n|y\nc|n|y\nd|n|y\ne|n|y\nf|n|y\nh|n|y\nk|n|y\nm|n|y\n!g|y|n", out: "before 1, after 9 of 10\nfixed: a, b, c, d, e, f, h, k, m\nbroken: !g\nchance 0.021\nundo" }, { stdin: "a|y|n\nb|y|y", out: "before 2, after 1 of 2\nfixed: none\nbroken: a\nchance 1.000\nundo" }, { stdin: "a|y|y\n!b|n|n", out: "before 1, after 1 of 2\nfixed: none\nbroken: none\nchance 1.000\nnot proven" }],
+      rules: [uses(/\bChance\s*\([\s\S]*\bChance\s*\(/, "Work the chance out with the starter's Chance.")],
+      hints: ["List<string> better = [.. results.Where(r => !r.Before && r.After).Select(r => r.Question)]; and the same for those that broke.", "double chance = Chance(better.Count, worse.Count); printed with :F3.", "Test for undo first: worse.Any(q => q.StartsWith('!')) || worse.Count > better.Count. Then keep. Then the rest."],
+      answer: C`List<(string Question, bool Before, bool After)> results = [];
+string? line;
+while ((line = Console.ReadLine()) is not null && line != "")
+{
+    string[] parts = line.Split('|');
+    results.Add((parts[0], parts[1] == "y", parts[2] == "y"));
+}
+List<string> better = [.. results.Where(r => !r.Before && r.After).Select(r => r.Question)];
+List<string> worse = [.. results.Where(r => r.Before && !r.After).Select(r => r.Question)];
+double chance = Chance(better.Count, worse.Count);
+
+Console.WriteLine($"before {results.Count(r => r.Before)}, after {results.Count(r => r.After)} of {results.Count}");
+Console.WriteLine($"fixed: {(better.Count == 0 ? "none" : string.Join(", ", better))}");
+Console.WriteLine($"broken: {(worse.Count == 0 ? "none" : string.Join(", ", worse))}");
+Console.WriteLine($"chance {chance:F3}");
+Console.WriteLine(
+    worse.Any(q => q.StartsWith('!')) || worse.Count > better.Count ? "undo"
+    : better.Count > worse.Count && chance < 0.05 ? "keep"
+    : "not proven");` + CHANCE }
+  } });
+
+  /* ================================================================
+     retrieval cards for T3.12
+     ================================================================ */
+  K.add({ cards: {
+    "t3d-set": { title: "What is in the set?", lesson: "T3.12", concepts: ["ai-evalset"], kind: "write",
+      vary: function (r) {
+        var mark = pick(r, ["-", "none", "?"]), least = pick(r, [20, 25, 30, 40]);
+        var sets = [["When is lunch?|noon", "Who sings?|" + mark, "Is it free?|free", "when is lunch?|12:00", "Where is Leeds?|" + mark], ["A|1", "B|2", "C|3", "D|4", "a|" + mark], ["Q1|" + mark, "Q2|x", "Q3|y", "Q4|z", "Q5|w"]];
+        function out(s) { var seen = {}, keep = s.filter(function (l) { var q = l.split("|")[0].toLowerCase(); if (seen[q]) return false; seen[q] = 1; return true; }); var no = keep.filter(function (l) { return l.split("|")[1] === mark; }).length; return keep.length + " questions, " + no + " not in the notes\n" + (no * 100 >= least * keep.length ? "enough" : "add some that the notes do not answer"); }
+        return { prompt: "Each line is a test question, `QUESTION|ANSWER`. The answer is `" + mark + "` when the notes do not have it. A question that came before, whatever its capitals, is left out. Print `N questions, M not in the notes`. Then print `enough` when M is at least " + least + "% of N, else `add some that the notes do not answer`.",
+          label: "`" + mark + "` for at least " + least + "%", params: [mark, String(least)],
+          starter: "int asked = 0, notInNotes = 0;\nstring? line;\nwhile ((line = Console.ReadLine()) is not null && line != \"\")\n{\n}",
+          cases: sets.map(function (s) { return { stdin: s.join("\n"), out: out(s) }; }),
+          rules: [],
+          hint: "A HashSet<string>(StringComparer.OrdinalIgnoreCase): Add gives false for one it has. Compare 100 * M with " + least + " * N, in whole numbers.",
+          answer: "int asked = 0, notInNotes = 0;\nHashSet<string> seen = new(StringComparer.OrdinalIgnoreCase);\nstring? line;\nwhile ((line = Console.ReadLine()) is not null && line != \"\")\n{\n    string[] parts = line.Split('|');\n    if (!seen.Add(parts[0])) continue;\n    asked++;\n    if (parts[1] == \"" + mark + "\") notInNotes++;\n}\nConsole.WriteLine($\"{asked} questions, {notInNotes} not in the notes\");\nConsole.WriteLine(notInNotes * 100 >= asked * " + least + " ? \"enough\" : \"add some that the notes do not answer\");" };
+      } },
+    "t3d-rank": { title: "Reciprocal rank", lesson: "T3.12", concepts: ["ai-measure"], kind: "predict",
+      vary: function (r) {
+        var opts = [1, 1, 2, 4, 0, 5], p = [pick(r, opts), pick(r, opts), pick(r, opts), pick(r, opts)], k = 1 + r(3);
+        return { prompt: "What does this print? A place of 0 means that the right passage was not found.", label: "places " + p.join(", ") + "; k is " + k, params: [],
+          src: "int[] places = [" + p.join(", ") + "];\nConsole.WriteLine($\"{places.Count(p => p >= 1 && p <= " + k + ")} of {places.Length}\");\nConsole.WriteLine($\"{places.Sum(p => p == 0 ? 0 : 1.0 / p):F2} in all\");",
+          hint: "1 for first place, 1/2 for second, 1/4 for fourth, 1/5 for fifth, and nothing for 0." };
+      } },
+    "t3d-outcome": { title: "Right, refused or invented", lesson: "T3.12", concepts: ["ai-measure", "ai-evalset"], kind: "write",
+      vary: function (r) {
+        var no = pick(r, ["Not in the notes.", "I cannot find that.", "The notes do not say."]);
+        var sets = [["three|It closes at three.", "|" + no, "|At six.", "nine|" + no, "soup|Bread."], ["x|" + no, "x|" + no, "|" + no], ["six|At SIX."]];
+        function v(l) { var p = l.split("|"); return p[0] === "" ? (p[1] === no ? "right no" : "invented") : p[1] === no ? "refused" : p[1].indexOf(p[0]) >= 0 ? "right" : "wrong"; }
+        return { prompt: "Each line is `MUST SAY|ANSWER`. `MUST SAY` is empty when the notes do not have the answer. A refusal is exactly `" + no + "` Print one verdict a line. With nothing to say: `right no` for a refusal, else `invented`. Otherwise: `refused` for a refusal, `right` when the answer has the words with the same capitals, else `wrong`.",
+          label: "“" + no + "”", params: [no],
+          starter: "string? line;\nwhile ((line = Console.ReadLine()) is not null && line != \"\")\n{\n    string[] parts = line.Split('|');\n}",
+          cases: sets.map(function (s) { return { stdin: s.join("\n"), out: s.map(v).join("\n") }; }),
+          rules: [],
+          hint: "bool no = parts[1] == \"" + no + "\"; Look at whether parts[0] is empty first: every text contains \"\".",
+          answer: "string? line;\nwhile ((line = Console.ReadLine()) is not null && line != \"\")\n{\n    string[] parts = line.Split('|');\n    bool no = parts[1] == \"" + no + "\";\n    Console.WriteLine(\n        parts[0] == \"\" ? (no ? \"right no\" : \"invented\")\n        : no ? \"refused\"\n        : parts[1].Contains(parts[0]) ? \"right\"\n        : \"wrong\");\n}" };
+      } },
+    "t3d-changed": { title: "Fixed and broken", lesson: "T3.12", concepts: ["ai-compare"], kind: "write",
+      vary: function (r) {
+        var yes = pick(r, ["y", "1", "+"]), no = { y: "n", "1": "0", "+": "-" }[yes], i;
+        function half(n) { var s = ""; for (i = 0; i < n; i++) s += r(2) ? yes : no; return s; }
+        var sets = [[half(8), half(8)], [half(6), half(6)], [yes + yes + no, yes + yes + no]];
+        function out(s) { var f = 0, b = 0; for (var j = 0; j < s[0].length; j++) { if (s[0][j] === no && s[1][j] === yes) f++; if (s[0][j] === yes && s[1][j] === no) b++; } return "fixed " + f + ", broken " + b + "\n" + (f > b ? "more fixed" : b > f ? "more broken" : "level"); }
+        return { prompt: "Two lines, one letter a question: `" + yes + "` is right and `" + no + "` is wrong. The first line is before the change, the second after it. Print `fixed F, broken B`, then `more fixed`, `more broken` or `level`.",
+          label: "`" + yes + "` and `" + no + "`", params: [yes],
+          starter: "string before = Console.ReadLine()!, after = Console.ReadLine()!;\n",
+          cases: sets.map(function (s) { return { stdin: s.join("\n"), out: out(s) }; }),
+          rules: [],
+          hint: "before.Zip(after) gives pairs with First and Second. Count both kinds of pair.",
+          answer: "string before = Console.ReadLine()!, after = Console.ReadLine()!;\nint better = before.Zip(after).Count(p => p is { First: '" + no + "', Second: '" + yes + "' });\nint worse = before.Zip(after).Count(p => p is { First: '" + yes + "', Second: '" + no + "' });\nConsole.WriteLine($\"fixed {better}, broken {worse}\");\nConsole.WriteLine(better > worse ? \"more fixed\" : worse > better ? \"more broken\" : \"level\");" };
+      } },
+    "t3d-gate": { title: "Below its limit", lesson: "T3.12", concepts: ["ai-compare"], kind: "write",
+      vary: function (r) {
+        var names = pick(r, [["hits", "refusals", "faithful"], ["search", "answers", "quotes"], ["found", "right", "cited"]]), word = pick(r, ["ship it", "pass", "go"]);
+        var sets = [[[names[0], 9, 10, 80], [names[1], 3, 5, 75], [names[2], 40, 40, 95]], [[names[0], 4, 5, 80], [names[1], 0, 0, 90]], [[names[0], 1, 3, 34], [names[1], 1, 3, 33], [names[2], 7, 8, 88]], [[names[0], 1, 3, 33], [names[1], 7, 8, 87], [names[2], 5, 5, 100]]];
+        function out(s) { var bad = s.filter(function (x) { return x[2] === 0 || x[1] * 100 < x[3] * x[2]; }); return bad.length ? bad.map(function (x) { return x[0] + ": " + (x[2] === 0 ? "nothing measured" : x[1] + " of " + x[2]); }).join("\n") : word; }
+        return { prompt: "Each line is `NAME RIGHT ALL LEAST`: a measure, and the least per cent it needs. For each one below its limit print `NAME: RIGHT of ALL`, or `NAME: nothing measured` when ALL is 0. When none is, print `" + word + "`.",
+          label: names.join(", ") + "; “" + word + "”", params: [word],
+          starter: "bool failed = false;\nstring? line;\nwhile ((line = Console.ReadLine()) is not null && line != \"\")\n{\n    string[] parts = line.Split(' ');\n    int right = int.Parse(parts[1]), all = int.Parse(parts[2]), least = int.Parse(parts[3]);\n}",
+          cases: sets.map(function (s) { return { stdin: s.map(function (x) { return x.join(" "); }).join("\n"), out: out(s) }; }),
+          rules: [],
+          hint: "Compare right * 100 with least * all: whole numbers, and no division by 0. Look at all == 0 first.",
+          answer: "bool failed = false;\nstring? line;\nwhile ((line = Console.ReadLine()) is not null && line != \"\")\n{\n    string[] parts = line.Split(' ');\n    int right = int.Parse(parts[1]), all = int.Parse(parts[2]), least = int.Parse(parts[3]);\n    if (all > 0 && right * 100 >= least * all) continue;\n    failed = true;\n    Console.WriteLine($\"{parts[0]}: {(all == 0 ? \"nothing measured\" : $\"{right} of {all}\")}\");\n}\nif (!failed) Console.WriteLine(\"" + word + "\");" };
+      } }
+  } });
+
 })();
