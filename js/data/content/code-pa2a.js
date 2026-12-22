@@ -768,4 +768,300 @@ print(f"median {np.median(marks):.1f}")` }
         cases: [{ stdin: "", out: mean.toFixed(1) + "\n" + s[2].toFixed(1) }], rules: [uses(/median/, "Use the median.")],
         answer: head + "print(f\"{np.mean(marks):.1f}\")\nprint(f\"{np.median(marks):.1f}\")" }; } }
   } });
+
+  /* ================================================================
+     PA2.4 Drawing with matplotlib
+     The {code} programs run on your own computer only. Each was run with
+     matplotlib 3.10.8 (.venv-pa, Agg backend) and its output pasted.
+     ================================================================ */
+  function py(cap, src) { return { code: { lang: "python", cap: cap, src: src } }; }
+  function out(src) { return { code: { lang: "text", cap: "what it printed", src: src } }; }
+
+  var SRC_line = "import matplotlib.pyplot as plt\n\nweeks = [1, 2, 3, 4, 5, 6]\nhours = [7, 8, 11, 11, 13, 17]\n\nfig, ax = plt.subplots(figsize=(6, 4))\nax.plot(weeks, hours, marker=\"o\")\nax.set_title(\"Study hours rose over six weeks\")\nax.set_xlabel(\"week of term\")\nax.set_ylabel(\"time studied (hours)\")\nax.set_ylim(0, 20)\nfig.savefig(\"hours.png\", dpi=150)\nprint(ax.get_title())\nprint([float(v) for v in ax.get_ylim()])\nwith open(\"hours.png\", \"rb\") as f:\n    head = f.read(24)\nprint(int.from_bytes(head[16:20]), \"x\", int.from_bytes(head[20:24]))\nplt.close(fig)";
+  var OUT_line = "Study hours rose over six weeks\n[0.0, 20.0]\n900 x 600";
+  var SRC_bar = "import matplotlib.pyplot as plt\n\nhours = {\"maths\": 35, \"computing\": 32, \"IT\": 24, \"English\": 18}\nnames = sorted(hours, key=hours.get, reverse=True)\nvalues = [hours[n] for n in names]\n\nfig, ax = plt.subplots()\nbars = ax.bar(names, values, color=\"#0072B2\")\nax.bar_label(bars)\nax.set_title(\"Maths takes the most time\")\nax.set_ylabel(\"hours this term\")\nfig.savefig(\"bars.png\")\nprint([t.get_text() for t in ax.get_xticklabels()])\nprint([int(b.get_height()) for b in bars])\nprint(float(ax.get_ylim()[0]))\nplt.close(fig)";
+  var OUT_bar = "['maths', 'computing', 'IT', 'English']\n[35, 32, 24, 18]\n0.0";
+  var SRC_hist = "import matplotlib.pyplot as plt\n\nmarks = [34, 41, 47, 52, 53, 55, 58, 61, 62, 64, 66, 71, 74, 88]\nfig, ax = plt.subplots()\ncounts, edges, _ = ax.hist(marks, bins=[30, 40, 50, 60, 70, 80, 90],\n                           edgecolor=\"white\")\nax.set_xlabel(\"mark (out of 100)\")\nax.set_ylabel(\"number of pupils\")\nfig.savefig(\"hist.png\")\nprint(counts.astype(int).tolist())\nprint(edges.astype(int).tolist())\nplt.close(fig)";
+  var OUT_hist = "[1, 2, 4, 4, 2, 1]\n[30, 40, 50, 60, 70, 80, 90]";
+  var SRC_scatter = "import matplotlib.pyplot as plt\n\nhours = [2, 3, 4, 5, 6, 7, 8, 9]\nmark = [41, 48, 45, 58, 61, 60, 72, 75]\nfig, ax = plt.subplots()\npoints = ax.scatter(hours, mark, color=\"#0072B2\")\nax.set_xlabel(\"revision (hours a week)\")\nax.set_ylabel(\"mark (out of 100)\")\nfig.savefig(\"scatter.png\")\nprint(len(points.get_offsets()), \"points\")\nplt.close(fig)";
+  var OUT_scatter = "8 points";
+  var SRC_legend = "import matplotlib.pyplot as plt\n\nfig, ax = plt.subplots()\nax.plot([1, 2, 3], [4, 5, 6], label=\"maths\")\nax.plot([1, 2, 3], [3, 3, 5], label=\"computing\")\nlegend = ax.legend(title=\"subject\")\nprint([t.get_text() for t in legend.get_texts()])\nplt.close(fig)";
+  var OUT_legend = "['maths', 'computing']";
+  var SRC_direct = "import matplotlib.pyplot as plt\n\nweeks = [1, 2, 3, 4, 5, 6]\nseries = {\"maths\": [4, 5, 6, 5, 7, 8], \"computing\": [3, 3, 5, 6, 6, 9]}\nstyle = {\"maths\": (\"#0072B2\", \"-\", \"o\"), \"computing\": (\"#D55E00\", \"--\", \"s\")}\n\nfig, ax = plt.subplots(figsize=(6, 4))\nfor name, hours in series.items():\n    colour, dash, mark = style[name]\n    ax.plot(weeks, hours, color=colour, linestyle=dash, marker=mark)\n    ax.text(weeks[-1] + 0.2, hours[-1], name, color=colour, va=\"center\")\nax.set_xlim(0.8, 7.5)\nax.set_ylim(0, 10)\nax.set_xlabel(\"week of term\")\nax.set_ylabel(\"time studied (hours)\")\nfig.savefig(\"subjects.png\")\nprint(len(ax.lines), \"lines\")\nprint([t.get_text() for t in ax.texts])\nprint(ax.get_legend())\nplt.close(fig)";
+  var OUT_direct = "2 lines\n['maths', 'computing']\nNone";
+  var SRC_two = "import matplotlib.pyplot as plt\n\nfig, axes = plt.subplots(1, 2, figsize=(8, 3), sharey=True)\nfor ax, name, hours in zip(axes, [\"maths\", \"computing\"],\n                           [[4, 5, 6, 5, 7, 8], [3, 3, 5, 6, 6, 9]]):\n    ax.plot(range(1, 7), hours)\n    ax.set_title(name)\naxes[0].set_ylabel(\"hours\")\nprint(axes.shape)\nprint(axes[0].get_ylim() == axes[1].get_ylim())\nplt.close(fig)";
+  var OUT_two = "(2,)\nTrue";
+
+  var LINES = (function () {
+    var x = function (w) { return 1 + (w - 1); }, m = [4, 5, 6, 5, 7, 8], c = [3, 3, 5, 6, 6, 9], it = [];
+    [[m, "accent", null, "maths", 8], [c, "accent2", "5 4", "computing", 9]].forEach(function (s) {
+      for (var i = 1; i < 6; i++) it.push({ line: [[x(i), s[0][i - 1]], [x(i + 1), s[0][i]]], c: s[1], w: 2.2, dash: s[2] });
+      for (var j = 0; j < 6; j++) it.push({ pt: [x(j + 1), s[0][j]], c: s[1], r: 3.5 });
+      it.push({ text: [6.15, s[4]], t: s[3], pos: "e", off: 4, c: s[1], b: true });
+    });
+    return { fig: { w: 520, h: 300, x: [0.8, 7.6], y: [0, 10], pad: { r: 40 }, axes: { x: "week", y: "hours", xt: [1, 2, 3, 4, 5, 6], yt: [2, 4, 6, 8, 10], grid: false }, items: it,
+      cap: "The chart the program saves: each line is named at its end. The data is made up." } };
+  })();
+  var BARS = { fig: { w: 640, h: 216, items: barPanel(160, "Maths takes the most time", ["maths", "computing", "IT", "English"], [35, 32, 24, 18], 0, 40),
+    cap: "Hours this term, made up: sorted, from zero, each bar labelled." } };
+
+  var LUM = P`
+def luminance(hexcode):
+    out = 0
+    for i, weight in [(1, 0.2126), (3, 0.7152), (5, 0.0722)]:
+        c = int(hexcode[i:i + 2], 16) / 255
+        c = c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
+        out += weight * c
+    return out
+` + "\n";
+
+  K.add({ concepts: {
+    "da-plotdata": { name: "Data for a chart", lesson: "PA2.4", about: "shape, order and check the numbers to draw" },
+    "da-labels": { name: "Labels and limits", lesson: "PA2.4", about: "titles, units, axis limits and saving" },
+    "da-readable": { name: "Readable colour", lesson: "PA2.4", about: "greyscale, dashes, markers and direct labels" }
+  } });
+
+  K.lesson("PA2.4", {
+    notes: [
+      page("The problem it solves"),
+      { ul: [ "You have the numbers. Now you need a picture you would be happy to show.", "**matplotlib** is Python's main drawing library.", "It does not run in this app: its programs are shown with real output. Run them on your own computer after `pip install matplotlib`." ] },
+      page("Core idea"),
+      { ul: [
+        "A **Figure** is the whole picture. An **Axes** is one set of axes inside it, with its own data.",
+        "`fig, ax = plt.subplots()` makes one of each.",
+        "You call methods on `ax` to draw, and `fig.savefig` to save."
+      ] },
+      py("line.py: a line chart, saved as a file", SRC_line),
+      out(OUT_line),
+      { ul: [ "`plt` is the usual short name for `matplotlib.pyplot`.", "Run from a terminal with no window, matplotlib can still save files.", "`plt.close(fig)` frees the memory when you are done." ] },
+      run("prep", "the numbers to draw, worked out and checked first", P`
+import pandas as pd
+
+log = pd.DataFrame({"week": [1, 1, 2, 2, 3, 3],
+                    "hours": [3, 4, 5, 3, 6, 5]})
+total = log.groupby("week")["hours"].sum()
+x = total.index.tolist()
+y = total.tolist()
+assert len(x) == len(y)
+print(x)
+print(y)`),
+      { ul: [ "`ax.plot(x, y)` needs two lists of the same length, in order.", "Work them out, print them, then draw." ] },
+      page("Rules"),
+      { ul: [
+        "Give every chart a title that says the finding.",
+        "Label both axes, with the unit in brackets.",
+        "Bar charts start at 0.",
+        "Save with `savefig` **before** you call `plt.show()`.",
+        "Never rely on colour alone to tell lines apart."
+      ] },
+      run("label", "a unit in every label", P`
+def label(quantity, unit):
+    return f"{quantity} ({unit})"
+
+print(label("time studied", "hours"))
+print(label("mark", "out of 100"))`),
+      run("limit", "a top for the axis from the data", P`
+import math
+
+for biggest in [17, 20, 35]:
+    top = math.ceil((biggest + 1) / 10) * 10
+    print(biggest, "->", top)`),
+      { ul: [ "`ax.set_ylim(0, top)` uses it. Leave some room above the largest value." ] },
+      run("size", "inches times dots per inch gives pixels", P`
+for size, dpi in [((6, 4), 100), ((6, 4), 150), ((8, 3), 200)]:
+    print(size, dpi, "->", size[0] * dpi, "x", size[1] * dpi)`),
+      { ul: [ "`figsize` is in inches, and the default is 100 dots per inch.", "The line chart above printed 900 x 600 at `dpi=150`." ] },
+      page("Variations"),
+      { h: "Sorted bars with labels" },
+      py("bar.py: sorted, from zero, each bar labelled", SRC_bar),
+      out(OUT_bar),
+      BARS,
+      { ul: [ "`ax.bar` returns the bars, and `bar_label` writes each value on its bar.", "The y axis starts at 0 on its own for bars." ] },
+      run("order", "sort the names by value before you draw", P`
+hours = {"maths": 35, "computing": 32, "IT": 24, "English": 18}
+names = sorted(hours, key=hours.get, reverse=True)
+values = [hours[n] for n in names]
+print(names)
+print(values)`),
+      { h: "Histogram and scatter" },
+      py("hist.py: counts in bins", SRC_hist),
+      out(OUT_hist),
+      { ul: [ "`ax.hist` counts for you, and returns the counts and edges it used." ] },
+      run("counts", "check those counts yourself", P`
+import numpy as np
+
+marks = [34, 41, 47, 52, 53, 55, 58, 61, 62, 64, 66, 71, 74, 88]
+counts, edges = np.histogram(marks, bins=[30, 40, 50, 60, 70, 80, 90])
+print(counts.tolist())`),
+      py("scatter.py: one dot for each pair", SRC_scatter),
+      out(OUT_scatter),
+      run("pairs", "a scatter plot needs pairs that line up", P`
+import numpy as np
+
+hours = [2, 3, 4, 5, 6, 7, 8, 9]
+mark = [41, 48, 45, 58, 61, 60, 72, 75]
+print(len(hours), len(mark))
+print(f"{np.corrcoef(hours, mark)[0, 1]:.2f}")`),
+      { h: "A legend, or labels on the lines" },
+      py("legend.py: label each line, then ask for a legend", SRC_legend),
+      out(OUT_legend),
+      py("direct.py: write the name at the end of each line", SRC_direct),
+      out(OUT_direct),
+      LINES,
+      { ul: [
+        "A **legend** is a key. The reader looks away from the line to it and back.",
+        "A **direct label** sits by its line, so there is nothing to match up.",
+        "`ax.text(x, y, \"name\")` writes at a point of the data. Widen `set_xlim` so the word fits."
+      ] },
+      run("ends", "where each direct label goes", P`
+import pandas as pd
+
+long = pd.DataFrame({"week": [1, 1, 2, 2],
+                     "subject": ["maths", "computing"] * 2,
+                     "hours": [4, 3, 5, 3]})
+wide = long.pivot_table(index="week", columns="subject", values="hours")
+print(wide.iloc[-1].sort_values().to_string())`),
+      { ul: [ "One column of the wide table is one line. Its last value is where its label goes." ] },
+      { h: "Colour everyone can read" },
+      { ul: [ "Some people cannot tell red from green.", "The **Okabe-Ito** colours (blue `#0072B2`, orange `#E69F00`, vermillion `#D55E00` and others) were chosen to stay different for them.", "Also change the line style and the marker, as the program did." ] },
+      run("lum", "how light each colour is, 0 black to 1 white", LUM + "\nfor name, code in [(\"blue\", \"#0072B2\"), (\"vermillion\", \"#D55E00\"),\n                   (\"orange\", \"#E69F00\"), (\"black\", \"#000000\")]:\n    print(f\"{name:<11}{luminance(code):.2f}\")"),
+      { ul: [ "Printed in grey, blue (0.15) and vermillion (0.22) look alike. Dashes and markers still tell them apart.", "This is the **relative luminance** formula used by web accessibility rules." ] },
+      { h: "Two charts side by side" },
+      py("two.py: one row, two columns, one shared y axis", SRC_two),
+      out(OUT_two),
+      { ul: [ "`sharey=True` gives both charts the same scale, so they can be compared." ] },
+      page("Under the hood"),
+      { ul: [ "`plt` keeps track of a current figure, so `plt.plot` also works.", "Using `fig` and `ax` says which chart you mean, which matters as soon as there are two." ] },
+      page("Pitfalls"),
+      { h: "A title left open — SyntaxError" },
+      run("pit-quote", "the quote never closes", P`
+title = "Hours went up
+print(title)`),
+      { h: "A number joined to text — TypeError" },
+      run("pit-str", "use an f-string", P`
+week = 3
+label = "week " + week`),
+      { h: "Lists of different length — ValueError" },
+      run("pit-length", "three x values, two y values", P`
+import numpy as np
+
+x = np.array([1, 2, 3])
+y = np.array([4, 5])
+print(x + y)`),
+      { ul: [ "matplotlib says the same thing from `ax.plot`:" ] },
+      out("ValueError: x and y must have same first dimension, but have shapes (3,) and (2,)"),
+      { h: "Names sorted, values not" },
+      run("pit-pair", "the two lists no longer match", P`
+names = ["pad", "ink", "pen"]
+values = [12, 30, 7]
+print(list(zip(sorted(names), values)))
+pairs = sorted(zip(names, values))
+print(pairs)`),
+      { h: "Dates kept as text" },
+      run("pit-date", "text sorts letter by letter", P`
+days = ["9 Mar", "10 Mar", "2 Mar"]
+print(sorted(days))`),
+      { ul: [ "Draw real dates, so the axis spaces them by time." ] },
+      { h: "A missing key — KeyError" },
+      run("pit-key", "a name with no colour", P`
+colours = {"maths": "#0072B2"}
+print(colours["computing"])`),
+      page("Choosing"),
+      { table: { head: ["To draw", "Call"], rows: [["a line over time", "`ax.plot(x, y)`"], ["amounts by group", "`ax.bar(names, values)`"], ["spread of one number", "`ax.hist(values, bins=...)`"], ["two numbers together", "`ax.scatter(x, y)`"], ["more than one chart", "`plt.subplots(1, 2)`"]] } },
+      page("Connections"),
+      { ul: [ "**Back:** PA2.3 which chart to use; PA2.1 weekly totals and rolling means.", "**Next:** PA2.5 compares many groups with seaborn.", "**Later:** the data capstone puts charts on a dashboard." ] },
+      page("Good practice"),
+      { ul: [ "Prepare the data first, and check it, then draw.", "Save the figure from code, so you can remake it.", "Keep to a few lines on one chart.", "Look at the saved file, not just the code." ] },
+      page("Practise"),
+      { ul: [ "**Tasks:** *Ready to draw* and *Grey-safe colours*." ] },
+      page("Quick reference"),
+      { table: { head: ["You want", "Write"], rows: [["a figure and axes", "`fig, ax = plt.subplots()`"], ["title", "`ax.set_title(\"...\")`"], ["axis labels", "`ax.set_xlabel`, `ax.set_ylabel`"], ["limits", "`ax.set_ylim(0, top)`"], ["a legend", "`label=` then `ax.legend()`"], ["a direct label", "`ax.text(x, y, \"name\")`"], ["values on bars", "`ax.bar_label(bars)`"], ["save", "`fig.savefig(\"a.png\", dpi=150)`"], ["finish", "`plt.close(fig)`"]] } }
+    ],
+    practice: {
+      predict: [
+        { id: "p1", src: "size, dpi = (5, 3), 200\nprint(size[0] * dpi, size[1] * dpi)", why: "5 inches and 3 inches at 200 dots per inch.", concepts: ["da-labels"] },
+        { id: "p2", src: "hours = {\"art\": 4, \"IT\": 9, \"maths\": 6}\nprint(sorted(hours, key=hours.get, reverse=True))", why: "Sorted by value, largest first.", concepts: ["da-plotdata"] },
+        { id: "p3", src: LUM + "print(luminance(\"#ffffff\") > luminance(\"#000000\"))\nprint(f\"{luminance('#ffffff'):.1f}\")", why: "White is 1 and black is 0.", concepts: ["da-readable"] }
+      ],
+      fill: [ { id: "f1", q: "Fill the gap to put the unit on the label.", src: "quantity, unit = \"time\", \"hours\"\nprint(f\"{quantity} (@@)\")", out: "time (hours)", answer: "{unit}", concepts: ["da-labels"] } ],
+      bug: [ { id: "b1", q: "Each value should stay with its own name.", src: "names = [\"pen\", \"ink\"]\nvalues = [7, 30]\nprint(dict(zip(sorted(names), values)))", out: "{'ink': 30, 'pen': 7}", fixedText: "prints {'ink': 30, 'pen': 7}", why: "Sort the pairs together, not the names alone.", concepts: ["da-plotdata"] } ]
+    },
+    flashcards: [
+      ["What is an Axes in matplotlib?", "One set of axes in a figure, where you draw."],
+      ["Make one figure and one axes?", "`fig, ax = plt.subplots()`"],
+      ["Save a picture at 150 dots per inch?", "`fig.savefig(\"a.png\", dpi=150)`"],
+      ["Name the two parts of a good axis label.", "What is measured, and its unit."],
+      ["Why use dashes as well as colour?", "Colours can look alike in grey or to some readers."],
+      ["What is a direct label?", "The line's name written beside it, instead of a legend."],
+      ["Save or show first?", "Save first, then show."]
+    ],
+    quiz: [
+      { q: "`ax.plot` is given 3 x values and 2 y values. It…", opts: ["raises ValueError", "draws two points only", "pads y with a zero", "draws nothing quietly"], ans: 0, why: "Lengths must match." },
+      { q: "A figure of 6 by 4 inches at 100 dpi is…", opts: ["6 x 4 pixels", "60 x 40 pixels", "600 x 400 pixels", "1000 x 800 pixels"], ans: 2, why: "Inches times dots per inch." },
+      { q: "Which is better than a legend for two lines?", opts: ["no names at all, only colour", "the name at the end of each line", "one very long title instead", "a second y axis for one"], ans: 1, why: "Nothing to match up." },
+      { q: "Which stays readable when printed in grey?", opts: ["red and green solid lines", "blue and vermillion solid lines", "two shades of the same blue", "a solid line and a dashed one"], ans: 3, why: "The style does not depend on colour." }
+    ]
+  });
+
+  K.add({ tasks: {
+    "PA2.4-ready": { lesson: "PA2.4", title: "Ready to draw", tier: "warm-up", minutes: 14, concepts: ["da-plotdata", "da-labels"], requires: ["py-input"],
+      statement: ["Read a number `n`, then `n` lines, each a subject and a whole number of hours.", "Print the names as a list, largest hours first (equal hours: name A to Z), then the hours in the same order, then the top of the y axis: the next multiple of 10 **above** the largest value.", "Last, print the y label `time studied (hours)`."],
+      starter: "n = int(input())\n",
+      examples: [{ stdin: "3\nart 4\nmaths 12\nIT 9", out: "['maths', 'IT', 'art']\n[12, 9, 4]\n20\ntime studied (hours)" }],
+      hidden: [{ stdin: "2\nb 30\na 30", out: "['a', 'b']\n[30, 30]\n40\ntime studied (hours)" }, { stdin: "1\nx 9", out: "['x']\n[9]\n10\ntime studied (hours)" }, { stdin: "3\np 0\nq 19\nr 20", out: "['r', 'q', 'p']\n[20, 19, 0]\n30\ntime studied (hours)" }],
+      hints: ["Keep (name, hours) pairs and sort with key=lambda p: (-p[1], p[0]).", "The next multiple of 10 above v is (v // 10 + 1) * 10.", "[p[0] for p in rows] gives the names."],
+      answer: P`
+n = int(input())
+rows = []
+for _ in range(n):
+    name, hours = input().split()
+    rows.append((name, int(hours)))
+rows.sort(key=lambda p: (-p[1], p[0]))
+print([p[0] for p in rows])
+print([p[1] for p in rows])
+print((rows[0][1] // 10 + 1) * 10)
+print("time studied (hours)")` },
+    "PA2.4-grey": { lesson: "PA2.4", title: "Grey-safe colours", tier: "core", minutes: 18, concepts: ["da-readable"], requires: ["py-input"],
+      statement: ["`grey.py` is beside your program with `luminance(hexcode)`, which gives 0 (black) to 1 (white).", "Read a number `n`, then `n` lines, each a name and a colour such as `blue #0072B2`.", "Print each name and its luminance to two decimal places, darkest first.", "Then, for each neighbouring pair in that order whose luminances differ by less than 0.1, print `add a marker: a and b` (darker name first). If there are none, print `all distinct`."],
+      fs: { "grey.py": LUM },
+      starter: "from grey import luminance\n\nn = int(input())\n",
+      examples: [{ stdin: "3\norange #E69F00\nblue #0072B2\nvermillion #D55E00", out: "blue 0.15\nvermillion 0.22\norange 0.42\nadd a marker: blue and vermillion" }],
+      hidden: [{ stdin: "2\nwhite #ffffff\nblack #000000", out: "black 0.00\nwhite 1.00\nall distinct" }, { stdin: "3\nb #808080\nc #7f7f7f\na #000000", out: "a 0.00\nc 0.21\nb 0.22\nadd a marker: c and b" }],
+      hints: ["Store (luminance, name) pairs and sort them.", "Compare each item with the next: for a, b in zip(rows, rows[1:]).", "Keep a flag, or a list, so you know whether anything was close."],
+      answer: P`
+from grey import luminance
+
+n = int(input())
+rows = []
+for _ in range(n):
+    name, code = input().split()
+    rows.append((luminance(code), name))
+rows.sort()
+for lum, name in rows:
+    print(f"{name} {lum:.2f}")
+close = False
+for a, b in zip(rows, rows[1:]):
+    if b[0] - a[0] < 0.1:
+        close = True
+        print(f"add a marker: {a[1]} and {b[1]}")
+if not close:
+    print("all distinct")` }
+  } });
+
+  K.add({ cards: {
+    "pa24-order": { lesson: "PA2.4", kind: "write", concepts: ["da-plotdata"], vary: function (r) {
+      var names = pick(r, [["tea", "cake", "soup"], ["art", "PE", "maths"], ["ant", "bee", "owl"]]), v = some(r, 3, 1, 9).map(function (x, i) { return x + i * 10; });
+      var k = r(3), w = v.slice(k).concat(v.slice(0, k));
+      var head = "data = {\"" + names[0] + "\": " + w[0] + ", \"" + names[1] + "\": " + w[1] + ", \"" + names[2] + "\": " + w[2] + "}\n";
+      var order = [0, 1, 2].sort(function (i, j) { return w[j] - w[i]; }).map(function (i) { return w[i]; });
+      return { prompt: "Print the values as a list, in the order a sorted bar chart draws them (largest first).", starter: head,
+        cases: [{ stdin: "", out: "[" + order.join(", ") + "]" }], rules: [uses(/sorted|sort\(/, "Sort them.")],
+        answer: head + "print(sorted(data.values(), reverse=True))" }; } },
+    "pa24-pixels": { lesson: "PA2.4", kind: "predict", concepts: ["da-labels"], vary: function (r) {
+      var w = 4 + r(5), h = 2 + r(4), dpi = pick(r, [100, 150, 200]);
+      return { prompt: "A figure is " + w + " by " + h + " inches, saved at " + dpi + " dpi. What does this print?", src: "w, h, dpi = " + w + ", " + h + ", " + dpi + "\nprint(f\"{w * dpi} x {h * dpi}\")", why: "Inches times dots per inch." }; } },
+    "pa24-grey": { lesson: "PA2.4", kind: "predict", concepts: ["da-readable"], vary: function (r) {
+      var a = 10 + r(60), gap = pick(r, [2, 4, 6, 15, 30, 40]), x = a / 100, y = (a + gap) / 100;
+      return { prompt: "Two colours have these luminances. Will they need a second cue in grey? What does it print?", src: "a, b = " + x + ", " + y + "\nprint(\"add a marker\" if abs(a - b) < 0.1 else \"distinct\")", why: gap < 10 ? "The gap is under 0.1." : "The gap is well over 0.1." }; } }
+  } });
 })();
