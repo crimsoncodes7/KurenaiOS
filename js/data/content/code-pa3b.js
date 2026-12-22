@@ -1996,7 +1996,7 @@ date,subject,forecast,recalled
     fs: TERM,
     quiz: [
       { q: "`df.drop_duplicates()` is run before the text is tidied. `Maths` and `maths ` in two copies of one row…", opts: ["count as one row", "stop the program", "stay as two rows", "both disappear"], ans: 2, lesson: "PA1.5", why: "They are different text. Tidy first, then look for repeats." },
-      { q: "You group by week, and nothing was studied in half term. That week…", opts: ["is missing until you add it", "shows as 0", "shows as NaN", "joins the week before"], ans: 0, lesson: "PA2.1", why: "groupby only knows the weeks it meets. Reindex over every week, with 0 for none." },
+      { q: "You group by week, and nothing was studied in half term. That week…", opts: ["is missing until you add it", "shows as 0", "shows as NaN", "joins the week before"], ans: 0, lesson: "PA1.8", why: "groupby only knows the weeks it meets. Reindex over every week, with 0 for none." },
       { q: "Of 100 cards, 80 were recalled. A rough 95% interval for the true share is…", opts: ["79% to 81%", "60% to 100%", "76% to 84%", "72% to 88%"], ans: 3, lesson: "PA3.5", why: "1.96 × √(0.8 × 0.2 / 100) is about 0.08." },
       { q: "Within each subject, more time goes with better marks. All together, r is close to 0. Why?", opts: ["The sums must be wrong", "The subject with most time has the lowest marks", "There are too many marks", "r cannot be used twice"], ans: 1, lesson: "PA3.4", why: "The subject is a confounder. Compare like with like: one subject at a time." },
       { q: "The best first line for a summary is…", opts: ["what you found, with its number", "how the files were cleaned", "which library you used", "the limits of the data"], ans: 0, lesson: "PA3.7", why: "The finding first. The rest supports it." }
@@ -2064,12 +2064,12 @@ date,subject,forecast,recalled
         ["`help`", "`Commands: load <term>, subjects, weeks, recall, marks, summary, help, quit`"],
         ["`quit`", "`Goodbye.` and the program ends"]
       ] } },
-      { ul: [ "A command may be in capitals. A blank line is ignored. When the input runs out, the program ends quietly.", "Extra spaces between words or numbers matter only at the start of a line and inside it: match the layout below." ] },
+      { ul: [ "A command may be in capitals. A blank line is ignored. When the input runs out, the program ends quietly.", "Spaces at the end of a line do not matter. All the others do: match the layout below." ] },
       { h: "The layout" },
       { table: { head: ["Line", "How it is spaced"], rows: [
         ["`subjects`", "name left-aligned in 10, time right-aligned in 9, share in 5, sessions in 4, then ` sessions`"],
         ["`weeks`", "the date, then the time right-aligned in 9"],
-        ["`recall`", "band left-aligned in 14, cards right-aligned in 3, then ` cards, forecast `…"],
+        ["`recall`", "band left-aligned in 14, cards right-aligned in 3, then ` cards, forecast `…; or the band, then `no cards`"],
         ["`marks`", "name left-aligned in 10, marks right-aligned in 3, then ` marks, mean `…"]
       ] } },
       { ul: [
