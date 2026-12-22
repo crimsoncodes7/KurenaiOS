@@ -2037,4 +2037,676 @@ record Book(string Title, int Pages, decimal Price);` }
       } }
   } });
 
+  /* ================================================================
+     D1.13 Source generators, a taste
+     ================================================================ */
+  K.add({ concepts: {
+    "generated-half": { name: "Your half and the generated half", lesson: "D1.13", about: "partial classes, methods and properties: one type in two files" },
+    "generator-output": { name: "Writing code as text", lesson: "D1.13", about: "facts about a type go in, a C# file comes out" },
+    "generator-steps": { name: "When a generator runs again", lesson: "D1.13", about: "only when the facts it took from your code have changed" },
+    "generated-or-reflected": { name: "Generator or reflection?", lesson: "D1.13", about: "work done once in the build, or each time the program runs" }
+  } });
+  lesson("D1.13", {
+    notes: [
+      page("The problem it solves"),
+      { ul: [
+        "`Describe` in D1.11 prints any object. It pays for that while the program runs: it looks properties up by name and boxes their values, and in a trimmed app it may find nothing.",
+        "Written by hand, `$\"Title = {Title}, Pages = {Pages}\"` is fast and checked by the compiler. But forty classes need forty of them, and one is always out of date.",
+        "A **source generator** writes them for you. It is a small program that the **compiler** runs during the build. It reads your code and adds more C# files to it."
+      ] },
+      page("Core idea"),
+      { ul: [
+        "This is `Program.cs` in a project that uses a generator. `Describe` is not written anywhere in it."
+      ] },
+      cs("Program.cs: what you write", C`var book = new Book { Title = "Dune", Pages = 412 };
+Console.WriteLine(book.Describe());
+
+[Describe]
+partial class Book
+{
+    public string Title { get; init; } = "";
+    public int Pages { get; init; }
+}`),
+      cs("Book.g.cs: what the generator wrote, in a real build", C`partial class Book
+{
+    public string Describe() => $"Title = {Title}, Pages = {Pages}";
+}`),
+      { ul: [
+        "`partial` means: this class may have more parts, in other files. The compiler joins them into **one** class. That is how generated code gets inside yours.",
+        "The generated file is ordinary C#. You can read it, and step into it with the debugger. It ends in `.g.cs` by custom.",
+        "A generator cannot run in this app, since it lives inside the compiler of a real build. In this lesson the programs you can run have the generated half **written by hand**, below the line that names its file."
+      ] },
+      run("halves", "the same two halves in one file", C`var book = new Book { Title = "Dune", Pages = 412 };
+Console.WriteLine(book.Describe());
+
+partial class Book
+{
+    public string Title { get; init; } = "";
+    public int Pages { get; init; }
+}
+
+// ---- Book.g.cs ----
+partial class Book
+{
+    public string Describe() => $"Title = {Title}, Pages = {Pages}";
+}`),
+      page("Rules"),
+      { table: { head: ["A source generator", ""], rows: [
+        ["can read your code, with the types worked out", "names, members, attributes, constants"],
+        ["can read other files that the project hands it", "a list of colours in JSON, for instance"],
+        ["can **add** C# files", "the only thing it produces"],
+        ["cannot change or remove your code", "which is why your class must say `partial`"],
+        ["cannot see what another generator wrote", "each gets the same code, in no fixed order"],
+        ["cannot know a value from the running program", "it has finished before the program starts"]
+      ] } },
+      { h: "Partial members" },
+      run("partial", "one half says what it is, the other says what it does", C`var song = new Song();
+song.Changed += name => Console.WriteLine($"{name} changed");
+song.Title = "Theme";
+song.Title = "Theme";
+song.Rename("Outro");
+
+partial class Song
+{
+    public event Action<string>? Changed;
+    public partial string Title { get; set; }
+
+    public void Rename(string title)
+    {
+        OnRenaming(title);
+        Title = title;
+    }
+    partial void OnRenaming(string title);
+}
+
+// ---- Song.g.cs ----
+partial class Song
+{
+    public partial string Title
+    {
+        get => field ?? "";
+        set
+        {
+            if (field == value) return;
+            field = value;
+            Changed?.Invoke(nameof(Title));
+        }
+    }
+}`),
+      { ul: [
+        "A **partial property** (C# 13) or a partial method with an access word such as `public` **must** be written in the other half (CS8795).",
+        "A partial method that is `void`, with no access word, **may** be left out. Then the call disappears too: `OnRenaming` was never written, and nothing happens. Generators leave such hooks for you to fill in.",
+        "`field` is the hidden field of the property (C# 14). The halves of a member must agree in types and access words."
+      ] },
+      page("Variations"),
+      { h: "The whole generator" },
+      { ul: [ "This is all of it: the one that wrote `Book.g.cs`. It was built with .NET 10 and the package `Microsoft.CodeAnalysis.CSharp` 5.0.0." ] },
+      cs("DescribeGenerator.cs", C`using System.Linq;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+
+[Generator]
+public sealed class DescribeGenerator : IIncrementalGenerator
+{
+    public void Initialize(IncrementalGeneratorInitializationContext context)
+    {
+        // 1. add the attribute itself, so that [Describe] exists
+        context.RegisterPostInitializationOutput(c =>
+            c.AddSource("DescribeAttribute.g.cs", "class DescribeAttribute : System.Attribute { }"));
+
+        // 2. find the classes that carry it, and keep the facts we need
+        var models = context.SyntaxProvider.ForAttributeWithMetadataName(
+            "DescribeAttribute",
+            predicate: (node, _) => node is ClassDeclarationSyntax,
+            transform: (found, _) => Read((INamedTypeSymbol)found.TargetSymbol));
+
+        // 3. write one file for each
+        context.RegisterSourceOutput(models, (c, m) => c.AddSource($"{m.Type}.g.cs", Write(m)));
+    }
+
+    static Model Read(INamedTypeSymbol type) =>
+        new(type.Name, string.Join(" ", type.GetMembers().OfType<IPropertySymbol>().Select(p => p.Name)));
+
+    static string Write(Model m)
+    {
+        var parts = m.Properties.Split(' ').Select(p => $"{p} = {{{p}}}");
+        return $$"""
+            partial class {{m.Type}}
+            {
+                public string Describe() => $"{{string.Join(", ", parts)}}";
+            }
+            """;
+    }
+}
+
+record struct Model(string Type, string Properties);`),
+      { ul: [
+        "`Initialize` generates nothing. It describes **steps**: find, read, write. The compiler runs the steps it needs.",
+        "`INamedTypeSymbol` is the compiler's own description of a type: `GetMembers`, `Name`, attributes. It is much like `Type` in reflection, but the program does not exist yet.",
+        "`Read` keeps two strings and lets go of the symbol. *Under the hood* says why."
+      ] },
+      cs("how the app's project refers to it", C`<ItemGroup>
+  <ProjectReference Include="../Gen/Gen.csproj"
+                    OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+</ItemGroup>`),
+      { ul: [ "A generator is a project of its own, built for `netstandard2.0`. It runs in the build and is not part of the finished app. A NuGet package can bring one too." ] },
+      { h: "Writing code with raw strings" },
+      run("write", "the Write step alone, as an ordinary program", C`Console.WriteLine(Write("Mug", "Colour", "Ml"));
+
+static string Write(string type, params string[] properties)
+{
+    var parts = properties.Select(p => $"{p} = {{{p}}}");
+    return $$"""
+        partial class {{type}}
+        {
+            public string Describe() => $"{{string.Join(", ", parts)}}";
+        }
+        """;
+}`),
+      { ul: [
+        "In a `$$\"\"\"…\"\"\"` string a value goes in **two** braces. Single braces are plain text, which C# code is full of.",
+        "The spaces in front of the closing `\"\"\"` are taken off every line, so the text can be indented with your code.",
+        "In `$\"{p} = {{{p}}}\"` the outer `{{` and `}}` each write one brace, and the middle `{p}` is the value."
+      ] },
+      { h: "A switch in place of a lookup" },
+      run("enum", "an enum's name, as a generator would write it", C`var light = Light.Amber;
+string text = "";
+Console.WriteLine($"ToString: {(Bytes(() => { text = light.ToString(); }) == 0 ? "nothing" : "allocates")}");
+Console.WriteLine($"ToText: {(Bytes(() => { text = light.ToText(); }) == 0 ? "nothing" : "allocates")}");
+Console.WriteLine($"{text} {((Light)9).ToText()}");
+${BYTES}
+
+enum Light { Red, Amber, Green }
+
+// ---- LightText.g.cs ----
+static class LightText
+{
+    public static string ToText(this Light value) => value switch
+    {
+        Light.Red => "Red",
+        Light.Amber => "Amber",
+        Light.Green => "Green",
+        _ => value.ToString()
+    };
+}`),
+      { ul: [ "An extension class can be generated for a type that is **not** partial. An enum cannot be." ] },
+      { h: "A table of commands" },
+      run("table", "D1.11 searched the assembly; here the list is already there", C`foreach (var (name, make) in Commands.All)
+{
+    Console.Write($"{name}: ");
+    make().Run();
+}
+
+interface ICommand { void Run(); }
+class Bye : ICommand { public void Run() => Console.WriteLine("so long"); }
+class Hello : ICommand { public void Run() => Console.WriteLine("good day"); }
+
+// ---- Commands.g.cs ----
+static class Commands
+{
+    public static readonly (string Name, Func<ICommand> Make)[] All =
+    [
+        ("Bye", () => new Bye()),
+        ("Hello", () => new Hello())
+    ];
+}`),
+      { ul: [ "Nothing is searched at start-up. And `new Hello()` is a real use of the class, so a trimmed app keeps it." ] },
+      { h: "Generators you already have" },
+      cs("two that come with .NET", C`static partial class Codes
+{
+    [GeneratedRegex("^[A-Z][0-9]{2}$")]
+    public static partial Regex Room();
+}
+
+[JsonSerializable(typeof(Book))]
+partial class BookJson : JsonSerializerContext;
+
+Console.WriteLine(Codes.Room().IsMatch("B12"));
+Console.WriteLine(JsonSerializer.Serialize(new Book("Dune", 412), BookJson.Default.Book));`),
+      cs("from the file that [GeneratedRegex] wrote", C`if ((uint)slice.Length < 3 ||
+    !char.IsAsciiLetterUpper(slice[0]) || // Match a character in the set [A-Z].
+    !char.IsAsciiDigit(slice[1]) || // Match a character in the set [0-9] exactly 2 times.
+    !char.IsAsciiDigit(slice[2]))
+{
+    return false; // The input didn't match.
+}`),
+      { ul: [
+        "`new Regex(…)` reads its pattern while the program runs. `[GeneratedRegex]` reads it in the build, and a mistake in the pattern becomes a build error.",
+        "`BookJson` holds generated code that reads and writes a `Book`, so `System.Text.Json` needs no reflection for it (11.2).",
+        "Your editor can open the generated file: go to the implementation of `Room`."
+      ] },
+      page("Under the hood"),
+      { h: "Where it fits in the build" },
+      txt("one build, from left to right", C`your files ──> compiler reads them ──> generators ──> extra .g.cs files
+     │                                                   │
+     └──────────────────> compiled together <────────────┘ ──> App.dll`),
+      { ul: [
+        "The editor runs generators as well, as you type or save. That is how `book.Describe()` can be suggested before you have built anything. It is also why a generator must be quick.",
+        "By default the files stay in memory. `<EmitCompilerGeneratedFiles>true</EmitCompilerGeneratedFiles>` in the project also saves them under `obj/…/generated/`."
+      ] },
+      { h: "Only when the facts have changed" },
+      run("model", "a new model after each edit; most of them equal the last", C`Model last = new("", "");
+int written = 0;
+foreach (Model now in new Model[] { new("Book", "Title Pages"), new("Book", "Title Pages"), new("Book", "Title Pages Price") })
+{
+    if (now == last) { Console.WriteLine("same facts: keep the file"); continue; }
+    last = now;
+    written++;
+    Console.WriteLine($"write {now.Type}.g.cs with {now.Properties}");
+}
+Console.WriteLine($"{written} written");
+
+record struct Model(string Type, string Properties);`),
+      { ul: [
+        "**Incremental** means: after a change the compiler runs `Read` again only where it might matter, and compares the new model with the last one by `Equals`. If they are equal, it keeps the old file.",
+        "So a model must be small and compare **by value**: a record of strings and numbers. A symbol or a piece of syntax would be different each time.",
+        "The older interface `ISourceGenerator` is deprecated. New generators implement `IIncrementalGenerator`."
+      ] },
+      page("Pitfalls"),
+      { h: "The class is not partial — CS0260" },
+      run("pit-partial", "two classes called Book, and only one is willing to share", C`Console.WriteLine(new Book().Describe());
+
+class Book { public string Title => "Dune"; }
+
+// ---- Book.g.cs ----
+partial class Book { public string Describe() => $"Title = {Title}"; }`),
+      "Write `partial class Book`. If the class sits inside another one, the outer class must be partial too.",
+      { h: "Nobody wrote the other half — CS8795" },
+      run("pit-missing", "a promise with nothing behind it", C`Console.WriteLine(Codes.Rule());
+
+static partial class Codes
+{
+    public static partial string Rule();
+}`),
+      "With `[GeneratedRegex]` this means that the generator did not run or refused: the attribute is missing, the generator is not referenced, or there is another error further up. Read the **first** error, not this one.",
+      { h: "You wrote it as well — CS0111" },
+      run("pit-twice", "the generated member meets one of the same name", C`Console.WriteLine("never built");
+
+partial class Book { public string Describe() => "mine"; }
+
+// ---- Book.g.cs ----
+partial class Book { public string Describe() => "generated"; }`),
+      "A generator can only add, so it cannot step aside by itself. A good one looks first, and leaves out what you have written.",
+      { h: "A model that is never equal" },
+      run("pit-array", "an array compares by reference, even inside a record", C`var before = new Model("Book", ["Title", "Pages"]);
+var after = new Model("Book", ["Title", "Pages"]);
+Console.WriteLine(before == after ? "keep the file" : "write it again");
+
+record Model(string Type, string[] Properties);`),
+      "It works, and it is slow: the file is written again after every edit. Join the names into one string, or compare the items yourself (D1.5, *Same items, not equal*).",
+      { h: "A value that the generator never saw — SwitchExpressionException" },
+      run("pit-value", "the switch was complete when it was written", C`Console.WriteLine(Light.Red.ToText());
+Console.WriteLine(((Light)7).ToText());
+
+enum Light { Red, Green }
+
+// ---- LightText.g.cs ----
+static class LightText
+{
+    public static string ToText(this Light value) => value switch
+    {
+        Light.Red => "Red",
+        Light.Green => "Green"
+    };
+}`),
+      "Generated code still meets values from the running program. An enum may hold any number, so the last arm should be `_ => value.ToString()`.",
+      page("Choosing"),
+      { table: { head: ["", "Reflection", "Compiled tree (D1.12)", "Source generator"], rows: [
+        ["Works out the members", "each time, or once if you keep them", "once, while running", "in the build"],
+        ["Cost of a call", "high, and boxes", "close to normal code", "normal code"],
+        ["Types from a plug-in or a file", "yes", "yes", "no: only what is compiled with it"],
+        ["Trimmed and Native AOT apps", "needs care", "interpreted, needs care", "yes"],
+        ["A mistake shows", "while running", "while running", "in the build"],
+        ["Work to write one", "a few lines", "a page", "a project of its own"]
+      ] } },
+      { ul: [
+        "First **use** the generators that exist: regex, JSON, logging, and the MVVM one of T2.9.",
+        "Write one when many types need the same dull code, and it must be fast or trimmed. For three classes, write the code by hand."
+      ] },
+      page("Connections"),
+      { ul: [
+        "**Back:** 7.5 one type, one file, which `partial` relaxes; D1.5 value equality; D1.11 reflection; D1.12 compiled getters; 5.8 regular expressions.",
+        "**Next:** 11.2 JSON; T2.9 `[ObservableProperty]`, which writes a property like *Song.Title* above.",
+        "**AQA:** 4.6.3.1 types of program translator: a compiler translates source code before the program runs. A generator is a step inside it."
+      ] },
+      page("Good practice"),
+      { ul: [
+        "Read the generated file once. It is part of your program, and it is the best way to learn what a generator does.",
+        "Do not edit a `.g.cs` file: the next build writes it again.",
+        "Start a generator from the code you want. Write it by hand for one class, test that, and only then turn it into text.",
+        "Keep `Read` and `Write` apart. `Write` takes facts and returns a string, so it can be tested with no compiler at all."
+      ] },
+      page("Practise"),
+      { ul: [ "**Tasks:** *Write the generated half*, *A generator's Write step* and *Has anything changed?*." ] },
+      page("Quick reference"),
+      run("qr", "your half, the generated half", C`Console.WriteLine($"{new Point { X = 3 }} {Point.Members}");
+
+partial class Point
+{
+    public int X { get; init; }
+    public static partial string Members { get; }
+}
+
+// ---- Point.g.cs ----
+partial class Point
+{
+    public static partial string Members => "X";
+    public override string ToString() => $"X = {X}";
+}`),
+      { ul: [
+        "Your half: `[Attribute] partial class X`. The generated half: `X.g.cs`.",
+        "`[GeneratedRegex(\"…\")] static partial Regex Name();` · `[JsonSerializable(typeof(X))] partial class C : JsonSerializerContext;`",
+        "A generator: `[Generator] class G : IIncrementalGenerator`, with find, read, write.",
+        "It only adds. It runs in the build. Its model compares by value."
+      ] },
+      { table: { head: ["Error", "Means", "Page"], rows: [
+        ["CS0260", "your class does not say `partial`", "Pitfalls"],
+        ["CS8795", "the generated half is missing", "Pitfalls"],
+        ["CS0111", "both halves wrote the same member", "Pitfalls"],
+        ["SwitchExpressionException", "generated code met a value it has no arm for", "Pitfalls"]
+      ] } }
+    ],
+    practice: {
+      predict: [
+        { id: "p1", src: C`var d = new Door();
+d.Open();
+Console.WriteLine(d.Log);
+
+partial class Door
+{
+    public string Log { get; private set; } = "";
+    public void Open() { BeforeOpen(); Log += "open"; AfterOpen(); }
+    partial void BeforeOpen();
+    partial void AfterOpen();
+}
+
+partial class Door
+{
+    partial void AfterOpen() => Log += "!";
+}`, why: "BeforeOpen was never written, so the compiler leaves its call out. AfterOpen was, and it runs.", concepts: ["generated-half"] },
+        { id: "p2", src: C`var a = new Facts("Book", "Title Pages");
+var b = new Facts("Book", "Title " + "Pages");
+var c = new Listed("Book", ["Title"]);
+var d = c with { };
+var e = new Listed("Book", ["Title"]);
+Console.WriteLine($"{a == b} {c == d} {c == e}");
+
+record Facts(string Type, string Names);
+record Listed(string Type, string[] Names);`, why: "Strings compare by content. An array compares by reference: d shares c's array, and e has another one.", concepts: ["generator-steps"] },
+        { id: "p3", src: C`string name = "Size";
+Console.WriteLine($$"""
+    if ({{name}} > 0) { Show($"{{{name}}}"); }
+    """);`, why: "Two braces hold a value. With three, the outermost one on each side is ordinary text.", concepts: ["generator-output"] }
+      ],
+      fill: [
+        { id: "f1", q: "Fill the gap so that the class accepts its generated half.", src: C`Console.WriteLine(new Mug { Ml = 300 }.Describe());
+
+@@ class Mug { public int Ml { get; init; } }
+
+// ---- Mug.g.cs ----
+partial class Mug { public string Describe() => $"Ml = {Ml}"; }`, out: "Ml = 300", answer: "partial", concepts: ["generated-half"] },
+        { id: "f2", q: "Fill the gap so that the text is a line of C#: case Red: return 1;", src: C`string name = "Red";
+int points = 1;
+Console.WriteLine($$"""case @@: return {{points}};""");`, out: "case Red: return 1;", answer: "{{name}}", concepts: ["generator-output"] }
+      ],
+      bug: [
+        { id: "b1", q: "The facts are the same twice, so it should write the file once: 1.", src: C`Model? last = null;
+int written = 0;
+foreach (string source in new[] { "Title Pages", "Title Pages" })
+{
+    var now = new Model("Book", source.Split(' '));
+    if (now != last) written++;
+    last = now;
+}
+Console.WriteLine(written);
+
+record Model(string Type, string[] Names);`, out: "1", fixedText: "prints 1", why: "Each Split gives another array, and arrays compare by reference. Keep the names in one string: Model(string Type, string Names).", concepts: ["generator-steps"] },
+        { id: "b2", q: "The class was renamed from Cup to Mug, and the text in the generated half was not. A generator would have kept up. It should print Mug: 300.", src: C`Console.WriteLine(new Mug(300).Describe());
+
+partial class Mug(int ml) { public int Ml => ml; }
+
+// ---- written by hand, long ago ----
+partial class Mug { public string Describe() => $"Cup: {Ml}"; }`, out: "Mug: 300", fixedText: "prints Mug: 300", why: "Write nameof(Mug), so that a rename reaches it. Generated code is made again from the real name in each build.", concepts: ["generated-or-reflected"] }
+      ]
+    },
+    flashcards: [
+      ["What is a source generator?", "A program that the compiler runs during the build. It reads your code and adds C# files to it."],
+      ["Can a source generator change a method you wrote?", "No. It can only add files."],
+      ["What does `partial` do for a class?", "It lets one class be written in several parts, which the compiler joins into one."],
+      ["What happens to the call of a partial void method that nobody wrote?", "The compiler leaves the call out. This works only without an access word such as public."],
+      ["What does CS8795 usually mean next to `[GeneratedRegex]`?", "The generator did not write its half: look for the first error, or for a missing reference."],
+      ["Why must a generator's model compare by value?", "The compiler compares it with the last one. If they are equal, the old file is kept and no work is done."],
+      ["What does a source generator know about values in the running program?", "Nothing. It has finished before the program starts."],
+      ["When is reflection still the right choice?", "For types that are not known when you build, such as those of a plug-in."],
+      ["How do you write a value inside a `$$\"\"\"` string?", "In two braces: `{{name}}`. Single braces are plain text."],
+      ["What is `BookJson.Default.Book` for?", "It hands System.Text.Json generated code for Book, so that no reflection is needed."]
+    ],
+    quiz: [
+      { q: "When does the code of a source generator run?", opts: ["when the app starts", "in the build and the editor", "at the first call", "when a type is loaded"], ans: 1, why: "The compiler runs it, also while you type. The finished app holds only what it wrote." },
+      { q: "A generator should add a method to `class Order`, which is not partial. What can it do?", opts: ["add the word partial to it", "write a second class Order", "generate an extension method", "replace the file"], ans: 2, why: "It can only add files. An extension method lives in a class of its own, so Order need not be partial." },
+      { q: "Your app loads plug-ins from a folder and lists their commands. Which tool finds the commands?", opts: ["a source generator", "a partial class", "a generic constraint", "reflection"], ans: 3, why: "The plug-ins do not exist when the app is built, so only code that looks while running can find them." },
+      { q: "`record Model(string Name, string[] Members)` is a generator's model. What is wrong with it?", opts: ["it is never equal to the last one", "a record cannot hold an array", "it must be a struct", "it has no attribute"], ans: 0, why: "The array compares by reference, so each change in the editor looks like new facts and the file is written again." },
+      { q: "What is the main reason that generated JSON code suits a trimmed app?", opts: ["it is shorter than reflection", "it needs no attributes at all", "it names each member in real code", "it is loaded from another file"], ans: 2, why: "The trimmer keeps what the code visibly uses. A property found only by a name in a string looks unused." }
+    ]
+  });
+  K.add({ tasks: {
+    "D1.13-half": { lesson: "D1.13", title: "Write the generated half", tier: "core", minutes: 20, concepts: ["generated-half", "generated-or-reflected"],
+      statement: ["Be the generator. `Book` and `Mug` in the starter each promise a static property `Header` and a method `ToCsv()`. Below the line, write the other half of each class.", "`Header` is the property names, joined by commas. `ToCsv()` gives the values in the same order: a text in double quotes, a number as it is, a `bool` as `1` or `0`. The code must be plain and direct: no reflection and no loop.", "The starter compares your work with a version that uses reflection, and says whether they agree."],
+      starter: C`string? line;
+while ((line = Console.ReadLine()) is not null && line != "")
+{
+    string[] p = line.Split(' ');
+    if (p[0] == "book") Show(new Book { Title = p[1], Pages = int.Parse(p[2]) }, Book.Header, b => b.ToCsv());
+    else Show(new Mug { Colour = p[1], Ml = int.Parse(p[2]), Full = p[3] == "full" }, Mug.Header, m => m.ToCsv());
+}
+
+static void Show<T>(T thing, string header, Func<T, string> toCsv)
+{
+    var values = typeof(T).GetProperties().Where(p => p.GetMethod!.IsStatic == false).ToList();
+    string slowHeader = string.Join(",", values.Select(p => p.Name));
+    string slow = string.Join(",", values.Select(p => p.GetValue(thing) switch { string s => $"\"{s}\"", bool on => on ? "1" : "0", var v => $"{v}" }));
+    Console.WriteLine($"{header} | {toCsv(thing)} | {(header == slowHeader && toCsv(thing) == slow ? "agrees" : "differs")}");
+}
+
+partial class Book
+{
+    public string Title { get; init; } = "";
+    public int Pages { get; init; }
+    public static partial string Header { get; }
+    public partial string ToCsv();
+}
+
+partial class Mug
+{
+    public string Colour { get; init; } = "";
+    public int Ml { get; init; }
+    public bool Full { get; init; }
+    public static partial string Header { get; }
+    public partial string ToCsv();
+}
+
+// ---- generated ----
+`,
+      examples: [{ stdin: "book Dune 412\nmug red 300 full", out: "Title,Pages | \"Dune\",412 | agrees\nColour,Ml,Full | \"red\",300,1 | agrees" }],
+      hidden: [{ stdin: "mug blue 0 empty", out: "Colour,Ml,Full | \"blue\",0,0 | agrees" }, { stdin: "book A -1\nbook B 2", out: "Title,Pages | \"A\",-1 | agrees\nTitle,Pages | \"B\",2 | agrees" }],
+      rules: [{ id: "direct", test: function (s) { var g = s.split("// ---- generated ----")[1]; return g != null && !/GetProperties|GetProperty|GetValue|GetType|foreach|\bfor\s*\(|\bSelect\s*\(/.test(g); }, msg: "Keep the line // ---- generated ----, and below it write plain code: no reflection, no loop." }, uses(/partial\s+string\s+ToCsv\s*\(\s*\)\s*(=>|\{)/, "Write ToCsv in the second half.", "half")],
+      hints: ["The second half starts with partial class Book { … } and repeats each promise, now with a body.", "public static partial string Header => \"Title,Pages\";", "public partial string ToCsv() => $\"\\\"{Title}\\\",{Pages}\"; and for the bool {(Full ? 1 : 0)}."],
+      answer: C`string? line;
+while ((line = Console.ReadLine()) is not null && line != "")
+{
+    string[] p = line.Split(' ');
+    if (p[0] == "book") Show(new Book { Title = p[1], Pages = int.Parse(p[2]) }, Book.Header, b => b.ToCsv());
+    else Show(new Mug { Colour = p[1], Ml = int.Parse(p[2]), Full = p[3] == "full" }, Mug.Header, m => m.ToCsv());
+}
+
+static void Show<T>(T thing, string header, Func<T, string> toCsv)
+{
+    var values = typeof(T).GetProperties().Where(p => p.GetMethod!.IsStatic == false).ToList();
+    string slowHeader = string.Join(",", values.Select(p => p.Name));
+    string slow = string.Join(",", values.Select(p => p.GetValue(thing) switch { string s => $"\"{s}\"", bool on => on ? "1" : "0", var v => $"{v}" }));
+    Console.WriteLine($"{header} | {toCsv(thing)} | {(header == slowHeader && toCsv(thing) == slow ? "agrees" : "differs")}");
+}
+
+partial class Book
+{
+    public string Title { get; init; } = "";
+    public int Pages { get; init; }
+    public static partial string Header { get; }
+    public partial string ToCsv();
+}
+
+partial class Mug
+{
+    public string Colour { get; init; } = "";
+    public int Ml { get; init; }
+    public bool Full { get; init; }
+    public static partial string Header { get; }
+    public partial string ToCsv();
+}
+
+// ---- generated ----
+partial class Book
+{
+    public static partial string Header => "Title,Pages";
+    public partial string ToCsv() => $"\"{Title}\",{Pages}";
+}
+
+partial class Mug
+{
+    public static partial string Header => "Colour,Ml,Full";
+    public partial string ToCsv() => $"\"{Colour}\",{Ml},{(Full ? 1 : 0)}";
+}` },
+    "D1.13-write": { lesson: "D1.13", title: "A generator's Write step", tier: "core", minutes: 25, concepts: ["generator-output"],
+      statement: ["Each line describes an enum or a class, and your program prints the C# that a generator would write for it.", "For `enum Light Red Green` print a class `LightText` with an extension method `ToText`, as in the first example: one arm for each name, and a last arm that falls back to `ToString()`.", "For `class Book Title Pages` print the half with `Describe()`, as in the second example. Print an empty line **between** two results. Stop at an empty line. Indent with four spaces."],
+      starter: C`string? line;
+while ((line = Console.ReadLine()) is not null && line != "")
+{
+    string[] p = line.Split(' ');
+    string kind = p[0], type = p[1];
+    string[] names = p[2..];
+}
+`,
+      examples: [
+        { stdin: "enum Light Red Green", out: "static class LightText\n{\n    public static string ToText(this Light value) => value switch\n    {\n        Light.Red => \"Red\",\n        Light.Green => \"Green\",\n        _ => value.ToString()\n    };\n}" },
+        { stdin: "class Book Title Pages", out: "partial class Book\n{\n    public string Describe() => $\"Title = {Title}, Pages = {Pages}\";\n}" }
+      ],
+      hidden: [{ stdin: "class Mug Ml\nenum Size S", out: "partial class Mug\n{\n    public string Describe() => $\"Ml = {Ml}\";\n}\n\nstatic class SizeText\n{\n    public static string ToText(this Size value) => value switch\n    {\n        Size.S => \"S\",\n        _ => value.ToString()\n    };\n}" }],
+      hints: ["Give each kind its own method that returns the whole text. Join the results with \"\\n\\n\", or print an empty line before every result but the first.", "Class: return $$\"\"\" … \"\"\" with {{type}}, and {{string.Join(\", \", names.Select(n => $\"{n} = {{{n}}}\"))}} inside the quotes.", "Enum: make the arms first: string.Join(\"\\n\", names.Select(n => $\"        {type}.{n} => \\\"{n}\\\",\")). Put them into the raw string at the start of a line of their own; or use a StringBuilder and AppendLine."],
+      answer: C`bool first = true;
+string? line;
+while ((line = Console.ReadLine()) is not null && line != "")
+{
+    string[] p = line.Split(' ');
+    string kind = p[0], type = p[1];
+    string[] names = p[2..];
+    if (!first) Console.WriteLine();
+    first = false;
+    Console.WriteLine(kind == "enum" ? EnumText(type, names) : ClassText(type, names));
+}
+
+static string EnumText(string type, string[] names)
+{
+    string arms = string.Join("\n", names.Select(n => $"        {type}.{n} => \"{n}\","));
+    return $$"""
+        static class {{type}}Text
+        {
+            public static string ToText(this {{type}} value) => value switch
+            {
+        {{arms}}
+                _ => value.ToString()
+            };
+        }
+        """;
+}
+
+static string ClassText(string type, string[] names) => $$"""
+    partial class {{type}}
+    {
+        public string Describe() => $"{{string.Join(", ", names.Select(n => $"{n} = {{{n}}}"))}}";
+    }
+    """;` },
+    "D1.13-steps": { lesson: "D1.13", title: "Has anything changed?", tier: "stretch", minutes: 25, concepts: ["generator-steps"],
+      statement: ["Play the compiler's part. Each line is a class as it stands after one more edit, such as `[Describe] Book: Title, Pages // the main one`. Go through a generator's three steps.", "**Find:** only a class that starts with `[Describe]` counts. **Read:** make a model, a record of the name and the properties, that ignores spaces and everything from `//` on. **Write:** compare it with the last model of the same class.", "Print `write NAME.g.cs` when there is none yet or it differs, `keep NAME.g.cs` when it is equal, `remove NAME.g.cs` when a class that had a file has lost its attribute, and `skip NAME` when it never had one. The order of the properties matters. Stop at an empty line, and print `N written`."],
+      starter: C`string? line;
+while ((line = Console.ReadLine()) is not null && line != "")
+{
+}
+`,
+      examples: [{ stdin: "[Describe] Book: Title, Pages\n[Describe] Book:  Title,Pages // the main one\n[Describe] Book: Title, Pages, Price\nMug: Ml\nBook: Title", out: "write Book.g.cs\nkeep Book.g.cs\nwrite Book.g.cs\nskip Mug\nremove Book.g.cs\n2 written" }],
+      hidden: [{ stdin: "[Describe] A: X, Y\n[Describe] A: Y, X\n[Describe] B: X, Y\n[Describe] A: Y, X", out: "write A.g.cs\nwrite A.g.cs\nwrite B.g.cs\nkeep A.g.cs\n3 written" }, { stdin: "[Describe] A: X\nA: X\nA: X\n[Describe] A: X", out: "write A.g.cs\nremove A.g.cs\nskip A\nwrite A.g.cs\n2 written" }],
+      rules: [uses(/\brecord\b/, "Make the model a record, so that it compares by value.")],
+      hints: ["Cut the comment off first: line.Split(\"//\")[0]. Then the attribute, then Split(':').", "record Model(string Type, string Properties); with the names joined into one string: string.Join(\" \", list.Split(',', StringSplitOptions.TrimEntries)).", "A Dictionary<string, Model> holds the last model of each class. files.TryGetValue(name, out var last) && last == now means keep. Remove the entry when the attribute has gone."],
+      answer: C`const string Mark = "[Describe]";
+var files = new Dictionary<string, Model>();
+int written = 0;
+string? line;
+while ((line = Console.ReadLine()) is not null && line != "")
+{
+    string code = line.Split("//")[0].Trim();
+    bool marked = code.StartsWith(Mark);
+    if (marked) code = code[Mark.Length..];
+    string[] halves = code.Split(':', StringSplitOptions.TrimEntries);
+    string name = halves[0];
+
+    if (!marked)
+    {
+        Console.WriteLine(files.Remove(name) ? $"remove {name}.g.cs" : $"skip {name}");
+        continue;
+    }
+    var now = new Model(name, string.Join(" ", halves[1].Split(',', StringSplitOptions.TrimEntries)));
+    if (files.TryGetValue(name, out Model? last) && last == now)
+    {
+        Console.WriteLine($"keep {name}.g.cs");
+        continue;
+    }
+    files[name] = now;
+    written++;
+    Console.WriteLine($"write {name}.g.cs");
+}
+Console.WriteLine($"{written} written");
+
+record Model(string Type, string Properties);` }
+  }, cards: {
+    "uD113-half": { title: "Write the missing half", lesson: "D1.13", concepts: ["generated-half"], kind: "write",
+      vary: function (r, n) {
+        var c = pick(r, ["Lamp", "Tent", "Kite"]), k = 2 + r(8), j = n % 3;
+        var v = [["a partial method", "public partial int Twice(int n);", "`Twice` returns n times " + k, "public partial int Twice(int n) => n * " + k + ";", "x.Twice(int.Parse(Console.ReadLine() ?? \"0\"))", function (x) { return x * k; }],
+          ["a partial property", "public partial int Size { get; }", "`Size` is always " + k + " more than `Base`", "public partial int Size => Base + " + k + ";", "x.Size", function (x) { return x + k; }],
+          ["a static partial method", "public static partial string Name(int n);", "`Name` returns the class's name, a hyphen and n + " + k + ", such as `" + c + "-" + (k + 1) + "`", "public static partial string Name(int n) => $\"" + c + "-{n + " + k + "}\";", c + ".Name(int.Parse(Console.ReadLine() ?? \"0\"))", function (x) { return c + "-" + (x + k); }]][j];
+        var starter = (j === 2 ? "" : "var x = new " + c + "();\n") + (j === 1 ? "x.Base = int.Parse(Console.ReadLine() ?? \"0\");\n" : "") + "Console.WriteLine(" + v[4] + ");\n\npartial class " + c + "\n{\n" + (j === 1 ? "    public int Base { get; set; }\n" : "") + "    " + v[1] + "\n}\n";
+        return { prompt: "Be the generator: write the other half of `" + c + "`. " + v[2] + ". Leave the first half as it is.", label: v[0], params: [c, String(k)], starter: starter,
+          cases: [1, 0, 5 + r(9)].map(function (x) { return { stdin: String(x), out: String(v[5](x)) }; }),
+          rules: [{ id: "half", test: function (s) { return (s.match(new RegExp("partial\\s+class\\s+" + c + "\\b", "g")) || []).length === 2; }, msg: "Keep the first partial class, and write a second one." }],
+          hint: "partial class " + c + " { … } with the same line as in the first half, and a body in place of the semicolon.",
+          answer: starter + "\n// ---- " + c + ".g.cs ----\npartial class " + c + "\n{\n    " + v[3] + "\n}" };
+      } },
+    "uD113-output": { title: "What code does it write?", lesson: "D1.13", concepts: ["generator-output"], kind: "predict",
+      vary: function (r, n) {
+        var t = pick(r, ["Book", "Mug", "Tent"]), a = pick(r, ["Size", "Name", "Price"]), b = pick(r, ["Colour", "Weight", "Year"]);
+        var f = [["one line for each name", "foreach (string n in names)\n    Console.WriteLine($$\"\"\"public int {{n}} { get; set; } // {{type}}\"\"\");"],
+          ["text that is itself interpolated", "Console.WriteLine($$\"\"\"\n    string Show() => $\"{{type}}: {{{names[0]}}}\";\n    \"\"\");"],
+          ["arms joined with a comma", "string arms = string.Join(\", \", names.Select(n => $\"{type}.{n} => {n.Length}\"));\nConsole.WriteLine($$\"\"\"int Length({{type}} x) => x switch { {{arms}} };\"\"\");"],
+          ["escaped braces", "Console.WriteLine(string.Join(\" \", names.Select(n => $\"{n} = {{{n}}}\")));"]][n % 4];
+        return { prompt: "What does this print?", label: f[0], params: [],
+          src: "string type = \"" + t + "\";\nstring[] names = [\"" + a + "\", \"" + b + "\"];\n" + f[1],
+          hint: "After $$, two braces hold a value and one brace is text. After a single $, one brace holds a value and two make a brace." };
+      } },
+    "uD113-steps": { title: "How many files are written?", lesson: "D1.13", concepts: ["generator-steps"], kind: "predict",
+      vary: function (r, n) {
+        var arr = n % 2 === 0, x = ["Title", "Pages", "Price"], e = [x[0]], list = [];
+        for (var i = 0; i < 4; i++) { if (i && r(2)) e = e.length > 2 ? [x[r(3)]] : e.concat([x[e.length]]); list.push("\"" + e.join(" ") + "\""); }
+        return { prompt: "What does this print?", label: arr ? "names in an array" : "names in one string", params: [],
+          src: "Model? last = null;\nint written = 0, kept = 0;\nforeach (string names in new[] { " + list.join(", ") + " })\n{\n    var now = new Model(\"Book\", names" + (arr ? ".Split(' ')" : "") + ");\n    if (now == last) kept++; else written++;\n    last = now;\n}\nConsole.WriteLine($\"{written} written, {kept} kept\");\n\nrecord Model(string Type, string" + (arr ? "[]" : "") + " Names);",
+          hint: "A record compares its members. Two strings with the same text are equal. Two arrays are equal only if they are the same array." };
+      } },
+    "uD113-cost": { title: "Which way allocates?", lesson: "D1.13", concepts: ["generated-or-reflected"], kind: "predict",
+      vary: function (r, n) {
+        var k = 100 + r(400), ways = [["written out", "sum += mug.Ml;"], ["GetValue", "sum += (int)ml.GetValue(mug)!;"], ["the enum's ToString", "text = size.ToString();"], ["a generated switch", "text = size.ToText();"]];
+        var a = n % 4, b = (a + 1 + r(3)) % 4, go = function (w) { return "Console.WriteLine($\"" + w[0] + ": {(Bytes(() => { " + w[1] + " }) == 0 ? \"nothing\" : \"allocates\")}\");"; };
+        return { prompt: "What does this print?", label: ways[a][0] + "; " + ways[b][0], params: [],
+          src: "var mug = new Mug { Ml = " + k + " };\nvar ml = typeof(Mug).GetProperty(\"Ml\")!;\nvar size = Size.L;\nint sum = 0;\nstring text = \"\";\n" + go(ways[a]) + "\n" + go(ways[b]) + "\nConsole.WriteLine($\"{sum > 0} {text}\");\n" + BYTES + "\n\nclass Mug { public int Ml { get; set; } }\nenum Size { S, M, L }\nstatic class SizeText\n{\n    public static string ToText(this Size s) => s switch { Size.S => \"S\", Size.M => \"M\", Size.L => \"L\", _ => s.ToString() };\n}",
+          hint: "GetValue puts an int in a box. Code that names the member, or returns a constant text, has nothing to make." };
+      } }
+  } });
+
 })();
