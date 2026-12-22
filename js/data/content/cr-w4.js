@@ -81,5 +81,74 @@
       good: "It will feel strange to leave your eyes out, and one or two seen things will slip in. Pass if nearly every detail comes through your one sense and has a real thing behind it, not just \"noise\". Ignore whether anything happens: a scene is Writing 5.",
       ignore: IGNORE } });
 
+  /* ================= W4.2 · The detail that does the work ================= */
+  C["creatives:W4.2"] = {
+    pages: [
+      { t: "The list nobody can hold", blocks: [
+        { ex: { label: "A full list", text: "On the desk there was a lamp, a pot of pens, a diary, a ruler, a stapler, a plant, two books, a mug and a photo in a frame.", note: "Nine things, and no picture. They all weigh the same, so none of them matters." } },
+        { ex: { label: "One detail", text: "The photo on the desk had been turned to face the wall.", note: "One thing. You supplied the desk yourself, and now you have a question." } },
+        { p: "Readers have seen desks before. Give them one or two good details and they build the rest." },
+        { callout: { t: "This lesson's skill", body: "Choose ONE exact detail that does the work of the whole list." } }
+      ] },
+      { t: "Down the ladder", blocks: [
+        { p: "An exact detail can be made on purpose. Start with any ordinary thing and climb down." },
+        { steps: ["The kind of thing: a drink.", "Which kind: tea.", "THIS one: tea in a mug with no handle.", "What has happened to it: the tea in the mug with no handle has gone cold, with a skin on top."] },
+        { p: "The bottom step often does the most, because it holds time. Somebody made that tea and never drank it." },
+        { pair: { before: "There were some shoes by the door.", after: "One football boot stood by the door, the mud on it dry.", why: "Which shoes, how many, and what has happened to them." } },
+        { pair: { before: "He had an old bag.", after: "One strap of his bag was mended with fishing line.", why: "\"Old\" is a label. The mend shows the bag is old, and that he takes care of it." } },
+        { callout: { t: "Once is enough", body: "One exact thing in a paragraph stands out. Five of them compete, and you are back to a list." } }
+      ] },
+      { t: "A part for the whole", blocks: [
+        { p: "The best details are evidence. One small thing stands for a whole room, or for a whole life." },
+        { h: "The fact, and a thing that proves it" },
+        { list: ["He has stopped keeping track → The calendar on the wall still says March.", "She is expecting someone → Two cups are out, one with a saucer on top to keep it warm.", "The shop is struggling → The tins stand one deep, pulled to the front of the shelf.", "The children have grown → Pencil marks climb the door frame, the top one above the light switch."] },
+        { callout: { t: "Give the thing, then stop", body: "\"The calendar still said March, which showed he had given up\" does the reader's half of the work. Leave the second part out and let them find it." } }
+      ] },
+      { t: "The any-room test", blocks: [
+        { p: "Ask of every detail: would this be true of almost any room like it? If so, the reader has already put it there." },
+        { pair: { before: "The bathroom had a sink, a mirror and a toothbrush in a glass.", after: "There were two toothbrushes in the bathroom, and one was still in its wrapper.", why: "Sinks and mirrors come free. A second toothbrush, still wrapped, doesn't: somebody is hoping for a guest." } },
+        { pair: { before: "The library was quiet and full of books.", after: "In the library, somebody had left a scarf on every chair at the window table.", why: "\"Quiet and full of books\" is every library. The scarves are this one, today." } },
+        { steps: ["Write the whole list. It's how you find the good one.", "Cross out whatever any room like it would have.", "Of what is left, keep the one or two that make you ask a question."] }
+      ] },
+      { t: "From a list to a line", blocks: [
+        { p: "The room: a bedroom in a guest house by the sea. What the reader should feel: nobody has stayed here for a long time." },
+        { list: ["a bed with a flowered cover", "a wardrobe", "a kettle", "two wrapped soaps", "a window that sticks", "a welcome card with a date on it"] },
+        { steps: ["The any-room test crosses out the bed, the wardrobe and the kettle.", "The soaps only prove it's a guest house. Out.", "The window and the card could both say \"nobody has been here\". The card has a date, so it says it best.", "Down the ladder with the card: where is it, and what has happened to it?"] },
+        { ex: { label: "The result", text: "On the pillow stood a card that said Welcome, dated the summer before last. The ink had faded on the side nearest the window.", note: "Two sentences, one thing. The bed, the wardrobe and the kettle are still in the room. You put them there." } }
+      ] },
+      { t: "Expected beginner output", blocks: [
+        { p: "A usual first go at \"Say it with a thing\". It passes this unit's check." },
+        { beginner: { text: "1. There was a massive pot on the cooker with one potato in it.\n2. Her posters were gone and you could see the marks where they used to be. There was also a box.\n3. The teacher had a drawer full of spare pens and cereal bars for people who forgot theirs.\n4. The shop had three tins left and a sign saying it was closing for ever.", note: "The last one says the fact out loud, and \"There was also a box\" adds nothing. But most of these are exact things you can draw a meaning from, and none is a long list: a pass for this unit." } }
+      ] },
+      { t: "Quick reference", blocks: [
+        { list: ["One or two details, never the whole list.", "Down the ladder: kind → which kind → this one → what has happened to it.", "Any-room test: if every room has it, cut it.", "The best detail is evidence of something.", "Give the thing, then stop. Don't explain it.", "Old, messy and cosy are labels: find the thing behind them."] }
+      ] }
+    ],
+    flashcards: [
+      ["Why does a long list of details give a weaker picture than one good one?", "Everything in a list weighs the same, so nothing stands out. One exact detail lets the reader build the rest."],
+      ["What are the four steps for making a plain detail exact?", "The kind of thing, which kind, this one, and what has happened to it."],
+      ["What is the any-room test?", "Ask whether almost any room like it would have this detail. If so, cut it: the reader has already imagined it."],
+      ["Why does \"what has happened to it\" make a detail strong?", "It holds time. Cold tea with a skin on top means somebody made it and never drank it."],
+      ["What does it mean for a detail to stand for the whole?", "One small thing is evidence of something bigger, as a calendar still on March shows someone has stopped keeping track."],
+      ["Why not add \"which showed that he was lonely\" after a good detail?", "It does the reader's half of the work. The detail has more force when they find the meaning themselves."],
+      ["\"He had an old bag.\" How could you show \"old\" instead of saying it?", "Give the thing that proves it: \"One strap of his bag was mended with fishing line.\""]
+    ]
+  };
+  CR.lesson({ id: "W4.2", unit: "W4", title: "The detail that does the work", min: 30, skill: "one exact detail in place of a list",
+    studies: [
+      { id: "a", t: "Down the ladder", min: 8, tool: "desk",
+        give: "Six plain things from one flat, and whose flat it is", vary: "How EXACT each thing is: one sentence each",
+        setup: "Take each plain thing down the ladder: which one is it, and what has happened to it? One sentence each. Keep the thing. Don't explain what it means.\n\nExample: a drink → The tea in the mug with no handle has gone cold, with a skin on top.\n\nThe flat belongs to someone who works nights and sleeps in the day.\n\n1. some shoes\n2. a note on the fridge\n3. curtains\n4. a plant\n5. an alarm clock\n6. a plate\n" },
+      { id: "b", t: "Cut to two", min: 8, tool: "desk",
+        give: "A bedroom described by ten details, every word written", vary: "WHICH TWO details stay",
+        setup: "This room is described by ten details. Keep the TWO that tell you most about the person who sleeps here and cut the other eight. You may change a word or two so that what is left joins up.\n\nThere is more than one good answer.\n\nThere was a bed against the wall, with a lamp beside it. There was a desk. A swimming medal hung from the door handle, still in its plastic. The curtains were blue. There was a bin under the desk. Four alarm clocks stood in a row on the shelf, each set five minutes after the last. There was a rug. A wardrobe stood in the corner. A suitcase lay by the door, packed, with dust on the lid.\n\nYour two-detail version:\n\n" },
+      { id: "c", t: "Say it with a thing", min: 12, tool: "desk",
+        give: "Four places, and the fact the reader should work out about each", vary: "The THING that proves it: one or two sentences each, with the fact never said",
+        setup: "For each place, find ONE thing the reader could see that proves the fact. One or two sentences each. Never say the fact itself.\n\n1. A kitchen. The fact: the person who lives here used to cook for five, and now cooks for one.\n\n2. A bedroom. The fact: she is moving out, and has not told anyone yet.\n\n3. A classroom. The fact: this teacher looks after people who forget things.\n\n4. A village shop. The fact: it will close for good this month.\n\n" }
+    ],
+    check: { skill: "One exact detail does the work of a list", rows: ["Is each detail exact: this one, not just any one?", "Did you stop at one or two details, not a list?"],
+      good: "Your first details may be a bit too odd, and you will want to explain them. Both are normal. Pass if most of your details are clearly THIS thing and you stopped at one or two. Ignore whether a reader would guess exactly what you meant.",
+      ignore: IGNORE } });
+
   CR.spine();
 })();
