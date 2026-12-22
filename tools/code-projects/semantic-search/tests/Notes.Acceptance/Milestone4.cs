@@ -44,6 +44,16 @@ public sealed class Milestone4 : IDisposable
     }
 
     [Fact]
+    public async Task The_file_is_JSON_with_the_models_name_and_without_the_notes_text()
+    {
+        await (await Samples.IndexAsync(Samples.Generator())).SaveAsync(File_);
+        string saved = await File.ReadAllTextAsync(File_);
+        using var json = System.Text.Json.JsonDocument.Parse(saved);
+        Assert.Contains("hand-1", saved);
+        Assert.DoesNotContain(Samples.Bread.Text, saved);
+    }
+
+    [Fact]
     public async Task A_missing_file_is_an_empty_index()
         => Assert.Equal(0, (await NoteIndex.LoadAsync(File_, Samples.Generator(), "hand-1")).Count);
 

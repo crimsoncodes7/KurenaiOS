@@ -14,8 +14,8 @@
     "arch": "arm64"
   },
   "source": {
-    "treeSha256": "bffe37586ad0f48593d76705487e14223f66b7ad7d13045e42657b6ea84db756",
-    "gitCommit": "741771a053ee57961f06a5aea7a87333ee1b5a84",
+    "treeSha256": "68da92744343950aa5ec2afd0c90f50ee80ce37192b9975e09e64cedf341db8e",
+    "gitCommit": "529c839495c173e9f0c8be736b3439663c2ec1dd",
     "dirty": false
   },
   "protected": {
@@ -28,8 +28,8 @@
       "tests/Notes.Acceptance/Milestone1.cs": "bf8bf18b09407bfe05d5c2bbb66062a96599a80501592b0313f013eb32c58a33",
       "tests/Notes.Acceptance/Milestone2.cs": "b95c2335c192ac0c6cb46a389237840ba8500ed13a85aa7bddcee25a729b6160",
       "tests/Notes.Acceptance/Milestone3.cs": "128d73524b3ec1482c3d362bfe77b3d8e0bd96a00ecdd35faf264785608aece2",
-      "tests/Notes.Acceptance/Milestone4.cs": "3fd1feb4a0fdeb5b64765e10081669562b727df7817d70ecebae07f0b574c46c",
-      "tests/Notes.Acceptance/Milestone5.cs": "7e3a67bd5ba6f6646bfa7715f7664999105f1b87ef59e2884559e2f09c5d52d0",
+      "tests/Notes.Acceptance/Milestone4.cs": "35e71fc19c997b53d9473f9a6f4924f225e9c45114a30cb39f69476e276b3704",
+      "tests/Notes.Acceptance/Milestone5.cs": "c839c703cb00a7e300e7867ba07c2ff341c2d25b4ef18f051d22f1b34051ca21",
       ".kurenai/validate.cs": "798684e32fb474a06501a50598144a7da854632273b26faed635964eef36a2b6"
     }
   },
@@ -38,20 +38,20 @@
       "id": "preflight",
       "ran": true,
       "exit": 0,
-      "ms": 147,
+      "ms": 85,
       "sdk": "10.0.302"
     },
     {
       "id": "restore",
       "ran": true,
       "exit": 0,
-      "ms": 949
+      "ms": 456
     },
     {
       "id": "build",
       "ran": true,
       "exit": 0,
-      "ms": 1309,
+      "ms": 715,
       "errors": 0,
       "warnings": 0
     },
@@ -59,8 +59,8 @@
       "id": "test",
       "ran": true,
       "exit": 0,
-      "ms": 1674,
-      "passed": 49,
+      "ms": 1059,
+      "passed": 51,
       "failed": 0,
       "skipped": 0
     }
@@ -111,7 +111,7 @@
         {
           "type": "tests",
           "ok": true,
-          "note": "10 passed, 0 failed"
+          "note": "11 passed, 0 failed"
         },
         {
           "type": "source",
@@ -127,7 +127,7 @@
         {
           "type": "tests",
           "ok": true,
-          "note": "10 passed, 0 failed"
+          "note": "11 passed, 0 failed"
         }
       ]
     },
@@ -164,7 +164,7 @@
     }
   ],
   "failures": [],
-  "startedAt": "2026-12-22T09:21:08Z",
-  "finishedAt": "2026-12-22T09:21:13Z",
-  "reportSha256": "3aa453e9e26721f2035879c32c5644e3a123d82500de72290fef75ed4feb6e71"
+  "startedAt": "2026-12-22T13:23:54Z",
+  "finishedAt": "2026-12-22T13:23:57Z",
+  "reportSha256": "3d23cd371a2e1ce04fc694b505ce252f46dbdd7ab4e492bcb4737ac4e3c79f34"
 }

@@ -187,7 +187,8 @@ float[] match = [0.0f, 0.1f, 0.9f];
 Console.WriteLine($"bread and loaf:  {Cosine(bread, loaf):F2}");
 Console.WriteLine($"bread and match: {Cosine(bread, match):F2}");` + COSINE),
       { ul: [
-        "**Cosine similarity** says how alike two directions are: 1 is the same way, 0 is nothing in common, −1 is opposite.",
+        "**Cosine similarity** says how alike two directions are: 1 is the same way, 0 is at right angles (nothing in common), −1 is opposite.",
+        "That is about directions. With a real model, two unrelated texts seldom score as low as 0, and two opposite statements do not score −1 (see Pitfalls).",
         "Multiply the numbers place by place and add them up: that is the **dot product**. Then divide by both lengths. A vector's length is the square root of its squares added up.",
         "`ReadOnlySpan<float>` is a view of an array that a method may read and not change. An array goes in as it is."
       ] },
@@ -212,7 +213,7 @@ for (int i = 0; i < notes.Length; i++)
         ["Both vectors have the same number of numbers", "the sum goes place by place"],
         ["The answers come in the order of the texts", "`made[i]` belongs to `notes[i]`"],
         ["Send many texts in one call", "one trip is faster than fifty; a service has a limit for one call"],
-        ["Compare scores with each other", "one model calls 0.5 close, another calls it far"],
+        ["Compare scores of one model with each other", "one model calls 0.5 close, another calls it far"],
         ["A vector of zeros has no direction", "the sum gives `NaN`, \"not a number\""]
       ] } },
       run("length", "three times the words, the same subject", C`IEmbeddingGenerator<string, Embedding<float>> generator = new ThemeModel();
@@ -273,7 +274,7 @@ static float[] Unit(float[] v)
     float length = MathF.Sqrt(v.Sum(x => x * x));
     return length == 0 ? v : [.. v.Select(x => x / length)];
 }` + COSINE),
-      { ul: [ "A vector of length 1 is a **unit vector**. Many models give them already; the model's page says so.", "A search over many notes then does less work for each one." ] },
+      { ul: [ "A vector of length 1 is a **unit vector**. Many models give them already; the model's page says so.", "A search over many notes then does less work for each one.", "A vector of zeros has no direction to keep. `Unit` leaves it alone, and its dot product is 0, not `NaN`." ] },
       { h: "Which two say the same?" },
       run("pairs", "every pair once", C`IEmbeddingGenerator<string, Embedding<float>> generator = new ThemeModel();
 string[] ideas = ["Fix the crash on the laptop", "Bake bread", "The program crashes on my computer", "Revise for the exam"];
@@ -358,6 +359,7 @@ Console.WriteLine(TensorPrimitives.CosineSimilarity(made[0].Vector.Span, made[1]
       { ul: [
         "The package is `Microsoft.Extensions.AI.OpenAI`, checked in December 2026. The model's name is a setting, as in T3.1.",
         "An embedding model is not a chat model: it writes nothing. Some companies with chat models have no embedding model, and then you use another's.",
+        "Read the model's page for two things. Some models want a note and a question marked as such, for example by a word in front. And each reads only so many tokens of one text: the rest is refused, or dropped without a word. T3.10 cuts long notes into pieces.",
         "Every text you embed is sent to the provider. T3.6 keeps it on your own machine."
       ] },
       page("Under the hood"),
@@ -461,7 +463,7 @@ Console.WriteLine($"{model.Calls} call{(model.Calls == 1 ? "" : "s")}");` + LIB,
     flashcards: [
       ["What is an embedding?", "A vector, a list of numbers of a fixed length, that a model makes from a text so that like meanings point in like directions."],
       ["How do you work out cosine similarity?", "Multiply place by place and add up (the dot product), then divide by both vectors' lengths."],
-      ["What do cosines of 1, 0 and −1 mean?", "The same direction; nothing in common; opposite directions."],
+      ["What do cosines of 1, 0 and −1 mean?", "The same direction; at right angles, nothing in common; opposite directions. Opposite meanings do not score −1."],
       ["Why must the question and the notes use the same embedding model?", "Each model has its own directions. A score across two models means nothing, even when the vectors are equally long."],
       ["Why cosine and not the plain dot product?", "The dot product also grows with the vectors' lengths, so a long text can win on length alone."],
       ["When is the plain dot product enough?", "When every vector already has length 1. Then it equals the cosine."],
@@ -485,7 +487,7 @@ Console.WriteLine($"{model.Calls} call{(model.Calls == 1 ? "" : "s")}");` + LIB,
 ` + READ_VECTOR,
       examples: [{ stdin: "1 0 2\nsoup: 3 0 5\nbus: 0 4 0\nrace: 0 0 0", out: "soup: 1.00\nbus: 0.00\nrace: none\nnearest: soup" }],
       hidden: [{ stdin: "0 0\na: 1 2\nb: 3 4", out: "a: none\nb: none\nnearest: nothing" }, { stdin: "3 4\na: -3 -4\nb: 4 3\nc: 8 6\nd: 30 1", out: "a: -1.00\nb: 0.96\nc: 0.96\nd: 0.63\nnearest: b" }, { stdin: "1 1\nx: -1 -2", out: "x: -0.95\nnearest: x" }],
-      rules: [uses(/Sqrt/, "A length is a square root: MathF.Sqrt.")],
+      rules: [uses(/Sqrt|Pow\s*\(/, "A length is a square root: MathF.Sqrt.")],
       hints: ["Loop over the places: dot += a[i] * b[i]; and the two sums of squares. Then dot / (MathF.Sqrt(squaresA) * MathF.Sqrt(squaresB)).", "Return a float?: null when a sum of squares is 0. A score can be negative, so do not start the best at 0.", "string[] parts = line.Split(\": \"); then if (score is float s && (best is null || s > best)) { best = s; name = parts[0]; }"],
       answer: C`float[] question = Read(Console.ReadLine() ?? "");
 string nearest = "nothing";
@@ -565,8 +567,7 @@ while ((line = Console.ReadLine()) is not null && line != "---")
 while ((line = Console.ReadLine()) is not null && line != "") texts.Add(line);
 ` + COSINE + LIB,
       examples: [{ stdin: "Kitchen: Bake a loaf\nSchool: Homework for the lesson\nKitchen: Soup recipe\nSchool: Exam on Monday\nTravel: The bus is late\n---\nCook the bread\nRevise on the train\nA test at the station, then a lesson\nFeed the cat", out: "Kitchen <- Cook the bread\n? <- Revise on the train\nSchool <- A test at the station, then a lesson\n? <- Feed the cat" }],
-      hidden: [{ stdin: "Money: Save for the trip\nTravel: A trip by train\n---\nA cheap price\nThe airport road", out: "Money <- A cheap price\nTravel <- The airport road" }, { stdin: "Sport: A race\n---\nThe team bus\nThe match\nA bug in the code", out: "Sport <- The team bus\nSport <- The match\n? <- A bug in the code" }],
-      rules: [uses(/GroupBy|Dictionary</, "Gather the examples of each label.", "groups")],
+      hidden: [{ stdin: "Home: Bake bread\nHome: The bus\nWork: Revise for the exam\n---\nThe train\nA lesson\nCook on the train", out: "? <- The train\nWork <- A lesson\nHome <- Cook on the train" }, { stdin: "Money: Save for the trip\nTravel: A trip by train\n---\nA cheap price\nThe airport road", out: "Money <- A cheap price\nTravel <- The airport road" }, { stdin: "Sport: A race\n---\nThe team bus\nThe match\nA bug in the code", out: "Sport <- The team bus\nSport <- The match\n? <- A bug in the code" }],
       hints: ["foreach (var group in examples.GroupBy(e => e.Label)) { var made = await model.GenerateAsync(group.Select(e => e.Text)); … }", "The centre: for each place i, made.Average(e => e.Vector.Span[i]). Keep the centres in a Dictionary<string, float[]>.", "Score every centre and sort downwards. NaN sorts last, but test best >= 0.5f. With only one label there is no second best."],
       answer: C`var model = new ThemeModel();
 List<(string Label, string Text)> examples = [];
@@ -635,7 +636,6 @@ for (int t = 0; t < texts.Count; t++)
           label: "the top " + n + ", at least 0.6", params: [String(n)],
           starter: top + "\n}" + COSINE,
           cases: qs.map(function (q) { return { stdin: q.map(function (x) { return x.join(" "); }).join("\n"), out: q.map(out).join("\n") }; }),
-          rules: [uses(/OrderByDescending|MaxBy|Sort/, "Put the highest score first.")],
           hint: "notes.Select(n => (n.Key, Score: Cosine(question, n.Value))).Where(h => h.Score >= 0.6f).OrderByDescending(h => h.Score).Take(" + n + ")",
           answer: top + "    var hits = notes\n        .Select(n => (Name: n.Key, Score: Cosine(question, n.Value)))\n        .Where(h => h.Score >= 0.6f)\n        .OrderByDescending(h => h.Score)\n        .Take(" + n + ")\n        .Select(h => h.Name)\n        .ToList();\n    Console.WriteLine(hits.Count == 0 ? \"nothing\" : string.Join(\" \", hits));\n}" + COSINE };
       } }
@@ -736,7 +736,7 @@ Console.WriteLine($"{model.Texts} texts embedded");` + INDEX + LIB_COS),
         ["the note is gone", "remove its entry, or a search will offer it"],
         ["the model's name differs", "embed every note again"]
       ] } },
-      { ul: [ "The notes are the truth. The index is made from them, and can be thrown away and made again at any time." ] },
+      { ul: [ "The notes are the truth. The index is made from them, and can be thrown away and made again at any time.", "Make the fingerprint from the very text you send to the model. If you start to put the title in front, every fingerprint changes and every note is embedded again, which is right.", "A setting that changes the vectors, such as `Dimensions`, counts as another model. Save it with the name." ] },
       run("hash", "a short text that stands for a long one", C`using System.Security.Cryptography;
 using System.Text;
 
@@ -863,7 +863,7 @@ foreach (var (id, score) in points.OrderByDescending(p => p.Value))
     Console.WriteLine($"{id} {score:F4}");`),
       { ul: [
         "A cosine and a count of words cannot be added: they are not on the same scale. Their **places** can.",
-        "Each list gives `1 / (60 + place)` points, and the points are added up. This is **reciprocal rank fusion**. The 60 is the usual choice; it stops first place from deciding everything.",
+        "Each list gives `1 / (60 + place)` points, where the first place is 1, and the points are added up. This is **reciprocal rank fusion**. The 60 is the usual choice; it stops first place from deciding everything.",
         "`soup` was second in both lists, and beats the two that were first in one."
       ] },
       { h: "The real library" },
@@ -904,7 +904,8 @@ class CountingModel : IEmbeddingGenerator<string, Embedding<float>>
       { ul: [
         "The cache keeps the vector of every text it has seen. The second call sent only the new text. It is a wrapper round a client, as in T3.1.",
         "This cache lives in memory and is lost at the end. `IDistributedCache` also has versions that last, in a database or on a server. The package here is `Microsoft.Extensions.Caching.Memory`.",
-        "A cache saves calls. It does not know that a note was deleted, so it does not replace an index."
+        "A cache saves calls. It does not know that a note was deleted, so it does not replace an index.",
+        "**Nor does it notice a new model.** It looks a text up by the text and the call's options. Give a lasting cache another model and it hands back the old one's vectors (tried in the same project), unless the model's name is in the options (`ModelId`). Start a new cache with a new model."
       ] },
       page("Under the hood"),
       run("size", "one vector of 1,000 numbers, two ways to keep it", C`using System.Runtime.InteropServices;
@@ -954,7 +955,7 @@ foreach (Hit hit in await index.SearchAsync("training for a race"))
     Console.WriteLine(notes[hit.Note.Id]);` + INDEX + LIB_COS),
       "`KeyNotFoundException`. Remove entries when you update. Also use `TryGetValue` here: a note can vanish between the update and the click.",
       { h: "A new model, an old index" },
-      "You change the model's name in the settings. The vectors in the file are the old model's, equally long, and every search now returns nonsense with no error. Save the model's name in the index, compare it when you load, and start again when it differs.",
+      "You change the model's name in the settings. The vectors in the file are still the old model's. If the new ones are equally long, every search returns nonsense with no error. Save the model's name in the index, compare it when you load, and start again when it differs.",
       page("Choosing"),
       { table: { head: ["Search", "Good when", "The price"], rows: [
         ["words (`Contains`)", "names, codes, numbers, exact phrases", "none; misses other wordings"],
@@ -1027,7 +1028,7 @@ Console.WriteLine($"{model.Texts} texts");` + LIB_COS, out: "3 texts", fixedText
       ["What does one search have to embed?", "Only the question. The notes were embedded when they were indexed."],
       ["Why keep a fingerprint of each note's text?", "To see which notes have changed, so that only those are embedded again."],
       ["Why is GetHashCode no use as a saved fingerprint?", "A string's hash code is different each time the program starts. SHA256 is always the same."],
-      ["When must a whole index be made again?", "When the embedding model changes. Its old vectors cannot be compared with new ones."],
+      ["When must a whole index be made again?", "When the embedding model changes, or a setting of it that changes the vectors. Old vectors cannot be compared with new ones."],
       ["How do you save an index so that a crash cannot spoil it?", "Write to a second file, then move it over the first."],
       ["When does a search by words beat one by meaning?", "For names, codes, numbers and exact phrases, where the letters are the point."],
       ["What is reciprocal rank fusion?", "Joining rankings by place: each gives 1 / (60 + place) points to an item, and the points are added."]
@@ -1064,7 +1065,7 @@ static HashSet<string> Words(string text)
 record Note(string Id, string Text);`;
   K.add({ tasks: {
     "T3.5-ask": { lesson: "T3.5", title: "Index, then ask", tier: "warm-up", minutes: 15, concepts: ["emb-index"],
-      statement: ["Lines of `ID: TEXT` are notes, up to a line `---`. The lines after it are questions.", "Embed the notes once, in one call. For each question print `QUESTION -> ID ID`: the nearest two notes with a score of at least 0.6, nearest first, the earlier note first when two are equal. Print `QUESTION -> nothing` when there are none.", "At the end print `C calls, T texts`, from the model's `Calls` and `Texts`."],
+      statement: ["Lines of `ID: TEXT` are notes, up to a line `---`. The lines after it are questions.", "Embed the notes once, in one call. Score with `TensorPrimitives.CosineSimilarity`. For each question print `QUESTION -> ID ID`: the nearest two notes with a score of at least 0.6, nearest first, the earlier note first when two are equal. Print `QUESTION -> nothing` when there are none.", "At the end print `C calls, T texts`, from the model's `Calls` and `Texts`."],
       starter: C`var model = new ThemeModel();
 ` + READ_NOTES + C`
 
@@ -1192,14 +1193,13 @@ record Entry(string Hash, float[] Vector);` + LIB_COS },
       vary: function (r) {
         var n = 2 + r(2), c = pick(r, [60, 50, 100]);
         var sets = [["bread soup match", "error soup"], ["x y z", "z w"], ["one two three four", "three one"], ["a b", ""], ["p q r", "s q p"], ["k", "m k"]];
-        var s = r(6), use = [sets[s], sets[(s + 1) % 6], sets[(s + 3) % 6]];
+        var s = r(6), use = [sets[s], sets[(s + 1) % 6], ["first bus road last", "race team goal last"]];   // in the third, 1 / place alone would put another item first
         function out(p) { var pts = {}, ord = []; p.forEach(function (l) { l.split(" ").filter(Boolean).forEach(function (x, i) { if (!(x in pts)) { pts[x] = 0; ord.push(x); } pts[x] += 1 / (c + i + 1); }); }); return ord.slice().sort(function (a, b) { return pts[b] - pts[a] || ord.indexOf(a) - ord.indexOf(b); }).slice(0, n).join(" "); }
         var top = "string[] byMeaning = (Console.ReadLine() ?? \"\").Split(' ', StringSplitOptions.RemoveEmptyEntries);\nstring[] byWords = (Console.ReadLine() ?? \"\").Split(' ', StringSplitOptions.RemoveEmptyEntries);\n";
         return { prompt: "Two lines are two rankings, best first. Give `1.0 / (" + c + " + place)` points for each place, the first place being 1, and add up. Print the best " + n + " with spaces between. Equals stay in the order you first met them, the first line first.",
           label: "the best " + n + ", with " + c, params: [String(n), String(c)],
           starter: top,
           cases: use.map(function (p) { return { stdin: p.join("\n"), out: out(p) }; }),
-          rules: [uses(/OrderByDescending|Sort/, "Sort by the points.")],
           hint: "points[id] = points.GetValueOrDefault(id) + 1.0 / (" + c + " + i + 1); then OrderByDescending and Take(" + n + ").",
           answer: top + "var points = new Dictionary<string, double>();\nforeach (string[] ranking in new[] { byMeaning, byWords })\n    for (int i = 0; i < ranking.Length; i++)\n        points[ranking[i]] = points.GetValueOrDefault(ranking[i]) + 1.0 / (" + c + " + i + 1);\nConsole.WriteLine(string.Join(\" \", points.OrderByDescending(p => p.Value).Take(" + n + ").Select(p => p.Key)));" };
       } }
@@ -1448,6 +1448,24 @@ foreach (var (row, python) in known)
         "Put a few known rows in a test beside the model. It fails when a file is swapped, an input moves, or the scaling is lost.",
         "Allow a small difference. `float` sums end in slightly different digits on different processors."
       ] },
+      { h: "The newer way to hand the numbers over" },
+      cs("the same row with OrtValue: a whole program, run in a scratch project (1.32.0)", C`using Microsoft.ML.OnnxRuntime;
+
+using var session = new InferenceSession("forget.onnx");
+float[] card = [12, 3, 9];
+
+using var input = OrtValue.CreateTensorValueFromMemory(card, [1, 3]);
+using var options = new RunOptions();
+using var results = session.Run(options, ["X"], [input], ["label", "probabilities"]);
+
+long label = results[0].GetTensorDataAsSpan<long>()[0];
+float chance = results[1].GetTensorDataAsSpan<float>()[1];
+Console.WriteLine($"label {label}, chance of forgetting {chance:F4}");`),
+      txt("what it printed", "label 0, chance of forgetting 0.4307"),
+      { ul: [
+        "ONNX Runtime's own guide (December 2026) recommends `OrtValue` for new code. It copies less, and `NamedOnnxValue` is to be retired one day. It still works in 1.32.0, and most examples you meet use it, so this lesson does too.",
+        "Names, types, shapes and the order of the numbers matter in the same way. The outputs come in the order you asked for them, and each is one flat row: place 1 is row 0, column 1."
+      ] },
       { h: "Behind an interface, with a way out" },
       run("fallback", "the app works without the file, and says so", C`foreach (string path in new[] { "forget.json", "lost.json" })
 {
@@ -1492,7 +1510,8 @@ static class Forgetting
       { ul: [
         "The rest of the app asks for an `IForgetting` and never sees a tensor.",
         "The three inputs are now named parameters, in one place. That is the best cure for a wrong order.",
-        "The simple rule is also your **baseline**. If the model is no better than \"14 days or more\", ship the rule."
+        "The simple rule is also your **baseline**. If the model is no better than \"14 days or more\", ship the rule.",
+        "`OnnxRuntimeException` covers a missing or damaged model file. On a machine the runtime has no library for, the first use throws a `TypeInitializationException` instead."
       ] },
       { h: "A model for text" },
       { ul: [ "An embedding model can be a file too, and then the search of T3.5 needs no provider. There are two more steps, one on each side of the model: text to token ids before it, and many vectors to one after it." ] },
@@ -1552,6 +1571,7 @@ class LocalTextModel(string modelPath, string vocabularyPath) : IEmbeddingGenera
       { ul: [
         "It takes one text at a time, so every place in the mask is 1. `Microsoft.ML.Tokenizers` 3.0.0 cuts the text up.",
         "With a real model you need its `.onnx` file and its own vocabulary, and you must check its input names with `InputMetadata`. Some want a third input. Read its licence before you ship it.",
+        "A text longer than the model's limit, often 512 tokens, usually makes the run fail. Cut it first (T3.10).",
         "The work is done on the processor, not by waiting. So `Task.Run` moves it off the caller's thread (11.4)."
       ] },
       { h: "A model server on your own machine" },
@@ -1564,7 +1584,7 @@ var ollama = new OllamaApiClient(new Uri("http://localhost:11434"), model);
 
 IChatClient chat = ollama;
 IEmbeddingGenerator<string, Embedding<float>> generator = ollama;`),
-      { ul: [ "The same two interfaces again. The code of T3.1 to T3.5 does not change." ] },
+      { ul: [ "The same two interfaces again. The code of T3.1 to T3.5 does not change.", "One client has one model's name. An app that chats **and** embeds makes two clients, one for each kind of model." ] },
       page("Under the hood"),
       run("byhand", "a row, three weights and one curve", C`float[] row = [12, 3, 9];
 float[] offset = [15.6125f, 2.555f, 15.83f], scale = [0.10909768f, 0.5786077f, 0.12346987f];
@@ -1589,7 +1609,7 @@ foreach (var (kind, bytes) in new[] { ("float", 4.0), ("half", 2.0), ("byte", 1.
     Console.WriteLine($"{kind,-5} {numbers * bytes / 1_000_000:F0} MB");`),
       { ul: [
         "20 million numbers is a small text model. **Quantising** stores each in fewer bits: smaller and often faster, a little less exact. Test it again afterwards.",
-        "The runtime itself adds to the app: its library is about 20 MB on Windows and 48 MB on a Mac (version 1.32.0)."
+        "The runtime itself adds to the app: in version 1.32.0 its library is about 20 MB on Windows, 35 MB on Linux and 48 MB on a Mac with Apple silicon. That version has none for an Intel Mac."
       ] },
       page("Pitfalls"),
       { h: "double[] where float is wanted — CS1503" },
@@ -1647,7 +1667,7 @@ foreach (InferenceSession session in new[] { whole, half })
       page("Connections"),
       { ul: [ "**Back:** T3.4 vectors; T3.5 the search a local model can feed; 9.1 generic types; 10.5 test doubles; 11.4 work and waiting. PB1.5 logistic regression; PB2.2 scikit-learn pipelines; PB3.9 local models and their size.", "**Next:** T3.9 what may leave the machine; T3.12 measuring whether a smaller model is good enough.", "**Try it:** PB2.9's text classifier, or your own model, through `to_onnx`." ] },
       page("Good practice"),
-      { ul: [ "One session for the life of the app. Making one reads the whole file; `Run` may be called from several threads at once.", "Dispose the results of each run, and the session at the end: their memory is outside .NET's.", "Keep beside the file: what each input is, in order and unit; which data it learned from; how well it did; its licence.", "Only load model files you trust, as with any program you download.", "Tell the user when an answer comes from a model, and let them overrule it." ] },
+      { ul: [ "One session for the life of the app. Making one reads the whole file; `Run` may be called from several threads at once.", "Dispose the results of each run, and the session at the end: their memory is outside .NET's. Take the numbers you need out of the results first.", "Keep beside the file: what each input is, in order and unit; which data it learned from; how well it did; its licence.", "Only load model files you trust, as with any program you download.", "Tell the user when an answer comes from a model, and let them overrule it." ] },
       page("Practise"),
       { ul: [ "**Tasks:** *Which cards today?*, *The same as Python?* and *A rule in reserve*." ] },
       page("Quick reference"),
@@ -1723,11 +1743,11 @@ Console.WriteLine(MathF.Abs(chance - 0.4307f) < 0.0002f ? "same" : "different");
 `;
   K.add({ tasks: {
     "T3.6-today": { lesson: "T3.6", title: "Which cards today?", tier: "warm-up", minutes: 15, concepts: ["onnx-run"], fs: FS,
-      statement: ["Each line is a card: `FRONT DAYS LAPSES SECONDS`. The model in `forget.json` wants the three numbers in that order.", "Send all the cards in **one** run. For each print `FRONT: N%`, the chance of forgetting as a whole number, and add ` today` when the chance is at least 0.4. Keep the order of the lines.", "At the end print `N of M today`. With no cards, print `0 of 0 today` and do not run the model."],
+      statement: ["Each line is a card: `FRONT DAYS LAPSES SECONDS`. The model in `forget.json` wants the three numbers in that order.", "Send all the cards in **one** run. For each print `FRONT: N%`, the chance of forgetting rounded to a whole number, and add ` today` when the chance is at least 0.4. Keep the order of the lines.", "At the end print `N of M today`. With no cards, print `0 of 0 today` and do not run the model."],
       starter: HEAD36 + ONNX,
       examples: [{ stdin: "chat 2 0 4\nchien 12 3 9\noiseau 28 5 20", out: "chat: 2%\nchien: 43% today\noiseau: 98% today\n2 of 3 today" }],
       hidden: [{ stdin: "", out: "0 of 0 today" }, { stdin: "un 20 1 6\ndeux 0 5 30\ntrois 30 0 2\nquatre 7 2 15", out: "un: 44% today\ndeux: 54% today\ntrois: 64% today\nquatre: 22%\n3 of 4 today" }],
-      rules: [uses(/SelectMany|AddRange|\bRun\s*\([\s\S]*\bfor\b|\[\s*\w+\.(Count|Length)\s*,\s*3\s*\]/, "Put all the rows into one tensor of shape [rows, 3].", "batch")],
+      rules: [{ id: "batch", test: function (s) { return !/[\[{]\s*1\s*,\s*3\s*[\]}]/.test(mine(s)); }, msg: "Put all the rows into one tensor of shape [rows, 3]." }],
       hints: ["Read the lines into a List<string[]> with Split(' '). The numbers: cards.SelectMany(c => c.Skip(1).Select(float.Parse)).ToArray().", "new DenseTensor<float>(numbers, [cards.Count, 3]) and the name X. When cards.Count is 0, print the last line and stop.", "var chances = results.First(r => r.Name == \"probabilities\").AsTensor<float>(); then chances[i, 1], printed as {chance * 100:F0}%."],
       answer: HEAD36 + C`List<string[]> cards = [];
 string? line;
@@ -1748,12 +1768,12 @@ if (cards.Count > 0)
 }
 Console.WriteLine($"{today} of {cards.Count} today");` + ONNX },
     "T3.6-parity": { lesson: "T3.6", title: "The same as Python?", tier: "core", minutes: 25, concepts: ["onnx-file", "onnx-run"], fs: { "forget.json": FORGET, "classifier.json": NOSCALE },
-      statement: ["Write the test that belongs beside a model file. The first line is the file's name. Each other line is a row and the chance that Python printed for it: `DAYS LAPSES SECONDS CHANCE`.", "Run the model on each row. When its chance differs from Python's by more than 0.0005, print `row N: 0.1234, Python 0.5678`, both to four places. When a line has not exactly four parts, print `row N: skipped`.", "At the end print `same model` when every row that was checked agrees and there was at least one. Otherwise print `N of M agree`, where M is the rows checked. When the file cannot be loaded, print only `no model: FILE`."],
+      statement: ["Write the test that belongs beside a model file. The first line is the file's name. Each other line is a row and the chance that Python printed for it: `DAYS LAPSES SECONDS CHANCE`.", "Run the model on each row. When its chance differs from Python's by more than 0.0005, print `row N: 0.1234, Python 0.5678`, both to four places. When a line has not exactly four parts, print `row N: skipped`.", "At the end print `same model` when every row that was checked agrees and there was at least one. Otherwise print `N of M agree`, where M is the rows checked. When the file cannot be loaded, catch the `OnnxRuntimeException` and print only `no model: FILE`."],
       starter: C`string file = Console.ReadLine() ?? "";
 ` + ONNX,
       examples: [{ stdin: "forget.json\n2 0 4 0.0210\n12 3 9 0.4307\n28 5 20 0.9835", out: "same model" }, { stdin: "classifier.json\n2 0 4 0.0210\n28 5 20 0.9835", out: "row 1: 0.9957, Python 0.0210\nrow 2: 1.0000, Python 0.9835\n0 of 2 agree" }],
       hidden: [{ stdin: "missing.json\n2 0 4 0.0210", out: "no model: missing.json" }, { stdin: "forget.json\n9 3 12 0.4307\n12 3 9\n12 3 9 0.4310\n12 3 9 0.4400", out: "row 1: 0.3584, Python 0.4307\nrow 2: skipped\nrow 4: 0.4307, Python 0.4400\n1 of 3 agree" }, { stdin: "forget.json\n1 2", out: "row 1: skipped\n0 of 0 agree" }],
-      rules: [uses(/OnnxRuntimeException/, "Catch OnnxRuntimeException for a file that will not load.", "catch"), uses(/Abs\s*\(/, "Compare with a small allowance: MathF.Abs(a - b).")],
+      rules: [uses(/OnnxRuntimeException/, "Catch OnnxRuntimeException for a file that will not load.", "catch")],
       hints: ["InferenceSession session; try { session = new InferenceSession(file); } catch (OnnxRuntimeException) { Console.WriteLine($\"no model: {file}\"); return; }", "float[] numbers = [.. parts.Take(3).Select(float.Parse)]; float python = float.Parse(parts[3]);", "Count row, checked and agreed apart. At the end: checked > 0 && agreed == checked ? \"same model\" : $\"{agreed} of {checked} agree\". checked is a C# keyword, so give yours another name."],
       answer: C`string file = Console.ReadLine() ?? "";
 InferenceSession session;
@@ -1786,7 +1806,7 @@ while ((line = Console.ReadLine()) is not null && line != "")
 session.Dispose();
 Console.WriteLine(tested > 0 && agreed == tested ? "same model" : $"{agreed} of {tested} agree");` + ONNX },
     "T3.6-reserve": { lesson: "T3.6", title: "A rule in reserve", tier: "stretch", minutes: 30, concepts: ["onnx-local", "onnx-run"], fs: FS,
-      statement: ["The starter asks an `IForgetting` for the chance and for where it came from. Write `Careful`, an `IForgetting` made from a file's name, that always answers.", "It opens the file once, the first time it is asked, and keeps the session. When the file will not load, it does not try again. Then it uses the rule: a chance of 1 when days are 14 or more, else 0.", "It also uses the rule for a card the model never saw the like of: days over 60, or any negative number. `Source` is `model` or `rule`, for the last answer given, and `Opened` counts how many times it tried to open the file."],
+      statement: ["The starter asks an `IForgetting` for the chance and for where it came from. Write `Careful`, an `IForgetting` made from a file's name, that always answers.", "It opens the file once, the first time a card needs the model, and keeps the session. When the file will not load (an `OnnxRuntimeException`), it does not try again. Then it uses the rule: a chance of 1 when days are 14 or more, else 0.", "A card the model never saw the like of, with days over 60 or any negative number, goes to the rule at once and does not need the model. `Source` is `model` or `rule`, for the last answer given, and `Opened` counts how many times it tried to open the file."],
       starter: C`var forgetting = new Careful(Console.ReadLine() ?? "");
 string? line;
 while ((line = Console.ReadLine()) is not null && line != "")

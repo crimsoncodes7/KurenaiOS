@@ -7,8 +7,9 @@ kept in a file. It works offline and needs no key.
 - `src/Notes.Search` — the search. `NoteFolder` and `LocalEmbeddings` are
   given; `Similarity`, `NoteIndex` and `Ranking` are stubs, yours to build.
 - `src/Notes.Cli` — the command line.
-- `notes` — eight made-up notes to search. Put your own `.md` files here, or
-  give another folder: `dotnet run --project src/Notes.Cli -- ~/my-notes`.
+- `notes` — eight made-up notes to search. Leave them as they are: milestone 6
+  is checked on them. To search your own `.md` files, give their folder:
+  `dotnet run --project src/Notes.Cli -- ~/my-notes`.
 - `tests/Notes.Tests` — YOUR tests. It starts with one example.
 - `tests/Notes.Acceptance` — Kurenai's acceptance tests for milestones 1–5.
   Their vectors were set by hand (`HandMade.cs`).
@@ -39,6 +40,8 @@ Your code asks for an `IEmbeddingGenerator<string, Embedding<float>>`, so only
 the line in `Program.cs` that makes one has to change, and the model's name
 with it. The next run sees another name and embeds every note again. Scores
 differ from model to model: try some searches, then choose the floor again.
+Milestone 6 is checked with `LocalEmbeddings`, so put that line back before you
+validate again.
 
 **On your own machine, with Ollama.** Install Ollama and download an embedding
 model from its library. Nothing leaves your computer.

@@ -35,6 +35,8 @@ public class Milestone5
     {
         Assert.Equal(["error.md", "type.md"], Ranking.ByWords(Notes, "wrong type argument"));
         Assert.Equal(["bread.md", "room.md"], Ranking.ByWords(Notes, "bread papers"));
+        // "bread" is in its note five times, and is still one word; the room has two
+        Assert.Equal(["room.md", "bread.md"], Ranking.ByWords(Notes, "bread bread bread past papers"));
     }
 
     [Fact]
@@ -50,6 +52,15 @@ public class Milestone5
     {
         // c: 1/64 + 1/64 = 0.03125 beats a: 1/61 = 0.01639; with 1/place, a would win
         Assert.Equal("c", Ranking.Join(["a", "x", "y", "c"], ["b", "z", "w", "c"])[0]);
+    }
+
+    [Fact]
+    public void The_first_place_is_1_and_not_0()
+    {
+        // y: 1/66 + 1/69 is just over x: 1/62 + 1/74; counting places from 0, x would win
+        string[] one = ["a1", "x", "a3", "a4", "a5", "y"];
+        string[] two = ["b1", "b2", "b3", "b4", "b5", "b6", "b7", "b8", "y", "b10", "b11", "b12", "b13", "x"];
+        Assert.Equal(["y", "x"], Ranking.Join(one, two).Take(2));
     }
 
     [Fact]
