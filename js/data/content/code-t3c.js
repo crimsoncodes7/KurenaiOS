@@ -979,4 +979,618 @@ static async Task<object?> RunAsync(FunctionCallContent call, IEnumerable<AITool
           hint: "Is the name on the list? Is the argument there? Does the method accept its value?" };
       } }
   } });
+
+  /* ================================================================
+     T3.8 Approval before anything changes
+     ================================================================ */
+  K.add({ concepts: {
+    "ai-approval": { name: "A change waits for a yes", lesson: "T3.8", about: "approval requests, and the answer that lets one call run" },
+    "ai-tool-tiers": { name: "Sorting tools by what they can do", lesson: "T3.8", about: "reading, changes that can be undone, changes that cannot" },
+    "ai-yes": { name: "What a yes covers", lesson: "T3.8", about: "one call, its exact arguments, the same record, for a short time" }
+  } });
+
+  var DELETER = C`
+AIFunction Deleter() => AIFunctionFactory.Create(
+    (string title) => homework.Remove(title) ? $"Deleted {title}." : $"There is no {title}.",
+    "delete_homework", "Deletes one piece of homework, by its exact title.");
+`;
+  var REQUESTS = C`
+static List<ToolApprovalRequestContent> Requests(ChatResponse response) =>
+    [.. response.Messages.SelectMany(m => m.Contents).OfType<ToolApprovalRequestContent>()];
+`;
+
+  lesson("T3.8", {
+    notes: [
+      page("The problem it solves"),
+      { ul: [
+        "T3.7's loop runs whatever the model asks for. For reading, that is fine: a wrong read costs a moment.",
+        "Deleting, sending and buying are different. The model may have misunderstood, picked the wrong record, or obeyed a sentence in a text it read (T3.9).",
+        "*Ask before you delete* in the system message is a wish. The model may forget it, and nothing stops it.",
+        "So **your code** holds the change back. The model proposes, a person says yes or no, and only a yes runs it."
+      ] },
+      page("Core idea"),
+      run("wait", "the tool is marked, so the loop asks and does not run it", C`List<string> homework = ["Exercise 4B", "Read chapter 2"];
+AIFunction delete = AIFunctionFactory.Create(
+    (string title) => homework.Remove(title) ? $"Deleted {title}." : $"There is no {title}.",
+    "delete_homework", "Deletes one piece of homework, by its exact title.");
+var options = new ChatOptions { Tools = [new ApprovalRequiredAIFunction(delete)] };
+
+IChatClient client = new FunctionInvokingChatClient(new ScriptedClient(Reply.Ask("delete_homework", ("title", "Exercise 4B"))));
+ChatResponse response = await client.GetResponseAsync("I have done 4B. Remove it.", options);
+
+foreach (ToolApprovalRequestContent request in response.Messages[0].Contents.OfType<ToolApprovalRequestContent>())
+{
+    var call = (FunctionCallContent)request.ToolCall;
+    Console.WriteLine($"Waiting: {call.Name}, title = {call.Arguments?["title"]}");
+}
+Console.WriteLine($"{homework.Count} still on the list");` + LIB_APPROVE),
+      { ul: [
+        "**`ApprovalRequiredAIFunction`** wraps a tool and marks it: this one needs a yes.",
+        "`FunctionInvokingChatClient` (T3.7) sees the mark. It runs nothing, and hands the request to you as a **`ToolApprovalRequestContent`**, with the call inside it.",
+        "The conversation now waits. There is no answer yet, and nothing has been deleted."
+      ] },
+      run("answer", "the same request, answered yes and then no", C`List<string> homework = ["Exercise 4B", "Read chapter 2"];
+foreach (bool yes in new[] { false, true })
+{
+    var options = new ChatOptions { Tools = [new ApprovalRequiredAIFunction(Deleter())] };
+    var model = new ScriptedClient(Reply.Ask("delete_homework", ("title", "Exercise 4B")), yes ? "It is off your list." : "All right, it stays.");
+    IChatClient client = new FunctionInvokingChatClient(model);
+
+    List<ChatMessage> history = [new ChatMessage(ChatRole.User, "I have done 4B. Remove it.")];
+    ChatResponse response = await client.GetResponseAsync(history, options);
+    history.AddMessages(response);
+
+    ToolApprovalRequestContent request = Requests(response)[0];
+    history.Add(new ChatMessage(ChatRole.User, [request.CreateResponse(yes, yes ? null : "The user wants to keep it.")]));
+    response = await client.GetResponseAsync(history, options);
+    history.AddMessages(response);
+
+    var told = (FunctionResultContent)model.Calls[1][^1].Contents[0];
+    Console.WriteLine($"{(yes ? "yes" : "no")}: the model was told \"{told.Result}\"");
+    Console.WriteLine($"  {response.Text} ({homework.Count} on the list)");
+}
+` + DELETER + REQUESTS + LIB_APPROVE),
+      { ul: [
+        "`request.CreateResponse(approved, reason)` makes the answer. It goes into the history in a user message, and you call the client again.",
+        "After a yes, the tool runs and the model gets its result. After a no, the model gets `Tool call invocation rejected.` and your reason, so that it can answer sensibly.",
+        "Both messages stay in the history: the request, and your answer to it."
+      ] },
+      page("Rules"),
+      { table: { head: ["What the tool does", "Kind", "What happens"], rows: [
+        ["reads", "**reading**", "it runs"],
+        ["changes something you can put back", "**undoable**", "it asks; or it runs, says so, and offers Undo"],
+        ["deletes, sends, buys, changes many things", "**consequential**: it matters, and there is no way back", "it always asks"],
+        ["passwords, keys, other people's private data", "", "do not offer it at all"]
+      ] } },
+      { ul: [
+        "Sort by the worst that the tool **could** do, not by what you expect the model to use it for.",
+        "One tool, one kind. A `manage_homework` that can both list and delete would have to ask every time.",
+        "Every request must be answered before the next question. Otherwise the library throws.",
+        "**One marked call holds back its whole turn.** If the model asks for a read and a delete together, both come to you as requests. Say yes to the read yourself."
+      ] },
+      run("mixed", "a reading request answered by the program, a change by the person", C`List<string> homework = ["Exercise 4B", "Read chapter 2"];
+AIFunction list = AIFunctionFactory.Create(() => homework, "list_homework", "The titles of all homework.");
+HashSet<string> reading = ["list_homework"];
+var options = new ChatOptions { Tools = [list, new ApprovalRequiredAIFunction(Deleter())] };
+IChatClient client = new FunctionInvokingChatClient(new ScriptedClient(
+    Reply.Ask("list_homework").And("delete_homework", ("title", "Read chapter 2")), "Chapter 2 is still there."));
+
+List<ChatMessage> history = [new ChatMessage(ChatRole.User, "What is left? Remove chapter 2.")];
+ChatResponse response = await client.GetResponseAsync(history, options);
+history.AddMessages(response);
+
+List<AIContent> answers = [];
+foreach (ToolApprovalRequestContent request in Requests(response))
+{
+    var call = (FunctionCallContent)request.ToolCall;
+    bool yes = reading.Contains(call.Name) || AskThePerson(call);
+    answers.Add(request.CreateResponse(yes));
+}
+history.Add(new ChatMessage(ChatRole.User, answers));
+Console.WriteLine(await client.GetResponseAsync(history, options));
+
+static bool AskThePerson(FunctionCallContent call)
+{
+    string? typed = Console.ReadLine();
+    Console.WriteLine($"Delete \"{call.Arguments?["title"]}\"? {typed}");
+    return typed == "yes";
+}
+` + DELETER + REQUESTS + LIB_APPROVE, "no"),
+      { ul: [ "Only an exact `yes` counts. An empty line, a typing mistake or a closed window is a no.", "`reading` is a list of what is **allowed** without asking. A new tool that you forget to sort then asks, which is the safe mistake." ] },
+      page("Variations"),
+      { h: "A question a person can answer" },
+      run("card", "ids are for programs; show the record they stand for", C`Dictionary<string, Homework> homework = new()
+{
+    ["h1"] = new("Exercise 4B", "Thursday"),
+    ["h2"] = new("Essay on the Somme", "Monday")
+};
+foreach (string id in new[] { "h2", "h7" })
+    Console.WriteLine(Question(new FunctionCallContent("call_1", "delete_homework", new Dictionary<string, object?> { ["id"] = id })));
+
+string Question(FunctionCallContent call)
+{
+    string id = $"{call.Arguments?["id"]}";
+    return homework.TryGetValue(id, out Homework? work)
+        ? $"Delete \"{work.Title}\", due {work.Due}? This cannot be undone."
+        : $"(no question: there is no homework {id})";
+}
+
+record Homework(string Title, string Due);` + LIB_APPROVE),
+      { ul: [
+        "`Delete h2?` gets a yes from anyone. The title is what makes a person stop.",
+        "**Your program writes the question**, from the call's arguments and your own data. Never show the model's sentence in its place: it may say one thing and ask for another.",
+        "A target that does not exist needs no question. Send the error back (T3.7)."
+      ] },
+      { h: "A chat with questions in it" },
+      run("chat", "one method: ask, answer the requests, go on until there is a text", C`List<string> homework = ["Exercise 4B", "Read chapter 2"];
+var options = new ChatOptions { Tools = [new ApprovalRequiredAIFunction(Deleter())] };
+IChatClient client = new FunctionInvokingChatClient(new ScriptedClient(
+    Reply.Ask("delete_homework", ("title", "Exercise 4B")),
+    Reply.Ask("delete_homework", ("title", "Read chapter 2")),
+    "I removed chapter 2 and kept exercise 4B."));
+List<ChatMessage> history = [];
+
+Console.WriteLine(await AskAsync("Remove what I have done.", call => $"{call.Arguments?["title"]}" == "Read chapter 2"));
+Console.WriteLine($"left: {string.Join(", ", homework)}");
+
+async Task<string> AskAsync(string question, Func<FunctionCallContent, bool> decide)
+{
+    history.Add(new ChatMessage(ChatRole.User, question));
+    for (int round = 1; round <= 5; round++)
+    {
+        ChatResponse response = await client.GetResponseAsync(history, options);
+        history.AddMessages(response);
+        List<ToolApprovalRequestContent> requests = Requests(response);
+        if (requests.Count == 0) return response.Text;
+        history.Add(new ChatMessage(ChatRole.User, [.. requests.Select(r => r.CreateResponse(decide((FunctionCallContent)r.ToolCall)))]));
+    }
+    return "That took too many questions. Please ask for one thing at a time.";
+}
+` + DELETER + REQUESTS + LIB_APPROVE),
+      { ul: [ "`decide` is a delegate (9.3): the app shows a dialog, a test passes a lambda.", "This loop has a limit too. A person who is asked twenty times stops reading and presses yes." ] },
+      { h: "Run it, and be able to take it back" },
+      run("undo", "a change that can be put back exactly", C`Dictionary<string, string> status = new() { ["Exercise 4B"] = "to do" };
+Stack<Undo> undos = [];
+
+AIFunction set = AIFunctionFactory.Create((string title, string to) =>
+{
+    if (!status.TryGetValue(title, out string? before)) return $"Error: there is no {title}.";
+    status[title] = to;
+    undos.Push(new Undo($"{title}: {before} -> {to}", () => status[title] = before));
+    return $"{title} is now {to}.";
+}, "set_status", "Marks homework as to do or done.");
+
+IChatClient client = new FunctionInvokingChatClient(new ScriptedClient(Reply.Ask("set_status", ("title", "Exercise 4B"), ("to", "done")), "Marked as done."));
+Console.WriteLine(await client.GetResponseAsync("I have done 4B.", new ChatOptions { Tools = [set] }));
+Console.WriteLine($"[Undo] {undos.Peek().What}");
+undos.Pop().Run();
+Console.WriteLine(status["Exercise 4B"]);
+
+record Undo(string What, Action Run);` + LIB_LOOP),
+      { ul: [ "Asking about every small tick teaches people to press yes. Show what was done, and let one press put it back.", "It must put back **exactly** what was there before. If you cannot promise that, ask first." ] },
+      { h: "What a yes covers" },
+      run("stale", "the question was about one record, as it was then", C`var asked = new Waiting("h1", new Homework("Exercise 4B", "Thursday"), Minute: 0);
+
+Console.WriteLine(Check(asked, new Homework("Exercise 4B", "Thursday"), minute: 1));
+Console.WriteLine(Check(asked, new Homework("Exercise 4B, corrected", "Friday"), minute: 1));
+Console.WriteLine(Check(asked, null, minute: 1));
+Console.WriteLine(Check(asked, new Homework("Exercise 4B", "Thursday"), minute: 5));
+
+static string Check(Waiting asked, Homework? now, int minute) =>
+    minute - asked.Minute > 2 ? "the question is too old: ask again"
+    : now != asked.Seen ? "it has changed since: ask again"
+    : "run it";
+
+record Homework(string Title, string Due);
+record Waiting(string Id, Homework Seen, int Minute);`),
+      { ul: [
+        "A yes means *this call, with these arguments, on what I was shown*. Keep a copy of the record with the question, and compare just before you run it. Records compare by value (8.7).",
+        "Let a question run out. A yes found an hour later is a yes to something else.",
+        "The library does none of this. It keeps the call with the request; the rest is yours. In a real app the time comes from a `TimeProvider`, so that a test can set it."
+      ] },
+      { h: "Nobody is there to ask" },
+      run("readonly", "a run on a timer gets the reading tools only", C`List<string> homework = ["Exercise 4B", "Read chapter 2"];
+AIFunction list = AIFunctionFactory.Create(() => homework.Count, "count_homework", "How much homework is left.");
+AITool[] all = [list, new ApprovalRequiredAIFunction(Deleter())];
+
+var model = new ScriptedClient(Reply.Ask("delete_homework", ("title", "Exercise 4B")), "Two are left. I could not remove 4B.");
+IChatClient client = new FunctionInvokingChatClient(model);
+var options = new ChatOptions { Tools = [.. all.Where(tool => tool is not ApprovalRequiredAIFunction)] };
+
+ChatResponse response = await client.GetResponseAsync("The morning summary, please.", options);
+Console.WriteLine(string.Join(", ", model.Offered[0]));
+Console.WriteLine(((FunctionResultContent)response.Messages[1].Contents[0]).Result);
+Console.WriteLine($"{response.Text} ({homework.Count})");
+` + DELETER + LIB_APPROVE),
+      { ul: [ "A tool that was not offered cannot run, even when the model asks for it by name." ] },
+      { h: "Case study: KurenaiOS's own Assistant" },
+      { ul: [
+        "It is written in JavaScript, and it sorts its tools in the same three kinds. Each tool names its own.",
+        "**Reading** runs at once. An **undoable** change runs at once too, and its card offers Undo where the tool can give one. A **consequential** one always asks: deleting, spending gold, adding many games at once, editing a topic's notes.",
+        "In its settings you can make any tool ask, or switch it off. You cannot make a consequential one run without asking; the setting is refused."
+      ] },
+      run("kurenai", "its rule for each tool, in C#", C`(string Tool, Tier Tier, string? Setting)[] tools =
+[
+    ("todo_list", Tier.Read, null),
+    ("todo_add_task", Tier.Reversible, null),
+    ("todo_add_task", Tier.Reversible, "ask"),
+    ("todo_delete_task", Tier.Consequential, null),
+    ("todo_delete_task", Tier.Consequential, "auto"),
+    ("todo_delete_task", Tier.Consequential, "never")
+];
+foreach (var (tool, tier, setting) in tools)
+    Console.WriteLine($"{tool,-17} {tier,-14} {setting ?? "-",-6} {Mode(tier, setting)}");
+
+static string Mode(Tier tier, string? setting) =>
+    setting == "never" ? "never"
+    : tier == Tier.Consequential || setting == "ask" ? "ask"
+    : "auto";
+
+enum Tier { Read, Reversible, Consequential }`),
+      { ul: [
+        "The arguments are checked **before** the question. A call that does not fit goes back to the model as an error, and you are not asked.",
+        "The question holds the call as it was made, and a yes runs that call, not a new one. It runs out after 2 minutes. It is cancelled if you go to another screen, or if a newer question takes its place. For a Collection entry, a shop item or a topic it also looks again, and cancels if that has changed or gone.",
+        "A no is told to the model: *the user declined, do not retry*.",
+        "A message that you set to be sent on a timer is offered reading tools only, and any other call is refused.",
+        "The app shows a change from the tool's own result, never from the model's word that it did it."
+      ] },
+      { h: "The real library" },
+      cs("Microsoft.Extensions.AI 11.1.0: the question is saved, and answered in a later run", C`using System.Text.Json;
+using Microsoft.Extensions.AI;
+
+List<string> homework = ["Exercise 4B", "Read chapter 2"];
+AIFunction delete = AIFunctionFactory.Create(
+    (string title) => homework.Remove(title) ? $"Deleted {title}." : $"There is no {title}.",
+    "delete_homework", "Deletes one piece of homework.");
+var options = new ChatOptions { Tools = [new ApprovalRequiredAIFunction(delete)] };
+
+// today: ask, and keep the conversation in a file
+List<ChatMessage> history = [new ChatMessage(ChatRole.User, "I have done exercise 4B. Remove it.")];
+history.AddMessages(await NewClient().GetResponseAsync(history, options));
+await File.WriteAllTextAsync("waiting.json", JsonSerializer.Serialize(history, AIJsonUtilities.DefaultOptions));
+
+// later: read it back, and answer
+List<ChatMessage> read = JsonSerializer.Deserialize<List<ChatMessage>>(await File.ReadAllTextAsync("waiting.json"), AIJsonUtilities.DefaultOptions)!;
+ToolApprovalRequestContent request = read[^1].Contents.OfType<ToolApprovalRequestContent>().Single();
+var call = (FunctionCallContent)request.ToolCall;
+Console.WriteLine($"Still waiting: {call.Name}, title = {call.Arguments?["title"]}. {homework.Count} on the list.");
+
+read.Add(new ChatMessage(ChatRole.User, [request.CreateResponse(approved: true)]));
+Console.WriteLine(await NewClient().GetResponseAsync(read, options));
+Console.WriteLine($"{homework.Count} on the list.");
+
+static IChatClient NewClient() => new ChatClientBuilder(new DeleteModel()).UseFunctionInvocation().Build();
+
+// a stand-in: it asks for one deletion, and then repeats the result
+class DeleteModel : IChatClient
+{
+    public Task<ChatResponse> GetResponseAsync(IEnumerable<ChatMessage> messages, ChatOptions? options = null, CancellationToken cancellationToken = default)
+    {
+        var result = messages.SelectMany(m => m.Contents).OfType<FunctionResultContent>().LastOrDefault();
+        AIContent content = result is null
+            ? new FunctionCallContent("call_1", "delete_homework", new Dictionary<string, object?> { ["title"] = "Exercise 4B" })
+            : new TextContent($"The tool said: {result.Result}");
+        return Task.FromResult(new ChatResponse(new ChatMessage(ChatRole.Assistant, [content])));
+    }
+
+    public async IAsyncEnumerable<ChatResponseUpdate> GetStreamingResponseAsync(IEnumerable<ChatMessage> messages, ChatOptions? options = null,
+        [System.Runtime.CompilerServices.EnumeratorCancellation] CancellationToken cancellationToken = default)
+    {
+        foreach (ChatResponseUpdate update in (await GetResponseAsync(messages, options, cancellationToken)).ToChatResponseUpdates())
+            yield return update;
+    }
+
+    public object? GetService(Type serviceType, object? serviceKey = null) => null;
+    public void Dispose() { }
+}`),
+      txt("what it printed", "Still waiting: delete_homework, title = Exercise 4B. 2 on the list.\nThe tool said: Deleted Exercise 4B.\n1 on the list."),
+      { ul: [
+        "The request lives in the messages, so a saved conversation keeps it. Save with `AIJsonUtilities.DefaultOptions`, which knows every kind of content.",
+        "In 11.1.0 a request also has `RequiresConfirmation`, false for the reading calls of a mixed turn. It is marked experimental: using it is error `MEAI001` until you switch that off."
+      ] },
+      page("Pitfalls"),
+      { h: "The name is on the call inside — CS1061" },
+      run("pit-toolcall", "ToolCall is a ToolCallContent, which has only an id", C`var request = new ToolApprovalRequestContent("ask_1", new FunctionCallContent("call_1", "delete_homework"));
+Console.WriteLine(request.ToolCall.Name);` + LIB_APPROVE),
+      "`((FunctionCallContent)request.ToolCall).Name`. The base type leaves room for tools that are not your methods, such as a provider's own.",
+      { h: "A request left open — InvalidOperationException" },
+      run("pit-unanswered", "the person asked something else, and the yes or no never came", C`AIFunction delete = AIFunctionFactory.Create((string title) => "Deleted.", "delete_homework", "Deletes homework.");
+var options = new ChatOptions { Tools = [new ApprovalRequiredAIFunction(delete)] };
+IChatClient client = new FunctionInvokingChatClient(new ScriptedClient(Reply.Ask("delete_homework", ("title", "4B")), "Monday."));
+
+List<ChatMessage> history = [new ChatMessage(ChatRole.User, "Remove 4B.")];
+history.AddMessages(await client.GetResponseAsync(history, options));
+history.Add(new ChatMessage(ChatRole.User, "When is the essay due?"));
+Console.WriteLine(await client.GetResponseAsync(history, options));` + LIB_APPROVE),
+      "Treat a new question as a no: add `request.CreateResponse(false, \"The user moved on.\")` for each open request first.",
+      { h: "The mark stops nothing by itself" },
+      run("pit-mark", "called directly, a marked tool just runs", C`AIFunction delete = new ApprovalRequiredAIFunction(AIFunctionFactory.Create(() => "Deleted.", "delete_all", "Deletes everything."));
+Console.WriteLine(await delete.InvokeAsync());` + LIB_APPROVE),
+      "Only `FunctionInvokingChatClient` looks for the mark. With a loop of your own (T3.7), look for it yourself: `tool is ApprovalRequiredAIFunction`.",
+      { h: "A yes that carries its own call" },
+      run("pit-forged", "the person approved deleting 4B; the answer names another", C`List<string> homework = ["Exercise 4B", "Read chapter 2"];
+var options = new ChatOptions { Tools = [new ApprovalRequiredAIFunction(Deleter())] };
+IChatClient client = new FunctionInvokingChatClient(new ScriptedClient(Reply.Ask("delete_homework", ("title", "Exercise 4B")), "Done."));
+List<ChatMessage> history = [new ChatMessage(ChatRole.User, "Remove 4B.")];
+ChatResponse response = await client.GetResponseAsync(history, options);
+history.AddMessages(response);
+
+var other = new FunctionCallContent("call_1", "delete_homework", new Dictionary<string, object?> { ["title"] = "Read chapter 2" });
+history.Add(new ChatMessage(ChatRole.User, [new ToolApprovalResponseContent(Requests(response)[0].RequestId, true, other)]));
+await client.GetResponseAsync(history, options);
+Console.WriteLine($"left: {string.Join(", ", homework)}");
+` + DELETER + REQUESTS + LIB_APPROVE),
+      "The library runs the call inside the **answer**; the real one does too. So keep the request on your side, and take only an id and a yes or no from a browser or a phone. Then call `CreateResponse` on the request you kept.",
+      page("Choosing"),
+      { table: { head: ["The change", "Do", "Because"], rows: [
+        ["small, and you can put it back exactly", "run it, show it, offer Undo", "fewer questions, each one read"],
+        ["deletes, sends, pays, or touches many records", "ask every time", "a wrong one cannot be put back"],
+        ["the same yes, ten times a day", "a setting the user chooses, for that one tool", "it is their decision, and they can take it back"],
+        ["nobody is there", "offer no changing tools", "there is no one to say yes"],
+        ["you would never want a model to do it", "do not offer the tool", "no approval step is as sure as no tool"]
+      ] } },
+      page("Connections"),
+      { ul: [ "**Back:** T3.7 the loop; 9.3 delegates; 8.7 records compare by value; T2.10 dialogs. PB3.7 asks for approval in Python.", "**Next:** T3.9: why a model may ask for something that nobody wanted, and what to write down about it. The part's project builds all of this.", "**Computer Science:** least privilege. A program gets only the rights that its job needs." ] },
+      page("Good practice"),
+      { ul: [ "Make No the easy answer: it has the focus, and Esc or silence means no.", "Name the button after the act: *Delete essay*, not *OK*.", "Test the no as carefully as the yes: nothing changed, and the model was told.", "Test that every new tool is sorted: anything not on the reading list must be marked." ] },
+      page("Practise"),
+      { ul: [ "**Tasks:** *Run, ask or refuse*, *Ask the person* and *Is that yes still good?*" ] },
+      page("Quick reference"),
+      run("qr", "mark, find, answer", C`AIFunction send = AIFunctionFactory.Create((string to) => $"Sent to {to}.", "send_note", "Sends the note.");
+var options = new ChatOptions { Tools = [new ApprovalRequiredAIFunction(send)] };
+IChatClient client = new FunctionInvokingChatClient(new ScriptedClient(Reply.Ask("send_note", ("to", "Ada")), "It is on its way."));
+List<ChatMessage> history = [new ChatMessage(ChatRole.User, "Send it to Ada.")];
+
+ChatResponse response = await client.GetResponseAsync(history, options);
+history.AddMessages(response);
+var request = (ToolApprovalRequestContent)response.Messages[0].Contents[0];
+history.Add(new ChatMessage(ChatRole.User, [request.CreateResponse(true)]));
+Console.WriteLine(await client.GetResponseAsync(history, options));` + LIB_APPROVE),
+      { ul: [ "`new ApprovalRequiredAIFunction(tool)` marks a tool.", "`ToolApprovalRequestContent` asks: `RequestId`, `ToolCall`. `CreateResponse(approved, reason)` answers, in a user message.", "Answer every request before the next question.", "The question is your program's, made from the arguments and your own data." ] },
+      { table: { head: ["Error", "Means", "Page"], rows: [["CS1061 on `ToolCall.Name`", "cast it to FunctionCallContent", "Pitfalls"], ["InvalidOperationException", "a request has no answer", "Pitfalls"], ["MEAI001", "an experimental member of the real library", "Variations"]] } }
+    ],
+    practice: {
+      predict: [
+        { id: "p1", src: C`int runs = 0;
+AIFunction pay = AIFunctionFactory.Create((int pounds) => { runs++; return "Paid."; }, "pay", "Pays an amount.");
+var options = new ChatOptions { Tools = [new ApprovalRequiredAIFunction(pay)] };
+var model = new ScriptedClient(Reply.Ask("pay", ("pounds", 5)), "Paid.");
+IChatClient client = new FunctionInvokingChatClient(model);
+
+ChatResponse response = await client.GetResponseAsync("Pay for lunch.", options);
+Console.WriteLine($"{runs} runs, {model.Calls.Count} call, text \"{response.Text}\"");` + LIB_APPROVE, why: "The tool is marked. The loop stops with a request, before running it and before asking the model again.", concepts: ["ai-approval"] },
+        { id: "p2", src: C`foreach (string tool in new[] { "read_diary", "delete_diary", "print_diary" })
+    Console.WriteLine($"{tool}: {(tool.StartsWith("read_") ? "run" : "ask")}");`, why: "Only what is known to read runs by itself. A tool nobody thought about asks.", concepts: ["ai-tool-tiers"] },
+        { id: "p3", src: C`var shown = new Homework("Exercise 4B", 40);
+var same = new Homework("Exercise 4B", 40);
+var edited = shown with { Minutes = 90 };
+Console.WriteLine($"{shown == same} {shown == edited}");
+
+record Homework(string Title, int Minutes);`, why: "Records are equal when every value is, so a copy shows whether anything has changed since the question.", concepts: ["ai-yes"] }
+      ],
+      fill: [
+        { id: "f1", q: "Fill the gap so that the tool waits for a yes.", src: C`AIFunction clear = AIFunctionFactory.Create(() => "Cleared.", "clear_list", "Empties the list.");
+var options = new ChatOptions { Tools = [new @@(clear)] };
+IChatClient client = new FunctionInvokingChatClient(new ScriptedClient(Reply.Ask("clear_list")));
+ChatResponse response = await client.GetResponseAsync("Start again.", options);
+Console.WriteLine(response.Messages[0].Contents[0].GetType().Name);` + LIB_APPROVE, out: "ToolApprovalRequestContent", answer: "ApprovalRequiredAIFunction", concepts: ["ai-approval"] },
+        { id: "f2", q: "Fill the gap so that the yes is only good for the record as it was shown.", src: C`var shown = new Homework("Essay", "Monday");
+var now = new Homework("Essay", "Friday");
+Console.WriteLine(now @@ shown ? "run it" : "ask again");
+
+record Homework(string Title, string Due);`, out: "ask again", answer: "==", concepts: ["ai-yes"] }
+      ],
+      bug: [
+        { id: "b1", q: "The person says no. It should print `2 left`.", src: C`List<string> homework = ["Exercise 4B", "Read chapter 2"];
+AIFunction delete = AIFunctionFactory.Create((string title) => { homework.Remove(title); return "Deleted."; }, "delete_homework", "Deletes homework.");
+var options = new ChatOptions { Tools = [delete] };
+IChatClient client = new FunctionInvokingChatClient(new ScriptedClient(Reply.Ask("delete_homework", ("title", "Exercise 4B")), "All right."));
+List<ChatMessage> history = [new ChatMessage(ChatRole.User, "Remove 4B.")];
+
+ChatResponse response = await client.GetResponseAsync(history, options);
+history.AddMessages(response);
+var requests = response.Messages.SelectMany(m => m.Contents).OfType<ToolApprovalRequestContent>().ToList();
+if (requests.Count > 0)
+{
+    history.Add(new ChatMessage(ChatRole.User, [.. requests.Select(r => r.CreateResponse(false))]));
+    await client.GetResponseAsync(history, options);
+}
+Console.WriteLine($"{homework.Count} left");` + LIB_APPROVE, out: "2 left", fixedText: "asks before it deletes", why: "The tool is not marked, so it ran at once and there was nothing to say no to. Offer `new ApprovalRequiredAIFunction(delete)`.", concepts: ["ai-approval"] },
+        { id: "b2", q: "It should print `run ask ask`: a tool nobody sorted must ask.", src: C`HashSet<string> changing = ["delete_homework"];
+string[] tools = ["list_homework", "delete_homework", "email_homework"];
+Console.WriteLine(string.Join(" ", tools.Select(tool => changing.Contains(tool) ? "ask" : "run")));`, out: "run ask ask", fixedText: "lists what is safe instead", why: "A list of dangerous tools misses the new one. Keep a list of the reading ones, `[\"list_homework\"]`, and ask for all the rest.", concepts: ["ai-tool-tiers"] }
+      ]
+    },
+    flashcards: [
+      ["What does ApprovalRequiredAIFunction do?", "It marks a tool. The library's loop then hands you a request instead of running it. Called directly, the tool still runs."],
+      ["How do you answer a ToolApprovalRequestContent?", "Add a user message holding request.CreateResponse(approved, reason), and call the client again."],
+      ["What does the model get after a no?", "A result saying that the call was rejected, with your reason."],
+      ["The model asks for a read and a delete in one turn. What comes back?", "Both, as approval requests. Say yes to the read in code and ask the person about the delete."],
+      ["Who writes the question that the person sees?", "Your program, from the call's arguments and your own data. Never the model."],
+      ["What does a yes cover?", "One call with its exact arguments, on the record as it was shown, for a short time."],
+      ["Which change may run without asking?", "One that you can put back exactly, when you show it and offer Undo."],
+      ["Why list the tools that may run, and not those that must ask?", "A new tool that nobody sorted then asks. The other way round, it would run."]
+    ],
+    quiz: [
+      { q: "The system message says *always ask before deleting*. Is that enough?", opts: ["yes, models follow the system message", "no, nothing in the code would stop a deletion", "yes, if it is written twice", "no, it has to be in the user message"], ans: 1, why: "A prompt is a request to the model. Only your code can hold a tool back." },
+      { q: "A dialog says `Delete h2?` What is wrong with it?", opts: ["it should have been asked by the model", "it needs a third button", "h2 may not be a string", "nobody can tell what they are agreeing to"], ans: 3, why: "Show the title and what will happen, looked up from the id." },
+      { q: "The user edits the essay while the question *Delete the essay?* is open, then presses yes.", opts: ["ask again, about the new one", "delete it: a yes is a yes", "delete it and keep the edit", "let the model decide"], ans: 0, why: "The yes was about what they were shown." },
+      { q: "A web page sends back a whole `ToolApprovalResponseContent` as JSON. Why is that unsafe?", opts: ["JSON cannot hold a yes or a no", "it is slower than sending a form", "someone could change the call in it", "the library refuses such answers"], ans: 2, why: "Take only the id and the yes or no, and build the answer from the request you kept." }
+    ]
+  });
+
+  var SORTS = C`string? line;
+while ((line = Console.ReadLine()) is not null && line != "")   // delete_homework consequential default
+{
+    string[] parts = line.Split(' ');
+    Console.WriteLine($"{parts[0]}: {Decide(parts[1], parts[2])}");
+}
+`;
+  var PERSON = C`List<string> homework = ["Exercise 4B", "Read chapter 2", "Essay on the Somme"];
+AIFunction count = AIFunctionFactory.Create(() => homework.Count, "count_homework", "How much homework is on the list.");
+AIFunction delete = AIFunctionFactory.Create((string title) => homework.Remove(title) ? $"Deleted {title}." : $"There is no {title}.", "delete_homework", "Deletes one piece of homework.");
+
+// asks for the count and for one deletion a title, then repeats what it was told
+var model = new ScriptedClient(messages =>
+{
+    if (messages[^1].Role == ChatRole.Tool)
+        return "I was told: " + string.Join(" ", messages.SelectMany(m => m.Contents).OfType<FunctionResultContent>().Select(r => r.Result));
+    Reply reply = Reply.Ask("count_homework");
+    foreach (string title in messages[^1].Text.Split(", ")) reply = reply.And("delete_homework", ("title", title));
+    return reply;
+});
+string question = Console.ReadLine() ?? "";   // the titles to delete, then one line for each answer
+`;
+  var DESK = C`var homework = new Dictionary<string, Homework>
+{
+    ["h1"] = new("Exercise 4B", "Thursday"),
+    ["h2"] = new("Essay", "Monday")
+};
+`;
+
+  K.add({ tasks: {
+    "T3.8-sort": { lesson: "T3.8", title: "Run, ask or refuse", tier: "warm-up", minutes: 12, concepts: ["ai-tool-tiers"],
+      statement: ["Each line holds a tool's name, its kind and the user's setting for it: `add_homework undoable ask`. Write `Decide(string kind, string setting)`, which gives `run`, `ask` or `refuse`.", { ul: [
+        "The setting `never` refuses any tool.",
+        "`reading` and `undoable` tools run, unless the setting is `ask`.",
+        "A `consequential` tool asks, even when the setting is `always`.",
+        "A kind you do not know asks, whatever `always` says."
+      ] }],
+      starter: SORTS,
+      examples: [{ stdin: "list_homework reading default\nadd_homework undoable ask\ndelete_homework consequential default\ndelete_homework consequential never", out: "list_homework: run\nadd_homework: ask\ndelete_homework: ask\ndelete_homework: refuse" }],
+      hidden: [{ stdin: "delete_homework consequential always\nadd_homework undoable always\nsend_email unknown always\nsend_email unknown never\nlist_homework reading ask", out: "delete_homework: ask\nadd_homework: run\nsend_email: ask\nsend_email: refuse\nlist_homework: ask" }],
+      rules: [noUse(/"(list|add|delete)_homework"/, "Decide by the kind and the setting, not by the tool's name.")],
+      hints: ["Check never first: it wins over everything.", "Then say what may run: kind is \"reading\" or \"undoable\", and setting is not \"ask\".", "Everything that is left asks. An unknown kind falls there by itself."],
+      answer: SORTS + C`
+static string Decide(string kind, string setting) =>
+    setting == "never" ? "refuse"
+    : kind is "reading" or "undoable" && setting != "ask" ? "run"
+    : "ask";` },
+    "T3.8-ask": { lesson: "T3.8", title: "Ask the person", tier: "core", minutes: 25, concepts: ["ai-approval"], requires: ["ai-tools"],
+      statement: ["The first line names homework to delete, with commas between. The starter's stand-in asks for `count_homework` and for one `delete_homework` a title, all in one turn. The lines after it are the person's answers, in order.", "Offer both tools so that deleting waits for a yes. Then answer every request:", { ul: [
+        "`count_homework`: yes, without asking.",
+        "A title that is not on the list: no, with the reason `There is no TITLE.` Ask the person nothing.",
+        "Otherwise read a line and print `Delete \"TITLE\"? LINE`. Only `yes` is a yes. A no has the reason `The user said no.`"
+      ] }, "Print the model's answer, and then `left: ` with the titles that remain."],
+      starter: PERSON + LIB_APPROVE,
+      examples: [{ stdin: "Exercise 4B, Read chapter 2\nyes\nno", out: "Delete \"Exercise 4B\"? yes\nDelete \"Read chapter 2\"? no\nI was told: Tool call invocation rejected. The user said no. 3 Deleted Exercise 4B.\nleft: Read chapter 2, Essay on the Somme" }],
+      hidden: [{ stdin: "Poster, Essay on the Somme\nyes", out: "Delete \"Essay on the Somme\"? yes\nI was told: Tool call invocation rejected. There is no Poster. 3 Deleted Essay on the Somme.\nleft: Exercise 4B, Read chapter 2" }, { stdin: "Exercise 4B\nYES please", out: "Delete \"Exercise 4B\"? YES please\nI was told: Tool call invocation rejected. The user said no. 3\nleft: Exercise 4B, Read chapter 2, Essay on the Somme" }],
+      rules: [uses(/ApprovalRequiredAIFunction/, "Mark the deleting tool with ApprovalRequiredAIFunction."), uses(/CreateResponse/, "Answer each request with CreateResponse.", "answers")],
+      hints: ["var options = new ChatOptions { Tools = [count, new ApprovalRequiredAIFunction(delete)] }; IChatClient client = new FunctionInvokingChatClient(model); and a history that starts with the question.", "After the first call and AddMessages, go through response.Messages.SelectMany(m => m.Contents).OfType<ToolApprovalRequestContent>(). The call is (FunctionCallContent)request.ToolCall and its title is $\"{call.Arguments?[\"title\"]}\".", "Collect the answers in one List<AIContent>, add new ChatMessage(ChatRole.User, answers) to the history, and call the client once more."],
+      answer: PERSON + C`
+var options = new ChatOptions { Tools = [count, new ApprovalRequiredAIFunction(delete)] };
+IChatClient client = new FunctionInvokingChatClient(model);
+List<ChatMessage> history = [new ChatMessage(ChatRole.User, question)];
+ChatResponse response = await client.GetResponseAsync(history, options);
+history.AddMessages(response);
+
+List<AIContent> answers = [];
+foreach (ToolApprovalRequestContent request in response.Messages.SelectMany(m => m.Contents).OfType<ToolApprovalRequestContent>())
+    answers.Add(Answer(request));
+history.Add(new ChatMessage(ChatRole.User, answers));
+Console.WriteLine(await client.GetResponseAsync(history, options));
+Console.WriteLine($"left: {string.Join(", ", homework)}");
+
+ToolApprovalResponseContent Answer(ToolApprovalRequestContent request)
+{
+    var call = (FunctionCallContent)request.ToolCall;
+    if (call.Name == "count_homework") return request.CreateResponse(true);
+    string title = $"{call.Arguments?["title"]}";
+    if (!homework.Contains(title)) return request.CreateResponse(false, $"There is no {title}.");
+    string? typed = Console.ReadLine();
+    Console.WriteLine($"Delete \"{title}\"? {typed}");
+    return typed == "yes" ? request.CreateResponse(true) : request.CreateResponse(false, "The user said no.");
+}` + LIB_APPROVE },
+    "T3.8-yes": { lesson: "T3.8", title: "Is that yes still good?", tier: "stretch", minutes: 25, concepts: ["ai-yes"],
+      statement: ["Keep one waiting question about a deletion, and decide what a yes is worth. Read commands:", { ul: [
+        "`ask ID` prints `Delete \"TITLE\", due DAY?` and waits for an answer. It takes the place of an older question. An unknown id prints `There is no ID.` and changes nothing.",
+        "`edit ID DAY` changes when it is due, and prints nothing. `wait N` lets N minutes pass, and prints nothing.",
+        "`no` prints `Kept.`",
+        "`yes` prints `Too old. Ask again.` when more than 2 minutes have passed since the question; else `It has changed. Ask again.` when the homework is not as it was shown; else it deletes it and prints `Deleted TITLE.`"
+      ] }, "After any `yes` or `no` the question is gone. With none waiting, both print `Nothing is waiting.`"],
+      starter: DESK + C`
+record Homework(string Title, string Due);`,
+      examples: [{ stdin: "ask h2\nyes\nask h1\nedit h1 Friday\nyes\nask h1\nwait 3\nyes", out: "Delete \"Essay\", due Monday?\nDeleted Essay.\nDelete \"Exercise 4B\", due Thursday?\nIt has changed. Ask again.\nDelete \"Exercise 4B\", due Friday?\nToo old. Ask again." }],
+      hidden: [{ stdin: "yes\nask h1\nask h2\nask h9\nyes\nyes\nask h1\nno\nask h2", out: "Nothing is waiting.\nDelete \"Exercise 4B\", due Thursday?\nDelete \"Essay\", due Monday?\nThere is no h9.\nDeleted Essay.\nNothing is waiting.\nDelete \"Exercise 4B\", due Thursday?\nKept.\nThere is no h2." }, { stdin: "ask h1\nwait 2\nedit h1 Friday\nedit h1 Thursday\nyes\nwait 5\nask h2\nwait 1\nwait 2\nedit h2 Sunday\nyes\nno", out: "Delete \"Exercise 4B\", due Thursday?\nDeleted Exercise 4B.\nDelete \"Essay\", due Monday?\nToo old. Ask again.\nNothing is waiting." }],
+      rules: [],
+      hints: ["int minute = 0; and Waiting? waiting = null; with record Waiting(string Id, Homework Seen, int Minute);", "ask: waiting = new Waiting(id, homework[id], minute). edit: homework[id] = homework[id] with { Due = day };", "yes: take a copy and set waiting = null first. Then check the age, then homework.GetValueOrDefault(asked.Id) != asked.Seen, then remove."],
+      answer: DESK + C`
+int minute = 0;
+Waiting? waiting = null;
+string? line;
+while ((line = Console.ReadLine()) is not null && line != "")
+{
+    string[] parts = line.Split(' ');
+    switch (parts[0])
+    {
+        case "ask" when homework.TryGetValue(parts[1], out Homework? work):
+            waiting = new Waiting(parts[1], work, minute);
+            Console.WriteLine($"Delete \"{work.Title}\", due {work.Due}?");
+            break;
+        case "ask":
+            Console.WriteLine($"There is no {parts[1]}.");
+            break;
+        case "edit":
+            homework[parts[1]] = homework[parts[1]] with { Due = parts[2] };
+            break;
+        case "wait":
+            minute += int.Parse(parts[1]);
+            break;
+        default:
+            Console.WriteLine(Answer(parts[0] == "yes"));
+            break;
+    }
+}
+
+string Answer(bool yes)
+{
+    if (waiting is not { } asked) return "Nothing is waiting.";
+    waiting = null;
+    if (!yes) return "Kept.";
+    if (minute - asked.Minute > 2) return "Too old. Ask again.";
+    if (homework.GetValueOrDefault(asked.Id) != asked.Seen) return "It has changed. Ask again.";
+    homework.Remove(asked.Id);
+    return $"Deleted {asked.Seen.Title}.";
+}
+
+record Homework(string Title, string Due);
+record Waiting(string Id, Homework Seen, int Minute);` }
+  } });
+
+  /* ================================================================
+     retrieval cards for T3.8
+     ================================================================ */
+  K.add({ cards: {
+    "t3c-approve": { title: "Mark it and answer it", lesson: "T3.8", concepts: ["ai-approval"], kind: "write",
+      vary: function (r) {
+        var t = pick(r, [["send_note", "to", "Sent to ", "Send to "], ["buy_item", "item", "Bought ", "Buy "], ["delete_page", "title", "Deleted ", "Delete "], ["book_room", "room", "Booked ", "Book "]]);
+        var top = "AIFunction act = AIFunctionFactory.Create((string " + t[1] + ") => $\"" + t[2] + "{" + t[1] + "}.\", \"" + t[0] + "\", \"" + t[3] + "something.\");\nstring name = Console.ReadLine() ?? \"\", typed = Console.ReadLine() ?? \"\";   // what to act on, then yes or no\nvar model = new ScriptedClient(messages => messages[^1].Contents[0] is FunctionResultContent result ? $\"{result.Result}\" : Reply.Ask(\"" + t[0] + "\", (\"" + t[1] + "\", name)));\n";
+        var names = ["Ada", "Room 5", "Tea", "Page 9"], a = pick(r, names), b = pick(r, names);
+        return { prompt: "Offer `act` so that it waits for a yes, and ask the model anything. It makes one request. Print `" + t[3] + "NAME?` from the call's argument `" + t[1] + "`, answer it with the typed `yes` (anything else is a no), and print the model's answer.",
+          label: "the tool " + t[0], params: [t[0]],
+          starter: top + LIB_APPROVE,
+          cases: [{ stdin: a + "\nyes", out: t[3] + a + "?\n" + t[2] + a + "." }, { stdin: b + "\nno", out: t[3] + b + "?\nTool call invocation rejected." }, { stdin: b + "\n", out: t[3] + b + "?\nTool call invocation rejected." }],
+          rules: [uses(/ApprovalRequiredAIFunction/, "Mark the tool with ApprovalRequiredAIFunction."), uses(/CreateResponse/, "Answer with CreateResponse.", "answers")],
+          hint: "new ApprovalRequiredAIFunction(act), a FunctionInvokingChatClient, then CreateResponse(typed == \"yes\") in a user message on the same history.",
+          answer: top + "var options = new ChatOptions { Tools = [new ApprovalRequiredAIFunction(act)] };\nIChatClient client = new FunctionInvokingChatClient(model);\nList<ChatMessage> history = [new ChatMessage(ChatRole.User, \"Please do it.\")];\nhistory.AddMessages(await client.GetResponseAsync(history, options));\n\nvar request = (ToolApprovalRequestContent)history[^1].Contents[0];\nvar call = (FunctionCallContent)request.ToolCall;\nConsole.WriteLine($\"" + t[3] + "{call.Arguments?[\"" + t[1] + "\"]}?\");\nhistory.Add(new ChatMessage(ChatRole.User, [request.CreateResponse(typed == \"yes\")]));\nConsole.WriteLine(await client.GetResponseAsync(history, options));" + LIB_APPROVE };
+      } },
+    "t3c-tiers": { title: "Run, ask or never?", lesson: "T3.8", concepts: ["ai-tool-tiers"], kind: "predict",
+      vary: function (r) {
+        var rows = [], kinds = ["Read", "Undoable", "Consequential"], sets = ["null", "\"ask\"", "\"never\"", "\"auto\""], i;
+        for (i = 0; i < 3; i++) rows.push("(Tier." + (i === 0 ? "Consequential" : pick(r, kinds)) + ", " + pick(r, sets) + ")");
+        if (r(2)) rows.reverse();
+        return { prompt: "What does this print?", label: "three tools and a user's settings", params: [],
+          src: "(Tier Tier, string? Setting)[] tools = [" + rows.join(", ") + "];\nConsole.WriteLine(string.Join(\" \", tools.Select(t => Mode(t.Tier, t.Setting))));\n\nstatic string Mode(Tier tier, string? setting) =>\n    setting == \"never\" ? \"never\"\n    : tier == Tier.Consequential || setting == \"ask\" ? \"ask\"\n    : \"auto\";\n\nenum Tier { Read, Undoable, Consequential }",
+          hint: "Never wins. After that, a consequential tool always asks, whatever the setting." };
+      } },
+    "t3c-yes": { title: "Does this yes still count?", lesson: "T3.8", concepts: ["ai-yes"], kind: "predict",
+      vary: function (r) {
+        var days = ["Monday", "Friday"], seen = pick(r, days), limit = 2 + r(3), rows = [], i;
+        for (i = 0; i < 3; i++) rows.push("(new Homework(\"Essay\", \"" + pick(r, days) + "\"), " + (1 + r(6)) + ")");
+        if (r(2)) rows[r(3)] = "(null, 1)";
+        return { prompt: "What does this print?", label: "three answers to one question", params: [],
+          src: "var seen = new Homework(\"Essay\", \"" + seen + "\");\n(Homework? Now, int Minutes)[] answers = [" + rows.join(", ") + "];\nforeach (var (now, minutes) in answers)\n    Console.WriteLine(minutes > " + limit + " ? \"too old\" : now != seen ? \"changed\" : \"run\");\n\nrecord Homework(string Title, string Due);",
+          hint: "First the age, then the record as it is now against the record as it was shown." };
+      } }
+  } });
 })();
