@@ -1276,4 +1276,872 @@ static string List(IEnumerable<string> names)
       } }
   } });
 
+  /* ================================================================
+     D1.8 IDisposable, properly
+     ================================================================ */
+  K.add({ concepts: {
+    "dispose-contract": { name: "What Dispose promises", lesson: "D1.8", about: "release once, a second call does nothing, use after it throws" },
+    "dispose-order": { name: "Order and failure", lesson: "D1.8", about: "last opened, first closed, even when something throws" },
+    "dispose-ownership": { name: "Who disposes what", lesson: "D1.8", about: "the owner disposes; a borrower does not" },
+    "dispose-tokens": { name: "Undo with a using", lesson: "D1.8", about: "a small disposable that puts something back" }
+  } });
+  lesson("D1.8", {
+    notes: [
+      page("The problem it solves"),
+      { ul: [
+        "The collector frees **memory**. It knows nothing about an open file, a network connection, a lock, or a subscription to an event (D1.7).",
+        "Those must be given back at a **known moment**: when you have finished, not when the collector happens to run.",
+        "6.3 used `using` on types that others wrote. Now you write the other side: a type that can be disposed, that does it once, in the right order, even when something fails."
+      ] },
+      page("Core idea"),
+      run("door", "a type that opens in its constructor and closes in Dispose", C`using (var d = new Door("front"))
+{
+    d.Pass("Ada");
+    d.Pass("Kai");
+}
+Console.WriteLine("after the using");
+
+sealed class Door : IDisposable
+{
+    private readonly string name;
+    private bool closed;
+
+    public Door(string name)
+    {
+        this.name = name;
+        Console.WriteLine($"open {name}");
+    }
+
+    public void Pass(string who)
+    {
+        ObjectDisposedException.ThrowIf(closed, this);
+        Console.WriteLine($"{who} goes through {name}");
+    }
+
+    public void Dispose()
+    {
+        if (closed) return;
+        closed = true;
+        Console.WriteLine($"close {name}");
+    }
+}`),
+      { ul: [
+        "`IDisposable` has one method: `void Dispose()`. It means \"I have finished with you\".",
+        "`using` calls it at the end of the block, **however** the block ends: at its last line, by `return`, or by an exception.",
+        "`closed` makes a second `Dispose()` do nothing, and lets `Pass` refuse to work afterwards.",
+        "`ObjectDisposedException.ThrowIf(condition, this)` throws with the type's name in the message."
+      ] },
+      page("Rules"),
+      { ul: [
+        "`Dispose` **releases**. It does not free the object's memory: the object is still there, and still the collector's business.",
+        "Calling it twice must be harmless. The second call does nothing.",
+        "Other members throw `ObjectDisposedException` once the object is disposed.",
+        "`Dispose` itself should not throw. *Pitfalls* shows what is lost when it does.",
+        "If your class **owns** a disposable object, your class is disposable too, and passes the call on."
+      ] },
+      run("order", "three using declarations close in reverse", C`Work();
+Console.WriteLine("back");
+
+static void Work()
+{
+    using var building = new Step("building");
+    using var floor = new Step("floor");
+    using var room = new Step("room");
+    Console.WriteLine("working");
+}
+
+class Step : IDisposable
+{
+    private readonly string name;
+    public Step(string name) { this.name = name; Console.WriteLine($"enter {name}"); }
+    public void Dispose() => Console.WriteLine($"leave {name}");
+}`),
+      { ul: [
+        "`using var x = …;` disposes at the end of the enclosing **block**; here, the method.",
+        "The last one opened is the first one closed. That is nearly always what you need: the room depends on the floor."
+      ] },
+      run("fails", "an exception passes through, and everything is still closed", C`try
+{
+    using var file = new Step("file");
+    using var copy = new Step("copy");
+    throw new InvalidOperationException("the disk is full");
+}
+catch (InvalidOperationException e)
+{
+    Console.WriteLine($"caught: {e.Message}");
+}
+
+class Step(string name) : IDisposable
+{
+    public void Dispose() => Console.WriteLine($"close {name}");
+}`),
+      { ul: [ "The disposing comes **before** the `catch`: leaving the `try` block ends the scope of both variables." ] },
+      page("Variations"),
+      { h: "Undo something: a token" },
+      run("token", "subscribe now, unsubscribe when the token is disposed", C`var feed = new Feed();
+using (feed.Listen(text => Console.WriteLine($"heard {text}")))
+{
+    feed.Post("one");
+}
+feed.Post("two");
+Console.WriteLine($"{feed.Listeners} listening");
+
+class Feed
+{
+    private Action<string>? posted;
+    public int Listeners => posted?.GetInvocationList().Length ?? 0;
+    public void Post(string text) => posted?.Invoke(text);
+
+    public IDisposable Listen(Action<string> handler)
+    {
+        posted += handler;
+        return new Undo(() => posted -= handler);
+    }
+}
+
+sealed class Undo(Action action) : IDisposable
+{
+    private Action? action = action;
+    public void Dispose()
+    {
+        Action? todo = action;
+        action = null;
+        todo?.Invoke();
+    }
+}`),
+      { ul: [
+        "Nothing here is a file. `IDisposable` fits **anything that must be put back**: a subscription, a colour, an indent, a \"busy\" sign.",
+        "`Listen` keeps the handler for the `-=`, so even a lambda can be removed. This closes the leak of D1.7.",
+        "`Undo` runs its action once: it forgets the action before it calls it.",
+        "`using (expression)` needs no variable, when you never use the object itself."
+      ] },
+      { h: "A class that owns several" },
+      run("owner", "disposing the kitchen disposes its parts, last made first", C`using (var k = new Kitchen())
+    Console.WriteLine("cooking");
+
+sealed class Kitchen : IDisposable
+{
+    private readonly Tap gas = new("gas");
+    private readonly Tap water = new("water");
+    public void Dispose()
+    {
+        water.Dispose();
+        gas.Dispose();
+    }
+}
+
+sealed class Tap(string name) : IDisposable
+{
+    private bool off;
+    public void Dispose()
+    {
+        if (off) return;
+        off = true;
+        Console.WriteLine($"{name} off");
+    }
+}`),
+      { ul: [ "`Kitchen` made the taps, so it **owns** them (8.11 called this composition). It needs no flag of its own: its parts already ignore a second call." ] },
+      { h: "Borrowed, not owned" },
+      run("borrow", "leaveOpen: the writer must not close our stream", C`var memory = new MemoryStream();
+using (var w = new StreamWriter(memory, leaveOpen: true)) w.Write("abc");
+Console.WriteLine($"still open: {memory.CanRead}, {memory.Length} bytes");
+
+using (var w = new StreamWriter(memory)) w.Write("def");
+Console.WriteLine($"still open: {memory.CanRead}");`),
+      { ul: [
+        "A `StreamWriter` takes over the stream it is given, and closes it. `leaveOpen: true` says: I only lend it.",
+        "In your own classes, say it in the documentation or in a parameter. What you were only lent, you do not dispose."
+      ] },
+      { h: "A constructor that fails half-way" },
+      run("half", "the second door is locked, so the first is closed again", C`try
+{
+    using var way = new Passage("hall", "vault!");
+    Console.WriteLine("never reached");
+}
+catch (IOException e) { Console.WriteLine(e.Message); }
+
+sealed class Passage : IDisposable
+{
+    private readonly Door first, second;
+    public Passage(string a, string b)
+    {
+        first = new Door(a);
+        try { second = new Door(b); }
+        catch { first.Dispose(); throw; }
+    }
+    public void Dispose() { second.Dispose(); first.Dispose(); }
+}
+
+sealed class Door : IDisposable
+{
+    private readonly string name;
+    public Door(string name)
+    {
+        if (name.EndsWith('!')) throw new IOException($"{name} is locked");
+        this.name = name;
+        Console.WriteLine($"open {name}");
+    }
+    public void Dispose() => Console.WriteLine($"close {name}");
+}`),
+      { ul: [
+        "When a constructor throws, the caller gets **no object**. Nobody can call `Dispose` on it, and `using` has nothing to dispose.",
+        "So the constructor cleans up what it had already opened, and throws again (`throw;` keeps the original trace, 6.4)."
+      ] },
+      { h: "Closing that has to wait: await using" },
+      run("async", "the last parts are sent while closing", C`await using (var up = new Upload("photo"))
+{
+    up.Add("part 1");
+    up.Add("part 2");
+}
+Console.WriteLine("done");
+
+sealed class Upload(string name) : IAsyncDisposable
+{
+    private readonly List<string> waiting = new();
+    public void Add(string part) => waiting.Add(part);
+
+    public async ValueTask DisposeAsync()
+    {
+        await Task.Delay(10);
+        Console.WriteLine($"{name}: {waiting.Count} parts sent");
+        waiting.Clear();
+    }
+}`),
+      { ul: [ "Closing a connection may mean sending the last data, which takes time. `IAsyncDisposable` is the version you can `await` (11.5). Use `await using` for it." ] },
+      { h: "A class others may inherit from" },
+      run("inherit", "each class cleans up its own part, then calls its base", C`using (Report r = new PdfReport()) Console.WriteLine("writing");
+
+class Report : IDisposable
+{
+    private bool disposed;
+
+    public void Dispose()
+    {
+        Dispose(true);
+        GC.SuppressFinalize(this);
+    }
+
+    protected virtual void Dispose(bool disposing)
+    {
+        if (disposed) return;
+        disposed = true;
+        if (disposing) Console.WriteLine("report: text closed");
+    }
+}
+
+class PdfReport : Report
+{
+    private bool disposed;
+
+    protected override void Dispose(bool disposing)
+    {
+        if (!disposed && disposing) Console.WriteLine("pdf: fonts closed");
+        disposed = true;
+        base.Dispose(disposing);
+    }
+}`),
+      { ul: [
+        "This is the full **dispose pattern** that you will meet in library code. `Dispose()` is not virtual; subclasses override `Dispose(bool)`.",
+        "`disposing` is false only when a finaliser is calling (see *Under the hood*).",
+        "Write `sealed` on your class, and the short version from *Core idea* is enough."
+      ] },
+      page("Under the hood"),
+      { h: "What using becomes" },
+      run("expand", "the same program with and without using", C`using (var a = new Bell("a")) { Console.WriteLine("in a"); }
+
+Bell? b = new Bell("b");
+try
+{
+    Console.WriteLine("in b");
+}
+finally
+{
+    if (b is not null) b.Dispose();
+}
+
+using (Bell? none = null) { Console.WriteLine("null is allowed"); }
+
+sealed class Bell(string name) : IDisposable
+{
+    public void Dispose() => Console.WriteLine($"ring {name}");
+}`),
+      { ul: [ "A `using` is a `try` and a `finally`, written by the compiler. The object is made **before** the `try`: if the constructor throws, there is nothing to dispose. A null is skipped." ] },
+      { h: "Finalisers: a net you should not need" },
+      { ul: [
+        "A **finaliser**, written `~Handle()`, is a method the collector calls some time after an object has become unreachable. It is the last chance to release something that nobody disposed.",
+        "You cannot say when it runs, in which order, or whether it runs at all. .NET does not run the finalisers that are left when a program ends.",
+        "An object with a finaliser also stays in memory longer. `GC.SuppressFinalize(this)` says it is no longer needed."
+      ] },
+      cs("one handle disposed, one forgotten, one too late (.NET 10 on a computer)", C`using System.Runtime.CompilerServices;
+
+Open("forgotten", dispose: false);
+Open("closed", dispose: true);
+GC.Collect();
+GC.WaitForPendingFinalizers();
+Console.WriteLine("after a collection");
+Open("late", dispose: false);
+Console.WriteLine("end of the program");
+
+[MethodImpl(MethodImplOptions.NoInlining)]
+static void Open(string name, bool dispose)
+{
+    var h = new Handle(name);
+    if (dispose) h.Dispose();
+}
+
+sealed class Handle(string name) : IDisposable
+{
+    private bool released;
+
+    public void Dispose()
+    {
+        Release("Dispose");
+        GC.SuppressFinalize(this);
+    }
+
+    ~Handle() => Release("the finaliser");
+
+    private void Release(string by)
+    {
+        if (released) return;
+        released = true;
+        Console.WriteLine($"{name}: released by {by}");
+    }
+}`),
+      txt("its output: nobody ever released \"late\"", C`closed: released by Dispose
+forgotten: released by the finaliser
+after a collection
+end of the program`),
+      { ul: [
+        "It is not run here: this app has one thread, and a finaliser waits for its turn.",
+        "You need one only when you hold a raw handle from the operating system. Even then, put the handle in a `SafeHandle`, which has the finaliser ready-made. `FileStream` does that for you."
+      ] },
+      page("Pitfalls"),
+      { h: "Dispose without the interface — CS1674" },
+      run("pit-iface", "a method called Dispose is not enough for a class", C`using var lamp = new Lamp();
+Console.WriteLine("reading");
+
+class Lamp
+{
+    public void Dispose() => Console.WriteLine("lamp off");
+}`),
+      "The message is *type used in a using statement must implement 'System.IDisposable'*. Add `: IDisposable`. If the type has `IAsyncDisposable` instead, the error is CS8418 and the cure is `await using`.",
+      { h: "Handing out something already closed — ObjectDisposedException" },
+      run("pit-return", "the using closes the reader before the caller gets it", C`TextReader reader = Open();
+Console.WriteLine(reader.ReadLine());
+
+static TextReader Open()
+{
+    using var r = new StringReader("one\ntwo");
+    return r;
+}`),
+      "A method that **returns** a disposable gives it away. It must not use `using` on it: the caller does.",
+      { h: "A Dispose that throws hides the real error" },
+      run("pit-throw", "nobody will ever hear about the wrong number", C`try
+{
+    using var s = new Saver();
+    throw new FormatException("line 7 is not a number");
+}
+catch (Exception e) { Console.WriteLine($"{e.GetType().Name}: {e.Message}"); }
+
+class Saver : IDisposable
+{
+    public void Dispose() => throw new IOException("could not save");
+}`),
+      "The second exception replaces the first. Do work that can fail in a method such as `Save()`, called inside the block, and keep `Dispose` to releasing.",
+      { h: "A disposable struct" },
+      run("pit-struct", "each copy has its own flag, so it is given back twice", C`var pool = new Pool();
+var ticket = new Ticket(pool);
+var copy = ticket;
+ticket.Dispose();
+copy.Dispose();
+Console.WriteLine($"given back {pool.Returned} times");
+
+class Pool { public int Returned; }
+struct Ticket(Pool pool) : IDisposable
+{
+    private bool done;
+    public void Dispose()
+    {
+        if (done) return;
+        done = true;
+        pool.Returned++;
+    }
+}`),
+      "D1.6 again: `copy` was made while `done` was false. Make a disposable a `class`, so that there is one object and one flag.",
+      page("Choosing"),
+      { table: { head: ["Situation", "Do this"], rows: [
+        ["you use a disposable inside one method", "`using var x = …;`"],
+        ["you keep it in a field, and you made it", "implement `IDisposable`, and dispose it there"],
+        ["it was passed to you", "leave it alone, unless you agreed to take it over"],
+        ["your method returns it", "no `using`: the caller owns it now"],
+        ["something must be put back at the end", "return a small token, such as `Undo`"],
+        ["only memory is involved", "nothing: the collector does it. No `Dispose`, no finaliser"]
+      ] } },
+      page("Connections"),
+      { ul: [
+        "**Back:** 6.3 `using`; 6.4 `finally`; 8.11 composition; D1.1 a `finally` inside an iterator; D1.7 events that keep objects alive.",
+        "**Next:** D1.9 a `ref struct` can have a `Dispose` without the interface; 11.5 `await using`; 11.7 cancellation sources are disposable.",
+        "**AQA:** 4.1.2.3 composition: when the whole goes, its parts go with it."
+      ] },
+      page("Good practice"),
+      { ul: [
+        "Open late, close early: put the `using` in the smallest block that needs it.",
+        "Make disposable classes `sealed`, with one flag and the three-line `Dispose`.",
+        "Decide who owns each disposable, and let only the owner dispose it.",
+        "Do not write a finaliser. If you think you need one, look for a `SafeHandle` first."
+      ] },
+      page("Practise"),
+      { ul: [ "**Tasks:** *All or nothing*, *Sections that close themselves* and *A pool that counts its leases*." ] },
+      page("Quick reference"),
+      run("qr", "the short version, complete", C`using var note = new Note();
+note.Write("hello");
+note.Dispose();
+note.Dispose();
+try { note.Write("again"); }
+catch (ObjectDisposedException) { Console.WriteLine("too late"); }
+
+sealed class Note : IDisposable
+{
+    private bool disposed;
+    public void Write(string text)
+    {
+        ObjectDisposedException.ThrowIf(disposed, this);
+        Console.WriteLine(text);
+    }
+    public void Dispose()
+    {
+        if (disposed) return;
+        disposed = true;
+        Console.WriteLine("closed");
+    }
+}`),
+      { ul: [
+        "`using var x = …;` closes at the end of the block, last opened first.",
+        "Dispose: once, quietly, and nothing works after it.",
+        "Owner disposes. Borrower does not. A method that returns it, does not.",
+        "Constructor fails half-way: close what is open, then `throw;`."
+      ] },
+      { table: { head: ["Error", "Means", "Page"], rows: [
+        ["CS1674", "`using` on a type without `IDisposable`", "Pitfalls"],
+        ["CS8418", "the type needs `await using`", "Pitfalls"],
+        ["CS1656", "assigning to a `using` variable", "Rules"],
+        ["ObjectDisposedException", "used after it was disposed", "Pitfalls"]
+      ] } }
+    ],
+    practice: {
+      predict: [
+        { id: "p1", src: C`using var a = new Tag("a");
+{
+    using var b = new Tag("b");
+    using (new Tag("c")) Console.Write("x ");
+    Console.Write("y ");
+}
+Console.Write("z ");
+
+class Tag(string name) : IDisposable
+{
+    public void Dispose() => Console.Write(name + " ");
+}`, why: "c closes at the end of its own statement, b at the end of the inner block, and a at the end of the program.", concepts: ["dispose-order"] },
+        { id: "p2", src: C`var lamp = new Lamp();
+using (lamp) lamp.On();
+lamp.Dispose();
+try { lamp.On(); }
+catch (ObjectDisposedException) { Console.WriteLine("no lamp"); }
+
+sealed class Lamp : IDisposable
+{
+    private bool gone;
+    public void On()
+    {
+        ObjectDisposedException.ThrowIf(gone, this);
+        Console.WriteLine("light");
+    }
+    public void Dispose()
+    {
+        if (gone) return;
+        gone = true;
+        Console.WriteLine("off");
+    }
+}`, why: "The using disposes the lamp once. The second Dispose does nothing, and On then refuses.", concepts: ["dispose-contract"] },
+        { id: "p3", src: C`var ink = new Ink();
+using (var p = new Pen(ink, owns: false)) p.Write();
+using (var p = new Pen(ink, owns: true)) p.Write();
+Console.WriteLine();
+
+class Ink : IDisposable
+{
+    public void Dispose() => Console.Write("ink-closed ");
+}
+
+class Pen(Ink ink, bool owns) : IDisposable
+{
+    public void Write() => Console.Write("line ");
+    public void Dispose()
+    {
+        Console.Write("pen-closed ");
+        if (owns) ink.Dispose();
+    }
+}`, why: "The first pen only borrows the ink, so it leaves it open. The second was told that it owns it.", concepts: ["dispose-ownership"] }
+      ],
+      fill: [
+        { id: "f1", q: "Fill the gap so the colour is put back, even if printing throws.", src: C`var screen = new Screen();
+@@ (screen.Use("red")) screen.Print("error");
+screen.Print("ready");
+
+class Screen
+{
+    private string colour = "white";
+    public void Print(string s) => Console.WriteLine($"[{colour}] {s}");
+    public IDisposable Use(string next)
+    {
+        string old = colour;
+        colour = next;
+        return new Back(() => colour = old);
+    }
+}
+
+sealed class Back(Action undo) : IDisposable
+{
+    public void Dispose() => undo();
+}`, out: "[red] error\n[white] ready", answer: "using", concepts: ["dispose-tokens"] },
+        { id: "f2", q: "Fill the gap so that a second Dispose does nothing.", src: C`var g = new Gate();
+g.Dispose();
+g.Dispose();
+
+sealed class Gate : IDisposable
+{
+    private bool shut;
+    public void Dispose()
+    {
+        if (@@) return;
+        shut = true;
+        Console.WriteLine("shut");
+    }
+}`, out: "shut", answer: "shut", concepts: ["dispose-contract"] }
+      ],
+      bug: [
+        { id: "b1", q: "The inner part must be closed before the outer one: inner, outer.", src: C`using (var box = new Box()) { }
+
+class Box : IDisposable
+{
+    private readonly Part outer = new("outer");
+    private readonly Part inner = new("inner");
+    public void Dispose()
+    {
+        outer.Dispose();
+        inner.Dispose();
+    }
+}
+
+class Part(string name) : IDisposable
+{
+    public void Dispose() => Console.WriteLine(name);
+}`, out: "inner\nouter", fixedText: "prints inner, then outer", why: "What was opened last may depend on what was opened first. Dispose in reverse order: inner.Dispose() first.", concepts: ["dispose-order"] },
+        { id: "b2", q: "Load should hand back an open reader: it should print first.", src: C`using TextReader r = Load();
+Console.WriteLine(r.ReadLine());
+
+static TextReader Load()
+{
+    using var text = new StringReader("first\nsecond");
+    return text;
+}`, out: "first", fixedText: "prints first", why: "The using inside Load disposes the reader as Load returns. The caller owns it, so take the using out of Load.", concepts: ["dispose-ownership"] }
+      ]
+    },
+    flashcards: [
+      ["What does Dispose release, and what does it not?", "It releases files, connections, locks and subscriptions. The object's memory stays the collector's job."],
+      ["What should a second call to Dispose do?", "Nothing. It must not throw and must not release twice."],
+      ["What should the other methods of a disposed object do?", "Throw ObjectDisposedException."],
+      ["In which order do several `using var` lines close?", "In reverse: the last one opened closes first."],
+      ["What does the compiler turn `using` into?", "A try with a finally that calls Dispose if the object is not null."],
+      ["Who should dispose a disposable object?", "Its owner: usually whoever created it. A borrower leaves it open."],
+      ["A constructor opens two things and the second fails. What must it do?", "Dispose the first, then throw again. The caller never gets an object to dispose."],
+      ["Why should Dispose not throw?", "Its exception replaces the one that was already on its way, so the real cause is lost."],
+      ["What is a finaliser for?", "A last net for raw handles that nobody disposed. It runs late, or never."],
+      ["When do you use `await using`?", "When the type implements IAsyncDisposable, because closing it takes time."]
+    ],
+    quiz: [
+      { q: "A `using` block ends with an exception. When is Dispose called?", opts: ["after the catch block has run", "before the catch block runs", "only if nobody catches it", "when the collector next runs"], ans: 1, why: "Dispose is in a finally, which runs as the exception leaves the block." },
+      { q: "Your class keeps a `StreamReader` that was passed to its constructor \"for the time being\". What should its Dispose do with it?", opts: ["dispose it, to be safe", "set it to null and dispose it", "call Flush and then dispose it", "leave it open for its owner"], ans: 3, why: "It was only lent. Whoever opened it will still want to use it, and will close it." },
+      { q: "A class holds only a list of numbers and two strings. Does it need `IDisposable`?", opts: ["no: that is only memory", "yes, to free the list sooner", "yes, but without a finaliser", "only when the list is long"], ans: 0, why: "The collector frees memory by itself. Dispose is for what the collector does not know about." },
+      { q: "What is wrong with releasing a file only in a finaliser?", opts: ["it runs twice for each object", "a finaliser cannot use fields", "nobody knows when it will run, if ever", "it stops the collector from running"], ans: 2, why: "The file would stay open until some later collection, and .NET runs no finalisers when the program ends." },
+      { q: "`using var x = Make();` and `Make` returns null. What happens?", opts: ["nothing: a null is skipped", "NullReferenceException at the end", "it does not compile", "Dispose runs on an empty object"], ans: 0, why: "The generated finally checks for null before it calls Dispose." }
+    ]
+  });
+  K.add({ tasks: {
+    "D1.8-all": { lesson: "D1.8", title: "All or nothing", tier: "core", minutes: 20, concepts: ["dispose-order", "dispose-ownership"],
+      statement: ["A `Rig` opens one `Device` for each name it is given. Opening a device whose name ends in `!` throws an `IOException`.", "Make `Rig` disposable. `Dispose` closes every device in reverse order. If a device cannot be opened, the constructor closes those that are already open, in reverse order, and lets the exception out. The starter's first lines and `Device` stay as they are."],
+      starter: C`string[] names = (Console.ReadLine() ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries);
+try
+{
+    using var rig = new Rig(names);
+    Console.WriteLine("ready");
+}
+catch (IOException e) { Console.WriteLine($"failed: {e.Message}"); }
+
+sealed class Rig : IDisposable
+{
+    private readonly List<Device> devices = new();
+    public Rig(IEnumerable<string> names)
+    {
+        foreach (string name in names) devices.Add(new Device(name));
+    }
+    public void Dispose() { }
+}
+
+sealed class Device : IDisposable
+{
+    private readonly string name;
+    public Device(string name)
+    {
+        if (name.EndsWith('!')) throw new IOException(name.TrimEnd('!'));
+        this.name = name;
+        Console.WriteLine($"open {name}");
+    }
+    public void Dispose() => Console.WriteLine($"close {name}");
+}
+`,
+      examples: [{ stdin: "camera mic light", out: "open camera\nopen mic\nopen light\nready\nclose light\nclose mic\nclose camera" }, { stdin: "camera mic light! screen", out: "open camera\nopen mic\nclose mic\nclose camera\nfailed: light" }],
+      hidden: [{ stdin: "", out: "ready" }, { stdin: "a!", out: "failed: a" }, { stdin: "a b!", out: "open a\nclose a\nfailed: b" }],
+      rules: [uses(/class\s+Rig\s*:\s*IDisposable/, "Rig implements IDisposable."), uses(/\bthrow\s*;/, "Let the exception out again with throw;", "rethrow")],
+      hints: ["Dispose: for (int i = devices.Count - 1; i >= 0; i--) devices[i].Dispose();", "In the constructor, put the loop in a try. In the catch, everything already in the list is open.", "catch { Dispose(); throw; } does both: close in reverse, then pass the exception on."],
+      answer: C`string[] names = (Console.ReadLine() ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries);
+try
+{
+    using var rig = new Rig(names);
+    Console.WriteLine("ready");
+}
+catch (IOException e) { Console.WriteLine($"failed: {e.Message}"); }
+
+sealed class Rig : IDisposable
+{
+    private readonly List<Device> devices = new();
+    public Rig(IEnumerable<string> names)
+    {
+        try
+        {
+            foreach (string name in names) devices.Add(new Device(name));
+        }
+        catch
+        {
+            Dispose();
+            throw;
+        }
+    }
+
+    public void Dispose()
+    {
+        for (int i = devices.Count - 1; i >= 0; i--) devices[i].Dispose();
+        devices.Clear();
+    }
+}
+
+sealed class Device : IDisposable
+{
+    private readonly string name;
+    public Device(string name)
+    {
+        if (name.EndsWith('!')) throw new IOException(name.TrimEnd('!'));
+        this.name = name;
+        Console.WriteLine($"open {name}");
+    }
+    public void Dispose() => Console.WriteLine($"close {name}");
+}` },
+    "D1.8-sections": { lesson: "D1.8", title: "Sections that close themselves", tier: "core", minutes: 20, concepts: ["dispose-tokens", "dispose-contract"],
+      statement: ["Write a class `Outline`. `Write(string)` prints a line, indented by two spaces for each open section. `Section(string)` writes a title, opens a section, and returns an `IDisposable`; disposing it closes the section and writes `end TITLE` at the title's own indent. Disposing it again does nothing.", "The starter reads commands: `+ TITLE` opens a section, `-` closes the innermost, and anything else is written as it is. At the end it closes what is open, and then disposes every token once more to test you."],
+      starter: C`var outline = new Outline();
+var open = new Stack<IDisposable>();
+var all = new List<IDisposable>();
+string? line;
+while ((line = Console.ReadLine()) is not null && line != "")
+{
+    if (line.StartsWith("+ "))
+    {
+        open.Push(outline.Section(line[2..]));
+        all.Add(open.Peek());
+    }
+    else if (line == "-") open.Pop().Dispose();
+    else outline.Write(line);
+}
+while (open.Count > 0) open.Pop().Dispose();
+foreach (IDisposable token in all) token.Dispose();
+outline.Write("done");
+`,
+      examples: [{ stdin: "start\n+ Costs\nrent\n+ Food\ntea\n-\n-\nlast", out: "start\nCosts\n  rent\n  Food\n    tea\n  end Food\nend Costs\nlast\ndone" }],
+      hidden: [{ stdin: "", out: "done" }, { stdin: "+ A\n+ B\n+ C", out: "A\n  B\n    C\n    end C\n  end B\nend A\ndone" }, { stdin: "+ A\n-\n+ A\nx", out: "A\nend A\nA\n  x\nend A\ndone" }],
+      rules: [uses(/IDisposable\s+Section\s*\(\s*string/, "Section returns an IDisposable."), uses(/:\s*IDisposable/, "Write a small class for the token.", "token")],
+      hints: ["Outline keeps an int depth. Write: Console.WriteLine(new string(' ', depth * 2) + text);", "Section: Write(title); depth++; return new Token(() => { depth--; Write($\"end {title}\"); });", "The token's Dispose must run its action once only: a bool, or set the action to null before calling it."],
+      answer: C`var outline = new Outline();
+var open = new Stack<IDisposable>();
+var all = new List<IDisposable>();
+string? line;
+while ((line = Console.ReadLine()) is not null && line != "")
+{
+    if (line.StartsWith("+ "))
+    {
+        open.Push(outline.Section(line[2..]));
+        all.Add(open.Peek());
+    }
+    else if (line == "-") open.Pop().Dispose();
+    else outline.Write(line);
+}
+while (open.Count > 0) open.Pop().Dispose();
+foreach (IDisposable token in all) token.Dispose();
+outline.Write("done");
+
+class Outline
+{
+    private int depth;
+    public void Write(string text) => Console.WriteLine(new string(' ', depth * 2) + text);
+
+    public IDisposable Section(string title)
+    {
+        Write(title);
+        depth++;
+        return new Token(() =>
+        {
+            depth--;
+            Write($"end {title}");
+        });
+    }
+
+    private sealed class Token(Action close) : IDisposable
+    {
+        private bool closed;
+        public void Dispose()
+        {
+            if (closed) return;
+            closed = true;
+            close();
+        }
+    }
+}` },
+    "D1.8-pool": { lesson: "D1.8", title: "A pool that counts its leases", tier: "stretch", minutes: 30, concepts: ["dispose-contract", "dispose-ownership"],
+      statement: ["A pool owns a few numbered connections and lends them out. `Pool.Rent()` returns a `Lease` with the lowest free number, or throws `InvalidOperationException` when none is free. `Lease.Use()` returns its number. Disposing a lease gives the number back, **once**; after that `Use()` throws `ObjectDisposedException`.", "The first line is the size of the pool (numbers from 1). Commands, up to an empty line: `rent NAME` prints `NAME has K` or `full`; `use NAME` prints `NAME uses K` or `NAME is closed`; `return NAME` disposes that lease and prints `free N`, the number of free connections. A name keeps its last lease, so it can be returned twice. Every name is rented before it is used."],
+      starter: C`var pool = new Pool(int.Parse(Console.ReadLine() ?? "1"));
+var leases = new Dictionary<string, Lease>();
+string? line;
+while ((line = Console.ReadLine()) is not null && line != "")
+{
+    string[] p = line.Split(' ');
+}
+`,
+      examples: [{ stdin: "2\nrent Ada\nrent Kai\nrent Lin\nreturn Ada\nrent Lin\nuse Lin\nuse Ada\nreturn Ada\nuse Lin", out: "Ada has 1\nKai has 2\nfull\nfree 1\nLin has 1\nLin uses 1\nAda is closed\nfree 0\nLin uses 1" }],
+      hidden: [{ stdin: "1\nrent A\nreturn A\nreturn A\nreturn A", out: "A has 1\nfree 1\nfree 1\nfree 1" }, { stdin: "3\nrent A\nrent B\nrent C\nreturn B\nreturn A\nrent D\nrent E\nrent F", out: "A has 1\nB has 2\nC has 3\nfree 1\nfree 2\nD has 1\nE has 2\nfull" }],
+      rules: [uses(/class\s+Lease\b[^{]*:\s*IDisposable/, "Lease implements IDisposable."), uses(/ObjectDisposedException/, "Use after Dispose throws ObjectDisposedException.", "closed"), uses(/InvalidOperationException/, "Rent throws InvalidOperationException when nothing is free.", "full"), noUse(/struct\s+Lease/, "A disposable is a class: a copied struct would give back twice.", "class")],
+      hints: ["The free numbers fit in a SortedSet<int>: Min is the lowest, Remove takes it, Add gives it back.", "Lease(Pool pool, int number): Dispose does if (closed) return; closed = true; pool.GiveBack(number);", "Read the commands with a switch, and catch the two exceptions where the command is handled."],
+      answer: C`var pool = new Pool(int.Parse(Console.ReadLine() ?? "1"));
+var leases = new Dictionary<string, Lease>();
+string? line;
+while ((line = Console.ReadLine()) is not null && line != "")
+{
+    string[] p = line.Split(' ');
+    try
+    {
+        if (p[0] == "rent")
+        {
+            leases[p[1]] = pool.Rent();
+            Console.WriteLine($"{p[1]} has {leases[p[1]].Use()}");
+        }
+        else if (p[0] == "use") Console.WriteLine($"{p[1]} uses {leases[p[1]].Use()}");
+        else
+        {
+            leases[p[1]].Dispose();
+            Console.WriteLine($"free {pool.Free}");
+        }
+    }
+    catch (ObjectDisposedException) { Console.WriteLine($"{p[1]} is closed"); }
+    catch (InvalidOperationException) { Console.WriteLine("full"); }
+}
+
+class Pool(int size)
+{
+    private readonly SortedSet<int> free = new(Enumerable.Range(1, size));
+    public int Free => free.Count;
+
+    public Lease Rent()
+    {
+        if (free.Count == 0) throw new InvalidOperationException("nothing is free");
+        int number = free.Min;
+        free.Remove(number);
+        return new Lease(this, number);
+    }
+
+    internal void GiveBack(int number) => free.Add(number);
+}
+
+sealed class Lease(Pool pool, int number) : IDisposable
+{
+    private bool closed;
+
+    public int Use()
+    {
+        ObjectDisposedException.ThrowIf(closed, this);
+        return number;
+    }
+
+    public void Dispose()
+    {
+        if (closed) return;
+        closed = true;
+        pool.GiveBack(number);
+    }
+}` }
+  }, cards: {
+    "uD18-order": { title: "Which closes first?", lesson: "D1.8", concepts: ["dispose-order"], kind: "predict",
+      vary: function (r, n) {
+        var s = pick(r, [["a", "b", "c"], ["p", "q", "r"], ["x", "y", "z"]]), form = n % 3;
+        var body = [
+          C`    using var ${s[0]} = new Tag("${s[0]}");
+    using var ${s[1]} = new Tag("${s[1]}");
+    Console.Write("work ");
+    using var ${s[2]} = new Tag("${s[2]}");
+    Console.Write("more ");`,
+          C`    using var ${s[0]} = new Tag("${s[0]}");
+    using (var ${s[1]} = new Tag("${s[1]}")) Console.Write("work ");
+    using var ${s[2]} = new Tag("${s[2]}");
+    throw new IOException();`,
+          C`    using var ${s[0]} = new Tag("${s[0]}");
+    {
+        using var ${s[1]} = new Tag("${s[1]}");
+        Console.Write("work ");
+    }
+    using var ${s[2]} = new Tag("${s[2]}");
+    if (${1 + r(9)} > 0) return;
+    Console.Write("more ");`
+        ][form];
+        return { prompt: "What does this print?", label: ["declarations in one method", "an exception on the way", "an inner block and an early return"][form], params: [],
+          src: "try { Work(); }\ncatch (IOException) { Console.Write(\"caught \"); }\nConsole.WriteLine(\"end\");\n\nstatic void Work()\n{\n" + body + "\n}\n\nclass Tag(string name) : IDisposable\n{\n    public void Dispose() => Console.Write(name + \" \");\n}",
+          hint: "Each closes at the end of its own block, last opened first. A catch outside runs after that." };
+      } },
+    "uD18-contract": { title: "Once is enough", lesson: "D1.8", concepts: ["dispose-contract"], kind: "predict",
+      vary: function (r, n) {
+        var flag = n % 2 === 0, extra = 1 + r(3), w = pick(r, ["tap", "lock", "file"]), use = r(2) === 0, calls = "";
+        for (var i = 0; i < extra; i++) calls += "x.Dispose();\n";
+        return { prompt: "What does this print?", label: flag ? "with a flag" : "without a flag", params: [],
+          src: "int released = 0;\nusing (var x = new Thing(() => released++))\n{\n    x.Use();\n" + calls.replace(/^/gm, "    ").replace(/ +$/, "") + (use ? "    try { x.Use(); }\n    catch (ObjectDisposedException) { Console.WriteLine(\"closed\"); }\n" : "") + "}\nConsole.WriteLine($\"released {released}\");\n\nsealed class Thing(Action release) : IDisposable\n{\n    private bool done;\n    public void Use()\n    {\n        ObjectDisposedException.ThrowIf(done, this);\n        Console.WriteLine(\"" + w + " used\");\n    }\n    public void Dispose()\n    {\n" + (flag ? "        if (done) return;\n" : "") + "        done = true;\n        release();\n    }\n}",
+          hint: "The using adds one more call at the end. Only a check on the flag stops the second release." };
+      } },
+    "uD18-owner": { title: "Is it still open?", lesson: "D1.8", concepts: ["dispose-ownership"], kind: "predict",
+      vary: function (r, n) {
+        var t = pick(r, ["abc", "hello", "memo", "ok"]), form = n % 3;
+        var first = form === 0 ? ", leaveOpen: true" : "", second = form === 2 ? ", leaveOpen: true" : "";
+        return { prompt: "What does this print?", label: ["lent", "handed over", "one each way"][form], params: [],
+          src: form === 2
+            ? "var a = new MemoryStream();\nvar b = new MemoryStream();\nusing (var w = new StreamWriter(a)) w.Write(\"" + t + "\");\nusing (var w = new StreamWriter(b" + second + ")) w.Write(\"" + t + "\");\nConsole.WriteLine($\"{a.CanWrite} {b.CanWrite} {b.Length}\");"
+            : "var s = new MemoryStream();\nusing (var w = new StreamWriter(s" + first + ")) w.Write(\"" + t + "\");\ntry { Console.WriteLine($\"{s.CanWrite} {s.Length}\"); }\ncatch (ObjectDisposedException) { Console.WriteLine(\"closed\"); }",
+          hint: "A StreamWriter closes the stream it was given, unless leaveOpen says that it was only lent. A closed stream has no Length." };
+      } },
+    "uD18-token": { title: "Put it back at the end", lesson: "D1.8", concepts: ["dispose-tokens"], kind: "write",
+      vary: function (r, n) {
+        var v = [["Counter", "Enter", "inside"], ["Printer", "Lock", "locks"], ["Mixer", "Mute", "muted"]][n % 3], by = 1 + r(3);
+        var starter = "var x = new " + v[0] + "();\nint times = int.Parse(Console.ReadLine() ?? \"1\");\nvar tokens = new List<IDisposable>();\nfor (int i = 0; i < times; i++) tokens.Add(x." + v[1] + "());\nConsole.WriteLine(x.Level);\nforeach (var t in tokens) { t.Dispose(); t.Dispose(); }\nConsole.WriteLine(x.Level);\n";
+        return { prompt: "Write a class `" + v[0] + "` with a readable `int Level`, 0 at the start, and a method `" + v[1] + "()`. The method adds " + by + " to `Level` and returns an `IDisposable` that takes the " + by + " away again, once, however often it is disposed.", label: v[0] + "." + v[1] + ", by " + by, params: [v[0], String(by)], starter: starter,
+          cases: [1, 3, 0].map(function (k) { return { stdin: String(k), out: k * by + "\n0" }; }),
+          rules: [{ id: "token", test: function (s) { return /:\s*IDisposable/.test(s); }, msg: "Write a class that implements IDisposable." }],
+          hint: "The token gets an Action that undoes the change, and a flag that says it has already been done.",
+          answer: starter + "\nclass " + v[0] + "\n{\n    public int Level { get; private set; }\n    public IDisposable " + v[1] + "()\n    {\n        Level += " + by + ";\n        return new Token(() => Level -= " + by + ");\n    }\n\n    private sealed class Token(Action undo) : IDisposable\n    {\n        private bool done;\n        public void Dispose()\n        {\n            if (done) return;\n            done = true;\n            undo();\n        }\n    }\n}" };
+      } }
+  } });
+
 })();
