@@ -116,5 +116,96 @@
         e2: end("kurenai", "thinking", "Then he would never learn which of the things he is sure of are wrong. A mistake you can see is one you can mend.")
       } }
   });
+
+  /* ================= Y1.11 Spread it out ================= */
+  C({ id: "spacing-effect", name: "The spacing effect", lesson: "Y1.11", gist: "The same study time lasts longer when it is spread over days.",
+    keyPoints: ["Study spread over several days lasts longer than the same time in one block", "It needs more days, not more hours", "Getting something back after you have begun to forget it is part of what helps", "The longer you need to keep it, the longer the best gap", "Cramming can do well on a test very soon, and then it fades"],
+    cards: [["What is the spacing effect?", "The same amount of study is remembered for longer when it is spread out over time than when it is done in one block."],
+      ["The test moves from next week to next year. What happens to the best gap between study sessions?", "It gets longer: the longer you need to keep something, the longer the best gap."],
+      ["When can cramming do as well as spacing, or better?", "When the test is very soon. What was crammed tends to fade quickly after that."]],
+    confusables: ["interleaving"], links: [{ to: "forgetting-curve", type: "works against" }, { to: "testing-effect", type: "works well with" }, { to: "desirable-difficulty", type: "is one" }] });
+  R("spacing-effect", {
+    evaluate: judge("A maths course could teach quadratics in one solid fortnight. Or it could teach them in a week and come back to them three times later in the year. Teachers who tried the second way say that each return starts with groans: \"We've forgotten all of it!\"",
+      "Which would you choose?",
+      "Picks one, and says what it does for what the class remembers",
+      "Gives the best point for the other plan",
+      "Names a topic, a class or a deadline that would change your choice") });
+  L({ id: "Y1.11", n: 2, unit: "Y1.U2", title: "Spread it out", kind: "explain",
+    can: "Plan the same study time so that more of it lasts.",
+    concepts: ["spacing-effect"], main: "spacing-effect", sittings: [2],
+    prompt: { q: "Explain to a friend who always studies the night before why spreading the same hours out works better, and when it doesn't." },
+    pages: [
+      { t: "Hook", kind: "hook", blocks: [
+        { story: "Friday is the history test, and Ren has three hours to give it. He draws one big block on Thursday evening. \"There. Fresh in my mind.\" Kurenai rubs it out and draws three small ones: Saturday, Tuesday, Thursday. \"Same three hours,\" she says." },
+        { vote: { q: "Both plans take three hours. Which leaves Ren knowing more a month after the test?", options: ["Three hours on Thursday", "One hour on each of three days", "It makes no difference: three hours is three hours"] } }
+      ] },
+      { t: "The idea", blocks: [
+        { h: "Same hours, more days" },
+        { table: { head: ["", "Saturday", "Tuesday", "Thursday", "In all"], rows: [["Ren's plan", "–", "–", "3 hours", "3 hours"], ["Kurenai's plan", "1 hour", "1 hour", "1 hour", "3 hours"]] } },
+        { list: ["Come back to something after a gap, and it lasts longer than if you had gone over it twice in a row.", "That is the spacing effect.", "You don't study for longer. You move the same time to more days."] },
+        { h: "How can a gap help? You forget in it" },
+        { list: ["Straight after learning, it is all still in your mind. Going over it again is easy, and does little.", "A few days later, some of it has slipped. Now you have to work to get it back.", "That work seems to be part of what makes it last. The full reason is still argued about."] },
+        { h: "How long should the gap be?" },
+        { list: ["The longer you need to remember it, the longer the gap.", "For a test next week, come back tomorrow.", "For an exam in the summer, come back tomorrow, then next week, then next month."] },
+        { callout: { t: "Your flashcards already do this", body: "A card you get right in Review goes away, and the wait usually grows each time you know it. A card you miss comes back sooner. So it is meant to feel as if you had nearly forgotten." } },
+        { concepts: ["spacing-effect"] }
+      ] },
+      { t: "The case", blocks: [
+        { h: "Postmen at the keyboard" },
+        { p: "The British Post Office had to teach postmen to type. In one study, 72 of them were put into four groups by chance, and each group had a different timetable. Here are the two extremes." },
+        { table: { head: ["Practice each day", "Hours to learn the keyboard", "So the days it took"], rows: [["1 hour", "about 35", "about 35"], ["2 hours, twice", "about 50", "about 12"]] } },
+        { list: ["An hour a day saved about 15 hours of practice.", "When everyone was asked later, the hour-a-day group was the least happy with its timetable. Slow and steady didn't feel fast."] },
+        { evidence: { tag: "robust", t: "Practice goes further when it is spread", body: "That is one study, of one skill. The same pattern has turned up again and again, with words, facts and movements.", src: "Baddeley & Longman 1978" } },
+        { evidence: { tag: "robust", t: "The best gap grows with the wait", body: "More than 1,350 people learned 32 odd facts, went over them again after a gap, and were tested up to a year later. A gap of some days beat no gap. The best one tried was 1 day when the test was a week away, and 3 weeks when it was almost a year away.", src: "Cepeda, Vul, Rohrer, Wixted & Pashler 2008" } }
+      ] },
+      { t: "The pushback", blocks: [
+        { h: "\"Cramming works for me\"" },
+        { p: "It may well, tomorrow morning. For a test that is very soon, one long block can do just as well. The trouble comes later, when you need it again and have to learn it again." },
+        { evidence: { tag: "robust", t: "It doesn't feel better", body: "People learned hard words from flashcards on a screen. Spreading out each card's repeats worked better for 90% of them. Yet after the first session, 72% thought that taking the repeats close together had worked better.", src: "Kornell 2009" } },
+        { h: "What spacing costs" },
+        { list: ["Days. The postmen who practised for an hour a day needed about three times as many of them. You can't start on Thursday.", "A plan. Somebody has to remember to come back.", "A gap can be too long. In the study of odd facts, scores slowly fell again once the gap went past the best one."] },
+        { p: "And if tonight is all you have, use tonight. Spacing is for the next test." }
+      ] },
+      { t: "Check", kind: "check" },
+      { t: "Close", kind: "close" }
+    ],
+    check: [
+      { q: "What does the spacing effect say?", options: ["Short sessions are easier to fit into a week", "The same study lasts longer when spread out", "You need more hours if you want it to last"], a: 1,
+        why: ["That may be true, but it is about your diary, not your memory.", "Same time, more days, and more is left later.", "The hours can stay the same. It is where you put them that changes."] },
+      { q: "You learn one thing for next week and another for next summer. How should the gaps compare?", options: ["Longer for next summer", "Longer for next week", "The same for both"], a: 0,
+        why: ["The further away the day you need it, the longer the best gap.", "A long gap before a near test leaves no time to come back at all.", "In the study of odd facts, the best gap went from 1 day to 3 weeks as the test moved away."] },
+      { q: "Apply · Lina has two hours to give to chemistry. The test is in ten days. Which plan should leave her with the most?", options: ["Two hours tonight, while it is still fresh", "Two hours on the evening before the test", "Half an hour on each of four of the days"], a: 2, apply: true, concept: "spacing-effect",
+        why: ["Going over what is still fresh does little, and then ten days of forgetting follow.", "It may do for the test. Much of it will fade soon after.", "Four half hours is the same two hours, with time in between to begin to forget."] },
+      { q: "Apply · Theo goes over twenty new words six times in a row. By the last round he gets them all right, with no effort. What should he conclude?", options: ["They are in his mind for now, and may not last", "They are learned, so he need not see them again", "He should do six more rounds before he stops"], a: 0, apply: true, concept: "spacing-effect",
+        why: ["He has only seen them with no gap at all. Tomorrow will tell him more.", "Being easy after five rounds in a row says little about next week.", "With no gap, more rounds add little. The same time tomorrow would do more."] },
+      { q: "Apply · The exam is tomorrow at nine. There is one topic Ren has never opened. What is the honest advice?", options: ["Leave it: cramming never does any good at all", "Cram it tonight, but expect it to fade", "Spread it out: start it after the exam"], a: 1, apply: true, concept: "spacing-effect",
+        why: ["For a test this close, it can do some good. The cost comes later.", "It may still be there at nine. If he needs it in the summer, he will have to come back to it.", "Then he would have nothing tomorrow. Spacing needs days that he doesn't have."] }
+    ],
+    stories: "A swordmaster gives a pupil ten minutes a day and nothing more. The pupil thinks it is an insult. A year later a rival who trained for one brutal month comes back to fight.",
+    ref: "The spacing effect: the same study lasts longer spread over days than in one block. The longer you need it, the longer the gap. Cramming can work for tomorrow, then fades. It costs days, so start early.",
+    dialogue: { id: "Y1.11", title: "Three small blocks", start: "a",
+      nodes: {
+        a: q("ren", "amused", "By Tuesday I'll have forgotten half of Saturday. How is that a better plan?", [
+          c("Getting it back is what makes it stick.", ["getting", "stick", "back"], "b1", "You told Ren that getting it back is what makes it stick."),
+          c("It isn't. Saturday is wasted.", ["isnt", "wasted", "saturday"], "b2", "You agreed that Saturday would be wasted."),
+          c("You'd forget it after Friday as well.", ["forget", "friday", "after"], "b2", "You pointed out that he'll forget it after Friday too.")],
+          c("", [], "b1", "You answered Ren in your own words.")),
+        b1: q("kurenai", "curious", "Suppose he opens his notes on Tuesday and nothing has slipped at all. What would you say about the gap?", [
+          c("It could have been longer.", ["longer", "could"], "c", "You said that a gap with no forgetting could be longer."),
+          c("It was perfect. He lost nothing.", ["perfect", "lost", "nothing"], "c", "You liked a gap in which nothing was lost.")],
+          c("", [], "c", "You judged the gap by what had slipped.")),
+        b2: q("kurenai", "thinking", "Say he does it all on Thursday, and Friday goes well. When will he need this history again?", [
+          c("In the summer exam, months from now.", ["summer", "exam", "months"], "c", "You looked ahead to the summer exam."),
+          c("Perhaps never.", ["never", "perhaps"], "c", "You said that he may never need it again.")],
+          c("", [], "c", "You asked when he will need it next.")),
+        c: q("ren", "thinking", "All right. But there's a vocab test tomorrow, and there is no Saturday before tomorrow.", [
+          c("Cram tonight, then come back next week.", ["cram", "tonight", "back"], "e1", "You let him cram, as long as he comes back to it."),
+          c("Then skip it. Cramming is useless.", ["skip", "useless"], "e2", "You told him that cramming is useless."),
+          c("Do two short goes with a break between.", ["two", "short", "break"], "e1", "You found him a small gap, even tonight.")],
+          c("", [], "e1", "You helped him with the test he has tomorrow.")),
+        e1: end("kurenai", "pleased", "Tonight gets him through tomorrow. The look next week is the one that keeps it. Ren, put it in the calendar before you shut the book."),
+        e2: end("kurenai", "thinking", "Not much use for the summer. For nine o'clock tomorrow it may do quite well. Match the method to the day you need it.")
+      } }
+  });
   M.spine();
 })();
