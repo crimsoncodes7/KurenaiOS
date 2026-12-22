@@ -718,10 +718,10 @@
       { t: "The case of the missing score", blocks: [
         { h: "Friday, 7 p.m., the music room" },
         { story: "The orchestra's only handwritten score has gone from its case. The concert is tomorrow. A visiting orchestra rehearsed here this afternoon, and the first violin is already pointing at them. Kurenai opens a notebook instead. \"Before anybody accuses anybody,\" she says, \"how do things usually go missing here?\"" },
-        { p: "The caretaker has a log of 1,000 things that went missing at the school. In each case it says what had really happened, and what the room looked like." },
+        { p: "The school keeps a log of 1,000 things that went missing on days with visitors in the building, like today. It says what had really happened each time, and what the room looked like." },
         { table: { head: ["What had happened", "Of 1,000", "Case left open", "Window unlatched"], rows: [["Tidied away", "600", "10%", "20%"], ["Borrowed by a player", "300", "40%", "20%"], ["Taken by a visitor", "100", "60%", "80%"]] } },
-        { list: ["Clue A: the case was left open.", "Clue B: the window is unlatched.", "Clue C: the second violin says, \"I heard from the caretaker that the window was unlatched.\""] },
-        { p: "Take the clues one at a time. Count, and keep the counts: you will need them. Suppose that A and B don't affect each other." }
+        { list: ["Clue A: the case was left open.", "Clue B: the caretaker tells you that the window is unlatched.", "Clue C: the second violin says, \"I heard from the caretaker that the window was unlatched.\""] },
+        { p: "Take the clues one at a time. Count, and keep the counts: you will need them. Suppose that within each row the two clues don't affect each other: of the tidied cases, 20% have an unlatched window whether the case was open or shut." }
       ] }
     ]
   });
