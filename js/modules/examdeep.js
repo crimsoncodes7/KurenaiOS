@@ -28,7 +28,20 @@
   function typeset(n) { if (KOS.content && KOS.content.typeset) { try { KOS.content.typeset(n); } catch (e) { /* no KaTeX */ } } return n; }
   function chip(t, tone) { return el("span", { class: "k-ex-mk", "data-tone": tone || null, text: t }); }
   function chips(marks) { return el("span", { class: "k-ex-mks" }, DD().tokens(marks).map(function (t) { return chip(t); })); }
+  /* a data table written as aligned text (its second line is only dashes) is
+     shown as a table: a numbered listing would name its records twice */
+  function dataTable(lines) {
+    if (!Array.isArray(lines) || lines.length < 3 || !/^-+( {2}-+)+$/.test(lines[1])) return null;
+    var cols = [], at = 0;
+    lines[1].split("  ").forEach(function (d) { cols.push([at, at + d.length]); at += d.length + 2; });
+    function cells(l) { return cols.map(function (c, i) { return l.slice(c[0], i === cols.length - 1 ? undefined : c[1]).replace(/\s+$/, ""); }); }
+    return el("div", { class: "k-ex-dtable k-scroll-x", tabindex: "0", role: "group", "aria-label": "Data table" }, [el("table", {}, [
+      el("thead", {}, [el("tr", {}, cells(lines[0]).map(function (c) { return el("th", { scope: "col", text: c }); }))]),
+      el("tbody", {}, lines.slice(2).map(function (l) { return el("tr", {}, cells(l).map(function (c) { return el("td", { text: c }); })); }))])]);
+  }
   function code(lines) {
+    var dt = dataTable(lines);
+    if (dt) return dt;
     return el("div", { class: "k-ex-code", role: "group", "aria-label": "Code" }, lines.map(function (l, i) {
       return el("div", { class: "k-ex-code-l" }, [el("span", { class: "k-ex-code-n", "aria-hidden": "true", text: String(i + 1) }), el("span", { class: "k-ex-code-t", text: l })]);
     }));
@@ -93,17 +106,28 @@
       wrap.appendChild(KOS.ui.emptyState({ compact: true, mark: "深", title: "Nothing of " + d.title + " is in this scope", body: "Widen the scope to bring its shapes in." }));
       return;
     }
-    var host = el("div", { class: "k-ex-deep-units", "data-ui": "exams.deep-units" });
-    ix.units.forEach(function (un) {
-      host.appendChild(u.card([u.chead(un.unit + " " + un.title, u.plural(un.rows.length, "shape"))].concat(un.rows.map(function (r) {
-        return el("button", { type: "button", class: "k-ex-arow", "data-ui": "exams.deep-shape", onclick: function () { KOS.show("exams", { id: a.id, tab: "deep", sub: r.id }); } }, [
-          el("span", { class: "k-ex-arow-t" }, [el("b", { text: r.title }), u.muted(r.ref + " " + r.leaf, "k-ex-small")]),
-          el("span", { class: "k-mono k-ex-arow-f", text: freqText(r.freq) || "not indexed" }),
-          el("span", { class: "k-mono k-ex-arow-v", "data-done": r.worked && r.worked === r.variations ? "" : null, text: (r.worked ? r.worked + "/" : "") + r.variations })]);
-      })), "", "exams.deep-unit"));
+    /* a paper of ONE unit (F201) would be one long, narrow card beside empty
+       space: it is grouped by leaf instead, a card a leaf at full width */
+    var one = ix.units.length === 1, groups = ix.units, anyFreq = ix.units.some(function (un) { return un.rows.some(function (r) { return freqText(r.freq); }); });
+    if (one) {
+      var by = {};
+      groups = [];
+      ix.units[0].rows.forEach(function (r) {
+        if (!by[r.ref]) groups.push(by[r.ref] = { unit: r.ref, title: r.leaf, rows: [] });
+        by[r.ref].rows.push(r);
+      });
+    }
+    var host = el("div", { class: "k-ex-deep-units", "data-by": one ? "leaf" : null, "data-ui": "exams.deep-units" });
+    groups.forEach(function (un) {
+      host.appendChild(u.card([u.chead(un.unit + " " + un.title, u.plural(un.rows.length, "shape")), el("div", { class: "k-ex-arows" }, un.rows.map(function (r) {
+        return el("button", { type: "button", class: "k-ex-arow" + (anyFreq ? "" : " k-ex-arow--sm"), "data-ui": "exams.deep-shape", onclick: function () { KOS.show("exams", { id: a.id, tab: "deep", sub: r.id }); } }, [
+          el("span", { class: "k-ex-arow-t" }, [el("b", { text: r.title }), one ? null : u.muted(r.ref + " " + r.leaf, "k-ex-small")].filter(Boolean)),
+          anyFreq ? el("span", { class: "k-mono k-ex-arow-f", text: freqText(r.freq) || "not indexed" }) : null,
+          el("span", { class: "k-mono k-ex-arow-v", "data-done": r.worked && r.worked === r.variations ? "" : null, text: (r.worked ? r.worked + "/" : "") + (anyFreq ? r.variations : u.plural(r.variations, "variation")) })].filter(Boolean));
+      }))], "", "exams.deep-unit"));
     });
     wrap.appendChild(host);
-    wrap.appendChild(el("p", { class: "k-ex-foot", text: "Frequency is evidence, not prophecy: anything in the specification can appear. The last figure on each row is the variations you have worked of those written." }));
+    wrap.appendChild(el("p", { class: "k-ex-foot", text: (anyFreq ? "Frequency is evidence, not prophecy: anything" : "Too few sittings to count a frequency: anything") + " in the specification can appear. The last figure on each row is the variations you have worked of those written." }));
     typeset(wrap);
   }
   function worked(ix) { return ix.units.reduce(function (s, un) { return s + un.rows.reduce(function (t, r) { return t + r.worked; }, 0); }, 0); }
@@ -113,15 +137,15 @@
     var u = U(), A = x.a, d = x.d, board = d.board;
     var vs = A.variations, cur = vs.filter(function (v) { return v.v === openVar(A.id); })[0] || vs[0];
     var unit = x.leaf ? KOS.spec.node(d.sid, x.leaf.unit) : null;
-    /* the breadcrumb */
+    /* the breadcrumb: a paper that is one unit has named it already */
+    var unitTold = !!unit && d.title.indexOf(unit.title) !== -1;
     wrap.appendChild(el("div", { class: "k-ex-crumb", "data-ui": "exams.deep-crumb" }, [
       el("button", { type: "button", class: "k-link", text: d.title, onclick: function () { KOS.show("exams", { id: a.id, tab: "deep" }); } }),
-      el("span", { "aria-hidden": "true", text: "›" }), unit ? el("span", { text: unit.ref + " " + unit.title }) : el("span", { text: "Extended answers" }),
+      unitTold ? null : el("span", { "aria-hidden": "true", text: "›" }), unitTold ? null : unit ? el("span", { text: unit.ref + " " + unit.title }) : el("span", { text: "Extended answers" }),
       x.leaf ? el("span", { "aria-hidden": "true", text: "›" }) : null, x.leaf ? el("span", { text: x.leaf.ref + " " + x.leaf.title }) : null,
-      el("span", { "aria-hidden": "true", text: "›" }), el("b", { text: A.title }), el("span", { class: "k-ex-grow" }),
-      u.tierChip(a.tier, true),
+      el("span", { "aria-hidden": "true", text: "›" }), el("b", { text: A.title }), el("span", { class: "k-ex-crumb-acts" }, [u.tierChip(a.tier, true),
       board ? u.btn("Playbook · " + board, "sm", function () { G().playbook(board, a); }) : null,
-      x.leaf ? u.btn("Open " + x.leaf.ref + " notes", "quiet sm", function () { KOS.show("ref", { subject: d.sid, ref: x.leaf.ref }); }) : null].filter(Boolean)));
+      x.leaf ? u.btn("Open " + x.leaf.ref + " notes", "quiet sm", function () { KOS.show("ref", { subject: d.sid, ref: x.leaf.ref }); }) : null].filter(Boolean))].filter(Boolean)));
     var left = el("div", { class: "k-ex-col" }), side = el("div", { class: "k-ex-side" });
     if (cur) {
       left.appendChild(variationCard(a, pid, A, cur, vs, board));
@@ -146,9 +170,39 @@
     var lab = x.leaf && KOS.sims && KOS.sims.forRef ? KOS.sims.forRef(d.sid, x.leaf.ref)[0] : null;
     if (lab) row.push(sandboxCard(lab));
     if (x.practice.length) row.push(practiceCard(a, pid, x));
-    row.push(el("div", { class: "k-ex-col" }, [realCard(a, pid, x), paperCard(a, x)]));
-    if (row.length) wrap.appendChild(el("div", { class: "k-ex-deep-row", "data-n": String(row.length) }, row));
+    if (lab || !x.practice.length) row.push(el("div", { class: "k-ex-col" }, [realCard(a, pid, x), paperCard(a, x)]));
+    /* no lab: the practice set runs the full width in two columns, and the two
+       short cards are strips under it, so none of them stands half empty */
+    if (!lab && x.practice.length) {
+      row = [row[0], realCard(a, pid, x), paperCard(a, x)];
+      wrap.appendChild(el("div", { class: "k-ex-deep-row", "data-n": "1", "data-lead": "" }, row));
+    } else wrap.appendChild(el("div", { class: "k-ex-deep-row", "data-n": String(row.length) }, row));
     typeset(wrap);
+    if (x.leaf) fillSide(a, pid, x, left, side);
+  }
+  /* the side column ends with the left one: as many of the paper's shapes as
+     there is room for, four at least, so neither column holds a hollow card.
+     (Stacked, or with no layout, the card keeps its eight.) */
+  function fillSide(a, pid, x, left, side) {
+    var card = side.lastChild, MIN = 4;
+    function h(n) { return n.getBoundingClientRect(); }
+    if (x.siblings.length <= MIN || !card.getBoundingClientRect || !h(card).height || Math.abs(h(left).top - h(side).top) > 1) return;
+    function put(k) {
+      var next = siblingsCard(a, pid, x, k);
+      next.classList.add("k-ex-fill");
+      side.replaceChild(next, card);
+      card = next;
+    }
+    put(MIN);
+    var rows = card.querySelectorAll(".k-ex-arow"), was = h(side).height;
+    var one = (h(rows[rows.length - 1]).bottom - h(rows[0]).top) / rows.length;
+    var room = h(card).bottom - h(card.lastChild).bottom - 24;
+    /* a longer title wraps, so the guess is walked back until the page is no taller than it was */
+    for (var k = Math.min(x.siblings.length, MIN + 24, MIN + Math.max(0, Math.floor(room / one))); k > MIN; k--) {
+      put(k);
+      if (h(side).height <= was + 1) return;
+    }
+    if (k === MIN && rows.length && card.querySelectorAll(".k-ex-arow").length !== MIN) put(MIN);
   }
 
   /* the open variation: question, steps with their mark points, the trap */
@@ -228,16 +282,17 @@
           el("span", { class: "k-ex-small", "data-tone": ok ? "ok" : null, text: ok ? "✓ worked" : on ? "open now" : "not yet" })]);
       }))], "k-ex-fill", "exams.deep-vars");
   }
-  function siblingsCard(a, pid, x) {
-    var u = U(), grp = x.group, list = x.siblings, cur = list.indexOf(x.a), CAP = 8;
-    /* at most eight rows, the open shape always among them */
+  function siblingsCard(a, pid, x, cap) {
+    var u = U(), grp = x.group, list = x.siblings, cur = list.indexOf(x.a), CAP = cap || 8;
+    /* eight rows, or as many as the side has room for, the open shape always among them */
     var show = list.length <= CAP ? list : list.slice(Math.max(0, Math.min(cur - 3, list.length - CAP)), Math.max(0, Math.min(cur - 3, list.length - CAP)) + CAP);
+    var counted = list.some(function (s) { var f = DD().freq(pid, DD().instances(pid, s)); return freqText(f) || f.lo != null; });
     return u.card([u.chead("Shapes in " + (grp ? grp.ref + " " + grp.title : "this paper"), x.freq.of ? "the last " + x.freq.of + " sittings" : "")].concat(show.map(function (s) {
       var inst = DD().instances(pid, s), f = DD().freq(pid, inst), on = s.id === x.a.id;
       return el("button", { type: "button", class: "k-ex-arow k-ex-arow--sm", "aria-current": on ? "true" : null, "data-ui": "exams.deep-sib", onclick: function () { if (!on) KOS.show("exams", { id: a.id, tab: "deep", sub: s.id }); } }, [
-        el("span", { class: "k-ex-arow-t k-ex-ell", text: s.title }), el("span", { class: "k-mono k-ex-arow-f", text: freqText(f) || "—" }), el("span", { class: "k-mono k-ex-arow-v", text: marksText(f) })]);
+        el("span", { class: "k-ex-arow-t", text: s.title })].concat(counted ? [el("span", { class: "k-mono k-ex-arow-f", text: freqText(f) || "—" }), el("span", { class: "k-mono k-ex-arow-v", text: marksText(f) })] : []));
     }), [list.length > show.length ? u.linkBtn("All " + list.length + " shapes in " + grp.ref + " ›", function () { KOS.show("exams", { id: a.id, tab: "deep" }); }) : null,
-      u.muted("Frequency is evidence, not prophecy: anything in the specification can appear.", "k-ex-foot")].filter(Boolean)), "", "exams.deep-sibs");
+      u.muted(counted ? "Frequency is evidence, not prophecy: anything in the specification can appear." : "Too few sittings to count a frequency: anything in the specification can appear.", "k-ex-foot")].filter(Boolean)), "", "exams.deep-sibs");
   }
   function marksGoCard(x, cur) {
     var u = U(), rows = x.traps.filter(function (t) { return t.cite; }), own = x.traps.filter(function (t) { return !t.cite; });
@@ -260,7 +315,7 @@
     uniq.forEach(function (q) { rows.push(ptr(a, pid, q)); });
     if (!rows.length) rows.push(u.muted("Not examined as this shape in the indexed sittings. Anything in the specification can appear.", "k-ex-small"));
     if (inst.length > 6) rows.push(u.muted("＋ " + (inst.length - 6) + " earlier: " + inst.slice(6).map(function (q) { return C().sittingName(q.sitting).replace(/^(\w{3})\w*/, "$1") + " " + q.q; }).join(", "), "k-ex-small"));
-    return u.card([u.chead("Real questions", "references only")].concat(rows, [el("span", { class: "k-ex-grow" }), u.muted("Open your own copy from the Paper library. No paper text is shown here.", "k-ex-foot")]), "k-ex-fill", "exams.deep-real");
+    return u.card([u.chead("Real questions", "references only")].concat(rows, [el("span", { class: "k-ex-grow" }), u.muted("Open your own copy from the Paper library. No paper text is shown here.", "k-ex-foot")]), "k-ex-fill k-ex-real", "exams.deep-real");
   }
   /* where this shape goes next: as a paper, in the drill */
   function paperCard(a, x) {
@@ -268,7 +323,7 @@
     return u.card([u.chead("Practise it as a paper", "written by KurenaiOS"),
       html("p", "k-ex-small", "A predicted paper draws on every shape in your scope, weighted to the paper's high-yield topics" + (x.leaf ? "; the subtopic pack is five questions from " + KOS.ui.esc(x.leaf.ref) + " alone." : ".")),
       el("div", { class: "k-ex-actions" }, [u.btn("Predicted paper 1", "sm", function () { KOS.show("exams", { id: a.id, tab: "paper", sub: "1" }); }),
-        u.btn("Recognition drill · 20", "quiet sm", function () { G().drill(a, { recog: true }); })])], "", "exams.deep-paper");
+        u.btn("Recognition drill · 20", "quiet sm", function () { G().drill(a, { recog: true }); })])], "k-ex-topaper", "exams.deep-paper");
   }
   function ptr(a, pid, q) {
     var u = U();
