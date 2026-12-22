@@ -69,7 +69,7 @@
         { h: "Memory has a gate" },
         { p: "Right now you are being offered a great deal: the hum of the room, the feel of your sleeve, the edge of the screen. You weren't aware of most of it until you read this line." },
         { list: ["Attention picks out a little of what reaches you.", "What it picks, you can work on, and perhaps keep.", "What it passes over is rarely stored."] },
-        { map: { rows: [{ t: "Everything that reaches your senses", d: 0 }, { t: "What you attend to: a small part", j: "then", d: 1 }, { t: "What you work on: smaller still", j: "then", d: 2 }, { t: "What you can remember tomorrow", j: "then", d: 3 }], caption: "Each step keeps only part of the one before. Attention is the first cut." } },
+        { fork: { from: "Everything that reaches your senses", to: ["What you attend to: you can work on it, and perhaps keep it", "All the rest: rarely stored"], caption: "Attention makes the first cut. Memory only gets one side of it." } },
         { callout: { t: "Forgotten, or never there?", body: "You walk upstairs and can't recall locking the door. You may not have forgotten it. If you were thinking about something else, there may be nothing to recall." } },
         { h: "Two ways to miss something" },
         { table: { head: ["", "Where attention is", "What it costs"], rows: [["Inattentional blindness", "All on one thing", "You miss something else in plain view"], ["Divided attention", "Shared between two tasks", "Both tasks get slower or worse"]] } },
@@ -137,6 +137,120 @@
           c("", [], "e1", "You gave Ren your own advice.")),
         e1: end("kurenai", "pleased", "So the question is never whether you miss things. It is whether you chose what to miss. Next: how much fits on the desk behind the gate."),
         e2: end("kurenai", "thinking", "The radiologists had years of practice, and most of them missed a gorilla. Practice makes you better at finding what you are looking for.")
+      } }
+  });
+
+  /* ================= Y1.2 Working memory ================= */
+  C({ id: "working-memory", name: "Working memory", lesson: "Y1.2", gist: "What you can hold and work on right now. It has room for only a few things at once.",
+    keyPoints: ["It holds what you are thinking about right now", "It works on things as well as holding them", "It has room for only a few new things at once", "When it is full, something falls off"],
+    cards: [["What is working memory?", "What you can hold and work on in your mind right now. It is small and it empties quickly."],
+      ["Why is 47 × 36 hard to do in your head, when each step of it is easy?", "You have to hold the half-way results while you work out the rest, and working memory has room for only a few things."],
+      ["Working memory feels full. What is the quickest way to free some room?", "Put something down outside your head: write the half-way step on paper."]],
+    confusables: ["attention"], links: [{ to: "attention", type: "fed by" }, { to: "chunking", type: "stretched by" }, { to: "cognitive-offloading", type: "relieved by" }] });
+  C({ id: "chunking", name: "Chunking", lesson: "Y1.2", gist: "Joining small things into one that you already know, so that it takes one place.",
+    keyPoints: ["A chunk is a group that your mind treats as one thing", "You can hold only a few chunks, but each one can be big", "What counts as a chunk depends on what you already know", "So learning makes the desk feel bigger, though it isn't"],
+    cards: [["What is a chunk?", "A group of things that you treat as one because you already know it, like SUN for the letters S, U and N."],
+      ["Why can a strong chess player remember a position after a glance?", "They see a few familiar groups of pieces. A beginner sees each piece on its own."],
+      ["What makes a group of letters or numbers work as a chunk for you?", "You must already know it. Cutting something into pieces doesn't help much if the pieces mean nothing to you."]],
+    links: [{ to: "working-memory", type: "saves room in" }, { to: "background-knowledge", type: "built from" }] });
+  R("working-memory", {
+    evaluate: judge("A teacher shows one crowded slide: a diagram, eight labels, a formula and a paragraph, while she talks about something else. \"They're bright,\" she says. \"They can take it in.\"",
+      "Is being bright enough here?",
+      "Gives a verdict that uses how little working memory can hold at once",
+      "Gives the best point for the teacher's side",
+      "Says for which students, or with what change, your verdict would be different") });
+  R("chunking", {
+    explain: { q: "Explain to a friend how an expert seems to hold more in mind than a beginner." },
+    evaluate: judge("A chess coach has beginners learn 200 common patterns by heart before they play a full game. \"Masters think in patterns,\" he says. \"So we start with the patterns.\"",
+      "Is it a good way to begin?",
+      "Takes a side, and says what the patterns would or wouldn't do for a beginner",
+      "Gives the best point for the other side",
+      "Says what kind of learner, or how many patterns, would change your answer") });
+  L({ id: "Y1.2", n: 2, unit: "Y1.U1", title: "Working memory: a very small desk", kind: "explain",
+    can: "See when your mind is overfull, and make room by writing things down and by chunking.",
+    concepts: ["working-memory", "chunking"], main: "working-memory", sittings: [2],
+    prompt: { q: "Explain to a friend what working memory is, and why it fills up so fast." },
+    pages: [
+      { t: "Hook", kind: "hook", blocks: [
+        { story: "\"Read me the code for the door,\" says Ren. \"I'll remember it.\" Kurenai reads out twelve letters. Ren gets as far as the fifth. \"Again?\" he says. \"Slower. And shorter.\"" },
+        { p: "Your turn. Read this line once, look away, and write down as much as you can:" },
+        { h: "SU NCA TEG GMA P" },
+        { vote: { q: "How many letters did you get, in the right order?", options: ["All 12", "From 6 to 11", "Fewer than 6"] } }
+      ] },
+      { t: "The idea", blocks: [
+        { h: "Now read it again" },
+        { p: "SUN CAT EGG MAP. The same letters in the same order. Only the gaps have moved." },
+        { fork: { from: "S U N C A T E G G M A P", to: ["As letters: 12 things to hold", "As words you know: 4 things to hold"], caption: "Nothing on the page got shorter. What you know did the work." } },
+        { h: "The desk" },
+        { p: "Working memory is what you can hold and work on right now. Think of a very small desk." },
+        { list: ["Attention decides what gets put on it.", "There is room for only a few things.", "You do your thinking on it too, so work takes up room as well.", "It clears quickly. What you stop thinking about is soon gone."] },
+        { h: "What fits: chunks" },
+        { list: ["The desk holds a few chunks. A chunk is a group you already know as one thing.", "SUN is one chunk to you. To somebody who can't read English, it is three shapes.", "So the desk stays small, but the things on it can be big."] },
+        { h: "Feel it fill up" },
+        { p: "Work out 47 × 36 in your head. Every step is easy. Holding them all isn't:" },
+        { table: { head: ["What you do", "What you must also hold"], rows: [["47 × 30 = 1,410", "47, and that a × 6 is still to come"], ["47 × 6 = 282", "1,410"], ["1,410 + 282 = 1,692", "Both parts, and any carrying"]] } },
+        { callout: { t: "Paper is a second desk", body: "Write 1,410 down and the sum turns easy. You didn't get cleverer. You got more room." } },
+        { concepts: ["working-memory", "chunking"] }
+      ] },
+      { t: "The case", blocks: [
+        { h: "Chess at a glance" },
+        { evidence: { tag: "robust", t: "Masters see groups, not pieces", body: "Players saw a chess position for a few seconds and rebuilt it from memory. Strong players got far more of it right than beginners. When the pieces had been put down at random, most of that advantage went. A small one stayed.", src: "Chase & Simon 1973; Gobet & Simon 1996" } },
+        { list: ["If masters simply had bigger desks, random boards would be easy for them too.", "They aren't. What masters have is thousands of familiar groups, and a random board has few of them."] },
+        { h: "From 7 digits to 79" },
+        { evidence: { tag: "robust", t: "The runner who learned to hold 79 digits", body: "A student known as S.F. practised for about two years. He began at 7 digits and reached 79. He was a runner, so he turned digits into race times. When he was given letters instead, he could still hold only about 7.", src: "Ericsson, Chase & Faloon 1980; one person" } },
+        { list: ["Say the digits are 4 1 2 5. He might hear \"4 minutes, 12.5 seconds\": one thing, not four.", "His desk never grew. The letters show that.", "What grew was what he could put in each place, and how he filed the groups."] },
+        { h: "What this means for you" },
+        { list: ["Write down half-way steps. Don't be proud about it.", "Meet new things a few at a time, then join them up.", "Practise the small parts until each is one thing. Then the big task fits."] }
+      ] },
+      { t: "The pushback", blocks: [
+        { h: "Seven things, or four?" },
+        { evidence: { tag: "debated", t: "How many fit?", body: "In 1956 George Miller wrote of about 7 chunks, partly as a playful turn of phrase. Nelson Cowan later argued that it is nearer 4, once people can't repeat things to themselves or group them. Others doubt that there is one fixed number at all.", src: "Miller 1956; Cowan 2001" } },
+        { p: "\"Only a few\" is safe to say. Be careful of anybody who gives you an exact number." },
+        { h: "Can you buy a bigger desk?" },
+        { evidence: { tag: "debated", t: "Brain training", body: "Games that drill working memory make people better at tasks much like the drill. A review of 87 studies found no convincing gain in reasoning, reading or arithmetic when the comparison group had also done some training. Some researchers still report small gains.", src: "Melby-Lervåg, Redick & Hulme 2016, a review" } },
+        { p: "Learning your subject is a surer way to get more onto the desk. It gives you bigger chunks." },
+        { h: "Is it really a desk?" },
+        { p: "No. The desk is a picture to think with. Some researchers say working memory isn't a separate place at all, but the part of your long-term memory that is lit up right now." }
+      ] },
+      { t: "Check", kind: "check" },
+      { t: "Close", kind: "close" }
+    ],
+    check: [
+      { q: "What is working memory?", options: ["A lasting store for facts you have practised", "What you can hold and work on right now", "The part of the brain that does school work"], a: 1,
+        why: ["That is long-term memory. Working memory empties within moments.", "It both holds and works, and it has room for only a few things.", "You use it for everything: following a joke, crossing a road, planning tea."] },
+      { q: "Why is SUN CAT EGG MAP easier to hold than SU NCA TEG GMA P?", options: ["You already know the groups", "There are fewer letters in it", "The gaps make you read it slowly"], a: 0,
+        why: ["Each word is one thing to you, so there are four things to hold.", "Count them: both have 12, in the same order.", "Both lines have gaps. Only one has gaps in places that mean something."] },
+      { q: "Apply · Learning the guitar, Ines has to think about six finger positions for one change of chord. A year later she just thinks \"now G\". What changed?", options: ["Her working memory grew to hold more", "The songs she plays now are easier ones", "Six positions became one thing to hold"], a: 2, apply: true, concept: "chunking",
+        why: ["That is what it feels like. Give her a new instrument and the old limit is back.", "The chord is the same chord. What changed is how she holds it.", "Practice tied the six into one chunk, which leaves room to think about the music."] },
+      { q: "Apply · Omar understands every step of a long maths problem. He does it in his head and loses track half-way. What would help most?", options: ["Working faster, before he can forget", "Writing down each half-way result", "Reading the question over once more"], a: 1, apply: true, concept: "working-memory",
+        why: ["Hurrying adds slips, and the results still take up room.", "It takes the results off the desk and leaves room for the next step.", "He understood it. The trouble starts later, when he has too much to hold."] },
+      { q: "Apply · Someone who loves history has to hold 106614922012 in mind for a minute. Which way of seeing it should work best for her?", options: ["1066, 1492, 2012", "10, 66, 14, 92, 20, 12", "106, 614, 922, 012"], a: 0, apply: true, concept: "chunking",
+        why: ["Three dates she already knows, so three things to hold.", "Six things, and none of them means anything to her yet.", "Four tidy groups, but tidy isn't the same as known. Each is still three digits."] }
+    ],
+    stories: "Give your genius a full desk. He plans the perfect robbery, and then someone asks his name, and the third step is gone. What a clever person drops under pressure tells us what they were holding.",
+    ref: "Working memory: what you hold and work on right now. Room for only a few things. A chunk is a group you already know, and it takes one place. Too much to hold? Write it down.",
+    dialogue: { id: "Y1.2", title: "Twelve letters and a door", start: "a",
+      nodes: {
+        a: q("ren", "serious", "I read a whole novel in a day, and I can't hold twelve letters. Is something wrong with my memory?", [
+          c("No. They were just twelve loose things.", ["twelve", "loose", "things"], "b1", "You told Ren that twelve loose things won't fit."),
+          c("You should practise more.", ["practise", "practice", "more"], "b2", "You told Ren to practise."),
+          c("Novels are easier than letters.", ["novels", "easier", "novel"], "b1", "You said that a novel is easier to hold.")],
+          c("", [], "b1", "You answered Ren in your own words.")),
+        b1: q("kurenai", "curious", "The novel had hundreds of thousands of letters. Why didn't those spill off the desk?", [
+          c("He read words, not letters.", ["words", "meaning", "not letters"], "c", "You said that he took in words, not letters."),
+          c("He forgot most of them.", ["forgot", "most", "forget"], "c", "You said that most of the letters were forgotten.")],
+          c("", [], "c", "You compared the novel with the door code.")),
+        b2: q("kurenai", "thinking", "S.F. practised for two years and got to 79 digits. Then they gave him letters, and he was back to about 7. What did his practice build?", [
+          c("Ways to group digits.", ["group", "ways", "digits"], "c", "You said that practice built ways to group digits."),
+          c("A bigger memory.", ["bigger", "memory"], "c", "You thought practice had built a bigger memory.")],
+          c("", [], "c", "You asked what practice builds.")),
+        c: q("ren", "thinking", "So how do I get through the door tomorrow?", [
+          c("Turn it into words you know.", ["words", "turn", "know"], "e1", "You told Ren to find words in the code."),
+          c("Write it on your hand.", ["write", "hand", "paper"], "e2", "You told Ren to write it down."),
+          c("Repeat it all night.", ["repeat", "night", "over"], "e1", "You told Ren to repeat it.")],
+          c("", [], "e1", "You gave Ren a plan for tomorrow.")),
+        e1: end("kurenai", "pleased", "Sun, cat, egg, map. Four things, and he'll have them at the door without trying. Next: why meaning keeps things after they leave the desk."),
+        e2: end("kurenai", "thinking", "It will work, until he washes his hands. Paper is a fine second desk. Just know what you have put there, and what you have learned.")
       } }
   });
 
