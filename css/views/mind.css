@@ -598,6 +598,7 @@ button.k-mind-map-t { cursor: pointer; }
 .k-mind-run-b { min-block-size: 60dvh; align-content: space-between; }
 }
 @media (max-width: 560px) {
+.k-mind-self .k-mind-bx-tiles { grid-template-columns: minmax(0, 1fr); }
 .k-dialog:has(.k-mind-sheet-body) .k-dialog-foot { flex-wrap: wrap; }
 .k-dialog:has(.k-mind-sheet-body) .k-dialog-foot > .k-btn { flex: 1 1 auto; min-inline-size: max-content; }
 }
