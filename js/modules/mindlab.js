@@ -20,12 +20,13 @@
   function announce(m) { if (KOS.a11y && KOS.a11y.announce) KOS.a11y.announce(m); }
 
   /* ---------------- the frequency tree ---------------- */
+  /* (divs in list roles: a lesson page styles its own ul and li) */
   function tree(o) {
     var c = B.counts(o, o.n), has = o.has, not = o.not;
     function node(n, t, st) { return el("div", { class: "k-mind-tree-n", "data-state": st || null }, [el("b", { text: num(n) }), el("span", { text: t })]); }
-    function kids(list) { return el("ul", { class: "k-mind-tree-k", role: "list" }, list.map(function (k) { return el("li", {}, k); })); }
+    function kids(list) { return el("div", { class: "k-mind-tree-k", role: "list" }, list.map(function (k) { return el("div", { role: "listitem" }, k); })); }
     return el("figure", { class: "k-mind-fig k-mind-tree", "data-ui": "mind.freq-tree" }, [
-      el("ul", { class: "k-mind-tree-r", role: "list", "aria-label": "A frequency tree of " + num(c.n) + " " + o.crowd }, [el("li", {}, [node(c.n, o.crowd), kids([
+      el("div", { role: "list", "aria-label": "A frequency tree of " + num(c.n) + " " + o.crowd }, [el("div", { role: "listitem" }, [node(c.n, o.crowd), kids([
         [node(c.has, has[1]), kids([[node(c.tp, o.pos, "pos")], [node(c.fn, o.neg)]])],
         [node(c.not, not[1]), kids([[node(c.fp, o.pos, "pos")], [node(c.tn, o.neg)]])]
       ])])]),
@@ -59,9 +60,9 @@
     var pic = svg("svg", { viewBox: "0 0 " + COLS * CELL + " " + ROWS * CELL, class: "k-mind-ppl-pic", role: "img" });
     var paths = {}, rows = {};
     ORDER.forEach(function (k) { pic.appendChild(paths[k] = svg("path", { "data-mark": k, d: "" })); });
-    var key = el("ul", { class: "k-mind-ppl-key", role: "list", "aria-label": "How many of each" }, ORDER.map(function (k) {
+    var key = el("div", { class: "k-mind-ppl-key", role: "list", "aria-label": "How many of each" }, ORDER.map(function (k) {
       rows[k] = { n: el("b", { class: "k-mono" }), t: el("span") };
-      return el("li", { "data-mark": k }, [icon(k), rows[k].n, rows[k].t]);
+      return el("div", { role: "listitem", "data-mark": k }, [icon(k), rows[k].n, rows[k].t]);
     }));
     var cap = o.caption ? el("figcaption", { class: "k-mind-map-cap", text: o.caption }) : null;
     var node = el("figure", { class: "k-mind-fig k-mind-ppl", "data-ui": "mind.people" }, [pic, key, cap].filter(Boolean));

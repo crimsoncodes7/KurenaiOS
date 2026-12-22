@@ -241,6 +241,128 @@
       } }
   });
 
+  /* ================= F2.3 Bayes' rule ================= */
+  C({ id: "natural-frequencies", name: "Natural frequencies", lesson: "F2.3", gist: "Counting whole people in one group instead of juggling percentages.",
+    keyPoints: ["Start with a round number of people, such as 1,000", "Split them by who has it, using the base rate", "Split each part by the test's result", "The answer is then one count out of another"],
+    cards: [["What are natural frequencies?", "Counts of people from one starting group, such as \"40 of the 50\", used in place of percentages."],
+      ["What are the first two splits when you count your way through a test?", "First by who has it (the base rate), then each part by who tests positive."]],
+    links: [{ to: "base-rate", type: "starts from" }, { to: "bayes-rule", type: "shows" }] });
+  C({ id: "bayes-rule", name: "Bayes' rule", lesson: "F2.3", gist: "Of everyone with this evidence, what share has the thing?",
+    keyPoints: ["It turns a starting chance and some evidence into a new chance", "Count those who have it AND show the evidence", "Divide by everyone who shows the evidence, right or wrong", "It needs a base rate, a hit rate and a false-alarm rate"],
+    cards: [["Say Bayes' rule in plain words.", "Of everyone who shows this evidence, take the share who really have the thing."],
+      ["Which three numbers does Bayes' rule need for a yes-or-no test?", "The base rate, the hit rate and the false-alarm rate."],
+      ["In P(A | B), what does the line mean?", "\"Given\". P(A | B) is the chance of A among the cases where B is true."]],
+    links: [{ to: "natural-frequencies", type: "worked with" }, { to: "flipped-conditional", type: "corrects" }, { ref: "maths:S3.2", type: "same idea" }] });
+  C({ id: "flipped-conditional", name: "The flipped conditional", lesson: "F2.3", gist: "Mixing up \"if it's a fox, it glows\" with \"if it glows, it's a fox\".",
+    keyPoints: ["\"Most As are Bs\" does not mean \"most Bs are As\"", "The chance of the evidence, given the claim, is one number", "The chance of the claim, given the evidence, is another", "To turn one into the other you need the base rate"],
+    cards: [["What is a flipped conditional?", "Treating the chance of the evidence given the claim as if it were the chance of the claim given the evidence."],
+      ["\"Nearly all dogs have four legs.\" What does the flipped version say?", "That nearly everything with four legs is a dog."]],
+    links: [{ to: "bayes-rule", type: "corrected by" }, { to: "base-rate-neglect", type: "a cousin of" }, { ref: "maths:S3.2", type: "same idea" }] });
+  R("natural-frequencies", {
+    explain: { q: "Explain to a friend how to work out what a positive test means by counting people." },
+    evaluate: judge("A leaflet can say \"your chance rises by 50%\", or \"2 in 1,000 people become 3 in 1,000\". Both are true. The first makes more people act.",
+      "Which wording should the leaflet use?",
+      "Picks one, and says what it helps the reader to see or to do",
+      "Gives the best point for the other wording",
+      "Names a case where you would want the other wording, or both") });
+  R("bayes-rule", {
+    evaluate: judge("A teacher's essay checker flags one student's essay. The sum says 51%. The school's rule is that anything over 50% counts as cheating.",
+      "Is that a fair rule?",
+      "Gives a verdict, and says what a 51% chance can or can't justify",
+      "Gives the best point for the opposite verdict",
+      "Says what else you would want to know, or where you would put the line") });
+  R("flipped-conditional", {
+    explain: { q: "Explain to a friend why \"most foxes make it glow\" is not \"most glows are foxes\"." },
+    evaluate: judge("A streamer says: \"Every successful streamer I know posted daily for years. So if you post daily for years, you'll succeed.\"",
+      "Is her advice still worth following?",
+      "Gives a verdict, and says which way round her evidence runs",
+      "Gives the best point for the opposite verdict",
+      "Says what numbers you would need, and what might still be true in the advice") });
+  L({ id: "F2.3", n: 3, unit: "F2", title: "Bayes' rule, by counting people", kind: "explain",
+    can: "Turn a base rate and a test's two error rates into one honest answer.",
+    concepts: ["natural-frequencies", "bayes-rule", "flipped-conditional"], main: "bayes-rule", sittings: [2],
+    prompt: { q: "Explain Bayes' rule to a friend, using people instead of percentages." },
+    pages: [
+      { t: "Hook", kind: "hook", blocks: [
+        { story: "A school buys an essay checker. The box says it catches 80% of essays written by AI. On Monday it flags your friend's essay. She says that she wrote every word. The teacher says, \"Well, it is 80% likely that you didn't.\"" },
+        { vote: { q: "Is the teacher right about the 80%?", options: ["Yes, that's what 80% means", "No, it's a different number", "No, it's even higher"] } }
+      ] },
+      { t: "The idea", blocks: [
+        { h: "Three numbers, two splits, one answer" },
+        { p: "You need three numbers. Here they are, for this invented checker:" },
+        { list: ["Base rate: 5% of the essays are AI-written.", "Hit rate: it flags 80% of those.", "False-alarm rate: it flags 4% of essays that students wrote."] },
+        { p: "Now take 1,000 essays, and split them twice." },
+        { freq: { n: 1000, base: 50, hit: 80, wrong: 4, crowd: "essays", has: ["AI essay", "AI essays"], not: ["student essay", "student essays"], pos: "flagged", neg: "not flagged", caption: "Split by who wrote it, then by what the checker said." } },
+        { list: ["Flagged: 40 AI essays and 38 student essays. That is 78.", "AI-written among the flagged: 40 of 78, or about 51%.", "Not 80%. Close to a coin flip."] },
+        { callout: { t: "Bayes' rule in words", body: "Of everyone who shows this evidence, what share really has the thing? Those who have it and show it, divided by everyone who shows it." } },
+        { h: "The teacher's mistake" },
+        { table: { head: ["The question", "Look only at", "Answer"], rows: [["If it's AI, will it be flagged?", "the 50 AI essays", "40 of 50, or 80%"], ["If it's flagged, is it AI?", "the 78 flagged essays", "40 of 78, or about 51%"]] } },
+        { p: "He answered the first question. She needed the second. Swapping them is called flipping the conditional." },
+        { concepts: ["natural-frequencies", "bayes-rule", "flipped-conditional"] }
+      ] },
+      { t: "The case", blocks: [
+        { h: "Now try it yourself" },
+        { lab: { "case": "essays", t: "It starts on the essay checker. Move \"How common is it?\" and watch the 51%." } },
+        { h: "Why count people?" },
+        { evidence: { tag: "robust", t: "Counts are easier than percentages", body: "Psychologists set the same kind of puzzle in two ways: as percentages, or as counts of people. Across 35 papers, about 4% of people solved it with percentages and about 24% with counts. That is a big help, though most people still got it wrong. Why counts help is still debated.", src: "Gigerenzer & Hoffrage 1995; review by McDowell & Jacobs 2017" } },
+        { h: "The same thing in symbols" },
+        { p: "P(AI | flag) means \"the chance of AI, given a flag\". The line is read \"given\"." },
+        { std: { premises: ["P(AI and flag) = 0.80 × 0.05 = 0.04", "P(student and flag) = 0.04 × 0.95 = 0.038", "P(any flag) = 0.04 + 0.038 = 0.078"], conclusion: "P(AI | flag) = 0.04 ÷ 0.078, or about 0.51" } },
+        { p: "Those are the counts again: 40, 38 and 78, each divided by 1,000." },
+        { also: { ref: "maths:S3.2", t: "This is conditional probability from your Maths course." } }
+      ] },
+      { t: "The pushback", blocks: [
+        { h: "The sum is exact. The inputs are guesses." },
+        { p: "Nobody at the school knows how many essays are AI-written. The 5% is somebody's estimate. Change it, and the answer moves." },
+        { table: { head: ["If this many are AI-written", "A flag means AI"], rows: [["1%", "about 17%"], ["5%", "about 51%"], ["20%", "about 83%"]] } },
+        { list: ["So give a range, not one proud number.", "The sum still helps: it shows which guess matters most.", "And it is about an average essay. Your friend's drafts are evidence too, and the checker never saw them."] }
+      ] },
+      { t: "Check", kind: "check" },
+      { t: "Close", kind: "close" }
+    ],
+    check: [
+      { q: "The checker flags 40 AI essays and 38 student essays. What is the chance that a flagged essay is AI-written?", options: ["40 out of 50", "40 out of 78", "40 out of 1,000"], a: 1,
+        why: ["That is how many AI essays get flagged. It leaves out the students' ones.", "All 78 were flagged, and 40 of them are AI-written.", "Most of the 1,000 were never flagged, so they don't belong in this count."] },
+      { q: "Which three numbers do you need?", options: ["Base rate, hit rate, false-alarm rate", "Hit rate, price of the test, base rate", "Hit rate, false-alarm rate, how long the test takes"], a: 0,
+        why: ["The first splits the group. The other two split each half by the result.", "The price tells you nothing about what a result means.", "The time doesn't matter, and without the base rate you can't make the first split."] },
+      { q: "Apply · 1,000 phones pass a scanner that looks for stolen ones. 20 are stolen, and it beeps for 18 of them. It also beeps for 98 of the other 980. It beeps at yours. What is the chance that yours is stolen?", options: ["18 out of 20", "98 out of 980", "18 out of 116"], a: 2, apply: true, concept: "bayes-rule",
+        why: ["That is the hit rate: how many stolen phones it catches.", "That is the false-alarm rate: how many honest phones it beeps at.", "It beeped 18 + 98 = 116 times, and 18 of those were stolen. That is about 16%."] },
+      { q: "Apply · \"Nearly all chess champions drink coffee. Ana drinks coffee. So Ana is probably a chess champion.\" What went wrong?", options: ["The champions might all be lying about it", "Most coffee drinkers aren't champions", "Ana may prefer another game, like cards"], a: 1, apply: true, concept: "flipped-conditional",
+        why: ["Even if every one of them told the truth, the conclusion wouldn't follow.", "\"Most champions drink coffee\" was flipped into \"most coffee drinkers are champions\".", "Her taste in games isn't the point. Even among chess players, champions are rare."] },
+      { q: "Apply · A quiz says: \"1% of parcels are damaged. The sensor spots 90% of damaged ones and wrongly flags 10% of good ones.\" What is the best first step?", options: ["Picture 1,000 parcels, 10 damaged", "Take the 10% away from the 90%", "Multiply all three of the percentages"], a: 0, apply: true, concept: "natural-frequencies",
+        why: ["Then split each group: 9 of the 10 get flagged, and so do 99 of the other 990.", "Those are shares of two different groups, so subtracting them means nothing.", "That mixes two groups into one number that answers no question."] }
+    ],
+    field: [
+      { line: "\"Most people who win the lottery bought a ticket every week. I buy one every week, so I'll probably win.\"", a: "flipped-conditional", options: ["base-rate", "flipped-conditional", "straw-man", "bandwagon"] },
+      { line: "\"The culprit had muddy boots. He has muddy boots. So he's almost certainly the culprit.\"", a: "flipped-conditional", options: ["flipped-conditional", "slippery-slope", "false-dilemma", "bandwagon"] }
+    ],
+    stories: "A detective who says \"a killer would be nervous, and you're nervous\" has flipped a conditional. Let someone in the room ask how many innocent people would be nervous too.",
+    ref: "Bayes' rule: of everyone with this evidence, what share has the thing? Take 1,000. Split by the base rate, then by the test. Never swap \"if A then B\" for \"if B then A\".",
+    dialogue: { id: "F2.3", title: "Which question did he answer?", start: "a",
+      nodes: {
+        a: q("kurenai", "curious", "The checker catches 80% of AI essays, and it flagged hers. The teacher says it is 80% likely to be AI. What would you ask him?", [
+          c("How many honest essays does it flag?", ["honest", "false", "flags", "mistake"], "b1", "You asked how often it flags honest essays."),
+          c("How many essays are AI at all?", ["at all", "how common", "base"], "b1", "You asked how common AI essays are."),
+          c("Nothing. 80% is fairly clear.", ["nothing", "clear", "fair"], "b2", "You started by taking the 80% at its word.")],
+          c("", [], "b1", "You questioned the teacher in your own words.")),
+        b1: q("ren", "thinking", "Right: 40 AI essays flagged, and 38 honest ones. So what do I divide by what?", [
+          c("40 by 78: everything flagged.", ["78", "everything", "all flagged"], "c", "You divided by everything that was flagged."),
+          c("40 by 50: all the AI ones.", ["50", "ai ones"], "c", "You divided by all the AI essays, which gives back the 80%.")],
+          c("", [], "c", "You looked for the right group to divide by.")),
+        b2: q("kurenai", "thinking", "Nearly every fox has a tail. This animal has a tail. How sure are you that it's a fox?", [
+          c("Not sure. Lots of animals have tails.", ["lots", "animals", "not", "other"], "c", "You saw that a tail fits plenty of other animals."),
+          c("Very sure. Foxes have tails.", ["very", "foxes have"], "c", "You stayed with the fox, though a cat would fit as well.")],
+          c("", [], "c", "You tried the same step on a fox.")),
+        c: q("ren", "serious", "51%, then. If you were the teacher, what would you do on Monday?", [
+          c("Talk to her and look at her drafts.", ["talk", "drafts", "look", "ask"], "e1", "You would look for more evidence before you judge."),
+          c("Punish her: it's over half.", ["punish", "half", "over"], "e2", "You would act on anything over half."),
+          c("Ignore the checker completely.", ["ignore", "bin", "completely"], "e2", "You would throw the evidence away.")],
+          c("", [], "e1", "You chose what to do in your own words.")),
+        e1: end("kurenai", "pleased", "A flag is a reason to look, not a verdict. The next lesson is about how much each new look should move you."),
+        e2: end("kurenai", "thinking", "At 51%, nearly half the students you punished would be honest. And 5% went up to 51%, so the flag did say something.")
+      } }
+  });
+
   /*NEXT*/
   M.spine();
 })();

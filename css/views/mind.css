@@ -411,25 +411,24 @@ button.k-mind-map-t { cursor: pointer; }
 
 /* ================= F2's figures and the Bayes box (32w; js/modules/mindlab.js) ================= */
 /* a mark's shape says who has it, its fill the test's answer: never colour alone */
-.k-mind-tree ul { list-style: none; margin: 0; padding: 0; }
-.k-mind-tree .k-mind-tree-k { padding-block-start: var(--sp-24); }
-.k-mind-tree-k { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-8); }
+.k-mind-tree { display: grid; gap: var(--sp-10); }
+.k-mind-tree-k { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-8); padding-block-start: var(--sp-24); }
 .k-mind-tree-k::before { content: ""; position: absolute; inset-block-start: var(--sp-12); inset-inline: calc((100% - var(--sp-8)) / 4); border-block-start: var(--hairline) solid var(--muted); }
 .k-mind-tree-k::after { content: ""; position: absolute; inset-block-start: 0; inset-inline-start: 50%; block-size: var(--sp-12); border-inline-start: var(--hairline) solid var(--muted); }
-.k-mind-tree-k > li { position: relative; }
-.k-mind-tree-k > li::before { content: ""; position: absolute; inset-block-start: calc(-1 * var(--sp-12)); inset-inline-start: 50%; block-size: var(--sp-12); border-inline-start: var(--hairline) solid var(--muted); }
+.k-mind-tree-k > div { position: relative; }
+.k-mind-tree-k > div::before { content: ""; position: absolute; inset-block-start: calc(-1 * var(--sp-12)); inset-inline-start: 50%; block-size: var(--sp-12); border-inline-start: var(--hairline) solid var(--muted); }
 .k-mind-tree-n { display: grid; justify-items: center; align-content: center; padding: var(--sp-8) var(--sp-6); border-radius: var(--r-10); border: var(--hairline) solid var(--line); background: var(--s2); text-align: center; line-height: var(--lh-snug); }
 .k-mind-tree-n b { font-family: var(--font-mono); font-size: var(--fs-17); }
 .k-mind-tree-n span { color: var(--text-2); font-size: var(--fs-12-5); }
-.k-mind-tree-n[data-state="pos"] { border-color: var(--mind); background: color-mix(in oklch, var(--mind) 14%, var(--s2)); }
+.k-mind-tree-n[data-state="pos"] { border-color: var(--mind); background: color-mix(in oklab, var(--mind) 18%, var(--s2)); }
 .k-mind-ppl { display: grid; gap: var(--sp-12); align-content: start; }
 .k-mind-ppl-pic { display: block; inline-size: 100%; block-size: auto; padding: var(--sp-8); border-radius: var(--r-12); background: var(--s3); }
 .k-mind-ppl path[data-mark="tp"] { fill: var(--mind); }
 .k-mind-ppl path[data-mark="fn"] { fill: none; stroke: var(--mind); stroke-width: 1.4; }
 .k-mind-ppl path[data-mark="fp"] { fill: var(--amber); }
 .k-mind-ppl path[data-mark="tn"] { fill: var(--muted); }
-.k-mind-ppl-key { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(var(--mind-bx-key), 1fr)); gap: var(--sp-6) var(--sp-16); font-size: var(--fs-13-5); }
-.k-mind-ppl-key li { display: grid; grid-template-columns: var(--sp-16) var(--sp-40) minmax(0, 1fr); gap: var(--sp-6); align-items: baseline; }
+.k-mind-ppl-key { display: grid; grid-template-columns: repeat(auto-fit, minmax(var(--mind-bx-key), 1fr)); gap: var(--sp-6) var(--sp-16); font-size: var(--fs-13-5); }
+.k-mind-ppl-key > div { display: grid; grid-template-columns: var(--sp-16) var(--sp-40) minmax(0, 1fr); gap: var(--sp-6); align-items: baseline; }
 .k-mind-ppl-key b { text-align: end; }
 .k-mind-ppl-i { inline-size: var(--sp-16); block-size: var(--sp-16); align-self: center; }
 .k-mind-labcard { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--sp-12); align-items: center; border-color: color-mix(in oklch, var(--mind) 40%, transparent); }

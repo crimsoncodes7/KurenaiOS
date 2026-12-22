@@ -63,6 +63,27 @@ const SUMS = {
       "1% of " + n(9900) + " is " + of(9900, 1), "from 1% to " + share(99, 99)
     ],
     rows: [["1 in 1,000", "about " + share(of(100, 99), of(99900, 1))], ["1 in 100", share(99, 99)], ["1 in 2", share(99, 1)]]
+  },
+  "F2.3": {
+    /* the checker: 5%, 80%, 4% of 1,000; the review's own 35 papers, 4% and 24%; phones: 20 stolen,
+       18 caught, 98 of 980; parcels 1%, 90%, 10%; other base rates 1% and 20%; the leaflet's 50%,
+       2 and 3 in 1,000; the teacher's 50% line */
+    given: [5, 80, 4, 1000, 35, 24, 20, 18, 98, 980, 1, 90, 10, 50, 2, 3],
+    figures: [{ n: 1000, base: 50, hit: 80, wrong: 4 }],
+    says: (() => {
+      const ai = of(1000, 5), st = 1000 - ai, a = of(ai, 80), b = of(st, 4), d3 = (v) => String(Number((v / 1000).toFixed(3)));
+      return [
+        "Flagged: " + a + " AI essays and " + b + " student essays. That is " + (a + b),
+        a + " of " + (a + b) + ", or about " + share(a, b), a + " of " + ai + ", or " + share(a, ai - a),
+        "P(AI and flag) = 0.80 × " + d3(ai) + " = " + d3(a), "P(student and flag) = 0.04 × " + d3(st) + " = " + d3(b),
+        "P(any flag) = " + d3(a) + " + " + d3(b) + " = " + d3(a + b), d3(a) + " ÷ " + d3(a + b) + ", or about " + (a / (a + b)).toFixed(2),
+        a + ", " + b + " and " + (a + b) + ", each divided by 1,000",
+        "18 + 98 = " + (18 + 98) + " times, and 18 of those were stolen. That is about " + share(18, 98), "18 out of " + (18 + 98),
+        of(of(1000, 1), 90) + " of the " + of(1000, 1) + " get flagged, and so do " + of(990, 10) + " of the other " + (1000 - 10),
+        "2 in 1,000 people become " + 2 * 1.5 + " in 1,000", "The sum says " + share(a, b)
+      ];
+    })(),
+    rows: [1, 5, 20].map((p) => [p + "%", "about " + share(p * 80, (100 - p) * 4)])
   }
   /*NEXT*/
 };
