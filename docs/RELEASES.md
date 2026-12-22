@@ -15,7 +15,23 @@ the service-worker version). Git holds the rest.
   `5bece3e`). `ai-chat` is deployed as version 6 (images for Gemini, 26 October 2026); the
   `kos_reports` migration `20261012000001` is applied; so is `kos_money`
   (`20261019000001`, 19 October 2026), live since the Money and Goals release.
-- Latest release: sw `kos-qol-20` (21 December 2026, on main; immutable
+- Latest release: sw `kos-qol-21` (22 December 2026, on main; immutable
+  https://5eb9e9bd.kurenai-os.pages.dev). Branch `feat/phase-5` (smoke248–254, gate
+  234, invariants 34 and 50d): **Phase 5, rules and infrastructure.** A
+  backup that could not read the Collection or the files, or was cut short,
+  no longer empties them on restore, and the sync after a restore deletes
+  from the account only what the restore replaced whole (the read-only
+  audit's blocker, and the same when the device links again); the store
+  registry drives the backup, its restore and the checkpoints; one
+  `kos-state-replaced` event in place of hand-kept refresh lists; one
+  `KOS.ui.plural`; a closed dialog gives focus back, in Safari too; cards
+  side by side fill their row again; the Reminders badge counts each overdue
+  reminder once. New gates: one Chrome launcher that leaves no profile
+  behind, z-index, script colours and 16px fields, four content checks, every
+  shop item on its surface, every part of the backup there and back. Seven
+  working rules in CLAUDE.md and AGENTS.md, and `docs/REVIEW.md`. Boot JS
+  5,346,475 B.
+- Previous release: sw `kos-qol-20` (21 December 2026; immutable
   https://a57ac8fb.kurenai-os.pages.dev). Branch `feat/help-guide` (smoke247,
   gate 227, invariant 169, Carbon APPROVE): **Phase 4, Help & Guide.** The
   guide is rewritten as ten sections with an entry for every page (62 entries),

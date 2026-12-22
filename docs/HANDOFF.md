@@ -7,15 +7,21 @@ the only things both can rely on are **Git** and the **files in the repo**.
 This page is the protocol that keeps them seamless. Nothing in it needs the
 accounts to talk to each other.
 
-## 0. Where things stand (21 December 2026)
+## 0. Where things stand (22 December 2026)
 
 - **The release, the service-worker version, the budgets and the gate** are in
   `CLAUDE.md` › Current baseline, and nowhere else. Smoke suites 180–254 are
   taken (210 on came with the QoL programme); the next new one is **255**.
-- **The quality programme** ([`docs/qol/PLAN.md`](qol/PLAN.md)): Phases 1 to 4
-  are released. **Phase 5** (rules, lints and infrastructure) is built on
-  `feat/phase-5` as `kos-qol-21`, waiting for review and a go-ahead to deploy.
+- **The quality programme** ([`docs/qol/PLAN.md`](qol/PLAN.md)): Phases 1 to 5
+  are released (Phase 5, rules, lints and infrastructure, as `kos-qol-21`).
   Next is **Phase 6** (a per-page review checklist and the final report).
+- **Found at the kos-qol-21 deploy, not fixed:** for some seconds after an
+  upload Cloudflare still served a few of the previous release's files on the
+  production address (never on the immutable one). `sw.js` precaches whatever
+  it is given and then never refreshes it, so a device that installs the
+  update in those seconds keeps a mixed copy until the next `VERSION`. A fix
+  would check each precached file against the release before the worker
+  installs. Until then, wait a minute after a deploy before opening the app.
 - **After it:** the backlog in [`docs/ROADMAP.md`](ROADMAP.md).
 - The November handovers, kept for history:
   [`docs/archive/HANDOFF-2026-11.md`](archive/HANDOFF-2026-11.md).

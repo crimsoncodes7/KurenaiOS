@@ -243,11 +243,12 @@ The plan is approved with these decisions.
 
 ### Phase 5 — Rules and infrastructure, so the same problems don't build up again (≈ 2 sessions)
 
-> **BUILT on `feat/phase-5` as `kos-qol-21` (21 December 2026), not yet deployed.** The rules are in
+> **RELEASED as `kos-qol-21` (22 December 2026).** The rules are in
 > `CLAUDE.md` and `AGENTS.md`, the checklist is `docs/REVIEW.md`, and the gates are
 > smoke248–253 with new steps in 116, 117 and 150. AX-09 (vibration) stays deferred. Building it
 > found two backups that would have deleted data on restore, and a Reminders badge that
-> counted overdue reminders twice; all three are fixed.
+> counted overdue reminders twice; all three are fixed, and so is
+> the sync after such a restore, which would have deleted the same data from the account.
 
 - **Rules in CLAUDE.md and AGENTS.md** (Antigravity reads AGENTS.md, so Neon gets these too):
   - W8's four: ask before building, keep docs in sync, keep Help in sync, check every device;

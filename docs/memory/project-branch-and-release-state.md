@@ -1,6 +1,6 @@
 ---
 name: project-branch-and-release-state
-description: "Which git branch is live, what is deployed — check git before trusting this; prod kos-qol-20 (Phase 4 complete); Phase 5 built on feat/phase-5 (kos-qol-21), waiting for review and a deploy go-ahead"
+description: "Which git branch is live, what is deployed — check git before trusting this; prod kos-qol-21 (Phase 5 complete); next Phase 6 on the user's go-ahead"
 metadata:
   node_type: memory
   type: project
@@ -8,7 +8,7 @@ metadata:
   modified: 2026-11-17T21:04:49.853Z
 ---
 
-**21 Dec 2026 (newest): Phase 5 BUILT on `feat/phase-5` (kos-qol-21, gate 233), NOT merged or deployed**: the user wants a lean Carbon check on 4eaff067..HEAD first, then gives the go-ahead. At the release: "Latest release" line in CLAUDE.md, a RELEASES.md entry, the changelog row's date, the "not yet deployed" words in HANDOFF, ROADMAP and docs/qol/PLAN.md. Backup parts now live in js/core/stores.js only (a new store = one row; smoke253). Rules and checklist: docs/REVIEW.md. New suites from 254. Next: Phase 6.
+**22 Dec 2026 (newest): kos-qol-21 RELEASED** (main 18184c1e + docs, tag kos-qol-21, immutable https://5eb9e9bd.kurenai-os.pages.dev, gate 234; feat/phase-5 deleted). Phase 5 COMPLETE, with the card-row layout fix (smoke254) and the audit's blocker: a restore deletes from the account only what it replaced whole (invariant 34, smoke253 J). Backup parts live in js/core/stores.js only (a new store = one row). Rules and checklist: docs/REVIEW.md. New suites from 255. Next: Phase 6, on the user's go-ahead. Open: right after a deploy the edge serves some old files for seconds and sw.js can keep them (docs/HANDOFF.md); wait a minute before checking or opening the app.
 
 **21 Dec 2026: kos-qol-20 RELEASED** (main 0b8ff08e + docs, tag kos-qol-20, immutable https://a57ac8fb.kurenai-os.pages.dev, gate 227, Carbon APPROVE; feat/help-guide deleted). Phase 4 COMPLETE. Guide = js/data/help/*.js + 36 pictures (tools/gen_help_shots.mjs, Sample account); every release ADDS A ROW to js/data/changelog.js; the note = js/modules/whatsnew.js, per device in state.ui.whatsNew. Next: Phase 5 (plan sent to the user, waits for a go-ahead; no Phase 5 file edited yet). New suites from 248.
 **Working checkout is now /Users/fj/Developer/KurenaiOS-519** (old worktrees removed 21 Dec). `KurenaiOS - Web` must stay: it holds the real .git and the node_modules that 519 links to.
