@@ -376,4 +376,388 @@ print("|".join(tokens))` }
       var w = pick(r, ["banana", "cocoa cocoa", "abcabcab", "tutu tut", "mississippi", "deeded"]);
       return { prompt: "One step of byte-pair encoding. What does this print?", src: "from collections import Counter\n\ntokens = list(\"" + w + "\")\ncounts = Counter(zip(tokens, tokens[1:]))\npair = max(counts, key=counts.get)\nprint(\"\".join(pair), counts[pair])", why: "The commonest pair of neighbours; the first seen wins a tie." }; } }
   } });
+
+  /* ================================================================
+     PB3.2 Embeddings
+     ================================================================ */
+  K.add({ concepts: {
+    "lm-embed": { name: "Embeddings", lesson: "PB3.2", about: "a learnt row of numbers for each id" },
+    "lm-cosine": { name: "Cosine similarity", lesson: "PB3.2", about: "do two vectors point the same way?" }
+  } });
+
+  var ZOO = P`
+the cat drinks milk
+the cat chases a mouse
+the cat climbs a tree
+the kitten drinks milk
+the kitten chases a mouse
+the kitten drinks water
+the dog eats meat
+the dog chases a ball
+the dog guards the house
+the puppy eats meat
+the puppy chases a ball
+the king rules the land
+the king wears a crown
+the queen rules the land
+the queen wears a crown
+the queen rules the house` + "\n";
+  var VEC = { "text.txt": ZOO, "vectors.py": P`
+"""Word vectors from counts of neighbouring words, and cosine similarity."""
+from pathlib import Path
+
+import numpy as np
+
+SKIP = {"the", "a", "is"}
+
+
+def cosine(a, b):
+    return a @ b / (np.linalg.norm(a) * np.linalg.norm(b))
+
+
+def count_vectors(file):
+    lines = [[w for w in line.split() if w not in SKIP]
+             for line in Path(file).read_text(encoding="utf-8").splitlines()]
+    vocab = sorted({w for line in lines for w in line})
+    at = {w: i for i, w in enumerate(vocab)}
+    counts = np.zeros((len(vocab), len(vocab)))
+    for line in lines:
+        for left, right in zip(line, line[1:]):
+            counts[at[left], at[right]] += 1
+            counts[at[right], at[left]] += 1
+    return vocab, {w: counts[at[w]] for w in vocab}
+` + "\n" };
+  var BIAS = Object.assign({}, VEC, { "text.txt": P`
+he is the engineer
+he is the engineer
+she is the engineer
+she is the nurse
+she is the nurse
+he is the nurse
+he is the man
+he is the man
+she is the woman
+she is the woman
+the engineer works
+the nurse works
+the man works
+the woman works` + "\n" });
+
+  K.lesson("PB3.2", {
+    notes: [
+      page("The problem it solves"),
+      { ul: [
+        "A token's id is only a name. Nothing in 412 and 413 says whether the two words have anything in common.",
+        "A model needs numbers in which `cat` is close to `kitten` and far from `crown`.",
+        "So each token gets its own **vector**, a row of numbers. That row is its **embedding**."
+      ] },
+      page("Core idea"),
+      run("onehot", "one-hot: a 1 in the token's own place", P`
+import numpy as np
+
+vocab = ["cat", "crown", "kitten", "queen"]
+onehot = np.eye(len(vocab))
+cat, crown, kitten, queen = onehot
+print(cat)
+print("cat and kitten:", cat @ kitten)
+print("cat and crown: ", cat @ crown)`),
+      { ul: [ "Every pair of different words scores 0, so one-hot vectors say nothing about meaning.", "They are also as long as the vocabulary: 50,000 numbers for one token, all but one of them 0." ] },
+      run("table", "dense: a table with a short row for each token", P`
+import numpy as np
+
+vocab = ["cat", "crown", "kitten", "queen"]
+table = np.array([[0.9, 0.1, 0.2],
+                  [0.0, 0.8, 0.1],
+                  [0.8, 0.1, 0.4],
+                  [0.1, 0.9, 0.3]])
+
+ids = np.array([2, 0, 2])
+vectors = table[ids]
+print(table.shape, "to", vectors.shape)
+print(vectors)`),
+      { ul: [ "These numbers were set by hand. In a real model they are **weights**, learnt like any others, and a row has hundreds or thousands of them.", "Using the table is a **row lookup**: `table[ids]`. Three ids in, three rows out." ] },
+      run("cosine", "how close are two vectors?", P`
+import numpy as np
+
+
+def cosine(a, b):
+    return a @ b / (np.linalg.norm(a) * np.linalg.norm(b))
+
+
+cat = np.array([0.9, 0.1, 0.2])
+kitten = np.array([0.8, 0.1, 0.4])
+crown = np.array([0.0, 0.8, 0.1])
+print(f"cat, kitten: {cosine(cat, kitten):.3f}")
+print(f"cat, crown:  {cosine(cat, crown):.3f}")`),
+      page("Rules"),
+      { ul: [
+        "The **dot product** multiplies matching numbers and adds them up. It is large when two vectors point the same way, and also when they are simply long.",
+        "**Cosine similarity** divides by both lengths, so only direction counts: 1 is the same way, 0 is at right angles, −1 is opposite.",
+        "One number in a row seldom means anything by itself. Meaning is in how close whole rows are.",
+        "Vectors from two different models cannot be compared, even if they are the same size."
+      ] },
+      run("length", "ten times longer, same direction", P`
+import numpy as np
+
+a = np.array([1.0, 2.0])
+b = np.array([2.0, 1.0])
+for name, x in [("b", b), ("10 b", 10 * b)]:
+    cos = a @ x / (np.linalg.norm(a) * np.linalg.norm(x))
+    print(f"{name:<5}dot {a @ x:5.1f}  cosine {cos:.3f}")`),
+      run("all", "every pair at once: make each length 1, then multiply", P`
+import numpy as np
+
+rows = np.array([[0.9, 0.1, 0.2],
+                 [0.8, 0.1, 0.4],
+                 [0.0, 0.8, 0.1]])
+unit = rows / np.linalg.norm(rows, axis=1, keepdims=True)
+print(np.round(unit @ unit.T, 2))`),
+      page("Variations"),
+      { h: "Vectors made from a text" },
+      { ul: [ "Where could such numbers come from? From the company a word keeps: words used in the same places tend to mean similar things.", "So count, for each word, which words stand next to it. Its row of counts is a vector.", "`text.txt` is a made-up text of 16 short lines, such as `the cat drinks milk`. `the` and `a` are left out, because they stand next to everything." ] },
+      run("counts", "count the neighbours", P`
+from collections import Counter
+from pathlib import Path
+
+near = {}
+for line in Path("text.txt").read_text(encoding="utf-8").splitlines():
+    words = [w for w in line.split() if w not in ("the", "a")]
+    for left, right in zip(words, words[1:]):
+        near.setdefault(left, Counter())[right] += 1
+        near.setdefault(right, Counter())[left] += 1
+
+for word in ["cat", "kitten", "queen"]:
+    print(word, dict(near[word]))`, "", VEC),
+      run("nearest", "the nearest words (vectors.py does the counting above, as arrays)", P`
+from vectors import cosine, count_vectors
+
+vocab, vec = count_vectors("text.txt")
+for word in ["cat", "puppy", "king"]:
+    others = [w for w in vocab if w != word]
+    others.sort(key=lambda w: cosine(vec[word], vec[w]), reverse=True)
+    print(word, [(w, round(float(cosine(vec[word], vec[w])), 2)) for w in others[:3]])`, "", VEC),
+      { ul: [ "Nobody told it that a kitten is a cat. The two are never even in one sentence: they only share neighbours.", "Sixteen lines give rough answers too: `ball` comes near `cat` only because both stand next to `chases`." ] },
+      { h: "king − man + woman" },
+      run("king", "arithmetic on meanings, with hand-set vectors", P`
+import numpy as np
+
+from vectors import cosine
+
+#                          royal  male   old
+vec = {"king":   np.array([0.9,   0.7,   0.6]),
+       "queen":  np.array([0.8,   0.2,   0.5]),
+       "prince": np.array([0.7,   0.7,   0.1]),
+       "man":    np.array([0.1,   0.7,   0.4]),
+       "woman":  np.array([0.1,   0.3,   0.4])}
+
+target = vec["king"] - vec["man"] + vec["woman"]
+for word in sorted(vec, key=lambda w: -cosine(target, vec[w])):
+    print(f"{word:<7}{cosine(target, vec[word]):.3f}")`, "", VEC),
+      call("warn", "Do not make too much of it", [
+        "It works here because the vectors were set by hand to have a `royal` part and a `male` part.",
+        "Learnt vectors do show such patterns, but only for some pairs of words, and roughly.",
+        "The word nearest to the answer is often `king` itself: here it comes second. Demonstrations usually leave the three input words out, and do not always say so."
+      ]),
+      { h: "A vector for a whole sentence" },
+      run("sentence", "the mean of its words' vectors", P`
+import numpy as np
+
+from vectors import cosine
+
+vec = {"dog": np.array([0.9, 0.1, 0.0]), "man": np.array([0.2, 0.9, 0.1]),
+       "bites": np.array([0.1, 0.0, 0.9]), "sleeps": np.array([0.3, 0.1, 0.2])}
+
+
+def sentence(text):
+    return np.mean([vec[w] for w in text.split()], axis=0)
+
+
+a = sentence("dog bites man")
+print(f"{cosine(a, sentence('dog sleeps')):.3f}")
+print(f"{cosine(a, sentence('man bites dog')):.3f}")`, "", VEC),
+      { ul: [ "Quick, and good enough to find passages on the same subject.", "But a mean forgets the order: `dog bites man` and `man bites dog` get the same vector. PB3.3 and PB3.4 put that right." ] },
+      { h: "It learns the text's habits, fair or not" },
+      run("bias", "the made-up text has \"he is the engineer\" twice, \"she is the engineer\" once", P`
+from vectors import cosine, count_vectors
+
+vocab, vec = count_vectors("text.txt")
+for job in ["engineer", "nurse"]:
+    man, woman = cosine(vec[job], vec["man"]), cosine(vec[job], vec["woman"])
+    print(f"{job:<9}man {man:.2f}  woman {woman:.2f}")`, "", BIAS),
+      { ul: [ "The text said it, so the vectors say it. Vectors learnt from real writing have been shown to carry the same kind of bias.", "Never sort people by such a score without checking what it learnt." ] },
+      page("Under the hood"),
+      { ul: [ "A lookup is the same sum as a one-hot matrix times the table, without multiplying by all the zeros.", "So its gradient is simple too: only the rows that were used get one. A token that never appears in training keeps its random starting row." ] },
+      run("grad", "a lookup is a matrix product; rows not used get no gradient", P`
+import numpy as np
+
+rng = np.random.default_rng(0)
+table = rng.normal(size=(5, 3))
+ids = np.array([4, 0, 4])
+onehot = np.eye(5)[ids]
+print(np.allclose(onehot @ table, table[ids]))
+
+grad_out = np.ones((3, 3))          # say the loss is the sum of the outputs
+print(onehot.T @ grad_out)`),
+      py("the same in PyTorch (on your own computer)", P`
+import torch
+from torch import nn
+
+torch.manual_seed(0)
+table = nn.Embedding(num_embeddings=5, embedding_dim=3)
+ids = torch.tensor([4, 0, 4])
+vectors = table(ids)
+print(vectors.shape)
+print(torch.equal(vectors[0], table.weight[4]))
+
+vectors.sum().backward()
+print(table.weight.grad)`),
+      out("what it prints", "torch.Size([3, 3])\nTrue\ntensor([[1., 1., 1.],\n        [0., 0., 0.],\n        [0., 0., 0.],\n        [0., 0., 0.],\n        [2., 2., 2.]])"),
+      page("Pitfalls"),
+      { h: "A comma missing between rows — SyntaxError" },
+      run("pit-comma", "Python offers a guess at the cause", P`
+import numpy as np
+
+table = np.array([[0.9, 0.1 0.2],
+                  [0.0, 0.8, 0.1]])
+print(table.shape)`),
+      { h: "An id past the end of the table — IndexError" },
+      run("pit-index", "five tokens have the ids 0 to 4", P`
+import numpy as np
+
+table = np.zeros((5, 3))
+print(table[np.array([0, 5])])`),
+      { h: "A vector of zeros has no direction" },
+      run("pit-zero", "0 / 0 is nan, and nan spreads", P`
+import numpy as np
+
+a = np.array([1.0, 2.0])
+empty = np.zeros(2)
+print(a @ empty / (np.linalg.norm(a) * np.linalg.norm(empty)))`),
+      { h: "Ranking by dot product when lengths differ" },
+      run("pit-dot", "the long vector wins, though it points elsewhere", P`
+import numpy as np
+
+query = np.array([1.0, 0.0])
+rows = {"same way": np.array([2.0, 0.0]), "long": np.array([5.0, 9.0])}
+print("dot:   ", max(rows, key=lambda k: query @ rows[k]))
+print("cosine:", max(rows, key=lambda k: query @ rows[k] / np.linalg.norm(rows[k])))`),
+      { h: "The nearest word is the word itself" },
+      run("pit-self", "leave it out, or take the second", P`
+from vectors import cosine, count_vectors
+
+vocab, vec = count_vectors("text.txt")
+print(max(vocab, key=lambda w: cosine(vec["cat"], vec[w])))
+print(max([w for w in vocab if w != "cat"], key=lambda w: cosine(vec["cat"], vec[w])))`, "", VEC),
+      page("Connections"),
+      { ul: [ "**Back:** PB3.1 makes the ids. PB1.2 measured distance between rows. Maths: the scalar product and the angle between two vectors.", "**Next:** PB3.3 lets a token's vector change with the words around it.", "**Later:** PB3.8 finds the right page of your notes with exactly this similarity." ] },
+      page("Good practice"),
+      { ul: [ "Look at the nearest neighbours of a few words you know. It is the quickest check there is.", "Store the vectors at length 1: then a dot product is the cosine.", "Keep the name and version of the model beside any vectors you save." ] },
+      page("Practise"),
+      { ul: [ "**Tasks:** *How close?* and *The nearest words*." ] },
+      page("Quick reference"),
+      { table: { head: ["You want", "Write"], rows: [
+        ["the rows for some ids", "`table[ids]`"],
+        ["a one-hot row for each id", "`np.eye(V)[ids]`"],
+        ["the length of a vector", "`np.linalg.norm(a)`"],
+        ["cosine similarity", "`a @ b / (norm(a) * norm(b))`"],
+        ["every row at length 1", "`x / np.linalg.norm(x, axis=1, keepdims=True)`"],
+        ["every pair of rows", "`unit @ unit.T`"],
+        ["a sentence's vector", "`vectors.mean(axis=0)`"]
+      ] } }
+    ],
+    practice: {
+      predict: [
+        { id: "p1", src: P`
+import numpy as np
+table = np.array([[1, 2], [3, 4], [5, 6]])
+print(table[np.array([2, 0])])`, why: "Row 2 first, then row 0: a lookup keeps the order of the ids.", concepts: ["lm-embed"] },
+        { id: "p2", src: P`
+import numpy as np
+a, b = np.array([3.0, 4.0]), np.array([6.0, 8.0])
+print(a @ b)
+print(a @ b / (np.linalg.norm(a) * np.linalg.norm(b)))`, why: "b is a doubled, so the direction is the same and the cosine is 1.", concepts: ["lm-cosine"] },
+        { id: "p3", src: P`
+import numpy as np
+table = np.zeros((1000, 64))
+ids = np.array([7, 7, 3, 12])
+print(table[ids].shape)`, why: "One row of 64 for each of the four ids; a repeat counts again.", concepts: ["lm-embed"] }
+      ],
+      fill: [
+        { id: "f1", q: "Fill the gap so that each row is divided by its own length.", src: "import numpy as np\n\nx = np.array([[3.0, 4.0], [0.0, 2.0]])\nprint(x / np.linalg.norm(x, axis=@@, keepdims=True))", out: "[[0.6 0.8]\n [0.  1. ]]", answer: "1", concepts: ["lm-cosine"] }
+      ],
+      bug: [ { id: "b1", q: "It should print the cosine, 0.800.", src: "import numpy as np\n\na, b = np.array([3.0, 4.0]), np.array([0.0, 5.0])\nprint(f\"{a @ b / np.linalg.norm(a):.3f}\")", out: "0.800", fixedText: "prints 0.800", why: "It divides by one length only; cosine needs both.", concepts: ["lm-cosine"] } ]
+    },
+    flashcards: [
+      ["What is an embedding?", "A row of numbers standing for a token, learnt so that similar tokens get similar rows."],
+      ["How is an embedding table used?", "As a row lookup: `table[ids]`."],
+      ["What is wrong with one-hot vectors?", "They are very long, and every two different words are equally unlike."],
+      ["Cosine similarity of a and b?", "`a @ b` divided by both lengths: 1 same way, 0 at right angles, −1 opposite."],
+      ["Why not rank by dot product alone?", "A long vector scores high whatever its direction."],
+      ["What does averaging word vectors lose?", "The order of the words."],
+      ["Where does bias in embeddings come from?", "From the text they learnt from: they repeat its habits."]
+    ],
+    quiz: [
+      { q: "A table has shape (8000, 256). Looking up 10 ids gives…", opts: ["(8000, 10)", "(256, 10)", "(10, 256)", "(10, 8000)"], ans: 2, why: "One row of 256 for each id." },
+      { q: "Two one-hot vectors for different words have a dot product of…", opts: ["0", "1", "the difference of their ids", "whatever training made it"], ans: 0, why: "Their 1s are in different places." },
+      { q: "`cat` and `kitten` got similar count vectors because…", opts: ["they were next to each other in the text", "they are spelt alike", "they had the same number of letters", "they share neighbours"], ans: 3, why: "Words used in the same places come out close." },
+      { q: "In king − man + woman, demonstrations often…", opts: ["use one-hot vectors so that the sums are exact", "leave the input words out of the search", "add the word queen beforehand", "need a neural network to subtract"], ans: 1, why: "Otherwise king itself may be the nearest." }
+    ]
+  });
+
+  K.add({ tasks: {
+    "PB3.2-close": { lesson: "PB3.2", title: "How close?", tier: "warm-up", minutes: 12, concepts: ["lm-cosine"], requires: ["np-vector"],
+      statement: ["Two lines hold two vectors of the same size, their numbers split by spaces.", "Print the dot product, then the cosine similarity, each to three decimal places. If either vector is all zeros, print `no direction` instead of the cosine."],
+      starter: "import numpy as np\n\na = np.array(input().split(), dtype=float)\nb = np.array(input().split(), dtype=float)\n",
+      examples: [{ stdin: "3 4\n4 3", out: "24.000\n0.960" }],
+      hidden: [{ stdin: "1 2 3\n0 0 0", out: "0.000\nno direction" }, { stdin: "1 0\n-7 0", out: "-7.000\n-1.000" }, { stdin: "2 0 1\n0 5 0", out: "0.000\n0.000" }],
+      hints: ["a @ b is the dot product.", "np.linalg.norm(a) is the length of a.", "Work out both lengths first, and check that neither is 0 before you divide."],
+      answer: P`
+import numpy as np
+
+a = np.array(input().split(), dtype=float)
+b = np.array(input().split(), dtype=float)
+print(f"{a @ b:.3f}")
+size = np.linalg.norm(a) * np.linalg.norm(b)
+print(f"{a @ b / size:.3f}" if size else "no direction")` },
+    "PB3.2-nearest": { lesson: "PB3.2", title: "The nearest words", tier: "core", minutes: 20, concepts: ["lm-embed", "lm-cosine"], requires: ["np-array", "py-dict"],
+      statement: ["`vectors.txt` has one word a line, followed by its embedding.", "Read a word from the input. Print the two words nearest to it by cosine similarity, nearest first, each with the similarity to three decimal places. Never print the word itself. If the word is not in the file, print `unknown word`."],
+      starter: "from pathlib import Path\n\nimport numpy as np\n\nword = input()\nlines = Path(\"vectors.txt\").read_text(encoding=\"utf-8\").splitlines()\n",
+      fs: { "vectors.txt": "cat 0.9 0.1 0.2\nkitten 0.8 0.1 0.4\nlion 4.5 1.5 0.5\ncrown 0.0 0.8 0.1\nqueen 0.2 0.9 0.3\ncastle 0.0 5.0 4.0\n" },
+      examples: [{ stdin: "cat", out: "lion 0.972\nkitten 0.970" }],
+      hidden: [{ stdin: "queen", out: "crown 0.959\ncastle 0.918" }, { stdin: "crown", out: "queen 0.959\ncastle 0.852" }, { stdin: "dog", out: "unknown word" }],
+      hints: ["Split each line: the first part is the word, the rest are floats.", "Put the rows in one array, make every row length 1, and unit @ unit[i] gives all the similarities at once.", "Sort the words by similarity, largest first, and skip the word you were given."],
+      answer: P`
+from pathlib import Path
+
+import numpy as np
+
+word = input()
+lines = Path("vectors.txt").read_text(encoding="utf-8").splitlines()
+words = [line.split()[0] for line in lines]
+table = np.array([line.split()[1:] for line in lines], dtype=float)
+
+if word not in words:
+    print("unknown word")
+else:
+    unit = table / np.linalg.norm(table, axis=1, keepdims=True)
+    scores = unit @ unit[words.index(word)]
+    ranked = sorted(zip(scores, words), reverse=True)
+    for score, other in [r for r in ranked if r[1] != word][:2]:
+        print(f"{other} {score:.3f}")` }
+  }, cards: {
+    "pb32-lookup": { lesson: "PB3.2", kind: "predict", concepts: ["lm-embed"], vary: function (r) {
+      var rows = 3 + r(2), cols = 2 + r(2), ids = some(r, 2 + r(2), 0, rows - 1);
+      return { prompt: "What does this print?", src: "import numpy as np\n\ntable = np.arange(" + rows * cols + ").reshape(" + rows + ", " + cols + ")\nids = np.array([" + ids.join(", ") + "])\nprint(table[ids].shape)\nprint(table[ids])", why: "One row of the table for each id, in the order of the ids." }; } },
+    "pb32-cosine": { lesson: "PB3.2", kind: "write", concepts: ["lm-cosine"], vary: function (r) {
+      /* whole-number lengths, so the answer is exact to three places */
+      var ts = [[3, 4, 5], [6, 8, 10], [5, 12, 13], [8, 15, 17], [0, 2, 2], [4, 0, 4]], a = pick(r, ts), b = pick(r, ts), sg = r(2) ? 1 : -1;
+      function f(x, y) { return ((x[0] * y[0] + x[1] * y[1]) / (x[2] * y[2])).toFixed(3); }
+      var b2 = [b[0], sg * b[1], b[2]], c = [4, 3, 5];
+      return { prompt: "Read two lines, each a vector split by spaces. Print their cosine similarity to three decimal places.", starter: "import numpy as np\n",
+        cases: [{ stdin: a[0] + " " + a[1] + "\n" + b2[0] + " " + b2[1], out: f(a, b2) }, { stdin: c[0] + " " + c[1] + "\n" + a[0] + " " + a[1], out: f(c, a) }],
+        answer: "import numpy as np\n\na = np.array(input().split(), dtype=float)\nb = np.array(input().split(), dtype=float)\nprint(f\"{a @ b / (np.linalg.norm(a) * np.linalg.norm(b)):.3f}\")" }; } },
+    "pb32-units": { lesson: "PB3.2", kind: "predict", concepts: ["lm-cosine"], vary: function (r) {
+      var k = 2 + r(8), a = some(r, 2, 1, 5), neg = r(2);
+      return { prompt: "What does this print?", src: "import numpy as np\n\na = np.array([" + a.join(".0, ") + ".0])\nb = " + (neg ? "-" : "") + k + " * a\ncos = a @ b / (np.linalg.norm(a) * np.linalg.norm(b))\nprint(a @ b)\nprint(f\"{cos:.1f}\")", why: neg ? "b points the opposite way: the cosine is −1 however long b is." : "b points the same way: the cosine is 1 however long b is." }; } }
+  } });
 })();
