@@ -366,4 +366,287 @@ for line in sys.stdin:
         : "xs = [" + a + "]\ntry:\n    print(xs[" + (has ? 0 : 1 + r(3)) + "])\nexcept IndexError:\n    print(\"past the end\")";
       return { prompt: "What does this print?", src: src, why: "Try it; the except runs only when the look-up fails." }; } }
   } });
+
+  /* ================================================================
+     PY2.2 Files, paths and with
+     ================================================================ */
+  K.add({ concepts: {
+    "py-file": { name: "Text files and with", lesson: "PY2.2", about: "open, read, write, close" },
+    "py-path": { name: "Paths with pathlib", lesson: "PY2.2", about: "Path, /, read_text, glob" }
+  } });
+
+  var SHOPPING = { "shopping.txt": "milk\neggs\nrice\n" };
+  var WEEK = { "week/mon.txt": "3", "week/tue.txt": "5", "week/notes.md": "half term" };
+
+  K.lesson("PY2.2", {
+    notes: [
+      page("The problem it solves"),
+      { ul: [ "Variables vanish when the program ends. A **file** stays.", "Reading a list, keeping a log, saving a result: all files.", "Python opens a file in one line, and `with` closes it for you, as `using` does in C#." ] },
+      page("Core idea"),
+      run("read", "open it, and with closes it", P`
+with open("shopping.txt", encoding="utf-8") as f:
+    text = f.read()
+print(repr(text))
+print(f.closed)`, "", SHOPPING),
+      { ul: [ "`open(name)` gives a file object. `as f` names it.", "When the `with` block ends, however it ends, the file is closed.", "`read()` gives the whole file as one string, newlines and all." ] },
+      cs("the same in C#", 'using var reader = new StreamReader("shopping.txt");\nstring text = reader.ReadToEnd();'),
+      run("lines", "a file can be looped over, line by line", P`
+with open("shopping.txt", encoding="utf-8") as f:
+    for n, line in enumerate(f, start=1):
+        print(n, line.rstrip("\n"))`, "", SHOPPING),
+      { ul: [ "Each line arrives **with** its `\\n`. `rstrip(\"\\n\")` takes it off.", "Looping reads one line at a time, so a huge file is no trouble." ] },
+      page("Rules"),
+      { table: { head: ["Mode", "Does", "If the file is missing"], rows: [["`\"r\"` (the default)", "reads", "`FileNotFoundError`"], ["`\"w\"`", "empties it, then writes", "creates it"], ["`\"a\"`", "writes at the end", "creates it"], ["`\"x\"`", "writes a new file only", "creates it; fails if it exists"]] } },
+      { ul: [
+        "Always give `encoding=\"utf-8\"`. Without it the encoding can depend on the machine.",
+        "Always use `with`.",
+        "`write` takes a **string**, and adds no newline."
+      ] },
+      run("write", "write, then read it back", P`
+with open("scores.txt", "w", encoding="utf-8") as f:
+    f.write("Ada 72\n")
+    f.write("Bo 64\n")
+
+with open("scores.txt", encoding="utf-8") as f:
+    print(f.read(), end="")`),
+      run("append", "a adds to what is there", P`
+for entry in ["first", "second"]:
+    with open("log.txt", "a", encoding="utf-8") as f:
+        print(entry, file=f)
+
+with open("log.txt", encoding="utf-8") as f:
+    print(f.read(), end="")`),
+      { ul: [ "`print(..., file=f)` writes to the file and adds the newline for you." ] },
+      page("Variations"),
+      { h: "All the lines at once" },
+      run("split", "splitlines drops the newlines", P`
+with open("shopping.txt", encoding="utf-8") as f:
+    items = f.read().splitlines()
+print(items)
+print(len(items))`, "", SHOPPING),
+      { h: "A missing file" },
+      run("missing", "catch it and carry on", P`
+try:
+    with open("high.txt", encoding="utf-8") as f:
+        best = int(f.read())
+except FileNotFoundError as e:
+    print("No file called", e.filename)
+    best = 0
+print("Best:", best)`),
+      { h: "pathlib: a path is an object" },
+      run("path", "/ joins the parts", P`
+from pathlib import Path
+
+folder = Path("saves")
+folder.mkdir(exist_ok=True)
+file = folder / "game.txt"
+
+print(file.exists())
+file.write_text("level 3\n", encoding="utf-8")
+print(file.exists())
+print(file.read_text(encoding="utf-8"), end="")`),
+      { ul: [ "`write_text` and `read_text` open, work and close in one call.", "`/` between a path and a string is C#'s `Path.Combine`." ] },
+      { h: "Asking a path about itself" },
+      run("parts", "name, stem, suffix, parent", P`
+from pathlib import Path
+
+p = Path("work") / "essay.final.docx"
+print(p.name)
+print(p.stem)
+print(p.suffix)
+print(p.parent)
+print(p.with_suffix(".pdf"))`),
+      { h: "Finding files" },
+      run("glob", "glob gives no set order, so sort", P`
+from pathlib import Path
+
+total = 0
+for p in sorted(Path("week").glob("*.txt")):
+    hours = int(p.read_text(encoding="utf-8"))
+    print(p.stem, hours)
+    total += hours
+print("Total:", total)`, "", WEEK),
+      page("Under the hood"),
+      { ul: [ "Writes are **buffered**: text waits in memory and reaches the disk in chunks.", "Closing the file sends the rest. That is why a file left open can look empty or half written.", "`with` is a general promise to tidy up. PY2.9 shows you how to make your own." ] },
+      run("buffer", "closed by with, even when the block fails", P`
+try:
+    with open("out.txt", "w", encoding="utf-8") as f:
+        f.write("saved before the error")
+        print(1 / 0)
+except ZeroDivisionError:
+    print("closed:", f.closed)
+
+with open("out.txt", encoding="utf-8") as f:
+    print(f.read())`),
+      page("Pitfalls"),
+      { h: "A Windows path in ordinary quotes — SyntaxError" },
+      run("pit-path", "\\U starts an escape; use Path or r\"…\"", P`
+path = "C:\Users\ada\marks.txt"
+print(path)`),
+      { h: "\"w\" empties the file at once" },
+      run("pit-wipe", "opening was enough to lose it", P`
+with open("shopping.txt", "w", encoding="utf-8") as f:
+    pass
+
+with open("shopping.txt", encoding="utf-8") as f:
+    print(repr(f.read()))`, "", SHOPPING),
+      { h: "The newline is still on the line" },
+      run("pit-newline", "so the match fails", P`
+with open("shopping.txt", encoding="utf-8") as f:
+    for line in f:
+        print(line == "eggs", line.strip() == "eggs")`, "", SHOPPING),
+      { h: "Reading twice gives nothing" },
+      run("pit-twice", "the position is at the end", P`
+with open("shopping.txt", encoding="utf-8") as f:
+    first = f.read()
+    second = f.read()
+print(len(first), len(second))`, "", SHOPPING),
+      { h: "write needs text — TypeError" },
+      run("pit-type", "convert with str or an f-string", P`
+with open("n.txt", "w", encoding="utf-8") as f:
+    f.write(42)`),
+      { h: "A file left open has not been saved yet" },
+      run("pit-open", "the text is still in the buffer", P`
+f = open("a.txt", "w", encoding="utf-8")
+f.write("hello")
+with open("a.txt", encoding="utf-8") as g:
+    print(repr(g.read()))
+f.close()
+with open("a.txt", encoding="utf-8") as g:
+    print(repr(g.read()))`),
+      page("Choosing"),
+      { table: { head: ["You want", "Use"], rows: [["a small file, all at once", "`Path.read_text`"], ["a large file, line by line", "`with open(...)` and `for line in f`"], ["to replace a file", "`write_text` or mode `\"w\"`"], ["to add to a log", "mode `\"a\"`"], ["to build or take apart a path", "`pathlib.Path`"], ["a table or nested data", "`csv` or `json` (PY2.3)"]] } },
+      page("Connections"),
+      { ul: [ "**Back:** PY2.1, `FileNotFoundError` is one more exception; PY1.3, `strip` and `split`.", "**Next:** PY2.3, files with a shape: CSV and JSON.", "**Later:** PY2.9 writes a `with` block of your own." ] },
+      page("Good practice"),
+      { ul: [ "Build paths with `Path` and `/`, never by adding strings.", "Sort the result of `glob` before you rely on its order.", "Do not check `exists()` and then open: just open, and catch the error.", "Keep the `with` block short." ] },
+      page("Practise"),
+      { ul: [ "**Tasks:** *Line counter*, *Diary* and *Week's hours*.", "In the app each run starts with a fresh folder, so a task reads back what it writes." ] },
+      page("Quick reference"),
+      { table: { head: ["C#", "Python"], rows: [["`using var f = …`", "`with open(…) as f:`"], ["`File.ReadAllText(p)`", "`Path(p).read_text(encoding=\"utf-8\")`"], ["`File.ReadAllLines(p)`", "`….read_text(…).splitlines()`"], ["`File.WriteAllText(p, s)`", "`Path(p).write_text(s, encoding=\"utf-8\")`"], ["`File.AppendAllText(p, s)`", "`open(p, \"a\")`"], ["`File.Exists(p)`", "`Path(p).exists()`"], ["`Path.Combine(a, b)`", "`Path(a) / b`"], ["`Path.GetExtension(p)`", "`Path(p).suffix`"]] } }
+    ],
+    practice: {
+      predict: [
+        { id: "p1", src: P`
+with open("t.txt", "w", encoding="utf-8") as f:
+    f.write("a")
+    f.write("b")
+with open("t.txt", encoding="utf-8") as f:
+    print(f.read())`, why: "write adds no newline.", concepts: ["py-file"] },
+        { id: "p2", src: P`
+from pathlib import Path
+
+p = Path("a") / "b" / "c.tar.gz"
+print(p.name, p.suffix, p.stem)`, why: "suffix is only the last dot part; stem keeps the rest.", concepts: ["py-path"] },
+        { id: "p3", src: P`
+with open("shopping.txt", encoding="utf-8") as f:
+    f.readline()
+    print(f.read().split())`, fs: SHOPPING, why: "readline used up the first line, so read starts after it.", concepts: ["py-file"] }
+      ],
+      fill: [ { id: "f1", q: "Fill the gap with the mode that adds to the end.", src: "with open(\"l.txt\", \"w\", encoding=\"utf-8\") as f:\n    f.write(\"a\")\nwith open(\"l.txt\", \"@@\", encoding=\"utf-8\") as f:\n    f.write(\"b\")\nwith open(\"l.txt\", encoding=\"utf-8\") as f:\n    print(f.read())", out: "ab", answer: "a", concepts: ["py-file"] } ],
+      bug: [ { id: "b1", q: "It should print both names on separate lines. It keeps only the last.", src: P`
+for name in ["Ada", "Bo"]:
+    with open("names.txt", "w", encoding="utf-8") as f:
+        print(name, file=f)
+with open("names.txt", encoding="utf-8") as f:
+    print(f.read(), end="")`, out: "Ada\nBo", fixedText: "prints Ada then Bo", why: "Mode w empties the file every time it is opened; use a, or open once round the loop.", concepts: ["py-file"] } ]
+    },
+    flashcards: [
+      ["What does `with open(...) as f:` promise?", "The file is closed when the block ends, however it ends."],
+      ["Which mode empties the file first?", "`\"w\"`"],
+      ["Which mode adds to the end?", "`\"a\"`"],
+      ["Does `write` add a newline?", "No. `print(..., file=f)` does."],
+      ["Join a folder and a name with `pathlib`?", "`Path(folder) / name`"],
+      ["`Path(\"a/notes.txt\")`: stem and suffix?", "`notes` and `.txt`"],
+      ["Why sort the result of `glob`?", "The order files come in is not promised."]
+    ],
+    quiz: [
+      { q: "A line read from a file usually ends with…", opts: ["nothing", "a newline character", "a full stop", "`None`"], ans: 1, why: "The newline is part of the line until you strip it." },
+      { q: "`open(\"x.txt\")` and there is no such file. What happens?", opts: ["It creates an empty one", "It returns `None`", "It raises `FileNotFoundError`", "It waits until there is one"], ans: 2, why: "The default mode only reads." },
+      { q: "Which writes a whole string to a `Path` called `p`?", opts: ["`p.write_text(s, encoding=\"utf-8\")`", "`p.write(s)`", "`p = s`", "`p.save_the_text_to_disk_now(s)`"], ans: 0, why: "write_text opens, writes and closes." },
+      { q: "Why give `encoding=\"utf-8\"`?", opts: ["It makes reading quicker", "It compresses the file", "It is needed for `with`", "So every machine agrees"], ans: 3, why: "Without it the encoding can differ between machines." }
+    ]
+  });
+
+  K.add({ tasks: {
+    "PY2.2-count": { lesson: "PY2.2", title: "Line counter", tier: "warm-up", minutes: 10, concepts: ["py-file"], requires: ["py-str", "py-for"],
+      statement: ["A file `notes.txt` sits beside your program.", "Print how many of its lines are not blank, then the longest line (the first, if two tie). If there are no such lines print `0` only."],
+      starter: "with open(\"notes.txt\", encoding=\"utf-8\") as f:\n    print(f.read())\n",
+      examples: [{ stdin: "", fs: { "notes.txt": "buy milk\n\nrevise paper two\ncall Bo\n" }, out: "3\nrevise paper two" }],
+      hidden: [{ stdin: "", fs: { "notes.txt": "\n   \n" }, out: "0" }, { stdin: "", fs: { "notes.txt": "ab\ncd" }, out: "2\nab" }],
+      rules: [uses(/\bwith\b|read_text/, "Open it with with, or use read_text.")],
+      hints: ["Loop over f and strip each line.", "Keep a list of the lines that are not empty.", "max(lines, key=len) gives the first of the longest."],
+      answer: P`
+lines = []
+with open("notes.txt", encoding="utf-8") as f:
+    for line in f:
+        line = line.strip()
+        if line:
+            lines.append(line)
+print(len(lines))
+if lines:
+    print(max(lines, key=len))` },
+    "PY2.2-diary": { lesson: "PY2.2", title: "Diary", tier: "core", minutes: 15, concepts: ["py-file"], requires: ["py-try", "py-for"],
+      statement: ["`diary.txt` may already hold entries, one per line. It may not exist at all.", "Read one new entry from input and **add** it to the end of the file. Then read the file again and print every entry as `1. entry`.", "A blank entry is not added. If there is nothing to show print `empty`."],
+      starter: "entry = input()\n",
+      examples: [{ stdin: "swam", fs: { "diary.txt": "ran\nread\n" }, out: "1. ran\n2. read\n3. swam" }],
+      hidden: [{ stdin: "first day", out: "1. first day" }, { stdin: "\n", out: "empty" }, { stdin: "  ", fs: { "diary.txt": "ran\n" }, out: "1. ran" }],
+      rules: [uses(/["']a["']/, "Add to the file with mode \"a\".")],
+      hints: ["Only open for appending when entry.strip() is not empty.", "print(entry, file=f) writes the line and its newline.", "Reading may raise FileNotFoundError: catch it and use an empty list."],
+      answer: P`
+entry = input().strip()
+if entry:
+    with open("diary.txt", "a", encoding="utf-8") as f:
+        print(entry, file=f)
+try:
+    with open("diary.txt", encoding="utf-8") as f:
+        entries = f.read().splitlines()
+except FileNotFoundError:
+    entries = []
+for n, text in enumerate(entries, start=1):
+    print(f"{n}. {text}")
+if not entries:
+    print("empty")` },
+    "PY2.2-week": { lesson: "PY2.2", title: "Week's hours", tier: "stretch", minutes: 15, concepts: ["py-path", "py-file"], requires: ["py-for", "py-fstring"],
+      statement: ["A folder `week` holds one `.txt` file a day, each with a whole number of hours in it. It may hold other files too.", "For each `.txt` file in name order print `name: hours`, using the name without `.txt`. Then write the total to `total.txt`, read it back and print `Total: N`."],
+      starter: "from pathlib import Path\n\nfor p in Path(\"week\").glob(\"*\"):\n    print(p)\n",
+      examples: [{ stdin: "", fs: { "week/tue.txt": "5", "week/mon.txt": "3", "week/plan.md": "rest" }, out: "mon: 3\ntue: 5\nTotal: 8" }],
+      hidden: [{ stdin: "", fs: { "week/a.txt": "10\n", "week/b.txt": "0", "week/c.txt": "2", "week/d.csv": "9" }, out: "a: 10\nb: 0\nc: 2\nTotal: 12" }],
+      rules: [uses(/glob\s*\(/, "Find the files with glob."), uses(/write_text|["']w["']/, "Write the total to total.txt.", "writes")],
+      hints: ["sorted(Path(\"week\").glob(\"*.txt\")) gives only the text files, in order.", "p.stem is the name without the suffix; int ignores a trailing newline.", "write_text needs a string: str(total)."],
+      answer: P`
+from pathlib import Path
+
+total = 0
+for p in sorted(Path("week").glob("*.txt")):
+    hours = int(p.read_text(encoding="utf-8"))
+    print(f"{p.stem}: {hours}")
+    total += hours
+out = Path("total.txt")
+out.write_text(str(total), encoding="utf-8")
+print("Total:", out.read_text(encoding="utf-8"))` }
+  } });
+
+  K.add({ cards: {
+    "py22-lines": { lesson: "PY2.2", kind: "predict", concepts: ["py-file"], vary: function (r) {
+      var words = ["tea", "jam", "oats", "figs", "salt", "rice"], list = [], k = 2 + r(3), i;
+      for (i = 0; i < k; i++) list.push(pick(r, words));
+      var strip = r(2);
+      return { prompt: "`list.txt` holds " + k + " lines: " + list.join(", ") + ". What does this print?", fs: { "list.txt": list.join("\n") + "\n" },
+        src: "with open(\"list.txt\", encoding=\"utf-8\") as f:\n    for line in f:\n        print(len(line" + (strip ? ".strip()" : "") + "), end=\" \")\nprint()", why: strip ? "strip removes the newline before counting." : "Each line still has its newline, which counts as one character." }; } },
+    "py22-mode": { lesson: "PY2.2", kind: "predict", concepts: ["py-file"], vary: function (r) {
+      var a = pick(r, NAMES), b = pick(r, NAMES), mode = pick(r, ["w", "a"]);
+      return { prompt: "What does this print?", src: "with open(\"n.txt\", \"w\", encoding=\"utf-8\") as f:\n    f.write(\"" + a + "\")\nwith open(\"n.txt\", \"" + mode + "\", encoding=\"utf-8\") as f:\n    f.write(\"" + b + "\")\nwith open(\"n.txt\", encoding=\"utf-8\") as f:\n    print(f.read())", why: mode === "w" ? "w empties the file first." : "a adds to the end, with no newline." }; } },
+    "py22-path": { lesson: "PY2.2", kind: "predict", concepts: ["py-path"], vary: function (r) {
+      var d = pick(r, ["work", "photos", "music", "code"]), n = pick(r, ["essay", "trip.day1", "song", "main.test"]), x = pick(r, [".txt", ".png", ".py", ".mp3"]);
+      return { prompt: "What does this print?", src: "from pathlib import Path\n\np = Path(\"" + d + "\") / \"" + n + x + "\"\nprint(p.parent)\nprint(p.stem)\nprint(p.suffix)", why: "parent is the folder; suffix is the last dot part and stem is the name without it." }; } },
+    "py22-sum": { lesson: "PY2.2", kind: "write", concepts: ["py-file", "py-path"], vary: function (r) {
+      var name = pick(r, ["marks", "steps", "scores", "times"]) + ".txt", op = pick(r, [["total", "sum"], ["largest", "max"], ["smallest", "min"]]);
+      function nums() { var o = []; for (var i = 0; i < 4; i++) o.push(1 + r(90)); return o; }
+      function f(a) { return String(op[1] === "sum" ? a.reduce(function (x, y) { return x + y; }, 0) : Math[op[1]].apply(null, a)); }
+      var a = nums(), b = nums(), fa = {}, fb = {};
+      fa[name] = a.join("\n") + "\n"; fb[name] = b.join("\n");
+      return { prompt: "`" + name + "` holds one whole number a line. Print the " + op[0] + ".", starter: "", cases: [{ stdin: "", fs: fa, out: f(a) }, { stdin: "", fs: fb, out: f(b) }],
+        answer: "with open(\"" + name + "\", encoding=\"utf-8\") as f:\n    print(" + op[1] + "(int(line) for line in f))" }; } }
+  } });
 })();
