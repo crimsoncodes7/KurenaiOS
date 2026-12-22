@@ -1256,8 +1256,9 @@ var model = new ScriptedClient(messages =>
     string asked = messages.LastOrDefault(m => m.Text.Contains("Question: "))?.Text ?? "";
     if (messages[0].Role != ChatRole.System || !asked.Contains("[1] ")) return "I need rules and numbered sources [1].";
     bool again = messages.Count == 4 && messages[2].Role == ChatRole.Assistant && messages[3].Role == ChatRole.User;
-    if (asked.Contains("driver")) return "The driver is Mr Lee [8].";
-    if (asked.Contains("home") && !again) return "The coach home leaves at six.";
+    string question = asked.Split("Question: ")[^1];
+    if (question.Contains("driver")) return "The driver is Mr Lee [8].";
+    if (question.Contains("home") && !again) return "The coach home leaves at six.";
     return Copy([messages[0], messages[1]]);
 });
 var helper = new NoteHelper(model, notes);
