@@ -3031,7 +3031,7 @@ for (int i = 1; i <= 3; i++)
 }`),
       { ul: [
         "The first run prepares things that are kept: here an array, elsewhere a table inside the library.",
-        "The runtime may also add a few bytes of its own to an **early** run, while it improves the code. So one warm-up (D1.7) is not always enough.",
+        "The runtime may also add a few bytes of its own to an **early** run, while it improves the code. So one run to warm up is not always enough.",
         "`Bytes` in this lesson therefore runs the work ten times and takes the **smallest** answer. What your code allocates itself is in every run, so it cannot hide."
       ] },
       page("Choosing"),

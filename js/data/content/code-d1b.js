@@ -642,10 +642,14 @@ Console.WriteLine($"{xs[0].Ml} {c.Ml}");${decl}`]
   var BYTES = C`
 static long Bytes(Action work)
 {
-    work();
-    long before = GC.GetAllocatedBytesForCurrentThread();
-    work();
-    return GC.GetAllocatedBytesForCurrentThread() - before;
+    long least = long.MaxValue;
+    for (int run = 1; run <= 10; run++)
+    {
+        long before = GC.GetAllocatedBytesForCurrentThread();
+        work();
+        least = Math.Min(least, GC.GetAllocatedBytesForCurrentThread() - before);
+    }
+    return least;
 }`;
   K.add({ concepts: {
     "where-values-live": { name: "Where a value lives", lesson: "D1.7", about: "a value lives where its variable lives" },
@@ -684,7 +688,7 @@ class Line { public Point From; }`),
         "`Point` is a struct all five times. Only the **local variable** needed nothing from the heap.",
         "In the array, the points lie inside the array object. In `Line`, the point is part of the line object. The box is an object made to hold it.",
         "A captured local lives in an object the compiler makes, because the lambda may outlive the method (9.4).",
-        "`Bytes` runs the work twice and counts the second run. *Rules* explains why."
+        "`Bytes` runs the work ten times and keeps the smallest count. *Rules* explains why."
       ] },
       txt("three local variables, and what each one holds", C`stack: Main's frame            heap
   p     (1, 2)
@@ -708,7 +712,7 @@ class Line { public Point From; }`),
       { h: "Counting" },
       { ul: [
         "`GC.GetAllocatedBytesForCurrentThread()` is the number of bytes this thread has ever asked the heap for. It only goes up: freeing does not lower it.",
-        "Take it before and after, and subtract. The **first** run of any code also builds things that are kept, such as `static` fields and cached lambdas. So run the work once to **warm up**, then measure.",
+        "Take it before and after, and subtract. The **first** run of any code also builds things that are kept, such as `static` fields and cached lambdas. The runtime can add a few bytes of its own to other early runs too. So run the work several times and keep the **smallest** count.",
         "Exact counts depend on the runtime and the computer. **Zero** or not zero, and more or fewer, are what you can compare.",
         "An optimised build (`-c Release`) may remove an allocation that these programs show. Measure the build you ship."
       ] },
@@ -1058,7 +1062,7 @@ ${BYTES}`, out: "nothing", fixedText: "prints nothing", why: "Through IEnumerabl
       ["What is a root?", "A place the collector starts from: a local of a running method, a static field, or a runtime handle."],
       ["When may the collector free an object?", "When no root can reach it. When it really does so is up to the collector."],
       ["Do two objects that refer to each other keep each other alive?", "Not by themselves. If no root reaches either, both can go."],
-      ["How do you count what a piece of code allocates?", "Run it once, then compare GC.GetAllocatedBytesForCurrentThread() before and after a second run."],
+      ["How do you count what a piece of code allocates?", "Compare GC.GetAllocatedBytesForCurrentThread() before and after a run. Do that several times and keep the smallest count: early runs cost more."],
       ["Why is generation 0 collected most often?", "Most objects die young, so a quick look at the newest ones frees the most."],
       ["How does an event cause a memory leak?", "The publisher's delegate refers to the listener, so it stays reachable until -= removes it."]
     ],
@@ -1263,7 +1267,7 @@ static string List(IEnumerable<string> names)
           ["a substring", "seen += word.Substring(1, 2).Length;"]
         ];
         var a = pick(r, free), b = pick(r, paid), flip = n % 2 === 0, two = flip ? [a, b] : [b, a];
-        return { prompt: "`Heap` says whether a second run of the code allocates. What does this print?", label: two[0][0] + ", then " + two[1][0], params: [],
+        return { prompt: "`Heap` says whether the code still allocates once it has warmed up. What does this print?", label: two[0][0] + ", then " + two[1][0], params: [],
           src: "int seen = 0;\nstring word = \"" + pick(r, ["memory", "garbage", "pointer"]) + "\";\nint[] array = { 3, 8, 5 };\nvar list = new List<int> { 1, 2, 3 };\nIEnumerable<int> same = list;\nHeap(() => { " + two[0][1] + " });\nHeap(() => { " + two[1][1] + " });\n\nstatic void Heap(Action work) => Console.WriteLine(Bytes(work) == 0 ? \"nothing\" : \"allocates\");\n" + BYTES,
           hint: "Every new class object, array, string and box is on the heap. A List's own foreach is a struct; behind IEnumerable it is boxed." };
       } },
