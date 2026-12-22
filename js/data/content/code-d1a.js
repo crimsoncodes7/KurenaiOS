@@ -451,7 +451,7 @@ static IEnumerable<string> Lines()
   });
   K.add({ tasks: {
     "D1.1-runs": { lesson: "D1.1", title: "Runs of letters", tier: "core", minutes: 20, concepts: ["walkers"],
-      statement: ["A **run** is the same character several times in a row. Write an iterator `Runs` that takes an `IEnumerable<char>` and yields a `(char Letter, int Length)` tuple for each run, walking the characters once with its own enumerator.", "Read one line and print each run as the letter and its length, separated by spaces. An empty line prints `nothing`."],
+      statement: ["A **run** is the same character several times in a row. Write an iterator `Runs` that takes an `IEnumerable<char>` and yields a `(char Letter, int Length)` tuple for each run, walking the characters once with its own enumerator, held in a `using`: `MoveNext` and `Current` only, no indexing and no `GroupBy`.", "Read one line and print each run as the letter and its length, separated by spaces. An empty line prints `nothing`."],
       starter: C`string text = Console.ReadLine() ?? "";
 `,
       examples: [{ stdin: "aaabccdd", out: "a3 b1 c2 d2" }],
@@ -478,7 +478,7 @@ static IEnumerable<(char Letter, int Length)> Runs(IEnumerable<char> xs)
     yield return (letter, length);
 }` },
     "D1.1-merge": { lesson: "D1.1", title: "Merge two sorted lists", tier: "stretch", minutes: 25, concepts: ["walkers", "iterator-cleanup"],
-      statement: ["Write an iterator `Merge(IEnumerable<int> a, IEnumerable<int> b)` for two sequences that are already in ascending order. It yields all the items of both in ascending order, taking one item at a time from whichever is smaller.", "Read two lines of sorted numbers (a line may be empty) and a number n. Print the first n merged items separated by spaces, or `none`. The starter's `Watched` prints `closed` when a walk over it is disposed: both must be closed, even when fewer items are taken than there are."],
+      statement: ["Write an iterator `Merge(IEnumerable<int> a, IEnumerable<int> b)` for two sequences that are already in ascending order. It yields all the items of both in ascending order, taking one item at a time from whichever is smaller. Hold both enumerators with `using`.", "Read two lines of sorted numbers (a line may be empty) and a number n. Print the first n merged items separated by spaces, or `none`. The starter's `Watched` prints `closed` when a walk over it is disposed: both must be closed, even when fewer items are taken than there are."],
       starter: C`var a = Watched(Numbers(Console.ReadLine()));
 var b = Watched(Numbers(Console.ReadLine()));
 int n = int.Parse(Console.ReadLine() ?? "0");
@@ -954,7 +954,7 @@ static IEnumerable<string> ReadLines(TextReader r) { while (r.ReadLine() is stri
   });
   K.add({ tasks: {
     "D1.2-once": { lesson: "D1.2", title: "Three answers, one walk", tier: "core", minutes: 15, concepts: ["re-enumeration"],
-      statement: ["Write `Summary(IEnumerable<int> xs)`, which returns a tuple `(int Min, int Max, double Average)` and walks `xs` **once**. The starter's `Watched` source counts its walks.", "Read one line of whole numbers (at least one). Print `MIN MAX AVERAGE`, the average with one decimal place, then `walks W`."],
+      statement: ["Write `Summary(IEnumerable<int> xs)`, which returns a tuple `(int Min, int Max, double Average)` and walks `xs` **once**. The starter's `Watched` source counts its walks: call `Summary(Watched())`.", "Read one line of whole numbers (at least one). Print `MIN MAX AVERAGE`, the average with one decimal place, then `walks W`."],
       starter: C`int walks = 0;
 int[] numbers = (Console.ReadLine() ?? "0").Split(' ').Select(int.Parse).ToArray();
 
@@ -1020,7 +1020,7 @@ var labels = items
 foreach (string label in labels) Console.WriteLine(label);
 Console.WriteLine($"labels made: {made}");` },
     "D1.2-replay": { lesson: "D1.2", title: "Your own replay", tier: "stretch", minutes: 30, concepts: ["one-shot", "re-enumeration"],
-      statement: ["The starter's `Lines` reads its reader once and cannot go back. Write a class `Replay<T>` that implements `IEnumerable<T>`: it takes a sequence, walks it **once**, keeps each item it has read, and lets callers walk it as often as they like. It must read no further than it has been asked to.", "The first line is a list of counts. For each count n print the first n of the remaining lines, joined by commas (`-` when there are none), then ` | read R`, where R is how many lines have been read so far."],
+      statement: ["The starter's `Lines` reads its reader once and cannot go back. Write a class `Replay<T>` that implements `IEnumerable<T>`: it takes a sequence, walks it **once**, keeps each item it has read, and lets callers walk it as often as they like. It must read no further than it has been asked to, so it moves the source's enumerator itself.", "The first line is a list of counts. For each count n print the first n of the remaining lines, joined by commas (`-` when there are none), then ` | read R`, where R is how many lines have been read so far."],
       starter: C`int read = 0;
 int[] counts = (Console.ReadLine() ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(int.Parse).ToArray();
 
@@ -1031,7 +1031,7 @@ IEnumerable<string> Lines()
 `,
       examples: [{ stdin: "2 1 3\nred\ngreen\nblue\nblack", out: "red,green | read 2\nred | read 2\nred,green,blue | read 3" }],
       hidden: [{ stdin: "5 5\na\nb", out: "a,b | read 2\na,b | read 2" }, { stdin: "0 1\nx\ny", out: "- | read 0\nx | read 1" }, { stdin: "3", out: "- | read 0" }],
-      rules: [uses(/class\s+Replay\s*<\s*T\s*>/, "Write class Replay<T>."), uses(/IEnumerable<\s*T\s*>\s*(\r?\n|\{|where)/, "Replay<T> implements IEnumerable<T>.", "iface"), uses(/MoveNext\s*\(/, "Move the source's enumerator yourself, one item at a time.", "move"), noUse(/\.ToList\s*\(|AddRange/, "ToList would read everything at once.")],
+      rules: [uses(/class\s+Replay\s*<\s*T\s*>/, "Write class Replay<T>."), uses(/IEnumerable<\s*T\s*>\s*(\r?\n|\{|where)/, "Replay<T> implements IEnumerable<T>.", "iface"), uses(/MoveNext\s*\(/, "Move the source's enumerator yourself, one item at a time.", "move")],
       hints: ["Fields: a List<T> held, and an IEnumerator<T> walk = source.GetEnumerator().", "GetEnumerator is an iterator: for (int i = 0; ; i++) { if (i == held.Count) { if (!walk.MoveNext()) yield break; held.Add(walk.Current); } yield return held[i]; }", "It also needs System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator() => GetEnumerator(); then: string text = string.Join(\",\", replay.Take(n));"],
       answer: C`int read = 0;
 int[] counts = (Console.ReadLine() ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(int.Parse).ToArray();
@@ -1141,7 +1141,7 @@ static class TextExtensions
       { ul: [
         "`extension(string text) { … }` sits in a static class. Everything inside it is added to `string`, and `text` is the value before the dot. It is called the **receiver**.",
         "`WordCount` is a property: no brackets when you read it.",
-        "`extension(string)` with no name holds **static** members. They are called on the type: `string.Rule(9)`.",
+        "**Static** members are called on the type: `string.Rule(9)`. They have no value to use, so their block can leave out the name: `extension(string)`.",
         "The older `this string s` form still works and means the same thing for methods."
       ] },
       run("indexer", "an indexer is a property called this, with a parameter", C`var week = new Rainfall();
@@ -1194,7 +1194,7 @@ static class Extra
 }`),
       { ul: [
         "An extension block goes in a top-level, non-generic, **static** class (CS9283), and only its namespace needs a `using`.",
-        "It sees only what is public. It cannot reach private members (CS0122).",
+        "It sees only what any other class would see. It cannot reach private members (CS0122).",
         "**Conversions** are `public static implicit operator B(A a)` or `explicit`. One of the two types must be the one you are writing, and neither may be an interface (CS0552).",
         "**Implicit** runs by itself, so it must never throw or lose anything. **Explicit** needs a cast.",
         "**`+=`** comes free once `+` exists (8.9). From C# 14 a type can also define it directly: `public void operator +=(T x)`, an instance method that **changes** the object.",
@@ -1241,7 +1241,7 @@ static class ListOperators
         "Possible is not the same as wise. Your readers know what `Add` does; few expect `+=` on a list."
       ] },
       { h: "Conversions: implicit when safe, explicit when not" },
-      run("convert", "a whole number is always a Percent of a kind; a Percent is not always a whole number", C`Percent half = 0.5;
+      run("convert", "any fraction can become a Percent; a Percent is not always a whole number", C`Percent half = 0.5;
 Percent more = half + 0.25;
 int rounded = (int)more;
 Console.WriteLine($"{half} {more} {rounded}");
@@ -1501,7 +1501,7 @@ record Bag(int Start)
     flashcards: [
       ["What can an extension block add that a `this` method cannot?", "Properties, static members and operators."],
       ["In `extension(string text) { … }`, what is `text`?", "The receiver: the value before the dot."],
-      ["How do you add a static method to `string`?", "Put it in a block with no receiver name: extension(string) { public static … }."],
+      ["How do you add a static method to `string`?", "Put it in an extension block. The receiver needs no name: extension(string) { public static … }."],
       ["Why can an extension not have a field or an auto-property?", "Nothing is added to the object, so there is nowhere to store a value (CS9282)."],
       ["When may a conversion be implicit?", "When it can never throw and never loses anything. Otherwise make it explicit."],
       ["How is an indexer declared?", "`public R this[K key] { get => …; set => …; }`"],
@@ -1527,7 +1527,7 @@ while ((line = Console.ReadLine()) is not null && line != "")
 `,
       examples: [{ stdin: "Oasis\nrhythm", out: "*Oasis* 3 sisaO\n*rhythm* 0 mhtyhr" }],
       hidden: [{ stdin: "AEIOU x", out: "*AEIOU x* 5 x UOIEA" }, { stdin: "a", out: "*a* 1 a" }],
-      rules: [uses(/extension\s*\(\s*string\s+\w+\s*\)/, "Use a block with a receiver: extension(string s)."), uses(/extension\s*\(\s*string\s*\)/, "Put Banner in a block without a receiver name: extension(string).", "static"), uses(/\.Vowels\b(?!\s*\()/, "Vowels is a property: no brackets.", "property"), uses(/string\.Banner\s*\(/, "Call it on the type: string.Banner(line).", "banner")],
+      rules: [uses(/extension\s*\(\s*string\s+\w+\s*\)/, "Use a block with a receiver: extension(string s)."), uses(/\.Vowels\b(?!\s*\()/, "Vowels is a property: no brackets.", "property"), uses(/string\.Banner\s*\(/, "Call it on the type: string.Banner(line).", "banner")],
       hints: ["static class TextExtensions { extension(string s) { public int Vowels => … } extension(string) { public static string Banner(string text) => $\"*{text}*\"; } }", "Vowels: s.Count(c => \"aeiouAEIOU\".Contains(c)).", "Backwards: new string(s.Reverse().ToArray())."],
       answer: C`string? line;
 while ((line = Console.ReadLine()) is not null && line != "")
@@ -1747,7 +1747,7 @@ Console.WriteLine(age is >= 13 and (< 14 or > 64));`),
       { ul: [
         "`not 1 or 2` means `(not 1) or 2`, which is true for 2. The SDK's compiler warns about it: CS9336, *The pattern is redundant*.",
         "The values in a pattern are **constants**: `> limit` with a variable is CS9135. Use `when n > limit`.",
-        "A variable may not be declared under `or` or `not` (CS8780): the compiler could not say whether it was set.",
+        "A variable may not be declared under `or`, or under a `not` inside a larger pattern or a switch arm (CS8780): the compiler could not say whether it was set. A whole test may start with `not`: after `if (o is not string s) return;` you can use `s`.",
         "A list pattern needs a `Count` or `Length` and an indexer. An `IEnumerable<T>` has neither (CS8985).",
         "There may be one `..` in each list pattern (CS8980).",
         "A constant matches only its own type. An `object` that holds the int 5 is not `5L`."
@@ -1859,7 +1859,7 @@ enum Ticket { Child, Student, Adult, Senior }`),
       { ul: [
         "This is **exhaustive**: every named value has an arm. Add `Family` to the enum, and the compiler names the hole at once: warning CS8509, *For example, the pattern '(Ticket.Family, _)' is not covered*.",
         "Had you written `_ => 11`, it would have stayed silent, and families would have paid 11.",
-        "For an enum one milder warning remains, CS8524, because `(Ticket)99` is possible. A common choice is to switch CS8524 off and turn CS8509 into an **error** in the project file.",
+        "For an enum one milder warning remains, CS8524, because `(Ticket)99` is possible. A common choice is to switch CS8524 off and turn CS8509 into an **error** in the project file. That suits a switch on one enum. With a tuple the message gives only one example, so a missing pair can hide behind CS8524.",
         "For a class hierarchy the compiler cannot know every derived type, so a catch-all is needed. Make it `throw`, as `Show` does."
       ] },
       page("Under the hood"),
@@ -1906,7 +1906,7 @@ static string Name(int[] xs) => xs switch
 Console.WriteLine(12 is > limit);`),
       "Write `n > limit`, or an arm with `when n > limit`. A `const int limit` would do.",
       { h: "null on the way" },
-      run("pit-null", "both lines ask for a missing name, and both answer False", C`var parcel = new Parcel(null);
+      run("pit-null", "there is no To, so a pattern that looks inside it answers False", C`var parcel = new Parcel(null);
 Console.WriteLine(parcel is { To.Name: "Ada" });
 Console.WriteLine(parcel is { To.Name: null });
 Console.WriteLine(parcel is { To: null } or { To.Name: null });
@@ -1958,7 +1958,7 @@ record Point(int X, int Y);`),
       { table: { head: ["Error", "Means", "Page"], rows: [
         ["CS8510", "an earlier arm already covers this one", "Pitfalls"],
         ["CS9135", "a variable where a constant is needed", "Pitfalls"],
-        ["CS8780", "a variable declared under `or` or `not`", "Rules"],
+        ["CS8780", "a variable declared under `or`, or under `not` in a switch arm", "Rules"],
         ["CS8985", "a list pattern on something with no length", "Rules"],
         ["CS8509 (warning)", "a case is missing, and the message names one", "Pitfalls"]
       ] } }
@@ -2047,7 +2047,7 @@ while ((line = Console.ReadLine()) is not null && line != "")
 `,
       examples: [{ stdin: "go north\ngo east 5\nwhere\nsay beep beep\ngo up\ndance now", out: "ok\nok\n5, 1\nBEEP BEEP\ngo where?\nunknown: dance" }],
       hidden: [{ stdin: "go west 3\ngo south 2\nwhere\nsay", out: "ok\nok\n-3, -2\n" }, { stdin: "go\ngo north two\nwhere", out: "go where?\ngo where?\n0, 0" }],
-      rules: [uses(/words\s+switch/, "Use one switch expression: words switch { … }."), uses(/\[\s*"say"\s*,\s*\.\.\s*(var|string\[\])\s+\w+\s*\]/, "Match say with a named slice: [\"say\", .. var rest].", "slice"), uses(/\[\s*"go"\s*,\s*\.\.\s*\]/, "Catch the other go lines with [\"go\", ..].", "go")],
+      rules: [uses(/(words|\.Split\s*\([^)]*\))\s+switch/, "Use one switch expression: words switch { … }."), uses(/\[\s*"say"\s*,\s*\.\.\s*(var|string\[\])\s+\w+\s*\]/, "Match say with a named slice: [\"say\", .. var rest].", "slice"), uses(/\[\s*"go"\s*,\s*\.\.\s*\]/, "Catch the other go lines with [\"go\", ..].", "go")],
       hints: ["A helper does the moving: string Move(string way, int n) changes x or y and returns \"ok\", or returns \"go where?\" for another word.", "[\"go\", var way] => Move(way, 1), [\"go\", var way, var n] when int.TryParse(n, out int steps) => Move(way, steps), [\"go\", ..] => \"go where?\"", "[\"say\", .. var rest] => string.Join(\" \", rest).ToUpper(), [var first, ..] => $\"unknown: {first}\""],
       answer: C`int x = 0, y = 0;
 string? line;
@@ -2082,7 +2082,7 @@ string Move(string way, int n)
     return "ok";
 }` },
     "D1.4-tickets": { lesson: "D1.4", title: "Every ticket has a price", tier: "core", minutes: 15, concepts: ["exhaustive-switch", "pattern-logic"],
-      statement: ["Write `Price(Ticket kind, int hour)` as **one** switch expression over the tuple `(kind, hour)`, with no catch-all arm, so that the compiler can check it.", "Children pay 3 at any hour. Before 10 and from 19 on, students pay 5 and adults 8. From 10 to 18, students pay 7 and adults 12. Members pay 0, except from 10 to 18, when they pay 2. Each line is `KIND HOUR`; print the price."],
+      statement: ["Write `Price(Ticket kind, int hour)` as **one** switch expression over the tuple `(kind, hour)`, with no catch-all arm, so that the compiler can check it. Write the busy hours, 10 to 18, as one pattern with `and`.", "Children pay 3 at any hour. Before 10 and from 19 on, students pay 5 and adults 8. From 10 to 18, students pay 7 and adults 12. Members pay 0, except from 10 to 18, when they pay 2. Each line is `KIND HOUR`; print the price."],
       starter: C`string? line;
 while ((line = Console.ReadLine()) is not null && line != "")
 {
@@ -2095,7 +2095,7 @@ enum Ticket { Child, Student, Adult, Member }
 `,
       examples: [{ stdin: "Child 12\nStudent 9\nStudent 10\nAdult 18\nAdult 19\nMember 12", out: "3\n5\n7\n12\n8\n2" }],
       hidden: [{ stdin: "Member 9\nMember 19\nChild 23\nStudent 18\nAdult 10", out: "0\n0\n3\n7\n12" }],
-      rules: [uses(/\(\s*kind\s*,\s*hour\s*\)\s*switch/, "Switch on (kind, hour)."), noUse(/[,{]\s*(_|var\s+\w+)\s*=>/, "No catch-all arm: name every case.", "discard"), uses(/>=\s*10\s+and\s+(<\s*19|<=\s*18)/, "Write the busy hours as one pattern: >= 10 and < 19.", "and")],
+      rules: [uses(/\(\s*kind\s*,\s*hour\s*\)\s*switch/, "Switch on (kind, hour)."), noUse(/[,{]\s*(_|var\s+\w+)\s*=>/, "No catch-all arm: name every case.", "discard"), uses(/(>=\s*10|>\s*9)\s+and\s+(<\s*19|<=\s*18)|(<\s*19|<=\s*18)\s+and\s+(>=\s*10|>\s*9)/, "Write the busy hours as one pattern: >= 10 and < 19.", "and")],
       hints: ["(Ticket.Child, _) => 3 covers every hour for a child.", "The quiet hours are < 10 or >= 19; the busy ones are >= 10 and < 19.", "(Ticket.Student, < 10 or >= 19) => 5, (Ticket.Student, >= 10 and < 19) => 7, and the same two arms for Adult and Member."],
       answer: C`string? line;
 while ((line = Console.ReadLine()) is not null && line != "")
@@ -2160,7 +2160,7 @@ record Mul(Expr Left, Expr Right) : Expr;
 `,
       examples: [{ stdin: "x 1 * 0 +\nx x +\n2 3 + y *", out: "x\n2*x\n5*y" }],
       hidden: [{ stdin: "0 a b + * c +", out: "c" }, { stdin: "a b + a b + +", out: "2*(a + b)" }, { stdin: "4\n1 1 * z +", out: "4\n(1 + z)" }],
-      rules: [uses(/Num\(\s*0\s*\)/, "Match zero with a nested pattern: Num(0)."), uses(/Simplify\s*\(\s*\w+(\.\w+)?\s*\)[\s\S]*Simplify\s*\(/, "Simplify both sides first.", "recursive"), noUse(/\.Value\s*==|is\s+Num\s*&&/, "Let the patterns look inside: no .Value ==.")],
+      rules: [uses(/Num\s*(\(\s*0\s*\)|\{\s*Value\s*:\s*0\s*\})/, "Match zero with a nested pattern: Num(0)."), uses(/Simplify\s*\(\s*\w+(\.\w+)?\s*\)[\s\S]*Simplify\s*\(/, "Simplify both sides first.", "recursive"), noUse(/\.Value\s*==|is\s+Num\s*&&/, "Let the patterns look inside: no .Value ==.")],
       hints: ["Outer switch: Add(var a, var b) => (Simplify(a), Simplify(b)) switch { … }, the same for Mul, and _ => e.", "Records compare by value, so equal parts are (var p, var q) when p == q => new Mul(new Num(2), p). Put it after the arm for two numbers.", "The last arm of each inner switch builds the node again from the simplified parts: var (p, q) => new Add(p, q)."],
       answer: C`string? line;
 while ((line = Console.ReadLine()) is not null && line != "")
@@ -2616,7 +2616,7 @@ class Playlist(IEnumerable<string> songs)
 `,
       examples: [{ stdin: "Intro Theme", out: "blocked\nblocked\nIntro Theme encore" }],
       hidden: [{ stdin: "", out: "blocked\nblocked\nencore" }, { stdin: "a b c", out: "blocked\nblocked\na b c encore" }],
-      rules: [uses(/IReadOnlyList<\s*string\s*>\s+Songs/, "Songs is an IReadOnlyList<string>."), uses(/class\s+Playlist[\s\S]*(\[\s*\.\.|\.ToList\s*\(|new\s+List<\s*string\s*>\s*\(\s*songs|Immutable)/, "Playlist copies the songs it is given.", "copy")],
+      rules: [uses(/IReadOnlyList<\s*string\s*>\s+Songs/, "Songs is an IReadOnlyList<string>."), uses(/class\s+Playlist[\s\S]*(\[\s*\.\.|\.ToList\s*\(|new\s+List<\s*string\s*>\s*\(\s*\w|\.AddRange\s*\(|Immutable)/, "Playlist copies the songs it is given.", "copy")],
       hints: ["The copy: private readonly List<string> mine = [.. songs];", "The view: public IReadOnlyList<string> Songs => mine.AsReadOnly();", "Add then is simply mine.Add(song); no cast is needed, because mine is a List<string>."],
       answer: C`var songs = (Console.ReadLine() ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries).ToList();
 var list = new Playlist(songs);
@@ -2634,7 +2634,7 @@ class Playlist(IEnumerable<string> songs)
     public void Add(string song) => mine.Add(song);
 }` },
     "D1.5-undo": { lesson: "D1.5", title: "Undo and redo", tier: "stretch", minutes: 30, concepts: ["immutable-collections"],
-      statement: ["Keep a to-do list as an `ImmutableList<string>`, and keep its earlier versions so that changes can be undone. A new change throws away whatever could be redone.", "Commands, one per line: `add WORD`, `drop N` (remove item N, counting from 1), `undo`, `redo`. After each, print the list joined by commas, or `(empty)`. When there is nothing to undo or redo, or no item N, print `no` and change nothing."],
+      statement: ["Keep a to-do list as an `ImmutableList<string>`, and keep its earlier versions, in two stacks of such lists, so that changes can be undone and done again. A new change throws away whatever could be redone.", "Commands, one per line: `add WORD`, `drop N` (remove item N, counting from 1), `undo`, `redo`. After each, print the list joined by commas, or `(empty)`. When there is nothing to undo or redo, or no item N, print `no` and change nothing."],
       starter: C`using System.Collections.Immutable;
 
 ImmutableList<string> list = [];
@@ -2683,7 +2683,7 @@ bool Step(Stack<ImmutableList<string>> from, Stack<ImmutableList<string>> to)
     return true;
 }` },
     "D1.5-mark": { lesson: "D1.5", title: "One mark changed", tier: "core", minutes: 20, concepts: ["with-updates", "immutable-collections"],
-      statement: ["The starter builds a `Group` of `Pupil` records from lines `NAME MARK`, up to a line `--`. After it come changes in the same form.", "Write `Remark(Group g, string name, int mark)`, which returns a **new** group with that pupil's mark changed, or the **same** group when nobody has that name. Every mark must be 0 to 100: make `Mark` refuse anything else with `ArgumentOutOfRangeException`, in `with` as well as in `new`. For each change print `NAME OLD -> NEW, K kept`, where K is how many pupil objects the two groups share; `no NAME`; or `refused`. Finish with the first group's average, one decimal place."],
+      statement: ["The starter builds a `Group` of `Pupil` records from lines `NAME MARK`, up to a line `--`. After it come changes in the same form.", "Write `Remark(Group g, string name, int mark)`, which returns a **new** group with that pupil's mark changed, or the **same** group when nobody has that name. Use `with`, and `SetItem` or `Replace` on the list. Every mark must be 0 to 100: make `Mark` refuse anything else with `ArgumentOutOfRangeException`, in `with` as well as in `new`. For each change print `NAME OLD -> NEW, K kept`, where K is how many pupil objects the two groups share; `no NAME`; or `refused`. Finish with the first group's average, one decimal place."],
       starter: C`using System.Collections.Immutable;
 
 var pupils = ImmutableList.CreateBuilder<Pupil>();
