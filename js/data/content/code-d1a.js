@@ -1102,4 +1102,570 @@ class Replay<T>(IEnumerable<T> source) : IEnumerable<T>
           hint: "Each walk of Drain takes items out of the queue for good. When does ToList do its walking?" };
       } }
   } });
+
+  /* ================================================================
+     D1.3 Extension members, operators and indexers
+     ================================================================ */
+  K.add({ concepts: {
+    "extension-blocks": { name: "Extension blocks", lesson: "D1.3", about: "extension(T x) { … }: properties, methods, static members and operators" },
+    "compound-assignment": { name: "+= of your own", lesson: "D1.3", about: "an operator that changes the object instead of making a new one" },
+    "conversion-operators": { name: "Conversion operators", lesson: "D1.3", about: "implicit when nothing is lost, explicit when something may be" },
+    "indexers": { name: "Indexers", lesson: "D1.3", about: "this[…]: your own square brackets, ^ and .. included" }
+  } });
+  lesson("D1.3", {
+    notes: [
+      page("The problem it solves"),
+      { ul: [
+        "9.6 added **methods** to types you do not own. But `text.WordCount()` wants to be a property, and `string.Rule(20)` wants to be a static method. The `this string s` form can do neither.",
+        "8.9 gave a vector its `+`. A type that holds things also wants `basket += item` and `basket[\"tea\"]`, and a temperature wants to be written as `20.5`.",
+        "These are all ways to make a type read like a built-in one. **Extension blocks** (new in C# 14), **conversion operators**, **compound operators** and **indexers** do it."
+      ] },
+      page("Core idea"),
+      run("block", "an extension block adds a property, a method and a static method to string", C`string title = "the quiet earth";
+Console.WriteLine(title.WordCount);
+Console.WriteLine(title.Shorten(9));
+Console.WriteLine(string.Rule(9));
+
+static class TextExtensions
+{
+    extension(string text)
+    {
+        public int WordCount => text.Split(' ', StringSplitOptions.RemoveEmptyEntries).Length;
+        public string Shorten(int max) => text.Length <= max ? text : text[..(max - 1)] + "…";
+    }
+
+    extension(string)
+    {
+        public static string Rule(int width) => new('-', width);
+    }
+}`),
+      { ul: [
+        "`extension(string text) { … }` sits in a static class. Everything inside it is added to `string`, and `text` is the value before the dot. It is called the **receiver**.",
+        "`WordCount` is a property: no brackets when you read it.",
+        "`extension(string)` with no name holds **static** members. They are called on the type: `string.Rule(9)`.",
+        "The older `this string s` form still works and means the same thing for methods."
+      ] },
+      run("indexer", "an indexer is a property called this, with a parameter", C`var week = new Rainfall();
+week[0] = 4.5;
+week["Wed"] = 12;
+week[0] += 1;
+Console.WriteLine($"{week["Mon"]} {week[1]} {week["Wed"]}");
+
+class Rainfall
+{
+    private static readonly string[] Days = { "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun" };
+    private readonly double[] mm = new double[7];
+
+    public double this[int day]
+    {
+        get => mm[day];
+        set => mm[day] = value >= 0 ? value : throw new ArgumentOutOfRangeException(nameof(value));
+    }
+
+    public double this[string name]
+    {
+        get => this[Array.IndexOf(Days, name)];
+        set => this[Array.IndexOf(Days, name)] = value;
+    }
+}`),
+      { ul: [
+        "`public double this[int day] { get …; set …; }` gives the type its square brackets.",
+        "A type may have several, told apart by their parameters. This one takes a number or a name.",
+        "The setter can check, as any property's can (7.3). `week[0] += 1` is one get and one set."
+      ] },
+      page("Rules"),
+      { table: { head: ["In an extension block", "Allowed?"], rows: [
+        ["methods, and properties worked out on the spot", "yes"],
+        ["static methods and properties", "yes"],
+        ["operators", "yes"],
+        ["fields and `{ get; set; }` properties", "no: CS9282. There is nowhere to store the value"],
+        ["indexers", "not in C# 14"]
+      ] } },
+      run("rules", "the type's own members win, and an extension can still be called by its class", C`Console.WriteLine("abc".Length);
+Console.WriteLine("abc".Middle);
+Console.WriteLine(Extra.get_Middle("abcde"));
+
+static class Extra
+{
+    extension(string s)
+    {
+        public int Length => -1;             // never chosen: string has its own
+        public char Middle => s[s.Length / 2];
+    }
+}`),
+      { ul: [
+        "An extension block goes in a top-level, non-generic, **static** class (CS9283), and only its namespace needs a `using`.",
+        "It sees only what is public. It cannot reach private members (CS0122).",
+        "**Conversions** are `public static implicit operator B(A a)` or `explicit`. One of the two types must be the one you are writing, and neither may be an interface (CS0552).",
+        "**Implicit** runs by itself, so it must never throw or lose anything. **Explicit** needs a cast.",
+        "**`+=`** comes free once `+` exists (8.9). From C# 14 a type can also define it directly: `public void operator +=(T x)`, an instance method that **changes** the object.",
+        "An indexer may take several parameters of any type. Without a `set` it is read-only (CS0200)."
+      ] },
+      page("Variations"),
+      { h: "A generic block, and one with a constraint" },
+      run("generic", "one block for every sequence, one for sequences of numbers", C`using System.Numerics;
+
+Console.WriteLine(new List<string>().IsEmpty);
+Console.WriteLine(new[] { 4, 9, 2 }.Spread);
+Console.WriteLine(new[] { 0.5, 2.0 }.Spread);
+
+static class SequenceExtensions
+{
+    extension<T>(IEnumerable<T> xs)
+    {
+        public bool IsEmpty => !xs.Any();
+    }
+
+    extension<T>(IEnumerable<T> xs) where T : INumber<T>
+    {
+        public T Spread => xs.Max()! - xs.Min()!;
+    }
+}`),
+      { ul: [ "`INumber<T>` is the interface every number type implements. It is what lets the block subtract two values of type `T`." ] },
+      { h: "Operators for a type you do not own" },
+      run("ext-op", "+ joins two lists; += adds one item", C`var a = new List<int> { 1, 2 };
+var both = a + new List<int> { 8, 9 };
+a += 3;
+Console.WriteLine(string.Join(" ", both));
+Console.WriteLine(string.Join(" ", a));
+
+static class ListOperators
+{
+    extension<T>(List<T> list)
+    {
+        public static List<T> operator +(List<T> x, List<T> y) => x.Concat(y).ToList();
+        public void operator +=(T item) => list.Add(item);
+    }
+}`),
+      { ul: [
+        "`+` is static and makes a **new** list. `+=` is an instance operator and changes **this** one.",
+        "Possible is not the same as wise. Your readers know what `Add` does; few expect `+=` on a list."
+      ] },
+      { h: "Conversions: implicit when safe, explicit when not" },
+      run("convert", "a whole number is always a Percent of a kind; a Percent is not always a whole number", C`Percent half = 0.5;
+Percent more = half + 0.25;
+int rounded = (int)more;
+Console.WriteLine($"{half} {more} {rounded}");
+
+readonly record struct Percent(double Fraction)
+{
+    public static implicit operator Percent(double fraction) => new(fraction);
+    public static explicit operator int(Percent p) => (int)Math.Round(p.Fraction * 100);
+    public static Percent operator +(Percent a, Percent b) => new(a.Fraction + b.Fraction);
+    public override string ToString() => $"{Fraction * 100:0.#}%";
+}`),
+      { ul: [ "`half + 0.25` has no `+` for a `Percent` and a `double`. The compiler converts the 0.25 first, because that conversion is implicit." ] },
+      { h: "Several parameters: a grid" },
+      run("grid", "[column, row], and [\"B2\"] as in a spreadsheet", C`var sheet = new Grid(4, 2) { [0, 0] = '#', ["C2"] = '@' };
+Console.WriteLine(sheet);
+Console.WriteLine($"C2 holds {sheet[2, 1]}");
+
+class Grid(int width, int height)
+{
+    private readonly char[] cells = Enumerable.Repeat('.', width * height).ToArray();
+
+    public char this[int x, int y]
+    {
+        get => cells[y * width + x];
+        set => cells[y * width + x] = value;
+    }
+
+    public char this[string name]
+    {
+        get => this[name[0] - 'A', name[1] - '1'];
+        set => this[name[0] - 'A', name[1] - '1'] = value;
+    }
+
+    public override string ToString() =>
+        string.Join("\n", cells.Chunk(width).Select(row => new string(row)));
+}`),
+      { ul: [ "`new Grid(4, 2) { [0, 0] = '#' }` sets cells while creating, as a `Dictionary` does." ] },
+      { h: "Counting from the end, and slices" },
+      run("ends", "^1 and 1..3 work once the type has Count, this[int] and Slice", C`var track = new Lap(61, 58, 57, 60);
+Console.WriteLine($"last {track[^1]}, first {track[0]}");
+Console.WriteLine($"middle {string.Join(" ", track[1..3])}");
+
+class Lap(params int[] seconds)
+{
+    public int Count => seconds.Length;
+    public int this[int i] => seconds[i];
+    public int[] Slice(int start, int length) => seconds.AsSpan(start, length).ToArray();
+}`),
+      { ul: [
+        "The compiler turns `track[^1]` into `track[track.Count - 1]`. It needs a `Count` or `Length` and an `int` indexer.",
+        "It turns `track[1..3]` into `track.Slice(1, 2)`: a start and a **length**. No interface is involved; the names are enough."
+      ] },
+      page("Under the hood"),
+      { ul: [ "None of this is new to the runtime. The compiler writes ordinary methods with special names, and calls them for you." ] },
+      run("names", "what the members are really called", C`using System.Reflection;
+
+foreach (Type t in new[] { typeof(Money), typeof(Extra) })
+    foreach (string name in t.GetMethods(BindingFlags.Public | BindingFlags.Static | BindingFlags.Instance | BindingFlags.DeclaredOnly)
+                             .Select(m => m.Name).Where(n => n.Contains('_')).Order(StringComparer.Ordinal))
+        Console.WriteLine($"{t.Name}: {name}");
+
+class Money(int pence)
+{
+    public int Pence => pence;
+    public static Money operator +(Money a, Money b) => new(a.Pence + b.Pence);
+    public static implicit operator Money(int pence) => new(pence);
+    public int this[int coin] => pence / coin;
+}
+
+static class Extra
+{
+    extension(Money m) { public bool IsFree => m.Pence == 0; }
+}`),
+      { ul: [
+        "`+` is a static method `op_Addition`, a conversion is `op_Implicit`, and an indexer is a property called `Item`.",
+        "An extension property is a static method that takes the receiver. That is why `Extra.get_Middle(\"abcde\")` worked, and why nothing was added to `string`.",
+        "So these cost what a method call costs."
+      ] },
+      page("Pitfalls"),
+      { h: "State in an extension — CS9282" },
+      run("pit-state", "there is no room in a string for your value", C`Console.WriteLine("tea".Seen);
+
+static class Extra
+{
+    extension(string s)
+    {
+        public int Seen { get; set; }
+    }
+}`),
+      "The compiler says *This member is not allowed in an extension block*. Keep the values in a `Dictionary`, or write a type of your own that holds the string.",
+      { h: "+= that everyone can see" },
+      run("pit-shared", "two names for one basket, and both changed", C`var mine = new Basket();
+mine += "tea";
+var saved = mine;
+mine += "cake";
+Console.WriteLine($"mine {mine.Count}, saved {saved.Count}");
+
+string word = "te";
+string kept = word;
+word += "a";
+Console.WriteLine($"word {word}, kept {kept}");
+
+class Basket
+{
+    private readonly List<string> items = new();
+    public int Count => items.Count;
+    public void operator +=(string item) => items.Add(item);
+}`),
+      "With a string or a number, `x += y` gives `x` a new value and leaves every copy alone. An instance `+=` changes the shared object. Use it only for types that people already expect to change.",
+      { h: "Changing a struct through an indexer — CS1612" },
+      run("pit-copy", "the indexer hands back a copy", C`var path = new Route();
+path[0].X = 5;
+Console.WriteLine(path[0].X);
+
+struct Point { public int X, Y; }
+class Route
+{
+    private readonly Point[] points = new Point[3];
+    public Point this[int i] => points[i];
+}`),
+      "The compiler refuses to change a copy that is about to be thrown away. Give the indexer a `set` and assign a whole new `Point`, or return a reference: `public ref Point this[int i] => ref points[i];`.",
+      { h: "An implicit conversion that loses something" },
+      run("pit-lossy", "a wrong total, and no warning", C`Pounds a = 2.60m, b = 2.60m;
+Console.WriteLine($"{(a + b).Whole} pounds");
+
+readonly record struct Pounds(int Whole)
+{
+    public static implicit operator Pounds(decimal exact) => new((int)Math.Round(exact));
+    public static Pounds operator +(Pounds a, Pounds b) => new(a.Whole + b.Whole);
+}`),
+      "£5.20 became 6. The conversion should be `explicit`, so that whoever loses the pence has to ask for it.",
+      page("Choosing"),
+      { table: { head: ["Write", "When"], rows: [
+        ["a normal member", "the type is yours. Extensions are for types you cannot edit"],
+        ["an extension property", "it is quick, has no side effects and reads as a fact: `list.IsEmpty`"],
+        ["an operator", "the symbol already has that meaning in the subject: money, vectors, dates"],
+        ["an indexer", "the type is a collection, or a table with an obvious key"],
+        ["a named method", "everything else. `basket.Add(item)` needs no explaining"]
+      ] } },
+      page("Connections"),
+      { ul: [
+        "**Back:** 9.6 extension methods; 8.9 operators on a struct; 7.3 properties; 4.6 grids.",
+        "**Next:** D1.6 `ref` returns and copies of structs; D1.10 `INumber<T>` and other constraints; D1.11 reading member names by reflection.",
+        "**AQA:** 4.2.1.2 arrays: a two-dimensional table kept in one row of cells, `y * width + x`."
+      ] },
+      page("Good practice"),
+      { ul: [
+        "One static class for each extended type, named after it: `StringExtensions`.",
+        "Make a conversion implicit only if it can neither fail nor lose anything. If in doubt, make it explicit.",
+        "An indexer should be quick and should throw `ArgumentOutOfRangeException` or `KeyNotFoundException` for a bad key, never return a made-up value."
+      ] },
+      page("Practise"),
+      { ul: [ "**Tasks:** *Properties for text*, *A basket with brackets* and *Degrees that wrap round*." ] },
+      page("Quick reference"),
+      run("qr", "an extension block, an indexer and a conversion", C`Shelf shelf = new[] { "Dune", "Emma" };
+Console.WriteLine($"{shelf[^1]} {shelf.Count} {5.Squared}");
+
+class Shelf(string[] books)
+{
+    public int Count => books.Length;
+    public string this[int i] => books[i];
+    public static implicit operator Shelf(string[] books) => new(books);
+}
+
+static class IntExtensions { extension(int n) { public int Squared => n * n; } }`),
+      { ul: [
+        "`extension(T x) { public R Name => …; }` · `extension(T) { public static R Make() => …; }`",
+        "`public R this[K key] { get => …; set => …; }`",
+        "`public static implicit operator B(A a) => …;` · `explicit` needs a cast.",
+        "`public void operator +=(T x)` changes the object; `+` makes a new one."
+      ] },
+      { table: { head: ["Error", "Means", "Page"], rows: [
+        ["CS9282", "a field, stored property or indexer in an extension block", "Pitfalls"],
+        ["CS1612", "changing a struct that an indexer returned", "Pitfalls"],
+        ["CS0200", "assigning through an indexer that has no `set`", "Rules"],
+        ["CS0266", "an explicit conversion used without its cast", "Rules"]
+      ] } }
+    ],
+    practice: {
+      predict: [
+        { id: "p1", src: C`var a = new Score();
+var b = a;
+a += 10;
+b += 5;
+Console.WriteLine($"{a.Points} {b.Points}");
+
+class Score
+{
+    public int Points { get; private set; }
+    public void operator +=(int n) => Points += n;
+}`, why: "a and b are the same object, and this += changes it in place: 10 and then 5 more.", concepts: ["compound-assignment"] },
+        { id: "p2", src: C`var w = new Word("planet");
+Console.WriteLine($"{w[^1]}{w[0]} {w[1..4]}");
+
+class Word(string s)
+{
+    public int Length => s.Length;
+    public char this[int i] => s[i];
+    public string Slice(int start, int length) => s.Substring(start, length);
+}`, why: "^1 is the last letter, t. 1..4 is Slice(1, 3): three letters from index 1.", concepts: ["indexers"] },
+        { id: "p3", src: C`Metres a = 1.5;
+Metres b = a + 2;
+Console.WriteLine((int)b);
+
+readonly record struct Metres(double V)
+{
+    public static implicit operator Metres(double v) => new(v);
+    public static explicit operator int(Metres m) => (int)m.V;
+    public static Metres operator +(Metres a, Metres b) => new(a.V + b.V);
+}`, why: "The 2 becomes a Metres by the implicit conversion; the explicit one cuts 3.5 to 3.", concepts: ["conversion-operators"] }
+      ],
+      fill: [
+        { id: "f1", q: "Fill the gap so that every int gets an IsEven property.", src: C`Console.WriteLine($"{6.IsEven} {7.IsEven}");
+
+static class IntExtensions
+{
+    @@
+    {
+        public bool IsEven => n % 2 == 0;
+    }
+}`, out: "True False", answer: "extension(int n)", concepts: ["extension-blocks"] },
+        { id: "f2", q: "Fill the gap so the seats can be read with square brackets.", src: C`var cinema = new Cinema();
+Console.WriteLine(cinema['B', 7]);
+
+class Cinema
+{
+    public string @@[char row, int number] => $"row {row}, seat {number}";
+}`, out: "row B, seat 7", answer: "this", concepts: ["indexers"] }
+      ],
+      bug: [
+        { id: "b1", q: "Seat names run from A1. The program should print X at B1: .X. on the first row.", src: C`var row = new Row(3);
+row["B1"] = 'X';
+Console.WriteLine(row);
+
+class Row(int width)
+{
+    private readonly char[] cells = new string('.', width).ToCharArray();
+    public char this[string name]
+    {
+        get => cells[name[1] - '1'];
+        set => cells[name[1] - '1'] = value;
+    }
+    public override string ToString() => new(cells);
+}`, out: ".X.", fixedText: "prints .X.", why: "The column is the letter. Use name[0] - 'A'; name[1] is the row number.", concepts: ["indexers"] },
+        { id: "b2", q: "Adding to a copy must not change the original: it should print 1 2.", src: C`var first = new Bag(1);
+var second = first;
+second += 1;
+Console.WriteLine($"{first.Count} {second.Count}");
+
+record Bag(int Start)
+{
+    public int Count { get; private set; } = Start;
+    public void operator +=(int n) => Count += n;
+}`, out: "1 2", fixedText: "prints 1 2", why: "The instance += changes the one object both names share. Write public static Bag operator +(Bag b, int n) => new(b.Count + n) instead; += then makes a new Bag.", concepts: ["compound-assignment"] }
+      ]
+    },
+    flashcards: [
+      ["What can an extension block add that a `this` method cannot?", "Properties, static members and operators."],
+      ["In `extension(string text) { … }`, what is `text`?", "The receiver: the value before the dot."],
+      ["How do you add a static method to `string`?", "Put it in a block with no receiver name: extension(string) { public static … }."],
+      ["Why can an extension not have a field or an auto-property?", "Nothing is added to the object, so there is nowhere to store a value (CS9282)."],
+      ["When may a conversion be implicit?", "When it can never throw and never loses anything. Otherwise make it explicit."],
+      ["How is an indexer declared?", "`public R this[K key] { get => …; set => …; }`"],
+      ["What must a type have before `x[^1]` works?", "A Count or Length property and an indexer that takes an int."],
+      ["What does `x[1..3]` call on a type of your own?", "Slice(1, 2): a start and a length."],
+      ["How does an instance `operator +=` differ from the += that comes with `+`?", "It changes the object itself, so every variable that refers to it sees the change."]
+    ],
+    quiz: [
+      { q: "You want `DateTime.NextFriday()`, called on the type. Which form can do it?", opts: ["a method with this DateTime d", "an extension block without a receiver name", "a class derived from DateTime", "a partial struct DateTime in your project"], ans: 1, why: "A static extension member goes in extension(DateTime) { … }; the older form only extends values." },
+      { q: "A type of yours defines only `operator +`. What does `x += y` do?", opts: ["it is a compile error", "it changes the object x refers to", "it stores the result of x + y in x", "it calls + twice"], ans: 2, why: "Without an operator += the compiler writes x = x + y, so x refers to a new value." },
+      { q: "Which conversion should be **explicit**?", opts: ["int to a BigNumber type", "double to a Celsius type", "Celsius to a whole number", "string to a Name wrapper that accepts any text"], ans: 2, why: "Going to a whole number loses the fraction, so the caller should have to write the cast." },
+      { q: "`grid[2, 3] = 'x';` gives CS0200. What is missing?", opts: ["a set in the indexer", "a second indexer", "a Count property", "the ref keyword"], ans: 0, why: "An indexer with only a get is read-only." },
+      { q: "Both `string` and your extension block have a `Length`. What does `text.Length` use?", opts: ["the extension, because it is closer", "it is ambiguous, so it does not compile", "string's own", "whichever using comes last"], ans: 2, why: "A type's own members are always tried first; extensions only fill gaps." }
+    ]
+  });
+  K.add({ tasks: {
+    "D1.3-text": { lesson: "D1.3", title: "Properties for text", tier: "core", minutes: 15, concepts: ["extension-blocks"],
+      statement: ["Write one static class with extension blocks that give `string` a property `Vowels` (how many of a, e, i, o, u it has, in either case), a property `Backwards` (the text reversed), and a **static** method `string.Banner(string text)` that returns the text between two stars: `*text*`.", "Read lines until a blank line or the end. For each, print the banner of the line, its vowels and the line backwards, separated by spaces."],
+      starter: C`string? line;
+while ((line = Console.ReadLine()) is not null && line != "")
+{
+}
+`,
+      examples: [{ stdin: "Oasis\nrhythm", out: "*Oasis* 3 sisaO\n*rhythm* 0 mhtyhr" }],
+      hidden: [{ stdin: "AEIOU x", out: "*AEIOU x* 5 x UOIEA" }, { stdin: "a", out: "*a* 1 a" }],
+      rules: [uses(/extension\s*\(\s*string\s+\w+\s*\)/, "Use a block with a receiver: extension(string s)."), uses(/extension\s*\(\s*string\s*\)/, "Put Banner in a block without a receiver name: extension(string).", "static"), uses(/\.Vowels\b(?!\s*\()/, "Vowels is a property: no brackets.", "property"), uses(/string\.Banner\s*\(/, "Call it on the type: string.Banner(line).", "banner")],
+      hints: ["static class TextExtensions { extension(string s) { public int Vowels => … } extension(string) { public static string Banner(string text) => $\"*{text}*\"; } }", "Vowels: s.Count(c => \"aeiouAEIOU\".Contains(c)).", "Backwards: new string(s.Reverse().ToArray())."],
+      answer: C`string? line;
+while ((line = Console.ReadLine()) is not null && line != "")
+{
+    Console.WriteLine($"{string.Banner(line)} {line.Vowels} {line.Backwards}");
+}
+
+static class TextExtensions
+{
+    extension(string s)
+    {
+        public int Vowels => s.Count(c => "aeiouAEIOU".Contains(c));
+        public string Backwards => new(s.Reverse().ToArray());
+    }
+
+    extension(string)
+    {
+        public static string Banner(string text) => $"*{text}*";
+    }
+}` },
+    "D1.3-basket": { lesson: "D1.3", title: "A basket with brackets", tier: "core", minutes: 20, concepts: ["indexers", "compound-assignment"],
+      statement: ["Write a class `Basket`. `basket += \"tea\"` adds one tea to **that** basket (an instance `operator +=`). `basket[\"tea\"]` reads how many there are (0 for a name never added). `basket[\"tea\"] = 5` sets the number, 0 removes the item, and a negative number throws `ArgumentOutOfRangeException`. `Count` is the number of **different** items.", "Read commands until the end: `add NAME`, `set NAME N` (print `refused` if it throws) and `show NAME` (print `NAME: N, different D`)."],
+      starter: C`var basket = new Basket();
+string? line;
+while ((line = Console.ReadLine()) is not null && line != "")
+{
+    string[] p = line.Split(' ');
+}
+
+class Basket
+{
+}
+`,
+      examples: [{ stdin: "add tea\nadd tea\nadd milk\nshow tea\nset milk 0\nshow milk\nset tea -1\nshow tea", out: "tea: 2, different 2\nmilk: 0, different 1\nrefused\ntea: 2, different 1" }],
+      hidden: [{ stdin: "show cake\nset cake 7\nadd cake\nshow cake", out: "cake: 0, different 0\ncake: 8, different 1" }, { stdin: "set a 0\nshow a", out: "a: 0, different 0" }],
+      rules: [uses(/operator\s*\+=\s*\(\s*string/, "Define public void operator +=(string item)."), uses(/int\s+this\s*\[\s*string/, "Define an indexer: public int this[string name].", "indexer"), uses(/basket\s*\+=/, "Add with basket += …", "plus")],
+      hints: ["Keep a private Dictionary<string, int>. The getter: counts.GetValueOrDefault(name).", "The setter: throw if value < 0; if value == 0, counts.Remove(name); otherwise counts[name] = value.", "public void operator +=(string item) => this[item]++; uses the indexer's own get and set."],
+      answer: C`var basket = new Basket();
+string? line;
+while ((line = Console.ReadLine()) is not null && line != "")
+{
+    string[] p = line.Split(' ');
+    if (p[0] == "add") basket += p[1];
+    else if (p[0] == "show") Console.WriteLine($"{p[1]}: {basket[p[1]]}, different {basket.Count}");
+    else
+    {
+        try { basket[p[1]] = int.Parse(p[2]); }
+        catch (ArgumentOutOfRangeException) { Console.WriteLine("refused"); }
+    }
+}
+
+class Basket
+{
+    private readonly Dictionary<string, int> counts = new();
+
+    public int Count => counts.Count;
+
+    public int this[string name]
+    {
+        get => counts.GetValueOrDefault(name);
+        set
+        {
+            ArgumentOutOfRangeException.ThrowIfNegative(value);
+            if (value == 0) counts.Remove(name);
+            else counts[name] = value;
+        }
+    }
+
+    public void operator +=(string item) => this[item]++;
+}` },
+    "D1.3-angle": { lesson: "D1.3", title: "Degrees that wrap round", tier: "core", minutes: 20, concepts: ["conversion-operators"],
+      statement: ["Write `readonly record struct Angle` that always holds 0 to 359 degrees. Any whole number becomes an `Angle` **implicitly**, wrapped round: 370 is 10, and -90 is 270. An `Angle` becomes an `int` only with a cast. `+` and `-` work on angles, and so on an angle and a number.", "Read a starting heading, then one line of turns (whole numbers, negative for left). Print the heading after each turn, separated by spaces, then `facing N`, `E`, `S` or `W`: the nearest of 0, 90, 180 and 270 (45 counts as E, 135 as S, 225 as W, 315 as N)."],
+      starter: C`Angle heading = int.Parse(Console.ReadLine() ?? "0");
+int[] turns = (Console.ReadLine() ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(int.Parse).ToArray();
+`,
+      examples: [{ stdin: "350\n20 -30 180", out: "10 340 160\nfacing S" }],
+      hidden: [{ stdin: "-90\n0", out: "270\nfacing W" }, { stdin: "0\n45 270", out: "45 315\nfacing N" }, { stdin: "0\n-1000", out: "80\nfacing E" }],
+      rules: [uses(/implicit\s+operator\s+Angle\s*\(\s*int/, "Define implicit operator Angle(int …)."), uses(/explicit\s+operator\s+int\s*\(\s*Angle/, "Define explicit operator int(Angle …).", "explicit"), uses(/operator\s*\+\s*\(\s*Angle/, "Define + for two angles.", "plus"), uses(/operator\s*-\s*\(\s*Angle/, "Define - for two angles.", "minus")],
+      hints: ["Wrapping: ((d % 360) + 360) % 360. In C# -90 % 360 is -90, so the + 360 is needed.", "public static implicit operator Angle(int d) => new(((d % 360) + 360) % 360); then + can be (Angle)(a.Degrees + b.Degrees).", "Facing: \"NESW\"[(int)(heading + 45) / 90]. Adding 45 first makes each quarter start at its boundary."],
+      answer: C`Angle heading = int.Parse(Console.ReadLine() ?? "0");
+int[] turns = (Console.ReadLine() ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(int.Parse).ToArray();
+var seen = new List<int>();
+foreach (int turn in turns)
+{
+    heading += turn;
+    seen.Add((int)heading);
+}
+Console.WriteLine(string.Join(" ", seen));
+Console.WriteLine($"facing {"NESW"[(int)(heading + 45) / 90]}");
+
+readonly record struct Angle
+{
+    public int Degrees { get; }
+    private Angle(int degrees) => Degrees = ((degrees % 360) + 360) % 360;
+
+    public static implicit operator Angle(int degrees) => new(degrees);
+    public static explicit operator int(Angle a) => a.Degrees;
+    public static Angle operator +(Angle a, Angle b) => new(a.Degrees + b.Degrees);
+    public static Angle operator -(Angle a, Angle b) => new(a.Degrees - b.Degrees);
+}` }
+  }, cards: {
+    "uD13-block": { title: "Write an extension property", lesson: "D1.3", concepts: ["extension-blocks"], kind: "write",
+      vary: function (r, n) {
+        var v = [
+          { t: "int", name: "Digits", say: "how many digits it has (the numbers read are 0 or more)", body: "n.ToString().Length", f: function (x) { return String(x).length; } },
+          { t: "int", name: "Halved", say: "half of it, rounded down (the numbers read are 0 or more)", body: "n / 2", f: function (x) { return Math.floor(x / 2); } },
+          { t: "int", name: "LastDigit", say: "its last digit (the numbers read are 0 or more)", body: "n % 10", f: function (x) { return x % 10; } }
+        ][n % 3];
+        var xs = [r(9), 10 + r(90), 100 + r(9000)];
+        var starter = "int n = int.Parse(Console.ReadLine() ?? \"0\");\nConsole.WriteLine(n." + v.name + ");\n";
+        return { prompt: "Give every `int` a property `" + v.name + "`: " + v.say + ". Use an extension block. The starter prints it.", label: "int." + v.name, params: [v.name], starter: starter,
+          cases: xs.map(function (x) { return { stdin: String(x), out: String(v.f(x)) }; }),
+          rules: [{ id: "block", test: function (s) { return /extension\s*\(\s*int\s+\w+\s*\)/.test(s); }, msg: "Use an extension block: extension(int n) { … }." }],
+          hint: "static class E { extension(int n) { public int " + v.name + " => …; } }",
+          answer: starter + "\nstatic class IntExtensions\n{\n    extension(int n)\n    {\n        public int " + v.name + " => " + v.body + ";\n    }\n}" };
+      } },
+    "uD13-compound": { title: "New object or the same one?", lesson: "D1.3", concepts: ["compound-assignment"], kind: "predict",
+      vary: function (r, n) {
+        var a = 1 + r(9), d = 1 + r(9), e = 1 + r(9), inst = n % 2 === 0;
+        return { prompt: "What does this print?", label: inst ? "an instance +=" : "+= made from +", params: [],
+          src: "var a = new Pot(" + a + ");\nvar b = a;\na += " + d + ";\nb += " + e + ";\nConsole.WriteLine($\"{a.Coins} {b.Coins} {ReferenceEquals(a, b)}\");\n\nclass Pot(int coins)\n{\n    public int Coins { get; private set; } = coins;\n" + (inst ? "    public void operator +=(int n) => Coins += n;" : "    public static Pot operator +(Pot p, int n) => new(p.Coins + n);") + "\n}",
+          hint: "Does += change the object, or make a new one and point the variable at it?" };
+      } },
+    "uD13-convert": { title: "Which conversions run?", lesson: "D1.3", concepts: ["conversion-operators"], kind: "predict",
+      vary: function (r, n) {
+        var a = 10 + r(80), b = 1 + r(30), k = 10;
+        var last = n % 2 === 0 ? "(int)c" : "c";
+        return { prompt: "What does this print?", label: n % 2 === 0 ? "in by itself, out by a cast" : "printed as itself", params: [],
+          src: "Mm a = " + a + ";\nMm c = a + " + b + ";\nConsole.WriteLine(" + last + ");\n\nreadonly record struct Mm(int V)\n{\n    public static implicit operator Mm(int v) => new(v);\n    public static explicit operator int(Mm m) => m.V / " + k + ";\n    public static Mm operator +(Mm a, Mm b) => new(a.V + b.V);\n    public override string ToString() => $\"{V} mm\";\n}",
+          hint: "The plain number is converted before the +. The explicit operator runs only where there is a cast." };
+      } },
+    "uD13-index": { title: "Read the brackets", lesson: "D1.3", concepts: ["indexers"], kind: "predict",
+      vary: function (r, n) {
+        var w = pick(r, ["keyboard", "notebook", "sandwich", "triangle"]), s = r(3), e = s + 2 + r(3), h = 1 + r(3);
+        return { prompt: "What does this print?", label: "^" + h + " and " + s + ".." + e, params: [],
+          src: "var w = new Word(\"" + w + "\");\nConsole.WriteLine($\"{w[^" + h + "]} {w[" + s + ".." + e + "]} {w['" + w[1] + "']}\");\n\nclass Word(string text)\n{\n    public int Length => text.Length;\n    public char this[int i] => text[i];\n    public int this[char c] => text.IndexOf(c);\n    public string Slice(int start, int length) => text.Substring(start, length);\n}",
+          hint: "^1 is the last. a..b starts at a and stops before b. A char in the brackets picks the other indexer." };
+      } }
+  } });
 })();
