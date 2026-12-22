@@ -148,5 +148,81 @@
       good: "You will fix one comma without meaning to. Everyone does. Pass if nearly every mark is the same kind of change, and the other problems you saw are written down, not repaired. Ignore how rough the scene still is: one pass is not supposed to finish it.",
       ignore: IGNORE } });
 
+  /* ================= W8.3 · Read it aloud ================= */
+  C["creatives:W8.3"] = {
+    pages: [
+      { t: "Your eye forgives, your voice doesn't", blocks: [
+        { p: "You know what you meant to write. So when you read in silence, your eye slides over what is really there." },
+        { list: ["Your voice has to say every word, in order, with one pair of lungs.", "Where it trips, the reader will trip too.", "It finds missing words, repeated words, sentences that never end, and speech that nobody would say."] },
+        { callout: { t: "This lesson's skill", body: "Read the whole piece aloud, and fix only the places where you stumble." } },
+        { p: "Out loud means out loud. A whisper is fine. Moving your lips is not." }
+      ] },
+      { t: "Star first, fix after", blocks: [
+        { p: "If you stop to fix each stumble, you stop hearing the piece. So read it twice: once to mark, once to check." },
+        { steps: ["Press \"Keep this version\".", "Read aloud at the speed of talking. Don't act it.", "Trip, run out of breath, or feel silly? Type a * there and keep going.", "At the end, go back and fix only the stars. Take each star out as you go.", "Read it all aloud again. New stars? Once more. No stars? Stop."] },
+        { callout: { t: "No private corner?", body: "Read it on a walk, or into a voice note with your phone at your ear. Many phones and tablets can also read text to you: a flat machine voice hides nothing." } }
+      ] },
+      { t: "What a stumble means", blocks: [
+        { p: "The star tells you WHERE. This page helps you to see WHAT." },
+        { h: "You ran out of breath" },
+        { pair: { before: "He opened the letter that his aunt had sent from the island where she had moved after the shop had closed in spring.", after: "He opened the letter. His aunt had sent it from the island. She had moved there in spring, when the shop closed.", why: "One idea a sentence (Writing 1). Your lungs were counting." } },
+        { h: "You heard a word twice" },
+        { pair: { before: "She looked at the clock, then looked at the door, with a worried look.", after: "She looked at the clock, then at the door.", why: "The echo went. The worry is still there, in the clock." } },
+        { h: "Your tongue got tangled" },
+        { pair: { before: "She should share the last six slices.", after: "The last six pieces were for everyone.", why: "Too many \"s\" and \"sh\" sounds in a row. Change one word, or turn the sentence round." } },
+        { h: "It rhymed, and you didn't mean it to" },
+        { pair: { before: "He walked down to the bay on a cold grey day.", after: "He walked down to the harbour in the cold.", why: "A reader hears the rhyme and stops believing the scene." } }
+      ] },
+      { t: "Speech, out loud", blocks: [
+        { p: "Speech is where reading aloud helps the most, because you know how people talk." },
+        { pair: { before: "\"As you know, our mother has owned this shop for twenty years.\"", after: "\"Twenty years, Mum's had this place.\"", why: "Nobody tells a sister what she already knows. If the reader needs the fact, give the speaker a reason to say it." } },
+        { list: ["People use short forms: I'm, don't, she'll.", "They leave words out: \"Coming?\" \"In a minute.\"", "They seldom say each other's names.", "They don't answer in full sentences, unless they are angry or very polite."] },
+        { callout: { t: "But not exactly like real talk", body: "Real talk is full of \"um\" and dead ends. You want lines that SOUND like speech with the boring parts gone." } },
+        { callout: { t: "Unless it's their voice", body: "A stiff speaker may be stiff on purpose (Writing 2). Ask: would THIS person say it? If so, take the star out and leave the line." } }
+      ] },
+      { t: "The last line", blocks: [
+        { p: "Read the last paragraph aloud and stop. The silence after it is part of the piece. Do you like it?" },
+        { list: ["If your voice rises, as if more is coming, it isn't the end yet.", "If you hear yourself making a speech, it ended one line ago.", "Try ending on a thing or an action, not a thought."] },
+        { ex: { label: "Three ways to stop", text: "He locked the shop and gave her the key, and she knew that everything would be different from now on.\n\nHe locked the shop and gave her the key.\n\nHe locked the shop. The key was still warm.", note: "Read all three aloud. The first is a speech. The second stops. The third stops, and leaves something in your hand." } },
+        { callout: { t: "Read as a writer", body: "Read the last page of a book you love aloud. Where does the voice come to rest: on a thing, an action, or a word someone says?" } }
+      ] },
+      { t: "Expected beginner output", blocks: [
+        { p: "This is what a first go at study b, \"Say it like a person\", often looks like. It passes this unit's check." },
+        { beginner: { text: "\"I'm off to Nagoya in the morning, for the new job.\"\n\"I know. I'm sad about it.\"\n\"Don't be. I'll be back at New Year. It's only nine weeks.\"\n\"Nine weeks is ages without my brother.\"\n\"I got you something. It's that umbrella you always liked.\"\n\"Thanks. I'll think of you when it rains.\"", note: "\"I'm sad about it\" says the feeling straight out, and \"for the new job\" is there for us, not for her. But you can say every line without tripping, and it sounds like two people: a pass for this unit." } }
+      ] },
+      { t: "Quick reference", blocks: [
+        { list: ["Out loud, at the speed of talking, from start to end.", "Star first (*), fix after, then read it all again.", "No breath: split it. An echo: cut one. Tangled: change a word.", "Speech: short forms, gaps, few names, no \"as you know\".", "Stiff on purpose is allowed.", "End on a thing or an action, and listen to the silence."] }
+      ] }
+    ],
+    flashcards: [
+      ["Why does reading aloud find problems that silent reading misses?", "Your eye fills in what you meant. Your voice has to say every word that is really there."],
+      ["What should you do when you stumble while reading a draft aloud?", "Put a star there and keep going. Fix the stars only after you reach the end."],
+      ["What does running out of breath tell you about a sentence?", "It is carrying too many ideas. Split it."],
+      ["What is an echo in a piece of writing?", "The same word again, too close and by accident. Cut or change one of them."],
+      ["What is wrong with a line of speech that begins \"As you know\"?", "It tells the listener something they already know. The writer is speaking to the reader."],
+      ["When is it right to leave a stiff line of speech alone?", "When that character really would talk that way. Then the stiffness is their voice."],
+      ["When is the read-aloud pass finished?", "When you can read the whole piece from start to end without needing a new star."]
+    ]
+  };
+  CR.lesson({ id: "W8.3", unit: "W8", title: "Read it aloud, fix what stumbles", min: 40, skill: "fixing the lines your voice trips over",
+    studies: [
+      { id: "a", t: "Star the stumbles", min: 12, tool: "desk",
+        give: "A paragraph with traps in it for your voice", vary: "ONLY the places where you stumble: star them, then fix the stars",
+        setup: "1. Delete these instructions, and the line under them. Then press \"Keep this version\".\n2. Read it aloud at the speed of talking. Type a * wherever you trip, run out of breath or feel silly. Don't stop to fix anything.\n3. Now fix only the starred places, and take the stars out.\n4. Read it all aloud again. When there are no new stars, you are done.\n\n---\n\nThe ferry finally left at four, and Sho, who had never been on a ferry, or on any boat, or even, now that he thought about it, on anything that floated apart from a rubber ring at the pool when he was six, held on to the rail with both hands and tried to look bored. Sho's shoes slid slightly on the slick steel steps. A gull landed next to his hand and looked at his sandwich. Sho looked at the gull. The gull looked at the sandwich again, and then the gull looked at Sho. He looked away, at the grey of the day in the bay. The sea was calm. The sea was wide. The sea was much bigger than he had thought the sea would be.\n" },
+      { id: "b", t: "Say it like a person", min: 10, tool: "desk",
+        give: "A conversation: who speaks, in what order, and what each line has to tell", vary: "The WORDS of each line only, until you could say them to someone",
+        setup: "1. Delete these instructions, and the line under them. Then press \"Keep this version\".\n2. Masato and his younger sister Yui are in the kitchen. Nobody talks like this. Read each line aloud, and rewrite it until you could say it to a real person.\n3. Keep six lines, in this order, and keep what each one tells us.\n4. Read the whole thing aloud, both parts. Fix anything that still feels stiff.\n\n---\n\n\"As you know, Yui, I am leaving for Nagoya tomorrow morning in order to begin my new employment.\"\n\n\"Yes, Masato, I am aware of that, and I am experiencing sadness about it.\"\n\n\"Do not be sad, because I shall return at New Year, which is in nine weeks.\"\n\n\"Nine weeks is a very long period of time for me to be without my brother.\"\n\n\"I have purchased a gift for you. It is the umbrella that you have always admired.\"\n\n\"Thank you, Masato. I will think of you whenever it is raining.\"\n" },
+      { id: "c", t: "The last line, five ways", min: 10, tool: "desk",
+        give: "A whole paragraph, except for its last sentence", vary: "The LAST sentence only: write five, hear all five, keep one",
+        setup: "The paragraph below needs a last sentence. Write five different ones. Make at least one of them very short, and end at least one on a thing. Then read the whole paragraph aloud five times, once with each ending. Keep the one where you like the silence afterwards.\n\nThe shop had been shut for eleven years, but the bell over the door still worked. Mei let it ring, and waited, the way you wait when you are a customer. Dust. A calendar that had stopped in March. On the counter, under the glass, was the toy train she had asked for every Saturday when she was five, with a small white card leaning against it.\n\n1.\n2.\n3.\n4.\n5.\n\nI'm keeping number:\nBecause, when I read it aloud:\n" }
+    ],
+    check: { skill: "Your voice gets through every line without tripping", rows: ["Did you read the whole piece aloud again after your last change?", "Can you say every line you changed without tripping over it?"],
+      good: "You will feel silly, and you will want to skip the second reading. Everyone does. Pass if you read the whole piece aloud again after your last change, and you can say every line you changed without tripping. Ignore whether it sounds beautiful: easy to say is enough.",
+      ignore: IGNORE } });
+
+  CR.unit("W8", { project: { t: "A second draft", after: "W8.3",
+    brief: "Take one piece you wrote in an earlier unit, about 300 to 500 words, and give it a real second draft. Copy its text from the Practice Log. Each milestone opens on a new page, so begin by pasting in where you had got to, and press \"Keep this version\" before you change anything.",
+    milestones: ["The cut: a quarter shorter, nothing added", "One pass with one job, and a LATER list", "The biggest thing on the list, as its own pass", "Read aloud, starred and fixed, with an ending you like"] } });
+
   CR.spine();
 })();
