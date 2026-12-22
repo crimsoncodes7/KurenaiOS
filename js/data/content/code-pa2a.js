@@ -253,4 +253,231 @@ else:
         cases: [{ stdin: "", out: "[" + want.join(", ") + "]" }], rules: [uses(/diff|shift/, "Use diff or shift.")],
         answer: head + "print(s.diff(" + k + ").tolist())" }; } }
   } });
+
+  /* ================================================================
+     PA2.2 SQL and pandas together
+     ================================================================ */
+  var CAFE = P`
+import sqlite3
+
+DRINKS = [(1, "tea", 1.8), (2, "coffee", 2.4),
+          (3, "cocoa", 2.6), (4, "juice", 2.0)]
+SALES = [("2026-03-02", 1, 12), ("2026-03-02", 2, 30), ("2026-03-02", 3, 6),
+         ("2026-03-03", 1, 10), ("2026-03-03", 2, 27), ("2026-03-03", 3, 4),
+         ("2026-03-04", 1, 15), ("2026-03-04", 2, 35), ("2026-03-04", 3, 9),
+         ("2026-03-05", 1, 9), ("2026-03-05", 2, 31)]
+
+def connect():
+    con = sqlite3.connect(":memory:")
+    con.execute("CREATE TABLE drink (id INTEGER PRIMARY KEY, name TEXT, price REAL)")
+    con.execute("CREATE TABLE sale (day TEXT, drink_id INTEGER, cups INTEGER)")
+    con.executemany("INSERT INTO drink VALUES (?, ?, ?)", DRINKS)
+    con.executemany("INSERT INTO sale VALUES (?, ?, ?)", SALES)
+    con.commit()
+    return con
+` + "\n";
+  var DB = { "cafe.py": CAFE };
+  var HEAD = "import pandas as pd\nfrom cafe import connect\n\ncon = connect()\n";
+  var JOIN = "SELECT d.name, SUM(s.cups) AS cups\nFROM sale AS s JOIN drink AS d ON d.id = s.drink_id\nGROUP BY d.name\nORDER BY cups DESC";
+
+  K.add({ concepts: {
+    "da-readsql": { name: "Queries into DataFrames", lesson: "PA2.2", about: "read_sql_query with parameters" },
+    "da-tosql": { name: "DataFrames into tables", lesson: "PA2.2", about: "to_sql and what it stores" },
+    "da-sqlpandas": { name: "SQL or pandas?", lesson: "PA2.2", about: "which tool does which part" }
+  } });
+
+  K.lesson("PA2.2", {
+    notes: [
+      page("The problem it solves"),
+      { ul: [ "Real data often lives in a **database**, not a CSV file.", "You know SQL, and you now know pandas.", "This lesson joins them, and helps you choose which does the work." ] },
+      page("Core idea"),
+      { ul: [
+        "Python's `sqlite3` module runs **SQLite**, a database kept in one file, or in memory.",
+        "`pd.read_sql_query` runs a query and returns a DataFrame.",
+        "`df.to_sql` writes a DataFrame into a table."
+      ] },
+      run("first", "a database made and queried", P`
+import sqlite3
+import pandas as pd
+
+con = sqlite3.connect(":memory:")
+con.execute("CREATE TABLE pet (name TEXT, legs INTEGER)")
+con.executemany("INSERT INTO pet VALUES (?, ?)",
+                [("cat", 4), ("hen", 2), ("ant", 6)])
+df = pd.read_sql_query("SELECT * FROM pet ORDER BY legs", con)
+print(df.to_string(index=False))
+print(df["legs"].dtype)
+con.close()`),
+      { ul: [
+        "`\":memory:\"` makes a database that vanishes when it closes. Good for practice.",
+        "`con` is the **connection**: your link to the database.",
+        "`executemany` runs one statement for each tuple in a list."
+      ] },
+      { h: "The café database" },
+      { ul: [ "The rest uses `cafe.py`, a small made-up module beside each program.", "`connect()` builds two tables: `drink(id, name, price)` and `sale(day, drink_id, cups)`. Juice has no sales." ] },
+      run("look", "what is in there", HEAD + "tables = pd.read_sql_query(\n    \"SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name\", con)\nprint(tables[\"name\"].tolist())\nsale = pd.read_sql_query(\"SELECT * FROM sale\", con)\nprint(sale.head(3).to_string(index=False))\nprint(len(sale), \"rows\")", "", DB),
+      { ul: [ "`sqlite_master` is SQLite's own list of tables." ] },
+      page("Rules"),
+      { ul: [
+        "Never join a value into the SQL text. Put a **placeholder** in the query and pass the value separately.",
+        "`?` placeholders take a tuple in order: `params=(2, 30)`.",
+        "`:name` placeholders take a dictionary: `params={\"day\": \"2026-03-03\"}`.",
+        "A placeholder stands for a **value**, never a table or column name.",
+        "A tuple of one needs its comma: `(\"tea\",)`."
+      ] },
+      run("params", "values passed beside the query", HEAD + "sql = \"SELECT day, cups FROM sale WHERE drink_id = ? AND cups >= ?\"\nprint(pd.read_sql_query(sql, con, params=(2, 30)).to_string(index=False))\nsql = \"SELECT drink_id, cups FROM sale WHERE day = :day\"\nprint(pd.read_sql_query(sql, con, params={\"day\": \"2026-03-03\"}).to_string(index=False))", "", DB),
+      page("Variations"),
+      { h: "The same question, twice" },
+      run("sqlway", "in SQL: join, group, sort", HEAD + "sql = \"\"\"\n" + JOIN + "\n\"\"\"\nprint(pd.read_sql_query(sql, con).to_string(index=False))", "", DB),
+      run("pandasway", "in pandas: merge, groupby, sort", HEAD + "sale = pd.read_sql_query(\"SELECT * FROM sale\", con)\ndrink = pd.read_sql_query(\"SELECT * FROM drink\", con)\nboth = sale.merge(drink, left_on=\"drink_id\", right_on=\"id\")\nprint(both.groupby(\"name\")[\"cups\"].sum().sort_values(ascending=False).to_string())", "", DB),
+      { ul: [
+        "`JOIN ... ON` matches `merge`. `GROUP BY` with `SUM` matches `groupby(...).sum()`.",
+        "Both say coffee 123, tea 46, cocoa 19."
+      ] },
+      run("unsold", "a drink with no sales, both ways", HEAD + "sql = \"\"\"\nSELECT d.name FROM drink AS d LEFT JOIN sale AS s ON s.drink_id = d.id\nWHERE s.cups IS NULL\n\"\"\"\nprint(pd.read_sql_query(sql, con)[\"name\"].tolist())\nsale = pd.read_sql_query(\"SELECT * FROM sale\", con)\ndrink = pd.read_sql_query(\"SELECT * FROM drink\", con)\nj = drink.merge(sale, left_on=\"id\", right_on=\"drink_id\", how=\"left\")\nprint(j.loc[j[\"cups\"].isna(), \"name\"].tolist())", "", DB),
+      { ul: [ "SQL's `NULL` arrives as a missing value in pandas, which `isna()` finds." ] },
+      { h: "Each tool for its part" },
+      run("mix", "SQL sums by day, pandas smooths", HEAD + "sql = \"SELECT day, SUM(cups) AS cups FROM sale GROUP BY day ORDER BY day\"\nday = pd.read_sql_query(sql, con, parse_dates=[\"day\"], index_col=\"day\")\nprint(day.rolling(2).mean().to_string())", "", DB),
+      { ul: [ "`parse_dates` and `index_col` work as in `read_csv`." ] },
+      { h: "Writing a table" },
+      run("tosql", "from a DataFrame to a table", HEAD + "marks = pd.DataFrame({\"name\": [\"Ada\", \"Kai\"], \"score\": [91.0, None]})\nmarks.to_sql(\"mark\", con, index=False)\nprint(con.execute(\"SELECT * FROM mark\").fetchall())", "", DB),
+      { ul: [ "The missing score was stored as `NULL`, which Python shows as `None`.", "`index=False` keeps the row numbers out." ] },
+      run("exists", "when the table is already there", HEAD + "new = pd.DataFrame({\"n\": [1, 2]})\nnew.to_sql(\"t\", con, index=False)\nnew.to_sql(\"t\", con, index=False, if_exists=\"append\")\nprint(con.execute(\"SELECT COUNT(*) FROM t\").fetchone()[0])\nnew.to_sql(\"t\", con, index=False, if_exists=\"replace\")\nprint(con.execute(\"SELECT COUNT(*) FROM t\").fetchone()[0])", "", DB),
+      { ul: [ "`if_exists` is `\"fail\"` by default. `\"append\"` adds rows; `\"replace\"` drops the old table first." ] },
+      { h: "A database in a file" },
+      run("file", "save, close, open again", P`
+import sqlite3
+import pandas as pd
+
+con = sqlite3.connect("shop.db")
+pd.DataFrame({"item": ["pen"], "stock": [40]}).to_sql(
+    "item", con, index=False, if_exists="replace")
+con.commit()
+con.close()
+
+con = sqlite3.connect("shop.db")
+print(pd.read_sql_query("SELECT * FROM item", con).to_string(index=False))
+con.close()`),
+      { ul: [ "`commit()` makes your changes permanent. Closing without it can lose them." ] },
+      page("Under the hood"),
+      { ul: [ "`read_sql_query` asks SQLite for the rows, then builds columns and guesses their types.", "SQLite has no date type, so dates go in as text and come out as text." ] },
+      run("made", "what to_sql created", HEAD + "d = pd.DataFrame({\"day\": pd.to_datetime([\"2026-03-02\"]), \"n\": [3]})\nd.to_sql(\"visit\", con, index=False)\nprint(con.execute(\"SELECT day, n FROM visit\").fetchall())\nback = pd.read_sql_query(\"SELECT * FROM visit\", con)\nprint(back.dtypes.astype(str).to_dict())\nback = pd.read_sql_query(\"SELECT * FROM visit\", con, parse_dates=[\"day\"])\nprint(back[\"day\"].dt.day_name().tolist())", "", DB),
+      page("Pitfalls"),
+      { h: "A query left open — SyntaxError" },
+      run("pit-quote", "the text never ends", HEAD + "df = pd.read_sql_query(\"SELECT * FROM sale, con)", "", DB),
+      { h: "Joining text into SQL: injection" },
+      run("pit-inject", "do not do this: the input rewrites the query", HEAD + "name = \"x' OR '1'='1\"\nbad = \"SELECT * FROM drink WHERE name = '\" + name + \"'\"\nprint(len(pd.read_sql_query(bad, con)))\nsafe = \"SELECT * FROM drink WHERE name = ?\"\nprint(len(pd.read_sql_query(safe, con, params=(name,))))", "", DB),
+      { ul: [ "The joined text asked for every row. The placeholder treated the whole input as one name. This attack is **SQL injection**." ] },
+      { h: "A tuple with no comma — DatabaseError" },
+      run("pit-tuple", "(\"tea\") is just a string", HEAD + "sql = \"SELECT * FROM drink WHERE name = ?\"\nprint(pd.read_sql_query(sql, con, params=(\"tea\")))", "", DB),
+      { h: "A table name that is not there — DatabaseError" },
+      run("pit-table", "sale, not sales", HEAD + "print(pd.read_sql_query(\"SELECT * FROM sales\", con))", "", DB),
+      { h: "A table that already exists — ValueError" },
+      run("pit-exists", "say what you want to happen", HEAD + "drink = pd.read_sql_query(\"SELECT * FROM drink\", con)\ndrink.to_sql(\"drink\", con, index=False)", "", DB),
+      { h: "An extra index column" },
+      run("pit-index", "to_sql writes the index unless told not to", HEAD + "pd.DataFrame({\"n\": [5]}).to_sql(\"t\", con)\nprint(pd.read_sql_query(\"SELECT * FROM t\", con).columns.tolist())", "", DB),
+      page("Choosing"),
+      { table: { head: ["The job", "Better in", "Why"], rows: [["pick rows and columns from a big table", "SQL", "only what you need reaches Python"], ["join and total", "SQL", "the database is built for it"], ["rolling means, reshaping, charts", "pandas", "short to write and easy to check"], ["data already in a DataFrame", "pandas", "no round trip"], ["data that must be kept and shared", "SQL", "it stays in the database"]] } },
+      { ul: [ "A good habit: filter and total in SQL, then shape and draw in pandas." ] },
+      page("Connections"),
+      { ul: [ "**Back:** T1A SQL, A-level Computer Science databases and SQL injection, PA1.6 `groupby`, PA1.7 `merge`.", "**Next:** PA2.3 chooses a chart for the answer.", "**Later:** PA2.6 explores a table you have never seen." ] },
+      page("Good practice"),
+      { ul: [ "Always use placeholders, even for your own values.", "Name the columns you need instead of `SELECT *` when a table is wide.", "Add `ORDER BY` when the order matters: a database promises none without it.", "Close the connection when you finish." ] },
+      page("Practise"),
+      { ul: [ "**Tasks:** *Sales for one drink* and *Save and summarise*." ] },
+      page("Quick reference"),
+      { table: { head: ["You want", "Write"], rows: [["connect", "`sqlite3.connect(\"a.db\")` or `\":memory:\"`"], ["query to a DataFrame", "`pd.read_sql_query(sql, con)`"], ["with values", "`params=(a, b)` with `?`"], ["with names", "`params={\"x\": 1}` with `:x`"], ["dates", "`parse_dates=[\"day\"]`"], ["DataFrame to table", "`df.to_sql(\"t\", con, index=False)`"], ["table exists", "`if_exists=\"append\"` or `\"replace\"`"], ["save and finish", "`con.commit()`, `con.close()`"]] } }
+    ],
+    practice: {
+      predict: [
+        { id: "p1", fs: DB, src: HEAD + "sql = \"SELECT day, cups FROM sale WHERE drink_id = ? AND cups > ?\"\nprint(pd.read_sql_query(sql, con, params=(1, 10))[\"cups\"].tolist())", why: "Tea is drink 1; only sales over 10 cups are kept, 12 and 15.", concepts: ["da-readsql"] },
+        { id: "p2", fs: DB, src: HEAD + "pd.DataFrame({\"a\": [1, 2]}).to_sql(\"t\", con)\nprint(con.execute(\"SELECT * FROM t\").fetchall())", why: "Without index=False the row numbers 0 and 1 are saved too.", concepts: ["da-tosql"] },
+        { id: "p3", fs: DB, src: HEAD + "sql = \"SELECT COUNT(*) AS n, COUNT(s.cups) AS sold FROM drink AS d LEFT JOIN sale AS s ON s.drink_id = d.id\"\nprint(pd.read_sql_query(sql, con).to_string(index=False))", why: "11 sales rows and one juice row make 12; juice has no cups to count.", concepts: ["da-sqlpandas"] }
+      ],
+      fill: [ { id: "f1", q: "Fill the gap so the value is passed safely.", src: HEAD + "sql = \"SELECT name FROM drink WHERE price > @@\"\nprint(pd.read_sql_query(sql, con, params=(2.0,))[\"name\"].tolist())", out: "['coffee', 'cocoa']", answer: "?", fs: DB, concepts: ["da-readsql"] } ],
+      bug: [ { id: "b1", q: "Saving the same two rows twice should leave 2 rows.", src: HEAD + "new = pd.DataFrame({\"n\": [1, 2]})\nfor time in range(2):\n    new.to_sql(\"t\", con, index=False, if_exists=\"append\")\nprint(con.execute(\"SELECT COUNT(*) FROM t\").fetchone()[0])", out: "2", fs: DB, fixedText: "prints 2", why: "append adds the rows each time; replace starts the table again.", concepts: ["da-tosql"] } ]
+    },
+    flashcards: [
+      ["Run a query into a DataFrame?", "`pd.read_sql_query(sql, con)`"],
+      ["Pass values into a query?", "Placeholders and `params=`, never joined text."],
+      ["A tuple with one value?", "`(x,)` with a trailing comma."],
+      ["Keep the row numbers out of a table?", "`to_sql(..., index=False)`"],
+      ["What is stored for a missing value?", "`NULL`"],
+      ["What type does a saved date come back as?", "Text, unless you use `parse_dates`."],
+      ["Where to filter and total a big table?", "In SQL, before it reaches pandas."]
+    ],
+    quiz: [
+      { q: "Which is safe for a name typed by a user?", opts: ["`\"... WHERE name = '\" + name + \"'\"`", "`f\"... WHERE name = '{name}'\"`", "`params=(name,)` with `?`", "`\"... WHERE name = %s\" % name`"], ans: 2, why: "Only a placeholder keeps the value apart from the SQL." },
+      { q: "`to_sql` on a table that exists, with no `if_exists`…", opts: ["raises ValueError", "adds the rows", "replaces the table", "does nothing"], ans: 0, why: "The default is fail." },
+      { q: "Which job fits pandas best?", opts: ["keeping records for years", "choosing 10 rows from millions", "sharing data between programs", "a 7-day rolling mean"], ans: 3, why: "The others are what a database is for." },
+      { q: "A placeholder can stand for…", opts: ["the name of a table after FROM", "a value in a condition", "a column name", "the word SELECT"], ans: 1, why: "Placeholders are values only." }
+    ]
+  });
+
+  K.add({ tasks: {
+    "PA2.2-drink": { lesson: "PA2.2", title: "Sales for one drink", tier: "warm-up", minutes: 12, concepts: ["da-readsql"], requires: ["py-input", "sql-select"],
+      statement: ["`cafe.py` is beside your program, as in the lesson.", "Read a drink's name. Print its sales as a table of `day` and `cups`, oldest first, with `to_string(index=False)`.", "If there are no sales for that name, print `no sales`."],
+      fs: DB,
+      starter: "import pandas as pd\nfrom cafe import connect\n\ncon = connect()\nname = input()\n",
+      examples: [{ stdin: "cocoa", out: "       day  cups\n2026-03-02     6\n2026-03-03     4\n2026-03-04     9" }],
+      hidden: [{ stdin: "juice", out: "no sales" }, { stdin: "x' OR '1'='1", out: "no sales" }, { stdin: "tea", out: "       day  cups\n2026-03-02    12\n2026-03-03    10\n2026-03-04    15\n2026-03-05     9" }],
+      rules: [uses(/params\s*=/, "Pass the name with params=.")],
+      hints: ["Join sale to drink, so you can filter on drink.name.", "WHERE d.name = ? and params=(name,). Add ORDER BY s.day.", "An empty result has len(df) == 0."],
+      answer: P`
+import pandas as pd
+from cafe import connect
+
+con = connect()
+name = input()
+sql = """
+SELECT s.day, s.cups FROM sale AS s JOIN drink AS d ON d.id = s.drink_id
+WHERE d.name = ? ORDER BY s.day
+"""
+df = pd.read_sql_query(sql, con, params=(name,))
+if len(df) == 0:
+    print("no sales")
+else:
+    print(df.to_string(index=False))` },
+    "PA2.2-save": { lesson: "PA2.2", title: "Save and summarise", tier: "core", minutes: 20, concepts: ["da-tosql", "da-sqlpandas"], requires: ["py-input", "pd-readcsv", "sql-group"],
+      statement: ["`marks.csv` is beside your program, with `name`, `form` and `mark`. Some marks are missing.", "Read a pass mark. Save the whole table into a table `mark` in a database in memory.", "Then, with **one SQL query**, print each form's number of passes (mark at or above the pass mark) and their mean to one decimal place, as columns `form`, `n` and `mean`, forms A to Z. Use `to_string(index=False)`. Forms with no passes do not appear."],
+      fs: { "marks.csv": "name,form,mark\nAda,A,91\nKai,B,48\nLin,A,\nMo,B,67\nZed,A,35\nBo,C,40\n" },
+      starter: "import sqlite3\nimport pandas as pd\n\npass_mark = int(input())\ndf = pd.read_csv(\"marks.csv\")\n",
+      examples: [{ stdin: "40", out: "form  n  mean\n   A  1  91.0\n   B  2  57.5\n   C  1  40.0" }],
+      hidden: [{ stdin: "50", out: "form  n  mean\n   A  1  91.0\n   B  1  67.0" }, { stdin: "41", fs: { "marks.csv": "name,form,mark\nP,B,70\nQ,B,75\nR,A,40\nS,A,\n" }, out: "form  n  mean\n   B  2  72.5" }],
+      rules: [uses(/to_sql/, "Save the table with to_sql."), uses(/GROUP\s+BY/i, "Group in SQL."), uses(/params\s*=/, "Pass the pass mark with params=.")],
+      hints: ["df.to_sql(\"mark\", con, index=False) after connect(\":memory:\").", "SELECT form, COUNT(*) AS n, ROUND(AVG(mark), 1) AS mean ... WHERE mark >= ? GROUP BY form ORDER BY form", "A NULL mark fails mark >= ?, so missing marks drop out on their own."],
+      answer: P`
+import sqlite3
+import pandas as pd
+
+pass_mark = int(input())
+df = pd.read_csv("marks.csv")
+con = sqlite3.connect(":memory:")
+df.to_sql("mark", con, index=False)
+sql = """
+SELECT form, COUNT(*) AS n, ROUND(AVG(mark), 1) AS mean FROM mark
+WHERE mark >= ? GROUP BY form ORDER BY form
+"""
+print(pd.read_sql_query(sql, con, params=(pass_mark,)).to_string(index=False))` }
+  } });
+
+  K.add({ cards: {
+    "pa22-param": { lesson: "PA2.2", kind: "write", concepts: ["da-readsql"], vary: function (r) {
+      var xs = some(r, 5, 1, 30), cut = 5 + r(20);
+      var head = "import sqlite3\nimport pandas as pd\n\ncon = sqlite3.connect(\":memory:\")\ncon.execute(\"CREATE TABLE t (n INTEGER)\")\ncon.executemany(\"INSERT INTO t VALUES (?)\", [(x,) for x in [" + xs.join(", ") + "]])\ncut = " + cut + "\n";
+      var want = xs.filter(function (x) { return x > cut; }).sort(function (a, b) { return a - b; });
+      return { prompt: "Print the list of values of `n` above `cut`, smallest first, using a placeholder.", starter: head,
+        cases: [{ stdin: "", out: "[" + want.join(", ") + "]" }], rules: [uses(/params\s*=|execute\([^)]*,\s*\(cut/, "Pass cut as a parameter.")],
+        answer: head + "df = pd.read_sql_query(\"SELECT n FROM t WHERE n > ? ORDER BY n\", con, params=(cut,))\nprint(df[\"n\"].tolist())" }; } },
+    "pa22-save": { lesson: "PA2.2", kind: "predict", concepts: ["da-tosql"], vary: function (r) {
+      var a = some(r, 2, 1, 40), withIndex = r(2);
+      return { prompt: "What does this print?", src: "import sqlite3\nimport pandas as pd\n\ncon = sqlite3.connect(\":memory:\")\npd.DataFrame({\"n\": [" + a.join(", ") + "]}).to_sql(\"t\", con" + (withIndex ? "" : ", index=False") + ")\nprint(con.execute(\"SELECT * FROM t\").fetchall())", why: withIndex ? "The row numbers are saved as a column too." : "index=False keeps only n." }; } },
+    "pa22-which": { lesson: "PA2.2", kind: "write", concepts: ["da-sqlpandas"], vary: function (r) {
+      var names = pick(r, [["pen", "pad"], ["tea", "cake"], ["cat", "dog"]]), xs = some(r, 4, 1, 20);
+      var head = "import pandas as pd\n\ndf = pd.DataFrame({\"item\": [\"" + names[0] + "\", \"" + names[1] + "\", \"" + names[0] + "\", \"" + names[1] + "\"],\n                   \"n\": [" + xs.join(", ") + "]})\n";
+      var t0 = xs[0] + xs[2], t1 = xs[1] + xs[3], order = names[0] < names[1] ? [[names[0], t0], [names[1], t1]] : [[names[1], t1], [names[0], t0]];
+      return { prompt: "`df` is already in memory. Print the totals of `n` for each item as a dictionary. No database is needed.", starter: head,
+        cases: [{ stdin: "", out: "{'" + order[0][0] + "': " + order[0][1] + ", '" + order[1][0] + "': " + order[1][1] + "}" }], rules: [uses(/groupby/, "Use groupby.")],
+        answer: head + "print(df.groupby(\"item\")[\"n\"].sum().to_dict())" }; } }
+  } });
 })();
