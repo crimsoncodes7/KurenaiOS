@@ -15,8 +15,8 @@ the service-worker version). Git holds the rest.
   `5bece3e`). `ai-chat` is deployed as version 6 (images for Gemini, 26 October 2026); the
   `kos_reports` migration `20261012000001` is applied; so is `kos_money`
   (`20261019000001`, 19 October 2026), live since the Money and Goals release.
-- Latest release: sw `kos-mind-2` (22 December 2026, main MERGESHA; immutable
-  IMMUTABLE). Branch `feat/spaces-mind-creatives`;
+- Latest release: sw `kos-mind-2` (22 December 2026, main 193ed111; immutable
+  https://38090139.kurenai-os.pages.dev). Branch `feat/spaces-mind-creatives`;
   smoke257–259, gate 239, invariants 33, 137, 141 and 168:
   **Mind F2, Writing 4–8 and Design 3–4.** 28 lessons, each unit checked by an
   agent that did not write it (123 faults fixed). Mind: every F1 concept
