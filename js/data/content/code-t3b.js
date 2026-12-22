@@ -642,4 +642,568 @@ for (int t = 0; t < texts.Count; t++)
           answer: top + "    var hits = notes\n        .Select(n => (Name: n.Key, Score: Cosine(question, n.Value)))\n        .Where(h => h.Score >= 0.6f)\n        .OrderByDescending(h => h.Score)\n        .Take(" + n + ")\n        .Select(h => h.Name)\n        .ToList();\n    Console.WriteLine(hits.Count == 0 ? \"nothing\" : string.Join(\" \", hits));\n}" + COSINE };
       } }
   } });
+
+  /* ================================================================
+     T3.5 A search over your notes
+     ================================================================ */
+  K.add({ concepts: {
+    "emb-index": { name: "An index of notes", lesson: "T3.5", about: "one vector a note, made once, saved in a file and searched many times" },
+    "emb-update": { name: "Only what changed", lesson: "T3.5", about: "a fingerprint of each text, so only new and changed notes are embedded" },
+    "emb-both": { name: "Words and meaning together", lesson: "T3.5", about: "where plain words win, and joining two rankings" }
+  } });
+
+  var INDEX = C`
+
+record Note(string Id, string Text);
+record Hit(Note Note, float Score);
+
+class NoteIndex(IEmbeddingGenerator<string, Embedding<float>> generator)
+{
+    readonly List<(Note Note, ReadOnlyMemory<float> Vector)> entries = [];
+
+    public async Task AddAsync(IReadOnlyList<Note> notes)
+    {
+        var made = await generator.GenerateAsync(notes.Select(n => n.Text));
+        for (int i = 0; i < notes.Count; i++) entries.Add((notes[i], made[i].Vector));
+    }
+
+    public async Task<List<Hit>> SearchAsync(string question, int top = 3, float floor = 0.5f)
+    {
+        ReadOnlyMemory<float> vector = await generator.GenerateVectorAsync(question);
+        return [.. entries
+            .Select(e => new Hit(e.Note, TensorPrimitives.CosineSimilarity(vector.Span, e.Vector.Span)))
+            .Where(hit => hit.Score >= floor)
+            .OrderByDescending(hit => hit.Score)
+            .Take(top)];
+    }
+}`;
+  var PRINT = C`static string Fingerprint(string text) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(text)))[..12];`;
+
+  lesson("T3.5", {
+    notes: [
+      page("The problem it solves"),
+      { ul: [
+        "A search by meaning needs a vector for every note. Making one costs a call to a model: time, and perhaps money.",
+        "Do that for every note at every search, and the search gets slower with each note you write."
+      ] },
+      run("every", "three questions, and the notes embedded three times", C`var model = new ThemeModel();
+string[] notes = ["Bread needs an hour to rise.", "The match starts at three.", "Revise before the exam.", "My laptop screen is black."];
+
+foreach (string question in new[] { "bake a loaf", "team training", "homework" })
+{
+    var made = await model.GenerateAsync(notes);
+    var vector = await model.GenerateVectorAsync(question);
+    int best = Enumerable.Range(0, notes.Length).MaxBy(i => TensorPrimitives.CosineSimilarity(vector.Span, made[i].Vector.Span));
+    Console.WriteLine($"{question}: {notes[best]}");
+}
+Console.WriteLine($"{model.Texts} texts embedded");` + LIB_COS),
+      { ul: [
+        "The notes had not changed. Their vectors were the same each time.",
+        "So make them once and keep them. A set of notes made ready to be searched is an **index**, like the one at the back of a book.",
+        "`TensorPrimitives` has joined the small library, with the real one's name. The model is still T3.4's stand-in, and what was said there still holds: it shows the code, not how good a real model is."
+      ] },
+      page("Core idea"),
+      run("index", "index once, search many times", C`var model = new ThemeModel();
+var index = new NoteIndex(model);
+await index.AddAsync(
+[
+    new Note("bread", "Bread needs an hour to rise."),
+    new Note("match", "The match starts at three."),
+    new Note("exam", "Revise before the exam."),
+    new Note("bus", "The bus to the exam costs two pounds.")
+]);
+Console.WriteLine($"{model.Texts} texts embedded");
+
+foreach (string question in new[] { "bake a loaf", "study for a test", "the cat next door" })
+{
+    List<Hit> hits = await index.SearchAsync(question);
+    Console.WriteLine($"{question}: {(hits.Count == 0 ? "nothing close" : string.Join(", ", hits.Select(h => $"{h.Note.Id} {h.Score:F2}")))}");
+}
+Console.WriteLine($"{model.Texts} texts embedded");` + INDEX + LIB_COS),
+      { ul: [
+        "`AddAsync` sends all the texts in one call and keeps each note beside its vector.",
+        "`SearchAsync` embeds one short text, the question. Then it scores every note, drops those under the floor, and takes the nearest few.",
+        "Scoring every note is a **linear search** (12.3). For a few thousand notes that is quick, and it misses nothing."
+      ] },
+      page("Rules"),
+      { table: { head: ["What an index keeps", "What it is for"], rows: [
+        ["the note's **id**", "to find the note again. An id stays when the title changes"],
+        ["a **fingerprint** of its text", "to see whether the text has changed since"],
+        ["its **vector**", "to score it"],
+        ["the **model's name**, once", "a new model makes every vector useless (T3.4)"]
+      ] } },
+      { table: { head: ["What happened", "What to do"], rows: [
+        ["a note is new, or its fingerprint differs", "embed it"],
+        ["its fingerprint is the same", "keep the vector you have"],
+        ["the note is gone", "remove its entry, or a search will offer it"],
+        ["the model's name differs", "embed every note again"]
+      ] } },
+      { ul: [ "The notes are the truth. The index is made from them, and can be thrown away and made again at any time." ] },
+      run("hash", "a short text that stands for a long one", C`using System.Security.Cryptography;
+using System.Text;
+
+foreach (string text in new[] { "Bread needs an hour to rise.", "Bread needs an hour to rise.", "Bread needs two hours to rise." })
+    Console.WriteLine($"{Fingerprint(text)}  {text}");
+
+` + PRINT),
+      { ul: [
+        "A **hash** turns any text into a number of a fixed size (12.10). The same text always gives the same one.",
+        "`SHA256` is made so that, in practice, two different texts never share one. Twelve characters of it are plenty here."
+      ] },
+      page("Variations"),
+      { h: "Keep it in a file" },
+      run("save", "the second start embeds no notes", C`using System.Text.Json;
+
+var first = new ThemeModel();
+string[] texts = ["Bread needs an hour to rise.", "The match starts at three."];
+var made = await first.GenerateAsync(texts);
+var index = new Saved("themes-1", [.. texts.Select((t, i) => new Entry(t, made[i].Vector.ToArray()))]);
+
+string temporary = "index.json.tmp";
+await File.WriteAllTextAsync(temporary, JsonSerializer.Serialize(index));
+File.Move(temporary, "index.json", overwrite: true);
+
+// later, in another run
+var model = new ThemeModel();
+Saved again = JsonSerializer.Deserialize<Saved>(await File.ReadAllTextAsync("index.json"))!;
+var question = await model.GenerateVectorAsync("a race");
+var best = again.Entries.MaxBy(e => TensorPrimitives.CosineSimilarity(question.Span, e.Vector))!;
+Console.WriteLine($"{best.Text} ({again.Entries.Count} notes, {model.Texts} text embedded)");
+
+record Entry(string Text, float[] Vector);
+record Saved(string Model, List<Entry> Entries);` + LIB_COS),
+      { ul: [
+        "JSON keeps a `float` exactly: what you read is what you wrote.",
+        "**Write to a second file, then move it over the first.** If the program stops half-way, the old index is still whole.",
+        "An index says a lot about the notes. Keep it where the notes are, and treat it as just as private."
+      ] },
+      { h: "Embed only what changed" },
+      run("changed", "compare fingerprints, then make one call", C`using System.Security.Cryptography;
+using System.Text;
+
+var model = new ThemeModel();
+Dictionary<string, Entry> index = [];
+
+await UpdateAsync([new("bread", "Bread needs an hour to rise."), new("match", "The match starts at three."), new("bus", "The bus is late.")]);
+await UpdateAsync([new("bread", "Bread needs two hours to rise."), new("match", "The match starts at three."), new("exam", "Revise.")]);
+await UpdateAsync([new("bread", "Bread needs two hours to rise."), new("match", "The match starts at three."), new("exam", "Revise.")]);
+
+async Task UpdateAsync(List<Note> notes)
+{
+    int before = model.Texts;
+    List<Note> stale = [.. notes.Where(n => !index.TryGetValue(n.Id, out Entry? e) || e.Hash != Fingerprint(n.Text))];
+    List<string> gone = [.. index.Keys.Except(notes.Select(n => n.Id))];
+
+    if (stale.Count > 0)
+    {
+        var made = await model.GenerateAsync(stale.Select(n => n.Text));
+        for (int i = 0; i < stale.Count; i++)
+            index[stale[i].Id] = new Entry(Fingerprint(stale[i].Text), made[i].Vector.ToArray());
+    }
+    foreach (string id in gone) index.Remove(id);
+    Console.WriteLine($"{model.Texts - before} embedded, {gone.Count} removed, {index.Count} in the index");
+}
+
+` + PRINT + C`
+
+record Note(string Id, string Text);
+record Entry(string Hash, float[] Vector);` + LIB_COS),
+      { ul: [
+        "First run: everything is new. Second: one changed, one new, one gone. Third: nothing to do, and no call at all.",
+        "The vectors are made **before** the index is touched. When the call fails, the old index is still good."
+      ] },
+      { h: "Narrow it down first" },
+      run("filter", "a rule about facts is a Where, not a vector", C`var model = new ThemeModel();
+Note[] notes =
+[
+    new("Biology", new DateOnly(2026, 11, 3), "Revise the cell for the test."),
+    new("Biology", new DateOnly(2026, 9, 14), "Homework: draw a leaf."),
+    new("Maths", new DateOnly(2026, 11, 5), "Test on vectors on Monday.")
+];
+var made = await model.GenerateAsync(notes.Select(n => n.Text));
+var question = await model.GenerateVectorAsync("what do I study for the test");
+
+var hits = notes
+    .Select((note, i) => (Note: note, Vector: made[i].Vector))
+    .Where(x => x.Note.Subject == "Biology" && x.Note.Date >= new DateOnly(2026, 10, 1))
+    .OrderByDescending(x => TensorPrimitives.CosineSimilarity(question.Span, x.Vector.Span));
+foreach (var hit in hits) Console.WriteLine(hit.Note.Text);
+
+record Note(string Subject, DateOnly Date, string Text);` + LIB_COS),
+      { ul: [ "\"Biology notes since October\" is exact. A model would only guess at it. Filter first, then rank what is left." ] },
+      { h: "Where words work better" },
+      run("words", "a code, a name, a word the model does not know", C`var model = new ThemeModel();
+var index = new NoteIndex(model);
+Note[] notes =
+[
+    new("bread", "Bread needs an hour to rise."),
+    new("error", "CS1503: the wrong type was passed to a method."),
+    new("tutor", "Mrs Okafor: room 12 on Tuesday.")
+];
+await index.AddAsync(notes);
+
+foreach (string question in new[] { "loaf", "CS1503", "Okafor" })
+{
+    var meaning = await index.SearchAsync(question);
+    var words = notes.Where(n => n.Text.Contains(question, StringComparison.OrdinalIgnoreCase));
+    Console.WriteLine($"{question}: meaning [{string.Join(" ", meaning.Select(h => h.Note.Id))}], words [{string.Join(" ", words.Select(n => n.Id))}]");
+}` + INDEX + LIB_COS),
+      { ul: [
+        "A real model gives `CS1503` **some** vector, but perhaps one just as near to `CS1061`. For codes, names, numbers and quotes, the letters are the point.",
+        "Words win when the reader knows how the note put it. Meaning wins when they do not."
+      ] },
+      { h: "Use both" },
+      run("both", "join two rankings by place, not by score", C`string[] byMeaning = ["bread", "soup", "match"];
+string[] byWords = ["error", "soup"];
+
+var points = new Dictionary<string, double>();
+foreach (string[] ranking in new[] { byMeaning, byWords })
+    for (int place = 0; place < ranking.Length; place++)
+        points[ranking[place]] = points.GetValueOrDefault(ranking[place]) + 1.0 / (60 + place + 1);
+
+foreach (var (id, score) in points.OrderByDescending(p => p.Value))
+    Console.WriteLine($"{id} {score:F4}");`),
+      { ul: [
+        "A cosine and a count of words cannot be added: they are not on the same scale. Their **places** can.",
+        "Each list gives `1 / (60 + place)` points, and the points are added up. This is **reciprocal rank fusion**. The 60 is the usual choice; it stops first place from deciding everything.",
+        "`soup` was second in both lists, and beats the two that were first in one."
+      ] },
+      { h: "The real library" },
+      cs("a cache in front of the model: Microsoft.Extensions.AI 11.1.0, run in a scratch project", C`using Microsoft.Extensions.AI;
+using Microsoft.Extensions.Caching.Distributed;
+using Microsoft.Extensions.Caching.Memory;
+using Microsoft.Extensions.Options;
+
+var model = new CountingModel();
+IDistributedCache cache = new MemoryDistributedCache(Options.Create(new MemoryDistributedCacheOptions()));
+IEmbeddingGenerator<string, Embedding<float>> generator = new EmbeddingGeneratorBuilder<string, Embedding<float>>(model)
+    .UseDistributedCache(cache)
+    .Build();
+
+await generator.GenerateAsync(["bake a loaf", "team training"]);
+await generator.GenerateAsync(["bake a loaf", "homework"]);
+Console.WriteLine(string.Join(", ", model.Asked));
+
+class CountingModel : IEmbeddingGenerator<string, Embedding<float>>
+{
+    public List<string> Asked { get; } = [];
+
+    public Task<GeneratedEmbeddings<Embedding<float>>> GenerateAsync(IEnumerable<string> values, EmbeddingGenerationOptions? options = null, CancellationToken cancellationToken = default)
+    {
+        var made = new GeneratedEmbeddings<Embedding<float>>();
+        foreach (string value in values)
+        {
+            Asked.Add(value);
+            made.Add(new Embedding<float>(new float[] { value.Length, 1 }));
+        }
+        return Task.FromResult(made);
+    }
+
+    public object? GetService(Type serviceType, object? serviceKey = null) => null;
+    public void Dispose() { }
+}`),
+      txt("what it printed", "bake a loaf, team training, homework"),
+      { ul: [
+        "The cache keeps the vector of every text it has seen. The second call sent only the new text. It is a wrapper round a client, as in T3.1.",
+        "This cache lives in memory and is lost at the end. `IDistributedCache` also has versions that last, in a database or on a server. The package here is `Microsoft.Extensions.Caching.Memory`.",
+        "A cache saves calls. It does not know that a note was deleted, so it does not replace an index."
+      ] },
+      page("Under the hood"),
+      run("size", "one vector of 1,000 numbers, two ways to keep it", C`using System.Runtime.InteropServices;
+using System.Text.Json;
+
+float[] vector = [.. Enumerable.Range(0, 1000).Select(i => (i * 7919 % 1000 - 500) / 997f)];
+byte[] raw = MemoryMarshal.AsBytes(vector.AsSpan()).ToArray();
+Console.WriteLine($"as bytes: {raw.Length}");
+Console.WriteLine($"as JSON:  {JsonSerializer.Serialize(vector).Length}");
+
+float[] back = MemoryMarshal.Cast<byte, float>(raw).ToArray();
+Console.WriteLine(back.SequenceEqual(vector));
+
+int notes = 5000;
+Console.WriteLine($"{notes} notes: {(long)notes * raw.Length / 1_000_000} MB, {(long)notes * vector.Length / 1_000_000} million multiplications a search");`),
+      { ul: [
+        "Five million multiplications take a modern processor a few thousandths of a second. JSON is easy to look at; bytes, in a file or a database's BLOB column, are smaller and faster to read.",
+        "With millions of notes that is no longer so. A **vector database** then keeps a map of near neighbours and looks at a small part. It is much faster, and now and then it misses a good one.",
+        "`Microsoft.Extensions.VectorData` is the .NET interface in front of such stores, as `IChatClient` is in front of models."
+      ] },
+      page("Pitfalls"),
+      { h: "The await left out — CS1061" },
+      run("pit-await", "a Task has no Count", C`var index = new NoteIndex(new ThemeModel());
+await index.AddAsync([new Note("bread", "Bread needs an hour to rise.")]);
+var hits = index.SearchAsync("loaf");
+Console.WriteLine(hits.Count);` + INDEX + LIB_COS),
+      "`var hits = await index.SearchAsync(\"loaf\");`",
+      { h: "Half an index — JsonException" },
+      run("pit-half", "the program was closed while it was writing", C`using System.Text.Json;
+
+string saved = """{"Model":"themes-1","Entries":[{"Text":"Bread","Vector":[1,0,""";
+Saved index = JsonSerializer.Deserialize<Saved>(saved)!;
+Console.WriteLine(index.Entries.Count);
+
+record Entry(string Text, float[] Vector);
+record Saved(string Model, List<Entry> Entries);`),
+      "Write to a second file and move it. And when reading, catch `JsonException` and make the index again: nothing is lost, for the notes are the truth.",
+      { h: "GetHashCode as a fingerprint" },
+      "`text.GetHashCode()` looks right and works all day. But .NET gives a string another number each time the program **starts**. So after every start all notes look changed, and all are embedded again. Use `SHA256`, which never varies.",
+      { h: "The note was deleted, the entry was not" },
+      run("pit-gone", "a search that offers what is no longer there", C`var index = new NoteIndex(new ThemeModel());
+Dictionary<string, string> notes = new() { ["match"] = "The match starts at three.", ["race"] = "The race is on Sunday." };
+await index.AddAsync([.. notes.Select(n => new Note(n.Key, n.Value))]);
+notes.Remove("race");
+
+foreach (Hit hit in await index.SearchAsync("training for a race"))
+    Console.WriteLine(notes[hit.Note.Id]);` + INDEX + LIB_COS),
+      "`KeyNotFoundException`. Remove entries when you update. Also use `TryGetValue` here: a note can vanish between the update and the click.",
+      { h: "A new model, an old index" },
+      "You change the model's name in the settings. The vectors in the file are the old model's, equally long, and every search now returns nonsense with no error. Save the model's name in the index, compare it when you load, and start again when it differs.",
+      page("Choosing"),
+      { table: { head: ["Search", "Good when", "The price"], rows: [
+        ["words (`Contains`)", "names, codes, numbers, exact phrases", "none; misses other wordings"],
+        ["words, weighted (TF-IDF, a full-text index)", "many notes, and the reader uses the note's words", "none; still about spelling (PB3.8)"],
+        ["meaning", "questions in the reader's own words", "a model, an index to keep up to date"],
+        ["both, joined by place", "a search box where people type anything", "two searches and a little code"]
+      ] } },
+      { ul: [ "Begin with words. Write down ten searches that failed. If they failed because of other wording, add meaning." ] },
+      page("Connections"),
+      { ul: [ "**Back:** T3.4 vectors and cosine; 11.1 files; 11.2 JSON; 12.10 hashing; T1.8 indexes in a database, the same idea. PB3.8 does it in Python, with weighted words.", "**Next:** T3.6 a model with no network, so that nothing leaves the machine; T3.10 cutting long notes into pieces, and measuring the search; T3.11 answers from what was found.", "**Project:** *Semantic search over your notes*, in Rider, at the end of this part." ] },
+      page("Good practice"),
+      { ul: [ "Show the note's own words with each hit, so the reader can judge.", "Say \"nothing close\" when that is so.", "Update the index when a note is saved, or at the start. Do not make a search wait for it.", "Keep a list of real searches with the note each should find. Run it after every change (T3.12)." ] },
+      page("Practise"),
+      { ul: [ "**Tasks:** *Index, then ask*, *Only what changed* and *Two rankings, one list*." ] },
+      page("Quick reference"),
+      run("qr", "index, search, floor", C`var index = new NoteIndex(new ThemeModel());
+await index.AddAsync([new Note("bread", "Bread needs an hour."), new Note("bus", "The bus is late.")]);
+List<Hit> hits = await index.SearchAsync("a journey by train", top: 1);
+Console.WriteLine(hits.Count == 0 ? "nothing close" : hits[0].Note.Id);` + INDEX + LIB_COS),
+      { ul: [ "An entry: id, fingerprint, vector. Once for the index: the model's name.", "New or changed: embed. Same: keep. Gone: remove. New model: everything again.", "`Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(text)))`.", "Save: write `index.json.tmp`, then `File.Move(temporary, path, overwrite: true)`.", "Words and meaning: add `1.0 / (60 + place)` from each list." ] },
+      { table: { head: ["Error", "Means", "Page"], rows: [["CS1061", "a property asked of a Task: await it", "Pitfalls"], ["JsonException", "the file is cut short: make the index again", "Pitfalls"], ["KeyNotFoundException", "the index still holds a deleted note", "Pitfalls"]] } }
+    ],
+    practice: {
+      predict: [
+        { id: "p1", src: C`var model = new ThemeModel();
+var index = new NoteIndex(model);
+await index.AddAsync([new Note("a", "bread"), new Note("b", "bus"), new Note("c", "exam")]);
+await index.SearchAsync("loaf");
+await index.SearchAsync("loaf");
+Console.WriteLine($"{model.Calls} calls, {model.Texts} texts");` + INDEX + LIB_COS, why: "Three notes in one call, then one text for each of two questions; nothing here remembers a question.", concepts: ["emb-index"] },
+        { id: "p2", src: C`var index = new Dictionary<string, string> { ["a"] = "H1", ["b"] = "H2", ["c"] = "H3" };
+var notes = new Dictionary<string, string> { ["a"] = "H1", ["b"] = "H9", ["d"] = "H4" };
+Console.WriteLine(string.Join(" ", notes.Where(n => index.GetValueOrDefault(n.Key) != n.Value).Select(n => n.Key)));
+Console.WriteLine(string.Join(" ", index.Keys.Except(notes.Keys)));`, why: "b has another fingerprint and d is new, so both are embedded; c is no longer a note.", concepts: ["emb-update"] },
+        { id: "p3", src: C`string[] meaning = ["x", "y", "z"], words = ["z", "y"];
+var points = new Dictionary<string, int>();
+foreach (string[] ranking in new[] { meaning, words })
+    for (int place = 0; place < ranking.Length; place++)
+        points[ranking[place]] = points.GetValueOrDefault(ranking[place]) + 3 - place;
+Console.WriteLine(string.Join(" ", points.OrderByDescending(p => p.Value).Select(p => $"{p.Key}{p.Value}")));`, why: "With 3, 2 and 1 points for a place: x has 3, y has 2 + 2, z has 1 + 3. The sort leaves equals in the order they came.", concepts: ["emb-both"] }
+      ],
+      fill: [
+        { id: "f1", q: "Fill the gap so that the same text gives the same fingerprint on every day.", src: C`using System.Security.Cryptography;
+using System.Text;
+
+string text = "Revise.";
+Console.WriteLine(Convert.ToHexString(@@.HashData(Encoding.UTF8.GetBytes(text)))[..6]);`, out: "6BD32C", answer: "SHA256", concepts: ["emb-update"] },
+        { id: "f2", q: "Fill the gap so that a far note is not offered.", src: C`var scores = new Dictionary<string, float> { ["bread"] = 0.93f, ["soup"] = 0.71f, ["bus"] = 0.12f };
+var hits = scores.@@(s => s.Value >= 0.5f).OrderByDescending(s => s.Value).Take(3);
+Console.WriteLine(string.Join(" ", hits.Select(h => h.Key)));`, out: "bread soup", answer: "Where", concepts: ["emb-index"] }
+      ],
+      bug: [
+        { id: "b1", q: "The two best hits should be `race match`.", src: C`var scores = new Dictionary<string, float> { ["bus"] = 0.55f, ["match"] = 0.81f, ["soup"] = 0.61f, ["race"] = 0.97f };
+var hits = scores.Where(s => s.Value >= 0.5f).Take(2).OrderByDescending(s => s.Value);
+Console.WriteLine(string.Join(" ", hits.Select(h => h.Key)));`, out: "race match", fixedText: "sort, then take", why: "`Take(2)` took the first two it met, and only those were sorted. Sort all of them first, then take two.", concepts: ["emb-index"] },
+        { id: "b2", q: "The second update changes nothing, so it should print `3 texts`.", src: C`var model = new ThemeModel();
+Dictionary<string, string> seen = [];
+Dictionary<string, string> notes = new() { ["a"] = "bread", ["b"] = "bus", ["c"] = "exam" };
+for (int update = 0; update < 2; update++)
+{
+    List<string> stale = [.. notes.Where(n => !seen.TryGetValue(n.Key, out string? old) || old != n.Value).Select(n => n.Key)];
+    await model.GenerateAsync(stale.Select(id => notes[id]));
+    foreach (string id in stale) seen[id] = id;
+}
+Console.WriteLine($"{model.Texts} texts");` + LIB_COS, out: "3 texts", fixedText: "keeps the text", why: "It keeps the note's id where its text belongs, so every note looks changed. `seen[id] = notes[id];`", concepts: ["emb-update"] }
+      ]
+    },
+    flashcards: [
+      ["What does a search index of vectors keep for each note?", "Its id, a fingerprint of its text, and its vector. Once for the whole index: the model's name."],
+      ["What does one search have to embed?", "Only the question. The notes were embedded when they were indexed."],
+      ["Why keep a fingerprint of each note's text?", "To see which notes have changed, so that only those are embedded again."],
+      ["Why is GetHashCode no use as a saved fingerprint?", "A string's hash code is different each time the program starts. SHA256 is always the same."],
+      ["When must a whole index be made again?", "When the embedding model changes. Its old vectors cannot be compared with new ones."],
+      ["How do you save an index so that a crash cannot spoil it?", "Write to a second file, then move it over the first."],
+      ["When does a search by words beat one by meaning?", "For names, codes, numbers and exact phrases, where the letters are the point."],
+      ["What is reciprocal rank fusion?", "Joining rankings by place: each gives 1 / (60 + place) points to an item, and the points are added."]
+    ],
+    quiz: [
+      { q: "An index holds 500 notes. You edit two and delete one, then update it. How many texts are embedded?", opts: ["500", "3", "2", "499"], ans: 2, why: "The two edited notes. The deleted one only leaves the index." },
+      { q: "Someone searches for \"invoice 20418\" and gets every invoice but that one. The best help?", opts: ["also search by the words", "raise the number of hits", "use longer vectors", "lower the floor"], ans: 0, why: "A number is a thing to match letter by letter. Its meaning is just \"some invoice\"." },
+      { q: "Why not add a cosine of 0.8 to a word count of 3?", opts: ["a cosine may be negative, and a count may not", "3 is a whole number and 0.8 is not", "adding is slower than comparing places", "they are on different scales, so one drowns the other"], ans: 3, why: "Places are on one scale in every list, so those can be joined." },
+      { q: "The index file is damaged. What have you lost?", opts: ["the text of the notes that were in it", "the time it takes to make it again", "the model, which must be downloaded", "the ids and the titles of all the notes"], ans: 1, why: "An index is made from the notes. They are the truth, and it can always be made again." }
+    ]
+  });
+
+  var READ_NOTES = C`List<Note> notes = [];
+string? line;
+while ((line = Console.ReadLine()) is not null && line != "---")
+    notes.Add(new Note(line.Split(": ", 2)[0], line.Split(": ", 2)[1]));
+`;
+  var NOTEBOOK = C`using System.Security.Cryptography;
+using System.Text;
+
+var model = new ThemeModel();
+Dictionary<string, string> notes = [];
+
+`;
+  var BYBOTH = READ_NOTES + C`
+var model = new ThemeModel();
+var made = await model.GenerateAsync(notes.Select(n => n.Text));
+`;
+  var WORDS = C`
+
+static HashSet<string> Words(string text)
+    => [.. text.ToLowerInvariant().Split([' ', '.', ',', '?', '!', ':'], StringSplitOptions.RemoveEmptyEntries).Where(w => w.Length > 3)];
+
+record Note(string Id, string Text);`;
+  K.add({ tasks: {
+    "T3.5-ask": { lesson: "T3.5", title: "Index, then ask", tier: "warm-up", minutes: 15, concepts: ["emb-index"],
+      statement: ["Lines of `ID: TEXT` are notes, up to a line `---`. The lines after it are questions.", "Embed the notes once, in one call. For each question print `QUESTION -> ID ID`: the nearest two notes with a score of at least 0.6, nearest first, the earlier note first when two are equal. Print `QUESTION -> nothing` when there are none.", "At the end print `C calls, T texts`, from the model's `Calls` and `Texts`."],
+      starter: C`var model = new ThemeModel();
+` + READ_NOTES + C`
+
+record Note(string Id, string Text);` + LIB_COS,
+      examples: [{ stdin: "bread: Bread needs an hour to rise.\nbus: The bus to the match is late.\nmatch: The match starts at three.\n---\nbake a loaf\nfootball training\nmy cat", out: "bake a loaf -> bread\nfootball training -> match bus\nmy cat -> nothing\n4 calls, 6 texts" }],
+      hidden: [{ stdin: "a: exam\nb: test\nc: homework\n---\nrevise", out: "revise -> a b\n2 calls, 4 texts" }, { stdin: "trip: Pay for the train ticket\n---", out: "1 calls, 1 texts" }],
+      rules: [uses(/CosineSimilarity/, "Score with TensorPrimitives.CosineSimilarity."), uses(/GenerateAsync\s*\(/, "Embed the notes with one GenerateAsync.", "batch")],
+      hints: ["var made = await model.GenerateAsync(notes.Select(n => n.Text)); before the loop over questions.", "notes.Select((n, i) => (n.Id, Score: TensorPrimitives.CosineSimilarity(vector.Span, made[i].Vector.Span)))", ".Where(h => h.Score >= 0.6f).OrderByDescending(h => h.Score).Take(2). OrderByDescending keeps equals in their order."],
+      answer: C`var model = new ThemeModel();
+` + READ_NOTES + C`
+var made = await model.GenerateAsync(notes.Select(n => n.Text));
+while ((line = Console.ReadLine()) is not null && line != "")
+{
+    var vector = await model.GenerateVectorAsync(line);
+    List<string> ids = [.. notes
+        .Select((n, i) => (n.Id, Score: TensorPrimitives.CosineSimilarity(vector.Span, made[i].Vector.Span)))
+        .Where(h => h.Score >= 0.6f)
+        .OrderByDescending(h => h.Score)
+        .Take(2)
+        .Select(h => h.Id)];
+    Console.WriteLine($"{line} -> {(ids.Count == 0 ? "nothing" : string.Join(" ", ids))}");
+}
+Console.WriteLine($"{model.Calls} calls, {model.Texts} texts");
+
+record Note(string Id, string Text);` + LIB_COS },
+    "T3.5-changed": { lesson: "T3.5", title: "Only what changed", tier: "core", minutes: 25, concepts: ["emb-update", "emb-index"],
+      statement: ["Keep an index in step with a notebook. The commands are:", "`put ID TEXT` saves a note, new or changed. `del ID` deletes one. Neither touches the index or the model, and neither prints.", "`update` brings the index into step and prints `N new, C changed, R removed, K kept`. Embed only the new and changed notes, together in one call, and make no call when there are none. A note deleted and put back with the same text before an update is kept.", "At the end print `C calls, T texts`. Keep a `SHA256` fingerprint in the index, not the text."],
+      starter: NOTEBOOK + PRINT + LIB_COS,
+      examples: [{ stdin: "put bread Bake bread\nput bus The bus is late\nupdate\nput bread Bake a loaf\nput exam Revise\ndel bus\nupdate\nupdate", out: "2 new, 0 changed, 0 removed, 0 kept\n1 new, 1 changed, 1 removed, 0 kept\n0 new, 0 changed, 0 removed, 2 kept\n2 calls, 4 texts" }],
+      hidden: [{ stdin: "update\nput a bread\nput a loaf\nput a bread\nupdate\ndel a\nput a bread\nupdate\ndel a\nupdate", out: "0 new, 0 changed, 0 removed, 0 kept\n1 new, 0 changed, 0 removed, 0 kept\n0 new, 0 changed, 0 removed, 1 kept\n0 new, 0 changed, 1 removed, 0 kept\n1 calls, 1 texts" }, { stdin: "put a one\nput b two\nput c three\nupdate\nput b deux\nput a one\ndel zzz\nupdate", out: "3 new, 0 changed, 0 removed, 0 kept\n0 new, 1 changed, 0 removed, 2 kept\n2 calls, 4 texts" }],
+      rules: [uses(/Fingerprint\s*\([\s\S]*Fingerprint\s*\(/, "Compare fingerprints made with SHA256.", "hash")],
+      hints: ["string[] parts = line.Split(' ', 3); then switch on parts[0]. Two dictionaries: notes (id to text) and index (id to a record with a hash and a vector).", "At update: isNew = ids of notes not in the index; changed = in both with another fingerprint; gone = index.Keys.Except(notes.Keys).ToList().", "List<string> stale = [.. isNew, .. changed]; if (stale.Count > 0) await model.GenerateAsync(stale.Select(id => notes[id])); then store each, then remove the gone ones."],
+      answer: NOTEBOOK + C`Dictionary<string, Entry> index = [];
+string? line;
+while ((line = Console.ReadLine()) is not null && line != "")
+{
+    string[] parts = line.Split(' ', 3);
+    switch (parts[0])
+    {
+        case "put": notes[parts[1]] = parts[2]; break;
+        case "del": notes.Remove(parts[1]); break;
+        case "update": await UpdateAsync(); break;
+    }
+}
+Console.WriteLine($"{model.Calls} calls, {model.Texts} texts");
+
+async Task UpdateAsync()
+{
+    List<string> isNew = [.. notes.Keys.Except(index.Keys)];
+    List<string> changed = [.. notes.Keys.Where(id => index.TryGetValue(id, out Entry? e) && e.Hash != Fingerprint(notes[id]))];
+    List<string> gone = [.. index.Keys.Except(notes.Keys)];
+    List<string> stale = [.. isNew, .. changed];
+    if (stale.Count > 0)
+    {
+        var made = await model.GenerateAsync(stale.Select(id => notes[id]));
+        for (int i = 0; i < stale.Count; i++)
+            index[stale[i]] = new Entry(Fingerprint(notes[stale[i]]), made[i].Vector.ToArray());
+    }
+    foreach (string id in gone) index.Remove(id);
+    Console.WriteLine($"{isNew.Count} new, {changed.Count} changed, {gone.Count} removed, {index.Count - stale.Count} kept");
+}
+
+` + PRINT + C`
+
+record Entry(string Hash, float[] Vector);` + LIB_COS },
+    "T3.5-both": { lesson: "T3.5", title: "Two rankings, one list", tier: "stretch", minutes: 30, concepts: ["emb-both", "emb-index"],
+      statement: ["Notes come as `ID: TEXT` up to `---`, then questions. Make two rankings for each question.", "**Meaning:** the notes with a cosine of at least 0.5, highest first. **Words:** the notes that share a word with the question, by how many they share, most first. The starter's `Words` gives a text's words, leaving out short ones. In both, equals stay in the order of the notes.", "Join them with `1.0 / (60 + place)`, where the first place is 1. Print `QUESTION -> ID ID ID`: at most three notes, most points first, and equals in the order of the notes. Print `nothing` when both rankings are empty."],
+      starter: BYBOTH + WORDS + LIB_COS,
+      examples: [{ stdin: "bread: Bread needs an hour to rise.\nerror: CS1503: the wrong type for a method.\nsoup: A soup recipe from Mrs Okafor.\ntutor: Mrs Okafor teaches in room twelve.\n---\nloaf\nCS1503\nthat recipe by Okafor\ncat", out: "loaf -> bread soup\nCS1503 -> error\nthat recipe by Okafor -> soup bread tutor\ncat -> nothing" }],
+      hidden: [{ stdin: "a: The train to Leeds\nb: A bus to Hull\nc: Leeds market\nd: The road to Leeds market\n---\nLeeds market by train\nHull", out: "Leeds market by train -> a d b\nHull -> b" }, { stdin: "one: Revise history\ntwo: History homework about Rome\nthree: Rome\nfour: Exam\n---\nhomework about Rome", out: "homework about Rome -> two one three" }],
+      rules: [uses(/60/, "Give 1.0 / (60 + place) points.", "points")],
+      hints: ["Make each ranking a List<int> of places in notes. Meaning: Enumerable.Range(0, notes.Count).Where(…).OrderByDescending(…).ToList().", "Words: int shared = Words(question).Intersect(Words(notes[i].Text)).Count(); keep those over 0.", "double[] points = new double[notes.Count]; for each ranking, points[ranking[p]] += 1.0 / (60 + p + 1). Then take the i with points[i] > 0, highest first."],
+      answer: BYBOTH + C`while ((line = Console.ReadLine()) is not null && line != "")
+{
+    var vector = await model.GenerateVectorAsync(line);
+    float[] close = [.. made.Select(m => TensorPrimitives.CosineSimilarity(vector.Span, m.Vector.Span))];
+    int[] shared = [.. notes.Select(n => Words(line).Intersect(Words(n.Text)).Count())];
+    IEnumerable<int> all = Enumerable.Range(0, notes.Count);
+
+    List<int> meaning = [.. all.Where(i => close[i] >= 0.5f).OrderByDescending(i => close[i])];
+    List<int> words = [.. all.Where(i => shared[i] > 0).OrderByDescending(i => shared[i])];
+
+    double[] points = new double[notes.Count];
+    foreach (List<int> ranking in new[] { meaning, words })
+        for (int p = 0; p < ranking.Count; p++)
+            points[ranking[p]] += 1.0 / (60 + p + 1);
+
+    List<string> best = [.. all.Where(i => points[i] > 0).OrderByDescending(i => points[i]).Take(3).Select(i => notes[i].Id)];
+    Console.WriteLine($"{line} -> {(best.Count == 0 ? "nothing" : string.Join(" ", best))}");
+}` + WORDS + LIB_COS }
+  } });
+
+  /* ================================================================
+     retrieval cards for T3.5
+     ================================================================ */
+  K.add({ cards: {
+    "t3b-texts": { title: "How many texts were embedded?", lesson: "T3.5", concepts: ["emb-index"], kind: "predict",
+      vary: function (r) {
+        var pool = ["bread", "bus", "exam", "race", "laptop", "money"], n = 2 + r(4), q = 1 + r(3), more = r(2), qs = ["loaf", "journey", "lesson"].slice(0, q);
+        var notes = pool.slice(0, n).map(function (x) { return "new Note(\"" + x + "\", \"" + x + "\")"; });
+        return { prompt: "What does this print?", label: n + " notes, " + q + " question" + (q === 1 ? "" : "s") + (more ? ", one note added" : ""), params: [],
+          src: "var model = new ThemeModel();\nvar index = new NoteIndex(model);\nawait index.AddAsync([" + notes.join(", ") + "]);\n" + (more ? "await index.AddAsync([new Note(\"trip\", \"a trip\")]);\n" : "") + "foreach (string question in new[] { " + qs.map(function (x) { return "\"" + x + "\""; }).join(", ") + " })\n{\n    List<Hit> hits = await index.SearchAsync(question, top: 1);\n    Console.WriteLine($\"{question}: {(hits.Count == 0 ? \"nothing\" : hits[0].Note.Id)}\");\n}\nConsole.WriteLine($\"{model.Calls} calls, {model.Texts} texts\");" + INDEX + LIB_COS,
+          hint: "AddAsync sends all its notes in one call. Each search sends one text, the question. The lists are at the end of the program." };
+      } },
+    "t3b-stale": { title: "New, changed, gone", lesson: "T3.5", concepts: ["emb-update"], kind: "write",
+      vary: function (r) {
+        var ids = ["a", "b", "c", "d", "e"], kind = ["note", "page", "card", "recipe"][r(4)];
+        function set(miss, bump) { return ids.filter(function (x) { return miss.indexOf(x) < 0; }).map(function (x) { return x + "=" + x.toUpperCase() + (bump.indexOf(x) >= 0 ? 2 : 1); }); }
+        var k = r(5), was = set([ids[k]], []), n1 = set([ids[(k + 1) % 5]], [ids[(k + 2) % 5]]), n2 = set([ids[k]], []);
+        function out(now) {
+          var o = {}, m = {}; was.forEach(function (x) { o[x[0]] = x.slice(2); }); now.forEach(function (x) { m[x[0]] = x.slice(2); });
+          var e = Object.keys(m).filter(function (x) { return o[x] !== m[x]; }), g = Object.keys(o).filter(function (x) { return !(x in m); });
+          return "embed: " + (e.join(" ") || "none") + "\nremove: " + (g.join(" ") || "none");
+        }
+        var top = "Dictionary<string, string> index = Read(Console.ReadLine() ?? \"\");\nDictionary<string, string> now = Read(Console.ReadLine() ?? \"\");\n";
+        var read = "\n\nstatic Dictionary<string, string> Read(string line)\n    => line.Split(' ', StringSplitOptions.RemoveEmptyEntries).ToDictionary(x => x.Split('=')[0], x => x.Split('=')[1]);";
+        return { prompt: "The first line is an index, `ID=FINGERPRINT` for each " + kind + ". The second is how they are now. Print `embed: ` and the ids that are new or changed, then `remove: ` and the ids that are gone, each in the order they came. Print `none` for an empty list.",
+          label: "each " + kind + "'s fingerprint, then and now", params: [kind],
+          starter: top + read,
+          cases: [{ stdin: was.join(" ") + "\n" + n1.join(" "), out: out(n1) }, { stdin: was.join(" ") + "\n" + n2.join(" "), out: out(n2) }],
+          hint: "now.Where(n => index.GetValueOrDefault(n.Key) != n.Value) and index.Keys.Except(now.Keys)",
+          answer: top + "Show(\"embed\", now.Where(n => index.GetValueOrDefault(n.Key) != n.Value).Select(n => n.Key));\nShow(\"remove\", index.Keys.Except(now.Keys));\n\nstatic void Show(string what, IEnumerable<string> ids)\n{\n    string list = string.Join(\" \", ids);\n    Console.WriteLine($\"{what}: {(list == \"\" ? \"none\" : list)}\");\n}" + read };
+      } },
+    "t3b-fuse": { title: "Join two rankings", lesson: "T3.5", concepts: ["emb-both"], kind: "write",
+      vary: function (r) {
+        var n = 2 + r(2), c = pick(r, [60, 50, 100]);
+        var sets = [["bread soup match", "error soup"], ["x y z", "z w"], ["one two three four", "three one"], ["a b", ""], ["p q r", "s q p"], ["k", "m k"]];
+        var s = r(6), use = [sets[s], sets[(s + 1) % 6], sets[(s + 3) % 6]];
+        function out(p) { var pts = {}, ord = []; p.forEach(function (l) { l.split(" ").filter(Boolean).forEach(function (x, i) { if (!(x in pts)) { pts[x] = 0; ord.push(x); } pts[x] += 1 / (c + i + 1); }); }); return ord.slice().sort(function (a, b) { return pts[b] - pts[a] || ord.indexOf(a) - ord.indexOf(b); }).slice(0, n).join(" "); }
+        var top = "string[] byMeaning = (Console.ReadLine() ?? \"\").Split(' ', StringSplitOptions.RemoveEmptyEntries);\nstring[] byWords = (Console.ReadLine() ?? \"\").Split(' ', StringSplitOptions.RemoveEmptyEntries);\n";
+        return { prompt: "Two lines are two rankings, best first. Give `1.0 / (" + c + " + place)` points for each place, the first place being 1, and add up. Print the best " + n + " with spaces between. Equals stay in the order you first met them, the first line first.",
+          label: "the best " + n + ", with " + c, params: [String(n), String(c)],
+          starter: top,
+          cases: use.map(function (p) { return { stdin: p.join("\n"), out: out(p) }; }),
+          rules: [uses(/OrderByDescending|Sort/, "Sort by the points.")],
+          hint: "points[id] = points.GetValueOrDefault(id) + 1.0 / (" + c + " + i + 1); then OrderByDescending and Take(" + n + ").",
+          answer: top + "var points = new Dictionary<string, double>();\nforeach (string[] ranking in new[] { byMeaning, byWords })\n    for (int i = 0; i < ranking.Length; i++)\n        points[ranking[i]] = points.GetValueOrDefault(ranking[i]) + 1.0 / (" + c + " + i + 1);\nConsole.WriteLine(string.Join(\" \", points.OrderByDescending(p => p.Value).Take(" + n + ").Select(p => p.Key)));" };
+      } }
+  } });
 })();
