@@ -607,4 +607,499 @@ static IEnumerable<List<string>> InBatches(IEnumerable<string> xs, int size)
           hint: "Follow state and i from call to call. State 2 is the end: it never leaves it." };
       } }
   } });
+
+  /* ================================================================
+     D1.2 Deferred execution
+     ================================================================ */
+  /* a source that counts: walks begun and items read */
+  var METER = C`
+
+class Meter(int count)
+{
+    public int Walks, Read;
+    public IEnumerable<int> Items()
+    {
+        Walks++;
+        for (int i = 1; i <= count; i++) { Read++; yield return i; }
+    }
+}`;
+  K.add({ concepts: {
+    "streaming-buffering": { name: "Streaming and buffering", lesson: "D1.2", about: "which operators read one item, and which read them all first" },
+    "re-enumeration": { name: "Counting the walks", lesson: "D1.2", about: "every use of a query walks the source again" },
+    "deferred-lifetime": { name: "Queries and their source", lesson: "D1.2", about: "errors and closed files show up when the query runs" },
+    "one-shot": { name: "Sequences you can walk once", lesson: "D1.2", about: "a reader or a queue is empty the second time" }
+  } });
+  lesson("D1.2", {
+    notes: [
+      page("The problem it solves"),
+      { ul: [
+        "9.10 gave the rule: a query is a recipe, and it runs when something enumerates it. `ToList()` runs it now.",
+        "That leaves questions which decide whether real code is right and quick. In what **order** do the steps run? How much of the source is **read** before the first answer? How many times is it **walked**? What if the file behind it is already **closed**?",
+        "This lesson answers each one by counting, so you can check any query yourself."
+      ] },
+      page("Core idea"),
+      run("trace", "one item travels the whole chain before the next one starts", C`var marks = new[] { 40, 85, 62 };
+
+var streamed = marks
+    .Where(m => { Console.Write($"test {m} · "); return m >= 60; })
+    .Select(m => { Console.Write($"grade {m} · "); return m + "%"; });
+foreach (string s in streamed) Console.WriteLine($"got {s}");
+
+Console.WriteLine("-- now sorted --");
+foreach (string s in streamed.OrderBy(s => s)) Console.WriteLine($"got {s}");`),
+      { ul: [
+        "First loop: 40 is tested and dropped, then 85 is tested, graded and **handed out** before 62 is touched. `Where` and `Select` **stream**.",
+        "Second loop: every item is tested and graded before the first one comes out. `OrderBy` **buffers**: it cannot know the smallest until it has seen them all."
+      ] },
+      run("meter", "how much of a thousand items does each ending read?", C`Show("First()", xs => xs.First());
+Show("Any(x > 5)", xs => xs.Any(x => x > 5));
+Show("Take(3)", xs => xs.Take(3).Count());
+Show("Max()", xs => xs.Max());
+Show("OrderBy, First()", xs => xs.OrderBy(x => -x).First());
+
+void Show(string name, Func<IEnumerable<int>, object> ending)
+{
+    var meter = new Meter(1000);
+    object answer = ending(meter.Items());
+    Console.WriteLine($"{name,-17} -> {answer,-5} read {meter.Read}");
+}` + METER),
+      { ul: [
+        "`Meter` is a source that counts. `Walks` goes up when a walk starts; `Read` goes up for each item handed out.",
+        "Use one like it whenever you wonder what a query costs."
+      ] },
+      page("Rules"),
+      { table: { head: ["Kind", "Before its first item it reads", "Operators"], rows: [
+        ["**streaming**", "only what it needs", "`Where`, `Select`, `SelectMany`, `Take`, `Skip`, `Concat`, `Zip`, `Distinct`, `Chunk`"],
+        ["**buffering**", "the whole source", "`OrderBy`, `ThenBy`, `Reverse`, `GroupBy`, `TakeLast`"],
+        ["**two inputs**", "all of the second, one at a time from the first", "`Except`, `Intersect`, `Join`"],
+        ["**immediate**", "(it is not deferred at all)", "`ToList`, `ToDictionary`, `ToLookup`, `Count`, `Sum`, `First`, `Any`"]
+      ] } },
+      run("reads", "items read before the first one comes out", C`Show("Where", xs => xs.Where(x => x > 0));
+Show("Skip(3)", xs => xs.Skip(3));
+Show("Distinct", xs => xs.Distinct());
+Show("Chunk(4)", xs => xs.Chunk(4));
+Show("Reverse", xs => xs.Reverse());
+Show("GroupBy", xs => xs.GroupBy(x => x % 2));
+Show("Except, first input", xs => xs.Except(new[] { 1 }));
+Show("Except, second input", xs => new[] { 11 }.Except(xs));
+
+void Show<T>(string name, Func<IEnumerable<int>, IEnumerable<T>> op)
+{
+    var meter = new Meter(10);
+    using var walk = op(meter.Items()).GetEnumerator();
+    walk.MoveNext();
+    Console.WriteLine($"{name,-21} {meter.Read}");
+}` + METER),
+      { ul: [
+        "`Distinct` streams, but it remembers every item it has seen: it reads little and still uses memory.",
+        "A buffering operator over an **endless** source never gives its first item.",
+        "Every enumeration starts again at the source. Nothing is remembered between two walks.",
+        "An exception in a lambda, or in the source, appears where the query is **enumerated**, not where it is written.",
+        "How often a lambda is called is **not promised**. Never put work that must happen inside one (see *Under the hood*)."
+      ] },
+      page("Variations"),
+      { h: "A parameter that is walked twice" },
+      run("twice", "two endings are two walks; one ToList makes it one", C`var a = new Meter(4);
+Console.WriteLine($"{SpreadTwice(a.Items())} after {a.Walks} walks, {a.Read} read");
+var b = new Meter(4);
+Console.WriteLine($"{SpreadOnce(b.Items())} after {b.Walks} walk, {b.Read} read");
+
+static int SpreadTwice(IEnumerable<int> xs) => xs.Max() - xs.Min();
+
+static int SpreadOnce(IEnumerable<int> xs)
+{
+    var held = xs.ToList();
+    return held.Max() - held.Min();
+}` + METER),
+      { ul: [
+        "A method given an `IEnumerable<T>` cannot tell a list from a slow query. If it needs the items twice, it should hold them once.",
+        "Rider marks the first version \"Possible multiple enumeration\"."
+      ] },
+      { h: "The size, only if it is free" },
+      run("count", "TryGetNonEnumeratedCount never walks the source", C`var list = new List<int> { 5, 8, 13 };
+var query = list.Where(x => x > 6);
+
+Console.WriteLine(list.TryGetNonEnumeratedCount(out int n) ? $"list: {n}" : "list: unknown");
+Console.WriteLine(query.TryGetNonEnumeratedCount(out n) ? $"query: {n}" : "query: unknown without walking it");`),
+      { h: "Filter before you sort" },
+      run("order", "the same answer, with fewer sort keys worked out", C`var words = new[] { "fig", "banana", "kiwi", "apple", "plum", "pear", "cherry", "date" };
+int keys = 0;
+string Key(string w) { keys++; return w; }
+
+var late = words.OrderBy(Key).Where(w => w.Length == 4).ToList();
+Console.WriteLine($"{string.Join(" ", late)}: {keys} keys");
+keys = 0;
+var early = words.Where(w => w.Length == 4).OrderBy(Key).ToList();
+Console.WriteLine($"{string.Join(" ", early)}: {keys} keys");`),
+      { h: "Read once, use many times, and still be lazy" },
+      run("replay", "Replay keeps what it has read and only goes further when asked", C`var meter = new Meter(1000);
+var items = new Replay<int>(meter.Items());
+
+Console.WriteLine($"{items.Take(3).Sum()} · read {meter.Read}");
+Console.WriteLine($"{items.Take(3).Max()} · read {meter.Read}");
+Console.WriteLine($"{items.First(x => x > 4)} · read {meter.Read}");
+Console.WriteLine($"walks of the source: {meter.Walks}");
+
+class Replay<T>(IEnumerable<T> source) : IEnumerable<T>
+{
+    private readonly List<T> held = new();
+    private readonly IEnumerator<T> walk = source.GetEnumerator();
+
+    public IEnumerator<T> GetEnumerator()
+    {
+        for (int i = 0; ; i++)
+        {
+            if (i == held.Count)
+            {
+                if (!walk.MoveNext()) yield break;
+                held.Add(walk.Current);
+            }
+            yield return held[i];
+        }
+    }
+    System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator() => GetEnumerator();
+}` + METER),
+      { ul: [
+        "`ToList()` reads everything at once. `Replay` reads as far as the furthest caller has gone.",
+        "It keeps one walk of the source open, so a finished version would dispose it. It is also not safe for two threads."
+      ] },
+      { h: "The same idea for one value: Lazy<T>" },
+      run("lazy", "worked out on first use, then kept", C`var report = new Lazy<string>(() =>
+{
+    Console.WriteLine("(building the report)");
+    return "42 pages";
+});
+Console.WriteLine($"built yet? {report.IsValueCreated}");
+Console.WriteLine(report.Value);
+Console.WriteLine(report.Value);`),
+      page("Under the hood"),
+      { ul: [ "Each operator is an iterator (D1.1) that holds the one before it. Asking the last for an item makes it ask the one inside, and so on down to the source." ] },
+      run("pull", "a request goes in, an item comes out, one at a time", C`IEnumerable<int> source = new[] { 1, 2 };
+var chain = Stage("outer", Stage("inner", source));
+foreach (int x in chain) Console.WriteLine($"   the loop gets {x}");
+
+static IEnumerable<int> Stage(string name, IEnumerable<int> before)
+{
+    Console.WriteLine($"{name}: asked");
+    foreach (int x in before)
+    {
+        Console.WriteLine($"{name}: passing on {x}");
+        yield return x;
+        Console.WriteLine($"{name}: asked again");
+    }
+    Console.WriteLine($"{name}: no more");
+}`),
+      { h: "The library takes short cuts" },
+      run("shortcuts", "sometimes your lambda is not called at all", C`var list = new List<int> { 5, 3, 9, 1 };
+int calls = 0;
+
+int size = list.OrderBy(x => { calls++; return x; }).Count();
+Console.WriteLine($"OrderBy then Count: {size}, {calls} keys");
+
+calls = 0;
+int fourth = list.Select(x => { calls++; return x * 2; }).Skip(3).First();
+Console.WriteLine($"Select then Skip(3): {fourth}, {calls} call(s)");`),
+      { ul: [
+        "Sorting does not change how many there are, so `Count()` asks the list. `Skip(3)` on a list goes straight to index 3.",
+        "This is how .NET 10 behaves. It has changed between versions and may change again: the **answer** is promised, the number of calls is not."
+      ] },
+      page("Pitfalls"),
+      { h: "A query has no index — CS0021" },
+      run("pit-index", "an IEnumerable<int> can only be walked", C`var big = new[] { 5, 12, 30 }.Where(x => x > 10);
+Console.WriteLine(big[0]);`),
+      "Use `First()` or `ElementAt(0)` for one item, and `ToList()` first if you need several. For the same reason `List<int> big = …Where(…);` is CS0266: a query is not a list.",
+      { h: "The file is closed before the query runs — ObjectDisposedException" },
+      run("pit-closed", "the using ends when the method returns; the query has not started", C`foreach (string line in LongLines("ox\nzebra\nhorse")) Console.WriteLine(line);
+
+static IEnumerable<string> LongLines(string text)
+{
+    using var reader = new StringReader(text);
+    return Lines(reader).Where(l => l.Length > 3);
+}
+
+static IEnumerable<string> Lines(TextReader reader)
+{
+    while (reader.ReadLine() is string line) yield return line;
+}`),
+      "Two ways out. End with `.ToList()` inside the `using`, or make `LongLines` an iterator itself (`foreach … yield return`), so that the `using` stays open until the walk ends.",
+      { h: "New objects on every walk" },
+      run("pit-objects", "the marks were given to players nobody kept", C`var players = new[] { "Ada", "Kai" }.Select(name => new Player(name));
+foreach (var p in players) p.Score = 10;
+Console.WriteLine(players.Sum(p => p.Score));
+
+class Player(string name)
+{
+    public string Name => name;
+    public int Score;
+}`),
+      "`Select` makes two new players for the loop and two more for `Sum`. A query that creates objects should end in `ToList()`.",
+      { h: "try around the wrong line — DivideByZeroException" },
+      run("pit-try", "nothing goes wrong inside this try", C`IEnumerable<int> shares = new int[0];
+try
+{
+    shares = new[] { 4, 0 }.Select(people => 100 / people);
+}
+catch (DivideByZeroException)
+{
+    Console.WriteLine("handled");
+}
+foreach (int s in shares) Console.WriteLine(s);`),
+      "The division happens in the `foreach`. Put the `try` around the enumeration, or force the query inside it with `ToList()`.",
+      page("Choosing"),
+      { table: { head: ["You need", "Use"], rows: [
+        ["one pass over the items", "the query as it is"],
+        ["several passes, a count or an index", "`ToList()` once, then the list"],
+        ["to look someone up many times", "`ToDictionary()` or `ToLookup()` once"],
+        ["several passes over something slow, and maybe not all of it", "a caching sequence such as `Replay`"],
+        ["one expensive value that may not be needed", "`Lazy<T>`"]
+      ] } },
+      page("Connections"),
+      { ul: [
+        "**Back:** 9.10 deferred execution; D1.1 what `MoveNext` and `Dispose` do; 6.4 `using` and `finally`.",
+        "**Next:** D1.14 builds these operators; T1.13 a database query is deferred too, and each walk is another trip to the database.",
+        "**AQA:** 4.12 functional programming: `map` and `filter`, with the order of evaluation made visible."
+      ] },
+      page("Good practice"),
+      { ul: [
+        "Return `IReadOnlyList<T>` when the work is done, and `IEnumerable<T>` when it is still to do. The type then tells the caller.",
+        "Filter first, sort late, `Take` before anything costly.",
+        "Keep lambdas free of side effects. The ones here count only so that you can see."
+      ] },
+      page("Practise"),
+      { ul: [ "**Tasks:** *Three answers, one walk*, *Label only what is shown* and *Your own replay*." ] },
+      page("Quick reference"),
+      run("qr", "streaming, buffering, and a snapshot", C`var meter = new Meter(100);
+var query = meter.Items().Where(x => x % 2 == 0);
+Console.WriteLine($"{query.First()} read {meter.Read}");
+var held = query.ToList();
+Console.WriteLine($"{held.Count} {held[^1]} walks {meter.Walks}");` + METER),
+      { ul: [
+        "Streams: `Where`, `Select`, `Take`, `Skip`, `Distinct`. Buffers: `OrderBy`, `GroupBy`, `Reverse`.",
+        "Every ending (`Count`, `foreach`, `First`) is another walk.",
+        "Errors and closed files show up at the walk.",
+        "`ToList()` keeps the items · `Lazy<T>` keeps one value · `TryGetNonEnumeratedCount` never walks."
+      ] },
+      { table: { head: ["Error", "Means", "Page"], rows: [
+        ["CS0021", "`[ ]` used on a query", "Pitfalls"],
+        ["CS0266", "a query assigned to a `List<T>`: add `.ToList()`", "Pitfalls"],
+        ["ObjectDisposedException", "the source was closed before the query ran", "Pitfalls"]
+      ] } }
+    ],
+    practice: {
+      predict: [
+        { id: "p1", src: C`var q = new[] { 1, 2, 3, 4 }
+    .Where(x => { Console.Write($"w{x} "); return x % 2 == 0; })
+    .Select(x => { Console.Write($"s{x} "); return x * 10; });
+Console.WriteLine(q.First());`, why: "1 is tested and dropped; 2 is tested, selected and handed out, and First stops there.", concepts: ["streaming-buffering"] },
+        { id: "p2", src: C`int walks = 0;
+var q = Source().Where(x => x > 1);
+if (q.Any()) Console.Write(q.Count() + " ");
+foreach (int x in q) Console.Write(x + " ");
+Console.WriteLine($"walks {walks}");
+
+IEnumerable<int> Source() { walks++; yield return 1; yield return 2; yield return 3; }`, why: "Any, Count and the foreach each start the source again: three walks.", concepts: ["re-enumeration"] },
+        { id: "p3", src: C`var queue = new Queue<int>(new[] { 7, 8, 9 });
+var q = Drain(queue);
+Console.WriteLine($"{q.Take(1).Sum()} {q.Count()} {q.Count()}");
+
+static IEnumerable<int> Drain(Queue<int> q) { while (q.Count > 0) yield return q.Dequeue(); }`, why: "Each walk uses up the queue: the first takes 7, the second the other two, and nothing is left for the third.", concepts: ["one-shot"] }
+      ],
+      fill: [
+        { id: "f1", q: "Fill the gap so the source is walked only once.", src: C`int walks = 0;
+var held = Source().Select(x => x * 2).@@;
+int total = held.Sum() + held.Max();
+Console.WriteLine($"{total} after {walks} walk");
+
+IEnumerable<int> Source() { walks++; yield return 3; yield return 4; }`, out: "22 after 1 walk", answer: "ToList()", concepts: ["re-enumeration"] },
+        { id: "f2", q: "Fill the gap so the lines are read before the reader closes.", src: C`foreach (string s in Shout("hey\nyou")) Console.WriteLine(s);
+
+static IEnumerable<string> Shout(string text)
+{
+    using var reader = new StringReader(text);
+    return Lines(reader).Select(l => l.ToUpper()).@@;
+}
+
+static IEnumerable<string> Lines(TextReader r) { while (r.ReadLine() is string s) yield return s; }`, out: "HEY\nYOU", answer: "ToList()", concepts: ["deferred-lifetime"] }
+      ],
+      bug: [
+        { id: "b1", q: "Every account gets 5, so the total should be 15.", src: C`var accounts = Enumerable.Range(1, 3).Select(id => new Account(id));
+foreach (var a in accounts) a.Balance += 5;
+Console.WriteLine(accounts.Sum(a => a.Balance));
+
+class Account(int id) { public int Id => id; public int Balance; }`, out: "15", fixedText: "prints 15", why: "The query makes new accounts on each walk. Add .ToList() so that the loop and the sum see the same three.", concepts: ["re-enumeration"] },
+        { id: "b2", q: "It should count the lines and then print them: 2, tea, milk.", src: C`var lines = ReadLines(new StringReader("tea\nmilk"));
+Console.WriteLine(lines.Count());
+foreach (string l in lines) Console.WriteLine(l);
+
+static IEnumerable<string> ReadLines(TextReader r) { while (r.ReadLine() is string s) yield return s; }`, out: "2\ntea\nmilk", fixedText: "prints tea and milk", why: "Count reads the reader to its end and it does not go back. Hold the lines once: ReadLines(…).ToList().", concepts: ["one-shot"] }
+      ]
+    },
+    flashcards: [
+      ["What is a streaming operator?", "One that hands out items as it reads them, such as Where, Select and Take."],
+      ["Which common LINQ operators must read the whole source before their first item?", "OrderBy, ThenBy, Reverse and GroupBy: they buffer."],
+      ["In Where(…).Select(…), is everything filtered before anything is projected?", "No: each item goes through the whole chain before the next is read."],
+      ["`q.Any()`, then `q.Count()`, then a foreach over q: how many walks of the source?", "Three. Nothing is remembered between walks."],
+      ["When does an exception inside a Select lambda appear?", "When the query is enumerated, so the try must be around that."],
+      ["Why can a query returned from inside a `using` block fail?", "The source is disposed when the method returns, before the query has run."],
+      ["What is wrong with changing objects made by a deferred Select?", "Each walk makes new objects, so the changes are lost. Use ToList first."],
+      ["What does TryGetNonEnumeratedCount do?", "Gives the count if it can be had without walking the source; otherwise answers false."],
+      ["What does Lazy<T> do?", "Runs its function the first time Value is read, then keeps the result."]
+    ],
+    quiz: [
+      { q: "A source has 1,000 items. How many does `source.OrderBy(x => x).Take(1).ToList()` read?", opts: ["1", "2", "about 10", "1,000"], ans: 3, why: "OrderBy buffers: it must see every item before it can hand out the smallest." },
+      { q: "`source.Where(Test).Take(2)`. Which statement is right?", opts: ["Test runs on every item, then two are taken", "Test runs until two items have passed", "Test runs on exactly two items", "Test never runs, because Take skips it"], ans: 1, why: "Both stream, so testing stops as soon as the second match has been handed out." },
+      { q: "A method takes `IEnumerable<int> xs` and needs the maximum and the average. What is safest?", opts: ["call xs.Max() and then xs.Average()", "cast xs to List<int> and use the list", "hold xs.ToList() and use the list", "sort xs with OrderBy and use it twice"], ans: 2, why: "The caller may have passed a slow or one-shot query; ToList walks it once. A cast fails unless it really is a List." },
+      { q: "`endless.Reverse().First()` on a sequence that never ends…", opts: ["gives the last item", "never returns", "gives the first item", "is a compile error"], ans: 1, why: "Reverse must read to the end before it has a first item, and there is no end." },
+      { q: "Which of these is part of the contract, whatever the .NET version?", opts: ["how many times a selector is called", "that Count() always calls the selector", "which items the query gives, and in what order", "that Last() reads every item"], ans: 2, why: "The results are promised; the library may skip calls it does not need." }
+    ]
+  });
+  K.add({ tasks: {
+    "D1.2-once": { lesson: "D1.2", title: "Three answers, one walk", tier: "core", minutes: 15, concepts: ["re-enumeration"],
+      statement: ["Write `Summary(IEnumerable<int> xs)`, which returns a tuple `(int Min, int Max, double Average)` and walks `xs` **once**. The starter's `Watched` source counts its walks.", "Read one line of whole numbers (at least one). Print `MIN MAX AVERAGE`, the average with one decimal place, then `walks W`."],
+      starter: C`int walks = 0;
+int[] numbers = (Console.ReadLine() ?? "0").Split(' ').Select(int.Parse).ToArray();
+
+IEnumerable<int> Watched()
+{
+    walks++;
+    foreach (int n in numbers) yield return n;
+}
+`,
+      examples: [{ stdin: "4 9 2 5", out: "2 9 5.0\nwalks 1" }],
+      hidden: [{ stdin: "7", out: "7 7 7.0\nwalks 1" }, { stdin: "-3 0 -8 1", out: "-8 1 -2.5\nwalks 1" }],
+      rules: [uses(/Summary\s*\(\s*IEnumerable<\s*int\s*>/, "Write Summary(IEnumerable<int> xs)."), uses(/Summary\s*\(\s*Watched\s*\(\s*\)/, "Call it as Summary(Watched()).", "watched")],
+      hints: ["The simple way: var held = xs.ToList(); then held.Min(), held.Max() and held.Average().", "The other way: one foreach that keeps a smallest, a largest, a total and a count.", "var (min, max, average) = Summary(Watched()); Console.WriteLine($\"{min} {max} {average:F1}\");"],
+      answer: C`int walks = 0;
+int[] numbers = (Console.ReadLine() ?? "0").Split(' ').Select(int.Parse).ToArray();
+var (min, max, average) = Summary(Watched());
+Console.WriteLine($"{min} {max} {average:F1}");
+Console.WriteLine($"walks {walks}");
+
+IEnumerable<int> Watched()
+{
+    walks++;
+    foreach (int n in numbers) yield return n;
+}
+
+static (int Min, int Max, double Average) Summary(IEnumerable<int> xs)
+{
+    var held = xs.ToList();
+    return (held.Min(), held.Max(), held.Average());
+}` },
+    "D1.2-labels": { lesson: "D1.2", title: "Label only what is shown", tier: "core", minutes: 15, concepts: ["streaming-buffering"],
+      statement: ["Each line is `NAME PRICE STOCK`. Making a label is expensive: the starter's `Label` counts how often it is called.", "With one LINQ chain, print the labels of the three cheapest items that are in stock (STOCK above 0), cheapest first. Then print `labels made: N`. Call `Label` only for the lines you print."],
+      starter: C`int made = 0;
+string Label(string name, int price) { made++; return $"{name.ToUpper()} at {price}p"; }
+
+var items = new List<(string Name, int Price, int Stock)>();
+string? line;
+while ((line = Console.ReadLine()) is not null && line != "")
+{
+    string[] p = line.Split(' ');
+    items.Add((p[0], int.Parse(p[1]), int.Parse(p[2])));
+}
+`,
+      examples: [{ stdin: "tea 120 4\ncake 250 1\nmilk 80 0\nscone 150 9\njuice 180 2", out: "TEA at 120p\nSCONE at 150p\nJUICE at 180p\nlabels made: 3" }],
+      hidden: [{ stdin: "tea 120 0\ncake 90 2", out: "CAKE at 90p\nlabels made: 1" }, { stdin: "a 1 0", out: "labels made: 0" }],
+      rules: [uses(/\.Where\s*\([\s\S]*\.OrderBy\s*\([\s\S]*\.Take\s*\(\s*3\s*\)[\s\S]*Label\s*\(/, "Filter, sort, take three, and only then call Label."), uses(/\.Select\s*\(/, "Make the labels with Select.", "select")],
+      hints: ["Order the steps by what they save: Where first, then OrderBy, then Take(3).", "Select comes last, so that Label sees at most three items.", "Walk the query once: one foreach, or string.Join. A second walk would make the labels again."],
+      answer: C`int made = 0;
+string Label(string name, int price) { made++; return $"{name.ToUpper()} at {price}p"; }
+
+var items = new List<(string Name, int Price, int Stock)>();
+string? line;
+while ((line = Console.ReadLine()) is not null && line != "")
+{
+    string[] p = line.Split(' ');
+    items.Add((p[0], int.Parse(p[1]), int.Parse(p[2])));
+}
+var labels = items
+    .Where(i => i.Stock > 0)
+    .OrderBy(i => i.Price)
+    .Take(3)
+    .Select(i => Label(i.Name, i.Price));
+foreach (string label in labels) Console.WriteLine(label);
+Console.WriteLine($"labels made: {made}");` },
+    "D1.2-replay": { lesson: "D1.2", title: "Your own replay", tier: "stretch", minutes: 30, concepts: ["one-shot", "re-enumeration"],
+      statement: ["The starter's `Lines` reads its reader once and cannot go back. Write a class `Replay<T>` that implements `IEnumerable<T>`: it takes a sequence, walks it **once**, keeps each item it has read, and lets callers walk it as often as they like. It must read no further than it has been asked to.", "The first line is a list of counts. For each count n print the first n of the remaining lines, joined by commas (`-` when there are none), then ` | read R`, where R is how many lines have been read so far."],
+      starter: C`int read = 0;
+int[] counts = (Console.ReadLine() ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(int.Parse).ToArray();
+
+IEnumerable<string> Lines()
+{
+    while (Console.ReadLine() is string line && line != "") { read++; yield return line; }
+}
+`,
+      examples: [{ stdin: "2 1 3\nred\ngreen\nblue\nblack", out: "red,green | read 2\nred | read 2\nred,green,blue | read 3" }],
+      hidden: [{ stdin: "5 5\na\nb", out: "a,b | read 2\na,b | read 2" }, { stdin: "0 1\nx\ny", out: "- | read 0\nx | read 1" }, { stdin: "3", out: "- | read 0" }],
+      rules: [uses(/class\s+Replay\s*<\s*T\s*>/, "Write class Replay<T>."), uses(/IEnumerable<\s*T\s*>\s*(\r?\n|\{|where)/, "Replay<T> implements IEnumerable<T>.", "iface"), uses(/MoveNext\s*\(/, "Move the source's enumerator yourself, one item at a time.", "move"), noUse(/\.ToList\s*\(|AddRange/, "ToList would read everything at once.")],
+      hints: ["Fields: a List<T> held, and an IEnumerator<T> walk = source.GetEnumerator().", "GetEnumerator is an iterator: for (int i = 0; ; i++) { if (i == held.Count) { if (!walk.MoveNext()) yield break; held.Add(walk.Current); } yield return held[i]; }", "It also needs System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator() => GetEnumerator(); then: string text = string.Join(\",\", replay.Take(n));"],
+      answer: C`int read = 0;
+int[] counts = (Console.ReadLine() ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(int.Parse).ToArray();
+var replay = new Replay<string>(Lines());
+foreach (int n in counts)
+{
+    string text = string.Join(",", replay.Take(n));
+    Console.WriteLine($"{(text == "" ? "-" : text)} | read {read}");
+}
+
+IEnumerable<string> Lines()
+{
+    while (Console.ReadLine() is string line && line != "") { read++; yield return line; }
+}
+
+class Replay<T>(IEnumerable<T> source) : IEnumerable<T>
+{
+    private readonly List<T> held = new();
+    private readonly IEnumerator<T> walk = source.GetEnumerator();
+
+    public IEnumerator<T> GetEnumerator()
+    {
+        for (int i = 0; ; i++)
+        {
+            if (i == held.Count)
+            {
+                if (!walk.MoveNext()) yield break;
+                held.Add(walk.Current);
+            }
+            yield return held[i];
+        }
+    }
+
+    System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator() => GetEnumerator();
+}` }
+  }, cards: {
+    "uD12-trace": { title: "In what order do the steps run?", lesson: "D1.2", concepts: ["streaming-buffering"], kind: "predict",
+      vary: function (r, n) {
+        var xs = [1 + r(9), 1 + r(9), 1 + r(9)], k = 1 + r(5), op = ["", ".OrderBy(x => x)", ".Reverse()"][n % 3], take = 1 + r(2);
+        return { prompt: "What does this print?", label: op ? "a buffering step in the middle" : "streaming steps only", params: [],
+          src: "IEnumerable<int> xs = new[] { " + xs.join(", ") + " };\nvar q = xs\n    .Select(x => { Console.Write($\"a{x} \"); return x + " + k + "; })" + (op ? "\n    " + op : "") + "\n    .Select(x => { Console.Write($\"b{x} \"); return x; });\nforeach (int x in q.Take(" + take + ")) Console.Write($\"[{x}] \");\nConsole.WriteLine();",
+          hint: "Streaming steps pass one item along at a time. OrderBy and Reverse read everything before them first." };
+      } },
+    "uD12-walks": { title: "How many walks?", lesson: "D1.2", concepts: ["re-enumeration"], kind: "predict",
+      vary: function (r, n) {
+        var hold = n % 2 === 0, uses = [];
+        var pool = ["total += q.Count();", "total += q.First();", "total += q.Max();", "foreach (int x in q) total += x;", "if (q.Any()) total++;"];
+        var c = 2 + r(2);
+        while (uses.length < c) { var u = pool[r(pool.length)]; if (uses.indexOf(u) < 0) uses.push(u); }
+        var a = 1 + r(5), b = 6 + r(4);
+        return { prompt: "What does this print?", label: hold ? "a query held with ToList" : "a query used " + c + " times", params: [],
+          src: "int walks = 0, total = 0;\nvar q = Source().Where(x => x > 0)" + (hold ? ".ToList()" : "") + ";\n" + uses.join("\n") + "\nConsole.WriteLine($\"{total} walks {walks}\");\n\nIEnumerable<int> Source() { walks++; yield return " + a + "; yield return " + b + "; }",
+          hint: "Each ending of a deferred query starts the source again. A list is walked instead of the source." };
+      } },
+    "uD12-lifetime": { title: "Is the source still open?", lesson: "D1.2", concepts: ["deferred-lifetime"], kind: "predict",
+      vary: function (r, n) {
+        var w = [pick(r, ["ant", "bee", "cat"]), pick(r, ["dog", "eel", "fox"])], hold = n % 2 === 0;
+        return { prompt: "What does this print?", label: hold ? "read inside the using" : "returned from inside the using", params: [],
+          src: "try\n{\n    var lines = Load(\"" + w.join("\\n") + "\");\n    Console.Write(\"loaded \");\n    foreach (string s in lines) Console.Write(s + \" \");\n}\ncatch (ObjectDisposedException) { Console.Write(\"closed\"); }\nConsole.WriteLine();\n\nstatic IEnumerable<string> Load(string text)\n{\n    using var reader = new StringReader(text);\n    return Lines(reader)" + (hold ? ".ToList()" : "") + ";\n}\n\nstatic IEnumerable<string> Lines(TextReader r) { while (r.ReadLine() is string s) yield return s; }",
+          hint: "using closes the reader when Load returns. Has anything been read by then?" };
+      } },
+    "uD12-oneshot": { title: "The second walk", lesson: "D1.2", concepts: ["one-shot"], kind: "predict",
+      vary: function (r, n) {
+        var c = 3 + r(4), t = 1 + r(2), one = n % 2 === 1;
+        return { prompt: "What does this print?", label: one ? "a queue that is used up" : "a list that is not", params: [],
+          src: "var queue = new Queue<int>(Enumerable.Range(1, " + c + "));\nvar xs = " + (one ? "Drain(queue)" : "Drain(queue).ToList()") + ";\nConsole.Write(xs.Take(" + t + ").Count() + \" \");\nConsole.Write(xs.Count() + \" \");\nConsole.WriteLine(queue.Count);\n\nstatic IEnumerable<int> Drain(Queue<int> q) { while (q.Count > 0) yield return q.Dequeue(); }",
+          hint: "Each walk of Drain takes items out of the queue for good. When does ToList do its walking?" };
+      } }
+  } });
 })();
