@@ -62,6 +62,8 @@ var EXTRA_PRECACHE = [
   "js/labs/cs-wasm-worker.js",
   "js/labs/sql-worker.js",
   "js/labs/sql-run.js",
+  "js/labs/py-worker.js",
+  "js/labs/py-harness.js",
   /* the Rider validator, zipped into every exported project (offline export) */
   "assets/code/validator/validate.cs",
   "assets/brand/kurenai-bloom.png",
@@ -127,7 +129,7 @@ self.addEventListener("activate", function (e) {
   e.waitUntil((async function () {
     var names = await caches.keys();
     await Promise.all(names.map(function (n) {
-      if (n.indexOf("kos-") === 0 && n.indexOf("kos-csharp-") !== 0 && n !== STATIC_CACHE && n !== RUNTIME_CACHE && n !== PDF_CACHE && n !== SHARE_INBOX && n !== SQLITE_CACHE) return caches.delete(n);
+      if (n.indexOf("kos-") === 0 && n.indexOf("kos-csharp-") !== 0 && n.indexOf("kos-python-") !== 0 && n !== STATIC_CACHE && n !== RUNTIME_CACHE && n !== PDF_CACHE && n !== SHARE_INBOX && n !== SQLITE_CACHE) return caches.delete(n);
       return null;
     }));
     await self.clients.claim();
@@ -235,6 +237,7 @@ self.addEventListener("fetch", function (e) {
   }
 
   var rt = /\/assets\/code\/runtime\/([^/]+)\//.exec(url.pathname);
+  var py = /\/assets\/code\/python\/([^/]+)\//.exec(url.pathname);
   var sq = /\/assets\/code\/sqlite\//.test(url.pathname);
   if (/\/assets\/pdf\//.test(url.pathname)) {
     e.respondWith((async function () {
@@ -247,9 +250,9 @@ self.addEventListener("fetch", function (e) {
     })());
     return;
   }
-  if (rt || sq) {
+  if (rt || sq || py) {
     e.respondWith((async function () {
-      var cache = await caches.open(sq ? SQLITE_CACHE : "kos-csharp-" + rt[1]);
+      var cache = await caches.open(sq ? SQLITE_CACHE : py ? "kos-python-" + py[1] : "kos-csharp-" + rt[1]);
       var hit = await cache.match(req);
       if (hit) return hit;
       var res = await fetch(req);

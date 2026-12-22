@@ -23,8 +23,49 @@
    "begin commit rollback savepoint release transaction case when then else end asc desc exists explain query plan pragma " +
    "over partition rows range preceding following current row returning conflict do nothing replace strict if true false")
     .split(" ").forEach(function (w) { SQL_KW[w] = true; });
+  /* Python: # comments, strings with any prefix, triple-quoted strings
+     carried across lines, decorators, soft keywords left plain */
+  var PY_KW = {};
+  ("and as assert async await break class continue def del elif else except False finally for from global if import in is lambda None " +
+   "nonlocal not or pass raise return True try while with yield").split(" ").forEach(function (w) { PY_KW[w] = true; });
+  function pyLines(lines, markLine, markName) {
+    var open = null;
+    return lines.map(function (line, li) {
+      var out = "", i = 0, n = line.length, m, done = !(markName && li + 1 === markLine);
+      function put(kind, w) {
+        var h = kind ? tok(kind, w) : esc(w);
+        if (!done && w === markName) { done = true; h = '<span class="k-ced-squig">' + h + "</span>"; }
+        out += h;
+      }
+      if (open) {
+        var end = line.indexOf(open);
+        if (end < 0) return tok("str", line);
+        out += tok("str", line.slice(0, end + 3)); i = end + 3; open = null;
+      }
+      var re = /(#.*$)|([rRbBfFuUtT]{0,2}(?:"""|\'\'\'))|([rRbBfFuUtT]{0,2}(?:"(?:[^"\\]|\\.)*"?|'(?:[^'\\]|\\.)*'?))|(\b(?:0[xX][\da-fA-F_]+|0[bB][01_]+|0[oO][0-7_]+|\d[\d_]*(?:\.\d*)?(?:[eE][+-]?\d+)?j?)\b)|(^\s*@[\w.]+)|([A-Za-z_]\w*)|([^\sA-Za-z_\d"'#]+|.)/g;
+      re.lastIndex = i;
+      while (i < n && (m = re.exec(line))) {
+        if (m.index > i) out += esc(line.slice(i, m.index));
+        if (m[1]) out += tok("com", m[1]);
+        else if (m[2]) {
+          var q = m[2].slice(-3), close = line.indexOf(q, re.lastIndex);
+          if (close < 0) { out += tok("str", line.slice(m.index)); open = q; i = n; break; }
+          out += tok("str", line.slice(m.index, close + 3)); re.lastIndex = close + 3;
+        }
+        else if (m[3]) out += tok("str", m[3]);
+        else if (m[4]) out += tok("num", m[4]);
+        else if (m[5]) out += tok("attr", m[5]);
+        else if (m[6]) put(PY_KW[m[6]] ? "kw" : line.charAt(re.lastIndex) === "(" ? "fn" : /^[A-Z]/.test(m[6]) ? "ty" : null, m[6]);
+        else out += esc(m[7]);
+        i = re.lastIndex;
+      }
+      if (i < n) out += esc(line.slice(i));
+      return out;
+    });
+  }
   function highlightLines(src, markLine, markName, lang) {
     var lines = String(src == null ? "" : src).replace(/\r\n?/g, "\n").split("\n");
+    if (lang === "python") return pyLines(lines, markLine, markName);
     var inBlock = false, sql = lang === "sql";
     return lines.map(function (line, li) {
       var out = "", i = 0, n = line.length;
@@ -76,7 +117,7 @@
     opts = opts || {};
     var id = "k-ced-" + (++edSeq);
     var file = opts.file || "Program.cs";
-    var lang = opts.lang || (/\.sql$/i.test(file) ? "sql" : "csharp");
+    var lang = opts.lang || (/\.sql$/i.test(file) ? "sql" : /\.py$/i.test(file) ? "python" : "csharp");
     var errLine = 0, errName = null, escArmed = false, readOnly = !!opts.readOnly, running = false;
     /* hooks for the live help (codehelp.js, UR-23) */
     var hk = {};
@@ -91,7 +132,7 @@
     var posEl = el("span", { class: "k-ced-pos", "data-ui": "code.editor-pos" });
     var note = el("span", { class: "k-ced-note", "data-ui": "code.editor-note", hidden: "" }, ["Read-only while it runs"]);
     var head = el("div", { class: "k-ced-head" }, [
-      el("span", { class: "k-ced-lang", "aria-hidden": "true", text: lang === "sql" ? "SQL" : "C#" }),
+      el("span", { class: "k-ced-lang", "aria-hidden": "true", text: lang === "sql" ? "SQL" : lang === "python" ? "Python" : "C#" }),
       el("span", { class: "k-ced-file", text: file }),
       note,
       opts.actions ? el("span", { class: "k-ced-actions" }, opts.actions) : null
@@ -224,7 +265,7 @@
   function quoted(msg) { var m = /'([A-Za-z_]\w*)'/.exec(String(msg || "")); return m ? m[1] : null; }
   function errorCard(err, opts) {
     opts = opts || {};
-    if (err && err.kind === "runtime") return runtimeCard(opts);
+    if (err && err.kind === "runtime") return runtimeCard(Object.assign({ which: err.runner }, opts));
     var x = KOS.codeRun.explain(err);
     if (!x) return null;
     var isRunner = err.kind === "runner", isSqlTo = err.kind === "timeout" && err.runner === "sql";
@@ -237,7 +278,7 @@
         err.kind === "timeout" || isRunner ? null : el("span", { class: "k-mono", text: x.code }),
         x.line ? el("span", { class: "k-cx-err-line", text: "line " + x.line }) : null
       ].filter(Boolean)),
-      x.msg ? el("p", { class: isRunner ? "k-cx-err-plain" : "k-cx-err-raw k-mono", text: err.kind === "timeout" && opts.caseNo ? x.msg.replace(/\.$/, "") + " in case " + opts.caseNo + "." : x.msg }) : null,
+      x.trace ? el("pre", { class: "k-cx-err-trace k-mono", "data-ui": "code.traceback", tabindex: "0", text: x.trace }) : x.msg ? el("p", { class: isRunner ? "k-cx-err-plain" : "k-cx-err-raw k-mono", text: err.kind === "timeout" && opts.caseNo ? x.msg.replace(/\.$/, "") + " in case " + opts.caseNo + "." : x.msg }) : null,
       !isRunner && plain ? el("p", { class: "k-cx-err-plain", text: plain }) : null,
       why ? el("p", { class: "k-cx-err-why", text: "Usually because: " + why }) : null,
       opts.after ? el("p", { class: "k-cx-err-after", text: opts.after }) : null
@@ -251,7 +292,7 @@
     if (!btn || !R || !R.runnerStatus) return { off: function () {}, sync: function () {} };
     var runner = R.runnerFor ? R.runnerFor(opts.runner || opts.lesson || "interp") : "interp";
     var baseLabel = opts.label || btn.textContent;
-    var bootLabel = runner === "sql" ? "Loading SQLite…" : runner === "wasm" ? "Starting .NET…" : "Starting runner…";
+    var bootLabel = runner === "py" ? "Starting Python…" : runner === "sql" ? "Loading SQLite…" : runner === "wasm" ? "Starting .NET…" : "Starting runner…";
     var showLimit = opts.limit !== false;
     var limitEl = showLimit ? el("span", { class: "k-cx-runlimit k-mono", "data-ui": "code.run-limit", hidden: "" }) : null;
     var seen = false, off = null;
@@ -299,17 +340,18 @@
   /* where Run would answer: the reason in one sentence and the ways forward */
   function runtimeCard(opts) {
     opts = opts || {};
-    var rt = KOS.codeRun.runtime();
+    var py = opts.which === "py" && KOS.codePy, W = py ? py.WORDS : null;
+    var rt = (py || KOS.codeRun).runtime();
     var file = rt.state === "file";
-    var tail = opts.context === "task" ? "Check needs the full runtime too. "
+    var tail = opts.context === "task" ? (W ? "Check needs Python too. " : "Check needs the full runtime too. ")
       : opts.context && opts.context !== "listing" ? "" : "You can still read the listing and its output below. ";
-    return el("div", { class: "k-cx-err k-cx-rtcard", "data-ui": "code.runtime-card", "data-kind": "runtime", role: "group", "aria-label": "Needs the full C# runtime" }, [
-      el("div", { class: "k-cx-err-head" }, [el("b", { text: "◇ The in-app runner can't run this" })]),
-      el("p", { class: "k-cx-err-plain", text: file
+    return el("div", { class: "k-cx-err k-cx-rtcard", "data-ui": "code.runtime-card", "data-kind": "runtime", role: "group", "aria-label": W ? "Needs Python" : "Needs the full C# runtime" }, [
+      el("div", { class: "k-cx-err-head" }, [el("b", { text: W ? "◇ Python is not on this device yet" : "◇ The in-app runner can't run this" })]),
+      el("p", { class: "k-cx-err-plain", text: W ? (file ? W.cardFile : W.card) : file
         ? "From unit 7 the code runs on real .NET in this browser, which needs the app served over http(s) rather than opened as a file."
         : "From unit 7 the code runs on real .NET: the compiler and the runtime, downloaded once and kept on this device." }),
       file ? null : el("div", { class: "k-cx-rtcard-acts" }, [
-        el("button", { type: "button", class: "k-btn k-btn--primary k-btn--sm", "data-ui": "code.runtime-get", text: "Get the full runtime", onclick: function () { runtimeOffer({ onReady: opts.onReady }); } }),
+        el("button", { type: "button", class: "k-btn k-btn--primary k-btn--sm", "data-ui": "code.runtime-get", text: W ? W.get : "Get the full runtime", onclick: function () { runtimeOffer({ onReady: opts.onReady, which: opts.which }); } }),
         opts.saveLater ? el("button", { type: "button", class: "k-btn k-btn--sm", text: "Save for the computer", onclick: opts.saveLater }) : null
       ].filter(Boolean)),
       el("p", { class: "k-cx-err-after", text: tail + "Nothing is uploaded: your code runs only on this device." })
@@ -318,7 +360,8 @@
   /* the offer → downloading → ready (or offline, or failed) dialog */
   function runtimeOffer(opts) {
     opts = opts || {};
-    var R = KOS.codeRun, announce = function (m) { if (KOS.a11y && KOS.a11y.announce) KOS.a11y.announce(m); };
+    var py = opts.which === "py" && KOS.codePy, W = py ? py.WORDS : null, what = W ? W.name : "the full runtime";
+    var R = py || KOS.codeRun, announce = function (m) { if (KOS.a11y && KOS.a11y.announce) KOS.a11y.announce(m); };
     var overlay = el("div", { class: "k-dialog-overlay" });
     var box = el("div", { class: "k-dialog k-cx-rt", "data-ui": "ui.dialog code.runtime-dialog" });
     overlay.appendChild(box);
@@ -339,8 +382,8 @@
       box.innerHTML = "";
       box.setAttribute("data-state", rt.state);
       if (rt.state === "ready") {
-        box.appendChild(head("✓ Full runtime ready"));
-        box.appendChild(el("div", { class: "k-dialog-body" }, [el("p", { text: "Works offline · " + fmtB(size && size.bytes) + " in Code storage. It compiled a first program in " + (rt.warm || rt.ms) + " ms." })]));
+        box.appendChild(head(W ? W.ready : "✓ Full runtime ready"));
+        box.appendChild(el("div", { class: "k-dialog-body" }, [el("p", { text: "Works offline · " + fmtB(size && size.bytes) + " in Code storage. It " + (W ? "ran" : "compiled") + " a first program in " + (rt.warm || rt.ms) + " ms." })]));
         var go = el("button", { type: "button", class: "k-btn k-btn--primary", "data-ui": "code.runtime-run", text: opts.onReady ? "Run it" : "Done", onclick: function () { close(); if (opts.onReady) opts.onReady(); } });
         box.appendChild(foot([go]));
         go.focus();
@@ -349,31 +392,31 @@
       if (rt.state === "downloading") {
         var pct = rt.total ? Math.round(100 * rt.loaded / rt.total) : 0;
         var q = Math.floor(pct / 25);
-        if (q !== said) { said = q; announce("Downloading the full runtime, " + pct + " percent."); }
-        box.appendChild(head("Downloading the full runtime"));
+        if (q !== said) { said = q; announce("Downloading " + what + ", " + pct + " percent."); }
+        box.appendChild(head("Downloading " + what));
         box.appendChild(el("div", { class: "k-dialog-body" }, [
           el("p", { class: "k-cx-rt-n", text: (size ? fmtB(size.gzip * pct / 100) + " of " + fmtB(size.gzip) : pct + "%") }),
           el("div", { class: "k-cx-rt-bar", role: "progressbar", "aria-valuemin": "0", "aria-valuemax": "100", "aria-valuenow": String(pct), "aria-label": "Download" }, [el("span", { style: "--pct:" + pct + "%" })]),
-          el("p", { class: "k-cx-note", text: pct + "% · units 1–6 still run meanwhile" })
+          el("p", { class: "k-cx-note", text: pct + "% · " + (W ? W.meanwhile : "units 1–6 still run meanwhile") })
         ]));
         box.appendChild(foot([el("button", { type: "button", class: "k-btn", text: "Cancel", onclick: function () { R.removeRuntime(); close(); announce("Download cancelled."); } })]));
         return;
       }
       if (rt.state === "offline") {
         box.appendChild(head("⌁ You're offline"));
-        box.appendChild(el("div", { class: "k-dialog-body" }, [el("p", { text: "The download starts when you're back online. Units 1–6 run as normal." })]));
+        box.appendChild(el("div", { class: "k-dialog-body" }, [el("p", { text: W ? W.offline : "The download starts when you're back online. Units 1–6 run as normal." })]));
         box.appendChild(foot([el("button", { type: "button", class: "k-btn", text: "Close", onclick: close })]));
         return;
       }
       var failed = rt.state === "failed";
-      box.appendChild(head(failed ? "The download stopped" : opts.title || "This lesson runs on the full .NET runtime"));
+      box.appendChild(head(failed ? "The download stopped" : opts.title || (W ? W.title : "This lesson runs on the full .NET runtime")));
       var dl = el("button", { type: "button", class: "k-btn k-btn--primary", "data-ui": "code.runtime-download", text: failed ? "Try again" : "↓ Download", onclick: start });
       var need = el("p", { class: "k-cx-note", "data-ui": "code.runtime-space" });
       box.appendChild(el("div", { class: "k-dialog-body" }, [
         el("p", { text: failed ? "It stopped before the runtime was ready" + (rt.error ? " (" + rt.error + ")" : "") + ". What arrived is kept; trying again fetches the rest."
-          : opts.why || "Classes, records, generics and LINQ need more than the in-app runner. Download the full runtime once and it stays on this device, working offline afterwards." }),
-        el("div", { class: "k-cx-rt-pkg" }, [el("span", { class: "k-cx-rt-ic", "aria-hidden": "true", text: ".NET" }),
-          el("div", {}, [el("b", { text: ".NET 10 runtime and the C# compiler" }), el("span", { class: "k-cx-note", "data-ui": "code.runtime-size", text: "≈ " + fmtB(size && size.gzip) + " download · " + fmtB(size && size.bytes) + " on this device" })])]),
+          : opts.why || (W && W.why) || "Classes, records, generics and LINQ need more than the in-app runner. Download the full runtime once and it stays on this device, working offline afterwards." }),
+        el("div", { class: "k-cx-rt-pkg" }, [el("span", { class: "k-cx-rt-ic", "aria-hidden": "true", text: W ? W.mark : ".NET" }),
+          el("div", {}, [el("b", { text: W ? "Python 3.14 and NumPy" : ".NET 10 runtime and the C# compiler" }), el("span", { class: "k-cx-note", "data-ui": "code.runtime-size", text: "≈ " + fmtB(size && size.gzip) + " download · " + fmtB(size && size.bytes) + " on this device" })])]),
         el("p", { class: "k-cx-note", text: "Your code still runs only on this device. Nothing is uploaded." }),
         need
       ]));
@@ -386,14 +429,14 @@
     }
     function start() {
       if (navigator.onLine === false) {
-        KOS.codeRun.startRuntime();
+        R.startRuntime();
         onOnline = function () { draw(); };
         window.addEventListener("online", onOnline);
-      } else KOS.codeRun.startRuntime();
+      } else R.startRuntime();
       draw();
     }
-    off = R.onRuntime(function (rt) { if (rt.state === "ready") announce("Full runtime ready."); draw(); });
-    KOS.ui.openDialog(overlay, { label: "The full C# runtime", onClose: close });
+    off = R.onRuntime(function (rt) { if (rt.state === "ready") announce(W ? "Python ready." : "Full runtime ready."); draw(); });
+    KOS.ui.openDialog(overlay, { label: W ? "Python" : "The full C# runtime", onClose: close });
     draw();
     R.runtimeSize().then(function (s) { size = s; draw(); });
     return { close: close };
@@ -431,11 +474,11 @@
     }
     if (check.compile) {
       if (check.compile.kind === "runtime") {
-        sum.textContent = "Needs the full C# runtime";
+        sum.textContent = check.compile.runner === "py" ? "Needs Python" : "Needs the full C# runtime";
         box.appendChild(errorCard(check.compile, { context: opts.context || "task", onReady: opts.onReady }));
         return box;
       }
-      sum.textContent = "Compile error " + check.compile.code + (check.compile.line ? " on line " + check.compile.line : "");
+      sum.textContent = (check.compile.trace ? "Syntax error " : "Compile error ") + check.compile.code + (check.compile.line ? " on line " + check.compile.line : "");
       box.appendChild(errorCard(check.compile, { after: "The results list is replaced until it compiles. Nothing was run." }));
       return box;
     }
@@ -712,7 +755,7 @@
       } });
     var runBtn = el("button", { type: "button", class: "k-btn k-btn--sm", "data-ui": "code.listing-run", text: "▶ Run", onclick: go });
     var runBind = bindRun(runBtn, { lesson: opts.lesson, label: "▶ Run" });
-    ed = editor({ value: orig, file: run.cap || "Listing", lesson: opts.lesson, lang: opts.lesson && KOS.code && KOS.code.runnerFor(opts.lesson) === "sql" ? "sql" : null, compact: true, noBar: true, label: "Listing" + (run.cap ? ": " + run.cap : ""),
+    ed = editor({ value: orig, file: run.cap || "Listing", lesson: opts.lesson, lang: opts.lesson && KOS.code ? KOS.code.langFor(opts.lesson) : null, compact: true, noBar: true, label: "Listing" + (run.cap ? ": " + run.cap : ""),
       actions: [runBtn, reset, copy],
       onRun: go,
       onChange: function (v) { reset.disabled = v === orig; if (kept) { if (v === orig) delete kept[run.id]; else kept[run.id] = v; } } });
@@ -727,7 +770,7 @@
         ed.running(false);
         out.hidden = false;
         out.innerHTML = "";
-        if (r.error && r.error.kind === "runtime") { ed.state("ready"); out.appendChild(runtimeCard({ onReady: go })); return; }
+        if (r.error && r.error.kind === "runtime") { ed.state("ready"); out.appendChild(runtimeCard({ onReady: go, which: r.error.runner })); return; }
         if (r.error && r.error.kind === "runner") {
           ed.state("ready", "Runner problem");
           out.appendChild(errorCard(r.error));

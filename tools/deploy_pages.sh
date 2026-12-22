@@ -33,6 +33,13 @@ if [ ! -f "assets/code/runtime/$RTID/dotnet.js" ] || [ ! -f "assets/code/runtime
   tools/build_cs_wasm.sh
 fi
 
+# the Python runner (the Python path) is fetched, never committed
+PYID=$(grep -o 'PYTHON_ID = "[^"]*"' js/core/codepy.js | sed 's/.*"\(.*\)"/\1/')
+if [ ! -f "assets/code/python/$PYID/kurenai-runtime.json" ]; then
+  echo "== fetching the Python runtime ($PYID) =="
+  node tools/fetch_pyodide.mjs
+fi
+
 echo "== staging runtime files into $DIST/ =="
 rm -rf "$DIST"
 mkdir -p "$DIST"
@@ -51,6 +58,9 @@ find "$DIST/assets/code/runtime" -mindepth 1 -maxdepth 1 ! -name "$RTID" -exec r
 for f in $(node -e 'console.log(require("./assets/code/runtime/'"$RTID"'/kurenai-runtime.json").files.join("\n"))'); do
   if [ ! -f "$DIST/assets/code/runtime/$RTID/$f" ]; then echo "ERROR: the full runtime is missing $f" >&2; exit 1; fi
 done
+
+find "$DIST/assets/code/python" -mindepth 1 -maxdepth 1 ! -name "$PYID" -exec rm -rf {} +
+node tools/fetch_pyodide.mjs --verify "$DIST/assets/code/python/$PYID"
 
 # belt-and-braces: nothing development-only may have slipped in
 for banned in tools node_modules supabase Context "Phase 3 Context" .git .idea .claude; do

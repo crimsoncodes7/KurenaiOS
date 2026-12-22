@@ -101,6 +101,7 @@
 .k-cx-err-head { display: flex; align-items: baseline; gap: var(--sp-10); font-size: var(--fs-13); color: var(--text); }
 .k-cx-err-head .k-mono { color: var(--text); font-weight: var(--weight-semibold); }
 .k-cx-err-line { color: var(--text-2); font-size: var(--fs-12); }
+.k-cx-err-trace { margin: 0; font-size: var(--fs-12-5); color: var(--text); white-space: pre; overflow-x: auto; }
 .k-cx-err-raw { margin: 0; font-size: var(--fs-12-5); color: var(--text); }
 .k-cx-err-plain { margin: 0; font-size: var(--fs-13); font-weight: var(--weight-semibold); color: var(--text); }
 .k-cx-err-why { margin: 0; font-size: var(--fs-12-5); color: var(--text-2); }

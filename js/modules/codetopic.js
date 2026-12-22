@@ -41,7 +41,7 @@
   function spineMode(activeRef) {
     var ui = U();
     var l = activeRef ? KOS.code.lesson(activeRef) : null;
-    var here = l ? (/^T\d/.test(String(l.unit)) ? "tracks" : "core") : null;
+    var here = l ? (/^(T\d|P[A-Z])/.test(String(l.unit)) ? "tracks" : "core") : null;
     if (here && ui.spineRef !== activeRef) return here;
     return ui.spine === "tracks" ? "tracks" : "core";
   }
@@ -69,7 +69,7 @@
       },
       stageHead: function (stage) {
         var st = (window.KOS_CODE.STAGES || []).filter(function (x) { return x.id === stage; })[0];
-        var tr = /^T\d/.test(String(stage)) ? (window.KOS_CODE.TRACKS || []).filter(function (x) { return x.id === stage; })[0] : null;
+        var tr = /^(T\d|P[A-Z])/.test(String(stage)) ? (window.KOS_CODE.TRACKS || []).filter(function (x) { return x.id === stage; })[0] : null;
         return el("div", { class: "k-spine-stage", "data-ui": "code.spine-stage",
           text: stage === "B" ? "Bridge" : tr ? "Track " + tr.id + " · " + tr.title : "Stage " + stage + " · " + (st ? st.title : "") });
       }
@@ -569,7 +569,7 @@
     draw();
   }
   function codeBlock(src, ref) {
-    return el("pre", { class: "k-cx-q-code k-mono", html: KOS.codeUI.highlight(src, ref && KOS.code.runnerFor(ref) === "sql" ? "sql" : null) });
+    return el("pre", { class: "k-cx-q-code k-mono", html: KOS.codeUI.highlight(src, ref ? KOS.code.langFor(ref) : null) });
   }
   function verdict(ok, text) {
     return el("p", { class: "k-cx-verdict", "data-state": ok ? "right" : "wrong", role: "status" }, [el("b", { text: (ok ? "✓ " : "✗ ") + text })]);
@@ -608,7 +608,7 @@
     var inputs = [];
     var pre = el("pre", { class: "k-cx-q-code k-cx-fill k-mono" });
     parts.forEach(function (part, i) {
-      pre.appendChild(el("span", { html: KOS.codeUI.highlight(part, KOS.code.runnerFor(ref) === "sql" ? "sql" : null) }));
+      pre.appendChild(el("span", { html: KOS.codeUI.highlight(part, KOS.code.langFor(ref)) }));
       if (i < parts.length - 1) {
         var inp = el("input", { type: "text", class: "k-cx-gap", "data-ui": "code.gap", spellcheck: "false", autocapitalize: "off",
           "aria-label": "Gap " + (i + 1), size: String(Math.max(4, (item.size && item.size[i]) || 8)) });
@@ -644,7 +644,7 @@
   function bugCard(card, ref, item, done) {
     card.appendChild(el("h3", { class: "k-cx-q-t", text: item.q || "Find the bug, fix it, then run." }));
     if (item.expect) card.appendChild(el("p", { class: "k-cx-q-sub", text: item.expect }));
-    var ed = KOS.codeUI.editor({ value: item.src, file: item.file || (KOS.code.runnerFor(ref) === "sql" ? "query.sql" : "Bug.cs"), compact: true, label: "Buggy code", onRun: go, assist: false });
+    var ed = KOS.codeUI.editor({ value: item.src, file: item.file || (KOS.code.langFor(ref) ? KOS.code.fileFor(ref) : "Bug.cs"), compact: true, label: "Buggy code", onRun: go, assist: false });
     card.appendChild(ed.el);
     var out = el("div", { class: "k-cx-q-out" });
     var run = el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", "data-ui": "code.practice-check", text: "▶ Run", onclick: go });

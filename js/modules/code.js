@@ -389,7 +389,7 @@
   }
   function riderReached(p) {
     var begun = function (u) { return C().lessons().some(function (l) { return l.unit === u && C().studied(l.ref); }); };
-    var bridge = p.unit === "B", track = /^T\d/.test(p.unit);
+    var bridge = p.unit === "B", track = /^(T\d|P[A-Z])/.test(p.unit);
     return begun(bridge ? "B" : p.unit) || (bridge ? C().unitState("U6").state === "done" : track ? C().unitState("B").state === "done" : C().unitState("U9").state === "done");
   }
   function riderSub(p) {
@@ -783,7 +783,7 @@
   function pageTrack(main, id) {
     var t = K().TRACKS.concat(K().DEEPENING).filter(function (x) { return x.id === id; })[0];
     if (!t) { redirectCode("track", id, "code", { page: "map" }, "That Code track was not found."); return; }
-    var isTrack = id.charAt(0) === "T";
+    var isTrack = id.charAt(0) !== "D";
     /* a track whose parts are in the spine lists them, part by part */
     var parts = C().units().filter(function (u) { return u.track === id; });
     var written = parts.filter(function (u) { return C().released(u.ref); });
@@ -1435,7 +1435,7 @@
       if (hinted && v.hint) { hintBtn.disabled = true; out.insertBefore(el("p", { class: "k-cx-why", text: "Hint · " + v.hint }), out.firstChild); };
       var ed = null, ans = null, inputs = null, parts = null;
       if (kind === "predict") {
-        card.appendChild(el("pre", { class: "k-cx-q-code k-mono", html: KOS.codeUI.highlight(v.src, C().runnerFor(cd.lesson) === "sql" ? "sql" : null) }));
+        card.appendChild(el("pre", { class: "k-cx-q-code k-mono", html: KOS.codeUI.highlight(v.src, C().langFor(cd.lesson)) }));
         ans = el("textarea", { class: "k-input k-cx-q-in k-mono", rows: "2", spellcheck: "false", "aria-label": "What it prints, one line per line of output", placeholder: "What it prints" });
         card.appendChild(ans);
       } else if (kind === "command") {
@@ -1447,7 +1447,7 @@
         parts = String(v.src).split("@@"); inputs = [];
         var pre = el("pre", { class: "k-cx-q-code k-cx-fill k-mono" });
         parts.forEach(function (part, i) {
-          pre.appendChild(el("span", { html: KOS.codeUI.highlight(part, C().runnerFor(cd.lesson) === "sql" ? "sql" : null) }));
+          pre.appendChild(el("span", { html: KOS.codeUI.highlight(part, C().langFor(cd.lesson)) }));
           if (i < parts.length - 1) { var inp = el("input", { type: "text", class: "k-cx-gap", "aria-label": "Gap " + (i + 1), size: "10", spellcheck: "false" }); inputs.push(inp); pre.appendChild(inp); }
         });
         card.appendChild(pre);
@@ -1527,7 +1527,7 @@
               return;
             }
             var real = r.ok ? KOS.codeRun.norm(r.stdout) : "";
-            if (r.ok && KOS.codeRun.sameAnswer(ans.value, r.stdout, C().runnerFor(cd.lesson) === "sql" ? "sql" : null)) return finish(true);
+            if (r.ok && KOS.codeRun.sameAnswer(ans.value, r.stdout, C().langFor(cd.lesson))) return finish(true);
             tryAgain("Not yet. " + (tries >= 3 ? "" : "Try again."));
           });
           return;

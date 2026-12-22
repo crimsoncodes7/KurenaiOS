@@ -19,7 +19,7 @@ function loadCode() {
   sandbox.window.window = sandbox.window;
   vm.createContext(sandbox);
   const files = ["js/data/code.js"].concat(
-    fs.readdirSync(path.join(ROOT, "js/data/content")).filter((f) => /^code-(u\d+|c\d+|ub|t\d+[a-z]*|t\d+-data|projects-files|cards|daily|katas|weekend(?:-[ab])?)\.js$/.test(f)).sort().map((f) => "js/data/content/" + f));
+    fs.readdirSync(path.join(ROOT, "js/data/content")).filter((f) => /^code-(u\d+|c\d+|ub|t\d+[a-z]*|t\d+-data|py\d+[a-z]*|pb\d+[a-z]*|projects-files|cards|daily|katas|weekend(?:-[ab])?)\.js$/.test(f)).sort().map((f) => "js/data/content/" + f));
   for (const f of files) vm.runInContext("(function(window){" + fs.readFileSync(path.join(ROOT, f), "utf8") + "\n})(window);", sandbox, { filename: f });
   const CSI = require(path.join(ROOT, "js/labs/cs-interp.js"));
   return { K: sandbox.window.KOS_CODE, content: sandbox.window.KOS_CONTENT, data: sandbox.window.KOS_DATA.code, CSI, files };
@@ -44,7 +44,7 @@ function listings(blocks, out) {
 function runnerOf(K, data, lesson) {
   const u = (data.sections || []).find((sec) => (sec.children || []).some((l) => l.ref === lesson));
   const where = u ? u.where : K.CAPSTONES[lesson] ? K.CAPSTONES[lesson].where : null;
-  return where === "sandbox" ? "wasm" : where === "sql" ? "sql" : "interp";
+  return where === "sandbox" ? "wasm" : where === "sql" ? "sql" : where === "python" ? "py" : "interp";
 }
 
 function programs(K, content) {
@@ -90,4 +90,10 @@ function sqlPrograms() {
     .map((p) => Object.assign(p, { seed: seedOf(K, data, p) }));
 }
 
-module.exports = { loadCode, programs, sqlPrograms, seedOf, variation, listings, runnerOf, ROOT };
+/* every Python program the content ships, for tools/py_diff.mjs */
+function pyPrograms() {
+  const { K, content, data } = loadCode();
+  return programs(K, content).filter((p) => runnerOf(K, data, p.lesson) === "py");
+}
+
+module.exports = { pyPrograms, loadCode, programs, sqlPrograms, seedOf, variation, listings, runnerOf, ROOT };

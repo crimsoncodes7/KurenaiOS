@@ -31,6 +31,7 @@
 "use strict";
 const { loadCode, variation, listings, runnerOf, seedOf } = require("./lib/code-content.js");
 const { loadSql } = require("./lib/sql-node.js");
+const { loadPy } = require("./lib/py-node.js");
 const { loadWasm } = require("./lib/cs-wasm-node.js");
 const { K, content, data, CSI } = loadCode();
 /* units 7+ run on the full runtime (nullable on), as in the app */
@@ -47,8 +48,14 @@ function assert(c, m) { if (!c) throw new Error(m); }
 const norm = (s) => String(s == null ? "" : s).replace(/\r\n?/g, "\n").split("\n").map((l) => l.replace(/\s+$/, "")).join("\n").replace(/\n+$/, "");
 const full = (lesson) => runnerOf(K, data, lesson) === "wasm";
 const isSql = (lesson) => runnerOf(K, data, lesson) === "sql";
-let SQL = null;
-const run = async (src, stdin, fs, lesson, db) => isSql(lesson)
+const isPy = (lesson) => runnerOf(K, data, lesson) === "py";
+let SQL = null, PY = null;
+/* a Python program is run once and kept: the gate asks for some twice */
+const pyKept = new Map();
+const runPy = (src, stdin, fs) => { const k = JSON.stringify([src, stdin || "", fs || null]); if (!pyKept.has(k)) pyKept.set(k, PY.run({ src, stdin: stdin || "", fs, ms: 60000 })); return pyKept.get(k); };
+const run = async (src, stdin, fs, lesson, db) => isPy(lesson)
+  ? runPy(src, stdin, fs)
+  : isSql(lesson)
   ? SQL.run({ src, seed: seedOf(K, data, { lesson, db }) })
   : full(lesson)
   ? WASM.run({ files: [{ name: "Program.cs", src }], stdin: stdin || "", fs, nullable: true, ms: WALL_MS })
@@ -184,6 +191,13 @@ step("E · retrieval cards: 20 variations each, all solvable", async () => {
 (async () => {
 let failed = 0;
 SQL = await loadSql();
+if (written.some((l) => isPy(l.ref))) {
+  PY = await loadPy();
+  if (!PY) { console.log("  FAIL the Python path needs python3 3.14 or tools/fetch_pyodide.mjs"); process.exit(1); }
+  /* everything known up front in one batch */
+  const ps = require("./lib/code-content.js").pyPrograms();
+  PY.batch(ps.map((p) => ({ src: p.src, stdin: p.stdin || "", fs: p.fs, ms: 60000 }))).forEach((r, i) => pyKept.set(JSON.stringify([ps[i].src, ps[i].stdin || "", ps[i].fs || null]), r));
+}
 if (written.some((l) => full(l.ref))) {
   WASM = await loadWasm();
   if (!WASM) { console.log("  FAIL units 7+ need the full runtime — run tools/build_cs_wasm.sh"); process.exit(1); }

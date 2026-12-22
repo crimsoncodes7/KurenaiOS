@@ -256,6 +256,42 @@
       ["T2.18", "Accessibility", "Make every control reachable by keyboard and named for a screen reader."],
       ["T2.19", "Responsive layouts", "Adapt the layout to the window's size without a second copy of the UI."],
       ["T2.20", "Packaging and publishing", "Publish a self-contained app for macOS and Windows, with an icon and a version."]
+    ] },
+    /* the Python path (docs/code-plan.md §3.6, docs/python-plan.md) */
+    { ref: "PY1", track: "PY", title: "Python from C#", strands: ["L"], where: "python", lessons: [
+      ["PY1.1", "From Program.cs to main.py", "Run a Python file, print and read text, and let indentation do the work of braces."],
+      ["PY1.2", "Names, numbers and None", "Use names that hold any type, whole numbers with no limit, the two divisions, and None."],
+      ["PY1.3", "Strings and f-strings", "Slice, search, split and format text, and build it with f-strings."],
+      ["PY1.4", "Decisions and loops", "Branch with if, elif and match, loop with for and while, and know what counts as true."],
+      ["PY1.5", "Lists and slicing", "Grow, change, slice and sort lists, and know when two names share one list."],
+      ["PY1.6", "Tuples, unpacking and sets", "Return several values at once, take them apart by name, and use sets for membership and overlap."],
+      ["PY1.7", "Dictionaries", "Look values up by key, count and group with a dictionary, and handle a missing key."],
+      ["PY1.8", "Comprehensions and sorting by key", "Build lists, sets and dictionaries in one line, and sort by anything."],
+      ["PY1.9", "Functions", "Write functions with defaults, keyword arguments, *args and **kwargs, and avoid the mutable default."],
+      ["PY1.10", "Modules and the standard library", "Split a program into modules, guard its entry point, and use the batteries that come with Python."]
+    ] },
+    { ref: "PY2", track: "PY", title: "Pythonic code", strands: ["L", "E"], where: "python", lessons: [
+      ["PY2.1", "Exceptions", "Catch exactly what you expect, raise your own errors, and ask forgiveness rather than permission."],
+      ["PY2.2", "Files, paths and with", "Read and write text files with pathlib, and let with close them."],
+      ["PY2.3", "CSV and JSON", "Read and write tables and nested data with the standard library."],
+      ["PY2.4", "Classes", "Write a class with attributes, methods and properties, and see what self is."],
+      ["PY2.5", "Dunder methods", "Make your objects print, compare, add, count and index like the built-in ones."],
+      ["PY2.6", "Dataclasses and enums", "Get the constructor, printing and equality written for you, and name a fixed set of choices."],
+      ["PY2.7", "Inheritance and duck typing", "Share behaviour through a base class, and accept anything that has the right methods."],
+      ["PY2.8", "Iterators and generators", "Produce values one at a time with yield, and see what a for loop really does."],
+      ["PY2.9", "Context managers", "Write your own with block, so clean-up always happens."],
+      ["PY2.10", "Closures and decorators", "Pass functions around, remember values between calls, and wrap a function without changing it."],
+      ["PY2.11", "Type hints and mypy", "Say what your functions take and return, and let a checker find the mistakes before a run does."]
+    ] },
+    { ref: "PY3", track: "PY", title: "Tooling, testing and NumPy", strands: ["E"], where: "python", lessons: [
+      ["PY3.1", "Environments and packages", "Give each project its own packages with venv, pip and uv, and pin what it needs."],
+      ["PY3.2", "Laying out a project", "Turn a script into a package with a pyproject.toml, a src folder and a command."],
+      ["PY3.3", "Testing: the first tests", "Write small tests with plain assert, and read what a failing one tells you."],
+      ["PY3.4", "Testing: fixtures and parameters", "Share set-up with fixtures, run one test over many cases, and test errors and files."],
+      ["PY3.5", "Debugging, logging and timing", "Read a traceback from the bottom up, log instead of printing, and measure before optimising."],
+      ["PY3.6", "Notebooks", "Work in cells with Jupyter, and avoid the out-of-order trap."],
+      ["PY3.7", "A first look at NumPy", "Do arithmetic on whole arrays at once instead of writing the loop."],
+      ["PY3.8", "Practise: the gradebook, in Python", "Port the C# gradebook to idiomatic Python, with its own tests."]
     ] }
   ];
 
@@ -292,6 +328,7 @@
       sandbox: { label: "In-app sandbox", mark: "▹", hint: "Needs the full .NET runtime, offered from unit 7." },
       rider: { label: "Rider", mark: "⌘", hint: "Built in JetBrains Rider and brought back as a validation report." },
       external: { label: "External tools", mark: "⇱", hint: "Needs tools outside KurenaiOS, such as Python, Docker or a GPU." },
+      python: { label: "Python", mark: "◈", hint: "Runs on this device in real Python, downloaded once the first time a lesson needs it." },
       sql: { label: "SQL sandbox", mark: "▤", hint: "Runs on this device in SQLite, fetched once the first time a lesson runs SQL." }
     },
     /* the core path: four stages and the bridge between stages 2 and 3 */
@@ -345,7 +382,9 @@
       { id: "T8", title: "Computer systems", lessons: 14, strands: ["S"], where: "app", needs: ["U12"],
         taster: "How C# runs", about: "Data representation, the CPU and memory, IL and the JIT, operating systems and low-level C#." },
       { id: "T9", title: "Theory of computation", lessons: 12, strands: ["S"], where: "app", needs: ["U12"],
-        taster: "A tiny calculator language", about: "Automata, grammars and parsing, an interpreter in C#, computability and complexity." }
+        taster: "A tiny calculator language", about: "Automata, grammars and parsing, an interpreter in C#, computability and complexity." },
+      { id: "PY", title: "Python for a C# programmer", lessons: 29, strands: ["L", "E"], where: "python", needs: ["U6"],
+        taster: "From Program.cs to main.py", about: "Python beside the C# you know: its types, collections and functions, then classes, generators, decorators and type hints, then environments, pytest, notebooks and a first look at NumPy." }
     ],
     /* filled by the lesson files (code-u*.js) through KOS_CODE.add() */
     CONCEPTS: {},
@@ -419,6 +458,29 @@
       CS1623: { plain: "An iterator cannot have ref or out parameters.", usually: "ref on a parameter of a method that uses yield." },
       CS1643: { plain: "Not every path through the lambda returns a value.", usually: "an if inside a statement lambda without a return after it." },
       CS8917: { plain: "The lambda's type cannot be worked out.", usually: "var f = x => …; give x a type or assign it to a Func." },
+      /* Python (the Python path): its exceptions by name */
+      SyntaxError: { plain: "Python could not read this line, so nothing ran.", usually: "a missing colon, bracket or quote — often on the line above the one it names." },
+      IndentationError: { plain: "The spaces at the start of a line do not fit the block it is in.", usually: "a body that is not indented under its colon, or one line pushed in by accident." },
+      TabError: { plain: "Tabs and spaces are mixed in one block.", usually: "code pasted from two places. Use four spaces everywhere." },
+      NameError: { plain: "The code used a name that has no value yet.", usually: "a typo, a missing import, or a line that runs before the one that sets it." },
+      UnboundLocalError: { plain: "A function read its own variable before setting it.", usually: "assigning to an outer name inside a function, which makes the name local all through it." },
+      TypeError: { plain: "A value of the wrong type was used, or a call has the wrong arguments.", usually: "joining a string and a number with +, or a missing argument." },
+      ValueError: { plain: "The type is right but the value is not one it can use.", usually: "int() on text that is not a whole number, or unpacking the wrong number of items." },
+      IndexError: { plain: "The code asked for a position the sequence does not have.", usually: "an index equal to len(…); the last one is len(…) - 1, or just -1." },
+      KeyError: { plain: "The dictionary does not have this key.", usually: "reading with [ ] when the key might be missing. Use .get(key) or test with in." },
+      AttributeError: { plain: "This value has no attribute or method with that name.", usually: "a value that is None, or a method that belongs to another type." },
+      ZeroDivisionError: { plain: "A number was divided by zero.", usually: "an average over an empty list. Check the length first." },
+      ModuleNotFoundError: { plain: "Python cannot find a module with this name.", usually: "a typo, or a package that is not installed in this environment." },
+      ImportError: { plain: "The module was found, but not the name you asked it for.", usually: "a typo after import, or your own file having the same name as a library's." },
+      FileNotFoundError: { plain: "There is no file at that path.", usually: "a path relative to a different folder from the one you are in." },
+      FileExistsError: { plain: "The file or folder is already there.", usually: "opening with mode x, or mkdir without exist_ok=True." },
+      AssertionError: { plain: "An assert found its condition false.", usually: "a test that caught something: compare the two sides it names." },
+      StopIteration: { plain: "next() was called on an iterator with nothing left.", usually: "reading past the end; give next() a default as its second argument." },
+      RecursionError: { plain: "A function called itself too many times.", usually: "a base case that is missing or never reached." },
+      JSONDecodeError: { plain: "The text is not valid JSON.", usually: "single quotes, a trailing comma, or an empty file." },
+      UnicodeDecodeError: { plain: "The file's bytes are not in the encoding used to read them.", usually: "a missing encoding=\"utf-8\", or a file that is not text." },
+      FrozenInstanceError: { plain: "A frozen dataclass cannot be changed.", usually: "assigning to a field; make a changed copy with dataclasses.replace." },
+      EOFError: { plain: "input() was called, but there was no more input.", usually: "reading more lines than there are." },
       FormatException: { plain: "The text could not be read as a number.", usually: "parsing input that is empty or contains letters. TryParse avoids the crash." },
       OverflowException: { plain: "The value is too big or too small for its type.", usually: "parsing or converting a number outside the type's range in a checked context." },
       DivideByZeroException: { plain: "An integer was divided by zero.", usually: "a count or divisor that can be 0 — check it first." },

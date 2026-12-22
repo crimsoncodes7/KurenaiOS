@@ -112,7 +112,7 @@
      "sandbox" units (7–9, 11, 12; decision A, and unit 12 since its lists, trees and graphs are classes), the in-app interpreter otherwise */
   function runnerFor(ref) {
     var l = lesson(ref) || (K().CAPSTONES[ref] ? { where: K().CAPSTONES[ref].where } : null);
-    return l && l.where === "sandbox" ? "wasm" : l && l.where === "sql" ? "sql" : "interp";
+    return l && l.where === "sandbox" ? "wasm" : l && l.where === "sql" ? "sql" : l && l.where === "python" ? "py" : "interp";
   }
   /* an SQL lesson's dataset: the item's own db, else its part's */
   function datasetFor(ref, db) {
@@ -121,7 +121,9 @@
     return name && D[name] != null ? D[name] : "";
   }
   /* the file a learner's code is written in: query.sql for an SQL lesson */
-  function fileFor(ref) { return runnerFor(ref) === "sql" ? "query.sql" : "Program.cs"; }
+  function fileFor(ref) { var r = runnerFor(ref); return r === "sql" ? "query.sql" : r === "py" ? "main.py" : "Program.cs"; }
+  /* its language, as the highlighter and the editor name it */
+  function langFor(ref) { var r = runnerFor(ref); return r === "sql" ? "sql" : r === "py" ? "python" : null; }
   /* a unit's or part's name in words: Unit 7 · Bridge B · T1 Databases */
   function unitName(ref) {
     var u = unit(ref);
@@ -1258,7 +1260,7 @@
     return v.accept.some(function (a) { try { return new RegExp(a, v.ci ? "i" : "").test(t); } catch (e) { return false; } });
   }
   KOS.code = {
-    runnerFor: runnerFor, fileFor: fileFor, datasetFor: datasetFor, unitName: unitName, commandMatches: commandMatches,
+    runnerFor: runnerFor, fileFor: fileFor, langFor: langFor, datasetFor: datasetFor, unitName: unitName, commandMatches: commandMatches,
     project: project, projects: projects, projectView: projectView, recordReport: recordReport,
     normaliseEvidence: normaliseEvidence, noteExport: noteExport, projectMilestonesOf: projectMilestonesOf,
     SID: SID, CHECKS: CHECKS, PAY: PAY, CARD_CAP: CARD_CAP,
