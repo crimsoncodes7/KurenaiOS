@@ -255,13 +255,13 @@
       ["In P(A | B), what does the line mean?", "\"Given\". P(A | B) is the chance of A among the cases where B is true."]],
     links: [{ to: "natural-frequencies", type: "worked with" }, { to: "flipped-conditional", type: "corrects" }, { ref: "maths:S3.2", type: "same idea" }] });
   C({ id: "flipped-conditional", name: "The flipped conditional", lesson: "F2.3", gist: "Mixing up \"if it's a fox, it glows\" with \"if it glows, it's a fox\".",
-    keyPoints: ["\"Most As are Bs\" does not mean \"most Bs are As\"", "The chance of the evidence, given the claim, is one number", "The chance of the claim, given the evidence, is another", "To turn one into the other you need the base rate"],
+    keyPoints: ["\"Most As are Bs\" does not mean \"most Bs are As\"", "The chance of the evidence, given the claim, is one number", "The chance of the claim, given the evidence, is another", "To turn one into the other you need the base rate and the false-alarm rate"],
     cards: [["What is a flipped conditional?", "Treating the chance of the evidence given the claim as if it were the chance of the claim given the evidence."],
       ["\"Nearly all dogs have four legs.\" What does the flipped version say?", "That nearly everything with four legs is a dog."]],
     links: [{ to: "bayes-rule", type: "corrected by" }, { to: "base-rate-neglect", type: "a cousin of" }, { ref: "maths:S3.2", type: "same idea" }] });
   R("natural-frequencies", {
     explain: { q: "Explain to a friend how to work out what a positive test means by counting people." },
-    evaluate: judge("A leaflet can say \"your chance rises by 50%\", or \"2 in 1,000 people become 3 in 1,000\". Both are true. The first makes more people act.",
+    evaluate: judge("A leaflet can say \"your chance rises by 50%\", or \"2 in 1,000 people become 3 in 1,000\". Both are true. Suppose that the first makes more people act.",
       "Which wording should the leaflet use?",
       "Picks one, and says what it helps the reader to see or to do",
       "Gives the best point for the other wording",
@@ -334,7 +334,7 @@
         why: ["Then split each group: 9 of the 10 get flagged, and so do 99 of the other 990.", "Those are shares of two different groups, so subtracting them means nothing.", "That mixes two groups into one number that answers no question."] }
     ],
     field: [
-      { line: "\"Most people who win the lottery bought a ticket every week. I buy one every week, so I'll probably win.\"", a: "flipped-conditional", options: ["base-rate", "flipped-conditional", "straw-man", "bandwagon"] },
+      { line: "\"Most people who win the lottery bought a ticket every week. I buy one every week, so I'll probably win.\"", a: "flipped-conditional", options: ["false-dilemma", "flipped-conditional", "straw-man", "bandwagon"] },
       { line: "\"The culprit had muddy boots. He has muddy boots. So he's almost certainly the culprit.\"", a: "flipped-conditional", options: ["flipped-conditional", "slippery-slope", "false-dilemma", "bandwagon"] }
     ],
     stories: "A detective who says \"a killer would be nervous, and you're nervous\" has flipped a conditional. Let someone in the room ask how many innocent people would be nervous too.",
