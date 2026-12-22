@@ -566,11 +566,11 @@
           q: "Explain one negative impact of this automated decision making on a rider.",
           steps: [["The rider is given no explanation, so they do not know what they are accused of.", "MP1", "The impact."],
             ["So an honest rider cannot show that it is a mistake, and loses their income at once.", "MP2", "What it means for the person."]] },
-        { v: "C", t: "One of each", m: 4, ctx: "A letting website uses an algorithm to score people who want to rent a flat. Landlords see only the score.",
-          q: "Explain one positive and one negative impact on people who want to rent.",
-          steps: [["Positive: everyone is scored by the same rules…", "MP1", "The positive impact."],
+        { v: "C", t: "One of each", m: 4, ctx: "A letting website's algorithm accepts or rejects everyone who applies to rent a flat. Landlords take no part in the decision.",
+          q: "Explain one positive and one negative impact of this automated decision making on people who want to rent.",
+          steps: [["Positive: everyone is judged by the same rules…", "MP1", "The positive impact."],
             ["…so a person is less likely to be turned away because of one landlord's prejudice.", "MP2", "What it means for the renter."],
-            ["Negative: the score may be based on wrong or biased data…", "MP3", "The negative impact."],
+            ["Negative: the decision may be based on wrong or biased data…", "MP3", "The negative impact."],
             ["…so a reliable tenant may be refused flat after flat without knowing why.", "MP4", "What it means for the renter."]] },
         { v: "D", t: "One mistake at scale", m: 2, ctx: "An exam-entry system wrongly rejects any candidate whose surname contains an apostrophe.",
           q: "Explain why a mistake in an automated system can affect individuals more than a mistake by one member of staff.",
@@ -604,7 +604,7 @@
         { v: "D", t: "Two protections in storage", m: 4, ctx: "A helpline for people with gambling problems records each call and stores it with the caller's phone number.",
           q: "Explain two ways the helpline could protect its callers' identities when it stores this data.",
           steps: [["Replace each phone number with a code and keep the key in a separate, secure place…", "MP1", "Pseudonymisation."],
-            ["…so someone who sees a recording's record cannot tell whose call it is.", "MP2", "How it protects a caller."],
+            ["…so someone who opens the record of a call cannot see whose number it came from.", "MP2", "How it protects a caller."],
             ["Limit access, so that only named staff can open the recordings…", "MP3", "Access control. Encryption and not collecting the number at all are also accepted."],
             ["…so fewer people could hear a caller's voice and recognise who it is.", "MP4", "How it protects a caller."]] }
       ]
@@ -633,7 +633,12 @@
         { v: "D", t: "Data stored abroad", m: 2, ctx: "A UK charity stores its volunteers' details with a cloud company whose servers are in another country.",
           q: "Explain why where the data is stored matters to the charity.",
           steps: [["Data is subject to the laws of the country it is held in (data sovereignty).", "MP1", "The factor."],
-            ["So authorities there may be able to demand the volunteers' details, and the charity must check they are still protected or choose a UK-based host.", "MP2", "The consequence for the charity."]] }
+            ["So authorities there may be able to demand the volunteers' details, and the charity must check they are still protected or choose a UK-based host.", "MP2", "The consequence for the charity."]] },
+        { v: "E", t: "Who collected it", m: 2, ctx: "Members of a bird club have counted birds on their local marshes every week for 12 years and built a large database. A nature website copies all of it.",
+          q: "Explain why the club can object to the website using the database.",
+          steps: [["The club collected the data and put work into building the database, so it controls it and holds the database right (intellectual property).", "MP1", "Either factor scores: who collected it, or intellectual property."],
+            ["So the website needs the club's permission or a licence, and the club can tell it to take the copy down.", "MP2", "What that means for the club."]],
+          trap: "UK GDPR is not the answer here: counts of birds are not personal data." }
       ]
     }, {
       id: "it.ethical-data-responses", title: "Explain how an organisation responds to concerns about its data",
@@ -739,7 +744,7 @@
       [2, 2, "Explain who owns the recordings.", ["The contract between the band and the studio decides who owns the recordings (1)", "It says that they belong to the band, so the studio cannot sell or reuse them without permission, although it stores them (1)", "Do not accept 'the studio, because it has the files'."], { arch: "it.data-ownership", ctx: "A band pays a studio to record its songs. The studio keeps the files on its servers. The signed contract says that all recordings belong to the band." }],
       [2, 2, "Explain one way the housing association could respond to tenants' concerns about how their data is stored.", ["Limit access so that only the repairs team can see when a tenant is out, and log each time it is opened (1)", "So other staff cannot find out when a home is empty, and tenants feel safer (1)", "Accept encryption or a date for deleting the data, with a reason that fits the tenants. Do not accept 'keep it safe' alone."], { arch: "it.ethical-data-responses", ctx: "A housing association stores the times when each tenant will be out, so that repairs can be booked. Every member of staff can see them." }],
       [3, 4, "Explain two ways the inclusive data principles would change how the council chooses people for its survey.", ["All population groups must be included, so it should also ask people who do not use the leisure centres (1)", "Otherwise it would never learn what stops them, e.g. disabled residents who cannot get in (1)", "The data must be up to date, so it should not use a member list from five years ago (1)", "Otherwise it would hear from people who have moved away and miss new residents (1)", "Accept transparency, e.g. publishing how people were chosen, with a reason. Do not accept principles of UK GDPR."], { arch: "it.ethics-frameworks", ctx: "A council wants to know how to improve its leisure centres. It plans to survey only current members, chosen from a five-year-old list." }],
-      [3, 4, "Explain two safeguards that UK GDPR requires the agency to give drivers who are refused.", ["The driver can ask for a human to review the decision (1)", "So the agency needs someone with the power to look at the evidence and give the licence back (1)", "The driver can give their own view / make representations (1)", "So a driver whose eye-test result was recorded wrongly can say so before the refusal is final (1)", "Accept being told that the decision is automated, or contesting it. Do not accept 'the agency must stop using the system'."], { arch: "it.adm-uk-gdpr", ctx: "An agency's computer refuses lorry drivers' licences from their medical results, with no human involved." }],
+      [3, 4, "Explain two safeguards that UK GDPR requires the agency to give drivers who are refused.", ["The driver can ask for a human to review the decision (1)", "So the agency needs someone who can look at the medical results again and has the power to grant the licence (1)", "The driver can give their own view / make representations (1)", "So a driver whose eye-test result was recorded wrongly can say so, and the refusal can be put right (1)", "Accept being told that the decision is automated, or contesting it. Do not accept 'the agency must stop using the system'."], { arch: "it.adm-uk-gdpr", ctx: "An agency's computer refuses lorry drivers' licences from their medical results, with no human involved." }],
       [3, 3, "Explain why sharing this data could be unethical, and state one action the fitness company should take first.", ["Users gave their heart data to improve their fitness, and did not expect an insurer to see it (1)", "So a user with an unusual heartbeat could be charged more, or refused insurance, because of it (1)", "Ask each user to opt in / anonymise or aggregate the data before it is shared (1)", "Accept 'legal does not mean ethical' in place of the first point, if it is tied to the users. Do not accept a loss to the company as the harm."], { arch: "it.ethical-data-responses", ctx: "A company sells watches that record the wearer's heartbeat. It is thinking of sharing each user's data with a life insurer." }]
     ]
   };
