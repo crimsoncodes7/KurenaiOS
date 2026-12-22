@@ -1280,7 +1280,7 @@ current .NET before it ships (as CS Paper 1's 100 listings were).
    **RELEASED 30 October 2026** as sw `kos-creatives-1`
    (https://1e058d00.kurenai-os.pages.dev), all 48 pictures in. Then Art units 1–3 with
    the sketchbook (31f–31i).
-   **BUILT 22 December 2026, NOT RELEASED** (`feat/spaces-mind-creatives`):
+   **RELEASED 22 December 2026** (`kos-mind-2`):
    Writing 4–8 (description, scene, character, structure, revision) and
    Design 3–4 (grids, colour), 21 lessons and 7 projects, each unit
    checked by a second agent; 45 lessons in all. The lessons load on first
@@ -1309,7 +1309,7 @@ current .NET before it ships (as CS Paper 1's 100 listings were).
 > applied), positions with the belief timeline, the checkpoint with the
 > Argument Mapper, Ask Kurenai's four modes and two Assistant read tools
 > (invariants 137–141, smoke109–111). Next: F2 (Bayes), then Y1.
-> **BUILT 22 December 2026, NOT RELEASED** (`feat/spaces-mind-creatives`):
+> **RELEASED 22 December 2026** (`kos-mind-2`):
 > every F1 concept can reach all four rungs (invariant 137, smoke258), and
 > unit F2, Evidence and belief: seven lessons, seventeen concepts, six
 > dialogues, the checkpoint and the Bayes box (`#/mind/bayes`, smoke259).

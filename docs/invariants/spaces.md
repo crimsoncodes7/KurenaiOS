@@ -553,7 +553,10 @@ Read this file before editing or testing anything in its domain.
     give no rung. A scenario is marked when it is ANSWERED (`answerScenario`,
     `checkpoints[<unit>].answers`, by the one rule a lesson's check uses), so a miss is
     remembered even when that try is never finished: right again the same day counts for the
-    pass, and for Apply only on a later day. `answers` merges whole like any answer. Evidence
+    pass, and for Apply only on a later day. `answers` merges whole like any answer. A word counts towards the
+    twenty three times at most and a stray letter not at all (`synthWords`), so one letter typed
+    twenty times is not an answer. In a merge the longer synthesis stays with every tick earned,
+    and of two answers that do not count the later time stays. Evidence
     saved before this (no `answers`, a one-word synthesis) keeps its pass, its pay and its rungs; a path 120/30/+8. Writing —
     explain-backs, positions, the Journal, dialogues, Ask Kurenai — pays
     nothing. The Daily 15 is computed from the date and the evidence

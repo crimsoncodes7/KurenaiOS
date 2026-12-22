@@ -72,7 +72,7 @@ reading is right, a piece is made. Here most of what matters is
 | Level | What it means | Evidence (any one route) |
 |---|---|---|
 | **Recall** | You can state the idea | FSRS concept cards (invariant 111) |
-| **Explain** | You can say it in your own words | An explain-back (§3.3), or a checkpoint's synthesis that covers the concept's key points |
+| **Explain** | You can say it in your own words | An explain-back (§3.3), or a checkpoint's synthesis (20 words or more) that covers the concept's key points |
 | **Apply** | You can spot it in a new case | Scenario items: "which concept is this?" or "what would X say?" |
 | **Evaluate** | You can weigh it | A position with a reason and an objection answered (§6), or a checkpoint's evaluate item ("which design would test this best?") |
 

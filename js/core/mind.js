@@ -543,6 +543,15 @@
     var a = (cp.apply || []).length, rb = ((cp.synthesis && cp.synthesis.rubric) || []).length;
     return { apply: Math.ceil(a * 2 / 3), applyOf: a, rubric: Math.ceil(rb / 2), rubricOf: rb };
   }
+  /* the words a synthesis has towards JUDGE_WORDS, counted as they are saved: a word counts three
+     times at most and a stray letter not at all, so one letter typed twenty times is not an answer */
+  function synthWords(bullets) {
+    var seen = Object.create(null);
+    return tidyBullets(bullets).join(" ").split(/\s+/).filter(function (w) {
+      w = w.toLowerCase().replace(/[^a-z0-9\u00c0-\u024f\u3040-\u9fff]/g, "");
+      return w && !/^[b-hj-z]$/.test(w) && (seen[w] = (seen[w] || 0) + 1) <= 3;
+    }).length;
+  }
   function cpRule(u) {
     var cp = M().CHECKPOINTS[u]; if (!cp) return "";
     var n = cpNeed(cp);
@@ -587,7 +596,7 @@
     var need = cpNeed(cp);
     var right = Object.keys(obj(o.apply)).filter(function (k) { return o.apply[k] && +k >= 0 && +k < need.applyOf; }).length;
     var sy = obj(o.synth);
-    var bullets = tidyBullets(sy.bullets), wrote = explainWords({ bullets: bullets }), long = wrote >= JUDGE_WORDS;
+    var bullets = tidyBullets(sy.bullets), wrote = synthWords(bullets), long = wrote >= JUDGE_WORDS;
     var marked = Object.keys(obj(sy.ticks)).filter(function (k) { return sy.ticks[k] && +k >= 0 && +k < need.rubricOf; }).length;
     var ticked = long ? marked : 0, pass = right >= need.apply && ticked >= need.rubric;
     var st = S(), r = st.checkpoints[u] = obj(st.checkpoints[u]);
@@ -907,7 +916,7 @@
     saveExplain: saveExplain, takePosition: takePosition, versions: versions, latest: latest, position: position, positions: positions,
     keepPosition: keepPosition, retirePosition: retirePosition, revisitsDue: revisitsDue, park: park, promptDone: promptDone, parkedList: parkedList,
     introduce: introduce, preview: preview, rateCard: rateCard, due: due, finishReviews: finishReviews, syncReviews: syncReviews, paidToday: paidToday,
-    explainWords: explainWords, answerScenario: answerScenario,
+    synthWords: synthWords, answerScenario: answerScenario,
     routes: routes, answerApply: answerApply, saveJudgement: saveJudgement, waysTo: waysTo, nextRung: nextRung, rungItem: rungItem,
     ladder: ladder, rung: rung, reach: reach, metConcepts: metConcepts, rungCounts: rungCounts, reachCounts: reachCounts, furthest: furthest,
     evidence: evidence, syncChecks: syncChecks, syncAll: syncAll, finished: finished, completed: completed, maybeFinish: maybeFinish, recordCheckpoint: recordCheckpoint, cpRule: cpRule, award: award,

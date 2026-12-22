@@ -27,7 +27,7 @@ BUILD (started 2026-10-28, continued 2026-10-29): branch `feat/mind` in the work
 
 The user's standing direction for the build (2026-10-29): don't match the Claude Design frames 1:1 where they don't fit the app, because Claude Design doesn't see every area. Example: the desk uses the shared mastery ring like every other subject, not the design's ladder ring. Also Mind has NO streak of its own (decision C).
 
-BUILT 2026-12-22 on `feat/spaces-mind-creatives`, NOT merged or released (waits for the user): F1's 16 concepts all reach four rungs, F2 (7 lessons) with the Bayes box, smokes 257-259. Two checkpoint rules wait for the user's decision: no minimum word count, and an immediate retake counts for Apply. Next: Y1.
+RELEASED 2026-12-22 as `kos-mind-2`: F1's 16 concepts all reach four rungs, F2 (7 lessons) with the Bayes box, smokes 257-259. The user decided both checkpoint rules: a synthesis needs 20 words of its own (filler not counted), and a same-day retake never counts for Apply. Next: Y1.
 
 **Why:** the user wants low friction and story-writing links.
 

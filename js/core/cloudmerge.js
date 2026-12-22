@@ -132,14 +132,28 @@
      explain-back and the other's ticks made a rung neither had earned (invariant 137). An
      explain-back and a judged case merge whole, the later one, and a judgement keeps `heldAt`,
      the time its bar was first met, from either side. A scenario's answer that counts for Apply
-     is never lost to a miss elsewhere; else one that was right, else the later. */
-  var MIND_WORDS = /^mind\.(?:explains\..+|climb\..+\.judge)$/, MIND_ANSWER = /^mind\.(?:lessons\..+\.check|climb\..+\.apply|checkpoints\..+\.answers)\.\d+$/;
+     is never lost to a miss elsewhere; else one that was right, else the later, and of two that
+     do not count the LATER time stays, so a miss today still holds Apply until tomorrow. A
+     checkpoint's synthesis keeps every tick earned (its record is the best of every attempt)
+     beside the longer text, whichever side is local. */
+  var MIND_WORDS = /^mind\.(?:explains\..+|climb\..+\.judge)$/, MIND_ANSWER = /^mind\.(?:lessons\..+\.check|climb\..+\.apply|checkpoints\..+\.answers)\.\d+$/, MIND_SYNTH = /^mind\.checkpoints\.[^.]+\.synth$/;
+  function synthMerge(l, r) {
+    function text(s) { return (Array.isArray(s.bullets) ? s.bullets : []).join(" "); }
+    var a = text(l), b = text(r), win = clone(b.length > a.length || (b.length === a.length && b > a) ? r : l);
+    win.ticks = Object.assign({}, isPlain(l.ticks) ? l.ticks : {}, isPlain(r.ticks) ? r.ticks : {});
+    return win;
+  }
   function mindMerge(l, r, answer, preferRemote) {
     function rank(a) { return a.ok ? (a.apply !== false ? 2 : 1) : 0; }
     var d = answer ? rank(r) - rank(l) : 0;
     if (!d) d = (+r.at || 0) - (+l.at || 0);
     var win = d > 0 || (!d && preferRemote) ? r : l;
-    if (answer || (!l.heldAt && !r.heldAt)) return win;
+    if (answer) {
+      var late = Math.max(+l.at || 0, +r.at || 0);
+      if (rank(win) < 2 && late > (+win.at || 0)) { win = clone(win); win.at = late; }
+      return win;
+    }
+    if (!l.heldAt && !r.heldAt) return win;
     win = clone(win); win.heldAt = Math.min(l.heldAt || Infinity, r.heldAt || Infinity);
     return win;
   }
@@ -554,6 +568,7 @@
       ctx.stats.conflicts++;
       return String(r.last || "") > String(l.last || "") ? r : l;
     }
+    if (typeof path === "string" && isPlain(l) && isPlain(r) && MIND_SYNTH.test(path)) return synthMerge(l, r);
     if (typeof path === "string" && isPlain(l) && isPlain(r) && (MIND_WORDS.test(path) || MIND_ANSWER.test(path))) {
       ctx.stats.conflicts++;
       return mindMerge(l, r, MIND_ANSWER.test(path), ctx.preferRemote);

@@ -428,6 +428,24 @@ step("G · two devices' answers merge whole: a miss on one never takes the other
     late = { apply: {}, answers: { 0: { ok: true, at: now + 9, apply: false } } };
   [[hit, miss], [miss, hit]].forEach(([l, r]) => { const m = merge(l, r); eq([m.answers[0], m.apply], [hit.answers[0], { 0: true }], "the counted answer is kept"); });
   [[late, miss], [miss, late]].forEach(([l, r]) => { const m = merge(l, r); eq([m.answers[0], m.apply], [late.answers[0], {}], "right but late stays late"); });
+  /* a miss on a LATER day than the late answer holds Apply for its own day too */
+  const y = { apply: {}, answers: { 0: { ok: true, at: now - DAY, apply: false } } };
+  [[y, miss], [miss, y]].forEach(([l, r]) => {
+    K.store.state.mind.checkpoints.F1 = merge(l, r);
+    eq(answer(0, true).counts, false, "missed today on one device: the merge doesn't let it count today");
+    eq(M.ladder("argument").rungs[2], false, "and no Apply");
+  });
+  const rec = (t, k) => ({ apply: {}, synth: { bullets: [t], ticks: k } });
+  [[rec("x", {}), rec(SAID, { 0: true })], [rec(SAID, { 0: true }), rec("x", {})]].forEach(([l, r]) => eq(merge(l, r).synth, { bullets: [SAID], ticks: { 0: true } }, "a short text never replaces a long one"));
+});
+step("G · one letter typed twenty times is not an answer, and the page counts what is saved", () => {
+  const n = (...b) => M.synthWords(b);
+  eq([n("a ".repeat(20)), n("b c d e f g h j k l m n o p q r s t u v"), n("asdf ".repeat(20)), n("", "- . ,")], [3, 0, 3, 0], "filler");
+  eq([n(words(20)), n("I think a fair case is stronger than a loud one.")], [20, 11], "ordinary words all count");
+  eq(n(...words(20).split(" ")), 12, "only the twelve bullets that are kept are counted");
+  assert(n(SAID) >= 20, "a real judgement passes: " + n(SAID));
+  const out = M.recordCheckpoint("F1", { apply: { 0: true, 1: true, 2: true }, synth: { bullets: ["a ".repeat(20)], ticks: ALL } });
+  eq([out.pass, out.missing.words], [false, 17], "every box ticked, and still no pass");
 });
 step("G · the page: the count as it is typed, Finish refused while short, and a late answer said so", async () => {
   await anew();
@@ -441,7 +459,7 @@ step("G · the page: the count as it is typed, Finish refused while short, and a
   assert(/^Right, but after the answer was shown: it counts for Apply on another day\./.test(ui("mind.cp-why").textContent), ui("mind.cp-why").textContent);
   M.ui().cp = { F1: { step: "synth", i: 0, cards: 8, apply: { 0: true, 1: true, 2: true }, map: null, synth: ["x"], ticks: ALL } };
   K.show("ref", { subject: "mind", ref: "F1.8" }); await app.settle();
-  eq(ui("mind.cp-words").textContent, "1 word · 19 more to go", "the count");
+  eq(ui("mind.cp-words").textContent, "0 words · 20 more to go", "the count");
   const tries = () => K.store.state.mind.checkpoints.F1.tries || 0, t0 = tries();
   ui("mind.cp-finish").click();
   assert(ui("mind.cp-finish") && tries() === t0, "Finish does not finish");
