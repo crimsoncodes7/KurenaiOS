@@ -1,6 +1,8 @@
 #!/usr/bin/env node
 /* Kurenai OS — tools/mind_numbers_check.mjs
-   Every number in Mind's F2 (Evidence and belief), worked out again from its inputs (invariant 141).
+   Every number in Mind's F2 (Evidence and belief) and Y1 (Learning and memory), worked out again
+   from its inputs (invariant 141). F2's sums are here; Y1's are in tools/mind_numbers_y1.mjs, which
+   says what its lists mean and holds each number to its own phrase.
    For each lesson, with its concepts' cards, key points and routes:
      given   the numbers the lesson supposes, or a study's own reported figures (each with where
              it comes from): nothing to work out;
@@ -8,22 +10,29 @@
              changed input or a slip in the text fails;
      rows    a table's rows, made here the same way;
    and then every number left in the text must be one of those: a number nobody worked out fails.
-   Years and references (F1.4, S3.2) are not numbers. The figures ({ freq }, { people }) are drawn
-   from the same inputs by js/labs/bayes.js, and those inputs are checked here too.
-   Exit 1 on any problem.   Run: node tools/mind_numbers_check.mjs [a copy's folder, for smoke259] */
+   Years and references (F1.4, S3.2) are not numbers. In Y1 a number may also be a word (three and
+   up, so not "one of them"); a half or a quarter is held where it is a study's. The figures ({ freq }, { people }) are drawn
+   from the same inputs by js/labs/bayes.js, and those inputs are checked here too. A copy's folder
+   may hold only the files it changed: any other is read from here.
+   Exit 1 on any problem.   Run: node tools/mind_numbers_check.mjs [a copy's folder, for smoke259 and smoke263] */
 import fs from "node:fs";
 import path from "node:path";
 import vm from "node:vm";
 import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
+import y1 from "./mind_numbers_y1.mjs";
 
 const HERE = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const ROOT = path.resolve(process.argv[2] || HERE);
-const B = createRequire(import.meta.url)(path.join(HERE, "js/labs/bayes.js"));
+const need = createRequire(import.meta.url), B = need(path.join(HERE, "js/labs/bayes.js"));
+const Y1 = y1(need(path.join(HERE, "js/labs/memory.js")));
 const win = { KOS: {} };
 win.window = win;
 const ctx = vm.createContext(win);
-["js/data/mind.js", "js/data/content/mind-f2.js"].forEach((f) => vm.runInContext(fs.readFileSync(path.join(ROOT, f), "utf8"), ctx, { filename: f }));
+["js/data/mind.js", ...["f2", "y1a", "y1b", "y1c", "y1d"].map((k) => "js/data/content/mind-" + k + ".js")].forEach((f) => {
+  const own = path.join(ROOT, f);
+  vm.runInContext(fs.readFileSync(fs.existsSync(own) ? own : path.join(HERE, f), "utf8"), ctx, { filename: f });
+});
 const M = win.KOS_MIND;
 
 const n = (v) => Number(v).toLocaleString("en-GB");
@@ -181,5 +190,56 @@ Object.values(M.LESSONS).filter((l) => l.unit === "F2").sort((a, b) => a.n - b.n
   }));
   text.forEach((t) => tokens(t).forEach((x) => { numbers++; if (!known.has(x)) bad("nobody worked out " + x + " in: " + t.slice(0, 110)); }));
 });
+
+/* ---------------- Y1: a number passes only inside its own phrase or its own table row ---------------- */
+const SMALL = "three|four|five|six|seven|eight|nine", BIG = "ten|eleven|twelve|(?:thir|four|fif|six|seven|eigh|nine)teen|(?:twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)(?:-(?:one|two|" + SMALL + "))?|hundreds?|thousands?|millions?|billions?";
+const NUMBER = new RegExp("\\d[\\d,]*(?:\\.\\d+)?|\\b(?:" + BIG + "|" + SMALL + ")\\b", "gi");
+/* every string a learner reads, with its table row when it is a cell; never ids, keys or addresses */
+function prose(v, key, out) {
+  if (typeof v === "string") { if (/\s/.test(v) || !/^(id|ref|unit|kind|type|next|concept|rung|lab|main|to|ending)$/.test(key)) out.push({ t: v }); }
+  else if (Array.isArray(v)) v.forEach((x) => prose(x, key, out));
+  else if (v && typeof v === "object") Object.keys(v).forEach((k) => {
+    if (/^(keys|concepts|cardIds)$/.test(k)) return;
+    if (k === "table") { prose(v.table.head, "head", out); v.table.rows.forEach((r) => r.forEach((c) => out.push({ t: c, row: JSON.stringify(r) }))); } else prose(v[k], k, out);
+  });
+  return out;
+}
+/* references (Y1.5, F2.1) and years are not numbers: blanked, so every place in the text stays put */
+const blank = (m) => " ".repeat(m.length);
+const bare = (t) => t.replace(/\b[A-Z]\d+(\.\d+)*\b/g, blank).replace(/(?<![\d.,])(1[5-9]|20)\d\d(?!\d|,\d)/g, blank);
+/* where a phrase stands in a text, never as part of a longer word or number */
+function spans(t, p) {
+  const out = [];
+  for (let i = t.indexOf(p); i >= 0; i = t.indexOf(p, i + 1)) {
+    const before = t.slice(0, i), after = t.slice(i + p.length);
+    if (/^[\p{L}\p{N}]/u.test(p) && (/[\p{L}\p{N}]$/u.test(before) || /^\d/.test(p) && /\d[.,]$/.test(before))) continue;
+    if (/^[\p{L}\p{N}]/u.test(after) || /\d$/.test(p) && /^[.,]\d/.test(after)) continue;
+    out.push([i, i + p.length]);
+  }
+  return out;
+}
+const y1Lessons = Object.values(M.LESSONS).filter((l) => /^Y1\./.test(l.id)).sort((a, b) => a.unit.localeCompare(b.unit) || a.n - b.n);
+if (y1Lessons.map((l) => l.id).join() !== Object.keys(Y1).join()) problems.push("Y1: the lessons and the sums do not match: " + y1Lessons.map((l) => l.id).join());
+let y1Phrases = 0, y1Numbers = 0;
+y1Lessons.forEach((l) => {
+  const S = Y1[l.id], bad = (m) => problems.push(l.id + ": " + m);
+  if (!S) return;
+  const parts = [l].concat(Object.values(M.CONCEPTS).filter((c) => c.lesson === l.id));
+  if (l.kind === "checkpoint") { const cp = Object.assign({}, M.CHECKPOINTS[l.unit]); delete cp.cards; parts.push(cp); }
+  const text = prose(parts, "", []), said = [].concat((S.study || []).map((x) => x[0]), S.given || [], S.says || []), rows = (S.rows || []).map((r) => JSON.stringify(r));
+  (S.study || []).forEach((x) => { if (!x[1]) bad("no source for \"" + x[0] + "\""); });
+  (S.holds || []).forEach(([what, ok]) => { y1Phrases++; if (ok !== true) bad("this does not hold: " + what); });
+  said.forEach((p) => { y1Phrases++; if (!text.some((x) => !x.row && spans(x.t, p).length)) bad("the sums give \"" + p + "\", which the text does not say"); });
+  rows.forEach((r) => { y1Phrases++; if (!text.some((x) => x.row === r)) bad("the sums give the row " + r + ", which no table has"); });
+  text.forEach((x) => {
+    const inside = x.row ? [] : said.flatMap((p) => spans(x.t, p));
+    for (const m of bare(x.t).matchAll(NUMBER)) {
+      y1Numbers++;
+      const at = m.index, end = at + m[0].replace(/[,.]$/, "").length;
+      if (x.row ? rows.includes(x.row) : inside.some(([a, b]) => a <= at && end <= b)) continue;
+      bad("nobody accounts for " + m[0] + " in: " + (x.row || x.t.slice(Math.max(0, at - 60), at + 60)));
+    }
+  });
+});
 if (problems.length) { console.error(problems.join("\n")); console.error("\n" + problems.length + " problem(s)"); process.exit(1); }
-console.log("mind_numbers_check: " + phrases + " worked phrases, " + numbers + " numbers in F2's text, every one accounted for.");
+console.log("mind_numbers_check: " + phrases + " worked phrases, " + numbers + " numbers in F2's text; " + y1Phrases + " and " + y1Numbers + " in Y1's. Every one accounted for.");
