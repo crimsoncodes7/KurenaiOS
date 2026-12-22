@@ -154,15 +154,17 @@ rest are quick. The same lesson contract as PY, and:
 
 ## Where it stands
 
-- 22 December 2026, 04:56. Written and pushed: PY1–PY3 with CPY, PB1, PB2,
-  PB3.1–3.9, PA1. An independent check has covered PY1–PY3, CPY, PB1 and
-  PB2.1–2.4, and its fixes are in. smoke75 passed at 515d653f.
-- Being written: the capstone CPB, PA2, PA3 and the capstone CPA. Still to be
-  checked by someone who did not write it: PB2.5–2.9, PB3 with CPB, PA1, PA2,
-  PA3 with CPA. `git log --oneline` says which of these have landed
-  ("wip(code): <ref>" for a lesson, "fix(code): … checked" for a check).
-- Then: regenerate `js/data/lazy-index.js` (`node tools/gen_lazy_index.mjs`),
-  the full gate (`npm test`), smoke73's and smoke221's counts, a look at PA and
-  the two new capstones in the app at desktop, iPad and phone sizes, the docs
-  (ROADMAP, this section), then T3 and D1 onwards (docs/code-plan.md §3.7).
-- Needs the user: badge art for PY, PA and PB; a yes before any merge or deploy.
+- 22 December 2026, 08:50. Written and pushed: all of PY, PB and PA (79
+  lessons) with CPY, CPB and CPA. Checked by someone who did not write them,
+  with the fixes in: PY, PB, PA1 and PA2, with CPY and CPB. PA3 with CPA is
+  being checked.
+- The content index is packed (`tools/gen_lazy_index.mjs`, read by
+  `js/core/lazy.js`); boot is about 5.34 MB of the 5.37 MB allowed.
+- Being written now: T3 (docs/code-plan.md §3.3, files `code-t3a.js` to
+  `code-t3d.js`) and D1 (§3.2, `code-d1a.js` to `code-d1c.js`). `git log
+  --oneline` says which lessons have landed ("wip(code): <ref>").
+- Then: an independent check of T3, `node tools/gen_lazy_index.mjs`, the full
+  gate (`npm test`) with no writer working in the folder, ROADMAP, then D2, D3
+  and onwards (§3.7).
+- Needs the user: badge art for PY, PA, PB, T3 and D1; a yes before any merge
+  or deploy.
