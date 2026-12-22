@@ -879,4 +879,323 @@ print(*pipe.predict(unseen))` }
       var a = 1 + r(5), b = a + 2 + r(5), t = b + 3 + r(9);
       return { prompt: "What does this print?", src: "import numpy as np\n\ntrain = np.array([" + a + ".0, " + b + ".0])\ntest = np.array([" + t + ".0])\nlow, high = train.min(), train.max()\nscaled = (test - low) / (high - low)\nprint(scaled[0] > 1, test.min() > high)", why: "The test value is beyond the training range, and the scaling uses that range." }; } }
   } });
+
+  /* ================================================================
+     PB2.3 Judging a classifier
+     ================================================================ */
+  K.add({ concepts: {
+    "ml-confusion": { name: "The confusion matrix", lesson: "PB2.3", about: "four kinds of answer, and what accuracy hides" },
+    "ml-precision": { name: "Precision, recall and thresholds", lesson: "PB2.3", about: "which mistake costs more" },
+    "ml-uncertain": { name: "ROC AUC and uncertainty", lesson: "PB2.3", about: "ranking, and how sure you are" }
+  } });
+
+  /* twenty made-up parts: 1 is faulty, score is the model's probability */
+  var PARTS = P`
+import numpy as np
+
+y = np.array([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 1, 1])
+p = np.array([0.02, 0.03, 0.05, 0.05, 0.08, 0.09, 0.11, 0.12, 0.15, 0.18,
+              0.21, 0.24, 0.30, 0.36, 0.62, 0.34, 0.44, 0.55, 0.71, 0.93])
+`;
+  var DATA = { "parts.py": PARTS };
+
+  K.lesson("PB2.3", {
+    notes: [
+      page("The problem it solves"),
+      { ul: [ "A classifier that says \"not faulty\" to **everything** is 95% accurate if 5% of parts are faulty. It finds nothing.", "One number hides which mistakes are being made, and the two kinds of mistake rarely cost the same.", "You also need to know how far to trust a score measured on a few rows." ] },
+      page("Core idea"),
+      { table: { head: ["", "Predicted no", "Predicted yes"], rows: [["**Really no**", "true negative (TN)", "false positive (FP): a false alarm"], ["**Really yes**", "false negative (FN): a miss", "true positive (TP)"]] } },
+      { ul: [ "This is the **confusion matrix**. \"Yes\" (the positive class) is the thing you are looking for.", "**Accuracy** is (TP + TN) / everything. **Precision** is TP / (TP + FP): of those flagged, how many were right?", "**Recall** is TP / (TP + FN): of the real ones, how many were found?" ] },
+      run("matrix", "counting the four boxes", P`
+import numpy as np
+
+y = np.array([1, 0, 1, 1, 0, 0, 0, 1])
+pred = np.array([1, 0, 0, 1, 1, 0, 0, 1])
+
+tp = ((pred == 1) & (y == 1)).sum()
+fp = ((pred == 1) & (y == 0)).sum()
+fn = ((pred == 0) & (y == 1)).sum()
+tn = ((pred == 0) & (y == 0)).sum()
+print([[int(tn), int(fp)], [int(fn), int(tp)]])
+print(f"accuracy {(tp + tn) / len(y):.3f}")
+print(f"precision {tp / (tp + fp):.3f}")
+print(f"recall {tp / (tp + fn):.3f}")`),
+      { ul: [ "The layout printed is `[[TN, FP], [FN, TP]]`, the same as scikit-learn's." ] },
+      run("baseline", "a high score that means nothing", P`
+import numpy as np
+
+y = np.array([0] * 95 + [1] * 5)
+nothing = np.zeros(100, dtype=int)
+
+print(f"accuracy {(nothing == y).mean():.2f}")
+print(f"recall {((nothing == 1) & (y == 1)).sum() / y.sum():.2f}")`),
+      { ul: [ "Always print the **baseline** beside your model. Here the baseline is 0.95 accurate." ] },
+      page("Rules"),
+      { ul: [
+        "Say which class is \"positive\" before reading any number.",
+        "A probability becomes a yes or no only through a **threshold**. 0.5 is a habit, not a law.",
+        "A lower threshold finds more (recall up) and raises more false alarms (precision usually down).",
+        "**F1** is 2PR / (P + R): high only when precision and recall both are.",
+        "Choose the threshold on a validation set, never on the test set."
+      ] },
+      run("threshold", "moving the line", P`
+import numpy as np
+from parts import y, p
+
+for t in [0.1, 0.3, 0.5, 0.7]:
+    pred = (p >= t).astype(int)
+    tp = ((pred == 1) & (y == 1)).sum()
+    precision = tp / pred.sum()
+    recall = tp / y.sum()
+    f1 = 2 * precision * recall / (precision + recall)
+    print(f"{t}: P {precision:.2f}  R {recall:.2f}  F1 {f1:.2f}")`, "", DATA),
+      { ul: [ "`parts.py` holds twenty made-up parts: `y` says which are faulty, `p` is the model's probability for each." ] },
+      page("Variations"),
+      { h: "Choosing by cost" },
+      run("cost", "a miss costs ten times a false alarm", P`
+import numpy as np
+from parts import y, p
+
+best = None
+for t in [0.1, 0.2, 0.3, 0.4, 0.5, 0.6]:
+    pred = p >= t
+    fp = (pred & (y == 0)).sum()
+    fn = (~pred & (y == 1)).sum()
+    cost = 1 * fp + 10 * fn
+    print(f"{t}: {fp} false alarms, {fn} misses, cost {cost}")
+    if best is None or cost < best[0]:
+        best = (cost, t)
+print("best threshold", best[1])`, "", DATA),
+      { ul: [ "Scanning a factory part: a miss is costly, so a low threshold wins. A spam filter that bins real mail would choose high." ] },
+      { h: "ROC AUC: how well does it rank?" },
+      run("auc", "the chance a positive scores above a negative", P`
+import numpy as np
+from parts import y, p
+
+gap = p[y == 1][:, None] - p[y == 0][None]
+wins = (gap > 0).sum() + 0.5 * (gap == 0).sum()
+print(int(gap.size), "pairs")
+print(f"AUC {wins / gap.size:.3f}")`, "", DATA),
+      { ul: [ "Take one faulty and one good part at random: **AUC** is the chance the faulty one gets the higher score.", "1 is perfect ranking, 0.5 is a coin toss. It needs no threshold, but says nothing about which one to use." ] },
+      { h: "More than two classes" },
+      run("multi", "rows are the truth, columns the guess", P`
+import numpy as np
+
+labels = ["cat", "dog", "fox"]
+y = np.array([0, 0, 0, 1, 1, 1, 2, 2, 2])
+pred = np.array([0, 0, 1, 1, 1, 1, 2, 0, 2])
+
+table = np.zeros((3, 3), dtype=int)
+for truth, guess in zip(y, pred):
+    table[truth, guess] += 1
+print(table)
+for i, name in enumerate(labels):
+    print(name, f"recall {table[i, i] / table[i].sum():.2f}")`),
+      { h: "How sure are you? The bootstrap" },
+      run("bootstrap", "resample the test set and measure again", P`
+import numpy as np
+
+rng = np.random.default_rng(0)
+correct = np.array([1] * 17 + [0] * 3)     # 20 test rows, 17 right
+
+scores = [rng.choice(correct, len(correct)).mean() for _ in range(2000)]
+low, high = np.percentile(scores, [2.5, 97.5])
+print(f"accuracy {correct.mean():.2f}")
+print(f"95% of resamples: {low:.2f} to {high:.2f}")`),
+      { ul: [ "Draw 20 rows **with replacement**, score them, repeat 2000 times. The middle 95% of the scores is a rough interval.", "On 20 rows \"85%\" could easily be 70% or 100%. Do not call one model better because it got one more row right." ] },
+      { h: "The library way (your own computer)" },
+      { code: { lang: "python", cap: "a rare fault, 1000 made-up parts", src: P`
+import numpy as np
+from sklearn.dummy import DummyClassifier
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import (classification_report, confusion_matrix,
+                             roc_auc_score)
+from sklearn.model_selection import train_test_split
+
+rng = np.random.default_rng(0)
+n = 1000
+wear = rng.normal(0, 1, n)
+faulty = (wear + rng.normal(0, 0.8, n) > 2.0).astype(int)   # rare
+X = wear.reshape(-1, 1)
+X_train, X_test, y_train, y_test = train_test_split(
+    X, faulty, test_size=0.4, random_state=0, stratify=faulty)
+
+base = DummyClassifier(strategy="most_frequent").fit(X_train, y_train)
+model = LogisticRegression().fit(X_train, y_train)
+print(f"baseline accuracy {base.score(X_test, y_test):.3f}")
+print(f"model accuracy    {model.score(X_test, y_test):.3f}")
+pred = model.predict(X_test)
+print(confusion_matrix(y_test, pred))
+print(classification_report(y_test, pred, digits=2, zero_division=0))
+p = model.predict_proba(X_test)[:, 1]
+print(f"ROC AUC {roc_auc_score(y_test, p):.3f}")
+low = (p >= 0.1).astype(int)
+print(confusion_matrix(y_test, low))` } },
+      sh("output", "baseline accuracy 0.945\nmodel accuracy    0.945\n[[374   4]\n [ 18   4]]\n              precision    recall  f1-score   support\n\n           0       0.95      0.99      0.97       378\n           1       0.50      0.18      0.27        22\n\n    accuracy                           0.94       400\n   macro avg       0.73      0.59      0.62       400\nweighted avg       0.93      0.94      0.93       400\n\nROC AUC 0.923\n[[336  42]\n [  6  16]]"),
+      { ul: [ "Accuracy equals the baseline, yet the model ranks parts well (AUC 0.92).", "At 0.5 it finds 4 of 22 faults. At 0.1 it finds 16, at the price of 42 false alarms. The model did not change: the threshold did." ] },
+      page("Under the hood"),
+      { ul: [ "Precision depends on how common the positive class is: the same model on rarer faults raises mostly false alarms. Recall does not.", "That is why a score measured on a balanced test set can fail badly in real use: it is the base rate from probability." ] },
+      run("base-rate", "same test, rarer disease", P`
+recall, false_alarm = 0.9, 0.1
+for share in [0.5, 0.1, 0.01]:
+    tp = recall * share
+    fp = false_alarm * (1 - share)
+    print(f"share {share}: precision {tp / (tp + fp):.2f}")`),
+      page("Pitfalls"),
+      { h: "=> for at least — SyntaxError" },
+      run("pit-arrow", "at least is written >=", P`
+recall = 0.7
+if recall => 0.5:
+    print("good")`),
+      { h: "Nothing predicted positive — ZeroDivisionError" },
+      run("pit-zero", "precision is undefined", P`
+tp, fp = 0, 0
+print(tp / (tp + fp))`),
+      { h: "and on two masks — ValueError" },
+      run("pit-and", "use & between arrays", P`
+import numpy as np
+
+y = np.array([1, 0, 1])
+pred = np.array([1, 1, 0])
+print((pred == 1 and y == 1).sum())`),
+      { h: "Precision and recall swapped" },
+      run("pit-swap", "no error: the two are easy to mix up", P`
+tp, fp, fn = 4, 1, 6
+print(f"precision {tp / (tp + fp):.2f}")
+print(f"recall {tp / (tp + fn):.2f}")`),
+      { ul: [ "Precision looks **across what you flagged** (FP). Recall looks **across what was real** (FN)." ] },
+      { h: "AUC from yes or no answers" },
+      run("pit-hard", "AUC needs the scores, not the labels", P`
+import numpy as np
+from parts import y, p
+
+
+def auc(s):
+    gap = s[y == 1][:, None] - s[y == 0][None]
+    return ((gap > 0).sum() + 0.5 * (gap == 0).sum()) / gap.size
+
+
+print(f"{auc(p):.3f}")
+print(f"{auc((p >= 0.5).astype(float)):.3f}")`, "", DATA),
+      { ul: [ "Rounding to 0 and 1 throws away the ranking, so the number drops." ] },
+      page("Choosing"),
+      { table: { head: ["If…", "Watch"], rows: [["classes are balanced and mistakes cost alike", "accuracy, beside the baseline"], ["the positive is rare", "precision and recall, not accuracy"], ["a miss is worse than a false alarm", "recall; lower the threshold"], ["a false alarm is worse than a miss", "precision; raise the threshold"], ["you compare models before choosing a threshold", "ROC AUC"], ["the test set is small", "an interval, not one number"]] } },
+      page("Connections"),
+      { ul: [ "**Back:** PB1.5 — a probability and a threshold. PB2.1 — a leaked column can give perfect scores.", "**Maths:** conditional probability: precision is P(real | flagged), recall is P(flagged | real).", "**Next:** PB2.4 measures on data the model has not seen, more than once." ] },
+      page("Good practice"),
+      { ul: [ "Print the confusion matrix itself, not only the summaries.", "Report the baseline, the test size and an interval.", "Look at a few misses by hand: they often show what the model cannot see.", "Check the measures for different groups of rows, not only the average." ] },
+      page("Practise"),
+      { ul: [ "**Tasks:** *Precision and recall*, *The cheapest threshold* and *Ranking score*." ] },
+      page("Quick reference"),
+      { table: { head: ["Measure", "Formula", "sklearn.metrics"], rows: [["accuracy", "(TP + TN) / all", "`accuracy_score`"], ["precision", "TP / (TP + FP)", "`precision_score`"], ["recall", "TP / (TP + FN)", "`recall_score`"], ["F1", "2PR / (P + R)", "`f1_score`"], ["matrix", "`[[TN, FP], [FN, TP]]`", "`confusion_matrix`"], ["ranking", "P(positive scores higher)", "`roc_auc_score`"], ["everything per class", "—", "`classification_report`"]] } }
+    ],
+    practice: {
+      predict: [
+        { id: "p1", src: P`
+tp, fp, fn = 3, 1, 3
+print(tp / (tp + fp), tp / (tp + fn))`, why: "Precision is 3 of 4 flagged; recall is 3 of 6 real.", concepts: ["ml-precision"] },
+        { id: "p2", src: P`
+import numpy as np
+p = np.array([0.2, 0.5, 0.8])
+print((p >= 0.5).astype(int))`, why: "A score on the line counts as yes with >=.", concepts: ["ml-precision"] }
+      ],
+      fill: [ { id: "f1", q: "Fill the gap to count false negatives (a real 1 predicted 0).", src: "import numpy as np\n\ny = np.array([1, 1, 0, 1])\npred = np.array([0, 1, 1, 0])\nprint(((pred == 0) & (y == @@)).sum())", out: "2", answer: "1", concepts: ["ml-confusion"] } ],
+      bug: [ { id: "b1", q: "It should print the recall, 0.50.", src: "tp, fp, fn = 2, 1, 2\nrecall = tp / (tp + fp)\nprint(f\"{recall:.2f}\")", out: "0.50", fixedText: "prints 0.50", why: "Recall divides by TP + FN, the real positives.", concepts: ["ml-precision"] } ]
+    },
+    flashcards: [
+      ["What is a false positive?", "A no that was predicted as yes."],
+      ["Precision is…", "Of those flagged, the share that were right."],
+      ["Recall is…", "Of the real positives, the share that were found."],
+      ["What does lowering the threshold do?", "More recall, more false alarms."],
+      ["What does ROC AUC 0.5 mean?", "No better than chance at ranking."],
+      ["Why can accuracy mislead?", "With a rare class, predicting the common one scores high and finds nothing."]
+    ],
+    quiz: [
+      { q: "A test for a rare illness is 99% accurate, and only 0.5% have it. What should you also ask?", opts: ["Its precision and recall", "Its file size", "The colour of the chart", "Its training time"], ans: 0, why: "Predicting healthy for everyone would be 99.5% accurate." },
+      { q: "Missing a fault is very costly. You should…", opts: ["raise the threshold", "report accuracy only", "drop the faulty rows", "lower the threshold"], ans: 3, why: "A lower line catches more of the real faults." },
+      { q: "Two models score 85% and 90% on 20 test rows. Conclusion?", opts: ["The second is clearly better", "The first is leaking", "The difference could easily be chance", "Use the first"], ans: 2, why: "One row is 5 points; the intervals overlap." },
+      { q: "ROC AUC measures…", opts: ["the share of correct answers", "how well positives are ranked above negatives", "the number of false alarms", "the threshold"], ans: 1, why: "It is the chance a random positive scores higher." }
+    ]
+  });
+
+  K.add({ tasks: {
+    "PB2.3-report": { lesson: "PB2.3", title: "Precision and recall", tier: "warm-up", minutes: 15, concepts: ["ml-confusion", "ml-precision"], requires: ["py-fstring"],
+      statement: ["Line 1 is the true labels, line 2 the predictions, each 0 or 1. Print the confusion matrix as `TN FP FN TP`, then precision and recall to two decimals.", "If there is nothing to divide by, print `n/a` for that one."],
+      starter: "import numpy as np\n\ny = np.array(input().split(), dtype=int)\npred = np.array(input().split(), dtype=int)\n",
+      examples: [{ stdin: "1 0 1 1 0 0\n1 0 0 1 1 0", out: "2 1 1 2\nprecision 0.67\nrecall 0.67" }],
+      hidden: [{ stdin: "0 0 1\n0 0 0", out: "2 0 1 0\nprecision n/a\nrecall 0.00" }, { stdin: "0 0\n1 0", out: "1 1 0 0\nprecision 0.00\nrecall n/a" }, { stdin: "1 1 1 0\n1 1 1 1", out: "0 1 0 3\nprecision 0.75\nrecall 1.00" }],
+      hints: ["Count each box with a mask, such as ((pred == 1) & (y == 1)).sum().", "precision divides by tp + fp; recall by tp + fn.", "Write a small function that returns n/a when the bottom is 0."],
+      answer: P`
+import numpy as np
+
+y = np.array(input().split(), dtype=int)
+pred = np.array(input().split(), dtype=int)
+tp = int(((pred == 1) & (y == 1)).sum())
+fp = int(((pred == 1) & (y == 0)).sum())
+fn = int(((pred == 0) & (y == 1)).sum())
+tn = int(((pred == 0) & (y == 0)).sum())
+
+
+def share(top, bottom):
+    return f"{top / bottom:.2f}" if bottom else "n/a"
+
+
+print(tn, fp, fn, tp)
+print("precision", share(tp, tp + fp))
+print("recall", share(tp, tp + fn))` },
+    "PB2.3-cost": { lesson: "PB2.3", title: "The cheapest threshold", tier: "core", minutes: 20, concepts: ["ml-precision"], requires: ["py-for"],
+      statement: ["Line 1 is the labels (0 or 1), line 2 the model's probabilities, line 3 two whole numbers: the cost of a false positive and of a false negative.", "Try the thresholds 0.1, 0.2, … 0.9 (yes when `p >= t`). Print the threshold with the lowest total cost, to one decimal, then the cost. If several tie, take the lowest threshold."],
+      starter: "import numpy as np\n\ny = np.array(input().split(), dtype=int)\np = np.array(input().split(), dtype=float)\nfp_cost, fn_cost = map(int, input().split())\n",
+      examples: [{ stdin: "0 0 1 1\n0.15 0.45 0.35 0.95\n1 10", out: "0.2 1" }],
+      hidden: [{ stdin: "0 0 1 1\n0.15 0.45 0.35 0.95\n10 1", out: "0.5 1" }, { stdin: "0 1\n0.05 0.99\n3 3", out: "0.1 0" }, { stdin: "1 0 0 0 0\n0.62 0.65 0.67 0.7 0.72\n1 100", out: "0.1 4" }],
+      hints: ["Loop over k from 1 to 9 and use t = k / 10.", "cost = fp_cost * ((pred) & (y == 0)).sum() + fn_cost * ((~pred) & (y == 1)).sum()", "Keep the first best: only replace it when the new cost is strictly lower."],
+      answer: P`
+import numpy as np
+
+y = np.array(input().split(), dtype=int)
+p = np.array(input().split(), dtype=float)
+fp_cost, fn_cost = map(int, input().split())
+
+best = None
+for k in range(1, 10):
+    t = k / 10
+    pred = p >= t
+    cost = int(fp_cost * (pred & (y == 0)).sum() + fn_cost * (~pred & (y == 1)).sum())
+    if best is None or cost < best[1]:
+        best = (t, cost)
+print(f"{best[0]:.1f} {best[1]}")` },
+    "PB2.3-auc": { lesson: "PB2.3", title: "Ranking score", tier: "stretch", minutes: 20, concepts: ["ml-uncertain"], requires: ["py-for"],
+      statement: ["Line 1 is the labels, line 2 the scores. There is at least one of each class.", "Print the ROC AUC to three decimals: over every pair of one positive and one negative, 1 if the positive scores higher, half if they tie, 0 if lower."],
+      starter: "import numpy as np\n\ny = np.array(input().split(), dtype=int)\ns = np.array(input().split(), dtype=float)\n",
+      examples: [{ stdin: "0 0 1 1\n0.1 0.4 0.35 0.8", out: "0.750" }],
+      hidden: [{ stdin: "1 0 1 0\n0.5 0.5 0.9 0.1", out: "0.875" }, { stdin: "1 1 0\n0.1 0.2 0.9", out: "0.000" }, { stdin: "0 0 0 1\n1 2 3 4", out: "1.000" }],
+      hints: ["s[y == 1][:, None] - s[y == 0][None] is a table of every gap.", "Count the gaps over 0, and half of those equal to 0.", "Divide by gap.size."],
+      answer: P`
+import numpy as np
+
+y = np.array(input().split(), dtype=int)
+s = np.array(input().split(), dtype=float)
+gap = s[y == 1][:, None] - s[y == 0][None]
+print(f"{((gap > 0).sum() + 0.5 * (gap == 0).sum()) / gap.size:.3f}")` }
+  } });
+
+  K.add({ cards: {
+    "pb23-boxes": { lesson: "PB2.3", kind: "predict", concepts: ["ml-confusion"], vary: function (r) {
+      var y = [], p = []; for (var i = 0; i < 6; i++) { y.push(r(2)); p.push(r(2)); }
+      return { prompt: "What does this print?", src: "import numpy as np\n\ny = np.array([" + y.join(", ") + "])\np = np.array([" + p.join(", ") + "])\nprint(((p == 1) & (y == 0)).sum(), ((p == 0) & (y == 1)).sum())", why: "First the false alarms, then the misses." }; } },
+    "pb23-precision": { lesson: "PB2.3", kind: "write", concepts: ["ml-precision"], vary: function (r) {
+      var which = pick(r, ["precision", "recall"]), tp = 1 + r(9), fp = r(5), fn = r(5);
+      function f(a, b, c) { var v = which === "precision" ? a / (a + b) : a / (a + c); return (Math.round(v * 1000) / 1000).toFixed(3); }
+      /* avoid exact halves in the third place, which round differently */
+      while ((which === "precision" ? [8, 16].indexOf(tp + fp) : [8, 16].indexOf(tp + fn)) >= 0) { fp++; fn++; }
+      return { prompt: "Read `TP FP FN` and print the " + which + " to three decimals.", starter: "tp, fp, fn = map(int, input().split())\n",
+        cases: [{ stdin: tp + " " + fp + " " + fn, out: f(tp, fp, fn) }, { stdin: "3 1 2", out: f(3, 1, 2) }],
+        answer: "tp, fp, fn = map(int, input().split())\nprint(f\"{tp / (tp + " + (which === "precision" ? "fp" : "fn") + "):.3f}\")" }; } },
+    "pb23-threshold": { lesson: "PB2.3", kind: "predict", concepts: ["ml-precision"], vary: function (r) {
+      var t = pick(r, [0.3, 0.5, 0.7]), ps = [0.1 + 0.1 * r(3), 0.4 + 0.1 * r(3), 0.7 + 0.1 * r(3)].map(function (v) { return v.toFixed(1); });
+      return { prompt: "What does this print?", src: "import numpy as np\n\np = np.array([" + ps.join(", ") + "])\npred = p >= " + t + "\nprint(pred.sum(), pred.astype(int))", why: "Everything at or above the threshold is a yes." }; } },
+    "pb23-acc": { lesson: "PB2.3", kind: "predict", concepts: ["ml-confusion"], vary: function (r) {
+      var pos = pick(r, [1, 2, 4, 5]), n = 20;
+      return { prompt: "A model says no to everything. What does this print?", src: "import numpy as np\n\ny = np.array([1] * " + pos + " + [0] * " + (n - pos) + ")\npred = np.zeros(" + n + ", dtype=int)\nprint(f\"{(pred == y).mean():.2f}\", ((pred == 1) & (y == 1)).sum())", why: "Accuracy is the share of the common class, and nothing is found." }; } }
+  } });
 })();
