@@ -261,7 +261,7 @@
         { p: "Students learned to find the volume of four solids they had never met. Chance decided who practised them one kind at a time, and who practised them mixed." },
         { table: { head: ["", "One kind at a time", "Mixed"], rows: [["While they practised", "89% right", "60% right"], ["On a test a week later", "20% right", "63% right"]] } },
         { p: "Anyone watching the practice would have picked the wrong group. But that was only 18 students. So the idea was tried in schools." },
-        { evidence: { tag: "robust", t: "Mixed maths homework", body: "54 classes of 12- and 13-year-olds had mostly mixed or mostly blocked maths homework for four months. Chance decided which. Then everybody did the same mixed review. A month later came a surprise test: 61% for the mixed classes, 38% for the others. Their teachers said that the mixed homework took longer.", src: "The four solids, Rohrer & Taylor 2007; the 54 classes, Rohrer, Dedrick, Hartwig & Cheung 2020" } },
+        { evidence: { tag: "robust", t: "Mixed maths worksheets", body: "54 classes of 12- and 13-year-olds did mixed or blocked maths worksheets in lessons over four months. Chance decided which. Then everybody did the same mixed review. A month later came a surprise test: 61% for the mixed classes, 38% for the others. Most of their teachers said that the mixed sheets took slightly longer.", src: "The four solids, Rohrer & Taylor 2007; the 54 classes, Rohrer, Dedrick, Hartwig & Cheung 2020" } },
         { evidence: { tag: "robust", t: "It works, and it doesn't feel like it", body: "120 students learned to recognise the styles of 12 painters, some painters mixed together and some one at a time. 78% of the students did better with the mixed ones. And 78% of the students said that one at a time had been just as good, or better.", src: "Kornell & Bjork 2008" } }
       ] },
       { t: "The pushback", blocks: [
@@ -269,7 +269,7 @@
         { evidence: { tag: "debated", t: "It depends what you mix", body: "A review of 59 studies found a clear gain for telling similar paintings apart, a smaller one for maths, and none that was certain for reading passages. With lists of words, one kind at a time did better. In another study, mixing flashcards from two unrelated subjects gave no reliable gain.", src: "Brunmair & Richter 2019; Hausman & Kornell 2014" } },
         { list: ["Mix things you might confuse: length with gradient, one tense with another.", "Hopping between history and chemistry isn't the same thing.", "Meet each method first. With the four solids, everybody was shown how to do a kind before practising it.", "Mixing also leaves gaps between questions of one kind. So part of its gain may be spacing."] },
         { h: "\"If it's hard, it must be working\"" },
-        { evidence: { tag: "failed", t: "The hard-to-read font", body: "A typeface was designed to be hard to read, so that readers would work harder and remember more. In four experiments people did find it harder. They didn't remember more.", src: "Taylor, Sanson, Burnell, Wade & Garry 2020" } },
+        { evidence: { tag: "failed", t: "Hard-to-read print", body: "A 2011 study found that people remembered more when the print was hard to read. Three close repeats of it found no gain. A typeface was then designed to be hard to read, to help memory. People did find it harder, but in three experiments they remembered no more.", src: "Diemand-Yauman, Oppenheimer & Vaughan 2011; repeats, Rummer, Schweppe & Schwede 2016; the typeface, Taylor and others 2020" } },
         { p: "The effort went into making out the letters. It has to go into the ideas." }
       ] },
       { t: "Check", kind: "check" },
@@ -281,9 +281,9 @@
       { q: "Apply · You have an hour. Which pair is most worth mixing, question by question?", options: ["French verbs, and the dates of the Tudors", "Essay plans, and labelling a plant cell", "Questions on area, and on perimeter"], a: 2, apply: true, concept: "interleaving",
         why: ["Nobody mistakes a verb for a date, so there is nothing to learn to tell apart.", "They are too unlike to be confused. Changing over may be a rest, but that is another matter.", "They look alike and need different methods. Mixing makes you choose."] },
       { q: "Apply · Which of these is a desirable difficulty when you learn the steps of a proof?", options: ["Recalling the steps before you look at them", "Reading the steps while loud music is playing", "Reading the steps in very small, faint print"], a: 0, apply: true, concept: "desirable-difficulty",
-        why: ["The effort goes into the steps, and that is what you want to keep.", "The effort goes into shutting out the music.", "The effort goes into making out the letters. That is the typeface mistake."] },
-      { q: "Apply · Kai has never met simultaneous equations. His tutor starts him on a mixed exam paper covering ten topics. He can't begin a single question. Is this a desirable difficulty?", options: ["No: he can't yet manage any of it", "Yes: the harder it is, the better", "Yes: every failure teaches him something"], a: 0, apply: true, concept: "desirable-difficulty",
-        why: ["A difficulty only helps if you know enough to get somewhere with it. Teach him first, then mix.", "Harder is only better when the effort leads somewhere.", "A mistake can teach you something once you can see what went wrong. He can't start."] },
+        why: ["The effort goes into the steps, and that is what you want to keep.", "The effort goes into shutting out the music.", "The effort goes into making out the letters. That is the hard-to-read print mistake."] },
+      { q: "Apply · Kai has never met simultaneous equations. His tutor starts him on a mixed exam paper covering ten topics. He can't begin a single question. Is this a desirable difficulty?", options: ["Yes: the harder it is, the better", "Yes: each failure teaches him a lot", "No: he can't yet manage any of it"], a: 2, apply: true, concept: "desirable-difficulty",
+        why: ["Harder is only better when the effort leads somewhere.", "A mistake can teach you something once you can see what went wrong. He can't start.", "A difficulty only helps if you know enough to get somewhere with it. Teach him first, then mix."] },
       { q: "Apply · Mia gets 95% on homework that is all one kind, and 65% when three kinds are mixed. What should she make of it?", options: ["Mixing has damaged what she knew", "The one-kind score flattered her", "She should go back to one kind"], a: 1, apply: true, concept: "interleaving",
         why: ["She knows what she knew. The mixed set asks for something more.", "There, the heading told her which method to use. The mixed score is nearer to what an exam asks.", "It would feel better. It would also hide the very thing she needs to practise."] }
     ],
@@ -298,7 +298,7 @@
           c("", [], "b1", "You answered Ren in your own words.")),
         b1: q("kurenai", "curious", "What can he learn from a shuffled set that a tidy one would never show him?", [
           c("How the kinds differ.", ["kinds", "differ", "apart"], "c", "You said that shuffling shows how the kinds differ."),
-          c("Nothing. The questions are the same.", ["nothing", "same", "questions"], "c", "You said that the same questions teach the same things.")],
+          c("Nothing. The questions are the same.", ["nothing", "same", "questions"], "c", "You said that the same questions teach the same things. Shuffled, they also make him choose.")],
           c("", [], "c", "You looked for what shuffling adds.")),
         b2: q("kurenai", "thinking", "On Friday, will the paper tell him which chapter each question came from?", [
           c("No. He'll have to work it out.", ["no", "work", "out"], "c", "You said that he'll have to work out the method himself."),
