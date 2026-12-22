@@ -39,4 +39,4 @@
 - [New cards go in the bank](new-cards-go-in-the-bank.md) — on a leaf with a bank block, add cards (key 100+) and quiz items (qk "100"+) at the end of it, never to the shipped deck (invariants 87, 111c)
 - [1C needs no design checks](1c-no-design-checks.md) — build 1C items straight away; ask for Claude Design or Gemini art only where a piece needs it
 - [Check design changes on iPad](check-design-changes-on-ipad.md) — rule 2026-12-10: view every layout change at iPad sizes before shipping; ink bar one row; nothing clipped off a page
-- [Python path](python-path.md) — PY/PB/PA + T3 + D1 finished and gated 2026-12-22 on feat/code-python (worktree KurenaiOS-python), NOT released; paused before D2
+- [Python path](python-path.md) — PY/PB/PA + T3 + D1 RELEASED 2026-12-22 (kos-code-25, main 7d3a5a7f); not tagged; next D2 or another space, the user's pick

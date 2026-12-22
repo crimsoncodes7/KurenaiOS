@@ -15,8 +15,8 @@ the service-worker version). Git holds the rest.
   `5bece3e`). `ai-chat` is deployed as version 6 (images for Gemini, 26 October 2026); the
   `kos_reports` migration `20261012000001` is applied; so is `kos_money`
   (`20261019000001`, 19 October 2026), live since the Money and Goals release.
-- PREPARED, NOT DEPLOYED: sw `kos-code-25` (branch `feat/code-python`; no
-  merge, tag or deploy yet, and the date and address are written in then).
+- Latest release: sw `kos-code-25` (22 December 2026, main 7d3a5a7f; immutable
+  https://d3919d54.kurenai-os.pages.dev). Branch `feat/code-python`;
   smoke255 and 256, gate 236, invariants 37, 104–106, 110, 89b and 168:
   **Python, AI in .NET and advanced C#.** 105 lessons, each checked by an agent
   that did not write it. The Python path (docs/python-plan.md): PY 29, PA 22
@@ -39,7 +39,7 @@ the service-worker version). Git holds the rest.
   the official documentation, or compiled and run on scripted models. (3) The
   Rider projects were validated on macOS only. (4) The new tracks have no
   badges yet. (5) The Python download was not tried on a real iPad.
-- Latest release: sw `kos-qol-21` (22 December 2026, on main; immutable
+- Previous release: sw `kos-qol-21` (22 December 2026, on main; immutable
   https://5eb9e9bd.kurenai-os.pages.dev). Branch `feat/phase-5` (smoke248–254, gate
   234, invariants 34 and 50d): **Phase 5, rules and infrastructure.** A
   backup that could not read the Collection or the files, or was cut short,

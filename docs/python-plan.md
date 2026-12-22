@@ -162,13 +162,9 @@ rest are quick. The same lesson contract as PY, and:
   passed alone); `cs_diff` 12,492 of 12,492; `sql_diff` 484 of 484;
   `validator_check` passes on every project. Boot is about 5.33 MB of the
   5.3465 MB smoke242 allows.
-- Not merged or deployed. Before a release: the user's yes; badge art for
-  PY, PA, PB, T3 and D1 (`js/core/achcatalogue.js` lists T1's and T2's);
-  `sw.js` VERSION; a look on a real iPad, the Python download included.
+- RELEASED 22 December 2026 as `kos-code-25`. Still to do: badge art for PY,
+  PA, PB, T3 and D1 (`js/core/achcatalogue.js` lists T1's and T2's).
 - Known and left: the in-app C# runner reports CS4007 (a span kept across an
   await) as an internal error, not a compile error; no real model or provider
   was called for T3 or PB3; the Rider projects were validated on macOS only.
-- The Python work alone could go first: the gate also passed 235 of 235 on
-  4c6d53b4 with each `code-t3*.js` and `code-d1*.js` put back to the version
-  that added it, then `node tools/gen_lazy_index.mjs`.
 - Next in the order (code-plan §3.7): D2, D3, T5, D4–D6, T4, T6–T9.
