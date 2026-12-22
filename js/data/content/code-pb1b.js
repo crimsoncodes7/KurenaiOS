@@ -1081,4 +1081,337 @@ print(np.bincount(y[left]).argmax(), np.bincount(y[~left]).argmax())` }
       var a = 3 + r(6), b = 2 + r(6), names = pick(r, [["no", "maybe", "yes"], ["cat", "dog", "fox"], ["red", "green", "blue"]]), rows = [[a, b + 1 + r(3)], [a - 1 - r(2), b], [a + 1 + r(3), r(9)]];
       return { prompt: "What does this print?", src: "def answer(node, row):\n    while isinstance(node, tuple):\n        f, t, left, right = node\n        node = left if row[f] <= t else right\n    return node\n\n\ntree = (0, " + a + ", (1, " + b + ", \"" + names[0] + "\", \"" + names[1] + "\"), \"" + names[2] + "\")\nfor row in [" + rows.map(function (x) { return "(" + x.join(", ") + ")"; }).join(", ") + "]:\n    print(answer(tree, row))", why: "Each question compares one feature with its threshold: at or below goes left, above goes right." }; } }
   } });
+
+  /* ================================================================
+     PB1.9 A neural network: the forward pass
+     ================================================================ */
+  K.add({ concepts: {
+    "ml-layer": { name: "Neurons and layers", lesson: "PB1.9", about: "X @ W + b, shapes, counting parameters" },
+    "ml-relu": { name: "Activations", lesson: "PB1.9", about: "the bend between layers, and why it matters" }
+  } });
+
+  K.lesson("PB1.9", {
+    notes: [
+      page("The problem it solves"),
+      { ul: [
+        "Logistic regression draws one straight boundary. Trees cut only along the features, one at a time.",
+        "Some rules bend. *Exactly one of the two switches is on* cannot be split by any single line.",
+        "A **neural network** stacks simple pieces until the boundary can take almost any shape. This lesson runs one. The next trains it."
+      ] },
+      page("Core idea"),
+      run("neuron", "one neuron: weigh, add, bend", P`
+import numpy as np
+
+
+def relu(z):
+    return np.maximum(0, z)
+
+
+x = np.array([2.0, 3.0])          # two inputs
+w = np.array([1.0, -2.0])         # one weight each
+print("score:", x @ w + 1.0)
+print("output:", relu(x @ w + 1.0))
+print("another input:", relu(np.array([5.0, 1.0]) @ w + 1.0))`),
+      { ul: [
+        "A **neuron** is a linear model followed by a bend, the **activation**.",
+        "**ReLU** is the usual bend: negative scores become 0, and the rest pass unchanged."
+      ] },
+      { p: "A **layer** is many neurons reading the same inputs. Put their weights side by side, one column a neuron, and one product does them all:" },
+      run("layer", "a batch of examples through a layer", P`
+import numpy as np
+
+X = np.array([[2.0, 3], [5, 1], [0, 0], [1, 1]])    # 4 examples, 2 inputs
+W = np.array([[1.0, 0, -1],
+              [-2.0, 1, 1]])                        # 2 inputs, 3 neurons
+b = np.array([1.0, 0, 0.5])                         # one a neuron
+
+out = np.maximum(0, X @ W + b)
+print(out.shape)
+print(out)`),
+      text("a small network: 2 inputs, 3 hidden neurons, 2 outputs", P`
+   X      @  W1    + b1   -> relu ->   H      @  W2    + b2   ->  scores
+(n, 2)     (2, 3)   (3,)             (n, 3)     (3, 2)   (2,)     (n, 2)`),
+      page("Rules"),
+      { ul: [
+        "`W` is **(inputs, outputs)** and `b` is `(outputs,)`. The layer is `X @ W + b`.",
+        "The outputs of one layer are the inputs of the next, so the shapes must chain: (2, 3) then (3, 2).",
+        "Put a bend after every layer **except the last**.",
+        "The last layer gives raw scores. Use them as they are for a quantity, sigmoid for yes or no, softmax for several classes.",
+        "Layers between the input and the output are **hidden**. Running data through them all is the **forward pass**."
+      ] },
+      run("network", "any number of layers, in one loop", P`
+import numpy as np
+
+
+def forward(X, layers):
+    for i, (W, b) in enumerate(layers):
+        X = X @ W + b
+        if i < len(layers) - 1:
+            X = np.maximum(0, X)
+    return X
+
+
+rng = np.random.default_rng(0)
+sizes = [4, 8, 8, 3]
+layers = [(rng.normal(0, 0.5, (a, b)), np.zeros(b)) for a, b in zip(sizes, sizes[1:])]
+print([W.shape for W, b in layers])
+print("scores:", forward(rng.normal(size=(10, 4)), layers).shape)
+print("parameters:", sum(W.size + b.size for W, b in layers))`),
+      { ul: [
+        "A layer has `inputs * outputs` weights and `outputs` biases.",
+        "Here: (4×8 + 8) + (8×8 + 8) + (8×3 + 3) = 40 + 72 + 27 = 139."
+      ] },
+      page("Variations"),
+      { h: "Without the bend, it is one line" },
+      run("linear", "two layers squash into one", P`
+import numpy as np
+
+rng = np.random.default_rng(0)
+X = rng.normal(size=(5, 2))
+W1, b1 = rng.normal(size=(2, 10)), rng.normal(size=10)
+W2, b2 = rng.normal(size=(10, 1)), rng.normal(size=1)
+
+two = (X @ W1 + b1) @ W2 + b2
+one = X @ (W1 @ W2) + (b1 @ W2 + b2)
+print("same answers:", np.allclose(two, one))
+print("weights:", W1.size + W2.size, "against", (W1 @ W2).size)
+
+bent = np.maximum(0, X @ W1 + b1) @ W2 + b2
+print("with ReLU:", np.allclose(bent, one))`),
+      { ul: [ "Multiply out the brackets and a hundred layers are still one. The bend is what makes depth worth having." ] },
+      { h: "Exactly one of two: XOR" },
+      run("xor", "weights chosen by hand", P`
+import numpy as np
+
+X = np.array([[0, 0], [0, 1], [1, 0], [1, 1]])
+W1 = np.array([[1, 1], [1, 1]])
+b1 = np.array([0, -1])
+W2 = np.array([1, -2])
+
+H = np.maximum(0, X @ W1 + b1)
+for x, h, out in zip(X, H, H @ W2):
+    print(x, "hidden", h, "->", out)`),
+      { ul: [
+        "The first hidden neuron counts how many are on. The second wakes only when both are.",
+        "Count, minus twice *both*: 0, 1, 1, 0. No straight line does that."
+      ] },
+      { h: "Bends make shapes" },
+      run("tent", "three ReLUs draw a tent", P`
+import numpy as np
+
+
+def relu(z):
+    return np.maximum(0, z)
+
+
+x = np.linspace(0, 8, 9)
+y = relu(x - 1) - 2 * relu(x - 4) + relu(x - 7)
+for a, b in zip(x, y):
+    print(f"{a:.0f} " + "#" * int(b))`),
+      { ul: [ "Each ReLU adds one corner. With enough corners a curve of any shape can be followed closely." ] },
+      { h: "Other bends" },
+      run("bends", "ReLU, sigmoid and tanh", P`
+import numpy as np
+
+z = np.array([-3.0, -1, 0, 1, 3])
+print("relu:   ", np.maximum(0, z))
+print("sigmoid:", np.round(1 / (1 + np.exp(-z)), 2))
+print("tanh:   ", np.round(np.tanh(z), 2))`),
+      { ul: [ "Sigmoid and tanh flatten at both ends, where their slope is almost 0. That makes deep networks slow to train, so hidden layers mostly use ReLU." ] },
+      { h: "Several classes at the end" },
+      run("softmax", "one row of probabilities an example", P`
+import numpy as np
+
+
+def softmax(S):
+    e = np.exp(S - S.max(axis=1, keepdims=True))
+    return e / e.sum(axis=1, keepdims=True)
+
+
+scores = np.array([[2.0, 1, 0], [0, 0, 3]])
+P = softmax(scores)
+print(np.round(P, 3))
+print("classes:", P.argmax(axis=1), " row sums:", np.round(P.sum(axis=1), 3))`),
+      { h: "The other way round" },
+      run("other", "books often write W @ x + b", P`
+import numpy as np
+
+rng = np.random.default_rng(0)
+X = rng.normal(size=(6, 2))
+W, b = rng.normal(size=(2, 3)), rng.normal(size=3)
+
+ours = X @ W + b                    # W is (inputs, outputs)
+theirs = W.T @ X[0] + b             # theirs is (outputs, inputs), one x at a time
+print(np.allclose(ours[0], theirs))`),
+      { ul: [ "Same numbers, with `W` on its side. PyTorch stores it as (outputs, inputs) too. When shapes confuse you, ask which one you are reading." ] },
+      { h: "Starting weights" },
+      run("init", "ten layers of 100, three scales", P`
+import numpy as np
+
+rng = np.random.default_rng(0)
+start = rng.normal(size=(50, 100))
+for name, scale in [("0.01", 0.01), ("root of 2/100", np.sqrt(2 / 100)), ("1", 1.0)]:
+    X = start
+    for _ in range(10):
+        X = np.maximum(0, X @ rng.normal(0, scale, (100, 100)))
+    print(f"scale {name:<14} spread after ten layers: {X.std():.1g}")`),
+      { ul: [
+        "Too small, and the signal dies out. Too large, and it blows up.",
+        "`sqrt(2 / inputs)` keeps it about level with ReLU. This is **He initialisation**. Biases start at 0."
+      ] },
+      page("Pitfalls"),
+      { h: "A bracket of the wrong kind — SyntaxError" },
+      run("pit-bracket", "opened with ( and closed with ]", P`
+import numpy as np
+
+sizes = [4, 8, 3]
+print(sum(a * b + b for a, b in zip(sizes, sizes[1:]])))`),
+      { h: "Layers that do not chain — ValueError" },
+      run("pit-chain", "3 come out, 4 are expected", P`
+import numpy as np
+
+X = np.ones((5, 2))
+H = X @ np.ones((2, 3))
+print(H.shape)
+print(H @ np.ones((4, 1)))`),
+      { h: "Every weight the same" },
+      run("pit-same", "eight neurons, one opinion", P`
+import numpy as np
+
+X = np.random.default_rng(0).normal(size=(3, 2))
+H = np.maximum(0, X @ np.full((2, 8), 0.5))
+print("different columns:", len(np.unique(H, axis=1).T))`),
+      { ul: [ "They would get equal gradients as well, and stay equal for ever. Start from random weights." ] },
+      { h: "Softmax over the wrong numbers" },
+      run("pit-axis", "the whole table adds to 1", P`
+import numpy as np
+
+S = np.array([[2.0, 1, 0], [0, 0, 3]])
+P = np.exp(S) / np.exp(S).sum()           # no axis
+print("row sums:", np.round(P.sum(axis=1), 2))`),
+      { h: "A bend on the last layer" },
+      run("pit-last", "it can never say minus two", P`
+import numpy as np
+
+scores = np.array([3.0, -2.0, 0.5])
+print("raw: ", scores)
+print("relu:", np.maximum(0, scores))`),
+      page("Connections"),
+      { ul: [
+        "**Back:** PB1.5 — one neuron with a sigmoid *is* logistic regression. PB1.2 for the shapes.",
+        "**Maths:** a layer is a matrix transformation and a shift. Without bends, the composite of two is just another one.",
+        "**Computer Science:** XOR is the gate from logic. The first networks, with one layer, could not learn it.",
+        "**Next:** PB1.10 finds the weights instead of setting them by hand."
+      ] },
+      page("Good practice"),
+      { ul: [
+        "Write the shapes under the formula before the code.",
+        "Run a batch of two or three rows first, and check the output's shape.",
+        "Count the parameters. Many more than you have examples means overfitting is likely.",
+        "Start small: one hidden layer of 16 solves more than you would expect."
+      ] },
+      page("Practise"),
+      { ul: [ "**Tasks:** *One layer* and *Run the network*." ] },
+      page("Quick reference"),
+      { table: { head: ["You want", "Write"], rows: [
+        ["a layer", "`X @ W + b`, W is (inputs, outputs)"],
+        ["ReLU", "`np.maximum(0, z)`"],
+        ["parameters of a layer", "`inputs * outputs + outputs`"],
+        ["softmax by row", "`e / e.sum(axis=1, keepdims=True)`"],
+        ["starting weights", "`rng.normal(0, np.sqrt(2 / inputs), (inputs, outputs))`"],
+        ["starting biases", "`np.zeros(outputs)`"],
+        ["the last layer", "no ReLU"]
+      ] } }
+    ],
+    practice: {
+      predict: [
+        { id: "p1", src: P`
+import numpy as np
+x = np.array([1.0, 2.0])
+W = np.array([[1.0, -1], [1, -1]])
+print(np.maximum(0, x @ W + 1))`, why: "The scores are 3 + 1 and -3 + 1. ReLU turns the -2 into 0.", concepts: ["ml-relu", "ml-layer"] },
+        { id: "p2", src: P`
+import numpy as np
+X = np.zeros((32, 10))
+H = X @ np.zeros((10, 64))
+print((H @ np.zeros((64, 5))).shape)`, why: "The middle sizes match and vanish; 32 examples and 5 outputs are left.", concepts: ["ml-layer"] },
+        { id: "p3", src: P`
+sizes = [3, 5, 2]
+print(sum(a * b + b for a, b in zip(sizes, sizes[1:])))`, why: "15 weights and 5 biases, then 10 weights and 2 biases.", concepts: ["ml-layer"] }
+      ],
+      fill: [ { id: "f1", q: "Fill the gap with the bend: no output below 0.", src: "import numpy as np\n\nz = np.array([-2.0, 0.5, 3.0])\nprint(np.@@(0, z))", out: "[0.  0.5 3. ]", answer: "maximum", concepts: ["ml-relu"] } ],
+      bug: [ { id: "b1", q: "It should print [1. 1.]: each row's probabilities add to 1.", src: "import numpy as np\n\nS = np.array([[1.0, 2.0], [3.0, 1.0]])\ne = np.exp(S)\nP = e / e.sum(axis=0, keepdims=True)\nprint(np.round(P.sum(axis=1), 3))", out: "[1. 1.]", fixedText: "prints [1. 1.]", why: "Each example is a row, so add across it: `axis=1`.", concepts: ["ml-layer"] } ]
+    },
+    flashcards: [
+      ["What does one neuron do?", "A weighted sum of its inputs plus a bias, then an activation."],
+      ["A layer in one line?", "`X @ W + b`, with `W` (inputs, outputs)."],
+      ["ReLU?", "`max(0, z)`: negatives become 0."],
+      ["What are two layers with no activation between them?", "One linear layer."],
+      ["How many parameters has a layer from 10 to 20?", "10 × 20 weights + 20 biases = 220."],
+      ["Which layer gets no ReLU?", "The last: its raw scores go to softmax, sigmoid or straight out."],
+      ["Why not start every weight at the same value?", "All the neurons in a layer would stay identical."]
+    ],
+    quiz: [
+      { q: "A network has five layers and no activations. It can learn…", opts: ["any shape at all", "XOR, but only after far more steps", "nothing", "only what one linear layer can"], ans: 3, why: "The product of the five matrices is one matrix." },
+      { q: "The input is (64, 20) and the layer has 50 neurons. `W` is…", opts: ["(20, 50)", "(64, 50)", "(50, 64)", "(64, 20, 50)"], ans: 0, why: "Inputs by outputs. The batch size is not part of the weights." },
+      { q: "Weights start at 0.01 in a deep ReLU network. The signal…", opts: ["grows without limit", "stays level, whatever the depth", "shrinks towards 0", "turns negative"], ans: 2, why: "Each layer makes it smaller, and the shrinking multiplies." },
+      { q: "The last layer of a price predictor has a ReLU. The trouble is…", opts: ["it is too slow", "it cannot output anything below 0", "it needs softmax as well, to add up to 1", "nothing"], ans: 1, why: "And where the score is negative its slope is 0, so it cannot learn its way out." }
+    ]
+  });
+
+  K.add({ tasks: {
+    "PB1.9-layer": { lesson: "PB1.9", title: "One layer", tier: "warm-up", minutes: 12, concepts: ["ml-layer", "ml-relu"], requires: ["ml-matrix"],
+      statement: ["The first line is `d`, the number of inputs. The next `d` lines are the weight matrix `W`, one row an input and one column a neuron. Then comes one line of biases. The lines after it are examples.", "Print the layer's output for each example, after ReLU, to one decimal place and split by spaces. Then print `silent N`: how many neurons gave 0 for **every** example."],
+      starter: "import sys\n\nimport numpy as np\n\nd = int(input())\nW = np.array([input().split() for _ in range(d)], dtype=float)\nb = np.array(input().split(), dtype=float)\nX = np.array([line.split() for line in sys.stdin], dtype=float)\n",
+      examples: [{ stdin: "2\n1 0 -1\n-2 1 -1\n1 0 0.5\n2 3\n5 1", out: "0.0 3.0 0.0\n4.0 1.0 0.0\nsilent 1" }],
+      hidden: [{ stdin: "1\n1 -1\n0 0\n3\n-3", out: "3.0 0.0\n0.0 3.0\nsilent 0" }, { stdin: "3\n1\n1\n1\n-10\n1 2 3\n0 0 1", out: "0.0\n0.0\nsilent 1" }],
+      hints: ["H = np.maximum(0, X @ W + b)", "Loop over the rows of H, and join f\"{v:.1f}\" for each value.", "(H == 0).all(axis=0) has one True or False a neuron."],
+      answer: P`
+import sys
+
+import numpy as np
+
+d = int(input())
+W = np.array([input().split() for _ in range(d)], dtype=float)
+b = np.array(input().split(), dtype=float)
+X = np.array([line.split() for line in sys.stdin], dtype=float)
+H = np.maximum(0, X @ W + b)
+for row in H:
+    print(" ".join(f"{v:.1f}" for v in row))
+print("silent", (H == 0).all(axis=0).sum())` },
+    "PB1.9-network": { lesson: "PB1.9", title: "Run the network", tier: "core", minutes: 20, concepts: ["ml-layer", "ml-relu"], requires: ["py-json", "ml-sigmoid"],
+      statement: ["The first line is a network as JSON: a list of layers, each `{\"W\": ..., \"b\": ...}`, with `W` as (inputs, outputs). The later lines are examples.", "Run every example through it: ReLU after each layer but the last, and softmax at the end.", "Print `parameters N`. Then for each example print its class and that class's probability, to three decimal places."],
+      starter: "import json\nimport sys\n\nimport numpy as np\n\nlayers = [(np.array(l[\"W\"], dtype=float), np.array(l[\"b\"], dtype=float)) for l in json.loads(input())]\nX = np.array([line.split() for line in sys.stdin], dtype=float)\n",
+      examples: [{ stdin: "[{\"W\": [[1, 1], [1, 1]], \"b\": [0, -1]}, {\"W\": [[0, 2], [0, -4]], \"b\": [1, 0]}]\n0 0\n0 1\n1 1", out: "parameters 12\n0 0.731\n1 0.731\n0 0.731" }],
+      hidden: [{ stdin: "[{\"W\": [[1, 0, -1]], \"b\": [0, 0.5, 0]}]\n2\n-3\n0", out: "parameters 6\n0 0.806\n2 0.922\n1 0.452" }, { stdin: "[{\"W\": [[1]], \"b\": [0]}, {\"W\": [[-1]], \"b\": [1]}, {\"W\": [[1, -1]], \"b\": [0, 0]}]\n3\n0.5\n-900", out: "parameters 8\n0 0.500\n0 0.731\n0 0.881" }],
+      hints: ["enumerate(layers) tells you which layer you are on; the last is len(layers) - 1.", "Take away each row's largest score before np.exp, and use keepdims=True so the shapes fit.", "W.size + b.size for each layer; P.argmax(axis=1) and P.max(axis=1) for each row."],
+      answer: P`
+import json
+import sys
+
+import numpy as np
+
+layers = [(np.array(l["W"], dtype=float), np.array(l["b"], dtype=float)) for l in json.loads(input())]
+X = np.array([line.split() for line in sys.stdin], dtype=float)
+for i, (W, b) in enumerate(layers):
+    X = X @ W + b
+    if i < len(layers) - 1:
+        X = np.maximum(0, X)
+e = np.exp(X - X.max(axis=1, keepdims=True))
+P = e / e.sum(axis=1, keepdims=True)
+print("parameters", sum(W.size + b.size for W, b in layers))
+for row in P:
+    print(row.argmax(), f"{row.max():.3f}")` }
+  } });
+
+  K.add({ cards: {
+    "pb19-count": { lesson: "PB1.9", kind: "predict", concepts: ["ml-layer"], vary: function (r) {
+      var s = [2 + r(8), pick(r, [4, 5, 8, 10]), 1 + r(4)], n = pick(r, [16, 32, 50]);
+      return { prompt: "What does this print?", src: "import numpy as np\n\nW1, b1 = np.zeros((" + s[0] + ", " + s[1] + ")), np.zeros(" + s[1] + ")\nW2, b2 = np.zeros((" + s[1] + ", " + s[2] + ")), np.zeros(" + s[2] + ")\nX = np.zeros((" + n + ", " + s[0] + "))\nprint((np.maximum(0, X @ W1 + b1) @ W2 + b2).shape)\nprint(W1.size + b1.size + W2.size + b2.size)", why: "One row an example, one column an output. Each layer has inputs × outputs weights and one bias an output." }; } },
+    "pb19-relu": { lesson: "PB1.9", kind: "write", concepts: ["ml-relu", "ml-layer"], vary: function (r) {
+      var one = function () { var x = some(r, 2, -3, 5), w = some(r, 4, -3, 3), b = some(r, 2, -2, 4), z = [x[0] * w[0] + x[1] * w[2] + b[0], x[0] * w[1] + x[1] * w[3] + b[1]];
+        return { stdin: x.join(" ") + "\n" + w.slice(0, 2).join(" ") + "\n" + w.slice(2).join(" ") + "\n" + b.join(" "), out: z.map(function (v) { return String(Math.max(0, v)); }).join(" ") }; };
+      return { prompt: "The lines are an example, the two rows of `W` (inputs, outputs), and `b`. Print the layer's two outputs after ReLU, split by a space.", starter: "import numpy as np\n\nx = np.array(input().split(), dtype=int)\nW = np.array([input().split(), input().split()], dtype=int)\nb = np.array(input().split(), dtype=int)\n",
+        cases: [one(), one(), { stdin: "1 1\n1 -1\n1 -1\n0 0", out: "2 0" }], answer: "import numpy as np\n\nx = np.array(input().split(), dtype=int)\nW = np.array([input().split(), input().split()], dtype=int)\nb = np.array(input().split(), dtype=int)\nprint(*np.maximum(0, x @ W + b))" }; } }
+  } });
 })();
