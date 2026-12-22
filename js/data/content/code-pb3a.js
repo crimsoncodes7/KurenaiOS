@@ -760,4 +760,373 @@ else:
       var k = 2 + r(8), a = some(r, 2, 1, 5), neg = r(2);
       return { prompt: "What does this print?", src: "import numpy as np\n\na = np.array([" + a.join(".0, ") + ".0])\nb = " + (neg ? "-" : "") + k + " * a\ncos = a @ b / (np.linalg.norm(a) * np.linalg.norm(b))\nprint(a @ b)\nprint(f\"{cos:.1f}\")", why: neg ? "b points the opposite way: the cosine is −1 however long b is." : "b points the same way: the cosine is 1 however long b is." }; } }
   } });
+
+  /* ================================================================
+     PB3.3 Attention
+     ================================================================ */
+  K.add({ concepts: {
+    "lm-attention": { name: "Attention", lesson: "PB3.3", about: "a weighted mix of the other tokens" },
+    "lm-mask": { name: "The causal mask", lesson: "PB3.3", about: "no token may look ahead" }
+  } });
+
+  /* the lesson's softmax and attention, as a module later listings import */
+  var ATT = { "attention.py": P`
+"""Softmax and scaled dot-product attention, from this lesson."""
+import numpy as np
+
+
+def softmax(scores):
+    e = np.exp(scores - scores.max(axis=-1, keepdims=True))
+    return e / e.sum(axis=-1, keepdims=True)
+
+
+def attention(Q, K, V, causal=False):
+    scores = Q @ K.swapaxes(-1, -2) / np.sqrt(K.shape[-1])
+    if causal:
+        T = scores.shape[-1]
+        scores = np.where(np.tril(np.ones((T, T))) == 1, scores, -np.inf)
+    weights = softmax(scores)
+    return weights @ V, weights
+` + "\n" };
+
+  K.lesson("PB3.3", {
+    notes: [
+      page("The problem it solves"),
+      { ul: [
+        "`bank` has one row in the embedding table. Yet it means one thing in *river bank* and another in *bank loan*.",
+        "So a token's vector has to change with the tokens round it, and only some of those matter.",
+        "**Attention** lets every token look at the others, decide how much each one matters to it, and take in a mix of them."
+      ] },
+      page("Core idea"),
+      { ul: [
+        "Each token makes three vectors. Its **query** says what it is looking for. Its **key** says what it has to offer. Its **value** is what it hands over.",
+        "Compare one query with every key: a dot product each. Those are the **scores**.",
+        "**Softmax** turns the scores into weights: all positive, adding up to 1.",
+        "The result is the values, mixed in those proportions."
+      ] },
+      run("one", "one query, three tokens, numbers set by hand", P`
+import numpy as np
+
+query = np.array([2.0, 0.0])
+keys = np.array([[1.0, 0.0],
+                 [0.0, 1.0],
+                 [0.5, 0.5]])
+values = np.array([[10.0, 0.0],
+                   [0.0, 10.0],
+                   [5.0, 5.0]])
+
+scores = keys @ query
+weights = np.exp(scores) / np.exp(scores).sum()
+print("scores ", scores)
+print("weights", np.round(weights, 3))
+print("mix    ", np.round(weights @ values, 2))`),
+      { ul: [ "The first key matches the query best, so the mix is mostly the first value.", "Nothing is picked outright. Every token gives a little, which is what lets gradient descent adjust it." ] },
+      run("bank", "the same word, two neighbours", P`
+import numpy as np
+
+#                          water  money
+vec = {"river": np.array([2.0,   0.0]),
+       "loan":  np.array([0.0,   2.0]),
+       "bank":  np.array([1.0,   1.0])}
+
+for other in ["river", "loan"]:
+    x = np.array([vec[other], vec["bank"]])
+    scores = x @ vec["bank"]
+    weights = np.exp(scores) / np.exp(scores).sum()
+    print(other, "bank:", weights, "->", weights @ x)`),
+      { ul: [ "Here the word vectors are their own queries, keys and values, to keep it small.", "Beside `river`, `bank` leans towards water. Beside `loan`, towards money." ] },
+      page("Rules"),
+      { ul: [
+        "For a whole sequence, stack the vectors as rows. With T tokens, `Q @ K.T` has shape **(T, T)**: row i holds token i's score for every token.",
+        "Divide the scores by **√d**, where d is the length of a key.",
+        "Softmax goes along each **row**, so each row adds up to 1.",
+        "In a model that writes text, a token may look only at itself and what came **before**. That is the **causal mask**.",
+        "All of it: `softmax(Q @ K.T / √d + mask) @ V`."
+      ] },
+      run("full", "every token at once", P`
+import numpy as np
+
+
+def softmax(scores):
+    e = np.exp(scores - scores.max(axis=-1, keepdims=True))
+    return e / e.sum(axis=-1, keepdims=True)
+
+
+x = np.array([[1.0, 0.0],
+              [0.0, 2.0],
+              [1.0, 1.0]])
+Q, K, V = x, x, x
+scores = Q @ K.T / np.sqrt(K.shape[-1])
+weights = softmax(scores)
+print(scores.shape)
+print(np.round(weights, 3))
+print(np.round(weights @ V, 3))`),
+      { ul: [ "Taking away each row's largest score changes no weight, and stops `np.exp` from overflowing." ] },
+      { h: "The causal mask" },
+      run("mask", "minus infinity becomes a weight of 0", P`
+import numpy as np
+
+from attention import softmax
+
+x = np.array([[1.0, 0.0],
+              [0.0, 2.0],
+              [1.0, 1.0]])
+T = len(x)
+allowed = np.tril(np.ones((T, T))) == 1
+print(allowed)
+scores = np.where(allowed, x @ x.T / np.sqrt(2), -np.inf)
+weights = softmax(scores)
+print(np.round(weights, 3))
+print(np.round(weights @ x, 3))`, "", ATT),
+      { ul: [ "The first token can see only itself. The last can see all three.", "In training, the model must guess each next token. Without the mask it could simply look at the answer." ] },
+      page("Variations"),
+      { h: "Where queries, keys and values come from" },
+      run("project", "three learnt matrices, random here", P`
+import numpy as np
+
+from attention import attention
+
+rng = np.random.default_rng(0)
+T, d_model, d = 5, 8, 4
+x = rng.normal(size=(T, d_model))
+W_q = rng.normal(size=(d_model, d))
+W_k = rng.normal(size=(d_model, d))
+W_v = rng.normal(size=(d_model, d))
+
+out, weights = attention(x @ W_q, x @ W_k, x @ W_v, causal=True)
+print("weights", weights.shape, "out", out.shape)
+print("rows add up to 1:", np.allclose(weights.sum(axis=1), 1))`, "", ATT),
+      { ul: [ "`W_q`, `W_k` and `W_v` are the weights that training sets. They are the same for every token, so the sequence can be any length.", "This is **self-attention**: queries, keys and values all come from one sequence." ] },
+      { h: "The mask keeps the past fixed" },
+      run("past", "change the last token and see who notices", P`
+import numpy as np
+
+from attention import attention
+
+x = np.random.default_rng(0).normal(size=(4, 6))
+changed = x.copy()
+changed[-1] += 5
+for causal in (False, True):
+    before, _ = attention(x, x, x, causal)
+    after, _ = attention(changed, changed, changed, causal)
+    same = [bool(np.allclose(b, a)) for b, a in zip(before, after)]
+    print("mask" if causal else "none", same)`, "", ATT),
+      { h: "Several heads" },
+      run("heads", "split the numbers, attend in parallel, join again", P`
+import numpy as np
+
+from attention import attention
+
+T, d_model, heads = 4, 6, 2
+x = np.random.default_rng(0).normal(size=(T, d_model))
+
+split = x.reshape(T, heads, d_model // heads).swapaxes(0, 1)
+out, weights = attention(split, split, split, causal=True)
+joined = out.swapaxes(0, 1).reshape(T, d_model)
+print("split  ", split.shape)
+print("weights", weights.shape)
+print("joined ", joined.shape)`, "", ATT),
+      { ul: [ "One set of weights can follow one kind of link. Several **heads** can follow several: the word before, say, and the subject of the sentence.", "Each head works on its own slice of the numbers, so two heads cost about the same as one large one. In a transformer the slices are cut from the queries, keys and values." ] },
+      { h: "Attention alone does not know the order" },
+      run("order", "shuffle the tokens, and the outputs are only shuffled", P`
+import numpy as np
+
+from attention import attention
+
+x = np.random.default_rng(0).normal(size=(4, 3))
+order = np.array([2, 0, 3, 1])
+a, _ = attention(x, x, x)
+b, _ = attention(x[order], x[order], x[order])
+print(np.allclose(a[order], b))`, "", ATT),
+      { ul: [ "With no mask, the same tokens in another order get the same vectors. So a transformer adds a vector for each **position**: PB3.4." ] },
+      page("Under the hood"),
+      { h: "Why divide by √d?" },
+      run("scale", "longer keys give bigger scores, and softmax goes all or nothing", P`
+import numpy as np
+
+from attention import softmax
+
+rng = np.random.default_rng(0)
+print("   d  spread  top weight  after / sqrt(d)")
+for d in (4, 64, 1024):
+    q = rng.normal(size=(500, 1, d))
+    k = rng.normal(size=(500, 8, d))
+    scores = (q @ k.swapaxes(1, 2))[:, 0]
+    raw = softmax(scores).max(axis=1).mean()
+    scaled = softmax(scores / np.sqrt(d)).max(axis=1).mean()
+    print(f"{d:>4}{scores.std():>8.1f}{raw:>12.2f}{scaled:>17.2f}")`, "", ATT),
+      { ul: [ "A dot product of d random numbers spreads out like √d. With d = 1,024 nearly all the weight lands on one token, and almost no gradient reaches the rest.", "Divided by √d, the top weight stays about the same however long the keys are." ] },
+      { h: "The cost" },
+      run("cost", "twice the text, four times the scores", P`
+for T in (1_000, 2_000, 10_000, 100_000):
+    print(f"{T:>7,} tokens {T * T:>14,} scores {T * T * 4 / 1e6:>8,.0f} MB")`),
+      { ul: [ "That is for one head in one layer, at 4 bytes a score: O(T²). It is a large part of why long inputs cost more.", "Real systems avoid storing the whole table, but the work still grows this way unless the method is changed." ] },
+      py("the same sum in PyTorch (on your own computer)", P`
+import torch
+import torch.nn.functional as F
+
+x = torch.tensor([[1.0, 0.0], [0.0, 2.0], [1.0, 1.0]])
+out = F.scaled_dot_product_attention(x, x, x, is_causal=True)
+print(out.numpy().round(3))`),
+      out("what it prints: the masked listing's answer", "[[1.    0.   ]\n [0.056 1.888]\n [0.599 1.203]]"),
+      page("Pitfalls"),
+      { h: "A bracket left open — SyntaxError" },
+      run("pit-bracket", "Python points at the bracket that was never closed", P`
+import numpy as np
+
+x = np.eye(3)
+scores = (x @ x.T / np.sqrt(3)
+print(scores)`),
+      { h: "Forgetting the transpose — ValueError" },
+      run("pit-transpose", "(3, 2) @ (3, 2) does not fit; Q @ K.T does", P`
+import numpy as np
+
+Q = np.ones((3, 2))
+K = np.ones((3, 2))
+print((Q @ K.T).shape)
+print(Q @ K)`),
+      { h: "A mask of 0 instead of minus infinity" },
+      run("pit-zero", "a score of 0 still gets a weight", P`
+import numpy as np
+
+from attention import softmax
+
+scores = np.array([[2.0, 1.0, 3.0]])
+allowed = np.array([[True, True, False]])
+print(np.round(softmax(np.where(allowed, scores, 0)), 3))
+print(np.round(softmax(np.where(allowed, scores, -np.inf)), 3))`, "", ATT),
+      { h: "Softmax down the columns" },
+      run("pit-axis", "each row should add up to 1", P`
+import numpy as np
+
+scores = np.array([[1.0, 2.0], [0.0, 5.0]])
+e = np.exp(scores)
+print(np.round((e / e.sum(axis=0)).sum(axis=1), 3))
+print(np.round((e / e.sum(axis=1, keepdims=True)).sum(axis=1), 3))`),
+      { h: "Large scores overflow" },
+      run("pit-overflow", "inf / inf is nan; take the largest away first", P`
+import numpy as np
+
+scores = np.array([1000.0, 999.0])
+with np.errstate(over="ignore", invalid="ignore"):
+    print(np.exp(scores) / np.exp(scores).sum())
+e = np.exp(scores - scores.max())
+print(np.round(e / e.sum(), 3))`),
+      page("Connections"),
+      { ul: [ "**Back:** PB3.2 — the dot product as closeness. Softmax gives probabilities, as PB1.5's sigmoid did for two classes. Computer Science: O(n²).", "**Next:** PB3.4 puts attention in a block, with positions and a feed-forward layer.", "**Later:** PB3.6 — why long prompts cost time and money." ] },
+      page("Good practice"),
+      { ul: [ "Write the shape beside each line: `(T, d) @ (d, T) → (T, T)`.", "Check that every row of weights adds up to 1, and that the top right is all 0.", "Do not read the weights as a full reason for what a model said. They show where one layer looked, no more." ] },
+      page("Practise"),
+      { ul: [ "**Tasks:** *Who gets the attention?* and *No looking ahead*." ] },
+      page("Quick reference"),
+      { table: { head: ["Step", "Code", "Shape"], rows: [
+        ["queries, keys, values", "`x @ W_q`, `x @ W_k`, `x @ W_v`", "(T, d)"],
+        ["scores", "`Q @ K.T / np.sqrt(d)`", "(T, T)"],
+        ["mask", "`np.where(np.tril(np.ones((T, T))) == 1, scores, -np.inf)`", "(T, T)"],
+        ["weights", "softmax along `axis=-1`", "(T, T)"],
+        ["output", "`weights @ V`", "(T, d)"],
+        ["h heads", "`x.reshape(T, h, d // h).swapaxes(0, 1)`", "(h, T, d/h)"]
+      ] } }
+    ],
+    practice: {
+      predict: [
+        { id: "p1", src: P`
+import numpy as np
+Q = np.ones((5, 16))
+K = np.ones((5, 16))
+V = np.ones((5, 16))
+print((Q @ K.T).shape, (Q @ K.T @ V).shape)`, why: "A score for each pair of tokens, then one mixed value a token.", concepts: ["lm-attention"] },
+        { id: "p2", src: P`
+import numpy as np
+print(np.tril(np.ones((3, 3), dtype=int)))`, why: "Row i keeps columns 0 to i: each token sees itself and the ones before.", concepts: ["lm-mask"] },
+        { id: "p3", src: P`
+import numpy as np
+scores = np.array([3.0, 3.0, 3.0, 3.0])
+e = np.exp(scores - scores.max())
+print(e / e.sum())`, why: "Equal scores share the weight equally, whatever their size.", concepts: ["lm-attention"] }
+      ],
+      fill: [
+        { id: "f1", q: "Fill the gap so that the blocked score gets a weight of exactly 0.", src: "import numpy as np\n\nscores = np.array([1.0, 1.0, 9.0])\nscores = np.where([True, True, False], scores, @@)\ne = np.exp(scores)\nprint(e / e.sum())", out: "[0.5 0.5 0. ]", answer: "-np.inf", concepts: ["lm-mask"] }
+      ],
+      bug: [ { id: "b1", q: "Each row of weights should add up to 1. It should print [1. 1.].", src: "import numpy as np\n\ne = np.exp(np.array([[0.0, 1.0], [2.0, 0.0]]))\nweights = e / e.sum()\nprint(weights.sum(axis=1).round(3))", out: "[1. 1.]", fixedText: "prints [1. 1.]", why: "e.sum() is one total for the whole table: use axis=1, keepdims=True.", concepts: ["lm-attention"] } ]
+    },
+    flashcards: [
+      ["Query, key and value: what is each for?", "Query: what I am looking for. Key: what I have to offer. Value: what I hand over."],
+      ["The formula for attention?", "`softmax(Q @ K.T / √d) @ V`, with a mask if it must not look ahead."],
+      ["What shape are the weights for T tokens?", "(T, T): one row for each token doing the looking."],
+      ["Why divide by √d?", "Scores spread out as d grows, and softmax would put nearly all the weight on one token."],
+      ["What does the causal mask do?", "Sets the scores for later tokens to −∞, so their weights are 0."],
+      ["Why have several heads?", "Each can follow a different kind of link between tokens."],
+      ["How does attention's cost grow with length?", "With its square: twice the tokens, four times the scores."]
+    ],
+    quiz: [
+      { q: "Row 3 of the weights tells you…", opts: ["how much each token looks at token 3", "which token comes after token 3 in the text", "the value vector of token 3", "how much token 3 looks at each token"], ans: 3, why: "A row belongs to the query, the one that is looking." },
+      { q: "Why mask with −∞ and not 0?", opts: ["Softmax turns a score of 0 into a positive weight", "0 is slower", "It saves memory, because infinite scores need not be stored at all", "NumPy cannot compare zeros"], ans: 0, why: "exp(0) is 1; exp(−∞) is 0." },
+      { q: "Without positions or a mask, *dog bites man* and *man bites dog* give `dog`…", opts: ["no vector", "a random vector each time", "the same vector", "opposite vectors, one the negative of the other"], ans: 2, why: "The mix is the same whatever order the tokens are in." },
+      { q: "A prompt grows from 1,000 to 3,000 tokens. The table of scores grows…", opts: ["3 times", "9 times", "not at all, since d is fixed", "by 2,000"], ans: 1, why: "3 × 3: a row and a column for each token." }
+    ]
+  });
+
+  K.add({ tasks: {
+    "PB3.3-weights": { lesson: "PB3.3", title: "Who gets the attention?", tier: "warm-up", minutes: 15, concepts: ["lm-attention"], requires: ["np-vector"],
+      statement: ["The first line is a query. Each later line is one token's key, of the same length d.", "Print the attention weights on one line, to three decimal places, split by spaces: the dot products, divided by √d, through softmax. Then print the number of the token that gets most, counting from 0. Large scores must not overflow."],
+      starter: "import sys\n\nimport numpy as np\n\nquery = np.array(input().split(), dtype=float)\nkeys = np.array([line.split() for line in sys.stdin], dtype=float)\n",
+      examples: [{ stdin: "2 0\n1 0\n0 1\n0.5 0.5", out: "0.576 0.140 0.284\n0" }],
+      hidden: [{ stdin: "1 1 1 1\n0 0 0 0\n1 1 0 0", out: "0.269 0.731\n1" }, { stdin: "100 0\n30 5\n29.98 0", out: "0.804 0.196\n0" }, { stdin: "3\n-1\n0\n0.5", out: "0.009 0.181 0.810\n2" }],
+      hints: ["keys @ query gives one score for each key.", "The length of the query is query.size: divide by its square root.", "Take scores.max() away before np.exp, and divide by the total. argmax gives the winner's place."],
+      answer: P`
+import sys
+
+import numpy as np
+
+query = np.array(input().split(), dtype=float)
+keys = np.array([line.split() for line in sys.stdin], dtype=float)
+scores = keys @ query / np.sqrt(query.size)
+e = np.exp(scores - scores.max())
+weights = e / e.sum()
+print(" ".join(f"{w:.3f}" for w in weights))
+print(weights.argmax())` },
+    "PB3.3-causal": { lesson: "PB3.3", title: "No looking ahead", tier: "core", minutes: 25, concepts: ["lm-attention", "lm-mask"], requires: ["np-array"],
+      statement: ["Each line is one token's vector. Use the vectors themselves as queries, keys and values.", "Work out scaled dot-product attention with a causal mask, and print each token's new vector on its own line, to three decimal places, split by spaces."],
+      starter: "import sys\n\nimport numpy as np\n\nx = np.array([line.split() for line in sys.stdin], dtype=float)\nT, d = x.shape\n",
+      examples: [{ stdin: "1 0\n0 2\n1 1", out: "1.000 0.000\n0.056 1.888\n0.599 1.203" }],
+      hidden: [{ stdin: "4 3 1", out: "4.000 3.000 1.000" }, { stdin: "1 2 0\n1 2 0\n0 0 5\n2 1 1", out: "1.000 2.000 0.000\n1.000 2.000 0.000\n0.000 0.000 5.000\n1.200 1.031 1.737" }, { stdin: "0.5\n1.5\n2.5", out: "0.500\n1.318\n2.412" }],
+      hints: ["The scores are x @ x.T / np.sqrt(d), of shape (T, T).", "np.tril(np.ones((T, T))) == 1 is True where looking is allowed. np.where puts -np.inf everywhere else.", "Softmax each row: axis=1 and keepdims=True, for the maximum and the total alike."],
+      answer: P`
+import sys
+
+import numpy as np
+
+x = np.array([line.split() for line in sys.stdin], dtype=float)
+T, d = x.shape
+scores = x @ x.T / np.sqrt(d)
+scores = np.where(np.tril(np.ones((T, T))) == 1, scores, -np.inf)
+e = np.exp(scores - scores.max(axis=1, keepdims=True))
+weights = e / e.sum(axis=1, keepdims=True)
+for row in weights @ x:
+    print(" ".join(f"{v:.3f}" for v in row))` }
+  }, cards: {
+    "pb33-shape": { lesson: "PB3.3", kind: "predict", concepts: ["lm-attention"], vary: function (r) {
+      var T = 3 + r(9), d = 4 * (1 + r(8)), v = 2 + r(6);
+      return { prompt: "What does this print?", src: "import numpy as np\n\nQ = np.zeros((" + T + ", " + d + "))\nK = np.zeros((" + T + ", " + d + "))\nV = np.zeros((" + T + ", " + v + "))\nscores = Q @ K.T\nprint(scores.shape)\nprint((scores @ V).shape)", why: "A score for each pair of tokens, then one mixed value for each token." }; } },
+    "pb33-softmax": { lesson: "PB3.3", kind: "write", concepts: ["lm-attention"], vary: function (r) {
+      function soft(xs) { var m = Math.max.apply(null, xs), e = xs.map(function (x) { return Math.exp(x - m); }), s = e.reduce(function (a, b) { return a + b; }, 0); return e.map(function (x) { return x / s; }); }
+      function clear(ws) { return ws.every(function (w) { var f = (w * 1000) % 1; return Math.abs(f - 0.5) > 0.02; }); }
+      function f(xs) { return soft(xs).map(function (w) { return w.toFixed(3); }).join(" "); }
+      var xs;
+      do { xs = some(r, 3, 0, 6); } while (!clear(soft(xs)));
+      return { prompt: "Read a line of scores and print their softmax to three decimal places, split by spaces. Scores as large as 1000 must work.", starter: "import numpy as np\n",
+        cases: [{ stdin: xs.join(" "), out: f(xs) }, { stdin: "1000 998 1000", out: f([1000, 998, 1000]) }],
+        answer: "import numpy as np\n\nscores = np.array(input().split(), dtype=float)\ne = np.exp(scores - scores.max())\nprint(\" \".join(f\"{w:.3f}\" for w in e / e.sum()))" }; } },
+    "pb33-mask": { lesson: "PB3.3", kind: "predict", concepts: ["lm-mask"], vary: function (r) {
+      var T = 3 + r(4), row = r(T);
+      return { prompt: "What does this print?", src: "import numpy as np\n\nallowed = np.tril(np.ones((" + T + ", " + T + "), dtype=int))\nprint(allowed[" + row + "])\nprint(allowed.sum())", why: "Token " + row + " may look at tokens 0 to " + row + "." }; } },
+    "pb33-seen": { lesson: "PB3.3", kind: "write", concepts: ["lm-mask"], vary: function (r) {
+      /* the four add up to a multiple of 4, so no mean ends on a rounding edge */
+      function f(xs) { return xs.map(function (_, i) { return (xs.slice(0, i + 1).reduce(function (a, b) { return a + b; }, 0) / (i + 1)).toFixed(2); }).join(" "); }
+      var xs = some(r, 3, 0, 8); xs.push((4 - (xs[0] + xs[1] + xs[2]) % 4) % 4);
+      return { prompt: "Read one number for each token. With all scores equal and a causal mask, each token gets the mean of itself and those before it. Print the results to two decimal places, split by spaces, using a mask made with `np.tril`.", starter: "import numpy as np\n",
+        cases: [{ stdin: xs.join(" "), out: f(xs) }, { stdin: "7", out: "7.00" }], rules: [uses(/tril/, "Make the mask with np.tril.")],
+        answer: "import numpy as np\n\nx = np.array(input().split(), dtype=float)\nallowed = np.tril(np.ones((x.size, x.size)))\nweights = allowed / allowed.sum(axis=1, keepdims=True)\nprint(\" \".join(f\"{v:.2f}\" for v in weights @ x))" }; } }
+  } });
 })();
