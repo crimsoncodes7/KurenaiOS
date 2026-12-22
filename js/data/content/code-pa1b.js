@@ -601,4 +601,246 @@ print(out.to_string())` }
         cases: [{ stdin: "", out: "[" + ks.map(function (k) { return sum[k]; }).join(", ") + "]" }], rules: [uses(/transform/, "Use transform.")],
         answer: head + "print(df.groupby(\"k\")[\"n\"].transform(\"sum\").tolist())" }; } }
   } });
+  /* ================================================================
+     PA1.7 Joining and reshaping
+     ================================================================ */
+  var PUPILS = "id,name,form\n1,Ada,A\n2,Kai,B\n3,Lin,A\n";
+  var TESTS = "id,test,mark\n1,maths,91\n1,art,70\n2,maths,48\n4,maths,66\n";
+  var J = { "pupils.csv": PUPILS, "tests.csv": TESTS };
+  var LOAD = "import pandas as pd\n\npupils = pd.read_csv(\"pupils.csv\")\ntests = pd.read_csv(\"tests.csv\")\n";
+
+  K.add({ concepts: {
+    "pd-merge": { name: "Merging two tables", lesson: "PA1.7", about: "on a key, with how" },
+    "pd-mergecheck": { name: "Checking a merge", lesson: "PA1.7", about: "indicator, validate, repeats" },
+    "pd-reshape": { name: "Reshaping", lesson: "PA1.7", about: "concat, pivot_table, melt" }
+  } });
+
+  K.lesson("PA1.7", {
+    notes: [
+      page("The problem it solves"),
+      { ul: [ "Facts often live in two files: who the pupils are in one, their marks in another.", "A question such as \"the marks of form A\" needs both.", "And the shape that is easy to record is not always the shape that is easy to read." ] },
+      page("Core idea"),
+      { ul: [
+        "A **merge** (SQL calls it a **join**) lines up rows of two tables that share a **key**, a value such as an `id`.",
+        "Two made-up files: `pupils.csv` (`id`, `name`, `form`) and `tests.csv` (`id`, `test`, `mark`).",
+        "**Long** data has one row for each measurement. **Wide** data has one column for each kind."
+      ] },
+      run("first", "each mark, beside its pupil", LOAD + "print(pupils.merge(tests, on=\"id\").to_string(index=False))", "", J),
+      { ul: [
+        "Ada appears twice, once for each of her marks.",
+        "Lin has no mark, and mark 66 has no pupil. Both are gone."
+      ] },
+      cs("the C# you know: Join in LINQ", "var rows = pupils.Join(tests, p => p.Id, t => t.Id,\n    (p, t) => new { p.Name, t.Test, t.Mark });"),
+      page("Rules"),
+      { table: { head: ["`how=`", "Keeps"], rows: [["`inner` (the default)", "keys in both tables"], ["`left`", "every row of the left table"], ["`right`", "every row of the right table"], ["`outer`", "every key from either"]] } },
+      { ul: [
+        "`on` names the key column. If the names differ, use `left_on` and `right_on`.",
+        "A row with no partner gets gaps in the columns of the other table.",
+        "A key that appears `m` times on the left and `n` times on the right gives `m × n` rows."
+      ] },
+      run("how", "left and outer", LOAD + "print(pupils.merge(tests, on=\"id\", how=\"left\").to_string(index=False))\nprint(pupils.merge(tests, on=\"id\", how=\"outer\").to_string(index=False))", "", J),
+      { ul: [ "`mark` turned into decimals: a column of `int64` cannot hold a gap." ] },
+      run("names", "keys with different names", LOAD + "tests = tests.rename(columns={\"id\": \"pupil\"})\nout = pupils.merge(tests, left_on=\"id\", right_on=\"pupil\")\nprint(out.to_string(index=False))", "", J),
+      page("Variations"),
+      { h: "Where did each row come from?" },
+      run("indicator", "indicator=True adds a _merge column", LOAD + "both = pupils.merge(tests, on=\"id\", how=\"outer\", indicator=True)\nprint(both[[\"id\", \"name\", \"mark\", \"_merge\"]].to_string(index=False))\nprint(both[\"_merge\"].value_counts().to_dict())", "", J),
+      { ul: [ "`left_only` rows are pupils with no mark. `right_only` rows are marks with no pupil." ] },
+      { h: "Saying what you expect" },
+      run("validate", "validate checks the keys", LOAD + "out = pupils.merge(tests, on=\"id\", validate=\"one_to_many\")\nprint(len(out))", "", J),
+      { ul: [
+        "`one_to_one`, `one_to_many`, `many_to_one`: \"one\" means that side's keys may not repeat.",
+        "If they do, pandas raises an error instead of multiplying rows."
+      ] },
+      run("repeats", "a repeated key multiplies rows", P`
+import pandas as pd
+
+clubs = pd.DataFrame({"name": ["Ada", "Ada"], "club": ["chess", "choir"]})
+days = pd.DataFrame({"name": ["Ada", "Ada"], "day": ["Mon", "Fri"]})
+out = clubs.merge(days, on="name")
+print(out.to_string(index=False))`),
+      { h: "Stacking tables: concat" },
+      run("concat", "more rows of the same kind", P`
+import pandas as pd
+
+autumn = pd.DataFrame({"name": ["Ada", "Kai"], "mark": [91, 48]})
+spring = pd.DataFrame({"name": ["Ada", "Lin"], "mark": [70, 66]})
+print(pd.concat([autumn, spring]).index.tolist())
+out = pd.concat([autumn.assign(term="aut"), spring.assign(term="spr")],
+                ignore_index=True)
+print(out.to_string())`),
+      { ul: [ "`concat` takes a **list** of tables.", "`ignore_index=True` numbers the rows again." ] },
+      { h: "Long to wide: pivot_table" },
+      run("pivot", "one row a name, one column a term", P`
+import pandas as pd
+
+long = pd.DataFrame({
+    "name": ["Ada", "Ada", "Kai", "Kai", "Kai"],
+    "term": ["aut", "spr", "aut", "spr", "spr"],
+    "mark": [91, 70, 48, 66, 70]})
+wide = long.pivot_table(index="name", columns="term", values="mark")
+print(wide)`),
+      { ul: [
+        "`index` gives the rows, `columns` gives the new column names, `values` fills the cells.",
+        "Kai has two spring marks. `pivot_table` takes their **mean** unless you say otherwise."
+      ] },
+      run("aggfunc", "choose the summary, and fill empty cells", P`
+import pandas as pd
+
+long = pd.DataFrame({
+    "name": ["Ada", "Kai", "Kai"],
+    "term": ["aut", "spr", "spr"],
+    "mark": [91, 66, 70]})
+print(long.pivot_table(index="name", columns="term", values="mark",
+                       aggfunc="max", fill_value=0))`),
+      { h: "Wide to long: melt" },
+      run("melt", "columns become rows", P`
+import pandas as pd
+
+wide = pd.DataFrame({"name": ["Ada", "Kai"], "aut": [91, 48], "spr": [70, 66]})
+long = wide.melt(id_vars="name", var_name="term", value_name="mark")
+print(long.to_string(index=False))`),
+      { ul: [ "`id_vars` are the columns to keep as they are.", "Every other column becomes a row: its name goes in `term`, its value in `mark`." ] },
+      page("Under the hood"),
+      { ul: [
+        "For each key, a merge pairs every left row with every right row. That is why repeats multiply.",
+        "A missing key matches another missing key: unlike `NaN == NaN`."
+      ] },
+      run("nankey", "gaps match each other", P`
+import pandas as pd
+
+a = pd.DataFrame({"k": [1.0, None]})
+b = pd.DataFrame({"k": [None, 1.0], "v": [5, 6]})
+print(a.merge(b, on="k").to_string(index=False))`),
+      page("Pitfalls"),
+      { h: "A comma left out — SyntaxError" },
+      run("pit-comma", "between two arguments", P`
+import pandas as pd
+
+a = pd.DataFrame({"id": [1]})
+print(a.merge(a, on="id" how="left"))`),
+      { h: "The key is not there — KeyError" },
+      run("pit-key", "check both tables' columns", LOAD + "print(pupils.merge(tests, on=\"pupil\"))", "", J),
+      { h: "A number against text — ValueError" },
+      run("pit-types", "the keys must be one type", LOAD + "tests[\"id\"] = tests[\"id\"].astype(\"str\")\nprint(pupils.merge(tests, on=\"id\"))", "", J),
+      { h: "Keys that repeat — MergeError" },
+      run("pit-many", "validate catches it", LOAD + "print(pupils.merge(tests, on=\"id\", validate=\"one_to_one\"))", "", J),
+      { h: "Rows vanish" },
+      run("pit-inner", "inner drops what has no partner", LOAD + "out = pupils.merge(tests, on=\"id\")\nprint(len(tests), len(out))", "", J),
+      { ul: [ "No warning is given. Compare the lengths, or look with `indicator=True`." ] },
+      { h: "pivot with repeats — ValueError" },
+      run("pit-pivot", "pivot cannot add up", P`
+import pandas as pd
+
+long = pd.DataFrame({"name": ["Kai", "Kai"], "term": ["spr", "spr"],
+                     "mark": [66, 70]})
+print(long.pivot(index="name", columns="term", values="mark"))`),
+      { ul: [ "`pivot` only moves values. `pivot_table` summarises them." ] },
+      page("Choosing"),
+      { table: { head: ["You have", "Use"], rows: [["two tables sharing a key", "`merge`"], ["two tables with the same columns", "`concat`"], ["long data to read as a grid", "`pivot_table`"], ["a grid to group or draw", "`melt`"]] } },
+      page("Connections"),
+      { ul: [ "**Back:** PA1.6 `groupby`: `pivot_table` groups by two keys and lays them out.", "**Next:** PA1.8 puts it all into a project.", "**Later:** PA2.2 writes the same merges as SQL `JOIN`." ] },
+      page("Good practice"),
+      { ul: [ "Count the rows before and after every merge.", "State `how` and `validate`, so a reader sees what you expected.", "Store long, show wide." ] },
+      page("Practise"),
+      { ul: [ "**Tasks:** *Who has no mark?* and *The mark grid*." ] },
+      page("Quick reference"),
+      { table: { head: ["You want", "Write"], rows: [["match on a column", "`a.merge(b, on=\"id\")`"], ["keep all of the left", "`how=\"left\"`"], ["see the source", "`indicator=True`"], ["forbid repeats", "`validate=\"one_to_many\"`"], ["stack rows", "`pd.concat([a, b], ignore_index=True)`"], ["long to wide", "`df.pivot_table(index=, columns=, values=)`"], ["wide to long", "`df.melt(id_vars=)`"]] } }
+    ],
+    practice: {
+      predict: [
+        { id: "p1", src: P`
+import pandas as pd
+a = pd.DataFrame({"k": [1, 2, 3]})
+b = pd.DataFrame({"k": [2, 2, 4]})
+print(len(a.merge(b, on="k")), len(a.merge(b, on="k", how="left")))`, why: "Only key 2 matches, twice; left also keeps 1 and 3.", concepts: ["pd-merge"] },
+        { id: "p2", src: P`
+import pandas as pd
+a = pd.DataFrame({"k": [1, 2]})
+b = pd.DataFrame({"k": [2, 3]})
+m = a.merge(b, on="k", how="outer", indicator=True)
+print(m["_merge"].tolist())`, why: "Key 1 is only on the left, 2 in both, 3 only on the right.", concepts: ["pd-mergecheck"] },
+        { id: "p3", src: P`
+import pandas as pd
+d = pd.DataFrame({"r": ["a", "a", "b"], "c": ["x", "x", "y"], "v": [2, 6, 5]})
+print(d.pivot_table(index="r", columns="c", values="v", aggfunc="sum", fill_value=0).to_dict())`, why: "The two a-x values add to 8, and empty cells are 0. to_dict goes column by column.", concepts: ["pd-reshape"] }
+      ],
+      fill: [ { id: "f1", q: "Fill the gap to keep every row of a.", src: "import pandas as pd\n\na = pd.DataFrame({\"k\": [1, 2]})\nb = pd.DataFrame({\"k\": [2], \"v\": [9]})\nprint(len(a.merge(b, on=\"k\", how=\"@@\")))", out: "2", answer: "left", concepts: ["pd-merge"] } ],
+      bug: [ { id: "b1", q: "It should print the rows of both tables: 4.", src: "import pandas as pd\n\na = pd.DataFrame({\"n\": [1, 2]})\nb = pd.DataFrame({\"n\": [3, 4]})\nprint(len(a.merge(b, on=\"n\")))", out: "4", fixedText: "prints 4", why: "Rows of the same kind are stacked with pd.concat([a, b]).", concepts: ["pd-reshape"] } ]
+    },
+    flashcards: [
+      ["The four values of `how`?", "`inner`, `left`, `right`, `outer`."],
+      ["What does `indicator=True` add?", "A `_merge` column: `left_only`, `right_only` or `both`."],
+      ["A key twice on the left and three times on the right?", "Six rows."],
+      ["What does `validate=\"one_to_one\"` check?", "That keys repeat on neither side."],
+      ["`merge` against `concat`?", "Matching on a key, against stacking."],
+      ["Long to wide?", "`pivot_table`"],
+      ["Wide to long?", "`melt`"]
+    ],
+    quiz: [
+      { q: "An inner merge keeps…", opts: ["all left rows", "all right rows", "only keys in both", "every key"], ans: 2, why: "The rest are dropped." },
+      { q: "`pivot_table` with two values for one cell, by default…", opts: ["takes the mean", "raises an error", "takes the first", "adds them"], ans: 0, why: "Its default summary is the mean." },
+      { q: "A column of whole numbers after a left merge with a gap is…", opts: ["int64", "str", "Int64", "float64"], ans: 3, why: "int64 cannot hold NaN." },
+      { q: "`melt` makes data…", opts: ["wider", "longer", "sorted", "unique"], ans: 1, why: "Columns become rows." }
+    ]
+  });
+
+  K.add({ tasks: {
+    "PA1.7-nomark": { lesson: "PA1.7", title: "Who has no mark?", tier: "warm-up", minutes: 15, concepts: ["pd-merge", "pd-mergecheck"], requires: ["py-comp"],
+      statement: ["`pupils.csv` (`id`, `name`) and `tests.csv` (`id`, `mark`) are beside your program.", "Print the list of pupils with no mark, then the list of `id`s in `tests` that belong to no pupil. Keep the order in which each list's rows appear in its file."],
+      fs: { "pupils.csv": "id,name\n1,Ada\n2,Kai\n3,Lin\n", "tests.csv": "id,mark\n1,91\n4,66\n1,70\n" },
+      starter: "import pandas as pd\n\npupils = pd.read_csv(\"pupils.csv\")\ntests = pd.read_csv(\"tests.csv\")\n",
+      examples: [{ stdin: "", out: "['Kai', 'Lin']\n[4]" }],
+      hidden: [{ stdin: "", fs: { "pupils.csv": "id,name\n9,Mo\n8,Bo\n", "tests.csv": "id,mark\n8,1\n7,2\n6,3\n" }, out: "['Mo']\n[7, 6]" }, { stdin: "", fs: { "pupils.csv": "id,name\n1,Ada\n", "tests.csv": "id,mark\n1,2\n" }, out: "[]\n[]" }],
+      rules: [uses(/merge|isin/, "Match the two tables with merge or isin.")],
+      hints: ["A left merge with indicator=True marks pupils with no mark as left_only.", "Do a second merge the other way round: tests.merge(pupils, how=\"left\").", "Filter on _merge == \"left_only\", then .tolist()."],
+      answer: P`
+import pandas as pd
+
+pupils = pd.read_csv("pupils.csv")
+tests = pd.read_csv("tests.csv")
+a = pupils.merge(tests, on="id", how="left", indicator=True)
+print(a.loc[a["_merge"] == "left_only", "name"].tolist())
+b = tests.merge(pupils, on="id", how="left", indicator=True)
+print(b.loc[b["_merge"] == "left_only", "id"].tolist())` },
+    "PA1.7-grid": { lesson: "PA1.7", title: "The mark grid", tier: "core", minutes: 20, concepts: ["pd-reshape", "pd-merge"], requires: ["py-str"],
+      statement: ["`pupils.csv` (`id`, `name`) and `tests.csv` (`id`, `test`, `mark`) are beside your program.", "Make a grid with one row for each pupil who has a mark, by `name`, and one column for each `test`. A cell holds that pupil's **best** mark, or 0 where there is none.", "Print the grid with `to_string()`. Then melt it back and print how many rows the long table has."],
+      fs: { "pupils.csv": "id,name\n1,Ada\n2,Kai\n3,Lin\n", "tests.csv": "id,test,mark\n1,maths,91\n1,art,70\n2,maths,48\n2,maths,55\n" },
+      starter: "import pandas as pd\n\npupils = pd.read_csv(\"pupils.csv\")\ntests = pd.read_csv(\"tests.csv\")\n",
+      examples: [{ stdin: "", out: "test  art  maths\nname            \nAda    70     91\nKai     0     55\n4" }],
+      hidden: [
+        { stdin: "", fs: { "pupils.csv": "id,name\n1,Zed\n2,Bo\n", "tests.csv": "id,test,mark\n1,a,3\n1,b,4\n1,c,5\n2,c,9\n2,c,2\n" }, out: "test  a  b  c\nname         \nBo    0  0  9\nZed   3  4  5\n6" }
+      ],
+      rules: [uses(/pivot_table/, "Make the grid with pivot_table."), uses(/melt/, "Turn it back with melt.")],
+      hints: ["m = tests.merge(pupils, on=\"id\") puts the names beside the marks.", "pivot_table(index=\"name\", columns=\"test\", values=\"mark\", aggfunc=\"max\", fill_value=0).", "len(grid.reset_index().melt(id_vars=\"name\"))."],
+      answer: P`
+import pandas as pd
+
+pupils = pd.read_csv("pupils.csv")
+tests = pd.read_csv("tests.csv")
+m = tests.merge(pupils, on="id")
+grid = m.pivot_table(index="name", columns="test", values="mark",
+                     aggfunc="max", fill_value=0)
+print(grid.to_string())
+print(len(grid.reset_index().melt(id_vars="name")))` }
+  } });
+
+  K.add({ cards: {
+    "pa17-how": { lesson: "PA1.7", kind: "predict", concepts: ["pd-merge"], vary: function (r) {
+      var a = [1, 2, 3], b = [pick(r, [1, 2, 3]), pick(r, [2, 3, 4]), pick(r, [4, 5])], how = pick(r, ["inner", "left", "outer"]);
+      return { prompt: "What does this print?", src: "import pandas as pd\n\na = pd.DataFrame({\"k\": [" + a.join(", ") + "]})\nb = pd.DataFrame({\"k\": [" + b.join(", ") + "]})\nprint(len(a.merge(b, on=\"k\", how=\"" + how + "\")))", why: "Count one row for every matching pair, plus the unmatched rows that " + how + " keeps." }; } },
+    "pa17-check": { lesson: "PA1.7", kind: "write", concepts: ["pd-mergecheck"], vary: function (r) {
+      var keys = [1, 2, 3, 4, 5], a = keys.filter(function () { return r(2); }); if (!a.length) a = [1 + r(5)];
+      var b = [1 + r(5), 1 + r(5), 6 + r(3)];
+      var n = a.filter(function (k) { return b.indexOf(k) < 0; }).length;
+      var head = "import pandas as pd\n\na = pd.DataFrame({\"k\": [" + a.join(", ") + "]})\nb = pd.DataFrame({\"k\": [" + b.join(", ") + "]})\n";
+      return { prompt: "Print how many rows of `a` have no partner in `b`.", starter: head,
+        cases: [{ stdin: "", out: String(n) }], rules: [uses(/indicator|isin/, "Use indicator=True or isin.")],
+        answer: head + "print((~a[\"k\"].isin(b[\"k\"])).sum())" }; } },
+    "pa17-shape": { lesson: "PA1.7", kind: "write", concepts: ["pd-reshape"], vary: function (r) {
+      var xs = some(r, 4, 1, 40), names = pick(r, [["a", "b"], ["x", "y"], ["m", "n"]]);
+      var head = "import pandas as pd\n\ndf = pd.DataFrame({\"id\": [1, 2], \"" + names[0] + "\": [" + xs[0] + ", " + xs[1] + "], \"" + names[1] + "\": [" + xs[2] + ", " + xs[3] + "]})\n";
+      return { prompt: "Melt `df`, keeping `id`, and print the `value` column as a list.", starter: head,
+        cases: [{ stdin: "", out: "[" + xs.join(", ") + "]" }], rules: [uses(/melt/, "Use melt.")],
+        answer: head + "print(df.melt(id_vars=\"id\")[\"value\"].tolist())" }; } }
+  } });
 })();
