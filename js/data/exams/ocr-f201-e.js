@@ -35,7 +35,7 @@
             ["Skerry can cancel tomorrow's sailings and tell passengers now, but should wait for later forecasts before it cancels sailings nine days ahead.", "MP2", "A different decision for each result, made by the ferry company. Also accept the other order: cancel tomorrow because the runs agree (one mark); wait on day nine because they are split (one mark)"]] },
         { v: "C", t: "One benefit and one limitation", m: 4,
           ctx: "Greenacre Orchards grows apples and cherries. A single night of frost in April can destroy the blossom. It pays for a forecast made for its own valley, which uses data from satellites, weather stations and sensors in the orchards.",
-          q: "Explain one benefit and one limitation to Greenacre Orchards of using big data to improve the accuracy of its weather forecasts.",
+          q: "Explain one benefit and one limitation to Greenacre Orchards of relying on the forecast for its own valley.",
           steps: [["Benefit: the forecast is more local, so it can show frost in this valley and not just in the region.", "MP1", "Benefit identified. Also accept: earlier warning of frost, or a more reliable temperature"],
             ["Greenacre can switch on its frost protection only on the nights that need it, so the blossom is saved and fuel is not wasted.", "MP2", "The effect on the orchard"],
             ["Limitation: the detail is unreliable more than a week or two ahead, because the atmosphere is chaotic.", "MP3", "Limitation identified. Also accept: cost of the sensors and service; a small dip in the land can still be missed"],
@@ -551,11 +551,11 @@
         "A Level 3 answer shows a gain AND a risk of the techniques and what each would mean for the hotels."]),
         { refs: ["F201.2.2", "F201.2.1"], ctx: "Corran Hotels has 40 hotels in tourist cities. It receives 12,000 online reviews a month in 15 languages. Some reviews have no hotel name and some have no score." }],
       [2, 6, "Analyse how organisational policies on data use could help Larkfield Academy Trust to avoid not complying with UK GDPR.", levels(LV6, [
-        "Access control policy: staff see only the records that they need, so a pupil's medical notes are not open to everyone; this meets the security principle.",
-        "Data retention policy: sets when records of pupils who have left are deleted, so the trust does not keep data for longer than it needs and has less to lose in a breach.",
+        "Access control policy: staff see only the records that they need, so a pupil's medical notes are not open to everyone; this meets the integrity and confidentiality (security) principle.",
+        "Data retention policy: sets when records of pupils who have left are deleted, so the trust meets the storage limitation principle and has less to lose in a breach.",
         "Staff training policy: teachers learn to recognise fake emails and to check an address before they send marks; human error is a common cause of breaches.",
         "Acceptable use policy: no pupil data on a personal phone or memory stick, so a lost device does not expose children's data.",
-        "Breach response policy: says who reports a serious breach to the regulator within 72 hours, so the trust avoids a second failure.",
+        "Breach response policy: says who reports a breach that puts people at risk to the regulator (the ICO) within 72 hours, so the trust avoids a second failure.",
         "Consequence of failure: a fine, compensation, and parents who no longer trust the schools with their children's data.",
         "A policy works only if it is followed: the trust must train staff in it and check it, or it is just a document.",
         "A Level 3 answer links each policy to a risk for the trust and to the principle that it protects."]),
@@ -570,7 +570,7 @@
         "Limitation: data finds leaks but does not repair them; without enough crews the benefit is lost.",
         "A Level 3 answer develops points on both sides and links them, e.g. put sensors on the oldest pipes first because the money is limited."]),
         { refs: ["F201.5.1"], ctx: "Rushmere Water supplies two million people through 11,000 km of pipes, some of them over 100 years old. About a fifth of its water leaks away before it reaches a customer." }],
-      [3, 6, "Analyse how living in a smart home could affect the residents of Harbour View.", levels(LV6, [
+      [3, 6, "Analyse how living in a smart home could affect the residents of Linnet House.", levels(LV6, [
         "Movement and fall sensors learn each resident's routine and alert staff when it is broken, so help comes quickly and residents can live alone for longer.",
         "Voice control of lights, heating and curtains means that a resident with poor movement needs less help; this supports dignity and independence.",
         "The thermostat learns when a resident is home, which keeps them warm and lowers their bill.",
@@ -579,7 +579,7 @@
         "If the internet or a device fails, a fall may go unnoticed, and residents who now rely on it are at greater risk than before.",
         "Fewer visits may be made because the sensors 'do the checking', so some residents become lonely.",
         "A Level 3 answer shows that the same data gives safety and takes away privacy, and says which residents gain or lose most."]),
-        { refs: ["F201.5.2", "F201.4.2"], ctx: "Harbour View is a new building of 60 flats for people over 75. Every flat will have movement and fall sensors, a smart thermostat, voice-controlled lights and a connected front door." }],
+        { refs: ["F201.5.2", "F201.4.2"], ctx: "Linnet House is a new building of 60 flats for people over 75. Every flat will have movement and fall sensors, a smart thermostat, voice-controlled lights and a connected front door." }],
       [1, 9, "Discuss whether Bramble & Co should capture data from social media sites instead of using online surveys to find out what its customers want. In your answer you must write about any benefits to Bramble & Co, any limitations to Bramble & Co, and your recommendation, with reasons.", levels(LV9, [
         "Benefit: posts are made all the time and in large numbers, so Bramble sees a new taste as it appears and can bring out a flavour before its rivals.",
         "Benefit: people write what they think without being asked, so Bramble learns about things that it would not have put in a survey.",
@@ -590,16 +590,16 @@
         "Surveys: Bramble chooses the questions and gets clear answers, but few people reply and those who do may have strong opinions.",
         "Recommendation: e.g. use both, with social media to spot ideas and a short survey to test them before money is spent. 'Instead of' can be rejected if the reasons support it."]),
         { refs: ["F201.1.3", "F201.2.1"], ctx: "Bramble & Co makes biscuits. It emails a survey to 20,000 customers each year and about 600 reply. Thousands of posts mention its biscuits every week." }],
-      [2, 9, "Discuss whether Tessel Games should replace its vendor-specific analytics software with open-source software. In your answer you must write about any benefits to Tessel Games, any limitations to Tessel Games, and your recommendation, with reasons.", levels(LV9, [
+      [2, 9, "Discuss whether Quillon Games should replace its vendor-specific analytics software with open-source software. In your answer you must write about any benefits to Quillon Games, any limitations to Quillon Games, and your recommendation, with reasons.", levels(LV9, [
         "Benefit: there is no licence fee, so a studio of 35 people can spend the money on making its next game.",
         "Benefit: the code can be changed, so its programmers can add the measures that matter in a game, such as where players give up on a level.",
-        "Benefit: no vendor lock-in, so Tessel is not forced to accept a price rise or to move when a product is withdrawn.",
-        "Limitation: there is no guaranteed support, so if it fails on launch day Tessel must fix it or wait for help from the community.",
+        "Benefit: no vendor lock-in, so Quillon is not forced to accept a price rise or to move when a product is withdrawn.",
+        "Limitation: there is no guaranteed support, so if it fails on launch day Quillon must fix it or wait for help from the community.",
         "Limitation: its own staff are responsible for updates and security; players' data could be exposed if a fix is missed.",
         "Limitation: analysts must learn new software and move three years of data, which slows the studio during the change.",
         "'Free' is not the same as no cost: staff time replaces the licence fee.",
-        "Recommendation: e.g. change after the launch, starting with one game, because Tessel has programmers who can support it. A justified 'no' because of the launch is equally good."]),
-        { refs: ["F201.2.4"], ctx: "Tessel Games is a studio of 35 people, 20 of them programmers. It uses vendor-specific software, with telephone support, to analyse how players use its games. The licence fee has just doubled and a new game is launched in four months." }],
+        "Recommendation: e.g. change after the launch, starting with one game, because Quillon has programmers who can support it. A justified 'no' because of the launch is equally good."]),
+        { refs: ["F201.2.4"], ctx: "Quillon Games is a studio of 35 people, 20 of them programmers. It uses vendor-specific software, with telephone support, to analyse how players use its games. The licence fee has just doubled and a new game is launched in four months." }],
       [2, 9, "Discuss whether Bluegate Homes should use automated decision making to choose who is offered each home. In your answer you must write about any benefits to Bluegate Homes and its applicants, any limitations to Bluegate Homes and its applicants, and your recommendation, with reasons.", levels(LV9, [
         "Benefit: 8,000 applications can be compared in seconds, so an empty home is offered the same day and families wait less.",
         "Benefit: the same rules are applied to everyone, so an applicant does not depend on the opinion of one member of staff.",
