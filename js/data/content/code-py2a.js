@@ -1386,4 +1386,432 @@ print("Top:", top.name if top else "none")` }
         cases: [{ stdin: String(a), out: f(a) }, { stdin: String(b), out: f(b) }, { stdin: "0", out: "False" }], rules: [uses(new RegExp("class\\s+" + w[0] + "\\b"), "Write the class.")],
         answer: "class " + w[0] + ":\n    def __init__(self):\n        self." + w[1] + " = False\n\n    def " + w[2] + "(self):\n        self." + w[1] + " = not self." + w[1] + "\n\nx = " + w[0] + "()\nfor i in range(int(input())):\n    x." + w[2] + "()\nprint(x." + w[1] + ")" }; } }
   } });
+
+  /* ================================================================
+     PY2.5 Dunder methods
+     ================================================================ */
+  K.add({ concepts: {
+    "py-repr": { name: "__repr__ and __str__", lesson: "PY2.5", about: "how an object prints" },
+    "py-eq-order": { name: "Equality, hashing and order", lesson: "PY2.5", about: "==, sets and sorting" },
+    "py-operators": { name: "Container and operator methods", lesson: "PY2.5", about: "len, [], in, for, +" }
+  } });
+
+  K.lesson("PY2.5", {
+    notes: [
+      page("The problem it solves"),
+      { ul: [ "`len`, `==`, `+`, `for` and `print` work on strings and lists.", "Your own class can join in.", "Python calls a method with two underscores each side, a **dunder**, when you use the ordinary syntax." ] },
+      page("Core idea"),
+      run("str", "__str__ for people, __repr__ for programmers", P`
+class Card:
+    def __init__(self, rank, suit):
+        self.rank = rank
+        self.suit = suit
+
+    def __repr__(self):
+        return f"Card({self.rank!r}, {self.suit!r})"
+
+    def __str__(self):
+        return f"{self.rank} of {self.suit}"
+
+c = Card("Q", "hearts")
+print(c)
+print(repr(c))
+print([c])
+print(f"{c} | {c!r}")`),
+      { ul: [ "`print(c)` and `f\"{c}\"` use `__str__`, C#'s `ToString`.", "`repr(c)` and a list of cards use `__repr__`.", "A good `__repr__` looks like the code that made the object.", "Define `__repr__` first: without `__str__`, `print` uses it." ] },
+      cs("C# has ToString", 'public override string ToString() => $"{Rank} of {Suit}";'),
+      run("len", "len, [] and in", P`
+class Shelf:
+    def __init__(self, *titles):
+        self._titles = list(titles)
+
+    def __len__(self):
+        return len(self._titles)
+
+    def __getitem__(self, i):
+        return self._titles[i]
+
+    def __contains__(self, title):
+        return title.lower() in [t.lower() for t in self._titles]
+
+s = Shelf("Emma", "Dune", "Holes")
+print(len(s))
+print(s[0], s[-1])
+print(s[1:])
+print("dune" in s)`),
+      page("Rules"),
+      { table: { head: ["You write", "Python calls"], rows: [["`print(x)`", "`x.__str__()`"], ["`repr(x)`", "`x.__repr__()`"], ["`a == b`", "`a.__eq__(b)`"], ["`a < b`", "`a.__lt__(b)`"], ["`len(x)`", "`x.__len__()`"], ["`x[i]`", "`x.__getitem__(i)`"], ["`v in x`", "`x.__contains__(v)`"], ["`for v in x`", "`x.__iter__()`"], ["`a + b`", "`a.__add__(b)`, then `b.__radd__(a)`"], ["`if x:`", "`x.__bool__()`, else `__len__`"]] } },
+      { ul: [
+        "Do not call dunders yourself: write `len(x)`, not `x.__len__()`.",
+        "Comparison and maths methods that cannot handle the other value return **`NotImplemented`**.",
+        "Python then tries the other side, and raises `TypeError` if neither can."
+      ] },
+      page("Variations"),
+      { h: "Equality" },
+      run("eq", "without __eq__, only the same object is equal", P`
+class Plain:
+    def __init__(self, n):
+        self.n = n
+
+class Point:
+    def __init__(self, x, y):
+        self.x = x
+        self.y = y
+
+    def __eq__(self, other):
+        if not isinstance(other, Point):
+            return NotImplemented
+        return (self.x, self.y) == (other.x, other.y)
+
+print(Plain(1) == Plain(1))
+print(Point(1, 2) == Point(1, 2))
+print(Point(1, 2) != Point(2, 1))
+print(Point(1, 2) == "1,2")`),
+      { ul: [ "`!=` is worked out from `__eq__` for you.", "`isinstance(x, Point)` asks whether `x` is a `Point`.", "`is` still asks whether two names are one object." ] },
+      { h: "Hashing: needed for sets and dictionary keys" },
+      run("hash", "__eq__ removes the hash; give it back", P`
+class Tag:
+    def __init__(self, name):
+        self.name = name
+
+    def __eq__(self, other):
+        if not isinstance(other, Tag):
+            return NotImplemented
+        return self.name == other.name
+
+    def __hash__(self):
+        return hash(self.name)
+
+tags = {Tag("exam"), Tag("exam"), Tag("cs")}
+print(len(tags))
+print(Tag("cs") in tags)`),
+      { ul: [ "Equal objects must have equal hashes, so hash the same values `__eq__` compares.", "Do not change those values while the object is in a set." ] },
+      { h: "Ordering" },
+      run("order", "total_ordering fills in the rest", P`
+from functools import total_ordering
+
+@total_ordering
+class Time:
+    def __init__(self, hour, minute):
+        self.hour = hour
+        self.minute = minute
+
+    def __repr__(self):
+        return f"{self.hour:02}:{self.minute:02}"
+
+    def __eq__(self, other):
+        if not isinstance(other, Time):
+            return NotImplemented
+        return (self.hour, self.minute) == (other.hour, other.minute)
+
+    def __lt__(self, other):
+        if not isinstance(other, Time):
+            return NotImplemented
+        return (self.hour, self.minute) < (other.hour, other.minute)
+
+times = [Time(14, 5), Time(9, 30), Time(9, 5)]
+print(sorted(times))
+print(max(times))
+print(Time(9, 5) >= Time(9, 30))`),
+      { ul: [ "`sorted`, `min` and `max` need only `__lt__`.", "`@total_ordering` adds `<=`, `>` and `>=` from `__eq__` and `__lt__`." ] },
+      { h: "Looping" },
+      run("iter", "hand out the list's iterator", P`
+class Team:
+    def __init__(self, names):
+        self._names = names
+
+    def __iter__(self):
+        return iter(self._names)
+
+t = Team(["Ada", "Bo"])
+for name in t:
+    print(name)
+print(", ".join(t))
+print(sorted(t, reverse=True))`),
+      { ul: [ "`iter(xs)` gives the thing a `for` loop walks along. PY2.8 explains it." ] },
+      { h: "Adding" },
+      run("add", "__add__ returns a new object; __radd__ lets sum work", P`
+class Money:
+    def __init__(self, pence):
+        self.pence = pence
+
+    def __repr__(self):
+        return f"£{self.pence / 100:.2f}"
+
+    def __add__(self, other):
+        if isinstance(other, Money):
+            return Money(self.pence + other.pence)
+        if other == 0:
+            return self
+        return NotImplemented
+
+    __radd__ = __add__
+
+a = Money(250)
+b = Money(199)
+print(a + b, a, b)
+print(sum([a, b, Money(1)]))`),
+      { ul: [ "`sum` starts at `0`, so it first works out `0 + a`. `int` cannot, so Python asks `a.__radd__(0)`." ] },
+      { h: "True or false" },
+      run("bool", "__bool__ decides if", P`
+class Battery:
+    def __init__(self, level):
+        self.level = level
+
+    def __bool__(self):
+        return self.level > 0
+
+for b in [Battery(40), Battery(0)]:
+    print("on" if b else "flat")`),
+      page("Under the hood"),
+      { ul: [ "`a + b` asks `a` first. If it answers `NotImplemented`, Python asks `b` with `__radd__`.", "`==` works the same way, and finally falls back to `is`.", "With `__getitem__` alone, a `for` loop will try positions 0, 1, 2 … until `IndexError`." ] },
+      run("fallback", "a for loop with only __getitem__", P`
+class Squares:
+    def __getitem__(self, i):
+        if i >= 4:
+            raise IndexError
+        return i * i
+
+print(list(Squares()))
+print(9 in Squares())`),
+      page("Pitfalls"),
+      { h: "No colon on a def — SyntaxError" },
+      run("pit-colon", "a dunder is an ordinary def", P`
+class A:
+    def __len__(self)
+        return 0`),
+      { h: "__eq__ without __hash__ — TypeError" },
+      run("pit-hash", "it can no longer go in a set", P`
+class Tag:
+    def __init__(self, name):
+        self.name = name
+
+    def __eq__(self, other):
+        return isinstance(other, Tag) and self.name == other.name
+
+seen = {Tag("cs")}`),
+      { h: "Sorting with no __lt__ — TypeError" },
+      run("pit-sort", "equality gives no order", P`
+class Mark:
+    def __init__(self, score):
+        self.score = score
+
+marks = [Mark(3), Mark(1)]
+marks.sort()`),
+      { h: "__str__ must return text — TypeError" },
+      run("pit-str", "a number is not enough", P`
+class Score:
+    def __str__(self):
+        return 5
+
+print(Score())`),
+      { h: "A length of 0 makes the object false" },
+      run("pit-falsy", "an empty queue is still a queue", P`
+class Queue:
+    def __init__(self):
+        self.items = []
+
+    def __len__(self):
+        return len(self.items)
+
+q = Queue()
+if not q:
+    print("no queue at all?")
+print(q is not None)`),
+      { h: "__add__ that changes self" },
+      run("pit-mutate", "a + b altered a", P`
+class Bag:
+    def __init__(self, n):
+        self.n = n
+
+    def __add__(self, other):
+        self.n += other.n
+        return self
+
+a = Bag(1)
+b = Bag(2)
+c = a + b
+print(c.n, a.n, c is a)`),
+      page("Choosing"),
+      { table: { head: ["Your class is", "Write"], rows: [["anything you will debug", "`__repr__`"], ["shown to a person", "`__str__` too"], ["a value: a date, a point", "`__eq__` and `__hash__`"], ["something to be ranked", "`__eq__`, `__lt__`, `total_ordering`"], ["a collection", "`__len__`, `__iter__`, `__contains__`"], ["a quantity", "`__add__`"]] } },
+      page("Connections"),
+      { ul: [ "**Back:** PY2.4, classes and `self`; PY1.8, sorting with `key=`; 7.x, C#'s `ToString` and `Equals`.", "**Next:** PY2.6, dataclasses write `__init__`, `__repr__` and `__eq__` for you.", "**Later:** PY2.8, iterators; PY2.9, `__enter__` and `__exit__`." ] },
+      page("Good practice"),
+      { ul: [ "Operators should do what a reader expects: do not make `+` mean \"save\".", "Return a new object from `+`.", "Return `NotImplemented`, not `False`, for a type you do not know.", "A one-off order needs no `__lt__`: use `sorted(xs, key=…)`." ] },
+      page("Practise"),
+      { ul: [ "**Tasks:** *Money jar*, *Version order* and *Playlist*." ] },
+      page("Quick reference"),
+      { table: { head: ["C#", "Python"], rows: [["`ToString()`", "`__str__`"], ["`Equals`, `==`", "`__eq__`"], ["`GetHashCode()`", "`__hash__`"], ["`IComparable`", "`__lt__`"], ["`Count`", "`__len__`"], ["indexer `this[int i]`", "`__getitem__`"], ["`IEnumerable`", "`__iter__`"], ["`operator +`", "`__add__`"]] } }
+    ],
+    practice: {
+      predict: [
+        { id: "p1", src: P`
+class A:
+    def __repr__(self):
+        return "R"
+
+    def __str__(self):
+        return "S"
+
+print(A(), [A()], str(A()))`, why: "print and str use __str__; a list shows each item with __repr__.", concepts: ["py-repr"] },
+        { id: "p2", src: P`
+class N:
+    def __init__(self, v):
+        self.v = v
+
+a = N(1)
+b = N(1)
+c = a
+print(a == b, a == c)`, why: "With no __eq__, equal means the very same object.", concepts: ["py-eq-order"] },
+        { id: "p3", src: P`
+class R:
+    def __len__(self):
+        return 3
+
+    def __getitem__(self, i):
+        return "abc"[i]
+
+r = R()
+print(len(r), r[-1], r[:2])`, why: "len calls __len__; the index or slice is passed straight to the string.", concepts: ["py-operators"] }
+      ],
+      fill: [ { id: "f1", q: "Fill the gap so len works.", src: "class Deck:\n    def @@(self):\n        return 52\n\nprint(len(Deck()))", out: "52", answer: "__len__", concepts: ["py-operators"] } ],
+      bug: [ { id: "b1", q: "It should print 2: two different words.", src: P`
+class Word:
+    def __init__(self, text):
+        self.text = text
+
+    def __hash__(self):
+        return hash(self.text)
+
+print(len({Word("a"), Word("a"), Word("b")}))`, out: "2", fixedText: "prints 2", why: "A set needs __eq__ as well: without it two equal words are different objects.", concepts: ["py-eq-order"] } ]
+    },
+    flashcards: [
+      ["Which dunder does `print(x)` use?", "`__str__`, falling back to `__repr__`."],
+      ["What should `__repr__` look like?", "The code that would make the object."],
+      ["What happens to hashing when you define `__eq__`?", "It is removed; define `__hash__` too."],
+      ["What does `@total_ordering` need?", "`__eq__` and one of the order methods, such as `__lt__`."],
+      ["What do you return for a type you cannot handle?", "`NotImplemented`"],
+      ["Why does `sum` of your objects need `__radd__`?", "It starts with `0 + first`."],
+      ["How do you make `for x in obj` work?", "`__iter__`, for example `return iter(self._items)`."]
+    ],
+    quiz: [
+      { q: "A class has `__repr__` only. What does `print(obj)` show?", opts: ["A memory address", "The `__repr__` text", "Nothing at all, a blank line", "An error about `__str__`"], ans: 1, why: "__str__ falls back to __repr__." },
+      { q: "`__lt__` gets an object it cannot compare with. It should return…", opts: ["`False`", "`NotImplementedError`", "`NotImplemented`", "`-1`"], ans: 2, why: "Python can then try the other side, or raise TypeError." },
+      { q: "Two equal objects in a set must have…", opts: ["the same hash", "the same id and name", "`__lt__`", "`__len__`"], ans: 0, why: "A set looks by hash first, then by ==." },
+      { q: "An object has `__len__` returning 0 and no `__bool__`. In `if obj:` it is…", opts: ["true, being an object", "an error", "`None`", "false"], ans: 3, why: "Truth falls back to the length." }
+    ]
+  });
+
+  K.add({ tasks: {
+    "PY2.5-money": { lesson: "PY2.5", title: "Money jar", tier: "warm-up", minutes: 12, concepts: ["py-repr", "py-operators"], requires: ["py-class", "py-str"],
+      statement: ["Write a class `Money` that holds a whole number of pence. Printing it shows `£d.dd`, and two can be added with `+`.", "Each input line is an amount in pence. Print each amount as money, then `Total ` and their `sum` (£0.00 if there are none)."],
+      starter: "import sys\n\nclass Money:\n    def __init__(self, pence):\n        self.pence = pence\n",
+      examples: [{ stdin: "250\n199", out: "£2.50\n£1.99\nTotal £4.49" }],
+      hidden: [{ stdin: "", out: "Total £0.00" }, { stdin: "5\n100\n1", out: "£0.05\n£1.00\n£0.01\nTotal £1.06" }],
+      rules: [uses(/def\s+__(str|repr)__/, "Give Money its own text with __str__."), uses(/def\s+__add__/, "Add with __add__.", "add")],
+      hints: ["f\"£{self.pence / 100:.2f}\"", "__add__ returns Money(self.pence + other.pence).", "sum(amounts, Money(0)) starts from no money."],
+      answer: P`
+import sys
+
+class Money:
+    def __init__(self, pence):
+        self.pence = pence
+
+    def __str__(self):
+        return f"£{self.pence / 100:.2f}"
+
+    def __add__(self, other):
+        return Money(self.pence + other.pence)
+
+amounts = [Money(int(line)) for line in sys.stdin]
+for m in amounts:
+    print(m)
+print("Total", sum(amounts, Money(0)))` },
+    "PY2.5-version": { lesson: "PY2.5", title: "Version order", tier: "core", minutes: 15, concepts: ["py-eq-order", "py-repr"], requires: ["py-class", "py-str"],
+      statement: ["Each input line is a version such as `1.10.2` (major, minor, patch).", "Write a class `Version` that compares by number, not as text, and prints as `v1.10.2`. Give it equality, hashing and order.", "Print the different versions from oldest to newest, one per line, with repeats removed, then `Latest: ` and the newest."],
+      starter: "import sys\n\nclass Version:\n    def __init__(self, text):\n        self.parts = text\n",
+      examples: [{ stdin: "1.10.0\n1.9.5\n1.10.0", out: "v1.9.5\nv1.10.0\nLatest: v1.10.0" }],
+      hidden: [{ stdin: "2.0.0\n10.0.0\n2.0.1\n2.0.0", out: "v2.0.0\nv2.0.1\nv10.0.0\nLatest: v10.0.0" }, { stdin: "0.0.1", out: "v0.0.1\nLatest: v0.0.1" }],
+      rules: [uses(/def\s+__lt__/, "Order them with __lt__."), uses(/def\s+__hash__/, "Add __hash__ so they can go in a set.", "hash")],
+      hints: ["tuple(int(p) for p in text.split(\".\")) compares number by number.", "__eq__ and __lt__ compare self.parts; __hash__ returns hash(self.parts).", "sorted(set(versions)), and the last one is the newest."],
+      answer: P`
+import sys
+from functools import total_ordering
+
+@total_ordering
+class Version:
+    def __init__(self, text):
+        self.parts = tuple(int(p) for p in text.split("."))
+
+    def __str__(self):
+        return "v" + ".".join(str(p) for p in self.parts)
+
+    def __eq__(self, other):
+        if not isinstance(other, Version):
+            return NotImplemented
+        return self.parts == other.parts
+
+    def __lt__(self, other):
+        if not isinstance(other, Version):
+            return NotImplemented
+        return self.parts < other.parts
+
+    def __hash__(self):
+        return hash(self.parts)
+
+ordered = sorted(set(Version(line.strip()) for line in sys.stdin))
+for v in ordered:
+    print(v)
+print("Latest:", ordered[-1])` },
+    "PY2.5-playlist": { lesson: "PY2.5", title: "Playlist", tier: "stretch", minutes: 15, concepts: ["py-operators"], requires: ["py-class", "py-for"],
+      statement: ["Write a class `Playlist` that supports `len(p)`, `p[i]`, `song in p` and `for song in p`.", "The first line holds song titles split by commas (it may be empty). The second is a title to look for.", "Print the number of songs, then each numbered from 1, then `yes` or `no` for the search, ignoring case. If there are songs, end with `Last: title`."],
+      starter: "class Playlist:\n    def __init__(self, songs):\n        self._songs = songs\n\nsongs = [s for s in input().split(\",\") if s]\nwanted = input()\n",
+      examples: [{ stdin: "Kaze,Hoshi,Umi\nhoshi", out: "3\n1. Kaze\n2. Hoshi\n3. Umi\nyes\nLast: Umi" }],
+      hidden: [{ stdin: "\nKaze", out: "0\nno" }, { stdin: "One\nTwo", out: "1\n1. One\nno\nLast: One" }],
+      rules: [uses(/def\s+__len__/, "Give it __len__."), uses(/def\s+__contains__/, "Give it __contains__.", "contains"), uses(/def\s+__(iter|getitem)__/, "Let it be looped over.", "iter")],
+      hints: ["__len__ returns len(self._songs); __getitem__ returns self._songs[i].", "__contains__ compares title.lower() with each song's lower().", "for n, song in enumerate(p, start=1): then p[-1] if len(p)."],
+      answer: P`
+class Playlist:
+    def __init__(self, songs):
+        self._songs = songs
+
+    def __len__(self):
+        return len(self._songs)
+
+    def __getitem__(self, i):
+        return self._songs[i]
+
+    def __contains__(self, title):
+        return title.lower() in [s.lower() for s in self._songs]
+
+    def __iter__(self):
+        return iter(self._songs)
+
+p = Playlist([s for s in input().split(",") if s])
+wanted = input()
+print(len(p))
+for n, song in enumerate(p, start=1):
+    print(f"{n}. {song}")
+print("yes" if wanted in p else "no")
+if p:
+    print("Last:", p[-1])` }
+  } });
+
+  K.add({ cards: {
+    "py25-repr": { lesson: "PY2.5", kind: "predict", concepts: ["py-repr"], vary: function (r) {
+      var n = pick(r, NAMES), both = r(2), form = pick(r, ["print(p)", "print([p])", "print(str(p))", "print(repr(p))"]);
+      return { prompt: "What does this print?", src: "class P:\n    def __repr__(self):\n        return \"P(" + n + ")\"\n" + (both ? "\n    def __str__(self):\n        return \"" + n + "\"\n" : "") + "\np = P()\n" + form, why: "str and print use __str__ when there is one; lists and repr use __repr__." }; } },
+    "py25-eq": { lesson: "PY2.5", kind: "predict", concepts: ["py-eq-order"], vary: function (r) {
+      var a = 1 + r(4), b = 1 + r(4), c = 1 + r(4);
+      return { prompt: "What does this print?", src: "class C:\n    def __init__(self, n):\n        self.n = n\n\n    def __eq__(self, other):\n        return self.n == other.n\n\n    def __hash__(self):\n        return hash(self.n)\n\nxs = [C(" + a + "), C(" + b + "), C(" + c + ")]\nprint(xs[0] == xs[1], len(set(xs)))", why: "Equal numbers make equal objects, and a set keeps one of each." }; } },
+    "py25-add": { lesson: "PY2.5", kind: "predict", concepts: ["py-operators"], vary: function (r) {
+      var a = 1 + r(20), b = 1 + r(20), op = pick(r, ["+", "-", "*"]);
+      return { prompt: "What does this print?", src: "class V:\n    def __init__(self, n):\n        self.n = n\n\n    def __add__(self, other):\n        return V(self.n " + op + " other.n)\n\na = V(" + a + ")\nb = V(" + b + ")\nc = a + b\nprint(c.n, a.n, b.n)", why: "+ calls __add__, whatever it does, and returns a new object." }; } },
+    "py25-write": { lesson: "PY2.5", kind: "write", concepts: ["py-repr", "py-operators"], vary: function (r) {
+      var w = pick(r, [["Basket", "apple"], ["Crate", "tin"], ["Box", "pen"], ["Bag", "key"]]), k = 1 + r(4), items = [], i;
+      for (i = 0; i < k; i++) items.push(w[1] + i);
+      return { prompt: "Write a class `" + w[0] + "` holding a list of words, with `__len__` and `__str__` (`" + w[0] + " of N`). Read a line of words split by spaces and print the object.", starter: "",
+        cases: [{ stdin: items.join(" "), out: w[0] + " of " + k }, { stdin: "a b c d e", out: w[0] + " of 5" }], rules: [uses(/def\s+__len__/, "Write __len__."), uses(/def\s+__str__/, "Write __str__.", "str")],
+        answer: "class " + w[0] + ":\n    def __init__(self, words):\n        self.words = words\n\n    def __len__(self):\n        return len(self.words)\n\n    def __str__(self):\n        return f\"" + w[0] + " of {len(self)}\"\n\nprint(" + w[0] + "(input().split()))" }; } }
+  } });
 })();
