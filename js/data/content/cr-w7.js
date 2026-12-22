@@ -13,15 +13,15 @@
   C["creatives:W7.1"] = {
     pages: [
       { t: "Structure is pressure", blocks: [
-        { p: "Structure isn't a form to fill in. It is how the pressure on a character grows until they have to choose." },
+        { p: "Structure isn't a form to fill in. In this lesson it is the way pressure on a character grows until they have to choose. The next lesson shows another way." },
         { list: ["ACT 1, about the first quarter: normal life breaks, and the way back is locked.", "ACT 2, about half: they try, and every try costs more.", "ACT 3, the last quarter: one last choice, and what comes of it."] },
         { callout: { t: "This lesson's skill", body: "Make each event happen BECAUSE of the last one, and make each one cost more." } },
         { callout: { t: "A guide, not a ruler", body: "Film-writing books made the three acts famous, and novels, manga and games borrow them. \"A quarter, a half, a quarter\" is a rough feel. A short story may begin with the door already locked." } }
       ] },
-      { t: "So and but, never \"and then\"", blocks: [
+      { t: "So and but, not \"and then\"", blocks: [
         { p: "Tell your story to a friend in one breath. Listen to the words that join the events." },
-        { ex: { label: "And then", text: "The delivery rider leaves, and then Nao delivers the orders, and then a customer complains, and then it rains, and then the festival opens.", note: "Five things happen. You could shuffle them and nobody would notice." } },
-        { ex: { label: "So, but", text: "The rider leaves in festival week, SO Nao says she can do every order herself. BUT the festival poster already promises eighty bowls, SO she can't turn anyone down. She keeps up, BUT only by hiding a complaint, SO nobody knows how tired she is when the hill gets wet.", note: "Now each event pushes the next one. Take one out and the rest falls down." } },
+        { ex: { label: "And then", text: "The delivery rider leaves, and then Nao delivers the orders, and then a customer complains, and then it rains, and then the festival opens.", note: "Five things happen. You could shuffle most of them and nobody would notice." } },
+        { ex: { label: "So, but", text: "The rider leaves in festival week, SO Nao says she can do every order herself. BUT by morning the festival poster promises eighty bowls, SO she can't turn anyone down. She keeps up, BUT only by hiding a complaint, SO nobody knows how tired she is when the hill gets wet.", note: "Now each event pushes the next one. Take one out and the rest falls down." } },
         { steps: ["List your events, one a line.", "Between each pair, write SO, BUT or AND THEN.", "At each AND THEN, ask what would make the second event the first one's fault. Change that."] }
       ] },
       { t: "The door that locks", blocks: [
@@ -30,15 +30,15 @@
         { list: ["A promise made in public.", "Something broken that can't be mended.", "Something found out that can't be forgotten.", "A clock that has started."] },
         { callout: { t: "The test", body: "Could they go home tonight, say nothing, and find everything the same tomorrow? If so, the door is still open." } }
       ] },
-      { t: "Three steps up", blocks: [
+      { t: "Every step costs more", blocks: [
         { p: "The middle sags when every problem is the same size. Give each step a price, and let the prices rise." },
-        { ex: { label: "Nao's middle, with its prices", text: "Monday. She takes every order herself, and it works.\nIt costs: sleep.\n\nWednesday. She is tired, SO one bowl arrives cold. The customer complains, and she hides the note.\nIt costs: her father's trust. He doesn't know it yet.\n\nFriday. Itsuki offers to help, BUT saying yes would mean telling him about the note. She sends him away.\nIt costs: her friend.\n\nSaturday, 6:52 p.m. She is alone, SO the bags are too heavy, and the bike goes over on the hill.\nIt costs: the bike, with forty bowls still to go.", note: "Sleep, then trust, then a friend, then the thing she was doing it all for." } },
+        { ex: { label: "Nao's middle, with its prices", text: "Monday. She takes every order herself, and it works.\nIt costs: sleep.\n\nWednesday. She is tired, SO one bowl arrives cold. The customer complains, and she hides the note.\nIt costs: her father's trust. He doesn't know it yet.\n\nFriday. The customer tells Itsuki, SO he offers to help. BUT Nao swears that nothing went cold, and sends him away.\nIt costs: her friend.\n\nSaturday, 6:52 p.m. She is alone, SO the bags are too heavy, and the bike goes over on the hill.\nIt costs: the bike, with forty bowls still to go.", note: "Sleep, then trust, then a friend, then the thing she was doing it all for." } },
         { callout: { t: "Not louder. Closer.", body: "Rising pressure doesn't need an explosion. It needs to cost something they care about more than the last thing." } }
       ] },
       { t: "The last choice", blocks: [
         { p: "Act 3 is one choice between two doors. The whole story has been making it hard." },
-        { ex: { label: "Read this as a writer", text: "Nao stood in the middle of the street with her helmet still on. Sixty people were eating, or waiting to eat, and not one of them was looking at her.\n\nShe could go in and tell her father it was over. Nobody else would ever have to know.\n\n\"Excuse me,\" she said. Nobody turned round. She took a breath that hurt.\n\n\"I can't do this on my own!\"", note: "Her want (do it alone) and her need (say it is too much) meet here. She picks the door she has been walking away from since Monday." } },
-        { list: ["The ending comes from what they CHOOSE, not from luck.", "Luck may start the trouble. If luck also ends it, the pressure leaks away for nothing.", "After the choice, show quickly what came of it, and stop."] },
+        { ex: { label: "Read this as a writer", text: "Nao stood in the middle of the street with her helmet still on. Sixty people were eating, or waiting to eat, and not one of them was looking at her.\n\nShe could go in and say that the stove had broken. Nobody would ever have to know.\n\n\"Excuse me,\" she said. Nobody turned round. She took a breath that hurt.\n\n\"I can't do this on my own!\"", note: "Her want (do it alone) and her need (say it is too much) meet here. She picks the door she has been walking away from since Monday." } },
+        { list: ["The ending is stronger when it comes from what they CHOOSE, not from luck.", "Luck may start the trouble. If luck also ends it, all that pressure usually leaks away for nothing.", "After the choice, show quickly what came of it, and stop."] },
         { callout: { t: "Read as a writer", body: "Take a film or a series you know well. When does the door lock? What is the last choice? One line each." } }
       ] },
       { t: "Expected beginner output", blocks: [
@@ -72,14 +72,14 @@
         setup: "The beginning and the end are fixed. Write the three steps between them, one or two sentences each. Each step happens because of the one before (SO or BUT). Each one costs Minato more than the last.\n\nThe beginning: Minato, 17, tells his whole class that his band will play at the school festival. He doesn't have a band.\nThe locked door: his teacher has already printed it in the programme. Saturday, 3 p.m.\n\nStep 1:\nIt costs:\n\nStep 2:\nIt costs:\n\nStep 3:\nIt costs:\n\nThe last choice: Saturday, 2:55 p.m. Minato is behind the curtain, holding a guitar that isn't his. He can run, or he can walk out and tell three hundred people the truth.\n" }
     ],
     check: { skill: "Each event is caused by the last one, and costs more", rows: ["Does each event happen because of the one before it?", "Does each step cost more, or leave less of a way back?"],
-      good: "One or two of your events will still be plain bad luck, and that's normal. Pass if most of them are joined by \"so\" or \"but\", and each step costs more or leaves less of a way back. Ignore whether the plot is original, and how nicely each event is written.",
+      good: "One or two of your events may still be plain bad luck, and that's normal. Pass if most of them are joined by \"so\" or \"but\", and each step costs more or leaves less of a way back. Ignore whether the plot is original, and how nicely each event is written.",
       ignore: IGNORE } });
 
   /* ================= W7.2 · Kishotenketsu ================= */
   C["creatives:W7.2"] = {
     pages: [
       { t: "A story in four parts", blocks: [
-        { p: "Three acts turn on a fight: someone wants something and has to pay for it. There is another shape, and it can turn without one." },
+        { p: "In the last lesson the story ran on a struggle: someone wanted something and had to pay for it. There is another shape, and it can turn without one." },
         { list: ["起 KI, introduce: a person, a place, an ordinary thing.", "承 SHŌ, develop: a little more of the same. Nothing has to go wrong.", "転 TEN, turn: something new, from another angle. It seems not to belong.", "結 KETSU, bring together: now we see how it all belongs."] },
         { callout: { t: "This lesson's skill", body: "Turn a story by adding something NEW, then join it to what we already know." } },
         { p: "Put the four together and you have the name: kishōtenketsu (ki-shō-ten-ketsu)." }
@@ -87,14 +87,14 @@
       { t: "Where it comes from", blocks: [
         { list: ["It began in China, as a way to describe poems of four lines: open, continue, turn, close.", "Japan took it up, first for poetry.", "Today it is taught there for essays and talks too, and many four-panel comics follow it."] },
         { callout: { t: "Don't overclaim it", body: "It isn't \"how Japanese stories work\". Most anime, novels and light novels are full of conflict. And a story in four parts may have a fight in it. It just doesn't NEED one." } },
-        { p: "You have probably read hundreds of these already. In a four-panel gag, panel three is the odd one, and panel four makes sense of it." }
+        { p: "If you read four-panel comics, you have met it already. Often panel three is the odd one, and panel four makes sense of it." }
       ] },
       { t: "One story, four parts", blocks: [
         { ex: { label: "Two chairs", text: "KI. Every morning at seven, the old man on the corner puts two folding chairs outside his door.\n\nSHŌ. He sits in one of them and drinks his tea. At nine he folds them both and goes in. The people on the street have stopped wondering about the other chair.\n\nTEN. Three streets away, a nurse finishes her night shift. Today she takes the long way home.\n\nKETSU. It is ten to nine. The second chair has been in the sun since seven. She sits down in it, and he pours.", note: "Nobody wins and nobody loses. The story still moves, because we understand the chair in a new way." } },
         { steps: ["Read it again and cover the last part.", "Ask: why are we suddenly with a nurse? That small itch is the turn doing its job.", "Uncover the last part. The itch goes."] }
       ] },
       { t: "The turn", blocks: [
-        { p: "The turn is the hardest part, because your hand will want to write a problem." },
+        { p: "The turn is often the hardest part, because your hand will want to write a problem." },
         { pair: { before: "One of the chairs breaks, and the old man falls.", after: "Three streets away, a nurse finishes her night shift.", why: "The first is a problem to solve. The second is a new piece that has to fit somewhere." } },
         { list: ["Go to another PLACE: meanwhile, somewhere else.", "Go to another PERSON who touches the same thing.", "Go to another TIME: years before, or the morning after.", "Change the ANGLE: the same thing, seen from very close or very far away."] },
         { callout: { t: "A turn is not a trick", body: "\"It was all a dream\" throws away the first two parts. A good turn makes them mean more." } }
@@ -112,7 +112,7 @@
       ] },
       { t: "Expected beginner output", blocks: [
         { p: "This is what a first go at study c, \"Take out the fight\", often looks like (parts 3 and 4 only). It passes this unit's check." },
-        { beginner: { text: "3. There is a man who came to the market every year but this year he is in hospital. His daughter stands between the two stalls and holds up her phone so he can listen.\n4. He can hear the singing and the radio at the same time. He closes his eyes. He says that's exactly what summer sounds like. So the two sounds were good together all along.", note: "The last sentence explains the point, so it can go. But the phone call is a new place and a new person, nobody has to lose, and the two old sounds meet in it: a pass for this unit." } }
+        { beginner: { text: "3. There is a man who came to the market every year but this year he is in hospital. His daughter stands between the two stalls and holds up her phone so he can listen.\n4. He can hear the singing and the radio at the same time. He closes his eyes. He starts to hum but he doesn't know which song it is. Then the nurse comes in and says visiting time is over.", note: "The tense slips in part 3, and the story runs on for one sentence after it has ended. But the hospital is a new place and the man is a new person, nobody has to lose, and the two old sounds meet on the phone without a moral: a pass for this unit." } }
       ] },
       { t: "Quick reference", blocks: [
         { list: ["起 introduce · 承 develop · 転 turn · 結 bring together.", "The turn brings something new, not something wrong.", "New place, new person, new time, new angle.", "The turn should itch: \"why are you telling me this?\"", "The end joins it to the first half, and explains nothing.", "Conflict is allowed. It just isn't needed."] }
@@ -154,7 +154,7 @@
         { p: "A first volume has to work alone. When it comes out, nobody can be sure there will be a second." }
       ] },
       { t: "Two questions", blocks: [
-        { p: "Doing both jobs is easy once you see that they are two different questions." },
+        { p: "Doing both jobs gets easier once you see that they are two different questions." },
         { list: ["The VOLUME QUESTION is raised early and answered in this book.", "The SERIES QUESTION is bigger. It is touched in this book, and left open."] },
         { ex: { label: "Nao, as volume one", text: "Volume question: will Nao get eighty bowls out by nine on festival night?\nAnswer: yes, but not alone.\n\nSeries question: why did her older brother leave the shop, and will he come back?", note: "The first can be answered in one night. The second could last for years." } },
         { steps: ["Ask: what would a reader be ANGRY not to know by the last page? That's the volume question.", "Ask: what would they be HAPPY to wonder about until the next book? That's the series question.", "If one question is in both answers, you have a cliffhanger, not an ending."] }
@@ -162,19 +162,19 @@
       { t: "What a volume is made of", blocks: [
         { p: "Volumes differ, but if you open a few you will keep meeting the same parts." },
         { list: ["COLOUR PAGES at the front: the cast, and one moment from the story.", "A PROLOGUE: a page or a few, and a promise of what is coming.", "The CHAPTERS: often four to six long ones, sometimes many short ones.", "DRAWINGS inside, at the moments worth a picture.", "An EPILOGUE: the story breathes out, and the door opens.", "An AFTERWORD: the author says hello."] },
-        { callout: { t: "Write towards the pictures", body: "Choose three moments you would want drawn: one early, one in the middle, one near the end. If you can't find three, too much of your plan is people thinking." } },
+        { callout: { t: "Write towards the pictures", body: "Choose three moments you would want drawn: one early, one in the middle, one near the end. If you can't find three, too much of your plan may be people thinking." } },
         { callout: { t: "Read as a writer", body: "Take a light novel or a manga volume you have finished. What did it answer? What did it leave open? One line each." } }
       ] },
       { t: "A chapter is a small promise", blocks: [
-        { p: "Each chapter works like a tiny volume: it raises something, changes something, and ends with a small hook." },
-        { ex: { label: "The whole volume in seven lines", text: "PROLOGUE. A wet hill, 6:52 p.m. A bike goes over. We don't know who, or why.\n\n1. The rider leaves, so Nao says yes to eighty bowls. Hook: the poster is already up.\n\n2. She keeps up, but one bowl goes out cold. Hook: the complaint in her pocket.\n\n3. Itsuki offers to help, and she sends him away. Hook: he has seen her shoulder.\n\n4. The hill again. The story catches up with the prologue. Hook: her father is holding the complaint.\n\n5. She asks the whole street for help, and the last bowl goes out at two minutes to nine.\n\nEPILOGUE. The phone rings. One bowl, no onions.", note: "The three acts are still here. Chapter 1 locks the door, 2 to 4 raise the price, 5 is the last choice." } },
+        { p: "A chapter often works like a tiny volume: it raises something, changes something, and ends with a small hook. The last one can do without the hook." },
+        { ex: { label: "The whole volume in seven lines", text: "PROLOGUE. A wet hill, 6:52 p.m. A bike goes over. We don't know who, or why.\n\n1. The rider leaves, so Nao says yes to eighty bowls. Hook: the poster is already up.\n\n2. She keeps up, but one bowl goes out cold. Hook: the complaint in her pocket.\n\n3. Itsuki has heard about the cold bowl. He offers to help, and she sends him away. Hook: he has seen her shoulder.\n\n4. The hill again. The story catches up with the prologue. Hook: her father is holding the complaint.\n\n5. She asks the whole street for help, and the last bowl goes out at two minutes to nine.\n\nEPILOGUE. The phone rings. One bowl, no onions.", note: "The three acts are still here. Chapter 1 locks the door, 2 to 4 raise the price, 5 is the last choice." } },
         { callout: { t: "The hook is a question, not a cliff", body: "Not every chapter needs someone in danger. \"He has seen her shoulder\" is enough to turn the page." } }
       ] },
       { t: "The last page: close, then open", blocks: [
         { steps: ["CLOSE: show one small thing that is different now.", "BREATHE: let nothing go wrong for a moment.", "OPEN: bring in one new thing, in the last lines.", "STOP. Don't explain why it matters."] },
         { ex: { label: "Read this as a writer", text: "On Monday there were two names on the delivery board: Nao, and under it, in blue chalk, Itsuki. He had drawn a small bike next to his.\n\nNao was wiping the last table when the phone rang. She let it ring twice, because now she could.\n\n\"One bowl,\" said the voice. \"No onions. Extra pepper.\"\n\nAt the sink, her father stopped moving.\n\nNobody had ordered it that way for four years.", note: "The two names close the volume. The order opens the series. Nobody says the word \"brother\"." } },
         { pair: { before: "Volume one ends as the bike goes over on the hill.", after: "Volume one ends with the last bowl delivered, and then the phone rings.", why: "The first stops in the middle, and feels like a trick. The second finishes, and then opens." } },
-        { callout: { t: "One door", body: "Three open doors feel like an unfinished book. One feels like a promise." } }
+        { callout: { t: "One door", body: "Three open doors can feel like an unfinished book. One feels like a promise." } }
       ] },
       { t: "Expected beginner output", blocks: [
         { p: "This is what a first go at study c, \"The last page\", often looks like. It passes this unit's check." },
@@ -189,7 +189,7 @@
       ["What is a series question?", "A bigger question that a volume touches and leaves open for later books."],
       ["How can you sort a volume question from a series question?", "If a reader would be angry not to know, answer it now. If they'd be happy to wonder, leave it open."],
       ["Why should a first volume work on its own?", "Nobody can be sure there will be a second one, and the reader deserves an ending."],
-      ["What three things does a chapter do?", "It raises something, changes something, and ends with a small hook."],
+      ["What three things does a chapter usually do?", "It raises something, changes something, and ends with a small hook."],
       ["In what order does a good epilogue work?", "Close (show what has changed), breathe, open one door, stop."],
       ["Why is one open door better than three?", "One feels like a promise. Three feel like a book that isn't finished."]
     ]
