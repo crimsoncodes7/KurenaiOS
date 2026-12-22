@@ -2483,7 +2483,7 @@ partial class Mug { public string Describe() => $"Cup: {Ml}"; }`, out: "Mug: 300
       ["Can a source generator change a method you wrote?", "No. It can only add files."],
       ["What does `partial` do for a class?", "It lets one class be written in several parts, which the compiler joins into one."],
       ["What happens to the call of a partial void method that nobody wrote?", "The compiler leaves the call out. This works only without an access word such as public."],
-      ["What does CS8795 usually mean next to `[GeneratedRegex]`?", "The generator did not write its half: look for the first error, or for a missing reference."],
+      ["The compiler says your `[GeneratedRegex]` partial method has no body. What is the usual cause?", "The generator did not write its half: look for the first error, or for a missing reference."],
       ["Why must a generator's model compare by value?", "The compiler compares it with the last one. If they are equal, the old file is kept and no work is done."],
       ["What does a source generator know about values in the running program?", "Nothing. It has finished before the program starts."],
       ["When is reflection still the right choice?", "For types that are not known when you build, such as those of a plug-in."],
