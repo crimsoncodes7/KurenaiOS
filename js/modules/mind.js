@@ -4,6 +4,7 @@
      #/mind/path                 32c  Foundation · Psychology · Philosophy · Crossings, every path and unit
      #/mind/journal              32n  the Journal: five kinds, filters, the Big Question thread, export
      #/mind/positions            32k  every position and version, the belief timeline, revisits, tensions
+     #/mind/bayes                32w  the Bayes box (mindlab.js), also on the desk once Mind is begun
      #/mind/daily                32z  the Daily 15: reviews · one sitting · one question (phone first)
      KOS.mindPages.checkpoint    32y  a unit's checkpoint, on its lesson's page
    The lesson is the shared topic page (hub.js + mindtopic.js). Pages read through KOS.mind and
@@ -132,6 +133,7 @@
     ]);
     main.appendChild(el("div", { class: "k-subj-row" }, [analytics, journalCard()]));
     main.appendChild(corePath());
+    if (!first) main.appendChild(labRow());
     main.appendChild(milestonesCard());
   };
   function tile(k, v, empty, pct, c) {
@@ -236,6 +238,15 @@
     ]);
   }
 
+  /* Mind's lab, on the desk once Mind is begun: it is never locked and nothing in it counts */
+  function labRow() {
+    return el("section", { class: "k-card k-mind-duebar", "data-ui": "mind.lab-row", "aria-label": "Lab: the Bayes box" }, [
+      el("span", { class: "k-mind-duebar-t" }, [el("span", { class: "k-kicker", text: "Lab" }), el("b", { text: "The Bayes box" }),
+        el("span", { class: "k-muted", text: "Drag a base rate and a test's mistakes, and watch 1,000 people." })]),
+      el("button", { type: "button", class: "k-btn", "data-ui": "mind.lab-go", text: "Open the lab", onclick: function () { KOS.show("mind", { page: "bayes" }); } })
+    ]);
+  }
+
   function milestonesCard() {
     var ms = M().milestones();
     return el("section", { class: "k-card k-mind-miles", "data-ui": "mind.milestones", "aria-label": "Milestones" }, [
@@ -273,6 +284,7 @@
     shellActions();
     if (page === "journal") return journal(main, arg);
     if (page === "positions") return positionsPage(main);
+    if (page === "bayes") return KOS.mindLab.page(main, arg);
     if (page !== "path") { redirectMind(page, { page: "path" }, "That Mind page was not found."); return; }
     return pathPage(main);
   };
@@ -564,7 +576,7 @@
       box.appendChild(stepStrip());
       if (run.step === "intro") {
         box.appendChild(el("p", { text: rec && rec.doneAt ? "Passed: " + when(rec.doneAt) + " · " + Object.keys((rec.synth && rec.synth.ticks) || {}).length + " of " + cp.synthesis.rubric.length + " rubric points." :
-          rec && rec.lastAt ? "Not passed yet · last try " + when(rec.lastAt) + "." : "Cards, three scenarios, the map, then a short judgement." }));
+          rec && rec.lastAt ? "Not passed yet · last try " + when(rec.lastAt) + "." : "Cards, " + (["", "one", "two", "three", "four", "five"][cp.apply.length] || cp.apply.length) + " scenarios, the map, then a short judgement." }));
         box.appendChild(el("p", { class: "k-muted", "data-ui": "mind.cp-rule", text: M().cpRule(l.unit) }));
         box.appendChild(el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", "data-ui": "mind.cp-start", text: rec && (rec.doneAt || rec.lastAt) ? "Retake" : "Start the checkpoint",
           onclick: function () { run = ui.cp[l.unit] = { step: "cards", i: 0, cards: 0, apply: {}, map: null, synth: [], ticks: {} }; save(); draw(); } }));
@@ -663,7 +675,7 @@
         ].filter(Boolean));
       })));
       if (ans != null) {
-        card.appendChild(el("p", { class: "k-qz-why", role: "status", text: it.why }));
+        card.appendChild(el("p", { class: "k-qz-why", role: "status", text: KOS.mindTopic.whyOf(it, ans) }));
         card.appendChild(el("div", { class: "k-qz-foot" }, [
           el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", text: "Next ›", onclick: next })
         ]));

@@ -44,6 +44,10 @@
     if (b.notes) return el("ol", { class: "k-mind-numnotes" }, b.notes.map(function (x) { return el("li", { text: x }); }));
     if (b.std) return UI().std(b.std);
     if (b.map) return el("figure", { class: "k-mind-fig" }, [UI().argmap({ rows: b.map.rows, caption: b.map.caption })]);
+    if (b.freq) return KOS.mindLab.tree(b.freq);
+    if (b.people) return KOS.mindLab.people(b.people, b.people).node;
+    if (b.lab) return KOS.mindLab.launcher({ key: ref, "case": b.lab["case"], t: b.lab.t });
+    if (b.also) return also(b.also);
     if (b.evidence) return UI().finding(b.evidence);
     if (b.callout) return el("aside", { class: "k-mind-callout", "data-ui": "mind.callout" }, [el("b", { text: b.callout.t }), el("p", { text: b.callout.body })]);
     if (b.table) {
@@ -58,6 +62,13 @@
     }).filter(Boolean)));
     if (b.vote) return vote(b.vote, ref);
     return el("span");
+  }
+  /* the same idea in another subject: a topic ref (invariant 26e), named from that subject's own spec */
+  function topicName(sid, ref) { var l = (KOS.hub.BYREF[sid] || {})[ref]; return KOS.subjects.short(sid) + " " + ref + (l ? " " + l.title : ""); }
+  function also(a) {
+    var p = a.ref.split(":");
+    return el("aside", { class: "k-mind-also", "data-ui": "mind.also" }, [el("span", { text: a.t }),
+      el("button", { type: "button", class: "k-btn k-btn--sm", text: topicName(p[0], p[1]) + " ›", onclick: function () { KOS.show("ref", { subject: p[0], ref: p[1] }); } })]);
   }
   function vote(v, ref) {
     var rec = (M().peek().lessons[ref] || {}).vote, pick = rec ? rec.i : null;
@@ -137,7 +148,7 @@
       if (res) {
         /* MI-06: a scenario right only after its answer was shown passes the check, not Apply */
         var late = res.ok && it.apply && rec()[cur] && rec()[cur].apply === false;
-        why = { late: late, text: (res.ok ? (late ? "Right, but after the answer was shown: it counts for Apply on another day. " : "Right. ") : "Not quite. ") + it.why };
+        why = { late: late, text: (res.ok ? (late ? "Right, but after the answer was shown: it counts for Apply on another day. " : "Right. ") : "Not quite. ") + whyOf(it, answer) };
         var nx = (function () { var r2 = rec(); for (var k = 1; k <= items.length; k++) { var j = (cur + k) % items.length; if (!(r2[j] && r2[j].ok)) return j; } return -1; })();
         foot = el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", text: nx < 0 ? "Finish the check ›" : res.ok ? "Next ›" : "Next, and come back to this ›", onclick: next });
       }
@@ -147,6 +158,8 @@
     draw();
     return box;
   }
+  /* why: one text, or one an option (a miss reads its own, then the right one's) */
+  function whyOf(it, i) { return !Array.isArray(it.why) ? it.why : i === it.a ? it.why[i] : it.why[i] + " " + it.why[it.a]; }
   /* one question with its options, before or after an answer: a lesson's check and a concept's own
      scenario draw the same card. o = { title, chip, meta, answer, pick(i), why: { text, late }, foot } */
   function askCard(it, o) {
@@ -384,7 +397,9 @@
           UI().ladder(lad, { large: true }),
           met.indexOf(cid) >= 0 ? KOS.mindRun.rungCard(cid, { onDone: again }) : null,
           c.links && c.links.length ? el("p", { class: "k-mind-links" }, [el("span", { class: "k-muted", text: "Neighbours: " })].concat(c.links.map(function (ln) {
-            var to = M().concept(ln.to);
+            var to = M().concept(ln.to), out = ln.ref ? ln.ref.split(":") : null;
+            if (out) return el("button", { type: "button", class: "k-chip k-mind-linkbtn", "data-ui": "mind.concept-topic", text: ln.type + " · " + topicName(out[0], out[1]),
+              onclick: function () { KOS.show("ref", { subject: out[0], ref: out[1] }); } });
             return to ? el("button", { type: "button", class: "k-chip k-mind-linkbtn", "data-ui": "mind.concept-neighbour", text: ln.type + " · " + to.name,
               onclick: function () { KOS.show("ref", { subject: SID, ref: to.lesson, tab: "concepts", concept: to.id }); } }) : null;
           }).filter(Boolean))) : null,
@@ -557,5 +572,5 @@
     return ctx;
   }
 
-  KOS.mindTopic = { begin: begin, spine: spine, pageBody: pageBody, block: block, check: check, askCard: askCard };
+  KOS.mindTopic = { begin: begin, spine: spine, pageBody: pageBody, block: block, check: check, askCard: askCard, whyOf: whyOf };
 })();

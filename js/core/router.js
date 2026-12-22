@@ -23,7 +23,7 @@
     japanese: function (a) { return a && a.page ? [a.page].concat(a.id ? [a.id] : []) : null; },
     /* Creatives' own pages (roadmap 5.7 item 3): `#/creatives/tracks`, `#/creatives/write/<doc>` … */
     creatives: function (a) { return a && a.page ? [a.page].concat(a.id ? [a.id] : []) : null; },
-    /* Mind's own pages (roadmap 5.9): `#/mind/path`, `#/mind/journal`, `#/mind/positions`, `#/mind/daily` */
+    /* Mind's own pages (roadmap 5.9): `#/mind/path`, `#/mind/journal`, `#/mind/positions`, `#/mind/daily`, `#/mind/bayes[/<case>]` */
     mind: function (a) { return a && a.page ? [a.page].concat(a.id ? [a.id] : []) : null; },
     sims: function (a) { return typeof a === "string" && a ? [a] : null; },
     assistant: function (a) { return a && typeof a.tab === "string" && a.tab ? [a.tab] : null; },
