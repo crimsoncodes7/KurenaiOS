@@ -79,7 +79,10 @@
     memo.tries = memo.tries || [];
     if (memo.list == null) memo.list = Math.floor(Math.random() * Y.LISTS.length);
     function start(go, counting) {
-      memo.words = Y.shuffle(Y.LISTS[memo.list]); memo.at = -1; memo.left = COUNT_S; memo.counting = counting; memo.typed = ""; memo.from = 200 + Math.floor(Math.random() * 90);
+      memo.words = Y.shuffle(Y.LISTS[memo.list]); memo.at = -1; memo.met = (memo.met || 0) + 1;
+      /* a list that has been started is used up, even after Stop: seen words would not be a fair try */
+      memo.list = (memo.list + 1) % Y.LISTS.length;
+      memo.left = COUNT_S; memo.counting = counting; memo.typed = ""; memo.from = 200 + Math.floor(Math.random() * 90);
       go("words");
     }
     function stopBtn(go) { return btn("Stop", "mind.self-stop", function () { go(memo.tries.length ? "result" : "idle"); announce("Stopped."); }, "quiet"); }
@@ -132,7 +135,6 @@
           row([btn("I have finished", "mind.self-done", function () {
             var r = Y.score(memo.words, ta.value), secs = memo.counting ? COUNT_S - Math.max(0, memo.left) : 0;
             memo.tries.push({ words: memo.words, r: r, secs: secs });
-            memo.list = (memo.list + 1) % Y.LISTS.length;
             go("result");
           }, "primary"), stopBtn(go)])];
       },
@@ -155,7 +157,8 @@
           }))
         ]);
       })),
-      r.extra.length ? el("p", { class: "k-mind-self-p", "data-ui": "mind.self-extra" }, [el("b", { text: "Not on the list: " }), r.extra.join(", ") + ". A word you misspelt counts here too."]) : null,
+      r.extra.length ? el("p", { class: "k-mind-self-p", "data-ui": "mind.self-extra" }, [el("b", { text: "Not on the list: " }), r.extra.join(", ") + ". A word spelt very differently counts here too."]) : null,
+      r.slips.length ? el("p", { class: "k-mind-self-p", "data-ui": "mind.self-slips" }, [el("b", { text: "Counted, with a slip in the spelling: " }), r.slips.map(function (s) { return s[0] + " (" + s[1] + ")"; }).join(", ") + "."]) : null,
       r.repeats ? small(KOS.ui.plural(r.repeats, "repeat") + " left out.") : null
     ].filter(Boolean));
     var side = el("div", { class: "k-mind-self-col" }, [
@@ -172,7 +175,7 @@
       el("tbody", {}, tries.map(function (t, i) { return el("tr", {}, [el("th", { scope: "row", text: String(i + 1) })].concat([counted(t.secs)].concat(t.r.thirds).map(function (v) { return el("td", { text: String(v) }); }))); }))
     ])]) : null;
     return [el("div", { class: "k-mind-self-grid" }, [own, side]), table,
-      tries.length >= Y.LISTS.length ? small("You have now seen every list here, so the next one is not new to you.") : null,
+      memo.met >= Y.LISTS.length ? small("You have now seen every list here, so the next one is not new to you.") : null,
       row([btn("Another list", "mind.self-again", function () { again(true); }, "primary"), btn("Another list, no counting", "mind.self-again-bare", function () { again(false); }), small("Try one of each and compare your last fives.")])];
   }
 
@@ -183,7 +186,8 @@
     if (memo.at == null) memo.at = Math.floor(Math.random() * Y.SCENES.length);
     function S() { return Y.sceneById(memo.deal.scene); }
     function start(go) {
-      memo.deal = Y.deal(Y.SCENES[memo.at]); memo.left = READ_S; memo.q = 0; memo.ans = [];
+      /* a scene that has been started is used up, even after Stop */
+      memo.deal = Y.deal(Y.SCENES[memo.at]); memo.at = (memo.at + 1) % Y.SCENES.length; memo.seen++; memo.left = READ_S; memo.q = 0; memo.ans = [];
       go("read");
     }
     function stopBtn(go) { return btn("Stop", "mind.self-stop", function () { go("idle"); announce("Stopped."); }, "quiet"); }
@@ -228,7 +232,6 @@
         return choice("Was this in the scene you read? · " + (k + 1) + " of 12", x.t, ["Yes, it was in the scene", "No, it was not in the scene"], function (i) {
           memo.ans.push(i === 0);
           if (memo.ans.length < memo.deal.test.length) { go("test"); return; }
-          memo.seen++; memo.at = (memo.at + 1) % Y.SCENES.length;
           go("result");
         }).concat([row([stopBtn(go)])]);
       },
@@ -237,11 +240,11 @@
   }
   function sceneResult(memo, s, again) {
     var r = Y.tally(memo.deal, memo.ans), c = r.caught;
-    var head = c ? "You took in " + c + " of the 3 details our questions slipped in" : "You turned down all 3 details our questions slipped in";
+    var head = c ? "You said yes to " + c + " of the 3 details our questions slipped in" : "You turned down all 3 details our questions slipped in";
     /* the question as it was asked, with the slipped-in words marked */
     function marked(a) { var i = a.slip.indexOf(a.said); return [a.slip.slice(0, i), el("mark", { class: "k-mind-self-mark", text: a.said }), a.slip.slice(i + a.said.length)]; }
     function tile(t, n, of, k) { return el("div", { class: "k-mind-bx-tile", "data-ui": "mind.self-tally", "data-result": k }, [el("span", { text: t }), el("strong", { text: n + " of " + of }), el("small", { text: "you said were in the scene" })]); }
-    var meaning = c > r.guessed ? "You said yes to more of the details a question had slipped in than of the false ones nobody mentioned. That gap is the effect."
+    var meaning = c > r.guessed ? "You said yes to more of the details a question had slipped in than of the false ones nobody mentioned. That gap is what the effect looks like."
       : c ? "You said yes just as often to false details nobody had mentioned. That looks more like guessing than like the questions."
       : "You kept what you read apart from what you were asked. That is one small try, and here you knew a test was coming.";
     if (c && c < r.guessed) meaning = "You said yes more often to false details nobody had mentioned. That looks like guessing, not like the questions.";
@@ -256,7 +259,7 @@
           el("div", { class: "k-mind-self-slips", role: "list", "aria-label": "The three questions with a detail slipped in" }, r.slipped.map(function (x) {
             return el("div", { role: "listitem", "data-ui": "mind.self-slip", "data-state": x.yes ? "caught" : "kept" }, [
               el("p", {}, marked(s.ask[x.i])),
-              el("small", {}, [el("b", { text: x.yes ? "You said it was in the scene." : "You said it was not in the scene." }), " It was not."])]);
+              el("small", {}, [el("b", { text: x.yes ? "You said it was in the scene." : "You said it was not in the scene." }), x.yes ? " It was not." : " You were right."])]);
           }))
         ]),
         el("div", { class: "k-mind-self-col" }, [
@@ -303,7 +306,7 @@
         "Only cards you already know well get a long gap. New and hard ones get short gaps. Each bar is a different set of cards.",
         "You mark most cards yourself, and some days you are kinder than others.",
         "For a true curve you would learn things of one kind, leave them alone, and test each once after a different gap. Hermann Ebbinghaus did that with lists of syllables, on himself, and published it in 1885."])]),
-      small("Counted: every card you had seen before, on the day it came back. Hard, Good and Easy are remembered; Again is forgotten. Only read, never changed.")
+      small("Counted: every card you had seen before, on the day it came back. Hard, Good and Easy are remembered; Again is forgotten. Quiz and exam questions are left out. Your log is only read, never changed.")
     ]);
     var alive = KOS.view && KOS.view.token ? KOS.view.token() : function () { return true; };
     function fill(list) { own.replaceChildren.apply(own, list.filter(Boolean)); }
@@ -317,7 +320,7 @@
         fill([el("div", { class: "k-mind-self-place-h" }, [el("b", { text: "Your reviews" }), el("span", { class: "k-chip", text: "Not enough yet" })]),
           el("div", { class: "k-mind-self-low", "data-ui": "mind.self-low" }, [
             el("strong", { text: "At least " + KOS.ui.plural(more, "more review") }),
-            para("You have " + KOS.ui.plural(b.n, "review") + " that can be used. It takes " + Y.MIN_ALL + ", with " + Y.MIN_BIN + " or more at each of two gaps. A review counts when you had seen the card before, on an earlier day."),
+            para("You have " + KOS.ui.plural(b.n, "review") + " that can be used. It takes " + Y.MIN_ALL + ", on 3 cards or more, with " + Y.MIN_BIN + " or more at each of two gaps. A review counts when you had seen the card before, on an earlier day."),
             para("Until then there is nothing honest to draw.")])]);
         return;
       }

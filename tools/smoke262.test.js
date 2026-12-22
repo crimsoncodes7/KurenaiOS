@@ -61,10 +61,20 @@ step("A · scoring forgives case, spaces, numbering, accents and plural slips", 
   assert(!Y.same("cat", "cart") && !Y.same("", "s") && !Y.same("mug", "magnet"), "and nothing else");
 });
 step("A · intrusions, repeats of them, several words on a line, nothing at all", () => {
-  const r = Y.score(L, "teapot\nTeapots\ncandel\nriver button zebra\nold shoe");
-  eq(r.extra, ["teapot", "candel", "zebra", "old shoe"], "each said once, as typed"); eq(r.thirds, [2, 0, 0], "the line of three words is read word by word"); eq(r.repeats, 1, "teapots again");
+  const r = Y.score(L, "teapot\nTeapots\ncondal\nriver button zebra\nold shoe");
+  eq(r.extra, ["teapot", "condal", "zebra", "old shoe"], "each said once, as typed"); eq(r.thirds, [2, 0, 0], "the line of three words is read word by word"); eq(r.repeats, 1, "teapots again");
   eq([Y.score(L, "").n, Y.score(L, null).n, Y.score(L, " \n 12 \n -").extra.length], [0, 0, 0], "an empty page");
+  eq(Y.score(L, "a candle and the river\npepper / violin & acorn").extra, [], "small words between them are not words of yours");
   const full = Y.score(L, L.slice().reverse().join("\n")); eq([full.n, full.thirds], [15, [5, 5, 5]], "all of them, in any order");
+});
+
+step("A · one slip in the spelling still counts, is said, and never turns into another word", () => {
+  const r = Y.score(L, "candel\nrivver\nbuton\nladdar\npeppars\ncandle\nvoilin\nhandle\nlemur\nmagent");
+  eq([r.thirds, r.n], [[5, 1, 1], 7], "swapped, too many, missing, wrong, in a plural");
+  eq(r.slips, [["candel", "candle"], ["rivver", "river"], ["buton", "button"], ["laddar", "ladder"], ["peppars", "pepper"], ["voilin", "violin"], ["magent", "magnet"]], "each beside the word it was read as");
+  eq([r.repeats, r.extra], [1, ["handle", "lemur"]], "the right spelling after it is a repeat; another first letter and two slips are other words");
+  const flat = Y.LISTS.flat(), blank = Array(14).fill("zzzzzzzz");
+  flat.forEach((a) => flat.forEach((b) => { if (a !== b) eq(Y.score([a].concat(blank), b).n, 0, b + " is not taken for " + a); }));
 });
 
 /* ---------------- B ---------------- */
@@ -169,8 +179,8 @@ step("E · fifteen words: nothing starts by itself, one at a time, Pause, Stop, 
   eq([phase(), second.filter((w) => shown.includes(w)).length], ["recall", 0], "straight to writing, and no word again");
   ui("mind.self-done").click(); eq([...ui("mind.self-tries").querySelectorAll("tbody tr")].map((r) => [...r.children].map(text).join("|")), ["1|Counted 20 s|2|0|1", "2|No counting|0|0|0"], "the two side by side");
   assert(/did not count first/.test(text(ui("mind.self"))), "and it says so");
-  ui("mind.self-again").click(); fire(); ui("mind.self-stop").click(); eq([phase(), held.length], ["result", 0], "Stop goes back, and stops the clock");
-  ui("mind.self-again").click(); while (phase() === "words") fire(); fire(); fire(); ui("mind.self-skip").click(); ui("mind.self-done").click();
+  ui("mind.self-again").click(); fire(); fire(); const stopped = word(); ui("mind.self-stop").click(); eq([phase(), held.length], ["result", 0], "Stop goes back, and stops the clock");
+  ui("mind.self-again").click(); const fourth = []; while (phase() === "words") { fire(); if (phase() === "words") fourth.push(word()); } assert(!fourth.includes(stopped), "a list stopped half way is not given again"); fire(); fire(); ui("mind.self-skip").click(); ui("mind.self-done").click();
   assert(/only 2 of the 20 seconds/.test(text(ui("mind.self"))), "a skip says how long you counted");
   eq(app.errors, [], "no errors");
 });
@@ -190,17 +200,19 @@ step("E · a scene: read against a clock, eight questions, twelve statements, th
   assert(/told at the end/.test(text(ui("mind.self"))) && !/misinform|false|slip/i.test(text(doc.getElementById("main"))), "it says something is kept back, and does not spoil it");
   ui("mind.self-start").click();
   eq(held.length, 1, "one wait"); fire(); eq(text(ui("mind.self-left")), "44 s left", "the clock"); ui("mind.self-more").click(); eq(text(ui("mind.self-left")), "64 s left", "more time when asked");
+  const first = text(ui("mind.self-scene"));
   let n = 0; while (phase() === "read") { fire(); n++; } eq([n, phase()], [64, "ask"], "time up goes on by itself"); assert(!ui("mind.self-scene"), "and the scene is gone");
   eq(doc.activeElement, ui("mind.self-q"), "focus is on the question");
   ui("mind.self-stop").click(); eq(phase(), "idle", "Stop");
   const one = playScene((k) => k !== "never");
+  assert(!first.includes(one.s.text[0].slice(0, 30)), "a scene stopped half way is not given again");
   eq([one.asked.length, one.slipped.length], [8, 3], "two sums and six questions, three of them slipped");
   let t = text(ui("mind.self"));
-  assert(/You took in 3 of the 3 details our questions slipped in/.test(t), "the headline"); assert(/Three of the six questions took for granted something the scene never said/.test(text(ui("mind.self-told"))), "what was done");
+  assert(/You said yes to 3 of the 3 details our questions slipped in/.test(t), "the headline"); assert(/Three of the six questions took for granted something the scene never said/.test(text(ui("mind.self-told"))), "what was done");
   eq(all("mind.self-slip").map((x) => text(x.querySelector("mark"))).sort(), one.slipped.map((i) => one.s.ask[i].said).sort(), "each detail is marked in its question");
   assert(all("mind.self-slip").every((x) => /You said it was in the scene\. It was not\./.test(text(x))), "beside your answer");
   eq(all("mind.self-tally").map((x) => text(x.querySelector("strong"))), ["3 of 3", "0 of 3", "6 of 6"], "the three counts");
-  assert(/Being caught is normal/.test(t) && /That gap is the effect/.test(t) && /small sample/.test(t) && /Loftus, Miller & Burns \(1978\)/.test(t), "and what it shows");
+  assert(/Being caught is normal/.test(t) && /That gap is what the effect looks like/.test(t) && /small sample/.test(t) && /Loftus, Miller & Burns \(1978\)/.test(t), "and what it shows");
   const two = playScene((k) => k === "real"); t = text(ui("mind.self"));
   assert(two.s !== one.s, "the second try is the other scene"); assert(/You turned down all 3/.test(t) && /Being caught would be normal too/.test(t), "not caught");
   assert(/met both scenes/.test(t), "a third try is less fair, and it says so");

@@ -3,8 +3,9 @@
    word lists, the two scenes and every sum. No store and no DOM; the views are KOS.mindSelf.
 
    order   LISTS (15 plain words each) · shuffle(list, rnd) · score(shown, typed)
-           → { got: [15 × bool], thirds: [first five, middle five, last five], n, repeats, extra }
-           Case, spaces, accents and a plural slip are forgiven; `extra` is what was not on the list.
+           → { got: [15 × bool], thirds: [first five, middle five, last five], n, repeats, extra, slips }
+           Case, spaces, accents, a plural and one slip in the spelling are forgiven: this is a test of
+           memory, not of spelling. `slips` says which ([typed, word]); `extra` is what was not on the list.
    scene   SCENES (two, each with six questions and twelve statements) · deal(scene, rnd) picks the
            three details the questions will slip in; the other three are asked about plainly, so the
            same false details are a fair comparison · tally(deal, answers)
@@ -36,12 +37,31 @@
     return out;
   }
   function same(a, b) { return !!a && !!b && (plurals(a).indexOf(b) >= 0 || plurals(b).indexOf(a) >= 0); }
-  /* one word a line; a comma works too, and a line of several words is read word by word when it is not one word as a whole */
+  /* one letter wrong, missing or too many, or two next to each other swapped; never the first letter
+     (candle, handle), and never in a short word */
+  function near(w, typed) {
+    if (w.length < 5 || typed.length < 5 || w === typed || w.charAt(0) !== typed.charAt(0) || Math.abs(w.length - typed.length) > 1) return false;
+    var i = 0, a = w.length, b = typed.length;
+    while (i < a && i < b && w.charAt(i) === typed.charAt(i)) i++;
+    if (a !== b) return a > b ? w.slice(i + 1) === typed.slice(i) : w.slice(i) === typed.slice(i + 1);
+    return w.slice(i + 1) === typed.slice(i + 1) ||
+      (w.charAt(i) === typed.charAt(i + 1) && w.charAt(i + 1) === typed.charAt(i) && w.slice(i + 2) === typed.slice(i + 2));
+  }
+  /* which word on the list this is: as spelt, else the only one it is a slip away from; -1 for none */
+  function find(words, w) {
+    var i, hit = [];
+    for (i = 0; i < words.length; i++) if (same(words[i], w)) return { i: i, slip: false };
+    words.forEach(function (x, k) { if (plurals(x).some(function (p) { return near(p, w); })) hit.push(k); });
+    return hit.length === 1 ? { i: hit[0], slip: true } : { i: -1, slip: false };
+  }
+  /* one word a line; a comma works too, and a line of several words is read word by word when it is
+     not one word as a whole ("a candle and the river" is candle and river) */
+  var SMALL = /^(a|an|the|and|or|then)$/;
   function lines(typed, words) {
     var out = [];
-    String(typed == null ? "" : typed).split(/[\n\r,;]+/).forEach(function (l) {
-      var whole = plain(l), parts = l.trim().split(/\s+/).filter(plain);
-      function on(w) { return words.some(function (x) { return same(x, w); }); }
+    String(typed == null ? "" : typed).split(/[\n\r,;/&+]+/).forEach(function (l) {
+      var whole = plain(l), parts = l.trim().split(/\s+/).filter(function (p) { return plain(p) && !SMALL.test(plain(p)); });
+      function on(w) { return find(words, w).i >= 0; }
       if (!whole) return;
       if (!on(whole) && parts.length > 1 && parts.some(function (p) { return on(plain(p)); })) parts.forEach(function (p) { out.push({ w: plain(p), t: p }); });
       else out.push({ w: whole, t: l.trim().replace(/^[\d.)\s]+/, "") || whole });
@@ -49,17 +69,16 @@
     return out;
   }
   function score(shown, typed) {
-    var words = shown.map(plain), got = words.map(function () { return false; }), repeats = 0, extra = [], seen = [];
+    var words = shown.map(plain), got = words.map(function () { return false; }), repeats = 0, extra = [], seen = [], slips = [];
     lines(typed, words).forEach(function (x) {
-      var i = -1;
-      words.forEach(function (w, k) { if (i < 0 && same(w, x.w)) i = k; });
-      if (i >= 0) { if (got[i]) repeats++; got[i] = true; return; }
+      var f = find(words, x.w), i = f.i;
+      if (i >= 0) { if (got[i]) repeats++; else if (f.slip) slips.push([x.t, shown[i]]); got[i] = true; return; }
       if (seen.some(function (w) { return same(w, x.w); })) { repeats++; return; }
       seen.push(x.w); extra.push(x.t);
     });
     var third = words.length / 3, thirds = [0, 0, 0];
     got.forEach(function (g, i) { if (g) thirds[Math.floor(i / third)]++; });
-    return { got: got, thirds: thirds, n: thirds[0] + thirds[1] + thirds[2], repeats: repeats, extra: extra };
+    return { got: got, thirds: thirds, n: thirds[0] + thirds[1] + thirds[2], repeats: repeats, extra: extra, slips: slips };
   }
 
   /* ================= scene: a detail that came from a question ================= */
