@@ -1206,4 +1206,695 @@ record Entry(string Hash, float[] Vector);` + LIB_COS },
           answer: top + "var points = new Dictionary<string, double>();\nforeach (string[] ranking in new[] { byMeaning, byWords })\n    for (int i = 0; i < ranking.Length; i++)\n        points[ranking[i]] = points.GetValueOrDefault(ranking[i]) + 1.0 / (" + c + " + i + 1);\nConsole.WriteLine(string.Join(\" \", points.OrderByDescending(p => p.Value).Take(" + n + ").Select(p => p.Key)));" };
       } }
   } });
+
+  /* ================================================================
+     T3.6 Running a model inside your app
+     ================================================================ */
+  K.add({ concepts: {
+    "onnx-file": { name: "A model as a file", lesson: "T3.6", about: "ONNX: the steps and the learnt numbers, made in Python and read in C#" },
+    "onnx-run": { name: "Running a session", lesson: "T3.6", about: "InferenceSession, a tensor with a name and a shape, reading the outputs" },
+    "onnx-local": { name: "What a local model gives and costs", lesson: "T3.6", about: "size, privacy, a way out when it will not load, local or hosted" }
+  } });
+
+  /* The steps and numbers of forget.onnx, which this program made on 22
+     December 2026 (scikit-learn 1.10.0, skl2onnx 1.21.0): the py() listing
+     below. onnx.printer gives the same Scaler and LinearClassifier. */
+  var FORGET = C`{
+  "input": "X", "features": 3,
+  "steps": [
+    { "op": "Scaler", "offset": [15.6125, 2.555, 15.83], "scale": [0.10909768, 0.5786077, 0.12346987] },
+    { "op": "LinearClassifier", "weights": [1.4895744, 0.9410909, 0.49676237], "intercept": 0.48487145 }
+  ]
+}`;
+  var NOSCALE = C`{
+  "input": "X", "features": 3,
+  "steps": [
+    { "op": "LinearClassifier", "weights": [1.4895744, 0.9410909, 0.49676237], "intercept": 0.48487145 }
+  ]
+}`;
+  var FS = { "forget.json": FORGET };
+  function chance(row) {
+    var off = [15.6125, 2.555, 15.83], sc = [0.10909768, 0.5786077, 0.12346987], w = [1.4895744, 0.9410909, 0.49676237], s = 0.48487145;
+    for (var i = 0; i < 3; i++) s += (row[i] - off[i]) * sc[i] * w[i];
+    return 1 / (1 + Math.exp(-s));
+  }
+  var ONNX = C`
+
+// ---- a small library: the same names as Microsoft.ML.OnnxRuntime ----
+class OnnxRuntimeException(string message) : Exception(message);
+
+class Tensor<T>(Memory<T> memory, ReadOnlySpan<int> dimensions)
+{
+    readonly int[] shape = dimensions.ToArray();
+    public ReadOnlySpan<int> Dimensions => shape;
+    public Memory<T> Buffer { get; } = memory;
+    public T this[params int[] place]
+    {
+        get
+        {
+            int at = 0;
+            for (int i = 0; i < shape.Length; i++) at = at * shape[i] + place[i];
+            return Buffer.Span[at];
+        }
+    }
+}
+
+class DenseTensor<T> : Tensor<T>
+{
+    public DenseTensor(Memory<T> memory, ReadOnlySpan<int> dimensions) : base(memory, dimensions)
+    {
+        int product = 1;
+        foreach (int size in dimensions) product *= size;
+        if (memory.Length != product) throw new ArgumentException($"Length of memory ({memory.Length}) must match product of dimensions ({product}).");
+    }
+}
+
+class NamedOnnxValue(string name, object value)
+{
+    public string Name { get; } = name;
+    public static NamedOnnxValue CreateFromTensor<T>(string name, Tensor<T> value) => new(name, value);
+    public Tensor<T> AsTensor<T>() => (value as Tensor<T>)!;
+    public IEnumerable<T> AsEnumerable<T>() => AsTensor<T>().Buffer.ToArray();
+}
+
+class OutputValues : List<NamedOnnxValue>, IDisposable { public void Dispose() { } }
+
+record NodeMetadata(Type ElementType, int[] Dimensions);
+
+// it plays two kinds of step, read from a JSON file; the real one plays many more, from an .onnx file
+class InferenceSession : IDisposable
+{
+    record Step(string Op, float[] Offset, float[] Scale, float[] Weights, float Intercept);
+    record ModelFile(string Input, int Features, List<Step> Steps);
+    readonly ModelFile model;
+
+    public InferenceSession(string path)
+    {
+        if (!File.Exists(path)) throw new OnnxRuntimeException($"[ErrorCode:NoSuchFile] Load model from {path} failed:Load model {path} failed. File doesn't exist");
+        model = System.Text.Json.JsonSerializer.Deserialize<ModelFile>(File.ReadAllText(path), System.Text.Json.JsonSerializerOptions.Web)!;
+    }
+
+    public IReadOnlyDictionary<string, NodeMetadata> InputMetadata => new Dictionary<string, NodeMetadata> { [model.Input] = new(typeof(float), [-1, model.Features]) };
+    public IReadOnlyDictionary<string, NodeMetadata> OutputMetadata => new Dictionary<string, NodeMetadata> { ["label"] = new(typeof(long), [-1]), ["probabilities"] = new(typeof(float), [-1, 2]) };
+
+    public OutputValues Run(IReadOnlyCollection<NamedOnnxValue> inputs)
+    {
+        NamedOnnxValue given = inputs.First();
+        if (given.Name != model.Input) throw new OnnxRuntimeException($"[ErrorCode:InvalidArgument] Input name: '{given.Name}' is not in the metadata");
+        Tensor<float> x = given.AsTensor<float>() ?? throw new OnnxRuntimeException("[ErrorCode:InvalidArgument] Tensor element data type is not the expected Float");
+        if (x.Dimensions.Length != 2) throw new OnnxRuntimeException($"[ErrorCode:InvalidArgument] Invalid rank for input: X Got: {x.Dimensions.Length} Expected: 2");
+        if (x.Dimensions[1] != model.Features) throw new OnnxRuntimeException($"[ErrorCode:InvalidArgument] Got invalid dimensions for input: X index: 1 Got: {x.Dimensions[1]} Expected: {model.Features}");
+
+        int rows = x.Dimensions[0];
+        long[] labels = new long[rows];
+        float[] chances = new float[rows * 2];
+        for (int r = 0; r < rows; r++)
+        {
+            float[] row = [.. Enumerable.Range(0, model.Features).Select(c => x[r, c])];
+            foreach (Step step in model.Steps)
+            {
+                if (step.Op == "Scaler")
+                {
+                    row = [.. row.Select((v, i) => (v - step.Offset[i]) * step.Scale[i])];
+                    continue;
+                }
+                float score = step.Intercept + row.Select((v, i) => v * step.Weights[i]).Sum();
+                chances[r * 2 + 1] = 1 / (1 + MathF.Exp(-score));
+                chances[r * 2] = 1 / (1 + MathF.Exp(score));
+                labels[r] = score > 0 ? 1 : 0;
+            }
+        }
+        return [NamedOnnxValue.CreateFromTensor("label", new DenseTensor<long>(labels, [rows])), NamedOnnxValue.CreateFromTensor("probabilities", new DenseTensor<float>(chances, [rows, 2]))];
+    }
+
+    public void Dispose() { }
+}
+// ---- end of the small library ----`;
+
+  lesson("T3.6", {
+    notes: [
+      page("The problem it solves"),
+      { ul: [
+        "A provider's model needs a network, a key and money for each call, and the user's text goes to another company.",
+        "Many jobs are smaller than that. \"Will I have forgotten this card?\" is one yes or no from three numbers.",
+        "A small model for such a job fits in a file beside your app. It answers in well under a millisecond, offline, and nothing leaves the machine.",
+        "People train such models in Python (PB2.2). Your app is in C#. **ONNX** is a file format that joins the two, and **ONNX Runtime** is the library that runs the file."
+      ] },
+      call("info", "What runs here, and what does not", [
+        "ONNX Runtime is not in the app. So the programs end with a small library again: the real names, playing a model from a JSON file, `forget.json`.",
+        "Its steps and numbers are those of a real file, `forget.onnx`, made by the Python below. The real library gave the same answers to four decimal places.",
+        "The data it learned from was **made up**, by a rule with some chance in it. It shows how to run a model. It says nothing about anybody's memory."
+      ]),
+      page("Core idea"),
+      py("train once, in Python, and write the file (run on 22 December 2026)", C`import numpy as np
+from sklearn.linear_model import LogisticRegression
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+from skl2onnx import to_onnx
+
+rng = np.random.default_rng(7)
+n = 400
+days = rng.integers(0, 31, n)      # since you last saw the card
+lapses = rng.integers(0, 6, n)     # times forgotten before
+seconds = rng.integers(2, 31, n)   # the last answer took this long
+z = 0.16 * days + 0.55 * lapses + 0.05 * seconds - 4.4
+forgot = (rng.random(n) < 1 / (1 + np.exp(-z))).astype(np.int64)
+X = np.column_stack([days, lapses, seconds]).astype(np.float32)
+
+model = make_pipeline(StandardScaler(), LogisticRegression()).fit(X, forgot)
+onnx_model = to_onnx(model, X[:1], options={"zipmap": False})
+with open("forget.onnx", "wb") as f:
+    f.write(onnx_model.SerializeToString())
+
+rows = np.array([[2, 0, 4], [12, 3, 9], [28, 5, 20]], dtype=np.float32)
+print(model.predict(rows))
+print(model.predict_proba(rows)[:, 1].round(4))`),
+      txt("what it printed; the file is 484 bytes", "[0 0 1]\n[0.021  0.4307 0.9835]"),
+      { ul: [
+        "**Logistic regression** gives each input a weight, adds up, and squashes the sum into a chance between 0 and 1 (PB1.5).",
+        "`to_onnx` writes the trained steps to a file. `zipmap: False` asks for the chances as a plain table of numbers, the easy form for C#.",
+        "Keep the last two lines' output. They are how you will know that the C# is right."
+      ] },
+      run("run", "the same model, in C#", C`using var session = new InferenceSession("forget.json");
+
+float[] card = [12, 3, 9];   // days since you saw it, times forgotten, seconds to answer
+var input = new DenseTensor<float>(card, [1, 3]);
+using var results = session.Run([NamedOnnxValue.CreateFromTensor("X", input)]);
+
+Tensor<long> label = results.First(r => r.Name == "label").AsTensor<long>();
+Tensor<float> chances = results.First(r => r.Name == "probabilities").AsTensor<float>();
+Console.WriteLine($"label {label[0]}, chance of forgetting {chances[0, 1]:F4}");` + ONNX, { fs: FS }),
+      { ul: [
+        "`InferenceSession` reads the file and gets it ready. **Inference** means using a trained model; nothing is learned here.",
+        "A **tensor** is a block of numbers with a shape. `[1, 3]` is one row of three.",
+        "Each input has a **name**, chosen when the file was made. Here it is `X`.",
+        "Python printed 0.4307 for this row, and so does C#."
+      ] },
+      cs("with the real library, only the top and the file's name differ (Microsoft.ML.OnnxRuntime 1.32.0)", C`using Microsoft.ML.OnnxRuntime;
+using Microsoft.ML.OnnxRuntime.Tensors;
+
+using var session = new InferenceSession("forget.onnx");
+// … the same lines as above …`),
+      txt("what it printed, run in a scratch project", "label 0, chance of forgetting 0.4307"),
+      page("Rules"),
+      { table: { head: ["What must agree", "For this model", "If it does not"], rows: [
+        ["the input's name", "`X`", "`OnnxRuntimeException`"],
+        ["the type of the numbers", "`float`, not `double`", "the compiler or an exception"],
+        ["the shape", "`[rows, 3]`", "an exception"],
+        ["**the order of the inputs**", "days, lapses, seconds", "no error, a wrong answer"],
+        ["**what was done to them first**", "the scaling is inside the file", "no error, a wrong answer"]
+      ] } },
+      run("inspect", "ask the file what it wants", C`using var session = new InferenceSession("forget.json");
+foreach (var (name, about) in session.InputMetadata)
+    Console.WriteLine($"in:  {name}, {about.ElementType.Name} [{string.Join(", ", about.Dimensions)}]");
+foreach (var (name, about) in session.OutputMetadata)
+    Console.WriteLine($"out: {name}, {about.ElementType.Name} [{string.Join(", ", about.Dimensions)}]");` + ONNX, { fs: FS }),
+      { ul: [
+        "−1 means \"any number\": as many rows as you like. `Single` is .NET's name for `float`, and `Int64` for `long`.",
+        "`probabilities` has two columns: the chance of label 0, then of label 1. They add up to 1.",
+        "Nothing in the file says what the three inputs **are**. Write that down beside it."
+      ] },
+      page("Variations"),
+      { h: "Many rows in one run" },
+      run("batch", "one array, row after row", C`using var session = new InferenceSession("forget.json");
+(string Front, float Days, float Lapses, float Seconds)[] cards = [("chat", 2, 0, 4), ("chien", 12, 3, 9), ("oiseau", 28, 5, 20)];
+
+float[] numbers = [.. cards.SelectMany(c => new[] { c.Days, c.Lapses, c.Seconds })];
+using var results = session.Run([NamedOnnxValue.CreateFromTensor("X", new DenseTensor<float>(numbers, [cards.Length, 3]))]);
+Tensor<float> chances = results.First(r => r.Name == "probabilities").AsTensor<float>();
+
+for (int i = 0; i < cards.Length; i++)
+    Console.WriteLine($"{cards[i].Front}: {chances[i, 1] * 100:F0}%");` + ONNX, { fs: FS }),
+      { ul: [ "`chances[i, 1]` is row `i`, column 1. In memory the rows lie one after another." ] },
+      { h: "Choose your own line" },
+      run("threshold", "the label says 0.5; your app may not", C`using var session = new InferenceSession("forget.json");
+float[] numbers = [12, 3, 9,   7, 2, 15];
+using var results = session.Run([NamedOnnxValue.CreateFromTensor("X", new DenseTensor<float>(numbers, [2, 3]))]);
+Tensor<long> labels = results.First(r => r.Name == "label").AsTensor<long>();
+Tensor<float> chances = results.First(r => r.Name == "probabilities").AsTensor<float>();
+
+for (int i = 0; i < 2; i++)
+    Console.WriteLine($"label {labels[i]}, {chances[i, 1]:F2}: {(chances[i, 1] >= 0.3f ? "review today" : "wait")}");` + ONNX, { fs: FS }),
+      { ul: [ "`label` is 1 when that chance is over a half. If forgetting a card costs more than seeing it once too often, act sooner. PB2.3 shows how to choose the line." ] },
+      { h: "Is it the same model?" },
+      run("parity", "compare with what Python printed", C`using var session = new InferenceSession("forget.json");
+(float[] Row, float Python)[] known = [([2, 0, 4], 0.0210f), ([12, 3, 9], 0.4307f), ([28, 5, 20], 0.9835f)];
+
+foreach (var (row, python) in known)
+{
+    using var results = session.Run([NamedOnnxValue.CreateFromTensor("X", new DenseTensor<float>(row, [1, 3]))]);
+    float here = results.First(r => r.Name == "probabilities").AsTensor<float>()[0, 1];
+    Console.WriteLine($"{here:F4} {python:F4} {(MathF.Abs(here - python) < 0.0002f ? "same" : "DIFFERENT")}");
+}` + ONNX, { fs: FS }),
+      { ul: [
+        "Put a few known rows in a test beside the model. It fails when a file is swapped, an input moves, or the scaling is lost.",
+        "Allow a small difference. `float` sums end in slightly different digits on different processors."
+      ] },
+      { h: "Behind an interface, with a way out" },
+      run("fallback", "the app works without the file, and says so", C`foreach (string path in new[] { "forget.json", "lost.json" })
+{
+    IForgetting forgetting = Forgetting.Open(path);
+    Console.WriteLine($"{forgetting.Source}: {(forgetting.Chance(20, 1, 6) >= 0.5f ? "review" : "wait")}");
+}
+
+interface IForgetting
+{
+    string Source { get; }
+    float Chance(float days, float lapses, float seconds);
+}
+
+class ByModel(InferenceSession session) : IForgetting
+{
+    public string Source => "model";
+    public float Chance(float days, float lapses, float seconds)
+    {
+        using var results = session.Run([NamedOnnxValue.CreateFromTensor("X", new DenseTensor<float>(new[] { days, lapses, seconds }, [1, 3]))]);
+        return results.First(r => r.Name == "probabilities").AsTensor<float>()[0, 1];
+    }
+}
+
+class ByRule : IForgetting
+{
+    public string Source => "rule";
+    public float Chance(float days, float lapses, float seconds) => days >= 14 ? 1 : 0;
+}
+
+static class Forgetting
+{
+    public static IForgetting Open(string path)
+    {
+        try { return new ByModel(new InferenceSession(path)); }
+        catch (OnnxRuntimeException e)
+        {
+            Console.WriteLine($"[log] {e.Message}");
+            return new ByRule();
+        }
+    }
+}` + ONNX, { fs: FS }),
+      { ul: [
+        "The rest of the app asks for an `IForgetting` and never sees a tensor.",
+        "The three inputs are now named parameters, in one place. That is the best cure for a wrong order.",
+        "The simple rule is also your **baseline**. If the model is no better than \"14 days or more\", ship the rule."
+      ] },
+      { h: "A model for text" },
+      { ul: [ "An embedding model can be a file too, and then the search of T3.5 needs no provider. There are two more steps, one on each side of the model: text to token ids before it, and many vectors to one after it." ] },
+      run("pool", "one vector for each token, one for the text", C`float[][] tokens = [[2, 0, 4], [4, 2, 2], [0, 4, 0], [9, 9, 9]];
+int[] mask = [1, 1, 1, 0];   // the last place is filling, not text
+
+float[] mean = new float[3];
+for (int t = 0; t < tokens.Length; t++)
+    for (int i = 0; i < mean.Length; i++)
+        mean[i] += tokens[t][i] * mask[t] / mask.Sum();
+Console.WriteLine(string.Join(" ", mean));`),
+      { ul: [
+        "Texts in one batch are filled up to the same length. The **mask** says which places are real; the filling must not count.",
+        "This is **mean pooling**. Some models want something else, such as the first token's vector. The model's page says which."
+      ] },
+      cs("the whole of it, as an IEmbeddingGenerator: run in a scratch project with a toy model of ten tokens", C`using System.Numerics.Tensors;
+using Microsoft.Extensions.AI;
+using Microsoft.ML.OnnxRuntime;
+using Microsoft.ML.OnnxRuntime.Tensors;
+using Microsoft.ML.Tokenizers;
+
+using IEmbeddingGenerator<string, Embedding<float>> generator = new LocalTextModel("text.onnx", "vocab.txt");
+var made = await generator.GenerateAsync(["Bake a loaf", "bread", "the match"]);
+Console.WriteLine($"{TensorPrimitives.CosineSimilarity(made[0].Vector.Span, made[1].Vector.Span):F2}");
+Console.WriteLine($"{TensorPrimitives.CosineSimilarity(made[0].Vector.Span, made[2].Vector.Span):F2}");
+
+class LocalTextModel(string modelPath, string vocabularyPath) : IEmbeddingGenerator<string, Embedding<float>>
+{
+    readonly InferenceSession session = new(modelPath);
+    readonly BertTokenizer tokenizer = BertTokenizer.Create(vocabularyPath);
+
+    public Task<GeneratedEmbeddings<Embedding<float>>> GenerateAsync(IEnumerable<string> values, EmbeddingGenerationOptions? options = null, CancellationToken cancellationToken = default)
+        => Task.Run(() => new GeneratedEmbeddings<Embedding<float>>(values.Select(v => new Embedding<float>(Embed(v)))), cancellationToken);
+
+    float[] Embed(string text)
+    {
+        long[] ids = [.. tokenizer.EncodeToIds(text).Select(id => (long)id)];
+        long[] mask = [.. ids.Select(_ => 1L)];
+        int[] shape = [1, ids.Length];
+        using var results = session.Run(
+        [
+            NamedOnnxValue.CreateFromTensor("input_ids", new DenseTensor<long>(ids, shape)),
+            NamedOnnxValue.CreateFromTensor("attention_mask", new DenseTensor<long>(mask, shape))
+        ]);
+        var tokens = results[0].AsTensor<float>();   // [text, token, number]
+        float[] mean = new float[tokens.Dimensions[2]];
+        for (int t = 0; t < ids.Length; t++)
+            for (int i = 0; i < mean.Length; i++)
+                mean[i] += tokens[0, t, i] / ids.Length;
+        return mean;
+    }
+
+    public object? GetService(Type serviceType, object? serviceKey = null) => null;
+    public void Dispose() => session.Dispose();
+}`),
+      txt("what it printed, with a table of vectors set by hand", "0.99\n0.51"),
+      { ul: [
+        "It takes one text at a time, so every place in the mask is 1. `Microsoft.ML.Tokenizers` 3.0.0 cuts the text up.",
+        "With a real model you need its `.onnx` file and its own vocabulary, and you must check its input names with `InputMetadata`. Some want a third input. Read its licence before you ship it.",
+        "The work is done on the processor, not by waiting. So `Task.Run` moves it off the caller's thread (11.4)."
+      ] },
+      { h: "A model server on your own machine" },
+      { ul: [ "Large models are awkward to hold inside an app. A program such as **Ollama** runs them beside it, and answers on `localhost`. PB3.9 has more on local models." ] },
+      cs("compiled with OllamaSharp 5.5.7, and not run: it needs Ollama and a downloaded model", C`using Microsoft.Extensions.AI;
+using OllamaSharp;
+
+string model = Environment.GetEnvironmentVariable("AI__Model") ?? throw new InvalidOperationException("Set AI__Model first.");
+var ollama = new OllamaApiClient(new Uri("http://localhost:11434"), model);
+
+IChatClient chat = ollama;
+IEmbeddingGenerator<string, Embedding<float>> generator = ollama;`),
+      { ul: [ "The same two interfaces again. The code of T3.1 to T3.5 does not change." ] },
+      page("Under the hood"),
+      run("byhand", "a row, three weights and one curve", C`float[] row = [12, 3, 9];
+float[] offset = [15.6125f, 2.555f, 15.83f], scale = [0.10909768f, 0.5786077f, 0.12346987f];
+float[] weights = [1.4895744f, 0.9410909f, 0.49676237f];
+
+float score = 0.48487145f;
+for (int i = 0; i < row.Length; i++)
+{
+    float scaled = (row[i] - offset[i]) * scale[i];
+    score += scaled * weights[i];
+    Console.WriteLine($"{row[i],2} becomes {scaled:F2}, and adds {scaled * weights[i]:F2}");
+}
+Console.WriteLine($"score {score:F2}, chance {1 / (1 + MathF.Exp(-score)):F4}");`),
+      { ul: [
+        "The first step takes away the average and divides by the usual spread, so that days and seconds count on one scale (PB1.2). The second weighs and adds.",
+        "An `.onnx` file holds a **graph**: steps, each fed by the ones before, and the numbers that were learned. This one has two steps, `Scaler` and `LinearClassifier`.",
+        "A large network is the same thing with thousands of steps and millions of numbers. ONNX Runtime knows how to do each kind of step fast on this machine.",
+        "The file holds no Python. That is why the app does not need it."
+      ] },
+      run("bytes", "a model is mostly its numbers", C`long numbers = 20_000_000;
+foreach (var (kind, bytes) in new[] { ("float", 4.0), ("half", 2.0), ("byte", 1.0) })
+    Console.WriteLine($"{kind,-5} {numbers * bytes / 1_000_000:F0} MB");`),
+      { ul: [
+        "20 million numbers is a small text model. **Quantising** stores each in fewer bits: smaller and often faster, a little less exact. Test it again afterwards.",
+        "The runtime itself adds to the app: its library is about 20 MB on Windows and 48 MB on a Mac (version 1.32.0)."
+      ] },
+      page("Pitfalls"),
+      { h: "double[] where float is wanted — CS1503" },
+      run("pit-double", "Python's numbers are doubles by habit, and so are C#'s", C`double[] card = [12, 3, 9];
+var input = new DenseTensor<float>(card, [1, 3]);
+Console.WriteLine(input[0, 0]);` + ONNX),
+      "Declare `float[]`, or convert: `[.. card.Select(x => (float)x)]`.",
+      { h: "A shape that does not fit the numbers — ArgumentException" },
+      run("pit-shape", "four numbers are not one row of three", C`float[] card = [12, 3, 9, 1];
+var input = new DenseTensor<float>(card, [1, 3]);
+Console.WriteLine(input[0, 0]);` + ONNX),
+      { h: "The wrong name" },
+      run("pit-name", "the file calls it X", C`using var session = new InferenceSession("forget.json");
+try
+{
+    session.Run([NamedOnnxValue.CreateFromTensor("input", new DenseTensor<float>(new float[] { 12, 3, 9 }, [1, 3]))]);
+}
+catch (OnnxRuntimeException e) { Console.WriteLine(e.Message); }` + ONNX, { fs: FS }),
+      "Read the names from `InputMetadata`, or keep them in one constant beside the file.",
+      { h: "Reading an output as the wrong type — NullReferenceException" },
+      run("pit-label", "the label is a long", C`using var session = new InferenceSession("forget.json");
+using var results = session.Run([NamedOnnxValue.CreateFromTensor("X", new DenseTensor<float>(new float[] { 12, 3, 9 }, [1, 3]))]);
+Tensor<float> label = results.First(r => r.Name == "label").AsTensor<float>();
+Console.WriteLine(label[0]);` + ONNX, { fs: FS }),
+      "`AsTensor<float>()` gives null when the output holds something else, in the real library too. Here it is `AsTensor<long>()`.",
+      { h: "The inputs in another order" },
+      run("pit-swap", "no error, another answer", C`using var session = new InferenceSession("forget.json");
+Console.WriteLine($"{Chance([12, 3, 9]):F2} {Chance([9, 3, 12]):F2} {Chance([3, 12, 9]):F2}");
+
+float Chance(float[] row)
+{
+    using var results = session.Run([NamedOnnxValue.CreateFromTensor("X", new DenseTensor<float>(row, [1, 3]))]);
+    return results.First(r => r.Name == "probabilities").AsTensor<float>()[0, 1];
+}` + ONNX, { fs: FS }),
+      "The second is close enough to look right. Only a test with known rows finds it.",
+      { h: "The preparation left behind" },
+      run("pit-scale", "classifier.json is the model without its first step", C`using var whole = new InferenceSession("forget.json");
+using var half = new InferenceSession("classifier.json");
+foreach (InferenceSession session in new[] { whole, half })
+{
+    using var results = session.Run([NamedOnnxValue.CreateFromTensor("X", new DenseTensor<float>(new float[] { 2, 0, 4 }, [1, 3]))]);
+    Console.WriteLine($"{results.First(r => r.Name == "probabilities").AsTensor<float>()[0, 1]:F4}");
+}` + ONNX, { fs: { "forget.json": FORGET, "classifier.json": NOSCALE } }),
+      "The weights were learned on scaled numbers. Export the whole pipeline, so that the scaling travels with them.",
+      page("Choosing"),
+      { table: { head: ["", "In the app (ONNX)", "A server on your machine", "A provider"], rows: [
+        ["works offline", "yes", "yes", "no"],
+        ["text leaves the machine", "no", "no", "yes"],
+        ["cost per call", "none", "none", "yes"],
+        ["what the user needs", "a larger download", "a second program, a lot of memory", "a network"],
+        ["who updates the model", "you, with a release", "the user", "the provider, perhaps without asking"],
+        ["good for", "a small, fixed job; embeddings", "chat in private", "hard questions, long texts"]
+      ] } },
+      { ul: [ "And before all three: a rule. `days >= 14` needs no file and explains itself." ] },
+      page("Connections"),
+      { ul: [ "**Back:** T3.4 vectors; T3.5 the search a local model can feed; 9.1 generic types; 10.5 test doubles; 11.4 work and waiting. PB1.5 logistic regression; PB2.2 scikit-learn pipelines; PB3.9 local models and their size.", "**Next:** T3.9 what may leave the machine; T3.12 measuring whether a smaller model is good enough.", "**Try it:** PB2.9's text classifier, or your own model, through `to_onnx`." ] },
+      page("Good practice"),
+      { ul: [ "One session for the life of the app. Making one reads the whole file; `Run` may be called from several threads at once.", "Dispose the results of each run, and the session at the end: their memory is outside .NET's.", "Keep beside the file: what each input is, in order and unit; which data it learned from; how well it did; its licence.", "Only load model files you trust, as with any program you download.", "Tell the user when an answer comes from a model, and let them overrule it." ] },
+      page("Practise"),
+      { ul: [ "**Tasks:** *Which cards today?*, *The same as Python?* and *A rule in reserve*." ] },
+      page("Quick reference"),
+      run("qr", "a session, a named tensor, a result", C`using var session = new InferenceSession("forget.json");
+var input = new DenseTensor<float>(new float[] { 28, 5, 20 }, [1, 3]);
+using var results = session.Run([NamedOnnxValue.CreateFromTensor("X", input)]);
+Console.WriteLine($"{results.First(r => r.Name == "probabilities").AsTensor<float>()[0, 1]:F2}");` + ONNX, { fs: FS }),
+      { ul: [ "Python: `to_onnx(model, X[:1], options={\"zipmap\": False})`, `X` as `float32`.", "`new DenseTensor<float>(numbers, [rows, columns])`; the numbers lie row after row.", "`session.InputMetadata` and `OutputMetadata`: names, types, shapes.", "`label` is `long`, `probabilities` is `float` with a column for each label.", "Test a few rows against what Python printed." ] },
+      { table: { head: ["Error", "Means", "Page"], rows: [["CS1503", "double[] given where float is wanted", "Pitfalls"], ["ArgumentException", "the shape and the count of numbers disagree", "Pitfalls"], ["OnnxRuntimeException", "no such file, a wrong name, or a wrong shape", "Rules"], ["NullReferenceException", "an output read as the wrong type", "Pitfalls"]] } }
+    ],
+    practice: {
+      predict: [
+        { id: "p1", src: C`var table = new DenseTensor<float>(new float[] { 1, 2, 3, 4, 5, 6 }, [2, 3]);
+Console.WriteLine($"{table[0, 2]} {table[1, 0]} {table[1, 1]}");` + ONNX, why: "Two rows of three: 1 2 3, then 4 5 6. Places are counted from 0.", concepts: ["onnx-run"] },
+        { id: "p2", src: C`float[] offset = [10, 2], scale = [0.5f, 1], weights = [2, -1];
+float score = 1;
+float[] row = [14, 5];
+for (int i = 0; i < 2; i++) score += (row[i] - offset[i]) * scale[i] * weights[i];
+Console.WriteLine($"{score} {(score > 0 ? 1 : 0)}");`, why: "(14 − 10) × 0.5 × 2 is 4, and (5 − 2) × 1 × −1 is −3; with the 1 to begin with, 2. Over 0 is label 1.", concepts: ["onnx-file"] },
+        { id: "p3", src: C`long numbers = 50_000_000;
+Console.WriteLine($"{numbers * sizeof(float) / 1_000_000} MB, {numbers * sizeof(byte) / 1_000_000} MB");`, why: "A float takes 4 bytes and a byte takes 1.", concepts: ["onnx-local"] }
+      ],
+      fill: [
+        { id: "f1", q: "Fill the gap with the shape: two cards, three numbers each.", src: C`using var session = new InferenceSession("forget.json");
+float[] numbers = [2, 0, 4, 28, 5, 20];
+using var results = session.Run([NamedOnnxValue.CreateFromTensor("X", new DenseTensor<float>(numbers, [@@]))]);
+Console.WriteLine(string.Join(" ", results.First(r => r.Name == "label").AsEnumerable<long>()));` + ONNX, fs: FS, out: "0 1", answer: "2, 3", concepts: ["onnx-run"] },
+        { id: "f2", q: "Fill the gap so that the app still answers when there is no model.", src: C`string answer;
+try
+{
+    using var session = new InferenceSession("lost.json");
+    answer = "by the model";
+}
+catch (@@)
+{
+    answer = "by the rule";
+}
+Console.WriteLine(answer);` + ONNX, out: "by the rule", answer: "OnnxRuntimeException", concepts: ["onnx-local"] }
+      ],
+      bug: [
+        { id: "b1", q: "It should print the chance of forgetting: `0.98`.", src: C`using var session = new InferenceSession("forget.json");
+using var results = session.Run([NamedOnnxValue.CreateFromTensor("X", new DenseTensor<float>(new float[] { 28, 5, 20 }, [1, 3]))]);
+Tensor<float> chances = results.First(r => r.Name == "probabilities").AsTensor<float>();
+Console.WriteLine($"{chances[0, 0]:F2}");` + ONNX, fs: FS, out: "0.98", fixedText: "column 1", why: "Column 0 is the chance of label 0, remembering. Label 1's is in column 1: `chances[0, 1]`.", concepts: ["onnx-run"] },
+        { id: "b2", q: "The card is `days 12, lapses 3, seconds 9`. Python printed 0.4307, so it should print `same`.", src: C`using var session = new InferenceSession("forget.json");
+var card = (Seconds: 9f, Lapses: 3f, Days: 12f);
+float[] row = [card.Seconds, card.Lapses, card.Days];
+using var results = session.Run([NamedOnnxValue.CreateFromTensor("X", new DenseTensor<float>(row, [1, 3]))]);
+float chance = results.First(r => r.Name == "probabilities").AsTensor<float>()[0, 1];
+Console.WriteLine(MathF.Abs(chance - 0.4307f) < 0.0002f ? "same" : "different");` + ONNX, fs: FS, out: "same", fixedText: "days first", why: "The model learned from days, lapses, seconds, in that order. Any other order runs without an error and gives another answer.", concepts: ["onnx-file"] }
+      ]
+    },
+    flashcards: [
+      ["What is ONNX?", "A file format for trained models: the steps, how they join, and the learned numbers. One language writes it, another runs it."],
+      ["What does an InferenceSession do?", "It loads a model file and runs it on inputs you give. It learns nothing. Make one and keep it."],
+      ["What must an input tensor get right?", "Its name, its number type, its shape, and the order and meaning of the numbers."],
+      ["Which two mistakes give a wrong answer and no error?", "Inputs in the wrong order, and preparation such as scaling left out of the file."],
+      ["How do you prove that C# runs the same model as Python?", "Test a few known rows against the answers Python printed, allowing a very small difference."],
+      ["Why export the whole pipeline and not only the classifier?", "The weights were learned on prepared numbers, so the preparation must travel with them."],
+      ["What does a model in your app give you?", "It works offline, nothing leaves the machine, and a call costs nothing. You pay in download size, and you must ship updates."],
+      ["What is mean pooling?", "Averaging the vectors of a text's tokens into one vector for the text, leaving out the filling that the mask marks."]
+    ],
+    quiz: [
+      { q: "The chances from C# are plausible but never match Python's. The first thing to check?", opts: ["whether the session was disposed", "the order and the scaling of the inputs", "whether the label is a long", "the size of the model's file"], ans: 1, why: "Both mistakes run without an error. Names, types and shapes would have thrown." },
+      { q: "`new DenseTensor<float>(numbers, [4, 3])` needs how many numbers?", opts: ["3", "7", "12", "43"], ans: 2, why: "Four rows of three numbers each." },
+      { q: "An app tags private diary entries with a mood. Why might you choose a model in a file?", opts: ["the entries never leave the machine", "it is always better than a hosted one", "it needs no testing before a release", "it makes the app's download smaller"], ans: 0, why: "Privacy is the gain. The download grows, and quality must be measured like any other." },
+      { q: "Where should the InferenceSession be made?", opts: ["inside the loop over the rows", "in each method that needs a chance", "once, when the app starts", "in Python, and then sent to C#"], ans: 2, why: "Making one reads and prepares the whole file; one session serves every call." }
+    ]
+  });
+
+  var HEAD36 = C`using var session = new InferenceSession("forget.json");
+
+`;
+  K.add({ tasks: {
+    "T3.6-today": { lesson: "T3.6", title: "Which cards today?", tier: "warm-up", minutes: 15, concepts: ["onnx-run"], fs: FS,
+      statement: ["Each line is a card: `FRONT DAYS LAPSES SECONDS`. The model in `forget.json` wants the three numbers in that order.", "Send all the cards in **one** run. For each print `FRONT: N%`, the chance of forgetting as a whole number, and add ` today` when the chance is at least 0.4. Keep the order of the lines.", "At the end print `N of M today`. With no cards, print `0 of 0 today` and do not run the model."],
+      starter: HEAD36 + ONNX,
+      examples: [{ stdin: "chat 2 0 4\nchien 12 3 9\noiseau 28 5 20", out: "chat: 2%\nchien: 43% today\noiseau: 98% today\n2 of 3 today" }],
+      hidden: [{ stdin: "", out: "0 of 0 today" }, { stdin: "un 20 1 6\ndeux 0 5 30\ntrois 30 0 2\nquatre 7 2 15", out: "un: 44% today\ndeux: 54% today\ntrois: 64% today\nquatre: 22%\n3 of 4 today" }],
+      rules: [uses(/SelectMany|AddRange|\bRun\s*\([\s\S]*\bfor\b|\[\s*\w+\.(Count|Length)\s*,\s*3\s*\]/, "Put all the rows into one tensor of shape [rows, 3].", "batch")],
+      hints: ["Read the lines into a List<string[]> with Split(' '). The numbers: cards.SelectMany(c => c.Skip(1).Select(float.Parse)).ToArray().", "new DenseTensor<float>(numbers, [cards.Count, 3]) and the name X. When cards.Count is 0, print the last line and stop.", "var chances = results.First(r => r.Name == \"probabilities\").AsTensor<float>(); then chances[i, 1], printed as {chance * 100:F0}%."],
+      answer: HEAD36 + C`List<string[]> cards = [];
+string? line;
+while ((line = Console.ReadLine()) is not null && line != "") cards.Add(line.Split(' '));
+
+int today = 0;
+if (cards.Count > 0)
+{
+    float[] numbers = [.. cards.SelectMany(c => c.Skip(1).Select(float.Parse))];
+    using var results = session.Run([NamedOnnxValue.CreateFromTensor("X", new DenseTensor<float>(numbers, [cards.Count, 3]))]);
+    Tensor<float> chances = results.First(r => r.Name == "probabilities").AsTensor<float>();
+    for (int i = 0; i < cards.Count; i++)
+    {
+        bool now = chances[i, 1] >= 0.4f;
+        if (now) today++;
+        Console.WriteLine($"{cards[i][0]}: {chances[i, 1] * 100:F0}%{(now ? " today" : "")}");
+    }
+}
+Console.WriteLine($"{today} of {cards.Count} today");` + ONNX },
+    "T3.6-parity": { lesson: "T3.6", title: "The same as Python?", tier: "core", minutes: 25, concepts: ["onnx-file", "onnx-run"], fs: { "forget.json": FORGET, "classifier.json": NOSCALE },
+      statement: ["Write the test that belongs beside a model file. The first line is the file's name. Each other line is a row and the chance that Python printed for it: `DAYS LAPSES SECONDS CHANCE`.", "Run the model on each row. When its chance differs from Python's by more than 0.0005, print `row N: 0.1234, Python 0.5678`, both to four places. When a line has not exactly four parts, print `row N: skipped`.", "At the end print `same model` when every row that was checked agrees and there was at least one. Otherwise print `N of M agree`, where M is the rows checked. When the file cannot be loaded, print only `no model: FILE`."],
+      starter: C`string file = Console.ReadLine() ?? "";
+` + ONNX,
+      examples: [{ stdin: "forget.json\n2 0 4 0.0210\n12 3 9 0.4307\n28 5 20 0.9835", out: "same model" }, { stdin: "classifier.json\n2 0 4 0.0210\n28 5 20 0.9835", out: "row 1: 0.9957, Python 0.0210\nrow 2: 1.0000, Python 0.9835\n0 of 2 agree" }],
+      hidden: [{ stdin: "missing.json\n2 0 4 0.0210", out: "no model: missing.json" }, { stdin: "forget.json\n9 3 12 0.4307\n12 3 9\n12 3 9 0.4310\n12 3 9 0.4400", out: "row 1: 0.3584, Python 0.4307\nrow 2: skipped\nrow 4: 0.4307, Python 0.4400\n1 of 3 agree" }, { stdin: "forget.json\n1 2", out: "row 1: skipped\n0 of 0 agree" }],
+      rules: [uses(/OnnxRuntimeException/, "Catch OnnxRuntimeException for a file that will not load.", "catch"), uses(/Abs\s*\(/, "Compare with a small allowance: MathF.Abs(a - b).")],
+      hints: ["InferenceSession session; try { session = new InferenceSession(file); } catch (OnnxRuntimeException) { Console.WriteLine($\"no model: {file}\"); return; }", "float[] numbers = [.. parts.Take(3).Select(float.Parse)]; float python = float.Parse(parts[3]);", "Count row, checked and agreed apart. At the end: checked > 0 && agreed == checked ? \"same model\" : $\"{agreed} of {checked} agree\". checked is a C# keyword, so give yours another name."],
+      answer: C`string file = Console.ReadLine() ?? "";
+InferenceSession session;
+try { session = new InferenceSession(file); }
+catch (OnnxRuntimeException)
+{
+    Console.WriteLine($"no model: {file}");
+    return;
+}
+
+int row = 0, tested = 0, agreed = 0;
+string? line;
+while ((line = Console.ReadLine()) is not null && line != "")
+{
+    row++;
+    string[] parts = line.Split(' ');
+    if (parts.Length != 4)
+    {
+        Console.WriteLine($"row {row}: skipped");
+        continue;
+    }
+    float[] numbers = [.. parts.Take(3).Select(float.Parse)];
+    float python = float.Parse(parts[3]);
+    using var results = session.Run([NamedOnnxValue.CreateFromTensor("X", new DenseTensor<float>(numbers, [1, 3]))]);
+    float here = results.First(r => r.Name == "probabilities").AsTensor<float>()[0, 1];
+    tested++;
+    if (MathF.Abs(here - python) <= 0.0005f) agreed++;
+    else Console.WriteLine($"row {row}: {here:F4}, Python {python:F4}");
+}
+session.Dispose();
+Console.WriteLine(tested > 0 && agreed == tested ? "same model" : $"{agreed} of {tested} agree");` + ONNX },
+    "T3.6-reserve": { lesson: "T3.6", title: "A rule in reserve", tier: "stretch", minutes: 30, concepts: ["onnx-local", "onnx-run"], fs: FS,
+      statement: ["The starter asks an `IForgetting` for the chance and for where it came from. Write `Careful`, an `IForgetting` made from a file's name, that always answers.", "It opens the file once, the first time it is asked, and keeps the session. When the file will not load, it does not try again. Then it uses the rule: a chance of 1 when days are 14 or more, else 0.", "It also uses the rule for a card the model never saw the like of: days over 60, or any negative number. `Source` is `model` or `rule`, for the last answer given, and `Opened` counts how many times it tried to open the file."],
+      starter: C`var forgetting = new Careful(Console.ReadLine() ?? "");
+string? line;
+while ((line = Console.ReadLine()) is not null && line != "")
+{
+    float[] n = [.. line.Split(' ').Select(float.Parse)];
+    float chance = forgetting.Chance(n[0], n[1], n[2]);
+    Console.WriteLine($"{chance:F2} by the {forgetting.Source}");
+}
+Console.WriteLine($"opened {forgetting.Opened}");
+
+interface IForgetting
+{
+    string Source { get; }
+    float Chance(float days, float lapses, float seconds);
+}` + ONNX,
+      examples: [{ stdin: "forget.json\n12 3 9\n90 0 5\n28 5 20", out: "0.43 by the model\n1.00 by the rule\n0.98 by the model\nopened 1" }, { stdin: "lost.json\n12 3 9\n14 0 5", out: "0.00 by the rule\n1.00 by the rule\nopened 1" }],
+      hidden: [{ stdin: "forget.json", out: "opened 0" }, { stdin: "forget.json\n-1 0 5\n90 1 1", out: "0.00 by the rule\n1.00 by the rule\nopened 0" }, { stdin: "forget.json\n60 0 2\n20 -1 5\n2 0 4", out: "1.00 by the model\n1.00 by the rule\n0.02 by the model\nopened 1" }],
+      rules: [uses(/class\s+Careful\b[^{]*:\s*[^{]*\bIForgetting\b/, "Careful must be an IForgetting."), uses(/OnnxRuntimeException/, "Catch OnnxRuntimeException.", "catch")],
+      hints: ["Fields: InferenceSession? session; public int Opened { get; private set; } public string Source { get; private set; } = \"rule\";", "Test the odd cards first, before the file is opened: bool strange = days > 60 || days < 0 || lapses < 0 || seconds < 0;", "if (Opened == 0) { Opened++; try { session = new InferenceSession(path); } catch (OnnxRuntimeException) { } } After that, a null session means the rule."],
+      answer: C`var forgetting = new Careful(Console.ReadLine() ?? "");
+string? line;
+while ((line = Console.ReadLine()) is not null && line != "")
+{
+    float[] n = [.. line.Split(' ').Select(float.Parse)];
+    float chance = forgetting.Chance(n[0], n[1], n[2]);
+    Console.WriteLine($"{chance:F2} by the {forgetting.Source}");
+}
+Console.WriteLine($"opened {forgetting.Opened}");
+
+interface IForgetting
+{
+    string Source { get; }
+    float Chance(float days, float lapses, float seconds);
+}
+
+class Careful(string path) : IForgetting
+{
+    InferenceSession? session;
+    public int Opened { get; private set; }
+    public string Source { get; private set; } = "rule";
+
+    public float Chance(float days, float lapses, float seconds)
+    {
+        bool strange = days > 60 || days < 0 || lapses < 0 || seconds < 0;
+        if (!strange && Opened == 0) Open();
+        if (strange || session is null)
+        {
+            Source = "rule";
+            return days >= 14 ? 1 : 0;
+        }
+        Source = "model";
+        using var results = session.Run([NamedOnnxValue.CreateFromTensor("X", new DenseTensor<float>(new[] { days, lapses, seconds }, [1, 3]))]);
+        return results.First(r => r.Name == "probabilities").AsTensor<float>()[0, 1];
+    }
+
+    void Open()
+    {
+        Opened++;
+        try { session = new InferenceSession(path); }
+        catch (OnnxRuntimeException) { session = null; }
+    }
+}` + ONNX }
+  } });
+
+  /* ================================================================
+     retrieval cards for T3.6
+     ================================================================ */
+  K.add({ cards: {
+    "t3b-shape": { title: "Rows and columns of a tensor", lesson: "T3.6", concepts: ["onnx-run"], kind: "predict",
+      vary: function (r) {
+        var rows = 2 + r(2), cols = 2 + r(3), n = rows * cols, start = 1 + r(9), nums = [], i;
+        for (i = 0; i < n; i++) nums.push(start + i * 2);
+        var a = [r(rows), r(cols)], b = [rows - 1, r(cols)];
+        return { prompt: "What does this print?", label: n + " numbers, " + rows + " rows of " + cols, params: [],
+          src: "float[] numbers = [" + nums.join(", ") + "];\nvar table = new DenseTensor<float>(numbers, [" + rows + ", " + cols + "]);\nConsole.WriteLine($\"{table[" + a.join(", ") + "]} {table[" + b.join(", ") + "]}\");" + ONNX,
+          hint: "The numbers fill the first row, then the second. table[row, column], both from 0." };
+      } },
+    "t3b-run": { title: "Run the model on a row", lesson: "T3.6", concepts: ["onnx-run", "onnx-file"], kind: "write",
+      vary: function (r) {
+        var line = pick(r, [0.2, 0.35, 0.6, 0.75]), words = pick(r, [["review", "wait"], ["now", "later"], ["yes", "no"]]);
+        var pool = [[2, 0, 4], [12, 3, 9], [28, 5, 20], [20, 1, 6], [5, 5, 12], [30, 0, 3], [9, 2, 25], [15, 4, 8], [0, 0, 2], [18, 3, 14]];
+        function out(x) { var c = chance(x); return c.toFixed(2) + " " + (c >= line ? words[0] : words[1]); }
+        function some(n) { var o = []; while (o.length < n) { var x = pick(r, pool); if (o.indexOf(x) < 0) o.push(x); } return o; }
+        var sets = [some(3), some(4)];
+        var top = "using var session = new InferenceSession(\"forget.json\");\nstring? line;\nwhile ((line = Console.ReadLine()) is not null && line != \"\")\n{\n    float[] row = [.. line.Split(' ').Select(float.Parse)];\n";
+        return { prompt: "Each line is a card: days, lapses, seconds. Run the model on it (the input is `X`, the output `probabilities`). Print the chance of label 1 to two places, then `" + words[0] + "` when it is at least " + line + ", else `" + words[1] + "`.",
+          label: "`" + words[0] + "` from " + line, params: [String(line), words[0], words[1]], fs: FS,
+          starter: top + "\n}" + ONNX,
+          cases: sets.map(function (s) { return { stdin: s.map(function (x) { return x.join(" "); }).join("\n"), out: s.map(out).join("\n") }; }),
+          rules: [uses(/CreateFromTensor/, "Name the input with NamedOnnxValue.CreateFromTensor.")],
+          hint: "session.Run([NamedOnnxValue.CreateFromTensor(\"X\", new DenseTensor<float>(row, [1, 3]))]) and then .AsTensor<float>()[0, 1]",
+          answer: top + "    using var results = session.Run([NamedOnnxValue.CreateFromTensor(\"X\", new DenseTensor<float>(row, [1, 3]))]);\n    float chance = results.First(r => r.Name == \"probabilities\").AsTensor<float>()[0, 1];\n    Console.WriteLine($\"{chance:F2} {(chance >= " + line + "f ? \"" + words[0] + "\" : \"" + words[1] + "\")}\");\n}" + ONNX };
+      } },
+    "t3b-steps": { title: "Two steps by hand", lesson: "T3.6", concepts: ["onnx-file"], kind: "predict",
+      vary: function (r) {
+        var off = [10 * (1 + r(3)), 2 + r(3)], w = [1 + r(3), -(1 + r(3))], row = [off[0] + 2 * (r(5) - 2), off[1] + r(5) - 1], b = r(4) - 1;
+        return { prompt: "What does this print? A step that scales, then a step that weighs.", label: "the row " + row.join(", "), params: [],
+          src: "float[] offset = [" + off.join(", ") + "], scale = [0.5f, 1], weights = [" + w.join(", ") + "];\nfloat[] row = [" + row.join(", ") + "];\nfloat score = " + b + ";\nfor (int i = 0; i < row.Length; i++)\n    score += (row[i] - offset[i]) * scale[i] * weights[i];\nConsole.WriteLine($\"score {score}, label {(score > 0 ? 1 : 0)}\");",
+          hint: "For each place: take the offset away, times the scale, times the weight. Add them to the starting score." };
+      } },
+    "t3b-size": { title: "How big is the file?", lesson: "T3.6", concepts: ["onnx-local"], kind: "predict",
+      vary: function (r) {
+        var m = pick(r, [5, 20, 30, 60, 120, 400]), t = pick(r, [["float", 4], ["Half", 2], ["double", 8]]), d = pick(r, [100, 200, 500]);
+        return { prompt: "What does this print? A float takes 4 bytes, a Half 2 and a double 8.", label: m + " million numbers as " + t[0], params: [],
+          src: "long numbers = " + m + "_000_000;\nint bytes = " + t[1] + ";   // one " + t[0] + "\nlong whole = numbers * bytes / 1_000_000;\nlong small = numbers / 1_000_000;   // one byte each\nConsole.WriteLine($\"{whole} MB, or {small} MB in bytes\");\nConsole.WriteLine(whole <= " + d + " ? \"ship it as it is\" : small <= " + d + " ? \"quantise it\" : \"leave it on a server\");",
+          hint: "Numbers times bytes, over a million. Then compare each size with " + d + " MB." };
+      } }
+  } });
 })();
