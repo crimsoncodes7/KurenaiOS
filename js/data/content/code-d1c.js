@@ -1396,4 +1396,645 @@ class Kitchen
       } }
   } });
 
+  /* ================================================================
+     D1.12 Expression trees, a taste
+     ================================================================ */
+  K.add({ concepts: {
+    "expression-read": { name: "A lambda as data", lesson: "D1.12", about: "Expression<Func<…>>: a tree of nodes that code can walk" },
+    "expression-translate": { name: "Turning a lambda into text", lesson: "D1.12", about: "one switch, one call for each side: how LINQ becomes SQL" },
+    "expression-build": { name: "Building a tree and compiling it", lesson: "D1.12", about: "parameter, body, lambda, Compile" },
+    "expression-visitor": { name: "Changing a tree", lesson: "D1.12", about: "ExpressionVisitor copies the parts that differ and keeps the rest" }
+  } });
+  lesson("D1.12", {
+    notes: [
+      page("The problem it solves"),
+      { ul: [
+        "In T1.13 you write `db.Books.Where(b => b.Pages > 300)`, and the database receives `WHERE Pages > 300`. The lambda was never run. Somebody **read** it.",
+        "A `Func<Book, bool>` cannot be read. It is compiled code: you can call it, and that is all.",
+        "An **expression tree** is the same lambda kept as data: objects that say \"a comparison, with a property on the left and 300 on the right\". Code can look at them, translate them, change them, or compile them into a `Func` after all."
+      ] },
+      page("Core idea"),
+      run("two", "the same lambda, as code and as data", C`using System.Linq.Expressions;
+
+Func<int, bool> code = n => n > 5;
+Expression<Func<int, bool>> data = n => n > 5;
+
+Console.WriteLine(code(8));
+Console.WriteLine(data);
+
+var body = (BinaryExpression)data.Body;
+Console.WriteLine($"{body.NodeType}: {body.Left} and {body.Right}");
+
+Func<int, bool> made = data.Compile();
+Console.WriteLine(made(8));`),
+      { ul: [
+        "The **type of the variable** decides. For a `Func` the compiler writes a method. For an `Expression<Func<…>>` it writes code that builds the tree.",
+        "`data.Body` is what stands after the arrow. `data.Parameters` holds what stands before it.",
+        "`Compile()` turns the tree into a real delegate. `data(8)` does not compile: data cannot be called."
+      ] },
+      txt("n => (n + 1) * 3 as a tree", C`Multiply
+├─ Add
+│  ├─ Parameter n
+│  └─ Constant 1
+└─ Constant 3`),
+      page("Rules"),
+      { table: { head: ["In the lambda", "The node's class", "What it holds"], rows: [
+        ["`n`", "`ParameterExpression`", "`Name`"],
+        ["`3`, `\"D\"`, `null`", "`ConstantExpression`", "`Value`"],
+        ["`a + b`, `a > b`, `a && b`", "`BinaryExpression`", "`Left`, `Right`, `NodeType`"],
+        ["`!a`, `-a`, a conversion", "`UnaryExpression`", "`Operand`, `NodeType`"],
+        ["`b.Pages`", "`MemberExpression`", "`Expression` (the `b`), `Member` (the property)"],
+        ["`b.Title.StartsWith(\"D\")`", "`MethodCallExpression`", "`Object`, `Method`, `Arguments`"],
+        ["`c ? x : y`", "`ConditionalExpression`", "`Test`, `IfTrue`, `IfFalse`"]
+      ] } },
+      { ul: [
+        "All of them derive from `Expression`, which has `NodeType` (an enum: `Add`, `GreaterThan`, `AndAlso`…) and `Type`, the type of the value.",
+        "`&&` is called `AndAlso` and `||` is called `OrElse`. `And` and `Or` are the bitwise operators.",
+        "A tree **never changes** (D1.5). To change one, build another."
+      ] },
+      run("walk", "a switch on the class of the node, calling itself for the parts", C`using System.Linq.Expressions;
+
+Expression<Func<Book, bool>> e = b => !b.Lent && b.Pages > 300;
+Show(e.Body, 0);
+
+static void Show(Expression node, int depth)
+{
+    Console.WriteLine($"{new string(' ', depth * 2)}{node.NodeType} {node switch
+    {
+        MemberExpression m => m.Member.Name,
+        ConstantExpression c => c.Value,
+        ParameterExpression p => p.Name,
+        _ => ""
+    }}".TrimEnd());
+    if (node is BinaryExpression two) { Show(two.Left, depth + 1); Show(two.Right, depth + 1); }
+    if (node is UnaryExpression one) Show(one.Operand, depth + 1);
+    if (node is MemberExpression { Expression: { } owner }) Show(owner, depth + 1);
+}
+
+record Book(string Title, int Pages, bool Lent);`),
+      { h: "What may stand in one" },
+      { ul: [
+        "Only a lambda with a single expression: no `{ … }` body (CS0834), no assignment (CS0832).",
+        "The language of trees was fixed long ago. Much that came later is refused: `?.` (CS8072), `is` patterns (CS8122), `switch` expressions (CS8514), tuples (CS8143), and calls to local functions (CS8110)."
+      ] },
+      page("Variations"),
+      { h: "The name of a property, checked by the compiler" },
+      run("name", "the lambda is never called; only its body is read", C`using System.Linq.Expressions;
+
+Console.WriteLine(NameOf<Book>(b => b.Title));
+Console.WriteLine(NameOf<Book>(b => b.Pages));
+
+static string NameOf<T>(Expression<Func<T, object>> pick) => pick.Body switch
+{
+    MemberExpression m => m.Member.Name,
+    UnaryExpression { Operand: MemberExpression m } => m.Member.Name,
+    _ => throw new ArgumentException("Give a property: b => b.Title")
+};
+
+record Book(string Title, int Pages);`),
+      { ul: [ "`Pages` is an `int`, and the lambda must return an `object`. So the compiler added a conversion, and the property sits **inside** it, as its `Operand`." ] },
+      { h: "A filter as SQL" },
+      run("sql", "the heart of every LINQ to SQL library", C`using System.Linq.Expressions;
+
+Console.WriteLine(Where<Book>(b => b.Pages > 300 && b.Lent == false));
+Console.WriteLine(Where<Book>(b => b.Title == "Dune" || b.Pages < 50));
+
+static string Where<T>(Expression<Func<T, bool>> filter) => "WHERE " + Sql(filter.Body);
+
+static string Sql(Expression e) => e switch
+{
+    BinaryExpression b => $"({Sql(b.Left)} {Word(b.NodeType)} {Sql(b.Right)})",
+    MemberExpression m => m.Member.Name,
+    ConstantExpression { Value: string s } => $"'{s.Replace("'", "''")}'",
+    ConstantExpression { Value: bool on } => on ? "1" : "0",
+    ConstantExpression c => $"{c.Value}",
+    _ => throw new NotSupportedException($"cannot translate {e.NodeType}")
+};
+
+static string Word(ExpressionType t) => t switch
+{
+    ExpressionType.AndAlso => "AND",
+    ExpressionType.OrElse => "OR",
+    ExpressionType.Equal => "=",
+    ExpressionType.GreaterThan => ">",
+    ExpressionType.LessThan => "<",
+    _ => throw new NotSupportedException($"cannot translate {t}")
+};
+
+record Book(string Title, int Pages, bool Lent);`),
+      { ul: [
+        "The last arm matters: what the translator does not know, it must **refuse**. This is the error you meet in EF Core when it says that a query could not be translated.",
+        "A real library sends the values as parameters, never inside the text (T1.10)."
+      ] },
+      { h: "A value from outside the lambda" },
+      run("captured", "limit is not a constant in the tree: it is a field", C`using System.Linq.Expressions;
+
+int limit = 300;
+Expression<Func<int, bool>> e = pages => pages > limit;
+
+var right = (MemberExpression)((BinaryExpression)e.Body).Right;
+Console.WriteLine($"{right.Member.Name}, a field of a {right.Expression!.NodeType}");
+
+limit = 500;
+object? now = Expression.Lambda(right).Compile().DynamicInvoke();
+Console.WriteLine(now);`),
+      { ul: [
+        "A captured variable lives in an object that the compiler makes (9.4). The tree holds that object, and reads the field `limit` from it.",
+        "To find its value, wrap that part in a lambda of its own and run it. It is read **then**, not when the tree was made: hence 500.",
+        "So a translator meets two kinds of `MemberExpression`: `b.Pages`, whose owner is the parameter, and `limit`, whose owner is a constant."
+      ] },
+      { h: "Build one by hand" },
+      run("build", "a filter whose property is only known while the program runs", C`using System.Linq.Expressions;
+
+var over = Over<Book>("Pages", 300);
+Console.WriteLine(over);
+
+Func<Book, bool> test = over.Compile();
+Console.WriteLine($"{test(new Book("Dune", 412))} {test(new Book("Emma", 250))}");
+
+static Expression<Func<T, bool>> Over<T>(string property, int limit)
+{
+    ParameterExpression x = Expression.Parameter(typeof(T), "x");
+    Expression body = Expression.GreaterThan(Expression.Property(x, property), Expression.Constant(limit));
+    return Expression.Lambda<Func<T, bool>>(body, x);
+}
+
+record Book(string Title, int Pages);`),
+      { ul: [
+        "Work from the leaves up: parameter, property, constant, comparison, lambda.",
+        "The two sides of an operator must have the **same type**. C# would convert an `int` to a `double` for you. A tree does not: write `Expression.Convert(x, typeof(double))`."
+      ] },
+      { h: "A fast getter for any property" },
+      run("getter", "reflection once, then a delegate that boxes only the result", C`using System.Linq.Expressions;
+
+var getters = typeof(Book).GetProperties().ToDictionary(p => p.Name, p => Getter<Book>(p.Name));
+var book = new Book("Dune", 412);
+foreach (var (name, read) in getters) Console.WriteLine($"{name}: {read(book)}");
+
+static Func<T, object?> Getter<T>(string property)
+{
+    ParameterExpression x = Expression.Parameter(typeof(T), "x");
+    Expression body = Expression.Convert(Expression.Property(x, property), typeof(object));
+    return Expression.Lambda<Func<T, object?>>(body, x).Compile();
+}
+
+record Book(string Title, int Pages);`),
+      { ul: [ "This is the third way to read a property by name, after `GetValue` and `CreateDelegate` (D1.11). It can do more than either: the body may be any expression, such as a whole line of CSV." ] },
+      { h: "Join two filters" },
+      run("join", "both bodies must use the same parameter object", C`using System.Linq.Expressions;
+
+Expression<Func<int, bool>> big = x => x > 3;
+Expression<Func<int, bool>> small = y => y < 9;
+
+Expression second = new Swap(small.Parameters[0], big.Parameters[0]).Visit(small.Body);
+var both = Expression.Lambda<Func<int, bool>>(Expression.AndAlso(big.Body, second), big.Parameters);
+Console.WriteLine(both);
+Console.WriteLine($"{both.Compile()(5)} {both.Compile()(9)}");
+
+class Swap(ParameterExpression from, ParameterExpression to) : ExpressionVisitor
+{
+    protected override Expression VisitParameter(ParameterExpression node) => node == from ? to : node;
+}`),
+      { ul: [
+        "`ExpressionVisitor` walks any tree. You override the method for the nodes you care about: `VisitParameter`, `VisitConstant`, `VisitBinary`, `VisitMember`…",
+        "What the method returns takes the node's place. Every parent above it is copied with the new child, and the untouched parts are shared.",
+        "When you override a node that has children, call `base.VisitBinary(node)` first, or the walk stops there."
+      ] },
+      page("Under the hood"),
+      { h: "What the compiler writes" },
+      cs("Expression<Func<int, bool>> data = n => n > 5; becomes roughly this", C`ParameterExpression n = Expression.Parameter(typeof(int), "n");
+Expression<Func<int, bool>> data = Expression.Lambda<Func<int, bool>>(
+    Expression.GreaterThan(n, Expression.Constant(5)), n);`),
+      { ul: [ "So a tree is built from new objects **each time** the line runs. A `Func` that captures nothing is made once and kept." ] },
+      { h: "Two kinds of Where" },
+      { ul: [
+        "`Enumerable.Where` takes a `Func`. It is LINQ to objects: it calls your lambda for each item.",
+        "`Queryable.Where` takes an `Expression<Func<…>>`. It calls nothing. It adds itself to a bigger tree, which a **provider** such as EF Core translates when you enumerate.",
+        "`IQueryable<T>` is the interface that carries that tree. A `DbSet<T>` is one. The app's runtime leaves this library out, so here is a run on a computer."
+      ] },
+      cs("the whole query is one tree", C`var query = new List<int> { 1, 5, 9 }.AsQueryable().Where(n => n > 3).Select(n => n * 2);
+Console.WriteLine(query.Expression);
+Console.WriteLine(string.Join(" ", query));`),
+      txt("what it prints with .NET 10", "System.Collections.Generic.List`1[System.Int32].Where(n => (n > 3)).Select(n => (n * 2))\n10 18"),
+      { h: "What Compile costs" },
+      run("keep", "compile once, call many times", C`using System.Linq.Expressions;
+
+Expression<Func<int, int>> e = n => n * n + 1;
+int sum = 0;
+Console.WriteLine(Bytes(() => { sum += e.Compile()(4); }) == 0 ? "nothing" : "Compile allocates, every time");
+
+var square = e.Compile();
+for (int i = 1; i <= 1000; i++) sum += square(i);
+Console.WriteLine(sum);
+${BYTES}`),
+      { ul: [
+        "On a computer `Compile` writes new machine code while the program runs. That takes far longer than one call. Keep the delegate.",
+        "Where a program may not write code, as in a Native AOT build or in this app, `Compile` still works, but the tree is **interpreted** node by node. The answers are the same, only slower."
+      ] },
+      page("Pitfalls"),
+      { h: "A body with braces — CS0834" },
+      run("pit-body", "statements have no place in a tree", C`using System.Linq.Expressions;
+
+Expression<Func<int, int>> e = n =>
+{
+    int twice = n * 2;
+    return twice + 1;
+};
+Console.WriteLine(e);`),
+      "Write it as one expression: `n => n * 2 + 1`. Trees with statements exist (`Expression.Block`), but you must build them by hand.",
+      { h: "Newer C# in the lambda — CS8072" },
+      run("pit-new", "?. came to C# after expression trees did", C`using System.Linq.Expressions;
+
+Expression<Func<string?, bool>> e = s => s?.Length > 3;
+Console.WriteLine(e);`),
+      "Use the older form: `s => s != null && s.Length > 3`. You will meet this in EF Core queries.",
+      { h: "Two parameters with the same name — InvalidOperationException" },
+      run("pit-param", "a parameter is known by its object, not by its name", C`using System.Linq.Expressions;
+
+var body = Expression.Add(Expression.Parameter(typeof(int), "x"), Expression.Constant(1));
+var f = Expression.Lambda<Func<int, int>>(body, Expression.Parameter(typeof(int), "x"));
+Console.WriteLine(f);
+Console.WriteLine(f.Compile()(1));`),
+      "It prints well and still fails. Make the parameter **once**, in a variable, and use it in both places. The same mistake waits when you join two filters.",
+      { h: "Sides of different types — InvalidOperationException" },
+      run("pit-types", "no automatic conversion", C`using System.Linq.Expressions;
+
+var n = Expression.Parameter(typeof(int), "n");
+Console.WriteLine(Expression.Add(n, Expression.Constant(1)));
+Console.WriteLine(Expression.Multiply(n, Expression.Constant(2.5)));`),
+      "Convert one side: `Expression.Convert(n, typeof(double))`.",
+      { h: "The hidden Convert — InvalidCastException" },
+      run("pit-convert", "an int returned as object is wrapped", C`using System.Linq.Expressions;
+
+Expression<Func<Book, object>> title = b => b.Title, pages = b => b.Pages;
+Console.WriteLine(((MemberExpression)title.Body).Member.Name);
+Console.WriteLine(((MemberExpression)pages.Body).Member.Name);
+
+record Book(string Title, int Pages);`),
+      "Look with a pattern, not a cast, and allow for the `UnaryExpression` around it. An enum in a comparison is wrapped in the same way.",
+      page("Choosing"),
+      { table: { head: ["You want", "Use"], rows: [
+        ["to run the lambda", "a `Func` or an `Action`. Nearly always"],
+        ["to translate it: SQL, a web query, a formula on screen", "`Expression<Func<…>>`"],
+        ["a filter put together while the program runs", "a tree you build, compiled once. For two or three choices, plain `if`s and `Func`s are simpler"],
+        ["the name of a member", "`nameof(Book.Pages)`; a tree only when it must be tied to a lambda"],
+        ["fast access to members of unknown types", "a compiled tree, or `CreateDelegate`; a generator when the types are yours (D1.13)"]
+      ] } },
+      page("Connections"),
+      { ul: [
+        "**Back:** 9.4 lambdas and captured variables; D1.4 a tree taken apart with patterns; D1.5 data that never changes; D1.11 reflection.",
+        "**Next:** D1.13 code made before the program runs; T1.13 what EF Core can and cannot translate; 12.11 trees in general.",
+        "**AQA:** 4.2.5.1 trees; 4.3.2.1 tree traversal, where post-order gives Reverse Polish; 4.12.1.2 functions as first-class objects."
+      ] },
+      page("Good practice"),
+      { ul: [
+        "Take an `Expression<Func<…>>` as a parameter only when you **read** it. If you would call `Compile` at once, take a `Func`.",
+        "Refuse what you do not know, with the node's name in the message.",
+        "Print a tree while you work: `Console.WriteLine(e)` shows its shape, every bracket included.",
+        "Keep every compiled delegate in a `static` field or a dictionary."
+      ] },
+      page("Practise"),
+      { ul: [ "**Tasks:** *Formulas in postfix*, *Your own LINQ to SQL* and *A filter typed by the user*." ] },
+      page("Quick reference"),
+      run("qr", "read it, build it, run it", C`using System.Linq.Expressions;
+
+Expression<Func<int, int>> e = n => n + 2;
+var sum = (BinaryExpression)e.Body;
+Console.WriteLine($"{sum.NodeType} {((ConstantExpression)sum.Right).Value}");
+
+var x = Expression.Parameter(typeof(int), "x");
+var twice = Expression.Lambda<Func<int, int>>(Expression.Multiply(x, Expression.Constant(2)), x);
+Console.WriteLine($"{twice} gives {twice.Compile()(21)}");`),
+      { ul: [
+        "`using System.Linq.Expressions;` · `Expression<Func<T, R>>` · `.Body` · `.Parameters` · `.Compile()`.",
+        "Read: `node switch { BinaryExpression b => …, MemberExpression m => … }`.",
+        "Build: `Expression.Parameter`, `Constant`, `Property`, `Add`, `GreaterThan`, `AndAlso`, `Call`, `Convert`, `Lambda<…>(body, x)`.",
+        "Change: a class that derives from `ExpressionVisitor`."
+      ] },
+      { table: { head: ["Error", "Means", "Page"], rows: [
+        ["CS0834", "a lambda with a `{ … }` body", "Pitfalls"],
+        ["CS8072", "`?.` in the lambda; see also CS8122 and CS8514", "Pitfalls"],
+        ["CS0029", "a `Func` variable given where a tree is wanted", "Core idea"],
+        ["InvalidOperationException", "an unknown parameter, or two sides of different types", "Pitfalls"],
+        ["InvalidCastException", "a node of another class than you thought", "Pitfalls"]
+      ] } }
+    ],
+    practice: {
+      predict: [
+        { id: "p1", src: C`using System.Linq.Expressions;
+
+Expression<Func<int, int>> e = n => n * 2 + 5;
+var top = (BinaryExpression)e.Body;
+Console.WriteLine($"{top.NodeType} {top.Left.NodeType} {top.Right.NodeType}");`, why: "The addition happens last, so it is the root. Its left side is the multiplication.", concepts: ["expression-read"] },
+        { id: "p2", src: C`using System.Linq.Expressions;
+
+int k = 10;
+Expression<Func<int, int>> e = n => n + k;
+Func<int, int> f = e.Compile();
+k = 20;
+Console.WriteLine($"{f(1)} {e.Compile()(1)}");`, why: "Both delegates read the captured variable k when they are called, and by then it is 20.", concepts: ["expression-build"] },
+        { id: "p3", src: C`using System.Linq.Expressions;
+
+Expression<Func<int, int>> e = n => (n + 1) * (n + 2);
+Expression changed = new Grow().Visit(e.Body);
+Console.WriteLine($"{e.Body} | {changed}");
+
+class Grow : ExpressionVisitor
+{
+    protected override Expression VisitConstant(ConstantExpression node) => Expression.Constant((int)node.Value! * 10);
+}`, why: "The visitor builds a new tree with other constants. The old one stays as it was.", concepts: ["expression-visitor"] }
+      ],
+      fill: [
+        { id: "f1", q: "Fill the gap to turn the tree into something you can call.", src: C`using System.Linq.Expressions;
+
+Expression<Func<int, int>> e = n => n * n;
+Console.WriteLine(e.@@(7));`, out: "49", answer: "Compile()", concepts: ["expression-build"] },
+        { id: "f2", q: "Fill the gap with the class of the node for b.Pages.", src: C`using System.Linq.Expressions;
+
+Expression<Func<Book, int>> e = b => b.Pages;
+if (e.Body is @@ m) Console.WriteLine(m.Member.Name);
+
+record Book(string Title, int Pages);`, out: "Pages", answer: "MemberExpression", concepts: ["expression-read"] }
+      ],
+      bug: [
+        { id: "b1", q: "The translator should give (Age > 17 AND Age < 65).", src: C`using System.Linq.Expressions;
+
+Expression<Func<Person, bool>> e = p => p.Age > 17 && p.Age < 65;
+Console.WriteLine(Text(e.Body));
+
+static string Text(Expression e) => e switch
+{
+    BinaryExpression { NodeType: ExpressionType.And } b => $"({Text(b.Left)} AND {Text(b.Right)})",
+    BinaryExpression { NodeType: ExpressionType.GreaterThan } b => $"{Text(b.Left)} > {Text(b.Right)}",
+    BinaryExpression { NodeType: ExpressionType.LessThan } b => $"{Text(b.Left)} < {Text(b.Right)}",
+    MemberExpression m => m.Member.Name,
+    ConstantExpression c => $"{c.Value}",
+    _ => $"?{e.NodeType}?"
+};
+
+record Person(string Name, int Age);`, out: "(Age > 17 AND Age < 65)", fixedText: "prints (Age > 17 AND Age < 65)", why: "&& is ExpressionType.AndAlso. And is the bitwise &.", concepts: ["expression-translate"] },
+        { id: "b2", q: "It should print 8: the tree for x => x + x, called with 4.", src: C`using System.Linq.Expressions;
+
+Expression X() => Expression.Parameter(typeof(int), "x");
+var f = Expression.Lambda<Func<int, int>>(Expression.Add(X(), X()), (ParameterExpression)X());
+Console.WriteLine(f.Compile()(4));`, out: "8", fixedText: "prints 8", why: "Each call to X() makes a different parameter. Make one, keep it in a variable and use it three times.", concepts: ["expression-build"] }
+      ]
+    },
+    flashcards: [
+      ["What is an expression tree?", "A lambda kept as data: a tree of objects that describe it, which code can read, change or compile."],
+      ["What decides whether a lambda becomes code or a tree?", "The type it is assigned to: `Func<…>` gives code, `Expression<Func<…>>` gives a tree."],
+      ["What are the Left and Right of `n * 2 + 5`?", "`n * 2` and `5`: the last operation to happen is the root."],
+      ["Which NodeType does `&&` have?", "`ExpressionType.AndAlso`. `And` is the bitwise `&`."],
+      ["How do you run an expression tree?", "Call `Compile()` once, keep the delegate, and call that."],
+      ["Why can EF Core turn your Where into SQL?", "`Queryable.Where` takes an expression tree, so EF can read the lambda and never has to run it."],
+      ["What does a captured variable look like in a tree?", "A field of a constant object. Its value is read when that part is run."],
+      ["How do you change an expression tree?", "You do not: a visitor builds a new one and reuses the parts that stay the same."],
+      ["Why does a tree with two parameters called x fail?", "Parameters are matched by object, not by name. Use one ParameterExpression throughout."],
+      ["Why is `b => b.Pages` as an `Expression<Func<Book, object>>` not a MemberExpression at the top?", "The int must become an object, so the property is wrapped in a Convert node."]
+    ],
+    quiz: [
+      { q: "A method takes `Func<Book, bool> test`. Can it turn the test into SQL?", opts: ["yes, with test.Body", "yes, with reflection", "no, it can only call it", "only if test is static"], ans: 2, why: "A Func is compiled code. To be read, the lambda must arrive as an Expression." },
+      { q: "`Expression<Func<int, int>> e = n => n + 1;`. What does `e(4)` do?", opts: ["it does not compile", "it returns 5", "it throws when run", "it returns another tree"], ans: 0, why: "The tree is an object, not a delegate. Call e.Compile()(4), or keep the compiled delegate." },
+      { q: "Which lambda can be an expression tree?", opts: ["`s => s?.Length`", "`s => { return s.Length; }`", "`s => s is string t`", "`s => s.Length > 3 ? 1 : 0`"], ans: 3, why: "?: has been in the language of trees from the start. The null-conditional operator, statements and patterns are refused." },
+      { q: "A web page builds and compiles the same filter tree for every request. What is the first thing to change?", opts: ["make the lambda static", "keep the compiled delegate", "use fewer parameters", "call Compile twice"], ans: 1, why: "Compiling costs far more than calling. Do it once for each different filter and store the result." },
+      { q: "In a visitor you override `VisitBinary` and return the node without calling the base. What is the effect?", opts: ["the node is removed", "the children are visited twice", "the parts below it are never visited", "the tree is changed in place"], ans: 2, why: "The base method is what visits Left and Right. Without it, the walk stops at this node." }
+    ]
+  });
+  K.add({ tasks: {
+    "D1.12-postfix": { lesson: "D1.12", title: "Formulas in postfix", tier: "core", minutes: 20, concepts: ["expression-read"],
+      statement: ["Write `static string Postfix(Expression e)`. It turns the body of a formula into Reverse Polish: first the operands, then the operator, separated by spaces. `(a + b) * 2` becomes `a b + 2 *`. The operators are `+ - * /`, and a minus sign in front of something is written `neg`.", "The starter holds the formulas. Each line is a formula's name and the values of `a` and `b`. Print the postfix form, then ` = ` and the result of running the tree. Stop at an empty line."],
+      starter: C`using System.Linq.Expressions;
+
+var formulas = new Dictionary<string, Expression<Func<int, int, int>>>
+{
+    ["area"] = (a, b) => a * b,
+    ["edge"] = (a, b) => (a + b) * 2,
+    ["gap"] = (a, b) => -(a - b) * 3,
+    ["mean"] = (a, b) => (a + b) / 2,
+    ["odd"] = (a, b) => a - (b - (a - 1)) * -b
+};
+
+string? line;
+while ((line = Console.ReadLine()) is not null && line != "")
+{
+    string[] p = line.Split(' ');
+    var formula = formulas[p[0]];
+}
+`,
+      examples: [{ stdin: "edge 3 4\ngap 9 2", out: "a b + 2 * = 14\na b - neg 3 * = -21" }],
+      hidden: [{ stdin: "area 6 7\nmean 3 4", out: "a b * = 42\na b + 2 / = 3" }, { stdin: "odd 5 2", out: "a b a 1 - - b neg * - = 1" }],
+      rules: [uses(/string\s+Postfix\s*\(\s*Expression\b/, "Write Postfix(Expression e)."), uses(/\.Compile\s*\(/, "Get the result by running the tree.", "compile"), noUse(/case\s+"(area|edge|gap|mean|odd)"|"(area|edge|gap|mean|odd)"\s*=>/, "One method for every formula: read the tree.")],
+      hints: ["Postfix calls itself: for a BinaryExpression b it returns $\"{Postfix(b.Left)} {Postfix(b.Right)} {sign}\".", "The sign comes from b.NodeType: ExpressionType.Add, Subtract, Multiply or Divide. The minus in front is a UnaryExpression.", "The leaves: ParameterExpression p => p.Name!, and ConstantExpression c => $\"{c.Value}\". Start with formula.Body."],
+      answer: C`using System.Linq.Expressions;
+
+var formulas = new Dictionary<string, Expression<Func<int, int, int>>>
+{
+    ["area"] = (a, b) => a * b,
+    ["edge"] = (a, b) => (a + b) * 2,
+    ["gap"] = (a, b) => -(a - b) * 3,
+    ["mean"] = (a, b) => (a + b) / 2,
+    ["odd"] = (a, b) => a - (b - (a - 1)) * -b
+};
+
+string? line;
+while ((line = Console.ReadLine()) is not null && line != "")
+{
+    string[] p = line.Split(' ');
+    var formula = formulas[p[0]];
+    Console.WriteLine($"{Postfix(formula.Body)} = {formula.Compile()(int.Parse(p[1]), int.Parse(p[2]))}");
+}
+
+static string Postfix(Expression e) => e switch
+{
+    BinaryExpression b => $"{Postfix(b.Left)} {Postfix(b.Right)} {Sign(b.NodeType)}",
+    UnaryExpression u => $"{Postfix(u.Operand)} neg",
+    ParameterExpression p => p.Name!,
+    ConstantExpression c => $"{c.Value}",
+    _ => throw new NotSupportedException($"cannot write {e.NodeType}")
+};
+
+static string Sign(ExpressionType t) => t switch
+{
+    ExpressionType.Add => "+",
+    ExpressionType.Subtract => "-",
+    ExpressionType.Multiply => "*",
+    ExpressionType.Divide => "/",
+    _ => throw new NotSupportedException($"cannot write {t}")
+};` },
+    "D1.12-sql": { lesson: "D1.12", title: "Your own LINQ to SQL", tier: "core", minutes: 30, concepts: ["expression-translate"],
+      statement: ["Write `static string Where(Expression<Func<Book, bool>> filter)`, which translates the filters in the starter to SQL conditions.", "`&&` and `||` become `(… AND …)` and `(… OR …)`, `!` becomes `NOT …`, and `== > <` become `= > <`. A property becomes its name, and a text goes in single quotes. `StartsWith(\"D\")` becomes `Title LIKE 'D%'`. The captured variable `limit` becomes its **value**. For any other node throw a `NotSupportedException` whose message is `cannot translate` and the `NodeType`.", "Each line is the number of a filter and a limit. Print the condition, or the message. Stop at an empty line."],
+      starter: C`using System.Linq.Expressions;
+
+int limit = 0;
+var filters = new Expression<Func<Book, bool>>[]
+{
+    b => b.Pages > limit,
+    b => b.Title.StartsWith("D") && b.Pages < 500,
+    b => !b.Lent && (b.Pages > limit || b.Title == "Emma"),
+    b => b.Pages % 2 == 0,
+    b => !(b.Pages == limit) || b.Lent
+};
+
+string? line;
+while ((line = Console.ReadLine()) is not null && line != "")
+{
+    string[] p = line.Split(' ');
+    limit = int.Parse(p[1]);
+    try { Console.WriteLine(Where(filters[int.Parse(p[0])])); }
+    catch (NotSupportedException e) { Console.WriteLine(e.Message); }
+}
+
+static string Where(Expression<Func<Book, bool>> filter) => "";
+
+record Book(string Title, int Pages, bool Lent);
+`,
+      examples: [{ stdin: "0 300\n1 0\n3 0", out: "Pages > 300\n(Title LIKE 'D%' AND Pages < 500)\ncannot translate Modulo" }],
+      hidden: [{ stdin: "2 150\n0 7", out: "(NOT Lent AND (Pages > 150 OR Title = 'Emma'))\nPages > 7" }, { stdin: "4 99", out: "(NOT Pages = 99 OR Lent)" }],
+      rules: [uses(/MethodCallExpression/, "Read the call to StartsWith from its node."), uses(/MemberExpression/, "Read properties and the captured variable from their nodes.", "member"), noUse(/\.ToString\s*\(\s*\)\s*\.\s*Replace|Regex/, "Walk the tree. Do not edit its text.")],
+      hints: ["One method Sql(Expression e) with a switch. AndAlso and OrElse add brackets; the comparisons do not.", "Two MemberExpressions: { Expression: ParameterExpression } is a property, so give m.Member.Name. Any other is a value from outside: Expression.Lambda(m).Compile().DynamicInvoke().", "MethodCallExpression { Method.Name: \"StartsWith\" } c => $\"{Sql(c.Object!)} LIKE '{((ConstantExpression)c.Arguments[0]).Value}%'\". The last arm throws."],
+      answer: C`using System.Linq.Expressions;
+
+int limit = 0;
+var filters = new Expression<Func<Book, bool>>[]
+{
+    b => b.Pages > limit,
+    b => b.Title.StartsWith("D") && b.Pages < 500,
+    b => !b.Lent && (b.Pages > limit || b.Title == "Emma"),
+    b => b.Pages % 2 == 0,
+    b => !(b.Pages == limit) || b.Lent
+};
+
+string? line;
+while ((line = Console.ReadLine()) is not null && line != "")
+{
+    string[] p = line.Split(' ');
+    limit = int.Parse(p[1]);
+    try { Console.WriteLine(Where(filters[int.Parse(p[0])])); }
+    catch (NotSupportedException e) { Console.WriteLine(e.Message); }
+}
+
+static string Where(Expression<Func<Book, bool>> filter) => Sql(filter.Body);
+
+static string Sql(Expression e) => e switch
+{
+    BinaryExpression { NodeType: ExpressionType.AndAlso } b => $"({Sql(b.Left)} AND {Sql(b.Right)})",
+    BinaryExpression { NodeType: ExpressionType.OrElse } b => $"({Sql(b.Left)} OR {Sql(b.Right)})",
+    BinaryExpression { NodeType: ExpressionType.Equal } b => $"{Sql(b.Left)} = {Sql(b.Right)}",
+    BinaryExpression { NodeType: ExpressionType.GreaterThan } b => $"{Sql(b.Left)} > {Sql(b.Right)}",
+    BinaryExpression { NodeType: ExpressionType.LessThan } b => $"{Sql(b.Left)} < {Sql(b.Right)}",
+    UnaryExpression { NodeType: ExpressionType.Not } u => $"NOT {Sql(u.Operand)}",
+    MemberExpression { Expression: ParameterExpression } m => m.Member.Name,
+    MemberExpression m => Literal(Expression.Lambda(m).Compile().DynamicInvoke()),
+    MethodCallExpression { Method.Name: "StartsWith" } c => $"{Sql(c.Object!)} LIKE '{((ConstantExpression)c.Arguments[0]).Value}%'",
+    ConstantExpression c => Literal(c.Value),
+    _ => throw new NotSupportedException($"cannot translate {e.NodeType}")
+};
+
+static string Literal(object? value) => value is string s ? $"'{s}'" : $"{value}";
+
+record Book(string Title, int Pages, bool Lent);` },
+    "D1.12-filter": { lesson: "D1.12", title: "A filter typed by the user", tier: "stretch", minutes: 35, concepts: ["expression-build"],
+      statement: ["Write `static Expression<Func<T, bool>> Parse<T>(string text)`. The text is one or more conditions joined by ` and `, such as `Pages > 300 and Price < 9.5`. Each is a property, one of `> < =`, and a value, which must be turned into the property's own type.", "Build the tree with `Expression` methods: join the conditions with `&&`, from left to right. The parameter is called `x`.", "Each line is a filter on the starter's books, up to an empty line. Print the tree, and then the titles that pass, separated by commas (or `none`). Compile each filter once. If a property does not exist, print `no property NAME`."],
+      starter: C`using System.Globalization;
+using System.Linq.Expressions;
+
+var books = new List<Book> { new("Dune", 412, 9.99m), new("Emma", 474, 5m), new("Ubik", 224, 8.5m), new("Heidi", 224, 4m) };
+
+string? line;
+while ((line = Console.ReadLine()) is not null && line != "")
+{
+}
+
+record Book(string Title, int Pages, decimal Price);
+`,
+      examples: [{ stdin: "Pages > 300\nPages < 300 and Price < 5\nYear = 1965", out: "x => (x.Pages > 300)\nDune, Emma\nx => ((x.Pages < 300) AndAlso (x.Price < 5))\nHeidi\nno property Year" }],
+      hidden: [{ stdin: "Title = Ubik\nPages > 9000", out: "x => (x.Title == \"Ubik\")\nUbik\nx => (x.Pages > 9000)\nnone" }, { stdin: "Pages > 1 and Pages < 475 and Price > 4.5\nPages = 224 and Cost < 1", out: "x => (((x.Pages > 1) AndAlso (x.Pages < 475)) AndAlso (x.Price > 4.5))\nDune, Emma, Ubik\nno property Cost" }],
+      rules: [uses(/Expression\s*\.\s*Parameter\s*\(/, "Make the parameter with Expression.Parameter."), uses(/Expression\s*\.\s*Lambda\s*</, "Finish with Expression.Lambda<…>.", "lambda"), uses(/Parse\s*<\s*T\s*>\s*\(\s*string/, "Write Parse<T>(string text), for any type.", "generic")],
+      hints: ["One parameter for the whole filter: var x = Expression.Parameter(typeof(T), \"x\"); then a loop over text.Split(\" and \").", "typeof(T).GetProperty(name) is null when there is none. Its PropertyType goes to Convert.ChangeType(value, type, CultureInfo.InvariantCulture), and the result into Expression.Constant.", "Choose Expression.GreaterThan, LessThan or Equal by the sign. Keep Expression? all: all = all is null ? one : Expression.AndAlso(all, one);"],
+      answer: C`using System.Globalization;
+using System.Linq.Expressions;
+
+var books = new List<Book> { new("Dune", 412, 9.99m), new("Emma", 474, 5m), new("Ubik", 224, 8.5m), new("Heidi", 224, 4m) };
+
+string? line;
+while ((line = Console.ReadLine()) is not null && line != "")
+{
+    try
+    {
+        var filter = Parse<Book>(line);
+        Console.WriteLine(filter);
+        var found = books.Where(filter.Compile()).Select(b => b.Title).ToList();
+        Console.WriteLine(found.Count == 0 ? "none" : string.Join(", ", found));
+    }
+    catch (ArgumentException e) { Console.WriteLine(e.Message); }
+}
+
+static Expression<Func<T, bool>> Parse<T>(string text)
+{
+    ParameterExpression x = Expression.Parameter(typeof(T), "x");
+    Expression? all = null;
+    foreach (string condition in text.Split(" and "))
+    {
+        string[] p = condition.Split(' ', 3);
+        var property = typeof(T).GetProperty(p[0]) ?? throw new ArgumentException($"no property {p[0]}");
+        Expression left = Expression.Property(x, property);
+        Expression right = Expression.Constant(Convert.ChangeType(p[2], property.PropertyType, CultureInfo.InvariantCulture));
+        Expression one = p[1] switch
+        {
+            ">" => Expression.GreaterThan(left, right),
+            "<" => Expression.LessThan(left, right),
+            _ => Expression.Equal(left, right)
+        };
+        all = all is null ? one : Expression.AndAlso(all, one);
+    }
+    return Expression.Lambda<Func<T, bool>>(all!, x);
+}
+
+record Book(string Title, int Pages, decimal Price);` }
+  }, cards: {
+    "uD112-read": { title: "Read the tree", lesson: "D1.12", concepts: ["expression-read"], kind: "predict",
+      vary: function (r, n) {
+        var a = 1 + r(9), b = 2 + r(8);
+        var f = pick(r, ["n * " + a + " + " + b, "n + " + a + " * n", "(n + " + a + ") * " + b, "(n - " + a + ") / " + b, "n * n - " + b]);
+        var q = [["NodeType", "top.NodeType"], ["Left", "top.Left"], ["Right", "top.Right"]], i = n % 3, j = (i + 1) % 3;
+        return { prompt: "What does this print?", label: q[i][0] + " and " + q[j][0], params: [],
+          src: "using System.Linq.Expressions;\n\nExpression<Func<int, int>> e = n => " + f + ";\nvar top = (BinaryExpression)e.Body;\nConsole.WriteLine(" + q[i][1] + ");\nConsole.WriteLine(" + q[j][1] + ");",
+          hint: "The operation that happens last is at the top. A tree prints every bracket." };
+      } },
+    "uD112-translate": { title: "What does the translator say?", lesson: "D1.12", concepts: ["expression-translate"], kind: "predict",
+      vary: function (r, n) {
+        var a = 10 + r(50), b = 60 + r(40), prop = pick(r, ["Age", "Mark", "Hours"]);
+        var body = pick(r, ["p." + prop + " > " + a + " && p." + prop + " < " + b, "p." + prop + " < " + a + " || p." + prop + " > " + b, "p." + prop + " > " + a + " && (p.On || p." + prop + " < " + b + ")", "p.On && p." + prop + " < " + b]);
+        var odd = n % 3 === 0 ? "[" : "(", end = odd === "[" ? "]" : ")", word = n % 2 ? "and" : "AND", or = n % 2 ? "or" : "OR";
+        return { prompt: "What does this print?", label: "brackets " + odd + end + ", " + word, params: [],
+          src: "using System.Linq.Expressions;\n\nExpression<Func<P, bool>> e = p => " + body + ";\nConsole.WriteLine(Text(e.Body));\n\nstatic string Text(Expression e) => e switch\n{\n    BinaryExpression { NodeType: ExpressionType.AndAlso } b => $\"" + odd + "{Text(b.Left)} " + word + " {Text(b.Right)}" + end + "\",\n    BinaryExpression { NodeType: ExpressionType.OrElse } b => $\"" + odd + "{Text(b.Left)} " + or + " {Text(b.Right)}" + end + "\",\n    BinaryExpression { NodeType: ExpressionType.GreaterThan } b => $\"{Text(b.Left)} over {Text(b.Right)}\",\n    BinaryExpression b => $\"{Text(b.Left)} under {Text(b.Right)}\",\n    MemberExpression m => m.Member.Name.ToLowerInvariant(),\n    ConstantExpression c => $\"{c.Value}\",\n    _ => \"?\"\n};\n\nrecord P(int " + prop + ", bool On);",
+          hint: "Start at the operator that happens last, and put the text of each side in its place." };
+      } },
+    "uD112-build": { title: "Build it by hand", lesson: "D1.12", concepts: ["expression-build"], kind: "write",
+      vary: function (r, n) {
+        var a = 1 + r(9), b = 2 + r(8), v = "xyzn"[r(4)];
+        var j = [["(" + v + " + " + a + ") * " + b, "((" + v + " + " + a + ") * " + b + ")", "Expression.Multiply(Expression.Add(p, Expression.Constant(" + a + ")), Expression.Constant(" + b + "))", function (x) { return (x + a) * b; }],
+          [v + " * " + v + " - " + a, "((" + v + " * " + v + ") - " + a + ")", "Expression.Subtract(Expression.Multiply(p, p), Expression.Constant(" + a + "))", function (x) { return x * x - a; }],
+          [a + " - " + v + " * " + b, "(" + a + " - (" + v + " * " + b + "))", "Expression.Subtract(Expression.Constant(" + a + "), Expression.Multiply(p, Expression.Constant(" + b + ")))", function (x) { return a - x * b; }]][n % 3];
+        var starter = "using System.Linq.Expressions;\n\nExpression<Func<int, int>> f = Build();\nConsole.WriteLine(f);\nConsole.WriteLine(f.Compile()(int.Parse(Console.ReadLine() ?? \"0\")));\n";
+        return { prompt: "Write `static Expression<Func<int, int>> Build()`. It returns the tree for `" + v + " => " + j[0] + "`, made with the methods of `Expression`. Do not write that lambda.", label: v + " => " + j[0], params: [v, String(a)], starter: starter,
+          cases: [2 + r(5), 0, -1].map(function (x) { return { stdin: String(x), out: v + " => " + j[1] + "\n" + j[3](x) }; }),
+          rules: [{ id: "build", test: function (s) { return /Expression\s*\.\s*Parameter\s*\(/.test(s) && !new RegExp("=>\\s*" + v + "\\s*=>|return\\s+\\(?" + v + "\\)?\\s*=>").test(s); }, msg: "Start from Expression.Parameter, and write no lambda." }],
+          hint: "One Expression.Parameter(typeof(int), \"" + v + "\") in a variable. Then the operations from the inside out, and Expression.Lambda<Func<int, int>>(body, parameter).",
+          answer: starter + "\nstatic Expression<Func<int, int>> Build()\n{\n    ParameterExpression p = Expression.Parameter(typeof(int), \"" + v + "\");\n    return Expression.Lambda<Func<int, int>>(" + j[2] + ", p);\n}" };
+      } },
+    "uD112-visitor": { title: "Change the tree", lesson: "D1.12", concepts: ["expression-visitor"], kind: "write",
+      vary: function (r, n) {
+        var k = 2 + r(8), a = 1 + r(9), b = 1 + r(9), v = [["Scale", "each constant is multiplied by " + k, "(int)node.Value! * " + k, function (c) { return c * k; }], ["Shift", "each constant has " + k + " added to it", "(int)node.Value! + " + k, function (c) { return c + k; }], ["Set", "each constant is replaced by " + k, k, function () { return k; }]][n % 3];
+        var t = pick(r, [["n => n * " + a + " + " + b, function (c) { return "((n * " + c(a) + ") + " + c(b) + ")"; }], ["n => (n + " + a + ") * (n - " + b + ")", function (c) { return "((n + " + c(a) + ") * (n - " + c(b) + "))"; }]]);
+        var same = function (c) { return c; };
+        var starter = "using System.Linq.Expressions;\n\nExpression<Func<int, int>> e = " + t[0] + ";\nConsole.WriteLine(new " + v[0] + "().Visit(e.Body));\nConsole.WriteLine(e.Body);\n";
+        return { prompt: "Write a class `" + v[0] + "`, an `ExpressionVisitor`, that makes a new tree in which " + v[1] + ". The constants are all `int`.", label: v[0] + " by a visitor", params: [v[0], String(k)], starter: starter,
+          cases: [{ stdin: "", out: t[1](v[3]) + "\n" + t[1](same) }],
+          rules: [{ id: "visitor", test: function (s) { return /class\s+\w+\s*(\([^)]*\))?\s*:\s*ExpressionVisitor/.test(s) && /override\s+Expression\s+Visit/.test(s); }, msg: "Derive from ExpressionVisitor and override one of its Visit methods." }],
+          hint: "protected override Expression VisitConstant(ConstantExpression node) returns the node that takes its place: Expression.Constant(…).",
+          answer: starter + "\nclass " + v[0] + " : ExpressionVisitor\n{\n    protected override Expression VisitConstant(ConstantExpression node) => Expression.Constant(" + v[2] + ");\n}" };
+      } }
+  } });
+
 })();
