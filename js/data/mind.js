@@ -60,7 +60,12 @@
      pages [{ t, blocks }], check [{ q, options, a, why, apply, concept }], dialogue, stories, ref } */
   function lesson(l) { LESSONS[l.id] = l; return l.id; }
   function checkpoint(c) { CHECKPOINTS[c.unit] = c; return c.unit; }
-  function tension(t) { TENSIONS.push(t); return t.id; }
+  /* the real one takes the place of its stand-in (js/core/lazy.js) */
+  function tension(t) {
+    var i = TENSIONS.map(function (x) { return x.id; }).indexOf(t.id);
+    if (i < 0) TENSIONS.push(t); else TENSIONS[i] = t;
+    return t.id;
+  }
 
   function released(unitId) {
     return Object.keys(LESSONS).filter(function (id) { return LESSONS[id].unit === unitId; })

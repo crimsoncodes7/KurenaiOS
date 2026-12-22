@@ -205,6 +205,27 @@
     return out;
   }
 
+  /* a packed object with parts of its own (gen_lazy_index.mjs pack):
+     [light, heavy, parts], a part being
+       7                    a list of 7 texts: its length is known
+       {h: heavy, l: rows}  a list of objects: each row's light facts, or
+                            just how many when they have none
+       [light, heavy, …]    one object, packed the same way             */
+  function unpack(n, bundle, label) {
+    var o = Object.assign({}, n[0]), kids = n[2] || {};
+    Object.keys(kids).forEach(function (k) {
+      var v = kids[k], at = label + "." + k;
+      if (typeof v === "number") o[k] = stub(new Array(v), heavyMap(Object.keys(Array.apply(null, Array(v))).join(","), bundle), at);
+      else if (Array.isArray(v)) o[k] = unpack(v, bundle, at);
+      else o[k] = (typeof v.l === "number" ? Array.apply(null, Array(v.l)) : v.l).map(function (r, i) {
+        return stub(Object.assign({}, r), heavyMap(v.h, bundle), at + "." + i);
+      });
+    });
+    return n[1] ? stub(o, heavyMap(n[1], bundle), label) : o;
+  }
+  /* the heavy fields a subject's content usually has: left unsaid in its rows */
+  var USUAL = { code: "notes,practice,flashcards,quiz", creatives: "pages,flashcards" };
+
   /* install(index): put the stand-ins where the bundles will register.
      Called by js/data/lazy-index.js; nothing to do in an eager boot, where
      the real files run straight after. */
@@ -226,9 +247,24 @@
           if (+n[i]) pr[k[0]] = Array.apply(null, Array(+n[i])).map(function (x, j) { return k[1] + (j + 1); });
         });
       }
-      C[key] = stub(Object.assign({}, r.l || {}), heavyMap(r.h == null && sid === "code" ? "notes,practice,flashcards,quiz" : r.h, bundle), key,
+      C[key] = stub(Object.assign({}, r.l || {}), heavyMap(r.h == null ? USUAL[sid] : r.h, bundle), key,
         { bundle: bundle, pages: r.p || 0, cards: r.f || 0, quiz: r.q || 0, exam: r.e || 0, runs: r.r ? r.r.split(" ") : [], practice: pr });
     });
+    /* Mind and Creatives register lessons, concepts, checkpoints and unit
+       projects through their own functions: the stand-ins go in the same
+       way, in the same order, and the spine lists them */
+    var sp = ix.spaces || {}, M = window.KOS_MIND, R = window.KOS_CR;
+    if (sp.mind && M && known["content-mind"]) {
+      [["CONCEPTS", "concept"], ["LESSONS", "lesson"], ["CHECKPOINTS", "checkpoint"], ["TENSIONS", "tension"]].forEach(function (g) {
+        (sp.mind[g[0]] || []).forEach(function (r) { M[g[1]](unpack(r, "content-mind", "KOS_MIND." + g[0] + "." + (r[0].id || r[0].unit))); });
+      });
+      M.spine();
+    }
+    if (sp.creatives && R && known["content-creatives"]) {
+      (sp.creatives.LESSONS || []).forEach(function (r) { R.lesson(unpack(r, "content-creatives", "KOS_CR.LESSONS." + r[0].id)); });
+      (sp.creatives.UNITS || []).forEach(function (u) { R.unit(u[0], unpack(u[1], "content-creatives", "KOS_CR.UNITS." + u[0])); });
+      R.spine();
+    }
     var K = window.KOS_CODE, code = ix.code || {};
     if (K && known["content-code"]) {
       ["CONCEPTS", "TASKS", "CARDS", "CAPSTONES", "PROJECTS"].forEach(function (reg) {
@@ -370,6 +406,9 @@
     ref: function (arg) { return [contentOf(subjectOfArg(arg)), "labs", "intel"]; },
     subject: function (arg) { return [contentOf(subjectOfArg(arg)), "labs"]; },
     code: function () { return CODE; },
+    /* the two spaces' own pages show their lessons' words */
+    mind: function () { return ["content-mind"]; },
+    creatives: function () { return ["content-creatives"]; },
     /* one assessment's pages assemble its Companion and its papers from its
        subject's notes and question banks */
     exams: function (arg) {

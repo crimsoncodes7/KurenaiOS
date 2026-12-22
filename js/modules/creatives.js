@@ -566,7 +566,11 @@
     }
   }
   KOS.crCritique = critique;
-  KOS.crOpenWork = function (wid) { openWork(wid); };
+  /* Reports opens a piece too: its critique reads the lesson's bar, so the words come first */
+  KOS.crOpenWork = function (wid) {
+    var go = function () { openWork(wid); };
+    if (KOS.lazy.ready("content-creatives")) go(); else KOS.lazy.need("content-creatives").then(go, go);
+  };
 
   /* ---------------- the Practice Log (31j) and the Portfolio (31k) ---------------- */
   function needsCheck(w) { return !!(w.lesson && w.study && CR().study(w.lesson, w.study) && !w.check && !CR().studyPassed(w.lesson, w.study)); }

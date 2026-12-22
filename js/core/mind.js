@@ -86,6 +86,8 @@
   }
   function concepts() { return Object.keys(M().CONCEPTS).map(concept); }
   function cardKeys(cid) { var c = concept(cid); return c && c.cards ? c.cards.map(function (_, i) { return cid + ":" + i; }) : []; }
+  /* is this a card the content has? (the schedule asks; only a page reads its words) */
+  function hasCard(key) { var i = key.lastIndexOf(":"), c = concept(key.slice(0, i)); return !!(c && c.cards && c.cards[+key.slice(i + 1)]); }
   function cardOf(key) { var i = key.lastIndexOf(":"), c = concept(key.slice(0, i)); return c && c.cards ? { concept: c, q: c.cards[+key.slice(i + 1)][0], a: c.cards[+key.slice(i + 1)][1], kind: c.cards[+key.slice(i + 1)][2] || null } : null; }
   function pages(id) { var l = lesson(id); return l && l.pages ? l.pages : []; }
   function checkItems(id) { var l = lesson(id); return l && l.check ? l.check : []; }
@@ -183,7 +185,10 @@
   function position(id) {
     var l = lesson(id), vs = versions(id); if (!l || !vs.length) return null;
     var p = obj(peek().positions[id]);
-    return { lesson: id, q: l.prompt.q, options: l.prompt.options, versions: vs, current: vs[vs.length - 1], retiredAt: p.retiredAt || null, revisit: p.revisit || null };
+    /* the question's words are read when a page draws them: a count of
+       positions or what is due needs none (they load with content-mind) */
+    return { lesson: id, get q() { return lesson(id).prompt.q; }, get options() { return lesson(id).prompt.options; },
+      versions: vs, current: vs[vs.length - 1], retiredAt: p.retiredAt || null, revisit: p.revisit || null };
   }
   function positions() {
     return Object.keys(peek().positions).map(position).filter(Boolean).sort(function (a, b) { return b.current.at - a.current.at; });
@@ -245,7 +250,7 @@
   /* rateCard(key, grade 1–4) — one rating: the schedule moves, the review log gets one row */
   function rateCard(key, g) {
     g = Math.max(1, Math.min(4, Math.round(+g) || 3));
-    var st = S(), s = st.cards[key]; if (!s || !cardOf(key)) return null;
+    var st = S(), s = st.cards[key]; if (!s || !hasCard(key)) return null;
     var t = today(), nx = scheduleOf(s, g, key, t);
     if (g === 1) { s.lapses = (s.lapses || 0) + 1; s.reps = 0; } else s.reps = (s.reps || 0) + 1;
     s.s = r4(nx.s); s.d = r4(nx.d); s.ivl = nx.ivl; s.g = g;
@@ -255,14 +260,14 @@
       KOS.reviewLog.add({ key: "mind:" + key, ts: Date.now(), day: t, g: g, el: nx.el,
         s0: nx.before ? nx.before.s : null, d0: nx.before ? nx.before.d : null, s1: s.s, d1: s.d, ivl: s.ivl, src: "mind" });
     }
-    syncConcept(cardOf(key).concept.id);
+    syncConcept(key.slice(0, key.lastIndexOf(":")));
     return { key: key, grade: g, ivl: s.ivl, due: s.due };
   }
   /* due(t) → card keys due by t, oldest first, at most 15 (the Daily 15's cap, §5.2) */
   function due(t, all) {
     t = t || today();
     var c = peek().cards;
-    var keys = Object.keys(c).filter(function (k) { return c[k].due && c[k].due <= t && cardOf(k); })
+    var keys = Object.keys(c).filter(function (k) { return c[k].due && c[k].due <= t && hasCard(k); })
       .sort(function (a, b) { return c[a].due < c[b].due ? -1 : c[a].due > c[b].due ? 1 : a < b ? -1 : 1; });
     return all ? keys : keys.slice(0, DAILY_CARDS);
   }
@@ -310,8 +315,10 @@
      the same sources the ladder reads. A rung with no exercise behind it
      (most fallacies have no Explain or Evaluate route yet) is drawn as
      "not in this unit" and left out of the bars and "furthest", instead of
-     an empty rung no work could fill. Content is static: kept per concept. */
+     an empty rung no work could fill. Content is static: kept per concept,
+     and read again once the lessons themselves are in. */
   var reachMemo = {};
+  if (KOS.lazy && KOS.lazy.on) KOS.lazy.on(function (name) { if (name === "content-mind") reachMemo = {}; });
   function reach(cid) {
     if (reachMemo[cid]) return reachMemo[cid];
     var c = concept(cid); if (!c) return [false, false, false, false];
