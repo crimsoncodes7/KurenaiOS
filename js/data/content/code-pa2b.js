@@ -1,2 +1,329 @@
 /* Kurenai OS — data/content/code-pa2b.js
-   Code: PA2.5–2.7 (Data analysis with Python). */
+   Code · the data-analysis track, PA2.5–2.7 "Exploring and showing data"
+   (docs/code-plan.md, docs/python-plan.md).
+
+   pandas runs in the app's Python; seaborn and matplotlib do not, so their
+   programs are shown with output captured from .venv-pa and drawn as figs.
+   Every data set here is made up for the lesson.                          */
+(function () {
+  "use strict";
+  var K = window.KOS_CODE;
+  var P = function (s) { return String.raw(s).replace(/^\n/, "").replace(/\s+$/, ""); };
+  function run(id, cap, src, stdin, fs) { var r = { id: id, cap: cap, src: src, stdin: stdin || "" }; if (fs) r.fs = fs; return { run: r }; }
+  function page(t) { return { page: t }; }
+  function cs(cap, src) { return { code: { lang: "csharp", cap: cap, src: src } }; }
+  function py(cap, src) { return { code: { lang: "python", cap: cap, src: src } }; }
+  function out(src) { return { code: { lang: "text", cap: "what it printed", src: src } }; }
+  function pick(r, list) { return list[r(list.length)]; }
+  function some(r, n, lo, hi) { var o = []; for (var i = 0; i < n; i++) o.push(lo + r(hi - lo + 1)); return o; }
+  function uses(re, msg, id) { return { id: id || "uses", test: function (s) { return re.test(s); }, msg: msg }; }
+  function ftxt(x, y, t, o) { o = o || {}; return { text: [x, y], t: t, size: o.size || 11.5, c: o.c || "text2", b: !!o.b, pos: o.pos || "c" }; }
+  function box(x0, y0, x1, y1, c, a) { return { poly: [[x0, y0], [x0, y1], [x1, y1], [x1, y0]], fill: c || "accent", alpha: a == null ? 0.35 : a, c: c || "accent", w: 1.4 }; }
+  function rule(x0, y0, x1, y1, c, w, dash) { return { line: [[x0, y0], [x1, y1]], c: c || "muted", w: w || 1.3, dash: dash }; }
+
+  /* ================================================================
+     PA2.5 Many variables with seaborn
+     ================================================================ */
+  var GARDEN = "tray,soil,light,w1,w2,w3,w4\n1,clay,sun,3.9,5.2,7.1,9.3\n2,clay,sun,4.6,6.8,8.6,10.3\n3,clay,sun,4.1,6.3,8.4,10.2\n4,clay,sun,3.7,5.5,7.2,9.2\n" +
+    "5,clay,shade,2.9,3.9,5.1,6.5\n6,clay,shade,3.5,5.2,6.8,8.5\n7,clay,shade,3.8,4.9,6.3,7.5\n8,clay,shade,3.5,5.4,6.7,8.3\n9,loam,sun,6.3,10.2,14.4,18.4\n" +
+    "10,loam,sun,5.3,8.3,11.8,15.0\n11,loam,sun,4.6,7.6,10.5,13.8\n12,loam,sun,4.3,6.6,8.9,11.2\n13,loam,shade,4.2,7.1,9.4,12.0\n14,loam,shade,4.5,6.8,9.4,11.9\n" +
+    "15,loam,shade,3.8,6.2,8.9,11.2\n16,loam,shade,4.3,6.6,8.6,10.9\n17,sand,sun,4.4,7.2,9.9,12.9\n18,sand,sun,4.4,6.7,9.0,11.4\n19,sand,sun,3.6,5.6,7.5,9.3\n" +
+    "20,sand,sun,3.8,5.7,7.5,9.3\n21,sand,shade,3.5,4.6,6.1,7.3\n22,sand,shade,3.3,4.8,6.6,7.8\n23,sand,shade,4.4,5.8,7.6,9.3\n24,sand,shade,3.5,5.1,7.2,8.7\n";
+  var G = { "garden.csv": GARDEN };
+  var LONG = "import pandas as pd\n\ng = pd.read_csv(\"garden.csv\")\nlong = g.melt(id_vars=[\"tray\", \"soil\", \"light\"],\n              var_name=\"week\", value_name=\"height\")\nlong[\"week\"] = long[\"week\"].str[1:].astype(int)\n";
+
+  var SRC_rel = "import matplotlib.pyplot as plt\nimport pandas as pd\nimport seaborn as sns\n\ng = pd.read_csv(\"garden.csv\")\nlong = g.melt(id_vars=[\"tray\", \"soil\", \"light\"], var_name=\"week\",\n              value_name=\"height\")\nlong[\"week\"] = long[\"week\"].str[1:].astype(int)\n\ngrid = sns.relplot(data=long, x=\"week\", y=\"height\", hue=\"light\",\n                   col=\"soil\", kind=\"line\", errorbar=None, height=3)\ngrid.set_axis_labels(\"week\", \"height (cm)\")\ngrid.savefig(\"panels.png\")\nprint([ax.get_title() for ax in grid.axes.flat])\nprint([float(v) for v in grid.axes.flat[0].get_ylim()] ==\n      [float(v) for v in grid.axes.flat[2].get_ylim()])\nprint([t.get_text() for t in grid.legend.get_texts()])\nplt.close(\"all\")";
+  var OUT_rel = "['soil = clay', 'soil = loam', 'soil = sand']\nTrue\n['sun', 'shade']";
+  var SRC_wrap = "import matplotlib.pyplot as plt\nimport pandas as pd\nimport seaborn as sns\n\ng = pd.read_csv(\"garden.csv\")\ngrid = sns.displot(data=g, x=\"w4\", col=\"soil\", col_wrap=2,\n                   binwidth=2, height=2.5)\nprint(grid.axes.shape)\nprint([ax.get_title() for ax in grid.axes.flat])\nplt.close(\"all\")";
+  var OUT_wrap = "(3,)\n['soil = clay', 'soil = loam', 'soil = sand']";
+  var SRC_box = "import matplotlib.pyplot as plt\nimport pandas as pd\nimport seaborn as sns\n\ng = pd.read_csv(\"garden.csv\")\nax = sns.boxplot(data=g, x=\"soil\", y=\"w4\")\nax.set_ylabel(\"height at week 4 (cm)\")\nax.figure.savefig(\"box.png\")\nprint([t.get_text() for t in ax.get_xticklabels()])\nfor line in ax.lines:\n    if line.get_marker() == \"o\" and len(line.get_ydata()):\n        print(\"dots:\", [float(v) for v in line.get_ydata()])\nplt.close(\"all\")\n\nax = sns.violinplot(data=g, x=\"soil\", y=\"w4\", cut=0, inner=\"quart\")\nlow, high = ax.dataLim.intervaly\nprint(float(low), float(high))\nplt.close(\"all\")";
+  var OUT_box = "['clay', 'loam', 'sand']\ndots: [12.9]\n6.5 18.4";
+  var SRC_heat = "import matplotlib.pyplot as plt\nimport pandas as pd\nimport seaborn as sns\n\ng = pd.read_csv(\"garden.csv\")\ngrid = g.pivot_table(index=\"soil\", columns=\"light\", values=\"w4\")\nax = sns.heatmap(grid, annot=True, fmt=\".1f\", cmap=\"viridis\",\n                 cbar_kws={\"label\": \"mean height (cm)\"})\nax.figure.savefig(\"heat.png\")\nprint([t.get_text() for t in ax.texts])\nprint([t.get_text() for t in ax.get_yticklabels()])\nplt.close(\"all\")";
+  var OUT_heat = "['7.7', '9.8', '11.5', '14.6', '8.3', '10.7']\n['clay', 'loam', 'sand']";
+
+  /* the numbers the figures draw, from the programs below */
+  var LINES = { clay: { sun: [4.08, 5.95, 7.82, 9.75], shade: [3.42, 4.85, 6.22, 7.70] },
+    loam: { sun: [5.12, 8.18, 11.40, 14.60], shade: [4.20, 6.68, 9.07, 11.50] },
+    sand: { sun: [4.05, 6.30, 8.48, 10.73], shade: [3.68, 5.07, 6.88, 8.28] } };
+  var PANELS = (function () {
+    var it = [];
+    ["clay", "loam", "sand"].forEach(function (s, p) {
+      var x = p * 210, px = function (i) { return x + 40 + i * 52; }, py_ = function (v) { return 186 - v * 9.4; };
+      it.push(ftxt(x + 118, 16, "soil = " + s, { b: true, c: "text" }), rule(x + 30, 186, x + 210, 186), rule(x + 30, 30, x + 30, 186));
+      [0, 5, 10, 15].forEach(function (v) { if (p === 0) it.push(ftxt(x + 24, py_(v), String(v), { pos: "w", c: "muted", size: 10.5 })); });
+      [1, 2, 3, 4].forEach(function (w, i) { it.push(ftxt(px(i), 200, String(w), { size: 10.5 })); });
+      [["sun", "accent", null], ["shade", "accent2", "5 4"]].forEach(function (l) {
+        var v = LINES[s][l[0]];
+        for (var i = 1; i < 4; i++) it.push(rule(px(i - 1), py_(v[i - 1]), px(i), py_(v[i]), l[1], 2.4, l[2]));
+      });
+    });
+    it.push(ftxt(320, 217, "week (solid line: sun, dashed: shade)", { c: "muted" }));
+    return { fig: { w: 640, h: 228, items: it, cap: "Made-up seedlings: mean height in cm each week. One panel per soil, one shared height scale, so the panels can be compared." } };
+  })();
+  var BOXES = (function () {
+    var y = function (v) { return 196 - (v - 5) * 11.5; }, it = [rule(44, 196, 430, 196), rule(44, 36, 44, 196)];
+    [6, 9, 12, 15, 18].forEach(function (v) { it.push(ftxt(38, y(v), String(v), { pos: "w", c: "muted", size: 10.5 })); });
+    [["clay", 6.5, 8.1, 8.85, 9.53, 10.3, []], ["loam", 10.9, 11.2, 11.95, 14.1, 18.4, []], ["sand", 7.3, 8.48, 9.3, 9.83, 11.4, [12.9]]].forEach(function (b, i) {
+      var cx = 110 + i * 130;
+      it.push(rule(cx, y(b[1]), cx, y(b[2]), "text2"), rule(cx, y(b[4]), cx, y(b[5]), "text2"),
+        rule(cx - 16, y(b[1]), cx + 16, y(b[1]), "text2"), rule(cx - 16, y(b[5]), cx + 16, y(b[5]), "text2"),
+        box(cx - 30, y(b[2]), cx + 30, y(b[4])), rule(cx - 30, y(b[3]), cx + 30, y(b[3]), "text", 2.4), ftxt(cx, 212, b[0]));
+      b[6].forEach(function (v) { it.push({ pt: [cx, y(v)], c: "accent2", r: 4 }, ftxt(cx + 9, y(v), String(v), { pos: "e" })); });
+    });
+    return { fig: { w: 460, h: 224, items: it, cap: "Made-up heights at week 4, cm, eight trays a soil. Box: the middle half. Line in it: the median. Dot: a value far from the rest." } };
+  })();
+  var HEAT = (function () {
+    var it = [ftxt(150, 16, "shade", { c: "text" }), ftxt(270, 16, "sun", { c: "text" })];
+    [["clay", "7.7", "9.8"], ["loam", "11.5", "14.6"], ["sand", "8.3", "10.7"]].forEach(function (row, i) {
+      var y = 30 + i * 44;
+      it.push(ftxt(80, y + 22, row[0], { pos: "w", c: "text" }));
+      [1, 2].forEach(function (j) {
+        var x = 90 + (j - 1) * 120, a = 0.08 + 0.55 * (Number(row[j]) - 7) / 8;
+        it.push(box(x, y, x + 116, y + 40, "accent", a), ftxt(x + 58, y + 20, row[j], { c: "text", b: true }));
+      });
+    });
+    return { fig: { w: 340, h: 168, items: it, cap: "Made-up mean height at week 4, cm. A stronger colour means a taller mean." } };
+  })();
+
+  K.add({ concepts: {
+    "da-longform": { name: "Long data for plotting", lesson: "PA2.5", about: "one row for each measurement" },
+    "da-multiples": { name: "Small multiples", lesson: "PA2.5", about: "one panel a group, on shared scales" },
+    "da-compare": { name: "Comparing spreads", lesson: "PA2.5", about: "box, violin, heat map or table" }
+  } });
+
+  K.lesson("PA2.5", {
+    notes: [
+      page("The problem it solves"),
+      { ul: [ "One line or one bar chart answers a question about one thing.", "Real tables have several: soil, light, week and height, all at once.", "**seaborn** is a drawing library on top of matplotlib. It takes a table and column names, and does the splitting for you.", "It does not run in this app: its programs are shown with real output. Run them on your own computer after `pip install seaborn`." ] },
+      page("Core idea"),
+      { ul: [
+        "**Long data** has one row for each measurement, with columns that say what it is.",
+        "You then say which column goes across, which goes up, which sets the colour (`hue`) and which splits into panels (`col`).",
+        "The lessons here use `garden.csv`: made-up seedlings, three soils, sun or shade, eight trays a soil, heights in cm at weeks 1 to 4."
+      ] },
+      run("wide", "the file as it arrives: one column a week", P`
+import pandas as pd
+
+g = pd.read_csv("garden.csv")
+print(g.shape)
+print(g.head(3).to_string(index=False))`, "", G),
+      run("long", "melt: the week becomes a column", LONG + "print(long.shape)\nprint(long.head(3).to_string(index=False))", "", G),
+      { ul: [ "Wide: 24 rows, and the week is hidden in the column names.", "Long: 96 rows (24 trays × 4 weeks), and `week` is a column you can name.", "`str[1:]` cuts the `w` off, then `astype(int)` makes a number." ] },
+      cs("the C# you know: group a list of records by two things", "var means = rows.GroupBy(r => (r.Soil, r.Light, r.Week))\n                .Select(g => (g.Key, Height: g.Average(r => r.Height)));"),
+      py("panels.py: one panel a soil, one line a light", SRC_rel),
+      out(OUT_rel),
+      PANELS,
+      run("panel-numbers", "what each line in each panel shows", LONG + "means = long.pivot_table(index=[\"soil\", \"light\"], columns=\"week\",\n                         values=\"height\")\nprint(means.round(2).to_string())", "", G),
+      { ul: [
+        "Each row of this table is one line in one panel.",
+        "Each number is the **mean** of four trays. seaborn takes the mean for you when several rows share an x.",
+        "By default seaborn also shades a 95% interval round the mean, found by random resampling. `errorbar=None` turns it off."
+      ] },
+      page("Rules"),
+      { ul: [
+        "`data=` is the table; `x=`, `y=`, `hue=` and `col=` are **column names**, spelled exactly.",
+        "`hue` colours the groups in one panel. `col` makes a panel for each group, side by side. `row` stacks them.",
+        "These repeated panels are called **small multiples**. They share their scales by default.",
+        "`col_wrap=2` starts a new line after two panels. It cannot be used with `row`.",
+        "Keep `hue` to a few groups. Split into panels instead of piling on colours."
+      ] },
+      run("count", "how many panels, how many lines", LONG + "print(long[\"soil\"].nunique(), \"panels\")\nprint(long[\"light\"].nunique(), \"lines in each\")\nprint(long.groupby([\"soil\", \"light\", \"week\"]).size().unique().tolist())", "", G),
+      py("wrap.py: three panels, two to a line", SRC_wrap),
+      out(OUT_wrap),
+      { ul: [ "`displot` draws how values are spread, here as bars of counts (a histogram).", "`relplot`, `displot` and `catplot` make a whole grid. `lineplot`, `boxplot` and `heatmap` draw on one axes." ] },
+      page("Variations"),
+      { h: "A box for each group" },
+      { ul: [
+        "A **box plot** shows the middle half of the values as a box, from the lower quartile to the upper.",
+        "The line inside is the median.",
+        "The **whiskers** reach the last values within 1.5 box heights of the box. Values beyond are drawn as dots."
+      ] },
+      run("five", "the numbers behind one box", P`
+import pandas as pd
+
+g = pd.read_csv("garden.csv")
+x = g.loc[g["soil"] == "sand", "w4"]
+q1, median, q3 = x.quantile([0.25, 0.5, 0.75])
+reach = 1.5 * (q3 - q1)
+inside = x[x.between(q1 - reach, q3 + reach)]
+print("box", round(q1, 2), round(median, 2), round(q3, 2))
+print("whiskers", inside.min(), inside.max())
+print("dots", x[~x.between(q1 - reach, q3 + reach)].tolist())`, "", G),
+      py("box.py: a box and a violin for each soil", SRC_box),
+      out(OUT_box),
+      BOXES,
+      { ul: [
+        "A **violin plot** draws the shape of the spread: wider where values are more common.",
+        "The shape is a smooth estimate. `cut=0` stops it at the smallest and largest values.",
+        "With only eight values a group, a smooth shape suggests more detail than you have."
+      ] },
+      { h: "A heat map of a pivot table" },
+      run("pivot", "two groups across and down, one number each", P`
+import pandas as pd
+
+g = pd.read_csv("garden.csv")
+grid = g.pivot_table(index="soil", columns="light", values="w4")
+print(grid.round(2).to_string())`, "", G),
+      py("heat.py: the same table as colours", SRC_heat),
+      out(OUT_heat),
+      HEAT,
+      { ul: [ "A **heat map** colours each cell by its value.", "`annot=True` writes the number in the cell, so nobody has to guess from the colour." ] },
+      page("Under the hood"),
+      { ul: [ "seaborn groups the long table, works out a summary for each group, then calls matplotlib.", "You can do the grouping yourself with pandas, and check the picture against it." ] },
+      run("check", "the mean behind each bar of a bar plot", P`
+import pandas as pd
+
+g = pd.read_csv("garden.csv")
+print(g.groupby("soil")["w4"].mean().round(2).to_dict())`, "", G),
+      { ul: [ "`sns.barplot(data=g, x=\"soil\", y=\"w4\")` draws bars of these heights, each with an error line." ] },
+      run("spread", "a mean hides the spread", P`
+import pandas as pd
+
+g = pd.read_csv("garden.csv")
+s = g.groupby("soil")["w4"].agg(["mean", "min", "max"])
+print(s.round(1).to_string())`, "", G),
+      page("Pitfalls"),
+      { h: "A bracket left open — SyntaxError" },
+      run("pit-bracket", "the call never closes", P`
+import pandas as pd
+
+g = pd.read_csv("garden.csv")
+grid = g.pivot_table(index="soil", values="w4"
+print(grid)`, "", G),
+      { h: "A column name with a capital — KeyError" },
+      run("pit-key", "names are matched exactly", P`
+import pandas as pd
+
+g = pd.read_csv("garden.csv")
+print(g.groupby("Soil")["w4"].mean())`, "", G),
+      { ul: [ "seaborn says `Could not interpret value` for the same slip." ] },
+      { h: "pivot with repeats — ValueError" },
+      run("pit-pivot", "four trays share each cell", P`
+import pandas as pd
+
+g = pd.read_csv("garden.csv")
+print(g.pivot(index="soil", columns="light", values="w4"))`, "", G),
+      { h: "Weeks left as text" },
+      run("pit-text", "text sorts letter by letter", P`
+import pandas as pd
+
+long = pd.DataFrame({"week": ["1", "2", "10"], "height": [3, 5, 21]})
+print(long.sort_values("week")["week"].tolist())
+long["week"] = long["week"].astype(int)
+print(long.sort_values("week")["week"].tolist())`),
+      { ul: [ "A chart would put week 10 second. Make numbers numbers before you draw." ] },
+      { h: "Averaging groups you did not mean to" },
+      run("pit-mix", "no hue: sun and shade are mixed", LONG + "print(long.groupby(\"week\")[\"height\"].mean().round(2).tolist())", "", G),
+      { ul: [ "No error: one line, the mean of everything. Ask what each point is the mean **of**." ] },
+      page("Choosing"),
+      { table: { head: ["You want to show", "Use"], rows: [["change over x, by group", "lines with `hue`, panels with `col`"], ["the spread in each group", "box plot; violin if there are many values"], ["one number for two groupings", "a heat map of a pivot table"], ["a few exact numbers", "a table"]] } },
+      { ul: [ "Six means are read faster from a small table than from any picture.", "A table is better when the reader needs the exact figures, or there are only a handful.", "A chart is better when the shape matters: a trend, a gap, a value far from the rest." ] },
+      page("Connections"),
+      { ul: [ "**Back:** PA1.7 `melt` and `pivot_table`; PA2.3 choosing a chart; PA2.4 figures and axes.", "**Next:** PA2.6 uses these to get to know a new table.", "**Maths:** quartiles, outliers and box plots are in A-level Statistics." ] },
+      page("Good practice"),
+      { ul: [ "Turn the data long once, check its row count, then draw from it.", "Keep shared scales when panels are to be compared.", "Say what each point is: a single value, a mean, or a median.", "Label axes with units, as in PA2.4." ] },
+      page("Practise"),
+      { ul: [ "**Tasks:** *What each line shows* and *The numbers in a box*." ] },
+      page("Quick reference"),
+      { table: { head: ["You want", "Write"], rows: [["wide to long", "`df.melt(id_vars=..., var_name=..., value_name=...)`"], ["lines in panels", "`sns.relplot(data=d, x=, y=, hue=, col=, kind=\"line\")`"], ["no shaded interval", "`errorbar=None`"], ["panels on several lines", "`col_wrap=2`"], ["box, violin", "`sns.boxplot`, `sns.violinplot`"], ["heat map", "`sns.heatmap(pivot, annot=True)`"], ["save a grid", "`grid.savefig(\"a.png\")`"]] } }
+    ],
+    practice: {
+      predict: [
+        { id: "p1", src: P`
+import pandas as pd
+g = pd.DataFrame({"id": [1, 2], "w1": [3, 4], "w2": [5, 7], "w3": [8, 9]})
+long = g.melt(id_vars="id", var_name="week", value_name="height")
+print(long.shape)
+print(long["week"].tolist()[:3])`, why: "Two rows times three week columns is six rows. melt takes a whole column at a time.", concepts: ["da-longform"] },
+        { id: "p2", src: P`
+import pandas as pd
+d = pd.DataFrame({"soil": ["a", "a", "b", "b", "c"],
+                  "light": ["sun", "shade", "sun", "sun", "sun"]})
+print(d["soil"].nunique(), "panels")
+print(d.groupby("soil")["light"].nunique().tolist(), "lines")`, why: "col=soil makes three panels; a panel has a line for each light it holds.", concepts: ["da-multiples"] },
+        { id: "p3", src: P`
+import pandas as pd
+x = pd.Series([4, 5, 6, 7, 30])
+q1, q3 = x.quantile([0.25, 0.75])
+top = q3 + 1.5 * (q3 - q1)
+print(float(top), x[x <= top].max())`, why: "The quartiles are 5 and 7, so the limit is 10. The whisker stops at 7, and 30 is a dot.", concepts: ["da-compare"] }
+      ],
+      fill: [ { id: "f1", q: "Fill the gap: make one row for each week of each tray.", src: "import pandas as pd\n\ng = pd.DataFrame({\"tray\": [1], \"w1\": [3], \"w2\": [5]})\nlong = g.@@(id_vars=\"tray\", var_name=\"week\", value_name=\"cm\")\nprint(long[\"cm\"].tolist())", out: "[3, 5]", answer: "melt", concepts: ["da-longform"] } ],
+      bug: [ { id: "b1", q: "There should be one mean for each soil and light, four numbers.", src: "import pandas as pd\n\nd = pd.DataFrame({\"soil\": [\"a\", \"a\", \"b\", \"b\"], \"light\": [\"sun\", \"shade\", \"sun\", \"shade\"], \"cm\": [8, 6, 5, 3]})\nprint(d.groupby(\"soil\")[\"cm\"].mean().tolist())", out: "[6.0, 8.0, 3.0, 5.0]", fixedText: "prints the four means, shade before sun", why: "Group by both: d.groupby([\"soil\", \"light\"]).", concepts: ["da-multiples"] } ]
+    },
+    flashcards: [
+      ["What is long data?", "One row for each measurement, with columns saying what it is."],
+      ["What do `hue` and `col` do?", "`hue`: colours in one panel. `col`: a panel for each group."],
+      ["When seaborn has several rows at one x, what does a line show?", "Their mean, with a 95% interval unless `errorbar=None`."],
+      ["What is in the box of a box plot?", "The middle half: lower quartile to upper, with the median."],
+      ["Which values are drawn as dots on a box plot?", "Those more than 1.5 box heights beyond the box."],
+      ["How do you draw a pivot table as colours, with numbers?", "`sns.heatmap(table, annot=True)`"],
+      ["When does a table beat a chart?", "A few numbers that must be read exactly."]
+    ],
+    quiz: [
+      { q: "`melt` on 10 rows with 5 value columns gives how many rows?", opts: ["10", "15", "50", "5"], ans: 2, why: "Each value becomes its own row." },
+      { q: "`col=\"town\"` with four towns draws…", opts: ["four panels", "four colours in one panel", "one panel of means", "four separate files"], ans: 0, why: "col splits into panels; hue sets colour." },
+      { q: "A violin plot adds to a box plot…", opts: ["the exact value of every row", "the order of the rows", "a test of the difference", "the shape of the spread"], ans: 3, why: "The width shows where values are common." },
+      { q: "You have four exact totals to report. Best shown as…", opts: ["a violin plot", "a small table", "a heat map", "four panels"], ans: 1, why: "Few numbers, read exactly." }
+    ]
+  });
+
+  K.add({ tasks: {
+    "PA2.5-lines": { lesson: "PA2.5", title: "What each line shows", tier: "warm-up", minutes: 15, concepts: ["da-longform", "da-multiples"], requires: ["pd-reshape"],
+      statement: ["`trials.csv` has the columns `id`, `soil`, `light`, then one column a week: `w1`, `w2` and so on.", "A chart will have a panel for each soil and a line for each light, with the week across. Print the table of means it draws: rows `soil` and `light`, one column a week (numbers, not `w1`), rounded to 1 place, with `to_string()`."],
+      fs: { "trials.csv": "id,soil,light,w1,w2\n1,clay,sun,2,4\n2,clay,sun,4,8\n3,clay,shade,1,3\n4,loam,sun,5,9\n5,loam,shade,3,6\n" },
+      starter: "import pandas as pd\n\ng = pd.read_csv(\"trials.csv\")\n",
+      examples: [{ stdin: "", out: "week          1    2\nsoil light          \nclay shade  1.0  3.0\n     sun    3.0  6.0\nloam shade  3.0  6.0\n     sun    5.0  9.0" }],
+      hidden: [{ stdin: "", fs: { "trials.csv": "id,soil,light,w1,w2,w3\n1,sand,sun,1,2,30\n2,sand,sun,2,3,31\n3,sand,sun,2,3,31\n" }, out: "week          1    2     3\nsoil light                \nsand sun    1.7  2.7  30.7" }],
+      hints: ["melt with id_vars=[\"id\", \"soil\", \"light\"], var_name=\"week\".", "long[\"week\"].str[1:].astype(int) turns w10 into 10.", "pivot_table(index=[\"soil\", \"light\"], columns=\"week\", values=...) takes the means."],
+      answer: P`
+import pandas as pd
+
+g = pd.read_csv("trials.csv")
+long = g.melt(id_vars=["id", "soil", "light"], var_name="week",
+              value_name="height")
+long["week"] = long["week"].str[1:].astype(int)
+table = long.pivot_table(index=["soil", "light"], columns="week",
+                         values="height")
+print(table.round(1).to_string())` },
+    "PA2.5-box": { lesson: "PA2.5", title: "The numbers in a box", tier: "core", minutes: 20, concepts: ["da-compare"], requires: ["pd-groupby"],
+      statement: ["`times.csv` has the columns `route` and `minutes`. For each route, in alphabetical order, work out what its box plot draws.", "Print one line a route: the name, the median (1 place), the bottom and top of the whiskers, and the list of dots in increasing order. Use pandas `quantile` and whiskers of 1.5 box heights.", "For example: `bus 12.0 9 14 [30]`."],
+      fs: { "times.csv": "route,minutes\nbus,9\nbus,11\nbus,12\nbus,14\nbus,30\nbike,15\nbike,16\nbike,18\nbike,17\n" },
+      starter: "import pandas as pd\n\ndf = pd.read_csv(\"times.csv\")\n",
+      examples: [{ stdin: "", out: "bike 16.5 15 18 []\nbus 12.0 9 14 [30]" }],
+      hidden: [{ stdin: "", fs: { "times.csv": "route,minutes\nx,1\nx,20\nx,21\nx,22\nx,23\nx,60\ny,5\ny,5\ny,5\ny,6\n" }, out: "x 21.5 20 23 [1, 60]\ny 5.0 5 5 [6]" }],
+      hints: ["for name, x in df.groupby(\"route\")[\"minutes\"]: gives each group, sorted by name.", "The limits are q1 - 1.5 * (q3 - q1) and q3 + 1.5 * (q3 - q1).", "x[x.between(lo, hi)] is inside; x[~x.between(lo, hi)] gives the dots; sorted(....tolist()) orders them."],
+      answer: P`
+import pandas as pd
+
+df = pd.read_csv("times.csv")
+for name, x in df.groupby("route")["minutes"]:
+    q1, median, q3 = x.quantile([0.25, 0.5, 0.75])
+    reach = 1.5 * (q3 - q1)
+    keep = x.between(q1 - reach, q3 + reach)
+    print(name, f"{median:.1f}", x[keep].min(), x[keep].max(),
+          sorted(x[~keep].tolist()))` }
+  } });
+
+  K.add({ cards: {
+    "pa25-long": { lesson: "PA2.5", kind: "predict", concepts: ["da-longform"], vary: function (r) {
+      var n = 2 + r(3), w = 2 + r(3), cols = [], i;
+      for (i = 1; i <= w; i++) cols.push("\"w" + i + "\": " + JSON.stringify(some(r, n, 1, 20)));
+      return { prompt: "What shape does this print?", src: "import pandas as pd\n\ng = pd.DataFrame({\"id\": list(range(" + n + ")),\n                  " + cols.join(",\n                  ") + "})\nprint(g.melt(id_vars=\"id\").shape)",
+        why: n + " rows × " + w + " value columns = " + n * w + " rows, in 3 columns: id, variable, value." }; } },
+    "pa25-panels": { lesson: "PA2.5", kind: "write", concepts: ["da-multiples"], vary: function (r) {
+      var by = pick(r, [["town", ["York", "Hull", "Bath"]], ["soil", ["clay", "loam", "sand"]], ["shop", ["north", "south", "east"]]]);
+      var k = 2 + r(2), rows = [], seen = [];
+      for (var i = 0; i < 5 + r(3); i++) { var v = by[1][i < k ? i : r(k)]; rows.push("\"" + v + "\""); if (seen.indexOf(v) < 0) seen.push(v); }
+      var head = "import pandas as pd\n\ndf = pd.DataFrame({\"" + by[0] + "\": [" + rows.join(", ") + "]})\n";
+      return { prompt: "A chart will use `col=\"" + by[0] + "\"`. Print the number of panels it will draw.", starter: head,
+        cases: [{ stdin: "", out: String(seen.length) }], rules: [uses(/nunique|unique|value_counts|groupby/, "Ask the column how many groups it has.")],
+        answer: head + "print(df[\"" + by[0] + "\"].nunique())" }; } },
+    "pa25-box": { lesson: "PA2.5", kind: "write", concepts: ["da-compare"], vary: function (r) {
+      var a = 10 + r(20), xs = [a, a + 1, a + 2, a + 3, a + 30 + r(20)];
+      var head = "import pandas as pd\n\nx = pd.Series([" + xs.join(", ") + "])\n";
+      return { prompt: "Print the list of values a box plot of `x` would draw as dots (more than 1.5 box heights outside the box).", starter: head,
+        cases: [{ stdin: "", out: "[" + xs[4] + "]" }], rules: [uses(/quantile/, "Use quantile for the quartiles.")],
+        answer: head + "q1, q3 = x.quantile([0.25, 0.75])\nreach = 1.5 * (q3 - q1)\nprint(x[~x.between(q1 - reach, q3 + reach)].tolist())" }; } }
+  } });
+})();
