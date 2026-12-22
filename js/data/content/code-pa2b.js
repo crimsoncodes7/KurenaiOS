@@ -326,4 +326,274 @@ for name, x in df.groupby("route")["minutes"]:
         cases: [{ stdin: "", out: "[" + xs[4] + "]" }], rules: [uses(/quantile/, "Use quantile for the quartiles.")],
         answer: head + "q1, q3 = x.quantile([0.25, 0.75])\nreach = 1.5 * (q3 - q1)\nprint(x[~x.between(q1 - reach, q3 + reach)].tolist())" }; } }
   } });
+
+  /* ================================================================
+     PA2.6 Exploring a new dataset
+     ================================================================ */
+  var REPAIRS = "id,date,category,age,minutes,cost,fixed\n101,2026-01-10,bike,1,40,6.1,yes\n102,2026-01-10,toaster,5,38,2.4,no\n103,2026-01-10,lamp,4,29,,yes\n" +
+    "104,2026-01-10,lamp,1,20,2.1,yes\n105,2026-01-24,Toaster,6,31,3.8,no\n106,2026-01-24,toaster,8,48,3.8,no\n107,2026-01-24,bike,15,42,7.1,yes\n" +
+    "108,2026-01-24,lamp,999,21,0.5,no\n109,2026-02-07,toaster,9,67,3.7,yes\n110,2026-02-07,radio,12,52,,yes\n111,2026-02-07,bike,8,27,7.7,yes\n" +
+    "112,2026-02-07,toaster,,48,5.3,no\n113,2026-02-21,bike,16,61,3.4,yes\n114,2026-02-21,radio,15,53,3.0,yes\n115,2026-02-21,radio,12,66,1.4,no\n" +
+    "115,2026-02-21,radio,12,66,1.4,no\n116,2026-03-07,bike,10,43,6.1,yes\n117,2026-03-07,toaster,8,44,2.2,no\n118,2026-03-07,radio ,8,44,0.6,no\n" +
+    "119,2026-03-07,bike,12,43,2.9,yes\n120,2026-03-21,radio,20,62,1.4,no\n121,2026-03-21,bike,9,33,,yes\n122,2026-03-21,toaster,7,43,1.1,yes\n" +
+    "123,2026-03-21,radio,,74,3.5,yes\n124,2026-04-04,lamp,1,32,3.2,yes\n125,2026-04-04,lamp,9,26,4.4,yes\n126,2026-04-04,lamp,1,12,,no\n" +
+    "127,2026-04-04,bike,11,48,3.7,no\n128,2026-04-18,radio,21,69,1.9,no\n129,2026-04-18,bike,5,44,3.6,no\n130,2026-04-18,toaster,5,54,0.0,no\n";
+  var R = { "repairs.csv": REPAIRS };
+  var CLEAN = "import pandas as pd\n\ndf = pd.read_csv(\"repairs.csv\", parse_dates=[\"date\"])\ndf = df.drop_duplicates().copy()\ndf[\"category\"] = df[\"category\"].str.strip().str.lower()\ndf.loc[df[\"age\"] > 100, \"age\"] = None\n";
+  var NOISE = "import numpy as np\nimport pandas as pd\n\nrng = np.random.default_rng(2)\nnames = [f\"x{i}\" for i in range(40)]\nt = pd.DataFrame(rng.normal(size=(60, 40)).round(2), columns=names)\ny = pd.Series(rng.normal(size=60).round(2))\n";
+
+  K.add({ concepts: {
+    "da-order": { name: "An order of work", lesson: "PA2.6", about: "rows, types, gaps, ranges, columns, pairs" },
+    "da-overview": { name: "An overview function", lesson: "PA2.6", about: "the same first look at any table" },
+    "da-holdout": { name: "Keeping rows back", lesson: "PA2.6", about: "test an idea on rows that did not suggest it" }
+  } });
+
+  K.lesson("PA2.6", {
+    notes: [
+      page("The problem it solves"),
+      { ul: [ "Someone hands you a table you have never seen.", "Starting with a chart or an average is tempting, and often wrong: one bad value can spoil both.", "**Exploring** means getting to know the table first, in an order that catches trouble early." ] },
+      page("Core idea"),
+      { table: { head: ["Step", "The question"], rows: [["1. rows", "What is one row? Can it repeat?"], ["2. shape and types", "How big, and what is each column?"], ["3. gaps", "What is missing?"], ["4. ranges", "Is any value impossible?"], ["5. one column at a time", "What is common, what is rare?"], ["6. pairs", "What seems to go together?"], ["7. next questions", "What would you need to check?"]] } },
+      { ul: [
+        "Write down what you find as you go.",
+        "The lesson uses `repairs.csv`: a made-up log from a repair café, where volunteers fix broken things.",
+        "Columns: `id`, `date`, `category`, `age` of the item in years, `minutes` spent, `cost` of parts in pounds, `fixed` yes or no."
+      ] },
+      run("row", "step 1: what is a row?", P`
+import pandas as pd
+
+df = pd.read_csv("repairs.csv", parse_dates=["date"])
+print(df.head(3).to_string(index=False))
+print(len(df), "rows,", df["id"].nunique(), "different ids")
+print(df.duplicated().sum(), "repeated row")`, "", R),
+      { ul: [ "One row should be one repair. There is one row more than there are ids, so one repair is written twice." ] },
+      run("types", "step 2: shape and types", P`
+import pandas as pd
+
+df = pd.read_csv("repairs.csv", parse_dates=["date"])
+print(df.shape)
+print(df.dtypes.astype(str).to_string())`, "", R),
+      { ul: [ "`age` is `float64` although ages are whole: a sign of gaps." ] },
+      run("gaps", "step 3: what is missing?", P`
+import pandas as pd
+
+df = pd.read_csv("repairs.csv", parse_dates=["date"])
+gaps = df.isna().sum()
+print(gaps[gaps > 0].to_string())
+print((df.isna().mean() * 100).round(1)[gaps > 0].to_dict())`, "", R),
+      { ul: [ "`isna().mean()` is the share of each column that is missing." ] },
+      run("ranges", "step 4: lowest, middle and highest", P`
+import pandas as pd
+
+df = pd.read_csv("repairs.csv", parse_dates=["date"])
+nums = df[["age", "minutes", "cost"]]
+print(nums.describe().loc[["count", "min", "50%", "max"]].to_string())
+print(df["date"].min().date(), "to", df["date"].max().date())`, "", R),
+      { ul: [ "An item 999 years old is not an age. It is often typed to mean \"not known\".", "Ask who made the file before you decide. Here it becomes a gap." ] },
+      run("values", "step 5: one column at a time, in words", P`
+import pandas as pd
+
+df = pd.read_csv("repairs.csv", parse_dates=["date"])
+print(df["category"].value_counts().to_dict())
+print(df["fixed"].value_counts().to_dict())`, "", R),
+      { ul: [ "`Toaster`, and `radio` with a space, are being counted as new categories." ] },
+      run("clean", "mend what you found, and count again", CLEAN + "print(df.shape)\nprint(df[\"category\"].value_counts().to_dict())\nprint(int(df[\"age\"].isna().sum()), \"ages unknown\")", "", R),
+      { h: "Numbers: middle and spread" },
+      run("middle", "step 5: one column at a time, in numbers", CLEAN + "print(df[\"minutes\"].quantile([0, 0.25, 0.5, 0.75, 1]).to_string())\nprint(\"mean age\", round(df[\"age\"].mean(), 1), \"median\", df[\"age\"].median())", "", R),
+      page("Rules"),
+      { ul: [
+        "Look before you change anything, and never edit the original file.",
+        "Count rows before and after each cleaning step.",
+        "A gap is not a zero.",
+        "Read counts beside shares: 2 of 3 is not the same news as 200 of 300.",
+        "A pattern is a **question**, not yet a finding."
+      ] },
+      run("pairs", "step 6: a number for each group", CLEAN + "g = df.groupby(\"category\")\nprint(g[\"minutes\"].median().to_string())\nprint(pd.crosstab(df[\"category\"], df[\"fixed\"]).to_string())", "", R),
+      { ul: [ "`crosstab` counts the rows for each pair of values.", "Radios take longest. Toasters are fixed least often: 2 of 8." ] },
+      run("corr", "step 6: numbers against numbers", CLEAN + "print(df[[\"age\", \"minutes\", \"cost\"]].corr().round(2).to_string())", "", R),
+      { ul: [
+        "A **correlation** runs from −1 to 1. Near 0 means no straight-line link.",
+        "Age and minutes go together (0.71). That does not show that age **causes** the extra time: radios are both older and slower here."
+      ] },
+      page("Variations"),
+      { h: "A first look you can reuse" },
+      run("overview", "one function for steps 2, 3 and part of 5", CLEAN + "\ndef overview(t):\n    return pd.DataFrame({\"type\": t.dtypes.astype(str),\n                         \"gaps\": t.isna().sum(),\n                         \"distinct\": t.nunique()})\n\nprint(overview(df).to_string())", "", R),
+      { ul: [
+        "`nunique()` counts the different values, not counting gaps.",
+        "A column with one different value tells you nothing. A column with as many as the rows is probably an id.",
+        "Return a table rather than printing inside, so you can sort it or test it."
+      ] },
+      { h: "Writing it down" },
+      { ul: [
+        "Keep short notes beside the code: what a row is, what you changed and why, what is odd, what to ask next.",
+        "For this file: one repeat dropped, two category spellings joined, one age of 999 made a gap. Next: who writes the log, and is `cost` blank when nothing was bought?"
+      ] },
+      page("Under the hood"),
+      { h: "Search hard enough and something turns up" },
+      { ul: [ "Below, `y` and forty columns are **random noise**. Nothing is linked to anything.", "Pick the column with the strongest correlation on the first 30 rows." ] },
+      run("search", "the best of forty, on the first half", NOISE + "r = t.iloc[:30].corrwith(y.iloc[:30])\nbest = r.abs().idxmax()\nprint(best, round(float(r[best]), 2))", "", null),
+      run("held", "the same column on the 30 rows kept back", NOISE + "best = t.iloc[:30].corrwith(y.iloc[:30]).abs().idxmax()\nprint(best, round(float(t[best].iloc[30:].corr(y.iloc[30:])), 2))", "", null),
+      { ul: [
+        "On the rows that chose it, the column looked strong. On new rows the link is gone.",
+        "The rows that gave you an idea cannot also test it.",
+        "Keep some rows back before you look, or collect new ones. PA3.3 counts this problem properly."
+      ] },
+      run("split", "choose the halves at random, not by order", P`
+import numpy as np
+import pandas as pd
+
+df = pd.DataFrame({"id": range(1, 11)})
+order = np.random.default_rng(0).permutation(len(df))
+explore = df.iloc[order[:5]]
+keep = df.iloc[order[5:]]
+print(sorted(explore["id"].tolist()))
+print(sorted(keep["id"].tolist()))`),
+      { ul: [ "A table is often sorted by date or group, so its first half is not like its second." ] },
+      page("Pitfalls"),
+      { h: "A quote inside an f-string — SyntaxError" },
+      run("pit-quote", "the string ends too soon", P`
+import pandas as pd
+
+df = pd.DataFrame({"n": [1, 2]})
+print(f"total: {df["n].sum()}")`),
+      { h: "A mean of words — TypeError" },
+      run("pit-mean", "category has no average", P`
+import pandas as pd
+
+df = pd.read_csv("repairs.csv")
+print(df["category"].mean())`, "", R),
+      { h: "Correlating the whole table — ValueError" },
+      run("pit-corr", "words cannot be correlated", P`
+import pandas as pd
+
+df = pd.read_csv("repairs.csv")
+print(df.corr())`, "", R),
+      { ul: [ "Choose the number columns, or pass `numeric_only=True`. That also includes `id`, which means nothing as a number." ] },
+      { h: "An impossible value in the mean" },
+      run("pit-999", "one 999 among small ages", P`
+import pandas as pd
+
+df = pd.read_csv("repairs.csv")
+print(round(df["age"].mean(), 1), df["age"].median())`, "", R),
+      { h: "Gaps skipped without a word" },
+      run("pit-gaps", "the mean of what is there", P`
+import pandas as pd
+
+cost = pd.Series([2.0, None, None, None])
+print(cost.mean(), cost.sum(), cost.count(), len(cost))`),
+      { h: "Yes of nothing" },
+      run("pit-share", "a share without its count", P`
+import pandas as pd
+
+df = pd.DataFrame({"kind": ["kettle", "lamp", "lamp", "lamp", "lamp"],
+                   "fixed": [True, True, True, False, True]})
+print(df.groupby("kind")["fixed"].agg(["mean", "count"]).to_string())`),
+      { ul: [ "Kettles are fixed 100% of the time: one kettle." ] },
+      page("Choosing"),
+      { table: { head: ["A column that holds", "Look with"], rows: [["a few different words", "`value_counts()`"], ["numbers", "`describe()`, quantiles, a histogram"], ["dates", "`min()`, `max()`, counts by month"], ["an id", "`nunique()` against `len`"], ["two kinds of word", "`crosstab`"]] } },
+      { ul: [ "Draw a picture (PA2.3 to PA2.5) once the types and ranges are right." ] },
+      page("Connections"),
+      { ul: [ "**Back:** PA1.5 cleaning; PA1.6 grouping; PA2.5 comparing groups.", "**Next:** PA2.7 does the whole job on a weather record.", "**Later:** PA3 asks how sure you can be about a difference.", "**Maths:** correlation and sampling are in A-level Statistics." ] },
+      page("Good practice"),
+      { ul: [ "Follow the same order every time, so you skip nothing.", "Note each change with the number of rows it touched.", "Say which findings are only hunches.", "Keep rows back before looking, if you mean to test something." ] },
+      page("Practise"),
+      { ul: [ "**Tasks:** *A first look* and *Explore, then check*." ] },
+      page("Quick reference"),
+      { table: { head: ["You want", "Write"], rows: [["repeated rows", "`df.duplicated().sum()`"], ["gaps, as counts", "`df.isna().sum()`"], ["different values", "`df.nunique()`"], ["spread of numbers", "`df.describe()`"], ["counts of pairs", "`pd.crosstab(a, b)`"], ["links between numbers", "`df[cols].corr()`"], ["a random order", "`rng.permutation(len(df))`"]] } }
+    ],
+    practice: {
+      predict: [
+        { id: "p1", src: P`
+import pandas as pd
+df = pd.DataFrame({"a": [1, 1, 2], "b": ["x", "x", None]})
+print(df.duplicated().sum())
+print(df.nunique().to_dict())
+print(df.isna().sum().to_dict())`, why: "One row repeats an earlier one. nunique does not count the gap.", concepts: ["da-overview", "da-order"] },
+        { id: "p2", src: P`
+import pandas as pd
+s = pd.Series([2, 3, 4, 999])
+print(s.median(), s.mean())`, why: "The median is halfway between 3 and 4. The 999 drags the mean far up.", concepts: ["da-order"] },
+        { id: "p3", src: P`
+import pandas as pd
+df = pd.DataFrame({"n": [1, 2, 3, 4, 5, 6]})
+first, rest = df.iloc[::2], df.iloc[1::2]
+print(first["n"].tolist(), rest["n"].tolist())`, why: "Every other row from position 0, then from position 1: two sets with no row in both.", concepts: ["da-holdout"] }
+      ],
+      fill: [ { id: "f1", q: "Fill the gap: count the different values in each column.", src: "import pandas as pd\n\ndf = pd.DataFrame({\"a\": [1, 1, 2], \"b\": [5, 6, 7]})\nprint(df.@@().to_dict())", out: "{'a': 2, 'b': 3}", answer: "nunique", concepts: ["da-overview"] } ],
+      bug: [ { id: "b1", q: "The idea should be checked on the rows that did not suggest it.", src: "import pandas as pd\n\ndf = pd.DataFrame({\"n\": [9, 8, 1, 2]})\nexplore = df.iloc[:2]\ncheck = df.iloc[:2]\nprint(check[\"n\"].tolist())", out: "[1, 2]", fixedText: "prints the last two rows", why: "check should be df.iloc[2:].", concepts: ["da-holdout"] } ]
+    },
+    flashcards: [
+      ["First question about a new table?", "What is one row, and can it repeat?"],
+      ["The order of exploring?", "Rows, shape and types, gaps, ranges, single columns, pairs, next questions."],
+      ["A column of 999s among small ages means…", "A code for unknown, most likely. Check, then make it a gap."],
+      ["Different values in each column?", "`df.nunique()`"],
+      ["Count rows for each pair of words?", "`pd.crosstab(df[\"a\"], df[\"b\"])`"],
+      ["Why keep rows back?", "The rows that suggested an idea cannot test it."],
+      ["Two columns go together. Does one cause the other?", "Not shown: something else may drive both."]
+    ],
+    quiz: [
+      { q: "You find 40 rows but 38 different ids. First step?", opts: ["delete two rows at random", "look at the rows that share an id", "take the mean", "draw a chart"], ans: 1, why: "They may be repeats, or two different things." },
+      { q: "You try fifty columns and one correlates well. It is…", opts: ["an idea to test on other rows", "proof of a cause", "certainly noise", "a fault in pandas"], ans: 0, why: "The best of many looks good by chance." },
+      { q: "`isna().mean()` gives…", opts: ["the mean of the gaps", "the number of gaps", "the share of values missing", "the mean without gaps"], ans: 2, why: "True counts as 1." },
+      { q: "A date column loaded as `str`. You should first…", opts: ["sort it as it is", "drop it", "count its letters", "convert it to dates"], ans: 3, why: "Ranges of text are alphabetical." }
+    ]
+  });
+
+  K.add({ tasks: {
+    "PA2.6-look": { lesson: "PA2.6", title: "A first look", tier: "warm-up", minutes: 15, concepts: ["da-overview", "da-order"], requires: ["pd-missing"],
+      statement: ["Write `overview(df)`. It returns a DataFrame with one row for each column of `df`, and the columns `type` (the dtype as text), `gaps` and `distinct`.", "`shop.csv` is beside your program. Print the number of repeated rows, then `overview` of the table without them, with `to_string()`."],
+      fs: { "shop.csv": "item,price,sold\npen,0.5,10\npad,,4\npen,0.5,10\nink,3.0,4\n" },
+      starter: "import pandas as pd\n\ndef overview(df):\n    pass\n",
+      examples: [{ stdin: "", out: "1\n          type  gaps  distinct\nitem       str     0         3\nprice  float64     1         2\nsold     int64     0         2" }],
+      hidden: [{ stdin: "", fs: { "shop.csv": "city,n\nYork,1\nYork,1\nYork,1\n,2\n" }, out: "2\n       type  gaps  distinct\ncity    str     1         1\nn     int64     0         2" }],
+      hints: ["df.dtypes.astype(str) gives the type names.", "Build pd.DataFrame from a dictionary of three Series: they line up by column name.", "Count df.duplicated().sum(), then use df.drop_duplicates()."],
+      answer: P`
+import pandas as pd
+
+def overview(df):
+    return pd.DataFrame({"type": df.dtypes.astype(str),
+                         "gaps": df.isna().sum(),
+                         "distinct": df.nunique()})
+
+df = pd.read_csv("shop.csv")
+print(df.duplicated().sum())
+print(overview(df.drop_duplicates()).to_string())` },
+    "PA2.6-check": { lesson: "PA2.6", title: "Explore, then check", tier: "core", minutes: 20, concepts: ["da-holdout"], requires: ["pd-column"],
+      statement: ["`data.csv` has a column `y` and several other number columns.", "Using only the rows in even positions (0, 2, 4…), find the other column with the strongest correlation with `y`, positive or negative. Print its name and that correlation.", "On the next line, print that same column's correlation with `y` on the odd positions. Round both to 2 places: a first line such as `b -0.91`, then a second such as `0.15`."],
+      fs: { "data.csv": "a,b,y\n1,5,1\n7,1,2\n3,9,3\n2,9,4\n4,4,5\n8,8,6\n7,2,7\n3,3,8\n" },
+      starter: "import pandas as pd\n\ndf = pd.read_csv(\"data.csv\")\n",
+      examples: [{ stdin: "", out: "a 0.98\n-0.26" }],
+      hidden: [{ stdin: "", fs: { "data.csv": "p,y,q\n4,1,9\n5,2,2\n2,3,8\n2,4,7\n3,5,6\n8,6,1\n1,7,3\n4,9,4\n" }, out: "q -0.98\n0.02" }],
+      hints: ["df.iloc[::2] and df.iloc[1::2] are the two halves.", "explore.drop(columns=\"y\").corrwith(explore[\"y\"]) gives one correlation a column.", "r.abs().idxmax() is the name with the strongest, then r[name] keeps its sign."],
+      answer: P`
+import pandas as pd
+
+df = pd.read_csv("data.csv")
+explore, check = df.iloc[::2], df.iloc[1::2]
+r = explore.drop(columns="y").corrwith(explore["y"])
+name = r.abs().idxmax()
+print(name, f"{r[name]:.2f}")
+print(f"{check[name].corr(check['y']):.2f}")` }
+  } });
+
+  K.add({ cards: {
+    "pa26-order": { lesson: "PA2.6", kind: "write", concepts: ["da-order"], vary: function (r) {
+      var xs = some(r, 4, 1, 30), bad = pick(r, [999, 9999, -1]);
+      xs.splice(r(4), 0, bad);
+      var head = "import pandas as pd\n\nage = pd.Series([" + xs.join(", ") + "])\n";
+      var good = xs.filter(function (x) { return x >= 0 && x <= 120; });
+      return { prompt: "An age below 0 or above 120 is impossible. Print how many values are impossible, then the largest possible one.", starter: head,
+        cases: [{ stdin: "", out: "1\n" + Math.max.apply(null, good) }], rules: [uses(/between|>|</, "Test the range.")],
+        answer: head + "ok = age.between(0, 120)\nprint((~ok).sum())\nprint(age[ok].max())" }; } },
+    "pa26-overview": { lesson: "PA2.6", kind: "predict", concepts: ["da-overview"], vary: function (r) {
+      var words = pick(r, [["a", "b", "c"], ["red", "blue", "tan"], ["x", "y", "z"]]), xs = [];
+      var n = 4 + r(3);
+      for (var i = 0; i < n; i++) xs.push(r(4) === 0 ? "None" : "\"" + words[r(3)] + "\"");
+      return { prompt: "What does this print?", src: "import pandas as pd\n\ns = pd.Series([" + xs.join(", ") + "], dtype=\"str\")\nprint(s.nunique(), s.isna().sum(), len(s))",
+        why: "nunique counts different values without the gaps; len counts every row." }; } },
+    "pa26-hold": { lesson: "PA2.6", kind: "predict", concepts: ["da-holdout"], vary: function (r) {
+      var xs = some(r, 6, 1, 50), k = 2 + r(3);
+      return { prompt: "What does this print?", src: "import pandas as pd\n\ns = pd.Series([" + xs.join(", ") + "])\nexplore, keep = s.iloc[:" + k + "], s.iloc[" + k + ":]\nprint(explore.max(), keep.max())",
+        why: "The first " + k + " rows are explored; the others are kept back for a check." }; } }
+  } });
 })();
