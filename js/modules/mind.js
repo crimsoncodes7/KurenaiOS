@@ -5,6 +5,7 @@
      #/mind/journal              32n  the Journal: five kinds, filters, the Big Question thread, export
      #/mind/positions            32k  every position and version, the belief timeline, revisits, tensions
      #/mind/bayes                32w  the Bayes box (mindlab.js), also on the desk once Mind is begun
+     #/mind/memory[/<lab>]       32v  the memory labs, tried on yourself (mindself.js), beside it on the desk
      #/mind/daily                32z  the Daily 15: reviews · one sitting · one question (phone first)
      KOS.mindPages.checkpoint    32y  a unit's checkpoint, on its lesson's page
    The lesson is the shared topic page (hub.js + mindtopic.js). Pages read through KOS.mind and
@@ -238,12 +239,17 @@
     ]);
   }
 
-  /* Mind's lab, on the desk once Mind is begun: it is never locked and nothing in it counts */
+  /* Mind's labs, on the desk once Mind is begun: never locked, and nothing in them counts */
   function labRow() {
-    return el("section", { class: "k-card k-mind-duebar", "data-ui": "mind.lab-row", "aria-label": "Lab: the Bayes box" }, [
-      el("span", { class: "k-mind-duebar-t" }, [el("span", { class: "k-kicker", text: "Lab" }), el("b", { text: "The Bayes box" }),
-        el("span", { class: "k-muted", text: "Drag a base rate and a test's mistakes, and watch 1,000 people." })]),
-      el("button", { type: "button", class: "k-btn", "data-ui": "mind.lab-go", text: "Open the lab", onclick: function () { KOS.show("mind", { page: "bayes" }); } })
+    function lab(page, hook, t, say) {
+      return el("section", { class: "k-card k-mind-duebar", "data-ui": hook + "-row", "aria-label": "Lab: " + t }, [
+        el("span", { class: "k-mind-duebar-t" }, [el("span", { class: "k-kicker", text: "Lab" }), el("b", { text: t }), el("span", { class: "k-muted", text: say })]),
+        el("button", { type: "button", class: "k-btn", "data-ui": hook + "-go", "aria-label": "Open the lab: " + t, text: "Open the lab", onclick: function () { KOS.show("mind", { page: page }); } })
+      ]);
+    }
+    return el("div", { class: "k-mind-labs" }, [
+      lab("bayes", "mind.lab", "The Bayes box", "Drag a base rate and a test's mistakes, and watch 1,000 people."),
+      lab("memory", "mind.memory", "Memory, tried on yourself", "Fifteen words, a scene to remember, and your own review log.")
     ]);
   }
 
@@ -285,6 +291,7 @@
     if (page === "journal") return journal(main, arg);
     if (page === "positions") return positionsPage(main);
     if (page === "bayes") return KOS.mindLab.page(main, arg);
+    if (page === "memory") return KOS.mindSelf.page(main, arg);
     if (page !== "path") { redirectMind(page, { page: "path" }, "That Mind page was not found."); return; }
     return pathPage(main);
   };

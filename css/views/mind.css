@@ -138,7 +138,11 @@ button.k-mind-map-t { cursor: pointer; }
 .k-mind-units { --k-unit-w: var(--mind-unit-w); }
 .k-mind-unit[data-state="later"] { border-style: dashed; }
 .k-mind-miles { display: flex; flex-direction: column; gap: var(--sp-10); margin-block-start: var(--sp-20); }
-.k-mind-duebar + .k-mind-miles { margin-block-start: 0; }
+.k-mind-labs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-16); }
+.k-mind-labs > .k-mind-duebar { flex-wrap: nowrap; }
+.k-mind-labs .k-btn { flex: none; }
+.k-mind-labs .k-mind-duebar-t { display: grid; gap: var(--sp-2); }
+.k-mind-duebar + .k-mind-miles, .k-mind-labs + .k-mind-miles { margin-block-start: 0; }
 .k-mind-mrow { grid-template-columns: repeat(5, minmax(0, 1fr)); column-gap: var(--sp-16); }
 .k-mind-mrow li > span:nth-child(2) { white-space: normal; }
 .k-mind-mrow li { grid-template-columns: var(--sp-16) minmax(0, 1fr); }
@@ -481,6 +485,81 @@ button.k-mind-map-t { cursor: pointer; }
 .k-mind-bx-grid .k-mind-ppl-key { grid-template-columns: minmax(0, 1fr); }
 }
 
+/* ================= the memory labs (32v; js/modules/mindself.js) ================= */
+/* a lab is a Bayes-box card: chips above it on its page, one phase at a time inside */
+.k-mind-self-nav { margin-block-end: var(--sp-16); }
+.k-mind-bx-case[aria-current="page"] { border-color: transparent; background: var(--mind); color: var(--mind-ink); font-weight: var(--weight-semibold); }
+.k-mind-self:focus, .k-mind-self-h:focus, .k-mind-self-q:focus, .k-mind-self-scene:focus { outline: none; }
+.k-mind-self-p { margin: 0; }
+.k-mind-self-h { margin: 0; font-size: var(--fs-18); font-weight: var(--weight-semibold); line-height: var(--lh-snug); }
+.k-mind-self-ul { margin: 0; padding-inline-start: var(--sp-20); display: grid; gap: var(--sp-6); }
+.k-mind-self-acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-10) var(--sp-12); }
+.k-mind-self-steps { display: grid; gap: var(--sp-10); }
+.k-mind-self-steps > div { display: grid; gap: var(--sp-4); align-content: start; padding: var(--sp-14) var(--sp-16); border-radius: var(--r-12); background: var(--s2); }
+.k-mind-self-steps span { color: var(--text-2); }
+.k-mind-self-big { display: grid; justify-items: center; align-content: center; gap: var(--sp-10); min-block-size: 38dvh; padding: var(--sp-24) var(--sp-16); border-radius: var(--r-12); background: var(--s2); text-align: center; color: var(--text-2); }
+.k-mind-self-word { margin: 0; color: var(--text); font-family: var(--font-read); font-size: var(--fs-40); line-height: var(--lh-snug); }
+.k-mind-self-word[data-state~="quiet"] { color: var(--muted); }
+.k-mind-self-big > strong { color: var(--text); font-size: var(--fs-26); }
+.k-mind-self-ta { inline-size: 100%; resize: vertical; }
+.k-mind-self-grid { display: grid; gap: var(--sp-20); }
+.k-mind-self-col { display: flex; flex-direction: column; gap: var(--sp-14); min-inline-size: 0; }
+.k-mind-self-col > .k-mind-finding { margin: 0; }
+.k-mind-self-places { display: grid; gap: var(--sp-10); }
+.k-mind-self-place { display: grid; gap: var(--sp-8); padding: var(--sp-12) var(--sp-14); border-radius: var(--r-12); background: var(--s2); }
+.k-mind-self-place-h { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--sp-4) var(--sp-12); }
+.k-mind-self-place-h > strong { font-size: var(--fs-17); }
+.k-mind-self-words { display: flex; flex-wrap: wrap; gap: var(--sp-6); }
+.k-mind-self-words > span { display: inline-flex; align-items: center; gap: var(--sp-5); padding: var(--sp-4) var(--sp-10); border-radius: var(--r-pill); border: var(--hairline) dashed var(--line); color: var(--text-2); font-size: var(--fs-13-5); }
+.k-mind-self-words > span[data-state="got"] { border: var(--hairline) solid var(--mind); background: color-mix(in oklab, var(--mind) 18%, var(--s2)); color: var(--text); }
+.k-mind-self-words i { font-style: normal; font-size: var(--fs-12); }
+.k-mind-self-note { display: grid; gap: var(--sp-8); padding: var(--sp-14) var(--sp-16); border-radius: var(--r-12); border: var(--hairline) solid var(--line); }
+.k-mind-self-scroll { overflow-x: auto; }
+.k-mind-self-cap { padding-block-end: var(--sp-6); text-align: start; font-weight: var(--weight-semibold); }
+.k-mind-self-qh { display: flex; align-items: baseline; justify-content: space-between; gap: var(--sp-12); }
+.k-mind-self-q { margin: 0; }
+.k-mind-self-scene { display: grid; gap: var(--sp-12); max-inline-size: 72ch; margin-inline: auto; padding-block: var(--sp-8); }
+.k-mind-self-scene > p { margin: 0; }
+.k-mind-self-slips { display: grid; gap: var(--sp-8); }
+.k-mind-self-slips > div { display: grid; gap: var(--sp-4); padding: var(--sp-12) var(--sp-14); border-radius: var(--r-12); background: var(--s2); }
+.k-mind-self-slips > div[data-state="caught"] { box-shadow: inset var(--sp-3) 0 0 var(--mind); }
+.k-mind-self-slips p { margin: 0; }
+.k-mind-self-slips small { color: var(--text-2); font-size: var(--fs-13); }
+.k-mind-self-mark { padding-inline: var(--sp-2); border-radius: var(--r-6); background: color-mix(in oklab, var(--mind) 30%, transparent); color: inherit; font-weight: var(--weight-semibold); }
+.k-mind-self-again > summary { display: flex; align-items: center; min-block-size: var(--hit); color: var(--text-2); cursor: pointer; }
+.k-mind-self-again > summary::before { content: "›"; inline-size: var(--sp-16); }
+.k-mind-self-again[open] > summary::before { content: "⌄"; }
+/* your reviews beside the textbook shape: two panels that end together */
+.k-mind-self-panel { display: flex; flex-direction: column; gap: var(--sp-12); margin: 0; min-inline-size: 0; padding: var(--sp-16); border-radius: var(--r-12); background: var(--s2); }
+.k-mind-self-bars { inline-size: 100%; border-collapse: collapse; flex: 1 1 auto; font-size: var(--fs-14); }
+.k-mind-self-bars th, .k-mind-self-bars td { padding: var(--sp-6) var(--sp-8) var(--sp-6) 0; text-align: start; font-weight: var(--weight-regular); white-space: nowrap; }
+.k-mind-self-bars thead th { color: var(--muted); font-size: var(--fs-12); white-space: normal; }
+.k-mind-self-bars tr > :last-child { padding-inline-end: 0; text-align: end; }
+.k-mind-self-bars tbody .k-mind-self-bar { inline-size: 60%; }
+.k-mind-self-bar > i { display: block; block-size: var(--sp-18); border-radius: var(--r-6); background: linear-gradient(to right, var(--mind) var(--p), color-mix(in oklch, var(--mind) 14%, transparent) var(--p)); }
+.k-mind-self-bars tr[data-state="few"] .k-mind-self-bar > i { background: none; border: var(--hairline) dashed var(--line); }
+.k-mind-self-bars tr[data-state="few"] { color: var(--muted); }
+.k-mind-self-low { flex: 1 1 auto; display: grid; align-content: center; gap: var(--sp-10); }
+.k-mind-self-low > strong { font-size: var(--fs-22); }
+.k-mind-self-low > p { color: var(--text-2); }
+.k-mind-self-axes { display: grid; gap: var(--sp-2); color: var(--muted); }
+.k-mind-self-axes > small:last-child { text-align: end; }
+.k-mind-self-shape { display: block; inline-size: 100%; block-size: auto; }
+.k-mind-self-shape path, .k-mind-self-key path { fill: none; stroke-width: 2; stroke-linejoin: round; }
+.k-mind-self path[data-line="axis"] { stroke: var(--muted); stroke-width: 1; }
+.k-mind-self path[data-line="once"] { stroke: var(--text-2); stroke-dasharray: 5 4; }
+.k-mind-self path[data-line="kept"] { stroke: var(--mind); }
+.k-mind-self-keys { display: flex; flex-wrap: wrap; gap: var(--sp-6) var(--sp-18); color: var(--text-2); font-size: var(--fs-13); }
+.k-mind-self-keys > span { display: inline-flex; align-items: center; gap: var(--sp-8); }
+.k-mind-self-key { inline-size: var(--sp-28); block-size: var(--sp-8); }
+@container (min-width: 46rem) {
+.k-mind-self-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.k-mind-self-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+/* the last block of the shorter column takes the room that is over, so both end together */
+.k-mind-self-col > :last-child { flex: 1 1 auto; align-content: center; }
+.k-mind-self-places { align-content: stretch; }
+}
+
 /* ================= breakpoints (widest first) ================= */
 @media (max-width: 1240px) {
 .k-mind-pgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -496,6 +575,7 @@ button.k-mind-map-t { cursor: pointer; }
 .k-mind-jside { position: static; }
 }
 @media (max-width: 860px) {
+.k-mind-labs { grid-template-columns: minmax(0, 1fr); }
 .k-mind-mrow { grid-template-columns: minmax(0, 1fr); }
 .k-mind-mrow li { grid-template-columns: var(--sp-16) minmax(0, 1fr) auto; }
 .k-mind-mrow li > small { grid-column: auto; }
@@ -521,7 +601,7 @@ button.k-mind-map-t { cursor: pointer; }
 .k-mind-kindpick { min-block-size: var(--hit-coarse); min-inline-size: var(--hit-coarse); justify-content: center; }
 .k-mind-input, .k-mind-select { min-block-size: var(--hit-coarse); }
 .k-mind-jcard .k-card-head .k-link, .k-mind-core .k-sectionhead-actions .k-link { display: inline-flex; align-items: center; justify-content: center; min-inline-size: var(--hit-coarse); min-block-size: var(--hit-coarse); }
-.k-mind-jrow, .k-mind-slider-in, .k-mind-map-t, .k-mind-linkbtn, .k-mind-bx-case { min-block-size: var(--hit-coarse); }
+.k-mind-jrow, .k-mind-slider-in, .k-mind-map-t, .k-mind-linkbtn, .k-mind-bx-case, .k-mind-self-again > summary { min-block-size: var(--hit-coarse); }
 .k-mind-map-grip, .k-mind-bx-step { min-inline-size: var(--hit-coarse); min-block-size: var(--hit-coarse); }
 }
 }

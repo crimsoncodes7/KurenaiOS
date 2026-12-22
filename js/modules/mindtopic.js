@@ -48,6 +48,7 @@
     if (b.fork) return KOS.mindLab.fork(b.fork);
     if (b.people) return KOS.mindLab.people(b.people, b.people).node;
     if (b.lab) return KOS.mindLab.launcher({ key: ref, "case": b.lab["case"], t: b.lab.t });
+    if (b.self) return KOS.mindSelf.launcher({ key: ref, lab: b.self.lab, t: b.self.t });
     if (b.also) return also(b.also);
     if (b.evidence) return UI().finding(b.evidence);
     if (b.callout) return el("aside", { class: "k-mind-callout", "data-ui": "mind.callout" }, [el("b", { text: b.callout.t }), el("p", { text: b.callout.body })]);
