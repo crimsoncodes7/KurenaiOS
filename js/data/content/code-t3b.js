@@ -35,7 +35,6 @@
     if (o.fs) r.fs = o.fs;
     return { run: r };
   }
-  function sh(cap, src) { return { code: { lang: "shell", src: src, cap: cap } }; }
   function cs(cap, src) { return { code: { lang: "csharp", src: src, cap: cap } }; }
   function py(cap, src) { return { code: { lang: "python", src: src, cap: cap } }; }
   function txt(cap, src) { return { code: { lang: "text", src: src, cap: cap } }; }
@@ -45,7 +44,6 @@
   function pick(r, list) { return list[r(list.length)]; }
   function mine(s) { return String(s).replace(/\/\/ -{4} a small library:[\s\S]*?\/\/ -{4} end of the small library -{4}/, ""); }
   function uses(re, msg, id) { return { id: id || "uses", test: function (s) { return re.test(mine(s)); }, msg: msg }; }
-  function noUse(re, msg, id) { return { id: id || "avoid", test: function (s) { return !re.test(mine(s)); }, msg: msg }; }
 
   /* the stand-in's lists, here too so that a card can work its answer out */
   var THEMES = [
