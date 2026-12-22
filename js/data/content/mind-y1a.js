@@ -83,32 +83,32 @@
       ] },
       { t: "The case", blocks: [
         { h: "The gorilla" },
-        { p: "The film in the first question is real. People counted passes between basketball players while someone in a gorilla suit walked through the game." },
+        { p: "The film in the first question is real." },
         { evidence: { tag: "robust", t: "Half of us miss the gorilla", body: "Across several versions of the film, about half of the people counting didn't notice the gorilla, or a woman with an umbrella. The harder the counting, the more people missed it.", src: "Simons & Chabris 1999" } },
         { evidence: { tag: "robust", t: "Experts miss it too", body: "24 radiologists searched chest scans for small lumps. The last scan had a picture of a gorilla in it, about 48 times the size of a lump. 20 of the 24 didn't report it. An eye tracker showed that 12 of those 20 had looked right at it.", src: "Drew, Võ & Wolfe 2013" } },
-        { list: ["The radiologists weren't careless. They were searching hard for something else.", "Their eyes landed on it. Their attention didn't."] },
+        { p: "They weren't careless. They were searching hard for something else. Their eyes landed on it, and their attention didn't." },
         { h: "\"I can do both\"" },
-        { p: "Two tasks that both need thought share one supply of attention. So you swap. Here is what swapping can cost, with made-up numbers:" },
+        { p: "Two tasks that both need thought share one supply, so you swap. Here is a made-up example:" },
         { table: { head: ["One chapter", "What it takes"], rows: [["Read straight through", "40 minutes"], ["A look at your phone after every 5 minutes of reading", "7 looks"], ["Each look: 20 seconds, plus 40 to find your place", "1 minute"], ["The chapter with the looks", "47 minutes"]] } },
-        { evidence: { tag: "robust", t: "Swapping has a price", body: "Right after a switch from one task to another, people are slower and usually make more mistakes. Having time to get ready makes the cost smaller, but doesn't remove it.", src: "Monsell 2003, a review" } },
+        { evidence: { tag: "robust", t: "Swapping has a price", body: "Right after a switch of task, people are slower and usually make more mistakes. Time to get ready makes the cost smaller, but doesn't remove it.", src: "Monsell 2003, a review" } },
         { evidence: { tag: "robust", t: "Sharing attention while you learn", body: "People learned words while also doing a second task. They remembered far fewer later. Doing the second task while recalling the words took away much less, though they were slower at the second task.", src: "Craik, Govoni, Naveh-Benjamin & Anderson 1996" } },
         { p: "So the time to guard your attention is while the thing is going in." }
       ] },
       { t: "The pushback", blocks: [
         { h: "\"But I always notice things\"" },
         { p: "Most people think so. In one American survey, about 78% agreed that people generally notice something unexpected, even while attending to something else (Simons & Chabris 2011)." },
-        { list: ["You can't notice your own misses. Nobody tells you about the hat.", "So \"I always notice\" is what it feels like, whether or not it is true."] },
+        { p: "But you can't notice your own misses. Nobody tells you about the hat." },
         { h: "Does unattended mean gone?" },
-        { list: ["Not always. As a group, people who say they saw nothing still do better than chance when asked where it was (Nartker and colleagues 2025).", "People told to ignore a voice sometimes catch their own name in it. In one careful repeat, about 29% did (Röer & Cowan 2021).", "So the gate is not a wall. But what slips past it is little to build an exam answer on."] },
+        { list: ["Not always. As a group, people who say they saw nothing still do better than chance when asked where it was (Nartker and colleagues 2025).", "People told to ignore a voice sometimes catch their own name in it. In one careful repeat, about 29% did (Röer & Cowan 2021).", "So the gate is not a wall. But little slips past it."] },
         { h: "Is a phone on the desk enough?" },
-        { evidence: { tag: "debated", t: "A silent phone drains your mind", body: "One study found that people did worse on thinking tasks with their own phone in sight, even silent. A careful repeat of one of its experiments found no difference. Later reviews disagree: some find a small cost, others find none.", src: "Ward, Duke, Gneezy & Bos 2017; Ruiz Pardo & Minda 2022" } },
+        { evidence: { tag: "debated", t: "A silent phone drains your mind", body: "In one study, people did worse on thinking tasks with their own phone in sight, even silent. A careful repeat found no difference. Later reviews disagree: some find a small cost, others find none.", src: "Ward, Duke, Gneezy & Bos 2017; Ruiz Pardo & Minda 2022" } },
         { p: "USING a phone while you learn is a different matter. That is a second task." }
       ] },
       { t: "Check", kind: "check" },
       { t: "Close", kind: "close" }
     ],
     check: [
-      { q: "What does attention have to do with memory?", options: ["Memory records everything, and attention looks it up later", "What you don't attend to is rarely stored", "They have little to do with one another"], a: 1,
+      { q: "What does attention have to do with memory?", options: ["Memory keeps it all, and attention finds it", "What you don't attend to is rarely stored", "They have little to do with one another"], a: 1,
         why: ["That makes memory a camera. Most of what reaches you is never kept at all.", "Attention comes first. What it passes over leaves little or nothing to remember.", "They are tightly linked: attention decides what memory gets to work with."] },
       { q: "In the scan study, many radiologists looked right at the gorilla and didn't report it. What does that show?", options: ["Their eyes were too tired by then to focus on it", "The picture was too faint for anybody to see it", "Looking at something isn't attending to it"], a: 2,
         why: ["The same eyes were finding tiny lumps. Focus wasn't the trouble.", "It could be seen by anyone told to look for it. What mattered was what they were searching for.", "The eyes pointed at it while attention was on lumps. That is why it went unseen."] },
@@ -314,13 +314,13 @@
       { t: "The case", blocks: [
         { h: "The surprise test" },
         { evidence: { tag: "robust", t: "Meaning beats looks", body: "Students answered one quick question about each word, then met a memory test they hadn't been told about. In the first experiment, where the answer had been yes, they recognised 18% of the words they had checked for capitals, 78% of those they had checked for rhyme and 96% of those they had fitted into a sentence.", src: "Craik & Tulving 1975, ten experiments" } },
-        { list: ["Nobody was trying to memorise anything.", "It wasn't only a matter of time, either. A slow, fiddly question about letters still left less behind than a quick one about meaning."] },
-        { evidence: { tag: "robust", t: "Trying is not the main thing", body: "Some people were told to remember a list of words. Others were only asked how pleasant each word was, with no mention of a test. The second group did about as well. Knowing that a test was coming helped only a little.", src: "Hyde & Jenkins 1973" } },
+        { p: "It wasn't only a matter of time. A slow, fiddly question about letters still left less behind than a quick one about meaning." },
+        { evidence: { tag: "robust", t: "Trying is not the main thing", body: "Some people were told to remember a list of words. Others only judged how pleasant each word was, and weren't told of any test. They did about as well.", src: "Hyde & Jenkins 1973" } },
         { h: "\"Why?\" at work" },
         { evidence: { tag: "robust", t: "Asking why helps facts to stick", body: "Students read simple sentences about a man, such as what a hungry man did. Those asked to say why he might do it answered about 72% of later questions about who did what. Those who only read, or were handed a reason, answered about 37%.", src: "Pressley and colleagues 1987, as reported by Dunlosky and colleagues 2013" } },
         { p: "Being handed a reason didn't help much. Finding one did." },
         { h: "A place for everything" },
-        { evidence: { tag: "robust", t: "Sorted lists are easier to recall", body: "People studied over a hundred words. For some, the words were laid out as a tree, with each one under its kind. For others, the same words were in the same shape at random. Those with the real tree recalled far more, and used the headings to find the words.", src: "Bower, Clark, Lesgold & Winzenz 1969" } }
+        { evidence: { tag: "robust", t: "Sorted lists are easier to recall", body: "People studied over a hundred words. For some, each word sat under its kind, like a family tree. For others, the same words filled the same shape at random. Those with the real tree recalled far more.", src: "Bower, Clark, Lesgold & Winzenz 1969" } }
       ] },
       { t: "The pushback", blocks: [
         { h: "Deep isn't always best" },
@@ -546,22 +546,22 @@
         { p: "He timed himself. If a list took 100 seconds to learn, and 66 seconds to learn again a day later, he had saved 34 seconds: 34%." },
         { table: { head: ["Wait", "Work saved on learning again"], rows: [["20 minutes", "58%"], ["1 hour", "44%"], ["9 hours", "36%"], ["1 day", "34%"], ["2 days", "28%"], ["6 days", "25%"], ["31 days", "21%"]] } },
         { list: ["In the first day, savings fell from 100% to 34%: 66 points.", "In the next 30 days they fell from 34% to 21%: only 13 points."] },
-        { evidence: { tag: "robust", t: "The shape comes back", body: "In 2015 another man spent 70 hours doing it all again, with the same method. His curve had much the same shape. The numbers were his own: after 31 days he saved only about 4%, where Ebbinghaus had saved 21%.", src: "Ebbinghaus 1885; Murre & Dros 2015; one person each" } },
+        { evidence: { tag: "robust", t: "The shape comes back", body: "In 2015 another man spent 70 hours doing it all again, with the same method. The shape was much the same. The numbers were his own: after 31 days he saved about 4%, not 21%.", src: "Ebbinghaus 1885; Murre & Dros 2015; one person each" } },
         { h: "What came after matters" },
-        { evidence: { tag: "robust", t: "Similar things get in the way", body: "People learned a list of adjectives, then spent ten minutes on something else. A second list with much the same meanings did the most harm to the first. Numbers did far less. Later work adds that not every kind of likeness hurts.", src: "McGeoch & McDonald 1931" } },
-        { p: "It happens outside the lab too. Rugby players tried to name the teams they had met that season. How many games they had played since mattered more than how long ago a match had been (Baddeley & Hitch 1977)." },
+        { evidence: { tag: "robust", t: "Similar things get in the way", body: "People learned a list of adjectives, then spent ten minutes on something else. A second list with much the same meanings did the most harm. Numbers did far less. (Not every kind of likeness hurts, later work found.)", src: "McGeoch & McDonald 1931" } },
+        { p: "Rugby players tried to name the teams they had met that season. The number of games since mattered more than the time since (Baddeley & Hitch 1977)." },
         { h: "Stored, but out of reach" },
-        { evidence: { tag: "robust", t: "A cue brings words back", body: "People heard lists of words that belonged to kinds, such as animals or fruit. Those who were given the names of the kinds recalled more. When people who had recalled without help were then given the names, they found extra words that they had missed.", src: "Tulving & Pearlstone 1966" } }
+        { evidence: { tag: "robust", t: "A cue brings words back", body: "People heard words of several kinds, such as animals or fruit. Later, some recalled all they could without help. Then they were given the names of the kinds, and found words that they had missed.", src: "Tulving & Pearlstone 1966" } }
       ] },
       { t: "The pushback", blocks: [
         { h: "What the curve does NOT say" },
-        { table: { head: ["You may read", "In fact"], rows: [["\"You forget 80% in a week\"", "He measured time saved, not the share he could recall"], ["\"Science has shown it for everyone\"", "The famous numbers come from one man, on syllables with no meaning"], ["\"Everything fades like that\"", "Some things, learned well, last for decades"]] } },
-        { evidence: { tag: "robust", t: "There is no one number", body: "A review looked at what people had lost after between three days and a week. It ran from about 2% to about 89%, depending on what they had learned, how, and how they were tested.", src: "Thalheimer 2010, a review for people who design training" } },
-        { evidence: { tag: "robust", t: "Some of it stays", body: "733 people were tested on Spanish that they had learned at school, up to 50 years before. Much was lost in the first three to six years. What was left then held for up to 30 years before it slipped again. Those who had studied it for longer, and done better, kept more.", src: "Bahrick 1984" } },
+        { table: { head: ["You may read", "In fact"], rows: [["\"You forget 80% in a week\"", "He measured time saved, not the share he could recall"], ["\"Science has shown it for everyone\"", "The famous numbers come from one man, on syllables with no meaning"]] } },
+        { evidence: { tag: "robust", t: "There is no one number", body: "In a review of many studies, the loss after three days to a week ran from about 2% to about 89%. It depended on what people had learned, how, and how they were tested.", src: "Thalheimer 2010, a review for people who design training" } },
+        { evidence: { tag: "robust", t: "Some of it stays", body: "733 people were tested on Spanish from school, up to 50 years later. Much went in the first three to six years. What was left held for up to 30 years before it slipped again. Those who had studied for longer kept more.", src: "Bahrick 1984" } },
         { h: "A famous story that didn't hold up" },
-        { evidence: { tag: "failed", t: "Learn underwater, recall underwater", body: "Divers were said to recall words best in the place where they had learned them, on land or underwater. It is in many textbooks. When 16 divers did it again in a careful repeat, the matching place gave them no advantage.", src: "Godden & Baddeley 1975; Murre 2021" } },
-        { p: "Studies in ordinary rooms do find a small gain from a matching place (Smith & Vela 2001, a review). Cues work. That doesn't mean you must revise in the exam hall. Headings, questions and reasons are cues you can take in with you." },
-        { callout: { t: "Why your own log looks different", body: "KurenaiOS brings a card back before you are likely to lose it, and well-known cards wait longest. So your bars stay high. A true forgetting curve needs things that were left alone." } }
+        { evidence: { tag: "failed", t: "Learn underwater, recall underwater", body: "Many textbooks say that divers recall words best where they learned them, on land or underwater. When 16 divers did it again in a careful repeat, the matching place gave no advantage.", src: "Godden & Baddeley 1975; Murre 2021" } },
+        { p: "A matching room does give a small gain on average (Smith & Vela 2001, a review). But headings, questions and reasons are cues that you can take in with you." },
+        { callout: { t: "Why your own log looks different", body: "KurenaiOS brings a card back before you are likely to lose it, so your bars stay high. A true forgetting curve needs things that were left alone." } }
       ] },
       { t: "Check", kind: "check" },
       { t: "Close", kind: "close" }
