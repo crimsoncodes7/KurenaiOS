@@ -16,7 +16,7 @@
         { p: "A character starts to feel real when two things inside them pull in different directions." },
         { list: ["WANT: what they are chasing. Ask them, and they could tell you.", "NEED: what would really help them. They can't see it yet, or they won't say it."] },
         { callout: { t: "This lesson's skill", body: "Give one person a want and a need that pull against each other." } },
-        { p: "In Writing 3, a want lasted for one conversation. Here it can last for a whole story." },
+        { p: "In Writing 3 a want lasted for one conversation, and in Writing 5 for one scene. Here it can last for a whole story." },
         { callout: { t: "A tool, not a law", body: "Some good characters have no hidden need. They stay the same and change the people around them. Learn the tool first, so that leaving it out is a choice." } }
       ] },
       { t: "A want you could photograph", blocks: [
@@ -28,7 +28,7 @@
       { t: "Finding the need", blocks: [
         { p: "You don't have to invent the need from nothing. It is hiding behind the want." },
         { steps: ["Write the want.", "Ask: why do they chase THIS? What are they afraid of without it?", "Write the need: the thing they would have to accept, say or let go of to stop being afraid."] },
-        { ex: { label: "Nao, worked through", text: "Want: to deliver every order by herself, right through festival week.\n\nWhy that? When the last rider left, her father shut the shop for a month. She is afraid that if she looks tired, he will shut it for good.\n\nNeed: to say out loud that it is too much, and let someone carry half.", note: "The need is not a nicer want. It is the very thing the want was built to avoid." } }
+        { ex: { label: "Nao, worked through", text: "Want: to deliver every order by herself, right through festival week.\n\nWhy that? The last time a rider left, her father shut the shop for a month. She is afraid that if she looks tired, he will shut it for good.\n\nNeed: to say out loud that it is too much, and let someone carry half.", note: "The need is not a nicer want. It is the very thing the want was built to avoid." } }
       ] },
       { t: "Make them pull", blocks: [
         { p: "A want and a need can sit side by side and do nothing. They have to pull." },
@@ -64,13 +64,13 @@
     studies: [
       { id: "a", t: "Find the need", min: 10, tool: "desk",
         give: "Three people, what each one wants, and why", vary: "The NEED only: one sentence each, and one line that shows the pull",
-        setup: "The wants below are fixed. For each person write two lines.\nNEED: one sentence. What would they have to accept, say or let go of?\nPULL: finish the line \"The closer they get to the want, the less they...\"\n\n1. Haru, 16, a goalkeeper.\nWant: to finish the season without letting in a single goal.\nBehind it: last year his one mistake lost the final. Nobody in the team has mentioned it to him since.\nNEED:\nPULL:\n\n2. Mrs Ogawa, 71, who repairs clocks.\nWant: to mend the old station clock by herself before it is replaced in March.\nBehind it: her husband built it. She has not opened his workshop since he died.\nNEED:\nPULL:\n\n3. Yuzu, 14, new at the school.\nWant: to be liked by everyone in her class by the end of the month.\nBehind it: at her old school she agreed with whatever her friends said. When she moved away, nobody wrote.\nNEED:\nPULL:\n" },
+        setup: "The wants below are fixed. For each person write two lines.\nNEED: one sentence. What would they have to accept, say or let go of?\nPULL: finish the line \"The closer they get to the want, the less they...\"\n\n1. Haru, 16, a goalkeeper.\nWant: to finish the season without letting in a single goal.\nBehind it: last year his one mistake lost the final. Nobody in the team has mentioned it to him since.\nNEED:\nPULL:\n\n2. Mrs Ogawa, 71, who repairs clocks.\nWant: to mend the old station clock by herself before it is replaced in March.\nBehind it: her husband built it. She has not opened his workshop since he died.\nNEED:\nPULL:\n\n3. Yuzu, 14, new at the school.\nWant: to have every person in her class say yes to her birthday party on the 30th.\nBehind it: at her old school she agreed with whatever her friends said. When she moved away, nobody wrote.\nNEED:\nPULL:\n" },
       { id: "b", t: "Make them pull", min: 10, tool: "desk",
         give: "Three people whose want and need go happily together", vary: "The WANT only: change it, so that chasing it makes the need harder",
         setup: "In each pair below, getting the want would also give the person what they need. Nothing pulls.\nKeep the NEED. Change only the WANT. Give it an object and a date or a limit.\n\n1. Riku, 17.\nNeed: to admit that he misses his father, who works abroad.\nWant now: to talk to his father more.\nNEW WANT:\nWhy it pulls now:\n\n2. Aki, 19.\nNeed: to stop answering for her little brother, and let him speak for himself.\nWant now: to hear what her brother thinks.\nNEW WANT:\nWhy it pulls now:\n\n3. Mr Hoshino, a teacher in his last year.\nNeed: to believe that the school will manage without him.\nWant now: to hand everything over and rest.\nNEW WANT:\nWhy it pulls now:\n" },
       { id: "c", t: "The moment she can't have both", min: 15, tool: "desk",
         give: "The person, her want, her need, the place and who walks in", vary: "The MOMENT only: about 120 words in which she has to pick",
-        setup: "Write one moment, about 120 words, in which Sena can't have both.\n\nWho: Sena, 17. She draws a comic that nobody has ever seen.\nWant: to send a perfect first chapter to a contest. It closes at midnight tonight.\nNeed: to let someone see her work before it is perfect.\nWhere: the art room, 8:40 p.m. The last page is wrong, and she can't tell why.\nWho else: Kaito from the art club. He is good at this. He has come back for his coat.\n\nStart with Kaito at the door. Stop as soon as she has picked. Don't write down what she needs.\n\n---\n\n" }
+        setup: "Write one moment, about 120 words, in which Sena can't have both.\n\nWho: Sena, 17. She draws a comic that nobody has ever seen.\nWant: to send her first chapter to a contest, perfect, before anyone has seen a single page. It closes at midnight tonight.\nNeed: to let someone see her work before it is perfect.\nWhere: the art room, 8:40 p.m. The last page is wrong, and she can't tell why.\nWho else: Kaito from the art club. He is good at this. He has come back for his coat.\n\nStart with Kaito at the door. Stop as soon as she has picked. Don't write down what she needs.\n\n---\n\n" }
     ],
     check: { skill: "The want and the need pull against each other", rows: ["Could the want be won or lost by a certain day?", "Does chasing the want make the need harder to reach?"],
       good: "Your needs may sound like lines from a poster (\"to believe in herself\"), and that is common at first. Pass if the want could be won or lost by a certain day, and chasing it makes the need harder to reach. Ignore whether the moment is moving, or beautifully described.",
@@ -80,7 +80,7 @@
   C["creatives:W6.2"] = {
     pages: [
       { t: "What a flaw is", blocks: [
-        { p: "A flaw is a habit that once helped someone, and now costs them." },
+        { p: "A useful way to think of a flaw: a habit that once helped someone, and now costs them." },
         { list: ["Not a quirk. \"Clumsy\" and \"always hungry\" cost nothing.", "Not a label. \"Proud\" is a word. It doesn't happen.", "A flaw is how they handle trouble, even when it makes more trouble."] },
         { callout: { t: "This lesson's skill", body: "Show the flaw by what the character DOES when they could have done something else." } },
         { p: "The flaw is often what keeps the need out of reach. Nao needs to ask for help. Her flaw is that she hides every problem." }
@@ -93,14 +93,14 @@
       ] },
       { t: "Two doors", blocks: [
         { p: "A flaw needs a choice, and a choice needs two doors that both open." },
-        { steps: ["PRESSURE: something has to be decided now.", "TWO DOORS: both are possible. One is harder for this person.", "THE PICK: they take the door the flaw likes.", "THE COST: it hurts soon, and we see it."] },
-        { pair: { before: "Nao was too proud to ask for help, and it caused problems.", after: "\"One bag or two?\" her father called. One bag meant two trips, and being late. Two meant the bad shoulder. \"Two,\" said Nao. Halfway up the hill, the strap slipped.", why: "Pressure, two doors, a pick, a cost. Nobody said \"proud\"." } },
-        { callout: { t: "If one door is locked", body: "\"She had no choice\" shows us nothing about her. Make sure that a different person could have picked the other door." } }
+        { steps: ["PRESSURE: something has to be decided now.", "TWO DOORS: both are possible. One is harder for this person.", "THE PICK: they take the door the flaw likes.", "THE COST: it hurts soon, so that we connect it with the pick."] },
+        { pair: { before: "Nao never told anyone when something was wrong, and it caused problems.", after: "\"One bag or two?\" her father called. One bag meant telling him about her shoulder. \"Two,\" said Nao. Halfway up the hill, the strap slipped.", why: "Pressure, two doors, a pick, a cost. Nobody has to say that she hides things." } },
+        { callout: { t: "If one door is locked", body: "\"She had no choice\" tells us very little about her. Make sure that a different person could have picked the other door." } }
       ] },
       { t: "Show it, then stop", blocks: [
         { p: "The most common slip is to write the choice well, and then explain it." },
-        { pair: { before: "She hid the complaint in her pocket, because she could never admit it when something had gone wrong.", after: "She read the complaint twice, folded it small, and put it in her pocket. \"Anything?\" her father said. \"Just the menu,\" said Nao.", why: "The lie does the work. \"Because she could never\" is the writer reading over our shoulder." } },
-        { steps: ["Write it with the explanation, if that helps you.", "Cut every \"because she was\" and \"he had always been\".", "Cut the flaw's name.", "Read it again. Is the flaw still there? Then you are done."] }
+        { pair: { before: "She read the complaint twice, folded it small, and put it in her pocket. \"Anything?\" her father said. \"Just the menu,\" said Nao, because she could never admit it when something had gone wrong.", after: "She read the complaint twice, folded it small, and put it in her pocket. \"Anything?\" her father said. \"Just the menu,\" said Nao.", why: "The lie does the work. \"Because she could never\" is the writer reading over our shoulder." } },
+        { steps: ["Write it with the explanation, if that helps you.", "Cut any \"because she was…\" or \"he had always been…\" that explains the choice.", "Cut the flaw's name.", "Read it again. Is the flaw still there? Then you are done."] }
       ] },
       { t: "Same moment, different flaw", blocks: [
         { p: "Give three people the same trouble, and the flaw picks the door." },
@@ -110,10 +110,10 @@
       ] },
       { t: "Expected beginner output", blocks: [
         { p: "This is what a first go at study b, \"The last question\", often looks like. It passes this unit's check." },
-        { beginner: { text: "\"Ten seconds,\" said the question-master.\nHina leaned over and whispered, \"It's 1868.\" Ren thought it was 1867. He wasn't completely sure. Everyone was looking at him.\n\"Are you sure?\" he said.\n\"Pretty sure.\"\nFive seconds. He pressed the button. \"1867,\" he said loudly.\nThe question-master shook his head. \"It was 1868.\"\nHina didn't say anything. She just put her pen down. Ren always had to be the one who knew.", note: "The last line names the flaw, so that line can go. But there were two doors, he took the one his flaw likes, and the pen going down is a real cost: a pass for this unit." } }
+        { beginner: { text: "\"Ten seconds,\" said the question-master.\nHina leaned over and whispered, \"It's 1868.\" Ren thought it was 1867. He wasn't completely sure. Everyone was looking at him.\n\"Are you sure?\" he said.\n\"Pretty sure.\"\nFive seconds. He pressed the button. \"1867,\" he said loudly.\nThe question-master shook his head. \"It was 1868.\"\nHina didn't say anything. She just put her pen down. Ren felt really bad about it.", note: "The last line tells us a feeling that the pen had already shown, so it can go. But both doors were open, he took the one his flaw likes, nobody names the flaw, and the pen going down is a real cost: a pass for this unit." } }
       ] },
       { t: "Quick reference", blocks: [
-        { list: ["A flaw = a habit that once helped and now costs.", "Start from a strength, and push it too far.", "Pressure, two doors, the pick, the cost.", "Both doors must open.", "Never name the flaw. Cut \"because she was…\"", "Swap test: would someone else have picked differently?"] }
+        { list: ["A flaw = a habit that once helped and now costs.", "Start from a strength, and push it too far.", "Pressure, two doors, the pick, the cost.", "Both doors must open.", "In this unit, don't name the flaw. Cut \"because she was…\"", "Swap test: would someone else have picked differently?"] }
       ] }
     ],
     flashcards: [
@@ -121,7 +121,7 @@
       ["What is an easy way to find a believable flaw?", "Take a strength and push it too far: careful becomes never beginning; kind becomes promising everyone."],
       ["What does a choice need before it can show a flaw?", "Two doors that both open: the character could really have done the other thing."],
       ["What are the four steps of a choice that shows a flaw?", "Pressure, two doors, the pick the flaw likes, and a cost we see soon."],
-      ["Why cut \"because she was too proud\" after a choice?", "The choice already showed it. The explanation says it twice, and takes the discovery away from the reader."],
+      ["Why should the cost of a flawed choice arrive soon?", "So that the reader connects the two. A cost that comes much later can look like plain bad luck."],
       ["What is the swap test for a character's choice?", "Put another character in the scene. If they'd do exactly the same, the choice isn't showing this one."],
       ["Why does \"she had no choice\" tell us little about her?", "Anyone would do the same. Only a choice between real options shows what kind of person she is."]
     ]
@@ -149,7 +149,7 @@
         { p: "Two people can want different things and get on perfectly well. A story starts when both can't happen." },
         { list: ["DIFFERENT: she wants tea, he wants a nap.", "OPPOSED: she wants the shop open until nine. He wants it shut by six."] },
         { callout: { t: "This lesson's skill", body: "Two wants that can't both come true, and a good reason behind each one." } },
-        { p: "This is where characters show each other. We learn most about Nao when someone she likes is standing in her way." }
+        { p: "This is where characters show each other. We learn a lot about Nao when someone she likes is standing in her way." }
       ] },
       { t: "Find the one thing", blocks: [
         { p: "Opposed wants usually meet in ONE thing that only one of them can have their way with." },
@@ -158,7 +158,8 @@
         { callout: { t: "Try it on a pair you know", body: "Say it as one line: \"If ___ gets ___, then ___ can't ___.\" If you can't finish the line, the wants are only different." } }
       ] },
       { t: "Both of them are right", blocks: [
-        { p: "A character who is simply wrong is easy to beat, and easy to forget. Give each one a reason they could defend out loud." },
+        { p: "In Writing 5 the person in the way had a reason. Now go further: both reasons should be so good that the reader is torn." },
+        { p: "Someone who is simply wrong is easy to beat, and easy to forget. Give each one a reason they could defend out loud." },
         { ex: { label: "Nao's side", text: "\"Eighty people will walk past that window. If they don't see a menu, they'll walk on to the next shop.\"", note: "Read only this, and you are with Nao." } },
         { ex: { label: "Itsuki's side", text: "\"Your dad promised me in April. I've told my grandmother. She's already on the train.\"", note: "Read only this, and you are with Itsuki." } },
         { steps: ["Write A's reason in one sentence. Begin with \"I have to, because\".", "Do the same for B.", "Read both aloud, as if you meant them.", "If one sounds silly, that person needs a better reason, not a louder voice."] }
@@ -175,8 +176,8 @@
         { callout: { t: "Read as a writer", body: "Find two characters you like who want opposite things. Say each one's reason in a sentence. Which one do you agree with when the book is closed?" } }
       ] },
       { t: "Expected beginner output", blocks: [
-        { p: "This is what a first go at study c, \"One cat, two homes\", often looks like. It passes this unit's check." },
-        { beginner: { text: "The cat carrier was on the table.\n\"What's that for?\" said Chiyo.\n\"You know what it's for,\" said Emi.\n\"She lives here.\"\n\"She lives outside.\"\nThe cat was eating its dinner. \"It's really cold in Sapporo,\" Chiyo said. \"She'll hate it.\"\n\"I won't know anyone there,\" Emi said.\n\"I won't know anyone here.\"\nEmi opened the door of the carrier. Chiyo picked up the cat. They looked at each other and nobody said anything.", note: "The room is thin, and it just stops. But only one of them can have the cat, each has a reason we can feel, and each one tries more than once: a pass for this unit." } }
+        { p: "This is what a first go at study c, \"One tree, two gardens\", often looks like. It passes this unit's check." },
+        { beginner: { text: "There was a red ribbon round the tree.\n\"He's coming at eight,\" said Emi.\n\"I know.\" Chiyo pulled at the knot. \"Tell him you've changed your mind.\"\n\"I can't. Grandad has fallen over on that path twice.\"\n\"Then I'll fix the path. I'll do it tonight.\"\n\"It's the roots. They come back.\" Emi felt bad for her but she was worried about Grandad too. She picked up a persimmon off the ground. \"You could grow a new one from this.\"\n\"Mum didn't plant a new one.\"\nEmi didn't know what to say. Chiyo got the ribbon off and put it in her pocket.\n\"He knows which tree it is,\" said Emi.", note: "The garden is thin, one line explains what Emi feels, and it just stops. But the tree can't both stay and go, each has a reason we can feel, and each one tries more than once: a pass for this unit." } }
       ] },
       { t: "Quick reference", blocks: [
         { list: ["Different is not opposed. Opposed means both can't happen.", "Find the one thing: an object, a decision, a time, a person.", "\"If A gets this, then B can't have that.\"", "Each has a reason they could defend out loud.", "Both make moves, and each move changes the next.", "Something gives, and it costs."] }
@@ -185,10 +186,11 @@
     flashcards: [
       ["What is the difference between two different wants and two opposed wants?", "Different wants can both come true. Opposed wants can't: if one person gets theirs, the other loses theirs."],
       ["What can you add to turn two different wants into opposed ones?", "One thing they both depend on: one object, one decision, one time and place, or one person."],
-      ["Why give both sides of a conflict a good reason?", "So the reader is torn. Someone who is simply wrong is easy to beat, and easy to forget."],
+      ["What one line tests whether two wants really clash?", "\"If A gets this, then B can't have that.\" If you can't finish the line, the wants are only different."],
       ["How can you check that a character's reason is strong enough?", "Say it out loud as if you meant it, starting \"I have to, because\". If it sounds silly, find a better one."],
       ["What goes wrong if only one character acts in a conflict?", "The other becomes furniture. Both should try things, and each try should change what the other does next."],
-      ["When does a third way out feel earned?", "When it costs both of them something. A free solution makes the fight feel pointless."]
+      ["When does a third way out feel earned?", "When it costs both of them something. A free solution makes the fight feel pointless."],
+      ["Besides finding a third way, how can a clash between two wants end?", "One wins and it costs them, one gives way because they see what it means to the other, or both lose."]
     ]
   };
   CR.lesson({ id: "W6.3", unit: "W6", title: "Two people, two wants", min: 45, skill: "two people whose wants can't both come true",
@@ -199,9 +201,9 @@
       { id: "b", t: "The other one's side", min: 12, tool: "desk",
         give: "One evening, told by the person who was hurt", vary: "WHOSE SIDE we are on: the same evening from the other person, with a reason we can respect",
         setup: "Here is an evening, told by Mio.\n\nShun sold Grandpa's boat on a Tuesday, while I was at school. He didn't ask me. He didn't leave a note. There was just a patch of empty water where it used to be. When I got home he was at the kitchen table, counting the money for the second time, as if it might change.\n\"It was only a boat,\" he said.\nHe wouldn't look at me.\n\nNow tell the same evening as SHUN, in first person, in about 120 words. Keep every event and the words he says. Give him a reason that he could defend out loud. You may use one or two of these: the hole in the roof, the letter from the hospital, what Grandpa asked him.\n\n---\n\n" },
-      { id: "c", t: "One cat, two homes", min: 18, tool: "desk",
-        give: "Two friends, one cat, both reasons and the room", vary: "The MOVES only: about 200 words in which each of them tries at least twice",
-        setup: "Write one scene, about 200 words.\n\nWho: Chiyo and Emi, both 17, best friends.\nWhere: Chiyo's kitchen, the night before Emi moves to Sapporo.\nThe one thing: a stray cat they have fed together for two years.\nChiyo wants the cat to stay, because it is the last thing they still share.\nEmi wants to take the cat, because she won't know anybody there.\n\nEach of them tries at least two different ways. Neither of them is silly or cruel. Start with the cat carrier on the table. You may stop before it is settled.\n\n---\n\n" }
+      { id: "c", t: "One tree, two gardens", min: 18, tool: "desk",
+        give: "Two friends, one tree, both reasons and the place", vary: "The MOVES only: about 200 words in which each of them tries at least twice",
+        setup: "Write one scene, about 200 words.\n\nWho: Chiyo and Emi, both 17, best friends who live next door to each other.\nWhere: under an old persimmon tree between their two gardens. A man is coming to cut it down at eight tomorrow morning.\nThe one thing: the tree.\nChiyo wants the tree to stay, because her mother planted it, and nothing else in the garden was hers.\nEmi wants the tree gone, because its roots have broken the path, and her grandfather has fallen there twice.\n\nEach of them tries at least two different ways. Neither of them is silly or cruel. Start with the red ribbon that the man has tied round the trunk. You may stop before it is settled.\n\n---\n\n" }
     ],
     check: { skill: "Two wants that can't both come true, with a reason behind each", rows: ["If one person gets what they want, does the other lose what they want?", "Does each person have a reason you could say out loud and mean?"],
       good: "One side will come out stronger, because you will have a favourite. That's normal. Pass if both wants can't come true, and each person has a reason you could say out loud and mean. Ignore who wins, and whether the scene ends well.",
