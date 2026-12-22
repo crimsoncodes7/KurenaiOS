@@ -460,6 +460,23 @@ step("N · Art units 1–3: the sketchbook, Momentum, and pictures that match th
   assert(app.errors.length === 0, "errors: " + app.errors.join(" | "));
 });
 
+step("O · Design 4 shows the colours it names: a chip per code, the words unchanged", async (app) => {
+  const K = app.window.KOS, doc = app.window.document;
+  K.store.setStatus(SID, "D4.1", "started");
+  const ui = K.store.state.ui.creatives = K.store.state.ui.creatives || {};
+  const pages = K.creatives.pagesOf("D4.1"), i = pages.findIndex((p) => p.t === "The number");
+  ui.page = Object.assign({}, ui.page || {}, { "D4.1": i });
+  K.show("ref", { subject: SID, ref: "D4.1" }); await app.settle();
+  const ex = doc.querySelector('[data-ui~="cr.example"] blockquote'), chips = [...ex.querySelectorAll('[data-ui~="cr.colour"]')];
+  const text = pages[i].blocks.filter((b) => b.ex)[0].ex.text;
+  assert(ex.textContent === text.split("\n\n").join(""), "the words are as written");
+  assert(chips.length === (text.match(/#[0-9A-F]{6} on #[0-9A-F]{6}/g) || []).length && chips.length > 0, "one chip a pair: " + chips.length);
+  assert(chips[0].getAttribute("style") === "--ink: #000000; --on: #FFFFFF" && chips[0].getAttribute("data-pair") === "on" && chips[0].getAttribute("aria-hidden") === "true", "text on its background: " + chips[0].outerHTML);
+  K.show("ref", { subject: SID, ref: "D3.1" }); await app.settle();
+  assert(!doc.querySelector('[data-ui~="cr.colour"]'), "a page that names no colour gets none");
+  assert(app.errors.length === 0, "errors: " + app.errors.join(" | "));
+});
+
 (async () => {
   let failed = 0;
   const app = await boot();
