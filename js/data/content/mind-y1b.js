@@ -407,14 +407,14 @@
     ],
     map: { claims: ["Mika's second statement is weak evidence against the caretaker.", "What it adds could have come from somewhere other than the hall.", "The red toolbox was in the class chat that same evening.", "At first she said that she hadn't seen a face.", "She is 100% certain now.", "She became certain only after the head said \"well done\"."],
       model: [{ t: 0, j: null, d: 0 }, { t: 1, j: "because", d: 1 }, { t: 2, j: "because", d: 2 }, { t: 3, j: "because", d: 1 }, { t: 4, j: "but", d: 1 }, { t: 5, j: "but", d: 2 }] },
-    synthesis: { q: "The head says: \"Her second statement is fuller, and she's certain. I'm going to act on it.\" Write a short reply in a few bullets. Which statement deserves more weight, and why? How did the second one get fuller and surer? What should happen next?",
+    synthesis: { q: "The head says: \"Her second statement is fuller, and she's certain. I'm going to act on it.\" Write a short reply in a few bullets. Which statement deserves more weight, and why? What could she hardly have taken in at the time? How did the second one get fuller and surer, if she isn't lying? What should happen next?",
       rubric: [
         { t: "Gives the first statement more weight, and says why: it came sooner, and before anyone had suggested anything", concept: "forgetting-curve", rung: "Explain" },
         { t: "Traces at least one added detail to where it probably came from: the chat, the photo or how things usually look", concept: "misinformation-effect", rung: "Explain" },
         { t: "Explains why 100% now means less than 50% did then", concept: "confidence-accuracy", rung: "Explain" },
         { t: "Says what Mika could hardly have stored while she was counting and answering messages", concept: "attention", rung: "Explain" },
         { t: "Is fair to her: she isn't lying, and part of what she says, such as the grey coat, may well be right", concept: "reconstruction", rung: "Evaluate" },
-        { t: "Suggests a next step that doesn't lean on her memory, and that could also clear the caretaker", concept: "source-confusion", rung: "Evaluate" }] }
+        { t: "Suggests a next step that doesn't lean on her memory, since his face may feel right only because of Tuesday's photo", concept: "source-confusion", rung: "Evaluate" }] }
   });
 
   M.spine();
