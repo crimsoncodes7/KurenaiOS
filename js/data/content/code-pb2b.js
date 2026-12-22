@@ -1109,4 +1109,521 @@ for epoch in range(1, epochs + 1):
       return { prompt: "Early stopping with a patience of 2. What does this print?", src: "best, waited = 9.0, 0\nfor epoch, val in enumerate([" + L.join(", ") + "], start=1):\n    if val < best:\n        best, kept, waited = val, epoch, 0\n    else:\n        waited += 1\n        if waited == 2:\n            break\nprint(epoch, kept, best)", why: "Epochs 3 and 4 are no better than epoch 2, so it stops there and never sees epoch 5." }; } }
   } });
 
+
+  /* ================================================================
+     PB2.7 Convolutional networks
+     ================================================================ */
+  K.add({ concepts: {
+    "ml-conv": { name: "Convolution", lesson: "PB2.7", about: "a small filter slid over an image" },
+    "ml-pool": { name: "Stride, padding and pooling", lesson: "PB2.7", about: "the size that comes out" },
+    "ml-shared": { name: "Shared weights", lesson: "PB2.7", about: "why a filter needs so few numbers" }
+  } });
+
+  /* convolution, pooling and a text picture, shared by the listings */
+  var CONV = P`
+import numpy as np
+
+
+def conv(image, kernel, stride=1, padding=0):
+    """Slide the kernel over the image; one number for each place."""
+    image = np.pad(image, padding)
+    k = len(kernel)
+    rows = (image.shape[0] - k) // stride + 1
+    cols = (image.shape[1] - k) // stride + 1
+    out = np.zeros((rows, cols))
+    for r in range(rows):
+        for c in range(cols):
+            top, left = r * stride, c * stride
+            patch = image[top:top + k, left:left + k]
+            out[r, c] = (patch * kernel).sum()
+    return out
+
+
+def pool(image, size=2):
+    """The largest value in each size x size block."""
+    rows, cols = image.shape[0] // size, image.shape[1] // size
+    blocks = image[:rows * size, :cols * size]
+    return blocks.reshape(rows, size, cols, size).max(axis=(1, 3))
+
+
+def read(text):
+    """A picture drawn with # and . as an array of 1s and 0s."""
+    return np.array([[float(ch == "#") for ch in line]
+                     for line in text.split()])
+
+
+def show(a):
+    for row in a:
+        print("".join("#" if v > 0 else "-" if v < 0 else "." for v in row))
+
+
+SQUARE = read("""
+........
+..####..
+..####..
+..####..
+..####..
+........
+""")
+UPRIGHT = np.array([[-1.0, 0, 1], [-1, 0, 1], [-1, 0, 1]])
+LEVEL = UPRIGHT.T
+`;
+  var CF = { "conv.py": CONV };
+
+  K.lesson("PB2.7", {
+    notes: [
+      page("The problem it solves"),
+      { ul: [
+        "A dense layer joins every pixel to every unit. For a 200 × 200 photo and 100 units, that is 4 million weights in the first layer.",
+        "It also has no idea that pixels have neighbours. A shape learned in one corner means nothing in another.",
+        "A **convolutional network** (CNN) looks for small patterns, and looks for the same ones **everywhere**."
+      ] },
+      page("Core idea"),
+      { ul: [
+        "A **filter** (or **kernel**) is a small grid of weights, often 3 × 3.",
+        "Lay it on a patch of the image. Multiply each pair of numbers and add them up. That is one output number.",
+        "Slide it along and do it again. The grid of answers is a **feature map**: it is large where the patch looks like the filter."
+      ] },
+      run("patch", "one place: multiply and add", P`
+import numpy as np
+
+patch = np.array([[0, 1, 1],
+                  [0, 1, 1],
+                  [0, 1, 1]])
+kernel = np.array([[-1, 0, 1],
+                   [-1, 0, 1],
+                   [-1, 0, 1]])
+print(patch * kernel)
+print((patch * kernel).sum())`),
+      { ul: [ "This filter takes the left column from the right. It gives 3 here, where dark turns to bright, and 0 on a flat patch." ] },
+      run("edges", "slid over a whole picture", P`
+from conv import conv, show, SQUARE, UPRIGHT, LEVEL
+
+show(SQUARE)
+print("upright edges")
+show(conv(SQUARE, UPRIGHT))
+print("level edges")
+show(conv(SQUARE, LEVEL))`, "", CF),
+      { ul: [
+        "`#` is a positive answer, `-` negative, `.` zero. The square is bright on dark.",
+        "The first filter found the left and right sides, with opposite signs. The second found the top and the bottom.",
+        "In a CNN nobody writes these filters. They are weights, and training finds them."
+      ] },
+      page("Rules"),
+      { ul: [
+        "`conv` for one place: `(patch * kernel).sum()`. Then usually a bias, then ReLU.",
+        "**Stride**: how far the filter moves each time. 2 gives about half the size.",
+        "**Padding**: rings of zeros added round the image, so the edges are covered.",
+        "Output size, each way: `(n + 2 * padding - k) // stride + 1`.",
+        "A 3 × 3 filter with padding 1 and stride 1 keeps the size.",
+        "**Pooling** shrinks a map by keeping the largest value of each block. It has no weights."
+      ] },
+      run("size", "the formula against the real thing", P`
+import numpy as np
+from conv import conv
+
+
+def size(n, k, stride=1, padding=0):
+    return (n + 2 * padding - k) // stride + 1
+
+
+image = np.ones((8, 8))
+for k, stride, padding in [(3, 1, 0), (3, 1, 1), (3, 2, 1), (5, 1, 0)]:
+    out = conv(image, np.ones((k, k)), stride, padding)
+    print(f"k={k} stride={stride} padding={padding}:",
+          size(8, k, stride, padding), out.shape)`, "", CF),
+      page("Variations"),
+      { h: "The loops themselves" },
+      { code: { lang: "python", cap: "conv.py, beside the listings", src: CONV } },
+      { h: "Pooling" },
+      run("pool", "the largest of each 2 × 2 block", P`
+import numpy as np
+from conv import pool
+
+a = np.array([[1.0, 0, 2, 3],
+              [4, 0, 0, 1],
+              [0, 0, 5, 0],
+              [0, 6, 0, 0]])
+print(pool(a))
+nudged = np.array([[0.0, 1, 3, 2],
+                   [0, 4, 1, 0],
+                   [0, 0, 0, 5],
+                   [6, 0, 0, 0]])
+print(np.array_equal(pool(a), pool(nudged)))`, "", CF),
+      { ul: [
+        "It says \"the pattern is somewhere in this block\" and forgets exactly where.",
+        "In the second grid, values moved **inside** their blocks and the answer stayed the same. A move across a block's edge would change it."
+      ] },
+      { h: "Move the picture, and the map moves too" },
+      run("shift", "the same answers, one column along", P`
+import numpy as np
+from conv import conv, SQUARE, UPRIGHT
+
+moved = np.roll(SQUARE, 1, axis=1)
+a = conv(SQUARE, UPRIGHT)
+b = conv(moved, UPRIGHT)
+print(np.array_equal(a[:, :-1], b[:, 1:]))
+
+weights = np.random.default_rng(0).normal(size=SQUARE.size)
+print(f"{weights @ SQUARE.ravel():.2f} {weights @ moved.ravel():.2f}")`, "", CF),
+      { ul: [ "The last line is one dense unit. For it, the moved square is simply a different input." ] },
+      { h: "Count the weights" },
+      run("count", "shared weights against a dense layer", P`
+def dense(inputs, outputs):
+    return inputs * outputs + outputs          # weights + biases
+
+
+def conv_layer(channels_in, channels_out, k):
+    return channels_in * channels_out * k * k + channels_out
+
+
+for side in [8, 28, 200]:
+    print(f"{side}x{side}: dense {dense(side * side, 16):,}",
+          f"conv {conv_layer(1, 16, 3):,}")`),
+      { ul: [
+        "Sixteen 3 × 3 filters are 16 × 9 weights and 16 biases, whatever the size of the image.",
+        "Each filter's nine weights are used at every place. That is what **shared** means.",
+        "Fewer weights: less to learn, and less room to overfit. Not less arithmetic: the filter still visits every place."
+      ] },
+      { h: "Channels" },
+      { ul: [
+        "A colour image has three **channels**: red, green and blue. A layer with 16 filters gives 16 channels.",
+        "A filter covers **all** the channels coming in. Its results for them are added into one map."
+      ] },
+      run("channels", "one filter over three channels", P`
+import numpy as np
+from conv import conv
+
+image = np.ones((3, 5, 5))              # channels, rows, columns
+image[1] = 2
+kernel = np.stack([np.full((3, 3), v) for v in (1.0, 0.0, -1.0)])
+
+maps = [conv(image[c], kernel[c]) for c in range(3)]
+out = sum(maps)
+print([m[0, 0].item() for m in maps], out.shape, out[0, 0])`, "", CF),
+      { h: "Learn a filter" },
+      run("learn", "gradient descent finds the edge filter by itself", P`
+import numpy as np
+from conv import conv, UPRIGHT
+
+rng = np.random.default_rng(0)
+images = rng.random((20, 8, 8))
+wanted = np.array([conv(im, UPRIGHT) for im in images])
+
+view = np.lib.stride_tricks.sliding_window_view
+patches = view(images, (3, 3), axis=(1, 2)).reshape(-1, 9)
+target = wanted.ravel()
+
+kernel = np.zeros(9)
+for step in range(400):
+    error = patches @ kernel - target
+    kernel -= 0.3 * 2 / len(target) * patches.T @ error
+print(patches.shape)
+print(np.abs(kernel.reshape(3, 3) - UPRIGHT).max() < 0.01)`, "", CF),
+      { ul: [
+        "We gave it pictures and the maps we wanted, never the filter.",
+        "`sliding_window_view` lists every patch without a loop. Then a convolution is only `patches @ kernel`, and you know its gradient."
+      ] },
+      { h: "In PyTorch" },
+      { code: { lang: "python", cap: "follow the shapes (your own computer)", src: P`
+import torch
+from torch import nn
+
+torch.manual_seed(0)
+x = torch.zeros(32, 1, 8, 8)            # batch, channels, rows, columns
+layers = [
+    nn.Conv2d(1, 16, kernel_size=3, padding=1), nn.ReLU(),
+    nn.MaxPool2d(2),
+    nn.Conv2d(16, 32, kernel_size=3, padding=1), nn.ReLU(),
+    nn.MaxPool2d(2),
+    nn.Flatten(),
+    nn.Linear(32 * 2 * 2, 10),
+]
+for layer in layers:
+    x = layer(x)
+    n = sum(p.numel() for p in layer.parameters())
+    print(f"{type(layer).__name__:<10}{str(tuple(x.shape)):<17}{n:>5}")` } },
+      sh("output", "Conv2d    (32, 16, 8, 8)     160\nReLU      (32, 16, 8, 8)       0\nMaxPool2d (32, 16, 4, 4)       0\nConv2d    (32, 32, 4, 4)    4640\nReLU      (32, 32, 4, 4)       0\nMaxPool2d (32, 32, 2, 2)       0\nFlatten   (32, 128)            0\nLinear    (32, 10)          1290"),
+      { ul: [
+        "The usual pattern: convolution, ReLU, pool, repeat. The maps get smaller and more numerous, and one dense layer decides at the end.",
+        "The dense layer needs the number of values left: 32 maps of 2 × 2."
+      ] },
+      { h: "Dense against CNN" },
+      { code: { lang: "python", cap: "made-up pictures: a short line somewhere, level or upright, in noise", src: P`
+import numpy as np
+import torch
+from torch import nn
+
+
+def pictures(n, seed):
+    rng = np.random.default_rng(seed)
+    X = rng.normal(0, 0.4, (n, 1, 12, 12))
+    y = rng.integers(0, 2, n)
+    for i in range(n):
+        r, c = rng.integers(0, 8, 2)
+        if y[i]:
+            X[i, 0, r:r + 5, c] += 1        # upright
+        else:
+            X[i, 0, r, c:c + 5] += 1        # level
+    return torch.tensor(X, dtype=torch.float32), torch.tensor(y)
+
+
+X, y = pictures(400, seed=1)
+X_test, y_test = pictures(2000, seed=2)
+
+torch.manual_seed(0)
+dense = nn.Sequential(nn.Flatten(), nn.Linear(144, 32), nn.ReLU(),
+                      nn.Linear(32, 2))
+cnn = nn.Sequential(nn.Conv2d(1, 8, 3, padding=1), nn.ReLU(),
+                    nn.MaxPool2d(2),
+                    nn.Conv2d(8, 8, 3, padding=1), nn.ReLU(),
+                    nn.AdaptiveMaxPool2d(1), nn.Flatten(),
+                    nn.Linear(8, 2))
+
+for name, model in [("dense", dense), ("cnn", cnn)]:
+    optimiser = torch.optim.Adam(model.parameters(), lr=0.01)
+    for step in range(150):
+        loss = nn.functional.cross_entropy(model(X), y)
+        optimiser.zero_grad()
+        loss.backward()
+        optimiser.step()
+    with torch.no_grad():
+        train = (model(X).argmax(1) == y).float().mean().item()
+        test = (model(X_test).argmax(1) == y_test).float().mean().item()
+    size = sum(p.numel() for p in model.parameters())
+    print(f"{name:<6}{size:>5} weights  train {train:.2f}  test {test:.2f}")` } },
+      sh("output", "dense  4706 weights  train 1.00  test 0.63\ncnn     682 weights  train 1.00  test 0.98"),
+      { ul: [
+        "`AdaptiveMaxPool2d(1)` keeps the strongest answer of each map, wherever it was.",
+        "The dense net learned its training pictures by heart. The CNN, with far fewer weights, does much better on new ones.",
+        "Fair warning: this job was made to suit a CNN, since the line can be anywhere. On a table of ages and prices, neighbours mean nothing, and a CNN has no advantage."
+      ] },
+      page("Under the hood"),
+      { ul: [
+        "In mathematics, **convolution** flips the kernel first. Deep-learning libraries do not; strictly, theirs is **cross-correlation**. When the weights are learned, it makes no difference."
+      ] },
+      run("flip", "NumPy's convolve flips; correlate does not", P`
+import numpy as np
+
+signal = np.array([0, 0, 1, 2, 3])
+kernel = np.array([-1, 0, 1])
+print(np.correlate(signal, kernel, mode="valid"))
+print(np.convolve(signal, kernel, mode="valid"))
+print(np.convolve(signal, kernel[::-1], mode="valid"))`),
+      { ul: [ "The first layer sees 3 × 3 pixels. A second 3 × 3 layer sees 3 × 3 of **those**, so 5 × 5 pixels. This is its **receptive field**: deeper layers see larger shapes." ] },
+      run("field", "which pixels can reach one answer two layers up", P`
+import numpy as np
+from conv import conv, show
+
+ones = np.ones((3, 3))
+reached = np.zeros((9, 9))
+for r in range(9):
+    for c in range(9):
+        dot = np.zeros((9, 9))
+        dot[r, c] = 1
+        reached[r, c] = conv(conv(dot, ones), ones)[2, 2]
+show(reached)`, "", CF),
+      page("Pitfalls"),
+      { h: "A slice never closed — SyntaxError" },
+      run("pit-close", "two ranges, one bracket", P`
+image = [[1, 2], [3, 4]]
+patch = image[0:2
+print(patch)`),
+      { h: "Sliding off the edge — ValueError" },
+      run("pit-edge", "the last patch is too narrow", P`
+import numpy as np
+
+row, kernel = np.arange(5.0), np.array([-1.0, 0.0, 1.0])
+for start in range(5):
+    print((row[start:start + 3] * kernel).sum())`),
+      { ul: [ "There are `n - k + 1` places, not `n`." ] },
+      { h: "Subtracting bytes" },
+      run("pit-uint8", "image files hold uint8, which wraps round", P`
+import numpy as np
+
+row = np.array([10, 200, 30], dtype=np.uint8)
+print(row[1:] - row[:-1])
+wide = row.astype(np.float32)
+print(wide[1:] - wide[:-1])`),
+      { h: "Cutting off a border of zero" },
+      run("pit-border", "-0 is 0, so nothing is left", P`
+import numpy as np
+
+a = np.ones((4, 4))
+for border in (1, 0):
+    print(border, a[border:-border, border:-border].shape)`),
+      { ul: [ "Use `a[border:len(a) - border]`." ] },
+      { h: "Channels last" },
+      run("pit-channels", "reshape does not reorder; transpose does", P`
+import numpy as np
+
+photo = np.zeros((4, 6, 3))             # rows, columns, channels
+photo[:, :, 0] = 1                      # all red
+wrong = photo.reshape(3, 4, 6)
+right = photo.transpose(2, 0, 1)
+print(wrong.shape, wrong.mean(axis=(1, 2)).round(2))
+print(right.shape, right.mean(axis=(1, 2)))`),
+      { ul: [ "Image files give channels **last**; PyTorch wants them **first**. Both shapes look right, but only one still has its red channel." ] },
+      { h: "The wrong number of inputs to the dense layer" },
+      { code: { lang: "python", cap: "the commonest CNN error", src: P`
+import torch
+from torch import nn
+
+model = nn.Sequential(nn.Conv2d(1, 16, 3), nn.MaxPool2d(2),
+                      nn.Flatten(), nn.Linear(16 * 4 * 4, 10))
+try:
+    model(torch.zeros(1, 1, 8, 8))
+except RuntimeError as err:
+    print(err)` } },
+      sh("output", "addmm: mat1 and mat2 shapes cannot be multiplied (1x144 and 256x10)"),
+      { ul: [ "No padding: 8 becomes 6, then 3 after the pool. The layer needs 16 × 3 × 3 = 144." ] },
+      page("Connections"),
+      { ul: [
+        "**Back:** PB1.4 — the gradient used in *learn a filter*. PB2.6 — the training loop, unchanged.",
+        "**Maths:** each output is a scalar product of two lists of numbers: the patch and the filter.",
+        "**Computer Science:** an n × n image and a k × k filter need about n² × k² multiplications.",
+        "**Next:** PB2.8 reads handwritten digits with one."
+      ] },
+      page("Good practice"),
+      { ul: [
+        "Print the shape after each layer once, before training.",
+        "Start with 3 × 3 filters, padding 1, and a 2 × 2 pool.",
+        "Train a small dense net first. If the CNN does not beat it, find out why.",
+        "Try your convolution on a tiny picture whose answer you can work out."
+      ] },
+      page("Practise"),
+      { ul: [ "**Tasks:** *Size it up* and *Slide a filter*." ] },
+      page("Quick reference"),
+      { table: { head: ["Job", "NumPy", "PyTorch"], rows: [
+        ["one place", "`(patch * kernel).sum()`", "—"],
+        ["a layer", "loops over the places", "`nn.Conv2d(1, 16, 3, padding=1)`"],
+        ["output size", "`(n + 2*p - k) // s + 1`", "the same"],
+        ["pad", "`np.pad(image, 1)`", "`padding=1`"],
+        ["pool", "`a.reshape(r, 2, c, 2).max(axis=(1, 3))`", "`nn.MaxPool2d(2)`"],
+        ["weights", "`c_in * c_out * k * k + c_out`", "`sum(p.numel() for p in layer.parameters())`"],
+        ["channels first", "`photo.transpose(2, 0, 1)`", "`t.permute(2, 0, 1)`"],
+        ["to a row", "`a.reshape(n, -1)`", "`nn.Flatten()`"]
+      ] } }
+    ],
+    practice: {
+      predict: [
+        { id: "p1", src: P`
+import numpy as np
+
+row = np.array([0, 0, 5, 5, 0])
+kernel = np.array([-1, 1])
+print([int((row[i:i + 2] * kernel).sum()) for i in range(4)])`, why: "Right minus left at each place: flat gives 0, the rise 5 and the fall -5.", concepts: ["ml-conv"] },
+        { id: "p2", src: P`
+n = 28
+for k, stride, padding in [(3, 1, 1), (2, 2, 0), (5, 1, 0)]:
+    n = (n + 2 * padding - k) // stride + 1
+    print(n)`, why: "Padding 1 keeps 28, a stride of 2 halves it to 14, and a filter of 5 takes off 4.", concepts: ["ml-pool"] }
+      ],
+      fill: [ { id: "f1", q: "Eight filters of 3 × 3 over 4 channels. Fill the gap to count their biases too.", src: "c_in, c_out, k = 4, 8, 3\nprint(c_in * c_out * k * k + @@)", out: "296", answer: "c_out", concepts: ["ml-shared"] } ],
+      bug: [ { id: "b1", q: "It should print one answer for each full place: [2, 2, 2].", src: "row = [1, 2, 3, 4, 5]\nprint([row[i + 2] - row[i] for i in range(len(row) - 3)])", out: "[2, 2, 2]", fixedText: "prints [2, 2, 2]", why: "There are n - k + 1 places: 5 - 3 + 1 = 3.", concepts: ["ml-conv"] } ]
+    },
+    flashcards: [
+      ["What does a filter do at one place?", "Multiplies each weight by the pixel under it and adds the results."],
+      ["What is the output size of a convolution?", "`(n + 2 * padding - k) // stride + 1`, each way."],
+      ["Why does a CNN need so few weights?", "Each filter's weights are shared by every place in the image."],
+      ["What does max pooling keep?", "The largest value of each block. It has no weights."],
+      ["What is a feature map?", "The grid of answers from sliding one filter over the image."],
+      ["In what order does PyTorch want an image batch?", "Batch, channels, rows, columns."],
+      ["Where do a CNN's filters come from?", "Training. They start random and gradient descent changes them."]
+    ],
+    quiz: [
+      { q: "A 32 × 32 image, a 5 × 5 filter, stride 1, no padding. What size is the map?", opts: ["32 × 32", "28 × 28", "27 × 27", "16 × 16"], ans: 1, why: "32 − 5 + 1 = 28." },
+      { q: "The image doubles in width and height. How many weights does a convolutional layer now have?", opts: ["Four times as many", "Twice as many", "Half as many", "The same number"], ans: 3, why: "The weights belong to the filter, not to the image." },
+      { q: "Which data gains least from convolutions?", opts: ["A table of ages", "A photograph", "A scanned page", "A sound recording"], ans: 0, why: "Its neighbouring columns have no natural order, so there is no local pattern to slide over." },
+      { q: "What does padding of 1 do for a 3 × 3 filter with stride 1?", opts: ["Doubles the size", "Adds more weights", "Keeps the size", "Picks the largest value"], ans: 2, why: "n + 2 − 3 + 1 = n." }
+    ]
+  });
+
+  K.add({ tasks: {
+    "PB2.7-size": { lesson: "PB2.7", title: "Size it up", tier: "warm-up", minutes: 15, concepts: ["ml-pool", "ml-shared"], requires: ["py-fstring"],
+      statement: ["Follow an image through a network, on paper as a designer would.", "The first line is `channels size`: a square image. Each line after it is a layer:", { ul: [
+        "`conv filters k stride padding`: square filters over every channel coming in, each with one bias. The channels become `filters`.",
+        "`pool k`: blocks of k × k that do not overlap. A part block at the end is dropped. No weights.",
+        "`dense units`: every value left joins every unit, with one bias a unit. The result has `units` channels of size 1."
+      ] }, "After each layer print its name, the channels, the size and its number of weights (biases included), then a last line `total` with the sum."],
+      starter: "import sys\n\nlines = sys.stdin.read().split(\"\\n\")\nchannels, size = map(int, lines[0].split())\n",
+      examples: [{ stdin: "1 8\nconv 16 3 1 1\npool 2\nconv 32 3 1 1\npool 2\ndense 10", out: "conv 16 8 160\npool 16 4 0\nconv 32 4 4640\npool 32 2 0\ndense 10 1 1290\ntotal 6090" }],
+      hidden: [{ stdin: "3 32\nconv 6 5 1 0\npool 2\nconv 16 5 1 0\npool 2\ndense 120\ndense 10", out: "conv 6 28 456\npool 6 14 0\nconv 16 10 2416\npool 16 5 0\ndense 120 1 48120\ndense 10 1 1210\ntotal 52202" }, { stdin: "1 7\nconv 4 3 2 1\npool 3", out: "conv 4 4 40\npool 4 1 0\ntotal 40" }],
+      hints: ["Keep three variables: channels, size and the total.", "conv: weights = channels * filters * k * k + filters, worked out before channels changes.", "dense: inputs = channels * size * size; weights = inputs * units + units; then channels = units and size = 1."],
+      answer: P`
+import sys
+
+lines = sys.stdin.read().strip().split("\n")
+channels, size = map(int, lines[0].split())
+total = 0
+for line in lines[1:]:
+    kind, *rest = line.split()
+    numbers = [int(v) for v in rest]
+    weights = 0
+    if kind == "conv":
+        filters, k, stride, padding = numbers
+        weights = channels * filters * k * k + filters
+        channels = filters
+        size = (size + 2 * padding - k) // stride + 1
+    elif kind == "pool":
+        size //= numbers[0]
+    else:
+        units = numbers[0]
+        weights = channels * size * size * units + units
+        channels, size = units, 1
+    total += weights
+    print(kind, channels, size, weights)
+print("total", total)` },
+    "PB2.7-slide": { lesson: "PB2.7", title: "Slide a filter", tier: "core", minutes: 30, concepts: ["ml-conv", "ml-pool"], requires: ["np-array"],
+      statement: ["Write convolution, ReLU and pooling yourself.", "The first line is `stride padding`. Then come three rows of three numbers, the filter. The rest is a picture drawn with `#` (1) and `.` (0).", { ul: [
+        "Pad the picture with zeros, then slide the filter. Do not flip it.",
+        "Print the map: one row a line, whole numbers separated by spaces.",
+        "Set the negative answers to 0, then take the largest of each 2 × 2 block, dropping any part block. Print a blank line, then that grid."
+      ] }],
+      starter: "import sys\n\nimport numpy as np\n\nlines = sys.stdin.read().split(\"\\n\")\n",
+      examples: [{ stdin: "1 0\n-1 0 1\n-1 0 1\n-1 0 1\n......\n..##..\n..##..\n..##..\n......", out: "2 2 -2 -2\n3 3 -3 -3\n2 2 -2 -2\n\n3 0" }],
+      hidden: [{ stdin: "1 1\n0 1 0\n1 -4 1\n0 1 0\n####\n#..#\n####", out: "-2 -2 -2 -2\n-2 3 3 -2\n-2 -2 -2 -2\n\n3 3" }, { stdin: "2 1\n1 2 3\n4 5 6\n7 8 9\n#...#\n.#...\n..#..\n....#\n#....", out: "14 7 5\n3 6 8\n5 0 2\n\n14" }],
+      hints: ["np.pad(picture, padding) adds the rings of zeros.", "There are (n + 2 * padding - 3) // stride + 1 places each way; the patch starts at r * stride, c * stride.", "np.maximum(0, out) is ReLU. Cut the map to an even size, then take the maximum of out[r:r + 2, c:c + 2] in steps of 2."],
+      answer: P`
+import sys
+
+import numpy as np
+
+lines = sys.stdin.read().strip().split("\n")
+stride, padding = map(int, lines[0].split())
+kernel = np.array([line.split() for line in lines[1:4]], dtype=int)
+picture = np.array([[int(ch == "#") for ch in line] for line in lines[4:]])
+
+picture = np.pad(picture, padding)
+rows = (picture.shape[0] - 3) // stride + 1
+cols = (picture.shape[1] - 3) // stride + 1
+out = np.zeros((rows, cols), dtype=int)
+for r in range(rows):
+    for c in range(cols):
+        top, left = r * stride, c * stride
+        out[r, c] = (picture[top:top + 3, left:left + 3] * kernel).sum()
+for row in out:
+    print(*row)
+
+print()
+out = np.maximum(0, out)
+for r in range(0, rows - 1, 2):
+    print(*[out[r:r + 2, c:c + 2].max() for c in range(0, cols - 1, 2)])` }
+  } });
+
+  K.add({ cards: {
+    "pb27-size": { lesson: "PB2.7", kind: "write", concepts: ["ml-pool"], vary: function (r) {
+      var n = 8 + r(40), k = pick(r, [3, 5, 7]), s = 1 + r(2), p = r(3);
+      function f(n, k, s, p) { return String(Math.floor((n + 2 * p - k) / s) + 1); }
+      return { prompt: "The input is `n k stride padding` for a square image and filter. Print the size of the map.", starter: "n, k, stride, padding = map(int, input().split())\n",
+        cases: [{ stdin: [n, k, s, p].join(" "), out: f(n, k, s, p) }, { stdin: "8 3 2 1", out: "4" }, { stdin: "32 5 1 0", out: "28" }],
+        answer: "n, k, stride, padding = map(int, input().split())\nprint((n + 2 * padding - k) // stride + 1)" }; } },
+    "pb27-slide": { lesson: "PB2.7", kind: "predict", concepts: ["ml-conv"], vary: function (r) {
+      var row = some(r, 5, 0, 5), k = pick(r, [[-1, 1], [1, 1], [1, -1], [2, 1]]);
+      return { prompt: "What does this print?", src: "import numpy as np\n\nrow = np.array([" + row.join(", ") + "])\nkernel = np.array([" + k.join(", ") + "])\nfor i in range(4):\n    print((row[i:i + 2] * kernel).sum())", why: "At each place: left × " + k[0] + " plus right × " + k[1] + "." }; } },
+    "pb27-weights": { lesson: "PB2.7", kind: "predict", concepts: ["ml-shared"], vary: function (r) {
+      var side = pick(r, [8, 10, 20]), f = pick(r, [4, 5, 10]);
+      return { prompt: "A dense layer against a layer of 3 × 3 filters. What does this print?", src: "side, units = " + side + ", " + f + "\nprint(side * side * units + units)\nprint(3 * 3 * units + units)", why: "Dense: every one of " + side * side + " pixels to every unit. The filters: 9 weights and a bias each, whatever the image size." }; } }
+  } });
+
 })();
