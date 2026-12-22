@@ -346,7 +346,9 @@
       C4: { title: "A small service, tested", where: "rider" },
       /* a track's capstone: no stage; the last part's Rider project is its build */
       CT1: { title: "The Planner goes online", where: "rider", track: "T1" },
-      CT2: { title: "The Planner on the desktop", where: "rider", track: "T2" }
+      CT2: { title: "The Planner on the desktop", where: "rider", track: "T2" },
+      /* capstone 2 again, in Python, on its own cases (docs/python-plan.md) */
+      CPY: { title: "The gradebook, in Python", where: "python", track: "PY" }
     },
     /* optional modules that go further into a core unit (plan §3.2) */
     DEEPENING: [

@@ -98,6 +98,9 @@ def _describe(e, folder):
         line = e.lineno or 0
     return {"code": name, "msg": last or name, "line": line, "trace": "".join(te.format()).rstrip()}
 
+_AT_START = {"sys", "builtins", "abc", "codecs", "encodings", "io", "os", "posixpath", "site", "stat", "time", "zipimport", "marshal", "posix", "genericpath", "main"}
+
+
 def kurenai_run(text):
     req = json.loads(text)
     files = req.get("files") or []
@@ -109,7 +112,7 @@ def kurenai_run(text):
     before = set(sys.modules)
     shown, only = [], []
     res = {"ok": False, "stdout": "", "steps": 0, "ms": 0, "error": None}
-    state, off = {"n": 0, "why": None}, None
+    state, off, shadowed = {"n": 0, "why": None}, None, {}
     t0 = time.perf_counter()
     try:
         for name, body in (req.get("fs") or {}).items():
@@ -123,6 +126,11 @@ def kurenai_run(text):
                     h.write(f.get("src") or "")
         src = main.get("src") or ""
         given = {n for n in os.listdir(folder)}
+        # a file beside main.py hides a library module of the same name, as it
+        # does for a fresh python3; the few modules Python starts with stay
+        for n in {g[:-3] if g.endswith(".py") else g for g in given} - _AT_START:
+            for m in [m for m in sys.modules if m == n or m.startswith(n + ".")]:
+                shadowed[m] = sys.modules.pop(m)
         with open(os.path.join(folder, "main.py"), "w", encoding="utf-8", newline="") as h:
             h.write(src)
         os.chdir(folder)
@@ -191,9 +199,10 @@ def kurenai_run(text):
             sys.modules["__main__"] = saved[8]
         sys.dont_write_bytecode = saved[9]
         for n in list(sys.modules):
-            f = getattr(sys.modules[n], "__file__", None) if n not in before else None
+            f = getattr(sys.modules[n], "__file__", None) if n not in before or n in shadowed else None
             if f and f.startswith(folder):
                 del sys.modules[n]
+        sys.modules.update(shadowed)
         if "decimal" in sys.modules:
             d = sys.modules["decimal"]; d.setcontext(d.Context())
         if "logging" in sys.modules:

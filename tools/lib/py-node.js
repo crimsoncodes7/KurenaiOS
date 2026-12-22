@@ -48,7 +48,7 @@ async function loadPy(opts) {
 /* the reference: a real `python3 main.py`, many at a time */
 function nativeRuns(list) {
   return pyBatch(String.raw`
-import sys, os, json, subprocess, tempfile, shutil
+import sys, os, re, json, subprocess, tempfile, shutil
 from concurrent.futures import ThreadPoolExecutor
 def one(p):
     d = tempfile.mkdtemp(prefix="kpy-")
@@ -63,8 +63,10 @@ def one(p):
             return {"ok": False, "stdout": "", "err": "TIMEOUT"}
         err = None
         if r.returncode and "Traceback" in r.stderr or (r.returncode and "Error:" in r.stderr):
-            last = [l for l in r.stderr.strip().split("\n") if l and not l[0].isspace()][-1]
-            err = last.split(":")[0].split(".")[-1].strip()
+            # the last "Name: words" line; a note may follow it (3.11+)
+            last = [m.group(1) for m in (re.match(r"([\w.]+)(?::|$)", l) for l in r.stderr.strip().split("\n")) if m]
+            named = [n for n in last if re.search(r"(Error|Exception|Exit|Iteration|Interrupt|Warning)$", n)] or last
+            err = named[-1].split(".")[-1]
         return {"ok": err is None, "stdout": r.stdout, "err": err, "stderr": r.stderr}
     finally:
         shutil.rmtree(d, ignore_errors=True)

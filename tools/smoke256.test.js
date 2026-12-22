@@ -43,9 +43,13 @@ step("A · the harness", async () => {
     { src: "while True:\n    try:\n        1 / 0\n    except:\n        pass" },
     { src: "import builtins, random\nbuiltins.print_twice = 1\nleft_over = 5\nopen('left.txt', 'w').write('x')\nprint('ok')" },
     { src: "import os\nprint('left_over' in globals(), os.path.exists('left.txt'))" },
-    { src: "from shop import total" }
+    { src: "from shop import total" },
+    { src: "import statistics\nprint(statistics.mean([1, 3]))" },
+    { src: "import statistics\nprint(statistics.mean([1, 3]))", fs: { "statistics.py": "" } },
+    { src: "import statistics\nprint(statistics.mean([1, 3]))" }
   ]);
-  ["io", "fs", "syn", "exc", "exit", "loop", "swallow", "mess", "clean", "gone"].forEach((k, i) => { R[k] = rs[i]; });
+  ["io", "fs", "syn", "exc", "exit", "loop", "swallow", "mess", "clean", "gone", "warm", "shadow", "unshadow"].forEach((k, i) => { R[k] = rs[i]; });
+  assert(R.shadow.error && R.shadow.error.code === "AttributeError" && R.unshadow.stdout.trim() === "2", "a file beside main.py hides a library module, for that program only: " + JSON.stringify([R.shadow, R.unshadow]));
   assert(R.io.ok && /hi 5/.test(R.io.stdout), "input and print: " + JSON.stringify(R.io));
   eq([R.fs.ok, R.fs.stdout.trim()], [true, "5"], "files and a local module");
   eq([R.syn.error.code, R.syn.error.kind, R.syn.error.line, R.syn.stdout], ["SyntaxError", "compile", 2, ""], "a syntax error, and nothing ran");
