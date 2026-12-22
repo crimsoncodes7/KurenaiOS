@@ -174,6 +174,7 @@
         { p: "For years many psychologists said that a witness's confidence tells you almost nothing. The answer now looks more interesting. It depends on when you ask, and how." },
         { table: { head: ["When she says how sure she is", "What it tells you"], rows: [["At the first test, and the test was fair", "Quite a lot. Surer witnesses are right more often"], ["At the first test, and she is unsure", "A warning. The risk of a mistake is high"], ["Later, after \"well done\" or many retellings", "Very little. It may have grown by itself"]] } },
         { h: "What makes a test fair?" },
+        { p: "In a line-up, a witness looks at several people, or their photos, and says which one it was, or that none of them was." },
         { list: ["One suspect only. The rest are known to be innocent.", "The suspect doesn't stand out from the others.", "She is told that the person may not be there at all.", "Whoever runs the test doesn't know which one is the suspect.", "She says how sure she is at once, before anyone reacts."] },
         { h: "Right face, wrong place" },
         { p: "Memory often keeps what better than where from. Taking one source for another is called source confusion." },
@@ -206,7 +207,7 @@
     check: [
       { q: "When does a witness's confidence tell you most?", options: ["At a first, fair test, before anyone reacts", "On the day that everything is finally decided", "After she has told the story many times over"], a: 0,
         why: ["Nothing has had a chance to push it up or down yet. That is why it is written down there and then.", "By then she may have been praised, questioned and shown photos. Her sureness may have grown by itself.", "Retelling makes a story smoother and easier to say. It adds no new memory."] },
-      { q: "Apply · Mika picks a photo and says, \"I think so… maybe 40%.\" The owner says, \"That's who we thought!\" A week later she says that she was always sure. What should you use?", options: ["The later answer, since she has had time to think", "The first answer, before the owner said anything", "The middle of the two, to be fair to both of them"], a: 1, apply: true, concept: "confidence-accuracy",
+      { q: "Apply · A shopper picks a photo and says, \"I think so… maybe 40%.\" The manager says, \"That's who we thought!\" A week later she says that she was always sure. What should you use?", options: ["The later answer, since she has had time to think", "The first answer, before the manager spoke", "The middle of the two, to be fair to both of them"], a: 1, apply: true, concept: "confidence-accuracy",
         why: ["What came in between was praise, not a better look. Time added sureness and no memory.", "It is the only one that came from her memory alone. At 40% it is a warning, not a yes.", "One of the two is spoiled. Mixing it in only spoils the other."] },
       { q: "Apply · You tell a great joke at lunch as your own. Your friend says he told it to you last month. You honestly remember making it up. What probably happened?", options: ["You stole it on purpose, and won't admit it", "He is remembering your joke as being his own", "You kept the joke and lost its source"], a: 2, apply: true, concept: "source-confusion",
         why: ["You honestly remember making it up. A thief would know where it came from.", "That happens too, so it is worth asking. But he can name when he told you, and you can't say when you made it up.", "The words stayed and the source didn't. With no source attached, \"I thought of it\" is an easy guess."] },
@@ -224,11 +225,15 @@
           c("Something that isn't her memory.", ["something", "isnt", "else"], "b2", "You wanted a clue from outside her head."),
           c("Nothing. That's enough for me.", ["nothing", "enough"], "b3", "You took her word as enough.")],
           c("", [], "b1", "You answered Ren in your own words.")),
-        b1: q("kurenai", "curious", "At first she said, \"I think it's him.\" The owner smiled. Now it's \"I'm certain.\" What changed?", [
+        b1: q("kurenai", "curious", "Good question. Suppose her first words were, \"I think it's him.\" The owner smiled, and then it was \"I'm certain.\" What changed?", [
           c("Only how sure she feels.", ["only", "feels", "sure"], "c", "You said that only her sureness had grown."),
-          c("She thought it over and remembered.", ["thought", "remembered", "over"], "c", "You thought that more memory had come back."),
+          c("She thought it over and remembered.", ["thought", "remembered", "over"], "b4", "You thought that more memory had come back."),
           c("The owner told her with a smile.", ["owner", "smile", "told"], "c", "You blamed the smile.")],
           c("", [], "c", "You looked for what had changed.")),
+        b4: q("kurenai", "thinking", "In those few seconds? She had no second look at him. All she got was a smile. Which answer would you write down?", [
+          c("The first one, before the smile.", ["first", "before"], "c", "You kept the answer that came before the smile."),
+          c("The second. She'd know best.", ["second", "know best"], "c", "You kept the answer that came after the smile.")],
+          c("", [], "c", "You chose which answer to write down.")),
         b2: q("ren", "sceptical", "There isn't anything else. No camera, no prints. Do we just let him go?", [
           c("Yes. One memory isn't enough.", ["yes", "one memory"], "c", "You would let him go rather than rely on one memory."),
           c("Not if her first answer was sure.", ["first", "not if"], "c", "You would act on a first answer that was sure."),
