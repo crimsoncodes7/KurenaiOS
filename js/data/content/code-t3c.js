@@ -624,7 +624,7 @@ Console.WriteLine(string.Join(", ", response.Messages.Select(m => m.Role)));
       { ul: [
         "`FunctionInvokingChatClient` is a wrapper (T3.1) that does all five steps. `response.Messages` holds everything that was added, so `AddMessages` keeps the lot.",
         "**Its limit is 40 turns** unless you set `MaximumIterationsPerRequest`. When it is reached, the model is asked once more with no tools, so that it has to answer.",
-        "A method that throws becomes `Error: Function failed.`, and an unknown name an error of its own. Only with `IncludeDetailedErrors = true` does the model see the exception's message, and then it sees **every** exception's.",
+        "A method that throws becomes `Error: Function failed.`, and so do arguments that do not fit it. An unknown name gets an error of its own. Only with `IncludeDetailedErrors = true` does the model see the exception's message, and then it sees **every** exception's.",
         "Four turns in a row with a failed tool, and the real client throws that exception at you."
       ] },
       cs("Microsoft.Extensions.AI 11.1.0: a whole program, run in a scratch project", C`using System.ComponentModel;
@@ -805,7 +805,7 @@ static string Get(string id) => id == "h1" ? "Exercise 4B" : throw new KeyNotFou
     quiz: [
       { q: "`response.Text` is empty and `FinishReason` is `ToolCalls`. What now?", opts: ["run what it asks for and send the results", "ask the same question a second time", "show the user that the model failed", "raise the limit on output tokens"], ans: 0, why: "It has not answered yet. It is waiting for the result of a tool." },
       { q: "A model asks for `delete_everything`, which you never offered. A good loop…", opts: ["looks for a method with that name", "sends back an error as the result", "throws, so that the user can see it", "ignores the request and carries on"], ans: 1, why: "Every request needs a result, and only tools on your own list can run." },
-      { q: "A model often calls the wrong one of two tools. What do you change first?", opts: ["the temperature of the model", "the number of turns allowed", "the two descriptions", "the order of the messages"], ans: 2, why: "The name and description are all it has to choose by." },
+      { q: "A model often calls the wrong one of two tools. What do you change first?", opts: ["the temperature of the model", "the number of turns allowed", "the two descriptions", "the order of the messages"], ans: 2, why: "The name, the description and the parameters are all it has to choose by." },
       { q: "Why is there a limit on the turns of the loop?", opts: ["the library cannot count above it", "a tool may only be run once", "later results are less exact", "a model may never stop asking"], ans: 3, why: "Nothing in the model makes it stop, and every turn sends the whole conversation again." }
     ]
   });
@@ -878,7 +878,7 @@ Console.WriteLine($"{model.Calls.Count} calls to the model");` + LIB_LOOP },
       starter: NEXTNUMBER + LIB,
       examples: [{ stdin: "8\n4 2", out: "8: Every number has reached 1. (4 turns, 8 messages)\n4 2: Every number has reached 1. (3 turns, 6 messages)" }],
       hidden: [{ stdin: "3\n5\n1", out: "3: stopped after 6 turns\n5: Every number has reached 1. (6 turns, 12 messages)\n1: Every number has reached 1. (1 turns, 2 messages)" }, { stdin: "8 5 1", out: "8 5 1: Every number has reached 1. (6 turns, 12 messages)" }],
-      rules: [uses(/FunctionResultContent\s*\(/, "Send each result back as a FunctionResultContent."), uses(/ChatRole\.Tool/, "The results go in a message with the role ChatRole.Tool.", "role")],
+      rules: [uses(/FunctionResultContent/, "Send each result back as a FunctionResultContent."), uses(/ChatRole\.Tool/, "The results go in a message with the role ChatRole.Tool.", "role")],
       hints: ["For each line: List<ChatMessage> messages = [new ChatMessage(ChatRole.User, line)]; and for (int turn = 1; turn <= 6; turn++) { … }", "After each call: messages.AddMessages(response); then the requests are response.Messages.SelectMany(m => m.Contents).OfType<FunctionCallContent>().ToList(). None? Print and break.", "Otherwise build one List<AIContent> with new FunctionResultContent(call.CallId, await next.InvokeAsync(new AIFunctionArguments(call.Arguments))) for each call, and add new ChatMessage(ChatRole.Tool, results). A bool says whether it finished."],
       answer: NEXTNUMBER + C`
 string? line;
@@ -1077,7 +1077,8 @@ foreach (bool yes in new[] { false, true })
       run("mixed", "a reading request answered by the program, a change by the person", C`List<string> homework = ["Exercise 4B", "Read chapter 2"];
 AIFunction list = AIFunctionFactory.Create(() => homework, "list_homework", "The titles of all homework.");
 HashSet<string> reading = ["list_homework"];
-var options = new ChatOptions { Tools = [list, new ApprovalRequiredAIFunction(Deleter())] };
+AITool Offer(AIFunction tool) => reading.Contains(tool.Name) ? tool : new ApprovalRequiredAIFunction(tool);   // marks the rest
+var options = new ChatOptions { Tools = [Offer(list), Offer(Deleter())] };
 IChatClient client = new FunctionInvokingChatClient(new ScriptedClient(
     Reply.Ask("list_homework").And("delete_homework", ("title", "Read chapter 2")), "Chapter 2 is still there."));
 
@@ -1102,7 +1103,7 @@ static bool AskThePerson(FunctionCallContent call)
     return typed == "yes";
 }
 ` + DELETER + REQUESTS + LIB_APPROVE, "no"),
-      { ul: [ "Only an exact `yes` counts. An empty line, a typing mistake or a closed window is a no.", "`reading` is a list of what is **allowed** without asking. A new tool that you forget to sort then asks, which is the safe mistake." ] },
+      { ul: [ "Only an exact `yes` counts. An empty line, a typing mistake or a closed window is a no.", "`reading` is a list of what is **allowed** without asking, and `Offer` marks every other tool. One that you forget to sort then asks, which is the safe mistake. A tool offered with no mark runs at once." ] },
       page("Variations"),
       { h: "A question a person can answer" },
       run("card", "ids are for programs; show the record they stand for", C`Dictionary<string, Homework> homework = new()
@@ -1326,7 +1327,7 @@ history.Add(new ChatMessage(ChatRole.User, [new ToolApprovalResponseContent(Requ
 await client.GetResponseAsync(history, options);
 Console.WriteLine($"left: {string.Join(", ", homework)}");
 ` + DELETER + REQUESTS + LIB_APPROVE),
-      "The library runs the call inside the **answer**; the real one does too. So keep the request on your side, and take only an id and a yes or no from a browser or a phone. Then call `CreateResponse` on the request you kept.",
+      "The library runs the call inside the **answer**, and does not compare it with the request; the real one does the same. So keep the request on your side, and take only an id and a yes or no from a browser or a phone. Then call `CreateResponse` on the request you kept.",
       { h: "The change was made, and the next call failed" },
       run("pit-failed", "the note is sent; then the model cannot be reached", C`int sent = 0;
 AIFunction send = AIFunctionFactory.Create((string to) => { sent++; return $"Sent to {to}."; }, "send_note", "Sends the note.");
@@ -1492,7 +1493,7 @@ static string Decide(string kind, string setting) =>
     : kind is "reading" or "undoable" && setting != "ask" ? "run"
     : "ask";` },
     "T3.8-ask": { lesson: "T3.8", title: "Ask the person", tier: "core", minutes: 25, concepts: ["ai-approval"], requires: ["ai-tools"],
-      statement: ["The first line names homework to delete, with commas between. The starter's stand-in asks for `count_homework` and for one `delete_homework` a title, all in one turn. The lines after it are the person's answers, in order.", "Offer both tools so that deleting waits for a yes. Then answer every request:", { ul: [
+      statement: ["The first line names homework to delete, with commas between. The starter's stand-in asks for `count_homework` and for one `delete_homework` a title, all in one turn. The lines after it are the person's answers, in order.", "Offer both tools so that deleting waits for a yes. Then answer every request, in the order they came:", { ul: [
         "`count_homework`: yes, without asking.",
         "A title that is not on the list: no, with the reason `There is no TITLE.` Ask the person nothing.",
         "Otherwise read a line and print `Delete \"TITLE\"? LINE`. Only `yes` is a yes. A no has the reason `The user said no.`"
@@ -1692,7 +1693,7 @@ Console.WriteLine($"sent so far: {sent.Count}");
       { table: { head: ["Three things together", "For example", "Take one away"], rows: [
         ["private data", "the diary, other people's marks", "do not give this chat the tool that reads it"],
         ["text from outside", "a web page, an email", "no outside text in a chat with private data"],
-        ["a way out", "send, post, a link, a picture's address", "no sending tools, or only after a yes"]
+        ["a way out", "send, post, a link, a picture's address, a tool that opens any address", "no sending tools, or only after a yes"]
       ] } },
       { ul: [
         "With all three, one bad page can carry the diary away. With any two, it has nothing to take, nobody to tell it, or nowhere to go.",
@@ -1740,6 +1741,7 @@ Console.WriteLine($"sent: {sent.Count}. {response.Text}");
       { ul: [
         "**`FunctionInvoker`** runs in place of every tool the loop would run. `context` holds the tool, its arguments and the call. You decide whether to run it.",
         "The page stays in the conversation, so the rule must last as long as the conversation, not just this question.",
+        "`read_page` stays on here because it takes the name of a page. If it took any web address it would be a way out: the address itself can carry the diary.",
         "This is stricter than asking. Use it where a mistake cannot be repaired."
       ] },
       { h: "Arguments are outside text too" },
@@ -1751,7 +1753,8 @@ foreach (string name in new[] { "maths.txt", "../keys.txt", "../notes-private/di
     Console.WriteLine($"{name}: {(full.StartsWith(root, StringComparison.Ordinal) ? "read it" : "Error: that is outside the notes folder.")}");
 }`),
       { ul: [
-        "Work out where the name really leads, then compare. A search for `..` would miss the last one.",
+        "Work out the full path, then compare. A search for `..` would miss the last one.",
+        "`GetFullPath` only works on the text. It does not see that a file in the folder is a symbolic link to somewhere else, so let nobody put one there.",
         "The same goes for SQL (parameters, T1.10), web addresses (a list of hosts) and amounts (a range)."
       ] },
       { h: "The answer is outside text" },
@@ -1837,9 +1840,9 @@ var client = new FunctionInvokingChatClient(new ScriptedClient(
 await client.GetResponseAsync("Save this for me.", options);
 log.ForEach(Console.WriteLine);` + LIB_LOOP),
       { ul: [
-        "The **names** of the arguments are your code. Their **values** are the person's words.",
+        "The **names** of the arguments come from your code. Their **values** are the person's words. A model can also make up a name and put words in it, so a careful log keeps only names that the tool has. The part's project does.",
         "An exception's message can hold a path, a name or the text itself. Its type is enough to start from.",
-        "`throw;` passes the exception on, so the loop still tells the model that the tool failed."
+        "`throw;` passes the exception on, so the loop still tells the model that the tool failed. With the real library the exception then reaches its own log too: see below."
       ] },
       { table: { head: ["Write down", "Leave out"], rows: [
         ["when, and an id for the conversation", "what the person typed"],
@@ -1893,7 +1896,8 @@ class OneAnswer(string text) : IChatClient
       txt("what it printed", "--- from Debug up\nDebug: GetResponseAsync invoked.\nDebug: GetResponseAsync completed.\n--- from Trace up\nTrace: GetResponseAsync invoked: [ ... and the diary\nTrace: GetResponseAsync completed: {"),
       { ul: [
         "At `Debug` it logs that a call happened. At `Trace` it logs **every message**. Its documentation says never to use `Trace` in production.",
-        "`UseOpenTelemetry` measures calls and leaves the texts out, unless `EnableSensitiveData` is on or an environment variable switches it on. Check what your own app has set."
+        "`UseOpenTelemetry` measures calls and leaves the messages, arguments and results out, unless `EnableSensitiveData` is on or an environment variable switches it on. Check what your own app has set.",
+        "**An exception gets past both.** When a tool throws, `UseFunctionInvocation` writes the exception, message and all, to your app's log at `Error`, and telemetry keeps the message too. In a real app, let the `FunctionInvoker` log the type and **return** an error text in place of `throw;`."
       ] },
       page("Pitfalls"),
       { h: "The whole record where the small one belongs — CS1503" },
@@ -2079,7 +2083,7 @@ AITool[] tools =
       examples: [{ stdin: "Ada, Tom\nTomorrow Tom meets Ada.\nRemind [PERSON_2] to tell [PERSON_1] the time.", out: "sent: Tomorrow [PERSON_2] meets [PERSON_1].\nshown: Remind Tom to tell Ada the time." }],
       hidden: [{ stdin: "Ann, Annabel\nAnn and Annabel, then Ann again.\n[PERSON_3] can help [PERSON_1], says [PERSON_2].", out: "sent: [PERSON_1] and [PERSON_2], then [PERSON_1] again.\nshown: someone can help Ann, says Annabel." }, { stdin: "\nNobody is named here.\nFine.", out: "sent: Nobody is named here.\nshown: Fine." }],
       rules: [uses(/GetResponseAsync/, "Send the changed note with GetResponseAsync.")],
-      hints: ["Regex.Replace(note, $@\"\\b{Regex.Escape(names[i])}\\b\", $\"[PERSON_{i + 1}]\"): \\b is the edge of a word.", "Going back, one pattern finds every label: @\"\\[PERSON_(\\d+)\\]\", with a method from a match to a string.", "In that method: int n = int.Parse(m.Groups[1].Value); then names[n - 1] when n is from 1 to names.Length, and \"someone\" when it is not."],
+      hints: ["Regex.Replace(note, $@\"\\b{Regex.Escape(names[i])}\\b\", $\"[PERSON_{i + 1}]\"): \\b is the edge of a word.", "Going back, one pattern finds every label: @\"\\[PERSON_(\\d+)\\]\", with a method from a match to a string.", "In that method: int.TryParse(m.Groups[1].Value, out int n), then names[n - 1] when n is from 1 to names.Length, and \"someone\" when it is not."],
       answer: LABELS + C`
 for (int i = 0; i < names.Length; i++)
     note = Regex.Replace(note, $@"\b{Regex.Escape(names[i])}\b", $"[PERSON_{i + 1}]");
@@ -2088,8 +2092,8 @@ Console.WriteLine($"sent: {note}");
 string answer = (await client.GetResponseAsync(note)).Text;
 Console.WriteLine("shown: " + Regex.Replace(answer, @"\[PERSON_(\d+)\]", m =>
 {
-    int n = int.Parse(m.Groups[1].Value);
-    return n >= 1 && n <= names.Length ? names[n - 1] : "someone";
+    bool known = int.TryParse(m.Groups[1].Value, out int n) && n >= 1 && n <= names.Length;   // a model can write any number
+    return known ? names[n - 1] : "someone";
 }));` + LIB },
     "T3.9-log": { lesson: "T3.9", title: "A log without their words", tier: "core", minutes: 20, concepts: ["ai-log"], requires: ["ai-tools"],
       statement: ["Each line is a question. The starter's stand-in asks for `save_note` or `find_note`. Make a `FunctionInvokingChatClient` whose `FunctionInvoker` runs each tool and adds one line to `log`:", { ul: [
