@@ -680,4 +680,405 @@ for k in ks:
       return { prompt: "The first line is the centres and the second the points, all single numbers. Print the inertia to 1 decimal place.", starter: "import numpy as np\n\ncentres = np.array(input().split(), dtype=float)\nx = np.array(input().split(), dtype=float)\n",
         cases: [one(), one()], answer: "import numpy as np\n\ncentres = np.array(input().split(), dtype=float)\nx = np.array(input().split(), dtype=float)\nprint(f\"{((x[:, None] - centres) ** 2).min(axis=1).sum():.1f}\")" }; } }
   } });
+
+  /* ================================================================
+     PB1.8 Decision trees
+     ================================================================ */
+  /* the lesson's own tree, saved beside the later listings as tree.py */
+  var TREE = P`
+import numpy as np
+
+
+def gini(y):
+    share = np.bincount(y) / len(y)
+    return 1 - (share ** 2).sum()
+
+
+def best_split(X, y):
+    best = None
+    for f in range(X.shape[1]):
+        values = np.unique(X[:, f])
+        for t in (values[:-1] + values[1:]) / 2:
+            left = X[:, f] <= t
+            n = left.sum()
+            cost = (n * gini(y[left]) + (len(y) - n) * gini(y[~left])) / len(y)
+            if best is None or cost < best[0]:
+                best = cost, f, float(t)
+    return best
+
+
+def grow(X, y, depth):
+    split = best_split(X, y) if depth > 0 and gini(y) > 0 else None
+    if split is None:
+        return int(np.bincount(y).argmax())            # a leaf
+    _, f, t = split
+    left = X[:, f] <= t
+    return f, t, grow(X[left], y[left], depth - 1), grow(X[~left], y[~left], depth - 1)
+
+
+def answer(node, row):
+    while isinstance(node, tuple):
+        f, t, left, right = node
+        node = left if row[f] <= t else right
+    return node
+
+
+def predict(node, X):
+    return np.array([answer(node, row) for row in X])
+`;
+
+  K.add({ concepts: {
+    "ml-gini": { name: "Gini impurity", lesson: "PB1.8", about: "how mixed a group is, and the split that unmixes it" },
+    "ml-tree": { name: "Decision trees", lesson: "PB1.8", about: "questions, leaves, depth" }
+  } });
+
+  K.lesson("PB1.8", {
+    notes: [
+      page("The problem it solves"),
+      { ul: [
+        "A weight or a distance is hard to explain to someone who was turned down for a loan.",
+        "A list of questions is not: *Is the wind over 10? Is it under 32? Is it dry? Then yes.*",
+        "A **decision tree** learns such questions from the data. It is a flowchart that writes itself."
+      ] },
+      page("Core idea"),
+      run("hand", "a tree is nested ifs", P`
+def fly_kite(wind, rain):
+    if wind <= 10:
+        return "no"            # too calm
+    if wind <= 32:
+        return "yes" if rain <= 1 else "no"
+    return "no"                # too strong
+
+
+for day in [(5, 0), (20, 0), (20, 6), (40, 0)]:
+    print(day, fly_kite(*day))`),
+      { ul: [
+        "Each question looks at **one feature** and compares it with **one number**.",
+        "Each answer leads to another question or to a **leaf**, which gives the prediction.",
+        "Training means choosing the questions. A good question leaves two groups that are each nearly all one class."
+      ] },
+      page("Rules"),
+      { h: "How mixed is a group? Gini impurity" },
+      { ul: [
+        "Take the share of each class, square it, add them up, and take that from 1.",
+        "3 yes and 1 no: the shares are 3/4 and 1/4. `1 - (9/16 + 1/16) = 6/16 = 0.375`.",
+        "All one class: `1 - 1 = 0`, **pure**. Half and half: 0.5, the worst two classes can be.",
+        "In words: the chance that two members picked at random, with replacement, are of different classes."
+      ] },
+      run("gini", "the same sum in code", P`
+import numpy as np
+
+
+def gini(y):
+    share = np.bincount(y) / len(y)
+    return 1 - (share ** 2).sum()
+
+
+print(gini(np.array([1, 1, 1, 0])))
+print(gini(np.array([1, 1, 1, 1])))
+print(gini(np.array([1, 0, 1, 0])))`),
+      { h: "How good is a question?" },
+      { ul: [
+        "Split the rows by its answer, and find the Gini of each side.",
+        "Take their mean, **weighted by size**: a big pure group is worth more than a tiny one.",
+        "Try every feature, and every threshold halfway between two neighbouring values. Keep the lowest."
+      ] },
+      run("best", "every threshold on one feature", P`
+import numpy as np
+
+
+def gini(y):
+    share = np.bincount(y) / len(y)
+    return 1 - (share ** 2).sum()
+
+
+# made-up days: wind in km/h, and did the kite fly
+wind = np.array([5, 8, 12, 15, 22, 28])
+flew = np.array([0, 0, 1, 1, 1, 0])
+print(f"before: {gini(flew):.3f}")
+for t in (wind[:-1] + wind[1:]) / 2:
+    left = wind <= t
+    cost = left.mean() * gini(flew[left]) + (~left).mean() * gini(flew[~left])
+    print(f"wind <= {t:4}: {flew[left]} {flew[~left]} {cost:.3f}")`),
+      { ul: [ "`wind <= 10` wins. Its left side is pure, and only one day is out of place on the right." ] },
+      page("Variations"),
+      { h: "Growing the tree" },
+      { p: "Find the best question, split the rows, and do the same to each side. That is recursion, and it needs somewhere to stop:" },
+      { ul: [
+        "the group is pure, or",
+        "the tree is as deep as you allow, or",
+        "no question can split the rows."
+      ] },
+      run("grow", "learnt from twelve days", TREE.replace(/\n\ndef answer[\s\S]*$/, "") + P`
+
+
+def show(node, names, indent=""):
+    if not isinstance(node, tuple):
+        print(indent + ("yes" if node else "no"))
+        return
+    f, t, left, right = node
+    print(f"{indent}{names[f]} <= {t}?")
+    show(left, names, indent + "    ")
+    print(f"{indent}else")
+    show(right, names, indent + "    ")
+
+
+wind = [5, 8, 12, 15, 18, 22, 25, 28, 36, 40, 14, 20]
+rain = [0, 1, 0, 1, 0, 0, 1, 0, 0, 2, 5, 6]
+flew = np.array([0, 0, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0])
+show(grow(np.column_stack([wind, rain]), flew, 3), ["wind", "rain"])`),
+      { ul: [
+        "It found the rules we wrote by hand, in an order of its own.",
+        "A tree here is a tuple `(feature, threshold, left, right)`, and a leaf is a plain number."
+      ] },
+      { h: "Using it" },
+      run("use", "`tree.py` holds the functions above", P`
+import numpy as np
+
+from tree import answer, grow
+
+X = np.array([[1, 7], [2, 3], [6, 2], [7, 8], [8, 1], [9, 9]])
+y = np.array([0, 0, 1, 2, 1, 2])
+tree = grow(X, y, 5)
+print(tree[0], tree[1])
+for row in [(0, 0), (9, 0), (9, 10)]:
+    print(row, answer(tree, row))`, "", { "tree.py": TREE }),
+      { ul: [ "Three classes need no change at all. Nor do unscaled features: a threshold does not care about units." ] },
+      { h: "Too deep: it memorises" },
+      run("depth", "one label in five is wrong on purpose", P`
+import numpy as np
+
+from tree import grow, predict
+
+rng = np.random.default_rng(0)
+X = rng.integers(0, 20, (400, 2))
+y = ((X[:, 0] > 9) & (X[:, 1] > 6)).astype(int)
+flip = rng.random(400) < 0.2
+y[flip] = 1 - y[flip]
+X_train, y_train, X_test, y_test = X[:200], y[:200], X[200:], y[200:]
+
+for depth in [1, 2, 4, 8, 16]:
+    tree = grow(X_train, y_train, depth)
+    a = (predict(tree, X_train) == y_train).mean()
+    b = (predict(tree, X_test) == y_test).mean()
+    print(f"depth {depth:2}: train {a:.2f}, test {b:.2f}")`, "", { "tree.py": TREE }),
+      { ul: [
+        "The true rule is two questions, and by depth 2 the test score is about as good as it gets.",
+        "Deeper trees ask questions about single wrong labels. Training accuracy climbs; test accuracy falls."
+      ] },
+      { h: "A forest" },
+      run("forest", "many different trees, one vote", P`
+import numpy as np
+
+from tree import grow, predict
+
+rng = np.random.default_rng(1)
+X = rng.integers(0, 12, (300, 2))
+y = (X[:, 0] + X[:, 1] > 11).astype(int)
+flip = rng.random(300) < 0.15
+y[flip] = 1 - y[flip]
+train, test = slice(0, 120), slice(120, 300)
+
+votes = []
+for _ in range(15):
+    rows = rng.integers(0, 120, 120)          # some twice, some not at all
+    votes.append(predict(grow(X[rows], y[rows], 8), X[test]))
+alone = [(v == y[test]).mean() for v in votes]
+together = np.mean(votes, axis=0) > 0.5
+print(f"one tree, on average: {np.mean(alone):.2f}")
+print(f"all 15 voting: {(together == y[test]).mean():.2f}")`, "", { "tree.py": TREE }),
+      { ul: [
+        "Each tree sees its own random sample, so each memorises different noise. The vote cancels much of it.",
+        "A **random forest** also lets each question choose from a random few of the features. You lose the readable rules, and usually gain accuracy."
+      ] },
+      page("Pitfalls"),
+      { h: "then is not a Python word — SyntaxError" },
+      run("pit-then", "a colon does its job", P`
+wind = 20
+if wind <= 10 then:
+    print("no")`),
+      { h: "Nowhere to stop — RecursionError" },
+      run("pit-stop", "two equal rows, two different labels", P`
+import numpy as np
+
+
+def grow(x, y):
+    if len(set(y.tolist())) == 1:
+        return int(y[0])
+    left = x <= x.mean()
+    if left.all():
+        left = x <= x.max()          # no way to split, but it carries on
+    return grow(x[left], y[left]), grow(x[~left], y[~left])
+
+
+print(grow(np.array([3.0, 3.0]), np.array([0, 1])))`),
+      { h: "Sizes left out of the mean" },
+      run("pit-weight", "a pure group of one looks wonderful", P`
+import numpy as np
+
+
+def gini(y):
+    share = np.bincount(y) / len(y)
+    return 1 - (share ** 2).sum()
+
+
+y = np.array([1, 0, 0, 0, 1, 1, 1, 0, 1, 1])
+for cut in [1, 4]:
+    a, b = y[:cut], y[cut:]
+    plain = (gini(a) + gini(b)) / 2
+    fair = (len(a) * gini(a) + len(b) * gini(b)) / len(y)
+    print(f"cut after {cut}: plain {plain:.3f}, weighted {fair:.3f}")`),
+      { h: "No single question helps" },
+      run("pit-greedy", "the tree looks one step ahead only", P`
+import numpy as np
+
+from tree import best_split, gini, grow
+
+X = np.array([[0, 0], [0, 1], [1, 0], [1, 1]])
+y = np.array([0, 1, 1, 0])           # 1 when the two differ
+print("before:", gini(y), " best first split:", best_split(X, y)[0])
+print("two levels solve it:", grow(X, y, 2))`, "", { "tree.py": TREE }),
+      { ul: [ "The first question gains nothing, yet the second level needs it. A rule such as *stop if there is no gain* would give up here." ] },
+      page("Connections"),
+      { ul: [
+        "**Back:** recursion and base cases; PB1.6 for overfitting with a small k.",
+        "**Computer Science:** this is a binary tree. An answer costs one comparison a level. Choosing the best split each time is a greedy algorithm.",
+        "**Maths:** the Gini sum is the probability of two different outcomes in two independent picks.",
+        "**Next:** PB1.9 builds a model that is much harder to read, and far more flexible.",
+        "**Later:** PB2.4 finds a good depth without touching the test set."
+      ] },
+      page("Good practice"),
+      { ul: [
+        "Limit the depth, or ask for a smallest number of rows in a leaf.",
+        "Print the tree and read it. A strange question often shows a fault in the data.",
+        "Try a forest when accuracy matters more than the explanation.",
+        "Small changes in the data can change the whole tree, so do not read too much into one."
+      ] },
+      page("Practise"),
+      { ul: [ "**Tasks:** *How mixed?* and *The best question*." ] },
+      page("Quick reference"),
+      { table: { head: ["Idea", "In code"], rows: [
+        ["shares of each class", "`np.bincount(y) / len(y)`"],
+        ["Gini impurity", "`1 - (share ** 2).sum()`"],
+        ["thresholds to try", "`(values[:-1] + values[1:]) / 2` of the sorted values"],
+        ["cost of a split", "`(len(a) * gini(a) + len(b) * gini(b)) / n`"],
+        ["a leaf's answer", "`np.bincount(y).argmax()`"],
+        ["stop when", "pure, deep enough, or nothing to split"],
+        ["scaling", "not needed"],
+        ["overfits when", "it is too deep"]
+      ] } }
+    ],
+    practice: {
+      predict: [
+        { id: "p1", src: P`
+import numpy as np
+y = np.array([0, 0, 1, 1])
+share = np.bincount(y) / len(y)
+print(share, 1 - (share ** 2).sum())`, why: "Two equal shares: 1 - (0.25 + 0.25).", concepts: ["ml-gini"] },
+        { id: "p2", src: P`
+tree = (0, 5, (1, 2, "a", "b"), "c")     # feature, threshold, left, right
+row = (4, 7)
+node = tree
+while isinstance(node, tuple):
+    f, t, left, right = node
+    node = left if row[f] <= t else right
+print(node)`, why: "4 <= 5 goes left; there 7 <= 2 is false, so it goes right.", concepts: ["ml-tree"] },
+        { id: "p3", src: P`
+import numpy as np
+x = np.array([1, 4, 4, 10])
+v = np.unique(x)
+print((v[:-1] + v[1:]) / 2)`, why: "The different values are 1, 4 and 10. The thresholds lie halfway between neighbours.", concepts: ["ml-tree"] }
+      ],
+      fill: [ { id: "f1", q: "Fill the gap so the group's impurity is right.", src: "import numpy as np\n\ny = np.array([1, 1, 1, 0])\nshare = np.bincount(y) / len(y)\nprint(1 - (share @@).sum())", out: "0.375", answer: "** 2", concepts: ["ml-gini"] } ],
+      bug: [ { id: "b1", q: "It should print 0.25: the cost of the split, with each side counted by its size.", src: "import numpy as np\n\n\ndef gini(y):\n    share = np.bincount(y) / len(y)\n    return 1 - (share ** 2).sum()\n\n\na, b = np.array([0, 0, 0, 0]), np.array([0, 1, 0, 1])\nc = np.concatenate([a, b])\nprint(gini(a) + gini(b))", out: "0.25", fixedText: "prints 0.25", why: "Weight each side: `(len(a) * gini(a) + len(b) * gini(b)) / len(c)`.", concepts: ["ml-gini"] } ]
+    },
+    flashcards: [
+      ["Gini impurity?", "1 minus the sum of the squared class shares."],
+      ["The Gini of a pure group?", "0"],
+      ["The Gini of 3 yes and 1 no?", "1 - (9/16 + 1/16) = 0.375"],
+      ["How is a split scored?", "The mean Gini of its two sides, weighted by their sizes."],
+      ["What is a leaf?", "The end of a branch: it holds the prediction."],
+      ["What happens with no depth limit?", "The tree memorises the training rows, noise and all."],
+      ["Why is a forest better than one tree?", "Each tree memorises different noise, and the vote cancels much of it."]
+    ],
+    quiz: [
+      { q: "A group has 5 of class A and 5 of class B. Its Gini is…", opts: ["0", "0.5", "1", "0.25, the square of a half"], ans: 1, why: "1 - (0.25 + 0.25)." },
+      { q: "Train accuracy 1.00, test accuracy 0.71. For a tree, first try…", opts: ["more depth, so that it learns the test rows too", "standardising", "more classes", "less depth"], ans: 3, why: "It has memorised. Fewer questions make it generalise." },
+      { q: "Height is changed from metres to centimetres. The tree's predictions…", opts: ["stay the same", "all change", "are dominated by height from now on", "need a new depth"], ans: 0, why: "The thresholds are 100 times larger, and the groups are the same." },
+      { q: "Why weight the two sides by size?", opts: ["To make the numbers smaller", "It is faster than a plain mean", "So a tiny pure group does not win", "Because Gini needs whole numbers to work with"], ans: 2, why: "Cutting off one row always gives one pure side." }
+    ]
+  });
+
+  K.add({ tasks: {
+    "PB1.8-gini": { lesson: "PB1.8", title: "How mixed?", tier: "warm-up", minutes: 12, concepts: ["ml-gini"], requires: ["ml-baseline"],
+      statement: ["Two lines, each the labels of one side of a split: whole numbers from 0 up.", "Print the Gini impurity of the first side, of the second, and then the cost of the split (their mean, weighted by size). Three decimal places, one a line."],
+      starter: "import numpy as np\n\nleft = np.array(input().split(), dtype=int)\nright = np.array(input().split(), dtype=int)\n",
+      examples: [{ stdin: "0 0 0 1\n1 1", out: "0.375\n0.000\n0.250" }],
+      hidden: [{ stdin: "0 1 2\n2 2 2 2 2 0", out: "0.667\n0.278\n0.407" }, { stdin: "3\n0 1", out: "0.000\n0.500\n0.333" }],
+      hints: ["Write gini(y): the shares are np.bincount(y) / len(y).", "1 - (share ** 2).sum()", "(len(left) * gini(left) + len(right) * gini(right)) / (len(left) + len(right))"],
+      answer: P`
+import numpy as np
+
+left = np.array(input().split(), dtype=int)
+right = np.array(input().split(), dtype=int)
+
+
+def gini(y):
+    share = np.bincount(y) / len(y)
+    return 1 - (share ** 2).sum()
+
+
+a, b = gini(left), gini(right)
+print(f"{a:.3f}")
+print(f"{b:.3f}")
+print(f"{(len(left) * a + len(right) * b) / (len(left) + len(right)):.3f}")` },
+    "PB1.8-split": { lesson: "PB1.8", title: "The best question", tier: "core", minutes: 25, concepts: ["ml-tree", "ml-gini"], requires: ["py-def"],
+      statement: ["The first line is the feature names. Each later line is a row: its features, then a label (a whole number from 0).", "Try every feature in order, and every threshold halfway between neighbouring different values, smallest first. Keep the first split with the lowest cost.", "Print the question as `name <= threshold` (one decimal place), the cost to three, and then the label each side would answer: the left, then the right (the smaller label on a tie)."],
+      starter: "import sys\n\nimport numpy as np\n\nnames = input().split()\nrows = np.array([line.split() for line in sys.stdin], dtype=float)\nX, y = rows[:, :-1], rows[:, -1].astype(int)\n",
+      examples: [{ stdin: "wind rain\n5 0 0\n8 1 0\n12 0 1\n15 1 1\n22 0 1\n28 6 0", out: "wind <= 10.0\n0.250\n0 1" }],
+      hidden: [{ stdin: "a b\n1 5 1\n2 1 0\n3 6 1\n4 2 0", out: "b <= 3.5\n0.000\n0 1" }, { stdin: "x\n1 2\n1 2\n1 0\n7 1\n8 1", out: "x <= 4.0\n0.267\n2 1" }],
+      hints: ["values = np.unique(X[:, f]) is sorted, with no repeats; the thresholds are (values[:-1] + values[1:]) / 2.", "left = X[:, f] <= t is a mask, and y[~left] is the other side.", "Keep (cost, f, t), and replace it only when a cost is lower by more than a tiny amount such as 1e-12."],
+      answer: P`
+import sys
+
+import numpy as np
+
+names = input().split()
+rows = np.array([line.split() for line in sys.stdin], dtype=float)
+X, y = rows[:, :-1], rows[:, -1].astype(int)
+
+
+def gini(y):
+    share = np.bincount(y) / len(y)
+    return 1 - (share ** 2).sum()
+
+
+best = None
+for f in range(X.shape[1]):
+    values = np.unique(X[:, f])
+    for t in (values[:-1] + values[1:]) / 2:
+        left = X[:, f] <= t
+        n = left.sum()
+        cost = (n * gini(y[left]) + (len(y) - n) * gini(y[~left])) / len(y)
+        if best is None or cost < best[0] - 1e-12:
+            best = cost, f, t
+cost, f, t = best
+left = X[:, f] <= t
+print(f"{names[f]} <= {t:.1f}")
+print(f"{cost:.3f}")
+print(np.bincount(y[left]).argmax(), np.bincount(y[~left]).argmax())` }
+  } });
+
+  K.add({ cards: {
+    "pb18-gini": { lesson: "PB1.8", kind: "write", concepts: ["ml-gini"], vary: function (r) {
+      var one = function () { var n = pick(r, [4, 5, 8, 10]), a = some(r, n, 0, 1 + r(2)), c = [0, 0, 0]; a.forEach(function (v) { c[v]++; });
+        return { stdin: a.join(" "), out: (1 - c.reduce(function (s, v) { return s + v * v; }, 0) / (n * n)).toFixed(2) }; };
+      /* n of 4 or 8 can end in a 5 at the third place: keep 5 and 10 */
+      var good = function () { var v; do { v = one(); } while (v.stdin.split(" ").length % 5); return v; };
+      return { prompt: "One line of labels, whole numbers from 0. Print the group's Gini impurity to 2 decimal places.", starter: "import numpy as np\n\ny = np.array(input().split(), dtype=int)\n",
+        cases: [good(), good()], answer: "import numpy as np\n\ny = np.array(input().split(), dtype=int)\nshare = np.bincount(y) / len(y)\nprint(f\"{1 - (share ** 2).sum():.2f}\")" }; } },
+    "pb18-follow": { lesson: "PB1.8", kind: "predict", concepts: ["ml-tree"], vary: function (r) {
+      var a = 3 + r(6), b = 2 + r(6), names = pick(r, [["no", "maybe", "yes"], ["cat", "dog", "fox"], ["red", "green", "blue"]]), rows = [[a, b + 1 + r(3)], [a - 1 - r(2), b], [a + 1 + r(3), r(9)]];
+      return { prompt: "What does this print?", src: "def answer(node, row):\n    while isinstance(node, tuple):\n        f, t, left, right = node\n        node = left if row[f] <= t else right\n    return node\n\n\ntree = (0, " + a + ", (1, " + b + ", \"" + names[0] + "\", \"" + names[1] + "\"), \"" + names[2] + "\")\nfor row in [" + rows.map(function (x) { return "(" + x.join(", ") + ")"; }).join(", ") + "]:\n    print(answer(tree, row))", why: "Each question compares one feature with its threshold: at or below goes left, above goes right." }; } }
+  } });
 })();
