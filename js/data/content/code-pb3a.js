@@ -1554,4 +1554,494 @@ print(" ".join(str((totals > u).argmax()) for u in draws))` }
         cases: [{ stdin: xs.join(" "), out: f(xs) }, { stdin: "9 1 8 2 7", out: f([9, 1, 8, 2, 7]) }],
         answer: "import numpy as np\n\nlogits = np.array(input().split(), dtype=float)\nkept = np.where(logits >= np.sort(logits)[-" + k + "])[0]\nprint(\" \".join(str(i) for i in kept))" }; } }
   } });
+
+  /* ================================================================
+     PB3.5 Project: a character-level mini-GPT
+     ================================================================ */
+  K.add({ concepts: {
+    "lm-bigram": { name: "The bigram model", lesson: "PB3.5", about: "guess from the one character before" },
+    "lm-judge": { name: "Judging a language model", lesson: "PB3.5", about: "a baseline, held-out text, and samples" }
+  } });
+
+  /* written for this lesson; the PyTorch run below was trained on it */
+  var LIGHT = { "lighthouse.txt": P`
+the lighthouse stood on a black rock at the end of the bay. a woman called mara kept the light, and a grey cat kept mara. every night she climbed the long stair with a can of oil, and every night the cat climbed behind her.
+
+the light was old. it turned on a wheel, and the wheel was turned by a weight on a rope. when the weight came down to the floor, the light stopped. so mara had to wind the rope again before the weight came down. she did it at nine, at midnight and at three.
+
+"why do you never sleep?" asked the boy who brought the bread.
+
+"because the ships never sleep," said mara. "when the ships sleep, i will sleep."
+
+the boy looked at the sea. there were no ships. there was only the wind and the grey water, and a line of white where the water broke on the rocks.
+
+one night in winter the wind came from the north. it shook the windows and it threw the sea against the door. mara climbed the stair with the oil, and the cat climbed behind her. at nine she wound the rope. at midnight she wound the rope. then she sat down on the top step to rest, and the wind sang in the glass, and mara slept.
+
+the weight came down and down. the wheel turned slower and slower. the cat sat by the light and watched the weight. when it was near the floor, the cat put a paw on the hand of the woman. she did not wake. the cat put a paw on her face. she did not wake. so the cat bit her on the ear.
+
+mara woke with a shout. the light was still. out on the black water there was another light, a small one, and it was coming to the rocks. she ran to the rope and she wound it, and the wheel began to turn, and the long white light went out over the sea.
+
+the small light stopped. it waited. then it turned, and it went away from the rocks, and it came round the end of the bay to the harbour.
+
+in the morning the boy came with the bread, and behind him came a man in a wet coat. "i had a ship full of oranges," said the man, "and a crew of six, and i could not see the rocks. then i saw the light. i came to thank the keeper."
+
+"the keeper was asleep," said mara. "you must thank the cat."
+
+the man looked at the cat. the cat looked at the man. then he went down to the ship, and he came back with a box of oranges for mara and a fish for the cat.
+
+after that night there were two bowls on the table and two chairs by the light. mara wound the rope at nine and at midnight, and then she slept. the cat sat by the wheel and watched the weight. at three the cat put a paw on her hand, and mara woke, and she wound the rope again.
+
+"do you never sleep?" the boy asked the cat.
+
+the cat looked at the sea. there was a ship far out on the grey water, and there was a line of white behind it. the cat shut one eye, and kept the other eye on the light.
+
+in the spring the boy asked if he could learn to keep the light. mara gave him the can of oil. he climbed the long stair, and the cat climbed behind him, and mara climbed behind the cat. she showed him the wheel and the rope and the weight. she showed him how to clean the glass and how to read the wind.
+
+"what do i do if i fall asleep?" asked the boy.
+
+"you will not fall asleep for long," said mara, and she put a hand to her ear.
+
+so the boy wound the rope at nine, and mara wound it at midnight, and the cat watched the weight until the morning came up white over the sea. the ships went by with oranges and bread and oil, and not one of them came near the rocks.
+` + "\n" };
+  /* what that run printed: the source of samples.txt and the output block */
+  var LOG = "29 characters, 3071 to train on, 342 held out\n" + 
+    "107,933 parameters\n" + 
+    "step 0: train 3.50, held-out 3.51\n" + 
+    "    tvwswuukvue\"fe?bi?mw.?.dre y, eb,c.s ?w\"k.cwh.\"lcripshm\"au.l e fggnieivd?g ,ac ,v.,vae?dvas sboxt,vasrrgwwkdcuwfv,vwvffc.\n" + 
+    "step 50: train 1.99, held-out 2.13\n" + 
+    "    t as tuke e an wit wand ca s slboclinin h. whe ler be matund t mag ithed w athe ara and ops she ththernd whe be he we frn\n" + 
+    "step 200: train 1.23, held-out 1.69\n" + 
+    "    the weighter whee ma bournd the was. it hack hayoull the wer. of growithe shan the was and i box the rope wocks aind f th\n" + 
+    "step 500: train 0.21, held-out 2.29\n" + 
+    "    the weight. at threw on the sea.  mat tokee rope and sleep, the and the came back wet the cat. then ship fulleep acked of\n" + 
+    "step 1000: train 0.13, held-out 2.91\n" + 
+    "    the weight came down. she did it at nine, at midnight three.  \"why do you never sleep?\" asked the boy who brought the bre";
+  var SAMPLES = Object.assign({ "samples.txt": LOG.split("\n").filter(function (l) { return /^ {4}/.test(l); }).map(function (l) { return l.trim(); }).join("\n") + "\n" }, LIGHT);
+
+  K.lesson("PB3.5", {
+    notes: [
+      page("The problem it solves"),
+      { ul: [
+        "You have every part of a language model. This project puts them together and trains one.",
+        "It reads and writes single **characters**: a tiny vocabulary and nothing to download.",
+        "The plan: a baseline that knows nothing, then the simplest model that learns, then a small transformer. Each has to beat the one before, on text it has not seen."
+      ] },
+      page("Core idea"),
+      run("text", "the training text, a short story written for this lesson", P`
+from pathlib import Path
+
+import numpy as np
+
+text = Path("lighthouse.txt").read_text(encoding="utf-8")
+vocab = sorted(set(text))
+cut = int(0.9 * len(text))
+print(text[:122])
+print(len(text), "characters,", len(vocab), "different")
+print(cut, "to train on,", len(text) - cut, "held out")
+print(f"knowing nothing: loss {np.log(len(vocab)):.2f}")`, "", LIGHT),
+      { ul: [ "The last tenth is held back, as in PB1.1. A text is split at a point, not shuffled: neighbouring characters belong together.", "A uniform guess over V characters scores **ln V**. That is the number to beat." ] },
+      { h: "Step 1: a bigram model" },
+      { ul: [ "It guesses the next character from the one before, and nothing else. Its whole memory is a V × V table of counts." ] },
+      run("counts", "what follows each letter?", P`
+from collections import Counter
+from pathlib import Path
+
+text = Path("lighthouse.txt").read_text(encoding="utf-8")
+pairs = Counter(zip(text, text[1:]))
+for first in "tw.":
+    after = Counter({b: n for (a, b), n in pairs.items() if a == first})
+    print(repr(first), after.most_common(4))`, "", LIGHT),
+      run("bigram", "counts to probabilities to loss", P`
+from pathlib import Path
+
+import numpy as np
+
+text = Path("lighthouse.txt").read_text(encoding="utf-8")
+vocab = sorted(set(text))
+V = len(vocab)
+ids = np.array([vocab.index(ch) for ch in text])
+cut = int(0.9 * len(ids))
+train, held = ids[:cut], ids[cut:]
+
+counts = np.ones((V, V))                      # start at 1: nothing is impossible
+np.add.at(counts, (train[:-1], train[1:]), 1)
+probs = counts / counts.sum(axis=1, keepdims=True)
+
+
+def loss(data):
+    return -np.log(probs[data[:-1], data[1:]]).mean()
+
+
+print(f"uniform  {np.log(V):.2f}")
+print(f"train    {loss(train):.2f}")
+print(f"held out {loss(held):.2f}")`, "", LIGHT),
+      { ul: [ "It beats the uniform guess clearly, on the held-out text as well. It has learnt something real about English spelling." ] },
+      page("Rules"),
+      { ul: [
+        "Always give a loss **beside a baseline**. 2.19 means nothing alone; against 3.37 it does.",
+        "Judge on the **held-out** text. The training loss only says how well it knows its own book.",
+        "Compare models on the same text with the same characters.",
+        "Read the samples too, and check whether they are **copied**."
+      ] },
+      page("Variations"),
+      { h: "Let it write" },
+      run("sample", "one character from the last one", P`
+from pathlib import Path
+
+import numpy as np
+
+text = Path("lighthouse.txt").read_text(encoding="utf-8").replace("\n", " ")
+vocab = sorted(set(text))
+V = len(vocab)
+ids = np.array([vocab.index(ch) for ch in text])
+counts = np.zeros((V, V))
+np.add.at(counts, (ids[:-1], ids[1:]), 1)
+
+rng = np.random.default_rng(0)
+now = vocab.index("t")
+written = "t"
+for _ in range(100):
+    now = rng.choice(V, p=counts[now] / counts[now].sum())
+    written += vocab[now]
+print(written)`, "", LIGHT),
+      { ul: [ "The pairs of letters are believable. The words are not: it forgets everything but one character." ] },
+      { h: "The same model, by gradient descent" },
+      run("descent", "a table of logits, all 0 to begin with", P`
+from pathlib import Path
+
+import numpy as np
+
+text = Path("lighthouse.txt").read_text(encoding="utf-8")
+vocab = sorted(set(text))
+V = len(vocab)
+ids = np.array([vocab.index(ch) for ch in text])
+train = ids[:int(0.9 * len(ids))]
+counts = np.zeros((V, V))
+np.add.at(counts, (train[:-1], train[1:]), 1)
+seen, N = counts.sum(axis=1, keepdims=True), counts.sum()
+
+W = np.zeros((V, V))
+for step in range(301):
+    e = np.exp(W - W.max(axis=1, keepdims=True))
+    probs = e / e.sum(axis=1, keepdims=True)
+    if step in (0, 10, 100, 300):
+        print(f"step {step:>3}: loss {-(counts * np.log(probs)).sum() / N:.2f}")
+    W -= 30 * (seen * probs - counts) / N`, "", LIGHT),
+      { ul: [ "It starts at exactly ln V and walks down towards what the counts say.", "The gradient is *what it predicted* minus *what happened*, as for logistic regression.", "Counting is quicker for a bigram. But nobody can count their way to a transformer, and gradient descent works for both." ] },
+      { h: "Would a longer memory help?" },
+      run("context", "a table for every run of n characters", P`
+from collections import Counter, defaultdict
+from pathlib import Path
+
+import numpy as np
+
+text = Path("lighthouse.txt").read_text(encoding="utf-8")
+V = len(set(text))
+cut = int(0.9 * len(text))
+train, held = text[:cut], text[cut:]
+print("n  train  held out")
+for n in range(6):
+    after = defaultdict(Counter)
+    for i in range(n, len(train)):
+        after[train[i - n:i]][train[i]] += 1
+
+    def loss(part):
+        rows = [(after[part[i - n:i]], part[i]) for i in range(n, len(part))]
+        return -np.mean([np.log((c[ch] + 0.1) / (c.total() + 0.1 * V)) for c, ch in rows])
+
+    print(f"{n}  {loss(train):.2f}   {loss(held):.2f}")`, "", LIGHT),
+      { ul: [ "Two characters of memory are much better than one.", "After that the held-out loss turns round and climbs. Most long runs were seen only once, so the table is a list of quotations: **overfitting**, from PB2.4.", "A transformer can use a long context without a row for every one: similar contexts share the same weights." ] },
+      { h: "Step 2: the transformer, in PyTorch" },
+      { ul: [ "This one runs on your own computer, not in the app. Save the story as `lighthouse.txt` beside it (print `text` in the first listing to copy it), or use any text of your own.", "It is PB3.4's model with the biases and layer-norm weights put back, trained by the loop from PB2.6." ] },
+      py("mini_gpt.py", P`
+import torch
+import torch.nn.functional as F
+from torch import nn
+
+torch.manual_seed(0)
+text = open("lighthouse.txt", encoding="utf-8").read()
+vocab = sorted(set(text))
+V, window, d, heads, layers = len(vocab), 64, 64, 4, 2
+ids = torch.tensor([vocab.index(ch) for ch in text])
+cut = int(0.9 * len(ids))
+train, held = ids[:cut], ids[cut:]
+
+
+class Block(nn.Module):
+    def __init__(self):
+        super().__init__()
+        self.norm1, self.norm2 = nn.LayerNorm(d), nn.LayerNorm(d)
+        self.qkv, self.join = nn.Linear(d, 3 * d), nn.Linear(d, d)
+        self.think = nn.Sequential(nn.Linear(d, 4 * d), nn.ReLU(), nn.Linear(4 * d, d))
+
+    def forward(self, x):
+        B, T, _ = x.shape
+        q, k, v = (part.view(B, T, heads, d // heads).transpose(1, 2)
+                   for part in self.qkv(self.norm1(x)).chunk(3, dim=-1))
+        mixed = F.scaled_dot_product_attention(q, k, v, is_causal=True)
+        x = x + self.join(mixed.transpose(1, 2).reshape(B, T, d))
+        return x + self.think(self.norm2(x))
+
+
+class MiniGPT(nn.Module):
+    def __init__(self):
+        super().__init__()
+        self.tok, self.pos = nn.Embedding(V, d), nn.Embedding(window, d)
+        self.blocks = nn.Sequential(*[Block() for _ in range(layers)])
+        self.norm, self.out = nn.LayerNorm(d), nn.Linear(d, V)
+
+    def forward(self, ids):
+        x = self.tok(ids) + self.pos(torch.arange(ids.shape[1]))
+        return self.out(self.norm(self.blocks(x)))
+
+
+def loss_on(model, starts, data):
+    x = torch.stack([data[i:i + window] for i in starts])
+    y = torch.stack([data[i + 1:i + window + 1] for i in starts])
+    return F.cross_entropy(model(x).reshape(-1, V), y.reshape(-1))
+
+
+@torch.no_grad()
+def report(model, step):
+    a = loss_on(model, range(0, len(train) - window - 1, 7), train)
+    b = loss_on(model, range(0, len(held) - window - 1, 7), held)
+    rng = torch.Generator().manual_seed(1)
+    out = [vocab.index("t")]
+    for _ in range(120):
+        logits = model(torch.tensor([out[-window:]]))[0, -1] / 0.8
+        out.append(torch.multinomial(F.softmax(logits, dim=0), 1, generator=rng).item())
+    print(f"step {step}: train {a:.2f}, held-out {b:.2f}")
+    print("   ", "".join(vocab[i] for i in out).replace("\n", " "))
+
+
+model = MiniGPT()
+print(f"{V} characters, {len(train)} to train on, {len(held)} held out")
+print(f"{sum(p.numel() for p in model.parameters()):,} parameters")
+optimiser = torch.optim.AdamW(model.parameters(), lr=3e-3)
+for step in range(1001):
+    if step in (0, 50, 200, 500, 1000):
+        report(model, step)
+    starts = torch.randint(len(train) - window - 1, (32,))
+    loss = loss_on(model, starts.tolist(), train)
+    optimiser.zero_grad()
+    loss.backward()
+    optimiser.step()`),
+      { ul: [ "Each batch is 32 windows cut from random places. The targets are the same windows moved along by one." ] },
+      run("batch", "what one batch looks like, in NumPy", P`
+import numpy as np
+
+text = "the cat sat by the light"
+window = 6
+rng = np.random.default_rng(0)
+for start in rng.integers(0, len(text) - window, size=3):
+    x = text[start:start + window]
+    y = text[start + 1:start + window + 1]
+    print(repr(x), "->", repr(y))`),
+      out("what it printed: PyTorch 2.16, on a CPU, in about six seconds (line breaks shown as spaces)", LOG),
+      { ul: [
+        "**Step 0:** a little worse than the uniform 3.37, and no words at all.",
+        "**Step 50:** spaces in about the right places. It is near the bigram model.",
+        "**Step 200:** real words, and near misses such as `hack` and `bournd`. The held-out loss is the lowest of the five.",
+        "**Steps 500 and 1000:** the training loss is nearly 0 and the samples read well. The held-out loss is getting **worse**.",
+        "Your figures may differ a little, on another computer or version."
+      ] },
+      page("Under the hood"),
+      { h: "Did it learn to write, or learn the story?" },
+      run("copied", "real words, and the longest piece taken straight from the story", P`
+from pathlib import Path
+
+story = Path("lighthouse.txt").read_text(encoding="utf-8").replace("\n", " ")
+known = set(story.split())
+
+
+def longest_copy(sample):
+    best = ""
+    for i in range(len(sample)):
+        while sample[i:i + len(best) + 1] in story and i + len(best) < len(sample):
+            best = sample[i:i + len(best) + 1]
+    return best
+
+
+samples = Path("samples.txt").read_text(encoding="utf-8").splitlines()
+for step, sample in zip([0, 50, 200, 500, 1000], samples):
+    words = sample.split()[:-1]
+    real = sum(w in known for w in words)
+    copy = longest_copy(sample)
+    print(f"{step:>4}: {real} of {len(words)} words real, copied {len(copy)}: {copy!r}")`, "", SAMPLES),
+      { ul: [ "By step 1000 it is mostly reciting. It has 107,933 weights and 3,071 characters to learn, so it can store the lot.", "That is why a good-looking sample proves little." ] },
+      call("tip", "What it can and cannot do", [
+        "**It can** spell common words, put spaces and full stops in likely places, and sound like the story.",
+        "**It cannot** answer a question, follow an instruction, keep to a plot or know anything. No line of it has a meaning in mind.",
+        "Held out, it is no better than the small table with n = 2 above: 1.69 at the best step printed, against 1.55. With so little text, the simple model is the honest choice.",
+        "Large models are the same idea with vastly more text and weights, and then more training to follow instructions. Lack of text is what stops this one: give it a whole book and it has far more to learn before it can only memorise."
+      ]),
+      page("Pitfalls"),
+      { h: "The wrong bracket closed — SyntaxError" },
+      run("pit-bracket", "Python names the two that do not match", P`
+import numpy as np
+
+probs = np.full((3, 3), 1 / 3)
+ids = np.array([0, 1, 2])
+print(-np.log(probs[ids[:-1], ids[1:])).mean())`),
+      { h: "Counting with += when pairs repeat" },
+      run("pit-add", "it adds once for each different place; np.add.at adds every time", P`
+import numpy as np
+
+ids = np.array([0, 1, 0, 1, 0, 1])
+wrong, right = np.zeros((2, 2)), np.zeros((2, 2))
+wrong[ids[:-1], ids[1:]] += 1
+np.add.at(right, (ids[:-1], ids[1:]), 1)
+print(wrong[0, 1], right[0, 1])`),
+      { h: "A pair never seen in training" },
+      run("pit-inf", "ln 0 is −∞, and one is enough to spoil the mean", P`
+import numpy as np
+
+right = np.array([0.5, 0.4, 0.0])
+with np.errstate(divide="ignore"):
+    print(-np.log(right).mean())`),
+      { h: "A prompt with a character it does not know — ValueError" },
+      run("pit-unknown", "the story has no capital letters", P`
+from pathlib import Path
+
+vocab = sorted(set(Path("lighthouse.txt").read_text(encoding="utf-8")))
+print(vocab.index("t"))
+print(vocab.index("T"))`, "", LIGHT),
+      { h: "Keeping the last model instead of the best" },
+      run("pit-last", "the losses from the run above", P`
+steps = [0, 50, 200, 500, 1000]
+train = [3.50, 1.99, 1.23, 0.21, 0.13]
+held = [3.51, 2.13, 1.69, 2.29, 2.91]
+print("lowest training loss: step", steps[train.index(min(train))])
+print("lowest held-out loss: step", steps[held.index(min(held))])`),
+      page("Connections"),
+      { ul: [ "**Back:** PB3.1 to PB3.4, all in one program. PB2.4 — overfitting. Maths: conditional probability, which is all a bigram table is.", "**Next:** PB3.6 — using a large model that somebody else has trained.", "**Later:** PB3.9 judges the answers of a model you did not train." ] },
+      page("Good practice"),
+      { ul: [ "Build the baseline first. It tells you what a good loss is, and finds mistakes in the data early.", "Check that a big model can overfit one small batch. If it cannot, the program is wrong.", "Train only on text you are allowed to use, and never on private messages: as you saw, it can recite them." ] },
+      page("Practise"),
+      { ul: [ "**Tasks:** *The bigram's loss* and *Let it write*.", "**Then, on your own computer:** try a longer text, `window = 16`, or one block instead of two. Change one thing at a time and write down the held-out loss." ] },
+      page("Quick reference"),
+      { table: { head: ["Model", "Train", "Held out"], rows: [
+        ["uniform guess, ln 29", "3.37", "3.37"],
+        ["bigram, add one", "2.05", "2.19"],
+        ["table with n = 2", "1.28", "1.55"],
+        ["mini-GPT, step 200", "1.23", "1.69"],
+        ["mini-GPT, step 1000", "0.13", "2.91"]
+      ] } },
+      { table: { head: ["You want", "Write"], rows: [
+        ["to count pairs", "`np.add.at(counts, (ids[:-1], ids[1:]), 1)`"],
+        ["rows of probabilities", "`counts / counts.sum(axis=1, keepdims=True)`"],
+        ["the loss", "`-np.log(probs[ids[:-1], ids[1:]]).mean()`"],
+        ["the next character", "`rng.choice(V, p=probs[now])`"]
+      ] } }
+    ],
+    practice: {
+      predict: [
+        { id: "p1", src: P`
+from collections import Counter
+text = "abracadabra"
+pairs = Counter(zip(text, text[1:]))
+print(pairs[("a", "b")], pairs[("b", "a")], pairs[("b", "r")])`, why: "ab comes twice, ba never, and br twice.", concepts: ["lm-bigram"] },
+        { id: "p2", src: P`
+import numpy as np
+counts = np.array([[1.0, 3.0], [2.0, 2.0]])
+print(counts / counts.sum(axis=1, keepdims=True))`, why: "Each row is divided by its own total.", concepts: ["lm-bigram"] },
+        { id: "p3", src: P`
+held = {100: 2.4, 200: 1.9, 300: 1.8, 400: 2.2}
+print(min(held, key=held.get))`, why: "The best step is the one with the lowest held-out loss, not the last.", concepts: ["lm-judge"] }
+      ],
+      fill: [
+        { id: "f1", q: "Fill the gap so that repeated pairs are all counted.", src: "import numpy as np\n\nids = np.array([0, 1, 0, 1])\ncounts = np.zeros((2, 2), dtype=int)\n@@(counts, (ids[:-1], ids[1:]), 1)\nprint(counts)", out: "[[0 2]\n [1 0]]", answer: "np.add.at", concepts: ["lm-bigram"] }
+      ],
+      bug: [ { id: "b1", q: "It should print the loss 0.693: every probability is one half.", src: "import numpy as np\n\nprobs = np.full((2, 2), 0.5)\nids = np.array([0, 1, 1, 0])\nprint(f\"{-np.log(probs[ids[:-1], ids[1:]].sum()):.3f}\")", out: "0.693", fixedText: "prints 0.693", why: "Take the log of each probability first, then the mean.", concepts: ["lm-judge"] } ]
+    },
+    flashcards: [
+      ["What does a bigram model use to guess the next character?", "Only the one character before it."],
+      ["What does a uniform guess over V characters score?", "ln V."],
+      ["Why add 1 to every count?", "So that no pair has probability 0, whose loss is infinite."],
+      ["Training loss falling, held-out loss rising: what is happening?", "Overfitting: it is memorising the training text."],
+      ["Which step's weights do you keep?", "The one with the lowest held-out loss."],
+      ["How do you check a sample for copying?", "Look for its longest piece that is also in the training text."],
+      ["Why does `counts[a, b] += 1` miscount?", "With repeated pairs it adds only once; `np.add.at` adds every time."]
+    ],
+    quiz: [
+      { q: "Held out, the mini-GPT was best at…", opts: ["step 200", "step 0", "step 1000, where its training loss was lowest", "step 500"], ans: 0, why: "After that it was learning the story by heart." },
+      { q: "A model's loss is 2.9 with 20 characters in the vocabulary. ln 20 is 3.0. So it…", opts: ["is excellent", "has memorised the text", "cannot be judged without samples", "has learnt very little"], ans: 3, why: "It barely beats knowing nothing." },
+      { q: "A table for every run of five characters does badly on new text because…", opts: ["it is too slow to use", "five is an odd number", "most of the runs it meets are new to it", "its training loss is too high for it to be of any use"], ans: 2, why: "It has no row to look in, and similar runs do not help it." },
+      { q: "The sample at step 1000 reads well. What does that show?", opts: ["That it understands lighthouses and could explain how to keep one", "Little, until you check it is not copied", "That it will do well on new text", "That the learning rate was right"], ans: 1, why: "Most of it was word for word from the story." }
+    ]
+  });
+
+  K.add({ tasks: {
+    "PB3.5-bigram": { lesson: "PB3.5", title: "The bigram's loss", tier: "warm-up", minutes: 18, concepts: ["lm-bigram", "lm-judge"], requires: ["np-array"],
+      statement: ["Line 1 is a training text and line 2 a held-out text. The vocabulary is every different character in the two together.", "Count the pairs in the training text, starting every count at 1, and turn each row into probabilities.", "Print the loss of a uniform guess, the bigram's loss on the training text and its loss on the held-out text, each to three decimal places on its own line."],
+      starter: "import numpy as np\n\ntrain, held = input(), input()\nvocab = sorted(set(train + held))\n",
+      examples: [{ stdin: "the cat sat on the mat\nthe hat", out: "2.303\n1.611\n1.781" }],
+      hidden: [{ stdin: "abababab\nbaab", out: "0.693\n0.200\n0.732" }, { stdin: "aaaa\nab", out: "0.693\n0.223\n1.609" }, { stdin: "she sells sea shells\nshe sees eels", out: "1.792\n1.210\n1.601" }],
+      hints: ["Turn a text into ids with vocab.index(ch) for each character.", "np.add.at(counts, (ids[:-1], ids[1:]), 1) counts every pair, repeats too. counts[...] += 1 does not.", "probs[ids[:-1], ids[1:]] is the probability it gave to each character that really came next. Take −ln, then the mean."],
+      answer: P`
+import numpy as np
+
+train, held = input(), input()
+vocab = sorted(set(train + held))
+V = len(vocab)
+
+
+def encode(text):
+    return np.array([vocab.index(ch) for ch in text])
+
+
+counts = np.ones((V, V))
+ids = encode(train)
+np.add.at(counts, (ids[:-1], ids[1:]), 1)
+probs = counts / counts.sum(axis=1, keepdims=True)
+
+print(f"{np.log(V):.3f}")
+for text in (train, held):
+    ids = encode(text)
+    print(f"{-np.log(probs[ids[:-1], ids[1:]]).mean():.3f}")` },
+    "PB3.5-write": { lesson: "PB3.5", title: "Let it write", tier: "core", minutes: 25, concepts: ["lm-bigram"], requires: ["np-vector"],
+      statement: ["Line 1 is a text. Line 2 is a start character, how many characters to add, and a seed, split by spaces.", "Count which character follows which, with no added 1. Then write: begin with the start character and keep adding the next, drawn in proportion to its count.", "The vocabulary is the sorted set of characters. Make one `rng = np.random.default_rng(seed)`, and draw each id with `rng.choice(V, p=...)`. Stop early if the last character was never followed by anything. Print what was written."],
+      starter: "import numpy as np\n\ntext = input()\nstart, n, seed = input().split()\nvocab = sorted(set(text))\nrng = np.random.default_rng(int(seed))\n",
+      examples: [{ stdin: "the cat sat on the mat by the hat stand\nt 20 3", out: "t he by can ond" }],
+      hidden: [{ stdin: "abcabcabc!\na 7 1", out: "abc!" }, { stdin: "xyz\nx 10 0", out: "xyz" }, { stdin: "to be or not to be that is the question\nq 25 5", out: "que io no tionoto or que t" }, { stdin: "ab\nb 5 2", out: "b" }],
+      hints: ["Fill a V × V table: the row is the character, the column is the one after it.", "In the loop, take the row of the last character. If its total is 0, stop.", "row / row.sum() are the probabilities. The id you draw is the next row to look at."],
+      answer: P`
+import numpy as np
+
+text = input()
+start, n, seed = input().split()
+vocab = sorted(set(text))
+rng = np.random.default_rng(int(seed))
+
+V = len(vocab)
+ids = np.array([vocab.index(ch) for ch in text])
+counts = np.zeros((V, V))
+np.add.at(counts, (ids[:-1], ids[1:]), 1)
+
+now = vocab.index(start)
+written = start
+for _ in range(int(n)):
+    row = counts[now]
+    if row.sum() == 0:
+        break
+    now = rng.choice(V, p=row / row.sum())
+    written += vocab[now]
+print(written)` }
+  }, cards: {
+    "pb35-follow": { lesson: "PB3.5", kind: "write", concepts: ["lm-bigram"], vary: function (r) {
+      function f(t, c) { var o = {}, best = 0; for (var i = 0; i + 1 < t.length; i++) if (t[i] === c) { o[t[i + 1]] = (o[t[i + 1]] || 0) + 1; best = Math.max(best, o[t[i + 1]]); } var tot = Object.keys(o).reduce(function (a, k) { return a + o[k]; }, 0); return best + " of " + tot; }
+      var t = pick(r, ["she sells sea shells", "the cat sat on that mat", "peter piper picked a pepper", "a sailor went to sea to see"]), cs = t.slice(0, -1).split("").filter(function (c) { return c !== " "; }), c = pick(r, cs);
+      return { prompt: "Line 1 is a character and line 2 a text. Print how often its commonest follower comes after it, and how many times it is followed by anything, as `3 of 5`.", starter: "from collections import Counter\n",
+        cases: [{ stdin: c + "\n" + t, out: f(t, c) }, { stdin: "a\nabacab", out: f("abacab", "a") }],
+        answer: "from collections import Counter\n\nfirst, text = input(), input()\nafter = Counter(b for a, b in zip(text, text[1:]) if a == first)\nprint(max(after.values()), \"of\", after.total())" }; } },
+    "pb35-table": { lesson: "PB3.5", kind: "predict", concepts: ["lm-bigram"], vary: function (r) {
+      var ids = some(r, 5 + r(3), 0, 2);
+      return { prompt: "What does this print?", src: "import numpy as np\n\nids = np.array([" + ids.join(", ") + "])\ncounts = np.zeros((3, 3), dtype=int)\nnp.add.at(counts, (ids[:-1], ids[1:]), 1)\nprint(counts)", why: "Row a, column b counts how often b came straight after a." }; } },
+    "pb35-best": { lesson: "PB3.5", kind: "write", concepts: ["lm-judge"], vary: function (r) {
+      var V = 20 + r(60), lg = Math.log(V), k = 1 + r(3), rows = [], h = [];
+      for (var i = 0; i < 5; i++) { h.push((lg - 1.5 + Math.abs(i - k) * (0.2 + r(5) / 100)).toFixed(2)); rows.push(i * 100 + " " + (lg - 0.6 * i).toFixed(2) + " " + h[i]); }
+      return { prompt: "Line 1 is the size of the vocabulary. Each later line is a step, its training loss and its held-out loss. Print the step whose model you would keep, then `yes` if its held-out loss beats a uniform guess, else `no`.", starter: "import sys\n\nimport numpy as np\n",
+        cases: [{ stdin: V + "\n" + rows.join("\n"), out: k * 100 + "\nyes" }, { stdin: "2\n10 0.60 0.95\n20 0.10 1.40", out: "10\nno" }],
+        answer: "import sys\n\nimport numpy as np\n\nV = int(input())\nrows = [line.split() for line in sys.stdin]\nstep, _, held = min(rows, key=lambda row: float(row[2]))\nprint(step)\nprint(\"yes\" if float(held) < np.log(V) else \"no\")" }; } }
+  } });
 })();
