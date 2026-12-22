@@ -203,7 +203,7 @@
         { evidence: { tag: "robust", t: "Masters see groups, not pieces", body: "Players saw a chess position for a few seconds and rebuilt it from memory. Strong players got far more of it right than beginners. When the pieces had been put down at random, most of that advantage went. A small one stayed.", src: "Chase & Simon 1973; Gobet & Simon 1996" } },
         { list: ["If masters simply had bigger desks, random boards would be easy for them too.", "They aren't. What masters have is thousands of familiar groups, and a random board has few of them."] },
         { h: "From 7 digits to 79" },
-        { evidence: { tag: "robust", t: "The runner who learned to hold 79 digits", body: "A student known as S.F. practised for about two years. He began at 7 digits and reached 79. He was a runner, so he turned digits into race times. When he was given letters instead, he could still hold only about 7.", src: "Ericsson, Chase & Faloon 1980; one person" } },
+        { evidence: { tag: "robust", t: "The runner who learned to hold 79 digits", body: "A student known as S.F. practised for about two years. He began at 7 digits and reached 79. He was a runner, so he turned digits into race times. When he was given letters instead, he could still hold only about 7. A second person was later trained the same way.", src: "Ericsson, Chase & Faloon 1980; Chase & Ericsson 1982" } },
         { list: ["Say the digits are 4 1 2 5. He might hear \"4 minutes, 12.5 seconds\": one thing, not four.", "His desk never grew. The letters show that.", "What grew was what he could put in each place, and how he filed the groups."] },
         { h: "What this means for you" },
         { list: ["Write down half-way steps. Don't be proud about it.", "Meet new things a few at a time, then join them up.", "Practise the small parts until each is one thing. Then the big task fits."] }
@@ -235,7 +235,7 @@
     ],
     stories: "Give your genius a full desk. He plans the perfect robbery, and then someone asks his name, and the third step is gone. What a clever person drops under pressure tells us what they were holding.",
     ref: "Working memory: what you hold and work on right now. Room for only a few things. A chunk is a group you already know, and it takes one place. Too much to hold? Write it down.",
-    dialogue: { id: "Y1.2", title: "Twelve letters and a door", start: "a",
+    dialogue: twin({ id: "Y1.2", title: "Twelve letters and a door", start: "a",
       nodes: {
         a: q("ren", "serious", "I read a whole novel in a day, and I can't hold twelve letters. Is something wrong with my memory?", [
           c("No. They were just twelve loose things.", ["twelve", "loose", "things"], "b1", "You told Ren that twelve loose things won't fit."),
@@ -244,20 +244,21 @@
           c("", [], "b1", "You answered Ren in your own words.")),
         b1: q("kurenai", "curious", "The novel had hundreds of thousands of letters. Why didn't those spill off the desk?", [
           c("He read words, not letters.", ["words", "meaning", "not letters"], "c", "You said that he took in words, not letters."),
-          c("He forgot most of them.", ["forgot", "most", "forget"], "c", "You said that most of the letters were forgotten.")],
+          c("He forgot most of them.", ["forgot", "most", "forget"], "c3", "You said that most of the letters were forgotten.")],
           c("", [], "c", "You compared the novel with the door code.")),
         b2: q("kurenai", "thinking", "S.F. practised for two years and got to 79 digits. Then they gave him letters, and he was back to about 7. What did his practice build?", [
           c("Ways to group digits.", ["group", "ways", "digits"], "c", "You said that practice built ways to group digits."),
-          c("A bigger memory.", ["bigger", "memory"], "c", "You thought practice had built a bigger memory.")],
+          c("A bigger memory.", ["bigger", "memory"], "c2", "You thought practice had built a bigger memory.")],
           c("", [], "c", "You asked what practice builds.")),
         c: q("ren", "thinking", "So how do I get through the door tomorrow?", [
           c("Turn it into words you know.", ["words", "turn", "know"], "e1", "You told Ren to find words in the code."),
           c("Write it on your hand.", ["write", "hand", "paper"], "e2", "You told Ren to write it down."),
-          c("Repeat it all night.", ["repeat", "night", "over"], "e1", "You told Ren to repeat it.")],
+          c("Repeat it all night.", ["repeat", "night", "over"], "e3", "You told Ren to repeat it.")],
           c("", [], "e1", "You gave Ren a plan for tomorrow.")),
         e1: end("kurenai", "pleased", "Sun, cat, egg, map. Four things, and he'll have them at the door without trying. Next: why meaning keeps things after they leave the desk."),
-        e2: end("kurenai", "thinking", "It will work, until he washes his hands. Paper is a fine second desk. Just know what you have put there, and what you have learned.")
-      } }
+        e2: end("kurenai", "thinking", "It will work, until he washes his hands. Paper is a fine second desk. Just know what you have put there, and what you have learned."),
+        e3: end("kurenai", "thinking", "That may get him to the door, if nobody speaks to him on the way. Four words he knows would weigh far less than twelve letters he doesn't.")
+      } }, {"c2": "If his memory had grown, the letters would have fitted too. So he got better at digits, not bigger. How do I get through the door tomorrow?", "c3": "The letters, yes. I never needed them: I had the words, and what they meant. So how do I get through the door tomorrow?"})
   });
 
   /* ================= Y1.3 Meaning makes it stick ================= */
