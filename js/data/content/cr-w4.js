@@ -147,7 +147,7 @@
         setup: "For each place, find ONE thing the reader could see that proves the fact. One or two sentences each. Never say the fact itself.\n\n1. A kitchen. The fact: the person who lives here used to cook for five, and now cooks for one.\n\n2. A bedroom. The fact: she is moving out, and has not told anyone yet.\n\n3. A classroom. The fact: this teacher looks after people who forget things.\n\n4. A village shop. The fact: it will close for good this month.\n\n" }
     ],
     check: { skill: "One exact detail does the work of a list", rows: ["Is each detail exact: this one, not just any one?", "Did you stop at one or two details, not a list?"],
-      good: "Your first details may be a bit too odd, and you will want to explain them. Both are normal. Pass if most of your details are clearly THIS thing and you stopped at one or two. Ignore whether a reader would guess exactly what you meant.",
+      good: "Your first details may be a bit too odd, and you will want to explain them. Both are normal. Pass if most of your details are clearly THIS thing and you stopped at one or two. Ignore whether a reader would guess exactly what you meant, and whether it makes a scene yet.",
       ignore: IGNORE } });
 
   /* ================= W4.3 · Who is looking? ================= */
@@ -216,7 +216,7 @@
         setup: "Describe this café twice, in about 50 words each time. Choose what each person would notice and leave the rest out. Never say who they are or how they feel.\n\nThe place: a station café at six in the morning.\nIn it: a long counter, a clock, cups on a shelf, a glass case of sandwiches, a table by the door, a view of the platform, a sugar bowl, a price list, a scratched floor.\n\n1. Mrs Oda, who owned this café for thirty years and sold it last spring. She has not been in since:\n\n\n2. Kai, eighteen, who is leaving home today. His train goes in twenty minutes:\n\n" }
     ],
     check: { skill: "The description shows who is looking", rows: ["Would it have to change if somebody else were looking?", "Did you mostly show the job or the feeling, without naming it?"],
-      good: "Your two people may sound alike, and a feeling may get named out loud. That is normal. Pass if what gets noticed clearly belongs to this person and most of the feeling is left for the reader to find. Ignore their past and their secrets: building a whole character is Writing 6.",
+      good: "Your two people may sound alike, and a feeling may get named out loud. That is normal. Pass if what gets noticed clearly belongs to this person and most of the feeling is left for the reader to find. Ignore what happens next (the scene is Writing 5) and their past and secrets (building a whole character is Writing 6).",
       ignore: IGNORE } });
 
   CR.unit("W4", { project: { t: "A room you know", after: "W4.3",
