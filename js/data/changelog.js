@@ -10,6 +10,9 @@
    VERSION and every name in RELEASES.md to a row. Words are for the person
    using the app: what they can now do, never file names or ticket numbers. */
 window.KOS_CHANGELOG = [
+  { v: ["kos-inksync-1"], d: "2026-12-22", t: "Quieter handwriting sync", p: [
+    "Handwriting syncs once after you write, then stops. It was sending the same pages again and again in the background.",
+    "Reorder a notebook's pages, or change its paper, and your other devices follow."] },
   { v: ["kos-mind-2"], d: "2026-12-22", t: "Evidence and belief, scenes and colour", p: [
     "Mind has its second unit, Evidence and belief: seven lessons on how sure to be, what a test result really tells you, and when a link is not a cause.",
     "The Bayes box is Mind's first lab. Move three sliders and watch 1,000 people sort themselves.",

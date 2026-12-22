@@ -15,7 +15,20 @@ the service-worker version). Git holds the rest.
   `5bece3e`). `ai-chat` is deployed as version 6 (images for Gemini, 26 October 2026); the
   `kos_reports` migration `20261012000001` is applied; so is `kos_money`
   (`20261019000001`, 19 October 2026), live since the Money and Goals release.
-- Latest release: sw `kos-mind-2` (22 December 2026, main 193ed111; immutable
+- Latest release: sw `kos-inksync-1` (22 December 2026, main MAINSHA; immutable
+  IMMUTABLE). Branch `fix/ink-sync-loop`; smoke260, gate 240,
+  invariant 136: **handwriting sync settles.** The cloud showed 125,000
+  uploads to `kos_ink` in six days: Postgres jsonb returns keys in another
+  order and records were compared as text, so a notebook's row always looked
+  changed, and a sync's own writes asked for the next sync 20 seconds later.
+  Records are compared by what they hold, a doc merges field by field (a
+  reorder, title or paper reaches the other device), and a sync never starts
+  itself again. Tried in Chrome with real timers over a jsonb-ordered fake
+  cloud.
+  KNOWN LIMITS: (1) Not tried on a real iPad. (2) A doc's own fields beside
+  title, paper and meta (`logged`, `item`, `marks`) still do not sync: they are
+  written on the doc and `docRow` does not send them.
+- Previous release: sw `kos-mind-2` (22 December 2026, main 193ed111; immutable
   https://38090139.kurenai-os.pages.dev). Branch `feat/spaces-mind-creatives`;
   smoke257–259, gate 239, invariants 33, 137, 141 and 168:
   **Mind F2, Writing 4–8 and Design 3–4.** 28 lessons, each unit checked by an

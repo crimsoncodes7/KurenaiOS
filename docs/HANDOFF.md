@@ -11,7 +11,7 @@ accounts to talk to each other.
 
 - **The release, the service-worker version, the budgets and the gate** are in
   `CLAUDE.md` › Current baseline, and nowhere else. Smoke suites 180–260 are
-  taken (210 on came with the QoL programme); the next new one is **260**.
+  taken (210 on came with the QoL programme); the next new one is **261**.
 - **The quality programme** ([`docs/qol/PLAN.md`](qol/PLAN.md)): Phases 1 to 5
   are released (Phase 5, rules, lints and infrastructure, as `kos-qol-21`).
   **Phase 6** (a per-page review checklist and the final report) is built on
