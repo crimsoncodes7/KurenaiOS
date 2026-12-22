@@ -2260,4 +2260,533 @@ record Mul(Expr Left, Expr Right) : Expr;` }
           answer: starter.replace("\nenum Mode", "\nstatic int Code(Mode mode, bool saving) => (mode, saving) switch\n{\n    (Mode.Off, _) => " + off + ",\n    (Mode.Dim, _) => " + dim + ",\n    (Mode.On, true) => " + on + ",\n    (Mode.On, false) => " + (on + 20) + "\n};\n\nenum Mode") };
       } }
   } });
+
+  /* ================================================================
+     D1.5 Immutability
+     ================================================================ */
+  K.add({ concepts: {
+    "readonly-depth": { name: "What readonly really stops", lesson: "D1.5", about: "the variable is fixed; the object it refers to is not" },
+    "defensive-copies": { name: "Views and copies", lesson: "D1.5", about: "a read-only view still changes underneath; a copy does not" },
+    "immutable-collections": { name: "Immutable collections", lesson: "D1.5", about: "Add returns a new list and leaves the old one alone" },
+    "with-updates": { name: "Changing by copying", lesson: "D1.5", about: "nested with, and checks that with cannot skip" }
+  } });
+  lesson("D1.5", {
+    notes: [
+      page("The problem it solves"),
+      { ul: [
+        "Two parts of a program hold the same list (7.6). One of them sorts it, and the other's results change for no reason it can see.",
+        "An **immutable** object never changes once it is made. It can be shared, kept as a dictionary key or handed to another thread, and nobody has to ask who else has it.",
+        "C# has many words for this: `readonly`, `init`, `record`, `IReadOnlyList<T>`, `ImmutableList<T>`. Each stops something **different**, and most stop less than their names suggest."
+      ] },
+      page("Core idea"),
+      run("levels", "readonly fixes the variable, not the list it refers to", C`var team = new Team("Red", new List<string> { "Ada" });
+team.Names.Add("Kai");
+Console.WriteLine($"{team.Colour}: {string.Join(", ", team.Names)}");
+
+var copy = team with { Colour = "Blue" };
+copy.Names.Add("Lin");
+Console.WriteLine($"{team.Colour}: {string.Join(", ", team.Names)}");
+
+record Team(string Colour, List<string> Names);`),
+      { ul: [
+        "`team.Names = …` would not compile: the property is `init`. But `team.Names.Add(…)` changes the **list**, and nothing objects.",
+        "This is **shallow** immutability: the object's own values are fixed, and what they refer to is not.",
+        "`with` copies the reference, so both records share one list. Lin joined the red team too."
+      ] },
+      run("immutable", "an immutable list answers a change with a new list", C`using System.Collections.Immutable;
+
+ImmutableList<string> before = ["Ada", "Kai"];
+ImmutableList<string> after = before.Add("Lin").Remove("Ada");
+Console.WriteLine($"before: {string.Join(", ", before)}");
+Console.WriteLine($"after:  {string.Join(", ", after)}");`),
+      { ul: [
+        "`Add` and `Remove` leave `before` alone and **return** a new list, as string methods do (5.1).",
+        "A record whose members are all immutable is immutable all the way down. That is **deep** immutability."
+      ] },
+      page("Rules"),
+      { table: { head: ["You write", "It stops", "It does not stop"], rows: [
+        ["`readonly` field", "assigning the field after the constructor (CS0191)", "changing the object it refers to"],
+        ["`{ get; }`", "assigning the property outside the constructor (CS0200)", "the same"],
+        ["`{ get; init; }`", "assigning after the object is created (CS8852)", "the same"],
+        ["`required`", "forgetting to set it (CS9035)", "anything later"],
+        ["`readonly struct`", "a property with a `set` (CS8341), or a method changing a field", "changing an object it refers to"],
+        ["`IReadOnlyList<T>`", "`Add` through **this** variable", "the owner changing the list"],
+        ["`ImmutableList<T>`", "any change, by anyone", "changing the items, if they can change"]
+      ] } },
+      run("views", "one source, three ways to hand it out", C`var marks = new List<int> { 50, 60 };
+IReadOnlyList<int> view = marks;
+IReadOnlyList<int> wrapper = marks.AsReadOnly();
+IReadOnlyList<int> copy = [.. marks];
+marks.Add(70);
+Console.WriteLine($"view {view.Count}, wrapper {wrapper.Count}, copy {copy.Count}");
+
+((List<int>)view).Add(80);
+Console.WriteLine($"after a cast: {marks.Count}");
+Console.WriteLine($"can the wrapper be cast? {(object)wrapper is List<int>}");`),
+      { ul: [
+        "A **view** shows the original, changes and all. If it is really the list, a cast gets the list back.",
+        "`AsReadOnly()` is a view that cannot be cast back. The owner's changes still show.",
+        "`[.. marks]` copies the items as they are now. Only the copy stands still."
+      ] },
+      page("Variations"),
+      { h: "Copy on the way in, view on the way out" },
+      run("defend", "the quiz cannot be changed from outside, whatever the caller keeps", C`var source = new List<string> { "2 + 2", "3 * 3" };
+var quiz = new Quiz(source);
+source.Clear();
+Console.WriteLine($"{quiz.Questions.Count} questions");
+Console.WriteLine(quiz.Questions is List<string> ? "can be cast and changed" : "cannot be cast to List");
+
+class Quiz(IEnumerable<string> questions)
+{
+    private readonly List<string> mine = [.. questions];
+    public IReadOnlyList<string> Questions => mine.AsReadOnly();
+}`),
+      { ul: [ "This is a **defensive copy**. Taking an `ImmutableArray<string>` instead needs no copy at all: nobody can change it." ] },
+      { h: "Change one thing deep inside" },
+      run("nested", "a new school, a new room, and everything else shared", C`using System.Collections.Immutable;
+
+var before = new School("Hill", [new Room("A", 30), new Room("B", 24)]);
+var after = before with
+{
+    Rooms = before.Rooms.SetItem(1, before.Rooms[1] with { Seats = 28 })
+};
+Console.WriteLine($"{before.Rooms[1].Seats} -> {after.Rooms[1].Seats}");
+Console.WriteLine($"room A is the same object: {ReferenceEquals(before.Rooms[0], after.Rooms[0])}");
+
+record School(string Name, ImmutableList<Room> Rooms);
+record Room(string Name, int Seats);`),
+      { ul: [
+        "Only the path to the change is made again: the room, the list and the school. Room A is **shared**, which is safe because it can never change.",
+        "`SetItem(i, x)` returns a list with item i replaced."
+      ] },
+      { h: "Undo for free" },
+      run("undo", "keep the old versions; they cannot have changed", C`using System.Collections.Immutable;
+
+var history = new Stack<ImmutableList<string>>();
+ImmutableList<string> page = [];
+Do(page.Add("Dear Ada,"));
+Do(page.Add("See you soon"));
+Do(page.SetItem(1, "See you on Friday"));
+Console.WriteLine(string.Join(" / ", page));
+page = history.Pop();
+Console.WriteLine(string.Join(" / ", page));
+page = history.Pop();
+Console.WriteLine(string.Join(" / ", page));
+
+void Do(ImmutableList<string> next)
+{
+    history.Push(page);
+    page = next;
+}`),
+      { h: "Many changes at once: a builder" },
+      run("builder", "change freely, then freeze", C`using System.Collections.Immutable;
+
+var builder = ImmutableArray.CreateBuilder<int>();
+for (int i = 1; i <= 5; i++) builder.Add(i * i);
+ImmutableArray<int> squares = builder.ToImmutable();
+builder.Add(999);
+Console.WriteLine($"{string.Join(" ", squares)} ({squares.Length} of {builder.Count})");`),
+      { h: "A check that with cannot skip" },
+      run("checked", "the setter and the constructor both go through Check", C`var volume = new Volume(40);
+try { var loud = volume with { Level = 400 }; }
+catch (ArgumentOutOfRangeException) { Console.WriteLine("with: refused"); }
+try { var wrong = new Volume(-1); }
+catch (ArgumentOutOfRangeException) { Console.WriteLine("new: refused"); }
+Console.WriteLine(volume with { Level = 55 });
+
+record Volume(int Level)
+{
+    public int Level { get; init => field = Check(value); } = Check(Level);
+
+    private static int Check(int level) =>
+        level is >= 0 and <= 100 ? level : throw new ArgumentOutOfRangeException(nameof(level));
+}`),
+      { ul: [
+        "`with` copies the object and then runs the **init** accessors. It does not run your constructor, so a check that lives only there is skipped.",
+        "`field` (C# 14) is the property's own hidden field, so a checking `init` needs no field of your own.",
+        "The first value, `= Check(Level)`, goes straight into that field and does **not** pass through `init`. That is why it needs its own check."
+      ] },
+      page("Under the hood"),
+      { ul: [
+        "Making a new list for each change sounds slow. The trick is **structural sharing**: the new version points at the parts of the old one that did not change.",
+        "A linked list shows it best. Here one new node goes in front, and the old list becomes the new one's tail."
+      ] },
+      run("sharing", "two lists, four nodes", C`Node? two = new Node("b", new Node("a", null));
+var first = new Node("c", two);
+var second = new Node("d", two);
+Console.WriteLine($"{Show(first)} and {Show(second)}");
+Console.WriteLine($"same tail: {ReferenceEquals(first.Rest, second.Rest)}");
+
+static string Show(Node? n) => n is null ? "." : n.Value + " " + Show(n.Rest);
+
+record Node(string Value, Node? Rest);`),
+      { ul: [ "`ImmutableStack<T>` works like this. `ImmutableList<T>` keeps its items in a balanced **tree**, so a change makes only the nodes on one path from the root: about log n of them." ] },
+      { table: { head: ["Type", "Read by index", "Add one", "Good for"], rows: [
+        ["`List<T>`", "O(1)", "O(1), now and then O(n)", "private work inside a method"],
+        ["`ImmutableArray<T>`", "O(1)", "O(n): copies them all", "read often, changed seldom"],
+        ["`ImmutableList<T>`", "O(log n)", "O(log n)", "many versions of a long list"],
+        ["`ImmutableDictionary<K, V>`", "O(log n) by key", "O(log n)", "many versions of a lookup"],
+        ["`FrozenDictionary<K, V>`", "fast by key; slow to build", "not possible", "a lookup made once at the start"]
+      ] } },
+      page("Pitfalls"),
+      { h: "Throwing the new list away" },
+      run("pit-lost", "Add returned a list that nobody kept", C`using System.Collections.Immutable;
+
+ImmutableList<int> xs = [1, 2];
+xs.Add(3);
+Console.WriteLine(xs.Count);`),
+      "It compiles and does nothing. Write `xs = xs.Add(3);`.",
+      { h: "Assigning an item — CS0200" },
+      run("pit-assign", "the indexer has no set", C`using System.Collections.Immutable;
+
+ImmutableList<int> xs = [1, 2];
+xs[0] = 9;
+Console.WriteLine(xs[0]);`),
+      "The compiler says the indexer *cannot be assigned to -- it is read only*. Use `xs = xs.SetItem(0, 9);`.",
+      { h: "An ImmutableArray nobody filled — NullReferenceException" },
+      run("pit-default", "a struct with no array inside", C`using System.Collections.Immutable;
+
+var card = new Card();
+Console.WriteLine(card.Tags.Length);
+
+class Card
+{
+    public ImmutableArray<string> Tags { get; init; }
+}`),
+      "`ImmutableArray<T>` is a **struct**, so its default value is not an empty array: it holds no array at all, and nullable warnings do not see it. Give it a start: `= [];`. `IsDefault` tells you which it is.",
+      { h: "Same items, not equal" },
+      run("pit-equal", "a record compares its members, and these compare by reference", C`using System.Collections.Immutable;
+
+var a = new Tagged("Dune", ["sf", "classic"]);
+var b = new Tagged("Dune", ["sf", "classic"]);
+Console.WriteLine(a == b);
+Console.WriteLine(a.Tags.SequenceEqual(b.Tags));
+
+record Tagged(string Title, ImmutableArray<string> Tags);`),
+      "8.7 showed this for a `List`. An immutable collection does not change it. When it matters, write the record's `Equals` with `SequenceEqual`, and a `GetHashCode` to go with it.",
+      { h: "A value worked out once, then copied" },
+      run("pit-stale", "Area was stored for the old width", C`var small = new Box(2, 3);
+var wide = small with { Width = 10 };
+Console.WriteLine($"{wide.Width} x {wide.Height} = {wide.Area}");
+
+record Box(int Width, int Height)
+{
+    public int Area { get; } = Width * Height;
+}`),
+      "`with` copies the stored 6. Work it out when it is read: `public int Area => Width * Height;`.",
+      page("Choosing"),
+      { table: { head: ["Situation", "Use"], rows: [
+        ["a local list inside one method", "`List<T>`. Nobody else can see it"],
+        ["a small value", "`readonly record struct`, or a record"],
+        ["a class that owns a list and shows it", "a private `List<T>`, handed out with `AsReadOnly()`"],
+        ["data shared between threads, or kept as versions", "a record of immutable collections"],
+        ["a table that never changes after the start", "`FrozenDictionary` or `FrozenSet`"]
+      ] } },
+      page("Connections"),
+      { ul: [
+        "**Back:** 7.6 references; 8.7 records and `with`; 8.8 value types; 5.1 strings are immutable.",
+        "**Next:** D1.6 copies of structs; 11.6 work shared between tasks; 12.7 linked lists.",
+        "**AQA:** 4.11.1 immutable data structures are one reason functional code is easier to spread over many machines."
+      ] },
+      page("Good practice"),
+      { ul: [
+        "Start immutable: `get` or `init`, records, `IReadOnlyList<T>` in signatures. Allow change where there is a reason.",
+        "Decide who **owns** each collection. The owner copies what comes in and hands out a view.",
+        "Do not use an immutable collection for a loop that builds a list. Use `List<T>` or a builder, and freeze it at the end."
+      ] },
+      page("Practise"),
+      { ul: [ "**Tasks:** *A playlist nobody else can change*, *Undo and redo* and *One mark changed*." ] },
+      page("Quick reference"),
+      run("qr", "change by copying, freeze a lookup", C`using System.Collections.Immutable;
+using System.Collections.Frozen;
+
+var v1 = new Note("Plan", ["draft"]);
+var v2 = v1 with { Tags = v1.Tags.Add("urgent") };
+Console.WriteLine($"{v1.Tags.Count} {v2.Tags.Count}");
+
+FrozenDictionary<string, int> days = new Dictionary<string, int> { ["May"] = 31, ["June"] = 30 }.ToFrozenDictionary();
+Console.WriteLine(days["June"]);
+
+record Note(string Title, ImmutableList<string> Tags);`),
+      { ul: [
+        "`readonly`, `get`, `init`: the variable is fixed, its object is not.",
+        "View: `AsReadOnly()`. Copy: `[.. xs]`. Never changes: `ImmutableList<T>`.",
+        "`xs = xs.Add(x)` · `xs.SetItem(i, x)` · `ToBuilder()` … `ToImmutable()`.",
+        "`with` copies, then runs `init`. It skips the constructor."
+      ] },
+      { table: { head: ["Error", "Means", "Page"], rows: [
+        ["CS0200", "assigning a property or indexer that has no `set`", "Pitfalls"],
+        ["CS0191", "assigning a `readonly` field after the constructor", "Rules"],
+        ["CS8852", "assigning an `init` property after creation", "Rules"],
+        ["CS9035", "a `required` member was not set", "Rules"],
+        ["NullReferenceException", "a default `ImmutableArray<T>`", "Pitfalls"]
+      ] } }
+    ],
+    practice: {
+      predict: [
+        { id: "p1", src: C`var box = new Box(new[] { 1, 2, 3 });
+var other = box with { };
+other.Items[0] = 9;
+Console.WriteLine($"{box.Items[0]} {ReferenceEquals(box, other)} {ReferenceEquals(box.Items, other.Items)}");
+
+record Box(int[] Items);`, why: "with makes a new Box, but both refer to the same array: the change shows through either.", concepts: ["readonly-depth"] },
+        { id: "p2", src: C`using System.Collections.Immutable;
+
+ImmutableList<int> a = [1, 2];
+var b = a.Add(3);
+a.Add(4);
+a = b.Remove(1);
+Console.WriteLine($"{string.Join(" ", a)} | {string.Join(" ", b)}");`, why: "The Add(4) result is dropped. a becomes b without the 1, and b itself never changes.", concepts: ["immutable-collections"] },
+        { id: "p3", src: C`var xs = new List<int> { 1 };
+IReadOnlyList<int> seen = xs;
+int[] kept = [.. xs];
+xs[0] = 5;
+xs.Add(6);
+Console.WriteLine($"{seen[0]} {seen.Count} {kept[0]} {kept.Length}");`, why: "seen is the list itself under a smaller type, so it shows both changes. kept is a copy made before them.", concepts: ["defensive-copies"] }
+      ],
+      fill: [
+        { id: "f1", q: "Fill the gap so that the first item becomes 9 in the new list only.", src: C`using System.Collections.Immutable;
+
+ImmutableList<int> a = [1, 2];
+var b = a.@@;
+Console.WriteLine($"{a[0]} {b[0]}");`, out: "1 9", answer: "SetItem(0, 9)", concepts: ["immutable-collections"] },
+        { id: "f2", q: "Fill the gap to make a copy of the order with a new postcode inside its address.", src: C`var order = new Order(7, new Address("Leeds", "LS1"));
+var moved = order with { To = @@ { Postcode = "LS9" } };
+Console.WriteLine($"{order.To.Postcode} {moved.To.City} {moved.To.Postcode}");
+
+record Order(int Id, Address To);
+record Address(string City, string Postcode);`, out: "LS1 Leeds LS9", answer: "order.To with", concepts: ["with-updates"] }
+      ],
+      bug: [
+        { id: "b1", q: "Clearing the caller's list must not empty the menu: it should print 2.", src: C`var dishes = new List<string> { "soup", "pie" };
+var menu = new Menu(dishes);
+dishes.Clear();
+Console.WriteLine(menu.Dishes.Count);
+
+class Menu(List<string> dishes)
+{
+    public IReadOnlyList<string> Dishes { get; } = dishes;
+}`, out: "2", fixedText: "prints 2", why: "IReadOnlyList is only a view of the caller's own list. Copy it on the way in: = [.. dishes];", concepts: ["defensive-copies"] },
+        { id: "b2", q: "The total should follow the price: it should print 60.", src: C`var line = new Line(20, 2);
+var dearer = line with { Price = 30 };
+Console.WriteLine(dearer.Total);
+
+record Line(int Price, int Quantity)
+{
+    public int Total { get; } = Price * Quantity;
+}`, out: "60", fixedText: "prints 60", why: "Total was stored when the first line was made, and with copies it. Compute it on reading: public int Total => Price * Quantity;", concepts: ["with-updates"] }
+      ]
+    },
+    flashcards: [
+      ["What does a `readonly` field of type List<T> stop?", "Assigning a different list to it. The list itself can still change."],
+      ["What is the difference between shallow and deep immutability?", "Shallow: the object's own values are fixed. Deep: everything they refer to is fixed too."],
+      ["Is an IReadOnlyList<T> immutable?", "No. It is a view: you cannot change it through that variable, but the owner still can."],
+      ["What is a defensive copy?", "A copy of a collection taken as it comes in, so the caller's later changes do not reach you."],
+      ["What does ImmutableList<T>.Add do?", "Returns a new list with the item. The old list is unchanged, so keep the result."],
+      ["What is structural sharing?", "A new version refers to the unchanged parts of the old one instead of copying them."],
+      ["Does `with` run a record's constructor checks?", "No: it copies the object and runs the init accessors of the members you set."],
+      ["What is the default value of an ImmutableArray<T>?", "One with no array inside: using it throws NullReferenceException. Start it with []."],
+      ["When is a FrozenDictionary the right choice?", "For a lookup built once at the start and then only read."]
+    ],
+    quiz: [
+      { q: "`private readonly List<int> scores = new();` Which line fails to compile in a method of that class?", opts: ["scores.AddRange([5, 6]);", "scores.Clear();", "scores = new List<int>();", "scores[0] = scores[1];"], ans: 2, why: "readonly protects the variable, so only giving it another list is refused (CS0191)." },
+      { q: "A class returns its private `List<T>` as an `IReadOnlyList<T>`. What can a determined caller still do?", opts: ["nothing: the compiler prevents it", "cast it back to List<T> and change it", "add items through the interface", "change the type of the items"], ans: 1, why: "It is still the same list object. AsReadOnly() gives a wrapper that cannot be cast back." },
+      { q: "You add 10,000 items one at a time to an `ImmutableArray<T>`. Why is that a poor idea?", opts: ["each Add copies the whole array", "it can hold only 16 items", "each Add changes the earlier versions", "it sorts itself after each Add"], ans: 0, why: "Add is O(n) for ImmutableArray, so the loop is O(n²). Use a builder and freeze it at the end." },
+      { q: "`var b = a with { Name = \"x\" };` Record a has a `List<string> Tags`. How many lists of tags are there now?", opts: ["none", "one, shared by both", "two with the same items", "two, one of them empty"], ans: 1, why: "with copies the reference, so both records refer to the same list." },
+      { q: "Which type is safe to share between threads with no further care?", opts: ["List<string>", "IReadOnlyList<string>", "ReadOnlyCollection<string>", "ImmutableList<string>"], ans: 3, why: "Nobody can change it. The others may be views of a list that someone else is changing." }
+    ]
+  });
+  K.add({ tasks: {
+    "D1.5-playlist": { lesson: "D1.5", title: "A playlist nobody else can change", tier: "core", minutes: 15, concepts: ["defensive-copies", "readonly-depth"],
+      statement: ["Write a class `Playlist` made from an `IEnumerable<string>`. It keeps its own copy of the songs. `Songs` shows them as an `IReadOnlyList<string>` that cannot be cast to a list or an array and changed, and `Add(string)` is the only way in.", "The starter reads one line of songs, makes the playlist and then does its worst: it clears its own list, tries two casts, and calls `Add(\"encore\")`. It must print the songs that were read, followed by `encore`, and `blocked` twice."],
+      starter: C`var songs = (Console.ReadLine() ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries).ToList();
+var list = new Playlist(songs);
+songs.Clear();
+Console.WriteLine(list.Songs is List<string> or string[] ? "changed" : "blocked");
+try { ((IList<string>)list.Songs).Add("intruder"); Console.WriteLine("changed"); }
+catch (NotSupportedException) { Console.WriteLine("blocked"); }
+list.Add("encore");
+Console.WriteLine(string.Join(" ", list.Songs));
+
+class Playlist(IEnumerable<string> songs)
+{
+    private readonly IEnumerable<string> mine = songs;
+    public IReadOnlyList<string> Songs => (List<string>)mine;
+    public void Add(string song) => ((List<string>)mine).Add(song);
+}
+`,
+      examples: [{ stdin: "Intro Theme", out: "blocked\nblocked\nIntro Theme encore" }],
+      hidden: [{ stdin: "", out: "blocked\nblocked\nencore" }, { stdin: "a b c", out: "blocked\nblocked\na b c encore" }],
+      rules: [uses(/IReadOnlyList<\s*string\s*>\s+Songs/, "Songs is an IReadOnlyList<string>."), uses(/class\s+Playlist[\s\S]*(\[\s*\.\.|\.ToList\s*\(|new\s+List<\s*string\s*>\s*\(\s*songs|Immutable)/, "Playlist copies the songs it is given.", "copy")],
+      hints: ["The copy: private readonly List<string> mine = [.. songs];", "The view: public IReadOnlyList<string> Songs => mine.AsReadOnly();", "Add then is simply mine.Add(song); no cast is needed, because mine is a List<string>."],
+      answer: C`var songs = (Console.ReadLine() ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries).ToList();
+var list = new Playlist(songs);
+songs.Clear();
+Console.WriteLine(list.Songs is List<string> or string[] ? "changed" : "blocked");
+try { ((IList<string>)list.Songs).Add("intruder"); Console.WriteLine("changed"); }
+catch (NotSupportedException) { Console.WriteLine("blocked"); }
+list.Add("encore");
+Console.WriteLine(string.Join(" ", list.Songs));
+
+class Playlist(IEnumerable<string> songs)
+{
+    private readonly List<string> mine = [.. songs];
+    public IReadOnlyList<string> Songs => mine.AsReadOnly();
+    public void Add(string song) => mine.Add(song);
+}` },
+    "D1.5-undo": { lesson: "D1.5", title: "Undo and redo", tier: "stretch", minutes: 30, concepts: ["immutable-collections"],
+      statement: ["Keep a to-do list as an `ImmutableList<string>`, and keep its earlier versions so that changes can be undone. A new change throws away whatever could be redone.", "Commands, one per line: `add WORD`, `drop N` (remove item N, counting from 1), `undo`, `redo`. After each, print the list joined by commas, or `(empty)`. When there is nothing to undo or redo, or no item N, print `no` and change nothing."],
+      starter: C`using System.Collections.Immutable;
+
+ImmutableList<string> list = [];
+string? line;
+while ((line = Console.ReadLine()) is not null && line != "")
+{
+    string[] p = line.Split(' ');
+}
+`,
+      examples: [{ stdin: "add tea\nadd milk\ndrop 1\nundo\nundo\nredo\nadd jam\nredo", out: "tea\ntea,milk\nmilk\ntea,milk\ntea\ntea,milk\ntea,milk,jam\nno" }],
+      hidden: [{ stdin: "undo\nadd a\nundo\nundo\nredo", out: "no\na\n(empty)\nno\na" }, { stdin: "add a\ndrop 2\ndrop 0\ndrop 1\nundo", out: "a\nno\nno\n(empty)\na" }],
+      rules: [uses(/ImmutableList<\s*string\s*>/, "Keep the list as an ImmutableList<string>."), uses(/Stack<\s*ImmutableList<\s*string\s*>\s*>/, "Keep the versions in stacks of ImmutableList<string>.", "stacks"), noUse(/\.ToList\s*\(|new\s+List</, "No copying: the old versions cannot change.")],
+      hints: ["Two stacks: past and future. A change does past.Push(list); future.Clear(); list = list.Add(…);", "undo: if past is empty print no; otherwise future.Push(list); list = past.Pop(). redo is the mirror image.", "A switch on p with list patterns (D1.4) keeps it short: [\"add\", var w], [\"drop\", var n], [\"undo\"], [\"redo\"]."],
+      answer: C`using System.Collections.Immutable;
+
+ImmutableList<string> list = [];
+var past = new Stack<ImmutableList<string>>();
+var future = new Stack<ImmutableList<string>>();
+string? line;
+while ((line = Console.ReadLine()) is not null && line != "")
+{
+    bool done = line.Split(' ') switch
+    {
+        ["add", var word] => Change(list.Add(word)),
+        ["drop", var n] when int.Parse(n) >= 1 && int.Parse(n) <= list.Count => Change(list.RemoveAt(int.Parse(n) - 1)),
+        ["undo"] => Step(past, future),
+        ["redo"] => Step(future, past),
+        _ => false
+    };
+    Console.WriteLine(!done ? "no" : list.IsEmpty ? "(empty)" : string.Join(",", list));
+}
+
+bool Change(ImmutableList<string> next)
+{
+    past.Push(list);
+    future.Clear();
+    list = next;
+    return true;
+}
+
+bool Step(Stack<ImmutableList<string>> from, Stack<ImmutableList<string>> to)
+{
+    if (from.Count == 0) return false;
+    to.Push(list);
+    list = from.Pop();
+    return true;
+}` },
+    "D1.5-mark": { lesson: "D1.5", title: "One mark changed", tier: "core", minutes: 20, concepts: ["with-updates", "immutable-collections"],
+      statement: ["The starter builds a `Group` of `Pupil` records from lines `NAME MARK`, up to a line `--`. After it come changes in the same form.", "Write `Remark(Group g, string name, int mark)`, which returns a **new** group with that pupil's mark changed, or the **same** group when nobody has that name. Every mark must be 0 to 100: make `Mark` refuse anything else with `ArgumentOutOfRangeException`, in `with` as well as in `new`. For each change print `NAME OLD -> NEW, K kept`, where K is how many pupil objects the two groups share; `no NAME`; or `refused`. Finish with the first group's average, one decimal place."],
+      starter: C`using System.Collections.Immutable;
+
+var pupils = ImmutableList.CreateBuilder<Pupil>();
+string? line;
+while ((line = Console.ReadLine()) is not null && line != "--")
+{
+    string[] p = line.Split(' ');
+    pupils.Add(new Pupil(p[0], int.Parse(p[1])));
+}
+var first = new Group(pupils.ToImmutable());
+var group = first;
+while ((line = Console.ReadLine()) is not null && line != "")
+{
+    string[] p = line.Split(' ');
+}
+Console.WriteLine($"average at the start {first.Pupils.Average(x => x.Mark):F1}");
+
+record Group(ImmutableList<Pupil> Pupils);
+record Pupil(string Name, int Mark);
+`,
+      examples: [{ stdin: "Ada 90\nKai 60\nLin 75\n--\nKai 68\nZoe 10\nAda 101\nKai 70", out: "Kai 60 -> 68, 2 kept\nno Zoe\nrefused\nKai 68 -> 70, 2 kept\naverage at the start 75.0" }],
+      hidden: [{ stdin: "Ada 0\n--\nAda 100\nAda -1", out: "Ada 0 -> 100, 0 kept\nrefused\naverage at the start 0.0" }, { stdin: "A 1\nB 2\nC 4\nD 5\n--\nD 6", out: "D 5 -> 6, 3 kept\naverage at the start 3.0" }],
+      rules: [uses(/Group\s+Remark\s*\(/, "Write Group Remark(…)."), uses(/\bwith\s*\{[\s\S]*\bwith\s*\{/, "Change the group and the pupil with `with`.", "with"), uses(/\.SetItem\s*\(|\.Replace\s*\(/, "Replace one item: SetItem or Replace.", "setitem"), uses(/init\s*(=>|\{)/, "Check the mark in an init accessor, which `with` runs.", "init")],
+      hints: ["int i = g.Pupils.FindIndex(p => p.Name == name); when i < 0 return g; otherwise g with { Pupils = g.Pupils.SetItem(i, g.Pupils[i] with { Mark = mark }) }.", "record Pupil(string Name, int Mark) { public int Mark { get; init => field = Check(value); } = Check(Mark); private static int Check(int m) => … }", "Kept: next.Pupils.Count(p => group.Pupils.Any(q => ReferenceEquals(p, q))). A record's == would compare values instead."],
+      answer: C`using System.Collections.Immutable;
+
+var pupils = ImmutableList.CreateBuilder<Pupil>();
+string? line;
+while ((line = Console.ReadLine()) is not null && line != "--")
+{
+    string[] p = line.Split(' ');
+    pupils.Add(new Pupil(p[0], int.Parse(p[1])));
+}
+var first = new Group(pupils.ToImmutable());
+var group = first;
+while ((line = Console.ReadLine()) is not null && line != "")
+{
+    string[] p = line.Split(' ');
+    try
+    {
+        var next = Remark(group, p[0], int.Parse(p[1]));
+        if (ReferenceEquals(next, group)) { Console.WriteLine($"no {p[0]}"); continue; }
+        int kept = next.Pupils.Count(a => group.Pupils.Any(b => ReferenceEquals(a, b)));
+        int old = group.Pupils.First(a => a.Name == p[0]).Mark;
+        Console.WriteLine($"{p[0]} {old} -> {p[1]}, {kept} kept");
+        group = next;
+    }
+    catch (ArgumentOutOfRangeException) { Console.WriteLine("refused"); }
+}
+Console.WriteLine($"average at the start {first.Pupils.Average(x => x.Mark):F1}");
+
+static Group Remark(Group g, string name, int mark)
+{
+    int i = g.Pupils.FindIndex(p => p.Name == name);
+    return i < 0 ? g : g with { Pupils = g.Pupils.SetItem(i, g.Pupils[i] with { Mark = mark }) };
+}
+
+record Group(ImmutableList<Pupil> Pupils);
+record Pupil(string Name, int Mark)
+{
+    public int Mark { get; init => field = Check(value); } = Check(Mark);
+
+    private static int Check(int mark) =>
+        mark is >= 0 and <= 100 ? mark : throw new ArgumentOutOfRangeException(nameof(mark));
+}` }
+  }, cards: {
+    "uD15-readonly": { title: "What did readonly stop?", lesson: "D1.5", concepts: ["readonly-depth"], kind: "predict",
+      vary: function (r, n) {
+        var a = 1 + r(9), b = 1 + r(9), c = 10 + r(9), arr = n % 2 === 0;
+        return { prompt: "What does this print?", label: arr ? "an array in a record" : "a number in a record", params: [],
+          src: arr
+            ? "var x = new Pair(\"p\", new[] { " + a + ", " + b + " });\nvar y = x with { Name = \"q\" };\ny.Values[" + r(2) + "] = " + c + ";\nConsole.WriteLine($\"{x.Name} {x.Values[0]} {x.Values[1]} {y.Name}\");\n\nrecord Pair(string Name, int[] Values);"
+            : "var x = new Pair(\"p\", " + a + ");\nvar y = x with { Value = " + c + " };\nx = x with { Name = \"r\" };\nConsole.WriteLine($\"{x.Name} {x.Value} {y.Name} {y.Value}\");\n\nrecord Pair(string Name, int Value);",
+          hint: "with copies each member. For an array that is a copy of the reference, not of the items." };
+      } },
+    "uD15-views": { title: "View or copy?", lesson: "D1.5", concepts: ["defensive-copies"], kind: "predict",
+      vary: function (r, n) {
+        var how = [["a view", "xs"], ["a wrapper", "xs.AsReadOnly()"], ["a copy", "[.. xs]"]][n % 3];
+        var a = 1 + r(9), b = 1 + r(9), c = 10 + r(9), add = 1 + r(2), adds = "";
+        for (var i = 0; i < add; i++) adds += "xs.Add(" + r(9) + ");\n";
+        return { prompt: "What does this print?", label: how[0] + ", then the owner changes the list", params: [],
+          src: "var xs = new List<int> { " + a + ", " + b + " };\nIReadOnlyList<int> ys = " + how[1] + ";\nxs[0] = " + c + ";\n" + adds + "Console.WriteLine($\"{ys[0]} {ys.Count}\");",
+          hint: "A view and a wrapper look through at the owner's list. A copy was made once." };
+      } },
+    "uD15-lists": { title: "Which version is it?", lesson: "D1.5", concepts: ["immutable-collections"], kind: "predict",
+      vary: function (r, n) {
+        var a = 1 + r(4), b = 5 + r(4), c = 10 + r(9), keep = n % 2 === 0;
+        return { prompt: "What does this print?", label: keep ? "every result kept" : "one result dropped", params: [],
+          src: "using System.Collections.Immutable;\n\nImmutableList<int> x = [" + a + ", " + b + "];\nvar y = x.Add(" + c + ");\n" + (keep ? "x = " : "") + "x.Insert(0, 0);\nvar z = y.SetItem(1, 7).Remove(" + a + ");\nConsole.WriteLine($\"{string.Join(\" \", x)} | {string.Join(\" \", y)} | {string.Join(\" \", z)}\");",
+          hint: "Each method returns a new list. A list changes nothing in itself, so only an assignment moves a name." };
+      } },
+    "uD15-with": { title: "Change one thing deep inside", lesson: "D1.5", concepts: ["with-updates"], kind: "write",
+      vary: function (r, n) {
+        var v = [["Trip", "Hotel", "City", "Nights"], ["Order", "Address", "Street", "Number"], ["Car", "Engine", "Maker", "Power"]][n % 3];
+        var d = 1 + r(9), s0 = pick(r, ["Oak", "Elm", "Ash"]), n0 = 2 + r(20);
+        var starter = "string[] p = (Console.ReadLine() ?? \"\").Split(' ');\nvar a = new " + v[0] + "(1, new " + v[1] + "(p[0], int.Parse(p[1])));\nvar b = More(a);\nConsole.WriteLine($\"{a.Part." + v[3] + "} {b.Part." + v[3] + "} {b.Part." + v[2] + "} {b.Id}\");\n\nrecord " + v[0] + "(int Id, " + v[1] + " Part);\nrecord " + v[1] + "(string " + v[2] + ", int " + v[3] + ");\n";
+        var body = "static " + v[0] + " More(" + v[0] + " x) => x with { Part = x.Part with { " + v[3] + " = x.Part." + v[3] + " + " + d + " } };\n";
+        return { prompt: "Write `static " + v[0] + " More(" + v[0] + " x)`. It returns a new " + v[0] + " whose part has its " + v[3] + " raised by " + d + ", everything else the same and x unchanged. The starter calls it.", label: v[3] + " + " + d, params: [v[3], String(d)], starter: starter,
+          cases: [[s0, n0], ["Fir", 0], ["Yew", 100]].map(function (c) { return { stdin: c[0] + " " + c[1], out: c[1] + " " + (c[1] + d) + " " + c[0] + " 1" }; }),
+          rules: [{ id: "with", test: function (s) { return (s.match(/\bwith\s*\{/g) || []).length >= 2; }, msg: "Use with twice: once for the outer record, once for its part." }],
+          hint: "x with { Part = x.Part with { … } }",
+          answer: starter.replace("\nrecord " + v[0], "\n" + body + "\nrecord " + v[0]) };
+      } }
+  } });
 })();
