@@ -19,6 +19,10 @@
          Exam Season.
      F · THE PAGE. A concept's card offers its next rung once its lesson is begun, redraws when the
          rung moves, keeps what was written within reach, and writes nothing when drawn.
+     G · THE CHECKPOINT KEEPS THE SAME BARS. A synthesis under twenty words passes nothing, pays
+         nothing and gives no rung, whatever is ticked; a scenario right straight after its answer
+         was shown counts for the pass and not for Apply until another day; and a record saved
+         before these rules keeps its pass, its pay and every rung.
 
    Run: node tools/smoke258.test.js                                                            */
 "use strict";
@@ -324,6 +328,129 @@ step("F · the concept's card climbs: write, answer, judge", async () => {
   assert(/reaches Evaluate/.test(await write("judge", words(30), [true, true, true])), "Evaluate");
   assert(!ui("mind.next-rung", card(id)), "the top of the ladder");
   eq(app.errors, [], "no errors");
+});
+
+/* ---------------- G ---------------- */
+/* each step starts from a fresh app: the checkpoint's record is what is under test */
+const F1 = () => app.window.KOS_MIND.CHECKPOINTS.F1;
+const SAID = "The friend is half right, since losing a streak does sting, but many people feeling it is not a reason that the argument holds.";
+const ALL = { 0: true, 1: true, 2: true, 3: true };
+async function anew() {
+  if (app && app.close) app.close();
+  app = await boot({ clock: TUESDAY + "T10:00:00" });
+  K = app.KOS; M = K.mind; doc = app.document;
+}
+const wrong = (qi) => (F1().apply[qi].a + 1) % F1().apply[qi].options.length;
+const answer = (qi, ok) => M.answerScenario("F1", qi, ok ? F1().apply[qi].a : wrong(qi));
+const back = (days) => { const r = K.store.state.mind.checkpoints.F1; if (r.lastAt) r.lastAt -= days * DAY; Object.values(r.answers || {}).forEach((a) => { a.at -= days * DAY; }); };
+const rungsOf = () => F1().concepts.map((c) => c + ":" + rungs(c)).join(" ");
+
+step("G · one letter with every box ticked passes nothing, pays nothing and gives no rung", async () => {
+  await anew();
+  const p0 = purse();
+  [["x"], ["x", "y", "z"], [words(19)], ["- - - . . . ! ! ! ? ? ? - - - . . . ! ! ! ? ? ?"]].forEach((bullets) => {
+    const out = M.recordCheckpoint("F1", { cards: 8, apply: { 0: true, 1: true, 2: true }, synth: { bullets, ticks: ALL } });
+    eq([out.pass, out.paid, out.rubric, out.missing.words > 0, out.missing.rubric], [false, false, 0, true, 0], JSON.stringify(bullets).slice(0, 30));
+  });
+  eq(purse(), p0, "nothing paid, nothing logged");
+  const r = K.store.state.mind.checkpoints.F1;
+  eq([r.doneAt, r.paidAt, Object.keys(r.synth.ticks)], [undefined, undefined, []], "not passed, and no tick is kept");
+  ["argument", "hidden-premise"].forEach((c) => assert(!M.ladder(c).rungs[1], c + ": no Explain"));
+  ["induction", "steelman"].forEach((c) => assert(!M.ladder(c).rungs[3], c + ": no Evaluate"));
+  assert(!M.finished("F1.8"), "the lesson is not finished");
+  eq(M.JUDGE_WORDS, 20, "the bar is a judged case's");
+  const out = M.recordCheckpoint("F1", { cards: 8, apply: { 0: true, 1: true, 2: true }, synth: { bullets: [words(20)], ticks: ALL } });
+  eq([out.pass, out.paid, out.missing], [true, true, { apply: 0, rubric: 0, words: 0 }], "twenty words pass, and pay once");
+});
+step("G · ticks beside short words never lean on an older, longer answer, nor replace it", () => {
+  const r = K.store.state.mind.checkpoints.F1;
+  r.synth = { bullets: [SAID], ticks: { 0: true } };
+  M.recordCheckpoint("F1", { apply: {}, synth: { bullets: ["x"], ticks: ALL } });
+  eq([r.synth.bullets, r.synth.ticks], [[SAID], { 0: true }], "the long answer and its own tick stand");
+  assert(!M.ladder("steelman").rungs[3], "and the new ticks give nothing");
+});
+step("G · a scenario missed and retaken the same day counts for the pass, and not for Apply until another day", async () => {
+  await anew();
+  eq(answer(0, false), { ok: false, counts: false }, "a miss"); answer(1, true); answer(2, true);
+  eq(M.ladder("argument").rungs[2], false, "no Apply from a miss");
+  M.recordCheckpoint("F1", { apply: { 1: true, 2: true }, synth: { bullets: [SAID], ticks: {} } });
+  eq(answer(0, true), { ok: true, counts: false }, "right straight after: right, and it does not count");
+  answer(1, true); answer(2, true);
+  const out = M.recordCheckpoint("F1", { apply: { 0: true, 1: true, 2: true }, synth: { bullets: [SAID], ticks: ALL } });
+  eq([out.pass, out.right], [true, 3], "it is right for the pass, as in a lesson's check");
+  assert(!K.store.state.mind.checkpoints.F1.apply[0], "nothing is kept for Apply");
+  eq(M.ladder("argument").rungs[2], false, "argument, whose only way to Apply is this scenario, has none");
+  eq([M.nextRung("argument").name, M.nextRung("argument").wait], ["Apply", true], "its next rung waits for tomorrow");
+  back(1);
+  eq(M.nextRung("argument").wait, false, "a day on, it can be asked");
+  eq(answer(0, false), { ok: false, counts: false }, "missed again on a later day");
+  eq(answer(0, true).counts, false, "that miss showed the answer again, so the day starts over");
+  back(1);
+  eq(answer(0, true), { ok: true, counts: true }, "right on another day counts");
+  assert(M.ladder("argument").rungs[2], "and argument reaches Apply");
+  answer(0, false);
+  assert(M.ladder("argument").rungs[2], "a later miss never takes it away");
+});
+step("G · leaving a checkpoint half way and starting again is no way round it", async () => {
+  await anew();
+  answer(0, false);
+  delete M.ui().cp;
+  eq(answer(0, true).counts, false, "the miss is remembered though that try was never finished");
+  eq([M.answerScenario("F1", 9, 0), M.answerScenario("F1", 0, 99), M.answerScenario("ZZ", 0, 0)], [null, null, null], "what is not there is refused");
+});
+step("G · a record from before these rules keeps its pass, its pay and every rung", async () => {
+  await anew();
+  const at = Date.now() - 30 * DAY;
+  /* as kos-code-25 wrote it: a one-word judgement, no answers map */
+  K.store.state.mind.checkpoints.F1 = { cards: 6, apply: { 0: true, 1: true }, synth: { bullets: ["fine"], ticks: { 0: true, 1: true, 2: true } }, lastAt: at, tries: 2, doneAt: at, paidAt: at };
+  K.store.state.mind.lessons["F1.8"] = { pages: { 0: at }, doneAt: at };
+  M.normalise(K.store.state.mind);
+  const had = rungsOf(), p0 = purse();
+  assert(/argument:0110/.test(had) && /hidden-premise:011/.test(had) && /induction:0001/.test(had), "the old evidence still counts: " + had);
+  assert(M.finished("F1.8"), "still passed");
+  K.show("ref", { subject: "mind", ref: "F1.8" }); await app.settle();
+  assert(/Passed: .* 3 of 4 rubric points/.test(ui("mind.checkpoint").textContent), "the page says so");
+  eq(rungsOf(), had, "opening it changes nothing");
+  answer(0, false); answer(1, false);
+  M.recordCheckpoint("F1", { apply: {}, synth: { bullets: ["x"], ticks: ALL } });
+  eq(rungsOf(), had, "a bad retake lowers nothing, and its short words raise nothing");
+  M.recordCheckpoint("F1", { apply: { 0: true, 1: true, 2: true }, synth: { bullets: [SAID], ticks: ALL } });
+  eq(purse(), p0, "a second pass is not paid");
+  /* a failed one from before: the scenario it missed that day waits, on a later day it counts */
+  K.store.state.mind.checkpoints.F1 = { cards: 0, apply: { 1: true }, synth: { bullets: ["?"], ticks: {} }, lastAt: Date.now(), tries: 1 };
+  eq([answer(0, true).counts, answer(1, true).counts], [false, true], "missed today: not yet; right before: it stands");
+  K.store.state.mind.checkpoints.F1 = { cards: 0, apply: {}, synth: { bullets: ["?"], ticks: {} }, lastAt: at, tries: 1 };
+  eq(answer(0, true).counts, true, "missed last month: it counts");
+});
+step("G · two devices' answers merge whole: a miss on one never takes the other's Apply, and none is made", () => {
+  const merge = (l, r) => K.cloudmerge.merge({ mind: M.normalise({}) }, { mind: M.normalise({ checkpoints: { F1: l } }) }, { mind: M.normalise({ checkpoints: { F1: r } }) }).doc.mind.checkpoints.F1;
+  const now = Date.now(), hit = { apply: { 0: true }, answers: { 0: { ok: true, at: now, apply: true } } }, miss = { apply: {}, answers: { 0: { ok: false, at: now + 5, apply: false } } },
+    late = { apply: {}, answers: { 0: { ok: true, at: now + 9, apply: false } } };
+  [[hit, miss], [miss, hit]].forEach(([l, r]) => { const m = merge(l, r); eq([m.answers[0], m.apply], [hit.answers[0], { 0: true }], "the counted answer is kept"); });
+  [[late, miss], [miss, late]].forEach(([l, r]) => { const m = merge(l, r); eq([m.answers[0], m.apply], [late.answers[0], {}], "right but late stays late"); });
+});
+step("G · the page: the count as it is typed, Finish refused while short, and a late answer said so", async () => {
+  await anew();
+  K.store.setStatus("mind", "F1.8", "started");
+  K.show("ref", { subject: "mind", ref: "F1.8" }); await app.settle();
+  assert(/at least 20 words/.test(ui("mind.cp-rule").textContent), "the rule is stated: " + ui("mind.cp-rule").textContent);
+  answer(0, false);
+  M.ui().cp = { F1: { step: "apply", i: 0, cards: 0, apply: {}, map: null, synth: [], ticks: {} } };
+  K.show("ref", { subject: "mind", ref: "F1.8" }); await app.settle();
+  doc.querySelectorAll("[data-ui~='mind.checkpoint'] .k-qz-opt")[F1().apply[0].a].click();
+  assert(/^Right, but after the answer was shown: it counts for Apply on another day\./.test(ui("mind.cp-why").textContent), ui("mind.cp-why").textContent);
+  M.ui().cp = { F1: { step: "synth", i: 0, cards: 8, apply: { 0: true, 1: true, 2: true }, map: null, synth: ["x"], ticks: ALL } };
+  K.show("ref", { subject: "mind", ref: "F1.8" }); await app.settle();
+  eq(ui("mind.cp-words").textContent, "1 word · 19 more to go", "the count");
+  const tries = () => K.store.state.mind.checkpoints.F1.tries || 0, t0 = tries();
+  ui("mind.cp-finish").click();
+  assert(ui("mind.cp-finish") && tries() === t0, "Finish does not finish");
+  assert(/20 words or more/.test(ui("mind.checkpoint").querySelector("[role='alert']").textContent), "and says why");
+  const t = ui("mind.checkpoint").querySelector("textarea"); t.value = SAID; t.dispatchEvent(new app.window.Event("input", { bubbles: true }));
+  assert(/ · enough$/.test(ui("mind.cp-words").textContent) && ui("mind.cp-words").getAttribute("data-state") === "enough", "enough");
+  ui("mind.cp-finish").click();
+  assert(ui("mind.cp-done") && /Checkpoint passed/.test(ui("mind.cp-done").textContent), "then it passes");
+  eq(app.errors, [], "errors");
 });
 
 (async () => {

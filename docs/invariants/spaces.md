@@ -497,7 +497,7 @@ Read this file before editing or testing anything in its domain.
     facet), checks and Journal links point at the id. A concept's ladder —
     Recall (every card rated Hard or better), Explain (an explain-back of
     at least 12 words ticking 60% of its key points, or a checkpoint rubric
-    row), Apply (a scenario answered right at the first try, or on a later
+    row ticked beside a synthesis of at least 20 words), Apply (a scenario answered right at the first try, or on a later
     day than a miss — never straight after the answer was shown; MI-06),
     Evaluate (a position with an objection answered in ANY of its versions,
     so a revision never takes it away — MI-04 — or a rubric row, or the
@@ -545,8 +545,16 @@ Read this file before editing or testing anything in its domain.
     invariant 167; MI-22), and each
     "One more card set" its own entry (MI-20); a lesson's first finish 12 XP, 2
     gold, +2 HP; a unit checkpoint 50/12/+4 on its FIRST PASS only (at least two thirds of
-    the scenarios right and half the rubric in one attempt, `KOS.mind.cpRule`, stated on the
-    page; the record keeps the best of every attempt, so a retake never lowers a rung); a path 120/30/+8. Writing —
+    the scenarios right, half the rubric and a synthesis of at least 20 words of the learner's
+    own (`JUDGE_WORDS`, a judged case's bar) in one attempt, `KOS.mind.cpRule`, stated on the
+    page; the record keeps the best of every attempt, so a retake never lowers a rung).
+    A CHECKPOINT KEEPS THE LADDER'S BARS (22 December 2026, smoke258 G): a shorter synthesis
+    cannot be finished on the page, and in the model its ticks are never kept, pay nothing and
+    give no rung. A scenario is marked when it is ANSWERED (`answerScenario`,
+    `checkpoints[<unit>].answers`, by the one rule a lesson's check uses), so a miss is
+    remembered even when that try is never finished: right again the same day counts for the
+    pass, and for Apply only on a later day. `answers` merges whole like any answer. Evidence
+    saved before this (no `answers`, a one-word synthesis) keeps its pass, its pay and its rungs; a path 120/30/+8. Writing —
     explain-backs, positions, the Journal, dialogues, Ask Kurenai — pays
     nothing. The Daily 15 is computed from the date and the evidence
     (`planDay`: reviews · one sitting · one question; 5 minutes of reviews

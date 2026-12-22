@@ -659,11 +659,12 @@
       card.appendChild(el("div", { class: "k-qz-q", text: it.q }));
       function pick(i) {
         if (ans != null) return;
-        run.ans = i; if (i === it.a) run.apply[run.i] = true; save();
-        announce(i === it.a ? "Right." : "Not quite."); draw();
+        var out = M().answerScenario(l.unit, run.i, i);
+        run.ans = i; run.late = out.ok && !out.counts; if (out.ok) run.apply[run.i] = true; save();
+        announce(out.ok ? "Right." : "Not quite."); draw();
       }
       function next() {
-        run.ans = null; run.i++; if (run.i >= cp.apply.length) { run.step = "map"; run.i = 0; }
+        run.ans = null; run.late = false; run.i++; if (run.i >= cp.apply.length) { run.step = "map"; run.i = 0; }
         save(); draw();
       }
       card.appendChild(el("div", { class: "k-qz-opts", role: "group", "aria-label": "Answers" }, it.options.map(function (op, i) {
@@ -675,7 +676,7 @@
         ].filter(Boolean));
       })));
       if (ans != null) {
-        card.appendChild(el("p", { class: "k-qz-why", role: "status", text: KOS.mindTopic.whyOf(it, ans) }));
+        card.appendChild(el("p", { class: "k-qz-why", role: "status", "data-ui": "mind.cp-why", text: (run.late ? "Right, but after the answer was shown: it counts for Apply on another day. " : "") + KOS.mindTopic.whyOf(it, ans) }));
         card.appendChild(el("div", { class: "k-qz-foot" }, [
           el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", text: "Next ›", onclick: next })
         ]));
@@ -712,8 +713,13 @@
     }
     function synthStep() {
       box.appendChild(el("p", { class: "k-mind-read", text: cp.synthesis.q }));
-      var bb = UI().bullets({ value: run.synth, label: "Your judgement", onChange: function (v) { run.synth = v; save(); } });
+      var bb = UI().bullets({ value: run.synth, label: "Your judgement", onChange: function (v) { run.synth = v; save(); count(); } });
       box.appendChild(bb.node);
+      /* the bar said as it is typed, like a capstone's write-up */
+      var need = M().JUDGE_WORDS, words = el("p", { class: "k-mind-cp-words", "data-ui": "mind.cp-words", "aria-live": "polite" });
+      var left = function () { return Math.max(0, need - M().explainWords({ bullets: bb.value() })); };
+      function count() { var n = left(); words.textContent = KOS.ui.plural(M().explainWords({ bullets: bb.value() }), "word") + (n ? " · " + n + " more to go" : " · enough"); KOS.ui.state(words, "enough", !n); }
+      box.appendChild(words); count();
       box.appendChild(el("h3", { class: "k-mind-sub", text: "Mark it against the rubric" }));
       box.appendChild(el("div", { class: "k-mind-ticks", role: "group", "aria-label": "Rubric" }, cp.synthesis.rubric.map(function (row, i) {
         var cb = el("input", { type: "checkbox", class: "k-box", onchange: function () { run.ticks[i] = cb.checked; save(); } });
@@ -726,6 +732,7 @@
         el("button", { type: "button", class: "k-btn", text: "Ask Kurenai for a second look", onclick: function () { KOS.mindRun.ask({ mode: "differently", typed: bb.value().join("\n"), lesson: null }); } }),
         el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", "data-ui": "mind.cp-finish", text: "Finish checkpoint", onclick: function () {
           var v = bb.value(); if (!v.length) { msg.hidden = false; msg.textContent = "Add one bullet first."; return; }
+          if (left()) { msg.hidden = false; msg.textContent = "Say a little more first: the ticks count once it holds " + need + " words or more of your own (" + left() + " to go)."; bb.focus(); return; }
           var out = M().recordCheckpoint(l.unit, { cards: run.cards, apply: run.apply, synth: { bullets: v, ticks: run.ticks }, map: run.map });
           run.step = "done"; run.result = out; save();
           announce((out.pass ? "Checkpoint passed. " : "Not passed yet. ") + out.rubric + " of " + out.of + " rubric points.");
@@ -739,6 +746,7 @@
       var bits = [];
       if (m.apply) bits.push(m.apply + " more scenario" + (m.apply > 1 ? "s" : "") + " right");
       if (m.rubric) bits.push(m.rubric + " more rubric point" + (m.rubric > 1 ? "s" : ""));
+      if (m.words) bits.push(m.words + " more word" + (m.words > 1 ? "s" : "") + " in your judgement");
       return bits.length ? "To pass you need " + bits.join(" and ") + "." : "";
     }
     function doneStep() {

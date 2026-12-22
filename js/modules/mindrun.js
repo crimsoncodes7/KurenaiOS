@@ -166,8 +166,8 @@
       if (r) { changed(c.lesson); announce(r.ok ? "Right." + (r.counts ? " " + c.name + " reaches Apply." : "") : "Not quite."); var b = box.querySelector("[data-ui='mind.rung-done']"); if (b) b.focus(); }
       else if (o.onSkip) box.appendChild(el("div", { class: "k-mind-thumb" }, [el("button", { type: "button", class: "k-btn", "data-ui": "mind.rung-skip", text: "Not today", onclick: o.onSkip })]));
     }
-    if (n.via === "checkpoint") row("The " + n.unit + " checkpoint asks for this one.", "It comes at the end of the unit.", "Open " + n.lesson, function () { open(); });
-    else if (n.wait) row("Enough scenarios for today.", "A miss shows the answer, so the next try counts from tomorrow.");
+    if (n.wait) row("Enough scenarios for today.", "A miss shows the answer, so the next try counts from tomorrow.");
+    else if (n.via === "checkpoint") row("The " + n.unit + " checkpoint asks for this one.", "It comes at the end of the unit.", "Open " + n.lesson, function () { open(); });
     else if (n.unread) row(n.lesson + " asks for this one.", l.title + ": read it first.", "Open " + n.lesson, function () { open(); });
     else if (n.via === "check") row("A scenario in " + n.lesson + "'s check.", "It counts at the first try, or on a later day than a miss.", "Open the check", function () { open(M().pages(n.lesson).map(function (p) { return p.kind; }).indexOf("check")); });
     else if (n.rung === 2) { if (o.daily) scenario(); else row("Use it somewhere new.", "One short scenario. It counts at the first try, or on a later day than a miss.", "Try it", function () { scenario(); var f = box.querySelector(".k-qz-opt"); if (f) f.focus(); }); }

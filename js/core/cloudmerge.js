@@ -133,7 +133,7 @@
      explain-back and a judged case merge whole, the later one, and a judgement keeps `heldAt`,
      the time its bar was first met, from either side. A scenario's answer that counts for Apply
      is never lost to a miss elsewhere; else one that was right, else the later. */
-  var MIND_WORDS = /^mind\.(?:explains\..+|climb\..+\.judge)$/, MIND_ANSWER = /^mind\.(?:lessons\..+\.check|climb\..+\.apply)\.\d+$/;
+  var MIND_WORDS = /^mind\.(?:explains\..+|climb\..+\.judge)$/, MIND_ANSWER = /^mind\.(?:lessons\..+\.check|climb\..+\.apply|checkpoints\..+\.answers)\.\d+$/;
   function mindMerge(l, r, answer, preferRemote) {
     function rank(a) { return a.ok ? (a.apply !== false ? 2 : 1) : 0; }
     var d = answer ? rank(r) - rank(l) : 0;

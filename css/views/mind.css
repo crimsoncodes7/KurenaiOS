@@ -295,6 +295,8 @@ button.k-mind-map-t { cursor: pointer; }
 .k-mind-milestone { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--sp-12); align-items: center; padding: var(--sp-12) var(--sp-16); border-radius: var(--r-12); border: var(--hairline) solid color-mix(in oklch, var(--mind) 40%, transparent); }
 .k-mind-milestone .k-mind-emblem { font-size: var(--fs-26); }
 .k-mind-milestone > div { display: grid; }
+.k-mind-cp-words { margin: 0; color: var(--muted); font-size: var(--fs-13); }
+.k-mind-cp-words[data-state~="enough"] { color: var(--green); }
 .k-mind-err { margin: 0; color: var(--alarm); font-size: var(--fs-13); }
 
 /* ================= 32k–32l · positions ================= */

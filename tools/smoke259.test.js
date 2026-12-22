@@ -170,7 +170,7 @@ step("E · the box opens from the desk once Mind is begun, from its address and 
   assert(!ui("mind.lab-row"), "a first visit has one thing to do");
   /* F1 finished, so F2 is open */
   win.KOS_MIND.released("F1").forEach((id) => { M.pages(id).forEach((_, i) => M.markPage(id, i)); M.checkItems(id).forEach((it, q) => M.answerCheck(id, q, it.a)); });
-  M.recordCheckpoint("F1", { cards: 8, apply: { 0: true, 1: true, 2: true }, synth: { bullets: ["fine"], ticks: { 0: true, 1: true, 2: true } } });
+  M.recordCheckpoint("F1", { cards: 8, apply: { 0: true, 1: true, 2: true }, synth: { bullets: ["The friend is half right, since losing a streak does sting, but many people feeling it is not a reason that the argument holds."], ticks: { 0: true, 1: true, 2: true } } });
   K.show("subject", "mind");
   ui("mind.lab-go").click();
   assert(ui("mind.bayes"), "the desk opens it");
