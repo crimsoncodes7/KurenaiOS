@@ -204,26 +204,31 @@
   function minsFor(bp, sum) { return sum === bp.marks ? bp.mins : Math.round(bp.perMark * sum * 100 / (100 + bp.extra)); }
   function allowedFor(bp, sum) { return sum === bp.marks ? bp.allowed : Math.round(bp.perMark * sum); }
 
-  /* one extended answer of each size the shape names, in its order. They turn
-     with the seed, so the next paper sets different ones; one wholly inside
-     the scope comes before one that only touches it, and two on the same leaf
-     are not set together where another will do. */
+  /* one extended answer of each size the shape names, in its order: one wholly
+     inside the scope first, then one mainly about it, then one that touches it.
+     Each size turns with the seed, so the next paper sets different ones, from
+     the start that puts two on the same leaf together least often. */
   function extendeds(a, seed, items, sizes) {
-    var on = {}, out = [], used = {};
+    var on = {}, turns = [];
     E().leaves(a).forEach(function (k) { on[k] = true; });
-    function free(it) { return !it.refs.some(function (r) { return used[r]; }); }
-    sizes.forEach(function (m, i) {
+    function inside(r) { return on[a.subject + ":" + r]; }
+    function clash(x, y) { return x.refs.some(function (r) { return y.refs.indexOf(r) !== -1; }); }
+    sizes.forEach(function (m) {
       var all = items.filter(function (it) { return it.marks === m; });
-      var whole = all.filter(function (it) { return it.refs.every(function (r) { return on[a.subject + ":" + r]; }); });
-      var list = C().shuffle(whole.length ? whole : all, C().rng(a.id + ":extended:" + m));
+      var list = all.filter(function (it) { return it.refs.every(inside); });
+      if (!list.length) list = all.filter(function (it) { return inside(it.refs[0]); });
+      if (!list.length) list = all;
       if (!list.length) return;
-      var at = (i ? seed + Math.floor(seed / list.length) : seed) % list.length;
-      list = list.slice(at).concat(list.slice(0, at));
-      var it = list.filter(free)[0] || list[0];
-      it.refs.forEach(function (r) { used[r] = true; });
-      out.push(it);
+      list = C().shuffle(list, C().rng(a.id + ":extended:" + m));
+      var from = 0, least = Infinity;
+      list.forEach(function (x, k) {
+        var n = 0;
+        for (var t = 0; t < 60; t++) if (turns.some(function (f) { return clash(f(t), list[(t + k) % list.length]); })) n++;
+        if (n < least) { least = n; from = k; }
+      });
+      turns.push(function (t) { return list[(t + from) % list.length]; });
     });
-    return out;
+    return turns.map(function (f) { return f(seed); });
   }
   /* weighted order (an exponential race, −ln r ÷ weight, stable by seed),
      at most two items a leaf, until the marks reach the target; then short
@@ -234,7 +239,7 @@
     /* a paper that asks every topic area takes each one's first item first */
     if (areas) {
       var seen = {}, first = [], rest = [];
-      pool.forEach(function (c) { var n = E().nodeOf(c.it.key), u = n ? n.unit : c.it.ref; (seen[u] ? rest : first).push(c); seen[u] = true; });
+      pool.forEach(function (c) { var n = E().nodeOf(c.it.key), u = n ? n.parent || n.unit : c.it.ref; (seen[u] ? rest : first).push(c); seen[u] = true; });
       pool = first.concat(rest);
     }
     pool.forEach(function (c) {
