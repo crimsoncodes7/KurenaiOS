@@ -561,8 +561,8 @@ with open("names.txt", encoding="utf-8") as f:
       ["Why sort the result of `glob`?", "The order files come in is not promised."]
     ],
     quiz: [
-      { q: "A line read from a file usually ends with…", opts: ["nothing", "a newline character", "a full stop", "`None`"], ans: 1, why: "The newline is part of the line until you strip it." },
-      { q: "`open(\"x.txt\")` and there is no such file. What happens?", opts: ["It creates an empty one", "It returns `None`", "It raises `FileNotFoundError`", "It waits until there is one"], ans: 2, why: "The default mode only reads." },
+      { q: "A line read from a file usually ends with…", opts: ["nothing", "a newline character", "a full stop and a space", "`None`"], ans: 1, why: "The newline is part of the line until you strip it." },
+      { q: "`open(\"x.txt\")` and there is no such file. What happens?", opts: ["It creates an empty one", "It returns `None`", "It raises `FileNotFoundError`", "It waits until the file turns up"], ans: 2, why: "The default mode only reads." },
       { q: "Which writes a whole string to a `Path` called `p`?", opts: ["`p.write_text(s, encoding=\"utf-8\")`", "`p.write(s)`", "`p = s`", "`p.save_the_text_to_disk_now(s)`"], ans: 0, why: "write_text opens, writes and closes." },
       { q: "Why give `encoding=\"utf-8\"`?", opts: ["It makes reading quicker", "It compresses the file", "It is needed for `with`", "So every machine agrees"], ans: 3, why: "Without it the encoding can differ between machines." }
     ]
@@ -648,5 +648,328 @@ print("Total:", out.read_text(encoding="utf-8"))` }
       fa[name] = a.join("\n") + "\n"; fb[name] = b.join("\n");
       return { prompt: "`" + name + "` holds one whole number a line. Print the " + op[0] + ".", starter: "", cases: [{ stdin: "", fs: fa, out: f(a) }, { stdin: "", fs: fb, out: f(b) }],
         answer: "with open(\"" + name + "\", encoding=\"utf-8\") as f:\n    print(" + op[1] + "(int(line) for line in f))" }; } }
+  } });
+
+  /* ================================================================
+     PY2.3 CSV and JSON
+     ================================================================ */
+  K.add({ concepts: {
+    "py-csv": { name: "CSV files", lesson: "PY2.3", about: "reader, DictReader, writer" },
+    "py-json": { name: "JSON", lesson: "PY2.3", about: "loads and dumps, nested data" }
+  } });
+
+  var MARKS = { "marks.csv": "name,paper,mark\nAda,1,72\n\"Li, Bo\",1,9\nCy,2,100\n" };
+  var BOOKS = { "books.json": '{\n  "owner": "Ada",\n  "books": [\n    {"title": "Emma", "pages": 448, "read": true},\n    {"title": "Dune", "pages": 604, "read": false}\n  ]\n}\n' };
+
+  K.lesson("PY2.3", {
+    notes: [
+      page("The problem it solves"),
+      { ul: [ "Other programs need to read your data, and you need to read theirs.", "**CSV** is a table as text: what a spreadsheet exports.", "**JSON** is nested data as text: what web services send.", "Python reads and writes both with its standard library. No package needed." ] },
+      page("Core idea"),
+      run("reader", "each row is a list of strings", P`
+import csv
+
+with open("marks.csv", encoding="utf-8", newline="") as f:
+    for row in csv.reader(f):
+        print(row)`, "", MARKS),
+      { ul: [ "`csv.reader` splits each line into a list.", "The header is just the first row.", "`\"Li, Bo\"` stays one value: the quotes protect its comma.", "Every value is **text**, even the numbers." ] },
+      run("dictreader", "DictReader names each value", P`
+import csv
+
+with open("marks.csv", encoding="utf-8", newline="") as f:
+    for row in csv.DictReader(f):
+        print(row["name"], int(row["mark"]) + 1)`, "", MARKS),
+      { ul: [ "`DictReader` takes the first row as the keys.", "Each row is a dictionary, so you ask by column name, not position." ] },
+      run("json", "text to Python and back", P`
+import json
+
+text = '{"name": "Ada", "marks": [72, 91], "pass": true, "note": null}'
+data = json.loads(text)
+print(data["marks"][0] + 1)
+print(data["pass"], data["note"])
+print(json.dumps(data))`),
+      { ul: [ "`json.loads` reads a **s**tring; `json.dumps` makes one.", "You get ordinary dictionaries, lists, strings, numbers, `True`, `False` and `None`." ] },
+      cs("the same in C#", 'using System.Text.Json;\n\nvar data = JsonDocument.Parse(text).RootElement;\nint first = data.GetProperty("marks")[0].GetInt32();'),
+      page("Rules"),
+      { table: { head: ["JSON", "Python"], rows: [["object `{ }`", "`dict`"], ["array `[ ]`", "`list` (a tuple is written as one too)"], ["string", "`str`"], ["`10`, `2.5`", "`int`, `float`"], ["`true` `false` `null`", "`True` `False` `None`"]] } },
+      { ul: [
+        "Open CSV files with `newline=\"\"`; the module handles line endings itself.",
+        "JSON keys are always **strings**.",
+        "JSON has no sets and no dates.",
+        "`load` and `dump` work with a file; `loads` and `dumps` with a string."
+      ] },
+      run("keys", "a number key comes back as text", P`
+import json
+
+scores = {1: "gold", 2: "silver"}
+back = json.loads(json.dumps(scores))
+print(back)
+print(back["1"])`),
+      page("Variations"),
+      { h: "Writing CSV" },
+      run("writer", "the writer adds quotes where needed", P`
+import csv
+import sys
+
+out = csv.writer(sys.stdout, lineterminator="\n")
+out.writerow(["name", "town"])
+out.writerow(["Li, Bo", "York"])
+out.writerows([["Cy", 'the "old" town'], ["Di", ""]])`),
+      { ul: [ "A writer needs something with `write`: a file, or here `sys.stdout`.", "To a file, use `open(name, \"w\", encoding=\"utf-8\", newline=\"\")`." ] },
+      { h: "Dictionaries to a file" },
+      run("dictwriter", "DictWriter, then read it back", P`
+import csv
+
+rows = [{"item": "pen", "qty": 3}, {"item": "pad", "qty": 1}]
+with open("stock.csv", "w", encoding="utf-8", newline="") as f:
+    w = csv.DictWriter(f, fieldnames=["item", "qty"])
+    w.writeheader()
+    w.writerows(rows)
+
+with open("stock.csv", encoding="utf-8") as f:
+    print(f.read(), end="")`),
+      { h: "A JSON file, nested" },
+      run("load", "load, walk, change, dump", P`
+import json
+
+with open("books.json", encoding="utf-8") as f:
+    data = json.load(f)
+
+for book in data["books"]:
+    if not book["read"]:
+        print("To read:", book["title"])
+data["books"][1]["read"] = True
+
+with open("books.json", "w", encoding="utf-8") as f:
+    json.dump(data, f)
+with open("books.json", encoding="utf-8") as f:
+    print(json.load(f)["books"][1])`, "", BOOKS),
+      { h: "Readable output" },
+      run("indent", "indent lays it out", P`
+import json
+
+print(json.dumps({"name": "Ada", "marks": [72, 91]}, indent=2))`),
+      { h: "Letters outside ASCII" },
+      run("ascii", "ensure_ascii=False keeps them", P`
+import json
+
+print(json.dumps("café 日本"))
+print(json.dumps("café 日本", ensure_ascii=False))`),
+      { h: "Dates go as text" },
+      run("dates", "isoformat out, fromisoformat back", P`
+import json
+from datetime import date
+
+due = date(2027, 3, 4)
+text = json.dumps({"due": due.isoformat()})
+print(text)
+back = date.fromisoformat(json.loads(text)["due"])
+print(back.year, back.month, back.day)`),
+      page("Under the hood"),
+      { ul: [ "The CSV module follows the quoting rules for you: a field with a comma, a quote or a newline is quoted, and a quote inside is doubled.", "One CSV record can therefore be **more than one line** of the file.", "That is why the module reads the file itself, rather than you splitting lines." ] },
+      run("multiline", "a newline inside quotes", P`
+import csv
+import io
+
+text = 'name,note\nAda,"two\nlines"\n'
+for row in csv.reader(io.StringIO(text)):
+    print(row)`),
+      { ul: [ "`io.StringIO` makes a string behave like an open file. It is handy for trying things out." ] },
+      page("Pitfalls"),
+      { h: "A missing comma — SyntaxError" },
+      run("pit-comma", "nested data is where it hides", P`
+data = {
+    "name": "Ada"
+    "marks": [72, 91],
+}`),
+      { h: "split(\",\") breaks on quotes" },
+      run("pit-split", "three columns become four", P`
+import csv
+
+line = '"Li, Bo",York,9'
+print(line.split(","))
+print(next(csv.reader([line])))`),
+      { h: "Numbers from CSV are text" },
+      run("pit-text", "\"9\" sorts after \"100\"", P`
+import csv
+
+with open("marks.csv", encoding="utf-8", newline="") as f:
+    marks = [row["mark"] for row in csv.DictReader(f)]
+print(max(marks))
+print(max(int(m) for m in marks))`, "", MARKS),
+      { h: "JSON is not Python — JSONDecodeError" },
+      run("pit-single", "strings need double quotes", P`
+import json
+
+json.loads("{'name': 'Ada'}")`),
+      { h: "A number key is gone — KeyError" },
+      run("pit-key", "it is \"7\" after the round trip", P`
+import json
+
+seats = json.loads(json.dumps({7: "Ada"}))
+print(seats[7])`),
+      { h: "A date cannot be written — TypeError" },
+      run("pit-date", "turn it into text first", P`
+import json
+from datetime import date
+
+print(json.dumps({"due": date(2027, 3, 4)}))`),
+      page("Choosing"),
+      { table: { head: ["Your data", "Use"], rows: [["rows with the same columns", "CSV"], ["going to a spreadsheet", "CSV"], ["nested lists and objects", "JSON"], ["settings, or a web service", "JSON"], ["numbers must stay numbers", "JSON"]] } },
+      page("Connections"),
+      { ul: [ "**Back:** PY2.2, files; PY1.7, dictionaries.", "**Next:** PY2.4, classes, for when a dictionary is not enough.", "**Later:** PY2.6, dataclasses turn a row into a proper object." ] },
+      page("Good practice"),
+      { ul: [ "Convert the values as soon as you read a row.", "Catch `json.JSONDecodeError` where the text comes from outside.", "Never build CSV or JSON by joining strings.", "Write dates as `YYYY-MM-DD`." ] },
+      run("bad", "JSONDecodeError says where", P`
+import json
+
+try:
+    json.loads('{"a": 1,\n "b": }')
+except json.JSONDecodeError as e:
+    print(e.msg)
+    print("line", e.lineno, "column", e.colno)`),
+      page("Practise"),
+      { ul: [ "**Tasks:** *Paper averages*, *Register to JSON* and *Stock room*." ] },
+      page("Quick reference"),
+      { table: { head: ["Call", "Does"], rows: [["`csv.reader(f)`", "rows as lists"], ["`csv.DictReader(f)`", "rows as dictionaries"], ["`csv.writer(f).writerow(xs)`", "writes one row"], ["`csv.DictWriter(f, fieldnames=…)`", "writes dictionaries"], ["`json.loads(s)`", "string to data"], ["`json.dumps(x, indent=2)`", "data to string"], ["`json.load(f)`", "file to data"], ["`json.dump(x, f)`", "data to file"]] } }
+    ],
+    practice: {
+      predict: [
+        { id: "p1", src: P`
+import csv
+
+row = next(csv.reader(['a,"b,c",']))
+print(len(row), row)`, why: "The quoted comma does not split, and the last comma leaves an empty value.", concepts: ["py-csv"] },
+        { id: "p2", src: P`
+import json
+
+print(json.dumps({"ok": True, "n": None, "t": (1, 2)}))`, why: "True and None are spelled the JSON way, and a tuple becomes an array.", concepts: ["py-json"] },
+        { id: "p3", src: P`
+import csv
+
+with open("marks.csv", encoding="utf-8", newline="") as f:
+    rows = list(csv.DictReader(f))
+print(len(rows), rows[0]["mark"] * 2)`, fs: MARKS, why: "The header is not a row, and \"72\" times 2 repeats the text.", concepts: ["py-csv"] }
+      ],
+      fill: [ { id: "f1", q: "Fill the gap so the text becomes a dictionary.", src: "import json\n\nd = json.@@('{\"a\": 5}')\nprint(d[\"a\"] + 1)", out: "6", answer: "loads", concepts: ["py-json"] } ],
+      bug: [ { id: "b1", q: "It should print 30, the two quantities added.", src: P`
+import csv
+
+total = ""
+for row in csv.reader(["pen,10", "pad,20"]):
+    total += row[1]
+print(total)`, out: "30", fixedText: "prints 30", why: "CSV values are text; start at 0 and add int(row[1]).", concepts: ["py-csv"] } ]
+    },
+    flashcards: [
+      ["What type is every value from `csv.reader`?", "`str`"],
+      ["Which argument do CSV files need in `open`?", "`newline=\"\"`"],
+      ["Read rows by column name?", "`csv.DictReader(f)`"],
+      ["`loads` against `load`?", "`loads` takes a string; `load` takes a file."],
+      ["JSON `null` becomes…", "`None`"],
+      ["What happens to an `int` key in JSON?", "It comes back as a string."],
+      ["How do you store a date in JSON?", "As text: `d.isoformat()`, then `date.fromisoformat`."]
+    ],
+    quiz: [
+      { q: "Why not `line.split(\",\")` for CSV?", opts: ["It is slower than using the csv module", "It drops the header", "A quoted value may hold a comma", "It returns a tuple"], ans: 2, why: "The quoting rules need a real CSV reader." },
+      { q: "`json.dumps([1, None, False])` gives…", opts: ["`[1, null, false]`", "`[1, None, False]`", "`(1, null, false)`", "`[\"1\", null, \"false\"]`"], ans: 0, why: "JSON has its own spellings." },
+      { q: "Which makes JSON easy for a person to read?", opts: ["`pretty=True`", "`indent=2`", "`sort=2`", "`lines=True`"], ans: 1, why: "indent puts each item on its own line." },
+      { q: "Text that is not valid JSON raises…", opts: ["`SyntaxError`, as for bad code", "`KeyError`", "`TypeError`", "`json.JSONDecodeError`"], ans: 3, why: "It is a kind of ValueError." }
+    ]
+  });
+
+  K.add({ tasks: {
+    "PY2.3-marks": { lesson: "PY2.3", title: "Paper averages", tier: "warm-up", minutes: 12, concepts: ["py-csv"], requires: ["py-for", "py-fstring"],
+      statement: ["`marks.csv` has the header `name,paper,mark`. Names may contain commas.", "Read a paper number from input. Print the names that sat it, one per line in file order, then `Mean: ` and their mean mark to one decimal place. If nobody sat it print `none`."],
+      starter: "import csv\n\npaper = input()\n",
+      examples: [{ stdin: "1", fs: { "marks.csv": "name,paper,mark\nAda,1,72\n\"Li, Bo\",1,9\nCy,2,100\n" }, out: "Ada\nLi, Bo\nMean: 40.5" }],
+      hidden: [{ stdin: "3", fs: { "marks.csv": "name,paper,mark\nAda,1,72\n" }, out: "none" }, { stdin: "2", fs: { "marks.csv": "mark,name,paper\n5,Di,2\n\"10\",\"Eve, J\",2\n9,Finn,1\n" }, out: "Di\nEve, J\nMean: 7.5" }],
+      rules: [uses(/csv\.(Dict)?[Rr]eader/, "Read it with the csv module.")],
+      hints: ["DictReader lets you ask for row[\"paper\"] wherever the column is.", "Compare the paper as text: row[\"paper\"] == paper.", "Convert the mark with int before adding it."],
+      answer: P`
+import csv
+
+paper = input()
+marks = []
+with open("marks.csv", encoding="utf-8", newline="") as f:
+    for row in csv.DictReader(f):
+        if row["paper"] == paper:
+            print(row["name"])
+            marks.append(int(row["mark"]))
+if marks:
+    print(f"Mean: {sum(marks) / len(marks):.1f}")
+else:
+    print("none")` },
+    "PY2.3-register": { lesson: "PY2.3", title: "Register to JSON", tier: "core", minutes: 15, concepts: ["py-json", "py-csv"], requires: ["py-for", "py-str"],
+      statement: ["Input is CSV with the header `name,form,present`, where present is `yes` or `no`.", "Print one line of JSON: an object with a key for each form, in the order first seen, each holding the list of names that are **present**. A form with nobody present still gets an empty list.", "Keep letters such as é as they are."],
+      starter: "import csv\nimport json\nimport sys\n\nrows = csv.DictReader(sys.stdin)\n",
+      examples: [{ stdin: "name,form,present\nAda,7A,yes\nBo,7B,no\nCy,7A,yes", out: "{\"7A\": [\"Ada\", \"Cy\"], \"7B\": []}" }],
+      hidden: [{ stdin: "name,form,present\n\"Li, Zoé\",10,yes", out: "{\"10\": [\"Li, Zoé\"]}" }, { stdin: "name,form,present", out: "{}" }],
+      rules: [uses(/json\.dumps?\s*\(/, "Write the JSON with the json module.")],
+      hints: ["forms = {} and forms.setdefault(row[\"form\"], []) gives the form's list, new or old.", "Append the name only when present is \"yes\".", "json.dumps(forms, ensure_ascii=False)."],
+      answer: P`
+import csv
+import json
+import sys
+
+forms = {}
+for row in csv.DictReader(sys.stdin):
+    names = forms.setdefault(row["form"], [])
+    if row["present"] == "yes":
+        names.append(row["name"])
+print(json.dumps(forms, ensure_ascii=False))` },
+    "PY2.3-stock": { lesson: "PY2.3", title: "Stock room", tier: "stretch", minutes: 18, concepts: ["py-json", "py-file"], requires: ["py-try", "py-for"],
+      statement: ["`stock.json` holds an object of item names and counts. It may be missing (then stock is empty).", "Each line of input is `item change`, such as `pen -2`. Apply every change; an item not yet there starts at 0.", "Save the object back to `stock.json`, then read the file again and print `item: count` for each item in name order, leaving out counts of 0. A file that is not valid JSON prints `bad file` and nothing else."],
+      starter: "import json\nimport sys\n\n",
+      examples: [{ stdin: "pen -2\nink 4", fs: { "stock.json": "{\"pen\": 5, \"pad\": 1}" }, out: "ink: 4\npad: 1\npen: 3" }],
+      hidden: [{ stdin: "tag 1\ntag -1", out: "" }, { stdin: "pen 1", fs: { "stock.json": "{'pen': 2}" }, out: "bad file" }, { stdin: "a 2\na 3", fs: { "stock.json": "{}" }, out: "a: 5" }],
+      rules: [uses(/json\.dump/, "Save the stock with the json module.")],
+      hints: ["try: json.load, except FileNotFoundError: an empty dictionary, except json.JSONDecodeError: print and stop.", "stock[item] = stock.get(item, 0) + int(change).", "for item in sorted(stock): skip it when stock[item] is 0."],
+      answer: P`
+import json
+import sys
+
+try:
+    with open("stock.json", encoding="utf-8") as f:
+        stock = json.load(f)
+except FileNotFoundError:
+    stock = {}
+except json.JSONDecodeError:
+    print("bad file")
+    sys.exit()
+
+for line in sys.stdin:
+    item, change = line.split()
+    stock[item] = stock.get(item, 0) + int(change)
+
+with open("stock.json", "w", encoding="utf-8") as f:
+    json.dump(stock, f)
+with open("stock.json", encoding="utf-8") as f:
+    saved = json.load(f)
+for item in sorted(saved):
+    if saved[item]:
+        print(f"{item}: {saved[item]}")` }
+  } });
+
+  K.add({ cards: {
+    "py23-row": { lesson: "PY2.3", kind: "predict", concepts: ["py-csv"], vary: function (r) {
+      var a = pick(r, NAMES), b = pick(r, ["York", "Leeds", "Hull", "Bath"]), n = 1 + r(90), m = 1 + r(9);
+      return { prompt: "What does this print?", src: "import csv\n\nrow = next(csv.reader(['\"" + a + ", " + b + "\"," + n + "," + m + "']))\nprint(len(row))\nprint(row[0])\nprint(row[1] + row[2])", why: "The quoted comma stays in one value, and + joins text." }; } },
+    "py23-dumps": { lesson: "PY2.3", kind: "predict", concepts: ["py-json"], vary: function (r) {
+      var k = pick(r, ["a", "id", "key", "n"]), v = pick(r, ["True", "False", "None"]), n = 1 + r(99), m = 1 + r(99);
+      return { prompt: "What does this print?", src: "import json\n\nd = {\"" + k + "\": " + v + ", " + n + ": (" + m + ",)}\nprint(json.dumps(d))", why: "JSON spells true, false and null its own way, makes keys strings and writes a tuple as an array." }; } },
+    "py23-total": { lesson: "PY2.3", kind: "write", concepts: ["py-csv"], vary: function (r) {
+      var col = pick(r, ["price", "qty", "score", "hours"]);
+      function make(n) { var o = [], t = 0; for (var i = 0; i < n; i++) { var v = 1 + r(40); t += v; o.push("x" + i + "," + v); } return { text: "item," + col + "\n" + o.join("\n"), total: String(t) }; }
+      var a = make(3), b = make(4);
+      return { prompt: "Input is CSV with the header `item," + col + "`. Print the total of the `" + col + "` column.", starter: "import csv\nimport sys\n\n", cases: [{ stdin: a.text, out: a.total }, { stdin: b.text, out: b.total }],
+        answer: "import csv\nimport sys\n\ntotal = 0\nfor row in csv.DictReader(sys.stdin):\n    total += int(row[\"" + col + "\"])\nprint(total)" }; } },
+    "py23-read": { lesson: "PY2.3", kind: "write", concepts: ["py-json"], vary: function (r) {
+      var k = pick(r, ["marks", "times", "scores", "temps"]), op = pick(r, [["largest", "max"], ["smallest", "min"], ["number", "len"]]);
+      function nums(n) { var o = []; for (var i = 0; i < n; i++) o.push(1 + r(99)); return o; }
+      function f(a) { return String(op[1] === "len" ? a.length : Math[op[1]].apply(null, a)); }
+      var a = nums(3), b = nums(5);
+      return { prompt: "Read one line of JSON, an object with a list under `" + k + "`. Print the " + op[0] + (op[1] === "len" ? " of items in it." : " item in it."), starter: "import json\n\n",
+        cases: [{ stdin: JSON.stringify((function () { var o = {}; o[k] = a; return o; })()), out: f(a) }, { stdin: JSON.stringify((function () { var o = {}; o[k] = b; return o; })()), out: f(b) }],
+        answer: "import json\n\ndata = json.loads(input())\nprint(" + op[1] + "(data[\"" + k + "\"]))" }; } }
   } });
 })();
