@@ -80,8 +80,8 @@ retry if the index is locked), then `git push`.
 Everything above holds, and `js/data/content/code-py3.js` is a second model
 (its PY3.7 for NumPy). Also:
 
-- The app has Python and NumPy, nothing else. **From scratch runs in the app.**
-  scikit-learn, PyTorch, pandas and matplotlib are shown in `{ code }` blocks
+- The app has Python and NumPy (and pandas, which the PA track teaches; PB does not rely on it). **From scratch runs in the app.**
+  scikit-learn, PyTorch and matplotlib are shown in `{ code }` blocks
   with REAL output: run the exact program shown with `.venv-tools/bin/python`
   (they are installed there), in a temporary folder, and paste what it prints.
   Beside each, `{run}` listings do the same idea in small NumPy, so every

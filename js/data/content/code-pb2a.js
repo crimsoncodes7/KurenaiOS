@@ -127,7 +127,7 @@ for text in ["2023-11-30", "2025-01-08"]:
     print(d.year, d.month, d.weekday(), age_days)`),
       { ul: [ "A model cannot read `2025-01-08`. Give it the month, the weekday or the days since something.", "Count from a fixed date, never from \"today\", or the numbers change every day." ] },
       { h: "The pandas way (on your computer)" },
-      { ul: [ "`pandas` does the same work on whole columns. The app does not have it: run this on your own machine." ] },
+      { ul: [ "`pandas` does the same work on whole columns. The app runs it too: the data-analysis track (PA1) teaches it. This is a first look." ] },
       { code: { lang: "python", cap: "clean, split by date, fill from training", src: P`
 import io
 
