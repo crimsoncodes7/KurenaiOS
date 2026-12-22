@@ -562,7 +562,7 @@
         { v: "A", t: "A positive impact", m: 2, ctx: "A travel insurer's system decides on small claims for lost luggage in under a minute, at any time of day.",
           q: "Explain one positive impact of this automated decision making on travellers.",
           steps: [["Travellers get a decision almost at once, even at night.", "MP1", "The impact."],
-            ["So someone who has lost their luggage abroad can buy what they need straight away instead of waiting for days.", "MP2", "What it means for the person."]] },
+            ["So someone who has lost their luggage abroad can buy what they need straight away instead of waiting for days.", "MP2", "What it means for the person. Also accept, for both marks: every claim is judged by the same rules, so a traveller is not refused because of one person's mood."]] },
         { v: "B", t: "A negative impact", m: 2, ctx: "A food delivery company's algorithm closes a rider's account if it suspects cheating. The rider only sees: 'Your account is closed.'",
           q: "Explain one negative impact of this automated decision making on a rider.",
           steps: [["The rider is given no explanation, so they do not know what they are accused of.", "MP1", "The impact."],
@@ -616,7 +616,8 @@
         "Look in the scenario for a contract, a job or terms the user agreed to. That is the answer's evidence.",
         "Where the data is stored matters as well: it is subject to that country's laws."],
       traps: [{ text: "'The person the data is about owns it' is a misconception. They keep rights over it, which is different from owning the data set." },
-        { text: "Storing data in a company's cloud does not make that company the owner. The contract decides." }],
+        { text: "Storing data in a company's cloud does not make that company the owner. The contract decides." },
+        { text: "'Who owns the data?' and 'Who is the data controller?' are different questions. The controller (4.1) is whoever decides why and how personal data is used, and it must follow UK GDPR whoever owns the data." }],
       variations: [
         { v: "A", t: "What decides ownership?", m: 3, ctx: "Three people ask who owns some data.\n- A designer drew a set of maps as part of her job.\n- A farm hired a drone company, and a signed agreement covers the images.\n- A researcher reuses a government data set, which came with conditions for reuse.",
           q: "Identify the factor that determines ownership or control of the data in each case.",
