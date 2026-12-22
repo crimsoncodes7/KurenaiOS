@@ -39,8 +39,8 @@ makes one has to change. The history essay is still behind your yes. Milestone
 again.
 
 **On your own machine, with Ollama.** Install Ollama and download a model from
-its library that lists *tools* among its abilities. Nothing leaves your
-computer.
+its library that lists *tools* among its abilities. Choose one that runs on
+your computer, not one of Ollama's *cloud* models: then nothing leaves it.
 
 ```sh
 dotnet add src/Assistant.Cli package OllamaSharp

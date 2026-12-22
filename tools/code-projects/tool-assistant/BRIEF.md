@@ -63,8 +63,9 @@ public members stay as they are.
 5. **A log with no private text.** `log` is given a `ToolLogEntry` for each
    thing that happens to one of your tools: `asked`, `approved`, `declined`,
    `ok, 14 characters` (the length of the result) or `failed: IOException`.
-   `Arguments` holds the names of the arguments that were given **and** that
-   the tool has. A model can make up a name, for a
+   The answers are logged in the order of the questions, before any of them
+   runs. `Arguments` holds the names of the arguments that were given **and**
+   that the tool has. A model can make up a name, for a
    tool or for an argument, and put your words in it. Those stay out.
 6. **The command line, tested and committed.** `src/Assistant.Cli` makes the
    model in one place, as an `IChatClient`, and starts with

@@ -27,6 +27,7 @@ public class Milestone3
         AssistantReply reply = await chat.AnswerAsync(asked.Waiting.Select(w => w.Id).ToHashSet());
         Assert.Equal("It is booked.", reply.Text);
         Assert.Equal("Booked r1.", model.Result("c1"));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => chat.AnswerAsync(asked.Waiting.Select(w => w.Id).ToHashSet()));
         await chat.AskAsync("Thanks.");
         Assert.Equal(["r1"], desk.Changes);
     }
@@ -79,6 +80,18 @@ public class Milestone3
         Assert.Contains("There is no room r9.", model.Result("c2"));
         Assert.Equal("free on Monday", model.Result("c1"));
         Assert.Empty(desk.Changes);
+    }
+
+    [Fact]
+    public async Task Changes_that_make_no_sense_use_up_the_turns()
+    {
+        int asked = 0;
+        Func<IReadOnlyList<ChatMessage>, AIContent[]> again = _ => [Call($"c{++asked}", "book_room", ("room", "r9"))];
+        var model = new ScriptedModel(again, again, again);
+        AssistantReply reply = await desk.Chat(model, maxTurns: 3).AskAsync("Book room 9.");
+        Assert.Equal(AssistantChat.Stopped, reply.Text);
+        Assert.Empty(reply.Waiting);
+        Assert.Equal(3, model.Calls.Count);
     }
 
     [Fact]
