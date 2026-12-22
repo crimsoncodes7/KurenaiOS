@@ -411,7 +411,7 @@
         { vote: { q: "How sure are you that she's a fan?", options: ["Certain", "More likely than not", "A bit less likely than not", "No surer than before"] } }
       ] },
       { t: "The idea", blocks: [
-        { h: "Ask the same question twice" },
+        { h: "Two questions about any clue" },
         { list: ["If she IS a fan, how likely is that keyring?", "If she ISN'T, how likely is it?"] },
         { p: "Suppose 30% of fans carry one, and so do 2% of everyone else: gifts, second-hand bags, \"it looked cute\"." },
         { list: ["30 ÷ 2 = 15.", "The keyring is 15 times likelier on a fan than on anyone else.", "That number is the strength of the clue. Its name is the likelihood ratio."] },
@@ -425,18 +425,18 @@
       { t: "The case", blocks: [
         { h: "How far different clues move you" },
         { table: { head: ["You start at", "Clue 3 times likelier", "10 times likelier", "100 times likelier"], rows: [["1%", "about 3%", "about 9%", "about 50%"], ["10%", "25%", "about 53%", "about 92%"], ["50%", "75%", "about 91%", "about 99%"]] } },
-        { list: ["A weak clue moves you a little, wherever you start.", "From 1%, even a very strong clue only gets you to a coin flip."] },
+        { list: ["The same clue leaves you in a different place each time. It depends on where you started.", "From 1%, even a clue 100 times likelier only gets you to a coin flip."] },
         { lab: { "case": "keyring", t: "It starts on the keyring. Find what makes the clue worth nothing." } },
         { h: "What gets in the way" },
         { evidence: { tag: "robust", t: "Testing only where you expect a yes", body: "People were told that 2, 4, 6 fits a secret rule, and could try other sets of three to work it out. Most tried sets that fitted their own idea, such as 8, 10, 12, heard \"yes\", and announced a wrong rule. The rule was any three numbers going up. Trying 1, 2, 3 would have given a surprise.", src: "Wason 1960. Klayman & Ha 1987 argue that testing where you expect a yes is often sensible, and fails when your idea is too narrow" } },
-        { p: "A \"yes\" to 8, 10, 12 was coming whether they were right or wrong. Ratio: 1. It taught them nothing, and it felt like proof." }
+        { p: "Say your idea is \"goes up by 2\". A \"yes\" to 8, 10, 12 was coming if you were right, and coming just the same if the real rule was wider. Between those two, the ratio is 1. It felt like proof, but it couldn't tell them apart." }
       ] },
       { t: "The pushback", blocks: [
         { h: "\"I never have these numbers\"" },
         { p: "True. Nobody has counted keyrings. So what is the use?" },
         { list: ["You can still ask the two questions, and answer \"about the same\", \"a bit likelier\" or \"much likelier\".", "\"About the same\" is the answer that saves you most often.", "Decide how you will read a clue BEFORE you see it. Afterwards it is easy to pick numbers that suit you."] },
         { h: "\"Then why do honest people still disagree?\"" },
-        { list: ["They started in different places.", "One goes from 1% to about 9%, another from 50% to about 91%, on the very same clue.", "Both moved the right way. More shared evidence should bring them closer."] }
+        { list: ["They started in different places.", "One goes from 1% to about 9%, another from 50% to about 91%, on the very same clue.", "Both moved the right way. More evidence should bring them closer, if they agree on how strong each clue is."] }
       ] },
       { t: "Check", kind: "check" },
       { t: "Close", kind: "close" }
@@ -444,7 +444,7 @@
     check: [
       { q: "A clue is 10 times likelier if the claim is true than if it is false. What does the 10 tell you?", options: ["That the clue is strong", "That the claim is 10% likely", "That the claim is now true"], a: 0,
         why: ["It says how hard the clue pushes, not where you end up.", "The 10 describes the clue. How likely the claim is also depends on where you started.", "No ratio makes a claim certain. It moves you from your starting point."] },
-      { q: "Apply · Ren thinks the café's owner is a retired spy. \"She never talks about her past!\" What is that clue worth?", options: ["A lot: a spy would keep quiet", "Very little: few owners would say", "Nothing yet: he has to ask her first"], a: 1, apply: true, concept: "likelihood-ratio",
+      { q: "Apply · Ren thinks the café's owner is a retired spy. \"She never talks about her past!\" What is that clue worth?", options: ["A lot: a spy would keep quiet", "Very little: few owners ever do", "Nothing yet: he has to ask her first"], a: 1, apply: true, concept: "likelihood-ratio",
         why: ["A spy would. So would nearly every other café owner, and that is what counts.", "The silence is about as likely either way, so the ratio is close to 1.", "He can judge the clue now. It is weak because it fits both stories."] },
       { q: "Apply · You are 10% sure that a shop has moved. Then you see a sign that is 3 times likelier if it has. Where should you be now?", options: ["About 25%", "About 30%", "About 90%"], a: 0, apply: true, concept: "updating",
         why: ["10% is 1 to 9. Three times heavier is 3 to 9, and that is 3 out of 12.", "Close, but you can't just multiply the percentage. Three times 40% would be over 100%.", "A clue with a ratio of 3 is a nudge. It can't take you nearly all the way."] },
@@ -458,7 +458,7 @@
       { line: "\"My horoscope said I'd have a small worry today, and I did. It's never wrong!\"", a: "confirmation-bias", options: ["ad-hominem", "straw-man", "slippery-slope", "confirmation-bias"] }
     ],
     stories: "A red herring is a clue that would be there anyway. Let your detective be thrilled by it, and leave a quiet clue on the same page that could only point one way.",
-    ref: "Ask twice: how likely is this clue if I'm right, and if I'm wrong? The ratio is its strength. Start from where you were, and move by that much. A clue that fits both stories is worth nothing.",
+    ref: "How likely is this clue if I'm right, and if I'm wrong? The ratio is its strength. Start from where you were, and move by that much. A clue that fits both stories is worth nothing.",
     dialogue: { id: "F2.4", title: "She laughed at my joke", start: "a",
       nodes: {
         a: q("ren", "pleased", "She laughed at my joke. She definitely wants to be friends. That's evidence, isn't it?", [
