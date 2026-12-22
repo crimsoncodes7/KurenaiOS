@@ -204,7 +204,7 @@
     }
     /* the source a review sends: the draft, or for a Rider capstone the file pasted at the review */
     function capSrc() { return C().draft("cap:" + id) || spec.starter || ""; }
-    function srcName() { return spec.project ? "Your pasted file" : "Program.cs"; }
+    function srcName() { return spec.project ? "Your pasted file" : C().fileFor(id); }
 
     /* ② brief & build: the 26k workspace */
     var msPick = null;
@@ -225,7 +225,7 @@
       var initial = C().draft(key);
       var savedAt = el("span", { class: "k-cx-ws-saved", "data-ui": "code.cap-saved", text: initial != null ? "Saved on this device" : "Starter code" });
       var save = KOS.ui.debounce(function (val) { C().setDraft(key, val === spec.starter ? null : val); savedAt.textContent = "Saved on this device · " + timeLabel(Date.now()); }, 400);
-      var ed = KOS.codeUI.editor({ value: initial != null ? initial : spec.starter, file: "Program.cs", label: "Your capstone", minLines: 24, lesson: id,
+      var ed = KOS.codeUI.editor({ value: initial != null ? initial : spec.starter, file: C().fileFor(id), label: "Your capstone", minLines: 24, lesson: id,
         onRun: doRun, onChange: function (val) { savedAt.textContent = "● Saving…"; save(val); } });
 
       /* the toolbar */
@@ -303,7 +303,7 @@
         if (files) scroll.appendChild(files);
         scroll.appendChild(el("div", { class: "k-prose k-cx-capbrief", html: KOS.content.renderBlocks(spec.brief) }));
       }
-      var status = el("div", { class: "k-cx-ws-status" }, [el("span", { text: "Program.cs" }), savedAt, el("span", { text: (C().runnerFor(id) === "wasm" ? "full .NET runtime" : "in-app runner") + " · stage " + spec.stage + " C#" })]);
+      var status = el("div", { class: "k-cx-ws-status" }, [el("span", { text: C().fileFor(id) }), savedAt, el("span", { text: C().runnerFor(id) === "py" ? "Python" : (C().runnerFor(id) === "wasm" ? "full .NET runtime" : "in-app runner") + " · stage " + spec.stage + " C#" })]);
       body.appendChild(el("div", { class: "k-cx-ws", "data-ui": "code.cap-workspace" }, [
         toolbar,
         el("div", { class: "k-cx-ws-centre" }, [ed.el, toolwin]),

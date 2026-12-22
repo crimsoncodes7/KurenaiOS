@@ -46,7 +46,7 @@
       x.onmessage = function (ev) {
         var d = ev.data || {};
         if (d.type === "progress") { info.loaded = d.loaded; info.total = d.total; emit(); return; }
-        if (d.type === "ready") { info.ms = d.ms; info.warm = d.warm; info.error = null; set("ready"); return; }
+        if (d.type === "ready") { info.ms = d.ms; info.warm = d.warm; info.error = null; set("ready"); dropCaches("kos-python-" + PYTHON_ID); return; }
         if (d.type === "failed") { failed(d.msg); return; }
         var p = pending[d.id];
         if (!p) return;

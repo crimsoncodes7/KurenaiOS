@@ -526,7 +526,7 @@ button.k-cx-maprow:hover { background: var(--s2); }
 .k-cx-settings { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-18); align-items: stretch; }
 .k-cx-settings > .k-card { display: flex; flex-direction: column; gap: var(--sp-10); padding: var(--sp-16) var(--sp-18); }
 .k-cx-set-wide { grid-column: 1 / -1; }
-.k-cx-runstates { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-12); }
+.k-cx-runstates { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-12); }
 .k-cx-runstate { display: flex; flex-direction: column; gap: var(--sp-4); padding: var(--sp-12) var(--sp-14); border-radius: var(--r-12); background: var(--s2); }
 .k-cx-runstate[data-state~="on"] b { color: var(--green); }
 .k-cx-runstate small { font-size: var(--fs-12); color: var(--muted); }

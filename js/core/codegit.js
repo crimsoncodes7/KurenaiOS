@@ -208,7 +208,7 @@
     var readme = "# " + t.title + "\n\nLesson " + t.lesson + (L ? " · " + L.title : "") + " · " + (t.tier || "core") + "\n\n" +
       "- First passed: " + new Date(s.passAt || Date.now()).toISOString().slice(0, 10) + "\n" +
       "- Tries: " + s.tries + " · hints opened: " + s.hints + (s.seen ? " · answer seen first" : "") + "\n";
-    return queue([{ path: dir + "/Program.cs", content: src }, { path: dir + "/README.md", content: readme }], "task " + t.id);
+    return queue([{ path: dir + "/" + KOS.code.fileFor(t.lesson), content: src }, { path: dir + "/README.md", content: readme }], "task " + t.id);
   }
   function queueCapstone(id) {
     var v = KOS.code.capView(id); if (!v) return Promise.resolve(false);
@@ -216,7 +216,7 @@
     var rec = KOS.code.state().capstones[id] || {};
     var wu = rec.writeup && rec.writeup.text ? rec.writeup.text : "";
     var dir = "capstones/" + slug(id + "-" + v.spec.title);
-    return queue([{ path: dir + "/Program.cs", content: src }, { path: dir + "/WRITEUP.md", content: "# " + v.spec.title + "\n\n" + wu + "\n" }], "capstone " + id);
+    return queue([{ path: dir + "/" + KOS.code.fileFor(id), content: src }, { path: dir + "/WRITEUP.md", content: "# " + v.spec.title + "\n\n" + wu + "\n" }], "capstone " + id);
   }
   function queueReport(projectId, sha, text) {
     var d = new Date().toISOString().slice(0, 10);
