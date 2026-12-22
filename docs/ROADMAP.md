@@ -35,7 +35,8 @@ except where a heading says BACKLOG or PROPOSED. Their sections are kept as the
 record of what was asked for and decided. **What is left:**
 
 1. **The quality programme** ([qol/PLAN.md](qol/PLAN.md)): its Phase 6 (the
-   per-page review checklist and the report). Its Phase 5 (rules, lints and
+   per-page review checklist and [the report](qol/REPORT.md)) is built and waits
+   for the user's own check. Its Phase 5 (rules, lints and
    infrastructure) was released as `kos-qol-21` on 22 December 2026.
 2. **Content, a unit or a paper at a time:** Japanese F3 on (5.5), the later
    units of Mind (5.9) and Creatives (5.7), and the full Companion for CS

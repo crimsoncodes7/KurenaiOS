@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KurenaiOS final check</title>
+<meta name="claude:search" content="The W10 review checklist for KurenaiOS: one short list for each page of the app, ticked off by hand on a Mac, an iPad and an iPhone. Each check says what to do and what should happen, with Works and Problem buttons, a note, and the audit findings closed on that page. Dark graphite look with crimson. A manual QA or release sign-off list.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f3f6,#111216);--card:light-dark(#fff,#1a1b20);--soft:light-dark(#e9e9ef,#25272e);--line:light-dark(#d9d9e1,#30323a);--ink:light-dark(#1b1c21,#eceef2);--ink2:light-dark(#4b4d57,#b4b7c1);--red:light-dark(#b2323f,#ee7d87);--ok:light-dark(#0f6f66,#56cdc1);--okbg:light-dark(#d8efec,#16362f);--bad:light-dark(#8f5200,#efc268);--badbg:light-dark(#fbeacb,#3d3017);--on:light-dark(#fff,#111216)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:104px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Onest,system-ui,sans-serif;overflow-x:clip}
+button,select,textarea{font:inherit;color:inherit}button,select{cursor:pointer}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+a{color:var(--red)}
+.in{max-width:1180px;margin:0 auto;padding-inline:16px}
+header{padding-block:28px 18px}
+h1{margin:0 0 6px;font-size:clamp(30px,5vw,42px);line-height:1.08;letter-spacing:-.02em;font-weight:650}
+header p{margin:0;max-width:64ch;color:var(--ink2)}
+.meters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:18px}
+.pick{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.meters div{display:grid;gap:5px}.meters b{font-weight:600}.meters span{color:var(--ink2);font-variant-numeric:tabular-nums;font-size:15px}
+.bar{height:8px;border-radius:8px;background:var(--soft);overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--ok)}
+.tools{position:sticky;top:0;z-index:3;background:var(--bg);border-block:1px solid var(--line)}
+.tools .in{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding-block:8px}
+.seg{display:flex;gap:2px;padding:2px;border-radius:12px;background:var(--soft)}
+.seg button{border:0;background:none;border-radius:10px;min-height:44px;padding:0 13px;font-size:15px}
+.seg [aria-pressed=true]{background:var(--ink);color:var(--on);font-weight:600}
+#jump,.plain{min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:0 14px;font-size:16px}
+#save{margin-inline-start:auto;font-size:14px;color:var(--ink2)}#save.bad{color:var(--bad);font-weight:600}
+.cols{display:grid;gap:32px;padding-block:22px 72px}
+nav{display:none}
+@media(min-width:900px){html{scroll-padding-top:80px}#jump{display:none}.cols{grid-template-columns:218px minmax(0,1fr)}
+nav{display:block;position:sticky;top:76px;align-self:start;max-height:calc(100vh - 92px);overflow-y:auto;font-size:14.5px}
+nav b{display:block;margin:14px 8px 3px;font-weight:600;color:var(--ink2);font-size:13.5px}nav b:first-child{margin-top:0}
+nav a{display:flex;gap:8px;padding:5px 8px;border-radius:8px;color:inherit;text-decoration:none}nav a:hover{background:var(--soft)}
+nav a span{margin-inline-start:auto;color:var(--ink2);font-variant-numeric:tabular-nums}nav a.done span{color:var(--ok);font-weight:600}nav a.bad span{color:var(--bad);font-weight:600}}
+#list{display:grid;gap:26px}
+section>.h{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;margin-bottom:8px}
+h2{margin:0;font-size:23px;line-height:1.2;font-weight:650;letter-spacing:-.01em}
+.h a{display:inline-flex;align-items:center;min-height:44px;font-size:15px}.h span{margin-inline-start:auto;color:var(--ink2);font-size:15px;font-variant-numeric:tabular-nums}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+#first .card,#signoff .card{border:2px solid var(--red)}
+.ck{display:grid;gap:10px 22px;padding:14px 16px;border-bottom:1px solid var(--line)}
+@media(min-width:680px){.ck{grid-template-columns:minmax(0,1fr) auto}.ck .note{grid-column:1/-1}}
+.ck p{margin:0;max-width:66ch}.ck .do{font-weight:600}.ck .see{color:var(--ink2)}
+.cite{font-size:13.5px;color:var(--ink2);margin-top:4px!important}
+.devs{display:grid;gap:6px;align-content:start}
+.dev{display:flex;align-items:center;gap:6px}.dev em{font-style:normal;font-size:14px;color:var(--ink2);width:54px}
+.one .dev em{display:none}
+.st{min-height:44px;min-width:92px;border:1px solid var(--line);border-radius:12px;background:none;padding:0 12px;font-size:15px}
+.st:disabled{opacity:.55;cursor:default}
+.ok[aria-pressed=true]{background:var(--okbg);border-color:var(--ok);color:var(--ok);font-weight:600}
+.pb[aria-pressed=true]{background:var(--badbg);border-color:var(--bad);color:var(--bad);font-weight:600}
+.addn{border:0;background:none;padding:0;min-height:44px;color:var(--red);font-size:15px;text-align:start;text-decoration:underline;text-underline-offset:3px}
+textarea{width:100%;min-height:68px;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:10px 12px;resize:vertical;font-size:16px}
+label.l{display:block;font-size:14px;color:var(--ink2);margin-bottom:4px}
+.acc{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 16px;border-bottom:1px solid var(--line);font-size:15px;color:var(--ink2)}
+details>summary{padding:12px 16px;min-height:44px;cursor:pointer;font-size:15px;color:var(--ink2)}
+.f{list-style:none;margin:0;padding:0 16px 14px;display:grid;gap:8px;font-size:14.5px}
+.f li{display:grid;grid-template-columns:112px minmax(0,1fr);gap:2px 12px}.f b{font-weight:600;overflow-wrap:anywhere}.f small{display:block;font-size:13.5px;color:var(--ink2)}
+@media(max-width:480px){.tools .in{gap:4px 8px}#jump{flex:1;width:80px;padding:0 8px}#save{flex-basis:100%;font-size:13.5px}.f li{grid-template-columns:1fr}.st{flex:1}.seg button{padding:0 10px}}
+.none{padding:22px 16px;color:var(--ink2);margin:0}
+[hidden]{display:none!important}
+</style></head><body>
+<header><div class="in">
+<h1>KurenaiOS final check</h1>
+<p>Go through the app by hand before kos-qol-22. Do what each line says. If it happens as written, press Works. If not, press Problem and add a few words. Your ticks save here and show on all your devices.</p>
+<div class="meters" id="meters"></div>
+<div class="pick"><div class="seg" id="showseg" role="group" aria-label="Checks to show"></div><button class="plain" id="copy" type="button">Copy results</button></div>
+</div></header>
+<div class="tools"><div class="in">
+<div class="seg" id="devseg" role="group" aria-label="Device you are checking on"></div>
+<select id="jump" aria-label="Go to a page"></select>
+<span id="save" role="status">Loading your ticks…</span>
+</div></div>
+<div class="in cols"><nav id="nav" aria-label="Pages"></nav><main><div id="list"></div></main></div>
+<script>
+{
+const $ = (i) => document.getElementById(i), DEVS = [["mac", "Mac"], ["ipad", "iPad"], ["iphone", "iPhone"]], NAME = Object.fromEntries(DEVS);
+const el = (t, a, kids) => { const n = document.createElement(t); for (const k in a || {}) { if (k === "text") n.textContent = a[k]; else if (k.startsWith("on")) n.addEventListener(k.slice(2), a[k]); else if (a[k] !== null && a[k] !== undefined && a[k] !== false) n.setAttribute(k, a[k] === true ? "" : a[k]); } for (const c of kids || []) if (c) n.append(c); return n; };
+const keep = { get(k) { try { return localStorage.getItem("w10-" + k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem("w10-" + k, v); } catch (e) {} } };
+const ua = navigator.userAgent, guess = /iPhone/.test(ua) ? "iphone" : /iPad/.test(ua) || (/Mac/.test(ua) && navigator.maxTouchPoints > 1) ? "ipad" : "mac";
+let dev = keep.get("dev") || guess, show = keep.get("show") || "all", D = null, db = null, canSave = false, dead = false;
+const state = {};                       /* path → the saved document */
+const val = (p, k) => (state[p] || {})[k] || "";
+const rows = {}, notes = {}, busy = {}, active = {}; /* check id → its nodes; path → its writes under way */
+
+/* saving: one write at a time for each document, and only the field that changed */
+let pending = 0;
+function status(t, bad) { $("save").textContent = t; $("save").className = bad ? "bad" : ""; }
+function save(path, patch) {
+  const before = state[path]; state[path] = { ...before, ...patch }; paint();
+  if (!db) return;
+  pending++; active[path] = (active[path] || 0) + 1; status("Saving…");
+  busy[path] = (busy[path] || Promise.resolve()).then(async () => {
+    const ref = db.doc(path);
+    const put = async () => { const s = await ref.get(); return s.exists ? ref.update(patch) : ref.set(patch); };
+    try { await put(); } catch (e) { await new Promise((r) => setTimeout(r, 600 + Math.random() * 600)); await put(); }
+  }).then(() => { pending--; active[path]--; if (!pending) status("Saved"); }, () => { pending--; active[path]--; for (const k in patch) state[path] = { ...state[path], [k]: (before || {})[k] || "" }; paint(); status("That didn’t save. Try it again.", true); });
+}
+const toggle = (path, k, v) => save(path, { [k]: val(path, k) === v ? "" : v });
+
+/* the numbers */
+const checks = () => D.pages.flatMap((p) => p.checks);
+const count = (cs, d) => { let n = 0, ok = 0, bad = 0; for (const c of cs) for (const x of c.dev) if (d === "all" || d === x) { n++; const v = val("checks/" + c.id, x); if (v === "ok") ok++; if (v === "problem") bad++; } return { n, ok, bad, done: ok + bad }; };
+
+function choice(cls, text, path, k, v, label) { return el("button", { type: "button", class: "st " + cls, "aria-label": label, "data-p": path, "data-k": k, "data-v": v, disabled: !canSave, onclick: () => toggle(path, k, v), text }); }
+function noteBox(path, id, label, open) {
+  const t = el("textarea", { id: "n-" + id, disabled: !canSave }); let timer = 0, last = "";
+  const go = () => { clearTimeout(timer); if (t.value !== last) { last = t.value; save(path, { note: t.value }); } };
+  t.addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(go, 800); }); t.addEventListener("blur", go);
+  const box = el("div", { hidden: !open }, [el("label", { class: "l", for: "n-" + id, text: label }), t]);
+  const add = el("button", { type: "button", class: "addn", text: "Add a note", hidden: open, onclick: () => { box.hidden = false; add.hidden = true; t.focus(); } });
+  notes[path] = { t, box, add, sync() { if (document.activeElement === t || t.value !== last) return; last = t.value = val(path, "note"); if (last) { box.hidden = false; add.hidden = true; } } };
+  return el("div", { class: "note" }, [add, box]);
+}
+const cite = (c) => [c.ids.join(", "), c.suites.length ? "tested by smoke" + c.suites.join(", ") : ""].filter(Boolean).join(" · ");
+function draw() {
+  const list = $("list"), nav = $("nav"), jump = $("jump"); let g = "", og = null;
+  jump.append(el("option", { value: "", text: "Go to…" }));
+  for (const p of D.pages.concat([{ id: "signoff", name: "Your sign-off", group: "Last", end: true }])) {
+    if (p.group !== g) { g = p.group; nav.append(el("b", { text: g })); og = el("optgroup", { label: g }); jump.append(og); }
+    og.append(el("option", { value: p.id, text: p.name }));
+    const n = el("span", {}); const a = el("a", { href: "#" + p.id }, [p.name, n]); nav.append(a);
+    if (p.end) { list.append(signoff()); continue; }
+    const tally = el("span", {}), card = el("div", { class: "card" });
+    for (const c of p.checks) {
+      const path = "checks/" + c.id, devs = {};
+      const box = el("div", { class: "devs" }, DEVS.filter((d) => c.dev.includes(d[0])).map(([k, name]) => devs[k] = el("div", { class: "dev", role: "group", "aria-label": name }, [el("em", { text: name }), choice("ok", "Works", path, k, "ok", "Works on " + name), choice("pb", "Problem", path, k, "problem", "Problem on " + name)])));
+      const row = el("div", { class: "ck" }, [el("div", {}, [el("p", { class: "do", text: c.do }), el("p", { class: "see", text: c.see }), cite(c) ? el("p", { class: "cite", text: cite(c) }) : null]), box, noteBox(path, c.id, "Your note")]);
+      rows[c.id] = { row, devs, c }; card.append(row);
+    }
+    const none = el("p", { class: "none", text: "Nothing to show here." }); card.append(none);
+    if (p.route) {
+      const path = "pages/" + p.id;
+      card.append(el("div", { class: "acc" }, ["Also looked at in:", choice("ok", "Sample account", path, "sample", "ok"), choice("ok", "Empty account", path, "empty", "ok")]));
+      card.append(el("details", {}, [el("summary", { text: p.findings.length + (p.findings.length === 1 ? " finding" : " findings") + " closed on this page" }), el("ul", { class: "f" }, p.findings.map((f) => el("li", {}, [el("b", { text: f.id + " · " + f.sev }), el("div", {}, [f.title, el("small", { text: [f.when === "Dec" ? "December" : "November", f.rel ? "fixed in " + f.rel : "", f.suites.length ? "smoke" + f.suites.join(", ") : "", f.note || ""].filter(Boolean).join(" · ") })])])))]));
+    }
+    const s = el("section", { id: p.id, "aria-label": p.name }, [el("div", { class: "h" }, [el("h2", { text: p.name }), p.route ? el("a", { href: "https://kurenai-os.pages.dev/#/" + p.route, target: "_blank", rel: "noopener", text: "Open it" }) : null, tally]), card]);
+    list.append(s); rows["page:" + p.id] = { s, tally, n, a, none, p };
+  }
+  jump.addEventListener("change", () => { if (jump.value) { location.hash = jump.value; $(jump.value).scrollIntoView(); jump.value = ""; } });
+  for (const [k, t] of [...DEVS, ["all", "All"]]) $("devseg").append(el("button", { type: "button", "data-dev": k, text: t, onclick: () => { dev = k; keep.set("dev", k); paint(true); } }));
+  for (const [k, t] of [["all", "All checks"], ["todo", "To do"], ["bad", "Problems"]]) $("showseg").append(el("button", { type: "button", "data-show": k, text: t, onclick: () => { show = k; keep.set("show", k); paint(true); } }));
+  for (const [k, t] of DEVS) $("meters").append(el("div", { "data-m": k }, [el("b", { text: t }), el("div", { class: "bar" }, [el("i")]), el("span")]));
+}
+function signoff() {
+  const p = "signoff/w10", q = (t, d, bs) => el("div", { class: "ck" }, [el("div", {}, [el("p", { class: "do", text: t }), el("p", { class: "see", text: d })]), el("div", { class: "dev" }, bs)]);
+  return el("section", { id: "signoff", "aria-label": "Your sign-off" }, [el("div", { class: "h" }, [el("h2", { text: "Your sign-off" })]), el("div", { class: "card" }, [
+    q("Fix the sideways iPhone zoom in kos-qol-22?", "It is one line of CSS, tried and not yet added. It takes 158 small fields to 0.", [choice("ok", "Fix it", p, "zoom", "fix"), choice("ok", "Leave it", p, "zoom", "leave")]),
+    q("Is the app ready for kos-qol-22?", "Nothing goes live until you say so in the chat as well.", [choice("ok", "Ready", p, "ready", "yes"), choice("pb", "Not yet", p, "ready", "no")]),
+    el("div", { class: "ck" }, [noteBox(p, "signoff", "Anything else", true)])])]);
+}
+/* paint the ticks. Which checks are shown only changes when a filter does, so
+   a line never vanishes under your finger; only the counts move. */
+function paint(refilter) {
+  if (!D) return;
+  for (const b of document.querySelectorAll("[data-p]")) { b.setAttribute("aria-pressed", String(val(b.dataset.p, b.dataset.k) === b.dataset.v)); b.disabled = !canSave; }
+  for (const k in notes) { notes[k].t.disabled = !canSave; notes[k].add.disabled = !canSave; notes[k].sync(); }
+  for (const [k] of DEVS) { const c = count(checks(), k), m = document.querySelector(`[data-m=${k}]`); m.querySelector("i").style.width = (100 * c.done / c.n) + "%"; m.querySelector("span").textContent = c.done + " of " + c.n + (c.bad ? " · " + c.bad + (c.bad === 1 ? " problem" : " problems") : ""); }
+  for (const b of document.querySelectorAll("[data-dev]")) b.setAttribute("aria-pressed", String(b.dataset.dev === dev));
+  for (const b of document.querySelectorAll("[data-show]")) b.setAttribute("aria-pressed", String(b.dataset.show === show));
+  $("list").className = dev === "all" ? "" : "one";
+  for (const id in rows) {
+    const r = rows[id]; if (!r.p) continue;
+    const c = count(r.p.checks, dev); r.tally.textContent = c.n ? c.done + " of " + c.n + " done" : "Not needed on " + NAME[dev];
+    r.n.textContent = c.n ? (c.bad ? c.bad + " ⚠" : c.done === c.n ? "✓" : c.done + "/" + c.n) : "–"; r.a.className = c.bad ? "bad" : c.n && c.done === c.n ? "done" : "";
+    if (!refilter) continue;
+    let seen = 0;
+    for (const ck of r.p.checks) {
+      const mine = ck.dev.filter((x) => dev === "all" || x === dev), v = mine.map((x) => val("checks/" + ck.id, x));
+      const on = mine.length && (show === "all" || (show === "todo" ? v.some((x) => !x) : v.includes("problem")));
+      rows[ck.id].row.hidden = !on; if (on) seen++;
+      for (const k in rows[ck.id].devs) rows[ck.id].devs[k].hidden = !mine.includes(k);
+    }
+    r.none.hidden = !!seen; r.s.hidden = !seen && show !== "all"; r.none.textContent = dev !== "all" && !c.n ? "Nothing to check on " + NAME[dev] + "." : "Nothing to show here.";
+  }
+}
+function results() {
+  const out = ["KurenaiOS final check"], s = state["signoff/w10"] || {};
+  for (const [k, t] of DEVS) { const c = count(checks(), k); out.push(t + ": " + c.done + " of " + c.n + " done, " + c.bad + (c.bad === 1 ? " problem" : " problems")); }
+  out.push("Sideways iPhone zoom: " + ({ fix: "fix it", leave: "leave it" }[s.zoom] || "not decided"), "Ready for kos-qol-22: " + ({ yes: "yes", no: "not yet" }[s.ready] || "not decided")); if (s.note) out.push("Note: " + s.note);
+  for (const p of D.pages) for (const c of p.checks) { const v = state["checks/" + c.id] || {}, bad = c.dev.filter((d) => v[d] === "problem"); if (bad.length || v.note) out.push("", p.name + " · " + c.id + (bad.length ? " · problem on " + bad.map((d) => NAME[d]).join(", ") : ""), c.do, ...(v.note ? ["Note: " + v.note] : [])); }
+  return out.join("\n");
+}
+$("copy").addEventListener("click", async () => { try { await navigator.clipboard.writeText(results()); $("copy").textContent = "Copied"; } catch (e) { $("copy").textContent = "Couldn’t copy"; } setTimeout(() => { $("copy").textContent = "Copy results"; }, 1800); });
+addEventListener("claude:export", (e) => { if (D) e.detail.setRows("#list", D.pages.flatMap((p) => p.checks.map((c) => ({ Page: p.name, Do: c.do, Expect: c.see, ...Object.fromEntries(DEVS.map(([k, t]) => [t, c.dev.includes(k) ? val("checks/" + c.id, k) || "to do" : "not needed"])), Note: val("checks/" + c.id, "note"), Findings: c.ids.join(", ") })))); });
+
+(async () => {
+  try { D = await (await fetch("w10.json")).json(); } catch (e) { status("The list didn’t load. Reload the page.", true); return; }
+  draw(); paint(true);
+  if (location.hash.length > 1 && $(location.hash.slice(1))) $(location.hash.slice(1)).scrollIntoView();
+  db = window.claude && claude.use ? await claude.use("db") : null;
+  if (!db) { status("Ticks can’t be saved here. Open this page signed in to Claude.", true); return; }
+  const late = setTimeout(() => status("Your ticks are slow to load…", true), 10000), fresh = new Set(), want = ["checks", "pages", "signoff"];
+  for (const col of want) db.collection(col).onSnapshot((snap) => {
+    for (const d of snap.docs) if (!active[col + "/" + d.id]) state[col + "/" + d.id] = { ...d.data() };
+    if (!snap.metadata.fromCache) fresh.add(col);
+    if (fresh.size === want.length && !canSave && !dead) { canSave = true; clearTimeout(late); status("Saved"); paint(true); } else paint();
+  }, () => { dead = true; canSave = false; clearTimeout(late); status("Saving stopped. Reload the page.", true); paint(); });
+})();
+}
+</script></body></html>

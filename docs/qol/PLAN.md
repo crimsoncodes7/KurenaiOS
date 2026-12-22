@@ -278,6 +278,13 @@ The plan is approved with these decisions.
 
 ### Phase 6 — W10 (≈ 1–2 sessions)
 
+> **BUILT on `feat/phase-6` (22 December 2026). NOT merged, NOT released: it waits for
+> the user's own check.** The checklist is https://claude.ai/artifact/62xskZFicPFWT4F21TGkEE
+> (source `docs/qol/w10/`; the ticks are in its database, `checks/<check id>`), and the report's
+> draft is [`REPORT.md`](REPORT.md), with section 7 left for the results. The update fix
+> (`sw.js`, invariant 37, smoke255) came first. Still to decide: the one-line fix for sideways
+> iPhone fields (REPORT.md section 6).
+
 - **The interactive review checklist:** one list for each page (agreed 21 December), as an artifact with a database, modelled on the Graphite review. A tick per device and per account; each item cites the finding ids, the smoke suite and the device check that closed it.
 - **The final technical report:** what was found, what changed, what was verified, what is still open.
 

@@ -14,7 +14,12 @@ accounts to talk to each other.
   taken (210 on came with the QoL programme); the next new one is **256**.
 - **The quality programme** ([`docs/qol/PLAN.md`](qol/PLAN.md)): Phases 1 to 5
   are released (Phase 5, rules, lints and infrastructure, as `kos-qol-21`).
-  Next is **Phase 6** (a per-page review checklist and the final report).
+  **Phase 6** is built on `feat/phase-6` and is neither merged nor released: the
+  update fix (smoke255), the review checklist
+  (https://claude.ai/artifact/62xskZFicPFWT4F21TGkEE, source `docs/qol/w10/`) and
+  the final report's draft ([`docs/qol/REPORT.md`](qol/REPORT.md)). It waits for
+  the user's check on real devices; then read the ticks from the page's database,
+  fill in section 7, and bump the version for `kos-qol-22`.
 - **After it:** the backlog in [`docs/ROADMAP.md`](ROADMAP.md).
 - The November handovers, kept for history:
   [`docs/archive/HANDOFF-2026-11.md`](archive/HANDOFF-2026-11.md).
