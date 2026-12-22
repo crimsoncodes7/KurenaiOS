@@ -292,6 +292,40 @@
       ["PY3.6", "Notebooks", "Work in cells with Jupyter, and avoid the out-of-order trap."],
       ["PY3.7", "A first look at NumPy", "Do arithmetic on whole arrays at once instead of writing the loop."],
       ["PY3.8", "Practise: the gradebook, in Python", "Port the C# gradebook to idiomatic Python, with its own tests."]
+    ] },
+    { ref: "PB1", track: "PB", title: "Machine learning from scratch", strands: ["S"], where: "python", lessons: [
+      ["PB1.1", "Learning from data", "Turn a question into features and labels, hold back a test set, and beat a baseline."],
+      ["PB1.2", "Data as matrices", "Hold a data set in arrays, standardise it, and measure distance without a loop."],
+      ["PB1.3", "Linear regression", "Fit the line that makes the squared error smallest, and read what its weights say."],
+      ["PB1.4", "Gradient descent", "Walk downhill to the best weights, and choose a learning rate that gets there."],
+      ["PB1.5", "Logistic regression", "Predict a probability, turn it into a yes or no, and train it with cross-entropy."],
+      ["PB1.6", "k-nearest neighbours", "Classify a point by its closest neighbours, and see what k does."],
+      ["PB1.7", "k-means clustering", "Find groups in data that has no labels."],
+      ["PB1.8", "Decision trees", "Split on the question that separates the classes best, and stop before it memorises."],
+      ["PB1.9", "A neural network: the forward pass", "Stack layers and activations, and see why the bends matter."],
+      ["PB1.10", "Backpropagation", "Work out every weight's gradient with the chain rule, check it, and train a network."]
+    ] },
+    { ref: "PB2", track: "PB", title: "The tools, used honestly", strands: ["S", "E"], where: "python", lessons: [
+      ["PB2.1", "Clean data, and leakage", "Repair and split real data without letting the answer leak into training."],
+      ["PB2.2", "scikit-learn", "Use one interface, fit and predict, for every model, and put the steps in a pipeline."],
+      ["PB2.3", "Judging a classifier", "Read a confusion matrix, and choose between precision and recall."],
+      ["PB2.4", "Overfitting and cross-validation", "Tell learning from memorising, and tune a model without fooling yourself."],
+      ["PB2.5", "PyTorch: tensors and autograd", "Use tensors that work out their own gradients."],
+      ["PB2.6", "PyTorch: the training loop", "Train a network in batches, and save the best one."],
+      ["PB2.7", "Convolutional networks", "Slide a small filter over an image, and build a CNN from it."],
+      ["PB2.8", "Project: a digit recogniser", "Read handwritten digits with your own network, then with PyTorch."],
+      ["PB2.9", "Project: a text classifier", "Sort messages by what they say, and report the result honestly."]
+    ] },
+    { ref: "PB3", track: "PB", title: "Language models", strands: ["S", "E"], where: "python", lessons: [
+      ["PB3.1", "Tokens", "Split text the way a language model does, with byte-pair encoding."],
+      ["PB3.2", "Embeddings", "Turn words into vectors, and measure how close two meanings are."],
+      ["PB3.3", "Attention", "Let each token look at the others, and work out by how much."],
+      ["PB3.4", "A transformer", "Put attention, position and feed-forward layers together, and sample text from it."],
+      ["PB3.5", "Project: a character-level mini-GPT", "Train a tiny language model on a small text, and watch it learn to spell."],
+      ["PB3.6", "Calling a model well", "Write a prompt that says what you need, and handle its answer, cost and failures."],
+      ["PB3.7", "Structured output and tools", "Get JSON you can check, and let a model ask your code to act."],
+      ["PB3.8", "Retrieval: answers from your notes", "Find the right passages, and have the model answer from them with sources."],
+      ["PB3.9", "Evaluating, local models and responsibility", "Test an AI feature, run a model on your own machine, and know when not to use one."]
     ] }
   ];
 
@@ -386,7 +420,9 @@
       { id: "T9", title: "Theory of computation", lessons: 12, strands: ["S"], where: "app", needs: ["U12"],
         taster: "A tiny calculator language", about: "Automata, grammars and parsing, an interpreter in C#, computability and complexity." },
       { id: "PY", title: "Python for a C# programmer", lessons: 29, strands: ["L", "E"], where: "python", needs: ["U6"],
-        taster: "From Program.cs to main.py", about: "Python beside the C# you know: its types, collections and functions, then classes, generators, decorators and type hints, then environments, pytest, notebooks and a first look at NumPy." }
+        taster: "From Program.cs to main.py", about: "Python beside the C# you know: its types, collections and functions, then classes, generators, decorators and type hints, then environments, pytest, notebooks and a first look at NumPy." },
+      { id: "PB", title: "AI, ML and language models", lessons: 28, strands: ["S", "E"], where: "python", needs: ["PY3"],
+        taster: "Learning from data", about: "Machine learning written from scratch in NumPy, from a straight line to a neural network; then scikit-learn and PyTorch, used honestly; then how language models work, and how to build with them." }
     ],
     /* filled by the lesson files (code-u*.js) through KOS_CODE.add() */
     CONCEPTS: {},

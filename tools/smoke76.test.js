@@ -52,7 +52,10 @@ let WASM = null;
    on correct answers (audit AP-16), so the gate gives the clock a minute and
    leaves the step budget — which is what stops a runaway loop — as it is. */
 const WALL_MS = 60000;
-const run = async (src, stdin, fs, where) => where === "sandbox"
+let PYR = null;
+const run = async (src, stdin, fs, where) => where === "python"
+  ? PYR.run({ src, stdin: stdin || "", fs, ms: WALL_MS })
+  : where === "sandbox"
   ? WASM.run({ files: [{ name: "Program.cs", src }], stdin: stdin || "", fs: fs, nullable: true, ms: WALL_MS })
   : CSI.run({ files: [{ name: "Program.cs", src }], stdin: stdin || "", fs: fs, ms: WALL_MS });
 const written = Object.keys(K.CAPSTONES).filter((id) => K.CAPSTONES[id].milestones);
@@ -63,6 +66,10 @@ step("A · every written capstone is whole, and its answer passes", async () => 
   if (written.some((id) => K.CAPSTONES[id].where === "sandbox")) {
     WASM = await loadWasm();
     assert(WASM, "a sandbox capstone needs the full runtime — run tools/build_cs_wasm.sh");
+  }
+  if (written.some((id) => K.CAPSTONES[id].where === "python")) {
+    PYR = await require("./lib/py-node.js").loadPy();
+    assert(PYR, "a Python capstone needs python3 3.14 or tools/fetch_pyodide.mjs");
   }
   for (const id of written) {
     const c = K.CAPSTONES[id];
