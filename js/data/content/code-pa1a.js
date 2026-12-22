@@ -551,4 +551,271 @@ with open("clean.csv") as f:
         cases: [{ stdin: "", out: key + ",n\n" + v[0] + "," + xs[0] + "\n" + v[1] + "," + xs[1] }], rules: [uses(/to_csv/, "Use to_csv.")],
         answer: head + "print(df.to_csv(index=False), end=\"\")" }; } }
   } });
+
+  /* ================================================================
+     PA1.3 Selecting and filtering
+     ================================================================ */
+  var CLASS = "name,form,maths,art\nAda,A,91,55\nKai,B,48,82\nLin,A,88,79\nMo,B,67,40\nZed,A,35,61\n";
+  var C = { "class.csv": CLASS };
+
+  K.add({ concepts: {
+    "pd-locate": { name: "loc and iloc", lesson: "PA1.3", about: "by label, or by position" },
+    "pd-mask": { name: "Filtering rows", lesson: "PA1.3", about: "masks, isin, between, query" },
+    "pd-setloc": { name: "Changing chosen values", lesson: "PA1.3", about: "one loc, never chained" }
+  } });
+
+  K.lesson("PA1.3", {
+    notes: [
+      page("The problem it solves"),
+      { ul: [ "You rarely want the whole table: just some columns, or the rows that pass a test.", "Sometimes you want to change only those rows.", "pandas does both without a loop, but has its own rules for the brackets." ] },
+      page("Core idea"),
+      { ul: [ "**Columns** are picked by name: `df[\"maths\"]`.", "**Rows** are picked by a **mask**: a Series of True and False, one for each row.", "The lessons here use `class.csv`, a made-up class of five." ] },
+      run("columns", "one name, or a list of names", P`
+import pandas as pd
+
+df = pd.read_csv("class.csv")
+print(df["maths"])
+print(df[["name", "maths"]])`, "", C),
+      { ul: [ "`df[\"maths\"]` is a Series.", "`df[[\"name\", \"maths\"]]` is a DataFrame: the inner brackets are a list of names." ] },
+      run("mask", "a test makes a mask; the mask picks rows", P`
+import pandas as pd
+
+df = pd.read_csv("class.csv")
+passed = df["maths"] >= 50
+print(passed.tolist())
+print(df[passed])
+print(passed.sum(), "passed")`, "", C),
+      { ul: [ "The kept rows keep their old labels: 0, 2 and 3." ] },
+      page("Rules"),
+      { ul: [
+        "Join masks with `&` (and), `|` (or) and `~` (not). Never `and`, `or`, `not`.",
+        "Put brackets round each comparison: `(df[\"a\"] > 1) & (df[\"b\"] < 5)`.",
+        "`df.loc[rows, columns]` picks by **label**. A label slice includes its end.",
+        "`df.iloc[rows, columns]` picks by **position**, counting from 0. A position slice leaves its end out, like a list.",
+        "Both use square brackets, not round ones."
+      ] },
+      run("join", "and, or, not", P`
+import pandas as pd
+
+df = pd.read_csv("class.csv")
+both = (df["maths"] >= 50) & (df["art"] >= 50)
+either = (df["maths"] >= 90) | (df["art"] >= 80)
+print(df[both]["name"].tolist())
+print(df[either]["name"].tolist())
+print(df[~both]["name"].tolist())`, "", C),
+      run("loc", "labels: rows first, then columns", P`
+import pandas as pd
+
+df = pd.read_csv("class.csv").set_index("name")
+print(df.loc["Kai"])
+print(df.loc["Kai", "art"])
+print(df.loc["Kai":"Mo", ["maths", "art"]])`, "", C),
+      run("iloc", "positions: the second row, the last row", P`
+import pandas as pd
+
+df = pd.read_csv("class.csv")
+print(df.iloc[1].to_dict())
+print(df.iloc[-1, 0])
+print(df.iloc[1:3])`, "", C),
+      { ul: [ "`df.loc[1:3]` would give three rows (labels 1, 2, 3); `df.iloc[1:3]` gives two." ] },
+      run("locmask", "a mask and a list of columns together", P`
+import pandas as pd
+
+df = pd.read_csv("class.csv")
+print(df.loc[df["form"] == "A", ["name", "art"]])`, "", C),
+      page("Variations"),
+      { h: "In a set, or in a range" },
+      run("isin", "isin and between", P`
+import pandas as pd
+
+df = pd.read_csv("class.csv")
+print(df[df["name"].isin(["Mo", "Ada", "Bo"])]["name"].tolist())
+print(df[df["maths"].between(48, 88)]["name"].tolist())`, "", C),
+      { ul: [ "`between` includes both ends." ] },
+      { h: "The same test as text" },
+      run("query", "query names columns directly", P`
+import pandas as pd
+
+df = pd.read_csv("class.csv")
+limit = 60
+print(df.query("maths >= @limit and form == 'A'"))`, "", C),
+      { ul: [ "Inside `query`, `and` and `or` are allowed, and `@limit` means your Python variable." ] },
+      { h: "Sorting" },
+      run("sort", "by one column, or by two", P`
+import pandas as pd
+
+df = pd.read_csv("class.csv")
+print(df.sort_values("maths", ascending=False))
+print(df.sort_values(["form", "art"], ascending=[True, False])["name"].tolist())`, "", C),
+      { ul: [ "`sort_values` returns a new table: keep it in a name.", "The labels travel with their rows. `reset_index(drop=True)` numbers them again from 0.", "With one column, equal values may not keep their old order: add `kind=\"stable\"`." ] },
+      { h: "Changing values" },
+      run("change", "loc on the left: rows, then the column", P`
+import pandas as pd
+
+df = pd.read_csv("class.csv")
+df.loc[df["maths"] < 50, "maths"] = 50
+df.loc[df["name"] == "Mo", "art"] += 5
+print(df)`, "", C),
+      page("Under the hood"),
+      { ul: [ "pandas 3 uses **copy-on-write**: whatever you take out of a table behaves as a copy.", "`df[mask]` is a new table. Setting a value in it cannot change `df`." ] },
+      run("copy", "a filtered table is its own", P`
+import pandas as pd
+
+df = pd.read_csv("class.csv")
+form_a = df[df["form"] == "A"]
+form_a.loc[0, "maths"] = 0
+print(form_a["maths"].tolist())
+print(df["maths"].tolist())`, "", C),
+      page("Pitfalls"),
+      { h: "A bracket left out — SyntaxError" },
+      run("pit-bracket", "count them in and out", P`
+import pandas as pd
+
+df = pd.read_csv("class.csv")
+print(df.loc[df["maths"] > 50, ["name", "art"])`, "", C),
+      { h: "and between masks — ValueError" },
+      run("pit-and", "use & instead", P`
+import pandas as pd
+
+df = pd.read_csv("class.csv")
+print(df[df["maths"] > 50 and df["art"] > 50])`, "", C),
+      { h: "No brackets round each test — TypeError" },
+      run("pit-brackets", "& binds tighter than >", P`
+import pandas as pd
+
+df = pd.DataFrame({"a": [1.5, 2.5], "b": [3.5, 0.5]})
+print(df[df["a"] > 1 & df["b"] > 1])`),
+      { h: "Two names, one pair of brackets — KeyError" },
+      run("pit-list", "a list of columns needs two", P`
+import pandas as pd
+
+df = pd.read_csv("class.csv")
+print(df["name", "maths"])`, "", C),
+      { h: "A chained assignment changes nothing" },
+      run("pit-chain", "two pairs of brackets on the left", P`
+import pandas as pd
+
+df = pd.read_csv("class.csv")
+df[df["maths"] < 50]["maths"] = 50
+print(df["maths"].tolist())`, "", C),
+      { ul: [ "pandas warns (`ChainedAssignmentError`), and `df` is unchanged. Write one `df.loc[rows, column] = value`." ] },
+      { h: "A new label makes a new row" },
+      run("pit-newrow", "loc adds what it cannot find", P`
+import pandas as pd
+
+df = pd.DataFrame({"n": [1, 2]})
+df.loc[5, "n"] = 9
+print(df)`),
+      { ul: [ "A mistyped label adds a row instead of failing. Here the column turned into decimals too." ] },
+      page("Choosing"),
+      { table: { head: ["You have", "Use"], rows: [["column names", "`df[[...]]`"], ["a test", "`df[mask]`, or `df.loc[mask, columns]`"], ["row or column labels", "`df.loc`"], ["row or column numbers", "`df.iloc`"], ["values to change", "`df.loc[mask, \"col\"] = ...`"]] } },
+      page("Connections"),
+      { ul: [ "**Back:** PY1.5 slices; PY3.7 masks on arrays.", "**Next:** PA1.4 works out new columns.", "**Later:** PA2.2 asks the same questions in SQL, where a mask is a `WHERE`." ] },
+      page("Good practice"),
+      { ul: [ "Give a long mask a name: `passed = df[\"maths\"] >= 50`.", "Change values with one `loc`, never two pairs of brackets.", "Use `iloc` only when the position is what you mean, such as the first row after sorting." ] },
+      page("Practise"),
+      { ul: [ "**Tasks:** *Who passed both?* and *Moderate the marks*." ] },
+      page("Quick reference"),
+      { table: { head: ["You want", "Write"], rows: [["two columns", "`df[[\"a\", \"b\"]]`"], ["rows that pass", "`df[df[\"a\"] > 1]`"], ["and / or / not", "`&`, `|`, `~`"], ["one of a list", "`df[\"a\"].isin([1, 2])`"], ["in a range", "`df[\"a\"].between(1, 5)`"], ["by label", "`df.loc[label, \"a\"]`"], ["by position", "`df.iloc[0, 1]`"], ["sorted", "`df.sort_values(\"a\", ascending=False)`"], ["change", "`df.loc[mask, \"a\"] = 0`"]] } }
+    ],
+    practice: {
+      predict: [
+        { id: "p1", src: P`
+import pandas as pd
+df = pd.DataFrame({"a": [4, 9, 2, 7]})
+print(df[df["a"] > 3]["a"].tolist())
+print(df.loc[1:2, "a"].tolist(), df.iloc[1:2, 0].tolist())`, why: "loc includes the end label; iloc leaves the end position out.", concepts: ["pd-locate", "pd-mask"] },
+        { id: "p2", src: P`
+import pandas as pd
+df = pd.DataFrame({"n": [10, 20, 30]})
+big = df[df["n"] > 15]
+big.loc[:, "n"] = 0
+df.loc[df["n"] > 25, "n"] = 1
+print(df["n"].tolist(), big["n"].tolist())`, why: "big is a copy, so changing it leaves df alone; the last loc changes df.", concepts: ["pd-setloc"] },
+        { id: "p3", src: P`
+import pandas as pd
+df = pd.DataFrame({"n": [3, 1, 2]})
+s = df.sort_values("n")
+print(s.index.tolist(), s.iloc[0, 0], s.loc[0, "n"])`, why: "Labels travel with their rows: position 0 and label 0 are now different rows.", concepts: ["pd-locate"] }
+      ],
+      fill: [ { id: "f1", q: "Fill the gap: scores from 5 to 9 that are not 7.", src: "import pandas as pd\n\ndf = pd.DataFrame({\"s\": [4, 5, 7, 9]})\nprint(df[df[\"s\"].between(5, 9) @@ (df[\"s\"] != 7)][\"s\"].tolist())", out: "[5, 9]", answer: "&", concepts: ["pd-mask"] } ],
+      bug: [ { id: "b1", q: "Every price over 10 should become 10.", src: "import pandas as pd\n\ndf = pd.DataFrame({\"price\": [4, 15, 30]})\ndf[df[\"price\"] > 10][\"price\"] = 10\nprint(df[\"price\"].tolist())", out: "[4, 10, 10]", fixedText: "prints [4, 10, 10]", why: "Use df.loc[df[\"price\"] > 10, \"price\"] = 10.", concepts: ["pd-setloc"] } ]
+    },
+    flashcards: [
+      ["`df[\"a\"]` against `df[[\"a\"]]`?", "A Series, against a DataFrame with one column."],
+      ["`loc` against `iloc`?", "By label, against by position."],
+      ["Is the end of a `loc` slice included?", "Yes. In `iloc` it is not."],
+      ["And, or, not between masks?", "`&`, `|`, `~`, with brackets round each test."],
+      ["How do you set values in the rows that pass?", "`df.loc[mask, \"col\"] = value`"],
+      ["Why does `df[mask][\"col\"] = 1` do nothing?", "`df[mask]` behaves as a copy."],
+      ["Use a Python variable in `query`?", "Write `@name`."]
+    ],
+    quiz: [
+      { q: "`df.iloc[0:3]` on five rows gives…", opts: ["4 rows", "an error", "2 rows", "3 rows"], ans: 3, why: "Positions 0, 1 and 2." },
+      { q: "Which keeps rows where `a` is not 5?", opts: ["`df[not df[\"a\"] == 5]`", "`df[~(df[\"a\"] == 5)]`", "`df[!(df[\"a\"] == 5)]`", "`df.loc(df[\"a\"] != 5)`"], ans: 1, why: "~ turns a mask over." },
+      { q: "After `df.sort_values(\"a\")` on its own line, `df` is…", opts: ["unchanged", "sorted", "empty", "sorted only in column a"], ans: 0, why: "A new table is returned and thrown away." },
+      { q: "In pandas 3, `part = df[df[\"a\"] > 0]` then changing `part`…", opts: ["changes df too", "raises an error", "leaves df as it was", "changes df only for numbers"], ans: 2, why: "Copy-on-write." }
+    ]
+  });
+
+  K.add({ tasks: {
+    "PA1.3-both": { lesson: "PA1.3", title: "Who passed both?", tier: "warm-up", minutes: 12, concepts: ["pd-mask", "pd-locate"], requires: ["py-input"],
+      statement: ["`class.csv` is beside your program: `name`, `form`, `maths`, `art`.", "Read a pass mark, then a form. Print the list of names in that form who got the pass mark or more in **both** subjects, in the file's order."],
+      fs: C,
+      starter: "import pandas as pd\n\ndf = pd.read_csv(\"class.csv\")\n",
+      examples: [{ stdin: "50\nA", out: "['Ada', 'Lin']" }],
+      hidden: [{ stdin: "35\nA", out: "['Ada', 'Lin', 'Zed']" }, { stdin: "48\nB", out: "['Kai']" }, { stdin: "99\nB", out: "[]" }],
+      rules: [avoid(/^\s*for\b|iterrows/m, "Use a mask, not a loop.")],
+      hints: ["Make three tests: the form, maths and art.", "Join them with &, each in its own brackets.", "df.loc[mask, \"name\"].tolist() gives the list."],
+      answer: P`
+import pandas as pd
+
+df = pd.read_csv("class.csv")
+limit = int(input())
+form = input()
+keep = (df["form"] == form) & (df["maths"] >= limit) & (df["art"] >= limit)
+print(df.loc[keep, "name"].tolist())` },
+    "PA1.3-moderate": { lesson: "PA1.3", title: "Moderate the marks", tier: "core", minutes: 18, concepts: ["pd-setloc", "pd-mask"], requires: ["py-input"],
+      statement: ["`class.csv` is beside your program. Read a form, then a number of marks to add.", "Add that many to the **art** mark of every student in that form, but no art mark may go over 85. Marks in other forms do not change.", "Then print the table sorted by art, highest first, with equal marks by name A to Z, using `to_string(index=False)`."],
+      fs: C,
+      starter: "import pandas as pd\n\ndf = pd.read_csv(\"class.csv\")\nform = input()\nextra = int(input())\n",
+      examples: [{ stdin: "B\n10", out: "name form  maths  art\n Kai    B     48   85\n Lin    A     88   79\n Zed    A     35   61\n Ada    A     91   55\n  Mo    B     67   50" }],
+      hidden: [
+        { stdin: "A\n30", out: "name form  maths  art\n Ada    A     91   85\n Lin    A     88   85\n Zed    A     35   85\n Kai    B     48   82\n  Mo    B     67   40" },
+        { stdin: "B\n0", fs: { "class.csv": "name,form,maths,art\nBo,B,50,90\nAl,A,50,90\n" }, out: "name form  maths  art\n  Al    A     50   90\n  Bo    B     50   85" }
+      ],
+      rules: [uses(/\.loc\s*\[/, "Change the marks with loc.")],
+      hints: ["mask = df[\"form\"] == form, then df.loc[mask, \"art\"] += extra.", "A second loc sets marks over 85 to 85, in that form only.", "sort_values([\"art\", \"name\"], ascending=[False, True])."],
+      answer: P`
+import pandas as pd
+
+df = pd.read_csv("class.csv")
+form = input()
+extra = int(input())
+mine = df["form"] == form
+df.loc[mine, "art"] += extra
+df.loc[mine & (df["art"] > 85), "art"] = 85
+out = df.sort_values(["art", "name"], ascending=[False, True])
+print(out.to_string(index=False))` }
+  } });
+
+  K.add({ cards: {
+    "pa13-slice": { lesson: "PA1.3", kind: "predict", concepts: ["pd-locate"], vary: function (r) {
+      var xs = some(r, 5, 1, 30), a = r(2), b = a + 2 + r(2);
+      return { prompt: "What does this print?", src: "import pandas as pd\n\ns = pd.DataFrame({\"n\": [" + xs.join(", ") + "]})\nprint(s.loc[" + a + ":" + b + ", \"n\"].tolist())\nprint(s.iloc[" + a + ":" + b + ", 0].tolist())", why: "loc keeps label " + b + "; iloc stops before position " + b + "." }; } },
+    "pa13-mask": { lesson: "PA1.3", kind: "write", concepts: ["pd-mask"], vary: function (r) {
+      var xs = some(r, 6, 1, 20), lo = 3 + r(5), hi = lo + 4 + r(6);
+      var head = "import pandas as pd\n\ndf = pd.DataFrame({\"n\": [" + xs.join(", ") + "]})\n";
+      var want = xs.filter(function (x) { return x < lo || x > hi; });
+      return { prompt: "Print the list of values in `n` that are below " + lo + " or above " + hi + ".", starter: head,
+        cases: [{ stdin: "", out: "[" + want.join(", ") + "]" }], rules: [uses(/\||between/, "Join two masks, or turn between over.")],
+        answer: head + "print(df.loc[(df[\"n\"] < " + lo + ") | (df[\"n\"] > " + hi + "), \"n\"].tolist())" }; } },
+    "pa13-set": { lesson: "PA1.3", kind: "write", concepts: ["pd-setloc"], vary: function (r) {
+      var xs = some(r, 5, 1, 40), cut = 8 + r(20), col = pick(r, ["score", "stock", "age"]);
+      xs[r(5)] = 1 + r(5);
+      var head = "import pandas as pd\n\ndf = pd.DataFrame({\"" + col + "\": [" + xs.join(", ") + "]})\n";
+      return { prompt: "Set every `" + col + "` below " + cut + " to 0, then print the column as a list.", starter: head,
+        cases: [{ stdin: "", out: "[" + xs.map(function (x) { return x < cut ? 0 : x; }).join(", ") + "]" }], rules: [uses(/\.loc\s*\[|\.where|\.mask/, "Change df without a loop or a chained assignment.")],
+        answer: head + "df.loc[df[\"" + col + "\"] < " + cut + ", \"" + col + "\"] = 0\nprint(df[\"" + col + "\"].tolist())" }; } }
+  } });
 })();
