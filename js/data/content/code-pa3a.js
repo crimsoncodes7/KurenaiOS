@@ -1207,4 +1207,458 @@ print("small" if expected.min() < 5 else "ok")` }
         cases: [{ stdin: "", out: (row * col / 100).toFixed(2) + "\n2" }],
         answer: head + "expected = np.outer(table.sum(axis=1), table.sum(axis=0)) / table.sum()\nprint(f\"{expected[" + i + ", " + j + "]:.2f}\")\nprint((table.shape[0] - 1) * (table.shape[1] - 1))" }; } }
   } });
+
+  /* ================================================================
+     PA3.4 Correlation and regression
+     ================================================================ */
+  var DAYS = [[12, 31], [14, 36], [15, 33], [17, 45], [18, 38], [20, 56], [21, 45], [23, 62], [25, 55], [28, 72]];
+  function onLine(x) { return 2.4692 * x - 0.3555; }
+  var SETS = "set,hours,mark\nA,1,70\nA,2,71\nA,3,75\nA,4,76\nB,5,48\nB,6,52\nB,7,51\nB,8,57\n";
+
+  K.add({ concepts: {
+    "da-corr": { name: "Correlation", lesson: "PA3.4", about: "Pearson's r, what it misses, and Spearman" },
+    "da-fit": { name: "Least-squares lines", lesson: "PA3.4", about: "slope, residuals, R², and where to stop" },
+    "da-confound": { name: "Confounding", lesson: "PA3.4", about: "why correlation is not a cause" }
+  } });
+
+  K.lesson("PA3.4", {
+    notes: [
+      page("The problem it solves"),
+      { ul: [
+        "A kiosk writes down the day's temperature and how many cold drinks it sold.",
+        "Three questions: do they rise together? By how much a degree? Does one **cause** the other?",
+        "**Correlation** answers the first, a **regression line** the second. Neither can answer the third."
+      ] },
+      page("Core idea"),
+      { ul: [
+        "For each day, take how far each value is from its own mean: dx and dy.",
+        "On a hot, busy day both are positive. On a cool, quiet one both are negative. Either way dx × dy is positive.",
+        "**Covariance** is the total of dx × dy, divided by n − 1. It is positive when the two rise together.",
+        "Its size depends on the units, so divide it by both standard deviations. That gives **Pearson's r**, from −1 to 1."
+      ] },
+      run("r", "covariance and r, by hand and from NumPy", P`
+import numpy as np
+
+temp = np.array([12, 14, 15, 17, 18, 20, 21, 23, 25, 28])      # made up
+drinks = np.array([31, 36, 33, 45, 38, 56, 45, 62, 55, 72])
+
+dx, dy = temp - temp.mean(), drinks - drinks.mean()
+cov = (dx * dy).sum() / (len(temp) - 1)
+r = cov / (temp.std(ddof=1) * drinks.std(ddof=1))
+print(f"covariance {cov:.1f}, r {r:.3f}")
+print(f"from NumPy  {np.corrcoef(temp, drinks)[0, 1]:.3f}")
+print(f"in Fahrenheit {np.corrcoef(temp * 1.8 + 32, drinks)[0, 1]:.3f}")`),
+      { ul: [
+        "`np.corrcoef` returns a table of every pair, so take `[0, 1]`.",
+        "r has no units. Changing Celsius to Fahrenheit does not move it."
+      ] },
+      { p: "**Least squares** finds the straight line that makes the total of the squared vertical gaps as small as it can be:" },
+      run("line", "slope and intercept", P`
+import numpy as np
+
+temp = np.array([12, 14, 15, 17, 18, 20, 21, 23, 25, 28])
+drinks = np.array([31, 36, 33, 45, 38, 56, 45, 62, 55, 72])
+
+dx, dy = temp - temp.mean(), drinks - drinks.mean()
+slope = (dx * dy).sum() / (dx ** 2).sum()
+intercept = drinks.mean() - slope * temp.mean()
+print(f"drinks = {slope:.2f} * temp {intercept:+.2f}")
+print(np.polyfit(temp, drinks, 1).round(2).tolist())
+print(f"22 degrees: about {slope * 22 + intercept:.0f} drinks")`),
+      { fig: { x: [10, 30], y: [20, 80], h: 300, pad: { l: 40, r: 40 }, axes: { x: "°C", y: "drinks" }, items: [
+        { line: [[11, onLine(11)], [29, onLine(29)]], c: "accent2", w: 2 }
+      ].concat(DAYS.map(function (d) { return { line: [d, [d[0], onLine(d[0])]], c: "muted", w: 1.4 }; }),
+        DAYS.map(function (d) { return { pt: d, c: "accent" }; })), cap: "Ten made-up days and the least-squares line. Each grey line is a residual." } },
+      { ul: [
+        "The slope: each extra degree goes with about 2.5 more drinks a day.",
+        "`np.polyfit(x, y, 1)` gives the same line. The 1 means a straight line. It returns the slope first, then the intercept."
+      ] },
+      page("Rules"),
+      { ul: [
+        "r measures how close the points are to a **straight** line. 1 is a perfect line going up, −1 a perfect line going down.",
+        "r near 0 means no **straight-line** relationship. There may still be another kind.",
+        "r is not the slope. A steep line and a shallow one can both have r = 1.",
+        "A **residual** is the real value minus the line's value. For a least-squares line they add up to 0.",
+        "**R²** is the share of the variation in y that the line accounts for: 1 − (squares left over) / (squares about the mean).",
+        "For one straight line fitted by least squares, R² equals r².",
+        "The line predicts y from x. To predict x from y, fit again the other way round."
+      ] },
+      run("residuals", "what the line leaves over", P`
+import numpy as np
+
+temp = np.array([12, 14, 15, 17, 18, 20, 21, 23, 25, 28])
+drinks = np.array([31, 36, 33, 45, 38, 56, 45, 62, 55, 72])
+slope, intercept = np.polyfit(temp, drinks, 1)
+
+residual = drinks - (slope * temp + intercept)
+print(residual.round(1).tolist())
+left = (residual ** 2).sum()
+start = ((drinks - drinks.mean()) ** 2).sum()
+print(f"R2 {1 - left / start:.3f}")
+print(f"r squared {np.corrcoef(temp, drinks)[0, 1] ** 2:.3f}")`),
+      page("Variations"),
+      { h: "What r misses" },
+      run("misses", "a curve, and one odd point", P`
+import numpy as np
+
+
+def r(x, y):
+    return np.corrcoef(x, y)[0, 1]
+
+
+x = np.arange(-5, 6)
+print(f"y = x squared: {abs(r(x, x ** 2)):.2f}")
+
+a = np.array([4, 5, 5, 6, 6, 7, 20])
+b = np.array([6, 5, 7, 5, 7, 6, 21])
+print(f"with the odd point: {r(a, b):.2f}")
+print(f"without it:         {abs(r(a[:-1], b[:-1])):.2f}")`),
+      { ul: [ "x fixes x² completely, and r is still 0.", "One far-away point can make a strong r out of nothing. **Always draw the points** before you trust r." ] },
+      { h: "Spearman: ranks in place of values" },
+      { ul: [
+        "**Spearman's** correlation is Pearson's r worked out on the **ranks**: smallest is 1, next is 2, and so on.",
+        "It asks whether y keeps rising as x rises, straight or not. It is 1 for any curve that always goes up.",
+        "A far-away point has only the last rank, so it matters less."
+      ] },
+      run("spearman", "a curve that always rises", P`
+import numpy as np
+import pandas as pd
+
+x = pd.Series([1, 2, 3, 4, 5, 6])
+y = 3 ** x
+print(y.tolist())
+print(y.rank().tolist())
+print(f"Pearson  {np.corrcoef(x, y)[0, 1]:.2f}")
+print(f"Spearman {np.corrcoef(x.rank(), y.rank())[0, 1]:.2f}")`),
+      { ul: [ "`rank()` gives equal values the mean of their places, which is the right rule here." ] },
+      { h: "A good R² on the wrong shape" },
+      run("shape", "look at the residuals in order", P`
+import numpy as np
+
+x = np.arange(1, 9)
+y = x ** 2
+slope, intercept = np.polyfit(x, y, 1)
+print(f"R2 {np.corrcoef(x, y)[0, 1] ** 2:.2f}")
+print((y - (slope * x + intercept)).round(1).tolist())`),
+      { ul: [ "R² is high, but the residuals go plus, minus, plus: the points bend and the line does not. Good residuals show no pattern." ] },
+      { h: "Outside the data" },
+      run("outside", "-5 degrees was never seen", P`
+import numpy as np
+
+temp = np.array([12, 14, 15, 17, 18, 20, 21, 23, 25, 28])
+drinks = np.array([31, 36, 33, 45, 38, 56, 45, 62, 55, 72])
+slope, intercept = np.polyfit(temp, drinks, 1)
+for t in [22, -5]:
+    seen = temp.min() <= t <= temp.max()
+    print(t, f"{slope * t + intercept:.0f}", "inside" if seen else "OUTSIDE the data")`),
+      { ul: [
+        "**Interpolation** is predicting inside the range of the data. **Extrapolation** is predicting outside it.",
+        "Minus 13 drinks is nonsense. The line knows only 12 to 28 degrees. Nothing says it stays straight beyond them."
+      ] },
+      { h: "Could r be chance?" },
+      run("perm", "shuffle one column, as in PA3.2", P`
+import numpy as np
+
+temp = np.array([12, 14, 15, 17, 18, 20, 21, 23, 25, 28])
+drinks = np.array([31, 36, 33, 45, 38, 56, 45, 62, 55, 72])
+r = np.corrcoef(temp, drinks)[0, 1]
+
+rng = np.random.default_rng(0)
+mixed = rng.permuted(np.tile(drinks, (5000, 1)), axis=1)
+zx = (temp - temp.mean()) / temp.std()
+zy = (mixed - drinks.mean()) / drinks.std()
+rs = zy @ zx / len(temp)
+print(f"middle 95% of shuffled r: {np.percentile(rs, 2.5):.1f} to {np.percentile(rs, 97.5):.1f}")
+print((np.abs(rs) >= abs(r)).sum(), "of 5000 reach", round(float(r), 2))`),
+      { ul: [ "H₀: the two are not related. With only 10 points, chance alone can give an r of 0.5 or 0.6. An r needs its n beside it." ] },
+      { h: "Correlation is not a cause" },
+      { ul: [
+        "Here are 400 made-up days: ice lollies sold, and cases of sunburn. The program makes **both** from the temperature. Neither touches the other."
+      ] },
+      run("confound", "a strong r, and no link", P`
+import numpy as np
+
+rng = np.random.default_rng(0)
+temp = rng.uniform(10, 30, size=400)
+lollies = 4 * temp + rng.normal(0, 15, size=400)
+burns = 0.5 * temp + rng.normal(0, 2, size=400)
+
+
+def r(x, y):
+    return np.corrcoef(x, y)[0, 1]
+
+
+def without(y, x):
+    slope, intercept = np.polyfit(x, y, 1)
+    return y - (slope * x + intercept)
+
+
+print(f"lollies and burns: {r(lollies, burns):.1f}")
+same = (temp > 19) & (temp < 21)
+print(f"only days near 20 degrees: {abs(r(lollies[same], burns[same])):.1f}")
+print(f"temperature taken out: {abs(r(without(lollies, temp), without(burns, temp))):.1f}")`),
+      { fig: { w: 420, h: 170, items: [
+        { node: "t", at: [210, 34], t: "temperature", shape: "round", w: 120, h: 34 },
+        { node: "l", at: [90, 130], t: "lollies sold", shape: "round", w: 120, h: 34 },
+        { node: "b", at: [330, 130], t: "sunburn", shape: "round", w: 120, h: 34 },
+        { edge: ["t", "l"], dir: true },
+        { edge: ["t", "b"], dir: true },
+        { line: [[154, 130], [266, 130]], c: "muted", dash: true },
+        { text: [210, 122], t: "correlated", size: 12 }
+      ], cap: "A confounder: temperature drives both, so they move together." } },
+      { ul: [
+        "A **confounder** is something else that affects both. Hold it steady, and this link disappears.",
+        "If x and y are correlated, then perhaps x causes y, or y causes x, or something else drives both, or it is chance, or it comes from **how the data was chosen**.",
+        "You can only take out a confounder that you thought of and measured.",
+        "The best answer is a **randomised experiment**: chance decides who gets x. Then nothing else can differ between the groups, except by chance."
+      ] },
+      { h: "The same trap in rates" },
+      run("simpson", "two made-up methods, easy and hard cases", P`
+import numpy as np
+
+#                  easy hard
+worked = np.array([[19, 48],     # method A
+                   [68, 10]])    # method B
+tried = np.array([[20, 80],
+                  [80, 20]])
+print("A, B together ", (worked.sum(axis=1) / tried.sum(axis=1)).round(2).tolist())
+print("A: easy, hard ", (worked[0] / tried[0]).round(2).tolist())
+print("B: easy, hard ", (worked[1] / tried[1]).round(2).tolist())`),
+      { ul: [ "A is better on easy cases **and** on hard ones, and looks worse overall: it was given the hard cases. This is **Simpson's paradox**." ] },
+      { h: "The same in SciPy" },
+      { ul: [ "Not in the app: run this on your own computer." ] },
+      py("correlation and a line, with their uncertainty", P`
+import numpy as np
+from scipy import stats
+
+temp = np.array([12, 14, 15, 17, 18, 20, 21, 23, 25, 28])
+drinks = np.array([31, 36, 33, 45, 38, 56, 45, 62, 55, 72])
+
+r = stats.pearsonr(temp, drinks)
+low, high = r.confidence_interval(0.95)
+print(f"Pearson r = {r.statistic:.3f} ({low:.2f} to {high:.2f}), p = {r.pvalue:.5f}")
+
+rho = stats.spearmanr(temp, drinks)
+print(f"Spearman = {rho.statistic:.3f}, p = {rho.pvalue:.5f}")
+
+line = stats.linregress(temp, drinks)
+print(f"line: {line.slope:.2f} x temp {line.intercept:+.2f}, R2 = {line.rvalue ** 2:.3f}")
+t = stats.t.ppf(0.975, len(temp) - 2)
+print(f"slope: {line.slope - t * line.stderr:.2f} to {line.slope + t * line.stderr:.2f}")`),
+      text("what it prints", P`
+Pearson r = 0.924 (0.71 to 0.98), p = 0.00013
+Spearman = 0.900, p = 0.00039
+line: 2.47 x temp -0.36, R2 = 0.854
+slope: 1.64 to 3.30`),
+      { ul: [
+        "The slope has a confidence interval, as any estimate does (PA3.1).",
+        "Pearson's p-value and both intervals assume more than r does: independent points, a straight relationship, and roughly normal scatter about it."
+      ] },
+      page("Under the hood"),
+      { ul: [
+        "The slope is the covariance divided by the variance of x. So slope = r × (standard deviation of y) / (standard deviation of x).",
+        "Then a day one standard deviation hotter than average is predicted to be r standard deviations busier: a little nearer the mean, unless r is 1. This is **regression to the mean**, and it gave the line its name.",
+        "Squaring makes one far-away point count for a great deal, in the line as in r."
+      ] },
+      page("Pitfalls"),
+      { h: "Algebra for code — SyntaxError" },
+      run("pit-algebra", "write the times sign", P`
+temp = 22
+print(2.47temp - 0.36)`),
+      { h: "Lists of different lengths — ValueError" },
+      run("pit-length", "every x needs its own y", P`
+import numpy as np
+
+print(np.corrcoef([12, 14, 15], [31, 36]))`),
+      { h: "Slope and intercept the wrong way round" },
+      run("pit-order", "polyfit gives the highest power first", P`
+import numpy as np
+
+x, y = [1, 2, 3], [12, 14, 16]
+intercept, slope = np.polyfit(x, y, 1)
+print(f"at 10: {slope * 10 + intercept:.0f}, and it should be 30")`),
+      { h: "n in one place, n − 1 in another" },
+      run("pit-ddof", "an r above 1 is always a mistake", P`
+import numpy as np
+
+x = np.array([12, 14, 15, 17, 18])
+y = np.array([31, 36, 38, 43, 45])
+cov = np.cov(x, y)[0, 1]                  # divides by n - 1
+print(f"{cov / (x.std() * y.std()):.2f}")   # std divides by n
+print(f"{np.corrcoef(x, y)[0, 1]:.2f}")`),
+      { h: "One missing value" },
+      run("pit-nan", "nan spreads; drop the pair first", P`
+import numpy as np
+
+x = np.array([12.0, 14.0, 15.0, 17.0])
+y = np.array([31.0, np.nan, 38.0, 43.0])
+print(np.corrcoef(x, y)[0, 1])
+both = ~np.isnan(x) & ~np.isnan(y)
+print(f"{np.corrcoef(x[both], y[both])[0, 1]:.2f}")`),
+      page("Choosing"),
+      { table: { head: ["You want", "Use"], rows: [
+        ["how close to a straight line", "Pearson's r"],
+        ["whether y keeps rising with x, or a few points are far away", "Spearman"],
+        ["how much y changes for each unit of x", "the slope, with its interval"],
+        ["a prediction", "the line, inside the data only"],
+        ["whether x causes y", "a randomised experiment"]
+      ] } },
+      page("Connections"),
+      { ul: [
+        "**Maths Statistics:** r is the product moment correlation coefficient, and your test of \"ρ = 0\" compares it with a table for n. The regression line, interpolation and extrapolation are there too.",
+        "**Back:** PA3.1 intervals; PA3.2 the shuffle, and why chance chose the groups.",
+        "**Next:** PA3.5 is a project. **Also:** PB1.3 uses the same line to predict, and tests it on new data."
+      ] },
+      page("Good practice"),
+      { ul: [
+        "Draw the points first, then the line, then the residuals.",
+        "Write \"goes with\" or \"is linked to\". Keep \"causes\" for an experiment.",
+        "Report r with n, and a slope with its units and its interval.",
+        "Before you believe a link, list what else could drive both."
+      ] },
+      page("Practise"),
+      { ul: [ "**Tasks:** *Two correlations*, *Stay inside the data* and *Set by set*." ] },
+      page("Quick reference"),
+      { table: { head: ["You want", "Write"], rows: [
+        ["r", "`np.corrcoef(x, y)[0, 1]`"],
+        ["Spearman", "the same, on `pd.Series(x).rank()` and `pd.Series(y).rank()`"],
+        ["the line", "`slope, intercept = np.polyfit(x, y, 1)`"],
+        ["residuals", "`y - (slope * x + intercept)`"],
+        ["R²", "`1 - (residual ** 2).sum() / ((y - y.mean()) ** 2).sum()`"],
+        ["all of it, in SciPy", "`stats.linregress(x, y)`"]
+      ] } }
+    ],
+    practice: {
+      predict: [
+        { id: "p1", src: P`
+import numpy as np
+x = np.array([1, 2, 3, 4])
+print(np.corrcoef(x, 10 * x + 5)[0, 1].round(2))
+print(np.corrcoef(x, 20 - x)[0, 1].round(2))`, why: "Both are perfect straight lines. The slope's size does not matter, only its sign.", concepts: ["da-corr"] },
+        { id: "p2", src: P`
+import numpy as np
+x = np.array([1, 2, 3])
+y = np.array([4, 9, 8])
+line = 2 * x + 3
+print((y - line).tolist(), (y - line).sum())`, why: "Real minus predicted: 4 − 5, 9 − 7, 8 − 9. For the least-squares line they add up to 0.", concepts: ["da-fit"] },
+        { id: "p3", src: P`
+import numpy as np
+group = np.array([1, 1, 1, 2, 2, 2])
+x = np.array([1, 2, 3, 7, 8, 9])
+y = np.array([6, 5, 4, 12, 11, 10])
+for g in [1, 2]:
+    print(np.corrcoef(x[group == g], y[group == g])[0, 1].round(2))
+print(np.corrcoef(x, y)[0, 1] > 0)`, why: "Down inside each group, up overall: the group drives both.", concepts: ["da-confound"] }
+      ],
+      fill: [ { id: "f1", q: "Fill the gap to fit a straight line: slope 3, intercept 1.", src: "import numpy as np\n\nslope, intercept = np.@@([0, 1, 2], [1, 4, 7], 1)\nprint(f\"{slope:.1f} {intercept:.1f}\")", out: "3.0 1.0", answer: "polyfit", concepts: ["da-fit"] } ],
+      bug: [ { id: "b1", q: "It should print the correlation of the two lists, 1.0, as one number.", src: "import numpy as np\n\nx, y = [1, 2, 3], [2, 4, 6]\nprint(np.corrcoef(x, y).round(2))", out: "1.0", fixedText: "prints 1.0", why: "corrcoef returns a 2 by 2 table; the pair is at [0, 1].", concepts: ["da-corr"] } ]
+    },
+    flashcards: [
+      ["What does Pearson's r measure?", "How close the points are to a straight line, and which way it goes: −1 to 1."],
+      ["r = 0 means…", "No straight-line relationship. There may be a curved one."],
+      ["What is Spearman's correlation?", "Pearson's r on the ranks. It is 1 whenever y always rises with x."],
+      ["What does least squares make small?", "The total of the squared residuals: the vertical gaps from the points to the line."],
+      ["What is R²?", "The share of the variation in y that the line accounts for. For one straight line it equals r²."],
+      ["What is extrapolation?", "Predicting outside the range of the data. The pattern may not hold there."],
+      ["What is a confounder?", "Something that affects both variables, and so makes them correlate."]
+    ],
+    quiz: [
+      { q: "Every point is exactly on y = 0.01x + 3. Pearson's r is…", opts: ["0.01", "3", "1", "nearly 0, as the line is so flat"], ans: 2, why: "r is about closeness to the line, not steepness." },
+      { q: "Towns with more firefighters have more fires. The best explanation is that…", opts: ["larger towns have more of both", "firefighters start the fires, so there should be fewer", "it must be chance", "r was worked out wrongly"], ans: 0, why: "The size of the town is a confounder." },
+      { q: "A line fits plant heights from day 5 to day 30. Using it for day 200 is…", opts: ["interpolation", "extrapolation, which may be far wrong", "safe whenever R² is above 0.9 on the days that you have", "a type I error"], ans: 1, why: "R² says nothing about days that were never seen." },
+      { q: "Which best shows that a new app raises marks?", opts: ["Students who chose the app score more than those who did not", "r = 0.9 between use and marks", "The app's users say so in a survey of 10,000", "Chance picks who gets the app, and they score more"], ans: 3, why: "Only then can nothing else differ between the groups, except by chance." }
+    ]
+  });
+
+  K.add({ tasks: {
+    "PA3.4-two": { lesson: "PA3.4", title: "Two correlations", tier: "warm-up", minutes: 15, concepts: ["da-corr"], requires: ["np-vector", "pd-series"],
+      statement: ["Two lines of numbers: the x values and the y values.", "Print Pearson's r and Spearman's correlation, each to two decimal places. Equal values share the mean of their ranks, as `rank()` does.", "Then print `curve` if Spearman's is more than 0.05 further from 0 than Pearson's, and `line` if not."],
+      starter: "import numpy as np\nimport pandas as pd\n\nx = pd.Series(input().split(), dtype=float)\ny = pd.Series(input().split(), dtype=float)\n",
+      examples: [{ stdin: "1 2 3 4 5 6\n1 4 9 30 90 400", out: "Pearson 0.78\nSpearman 1.00\ncurve" }],
+      hidden: [{ stdin: "12 14 15 17 18 20\n31 36 33 45 38 56", out: "Pearson 0.86\nSpearman 0.89\nline" }, { stdin: "1 2 3 4 5\n900 90 20 9 3", out: "Pearson -0.76\nSpearman -1.00\ncurve" }, { stdin: "3 1 2 2 5\n4 4 1 7 9", out: "Pearson 0.64\nSpearman 0.53\nline" }],
+      hints: ["np.corrcoef(x, y)[0, 1] is Pearson's r.", "Spearman's is the same call on x.rank() and y.rank().", "Compare abs(spearman) with abs(pearson) + 0.05."],
+      answer: P`
+import numpy as np
+import pandas as pd
+
+x = pd.Series(input().split(), dtype=float)
+y = pd.Series(input().split(), dtype=float)
+pearson = np.corrcoef(x, y)[0, 1]
+spearman = np.corrcoef(x.rank(), y.rank())[0, 1]
+print(f"Pearson {pearson:.2f}")
+print(f"Spearman {spearman:.2f}")
+print("curve" if abs(spearman) > abs(pearson) + 0.05 else "line")` },
+    "PA3.4-inside": { lesson: "PA3.4", title: "Stay inside the data", tier: "core", minutes: 18, concepts: ["da-fit"], requires: ["np-vector", "py-fstring", "py-for"],
+      statement: ["Three lines: the x values, the y values, and some new x values.", "Fit the least-squares line. Print the slope, the intercept and R², each to two decimal places.", "Then, for each new x (as it was typed), print the line's prediction to one decimal place, or `outside` if x is below the smallest or above the largest x in the data. The ends themselves are inside."],
+      starter: "import numpy as np\n\nx = np.array(input().split(), dtype=float)\ny = np.array(input().split(), dtype=float)\nnew = input().split()\n",
+      examples: [{ stdin: "12 14 15 17 18 20\n31 36 33 45 38 56\n16 20 25", out: "slope 2.76\nintercept -4.36\nR2 0.74\n16 39.8\n20 50.9\n25 outside" }],
+      hidden: [{ stdin: "4 1 3 2\n2 9 4 6\n1 0.5 2.2 4.1", out: "slope -2.30\nintercept 11.00\nR2 0.99\n1 8.7\n0.5 outside\n2.2 5.9\n4.1 outside" }, { stdin: "-2 0 2 4\n1 1.5 3 2.7\n-3 -2 3", out: "slope 0.33\nintercept 1.72\nR2 0.80\n-3 outside\n-2 1.1\n3 2.7" }, { stdin: "5 10\n20 60\n7 11", out: "slope 8.00\nintercept -20.00\nR2 1.00\n7 36.0\n11 outside" }],
+      hints: ["slope, intercept = np.polyfit(x, y, 1)", "R² is 1 - (residual ** 2).sum() / ((y - y.mean()) ** 2).sum().", "Loop over new: x.min() <= float(text) <= x.max() is inside."],
+      answer: P`
+import numpy as np
+
+x = np.array(input().split(), dtype=float)
+y = np.array(input().split(), dtype=float)
+new = input().split()
+slope, intercept = np.polyfit(x, y, 1)
+residual = y - (slope * x + intercept)
+r2 = 1 - (residual ** 2).sum() / ((y - y.mean()) ** 2).sum()
+print(f"slope {slope:.2f}")
+print(f"intercept {intercept:.2f}")
+print(f"R2 {r2:.2f}")
+for text in new:
+    v = float(text)
+    if x.min() <= v <= x.max():
+        print(text, f"{slope * v + intercept:.1f}")
+    else:
+        print(text, "outside")` },
+    "PA3.4-sets": { lesson: "PA3.4", title: "Set by set", tier: "core", minutes: 20, concepts: ["da-confound", "da-corr"], requires: ["pd-readcsv", "pd-groupby"],
+      statement: ["`marks.csv` is beside your program: `set`, `hours` (of revision) and `mark`. It is made up.", "Print r between hours and marks for everyone, as `all R`. Then print it for each set on its own, in alphabetical order. Use two decimal places.", "Last, print `reversed` if r in **every** set has the opposite sign to r for everyone, and `not reversed` if not."],
+      fs: { "marks.csv": SETS },
+      starter: "import pandas as pd\n\ndf = pd.read_csv(\"marks.csv\")\n",
+      examples: [{ stdin: "", out: "all -0.72\nA 0.96\nB 0.90\nreversed" }],
+      hidden: [
+        { stdin: "", fs: { "marks.csv": "set,hours,mark\nC,1,40\nC,2,45\nC,4,50\nB,2,60\nB,3,58\nB,5,71\n" }, out: "all 0.74\nB 0.89\nC 0.98\nnot reversed" },
+        { stdin: "", fs: { "marks.csv": "set,hours,mark\nZ,7,80\nM,1,30\nZ,8,78\nM,2,28\nZ,9,71\nM,3,27\n" }, out: "all 0.93\nM -0.98\nZ -0.95\nreversed" },
+        { stdin: "", fs: { "marks.csv": "set,hours,mark\nA,1,70\nA,2,74\nA,3,79\nB,6,50\nB,7,46\nB,8,41\n" }, out: "all -0.92\nA 1.00\nB -1.00\nnot reversed" }
+      ],
+      hints: ["part[\"hours\"].corr(part[\"mark\"]) is Pearson's r for one table.", "for name, part in df.groupby(\"set\"): goes through the sets in order.", "Two numbers have opposite signs when their product is below 0."],
+      answer: P`
+import pandas as pd
+
+df = pd.read_csv("marks.csv")
+whole = df["hours"].corr(df["mark"])
+print(f"all {whole:.2f}")
+rs = []
+for name, part in df.groupby("set"):
+    rs.append(part["hours"].corr(part["mark"]))
+    print(name, f"{rs[-1]:.2f}")
+print("reversed" if all(r * whole < 0 for r in rs) else "not reversed")` }
+  } });
+
+  K.add({ cards: {
+    "pa34-r": { lesson: "PA3.4", kind: "write", concepts: ["da-corr"], vary: function (r) {
+      var y = some(r, 5, 2, 30), sxy, m, syy;
+      y[4] = y[0] + (r(2) ? 1 : -1) * (6 + r(12)); y[3] = y[1] + (y[4] > y[0] ? 1 + r(8) : -(1 + r(8)));
+      m = sum(y) / 5; sxy = sum(y.map(function (v, i) { return (i - 2) * v; })); syy = sum(y.map(function (v) { return (v - m) * (v - m); }));
+      var head = "import numpy as np\n\nx = np.array([1, 2, 3, 4, 5])\ny = np.array([" + y.join(", ") + "])\n";
+      return { prompt: "Print Pearson's correlation between `x` and `y`, to three decimal places.", starter: head,
+        cases: [{ stdin: "", out: (sxy / Math.sqrt(10 * syy)).toFixed(3) }],
+        answer: head + "print(f\"{np.corrcoef(x, y)[0, 1]:.3f}\")" }; } },
+    "pa34-line": { lesson: "PA3.4", kind: "write", concepts: ["da-fit"], vary: function (r) {
+      var b = 2 + r(6), y = [1, 2, 3, 4, 5].map(function (x) { return 20 + b * x + r(7) - 3; }), at = 2 + r(3);
+      var slope = sum(y.map(function (v, i) { return (i - 2) * v; })) / 10, mean = sum(y) / 5;
+      var head = "import numpy as np\n\nx = np.array([1, 2, 3, 4, 5])\ny = np.array([" + y.join(", ") + "])\n";
+      return { prompt: "Fit the least-squares line. Print its slope, then its prediction at x = " + at + ".5, each to two decimal places.", starter: head,
+        cases: [{ stdin: "", out: slope.toFixed(2) + "\n" + (mean + slope * (at - 2.5)).toFixed(2) }],
+        answer: head + "slope, intercept = np.polyfit(x, y, 1)\nprint(f\"{slope:.2f}\")\nprint(f\"{slope * " + at + ".5 + intercept:.2f}\")" }; } },
+    "pa34-confound": { lesson: "PA3.4", kind: "write", concepts: ["da-confound"], vary: function (r) {
+      var be = 80 - 5 * r(3), bh = 40 - 5 * r(4), ae = be + 5 + 5 * r(2), ah = bh + 5 + 5 * r(2);
+      var worked = [[ae / 5, ah * 4 / 5], [be * 4 / 5, bh / 5]];
+      var head = "import numpy as np\n\n# rows: method A, method B; columns: easy, hard\nworked = np.array([[" + worked[0].join(", ") + "], [" + worked[1].join(", ") + "]])\ntried = np.array([[20, 80], [80, 20]])\n";
+      var pct = function (a, b) { return a + "% " + b + "%"; };
+      return { prompt: "Print each method's success rate over all its cases, then on easy cases, then on hard ones: three lines, A then B, as whole percentages such as `45% 60%`.", starter: head,
+        cases: [{ stdin: "", out: [pct(sum(worked[0]), sum(worked[1])), pct(ae, be), pct(ah, bh)].join("\n") }],
+        answer: head + "a, b = worked.sum(axis=1) / tried.sum(axis=1)\nprint(f\"{a:.0%} {b:.0%}\")\nfor a, b in (worked / tried).T:\n    print(f\"{a:.0%} {b:.0%}\")" }; } }
+  } });
 })();
