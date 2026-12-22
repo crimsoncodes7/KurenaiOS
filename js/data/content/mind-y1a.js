@@ -475,5 +475,129 @@
       } }
   });
 
+  /* ================= Y1.5 The forgetting curve ================= */
+  C({ id: "forgetting-curve", name: "Forgetting curve", lesson: "Y1.5", gist: "What you learn once and leave fades fast at first, then more and more slowly.",
+    keyPoints: ["Learn something once, leave it, and most of the loss comes early", "After that the loss gets slower and slower", "How steep it is depends on what you learned and how well", "No single percentage fits everybody and everything"],
+    cards: [["What shape is the forgetting curve?", "Steep at first, then flatter and flatter. Most of the loss comes soon after learning."],
+      ["Ebbinghaus found savings of about 34% after a day. What does that mean?", "Learning the list again took him about 34% less time than the first time. It doesn't mean that he could recall 34% of it."],
+      ["\"You forget 80% of everything in a week.\" What is wrong with that?", "There is no single figure. How much goes depends on what you learned, how well, and how you are tested."]],
+    links: [{ to: "interference", type: "partly explained by" }, { to: "retrieval-cues", type: "partly explained by" }, { to: "spacing-effect", type: "answered by" }] });
+  C({ id: "interference", name: "Interference", lesson: "Y1.5", gist: "Similar memories get in each other's way.",
+    keyPoints: ["Memories that are alike compete with each other", "New learning can get in the way of old, and old in the way of new", "The more alike they are, the worse it tends to be", "What happens after you learn matters, not only how long ago it was"],
+    cards: [["What is interference?", "Forgetting that happens because similar memories get in each other's way."],
+      ["You changed your passcode, and keep typing the old one. Which way round is the interference?", "The old one is getting in the way of the new. It can also happen the other way round."],
+      ["Which will disturb a list of Spanish words more: an hour of Italian words, or an hour of drawing?", "The Italian. The more alike two things are, the more they tend to interfere."]],
+    confusables: ["retrieval-cues"], links: [{ to: "forgetting-curve", type: "helps explain" }, { to: "consolidation", type: "may be eased by" }] });
+  C({ id: "retrieval-cues", name: "Retrieval cues", lesson: "Y1.5", gist: "Anything that helps you find a memory that is there but won't come.",
+    keyPoints: ["A memory can be stored and still not come when you want it", "A cue is anything that helps you find it", "The best cues were tied to the thing when you learned it", "So \"I can't recall it\" doesn't mean \"it's gone\""],
+    cards: [["What is a retrieval cue?", "Anything that helps you find a stored memory: a heading, a first letter, a place, a question."],
+      ["You can't recall a word, then its first letter brings it back. What does that show?", "It was stored all along. You couldn't reach it without a cue."],
+      ["Stored and reachable: what is the difference?", "Stored means it is in memory. Reachable means you can get at it with the cues you have now. A thing can be the first without the second.", "distinction"]],
+    confusables: ["interference"], links: [{ to: "elaboration", type: "made by" }, { to: "testing-effect", type: "practised by" }] });
+  R("forgetting-curve", {
+    evaluate: judge("A study app shows a sad graph and warns: \"You will have lost 70% of today's lesson by tomorrow! Review NOW.\" A user says, \"The number may be made up, but it gets me to review. So what's the harm?\"",
+      "Is it all right for the app to say this?",
+      "Takes a side, and says what the evidence does or doesn't back up",
+      "Gives the best point for the other side",
+      "Says what wording, or what kind of lesson, would change your answer") });
+  R("interference", {
+    explain: { q: "Explain to a friend why two similar things are hard to keep apart in memory, with an example of your own." },
+    evaluate: judge("A school puts French and Spanish back to back on the timetable, \"so that everybody is already in the mood for languages\".",
+      "Is it a good plan?",
+      "Takes a side, and says what learning two similar things so close together may do",
+      "Gives the best point for the other side",
+      "Says for which pupils, or with what change, your answer would be different") });
+  R("retrieval-cues", {
+    explain: { q: "Explain to a friend why something can be in your memory and still not come when you want it." },
+    evaluate: judge("A quiz has two halves. In the first, you write the answers from nothing. In the second, you choose from four. Jo scores 4 out of 10, then 9 out of 10. \"So I know nine tenths of it,\" she says.",
+      "Is she right?",
+      "Gives a verdict, and says what the choices were doing for her",
+      "Gives the best point for the opposite verdict",
+      "Says what she will have to do with it, and how that would change your verdict") });
+  L({ id: "Y1.5", n: 5, unit: "Y1.U1", title: "The forgetting curve", kind: "explain",
+    can: "Say how forgetting usually goes, and spot a claim about it that nobody measured.",
+    concepts: ["forgetting-curve", "interference", "retrieval-cues"], main: "forgetting-curve", sittings: [2],
+    prompt: { q: "Explain to a friend how forgetting usually goes over time, and why no single percentage can be right for everything." },
+    pages: [
+      { t: "Hook", kind: "hook", blocks: [
+        { story: "On Monday Ren learns thirty words of a new language and says them all without a slip. \"Done,\" he says, and puts the list in a drawer. \"What will you have on Friday?\" asks Kurenai. \"Thirty,\" says Ren. \"Perhaps twenty-nine.\"" },
+        { vote: { q: "You learn a list until you know it perfectly, then never look at it again. When do you lose the most?", options: ["In the first day or so", "A little every day, evenly", "Weeks later, all at once"] } },
+        { self: { lab: "curve", t: "Choose first. Then see how your own cards have done, by the days since you last saw them." } }
+      ] },
+      { t: "The idea", blocks: [
+        { h: "Fast, then slow" },
+        { list: ["Learn something once and leave it, and much of the loss comes early.", "What is left goes more and more slowly.", "Drawn as a line, it drops like a slide and then runs almost flat. That is the forgetting curve."] },
+        { h: "Three ways to have \"forgotten\"" },
+        { table: { head: ["What went wrong", "What it is like", "What would help"], rows: [["It never went in", "You weren't attending, so there is nothing to find", "Learn it properly, once"], ["Something similar is in the way", "Your old phone number comes instead of the new one", "Keep lookalikes apart, and practise telling them apart"], ["You can't find it", "\"It begins with a B…\"", "A cue: a heading, a first letter, a question"]] } },
+        { list: ["The second is interference. It runs both ways: new can block old, and old can block new.", "The third is a missing retrieval cue. The memory is stored, but you can't reach it from here."] },
+        { callout: { t: "So the clock isn't the whole story", body: "Time passes in all three. What you attended to, what came after and what hints you have all matter too." } },
+        { concepts: ["forgetting-curve", "interference", "retrieval-cues"] }
+      ] },
+      { t: "The case", blocks: [
+        { h: "One man and a great many syllables" },
+        { p: "Hermann Ebbinghaus wanted to measure memory itself, without meaning helping. So he made up syllables such as WUX and ZOF, learned lists of them by heart, and learned them again after a wait." },
+        { p: "He timed himself. If a list took 100 seconds to learn, and 66 seconds to learn again a day later, he had saved 34 seconds: 34%." },
+        { table: { head: ["Wait", "Work saved on learning again"], rows: [["20 minutes", "58%"], ["1 hour", "44%"], ["9 hours", "36%"], ["1 day", "34%"], ["2 days", "28%"], ["6 days", "25%"], ["31 days", "21%"]] } },
+        { list: ["In the first day, savings fell from 100% to 34%: 66 points.", "In the next 30 days they fell from 34% to 21%: only 13 points."] },
+        { evidence: { tag: "robust", t: "The shape comes back", body: "In 2015 another man spent 70 hours doing it all again, with the same method. His curve had much the same shape. The numbers were his own: after 31 days he saved only about 4%, where Ebbinghaus had saved 21%.", src: "Ebbinghaus 1885; Murre & Dros 2015; one person each" } },
+        { h: "What came after matters" },
+        { evidence: { tag: "robust", t: "Similar things get in the way", body: "Rugby players tried to name the teams they had met that season. Some had missed games through injury. How many games they had played since mattered more than how long ago a match had been.", src: "Baddeley & Hitch 1977" } },
+        { h: "Stored, but out of reach" },
+        { evidence: { tag: "robust", t: "A cue brings words back", body: "People heard lists of words that belonged to kinds, such as animals or fruit. Those who were given the names of the kinds recalled more. When people who had recalled without help were then given the names, they found extra words that they had missed.", src: "Tulving & Pearlstone 1966" } }
+      ] },
+      { t: "The pushback", blocks: [
+        { h: "What the curve does NOT say" },
+        { table: { head: ["You may read", "In fact"], rows: [["\"You forget 80% in a week\"", "He measured time saved, not the share he could recall"], ["\"Science has shown it for everyone\"", "The famous numbers come from one man, on syllables with no meaning"], ["\"Everything fades like that\"", "Things with meaning, learned well, can last for decades"]] } },
+        { evidence: { tag: "robust", t: "There is no one number", body: "A review looked at what people had lost after between three days and a week. It ran from about 2% to about 89%, depending on what they had learned, how, and how they were tested.", src: "Thalheimer 2010, a review for people who design training" } },
+        { evidence: { tag: "robust", t: "Some of it stays", body: "733 people were tested on Spanish that they had learned at school, up to 50 years before. Much was lost in the first three to six years. What was left after that mostly held for decades. Those who had studied it for longer, and done better, kept more.", src: "Bahrick 1984" } },
+        { h: "A famous story that didn't hold up" },
+        { evidence: { tag: "failed", t: "Learn underwater, recall underwater", body: "Divers were said to recall words best in the place where they had learned them, on land or underwater. It is in many textbooks. When 16 divers did it again in a careful repeat, the matching place gave them no advantage.", src: "Godden & Baddeley 1975; Murre 2021" } },
+        { p: "Cues work. That doesn't mean you must revise in the exam hall. Headings, questions and reasons are cues you can take in with you." },
+        { callout: { t: "Why your own log looks different", body: "KurenaiOS brings a card back before you are likely to lose it, and well-known cards wait longest. So your bars stay high. A true forgetting curve needs things that were left alone." } }
+      ] },
+      { t: "Check", kind: "check" },
+      { t: "Close", kind: "close" }
+    ],
+    check: [
+      { q: "What shape is forgetting, for something learned once and then left?", options: ["Fast at first, then slower and slower", "Steady: about the same loss every day", "Slow at first, then sudden after a month"], a: 0,
+        why: ["Most of the loss comes early, and what survives that is lost slowly.", "If so, the first day would cost no more than the thirtieth. It costs far more.", "That is what it can feel like when you find the gap. The loss itself came earlier."] },
+      { q: "After a day, Ebbinghaus's savings were about 34%. What does that mean?", options: ["He could recall about 34% of the list", "Learning it again took about 34% less time", "He had forgotten about 34% of the whole list"], a: 1,
+        why: ["He didn't measure that. He could recall very little and still save time.", "Something was left, even if he couldn't say it. It showed up as time saved.", "Savings aren't a count of words lost. They compare two learning times."] },
+      { q: "Apply · Nadia learns Spanish words, then Italian ones straight after. In the Spanish test, Italian words keep coming out. What is going on?", options: ["The Spanish words were never stored at all", "Italian words are easier for people to hold on to", "The two sets are getting in each other's way"], a: 2, apply: true, concept: "interference",
+        why: ["Perhaps some weren't. But the wrong answers are Italian ones, and that is a clue.", "Nothing here shows that. In an Italian test, the Spanish may come out.", "They are very alike and were learned close together. That is when interference is worst."] },
+      { q: "Apply · In an exam, Kai can't recall three causes of a war. He pictures the heading they were under, and two come back. What does that tell him?", options: ["They were stored, and he needed a cue", "He must have worked them out just then", "His memory gets better under pressure"], a: 0, apply: true, concept: "retrieval-cues",
+        why: ["The heading was tied to them when he learned them, so it led him back.", "He could have, but they came back when he thought of the heading, not of the war.", "Pressure was there before the heading was. It was the heading that made the difference."] },
+      { q: "Apply · A poster says: \"SCIENCE: you forget 80% of a lesson in a week.\" What is the fairest reply?", options: ["True: a German scientist measured it long ago", "It depends on what you learned, and how", "False: people keep whatever matters to them"], a: 1, apply: true, concept: "forgetting-curve",
+        why: ["He measured time saved on meaningless syllables, on himself. He never measured a lesson.", "Losses in studies run from almost nothing to almost everything. No one number covers a lesson.", "They lose plenty that matters. The shape is real. It is the fixed number that isn't."] },
+      { q: "Apply · You have just learned twelve chemistry terms, and you have one more hour to study. Which would disturb them most?", options: ["A walk by the canal with a friend who talks a lot", "A page of geometry problems from last week", "Twelve more terms that look much the same"], a: 2, apply: true, concept: "interference",
+        why: ["Time passes on a walk too, but nothing on it is much like a chemistry term.", "It takes effort, but the shapes and the terms have little in common.", "The more alike two sets are, the more they tend to get in each other's way."] }
+    ],
+    stories: "He swears that he has forgotten her. Then a stranger on the train peels an orange, and the whole kitchen comes back. A memory isn't gone until every cue is. Choose which one you leave lying about.",
+    ref: "The forgetting curve: steep at first, then nearly flat. No single percentage fits. Interference: similar things compete. Retrieval cues: stored isn't the same as reachable. Before you say \"gone\", try a cue.",
+    dialogue: { id: "Y1.5", title: "Thirty on Friday", start: "a",
+      nodes: {
+        a: q("ren", "conceding", "It's Friday. I got four. Out of thirty! On Monday I had every one of them. Where did they go?", [
+          c("Most went on the first day.", ["first", "day", "early"], "b1", "You told Ren that most of the loss came early."),
+          c("They may still be in there.", ["still", "there", "stored", "hidden"], "b2", "You told Ren that the words might still be stored."),
+          c("You didn't learn them properly.", ["properly", "learn", "didnt"], "b1", "You doubted that Ren had really learned them.")],
+          c("", [], "b1", "You answered Ren in your own words.")),
+        b1: q("kurenai", "curious", "By Tuesday evening he had probably lost most of what he was going to lose this week. When should he have opened the drawer?", [
+          c("Before the big drop, on Monday night.", ["before", "monday", "night"], "c", "You would have opened the drawer on Monday night."),
+          c("On Thursday, just before Friday.", ["thursday", "just before"], "c", "You would have opened the drawer on Thursday.")],
+          c("", [], "c", "You chose a day to open the drawer.")),
+        b2: q("kurenai", "thinking", "Let's see. Ren, one of them was a kind of bird, and it starts with S. …Ah, look at his face. What did I just give him?", [
+          c("A cue.", ["cue", "hint", "clue"], "c", "You said that Kurenai had given him a cue."),
+          c("The answer.", ["answer", "told"], "c", "You thought that Kurenai had given the answer away.")],
+          c("", [], "c", "You asked what a hint does.")),
+        c: q("ren", "thinking", "So it's twenty-six out of thirty gone in four days. Is that the law of forgetting? Can I put it on a poster?", [
+          c("No. That was you, with that list.", ["you", "that list", "one"], "e1", "You told Ren that one list doesn't make a law."),
+          c("Yes. Science agrees with you.", ["yes", "science", "agrees"], "e2", "You told Ren that science agrees with his number."),
+          c("Only the shape, not the number.", ["shape", "number", "only"], "e1", "You told Ren to keep the shape and drop the number.")],
+          c("", [], "e1", "You helped Ren with his poster.")),
+        e1: end("kurenai", "pleased", "Then the poster can say: fast at first, slower later, and never the same number twice. Next: what comes back isn't always what went in."),
+        e2: end("kurenai", "thinking", "On which list? Tested how? Somebody else may lose three. Draw him a curve if you like, Ren, but leave the numbers off.")
+      } }
+  });
+
   M.spine();
 })();
