@@ -160,7 +160,7 @@ print(a.numpy().sum())` } },
       sh("output", "torch.Size([2, 3]) torch.float32\ntensor([2.5000, 3.5000, 4.5000])\ntensor([ 4., 10.])\ntorch.Size([3, 2])\ntorch.float64 torch.float32\ntorch.int64\n21.0"),
       { ul: [
         "`dim=0` is NumPy's `axis=0`.",
-        "A tensor made from a NumPy array keeps `float64`. Call `.float()` to get `float32`, or it will not mix with the weights.",
+        "A tensor made from a NumPy array keeps `float64`. Call `.float()` to get `float32`, or `@` and PyTorch's layers will refuse it beside `float32` weights.",
         "Whole numbers become `int64`. That is the right type for class labels."
       ] },
       { h: "Remember how it was made" },
@@ -222,7 +222,7 @@ for i, name in enumerate("abc"):
     down[i] -= h
     slope = (f(*map(Value, up)).data - f(*map(Value, down)).data) / (2 * h)
     print(name, f"autograd {values[i].grad:.3f}  measured {slope:.3f}")`, "", TF),
-      { ul: [ "Two routes to the same number that share no code. This is how you test an autograd." ] },
+      { ul: [ "Two routes to the same number, and the second never uses `backward`. This is how you test an autograd." ] },
       { h: "One value used twice" },
       run("twice", "both paths count, so their slopes add", P`
 from tiny import Value
@@ -571,7 +571,7 @@ import numpy as np
 
 
 def rings(n, seed):
-    """Made-up points: class 1 inside a circle, one label in ten wrong."""
+    """Made-up points: class 1 inside a circle, about 1 label in 10 wrong."""
     rng = np.random.default_rng(seed)
     X = rng.uniform(-1, 1, (n, 2))
     y = ((X ** 2).sum(axis=1) < 0.5).astype(int)
@@ -653,7 +653,7 @@ for epoch in range(1, 26):
               f"train {cross_entropy(net.forward(X), y):.3f}",
               f"val {cross_entropy(net.forward(X_val), y_val):.3f}")`, "", NF),
       { ul: [
-        "`net.py` holds a network with one hidden layer, as in PB1.10, and `rings`: made-up points, class 1 inside a circle, with one label in ten deliberately wrong.",
+        "`net.py` holds a network with one hidden layer, as in PB1.10, and `rings`: made-up points, class 1 inside a circle, each label with a 1 in 10 chance of being made wrong. In this training set 2 of the 60 are.",
         "60 rows in batches of 20 is 3 steps an epoch."
       ] },
       page("Rules"),
@@ -711,7 +711,7 @@ print(sum(p.numel() for p in model.parameters()), "weights")
 print(model(torch.zeros(5, 2)).shape)` } },
       sh("output", "first.weight (64, 2)\nfirst.bias (64,)\nsecond.weight (2, 64)\nsecond.bias (2,)\n322 weights\ntorch.Size([5, 2])"),
       { ul: [
-        "`super().__init__()` must come first, or the layers are not registered.",
+        "`super().__init__()` must come first. Without it, PyTorch stops at the first layer with an `AttributeError`.",
         "PyTorch keeps a layer's weights as (outputs, inputs), the other way round from our `W1`.",
         "The model ends in raw **scores**, also called **logits**. There is no softmax in it."
       ] },
@@ -811,7 +811,7 @@ again.eval()
 x = torch.ones(1, 2)
 print(torch.equal(model(x), again(x)))` } },
       sh("output", "['0.weight', '0.bias', '2.weight', '2.bias']\nTrue"),
-      { ul: [ "The file holds only weights, so keep the code that builds the model beside it.", "`weights_only=True` refuses anything but plain data. That is the pickle danger of PB2.2, closed." ] },
+      { ul: [ "The file holds only weights, so keep the code that builds the model beside it.", "`weights_only=True` accepts only tensors and other plain data, so it blocks the trick of PB2.2. PyTorch still says never to load a file you do not trust." ] },
       { h: "When validation loss turns" },
       run("turn", "carry on training, and look at both losses", P`
 import numpy as np
@@ -836,9 +836,9 @@ for epoch in range(1, 401):
               f"val {cross_entropy(scores, y_val):.2f}",
               f"val accuracy {(scores.argmax(axis=1) == y_val).mean():.2f}")`, "", NF),
       { ul: [
-        "The training loss goes on falling: the net is learning the wrong labels by heart.",
+        "The training loss goes on falling: the net is learning its 60 points by heart, the 2 wrong labels too.",
         "The validation loss falls, then climbs. That is overfitting.",
-        "Validation **accuracy** hardly moves. The net is not wrong more often. It is **surer** when it is wrong, and cross-entropy punishes that."
+        "After epoch 25, validation **accuracy** hardly moves. The net is not wrong more often. It is **surer** when it is wrong, and cross-entropy punishes that."
       ] },
       { h: "Patience" },
       run("patience", "stop after three epochs with nothing better", P`
@@ -1426,12 +1426,12 @@ for r in range(9):
 show(reached)`, "", CF),
       page("Pitfalls"),
       { h: "A slice never closed — SyntaxError" },
-      run("pit-close", "two ranges, one bracket", P`
+      run("pit-close", "the [ has no ]", P`
 image = [[1, 2], [3, 4]]
 patch = image[0:2
 print(patch)`),
       { h: "Sliding off the edge — ValueError" },
-      run("pit-edge", "the last patch is too narrow", P`
+      run("pit-edge", "the fourth patch has only two numbers", P`
 import numpy as np
 
 row, kernel = np.arange(5.0), np.array([-1.0, 0.0, 1.0])
@@ -2026,7 +2026,8 @@ def picture(pixels):
         "**Source:** E. Alpaydin and C. Kaynak, *Optical Recognition of Handwritten Digits*, UCI Machine Learning Repository, 1998, doi.org/10.24432/C50P49.",
         "**Licence:** Creative Commons Attribution 4.0 (CC BY 4.0): anyone may use and change it, giving credit. creativecommons.org/licenses/by/4.0",
         "scikit-learn ships 1,797 of the images as `load_digits()`. Each is 8 × 8, with ink from 0 to 16. Its notes say they come from 13 people.",
-        "**Changed here:** `digits.txt` holds 320 of them, the same number of each digit. A line is the label, then 64 characters, one a pixel: `0` to `9`, then `a` to `g` for 10 to 16."
+        "**Changed here:** `digits.txt` holds 320 of them, the same number of each digit. A line is the label, then 64 characters, one a pixel: `0` to `9`, then `a` to `g` for 10 to 16.",
+        "**Split:** in the file's own order. The 180 training images come from its first half, the 40 for validation from further on, and the 100 for testing from after those."
       ] },
       page("Core idea"),
       { ol: [
@@ -2105,7 +2106,7 @@ for name, guess in [("network", predict(net, X_test)),
       { ul: [
         "The margin is a rough 95% interval, as in PB2.3, from a formula instead of resampling: `1.96 * sqrt(p * (1 - p) / n)`. With 100 images it is wide.",
         "So the honest sentence is: *the network did slightly better on these 100 images, but not by enough to be sure it is better.*",
-        "Both scores are below their validation scores. That may be chance, with only 40 validation images. There is another possible reason, under *Under the hood*."
+        "Both scores are below their validation scores. That may be chance, with only 40 validation images. There is another possible reason: the test images come from a later part of the file, perhaps from other people. See *Under the hood*."
       ] },
       { h: "Step 6: where it goes wrong" },
       run("matrix", "rows are the truth, columns the answer", P`
@@ -2169,7 +2170,8 @@ for name, net in nets.items():
       { ul: [
         "The columns are the test images moved left, as they are, and moved right.",
         "The first net saw only centred digits, so one pixel ruins it. The test score never showed that.",
-        "Training on moved copies repairs it. This is **augmentation**: changes that do not change the answer. Do not use one that does: a 6 turned upside down is a 9."
+        "Training on moved copies repairs it. This is **augmentation**: changes that do not change the answer. Do not use one that does: a 6 turned upside down is a 9.",
+        "This used the test images a second time, to show a weakness. To **choose** between the two nets, use the validation images."
       ] },
       { h: "Draw your own" },
       run("draw", "change the picture and run it again", P`
@@ -2263,10 +2265,10 @@ for title, order in [("in file order", in_order), ("mixed up", mixed)]:
       ] },
       page("Under the hood"),
       { ul: [
-        "Look at the two halves of that output. The same model on the same images scores several points **higher** when the rows are mixed up first. Why?",
+        "Look at the two halves of that output. The same model, trained on as many images, scores several points **higher** when the rows are mixed up first. Why?",
         "The images come from 13 people. The file is not mixed, so images near each other may well be by the same hand.",
         "Mixed up, nearly every person would have some digits in training and some in the test. The net has then met that handwriting before. That is **leakage** (PB2.1).",
-        "The file does not say who wrote what, so this is the likely reason, not a proven one. The lower score is the safer promise for a **new** person's writing."
+        "The file does not say who wrote what, and the two halves test on different images, so this is the likely reason, not a proven one. The lower score is the safer promise for a **new** person's writing."
       ] },
       run("writers", "made-up writers, each with a style, split both ways", P`
 import numpy as np
@@ -2295,7 +2297,7 @@ def accuracy(guess, y):
     right = sum(g == t for g, t in zip(guess, y))
 return right / len(y)`),
       { h: "Reading a level as a number — ValueError" },
-      run("pit-level", "g is not a digit", P`
+      run("pit-level", "f is not a digit", P`
 line = "00fg"
 print([int(ch) for ch in line])`),
       { ul: [ "Use `LEVELS.index(ch)`. (`int(ch, 17)` works too: these are base-17 digits.)" ] },
@@ -2380,7 +2382,7 @@ print([LEVELS.index(ch) / 16 for ch in "08cg"])`, why: "The levels are 0, 8, 12 
       ["How wide is the margin for 90% on 100 images?", "About 6 points either way."]
     ],
     quiz: [
-      { q: "A net scores 0.90 and the baseline 0.87, on 100 test images. What can you say?", opts: ["The net is 3 points better, for certain", "The baseline is useless", "The test set is broken", "It may be better; test on more"], ans: 3, why: "Each score has a margin of about 6 points, so a gap of 3 could be chance." },
+      { q: "A net scores 0.90 and the baseline 0.87, on 100 test images. What can you say?", opts: ["The net is 3 points better, for certain", "The baseline is useless", "The test set is broken", "It may be better; test on more"], ans: 3, why: "Each score has a margin of 6 or 7 points, so a gap of 3 could be chance." },
       { q: "A recogniser scores well in testing but badly on a new phone's photos. What is the likeliest cause?", opts: ["The test images were too narrow a sample", "Too many classes", "The confusion matrix was read the wrong way round", "It needs a softmax"], ans: 0, why: "A test set measures only what it contains." },
       { q: "Which change would be a bad augmentation for digits?", opts: ["Move it by one pixel", "Make it slightly thicker", "Turn it upside down", "Add a little noise"], ans: 2, why: "An upside-down 6 is a 9: the answer changes." },
       { q: "In the matrix, row 5 has a 4 in column 6. What does it mean?", opts: ["Four 6s were called 5", "Four 5s were called 6", "Four 5s were right", "Six 4s were missed"], ans: 1, why: "Rows are the truth and columns the answers." }
@@ -2414,8 +2416,9 @@ for line in sys.stdin.read().split("\n"):
     "PB2.8-train": { lesson: "PB2.8", title: "Train the recogniser", tier: "core", minutes: 40, concepts: ["ml-image", "ml-batch", "ml-loop"], requires: ["np-array", "py-def"],
       statement: ["Steps 2 to 4: train your own network, then read some digits with it.", "Beside your program are `digits.txt` (320 lines, as in *Show a digit*) and `net.py`, with `Net(inputs, hidden, classes, seed)`, its `forward` and `backward`, and `cross_entropy`. Write the loading and the training loop yourself.", { ul: [
         "Lines 1–180 are for training, 181–220 for validation, and the rest for testing.",
+        "Divide every pixel by 16, in the file and in the input.",
         "Each input line is 64 characters: a picture that is not in the file. Print the digit you read in each, separated by spaces."
-      ] }, "The pictures are clear ones. Networks of 12 to 128 hidden units, with rates from 0.05 to 0.5, all read them correctly when this task was made. If yours does not, look at its validation accuracy: it should be about 0.9 or more."],
+      ] }, "The pictures are clear ones. Networks of 12 to 128 hidden units, trained for 60 epochs in batches of 20 with rates from 0.05 to 0.5, all read them correctly when this task was made. If yours does not, look at its validation accuracy: it should be about 0.9 or more."],
       fs: { "digits.txt": DIGITS, "net.py": NET },
       starter: "import sys\n\nimport numpy as np\nfrom net import Net, cross_entropy\n\nLEVELS = \"0123456789abcdefg\"\nrng = np.random.default_rng(0)\n",
       examples: [{ stdin: "007cd20000ed8d0003g10b2004e005800580058004g02e7002gaef10006ee400\n0003f400004gc00000cf343007g53f800dgdfg200cgggd000045g8000001g400\n00cgggf0003428f000024bb0006fggc00056f720000ad000004g200000eb0000", out: "0 4 7" }],
@@ -3085,7 +3088,7 @@ print(guess, sum(t == guess for t in test) / len(test))`, why: "The baseline tak
         "A word is a run of letters `a` to `z` and apostrophes, after making the text lower case.",
         "The vocabulary is the sorted words of the **training** messages.",
         "Print the vocabulary on one line, separated by spaces.",
-        "For each **new** message print its counts, in vocabulary order, then `new` and how many of its words were not in the vocabulary."
+        "For each **new** message print its counts, in vocabulary order, then `new` and how many of its words were not in the vocabulary, counting repeats."
       ] }],
       starter: "import re\nimport sys\n\ntrain, new = sys.stdin.read().split(\"\\n\\n\")\n",
       examples: [{ stdin: "I lost my key\nMy key is on my desk\n\nLost: my UMBRELLA!\nis my key on my chair?", out: "desk i is key lost my on\n0 0 0 0 1 1 0 new 1\n0 0 1 1 0 2 1 new 1" }],
