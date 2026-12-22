@@ -41,7 +41,12 @@
      It counts ONE WORD AS ONE TOKEN, and the lessons say so.
 
    Left out, and said once in T3.1: GetService and Dispose on the interface,
-   and Contents (a message's parts; T3C's tools need them). A task's rules
+   and Contents (a message's parts; T3C's tools need them). Smaller
+   differences from the real 11.1.0, none of which a program here meets: it
+   compares roles and finish reasons without case; Text puts a line break
+   between two messages of one response; ToChatResponse adds up every
+   UsageContent and gives no message at all for no pieces; its parameters are
+   named content and chatMessage where these say text. A task's rules
    test `mine(source)`, the source without the small library. Every
    program here (two variations of each card) was also run on the real package: the small library taken
    off, a real ScriptedClient put on, and a wrapper (class X(IChatClient
@@ -227,7 +232,7 @@ class ScriptedClient(Func<IReadOnlyList<ChatMessage>, string> answer) : IChatCli
       call("info", "The model here is a stand-in", [
         "The app has no network and no packages. So each program ends with **a small library**: a few types with the same names as the real ones. You can skip it when you read.",
         "`ScriptedClient` is in there too. It gives replies written beforehand, or follows one simple rule. It understands nothing, and its answers are not a real model's.",
-        "The code above the small library is what you would write with the real package. The real interface also has `GetStreamingResponseAsync` (T3.2), `GetService` and `Dispose`."
+        "The code above the small library is what you would write with the real package. The real interface also has `GetStreamingResponseAsync` (T3.2), `GetService` and `Dispose`. A real message can hold pictures and tool requests too, in `Contents`; `Text` is only its text."
       ]),
       page("Core idea"),
       run("ask", "a question goes in, a response comes out", C`IChatClient client = new ScriptedClient("A loop repeats a block of code.");
@@ -266,6 +271,7 @@ foreach (ChatMessage message in messages)
       ] } },
       { ul: [
         "**The model remembers nothing between calls.** It knows only the messages in this call. A chat works because the whole list is sent again each time.",
+        "Some services offer to keep the conversation for you, found by a `ConversationId`. The model still reads all of it on every call, and you may be charged for all of it.",
         "The order matters: instructions first, then the turns, oldest first.",
         "`ChatOptions` carries settings for one call: `ModelId` (which model), `Temperature` (how varied the wording may be), `MaxOutputTokens` (T3.2). A model may refuse or ignore one it does not support.",
         "The same question can get different words each time. Never compare an answer with an exact sentence.",
@@ -347,7 +353,8 @@ class LoggingClient(IChatClient inner) : IChatClient
       { h: "The key and the model's name" },
       { ul: [
         "A provider gives you a **key**: a secret text that says whose account pays. Anyone who has it can spend your money.",
-        "It never goes in a `.cs` file, in `appsettings.json` or in Git. In development it lives in **user secrets**, a file outside the project (T1.22). On a server it is an environment variable.",
+        "It never goes in a `.cs` file, in `appsettings.json` or in Git. In development it lives in **user secrets**, a plain file outside the project (T1.22). On a server it is an environment variable, or comes from a secret store.",
+        "**Never ship it inside an app.** Anyone can take a key out of a program on their own computer, phone or browser. An app for other people calls your server, and the server holds the key.",
         "The model's name is a setting too. Names come and go, and changing one should not need a new build."
       ] },
       sh("development settings, kept outside the project folder", "dotnet user-secrets init\ndotnet user-secrets set \"AI:Model\" \"<a name from the provider's current list>\"\ndotnet user-secrets set \"AI:Key\" \"<your key>\""),
@@ -410,7 +417,8 @@ IChatClient client = new AnthropicClient { ApiKey = key }.AsIChatClient(model);
 ChatResponse response = await client.GetResponseAsync("What is a loop? One sentence.");
 Console.WriteLine(response.Text);`),
       { ul: [
-        "One line names the provider. The packages are `Anthropic` for the first and `Microsoft.Extensions.AI.OpenAI` for the second; both were checked against their documentation in December 2026.",
+        "One line names the provider. The packages are `Anthropic` for the first and `Microsoft.Extensions.AI.OpenAI` for the second; both were checked against their documentation in December 2026. The settings need `Microsoft.Extensions.Configuration.UserSecrets` and `.EnvironmentVariables`.",
+        "A package can set a limit you did not ask for: the `Anthropic` one stopped every answer at 1,024 tokens unless `MaxOutputTokens` said otherwise. T3.2 shows how to notice.",
         "Each call costs money and needs an account. Nothing in this track needs one: every task and every test runs on a stand-in."
       ] },
       page("Under the hood"),
@@ -599,7 +607,7 @@ while ((line = Console.ReadLine()) is not null && line != "")
 }
 Console.WriteLine($"{total} tokens");` + LIB },
     "T3.1-chat": { lesson: "T3.1", title: "A chat that starts again", tier: "core", minutes: 20, concepts: ["ai-chat"],
-      statement: ["Hold a conversation. It begins with the system message `You are a study partner.` Each line is something the person says: send the whole history, print the answer, and keep both.", "Two lines are commands and are not sent. `/new` forgets the conversation but keeps the system message, and prints `(new chat)`. `/undo` removes the last question and its answer, and prints `(N messages)`: how many are left. With nothing to undo, it leaves the list alone.", "The starter's stand-in repeats what it has been told, and complains when its own answers are missing."],
+      statement: ["Hold a conversation. It begins with the system message `You are a study partner.` Each line is something the person says: send the whole history, print the answer, and keep both.", "Two lines are commands and are not sent. `/new` forgets the conversation but keeps the system message, and prints `(new chat)`. `/undo` removes the last question and its answer, and prints `(N messages)`: how many are left. With nothing to undo, it leaves the list alone and still prints the count.", "The starter's stand-in repeats what it has been told, and complains when its own answers are missing."],
       starter: LISTENER + LIB,
       examples: [{ stdin: "I like maths\nMy exam is in June\n/undo\nMy exam is in May\n/new\nHello", out: "So far: I like maths\nSo far: I like maths; My exam is in June\n(3 messages)\nSo far: I like maths; My exam is in May\n(new chat)\nSo far: Hello" }],
       hidden: [{ stdin: "/undo\nHi\n/undo\n/undo\nBye", out: "(1 messages)\nSo far: Hi\n(1 messages)\n(1 messages)\nSo far: Bye" }, { stdin: "a\nb\nc\n/new\n/undo\nd", out: "So far: a\nSo far: a; b\nSo far: a; b; c\n(new chat)\n(1 messages)\nSo far: d" }],
@@ -628,7 +636,7 @@ while ((line = Console.ReadLine()) is not null && line != "")
     Console.WriteLine(response.Text);
 }` + LIB },
     "T3.1-remember": { lesson: "T3.1", title: "Never ask twice", tier: "stretch", minutes: 25, concepts: ["ai-client-design"],
-      statement: ["Asking the same thing twice costs twice. Write `RememberingClient`, a wrapper that takes an `IChatClient` and is one: the first time it sees a list of messages it asks the inner client and keeps the response. When the same list comes again, it gives back what it kept.", "Two lists are the same when every role and every text is the same, in order. The starter reads lines of `INSTRUCTIONS|QUESTION` and prints the answer with how many calls reached the model. A call that fails must not be kept."],
+      statement: ["Asking the same thing twice costs twice. Write `RememberingClient`, a wrapper that takes an `IChatClient` and is one: the first time it sees a list of messages it asks the inner client and keeps the response in a dictionary. When the same list comes again, it gives back what it kept.", "Two lists are the same when every role and every text is the same, in order. (A real one compares the options too; here there are none.) The starter reads lines of `INSTRUCTIONS|QUESTION` and prints the answer with how many calls reached the model. A call that fails must not be kept."],
       starter: TWICE + LIB,
       examples: [{ stdin: "Be brief|tea\nBe brief|milk\nBe brief|tea\nBe long|tea", out: "TEA (1 calls)\nMILK (2 calls)\nTEA (2 calls)\nTEA (3 calls)" }],
       hidden: [{ stdin: "a|b\na|b\na|b", out: "B (1 calls)\nB (1 calls)\nB (1 calls)" }, { stdin: "a b|c\na|b c\na b|c", out: "C (1 calls)\nB C (2 calls)\nC (2 calls)" }],
@@ -764,13 +772,14 @@ Console.WriteLine($"{response.FinishReason}, {response.Usage?.OutputTokenCount} 
       page("Rules"),
       { table: { head: ["`FinishReason`", "What happened", "What to do"], rows: [
         ["`Stop`", "the model had finished", "use the answer"],
-        ["`Length`", "it reached `MaxOutputTokens` or the model's own limit", "the text is cut off: say so, or ask again with more room"],
-        ["`ContentFilter`", "the service held it back", "tell the user plainly; the same text will be held back again"],
+        ["`Length`", "it reached `MaxOutputTokens`, a limit the package set, or the model's own", "the text is cut off: say so, or ask again with more room"],
+        ["`ContentFilter`", "the service held it back, or the model refused", "tell the user plainly; the same request will probably end the same way"],
         ["`ToolCalls`", "it wants one of your methods run", "T3.7"],
         ["null", "the service did not say", "do not assume it finished"]
       ] } },
       { table: { head: ["What went wrong", "Try again?", "Why"], rows: [
-        ["429, a rate limit; 5xx; no connection", "yes, after a wait, a few times", "it may pass"],
+        ["429, a rate limit; 5xx; no connection", "yes, a few times, after a wait: as long as `Retry-After` says (T1.20)", "it may pass"],
+        ["402, or a 429 that says the credit or spending limit is used up", "no: tell whoever pays", "waiting a few seconds does not add credit"],
         ["no answer before your deadline", "yes, once or twice", "asking changes nothing on the server, but the first try may still be charged"],
         ["400: too long, or an option it does not accept", "no: change the request", "it fails the same way each time"],
         ["401, 403: the key", "no: tell whoever runs the app", "waiting does not mend a key"],
@@ -778,6 +787,7 @@ Console.WriteLine($"{response.FinishReason}, {response.Usage?.OutputTokenCount} 
       ] } },
       { ul: [
         "**`MaxOutputTokens` cuts; it does not shorten.** It protects your bill. To get a short answer, ask for one in the system message.",
+        "Some models **think** before they answer. You may not see that text, but it counts as output: it is charged, and it uses up the limit. A small limit can end in `Length` with no answer at all.",
         "The **context window** is the most tokens a model can take in one call: your messages, and on most services the answer too. A long chat outgrows it.",
         "Pass a `CancellationToken` to every call. Leaving the loop early (`break`, or a cancelled token) ends the request."
       ] },
@@ -811,7 +821,7 @@ catch (OperationCanceledException) when (stop.IsCancellationRequested)
 }` + LIB_STREAM),
       { ul: [
         "Stopping is not an error, so no error message. The half answer stays on the screen, marked as stopped.",
-        "What was written before the stop has been paid for."
+        "The question, and what was written before the stop, are still charged. The counts often come with the last piece, so a stopped stream may never report them."
       ] },
       { h: "How long is too long?" },
       run("patience", "a limit on the whole answer, or on the silence between pieces", C`IChatClient client = new ScriptedClient(messages => "A loop repeats a block.") { PieceMs = 200 };
@@ -890,7 +900,7 @@ record Price(decimal InPerMillion, decimal OutPerMillion)
     public decimal Of(UsageDetails usage) =>
         ((usage.InputTokenCount ?? 0) * InPerMillion + (usage.OutputTokenCount ?? 0) * OutPerMillion) / 1_000_000m;
 }` + LIB_STREAM),
-      { ul: [ "One call is a fraction of a penny. A thousand users asking every day are not.", "In a chat the input grows with each turn, because everything is sent again. PB3.6 works out by how much. Send only the newest turns that fit: the task *Keep what fits*." ] },
+      { ul: [ "One call is a fraction of a penny. A thousand users asking every day are not.", "In a chat the input grows with each turn, because everything is sent again. PB3.6 works out by how much. Send only the newest turns that fit: the task *Keep what fits*.", "The real `UsageDetails` has finer counts. `CachedInputTokenCount` is the part of the input the service had kept from before, often at a lower price; `ReasoningTokenCount` is the part of the output that was thinking. Both are already inside the two totals." ] },
       { h: "A budget that says no" },
       run("budget", "a wrapper that adds up the bill and stops at a limit", C`var model = new ScriptedClient(messages => "A loop repeats a block of code.");
 var client = new BudgetClient(model, limit: 30);
@@ -925,7 +935,7 @@ class BudgetClient(IChatClient inner, long limit) : IChatClient
     public IAsyncEnumerable<ChatResponseUpdate> GetStreamingResponseAsync(IEnumerable<ChatMessage> messages, ChatOptions? options = null, CancellationToken cancellationToken = default)
         => throw new NotSupportedException("This budget counts whole responses only.");
 }` + LIB_STREAM),
-      { ul: [ "The third call began under the limit and ended over it. Nobody knows an answer's length beforehand, so keep some room, and set `MaxOutputTokens`." ] },
+      { ul: [ "The third call began under the limit and ended over it. Nobody knows an answer's length beforehand, so keep some room, and set `MaxOutputTokens`.", "A call that was cancelled, or lost on the way back, is not in this sum and may still be charged. The provider's own page has the real bill." ] },
       { h: "The real library" },
       cs("Microsoft.Extensions.AI 11.1.0: a cache and a retrying client, run in a scratch project", C`using Microsoft.Extensions.AI;
 using Microsoft.Extensions.Caching.Distributed;
@@ -1205,7 +1215,7 @@ while ((line = Console.ReadLine()) is not null && line != "")
       starter: FITS + LIB,
       examples: [{ stdin: "20 6\nsystem: Be brief.\nuser: What is a list?\nassistant: It grows.\nuser: And an array?\nassistant: Its size is fixed.\nuser: Which is faster?", out: "system: Be brief.\nuser: And an array?\nassistant: Its size is fixed.\nuser: Which is faster?\n12 tokens, 2 dropped" }],
       hidden: [{ stdin: "17 6\nsystem: Be brief.\nuser: What is a list?\nassistant: It grows.\nuser: And an array?\nassistant: Its size is fixed.\nuser: Which is faster?", out: "system: Be brief.\nuser: Which is faster?\n5 tokens, 4 dropped" }, { stdin: "100 10\nsystem: Hi.\nuser: a b c", out: "system: Hi.\nuser: a b c\n4 tokens, 0 dropped" }, { stdin: "8 4\nsystem: Be very brief.\nuser: a b c d e", out: "system: Be very brief.\n3 tokens, 1 dropped" }],
-      rules: [uses(/ChatRole\.(Assistant|User)/, "Look at the role of the oldest message kept.")],
+      rules: [uses(/ChatRole\.(Assistant|User)|"(assistant|user)"/, "Look at the role of the oldest message kept.")],
       hints: ["int left = window - reserve - Count(history[0]); int start = history.Count;", "while (start > 1 && Count(history[start - 1]) <= left) { start--; left -= Count(history[start]); }", "if (start < history.Count && history[start].Role == ChatRole.Assistant) start++; then keep history[0] and everything from start on."],
       answer: FITS + C`
 int left = window - reserve - Count(history[0]);
@@ -1343,7 +1353,7 @@ record Homework(string Subject, string Title, int Minutes);`),
       ] },
       page("Rules"),
       { table: { head: ["Ask, in this order", "Who checks", "When the answer is no"], rows: [
-        ["Did the answer finish?", "`FinishReason` (T3.2)", "it was cut: allow more tokens; asking again changes nothing"],
+        ["Did the answer finish?", "`FinishReason` (T3.2)", "`Length`: allow more tokens; the same call would be cut again. `ContentFilter`: there may be no JSON to read"],
         ["Is it JSON?", "`JsonSerializer`", "`JsonException`"],
         ["Does it fit the type?", "`JsonSerializer` with **strict** options", "`JsonException`, naming the property"],
         ["Are the values allowed?", "your own code", "a list of what is wrong"],
@@ -1378,6 +1388,7 @@ foreach (string reply in replies)
         "`JsonSerializerOptions.Strict` came with .NET 10. It refuses a missing constructor parameter, a null where the type allows none, and a property the type does not have.",
         "It also wants the exact case of a name. `PropertyNamingPolicy` says the JSON names are camelCase.",
         "An **enum** is a list of allowed values that the compiler knows. `JsonStringEnumConverter` reads it as text, and `allowIntegerValues: false` refuses a bare number.",
+        "The converter has one gap. It takes `\"Physics, History\"` as two values joined, and gives a `Subject` that is on no list; `\"Maths, Physics\"` comes out as `Physics`. `Enum.IsDefined` in your own check finds the first, not the second.",
         "The message names the property, which is worth sending back to the model."
       ] },
       page("Variations"),
@@ -1472,7 +1483,8 @@ class HomeworkReader(IChatClient client, int tries)
       { ul: [
         "The second call holds the note, the bad reply and the reason. The reason alone would mean nothing: a model remembers nothing (T3.1).",
         "**Set a number of tries.** Each one costs money and time, and a model that cannot do it will not learn by the tenth.",
-        "`Reading` is either the work or the problem. The caller must deal with both, and the way out is plain: a person fills it in. The exact problem goes to the log, not to them."
+        "`Reading` is either the work or the problem. The caller must deal with both, and the way out is plain: a person fills it in. The exact problem goes to the log, not to them.",
+        "To stay short it does not look at `FinishReason`. A real one does that first (below)."
       ] },
       { h: "Leave room for \"it does not say\"" },
       run("maybe", "a nullable property is an honest answer", C`using System.Text.Json;
@@ -1530,7 +1542,7 @@ foreach (string reply in replies)
 }
 
 record Found(int Minutes, string Quote);`),
-      { ul: [ "Both replies pass every check of form. Only the note shows that the second was made up.", "A real quote does not prove the number was read properly. It does show a person where to look. T3.11 builds on this." ] },
+      { ul: [ "Both replies pass every check of form. Only the note shows that the second was made up.", "A real quote does not prove the number was read properly. It does show a person where to look. T3.11 builds on this.", "An empty quote is \"in\" every note, so refuse that too." ] },
       { h: "Cut off in the middle" },
       run("cutoff", "look at why it ended before you read it", C`using System.Text.Json;
 
@@ -1584,7 +1596,8 @@ class ScriptedClient(params string[] replies) : IChatClient
       txt("what it printed", "Homework { Subject = Maths, Title = Exercise 4B, Minutes = 40 }\nthe reply is not a Homework\nHomework { Subject = Maths, Title = , Minutes = 0 }\n{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"type\":\"object\",\"properties\":{\"subject\":{\"type\":\"string\",\"enum\":[\"Maths\",\"Physics\",\"History\"]},\"title\":{\"type\":\"string\"},\"minutes\":{\"description\":\"Whole minutes, 5 to 300\",\"type\":\"integer\"}},\"required\":[\"subject\",\"title\",\"minutes\"]}"),
       { ul: [
         "`GetResponseAsync<Homework>` makes the schema, sends it in `ChatOptions.ResponseFormat`, and gives a `ChatResponse<Homework>`. `TryGetResult` says whether the text could be read; `Result` throws when it could not.",
-        "**Look at the third line.** The reply left out `title` and `minutes`, and `TryGetResult` still said yes. It does not use strict options by itself. Pass yours, `GetResponseAsync<Homework>(note, strict)`, and it says no (tried in the same project). The values are still yours to check.",
+        "**Look at the third line.** The reply left out `title` and `minutes`, and `TryGetResult` still said yes. It does not use strict options by itself. Pass the ones from Rules, `GetResponseAsync<Homework>(note, Replies.Options)`, and it says no (tried in the same project). They need the enum converter: without it, the good reply is refused as well. The values are still yours to check.",
+        "It reads the first JSON value and ignores what follows, such as \"I hope that helps\". Words before the JSON still make it say no.",
         "The `[Description]` text went into the schema, so the model sees it. It is a hint, and nothing enforces it."
       ] },
       page("Under the hood"),
@@ -1749,7 +1762,7 @@ IChatClient client = new ScriptedClient(messages =>
 `;
   K.add({ tasks: {
     "T3.3-fit": { lesson: "T3.3", title: "Does it fit?", tier: "warm-up", minutes: 15, concepts: ["ai-check"],
-      statement: ["Each line is a model's reply. It should be JSON for a reminder, with a `title` and an `hour` from 0 to 23, and nothing else.", "Print `TITLE at HOUR` when it can be used. Otherwise print the first of these that is true: `not JSON`, `wrong shape` (a property missing, extra, null or of the wrong type), `empty title`, `no such hour`."],
+      statement: ["Each line is a model's reply. It should be JSON for a reminder, with a `title` and an `hour` from 0 to 23, and nothing else. Read it with options that start from `JsonSerializerOptions.Strict`.", "Print `TITLE at HOUR` when it can be used. Otherwise print the first of these that is true: `not JSON`, `wrong shape` (a property missing, extra, null or of the wrong type), `empty title`, `no such hour`."],
       starter: C`using System.Text.Json;
 
 `,
@@ -1780,11 +1793,11 @@ static string Judge(string reply, JsonSerializerOptions options)
 
 record Reminder(string Title, int Hour);` },
     "T3.3-repair": { lesson: "T3.3", title: "Ask again, but not for ever", tier: "core", minutes: 25, concepts: ["ai-repair", "ai-check"],
-      statement: ["Ask for a flashcard about a word: JSON with a `front` and a `back`, both not empty, the back at most 40 characters. The first line is how many tries there are, the second is the word. The other lines are the replies the starter's stand-in will give, one a call.", "Send a system message and the word. When a reply does not fit, print `try N: PROBLEM`, add the reply and a user message that says the problem, and ask again. PROBLEM is `not a card` (not JSON, or the wrong shape), `empty side` or `back too long`.", "When one fits, print `FRONT = BACK` and stop. When the tries run out, print `by hand: WORD`. The stand-in complains if the conversation is not sent whole."],
+      statement: ["Ask for a flashcard about a word: JSON with a `front` and a `back`, both not empty, the back at most 40 characters. The first line is how many tries there are, the second is the word. The other lines are the replies the starter's stand-in will give, one a call.", "Send a system message and the word. When a reply does not fit, print `try N: PROBLEM`, add the reply and a user message that says the problem, and ask again. PROBLEM is `not a card` (not JSON, or the wrong shape: catch `JsonException`), `empty side` or `back too long`.", "When one fits, print `FRONT = BACK` and stop. When the tries run out, print `by hand: WORD`. The stand-in complains if the conversation is not sent whole."],
       starter: PAIRS + LIB,
       examples: [{ stdin: "3\nrecursion\nHere is your card!\n{\"front\":\"recursion\",\"back\":\"\"}\n{\"front\":\"recursion\",\"back\":\"a method that calls itself\"}", out: "try 1: not a card\ntry 2: empty side\nrecursion = a method that calls itself" }],
       hidden: [{ stdin: "2\nstack\n{\"front\":\"stack\",\"back\":\"a pile of things where the last one in is the first one out\"}\n{\"front\":\"stack\"}\n{\"front\":\"stack\",\"back\":\"last in, first out\"}", out: "try 1: back too long\ntry 2: not a card\nby hand: stack" }, { stdin: "3\nqueue\n{\"front\":\"queue\",\"back\":\"first in, first out\"}", out: "queue = first in, first out" }, { stdin: "1\nheap\nnull", out: "try 1: not a card\nby hand: heap" }],
-      rules: [uses(/AddMessages\s*\(|ChatRole\.Assistant/, "Add the bad reply to the conversation before you ask again."), uses(/JsonException/, "Catch JsonException.", "catch")],
+      rules: [uses(/AddMessages\s*\(|ChatRole\.Assistant|\.Messages\b/, "Add the bad reply to the conversation before you ask again."), uses(/JsonException/, "Catch JsonException.", "catch")],
       hints: ["List<ChatMessage> messages = [system, new ChatMessage(ChatRole.User, word)]; for (int attempt = 1; attempt <= tries; attempt++) { … }", "Write static string? Problem(string reply, out Card? card): null when the card can be used. It holds the try and catch and the two checks.", "messages.AddMessages(response); messages.Add(new ChatMessage(ChatRole.User, $\"That does not fit: {problem}. JSON only.\"));"],
       answer: PAIRS + C`
 List<ChatMessage> messages =
@@ -1826,7 +1839,7 @@ string reply = Console.ReadLine() ?? "";
 `,
       examples: [{ stdin: "A stack is last in, first out. A queue is first in, first out.\n{\"cards\":[{\"front\":\"Stack\",\"back\":\"last in, first out\",\"quote\":\"a stack is last in\"},{\"front\":\"Heap\",\"back\":\"a tree\",\"quote\":\"a heap is a tree\"},{\"front\":\"Queue\",\"back\":\"first in, first out\"},{\"front\":\"stack\",\"back\":\"a pile\",\"quote\":\"A stack\"}]}", out: "Stack = last in, first out\ncard 2 left out: quote is not in the note\ncard 3 left out: wrong shape\ncard 4 left out: repeated\nkept 1 of 4" }],
       hidden: [{ stdin: "Tea is hot.\nHere are some cards.", out: "no cards" }, { stdin: "Tea is hot.\n{\"cards\":[]}", out: "kept 0 of 0" }, { stdin: "Tea is hot.\n{\"cards\":[7,{\"front\":\"Tea\",\"back\":\"hot\",\"quote\":\"TEA IS\"},null]}", out: "card 1 left out: wrong shape\nTea = hot\ncard 3 left out: wrong shape\nkept 1 of 3" }],
-      rules: [uses(/JsonElement/, "Read the rows as JsonElement first, so one bad row does not lose the rest.")],
+      rules: [uses(/JsonElement|EnumerateArray|JsonArray/, "Read the rows as JsonElement first, so one bad row does not lose the rest.")],
       hints: ["record Reply(List<JsonElement> Cards); record Card(string Front, string Back, string Quote); and the strict options with camelCase names.", "foreach (JsonElement row in reply.Cards) { try { card = row.Deserialize<Card>(options); } catch (JsonException) { } … }", "var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase); a card is repeated when seen.Add(card.Front) is false. Add only after the quote was found."],
       answer: C`using System.Text.Json;
 
@@ -1886,7 +1899,7 @@ record Card(string Front, string Back, string Quote);` }
           label: k[1] + " from " + lo + " to " + hi, params: [k[1], String(lo), String(hi)],
           starter: top + rec,
           cases: [{ stdin: [j(a), j(b), "about " + a].join("\n"), out: [o(a), o(b), "no"].join("\n") }, { stdin: [j(lo), j(hi), j(lo - 1), "{}"].join("\n"), out: [o(lo), o(hi), o(lo - 1), "no"].join("\n") }],
-          rules: [uses(/JsonException/, "Catch JsonException.")],
+          rules: [uses(/JsonException|\bcatch\b/, "Catch JsonException.")],
           hint: "try { Reply? reply = JsonSerializer.Deserialize<Reply>(line, strict); … } catch (JsonException) { … }",
           answer: top + "string? line;\nwhile ((line = Console.ReadLine()) is not null && line != \"\")\n{\n    try\n    {\n        Reply reply = JsonSerializer.Deserialize<Reply>(line, strict) ?? throw new JsonException();\n        Console.WriteLine(reply." + k[0] + " is >= " + lo + " and <= " + hi + " ? $\"use {reply." + k[0] + "}\" : \"out of range\");\n    }\n    catch (JsonException)\n    {\n        Console.WriteLine(\"no\");\n    }\n}" + rec };
       } },
