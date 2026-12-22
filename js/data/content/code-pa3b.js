@@ -73,7 +73,7 @@ print(f"95% interval {rate - 1.96 * se:.3%} to {rate + 1.96 * se:.3%}")`),
         "The mean of True and False is the share that are True.",
         "For a share p, the standard error is √(p(1 − p) / n).",
         "The stated 1% is inside the interval. The data agrees with the claim.",
-        "A million pulls is quick because NumPy does the loop. A Python loop that long would pass the app's limit on lines run."
+        "A million pulls is quick because NumPy does the loop. A Python loop that long would go over the app's limit on lines run."
       ] },
       { h: "How long until a rare?" },
       { ul: [ "The **wait** is the number of pulls from one rare to the next, counting the rare one." ] },
@@ -654,7 +654,8 @@ streamlit run page.py --server.address localhost`),
 
   URL: http://localhost:8501`),
       { ul: [
-        "Open that address. `localhost` means this computer, and 8501 is Streamlit's usual port.",
+        "The first time you use Streamlit, it asks for an email address before this. Leave it blank and press Enter.",
+        "Open the address. `localhost` means this computer, and 8501 is Streamlit's usual port.",
         "Leave `--server.address localhost` out, and other devices on your network may be able to open the page too.",
         "Save a change to the file, and the page offers to rerun. Ctrl + C in the terminal stops it.",
         "Streamlit sends usage statistics to its makers unless you add `--browser.gatherUsageStats false`."
@@ -1161,13 +1162,13 @@ se = sqrt(p1 * (1 - p1) / n1 + p2 * (1 - p2) / n2)
 low, high = gap - 1.96 * se, gap + 1.96 * se
 print(f"gap {100 * gap:.1f} points, 95% interval {100 * low:.1f} to {100 * high:.1f}")
 
-visits = 1000        # a month at this clinic
+visits = 1000        # about five months at this clinic
 print(f"in {visits} visits: about {visits * gap:.0f} fewer missed,")
 print(f"perhaps as few as {visits * low:.0f} or as many as {visits * high:.0f}")`),
       { ul: [
         "Turn the interval into something the reader can picture: visits, hours, pounds.",
         "If the interval includes 0, the finding is \"no clear difference\". Say that first, just as plainly.",
-        "The formula treats each visit as independent. If a few people book often, the true range is wider. That is a limit to state."
+        "The formula treats each visit as independent. That is fair here, because chance chose visit by visit. If it had chosen **people**, and a few booked often, the true range would be wider."
       ] },
       { h: "One chart, one claim" },
       STORY,
@@ -1480,7 +1481,9 @@ print(f"Based on {n1 + n2} people.")` }
 
   K.add({ cards: {
     "pa37-headline": { lesson: "PA3.7", kind: "write", concepts: ["da-headline"], vary: function (r) {
-      var a = pick(r, [20, 40, 60, 80]), b = a + pick(r, [-0.5, -0.25, 0.25, 0.5]) * a, up = b > a;
+      var a = pick(r, [20, 40, 60, 80]), b = a + pick(r, [-0.5, -0.25, 0.25, 0.5]) * a, up;
+      if (b > 100) b = a / 2;   /* a share cannot pass 100% */
+      up = b > a;
       var head = "before, after = " + a / 100 + ", " + b / 100 + "\n";
       return { prompt: "Two shares. Print the change in percentage points, then the change as a share of the start, as whole numbers with `more` or `fewer`, such as `4 points fewer` and `10% fewer`.", starter: head,
         cases: [{ stdin: "", out: Math.abs(b - a) + " points " + (up ? "more" : "fewer") + "\n" + Math.round(100 * Math.abs(b - a) / a) + "% " + (up ? "more" : "fewer") }],
@@ -1996,7 +1999,7 @@ date,subject,forecast,recalled
     fs: TERM,
     quiz: [
       { q: "`df.drop_duplicates()` is run before the text is tidied. `Maths` and `maths ` in two copies of one row…", opts: ["count as one row", "stop the program", "stay as two rows", "both disappear"], ans: 2, lesson: "PA1.5", why: "They are different text. Tidy first, then look for repeats." },
-      { q: "You group by week, and nothing was studied in half term. That week…", opts: ["is missing until you add it", "shows as a total of 0", "shows as NaN, for no value", "is joined to the week before it"], ans: 0, lesson: "PA1.8", why: "groupby only knows the weeks it meets. Reindex over every week, with 0 for none." },
+      { q: "You use `groupby` on the Monday of each session, and nothing was studied in half term. That week…", opts: ["is missing until you add it", "shows as a total of 0", "shows as NaN, for no value", "is joined to the week before it"], ans: 0, lesson: "PA1.8", why: "groupby only knows the weeks it meets. Reindex over every week, with 0 for none." },
       { q: "Of 100 cards, 80 were recalled. A rough 95% interval for the true share is…", opts: ["79% to 81%", "60% to 100%", "76% to 84%", "72% to 88%"], ans: 3, lesson: "PA3.5", why: "1.96 × √(0.8 × 0.2 / 100) is about 0.08." },
       { q: "Within each subject, more time goes with better marks. All together, r is close to 0. Why?", opts: ["The sums must be wrong somewhere", "The subject with most time has the lowest marks", "There are too many marks for one r to be worked out", "r cannot be used twice on one set"], ans: 1, lesson: "PA3.4", why: "The subject is a confounder. Compare like with like: one subject at a time." },
       { q: "The best first line for a summary is…", opts: ["what you found, with its number", "how the three files were cleaned", "which library you used", "the limits of the data"], ans: 0, lesson: "PA3.7", why: "The finding first. The rest supports it." }

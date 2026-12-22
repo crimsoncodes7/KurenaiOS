@@ -269,7 +269,7 @@ print(inside.sum(), "of", len(hours))`, "", L),
       ] } },
       page("Connections"),
       { ul: [
-        "**Maths Statistics:** the distribution of the sample mean in the normal hypothesis test is this standard error. Sampling methods, such as simple random and stratified, are there to avoid bias.",
+        "**Maths Statistics:** in the normal hypothesis test, the standard deviation of the sample mean is this standard error. Sampling methods, such as simple random and stratified, are there to avoid bias.",
         "**Back:** PY3.7 random numbers, axes and masks.",
         "**Next:** PA3.2 asks whether two samples really differ."
       ] },
@@ -514,7 +514,7 @@ for shift in [0, 1, 2]:
       { ul: [
         "With groups this small you can try **every** split, so no random numbers are needed for p. `picks[0]` is the real one.",
         "No real difference: about 5% false alarms.",
-        "A real difference of one standard deviation: found only about a quarter of the time. \"Not significant\" was usually a miss."
+        "A real difference of one standard deviation: found only about a quarter of the time. The rest were misses, so \"not significant\" did not mean \"no difference\"."
       ] },
       { h: "How large is it?" },
       { ul: [
