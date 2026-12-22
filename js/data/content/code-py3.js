@@ -249,7 +249,7 @@ import statistics
 
 print(statistics.mean([1, 2, 3]))`, "", { "statistics.py": "# my notes on averages\n" }),
       page("Connections"),
-      { ul: [ "**Back:** B1 and B2 — a project file, and packages it names.", "**Next:** PY3.2 lays out the whole project.", "**Later:** the machine-learning track installs NumPy, scikit-learn and PyTorch this way." ] },
+      { ul: [ "**Back:** B.3 — a project file, and the packages it names.", "**Next:** PY3.2 lays out the whole project.", "**Later:** the machine-learning track installs NumPy, scikit-learn and PyTorch this way." ] },
       page("Good practice"),
       { ul: [ "Add only what you use, and remove it when you stop: `uv remove`.", "Check a package's name letter by letter: copies with nearly the same name are a real attack.", "Put `.venv/` in `.gitignore` on the first day." ] },
       page("Practise"),
@@ -378,7 +378,7 @@ print(shop.stock)`, "", Object.assign({ "shop/stock.py": "items = []\n" }, SHOP)
       run("pit-rel", "main.py is not inside a package", P`
 from .shop import total`, "", SHOP),
       page("Connections"),
-      { ul: [ "**Back:** PY1.10 — modules and the `__main__` guard. B2 — solutions and projects.", "**Next:** PY3.3 fills the `tests` folder.", "**Later:** PY3.8 lays out the gradebook this way." ] },
+      { ul: [ "**Back:** PY1.10 — modules and the `__main__` guard. B.3 — solutions and projects.", "**Next:** PY3.3 fills the `tests` folder.", "**Later:** PY3.8 lays out the gradebook this way." ] },
       page("Good practice"),
       { ul: [ "Start with one file; make a package when it stops fitting on a screen or two.", "Name modules for what they hold: `marks.py`, not `utils.py`.", "Keep `print` and `input` in `main`, and return values everywhere else. Those parts can be tested." ] },
       page("Practise"),
