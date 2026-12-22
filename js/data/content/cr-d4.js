@@ -20,21 +20,22 @@
       { t: "Take the hue away", blocks: [
         { p: "A colour has a hue (red, green, blue) and a value: how light or dark it is. Hue gives the mood. Value does the reading." },
         { p: "To see value on its own, turn the page black and white. Whatever disappears was relying on hue." },
-        { pair: { before: "A green title, #2F7F3A, on a red page, #C93A3A.", after: "A white title, #FFFFFF, on the same red page.", why: "Red and green look as different as two colours can. In black and white they are the same grey, and the title vanishes. White stays readable." } },
+        { pair: { before: "A green title, #2F7F3A, on a red page, #C93A3A.", after: "A white title, #FFFFFF, on the same red page.", why: "Red and green look as different as two colours can. In black and white they are almost the same grey, and the title vanishes. White stays readable." } },
         { p: "The first pair has a contrast of 1.02 : 1, which is almost none. The second has 5.06 : 1." },
+        { p: "A code such as #C93A3A names one exact colour: a # and six letters or numbers. To see a colour in this unit, type its code into the colour box of your design app." },
         { callout: { t: "This lesson's skill", body: "Text that reads because it is much lighter or much darker than what is behind it." } }
       ] },
       { t: "The number", blocks: [
         { p: "A contrast ratio compares how light two colours are. It runs from 1 : 1 (the same) to 21 : 1 (black on white)." },
         { p: "The targets come from WCAG, the guidelines most websites and apps are checked against. Level AA is the usual one to aim for." },
         { list: ["Text: 4.5 : 1 or more (AA).", "Large text: 3 : 1 or more (AA).", "The shape of a button or an icon against its background: 3 : 1 or more (AA).", "The stricter level, AAA: 7 : 1 for text, 4.5 : 1 for large text."] },
-        { ex: { label: "Greys on white, #FFFFFF", text: "#000000 on #FFFFFF is 21 : 1. AAA.\n#595959 on #FFFFFF is 7.0 : 1. Just AAA.\n#767676 on #FFFFFF is 4.54 : 1. Just AA.\n#949494 on #FFFFFF is 3.03 : 1. Large text only.\n#AAAAAA on #FFFFFF is 2.32 : 1. No text at all.", note: "#767676 is about as light as grey text on white can go. A pale, elegant grey is the most common way to make a page hard to read." } },
+        { ex: { label: "Greys on white, #FFFFFF", text: "#000000 on #FFFFFF is 21 : 1. AAA.\n#595959 on #FFFFFF is 7.0 : 1. Just AAA.\n#767676 on #FFFFFF is 4.54 : 1. Just AA.\n#949494 on #FFFFFF is 3.03 : 1. Large text only.\n#AAAAAA on #FFFFFF is 2.32 : 1. No text at all.", note: "#767676 is about as light as grey text on white can go. A pale, elegant grey is a very common way to make a page hard to read." } },
         { callout: { t: "Don't round up", body: "#777777 on #FFFFFF is 4.48 : 1. That isn't 4.5, so it doesn't pass." } }
       ] },
       { t: "How large is large?", blocks: [
         { p: "Large text has thicker strokes, so it needs less contrast. WCAG counts text as large from 24 pixels, or from about 19 pixels if it is bold, at the size people SEE it." },
         { p: "A post is made big and shown small. On a phone 390 wide, a 1080-wide post shrinks to about a third:" },
-        { list: ["Text of size 28 is seen at about 10.", "Text of size 48 is seen at about 17.", "To be seen at 24, it has to be about 66 on your page."] },
+        { list: ["Text of size 28 is seen at about 10.", "Text of size 48 is seen at about 17.", "To be seen at 24, it has to be about 67 on your page."] },
         { pair: { before: "\"It's size 36, so 3 : 1 will do.\"", after: "\"It's size 36 on a post, so people will see it at 13. It needs 4.5 : 1.\"", why: "The size on your screen while you work isn't the size it is read at." } },
         { callout: { t: "The easy rule", body: "Give every word 4.5 : 1. Then you never need to work out which text is large." } }
       ] },
@@ -54,12 +55,12 @@
         { pair: { before: "White words across a photo of a bright, busy street.", after: "White words on a solid dark strip along the bottom of the photo.", why: "Now you are checking one colour on one colour, and it passes everywhere." } }
       ] },
       { t: "How to check a pair", blocks: [
-        { steps: ["Select the text and write down its colour code: six letters and numbers after a #.", "Do the same for what is directly behind it.", "Type both codes into a contrast checker. There are many free ones on the web, and some design apps have one built in.", "Read the number. Under 4.5? Move the TEXT's lightness further from the background's, and check again.", "At the end, turn a copy of the page black and white, and try to read every word."] },
+        { steps: ["Select the text and write down its colour code.", "Do the same for what is directly behind it.", "Type both codes into a contrast checker. There are many free ones on the web, and some design apps have one built in.", "Read the number. Under 4.5? Move the TEXT's lightness further from the background's, and check again.", "At the end, turn a copy of the page black and white, and try to read every word."] },
         { ex: { label: "A notice on pale yellow, before", text: "Title: #FFC300 on #FFF3B0 is 1.43 : 1\nDate: #8FBF9F on #FFF3B0 is 1.85 : 1\nDetails: #B0B0B0 on #FFF3B0 is 1.93 : 1", note: "Soft and pretty, and almost unreadable." } },
         { ex: { label: "The same notice, after", text: "Title: #7A5200 on #FFF3B0 is 6.16 : 1\nDate: #2E6B45 on #FFF3B0 is 5.66 : 1\nDetails: #5A5A5A on #FFF3B0 is 6.14 : 1", note: "Still a golden title, a green date and a grey line. Only the lightness moved, and everything passes AA." } }
       ] },
       { t: "Material for the studies", blocks: [
-        { p: "Study a is a drill in the app. It asks for 4.5 : 1 for the text and 3 : 1 for the accent, and shows both numbers as you move the sliders." },
+        { p: "Study a is a drill in the app. It asks for 4.5 : 1 for the text and 3 : 1 for the accent, and shows both numbers as you move the sliders. The words on the accent button don't count yet: they need more than 3 : 1, and the next lesson deals with them." },
         { ex: { label: "D4.1·b · Four pairs that fail", text: "Page: 1080 by 1080. Four strips, each 1080 wide and 270 high. On each one write \"The doors open at seven\" (size 48, one plain typeface).\n\nStrip 1: text #9AA5B1 on #F4F6F8 is 2.31 : 1\nStrip 2: text #5B6B2F on #1E2614 is 2.67 : 1\nStrip 3: text #C98BB9 on #FBEAF5 is 2.31 : 1\nStrip 4: text #3F6FB0 on #17263F is 2.97 : 1\n\nChange the TEXT only. Keep its hue, and move it darker or lighter until it passes 4.5 : 1. Write the new code and the new ratio at the right of each strip.\n\nOne done for you: #F28C28 on #FFFFFF is 2.45 : 1. The same orange made darker, #B85C00 on #FFFFFF, is 4.60 : 1.", note: "Two of the strips are light and two are dark, so two texts go darker and two go lighter." } },
         { ex: { label: "D4.1·c · Grey first", text: "Page: 1080 by 1080. Lay it out like this, margins 64:\nLantern Walk (size 96, bold)\nFriday, when it gets dark (size 40, bold)\nMeet at the boathouse. Bring a jar and a candle, or make a lantern with us from six. (size 28)\nA box 952 wide and 200 high at the bottom, with a button on it: 300 wide, 88 high, saying Save me a jar (size 28, bold)\n\nUse only these four: #1F1F1F, #595959, #D9D9D9 and #FFFFFF. Their contrasts:\n#1F1F1F on #FFFFFF is 16.48 : 1\n#1F1F1F on #D9D9D9 is 11.68 : 1\n#595959 on #FFFFFF is 7.0 : 1\n#595959 on #D9D9D9 is 4.96 : 1\n#1F1F1F on #595959 is 2.35 : 1\n#D9D9D9 on #FFFFFF is 1.41 : 1", note: "Choose a grey for each of the seven parts: the page, the title, the date, the details, the box, the button and its label. A ratio is the same whichever of the two is behind." } }
       ] },
@@ -74,19 +75,19 @@
     flashcards: [
       ["What is a colour's value?", "How light or dark it is, whatever its hue."],
       ["How can you see the values on a page without the hues?", "Turn a copy of the page black and white. Anything that disappears was relying on hue."],
-      ["What does a contrast ratio of 1 : 1 mean, and what is the highest there is?", "1 : 1 means equally light: no contrast. The highest is 21 : 1, black on white."],
-      ["Which WCAG level asks for 4.5 : 1 for ordinary text, and what does AAA ask for?", "AA asks for 4.5 : 1. AAA asks for 7 : 1."],
+      ["What does a contrast ratio of 1 : 1 mean?", "The two colours are equally light, so there is no contrast. The scale runs up to 21 : 1, black on white."],
+      ["What contrast does WCAG's stricter level, AAA, ask for in ordinary text?", "7 : 1. (The usual target, AA, asks for 4.5 : 1.)"],
       ["From what size does WCAG count text as large?", "From 24 pixels, or about 19 pixels if it is bold, at the size it is seen."],
-      ["A coloured text fails the contrast check on a white page. What do you change, and what do you keep?", "Make it darker and keep its hue. Turning the hue barely moves the ratio."],
+      ["A coloured text fails the contrast check on a white page. How do you fix it without giving up the colour?", "Make it darker and keep its hue."],
       ["Why does white text usually fail on bright orange or yellow?", "They are light colours, however strong they look. They need dark text."],
-      ["Why is a mid-grey background hard to design on?", "Nothing is far from it. On #777777 even white and black only reach about 4.5 and 4.7 : 1."],
+      ["Why is a mid-grey background hard to design on?", "Nothing is far from it. On #777777, white text reaches only 4.48 : 1 and black only 4.69 : 1."],
       ["How do you make words readable on a busy photo?", "Put a flat strip behind them, or move them to a part of the photo that is one even tone."]
     ]
   };
   CR.lesson({ id: "D4.1", unit: "D4", title: "Value first", min: 40, skill: "text that is light enough or dark enough to read",
     studies: [
       { id: "a", t: "Lightness only", min: 8, tool: "drill:palette",
-        give: "Two briefs, each with a muddy background, text and accent whose hues are already chosen", vary: "The three LIGHTNESS sliders and nothing else, until the text reaches 4.5 : 1 and the accent 3 : 1. Leave every hue slider where it is" },
+        give: "Two briefs, each with a muddy background, text and accent whose hues are already chosen", vary: "The three LIGHTNESS sliders and nothing else, until the text reaches 4.5 : 1 and the accent 3 : 1. Leave every hue slider where it is, and ignore the words on the accent button for now" },
       { id: "b", t: "Four pairs that fail", min: 14, tool: "outside",
         give: "Four strips of text whose colours fail the contrast check, with their codes and ratios on the notes page \"Material for the studies\"", vary: "The LIGHTNESS of the four texts, in " + FREE + ", with the hue kept, until each passes 4.5 : 1 on its strip. Write each new code and ratio beside it, then save the page as a picture and add it here" },
       { id: "c", t: "Grey first", min: 16, tool: "outside",
@@ -109,12 +110,12 @@
       { t: "An accent works because it is rare", blocks: [
         { ex: { label: "The accent everywhere", text: "Red title. Red line under it. Red date. Red star. Red box round the picture. Red button.", note: "Six red things. Where should you press? The button is only one more red thing." } },
         { ex: { label: "The accent once", text: "Dark title. Dark date. Plain picture. Red button.", note: "One red thing. Nobody has to look for it." } },
-        { p: "A common rule of thumb is about 60% background, 30% text and quiet areas, 10% accent. Treat 10% as a ceiling, not a target. On a page with a lot of empty space, one small button is plenty." },
+        { p: "A rule of thumb borrowed from decorating rooms: about 60% main colour, 30% second colour, 10% accent. Treat the 10% as a ceiling, not a target. On a page with a lot of empty space, one small button is plenty." },
         { list: ["One accent job on a page: the thing to press, OR the date, OR the price.", "Two at the very most, and only if they say the same thing.", "If the accent isn't getting noticed, take it away from something else. Don't make it brighter."] },
         { callout: { t: "Test it", body: "Look away, look back, and notice where your eye lands. If it isn't on the accent, something else is competing with it." } }
       ] },
       { t: "Choose them in order", blocks: [
-        { steps: ["Read the brief. Is this a light page or a dark one?", "Choose the background: clearly light or clearly dark, with only a little colour in it.", "Choose the text from the other end. Give it a hint of the background's hue, so that the two feel related.", "Choose an accent whose hue is NOT the background's. Move its lightness until it passes.", "Write down the codes, the jobs and the ratios."] },
+        { steps: ["Read the brief. Is this a light page or a dark one?", "Choose the background: clearly light or clearly dark, with only a little colour in it.", "Choose the text from the other end. Give it a hint of the background's hue, so that the two feel related.", "Choose an accent whose hue is clearly different from the background's: that is the simplest way to make it stand out. Move its lightness until it passes.", "Write down the codes, the jobs and the ratios."] },
         { pair: { before: "Background pure white, text pure black, accent pure blue.", after: "Background #F2F5EC, text #25352A, accent #A63D74.", why: "Nothing is wrong with the first, but it says nothing either. In the second, the pale green and the dark green belong together, and the plum stands out from both." } },
         { p: "Its ratios: #25352A on #F2F5EC is 11.75 : 1, and #A63D74 on #F2F5EC is 5.38 : 1. Both pass AA for any text." },
         { callout: { t: "A dark page works the same way", body: "Swap the ends: a very dark background, pale text, and an accent that is LIGHTER than you expect. Deep reds and blues sink into a dark page." } },
@@ -130,14 +131,14 @@
       ] },
       { t: "Fit the brief", blocks: [
         { p: "Three things about a palette carry its mood:" },
-        { list: ["Light or dark: a light page feels like daytime, a dark one like evening.", "Warm or cool: oranges and reds feel close, blues and greens feel further off.", "Strong or muted: strong colours are loud, greyed ones are calm."] },
+        { list: ["Light or dark: a light page feels like daytime, a dark one like evening.", "Warm or cool: oranges and reds often feel close, blues and greens further off.", "Strong or muted: strong colours are loud, greyed ones are calm."] },
         { ex: { label: "One page, two briefs", text: "A spring plant sale\nBackground #F2F5EC, text #25352A, accent #A63D74\n#25352A on #F2F5EC is 11.75 : 1\n#A63D74 on #F2F5EC is 5.38 : 1\n \nAn evening of ghost stories\nBackground #1B1A22, text #D9D4E3, accent #8FD0B4\n#D9D4E3 on #1B1A22 is 11.89 : 1\n#8FD0B4 on #1B1A22 is 9.73 : 1", note: "The same layout and the same three jobs. Only the codes change, and nobody would mix up the two pages." } },
         { p: "Colours don't have fixed meanings. Red can say sale, danger, luck or love, depending on where you are and what is next to it. So start from the brief, not from a list of what colours \"mean\"." },
         { callout: { t: "Steal the hue", body: "If the page has a photo, pick the accent's hue from something small in it: a scarf, a sign. Then fix its lightness until it passes." } }
       ] },
       { t: "More room without more colours", blocks: [
         { p: "Sometimes three feel too few. Before you add a hue, make a lighter or darker version of one you already have." },
-        { ex: { label: "Two helpers for the brick palette", text: "Quiet text: #6E655A, the brown made lighter, for small details\nPanel: #F0E4CE, the off-white made darker, for a box behind something\n \n#6E655A on #FBF6EC is 5.31 : 1\n#2E2A25 on #F0E4CE is 11.33 : 1\n#6E655A on #F0E4CE is 4.55 : 1\n#B4472E on #F0E4CE is 4.30 : 1", note: "Look at the last one. The brick red passes on the page (5.02) and just misses for text on the panel. As a button shape it is still fine, because a shape needs 3." } },
+        { ex: { label: "Two helpers for the brick palette", text: "Quiet text: #6E655A, the brown made lighter, for small details\nPanel: #F0E4CE, the off-white made darker, for a box behind something\n \n#6E655A on #FBF6EC is 5.31 : 1\n#2E2A25 on #F0E4CE is 11.32 : 1\n#6E655A on #F0E4CE is 4.55 : 1\n#B4472E on #F0E4CE is 4.30 : 1", note: "Look at the last one. The brick red passes on the page (5.02) and just misses for text on the panel. As a button shape it is still fine, because a shape needs 3." } },
         { p: "So a palette with helpers has more pairs to check. Check each pair where you actually use it." },
         { list: ["Three jobs and up to two helpers is a full palette.", "A helper has a job too: quiet, or panel.", "If a helper is only used once, try the page without it."] }
       ] },
@@ -175,8 +176,8 @@
       { id: "c", t: "New brief, same page", min: 18, tool: "outside",
         give: "Your page from \"Cast the colours\", with every part's job already decided, and four briefs to choose from on the notes page \"Material for the studies\"", vary: "The three colour CODES only, in " + FREE + ", to suit the brief you choose. Text and accent both pass 4.5 : 1 on the background. Write the brief and the two ratios under it, save it as a picture and add it here" }
     ],
-    check: { skill: "Each colour has a job, and the accent is rare", rows: ["Can you say each colour's job in one word?", "Is the accent on one thing, or two at the most?"],
-      good: "The colours may be safe, or a little dull. That is fine. Pass if a friend could say what each colour is for, and your eye goes to the accent. Ignore whether it is fashionable, and how exciting the layout is.",
+    check: { skill: "Each colour has a job, and the accent is rare", rows: ["Can you say each colour's job in one word, and does it have the contrast that job needs?", "Is the accent on one thing, or two at the most?"],
+      good: "The colours may be safe, or a little dull. That is fine. Pass if a friend could say what each colour is for, every word clears 4.5 : 1 on what is behind it, and your eye goes to the accent. Ignore whether it is fashionable, and how exciting the layout is.",
       ignore: IGNORE } });
 
   /* ================= D4.3 · Colour never works alone ================= */
@@ -204,7 +205,7 @@
         { callout: { t: "Icons need care", body: "A tick and a cross are widely known. A leaf, a drop or a bolt isn't: people have to guess. If you made the icon up, put a word next to it." } }
       ] },
       { t: "Charts and maps", blocks: [
-        { p: "Charts break this rule most often, because a key at the side is the usual way to explain the lines." },
+        { p: "Charts often break this rule, because a key at the side is the usual way to explain the lines." },
         { ex: { label: "Four lines on one chart", text: "Mon to Thu, visitors to four stalls\nBread #2B6CB0 · Plants #B8442A · Books #3B7A2A · Toys #7B4FB5\nThe key is a row of four small squares under the chart.", note: "In black and white these four are nearly the same grey. Even in colour, your eye has to go back and forth between a line and the key." } },
         { ex: { label: "The same chart, with its names on", text: "Each line has its name at its right-hand end: Bread, Plants, Books, Toys.\nThe name is in the line's own colour.\nThere is no key.", note: "Now the PLACE of the word does the work. The colour ties the word to the line." } },
         { list: ["Write the name on the line, the bar or the slice, or right beside it.", "If the names won't fit, use different line styles: solid, dashed, dotted.", "On a map, give each kind of place its own shape as well as its own colour.", "If one line matters most, make it thick and dark, and the rest thin and grey."] }
@@ -212,12 +213,12 @@
       { t: "The grey test", blocks: [
         { steps: ["Take a screenshot or save a copy of the page.", "Turn the copy black and white with the photo editor on your phone or computer.", "Point at each thing that had a meaning. Say the meaning out loud.", "If you have to think, or remember the colour, give it a partner.", "Test the new version again."] },
         { ex: { label: "A homework list, in grey", text: "French essay\nChemistry questions\nHistory reading\nMaths sheet", note: "In colour, two of these were red for late. In grey, nothing is late. The meaning is gone." } },
-        { ex: { label: "With a partner, in grey", text: "Late: French essay\nLate: Chemistry questions\n \nHistory reading, for Thursday\nMaths sheet, for Friday", note: "One word and one gap. You could print it on anything." } },
+        { ex: { label: "With a partner, in grey", text: "Late: French essay\nLate: Chemistry questions\n \nHistory reading\nMaths sheet", note: "One word and one gap. You could print it on anything." } },
         { callout: { t: "A strict test, on purpose", body: "Most colour-blind people do see colours, only some pairs look alike to them. Grey removes every hue, so a page that keeps its meaning in grey isn't leaning on any of them." } },
         { p: "One more thing grey won't show you: to some people, reds look darker than they do to you. Red text on black is risky even when the number passes." }
       ] },
       { t: "Don't throw the colour out", blocks: [
-        { p: "It is tempting to finish this lesson with a grey page. Don't. Colour is the fastest signal there is for the people who can see it." },
+        { p: "It is tempting to finish this lesson with a grey page. Don't. Colour is one of the fastest signals there is, for the people who can see it." },
         { pair: { before: "A list of rooms with words only: Free, Closed, Free, Booked, Free.", after: "The same words, each with a dot in its colour and a shape of its own.", why: "With words alone you read every line. With both, most people find a free room at a glance, and everyone can check." } },
         { list: ["Words carry the meaning.", "Shape and place back it up.", "Colour makes it fast."] },
         { p: "It fits the last lesson too. Red, amber and green on a board are three jobs, not three accents: each of them means one thing, everywhere on the page." },
