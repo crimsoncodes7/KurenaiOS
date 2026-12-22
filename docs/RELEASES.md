@@ -17,7 +17,7 @@ the service-worker version). Git holds the rest.
   (`20261019000001`, 19 October 2026), live since the Money and Goals release.
 - PREPARED, NOT DEPLOYED: sw `kos-code-25` (branch `feat/code-python`; no
   merge, tag or deploy yet, and the date and address are written in then).
-  smoke256, gate 235, invariants 104–106, 110, 89b and 168:
+  smoke255 and 256, gate 236, invariants 37, 104–106, 110, 89b and 168:
   **Python, AI in .NET and advanced C#.** 105 lessons, each checked by an agent
   that did not write it. The Python path (docs/python-plan.md): PY 29, PA 22
   and PB 28 with capstones CPY, CPA and CPB, in the app on Pyodide
@@ -28,7 +28,9 @@ the service-worker version). Git holds the rest.
   brief is readable where the workspace stacks (it was 24px tall at 820px);
   11.8's counter no longer races; 32 more compiler errors in plain words;
   Python and SQL answers push to GitHub; `codegit.js`, `codeproj.js` and
-  `fillins.js` left boot. Boot JS 5,333,961 B. `cs_diff` 12,492 programs,
+  `fillins.js` left boot. An update installs only its own release's files
+  (`ce1917bf`, taken from `feat/phase-6` on its own; the deploy stamps a
+  fingerprint of each file into `sw.js`). Boot JS 5,333,961 B. `cs_diff` 12,492 programs,
   `sql_diff` 484, `validator_check` on every project.
   KNOWN LIMITS: (1) CS4007, a span kept across an `await` or `yield` (D1.9),
   shows in the app as an internal runner error, not a compile error; the

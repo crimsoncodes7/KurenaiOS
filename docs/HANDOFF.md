@@ -10,26 +10,17 @@ accounts to talk to each other.
 ## 0. Where things stand (22 December 2026)
 
 - **The release, the service-worker version, the budgets and the gate** are in
-  `CLAUDE.md` › Current baseline, and nowhere else. Smoke suites 180–254 are
-  taken (210 on came with the QoL programme); the next new one is **255**.
+  `CLAUDE.md` › Current baseline, and nowhere else. Smoke suites 180–256 are
+  taken (210 on came with the QoL programme); the next new one is **257**.
 - **The quality programme** ([`docs/qol/PLAN.md`](qol/PLAN.md)): Phases 1 to 5
   are released (Phase 5, rules, lints and infrastructure, as `kos-qol-21`).
-  Next is **Phase 6** (a per-page review checklist and the final report).
-- **Found at the kos-qol-21 deploy, not fixed:** for some seconds after an
-  upload Cloudflare still served a few of the previous release's files on the
-  production address (never on the immutable one). `sw.js` precaches whatever
-  it is given and then never refreshes it, so a device that installs the
-  update in those seconds keeps a mixed copy until the next `VERSION`. A fix
-  would check each precached file against the release before the worker
-  installs. Until then, wait a minute after a deploy before opening the app.
+  **Phase 6** (a per-page review checklist and the final report) is built on
+  `feat/phase-6` and waits for the user's W10 checklist. Its update fix,
+  `ce1917bf`, was taken into `kos-code-25` on its own, so merging Phase 6
+  later meets that change again in `sw.js`, `docs/SMOKE.md`, `CLAUDE.md` and here.
 - **After it:** the backlog in [`docs/ROADMAP.md`](ROADMAP.md).
 - The November handovers, kept for history:
   [`docs/archive/HANDOFF-2026-11.md`](archive/HANDOFF-2026-11.md).
-- **Prepared, not deployed:** `kos-code-25` on `feat/code-python` (Python, T3
-  and D1; the entry is at the top of [`docs/RELEASES.md`](RELEASES.md)). It
-  waits for the user's yes to merge, tag and deploy. It uses smoke 256; 255 is
-  `feat/phase-6`'s, so the next new one is **257**. The update fix above is
-  commit `ce1917bf` on `feat/phase-6`, and is not on this branch.
 
 ## 1. Start of every session (either account)
 

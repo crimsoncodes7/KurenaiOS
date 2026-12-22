@@ -16,6 +16,7 @@ window.KOS_CHANGELOG = [
     "Track T3, AI in .NET apps: 12 lessons, two Rider projects and a capstone, a study helper that answers from your notes. It needs no key.",
     "Module D1, Advanced C# and the runtime: 14 lessons on iterators, memory, spans, reflection and more.",
     "A capstone's brief can be read on an iPad held upright. It was a thin strip.",
+    "An update waits until every file of the new version has arrived, so a device never keeps a mix of old and new.",
     "32 more compiler errors are explained in plain words, and the Curriculum map lists only what is still to come."], open: ["Open the Curriculum map", "code", { page: "map" }] },
   { v: ["kos-qol-21"], d: "2026-12-22", t: "Safer backups", p: [
     "A backup that missed something, or was cut short, no longer empties that part of the app when you restore it, here or on your other devices.",

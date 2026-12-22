@@ -133,6 +133,17 @@ Read this file before editing or testing anything in its domain.
     precache derives from `index.html`. The one POST the worker answers is
     the Web Share Target (`./share-target`): the shared files are handed to
     the page through the `kos-share-inbox` cache, never a cached request.
+    AN INSTALL IS ONE RELEASE, WHOLE (`installWhole`, kos-code-25, smoke255):
+    for some seconds after a deploy the server can still send the last
+    release's files, and the home page with 200 for a file it does not know.
+    So the deployed `sw.js` carries a fingerprint of every shell file (`FILES`
+    and `BUILD`, stamped into `dist/` by `tools/stamp_sw.mjs`, the deploy's
+    last step; null in the checkout) and keeps a file only when it matches,
+    asking again for about 40 seconds. One that never matches fails the
+    install: the version here goes on, and the next visit tries again with
+    what it already has. The cache's name carries `BUILD`, so two deploys
+    under one `VERSION` never share a cache. A file fetched later is kept on
+    the same terms, and never when it is a page in another file's place.
 38. `skipWaiting()` runs only after the user confirms. Bump `sw.js` `VERSION` for
     every asset deployment; the app works without a service worker.
 39. Persistent storage is requested sparingly and never promised (once, by
