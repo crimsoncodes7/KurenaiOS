@@ -104,6 +104,30 @@ of their own:
 | **D5 Testing in depth**: unit vs integration vs end-to-end, mocking (NSubstitute), property-based testing (taste), `WebApplicationFactory`, Testcontainers, Avalonia headless, coverage, mutation testing (Stryker.NET), debugging and profiling (Rider, BenchmarkDotNet) | 10 | E | U10 | Mostly Rider |
 | **D6 Tooling, Git and collaboration**: rebase and conflicts, GitHub flow (PRs, reviews, issues), CI with GitHub Actions, NuGet packaging, build configurations, analyzers, `.editorconfig`, `dotnet format`, semantic versioning, licences and open source | 10 | E | Bridge B | Rider and GitHub |
 
+**D1, lesson by lesson (22 December 2026).** Three parts on the spine
+(`track: "D1"`, as a track's parts), all on the full C# runtime:
+
+- **D1A The language, further** — D1.1 Iterators and yield · D1.2 Deferred
+  execution · D1.3 Extension members, operators and indexers · D1.4 Patterns
+  in depth · D1.5 Immutability.
+- **D1B Memory** — D1.6 Structs, copies and layout · D1.7 The stack, the heap
+  and the garbage collector · D1.8 IDisposable, properly · D1.9 Span and ref
+  struct.
+- **D1C Types and metadata** — D1.10 Constraints and variance · D1.11
+  Reflection and attributes · D1.12 Expression trees, a taste · D1.13 Source
+  generators, a taste · D1.14 the project, MiniLinq and a zero-allocation
+  reader (in the app, as three tasks, like the Python tracks' projects).
+
+*How they are written.* T3's rule 8 (§3.3) holds here. The in-app runtime is
+Mono on WebAssembly: `GC.GetAllocatedBytesForCurrentThread`, reflection,
+expression trees (`Compile` included), `stackalloc`, `Unsafe.SizeOf` and
+C# 14 extension blocks all work there (tried), but exact byte counts, the
+number of generations and when an object is collected differ from .NET on a
+computer. So a program prints only what both agree on (`cs_diff` decides):
+zero or not zero, more or fewer, and warm-up before measuring. A source
+generator cannot run in the app: its code and output are `{code}` blocks from
+a real build. Speed is shown by counts, never by a clock.
+
 ### 3.3 Specialisation tracks (optional; each has a taster project that opens early)
 
 Each track has its own capstone. Each states, lesson by lesson, **where it

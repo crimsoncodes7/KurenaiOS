@@ -41,7 +41,7 @@
   function spineMode(activeRef) {
     var ui = U();
     var l = activeRef ? KOS.code.lesson(activeRef) : null;
-    var here = l ? (/^(T\d|P[A-Z])/.test(String(l.unit)) ? "tracks" : "core") : null;
+    var here = l ? (l.track ? "tracks" : "core") : null;
     if (here && ui.spineRef !== activeRef) return here;
     return ui.spine === "tracks" ? "tracks" : "core";
   }
@@ -64,14 +64,15 @@
           into.appendChild(el("div", { class: "k-spine-stage", text: "Tracks to come" }));
           later.forEach(function (t) { into.appendChild(trackRow(t)); });
         }
-        into.appendChild(el("div", { class: "k-spine-stage", text: "Deepening" }));
-        K.DEEPENING.forEach(function (t) { into.appendChild(trackRow(t)); });
+        var deep = K.DEEPENING.filter(function (t) { return !(KOS_DATA.code.sections || []).some(function (s) { return s.track === t.id; }); });
+        if (deep.length) into.appendChild(el("div", { class: "k-spine-stage", text: "Deepening" }));
+        deep.forEach(function (t) { into.appendChild(trackRow(t)); });
       },
       stageHead: function (stage) {
         var st = (window.KOS_CODE.STAGES || []).filter(function (x) { return x.id === stage; })[0];
-        var tr = /^(T\d|P[A-Z])/.test(String(stage)) ? (window.KOS_CODE.TRACKS || []).filter(function (x) { return x.id === stage; })[0] : null;
+        var tr = KOS.code.branch(stage);
         return el("div", { class: "k-spine-stage", "data-ui": "code.spine-stage",
-          text: stage === "B" ? "Bridge" : tr ? "Track " + tr.id + " · " + tr.title : "Stage " + stage + " · " + (st ? st.title : "") });
+          text: stage === "B" ? "Bridge" : tr ? KOS.code.branchName(stage) + " · " + tr.title : "Stage " + stage + " · " + (st ? st.title : "") });
       }
     };
   }
@@ -97,7 +98,7 @@
     ctx.decoratePath = function (pathLine) {
       /* "Code / Stage 2 / U4 Collections · L S ↔ AQA 4.2.6" */
       pathLine.innerHTML = "";
-      var stage = L ? (L.stage === "B" ? "Bridge B" : L.track ? "Track " + L.track : "Stage " + L.stage) : "";
+      var stage = L ? (L.stage === "B" ? "Bridge B" : L.track ? KOS.code.branchName(L.track) : "Stage " + L.stage) : "";
       ["Code", stage, L ? L.unit + " " + L.unitTitle : ""].filter(Boolean).forEach(function (bit, i) {
         if (i) pathLine.appendChild(el("span", { class: "k-topic-sep", "aria-hidden": "true", text: "/" }));
         pathLine.appendChild(document.createTextNode(bit));

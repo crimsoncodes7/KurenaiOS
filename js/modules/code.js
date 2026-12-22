@@ -359,7 +359,7 @@
     if (i >= 0) return i;
     var stg = (K().STAGES || []).filter(function (s) { return s.capstone === ref; })[0];
     if (stg) return core.indexOf(stg.units[stg.units.length - 1]) + 1;
-    var tr = (K().TRACKS || []).filter(function (t) { return String(ref).indexOf(t.id) === 0; })[0];
+    var tr = C().branch(ref);
     if (tr) return Math.max.apply(null, [core.indexOf("B")].concat((tr.needs || []).map(function (u) { return core.indexOf(u); }))) + 1;
     return core.length + 1;
   }
@@ -389,7 +389,7 @@
   }
   function riderReached(p) {
     var begun = function (u) { return C().lessons().some(function (l) { return l.unit === u && C().studied(l.ref); }); };
-    var bridge = p.unit === "B", track = /^(T\d|P[A-Z])/.test(p.unit);
+    var bridge = p.unit === "B", track = !!C().branch(p.unit);
     return begun(bridge ? "B" : p.unit) || (bridge ? C().unitState("U6").state === "done" : track ? C().unitState("B").state === "done" : C().unitState("U9").state === "done");
   }
   function riderSub(p) {

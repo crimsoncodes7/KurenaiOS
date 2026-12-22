@@ -80,6 +80,9 @@ Read this file before editing or testing anything in its domain.
     `{code}` block whose output was captured from a real run, never made up.
     A Python track's capstone (CPY, `track` with `milestones`) is built in
     the app and opens from the track's last part (smoke76, smoke256).
+    A deepening module's parts (D1A…) sit on the spine as a track's do, their
+    module in `track`; `KOS.code.branch(ref)` finds either, and
+    `branchName` says "Track T1" or "Module D1".
 105. THE SANDBOX. Learner code runs only on the device, in one of two
     runners — four with SQL and Python. Units 1–6: `js/labs/cs-interp.js`, in a Worker with
     fetch, XMLHttpRequest, importScripts and WebSocket removed, no DOM and
