@@ -15,7 +15,6 @@
   /* Papers 1 and 2 examine the same Pure content: one set of leaves, read by both */
   var P = D["edexcel-9ma0-1"] = D["edexcel-9ma0-1"] || { leaves: {} };
   D["edexcel-9ma0-2"] = D["edexcel-9ma0-2"] || { leaves: P.leaves };
-  P.partial = D["edexcel-9ma0-2"].partial = true;
   var L = P.leaves;
   /* a figure in graph coordinates; q: the same with equal scales, for circles and right angles */
   function g(x, y, axes, items, cap, o) { return Object.assign({ x: x, y: y, w: 460, h: 270, axes: axes, items: items, cap: cap }, o || {}); }

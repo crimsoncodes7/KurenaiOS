@@ -13,7 +13,6 @@
   var X = window.KOS_EXAMS = window.KOS_EXAMS || {};
   var D = X.deep = X.deep || {};
   var P = D["edexcel-9ma0-3"] = D["edexcel-9ma0-3"] || { leaves: {} };
-  P.partial = true;
   var L = P.leaves;
 
   /* ================= M6.1 S.I. quantities and units ================= */

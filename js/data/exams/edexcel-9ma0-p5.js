@@ -15,7 +15,6 @@
   /* Papers 1 and 2 examine the same Pure content: one set of leaves, read by both */
   var P = D["edexcel-9ma0-1"] = D["edexcel-9ma0-1"] || { leaves: {} };
   D["edexcel-9ma0-2"] = D["edexcel-9ma0-2"] || { leaves: P.leaves };
-  P.partial = D["edexcel-9ma0-2"].partial = true;
   var L = P.leaves;
 
   /* ================= 8.1 The Fundamental Theorem of Calculus ================= */

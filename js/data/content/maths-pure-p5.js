@@ -423,7 +423,7 @@ C["maths:5.3"] = {
       steps: [
         { fig: { x: [-0.2, 2 * Math.PI + 0.3], y: [-1.4, 1.4], axes: { pi: true, yt: [-1, 0.5, 1] }, items: [
           { fn: "sin(3*x)", from: 0, to: 2 * Math.PI, label: "y = sin 3x", at: 0.4, pos: "n" }, { hline: 0.5, c: "accent3", label: "y = k" }, { pt: [0.1745, 0.5] }, { pt: [0.8727, 0.5] }, { pt: [2.2689, 0.5] }, { pt: [2.9671, 0.5] }, { pt: [4.3633, 0.5] }, { pt: [5.0615, 0.5] } ], cap: "Three periods in $[0, 2\\pi)$, two crossings each: 6 solutions for any $0 < k < 1$." }, h: "(i) Each period of $\\sin$ gives two solutions for a horizontal line between $-1$ and $1$", m: "$\\sin(nx)$ has $n$ periods in $[0, 2\\pi)$, so $2n = 6 \\Rightarrow n = 3$", mk: "B1" },
-        { h: "(ii) $\\sin^2 3x = k^2 \\iff \\sin 3x = k$ or $\\sin 3x = -k$", m: "In $[0, 5\\pi)$ there are $2.5$ times as many periods as in $[0, 2\\pi)$: $\\sin 3x = k$ has $6 \\times 2.5 = 15$ solutions, and so does $\\sin 3x = -k$ — **30** solutions in total.", mk: "M1 A1", n: "The two lines $y = \\pm k$ each cut every arch twice; no solution is shared because $k \\ne -k$." }
+        { h: "(ii) $\\sin^2 3x = k^2 \\iff \\sin 3x = k$ or $\\sin 3x = -k$", m: "Each period gives 2 solutions of $\\sin 3x = k$ and 2 of $\\sin 3x = -k$, so 4 of $\\sin^2 3x = k^2$. $[0, 5\\pi)$ holds $7.5$ periods, and each half period gives 2, so the total is $7.5 \\times 4 =$ **30**.", mk: "M1 A1", n: "Every arch, up or down, is cut twice by one of the lines $y = \\pm k$: 15 arches, 30 solutions. The lines do not share them equally (16 and 14), so do not count 15 each." }
       ], result: "(i) $n = 3$ (ii) 30" } },
 
     { page: "Exam toolkit" },
