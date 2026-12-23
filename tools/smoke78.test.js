@@ -29,6 +29,9 @@
      J · T1D–T1E. The Weather client (HttpClient against a fake server) and
          Loopback chat (real TcpClients over loopback): each real report
          passes every milestone and pays once, under Track T1.
+     L2 · D2B. A parallel file indexer's real report passes its five
+         milestones and pays once, under Module D2 · D2B; the scaffold ships
+         the race and the stub, not the answer.
      E · UNIT 10. The Lending Library's real report (validator 1.1.0: own
          tests, planted bugs, warnings, source checks) passes all six
          milestones and pays once; a Bridge report from validator 1.0.0 is
@@ -256,6 +259,21 @@ step("L · T3C: A tool-calling assistant, under Track T3", async (app) => {
   assert(r.ok && r.newly.join() === "m1,m2,m3,m4,m5,m6" && g.xp - xp0 === 140, "every milestone, paid once");
   K.show("code", { page: "project", id }); await app.settle();
   assert(/Track T3 · T3C/.test(app.document.querySelector("#main").textContent), "the hub names Track T3 · T3C");
+  assert(app.errors.length === 0, "errors: " + app.errors.join(" | "));
+});
+
+step("L2 · D2B: A parallel file indexer, under Module D2", async (app) => {
+  const K = app.KOS, P = K.codeProject, g = K.store.state.governor, id = "rp-d2b-indexer";
+  const files = await P.files(id);
+  assert(files["FileIndexer.sln"] && files["tests/Indexer.Acceptance/Milestone4.cs"] && files["src/Indexer/WordIndex.cs"], "the scaffold");
+  assert(!/AddOrUpdate/.test(files["src/Indexer/WordIndex.cs"]) && !/Channel/.test(files["src/Indexer/FileIndexer.cs"]), "it ships the race and the stub, not the answer");
+  const res = await P.check(dated("tools/fixtures/indexer-report-solved.json", app, 2));
+  assert(res.outcome === "accepted" && res.completes && res.reward.xp === 150, "accepted with its reward: " + (res.msg || JSON.stringify(res.mismatched)));
+  const xp0 = g.xp, r = P.apply(res);
+  assert(r.ok && r.newly.join() === "m1,m2,m3,m4,m5" && g.xp - xp0 === 150, "every milestone, paid once");
+  ["D2.6", "D2.7", "D2.8", "D2.10"].forEach((l) => assert(K.code.evidence(l).checks[2], l + ": the task check is ticked by its milestone"));
+  K.show("code", { page: "project", id }); await app.settle();
+  assert(/Module D2 · D2B/.test(app.document.querySelector("#main").textContent), "the hub names Module D2 · D2B");
   assert(app.errors.length === 0, "errors: " + app.errors.join(" | "));
 });
 

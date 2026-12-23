@@ -1,6 +1,6 @@
 # A parallel file indexer
 
-The project of D2B, *Working in parallel*, from KurenaiOS (Code → Track D2).
+The project of D2B, *Working in parallel*, from KurenaiOS (Code → Module D2).
 An index of the words in a folder, built by several readers at a time: a
 producer and consumers over a bounded channel, with progress, with
 cancellation in the middle, and with one race that is there on purpose.
