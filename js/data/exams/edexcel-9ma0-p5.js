@@ -1646,7 +1646,7 @@
           { v: "A", t: "The rate of interest on a loan", m: 8,
             q: "A loan of £2000 is repaid by 12 equal monthly payments of £180. The monthly interest rate is $100r\\%$, where\n\n$$2000 = \\frac{180\\left(1 - (1 + r)^{-12}\\right)}{r}, \\quad r > 0$$\n\n(a) Show that $r = 0.09\\left(1 - (1 + r)^{-12}\\right)$. (1)\n\n(b) Use an iteration based on this equation, with $r_1 = 0.015$, to find $r_2$ and $r_3$ to 5 decimal places. (2)\n\n(c) Show that $r = 0.0120$, correct to 4 decimal places. (3)\n\n(d) Find the equivalent annual percentage rate, to 3 significant figures. (2)",
             steps: [["(a) Multiply by $r$ and divide by 2000: $r = \\dfrac{180}{2000}\\left(1 - (1 + r)^{-12}\\right)$, and $\\dfrac{180}{2000} = 0.09$", "B1*", ""],
-              ["(b) $r_2 = 0.09\\left(1 - 1.015^{-12}\\right) = 0.01472$", "M1", ""],
+              ["(b) $r_2 = 0.09\\left(1 - 1.015^{-12}\\right) = 0.01473$", "M1", ""],
               ["$r_3 = 0.01448$", "A1", "The terms fall slowly, so more steps would be needed"],
               ["(c) $f(r) = 0.09\\left(1 - (1 + r)^{-12}\\right) - r$ at 0.01195 and 0.01205", "M1", "The bounds of 0.0120"],
               ["$f(0.01195) = 7.0 \\times 10^{-6}$ and $f(0.01205) = -5.0 \\times 10^{-7}$", "A1", "Standard form shows the signs"],
