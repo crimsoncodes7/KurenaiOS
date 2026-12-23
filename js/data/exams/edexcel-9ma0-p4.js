@@ -107,4 +107,164 @@
     ]
   };
 
+  /* ================= 6.2 The gradient of e^(kx) ================= */
+  L["6.2"] = {
+    archetypes: [{
+      id: "m.exp-rate", title: "Show that a rate is proportional to the amount, then use it", match: "rate of change can be|proportional to",
+      rules: ["$\\dfrac{\\mathrm{d}}{\\mathrm{d}t}\\left(A\\mathrm{e}^{kt}\\right) = kA\\mathrm{e}^{kt}$: the rate is $k$ times the amount. That sentence is why the model fits growth and decay.",
+        "To write a rate in terms of the amount: differentiate, then replace $A\\mathrm{e}^{kt}$ using the model itself.",
+        "With a constant in the model, $A\\mathrm{e}^{kt}$ is not the whole amount: in $y = c + A\\mathrm{e}^{kt}$ it is $y - c$.",
+        "\"Decreasing at 20 per day\" is a rate of $-20$. Put the sign in before you solve.",
+        "Asked why an exponential model is suitable: say that the rate of change is proportional to the amount, and show it with the numbers."],
+      traps: [{ text: "Substituting a rate into the model as if it were an amount. \"Falling at 20 per day\" goes into the derivative." },
+        { text: "Writing $\\dfrac{\\mathrm{d}h}{\\mathrm{d}t} = kh$ for a model with a constant added. Only $A\\mathrm{e}^{kt}$ on its own is proportional to its rate." }],
+      variations: [
+        { v: "A", t: "Pure decay: the rate in terms of the amount", m: 5,
+          q: "The number of visitors, $P$, to a museum's website each day, $t$ days after a television programme, is modelled by $P = 850\\mathrm{e}^{-0.04t}$\n\n(a) Show that $\\dfrac{\\mathrm{d}P}{\\mathrm{d}t} = -0.04P$. **(2)**\n\n(b) Hence find the number of visitors each day when that number is decreasing at a rate of 20 per day. **(2)**\n\n(c) Explain why an exponential model is suitable for a quantity that satisfies the equation in part (a). **(1)**",
+          steps: [["$\\dfrac{\\mathrm{d}P}{\\mathrm{d}t} = -0.04 \\times 850\\mathrm{e}^{-0.04t}$", "M1", "Multiply by the coefficient of $t$; the power does not change"],
+            ["$850\\mathrm{e}^{-0.04t} = P$, so $\\dfrac{\\mathrm{d}P}{\\mathrm{d}t} = -0.04P$", "A1*", "The replacement must be seen: it is the point of the question"],
+            ["Decreasing at 20 per day: $-20 = -0.04P$", "M1", "\"Hence\": use part (a), with the negative sign"],
+            ["$P = 500$ visitors a day", "A1", "No need to find $t$"],
+            ["The rate of change is proportional to the amount present, which is the property of $A\\mathrm{e}^{kt}$.", "B1", "Both halves: rate, and proportional to the amount"]],
+          trap: "Using $P = 20$ answers a different question." },
+        { v: "B", t: "Growth to a ceiling: the rate in terms of the gap", m: 5,
+          q: "The height, $h$ cm, of a climbing plant $t$ weeks after it is planted is modelled by $h = 90 - 72\\mathrm{e}^{-0.05t}$\n\n(a) Show that $\\dfrac{\\mathrm{d}h}{\\mathrm{d}t} = \\dfrac{90 - h}{20}$ **(3)**\n\n(b) Hence find the rate at which the plant is growing when its height is 50 cm. **(2)**",
+          steps: [["$\\dfrac{\\mathrm{d}h}{\\mathrm{d}t} = -72 \\times (-0.05)\\mathrm{e}^{-0.05t} = 3.6\\mathrm{e}^{-0.05t}$", "M1", "The 90 disappears; two minus signs make a plus"],
+            ["From the model, $72\\mathrm{e}^{-0.05t} = 90 - h$", "M1", "Rearrange the model for the exponential term"],
+            ["$\\dfrac{\\mathrm{d}h}{\\mathrm{d}t} = 0.05(90 - h) = \\dfrac{90 - h}{20}$", "A1*", "$0.05 = \\frac{1}{20}$. The rate is proportional to the distance still to grow"],
+            ["$h = 50$: $\\dfrac{\\mathrm{d}h}{\\mathrm{d}t} = \\dfrac{90 - 50}{20}$", "M1", ""],
+            ["$= 2$ cm per week", "A1", "Units: height over time"]] },
+        { v: "C", t: "Choose the model from measured rates", m: 4,
+          q: "A chemist measures the mass, $m$ grams, of a substance that is evaporating and the rate at which the mass is decreasing.\n\n| Mass (g) | 200 | 120 | 50 |\n|---|---|---|---|\n| Rate of decrease (g per hour) | 14 | 8.4 | 3.5 |\n\n(a) Explain why the data support a model of the form $m = A\\mathrm{e}^{-kt}$, and state the value of $k$. **(3)**\n\n(b) Given that the mass was 200 g when $t = 0$, write down a complete equation for the model. **(1)**",
+          steps: [["Divide each rate by its mass: $\\dfrac{14}{200}$, $\\dfrac{8.4}{120}$, $\\dfrac{3.5}{50}$", "M1", "Testing \"proportional\" means testing for a constant ratio"],
+            ["All three are $0.07$, so the rate of decrease is proportional to the mass.", "A1", "A conclusion, not just three numbers"],
+            ["$\\dfrac{\\mathrm{d}m}{\\mathrm{d}t} = -0.07m$ is the property of $m = A\\mathrm{e}^{-kt}$, with $k = 0.07$.", "A1", "Links the proportion to the exponential"],
+            ["$m = 200\\mathrm{e}^{-0.07t}$", "B1", "$t = 0$ gives $A$"]] }
+      ]
+    }, {
+      id: "m.exp-tangent", title: "Tangents, normals and turning points of curves in $\\mathrm{e}^{kx}$", match: "gradient of e|tangent to .*e\\^",
+      rules: ["$\\dfrac{\\mathrm{d}}{\\mathrm{d}x}\\left(\\mathrm{e}^{kx}\\right) = k\\mathrm{e}^{kx}$, and $\\mathrm{e}^{-x}$ differentiates to $-\\mathrm{e}^{-x}$.",
+        "Substitute to simplify: $\\mathrm{e}^{k\\ln a} = a^k$. An exact answer rarely keeps an $\\mathrm{e}$ of a log.",
+        "Two exponentials set to zero usually make a quadratic in $\\mathrm{e}^x$.",
+        "$\\mathrm{e}^{kx} > 0$ for every $x$: use it to fix the sign of the second derivative, or to say that there is no stationary point.",
+        "Normal gradient $= -\\dfrac{1}{m}$."],
+      traps: [{ text: "Bringing the power down and lowering it by 1, as for $x^n$: $\\mathrm{e}^{3x}$ does not become $3x\\mathrm{e}^{3x - 1}$." },
+        { text: "Leaving $\\mathrm{e}^{2\\ln 3}$ in the answer. It is 9." }],
+      variations: [
+        { v: "A", t: "The normal where a curve crosses the $y$-axis", m: 5,
+          q: "The curve $C$ has equation $y = 5\\mathrm{e}^{-2x} + 3$. The point $P$ is where $C$ crosses the $y$-axis. Find the equation of the normal to $C$ at $P$, giving your answer in the form $ax + by + c = 0$, where $a$, $b$ and $c$ are integers.",
+          steps: [["$x = 0$: $y = 5 + 3 = 8$, so $P$ is $(0, 8)$", "B1", ""],
+            ["$\\dfrac{\\mathrm{d}y}{\\mathrm{d}x} = -10\\mathrm{e}^{-2x}$", "M1", "The 3 goes; multiply by $-2$"],
+            ["At $P$ the gradient is $-10$, so the normal has gradient $\\dfrac{1}{10}$", "M1", "Negative reciprocal"],
+            ["$y - 8 = \\dfrac{1}{10}x$", "A1", ""],
+            ["$x - 10y + 80 = 0$", "A1", "Any integer multiple is accepted"]] },
+        { v: "B", t: "The tangent that passes through the origin", m: 5,
+          q: "The curve $C$ has equation $y = \\mathrm{e}^{3x}$. The tangent to $C$ at the point $P$, with $x$-coordinate $p$, passes through the origin. Find the exact value of $p$ and the exact equation of this tangent.",
+          steps: [["$\\dfrac{\\mathrm{d}y}{\\mathrm{d}x} = 3\\mathrm{e}^{3x}$, so the gradient at $P$ is $3\\mathrm{e}^{3p}$", "B1", "Keep $p$ as a letter"],
+            ["Tangent: $y - \\mathrm{e}^{3p} = 3\\mathrm{e}^{3p}(x - p)$", "M1", "A line through $(p, \\mathrm{e}^{3p})$"],
+            ["Through $(0, 0)$: $-\\mathrm{e}^{3p} = -3p\\mathrm{e}^{3p}$", "M1", "Or: gradient $OP = \\dfrac{\\mathrm{e}^{3p}}{p}$ equals $3\\mathrm{e}^{3p}$"],
+            ["$\\mathrm{e}^{3p} \\neq 0$, so $1 = 3p$ and $p = \\frac13$", "A1", "Divide by $\\mathrm{e}^{3p}$, which is never zero", g([-0.5, 0.85], [-0.8, 7.5], { xt: [0.33], yt: [2.72] }, [{ fn: "exp(3*x)", from: -0.5, to: 0.66, label: "y = e³ˣ", at: 0.6, pos: "w" }, { fn: "3*2.71828*x", from: -0.08, to: 0.85, c: "accent2", label: "tangent", at: 0.7, pos: "se" }, { pt: [0.3333, 2.71828], label: "P(1/3, e)", pos: "nw" }], "Only one tangent to the curve passes through the origin.")],
+            ["Gradient $3\\mathrm{e}$: $y = 3\\mathrm{e}x$", "A1", "$3\\mathrm{e}^{3 \\times \\frac13} = 3\\mathrm{e}$"]] },
+        { v: "C", t: "A stationary point and its nature", m: 6,
+          q: "The curve $C$ has equation $y = 12x - 3\\mathrm{e}^{2x}$\n\n(a) Find, in exact form, the coordinates of the stationary point of $C$. **(4)**\n\n(b) Prove that this stationary point is a maximum. **(2)**",
+          steps: [["$\\dfrac{\\mathrm{d}y}{\\mathrm{d}x} = 12 - 6\\mathrm{e}^{2x}$", "M1", "$-3 \\times 2 = -6$"],
+            ["$12 - 6\\mathrm{e}^{2x} = 0 \\Rightarrow \\mathrm{e}^{2x} = 2$", "M1", "Set equal to zero and isolate"],
+            ["$x = \\frac12\\ln 2$", "A1", ""],
+            ["$y = 6\\ln 2 - 3 \\times 2 = 6\\ln 2 - 6$", "A1", "$\\mathrm{e}^{2x} = 2$ goes straight in"],
+            ["$\\dfrac{\\mathrm{d}^2y}{\\mathrm{d}x^2} = -12\\mathrm{e}^{2x}$", "M1", ""],
+            ["$\\mathrm{e}^{2x} > 0$ for all $x$, so $\\dfrac{\\mathrm{d}^2y}{\\mathrm{d}x^2} < 0$ and the point is a maximum.", "A1", "Substituting to get $-24$ is also accepted; the conclusion must be written"]] }
+      ]
+    }],
+    practice: [
+      [1, 2, "Find the exact gradient of the curve with equation $y = 6\\mathrm{e}^{-\\frac13 x}$ at the point where $x = 3$.", ["M1: $\\dfrac{\\mathrm{d}y}{\\mathrm{d}x} = -2\\mathrm{e}^{-\\frac13 x}$ (the form $k\\mathrm{e}^{-\\frac13 x}$, $k \\neq 6$)", "A1: $-2\\mathrm{e}^{-1}$ or $-\\dfrac{2}{\\mathrm{e}}$"], { arch: "m.exp-tangent" }],
+      [1, 3, "The number of cells in a sample $t$ hours after it is prepared is modelled by $N = 40\\mathrm{e}^{0.6t}$. Show that $\\dfrac{\\mathrm{d}N}{\\mathrm{d}t} = 0.6N$ and find the rate at which the number of cells is increasing when there are 900 cells.", ["M1: $\\dfrac{\\mathrm{d}N}{\\mathrm{d}t} = 24\\mathrm{e}^{0.6t}$", "A1*: $= 0.6 \\times 40\\mathrm{e}^{0.6t} = 0.6N$", "B1: 540 cells per hour"], { arch: "m.exp-rate" }],
+      [2, 3, "The rate at which mould spreads on a damp wall is proportional to the area, $A$ cm$^2$, already covered. When $A = 1200$ the area is increasing at 90 cm$^2$ per day. Given that $A = 300$ when $t = 0$, write $A$ in the form $a\\mathrm{e}^{kt}$, where $t$ is the time in days.", ["M1: uses rate $= kA$: $90 = 1200k$", "A1: $k = 0.075$", "A1: $A = 300\\mathrm{e}^{0.075t}$"], { arch: "m.exp-rate" }],
+      [2, 5, "The voltage, $V$ volts, across a component $t$ seconds after a switch is opened is modelled by $V = 9\\mathrm{e}^{-0.2t}$", [], { parts: [[2, "Show that the rate of change of $V$ can be written as $kV$, where $k$ is a constant to be found.", ["M1: $\\dfrac{\\mathrm{d}V}{\\mathrm{d}t} = -1.8\\mathrm{e}^{-0.2t}$", "A1: $= -0.2 \\times 9\\mathrm{e}^{-0.2t} = -0.2V$, so $k = -0.2$"]], [3, "Hence find the time at which the voltage is decreasing at a rate of 0.45 volts per second, giving your answer in the form $a\\ln b$, where $a$ and $b$ are integers.", ["B1: $V = 2.25$", "M1: $9\\mathrm{e}^{-0.2t} = 2.25 \\Rightarrow -0.2t = \\ln\\frac14$", "A1: $t = 5\\ln 4$ (accept $10\\ln 2$)"]]], arch: "m.exp-rate" }],
+      [2, 5, "The curve $C$ has equation $y = \\mathrm{e}^{2x} + 3\\mathrm{e}^{-x}$. Show that the tangent to $C$ at the point where $x = \\ln 2$ has equation $2y = 13x + p - 13\\ln 2$, where $p$ is an integer to be found.", ["B1: $y = 4 + \\frac32 = \\frac{11}{2}$ at $x = \\ln 2$", "M1: $\\dfrac{\\mathrm{d}y}{\\mathrm{d}x} = 2\\mathrm{e}^{2x} - 3\\mathrm{e}^{-x}$ (at least one term correct)", "A1: gradient $8 - \\frac32 = \\frac{13}{2}$", "M1: $y - \\frac{11}{2} = \\frac{13}{2}(x - \\ln 2)$, using their gradient and point", "A1: $2y = 13x + 11 - 13\\ln 2$, so $p = 11$"], { arch: "m.exp-tangent" }],
+      [3, 8, "The curve $C$ has equation $y = \\mathrm{e}^{-2x}$. The point $P$ lies on $C$ and has $x$-coordinate $a$. The tangent to $C$ at $P$ meets the $x$-axis at the point $Q$. The point $R$ has coordinates $(a, 0)$.", [], { fig: g([-0.6, 2], [-0.35, 2.6], { xt: false, yt: false }, [{ poly: [[0.5, 0], [0.5, 0.3679], [1, 0]], fill: "accent2", alpha: 0.18, c: "accent2" }, { fn: "exp(-2*x)", from: -0.47, to: 2, label: "C", at: -0.3, pos: "e" }, { fn: "0.3679-0.7358*(x-0.5)", from: -0.3, to: 1.15, c: "accent2" }, { pt: [0.5, 0.3679], label: "P", pos: "ne" }, { pt: [1, 0], label: "Q", pos: "s" }, { pt: [0.5, 0], label: "R", pos: "s" }], "The curve $C$, the tangent at $P$ and the triangle $PQR$."), parts: [[4, "Show that the $x$-coordinate of $Q$ is $a + \\dfrac12$ for every value of $a$.", ["B1: gradient at $P$ is $-2\\mathrm{e}^{-2a}$", "M1: tangent $y - \\mathrm{e}^{-2a} = -2\\mathrm{e}^{-2a}(x - a)$", "M1: sets $y = 0$ and divides by $\\mathrm{e}^{-2a}$: $-1 = -2(x - a)$", "A1*: $x = a + \\frac12$ (cso)"]], [4, "Given that the area of triangle $PQR$ is $\\dfrac{1}{36}$, find the exact value of $a$.", ["M1: area $= \\frac12 \\times \\frac12 \\times \\mathrm{e}^{-2a}$", "A1: $\\frac14\\mathrm{e}^{-2a} = \\frac{1}{36} \\Rightarrow \\mathrm{e}^{-2a} = \\frac19$", "M1: takes logs of their equation: $-2a = \\ln\\frac19$", "A1: $a = \\ln 3$"]]], arch: "m.exp-tangent" }],
+      [3, 8, "The curve $C$ has equation $y = \\mathrm{e}^{2x} - 10\\mathrm{e}^x + 12x$. Use calculus to find the exact coordinates of each stationary point of $C$ and determine the nature of each one.", ["M1: $\\dfrac{\\mathrm{d}y}{\\mathrm{d}x} = 2\\mathrm{e}^{2x} - 10\\mathrm{e}^x + 12$", "M1: sets to zero as a quadratic in $\\mathrm{e}^x$: $\\mathrm{e}^{2x} - 5\\mathrm{e}^x + 6 = 0$", "A1: $\\mathrm{e}^x = 2$ or $3$, so $x = \\ln 2$ or $x = \\ln 3$", "M1: substitutes at least one $x$ to find $y$", "A1: $(\\ln 2, 12\\ln 2 - 16)$", "A1: $(\\ln 3, 12\\ln 3 - 21)$", "M1: $\\dfrac{\\mathrm{d}^2y}{\\mathrm{d}x^2} = 4\\mathrm{e}^{2x} - 10\\mathrm{e}^x$ evaluated at both", "A1: $-4 < 0$: maximum at $x = \\ln 2$; $6 > 0$: minimum at $x = \\ln 3$"], { arch: "m.exp-tangent" }]
+    ]
+  };
+
+  /* ================= 6.3 Logarithms and ln x ================= */
+  L["6.3"] = {
+    archetypes: [{
+      id: "m.log-definition", title: "Use the definition: exponentials and logs undo each other", match: "inverse function.*(ln|e\\^)|ln\\(ax",
+      rules: ["$\\log_a x = y$ means $a^y = x$: the log is the power.",
+        "Get the exponential (or the log) alone first. Only then apply $\\ln$ (or $\\mathrm{e}$) to both sides.",
+        "$\\mathrm{e}^{ax + b} = p$ needs $p > 0$; $\\ln(ax + b) = q$ needs $ax + b > 0$, which $\\mathrm{e}^q$ gives you automatically.",
+        "For an inverse function, swap the roles of $x$ and $y$; the domain of $f^{-1}$ is the range of f.",
+        "Leave logs and powers of $\\mathrm{e}$ in exact answers."],
+      traps: [{ text: "Taking $\\ln$ term by term: from $9 - 2\\mathrm{e}^{0.4x} = 1$, \"$\\ln 9 - 2(0.4x) = \\ln 1$\" is wrong. There is no law for the log of a sum." },
+        { text: "Turning $\\log_a 125 = \\frac32$ into $125^{\\frac32} = a$. The base carries the power: $a^{\\frac32} = 125$." }],
+      variations: [
+        { v: "A", t: "Solve $\\mathrm{e}^{ax + b} = p$ and $\\ln(ax + b) = q$", m: 4,
+          q: "Find the exact solution of each equation.\n\n(i) $\\mathrm{e}^{4x - 3} = 11$ **(2)**\n\n(ii) $\\ln(5 - 2x) = -1$ **(2)**",
+          steps: [["(i) $4x - 3 = \\ln 11$", "M1", "$\\ln$ undoes $\\mathrm{e}$"],
+            ["$x = \\frac14(3 + \\ln 11)$", "A1", "Not $\\frac{3}{4}\\ln 11$: the 3 is added"],
+            ["(ii) $5 - 2x = \\mathrm{e}^{-1}$", "M1", "$\\mathrm{e}$ undoes $\\ln$"],
+            ["$x = \\frac12\\left(5 - \\mathrm{e}^{-1}\\right)$", "A1", "Valid: $5 - 2x = \\mathrm{e}^{-1}$ is positive"]] },
+        { v: "B", t: "Isolate the exponential first", m: 3,
+          q: "Solve the equation $9 - 2\\mathrm{e}^{0.4x} = 1$, giving your answer in the form $k\\ln 2$, where $k$ is an integer.",
+          steps: [["$2\\mathrm{e}^{0.4x} = 8 \\Rightarrow \\mathrm{e}^{0.4x} = 4$", "M1", "Alone first: subtract, then divide by 2"],
+            ["$0.4x = \\ln 4 \\Rightarrow x = 2.5\\ln 4$", "M1", "Then logs"],
+            ["$x = 5\\ln 2$", "A1", "$\\ln 4 = 2\\ln 2$, so $k = 5$"]],
+          trap: "$\\ln(2\\mathrm{e}^{0.4x})$ is not $2 \\times 0.4x$. Divide by the 2 before you take logs." },
+        { v: "C", t: "Find the base", m: 3,
+          q: "Given that $\\log_a 125 = \\dfrac32$, where $a$ is a positive constant, find the value of $a$. Hence find the value of $\\log_a 5$.",
+          steps: [["$a^{\\frac32} = 125$", "M1", "The definition, base first"],
+            ["$a = 125^{\\frac23} = 25$", "A1", "Cube root, then square"],
+            ["$\\log_{25} 5 = \\frac12$", "B1", "$25^{\\frac12} = 5$"]] },
+        { v: "D", t: "The inverse of a function with a log in it", m: 5,
+          q: "The function f is defined by $f(x) = 4 + \\ln(3x - 1)$, $x > \\dfrac13$\n\n(a) Find $f^{-1}(x)$. **(3)**\n\n(b) State the domain and the range of $f^{-1}$. **(2)**",
+          steps: [["$y = 4 + \\ln(3x - 1) \\Rightarrow \\ln(3x - 1) = y - 4$", "M1", "Isolate the log"],
+            ["$3x - 1 = \\mathrm{e}^{y - 4}$", "M1", "Undo it"],
+            ["$f^{-1}(x) = \\frac13\\left(\\mathrm{e}^{x - 4} + 1\\right)$", "A1", "In terms of $x$"],
+            ["Domain: $x \\in \\mathbb{R}$", "B1", "$\\ln$ takes every real value, so the range of f is all of $\\mathbb{R}$"],
+            ["Range: $f^{-1}(x) > \\frac13$", "B1", "The domain of f"]] }
+      ]
+    }, {
+      id: "m.ln-graph", title: "Sketch or read a graph of $y = \\ln x$ after a transformation", match: "sketch.*ln|graph.*ln",
+      rules: ["$y = \\ln x$ passes through $(1, 0)$, exists only for $x > 0$ and has the $y$-axis, $x = 0$, as its asymptote.",
+        "The asymptote of $y = \\ln(ax + b)$ is where $ax + b = 0$: a vertical line, $x = -\\dfrac{b}{a}$.",
+        "The $x$-intercept is where the bracket equals 1, because $\\ln 1 = 0$.",
+        "$y = \\ln x$ and $y = \\mathrm{e}^x$ are inverse functions: reflections of each other in the line $y = x$.",
+        "The curve never levels off. It keeps rising, slowly, with no upper limit."],
+      traps: [{ text: "Giving a log graph a horizontal asymptote. $\\ln x$ has no greatest value." },
+        { text: "Setting the bracket equal to 0 for the $x$-intercept. That is the asymptote; the intercept needs the bracket to be 1." }],
+      variations: [
+        { v: "A", t: "Sketch $y = \\ln(ax + b)$", m: 4,
+          q: "Sketch the curve with equation $y = \\ln(2x + 6)$. State the equation of the asymptote and the exact coordinates of the points where the curve meets the axes.",
+          steps: [["Shape: increasing, steep near its asymptote, then rising more and more slowly.", "B1", "A log curve, only to the right of the asymptote"],
+            ["$2x + 6 = 0$: asymptote $x = -3$", "B1", "The bracket must be positive"],
+            ["$2x + 6 = 1$: crosses the $x$-axis at $\\left(-\\frac52, 0\\right)$", "B1", "$\\ln 1 = 0$"],
+            ["$x = 0$: crosses the $y$-axis at $(0, \\ln 6)$", "B1", "About $1.79$", g([-4.2, 5], [-3.2, 3.6], { xt: [-3, 2, 4], yt: [2] }, [{ fn: "ln(2*x+6)", from: -2.98, to: 5, label: "y = ln(2x + 6)", at: 3.4, pos: "s" }, { vline: -3, c: "accent3", label: "x = −3" }, { pt: [-2.5, 0], label: "(−5/2, 0)", pos: "se" }, { pt: [0, 1.7918], label: "(0, ln 6)", pos: "nw" }], "The curve exists only for $x > -3$.")]] },
+        { v: "B", t: "Find the constants from a graph", m: 4,
+          q: "The figure shows the curve with equation $y = p + \\ln(x + q)$, where $p$ and $q$ are constants. The curve has asymptote $x = -4$ and passes through the point $(-3, 2)$.\n\n(a) Find the value of $p$ and the value of $q$. **(2)**\n\n(b) Find the exact coordinates of the point where the curve crosses the $x$-axis. **(2)**",
+          fig: g([-5.2, 4], [-2.2, 5], { xt: [-3, 2], yt: [2] }, [{ fn: "2+ln(x+4)", from: -3.985, to: 4 }, { vline: -4, c: "accent3", label: "x = −4" }, { pt: [-3, 2], label: "(−3, 2)", pos: "e" }], "The curve $y = p + \\ln(x + q)$ and its asymptote."),
+          steps: [["Asymptote $x = -4$, so $x + q = 0$ there: $q = 4$", "B1", "The bracket is zero at the asymptote"],
+            ["$(-3, 2)$: $2 = p + \\ln 1$, so $p = 2$", "B1", "$\\ln 1 = 0$"],
+            ["$2 + \\ln(x + 4) = 0 \\Rightarrow x + 4 = \\mathrm{e}^{-2}$", "M1", "Isolate, then undo"],
+            ["$\\left(\\mathrm{e}^{-2} - 4,\\ 0\\right)$", "A1", "About $-3.86$, just to the right of the asymptote"]] },
+        { v: "C", t: "The modulus of a log", m: 6,
+          q: "(a) Sketch the graph of $y = |\\ln(x - 2)|$, $x > 2$, showing the asymptote and the point where the graph meets the $x$-axis. **(3)**\n\n(b) Find the exact solutions of the equation $|\\ln(x - 2)| = 1$ **(3)**",
+          steps: [["For $x \\geq 3$ the graph is $y = \\ln(x - 2)$, rising slowly.", "B1", "$\\ln(x - 2) \\geq 0$ there"],
+            ["For $2 < x < 3$ the negative part is reflected in the $x$-axis: it falls steeply to the axis.", "B1", "The graph never goes below the $x$-axis"],
+            ["Asymptote $x = 2$; meets the $x$-axis at $(3, 0)$, at a sharp point.", "B1", "Both labelled", g([1, 8.5], [-0.8, 3.4], { xt: [3, 4, 5, 6, 7, 8], yt: [1, 2, 3] }, [{ fn: "abs(ln(x-2))", from: 2.04, to: 8.5, n: 500, label: "y = |ln(x − 2)|", at: 6.6, pos: "s" }, { vline: 2, c: "accent3", label: "x = 2" }, { pt: [3, 0], label: "(3, 0)", pos: "s" }], "Zero at $x = 3$, positive everywhere else.")],
+            ["$\\ln(x - 2) = 1$ or $\\ln(x - 2) = -1$", "M1", "Both cases"],
+            ["$x = 2 + \\mathrm{e}$", "A1", ""],
+            ["$x = 2 + \\mathrm{e}^{-1}$", "A1", "Both are greater than 2, so both are kept"]] }
+      ]
+    }],
+    practice: [
+      [1, 3, "Find the exact solution of the equation $3\\mathrm{e}^{2x} - 4 = 17$", ["M1: isolates the exponential: $\\mathrm{e}^{2x} = 7$", "M1: $2x = \\ln 7$", "A1: $x = \\frac12\\ln 7$ oe"], { arch: "m.log-definition" }],
+      [1, 4, "Without using a calculator, find the value of $x$ in each case: (i) $\\log_4 x = -\\dfrac32$ (ii) $\\log_x 49 = \\dfrac23$, $x > 0$", ["M1: $x = 4^{-\\frac32}$", "A1: $x = \\frac18$", "M1: $x^{\\frac23} = 49$, so $x = 49^{\\frac32}$", "A1: $x = 343$"], { arch: "m.log-definition" }],
+      [2, 3, "The function f is defined by $f(x) = \\mathrm{e}^{2x} - 5$, $x \\in \\mathbb{R}$. Find $f^{-1}(x)$ and state its domain.", ["M1: $y + 5 = \\mathrm{e}^{2x}$ and takes logs", "A1: $f^{-1}(x) = \\frac12\\ln(x + 5)$", "B1: domain $x > -5$"], { arch: "m.log-definition" }],
+      [2, 7, "The curve $C$ has equation $y = \\ln(3x - 6)$, $x > k$, where $k$ is a constant.", [], { parts: [[3, "Sketch $C$, showing the asymptote and the exact coordinates of the point where $C$ meets the $x$-axis. State the least possible value of $k$.", ["B1: increasing log curve lying wholly to the right of its asymptote", "B1: crosses the $x$-axis at $\\left(\\frac73, 0\\right)$", "B1: asymptote $x = 2$, so $k = 2$"], { msFig: g([1, 9], [-3, 3.6], { xt: [4, 6, 8], yt: [2] }, [{ fn: "ln(3*x-6)", from: 2.02, to: 9, label: "C", at: 7, pos: "s" }, { vline: 2, c: "accent3", label: "x = 2" }, { pt: [2.3333, 0], label: "(7/3, 0)", pos: "se" }], "A log curve starting from the line $x = 2$.") }], [2, "Find the exact $x$-coordinate of the point where $C$ meets the line $y = 2$", ["M1: $3x - 6 = \\mathrm{e}^2$", "A1: $x = \\frac13\\left(\\mathrm{e}^2 + 6\\right)$ oe"]], [2, "The graph of $y = \\ln x$ is mapped onto $C$ by a single translation. Find the vector that describes this translation, giving exact components.", ["M1: $\\ln(3x - 6) = \\ln 3 + \\ln(x - 2)$", "A1: $\\begin{pmatrix} 2 \\\\ \\ln 3 \\end{pmatrix}$"]]], arch: "m.ln-graph" }],
+      [2, 4, "The figure shows the curve with equation $y = a\\ln(x + b)$, where $a$ and $b$ are constants. The line $x = -2$ is an asymptote to the curve, and the curve crosses the $y$-axis at $(0, \\ln 8)$. Find the value of $a$ and the value of $b$, and show that the curve passes through the point $(14, k\\ln 2)$, where $k$ is an integer to be found.", ["B1: $b = 2$", "M1: $a\\ln 2 = \\ln 8 = 3\\ln 2$", "A1: $a = 3$", "A1: $3\\ln 16 = 12\\ln 2$, so $k = 12$"], { arch: "m.ln-graph", fig: g([-3.2, 8], [-4, 8], { xt: [2, 4, 6], yt: [4] }, [{ fn: "3*ln(x+2)", from: -1.75, to: 8 }, { vline: -2, c: "accent3", label: "x = −2" }, { pt: [0, 2.0794], label: "(0, ln 8)", pos: "se" }], "The curve $y = a\\ln(x + b)$.") }],
+      [3, 8, "The functions f and g are defined by $f(x) = \\ln(x + 3)$, $x > -3$, and $g(x) = \\mathrm{e}^{2x} - 1$, $x \\in \\mathbb{R}$.", [], { parts: [[2, "Show that $\\mathrm{gf}(x) = (x + 3)^2 - 1$ for $x > -3$.", ["M1: substitutes f into g: $\\mathrm{e}^{2\\ln(x + 3)} - 1$", "A1*: uses the power law, $2\\ln(x + 3) = \\ln(x + 3)^2$, to reach the given result"]], [3, "Solve the equation $\\mathrm{gf}(x) = 24$, giving a reason for rejecting any value.", ["M1: $x + 3 = \\pm 5$", "A1: $x = 2$", "B1: rejects $x = -8$ because it is outside the domain $x > -3$ of f"]], [3, "Find the exact solution of the equation $\\mathrm{fg}(x) = \\ln 11$", ["M1: $\\ln\\left(\\mathrm{e}^{2x} + 2\\right) = \\ln 11$", "M1: $\\mathrm{e}^{2x} = 9$", "A1: $x = \\ln 3$ (accept $\\frac12\\ln 9$)"]]], arch: "m.log-definition" }],
+      [3, 5, "The points $A$ and $B$ lie on the curve with equation $y = \\ln x$. The $y$-coordinate of $A$ is $k$ and the $y$-coordinate of $B$ is $k + 1$, where $k$ is a constant. The gradient of the line $AB$ is $\\dfrac{1}{\\mathrm{e}^4 - \\mathrm{e}^3}$. Find the value of $k$ and the exact $y$-coordinate of the point where the line $AB$ meets the $y$-axis.", ["M1: $A\\left(\\mathrm{e}^k, k\\right)$ and $B\\left(\\mathrm{e}^{k + 1}, k + 1\\right)$", "M1: gradient $\\dfrac{1}{\\mathrm{e}^{k + 1} - \\mathrm{e}^k}$, compared with the given one", "A1: $k = 3$", "M1: $y - 3 = \\dfrac{1}{\\mathrm{e}^4 - \\mathrm{e}^3}\\left(x - \\mathrm{e}^3\\right)$ with $x = 0$", "A1: $3 - \\dfrac{1}{\\mathrm{e} - 1}$ oe"], { arch: "m.log-definition" }]
+    ]
+  };
+
 })();
