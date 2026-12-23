@@ -1487,4 +1487,124 @@
     ]
   };
 
+  /* ================= M8.5 Resultant forces ================= */
+  L["M8.5"] = {
+    archetypes: [
+      { id: "m.forces-ij",
+        rules: [
+          "Add the $\\mathbf{i}$-components and the $\\mathbf{j}$-components of all the forces to get the resultant $\\mathbf{R}$.",
+          "Magnitude $\\sqrt{x^2 + y^2}$; angle with $\\mathbf{i}$ from $\\tan^{-1}\\frac{|y|}{|x|}$, and a sketch to see which quarter it is in.",
+          "Parallel to $p\\mathbf{i} + q\\mathbf{j}$: $\\frac{y}{x} = \\frac{q}{p}$. In the SAME direction: also check that the signs match.",
+          "Equilibrium: both component totals are zero, which gives two equations.",
+          "For the motion: $\\mathbf{R} = m\\mathbf{a}$, then $\\mathbf{v} = \\mathbf{u} + \\mathbf{a}t$."],
+        traps: [
+          {text: "Turning the ratio upside down: for a direction $-\\mathbf{i} + 2\\mathbf{j}$ the $\\mathbf{j}$-part is $-2$ times the $\\mathbf{i}$-part."},
+          {text: "Adding the magnitudes of the forces instead of the forces themselves."},
+          {text: "Giving only the positive value when the square of an unknown is known."}],
+        variations: [
+          { v: "A", t: "A resultant in a given direction", m: 8,
+            q: "Two forces $\\mathbf{F}_1 = (3\\mathbf{i} + 4\\mathbf{j})$ N and $\\mathbf{F}_2 = (p\\mathbf{i} + q\\mathbf{j})$ N, where $p$ and $q$ are constants, act on a particle of mass 0.5 kg. The resultant of the two forces acts in the direction of the vector $-\\mathbf{i} + 2\\mathbf{j}$. (a) Show that $2p + q + 10 = 0$. (4) (b) Given that $q = 0$ and that the particle starts from rest, find its speed after 2 seconds. (4)",
+            steps: [
+              ["(a) Resultant $(3 + p)\\mathbf{i} + (4 + q)\\mathbf{j}$", "M1", "Adds the forces"],
+              ["$\\frac{4 + q}{3 + p} = \\frac{2}{-1}$", "M1 A1", "Ratio of the components"],
+              ["$4 + q = -6 - 2p$, so $2p + q + 10 = 0$", "A1*", ""],
+              ["(b) $q = 0$ gives $p = -5$, so the resultant is $-2\\mathbf{i} + 4\\mathbf{j}$", "B1", ""],
+              ["$\\mathbf{a} = -4\\mathbf{i} + 8\\mathbf{j}$", "M1", "Divides by 0.5"],
+              ["$\\mathbf{v} = -8\\mathbf{i} + 16\\mathbf{j}$ after 2 s", "M1", "From rest"],
+              ["Speed $\\sqrt{8^2 + 16^2} = 17.9$ m s$^{-1}$", "A1", "awrt 17.9, or $8\\sqrt{5}$"]] },
+          { v: "B", t: "A resultant with a given magnitude", m: 6,
+            q: "Forces $(4\\mathbf{i} + k\\mathbf{j})$ N and $(8\\mathbf{i} - 2k\\mathbf{j})$ N, where $k$ is a constant, act on a particle. The magnitude of their resultant is 13 N. (a) Find the two possible values of $k$. (4) (b) Find the size of the angle between the resultant and the vector $\\mathbf{i}$. (2)",
+            steps: [
+              ["(a) Resultant $12\\mathbf{i} - k\\mathbf{j}$", "B1", ""],
+              ["$12^2 + k^2 = 13^2$", "M1 A1", ""],
+              ["$k = 5$ or $k = -5$", "A1", "Both"],
+              ["(b) $\\tan^{-1}\\frac{5}{12}$", "M1", "Same size for both values of $k$"],
+              ["$= 22.6°$", "A1", "awrt 23°"]] },
+          { v: "C", t: "Three forces in equilibrium", m: 5,
+            q: "A particle is in equilibrium under the action of three forces: $(a\\mathbf{i} + 2b\\mathbf{j})$ N, $(-3b\\mathbf{i} + a\\mathbf{j})$ N and $(10\\mathbf{i} - 25\\mathbf{j})$ N, where $a$ and $b$ are constants. Find the value of $a$ and the value of $b$.",
+            steps: [
+              ["$\\mathbf{i}$: $a - 3b + 10 = 0$", "M1 A1", "Component total zero"],
+              ["$\\mathbf{j}$: $2b + a - 25 = 0$", "A1", ""],
+              ["Subtract: $5b = 35$", "M1", "Solves the two equations"],
+              ["$b = 7$, $a = 11$", "A1", "Check: $11 - 21 + 10 = 0$"]] }
+        ] },
+      { id: "m.forces-bearing", title: "Forces given by a size and a direction", match: "bearing|magnitude-direction",
+        rules: [
+          "Draw the forces from one point with a north line. For a bearing $\\theta$: east part $F\\sin\\theta$, north part $F\\cos\\theta$ (signs come out right for any bearing).",
+          "Add the east parts and the north parts; then find the magnitude and the bearing of the resultant.",
+          "Two forces only: a triangle, drawn head to tail, with the cosine rule and then the sine rule is just as quick.",
+          "If the resultant is due east, the north parts must total zero.",
+          "Give a bearing with three figures before the decimal point, clockwise from north."],
+        traps: [
+          {text: "Putting the angle between the forces inside the triangle. Head to tail, the inside angle is 180° minus it."},
+          {text: "Using $\\cos$ for the east part of a bearing. The angle is measured from north."},
+          {text: "Stopping at an acute angle from $\\tan^{-1}$ without turning it into a bearing."}],
+        variations: [
+          { v: "A", t: "Two forces at right angles", m: 5,
+            q: "Two horizontal forces act on a particle: 14 N on a bearing of 030° and 9 N on a bearing of 120°, as shown in the figure. Find (a) the magnitude of the resultant force, (2) (b) the bearing on which it acts. (3)",
+            fig: {w: 260, h: 200, items: [{vec: [[110, 130], [110, 60]], c: "muted", w: 1.2}, {text: [110, 49], t: "N", c: "muted", size: 11}, {vec: [[110, 130], [157.5, 47.7]], c: "accent", w: 2.2}, {text: [166.6, 36.5], t: "14 N", c: "accent", size: 12.5, b: true}, {vec: [[110, 130], [175, 167.5]], c: "accent", w: 2.2}, {text: [190.3, 174], t: "9 N", c: "accent", size: 12.5, b: true}, {arc: [110, 130, 30, 60, 90], label: "30°", c: "accent3"}, {pt: [110, 130], r: 3, c: "text2"}]},
+            steps: [
+              ["(a) The forces are perpendicular ($120° - 30° = 90°$): $\\sqrt{14^2 + 9^2}$", "M1", "Look for this first"],
+              ["$= 16.6$ N", "A1", "awrt 17, or $\\sqrt{277}$"],
+              ["(b) Angle from the 14 N force: $\\tan^{-1}\\frac{9}{14} = 32.7°$", "M1 A1", ""],
+              ["Bearing $030° + 32.7° = 063°$", "A1", "awrt 063°"]] },
+          { v: "B", t: "Resolve east and north, then find the acceleration", m: 8,
+            q: "Two horizontal forces act on a particle of mass 4 kg on a smooth horizontal plane: 25 N due north and 18 N on a bearing of 110°, as shown in the figure. Find (a) the magnitude and the bearing of the resultant force, (6) (b) the magnitude of the acceleration of the particle. (2)",
+            fig: {w: 260, h: 200, items: [{vec: [[90, 150], [90, 40]], c: "muted", w: 1.2}, {text: [90, 29], t: "N", c: "muted", size: 11}, {vec: [[90, 150], [90, 65]], c: "accent", w: 2.2}, {text: [62, 100], t: "25 N", c: "text", size: 12, b: true}, {vec: [[90, 150], [160.5, 175.7]], c: "accent", w: 2.2}, {text: [180, 180.1], t: "18 N", c: "accent", size: 12.5, b: true}, {arc: [90, 150, 26, -20, 90], label: "110°", c: "accent3"}, {pt: [90, 150], r: 3, c: "text2"}]},
+            steps: [
+              ["(a) East: $18\\sin 110° = 16.91\\ldots$", "M1", "Resolves; the 25 N force has no east part"],
+              ["North: $25 + 18\\cos 110° = 18.84\\ldots$", "A1", "$\\cos 110°$ is negative: this force has a part due south"],
+              ["$\\sqrt{16.91\\ldots^2 + 18.84\\ldots^2} = 25.3$ N", "M1 A1", "awrt 25"],
+              ["$\\tan^{-1}\\frac{16.91\\ldots}{18.84\\ldots}$", "M1", "East over north gives the angle from north"],
+              ["Bearing 042°", "A1", "awrt 042°"],
+              ["(b) $a = \\frac{25.3\\ldots}{4}$", "M1", "$F = ma$ with the resultant"],
+              ["$= 6.33$ m s$^{-2}$", "A1", "awrt 6.3"]] },
+          { v: "C", t: "Two pulls at an angle to each other", m: 5,
+            q: "Two tugs pull a ship with horizontal forces of 7 kN and 5 kN. The angle between the forces is 40°, as shown in the figure. Find the magnitude of the resultant of the two forces and the angle it makes with the 7 kN force.",
+            fig: {w: 280, h: 165, items: [{vec: [[60, 140], [200, 140]], c: "accent", w: 2.2}, {text: [221.2, 140], t: "7 kN", c: "accent", size: 12.5, b: true}, {vec: [[60, 140], [136.6, 75.7]], c: "accent", w: 2.2}, {text: [151.7, 67.4], t: "5 kN", c: "accent", size: 12.5, b: true}, {arc: [60, 140, 36, 0, 40], label: "40°", c: "accent3"}, {pt: [60, 140], r: 3, c: "text2"}]},
+            steps: [
+              ["$R^2 = 7^2 + 5^2 - 2 \\times 7 \\times 5\\cos 140°$", "M1 A1", "Cosine rule in the triangle of forces", {w: 320, h: 185, items: [{vec: [[60, 150], [200, 150]], c: "accent", w: 2.2}, {vec: [[200, 150], [276.6, 85.7]], c: "accent", w: 2.2}, {vec: [[60, 150], [276.6, 85.7]], c: "accent2", w: 2.4}, {line: [[200, 150], [265, 150]], c: "muted", w: 1, dash: true}, {arc: [200, 150, 30, 0, 40], label: "40°", c: "accent3"}, {arc: [200, 150, 16, 40, 180], label: "140°", c: "accent3"}, {text: [130, 165], t: "7", c: "text", size: 12, b: true}, {text: [256, 126], t: "5", c: "text", size: 12, b: true}, {text: [155, 106], t: "R", c: "accent2", size: 12, b: true}], cap: "Head to tail: the angle inside the triangle is 180° − 40° = 140°."}],
+              ["$R = 11.3$ kN", "A1", "awrt 11.3"],
+              ["$\\frac{\\sin\\phi}{5} = \\frac{\\sin 140°}{11.29\\ldots}$", "M1", "Sine rule"],
+              ["$\\phi = 16.5°$", "A1", "awrt 17°"]],
+            methods: [
+              {name: "Resolve along the 7 kN force", when: "Safest, and it works for any number of forces", lines: [["$X = 7 + 5\\cos 40°$, $Y = 5\\sin 40°$", "M1 A1"], ["$R = \\sqrt{X^2 + Y^2} = 11.3$", "A1"], ["$\\tan\\phi = \\frac{Y}{X}$, $\\phi = 16.5°$", "M1 A1"]], rec: true},
+              {name: "Triangle of forces", when: "Quick for two forces", lines: [["Cosine rule with 140°", "M1 A1 A1"], ["Sine rule", "M1 A1"]], slip: "Using 40° in the cosine rule gives the difference of the forces, 4.5 kN"}] },
+          { v: "D", t: "An unknown force from a known direction", m: 5,
+            q: "Two horizontal forces act on a particle: 40 N on a bearing of 060° and $P$ newtons on a bearing of 160°. Their resultant acts due east. Find (a) the value of $P$, (3) (b) the magnitude of the resultant. (2)",
+            steps: [
+              ["(a) North parts total zero: $40\\cos 60° = P\\cos 20°$", "M1 A1", "160° is 20° from south"],
+              ["$P = 21.3$", "A1", "awrt 21"],
+              ["(b) East: $40\\sin 60° + 21.28\\ldots\\sin 20°$", "M1", ""],
+              ["$= 41.9$ N", "A1", "awrt 42"]] }
+        ] }
+    ],
+    practice: [
+      [1, 4, "Two forces, $(-2\\mathbf{i} + 7\\mathbf{j})$ N and $(8\\mathbf{i} + \\mathbf{j})$ N, act on a particle. Find the magnitude of the resultant force and the angle it makes with the vector $\\mathbf{i}$.",
+        ["B1: $6\\mathbf{i} + 8\\mathbf{j}$", "B1: 10 N", "M1: $\\tan^{-1}\\frac{8}{6}$", "A1: 53.1° (awrt 53°)"], {arch: "m.forces-ij"}],
+      [1, 3, "A particle is in equilibrium under the action of three forces: $(-3\\mathbf{i} - 11\\mathbf{j})$ N, $(-4\\mathbf{i} + 4\\mathbf{j})$ N and $\\mathbf{F}$. Find the magnitude of $\\mathbf{F}$.",
+        ["M1: $\\mathbf{F} = -(-7\\mathbf{i} - 7\\mathbf{j})$", "A1: $7\\mathbf{i} + 7\\mathbf{j}$", "A1: 9.90 N (awrt 9.9), or $7\\sqrt{2}$"], {arch: "m.forces-ij"}],
+      [1, 4, "Two horizontal forces, each of magnitude 10 N, act on a particle, one on a bearing of 200° and the other on a bearing of 320°. Find the magnitude of their resultant and the bearing on which it acts.",
+        ["M1: angle between the forces is 120°, so the triangle of forces has equal sides and an angle of 60°, or resolves east and north", "A1: 10 N", "M1: by symmetry the resultant is halfway between the two forces", "A1: bearing 260°"], {arch: "m.forces-bearing"}],
+      [2, 7, "[In this question $\\mathbf{i}$ and $\\mathbf{j}$ are unit vectors due east and due north.] A particle $P$ of mass 0.8 kg moves under the action of two forces, $(1.2\\mathbf{i} + 2\\mathbf{j})$ N and $(0.4\\mathbf{i} - 3.2\\mathbf{j})$ N. When $t = 0$ the particle is at the point $A$ and its velocity is $(-4\\mathbf{i} + 5\\mathbf{j})$ m s$^{-1}$.", [], { parts: [
+        [4, "Find the velocity of $P$ when $t = 4$ seconds.", ["M1: resultant $1.6\\mathbf{i} - 1.2\\mathbf{j}$", "M1: $\\mathbf{a} = 2\\mathbf{i} - 1.5\\mathbf{j}$", "M1: $\\mathbf{v} = \\mathbf{u} + 4\\mathbf{a}$", "A1: $(4\\mathbf{i} - \\mathbf{j})$ m s$^{-1}$"]],
+        [3, "Show that $P$ is due north of $A$ when $t = 4$, and find its distance from $A$.", ["M1: displacement $4(-4\\mathbf{i} + 5\\mathbf{j}) + 8(2\\mathbf{i} - 1.5\\mathbf{j})$", "A1: $0\\mathbf{i} + 8\\mathbf{j}$: no $\\mathbf{i}$-part and a positive $\\mathbf{j}$-part, so due north", "A1: 8 m"]]],
+        arch: "m.forces-ij"}],
+      [2, 10, "The figure shows three horizontal forces acting on a particle of mass 5 kg on a smooth horizontal plane: 12 N on a bearing of 045°, 20 N on a bearing of 150° and 8 N due west.", [], { parts: [
+        [6, "Find the magnitude and the bearing of the resultant force.", ["M1: east: $12\\sin 45° + 20\\sin 150° - 8$", "A1: $10.48\\ldots$", "A1: north: $12\\cos 45° + 20\\cos 150° = -8.83\\ldots$", "M1: Pythagoras and $\\tan^{-1}$", "A1: 13.7 N (awrt)", "A1: 130° (awrt)"]],
+        [2, "Find the magnitude of the acceleration of the particle.", ["M1: $\\frac{13.7\\ldots}{5}$", "A1: 2.74 m s$^{-2}$ (awrt 2.7)"]],
+        [2, "A fourth force is added so that the particle moves with constant velocity. State its magnitude and bearing.", ["B1ft: 13.7 N", "B1ft: 310°, opposite to the resultant"]]],
+        arch: "m.forces-bearing", fig: {w: 300, h: 250, items: [{vec: [[150, 150], [150, 75]], c: "muted", w: 1.2}, {text: [150, 64], t: "N", c: "muted", size: 11}, {vec: [[150, 150], [188.9, 111.1]], c: "accent", w: 2.2}, {text: [202.6, 101.9], t: "12 N", c: "accent", size: 12.5, b: true}, {vec: [[150, 150], [190, 219.3]], c: "accent", w: 2.2}, {text: [199.1, 230.5], t: "20 N", c: "accent", size: 12.5, b: true}, {vec: [[150, 150], [110, 150]], c: "accent", w: 2.2}, {text: [91.9, 150], t: "8 N", c: "accent", size: 12.5, b: true}, {pt: [150, 150], r: 3, c: "text2"}]}}],
+      [3, 7, "Two forces, $(2\\lambda\\mathbf{i} + \\lambda\\mathbf{j})$ N and $(-\\mathbf{i} - 8\\mathbf{j})$ N, where $\\lambda$ is a constant, act on a particle of mass 2.5 kg which starts from rest. The resultant of the forces is parallel to the vector $\\mathbf{i} - \\mathbf{j}$.", [], { parts: [
+        [3, "Find the value of $\\lambda$.", ["M1: resultant $(2\\lambda - 1)\\mathbf{i} + (\\lambda - 8)\\mathbf{j}$", "M1: $2\\lambda - 1 = -(\\lambda - 8)$", "A1: $\\lambda = 3$"]],
+        [4, "Find the distance the particle moves in the first 4 seconds.", ["B1: resultant $5\\mathbf{i} - 5\\mathbf{j}$", "M1: $\\mathbf{a} = 2\\mathbf{i} - 2\\mathbf{j}$", "M1: $\\frac{1}{2}\\sqrt{2^2 + 2^2} \\times 4^2$", "A1: 22.6 m (awrt), or $16\\sqrt{2}$"]]],
+        arch: "m.forces-ij"}],
+      [3, 8, "The figure shows two horizontal forces, of magnitude 15 N and 9 N, acting at an angle $\\theta$ to each other on a particle of mass 3 kg. The magnitude of their resultant is 21 N.", [], { parts: [
+        [4, "Find the value of $\\theta$.", ["M1: $21^2 = 15^2 + 9^2 - 2 \\times 15 \\times 9\\cos(180° - \\theta)$, or resolves", "A1: $441 = 306 + 270\\cos\\theta$", "A1: $\\cos\\theta = \\frac{1}{2}$", "A1: $\\theta = 60°$"]],
+        [1, "Find the magnitude of the acceleration of the particle.", ["B1: 7 m s$^{-2}$"]],
+        [3, "The magnitudes of the forces do not change, but the angle between them is halved. Find the new magnitude of the acceleration.", ["M1: $R^2 = 306 + 270\\cos 30°$", "A1: $R = 23.2\\ldots$", "A1: 7.74 m s$^{-2}$ (awrt 7.7)"]]],
+        arch: "m.forces-bearing", fig: {w: 270, h: 175, items: [{vec: [[60, 150], [180, 150]], c: "accent", w: 2.2}, {text: [201.2, 150], t: "15 N", c: "accent", size: 12.5, b: true}, {vec: [[60, 150], [114.6, 84.9]], c: "accent", w: 2.2}, {text: [125.6, 74.9], t: "9 N", c: "accent", size: 12.5, b: true}, {arc: [60, 150, 34, 0, 50], label: "θ", c: "accent3"}, {pt: [60, 150], r: 3, c: "text2"}]}}]
+    ]
+  };
+
 })();
