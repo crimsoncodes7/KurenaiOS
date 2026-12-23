@@ -1291,4 +1291,200 @@
     ]
   };
 
+  /* ================= M8.4 Newton's third law, pulleys and connected particles ================= */
+  L["M8.4"] = {
+    archetypes: [
+      { id: "m.pulleys",
+        rules: [
+          "Draw each particle with its own forces. Write one $F = ma$ for each, in the direction that particle moves.",
+          "Light inextensible string over a smooth pulley: the same tension $T$ on both sides and the same size of acceleration.",
+          "Add the two equations to remove $T$; then put $a$ back to find $T$.",
+          "When a particle hits the ground the string goes slack: $T = 0$, a NEW acceleration for the other particle, starting at the speed it had.",
+          "The force on the pulley is the resultant of the two tensions: $2T$ if the strings are parallel, $2T\\cos\\frac{\\theta}{2}$ if they are at an angle $\\theta$ to each other."],
+        traps: [
+          {text: "Writing $T = mg$ for a hanging particle that is accelerating."},
+          {text: "Using the weight of a particle on a table in the equation along the table."},
+          {text: "Keeping the old acceleration after the string goes slack."},
+          {text: "\"Inextensible\" gives equal accelerations; \"smooth pulley\" and \"light string\" give equal tensions. Do not mix the reasons."}],
+        variations: [
+          { v: "A", t: "Both particles hanging, then one lands", m: 10,
+            q: "Two particles $P$ and $Q$, of mass 3 kg and 5 kg, are attached to the ends of a light inextensible string. The string passes over a smooth fixed pulley and the particles hang at rest with the string taut, as shown in the figure. The system is released from rest with $Q$ 0.8 m above the ground. In the motion that follows $P$ does not reach the pulley. Find (a) the acceleration of the particles, (4) (b) the tension in the string, (1) (c) the force on the pulley, (1) (d) the greatest height above its starting point that $P$ reaches. (4)",
+            fig: {w: 300, h: 180, items: [{line: [[60, 20], [240, 20]], c: "text2", w: 2}, {line: [[150, 20], [150, 56]], c: "text2", w: 2}, {circle: [150, 56, 28], c: "text2", w: 1.8}, {line: [[122, 56], [122, 130]], c: "text2", w: 2}, {line: [[178, 56], [178, 130]], c: "text2", w: 2}, {poly: [[103, 130], [141, 130], [141, 166], [103, 166]], fill: "accent", alpha: 0.25, c: "accent", w: 1.6}, {text: [122, 148], t: "3 kg", c: "text", size: 11.5, b: true}, {poly: [[159, 130], [197, 130], [197, 166], [159, 166]], fill: "accent", alpha: 0.25, c: "accent", w: 1.6}, {text: [178, 148], t: "5 kg", c: "text", size: 11.5, b: true}]},
+            steps: [
+              ["(a) $P$: $T - 3g = 3a$", "B1", "$P$ moves up", {w: 300, h: 235, items: [{line: [[60, 20], [240, 20]], c: "text2", w: 2}, {line: [[150, 20], [150, 56]], c: "text2", w: 2}, {circle: [150, 56, 28], c: "text2", w: 1.8}, {line: [[122, 56], [122, 130]], c: "text2", w: 2}, {line: [[178, 56], [178, 130]], c: "text2", w: 2}, {poly: [[103, 130], [141, 130], [141, 166], [103, 166]], fill: "accent", alpha: 0.25, c: "accent", w: 1.6}, {text: [122, 148], t: "3", c: "text", size: 11.5, b: true}, {poly: [[159, 130], [197, 130], [197, 166], [159, 166]], fill: "accent", alpha: 0.25, c: "accent", w: 1.6}, {text: [178, 148], t: "5", c: "text", size: 11.5, b: true}, {vec: [[122, 130], [122, 96]], c: "accent", w: 2.2}, {text: [107, 106], t: "T", c: "accent", size: 12, b: true}, {vec: [[178, 130], [178, 96]], c: "accent", w: 2.2}, {text: [193, 106], t: "T", c: "accent", size: 12, b: true}, {vec: [[122, 166], [122, 200]], c: "accent2", w: 2.2}, {text: [122, 213], t: "3g", c: "accent2", size: 12.5, b: true}, {vec: [[178, 166], [178, 200]], c: "accent2", w: 2.2}, {text: [178, 213], t: "5g", c: "accent2", size: 12.5, b: true}, {vec: [[78, 134], [78, 100]], c: "muted", w: 1.6}, {text: [65, 117], t: "a", c: "muted", size: 12, i: true}, {vec: [[222, 164], [222, 198]], c: "muted", w: 1.6}, {text: [235, 181], t: "a", c: "muted", size: 12, i: true}], cap: "$P$ rises and $Q$ falls with the same acceleration."}],
+              ["$Q$: $5g - T = 5a$", "B1", "$Q$ moves down"],
+              ["Add: $2g = 8a$", "M1", "$T$ cancels"],
+              ["$a = 2.5$ m s$^{-2}$", "A1", "2.5 or 2.45"],
+              ["(b) $T = 3(9.8 + 2.45) = 37$ N", "B1ft", "37 or 36.8"],
+              ["(c) $2T = 74$ N downwards", "B1ft", "74 or 73.5"],
+              ["(d) When $Q$ lands: $v^2 = 2 \\times 2.45 \\times 0.8 = 3.92$", "M1", "Speed of both particles"],
+              ["String slack, so for $P$: $0 = 3.92 - 2 \\times 9.8s$", "M1", "$P$ now moves freely under gravity"],
+              ["$s = 0.2$", "A1", ""],
+              ["$0.8 + 0.2 = 1.0$ m", "A1", "Add the two stages"]],
+            trap: "The acceleration of $P$ after $Q$ lands is $g$, not 2.45." },
+          { v: "B", t: "One particle on a rough table", m: 12,
+            q: "A block $A$ of mass 4 kg rests on a rough horizontal table. It is attached to a light inextensible string that passes over a small smooth pulley at the edge of the table. A particle $B$ of mass 3 kg hangs from the other end, 1.26 m above the floor, as shown in the figure. The coefficient of friction between $A$ and the table is 0.3. The system is released from rest with the string taut. Find (a) the acceleration of $B$, (6) (b) the tension in the string, (1) (c) the total distance $A$ moves, given that it does not reach the pulley. (5)",
+            fig: {w: 460, h: 245, items: [{poly: [[40, 110], [330, 110], [330, 230], [40, 230]], fill: "muted", alpha: 0.1, c: "text2", w: 1.6}, {circle: [344, 98, 14], c: "text2", w: 1.8}, {line: [[190, 84], [344, 84]], c: "text2", w: 2}, {line: [[358, 98], [358, 150]], c: "text2", w: 2}, {poly: [[120, 64], [190, 64], [190, 110], [120, 110]], fill: "accent", alpha: 0.25, c: "accent", w: 1.6}, {text: [155, 87], t: "4 kg", c: "text", size: 11.5, b: true}, {poly: [[335, 150], [381, 150], [381, 188], [335, 188]], fill: "accent", alpha: 0.25, c: "accent", w: 1.6}, {text: [358, 169], t: "3 kg", c: "text", size: 11.5, b: true}, {line: [[410, 190], [410, 230]], c: "muted", w: 1.2, arrow: "both"}, {text: [434, 210], t: "1.26 m", c: "text2", size: 11}]},
+            steps: [
+              ["(a) $A$: $R = 4g$, so $F = 0.3 \\times 4g = 11.76$", "B1 M1", "Moving, so $F = \\mu R$", {w: 460, h: 245, items: [{poly: [[40, 110], [330, 110], [330, 230], [40, 230]], fill: "muted", alpha: 0.1, c: "text2", w: 1.6}, {circle: [344, 98, 14], c: "text2", w: 1.8}, {line: [[190, 84], [344, 84]], c: "text2", w: 2}, {line: [[358, 98], [358, 150]], c: "text2", w: 2}, {poly: [[120, 64], [190, 64], [190, 110], [120, 110]], fill: "accent", alpha: 0.25, c: "accent", w: 1.6}, {text: [155, 87], t: "4 kg", c: "text", size: 11.5, b: true}, {poly: [[335, 150], [381, 150], [381, 188], [335, 188]], fill: "accent", alpha: 0.25, c: "accent", w: 1.6}, {text: [358, 169], t: "3 kg", c: "text", size: 11.5, b: true}, {vec: [[190, 84], [236, 84]], c: "accent", w: 2.2}, {text: [228, 71], t: "T", c: "accent", size: 12, b: true}, {vec: [[155, 64], [155, 28]], c: "text2", w: 2.2}, {text: [155, 15], t: "R", c: "text2", size: 12.5, b: true}, {vec: [[155, 110], [155, 146]], c: "accent2", w: 2.2}, {text: [155, 159], t: "4g", c: "accent2", size: 12.5, b: true}, {vec: [[120, 96], [84, 96]], c: "danger", w: 2.2}, {text: [69, 96], t: "F", c: "danger", size: 12.5, b: true}, {vec: [[358, 150], [358, 114]], c: "accent", w: 2.2}, {text: [374, 128], t: "T", c: "accent", size: 12, b: true}, {vec: [[358, 188], [358, 222]], c: "accent2", w: 2.2}, {text: [358, 235], t: "3g", c: "accent2", size: 12.5, b: true}, {vec: [[205, 48], [249, 48]], c: "muted", w: 1.6}, {text: [227, 35], t: "a", c: "muted", size: 12, i: true}, {vec: [[402, 152], [402, 190]], c: "muted", w: 1.6}, {text: [415, 171], t: "a", c: "muted", size: 12, i: true}], cap: "The same $T$ on both; one equation for each."}],
+              ["$A$: $T - 11.76 = 4a$", "M1", ""],
+              ["$B$: $3g - T = 3a$", "M1 A1", "A1 for both equations correct"],
+              ["$17.64 = 7a$, so $a = 2.5$ m s$^{-2}$", "A1", "2.5 or 2.52"],
+              ["(b) $T = 3(9.8 - 2.52) = 22$ N", "B1ft", "22 or 21.8"],
+              ["(c) $B$ lands: $v^2 = 2 \\times 2.52 \\times 1.26$", "M1", ""],
+              ["$v^2 = 6.3504$", "A1", "$v = 2.52$"],
+              ["String slack: $-11.76 = 4a'$, $a' = -2.94$", "M1", "Only friction acts along the table"],
+              ["$0 = 6.3504 - 2 \\times 2.94s$, $s = 1.08$", "A1", ""],
+              ["$1.26 + 1.08 = 2.3$ m", "A1", "2.3 or 2.34"]] },
+          { v: "C", t: "Over the top of a smooth slope", m: 8,
+            q: "The figure shows a particle of mass 6 kg on a smooth plane inclined at 30° to the horizontal. It is attached to a light inextensible string that lies along a line of greatest slope, passes over a small smooth pulley at the top of the plane, and has a particle of mass 5 kg hanging vertically from its other end. The system is released from rest with the string taut. Find (a) the tension in the string, (5) (b) the magnitude and direction of the force exerted on the pulley by the string. (3)",
+            fig: {w: 420, h: 250, items: [{poly: [[40, 230], [330, 230], [330, 62.6]], fill: "muted", alpha: 0.12, c: "text2", w: 1.6}, {arc: [40, 230, 36, 0, 30], label: "30°", c: "accent3"}, {poly: [[147.1, 168.2], [193.9, 141.2], [177.9, 113.4], [131.1, 140.4]], fill: "accent", alpha: 0.25, c: "accent", w: 1.6}, {text: [162.5, 140.8], t: "6 kg", c: "text", size: 11.5, b: true}, {line: [[330, 62.6], [343, 52.8]], c: "text2", w: 2}, {circle: [343, 52.8, 14], c: "text2", w: 1.8}, {line: [[185.9, 127.3], [336, 40.6]], c: "text2", w: 2}, {line: [[357, 52.8], [357, 175]], c: "text2", w: 2}, {poly: [[337, 175], [377, 175], [377, 211], [337, 211]], fill: "accent", alpha: 0.25, c: "accent", w: 1.6}, {text: [357, 193], t: "5 kg", c: "text", size: 11.5, b: true}]},
+            steps: [
+              ["(a) 6 kg, up the plane: $T - 6g\\sin 30° = 6a$", "M1", "The weight is resolved", {w: 420, h: 270, items: [{poly: [[40, 230], [330, 230], [330, 62.6]], fill: "muted", alpha: 0.12, c: "text2", w: 1.6}, {arc: [40, 230, 36, 0, 30], label: "30°", c: "accent3"}, {poly: [[147.1, 168.2], [193.9, 141.2], [177.9, 113.4], [131.1, 140.4]], fill: "accent", alpha: 0.25, c: "accent", w: 1.6}, {text: [162.5, 140.8], t: "6 kg", c: "text", size: 11.5, b: true}, {line: [[330, 62.6], [343, 52.8]], c: "text2", w: 2}, {circle: [343, 52.8, 14], c: "text2", w: 1.8}, {line: [[185.9, 127.3], [336, 40.6]], c: "text2", w: 2}, {line: [[357, 52.8], [357, 175]], c: "text2", w: 2}, {poly: [[337, 175], [377, 175], [377, 211], [337, 211]], fill: "accent", alpha: 0.25, c: "accent", w: 1.6}, {text: [357, 193], t: "5 kg", c: "text", size: 11.5, b: true}, {vec: [[185.9, 127.3], [224, 105.3]], c: "accent", w: 2.2}, {text: [200.2, 104], t: "T", c: "accent", size: 12, b: true}, {vec: [[154.5, 126.9], [134.5, 92.3]], c: "text2", w: 2.2}, {text: [127, 81], t: "R", c: "text2", size: 12.5, b: true}, {vec: [[170.5, 154.7], [170.5, 204.7]], c: "accent2", w: 2.2}, {text: [170.5, 217.7], t: "6g", c: "accent2", size: 12.5, b: true}, {vec: [[357, 175], [357, 141]], c: "accent", w: 2.2}, {text: [371, 153], t: "T", c: "accent", size: 12, b: true}, {vec: [[357, 211], [357, 241]], c: "accent2", w: 2.2}, {text: [357, 254], t: "5g", c: "accent2", size: 12.5, b: true}]}],
+              ["5 kg, down: $5g - T = 5a$", "M1 A1", "A1 for both equations correct"],
+              ["$2g = 11a$, $a = 1.78\\ldots$", "A1", "Positive, so the 6 kg particle does move up"],
+              ["$T = 5(9.8 - 1.78\\ldots) = 40$ N", "A1", "40 or 40.1"],
+              ["(b) The strings are at $60°$ to each other, so the resultant is $2T\\cos 30°$", "M1", "Each string is 30° from the resultant", {w: 240, h: 185, items: [{circle: [120, 70, 30], c: "text2", w: 1.8}, {vec: [[105, 44.1], [44.4, 79.1]], c: "accent", w: 2.2}, {text: [31.4, 85.6], t: "T", c: "accent", size: 12.5, b: true}, {vec: [[150, 70], [150, 145]], c: "accent", w: 2.2}, {text: [150, 158], t: "T", c: "accent", size: 12.5, b: true}, {line: [[120, 70], [70, 156.6]], c: "muted", dash: true, w: 1.4}, {text: [56, 166], t: "2T cos 30°", c: "text2", size: 11.5}], cap: "The two pulls are 60° apart, so each is 30° from the resultant."}],
+              ["$= 69$ N", "A1ft", "69 or 69.4"],
+              ["At 30° to the downward vertical, towards the plane (it bisects the angle between the strings)", "B1", ""]] },
+          { v: "D", t: "Masses in letters", m: 6,
+            q: "Two particles of mass $3m$ and $km$, where $k > 3$, are attached to the ends of a light inextensible string that passes over a smooth fixed pulley. The particles hang vertically and are released from rest with the string taut. The acceleration of each particle has magnitude $\\frac{g}{7}$. Find (a) the tension in the string in terms of $m$ and $g$, (3) (b) the value of $k$. (3)",
+            steps: [
+              ["(a) $3m$ moves up: $T - 3mg = 3m \\times \\frac{g}{7}$", "M1 A1", "$k > 3$, so $km$ is heavier"],
+              ["$T = \\frac{24mg}{7}$", "A1", ""],
+              ["(b) $km$ moves down: $kmg - T = km \\times \\frac{g}{7}$", "M1 A1", ""],
+              ["$\\frac{6k}{7} = \\frac{24}{7}$, so $k = 4$", "A1", "$mg$ cancels"]] }
+        ] },
+      { id: "m.towing",
+        rules: [
+          "Whole system first: the tension or thrust is internal and does not appear, so one equation gives $a$ or the driving force.",
+          "Then ONE body alone, usually the one behind, to find the force in the coupling.",
+          "Newton's third law: the bar pulls the trailer forwards and the car backwards with forces of equal size. They act on different bodies.",
+          "Braking: if the coupling force comes out negative as a tension, it is a thrust.",
+          "On a slope, each body also has its own $mg\\sin\\alpha$ down the slope."],
+        traps: [
+          {text: "Putting the driving force in the equation for the trailer."},
+          {text: "Using the total mass with only one body's resistance."},
+          {text: "Saying that action and reaction cancel. They act on different bodies, so they cannot cancel."}],
+        variations: [
+          { v: "A", t: "Speeding up, then braking", m: 10,
+            q: "A car of mass 1500 kg tows a caravan of mass 900 kg along a straight horizontal road, using a light horizontal tow-bar, as shown in the figure. The resistances to motion have constant magnitudes 500 N on the car and 400 N on the caravan. The driving force of the car is 4200 N. (a) Find the acceleration of the car and the tension in the tow-bar. (5) Later the driving force is removed and the brakes of the car give a constant force of 5000 N. (b) Find the force in the tow-bar while the car is braking, and state whether it is a tension or a thrust. (5)",
+            fig: {w: 500, h: 150, items: [{line: [[20, 120], [480, 120]], c: "text2", w: 2}, {poly: [[60, 120], [170, 120], [170, 70], [60, 70]], fill: "accent", alpha: 0.25, c: "accent", w: 1.6}, {text: [115, 95], t: "caravan", c: "text", size: 11.5, b: true}, {poly: [[270, 120], [380, 120], [380, 78], [270, 78]], fill: "accent", alpha: 0.25, c: "accent", w: 1.6}, {text: [325, 99], t: "car", c: "text", size: 11.5, b: true}, {line: [[170, 102], [270, 102]], c: "text2", w: 2.5}]},
+            steps: [
+              ["(a) Whole system: $4200 - 500 - 400 = 2400a$", "M1 A1", "", {w: 540, h: 160, items: [{line: [[20, 130], [520, 130]], c: "text2", w: 2}, {poly: [[95, 130], [185, 130], [185, 82], [95, 82]], fill: "accent", alpha: 0.25, c: "accent", w: 1.6}, {text: [140, 106], t: "caravan", c: "text", size: 11.5, b: true}, {poly: [[330, 130], [420, 130], [420, 88], [330, 88]], fill: "accent", alpha: 0.25, c: "accent", w: 1.6}, {text: [375, 109], t: "car", c: "text", size: 11.5, b: true}, {vec: [[95, 106], [59, 106]], c: "danger", w: 2.2}, {text: [40.9, 106], t: "400", c: "danger", size: 12.5, b: true}, {vec: [[185, 106], [219, 106]], c: "accent", w: 2.2}, {text: [234, 106], t: "T", c: "accent", size: 12.5, b: true}, {vec: [[330, 119], [296, 119]], c: "accent", w: 2.2}, {text: [281, 119], t: "T", c: "accent", size: 12.5, b: true}, {vec: [[330, 97], [296, 97]], c: "danger", w: 2.2}, {text: [275.9, 97], t: "500", c: "danger", size: 12.5, b: true}, {vec: [[420, 109], [466, 109]], c: "accent", w: 2.2}, {text: [487.2, 109], t: "4200", c: "accent", size: 12.5, b: true}], cap: "Along the road only."}],
+              ["$a = 1.375$ m s$^{-2}$", "A1", "awrt 1.4"],
+              ["Caravan: $T - 400 = 900 \\times 1.375$", "M1", ""],
+              ["$T = 1640$ N", "A1", "awrt 1640"],
+              ["(b) Whole system: $5000 + 500 + 400 = 2400d$", "M1", "$d$ is the deceleration"],
+              ["$d = 2.458\\ldots$", "A1", ""],
+              ["Caravan, forwards: $T - 400 = -900 \\times 2.458\\ldots$", "M1", ""],
+              ["$T = -1812.5$, magnitude 1810 N", "A1", "awrt 1810"],
+              ["Negative, so it is a thrust: the bar pushes back on the caravan", "B1", ""]] },
+          { v: "B", t: "Up a slope, and a broken rope", m: 9,
+            q: "A truck of mass 1000 kg pulls a trailer of mass 600 kg up a straight road inclined at an angle $\\alpha$ to the horizontal, where $\\sin\\alpha = \\frac{1}{20}$, at a constant speed. They are joined by a light rope parallel to the road, as shown in the figure. The resistances to motion have constant magnitudes 300 N on the truck and 200 N on the trailer. (a) Find the driving force of the truck. (3) (b) Find the tension in the rope. (3) The rope breaks. (c) Find the deceleration of the trailer immediately after the rope breaks. (3)",
+            fig: {w: 500, h: 190, items: [{poly: [[30, 170], [470, 170], [470, 76.5]], fill: "muted", alpha: 0.12, c: "text2", w: 1.6}, {arc: [30, 170, 70, 0, 12], label: "α", c: "accent3"}, {poly: [[312.6, 109.9], [381, 95.4], [374, 62.1], [305.5, 76.7]], fill: "accent", alpha: 0.25, c: "accent", w: 1.6}, {text: [343.3, 86], t: "truck", c: "text", size: 11.5, b: true}, {poly: [[132.7, 148.2], [191.3, 135.7], [185.5, 108.3], [126.8, 120.8]], fill: "accent", alpha: 0.25, c: "accent", w: 1.6}, {text: [159.1, 128.2], t: "trailer", c: "text", size: 11.5, b: true}, {line: [[188.4, 122], [309.7, 96.2]], c: "text2", w: 2.2}]},
+            steps: [
+              ["(a) Whole system: $D - 300 - 200 - 1600g\\sin\\alpha = 0$", "M1 A1", "Constant speed; the weight has a part down the slope"],
+              ["$D = 1300$ N", "A1", "1300 or 1284"],
+              ["(b) Trailer: $T - 200 - 600g \\times \\frac{1}{20} = 0$", "M1 A1", ""],
+              ["$T = 490$ N", "A1", "490 or 494"],
+              ["(c) Trailer alone: $-200 - 600g \\times \\frac{1}{20} = 600a$", "M1 A1", "No tension now"],
+              ["Deceleration 0.82 m s$^{-2}$", "A1", "0.82 or 0.823"]] },
+          { v: "C", t: "One box on another in a lift", m: 6,
+            q: "A lift moves with a DOWNWARD acceleration of 1.3 m s$^{-2}$. Box $A$, of mass 30 kg, is on the floor of the lift and box $B$, of mass 20 kg, is on top of $A$. The figure shows the lift and the forces on each box. Find (a) the magnitude $R$ of the force of $A$ on $B$, (3) (b) the magnitude $S$ of the force of the floor on $A$. (3)",
+            fig: {w: 450, h: 215, items: [{line: [[90, 20], [90, 40]], c: "text2", w: 2}, {poly: [[30, 40], [150, 40], [150, 190], [30, 190]], fill: "muted", alpha: 0.08, c: "text2", w: 1.6}, {poly: [[50, 140], [130, 140], [130, 190], [50, 190]], fill: "accent", alpha: 0.25, c: "accent", w: 1.6}, {text: [90, 165], t: "A 30 kg", c: "text", size: 11.5, b: true}, {poly: [[63, 104], [117, 104], [117, 140], [63, 140]], fill: "accent", alpha: 0.25, c: "accent", w: 1.6}, {text: [90, 122], t: "B 20 kg", c: "text", size: 10.5, b: true}, {vec: [[180, 90], [180, 136]], c: "muted", w: 1.6}, {text: [193, 113], t: "1.3", c: "muted", size: 12, i: true}, {poly: [[243, 110], [297, 110], [297, 146], [243, 146]], fill: "accent", alpha: 0.25, c: "accent", w: 1.6}, {text: [270, 128], t: "B", c: "text", size: 11.5, b: true}, {vec: [[270, 110], [270, 74]], c: "accent", w: 2.2}, {text: [270, 61], t: "R", c: "accent", size: 12.5, b: true}, {vec: [[270, 146], [270, 182]], c: "accent2", w: 2.2}, {text: [270, 195], t: "20g", c: "accent2", size: 12.5, b: true}, {poly: [[340, 100], [420, 100], [420, 150], [340, 150]], fill: "accent", alpha: 0.25, c: "accent", w: 1.6}, {text: [380, 125], t: "A", c: "text", size: 11.5, b: true}, {vec: [[380, 100], [380, 64]], c: "accent", w: 2.2}, {text: [380, 51], t: "S", c: "accent", size: 12.5, b: true}, {vec: [[372, 150], [372, 182]], c: "accent2", w: 2.2}, {text: [372, 195], t: "30g", c: "accent2", size: 12.5, b: true}, {vec: [[402, 66], [402, 100]], c: "accent", w: 2.2}, {text: [402, 51], t: "R", c: "accent", size: 12.5, b: true}]},
+            steps: [
+              ["(a) $B$, down: $20g - R = 20 \\times 1.3$", "M1 A1", "Start with the box that has fewer forces"],
+              ["$R = 170$ N", "A1", ""],
+              ["(b) $A$, down: $30g + R - S = 30 \\times 1.3$", "M1 A1ft", "By Newton's third law $B$ pushes down on $A$ with $R$"],
+              ["$S = 430$ N", "A1", "430 or 425; check with the whole system: $50g - S = 50 \\times 1.3$"]] },
+          { v: "D", t: "Two blocks in contact", m: 6,
+            q: "Two blocks of mass 5 kg and 3 kg are in contact on a smooth horizontal surface. A horizontal force of 28 N pushes the 5 kg block, as shown in the figure. (a) Find the acceleration of the blocks. (2) (b) Find the magnitude of the force between the blocks. (2) (c) The 28 N force is applied to the 3 kg block instead, pushing the blocks the other way. Find the new force between the blocks. (2)",
+            fig: {w: 420, h: 145, items: [{line: [[20, 120], [400, 120]], c: "text2", w: 2}, {poly: [[150, 120], [230, 120], [230, 60], [150, 60]], fill: "accent", alpha: 0.25, c: "accent", w: 1.6}, {text: [190, 90], t: "5 kg", c: "text", size: 11.5, b: true}, {poly: [[230, 120], [285, 120], [285, 76], [230, 76]], fill: "accent", alpha: 0.25, c: "accent", w: 1.6}, {text: [257, 98], t: "3 kg", c: "text", size: 11.5, b: true}, {vec: [[90, 90], [150, 90]], c: "accent", w: 2.2}, {text: [68.8, 90], t: "28 N", c: "accent", size: 12.5, b: true}]},
+            steps: [
+              ["(a) $28 = 8a$", "M1", "Whole system"],
+              ["$a = 3.5$ m s$^{-2}$", "A1", ""],
+              ["(b) 3 kg block: $N = 3 \\times 3.5$", "M1", "$N$ is the only horizontal force on it"],
+              ["$= 10.5$ N", "A1", ""],
+              ["(c) 5 kg block: $N = 5 \\times 3.5$", "M1", "Same acceleration, but now $N$ moves the heavier block"],
+              ["$= 17.5$ N", "A1", ""]] }
+        ] },
+      { id: "m.particle-equilibrium", title: "A particle in equilibrium under forces at angles", match: "equilibrium",
+        rules: [
+          "Equilibrium: the resolved forces balance in ANY direction. Two directions give two equations.",
+          "Choose the directions so that an unknown drops out: horizontal and vertical, or along and at right angles to a slope.",
+          "Check whether an angle is given to the horizontal or to the vertical before choosing $\\sin$ or $\\cos$.",
+          "Two strings with different angles have different tensions. Use two letters."],
+        traps: [
+          {text: "Assuming that each string carries half of the weight."},
+          {text: "Writing $R = mg\\cos\\alpha$ on a slope when another force also presses the particle into it."}],
+        variations: [
+          { v: "A", t: "Hanging from two strings", m: 7,
+            q: "A particle of mass 4 kg hangs in equilibrium from two light strings attached to a horizontal ceiling. The strings make angles of 35° and 50° with the ceiling, as shown in the figure. Find the tension in each string.",
+            fig: {w: 420, h: 185, items: [{line: [[27.9, 40], [327.3, 40]], c: "text2", w: 2}, {line: [[210, 150], [52.9, 40]], c: "text2", w: 1.8}, {line: [[210, 150], [302.3, 40]], c: "text2", w: 1.8}, {circle: [210, 150, 5], fill: "accent", alpha: 0.8, c: "accent"}, {arc: [52.9, 40, 34, -35, 0], label: "35°", c: "accent3"}, {arc: [302.3, 40, 34, 180, 230], label: "50°", c: "accent3"}, {text: [210, 170], t: "4 kg", c: "text", size: 11.5, b: true}]},
+            steps: [
+              ["Horizontally: $S\\cos 35° = T\\cos 50°$", "M1 A1", "$S$ in the 35° string, $T$ in the 50° string", {w: 420, h: 225, items: [{line: [[27.9, 40], [327.3, 40]], c: "text2", w: 2}, {line: [[210, 150], [52.9, 40]], c: "text2", w: 1.8}, {line: [[210, 150], [302.3, 40]], c: "text2", w: 1.8}, {circle: [210, 150, 5], fill: "accent", alpha: 0.8, c: "accent"}, {arc: [52.9, 40, 34, -35, 0], label: "35°", c: "accent3"}, {arc: [302.3, 40, 34, 180, 230], label: "50°", c: "accent3"}, {vec: [[210, 150], [160.9, 115.6]], c: "accent", w: 2.2}, {text: [158, 128], t: "S", c: "accent", size: 12, b: true}, {vec: [[210, 150], [248.6, 104]], c: "accent", w: 2.2}, {text: [262, 116], t: "T", c: "accent", size: 12, b: true}, {vec: [[210, 150], [210, 195]], c: "accent2", w: 2.2}, {text: [210, 208], t: "4g", c: "accent2", size: 12.5, b: true}]}],
+              ["Vertically: $S\\sin 35° + T\\sin 50° = 4g$", "M1 A1", ""],
+              ["$S = \\frac{T\\cos 50°}{\\cos 35°}$, substitute and solve", "dM1", "Depends on both M marks"],
+              ["$T = 32$ N", "A1", "32 or 32.2"],
+              ["$S = 25$ N", "A1", "25 or 25.3; the steeper string has the greater tension"]],
+            methods: [
+              {name: "Resolve in two directions", when: "Always works, and gives the method marks one by one", lines: [["$S\\cos 35° = T\\cos 50°$", "M1 A1"], ["$S\\sin 35° + T\\sin 50° = 4g$", "M1 A1"], ["Solve", "dM1 A1 A1"]], rec: true},
+              {name: "Triangle of forces", when: "Quick for exactly three forces: draw them head to tail and use the sine rule", lines: [["$\\frac{T}{\\sin 55°} = \\frac{S}{\\sin 40°} = \\frac{4g}{\\sin 85°}$", "M1 A1 M1 A1"], ["$T = 32.2$, $S = 25.3$", "M1 A1 A1"]]}] },
+          { v: "B", t: "Pulled aside by a horizontal force", m: 5,
+            q: "A particle of mass 0.6 kg hangs from a fixed point by a light string. A horizontal force of magnitude $P$ newtons holds the particle in equilibrium with the string at 25° to the vertical, as shown in the figure. Find (a) the tension in the string, (3) (b) the value of $P$. (2)",
+            fig: {w: 300, h: 170, items: [{line: [[140, 20], [260, 20]], c: "text2", w: 2}, {line: [[200, 20], [200, 150]], c: "muted", w: 1, dash: true}, {line: [[200, 20], [144, 140]], c: "text2", w: 1.8}, {circle: [144, 140, 5], fill: "accent", alpha: 0.8, c: "accent"}, {arc: [200, 20, 46, 245, 270], label: "25°", c: "accent3"}, {vec: [[144, 140], [84, 140]], c: "accent", w: 2.2}, {text: [69, 140], t: "P", c: "accent", size: 12.5, b: true}]},
+            steps: [
+              ["(a) Vertically: $T\\cos 25° = 0.6g$", "M1 A1", "The angle is to the VERTICAL, so $\\cos$ goes with the vertical"],
+              ["$T = 6.5$ N", "A1", "6.5 or 6.49"],
+              ["(b) Horizontally: $P = T\\sin 25°$", "M1", "Or $P = 0.6g\\tan 25°$"],
+              ["$P = 2.7$", "A1", "2.7 or 2.74"]] },
+          { v: "C", t: "Held on a smooth slope by a horizontal force", m: 6,
+            q: "The figure shows a particle of mass 3 kg held in equilibrium on a smooth plane inclined at an angle $\\alpha$ to the horizontal, where $\\tan\\alpha = \\frac{3}{4}$, by a horizontal force of magnitude $P$ newtons. Find (a) the magnitude of the normal reaction, (3) (b) the value of $P$. (3)",
+            fig: {w: 360, h: 235, items: [{poly: [[40, 220], [300, 220], [300, 25]], fill: "muted", alpha: 0.12, c: "text2", w: 1.6}, {arc: [40, 220, 36, 0, 36.9], label: "α", c: "accent3"}, {poly: [[151.6, 136.3], [188.4, 108.7], [169.2, 83.1], [132.4, 110.7]], fill: "accent", alpha: 0.25, c: "accent", w: 1.6}, {text: [160.4, 109.7], t: "3 kg", c: "text", size: 11.5, b: true}, {vec: [[72, 123.5], [142, 123.5]], c: "accent", w: 2.2}, {text: [57, 123.5], t: "P", c: "accent", size: 12.5, b: true}]},
+            steps: [
+              ["(a) Vertically: $R\\cos\\alpha = 3g$", "M1 A1", "$P$ is horizontal, so it drops out", {w: 360, h: 235, items: [{poly: [[40, 220], [300, 220], [300, 25]], fill: "muted", alpha: 0.12, c: "text2", w: 1.6}, {arc: [40, 220, 36, 0, 36.9], label: "α", c: "accent3"}, {poly: [[151.6, 136.3], [188.4, 108.7], [169.2, 83.1], [132.4, 110.7]], fill: "accent", alpha: 0.25, c: "accent", w: 1.6}, {vec: [[72, 123.5], [142, 123.5]], c: "accent", w: 2.2}, {text: [57, 123.5], t: "P", c: "accent", size: 12.5, b: true}, {vec: [[150.8, 96.9], [117.8, 52.9]], c: "text2", w: 2.2}, {text: [108.8, 42.5], t: "R", c: "text2", size: 12.5, b: true}, {vec: [[170, 122.5], [170, 177.5]], c: "accent2", w: 2.2}, {text: [170, 190.5], t: "3g", c: "accent2", size: 12.5, b: true}]}],
+              ["$R = 3g \\div \\frac{4}{5} = 37$ N", "A1", "37 or 36.8"],
+              ["(b) Horizontally: $P = R\\sin\\alpha$", "M1 A1", ""],
+              ["$P = 36.75 \\times \\frac{3}{5} = 22$", "A1", "22 or 22.1"]],
+            methods: [
+              {name: "Horizontal and vertical", when: "Best when one force is horizontal", lines: [["$R\\cos\\alpha = 3g$", "M1 A1 A1"], ["$P = R\\sin\\alpha$", "M1 A1 A1"]], rec: true},
+              {name: "Along and at right angles to the plane", when: "Best when there is friction too", lines: [["$P\\cos\\alpha = 3g\\sin\\alpha$", "M1 A1 A1"], ["$R = 3g\\cos\\alpha + P\\sin\\alpha$", "M1 A1 A1"]], slip: "Leaving $P\\sin\\alpha$ out of $R$"}] }
+        ] }
+    ],
+    practice: [
+      [1, 4, "Two particles of mass 0.7 kg and 0.3 kg are attached to the ends of a light inextensible string that passes over a smooth fixed pulley. They are released from rest with the string taut and both parts vertical. Find the acceleration of the particles and the tension in the string.",
+        ["M1: $0.7g - T = 0.7a$ and $T - 0.3g = 0.3a$", "A1: both correct", "A1: 3.9 m s$^{-2}$ (3.9 or 3.92)", "A1: 4.1 N (4.1 or 4.12)"], {arch: "m.pulleys"}],
+      [1, 5, "A book of mass 1.2 kg rests in equilibrium on a horizontal table.", [], { parts: [
+        [1, "Find the magnitude of the force of the table on the book.", ["B1: 12 N (12 or 11.8)"]],
+        [2, "State the magnitude and direction of the force of the book on the table, naming the law you use.", ["B1: 12 N downwards (follow through)", "B1: Newton's third law"]],
+        [2, "A student says that the weight of the book and the force of the table on the book are a pair under Newton's third law. Explain why this is wrong.", ["B1: both of these forces act on the same body, the book; a third-law pair acts on two different bodies", "B1: they are equal because the book is in equilibrium (first law); the pair of the weight is the pull of the book on the Earth"]]],
+        arch: "m.towing"}],
+      [2, 7, "A block $A$ of mass 2 kg on a rough horizontal table is attached by a light inextensible string, which passes over a smooth pulley at the edge of the table, to a particle $B$ of mass 1.5 kg that hangs freely. The system is released from rest with the string taut, and $B$ moves down with acceleration 2.1 m s$^{-2}$.", [], { parts: [
+        [2, "Find the tension in the string.", ["M1: $1.5g - T = 1.5 \\times 2.1$", "A1: 12 N (12 or 11.6)"]],
+        [4, "Find the coefficient of friction between $A$ and the table.", ["M1: $T - F = 2 \\times 2.1$", "A1: $F = 7.35$", "M1: $7.35 = \\mu \\times 2g$", "A1: 0.38 (0.38 or 0.375)"]],
+        [1, "State how you have used the fact that the string is inextensible.", ["B1: $A$ and $B$ have accelerations of the same magnitude"]]],
+        arch: "m.pulleys", fig: {w: 460, h: 245, items: [{poly: [[40, 110], [330, 110], [330, 230], [40, 230]], fill: "muted", alpha: 0.1, c: "text2", w: 1.6}, {circle: [344, 98, 14], c: "text2", w: 1.8}, {line: [[190, 84], [344, 84]], c: "text2", w: 2}, {line: [[358, 98], [358, 150]], c: "text2", w: 2}, {poly: [[120, 64], [190, 64], [190, 110], [120, 110]], fill: "accent", alpha: 0.25, c: "accent", w: 1.6}, {text: [155, 87], t: "A", c: "text", size: 11.5, b: true}, {poly: [[335, 150], [381, 150], [381, 188], [335, 188]], fill: "accent", alpha: 0.25, c: "accent", w: 1.6}, {text: [358, 169], t: "B", c: "text", size: 11.5, b: true}]}}],
+      [2, 7, "A locomotive of mass 40 tonnes pulls two trucks, each of mass 10 tonnes, along a straight horizontal track with acceleration 0.2 m s$^{-2}$. The couplings are light and horizontal. The resistance to motion on each vehicle is 100 N for each tonne of its mass.", [], { parts: [
+        [3, "Find the driving force of the locomotive.", ["B1: total resistance 6000 N", "M1: $D - 6000 = 60\\,000 \\times 0.2$", "A1: 18 000 N"]],
+        [4, "Find the tension in each of the two couplings.", ["M1: both trucks: $T_1 - 2000 = 20\\,000 \\times 0.2$", "A1: 6000 N", "M1: last truck: $T_2 - 1000 = 10\\,000 \\times 0.2$", "A1: 3000 N"]]],
+        arch: "m.towing"}],
+      [2, 5, "A lantern of weight 30 N is held in equilibrium by two light strings. One string is horizontal and the other makes an angle of 40° with the vertical. Find the tension in each string.",
+        ["M1: vertically: $T\\cos 40° = 30$", "A1: $T = 39.2$ N (awrt 39)", "M1: horizontally: $S = T\\sin 40°$", "A1: correct equation", "A1: $S = 25.2$ N (awrt 25)"], {arch: "m.particle-equilibrium"}],
+      [3, 10, "The figure shows a block $A$ of mass 4 kg on a rough plane inclined at an angle $\\alpha$ to the horizontal, where $\\sin\\alpha = \\frac{3}{5}$. The coefficient of friction between $A$ and the plane is $\\frac{1}{4}$. $A$ is attached to a light inextensible string that passes over a smooth pulley at the top of the plane. A particle $B$ of mass 5 kg hangs freely from the other end. The system is released from rest with the string taut, and $A$ moves up the plane.", [], { parts: [
+        [6, "Find the tension in the string.", ["B1: $R = 4g\\cos\\alpha = \\frac{16g}{5}$", "M1: $F = \\frac{1}{4}R = 0.8g$", "M1: $A$: $T - 4g\\sin\\alpha - F = 4a$", "M1: $B$: $5g - T = 5a$", "A1: $a = 1.96$", "A1: 39 N (39 or 39.2)"]],
+        [4, "After $B$ has moved down 1.5 m it hits the ground and does not rebound. Find how much further $A$ moves up the plane, given that it does not reach the pulley.", ["M1: $v^2 = 2 \\times 1.96 \\times 1.5 = 5.88$", "M1: string slack: $-4g\\sin\\alpha - F = 4a'$", "A1: $a' = -7.84$", "A1: 0.38 m (0.38 or 0.375)"]]],
+        arch: "m.pulleys", fig: {w: 400, h: 250, items: [{poly: [[40, 230], [270, 230], [270, 57.5]], fill: "muted", alpha: 0.12, c: "text2", w: 1.6}, {arc: [40, 230, 36, 0, 36.9], label: "α", c: "accent3"}, {poly: [[115, 173.8], [158.2, 141.4], [139, 115.8], [95.8, 148.2]], fill: "accent", alpha: 0.25, c: "accent", w: 1.6}, {text: [127, 144.8], t: "A", c: "text", size: 11.5, b: true}, {line: [[270, 57.5], [282.8, 45.4]], c: "text2", w: 2}, {circle: [282.8, 45.4, 14], c: "text2", w: 1.8}, {line: [[148.6, 128.6], [274.4, 34.2]], c: "text2", w: 2}, {line: [[296.8, 45.4], [296.8, 130]], c: "text2", w: 2}, {poly: [[276.8, 130], [316.8, 130], [316.8, 166], [276.8, 166]], fill: "accent", alpha: 0.25, c: "accent", w: 1.6}, {text: [296.8, 148], t: "B", c: "text", size: 11.5, b: true}]}}],
+      [3, 9, "Two particles of mass $m$ and $M$, where $M > m$, are attached to the ends of a light inextensible string that passes over a smooth fixed pulley. They are released from rest with the string taut and both parts vertical. The tension in the string is $T$.", [], { parts: [
+        [5, "Show that $T = \\frac{2mMg}{m + M}$.", ["M1: $Mg - T = Ma$", "M1: $T - mg = ma$", "A1: $a = \\frac{(M - m)g}{M + m}$", "M1: substitutes: $T = mg + ma$", "A1*: $T = mg \\times \\frac{(M + m) + (M - m)}{M + m} = \\frac{2mMg}{m + M}$"]],
+        [4, "Show that the force of the string on the pulley is less than the total weight of the two particles.", ["B1: force on the pulley is $2T = \\frac{4mMg}{m + M}$", "M1: $(m + M)g - \\frac{4mMg}{m + M}$", "A1: $= \\frac{(M - m)^2g}{m + M}$", "A1*: this is positive because $M \\ne m$, so the force is less than $(m + M)g$"]]],
+        arch: "m.pulleys"}],
+      [3, 9, "A car of mass 1400 kg tows a trailer of mass 600 kg up a straight road inclined at an angle $\\alpha$ to the horizontal, where $\\sin\\alpha = \\frac{1}{14}$. The tow-bar is light and parallel to the road. The resistances to motion have constant magnitudes 500 N on the car and 300 N on the trailer. The driving force of the car is 3800 N.", [], { parts: [
+        [3, "Find the acceleration of the car.", ["M1: whole system: $3800 - 800 - 2000g\\sin\\alpha = 2000a$", "A1: correct equation, with $2000g\\sin\\alpha = 1400$", "A1: 0.8 m s$^{-2}$"]],
+        [3, "Find the tension in the tow-bar.", ["M1: trailer: $T - 300 - 600g\\sin\\alpha = 600 \\times 0.8$", "A1: correct equation", "A1: 1200 N"]],
+        [3, "The tow-bar breaks if the tension in it is greater than 2000 N. Find the greatest possible acceleration of the car and trailer up this road.", ["M1: $2000 - 300 - 420 = 600a$", "A1: correct equation", "A1: 2.1 m s$^{-2}$ (2.1 or 2.13)"]]],
+        arch: "m.towing"}]
+    ]
+  };
+
 })();
