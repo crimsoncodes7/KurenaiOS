@@ -280,4 +280,88 @@
     ]
   };
 
+  /* ================= 5.3 Trigonometric graphs and exact values ================= */
+  L["5.3"] = {
+    archetypes: [{
+      id: "m.trig-graphs",
+      rules: ["Read $y = a\\sin(bx + c) + d$ in four numbers: amplitude $a$, period $\\frac{360°}{b}$ or $\\frac{2\\pi}{b}$, shift $\\frac{c}{b}$ to the left, middle line $y = d$.",
+        "$\\tan$ has period $180°$ or $\\pi$ and no amplitude. Draw its asymptotes first, dashed, then one rising branch between each pair.",
+        "On a sketch, mark every intercept, maximum and minimum in the interval as coordinates, in the unit of the question.",
+        "To count solutions of $\\sin bx = k$: count the periods, two solutions in each when $0 < |k| < 1$, then check any part period from the graph.",
+        "The number of solutions of $f(x) = g(x)$ is the number of times the graphs meet. Say so."],
+      traps: [{ text: "Moving $y = \\cos(x + 30°)$ to the right. A plus inside the bracket moves the graph left." },
+        { text: "Giving the period of $\\tan 2x$ as $180°$. Half of $180°$ is $90°$." },
+        { text: "Counting two solutions a period when the line just touches the maximum or minimum. There is only one." }],
+      variations: [
+        { v: "A", t: "Sketch a shifted, stretched cosine", m: 5,
+          q: "Sketch the graph of $y = 2\\cos(x + 30°)$ for $0 \\le x \\le 360°$. On your sketch, show the coordinates of the points where the graph crosses the coordinate axes and of any maximum or minimum point.",
+          steps: [["The curve $y = \\cos x$ moves $30°$ to the left and is stretched by scale factor 2 parallel to the $y$-axis.", "M1", "A cosine shape, with its first zero before $90°$"],
+            ["$x = 0$: $y = 2\\cos 30° = \\sqrt3$, so $(0, \\sqrt3)$", "B1", "An exact value, not $1.73$"],
+            ["Zeros at $x + 30° = 90°, 270°$: $(60°, 0)$ and $(240°, 0)$", "B1", "Both"],
+            ["Minimum $(150°, -2)$", "B1", "$x + 30° = 180°$"],
+            ["Maximum $(330°, 2)$", "B1", "$x + 30° = 360°$", g([-15, 380], [-2.6, 2.7], { xt: [90, 180, 270, 360], yt: [-2, 2] }, [{ fn: "2*cos((x+30)*pi/180)", from: 0, to: 360 }, { pt: [0, 1.732], label: "(0, √3)", pos: "e" }, { pt: [60, 0], label: "(60°, 0)", pos: "ne" }, { pt: [150, -2], label: "(150°, −2)", pos: "s" }, { pt: [240, 0], label: "(240°, 0)", pos: "nw" }, { pt: [330, 2], label: "(330°, 2)", pos: "n" }], "The curve stops at $x = 360°$, where $y = \\sqrt3$ again.")]] },
+        { v: "B", t: "Find the constants from a graph", m: 4,
+          q: "The figure shows part of the curve with equation $y = a + b\\sin kx$, where $a$, $b$ and $k$ are positive constants and $x$ is in radians. The curve has a maximum at $\\left(\\dfrac{\\pi}{3}, 7\\right)$ and the next minimum is at $(\\pi, -1)$. Find the values of $a$, $b$ and $k$.",
+          fig: g([-0.3, 4.9], [-2.2, 8.2], { xt: [], yt: [] }, [{ fn: "3+4*sin(1.5*x)", from: 0, to: 4.7 }, { pt: [1.0472, 7], label: "(π/3, 7)", pos: "n" }, { pt: [3.1416, -1], label: "(π, −1)", pos: "s" }], "Part of the curve $y = a + b\\sin kx$."),
+          steps: [["$a = \\dfrac{7 + (-1)}{2} = 3$", "B1", "The middle line, halfway between the greatest and least values"],
+            ["$b = 7 - 3 = 4$", "B1", "Half the distance from top to bottom"],
+            ["Half a period is $\\pi - \\dfrac{\\pi}{3} = \\dfrac{2\\pi}{3}$, so $\\dfrac{2\\pi}{k} = \\dfrac{4\\pi}{3}$", "M1", "Maximum to next minimum is half a period. Or use $\\frac{k\\pi}{3} = \\frac{\\pi}{2}$"],
+            ["$k = \\dfrac32$", "A1", ""]] },
+        { v: "C", t: "Sketch $\\tan 2x$, then count intersections", m: 5,
+          q: "(a) Sketch the graph of $y = \\tan 2x$ for $0 \\le x \\le 180°$, showing the equations of any asymptotes and the coordinates of the points where the graph meets the $x$-axis. **(3)**\n\n(b) By adding a suitable straight line to your sketch, find the number of solutions of the equation $\\tan 2x = 2 - \\dfrac{x}{45}$ in the interval $0 \\le x \\le 180°$, where $x$ is measured in degrees. **(2)**",
+          steps: [["(a) Period $90°$, with rising branches between asymptotes", "M1", "Half a branch, a whole one and half a branch: draw the asymptotes first"],
+            ["(a) Asymptotes $x = 45°$ and $x = 135°$", "A1", "$2x = 90°, 270°$"],
+            ["(a) $(0, 0)$, $(90°, 0)$ and $(180°, 0)$", "A1", "$2x = 0°, 180°, 360°$"],
+            ["(b) The line $y = 2 - \\dfrac{x}{45}$ passes through $(0, 2)$, $(90°, 0)$ and $(180°, -2)$", "M1", "Two points fix it"],
+            ["(b) It meets each of the three branches once, so there are 3 solutions.", "A1", "The reason is the number of intersections", g([-8, 190], [-5, 5], { xt: [45, 90, 135, 180], yt: [2] }, [{ fn: "tan(2*x*pi/180)", from: 0, to: 44.5 }, { fn: "tan(2*x*pi/180)", from: 45.5, to: 134.5 }, { fn: "tan(2*x*pi/180)", from: 135.5, to: 180 }, { vline: 45, c: "accent3" }, { vline: 135, c: "accent3" }, { fn: "2-x/45", from: 0, to: 180, c: "accent2", label: "y = 2 − x/45", at: 60, pos: "ne" }], "One crossing on each branch.")]] },
+        { v: "D", t: "How many solutions in many periods", m: 5,
+          q: "Find the number of solutions in the interval $0 \\le x \\le 3\\pi$ of\n\n(a) $\\cos 4x = 0.3$ **(2)**\n\n(b) $\\cos 4x = 1$ **(1)**\n\n(c) $\\cos^2 4x = 0.09$, justifying your answer. **(2)**",
+          steps: [["(a) The period is $\\dfrac{2\\pi}{4} = \\dfrac{\\pi}{2}$, so there are $3\\pi \\div \\dfrac{\\pi}{2} = 6$ periods", "M1", ""],
+            ["(a) Two solutions in each: 12", "A1", ""],
+            ["(b) $4x = 0, 2\\pi, \\ldots, 12\\pi$: 7 solutions", "B1", "One a period, and both ends of the interval count"],
+            ["(c) $\\cos 4x = 0.3$ or $\\cos 4x = -0.3$", "M1", "Two square roots"],
+            ["(c) Each has 12 solutions and none is shared, so 24", "A1", "$\\cos 4x$ cannot equal two values at once"]] }
+      ]
+    }, {
+      id: "m.exact-trig", title: "Use exact values and the symmetries of the graphs", match: "exact value",
+      rules: ["Learn the row $0, \\frac12, \\frac{\\sqrt2}{2}, \\frac{\\sqrt3}{2}, 1$: sine reads it forwards at $0, \\frac{\\pi}{6}, \\frac{\\pi}{4}, \\frac{\\pi}{3}, \\frac{\\pi}{2}$, cosine backwards; tangent is sine over cosine.",
+        "For a larger angle, find the acute angle it makes with the $x$-axis, use the table, then fix the sign from the quadrant.",
+        "Show the exact value of each term before combining them. A calculator answer alone does not score on a \"show that\".",
+        "Leave surds in the answer, with a rational denominator if it is easy."],
+      traps: [{ text: "Swapping $\\sin\\frac{\\pi}{3}$ and $\\sin\\frac{\\pi}{6}$. The sine of the larger acute angle is the larger value." },
+        { text: "Right size, wrong sign: $\\cos\\frac{5\\pi}{6} = -\\frac{\\sqrt3}{2}$, because the angle is in the second quadrant." }],
+      variations: [
+        { v: "A", t: "Combine exact values", m: 4,
+          q: "Without using a calculator, show that $\\sin^2\\dfrac{3\\pi}{4} + \\tan\\dfrac{7\\pi}{6}\\cos\\dfrac{11\\pi}{6} = 1$.",
+          steps: [["$\\sin\\dfrac{3\\pi}{4} = \\dfrac{\\sqrt2}{2}$, so $\\sin^2\\dfrac{3\\pi}{4} = \\dfrac12$", "B1", "Second quadrant: sine is positive"],
+            ["$\\tan\\dfrac{7\\pi}{6} = \\dfrac{1}{\\sqrt3}$", "B1", "$\\tan$ repeats every $\\pi$, so this is $\\tan\\frac{\\pi}{6}$"],
+            ["$\\cos\\dfrac{11\\pi}{6} = \\dfrac{\\sqrt3}{2}$", "B1", "Fourth quadrant: cosine is positive"],
+            ["$\\dfrac12 + \\dfrac{1}{\\sqrt3} \\times \\dfrac{\\sqrt3}{2} = \\dfrac12 + \\dfrac12 = 1$", "B1", "The product shown, not only the total"]] },
+        { v: "B", t: "Exact values inside a triangle", m: 5,
+          q: "In triangle $LMN$, $LM = 2\\sqrt3$ cm, $MN = 4$ cm and angle $LMN = \\dfrac{5\\pi}{6}$ radians. Find, without using a calculator,\n\n(a) the exact area of the triangle, **(2)**\n\n(b) the exact length of $LN$, giving your answer as a simplified surd. **(3)**",
+          steps: [["(a) $\\frac12 \\times 2\\sqrt3 \\times 4 \\times \\sin\\dfrac{5\\pi}{6}$", "M1", ""],
+            ["(a) $= 2\\sqrt3$ cm$^2$", "A1", "$\\sin\\frac{5\\pi}{6} = \\frac12$"],
+            ["(b) $LN^2 = 12 + 16 - 2 \\times 2\\sqrt3 \\times 4 \\times \\cos\\dfrac{5\\pi}{6}$", "M1", ""],
+            ["(b) $= 28 + 16\\sqrt3 \\times \\dfrac{\\sqrt3}{2} = 52$", "A1", "$\\cos\\frac{5\\pi}{6} = -\\frac{\\sqrt3}{2}$: the angle is obtuse, so the last term adds"],
+            ["(b) $LN = 2\\sqrt{13}$ cm", "A1", ""]] },
+        { v: "C", t: "Find the constants, then an exact value", m: 5,
+          q: "The curve with equation $y = a\\cos x + b$, where $a$ and $b$ are constants and $x$ is in radians, passes through the points $\\left(\\dfrac{\\pi}{3}, 5\\right)$ and $(\\pi, -1)$.\n\n(a) Find the value of $a$ and the value of $b$. **(3)**\n\n(b) Find the exact value of $y$ when $x = \\dfrac{5\\pi}{6}$. **(2)**",
+          steps: [["(a) $\\frac12a + b = 5$ and $-a + b = -1$", "M1", "$\\cos\\frac{\\pi}{3} = \\frac12$, $\\cos\\pi = -1$"],
+            ["(a) Subtract: $\\frac32a = 6 \\Rightarrow a = 4$", "A1", ""],
+            ["(a) $b = 3$", "A1", ""],
+            ["(b) $y = 4 \\times \\left(-\\dfrac{\\sqrt3}{2}\\right) + 3$", "M1", ""],
+            ["(b) $y = 3 - 2\\sqrt3$", "A1", ""]] }
+      ]
+    }],
+    practice: [
+      [1, 3, "The curve $C$ has equation $y = 5\\cos 3x$, where $x$ is in radians. State the period of $C$, and find the coordinates of the first minimum point of $C$ with $x > 0$.", ["B1: period $\\dfrac{2\\pi}{3}$", "M1: $3x = \\pi$", "A1: $\\left(\\dfrac{\\pi}{3}, -5\\right)$"], { arch: "m.trig-graphs" }],
+      [1, 3, "Without using a calculator, show that $\\tan\\left(-\\dfrac{\\pi}{6}\\right)\\sin\\dfrac{2\\pi}{3} + \\cos\\dfrac{5\\pi}{3} = 0$.", ["B1: $\\tan\\left(-\\frac{\\pi}{6}\\right) = -\\frac{1}{\\sqrt3}$", "B1: $\\sin\\frac{2\\pi}{3} = \\frac{\\sqrt3}{2}$ and $\\cos\\frac{5\\pi}{3} = \\frac12$", "B1: $-\\frac12 + \\frac12 = 0$, with the product shown"], { arch: "m.exact-trig" }],
+      [2, 4, "Sketch the graph of $y = \\sin(x - 45°)$ for $0 \\le x \\le 360°$, showing the coordinates of the points where the graph meets the coordinate axes.", ["M1: a sine curve moved $45°$ to the right, with one maximum and one minimum in the interval", "B1: $\\left(0, -\\dfrac{\\sqrt2}{2}\\right)$ oe", "B1: $(45°, 0)$", "B1: $(225°, 0)$"], { arch: "m.trig-graphs", msFig: g([-15, 380], [-1.4, 1.4], { xt: [90, 180, 270, 360], yt: [-1, 1] }, [{ fn: "sin((x-45)*pi/180)", from: 0, to: 360 }, { pt: [0, -0.7071], label: "(0, −√2/2)", pos: "e" }, { pt: [45, 0], label: "(45°, 0)", pos: "nw" }, { pt: [225, 0], label: "(225°, 0)", pos: "ne" }], "The maximum is at $135°$ and the minimum at $315°$.") }],
+      [2, 4, "The figure shows part of the curve with equation $y = p + q\\cos kx°$, where $p$, $q$ and $k$ are constants and $k > 0$. The curve has a minimum at $(0, -3)$ and the next maximum is at $(72, 7)$. Find the values of $p$, $q$ and $k$.", ["B1: $p = 2$", "B1: $q = -5$ (the curve starts at a minimum, so $q$ is negative)", "M1: the period is $144$, so $\\dfrac{360}{k} = 144$", "A1: $k = 2.5$"], { arch: "m.trig-graphs", fig: g([-15, 190], [-4.4, 8.4], { xt: [], yt: [] }, [{ fn: "2-5*cos(2.5*x*pi/180)", from: 0, to: 185 }, { pt: [0, -3], label: "(0, −3)", pos: "s" }, { pt: [72, 7], label: "(72, 7)", pos: "n" }], "Part of the curve $y = p + q\\cos kx°$.") }],
+      [2, 6, "The angle $x$ is measured in radians.", [], { parts: [[3, "Describe fully the two transformations that map the graph of $y = \\tan x$ onto the graph of $y = \\tan\\left(\\dfrac{x}{2}\\right) + 3$.", ["B1: a stretch parallel to the $x$-axis", "B1: scale factor 2", "B1: a translation by $\\begin{pmatrix} 0 \\\\ 3 \\end{pmatrix}$ (either order)"]], [3, "State the period of $y = \\tan\\left(\\dfrac{x}{2}\\right) + 3$ and the equations of its asymptotes in the interval $-2\\pi < x < 4\\pi$.", ["B1: period $2\\pi$", "M1: $\\dfrac{x}{2} = \\dfrac{\\pi}{2} + n\\pi$", "A1: $x = -\\pi$, $x = \\pi$ and $x = 3\\pi$"]]], arch: "m.trig-graphs" }],
+      [3, 5, "The curve $y = \\sin\\pi x$ and the line $y = \\dfrac{x}{5}$ are drawn for all real values of $x$, where $x$ is in radians.", [], { parts: [[1, "Explain why the equation $\\sin\\pi x = \\dfrac{x}{5}$ has no solutions with $x > 5$.", ["B1: for $x > 5$, $\\frac{x}{5} > 1$, but $\\sin\\pi x \\le 1$"]], [4, "Find the number of real solutions of the equation $\\sin\\pi x = \\dfrac{x}{5}$, making your reasoning clear.", ["M1: sketches both graphs, or works through the arches of $y = \\sin\\pi x$ above the axis: $0 < x < 1$, $2 < x < 3$, $4 < x < 5$", "A1: one, two and two crossings, so 5 positive solutions (at $x = 4.5$ the curve is at 1 and the line at $0.9$)", "M1: uses the symmetry of both graphs about $O$ to get 5 negative solutions, and includes $x = 0$", "A1: 11"], { msFig: g([-6, 6], [-1.4, 1.4], { xt: [-5, -4, -3, -2, -1, 1, 2, 3, 4, 5], yt: [-1, 1] }, [{ fn: "sin(pi*x)", from: -6, to: 6, n: 600 }, { fn: "x/5", from: -6, to: 6, c: "accent2" }], "Five crossings on each side of the origin, and one at it.") }]], arch: "m.trig-graphs" }],
+      [3, 8, "$f(x) = \\dfrac{10}{3 - 2\\cos x}$, where $x$ is in radians.", [], { parts: [[3, "Find the greatest value and the least value of $f(x)$, and state the smallest positive value of $x$ at which the least value occurs.", ["M1: uses $-1 \\le \\cos x \\le 1$ in the denominator", "A1: greatest $10$ (when $\\cos x = 1$) and least $2$ (when $\\cos x = -1$)", "B1: $x = \\pi$"]], [3, "Find the exact solutions of $f(x) = 5$ in the interval $0 \\le x \\le 2\\pi$.", ["M1: $3 - 2\\cos x = 2 \\Rightarrow \\cos x = \\frac12$", "A1: $x = \\dfrac{\\pi}{3}$", "A1: $x = \\dfrac{5\\pi}{3}$"]], [2, "Hence find the number of solutions of $f(x) = 5$ and the number of solutions of $f(x) = 10$ in the interval $0 \\le x \\le 20\\pi$.", ["B1: $f(x) = 5$: 10 periods with 2 in each, so 20", "B1: $f(x) = 10$: $x = 0, 2\\pi, \\ldots, 20\\pi$, so 11"]]], arch: "m.trig-graphs" }]
+    ]
+  };
+
 })();
