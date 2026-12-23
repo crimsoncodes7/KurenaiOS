@@ -970,9 +970,9 @@
         [2, "Find $P(A \\mid B')$.", ["M1: $\\frac{0.22}{1 - 0.4}$", "A1: $\\frac{11}{30}$ (or awrt 0.367)"]],
         [2, "Find $P(B \\mid A \\cup C)$.", ["M1: $\\frac{0.14 + 0.16}{0.22 + 0.14 + 0.16 + 0.08}$", "A1: 0.5"]]
       ], arch: "m.conditional", fig: venn([[120, 105, 65, "A", -48, -54], [220, 105, 65, "B", 0, -78], [320, 105, 65, "C", 48, -54]], [[95, 105, "0.22"], [170, 105, "0.14"], [220, 105, "0.1"], [270, 105, "0.16"], [345, 105, "0.08"], [425, 190, "0.3"]], { w: 460 }) }],
-      [2, 5, "A bag contains $n$ sweets, of which 6 are lemon. Two sweets are taken at random without replacement. The probability that both are lemon is $\\frac{1}{3}$.", [], { parts: [
-        [3, "Show that $n^2 - n - 90 = 0$.", ["M1: $\\frac{6}{n} \\times \\frac{5}{n - 1}$", "M1: sets it equal to $\\frac{1}{3}$ and clears the fractions: $90 = n(n - 1)$", "A1*: $n^2 - n - 90 = 0$ (cso)"]],
-        [2, "Hence find the number of sweets in the bag, giving a reason for your choice.", ["M1: $(n - 10)(n + 9) = 0$", "A1: $n = 10$, as $n$ cannot be negative"]]
+      [2, 5, "A box contains $n$ batteries, of which 4 are flat. Two batteries are taken at random without replacement. The probability that exactly one of them is flat is $\\frac{8}{15}$.", [], { parts: [
+        [3, "Show that $n^2 - 16n + 60 = 0$.", ["M1: $2 \\times \\frac{4}{n} \\times \\frac{n - 4}{n - 1}$ (both orders, one battery fewer the second time)", "M1: sets it equal to $\\frac{8}{15}$ and clears the fractions: $15(n - 4) = n(n - 1)$", "A1*: $n^2 - 16n + 60 = 0$ (cso)"]],
+        [2, "Fewer than half of the batteries are flat. Hence find the value of $n$, giving a reason for your choice.", ["M1: solves: $n = 6$ or $n = 10$", "A1: $n = 10$, as with $n = 6$ more than half (4 out of 6) would be flat"]]
       ], arch: "m.tree-diagrams" }],
       [3, 8, "In a game, a player has a first shot at a target. If she misses, she has a second shot; if she hits, she stops. The probability that she hits with her first shot is 0.7. The probability that she hits the target in a game is 0.88.", [], { parts: [
         [2, "Find the probability that she hits with her second shot, given that she misses with her first.", ["M1: $0.7 + 0.3p = 0.88$", "A1: $p = 0.6$"]],
