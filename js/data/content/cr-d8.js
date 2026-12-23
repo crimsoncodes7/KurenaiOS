@@ -2,7 +2,7 @@
    Creatives · Graphic design, Unit 8: Export. Three lessons (D8.1–D8.3) and the unit's project,
    which closes the Design track, WHOLE in this one file (loaded on first use), laid out as cr-d4.js.
    The block types are cr-w1.js's (KOS.crTopic). Every studio, name and line of copy is original to
-   KurenaiOS; Noon Bread, Long Shelf and Low Arch are Design 5's invented studios.
+   KurenaiOS; Noon Bread and Long Shelf are Design 5's invented studios.
    Computed by program: pixels = mm ÷ 25.4 × ppi, rounded; a page in a 72-to-the-inch app = mm ÷ 25.4
    × 72, rounded. The file sizes and the damage figures in D8.1 were MEASURED (a photo of hills and a
    flat notice, both 1080 by 1080; JPG and WebP at quality 80 of 100; damage = mean colour error).
@@ -15,7 +15,7 @@
   var C = window.KOS_CONTENT = window.KOS_CONTENT || {};
   var CR = window.KOS_CR;
   var FREE = "Figma or Canva (free)";
-  var IGNORE = [["Animation", "not in this track"], ["Website code", "not in this track"], ["Colour proofs", "a print shop's job"]];
+  var IGNORE = [["Animation", "not in this track"], ["Coding", "not in this track"]];
 
   /* ================= D8.1 · Pixels or shapes ================= */
   C["creatives:D8.1"] = {
@@ -29,7 +29,7 @@
         { callout: { t: "This lesson's skill", body: "Choose the type of file that suits the picture and the place it is going." } }
       ] },
       { t: "Make it bigger", blocks: [
-        { p: "Here is a black disc, saved very small and then made twice as big. First as pixels:" },
+        { p: "Here is a round shape, saved very small and then made twice as big. The solid part is the shape. The thin lines are empty page. First as pixels:" },
         { ex: { label: "Pixels, twice as big", text: "▁▁▁▁████████▁▁▁▁\n▁▁▁▁████████▁▁▁▁\n████████████████\n████████████████\n████████████████\n████████████████\n████████████████\n████████████████\n▁▁▁▁████████▁▁▁▁\n▁▁▁▁████████▁▁▁▁", note: "Each tile has only become a bigger tile. Most apps blend the steps together, so you see a soft, blurry edge and not a staircase." } },
         { ex: { label: "Shapes, twice as big", text: "▁▁▁▁▁██████▁▁▁▁▁\n▁▁████████████▁▁\n▁██████████████▁\n████████████████\n████████████████\n████████████████\n████████████████\n▁██████████████▁\n▁▁████████████▁▁\n▁▁▁▁▁██████▁▁▁▁▁", note: "The app reads the instruction \"a circle\" again and draws a new one at the new size. The edge is as good as the screen allows." } },
         { p: "So shapes can be any size. Pixels have one size where they look right, and they can be shown smaller, but not much bigger." },
@@ -148,7 +148,7 @@
       { t: "Room for the cut", blocks: [
         { p: "A print shop prints on bigger paper and then cuts the sheets to size, many at a time. The cut can land a tiny bit to one side. So three lines matter:" },
         { list: ["The trim: where the cut should land. This is the finished size.", "The bleed: 3 mm of extra colour outside the trim, on every side. It is cut off. In the UK most shops ask for 3.", "The safe area: 5 mm inside the trim. Words, faces and logos stay in it."] },
-        { ex: { label: "A flyer's left edge, one character for each millimetre", text: "███▁▁▁▁▁████████", note: "First 3 mm of bleed, which are cut off. Then 5 mm that have the background's colour but nothing you would miss. Then the safe area. The background runs through all three." } },
+        { ex: { label: "A flyer's left edge, one character for each millimetre", text: "████████████████  the background\n▁▁▁█████████████  what is left after the cut\n▁▁▁▁▁▁▁▁████████  the words", note: "The background starts at the very edge of the file. The cut lands 3 mm in. The words don't start until 5 mm after that." } },
         { pair: { before: "The orange background stops exactly at the edge of the flyer.", after: "The orange carries on for 3 mm past the edge.", why: "If the cut lands half a millimetre too far out, the first one has a thin white line down its side. The second one can't." } },
         { ex: { label: "The size of the file, with 3 mm of bleed on every side", text: "A5: 154 by 216 mm. At 300 ppi, 1819 by 2551\nA4: 216 by 303 mm. At 300 ppi, 2551 by 3579", note: "Two sides each way, so add 6 to the width and 6 to the height." } },
         { callout: { t: "White page? No bleed needed", body: "If nothing coloured touches the edge, there is nothing to run past it. The safe area still counts." } }
