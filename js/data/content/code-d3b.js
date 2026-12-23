@@ -1604,7 +1604,7 @@ void Walk(Node n, string code)
 }
 
 record Node(int Count, char Letter, Node? Zero, Node? One);`),
-      { fig: { items: [{ tree: ["11", "a 5", ["6", ["2", "c 1", "d 1"], ["4", "b 2", "r 2"]]], at: [0, 0], dx: 60, dy: 56, r: 19, edges: "01" }], cap: "Huffman's tree for abracadabra. Left is 0 and right is 1, so c is 100 and r is 111. The numbers are the counts." } },
+      { fig: { items: [{ tree: ["11", "a 5", ["6", ["2", "c 1", "d 1"], ["4", "b 2", "r 2"]]], at: [0, 0], dx: 42, dy: 56, r: 19, edges: "01" }], cap: "Huffman's tree for abracadabra. Left is 0 and right is 1, so c is 100 and r is 111. The numbers are the counts." } },
       { ul: [
         "**Exchange:** in any best tree, look at two letters at the very bottom, side by side. Let the two **rarest** letters change places with them. Rare letters go down and frequent ones come up, so the text gets no longer. So some best tree joins the two rarest first. Then treat that pair as one letter, and argue again.",
         "The same loop joins sorted files at the least cost, if joining two costs their lengths together."
@@ -3134,7 +3134,7 @@ Console.WriteLine($"{set:b3}");`, out: "101", fixedText: "prints 101", why: "^ f
       ["Why test `left != 0` and not `left > 0`?", "Bit 31 of an int is the sign, so a set with that member is negative."]
     ],
     quiz: [
-      { q: "a is the set { 1, 3 }. What number holds it?", opts: ["4", "8", "10", "13"], ans: 2, why: "2¹ + 2³ = 2 + 8." },
+      { q: "a is the set { 1, 3 }. What number holds it?", opts: ["4", "8", "10", "13"], ans: 2, why: "Member 1 is worth 2 and member 3 is worth 8, and 2 + 8 = 10." },
       { q: "Which expression is 0 exactly when two sets have no common member?", opts: ["a ^ b", "a & b", "a | b", "a & ~b"], ans: 1, why: "& keeps only the common members. ^ is 0 when the sets are equal." },
       { q: "A loop goes through every subset of 25 things. About how many turns is that?", opts: ["625", "33 thousand", "a thousand million", "34 million"], ans: 3, why: "2²⁵ = 33,554,432." },
       { q: "x is 0b101000. What is x & (x - 1)?", opts: ["0b100000", "0b001000", "0b101000", "0b100111"], ans: 0, why: "x − 1 is 100111. What it has in common with x is everything but the lowest 1." },
