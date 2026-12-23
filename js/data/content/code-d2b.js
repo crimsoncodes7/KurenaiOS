@@ -1836,7 +1836,7 @@ static async Task<int> WorkAsync(ChannelReader<string> reader)
       { ul: [
         "The number of workers is the limit on how much runs at once. No semaphore is needed.",
         "Which worker gets which file differs from run to run. So each keeps its own total, and `WhenAll` brings them together.",
-        "With several workers the items are **started** in order but may **finish** in any order. If the order matters, send a number along and sort at the end."
+        "With several workers the items are **taken** in order but may **finish** in any order. If the order matters, send a number along and sort at the end."
       ] },
       { h: "Several producers, one end" },
       run("producers", "Complete comes after the last of them", C`using System.Threading.Channels;
@@ -1940,6 +1940,7 @@ static async Task ReadDiskAsync(ChannelWriter<int> writer)
 }`),
       { ul: [
         "`Complete(e)` closes the channel and sends the exception along. The reader gets every item that was written, and then the exception.",
+        "`await foreach` throws your exception as it is. `ReadAsync` wraps it in a `ChannelClosedException`.",
         "Without it the consumer would wait for ever, or take half the data for all of it."
       ] },
       { h: "Two ways to stop" },
@@ -2128,7 +2129,7 @@ static async Task<int> SquareAsync(ChannelReader<int> reader)
       ] },
       { table: { head: ["Error", "Means", "Page"], rows: [
         ["CS8411", "`await foreach` over the `Reader`: add `.ReadAllAsync()`", "Pitfalls"],
-        ["ChannelClosedException", "a write after `Complete`, or a second `Complete`", "Pitfalls"],
+        ["ChannelClosedException", "a write after `Complete`, a second `Complete`, or `ReadAsync` when nothing more will come", "Pitfalls"],
         ["it never ends", "nobody called `Complete`, or nobody reads", "Pitfalls"]
       ] } }
     ],
@@ -2233,7 +2234,7 @@ async Task SendAsync(string letter)
   });
   K.add({ tasks: {
     "D2.8-clerks": { lesson: "D2.8", title: "A counter with three clerks", tier: "core", minutes: 25, concepts: ["channel-basics", "pipeline"],
-      statement: ["The first line is the number of clerks. Each further line is an order: `NAME POUNDS`. Write all the orders to a channel with room for 2, and let that many workers read it.", "Each worker keeps its own count and its own total, and returns both when the channel ends.", "Print `N orders, T pounds`, and then the largest single order as `largest: NAME POUNDS`. No two orders are of the same size."],
+      statement: ["The first line is the number of clerks. Each further line is an order: `NAME POUNDS`. Write all the orders with `WriteAsync` to a channel with room for 2, and let one worker for each clerk read it with `await foreach` over `ReadAllAsync()`.", "Each worker keeps its own count and its own total, and returns both when the channel ends. Wait for them all with `Task.WhenAll`.", "Print `N orders, T pounds`, and then the largest single order as `largest: NAME POUNDS`. No two orders are of the same size."],
       starter: C`using System.Threading.Channels;
 
 int clerks = int.Parse(Console.ReadLine() ?? "1");
@@ -2286,7 +2287,7 @@ while (Console.ReadLine() is string line)
 `,
       examples: [{ stdin: "2 Wait\nput a\nput b\nput c\ntake\nclose\nput d\ntake\ntake", out: "a: in\nb: in\nc: refused\na\nd: refused\nb\nclosed" }, { stdin: "2 DropOldest\nput a\nput b\nput c\ntake\ntake\ntake", out: "a: in\nb: in\nlost a\nc: in\nb\nc\nnothing" }],
       hidden: [{ stdin: "1 DropWrite\nput x\nput y\ntake\ntake", out: "x: in\nlost y\ny: in\nx\nnothing" }, { stdin: "2 DropNewest\nput 1\nput 2\nput 3\nclose\ntake\ntake\ntake", out: "1: in\n2: in\nlost 2\n3: in\n1\n3\nclosed" }, { stdin: "3 Wait\ntake\nclose\ntake\nput z", out: "nothing\nclosed\nz: refused" }],
-      rules: [uses(/new\s+BoundedChannelOptions\s*\(/, "Set the mode with new BoundedChannelOptions(room) { FullMode = mode }.", "options"), uses(/TryWrite\s*\(/, "Use TryWrite for put.", "trywrite"), uses(/TryRead\s*\(/, "Use TryRead for take.", "tryread")],
+      rules: [uses(/new\s+BoundedChannelOptions\s*\(|new\s*\(\s*room\s*\)/, "Set the mode with new BoundedChannelOptions(room) { FullMode = mode }.", "options"), uses(/TryWrite\s*\(/, "Use TryWrite for put.", "trywrite"), uses(/TryRead\s*\(/, "Use TryRead for take.", "tryread")],
       hints: ["CreateBounded has a second parameter: a method that is told what was dropped. Channel.CreateBounded<string>(options, lost => Console.WriteLine($\"lost {lost}\"))", "The lost line is printed during TryWrite, so call TryWrite first and build the other line from its answer.", "After a failed TryRead, shelf.Reader.Completion.IsCompleted tells you whether it is closed and empty."],
       answer: C`using System.Threading.Channels;
 
@@ -2330,7 +2331,7 @@ static async Task<string> RunAsync(List<string> lines)
 `,
       examples: [{ stdin: "4\n5\n6", out: "sum 15" }, { stdin: "4\n5\nsix\n7\n8\n9\n10", out: "sum 9, then bad line six" }],
       hidden: [{ stdin: "x\n1\n2\n3\n4\n5", out: "sum 0, then bad line x" }, { stdin: "1\n1\n1\n1\n1\n1\n1\n1\n1\nend", out: "sum 9, then bad line end" }, { stdin: "42", out: "sum 42" }],
-      rules: [uses(/CreateBounded\s*<\s*string\s*>\s*\(\s*1\s*\)/, "Join the first two stages with a Channel.CreateBounded<string>(1).", "first"), uses(/CreateBounded\s*<\s*int\s*>\s*\(\s*1\s*\)/, "Join the last two stages with a Channel.CreateBounded<int>(1).", "second"), uses(/Complete\s*\(\s*\w+\s*\)|Complete\s*\(\s*new/, "Send the error along: Complete(e).", "error"), uses(/\.Cancel(Async)?\s*\(\s*\)/, "Stop the first stage with a CancellationTokenSource.", "cancel")],
+      rules: [uses(/CreateBounded\s*<\s*string\s*>\s*\(\s*(1\s*\)|new\b)/, "Join the first two stages with a Channel.CreateBounded<string>(1).", "first"), uses(/CreateBounded\s*<\s*int\s*>\s*\(\s*(1\s*\)|new\b)/, "Join the last two stages with a Channel.CreateBounded<int>(1).", "second"), uses(/Complete\s*\(\s*\w+\s*\)|Complete\s*\(\s*new/, "Send the error along: Complete(e).", "error"), uses(/\.Cancel(Async)?\s*\(\s*\)/, "Stop the first stage with a CancellationTokenSource.", "cancel")],
       hints: ["Stage 1: try { foreach (…) await raw.Writer.WriteAsync(line, stop.Token); } finally { raw.Writer.Complete(); }", "Stage 2: throw the FormatException inside its loop. After the loop, Complete(); in catch (FormatException e) { stop.Cancel(); numbers.Writer.Complete(e); }", "Stage 3 is the await foreach in RunAsync, with a catch (FormatException e). Then await the other two tasks, and let the OperationCanceledException of stage 1 pass quietly."],
       answer: C`using System.Threading.Channels;
 
@@ -2404,7 +2405,7 @@ static async Task<string> RunAsync(List<string> lines)
       vary: function (r, n) {
         var room = 1 + r(3), f = pick(r, [["longest word", "", function (ws) { return ws.reduce(function (a, b) { return b.length > a.length ? b : a; }); }, "string best = \"\";", "if (w.Length > best.Length) best = w;", "best"], ["number of letters in all", "", function (ws) { return String(ws.join("").length); }, "int letters = 0;", "letters += w.Length;", "letters"], ["words in capitals, joined with -", "", function (ws) { return ws.join("-").toUpperCase(); }, "var caps = new List<string>();", "caps.Add(w.ToUpper());", "string.Join(\"-\", caps)"]]);
         var texts = ["red\ngreen\nblue\nyellow", "one", "a\nbb\nccc\ndddd\ne"];
-        return { prompt: "Read words, one a line, and write them to a bounded channel with room for " + room + ". A consumer that runs at the same time reads the channel to its end. Print the " + f[0] + ".",
+        return { prompt: "Read words, one a line, and write them to a bounded channel with room for " + room + ". A consumer that runs at the same time reads the channel to its end with `await foreach`. Print the " + f[0] + ".",
           label: f[0] + ", room for " + room, params: [room, f[0]],
           starter: "using System.Threading.Channels;\nvar words = Channel.CreateBounded<string>(" + room + ");\n",
           cases: texts.map(function (t) { return { stdin: t, out: f[2](t.split("\n")) }; }),
