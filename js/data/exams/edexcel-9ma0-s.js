@@ -174,7 +174,7 @@
             ["Q: Daily Mean Pressure, in hPa. Values near 1000 to 1030.", "B1", "Name and unit"],
             ["R: Daily Mean Visibility, in decametres (Dm). 2700 Dm is 27 km.", "B1", "Name and unit; metres is wrong"]] },
         { v: "B", t: "Clean the rainfall, then use it", m: 4,
-          q: "The Daily Total Rainfall, in mm, recorded at one UK station on 12 days is shown below.\n\ntr, 0, 2.6, n/a, tr, 0.4, 7.2, 0, n/a, 1.8, 3.0, 0\n\n(a) Explain how the data must be cleaned before a mean can be calculated. (2) (b) Calculate the mean daily rainfall for the cleaned data. (2)",
+          q: "The Daily Total Rainfall, in mm, recorded at one UK station on 12 days was as follows.\n\ntr, 0, 2.6, n/a, tr, 0.4, 7.2, 0, n/a, 1.8, 3.0, 0\n\n(a) Explain how the data must be cleaned before a mean can be calculated. (2) (b) Calculate the mean daily rainfall for the cleaned data. (2)",
           steps: [["(a) tr means a trace, less than 0.05 mm. Replace each tr by a number, for example 0.", "B1", "Accept any value from 0 to 0.05, such as 0.025"],
             ["n/a means the reading is not available. Leave those two days out, so $n = 10$.", "B1", "Removed, not counted as 0"],
             ["(b) $\\sum r = 2.6 + 0.4 + 7.2 + 1.8 + 3.0 = 15.0$ and mean $= \\frac{15.0}{10}$", "M1", "Their total divided by 10"],
@@ -194,8 +194,8 @@
     }],
     practice: [
       [1, 2, "A firm makes fireworks. It wants to know how long its fireworks burn. State one advantage of a census in general, and explain why the firm should take a sample.", ["B1: a census is completely accurate / every member of the population is included", "B1: testing a firework destroys it, so a census would leave none to sell"], { arch: "m.census-sample" }],
-      [1, 3, "A raffle is drawn at a school fair.", [], { parts: [
-        [1, "Tickets numbered 1 to 500 are put in a drum, mixed, and 20 are drawn without looking. Name this sampling method.", ["B1: simple random sampling"]],
+      [1, 3, "A raffle is held at a school fair.", [], { parts: [
+        [1, "Tickets numbered 1 to 500 are put in a drum, mixed, and 20 are taken out without looking. Name this sampling method.", ["B1: simple random sampling"]],
         [2, "The 500 tickets are instead laid out in order, one of the first 25 is chosen at random, and every 25th ticket after it is taken. Name this method and give one advantage it has over the first.", ["B1: systematic sampling", "B1: quick to use / spreads the sample evenly through the list / no need to generate 20 random numbers"]]
       ], arch: "m.sampling" }],
       [2, 4, "A museum has 355 volunteers: 152 guides, 118 in the shop and 85 in the archive. A stratified sample of 50 is needed.", [], { parts: [
@@ -241,7 +241,7 @@
         { text: "Dividing by the wrong total when a probability is asked for: add up every bar's frequency first." }],
       variations: [
         { v: "A", t: "Width and height of a bar in centimetres", m: 3,
-          q: "The times, $t$ minutes, taken by 120 people to finish a fun run are summarised below.\n\n| Time | $20 \\le t < 25$ | $25 \\le t < 28$ | $28 \\le t < 30$ | $30 \\le t < 35$ | $35 \\le t < 45$ |\n|---|---|---|---|---|---|\n| Frequency | 18 | 24 | 30 | 36 | 12 |\n\nA histogram is drawn. The bar for $25 \\le t < 28$ is 1.5 cm wide and 6 cm high. Find the width and the height of the bar for $30 \\le t < 35$.",
+          q: "The times, $t$ minutes, taken by 120 people to finish a fun run are summarised below.\n\n| Time | $20 \\le t < 25$ | $25 \\le t < 28$ | $28 \\le t < 30$ | $30 \\le t < 35$ | $35 \\le t < 45$ |\n|---|---|---|---|---|---|\n| Frequency | 18 | 24 | 30 | 36 | 12 |\n\nOn a histogram of these times, the bar for $25 \\le t < 28$ is 1.5 cm wide and 6 cm high. Find the width and the height of the bar for $30 \\le t < 35$.",
           steps: [["3 minutes is 1.5 cm, so 5 minutes is $5 \\times 0.5 = 2.5$ cm wide.", "B1", "The horizontal scale: 0.5 cm a minute"],
             ["Known bar: area $1.5 \\times 6 = 9$ cm² for 24 people, so one person is $\\frac{9}{24} = 0.375$ cm². The new bar has area $36 \\times 0.375 = 13.5$ cm².", "M1", "Area in proportion to frequency"],
             ["Height $= \\frac{13.5}{2.5} = 5.4$ cm", "A1", "Area divided by THEIR width"]],
@@ -255,13 +255,13 @@
             ["(b) Area from 22 to 32 $= 3 \\times 7 + 5 \\times 9 + 2 \\times 5 = 76$", "M1", "Part bars at both ends, the whole bar between"],
             ["$\\frac{76}{2.5} = 30.4$, so about 30 students.", "A1", "Accept 30 or 30.4"]] },
         { v: "C", t: "A probability, then a comment on a Normal model", m: 4,
-          q: "The waiting times, $T$ minutes, of 100 customers at a garage are shown on a histogram with these frequency densities.\n\n| Time (min) | 0–5 | 5–10 | 10–20 | 20–30 | 30–60 |\n|---|---|---|---|---|---|\n| Frequency density | 1.6 | 4.2 | 3.8 | 2.4 | 0.3 |\n\n(a) Use the histogram to estimate $P(8 < T < 25)$. (2) (b) The manager suggests that $T$ is Normally distributed. Comment on this suggestion. (2)",
+          q: "The waiting times, $T$ minutes, of 100 customers at a garage are shown on a histogram with these frequency densities.\n\n| Time (min) | 0–5 | 5–10 | 10–20 | 20–30 | 30–60 |\n|---|---|---|---|---|---|\n| Frequency density | 1.6 | 4.2 | 3.8 | 2.4 | 0.3 |\n\n(a) Use these densities to estimate $P(8 < T < 25)$. (2) (b) The manager suggests that $T$ is Normally distributed. Comment on this suggestion. (2)",
           steps: [["(a) Frequency $= 2 \\times 4.2 + 10 \\times 3.8 + 5 \\times 2.4 = 8.4 + 38 + 12 = 58.4$", "M1", "Width used $\\times$ density for each part"],
             ["$P(8 < T < 25) \\approx \\frac{58.4}{100} = 0.584$", "A1", "Divided by the total of 100"],
             ["(b) The histogram has its peak near 5 to 10 minutes and a long tail to the right, so it is not symmetrical.", "B1", "Shape, read from the histogram"],
             ["A Normal distribution is symmetrical, so it is not a suitable model.", "B1", "The verdict, tied to that reason"]] },
         { v: "D", t: "A curve for the frequency density", m: 5,
-          q: "A histogram shows the lengths, $x$ cm, of 216 leaves. The frequency density is modelled by the curve $y = kx^2(6 - x)$ for $0 \\le x \\le 6$. (a) Show that $k = 2$. (3) (b) Use the model to estimate the number of leaves shorter than 3 cm. (2)",
+          q: "The lengths, $x$ cm, of 216 leaves are grouped and put on a histogram. The frequency density is modelled by the curve $y = kx^2(6 - x)$ for $0 \\le x \\le 6$. (a) Show that $k = 2$. (3) (b) Use the model to estimate the number of leaves shorter than 3 cm. (2)",
           steps: [["(a) The total area is the total frequency: $\\int_0^6 kx^2(6 - x)\\,dx = 216$", "M1", "Sets the area equal to $n$"],
             ["$k\\left[2x^3 - \\frac{x^4}{4}\\right]_0^6 = k(432 - 324) = 108k$", "M1", "Expands, integrates and uses both limits"],
             ["$108k = 216 \\Rightarrow k = 2$", "A1*", "Given answer, no errors seen"],
@@ -337,8 +337,8 @@
     }],
     practice: [
       [1, 3, "The times, $t$ seconds, for which 105 people can balance on one leg are grouped as $0 \\le t < 2$ (6 people), $2 \\le t < 5$ (27), $5 \\le t < 8$ (36), $8 \\le t < 12$ (24) and $12 \\le t < 20$ (12). Calculate the five frequency densities and state the modal class.", ["M1: frequency divided by class width for at least two classes", "A1: 3, 9, 12, 6 and 1.5", "B1: $5 \\le t < 8$ (the greatest frequency density)"], { arch: "m.histograms" }],
-      [1, 2, "State two pieces of information that a box plot shows but a frequency polygon does not show directly.", ["B1: the median", "B1: the quartiles (or interquartile range), or any outliers"], { arch: "m.box-plots" }],
-      [2, 5, "A histogram is drawn for the masses, $m$ grams, of some potatoes. The class $40 \\le m < 45$ contains 14 potatoes and is represented by a bar 2 cm wide and 3.5 cm high.", [], { parts: [
+      [1, 2, "State two pieces of information that can be read directly from a box plot but not from a frequency polygon.", ["B1: the median", "B1: the quartiles (or interquartile range), or any outliers"], { arch: "m.box-plots" }],
+      [2, 5, "A histogram represents the masses, $m$ grams, of some potatoes. The class $40 \\le m < 45$ contains 14 potatoes and is represented by a bar 2 cm wide and 3.5 cm high.", [], { parts: [
         [3, "The class $45 \\le m < 60$ contains 33 potatoes. Find the width and height of its bar.", ["B1: width $= 6$ cm", "M1: 1 potato is $\\frac{7}{14} = 0.5$ cm², so area $= 33 \\times 0.5 = 16.5$ cm²", "A1: height $= 2.75$ cm"]],
         [2, "The bar for $60 \\le m < 70$ is 4.5 cm high. Find the number of potatoes in this class.", ["M1: area $= 4 \\times 4.5 = 18$ cm², divided by 0.5", "A1: 36"]]
       ], arch: "m.histograms" }],
@@ -690,7 +690,7 @@
             ["$\\sigma = \\sqrt{\\frac{125\\,415}{30} - 64.1^2}$", "dM1", "Their corrected totals"],
             ["$= 8.47$ kg", "A1", "awrt 8.47 (or $s = 8.61$)"]] },
         { v: "C", t: "Does a correction change a grouped estimate?", m: 4,
-          q: "The lengths, $y$ cm, of 90 worms are grouped as $4 \\le y < 6$, $6 \\le y < 8$, $8 \\le y < 12$ and $12 \\le y < 20$. Estimates of the mean and the standard deviation are found from the table. It is then discovered that two lengths were recorded wrongly: 6.4 should have been 7.9, and 7.2 should have been 12.7. State, with reasons, the effect of each correction on the estimate of the mean.",
+          q: "The lengths, $y$ cm, of 90 worms are grouped as $4 \\le y < 6$, $6 \\le y < 8$, $8 \\le y < 12$ and $12 \\le y < 20$. Estimates of the mean and the standard deviation are found from the grouped frequencies. It is then discovered that two lengths were recorded wrongly: 6.4 should have been 7.9, and 7.2 should have been 12.7. State, with reasons, the effect of each correction on the estimate of the mean.",
           steps: [["6.4 and 7.9 are both in the class $6 \\le y < 8$", "M1", "Looks at the class, not the value"],
             ["so the frequencies do not change, and the estimate is unchanged.", "A1", "The midpoint used is still 7"],
             ["7.2 is in $6 \\le y < 8$ but 12.7 is in $12 \\le y < 20$", "M1", "A move to a higher class"],
@@ -717,7 +717,7 @@
             ["Second chart: the classes have different widths, so the widest group, 31–60, looks more important than it is.", "B1", "Heights are frequencies here"],
             ["Draw a histogram, with frequency density on the vertical axis (and a stated upper limit for the last class).", "B1", "Area for frequency"]] },
         { v: "C", t: "What a box plot hides", m: 3,
-          q: "The lengths of the eruptions of a geyser are mostly close to 2 minutes or close to 4.5 minutes, with few in between. Rosa draws a box plot of 200 of the lengths. (a) Explain what is lost by using a box plot for these data. (2) (b) Suggest a better diagram. (1)",
+          q: "The lengths of the eruptions of a geyser are mostly close to 2 minutes or close to 4.5 minutes, with few in between. Rosa uses a box plot for 200 of the lengths. (a) Explain what is lost by using a box plot for these data. (2) (b) Suggest a better diagram. (1)",
           steps: [["(a) A box plot shows only the quartiles, the median and the extremes,", "B1", "What it does show"],
             ["so it does not show that there are two separate groups of lengths, and the median may lie where there are very few eruptions.", "B1", "The feature that is hidden"],
             ["(b) A histogram.", "B1", "Or a frequency polygon: both show two peaks"]] }
@@ -734,8 +734,8 @@
         [2, "State how each unusual entry should be dealt with.", ["B1: 187 is impossible: a decimal point is missing, so use 18.7 (or remove it)", "B1: the two n/a entries are missing values and should be left out"]],
         [3, "Using 18.7 in place of 187, find the mean and the standard deviation of the temperatures.", ["B1: mean $= \\frac{170.5}{10} = 17.05$ °C", "M1: $\\sqrt{\\frac{2919.05}{10} - 17.05^2}$", "A1: 1.10 °C (awrt; or $s = 1.16$)"]]
       ], arch: "m.clean-data" }],
-      [2, 3, "A council draws a histogram of the ages of the people who use its gym and another for its swimming pool, on separate pages with different scales. It wants to decide which has the older users. Suggest a better way to present the data, with two reasons.", ["B1: two box plots on the same scale (or two frequency polygons on the same axes)", "B1: the medians can be compared directly to see which group is older", "B1: the spreads can also be compared / the same scale avoids a misleading impression"], { arch: "m.choose-diagram" }],
-      [2, 3, "Two weights in a grouped frequency table with classes $50 \\le w < 55$, $55 \\le w < 60$ and $60 \\le w < 70$ were wrong. The value 57 should have been 59, and the value 62 should have been 54. State, with a reason, whether the estimate of the mean from the table increases, decreases or does not change.", ["B1: 57 and 59 are in the same class, so this correction has no effect", "M1: 62 moves from the class $60 \\le w < 70$ to the class $50 \\le w < 55$, a lower midpoint", "A1: so the estimate of the mean decreases"], { arch: "m.clean-data" }],
+      [2, 3, "A council has one histogram of the ages of the people who use its gym and another for its swimming pool, on separate pages with different scales. It wants to decide which has the older users. Suggest a better way to present the data, with two reasons.", ["B1: two box plots on the same scale (or two frequency polygons on the same axes)", "B1: the medians can be compared directly to see which group is older", "B1: the spreads can also be compared / the same scale avoids a misleading impression"], { arch: "m.choose-diagram" }],
+      [2, 3, "Two weights in a grouped frequency table with classes $50 \\le w < 55$, $55 \\le w < 60$ and $60 \\le w < 70$ were wrong. The value 57 should have been 59, and the value 62 should have been 54. State, with a reason, whether the estimate of the mean from these grouped data increases, decreases or does not change.", ["B1: 57 and 59 are in the same class, so this correction has no effect", "M1: 62 moves from the class $60 \\le w < 70$ to the class $50 \\le w < 55$, a lower midpoint", "A1: so the estimate of the mean decreases"], { arch: "m.clean-data" }],
       [3, 8, "For the masses, $m$ kg, of 70 suitcases, linear interpolation gives $Q_1 = 2.32$, median 3.91 and $Q_3 = 5.83$. The largest five masses are 10.6, 11.0, 11.4, 13.5 and 18.9. An outlier is a value more than $1.5 \\times$ IQR above $Q_3$ or below $Q_1$.", [], { parts: [
         [3, "Find how many of the masses are outliers.", ["M1: $5.83 + 1.5 \\times (5.83 - 2.32)$", "A1: 11.1 (awrt)", "A1: three: 11.4, 13.5 and 18.9"]],
         [1, "Explain why there are no outliers at the lower end.", ["B1: $2.32 - 1.5 \\times 3.51 = -2.9$, and a mass cannot be negative"]],
