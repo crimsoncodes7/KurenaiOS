@@ -3136,7 +3136,7 @@ Console.WriteLine($"{set:b3}");`, out: "101", fixedText: "prints 101", why: "^ f
     quiz: [
       { q: "a is the set { 1, 3 }. What number holds it?", opts: ["4", "8", "10", "13"], ans: 2, why: "Member 1 is worth 2 and member 3 is worth 8, and 2 + 8 = 10." },
       { q: "Which expression is 0 exactly when two sets have no common member?", opts: ["a ^ b", "a & b", "a | b", "a & ~b"], ans: 1, why: "& keeps only the common members. ^ is 0 when the sets are equal." },
-      { q: "A loop goes through every subset of 25 things. About how many turns is that?", opts: ["625", "33 thousand", "a thousand million", "34 million"], ans: 3, why: "2²⁵ = 33,554,432." },
+      { q: "A loop goes through every subset of 25 things. About how many turns is that?", opts: ["625", "33 thousand", "a thousand million", "34 million"], ans: 3, why: "Each thing is in or out, so there are 2²⁵ = 33,554,432 sets." },
       { q: "x is 0b101000. What is x & (x - 1)?", opts: ["0b100000", "0b001000", "0b101000", "0b100111"], ans: 0, why: "x − 1 is 100111. What it has in common with x is everything but the lowest 1." },
       { q: "You need the set of all users who are online, with ids up to ten million. What do you use?", opts: ["one ulong", "a [Flags] enum", "a HashSet or a BitArray", "every subset, by counting"], ans: 2, why: "One integer holds at most 64 members. For large ids use a collection." }
     ]
