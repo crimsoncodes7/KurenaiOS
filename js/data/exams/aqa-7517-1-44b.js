@@ -584,9 +584,9 @@
               ["… if it is given a particular input, without running the program.", "MP3", "A. either \"for a particular input\" or \"without running it\""]] },
           { v: "B", t: "Why not run it with a time limit?", m: 3,
             q: "A student suggests this solution to the Halting problem: \"Run the program for one hour. If it has stopped, output 'halts'. If it is still running, output 'does not halt'.\" Explain why this does not solve the Halting problem.",
-            steps: [["If the program has stopped, the output \"halts\" is correct.", "MP1", "Say which half works"],
-              ["But a program that is still running may simply need longer than an hour, so \"does not halt\" can be wrong.", "MP2", "Not finished yet is not the same as never finishing"],
-              ["Making the limit longer does not help: whatever limit is chosen, some program takes longer than it. A solution must be correct for every program and input.", "MP3", "The word \"any\" in the definition"]] },
+            steps: [["A program that is still running after an hour may simply need longer, so the output \"does not halt\" can be wrong.", "MP1", "Not finished yet is not the same as never finishing. \"Halts\" is always right; the other answer is not"],
+              ["Making the limit longer does not help: whatever limit is chosen, some program takes longer than it.", "MP2", "Heads off the obvious reply"],
+              ["A solution must give the correct answer for every program and every input, and this one does not.", "MP3", "The word \"any\" in the definition. A. the problem is to decide without running the program"]] },
           { v: "C", t: "One program can be decided", m: 4,
             ctx: "In this algorithm n can hold any integer.",
             code: ["INPUT n", "WHILE n ≠ 0", "  n ← n - 2", "ENDWHILE", "OUTPUT \"Done\""],
@@ -595,11 +595,11 @@
               ["(ii) It halts for 0 and for every positive even number.", "MP2", "A negative number moves further from 0. Whether it halts depends on the INPUT"],
               ["(iii) This was reasoning about one simple algorithm.", "MP3", "A single case"],
               ["The Halting problem asks for one method that works for every program and every input, and no such method can exist.", "MP4", "General, not particular"]] },
-          { v: "D", t: "Judge a claim, and say why it matters", m: 3,
-            q: "A company advertises HaltCheck: \"Give it any program and its input. Without running the program, it always tells you correctly whether it will finish.\" (i) Explain why this claim must be false. (ii) Explain the significance of the Halting problem for computer science.",
-            steps: [["(i) HaltCheck would be a solution to the Halting problem …", "MP1", "Match the claim to the definition"],
-              ["… which is non-computable: it has been proved that no algorithm can solve it for every program and input.", "MP2", "Proved impossible, not \"not found yet\""],
-              ["(ii) It shows that there are some problems that cannot be solved by a computer.", "MP3", "A. it demonstrates that non-computable problems exist"]] }
+          { v: "D", t: "Use it to show that a claim is false", m: 3,
+            q: "A magazine says: \"Any problem that can be stated exactly can be solved by a computer, if the computer has enough time and memory.\" Use the Halting problem to explain why this is false.",
+            steps: [["The Halting problem can be stated exactly: determine whether any given program will halt for a particular input.", "MP1", "Match it to the first half of the claim"],
+              ["It is non-computable: it has been proved that no algorithm solves it for every program and input, so extra time and memory make no difference.", "MP2", "Proved impossible, not \"not found yet\""],
+              ["So there are some problems that cannot be solved by any computer.", "MP3", "This is the significance of the Halting problem. A. it shows that non-computable problems exist"]] }
         ] },
       { id: "cs.computable", title: "Is the problem computable? Tractable, intractable or non-computable", match: "why no turing machine|real computers? cannot|non-?computable",
         rules: ["Ask first: does ANY algorithm solve every case? No: non-computable. Yes: computable.",
@@ -610,16 +610,16 @@
         traps: [{ text: "Using \"intractable\" and \"non-computable\" as if they were the same. An intractable problem has an algorithm that is too slow; a non-computable problem has none." }],
         variations: [
           { v: "A", t: "Classify four problems", m: 4,
-            q: "State whether each problem is tractable, intractable or non-computable. (i) Decide whether a list of n names contains the name Priya. (ii) Decide, for any two programs, whether they give the same output for every possible input. (iii) Find the shortest route that visits all n lighthouses and returns to the start. (iv) Put n parcels in order of mass.",
+            q: "State whether each problem is tractable, intractable or non-computable. (i) Decide whether a list of n names contains the name Priya. (ii) Decide, for any program and any input, whether the variable Total will ever hold a negative value. (iii) Find the best seating order for n guests, when the only way to be sure is to try every order. (iv) Put n parcels in order of mass.",
             steps: [["(i) Tractable.", "MP1", "A linear search, O(n)"],
-              ["(ii) Non-computable.", "MP2", "A question about the behaviour of ANY program on EVERY input"],
-              ["(iii) Intractable.", "MP3", "The travelling salesperson problem: it can be solved, but no polynomial time solution is known"],
+              ["(ii) Non-computable.", "MP2", "A question about what ANY program will do when it runs"],
+              ["(iii) Intractable.", "MP3", "There are n! orders: it can be solved, but not in polynomial time"],
               ["(iv) Tractable.", "MP4", "A merge sort, O(n log n)"]] },
-          { v: "B", t: "Intractable compared with non-computable", m: 3,
-            q: "Explain the difference between an intractable problem and a non-computable problem. Give an example of a non-computable problem.",
-            steps: [["An intractable problem can be solved by an algorithm, but not in polynomial time, so not in a reasonable time for large inputs.", "MP1", "It has an algorithm"],
-              ["A non-computable problem has no algorithm at all that solves every case.", "MP2", "It has none"],
-              ["Example: the Halting problem.", "MP3", "A. deciding whether any two programs are equivalent"]] },
+          { v: "B", t: "Can a program be written for it?", m: 3,
+            q: "A manager is told that problem X is intractable and that problem Y is non-computable. She says: \"Either way, nobody can write us a program that solves it.\" Explain why she is right about Y but wrong about X, and state the difficulty with a program for X.",
+            steps: [["Y: a non-computable problem has no algorithm that solves every case, so no program can be written to solve it.", "MP1", "None exists, and none ever will"],
+              ["X: an intractable problem can be solved by an algorithm, so a program for it can be written.", "MP2", "Computable, and fine for small inputs"],
+              ["The program for X will not take polynomial time, so it cannot finish in a reasonable time when the input is large.", "MP3", "A. it takes exponential (or worse) time. She could ask for a heuristic instead"]] },
           { v: "C", t: "Would more power help?", m: 3,
             q: "A Turing machine has an unlimited amount of memory, which no real computer has. (i) Explain why this lets a Turing machine solve some problems that a real computer cannot. (ii) Explain why it still cannot solve the Halting problem.",
             steps: [["(i) Some problems need more memory than any real computer has; the tape is infinite, so the Turing machine never runs out.", "MP1", "The limit removed is a hardware one"],
@@ -627,9 +627,9 @@
               ["… so there are no transition rules that the Turing machine could be given, however much tape it has.", "MP3", "A Turing machine needs an algorithm too"]],
             trap: "Answering both parts with \"infinite memory\". It explains (i) and is irrelevant to (ii)." },
           { v: "D", t: "What it means for software tools", m: 2,
-            q: "A programming environment warns the user about some infinite loops, but its manual says that it cannot find them all. Explain why no version of the tool will ever be able to find every infinite loop in every program.",
-            steps: [["Finding every infinite loop means deciding, for any program, whether it will halt.", "MP1", "Reduce it to the Halting problem"],
-              ["That is non-computable, so no algorithm, and so no tool, can always do it. It can only recognise some simple cases.", "MP2", "Which is why the warning is still useful"]] }
+            q: "A code editor turns a line grey if the line can never be reached when the program runs. The makers would like it to find every such line in every program. Explain why this is not possible. (Hint: think of a line that comes straight after a loop.)",
+            steps: [["The line after a loop is reached only if the loop ends, so finding every such line would mean deciding, for any program, whether it halts.", "MP1", "Reduce it to the Halting problem"],
+              ["That is non-computable, so no algorithm, and so no editor, can always do it.", "MP2", "It can still recognise simple cases, such as a line after a RETURN"]] }
         ] }
     ],
     practice: [
@@ -640,7 +640,7 @@
       [2, 2, "\"Nobody has written a program that solves the Halting problem yet, but one day somebody will.\" Explain why this is wrong.", ["It has been proved that no algorithm can solve it / it is non-computable (1)", "So it does not depend on time, skill or better computers: no such program can ever exist (1)"], { arch: "cs.halting" }],
       [2, 3, "State whether each problem is tractable, intractable or non-computable. (i) Decide whether any given program will ever output the word ERROR. (ii) Find the largest of n numbers. (iii) Find the best way to share n tasks among 5 workers, when the best known algorithm takes exponential time.", ["(i) non-computable (1)", "(ii) tractable (1)", "(iii) intractable (1)"], { arch: "cs.computable" }],
       [3, 3, "A lecturer needs to mark programs automatically. She wants a marking program that decides whether each student's program gives the same output as her own for every possible input. Explain why this cannot be done in general, and suggest what she could do instead.", ["Deciding whether any two programs always give the same output is a non-computable problem (1)", "so no algorithm can do it correctly for every pair of programs (1)", "Run both on a chosen set of test data and compare the outputs, with a time limit (this gives evidence, not certainty) (1)"], { arch: "cs.computable" }],
-      [3, 4, "Explain what the Halting problem is, why running the program does not solve it, and what it shows about computation.", ["Determining whether any program will halt (1)", "for a particular input, without running it (1)", "If the program never stops, running it never gives an answer: you cannot tell whether it is about to finish or will go on for ever (1)", "It shows that some problems cannot be solved by a computer / are non-computable (1)"], { arch: "cs.halting" }]
+      [3, 4, "Program G checks the even numbers 4, 6, 8, … in turn, and halts only if it finds one that is not the sum of two prime numbers. Nobody knows whether such a number exists. (i) Explain why running G may never tell you whether it halts. (ii) Suppose that somebody had a program H that solved the Halting problem. Explain how H could be used to find out whether such a number exists. (iii) State why H cannot exist.", ["(i) If G is still running, you cannot tell whether it is about to halt or will run for ever (1)", "(ii) Give G to H as the program to be tested (1)", "If H says that G halts, such a number exists; if H says that it does not halt, there is no such number (1)", "(iii) The Halting problem is non-computable // no algorithm can solve it for every program and input (1)"], { arch: "cs.halting" }]
     ]
   };
 
