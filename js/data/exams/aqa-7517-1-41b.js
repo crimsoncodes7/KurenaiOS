@@ -14,6 +14,24 @@
   P.leaves = P.leaves || {};
   var L = P.leaves;
 
+  /* ---- figures: a call stack (newest frame at the top) and a hierarchy
+     chart (a box is a subroutine, a line is a call) ---- */
+  function stackFig(frames, cap) {
+    var items = [], w = 380, x0 = 90, x1 = 290;
+    frames.forEach(function (f, i) {
+      var y = 10 + i * 42;
+      items.push({ poly: [[x0, y], [x1, y], [x1, y + 38], [x0, y + 38]], fill: i ? "accent2" : "accent", alpha: 0.12, c: i ? "accent2" : "accent", w: 1.4 });
+      items.push({ text: [190, y + (f[1] ? 13 : 19)], t: f[0], size: 12.5, c: "text", pos: "c", b: true });
+      if (f[1]) items.push({ text: [190, y + 28], t: f[1], size: 11, c: "text2", pos: "c" });
+    });
+    items.push({ text: [46, 29], t: "top →", size: 11.5, c: "muted", pos: "c" });
+    return { w: w, h: 20 + frames.length * 42, items: items, cap: cap };
+  }
+  function chartFig(w, h, boxes, lines, cap) {
+    var items = boxes.map(function (b) { return { node: b[0], t: b[3] || b[0], at: [b[1], b[2]], shape: "box", w: b[4] || 104, h: 28, size: 11.5 }; });
+    return { w: w, h: h, items: items.concat(lines.map(function (l) { return { edge: l }; })), cap: cap };
+  }
+
   /* ================= 4.1.1.10 Subroutines ================= */
   L["4.1.1.10"] = {
     archetypes: [
@@ -281,6 +299,82 @@
       [2, 3, "State the values returned by the three calls of `Next`, in the order in which the calls finish, when `Next(Next(Next(6)))` is evaluated.", ["`Next(6)` returns 3 (1)", "`Next(3)` returns 10 (1)", "`Next(10)` returns 5 (1)"], { arch: "cs.return-trace", code: ["SUBROUTINE Next(n)", "  IF n MOD 2 = 0 THEN", "    RETURN n DIV 2", "  ENDIF", "  RETURN 3 * n + 1", "ENDSUBROUTINE"] }],
       [3, 5, "Write a C# function `LongestRun` that takes a string and returns the length of its longest run of the same character. For example, \"aabbbbc\" returns 4, \"abc\" returns 1 and the empty string returns 0.", ["Heading `static int LongestRun(string s)`, and 0 returned for an empty string (1)", "Loops through the characters, comparing each with the one before it, without going outside the string (1)", "Adds 1 to the current run when they are the same, and sets it back to 1 when they differ (1)", "Keeps the longest run found so far, including a run at the very end of the string (1)", "Returns the longest run after the loop (1)"], { arch: "cs.return-write" }],
       [3, 3, "A card reader's subroutine must give the calling routine both a Boolean, which says whether a payment was accepted, and the card's new balance. Write C# for a subroutine `Pay` that takes the balance and the price. A payment is accepted only if the balance is at least the price; otherwise the balance stays the same.", ["Interface with two results, e.g. `static (bool Ok, double Balance) Pay(double balance, double price)` // `static bool Pay(double balance, double price, out double newBalance)` (1)", "`if (balance >= price)` gives back true and `balance - price` (1)", "Otherwise gives back false and the unchanged balance (1)"], { arch: "cs.return-write" }]
+    ]
+  };
+
+  /* ================= 4.1.1.13 Local variables in subroutines ================= */
+  L["4.1.1.13"] = {
+    archetypes: [
+      { id: "cs.local-variables", title: "Explain local variables and why they are good practice", match: "local variables? in",
+        rules: ["A definition has two halves: a local variable is accessible only within its subroutine (scope), and exists only while the subroutine is executing (lifetime).",
+          "Reasons to use them: the subroutine is self-contained, so it can be tested alone and reused; no other code can change the value by accident; memory is freed for reuse when the subroutine ends; identifiers can be used again elsewhere.",
+          "Two reasons means two different ideas, each with its \"because\".",
+          "The same identifier in two subroutines is two separate variables: both are local, with different scopes.",
+          "Asked to name a local variable? Choose one DECLARED in the body, not a parameter and not a field of the class."],
+        traps: [{ text: "\"A local variable keeps its value for the next call.\" It does not: it is created again at every call. A value that must last has to be returned, or kept in the calling routine or an object." }],
+        variations: [
+          { v: "A", t: "The two properties, applied to one variable", m: 2,
+            code: ["SUBROUTINE SeedCost(Beds)", "  Weight ← Beds * 0.4", "  RETURN Weight * 12.50", "ENDSUBROUTINE"],
+            q: "`Weight` is a local variable. Explain what this means for a main program that calls `SeedCost(6)` and then tries to output `Weight`.",
+            steps: [["`Weight` is accessible only within `SeedCost`, so the main program cannot use it.", "MP1", "Scope"],
+              ["It exists only while `SeedCost` is executing: when the subroutine returned, the variable's memory was released and its value was lost.", "MP2", "Lifetime. A. its stack frame was popped"]] },
+          { v: "B", t: "Two programmers, one identifier", m: 3,
+            q: "Asif writes a subroutine `ReadLog` and Beth writes a subroutine `DrawChart` for the same program. Both of them use a variable called `count`. Explain why this causes no problem if both variables are local, and describe what could go wrong if both subroutines used one global variable called `count`.",
+            steps: [["Each `count` is accessible only in the subroutine that declares it, so they are two separate variables with different scopes.", "MP1", "A. they are held in different stack frames"],
+              ["With one global variable, both subroutines would read and change the same location in memory.", "MP2", ""],
+              ["So if `ReadLog` called `DrawChart` while it was still counting, its count would be overwritten and its result would be wrong.", "MP3", "A side-effect, described for this program"]] },
+          { v: "C", t: "Local variable, parameter or field", m: 3,
+            code: ["class Kennel", "{", "    private int spaces = 12;", "", "    public bool Book(int dogs)", "    {", "        int left = spaces - dogs;", "        if (left < 0) return false;", "        spaces = left;", "        return true;", "    }", "}"],
+            q: "State the identifier of (i) a local variable declared in `Book`, (ii) a parameter of `Book` and (iii) the variable that still has its value after `Book` has returned.",
+            steps: [["(i) `left`", "MP1", "Declared inside the method"],
+              ["(ii) `dogs`", "MP2", "Declared in the heading"],
+              ["(iii) `spaces`", "MP3", "A field of the object: it lasts as long as the object does"]] },
+          { v: "D", t: "Why does the count never go up?", m: 4,
+            code: ["static void Enter()", "{", "    int count = 0;", "    count = count + 1;", "    Console.WriteLine(\"Entries: \" + count);", "}", "", "Enter();", "Enter();", "Enter();"],
+            q: "State the output of this museum's entry counter, explain it, and describe how to correct the program without using a global variable.",
+            steps: [["`Entries: 1` three times.", "MP1", ""],
+              ["`count` is local, so it is created and set to 0 at every call and destroyed when the call ends.", "MP2", "Lifetime: one execution of the subroutine"],
+              ["Keep the count in a variable of the calling routine and pass it to `Enter` as a parameter.", "MP3", "The caller's variable lasts between the calls"],
+              ["Return the new value and store it: `count = Enter(count);`", "MP4", "A. pass it by reference. A. make it a private field of an object"]] }
+        ] },
+      { id: "cs.scope-trace", title: "Work out which variable a statement uses", match: "scope",
+        rules: ["To find the variable that a name refers to, look in the subroutine first (its locals and parameters), then outside it.",
+          "A local variable with the same name as a global one hides it: the subroutine changes the local, and the global keeps its value.",
+          "No declaration in the subroutine? Then an assignment changes the global variable.",
+          "In C#, a variable declared inside a block { } can be used only in that block; a `for` loop's variable only in the loop.",
+          "Tracing? Give each variable its own column, headed with the subroutine as well as the name: `Outer k`, `Inner k`."],
+        traps: [{ text: "Using one column for two variables that share a name. The inner subroutine's `k` then seems to overwrite the outer one's." }],
+        variations: [
+          { v: "A", t: "A local that hides a global", m: 4,
+            code: ["class Kiln", "{", "    static int temp = 20;", "", "    static void Fire(int by)", "    {", "        int temp = 100;", "        temp = temp + by;", "        Console.WriteLine(temp);", "    }", "", "    static void Cool(int by)", "    {", "        temp = temp - by;", "        Console.WriteLine(temp);", "    }", "", "    static void Main()", "    {", "        Fire(50);", "        Cool(5);", "        Fire(10);", "        Console.WriteLine(temp);", "    }", "}"],
+            q: "In this C# program the static field `temp` can be used by every method of the class. State the four values output, giving a reason for the last one.",
+            steps: [["150", "MP1", "`Fire` declares its own `temp`, starting at 100"],
+              ["15", "MP2", "`Cool` declares none, so it changes the field: 20 − 5"],
+              ["110", "MP3", "A new local `temp`, 100 again"],
+              ["15, because neither call of `Fire` changed the field: they changed a local variable with the same name.", "MP4", "The reason is needed"]] },
+          { v: "B", t: "The same name in the caller and the called", m: 3,
+            code: ["SUBROUTINE Inner(n)", "  k ← n * 2", "  RETURN k", "ENDSUBROUTINE", "", "SUBROUTINE Outer(n)", "  k ← n + 1", "  r ← Inner(k)", "  RETURN k + r", "ENDSUBROUTINE", "", "OUTPUT Outer(4)"],
+            q: "All the variables in the two subroutines are local, and parameters are passed by value. State the value of `k` in `Outer` and of `k` in `Inner` when `Inner` returns, and the value output.",
+            steps: [["In `Outer`, k = 5.", "MP1", "4 + 1"],
+              ["In `Inner`, k = 10, and 10 is returned to become `r`.", "MP2", "Its n is 5"],
+              ["The output is 15.", "MP3", "5 + 10: `Outer`'s own `k` is still 5. R. 20"]] },
+          { v: "C", t: "Where can each variable be used?", m: 3,
+            code: ["static void Report(int[] waits)", "{", "    int longest = 0;", "    for (int i = 0; i < waits.Length; i++)", "    {", "        int minutes = waits[i] / 60;", "        if (minutes > longest) longest = minutes;", "    }", "    // line A", "}"],
+            q: "A programmer wants to add one more output statement at line A. For each of the variables `longest`, `i` and `minutes`, state whether it could be output there, and give the reason.",
+            steps: [["`longest`: yes. It is declared in the subroutine's outer block, so it can be used anywhere after that in the subroutine.", "MP1", ""],
+              ["`i`: no. It is declared in the heading of the `for` loop, so its scope is the loop.", "MP2", "The program will not compile"],
+              ["`minutes`: no. It is declared inside the loop's block, and a new one is created on each pass.", "MP3", ""]] }
+        ] }
+    ],
+    practice: [
+      [1, 1, "State when the memory used by a local variable is released.", ["When the subroutine (or block) in which it is declared ends (1)"], { arch: "cs.local-variables" }],
+      [1, 2, "State the identifier of a parameter and the identifier of a local variable in this subroutine.", ["Parameter: `Litres` (1)", "Local variable: `Cost` (1)"], { arch: "cs.local-variables", code: ["SUBROUTINE FuelBill(Litres)", "  Cost ← Litres * 1.45", "  OUTPUT Cost", "ENDSUBROUTINE"] }],
+      [2, 2, "A subroutine for a weather station uses only parameters and local variables. Explain why this makes it easy to use the same subroutine in a different program.", ["It is self-contained: everything it needs is passed to it or declared inside it (1)", "It does not depend on any global variables that the other program would also have to declare // its names cannot clash with names in the other program (1)"], { arch: "cs.local-variables" }],
+      [2, 2, "The static field `floor` is 3 at the start. State the two values output by this C# program.", ["5: `Up(2)` changes the field, and `Test(9)` changes only its own local variable (1)", "6 (1)"], { arch: "cs.scope-trace", code: ["static void Up(int n)", "{", "    floor = floor + n;", "}", "", "static void Test(int n)", "{", "    int floor = 0;", "    floor = floor + n;", "}", "", "Up(2);", "Test(9);", "Console.WriteLine(floor);", "Up(1);", "Console.WriteLine(floor);"] }],
+      [2, 2, "A subroutine that is called once, when a photo-editing program starts, declares a local array of 2 million integers. Explain what happens to the memory used by the array's variable and its data after the call, and why a global array would be a poorer choice.", ["The local variable no longer exists after the subroutine ends, so the memory can be reused (1)", "A global array would hold its memory for the whole time the program runs, although it is not needed again (1)"], { arch: "cs.local-variables" }],
+      [2, 3, "A student writes, \"I made my loop counter global so that every subroutine can use the same one. It saves declaring it again.\" Explain why this is bad practice, and state what the student should do instead.", ["A subroutine that uses the counter in its own loop changes the value for any other loop that is still running (1)", "so a loop in the calling routine may repeat too many or too few times, and the error is hard to find (1)", "Declare a separate local loop counter in each subroutine (1)"], { arch: "cs.local-variables" }],
+      [3, 4, "All the variables below are local and parameters are passed by value. State the value of `y` in `StepA` after the first statement, the value of `x` in `StepA` at that point, the value returned by the second call of `StepB`, and the value output.", ["y = 14 (1)", "x = 3: `StepB` changed only its own copy (1)", "`StepB(1)` returns 10 (1)", "Output: 27 (1)"], { arch: "cs.scope-trace", code: ["SUBROUTINE StepB(x)", "  y ← x + 4", "  x ← y * 2", "  RETURN x", "ENDSUBROUTINE", "", "SUBROUTINE StepA(x)", "  y ← StepB(x)", "  RETURN x + y + StepB(1)", "ENDSUBROUTINE", "", "OUTPUT StepA(3)"] }],
+      [3, 3, "Explain why a recursive subroutine that needs to remember a different value at every level of the recursion must keep that value in a local variable and not in a global one.", ["Each call creates its own copy of a local variable (in its own stack frame) (1)", "so the value belonging to an earlier call is still there when control returns to that call (1)", "There is only one copy of a global variable, so each deeper call would overwrite the value (1)"], { arch: "cs.local-variables" }]
     ]
   };
 })();
