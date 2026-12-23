@@ -295,7 +295,7 @@
       el("div", { class: "k-ex-cover-sec" }, [el("b", { text: "Information" }), el("div", { text: "• There are " + paper.questions.length + " questions. The total mark is " + paper.marks + "." }),
         el("div", { text: "• The marks for each question are shown in brackets." }), el("div", { text: "• Questions get longer through the paper." })]),
       el("div", { class: "k-ex-cover-sec" }, [el("b", { text: "Advice" }), el("div", { text: "• Read each question carefully. Keep an eye on the time: about " + (Math.round(bp.perMark * 10) / 10) + " minutes a mark." })]),
-      el("div", { class: "k-ex-cover-grid" }, (ocr(paper) ? paper.questions : paper.questions.slice(0, 24)).map(function (q) { return el("span", { text: "Q" + q.n }); }))
+      el("div", { class: "k-ex-cover-grid" }, (ocr(paper) ? paper.questions : paper.questions.slice(0, 48)).map(function (q) { return el("span", { text: "Q" + q.n }); }))
     ].forEach(function (n) { cover.body.appendChild(n); });
     /* the questions, a part at a time */
     var units = [];
