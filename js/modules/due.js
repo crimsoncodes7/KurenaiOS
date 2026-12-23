@@ -11,6 +11,8 @@
 
   function cardsFor(run, due) {
     if (!run || run === "all") return due;
+    /* what is left of today's share of a catch-up plan (invariant 111d) */
+    if (run === "catchup") { var cu = KOS.catchup.status(null, due); return cu ? cu.cards : []; }
     if (run === "overdue") return due.filter(function (c) { return c.overdue > 0; });
     /* the three kinds (5.19 item 4, 44a): flashcards, and redo items apart */
     if (run === "cards") return due.filter(function (c) { return !c.redo; });
@@ -84,6 +86,7 @@
     var subjects = Object.keys(bySubject).filter(function (s) { return bySubject[s]; });
 
     /* ---- the queue ---- */
+    var CU = KOS.catchup.status(null, due);
     var hero = el("section", { class: "k-rv-hero", "data-ui": "review.queue", "data-state": overdue ? "overdue" : null, "aria-label": "Cards due" }, [
       el("div", { class: "k-rv-hero-main" }, [
         el("div", { class: "k-rv-count" }, [
@@ -105,9 +108,11 @@
         ])
       ].filter(Boolean)),
       due.length ? el("div", { class: "k-rv-go" }, [
-        el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", "data-ui": "review.start",
-          text: "Start review · all " + due.length, onclick: function () { KOS.show("review", { tab: "due", run: "all" }); } }),
-        overdue ? el("button", { type: "button", class: "k-btn", "data-ui": "review.overdue-first", text: "Overdue first",
+        CU && CU.left ? el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", "data-ui": "review.catchup-start",
+          text: "Start today's share · " + CU.left, onclick: function () { KOS.show("review", { tab: "due", run: "catchup" }); } }) : null,
+        el("button", { type: "button", class: "k-btn" + (CU ? "" : " k-btn--primary"), "data-intent": CU ? null : "primary", "data-ui": "review.start",
+          text: (CU ? "All " : "Start review · all ") + due.length, onclick: function () { KOS.show("review", { tab: "due", run: "all" }); } }),
+        overdue && !CU ? el("button", { type: "button", class: "k-btn", "data-ui": "review.overdue-first", text: "Overdue first",
           onclick: function () { KOS.show("review", { tab: "due", run: "overdue" }); } }) : null
       ].filter(Boolean)) : !(KOS.questions && KOS.questions.dueToday().total) ? el("div", { class: "k-rv-go" }, [nextStep()]) : null
     ].filter(Boolean));
@@ -144,6 +149,8 @@
       })) : null
     ].filter(Boolean));
     main.appendChild(el("div", { class: "k-rv-row" }, [hero, week]));
+    if (CU) main.appendChild(planCard(CU));
+    else if (KOS.catchup.offer(due.length)) main.appendChild(offerCard(due));
     var QB = KOS.questions ? KOS.questions.dueToday(today) : null;
     if (QB) main.appendChild(kindsStrip(due, QB));
 
@@ -227,12 +234,6 @@
       });
       if (leeches.length > 5) rw.appendChild(el("p", { class: "k-muted k-rv-side-p", text: "and " + (leeches.length - 5) + " more" }));
       side.appendChild(rw);
-    }
-    if (KOS.srs.dueCount() > KOS.governor.BACKLOG_LIMIT) {
-      side.appendChild(el("section", { class: "k-card k-rv-warn", "data-ui": "review.backlog", role: "note" }, [
-        el("b", { text: "⚠ Backlog pressure" }),
-        el("p", { text: "Over " + KOS.governor.BACKLOG_LIMIT + " due. The Governor adds a small HP penalty each day the queue stays above the limit." })
-      ]));
     }
     if (QB) side.appendChild(capCard(QB));
     var reviewed = 0, graded = 0, good = 0, secs = 0;
@@ -399,11 +400,77 @@
     show();
   }
 
+  /* ---------------- the catch-up plan (KOS.catchup, invariant 111d) ---------------- */
+  function dayWord(iso) { var d = new Date(iso + "T12:00:00"); return DOW[d.getDay()] + " " + d.getDate() + " " + d.toLocaleDateString("en-GB", { month: "short" }); }
+  function firstUp(exams) {
+    var e = exams[0];
+    return e ? e.n + (e.n === 1 ? " card for " : " cards for ") + e.title + " first (" + (e.days < 1 ? "today" : e.days === 1 ? "tomorrow" : "in " + e.days + " days") + ")"
+      : "The cards you are most likely to still remember come first";
+  }
+  function redraw() { if (KOS.refreshHUD) KOS.refreshHUD(); KOS.rerender(); }
+  /* the queue is past the backlog line and no plan runs: the choice, with
+     what each length would ask of a day */
+  var picked = null;
+  function offerCard(due) {
+    var sug = KOS.catchup.suggest(due.length), pick = picked && KOS.catchup.DAYS.indexOf(picked) !== -1 ? picked : sug;
+    var facts = el("p", { class: "k-rv-side-p", "data-ui": "review.catchup-facts", "aria-live": "polite" });
+    var go = el("button", { type: "button", class: "k-btn", "data-ui": "review.catchup-go", onclick: function () {
+      KOS.catchup.start(pick, function () { picked = null; KOS.ui.toast("Catch-up plan started"); redraw(); });
+    } });
+    var opts = KOS.catchup.DAYS.map(function (d) {
+      var p = KOS.catchup.preview(d, due);
+      return el("button", { type: "button", class: "k-seg-item k-rv-cu-opt", role: "radio", "data-ui": "review.catchup-days", "data-days": String(d), onclick: function () { picked = pick = d; paint(); } }, [
+        el("b", { text: d + " days" }), el("span", { class: "k-muted", text: p.share + " a day" })]);
+    });
+    var group = el("div", { class: "k-seg k-rv-cu-opts", role: "radiogroup", "aria-label": "Spread over" }, opts);
+    group.addEventListener("keydown", function (ev) {
+      var step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[ev.key], i = opts.indexOf(document.activeElement);
+      if (!step || i === -1) return;
+      ev.preventDefault();
+      var n = opts[(i + step + opts.length) % opts.length]; n.click(); n.focus();
+    });
+    function paint() {
+      var p = KOS.catchup.preview(pick, due);
+      opts.forEach(function (b) {
+        var on = b.getAttribute("data-days") === String(pick);
+        KOS.ui.state(b, "active", on); b.setAttribute("aria-checked", String(on)); b.tabIndex = on ? 0 : -1;
+      });
+      facts.textContent = "Done by " + dayWord(p.end) + ". " + firstUp(p.exams) + ". Cards that come due on the way join in.";
+      go.textContent = "Spread over " + pick + " days";
+    }
+    paint();
+    return el("section", { class: "k-card k-rv-catchup", "data-ui": "review.backlog review.catchup-offer", "aria-label": "Catch up over a few days" }, [
+      el("div", { class: "k-card-head" }, [
+        el("span", { class: "k-card-title", text: "Too many for one day?" }),
+        el("span", { class: "k-card-meta", text: "Past " + KOS.governor.BACKLOG_LIMIT + " due costs 10 HP a day. A plan pauses that while you keep it." })
+      ]),
+      group,
+      el("div", { class: "k-rv-cu-foot" }, [facts, go])
+    ]);
+  }
+  /* the plan as it stands today */
+  function planCard(p) {
+    var pct = p.share ? Math.min(100, Math.round(100 * p.done / p.share)) : 100, more = p.daysLeft - 1;
+    return el("section", { class: "k-card k-rv-catchup", "data-ui": "review.catchup", "data-state": p.left ? "open" : "done", "aria-label": "Catch-up plan" }, [
+      el("div", { class: "k-card-head" }, [
+        el("span", { class: "k-card-title", text: "Catch-up · day " + p.day + " of " + p.days }),
+        el("span", { class: "k-card-meta", "data-ui": "review.catchup-count", text: Math.min(p.done, p.share) + " of " + p.share + " done today" }),
+        KOS.ui.menu({ label: "Change", className: "k-btn--quiet k-btn--sm k-spacer", items: KOS.catchup.DAYS.map(function (d) {
+          return { label: d + " days from today · " + KOS.catchup.preview(d).share + " a day", onSelect: function () { KOS.catchup.start(d, redraw); } };
+        }).concat([{ label: "Stop the plan", onSelect: function () { KOS.catchup.stop(redraw); } }]) })
+      ]),
+      el("div", { class: "k-rv-cu-bar", role: "progressbar", "aria-label": "Today's share", "aria-valuemin": "0", "aria-valuemax": "100", "aria-valuenow": String(pct) }, [el("span", { style: "--w: " + pct + "%" })]),
+      el("p", { class: "k-rv-side-p", text: (p.left ? firstUp(p.exams) + ". " : "Today's share is done. ") +
+        (p.due - p.left > 0 ? (p.due - p.left) + (more > 0 ? " wait for the next " + (more === 1 ? "day" : more + " days") : " are still due") + ". " : "") +
+        "The backlog costs no HP while you keep the plan." })
+    ]);
+  }
+
   /* one review run over the queue (or part of it) */
   function runSession(main, run, due) {
     var cards = cardsFor(run, due);
     var sa = run.indexOf("scope:") === 0 && KOS.exams ? KOS.exams.get(run.slice(6)) : null;
-    var what = run === "all" ? "the whole queue" : run === "overdue" ? "overdue cards first" : sa ? "cram: " + sa.title + ", weakest first" : run.indexOf("cards:") === 0 ? "the drill's misses" : topicTitle(run.split(":")[0], run.slice(run.indexOf(":") + 1));
+    var what = run === "all" ? "the whole queue" : run === "catchup" ? "today's share of the catch-up" : run === "overdue" ? "overdue cards first" : sa ? "cram: " + sa.title + ", weakest first" : run.indexOf("cards:") === 0 ? "the drill's misses" : topicTitle(run.split(":")[0], run.slice(run.indexOf(":") + 1));
     main.appendChild(el("div", { class: "k-rv-runhead" }, [
       el("button", { type: "button", class: "k-btn k-btn--sm", "data-ui": "review.back", text: "← Queue", onclick: function () { KOS.show("review", { tab: "due" }); } }),
       el("span", { class: "k-rv-runwhat", text: cards.length ? cards.length + (cards.length === 1 ? " card · " : " cards · ") + what : what })

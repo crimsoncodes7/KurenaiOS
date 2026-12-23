@@ -116,7 +116,7 @@
      merging an ordering position by position can double one item and lose
      another. Paths are prefixes: the Shrine's tie orders (roadmap 1.5), the
      fitted FSRS parameters (one fit's 21 numbers) and the Wall's showcase (DI-31). */
-  var ATOMIC_PREFIX = ["media.shrine.order.", "srsCfg.fit.w", "achievements.showcase"];
+  var ATOMIC_PREFIX = ["media.shrine.order.", "srsCfg.fit.w", "achievements.showcase", "catchup"];
   /* a Japanese facet (state.japanese.facets["<item>|<skill>"]) is one memory state — stability,
      difficulty and due belong together. Changed on both devices, the one reviewed more recently
      wins whole (a tie goes local), so two devices never mix one facet's numbers (invariant 113). */

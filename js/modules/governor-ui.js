@@ -479,7 +479,7 @@
       var right = el("section", { class: "k-gv-glass k-gv-rightg", "aria-label": "Rhythm and figures" }, [cad, el("div", { class: "k-gv-rightg-low" }, [led, el("span", { class: "k-gv-vrule", "aria-hidden": "true" }), instruments(p, o)])]);
 
       var rules = el("section", { class: "k-gv-glass k-gv-rules", "data-ui": "gov.rules", "aria-label": "How HP works" }, [
-        rule("red", "Drains", "A fully missed day costs 15 HP. A due backlog past " + (KOS.governor.BACKLOG_LIMIT || 30) + " cards costs 10 HP a day."),
+        rule("red", "Drains", "A fully missed day costs 15 HP. A due backlog past " + (KOS.governor.BACKLOG_LIMIT || 30) + " cards costs 10 HP a day, unless you are keeping a catch-up plan (Due today)."),
         rule("green", "Restores", "Completed sessions, due reviews and tasks restore HP. Recovery is slower while Critical."),
         rule("teal", "Always open", "Specification, notes, flashcards, quizzes, exam questions and Focus never lock.")
       ]);
@@ -575,7 +575,7 @@
         instrument({ kind: "gold", label: "Gold", value: KOS.ui.gold(p.gold), tone: "gold", bar: false,
           hint: cheapest ? (p.gold >= cheapest.price ? cheapest.name + " is affordable" : "For the Gold Shop") : "Catalogue complete" }),
         instrument({ kind: "due", label: "Review queue", value: KOS.ui.num(dueCount), tone: "teal",
-          hint: dueCount ? (dueCount > limit ? (dueCount - limit) + " past the backlog line" : "Ready in Review") : "Queue clear",
+          hint: dueCount ? KOS.catchup.active() ? "On a catch-up plan" : (dueCount > limit ? (dueCount - limit) + " past the backlog line" : "Ready in Review") : "Queue clear",
           pct: 100 * Math.min(dueCount, limit) / limit }),
         instrument({ kind: "streak", label: "Study streak", value: stks.all + (stks.all === 1 ? " day" : " days"), tone: "crimson",
           hint: nextBonus ? (nextBonus - stks.all) + " to the " + nextBonus + "-day bonus" : "Every streak bonus earned",

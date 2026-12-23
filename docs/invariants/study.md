@@ -250,6 +250,28 @@ Read this file before editing or testing anything in its domain.
     answer and M/A points); at boot `KOS.questions.migrate` copies a moved
     card's schedule to its question once. Reads write nothing.
 
+111d. THE CATCH-UP PLAN SPREADS A QUEUE AND MOVES NO CARD (`KOS.catchup`,
+    `js/core/catchup.js`; Due today; smoke268). Past the backlog line
+    (`KOS.governor.BACKLOG_LIMIT`, 30 due) Due today offers to spread the
+    queue over 3, 5, 7, 10 or 14 days. The plan is one record,
+    `state.catchup = {start, end}` (null = none), merged whole (cloudmerge
+    `ATOMIC_PREFIX`), and everything else is DERIVED: today's share is what
+    is due plus what today already cleared over the days left, raised so an
+    exam's cards are asked for before its day but never past twice the even
+    share; the order is the nearest upcoming assessment whose scope holds
+    the card (a deadline shapes nothing), then the highest recall, then the
+    longest overdue. No card's due date, stability or interval is touched by
+    starting, keeping, changing or stopping a plan. The one trace is `cu`, the
+    day, stamped by `KOS.srs.rate` on a DUE card rated while a plan runs
+    (never a new card or a question) and dropped by its next rating outside
+    one, so the count merges, restores and undoes with the record itself.
+    HP: the daily backlog drain (not the missed-day drain) waits while the
+    plan is ACTIVE; two whole days with no such rating, the end date, or
+    Stop end that, so a plan is a way through the queue and never round it.
+    It pays nothing and logs nothing. Home, Todo, the Study badge and the
+    closed app's outlook ask for `KOS.catchup.todayCards()` (the share under
+    a plan, else the queue); anything that states how many cards are DUE
+    still reads `KOS.srs.dueCount()`.
 ### Deep content and labs
 
 Every `KOS_CONTENT["subject:ref"]` entry follows `js/core/content.js`; use

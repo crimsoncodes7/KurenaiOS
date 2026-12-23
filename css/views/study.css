@@ -848,9 +848,17 @@ button.k-subj-next:hover { background: var(--s2); }
 .k-rv-leech-q { font-size: var(--fs-13); color: var(--text); }
 .k-rv-leech-acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-8); font-size: var(--fs-12); }
 .k-rv-leech-acts > :first-child { margin-inline-end: auto; }
-.k-rv-warn { background: color-mix(in oklch, var(--amber) 12%, var(--s1)); }
-.k-rv-warn b { color: var(--amber); font-size: var(--fs-13); }
-.k-rv-warn p { margin-block-start: var(--sp-6); font-size: var(--fs-13); color: var(--text); }
+.k-rv-catchup { display: flex; flex-direction: column; gap: var(--sp-12); }
+.k-rv-catchup > .k-card-head { flex-wrap: wrap; margin: 0; }
+.k-rv-cu-opts { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); inline-size: 100%; border-radius: var(--r-12); }
+.k-rv-cu-opt { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--sp-2); block-size: auto; padding-block: var(--sp-8); border-radius: var(--r-10); }
+.k-rv-cu-opt[aria-checked="true"] { background: var(--text); color: var(--bg); }
+.k-rv-cu-opt[aria-checked="true"] .k-muted { color: inherit; }
+.k-rv-cu-opt .k-muted { font-size: var(--fs-12); font-variant-numeric: tabular-nums; }
+.k-rv-cu-foot { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-16); flex-wrap: wrap; }
+.k-rv-cu-foot > p { flex: 1 1 18rem; margin: 0; }
+.k-rv-cu-bar { block-size: var(--sp-6); border-radius: var(--r-pill); background: var(--s2); overflow: hidden; }
+.k-rv-cu-bar > span { display: block; block-size: 100%; inline-size: var(--w); border-radius: inherit; background: var(--teal); }
 .k-rv-runhead { display: flex; align-items: center; gap: var(--sp-12); }
 .k-rv-runwhat { font-size: var(--fs-13); color: var(--muted); }
 

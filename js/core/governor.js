@@ -60,8 +60,9 @@
       }
       if (drained) g.hp = clamp(g.hp - drained);
 
-      /* backlog pressure: due queue past the threshold costs HP once a day */
-      if (g.lastBacklogDrain !== today && KOS.srs.dueCount() > BACKLOG_LIMIT) {
+      /* backlog pressure: due queue past the threshold costs HP once a day,
+         unless a catch-up plan is being kept (invariant 111d) */
+      if (g.lastBacklogDrain !== today && !(KOS.catchup && KOS.catchup.active(today)) && KOS.srs.dueCount() > BACKLOG_LIMIT) {
         g.hp = clamp(g.hp - BACKLOG_DRAIN);
         g.lastBacklogDrain = today;
       }

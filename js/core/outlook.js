@@ -171,7 +171,7 @@
     b.goals = (rows || []).filter(function (r) { return !r.archived && r.status === "active"; }).slice(0, 12).map(function (r) {
       return { title: r.title, progress: r.progress != null ? r.progress : null, ends: (r._period && r._period.to) || r.deadline || null };
     });
-    b.cards = { dueToday: safe(function () { return KOS.srs.dueCount(); }, 0) };
+    b.cards = { dueToday: safe(function () { return KOS.catchup.todayCards().length; }, 0) };
     b.study = safe(function () { return { streak: KOS.sessions.streaks().all }; }, {});
     return b;
   }

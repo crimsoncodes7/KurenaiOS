@@ -109,7 +109,7 @@
     var today = KOS.srs.todayISO();
 
     /* 1 — the review due queue; once cleared today it stays, sealed */
-    var due = KOS.srs.dueCards();
+    var due = KOS.catchup.todayCards();
     if (due.length) {
       var overdue = due.filter(function (c) { return c.overdue > 0; }).length;
       out.push({

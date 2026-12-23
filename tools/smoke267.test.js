@@ -74,7 +74,7 @@ step("A · codes are unique, and every shape can be asked", () => {
 });
 step("B · a mixed set is reproducible, varied and short of a cut", () => {
   K.exams.presets().forEach((pr) => {
-    const a = K.exams.add({ tier: "class_test", preset: pr.id, date: "2027-03-01" }), t = T.table(a);
+    const a = K.exams.add({ tier: "topic_test", preset: pr.id, date: "2027-03-01" }), t = T.table(a);
     if (!t) return;
     const m = T.mix(a, t);
     eq(m.picks.length, 8, pr.id + " picks"); assert(m.seed.length <= 40, pr.id + " seed " + m.seed.length);
@@ -198,7 +198,7 @@ step("G · the page", async () => {
   }
   K.show("exams", { id: f201.id, tab: "deep", sub: T.weakest(f201, 1)[0].id });
   eq(main.querySelectorAll('[data-ui="exams.shape-marks"]').length, 1, "a shape's page shows its marks");
-  const none = K.exams.add({ tier: "class_test", subject: "it", title: "Nothing in scope", date: "2027-01-20" });
+  const none = K.exams.add({ tier: "topic_test", subject: "it", title: "Nothing in scope", date: "2027-01-20" });
   K.show("exams", { id: none.id, tab: "types" });
   assert(/No question types/.test(main.textContent), "an exam with no Companion says so");
   eq(app.errors.length, errs, "no errors");

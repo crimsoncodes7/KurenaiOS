@@ -28,7 +28,7 @@ chronological diary here.
 - Budgets the gate holds: boot JS 5,333,961 B (cap 5,370,002 B, and smoke242
   holds it at 5,346,528 B); smoke119 0 CSS collisions; smoke230 9 touch
   keys / 64 controls. They only go down.
-- Required smoke gate: 246 / 246 suites (`""`, 2–156, 160–164, 180–238, 240–242, 244–266) — `npm test`;
+- Required smoke gate: 248 / 248 suites (`""`, 2–156, 160–164, 180–238, 240–242, 244–268) — `npm test`;
   what each suite holds: [`docs/SMOKE.md`](docs/SMOKE.md). New suites on this
   account are numbered from 180 (see `docs/HANDOFF.md`).
 - Backend as deployed (20 November 2026, the server-function clean-ups
@@ -83,7 +83,7 @@ from `file://`. Use HTTP for PWA, cloud and browser-audit work.
 python3 tools/dev_server.py 8765       # http.server with no-store, so edits show on one reload
 npm install jsdom fake-indexeddb katex@0.16.11   # test-only dependencies, once
 npm test                               # the whole smoke gate in parallel (tools/run_smoke.mjs; --skip, --repeat)
-for i in "" {2..156} {160..164} {180..238} {240..242} {244..266}; do node "tools/smoke${i}.test.js"; done   # the same, one at a time
+for i in "" {2..156} {160..164} {180..238} {240..242} {244..268}; do node "tools/smoke${i}.test.js"; done   # the same, one at a time
 node tools/fill_check.mjs              # every figure and part to fill in (5.19): figures compile, SQL runs, predicts run
 node tools/fig_lint.mjs                # every question shows what it points at; drawings have a drawn scheme (89c; --suggest, --json)
 node tools/fig_shot.mjs OUT.png KEY…   # screenshot a topic's figures and scheme figures (--paper ID, --deep ID, --spec FILE)
@@ -453,6 +453,7 @@ domain file AND its line here, in the same commit.
 - **111a** Only a real exam, or a mock with its cap on, whose resolved scope holds a card's leaf can bring a review forward, and it only ever shortens; within 60 days no interval exceeds a third of the days left (3–21).
 - **111b** A flashcard's 8th lapse sets it aside into Rework; `KOS.srs.topicMemory` is a pure read that feeds RAG and the topic views.
 - **111c** Quiz and exam items are questions with keyed histories and FSRS schedules rated from marks, capped per subject a day and paying nothing.
+- **111d** A catch-up plan is one `{start, end}` record that spreads a backlog, nearest exam first, moves no card's schedule, and pauses only the daily backlog HP drain while it is kept.
 
 
 ### `spaces.md`

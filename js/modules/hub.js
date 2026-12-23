@@ -319,7 +319,7 @@
     var total = SUBJECTS.reduce(function (a, s) { return a + LEAVES[s].length; }, 0);
     var nc = document.getElementById("node-count");
     if (nc) nc.textContent = total;
-    var n2 = KOS.srs ? KOS.srs.dueCount() : 0;
+    var n2 = KOS.catchup ? KOS.catchup.todayCards().length : KOS.srs ? KOS.srs.dueCount() : 0;
     var due = document.getElementById("pc-due");
     if (due) {
       due.textContent = n2 ? String(n2) : "";

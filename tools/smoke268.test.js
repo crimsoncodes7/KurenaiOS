@@ -1,0 +1,160 @@
+/* Kurenai OS — smoke268.test.js
+   THE CATCH-UP PLAN (invariant 111d; KOS.catchup, core/catchup.js; Due today).
+
+     A · THE OFFER appears past the backlog line only, and says what each length asks of a day.
+     B · THE ORDER: the nearest exam's cards first, then the most likely still remembered; a deadline
+         and a past exam shape nothing.
+     C · THE SHARE: even over the days left, raised to clear an exam's cards before its day, never past
+         twice the even share; reviews count, a missed card does not, a new card does not.
+     D · THE SCHEDULE IS UNTOUCHED: starting, drawing and stopping change no card's record.
+     E · HP: the daily drain waits while the plan is kept, comes back two whole days after the last
+         review, after the end, and when it is stopped; nothing is paid.
+     F · TWO DEVICES AND A RESTORE: one plan wins whole; stopping holds; both devices' reviews count;
+         a backup brings the plan back; a malformed record is no plan.
+     G · THE PAGE: offer → plan → today's share → done; the run asks exactly the share; Home, Todo, the
+         Assistant and the closed app's outlook name the share, not the whole queue.
+
+   Run: node tools/smoke268.test.js */
+"use strict";
+const { boot } = require("./lib/app-harness");
+const steps = [];
+function step(n, f) { steps.push([n, f]); }
+function assert(c, m) { if (!c) throw new Error(m); }
+function eq(a, b, m) { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Error(m + ": got " + JSON.stringify(a) + ", want " + JSON.stringify(b)); }
+const DAY = "2026-12-23";
+let app, K, W, C, T = DAY, exam, inScope;
+const st = () => K.store.state;
+const copy = (x) => JSON.parse(JSON.stringify(x));
+/* n cards of a leaf list, overdue by (i % 9) + 1 days */
+function queue(k, n) {
+  k.store.state.srs = {}; k.store.state.catchup = null;
+  const all = k.srs.allCards().filter((c) => c.sid === "it" || c.sid === "compsci");
+  const it = all.filter((c) => c.sid === "it").slice(0, Math.floor(n / 3)), cs = all.filter((c) => c.sid === "compsci").slice(0, n - it.length);
+  it.concat(cs).forEach((c, i) => {
+    const late = (i % 9) + 1, due = k.srs.addDays(T, -late), last = k.srs.addDays(due, -5);
+    k.store.state.srs[c.key] = { s: 3 + (i % 20), d: 5, fl: last, ivl: 5, reps: 2, due, last, views: 2, lapses: 0, lastRating: 2 };
+  });
+  return { it, cs };
+}
+/* move the clock */
+function at(day) {
+  T = day;
+  const Real = Object.getPrototypeOf(at.D || (at.D = W.Date)), ms = Real.parse(day + "T10:00:00");
+  W.Date = class extends Real { constructor(...x) { if (x.length) super(...x); else super(ms); } static now() { return ms; } };
+}
+
+step("boot", async () => {
+  app = await boot({ clock: DAY + "T10:00:00" }); K = app.KOS; W = app.window; C = K.catchup;
+  eq(app.errors, [], "boot errors"); eq(st().catchup, null, "no plan by default");
+});
+step("A · the offer", () => {
+  queue(K, 30); eq(C.offer(K.srs.dueCount()), false, "30 is on the line, not past it");
+  queue(K, 31); eq(C.offer(K.srs.dueCount()), true, "31 is past it");
+  eq([31, 90, 91, 150, 300, 420, 2000].map(C.suggest), [3, 3, 5, 5, 10, 14, 14], "about thirty a day");
+  queue(K, 120);
+  eq(C.DAYS.map((d) => C.preview(d).share), [40, 24, 18, 12, 9], "what each length asks");
+});
+step("B · the order", () => {
+  const q = queue(K, 120);
+  inScope = {}; q.it.forEach((c) => { inScope[c.sid + ":" + c.ref] = 1; });
+  exam = K.exams.add({ tier: "real_exam", preset: "ocr-f201", date: "2027-01-12" });
+  K.exams.add({ tier: "deadline", subject: "compsci", title: "Hand-in", date: "2026-12-24", include: ["compsci:*"] });
+  const due = K.srs.dueCards(), o = C.ordered(due, T), held = due.filter((c) => K.exams.contains(exam, c.sid, c.ref));
+  assert(held.length > 5, "the exam holds some of the queue: " + held.length);
+  eq(o.exams.map((e) => [e.title, e.n]), [[exam.title, held.length]], "the exam and its cards, no deadline");
+  assert(o.cards.slice(0, held.length).every((c) => K.exams.contains(exam, c.sid, c.ref)), "its cards come first");
+  const r = o.cards.slice(held.length).map((c) => K.srs.memory(c.key).r);
+  assert(r.every((x, i) => !i || r[i - 1] >= x), "then the best remembered first");
+  eq(o.cards.map((c) => c.key), C.ordered(due.slice().reverse(), T).cards.map((c) => c.key), "one order, whatever it was given");
+  eq(o.cards.length, due.length, "every card is in it");
+});
+step("C · the share", () => {
+  queue(K, 120); C.start(5);
+  let s = C.status();
+  eq([s.day, s.days, s.share, s.done, s.left, s.end], [1, 5, 24, 0, 24, "2026-12-27"], "the first day");
+  s.cards.slice(0, 10).forEach((c) => K.srs.rate(c.key, 2)); K.srs.rate(s.cards[10].key, 0);
+  s = C.status(); eq([s.share, s.done, s.left, s.due], [24, 10, 14, 110], "ten cleared; the missed one is still asked for");
+  assert(s.cards.some((c) => c.meta.lastRating === 0), "today");
+  const fresh = K.srs.allCards().filter((c) => !st().srs[c.key])[0]; K.srs.rate(fresh.key, 2);
+  eq(C.status().done, 10, "a card met for the first time is not backlog");
+  st().catchup = null; K.srs.rate(K.srs.dueCards()[0].key, 2);
+  eq(Object.keys(st().srs).filter((k) => st().srs[k].cu).length, 10 + 1, "no stamp without a plan");
+  /* an exam in two days */
+  queue(K, 120); K.exams.update(exam.id, { date: "2026-12-25" }); C.start(10);
+  s = C.status(); const n = s.exams[0].n, need = Math.ceil(n / 2);
+  eq(s.share, Math.max(12, Math.min(24, need)), "raised for the exam (" + n + " cards), at most double");
+  K.exams.update(exam.id, { date: "2027-01-12" });
+});
+step("D · no card's schedule moves", () => {
+  queue(K, 120); const was = JSON.stringify(st().srs);
+  C.start(5); C.status(); K.show("review", { tab: "due" }); C.stop(); K.show("review", { tab: "due" });
+  eq(JSON.stringify(st().srs) === was, true, "start, draw, stop");
+  const all = JSON.stringify(st()); C.status(); C.preview(7); C.ordered(K.srs.dueCards(), T); eq(JSON.stringify(st()) === all, true, "reading writes nothing");
+  /* a rating under a plan schedules exactly as without one */
+  const k = K.srs.dueCards()[0].key, m0 = copy(st().srs[k]); K.srs.rate(k, 2); const plain = copy(st().srs[k]);
+  st().srs[k] = m0; C.start(5); K.srs.rate(k, 2); const under = copy(st().srs[k]); eq(under.cu, T, "stamped"); delete under.cu;
+  eq(under, plain, "the same schedule");
+});
+step("E · HP", () => {
+  const g = () => st().governor, tick = (day) => { at(day); g().lastTick = day; const hp = g().hp; K.governor.tick(); return g().hp - hp; };
+  queue(K, 120); g().hp = 80; g().lastBacklogDrain = null;
+  const xp = g().xp, gold = g().gold, sess = st().sessions.length;
+  C.start(5);
+  eq(tick("2026-12-23"), 0, "day 1 waits"); eq(tick("2026-12-24"), 0, "one day off is allowed"); eq(tick("2026-12-25"), 0, "the second");
+  eq(tick("2026-12-26"), -10, "two whole days with nothing reviewed ends it"); eq(C.status(), null, "no plan"); eq(C.offer(K.srs.dueCount()), true, "offered again");
+  at("2026-12-23"); queue(K, 120); g().lastBacklogDrain = null; C.start(5);
+  ["2026-12-23", "2026-12-24", "2026-12-25", "2026-12-26", "2026-12-27"].forEach((d) => { eq(tick(d), 0, d + " is kept"); K.srs.rate(C.status().cards[0].key, 2); });
+  eq(tick("2026-12-28"), -10, "past the end the line counts again");
+  at("2026-12-23"); queue(K, 120); g().lastBacklogDrain = null; C.start(5); eq(tick(T), 0, "kept"); C.stop(); eq(tick(T), -10, "stopping brings it back");
+  eq([g().xp, g().gold, st().sessions.length], [xp, gold, sess], "a plan pays nothing and logs nothing");
+  /* a missed day still costs what it did */
+  at("2026-12-23"); queue(K, 120); C.start(14); g().hp = 80; g().lastTick = "2026-12-20"; g().lastBacklogDrain = null; const n0 = g().hp; K.governor.tick();
+  assert(g().hp < n0, "a day with no work at all still drains");
+});
+step("F · two devices and a restore", async () => {
+  at(DAY); queue(K, 120); const base = copy(st()), L = copy(base), R = copy(base), M = (l, r, b) => K.cloudmerge.merge(b || base, l, r).doc;
+  L.catchup = { start: DAY, end: "2026-12-25" }; R.catchup = { start: "2026-12-22", end: "2026-12-31" };
+  const m = M(L, R); assert([L.catchup, R.catchup].some((p) => JSON.stringify(p) === JSON.stringify(m.catchup)), "one plan whole, never a mix: " + JSON.stringify(m.catchup));
+  eq(M(L, base).catchup, L.catchup, "a plan started on one device arrives"); eq(M(base, L).catchup, L.catchup, "on the other");
+  const b2 = copy(base); b2.catchup = L.catchup; eq(M(base, b2, b2).catchup, null, "stopping holds against an unchanged copy");
+  /* each reviews other cards */
+  st().catchup = copy(L.catchup); const plan = copy(st()), keys = C.status().cards.map((c) => c.key);
+  const rateOn = (ks) => { K.store.replaceState(copy(plan)); ks.forEach((k) => K.srs.rate(k, 2)); return copy(st()); };
+  const a = rateOn(keys.slice(0, 4)), b = rateOn(keys.slice(4, 9)), both = M(a, b, plan);
+  K.store.replaceState(both); eq(C.status().done, 9, "both devices' reviews count, once each");
+  const want = copy(C.status()), file = await new Promise((ok, no) => K.backupFile.write((e, o) => (e ? no(e) : ok(o.blob))));
+  st().catchup = null; st().srs = {};
+  await new Promise((ok, no) => K.store.importFull(file, (e) => (e ? no(e) : ok())));
+  eq(copy(C.status()), want, "a restore brings back the plan and today's count");
+  [{}, { start: DAY }, { start: DAY, end: "2026-12-01" }, { start: "x", end: "y" }, "2026", { start: DAY, end: "2099-01-01" }, []].forEach((bad) => {
+    st().catchup = bad; eq([C.active(), C.status(), C.offer(100)], [false, null, true], JSON.stringify(bad) + " is no plan");
+  });
+  const old = copy(base); delete old.catchup; K.store.replaceState(old); eq(C.active(), false, "a state from before plans");
+});
+step("G · the page", async () => {
+  at(DAY); queue(K, 120);
+  const main = W.document.getElementById("main"), q = (s) => [...main.querySelectorAll(s)], errs = app.errors.length;
+  K.show("review", { tab: "due" });
+  eq(q('[data-ui~="review.catchup-offer"]').length, 1, "offered"); eq(q('[data-ui="review.catchup-days"][aria-checked="true"]').map((b) => b.getAttribute("data-days")), ["5"], "five days suggested");
+  q('[data-days="7"]')[0].click(); assert(/7 days/.test(q('[data-ui="review.catchup-go"]')[0].textContent) && /29 Dec/.test(q('[data-ui="review.catchup-facts"]')[0].textContent), "the choice says when it ends");
+  assert(/F201|OCR/.test(q('[data-ui="review.catchup-facts"]')[0].textContent), "and which exam comes first");
+  q('[data-days="5"]')[0].click(); q('[data-ui="review.catchup-go"]')[0].click();
+  await new Promise((r) => setTimeout(r, 30));
+  eq([st().catchup, q('[data-ui="review.catchup"]').length, q('[data-ui~="review.catchup-offer"]').length], [{ start: DAY, end: "2026-12-27" }, 1, 0], "the plan");
+  assert(/0 of 24/.test(q('[data-ui="review.catchup-count"]')[0].textContent), "nothing done yet");
+  eq(K.homeNextAction().label.replace(/\D/g, ""), "24", "Home asks for the share");
+  eq(K.catchup.todayCards().length, 24, "the share");
+  q('[data-ui="review.catchup-start"]')[0].click();
+  assert(/24 cards/.test(q(".k-rv-runwhat")[0].textContent), "the run is the share: " + q(".k-rv-runwhat")[0].textContent);
+  C.status().cards.forEach((c) => K.srs.rate(c.key, 3));
+  K.show("review", { tab: "due" });
+  eq([q('[data-ui="review.catchup"]')[0].getAttribute("data-state"), q('[data-ui="review.catchup-start"]').length], ["done", 0], "done for today");
+  assert(/All 96/.test(q('[data-ui="review.start"]')[0].textContent), "the rest can still be done");
+  assert(!/card/.test(K.homeNextAction().label), "Home stops asking");
+  eq(app.errors.length, errs, "no errors");
+});
+(async () => {
+  let bad = 0;
+  for (const [n, f] of steps) { try { await f(); console.log("  ok  " + n); } catch (e) { bad++; console.log("FAIL  " + n + "\n      " + (e.stack || e).toString().split("\n").slice(0, 4).join("\n      ")); if (n === "boot") break; } }
+  console.log(bad ? "\n" + bad + " failed" : "\nsmoke268: all passed"); process.exit(bad ? 1 : 0);
+})();

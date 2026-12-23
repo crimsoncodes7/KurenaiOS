@@ -76,6 +76,9 @@
     custom: { nextId: 1, cards: [] },
     /* user-created flashcards: {id, sid, ref, q, a, created:"YYYY-MM-DD"} */
 
+    catchup: null,
+    /* the catch-up plan {start, end} (core/catchup.js, invariant 111d) */
+
     srs: {},
     /* the schedule per card key ("sid:ref:i" curriculum, "u<id>" custom),
        FSRS since roadmap 5.6 (core/fsrs.js):

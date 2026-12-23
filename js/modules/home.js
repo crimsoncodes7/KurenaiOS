@@ -56,7 +56,7 @@
         cta: "◉ Return to the session", go: function () { KOS.show("focus"); }, live: true };
     }
     /* 2 — the review queue. Overdue recall is the most perishable thing here. */
-    var due = opts.skipDue ? 0 : KOS.srs.dueCount();
+    var due = opts.skipDue ? 0 : KOS.catchup.todayCards().length;
     if (due) {
       return { kicker: "Due today", label: KOS.ui.num(due) + " card" + (due === 1 ? "" : "s") + " ready for review",
         why: "Recall decays on a schedule — these cards have dipped to the recall you aim for.",
@@ -459,7 +459,7 @@
        leave the Flashcards row for their own */
     var spaceRev = (KOS.today && KOS.today.spaces ? KOS.today.spaces() : []).filter(function (s) { return s.review && s.review.n > 0; });
     var crRow = spaceRev.some(function (s) { return s.sid === "creatives"; });
-    var dueCards = KOS.srs.dueCards().filter(function (c) { return !crRow || c.sid !== "creatives"; });
+    var dueCards = KOS.catchup.todayCards().filter(function (c) { return !crRow || c.sid !== "creatives"; });
     var dueN = dueCards.length;
     var revAll = dueN + spaceRev.reduce(function (n, s) { return n + s.review.n; }, 0);
 

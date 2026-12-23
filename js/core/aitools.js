@@ -1087,11 +1087,11 @@
     category: "governor", tier: "read", read: true, params: {},
     run: function (args, cb) {
       var g = KOS.store.state.governor;
-      var li = KOS.governor.levelInfo(g.xp);
+      var li = KOS.governor.levelInfo(g.xp), cu = KOS.catchup.status();
       cb(null, { hp: g.hp, hpState: KOS.governor.hpState(), gold: g.gold, xp: g.xp,
         level: li.level, xpIntoLevel: li.into, xpForNext: li.need,
         streaks: KOS.sessions.streaks(), restStreak: KOS.sessions.restStreak(),
-        dueCount: KOS.srs.dueCount(), backlogLimit: KOS.governor.BACKLOG_LIMIT });
+        dueCount: KOS.srs.dueCount(), backlogLimit: KOS.governor.BACKLOG_LIMIT, catchUp: cu ? { day: cu.day, days: cu.days, shareToday: cu.share, leftToday: cu.left } : null });
     }
   });
 
