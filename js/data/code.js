@@ -299,6 +299,42 @@
       ["D1.13", "Source generators, a taste", "See code written by the compiler from your code, and when it beats reflection."],
       ["D1.14", "Project: MiniLinq and a zero-allocation reader", "Build your own Where, Select, Take and GroupBy, then a CSV reader that allocates nothing."]
     ] },
+    { ref: "D2A", track: "D2", title: "Threads and shared data", strands: ["L", "S"], where: "sandbox", lessons: [
+      ["D2.1", "Processes, threads and the thread pool", "Say what a thread is, what the pool does for you, and what starting one costs."],
+      ["D2.2", "What await really does", "Follow a method through its pauses: the state machine, the continuation and the context."],
+      ["D2.3", "Races, seen step by step", "Find the interleaving that loses an update, and prove it can happen."],
+      ["D2.4", "Locks", "Protect shared data with lock, hold it briefly, and choose what to lock on."],
+      ["D2.5", "Deadlock and starvation", "Spot the circle of waits, break it with an order, and keep the pool from starving."]
+    ] },
+    { ref: "D2B", track: "D2", title: "Working in parallel", strands: ["L", "S"], where: "sandbox", lessons: [
+      ["D2.6", "Cancellation, timeouts and time", "Pass a token all the way down, link a timeout to it, and leave things tidy when it fires."],
+      ["D2.7", "Interlocked, semaphores and concurrent collections", "Pick the smallest tool that makes shared data safe, and know what it does not promise."],
+      ["D2.8", "Channels: producers and consumers", "Hand work from one task to another with a bounded queue that pushes back."],
+      ["D2.9", "Parallel, PLINQ and what they cost", "Split work across cores, combine the results safely, and tell when it is not worth it."],
+      ["D2.10", "Async streams", "Produce and consume values one at a time as they arrive, with await foreach."]
+    ] },
+    { ref: "D3A", track: "D3", title: "Structures and searches", strands: ["S"], where: "sandbox", lessons: [
+      ["D3.1", "Attacking a problem", "Turn a statement into examples, a slow answer, a cost and then a better answer."],
+      ["D3.2", "Heaps and priority queues", "Keep the smallest item at hand, and build the heap that does it."],
+      ["D3.3", "Tries", "Store words by their letters and find every word that starts the same way."],
+      ["D3.4", "Union-find", "Join groups and ask whether two things are connected, in almost no time."],
+      ["D3.5", "Two pointers and sliding windows", "Replace a nested loop with two positions that only move forward."]
+    ] },
+    { ref: "D3B", track: "D3", title: "Graphs, greed and backtracking", strands: ["S"], where: "sandbox", lessons: [
+      ["D3.6", "Topological sort", "Order tasks so nothing comes before what it needs, and find the cycle that makes it impossible."],
+      ["D3.7", "Minimum spanning trees", "Connect everything for the least total cost with Kruskal's and Prim's algorithms."],
+      ["D3.8", "Greedy, and when it fails", "Take the best step each time, prove it is safe, or find the case that breaks it."],
+      ["D3.9", "Backtracking", "Try, undo and try again, and cut off branches that cannot work."],
+      ["D3.10", "Bit manipulation", "Hold a set in one integer, and count, test and walk its members."]
+    ] },
+    { ref: "D3C", track: "D3", title: "Dynamic programming and text", strands: ["S"], where: "sandbox", lessons: [
+      ["D3.11", "From recursion to a table", "Spot repeated subproblems, remember their answers, then fill a table from the bottom."],
+      ["D3.12", "Two sequences", "Compare two strings cell by cell: longest common subsequence and edit distance."],
+      ["D3.13", "Knapsacks and counting", "Choose items under a limit, and count the ways to make a total."],
+      ["D3.14", "Finding text fast", "Search a long text without starting again after every mismatch."],
+      ["D3.15", "Practise: the interview ladder", "Climb from warm-ups to hard problems, naming the pattern before you code."],
+      ["D3.16", "Project: a timetable solver", "Order the lessons, place them greedily, then backtrack until every clash is gone."]
+    ] },
     /* the Python path (docs/code-plan.md §3.6, docs/python-plan.md) */
     { ref: "PY1", track: "PY", title: "Python from C#", strands: ["E"], where: "python", lessons: [
       ["PY1.1", "From Program.cs to main.py", "Run a Python file, print and read text, and let indentation do the work of braces."],
