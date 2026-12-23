@@ -617,12 +617,12 @@
           "Dot product: multiply matching components, then add. The answer is one number.",
           "Magnitude: square each component, add, take the square root.",
           "Show the products or the squares before the total: one mark is for the working."],
-        traps: [{ text: "Leaving the dot product as a list, [8, −3, −10], stops one step early. The products must be added." }],
+        traps: [{ text: "Leaving the dot product as a list, such as [6, −2, 5], stops one step early. The products must be added." }],
         variations: [
           { v: "A", t: "Two moves by vector addition", m: 3,
             q: "A robot is at the position [−2, 3]. It moves by the vector [5, −1] and then by [1, 3]. Calculate its final position, and state what vector addition achieves geometrically.",
             steps: [["$[-2 + 5,\\ 3 - 1] = [3, 2]$", "MP1", "x with x, y with y"],
-              ["$[3 + 1,\\ 2 + 3] = [4, 5]$", "MP2", "The second move starts where the first ended", { "x": [-3, 6], "y": [-1, 6], "aspect": "equal", "w": 400, "h": 320, "items": [{ "pt": [-2, 3], "label": "start [−2, 3]", "pos": "n" }, { "line": [[-2, 3], [3, 2]], "arrow": true, "c": "accent", "label": "[5, −1]", "loff": 12 }, { "line": [[3, 2], [4, 5]], "arrow": true, "c": "accent2", "label": "[1, 3]", "loff": -20 }, { "pt": [4, 5], "label": "[4, 5]", "pos": "n", "c": "good" }], "cap": "Each move is an arrow drawn from the end of the one before." }],
+              ["$[3 + 1,\\ 2 + 3] = [4, 5]$", "MP2", "The second move starts where the first ended", { "x": [-3, 6], "y": [-1, 6], "aspect": "equal", "w": 400, "h": 320, "items": [{ "pt": [-2, 3], "label": "start [−2, 3]", "pos": "n" }, { "line": [[-2, 3], [3, 2]], "arrow": true, "c": "accent", "label": "[5, −1]", "loff": 18 }, { "line": [[3, 2], [4, 5]], "arrow": true, "c": "accent2", "label": "[1, 3]", "loff": -20 }, { "pt": [4, 5], "label": "[4, 5]", "pos": "n", "c": "good" }], "cap": "Each move is an arrow drawn from the end of the one before." }],
               ["Translation.", "MP3", "A. it moves the point, without turning or scaling it"]] },
           { v: "B", t: "Dot product of two 3-vectors", m: 2,
             try: [{ "grid": { "cols": ["u", "v", "Products", "u · v"], "rows": [["[1, 4]", "[3, 2]", "3, 8", "11"], ["[5, −2]", "[2, 6]", "10, −12", "-2"], ["[2, 0, 1]", "[−1, 7, 2]", "−2, 0, 2", "0"]], "given": [[0, 0], [0, 1], [1, 0], [1, 1], [2, 0], [2, 1]], "cap": "Find the products first, then add them." } }],
@@ -684,7 +684,7 @@
         traps: [{ text: "Subtracting the wrong way round (A − B instead of B − A) reverses the vector, so the sign of the dot product, and the decision, come out wrong." }],
         variations: [
           { v: "A", t: "The angle between two vectors", m: 4,
-            fig: { "x": [-0.6, 3.8], "y": [-0.5, 2.6], "aspect": "equal", "w": 400, "h": 280, "items": [{ "line": [[0, 0], [3, 1]], "arrow": true, "c": "accent", "label": "u = [3, 1]", "lpos": 0.7, "loff": -14 }, { "line": [[0, 0], [1, 2]], "arrow": true, "c": "accent2", "label": "v = [1, 2]", "lpos": 0.7, "loff": 40 }, { "arc": [0, 0, 34, 18.43, 63.43], "label": "θ" }] },
+            fig: { "x": [-0.6, 3.8], "y": [-0.5, 2.6], "aspect": "equal", "w": 400, "h": 280, "items": [{ "line": [[0, 0], [3, 1]], "arrow": true, "c": "accent", "label": "u = [3, 1]", "lpos": 0.7, "loff": -22 }, { "line": [[0, 0], [1, 2]], "arrow": true, "c": "accent2", "label": "v = [1, 2]", "lpos": 0.7, "loff": 40 }, { "arc": [0, 0, 34, 18.43, 63.43], "label": "θ" }] },
             q: "Calculate the angle θ between the vectors **u** = [3, 1] and **v** = [1, 2].",
             steps: [["$\\mathbf{u} \\cdot \\mathbf{v} = 3 \\times 1 + 1 \\times 2 = 5$", "MP1", ""],
               ["$|\\mathbf{u}| = \\sqrt{10}$ and $|\\mathbf{v}| = \\sqrt{5}$", "MP2", "9 + 1 and 1 + 4"],
