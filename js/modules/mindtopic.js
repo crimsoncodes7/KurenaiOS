@@ -539,7 +539,7 @@
       var cs = l.kind === "checkpoint" ? ((window.KOS_MIND.CHECKPOINTS[l.unit] || {}).concepts || []) : (l.concepts || []);
       if (cs.length) body.appendChild(el("section", { class: "k-insp-sec", "aria-label": "Concepts in this lesson" }, [
         el("h2", { class: "k-kicker", text: "Concepts in this lesson" }),
-        el("ul", { class: "k-mind-insp-concepts" }, cs.slice(0, 8).map(function (cid) {
+        el("ul", { class: "k-mind-insp-concepts" }, cs.map(function (cid) {
           var c = M().concept(cid); return c ? el("li", {}, [el("span", { text: c.name }), UI().ladder(M().ladder(cid))]) : null; }).filter(Boolean))
       ]));
       var ev = sources();
