@@ -1214,4 +1214,137 @@
     ]
   };
 
+  /* ================= 9.2 Iteration, cobweb and staircase diagrams ================= */
+  L["9.2"] = {
+    archetypes: [
+      { id: "m.iteration",
+        rules: [
+          "\"Show that the equation can be written as $x = g(x)$\": start from $f(x) = 0$, move one step a line, and finish with the printed form.",
+          "Write down $x_2$, $x_3$, … with their labels, to the accuracy asked. $x_2 = g(x_1)$ earns the M1 even if a later one slips.",
+          "Keep the full value on the calculator (use Ans). Round only what you write.",
+          "\"Hence find the root to 3 d.p.\": go on until two terms agree, then prove it with a change of sign on the bounds.",
+          "In a modelling question, turn the root back into the thing asked for: an area, a length, a time."],
+        traps: [
+          { text: "Calling the first new value $x_1$. If $x_1$ is given, the first press gives $x_2$." },
+          { text: "Calculator in degrees with $\\sin\\theta$ in the formula. The values still settle, but to a wrong number." },
+          { text: "Stopping when two terms agree and calling that a proof. Terms that alternate can agree to 2 d.p. before they settle." },
+          { text: "Putting the rounded value of $x_2$ back into the formula, so that $x_4$ is wrong in the last figure." }],
+        variations: [
+          { v: "A", t: "Rearrange, iterate, prove", m: 7,
+            q: "$$f(x) = x^3 - 5x - 3$$\n\nThe equation $f(x) = 0$ has one positive root, $\\alpha$.\n\n(a) Show that $f(x) = 0$ can be written as $x = \\sqrt{5 + \\dfrac3x}$, for $x > 0$. (2)\n\n(b) Use $x_{n + 1} = \\sqrt{5 + \\dfrac{3}{x_n}}$ with $x_1 = 2.5$ to find $x_2$ and $x_3$ to 4 decimal places. (2)\n\n(c) Show that $\\alpha = 2.491$, correct to 3 decimal places. (3)",
+            steps: [["(a) $x^3 = 5x + 3$, and divide by $x$: $x^2 = 5 + \\dfrac3x$", "M1", "Isolates $x^3$ and divides"],
+              ["$x > 0$, so $x = \\sqrt{5 + \\dfrac3x}$", "A1*", "The condition picks the positive root"],
+              ["(b) $x_2 = \\sqrt{5 + \\dfrac{3}{2.5}} = 2.4900$", "M1", "Substitution seen, or awrt 2.49"],
+              ["$x_3 = 2.4909$", "A1", "Both correct to 4 d.p."],
+              ["(c) $f(2.4905)$ and $f(2.4915)$ are attempted", "M1", "The bounds of 2.491"],
+              ["$f(2.4905) = -0.0049$, $f(2.4915) = 0.0087$", "A1", ""],
+              ["Change of sign, $f$ is continuous, so $2.4905 < \\alpha < 2.4915$ and $\\alpha = 2.491$ to 3 d.p.", "A1", ""]] },
+          { v: "B", t: "The minimum point of a curve", m: 8,
+            q: "The curve $C$ has equation $y = x^2 + e^{-x}$ and has one stationary point, $P$.\n\n(a) Show that the $x$-coordinate of $P$ satisfies $x = \\dfrac12e^{-x}$. (3)\n\n(b) Use $x_{n + 1} = \\dfrac12e^{-x_n}$ with $x_1 = 0.4$ to find $x_2$, $x_3$ and $x_4$ to 4 decimal places. (3)\n\n(c) By continuing the iteration, find the coordinates of $P$ to 2 decimal places. (2)",
+            steps: [["(a) $\\dfrac{dy}{dx} = 2x - e^{-x}$", "M1 A1", ""],
+              ["At $P$, $2x - e^{-x} = 0$, so $x = \\tfrac12e^{-x}$", "A1*", "$\\frac{dy}{dx} = 0$ is stated"],
+              ["(b) $x_2 = \\tfrac12e^{-0.4} = 0.3352$", "M1", ""],
+              ["$x_3 = 0.3576$", "A1", ""],
+              ["$x_4 = 0.3497$", "A1", ""],
+              ["(c) The terms settle at $x = 0.3517\\ldots$, so $x = 0.35$", "B1", ""],
+              ["$y = 0.3517^2 + e^{-0.3517} = 0.827\\ldots$, so $P$ is $(0.35, 0.83)$", "B1", "Use the unrounded $x$"]] },
+          { v: "C", t: "A segment of a circle", m: 10,
+            q: "A circular pond has centre $O$ and radius 5 m. A straight fence $AB$ across the pond cuts off a minor segment of area 15 m$^2$. Angle $AOB = \\theta$ radians.\n\n(a) Show that $\\theta = 1.2 + \\sin\\theta$. (3)\n\n(b) Use $\\theta_{n + 1} = 1.2 + \\sin\\theta_n$ with $\\theta_1 = 2$ to find $\\theta_2$ and $\\theta_3$ to 4 decimal places. (2)\n\n(c) By continuing the iteration, find $\\theta$ to 3 decimal places. (2)\n\n(d) Hence find the perimeter of the segment, to 3 significant figures. (3)",
+            steps: [["(a) Segment $= \\tfrac12 \\times 5^2 \\times (\\theta - \\sin\\theta)$", "M1", "Sector − triangle"],
+              ["$12.5(\\theta - \\sin\\theta) = 15$", "A1", ""],
+              ["$\\theta - \\sin\\theta = 1.2$, so $\\theta = 1.2 + \\sin\\theta$", "A1*", ""],
+              ["(b) $\\theta_2 = 1.2 + \\sin 2 = 2.1093$", "M1", "Radians"],
+              ["$\\theta_3 = 2.0585$", "A1", ""],
+              ["(c) $2.0834, 2.0715, 2.0773, 2.0745, 2.0758, \\ldots$", "M1", "Goes on: the terms are alternately above and below"],
+              ["$\\theta = 2.075$", "A1", "2.07538…"],
+              ["(d) Arc $= 5\\theta = 10.38$", "B1ft", ""],
+              ["Chord $= 2 \\times 5\\sin\\dfrac{\\theta}{2} = 8.61$", "M1", "Or the cosine rule"],
+              ["Perimeter $= 19.0$ m", "A1", "18.989…; units"]] },
+          { v: "D", t: "Two rearrangements, two roots", m: 8,
+            q: "The equation $x^3 - 7x + 2 = 0$ has two positive roots, $\\alpha$ and $\\beta$, where $\\alpha < \\beta$.\n\n(a) Show that the equation can be written as $x = \\dfrac{x^3 + 2}{7}$ and, for $x > 0$, as $x = \\sqrt{7 - \\dfrac2x}$. (3)\n\n(b) Use $x_{n + 1} = \\dfrac{x_n^3 + 2}{7}$ with $x_1 = 1$ to find $\\alpha$ to 3 decimal places. (2)\n\n(c) Use $x_{n + 1} = \\sqrt{7 - \\dfrac{2}{x_n}}$ with $x_1 = 2$ to find $\\beta$ to 3 decimal places. (2)\n\n(d) Show that the iteration in part (b) does not lead to a root when $x_1 = 3$. (1)",
+            steps: [["(a) $7x = x^3 + 2 \\Rightarrow x = \\dfrac{x^3 + 2}{7}$", "B1*", ""],
+              ["$x^3 = 7x - 2$; divide by $x$: $x^2 = 7 - \\dfrac2x$", "M1", ""],
+              ["$x > 0$, so $x = \\sqrt{7 - \\dfrac2x}$", "A1*", ""],
+              ["(b) $x_2 = 0.4286$, $x_3 = 0.2970$, $x_4 = 0.2895$, $x_5 = 0.2892, \\ldots$", "M1", ""],
+              ["$\\alpha = 0.289$", "A1", ""],
+              ["(c) $x_2 = 2.4495$, $x_3 = 2.4867$, $x_4 = 2.4891$, $x_5 = 2.4893, \\ldots$", "M1", ""],
+              ["$\\beta = 2.489$", "A1", ""],
+              ["(d) $x_2 = 4.14$, $x_3 = 10.4$, $x_4 = 163$: the terms increase without limit.", "B1", "At least two values and a conclusion"]] }
+        ] },
+      { id: "m.cobweb", title: "Draw a cobweb or staircase diagram and say what it shows", match: "cobweb|staircase|converge",
+        rules: [
+          "Start at $x_1$ on the $x$-axis and go vertically to the curve $y = g(x)$, then horizontally to the line $y = x$. Repeat: always curve, then line.",
+          "At least two full steps, with $x_1$, $x_2$, $x_3$ marked on the $x$-axis.",
+          "$g$ increasing near the root gives a staircase; $g$ decreasing near it gives a cobweb.",
+          "\"Explain why it converges\": say that the path spirals or steps in towards the intersection. The curve is less steep than $y = x$ there.",
+          "The exact limit, if the equation allows it, comes from solving $x = g(x)$."],
+        traps: [
+          { text: "Going horizontally first, or going to the $y$-axis instead of the line $y = x$." },
+          { text: "Marking $x_2$ on the $y$-axis. $x_2$ is the height at first, and the line $y = x$ turns it into an $x$-value." },
+          { text: "Saying \"it converges because it is a cobweb\". A cobweb can spiral outwards too." }],
+        variations: [
+          { v: "A", t: "A staircase", m: 5,
+            q: "The figure shows the curve $y = \\sqrt{2x + 5}$ and the line $y = x$, which meet at the point where $x = \\alpha$.\n\nThe iteration $x_{n + 1} = \\sqrt{2x_n + 5}$ is used with $x_1 = 1$.\n\n(a) On a copy of the figure, draw a diagram to show how the iteration approaches $\\alpha$. Mark $x_1$, $x_2$ and $x_3$. (2)\n\n(b) Find the exact value of $\\alpha$. (3)",
+            fig: { x: [-0.4, 4.6], y: [-0.4, 4.4], axes: { xt: [1, 2, 3, 4], yt: [1, 2, 3, 4] }, items: [{ fn: "sqrt(2*x+5)", from: -0.4, to: 4.5, label: "y = √(2x + 5)", at: 0.7, pos: "nw" }, { fn: "x", from: -0.3, to: 4.4, c: "accent2", label: "y = x", at: 1.6, pos: "se" }], cap: "The curve and the line meet once for $x > 0$." },
+            steps: [["(a) Up from $x_1 = 1$ to the curve, then across to $y = x$", "M1", "The first full step"],
+              ["Continues up and across, with $x_2 = 2.65$ and $x_3 = 3.21$ marked below the turns", "A1", "A staircase climbing to the intersection", { x: [-0.4, 4.6], y: [-0.4, 4.4], axes: { xt: [{ v: 1, label: "x₁" }, { v: 2.6458, label: "x₂" }, { v: 3.208, label: "x₃" }], yt: [] }, items: [{ fn: "sqrt(2*x+5)", from: -0.4, to: 4.5 }, { fn: "x", from: -0.3, to: 4.4, c: "accent2" }, { line: [[1, 0], [1, 2.6458]], c: "accent3", w: 1.6 }, { line: [[1, 2.6458], [2.6458, 2.6458]], c: "accent3", w: 1.6 }, { line: [[2.6458, 2.6458], [2.6458, 3.208]], c: "accent3", w: 1.6 }, { line: [[2.6458, 3.208], [3.208, 3.208]], c: "accent3", w: 1.6 }, { line: [[3.208, 3.208], [3.208, 3.3788]], c: "accent3", w: 1.6 }, { line: [[3.208, 3.3788], [3.3788, 3.3788]], c: "accent3", w: 1.6 }], cap: "Vertical to the curve, horizontal to $y = x$, again and again." }],
+              ["(b) $x = \\sqrt{2x + 5} \\Rightarrow x^2 - 2x - 5 = 0$", "M1", "The limit satisfies $x = g(x)$"],
+              ["$x = 1 \\pm \\sqrt6$", "A1", ""],
+              ["$\\alpha > 0$, so $\\alpha = 1 + \\sqrt6$", "A1", "The other value is rejected with a reason"]] },
+          { v: "B", t: "A cobweb", m: 5,
+            q: "The figure shows the curve $y = \\dfrac{5}{x + 1}$, $x > -1$, and the line $y = x$, which meet where $x = \\beta$.\n\n(a) Starting from $x_1 = 1$, draw on a copy of the figure a diagram for the iteration $x_{n + 1} = \\dfrac{5}{x_n + 1}$, marking $x_1$, $x_2$ and $x_3$. (2)\n\n(b) State, with a reason from your diagram, whether the iteration converges to $\\beta$. (1)\n\n(c) Find $x_4$ to 3 decimal places. (2)",
+            fig: { x: [-0.3, 3.6], y: [-0.3, 4], axes: { xt: [1, 2, 3], yt: [1, 2, 3] }, items: [{ fn: "5/(x+1)", from: 0.28, to: 3.5, label: "y = 5/(x + 1)", at: 0.6, pos: "ne" }, { fn: "x", from: -0.2, to: 3.5, c: "accent2", label: "y = x", at: 3, pos: "nw" }], cap: "The curve falls as the line rises." },
+            steps: [["(a) Up from $x_1 = 1$ to the curve, across to $y = x$, down to the curve", "M1", ""],
+              ["Across to $y = x$ and up again, with $x_2 = 2.5$ and $x_3 = 1.43$ marked", "A1", "The path goes round the intersection", { x: [-0.3, 3.6], y: [-0.3, 4], axes: { xt: [{ v: 1, label: "x₁" }, { v: 1.4286, label: "x₃" }, { v: 2.5, label: "x₂" }], yt: [] }, items: [{ fn: "5/(x+1)", from: 0.28, to: 3.5 }, { fn: "x", from: -0.2, to: 3.5, c: "accent2" }, { line: [[1, 0], [1, 2.5]], c: "accent3", w: 1.6 }, { line: [[1, 2.5], [2.5, 2.5]], c: "accent3", w: 1.6 }, { line: [[2.5, 2.5], [2.5, 1.4286]], c: "accent3", w: 1.6 }, { line: [[2.5, 1.4286], [1.4286, 1.4286]], c: "accent3", w: 1.6 }, { line: [[1.4286, 1.4286], [1.4286, 2.0588]], c: "accent3", w: 1.6 }, { line: [[1.4286, 2.0588], [2.0588, 2.0588]], c: "accent3", w: 1.6 }, { line: [[2.0588, 2.0588], [2.0588, 1.6346]], c: "accent3", w: 1.6 }, { line: [[2.0588, 1.6346], [1.6346, 1.6346]], c: "accent3", w: 1.6 }], cap: "A cobweb: each turn is tighter than the one before." }],
+              ["(b) Yes: the cobweb spirals inwards to the point where the curve and the line meet.", "B1", "The reason must come from the diagram"],
+              ["(c) $x_3 = \\dfrac{5}{3.5} = 1.42857\\ldots$", "M1", "Full value kept"],
+              ["$x_4 = 2.059$", "A1", ""]] },
+          { v: "C", t: "One root attracts, the other repels", m: 7,
+            q: "The curve $y = \\dfrac{x^3 + 2}{4}$ and the line $y = x$ meet at two points with positive $x$-coordinates, $\\alpha \\approx 0.54$ and $\\beta \\approx 1.68$, as shown in the figure.\n\nThe iteration $x_{n + 1} = \\dfrac{x_n^3 + 2}{4}$ is used to try to find these values.\n\n(a) Find $x_2$, $x_3$ and $x_4$, to 3 decimal places, when $x_1 = 1.5$, and again when $x_1 = 1.8$. (4)\n\n(b) What do your answers suggest about using this iteration to find $\\alpha$ and to find $\\beta$? (2)\n\n(c) Use the figure to explain the difference. (1)",
+            fig: { x: [-0.2, 2.4], y: [-0.2, 2.8], axes: { xt: [{ v: 0.5392, label: "α" }, { v: 1.6751, label: "β" }], yt: [1, 2] }, items: [{ fn: "(x^3+2)/4", from: -0.2, to: 2.12, label: "y = g(x)", at: 1.95, pos: "nw" }, { fn: "x", from: -0.15, to: 2.4, c: "accent2", label: "y = x", at: 2.2, pos: "se" }], cap: "The curve $y = \\frac14(x^3 + 2)$ and the line $y = x$." },
+            steps: [["(a) $x_1 = 1.5$: $x_2 = 1.344$", "M1", "One correct substitution"],
+              ["$x_3 = 1.107$, $x_4 = 0.839$", "A1", ""],
+              ["$x_1 = 1.8$: $x_2 = 1.958$", "M1", ""],
+              ["$x_3 = 2.377$, $x_4 = 3.856$", "A1", ""],
+              ["(b) From 1.5 the terms decrease towards $\\alpha$, so the iteration can find $\\alpha$.", "B1", ""],
+              ["From either side of $\\beta$ the terms move away from $\\beta$, so it cannot find $\\beta$.", "B1", "1.5 and 1.8 are on opposite sides"],
+              ["(c) At $\\alpha$ the curve is less steep than $y = x$, so the steps close in. At $\\beta$ it is steeper than $y = x$, so they move away.", "B1", "Compares the gradient with 1"]] }
+        ] }
+    ],
+    practice: [
+      [1, 3, "The equation $x^3 + x = 20$ has one real root.\n\nUse the iteration $x_{n + 1} = \\sqrt[3]{20 - x_n}$ with $x_1 = 2.5$ to find $x_2$ and $x_3$ to 4 decimal places, and write down the root to 2 decimal places.", ["M1: substitutes 2.5: $x_2 = 2.5962$", "A1: $x_3 = 2.5915$", "B1: 2.59"], { arch: "m.iteration" }],
+      [1, 5, "", [], { arch: "m.iteration", parts: [
+        [2, "Show that the equation $e^{2x - 6} = x$ can be written as $x = 3 + \\frac12\\ln x$, where $x > 0$.", ["M1: takes logs: $2x - 6 = \\ln x$", "A1*: $x = 3 + \\frac12\\ln x$"]],
+        [3, "Use $x_{n + 1} = 3 + \\frac12\\ln x_n$ with $x_1 = 3$ to find the root near 3.6 to 3 decimal places.", ["M1: $x_2 = 3.549\\ldots$", "A1: $x_3 = 3.633\\ldots$", "A1: 3.647"]]] }],
+      [2, 5, "The figure shows the curve $y = \\sqrt{10 - 2x}$ and the line $y = x$. The iteration $x_{n + 1} = \\sqrt{10 - 2x_n}$ is used with $x_1 = 4$.", [], { arch: "m.cobweb",
+        fig: { x: [-0.3, 5.4], y: [-0.4, 4.2], axes: { xt: [1, 2, 3, 4, 5], yt: [1, 2, 3, 4] }, items: [{ fn: "sqrt(10-2*x)", from: -0.3, to: 5, label: "y = √(10 − 2x)", at: 0.9, pos: "ne" }, { fn: "x", from: -0.2, to: 4.2, c: "accent2", label: "y = x", at: 3.5, pos: "nw" }], cap: "The curve $y = \\sqrt{10 - 2x}$ and the line $y = x$." },
+        parts: [
+          [3, "On a copy of the figure, draw a diagram to show the first few steps of the iteration, and explain what it shows about convergence.", ["M1: from $x_1 = 4$ up to the curve, then across to $y = x$", "A1: continues to at least $x_3$, forming a cobweb", "B1: it spirals in to the intersection, so the iteration converges"], { msFig: { x: [-0.3, 5.4], y: [-0.4, 4.2], axes: { xt: [{ v: 1.4142, label: "x₂" }, { v: 2.678, label: "x₃" }, { v: 4, label: "x₁" }], yt: [] }, items: [{ fn: "sqrt(10-2*x)", from: -0.3, to: 5 }, { fn: "x", from: -0.2, to: 4.2, c: "accent2" }, { line: [[4, 0], [4, 1.4142]], c: "accent3", w: 1.6 }, { line: [[4, 1.4142], [1.4142, 1.4142]], c: "accent3", w: 1.6 }, { line: [[1.4142, 1.4142], [1.4142, 2.678]], c: "accent3", w: 1.6 }, { line: [[1.4142, 2.678], [2.678, 2.678]], c: "accent3", w: 1.6 }, { line: [[2.678, 2.678], [2.678, 2.1547]], c: "accent3", w: 1.6 }, { line: [[2.678, 2.1547], [2.1547, 2.1547]], c: "accent3", w: 1.6 }], cap: "The cobweb closes in on the point of intersection." } }],
+          [2, "Find the exact value to which the iteration converges.", ["M1: $x^2 + 2x - 10 = 0$ and solves", "A1: $-1 + \\sqrt{11}$, with the negative value rejected"]]] }],
+      [2, 7, "$$f(x) = x^3 + 4x - 10$$", [], { arch: "m.iteration", parts: [
+        [2, "Show that $f(x) = 0$ can be written as $x = \\dfrac{10}{x^2 + 4}$.", ["M1: $x(x^2 + 4) = 10$", "A1*: divides by $x^2 + 4$, which is never 0"]],
+        [3, "Use $x_{n + 1} = \\dfrac{10}{x_n^2 + 4}$ with $x_1 = 1.5$ to find $x_2$, $x_3$ and $x_4$ to 4 decimal places.", ["M1: $x_2 = 1.6$", "A1: $x_3 = 1.5244$", "A1: $x_4 = 1.5813$"]],
+        [2, "State the type of diagram that would illustrate this iteration, giving a reason.", ["B1: a cobweb diagram", "B1: the terms are alternately above and below the root (or $\\frac{10}{x^2 + 4}$ is decreasing for $x > 0$)"]]] }],
+      [2, 6, "The figure shows the curve $y = \\ln(x + 4)$ and the line $y = x$. They meet at two points. The iteration $x_{n + 1} = \\ln(x_n + 4)$ is used with $x_1 = -2$.", [], { arch: "m.cobweb",
+        fig: { x: [-4.4, 3], y: [-4.4, 2.8], axes: { xt: [-4, -2, 2], yt: [-4, -2, 2] }, items: [{ fn: "ln(x+4)", from: -3.988, to: 3, label: "y = ln(x + 4)", at: -1.2, pos: "nw" }, { fn: "x", from: -4.3, to: 2.7, c: "accent2", label: "y = x", at: -1.6, pos: "se" }], cap: "The curve $y = \\ln(x + 4)$ and the line $y = x$." },
+        parts: [
+          [2, "On a copy of the figure, draw a staircase diagram to show the first three steps.", ["M1: from $x_1 = -2$ vertically to the curve, then horizontally to $y = x$", "A1: continues in the same way, climbing towards the upper intersection"], { msFig: { x: [-4.4, 3], y: [-4.4, 2.8], axes: { xt: [{ v: -2, label: "x₁" }, { v: 0.6931, label: "x₂" }, { v: 1.5461, label: "x₃" }], yt: [] }, items: [{ fn: "ln(x+4)", from: -3.988, to: 3 }, { fn: "x", from: -4.3, to: 2.7, c: "accent2" }, { line: [[-2, 0], [-2, 0.6931]], c: "accent3", w: 1.6 }, { line: [[-2, 0.6931], [0.6931, 0.6931]], c: "accent3", w: 1.6 }, { line: [[0.6931, 0.6931], [0.6931, 1.5461]], c: "accent3", w: 1.6 }, { line: [[0.6931, 1.5461], [1.5461, 1.5461]], c: "accent3", w: 1.6 }, { line: [[1.5461, 1.5461], [1.5461, 1.7131]], c: "accent3", w: 1.6 }, { line: [[1.5461, 1.7131], [1.7131, 1.7131]], c: "accent3", w: 1.6 }], cap: "The staircase climbs to the upper intersection." } }],
+          [3, "Find $x_3$ to 3 decimal places, and find the value to which the iteration converges, to 2 decimal places.", ["M1: $x_2 = \\ln 2 = 0.693\\ldots$", "A1: $x_3 = 1.546$", "A1: 1.75"]],
+          [1, "Explain why this iteration cannot be used to find the other solution.", ["B1: near the lower intersection the curve is steeper than $y = x$, so the steps move away from it"]]] }],
+      [2, 6, "", [], { arch: "m.iteration", parts: [
+        [2, "Show that any solution of $e^x + x^2 = 4$ satisfies $x = \\ln(4 - x^2)$.", ["M1: $e^x = 4 - x^2$", "A1*: takes logs of both sides"]],
+        [3, "The equation has one positive root. Use $x_{n + 1} = \\ln(4 - x_n^2)$ with $x_1 = 1$ to find $x_2$ and $x_3$ to 4 decimal places, and find this root to 2 decimal places.", ["M1: $x_2 = \\ln 3 = 1.0986$", "A1: $x_3 = 1.0271$", "A1: 1.06"]],
+        [1, "Explain what happens if $x_1 = 2$ is used.", ["B1: $4 - 2^2 = 0$ and $\\ln 0$ is not defined, so $x_2$ cannot be found"]]] }],
+      [3, 9, "A chord $AB$ of a circle with centre $O$ and radius 10 cm cuts off a minor segment whose area is one quarter of the area of the circle. Angle $AOB = \\theta$ radians.", [], { arch: "m.iteration", parts: [
+        [3, "Show that $\\theta = \\dfrac{\\pi}{2} + \\sin\\theta$.", ["M1: segment $= \\frac12 \\times 10^2(\\theta - \\sin\\theta)$", "M1: sets equal to $\\frac14 \\times 100\\pi$", "A1*: $\\theta - \\sin\\theta = \\frac{\\pi}{2}$ and rearranges"]],
+        [2, "Use an iteration based on this equation, with $\\theta_1 = 2.3$, to find $\\theta_2$ and $\\theta_3$ to 4 decimal places.", ["M1: $\\theta_2 = \\frac{\\pi}{2} + \\sin 2.3 = 2.3165$", "A1: $\\theta_3 = 2.3054$"]],
+        [2, "Show that $\\theta = 2.310$, correct to 3 decimal places.", ["M1: $f(\\theta) = \\theta - \\sin\\theta - \\frac{\\pi}{2}$ at 2.3095 and 2.3105", "A1: $-0.0006\\ldots$ and $0.001\\ldots$; change of sign, continuous, conclusion"]],
+        [2, "Find the distance of the chord from $O$, to 3 significant figures.", ["M1: $10\\cos\\frac{\\theta}{2}$", "A1: awrt 4.04 cm"]]] }],
+      [3, 9, "The curve $y = \\sin x - \\dfrac{x^2}{4}$, $0 \\le x \\le 2$, has a single maximum point $M$.", [], { arch: "m.iteration", parts: [
+        [3, "Show that the $x$-coordinate of $M$ satisfies $x = 2\\cos x$.", ["M1: $\\frac{dy}{dx} = \\cos x - \\frac x2$", "M1: sets equal to 0", "A1*: rearranges to $x = 2\\cos x$"]],
+        [3, "The iteration $x_{n + 1} = 2\\cos x_n$ is tried with $x_1 = 1$. Find $x_2$, $x_3$ and $x_4$ to 3 decimal places and comment on what is happening.", ["M1: $x_2 = 1.081$", "A1: $x_3 = 0.942$ and $x_4 = 1.177$", "B1: the terms alternate and move further apart, so the iteration does not converge"]],
+        [3, "By writing the equation in a different form, use iteration to find the $x$-coordinate of $M$ to 2 decimal places.", ["M1: $x = \\cos^{-1}\\left(\\frac x2\\right)$", "M1: $x_2 = 1.047\\ldots$, $x_3 = 1.019\\ldots$ from $x_1 = 1$ and continues", "A1: 1.03"]]] }]
+    ]
+  };
+
 })();
