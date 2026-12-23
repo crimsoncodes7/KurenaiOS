@@ -377,4 +377,81 @@
       [3, 3, "Explain why a recursive subroutine that needs to remember a different value at every level of the recursion must keep that value in a local variable and not in a global one.", ["Each call creates its own copy of a local variable (in its own stack frame) (1)", "so the value belonging to an earlier call is still there when control returns to that call (1)", "There is only one copy of a global variable, so each deeper call would overwrite the value (1)"], { arch: "cs.local-variables" }]
     ]
   };
+
+  /* ================= 4.1.1.14 Global variables ================= */
+  L["4.1.1.14"] = {
+    archetypes: [
+      { id: "cs.local-global",
+        rules: ["Three things to contrast: where it can be USED (scope), how long it EXISTS (lifetime, memory), and where it is DECLARED.",
+          "Give both sides of the same thing: \"a global variable … ; a local variable …\".",
+          "Two differences means two of the three. \"Usable anywhere\" and \"not usable outside its subroutine\" are the two halves of ONE difference.",
+          "Applied to a program? Name the variables, and say which subroutines can use each.",
+          "In C#, the nearest thing to a global variable is a static field of a class."],
+        traps: [{ text: "Giving one side only: \"a global variable can be used anywhere\". The question asked for a difference, so say what is true of the local variable too." },
+          { text: "\"Global variables are declared at the top of the program.\" Position on the page is not the point: they are declared outside every subroutine." }],
+        variations: [
+          { v: "A", t: "Two differences, applied to a program", m: 4,
+            code: ["Alarm ← False          # global", "", "SUBROUTINE ReadSensor(Port)", "  Reading ← GetVoltage(Port) * 20", "  IF Reading > 35 THEN", "    Alarm ← True", "  ENDIF", "ENDSUBROUTINE"],
+            q: "In this greenhouse program `Alarm` is a global variable and `Reading` is a local variable. Describe two differences between them.",
+            steps: [["`Alarm` can be used by any part of the program, …", "MP1", "Scope: the global side"],
+              ["… but `Reading` can be used only within `ReadSensor`.", "MP2", "Scope: the local side"],
+              ["`Alarm` exists for the whole time the program runs, …", "MP3", "Lifetime: the global side"],
+              ["… but `Reading` exists only while `ReadSensor` is executing.", "MP4", "Lifetime: the local side. A. where each is declared, as one of the two differences"]] },
+          { v: "B", t: "Global, local or both?", m: 4,
+            try: [{ "grid": { "cols": ["Statement", "Global", "Local"], "rows": [["It is declared inside a subroutine", "N", "Y"], ["It can hold a string", "Y", "Y"], ["It is stored in a stack frame", "N", "Y"], ["Any subroutine can change it", "Y", "N"], ["Its memory is reused after the call", "N", "Y"]], "given": [[0, 0], [1, 0], [2, 0], [3, 0], [4, 0]], "cap": "Y or N in every box." } }],
+            q: "State whether each statement is true of global variables, local variables or both.\n\n(i) Two of them in one program can have the same identifier without referring to the same value.\n(ii) Their values can be changed while the program is running.\n(iii) They keep their value after the subroutine that changed them has ended.\n(iv) A new one is created each time the subroutine is called.",
+            steps: [["(i) Local", "MP1", "Two subroutines can each declare one, with different scopes"],
+              ["(ii) Both", "MP2", "Both are variables; a constant's value cannot be changed"],
+              ["(iii) Global", "MP3", "A local variable is destroyed on return"],
+              ["(iv) Local", "MP4", ""]] },
+          { v: "C", t: "A global constant is acceptable", m: 2,
+            q: "A coding standard says, \"Do not use global variables, but global constants such as `MAX_PLAYERS` are allowed.\" Explain why the two are treated differently.",
+            steps: [["Any subroutine can change a global variable, so one subroutine can affect another unexpectedly, and the cause is hard to find.", "MP1", "The danger is the CHANGE"],
+              ["A constant's value cannot change while the program is running, so it can be read anywhere without this risk.", "MP2", "A. one place to edit if the value must be different in the next version"]] },
+          { v: "D", t: "Compare how they use memory", m: 2,
+            q: "A program has 40 subroutines. Each needs about 1 MB of working data, no subroutine calls another, and only one runs at a time. Compare the memory needed for the working data if it is all held in local variables with the memory needed if it is all held in global variables.",
+            steps: [["Local: about 1 MB at any time, because each subroutine's memory is released when it ends and reused by the next one.", "MP1", "Exists only during the call"],
+              ["Global: about 40 MB for the whole time that the program runs.", "MP2", "40 × 1 MB, whether it is in use or not"]] }
+        ] },
+      { id: "cs.side-effects", title: "Find the side-effect of a global variable and remove it", match: "side.?effect",
+        rules: ["A side-effect: a subroutine changes something outside itself, such as a global variable. The call does not show it.",
+          "In a trace, a global variable has ONE column for the whole program. Every subroutine writes in it.",
+          "To remove a global: pass its value in as a parameter, work on the parameter or a local, return the new value, and store it in the caller.",
+          "Why it is better: the subroutine can be tested alone, reused, and cannot change anything the call does not show."],
+        traps: [{ text: "Making the variable a parameter but forgetting to return and store the result. By value, the caller's variable never changes: write `Fuel ← Burn(Fuel, 5)`, not `Burn(Fuel, 5)`." }],
+        variations: [
+          { v: "A", t: "Two identical calls, two answers", m: 4,
+            code: ["Fuel ← 40              # global", "", "SUBROUTINE Range()", "  Fuel ← Fuel - 2      # keep 2 litres in reserve", "  RETURN Fuel * 12", "ENDSUBROUTINE", "", "OUTPUT Range()", "OUTPUT Range()"],
+            q: "State the two values output. Explain why the same call gives two different answers, and rewrite one line of the subroutine to correct it.",
+            steps: [["456 and 432", "MP1", "38 × 12, then 36 × 12"],
+              ["The function changes the global variable `Fuel` as a side-effect: it takes off 2 litres at every call.", "MP2", "No fuel was used, yet `Fuel` went down"],
+              ["So the second call starts from 38, not 40.", "MP3", "One copy, shared by both calls"],
+              ["Work out the result without assigning to `Fuel`: `RETURN (Fuel - 2) * 12`, with the assignment removed.", "MP4", "Both calls then give 456. A. a local variable for the usable fuel"]] },
+          { v: "B", t: "A shared loop counter", m: 4,
+            code: ["class Pattern", "{", "    static int i;", "", "    static void Stars(int n)", "    {", "        i = 1;", "        while (i <= n)", "        {", "            Console.Write(\"*\");", "            i = i + 1;", "        }", "        Console.WriteLine();", "    }", "", "    static void Main()", "    {", "        i = 0;", "        while (i < 4)", "        {", "            Stars(2);", "            i = i + 1;", "        }", "    }", "}"],
+            q: "This program should output four rows of two stars. State what it outputs, explain why, and state the change that corrects it.",
+            steps: [["One row of two stars.", "MP1", ""],
+              ["Both loops use the same static (global) variable `i`, and `Stars(2)` leaves it holding 3.", "MP2", "1, 2, 3: the loop stops at 3"],
+              ["Back in `Main`, i becomes 4, so i < 4 is False and the loop stops after one pass.", "MP3", ""],
+              ["Declare a local variable in `Stars`: `int i = 1;`. The two counters are then separate variables.", "MP4", "A. a local variable in both methods"]] },
+          { v: "C", t: "Rewrite without the global", m: 4,
+            code: ["static int stock = 25;", "", "static void Sell(int n)", "{", "    if (n <= stock) stock = stock - n;", "}", "", "Sell(10);", "Sell(20);"],
+            q: "Rewrite this C# program so that `Sell` does not use a variable declared outside it. State the final value of `stock`.",
+            steps: [["`static int Sell(int stock, int n)`", "MP1", "The value goes in as a parameter, and the method now returns an integer"],
+              ["`if (n <= stock) stock = stock - n;`\n\n`return stock;`", "MP2", "The changed copy is returned"],
+              ["`int stock = 25;`\n\n`stock = Sell(stock, 10);`\n\n`stock = Sell(stock, 20);`", "MP3", "Each result is stored by the caller"],
+              ["15", "MP4", "The second sale is refused: 20 is more than 15"]] }
+        ] }
+    ],
+    practice: [
+      [1, 1, "State where a global variable is declared.", ["Outside all of the subroutines / in the main program block (in C#, as a static field of a class) (1)"], { arch: "cs.local-global" }],
+      [1, 1, "State what is meant by a side-effect of a subroutine.", ["It changes something outside itself, such as the value of a global variable, as well as (or instead of) returning a value (1)"], { arch: "cs.side-effects" }],
+      [2, 2, "In a taxi firm's program, `BaseFare` is a global variable and `Miles` is a local variable of `JourneyCost`. Describe one difference between the lifetimes of the two variables.", ["`BaseFare` exists (uses memory) for the whole time the program is running (1)", "`Miles` exists only while `JourneyCost` is executing (1)"], { arch: "cs.local-global" }],
+      [2, 4, "`Temp` is a global variable that holds an oven's temperature. State the four values output.", ["20 (1)", "200 (1)", "22 (1)", "220 (1)"], { arch: "cs.side-effects", code: ["Temp ← 180", "", "SUBROUTINE Recipe(Minutes)", "  Temp ← Temp + 20", "  RETURN Minutes * Temp DIV 100", "ENDSUBROUTINE", "", "OUTPUT Recipe(10)", "OUTPUT Temp", "OUTPUT Recipe(10)", "OUTPUT Temp"] }],
+      [2, 2, "A program has 60 subroutines and a global variable `Balance`. One day `Balance` holds a wrong value. Explain why the error may be hard to find, and how using parameters and return values would have made it easier.", ["Any of the 60 subroutines could have changed the variable, so all of them have to be checked (1)", "Only the statements that store a returned value in `Balance` can change it, so there are few places to look (1)"], { arch: "cs.side-effects" }],
+      [2, 3, "Explain why it is harder to test a subroutine that uses three global variables than one that has three parameters.", ["The three global variables must be given suitable values before each test (1)", "and they must be checked afterwards, in case the subroutine changed them (1)", "With parameters, the test data are simply the arguments in the call, and the subroutine can be tested on its own (1)"], { arch: "cs.side-effects" }],
+      [3, 3, "`Lives` is a global variable. Expressions are evaluated from left to right. State the value output by the last statement, state the final value of `Lives`, and explain why the two calls of `Gain(1)` do not return the same value.", ["9 (1)", "5 (1)", "Each call adds 1 to the same global variable, so the second call starts from the value the first one left: 4, then 5 (1)"], { arch: "cs.side-effects", code: ["Lives ← 3", "", "SUBROUTINE Gain(n)", "  Lives ← Lives + n", "  RETURN Lives", "ENDSUBROUTINE", "", "OUTPUT Gain(1) + Gain(1)"] }],
+      [3, 4, "`Total` and `Count` are global variables in the program below. Rewrite the subroutine and the last two lines in pseudo-code so that no global variables are used, only parameters, local variables and a returned value.", ["The array is a parameter: `SUBROUTINE Mean(Marks)` (1)", "`Total` and `Count` are set to 0 inside the subroutine, so they are local (1)", "`RETURN Total / Count` after the loop (1)", "The main program uses the returned value: `OUTPUT Mean(Marks)` (1)"], { arch: "cs.side-effects", code: ["Total ← 0", "Count ← 0", "", "SUBROUTINE AddUp()", "  FOR EACH m IN Marks", "    Total ← Total + m", "    Count ← Count + 1", "  ENDFOR", "ENDSUBROUTINE", "", "AddUp()", "OUTPUT Total / Count"] }]
+    ]
+  };
 })();
