@@ -1524,7 +1524,7 @@
           "Concave curve ($\\frac{d^2y}{dx^2} < 0$): they lie below the curve, so it under-estimates.",
           "The explanation needs the shape of the curve AND where the trapezia are. Saying only \"because it is convex\" may lose a mark.",
           "Increasing or decreasing settles rectangle bounds, not trapezia. The true value lies between the two rectangle totals.",
-          "More strips give a better estimate, as the straight tops lie closer to the curve.",
+          "More strips normally give a better estimate, as the straight tops lie closer to the curve.",
           "Percentage error $= \\frac{|\\text{estimate} - \\text{exact}|}{\\text{exact}} \\times 100$: divide by the exact value."],
         traps: [
           { text: "\"It is an over-estimate because the curve is increasing.\" Increasing curves can be convex or concave." },
