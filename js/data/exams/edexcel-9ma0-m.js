@@ -334,7 +334,7 @@
               ["Middle stage: a straight line from (10, 60) to (40, 420)", "B1", ""],
               ["Last stage: a curve that levels off at (55, 510)", "B1", "Horizontal at the end, because the bus is at rest"]] },
           { v: "C", t: "A curve and its tangent", m: 5,
-            q: "The figure shows the displacement–time graph of a particle moving along a straight line, for $0 \\le t \\le 8$. The curve has its highest point at $t = 4$. The line drawn is the tangent to the curve at $t = 1$; it passes through (0, 1) and (3, 19). (a) State the value of $t$ when the particle is instantaneously at rest, giving a reason. (2) (b) Find the velocity of the particle when $t = 1$. (2) (c) State, with a reason, whether the velocity is positive or negative when $t = 6$. (1)",
+            q: "The figure shows the displacement–time graph of a particle moving along a straight line, for $0 \\le t \\le 8$. The curve has its highest point at $t = 4$. The straight line is the tangent to the curve at $t = 1$; it passes through (0, 1) and (3, 19). (a) State the value of $t$ when the particle is instantaneously at rest, giving a reason. (2) (b) Find the velocity of the particle when $t = 1$. (2) (c) State, with a reason, whether the velocity is positive or negative when $t = 6$. (1)",
             fig: {x: [0, 8.8], y: [0, 21], w: 460, h: 240, axes: {x: "t (s)", y: "s (m)", xt: [1, 3, 4, 8], yt: [1, 16, 19]}, items: [{fn: "8*x-x^2", from: 0, to: 8, c: "accent", w: 2.4}, {line: [[0, 1], [3.1, 19.6]], c: "accent2", w: 1.6}, {pt: [1, 7], label: "t = 1", pos: "se", i: false}]},
             steps: [
               ["(a) $t = 4$", "B1", ""],
