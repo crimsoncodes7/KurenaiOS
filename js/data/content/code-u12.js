@@ -1283,7 +1283,7 @@
       { h: "An overestimating heuristic" },
       "A heuristic that guesses MORE than the real remaining distance can make A* stop at a longer path. On a grid with 4-way moves, Manhattan distance is safe; on a road map, straight-line distance is.",
       page("Connections"),
-      { ul: [ "**Back:** 12.8 priority queues; 12.12 graphs and BFS (Dijkstra with every weight 1).", "**Next:** 12.14 a route planner; D3 goes further (Bellman–Ford, minimum spanning trees); T8 games path-find with A*.", "**AQA:** 4.3.6.1 Dijkstra's shortest path algorithm — trace it on a graph; know it cannot handle negative weights." ] },
+      { ul: [ "**Back:** 12.8 priority queues; 12.12 graphs and BFS (Dijkstra with every weight 1).", "**Next:** 12.14 a route planner; D3 goes further (topological sort, minimum spanning trees); T8 games path-find with A*.", "**AQA:** 4.3.6.1 Dijkstra's shortest path algorithm — trace it on a graph; know it cannot handle negative weights." ] },
       page("Good practice"),
       { ul: [ "Use `PriorityQueue<TElement, TPriority>` and the stale-entry skip.", "Store `prev` as you relax, so the route comes free.", "On a map with coordinates, add an admissible heuristic: A*." ] },
       page("Practise"),
