@@ -81,7 +81,8 @@ function step(name, fn) { steps.push([name, fn]); }
 function p(fn) { return new Promise((res, rej) => fn((err, out) => err ? rej(err instanceof Error ? err : new Error(err.message || String(err))) : res(out))); }
 const tick = ms => new Promise(r => setTimeout(r, ms || 0));
 async function waitFor(cond, ms) {
-  const deadline = Date.now() + (ms || 3000);
+  /* never under 15 s: it ends as soon as the thing is there, and a busy machine is slow */
+  const deadline = Date.now() + Math.max(ms || 0, 15000);
   while (Date.now() < deadline) {
     if (cond()) return true;
     await tick(25);
@@ -388,7 +389,7 @@ step("cards carry the quick-edit cluster; status change saves, logs and pushes",
   netLog = [];
   KOS.show("anime");
   const main = document.getElementById("main");
-  await waitFor(() => main.querySelectorAll("[data-ui~='vault.card']").length > 0, 4000);
+  await waitFor(() => [...main.querySelectorAll("[data-ui~='vault.card']")].some(c => /Frieren/.test(c.textContent)));
   const card = [...main.querySelectorAll("[data-ui~='vault.card']")].find(c => /Frieren/.test(c.textContent));
   if (!card) throw new Error("card missing");
   const sel = card.querySelector("[data-ui~='vault.qsel']");
@@ -410,7 +411,7 @@ step("score-only quick-edit saves + pushes WITHOUT a session log", async () => {
   netLog = [];
   KOS.show("anime");
   const main = document.getElementById("main");
-  await waitFor(() => main.querySelectorAll("[data-ui~='vault.card']").length > 0, 4000);
+  await waitFor(() => [...main.querySelectorAll("[data-ui~='vault.card']")].some(c => /Frieren/.test(c.textContent)));
   const card = [...main.querySelectorAll("[data-ui~='vault.card']")].find(c => /Frieren/.test(c.textContent));
   const score = card.querySelector("[data-ui~='vault.quick-score']");
   const sessionsBefore = KOS.store.state.sessions.length;
