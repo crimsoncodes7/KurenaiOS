@@ -24,7 +24,12 @@
   function G() { return KOS.examGuide; }
   function html(tag, cls, str) { var n = el(tag, { class: cls }); n.innerHTML = str; return n; }
   function inline(t) { return KOS.content && KOS.content.inline ? KOS.content.inline(String(t || "")) : KOS.ui.esc(String(t || "")); }
-  function rich(t) { return KOS.content && KOS.content.rich ? KOS.content.rich(String(t || "")) : inline(t); }
+  /* one line comes back bare: in a prose block each `code` in it would then
+     stand on a line of its own, so it is given its paragraph */
+  function rich(t) {
+    var h = KOS.content && KOS.content.rich ? KOS.content.rich(String(t || "")) : inline(t);
+    return /^\s*<(p|div|ul|ol|table|pre|h\d|blockquote|figure|section)\b/i.test(h) ? h : "<p>" + h + "</p>";
+  }
   /* one line stays a line; a text with a table, a listing or paragraphs of its
      own is drawn as blocks, never as raw marks */
   function lines(t) { return /\n|```/.test(String(t || "")) ? "<div class=\"k-prose\">" + rich(t) + "</div>" : inline(t); }
@@ -181,12 +186,18 @@
     if (lab || !x.practice.length) row.push(el("div", { class: "k-ex-col" }, [realCard(a, pid, x), paperCard(a, x)]));
     /* no lab: the practice set runs the full width in two columns, and the two
        short cards are strips under it, so none of them stands half empty */
+    var wide = x.practice.some(function (p) { return p.code || p.fig || p.parts; });
     if (!lab && x.practice.length) {
       row = [row[0], realCard(a, pid, x), paperCard(a, x)];
       wrap.appendChild(el("div", { class: "k-ex-deep-row", "data-n": "1", "data-lead": "" }, row));
+    } else if (lab && wide) {
+      /* questions with listings or drawings need the width: a third of the page
+         cuts a listing off, so the set leads and the lab stands under it */
+      wrap.appendChild(el("div", { class: "k-ex-deep-row", "data-n": "1", "data-lead": "" }, [row[1]]));
+      wrap.appendChild(el("div", { class: "k-ex-deep-row", "data-n": "2" }, [row[0], row[2]]));
     } else wrap.appendChild(el("div", { class: "k-ex-deep-row", "data-n": String(row.length) }, row));
     typeset(wrap);
-    if (x.leaf) fillSide(a, pid, x, left, side);
+    if (x.leaf) { fillSide(a, pid, x, left, side); rideSide(left, side); }
   }
   /* the side column ends with the left one: as many of the paper's shapes as
      there is room for, four at least, so neither column holds a hollow card.
@@ -211,6 +222,16 @@
       if (h(side).height <= was + 1) return;
     }
     if (k === MIN && rows.length && card.querySelectorAll(".k-ex-arow").length !== MIN) put(MIN);
+  }
+  /* a very long answer beside every shape there is still leaves the side short:
+     where the marks go comes across, and the side rides along with the answer */
+  function rideSide(left, side) {
+    var card = side.lastChild, go = left.querySelector("[data-ui='exams.deep-marks']");
+    function h(n) { return n.getBoundingClientRect(); }
+    if (!go || !card.getBoundingClientRect || !h(card).height || Math.abs(h(left).top - h(side).top) > 1) return;
+    if (h(card).bottom - h(card.lastChild).bottom < 140) return;
+    side.insertBefore(go, card);
+    if (h(card).bottom - h(card.lastChild).bottom > 60) side.setAttribute("data-sticky", "");
   }
 
   /* the open variation: question, steps with their mark points, the trap */
