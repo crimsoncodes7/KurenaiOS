@@ -1339,7 +1339,7 @@
         "Trapezium: one pair of sides parallel, with different lengths or the other pair not parallel. Name the parallel sides.",
         "Finish with a sentence. The last mark is for the conclusion and its reason, not the arithmetic."],
       traps: [{ text: "\"$\\overrightarrow{AB}$ is parallel to $\\overrightarrow{BC}$, so the points are collinear\" without saying that $B$ is common. Parallel lines need not be the same line." },
-        { text: "For $AP:PB = 3:2$, taking $\\frac32$ of $\\overrightarrow{AB}$. The fraction is $\\frac{3}{3 + 2}$." },
+        { text: "For $AP:PB = 5:3$, taking $\\frac53$ of $\\overrightarrow{AB}$. The fraction is $\\frac{5}{5 + 3}$." },
         { text: "Stopping at $\\overrightarrow{AP}$ when the question asks for the position vector $\\overrightarrow{OP}$." }],
       variations: [
         { v: "A", t: "Show three points are collinear, and find the ratio", m: 5,
