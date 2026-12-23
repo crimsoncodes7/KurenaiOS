@@ -867,4 +867,101 @@
     ]
   };
 
+  /* ================= 5.8 Trigonometric proofs ================= */
+  L["5.8"] = {
+    archetypes: [{
+      id: "m.trig-prove", title: "Prove a trigonometric identity", match: "prove|show",
+      rules: ["Take one side, the more complicated one, and write a chain of equals signs that ends at the other side.",
+        "Stuck? Try these in order: all in $\\sin$ and $\\cos$; one fraction; Pythagoras; a compound or double angle, forwards or backwards; factorise and cancel.",
+        "Keep an eye on the target. If it has only $\\tan$, divide top and bottom by $\\cos$; if it has $2\\theta$, look for $\\sin\\theta\\cos\\theta$ or $\\cos^2\\theta - \\sin^2\\theta$.",
+        "Write every step: the A1* is for a chain with nothing missing and no slip in the letters.",
+        "Cancel a factor only when it is not zero, and point to the condition in the question that says so."],
+      traps: [{ text: "Starting with the identity itself and finishing with $1 = 1$. That assumes what is to be proved." },
+        { text: "Mixing letters, or writing $\\sin$ with no angle after it. The A1* is lost for poor notation." },
+        { text: "Jumping from the first line to the answer because it is printed. A missing line is a missing mark." }],
+      variations: [
+        { v: "A", t: "Compound angles read backwards", m: 4,
+          q: "Prove that $\\dfrac{\\sin 5\\theta}{\\sin\\theta} - \\dfrac{\\cos 5\\theta}{\\cos\\theta} \\equiv 4\\cos 2\\theta$, $\\theta \\ne \\dfrac{n\\pi}{2}$, $n \\in \\mathbb{Z}$.",
+          steps: [["$\\dfrac{\\sin 5\\theta\\cos\\theta - \\cos 5\\theta\\sin\\theta}{\\sin\\theta\\cos\\theta}$", "M1", "One fraction"],
+            ["$= \\dfrac{\\sin(5\\theta - \\theta)}{\\sin\\theta\\cos\\theta}$", "M1", "The top is $\\sin(A - B)$ with $A = 5\\theta$, $B = \\theta$"],
+            ["$= \\dfrac{\\sin 4\\theta}{\\frac12\\sin 2\\theta} = \\dfrac{2\\sin 2\\theta\\cos 2\\theta}{\\frac12\\sin 2\\theta}$", "A1", "Double angle twice: below, and with $4\\theta = 2 \\times 2\\theta$ above"],
+            ["$= 4\\cos 2\\theta$", "A1*", "$\\sin 2\\theta \\ne 0$, from the condition on $\\theta$"]] },
+        { v: "B", t: "Double angles that factorise", m: 4,
+          q: "Prove that $\\dfrac{1 + \\sin 2\\theta}{\\cos 2\\theta} \\equiv \\dfrac{\\cos\\theta + \\sin\\theta}{\\cos\\theta - \\sin\\theta}$, where $\\cos 2\\theta \\ne 0$.",
+          steps: [["$1 + \\sin 2\\theta = \\cos^2\\theta + \\sin^2\\theta + 2\\sin\\theta\\cos\\theta$", "M1", "Write 1 as $\\sin^2\\theta + \\cos^2\\theta$"],
+            ["$= (\\cos\\theta + \\sin\\theta)^2$", "A1", "A perfect square"],
+            ["$\\cos 2\\theta = \\cos^2\\theta - \\sin^2\\theta = (\\cos\\theta - \\sin\\theta)(\\cos\\theta + \\sin\\theta)$", "M1", "Difference of two squares: this version shows the factor"],
+            ["$\\dfrac{(\\cos\\theta + \\sin\\theta)^2}{(\\cos\\theta - \\sin\\theta)(\\cos\\theta + \\sin\\theta)} = \\dfrac{\\cos\\theta + \\sin\\theta}{\\cos\\theta - \\sin\\theta}$", "A1*", ""]],
+          trap: "The other two forms of $\\cos 2\\theta$ are true but show no common factor. The one with both squares is the one that factorises." },
+        { v: "C", t: "Aim at $\\sec$ only", m: 4,
+          q: "Prove that $\\sec 2\\theta \\equiv \\dfrac{\\sec^2\\theta}{2 - \\sec^2\\theta}$, where both sides are defined.",
+          steps: [["$\\sec 2\\theta = \\dfrac{1}{\\cos 2\\theta}$", "M1", ""],
+            ["$= \\dfrac{1}{2\\cos^2\\theta - 1}$", "M1", "The target has only $\\sec\\theta$, so choose the form with only $\\cos\\theta$"],
+            ["$= \\dfrac{\\frac{1}{\\cos^2\\theta}}{\\frac{2\\cos^2\\theta}{\\cos^2\\theta} - \\frac{1}{\\cos^2\\theta}}$", "M1", "Divide top and bottom by $\\cos^2\\theta$"],
+            ["$= \\dfrac{\\sec^2\\theta}{2 - \\sec^2\\theta}$", "A1*", ""]],
+          methods: [{ name: "From the left", rec: true, when: "You see which form of $\\cos 2\\theta$ the target wants.", lines: [["$\\dfrac{1}{2\\cos^2\\theta - 1}$", "M1 M1"], ["Divide top and bottom by $\\cos^2\\theta$ to reach the right-hand side", "M1 A1*"]] },
+            { name: "From the right", when: "You would rather clear fractions than make them.", lines: [["$\\dfrac{\\sec^2\\theta}{2 - \\sec^2\\theta} = \\dfrac{\\frac{1}{\\cos^2\\theta}}{2 - \\frac{1}{\\cos^2\\theta}}$", "M1"], ["Multiply top and bottom by $\\cos^2\\theta$: $\\dfrac{1}{2\\cos^2\\theta - 1}$", "M1"], ["$= \\dfrac{1}{\\cos 2\\theta} = \\sec 2\\theta$", "M1 A1*"]] }] },
+        { v: "D", t: "Tangents of compound angles", m: 5,
+          q: "Prove that $\\tan\\left(\\dfrac{\\pi}{4} + \\theta\\right) + \\tan\\left(\\dfrac{\\pi}{4} - \\theta\\right) \\equiv 2\\sec 2\\theta$, where all three terms are defined.",
+          steps: [["$\\dfrac{1 + \\tan\\theta}{1 - \\tan\\theta} + \\dfrac{1 - \\tan\\theta}{1 + \\tan\\theta}$", "M1", "$\\tan\\frac{\\pi}{4} = 1$ in the formulae"],
+            ["$= \\dfrac{(1 + \\tan\\theta)^2 + (1 - \\tan\\theta)^2}{1 - \\tan^2\\theta}$", "M1", "Common denominator"],
+            ["$= \\dfrac{2(1 + \\tan^2\\theta)}{1 - \\tan^2\\theta}$", "A1", "The terms in $\\tan\\theta$ cancel"],
+            ["$= \\dfrac{2(\\cos^2\\theta + \\sin^2\\theta)}{\\cos^2\\theta - \\sin^2\\theta}$", "M1", "Multiply top and bottom by $\\cos^2\\theta$"],
+            ["$= \\dfrac{2}{\\cos 2\\theta} = 2\\sec 2\\theta$", "A1*", ""]] }
+      ]
+    }, {
+      id: "m.trig-prove-use", title: "Prove an identity, then use it", match: "hence solve|hence",
+      rules: ["The first part is a tool for the second. Write the second question with the identity put in before you do anything else.",
+        "For an exact value, choose the angle that turns the simple side into table values.",
+        "For an integral, use the identity to remove products and squares: $\\sin 2x$ and $\\cos 2x$ integrate at once, $\\sin^2 x$ does not.",
+        "If part (a) was not finished, still use its result: the marks for the second part are separate."],
+      traps: [{ text: "Checking an identity for one value and calling it a proof. One value can only disprove." },
+        { text: "Using part (a) with the wrong angle: if the question has $3x$, every $\\theta$ becomes $3x$." }],
+      variations: [
+        { v: "A", t: "An exact value", m: 6,
+          q: "(a) Prove that $\\sin(A + B)\\sin(A - B) \\equiv \\sin^2 A - \\sin^2 B$. **(4)**\n\n(b) Hence, without using a calculator, find the value of $\\sin 75°\\sin 15°$. **(2)**",
+          steps: [["(a) $(\\sin A\\cos B + \\cos A\\sin B)(\\sin A\\cos B - \\cos A\\sin B)$", "M1", ""],
+            ["(a) $= \\sin^2 A\\cos^2 B - \\cos^2 A\\sin^2 B$", "A1", "Difference of two squares"],
+            ["(a) $= \\sin^2 A(1 - \\sin^2 B) - (1 - \\sin^2 A)\\sin^2 B$", "M1", "The target has no cosines"],
+            ["(a) $= \\sin^2 A - \\sin^2 B$", "A1*", "The products $\\sin^2 A\\sin^2 B$ cancel"],
+            ["(b) $A = 45°$, $B = 30°$: $\\sin^2 45° - \\sin^2 30°$", "M1", "Half the sum and half the difference of $75°$ and $15°$"],
+            ["(b) $= \\dfrac12 - \\dfrac14 = \\dfrac14$", "A1", ""]] },
+        { v: "B", t: "An integral", m: 8,
+          q: "(a) Show that $(2\\sin x + \\cos x)^2 \\equiv \\dfrac52 + 2\\sin 2x - \\dfrac32\\cos 2x$. **(4)**\n\n(b) Hence find the exact value of $\\displaystyle\\int_0^{\\frac{\\pi}{4}} (2\\sin x + \\cos x)^2 \\, \\mathrm{d}x$. **(4)**",
+          steps: [["(a) $4\\sin^2 x + 4\\sin x\\cos x + \\cos^2 x$", "M1", "Expand"],
+            ["(a) $4\\sin x\\cos x = 2\\sin 2x$", "B1", ""],
+            ["(a) $4 \\times \\dfrac{1 - \\cos 2x}{2} + \\dfrac{1 + \\cos 2x}{2}$ for the squares", "M1", "Both from the double angle formulae"],
+            ["(a) $= \\dfrac52 + 2\\sin 2x - \\dfrac32\\cos 2x$", "A1*", ""],
+            ["(b) $\\left[\\dfrac52x - \\cos 2x - \\dfrac34\\sin 2x\\right]$", "M1 A1", "M1 for one trig term of the right form"],
+            ["(b) $\\left(\\dfrac{5\\pi}{8} - 0 - \\dfrac34\\right) - (0 - 1 - 0)$", "M1", "At $x = 0$, $-\\cos 0 = -1$: do not lose it"],
+            ["(b) $= \\dfrac{5\\pi}{8} + \\dfrac14$", "A1", ""]] },
+        { v: "C", t: "An equation", m: 7,
+          q: "(a) Show that $\\dfrac{\\cos 2\\theta}{\\cos\\theta + \\sin\\theta} \\equiv \\cos\\theta - \\sin\\theta$, where $\\cos\\theta + \\sin\\theta \\ne 0$. **(2)**\n\n(b) Hence solve, for $0 \\le \\theta < 360°$, the equation $\\dfrac{\\cos 2\\theta}{\\cos\\theta + \\sin\\theta} = \\dfrac12$, giving your answers to one decimal place. **(5)**",
+          steps: [["(a) $\\dfrac{(\\cos\\theta - \\sin\\theta)(\\cos\\theta + \\sin\\theta)}{\\cos\\theta + \\sin\\theta}$", "M1", "$\\cos 2\\theta = \\cos^2\\theta - \\sin^2\\theta$"],
+            ["(a) $= \\cos\\theta - \\sin\\theta$", "A1*", ""],
+            ["(b) $\\cos\\theta - \\sin\\theta = \\sqrt2\\cos(\\theta + 45°)$", "M1 A1", "The R form: two terms with the same angle"],
+            ["(b) $\\cos(\\theta + 45°) = \\dfrac{1}{2\\sqrt2}$, so $\\theta + 45° = 69.29\\ldots°$ or $290.70\\ldots°$", "M1", ""],
+            ["(b) $\\theta = 24.3°$", "A1", "awrt"],
+            ["(b) $\\theta = 245.7°$", "A1", "awrt; $\\cos\\theta + \\sin\\theta \\ne 0$ for both"]] },
+        { v: "D", t: "A false identity, and a true inequality", m: 6,
+          q: "(a) A student claims that $\\cos(A - B) \\equiv \\cos A - \\cos B$. Use a counter-example to show that the claim is false. **(2)**\n\n(b) Prove that $\\sin x + \\cos x \\le \\sqrt2$ for all real values of $x$. **(4)**",
+          steps: [["(a) Let $A = B = 60°$: $\\cos(A - B) = \\cos 0° = 1$", "M1", "One pair of values, both sides worked out"],
+            ["(a) $\\cos 60° - \\cos 60° = 0 \\ne 1$, so the claim is false", "A1", ""],
+            ["(b) $(\\sin x + \\cos x)^2 = \\sin^2 x + 2\\sin x\\cos x + \\cos^2 x$", "M1", ""],
+            ["(b) $= 1 + \\sin 2x$", "A1", ""],
+            ["(b) $\\sin 2x \\le 1$, so $(\\sin x + \\cos x)^2 \\le 2$", "M1", ""],
+            ["(b) So $-\\sqrt2 \\le \\sin x + \\cos x \\le \\sqrt2$, which proves the result", "A1*", "If $y^2 \\le 2$ then $y$ is between $-\\sqrt2$ and $\\sqrt2$"]] }
+      ]
+    }],
+    practice: [
+      [1, 3, "Prove that $(\\sin\\theta + \\cos\\theta)^2 \\equiv 1 + \\sin 2\\theta$.", ["M1: expands to $\\sin^2\\theta + 2\\sin\\theta\\cos\\theta + \\cos^2\\theta$", "M1: uses $\\sin^2\\theta + \\cos^2\\theta = 1$ or $2\\sin\\theta\\cos\\theta = \\sin 2\\theta$", "A1*: $1 + \\sin 2\\theta$, both identities used (cso)"], { arch: "m.trig-prove" }],
+      [1, 3, "Prove that $\\tan^2\\theta\\cos^2\\theta + \\cot^2\\theta\\sin^2\\theta \\equiv 1$, $\\theta \\ne \\dfrac{n\\pi}{2}$.", ["M1: writes $\\tan\\theta$ or $\\cot\\theta$ in terms of $\\sin\\theta$ and $\\cos\\theta$", "A1: $\\sin^2\\theta + \\cos^2\\theta$", "A1*: $= 1$ (cso)"], { arch: "m.trig-prove" }],
+      [2, 4, "Prove that $\\dfrac{\\sin 2A}{\\sin A} - \\dfrac{\\cos 2A}{\\cos A} \\equiv \\sec A$, where $\\sin A\\cos A \\ne 0$.", ["M1: common denominator, $\\dfrac{\\sin 2A\\cos A - \\cos 2A\\sin A}{\\sin A\\cos A}$", "M1: uses $\\sin(2A - A)$, or replaces $\\sin 2A$ and $\\cos 2A$", "A1: $\\dfrac{\\sin A}{\\sin A\\cos A}$", "A1*: $\\dfrac{1}{\\cos A} = \\sec A$ (cso)"], { arch: "m.trig-prove" }],
+      [2, 3, "Prove that $\\dfrac{\\operatorname{cosec}\\theta}{\\operatorname{cosec}\\theta - \\sin\\theta} \\equiv \\sec^2\\theta$, where $\\sin\\theta\\cos\\theta \\ne 0$.", ["M1: multiplies top and bottom by $\\sin\\theta$, or writes $\\operatorname{cosec}\\theta = \\dfrac{1}{\\sin\\theta}$", "A1: $\\dfrac{1}{1 - \\sin^2\\theta}$", "A1*: $\\dfrac{1}{\\cos^2\\theta} = \\sec^2\\theta$ (cso)"], { arch: "m.trig-prove" }],
+      [2, 7, "Angles in part (b) are in degrees.", [], { parts: [[3, "Prove that $\\cos^4\\theta - \\sin^4\\theta \\equiv \\cos 2\\theta$.", ["M1: $(\\cos^2\\theta - \\sin^2\\theta)(\\cos^2\\theta + \\sin^2\\theta)$", "B1: uses $\\cos^2\\theta + \\sin^2\\theta = 1$", "A1*: $\\cos^2\\theta - \\sin^2\\theta = \\cos 2\\theta$ (cso)"]], [4, "Hence solve, for $0 \\le x \\le 60°$, the equation $\\cos^4 3x - \\sin^4 3x = \\dfrac12$.", ["M1: $\\cos 6x = \\dfrac12$", "M1: $6x = 60°$ and $6x = 300°$, from $0 \\le 6x \\le 360°$", "A1: $x = 10°$", "A1: $x = 50°$, and no others"]]], arch: "m.trig-prove-use" }],
+      [3, 9, "In this question you must show all stages of your working. Solutions relying entirely on calculator technology are not acceptable.", [], { parts: [[4, "Use the formula for $\\tan(A + B)$ to prove that $\\tan 3\\theta \\equiv \\dfrac{3\\tan\\theta - \\tan^3\\theta}{1 - 3\\tan^2\\theta}$, where both sides are defined.", ["M1: $\\tan(2\\theta + \\theta) = \\dfrac{\\tan 2\\theta + \\tan\\theta}{1 - \\tan 2\\theta\\tan\\theta}$", "M1: substitutes $\\tan 2\\theta = \\dfrac{2\\tan\\theta}{1 - \\tan^2\\theta}$", "A1: multiplies top and bottom by $1 - \\tan^2\\theta$: $\\dfrac{2\\tan\\theta + \\tan\\theta(1 - \\tan^2\\theta)}{1 - \\tan^2\\theta - 2\\tan^2\\theta}$", "A1*: $\\dfrac{3\\tan\\theta - \\tan^3\\theta}{1 - 3\\tan^2\\theta}$ (cso)"]], [2, "Hence show that $t = \\tan 15°$ is a root of the equation $t^3 - 3t^2 - 3t + 1 = 0$.", ["M1: $\\theta = 15°$ with $\\tan 45° = 1$: $3t - t^3 = 1 - 3t^2$", "A1*: rearranges to $t^3 - 3t^2 - 3t + 1 = 0$"]], [3, "Given that $(t + 1)$ is a factor of $t^3 - 3t^2 - 3t + 1$, find the exact value of $\\tan 15°$, giving a reason for your choice of root.", ["M1: $(t + 1)(t^2 - 4t + 1) = 0$", "A1: $t = 2 \\pm \\sqrt3$ (or $t = -1$)", "A1: $\\tan 15° = 2 - \\sqrt3$, because $0 < \\tan 15° < \\tan 45° = 1$"]]], arch: "m.trig-prove-use" }],
+      [3, 8, "The angle $x$ is measured in radians.", [], { parts: [[3, "Prove that $\\operatorname{cosec} x + \\cot x \\equiv \\cot\\dfrac{x}{2}$, $x \\ne n\\pi$.", ["M1: $\\dfrac{1 + \\cos x}{\\sin x}$", "M1: uses $\\cos x = 2\\cos^2\\frac{x}{2} - 1$ and $\\sin x = 2\\sin\\frac{x}{2}\\cos\\frac{x}{2}$", "A1*: $\\dfrac{2\\cos^2\\frac{x}{2}}{2\\sin\\frac{x}{2}\\cos\\frac{x}{2}} = \\cot\\dfrac{x}{2}$ (cso)"]], [2, "Hence show that $\\cot\\dfrac{\\pi}{12} = 2 + \\sqrt3$.", ["M1: $x = \\dfrac{\\pi}{6}$: $\\operatorname{cosec}\\dfrac{\\pi}{6} + \\cot\\dfrac{\\pi}{6}$", "A1*: $2 + \\sqrt3$"]], [3, "Given that $\\sin\\dfrac{\\pi}{12} = \\dfrac{\\sqrt6 - \\sqrt2}{4}$, find the exact value of $\\cot\\dfrac{\\pi}{24}$ in the form $a + \\sqrt b + \\sqrt c + \\sqrt d$, where $a$, $b$, $c$ and $d$ are integers.", ["M1: $x = \\dfrac{\\pi}{12}$: $\\cot\\dfrac{\\pi}{24} = \\operatorname{cosec}\\dfrac{\\pi}{12} + \\cot\\dfrac{\\pi}{12}$", "M1: rationalises $\\dfrac{4}{\\sqrt6 - \\sqrt2} = \\sqrt6 + \\sqrt2$", "A1: $2 + \\sqrt2 + \\sqrt3 + \\sqrt6$"]]], arch: "m.trig-prove-use" }]
+    ]
+  };
+
 })();
