@@ -927,7 +927,8 @@ Console.WriteLine($"0 to 4 inside it: {1 + 1 + 1 + 1}, by the link left out: 2")
       { ul: [
         "So taking c can never spoil the answer. This is the **cut rule**, and the step from d to c is an **exchange argument**. D3.8 uses the same step again and again.",
         "**Kruskal's** takes the cheapest link that joins two groups. Let one side be the group at one end: no cheaper link crosses, or it would have been taken before.",
-        "**Prim's** takes the cheapest link out of its tree. The tree is one side, and the rest is the other."
+        "**Prim's** takes the cheapest link out of its tree. The tree is one side, and the rest is the other.",
+        "In both, none of the links taken **earlier** crosses the split. So d is never one of them: an exchange undoes nothing, and one best tree holds all the choices together."
       ] },
       run("swap", "start from a poor tree, and exchange until nothing gets cheaper", LINKS + C`var tree = links.Where(l => "AB CD CE BD DF".Contains(l.A + l.B)).ToList();
 Console.WriteLine($"start {tree.Sum(l => l.Cost)}: {Text()}");
@@ -1337,7 +1338,7 @@ int Find(int x)
         var c = function () { return 1 + r(20); };
         var ring = [[0, 1, c()], [1, 2, c()], [2, 3, c()], [3, 4, c()], [4, 0, c()], [1, 3, c()], [0, 2, c()]];
         var head = "int n = int.Parse(Console.ReadLine() ?? \"0\");\n";
-        return { prompt: "The first line is the number of " + what[0] + ", numbered from 0. Each other line, `A B cost`, is a possible " + what[1] + ". Print the **" + (most ? "greatest" : "least") + "** total cost of a spanning tree, or `" + none + "` if the " + what[0] + " cannot all be joined.",
+        return { prompt: "The first line is the number of " + what[0] + ", numbered from 0. Each other line, `A B cost`, is a possible " + what[1] + ". Print the **" + (most ? "greatest" : "least") + "** total cost of a spanning tree, or `" + none + "` if the " + what[0] + " cannot all be joined. Take the links in the order of their cost, the " + (most ? "dearest" : "cheapest") + " first.",
           label: (most ? "greatest" : "least") + " " + what[1], params: [what[0], most ? "most" : "least", none],
           starter: head,
           cases: [mk(5, ring), mk(3, [[0, 1, 4]]), mk(3, [[0, 1, 2], [1, 0, 1], [2, 1, 2]])],
