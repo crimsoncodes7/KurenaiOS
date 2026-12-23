@@ -799,14 +799,14 @@
             q: "Show that the set of positive multiples of 7 is countably infinite.",
             steps: [["It is infinite: there is no largest multiple of 7.", "MP1", "The \"infinite\" half"],
               ["It can be counted off by the natural numbers: 1st 7, 2nd 14, 3rd 21, and in general the nth is 7n, so every member has a place in the list.", "MP2", "The \"countable\" half: a rule that misses none"]] },
-          { v: "C", t: "Countable is not the same as infinite", m: 2,
+          { v: "C", t: "Correct a student's definition", m: 2,
             q: "A student writes: \"A countable set is an infinite set that can be counted.\" Explain why this definition is wrong and state a correct one.",
             steps: [["A finite set is countable as well, for example {4, 8, 15}.", "MP1", "What the student's definition leaves out"],
               ["A countable set has the same cardinality as some subset of the natural numbers (so it is finite or countably infinite).", "MP2", "The specification's definition"]] }
         ] }
     ],
     practice: [
-      [1, 1, "State what is meant by the cardinality of a finite set, using {red, green, blue, amber} as an example.", ["The number of elements in the set, which here is 4 (1)"], { arch: "cs.sets" }],
+      [1, 1, "S is the set of letters that are used in the word BANANA. State the cardinality of S.", ["3; S is {A, B, N}, because a set holds each value at most once (1)"], { arch: "cs.sets" }],
       [1, 1, "State two ways to write the empty set.", ["{} and Ø (1)"], { arch: "cs.sets" }],
       [1, 1, "List the members of {x | x ∈ ℕ ∧ x < 12 ∧ x MOD 4 = 1}.", ["{1, 5, 9} (1)"], { arch: "cs.set-notation" }],
       [2, 4, "Even is the set of even numbers from 1 to 20 and Three is the set of multiples of 3 from 1 to 20. (a) List Even ∩ Three. (b) State the cardinality of Even ∪ Three. (c) List Three \\ Even. (d) State whether Three is a subset of Even.", ["{6, 12, 18} (1)", "13 (1)", "{3, 9, 15} (1)", "No: 3, for example, is in Three but not in Even (1)"], { arch: "cs.sets" }],
