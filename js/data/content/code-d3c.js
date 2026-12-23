@@ -2330,4 +2330,609 @@ Console.WriteLine("none");` }
           hint: "The first digit leaves, the rest moves up one place, the next digit comes in. Then take the remainder." };
       } }
   } });
+
+  /* ================================================================
+     D3.15 Practise: the interview ladder
+     ================================================================ */
+  K.add({ concepts: {
+    "pattern-clues": { name: "Naming the pattern", lesson: "D3.15", about: "which words of a problem point to which method" },
+    "waiting-stack": { name: "A stack of open questions", lesson: "D3.15", about: "items wait on a stack until something answers them" },
+    "event-sweep": { name: "Events in order", lesson: "D3.15", about: "sort starts and ends, then walk through time once" },
+    "hidden-graph": { name: "A graph nobody drew", lesson: "D3.15", about: "situations are vertices, moves are edges, and fewest moves is BFS" }
+  } });
+  lesson("D3.15", {
+    notes: [
+      page("The problem it solves"),
+      { ul: [
+        "In every lesson so far the title told you the method. In an exam, an interview or your own project nobody does.",
+        "The same data can need four different methods. The **question** decides, not the data."
+      ] },
+      run("four", "one list of marks, four questions, four patterns", C`int[] marks = { 4, 9, 2, 7, 5, 8 };
+
+int window = marks[0] + marks[1] + marks[2], best3 = window;
+for (int i = 3; i < marks.Length; i++) best3 = Math.Max(best3, window += marks[i] - marks[i - 3]);
+Console.WriteLine($"best three in a row: {best3}            sliding window");
+
+var seen = new HashSet<int>();
+bool pair = false;
+foreach (int m in marks) { pair |= seen.Contains(12 - m); seen.Add(m); }
+Console.WriteLine($"do two of them make 12? {pair}       a set of what was seen");
+
+int before = 0, last = 0;
+foreach (int m in marks) (before, last) = (last, Math.Max(last, before + m));
+Console.WriteLine($"best with no two neighbours: {last}    a table (D3.11)");
+
+var queue = new PriorityQueue<int, int>(marks.Select(m => (m, m)));
+queue.Dequeue();
+Console.WriteLine($"the second smallest: {queue.Dequeue()}             a heap");`),
+      { ul: [
+        "**The interview ladder** is thirty graded problems, ten for each part of D3, on the **Katas** page. No statement names its method.",
+        "This lesson shows how to climb it: three problems worked aloud, from the first reading to the better answer. Each one also gives you a pattern that you have not met yet."
+      ] },
+      page("Core idea"),
+      { ul: [
+        "D3.1 gave you five moves. Say them **aloud**, or write them down, in this order:",
+        "**Pattern.** Which words are clues? Name a method before you type anything.",
+        "**Slow answer.** The most obvious thing that is right. **Cost.** Count it.",
+        "**Waste.** What is worked out twice, or looked at for nothing?",
+        "**Better answer**, its cost, and a check against the slow one."
+      ] },
+      { h: "Problem 1 · How long until it is warmer?" },
+      "*You have the temperature of each day. For every day, say how many days you wait until a **warmer** one, or 0 if none comes.*",
+      { ul: [
+        "**Pattern.** \"The **next** larger one\", for **every** item. Each day asks a question that a later day answers.",
+        "**Slow.** From each day, look ahead until a warmer day comes."
+      ] },
+      run("warm-slow", "the slow answer, and what a cooling week costs", C`Console.WriteLine(string.Join(" ", Waits([13, 15, 14, 12, 16, 11, 17], out int looks)) + $"   {looks} looks");
+foreach (int n in new[] { 100, 1000 })
+{
+    Waits(Enumerable.Range(0, n).Select(i => n - i).ToArray(), out looks);
+    Console.WriteLine($"{n,4} days, each colder than the last: {looks,7:N0} looks");
+}
+
+static int[] Waits(int[] temps, out int looks)
+{
+    looks = 0;
+    int[] wait = new int[temps.Length];
+    for (int day = 0; day < temps.Length; day++)
+        for (int later = day + 1; later < temps.Length; later++)
+        {
+            looks++;
+            if (temps[later] > temps[day]) { wait[day] = later - day; break; }
+        }
+    return wait;
+}`),
+      { ul: [
+        "**Cost.** O(n²) in the worst case.",
+        "**Waste.** After 15, 14, 12 comes 16. It answers all three at once. But the slow answer walks up to the 16 three times.",
+        "**Better.** Keep the days that are still waiting. When a day comes, it answers the **latest** waiting days first, as long as they are colder. Last in, first out: a **stack**."
+      ] },
+      run("warm", "each day goes on the stack once, and comes off at most once", C`int[] temps = { 13, 15, 14, 12, 16, 11, 17 };
+int[] wait = new int[temps.Length];
+var waiting = new Stack<int>();                  // days with no warmer day yet
+for (int day = 0; day < temps.Length; day++)
+{
+    while (waiting.Count > 0 && temps[waiting.Peek()] < temps[day])
+    {
+        int answered = waiting.Pop();
+        wait[answered] = day - answered;
+    }
+    waiting.Push(day);
+    Console.WriteLine($"{temps[day]} waiting: {string.Join(" ", waiting.Reverse().Select(d => temps[d]))}");
+}
+Console.WriteLine(string.Join(" ", wait));`),
+      { ul: [
+        "The temperatures on the stack never rise from bottom to top: a day that is colder than the new one has just been answered. Such a stack is called **monotonic**.",
+        "**Check.** Days left at the end keep the 0 they started with. The answers agree with the slow method."
+      ] },
+
+      page("Rules"),
+      { h: "Clues" },
+      { table: { head: ["The words", "The pattern", "Where"], rows: [
+        ["\"longest / shortest **stretch** such that …\"", "sliding window, or running totals when numbers may be negative", "D3.5, D3.1"],
+        ["\"**next** larger\", \"previous smaller\", \"until\"", "a stack of what waits", "this lesson"],
+        ["\"at the **same time**\", \"overlap\", \"how many rooms\"", "events in order", "this lesson"],
+        ["\"**fewest** moves / steps / changes\", each of equal cost", "a graph and BFS", "12.12, this lesson"],
+        ["the same, but the moves have different costs", "Dijkstra", "12.13"],
+        ["\"**before**\", \"needs\", \"depends on\"", "topological sort", "D3.6"],
+        ["\"**connected**\", \"groups\", \"the same as\"", "union-find", "D3.4"],
+        ["\"the k **largest**\", \"always the smallest next\"", "a heap", "D3.2"],
+        ["\"**starts with**\"", "a trie", "D3.3"],
+        ["\"**how many ways**\", \"the best total\", choices one by one", "a table", "D3.11 to D3.13"],
+        ["\"**all** arrangements\", n below about 20", "backtracking, or bits", "D3.9, D3.10"],
+        ["\"the smallest limit that is **enough**\"", "halve the range and test", "D3.1"]
+      ] } },
+      { ul: [
+        "A clue is a guess. The slow answer and the examples tell you whether it was right.",
+        "Check the size of the input too (D3.1): it says which cost you can afford."
+      ] },
+      { h: "How to climb" },
+      { ul: [
+        "Give a problem 25 minutes. Say the pattern first and write it down, even if you are unsure.",
+        "Stuck for ten minutes? Take **one** hint. Then try again before you take the next.",
+        "If you had to read the answer, close it and write it again from nothing. Do the same problem again a week later.",
+        "Keep a list: the problem, the pattern, and **the words that should have told you**. This list is what you are really building."
+      ] },
+      run("habit", "a small check that is worth having beside every problem", C`var random = new Random(7);
+int tried = 0;
+for (; tried < 500; tried++)
+{
+    int[] xs = Enumerable.Range(0, random.Next(0, 7)).Select(_ => random.Next(0, 5)).ToArray();
+    if (!Slow(xs).SequenceEqual(Fast(xs)))
+    {
+        Console.WriteLine($"different for: {string.Join(" ", xs)}");
+        break;
+    }
+}
+Console.WriteLine(tried == 500 ? "500 small lists agree" : "look at that list");
+
+static int[] Slow(int[] xs) => xs.Select((x, i) =>
+    Math.Max(0, Array.FindIndex(xs, i, y => y > x) - i)).ToArray();
+
+static int[] Fast(int[] xs)
+{
+    int[] wait = new int[xs.Length];
+    var waiting = new Stack<int>();
+    for (int i = 0; i < xs.Length; i++)
+    {
+        while (waiting.TryPeek(out int d) && xs[d] < xs[i]) { waiting.Pop(); wait[d] = i - d; }
+        waiting.Push(i);
+    }
+    return wait;
+}`),
+      { ul: [ "Small lists with small numbers are best: they are full of equal values, and that is where mistakes hide. Print only whether they agree, or the first list that fails." ] },
+
+      page("Variations"),
+      { h: "Problem 2 · How many rooms?" },
+      "*Each lesson has a start and an end. A room is free again at the very moment a lesson ends. How many rooms are needed?*",
+      { ul: [
+        "**Pattern.** \"At the same time\": what counts is the moment with the most lessons on. **Events in order.**",
+        "**Slow.** The number on can only go up when a lesson starts. So for each start, count the lessons on at that moment: O(n²).",
+        "**Waste.** From one start to the next almost nothing changes, and yet everything is counted again.",
+        "**Better.** Turn each lesson into two events: +1 at its start, −1 at its end. Sort them, walk through once, and keep the running count."
+      ] },
+      run("rooms", "slow and better, side by side", C`(int From, int To)[] lessons = { (9, 11), (10, 12), (11, 13), (9, 10), (12, 14), (10, 11) };
+
+int slow = lessons.Max(a => lessons.Count(b => b.From <= a.From && a.From < b.To));
+
+var events = lessons.SelectMany(l => new[] { (Time: l.From, Change: 1), (Time: l.To, Change: -1) }).Order();
+int on = 0, most = 0;
+foreach (var (time, change) in events)
+{
+    on += change;
+    most = Math.Max(most, on);
+    Console.Write($"{time}:{on} ");
+}
+Console.WriteLine();
+Console.WriteLine($"slow {slow}, better {most}");`),
+      { ul: [
+        "**Cost.** O(n log n), for the sort.",
+        "**The detail that decides.** At 10, one lesson ends and two begin. The end must come first, or you count a room too many. Tuples are sorted by time and then by change, and −1 is before +1.",
+        "This is also called a **sweep**: a line sweeps over the time axis and stops at each event."
+      ] },
+      { h: "Problem 3 · One letter at a time" },
+      "*Go from `cold` to `warm`. Each step changes one letter, and each word on the way must be in the list. What is the fewest number of steps?*",
+      { ul: [
+        "**Pattern.** \"**Fewest** steps\", and each step costs the same: a shortest path. Where is the graph? Nobody drew it. Each **word** is a vertex. An edge joins two words that differ in one letter.",
+        "**Slow.** Try every path that repeats no word (D3.9), and keep the shortest."
+      ] },
+      run("ladder-slow", "every path without a repeat, and how that grows", C`foreach (var (first, second) in new[] { ("ab", "ab"), ("ab", "abc"), ("abc", "abc"), ("abc", "abcd") })
+{
+    // all two-letter words made of these letters: from "aa" to the last one
+    string[] words = first.SelectMany(x => second.Select(y => $"{x}{y}")).ToArray();
+    int calls = 0, best = int.MaxValue;
+    Try(words[0], new HashSet<string> { words[0] });
+    Console.WriteLine($"{words.Length,2} words: best {best}, {calls,7:N0} calls");
+
+    void Try(string at, HashSet<string> used)
+    {
+        calls++;
+        if (at == words[^1]) { best = Math.Min(best, used.Count - 1); return; }
+        foreach (string next in words)
+            if (Differ(at, next) == 1 && used.Add(next)) { Try(next, used); used.Remove(next); }
+    }
+}
+
+static int Differ(string a, string b) => a.Zip(b).Count(p => p.First != p.Second);`),
+      { ul: [
+        "**Cost.** Exponential. **Waste.** It reaches the same word by thousands of different paths. Only the **first** arrival matters, if you go out step by step.",
+        "**Better.** Breadth-first search (12.12): all words 1 step away, then 2, and so on. Each word is entered once."
+      ] },
+      run("ladder", "BFS over words; the previous word gives the way back", C`string[] words = { "cold", "cord", "card", "ward", "warm", "word", "wold", "gold", "corn" };
+string start = "cold", goal = "warm";
+
+var cameFrom = new Dictionary<string, string> { [start] = "" };
+var queue = new Queue<string>([start]);
+while (queue.TryDequeue(out string? word) && word != goal)
+    foreach (string next in words)
+        if (Differ(word, next) == 1 && cameFrom.TryAdd(next, word)) queue.Enqueue(next);
+
+if (!cameFrom.ContainsKey(goal)) { Console.WriteLine("no way"); return; }
+var path = new Stack<string>();
+for (string at = goal; at != ""; at = cameFrom[at]) path.Push(at);
+Console.WriteLine($"{path.Count - 1} steps: {string.Join(" → ", path)}");
+
+static int Differ(string a, string b) => a.Zip(b).Count(p => p.First != p.Second);`),
+      { ul: [
+        "`TryAdd` does two jobs: it asks whether the word is new and marks it as seen, at the moment it joins the queue.",
+        "**Cost.** For each of n words it looks at n others: O(n²) comparisons. Good for a few thousand words."
+      ] },
+      { h: "Problem 3, one rung higher" },
+      run("buckets", "find the neighbours without comparing every pair", C`string[] words = { "cold", "cord", "card", "ward", "warm", "word", "wold", "gold", "corn" };
+var buckets = new Dictionary<string, List<string>>();
+foreach (string w in words)
+    for (int i = 0; i < w.Length; i++)
+    {
+        string gap = w[..i] + "*" + w[(i + 1)..];           // cold → *old, c*ld, co*d, col*
+        if (!buckets.TryGetValue(gap, out var list)) buckets[gap] = list = new List<string>();
+        list.Add(w);
+    }
+foreach (var (gap, list) in buckets.Where(b => b.Value.Count > 1).OrderBy(b => b.Key, StringComparer.Ordinal))
+    Console.WriteLine($"{gap}: {string.Join(" ", list)}");`),
+      { ul: [ "Two words are neighbours exactly when they share a bucket. Now a word looks only into its own few buckets, and a list of 100,000 words is no problem. An interviewer who asks \"can you do better?\" is after a step like this." ] },
+
+      page("Under the hood"),
+      { h: "A loop in a loop that is not O(n²)" },
+      run("once", "count the pushes and the pops", C`foreach (int n in new[] { 1000, 2000, 4000 })
+{
+    int[] temps = Enumerable.Range(0, n).Select(i => i * 37 % 101).ToArray();
+    int pushes = 0, pops = 0;
+    var waiting = new Stack<int>();
+    for (int day = 0; day < n; day++)
+    {
+        while (waiting.Count > 0 && temps[waiting.Peek()] < temps[day]) { waiting.Pop(); pops++; }
+        waiting.Push(day);
+        pushes++;
+    }
+    Console.WriteLine($"{n} days: {pushes} pushes, {pops} pops");
+}`),
+      { ul: [
+        "One day may pop a hundred others. But a day can only be popped if it was pushed, and it is pushed **once**. So all the pops together are at most n.",
+        "Counting the whole run and not the worst single step is called **amortised** analysis. The sliding window (D3.5) and KMP (D3.14) are linear for the same reason.",
+        "So do not read the cost off the number of nested loops. Ask how often the inner line can run **in all**."
+      ] },
+
+      page("Pitfalls"),
+      { h: "A way out with no answer — CS0161" },
+      run("pit-return", "the loop may end without finding anything", C`Console.WriteLine(FirstRepeat([3, 1, 4, 1]));
+
+static int FirstRepeat(int[] xs)
+{
+    var seen = new HashSet<int>();
+    foreach (int x in xs)
+        if (!seen.Add(x)) return x;
+}`),
+      "The compiler is asking a question you should have asked: what is the answer when there is **none**? Decide it with the examples, before you code.",
+      { h: "Looking at an empty stack — InvalidOperationException" },
+      run("pit-empty", "the first day finds nobody waiting", C`int[] temps = { 13, 15 };
+var waiting = new Stack<int>();
+for (int day = 0; day < temps.Length; day++)
+{
+    while (temps[waiting.Peek()] < temps[day]) waiting.Pop();
+    waiting.Push(day);
+}
+Console.WriteLine(waiting.Count);`),
+      "Test `waiting.Count > 0` **first**: `&&` then never reaches `Peek`. Or use `TryPeek`, which does both.",
+      { h: "Starts counted before ends" },
+      run("pit-tie", "two lessons, one after the other, in two rooms?", C`(int From, int To)[] lessons = { (9, 10), (10, 11) };
+var events = lessons.SelectMany(l => new[] { (Time: l.From, Change: 1), (Time: l.To, Change: -1) })
+                    .OrderBy(e => e.Time).ThenByDescending(e => e.Change);
+int on = 0, most = 0;
+foreach (var (_, change) in events) most = Math.Max(most, on += change);
+Console.WriteLine($"{most} rooms");`),
+      "At 10 the new lesson is counted before the old one leaves. Which order is right is part of the **problem**: if a room needs cleaning first, starts would come first. Ask, or read again.",
+      { h: "Marked as seen too late" },
+      run("pit-late", "a 10 by 10 grid of streets: right answer, needless queue", C`Console.WriteLine($"marked when it joins the queue: {Joined(early: true),6:N0} joined");
+Console.WriteLine($"marked when it leaves:          {Joined(early: false),6:N0} joined");
+
+static int Joined(bool early)
+{
+    var seen = new HashSet<(int, int)>();
+    var queue = new Queue<(int, int)>([(0, 0)]);
+    int joined = 1;
+    while (queue.TryDequeue(out var at))
+    {
+        if (!early && !seen.Add(at)) continue;
+        var (x, y) = at;
+        foreach (var next in new[] { (x + 1, y), (x, y + 1) })
+        {
+            if (next.Item1 > 9 || next.Item2 > 9 || seen.Contains(next)) continue;
+            if (early) seen.Add(next);
+            queue.Enqueue(next);
+            joined++;
+        }
+    }
+    return joined;
+}`),
+      "A place that waits in the queue but is not marked can join it again, once for each road that leads there. In a graph with many edges the queue grows with the number of **edges**, not of places. Mark it when you **enqueue** it.",
+
+      page("Choosing"),
+      { h: "Patterns that are easily confused" },
+      { table: { head: ["This or that?", "The question to ask"], rows: [
+        ["window or running totals", "Can the total go **down** when you take one more? Then a window fails: use running totals"],
+        ["BFS or Dijkstra", "Do all moves cost the same? BFS. If not, Dijkstra"],
+        ["greedy or a table", "Can you find **one** small case where the best next step is a mistake? Then a table"],
+        ["backtracking or a table", "Do you need **every** solution, or only the best value or the count? A table never lists them all"],
+        ["heap or sort", "Do new items keep arriving? A heap. All there from the start? Sort once"],
+        ["substring or subsequence", "May there be gaps? No: a window or D3.14. Yes: a table (D3.12)"]
+      ] } },
+      page("Connections"),
+      { ul: [
+        "**Back:** D3.1 the five moves; 12.8 stacks and queues; 12.12 BFS; every lesson of D3.",
+        "**Next:** the thirty problems of the ladder, on the Katas page; D3.16 the project.",
+        "**AQA:** 4.4.1.2 following and writing algorithms; 4.4.1.3 abstraction: a word list becomes a graph; 4.3.1.1 graph traversal."
+      ] },
+      page("Good practice"),
+      { ul: [
+        "Talk while you work, even alone. A silent mistake stays; a spoken one is heard.",
+        "Give the slow answer first. In an interview it shows that you understood, and you have something that works.",
+        "State the cost of every answer without being asked, time **and** memory.",
+        "Name things after the problem: `waiting`, `cameFrom`, `on`. Not `s`, `d`, `x`.",
+        "Say what you did not check: ties, an empty input, a huge number."
+      ] },
+      page("Practise"),
+      { ul: [ "**Tasks:** *Who is taller, and in front?*, *The busiest moment* and *Two jugs*. None of them names its pattern. Then the ladder: Katas, D3." ] },
+      page("Quick reference"),
+      run("qr", "the three new patterns, as short as they get", C`int[] xs = { 3, 1, 4, 1, 5 };
+var waiting = new Stack<int>();
+for (int i = 0; i < xs.Length; i++)
+{
+    while (waiting.TryPeek(out int j) && xs[j] < xs[i]) Console.Write($"{xs[waiting.Pop()]}→{xs[i]} ");
+    waiting.Push(i);
+}
+Console.WriteLine();
+
+int on = 0, most = 0;
+foreach (var (_, change) in new[] { (9, 1), (11, -1), (10, 1), (12, -1), (11, 1), (13, -1) }.Order())
+    most = Math.Max(most, on += change);
+Console.WriteLine($"at once: {most}");
+
+var steps = new Dictionary<int, int> { [1] = 0 };
+var queue = new Queue<int>([1]);
+while (queue.TryDequeue(out int n) && n != 10)
+    foreach (int next in new[] { n * 2, n + 1 })
+        if (steps.TryAdd(next, steps[n] + 1)) queue.Enqueue(next);
+Console.WriteLine($"1 to 10 in {steps[10]} steps");`),
+      { ul: [
+        "Pattern · slow answer · cost · waste · better answer · check.",
+        "Next larger one: a stack. At the same time: sorted events. Fewest steps: BFS.",
+        "BFS: mark when you enqueue. Sweep: decide what comes first at a tie.",
+        "Nested loops may still be O(n): count the inner line over the whole run."
+      ] },
+      { table: { head: ["Problem", "Means", "Page"], rows: [
+        ["CS0161", "no answer for \"there is none\"", "Pitfalls"],
+        ["InvalidOperationException", "`Peek` or `Pop` on an empty stack", "Pitfalls"],
+        ["one room too many", "starts before ends at a tie", "Pitfalls"],
+        ["BFS is slow and eats memory", "marked when it leaves the queue", "Pitfalls"]
+      ] } }
+    ],
+    practice: {
+      predict: [
+        { id: "p1", src: C`int[] xs = { 5, 3, 8, 6, 7 };
+int[] wait = new int[5];
+var open = new Stack<int>();
+for (int i = 0; i < 5; i++)
+{
+    while (open.Count > 0 && xs[open.Peek()] < xs[i]) { int j = open.Pop(); wait[j] = i - j; }
+    open.Push(i);
+}
+Console.WriteLine($"{string.Join(" ", wait)} | {open.Count} still open");`, why: "8 answers 3 and then 5; 7 answers 6. The 8 and the 7 never get an answer.", concepts: ["waiting-stack"] },
+        { id: "p2", src: C`(int From, int To)[] calls = { (1, 4), (2, 6), (4, 5), (5, 8) };
+int on = 0;
+foreach (var (time, change) in calls.SelectMany(c => new[] { (c.From, 1), (c.To, -1) }).Order())
+    Console.Write($"{on += change} ");
+Console.WriteLine();`, why: "At 4 and at 5 the end (−1) sorts before the start (+1), so the count dips to 1 and rises to 2 again.", concepts: ["event-sweep"] },
+        { id: "p3", src: C`var steps = new Dictionary<int, int> { [2] = 0 };
+var queue = new Queue<int>([2]);
+while (queue.TryDequeue(out int n) && n != 11)
+    foreach (int next in new[] { n * 3, n - 1 })
+        if (next is > 0 and < 50 && steps.TryAdd(next, steps[n] + 1)) queue.Enqueue(next);
+Console.WriteLine(steps.TryGetValue(11, out int s) ? $"{s}" : "never");`, why: "2 → 6 → 5 → 4 → 12 → 11 takes five steps, and going out step by step finds nothing shorter.", concepts: ["hidden-graph"] }
+      ],
+      fill: [
+        { id: "f1", q: "Print for every price the last LOWER price before it, or -. Fill the gap: which waiting prices can never be the answer again?", src: C`int[] prices = { 6, 8, 5, 7, 7, 9 };
+var open = new Stack<int>();
+foreach (int p in prices)
+{
+    while (open.Count > 0 && @@) open.Pop();
+    Console.Write((open.Count == 0 ? "-" : $"{open.Peek()}") + " ");
+    open.Push(p);
+}
+Console.WriteLine();`, out: "- 6 - 5 5 7", answer: "open.Peek() >= p", concepts: ["waiting-stack"] },
+        { id: "f2", q: "The fewest moves of a chess knight from a1 (0, 0) to h8 (7, 7). Fill the gap so that each square joins the queue once.", src: C`var steps = new Dictionary<(int, int), int> { [(0, 0)] = 0 };
+var queue = new Queue<(int, int)>([(0, 0)]);
+while (queue.TryDequeue(out var at))
+    foreach (var (dx, dy) in new[] { (1, 2), (2, 1), (2, -1), (1, -2), (-1, -2), (-2, -1), (-2, 1), (-1, 2) })
+    {
+        var next = (at.Item1 + dx, at.Item2 + dy);
+        if (next.Item1 is < 0 or > 7 || next.Item2 is < 0 or > 7) continue;
+        if (@@) queue.Enqueue(next);
+    }
+Console.WriteLine($"{steps[(7, 7)]} moves, {steps.Count} squares");`, out: "6 moves, 64 squares", answer: "steps.TryAdd(next, steps[at] + 1)", concepts: ["hidden-graph"] }
+      ],
+      bug: [
+        { id: "b1", q: "A bus stop: people come and go. The most at once is 2, because one leaves at 5, just as another arrives.", src: C`(int From, int To)[] people = { (5, 7), (1, 5), (3, 9) };
+var events = people.SelectMany(p => new[] { (Time: p.From, Change: +1), (Time: p.To, Change: -1) })
+                   .OrderBy(e => e.Time);
+int on = 0, most = 0;
+foreach (var e in events) most = Math.Max(most, on += e.Change);
+Console.WriteLine(most);`, out: "2", fixedText: "prints 2", why: "For equal times OrderBy keeps the order of the list, and there the arrival at 5 stands first. Add ThenBy(e => e.Change): the −1 then comes before the +1.", concepts: ["event-sweep"] },
+        { id: "b2", q: "The longest STRETCH of days in a row with more than 2 hours of work. In 3 4 1 5 6 7 0 it is 3.", src: C`int[] hours = { 3, 4, 1, 5, 6, 7, 0 };
+int longest = hours.Count(h => h > 2);
+Console.WriteLine(longest);`, out: "3", fixedText: "prints 3", why: "\"Stretch\" is the clue: in a row, no gaps. Count the days while they last, and go back to 0 when one fails.", concepts: ["pattern-clues"] }
+      ]
+    },
+    flashcards: [
+      ["Which five things do you say aloud when you attack a problem?", "The pattern you guess, the slow answer, its cost, where the waste is, and the better answer."],
+      ["\"For every item, the next larger one\": which pattern?", "A stack of items still waiting; each new item answers the smaller ones on top."],
+      ["\"How many at the same time?\": which pattern?", "Turn starts into +1 and ends into −1, sort by time, and keep a running count."],
+      ["\"The fewest moves\", every move equal: which pattern?", "Breadth-first search, with situations as vertices and moves as edges."],
+      ["Why is the stack method for \"next larger\" O(n), with a loop in a loop?", "Each item is pushed once and popped at most once, so the inner loop runs at most n times in all."],
+      ["What is a monotonic stack?", "A stack whose values only go one way from bottom to top, because the ones that break the order are popped first."],
+      ["In a sweep an end and a start fall at the same time. What must you decide?", "Which comes first: the problem says whether the place is free at that very moment."],
+      ["When should BFS mark a vertex as seen?", "When it joins the queue. Marked on leaving, it can join many times."],
+      ["What is amortised cost?", "The cost of a whole run shared over its steps, not the cost of the worst single step."],
+      ["What do you write down after each problem of the ladder?", "The problem, its pattern, and the words that should have told you."]
+    ],
+    quiz: [
+      { q: "\"For each student in a queue, how many people stand between them and the next **taller** person behind?\" Which pattern?", opts: ["a sliding window of fixed size", "a stack of people still waiting", "a topological sort of the queue", "a heap with the tallest on top"], ans: 1, why: "\"The next taller one\", for every item: each person waits until somebody taller answers." },
+      { q: "\"A robot turns or steps, one second each. What is the shortest time to the door?\" What is a **vertex** here?", opts: ["each square of the floor alone", "each turn or step that it makes", "a square together with a direction", "each second that passes by"], ans: 2, why: "What the robot can do next depends on where it is and which way it faces, so the situation needs both." },
+      { q: "Entries may be **negative**. You want the longest stretch with sum K. Why not a sliding window?", opts: ["the window would need too much memory", "a longer stretch may have a smaller sum", "windows need the input to be sorted", "the sum could overflow an int"], ans: 1, why: "The window relies on the sum growing with each new entry; negatives break that." },
+      { q: "In a sweep of 1,000 lessons, what costs most?", opts: ["turning the lessons into events", "keeping the running count", "remembering the largest count", "sorting the 2,000 events"], ans: 3, why: "Sorting is O(n log n); the other parts take one step for each event." },
+      { q: "An interviewer says: \"n is at most 18.\" What does that hint at?", opts: ["trying every subset", "sorting, then two pointers", "one pass with a dictionary", "a table with 18 rows and a huge limit"], ans: 0, why: "2 to the power 18 is about 262,000: trying everything is affordable." }
+    ]
+  });
+  K.add({ tasks: {
+    "D3.15-taller": { lesson: "D3.15", title: "Who is taller, and in front?", tier: "core", minutes: 20, concepts: ["waiting-stack", "pattern-clues"],
+      statement: ["People stand in a queue. Read their heights in one line, the front of the queue first. For each person print the **height of the nearest person in front** who is taller, or `-` when nobody in front is. Separate the answers by spaces.", "Budget: add 1 to `looks` each time you compare two heights. Then print `within budget` when `looks` is at most 2 × the number of people, otherwise `over budget`. The last test is a queue of 4,000 in which each person is taller than the one in front.", "Say the pattern before you open the first hint."],
+      starter: C`int[] heights = (Console.ReadLine() ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(int.Parse).ToArray();
+long looks = 0;
+
+// your walk through the queue
+
+Console.WriteLine(looks <= 2L * heights.Length ? "within budget" : "over budget");
+`,
+      examples: [{ stdin: "170 165 180 160 175 158", out: "- 170 - 180 180 175\nwithin budget" }],
+      hidden: [{ stdin: "150", out: "-\nwithin budget" }, { stdin: "170 170 165 170", out: "- - 170 -\nwithin budget" }, { stdin: "190 180 170 160", out: "- 190 180 170\nwithin budget" }, { stdin: Array.from({ length: 4000 }, function (_, i) { return i + 1; }).join(" "), out: Array.from({ length: 4000 }, function () { return "-"; }).join(" ") + "\nwithin budget" }],
+      rules: [uses(/looks\s*(\+\+|\+=)|\+\+\s*looks/, "Count the comparisons in looks.")],
+      hints: ["Who can still be an answer for people further back? Somebody shorter, or as tall, standing in front of a taller person cannot. Keep the others on a stack.", "For each height h: while the stack is not empty and its top is <= h, pop it. The top that is left is the answer, or - if the stack is empty. Then push h.", "Count one look for each comparison: while (waiting.Count > 0) { looks++; if (waiting.Peek() > h) break; waiting.Pop(); }"],
+      answer: C`int[] heights = (Console.ReadLine() ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(int.Parse).ToArray();
+long looks = 0;
+
+var candidates = new Stack<int>();    // people who can still be the nearest taller one
+var answers = new List<string>();
+foreach (int h in heights)
+{
+    while (candidates.Count > 0)
+    {
+        looks++;
+        if (candidates.Peek() > h) break;
+        candidates.Pop();
+    }
+    answers.Add(candidates.Count == 0 ? "-" : $"{candidates.Peek()}");
+    candidates.Push(h);
+}
+Console.WriteLine(string.Join(" ", answers));
+
+Console.WriteLine(looks <= 2L * heights.Length ? "within budget" : "over budget");` },
+    "D3.15-busiest": { lesson: "D3.15", title: "The busiest moment", tier: "core", minutes: 25, concepts: ["event-sweep", "pattern-clues"],
+      statement: ["A museum notes when each visitor comes and goes. Read one visitor on each line, `hh:mm hh:mm`, until an empty line. Somebody who leaves at 10:20 is no longer there at 10:20.", "Print the largest number of visitors in the museum at once and from when to when it **first** had that many: `3 from 10:05 to 10:20`. If nobody came print `empty`. Everybody stays for at least a minute."],
+      starter: C`var visits = new List<(int From, int To)>();
+string? line;
+while ((line = Console.ReadLine()) is not null && line != "")
+{
+    string[] p = line.Split(' ');
+    visits.Add((Minutes(p[0]), Minutes(p[1])));
+}
+
+static int Minutes(string hhmm) => int.Parse(hhmm[..2]) * 60 + int.Parse(hhmm[3..]);
+static string Clock(int minutes) => $"{minutes / 60:D2}:{minutes % 60:D2}";
+`,
+      examples: [{ stdin: "09:30 10:20\n10:00 11:00\n10:05 10:45", out: "3 from 10:05 to 10:20" }],
+      hidden: [{ stdin: "", out: "empty" }, { stdin: "09:00 10:00\n10:00 11:00", out: "1 from 09:00 to 11:00" }, { stdin: "09:00 10:00\n09:00 10:00\n10:00 10:30\n12:00 13:00\n12:30 12:45", out: "2 from 09:00 to 10:00" }, { stdin: "09:00 12:00\n09:30 10:00\n10:00 10:30\n11:00 11:30", out: "2 from 09:30 to 10:30" }, { stdin: "08:15 08:16", out: "1 from 08:15 to 08:16" }],
+      hints: ["\"At once\": turn each visit into two events, +1 when somebody comes and -1 when somebody goes, and walk through them in order of time.", "Several events can share a minute. Add up all the changes of one minute first (a SortedDictionary<int, int> from minute to change does it), and only then look at the count.", "Going through the minutes in order: when the count rises above the most so far, remember the new most and its start, and that its end is not known yet. At the first later minute where the count is different from the most, that is the end."],
+      answer: C`var visits = new List<(int From, int To)>();
+string? line;
+while ((line = Console.ReadLine()) is not null && line != "")
+{
+    string[] p = line.Split(' ');
+    visits.Add((Minutes(p[0]), Minutes(p[1])));
+}
+
+var changes = new SortedDictionary<int, int>();    // minute → how many more, or fewer
+foreach (var (from, to) in visits)
+{
+    changes[from] = changes.GetValueOrDefault(from) + 1;
+    changes[to] = changes.GetValueOrDefault(to) - 1;
+}
+
+int inside = 0, most = 0, start = 0, end = -1;
+foreach (var (minute, change) in changes)
+{
+    inside += change;
+    if (inside > most) (most, start, end) = (inside, minute, -1);
+    else if (inside < most && end < 0) end = minute;
+}
+Console.WriteLine(most == 0 ? "empty" : $"{most} from {Clock(start)} to {Clock(end)}");
+
+static int Minutes(string hhmm) => int.Parse(hhmm[..2]) * 60 + int.Parse(hhmm[3..]);
+static string Clock(int minutes) => $"{minutes / 60:D2}:{minutes % 60:D2}";` },
+    "D3.15-jugs": { lesson: "D3.15", title: "Two jugs", tier: "stretch", minutes: 35, concepts: ["hidden-graph", "pattern-clues"],
+      statement: ["You have two empty jugs, a tap and a sink, and no marks on the jugs. In one move you may **fill** a jug to the top, **empty** a jug, or **pour** one jug into the other until the first is empty or the second is full.", "Read three whole numbers from one line: the sizes of the two jugs in litres, and a target. Print the fewest moves after which one of the jugs holds exactly the target, or `impossible`.", "Say what a vertex is before you code. The last tests have jugs of about 100 litres."],
+      starter: C`int[] input = (Console.ReadLine() ?? "").Split(' ').Select(int.Parse).ToArray();
+int sizeA = input[0], sizeB = input[1], target = input[2];
+`,
+      examples: [{ stdin: "3 5 4", out: "6" }, { stdin: "6 4 3", out: "impossible" }],
+      hidden: [{ stdin: "3 5 0", out: "0" }, { stdin: "7 2 7", out: "1" }, { stdin: "3 5 1", out: "4" }, { stdin: "2 3 5", out: "impossible" }, { stdin: "97 89 48", out: "22" }, { stdin: "100 90 55", out: "impossible" }],
+      rules: [uses(/Queue<|Queue\s*\(/, "Explore step by step with a queue.", "queue")],
+      hints: ["\"The fewest moves\", all alike: BFS. A vertex is a whole situation: how much is in A and how much is in B. The start is (0, 0).", "From (a, b) there are six moves: (sizeA, b), (a, sizeB), (0, b), (a, 0), and two for pouring.", "Pouring A into B moves int p = Math.Min(a, sizeB - b): the new situation is (a - p, b + p). Keep Dictionary<(int, int), int> moves and use TryAdd when you enqueue."],
+      answer: C`int[] input = (Console.ReadLine() ?? "").Split(' ').Select(int.Parse).ToArray();
+int sizeA = input[0], sizeB = input[1], target = input[2];
+
+var moves = new Dictionary<(int A, int B), int> { [(0, 0)] = 0 };
+var queue = new Queue<(int A, int B)>([(0, 0)]);
+while (queue.TryDequeue(out var now))
+{
+    var (a, b) = now;
+    if (a == target || b == target)
+    {
+        Console.WriteLine(moves[now]);
+        return;
+    }
+    int toB = Math.Min(a, sizeB - b), toA = Math.Min(b, sizeA - a);
+    foreach (var next in new[] { (sizeA, b), (a, sizeB), (0, b), (a, 0), (a - toB, b + toB), (a + toA, b - toA) })
+        if (moves.TryAdd(next, moves[now] + 1)) queue.Enqueue(next);
+}
+Console.WriteLine("impossible");` }
+  }, cards: {
+    "uD315-name": { title: "Name the pattern", lesson: "D3.15", concepts: ["pattern-clues"], kind: "command",
+      vary: function (r) {
+        var q = pick(r, [
+          ["The longest stretch of days in a row whose rain adds up to at most 50 mm. Rain is never negative. Which pattern?", "sliding window", ["^(a |the )?(sliding )?windows?$", "^two pointers$"], "rain in a stretch of days"],
+          ["For every house, the next house along the street that is higher. Which structure holds the houses that wait?", "stack", ["^(a |the )?(monotonic )?stack$"], "the next higher house"],
+          ["The fewest moves that solve a sliding puzzle. Every move counts as one. Which search?", "breadth-first search", ["^(bfs|breadth[ -]first([ -]search)?)$"], "the fewest moves in a puzzle"],
+          ["An order for twelve jobs in which no job comes before one it needs. Which algorithm?", "topological sort", ["^(a |the )?topological (sort|order)(ing)?$"], "jobs that need other jobs"],
+          ["Roads open one by one. After each, are towns A and B joined yet? Which structure?", "union-find", ["^union[ -]?find$", "^disjoint[ -]sets?$"], "roads that open one by one"],
+          ["In how many ways can stamps of 3p, 5p and 9p make 40p? Which method?", "dynamic programming", ["^(dynamic programming|dp|a table|memoisation|memoization)$"], "stamps that make 40p"],
+          ["Print jobs keep arriving, and the shortest one is always printed next. Which structure?", "heap", ["^(a |the )?((min[ -]?)?heap|priority queue)$"], "the shortest print job next"],
+          ["All words of a dictionary that begin with the letters typed so far. Which structure?", "trie", ["^(a |the )?(trie|prefix tree)$"], "words for the letters typed so far"]
+        ]);
+        return { prompt: q[0], label: q[3], params: [], answer: q[1], accept: q[2], ci: true, hint: "Look for the word that decides: in a row, next, fewest, needs, joined, how many ways, always the shortest, begin with." };
+      } },
+    "uD315-stack": { title: "Who answers whom?", lesson: "D3.15", concepts: ["waiting-stack"], kind: "predict",
+      vary: function (r, n) {
+        var xs = [], up = n % 2 === 0; while (xs.length < 6) { var v = 1 + r(20); if (xs.indexOf(v) < 0) xs.push(v); }
+        return { prompt: "What does this print?", label: up ? "days until a larger number" : "days until a smaller number", params: [],
+          src: "int[] xs = { " + xs.join(", ") + " };\nint[] wait = new int[6];\nvar open = new Stack<int>();\nfor (int i = 0; i < 6; i++)\n{\n    while (open.Count > 0 && xs[open.Peek()] " + (up ? "<" : ">") + " xs[i])\n    {\n        int j = open.Pop();\n        wait[j] = i - j;\n    }\n    open.Push(i);\n}\nConsole.WriteLine(string.Join(\" \", wait));",
+          hint: "For each number look right for the first " + (up ? "larger" : "smaller") + " one, and count the places. None: 0." };
+      } },
+    "uD315-most": { title: "The most at once", lesson: "D3.15", concepts: ["event-sweep"], kind: "write",
+      vary: function (r, n) {
+        var free = n % 2 === 0, what = pick(r, [["boats", "berths"], ["cars", "spaces"], ["calls", "lines"]]);
+        var most = function (xs) { var m = 0; xs.forEach(function (a) { var c = xs.filter(function (b) { return b[0] <= a[0] && (free ? a[0] < b[1] : a[0] <= b[1]); }).length; if (c > m) m = c; }); return String(m); };
+        var line = function (xs) { return xs.map(function (x) { return x[0] + "-" + x[1]; }).join(" "); };
+        var rnd = []; for (var i = 0; i < 7; i++) { var a = 1 + r(12); rnd.push([a, a + 1 + r(5)]); }
+        var head = "var times = (Console.ReadLine() ?? \"\").Split(' ', StringSplitOptions.RemoveEmptyEntries)\n    .Select(p => p.Split('-')).Select(p => (From: int.Parse(p[0]), To: int.Parse(p[1]))).ToList();\nConsole.WriteLine(Most(times));\n";
+        return { prompt: "Write `static int Most(List<(int From, int To)> times)`: how many " + what[1] + " do these " + what[0] + " need at most at once? A place is " + (free ? "free again **at** the hour To." : "still taken at the hour To, and free after it.") + " Sort the events; do not compare every pair. The starter calls it.",
+          label: what[0] + (free ? ", free at the end hour" : ", taken in the end hour"), params: [what[1]],
+          starter: head,
+          cases: [[[9, 11], [11, 12]], [[1, 5], [2, 3], [3, 4]], rnd, []].map(function (xs) { return { stdin: line(xs), out: most(xs) }; }),
+          rules: [{ id: "sort", test: function (s) { return /Order|Sort/.test(s); }, msg: "Sort the starts and ends, then walk through them once." }],
+          hint: "+1 at From, -1 at " + (free ? "To. At the same hour the -1 comes first: sorted tuples (time, change) do that." : "To + 1, the first hour it is free. Then sorted tuples (time, change) are right."),
+          answer: head + "\nstatic int Most(List<(int From, int To)> times)\n{\n    var events = times.SelectMany(t => new[] { (t.From, 1), (t.To" + (free ? "" : " + 1") + ", -1) }).Order();\n    int on = 0, most = 0;\n    foreach (var (_, change) in events)\n    {\n        on += change;\n        most = Math.Max(most, on);\n    }\n    return most;\n}" };
+      } },
+    "uD315-graph": { title: "Fewest moves over numbers", lesson: "D3.15", concepts: ["hidden-graph"], kind: "write",
+      vary: function (r) {
+        var k = 2 + r(2), d = 1 + r(3), cap = 200;
+        var bfs = function (a, b) { var s = {}, q = [a]; s[a] = 0; while (q.length) { var n = q.shift(); if (n === b) return String(s[n]); [n * k, n - d].forEach(function (m) { if (m >= 0 && m <= cap && !(m in s)) { s[m] = s[n] + 1; q.push(m); } }); } return "-1"; };
+        var head = "int[] p = (Console.ReadLine() ?? \"\").Split(' ').Select(int.Parse).ToArray();\nConsole.WriteLine(Fewest(p[0], p[1]));\n";
+        return { prompt: "One move turns the number n into n × " + k + " or into n − " + d + ". Write `static int Fewest(int from, int to)`: the fewest moves from one number to the other, or -1. Numbers must stay between 0 and " + cap + ". The starter calls it.",
+          label: "times " + k + " or minus " + d, params: [String(k), String(d)],
+          starter: head,
+          cases: [[3, 7], [5, 5], [0, 4], [4, 150], [10, 1]].map(function (c) { return { stdin: c[0] + " " + c[1], out: bfs(c[0], c[1]) }; }),
+          rules: [{ id: "queue", test: function (s) { return /Queue\s*[<(]/.test(s); }, msg: "Explore the numbers step by step with a Queue<int>." }],
+          hint: "Each number is a vertex. A Dictionary<int, int> from number to moves, and TryAdd when a new one joins the queue.",
+          answer: head + "\nstatic int Fewest(int from, int to)\n{\n    var moves = new Dictionary<int, int> { [from] = 0 };\n    var queue = new Queue<int>([from]);\n    while (queue.TryDequeue(out int n))\n    {\n        if (n == to) return moves[n];\n        foreach (int next in new[] { n * " + k + ", n - " + d + " })\n            if (next is >= 0 and <= " + cap + " && moves.TryAdd(next, moves[n] + 1)) queue.Enqueue(next);\n    }\n    return -1;\n}" };
+      } }
+  } });
 })();
