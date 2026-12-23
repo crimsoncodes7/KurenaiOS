@@ -983,9 +983,9 @@
           { v: "A", t: "Regular or not: six languages", m: 3,
             ctx: "The alphabet of each language is a and b, except in language 6.\n\n| | Language | Regular? |\n|---|---|---|\n| 1 | all strings with aa somewhere in them |  |\n| 2 | {aⁿbaⁿ ∣ n ≥ 0} |  |\n| 3 | {(ab)ⁿ ∣ n ≥ 1} |  |\n| 4 | all strings of at most 100 symbols |  |\n| 5 | {aⁿbᵐ ∣ n > m} |  |\n| 6 | binary numbers that are multiples of 3 |  |",
             q: "Complete the table with Y or N to show which languages are regular.",
-            steps: [["1 is Y: `(a|b)*aa(a|b)*`. 2 is N: the a's after the b must be counted against those before it.", "MP1", "Any two rows correct"],
-              ["3 is Y: `(ab)+`. 4 is Y: a finite set.", "MP2", "Any four rows correct"],
-              ["5 is N: the b's must be compared with a count of the a's that has no limit. 6 is Y: an FSM with three states accepts it, one state for each remainder.", "MP3", "All six rows correct"]],
+            steps: [["1 is Y: `(a|b)*aa(a|b)*`. 2 is N: the a's after the b must be counted against those before it.", "MP1", "One mark for any four rows correct"],
+              ["3 is Y: `(ab)+`. 4 is Y: a finite set.", "MP2", "Two marks for any five rows correct"],
+              ["5 is N: the b's must be compared with a count of the a's that has no limit. 6 is Y: an FSM with three states accepts it, one state for each remainder.", "MP3", "Three marks for all six rows correct"]],
             trap: "Languages 2 and 3 look alike. In (ab)ⁿ the PAIR repeats, so nothing has to be counted." },
           { v: "B", t: "True or false, with a reason", m: 3,
             q: "State whether each statement is true or false and justify each answer.\n\n(i) Every finite set of strings is a regular language.\n\n(ii) If a language can be defined in BNF, it is not regular.\n\n(iii) There are languages that a regular expression can describe but no FSM without output can recognise.",
@@ -1006,8 +1006,8 @@
         variations: [
           { v: "A", t: "Two ways to show it", m: 3,
             q: "The alphabet is x and y. Show that the language of all strings with an even number of x's (including none) is regular.",
-            steps: [["Use one of the two methods: a regular expression built from pairs of x's, or an FSM with two states.", "MP1", "A valid method chosen: a repeated pair of x's, or two states"],
-              ["`y*(xy*xy*)*`", "MP2", "y's may come anywhere, and x's only in pairs", fsm(330, 150, [["E", 90, 90, "sa"], ["O", 240, 90, ""]], [["E", "E", "y", "n"], ["E", "O", "x", 26], ["O", "E", "x", 26], ["O", "O", "y", "n"]])],
+            steps: [["The x's must come in pairs, with any number of y's after each one: `(xy*xy*)*`.", "MP1", "A. an FSM with two states, one for an even and one for an odd number of x's so far"],
+              ["Any number of y's may come first, which completes the expression: `y*(xy*xy*)*`.", "MP2", "A. an FSM with every transition right, and the even state as both the start state and the accepting state", fsm(330, 150, [["E", 90, 90, "sa"], ["O", 240, 90, ""]], [["E", "E", "y", "n"], ["E", "O", "x", 26], ["O", "E", "x", 26], ["O", "O", "y", "n"]])],
               ["The language can be represented by a regular expression (or is accepted by an FSM), so it is regular.", "MP3", "The conclusion, tied to the definition"]],
             methods: [
               { name: "Write a regular expression", rec: true, when: "The strings are built from repeating pieces.", lines: [["Before the first x, any number of y's: `y*`.", ""], ["Then x's in pairs, with y's allowed after each: `(xy*xy*)*`.", "MP1"], ["`y*(xy*xy*)*`", "MP2"], ["It can be represented by a regular expression, so it is regular.", "MP3"]], slip: "`(xx)*y*` forces the two x's to be side by side and misses xyx." },
@@ -1048,9 +1048,9 @@
     practice: [
       [1, 1, "State what is meant by a regular language.", ["A language that can be represented by a regular expression // a language that an FSM will accept (1)"], { arch: "cs.regular-language" }],
       [1, 1, "Give an example of a regular language that has infinitely many strings, as a regular expression.", ["Any regular expression that uses * or + correctly, for example `k+` (1)"], { arch: "cs.regular-language" }],
-      [1, 2, "State whether the language of all strings of 0s and 1s with exactly five symbols is regular, and give a reason.", ["It is regular (1)", "It is finite // `(0|1)(0|1)(0|1)(0|1)(0|1)` describes it // an FSM needs to remember only how many symbols it has read, up to five (1)"], { arch: "cs.regular-language" }],
+      [1, 2, "State whether the set of the twelve English names of the months is a regular language, and give a reason.", ["It is regular (1)", "It is finite // the names can be listed in a regular expression with `|` between them (1)"], { arch: "cs.regular-language" }],
       [2, 2, "The alphabet is 0 and 1. Show that the language of all strings whose last two symbols are different is regular.", ["`(0|1)*` for anything before the last two (1)", "`(0|1)*(01|10)`, so there is a regular expression and the language is regular (1)"], { arch: "cs.regular-proof" }],
-      [2, 2, "A language contains every string of a's followed by b's in which the number of a's is even and the number of b's is even. State whether it is regular and justify your answer.", ["It is regular (1)", "`(aa)*(bb)*` describes it: the two counts are not compared with each other (1)"], { arch: "cs.regular-proof" }],
+      [2, 2, "A language is the set of all strings of a's followed by b's in which the number of a's is even and the number of b's is even. State whether it is regular and justify your answer.", ["It is regular (1)", "`(aa)*(bb)*` describes it: the two counts are not compared with each other (1)"], { arch: "cs.regular-proof" }],
       [2, 3, "State whether each language is regular: (i) palindromes over a and b, (ii) palindromes over a and b that have at most five symbols, (iii) strings over a and b that start and end with the same symbol.", ["(i) not regular (1)", "(ii) regular (1)", "(iii) regular (1)"], { arch: "cs.regular-language" }],
       [3, 3, "Explain why the language of strings over a and b that have more a's than b's cannot be accepted by any FSM.", ["The machine would have to remember how far the number of a's is ahead of or behind the number of b's (1)", "This difference has no limit (1)", "An FSM has a finite number of states, so it cannot remember every possible difference (1)"], { arch: "cs.not-regular" }],
       [3, 3, "A programming language allows comments that open with { and close with }. In version 1 a comment may not contain another comment. In version 2 comments may be nested to any depth. Explain for which version a regular expression can recognise a whole comment.", ["Version 1 only (1)", "In version 1 the machine needs to remember only whether it is inside a comment, so a finite number of states is enough (1)", "In version 2 it must count how many comments are open, which has no limit, so the language is not regular (1)"], { arch: "cs.not-regular" }]
