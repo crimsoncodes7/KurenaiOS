@@ -770,7 +770,7 @@
       ]
     }, {
       id: "m.inequality-fraction", title: "Solve an inequality with $x$ in a denominator", match: "inequalit.*(fraction|denominator|reciprocal)",
-      rules: ["Never multiply an inequality by $x$ or $x - 2$: you do not know its sign.",
+      rules: ["Do not multiply an inequality by $x$ or $x - 2$ unless the question fixes its sign. If it could be negative, the inequality might have to turn round.",
         "Multiply by the **square** of the denominator, which is positive, bring everything to one side and take out the common factor. Do not expand.",
         "Or sketch both sides, find where they meet, and read off where one graph is above the other.",
         "The value that makes the denominator zero is always excluded, even when the sign is $\\le$ or $\\ge$."],
