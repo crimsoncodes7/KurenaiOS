@@ -1182,7 +1182,7 @@ string Find(string x)
     return x;
 }` },
     "D3.7-map": { lesson: "D3.7", title: "Houses on a map", tier: "core", minutes: 30, concepts: ["prim", "cut-rule"],
-      statement: ["Each house stands at a point (x, y) of a town with a square grid of streets. A cable between two houses follows the streets, so its length is |x₁ − x₂| + |y₁ − y₂|. Any two houses may be linked.", "Set `total` to the least length of cable that joins all houses, and `longest` to the longest single cable in it. The hidden case has 900 houses, and so 404,550 possible cables. A method that looks through all of them again for each new house cannot finish."],
+      statement: ["Each house stands at a point (x, y) of a town with a square grid of streets. A cable between two houses follows the streets, so its length is |x₁ − x₂| + |y₁ − y₂|. Any two houses may be linked.", "Set `total` to the least length of cable that joins all houses, and `longest` to the longest single cable in it. The hidden case has 600 houses, and so 179,700 possible cables. A method that looks through all of them again for each new house cannot finish."],
       starter: C`var houses = Read();
 int total = 0, longest = 0;
 
@@ -1208,7 +1208,7 @@ static (int X, int Y)[] Read()
 }
 ` + GEN,
       examples: [{ stdin: "0 0\n4 1\n1 3\n6 4\n5 0", out: "total 16, longest 5" }],
-      hidden: [{ stdin: "7 7", out: "total 0, longest 0" }, { stdin: "0 0\n0 0\n3 -4", out: "total 7, longest 7" }, { stdin: "0 0\n10 0\n1 0\n9 0\n2 0", out: "total 10, longest 7" }, { stdin: "made 900 5", out: "total 244660, longest 624" }],
+      hidden: [{ stdin: "7 7", out: "total 0, longest 0" }, { stdin: "0 0\n0 0\n3 -4", out: "total 7, longest 7" }, { stdin: "0 0\n10 0\n1 0\n9 0\n2 0", out: "total 10, longest 7" }, { stdin: "made 600 5", out: "total 200005, longest 793" }],
       rules: [],
       hints: ["Prim's with an array suits this. near[i] is the length of the shortest cable from house i to any house that is joined already.", "At the start near[0] is 0 and the others are int.MaxValue. Each round: find the house outside with the smallest near, join it, add its near to total, and compare it with longest.", "Then only the new house can make things better: near[i] = Math.Min(near[i], distance from the new house to i)."],
       answer: C`var houses = Read();
@@ -2059,6 +2059,725 @@ static (int LastDay, int Fine)[] Read()
         return { prompt: "What does this print?", label: "coins " + c.join(", ") + " for " + sum, params: [],
           src: "int[] coins = { " + c.slice().reverse().join(", ") + " };\nint left = " + sum + ";\nvar largestFirst = new List<int>();\nforeach (int coin in coins)\n    while (left >= coin) { left -= coin; largestFirst.Add(coin); }\nConsole.Write($\"{string.Join(\"+\", largestFirst)}: {largestFirst.Count} coins, \");\n\nint fewest = int.MaxValue;\nfor (int big = 0; big * coins[0] <= " + sum + "; big++)\n    for (int middle = 0; big * coins[0] + middle * coins[1] <= " + sum + "; middle++)\n        fewest = Math.Min(fewest, big + middle + " + sum + " - big * coins[0] - middle * coins[1]);\nConsole.WriteLine($\"the fewest is {fewest}\");",
           hint: "First take the largest coin while it fits. Then try fewer of the largest coin, and more of the middle one." };
+      } }
+  } });
+
+  /* ================================================================
+     D3.9 Backtracking
+     ================================================================ */
+  K.add({ concepts: {
+    "try-undo": { name: "Try, go deeper, undo", lesson: "D3.9", about: "one step of a choice at a time, taken back exactly" },
+    "each-set-once": { name: "Each set once", lesson: "D3.9", about: "a start index, and no equal choice twice in one place" },
+    "cut-branches": { name: "Cut a branch early", lesson: "D3.9", about: "turn back as soon as this beginning cannot work" },
+    "tightest-first": { name: "The tightest choice first", lesson: "D3.9", about: "decide first where the fewest options are left" }
+  } });
+  lesson("D3.9", {
+    aqa: "4.4.4.1",
+    notes: [
+      page("The problem it solves"),
+      { ul: [
+        "Four queens go on a 4 × 4 board. A queen attacks along its row, its column and both diagonals. Place all four so that **none attacks another**.",
+        "There is no rule for the best next step, so greedy does not help (D3.8). You have to **try**.",
+        "The plain way makes every complete board and then checks it. It finds out very late that the first two queens attack each other."
+      ] },
+      run("brute", "one queen in each row, every way, checked at the end", C`foreach (int n in new[] { 4, 5, 6 })
+{
+    var col = new int[n];                         // col[r] is the column of the queen in row r
+    int boards = 0, good = 0;
+    Fill(0);
+    Console.WriteLine($"{n} queens: {boards,6:N0} boards, {good} good");
+
+    void Fill(int row)
+    {
+        if (row == n)
+        {
+            boards++;
+            bool fine = true;
+            for (int a = 0; a < n; a++)
+                for (int b = a + 1; b < n; b++)
+                    if (col[a] == col[b] || Math.Abs(col[a] - col[b]) == b - a) { fine = false; a = n; break; }
+            if (fine) good++;
+            return;
+        }
+        for (int c = 0; c < n; c++) { col[row] = c; Fill(row + 1); }
+    }
+}`),
+      { ul: [ "nⁿ boards. For eight queens that is 16,777,216, and nearly all of them were lost after two or three queens." ] },
+      page("Core idea"),
+      { ul: [
+        "**Backtracking** builds an answer **one step at a time**. It checks each step as it is made. When a step cannot work, or everything after it has been tried, it **takes the step back** and tries the next.",
+        "Three lines do it, in this order: **do** it, **go deeper**, **undo** it."
+      ] },
+      run("core", "each step tried, and each step taken back", C`string letters = "abc";
+var order = new List<char>();
+Go();
+
+void Go()
+{
+    if (order.Count == letters.Length)
+    {
+        Console.WriteLine($"{new string(' ', 2 * order.Count)}found {string.Concat(order)}");
+        return;
+    }
+    foreach (char c in letters)
+    {
+        if (order.Contains(c)) continue;                     // it is used already
+        order.Add(c);                                        // do
+        Console.WriteLine($"{new string(' ', 2 * order.Count - 2)}{c}");
+        Go();                                                // go deeper
+        order.RemoveAt(order.Count - 1);                     // undo
+    }
+}`),
+      { ul: [
+        "Read the output as a **tree**, lying on its side. Each line further in is one step deeper. Each `found` is a leaf.",
+        "There is only **one** list. It grows on the way down and shrinks on the way up. After the undo it is exactly as it was, so the next letter starts from a clean place.",
+        "It is a depth-first search (12.12) in a graph that nobody has drawn: the vertices are the half-made answers."
+      ] },
+      page("Rules"),
+      { h: "Four questions before you write" },
+      { table: { head: ["Question", "Orders of letters", "Queens"], rows: [
+        ["What is **one step**?", "the next letter", "the column of the queen in the next row"],
+        ["Which **options** does it have?", "every letter not used yet", "every column"],
+        ["When is an answer **complete**?", "all letters are used", "every row has its queen"],
+        ["When can I **see** that it cannot work?", "never: every order counts", "the new queen is attacked by one above it"]
+      ] } },
+      { h: "With the check at every step" },
+      run("queens", "the first good board, and how many there are", C`foreach (int n in new[] { 4, 6, 8 })
+{
+    var col = new int[n];
+    int good = 0, placed = 0;
+    string first = "";
+    Place(0);
+    Console.WriteLine($"{n} queens: {good} ways, {placed} queens placed, first {first}");
+
+    void Place(int row)
+    {
+        if (row == n)
+        {
+            good++;
+            if (first == "") first = string.Join(" ", col.Select(c => c + 1));
+            return;
+        }
+        for (int c = 0; c < n; c++)
+        {
+            if (Attacked(row, c)) continue;            // cut: nothing below this can be good
+            col[row] = c;
+            placed++;
+            Place(row + 1);
+        }
+    }
+
+    bool Attacked(int row, int c)
+    {
+        for (int r = 0; r < row; r++)
+            if (col[r] == c || Math.Abs(col[r] - c) == row - r) return true;
+        return false;
+    }
+}`),
+      { ul: [
+        "2,056 queens placed instead of more than sixteen million boards, for the same 92 answers.",
+        "Where is the undo? `col[row] = c` writes over the old value, and rows below are never read. **Overwriting** is an undo as well. If you keep a set of taken columns, you must remove the column again."
+      ] },
+      { table: { head: ["Rule", "Why"], rows: [
+        ["undo **exactly** what you did, in the opposite order", "the next option must start from the same place"],
+        ["a cut may only remove branches that **cannot** hold an answer", "otherwise answers are lost, and nothing tells you"],
+        ["copy an answer when you save it", "the list you are holding goes on changing"],
+        ["\"nothing found\" is a proof only if every option was tried", "D3.16 calls it the difference between *none* and *I stopped*"]
+      ] } },
+      page("Variations"),
+      { h: "Each set once: a start index" },
+      run("choose", "every team of 3 from 5", C`string people = "abcde";
+var team = new List<char>();
+var found = new List<string>();
+Choose(0);
+Console.WriteLine($"{found.Count}: {string.Join(" ", found)}");
+
+void Choose(int from)
+{
+    if (team.Count == 3) { found.Add(string.Concat(team)); return; }
+    for (int i = from; i < people.Length; i++)
+    {
+        team.Add(people[i]);
+        Choose(i + 1);                              // only people further on
+        team.RemoveAt(team.Count - 1);
+    }
+}`),
+      { ul: [ "In a team, the order does not matter: `ab` and `ba` are the same. `from` lets you pick only **further on**, so each team is made once, in the order of the alphabet. Without it you get each team six times." ] },
+      { h: "Spend exactly: sort, and stop early" },
+      run("spend", "all ways to spend exactly 9; two things cost 2", C`int[] price = { 2, 2, 3, 4, 5, 7 };                // sorted
+var chosen = new List<int>();
+Spend(0, 9);
+
+void Spend(int from, int left)
+{
+    if (left == 0) { Console.WriteLine(string.Join(" + ", chosen)); return; }
+    for (int i = from; i < price.Length; i++)
+    {
+        if (price[i] > left) break;                          // and all after it are dearer still
+        if (i > from && price[i] == price[i - 1]) continue;  // the same choice, in the same place
+        chosen.Add(price[i]);
+        Spend(i + 1, left - price[i]);
+        chosen.RemoveAt(chosen.Count - 1);
+    }
+}`),
+      { ul: [
+        "`break`, not `continue`: the prices are sorted, so one that is too dear ends the whole loop.",
+        "The second test skips an equal price **in the same place**. `2 + 2 + 5` still comes, because there the second 2 is one step deeper, where `i == from`."
+      ] },
+      { h: "One answer is enough" },
+      run("first", "true travels all the way up, and nothing is undone", C`string text = "catsanddog";
+string[] words = ["cat", "cats", "and", "sand", "dogs", "dog", "an"];
+var parts = new List<string>();
+Console.WriteLine(Split(0) ? string.Join(" ", parts) : "no");
+
+bool Split(int at)
+{
+    if (at == text.Length) return true;
+    foreach (string w in words)
+    {
+        if (string.CompareOrdinal(text, at, w, 0, w.Length) != 0) continue;
+        parts.Add(w);
+        if (Split(at + w.Length)) return true;     // keep the parts, and stop looking
+        parts.RemoveAt(parts.Count - 1);
+    }
+    return false;
+}`),
+      { h: "Mark a square, and free it again" },
+      run("paths", "every way from corner to corner that enters no square twice", C`foreach (int n in new[] { 2, 3, 4 })
+{
+    var used = new bool[n, n];
+    Console.WriteLine($"{n} x {n}: {Ways(0, 0)}");
+
+    int Ways(int r, int c)
+    {
+        if (r < 0 || c < 0 || r == n || c == n || used[r, c]) return 0;
+        if (r == n - 1 && c == n - 1) return 1;
+        used[r, c] = true;
+        int ways = Ways(r + 1, c) + Ways(r - 1, c) + Ways(r, c + 1) + Ways(r, c - 1);
+        used[r, c] = false;                       // another way may come through here
+        return ways;
+    }
+}`),
+      { ul: [ "In 12.12 a visited square **stayed** visited: the question was *can I get there?* Here the question is about whole ways, so each way needs its own marks. That one line is the difference, and it is the difference between O(n²) and an enormous number." ] },
+      page("Under the hood"),
+      { h: "The pruned tree, counted" },
+      { fig: { items: [{ tree: ["start", ["1", ["3"], ["4", ["2"]]], ["2", ["4", ["1", ["3*"]]]], ["3", ["1", ["4", ["2*"]]]], ["4", ["1", ["3"]], ["2"]]], at: [0, 0], dx: 46, dy: 50, r: 15 }], cap: "Four queens: the column of each row's queen. A branch that ends above the last level was cut. Stars mark the two answers." } },
+      run("count", "how many half-made boards at each depth, for six queens", C`const int n = 6;
+var col = new int[n];
+long[] all = new long[n + 1], pruned = new long[n + 1];
+Go(0, all, check: false);
+Go(0, pruned, check: true);
+Console.WriteLine("queens   all boards   with the check");
+for (int d = 0; d <= n; d++) Console.WriteLine($"{d,4} {all[d],14:N0} {pruned[d],12}");
+Console.WriteLine($"sum {all.Sum(),15:N0} {pruned.Sum(),12}");
+
+void Go(int row, long[] at, bool check)
+{
+    at[row]++;
+    if (row == n) return;
+    for (int c = 0; c < n; c++)
+    {
+        if (check && Enumerable.Range(0, row).Any(r => col[r] == c || Math.Abs(col[r] - c) == row - r)) continue;
+        col[row] = c;
+        Go(row + 1, at, check);
+    }
+}`),
+      { ul: [
+        "Without the check, each level is six times the one before. With it, the tree grows for four levels and then gets **thinner**: 153 half-made boards in place of 55,987.",
+        "**Early cuts are worth the most.** Refusing one queen in row 2 removes that queen and the 6 + 36 + 216 + 1,296 boards below it: 1,555 in one test.",
+        "It is still exponential. Backtracking does not change that; good cuts move the wall further out."
+      ] },
+      { h: "Decide where there is least choice" },
+      run("tight", "eight jobs for eight people; only two can do job 7, and only one job 8", C`string everybody = "abcdefgh";
+string[] canDo = [everybody, everybody, everybody, everybody, everybody, everybody, "ab", "a"];
+Try("in the order given", canDo);
+Try("fewest people first", canDo.OrderBy(who => who.Length).ToArray());
+
+void Try(string how, string[] jobs)
+{
+    var busy = new HashSet<char>();
+    int steps = 0;
+    bool found = Give(0);
+    Console.WriteLine($"{how}: {(found ? "found" : "none")} after {steps:N0} steps");
+
+    bool Give(int job)
+    {
+        if (job == jobs.Length) return true;
+        foreach (char p in jobs[job])
+        {
+            steps++;
+            if (!busy.Add(p)) continue;
+            if (Give(job + 1)) return true;
+            busy.Remove(p);
+        }
+        return false;
+    }
+}`),
+      { ul: [
+        "In the order given, a and b are handed out to jobs that anybody could do. The trouble shows up only at the bottom, seven levels later, again and again.",
+        "**Tightest first** (books say *fail first*): decide where the fewest options are left. A dead end then shows up near the top, where it cuts most.",
+        "In a sudoku, count the options of every empty cell again **before each step**, and take the cell with the fewest. A cell with none sends you back at once."
+      ] },
+      { h: "What it costs" },
+      { table: { head: ["Shape", "Leaves without cuts", "n = 10", "n = 20"], rows: [
+        ["each thing in or out", "2ⁿ", "1,024", "about a million"],
+        ["every order", "n!", "3,628,800", "2.4 × 10¹⁸"],
+        ["n places, n options each", "nⁿ", "10¹⁰", "1.0 × 10²⁶"]
+      ] } },
+      { ul: [ "**Memory is small:** one path, not the tree. The stack is as deep as the number of steps (12.6), and that is rarely more than a hundred." ] },
+      page("Pitfalls"),
+      { h: "Saving a method, not its result — CS1503" },
+      run("pit-group", "ToArray without its brackets", C`var chosen = new List<int> { 1, 2 };
+var found = new List<int[]>();
+found.Add(chosen.ToArray);
+Console.WriteLine(found.Count);`),
+      { h: "Every saved answer is the same, and empty" },
+      run("pit-same", "the list itself was saved, and it went on changing", C`var chosen = new List<int>();
+var found = new List<List<int>>();
+Go(1);
+Console.WriteLine($"{found.Count} answers: {string.Join(" | ", found.Select(f => string.Join(" ", f)))}");
+
+void Go(int from)
+{
+    if (chosen.Count == 2) { found.Add(chosen); return; }        // three times the same list
+    for (int i = from; i <= 3; i++) { chosen.Add(i); Go(i + 1); chosen.RemoveAt(chosen.Count - 1); }
+}`),
+      "Save a copy: `found.Add([.. chosen])`.",
+      { h: "Changing the list you are walking along — InvalidOperationException" },
+      run("pit-modify", "take a name out, go deeper, put it back", C`var left = new List<string> { "ann", "ben" };
+Go("");
+
+void Go(string row)
+{
+    if (left.Count == 0) { Console.WriteLine(row); return; }
+    foreach (string name in left)
+    {
+        left.Remove(name);
+        Go($"{row} {name}");
+        left.Add(name);
+    }
+}`),
+      "Even where the list ends with the same names, it has changed. Loop over `left.ToList()`, or keep the list as it is and mark who is used.",
+      { h: "Forgetting the undo" },
+      run("pit-undo", "a used letter stays used for ever", C`string letters = "abc", row = "";
+var used = new HashSet<char>();
+int found = 0;
+Go();
+Console.WriteLine($"{found} order (6 are possible)");
+
+void Go()
+{
+    if (row.Length == 3) { found++; return; }
+    foreach (char c in letters)
+    {
+        if (!used.Add(c)) continue;
+        row += c;
+        Go();
+        row = row[..^1];                  // the row is put right, the set is not
+    }
+}`),
+      "Write do and undo **at the same time**, one above and one below, and then the call between them.",
+      { h: "A cut that is too eager" },
+      run("pit-cut", "\"too much already\" is wrong when a number can be negative", C`int[] change = { 6, 5, -4 };              // which of these add up to 7?
+Console.WriteLine($"with the cut: {Ways(0, 0, true)}, without: {Ways(0, 0, false)}");
+
+int Ways(int i, int sum, bool cut)
+{
+    if (cut && sum > 7) return 0;
+    if (i == change.Length) return sum == 7 ? 1 : 0;
+    return Ways(i + 1, sum + change[i], cut) + Ways(i + 1, sum, cut);
+}`),
+      "Say why nothing below can work. Here that needs \"what comes only adds\". Test every cut against the search without it.",
+      page("Choosing"),
+      { table: { head: ["The question", "Use"], rows: [
+        ["**every** answer, or whether there is one, with rules that can fail early", "backtracking"],
+        ["the best next step is provably safe", "greedy (D3.8)"],
+        ["only a **count** or a best value, and half-made answers repeat", "a table (D3.11)"],
+        ["the fewest moves", "breadth-first search (12.12)"],
+        ["every subset of about 20 things, no cuts", "a loop over bits (D3.10)"]
+      ] } },
+      page("Connections"),
+      { ul: [
+        "**Back:** 12.6 stack frames; 12.12 depth-first search; D3.3 the trie, which tells a word search at once that no word goes on like this.",
+        "**Next:** D3.10 keeps \"who is used\" in one integer; D3.11 remembers half-made answers that come back; D3.16 puts a whole timetable together this way.",
+        "**AQA:** 4.4.4.1 is about how the time grows, and exponential time is what you see here. The method itself goes beyond the specification."
+      ] },
+      page("Good practice"),
+      { ul: [
+        "Get the plain search right first. Then add **one** cut at a time, and check that the answers stay the same.",
+        "Count the steps. A cut that does not lower the count is only extra code.",
+        "Check **before** you go deeper, not at the top of the next call. It saves a call for each refusal.",
+        "Give it a limit of steps when the input is not yours, and say \"I stopped\" when it is reached."
+      ] },
+      page("Practise"),
+      { ul: [ "**Tasks:** *Spend it exactly*, *A row of friends*, *Find the word* and *Sudoku*." ] },
+      page("Quick reference"),
+      run("qr", "do, go deeper, undo", C`var row = new List<int>();
+int[] items = { 1, 2, 3 };
+Go(0);
+
+void Go(int from)
+{
+    Console.Write($"[{string.Join(",", row)}] ");
+    for (int i = from; i < items.Length; i++)
+    {
+        row.Add(items[i]);
+        Go(i + 1);
+        row.RemoveAt(row.Count - 1);
+    }
+}`),
+      { ul: [
+        "One step, its options, when complete, when hopeless.",
+        "Do, go deeper, undo exactly.",
+        "Sets: go on from i + 1. Equal values: skip them in the same place.",
+        "Cut early, and only what cannot work. Tightest choice first.",
+        "Save a copy. Exponential in time, small in memory."
+      ] },
+      { table: { head: ["Error", "Means", "Page"], rows: [
+        ["CS1503", "a method was passed without its `()`", "Pitfalls"],
+        ["InvalidOperationException", "the list changed under its own `foreach`", "Pitfalls"]
+      ] } }
+    ],
+    practice: {
+      predict: [
+        { id: "p1", src: C`string row = "";
+Go(1);
+Console.WriteLine();
+
+void Go(int from)
+{
+    if (row.Length == 2) { Console.Write($"{row} "); return; }
+    for (int i = from; i <= 4; i += 1)
+    {
+        row += i;
+        Go(i + 1);
+        row = row[..^1];
+    }
+}`, why: "Every pair with the smaller number first: from 1 come 12, 13 and 14, from 2 come 23 and 24, and from 3 comes 34.", concepts: ["each-set-once", "try-undo"] },
+        { id: "p2", src: C`int calls = 0;
+Go(0, 5);
+Console.WriteLine(calls);
+
+void Go(int from, int left)
+{
+    calls++;
+    int[] price = { 2, 3, 4 };
+    for (int i = from; i < price.Length; i++)
+    {
+        if (price[i] > left) break;
+        Go(i + 1, left - price[i]);
+    }
+}`, why: "The start, then 2, 3 and 4, and under 2 the 3. Under 3 only 2 is left, and 4 is too dear. That makes five calls.", concepts: ["cut-branches"] },
+        { id: "p3", src: C`string[] canDo = ["abc", "a", "ab"];
+foreach (string jobs in canDo.OrderBy(j => j.Length)) Console.Write($"{jobs} ");
+var busy = new HashSet<char>();
+int tries = 0;
+foreach (string job in canDo.OrderBy(j => j.Length))
+    foreach (char p in job)
+    {
+        tries++;
+        if (busy.Add(p)) break;
+    }
+Console.WriteLine($"{tries} {string.Concat(busy)}");`, why: "Tightest first: a takes the first job in 1 try. For ab, a is busy and b is free: 2 tries. For abc, the third try finds c. 1 + 2 + 3 = 6, and nothing had to be taken back.", concepts: ["tightest-first"] }
+      ],
+      fill: [
+        { id: "f1", q: "Fill the gap with the undo.", src: C`var used = new bool[3];
+string row = "";
+Go();
+Console.WriteLine();
+
+void Go()
+{
+    if (row.Length == 3) { Console.Write($"{row} "); return; }
+    for (int i = 0; i < 3; i++)
+    {
+        if (used[i]) continue;
+        used[i] = true;
+        row += i;
+        Go();
+        row = row[..^1];
+        @@;
+    }
+}`, out: "012 021 102 120 201 210", answer: "used[i] = false", concepts: ["try-undo"] },
+        { id: "f2", q: "The numbers are sorted. Fill the gap so that each different pair with the sum 6 is printed once.", src: C`int[] xs = { 1, 3, 3, 3, 5 };
+var pair = new List<int>();
+Go(0, 6);
+
+void Go(int from, int left)
+{
+    if (pair.Count == 2) { if (left == 0) Console.WriteLine(string.Join(" ", pair)); return; }
+    for (int i = from; i < xs.Length; i++)
+    {
+        if (@@ && xs[i] == xs[i - 1]) continue;
+        pair.Add(xs[i]);
+        Go(i + 1, left - xs[i]);
+        pair.RemoveAt(pair.Count - 1);
+    }
+}`, out: "1 5\n3 3", answer: "i > from", concepts: ["each-set-once"] }
+      ],
+      bug: [
+        { id: "b1", q: "It should count the ways to seat 3 people in a row: 6.", src: C`string[] names = { "ann", "ben", "cy" };
+var row = new List<string>();
+int ways = 0;
+Go();
+Console.WriteLine(ways);
+
+void Go()
+{
+    if (row.Count == 3) { ways++; return; }
+    foreach (string n in names)
+    {
+        if (row.Contains(n)) continue;
+        row.Add(n);
+        Go();
+    }
+}`, out: "6", fixedText: "prints 6", why: "Nobody ever stands up again. After Go() the last name must leave the row: row.RemoveAt(row.Count - 1).", concepts: ["try-undo"] },
+        { id: "b2", q: "The prices are not sorted. It should print 2: 5 + 1 and 4 + 2.", src: C`int[] price = { 5, 4, 1, 2 };
+Console.WriteLine(Ways(0, 6));
+
+int Ways(int from, int left)
+{
+    if (left == 0) return 1;
+    int ways = 0;
+    for (int i = from; i < price.Length; i++)
+    {
+        if (price[i] > left) break;
+        ways += Ways(i + 1, left - price[i]);
+    }
+    return ways;
+}`, out: "2", fixedText: "prints 2", why: "break says that everything after a dear price is dearer still. That is true only when the prices are sorted. Sort them first, or write continue.", concepts: ["cut-branches"] }
+      ]
+    },
+    flashcards: [
+      ["What are the three steps of backtracking for each option?", "Do it, go deeper, undo it."],
+      ["Why must the undo be exact?", "The next option must start from the same place. Whatever is left behind spoils every later branch."],
+      ["How do you make each set only once, whatever the order?", "Pass a start index, and choose only from items further on."],
+      ["Equal items give equal answers. How do you skip them?", "Sort, and in one loop skip an item equal to the one before it: i > from and x[i] == x[i − 1]."],
+      ["When may you cut a branch?", "When you can say why nothing below it can be an answer."],
+      ["Why are early cuts worth the most?", "The whole subtree under the cut disappears, and near the top a subtree is huge."],
+      ["What does \"tightest choice first\" mean?", "Decide next where the fewest options are left, so that dead ends show up near the top."],
+      ["How much memory does backtracking need?", "Only the current path: as much as the depth of the tree, not its size."],
+      ["Why save a copy of an answer?", "The one list goes on changing. A saved reference would show its last state."],
+      ["How do counting all paths and asking \"can I get there?\" differ?", "For paths, a square is freed again on the way back. For reaching, a visited square stays visited."]
+    ],
+    quiz: [
+      { q: "A search places people in 6 seats and undoes nothing. What will you see?", opts: ["the right answers, only slower", "every answer printed twice", "the first answer, then none", "a stack overflow at once"], ans: 2, why: "After the first full row everybody is still seated, so no other row can be made." },
+      { q: "In a search for sets with the sum 50, all numbers are above 0. Which cut is safe?", opts: ["stop when the sum is above 50", "stop when the set has five numbers", "stop when the sum is below 25", "stop when a number comes twice"], ans: 0, why: "What is added later only makes the sum larger, so it can never come back to 50." },
+      { q: "Each step has 3 options and there are 10 steps. The check refuses one option at the very first step. How much of the tree goes?", opts: ["one branch of the last level", "one step in ten", "half of the tree", "a third of the tree"], ans: 3, why: "Everything under that option disappears: one of three equal parts." },
+      { q: "Why does a sudoku solver look for the empty cell with the fewest options?", opts: ["such a cell is always right", "wrong choices show up sooner", "it uses less memory", "the cells must be filled in order"], ans: 1, why: "With two options you are wrong at most once there, and a cell with none turns you back immediately." },
+      { q: "Which of these does NOT need backtracking?", opts: ["all ways to seat eight people with quarrels", "the first solution of a sudoku", "the smallest number in a long list", "all words hidden in a grid of letters"], ans: 2, why: "One pass finds the smallest. The others build an answer in steps that can fail." }
+    ]
+  });
+  K.add({ tasks: {
+    "D3.9-spend": { lesson: "D3.9", title: "Spend it exactly", tier: "core", minutes: 25, concepts: ["each-set-once", "cut-branches"],
+      statement: ["The first line gives the prices of the things on a shelf, all above 0. Each thing can be bought once, and two things may have the same price. The second line is a sum. Print every way to spend **exactly** that sum.", "Write each way as its prices from the smallest up, separated by spaces, one way a line. Ways that would read the same are printed **once**. The order of the lines: the way with the smaller price in the first place where two differ comes first. Then print `N ways`. The hidden case has 40 things: a search that makes every set cannot finish."],
+      starter: C`int[] price = (Console.ReadLine() ?? "").Split(' ').Select(int.Parse).ToArray();
+int sum = int.Parse(Console.ReadLine() ?? "0");
+`,
+      examples: [{ stdin: "5 2 3 2 7\n7", out: "2 2 3\n2 5\n7\n3 ways" }],
+      hidden: [{ stdin: "4 4 4\n8", out: "4 4\n1 ways" }, { stdin: "5 6\n3", out: "0 ways" }, { stdin: "1 1 1 2 2 3\n4", out: "1 1 2\n1 3\n2 2\n3 ways" }, { stdin: "58 41 23 35 21 32 15 35 28 9 18 66 65 10 55 57 64 29 60 35 38 34 57 24 49 64 66 8 64 30 60 37 49 21 33 51 32 66 10 56\n38", out: "8 9 21\n8 30\n9 29\n10 10 18\n10 28\n15 23\n38\n7 ways" }],
+      rules: [],
+      hints: ["Sort first. Then one method, Spend(int from, int left), with a loop that starts at from.", "If price[i] > left, break: everything after it is dearer. If i > from and the price is the same as the one before, continue.", "left == 0: print the list and count it. Then return, since every price is above 0."],
+      answer: C`int[] price = (Console.ReadLine() ?? "").Split(' ').Select(int.Parse).ToArray();
+int sum = int.Parse(Console.ReadLine() ?? "0");
+
+Array.Sort(price);
+var chosen = new List<int>();
+int ways = 0;
+Spend(0, sum);
+Console.WriteLine($"{ways} ways");
+
+void Spend(int from, int left)
+{
+    if (left == 0)
+    {
+        Console.WriteLine(string.Join(" ", chosen));
+        ways++;
+        return;
+    }
+    for (int i = from; i < price.Length; i++)
+    {
+        if (price[i] > left) break;
+        if (i > from && price[i] == price[i - 1]) continue;
+        chosen.Add(price[i]);
+        Spend(i + 1, left - price[i]);
+        chosen.RemoveAt(chosen.Count - 1);
+    }
+}` },
+    "D3.9-row": { lesson: "D3.9", title: "A row of friends", tier: "core", minutes: 25, concepts: ["try-undo", "cut-branches"],
+      statement: ["The first line names the guests, separated by spaces. Each line after it is a pair, `A B`, who get on. All guests sit in one row, and any two who sit **side by side** must get on.", "Print the first such row in alphabetical order (compare the first seats, then the second, and so on, with `StringComparer.Ordinal`), and then `N rows`, how many there are. A row and the same row read from the other end count as two. If there is none, print `none`. The hidden case has 13 guests: 13! rows are too many to make and check."],
+      starter: C`string[] guests = (Console.ReadLine() ?? "").Split(' ');
+while (Console.ReadLine() is string line && line != "")
+{
+    string[] p = line.Split(' ');
+}
+`,
+      examples: [{ stdin: "dot cal ben ann\nann ben\nben cal\ncal dot\nann cal", out: "ann ben cal dot\n4 rows" }],
+      hidden: [{ stdin: "ann ben cal\nann ben", out: "none" }, { stdin: "zed amy\nzed amy", out: "amy zed\n2 rows" }, { stdin: "solo", out: "solo\n1 rows" }, { stdin: "a b c d e\nc a\nc b\nc d\nd e\nb a", out: "a b c d e\n4 rows" }, { stdin: "ada bo cy dee eli fay gus hal ivy jo kit lou max\ncy lou\nbo kit\nivy jo\neli jo\nfay hal\ncy kit\ncy gus\neli fay\neli gus\nada jo\nada max\nkit lou\ndee max\nhal lou\ngus hal\ndee lou\nivy kit", out: "ada max dee lou cy gus hal fay eli jo ivy kit bo\n10 rows" }],
+      rules: [],
+      hints: ["Sort the guests, so that the first row you complete is the first in the alphabet. Keep the pairs in a HashSet<(string, string)>, both ways round.", "Go(): if the row is full, count it (and keep a copy of the first). Otherwise, for each guest who is not seated and gets on with the last one in the row: seat, Go(), take away.", "The very first seat has no neighbour: anybody may sit there."],
+      answer: C`string[] guests = (Console.ReadLine() ?? "").Split(' ');
+var friends = new HashSet<(string, string)>();
+while (Console.ReadLine() is string line && line != "")
+{
+    string[] p = line.Split(' ');
+    friends.Add((p[0], p[1]));
+    friends.Add((p[1], p[0]));
+}
+
+Array.Sort(guests, StringComparer.Ordinal);
+var row = new List<string>();
+string? first = null;
+int rows = 0;
+Go();
+Console.WriteLine(first is null ? "none" : $"{first}\n{rows} rows");
+
+void Go()
+{
+    if (row.Count == guests.Length)
+    {
+        rows++;
+        first ??= string.Join(" ", row);
+        return;
+    }
+    foreach (string g in guests)
+    {
+        if (row.Contains(g)) continue;
+        if (row.Count > 0 && !friends.Contains((row[^1], g))) continue;
+        row.Add(g);
+        Go();
+        row.RemoveAt(row.Count - 1);
+    }
+}` },
+    "D3.9-word": { lesson: "D3.9", title: "Find the word", tier: "core", minutes: 30, concepts: ["try-undo", "cut-branches"],
+      statement: ["First come the rows of a grid of letters, all of the same length, and then an empty line. After it comes one word a line. A word is in the grid if you can read it by moving up, down, left or right from letter to letter, using **no square twice** for one word.", "For each word print `word yes row,col`, where row and col say in which square the word can begin, counted from 1. If it can begin in several, take the highest row, and in that row the one furthest left. Otherwise print `word no`."],
+      starter: C`var grid = new List<string>();
+while (Console.ReadLine() is string line && line != "") grid.Add(line);
+while (Console.ReadLine() is string word && word != "")
+{
+}
+`,
+      examples: [{ stdin: "tacs\nroeh\ngapt\n\ncat\ngrape\ncoat\nshoe\ntact", out: "cat yes 1,3\ngrape no\ncoat no\nshoe no\ntact no" }],
+      hidden: [{ stdin: "ab\ncd\n\nabdc\nabca\nd", out: "abdc yes 1,1\nabca no\nd yes 2,2" }, { stdin: "aab\naaa\n\naaaaab\naaaaaa\nbaaaaa", out: "aaaaab yes 1,2\naaaaaa no\nbaaaaa yes 1,3" }, { stdin: "xyx\n\nxyx\nyxy", out: "xyx yes 1,1\nyxy no" }],
+      rules: [],
+      hints: ["bool From(int r, int c, int i): can the word from its letter i on be read, starting in square (r, c)?", "Outside the grid, a used square, or the wrong letter: false. The last letter fits: true.", "Mark the square, ask the four neighbours for letter i + 1, and free the square again, whether they answered true or false."],
+      answer: C`var grid = new List<string>();
+while (Console.ReadLine() is string line && line != "") grid.Add(line);
+int rows = grid.Count, cols = grid[0].Length;
+var used = new bool[rows, cols];
+while (Console.ReadLine() is string word && word != "")
+{
+    string where = "no";
+    for (int r = 0; r < rows && where == "no"; r++)
+        for (int c = 0; c < cols && where == "no"; c++)
+            if (From(word, r, c, 0)) where = $"yes {r + 1},{c + 1}";
+    Console.WriteLine($"{word} {where}");
+}
+
+bool From(string word, int r, int c, int i)
+{
+    if (r < 0 || c < 0 || r == rows || c == cols || used[r, c] || grid[r][c] != word[i]) return false;
+    if (i == word.Length - 1) return true;
+    used[r, c] = true;
+    bool found = From(word, r + 1, c, i + 1) || From(word, r - 1, c, i + 1)
+        || From(word, r, c + 1, i + 1) || From(word, r, c - 1, i + 1);
+    used[r, c] = false;
+    return found;
+}` },
+    "D3.9-sudoku": { lesson: "D3.9", title: "Sudoku", tier: "stretch", minutes: 45, concepts: ["tightest-first", "try-undo"],
+      statement: ["The input is a sudoku: nine lines of nine characters, a digit or `.` for an empty cell. Fill it so that every row, every column and every 3 × 3 box holds each digit from 1 to 9 once. No sudoku here has more than one solution. Print the nine finished lines, or `no solution`.", "Always go on with the empty cell that has the **fewest** possible digits. One hidden sudoku is chosen so that filling the cells row by row cannot finish."],
+      starter: C`var cell = new int[9, 9];
+for (int r = 0; r < 9; r++)
+{
+    string line = Console.ReadLine() ?? ".........";
+    for (int c = 0; c < 9; c++) cell[r, c] = line[c] == '.' ? 0 : line[c] - '0';
+}
+`,
+      examples: [{ stdin: "3....1..9\n.2.89...3\n91.3.268.\n....67.42\n.....53..\n4.2..3...\n1..7..9..\n289...43.\n53.42...6", out: "348651279\n726894153\n915372684\n893167542\n671245398\n452983761\n164738925\n289516437\n537429816" }],
+      hidden: [{ stdin: "3....1..9\n.2.89...3\n91.3.268.\n....67.42\n.....53..\n4.2..9...\n1..7..9..\n289...43.\n53.42...6", out: "no solution" }, { stdin: "742861359\n153249687\n869735124\n687352491\n924618735\n315497862\n536974218\n498126573\n271583946", out: "742861359\n153249687\n869735124\n687352491\n924618735\n315497862\n536974218\n498126573\n271583946" }, { stdin: "..2......\n1........\n8...3....\n...3....1\n.24.1...5\n3...9.8.2\n..6.742..\n.98..65.3\n.......4.", out: "742861359\n153249687\n869735124\n687352491\n924618735\n315497862\n536974218\n498126573\n271583946" }],
+      rules: [],
+      hints: ["Three tables of bools say what is taken: row[r, d], col[c, d] and box[b, d], with b = r / 3 * 3 + c / 3. Fill them from the digits that are given.", "bool Solve(): look at every empty cell and count its free digits. Remember the cell with the fewest. No empty cell: true. A cell with no digit: false, at once.", "For each free digit of that cell: write it and mark the three tables; if Solve() is true, return true; else clear the cell and the marks. After the loop, false."],
+      answer: C`var cell = new int[9, 9];
+bool[,] row = new bool[9, 10], col = new bool[9, 10], box = new bool[9, 10];
+for (int r = 0; r < 9; r++)
+{
+    string line = Console.ReadLine() ?? ".........";
+    for (int c = 0; c < 9; c++)
+        if (line[c] != '.') Set(r, c, line[c] - '0', true);
+}
+
+if (!Solve()) { Console.WriteLine("no solution"); return; }
+for (int r = 0; r < 9; r++)
+    Console.WriteLine(string.Concat(Enumerable.Range(0, 9).Select(c => cell[r, c])));
+
+void Set(int r, int c, int d, bool on)
+{
+    cell[r, c] = on ? d : 0;
+    row[r, d] = col[c, d] = box[r / 3 * 3 + c / 3, d] = on;
+}
+
+bool Free(int r, int c, int d) => !row[r, d] && !col[c, d] && !box[r / 3 * 3 + c / 3, d];
+
+bool Solve()
+{
+    int bestR = -1, bestC = -1, fewest = 10;
+    for (int r = 0; r < 9; r++)
+        for (int c = 0; c < 9; c++)
+        {
+            if (cell[r, c] != 0) continue;
+            int options = 0;
+            for (int d = 1; d <= 9; d++) if (Free(r, c, d)) options++;
+            if (options < fewest) (fewest, bestR, bestC) = (options, r, c);
+        }
+    if (bestR < 0) return true;                       // every cell is full
+    for (int d = 1; d <= 9; d++)
+    {
+        if (!Free(bestR, bestC, d)) continue;
+        Set(bestR, bestC, d, true);
+        if (Solve()) return true;
+        Set(bestR, bestC, d, false);
+    }
+    return false;
+}` }
+  }, cards: {
+    "uD39-tree": { title: "In which order do they come?", lesson: "D3.9", concepts: ["try-undo", "each-set-once"], kind: "predict",
+      vary: function (r, n) {
+        var ls = shuffled(r, ["a", "b", "c", "d"]).slice(0, 3 + (n % 2)).join(""), set = r(2) === 0, size = 2;
+        return { prompt: "What does this print?", label: (set ? "pairs" : "orders of two") + " from " + ls, params: [],
+          src: "string letters = \"" + ls + "\", row = \"\";\nGo(0);\nConsole.WriteLine();\n\nvoid Go(int from)\n{\n    if (row.Length == " + size + ") { Console.Write($\"{row} \"); return; }\n    for (int i = " + (set ? "from" : "0") + "; i < letters.Length; i++)\n    {\n        if (row.Contains(letters[i])) continue;\n        row += letters[i];\n        Go(i + 1);\n        row = row[..^1];\n    }\n}",
+          hint: set ? "Only letters further on may follow." : "Any letter that is not in the row yet may follow." };
+      } },
+    "uD39-row": { title: "Do, go deeper, undo", lesson: "D3.9", concepts: ["try-undo"], kind: "write",
+      vary: function (r, n) {
+        var rule = pick(r, [["differ by more than 1", "Math.Abs(a - b) > 1", function (a, b) { return Math.abs(a - b) > 1; }], ["add up to an odd number", "(a + b) % 2 == 1", function (a, b) { return (a + b) % 2 === 1; }], ["differ by at most 2", "Math.Abs(a - b) <= 2", function (a, b) { return Math.abs(a - b) <= 2; }], ["do not add up to a multiple of 3", "(a + b) % 3 != 0", function (a, b) { return (a + b) % 3 !== 0; }]]);
+        var what = pick(r, ["count", "first"]);
+        var f = function (m) { var row = [], k = 0, first = null; var go = function () { if (row.length === m) { k++; first = first || row.join(" "); return; } for (var i = 1; i <= m; i++) { if (row.indexOf(i) >= 0 || (row.length && !rule[2](row[row.length - 1], i))) continue; row.push(i); go(); row.pop(); } }; go(); return what === "count" ? String(k) : (first || "none"); };
+        var head = "int n = int.Parse(Console.ReadLine() ?? \"0\");\n";
+        return { prompt: "Put the numbers 1 to n in a row, each once, so that any two neighbours **" + rule[0] + "**. Print " + (what === "count" ? "how many such rows there are." : "the first such row in the order of a search that tries the smaller number first, separated by spaces, or `none`."),
+          label: "neighbours " + rule[0] + ": " + what, params: [rule[0], what],
+          starter: head,
+          cases: [4, 5, 6, 1].map(function (m) { return { stdin: String(m), out: f(m) }; }),
+          rules: [{ id: "undo", test: function (s) { return /RemoveAt|Remove\(|= false|\[\.\.\^1\]|Pop\(|= 0/.test(s); }, msg: "Take each step back after the deeper call." }],
+          hint: "The row is a list. Try each number that is not in it and suits the last one; add it, go deeper, remove it.",
+          answer: head + "var row = new List<int>();\nint count = 0;\nstring first = \"none\";\nGo();\nConsole.WriteLine(" + what + ");\n\nvoid Go()\n{\n    if (row.Count == n)\n    {\n        if (count++ == 0) first = string.Join(\" \", row);\n        return;\n    }\n    for (int x = 1; x <= n; x++)\n    {\n        if (row.Contains(x) || (row.Count > 0 && !Fits(row[^1], x))) continue;\n        row.Add(x);\n        Go();\n        row.RemoveAt(row.Count - 1);\n    }\n}\n\nstatic bool Fits(int a, int b) => " + rule[1] + ";" };
+      } },
+    "uD39-cut": { title: "Calls with the cut", lesson: "D3.9", concepts: ["cut-branches"], kind: "predict",
+      vary: function (r, n) {
+        var xs = shuffled(r, [1, 2, 3, 4, 5, 6, 7]).slice(0, 4).sort(function (a, b) { return a - b; }), sum = xs[0] + xs[1] + r(4);
+        return { prompt: "What does this print?", label: xs.join(" ") + ", at most " + sum, params: [],
+          src: "int[] price = { " + xs.join(", ") + " };                    // sorted\nint calls = 0, exact = 0;\nGo(0, " + sum + ");\nConsole.WriteLine($\"{calls} calls, {exact} exact\");\n\nvoid Go(int from, int left)\n{\n    calls++;\n    if (left == 0) { exact++; return; }\n    for (int i = from; i < price.Length; i++)\n    {\n        if (price[i] > left) break;\n        Go(i + 1, left - price[i]);\n    }\n}",
+          hint: "Draw the tree. Each call is one choice of prices that is not above " + sum + ", the empty one included." };
+      } },
+    "uD39-tight": { title: "Where do you decide next?", lesson: "D3.9", concepts: ["tightest-first"], kind: "command",
+      vary: function (r) {
+        var rooms = ["red", "blue", "green", "gold"], who = shuffled(r, ["Ann", "Ben", "Cy", "Dee", "Eli"]).slice(0, 4), taken = pick(r, rooms), least = r(4), opts;
+        do {
+          opts = who.map(function (w, i) { return shuffled(r, rooms).slice(0, i === least ? 2 : 3 + r(2)).sort(); });
+          if (opts[least].indexOf(taken) < 0) opts[least][0] = taken;
+        } while (opts[least][0] === opts[least][1]);
+        return { prompt: "Each person needs a room of their own. " + who.map(function (w, i) { return w + ": " + opts[i].join(", "); }).join("; ") + ". The **" + taken + "** room has just been given to somebody else. For whom should the search choose next? Write the name.",
+          label: who.map(function (w, i) { return w + " " + opts[i].map(function (o) { return o.slice(0, 2); }).join("/"); }).join(", ") + ", without " + taken, params: [], answer: who[least], accept: ["^" + who[least] + "$"], ci: true,
+          hint: "Cross out the room that is gone, and count what each person has left. The fewest options come first." };
       } }
   } });
 })();
