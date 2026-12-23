@@ -67,6 +67,7 @@ var BUILD = "";
 var ASSETS = "";   // the fingerprint of sw-assets.json, which lists every other picture and sound
 var STATIC_CACHE = "kos-static-" + VERSION + (BUILD && "-" + BUILD);
 var WAITS = [1000, 3000, 8000, 14000, 14000];   // between the rounds of an install
+var CARRY = { list: 10000, all: 25000, room: 200 * 1024 * 1024 };   // ms for the list and for the whole step; bytes left free for the user's own work
 var RUNTIME_CACHE = "kos-runtime-" + VERSION;
 var SQLITE_CACHE = "kos-sqlite-1.14.2";
 var PDF_CACHE = "kos-pdf-6.3.289-1.17.1";
@@ -161,25 +162,44 @@ async function earlier() {
   return (await caches.keys()).filter(function (n) { return n.indexOf("kos-static-") === 0 && n !== STATIC_CACHE; }).reverse();
 }
 /* what earlier releases kept as it was used (pictures, sound): copied when it
-   is still this release's. Nothing is downloaded for it but the list, and
-   nothing here can fail an install. */
+   is still this release's. Nothing is downloaded for it but the list. It is
+   only a saving, so it never fails an install or holds one up (a list that
+   never answers, `CARRY`), and never takes the room a device has left for
+   what the user saves. */
 async function carry(cache, names) {
+  var added = [], by = Date.now() + CARRY.all;
   try {
+    var room = self.navigator && navigator.storage && navigator.storage.estimate ? await navigator.storage.estimate() : null;
+    if (room && room.quota - room.usage < CARRY.room) return;
     var at = new URL("./", self.location).href, want = {}, n;
     for (n = 0; n < names.length; n++) (await (await caches.match("index.html", { cacheName: names[n] }) ? (await caches.open(names[n])).keys() : [])).forEach(function (q) {
       var u = q.url.indexOf(at) === 0 ? q.url.slice(at.length) : "";
       if (u.indexOf("assets/") === 0 && !FILES[u]) want[u] = 1;
     });
     if (!Object.keys(want).length) return;
-    var res = await fetch("sw-assets.json", { cache: "reload" }), buf = res.ok ? await res.arrayBuffer() : null;
+    var res = await fetch("sw-assets.json", { cache: "reload", signal: AbortSignal.timeout(CARRY.list) }), buf = res.ok ? await res.arrayBuffer() : null;
     if (!buf || await fingerprint(buf) !== ASSETS) return;
     var list = JSON.parse(new TextDecoder().decode(buf));
     for (var u in want) {
+      if (Date.now() > by) return;
       if (!list[u] || await cache.match(u)) continue;
       var ok = await stored(names, u, list[u]);
-      if (ok) await cache.put(u, ok);
+      if (ok) { added.push(u); await cache.put(u, ok); }
     }
-  } catch (err) { /* they are fetched again when they are next used */ }
+  } catch (err) {
+    /* they are fetched again when they are next used; and a full device gets
+       back what this step took */
+    if (err && err.name === "QuotaExceededError") for (var i = 0; i < added.length; i++) await cache.delete(added[i]).catch(function () {});
+  }
+}
+/* is every file of this release in its cache, asked by name? The handle an
+   install holds goes on answering after the cache itself has been deleted
+   (an older worker taking over just then clears the others) */
+async function isWhole() {
+  if (!(await caches.has(STATIC_CACHE))) return false;
+  var kept = {}, at = new URL("./", self.location).href;
+  (await (await caches.open(STATIC_CACHE)).keys()).forEach(function (q) { kept[q.url.slice(at.length)] = 1; });
+  return Object.keys(FILES).every(function (u) { return kept[u]; });
 }
 /* every file of this release or none: what is already right stays (an install
    cut short carries on), the rest is asked for in rounds, twelve at a time */
@@ -213,7 +233,10 @@ async function keepable(req, res) {
 self.addEventListener("install", function (e) {
   e.waitUntil((async function () {
     var cache = await caches.open(STATIC_CACHE);
-    if (FILES) { await installWhole(cache); return; }
+    if (FILES) {
+      for (var go = 0; go < 3; go++) { await installWhole(cache); if (await isWhole()) return; cache = await caches.open(STATIC_CACHE); }
+      throw new Error("Not updated: this release's files were cleared while they were being stored");
+    }
     /* a checkout, not a deploy: nothing to check against */
     var res = await fetch("index.html", { cache: "no-cache" });
     if (!res.ok) throw new Error("shell fetch failed: " + res.status);
@@ -230,8 +253,10 @@ self.addEventListener("install", function (e) {
 
 self.addEventListener("activate", function (e) {
   e.waitUntil((async function () {
-    var names = await caches.keys();
-    await Promise.all(names.map(function (n) {
+    var names = await caches.keys(), mine = names.indexOf(STATIC_CACHE), newer = !!self.registration.installing;
+    await Promise.all(names.map(function (n, i) {
+      /* made after this one while a worker installs: the next release, on its way in */
+      if (newer && mine !== -1 && i > mine && n.indexOf("kos-static-") === 0) return null;
       if (n.indexOf("kos-") === 0 && n.indexOf("kos-csharp-") !== 0 && n.indexOf("kos-python-") !== 0 && n !== STATIC_CACHE && n !== RUNTIME_CACHE && n !== PDF_CACHE && n !== SHARE_INBOX && n !== SQLITE_CACHE) return caches.delete(n);
       return null;
     }));
