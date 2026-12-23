@@ -1175,4 +1175,120 @@
     ]
   };
 
+  /* ================= M8.3 Weight and gravity ================= */
+  L["M8.3"] = {
+    archetypes: [
+      { id: "m.weight", title: "Mass, weight and the value of $g$", match: "weight|gravity",
+        rules: [
+          "Weight is a force: $W = mg$, in newtons, always vertically downwards. Mass is in kilograms and is the same everywhere.",
+          "On another planet or on the Moon, use the value of $g$ given there. Only the weight changes.",
+          "To find $g$ from a dropped object: $s = \\frac{1}{2}gt^2$, so $g = \\frac{2s}{t^2}$.",
+          "With $g = 9.8$ give 2 or 3 significant figures. If the question tells you to use $g = 10$, give 1 or 2."],
+        traps: [
+          {text: "Writing a mass of 5 kg as a force of 5 N."},
+          {text: "Changing the mass when an object is taken to the Moon."},
+          {text: "Giving an answer such as 706.32 N: $g = 9.8$ is only correct to 2 significant figures."}],
+        variations: [
+          { v: "A", t: "The same object on two planets", m: 4,
+            q: "A robot vehicle has mass 900 kg. (a) Find its weight on Earth. (1) (b) On Mars the acceleration due to gravity is 3.7 m s$^{-2}$. Find its weight on Mars. (1) (c) A student says, \"The mass of the vehicle is smaller on Mars.\" Explain whether the student is correct. (2)",
+            steps: [
+              ["(a) $900 \\times 9.8 = 8820$ N", "B1", "Accept 8800"],
+              ["(b) $900 \\times 3.7 = 3330$ N", "B1", "Accept 3300"],
+              ["(c) Not correct: mass is the amount of matter, which does not change", "B1", ""],
+              ["The weight is smaller, because $W = mg$ and $g$ is smaller on Mars", "B1", ""]] },
+          { v: "B", t: "Find the mass, then the local gravity", m: 3,
+            q: "The weight of a hammer is 34.3 N on Earth. On another planet its weight is 13.3 N. Find the acceleration due to gravity on the other planet.",
+            steps: [
+              ["$m = \\frac{34.3}{9.8} = 3.5$ kg", "B1", "The mass links the two planets"],
+              ["$13.3 = 3.5g'$", "M1", "The same mass"],
+              ["$g' = 3.8$ m s$^{-2}$", "A1", ""]],
+            methods: [
+              {name: "Find the mass first", when: "Clear, and the mass is often asked for next", lines: [["$m = 3.5$", "B1"], ["$g' = \\frac{13.3}{3.5}$", "M1 A1"]], rec: true},
+              {name: "Use a ratio", when: "Fast when only $g'$ is wanted", lines: [["$\\frac{g'}{9.8} = \\frac{13.3}{34.3}$", "M1 A1"], ["$g' = 3.8$", "A1"]]}] },
+          { v: "C", t: "Estimate g from an experiment", m: 5,
+            q: "In an experiment a small steel ball is released from rest and falls 2.0 m to the floor in 0.64 seconds. (a) Use these results to estimate the acceleration due to gravity. (3) (b) The experiment is repeated with a table-tennis ball. State, with a reason, how you would expect the estimate to change. (2)",
+            steps: [
+              ["(a) $2.0 = \\frac{1}{2}g \\times 0.64^2$", "M1 A1", "From rest with constant acceleration"],
+              ["$g = 9.8$ m s$^{-2}$", "A1", "awrt 9.8"],
+              ["(b) A smaller estimate", "B1", ""],
+              ["Air resistance is large compared with the weight of a light ball, so its acceleration is less than $g$ and it takes longer to fall", "B1", ""]] }
+        ] },
+      { id: "m.vertical-force", title: "Lifts, ropes and other vertical motion", match: "lift|bucket|balloon|vertical|scales",
+        rules: [
+          "Up, or down: pick the direction of the ACCELERATION as positive. Then $F = ma$ with every vertical force in it.",
+          "Accelerating upwards: the upward force is greater than the weight. Accelerating downwards: it is less.",
+          "Moving up and slowing down is a DOWNWARD acceleration.",
+          "For a person or box in a lift there are two equations to choose from: the whole system (tension, total weight) or the person alone ($R$, own weight).",
+          "Scales show the normal reaction $R$, not the weight."],
+        traps: [
+          {text: "Deciding the sign of $a$ from the direction of motion instead of from whether the speed goes up or down."},
+          {text: "Putting the tension of the cable in the equation for the person: the cable does not touch the person."},
+          {text: "An object released from a rising balloon starts with the upward velocity of the balloon, not from rest."}],
+        variations: [
+          { v: "A", t: "Scales in a lift", m: 5,
+            q: "A person of mass 55 kg stands on scales on the floor of a lift. The scales show that the force of the person on the scales is 484 N. (a) Find the magnitude of the acceleration of the lift and state its direction. (3) (b) Describe the two possible motions of the lift at this moment. (2)",
+            fig: {w: 220, h: 210, items: [{poly: [[75, 78], [145, 78], [145, 130], [75, 130]], fill: "accent", alpha: 0.25, c: "accent", w: 1.6}, {text: [110, 104], t: "55 kg", c: "text", size: 11.5, b: true}, {vec: [[110, 78], [110, 36]], c: "accent", w: 2.2}, {text: [110, 23], t: "484 N", c: "accent", size: 12.5, b: true}, {vec: [[110, 130], [110, 172]], c: "accent2", w: 2.2}, {text: [110, 185], t: "55g", c: "accent2", size: 12.5, b: true}]},
+            steps: [
+              ["(a) $55g - 484 = 55a$", "M1 A1", "$55g = 539 > 484$, so the acceleration is downwards"],
+              ["1.0 m s$^{-2}$ downwards", "A1", "Accept 1; direction needed"],
+              ["(b) Moving down with increasing speed", "B1", ""],
+              ["Moving up with decreasing speed", "B1", "Both have a downward acceleration"]] },
+          { v: "B", t: "A lift and the crate inside it", m: 7,
+            q: "The figure shows a crate of mass 180 kg on the floor of a lift of mass 620 kg. The lift is raised by a vertical cable. (a) When the lift accelerates upwards at 0.75 m s$^{-2}$, find the tension in the cable and the normal reaction between the crate and the floor of the lift. (5) (b) Later the lift is still moving upwards but slows down at 0.5 m s$^{-2}$. Find the tension in the cable now. (2)",
+            fig: {w: 300, h: 190, items: [{line: [[150, 20], [150, 60]], c: "text2", w: 2}, {poly: [[90, 60], [210, 60], [210, 170], [90, 170]], fill: "muted", alpha: 0.08, c: "text2", w: 1.6}, {poly: [[125, 130], [175, 130], [175, 170], [125, 170]], fill: "accent", alpha: 0.25, c: "accent", w: 1.6}, {text: [150, 150], t: "180 kg", c: "text", size: 11.5, b: true}, {text: [150, 82], t: "lift 620 kg", c: "text2", size: 11}]},
+            steps: [
+              ["(a) Whole lift: $T - 800g = 800 \\times 0.75$", "M1 A1", "Total mass 800 kg; $R$ is internal", {w: 420, h: 220, items: [{poly: [[40, 70], [160, 70], [160, 140], [40, 140]], fill: "muted", alpha: 0.12, c: "text2", w: 1.6}, {text: [100, 105], t: "lift + crate", c: "text", size: 11.5, b: true}, {vec: [[100, 70], [100, 30]], c: "accent", w: 2.2}, {text: [100, 17], t: "T", c: "accent", size: 12.5, b: true}, {vec: [[100, 140], [100, 180]], c: "accent2", w: 2.2}, {text: [100, 193], t: "800g", c: "accent2", size: 12.5, b: true}, {vec: [[185, 122], [185, 86]], c: "muted", w: 1.6}, {text: [172, 104], t: "a", c: "muted", size: 12, i: true}, {poly: [[280, 90], [330, 90], [330, 130], [280, 130]], fill: "accent", alpha: 0.25, c: "accent", w: 1.6}, {text: [305, 110], t: "crate", c: "text", size: 11.5, b: true}, {vec: [[305, 90], [305, 50]], c: "text2", w: 2.2}, {text: [305, 37], t: "R", c: "text2", size: 12.5, b: true}, {vec: [[305, 130], [305, 170]], c: "accent2", w: 2.2}, {text: [305, 183], t: "180g", c: "accent2", size: 12.5, b: true}, {vec: [[360, 128], [360, 92]], c: "muted", w: 1.6}, {text: [347, 110], t: "a", c: "muted", size: 12, i: true}], cap: "One diagram for the whole lift, one for the crate alone."}],
+              ["$T = 8440$ N", "A1", "Accept 8400"],
+              ["Crate: $R - 180g = 180 \\times 0.75$", "M1", "Only the crate"],
+              ["$R = 1900$ N", "A1", "1900 or 1899"],
+              ["(b) $T - 800g = 800 \\times (-0.5)$", "M1", "Slowing down on the way up: downward acceleration"],
+              ["$T = 7440$ N", "A1", "Accept 7400"]] },
+          { v: "C", t: "The greatest safe acceleration", m: 6,
+            q: "A load of mass 130 kg is raised from rest by a vertical rope. The rope breaks if its tension is greater than 1500 N. (a) Find the greatest possible upward acceleration of the load. (3) (b) Find the least time in which the load can be raised 10 m, assuming that it does not have to stop at the top. (3)",
+            steps: [
+              ["(a) $1500 - 130g = 130a$", "M1 A1", "Use the greatest tension"],
+              ["$a = 1.7$ m s$^{-2}$", "A1", "1.7 or 1.74"],
+              ["(b) $10 = \\frac{1}{2} \\times 1.738\\ldots t^2$", "M1 A1ft", "Unrounded value of $a$"],
+              ["$t = 3.4$ s", "A1", "3.4 or 3.39"]] },
+          { v: "D", t: "Slowing down in water", m: 5,
+            q: "A diver of mass 70 kg enters the water moving vertically downwards with speed 12 m s$^{-1}$. The total upward force of the water on her has constant magnitude 1106 N. (a) Find the magnitude of her deceleration. (3) (b) Find the greatest depth she reaches. (2)",
+            steps: [
+              ["(a) $1106 - 70g = 70a$", "M1 A1", "Up positive: the acceleration is upwards"],
+              ["6.0 m s$^{-2}$", "A1", "Accept 6"],
+              ["(b) $0 = 12^2 - 2 \\times 6s$", "M1", ""],
+              ["$s = 12$ m", "A1", ""]],
+            trap: "$1106 = 70a$ leaves out the weight, which still acts in the water." }
+        ] }
+    ],
+    practice: [
+      [1, 2, "A camera has mass 2.5 kg. Find its weight on Earth and its weight on the Moon, where the acceleration due to gravity is 1.62 m s$^{-2}$.",
+        ["B1: 25 N (25 or 24.5)", "B1: 4.05 N (4.05 or 4.1)"], {arch: "m.weight"}],
+      [1, 3, "A bucket of total mass 12 kg is raised vertically by a light rope with acceleration 0.3 m s$^{-2}$. Find the tension in the rope.",
+        ["M1: $T - 12g = 12 \\times 0.3$", "A1: correct equation", "A1: 120 N (120 or 121)"], {arch: "m.vertical-force"}],
+      [2, 5, "A passenger of mass 64 kg stands in a lift. Find the magnitude of the force of the floor of the lift on the passenger when the lift is moving", [], { parts: [
+        [2, "upwards with acceleration 1.2 m s$^{-2}$,", ["M1: $R - 64g = 64 \\times 1.2$", "A1: 700 N (700 or 704)"]],
+        [1, "downwards at a constant speed of 3 m s$^{-1}$,", ["B1: 630 N (630 or 627)"]],
+        [2, "upwards while slowing down at 1.6 m s$^{-2}$.", ["M1: $R - 64g = -64 \\times 1.6$", "A1: 520 N (520 or 525)"]]],
+        arch: "m.vertical-force"}],
+      [2, 6, "A hot-air balloon of total mass 300 kg rises vertically. The upward force of the air on the balloon has constant magnitude 3150 N. Air resistance is ignored.", [], { parts: [
+        [3, "Find the acceleration of the balloon.", ["M1: $3150 - 300g = 300a$", "A1: correct equation", "A1: 0.70 m s$^{-2}$ (accept 0.7)"]],
+        [3, "Find the mass of sand that must be released to increase the acceleration to 1.2 m s$^{-2}$.", ["M1: $3150 - mg = 1.2m$", "A1: $m = 286.3\\ldots$", "A1: 14 kg (14 or 13.6)"]]],
+        arch: "m.vertical-force"}],
+      [2, 7, "A parcel of mass 5 kg is dropped from rest from a drone and falls 20 m vertically to the ground in 2.2 seconds. Its acceleration is modelled as constant.", [], { parts: [
+        [2, "Find the acceleration of the parcel.", ["M1: $20 = \\frac{1}{2}a \\times 2.2^2$", "A1: 8.26 m s$^{-2}$ (awrt 8.3)"]],
+        [3, "Find the magnitude of the air resistance on the parcel, modelled as a constant force.", ["M1: $5g - F = 5 \\times 8.26\\ldots$", "A1: correct equation", "A1: 7.7 N (7.7 or 7.68)"]],
+        [2, "State one way in which the model of a constant air resistance is not realistic, and how the force really changes.", ["B1: air resistance depends on the speed of the parcel", "B1: it is zero at the start and increases as the parcel speeds up"]]],
+        arch: "m.vertical-force"}],
+      [3, 8, "The figure shows the speed–time graph of a lift moving vertically upwards. The total mass of the lift and its load is 500 kg, and it is raised by a single vertical cable.", [], { parts: [
+        [6, "Find the tension in the cable during each of the three stages of the motion.", ["M1: first stage $a = 1.5$, so $T - 500g = 500 \\times 1.5$", "A1: 5650 N (accept 5700)", "B1: second stage 4900 N", "M1: third stage $a = -2$, so $T - 500g = -500 \\times 2$", "A1: correct equation", "A1: 3900 N"]],
+        [2, "Find the total height the lift rises.", ["M1: complete area: $\\frac{1}{2}(11.5 + 8) \\times 3$", "A1: 29.25 m (accept 29.3)"]]],
+        arch: "m.vertical-force", fig: {x: [0, 12.65], y: [0, 3.75], w: 480, h: 210, axes: {x: "t (s)", y: "v (m s⁻¹)", xt: [2, 10, 11.5], yt: [3]}, items: [{line: [[0, 0], [2, 3]], c: "accent", w: 2.4}, {line: [[2, 3], [10, 3]], c: "accent", w: 2.4}, {line: [[10, 3], [11.5, 0]], c: "accent", w: 2.4}]}}],
+      [3, 10, "A balloon of total mass 250 kg, including a sandbag of mass 8 kg, rises vertically at a constant speed of 5 m s$^{-1}$. When the balloon is 60 m above the ground the sandbag is released. The upward force of the air on the balloon does not change, and the sandbag moves freely under gravity.", [], { parts: [
+        [4, "Find the time the sandbag takes to reach the ground.", ["B1: initial velocity 5 m s$^{-1}$ upwards", "M1: $-60 = 5t - 4.9t^2$", "M1: solves the quadratic", "A1: 4.0 s (4.0 or 4.05)"]],
+        [2, "Find the speed of the sandbag as it hits the ground.", ["M1: $v^2 = 5^2 + 2 \\times 9.8 \\times 60$", "A1: 35 m s$^{-1}$ (35 or 34.7)"]],
+        [4, "Find the acceleration of the balloon immediately after the sandbag is released.", ["B1: upward force $= 250g$, because the speed was constant", "M1: $250g - 242g = 242a$", "A1: correct equation", "A1: 0.32 m s$^{-2}$ (0.32 or 0.324)"]]],
+        arch: "m.vertical-force"}]
+    ]
+  };
+
 })();
