@@ -2777,7 +2777,7 @@ bool Solve()
           if (opts[least].indexOf(taken) < 0) opts[least][0] = taken;
         } while (opts[least][0] === opts[least][1]);
         return { prompt: "Each person needs a room of their own. " + who.map(function (w, i) { return w + ": " + opts[i].join(", "); }).join("; ") + ". The **" + taken + "** room has just been given to somebody else. For whom should the search choose next? Write the name.",
-          label: who.map(function (w, i) { return w + " " + opts[i].map(function (o) { return o.slice(0, 2); }).join("/"); }).join(", ") + ", without " + taken, params: [], answer: who[least], accept: ["^" + who[least] + "$"], ci: true,
+          label: who.map(function (w, i) { return w.charAt(0) + " " + opts[i].map(function (o) { return o.slice(0, 2); }).join("/"); }).join(", ") + ", without " + taken, params: [], answer: who[least], accept: ["^" + who[least] + "$"], ci: true,
           hint: "Cross out the room that is gone, and count what each person has left. The fewest options come first." };
       } }
   } });
