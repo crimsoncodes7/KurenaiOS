@@ -354,4 +354,118 @@
       [3, 3, "A puzzle is solved by trying every order of its n different pieces. With 10 pieces the program takes 2 seconds. Estimate how long it takes with 12 pieces, showing your working, and explain what would change if two of the 12 pieces were identical.", ["12! ÷ 10! = 12 × 11 = 132 times as many orders (1)", "2 × 132 = 264 seconds (1)", "Only half as many different orders to try, because swapping the identical pieces changes nothing (1)"], { arch: "cs.permutations" }]
     ]
   };
+
+  /* ================= 4.4.4.4 Tractability and the limits of computation ================= */
+  var TOWNS_FIG = { items: [
+    { node: "D", at: [40, 130], r: 18, fill: "accent" }, { node: "P", at: [150, 40], r: 18 }, { node: "Q", at: [300, 40], r: 18 }, { node: "R", at: [370, 150], r: 18 }, { node: "S", at: [200, 230], r: 18 },
+    { edge: ["D", "P"], label: "3" }, { edge: ["D", "Q"], label: "6", lpos: 0.35 }, { edge: ["D", "R"], label: "8", lpos: 0.42 }, { edge: ["D", "S"], label: "14" },
+    { edge: ["P", "Q"], label: "4" }, { edge: ["P", "R"], label: "7", lpos: 0.62 }, { edge: ["P", "S"], label: "9", lpos: 0.72 }, { edge: ["Q", "R"], label: "2" }, { edge: ["Q", "S"], label: "8", lpos: 0.7 }, { edge: ["R", "S"], label: "7" }],
+    cap: "The depot D and four customers, with the distance in km between each pair." };
+
+  L["4.4.4.4"] = {
+    archetypes: [
+      { id: "cs.tractability",
+        rules: ["Tractable: the problem HAS a polynomial (or better) time solution. O(1), O(log n), O(n), O(n log n), O(n²), O(n³) are all tractable.",
+          "Intractable: the problem can be solved, but there is no polynomial (or less) time solution. O(2ⁿ) and O(n!) are the usual signs.",
+          "For two marks on \"intractable\" say both halves: it CAN be solved, but not in a reasonable time as the size of the problem increases.",
+          "It is a property of the PROBLEM, set by the best algorithm for it. It does not change with the size of the input or the speed of the computer.",
+          "\"It takes a long time\" or \"it can be solved in a reasonable time\" is not enough on its own: name polynomial time, or link the time to n increasing."],
+        traps: [{ text: "Saying an intractable problem cannot be solved. That is a non-computable problem. An intractable one has an algorithm; it is just too slow for all but small inputs." },
+          { text: "Calling O(n¹⁰) intractable because it looks huge. The power is fixed, so it is polynomial, and the problem is tractable." }],
+        variations: [
+          { v: "A", t: "Explain the difference", m: 3,
+            q: "Finding a word in a sorted dictionary is a tractable problem. Finding the shortest route that visits every one of n castles and returns to the start is an intractable problem. Explain the difference between a tractable and an intractable problem.",
+            steps: [["A tractable problem has a polynomial (or less) time solution: searching a sorted list is O(log n).", "MP1", "Name polynomial time"],
+              ["An intractable problem can be solved: checking every route would find the answer …", "MP2", "It is solvable; do not leave this out"],
+              ["… but it has no polynomial time solution, so it cannot be solved in a reasonable time as n increases.", "MP3", "A. its best solution takes exponential (or worse) time"]] },
+          { v: "B", t: "Classify by time complexity", m: 4,
+            q: "The table shows the time complexity of the best possible algorithm for each of four problems. State whether each problem is tractable or intractable.\n\n| Problem | Time complexity |\n|---|---|\n| W | O(n³) |\n| X | O(3ⁿ) |\n| Y | O(n log n) |\n| Z | O(n!) |",
+            steps: [["W: tractable.", "MP1", "n³ is a polynomial"],
+              ["X: intractable.", "MP2", "3ⁿ is exponential: the variable is the power"],
+              ["Y: tractable.", "MP3", "n log n is less than n², which is a polynomial"],
+              ["Z: intractable.", "MP4", "n! grows even faster than an exponential"]] },
+          { v: "C", t: "What is wrong with the statement?", m: 2,
+            q: "\"My program found the best timetable for 5 classes in under a second, by trying every possibility. So timetabling is a tractable problem as long as there are only a few classes.\" Explain why this statement is wrong.",
+            steps: [["A problem is tractable only if it has a polynomial (or better) time solution; trying every possibility is exponential (or worse).", "MP1", "The definition is about growth, not about one run"],
+              ["Whether a problem is tractable does not depend on the size of one input: it stays intractable even though small cases finish quickly.", "MP2", "The same idea in the other direction from \"large lists make sorting intractable\""]],
+            trap: "Replying only that \"it would be slow for more classes\" repeats the example. Say what tractability depends on." },
+          { v: "D", t: "What would change the classification?", m: 3,
+            q: "A problem has always been solved by an O(2ⁿ) algorithm. (i) A company buys a computer that is a million times as fast. State whether the problem is now tractable, and explain why. (ii) A mathematician then finds an O(n⁴) algorithm that always solves it. State what this shows about the problem.",
+            steps: [["(i) No.", "MP1", "The algorithm still takes exponential time"],
+              ["Faster hardware divides the time by a constant; the number of steps still doubles each time n goes up by 1.", "MP2", "A million is about 2²⁰, so it buys only about 20 more on n"],
+              ["(ii) It is a tractable problem, because a polynomial time solution exists.", "MP3", "The class is set by the best algorithm, not the first one found"]] }
+        ] },
+      { id: "cs.heuristics", title: "Heuristics and other ways to tackle an intractable problem", match: "heuristic|approaches",
+        rules: ["A heuristic uses knowledge or experience of the problem (a rule of thumb) to find a solution in a reasonable time.",
+          "The second mark is the price: the answer is good or approximate, and probably not the best possible.",
+          "Other approaches: relax a constraint, solve a simpler version, reduce the search space, accept an answer that works only in some cases.",
+          "In an applied question, state the actual rule (\"always visit the nearest unvisited customer next\"), then what it saves and what it risks.",
+          "Heuristics do not make the problem tractable. They answer an easier question."],
+        traps: [{ text: "\"A heuristic is a quicker algorithm that finds the best answer.\" It gives up the guarantee of the best answer: that is what makes it quick." },
+          { text: "\"It uses previous knowledge\" with nothing after it. Say knowledge of WHAT (the problem) and what it is used for (finding a good enough solution)." }],
+        variations: [
+          { v: "A", t: "Explain a heuristic in context", m: 3,
+            q: "A warehouse robot must collect 40 items in one trip. Finding the shortest possible path is an intractable problem, so the robot always goes to the nearest item it has not yet collected. Explain why this is a heuristic, and give one advantage and one disadvantage of using it.",
+            steps: [["It is a rule of thumb, based on knowledge of the problem (near items are usually a sensible next step), that finds a good but not necessarily the shortest path.", "MP1", "Both halves: a rule from the problem, and an approximate answer"],
+              ["Advantage: it gives a path in a reasonable time, because at each step only the remaining items are checked, not every order.", "MP2", "It is polynomial"],
+              ["Disadvantage: the path may be longer than the shortest one, for example if a far-away item is left until last.", "MP3", "No guarantee of the best answer"]] },
+          { v: "B", t: "Apply the nearest-neighbour rule", m: 4, fig: TOWNS_FIG,
+            q: "A van starts at the depot D, visits P, Q, R and S once each, and returns to D. The figure shows the distances. (i) Use the rule \"go to the nearest unvisited customer next\" to find a route, and state its length. (ii) The route D, P, S, R, Q, D is also possible. Calculate its length, and state what the comparison shows about the rule.",
+            steps: [["(i) From D the nearest is P (3), then Q (4), then R (2), leaving S (7).", "MP1", "At each stage look only at customers not yet visited"],
+              ["Back to D is 14: the route D, P, Q, R, S, D is 3 + 4 + 2 + 7 + 14 = 30 km.", "MP2", "Include the journey home"],
+              ["(ii) 3 + 9 + 7 + 2 + 6 = 27 km.", "MP3", "D–P, P–S, S–R, R–Q, Q–D"],
+              ["The rule gave a reasonable route quickly, but not the shortest one: a heuristic does not guarantee the best solution.", "MP4", "The short early steps left a long last one"]],
+            trap: "Forgetting the last leg back to D gives 16, and hides exactly what went wrong." },
+          { v: "C", t: "Suggest approaches", m: 3,
+            q: "A school has 180 exams to fit into two weeks. Finding a timetable with the smallest possible number of clashes is intractable. Suggest three different approaches that a programmer could take to produce a usable timetable.",
+            steps: [["Use a heuristic: for example place the exams with the most candidates (or the most possible clashes) first.", "MP1", "A definite rule from knowledge of the problem"],
+              ["Accept a good solution instead of the best one: stop when the number of clashes is below an agreed limit.", "MP2", "A near-optimal answer"],
+              ["Relax a constraint or make the problem smaller: for example allow a third week, or timetable each year group separately.", "MP3", "A. any sensible way of simplifying the problem or reducing the search space"]],
+            trap: "\"Use a faster computer\" scores nothing. It does not change the growth of an exponential algorithm." },
+          { v: "D", t: "When the rule of thumb misses", m: 4,
+            ctx: "A suitcase can hold 10 kg. Each item has a mass and a value, and an item is either packed whole or left behind.\n\n| Item | Mass (kg) | Value (£) |\n|---|---|---|\n| A | 9 | 10 |\n| B | 6 | 7 |\n| C | 5 | 6 |\n| D | 4 | 4 |",
+            q: "(i) A heuristic packs the most valuable item that still fits, and repeats. State what it packs and the total value. (ii) State the best possible selection and its value. (iii) With 4 items there are 16 possible selections. State how many there are for 80 items, and explain why the heuristic is still useful.",
+            steps: [["(i) A only (9 kg), worth £10: nothing else fits in the last 1 kg.", "MP1", "Take the largest value first, then see what still fits"],
+              ["(ii) B and D: 10 kg, worth £11.", "MP2", "B and C is 11 kg, which is too heavy"],
+              ["(iii) 2⁸⁰ selections: each item is either in or out.", "MP3", "2⁴ = 16 for four items"],
+              ["Checking them all (more than 10²⁴ of them) is not possible in a reasonable time, while the heuristic gives a good selection almost at once.", "MP4", "Speed in return for losing the guarantee"]] }
+        ] },
+      { id: "cs.computation-limits", title: "What limits a computation: complexity and hardware", match: "hardware|faster computer|limits? (of|on) comput",
+        rules: ["Two limits: the algorithm (its number of steps grows too fast) and the hardware (finite processor speed, finite memory).",
+          "Faster hardware multiplies the steps you can do. For O(n²) that raises n usefully; for O(2ⁿ) it only ADDS a little to n.",
+          "To find the gain for O(2ⁿ), write the speed-up as a power of 2: 64 times as fast is 2⁶, so n goes up by 6.",
+          "Space can be the limit even when time is not: a table of every pair needs n² entries.",
+          "Show units: steps ÷ steps a second gives seconds; then convert."],
+        traps: [{ text: "\"A computer twice as fast solves a problem twice as big.\" That is true only for O(n). For O(2ⁿ), twice as fast means n goes up by 1." }],
+        variations: [
+          { v: "A", t: "What does a faster computer buy?", m: 4,
+            q: "A research centre's new computer does 64 times as many steps a second as its old one. In one hour the old computer could solve a problem of size n = 1,000 with an O(n²) algorithm, or of size n = 30 with an O(2ⁿ) algorithm. Calculate the size that the new computer can solve in one hour with each algorithm, and state what this shows.",
+            steps: [["O(n²): 64 times the steps allows √64 = 8 times the size …", "MP1", "(8n)² = 64n²"],
+              ["… so n = 8,000.", "MP2", "A large gain"],
+              ["O(2ⁿ): 64 = 2⁶, and 2³⁰ × 2⁶ = 2³⁶, so n = 36.", "MP3", "The speed-up only adds to n"],
+              ["Better hardware greatly increases the size of problem that a polynomial algorithm can solve, but makes very little difference to an exponential one.", "MP4", "Complexity is the limit, not the processor"]] },
+          { v: "B", t: "Limited by time", m: 4,
+            q: "A program finds an encryption key by trying every possible key, at 10⁹ keys a second. (i) Calculate the longest it could take for a 40-bit key, in minutes. (ii) Calculate the longest it could take for a 64-bit key, in years (take a year as 3.16 × 10⁷ seconds). (iii) State the order of time complexity of the method for an n-bit key.",
+            steps: [["(i) 2⁴⁰ ÷ 10⁹ ≈ 1,100 seconds …", "MP1", "An n-bit key has 2ⁿ possible values"],
+              ["… ≈ 18 minutes.", "MP2", "÷ 60"],
+              ["(ii) 2⁶⁴ ÷ 10⁹ ≈ 1.84 × 10¹⁰ seconds ≈ 580 years.", "MP3", "24 more bits is 2²⁴ ≈ 17 million times as long"],
+              ["(iii) O(2ⁿ).", "MP4", "Exponential: each extra bit doubles the time. This is why the method fails and the cipher is safe in practice"]] },
+          { v: "C", t: "Limited by memory", m: 3,
+            q: "A route planner stores the distance between every pair of n towns in a two-dimensional array with n rows and n columns. Each distance takes 4 bytes. The computer has 8 GB of RAM. (i) Calculate the memory needed for 50,000 towns, in GB. (ii) State what limits the size of this problem, and explain why doubling the RAM would not allow twice as many towns.",
+            steps: [["(i) 50,000 × 50,000 × 4 = 10,000,000,000 bytes = 10 GB, which does not fit.", "MP1", "1 GB = 10⁹ bytes"],
+              ["(ii) The limit is the hardware: the finite amount of memory.", "MP2", "Not the time taken"],
+              ["The space needed grows as n², so twice the memory allows only about 1.4 times as many towns.", "MP3", "√2 ≈ 1.41"]] }
+        ] }
+    ],
+    practice: [
+      [1, 1, "State what must be true of a problem's solution for the problem to be described as tractable.", ["It has a polynomial (or less) time solution (1)", "NE. it can be solved quickly"], { arch: "cs.tractability" }],
+      [1, 1, "Which two of these time complexities show that an algorithm would be impractical for large inputs: O(n²), O(4ⁿ), O(log n), O(n!), O(n⁵)?", ["O(4ⁿ) and O(n!): both needed (1)"], { arch: "cs.tractability" }],
+      [1, 2, "State two features of real hardware that limit what can be computed.", ["The speed of the processor is finite (1)", "The amount of memory / storage is finite (1)"], { arch: "cs.computation-limits" }],
+      [2, 2, "A chess program cannot look at every possible game, so it looks only a few moves ahead and gives each position a score based on the pieces left. Explain why this scoring is described as a heuristic.", ["It is a rule based on knowledge / experience of chess (1)", "It gives a good estimate, not a certain answer, in a reasonable time (1)"], { arch: "cs.heuristics" }],
+      [2, 3, "Problem G has a best algorithm that is O(n²) and problem H has a best algorithm that is O(2ⁿ). A computer 16 times as fast is bought. State how the largest size that can be solved in one day changes for each problem, and which problem is intractable.", ["G: 4 times as large (√16) (1)", "H: only 4 larger, since 16 = 2⁴ (1)", "H is intractable (1)"], { arch: "cs.computation-limits" }],
+      [2, 2, "A games company needs the best way to divide 60 players into fair teams, an intractable problem. Suggest one way of simplifying the problem, and state one drawback of doing so.", ["e.g. only compare players of the same rank / limit the number of divisions tried / accept teams whose totals differ by less than an agreed amount (1)", "e.g. the teams produced may not be the fairest possible (1)"], { arch: "cs.heuristics" }],
+      [3, 3, "\"Every problem that a computer can solve is tractable, because one day computers will be fast enough.\" Explain what is wrong with this statement.", ["Some problems that can be solved have no polynomial time solution: they are intractable (1)", "A faster computer divides the time by a constant, but the time of an exponential algorithm multiplies each time n goes up (1)", "So the class of a problem depends on its best algorithm, not on the hardware (1)"], { arch: "cs.tractability" }],
+      [3, 4, "Every possible selection from n items must be checked, at 10⁹ selections a second. Calculate the time needed for n = 60, in years (take a year as 3.16 × 10⁷ seconds), and explain how using a heuristic would change both the time taken and the answer found.", ["2⁶⁰ ÷ 10⁹ ≈ 1.15 × 10⁹ seconds (1)", "≈ 36 years (1)", "The heuristic considers only a small part of the possible selections, so it finishes in a reasonable time (1)", "but the selection it finds may not be the best one (1)"], { arch: "cs.heuristics" }]
+    ]
+  };
 })();
