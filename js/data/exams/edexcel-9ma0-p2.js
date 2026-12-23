@@ -733,7 +733,7 @@
     archetypes: [{
       id: "m.recurrence-periodic",
       rules: ["Write the terms out, with exact fractions, until a value comes back. With a rule $u_{n+1} = f(u_n)$, one repeated value repeats everything after it.",
-        "The order is the number of terms before the first repeat. Say \"periodic, order 3\" and show the term that comes back.",
+        "The order is the length of the shortest block of terms that repeats for ever. Say \"periodic, order 3\" and show the term that comes back.",
         "For a long sum: add up one cycle, divide the number of terms by the order, multiply, then add the terms left over from the start of the cycle.",
         "Show the split, such as $50 = 16 \\times 3 + 2$. It carries the method mark.",
         "Angles such as $\\dfrac{n\\pi}{2}$ are in radians."],
