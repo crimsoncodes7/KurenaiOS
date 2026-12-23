@@ -617,4 +617,113 @@
       [3, 3, "\"The object-oriented paradigm still depends on ideas from the procedural paradigm.\" Discuss this statement, giving one idea that they share and two that only the object-oriented paradigm adds.", ["Shared: methods are subroutines, built from sequence, selection and iteration, with parameters and local variables (1)", "Added: data and methods are encapsulated in objects, so attributes can be private (1)", "Added: a class can inherit from another and override its methods (inheritance / polymorphism) (1)"], { arch: "cs.paradigm-compare" }]
     ]
   };
+
+  /* ================= 4.1.2.2 Procedural-oriented programming ================= */
+  var TOUR_CHART = chartFig(610, 262, [
+    ["Main", 330, 24], ["a", 140, 94, "(a)"], ["PlayTour", 380, 94], ["SayGoodbye", 540, 94],
+    ["AskMinutes", 80, 166], ["b", 200, 166, "(b)"], ["ShowMap", 320, 166], ["c", 440, 166, "(c)"], ["d", 440, 238, "(d)"]
+  ], [["Main", "a"], ["Main", "PlayTour"], ["Main", "SayGoodbye"], ["a", "AskMinutes"], ["a", "b"], ["PlayTour", "ShowMap"], ["PlayTour", "c"], ["c", "d"]], "The incomplete hierarchy chart for the audio tour.");
+  var LOCKER_CHART = chartFig(580, 262, [
+    ["OpenLocker", 300, 24], ["CheckCode", 130, 94], ["UnlockDoor", 340, 94], ["SendText", 500, 94],
+    ["ReadKeypad", 70, 166], ["FindParcel", 190, 166], ["DriveMotor", 340, 166], ["W1", 190, 238, "WriteLog"], ["W2", 340, 238, "WriteLog"]
+  ], [["OpenLocker", "CheckCode"], ["OpenLocker", "UnlockDoor"], ["OpenLocker", "SendText"], ["CheckCode", "ReadKeypad"], ["CheckCode", "FindParcel"], ["UnlockDoor", "DriveMotor"], ["FindParcel", "W1"], ["DriveMotor", "W2"]], "The hierarchy chart for the parcel locker.");
+  var RACE_CHART = chartFig(620, 190, [
+    ["RunRace", 310, 24], ["Register", 70, 94], ["TimeRunners", 240, 94], ["Publish", 480, 94],
+    ["ReadChip", 180, 166], ["S1", 300, 166, "SortTimes"], ["S2", 420, 166, "SortTimes"], ["MakeTable", 540, 166]
+  ], [["RunRace", "Register"], ["RunRace", "TimeRunners"], ["RunRace", "Publish"], ["TimeRunners", "ReadChip"], ["TimeRunners", "S1"], ["Publish", "S2"], ["Publish", "MakeTable"]], "The hierarchy chart for a race-timing program.");
+  var LOAF_CHART = chartFig(640, 190, [
+    ["BakeLoaf", 310, 24], ["MixDough", 110, 94], ["Prove", 340, 94], ["Bake", 560, 94],
+    ["G1", 55, 166, "Weigh", 90], ["G2", 160, 166, "Weigh", 90], ["Knead", 270, 166, "Knead", 90], ["Height", 370, 166, "Height", 90], ["Wait", 470, 166, "Wait", 90], ["SetOven", 580, 166, "SetOven", 90]
+  ], [["BakeLoaf", "MixDough"], ["BakeLoaf", "Prove"], ["BakeLoaf", "Bake"], ["MixDough", "G1"], ["MixDough", "G2"], ["Prove", "Knead"], ["Prove", "Height"], ["Prove", "Wait"], ["Bake", "SetOven"]], "The student's hierarchy chart.");
+  var LIB_CHART = chartFig(520, 190, [
+    ["ReturnBook", 260, 24], ["ScanBook", 90, 94], ["CheckDue", 260, 94], ["UpdateStock", 430, 94],
+    ["DaysLate", 200, 166], ["AddFine", 330, 166]
+  ], [["ReturnBook", "ScanBook"], ["ReturnBook", "CheckDue"], ["ReturnBook", "UpdateStock"], ["CheckDue", "DaysLate"], ["CheckDue", "AddFine"]], "A hierarchy chart for returning a library book.");
+  var BOOTH_CHART = chartFig(600, 262, [
+    ["StartSession", 300, 24], ["TakeCoins", 70, 94], ["TakePhotos", 270, 94], ["PrintStrip", 470, 94],
+    ["Countdown", 200, 166], ["CapturePhoto", 320, 166], ["AddBorder", 430, 166, "AddBorder", 90], ["SendToPrinter", 540, 166], ["FireFlash", 320, 238]
+  ], [["StartSession", "TakeCoins"], ["StartSession", "TakePhotos"], ["StartSession", "PrintStrip"], ["TakePhotos", "Countdown"], ["TakePhotos", "CapturePhoto"], ["PrintStrip", "AddBorder"], ["PrintStrip", "SendToPrinter"], ["CapturePhoto", "FireFlash"]], "The completed hierarchy chart.");
+  L["4.1.2.2"] = {
+    archetypes: [
+      { id: "cs.structured-approach", title: "Explain the structured approach and its advantages", match: "structured (approach|programming)|top.down design",
+        rules: ["The approach: decompose the problem top-down into sub-problems, each solved by its own subroutine, using only sequence, selection and iteration.",
+          "Each subroutine does one task, has a clear interface (parameters in, returned value out) and uses local variables.",
+          "Advantages: an overview of the program that is easier to understand; subroutines can be reused, shared among a team, tested independently and changed in one place.",
+          "\"Explain\" needs the reason with each advantage, and three marks need three different ones.",
+          "Criticising a program? Quote the fault you can see, then say what the structured approach would do instead."],
+        traps: [{ text: "\"Structured means object-oriented.\" The structured approach organises a PROCEDURAL program into subroutines. Classes belong to a different paradigm." }],
+        variations: [
+          { v: "A", t: "Describe the approach for a given problem", m: 3,
+            q: "A programmer is to write a program that plans a week of meals and prints a shopping list. Describe how the structured approach would be used to design and write it.",
+            steps: [["The problem is broken down, top-down, into sub-problems such as choosing the meals, working out the ingredients and printing the list; each is broken down again until it is a single task.", "MP1", "Decomposition, with examples from THIS problem"],
+              ["Each task is written as a subroutine with its own interface: data go in through parameters and results are returned.", "MP2", "A. it uses local variables rather than global ones"],
+              ["The code inside each subroutine uses only sequence, selection and iteration.", "MP3", "A. a hierarchy chart shows how the subroutines are related"]] },
+          { v: "B", t: "Explain advantages for one project", m: 3,
+            q: "Four programmers are given ten weeks to write a program that runs a youth hostel. Explain three advantages of using the structured approach for this project.",
+            steps: [["The subroutines can be shared out among the four programmers, who can work at the same time, so the program is finished sooner.", "MP1", "Uses the scenario: a team and a deadline"],
+              ["Each subroutine can be tested independently, before the others are ready, so errors are found early and are easier to locate.", "MP2", ""],
+              ["Subroutines that carry out a common task, such as checking a date, are written once and reused wherever they are needed.", "MP3", "A. easier to maintain: a change is confined to one subroutine. Three different ideas"]] },
+          { v: "C", t: "Criticise an unstructured program", m: 4,
+            q: "A program that controls a car wash is one main program of 900 lines. It uses 35 global variables, and jumps between parts of the code with GOTO statements. Identify two faults in this design. For each one, describe what the structured approach would do instead and why that is better.",
+            steps: [["Fault: one block of 900 lines. // Fault: GOTO statements make it hard to follow the order of execution. // Fault: any part can change any of the 35 global variables.", "MP1", "One fault, taken from the program"],
+              ["The matching improvement and why: split it into subroutines, each with one task, so that each can be understood and tested on its own. // Use only sequence, selection and iteration, so that each block has one entry and one exit. // Use local variables and parameters, so that a subroutine cannot change another's data.", "MP2", "It must match the fault given"],
+              ["A second, different fault from the list.", "MP3", ""],
+              ["The improvement that matches it, with its reason.", "MP4", "A general advantage that is not linked to the fault does not score"]] },
+          { v: "D", t: "Refine a task step by step", m: 4,
+            q: "The task \"mark a multiple-choice test and report the grade\" is to be developed by stepwise refinement. The test has 20 questions. Write a first level of three sub-tasks, then refine the second sub-task into pseudo-code.",
+            steps: [["For example: 1. get the answers; 2. mark the answers; 3. report the grade.", "MP1", "Three identifiable tasks, in order"],
+              ["`Score ← 0`, then a loop over the 20 questions, `FOR i ← 0 TO 19` … `ENDFOR`", "MP2", "More detail for one sub-task only"],
+              ["`IF Answer[i] = Correct[i] THEN`", "MP3", ""],
+              ["`Score ← Score + 1`, with `Score` returned after the loop.", "MP4", "Detailed enough to code: stop refining"]] }
+        ] },
+      { id: "cs.hierarchy-chart", title: "Draw, complete or read a hierarchy chart", match: "hierarchy chart|structure chart",
+        rules: ["A box is a subroutine. A line joins a subroutine to one that it calls, which is drawn below it.",
+          "Completing a chart from code: find the subroutine named in the box ABOVE, and list the user-defined subroutines that are called in its body.",
+          "One box for each different subroutine that is called, however many times the call is repeated.",
+          "Called by two different subroutines? Show it below each of them.",
+          "The chart does not show selection, iteration or the values of data. It is normally drawn at the design stage."],
+        traps: [{ text: "Adding boxes for built-in subroutines such as `Console.WriteLine`, or for statements such as a loop. Only the program's own subroutines have a box." },
+          { text: "Putting a subroutine below the one that was called just before it. The line means \"calls\", not \"comes next\"." }],
+        variations: [
+          { v: "A", t: "Complete a chart from code", m: 4,
+            fig: TOUR_CHART,
+            code: ["static void Main()", "{", "    string[] route = ChooseRoute();", "    PlayTour(route);", "    SayGoodbye();", "}", "", "static string[] ChooseRoute()", "{", "    int minutes = AskMinutes();", "    return BuildRoute(minutes);", "}", "", "static void PlayTour(string[] route)", "{", "    foreach (string room in route)", "    {", "        ShowMap(room);", "        PlayClip(room);", "    }", "}", "", "static void PlayClip(string room)", "{", "    SetVolume(6);", "    Console.WriteLine(\"Playing \" + room);", "}"],
+            q: "The figure is an incomplete hierarchy chart for this part of a museum's audio-tour program. The other subroutines call no user-defined subroutines. State what should be written in boxes (a), (b), (c) and (d).",
+            steps: [["(a) `ChooseRoute`", "MP1", "The first call in `Main`"],
+              ["(b) `BuildRoute`", "MP2", "Called in the body of `ChooseRoute`, with `AskMinutes`"],
+              ["(c) `PlayClip`", "MP3", "Called by `PlayTour`, with `ShowMap`"],
+              ["(d) `SetVolume`", "MP4", "R. Console.WriteLine: it is a built-in subroutine"]] },
+          { v: "B", t: "Draw a chart from a description", m: 4,
+            q: "In a parcel-locker program, `OpenLocker` calls `CheckCode`, `UnlockDoor` and `SendText`. `CheckCode` calls `ReadKeypad` and `FindParcel`. `UnlockDoor` calls `DriveMotor`. Both `FindParcel` and `DriveMotor` call `WriteLog`. Draw a hierarchy chart for the program.",
+            steps: [["`OpenLocker` is in a box at the top.", "MP1", "The one subroutine that no other calls"],
+              ["`CheckCode`, `UnlockDoor` and `SendText` are on the next level, each joined to `OpenLocker`.", "MP2", ""],
+              ["`ReadKeypad` and `FindParcel` are below `CheckCode`, and `DriveMotor` is below `UnlockDoor`.", "MP3", ""],
+              ["`WriteLog` is joined to both `FindParcel` and `DriveMotor`.", "MP4", "A. one box with two lines, if it is clear that both call it", LOCKER_CHART]] },
+          { v: "C", t: "Read a chart, and know its limits", m: 4,
+            fig: RACE_CHART,
+            q: "The figure shows the hierarchy chart for a program that times a race. State (i) the number of different subroutines in the program, (ii) the identifier of the subroutine that is called by two others, and (iii) the subroutines that `Publish` calls. (iv) Explain whether the chart shows that `ReadChip` is called once for each runner.",
+            steps: [["(i) 7", "MP1", "Eight boxes, but `SortTimes` has two of them"],
+              ["(ii) `SortTimes`", "MP2", "It is reused"],
+              ["(iii) `SortTimes` and `MakeTable`", "MP3", ""],
+              ["(iv) No. It shows only that `TimeRunners` calls `ReadChip`; a hierarchy chart does not show iteration.", "MP4", "The reason is needed"]] },
+          { v: "D", t: "Check a chart against the code", m: 3,
+            fig: LOAF_CHART,
+            code: ["SUBROUTINE BakeLoaf()", "  MixDough()", "  Prove()", "  Bake()", "ENDSUBROUTINE", "", "SUBROUTINE MixDough()", "  Weigh(\"flour\")", "  Weigh(\"water\")", "  Knead()", "ENDSUBROUTINE", "", "SUBROUTINE Prove()", "  WHILE Height() < 12", "    Wait(5)", "  ENDWHILE", "ENDSUBROUTINE", "", "SUBROUTINE Bake()", "  SetOven(220)", "  Wait(35)", "ENDSUBROUTINE"],
+            q: "A student has drawn the hierarchy chart in the figure for this breadmaker program. Describe three mistakes in the chart.",
+            steps: [["`Weigh` has two boxes below `MixDough`. It should have one, although it is called twice.", "MP1", "A box is a subroutine, not a call"],
+              ["`Knead` is below `Prove`. It should be below `MixDough`, which calls it.", "MP2", ""],
+              ["`Wait` is missing below `Bake`. `Bake` calls it, as well as `Prove`.", "MP3", "Show it below each of its callers"]] }
+        ] }
+    ],
+    practice: [
+      [1, 1, "In a hierarchy chart, a line joins box `P` to box `Q`, which is below it. State what this shows.", ["Subroutine `P` calls subroutine `Q` (1)"], { arch: "cs.hierarchy-chart" }],
+      [1, 1, "State the three control structures from which a structured program is built.", ["Sequence, selection and iteration (1)"], { arch: "cs.structured-approach" }],
+      [2, 3, "The figure shows the hierarchy chart for part of a library's program. State the number of subroutines that `ReturnBook` calls directly, the identifier of the subroutine that calls `AddFine`, and one thing about when `AddFine` is called that the chart cannot show.", ["3 (1)", "`CheckDue` (1)", "That it is called only if the book is late / a hierarchy chart does not show selection (1)"], { arch: "cs.hierarchy-chart", fig: LIB_CHART }],
+      [2, 2, "Give two things about how a program works that a flowchart can show but a hierarchy chart does not.", ["Selection: the conditions that decide which steps are carried out (1)", "Iteration: which steps are repeated (1)"], { arch: "cs.hierarchy-chart" }],
+      [2, 2, "A programmer has used the structured approach for a program that sells theatre tickets. The rule for a student discount changes a year later. Explain how the structured approach makes this change easier.", ["The discount is worked out in one subroutine, so only that code has to be found and changed (1)", "As long as its interface stays the same, the other subroutines are not affected, and the changed subroutine can be tested on its own (1)"], { arch: "cs.structured-approach" }],
+      [2, 4, "In a photo booth's program, `StartSession` calls `TakeCoins`, `TakePhotos` and `PrintStrip`. `TakePhotos` calls `Countdown` and `CapturePhoto`. `CapturePhoto` calls `FireFlash`. `PrintStrip` calls `AddBorder` and `SendToPrinter`. Draw the hierarchy chart.", ["`StartSession` at the top, joined to `TakeCoins`, `TakePhotos` and `PrintStrip` on the next level (1)", "`Countdown` and `CapturePhoto` below `TakePhotos` (1)", "`AddBorder` and `SendToPrinter` below `PrintStrip` (1)", "`FireFlash` below `CapturePhoto` (1)"], { arch: "cs.hierarchy-chart", msFig: BOOTH_CHART }],
+      [3, 4, "A hierarchy chart has `RunPoll` at the top, with `ReadVotes`, `CountVotes` and `ShowResult` below it. `ReadVotes` returns an array of names. `CountVotes` takes the array and one candidate's name and returns that candidate's number of votes. `ShowResult` takes the two totals and displays the result. The candidates are \"Amir\" and \"Bo\". Write the subroutine `RunPoll` in pseudo-code.", ["`Votes ← ReadVotes()`: the returned array is stored (1)", "`CountVotes` is called with the array and \"Amir\", and the result is stored (1)", "`CountVotes` is called again with \"Bo\", and the result is stored in a different variable (1)", "`ShowResult` is called with the two totals, all inside `SUBROUTINE RunPoll()` … `ENDSUBROUTINE` (1)"], { arch: "cs.hierarchy-chart" }],
+      [3, 4, "\"Splitting a program into subroutines is enough to make it structured.\" Explain two further things that a structured program needs, giving a reason for each.", ["Clear interfaces: data are passed as parameters and results are returned, with local variables rather than global ones (1)", "so each subroutine is self-contained, and can be tested and reused independently (1)", "Only sequence, selection and iteration inside each subroutine, with no jumps (GOTO) (1)", "so each block has one entry and one exit, and the order of execution is easy to follow (1)"], { arch: "cs.structured-approach" }]
+    ]
+  };
 })();
