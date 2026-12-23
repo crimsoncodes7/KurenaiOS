@@ -173,7 +173,7 @@
             ["The reserve can see where numbers are falling and protect those parts of the wood first.", "MP2", "The reserve acts on the result"]] },
         { v: "E", t: "Sensors in the litter bins", m: 2,
           ctx: "Thornholm Theme Park has 450 litter bins. Staff empty every bin twice a day. The park is considering bins with fill-level sensors.",
-          q: "Explain one benefit to Thornholm Theme Park of using the data from fill-level sensors.",
+          q: "Explain one benefit to Thornholm Theme Park of the data that fill-level sensors would send.",
           steps: [["The data shows which bins are full and which are nearly empty at any moment.", "MP1", "What the sensor data shows"],
             ["Staff go only to the bins that need it, so bins by the busy rides do not overflow and vehicles make fewer trips around the park.", "MP2", "Applied to the park. 'It saves time' alone is not enough"]] }
       ]

@@ -104,7 +104,9 @@ Read this file before editing or testing anything in its domain.
     extended answer, last, turned with the seed so the next paper sets different
     ones, and at least one question of 1 to 4 marks from every topic area in the
     scope (smoke261). An extended answer whose scheme gives level descriptors carries
-    them and is marked mark by mark, as an authored paper's is; `pack-<ref>`
+    them and is marked mark by mark, as an authored paper's is. Every OCR paper, pack
+    and set prints `[n]` with no total line and keeps a question's context on the sheet
+    of its first part; `pack-<ref>`
     and `set-<ref>` are a leaf's subtopic pack and practice set. A paper is the board paper's
     marks exactly where its items allow (topped up with the largest item that fits the gap) and
     then takes the board paper's own time (EX-25). The tally prints each scheme line beside

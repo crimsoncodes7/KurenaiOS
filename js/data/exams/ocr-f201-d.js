@@ -87,7 +87,7 @@
             ["So it fails on new machine records, and Orwin could service machines that are sound and miss ones about to fail.", "MP2", "The consequence for the manufacturer."]],
           trap: "'It needs more training' misses the point: it has learned the training records too well." },
         { v: "E", t: "How a supervised algorithm is used", m: 4, ctx: "Penhallow Bank wants to sort customers' messages into 'urgent' and 'not urgent' with a supervised machine learning algorithm.",
-          q: "Describe how Penhallow would use the algorithm to do this.",
+          q: "Describe how Penhallow would use supervised machine learning to do this.",
           steps: [["Collect past messages that staff have already labelled 'urgent' or 'not urgent'.", "MP1", "Labelled training data."],
             ["Train the algorithm on them, so it finds the patterns that separate the two groups.", "MP2", "Learning from features such as words used or time sent."],
             ["Test the model on labelled messages it has not seen, to check its accuracy.", "MP3", "Held-back test data."],

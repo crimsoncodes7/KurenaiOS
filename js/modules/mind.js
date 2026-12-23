@@ -725,7 +725,7 @@
       /* the bar said as it is typed, like a capstone's write-up */
       var need = M().JUDGE_WORDS, words = el("p", { class: "k-mind-cp-words", "data-ui": "mind.cp-words", "aria-live": "polite" });
       var left = function () { return Math.max(0, need - M().synthWords(bb.value())); };
-      function count() { var n = left(); words.textContent = KOS.ui.plural(M().synthWords(bb.value()), "word") + (n ? " · " + n + " more to go" : " · enough"); KOS.ui.state(words, "enough", !n); }
+      function count() { var n = left(); words.textContent = KOS.ui.plural(M().synthWords(bb.value()), "word") + (n ? " · " + n + " more to go" : " · enough"); KOS.ui.state(words, "enough", !n); if (!n && msg) msg.hidden = true; }
       box.appendChild(words); count();
       box.appendChild(el("h3", { class: "k-mind-sub", text: "Mark it against the rubric" }));
       box.appendChild(el("div", { class: "k-mind-ticks", role: "group", "aria-label": "Rubric" }, cp.synthesis.rubric.map(function (row, i) {

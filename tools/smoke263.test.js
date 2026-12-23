@@ -215,10 +215,14 @@ step("F · on the page: it starts, and Finish waits for twenty words", async () 
   ui("mind.cp-finish").click(); await app.settle();
   assert(!M.finished("Y1.9") && ui("mind.cp-finish"), "nineteen words: Finish does not finish");
   assert(/20 words or more/.test(text(ui("mind.checkpoint").querySelector("[role='alert']"))), "and says why");
+  const box = ui("mind.checkpoint").querySelector("textarea, input[type='text'], [contenteditable]");
+  box.value = words(24); box.dispatchEvent(new app.window.Event("input", { bubbles: true })); await app.settle();
+  assert(ui("mind.checkpoint").querySelector("[role='alert']").hidden && /enough/.test(text(ui("mind.cp-words"))), "the complaint goes once there are enough words");
   at(words(20)); await app.settle();
   ui("mind.cp-finish").click(); await app.settle();
   assert(M.finished("Y1.9"), "twenty words: passed");
   assert(/Checkpoint passed/.test(text(doc.getElementById("main"))), "and it says so: " + text(doc.getElementById("main")).slice(0, 300));
+  eq(doc.querySelectorAll(".k-mind-insp-concepts li").length, cp.concepts.length, "the inspector lists every concept of the unit, not the first eight");
   eq(cp.apply.length, 10, "ten scenarios"); eq(app.errors, [], "no errors");
 });
 

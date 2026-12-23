@@ -32,3 +32,5 @@ RELEASED 2026-12-22 as `kos-mind-2` (main 193ed111, tagged, https://38090139.kur
 **Why:** the user wants low friction and story-writing links.
 
 **How to apply:** keep sittings short and phone-friendly, and never ask for two writing tasks in one lesson. Related: [[japanese-study-space]], [[user-made-assets]].
+
+BUILT 2026-12-23 on `feat/f201-and-mind-y1` (not merged or released; needs the user's yes): Y1 Learning and memory, U1 (Y1.1–Y1.9) and U2 (Y1.10–Y1.16), 29 concepts, three memory labs (`#/mind/memory`), smokes 262–263. Next after it: P1.

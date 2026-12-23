@@ -36,3 +36,5 @@ Suggestions 1, 2, 4, 6–10 are in the plan; 3 and 5 stay optional.
 - In the localhost preview, unregister the SW and clear caches before reloading, or stale scripts load.
 
 Related: [[fsrs-scheduler]], [[it-units-sitting]], [[japanese-study-space]], [[no-dead-space-layout]].
+
+BUILT 2026-12-23 on `feat/f201-and-mind-y1` (not merged or released): the full F201 Companion (15 leaves, `ocr-f201-a..e.js`), and predicted papers from paper 4 with one 6 and one 9; smoke261. F201's real exam is January 2027. Next: the rest of CS Paper 1.

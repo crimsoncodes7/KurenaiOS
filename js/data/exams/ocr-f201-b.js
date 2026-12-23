@@ -39,7 +39,7 @@
         { v: "B", t: "Read the type from an extract", m: 2,
           ctx: "Goldcrest Parcels receives this extract from an online shop.",
           code: ["<parcel id=\"GP-3307\">", "  <weight>1.8</weight>", "  <postcode>LS9 4QT</postcode>", "  <instruction>Leave behind the blue gate</instruction>", "</parcel>", "<parcel id=\"GP-3308\">", "  <weight>0.6</weight>", "  <postcode>CF10 2AB</postcode>", "</parcel>"],
-          q: "Identify the type of big data shown in the extract and give one feature of the extract that shows this.",
+          q: "Identify the type of big data that these parcel records are, and give one feature of the records that shows this.",
           steps: [["Semi-structured data.", "MP1", "It is XML. Do not accept \"XML\" alone: that is the format, not the type"],
             ["Each value is labelled by tags, such as `<weight>`.", "MP2", "Accept: the two records do not have the same fields (GP-3308 has no instruction), so there is no fixed table"]] },
         { v: "C", t: "Other examples of a type", m: 2,
