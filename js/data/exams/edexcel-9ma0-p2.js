@@ -1229,7 +1229,7 @@
         { text: "Giving 51.3 payments. The last one is smaller, but it is still a payment: 52." }],
       variations: [
         { v: "A", t: "The same amount saved every year, with interest", m: 9,
-          q: "In this question you must show all stages of your working.\n\nAt the start of each year Leo pays £500 into an account. At the end of each year, interest of 4% is added to everything in the account.\n\n(a) Show that, at the end of year 3, there is £1623.23 in the account. **(2)**\n\n(b) Show that, at the end of year $n$, the amount in pounds is $13\\,000\\left(1.04^n - 1\\right)$. **(3)**\n\n(c) Find the number of years after which there is first more than £10 000 in the account. **(4)**",
+          q: "In this question you must show all stages of your working.\n\nAt the start of each year Leo pays £500 into an account. At the end of each year, interest of 4% is added to everything in the account.\n\n(a) Show that, at the end of year 3, there is £1623.23 in the account. **(2)**\n\n(b) Show that, at the end of year $n$, the amount in pounds is $13\\,000\\left(1.04^n - 1\\right)$. **(3)**\n\n(c) Find the first year at the end of which there is more than £10 000 in the account. **(4)**",
           steps: [["$500 \\times 1.04^3 + 500 \\times 1.04^2 + 500 \\times 1.04$", "M1", "The payment from year 1 has three lots of interest"],
             ["$= £1623.23$", "A1*", ""],
             ["After $n$ years: $500\\left(1.04 + 1.04^2 + \\ldots + 1.04^n\\right)$", "M1", "Geometric"],
@@ -1238,7 +1238,7 @@
             ["$13\\,000\\left(1.04^n - 1\\right) > 10\\,000$", "M1", ""],
             ["$1.04^n > \\dfrac{23}{13}$", "A1", ""],
             ["$n > \\dfrac{\\ln\\frac{23}{13}}{\\ln 1.04} = 14.5\\ldots$", "M1", ""],
-            ["15 years", "A1", "14 years give £9512 and 15 give £10 412"]] },
+            ["Year 15", "A1", "The end of year 14 gives £9512 and the end of year 15 gives £10 412"]] },
         { v: "B", t: "Paying off a loan", m: 9,
           q: "In this question you must show all stages of your working.\n\nSana borrows £12 000. At the end of each month, interest of 1% is added to the amount that she owes, and she then pays back £300.\n\n(a) Show that, after 2 payments, she owes £11 638.20. **(2)**\n\n(b) Show that, after $n$ payments, she owes £$\\left(30\\,000 - 18\\,000 \\times 1.01^n\\right)$. **(4)**\n\n(c) Find the number of payments that she makes to clear the loan. **(3)**",
           steps: [["$12\\,000 \\times 1.01 - 300 = 11\\,820$", "M1", "Interest first, then the payment"],
@@ -1265,7 +1265,7 @@
         "When a model changes part of the way through, write the last term of the first part. The second part starts one step after it.",
         "Count each part on its own: months 7 to 18 are 12 terms.",
         "To compare two models, find the same thing for both, a term or a total, and then answer in words.",
-        "A percentage rise starts slowly and wins in the end. An equation with $n$ in a power and outside it cannot be solved by algebra: use trial, and show both sides of the change."],
+        "A steady percentage rise always overtakes a fixed rise in the end, even if it starts more slowly. An equation with $n$ in a power and outside it cannot be solved by A-level algebra: use trial, and show both sides of the change."],
       traps: [{ text: "Counting the joining term twice, or missing it out." },
         { text: "Reading \"increases by 5% each year\" as adding 5% of the first amount every year. That would be arithmetic." }],
       variations: [
