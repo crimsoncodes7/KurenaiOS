@@ -2542,12 +2542,12 @@ void Union(int a, int b)
 }`),
       { ul: [
         "You sink one step only when your group hangs under one **at least as big**. So each step down at least **doubles** the group you are in.",
-        "n members can double only log₂ n times. That is the greatest depth: 20 for a million."
+        "n members can double only log₂ n times. That is the greatest depth: 19 for a million."
       ] },
       { table: { head: ["Kept low by", "One Find, at worst", "Many, on average"], rows: [
         ["nothing", "O(n)", "O(n)"],
         ["size", "O(log n)", "O(log n)"],
-        ["size and compression", "O(log n)", "almost constant: at most 4 or so for any n you could store"]
+        ["size and compression", "O(log n)", "almost constant: α(n), below"]
       ] } },
       { ul: [ "The exact bound is written α(n), the inverse of the Ackermann function. α grows so slowly that nobody meets a value above 4. It is **not** quite O(1), which is why the books are careful." ] },
       page("Pitfalls"),
@@ -2727,7 +2727,7 @@ int Find(int x) { while (parent[x] != x) x = parent[x]; return x; }`, out: "2", 
   });
   K.add({ tasks: {
     "D3.4-reach": { lesson: "D3.4", title: "Who can reach whom?", tier: "core", minutes: 25, concepts: ["disjoint-sets"],
-      statement: ["The first line is the number of computers, numbered from **1**. Then come commands. `join A B` lays a cable and prints nothing. `ask A B` prints `yes` or `no`. `groups` prints how many separate groups there are. `size A` prints how many computers are in A's group, A included.", "Use union-find. A cable may be laid twice, or run from a computer to itself."],
+      statement: ["The first line is the number of computers, numbered from **1**. Then come commands. `join A B` lays a cable and prints nothing. `ask A B` prints `yes` or `no`. `groups` prints how many separate groups there are. `size A` prints how many computers are in A's group, A included.", "Use union-find, with a `Find` method and no search. A cable may be laid twice, or run from a computer to itself."],
       starter: C`int n = int.Parse(Console.ReadLine() ?? "0");
 while (Console.ReadLine() is string line && line != "")
 {
@@ -2762,7 +2762,7 @@ int Find(int x)
     return x;
 }` },
     "D3.4-low": { lesson: "D3.4", title: "Keep it low", tier: "core", minutes: 25, concepts: ["union-by-size", "path-compression"],
-      statement: ["The `UnionFind` in the starter is correct and slow. Make it fast: join by size, and shorten the path in `Find`. Keep `Steps` honest: add 1 each time `Find` moves from a member to another one.", "The starter joins n members in two bad orders, then looks everybody up three times. **The budget** is 2 steps for each `Find`. As it stands, the first order makes a chain that a hidden case cannot climb in time, and size alone is not enough for the second."],
+      statement: ["The `UnionFind` in the starter is correct and slow. Make it fast: join by size, with the sizes in an array `size`, and shorten the path in `Find`. Keep `Steps` honest: add 1 each time `Find` moves from a member to another one.", "The starter joins n members in two bad orders, then looks everybody up three times. **The budget** is 2 steps for each `Find`. As it stands, the first order makes a chain that a hidden case cannot climb in time, and size alone is not enough for the second."],
       starter: C`int n = int.Parse(Console.ReadLine() ?? "8");
 
 var line = new UnionFind(n);                 // each newcomer first, then the whole crowd
@@ -2815,7 +2815,7 @@ class UnionFind
 `,
       examples: [{ stdin: "64", out: "one by one: 64 together, within budget\nin pairs: 64 together, within budget" }],
       hidden: [{ stdin: "1", out: "one by one: 1 together, within budget\nin pairs: 1 together, within budget" }, { stdin: "8192", out: "one by one: 8192 together, within budget\nin pairs: 8192 together, within budget" }],
-      rules: [uses(/size\s*\[|sizes\s*\[|count\s*\[|rank\s*\[/i, "Keep the size of each group in an array.", "size"), uses(/parent\s*\[\s*parent\s*\[|parent\s*\[\s*\w+\s*\]\s*=\s*(root|Find\s*\()/, "Shorten the path inside Find.", "halve"), uses(/Steps\s*(\+\+|\+=)|\+\+Steps/, "Keep counting Steps in Find.", "steps")],
+      rules: [uses(/size\s*\[|sizes\s*\[|count\s*\[|rank\s*\[/i, "Keep the size of each group in an array.", "size"), { id: "halve", test: function (s) { return (s.match(/parent\s*\[[^\]]+\]\s*=[^=]/g) || []).length >= 2; }, msg: "Shorten the path inside Find." }, uses(/Steps\s*(\+\+|\+=|=\s*Steps)|\+\+Steps/, "Keep counting Steps in Find.", "steps")],
       hints: ["Add int[] size, all 1s. In Union, after the two Finds: if (size[a] < size[b]) swap a and b; then parent[b] = a; size[a] += size[b].", "In Find's loop, before moving: parent[x] = parent[parent[x]];", "Then x = parent[x]; Steps++; as before. Moving to the grandparent is one move, because that is where x's parent now points."],
       answer: C`int n = int.Parse(Console.ReadLine() ?? "8");
 
@@ -2871,7 +2871,7 @@ class UnionFind
     }
 }` },
     "D3.4-spare": { lesson: "D3.4", title: "Spare cables", tier: "core", minutes: 25, concepts: ["spare-links", "disjoint-sets"],
-      statement: ["The first line is the number of computers, numbered from 0. Each line after it is a cable, `A B`, in the order they were laid. A cable is **spare** if its two ends could already reach each other when it was laid.", "Print `spare:` and the spare cables as `A-B`, separated by spaces, or `spare: none`. Then print `needs N`, the fewest cables that would connect everybody, and `move them` if there are enough spare ones to do it, `buy K` if K more are needed, or `connected` when N is 0."],
+      statement: ["The first line is the number of computers, numbered from 0. Each line after it is a cable, `A B`, in the order they were laid. A cable is **spare** if its two ends could already reach each other when it was laid. Use union-find, with a `Find` method.", "Print `spare:` and the spare cables as `A-B`, separated by spaces, or `spare: none`. Then print `needs N`, the fewest cables that would connect everybody, and `move them` if there are enough spare ones to do it, `buy K` if K more are needed, or `connected` when N is 0."],
       starter: C`int n = int.Parse(Console.ReadLine() ?? "1");
 while (Console.ReadLine() is string line && line != "")
 {
@@ -2914,7 +2914,7 @@ bool Union(int a, int b)
     return true;
 }` },
     "D3.4-cuts": { lesson: "D3.4", title: "Cut one at a time", tier: "stretch", minutes: 35, concepts: ["disjoint-sets", "spare-links"],
-      statement: ["A network of `n` computers has the cables in `cables`. They are cut one at a time, **in the order of the list**, until none is left. After each cut, how many separate groups are there? Put the answers in `groupsAfter`, the first cut first.", "`Report` prints the first five and the sum. A hidden case has 3,000 computers and 4,000 cables: searching the network again after each cut cannot finish."],
+      statement: ["A network of `n` computers has the cables in `cables`. They are cut one at a time, **in the order of the list**, until none is left. After each cut, how many separate groups are there? Put the answers in `groupsAfter`, the first cut first.", "`Report` prints the first five and the sum. A hidden case has 3,000 computers and 4,000 cables: searching the network again after each cut cannot finish. Use union-find, with a `Find` method."],
       starter: C`var (n, cables) = Read();
 var groupsAfter = new int[cables.Length];
 
