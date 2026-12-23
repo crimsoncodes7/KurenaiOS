@@ -1473,7 +1473,7 @@
         "Movement through air or water: actual velocity $=$ velocity through the air $+$ velocity of the wind.",
         "A force of $F$ newtons along a given direction is $F$ times the unit vector in that direction.",
         "Give a size with its unit, and a direction in the form asked: a bearing, or an angle with $\\mathbf{i}$."],
-      traps: [{ text: "Using the direction vector itself as the force. A tension of 90 N along $2\\mathbf{i} - \\mathbf{j} + 2\\mathbf{k}$ is $30(2\\mathbf{i} - \\mathbf{j} + 2\\mathbf{k})$." },
+      traps: [{ text: "Using the direction vector itself as the force. A tension of 60 N along $4\\mathbf{i} + 3\\mathbf{k}$ is $12(4\\mathbf{i} + 3\\mathbf{k})$, because $4\\mathbf{i} + 3\\mathbf{k}$ has length 5." },
         { text: "Taking \"a wind from the north\" as blowing towards the north. It blows south." }],
       variations: [
         { v: "A", t: "Three forces in equilibrium", m: 4,
