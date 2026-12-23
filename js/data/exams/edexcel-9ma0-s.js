@@ -1469,7 +1469,7 @@
       id: "m.pmcc-test",
       rules: ["Hypotheses in $\\rho$, the population correlation: $H_0: \\rho = 0$ and $H_1: \\rho > 0$, $< 0$ or $\\ne 0$.",
         "Read the critical value from the table: the row is the number of PAIRS, the column the one-tail level. A two-tailed 5% test uses the 2.5% column.",
-        "Compare sizes: reject $H_0$ when $|r|$ is greater than the critical value and $r$ has the right sign.",
+        "Compare sizes: reject $H_0$ when $|r|$ is greater than the critical value and $r$ has the right sign. Given a $p$-value instead, reject $H_0$ when it is less than the level.",
         "Conclude in context: \"there is evidence of a positive correlation between … and …\"."],
       traps: [{ text: "Writing the hypotheses with $r$. The test is about the population, $\\rho$." },
         { text: "Halving the level for a one-tailed test, or forgetting to halve it for a two-tailed one." },
@@ -1576,7 +1576,7 @@
     }],
     practice: [
       [1, 3, "For a random sample of 9 days, the PMCC between the temperature at noon and the number of hot drinks sold by a kiosk is $-0.644$. The critical value for a one-tailed 5% test with $n = 9$ is 0.5822. Test, at the 5% level, whether there is a negative correlation. State your hypotheses.", ["B1: $H_0: \\rho = 0$, $H_1: \\rho < 0$", "M1: $-0.644 < -0.5822$, so reject $H_0$", "A1: there is evidence of a negative correlation between temperature and hot drinks sold"], { arch: "m.pmcc-test" }],
-      [1, 3, "A test of $H_0: p = 0.45$ against $H_1: p > 0.45$ uses a random sample of 28. Find the critical region for a 5% level of significance.", ["M1: uses $X \\sim \\mathrm{B}(28, 0.45)$", "A1: $P(X \\ge 17) = 0.0696$ and $P(X \\ge 18) = 0.0315$", "A1: $X \\ge 18$"], { arch: "m.critical-region" }],
+      [1, 3, "A test of $H_0: p = 0.55$ against $H_1: p > 0.55$ uses a random sample of 26. Find the critical region for a 5% level of significance.", ["M1: uses $X \\sim \\mathrm{B}(26, 0.55)$", "A1: $P(X \\ge 18) = 0.102$ and $P(X \\ge 19) = 0.0467$", "A1: $X \\ge 19$"], { arch: "m.critical-region" }],
       [2, 6, "A researcher has data for the 14 largest lakes in a country. She finds that the PMCC between depth and surface area is 0.55. One-tail critical values for $n = 14$ are 0.4575 (5%), 0.5324 (2.5%) and 0.6120 (1%).", [], { parts: [
         [3, "Test, at the 5% level, whether there is a correlation between depth and surface area.", ["B1: $H_0: \\rho = 0$, $H_1: \\rho \\ne 0$, critical value 0.5324", "M1: $0.55 > 0.5324$, so reject $H_0$", "A1: there is evidence of a correlation between the depth and the surface area of the lakes"]],
         [1, "State whether the conclusion would be the same at the 2% level.", ["B1: no: the critical value is 0.6120 and $0.55 < 0.6120$"]],
@@ -1596,16 +1596,21 @@
         [2, "Find the actual significance level of the test.", ["M1: $P(X \\le 1) + P(X \\ge 11) = 0.0090 + 0.0213$", "A1: 0.0304 (awrt 0.030)"]],
         [1, "Write down the acceptance region.", ["B1: $2 \\le X \\le 10$"]]
       ], arch: "m.critical-region" }],
+      [2, 5, "A physiotherapist records the number of hours of exercise a week, $x$, and the grip strength, $y$ kg, of a random sample of 8 patients.\n\n| $x$ | 2.1 | 3.4 | 4.0 | 5.2 | 6.1 | 7.3 | 8.5 | 9.0 |\n|---|---|---|---|---|---|---|---|---|\n| $y$ | 31 | 28 | 35 | 30 | 41 | 33 | 38 | 44 |", [], { parts: [
+        [1, "Use your calculator to find the product moment correlation coefficient between $x$ and $y$.", ["B1: $r = 0.724$ (awrt)"]],
+        [3, "The $p$-value for a two-tailed test of these data is 0.042. Test, at the 5% level, whether there is a correlation between hours of exercise and grip strength.", ["B1: $H_0: \\rho = 0$, $H_1: \\rho \\ne 0$", "M1: $0.042 < 0.05$, so reject $H_0$ (the $p$-value is already for two tails, so it is not compared with 0.025)", "A1: there is evidence of a correlation between hours of exercise a week and grip strength"]],
+        [1, "An assistant enters the same data and gets 1.72. Without finding $r$ again, explain how you know that this is wrong.", ["B1: $r$ is always between $-1$ and 1"]]
+      ], arch: "m.pmcc-test" }],
       [3, 8, "An engineer believes that the time, $t$ seconds, that a pan takes to cool and its temperature, $y$ degrees above the room, are linked by $y = ab^t$. For 11 randomly chosen times she finds that the PMCC between $t$ and $\\log_{10} y$ is $-0.992$, and that the PMCC between $t$ and $y$ is $-0.934$. The critical value for a one-tailed 0.5% test with $n = 11$ is 0.7348.", [], { parts: [
         [3, "Test, at the 1% level, whether there is a correlation between $t$ and $\\log_{10} y$.", ["B1: $H_0: \\rho = 0$, $H_1: \\rho \\ne 0$", "M1: $0.992 > 0.7348$ (0.5% in each tail), so reject $H_0$", "A1: there is evidence of a correlation between $t$ and $\\log_{10} y$"]],
         [2, "Explain which of the two values of the PMCC supports her model, and why.", ["B1: $-0.992$, between $t$ and $\\log_{10} y$, as $\\log_{10} y = \\log_{10} a + t\\log_{10} b$ is linear in $t$", "B1: it is closer to $-1$ than $-0.934$, so the points for the logs lie closer to a straight line"]],
         [3, "The regression line is $\\log_{10} y = 1.88 - 0.0031t$. Find $a$ and $b$, and interpret $a$ in context.", ["M1: $a = 10^{1.88}$ or $b = 10^{-0.0031}$", "A1: $a = 75.9$ and $b = 0.993$", "B1: the pan starts about 76 degrees above the temperature of the room"]]
       ], arch: "m.pmcc-test" }],
-      [3, 8, "A machine is said to be faulty if more than 20% of the seals it makes leak. A random sample of 35 seals is tested, using $H_0: p = 0.2$ and $H_1: p > 0.2$, and the machine is stopped if 12 or more leak.", [], { parts: [
-        [2, "Find the probability that the machine is stopped when $p$ is in fact 0.2, and state the name for this probability.", ["B1: $P(X \\ge 12) = 0.0344$ (awrt)", "B1: the actual significance level"]],
-        [2, "Find the probability that the machine is NOT stopped when $p$ is in fact 0.35.", ["M1: $P(X \\le 11)$ with $X \\sim \\mathrm{B}(35, 0.35)$", "A1: 0.402 (awrt)"]],
-        [2, "The manager says \"the machine was not stopped, so no more than 20% of the seals leak\". Use your last answer to explain why this is wrong.", ["B1: even when 35% leak there is a probability of about 0.4 that the machine is not stopped", "B1: so a result that is not significant is not proof that $H_0$ is true"]],
-        [2, "The rule is changed to \"stop if 11 or more leak\". State the effect on each of the two probabilities.", ["B1: the significance level increases (to 0.0747)", "B1: the probability of missing a faulty machine decreases"]]
+      [3, 8, "A machine is said to be faulty if more than 15% of the seals it makes leak. A random sample of 40 seals is tested, using $H_0: p = 0.15$ and $H_1: p > 0.15$, and the machine is stopped if 11 or more leak.", [], { parts: [
+        [2, "Find the probability that the machine is stopped when $p$ is in fact 0.15, and state the name for this probability.", ["B1: $P(X \\ge 11) = 0.0299$ (awrt)", "B1: the actual significance level"]],
+        [2, "Find the probability that the machine is NOT stopped when $p$ is in fact 0.3.", ["M1: $P(X \\le 10)$ with $X \\sim \\mathrm{B}(40, 0.3)$", "A1: 0.309 (awrt)"]],
+        [2, "The manager says \"the machine was not stopped, so no more than 15% of the seals leak\". Use your last answer to explain why this is wrong.", ["B1: even when 30% leak there is a probability of about 0.31 that the machine is not stopped", "B1: so a result that is not significant is not proof that $H_0$ is true"]],
+        [2, "The rule is changed to \"stop if 10 or more leak\". State the effect on each of the two probabilities.", ["B1: the significance level increases (to 0.0672)", "B1: the probability of missing a faulty machine decreases"]]
       ], arch: "m.test-language" }]
     ]
   };
