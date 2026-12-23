@@ -1152,6 +1152,89 @@
     ]
   };
 
+  /* ================= 10.2 Magnitude and direction ================= */
+  L["10.2"] = {
+    archetypes: [{
+      id: "m.vector-direction", title: "Change between components and magnitude with direction", match: "direction|bearing|components",
+      rules: ["To components: a vector of size $r$ at $\\theta$ anticlockwise from $\\mathbf{i}$ is $r\\cos\\theta\\mathbf{i} + r\\sin\\theta\\mathbf{j}$. This works for any angle, signs included.",
+        "Back again: the size from Pythagoras, the acute angle from $\\tan^{-1}$ of the two lengths, then the quadrant from a sketch.",
+        "Bearing $\\beta$ with $\\mathbf{i}$ east and $\\mathbf{j}$ north: east part $r\\sin\\beta$, north part $r\\cos\\beta$. Sine and cosine change places.",
+        "To add vectors given by size and direction, change each to components first, add, then change back.",
+        "In three dimensions the cosine of the angle with an axis is that component divided by the magnitude."],
+      traps: [{ text: "Trusting $\\tan^{-1}\\left(\\frac yx\\right)$ from the calculator. It cannot tell $-5\\mathbf{i} - 12\\mathbf{j}$ from $5\\mathbf{i} + 12\\mathbf{j}$." },
+        { text: "Adding the magnitudes: 8 km then 5 km in different directions is not 13 km from the start." }],
+      variations: [
+        { v: "A", t: "To components, exactly", m: 3,
+          q: "The vector $\\mathbf{p}$ has magnitude 14 and makes an angle of $120°$ with the positive $x$-axis, measured anticlockwise. Find $\\mathbf{p}$ in the form $a\\mathbf{i} + b\\mathbf{j}$, where $a$ and $b$ are exact.",
+          steps: [["$\\mathbf{p} = 14\\cos 120°\\mathbf{i} + 14\\sin 120°\\mathbf{j}$", "M1", ""],
+            ["$14\\cos 120° = -7$", "A1", "Points left, so negative"],
+            ["$\\mathbf{p} = -7\\mathbf{i} + 7\\sqrt3\\mathbf{j}$", "A1", ""]] },
+        { v: "B", t: "To magnitude and direction, third quadrant", m: 4,
+          q: "Find the magnitude of the vector $-5\\mathbf{i} - 12\\mathbf{j}$ and the angle it makes with $\\mathbf{i}$, measured anticlockwise, to one decimal place.",
+          fig: g([-8, 5], [-14, 4], { xt: [], yt: [] }, [{ line: [[0, 0], [-5, -12]], arrow: true, c: "accent2" }, { line: [[-5, 0], [-5, -12]], c: "muted", dash: true, label: "12", loff: -12 }, { text: [-2.5, 0], t: "5", pos: "n" }], "The vector starts at $O$.", { w: 340, h: 300 }),
+          steps: [["Magnitude $= \\sqrt{(-5)^2 + (-12)^2}$", "M1", ""],
+            ["$= 13$", "A1", ""],
+            ["Acute angle $= \\tan^{-1}\\left(\\dfrac{12}{5}\\right) = 67.38\\ldots°$", "M1", "From the triangle, using lengths"],
+            ["Angle $= 180° + 67.4° = 247.4°$", "A1", "Left and down: third quadrant"]] },
+        { v: "C", t: "Add two journeys given by bearings", m: 6,
+          q: "A boat sails 8 km on a bearing of $060°$ and then 5 km on a bearing of $135°$. Find its distance and its bearing from its starting point.",
+          steps: [["First leg $\\begin{pmatrix} 8\\sin 60° \\\\ 8\\cos 60° \\end{pmatrix} = \\begin{pmatrix} 6.928\\ldots \\\\ 4 \\end{pmatrix}$", "M1", "East on top, north below"],
+            ["Second leg $\\begin{pmatrix} 5\\sin 135° \\\\ 5\\cos 135° \\end{pmatrix} = \\begin{pmatrix} 3.535\\ldots \\\\ -3.535\\ldots \\end{pmatrix}$", "A1", "South-east: the north part is negative"],
+            ["Total $\\begin{pmatrix} 10.463\\ldots \\\\ 0.464\\ldots \\end{pmatrix}$", "M1", ""],
+            ["Distance $= 10.5$ km", "A1", "awrt"],
+            ["$\\tan^{-1}\\left(\\dfrac{0.464\\ldots}{10.463\\ldots}\\right) = 2.54\\ldots°$ north of east", "M1", ""],
+            ["Bearing $090° - 2.5° = 087.5°$", "A1", "awrt"]],
+          methods: [{ name: "Components", rec: true, when: "Two or more legs, or both a distance and a bearing are wanted.", lines: [["Each leg as east and north parts", "M1 A1"], ["Add, then Pythagoras and $\\tan^{-1}$", "M1 A1 M1 A1"]] },
+            { name: "Cosine rule and sine rule", when: "Exactly two legs. The angle between them inside the triangle is $180° - 75° = 105°$.", lines: [["$d^2 = 8^2 + 5^2 - 2(8)(5)\\cos 105°$", "M1 A1"], ["$d = 10.5$ km", "M1 A1"], ["Sine rule for the angle at the start, $27.5°$; bearing $60° + 27.5° = 087.5°$", "M1 A1"]], slip: "The angle in the triangle is $105°$, not the change of direction, $75°$." }] },
+        { v: "D", t: "Angles with the axes in three dimensions", m: 5,
+          q: "The vector $\\mathbf{a} = 2\\mathbf{i} - 3\\mathbf{j} + 6\\mathbf{k}$. Find the angle that $\\mathbf{a}$ makes with\n\n(a) the positive $z$-axis **(3)**\n\n(b) the positive $y$-axis **(2)**",
+          steps: [["(a) $|\\mathbf{a}| = \\sqrt{4 + 9 + 36} = 7$", "B1", ""],
+            ["(a) $\\cos\\theta = \\dfrac67$", "M1", "A right-angled triangle: the $z$ component is adjacent, $|\\mathbf{a}|$ is the hypotenuse"],
+            ["(a) $\\theta = 31.0°$", "A1", "awrt"],
+            ["(b) $\\cos\\phi = -\\dfrac37$", "M1", "Keep the sign"],
+            ["(b) $\\phi = 115.4°$", "A1", "awrt; obtuse, because the $y$ component is negative"]] }
+      ]
+    }, {
+      id: "m.unit-vector", title: "Find and use unit vectors", match: "unit vector",
+      rules: ["The unit vector in the direction of $\\mathbf{a}$ is $\\frac{1}{|\\mathbf{a}|}\\mathbf{a}$: same direction, length 1.",
+        "A vector of length $r$ in that direction is $\\frac{r}{|\\mathbf{a}|}\\mathbf{a}$. Opposite direction: put a minus sign.",
+        "\"Parallel to\" allows both directions, so expect two answers. \"In the direction of\" allows one.",
+        "Adding two unit vectors gives a rhombus, so the sum bisects the angle between them."],
+      traps: [{ text: "Dividing only one component by the magnitude, or dividing by its square." },
+        { text: "Calling $\\mathbf{i} + \\mathbf{j}$ a unit vector because its components are 1. Its length is $\\sqrt2$." }],
+      variations: [
+        { v: "A", t: "Length and opposite direction", m: 4,
+          q: "The vector $\\mathbf{a} = 4\\mathbf{i} + 4\\mathbf{j} - 7\\mathbf{k}$.\n\n(a) Find the unit vector in the direction of $\\mathbf{a}$. **(2)**\n\n(b) Find the vector of magnitude 18 in the direction opposite to $\\mathbf{a}$. **(2)**",
+          steps: [["(a) $|\\mathbf{a}| = \\sqrt{16 + 16 + 49} = 9$", "M1", ""],
+            ["(a) $\\dfrac19(4\\mathbf{i} + 4\\mathbf{j} - 7\\mathbf{k})$", "A1", ""],
+            ["(b) $-\\dfrac{18}{9}\\mathbf{a}$", "M1", "Unit vector, times 18, reversed"],
+            ["(b) $-8\\mathbf{i} - 8\\mathbf{j} + 14\\mathbf{k}$", "A1", "Check: $\\sqrt{64 + 64 + 196} = 18$"]] },
+        { v: "B", t: "Unknown component of a unit vector", m: 3,
+          q: "Given that $\\dfrac13\\mathbf{i} + p\\mathbf{j} - \\dfrac23\\mathbf{k}$ is a unit vector, find the possible values of the constant $p$.",
+          steps: [["$\\dfrac19 + p^2 + \\dfrac49 = 1$", "M1", "Length 1, so length squared is 1"],
+            ["$p^2 = \\dfrac49$", "A1", ""],
+            ["$p = \\pm\\dfrac23$", "A1", "Both signs"]] },
+        { v: "C", t: "Bisect an angle", m: 6,
+          q: "$\\overrightarrow{OA} = 3\\mathbf{i} + 4\\mathbf{j}$ and $\\overrightarrow{OB} = 12\\mathbf{i} + 5\\mathbf{j}$.\n\n(a) Find the unit vectors in the directions of $\\overrightarrow{OA}$ and $\\overrightarrow{OB}$. **(3)**\n\n(b) By adding these unit vectors, show that $9\\mathbf{i} + 7\\mathbf{j}$ is in the direction of the line that bisects angle $AOB$, explaining why your method works. **(3)**",
+          steps: [["(a) $|\\overrightarrow{OA}| = 5$ and $|\\overrightarrow{OB}| = 13$", "B1", ""],
+            ["(a) $\\dfrac15(3\\mathbf{i} + 4\\mathbf{j})$", "B1", ""],
+            ["(a) $\\dfrac{1}{13}(12\\mathbf{i} + 5\\mathbf{j})$", "B1", ""],
+            ["(b) Sum $= \\left(\\dfrac{39 + 60}{65}\\right)\\mathbf{i} + \\left(\\dfrac{52 + 25}{65}\\right)\\mathbf{j} = \\dfrac{99}{65}\\mathbf{i} + \\dfrac{77}{65}\\mathbf{j}$", "M1", ""],
+            ["(b) $= \\dfrac{11}{65}(9\\mathbf{i} + 7\\mathbf{j})$", "A1", "A positive multiple: same direction"],
+            ["(b) The two unit vectors have equal length, so they are sides of a rhombus, and the diagonal of a rhombus bisects its angle", "B1", "$\\overrightarrow{OA} + \\overrightarrow{OB}$ would not do: those lengths differ"]] }
+      ]
+    }],
+    practice: [
+      [1, 3, "The vector $\\mathbf{v}$ has magnitude 20 and points $30°$ below the positive $x$ direction. Write $\\mathbf{v}$ in the form $a\\mathbf{i} + b\\mathbf{j}$, giving $a$ and $b$ as exact values.", ["M1: $20\\cos 30°$ and $20\\sin 30°$", "A1: $a = 10\\sqrt3$", "A1: $b = -10$"], { arch: "m.vector-direction" }],
+      [1, 2, "Find the unit vector in the direction of $8\\mathbf{i} - 15\\mathbf{j}$.", ["M1: magnitude $\\sqrt{8^2 + (-15)^2} = 17$", "A1: $\\dfrac{8}{17}\\mathbf{i} - \\dfrac{15}{17}\\mathbf{j}$ oe"], { arch: "m.unit-vector" }],
+      [2, 4, "Find the two vectors of magnitude 21 that are parallel to $-2\\mathbf{i} + 6\\mathbf{j} + 3\\mathbf{k}$.", ["M1: $\\sqrt{4 + 36 + 9} = 7$", "M1: multiplies the vector by $\\dfrac{21}{7}$", "A1: $-6\\mathbf{i} + 18\\mathbf{j} + 9\\mathbf{k}$", "A1: $6\\mathbf{i} - 18\\mathbf{j} - 9\\mathbf{k}$"], { arch: "m.unit-vector" }],
+      [2, 6, "A walker goes 6 km on a bearing of $210°$ and then 9 km on a bearing of $300°$. Find how far the walker is from the starting point, and the bearing of the walker from the starting point, to the nearest degree.", ["M1: first leg $6\\sin 210°\\mathbf{i} + 6\\cos 210°\\mathbf{j}$ (or notes that the legs are perpendicular)", "A1: $-3\\mathbf{i} - 5.196\\ldots\\mathbf{j}$ and $-7.794\\ldots\\mathbf{i} + 4.5\\mathbf{j}$", "M1: adds to get $-10.79\\ldots\\mathbf{i} - 0.696\\ldots\\mathbf{j}$", "A1: $10.8$ km (awrt; accept $\\sqrt{117}$)", "M1: $\\tan^{-1}\\left(\\dfrac{0.696\\ldots}{10.79\\ldots}\\right) = 3.69\\ldots°$ south of west", "A1: $266°$ (awrt)"], { arch: "m.vector-direction" }],
+      [2, 6, "$\\mathbf{q} = 6\\mathbf{i} + k\\mathbf{j}$, where $k$ is a negative constant, and $|\\mathbf{q}| = 10$.", [], { parts: [[2, "Find the value of $k$.", ["M1: $36 + k^2 = 100$", "A1: $k = -8$ (not $8$)"]], [2, "Find the angle between $\\mathbf{q}$ and $\\mathbf{i}$, to one decimal place.", ["M1: $\\tan\\theta = \\dfrac86$ oe", "A1: $53.1°$ (awrt)"]], [2, "Find the vector of magnitude 4 in the direction of $\\mathbf{q}$.", ["M1: $\\dfrac{4}{10}\\mathbf{q}$", "A1: $2.4\\mathbf{i} - 3.2\\mathbf{j}$"]]], arch: "m.vector-direction" }],
+      [3, 9, "Relative to a fixed origin $O$, $\\overrightarrow{OA} = 2\\mathbf{i} + \\mathbf{j} - 2\\mathbf{k}$ and $\\overrightarrow{OB} = 6\\mathbf{i} - 2\\mathbf{j} + 3\\mathbf{k}$. The point $D$ lies on $AB$ with $AD:DB = 3:7$.", [], { parts: [[3, "Find $\\overrightarrow{OD}$.", ["M1: $\\overrightarrow{AB} = 4\\mathbf{i} - 3\\mathbf{j} + 5\\mathbf{k}$", "M1: $\\overrightarrow{OA} + \\dfrac{3}{10}\\overrightarrow{AB}$", "A1: $3.2\\mathbf{i} + 0.1\\mathbf{j} - 0.5\\mathbf{k}$"]], [4, "The unit vectors in the directions of $\\overrightarrow{OA}$ and $\\overrightarrow{OB}$ are $\\mathbf{u}$ and $\\mathbf{w}$. Show that $\\overrightarrow{OD} = 2.1(\\mathbf{u} + \\mathbf{w})$.", ["B1: $|\\overrightarrow{OA}| = 3$ and $|\\overrightarrow{OB}| = 7$", "M1: $\\mathbf{u} + \\mathbf{w} = \\dfrac13\\overrightarrow{OA} + \\dfrac17\\overrightarrow{OB}$", "A1: $\\dfrac{1}{21}(32\\mathbf{i} + \\mathbf{j} - 5\\mathbf{k})$", "A1*: $2.1 \\times \\dfrac{1}{21} = \\dfrac{1}{10}$, which gives $\\overrightarrow{OD}$"]], [2, "Hence explain why $OD$ bisects angle $AOB$.", ["B1: $\\mathbf{u}$ and $\\mathbf{w}$ have equal length, so $\\mathbf{u} + \\mathbf{w}$ is along the diagonal of a rhombus", "B1: the diagonal of a rhombus bisects its angle, and $\\overrightarrow{OD}$ is a positive multiple of $\\mathbf{u} + \\mathbf{w}$"]]], arch: "m.unit-vector" }],
+      [3, 7, "The vector $\\mathbf{p}$ has magnitude 10 and makes an acute angle $\\theta$ with $\\mathbf{i}$, measured anticlockwise. The vector $\\mathbf{p} - 3\\mathbf{i}$ is parallel to $\\mathbf{i} + 2\\mathbf{j}$.", [], { parts: [[3, "Show that $10\\cos\\theta - 5\\sin\\theta = 3$.", ["B1: $\\mathbf{p} = 10\\cos\\theta\\mathbf{i} + 10\\sin\\theta\\mathbf{j}$", "M1: $10\\sin\\theta = 2(10\\cos\\theta - 3)$", "A1*: rearranges to $10\\cos\\theta - 5\\sin\\theta = 3$ (cso)"]], [4, "Hence find $\\theta$ to one decimal place.", ["M1: writes the left-hand side as $R\\cos(\\theta + \\alpha)$", "A1: $5\\sqrt5\\cos(\\theta + 26.56\\ldots°)$", "M1: $\\theta + 26.56\\ldots° = \\cos^{-1}\\left(\\dfrac{3}{5\\sqrt5}\\right) = 74.43\\ldots°$", "A1: $47.9°$ (awrt), and no others"]]], arch: "m.vector-direction" }]
+    ]
+  };
+
   /* ================= 10.4 Position vectors and distance ================= */
   L["10.4"] = {
     archetypes: [{
