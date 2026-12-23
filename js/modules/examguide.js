@@ -35,8 +35,7 @@
   /* ================= trend and likelihood (29s) ================= */
   function trendPage(main, a) {
     var u = U(), L = C().likelihood(a);
-    var tabs = KOS.ui.tabs([{ label: "Revise", active: false, onSelect: function () { KOS.show("exams", { id: a.id, tab: "revise" }); } },
-      { label: "Trend and likelihood", active: true, onSelect: function () {} }], { variant: "workspace", label: "Companion view" });
+    var tabs = KOS.examTypesView.tabs(a, "trend");
     if (KOS.examShell) KOS.examShell.head(main, a, { actions: [tabs] });
     else U().head(main, "guide", { right: tabs });
     var wrap = el("div", { class: "k-ex-page k-ex-trend", "data-ui": "exams.trend", style: "--s: " + u.hueOf(a) });

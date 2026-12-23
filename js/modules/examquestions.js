@@ -52,7 +52,8 @@
     var tried = qs.filter(function (q) { return q.tries.length; }).length;
     var redo = KOS.tracker && KOS.tracker.redoCards ? KOS.tracker.redoCards().filter(function (c) { return KOS.exams.contains(a, c.sid, c.ref); }).length : 0;
     SH().sectionHead(content, "Questions", qs.length + " in scope · " + tried + " tried",
-      [redo ? U().linkBtn("Redo items · " + redo, function () { KOS.show("review", { tab: "due", run: "scope:" + a.id }); }, "exams.q-redo") : null]);
+      [KOS.examDeep && KOS.examDeep.paperOf(a) ? U().linkBtn("Question types ›", function () { KOS.show("exams", { id: a.id, tab: "types" }); }, "exams.q-types") : null,
+        redo ? U().linkBtn("Redo items · " + redo, function () { KOS.show("review", { tab: "due", run: "scope:" + a.id }); }, "exams.q-redo") : null]);
     if (!qs.length) {
       content.appendChild(el("div", { class: "k-card k-xs-quietcard" }, [el("span", { text: KOS.exams.leaves(a).length ? "No exam questions on these topics yet." : "Set the scope first." }),
         btn("Papers", "sm", function () { KOS.show("exams", { id: a.id, tab: "papers" }); })]));

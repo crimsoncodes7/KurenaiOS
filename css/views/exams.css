@@ -952,6 +952,15 @@ button.k-ex-ptr { inline-size: 100%; border-inline: 0; border-block-end: 0; back
 .k-ex-arow-f { color: var(--text-2); font-size: var(--fs-12); }
 .k-ex-arow-v { color: var(--muted); font-size: var(--fs-12); text-align: end; }
 .k-ex-arow-v[data-done] { color: var(--green); }
+/* question types (130c): a type's state and figure; the mixed set's list */
+.k-ex-types .k-ex-arow { grid-template-columns: minmax(0, 1fr) auto minmax(var(--sp-40), auto); }
+.k-ex-typelist { display: grid; gap: var(--sp-8); margin: 0; padding: 0; list-style: none; }
+.k-ex-typelist li { display: grid; grid-template-columns: var(--sp-16) minmax(0, 1fr); gap: var(--sp-8); align-items: baseline; }
+.k-ex-typeg { color: var(--muted); }
+.k-ex-typeg[data-tone="danger"] { color: var(--alarm); }
+.k-ex-typeg[data-tone="amber"] { color: var(--amber); }
+.k-ex-typeg[data-tone="teal"] { color: var(--teal); }
+.k-ex-typespaper { margin: 0; font-size: var(--fs-16); }
 /* a card a unit at full width, its shapes in columns: units differ too much in
    length (4 shapes, 32 shapes) to stand side by side */
 .k-ex-deep-units { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-20); }

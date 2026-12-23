@@ -325,6 +325,7 @@
     }
     if (tab === "room" && KOS.examRoom) return KOS.examRoom(main, a);
     if (tab === "deep" && KOS.examDeepView) return KOS.examDeepView.page(main, a, sub);
+    if (tab === "types" && KOS.examTypesView) return KOS.examTypesView.page(main, a);
     if (tab === "scope") return KOS.examLegacyPage(main, id, "scope", sub);
     if ((tab === "paper" || tab === "trend") && KOS.examGuide) return KOS.examGuide.page(main, a, tab, sub);
     if (a.tier === "deadline" && !tab) return KOS.examLegacyPage(main, id, null, sub);

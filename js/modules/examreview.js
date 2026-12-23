@@ -219,9 +219,9 @@
   }
   function paperFor(a, e) {
     var ref = e.source && e.source.ref ? String(e.source.ref) : "";
-    var m = /:(\d+)$/.exec(ref);
+    var m = /:(\d+|mix-.+)$/.exec(ref);
     if (!m || !KOS.examPaper) return null;
-    try { var p = KOS.examPaper.build(a, +m[1]); return p && p.questions ? p : null; } catch (x) { return null; }
+    try { var p = KOS.examPaper.build(a, m[1]); return p && p.questions ? p : null; } catch (x) { return null; }
   }
   function findRec(a, e, cb) {
     if (!KOS.attempts) { cb(null); return; }

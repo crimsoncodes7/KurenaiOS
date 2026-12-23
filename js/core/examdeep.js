@@ -271,8 +271,28 @@
     });
     if (d.extended) d.extended.practice.forEach(function (p) {
       if (on && p.refs.length && !p.refs.some(function (r) { return on[d.sid + ":" + r]; })) return;
-      var it = itemOf(d, p, null);
-      it.key = p.refs.length ? d.sid + ":" + p.refs[0] : null; it.ref = p.refs[0] || ""; it.refs = p.refs; it.extended = true; it.arch = d.extended.id; it.origin = "KurenaiOS · extended answer";
+      out.push(extItem(d, p));
+    });
+    return out;
+  }
+  function extItem(d, p) {
+    var it = itemOf(d, p, null);
+    it.key = p.refs.length ? d.sid + ":" + p.refs[0] : null; it.ref = p.refs[0] || ""; it.refs = p.refs; it.extended = true; it.arch = d.extended.id; it.origin = "KurenaiOS · extended answer";
+    return it;
+  }
+  /* one shape's own questions as paper items (KOS.examTypes' mixed set):
+     its practice questions, then its worked variations, whose steps are
+     their scheme. A variation marked by level has no such scheme. */
+  function itemsOfShape(pid, id) {
+    var d = data(pid), x = d && d.byArch[id];
+    if (!x) return [];
+    if (d.extended === x) return x.practice.map(function (p) { return extItem(d, p); });
+    var l = d.byLeaf[x.ref], out = l.practice.filter(function (p) { return p.arch === id; }).map(function (p) { return itemOf(d, p, l); });
+    x.variations.forEach(function (v) {
+      if (v.levels || !v.q || !v.steps.length) return;
+      var it = itemOf(d, { id: pid + ":" + x.ref + ":" + id + ":v" + v.v, arch: id, ctx: v.ctx, fig: v.fig, q: v.q, code: v.code, marks: v.m, d: 2,
+        ms: v.steps.map(function (s) { return s.text + (s.value ? /MP\d/.test(s.marks) ? " (" + s.value + ")" : " " + s.marks : ""); }) }, l);
+      it.origin += " · its worked variation " + v.v;
       out.push(it);
     });
     return out;
@@ -320,7 +340,7 @@
 
   KOS.examDeep = {
     data: data, paperOf: paperOf, papersFor: papersFor, paperOfShape: paperOfShape, archetype: archetype, instances: instances, freq: freq, reportNotes: reportNotes, index: index,
-    bank: bank, pack: pack, recognition: recognition, marksOf: marksOf, tokens: tokens,
+    bank: bank, pack: pack, itemsOfShape: itemsOfShape, recognition: recognition, marksOf: marksOf, tokens: tokens,
     isWorked: isWorked, setWorked: setWorked, _reset: function () { CACHE = {}; }
   };
 })();

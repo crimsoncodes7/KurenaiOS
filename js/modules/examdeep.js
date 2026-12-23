@@ -57,10 +57,7 @@
   function openVar(id) { var m = KOS.store.state.ui.examDeepVar; return m && typeof m === "object" ? m[id] || null : null; }
   function setOpenVar(id, v) { var ui = KOS.store.state.ui; ui.examDeepVar = ui.examDeepVar && typeof ui.examDeepVar === "object" ? ui.examDeepVar : {}; ui.examDeepVar[id] = v; KOS.store.save(); }
   function head(main, a) {
-    var tabs = KOS.ui.tabs([
-      { label: "Revise", active: false, onSelect: function () { KOS.show("exams", { id: a.id, tab: "revise" }); } },
-      { label: "Full Companion", active: true, onSelect: function () { KOS.show("exams", { id: a.id, tab: "deep" }); } },
-      { label: "Trend and likelihood", active: false, onSelect: function () { KOS.show("exams", { id: a.id, tab: "trend" }); } }], { variant: "workspace", label: "Companion view" });
+    var tabs = KOS.examTypesView.tabs(a, "deep");
     /* the exam's own header (design 45b) */
     if (KOS.examShell) KOS.examShell.head(main, a, { actions: [tabs] });
     else U().head(main, "guide", { right: tabs });
@@ -149,7 +146,7 @@
       el("button", { type: "button", class: "k-link", text: d.title, onclick: function () { KOS.show("exams", { id: a.id, tab: "deep" }); } }),
       unitTold ? null : el("span", { "aria-hidden": "true", text: "›" }), unitTold ? null : unit ? el("span", { text: unit.ref + " " + unit.title }) : el("span", { text: "Extended answers" }),
       x.leaf ? el("span", { "aria-hidden": "true", text: "›" }) : null, x.leaf ? el("span", { text: x.leaf.ref + " " + x.leaf.title }) : null,
-      el("span", { class: "k-ex-crumb-last" }, [el("span", { "aria-hidden": "true", text: "›" }), el("b", { text: A.title })]), el("span", { class: "k-ex-crumb-acts" }, [u.tierChip(a.tier, true),
+      el("span", { class: "k-ex-crumb-last" }, [el("span", { "aria-hidden": "true", text: "›" }), el("b", { text: A.title })]), el("span", { class: "k-ex-crumb-acts" }, [KOS.examTypesView.shapeLine(a, A.id), u.tierChip(a.tier, true),
       board ? u.btn("Playbook · " + board, "sm", function () { G().playbook(board, a); }) : null,
       x.leaf ? u.btn("Open " + x.leaf.ref + " notes", "quiet sm", function () { KOS.show("ref", { subject: d.sid, ref: x.leaf.ref }); }) : null].filter(Boolean))].filter(Boolean)));
     var left = el("div", { class: "k-ex-col" }), side = el("div", { class: "k-ex-side" });

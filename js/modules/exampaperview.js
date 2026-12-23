@@ -65,7 +65,7 @@
   }
 
   function page(main, a, seed) {
-    seed = /^(pack|set)-/.test(String(seed || "")) ? String(seed) : Math.max(1, parseInt(seed, 10) || 1);
+    seed = /^(pack|set|mix)-/.test(String(seed || "")) ? String(seed) : Math.max(1, parseInt(seed, 10) || 1);
     var paper = P().build(a, seed);
     var s = sessFor(paper);
     if (s && s.marking) return markPage(main, a, paper, s);
@@ -93,11 +93,11 @@
   /* ================= the viewer (29t, 29u) ================= */
   function viewer(main, a, paper) {
     var u = U(), bp = paper.blueprint, showMs = false;
-    var leafRun = paper.kind === "pack" || paper.kind === "set";
+    var mixed = paper.kind === "mix", leafRun = mixed || paper.kind === "pack" || paper.kind === "set";
     /* the exam's own header (design 45b): back to its Papers, or for a
        topic's pack or set to the full Companion it came from */
-    var back = u.btn(leafRun || paper.kind === "predicted" ? "‹ Full Companion" : "‹ Papers", "quiet sm", function () {
-      if (leafRun || paper.kind === "predicted") KOS.show("exams", { id: a.id, tab: "deep" }); else KOS.show("exams", { id: a.id, tab: "papers" });
+    var back = u.btn(mixed ? "‹ Question types" : leafRun || paper.kind === "predicted" ? "‹ Full Companion" : "‹ Papers", "quiet sm", function () {
+      if (leafRun || paper.kind === "predicted") KOS.show("exams", { id: a.id, tab: mixed ? "types" : "deep" }); else KOS.show("exams", { id: a.id, tab: "papers" });
     }, { "data-ui": "exams.paper-back" });
     if (KOS.examShell) KOS.examShell.head(main, a, { actions: [back] });
     else u.head(main, "guide", { right: back });
@@ -125,12 +125,13 @@
     var from = leafRun ? 1 : Math.max(1, +paper.seed - 1);
     var near = [0, 1, 2, 3].map(function (i) { return from + i; }).filter(function (n) { return String(n) !== String(paper.seed); }).slice(0, 3);
     var side = el("div", { class: "k-ex-side" }, [
-      u.card([u.chead("This paper", "seed " + paper.seed),
+      u.card([u.chead(mixed ? "This set" : "This paper", mixed ? "" : "seed " + paper.seed),
         u.kv("Marks", String(paper.marks)), u.kv("Questions", String(paper.questions.length)),
         u.kv("Time", hm(paper.mins) + (bp.extra ? " · " + hm(paper.allowed) + " with " + bp.extra + "% extra" : "")),
         u.kv("Budget", (Math.round(bp.perMark * 10) / 10) + " min a mark"),
         paper.kind === "authored"
           ? u.muted("Shaped like " + (bp.title || a.title) + ": " + paper.marks + " marks, " + paper.questions.length + " questions, short to long.", "k-ex-small")
+          : mixed ? u.muted("The time is " + (bp.title || a.title) + "'s own minutes a mark.", "k-ex-small")
           : bp.paper
             /* only a paper with real sittings has a count of questions to quote */
             ? u.muted("Shaped like " + bp.title + ": " + bp.marks + " marks" + (bp.sittings ? ", about " + bp.questions + " questions a sitting" : " in " + hm(bp.mins)) + ", short to long.", "k-ex-small")
@@ -141,7 +142,7 @@
         : paper.kind === "practice" ? [
         el("p", { class: "k-ex-small", text: "Written by KurenaiOS from the topic banks for this scope, weighted to the paper's high-yield topics. Not a board paper." }),
         el("p", { class: "k-ex-small k-ex-muted", text: paper.questions.filter(function (q) { return q.src; }).length + " of " + paper.questions.length + " items are modelled on a past paper, named in the mark scheme." })] : [
-        el("p", { class: "k-ex-small", text: leafRun ? "The original practice questions of " + paper.title.replace(/^\S+ \S+ /, "") + " " + paper.for + ", easiest first, written by KurenaiOS. Not a board paper." :
+        el("p", { class: "k-ex-small", text: mixed ? "One question of each of " + u.plural(paper.questions.length, "type") + ": the ones costing you marks, then ones you have not tried. Written by KurenaiOS. Not a board paper." : leafRun ? "The original practice questions of " + paper.title.replace(/^\S+ \S+ /, "") + " " + paper.for + ", easiest first, written by KurenaiOS. Not a board paper." :
           "Original questions written by KurenaiOS for this paper's question shapes, weighted to its high-yield topics and to the shapes due by their pattern. Not a board paper, and not a prediction of one." }),
         el("p", { class: "k-ex-small k-ex-muted", text: "The mark scheme names each question's shape." })]), "", "exams.paper-src"),
       u.card([u.chead("Another paper", leafRun ? "the whole scope" : paper.kind === "authored" ? "the other papers" : "the same scope, a different draw")].concat(near.map(function (n) {
@@ -302,9 +303,9 @@
         el("div", { text: "• Show your working: answers without working may not gain full credit." }),
         bp.board === "Edexcel" ? el("div", { text: "• Give inexact answers to three significant figures unless the question says otherwise." }) : null].filter(Boolean)),
       ocr(paper) ? el("div", { class: "k-ex-cover-sec" }, [el("b", { text: "Information" }), el("div", { text: "• The total mark for this paper is " + paper.marks + "." }),
-        el("div", { text: "• The marks for each question are shown in brackets [ ]." }), el("div", { text: paper.format ? "• Every question is about " + (paper.org || "one organisation") + "." : "• There are " + paper.questions.length + " questions. They get longer through the paper." })]) :
+        el("div", { text: "• The marks for each question are shown in brackets [ ]." }), el("div", { text: paper.format ? "• Every question is about " + (paper.org || "one organisation") + "." : "• There are " + paper.questions.length + " questions." + (paper.kind === "mix" ? " They come in no set order." : " They get longer through the paper.") })]) :
       el("div", { class: "k-ex-cover-sec" }, [el("b", { text: "Information" }), el("div", { text: "• There are " + paper.questions.length + " questions. The total mark is " + paper.marks + "." }),
-        el("div", { text: "• The marks for each question are shown in brackets." }), el("div", { text: paper.questions.some(function (q) { return q.section; }) ? "• Questions get longer through each section." : "• Questions get longer through the paper." })]),
+        el("div", { text: "• The marks for each question are shown in brackets." }), el("div", { text: paper.questions.some(function (q) { return q.section; }) ? "• Questions get longer through each section." : paper.kind === "mix" ? "• The questions come in no set order." : "• Questions get longer through the paper." })]),
       el("div", { class: "k-ex-cover-sec" }, [el("b", { text: "Advice" }), el("div", { text: "• Read each question carefully. Keep an eye on the time: about " + (Math.round(bp.perMark * 10) / 10) + " minutes a mark." })]),
       el("div", { class: "k-ex-cover-grid" }, (ocr(paper) ? paper.questions : paper.questions.slice(0, 48)).map(function (q) { return el("span", { text: "Q" + q.n }); }))
     ].forEach(function (n) { cover.body.appendChild(n); });

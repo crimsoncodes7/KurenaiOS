@@ -90,7 +90,7 @@
   function number(picked) {
     var LET = "abcdefghij";
     return picked.map(function (it, i) {
-      return { n: i + 1, id: it.id, key: it.key, ref: it.ref, title: it.title, ctx: it.ctx, fig: it.fig, src: it.src, origin: it.origin || null, marks: it.marks,
+      return { n: i + 1, id: it.id, shape: it.arch || (it.src && it.key && KOS.examTypes ? KOS.examTypes.fromSrc(it.key.split(":")[0], it.ref, it.src) : null), key: it.key, ref: it.ref, title: it.title, ctx: it.ctx, fig: it.fig, src: it.src, origin: it.origin || null, marks: it.marks,
         parts: it.parts.map(function (p, j) { return { label: it.parts.length > 1 ? "(" + LET.charAt(j) + ")" : "", q: p.q, code: p.code || null, fig: p.fig, msFig: p.msFig, marks: p.marks, ms: p.ms, chips: chips(p) }; }).map(levelled) };
     });
   }
@@ -142,7 +142,7 @@
       var parts = q.parts.map(function (p) {
         var part = { label: p.label || "", q: p.q, code: p.code || null, marks: p.marks, ms: p.ms || [], command: p.command || "", ref: p.ref || "",
           table: p.table || null, fill: p.fill || null, levels: p.levels || null, indicative: p.indicative || null, guide: p.guide || "", dependsOn: p.dependsOn || null,
-          fig: p.fig, msFig: p.msFig };
+          fig: p.fig, msFig: p.msFig, shape: p.shape || null };
         /* a levels-of-response part is marked by level: one chip a mark */
         part.chips = p.levels ? markChips(p.marks) : chips(part);
         return part;
@@ -156,9 +156,21 @@
     return { aid: a.id, seed: String(n), kind: "authored", title: src.title, for: a.title, subject: a.subject, board: src.board || bp.board, blueprint: bp,
       format: src.format || null, org: src.org || "", context: src.context || "", questions: qs, marks: total, mins: src.mins, allowed: bp.allowed };
   }
+  /* a mixed set of question types (KOS.examTypes, invariant 130c): one
+     question of each shape its seed names. A shape since taken out of the
+     Companion is left out; with none left the paper has no questions. */
+  function mixPaper(a, seed) {
+    var items = KOS.examTypes && KOS.examTypes.itemsOf(a, seed);
+    if (!items) return null;
+    var bp = blueprint(a), sum = items.reduce(function (s, it) { return s + it.marks; }, 0);
+    return { aid: a.id, seed: String(seed), kind: "mix", title: "Mixed set " + /^mix-(\d+)/.exec(seed)[1], for: a.title, subject: a.subject, board: bp.board, blueprint: bp,
+      questions: number(items), marks: sum, mins: Math.round(bp.perMark * sum * 100 / (100 + bp.extra)), allowed: Math.round(bp.perMark * sum) };
+  }
   function build(a, seed, o) {
     o = o || {};
     if (!a) return null;
+    var mx = mixPaper(a, seed);
+    if (mx) return mx;
     var lp = leafPaper(a, seed);
     if (lp) return lp;
     var au = authored(a, seed);
@@ -342,7 +354,9 @@
       q.parts.forEach(function (p, j) {
         var t = (ticks && ticks[q.n] && ticks[q.n][j]) || {}, marked = partMarked(t);
         var got = marked ? partScore(p, t) : null;
-        questions.push({ q: q.n + (p.label ? p.label : ""), max: p.marks, got: got, refs: [q.key] });
+        var row = { q: q.n + (p.label ? p.label : ""), max: p.marks, got: got, refs: [q.key] };
+        if (p.shape || q.shape) row.shape = p.shape || q.shape;   /* its question type (invariant 130c) */
+        questions.push(row);
         if (got != null) total += got;
         max += p.marks;
       });

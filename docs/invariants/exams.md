@@ -270,3 +270,30 @@ Read this file before editing or testing anything in its domain.
     marked by level, then a mark inside it; Finish logs ONE attempt
     (invariant 124). Zero Governor traffic (invariant 129).
 
+130c. QUESTION-TYPE MASTERY IS READ FROM LOGGED MARKS, NEVER STORED
+    (`KOS.examTypes`, `js/core/examtypes.js`; the page `#/exams/<id>/types`,
+    `js/modules/examtypesview.js`; smoke267). A question type is a shape of
+    the full Companion (130). Its evidence is every marked question of the
+    subject, whichever exam it was logged to: an attempt's rows (124) and
+    the tries of a topic's own exam questions (111c). A row carries its type
+    as the optional `shape` (a shape's id, passed by the tracker's one
+    normaliser, dropped when it is not id-shaped); a paper sat in the app
+    writes it, so it merges, syncs, backs up and is deleted WITH the
+    attempt: there is no mastery record to fall out of step. What carries
+    none is PLACED only on proof — a past paper's question by the index's
+    tag; an older app paper rebuilt from its seed when every row's label,
+    marks and topic still agree; an own exam question by the hand-checked
+    `KOS_EXAMS.typeOf`, else the real question it is modelled on when that
+    type is of the same topic; a topic with exactly one shape — and a row
+    nothing places is COUNTED on the page and never guessed. A type's
+    figure is its last five tries, marks got over marks there were: Weak
+    under half, Secure at 80% over at least two tries, else Building; over
+    60 days since the last is stale. "Costing you the most" weighs what is
+    lost by what the type is worth in an average sitting. A MIXED SET
+    (`mix-<n>-<codes>`, `KOS.examPaper.build`) asks one question of each of
+    up to eight types: the weakest, one gone stale, and at least two not
+    met yet; at most two types a topic and one long answer; shuffled. Its
+    seed alone rebuilds it on any device (four characters a shape, unique in
+    a subject, 40 in all because an attempt keeps no more), and set n + 1
+    asks other questions of the same types. Reading writes nothing; zero
+    Governor traffic (129).
