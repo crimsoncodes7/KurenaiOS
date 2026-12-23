@@ -83,6 +83,11 @@
     }
     return PAPER_CACHE[p.subject][k] || null;
   }
+  /* "Papers 1 and 2"; a paper in named sections keeps their names */
+  function papersLabel(list) {
+    var n = list.map(paperShort), num = n.every(function (p) { return /^P\d+$/.test(p || ""); });
+    return num ? "Papers " + n.map(function (p) { return p.slice(1); }).join(" and ") : n.filter(Boolean).join(" and ");
+  }
   function paperShort(ref) { var m = /(\d+)$/.exec(String(ref || "")); return m ? "P" + m[1] : ref ? String(ref) : null; }
 
   /* the scope's topics, their rows' facts; memoised for one render's
@@ -652,7 +657,7 @@
     COMMANDS: COMMANDS,
     topics: topics,
     papersOf: papersOf,
-    paperShort: paperShort,
+    paperShort: paperShort, papersLabel: papersLabel,
     paperOfLeaf: paperOfLeaf,
     weakest: weakest,
     cycleRag: cycleRag,

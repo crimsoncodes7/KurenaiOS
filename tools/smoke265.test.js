@@ -133,6 +133,14 @@ step("E · on the page", async () => {
     }
   }
   assert(parts > 40, "questions in parts: " + parts);
+  /* a worked question's parts start on lines of their own, as a paper sets them */
+  PIDS.forEach((p) => DD.data(p).archs.forEach((s) => s.variations.forEach((v) => assert(!/\(\d+\)\*{0,2} \([b-h]\) /.test(v.q), s.id + " " + v.v + ": parts run together"))));
+  /* the shapes list: a formula stays inside its title; the header names the paper's sections */
+  K.show("exams", { id: real["edexcel-9ma0-3"].id, tab: "deep", sub: "m.newton-line" }); await app.settle();
+  const main = app.window.document.getElementById("main"), titles = [...main.querySelectorAll("[data-ui='exams.deep-sib'] .k-ex-arow-t")];
+  assert(titles.length && titles.every((t) => t.children.length === 1), "one title, one line of text");
+  eq(K.examSession.papersLabel(["maths:Statistics", "Mechanics"].map((x) => x.split(":").pop())), "Statistics and Mechanics", "named sections");
+  eq(K.examSession.papersLabel(["edexcel-9ma0-1", "edexcel-9ma0-2"]), "Papers 1 and 2", "numbered papers");
   eq(strip() === before, true, "looking writes nothing");
   eq(app.errors, [], "errors"); assert(!app.fetches.length, "no request");
 });

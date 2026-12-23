@@ -254,7 +254,7 @@
     var days = E().daysTo(a), pr = a.preset ? E().preset(a.preset) : null;
     var pp = S().papersOf(a);
     var board = [pr ? pr.board + " " + pr.qual : [a.board, a.qual].filter(Boolean).join(" "),
-      pp.length > 1 ? "Papers " + pp.map(function (p) { return S().paperShort(p).slice(1); }).join(" and ") : pr ? pr.paper : a.paper,
+      pp.length > 1 ? S().papersLabel(pp) : pr ? pr.paper : a.paper,
       a.subject === "it" && pr ? (KOS.spec.node("it", pr.itUnit || "") || {}).title : null,
       S().topics(a).length && pp.length > 1 ? S().topics(a).length + " topics" : null].filter(Boolean).join(" · ");
     var acts = o.actions || [
@@ -433,7 +433,7 @@
     var sort = f.sort || "weak", rag = f.rag || "all", paper = f.paper || "all";
     function setF(k, v) { var u = KOS.store.state.ui; u.examTopics = u.examTopics || {}; u.examTopics[a.id] = Object.assign({}, u.examTopics[a.id] || {}, (function () { var o = {}; o[k] = v; return o; })()); KOS.store.save(); KOS.rerender(); }
     var pr = a.preset ? E().preset(a.preset) : null;
-    sectionHead(content, "Topics", tops.length ? tops.length + " in scope" + (pr ? " · " + pr.board + " " + pr.qual + (multi ? " Papers " + pp.map(function (p) { return S().paperShort(p).slice(1); }).join(" and ") : " " + pr.paper) : "") : "No scope yet",
+    sectionHead(content, "Topics", tops.length ? tops.length + " in scope" + (pr ? " · " + pr.board + " " + pr.qual + (multi ? " " + S().papersLabel(pp) : " " + pr.paper) : "") : "No scope yet",
       [btn("Edit scope", "quiet sm", function () { KOS.examScopeSheet ? KOS.examScopeSheet(a) : KOS.show("exams", { id: a.id, tab: "scope" }); }, { "data-ui": "exams.scope-edit" }),
         tops.length ? btn("Print the checklist", "quiet sm", function () { printChecklist(a, tops); }, { "data-ui": "exams.print-plc" }) : null]);
     if (!tops.length) {

@@ -61,6 +61,13 @@
     ((window.KOS_EXAMS && KOS_EXAMS.archetypes) || []).forEach(function (r) { by[r[0]] = { id: r[0], title: r[3] }; });
     return by;
   }
+  /* a question written on one line as "… (a) … (4) (b) … (1)" is set as a paper
+     sets it: each part on a line of its own */
+  function partLines(q) {
+    var t = String(q || ""), cut = /(\(\d+\)\*{0,2}) (?=\([b-h]\) )/g;
+    if (!cut.test(t)) return t;
+    return t.replace(/ (?=\(a\) )/, "\n\n").replace(cut, "$1\n\n");
+  }
   function data(pid) {
     var raw = DP()[pid];
     if (!raw) return null;
@@ -74,7 +81,7 @@
         variations: (x.variations || []).map(function (v) {
           /* a step may carry its figure as a fourth element (5.19, 43a) */
           var steps = (v.steps || []).map(function (s) { return { text: s[0], marks: s[1] || "", why: s[2] || "", value: marksOf(s[1]), fig: s[3] || null }; });
-          return { v: v.v, t: v.t, m: v.m, q: v.q, ctx: v.ctx || null, code: v.code || null, fig: v.fig, try: v.try || null, steps: steps, trap: v.trap || null, line: v.line || null,
+          return { v: v.v, t: v.t, m: v.m, q: partLines(v.q), ctx: v.ctx || null, code: v.code || null, fig: v.fig, try: v.try || null, steps: steps, trap: v.trap || null, line: v.line || null,
             methods: (v.methods || []).map(function (m) { return { name: m.name, rec: !!m.rec, when: m.when || "", slip: m.slip || null, lines: (m.lines || []).map(function (l) { return { text: l[0], marks: l[1] || "" }; }) }; }),
             levels: v.levels || null };
         })
