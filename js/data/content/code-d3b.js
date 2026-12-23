@@ -2989,7 +2989,7 @@ foreach (int n in new[] { 6, 8 })
       ] },
       { h: "Counting the 1s" },
       { ul: [
-        "`PopCount` is a single instruction on most of today's processors, and .NET uses it where it can. Otherwise it works the number out with shifts and masks. The answer is the same.",
+        "Most of today's processors can count the 1s with one or a few instructions, and `PopCount` uses them where it can. Otherwise it works the number out with shifts and masks. The answer is the same.",
         "For many numbers you can fill a table: `ones[i] = ones[i >> 1] + (i & 1)`. Without its last bit, i is a smaller number whose count is known."
       ] },
       run("table", "each answer from a smaller one", C`int[] ones = new int[16];
@@ -3169,7 +3169,7 @@ for (int k = 1; k < length; k++) starts &= common >> k;
 Console.WriteLine($"all free: {(common == 0 ? "none" : string.Join(" ", Enumerable.Range(0, 24).Where(h => (common >> h & 1) == 1)))}");
 Console.WriteLine($"start: {(starts == 0 ? "none" : System.Numerics.BitOperations.TrailingZeroCount(starts))}");` },
     "D3.10-letters": { lesson: "D3.10", title: "No letter in common", tier: "core", minutes: 25, concepts: ["integer-sets"],
-      statement: ["`words` holds words of small letters. Set `pairs` to the number of pairs of words that share **no letter**, and `longest` to the most letters that such a pair has together (0 if there is no pair). Two places in the list make a pair even if both hold the same word.", "The hidden case has 1,100 words and so 604,450 pairs. So keep the letters of each word in **one integer**, made once: then a pair costs a single `&`."],
+      statement: ["`words` holds words of small letters. Set `pairs` to the number of pairs of words that share **no letter**, and `longest` to the greatest total length of such a pair, every letter of both words counted (0 if there is no pair). Two places in the list make a pair even if both hold the same word.", "The hidden case has 1,100 words and so 604,450 pairs. So keep the letters of each word in **one integer**, made once: then a pair costs a single `&`."],
       starter: C`string[] words = Read();
 int pairs = 0, longest = 0;
 
@@ -3299,7 +3299,7 @@ Console.WriteLine($"{Math.Min(a, b)} {Math.Max(a, b)}");` }
           label: v + ": " + ask[1], params: [v, ask[1]],
           starter: head,
           cases: xs.map(function (x) { return { stdin: String(x), out: f(x) }; }),
-          rules: [{ id: "lowest", test: function (s) { return /-\s*1\)?|&\s*-|&\s*\(?~|\^=/.test(s); }, msg: "Take off the lowest 1: left &= left - 1." }],
+          rules: [{ id: "lowest", test: function (s) { return /-\s*1\)?|-=|&\s*-|&\s*\(?~|\^=/.test(s); }, msg: "Take off the lowest 1: left &= left - 1." }],
           hint: "left &= left - 1 removes the lowest 1. TrailingZeroCount(left) is its place.",
           answer: head + body };
       } },
