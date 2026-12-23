@@ -338,7 +338,7 @@
     practice: [
       [1, 3, "The times, $t$ seconds, for which 105 people can balance on one leg are grouped as $0 \\le t < 2$ (6 people), $2 \\le t < 5$ (27), $5 \\le t < 8$ (36), $8 \\le t < 12$ (24) and $12 \\le t < 20$ (12). Calculate the five frequency densities and state the modal class.", ["M1: frequency divided by class width for at least two classes", "A1: 3, 9, 12, 6 and 1.5", "B1: $5 \\le t < 8$ (the greatest frequency density)"], { arch: "m.histograms" }],
       [1, 2, "State two pieces of information that can be read directly from a box plot but not from a frequency polygon.", ["B1: the median", "B1: the quartiles (or interquartile range), or any outliers"], { arch: "m.box-plots" }],
-      [2, 5, "A histogram represents the masses, $m$ grams, of some potatoes. The class $40 \\le m < 45$ contains 14 potatoes and is represented by a bar 2 cm wide and 3.5 cm high.", [], { parts: [
+      [2, 5, "The masses, $m$ grams, of some potatoes are put on a histogram. The class $40 \\le m < 45$ contains 14 potatoes and is represented by a bar 2 cm wide and 3.5 cm high.", [], { parts: [
         [3, "The class $45 \\le m < 60$ contains 33 potatoes. Find the width and height of its bar.", ["B1: width $= 6$ cm", "M1: 1 potato is $\\frac{7}{14} = 0.5$ cm², so area $= 33 \\times 0.5 = 16.5$ cm²", "A1: height $= 2.75$ cm"]],
         [2, "The bar for $60 \\le m < 70$ is 4.5 cm high. Find the number of potatoes in this class.", ["M1: area $= 4 \\times 4.5 = 18$ cm², divided by 0.5", "A1: 36"]]
       ], arch: "m.histograms" }],
