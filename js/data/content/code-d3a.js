@@ -3240,7 +3240,7 @@ Console.WriteLine($"slow:   {slow}");`),
       { h: "The highest in every window" },
       { ul: [
         "A total forgets the item that leaves with one subtraction. A **maximum** cannot: when the highest leaves, who is next?",
-        "Keep a line of **candidates**. When a new item arrives, every earlier one that is not higher can go: it is lower, and it will leave first, so it can never be the highest again.",
+        "Keep a line of **candidates**. When a new item arrives, every earlier one that is not higher can go: it will leave first, so the new one stands in for it from now on.",
         "What is left falls from front to back, and the front is the highest."
       ] },
       run("highest", "the candidates, front to back", C`int[] temps = { 3, 1, 4, 1, 5, 9, 2, 6 };
@@ -3465,7 +3465,7 @@ for (int read = 0; read < xs.Length; read++)
 Console.WriteLine($"{write} kept");
 if (write > 0) Console.WriteLine(string.Join(" ", xs[..write]));` },
     "D3.5-week": { lesson: "D3.5", title: "The best week", tier: "core", minutes: 20, concepts: ["fixed-window"],
-      statement: ["The starter reads k and the days. Find the k days in a row with the highest total. Print `day D: T`, where D is the first day of that stretch, counted from 1. If two stretches tie, take the earlier. If there are fewer than k days, print `too short`.", "**The budget.** Add 1 to `reads` each time you read an item of `days`; then print `within budget` if `reads` is at most 2 × days, otherwise `over budget`. A hidden case has 20,000 days and stretches of 5,000. Totals may be negative."],
+      statement: ["The starter reads k and the days. Find the k days in a row with the highest total. Print `day D: T`, where D is the first day of that stretch, counted from 1. If two stretches tie, take the earlier. If there are fewer than k days, print `too short`.", "**The budget.** Add 1 to `reads` each time you read an item of `days`; then print `within budget` if `reads` is at most 2 × days, otherwise `over budget`. A hidden case has 20,000 days and stretches of 5,000. Slide one total along, with no `Sum`, `Skip` or ranges. Totals may be negative."],
       starter: C`int k = int.Parse(Console.ReadLine() ?? "1");
 int[] days = Read();
 long reads = 0;
@@ -3480,7 +3480,7 @@ static int[] Read()
 ` + GEN,
       examples: [{ stdin: "3\n6 2 9 4 8 1 7", out: "day 3: 21\nwithin budget" }],
       hidden: [{ stdin: "4\n1 2 3", out: "too short\nwithin budget" }, { stdin: "2\n-5 -1 -9 -1 -5", out: "day 1: -6\nwithin budget" }, { stdin: "1\n4 9 9", out: "day 2: 9\nwithin budget" }, { stdin: "5000\nmade 20000 41", out: "day 14737: 21490\nwithin budget" }],
-      rules: [noUse(/\.Skip\s*\(|\.\.|\.Sum\s*\(/, "Slide one total along: no Skip, no ranges and no Sum."), uses(/reads\s*(\+\+|\+=)|\+\+reads/, "Count your reads.", "reads")],
+      rules: [noUse(/\.Skip\s*\(|\.\.|\.Sum\s*\(/, "Slide one total along: no Skip, no ranges and no Sum."), uses(/reads\s*(\+\+|\+=|=\s*reads)|\+\+reads/, "Count your reads.", "reads")],
       hints: ["total += days[i]; and, once i >= k, total -= days[i - k]. That is two reads.", "The window is full from i == k - 1 onwards. It began at day i - k + 1, which is i - k + 2 counted from 1.", "Start best at long.MinValue, not 0, and change it only when total > best, so that the earlier of a tie stays."],
       answer: C`int k = int.Parse(Console.ReadLine() ?? "1");
 int[] days = Read();
@@ -3509,7 +3509,7 @@ static int[] Read()
 }
 ` + GEN },
     "D3.5-spend": { lesson: "D3.5", title: "Spend as much as you can", tier: "core", minutes: 25, concepts: ["two-pointers"],
-      statement: ["You have a gift card and may buy exactly **two different items** from a price list that is already in ascending order. Get as close to the card's value as you can without passing it.", "Print `A + B = T`, the cheaper one first, or `nothing fits`. If two pairs give the same total, take the pair with the cheaper first item. **The budget:** add 1 to `looks` for each pair you add up, and print `within budget` if `looks` is at most the number of prices, otherwise `over budget`. A hidden list has 12,000 prices."],
+      statement: ["You have a gift card and may buy exactly **two different items** from a price list that is already in ascending order. Get as close to the card's value as you can without passing it.", "Print `A + B = T`, the cheaper one first, or `nothing fits`. If two pairs give the same total, take the pair with the cheaper first item. **The budget:** add 1 to `looks` for each pair you add up, and print `within budget` if `looks` is at most the number of prices, otherwise `over budget`. A hidden list has 12,000 prices. Two positions are enough: no set, dictionary or binary search."],
       starter: C`int card = int.Parse(Console.ReadLine() ?? "0");
 int[] prices = Read();
 long looks = 0;
@@ -3527,7 +3527,7 @@ static int[] Read()
 ` + GEN,
       examples: [{ stdin: "15\n2 3 8 9 11", out: "3 + 11 = 14\nwithin budget" }],
       hidden: [{ stdin: "4\n2 3 8", out: "nothing fits\nwithin budget" }, { stdin: "10\n1 4 5 6 9", out: "1 + 9 = 10\nwithin budget" }, { stdin: "8\n4 4 20", out: "4 + 4 = 8\nwithin budget" }, { stdin: "7\n7", out: "nothing fits\nwithin budget" }, { stdin: "777777\nmade 12000 59", out: "15598 + 762179 = 777777\nwithin budget" }],
-      rules: [uses(/looks\s*(\+\+|\+=)|\+\+looks/, "Count each pair you add up.", "looks"), noUse(/BinarySearch|HashSet|Dictionary/, "Two positions are enough.")],
+      rules: [uses(/looks\s*(\+\+|\+=|=\s*looks)|\+\+looks/, "Count each pair you add up.", "looks"), noUse(/BinarySearch|HashSet|Dictionary/, "Two positions are enough.")],
       hints: ["left = 0, right = prices.Length - 1; while (left < right).", "If the sum is more than the card, right--. Otherwise it fits: keep it if it beats the best, then left++ to look for a bigger one.", "Keep it only when sum > best, not >=. left only goes up, so the first pair with a total has the cheaper first item."],
       answer: C`int card = int.Parse(Console.ReadLine() ?? "0");
 int[] prices = Read();
@@ -3555,7 +3555,7 @@ static int[] Read()
 }
 ` + GEN },
     "D3.5-fruit": { lesson: "D3.5", title: "Two kinds of fruit", tier: "core", minutes: 25, concepts: ["sliding-window"],
-      statement: ["Trees stand in a row, one letter a tree for its fruit. You have k baskets, and a basket holds one **kind**, as much of it as you like. Start at any tree and pick from every tree in turn until you meet a kind that has no basket.", "The starter reads k and the row. Print `N trees`, the most you can pick from, and then the row of letters you picked (the first such row if there are several). A long made row is not printed: the starter's `Show` sees to that. A hidden row has 20,000 trees and long stretches."],
+      statement: ["Trees stand in a row, one letter a tree for its fruit. You have k baskets, and a basket holds one **kind**, as much of it as you like. Start at any tree and pick from every tree in turn until you meet a kind that has no basket.", "The starter reads k and the row. Print `N trees`, the most you can pick from, and then the row of letters you picked (the first such row if there are several). A long made row is not printed: the starter's `Show` sees to that. A hidden row has 20,000 trees and long stretches. Keep the counts as the edges move, with no `Distinct`, `GroupBy` or ranges."],
       starter: C`int k = int.Parse(Console.ReadLine() ?? "2");
 string row = Read();
 int from = 0, best = 0;
@@ -3616,7 +3616,7 @@ static string Read()
 }
 ` + GEN },
     "D3.5-steady": { lesson: "D3.5", title: "The steady spell", tier: "stretch", minutes: 40, concepts: ["window-extremes", "sliding-window"],
-      statement: ["A greenhouse is **steady** over a stretch of readings when its highest and its lowest differ by at most d. The starter reads d and the readings. Print `steady N`, the length of the longest steady stretch, and `from I`, where the first such stretch begins, counted from 0.", "A hidden case has 20,000 readings, and most steady stretches in it are hundreds long. Keep two lines of candidates, one for the highest and one for the lowest."],
+      statement: ["A greenhouse is **steady** over a stretch of readings when its highest and its lowest differ by at most d. The starter reads d and the readings. Print `steady N`, the length of the longest steady stretch, and `from I`, where the first such stretch begins, counted from 0.", "A hidden case has 20,000 readings, and most steady stretches in it are hundreds long. Keep two lines of candidates, one for the highest and one for the lowest: no search of the window with `Max` or `Min`, and no sorted set or priority queue."],
       starter: C`int d = int.Parse(Console.ReadLine() ?? "0");
 int[] readings = Read();
 
@@ -3630,7 +3630,7 @@ static int[] Read()
 ` + GEN,
       examples: [{ stdin: "4\n10 1 2 4 7 2 5 6", out: "steady 3\nfrom 1" }],
       hidden: [{ stdin: "0\n3 3 3 4 4", out: "steady 3\nfrom 0" }, { stdin: "5\n8", out: "steady 1\nfrom 0" }, { stdin: "3\n9 6 3 0 1 2 3", out: "steady 5\nfrom 2" }, { stdin: "995\nmade 20000 67", out: "steady 1438\nfrom 10685" }],
-      rules: [uses(/LinkedList<|Queue<|List<|new\s+int\s*\[/, "Keep a line of candidates for each extreme.", "line"), noUse(/\.Max\s*\(|\.Min\s*\(|SortedSet|SortedDictionary|PriorityQueue/, "No searching the window again: the front of each line is the answer.")],
+      rules: [uses(/LinkedList<|Queue<|List<|new\s+int\s*\[/, "Keep a line of candidates for each extreme.", "line"), noUse(/(^|[^h])\.(Max|Min)\s*\(|SortedSet|SortedDictionary|PriorityQueue/, "No searching the window again: the front of each line is the answer.")],
       hints: ["Two LinkedList<int> of PLACES. When reading i arrives, remove from the back of `high` every place whose reading is <= readings[i]; from the back of `low` every one whose reading is >= readings[i]. Then add i to both.", "While readings[high.First.Value] - readings[low.First.Value] > d: left++, and remove the front of a line if its place is now below left.", "Then the window from left to i is steady. Note it only when it is longer than the best."],
       answer: C`int d = int.Parse(Console.ReadLine() ?? "0");
 int[] readings = Read();
