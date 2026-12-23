@@ -70,7 +70,7 @@
         "Then use the point on the $y$-axis: $\\mathrm{e}^0 = 1$ (and $a^0 = 1$), so it gives $A$.",
         "With $y = ka^x$ and no point on the $y$-axis, divide one equation by the other: $k$ cancels and a power of $a$ is left.",
         "The base of an exponential is positive: say so when you reject a negative root.",
-        "\"Exact\" means a log stays in the answer."],
+        "\"Exact\" means no decimals. Leave the log in the answer unless it simplifies to a number."],
       traps: [{ text: "Using $y = ka^x$ when the asymptote is not the $x$-axis: the constant $c$ has to come off first." },
         { text: "Giving $a = \\pm 3$ from $a^2 = 9$. An exponential needs $a > 0$." }],
       variations: [
@@ -388,11 +388,11 @@
         { v: "A", t: "A linear expression in the power", m: 3,
           q: "Solve the equation $7^{2x + 1} = 50$, giving your answer to 3 significant figures.",
           steps: [["$(2x + 1)\\ln 7 = \\ln 50$", "M1", "Logs of both sides; the whole power comes down"],
-            ["$2x + 1 = \\dfrac{\\ln 50}{\\ln 7}$", "M1", "$= 2.0104\\ldots$, or go there directly with $\\log_7 50$"],
+            ["$x = \\dfrac12\\left(\\dfrac{\\ln 50}{\\ln 7} - 1\\right)$", "M1", "Divide by $\\ln 7$, subtract 1, halve. $\\frac{\\ln 50}{\\ln 7} = 2.0104\\ldots$"],
             ["$x = 0.505$", "A1", "awrt 0.505"]],
           methods: [
-            { name: "Take $\\ln$ of both sides", rec: true, when: "Always works, and it is what the scheme looks for.", lines: [["$(2x + 1)\\ln 7 = \\ln 50$", "M1"], ["$2x + 1 = \\frac{\\ln 50}{\\ln 7}$", "M1"], ["$x = 0.505$", "A1"]], slip: "Writing $2x + 1\\ln 7$ without the bracket." },
-            { name: "Use $\\log_7$ at once", when: "Fast when the calculator has a log key with a base.", lines: [["$2x + 1 = \\log_7 50$", "M1"], ["$2x + 1 = 2.0104\\ldots$", "M1"], ["$x = 0.505$", "A1"]], slip: "Rounding $\\log_7 50$ to 2.01 before halving." }] },
+            { name: "Take $\\ln$ of both sides", rec: true, when: "Always works, and it is what the scheme looks for.", lines: [["$(2x + 1)\\ln 7 = \\ln 50$", "M1"], ["$x = \\frac12\\left(\\frac{\\ln 50}{\\ln 7} - 1\\right)$", "M1"], ["$x = 0.505$", "A1"]], slip: "Writing $2x + 1\\ln 7$ without the bracket." },
+            { name: "Use $\\log_7$ at once", when: "Fast when the calculator has a log key with a base.", lines: [["$2x + 1 = \\log_7 50$", "M1"], ["$x = \\frac12(2.0104\\ldots - 1)$", "M1"], ["$x = 0.505$", "A1"]], slip: "Rounding $\\log_7 50$ to 2.01 before halving." }] },
         { v: "B", t: "The unknown in both powers, exact answer", m: 4,
           q: "Solve the equation $5^{x + 2} = 3^{2x - 1}$, giving your answer in the form $\\dfrac{\\ln a}{\\ln b}$, where $a$ and $b$ are rational numbers.",
           steps: [["$(x + 2)\\ln 5 = (2x - 1)\\ln 3$", "M1", "Logs of both sides"],
@@ -479,7 +479,7 @@
         "Show the link: take logs of the model, use the laws, and say that it has the form $Y = mX + c$.",
         "The intercept is the log of the constant: $a = 10^c$ for $\\log_{10}$, $a = \\mathrm{e}^c$ for $\\ln$.",
         "In $y = ab^x$ the gradient is $\\log b$, so undo it as well. In $y = ax^n$ the gradient is $n$ itself.",
-        "Interpret in context: $a$ is the value when $x = 0$; $b$ is the multiplier for each unit, so $b = 1.07$ is a 7% rise."],
+        "Interpret $y = ab^x$ in context: $a$ is the value when $x = 0$; $b$ is the multiplier for each unit, so $b = 1.07$ is a 7% rise."],
       traps: [{ text: "Giving the intercept as $a$. A graph of $\\log_{10} P$ that starts at 1.6 has $a = 10^{1.6}$, about 40, not 1.6." },
         { text: "Undoing a $\\ln$ graph with 10, or a $\\log_{10}$ graph with $\\mathrm{e}$. The axis label tells you the base." },
         { text: "Turning a log-log gradient into $10^n$. The power $n$ is the gradient; only $b$ needs undoing." }],
@@ -838,7 +838,7 @@
   L["7.2"] = {
     archetypes: [{
       id: "m.differentiate", title: "Rewrite the function, then differentiate each term", match: "first and second derivative|derivative in form",
-      rules: ["There is no rule yet for a bracket or a fraction as it stands: expand it, or split it into separate powers of $x$.",
+      rules: ["Before you differentiate a bracket or a fraction, try to expand it or split it into separate powers of $x$. Differentiating the pieces separately does not work.",
         "Roots and reciprocals become powers: $\\sqrt{x} = x^{\\frac12}$, $\\dfrac{4}{x^2} = 4x^{-2}$.",
         "Multiply by the power, then take 1 from the power. Taking 1 from a negative power makes it more negative.",
         "$\\sin kx \\to k\\cos kx$, $\\cos kx \\to -k\\sin kx$, $\\tan kx \\to k\\sec^2 kx$, all in radians.",
@@ -989,12 +989,12 @@
             ["$\\dfrac{\\mathrm{d}^2y}{\\mathrm{d}x^2} = -3x^{-\\frac32} - \\frac34 x^{-\\frac12}$", "M1", ""],
             ["At $x = 4$ this is $-\\frac38 - \\frac38 = -\\frac34 < 0$, so it is a maximum.", "A1*", ""]] },
         { v: "D", t: "How many roots does $\\mathrm{f}(x) = k$ have?", m: 6,
-          q: "$\\mathrm{f}(x) = x^3 - 3x^2 - 9x + 5$. The equation $\\mathrm{f}(x) = k$, where $k$ is a constant, has three distinct real roots. Find the range of possible values of $k$.",
-          steps: [["$\\mathrm{f}'(x) = 3x^2 - 6x - 9 = 0$", "M1", ""],
-            ["$3(x - 3)(x + 1) = 0$, so $x = -1$ or $x = 3$", "A1", ""],
-            ["$\\mathrm{f}(-1) = 10$ and $\\mathrm{f}(3) = -22$", "M1 A1", "The heights of the turning points"],
-            ["The line $y = k$ cuts the cubic three times when it lies strictly between them.", "M1", "", g([-3.6, 5.8], [-30, 20], { xt: [-1, 3], yt: [-22, 10] }, [{ fn: "x^3-3*x^2-9*x+5", from: -3.1, to: 5.3 }, { pt: [-1, 10], pos: "n" }, { pt: [3, -22], pos: "s" }, { hline: -8, c: "accent3", dash: true, label: "y = k" }], "Three crossings only between the turning points.")],
-            ["$-22 < k < 10$", "A1", "Strict: at the ends two of the roots are equal"]] }
+          q: "$\\mathrm{f}(x) = 2x^3 + 3x^2 - 12x - 1$. The equation $\\mathrm{f}(x) = k$, where $k$ is a constant, has three distinct real roots. Find the range of possible values of $k$.",
+          steps: [["$\\mathrm{f}'(x) = 6x^2 + 6x - 12 = 0$", "M1", ""],
+            ["$6(x + 2)(x - 1) = 0$, so $x = -2$ or $x = 1$", "A1", ""],
+            ["$\\mathrm{f}(-2) = 19$ and $\\mathrm{f}(1) = -8$", "M1 A1", "The heights of the turning points"],
+            ["The line $y = k$ cuts the cubic three times when it lies strictly between them.", "M1", "", g([-4, 3.2], [-15, 27], { xt: [-2, 1], yt: [-8, 19] }, [{ fn: "2*x^3+3*x^2-12*x-1", from: -3.6, to: 2.6 }, { pt: [-2, 19], pos: "n" }, { pt: [1, -8], pos: "s" }, { hline: 7, c: "accent3", dash: true, label: "y = k" }], "Three crossings only between the turning points.")],
+            ["$-8 < k < 19$", "A1", "Strict: at the ends two of the roots are equal"]] }
       ]
     }, {
       id: "m.increasing",
@@ -1115,7 +1115,7 @@
             ["$A = \\pi r^2 + 225 - 15\\pi r + \\dfrac{\\pi^2r^2}{4}$, so $\\dfrac{\\mathrm{d}A}{\\mathrm{d}r} = 2\\pi r - 15\\pi + \\dfrac{\\pi^2r}{2}$", "M1 A1", "$\\pi$ is a number: treat it as one"],
             ["$r\\left(2 + \\dfrac{\\pi}{2}\\right) = 15 \\Rightarrow r = \\dfrac{30}{4 + \\pi}$", "M1", "Divide by $\\pi$"],
             ["$r = 4.20$", "A1", "awrt 4.20"],
-            ["$\\dfrac{\\mathrm{d}^2A}{\\mathrm{d}r^2} = 2\\pi + \\dfrac{\\pi^2}{2} > 0$, so $A$ is a minimum.", "A1", ""]] }
+            ["$\\dfrac{\\mathrm{d}^2A}{\\mathrm{d}r^2} = 2\\pi + \\dfrac{\\pi^2}{2} > 0$, so $A$ is a minimum.", "B1", "Positive for every $r$: no value to substitute"]] }
       ]
     }],
     practice: [
@@ -1232,8 +1232,8 @@
         { v: "B", t: "A cone: remove one variable first", m: 6,
           q: "Water is poured at a constant rate of 20 cm³ per second into an empty hollow cone, held point down with its axis vertical. The height of the cone is twice the radius of its open top. When the depth of the water is $h$ cm, its volume is $V$ cm³.\n\n(a) Show that $V = \\frac{1}{12}\\pi h^3$. **(2)**\n\n(b) Find the rate at which the depth is increasing when $h = 10$, to 3 significant figures. **(4)**",
           fig: g([-2.6, 2.6], [-0.5, 4.8], false, [{ poly: [[-2, 4], [0, 0], [2, 4]], close: false }, { param: { x: "2*cos(t)", y: "4+0.28*sin(t)" }, t: [0, 6.2832], c: "text2" }, { poly: [[-1.25, 2.5], [0, 0], [1.25, 2.5]], fill: "accent", c: "accent" }, { param: { x: "1.25*cos(t)", y: "2.5+0.18*sin(t)" }, t: [0, 6.2832] }, { line: [[0, 0], [0, 2.5]], c: "accent3", dash: true, label: "h", lpos: 0.6, loff: 9 }, { line: [[0, 2.5], [1.25, 2.5]], c: "accent3", dash: true, label: "r", loff: -14 }], "The water makes a smaller cone, similar to the hollow one.", { aspect: "equal" }),
-          steps: [["Similar cones: the radius of the water surface is $r = \\dfrac{h}{2}$", "B1", "The same ratio at every depth"],
-            ["$V = \\frac13\\pi r^2h = \\frac13\\pi \\times \\dfrac{h^2}{4} \\times h = \\frac{1}{12}\\pi h^3$", "B1*", ""],
+          steps: [["Similar cones: the radius of the water surface is $r = \\dfrac{h}{2}$", "M1", "The same ratio at every depth"],
+            ["$V = \\frac13\\pi r^2h = \\frac13\\pi \\times \\dfrac{h^2}{4} \\times h = \\frac{1}{12}\\pi h^3$", "A1*", "The $\\frac{h^2}{4}$ must be seen"],
             ["$\\dfrac{\\mathrm{d}V}{\\mathrm{d}h} = \\frac14\\pi h^2$", "B1", ""],
             ["$\\dfrac{\\mathrm{d}h}{\\mathrm{d}t} = \\dfrac{\\mathrm{d}V}{\\mathrm{d}t} \\div \\dfrac{\\mathrm{d}V}{\\mathrm{d}h} = \\dfrac{20}{\\frac14\\pi h^2}$", "M1", ""],
             ["$h = 10$: $\\dfrac{20}{25\\pi}$", "M1", ""],
@@ -1292,7 +1292,10 @@
       [2, 5, "Given that $x = 4\\tan\\left(\\dfrac{y}{2}\\right)$, $-\\pi < y < \\pi$, show that $\\dfrac{\\mathrm{d}y}{\\mathrm{d}x} = \\dfrac{8}{16 + x^2}$", ["B1: $\\dfrac{\\mathrm{d}x}{\\mathrm{d}y} = 2\\sec^2\\left(\\dfrac{y}{2}\\right)$", "M1: $\\dfrac{\\mathrm{d}y}{\\mathrm{d}x} = 1 \\div \\dfrac{\\mathrm{d}x}{\\mathrm{d}y}$", "M1: uses $\\sec^2\\left(\\dfrac{y}{2}\\right) = 1 + \\tan^2\\left(\\dfrac{y}{2}\\right)$", "A1: $= 1 + \\dfrac{x^2}{16}$", "A1*: completes to $\\dfrac{8}{16 + x^2}$ (cso)"], { arch: "m.inverse-derivative" }],
       [3, 5, "Given that $y = \\ln\\left(\\dfrac{1 + \\sin x}{\\cos x}\\right)$, $0 < x < \\dfrac{\\pi}{2}$, show that $\\dfrac{\\mathrm{d}y}{\\mathrm{d}x} = \\sec x$.", ["M1: writes $y = \\ln(1 + \\sin x) - \\ln(\\cos x)$ (or uses the quotient rule inside the chain rule)", "A1: $\\dfrac{\\cos x}{1 + \\sin x} + \\dfrac{\\sin x}{\\cos x}$", "M1: common denominator: $\\dfrac{\\cos^2x + \\sin x + \\sin^2x}{\\cos x(1 + \\sin x)}$", "M1: uses $\\sin^2x + \\cos^2x = 1$ and cancels $1 + \\sin x$", "A1*: $\\dfrac{1}{\\cos x} = \\sec x$ (cso)"], { arch: "m.diff-rules" }],
       [3, 9, "Sand is poured onto horizontal ground at a constant rate of 12 cm³ per second. It forms a cone whose slant side always makes an angle of $60^\\circ$ with the ground. When the height of the cone is $h$ cm, its volume is $V$ cm³.", [], { parts: [[3, "Show that $V = \\frac19\\pi h^3$", ["M1: $\\tan 60^\\circ = \\dfrac{h}{r}$", "A1: $r = \\dfrac{h}{\\sqrt3}$", "A1*: $V = \\frac13\\pi \\times \\dfrac{h^2}{3} \\times h = \\frac19\\pi h^3$"]], [3, "Find the exact rate at which the height is increasing when $h = 6$", ["B1: $\\dfrac{\\mathrm{d}V}{\\mathrm{d}h} = \\frac13\\pi h^2$", "M1: $\\dfrac{\\mathrm{d}h}{\\mathrm{d}t} = \\dfrac{12}{\\frac13\\pi h^2}$", "A1: $\\dfrac1\\pi$ cm per second"]], [3, "Find the rate at which the area of ground covered by the sand is increasing at this instant.", ["B1: area $= \\pi r^2 = \\frac13\\pi h^2$", "M1: $\\frac23\\pi h \\times \\dfrac{\\mathrm{d}h}{\\mathrm{d}t}$ with $h = 6$", "A1: 4 cm² per second"]]], arch: "m.rates" }],
-      [3, 9, "The curve $C$ has equation $y = x^3\\ln x$, $x > 0$.", [], { parts: [[5, "Find the exact coordinates of the stationary point of $C$.", ["M1: uses the product rule", "A1: $\\dfrac{\\mathrm{d}y}{\\mathrm{d}x} = 3x^2\\ln x + x^2$", "M1: $x^2(3\\ln x + 1) = 0$ with $x \\neq 0$", "A1: $x = \\mathrm{e}^{-\\frac13}$", "A1: $\\left(\\mathrm{e}^{-\\frac13}, -\\dfrac{1}{3\\mathrm{e}}\\right)$"]], [4, "Find the exact range of values of $x$ for which $C$ is convex.", ["M1: differentiates $3x^2\\ln x + x^2$ using the product rule", "A1: $\\dfrac{\\mathrm{d}^2y}{\\mathrm{d}x^2} = 6x\\ln x + 5x$", "M1: $x(6\\ln x + 5) > 0$ with $x > 0$", "A1: $x > \\mathrm{e}^{-\\frac56}$ (accept $\\geq$)"]]], arch: "m.diff-rules" }]
+      [3, 9, "The curve $C$ has equation $y = x^3\\ln x$, $x > 0$.", [], { parts: [[5, "Find the exact coordinates of the stationary point of $C$.", ["M1: uses the product rule", "A1: $\\dfrac{\\mathrm{d}y}{\\mathrm{d}x} = 3x^2\\ln x + x^2$", "M1: $x^2(3\\ln x + 1) = 0$ with $x \\neq 0$", "A1: $x = \\mathrm{e}^{-\\frac13}$", "A1: $\\left(\\mathrm{e}^{-\\frac13}, -\\dfrac{1}{3\\mathrm{e}}\\right)$"]], [4, "Find the exact range of values of $x$ for which $C$ is convex.", ["M1: differentiates $3x^2\\ln x + x^2$ using the product rule", "A1: $\\dfrac{\\mathrm{d}^2y}{\\mathrm{d}x^2} = 6x\\ln x + 5x$", "M1: $x(6\\ln x + 5) > 0$ with $x > 0$", "A1: $x > \\mathrm{e}^{-\\frac56}$ (accept $\\geq$)"]]], arch: "m.diff-rules" }],
+      [2, 8, "This question is about $\\operatorname{cosec} x$ and $\\cot x$, where $0 < x < \\pi$.", [], { parts: [
+        [3, "By writing $\\operatorname{cosec} x$ as $(\\sin x)^{-1}$, show that $\\dfrac{\\mathrm{d}}{\\mathrm{d}x}(\\operatorname{cosec} x) = -\\operatorname{cosec} x\\cot x$.", ["M1: uses the chain rule: $-(\\sin x)^{-2} \\times \\ldots$ (or the quotient rule on $\\dfrac{1}{\\sin x}$)", "A1: $-\\dfrac{\\cos x}{\\sin^2x}$", "A1*: $-\\dfrac{1}{\\sin x} \\times \\dfrac{\\cos x}{\\sin x} = -\\operatorname{cosec} x\\cot x$, with the split shown (cso)"]],
+        [5, "The curve $C$ has equation $y = 2\\operatorname{cosec} x - \\cot x$, $0 < x < \\pi$. Find the exact coordinates of the stationary point of $C$.", ["B1: $\\cot x \\to -\\operatorname{cosec}^2x$", "M1: sets $-2\\operatorname{cosec} x\\cot x + \\operatorname{cosec}^2x = 0$", "M1: multiplies by $\\sin^2x$, or divides by $\\operatorname{cosec} x \\neq 0$, to reach an equation in one trig function: $1 - 2\\cos x = 0$", "A1: $x = \\dfrac{\\pi}{3}$ only", "A1: $\\left(\\dfrac{\\pi}{3}, \\sqrt3\\right)$"]]], arch: "m.diff-rules" }]
     ]
   };
 
@@ -1304,7 +1307,7 @@
         "A term such as $xy$ or $x\\mathrm{e}^{2y}$ is a product: it gives two terms.",
         "A constant on the right becomes 0. Write the \"$= 0$\".",
         "Need a gradient at a point only? Substitute the numbers straight away. Need a formula? Collect the $\\dfrac{\\mathrm{d}y}{\\mathrm{d}x}$ terms, factorise, divide.",
-        "Tangent parallel to the $x$-axis: numerator $= 0$. Parallel to the $y$-axis: denominator $= 0$. Then use the curve's equation to find the points."],
+        "Tangent parallel to the $x$-axis: numerator $= 0$. Parallel to the $y$-axis: denominator $= 0$. In each case the other one must not be 0. Then use the curve's equation to find the points."],
       traps: [{ text: "Starting a line with \"$\\frac{\\mathrm{d}y}{\\mathrm{d}x} =$\" before differentiating. That adds an extra $\\frac{\\mathrm{d}y}{\\mathrm{d}x}$ to the equation." },
         { text: "$-3xy \\to -3x\\frac{\\mathrm{d}y}{\\mathrm{d}x} + 3y$. The minus belongs to both terms." },
         { text: "Leaving the constant: $x^2 + 3xy + y^2 = 11$ does not differentiate to $\\ldots = 11$." }],
@@ -1356,7 +1359,7 @@
       id: "m.param-tangent", title: "Gradients, tangents and normals of a parametric curve", match: "parametric.*(dy/dx|tangent|normal|gradient|stationary)|(dy/dx|tangent|normal|gradient).*parametric",
       rules: ["$\\dfrac{\\mathrm{d}y}{\\mathrm{d}x} = \\dfrac{\\mathrm{d}y}{\\mathrm{d}t} \\div \\dfrac{\\mathrm{d}x}{\\mathrm{d}t}$. Write both derivatives before dividing.",
         "Substitute the parameter, never $x$, into $\\dfrac{\\mathrm{d}y}{\\mathrm{d}x}$. If you are given a point, find $t$ first, and check it in both equations.",
-        "Tangent parallel to the $x$-axis: $\\dfrac{\\mathrm{d}y}{\\mathrm{d}t} = 0$. Parallel to the $y$-axis: $\\dfrac{\\mathrm{d}x}{\\mathrm{d}t} = 0$.",
+        "Tangent parallel to the $x$-axis: $\\dfrac{\\mathrm{d}y}{\\mathrm{d}t} = 0$. Parallel to the $y$-axis: $\\dfrac{\\mathrm{d}x}{\\mathrm{d}t} = 0$. In each case check that the other derivative is not 0.",
         "To find where a line meets the curve again, put the parametric equations into the line. You already know one root: the point of contact, twice for a tangent."],
       traps: [{ text: "Dividing the wrong way up: $\\frac{\\mathrm{d}x}{\\mathrm{d}t} \\div \\frac{\\mathrm{d}y}{\\mathrm{d}t}$ gives $\\frac{\\mathrm{d}x}{\\mathrm{d}y}$." },
         { text: "Finding $t$ from one equation and not checking the other: $t^2 = 4$ gives two values and only one may fit." },
@@ -1489,14 +1492,14 @@
             ["$20 = 60\\mathrm{e}^{-\\frac{t}{20}} \\Rightarrow t = 20\\ln 3$", "M1", ""],
             ["$t = 22.0$ hours", "A1", "awrt 22.0"]] },
         { v: "C", t: "Motion: velocity, then distance", m: 9,
-          q: "A boat drifts to rest in a straight line. After $t$ seconds its velocity is $v$ m s$^{-1}$, where $40\\dfrac{\\mathrm{d}v}{\\mathrm{d}t} = -v^2$. When $t = 0$, $v = 6$\n\n(a) Show that $v = \\dfrac{120}{3t + 20}$. **(5)**\n\n(b) Find the exact distance the boat travels while its velocity falls from 6 m s$^{-1}$ to 2 m s$^{-1}$. **(4)**",
-          steps: [["$\\displaystyle\\int -\\frac{40}{v^2}\\,\\mathrm{d}v = \\int 1\\,\\mathrm{d}t$", "M1", ""],
-            ["$\\dfrac{40}{v} = t + c$", "M1 A1", "$-40v^{-2} \\to 40v^{-1}$"],
-            ["$t = 0$, $v = 6$: $c = \\dfrac{20}{3}$", "M1", ""],
-            ["$\\dfrac{40}{v} = \\dfrac{3t + 20}{3} \\Rightarrow v = \\dfrac{120}{3t + 20}$", "A1*", ""],
-            ["$v = 2$: $3t + 20 = 60$, so $t = \\dfrac{40}{3}$", "B1", ""],
-            ["Distance $= \\displaystyle\\int_0^{\\frac{40}{3}} \\frac{120}{3t + 20}\\,\\mathrm{d}t = \\left[40\\ln(3t + 20)\\right]_0^{\\frac{40}{3}}$", "M1 A1", "$v = \\dfrac{\\mathrm{d}s}{\\mathrm{d}t}$, so integrate the velocity"],
-            ["$= 40\\ln 60 - 40\\ln 20 = 40\\ln 3$ metres", "A1", "About 43.9 m"]] }
+          q: "A cyclist on a straight level road stops pedalling. After $t$ seconds the velocity is $v$ m s$^{-1}$, where $200\\dfrac{\\mathrm{d}v}{\\mathrm{d}t} = -v^2$. When $t = 0$, $v = 10$\n\n(a) Show that $v = \\dfrac{200}{t + 20}$. **(5)**\n\n(b) Find the exact distance the cyclist travels while the velocity falls from 10 m s$^{-1}$ to 4 m s$^{-1}$. **(4)**",
+          steps: [["$\\displaystyle\\int -\\frac{200}{v^2}\\,\\mathrm{d}v = \\int 1\\,\\mathrm{d}t$", "M1", "Separate"],
+            ["$\\dfrac{200}{v} = t + c$", "M1 A1", "$-200v^{-2} \\to 200v^{-1}$"],
+            ["$t = 0$, $v = 10$: $c = 20$", "M1", ""],
+            ["$\\dfrac{200}{v} = t + 20 \\Rightarrow v = \\dfrac{200}{t + 20}$", "A1*", ""],
+            ["$v = 4$: $t + 20 = 50$, so $t = 30$", "B1", ""],
+            ["Distance $= \\displaystyle\\int_0^{30} \\frac{200}{t + 20}\\,\\mathrm{d}t = \\Big[200\\ln(t + 20)\\Big]_0^{30}$", "M1 A1", "$v = \\dfrac{\\mathrm{d}s}{\\mathrm{d}t}$, so integrate the velocity"],
+            ["$= 200\\ln 50 - 200\\ln 20 = 200\\ln\\dfrac52$ metres", "A1", "About 183 m"]] }
       ]
     }, {
       id: "m.de-partial",
@@ -1529,17 +1532,17 @@
             ["$\\ln y = \\ln\\left(\\dfrac{6(t + 1)}{t + 2}\\right) \\Rightarrow y = \\dfrac{6(t + 1)}{t + 2}$", "A1*", ""],
             ["$y = \\dfrac{6t + 6}{t + 2} = 6 - \\dfrac{6}{t + 2}$", "M1", "Or divide top and bottom by $t$"],
             ["As $t \\to \\infty$, $y \\to 6$: 6 metres", "A1", ""]] },
-        { v: "C", t: "A chemical reaction, with $k$ to find", m: 10,
-          q: "In a chemical reaction, $x$ grams of a product have formed after $t$ minutes, where $\\dfrac{\\mathrm{d}x}{\\mathrm{d}t} = k(4 - x)(2 - x)$, $0 \\leq x < 2$, and $k$ is a positive constant. When $t = 0$, $x = 0$, and when $t = 5$, $x = 1$\n\n(a) Show that $\\ln\\left(\\dfrac{4 - x}{2(2 - x)}\\right) = 2kt$. **(6)**\n\n(b) Hence find the exact value of $x$ when $t = 10$ **(4)**",
-          steps: [["$\\displaystyle\\int \\frac{1}{(4 - x)(2 - x)}\\,\\mathrm{d}x = \\int k\\,\\mathrm{d}t$", "B1", ""],
-            ["$\\dfrac{1}{(4 - x)(2 - x)} = \\dfrac12\\left(\\dfrac{1}{2 - x} - \\dfrac{1}{4 - x}\\right)$", "M1 A1", ""],
-            ["$\\frac12\\left[-\\ln(2 - x) + \\ln(4 - x)\\right] = kt + c$", "M1", "Each integral brings a minus sign"],
-            ["$t = 0$, $x = 0$: $c = \\frac12\\ln 2$", "M1", "$\\frac12(\\ln 4 - \\ln 2)$"],
-            ["$\\ln\\left(\\dfrac{4 - x}{2 - x}\\right) - \\ln 2 = 2kt$, which gives the result", "A1*", ""],
-            ["$t = 5$, $x = 1$: $10k = \\ln\\frac32$", "M1", ""],
-            ["$t = 10$: $20k = 2\\ln\\frac32 = \\ln\\frac94$", "M1", "No need to find $k$ itself"],
-            ["$\\dfrac{4 - x}{4 - 2x} = \\dfrac94 \\Rightarrow 16 - 4x = 36 - 18x$", "M1", ""],
-            ["$x = \\dfrac{10}{7}$", "A1", "Between 1 and 2, as expected"]] }
+        { v: "C", t: "Silt in a harbour, with $k$ to find", m: 10,
+          q: "Silt builds up on the bed of a harbour after it is dredged. After $t$ years the silt is $x$ metres deep, where $\\dfrac{\\mathrm{d}x}{\\mathrm{d}t} = k(5 - x)(2 - x)$, $0 \\leq x < 2$, and $k$ is a positive constant. There is no silt when $t = 0$, and the silt is 1 metre deep when $t = 4$\n\n(a) Show that $\\ln\\left(\\dfrac{10 - 2x}{10 - 5x}\\right) = 3kt$. **(6)**\n\n(b) Hence find the exact depth of the silt when $t = 8$ **(4)**",
+          steps: [["$\\displaystyle\\int \\frac{1}{(5 - x)(2 - x)}\\,\\mathrm{d}x = \\int k\\,\\mathrm{d}t$", "B1", ""],
+            ["$\\dfrac{1}{(5 - x)(2 - x)} = \\dfrac13\\left(\\dfrac{1}{2 - x} - \\dfrac{1}{5 - x}\\right)$", "M1 A1", ""],
+            ["$\\frac13\\left[-\\ln(2 - x) + \\ln(5 - x)\\right] = kt + c$", "M1", "Each integral brings a minus sign"],
+            ["$t = 0$, $x = 0$: $c = \\frac13\\ln\\frac52$", "M1", "$\\frac13(\\ln 5 - \\ln 2)$"],
+            ["$\\ln\\left(\\dfrac{5 - x}{2 - x}\\right) - \\ln\\dfrac52 = 3kt \\Rightarrow \\ln\\left(\\dfrac{2(5 - x)}{5(2 - x)}\\right) = 3kt$", "A1*", "Multiply out the brackets for the given form"],
+            ["$t = 4$, $x = 1$: $12k = \\ln\\frac85$", "M1", ""],
+            ["$t = 8$: $24k = 2\\ln\\frac85 = \\ln\\frac{64}{25}$", "M1", "No need to find $k$ itself"],
+            ["$\\dfrac{10 - 2x}{10 - 5x} = \\dfrac{64}{25} \\Rightarrow 250 - 50x = 640 - 320x$", "M1", ""],
+            ["$x = \\dfrac{13}{9}$ metres", "A1", "Between 1 and 2, as expected"]] }
       ]
     }],
     practice: [
