@@ -1016,7 +1016,7 @@ Console.WriteLine($"{words} words, {counts.Count} different");
 Console.WriteLine($"fish: {counts["fish"]}");`),
       { ul: [
         "`ref` hands over the variable itself, not a copy of its value (3.5). `Interlocked` has to change it in place.",
-        "`AddOrUpdate(key, first, change)`: a new key gets `first`; an old one gets what `change` makes of its key and value.",
+        "`AddOrUpdate(key, first, change)`: a new key gets `first`; an old one gets what `change` makes of its key and value. If another thread was quicker, `change` runs again, so it must do nothing but work out the value.",
         "In this app the tasks take turns. On your computer they run on several cores, and the answer is the same."
       ] },
       { h: "On real threads" },
@@ -1167,11 +1167,12 @@ string Load(string page)
 }`),
       { ul: [
         "`GetOrAdd` may call your lambda on two threads at once and keep only one result. For something slow that is a waste; for something with side effects, a bug.",
-        "So the lambda makes only a `Lazy` (D2.4), which is cheap. One `Lazy` is kept, everybody gets that one, and its `Value` is made once."
+        "So the lambda makes only a `Lazy` (D2.4), which is cheap. One `Lazy` is kept, everybody gets that one, and its `Value` is made once.",
+        "If the load throws, the `Lazy` keeps the exception and gives it to all who come later. The task *Load it once* deals with that."
       ] },
       page("Under the hood"),
       { ul: [
-        "An `Interlocked` call becomes one special instruction, or a short loop of them. While it runs, no other core may touch that piece of memory.",
+        "An `Interlocked` call becomes one special instruction, or a short loop of them. No other core can change that piece of memory in the middle of it.",
         "Each core keeps copies of memory in a **cache** of its own. A counter that all cores change has to travel from core to core at every step. That is far quicker than a thread waiting for a lock, but it is not free.",
         "So a hot loop should count in a **local** variable and add its total once at the end. D2.9 does this."
       ] },
@@ -1403,7 +1404,7 @@ Console.WriteLine($"{gate.CurrentCount} free");`, out: "1 free", fixedText: "pri
       ["Why does WaitAsync go before the try and not inside it?", "If the wait is cancelled you hold no place, so the finally must not release one."],
       ["What does the second number in new SemaphoreSlim(1, 1) do?", "It is the maximum: a Release too many throws instead of quietly making an extra place."],
       ["What does a ConcurrentDictionary not make safe?", "Several calls together, such as a read followed by a write. Use one call: AddOrUpdate, GetOrAdd or TryAdd."],
-      ["GetOrAdd's lambda is slow or has side effects. What do you store instead?", "A Lazy<T>. The lambda may run twice, but only one Lazy is kept, and its value is made once."]
+      ["GetOrAdd's lambda is slow or has side effects. What do you store instead?", "A Lazy<T>. The lambda may run more than once, but only one Lazy is kept, and its value is made once."]
     ],
     quiz: [
       { q: "Four threads each run `Interlocked.Increment(ref n)` 1,000 times, and a fifth runs `n++` 1,000 times. What is n at the end?", opts: ["always 5,000", "always 4,000", "5,000, or less", "5,000, or more"], ans: 2, why: "The plain n++ reads and writes in two steps, so it can wipe out updates that came between." },
@@ -1415,7 +1416,7 @@ Console.WriteLine($"{gate.CurrentCount} free");`, out: "1 free", fixedText: "pri
   });
   K.add({ tasks: {
     "D2.7-record": { lesson: "D2.7", title: "The record", tier: "core", minutes: 25, concepts: ["cas-loop", "interlocked"],
-      statement: ["`board.Best` holds the best score, and other players change it while you work. Write `Raise(board, score)`: it raises `Best` to `score` if that is higher, and never lowers it.", "Between your look at `Best` and your swap, call `board.Others()` once. It lets the other players move, as they would on a real computer.", "Return how many times you looked, and whether your score went in. If the score is not higher than what you saw, stop: it is no record. The first input line lists the others' scores, in the order they come; each further line is `NAME SCORE`."],
+      statement: ["`board.Best` holds the best score, and other players change it while you work. Write `Raise(board, score)`: it raises `Best` to `score` if that is higher, and never lowers it.", "Between your look at `Best` and your swap, call `board.Others()` once. It lets the other players move, as they would on a real computer. Swap with `Interlocked.CompareExchange(ref board.Best, …)`.", "Return how many times you looked, and whether your score went in. If the score is not higher than what you saw, stop: it is no record. The first input line lists the others' scores, in the order they come; each further line is `NAME SCORE`."],
       starter: C`var board = new Board((Console.ReadLine() ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(int.Parse));
 while (Console.ReadLine() is string line)
 {
@@ -1476,7 +1477,7 @@ class Board(IEnumerable<int> scores)
     }
 }` },
     "D2.7-pans": { lesson: "D2.7", title: "Two pans", tier: "core", minutes: 25, concepts: ["semaphore-limit"],
-      statement: ["The first line is the number of pans, the second the dishes. Write `CookAllAsync(kitchen, pans, dishes)`. It starts all the dishes, but never has more than `pans` of them inside `kitchen.CookAsync` at once.", "`CookAsync` returns the finished dish. It throws `InvalidOperationException` for a dish that burns, and `CookAllAsync` then answers `burnt` for that dish. Its pan must be free again.", "Return the answers in the order of the dishes. The fire is lit only after `CookAllAsync` has given back its task: the first line of the output shows how many dishes had got a pan by then."],
+      statement: ["The first line is the number of pans, the second the dishes. Write `CookAllAsync(kitchen, pans, dishes)`. It starts all the dishes, but never has more than `pans` of them inside `kitchen.CookAsync` at once. Limit them with a `SemaphoreSlim`, and wait for them all with `Task.WhenAll`.", "`CookAsync` returns the finished dish. It throws `InvalidOperationException` for a dish that burns, and `CookAllAsync` then answers `burnt` for that dish. Its pan must be free again: give it back in a `finally`.", "Return the answers in the order of the dishes. The fire is lit only after `CookAllAsync` has given back its task, so call your method for each dish directly, without `Task.Run`. The first line of the output shows how many dishes had got a pan by then."],
       starter: C`int pans = int.Parse(Console.ReadLine() ?? "1");
 string[] dishes = (Console.ReadLine() ?? "").Split(' ');
 var kitchen = new Kitchen(pans);
@@ -1551,7 +1552,7 @@ class Kitchen(int pans)
     }
 }` },
     "D2.7-load": { lesson: "D2.7", title: "Load it once", tier: "stretch", minutes: 35, concepts: ["concurrent-dict"],
-      statement: ["Write `Cache.GetAsync(key)`. The first time a key is asked for it calls `load(key)`. Everybody who asks while that load is still running gets the **same** load, and so does everybody after it.", "A load that fails must not stay in the cache: all who waited for it see the exception, and the next call loads again.", "Each line of input is a group of keys that are asked for at the same moment. A key that begins with `!` fails the first time. The printing is done for you."],
+      statement: ["Write `Cache.GetAsync(key)`. The first time a key is asked for it calls `load(key)`. Everybody who asks while that load is still running gets the **same** load, and so does everybody after it.", "A load that fails must not stay in the cache: all who waited for it see the exception, and the next call loads again. Find or add the load with `GetOrAdd`, and take a failed one out with `TryRemove`.", "Each line of input is a group of keys that are asked for at the same moment. A key that begins with `!` fails the first time. The printing is done for you."],
       starter: C`using System.Collections.Concurrent;
 
 var failed = new HashSet<string>();
@@ -1589,7 +1590,7 @@ class Cache(Func<string, Task<string>> load)
 `,
       examples: [{ stdin: "tea tea milk\nmilk tea", out: "  loading tea\n  loading milk\nTEA TEA MILK\nMILK TEA" }, { stdin: "!jam !jam\n!jam\n!jam", out: "  loading !jam\nfailed failed\n  loading !jam\n!JAM\n!JAM" }],
       hidden: [{ stdin: "a\nb a\nb b b", out: "  loading a\nA\n  loading b\nB A\nB B B" }, { stdin: "!x a !x\na !x", out: "  loading !x\n  loading a\nfailed A failed\n  loading !x\nA !X" }],
-      rules: [uses(/GetOrAdd\s*\(/, "Find or add the load with GetOrAdd.", "getoradd"), uses(/new\s+Lazy\s*</, "Store a Lazy<Task<string>>, so that a load that loses the race never starts.", "lazy"), uses(/TryRemove\s*\(/, "Take a failed load out with TryRemove.", "remove")],
+      rules: [uses(/GetOrAdd\s*\(/, "Find or add the load with GetOrAdd.", "getoradd"), uses(/new\s+Lazy\s*<|=>\s*new\s*\(/, "Store a Lazy<Task<string>>, so that a load that loses the race never starts.", "lazy"), uses(/TryRemove\s*\(/, "Take a failed load out with TryRemove.", "remove")],
       hints: ["var entry = loads.GetOrAdd(key, k => new Lazy<Task<string>>(() => load(k))); entry.Value starts the load, once.", "try { return await entry.Value; } catch { … throw; }", "In the catch remove only your own entry, not a newer one: loads.TryRemove(new KeyValuePair<string, Lazy<Task<string>>>(key, entry));"],
       answer: C`using System.Collections.Concurrent;
 
@@ -1665,7 +1666,7 @@ class Cache(Func<string, Task<string>> load)
       vary: function (r, n) {
         var f = pick(r, [["first letter", "w[0].ToString()", function (w) { return w[0]; }], ["length", "w.Length.ToString()", function (w) { return String(w.length); }], ["last letter", "w[^1].ToString()", function (w) { return w[w.length - 1]; }]]);
         var texts = ["red rat\nblue bat big", "one\ntwo\nthree", "aa ab ba bb aa"];
-        return { prompt: "Each line of input is a list of words. Start one `Task.Run` for each line, and count all the words by their " + f[0] + " in one `ConcurrentDictionary<string, int>`. Print `KEY COUNT` for each key, sorted by the key.",
+        return { prompt: "Each line of input is a list of words. Start one `Task.Run` for each line, and count all the words by their " + f[0] + " in one `ConcurrentDictionary<string, int>`, with one call for each word. Print `KEY COUNT` for each key, sorted by the key.",
           label: "words by " + f[0], params: [f[0]],
           starter: "using System.Collections.Concurrent;\nvar lines = new List<string>();\nwhile (Console.ReadLine() is string line) lines.Add(line);\nvar counts = new ConcurrentDictionary<string, int>();\n",
           cases: texts.map(function (t) { var m = {}; t.split(/\s/).forEach(function (w) { var k = f[2](w); m[k] = (m[k] || 0) + 1; }); return { stdin: t, out: Object.keys(m).sort().map(function (k) { return k + " " + m[k]; }).join("\n") }; }),
