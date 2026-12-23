@@ -114,5 +114,110 @@
       good: "One or two choices may be arguable, and your reasons may be short. That is fine. Pass if you can say why another type would be worse for each file you chose, and no mark or flat drawing went out as a JPG. Ignore the files you made only to compare, and how many pixels wide things are: that is the next lesson.",
       ignore: IGNORE } });
 
+  /* ================= D8.2 · The right size ================= */
+  C["creatives:D8.2"] = {
+    pages: [
+      { t: "One size on the page, more dots on the screen", blocks: [
+        { p: "Lesson 1 chose the type of file. This one chooses its size. On a screen, size means how many pixels wide and high the picture is." },
+        { p: "In Design 7 a phone page was 390 wide. But many phones have finer screens than that: they use 3 real dots for each of those 390. So a picture that fills the page needs 1170 pixels to look sharp." },
+        { ex: { label: "A picture that is 390 wide on the page", text: "1x: 390 pixels. An ordinary screen.\n2x: 780 pixels. Many laptops and tablets.\n3x: 1170 pixels. Many phones.", note: "1x, 2x and 3x say how many dots stand side by side for each unit of the page. You will see them in file names too." } },
+        { list: ["Not told anything? Send 2x, and 3x if it is mainly for phones.", "A website or an app that gives you a size in pixels means exactly that size.", "SVG needs none of this. It is shapes."] },
+        { p: "Bigger than needed looks fine, but the file is heavy and slow to load. Smaller than needed looks soft, and nothing can fix it afterwards." },
+        { callout: { t: "This lesson's skill", body: "Enough pixels for the screen or the paper, and room for the cut." } }
+      ] },
+      { t: "Getting those sizes out", blocks: [
+        { p: "Always go back to the design and export it bigger. Never stretch the small picture." },
+        { list: ["Figma: in the export settings you can type 2x or 3x. You can also type a width with a w: 512w makes a picture 512 wide.", "Canva, free plan: make a new page at the full size, 1170 wide for example. Copy your design in as one group and make the whole group bigger. Then download."] },
+        { ex: { label: "A small set for a mark that goes on a website", text: "16 and 32: the browser tab, at 1x and 2x\n180: the picture on an iPhone's home screen. Give it a solid background\n512: the large one, for app lists", note: "These are common sizes, not laws. Use the list that the website or the app gives you." } },
+        { pair: { before: "One PNG 512 wide, shrunk by whoever needs it.", after: "Each size exported from the 480 drawing, and looked at.", why: "At 16 a mark has almost no pixels to spare. Your test from Design 5 tells you whether the small ones still work. If the lockup doesn't, export the mark alone." } }
+      ] },
+      { t: "Paper counts in millimetres", blocks: [
+        { p: "A sheet of paper has no pixels. So you decide how many to put on each inch of it. That number is called ppi, pixels per inch. Print shops often write dpi and mean the same thing." },
+        { list: ["300 for anything you hold in your hand: a flyer, a card, a book cover.", "150 is enough for a big poster that people see from a few steps away."] },
+        { p: "One inch is 25.4 mm. So the sum is: millimetres ÷ 25.4 × ppi." },
+        { ex: { label: "A4 at 300 ppi", text: "Across: 210 ÷ 25.4 × 300 = 2480\nDown: 297 ÷ 25.4 × 300 = 3508", note: "Round to a whole pixel." } },
+        { ex: { label: "The usual sheets at 300 ppi", text: "A3, 297 by 420 mm: 3508 by 4961\nA4, 210 by 297 mm: 2480 by 3508\nA5, 148 by 210 mm: 1748 by 2480\nA6, 105 by 148 mm: 1240 by 1748", note: "Each sheet is the one above it folded in half. That is why a number from one line comes back in the next." } }
+      ] },
+      { t: "Will this picture print well?", blocks: [
+        { p: "Turn the sum round. Take the pixels you have and divide by the inches they must cover." },
+        { ex: { label: "A picture 1080 pixels wide, printed across the whole sheet", text: "A6: 261 ppi. Good.\nA5: 185 ppi. A little soft in the hand.\nA4: 131 ppi. Soft.\nA3: 92 ppi. You can see that something is wrong.", note: "The picture never changed. The same 1080 pixels were spread over more and more paper." } },
+        { pair: { before: "The poster from Design 6 as a PNG 1080 wide, on A3: 92 ppi.", after: "The same design exported at 3x, 3240 wide, on A3: 277 ppi.", why: "Three times the pixels on the same paper. For a poster on a wall that is plenty." } },
+        { p: "A PDF is easier still. Its words and shapes are drawn fresh at any size, so they have no ppi. Only the photos in it do." },
+        { callout: { t: "A photo in a PDF", body: "It still needs its own 300. If the photo is 100 mm wide on the paper, it should be about 1181 pixels wide." } }
+      ] },
+      { t: "Room for the cut", blocks: [
+        { p: "A print shop prints on bigger paper and then cuts the sheets to size, many at a time. The cut can land a tiny bit to one side. So three lines matter:" },
+        { list: ["The trim: where the cut should land. This is the finished size.", "The bleed: 3 mm of extra colour outside the trim, on every side. It is cut off. In the UK most shops ask for 3.", "The safe area: 5 mm inside the trim. Words, faces and logos stay in it."] },
+        { ex: { label: "A flyer's left edge, one character for each millimetre", text: "███▁▁▁▁▁████████", note: "First 3 mm of bleed, which are cut off. Then 5 mm that have the background's colour but nothing you would miss. Then the safe area. The background runs through all three." } },
+        { pair: { before: "The orange background stops exactly at the edge of the flyer.", after: "The orange carries on for 3 mm past the edge.", why: "If the cut lands half a millimetre too far out, the first one has a thin white line down its side. The second one can't." } },
+        { ex: { label: "The size of the file, with 3 mm of bleed on every side", text: "A5: 154 by 216 mm. At 300 ppi, 1819 by 2551\nA4: 216 by 303 mm. At 300 ppi, 2551 by 3579", note: "Two sides each way, so add 6 to the width and 6 to the height." } },
+        { callout: { t: "White page? No bleed needed", body: "If nothing coloured touches the edge, there is nothing to run past it. The safe area still counts." } }
+      ] },
+      { t: "Light and ink", blocks: [
+        { p: "A screen makes colours by mixing light: red, green and blue. That is RGB. Every code you have used, such as #F28C28, is an RGB colour." },
+        { p: "A printer mixes inks: cyan, magenta, yellow and black. That is CMYK. The K stands for key, which is the black." },
+        { p: "Ink can't glow. Very bright screen colours, above all the neon ones, come out softer and duller on paper." },
+        { pair: { before: "A flyer that depends on a glowing lime green.", after: "A flyer in a deep green, printed once as a test before you order 200.", why: "One sheet of paper tells you more about the colour than any setting in the app." } },
+        { list: ["The free plans of Figma and Canva give you an RGB file.", "A home printer is meant to be sent RGB. It changes it to ink by itself.", "Many print shops will change it for you too. Ask, or read their page about artwork."] },
+        { callout: { t: "Lean on contrast", body: "Colours move a little in print. Dark words on a pale page stay readable even when both of them shift." } }
+      ] },
+      { t: "At home, or at a print shop", blocks: [
+        { h: "Your own printer" },
+        { list: ["Many home printers can't print right up to the edge. Leave about 15 mm white all round, and call it a border.", "Use the finished size, A4 for example, with no bleed.", "In the print window choose Actual size, or 100%. \"Fit\" may quietly shrink your page."] },
+        { h: "A print shop" },
+        { p: "Every shop has a page about artwork, and its rules beat this lesson's. Look for five things:" },
+        { list: ["The finished size", "How much bleed, and how far in the words must stay", "Which files it takes: nearly always PDF", "What it does with RGB colours", "Whether you can have one test copy, called a proof"] },
+        { pair: { before: "\"Here's my file, please print it.\"", after: "\"A5, one side, 3 mm of bleed included, 50 copies. Could I see a proof?\"", why: "The first starts a week of emails. The second answers the questions before anyone asks." } }
+      ] },
+      { t: "A true-size PDF from a free app", blocks: [
+        { h: "Figma" },
+        { p: "Figma has no millimetres. In its PDFs, 72 units make one inch. So the poster from Design 6, 1080 wide, comes out 381 mm wide: bigger than A3. Make the page the right size before you export:" },
+        { ex: { label: "Page sizes for a PDF from Figma", text: "A4: 595 by 842\nA4 with 3 mm of bleed: 612 by 859\nA5: 420 by 595\nA5 with 3 mm of bleed: 437 by 612", note: "Millimetres ÷ 25.4 × 72. Figma has no bleed setting, so the bleed is simply part of the page. Tell the shop that it is included." } },
+        { p: "Copy your page first. Then make the copy smaller with the Scale tool, which shrinks words, corners and lines together." },
+        { h: "Canva" },
+        { p: "Start a new page in millimetres at the FINISHED size: 148 by 210 for A5. Copy your design in as one group and fit it. Pull the background well past the edge. Then download the print PDF with \"Crop marks and bleed\" switched on. It adds 3.175 mm on each side for you." },
+        { p: "Crop marks are thin lines outside the corners that show where to cut. Include them if the shop asks." },
+        { callout: { t: "Trust the file, not the app", body: "Open the PDF and look up its page size in the document's properties or information. If it isn't the size you meant, go back." } }
+      ] },
+      { t: "Material for the studies", blocks: [
+        { p: "Study a is done in the Writing Desk, and its list is already there. Do the sums first. Then check them at the bottom of this page." },
+        { ex: { label: "D8.2·b · The safe edge", text: "This is an A5 flyer with its bleed, drawn at 5 units for each millimetre. Page: 770 by 1080. So 3 mm is 15, and 5 mm is 25.\n\nTwo thin guide boxes, no fill, kept on top of everything:\nThe trim: left 15, top 15, 740 wide, 1050 high\nThe safe area: left 40, top 40, 690 wide, 1000 high\n\nSeven parts. Build them exactly like this first:\n1. The background, #1F4E5F: left 15, top 15, 740 wide, 1050 high\n2. A band, #F28C28: left 15, top 905, 740 wide, 160 high\n3. Swap Day (size 120, bold, white): left 25, top 20\n4. Saturday, 10 till 1 (size 44, white): left 40, top 190\n5. A picture, a flat box, #F4E9CD: left 215, top 300, 540 wide, 480 high\n6. Bring one, take one (size 40, bold, #1F1F1F): left 40, top 930\n7. The old library, upstairs (size 28, #1F1F1F): left 470, top 1035\n\nNow go round all four sides of every part. A side may go right to the edge of the PAGE, or stay inside the safe area. It may never stop in between.", note: "Two of the seven are already right. Before you save, copy the page, hide the guides on the copy and cover the outer 15 with white strips: that is the flyer after the cut." } },
+        { ex: { label: "D8.2·c · 1x, 2x, 3x", text: "A tile for Noon Bread, 120 by 120, #F4E9CD:\nA black circle 64 wide, at 28 across and 10 down\nA circle 48 wide in the tile's colour, at 36 across and 18 down\nA black bar 8 wide and 15 high, at 56 across and 27 down\nOpens at 12 (size 12, bold, black, centred), at 88 down\n\nSave it as a PNG three times:\nFigma: export at 1x, 2x and 3x\nCanva: three pages, 120, 240 and 360 square, with the whole tile made 2 and 3 times bigger on the last two\n\nA new page: 1200 by 480, white. Put the three pictures side by side, each stretched to 360 wide, at top 40, with their left sides at 30, 420 and 810.\n\nUnder each, write how many pixels wide the file really is. Put a star by the smallest one you would accept.", note: "A phone with a 3x screen does just this: it covers a tile that is 120 wide with 360 dots. Zoom in until you can see the difference, and look at the words first." } },
+        { ex: { label: "The answers to study a", text: "1. 1170\n2. 1280\n3. 32\n4. 1240 by 1748\n5. 591 by 1772\n6. 56 by 156 mm, so 661 by 1843\n7. 2480 by 3508", note: "One pixel more or less is only rounding. If number 6 is far out, you probably added 3 to each side length instead of 6. Look at number 7 again, too: A2 at 150 is the same as A4 at 300." } }
+      ] },
+      { t: "Expected beginner output", blocks: [
+        { p: "A usual first go at \"The safe edge\". It passes this unit's check." },
+        { beginner: { text: "The background fills the whole page now, 770 by 1080.\nThe orange band goes to the left, right and bottom edges.\n\"Swap Day\" moved to left 40, top 40. It is very close to the line under it.\nThe picture is narrower. It stops at the safe line on the right.\n\"The old library, upstairs\" is under \"Bring one, take one\", at left 40.\nOn the copy with the white strips, nothing is cut that matters.", note: "The title is a bit squashed against the date, and the picture could have run off the edge for a bolder look. But every side either reaches the page's edge or stays inside the safe line: a pass for this unit." } }
+      ] },
+      { t: "Quick reference", blocks: [
+        { list: ["Screen: 2x as a habit, 3x for phones. SVG needs neither.", "Export bigger from the design. Never stretch.", "Paper: mm ÷ 25.4 × ppi. 300 in the hand, 150 on a wall.", "A4 is 2480 by 3508. A5 is 1748 by 2480.", "Bleed 3 mm out. Words 5 mm in.", "With bleed: add 6 mm to the width and the height.", "Ink is duller than light. Print one first.", "Home: white border, Actual size.", "Figma PDF: 72 units to the inch. A4 is 595 by 842.", "Open the PDF and read its page size."] }
+      ] }
+    ],
+    flashcards: [
+      ["What does exporting a picture at 2x mean?", "It gets twice as many pixels across and down as its size on the page, for screens with finer dots."],
+      ["A picture is 390 wide on a phone page. How many pixels wide should it be for a 3x screen?", "1170. (390 × 3.)"],
+      ["How do you turn millimetres into pixels for print?", "Divide by 25.4 to get inches, then multiply by the pixels per inch, usually 300."],
+      ["What ppi is usual for print held in the hand, and what is enough for a big poster on a wall?", "300 in the hand. About 150 for a big poster seen from a few steps away."],
+      ["What is bleed?", "Extra colour outside the finished edge, usually 3 mm, that is cut off. It stops a white line if the cut lands a little to one side."],
+      ["How far inside the cut should words and logos stay?", "About 5 mm, so that a cut that is slightly out can't touch them."],
+      ["An A5 flyer is 148 by 210 mm. How big is the file with 3 mm of bleed on every side?", "154 by 216 mm. There are two sides each way, so 6 is added to each."],
+      ["Why can a bright green on screen look dull on paper?", "A screen mixes light and a printer mixes ink, and ink can't make the brightest colours."],
+      ["You are printing at home. What should you choose instead of \"Fit\" to keep the true size?", "Actual size, or 100%."]
+    ]
+  };
+  CR.lesson({ id: "D8.2", unit: "D8", title: "The right size", min: 50, skill: "enough pixels for the place, and room for the cut",
+    studies: [
+      { id: "a", t: "Seven sizes", min: 12, tool: "desk",
+        give: "Seven jobs with their sizes on the page or on paper, and the two sums. The answers are on the notes page \"Material for the studies\"", vary: "The number of PIXELS each one needs. Work it out first, then check",
+        setup: "Write the size in pixels after each job. You may use a calculator.\n\nScreen: size on the page × 1, 2 or 3.\nPaper: millimetres ÷ 25.4 × ppi, rounded to a whole pixel. Do it for the width and the height.\n\nOne done for you:\nA business card, 85 by 55 mm, at 300 ppi: 1004 by 650\n\n1. A picture that is 390 wide on the page, for a 3x phone. How wide?\n\n2. A picture that is 640 wide on the page, for a 2x laptop. How wide?\n\n3. A mark that is 16 wide in a browser tab, at 2x. How wide?\n\n4. A postcard, A6, 105 by 148 mm, at 300 ppi, no bleed:\n\n5. A bookmark, 50 by 150 mm, at 300 ppi, no bleed:\n\n6. The same bookmark with 3 mm of bleed on every side. First in mm, then in pixels:\n\n7. A wall poster, A2, 420 by 594 mm, at 150 ppi, no bleed:\n\nNow check them on the notes page. Any that were wrong, and what I had missed:\n" },
+      { id: "b", t: "The safe edge", min: 15, tool: "outside",
+        give: "An A5 flyer with its trim and its safe area drawn in, and seven parts, some of them too close to the cut. The numbers are on the notes page \"Material for the studies\"", vary: "Only WHERE THE SIDES of each part stop, in " + FREE + ": at the edge of the page, or inside the safe area. The words, their sizes and the colours stay. Put a copy after the cut beside it, save both as one picture and add it here" },
+      { id: "c", t: "1x, 2x, 3x", min: 14, tool: "outside",
+        give: "A small tile for Noon Bread with a mark and three words, all worked out on the notes page \"Material for the studies\"", vary: "Only the number of PIXELS in the file, in " + FREE + ": 120, 240 and 360 wide, all shown at the same size. Star the smallest you would accept, save the page as a picture and add it here" }
+    ],
+    check: { skill: "Big enough for its place, with room for the cut", rows: ["Does everything you chose have enough pixels for its place, by the sum and to your eye?", "If it will be cut: does colour run past the edge, and do the words stay inside the safe line? (Not for print? Answer yes.)"],
+      good: "A sum may be a pixel out, and the flyer may feel cramped. That is fine. Pass if nothing you chose has been stretched to fit, and nothing on the flyer stops between the page's edge and the safe line. In \"1x, 2x, 3x\", judge only the one with the star. Ignore how good the flyer looks, and what the files are called: names are the next lesson.",
+      ignore: IGNORE } });
+
   CR.spine();
 })();
