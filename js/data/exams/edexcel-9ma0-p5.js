@@ -1625,4 +1625,131 @@
     ]
   };
 
+  /* ================= 9.5 Numerical methods in context ================= */
+  L["9.5"] = {
+    archetypes: [
+      { id: "m.model-iterate", title: "Solve a modelling equation by iteration and interpret the root", match: "context|in a model",
+        rules: [
+          "Turn the words into an equation first and say what it stands for: \"the boat can leave while $d \\ge 3.5$\".",
+          "Rearrange, iterate or use Newton–Raphson as in 9.2 and 9.3. The method marks are the same.",
+          "Finish in context: a sentence with the quantity and its units, rounded sensibly. A time after noon should become a clock time if that is what is asked.",
+          "An equation may have more than one root. Say which one the question wants, and why.",
+          "Think about rounding: \"at least\" and \"before\" decide whether you round up or down."],
+        traps: [
+          { text: "Stopping at $t = 7.24$ when the question asks for hours and minutes: 0.24 h is 14 minutes, not 24." },
+          { text: "Giving five decimal places for a real length. The model is not that accurate." },
+          { text: "Using a monthly rate as if it were the annual one, or multiplying it by 12 when it compounds." }],
+        variations: [
+          { v: "A", t: "The rate of interest on a loan", m: 8,
+            q: "A loan of £2000 is repaid by 12 equal monthly payments of £180. The monthly interest rate is $100r\\%$, where\n\n$$2000 = \\frac{180\\left(1 - (1 + r)^{-12}\\right)}{r}, \\quad r > 0$$\n\n(a) Show that $r = 0.09\\left(1 - (1 + r)^{-12}\\right)$. (1)\n\n(b) Use an iteration based on this equation, with $r_1 = 0.015$, to find $r_2$ and $r_3$ to 5 decimal places. (2)\n\n(c) Show that $r = 0.0120$, correct to 4 decimal places. (3)\n\n(d) Find the equivalent annual percentage rate, to 3 significant figures. (2)",
+            steps: [["(a) Multiply by $r$ and divide by 2000: $r = \\dfrac{180}{2000}\\left(1 - (1 + r)^{-12}\\right)$, and $\\dfrac{180}{2000} = 0.09$", "B1*", ""],
+              ["(b) $r_2 = 0.09\\left(1 - 1.015^{-12}\\right) = 0.01472$", "M1", ""],
+              ["$r_3 = 0.01448$", "A1", "The terms fall slowly, so more steps would be needed"],
+              ["(c) $f(r) = 0.09\\left(1 - (1 + r)^{-12}\\right) - r$ at 0.01195 and 0.01205", "M1", "The bounds of 0.0120"],
+              ["$f(0.01195) = 7.0 \\times 10^{-6}$ and $f(0.01205) = -5.0 \\times 10^{-7}$", "A1", "Standard form shows the signs"],
+              ["Change of sign and $f$ is continuous, so $r = 0.0120$ to 4 d.p.", "A1", ""],
+              ["(d) $1.012^{12} - 1$", "M1", "Interest compounds 12 times"],
+              ["$= 0.154$, so 15.4% a year", "A1", "Not $12 \\times 1.2\\%$"]] },
+          { v: "B", t: "The depth of water in a bowl", m: 9,
+            q: "A garden pool is a hemisphere of radius 1.5 m. When the water is $h$ metres deep its volume is $V = \\dfrac13\\pi h^2(4.5 - h)$ cubic metres. The pool holds 4 m$^3$ of water.\n\n(a) Show that $h = \\sqrt{\\dfrac{12}{\\pi(4.5 - h)}}$. (2)\n\n(b) Use an iteration based on this equation, with $h_1 = 1$, to find $h_2$ and $h_3$ to 4 decimal places. (2)\n\n(c) Show that the depth is 1.05 m, to the nearest centimetre. (3)\n\n(d) How much higher can the water rise before the pool overflows? State one assumption. (2)",
+            steps: [["(a) $\\tfrac13\\pi h^2(4.5 - h) = 4 \\Rightarrow h^2 = \\dfrac{12}{\\pi(4.5 - h)}$", "M1", ""],
+              ["$h > 0$, so $h = \\sqrt{\\dfrac{12}{\\pi(4.5 - h)}}$", "A1*", ""],
+              ["(b) $h_2 = 1.0447$", "M1", ""],
+              ["$h_3 = 1.0514$", "A1", ""],
+              ["(c) Let $f(h) = h^2(4.5 - h) - \\dfrac{12}{\\pi}$ and test 1.045 and 1.055", "M1", "Nearest cm means 2 d.p. in metres"],
+              ["$f(1.045) = -0.047$, $f(1.055) = 0.015$", "A1", ""],
+              ["Change of sign, $f$ continuous, so $1.045 < h < 1.055$ and the depth is 1.05 m.", "A1", ""],
+              ["(d) $1.5 - 1.05 = 0.45$ m", "B1", ""],
+              ["The rim is level, or the pool is an exact hemisphere.", "B1", ""]] },
+          { v: "C", t: "How long a medicine works", m: 10,
+            q: "After a tablet is taken, the concentration of a medicine in the blood is $C = 5te^{-0.4t}$ mg per litre, where $t$ is the time in hours. The medicine works while $C \\ge 2$.\n\n(a) Use calculus to find the greatest concentration, to 3 significant figures. (4)\n\n(b) Show that when $C = 2$, $t = 2.5\\ln(2.5t)$. (2)\n\n(c) Use $t_{n + 1} = 2.5\\ln(2.5t_n)$ with $t_1 = 8$ to find $t_2$ and $t_3$ to 3 decimal places. (2)\n\n(d) The iteration converges to 7.2397. The medicine first starts to work after 0.49 hours. For how long does it work? Give your answer in hours and minutes. (2)",
+            steps: [["(a) $\\dfrac{dC}{dt} = 5e^{-0.4t} - 2te^{-0.4t}$", "M1 A1", "Product rule"],
+              ["$= 0$ when $5 - 2t = 0$, so $t = 2.5$", "M1", "$e^{-0.4t}$ is never 0"],
+              ["$C = 12.5e^{-1} = 4.60$ mg per litre", "A1", ""],
+              ["(b) $5te^{-0.4t} = 2 \\Rightarrow e^{0.4t} = 2.5t$", "M1", ""],
+              ["$0.4t = \\ln(2.5t)$, so $t = 2.5\\ln(2.5t)$", "A1*", "$1 \\div 0.4 = 2.5$"],
+              ["(c) $t_2 = 2.5\\ln 20 = 7.489$", "M1", ""],
+              ["$t_3 = 7.324$", "A1", ""],
+              ["(d) $7.2397 - 0.49 = 6.75$ hours", "M1", "From the first time $C = 2$ to the second"],
+              ["6 hours 45 minutes", "A1", "$0.75 \\times 60 = 45$"]] },
+          { v: "D", t: "A tide, by Newton–Raphson", m: 8,
+            q: "The depth of water in a harbour $t$ hours after noon is modelled by $d = 5 + 2\\sin(0.5t) - 0.1t$ metres, for $0 \\le t \\le 12$, where $0.5t$ is in radians. A boat needs a depth of at least 3.5 m to leave.\n\n(a) Show that the depth falls to 3.5 m at a time between 7 p.m. and 8 p.m. (3)\n\n(b) Taking 7 as a first approximation, use the Newton–Raphson method once to find a better value for this time. (3)\n\n(c) Hence give the latest time, to the nearest minute, at which the boat can leave, according to the model. (2)",
+            steps: [["(a) $f(t) = d - 3.5 = 1.5 + 2\\sin(0.5t) - 0.1t$", "B1", "An equation of the form $f(t) = 0$"],
+              ["$f(7) = 0.098$ and $f(8) = -0.814$", "M1", "Radians"],
+              ["Change of sign and $f$ is continuous, so $d = 3.5$ between $t = 7$ and $t = 8$.", "A1", "7 p.m. and 8 p.m."],
+              ["(b) $f'(t) = \\cos(0.5t) - 0.1$", "B1", "$2 \\times 0.5 = 1$"],
+              ["$7 - \\dfrac{0.0984\\ldots}{-1.0364\\ldots}$", "M1", ""],
+              ["$= 7.095$", "A1", ""],
+              ["(c) $0.095 \\times 60 = 5.7$ minutes", "M1", ""],
+              ["7.05 p.m.: at 7.06 p.m. the water is already too shallow.", "A1", "Rounded down, because the depth is falling"]] }
+        ] },
+      { id: "m.model-table", title: "Estimate a total from readings and say how good the estimate is", match: "readings|table of values in context",
+        rules: [
+          "Decide what the area stands for: (litres per minute) × (minutes) is litres; kilowatts × hours is kilowatt-hours; m s$^{-1}$ × s is metres.",
+          "Trapezium rule as usual, then the units and a sentence.",
+          "Over or under: talk about the shape of the graph through the readings, in the words of the context.",
+          "If the quantity only falls (or only rises), rectangles give a value it cannot be more than and a value it cannot be less than.",
+          "To improve the estimate: take readings more often. Say \"more readings\", not \"be more accurate\"."],
+        traps: [
+          { text: "Using $h$ = the number of readings. Six readings make five strips." },
+          { text: "Mixing units: a rate in litres per minute with times in seconds or hours." },
+          { text: "Rounding every reading before you use it." }],
+        variations: [
+          { v: "A", t: "Water from a pump", m: 9,
+            q: "A pump empties a cellar. The rate of flow, $R$ litres per minute, is recorded every 4 minutes.\n\n| $t$ (minutes) | 0 | 4 | 8 | 12 | 16 | 20 |\n|---|---|---|---|---|---|---|\n| $R$ | 42 | 40 | 36 | 30 | 22 | 12 |\n\n(a) Use the trapezium rule to estimate the volume of water pumped in the 20 minutes. (3)\n\n(b) The graph of $R$ against $t$ is concave. Explain what this tells you about your estimate. (2)\n\n(c) The readings fit the model $R = 42 - \\dfrac{t(t + 4)}{16}$. Use integration to find the volume given by this model, and find the percentage error in your answer to part (a), to 2 significant figures. (4)",
+            steps: [["(a) $h = 4$", "B1", ""],
+              ["$\\tfrac12(4)\\left[42 + 12 + 2(40 + 36 + 30 + 22)\\right]$", "M1", ""],
+              ["$= 620$ litres", "A1", "Litres per minute × minutes"],
+              ["(b) The straight tops of the trapezia lie below the curve,", "M1", ""],
+              ["so 620 litres is an under-estimate.", "A1", ""],
+              ["(c) $\\displaystyle\\int_0^{20} \\left(42 - \\frac{t^2}{16} - \\frac t4\\right)dt = \\left[42t - \\frac{t^3}{48} - \\frac{t^2}{8}\\right]_0^{20}$", "M1 A1", ""],
+              ["$= 840 - \\dfrac{500}{3} - 50 = \\dfrac{1870}{3}$ litres", "A1", "About 623.3"],
+              ["$\\dfrac{623.33\\ldots - 620}{623.33\\ldots} \\times 100 = 0.53\\%$", "B1ft", "Divide by the model's value"]] },
+          { v: "B", t: "Energy from a solar panel", m: 6,
+            q: "The power $P$ kilowatts produced by a solar panel is recorded every 2 hours from 6 a.m. to 6 p.m.\n\n| Time | 6 a.m. | 8 a.m. | 10 a.m. | noon | 2 p.m. | 4 p.m. | 6 p.m. |\n|---|---|---|---|---|---|---|---|\n| $P$ | 0 | 1.4 | 2.9 | 3.6 | 3.1 | 1.6 | 0 |\n\nThe energy produced, in kilowatt-hours (kWh), is the area under the graph of $P$ against time in hours.\n\n(a) Estimate the energy produced in the day. (3)\n\n(b) Each kWh saves 24p. Estimate the saving for the day. (1)\n\n(c) Give one reason why the true value may be different, and one way to improve the estimate. (2)",
+            steps: [["(a) $h = 2$", "B1", "Hours, not clock times"],
+              ["$\\tfrac12(2)\\left[0 + 0 + 2(1.4 + 2.9 + 3.6 + 3.1 + 1.6)\\right]$", "M1", ""],
+              ["$= 25.2$ kWh", "A1", ""],
+              ["(b) $25.2 \\times £0.24 = £6.05$", "B1ft", "604.8p"],
+              ["(c) Clouds may change the power between readings, so it is not a straight line from one to the next.", "B1", ""],
+              ["Record the power more often, for example every half hour.", "B1", ""]] },
+          { v: "C", t: "Is it certain to stop in time?", m: 8,
+            q: "A sledge slows down on level snow. Its speed is measured each second. After 5 seconds it is stopped by hand.\n\n| $t$ (s) | 0 | 1 | 2 | 3 | 4 | 5 |\n|---|---|---|---|---|---|---|\n| $v$ (m s$^{-1}$) | 18 | 13.5 | 10 | 7.2 | 4.8 | 3 |\n\nThe speed decreases throughout, and the graph of $v$ against $t$ is convex.\n\n(a) Use the trapezium rule to estimate the distance travelled in the 5 seconds. (3)\n\n(b) Using rectangles of width 1, find a distance that the sledge certainly did not exceed. (2)\n\n(c) At $t = 0$ the sledge was 50 m from a fence. A student says that your answer to part (b) shows that it may have reached the fence. Use part (a) to show that it did not. (3)",
+            steps: [["(a) $h = 1$", "B1", ""],
+              ["$\\tfrac12(1)\\left[18 + 3 + 2(13.5 + 10 + 7.2 + 4.8)\\right]$", "M1", ""],
+              ["$= 46$ m", "A1", ""],
+              ["(b) The speed decreases, so the greatest speed in each second is at its start: $18 + 13.5 + 10 + 7.2 + 4.8$", "M1", ""],
+              ["$= 53.5$ m", "A1", ""],
+              ["(c) The graph is convex, so the tops of the trapezia lie above it.", "M1", ""],
+              ["So 46 m is an over-estimate: the true distance is less than 46 m.", "A1", ""],
+              ["$46 < 50$, so the sledge did not reach the fence. The value 53.5 m is only a limit, not an estimate.", "A1", "A conclusion in context"]] }
+        ] }
+    ],
+    practice: [
+      [1, 3, "The width of a leaf 6 cm long is measured every 1 cm from one end to the other: 0, 2.4, 3.8, 4.1, 3.0, 1.2 and 0 cm.\n\nUse the trapezium rule to estimate the area of the leaf.", ["B1: $h = 1$", "M1: $\\frac12\\left[0 + 0 + 2(2.4 + 3.8 + 4.1 + 3.0 + 1.2)\\right]$", "A1: 14.5 cm$^2$"], { arch: "m.model-table" }],
+      [1, 4, "The position of a satellite is found from an angle $E$ radians that satisfies $E = 0.8 + 0.3\\sin E$.\n\nUse $E_{n + 1} = 0.8 + 0.3\\sin E_n$ with $E_1 = 1$ to find $E_2$ and $E_3$ to 4 decimal places, and find $E$ to 3 decimal places.", ["M1: $E_2 = 0.8 + 0.3\\sin 1 = 1.0524$", "A1: $E_3 = 1.0606$", "M1: continues until the third decimal place settles: 1.0618, 1.0620, …", "A1: 1.062"], { arch: "m.model-iterate" }],
+      [2, 5, "The areas of the underwater cross-sections of a boat 30 m long are measured every 5 m from bow to stern.\n\n| Distance (m) | 0 | 5 | 10 | 15 | 20 | 25 | 30 |\n|---|---|---|---|---|---|---|---|\n| Area (m$^2$) | 0 | 12 | 21 | 26 | 24 | 15 | 0 |", [], { arch: "m.model-table", parts: [
+        [3, "Use the trapezium rule to estimate the volume of the boat that is under water.", ["B1: $h = 5$", "M1: $\\frac52\\left[0 + 0 + 2(12 + 21 + 26 + 24 + 15)\\right]$", "A1: 490 m$^3$ (area × length is a volume)"]],
+        [2, "The mass of the boat equals the mass of the water it displaces, and 1 m$^3$ of sea water has mass 1.03 tonnes. Estimate the mass of the boat, to 3 significant figures.", ["M1: $490 \\times 1.03$", "A1ft: awrt 505 tonnes"]]] }],
+      [2, 7, "Two savings schemes are compared. After $t$ years scheme A is worth $40e^{0.03t}$ hundred pounds and scheme B is worth $50 + 0.8t$ hundred pounds.", [], { arch: "m.model-iterate", parts: [
+        [2, "Show that the schemes have the same value at a time $t$ between 14 and 15.", ["M1: $f(t) = 40e^{0.03t} - 50 - 0.8t$ at 14 and 15: $-0.321\\ldots$ and $0.732\\ldots$", "A1: change of sign, continuous, conclusion"]],
+        [4, "Taking 15 as a first approximation, use the Newton–Raphson method once to find a better value for this time, to 1 decimal place.", ["B1: $f'(t) = 1.2e^{0.03t} - 0.8$", "M1: $15 - \\frac{f(15)}{f'(15)}$", "A1: $f'(15) = 1.08\\ldots$", "A1: 14.3"]],
+        [1, "Which scheme should an investor choose who plans to save for 10 years? Give a reason.", ["B1: scheme B, because before $t = 14.3$ scheme A is worth less"]]] }],
+      [2, 9, "An open box is made from a card 20 cm by 14 cm by cutting a square of side $x$ cm from each corner and folding up the sides. The volume of the box is to be 300 cm$^3$.", [], { arch: "m.model-iterate", parts: [
+        [3, "Show that $x = \\dfrac{75}{(10 - x)(7 - x)}$.", ["M1: volume $= x(20 - 2x)(14 - 2x)$", "A1: $4x(10 - x)(7 - x) = 300$", "A1*: divides by $4(10 - x)(7 - x)$"]],
+        [2, "Use $x_{n + 1} = \\dfrac{75}{(10 - x_n)(7 - x_n)}$ with $x_1 = 1.5$ to find $x_2$ and $x_3$ to 3 decimal places.", ["M1: $x_2 = 1.604$", "A1: $x_3 = 1.656$"]],
+        [2, "Show that one possible value of $x$ is 1.71, correct to 2 decimal places.", ["M1: $f(x) = 4x(10 - x)(7 - x) - 300$ at 1.705 and 1.715: $-0.44\\ldots$ and $0.36\\ldots$", "A1: change of sign, continuous, conclusion"]],
+        [2, "Show that there is another suitable value of $x$ between 3.8 and 3.9.", ["M1: $f(3.8) = 1.58\\ldots$ and $f(3.9) = -5.00\\ldots$", "A1: change of sign and continuous; and $x < 7$, so the box can be made"]]] }],
+      [3, 11, "A toy rocket's height above the ground $t$ seconds after launch is modelled by $h = 120\\left(1 - e^{-t/4}\\right) - 20t$ metres, until it lands.", [], { arch: "m.model-iterate", parts: [
+        [4, "Find the greatest height, giving your answer in the form $a - b\\ln 1.5$, where $a$ and $b$ are integers.", ["M1: $\\frac{dh}{dt} = 30e^{-t/4} - 20 = 0$", "A1: $t = 4\\ln 1.5$", "M1: substitutes, with $e^{-t/4} = \\frac23$", "A1: $40 - 80\\ln 1.5$ (about 7.56 m)"]],
+        [2, "Show that the time at which the rocket lands satisfies $t = 6\\left(1 - e^{-t/4}\\right)$.", ["M1: $h = 0$: $20t = 120(1 - e^{-t/4})$", "A1*: divides by 20"]],
+        [2, "Use $t_{n + 1} = 6\\left(1 - e^{-t_n/4}\\right)$ with $t_1 = 5$ to find $t_2$ and $t_3$ to 3 decimal places.", ["M1: $t_2 = 4.281$", "A1: $t_3 = 3.942$"]],
+        [3, "Show that the rocket lands after 3.5 seconds, correct to 1 decimal place, and explain why the solution $t = 0$ is not wanted.", ["M1: $h(3.45) = 0.347\\ldots$ and $h(3.55) = -0.402\\ldots$", "A1: change of sign, continuous, so $3.45 < t < 3.55$", "B1: $t = 0$ is the moment of launch"]]] }],
+      [3, 10, "Visitors enter a museum at a rate of $R = 200te^{-t/2}$ people per hour, $t$ hours after it opens at 10 a.m. It closes at 4 p.m.", [], { arch: "m.model-table", parts: [
+        [4, "Use the trapezium rule with 3 strips to estimate the number of people who enter during the day.", ["B1: $h = 2$", "M1: values at $t = 0, 2, 4, 6$: 0, 147.15, 108.27, 59.74", "M1: $\\frac22\\left[0 + 59.74 + 2(147.15 + 108.27)\\right]$", "A1: awrt 571"]],
+        [5, "Use integration to show that the model gives a total of $800 - 3200e^{-3}$ people.", ["M1: parts with $u = 200t$ and $\\frac{dv}{dt} = e^{-t/2}$", "A1: $-400te^{-t/2} + \\int 400e^{-t/2}\\,dt$", "A1: $-400te^{-t/2} - 800e^{-t/2}$", "dM1: limits 6 and 0: $(-2400 - 800)e^{-3} - (-800)$", "A1*: $800 - 3200e^{-3}$"]],
+        [1, "The estimate from the trapezium rule is about 70 people too low. State how to improve it.", ["B1: use more strips (narrower ones), such as one for each hour"]]] }]
+    ]
+  };
+
 })();
