@@ -448,7 +448,7 @@
             q: "A hash table has 10 locations, indexed from 0. The hash function is `Key MOD 10` and a collision is handled by using the next free location, wrapping round to 0. The keys 18, 28 and 38 are added in that order, then 28 is deleted by making its location empty. Explain why 38 can no longer be found, and how this problem is avoided.",
             steps: [["18 is stored at 8, 28 at 9 and 38 at 0, because 8 and 9 are occupied.", "MP1", "The probe for 38 visits 8, 9, 0", strip(["38", "", "", "", "", "", "", "", "18", "28"], 46, "The table before the deletion. All three keys hash to 8.", [8])],
               ["A search for 38 begins at 8, moves to 9, finds it empty and stops: 38 is reported as not in the table.", "MP2", "An empty location ends a search"],
-              ["Instead of emptying the location, mark it as \"deleted\": a search carries on past it, and a new record may be stored in it.", "MP3", "Different from \"never used\""]] },
+              ["Instead of emptying the location, mark it as \"deleted\": a search carries on past it, and a new record may be stored in it.", "MP3", "Different from \"never used\". A. add the records after the gap to the table again"]] },
           { v: "D", t: "Hash table against binary search", m: 3,
             q: "A streaming service holds 1,000,000 user records. Compare the number of records that must be examined to find one user when the records are held in an array sorted by user name and searched with a binary search, and when they are held in a hash table. Explain the difference.",
             steps: [["Binary search: each comparison halves the records left, so up to 20 records are examined ($2^{20} = 1\\,048\\,576$).", "MP1", "O(log n)"],
