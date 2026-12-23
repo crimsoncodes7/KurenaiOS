@@ -1278,7 +1278,7 @@
             ["$\\frac{740 - 750}{\\sigma} = -1.7507$", "M1", "Standardises and sets equal to a $z$ value"],
             ["$\\sigma = \\frac{10}{1.7507} = 5.712\\ldots = 5.71$ (3 s.f.)", "A1*", "More figures seen before rounding"],
             ["(b) $P(745 < V < 762)$ with $\\sigma = 5.71$", "M1", "A probability statement with both limits"],
-            ["$= 0.792$", "A1", "awrt 0.792"]] },
+            ["$= 0.792$", "A1", "awrt 0.792 (0.791 from the unrounded $\\sigma$)"]] },
         { v: "B", t: "Two unknowns, two percentages", m: 7,
           q: "The times, $T$ minutes, that students take to finish a task are modelled by $T \\sim \\mathrm{N}(\\mu, \\sigma^2)$. 10% of the students take less than 42 minutes and 25% take more than 60 minutes. (a) Find the value of $\\mu$ and the value of $\\sigma$, showing your working clearly. (6) (b) Find the probability that a student takes more than 65 minutes. (1)",
           steps: [["(a) $z = -1.2816$ for the lowest 10%", "B1", "awrt $-1.2816$"],
@@ -1292,7 +1292,7 @@
           q: "A machine cuts ribbon. The length, $L$ cm, is Normally distributed with standard deviation 0.8 and a mean, $\\mu$, that can be set. The company wants no more than 2% of the pieces to be shorter than 25 cm. (a) Find the least value of $\\mu$ that should be used. (3) (b) Give a reason why the company would not want to set $\\mu$ much higher than this. (1)",
           steps: [["(a) $z = -2.0537$", "B1", "awrt $-2.0537$"],
             ["$\\frac{25 - \\mu}{0.8} = -2.0537$", "M1", "Standardises with $\\mu$ unknown"],
-            ["$\\mu = 26.6$ cm", "A1", "awrt 26.6 (26.64)"],
+            ["$\\mu = 26.6$ cm", "A1", "awrt 26.6 (26.64); 26.7, rounded up to stay within 2%, also scores"],
             ["(b) The pieces would be longer than they need to be, so ribbon (and money) would be wasted.", "B1", "In context"]] }
       ]
     }, {
@@ -1337,9 +1337,9 @@
         [1, "Find the time that is exceeded by 5% of haircuts.", ["B1: 46.2 minutes (awrt)"]]
       ], arch: "m.normal" }],
       [1, 2, "$X \\sim \\mathrm{N}(50, \\sigma^2)$ and $P(X < 43) = 0.2$. Write down $P(43 < X < 57)$ and $P(X > 57 \\mid X > 50)$.", ["B1: 0.6", "B1: $\\frac{0.2}{0.5} = 0.4$"], { arch: "m.normal" }],
-      [2, 6, "The length of time, $H$ hours, for which a type of torch battery lasts is modelled by $H \\sim \\mathrm{N}(12.4, 3.1^2)$. A torch needs 4 of these batteries and works only while all 4 are working. A camper puts in 4 new batteries.", [], { parts: [
-        [3, "Find the probability that the torch works for more than 15 hours.", ["M1: $P(H > 15) = 0.2008\\ldots$", "M1: raises it to the power 4", "A1: 0.00163 (awrt)"]],
-        [3, "One battery has already lasted 12 hours. Find the probability that it lasts for at least 3 more hours.", ["M1: $P(H > 15 \\mid H > 12)$", "M1: $\\frac{0.2008}{0.5513}$", "A1: 0.364 (awrt)"]]
+      [2, 6, "The distance, $D$ thousand km, that a type of tyre can be driven before it is worn out is modelled by $D \\sim \\mathrm{N}(36, 5^2)$. The distances for different tyres are independent.", [], { parts: [
+        [3, "Two new tyres are fitted to a trailer. Find the probability that at least one of them is worn out before 30 thousand km.", ["M1: $P(D < 30) = 0.1150\\ldots$", "M1: $1 - (1 - 0.1150\\ldots)^2$ (or $2 \\times 0.1150\\ldots \\times 0.8849\\ldots + 0.1150\\ldots^2$)", "A1: 0.217 (awrt)"]],
+        [3, "Another tyre has already been driven 32 thousand km and is not worn out. Find the probability that it can be driven at least 8 thousand km more.", ["M1: $P(D > 40 \\mid D > 32)$", "M1: $\\frac{0.2118\\ldots}{0.7881\\ldots}$", "A1: 0.269 (awrt)"]]
       ], arch: "m.normal" }],
       [2, 6, "The daily distance, in km, that a delivery driver travels is Normally distributed with mean $\\mu$ and standard deviation $\\sigma$. On 20% of days he travels less than 71 km, and on 5% of days he travels more than 96 km. Find $\\mu$ and $\\sigma$, showing your working clearly.", ["B1: $z = -0.8416$", "B1: $z = 1.6449$", "M1: $71 = \\mu - 0.8416\\sigma$ and $96 = \\mu + 1.6449\\sigma$", "M1: eliminates $\\mu$: $25 = 2.4865\\sigma$", "A1: $\\sigma = 10.1$ (awrt)", "A1: $\\mu = 79.5$ (awrt)"], { arch: "m.normal-parameters" }],
       [2, 5, "A seed company says that 40% of its tulips are red. A gardener buys 150 tulip bulbs chosen at random.", [], { parts: [
