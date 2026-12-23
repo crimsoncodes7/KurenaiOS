@@ -117,7 +117,7 @@ async function snap(app) {
   const cids = Object.keys(W.KOS_MIND.CONCEPTS), lids = Object.keys(W.KOS_MIND.LESSONS), units = Object.keys(W.KOS_CR.UNITS);
   const planOf = (d) => { const p = CR.planDay(d); if (p.project) p.project = [p.project.project.t, p.project.project.after, p.project.n]; return p; };
   const badges = await new Promise((res) => K.achievements.list(res));
-  const goals = await new Promise((res) => K.goals.compute((x) => res(x)));
+  const goals = await new Promise((res) => K.goals.compute((e, x) => res(x)));
   const days = [0, 1, 2, 3, 45, 59, 61].map((n) => K.srs.addDays(day, n));
   return {
     spine: [W.KOS_DATA.mind, W.KOS_DATA.creatives], leaves: ["mind", "creatives"].map((s) => K.hub.LEAVES[s].map((l) => [l.ref, l.title, l.content])),

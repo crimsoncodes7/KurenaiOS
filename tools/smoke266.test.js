@@ -82,14 +82,15 @@ async function lazyBoot(fx) {
 async function snap(app) {
   const K = app.KOS, W = app.window, J = K.ja, plain = (n) => n && { after: n.after, need: n.need.map((x) => [x.label, x.sub]) };
   const badges = await new Promise((res) => K.achievements.list(res));
-  const goals = await new Promise((res) => K.goals.compute((x) => res(x)));
+  const goals = await new Promise((res) => K.goals.compute((e, x) => res(x)));
   return {
     spine: W.KOS_DATA.ja, leaves: K.hub.LEAVES.ja.map((l) => [l.ref, l.title, l.content]),
     lessons: J.lessons().map((l) => [l, J.evidence(l.id), J.linesOf(l.id), K.store.peekProgress("ja", l.id)]),
     units: units(app).map((u) => [u, J.unitState(u.id), plain(J.lock(u.id)), J.checkpointState(u.checkpoint), plain(J.lock(u.checkpoint))]),
     checkpoints: W.KOS_JA.CHECKPOINTS, stats: J.stats(), due: J.due(), plan: J.planDay(), next: J.nextLesson(), time: J.timeline(), skills: J.skills(),
     produces: Object.keys(K.store.state.japanese.facets).map((k) => J.produces(k.split("|")[0])),
-    badges: badges.map((b) => [b.id, b.tier, b.value]), goals: goals.map((g) => [g.id, g.current, g.pct])
+    /* goal-getter counts goals as their own ticker completes them, so it moves with the clock */
+    badges: badges.filter((b) => b.id !== "goal-getter").map((b) => [b.id, b.tier, b.value]), goals: goals.map((g) => [g.id, g.current, g.pct])
   };
 }
 
@@ -153,13 +154,15 @@ step("D · every page opened cold shows the eager boot's words", async () => {
 step("E · the Assistant reads a lesson's words from a cold start", async () => {
   const app = await lazyBoot(fx), id = units(E)[2].lessons[0];
   await app.KOS.ai.ready(); await settle(app);
-  const ask = (x) => new Promise((res, rej) => x.KOS.aiTools.execute("ja_lesson", { id }, (e, r) => (e ? rej(new Error(e.error || e.message)) : res(r))));
+  const ask = (x) => new Promise((res, rej) => x.KOS.ai.tools.execute("ja_lesson", { id }, (e, r) => (e ? rej(new Error(e.error || e.message)) : res(r))));
   const r = await ask(app);
   assert(r.items.length > 3 && r.items.every((x) => x.meaning), "each item has its meaning");
   same(r, await ask(E), "the same answer");
   eq(missList(app), [], "nothing read early");
 });
 
+/* a step that never answers empties the event loop: that is a failure, not a pass */
+process.exitCode = 1;
 (async () => {
   let bad = 0;
   for (const [n, f] of steps) { try { await f(); console.log("  ok   " + n); } catch (e) { bad++; console.log("  FAIL " + n + "\n       " + (e && e.stack ? e.stack.split("\n").slice(0, 4).join("\n       ") : e)); } }

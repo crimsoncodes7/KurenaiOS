@@ -1073,7 +1073,7 @@
         pages: ev.read + "/" + ev.pages, lines: ev.heard + "/" + ev.lines, itemsHeld: ev.held + "/" + ev.items,
         items: (L.items || []).slice(0, 40).map(function (k) {
           var it = J.item(k) || {}, f = F[k + "|R"] || F[k + "|L"];
-          return { item: it.w || k, reading: it.r || undefined, meaning: it.en ? it.en.join(", ") : undefined, held: !!(f && f.reps >= 2 && f.s >= KOS.jaSrs.HOLD), due: f ? f.due : null };
+          return { item: it.w || k, reading: it.r || undefined, meaning: it.en ? [].concat(it.en).join(", ") : undefined, held: !!(f && f.reps >= 2 && f.s >= KOS.jaSrs.HOLD), due: f ? f.due : null };
         }) });
       }
     }
