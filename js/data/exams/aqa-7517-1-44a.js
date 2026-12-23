@@ -967,4 +967,92 @@
       [3, 3, "The alphabet is a and b. A student writes `(a|ba)*` for the language of all strings that never have two b's together. Give a string that shows the answer is wrong, explain the fault, and correct the expression.", ["For example `b` or `ab` (1)", "Every b must be followed by an a, so no string can end in b (1)", "`(a|ba)*b?` (1)"], { arch: "cs.regex-write" }]
     ]
   };
+
+  /* ================= 4.4.2.4 Regular languages ================= */
+  L["4.4.2.4"] = {
+    archetypes: [
+      { id: "cs.regular-language", title: "Decide whether a language is regular", match: "regular languages?|are regular",
+        rules: ["A language is regular if it can be represented by a regular expression. A regular language is also any language that an FSM will accept.",
+          "Ask what a machine would have to remember while it reads. A fixed number of things: regular. A count with no limit: not regular.",
+          "Every finite language is regular: list its strings with `|` between them.",
+          "A regular language can still be infinite: `b+` matches b, bb, bbb, …",
+          "BNF can describe every regular language, and some languages that are not regular as well."],
+        traps: [{ text: "\"It has infinitely many strings, so it is not regular.\" The size of the set does not decide it. What decides it is whether a fixed number of states is enough." }],
+        variations: [
+          { v: "A", t: "Regular or not: six languages", m: 3,
+            ctx: "The alphabet of each language is a and b, except in language 6.\n\n| | Language | Regular? |\n|---|---|---|\n| 1 | all strings with aa somewhere in them |  |\n| 2 | {aⁿbaⁿ ∣ n ≥ 0} |  |\n| 3 | {(ab)ⁿ ∣ n ≥ 1} |  |\n| 4 | all strings of at most 100 symbols |  |\n| 5 | {aⁿbᵐ ∣ n > m} |  |\n| 6 | binary numbers that are multiples of 3 |  |",
+            q: "Complete the table with Y or N to show which languages are regular.",
+            steps: [["1 is Y: `(a|b)*aa(a|b)*`. 2 is N: the a's after the b must be counted against those before it.", "MP1", "Any two rows correct"],
+              ["3 is Y: `(ab)+`. 4 is Y: a finite set.", "MP2", "Any four rows correct"],
+              ["5 is N: the b's must be compared with a count of the a's that has no limit. 6 is Y: an FSM with three states accepts it, one state for each remainder.", "MP3", "All six rows correct"]],
+            trap: "Languages 2 and 3 look alike. In (ab)ⁿ the PAIR repeats, so nothing has to be counted." },
+          { v: "B", t: "True or false, with a reason", m: 3,
+            q: "State whether each statement is true or false and justify each answer.\n\n(i) Every finite set of strings is a regular language.\n\n(ii) If a language can be defined in BNF, it is not regular.\n\n(iii) There are languages that a regular expression can describe but no FSM without output can recognise.",
+            steps: [["(i) True: the strings can be listed with `|` between them, which is a regular expression.", "MP1", "For example `ab|ba|bba`"],
+              ["(ii) False: BNF can define regular languages as well, for example strings of one or more digits.", "MP2", "BNF does more; it does not do only the others"],
+              ["(iii) False: regular expressions and FSMs are equivalent ways of defining a regular language.", "MP3", "Anything that one can define, the other can"]] },
+          { v: "C", t: "Does a limit change the answer?", m: 3,
+            q: "J = {aⁿbⁿ | n ≥ 1} and K = {aⁿbⁿ | 1 ≤ n ≤ 3}. State whether each language is regular and explain your answers.",
+            steps: [["J is not regular: an FSM would have to remember how many a's it has read, and n has no limit.", "MP1", "Not \"because it is infinite\""],
+              ["K is regular.", "MP2", "It has only three strings"],
+              ["It is described by the regular expression `ab|aabb|aaabbb`.", "MP3", "A regular expression is proof"]] }
+        ] },
+      { id: "cs.regular-proof", title: "Show that a language is regular", match: "show that.{0,60}regular",
+        rules: ["There are two ways to show it: write a regular expression for the language, or give an FSM that accepts it. One is enough.",
+          "The expression must match every string in the language and no others.",
+          "Finish with the sentence that makes the link: \"it can be represented by a regular expression, so it is regular\"."],
+        traps: [{ text: "Listing a few strings of the language. Examples do not show that a single expression or machine covers all of them." }],
+        variations: [
+          { v: "A", t: "Two ways to show it", m: 3,
+            q: "The alphabet is x and y. Show that the language of all strings with an even number of x's (including none) is regular.",
+            steps: [["Use one of the two methods: a regular expression built from pairs of x's, or an FSM with two states.", "MP1", "A valid method chosen: a repeated pair of x's, or two states"],
+              ["`y*(xy*xy*)*`", "MP2", "y's may come anywhere, and x's only in pairs", fsm(330, 150, [["E", 90, 90, "sa"], ["O", 240, 90, ""]], [["E", "E", "y", "n"], ["E", "O", "x", 26], ["O", "E", "x", 26], ["O", "O", "y", "n"]])],
+              ["The language can be represented by a regular expression (or is accepted by an FSM), so it is regular.", "MP3", "The conclusion, tied to the definition"]],
+            methods: [
+              { name: "Write a regular expression", rec: true, when: "The strings are built from repeating pieces.", lines: [["Before the first x, any number of y's: `y*`.", ""], ["Then x's in pairs, with y's allowed after each: `(xy*xy*)*`.", "MP1"], ["`y*(xy*xy*)*`", "MP2"], ["It can be represented by a regular expression, so it is regular.", "MP3"]], slip: "`(xx)*y*` forces the two x's to be side by side and misses xyx." },
+              { name: "Give an FSM", when: "You can say what has to be remembered: here, whether the number of x's so far is even or odd.", lines: [["Two states: E (even so far) and O (odd so far). E is the start state and the accepting state.", "MP1"], ["x moves between E and O; y loops on both.", "MP2"], ["An FSM accepts it, so it is regular.", "MP3"]], slip: "Forgetting the loops on y." }
+            ] },
+          { v: "B", t: "The union of two regular languages", m: 2,
+            q: "Languages A and B are both regular. Explain why their union, A ∪ B, must also be regular.",
+            steps: [["A and B are regular, so each has a regular expression. Call them R and S.", "MP1", "Uses the definition for both"],
+              ["The regular expression `(R)|(S)` matches exactly the strings that are in A or in B, so the union has a regular expression and is regular.", "MP2", "The bar is union"]] },
+          { v: "C", t: "At most one", m: 2,
+            q: "The alphabet is a, b and c. Show that the language of all strings with at most one a is regular.",
+            steps: [["Before and after the a there may be any number of b's and c's: `(b|c)*`.", "MP1", "The part that repeats"],
+              ["The a and what follows are optional: `(b|c)*(a(b|c)*)?`. There is a regular expression for it, so it is regular.", "MP2", "A. `(b|c)*a?(b|c)*`"]] }
+        ] },
+      { id: "cs.not-regular", title: "Explain why a language is not regular", match: "not (a )?regular|non-regular",
+        rules: ["Say WHAT has to be remembered, for example how many opening brackets have been read.",
+          "Say that this has no upper limit.",
+          "Say that an FSM has a finite, fixed number of states, so it cannot remember a count without limit.",
+          "Put these three together for full marks. \"An FSM has no memory\" is not accurate: its state is a small, fixed memory."],
+        traps: [{ text: "Offering `a*b*` as a regular expression for {aⁿbⁿ | n ≥ 1}. It matches aab, where the numbers are different." }],
+        variations: [
+          { v: "A", t: "A full explanation", m: 3,
+            q: "Explain why {aⁿbaⁿ | n ≥ 0} is not a regular language.",
+            steps: [["To check a string, a machine must remember how many a's came before the b, to compare with the number after it.", "MP1", "What has to be remembered, in THIS language"],
+              ["There is no limit on n.", "MP2", "The count is unbounded"],
+              ["An FSM has a finite number of states, so it cannot tell apart every possible value of n; no FSM (and no regular expression) can define the language.", "MP3", "The link to the definition of regular"]] },
+          { v: "B", t: "Test a claim", m: 2,
+            q: "A student claims that `a*ba*` is a regular expression for {aⁿbaⁿ | n ≥ 0}. Show that the student is wrong.",
+            steps: [["For example `ab` matches `a*ba*`.", "MP1", "A. ba, aab, or any string with different numbers of a's on the two sides"],
+              ["It is not in the language, because it has one a before the b and none after it. The two stars are not linked.", "MP2", "Says why the string does not belong"]] },
+          { v: "C", t: "Brackets, with and without a limit", m: 3,
+            q: "(a) Explain why the language of all correctly nested round brackets, such as `(()())`, is not regular. **[2 marks]**\n\n(b) A company allows nesting to a depth of 2 at most. State whether that language is regular, with a reason. **[1 mark]**",
+            steps: [["(a) A machine must remember how many brackets are open, so that each one is closed.", "MP1", "What is counted"],
+              ["Brackets may be nested to any depth, so the count has no limit, but an FSM has only a finite number of states.", "MP2", "Unbounded against finite"],
+              ["(b) Regular: only 0, 1 or 2 brackets can be open, so a fixed number of states is enough.", "MP3", "A. a regular expression for it. Three states, and a trap state for errors"]] }
+        ] }
+    ],
+    practice: [
+      [1, 1, "State what is meant by a regular language.", ["A language that can be represented by a regular expression // a language that an FSM will accept (1)"], { arch: "cs.regular-language" }],
+      [1, 1, "Give an example of a regular language that has infinitely many strings, as a regular expression.", ["Any regular expression that uses * or + correctly, for example `k+` (1)"], { arch: "cs.regular-language" }],
+      [1, 2, "State whether the language of all strings of 0s and 1s with exactly five symbols is regular, and give a reason.", ["It is regular (1)", "It is finite // `(0|1)(0|1)(0|1)(0|1)(0|1)` describes it // an FSM needs to remember only how many symbols it has read, up to five (1)"], { arch: "cs.regular-language" }],
+      [2, 2, "The alphabet is 0 and 1. Show that the language of all strings whose last two symbols are different is regular.", ["`(0|1)*` for anything before the last two (1)", "`(0|1)*(01|10)`, so there is a regular expression and the language is regular (1)"], { arch: "cs.regular-proof" }],
+      [2, 2, "A language contains every string of a's followed by b's in which the number of a's is even and the number of b's is even. State whether it is regular and justify your answer.", ["It is regular (1)", "`(aa)*(bb)*` describes it: the two counts are not compared with each other (1)"], { arch: "cs.regular-proof" }],
+      [2, 3, "State whether each language is regular: (i) palindromes over a and b, (ii) palindromes over a and b that have at most five symbols, (iii) strings over a and b that start and end with the same symbol.", ["(i) not regular (1)", "(ii) regular (1)", "(iii) regular (1)"], { arch: "cs.regular-language" }],
+      [3, 3, "Explain why the language of strings over a and b that have more a's than b's cannot be accepted by any FSM.", ["The machine would have to remember how far the number of a's is ahead of or behind the number of b's (1)", "This difference has no limit (1)", "An FSM has a finite number of states, so it cannot remember every possible difference (1)"], { arch: "cs.not-regular" }],
+      [3, 3, "A programming language allows comments that open with { and close with }. In version 1 a comment may not contain another comment. In version 2 comments may be nested to any depth. Explain for which version a regular expression can recognise a whole comment.", ["Version 1 only (1)", "In version 1 the machine needs to remember only whether it is inside a comment, so a finite number of states is enough (1)", "In version 2 it must count how many comments are open, which has no limit, so the language is not regular (1)"], { arch: "cs.not-regular" }]
+    ]
+  };
 })();
