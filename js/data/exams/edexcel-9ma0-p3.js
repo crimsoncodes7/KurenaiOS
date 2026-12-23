@@ -364,4 +364,92 @@
     ]
   };
 
+  /* ================= 5.4 Reciprocal and inverse trigonometric functions ================= */
+  L["5.4"] = {
+    archetypes: [{
+      id: "m.reciprocal-trig", title: "Work with sec, cosec and cot: values, graphs and equations", match: "sec|cosec|cot",
+      rules: ["Third letter: se**c** is $\\frac{1}{\\cos}$, co**s**ec is $\\frac{1}{\\sin}$, co**t** is $\\frac{1}{\\tan}$ or $\\frac{\\cos}{\\sin}$. Turn the function over before anything else.",
+        "Sketch $\\sin$ or $\\cos$ lightly first: the reciprocal has an asymptote wherever it is zero and touches it at every $1$ and $-1$.",
+        "$\\sec$ and $\\operatorname{cosec}$ never take a value strictly between $-1$ and $1$; $\\cot$ takes every value.",
+        "After turning over, solve as usual: principal value, second angle, period, interval."],
+      traps: [{ text: "Taking $\\sec\\theta$ as $\\frac{1}{\\sin\\theta}$. Look at the third letter." },
+        { text: "Typing $\\sin^{-1}$ for $\\operatorname{cosec}$ on the calculator. $\\sin^{-1}$ is the inverse function; $\\operatorname{cosec}\\theta$ is $1 \\div \\sin\\theta$." },
+        { text: "Drawing the branches of $y = \\sec x$ through the $x$-axis. It has no $x$-intercepts at all." }],
+      variations: [
+        { v: "A", t: "Exact values", m: 3,
+          q: "Find the exact value of\n\n(a) $\\sec\\dfrac{5\\pi}{4}$ **(1)**\n\n(b) $\\operatorname{cosec}\\left(-\\dfrac{\\pi}{3}\\right)$ **(1)**\n\n(c) $\\cot\\dfrac{2\\pi}{3}$ **(1)**",
+          steps: [["(a) $\\cos\\dfrac{5\\pi}{4} = -\\dfrac{1}{\\sqrt2}$, so $\\sec\\dfrac{5\\pi}{4} = -\\sqrt2$", "B1", "Third quadrant: cosine is negative"],
+            ["(b) $\\sin\\left(-\\dfrac{\\pi}{3}\\right) = -\\dfrac{\\sqrt3}{2}$, so the value is $-\\dfrac{2}{\\sqrt3} = -\\dfrac{2\\sqrt3}{3}$", "B1", "Either form"],
+            ["(c) $\\tan\\dfrac{2\\pi}{3} = -\\sqrt3$, so $\\cot\\dfrac{2\\pi}{3} = -\\dfrac{1}{\\sqrt3} = -\\dfrac{\\sqrt3}{3}$", "B1", ""]] },
+        { v: "B", t: "Sketch a cosec graph and use its range", m: 5,
+          q: "(a) Sketch the graph of $y = 3\\operatorname{cosec} x$ for $0 < x < 2\\pi$, $x \\ne \\pi$. Show the coordinates of any turning points and the equation of the asymptote between the two branches. **(4)**\n\n(b) State the set of values of the constant $k$ for which the equation $3\\operatorname{cosec} x = k$ has no solutions. **(1)**",
+          steps: [["(a) A $\\cup$-shaped branch above the axis for $0 < x < \\pi$", "B1", "$\\sin x > 0$ there"],
+            ["(a) A $\\cap$-shaped branch below the axis for $\\pi < x < 2\\pi$", "B1", "$\\sin x < 0$ there"],
+            ["(a) Turning points $\\left(\\dfrac{\\pi}{2}, 3\\right)$ and $\\left(\\dfrac{3\\pi}{2}, -3\\right)$", "B1", "Where $\\sin x$ is $1$ and $-1$"],
+            ["(a) Asymptote $x = \\pi$", "B1", "An equation, where $\\sin x = 0$", g([-0.3, 6.6], [-10, 10], { pi: true, yt: [-3, 3] }, [{ fn: "3/sin(x)", from: 0.31, to: 2.83 }, { fn: "3/sin(x)", from: 3.45, to: 5.97 }, { vline: 3.1416, c: "accent3" }, { vline: 6.2832, c: "accent3" }, { pt: [1.5708, 3], label: "(π/2, 3)", pos: "s" }, { pt: [4.7124, -3], label: "(3π/2, −3)", pos: "n" }], "The $y$-axis and $x = 2\\pi$ are asymptotes as well.")],
+            ["(b) $-3 < k < 3$", "B1", "The gap between the branches"]] },
+        { v: "C", t: "Solve a sec equation in radians", m: 4,
+          q: "Solve, for $0 \\le x \\le \\pi$, the equation $3\\sec 2x + 4 = 0$, giving your answers to 3 significant figures.",
+          steps: [["$\\sec 2x = -\\dfrac43 \\Rightarrow \\cos 2x = -\\dfrac34$", "M1", "Turn it over"],
+            ["$2x = 2.418\\ldots$", "A1", "Radian mode; $0 \\le 2x \\le 2\\pi$"],
+            ["or $2x = 2\\pi - 2.418\\ldots = 3.864\\ldots$", "M1", "The second angle for cosine"],
+            ["$x = 1.21$ and $x = 1.93$", "A1", "awrt, and no others in the interval"]] },
+        { v: "D", t: "Two reciprocal functions in one equation", m: 4,
+          q: "Solve, for $0 < x < 360°$, the equation $5\\cot x = 2\\operatorname{cosec} x$, giving your answers to one decimal place.",
+          steps: [["$\\dfrac{5\\cos x}{\\sin x} = \\dfrac{2}{\\sin x}$", "M1", "Both in terms of $\\sin x$ and $\\cos x$"],
+            ["$\\cos x = \\dfrac25$", "A1", "Multiply by $\\sin x$. It is not zero, because $\\cot x$ and $\\operatorname{cosec} x$ are defined"],
+            ["$x = 66.4°$", "A1", ""],
+            ["$x = 360° - 66.4° = 293.6°$", "A1", "awrt"]] }
+      ]
+    }, {
+      id: "m.inverse-trig", title: "Inverse trig functions: values, domains, ranges and graphs", match: "arcsin|arccos|arctan|inverse trig",
+      rules: ["Learn the ranges: $\\arcsin$ in $\\left[-\\frac{\\pi}{2}, \\frac{\\pi}{2}\\right]$, $\\arccos$ in $[0, \\pi]$, $\\arctan$ in $\\left(-\\frac{\\pi}{2}, \\frac{\\pi}{2}\\right)$. An answer outside is wrong.",
+        "To undo $\\arcsin x = \\theta$, write $x = \\sin\\theta$. Naming the angle $\\theta$ is usually the first mark.",
+        "For $\\sin(\\arccos x)$ and the like, use $\\sin^2\\theta + \\cos^2\\theta = 1$ or a right-angled triangle, and choose the sign from the range.",
+        "The graph of an inverse function is the reflection in $y = x$, so domain and range swap."],
+      traps: [{ text: "$\\arcsin\\left(-\\frac12\\right) = \\frac{7\\pi}{6}$. The sine is right, but the angle is outside the range: it is $-\\frac{\\pi}{6}$." },
+        { text: "Treating $\\arctan x$ as $\\frac{\\arcsin x}{\\arccos x}$. There is no such rule." }],
+      variations: [
+        { v: "A", t: "Principal values", m: 4,
+          q: "Find the exact value, in radians, of $\\arcsin\\left(-\\dfrac{\\sqrt2}{2}\\right) + \\arccos\\left(-\\dfrac{\\sqrt3}{2}\\right) + \\arctan(-1)$.",
+          steps: [["$\\arcsin\\left(-\\dfrac{\\sqrt2}{2}\\right) = -\\dfrac{\\pi}{4}$", "B1", "Between $-\\frac{\\pi}{2}$ and $\\frac{\\pi}{2}$"],
+            ["$\\arccos\\left(-\\dfrac{\\sqrt3}{2}\\right) = \\dfrac{5\\pi}{6}$", "B1", "Between $0$ and $\\pi$: never negative"],
+            ["$\\arctan(-1) = -\\dfrac{\\pi}{4}$", "B1", ""],
+            ["Total $= \\dfrac{5\\pi}{6} - \\dfrac{\\pi}{2} = \\dfrac{\\pi}{3}$", "B1", ""]] },
+        { v: "B", t: "A transformed arcsin: domain, range, sketch, inverse", m: 8,
+          q: "The function f is defined by $f(x) = \\dfrac{\\pi}{2} + 2\\arcsin\\left(\\dfrac{x}{3}\\right)$, with the largest possible domain.\n\n(a) State the domain of f and find its range. **(3)**\n\n(b) Sketch the graph of $y = f(x)$, showing the coordinates of its end points. **(2)**\n\n(c) Find $f^{-1}(x)$, stating its domain. **(3)**",
+          steps: [["(a) $-1 \\le \\dfrac{x}{3} \\le 1$, so the domain is $-3 \\le x \\le 3$", "B1", "arcsin accepts only $-1$ to $1$"],
+            ["(a) $\\dfrac{\\pi}{2} + 2\\left(\\pm\\dfrac{\\pi}{2}\\right)$", "M1", "Put the two ends of the arcsin range in"],
+            ["(a) Range $-\\dfrac{\\pi}{2} \\le f(x) \\le \\dfrac{3\\pi}{2}$", "A1", ""],
+            ["(b) An increasing arcsin shape, steepest at its ends, crossing the $y$-axis at $\\dfrac{\\pi}{2}$", "B1", ""],
+            ["(b) End points $\\left(-3, -\\dfrac{\\pi}{2}\\right)$ and $\\left(3, \\dfrac{3\\pi}{2}\\right)$", "B1", "The graph stops there", g([-4, 4.6], [-2.4, 5.4], { xt: [], yt: [{ v: 1.5708, label: "π/2" }] }, [{ fn: "pi/2+2*asin(x/3)", from: -3, to: 3 }, { pt: [-3, -1.5708], label: "(−3, −π/2)", pos: "s" }, { pt: [3, 4.7124], label: "(3, 3π/2)", pos: "w" }], "The graph of $y = f(x)$.")],
+            ["(c) $y = \\dfrac{\\pi}{2} + 2\\arcsin\\left(\\dfrac{x}{3}\\right) \\Rightarrow \\dfrac{x}{3} = \\sin\\left(\\dfrac{y}{2} - \\dfrac{\\pi}{4}\\right)$", "M1", "Undo in reverse order"],
+            ["(c) $f^{-1}(x) = 3\\sin\\left(\\dfrac{x}{2} - \\dfrac{\\pi}{4}\\right)$", "A1", "In terms of $x$"],
+            ["(c) Domain $-\\dfrac{\\pi}{2} \\le x \\le \\dfrac{3\\pi}{2}$", "B1ft", "The range of f"]] },
+        { v: "C", t: "A trig function of an inverse trig function", m: 4,
+          q: "(a) Show that $\\sin(\\arccos x) = \\sqrt{1 - x^2}$ for $-1 \\le x \\le 1$, explaining why the positive square root is taken. **(3)**\n\n(b) Hence write down the exact value of $\\sin\\left(\\arccos\\left(-\\dfrac23\\right)\\right)$. **(1)**",
+          steps: [["(a) Let $\\theta = \\arccos x$, so $\\cos\\theta = x$ and $\\sin^2\\theta = 1 - x^2$", "M1", "Name the angle, then use the identity"],
+            ["(a) $0 \\le \\theta \\le \\pi$, and on this interval $\\sin\\theta \\ge 0$, so the positive root is taken.", "B1", "The range of arccos decides the sign"],
+            ["(a) $\\sin(\\arccos x) = \\sqrt{1 - x^2}$", "A1*", ""],
+            ["(b) $\\sqrt{1 - \\dfrac49} = \\dfrac{\\sqrt5}{3}$", "B1", "Positive, although $x$ is negative"]] },
+        { v: "D", t: "Solve, then prove a relation", m: 5,
+          q: "(a) Solve the equation $3\\arctan(2x - 1) + \\pi = 0$, giving your answer in exact form. **(2)**\n\n(b) Prove that $\\arcsin x + \\arccos x = \\dfrac{\\pi}{2}$ for $-1 \\le x \\le 1$. **(3)**",
+          steps: [["(a) $\\arctan(2x - 1) = -\\dfrac{\\pi}{3} \\Rightarrow 2x - 1 = -\\sqrt3$", "M1", "Take $\\tan$ of both sides"],
+            ["(a) $x = \\dfrac{1 - \\sqrt3}{2}$", "A1", ""],
+            ["(b) Let $\\theta = \\arcsin x$. Then $x = \\sin\\theta = \\cos\\left(\\dfrac{\\pi}{2} - \\theta\\right)$", "M1", "$\\sin\\theta = \\cos\\left(\\frac{\\pi}{2} - \\theta\\right)$ for every angle"],
+            ["(b) $-\\dfrac{\\pi}{2} \\le \\theta \\le \\dfrac{\\pi}{2}$, so $0 \\le \\dfrac{\\pi}{2} - \\theta \\le \\pi$, which is the range of arccos", "B1", "Without this, $\\arccos x$ might be a different angle with the same cosine"],
+            ["(b) So $\\arccos x = \\dfrac{\\pi}{2} - \\theta$ and $\\arcsin x + \\arccos x = \\dfrac{\\pi}{2}$", "A1*", ""]] }
+      ]
+    }],
+    practice: [
+      [1, 3, "Find the exact value of $\\cot\\dfrac{5\\pi}{6} \\times \\sec\\dfrac{7\\pi}{4} \\times \\operatorname{cosec}\\dfrac{3\\pi}{2}$, giving your answer as a single surd.", ["B1: one correct value from $-\\sqrt3$, $\\sqrt2$ and $-1$", "B1: all three correct", "B1: $\\sqrt6$"], { arch: "m.reciprocal-trig" }],
+      [1, 3, "Solve, for $0 < \\theta < 360°$, the equation $\\operatorname{cosec}\\theta = 2.5$, giving your answers to one decimal place.", ["M1: $\\sin\\theta = 0.4$", "A1: $23.6°$", "A1: $156.4°$ (awrt, and no others)"], { arch: "m.reciprocal-trig" }],
+      [2, 4, "The function g is defined by $g(x) = \\arcsin(3x - 1)$, with the largest possible domain. Find the domain of g, and the exact value of $x$ for which $g(x) = -\\dfrac{\\pi}{3}$.", ["M1: $-1 \\le 3x - 1 \\le 1$", "A1: $0 \\le x \\le \\dfrac23$", "M1: $3x - 1 = -\\dfrac{\\sqrt3}{2}$", "A1: $x = \\dfrac{2 - \\sqrt3}{6}$ oe"], { arch: "m.inverse-trig" }],
+      [2, 7, "The curve $C$ has equation $y = \\sec x$ for $-90° < x < 270°$, $x \\ne 90°$.", [], { parts: [[3, "Sketch $C$, showing the coordinates of any turning points and the equation of the asymptote between the two branches.", ["B1: a $\\cup$-shaped branch above the $x$-axis and a $\\cap$-shaped branch below it", "B1: turning points $(0°, 1)$ and $(180°, -1)$", "B1: asymptote $x = 90°$"], { msFig: g([-95, 285], [-6, 6], { xt: [-90, 90, 180, 270], yt: [] }, [{ fn: "1/cos(x*pi/180)", from: -80, to: 80 }, { fn: "1/cos(x*pi/180)", from: 100, to: 260 }, { vline: 90, c: "accent3" }, { vline: -90, c: "accent3" }, { vline: 270, c: "accent3" }, { pt: [0, 1], label: "(0°, 1)", pos: "se" }, { pt: [180, -1], label: "(180°, −1)", pos: "ne" }], "Neither branch meets the $x$-axis.") }], [1, "Use your sketch to state the number of solutions of the equation $\\sec x = 2.5$ in this interval.", ["B1: 2 (the line $y = 2.5$ meets only the upper branch, twice)"]], [3, "Solve $\\sec x = 2.5$ for $-90° < x < 270°$, giving your answers to one decimal place.", ["M1: $\\cos x = 0.4$", "A1: $66.4°$", "A1: $-66.4°$ (and not $293.6°$, which is outside the interval)"]]], arch: "m.reciprocal-trig" }],
+      [2, 7, "$h(x) = 2\\arctan x + \\dfrac{\\pi}{2}$, $x \\in \\mathbb{R}$.", [], { parts: [[3, "Sketch the graph of $y = h(x)$, giving the equations of its two asymptotes and the coordinates of the point where it crosses the $y$-axis.", ["B1: an increasing arctan shape, levelling off at both ends", "B1: asymptotes $y = -\\dfrac{\\pi}{2}$ and $y = \\dfrac{3\\pi}{2}$", "B1: $\\left(0, \\dfrac{\\pi}{2}\\right)$"], { msFig: g([-9, 9], [-2.6, 5.8], { xt: [], yt: [] }, [{ fn: "pi/2+2*atan(x)", from: -9, to: 9 }, { hline: -1.5708, c: "accent3", label: "y = −π/2" }, { hline: 4.7124, c: "accent3", label: "y = 3π/2" }, { pt: [0, 1.5708], label: "(0, π/2)", pos: "se" }], "The curve $y = h(x)$ between its asymptotes.") }], [2, "Solve the equation $h(x) = \\pi$.", ["M1: $\\arctan x = \\dfrac{\\pi}{4}$", "A1: $x = 1$"]], [2, "Find $h^{-1}(x)$, stating its domain.", ["B1: $h^{-1}(x) = \\tan\\left(\\dfrac{x}{2} - \\dfrac{\\pi}{4}\\right)$", "B1: $-\\dfrac{\\pi}{2} < x < \\dfrac{3\\pi}{2}$ (strict inequalities)"]]], arch: "m.inverse-trig" }],
+      [3, 5, "Given that $x > 0$ and $\\arcsin 3x = \\arccos 4x$, use algebra to find the value of $x$.", ["M1: lets $\\theta = \\arcsin 3x = \\arccos 4x$", "A1: $\\sin\\theta = 3x$ and $\\cos\\theta = 4x$", "M1: uses $\\sin^2\\theta + \\cos^2\\theta = 1$ to form $9x^2 + 16x^2 = 1$", "A1: $x^2 = \\dfrac{1}{25}$", "A1: $x = \\dfrac15$ only, with $-\\dfrac15$ rejected because $x > 0$"], { arch: "m.inverse-trig" }],
+      [3, 7, "$f(x) = 3\\operatorname{cosec}\\left(2x - \\dfrac{\\pi}{3}\\right)$, where $x$ is in radians.", [], { parts: [[2, "State the set of values of the constant $k$ for which $f(x) = k$ has at least one solution.", ["M1: uses $\\operatorname{cosec} \\ge 1$ or $\\operatorname{cosec} \\le -1$", "A1: $k \\ge 3$ or $k \\le -3$"]], [5, "Solve $f(x) = 2\\sqrt3$ for $0 < x < \\pi$, giving your answers in terms of $\\pi$.", ["M1: $\\sin\\left(2x - \\dfrac{\\pi}{3}\\right) = \\dfrac{3}{2\\sqrt3} = \\dfrac{\\sqrt3}{2}$", "A1: $2x - \\dfrac{\\pi}{3} = \\dfrac{\\pi}{3}$", "M1: second value $\\dfrac{2\\pi}{3}$, considering the interval $-\\dfrac{\\pi}{3} < 2x - \\dfrac{\\pi}{3} < \\dfrac{5\\pi}{3}$", "A1: $x = \\dfrac{\\pi}{3}$", "A1: $x = \\dfrac{\\pi}{2}$"]]], arch: "m.reciprocal-trig" }]
+    ]
+  };
+
 })();
