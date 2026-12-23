@@ -199,13 +199,13 @@
   L["5.2"] = {
     archetypes: [{
       id: "m.small-angle",
-      rules: ["Learn the three: $\\sin\\theta \\approx \\theta$, $\\tan\\theta \\approx \\theta$, $\\cos\\theta \\approx 1 - \\frac{\\theta^2}{2}$, with $\\theta$ small and in radians.",
-        "For a multiple, replace the whole angle: $\\cos 6\\theta \\approx 1 - \\frac{(6\\theta)^2}{2} = 1 - 18\\theta^2$. The bracket stops the usual slip.",
+      rules: ["The three are in the booklet, but know them by sight: $\\sin\\theta \\approx \\theta$, $\\tan\\theta \\approx \\theta$, $\\cos\\theta \\approx 1 - \\frac{\\theta^2}{2}$, with $\\theta$ small and in radians.",
+        "For a multiple, replace the whole angle: $\\cos 10\\theta \\approx 1 - \\frac{(10\\theta)^2}{2} = 1 - 50\\theta^2$. The bracket stops the usual slip.",
         "Substitute first, expand second, drop powers above the one asked for third. Say that you are ignoring them.",
         "In a fraction, the same power of $\\theta$ usually cancels and leaves a number.",
         "To test an approximation, use radians: $6° = \\frac{\\pi}{30}$."],
-      traps: [{ text: "$\\cos 3\\theta \\approx 1 - \\frac{3\\theta^2}{2}$. The 3 is squared as well: $1 - \\frac{9\\theta^2}{2}$." },
-        { text: "Losing the minus sign in $1 - \\cos 6\\theta$: write $1 - (1 - 18\\theta^2)$ with its bracket." },
+      traps: [{ text: "$\\cos 5\\theta \\approx 1 - \\frac{5\\theta^2}{2}$. The 5 is squared as well: $1 - \\frac{25\\theta^2}{2}$." },
+        { text: "Losing a sign in $1 - \\cos 10\\theta$: write $1 - (1 - 50\\theta^2)$ with its bracket." },
         { text: "Using the approximation $\\cos\\theta \\approx 1$ where the $\\theta^2$ term is needed. In $1 - \\cos\\theta$ that leaves zero." }],
       variations: [
         { v: "A", t: "A fraction that tends to a number", m: 3,
@@ -241,7 +241,7 @@
         "Keep only the root close to zero, and say why the other goes: the approximation is not valid for it.",
         "Give the answer to the accuracy asked, not more. It is an estimate.",
         "At $x = 0$ itself no approximation is needed: $\\sin 0 = 0$ and $\\cos 0 = 1$ are exact."],
-      traps: [{ text: "Giving both roots of the quadratic. A root such as $-3.5$ is not a small angle." },
+      traps: [{ text: "Giving both roots of the quadratic. A root such as $-4.1$ is not a small angle." },
         { text: "Mixing the approximation with the exact function in one equation. Replace every trig term, or none." }],
       variations: [
         { v: "A", t: "The small root of an equation", m: 5,
