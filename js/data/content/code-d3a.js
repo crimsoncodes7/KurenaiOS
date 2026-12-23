@@ -2002,7 +2002,7 @@ Console.WriteLine(best);`, out: "BK", fixedText: "prints BK", why: "It stops at 
     quiz: [
       { q: "A trie holds `sand` and `sang`. How many nodes lie below the top?", opts: ["8", "7", "5", "4"], ans: 2, why: "s, a and n are shared; d and g are two more. That makes five." },
       { q: "You typed four letters. A trie of a million words is asked if any word begins so. How many steps?", opts: ["at most 4", "about 20", "about 1,000", "a million"], ans: 0, why: "One step a letter, or fewer if a letter is missing on the way." },
-      { q: "`Find(\"in\")` reaches a node whose IsWord is false. What do you know?", opts: ["`in` was stored, then taken out", "nothing stored begins with `in`", "the trie was built in the wrong order", "a longer word begins with `in`"], ans: 3, why: "The node exists because a word passed through it, but no word ended there." },
+      { q: "`Find(\"in\")` reaches a node whose IsWord is false. What do you know?", opts: ["`in` is stored, but in capital letters", "nothing stored begins with `in`", "the trie was built in the wrong order", "a longer word begins with `in`"], ans: 3, why: "The node exists because a word passed through it, but no word ended there." },
       { q: "A fixed list of 100,000 place names is searched by its first letters. Memory is tight. Which fits?", opts: ["a trie with an array of 26 a node", "a sorted array and binary search", "a HashSet holding every name", "a queue of names, oldest first"], ans: 1, why: "A sorted array needs no nodes, and names that begin alike sit together." },
       { q: "Which question suits a trie LEAST?", opts: ["which rule matches the most of this code?", "which words fit the pattern c.t?", "which words end in ing?", "how many words begin with un?"], ans: 2, why: "The path starts at the first letter, so an ending is spread over every branch. (A trie of reversed words would do it.)" }
     ]
@@ -2029,7 +2029,7 @@ static string Spell(int number, int length)
 ` + GEN;
   K.add({ tasks: {
     "D3.3-count": { lesson: "D3.3", title: "How many begin so?", tier: "core", minutes: 25, concepts: ["trie-counts", "trie"],
-      statement: ["The starter reads `words` and `typed`, a list of beginnings. For each beginning, add to `answers` how many of the words begin with it. A word given twice counts twice.", "**The budget.** Add 1 to `steps` for each letter you follow, going in and asking. `Report` prints up to five answers, their sum, and whether `steps` stayed within the number of letters you were given. A hidden case has 6,000 words and 6,000 questions, too many for a look at every word each time."],
+      statement: ["The starter reads `words` and `typed`, a list of beginnings. For each beginning, add to `answers` how many of the words begin with it. A word given twice counts twice. Build a trie of a class of your own, and follow it letter by letter.", "**The budget.** Add 1 to `steps` for each letter you follow, going in and asking. `Report` prints up to five answers, their sum, and whether `steps` stayed within the number of letters you were given. A hidden case has 6,000 words and 6,000 questions, too many for a look at every word each time."],
       starter: C`var (words, typed) = Read();
 long steps = 0;
 var answers = new List<int>();
@@ -2091,7 +2091,7 @@ class Node
     public int Count;
 }` },
     "D3.3-finish": { lesson: "D3.3", title: "Finish the word", tier: "core", minutes: 25, concepts: ["trie", "trie-collect"],
-      statement: ["The first line holds words in lower case, separated by spaces. Each line after it is what somebody has typed. For each, print the first **three** stored words that begin so, in alphabetical order, separated by spaces, or `nothing`.", "The typed word itself counts when it is stored. A word given twice is offered once. Keep the words in a trie, and stop collecting when you have three."],
+      statement: ["The first line holds words in lower case, separated by spaces. Each line after it is what somebody has typed. For each, print the first **three** stored words that begin so, in alphabetical order, separated by spaces, or `nothing`.", "The typed word itself counts when it is stored. A word given twice is offered once. Keep the words in a trie, let it do the ordering (no sorting and no `StartsWith`), and stop collecting when you have three."],
       starter: C`string[] words = (Console.ReadLine() ?? "").Split(' ');
 while (Console.ReadLine() is string typed && typed != "")
 {
@@ -2136,7 +2136,7 @@ class Node
     public bool IsWord { get; set; }
 }` },
     "D3.3-calls": { lesson: "D3.3", title: "The price of a call", tier: "core", minutes: 25, concepts: ["trie-longest"],
-      statement: ["A phone company charges by the way a number begins, and the **longest** code that fits decides. Read lines `CODE PENCE` (pence a minute, a whole number) until a line that says `calls`. Then each line is `NUMBER MINUTES`.", "Print the cost of each call in pence, or `no code` when nothing fits. A code given twice takes the later price. All codes and prices here are made up."],
+      statement: ["A phone company charges by the way a number begins, and the **longest** code that fits decides. Read lines `CODE PENCE` (pence a minute, a whole number) until a line that says `calls`. Then each line is `NUMBER MINUTES`.", "Print the cost of each call in pence, or `no code` when nothing fits. A code given twice takes the later price. Keep the codes in a trie and follow the digits down it. All codes and prices here are made up."],
       starter: C`while (Console.ReadLine() is string line && line != "calls")
 {
     string[] p = line.Split(' ');
