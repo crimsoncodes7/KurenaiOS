@@ -17,6 +17,10 @@
      G · THE PAGE: #/exams/<id>/types draws for one paper and for a school's mock over two, names the
          weakest first, opens the set, and writes nothing; an exam with no Companion says so.
      H · STATES: the last five tries only; Secure needs two; two months without a try is stale.
+     I · THE REVIEW'S CASES: cost ranks before state, a type never asked is worth next to nothing, the
+         parts of a question are one try, each part keeps its own topic, the hand-checked tables name
+         real questions and decide everywhere, long answers stay in scope, an old set holds its numbers
+         and questions as the content grows, and a filtered list is typeset.
 
    Run: node tools/smoke267.test.js */
 "use strict";
@@ -212,6 +216,68 @@ step("H · states", () => {
   const many = T.measure([x(1, 1), x(1, 1), x(1, 1), x(1, 1), x(1, 1), x(0, 9)]);
   eq([many.state, many.tries, many.used, many.max], ["secure", 6, 5, 5], "only the last five count");
   eq([T.measure([x(4, 4, "2026-10-01"), x(4, 4, "2026-10-01")]).stale, T.measure([x(4, 4)]).stale], [true, false], "stale after two months");
+});
+step("I · what the independent review found", () => {
+  const row = (q, id, got, max, refs) => ({ q, max, got, refs: refs || [], shape: id });
+  const log = (sid, questions, more) => K.tracker.add(Object.assign({ kind: "paper", subject: sid, paper: "x", questions, date: "2026-12-20" }, more || {}));
+  const p1 = K.exams.add({ tier: "real_exam", preset: "edexcel-9ma0-1", date: "2027-06-01" }), get = (id) => T.table(p1).rows.filter((r) => r.id === id)[0];
+  /* cost before state, and a type the papers have never asked last */
+  let e = log("maths", [row("1", "m.take-logs", 1, 4), row("2", "m.exp-model", 5, 10), row("3", "m.separable-partial", 1, 4), row("4", "m.limit-sum", 1, 4)]);
+  const w = T.weakest(p1, 9).map((r) => r.id);
+  eq([get("m.take-logs").state, get("m.exp-model").state, w[0]], ["weak", "building", "m.exp-model"], "the dearest first, whatever its state");
+  assert(w.indexOf("m.separable-partial") === w.length - 1, "never asked in eight sittings costs least: " + w);
+  K.tracker.remove(e.id);
+  const cs1 = K.exams.add({ tier: "real_exam", preset: "aqa-7517-1", date: "2027-06-01" }), wp = T.table(cs1).rows.filter((r) => r.id === "cs.write-program")[0];
+  assert(!wp || wp.worth > 0.3, "the index stops at Section A of CS Paper 1, so silence there is not evidence");
+  /* the parts of one question are one try */
+  const try1 = (labels) => { const x = log("maths", labels.map((q) => row(q, "m.exp-model", 2, 2))); const m = get("m.exp-model"), out = [m.tries, m.got, m.max, m.state]; K.tracker.remove(x.id); return out; };
+  eq(try1(["3(a)", "3(b)", "3(c)"]), [1, 6, 6, "building"], "(a), (b) and (c) are one try, not Secure");
+  eq([try1(["Q11.1", "Q11.4"])[0], try1(["3(a)", "4(a)"])[0], try1(["1", "2", "11"])[0]], [1, 2, 3], "dotted parts too, and two questions are two");
+  /* a part keeps its own topic, and an older row is not placed by its question's first part */
+  const au = P.build(ppe, "1"), raw = P.toAttempt(au, ticksFor(au, () => 1)), flat = [].concat(...au.questions.map((q) => q.parts.map((x) => ({ q, x }))));
+  eq(raw.questions.map((r) => r.refs[0]), flat.map((y) => (y.x.ref ? "compsci:" + y.x.ref : y.q.key)), "each row's topic is its part's");
+  const only = (ref) => { const l = DD.papersFor(ppe).map((x) => DD.data(x).byLeaf[ref]).filter(Boolean)[0]; return l && l.archetypes.length === 1 ? l.archetypes[0].id : null; };
+  raw.questions.forEach((r, i) => { delete r.shape; r.refs = [flat[i].q.key]; });
+  e = K.tracker.add(raw);
+  eq(e.questions.map((r) => T.place(e, r)), flat.map((y) => y.x.shape || only(y.x.ref || "")), "an older row is placed by its own part's type or topic, or not at all");
+  K.tracker.remove(e.id);
+  /* the topic page and a practice paper agree on a question's type; and the tables name real things */
+  const tables = W.KOS_EXAMS.typeOf || {}, wrong = [], leaf = {};
+  Object.keys(tables).forEach((sid) => Object.keys(tables[sid]).forEach((k) => {
+    const [ref, n] = k.split("#"), id = tables[sid][k], info = leaf[sid + ref] = leaf[sid + ref] || K.examCompanion.leafInfo(sid + ":" + ref), it = K.examCompanion.itemsOf(info).filter((x) => x.qid === n)[0];
+    const own = T.papersOf(sid).map((x) => DD.data(x).byArch[id]).filter(Boolean)[0];
+    if (!it) wrong.push(sid + " " + k + ": no such question"); else if (!own || own.ref !== ref) wrong.push(sid + " " + k + ": " + id + " is not a type of its topic");
+    else if (T.typeOfItem(sid, ref, n, { item: { src: it.src } }) !== id) wrong.push(sid + " " + k + ": the table does not decide");
+  }));
+  eq(wrong, [], "the hand-checked tables");
+  const pr = P.build(p1, "31"), t0 = tables.maths, q0 = pr.questions.filter((q) => /#/.test(q.id))[0];
+  if (q0) { const id = T.table(p1).rows.filter((r) => r.ref === q0.ref)[0].id; W.KOS_EXAMS.typeOf = Object.assign({}, tables, { maths: Object.assign({}, t0, { [q0.ref + "#" + K.examCompanion.itemsOf(K.examCompanion.leafInfo(q0.key)).filter((x) => x.id === q0.id)[0].qid]: id }) });
+    eq(P.build(p1, "31").questions.filter((q) => q.id === q0.id)[0].shape, id, "a practice paper asks the table too"); W.KOS_EXAMS.typeOf = tables; }
+  /* two new types even with a stale one waiting */
+  const rs = T.table(p1).rows, pick8 = rs.filter((r, i) => rs.findIndex((x) => x.ref === r.ref) === i).slice(0, 8).map((r) => r.id);
+  e = log("maths", pick8.slice(0, 7).map((id, i) => row(String(i + 1), id, 1, 4))); const e2 = log("maths", [row("1", pick8[7], 4, 4), row("2", pick8[7], 4, 4)], { date: "2026-09-01" });
+  const mx = T.mix(p1).picks; eq([mx.filter((r) => r.state === "new").length, mx.some((r) => r.id === pick8[7])], [2, true], "two new, and the stale one");
+  K.tracker.remove(e.id); K.tracker.remove(e2.id);
+  /* long answers only on what the exam covers */
+  const on = {}; K.exams.leaves(ppe).forEach((k) => { on[k] = true; });
+  for (let n = 1; n < 7; n++) P.build(ppe, "mix-" + n + "-" + T.code("cs.essay")).questions.forEach((q) => assert(on[q.key] || DD.data("aqa-7517-2").extended.practice.filter((x) => x.id === q.id)[0].refs.some((r) => on["compsci:" + r]), "an essay outside the scope: " + q.id));
+  const rx = K.exams.add({ tier: "topic_test", subject: "compsci", title: "Regex", scope: { kind: "refs", refs: ["compsci:4.4.2.3"] }, date: "2027-01-20" }), rt = T.table(rx);
+  if (rt) assert(!rt.rows.some((r) => r.id === "cs.section-b-program" && !DD.data(r.pid).extended.practice.some((x) => x.refs.indexOf(r.ref) !== -1 || x.refs.some((y) => K.exams.leaves(rx).indexOf("compsci:" + y) !== -1))), "no long-answer type for a topic none of them touch");
+  /* an old set after the content has moved: the numbers hold, and most questions with them */
+  const seed = "mix-1-" + pick8.map(T.code).join(""), was = P.build(p1, seed), gone = P.build(p1, "mix-1-" + T.code(pick8[0]) + "0000" + T.code(pick8[1]));
+  eq(gone.questions.map((q) => [q.n, q.shape]), [[1, pick8[0]], [3, pick8[1]]], "a type taken out leaves the others' numbers");
+  const real = DD.itemsOfShape; let kept = 0, all = 0;
+  DD.itemsOfShape = (pid, id) => { const l = real(pid, id); return [Object.assign({}, l[0], { id: l[0].id + "-new" })].concat(l); };
+  for (let n = 1; n < 4; n++) { const now = P.build(p1, seed.replace("mix-1", "mix-" + n)); DD.itemsOfShape = real; const then = P.build(p1, seed.replace("mix-1", "mix-" + n)); then.questions.forEach((q, i) => { all++; if (q.id === now.questions[i].id) kept++; }); DD.itemsOfShape = (pid, id) => { const l = real(pid, id); return [Object.assign({}, l[0], { id: l[0].id + "-new" })].concat(l); }; }
+  DD.itemsOfShape = real;
+  assert(kept >= all * 0.6, "a question added to every type changes few of an old set's: " + kept + " of " + all + " held");
+  for (const id of pick8) { const len = real(DD.paperOfShape(p1, id), id).length, seen = {}; for (let n = 1; n <= len; n++) seen[P.build(p1, "mix-" + n + "-" + T.code(id)).questions[0].id] = 1; eq(Object.keys(seen).length, len, id + ": every question is asked before one comes back"); }
+  assert(was.questions.length === 8, "whole");
+  /* a filter's list is typeset, not raw LaTeX */
+  let set = 0; const ts = K.content.typeset; K.content.typeset = (n) => { set++; return n; };
+  K.show("exams", { id: p1.id, tab: "types" }); const first = set; [...W.document.querySelectorAll('#main [data-ui="exams.types"] .k-tab, #main [data-ui="exams.types"] [role="tab"]')].pop().click();
+  K.content.typeset = ts; assert(first > 0 && set > first, "typeset again: " + first + ", " + set);
+  [p1, cs1, rx].forEach((x) => K.exams.remove(x.id));
 });
 (async () => {
   let bad = 0;

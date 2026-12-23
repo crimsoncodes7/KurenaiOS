@@ -106,7 +106,7 @@
       var parts = it.parts ? it.parts.map(function (pt, j) { return { q: pt.q, marks: pt.marks || 0, ms: pt.ms || [], code: pt.code || (j === 0 ? it.code || null : null), fig: pt.fig,
           msFig: pt.msFig || (j === it.parts.length - 1 ? it.msFig : null) }; })
         : [{ q: it.q, marks: it.marks || 0, ms: it.ms || [], code: it.code || it.partCode || null, msFig: it.msFig }];
-      return { id: info.key + "#" + i, key: info.key, sid: info.sid, ref: info.ref, title: info.title, ctx: it.ctx || null, fig: it.fig, parts: parts,
+      return { id: info.key + "#" + i, qid: KOS.questions ? KOS.questions.idOf(it, i) : String(i), key: info.key, sid: info.sid, ref: info.ref, title: info.title, ctx: it.ctx || null, fig: it.fig, parts: parts,
         marks: parts.reduce(function (s, p) { return s + (p.marks || 0); }, 0), src: it.src || null, level: it.level || null };
     });
   }

@@ -282,18 +282,27 @@ Read this file before editing or testing anything in its domain.
     attempt: there is no mastery record to fall out of step. What carries
     none is PLACED only on proof — a past paper's question by the index's
     tag; an older app paper rebuilt from its seed when every row's label,
-    marks and topic still agree; an own exam question by the hand-checked
-    `KOS_EXAMS.typeOf`, else the real question it is modelled on when that
+    marks and topic still agree (a row's topic is its own PART's, and an
+    older row carrying its question's first part's is placed by the paper's);
+    an own exam question by the hand-checked `KOS_EXAMS.typeOf`, keyed
+    `<ref>#<question id>` and asked by a practice paper too, else the real question it is modelled on when that
     type is of the same topic; a topic with exactly one shape — and a row
     nothing places is COUNTED on the page and never guessed. A type's
-    figure is its last five tries, marks got over marks there were: Weak
+    figure is its last five tries, marks got over marks there were (the
+    parts of one question that ask the same type are ONE try): Weak
     under half, Secure at 80% over at least two tries, else Building; over
-    60 days since the last is stale. "Costing you the most" weighs what is
-    lost by what the type is worth in an average sitting. A MIXED SET
+    60 days since the last is stale. "Costing you the most" is ordered by
+    cost alone, whatever the state: what is lost, weighed by what the type
+    is worth in an average sitting, which is next to nothing for one never
+    asked by a paper the index holds whole. The long-answer type is listed
+    and asked only on topics in the exam's scope. A MIXED SET
     (`mix-<n>-<codes>`, `KOS.examPaper.build`) asks one question of each of
     up to eight types: the weakest, one gone stale, and at least two not
     met yet; at most two types a topic and one long answer; shuffled. Its
     seed alone rebuilds it on any device (four characters a shape, unique in
     a subject, 40 in all because an attempt keeps no more), and set n + 1
-    asks other questions of the same types. Reading writes nothing; zero
+    asks other questions of the same types, every one before any comes back.
+    A question added to a type seldom changes an old set (`draw`), a type
+    taken out leaves the others' numbers, and Review shows a rebuilt
+    question only when its marks and type are the row's. Reading writes nothing; zero
     Governor traffic (129).

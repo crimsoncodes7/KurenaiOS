@@ -57,6 +57,7 @@
     /* every type, by paper and topic */
     var host = el("div", { class: "k-ex-col", "data-ui": "exams.types-all" });
     var bar = el("div", { class: "k-ex-typesbar" });
+    var drawn = false;
     function draw() {
       bar.textContent = "";
       bar.appendChild(KOS.ui.tabs([["all", "All", t.rows.length]].concat(ORDER.map(function (s) { return [s, STATE[s][0], t.count[s]]; })).map(function (x) {
@@ -81,14 +82,17 @@
         })));
       });
       if (!shown) host.appendChild(el("div", { class: "k-card k-xs-quietcard" }, [el("span", { text: "No type is " + STATE[pick.f][0].toLowerCase() + "." })]));
+      if (drawn) typeset(host);      /* a filter's list is new; the first is set with the page */
     }
     draw();
     wrap.appendChild(bar);
     wrap.appendChild(host);
     wrap.appendChild(el("p", { class: "k-ex-foot", "data-ui": "exams.types-foot", text: "A type's figure is its last " + T().LAST + " marked tries: Weak is under half the marks, Secure is 80% or more over at least two tries." +
       (t.unplaced ? " " + u.plural(t.unplaced, "marked question") + (t.unplaced === 1 ? " is" : " are") + " not counted, because the attempt doesn't say which type " + (t.unplaced === 1 ? "it was." : "they were.") : "") }));
-    if (KOS.content && KOS.content.typeset) { try { KOS.content.typeset(wrap); } catch (e) { /* no KaTeX */ } }
+    drawn = true;
+    typeset(wrap);
   }
+  function typeset(n) { if (KOS.content && KOS.content.typeset) { try { KOS.content.typeset(n); } catch (e) { /* no KaTeX */ } } }
   /* bare: the card above has already named the topic */
   function row(a, r, big, paper, bare) {
     var u = U(), sub = [r.ref ? r.ref + " " + r.leaf : r.leaf];

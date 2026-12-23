@@ -111,12 +111,12 @@
       BUILT[key] = null;
       try {
         var p = KOS.examPaper.build(a, ref.slice(i + 1)), by = {}, n = 0;
-        (p && p.questions || []).forEach(function (q) { q.parts.forEach(function (x) { by[q.n + (x.label || "")] = { max: x.marks, key: q.key, shape: x.shape || q.shape || null }; n++; }); });
+        (p && p.questions || []).forEach(function (q) { q.parts.forEach(function (x) { by[q.n + (x.label || "")] = { max: x.marks, key: q.key, own: x.ref ? a.subject + ":" + x.ref : q.key, shape: x.shape || q.shape || null }; n++; }); });
         BUILT[key] = { by: by, n: n };
       } catch (x) { /* a paper that will not build places nothing */ }
     }
     var b = BUILT[key], qs = e.questions || [];
-    return b && b.n === qs.length && qs.every(function (q) { var x = b.by[q.q]; return x && x.max === q.max && (!x.key || (q.refs || []).indexOf(x.key) !== -1); }) ? b.by : null;
+    return b && b.n === qs.length && qs.every(function (q) { var x = b.by[q.q]; return x && x.max === q.max && (!x.key || (q.refs || []).some(function (r) { return r === x.key || r === x.own; })); }) ? b.by : null;
   }
 
   function place(e, q) {
@@ -128,10 +128,20 @@
       var hit = indexMap(m[1])[m[2] + "|" + q.q];
       if (hit) return hit[0];
     }
-    if (src.kind === "custom-mock") { var b = rebuilt(e); if (b && b[q.q] && b[q.q].shape) return b[q.q].shape; }
     var refs = q.refs || [];
+    if (src.kind === "custom-mock") {
+      /* an older row of a question in parts carries its first part's topic:
+         the part's own is known only from the paper */
+      var b = rebuilt(e), x = b && b[q.q];
+      if (x && x.shape) return x.shape;
+      if (x) refs = x.own ? [x.own] : [];
+      else if (/\D/.test(q.q)) return null;
+    }
     return refs.length === 1 ? onlyShape(sid, refs[0].slice(sid.length + 1)) : null;
   }
+
+  /* the question a row's part belongs to: "3(b)" → "3", "Q11.4" → "Q11" */
+  function wholeOf(q) { var m = /^(.*?\d+)(?:[(.a-z].*)?$/.exec(String(q)); return m ? m[1] : String(q); }
 
   /* every marked question of a subject, by shape, newest first: the
      attempts' rows, and the exam questions answered one at a time (their
@@ -149,12 +159,15 @@
     });
     (KOS.tracker ? KOS.tracker.all() : []).forEach(function (e, i) {
       if (e.subject !== sid) return;
+      var one = {};      /* the parts of one question that ask the same type are one try */
       (e.questions || []).forEach(function (q) {
         if (q.got == null || !(q.max > 0)) return;
         var id = place(e, q);
         if (!id) { unplaced++; return; }
         placed++;
-        (by[id] = by[id] || []).push({ got: Math.min(q.got, q.max), max: q.max, date: e.date, n: (e.added || 0) + i / 1000, uid: e.uid, q: q.q });
+        var k = wholeOf(q.q) + "|" + id, t = one[k];
+        if (t) { t.got += Math.min(q.got, q.max); t.max += q.max; return; }
+        (by[id] = by[id] || []).push(one[k] = { got: Math.min(q.got, q.max), max: q.max, date: e.date, n: (e.added || 0) + i / 1000, uid: e.uid, q: q.q });
       });
     });
     Object.keys(by).forEach(function (id) { by[id].sort(function (x, y) { return x.date < y.date ? 1 : x.date > y.date ? -1 : y.n - x.n; }); });
@@ -170,11 +183,24 @@
     var state = !t.length ? "new" : rate < WEAK ? "weak" : rate < SECURE || t.length < 2 ? "building" : "secure";
     return { tries: (tries || []).length, used: t.length, got: got, max: max, rate: rate, last: last, state: state, stale: !!last && daysSince(last) > STALE_DAYS };
   }
-  /* what a type is worth: its marks in an average sitting; with too few
-     sittings to say, the marks its own questions carry */
+  /* does the index hold the whole of a paper? CS Paper 1's stops at Section
+     A, so a type it never shows there may still be asked every year */
+  function indexedWhole(pid) {
+    var ix = window.KOS_EXAMS && KOS_EXAMS.index, p = ix && ix.papers[pid], sum = 0, on = {}, n = 0;
+    if (!p || !p.marks) return false;
+    if (WHOLE[pid] && WHOLE[pid].ix === ix) return WHOLE[pid].is;
+    ix.questions.forEach(function (q) { if (q[0] === pid) { sum += q[4]; if (!on[q[1]]) { on[q[1]] = true; n++; } } });
+    WHOLE[pid] = { ix: ix, is: n > 0 && sum / n >= p.marks * 0.8 };
+    return WHOLE[pid].is;
+  }
+  var WHOLE = {};
+  /* what a type is worth: its marks in an average sitting; next to nothing
+     when a paper indexed whole has never asked it; with too few sittings to
+     say, the marks its own questions carry */
   function worth(pid, x, practice) {
     var f = DD().freq(pid, DD().instances(pid, x));
     if (f.enough && f.lo != null) return (f.lo + f.hi) / 2 * f.appear / f.of;
+    if (f.enough && indexedWhole(pid)) return 0.5 / f.of;
     var vs = practice.length ? practice : x.variations.map(function (v) { return { marks: v.m }; });
     return vs.length ? vs.reduce(function (s, p) { return s + p.marks; }, 0) / vs.length / 4 : 0.5;
   }
@@ -194,13 +220,16 @@
         rows.push(r); out.rows.push(r); out.count[r.state]++;
       }
       d.leaves.forEach(function (l) { if (on[l.key]) l.archetypes.forEach(function (x) { add(x, l); }); });
-      if (d.extended && rows.length) add(d.extended, null);
+      /* the long answers, when one of them is on something in the scope */
+      if (d.extended && rows.length && inScope(d.sid, d.extended.practice, on).length) add(d.extended, null);
       if (rows.length) out.papers.push({ pid: pid, title: d.title, board: d.board, rows: rows });
     });
     return out.rows.length ? out : null;
   }
-  var RANK = { weak: 0, building: 1, secure: 2 };
-  function byNeed(x, y) { return RANK[x.state] - RANK[y.state] || y.need - x.need || (x.id < y.id ? -1 : 1); }
+  function inScope(sid, practice, on) { return practice.filter(function (p) { return !(p.refs || []).length || p.refs.some(function (r) { return on[sid + ":" + r]; }); }); }
+  /* by the marks it costs alone: a Weak type hardly ever asked comes after a
+     Building one asked for seven marks every year */
+  function byNeed(x, y) { return y.need - x.need || (x.id < y.id ? -1 : 1); }
   /* a type that has only ever got full marks costs nothing, however few its tries */
   function weakOf(rows) { return rows.filter(function (r) { return (r.state === "weak" || r.state === "building") && r.got < r.max; }).sort(byNeed); }
   function weakest(a, n) { var t = table(a); return t ? weakOf(t.rows).slice(0, n || 5) : []; }
@@ -226,8 +255,9 @@
     }
     var weak = weakOf(t.rows), stale = t.rows.filter(function (r) { return r.state === "secure" && r.stale; }).sort(byNeed);
     var fresh = t.rows.filter(function (r) { return r.state === "new" && !r.extended; }).sort(function (x, y) { return y.worth - x.worth || (x.id < y.id ? -1 : 1); });
-    /* two places are kept for types you have not met, while there are any */
-    weak.slice(0, fresh.length ? SIZE - 2 : SIZE).forEach(take);
+    /* two places are kept for types you have not met, while there are any,
+       and one for a type gone stale */
+    weak.slice(0, SIZE - Math.min(2, fresh.length) - Math.min(1, stale.length)).forEach(take);
     stale.slice(0, 1).forEach(take);
     fresh.forEach(take);
     t.rows.filter(function (r) { return r.state === "building" && r.got === r.max; }).sort(byNeed).forEach(take);   /* full marks once: ask again */
@@ -240,24 +270,44 @@
     return { n: n, seed: seed, picks: order, marks: p.marks, mins: p.allowed, known: picks.some(function (r) { return r.tries > 0; }) };
   }
   function isMix(seed) { return MIX_RE.test(String(seed || "")); }
-  /* one question of each coded shape: its practice questions in turn, then
-     its worked variations, so a second set asks a second question */
+  /* the question set n asks of a type: each has its own draw for every set,
+     the best not asked by the sets before it. So set n + 1 asks another, and
+     a question added to the type later seldom changes what an old set asked */
+  function draw(pool, n) {
+    var left = pool.slice(), at = null;
+    for (var k = (Math.ceil(n / pool.length) - 1) * pool.length + 1; k <= n; k++) {
+      var best = 0, top = -1;
+      left.forEach(function (it, i) { var h = num(k + "|" + it.id); if (h > top) { top = h; best = i; } });
+      at = left.splice(best, 1)[0];
+    }
+    return at;
+  }
+  /* one question of each coded shape, with its number in the set (a shape
+     since taken out leaves the others' numbers as they were) */
   function itemsOf(a, seed) {
     var m = MIX_RE.exec(String(seed || ""));
     if (!m) return null;
-    var n = +m[1], ids = {}, own = DD().papersFor(a);
+    var n = +m[1], ids = {}, own = DD().papersFor(a), on = {};
+    E().leaves(a).forEach(function (k) { on[k] = true; });
     own.concat(papersOf(a.subject)).forEach(function (pid) {
       var d = DD().data(pid);
       if (d && d.sid === a.subject) d.archs.concat(d.extended ? [d.extended] : []).forEach(function (x) { var c = code(x.id); if (!ids[c]) ids[c] = { pid: pid, id: x.id }; });
     });
-    return m[2].match(/.{4}/g).map(function (c) {
+    return m[2].match(/.{4}/g).map(function (c, i) {
       var at = ids[c], pool = at ? DD().itemsOfShape(at.pid, at.id) : [];
-      return pool.length ? pool[(n - 1 + num(at.id)) % pool.length] : null;
+      if (!pool.length) return null;
+      var d = DD().data(at.pid);
+      if (d.extended && d.extended.id === at.id) {
+        var ok = {}, some = inScope(d.sid, d.extended.practice, on);
+        some.forEach(function (p) { ok[p.id] = true; });
+        if (some.length) pool = pool.filter(function (it) { return ok[it.id]; });
+      }
+      return Object.assign({}, draw(pool, n), { n: i + 1 });
     }).filter(Boolean);
   }
 
   KOS.examTypes = { place: place, evidence: evidence, measure: measure, table: table, weakest: weakest, fromSrc: fromSrc, typeOfItem: typeOfItem, mix: mix, isMix: isMix, itemsOf: itemsOf,
     paper: function (a, seed) { return paper(a, seed); }, code: code, papersOf: papersOf, LAST: LAST, SIZE: SIZE, STALE_DAYS: STALE_DAYS,
-    _reset: function () { IXC = {}; BUILT = {}; } };
+    _reset: function () { IXC = {}; BUILT = {}; WHOLE = {}; } };
   function paper(a, seed) { return KOS.examPaper.build(a, seed); }
 })();

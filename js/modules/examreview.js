@@ -221,7 +221,13 @@
     var ref = e.source && e.source.ref ? String(e.source.ref) : "";
     var m = /:(\d+|mix-.+)$/.exec(ref);
     if (!m || !KOS.examPaper) return null;
-    try { var p = KOS.examPaper.build(a, m[1]); return p && p.questions ? p : null; } catch (x) { return null; }
+    try {
+      var p = KOS.examPaper.build(a, m[1]), row = {};
+      if (!p || !p.questions) return null;
+      (e.questions || []).forEach(function (q) { row[q.q] = q; });
+      /* only the question that was marked: the content may have moved on since */
+      return Object.assign({}, p, { questions: p.questions.filter(function (q) { var r = row[q.n]; return !r || (r.max === q.marks && (!r.shape || !q.shape || r.shape === q.shape)); }) });
+    } catch (x) { return null; }
   }
   function findRec(a, e, cb) {
     if (!KOS.attempts) { cb(null); return; }
