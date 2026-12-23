@@ -522,4 +522,89 @@
       [3, 4, "A postal service must (i) find a parcel from its tracking number thousands of times a minute, and (ii) print all the parcels in order of tracking number once a day. Explain how suitable a hash table is for each task, and what other structure would make the second task easier.", ["(i) Very suitable: the tracking number is hashed to give the parcel's location directly, without a search (1)", "(ii) Not suitable: records are placed by hash value, so they are in no useful order (1)", "and would have to be collected and sorted each day (1)", "A sorted array / binary search tree (read with an in-order traversal) gives them in order (1)"], { arch: "cs.hash-table" }]
     ]
   };
+
+  /* ================= 4.2.7.1 Dictionaries ================= */
+  L["4.2.7.1"] = {
+    archetypes: [
+      { id: "cs.dictionary-adt", title: "Dictionaries: key–value pairs and what they are used for", match: "key-value|key–value|dictionary data (structure|type)",
+        rules: ["A dictionary is a collection of key–value pairs in which a value is accessed by its KEY, not by its position.",
+          "Say what the key is and what the value is in THIS scenario: that is where the marks are.",
+          "Keys are unique; values can repeat, and can themselves be lists.",
+          "Information retrieval: word → number of times it appears, or word → list of the documents that contain it.",
+          "Usually implemented as a hash table: the key is hashed to give direct access to the value."],
+        traps: [{ text: "This is not dictionary-based compression (Paper 2). There, a dictionary replaces repeated patterns with codes; here it is a general data type for looking values up by key." }],
+        variations: [
+          { v: "A", t: "What the pairs are here", m: 3,
+            q: "A swimming pool's program records which member is using each locker. Members ask staff \"Whose locker is C14?\" many times a day. Explain how a dictionary could store this data, and why it suits the task.",
+            steps: [["Each entry is a key–value pair: the key is the locker number, for example \"C14\".", "MP1", "The key is what you look things up BY; each locker is unique"],
+              ["The value is the member using that locker, such as their name or member number.", "MP2", ""],
+              ["Given a locker number, the member is accessed directly through the key, without searching through all the lockers.", "MP3", "Tied to the question that staff ask"]],
+            trap: "Making the member the key would answer the opposite question (\"Which locker does Ada have?\")." },
+          { v: "B", t: "A document as a dictionary", m: 2,
+            try: [{ "grid": { "cols": ["Key", "Value"], "rows": [["one", "1"], ["potato", "3"], ["two", "1"], ["three", "1"], ["four", "1"]], "given": [[0, 0], [1, 0], [2, 0], [3, 0], [4, 0]], "cap": "\"One potato, two potato, three potato, four\", ignoring case and punctuation." } }],
+            q: "Show the dictionary that represents the document \"The bee sees the tree; the tree sees the bee\" for information retrieval. Ignore letter case and punctuation.",
+            steps: [["The keys are the four different words: the, bee, sees, tree.", "MP1", "Each word once, however often it appears"],
+              ["{'bee': 2, 'sees': 2, 'the': 4, 'tree': 2}", "MP2", "All four counts correct. The order of the pairs does not matter"]],
+            trap: "Listing 'The' and 'the' separately ignores the instruction about letter case." },
+          { v: "C", t: "An index for a search", m: 3,
+            ctx: "Three recipes contain these words. Recipe 1: tomato basil pasta. Recipe 2: tomato onion soup. Recipe 3: basil onion tomato.",
+            q: "Describe a dictionary that lets a program find quickly all the recipes containing a given word, giving its contents for the words tomato, basil and onion. Then explain how it is used to find the recipes that contain both basil and onion.",
+            steps: [["The key is a word and the value is the list of the recipes that contain it.", "MP1", "The values are lists"],
+              ["tomato → [1, 2, 3], basil → [1, 3], onion → [2, 3].", "MP2", "One entry for each word"],
+              ["Look up basil and onion, and keep the recipes that are in both lists: only recipe 3. The text of the recipes is not searched.", "MP3", "Two look-ups and an intersection"]] },
+          { v: "D", t: "Choose a suitable key", m: 2,
+            q: "A school wants a dictionary whose values are students' records. A developer suggests using the student's surname as the key. Explain why this is unsuitable and suggest a better key.",
+            steps: [["Keys must be unique, but two students can share a surname; adding the second would replace the record of the first.", "MP1", "What actually goes wrong"],
+              ["The student's admission number (or any identifier that is different for every student).", "MP2", "A. email address, unique candidate number"]] },
+          { v: "E", t: "Dictionary or array", m: 3,
+            q: "A currency app stores the exchange rate for each of 160 three-letter codes such as GBP and JPY. Compare finding a rate in a dictionary with finding it in an unsorted array of records, each holding a code and a rate.",
+            steps: [["In the array, the codes are compared one after another, a linear search of up to 160 records.", "MP1", "The code is not an index"],
+              ["In the dictionary, the code is the key and the rate is the value, so the rate is accessed from the code directly.", "MP2", ""],
+              ["With a hash table behind the dictionary, the time hardly changes as more currencies are added, but the time for the linear search grows with the number of records.", "MP3", "O(1) on average against O(n)"]] }
+        ] },
+      { id: "cs.dictionary-code", title: "Trace or write a program that uses a dictionary", match: "(trace|write|amend|build).*dictionary",
+        rules: ["Assigning to a key that exists REPLACES its value; assigning to a new key adds a pair.",
+          "Test that a key exists before you read it: in C#, `d.ContainsKey(k)`. Reading a missing key throws a KeyNotFoundException.",
+          "The counting pattern: key already there → add 1 to its value; not there → add it with the value 1.",
+          "Finding a key from a VALUE means searching every pair: the dictionary only works quickly in one direction."],
+        traps: [{ text: "Writing a second pair for a key that is already there (red: 2, red: 6) when tracing. A key appears once, with its latest value." }],
+        variations: [
+          { v: "A", t: "Trace the operations", m: 3,
+            code: ["D ← {\"red\": 2, \"blue\": 5}", "D[\"green\"] ← 4", "D[\"red\"] ← D[\"red\"] + D[\"green\"]", "DELETE D[\"blue\"]", "D[\"green\"] ← D[\"green\"] - 1"],
+            q: "State the contents of the dictionary `D` after the third line and after the last line.",
+            steps: [["After line 2, green is added with the value 4.", "MP1", "A new key adds a pair"],
+              ["After line 3: {red: 6, blue: 5, green: 4}.", "MP2", "2 + 4 replaces the 2"],
+              ["At the end: {red: 6, green: 3}.", "MP3", "The whole blue pair has gone; red is not worked out again when green changes"]] },
+          { v: "B", t: "Count with a dictionary in C#", m: 4,
+            q: "The string array `votes` holds the name of the candidate chosen by each voter. The candidates' names are not known in advance. Write C# statements that create a dictionary holding the number of votes for each candidate.",
+            steps: [["`var tally = new Dictionary<string, int>();`", "MP1", "Key type string, value type int"],
+              ["`foreach (string name in votes)`", "MP2", "Every vote once"],
+              ["`if (tally.ContainsKey(name)) tally[name]++;`", "MP3", "A candidate already met"],
+              ["`else tally[name] = 1;`", "MP4", "The first vote for a new candidate counts as 1, not 0"]],
+            methods: [{ name: "ContainsKey, then add", rec: true, when: "The pattern as you would describe it in words, and a mark for each branch.", lines: [["`var tally = new Dictionary<string, int>();`", "MP1"], ["`foreach (string name in votes)`", "MP2"], ["`if (tally.ContainsKey(name)) tally[name]++;`", "MP3"], ["`else tally[name] = 1;`", "MP4"]] },
+              { name: "Start at 0, then always add", when: "One update line that every vote uses.", slip: "Setting the new key to 1 here and then adding 1 counts the first vote twice.", lines: [["`var tally = new Dictionary<string, int>();`", "MP1"], ["`foreach (string name in votes)`", "MP2"], ["`if (!tally.ContainsKey(name)) tally[name] = 0;`", "MP3"], ["`tally[name] = tally[name] + 1;`", "MP4"]] }] },
+          { v: "C", t: "What happens to a missing key", m: 3,
+            code: ["var price = new Dictionary<string, int>", "    { [\"tea\"] = 3, [\"milk\"] = 2, [\"bread\"] = 1 };", "string[] basket = { \"tea\", \"milk\", \"jam\", \"tea\" };", "int total = 0, unknown = 0;", "foreach (string item in basket)", "{", "    if (price.ContainsKey(item)) total += price[item];", "    else unknown++;", "}", "Console.WriteLine(total + \" \" + unknown);"],
+            q: "State the output of this C# program, and explain what would happen if the loop contained only `total += price[item];`.",
+            steps: [["The total is 3 + 2 + 3 = 8.", "MP1", "Tea is in the basket twice; bread is never bought"],
+              ["The output is `8 1`: jam is not a key, so it is counted as unknown.", "MP2", ""],
+              ["The program would throw an exception (KeyNotFoundException) when it reached jam, because there is no value to return for that key.", "MP3", "A. \"it would crash\", with the reason"]] },
+          { v: "D", t: "Look-up in the other direction", m: 3,
+            ctx: "A substitution cipher is held in a dictionary in which each plaintext letter is a key and its ciphertext letter is the value, for example {'A': 'Q', 'B': 'M', 'C': 'Z', …}.",
+            q: "Explain why this dictionary is good for encrypting a message but poor for decrypting one, and describe how a program could make decryption just as quick.",
+            steps: [["To encrypt, each plaintext letter is a key, so its ciphertext letter is accessed directly.", "MP1", ""],
+              ["To decrypt, the ciphertext letter is a value, so the pairs must be searched one after another to find the key it belongs to.", "MP2", "A dictionary is indexed by key only"],
+              ["Build a second dictionary with the pairs reversed, {'Q': 'A', 'M': 'B', 'Z': 'C', …}, by looping once through the first. This works because no two letters share the same ciphertext letter.", "MP3", "Unique values can become keys"]] }
+        ] }
+    ],
+    practice: [
+      [1, 1, "State how a value is accessed in a dictionary.", ["By using its associated key (1)"], { arch: "cs.dictionary-adt" }],
+      [1, 1, "The dictionary {'Leeds': 'A', 'York': 'B', 'Hull': 'A'} is valid even though 'A' appears twice. Explain why.", ["'A' is a value, and values can repeat; only the keys must be unique (1)"], { arch: "cs.dictionary-adt" }],
+      [1, 2, "Show the dictionary that represents the text \"No news is good news\" as word counts, ignoring letter case.", ["Four keys: no, news, is, good (1)", "{'good': 1, 'is': 1, 'news': 2, 'no': 1} (1)"], { arch: "cs.dictionary-adt" }],
+      [2, 2, "A dictionary `Seats` holds {\"stalls\": 40, \"circle\": 12}. State its contents after the three statements are carried out in order.", ["stalls becomes 37 (1)", "{\"stalls\": 37, \"circle\": 0, \"box\": 6}: circle is still there, with the value 0 (1)"], { arch: "cs.dictionary-code", code: ["Seats[\"stalls\"] ← Seats[\"stalls\"] - 3", "Seats[\"box\"] ← 6", "Seats[\"circle\"] ← 0"] }],
+      [2, 3, "A weather app must show the forecast for a town as soon as its name is typed. Explain how a dictionary implemented as a hash table makes this possible.", ["The town's name is the key and its forecast is the value (1)", "The name is hashed to give the location of the forecast (1)", "so it is accessed directly, without searching through the other towns (1)"], { arch: "cs.dictionary-adt" }],
+      [3, 4, "The dictionary `stock` (`Dictionary<string, int>`) holds the number of each product in a shop. Write a C# subroutine that takes `stock`, a product name and a quantity. If the product exists and there is enough of it, the subroutine reduces the stock and returns true; otherwise it changes nothing and returns false.", ["Subroutine with the three parameters, returning a `bool` (1)", "`if (stock.ContainsKey(product) && stock[product] >= quantity)`: the key is tested first (1)", "`stock[product] -= quantity; return true;` inside the selection (1)", "`return false;` otherwise, with nothing changed (1)"], { arch: "cs.dictionary-code" }],
+      [3, 3, "A search engine holds a dictionary for each web page, giving the number of times each word appears on it. A user searches for \"solar\". Explain how the dictionaries can be used to rank the pages, and why the search engine would in practice also hold a single dictionary from words to pages.", ["Look up \"solar\" in each page's dictionary; a page without the key does not contain the word (1)", "Pages with a higher count are ranked higher (1)", "The single dictionary has the word as its key and a list of pages as its value, so only one look-up is needed instead of one for every page (1)"], { arch: "cs.dictionary-adt" }]
+    ]
+  };
 })();
