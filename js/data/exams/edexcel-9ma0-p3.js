@@ -1068,6 +1068,90 @@
     ]
   };
 
+  /* ================= 10.1 Vectors in two and three dimensions ================= */
+  L["10.1"] = {
+    archetypes: [{
+      id: "m.vector-magnitude",
+      rules: ["End minus start: $\\overrightarrow{AB} = \\mathbf{b} - \\mathbf{a}$. Do it one component at a time, with brackets round any negative.",
+        "$|x\\mathbf{i} + y\\mathbf{j} + z\\mathbf{k}| = \\sqrt{x^2 + y^2 + z^2}$. Square first, then add: every square is positive.",
+        "An angle of a triangle: find the three sides as vectors, their lengths, then use the cosine rule.",
+        "Velocity is displacement over time, as a vector. Speed is its magnitude.",
+        "For a bearing, sketch the vector with east as $\\mathbf{i}$ and north as $\\mathbf{j}$, find the acute angle, then turn it into an angle clockwise from north."],
+      traps: [{ text: "Writing $\\sqrt{2^2 - 1^2 + 2^2}$ for a component of $-1$. It is $(-1)^2 = 1$." },
+        { text: "Giving the angle with $\\mathbf{i}$ as the bearing. A bearing starts at north and goes clockwise." },
+        { text: "Using $\\overrightarrow{AB}$ and $\\overrightarrow{BC}$ as two sides leaving the same corner. For the angle at $B$ you need $\\overrightarrow{BA}$ and $\\overrightarrow{BC}$." }],
+      variations: [
+        { v: "A", t: "An unknown coordinate from a distance", m: 4,
+          q: "The points $A$ and $B$ have position vectors $\\mathbf{i} - 4\\mathbf{j} + k\\mathbf{k}$ and $3\\mathbf{i} + 2\\mathbf{j} - \\mathbf{k}$, where $k$ is a constant. Given that $|\\overrightarrow{AB}| = 7$, find the possible values of $k$.",
+          steps: [["$\\overrightarrow{AB} = 2\\mathbf{i} + 6\\mathbf{j} + (-1 - k)\\mathbf{k}$", "M1", "End minus start, each component"],
+            ["$2^2 + 6^2 + (-1 - k)^2 = 49$", "M1", "$|\\overrightarrow{AB}|^2 = 49$"],
+            ["$(k + 1)^2 = 9 \\Rightarrow k + 1 = \\pm3$", "A1", "Both square roots"],
+            ["$k = 2$ or $k = -4$", "A1", ""]] },
+        { v: "B", t: "An angle and an area in three dimensions", m: 7,
+          q: "In triangle $ABC$, $\\overrightarrow{AB} = 2\\mathbf{i} + \\mathbf{j} - 2\\mathbf{k}$ and $\\overrightarrow{AC} = 2\\mathbf{i} - 6\\mathbf{j} + 3\\mathbf{k}$.\n\n(a) Find the size of angle $BAC$, to one decimal place. **(5)**\n\n(b) Find the exact area of the triangle. **(2)**",
+          steps: [["(a) $\\overrightarrow{BC} = \\overrightarrow{AC} - \\overrightarrow{AB} = -7\\mathbf{j} + 5\\mathbf{k}$", "M1", "$\\overrightarrow{BA} + \\overrightarrow{AC}$"],
+            ["(a) $|\\overrightarrow{AB}| = 3$, $|\\overrightarrow{AC}| = 7$, $|\\overrightarrow{BC}| = \\sqrt{74}$", "M1 A1", "M1 for one length, A1 for all three"],
+            ["(a) $\\cos BAC = \\dfrac{3^2 + 7^2 - 74}{2 \\times 3 \\times 7} = -\\dfrac{8}{21}$", "M1", "Cosine rule"],
+            ["(a) $BAC = 112.4°$", "A1", "awrt"],
+            ["(b) $\\sin BAC = \\sqrt{1 - \\dfrac{64}{441}} = \\dfrac{\\sqrt{377}}{21}$", "M1", "Exact, so not the rounded angle"],
+            ["(b) Area $= \\dfrac12 \\times 3 \\times 7 \\times \\dfrac{\\sqrt{377}}{21} = \\dfrac{\\sqrt{377}}{2}$", "A1", ""]] },
+        { v: "C", t: "Speed and bearing of a ship", m: 6,
+          q: "The unit vectors $\\mathbf{i}$ and $\\mathbf{j}$ are due east and due north. A ship sails at a constant velocity. At 09:00 its position vector is $(-5\\mathbf{i} + 12\\mathbf{j})$ km relative to a port $O$, and at 11:30 it is $(7\\mathbf{i} - 4\\mathbf{j})$ km. Find\n\n(a) the speed of the ship **(3)**\n\n(b) the bearing on which it is sailing, to the nearest degree **(3)**",
+          steps: [["(a) Displacement $= 12\\mathbf{i} - 16\\mathbf{j}$", "M1", "Later position minus earlier"],
+            ["(a) $|12\\mathbf{i} - 16\\mathbf{j}| = \\sqrt{144 + 256} = 20$ km", "M1", ""],
+            ["(a) $20 \\div 2.5 = 8\\text{ km h}^{-1}$", "A1", "09:00 to 11:30 is 2.5 hours"],
+            ["(b) It heads east and south: $\\tan\\theta = \\dfrac{12}{16}$, with $\\theta$ measured from south", "M1", "A quick sketch settles which side"],
+            ["(b) $\\theta = 36.86\\ldots°$", "A1", ""],
+            ["(b) Bearing $180° - 36.9° = 143°$", "A1", "awrt"]] },
+        { v: "D", t: "The least distance from a moving point", m: 7,
+          q: "The point $A$ has position vector $\\mathbf{i} + 3\\mathbf{j} + 2\\mathbf{k}$. The point $P$ has position vector $2t\\mathbf{i} + t\\mathbf{j} + 2t\\mathbf{k}$, where $t$ is a real parameter.\n\n(a) Show that $|\\overrightarrow{AP}|^2 = 9t^2 - 18t + 14$. **(3)**\n\n(b) Hence find the least distance between $A$ and $P$, and the position vector of $P$ when it occurs. **(4)**",
+          steps: [["(a) $\\overrightarrow{AP} = (2t - 1)\\mathbf{i} + (t - 3)\\mathbf{j} + (2t - 2)\\mathbf{k}$", "M1", ""],
+            ["(a) $(2t - 1)^2 + (t - 3)^2 + (2t - 2)^2$", "M1", ""],
+            ["(a) $= 4t^2 - 4t + 1 + t^2 - 6t + 9 + 4t^2 - 8t + 4 = 9t^2 - 18t + 14$", "A1*", ""],
+            ["(b) $9(t - 1)^2 + 5$", "M1 A1", "Complete the square, or differentiate"],
+            ["(b) Least distance $\\sqrt5$", "A1", "The square root of the least value: the quadratic is $|\\overrightarrow{AP}|^2$"],
+            ["(b) $t = 1$: $\\overrightarrow{OP} = 2\\mathbf{i} + \\mathbf{j} + 2\\mathbf{k}$", "B1", ""]] }
+      ]
+    }, {
+      id: "m.vector-components", title: "Calculate with components and find unknown constants", match: "constants|column vector|components",
+      rules: ["Add, subtract and multiply by a number component by component. Keep the three columns lined up.",
+        "Two equal vectors give one equation for each component: compare the coefficients of $\\mathbf{i}$, then $\\mathbf{j}$, then $\\mathbf{k}$.",
+        "A missing letter means a zero: $4\\mathbf{i} - \\mathbf{k}$ is $4\\mathbf{i} + 0\\mathbf{j} - \\mathbf{k}$.",
+        "With three equations and two unknowns, solve two of them and check the third.",
+        "Either notation earns the marks. In handwriting, underline the letters of vectors."],
+      traps: [{ text: "Losing a sign in $2\\mathbf{a} - 3\\mathbf{b}$: the $-3$ multiplies every component of $\\mathbf{b}$." },
+        { text: "Writing $\\mathbf{i}$, $\\mathbf{j}$ and $\\mathbf{k}$ inside a column vector. Use one notation or the other." }],
+      variations: [
+        { v: "A", t: "Combine two vectors", m: 3,
+          q: "Given that $\\mathbf{a} = 2\\mathbf{i} - \\mathbf{j} + 4\\mathbf{k}$ and $\\mathbf{b} = \\begin{pmatrix} -1 \\\\ 3 \\\\ 2 \\end{pmatrix}$, find $2\\mathbf{a} - 3\\mathbf{b}$, giving your answer in terms of $\\mathbf{i}$, $\\mathbf{j}$ and $\\mathbf{k}$.",
+          steps: [["$2\\mathbf{a} = 4\\mathbf{i} - 2\\mathbf{j} + 8\\mathbf{k}$", "B1", ""],
+            ["$2\\mathbf{a} - 3\\mathbf{b} = (4 + 3)\\mathbf{i} + (-2 - 9)\\mathbf{j} + (8 - 6)\\mathbf{k}$", "M1", "$3\\mathbf{b} = -3\\mathbf{i} + 9\\mathbf{j} + 6\\mathbf{k}$"],
+            ["$= 7\\mathbf{i} - 11\\mathbf{j} + 2\\mathbf{k}$", "A1", ""]] },
+        { v: "B", t: "Write one vector in terms of two others", m: 4,
+          q: "Given that $p\\begin{pmatrix} 3 \\\\ 1 \\end{pmatrix} + q\\begin{pmatrix} -2 \\\\ 4 \\end{pmatrix} = \\begin{pmatrix} 12 \\\\ -10 \\end{pmatrix}$, find the value of the constant $p$ and the value of the constant $q$.",
+          steps: [["$3p - 2q = 12$ and $p + 4q = -10$", "M1 A1", "One equation from each row"],
+            ["$7p = 14$", "M1", "Double the first equation and add the second"],
+            ["$p = 2$, $q = -3$", "A1", "Check: $3(2) - 2(-3) = 12$"]] },
+        { v: "C", t: "Make a combination parallel to a given vector", m: 5,
+          q: "Given that $\\mathbf{a} = 2\\mathbf{i} + \\mathbf{j} - 3\\mathbf{k}$ and $\\mathbf{b} = \\mathbf{i} - \\mathbf{j} + 2\\mathbf{k}$, find the value of the constant $\\lambda$ for which $\\mathbf{a} + \\lambda\\mathbf{b}$ is parallel to $-3\\mathbf{i} - 6\\mathbf{j} + 15\\mathbf{k}$. Show that this value works for all three components.",
+          steps: [["$\\mathbf{a} + \\lambda\\mathbf{b} = (2 + \\lambda)\\mathbf{i} + (1 - \\lambda)\\mathbf{j} + (-3 + 2\\lambda)\\mathbf{k}$", "M1", ""],
+            ["$-3\\mathbf{i} - 6\\mathbf{j} + 15\\mathbf{k} = -3(\\mathbf{i} + 2\\mathbf{j} - 5\\mathbf{k})$", "B1", "Simplify the direction first"],
+            ["$1 - \\lambda = 2(2 + \\lambda)$", "M1", "The $\\mathbf{j}$ component is twice the $\\mathbf{i}$ component"],
+            ["$\\lambda = -1$", "A1", ""],
+            ["$\\mathbf{a} - \\mathbf{b} = \\mathbf{i} + 2\\mathbf{j} - 5\\mathbf{k}$, so the $\\mathbf{k}$ components agree as well", "A1", "Parallel needs every component in the same ratio"]] }
+      ]
+    }],
+    practice: [
+      [1, 3, "Given that $\\mathbf{a} = 5\\mathbf{i} - 2\\mathbf{j} + \\mathbf{k}$ and $\\mathbf{b} = -\\mathbf{i} + 3\\mathbf{j} - 4\\mathbf{k}$, find $\\mathbf{a} + 2\\mathbf{b}$ and the exact value of $|\\mathbf{a} + 2\\mathbf{b}|$.", ["M1: adds $2\\mathbf{b} = -2\\mathbf{i} + 6\\mathbf{j} - 8\\mathbf{k}$ to $\\mathbf{a}$", "A1: $3\\mathbf{i} + 4\\mathbf{j} - 7\\mathbf{k}$", "A1ft: $\\sqrt{74}$"], { arch: "m.vector-components" }],
+      [1, 4, "The points $P$ and $Q$ have coordinates $(-3, 8)$ and $(5, -4)$. Find $\\overrightarrow{PQ}$ as a column vector, and find $|\\overrightarrow{PQ}|$ in the form $a\\sqrt b$, where $a$ and $b$ are integers and $a > 1$.", ["M1: $\\overrightarrow{OQ} - \\overrightarrow{OP}$", "A1: $\\begin{pmatrix} 8 \\\\ -12 \\end{pmatrix}$", "M1: $\\sqrt{8^2 + (-12)^2}$", "A1: $4\\sqrt{13}$"], { arch: "m.vector-magnitude" }],
+      [2, 4, "Given that $2(p\\mathbf{i} + 3\\mathbf{j} - q\\mathbf{k}) + 3(\\mathbf{i} - r\\mathbf{j} + 2\\mathbf{k}) = 11\\mathbf{i} + 12\\mathbf{j} - 4\\mathbf{k}$, find the values of the constants $p$, $q$ and $r$.", ["M1: compares coefficients of at least two of $\\mathbf{i}$, $\\mathbf{j}$ and $\\mathbf{k}$, e.g. $2p + 3 = 11$", "A1: $p = 4$", "A1: $r = -2$ (from $6 - 3r = 12$)", "A1: $q = 5$ (from $-2q + 6 = -4$)"], { arch: "m.vector-components" }],
+      [2, 9, "The unit vectors $\\mathbf{i}$ and $\\mathbf{j}$ are due east and due north, and distances are in kilometres. A lighthouse is at the origin $O$. At time $t$ hours after noon a boat has position vector $(-8 + 6t)\\mathbf{i} + (9 - 2t)\\mathbf{j}$.", [], { parts: [[2, "Find the distance of the boat from the lighthouse at noon, to 3 significant figures.", ["M1: $\\sqrt{(-8)^2 + 9^2}$", "A1: $12.0$ km (awrt)"]], [4, "Find the speed of the boat, and the bearing on which it is travelling.", ["B1: velocity $6\\mathbf{i} - 2\\mathbf{j}$", "M1: speed $= \\sqrt{6^2 + (-2)^2}$", "A1: $6.32\\text{ km h}^{-1}$ (awrt; accept $2\\sqrt{10}$)", "A1: bearing $108°$ (awrt)"]], [3, "Find the time at which the boat is due north of the lighthouse, and its distance from the lighthouse then.", ["M1: $-8 + 6t = 0$", "A1: 13:20 ($t = \\frac43$)", "A1: $6\\frac13$ km (awrt $6.33$)"]]], arch: "m.vector-magnitude" }],
+      [2, 6, "Relative to a fixed origin, the points $A$, $B$ and $C$ have coordinates $(3, -1, 2)$, $(5, 3, -2)$ and $(-1, 1, 6)$. Show that triangle $ABC$ is isosceles, and find the size of angle $BAC$ to one decimal place.", ["M1: finds $\\overrightarrow{AB} = 2\\mathbf{i} + 4\\mathbf{j} - 4\\mathbf{k}$ and $\\overrightarrow{AC} = -4\\mathbf{i} + 2\\mathbf{j} + 4\\mathbf{k}$ (at least one correct)", "A1: $|\\overrightarrow{AB}| = |\\overrightarrow{AC}| = 6$, so the triangle is isosceles", "B1: $\\overrightarrow{BC} = -6\\mathbf{i} - 2\\mathbf{j} + 8\\mathbf{k}$, so $BC^2 = 104$", "M1: cosine rule, $\\cos BAC = \\dfrac{36 + 36 - 104}{2 \\times 6 \\times 6}$", "A1: $-\\dfrac49$", "A1: $116.4°$ (awrt)"], { arch: "m.vector-magnitude" }],
+      [3, 8, "Two drones, $P$ and $Q$, fly in straight lines. At time $t$ seconds, where $t \\ge 0$, their position vectors, in metres, are $$\\mathbf{p} = 3t\\mathbf{i} + (t + 4)\\mathbf{j} + (t + 10)\\mathbf{k} \\quad \\text{and} \\quad \\mathbf{q} = (t + 7)\\mathbf{i} + (2t + 2)\\mathbf{j} + (3t + 9)\\mathbf{k}$$", [], { parts: [[3, "Show that the distance $d$ metres between the drones satisfies $d^2 = 9t^2 - 36t + 54$.", ["M1: $\\overrightarrow{PQ} = (7 - 2t)\\mathbf{i} + (t - 2)\\mathbf{j} + (2t - 1)\\mathbf{k}$", "M1: $(7 - 2t)^2 + (t - 2)^2 + (2t - 1)^2$", "A1*: $9t^2 - 36t + 54$ (cso)"]], [3, "Find the least distance between the drones and the time at which it occurs.", ["M1: $9(t - 2)^2 + 18$ (or differentiates and sets equal to 0)", "A1: $t = 2$ seconds", "A1: $3\\sqrt2$ metres (awrt $4.24$)"]], [2, "The drones must always be at least 4 metres apart. State, with a reason, whether this rule is kept, and give one way in which the model may not match real drones.", ["B1ft: yes, because $3\\sqrt2 > 4$", "B1: e.g. the drones have size, so the gap between them is less than the distance between two points; or wind means they do not fly in perfectly straight lines at constant speed"]]], arch: "m.vector-magnitude" }],
+      [3, 7, "$\\mathbf{a} = \\mathbf{i} + 2\\mathbf{j} - 2\\mathbf{k}$ and $\\mathbf{b} = 2\\mathbf{i} - \\mathbf{j} + 3\\mathbf{k}$.", [], { parts: [[4, "Find the two values of the constant $\\lambda$ for which $|\\mathbf{a} + \\lambda\\mathbf{b}| = \\sqrt{35}$.", ["M1: $(1 + 2\\lambda)^2 + (2 - \\lambda)^2 + (-2 + 3\\lambda)^2 = 35$", "A1: $7\\lambda^2 - 6\\lambda - 13 = 0$ oe", "M1: solves, e.g. $(7\\lambda - 13)(\\lambda + 1) = 0$", "A1: $\\lambda = -1, \\dfrac{13}{7}$"]], [3, "Prove that there is no value of $\\lambda$ for which $\\mathbf{a} + \\lambda\\mathbf{b}$ is parallel to $\\mathbf{i}$.", ["M1: parallel to $\\mathbf{i}$ needs the $\\mathbf{j}$ and $\\mathbf{k}$ components both zero", "A1: $2 - \\lambda = 0$ gives $\\lambda = 2$, but $-2 + 3\\lambda = 0$ gives $\\lambda = \\dfrac23$", "A1: the two values differ, so no value of $\\lambda$ makes both zero (conclusion needed)"]]], arch: "m.vector-components" }]
+    ]
+  };
+
   /* ================= 10.4 Position vectors and distance ================= */
   L["10.4"] = {
     archetypes: [{
