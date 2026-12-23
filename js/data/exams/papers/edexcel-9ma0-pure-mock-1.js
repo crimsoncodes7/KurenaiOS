@@ -90,7 +90,7 @@
       { n: 4, title: "The factor theorem",
         stem: "$\\mathrm{f}(x) = 2x^3 - 5x^2 - 4x + 3$",
         parts: [
-          { label: "(a)", command: "Show that", ref: "2.6", shape: "m.factor-theorem", marks: 2,
+          { label: "(a)", command: "Show that", ref: "2.6", shape: "m.factorise-cubic", marks: 2,
             q: "Use the factor theorem to show that $(x - 3)$ is a factor of $\\mathrm{f}(x)$.",
             ms: ["M1: attempts $\\mathrm{f}(3) = 2(27) - 5(9) - 4(3) + 3$",
               "A1: $\\mathrm{f}(3) = 0$, so $(x - 3)$ is a factor"],
