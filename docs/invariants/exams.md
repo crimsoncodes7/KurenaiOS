@@ -130,6 +130,15 @@ Read this file before editing or testing anything in its domain.
     and indicative content in the scheme. Each paper meets the contract in
     smoke181 (marks add up, a real leaf and a scheme for every part, levels
     for 6+ marks, (ii) after its (i)).
+    THE SHAPE OF A PREDICTED PAPER is the board's, stated in
+    `KOS_EXAMS.essentials[<paper>].paper`: `extended` (F201: one 6 and one
+    9) and `sections` (Edexcel Maths Paper 3: Statistics 50 marks, then
+    Mechanics 50, each picked to its own marks and running short to long,
+    its first question carrying `section`, printed as a heading; smoke265).
+    NOTHING RUNS OFF A SHEET: a scheme's row is never split, so a long
+    part's scheme is laid in several rows (`msChunks`), and a one-line stem
+    is one paragraph on every exam surface (`KOS.content.block`; bare text
+    in a `.k-prose` puts each formula on a row of its own).
 128. EXAM GOALS READ THEIR SOURCES (phase 4, `js/core/goals-exams.js`):
     five Study types — grade or score (the result once logged, judged
     then and not on the date, or the best timed paper; a % or a grade's
@@ -156,7 +165,11 @@ Read this file before editing or testing anything in its domain.
     board paper per release; CS Paper 2 first, smoke94; OCR IT F201 second,
     smoke261: points-marked questions of 1 to 4 marks, the 6 and the 9 marked by
     level; with no indexed sitting and no examiner's report its shapes show no
-    frequency and its traps cite no series). Every question and worked
+    frequency and its traps cite no series; CS Paper 1 whole, smoke264;
+    Edexcel Maths, smoke265: Papers 1 and 2 share one Pure Companion, Paper 3
+    is Statistics and Mechanics, marks are Edexcel's M, A, B, dM, ft and *,
+    traps cite no report because we hold none, and every formula must set in
+    KaTeX). Every question and worked
     answer in `js/data/exams/` is written by KurenaiOS and says so on
     every page; real questions appear only as references (series and
     number, "Log this question"), and every trap that cites a series is a
@@ -178,12 +191,12 @@ Read this file before editing or testing anything in its domain.
     its guide, index and recognition drill merge them, a shape opens from
     the paper that holds it (`paperOfShape`), and a leaf's pack or set from
     the paper that holds the leaf. A PARTIAL Companion (`partial: true`,
-    written for some leaves — CS Paper 1's for the PPE's seven Paper 1
-    topics, `js/data/exams/aqa-7517-1-ppe-*.js`) meets the same contract
+    written for some leaves; none is today, and smoke184 marks one partial
+    to keep the rule tested) meets the same contract
     leaf by leaf (smoke184) but never makes a predicted paper: the paper
     engine uses only an assessment's own, complete Companion
-    (`paperOf(a, true)`), so a real Paper 1 assessment keeps practice
-    papers until Paper 1 is written whole.
+    (`paperOf(a, true)`), so an assessment keeps practice papers until its
+    paper is written whole.
 130a. AN ATTEMPT IS RECORDED, MEASURED ON THE DEVICE AND REVIEWED OUTSIDE
     THE APP (the Exams & Papers rework, `docs/exams-rework-plan.md` §8,
     decisions D1, D2, D6; smoke180). While a paper, a set or a timed

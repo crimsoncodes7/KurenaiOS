@@ -159,7 +159,7 @@ classification in writing. Do not touch unrelated `art-source/`/Krita work.
 Install test-only dependencies once:
 
 ```sh
-npm install jsdom fake-indexeddb
+npm install jsdom fake-indexeddb katex@0.16.11
 ```
 
 The whole smoke gate runs in parallel; the number of suites is in `CLAUDE.md`:

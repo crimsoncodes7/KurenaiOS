@@ -5,10 +5,14 @@ Moved out of `CLAUDE.md` on 17 November 2026 (W8, AP-20). The gate is
 holds in full. Add a new suite to this list and to the count and loop in
 `CLAUDE.md`.
 
-Gate: 243 / 243 suites (`""`, 2–156, 160–164, 180–238, 240–242, 244–263; 237 covers Waves 7 and 9 with 239 absorbed; 241 covers Wave 11 with Wave 13 helper adoption absorbed and 243 retired; 242 covers Wave 12 shared CSS).
+Gate: 245 / 245 suites (`""`, 2–156, 160–164, 180–238, 240–242, 244–265; 237 covers Waves 7 and 9 with 239 absorbed; 241 covers Wave 11 with Wave 13 helper adoption absorbed and 243 retired; 242 covers Wave 12 shared CSS).
 
 What the suites hold, newest first, as recorded at each release:
 
+
+265 is the full Companion for Edexcel Maths, Papers 1 to 3 (invariants 125, 127, 130): the per-leaf contract with Edexcel's marks (a dependent mark follows its method, "show that" ends in a starred mark); Papers 1 and 2 hold the same 62 Pure leaves and Paper 3 its 27, none partial; every formula sets in KaTeX (`npm install katex@0.16.11`; without it, braces are counted); eight predicted papers of 100 marks each, Paper 3's in two sections of 50; the parts of a question laid out as parts, and no stem left as bare text.
+
+264 is the full Companion for AQA CS Paper 1 (invariants 125, 127, 130): the per-leaf contract over all 57 leaves; programs to write of 9 to 12 marks, marked point by point; eight predicted papers of about 100 marks with exactly one program, last; tables and listings drawn, never raw marks; the shipped logic question has exactly one answer; pages write nothing.
 
 263 is Mind's Y1, Learning and memory (invariants 137, 141, 168): sixteen lessons in two units, every page drawn, every concept able to reach four rungs, evidence with a tag and a source; both checkpoints keep the 20-word bar and the next-day rule for Apply; the prerequisite locks hold; the labs open inside Y1.4, Y1.5 and Y1.6; a lazy boot computes what an eager one does; `tools/mind_numbers_check.mjs` passes and fails on a changed Y1 number.
 

@@ -204,7 +204,7 @@ payload-preserving layout refresh. See [AGENTS.md](AGENTS.md) before editing.
 Install the test-only dependencies once:
 
 ```sh
-npm install jsdom fake-indexeddb
+npm install jsdom fake-indexeddb katex@0.16.11
 ```
 
 Run the complete smoke gate:
