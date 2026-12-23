@@ -2935,4 +2935,688 @@ Console.WriteLine("impossible");` }
           answer: head + "\nstatic int Fewest(int from, int to)\n{\n    var moves = new Dictionary<int, int> { [from] = 0 };\n    var queue = new Queue<int>([from]);\n    while (queue.TryDequeue(out int n))\n    {\n        if (n == to) return moves[n];\n        foreach (int next in new[] { n * " + k + ", n - " + d + " })\n            if (next is >= 0 and <= " + cap + " && moves.TryAdd(next, moves[n] + 1)) queue.Enqueue(next);\n    }\n    return -1;\n}" };
       } }
   } });
+
+  /* ================================================================
+     D3.16 Project: a timetable solver
+     ================================================================ */
+  /* the three tasks read the same lines: name teacher group needs */
+  var READ = C`string[] first = (Console.ReadLine() ?? "").Split(' ');
+int slots = int.Parse(first[0]), rooms = int.Parse(first[1]);
+var all = new List<Session>();
+string? line;
+while ((line = Console.ReadLine()) is not null && line != "")
+{
+    string[] p = line.Split(' ');
+    all.Add(new Session(p[0], p[1], p[2], p[3] == "-" ? [] : p[3].Split(',')));
+}
+var slotOf = new Dictionary<string, int>();    // the timetable so far`;
+  var SHOW = C`for (int k = 1; k <= slots; k++)
+{
+    var here = all.Where(s => slotOf.GetValueOrDefault(s.Name) == k).Select(s => s.Name).ToList();
+    Console.WriteLine($"{k}: {(here.Count == 0 ? "-" : string.Join(" ", here))}");
+}`;
+  var FITS = C`bool Fits(Session s, int k)
+{
+    if (s.Needs.Any(n => !slotOf.TryGetValue(n, out int at) || at >= k)) return false;
+    var here = all.Where(o => slotOf.GetValueOrDefault(o.Name) == k).ToList();
+    return here.Count < rooms && here.All(o => o.Teacher != s.Teacher && o.Group != s.Group);
+}`;
+  var SESSION = C`record Session(string Name, string Teacher, string Group, string[] Needs);`;
+  /* a chain of eight that must fill every slot, a session that takes its
+     first place, and a free session between each two */
+  var FAIR = (function () {
+    var o = ["8 3", "opening tina hall -", "plan tina a1 -"], prev = "plan";
+    ["build", "check", "mend", "paint", "pack", "ship", "sell"].forEach(function (n, i) {
+      o.push("free" + (i + 1) + " s" + i + " f" + i + " -", n + " u" + i + " a1 " + prev); prev = n;
+    });
+    return o.join("\n");
+  })();
+  K.add({ concepts: {
+    "timetable-order": { name: "The earliest slot", lesson: "D3.16", about: "an order that respects every need, and the first slot each can have" },
+    "timetable-greedy": { name: "First slot that fits", lesson: "D3.16", about: "a quick first timetable, and the reason it can get stuck" },
+    "timetable-search": { name: "Place, try, take back", lesson: "D3.16", about: "backtracking until nothing clashes, or proof that nothing works" },
+    "search-cuts": { name: "Cutting the search", lesson: "D3.16", about: "see that a branch is hopeless before you walk down it" }
+  } });
+  lesson("D3.16", {
+    notes: [
+      page("The problem it solves"),
+      { ul: [
+        "A coding club has a Saturday of short sessions. Each session has a teacher and a group. Some need another session **first**. There are only a few time slots, and only a few rooms.",
+        "Put every session in a slot so that nothing clashes. By hand this takes an afternoon, and one late change ruins it.",
+        "You will build the solver in three tasks: the **order**, a quick **greedy** timetable, and a **search** that does not give up.",
+        "First the part that tells you whether a timetable is right. Write the checker before the solver: you will need it at every step."
+      ] },
+      run("check", "a timetable made by hand, and what is wrong with it", C`Session[] all =
+[
+    new("talk", "ana", "red", []), new("draw", "ana", "blue", []), new("code", "ben", "red", []),
+    new("test", "ben", "blue", ["code"]), new("demo", "ana", "red", ["test"])
+];
+var byHand = new Dictionary<string, int> { ["talk"] = 1, ["draw"] = 1, ["code"] = 2, ["test"] = 2, ["demo"] = 3 };
+foreach (string problem in Problems(byHand)) Console.WriteLine(problem);
+
+IEnumerable<string> Problems(Dictionary<string, int> slotOf)
+{
+    foreach (var s in all)
+        foreach (string need in s.Needs)
+            if (slotOf[need] >= slotOf[s.Name]) yield return $"{s.Name} needs {need} first";
+    for (int i = 0; i < all.Length; i++)
+        for (int j = i + 1; j < all.Length; j++)
+        {
+            Session a = all[i], b = all[j];
+            if (slotOf[a.Name] != slotOf[b.Name]) continue;
+            if (a.Teacher == b.Teacher) yield return $"{a.Teacher} teaches {a.Name} and {b.Name} at once";
+            if (a.Group == b.Group) yield return $"{a.Group} is in {a.Name} and {b.Name} at once";
+        }
+}
+
+${SESSION}`),
+      page("Core idea"),
+      { ul: [
+        "**Name the pattern** (D3.15), one part at a time.",
+        "\"Needs … first\" is a **topological sort** (D3.6).",
+        "\"Not in the same slot\" is a graph: sessions are vertices, and an edge joins two that **clash**. Giving slots so that joined sessions differ is called **graph colouring**. The slots are the colours.",
+        "Colouring is hard in general: no fast method for every case is known. So: try greedy (D3.8), and if it fails, backtrack (D3.9)."
+      ] },
+      run("clashes", "from the facts to the graph", C`Session[] all =
+[
+    new("talk", "ana", "red", []), new("draw", "ana", "blue", []), new("code", "ben", "red", []),
+    new("test", "ben", "blue", ["code"]), new("demo", "ana", "red", ["test"])
+];
+foreach (var a in all)
+{
+    var clash = all.Where(b => b != a && (a.Teacher == b.Teacher || a.Group == b.Group)).Select(b => b.Name);
+    Console.WriteLine($"{a.Name}: {string.Join(" ", clash)}");
+}
+
+${SESSION}`),
+      { ul: [
+        "`talk`, `draw` and `demo` are joined to each other: ana teaches all three. So at least three slots are needed. Three is also the longest chain: `code`, `test`, `demo`.",
+        "Such small facts are worth a minute. They tell you what is impossible **before** any search."
+      ] },
+
+      page("Rules"),
+      { table: { head: ["A session s may go into slot k when", "Else"], rows: [
+        ["every session it needs is placed in a slot **before** k", "it is too early"],
+        ["fewer than `rooms` sessions are in k", "no room"],
+        ["nobody in k has the same teacher", "the teacher clashes"],
+        ["nobody in k has the same group", "the group clashes"]
+      ] } },
+      { h: "The earliest slot" },
+      run("earliest", "the longest chain of needs that ends here", C`var needs = new Dictionary<string, string[]>
+{
+    ["talk"] = [], ["code"] = [], ["test"] = ["code"], ["demo"] = ["test", "talk"], ["prize"] = ["demo"]
+};
+var earliest = new Dictionary<string, int>();
+foreach (string name in needs.Keys) Earliest(name);
+Console.WriteLine(string.Join(", ", earliest.OrderBy(e => e.Value).ThenBy(e => e.Key, StringComparer.Ordinal).Select(e => $"{e.Key} {e.Value}")));
+
+int Earliest(string name)          // one more than the latest of the sessions it needs
+{
+    if (earliest.TryGetValue(name, out int known)) return known;
+    int slot = 1;
+    foreach (string need in needs[name]) slot = Math.Max(slot, Earliest(need) + 1);
+    return earliest[name] = slot;
+}`),
+      { ul: [
+        "This is D3.11 on a graph: the state is a session, and the rule reads the sessions it needs.",
+        "If two sessions need each other, even in a roundabout way, this recursion goes round until the stack overflows. Task 1 therefore works in the order of D3.6, which **finds** such a circle: at some point nothing is ready.",
+        "If a chain is longer than the number of slots, there is no timetable. No search is needed to say so."
+      ] },
+      { h: "Three answers a solver may give" },
+      { ul: [
+        "**Here is a timetable.** The checker can prove it.",
+        "**There is none.** Only a complete search, or a counting argument, may say this. A greedy pass may not.",
+        "**I stopped.** The budget ran out. Say it honestly: it is not the same as \"none\"."
+      ] },
+
+      page("Variations"),
+      { h: "Greedy, and why it gets stuck" },
+      run("greedy", "each session takes the first slot that fits: two orders, two results", C`// a clashes with y and z, b with x and z, c with x and y
+string[] clashes = { "ay", "az", "bx", "bz", "cx", "cy" };
+Show("abcxyz");
+Show("axbycz");
+
+void Show(string order)
+{
+    var slotOf = new Dictionary<char, int>();
+    foreach (char s in order)
+    {
+        int k = 1;
+        while (slotOf.Any(o => o.Value == k && Clash(s, o.Key))) k++;
+        slotOf[s] = k;
+    }
+    Console.WriteLine($"{order}: {string.Join(" ", slotOf.Select(o => $"{o.Key}{o.Value}"))} → {slotOf.Values.Max()} slots");
+}
+
+bool Clash(char a, char b) => clashes.Contains($"{a}{b}") || clashes.Contains($"{b}{a}");`),
+      { ul: [
+        "The same six sessions need two slots or three. Only the **order** is different.",
+        "Greedy never takes a choice back. In the second order a and x share slot 1, which looks good and ruins the rest."
+      ] },
+      { h: "Backtracking: take it back" },
+      run("search", "the bad order again, two slots only", C`string[] clashes = { "ay", "az", "bx", "bz", "cx", "cy" };
+string order = "axbycz";
+var slotOf = new Dictionary<char, int>();
+int tries = 0;
+bool found = Place(0);
+Console.WriteLine(found ? string.Join(" ", slotOf.Select(o => $"{o.Key}{o.Value}")) : "none");
+Console.WriteLine($"{tries} tries");
+
+bool Place(int i)                            // can sessions i, i + 1, … be placed?
+{
+    if (i == order.Length) return true;      // everybody has a slot
+    char s = order[i];
+    for (int k = 1; k <= 2; k++)
+    {
+        tries++;
+        if (slotOf.Any(o => o.Value == k && Clash(s, o.Key))) continue;
+        slotOf[s] = k;                       // place it
+        if (Place(i + 1)) return true;       // the rest worked out
+        slotOf.Remove(s);                    // it did not: take it back
+    }
+    return false;                            // no slot works: the caller must change something
+}
+
+bool Clash(char a, char b) => clashes.Contains($"{a}{b}") || clashes.Contains($"{b}{a}");`),
+      { ul: [
+        "Three lines do it: place, go deeper, take back. `return true` stops everything as soon as the last session is placed.",
+        "`return false` at the end is not a failure of the program. It tells the session before: *your* choice was wrong.",
+        "Because every slot is tried for every session, `false` from `Place(0)` is a **proof** that there is no timetable."
+      ] },
+      { h: "Cut 1: leave room for what comes after" },
+      run("window", "the latest slot, counted back from the end", C`string[] names = { "plan", "build", "check", "sell" };
+int[] needs = { -1, 0, 1, 1 };                      // check and sell both need build
+int slots = 4;
+int[] earliest = new int[4], latest = new int[4];
+for (int i = 0; i < 4; i++) earliest[i] = needs[i] < 0 ? 1 : earliest[needs[i]] + 1;
+Array.Fill(latest, slots);
+for (int i = 3; i >= 0; i--)
+    if (needs[i] >= 0) latest[needs[i]] = Math.Min(latest[needs[i]], latest[i] - 1);
+for (int i = 0; i < 4; i++) Console.WriteLine($"{names[i],-6} {earliest[i]} to {latest[i]}");`),
+      { ul: [
+        "`build` in slot 4 would leave no slot for `check`. So its **latest** slot is 3, and `plan` must be in 2 or earlier.",
+        "Forwards for the earliest, **backwards** for the latest. The list must be in an order that respects the needs.",
+        "A search that tries only slots inside the window sees the dead end at once, not ten sessions deeper."
+      ] },
+      run("cut", "a chain that must fill every slot, and two free sessions in between", C`foreach (int slots in new[] { 4, 5, 6 })
+    Console.WriteLine($"{slots} slots: {Tries(slots, false),7:N0} tries, with the cut {Tries(slots, true),3}");
+
+static int Tries(int slots, bool cut)
+{
+    // 0 and 1 have the same teacher; 1, 4, 5, 6 … are a chain as long as the day; 2 and 3 are free
+    int n = slots + 3, tries = 0;
+    int[] slotOf = new int[n], latest = new int[n];
+    Array.Fill(latest, slots);
+    if (cut) for (int i = n - 1, k = slots; i >= 4; i--) latest[i] = k--;
+    if (cut) latest[1] = 1;
+    Place(0);
+    return tries;
+
+    bool Place(int i)
+    {
+        if (i == n) return true;
+        for (int k = 1; k <= latest[i]; k++)
+        {
+            tries++;
+            if (i == 1 && slotOf[0] == k) continue;
+            if (i >= 4 && k <= slotOf[i == 4 ? 1 : i - 1]) continue;
+            slotOf[i] = k;
+            if (Place(i + 1)) return true;
+        }
+        return false;
+    }
+}`),
+      { h: "Cut 2: the hardest first" },
+      run("fewest", "teachers who can come at few times go first", C`// one group, six sessions; the slots each teacher can do
+int[][] can = { [1, 2, 3, 4, 5, 6], [1, 2, 3, 4, 5, 6], [1, 2, 3, 4], [1, 2, 3], [1, 2], [1] };
+Console.WriteLine($"as given:            {Tries(can)} tries");
+Console.WriteLine($"fewest slots first:  {Tries(can.OrderBy(c => c.Length).ToArray())} tries");
+
+static int Tries(int[][] can)
+{
+    int tries = 0;
+    var taken = new HashSet<int>();
+    Place(0);
+    return tries;
+
+    bool Place(int i)
+    {
+        if (i == can.Length) return true;
+        foreach (int k in can[i])
+        {
+            tries++;
+            if (!taken.Add(k)) continue;
+            if (Place(i + 1)) return true;
+            taken.Remove(k);
+        }
+        return false;
+    }
+}`),
+      { ul: [
+        "A session with one possible slot is a fact, not a choice. Place it first, and everything else has to fit around it.",
+        "The order changes **which** timetable you find and how long it takes. It never changes **whether** there is one."
+      ] },
+      { h: "Not only valid, but good" },
+      run("best", "go on after the first timetable, and keep the one with the fewest gaps", C`int[][] can = { [1, 4, 5], [1, 2, 5], [3, 5] };       // three sessions of one group
+var slotOf = new int[3];
+int fewest = int.MaxValue;
+string best = "";
+int full = 0;
+Place(0);
+Console.WriteLine($"{full} timetables, best {best} with {fewest} gaps");
+
+void Place(int i)
+{
+    if (i == can.Length)
+    {
+        full++;
+        int gaps = slotOf.Max() - slotOf.Min() + 1 - slotOf.Length;
+        if (gaps < fewest) (fewest, best) = (gaps, string.Join(" ", slotOf));
+        return;
+    }
+    foreach (int k in can[i])
+    {
+        if (slotOf[..i].Contains(k)) continue;
+        slotOf[i] = k;
+        Place(i + 1);
+    }
+}`),
+      { ul: [ "`Place` returns nothing here, since it never stops early. For larger problems leave a branch as soon as its gaps are already as many as the best." ] },
+
+      page("Under the hood"),
+      run("growth", "one teacher, n sessions, n − 1 slots: hopeless, and slow to notice", C`for (int n = 4; n <= 8; n++)
+{
+    int tries = 0;
+    var taken = new HashSet<int>();
+    Place(0);
+    Console.WriteLine($"{n} sessions: {tries,6:N0} tries to find out that {n} is more than {n - 1}");
+
+    bool Place(int i)
+    {
+        if (i == n) return true;
+        for (int k = 1; k < n; k++)
+        {
+            tries++;
+            if (!taken.Add(k)) continue;
+            if (Place(i + 1)) return true;
+            taken.Remove(k);
+        }
+        return false;
+    }
+}`),
+      { ul: [
+        "One more session makes it five to eight times longer. The search sees slots one at a time. It has no idea of **counting**.",
+        "You do: count the sessions of each teacher and each group first. More than the number of slots? Then there is no timetable, after no tries at all.",
+        "This is typical. The search is a few lines that never change. All the speed comes from what you **know** about the problem and check early.",
+        "In the worst case it is still exponential: up to slotsⁿ. That is why the solver has a budget."
+      ] },
+
+      page("Pitfalls"),
+      { h: "Changing a copy — CS1612" },
+      run("pit-copy", "a tuple in a list cannot be changed in place", C`var plan = new List<(string Name, int Slot)> { ("talk", 0), ("code", 0) };
+plan[0].Slot = 1;
+Console.WriteLine(plan[0].Slot);`),
+      "The list's indexer hands you a **copy** (D1.6), so the change would be lost. Write the whole item, `plan[0] = (\"talk\", 1)`, or keep the slots in a dictionary or an array of their own.",
+      { h: "A need that has no slot yet — KeyNotFoundException" },
+      run("pit-missing", "sessions placed in the order of the file", C`var needs = new Dictionary<string, string[]> { ["test"] = ["code"], ["code"] = [] };
+var slotOf = new Dictionary<string, int>();
+foreach (var (name, before) in needs)
+    slotOf[name] = before.Select(n => slotOf[n] + 1).DefaultIfEmpty(1).Max();
+Console.WriteLine(slotOf["test"]);`),
+      "`code` comes later in the list, so it has no slot when `test` asks. Sort by needs first, or use `TryGetValue` and say what a missing one means.",
+      { h: "Placed, and never taken back" },
+      run("pit-undo", "there is a timetable: x 2, y 1", C`int[][] can = { [1, 2], [1] };       // y can only come in slot 1
+var taken = new HashSet<int>();
+Console.WriteLine(Place(0) ? "found" : "no timetable");
+
+bool Place(int i)
+{
+    if (i == can.Length) return true;
+    foreach (int k in can[i])
+        if (taken.Add(k) && Place(i + 1)) return true;
+    return false;
+}`),
+      "x took slot 1, y failed, and slot 1 stayed taken. A search that forgets to undo does not crash. It says **no**, and people believe it. After every failed deeper call put everything back: `taken.Remove(k)`.",
+      { h: "The answer from below is thrown away" },
+      run("pit-ignored", "Place(i + 1) returns true, and nobody listens", C`var slotOf = new Dictionary<int, int>();
+Console.WriteLine($"{Place(0)}, {slotOf.Count} placed");
+
+bool Place(int i)
+{
+    if (i == 3) return true;
+    for (int k = 1; k <= 3; k++)
+    {
+        if (slotOf.ContainsValue(k)) continue;
+        slotOf[i] = k;
+        Place(i + 1);
+        slotOf.Remove(i);
+    }
+    return false;
+}`),
+      "It finds a timetable, takes it apart again and reports failure. The line must be `if (Place(i + 1)) return true;`.",
+
+      page("Choosing"),
+      { table: { head: ["The situation", "Use"], rows: [
+        ["only needs, no clashes", "the order of D3.6: earliest slots are the answer"],
+        ["a timetable now, a few left over is fine", "greedy, busiest sessions first"],
+        ["all must be placed, up to a few dozen sessions", "backtracking with cuts"],
+        ["you must **know** that there is none", "counting first, then a complete search"],
+        ["hundreds of sessions, or many wishes", "a ready-made constraint solver, or improving a greedy timetable bit by bit"]
+      ] } },
+      page("Connections"),
+      { ul: [
+        "**Back:** D3.6 topological sort; D3.8 greedy; D3.9 backtracking; D3.11 answers you keep; 12.12 graphs.",
+        "**Next:** the harder half of the ladder on the Katas page. In a track, this solver behind a web page (T1) or a window (T2) is a good project of your own.",
+        "**AQA:** 4.4.4.5 intractable problems and heuristics; 4.2.5.1 graphs; 4.4.1.1 problem-solving."
+      ] },
+      page("Good practice"),
+      { ul: [
+        "Work in this order: the checker, the order, greedy, the search, the cuts. Each one is tested before the next begins.",
+        "Run the checker on every timetable your solver prints, for as long as you are changing it.",
+        "Count tries, not seconds: the number is the same on every computer, and it shows at once whether a cut works.",
+        "Say in one sentence why a cut never throws away a solution. If you cannot, it probably does."
+      ] },
+      page("Practise"),
+      { ul: [
+        "**Task 1, *The order*:** which session when at the earliest, or the circle that makes it impossible.",
+        "**Task 2, *First come, first served*:** the greedy timetable, and who is left over.",
+        "**Task 3, *Until nothing clashes*:** the search, inside a budget of 20,000 tries.",
+        "All three read the same kind of line: name, teacher, group, and what it needs."
+      ] },
+      page("Quick reference"),
+      run("qr", "the skeleton of every search like this", C`int[][] can = { [1, 2, 3], [1, 2], [1] };
+var slotOf = new Dictionary<int, int>();
+Console.WriteLine(Place(0) ? string.Join(" ", slotOf.Values) : "none");
+
+bool Place(int i)
+{
+    if (i == can.Length) return true;             // done
+    foreach (int k in can[i])                     // each choice
+    {
+        if (slotOf.ContainsValue(k)) continue;    // allowed?
+        slotOf[i] = k;                            // place
+        if (Place(i + 1)) return true;            // deeper
+        slotOf.Remove(i);                         // take back
+    }
+    return false;                                 // nothing works here
+}`),
+      { ul: [
+        "Earliest slot: 1 + the largest earliest of what it needs. Latest: 1 less than the smallest latest of what needs it.",
+        "Greedy: the first slot that fits, and never look back.",
+        "Search: place, go deeper, take back.",
+        "Cuts: count first, stay inside the window, the hardest first."
+      ] },
+      { table: { head: ["Problem", "Means", "Page"], rows: [
+        ["CS1612", "a struct or tuple in a list, changed in place", "Pitfalls"],
+        ["KeyNotFoundException", "a needed session has no slot yet", "Pitfalls"],
+        ["\"no timetable\", but there is one", "something was not taken back", "Pitfalls"],
+        ["over budget", "dead ends are seen too late", "Variations"]
+      ] } }
+    ],
+    practice: {
+      predict: [
+        { id: "p1", src: C`var needs = new (string Name, string[] Needs)[]
+    { ("a", []), ("b", ["a"]), ("c", []), ("d", ["b", "c"]), ("e", ["c"]) };
+var slot = new Dictionary<string, int>();
+foreach (var (name, before) in needs)
+    slot[name] = before.Select(n => slot[n] + 1).DefaultIfEmpty(1).Max();
+Console.WriteLine(string.Join(" ", slot.Values));`, why: "d waits for b (slot 2) and c (slot 1): the later one decides, so 3. e only waits for c.", concepts: ["timetable-order"] },
+        { id: "p2", src: C`string[] teacher = { "ana", "ana", "ben", "ana", "ben" };
+var slots = new List<List<string>>();
+foreach (string t in teacher)
+{
+    var free = slots.FirstOrDefault(s => !s.Contains(t) && s.Count < 2);
+    if (free is null) slots.Add(free = new List<string>());
+    free.Add(t);
+}
+Console.WriteLine(string.Join(" | ", slots.Select(s => string.Join(" ", s))));`, why: "The third session goes back to slot 1, which has room and no ben. The last one finds slot 2 with ana alone.", concepts: ["timetable-greedy"] },
+        { id: "p3", src: C`int[][] can = { [1, 2], [2, 3], [1] };
+int[] slot = new int[3];
+Place(0);
+
+bool Place(int i)
+{
+    if (i == 3) return true;
+    foreach (int k in can[i])
+    {
+        if (slot[..i].Contains(k)) continue;
+        slot[i] = k;
+        Console.Write($"{"abc"[i]}{k} ");
+        if (Place(i + 1)) return true;
+    }
+    Console.Write("back ");
+    return false;
+}`, why: "c needs slot 1. With a in 1, both places for b fail; then a moves to 2, b to 3, and c fits.", concepts: ["timetable-search"] }
+      ],
+      fill: [
+        { id: "f1", q: "Three slots; b needs a, c needs b. Fill the gap so that latest[i] is the last slot that still leaves room.", src: C`int[] needs = { -1, 0, 1 };
+int[] latest = { 3, 3, 3 };
+for (int i = 2; i >= 0; i--)
+    if (needs[i] >= 0) latest[needs[i]] = Math.Min(latest[needs[i]], @@);
+Console.WriteLine(string.Join(" ", latest));`, out: "1 2 3", answer: "latest[i] - 1", concepts: ["search-cuts"] },
+        { id: "f2", q: "Fill the gap so that a failed choice is taken back.", src: C`int[][] can = { [1, 2, 3], [1, 3], [1], [3, 4] };
+var taken = new HashSet<int>();
+Console.WriteLine(Place(0) ? "found" : "none");
+
+bool Place(int i)
+{
+    if (i == can.Length) return true;
+    foreach (int k in can[i])
+    {
+        if (!taken.Add(k)) continue;
+        if (Place(i + 1)) return true;
+        @@;
+    }
+    return false;
+}`, out: "found", answer: "taken.Remove(k)", concepts: ["timetable-search"] }
+      ],
+      bug: [
+        { id: "b1", q: "Two rooms, and all three sessions have different teachers. The greedy pass should print 1 1 2.", src: C`string[] teacher = { "ana", "ben", "cem" };
+int[] slot = new int[3];
+for (int i = 0; i < 3; i++)
+{
+    int k = 1;
+    while (Enumerable.Range(0, i).Any(j => slot[j] == k && teacher[j] == teacher[i])) k++;
+    slot[i] = k;
+}
+Console.WriteLine(string.Join(" ", slot));`, out: "1 1 2", fixedText: "prints 1 1 2", why: "Only teachers are checked. A slot is also closed when it already holds as many sessions as there are rooms: test slot.Count(x => x == k) >= 2 as well.", concepts: ["timetable-greedy"] },
+        { id: "b2", q: "Five sessions, one teacher, four slots. It should see this before the search: 0 tries.", src: C`string[] teacher = { "ana", "ana", "ana", "ana", "ana" };
+int slots = 4, tries = 0;
+var taken = new HashSet<int>();
+if (teacher.Length > slots * 2) Console.WriteLine("too many sessions");
+else Place(0);
+Console.WriteLine($"{tries} tries");
+
+bool Place(int i)
+{
+    if (i == teacher.Length) return true;
+    for (int k = 1; k <= slots; k++)
+    {
+        tries++;
+        if (!taken.Add(k)) continue;
+        if (Place(i + 1)) return true;
+        taken.Remove(k);
+    }
+    return false;
+}`, out: "0 tries", fixedText: "prints 0 tries", cases: [{ stdin: "", out: "0 tries" }], why: "The test compares all sessions with slots times rooms. Count for each teacher: teacher.CountBy(t => t).Any(c => c.Value > slots) means that there is no timetable.", concepts: ["search-cuts"] }
+      ]
+    },
+    flashcards: [
+      ["Which known problem is \"give slots so that clashing sessions differ\"?", "Graph colouring: sessions are vertices, clashes are edges, slots are colours."],
+      ["How do you work out the earliest slot of a session?", "One more than the largest earliest slot of the sessions it needs; 1 if it needs none."],
+      ["How do you work out the latest slot of a session?", "One less than the smallest latest slot of the sessions that need it; otherwise the last slot."],
+      ["Why may a greedy timetable leave a session over although a full timetable exists?", "It never takes a choice back, and an early choice can block a later session."],
+      ["Which three steps does backtracking repeat for each choice?", "Place it, go deeper, and take it back if the deeper call fails."],
+      ["When may a solver say \"there is no timetable\"?", "After a complete search, or after a counting argument. Never after a greedy pass."],
+      ["What is a cut in a search?", "A test that shows early that a branch cannot lead to a solution, so it is not entered."],
+      ["Why place the session with the fewest possible slots first?", "It leaves the least choice, so dead ends show near the top of the search."],
+      ["What does a search do that forgets to take a choice back?", "It wrongly reports that nothing works; it does not crash."],
+      ["Why write the checker before the solver?", "It tells you, independently of how a timetable was made, whether it is right."]
+    ],
+    quiz: [
+      { q: "ana teaches 5 sessions and there are 4 slots. What should the solver do?", opts: ["search, since greedy may be wrong", "say at once that there is no timetable", "put the busiest session of ana first", "raise its budget and search longer"], ans: 1, why: "Five sessions of one teacher need five different slots; counting proves it without any search." },
+      { q: "There are 6 slots. d needs c, c needs b, and nothing needs d. What is the latest slot of b?", opts: ["3", "4", "5", "6"], ans: 1, why: "d can be in 6, so c at the latest in 5 and b in 4." },
+      { q: "A search with a cut finds **no** timetable, and without the cut it finds one. What do you know?", opts: ["the cut throws away real solutions", "the budget of the search was too small", "the sessions were in a different order", "the checker accepts a wrong timetable"], ans: 0, why: "A correct cut only skips branches without solutions, so both searches must agree on whether one exists." },
+      { q: "You change the order in which sessions are placed. What can **not** change?", opts: ["which timetable is found first", "the number of tries it takes", "whether a timetable is found at all", "the slot that a session gets"], ans: 2, why: "The search tries every combination in any order, so the existence of a solution stays the same." },
+      { q: "In `Place`, why is `return false` at the end not an error?", opts: ["the caller then tries its next slot", "it only happens when the input is empty", "the next call of Place overwrites it", "the search starts again from the top"], ans: 0, why: "False tells the session before that its choice left no way on, so it takes that choice back." }
+    ]
+  });
+  K.add({ tasks: {
+    "D3.16-order": { lesson: "D3.16", title: "The order", tier: "core", minutes: 30, concepts: ["timetable-order"],
+      statement: ["Task 1 of 3. Read sessions, one on each line, until an empty line: `name teacher group needs`. `needs` is a list of names with commas and no spaces, or `-`.", "Put the sessions in an order in which each comes after everything it needs. Whenever several are ready, take the one that stands **first in the input**. Print each as its name and its **earliest** slot.", "End with `at least N slots`, N being the largest earliest slot. If some sessions can never be ready, print the ones that can, and then `cannot order:` and the others in the order of the input."],
+      starter: C`var all = new List<Session>();
+string? line;
+while ((line = Console.ReadLine()) is not null && line != "")
+{
+    string[] p = line.Split(' ');
+    all.Add(new Session(p[0], p[1], p[2], p[3] == "-" ? [] : p[3].Split(',')));
+}
+var earliest = new Dictionary<string, int>();    // the sessions that are in the order already
+
+${SESSION}
+`,
+      examples: [{ stdin: "show mia blue games,maps\nmaps tom red intro\ngames tom blue -\nintro mia red -\nquiz raj red maps", out: "games 1\nintro 1\nmaps 2\nshow 3\nquiz 3\nat least 3 slots" }, { stdin: "a ana red c\nb ben red -\nc ana blue d\nd cem red a,b", out: "b 1\ncannot order: a c d" }],
+      hidden: [{ stdin: "solo ana red -", out: "solo 1\nat least 1 slots" }, { stdin: "x ana red x", out: "cannot order: x" }, { stdin: "talk ana red -\ndraw ana blue -\ncode ben red -\ntest ben blue code\ndemo ana red test", out: "talk 1\ndraw 1\ncode 1\ntest 2\ndemo 3\nat least 3 slots" }, { stdin: "e t g d\nd t g c\nc t g b\nb t g a\na t g -", out: "a 1\nb 2\nc 3\nd 4\ne 5\nat least 5 slots" }],
+      hints: ["Ready means: not in earliest yet, and every name in Needs is. Look for the first ready session, again and again, until there is none.", "var next = all.FirstOrDefault(s => !earliest.ContainsKey(s.Name) && s.Needs.All(earliest.ContainsKey)); null means that you are finished or stuck.", "Its slot is next.Needs.Select(n => earliest[n] + 1).DefaultIfEmpty(1).Max(). At the end, the sessions that are not in earliest are the ones that cannot be ordered."],
+      answer: C`var all = new List<Session>();
+string? line;
+while ((line = Console.ReadLine()) is not null && line != "")
+{
+    string[] p = line.Split(' ');
+    all.Add(new Session(p[0], p[1], p[2], p[3] == "-" ? [] : p[3].Split(',')));
+}
+var earliest = new Dictionary<string, int>();    // the sessions that are in the order already
+
+while (all.FirstOrDefault(s => !earliest.ContainsKey(s.Name) && s.Needs.All(earliest.ContainsKey)) is Session next)
+{
+    int slot = next.Needs.Select(n => earliest[n] + 1).DefaultIfEmpty(1).Max();
+    earliest[next.Name] = slot;
+    Console.WriteLine($"{next.Name} {slot}");
+}
+var stuck = all.Where(s => !earliest.ContainsKey(s.Name)).Select(s => s.Name).ToList();
+Console.WriteLine(stuck.Count > 0
+    ? $"cannot order: {string.Join(" ", stuck)}"
+    : $"at least {earliest.Values.Max()} slots");
+
+${SESSION}` },
+    "D3.16-greedy": { lesson: "D3.16", title: "First come, first served", tier: "core", minutes: 30, concepts: ["timetable-greedy"],
+      statement: ["Task 2 of 3. The first line holds the number of slots and of rooms. Then come the sessions as in task 1, already in an order in which each comes after what it needs.", "Go through them once. Put each into the **first** slot that fits: later than every session it needs, fewer than `rooms` sessions in it, nobody with the same teacher, nobody with the same group. A session whose need was not placed cannot be placed either.", "Print each slot with its sessions in the order of the input, or `-` if it is empty. Then print `all placed`, or `not placed:` and the names. The starter reads the input."],
+      starter: READ + C`
+
+// place each session once
+
+${SHOW}
+
+${SESSION}
+`,
+      examples: [{ stdin: "3 2\nintro mia red -\nloops mia red intro\ngames tom blue -\nmaps tom red intro\nshow mia blue games", out: "1: intro games\n2: loops\n3: maps show\nall placed" }, { stdin: "3 2\ntalk ana red -\ndraw ana blue -\ncode ben red -\ntest ben blue code\ndemo ana red test", out: "1: talk\n2: draw code\n3: test\nnot placed: demo" }],
+      hidden: [{ stdin: "2 1\na ana red -\nb ben blue -\nc cem green -\nd dan pink c", out: "1: a\n2: b\nnot placed: c d" }, { stdin: "4 3\na ana red -", out: "1: a\n2: -\n3: -\n4: -\nall placed" }, { stdin: "3 3\ntalk ana red -\ndraw ana blue -\ncode ben red -\ntest ben blue code\ndemo ana red test", out: "1: talk\n2: draw code\n3: test\nnot placed: demo" }],
+      hints: ["Write bool Fits(Session s, int k) with the four rules, and use it in a loop over k from 1 to slots.", "The needs: s.Needs.All(n => slotOf.TryGetValue(n, out int at) && at < k). The sessions already in slot k: all.Where(o => slotOf.GetValueOrDefault(o.Name) == k); a session with no slot gives 0.", "for each s: int k = 1; while (k <= slots && !Fits(s, k)) k++; if (k <= slots) slotOf[s.Name] = k; else notPlaced.Add(s.Name);"],
+      answer: READ + C`
+
+var notPlaced = new List<string>();
+foreach (var s in all)
+{
+    int k = 1;
+    while (k <= slots && !Fits(s, k)) k++;
+    if (k <= slots) slotOf[s.Name] = k;
+    else notPlaced.Add(s.Name);
+}
+
+${SHOW}
+Console.WriteLine(notPlaced.Count == 0 ? "all placed" : $"not placed: {string.Join(" ", notPlaced)}");
+
+${FITS}
+
+${SESSION}` },
+    "D3.16-solve": { lesson: "D3.16", title: "Until nothing clashes", tier: "stretch", minutes: 45, concepts: ["timetable-search", "search-cuts"],
+      statement: ["Task 3 of 3. The input is that of task 2, but now every session must be placed. Search with **backtracking**: take the sessions in the order of the input, and for each try the slots from the lowest up. So the answer is the first complete timetable in that order. Print its slots as in task 2, or `no timetable`.", "Budget: add 1 to `tries` for each session you test in a slot. Then print `within budget` when `tries` is at most 20,000, otherwise `over budget`. The plain search finds the last timetables only after hundreds of thousands of tries. Work out the **latest** slot of each session first, and never try a later one."],
+      starter: READ + C`
+int tries = 0;
+
+bool found = false;    // your search
+
+if (!found) Console.WriteLine("no timetable");
+else
+${SHOW}
+Console.WriteLine(tries <= 20_000 ? "within budget" : "over budget");
+
+${SESSION}
+`,
+      examples: [{ stdin: "3 2\ntalk ana red -\ndraw ana blue -\ncode ben red -\ntest ben blue code\ndemo ana red test", out: "1: draw code\n2: talk test\n3: demo\nwithin budget" }, { stdin: "2 2\na ana red -\nb ana blue -\nc ana green -", out: "no timetable\nwithin budget" }],
+      hidden: [{ stdin: "4 2\na ana red -\nb ben blue a\nc ana red b\nd ben blue c\ne ana red d", out: "no timetable\nwithin budget" }, { stdin: "3 2\nintro mia red -\nloops mia red intro\ngames tom blue -\nmaps tom red intro\nshow mia blue games", out: "1: intro games\n2: loops\n3: maps show\nwithin budget" }, { stdin: "2 1\na ana red -\nb ben blue -", out: "1: a\n2: b\nwithin budget" }, { stdin: FAIR, out: "1: plan free1 free2\n2: opening build free3\n3: check free4 free5\n4: mend free6 free7\n5: paint\n6: pack\n7: ship\n8: sell\nwithin budget" }],
+      rules: [uses(/tries\s*(\+\+|\+=)|\+\+\s*tries/, "Count each session tested in a slot in tries."), uses(/\.Remove\s*\(|=\s*(0|-1)\s*;/, "Take a session out again when the rest does not work out.", "undo")],
+      hints: ["bool Place(int i): true when i == all.Count; for each slot k: tries++; if Fits(all[i], k), store the slot, and if (Place(i + 1)) return true; then slotOf.Remove(all[i].Name). After the loop return false. Fits is that of task 2.", "The latest slots: var latest = all.ToDictionary(s => s.Name, s => slots); then go through all from the last to the first, and for each need n: latest[n] = Math.Min(latest[n], latest[s.Name] - 1).", "In Place let k run from 1 to latest[all[i].Name], not to slots. If a chain is too long, some latest slot is 0 and the search ends at once."],
+      answer: READ + C`
+int tries = 0;
+
+var latest = all.ToDictionary(s => s.Name, s => slots);
+for (int i = all.Count - 1; i >= 0; i--)
+    foreach (string need in all[i].Needs)
+        latest[need] = Math.Min(latest[need], latest[all[i].Name] - 1);
+
+bool found = Place(0);
+
+if (!found) Console.WriteLine("no timetable");
+else
+${SHOW}
+Console.WriteLine(tries <= 20_000 ? "within budget" : "over budget");
+
+bool Place(int i)
+{
+    if (i == all.Count) return true;
+    Session s = all[i];
+    for (int k = 1; k <= latest[s.Name]; k++)
+    {
+        tries++;
+        if (!Fits(s, k)) continue;
+        slotOf[s.Name] = k;
+        if (Place(i + 1)) return true;
+        slotOf.Remove(s.Name);
+    }
+    return false;
+}
+
+${FITS}
+
+${SESSION}` }
+  }, cards: {
+    "uD316-earliest": { title: "The earliest slot", lesson: "D3.16", concepts: ["timetable-order"], kind: "write",
+      vary: function (r, n) {
+        var zero = n % 2 === 1, what = pick(r, ["Lessons", "Jobs", "Courses"]), base = zero ? 0 : 1;
+        var lev = function (l) { var m = {}; return l.split(" ").map(function (p) { var q = p.split(":"); m[q[0]] = q[1] ? 1 + Math.max.apply(null, q[1].split(",").map(function (x) { return m[x]; })) : base; return q[0] + m[q[0]]; }).join(" "); };
+        var rnd = "a:"; "bcdef".split("").forEach(function (c, i) { var bs = "abcde".slice(0, i + 1).split("").filter(function () { return r(3) === 0; }); rnd += " " + c + ":" + bs.join(","); });
+        var head = "var needs = (Console.ReadLine() ?? \"\").Split(' ').Select(p => p.Split(':'))\n    .Select(p => (Name: p[0], Needs: p[1].Split(',', StringSplitOptions.RemoveEmptyEntries))).ToList();\nvar slot = Earliest(needs);\nConsole.WriteLine(string.Join(\" \", needs.Select(n => $\"{n.Name}{slot[n.Name]}\")));\n";
+        return { prompt: what + " come in an order in which each stands after what it needs. Write `static Dictionary<string, int> Earliest(List<(string Name, string[] Needs)> needs)`: the earliest slot of each, the first slot being number " + base + ". The starter reads `a: b:a c:a,b` and calls it.",
+          label: what + ", first slot " + base, params: [String(base)],
+          starter: head,
+          cases: ["a: b:a c:a,b", "a: b: c:", rnd, "a: b:a c:b d:a e:d,c"].map(function (l) { return { stdin: l, out: lev(l) }; }),
+          rules: [{ id: "sig", test: function (s) { return /static\s+Dictionary<\s*string\s*,\s*int\s*>\s+Earliest\s*\(/.test(s); }, msg: "Write static Dictionary<string, int> Earliest(…)." }],
+          hint: "In the given order: " + base + " when nothing is needed, otherwise one more than the largest slot of its needs, which are done already.",
+          answer: head + "\nstatic Dictionary<string, int> Earliest(List<(string Name, string[] Needs)> needs)\n{\n    var slot = new Dictionary<string, int>();\n    foreach (var (name, before) in needs)\n        slot[name] = before.Select(b => slot[b] + 1).DefaultIfEmpty(" + base + ").Max();\n    return slot;\n}" };
+      } },
+    "uD316-greedy": { title: "The first slot that fits", lesson: "D3.16", concepts: ["timetable-greedy"], kind: "predict",
+      vary: function (r) {
+        var t = []; for (var i = 0; i < 5; i++) t.push(pick(r, ["ana", "ben", "cem"]));
+        var rooms = 2 + r(2);
+        return { prompt: "What does this print?", label: "five sessions, " + rooms + " rooms", params: [],
+          src: "string[] teacher = { \"" + t.join("\", \"") + "\" };\nint rooms = " + rooms + ";\nint[] slot = new int[5];\nfor (int i = 0; i < 5; i++)\n{\n    int k = 1;\n    while (slot.Count(x => x == k) >= rooms\n        || Enumerable.Range(0, i).Any(j => slot[j] == k && teacher[j] == teacher[i])) k++;\n    slot[i] = k;\n}\nConsole.WriteLine(string.Join(\" \", slot));",
+          hint: "For each session start at slot 1. Skip a slot that is full or has the same teacher." };
+      } },
+    "uD316-search": { title: "Follow the search", lesson: "D3.16", concepts: ["timetable-search"], kind: "predict",
+      vary: function (r) {
+        var can = pick(r, [[[1, 2], [1, 3], [1]], [[1, 2, 3], [1, 2], [1]], [[2, 1], [2], [1, 3]], [[1, 2], [1], [2]], [[1, 3], [2, 3], [3, 1]], [[3, 2], [3], [1, 2]], [[1, 2], [2, 3], [2, 1]]]);
+        var abc = pick(r, ["abc", "xyz", "pqr"]);
+        return { prompt: "What does this print?", label: "three sessions, all in different slots", params: [],
+          src: "int[][] can = { [" + can.map(function (c) { return c.join(", "); }).join("], [") + "] };\nint[] slot = new int[3];\nConsole.WriteLine(Place(0) ? \"found\" : \"none\");\n\nbool Place(int i)\n{\n    if (i == 3) return true;\n    foreach (int k in can[i])\n    {\n        if (slot[..i].Contains(k)) continue;\n        slot[i] = k;\n        Console.Write($\"{\"" + abc + "\"[i]}{k} \");\n        if (Place(i + 1)) return true;\n    }\n    Console.Write(\"back \");\n    return false;\n}",
+          hint: "A slot taken by an earlier session is skipped and prints nothing. When no slot is left it prints back, and the session before goes on to its next slot." };
+      } },
+    "uD316-cuts": { title: "The latest slot", lesson: "D3.16", concepts: ["search-cuts"], kind: "predict",
+      vary: function (r) {
+        var slots = 4 + r(4), needs = [-1, r(2) - 1, 0, 0, 0]; needs[2] = r(2); needs[3] = r(3); needs[4] = r(4);
+        return { prompt: "`needs[i]` is the session that i needs, or -1. What does this print?", label: "five sessions, " + slots + " slots", params: [],
+          src: "int[] needs = { " + needs.join(", ") + " };\nint[] latest = new int[5];\nArray.Fill(latest, " + slots + ");\nfor (int i = 4; i >= 0; i--)\n    if (needs[i] >= 0)\n        latest[needs[i]] = Math.Min(latest[needs[i]], latest[i] - 1);\nConsole.WriteLine(string.Join(\" \", latest));",
+          hint: "Go from the last session to the first. Each pushes the one it needs to at least one slot earlier than itself." };
+      } }
+  } });
 })();
