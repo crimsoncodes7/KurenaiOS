@@ -549,4 +549,168 @@
       [3, 3, "A weather model divides the country into squares with sides of 10 km. A scientist suggests squares with sides of 1 km. State how many times as many squares there would be, and explain one advantage and one disadvantage of the change.", ["100 times as many (1)", "Advantage: more detail, so the results can be more accurate (1)", "Disadvantage: more data to store and process, so it takes longer to run (1)"], { arch: "cs.automation" }]
     ]
   };
+
+  /* ================= 4.4.2.1 Finite state machines ================= */
+  /* a state transition diagram: nodes [name, x, y, "s" start and/or "a" accepting, radius], edges
+     [from, to, label, bend or the side of a self-loop] */
+  function fsm(w, h, nodes, edges) {
+    return { w: w, h: h, items: nodes.map(function (n) {
+      var o = { node: n[0], at: [n[1], n[2]], r: n[4] || 18 };
+      if (/a/.test(n[3] || "")) o.shape = "double";
+      if (/s/.test(n[3] || "")) o.start = "w";
+      return o;
+    }).concat(edges.map(function (e) {
+      var o = { edge: [e[0], e[1]], label: e[2], dir: true };
+      if (e[0] === e[1]) o.loop = e[3] || "n"; else if (e[3]) o.bend = e[3];
+      return o;
+    })) };
+  }
+  L["4.4.2.1"] = {
+    archetypes: [
+      { id: "cs.fsm",
+        rules: ["Start at the arrow that comes from nowhere. Follow one transition for each symbol and write the state after each.",
+          "Accepted means the machine is in an accepting state (double circle) when the input ENDS. Passing through one is not enough.",
+          "A state transition table has one row for each pair of current state and input, giving the new state.",
+          "To describe a language, say what the string starts with, what may repeat in the middle and how it ends.",
+          "Meaning of a state: say what has been read so far, in the words of the context."],
+        traps: [{ text: "Accepting a string because the path touched a double circle on the way. Only the state at the end counts." }],
+        variations: [
+          { v: "A", t: "Accepted or not, and which language", m: 3,
+            fig: fsm(430, 200, [["P", 80, 100, "s"], ["Q", 215, 100, ""], ["R", 350, 100, "a"]], [["P", "P", "b", "n"], ["P", "Q", "a"], ["Q", "Q", "a", "n"], ["Q", "R", "b", 26], ["R", "Q", "a", 26], ["R", "P", "b", 122]]),
+            q: "The alphabet of this FSM is a and b.\n\n(a) State whether each string is accepted: `ab`, `abb`, `babab`, `aabba`. **[2 marks]**\n\n(b) Describe the language that the FSM accepts. **[1 mark]**",
+            steps: [["(a) `ab` is accepted (P, Q, R). `abb` is not (P, Q, R, P): it passes through R but ends in P.", "MP1", "Two strings correct"],
+              ["`babab` is accepted (P, P, Q, R, Q, R). `aabba` is not (P, Q, Q, R, P, Q).", "MP2", "All four correct"],
+              ["(b) All strings of a's and b's that end in `ab`.", "MP3", "A. \"the last two symbols are a then b\". R. \"strings that contain ab\""]] },
+          { v: "B", t: "Complete the state transition table", m: 3,
+            ctx: "The FSM reads a binary number, starting with the most significant bit.\n\n| Current state | Input | New state |\n|---|---|---|\n| S0 | 0 |  |\n| S0 | 1 |  |\n| S1 | 0 |  |\n| S1 | 1 |  |\n| S2 | 0 |  |\n| S2 | 1 |  |",
+            fig: fsm(430, 165, [["S0", 80, 100, "sa"], ["S1", 215, 100, ""], ["S2", 350, 100, ""]], [["S0", "S0", "0", "n"], ["S0", "S1", "1", 26], ["S1", "S0", "1", 26], ["S1", "S2", "0", 26], ["S2", "S1", "0", 26], ["S2", "S2", "1", "n"]]),
+            q: "Complete the state transition table, and state whether 10110 is accepted.",
+            steps: [["S0 with 0 goes to S0, S0 with 1 goes to S1, S1 with 0 goes to S2.", "MP1", "Half the table"],
+              ["S1 with 1 goes to S0, S2 with 0 goes to S1, S2 with 1 goes to S2.\n\n| Current state | Input | New state |\n|---|---|---|\n| S0 | 0 | S0 |\n| S0 | 1 | S1 |\n| S1 | 0 | S2 |\n| S1 | 1 | S0 |\n| S2 | 0 | S1 |\n| S2 | 1 | S2 |", "MP2", "All six rows"],
+              ["Not accepted: S0, S1, S2, S2, S2, S1 ends in S1, which is not an accepting state.", "MP3", "10110 is 22. The machine accepts the multiples of 3; 10101, which is 21, is accepted"]] },
+          { v: "C", t: "What a state means", m: 3,
+            ctx: "The FSM checks a gym locker code, which must be one letter followed by two or three digits. Any symbol that is not shown on a transition from a state takes the machine to W5, which it never leaves.",
+            fig: fsm(560, 130, [["W0", 70, 70, "s"], ["W1", 170, 70, ""], ["W2", 270, 70, ""], ["W3", 370, 70, "a"], ["W4", 480, 70, "a"]], [["W0", "W1", "letter"], ["W1", "W2", "digit"], ["W2", "W3", "digit"], ["W3", "W4", "digit"]]),
+            q: "(a) State what it means if the FSM reaches W5. **[1 mark]**\n\n(b) State what it means if the input ends while the FSM is in W2. **[1 mark]**\n\n(c) The gym now also wants codes of one letter and four digits. State what must be added to the FSM. **[1 mark]**",
+            steps: [["(a) The input is not a valid locker code: it has a wrong or an extra symbol, and nothing that follows can put it right.", "MP1", "\"An error\" alone is too vague: say it about the code"],
+              ["(b) The code is too short: a letter and only one digit have been read, so it is not valid.", "MP2", "W2 is not an accepting state"],
+              ["(c) A new accepting state, with a transition for a digit from W4 to it.", "MP3", "The state and the transition are both needed"]] },
+          { v: "D", t: "From a table to a language", m: 3,
+            ctx: "T0 is the start state and T2 is the only accepting state.\n\n| Current state | Input | New state |\n|---|---|---|\n| T0 | a | T1 |\n| T0 | b | T3 |\n| T1 | a | T2 |\n| T1 | b | T1 |\n| T2 | a | T3 |\n| T2 | b | T3 |\n| T3 | a | T3 |\n| T3 | b | T3 |",
+            q: "Describe, in words, the strings that the FSM accepts, and state the purpose of T3.",
+            steps: [["The string starts with one a and ends with one a.", "MP1", "T0 to T1 on a, T1 to T2 on a"],
+              ["Between them there are zero or more b's (and nothing else).", "MP2", "T1 loops on b. As a regular expression: `ab*a`"],
+              ["T3 is a trap state: once the string cannot be accepted the machine goes there, and it never leaves.", "MP3", "A. dead state // sink"]] }
+        ] },
+      { id: "cs.fsm-draw", title: "Draw an FSM for a described language", match: "draw.{0,40}(fsm|finite state|transition diagram)|complete.{0,30}transition diagram",
+        rules: ["Decide what the machine must remember. Each different thing to remember is one state.",
+          "Mark the start state with an arrow and each accepting state with a double circle.",
+          "Give every state one transition for EVERY symbol of the alphabet. Use a trap state for \"can never be accepted now\".",
+          "If the empty string is allowed, the start state is an accepting state.",
+          "Test your machine with two strings that should be accepted and two that should not."],
+        traps: [{ text: "Leaving out what happens to a wrong symbol. Without a trap state or a statement that missing transitions reject, the diagram is not complete." }],
+        variations: [
+          { v: "A", t: "No two 1s together", m: 3,
+            q: "Draw a state transition diagram for an FSM with the alphabet 0 and 1 that accepts exactly the strings in which there are never two 1s next to each other. The empty string is accepted.",
+            steps: [["Start state A (accepting): the last symbol was not a 1. It stays in A on 0 and goes to B on 1.", "MP1", "What must be remembered: was the last symbol a 1?"],
+              ["B (accepting): the last symbol was a 1. It goes back to A on 0.", "MP2", "Both are accepting states"],
+              ["On 1, B goes to a trap state C, which is not accepting and loops on 0 and 1.", "MP3", "The whole machine", fsm(430, 160, [["A", 80, 95, "sa"], ["B", 215, 95, "a"], ["C", 350, 95, ""]], [["A", "A", "0", "n"], ["A", "B", "1", 26], ["B", "A", "0", 26], ["B", "C", "1"], ["C", "C", "0, 1", "n"]])]] },
+          { v: "B", t: "Starts with one symbol, ends with another", m: 4,
+            q: "Draw a state transition diagram for an FSM with the alphabet 0 and 1 that accepts exactly the strings that start with 1 and end with 0.",
+            steps: [["From the start state S0, 1 goes to a new state S1 and 0 goes to a trap state.", "MP1", "The first symbol decides"],
+              ["The trap state S3 loops on 0 and 1 and is not accepting.", "MP2", "A string that starts with 0 can never be accepted"],
+              ["S1 (last symbol 1) loops on 1 and goes to S2 on 0.", "MP3", "S1 is not accepting"],
+              ["S2 (last symbol 0) is the only accepting state; it loops on 0 and goes back to S1 on 1.", "MP4", "The whole machine", fsm(430, 235, [["S0", 80, 95, "s"], ["S1", 215, 95, ""], ["S2", 350, 95, "a"], ["S3", 215, 195, ""]], [["S0", "S1", "1"], ["S0", "S3", "0", -20], ["S1", "S1", "1", "n"], ["S1", "S2", "0", 26], ["S2", "S1", "1", 26], ["S2", "S2", "0", "n"], ["S3", "S3", "0, 1", "e"]])]],
+            trap: "Making S2 a dead end. After 10 the string can go on: 101 is not accepted but 1010 is." },
+          { v: "C", t: "Count in a circle", m: 3,
+            q: "An FSM with the alphabet x and y must accept exactly the strings whose length is a multiple of 3, including the empty string. State how many states are needed, and draw the state transition diagram.",
+            steps: [["3 states: the length so far leaves a remainder of 0, 1 or 2 when it is divided by 3.", "MP1", "An FSM cannot remember the whole length, only the remainder"],
+              ["The start state (remainder 0) is the only accepting state.", "MP2", "It accepts the empty string"],
+              ["Both x and y move to the next state, and the last goes back to the first.", "MP3", "Every state has a transition for x and for y", fsm(430, 170, [["E", 80, 70, "sa"], ["F", 215, 70, ""], ["G", 350, 70, ""]], [["E", "F", "x, y"], ["F", "G", "x, y"], ["G", "E", "x, y", 80]])]] },
+          { v: "D", t: "Complete a partial machine", m: 3,
+            ctx: "The FSM must accept every string of 0s and 1s that contains `010`. Three transitions are missing.\n\n| Current state | Input | New state |\n|---|---|---|\n| Q1 | 0 |  |\n| Q2 | 1 |  |\n| Q3 | 0 or 1 |  |",
+            fig: fsm(560, 130, [["Q0", 80, 90, "s"], ["Q1", 210, 90, ""], ["Q2", 340, 90, ""], ["Q3", 470, 90, "a"]], [["Q0", "Q0", "1", "n"], ["Q0", "Q1", "0"], ["Q1", "Q2", "1"], ["Q2", "Q3", "0"]]),
+            q: "Complete the table to show the missing transitions.",
+            steps: [["Q1 with 0 stays in Q1.", "MP1", "The new 0 can still be the first 0 of `010`"],
+              ["Q2 with 1 goes to Q0.", "MP2", "The last symbols are 011: nothing useful is left"],
+              ["Q3 with 0 or 1 stays in Q3.", "MP3", "`010` has been found, so anything may follow"]],
+            trap: "Sending Q1 back to Q0 on a 0 throws away a 0 that counts: 0010 contains 010 but would be rejected." }
+        ] },
+      { id: "cs.mealy", title: "FSMs with output: Mealy machines", match: "mealy|with outputs?\\b|output.{0,20}(fsm|state machine)",
+        rules: ["Each transition is labelled input / output. The output depends on the current state AND the input.",
+          "Write one output for each input symbol, and keep the state beside it as you go.",
+          "A Mealy machine has no accepting states: its result is the string of outputs.",
+          "Give the table four columns: current state, input, output, new state."],
+        traps: [{ text: "Writing the output of the state you arrive in. In a Mealy machine the output belongs to the transition you have just followed." }],
+        variations: [
+          { v: "A", t: "Follow the machine and say what it does", m: 3,
+            ctx: "The bits of a binary number are given to this Mealy machine one at a time, starting with the LEAST significant bit. The outputs also start with the least significant bit.",
+            fig: fsm(340, 165, [["M0", 100, 95, "s"], ["M1", 250, 95, ""]], [["M0", "M0", "0 / 0", "n"], ["M0", "M1", "1 / 1"], ["M1", "M1", "0 / 1", "n"], ["M1", "M1", "1 / 0", "s"]]),
+            q: "The number 01100 is processed, so the inputs are 0, 0, 1, 1, 0 in that order. State the outputs in order, write them as a binary number, and state what the machine does to a two's complement number.",
+            steps: [["Outputs: 0, 0, 1, 0, 1.", "MP1", "States M0, M0, M0, M1, M1, M1"],
+              ["Written with the most significant bit first: 10100.", "MP2", "The first output is the rightmost bit"],
+              ["It works out the negative of the number (the two's complement).", "MP3", "01100 is 12 and 10100 is −12: copy up to and including the first 1, then swap every bit"]] },
+          { v: "B", t: "A ticket machine", m: 3,
+            ctx: "A ticket costs 30p. The inputs are T (a 10p coin) and W (a 20p coin). The outputs are N (nothing), D (a ticket) and C (a ticket and 10p change).\n\n| Current state | Input | Output | New state |\n|---|---|---|---|\n| 0p | T | N | 10p |\n| 0p | W | N | 20p |\n| 10p | T | N | 20p |\n| 10p | W | D | 0p |\n| 20p | T | D | 0p |\n| 20p | W | C | 0p |",
+            q: "The machine starts in state 0p. State the outputs for the inputs T, T, W, W, T, and explain why the machine needs only three states.",
+            steps: [["N, N, C, …", "MP1", "0p to 10p to 20p, then W pays 40p: a ticket and change"],
+              ["…, N, D.", "MP2", "0p to 20p, then T makes 30p"],
+              ["It has to remember only how much has been paid towards the present ticket: 0p, 10p or 20p. At 30p or more it gives a ticket and starts again.", "MP3", "One state for each amount to remember"]] },
+          { v: "C", t: "Write the table for a detector", m: 4,
+            q: "A Mealy machine with inputs 0 and 1 outputs 1 whenever the present input and the two before it were all 1, and outputs 0 otherwise. For the input 0111101 the output is 0001100. Write the state transition table, with the columns current state, input, output and new state.",
+            steps: [["Three states: A, no 1 just before; B, one 1 just before; C, two or more 1s just before.", "MP1", "What has to be remembered"],
+              ["An input of 0 outputs 0 and goes to A from every state.", "MP2", "The run of 1s is broken"],
+              ["An input of 1 outputs 0 from A (to B) and 0 from B (to C).", "MP3", "Not yet three in a row"],
+              ["An input of 1 from C outputs 1 and stays in C.\n\n| Current state | Input | Output | New state |\n|---|---|---|---|\n| A | 0 | 0 | A |\n| A | 1 | 0 | B |\n| B | 0 | 0 | A |\n| B | 1 | 0 | C |\n| C | 0 | 0 | A |\n| C | 1 | 1 | C |", "MP4", "A fourth 1 in a row also gives 1"]],
+            trap: "Going back to A after the first output of 1. The run 1111 must give two 1s." },
+          { v: "D", t: "With output or without?", m: 2,
+            q: "Explain the difference between what a finite state machine without output gives as its result and what a Mealy machine gives.",
+            steps: [["Without output: whether the whole input is accepted, decided by whether it ends in an accepting state.", "MP1", "One yes or no"],
+              ["Mealy machine: a string of outputs, one produced on each transition, depending on the current state and the input.", "MP2", "It has no accepting states"]] }
+        ] },
+      { id: "cs.fsm-model", title: "Model a system as an FSM", match: "labels? (on|for|of)|represents? (the|a) (mode|state|event)|meter|security system",
+        rules: ["States are the modes that the system can be in; transitions are the events that move it.",
+          "Read the description one sentence at a time and match each event to an arrow.",
+          "An event that leaves the system as it is becomes a loop on that state.",
+          "One event may need several arrows, one from each mode in which it can happen.",
+          "In a labelling question use each label once, and check that none is left over."],
+        traps: [{ text: "Making an event into a state. \"Card scanned\" is something that happens, so it is an arrow; \"waiting for a card\" is a state." }],
+        variations: [
+          { v: "A", t: "Label the diagram", m: 4,
+            ctx: "A hire scooter starts locked. Scanning a valid account unlocks it for riding; scanning an invalid account leaves it locked. While riding, the rider can pause the hire. A paused hire can be resumed, but if it stays paused for 10 minutes the scooter locks. The rider can end the hire only while riding, and then the scooter locks.",
+            fig: fsm(470, 250, [["X", 90, 130, "s"], ["Y", 235, 130, ""], ["Z", 380, 130, ""]], [["X", "X", "A", "n"], ["X", "Y", "B", 26], ["Y", "X", "C", 26], ["Y", "Z", "D", 26], ["Z", "Y", "E", 26], ["Z", "X", "F", 190]]),
+            q: "State which label, A to F or X to Z, represents each of these: riding, paused, end the hire, scan an invalid account, pause the hire, 10 minutes pass, resume the hire, scan a valid account.",
+            steps: [["Riding is Y and paused is Z.", "MP1", "X, the start state, is locked"],
+              ["Scan a valid account is B and scan an invalid account is A.", "MP2", "The invalid scan is the loop: nothing changes"],
+              ["End the hire is C and 10 minutes pass is F.", "MP3", "Both lock the scooter, but from different modes"],
+              ["Pause the hire is D and resume the hire is E.", "MP4", "Opposite directions between Y and Z"]],
+            trap: "C and F both go to X. Look at where each STARTS: the hire can be ended only while riding, so that is C." },
+          { v: "B", t: "Write the transition table from a description", m: 4,
+            ctx: "A kettle is Off, Heating or Warm. Pressing the button when it is Off starts Heating. When the water boils, the kettle changes to Warm. After 20 minutes in Warm it turns Off. Pressing the button when it is Heating or Warm turns it Off.",
+            q: "Write the state transition table for the kettle, with the columns current state, event and new state.",
+            steps: [["Off, press button, Heating.", "MP1", "From the start state"],
+              ["Heating, water boils, Warm.", "MP2", "The water boils only in Heating"],
+              ["Warm, 20 minutes pass, Off.", "MP3", "A timed event"],
+              ["Heating, press button, Off and Warm, press button, Off.\n\n| Current state | Event | New state |\n|---|---|---|\n| Off | press button | Heating |\n| Heating | water boils | Warm |\n| Heating | press button | Off |\n| Warm | press button | Off |\n| Warm | 20 minutes pass | Off |", "MP4", "The same event needs a row for each mode"]] },
+          { v: "C", t: "From a state machine to C#", m: 4,
+            ctx: "A turnstile starts Locked. A coin unlocks it, and a push when it is Unlocked lets one person through and locks it again. A push when it is Locked does nothing, and so does a coin when it is Unlocked.",
+            q: "Write a C# subroutine `Next` that takes the current state and an input (\"coin\" or \"push\"), both strings, and returns the new state.",
+            steps: [["The header takes two strings and returns a string.", "MP1", "State and input in, new state out"],
+              ["Locked with a coin returns Unlocked.", "MP2", "Both the state and the input are tested"],
+              ["Unlocked with a push returns Locked.", "MP3", "The second transition that changes the state"],
+              ["Every other case returns the state unchanged.\n\n```cs\nstatic string Next(string state, string input)\n{\n    if (state == \"Locked\" && input == \"coin\") { return \"Unlocked\"; }\n    if (state == \"Unlocked\" && input == \"push\") { return \"Locked\"; }\n    return state;\n}\n```", "MP4", "The two loops. Inputs push, coin, coin, push, push give Locked, Unlocked, Unlocked, Locked, Locked"]] }
+        ] }
+    ],
+    practice: [
+      [1, 1, "In a state transition diagram, one state has a double circle. State what the double circle shows.", ["It is an accepting state: the input is accepted if the machine is in it when the input ends (1)"], { arch: "cs.fsm" }],
+      [1, 1, "A transition in a Mealy machine is labelled `1 / 0`. State what the 1 and the 0 stand for.", ["1 is the input that causes the transition and 0 is the output it produces (1)"], { arch: "cs.mealy" }],
+      [1, 2, "State whether each string is accepted by the FSM: `yxy`, `xyx`, `xxy`, `yyy`.", ["`yxy` is not accepted and `xyx` is accepted (1)", "`xxy` is accepted and `yyy` is not accepted (1)"], { arch: "cs.fsm", fig: fsm(430, 150, [["A", 80, 95, "s"], ["B", 215, 95, ""], ["C", 350, 95, "a"]], [["A", "A", "y", "n"], ["A", "B", "x"], ["B", "B", "y", "n"], ["B", "C", "x"], ["C", "C", "x, y", "n"]]) }],
+      [2, 3, "The FSM accepts strings of 0s and 1s. Describe the language that it accepts, and state what the machine remembers in state W.", ["Strings with an odd number of 0s (1)", "And an even number of 1s, which includes none (1)", "W: an even number of 0s and an odd number of 1s have been read (1)"], { arch: "cs.fsm", fig: fsm(330, 280, [["U", 90, 70, "s"], ["V", 250, 70, "a"], ["W", 90, 220, ""], ["T", 250, 220, ""]], [["U", "V", "0", 22], ["V", "U", "0", 22], ["U", "W", "1", 22], ["W", "U", "1", 22], ["V", "T", "1", 22], ["T", "V", "1", 22], ["W", "T", "0", 22], ["T", "W", "0", 22]]) }],
+      [2, 3, "A phone is in Loud, Vibrate or Silent mode, and starts in Loud. The side button moves it from Loud to Vibrate, from Vibrate to Silent and from Silent to Loud. The volume-up button moves it to Loud from any mode. Write the state transition table.", ["Side button: Loud to Vibrate, Vibrate to Silent, Silent to Loud (1)", "Volume-up: Vibrate to Loud and Silent to Loud (1)", "Volume-up: Loud to Loud, which is a loop (1)"], { arch: "cs.fsm-model" }],
+      [2, 3, "A Mealy machine adds two binary numbers. At each step the input is one bit from each number, starting with the least significant bits. The state is the carry, which starts at 0. State the outputs, in order, for the inputs 11, 01, 10, 11, 00.", ["0, 0 (1)", "0, 1 (1)", "1, so the outputs in order are 0, 0, 0, 1, 1 (1)"], { arch: "cs.mealy", ctx: "| Carry | Input | Output | New carry |\n|---|---|---|---|\n| 0 | 00 | 0 | 0 |\n| 0 | 01 or 10 | 1 | 0 |\n| 0 | 11 | 0 | 1 |\n| 1 | 00 | 1 | 0 |\n| 1 | 01 or 10 | 0 | 1 |\n| 1 | 11 | 1 | 1 |" }],
+      [3, 4, "Draw a state transition diagram for an FSM with the alphabet a and b that accepts exactly the strings that end in `abb`.", ["Four states, one for each amount of `abb` matched so far (none, a, ab, abb), with the first as the start state and only the last accepting (1)", "a, then b, then b leads from the start state to the accepting state (1)", "From every state, a leads to the state that means \"a\" (1)", "b loops on the start state, and leads from the accepting state back to the start state (1)"], { arch: "cs.fsm-draw", msFig: fsm(560, 215, [["S0", 80, 110, "s"], ["S1", 210, 110, ""], ["S2", 340, 110, ""], ["S3", 470, 110, "a"]], [["S0", "S0", "b", "n"], ["S0", "S1", "a"], ["S1", "S1", "a", "n"], ["S1", "S2", "b", 24], ["S2", "S1", "a", 24], ["S2", "S3", "b"], ["S3", "S1", "a", -110], ["S3", "S0", "b", 165]]) }],
+      [3, 3, "An FSM must accept exactly the strings of a's that contain at least 2 and at most 4 a's. The alphabet is only a. State how many states are needed, which of them are accepting, and what happens on a fifth a.", ["6 states: one for each of 0, 1, 2, 3 and 4 a's, and a trap state (1)", "The states for 2, 3 and 4 a's are accepting (1)", "A fifth a goes to the trap state, which loops on a (1)"], { arch: "cs.fsm-draw" }],
+      [3, 2, "A student says that an FSM with 10 states can check whether any string has the same number of a's as b's, because 10 states are plenty. Explain why the student is wrong.", ["The machine would have to remember the difference between the number of a's and the number of b's, and this has no limit (1)", "Ten states can remember only ten different things, so with enough a's two different counts share a state and the machine gives a wrong answer for one of them (1)"], { arch: "cs.fsm" }]
+    ]
+  };
 })();
