@@ -540,8 +540,11 @@
             steps: [["$\\dfrac{dx}{dt} = 2t$", "B1", ""],
               ["Area $= \\displaystyle\\int_0^4 (4t - t^2)(2t)\\,dt$", "M1", "$\\int y\\frac{dx}{dt}dt$, with $t$-limits"],
               ["$= \\displaystyle\\int_0^4 (8t^2 - 2t^3)\\,dt = \\Big[\\tfrac83t^3 - \\tfrac12t^4\\Big]_0^4$", "M1", "Expands and integrates"],
-              ["$= \\dfrac{512}{3} - 128$", "dM1", ""],
-              ["$= \\dfrac{128}{3}$", "A1", "Exact"]] },
+              ["$= \\dfrac{512}{3} - 128$", "dM1", "Substitutes 4 and 0"],
+              ["$= \\dfrac{128}{3}$", "A1", "Exact"]],
+            methods: [
+              { name: "Stay in t", rec: true, when: "Always works, and it is what a part that prints an integral in $t$ asks for.", lines: [["$\\frac{dx}{dt} = 2t$", "B1"], ["$\\displaystyle\\int_0^4 (4t - t^2)(2t)\\,dt$", "M1"], ["$\\left[\\frac83t^3 - \\frac12t^4\\right]_0^4$", "M1"], ["$\\frac{512}{3} - 128 = \\frac{128}{3}$", "dM1 A1"]], slip: "Leaving out the $2t$." },
+              { name: "Find y in terms of x first", when: "$t$ is easy to make the subject and the question does not ask for an integral in $t$.", lines: [["$t = \\sqrt x$, so $y = 4\\sqrt x - x$", "B1"], ["$\\displaystyle\\int_0^{16} (4x^{1/2} - x)\\,dx$", "M1"], ["$\\left[\\frac83x^{3/2} - \\frac12x^2\\right]_0^{16}$", "M1"], ["$\\frac{512}{3} - 128 = \\frac{128}{3}$", "dM1 A1"]], slip: "Keeping the limits 0 and 4: $x$ runs from 0 to 16." }] },
           { v: "B", t: "Trig parametric equations with limits that run backwards", m: 7,
             q: "The curve $C$ has parametric equations\n\n$$x = 4\\cos t, \\quad y = 3\\sin 2t, \\quad 0 \\le t \\le \\frac{\\pi}{2}$$\n\nThe region $R$ is bounded by $C$ and the $x$-axis.\n\n(a) Show that the area of $R$ is $\\displaystyle\\int_0^{\\pi/2} 24\\sin^2 t\\cos t\\,dt$. (4)\n\n(b) Hence find the area of $R$. (3)",
             fig: { x: [-0.4, 4.8], y: [-0.5, 3.6], axes: { xt: [1, 2, 3, 4], yt: [1, 2, 3] }, items: [{ shade: { fn: "1.5*x*sqrt(max(0,1-x^2/16))", from: 0, to: 4 }, alpha: 0.22 }, { param: { x: "4*cos(t)", y: "3*sin(2*t)" }, t: [0, 1.5708] }, { text: [2.5, 1.3], t: "R", b: true, c: "accent" }, { text: [1.4, 2.4], t: "C", b: true, c: "accent" }], cap: "$C$ starts at $(4, 0)$ and ends at the origin." },
