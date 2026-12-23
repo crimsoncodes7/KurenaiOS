@@ -358,7 +358,7 @@
         { text: "Squaring term by term: $\\left(\\sqrt7 + 1\\right)^2$ is $8 + 2\\sqrt7$, not 8." }],
       variations: [
         { v: "A", t: "A linear equation with surd coefficients", m: 4,
-          q: "**In this question you must show detailed reasoning.**\n\nSolve the equation $x\\sqrt3 = 2x + \\sqrt{12}$, giving your answer in the form $a + b\\sqrt3$, where $a$ and $b$ are integers.",
+          q: "**In this question you must show all stages of your working. Solutions relying on calculator technology are not acceptable.**\n\nSolve the equation $x\\sqrt3 = 2x + \\sqrt{12}$, giving your answer in the form $a + b\\sqrt3$, where $a$ and $b$ are integers.",
           steps: [["$x\\sqrt3 - 2x = 2\\sqrt3 \\Rightarrow x\\left(\\sqrt3 - 2\\right) = 2\\sqrt3$", "M1", "Collect the $x$ terms and factorise; $\\sqrt{12} = 2\\sqrt3$"],
             ["$x = \\dfrac{2\\sqrt3}{\\sqrt3 - 2} \\times \\dfrac{\\sqrt3 + 2}{\\sqrt3 + 2}$", "M1", "Divide, then rationalise"],
             ["$= \\dfrac{6 + 4\\sqrt3}{3 - 4}$", "A1", "The denominator is negative: $3 - 4 = -1$"],
