@@ -1641,14 +1641,14 @@
           q: "A council finds that 22% of its recycling bins contain the wrong kinds of rubbish. It sends every home a leaflet. Afterwards 11 bins in a random sample of 80 contain the wrong kinds of rubbish. Test, at the 5% level, whether the leaflet has been followed by a fall in the proportion.",
           steps: [["$H_0: p = 0.22$, $H_1: p < 0.22$", "B1", "\"Fall\""],
             ["$X \\sim \\mathrm{B}(80, 0.22)$", "M1", "Under $H_0$; 17.6 expected"],
-            ["$P(X \\le 11) = 0.0445$", "A1", "awrt 0.0445"],
+            ["$P(X \\le 11) = 0.0445$", "A1", "awrt 0.0445, or the critical region $X \\le 11$"],
             ["$0.0445 < 0.05$, so reject $H_0$.", "M1", "Comparison"],
             ["There is evidence that the proportion of bins with the wrong kinds of rubbish has fallen.", "A1", "The test does not show that the leaflet was the cause"]] },
         { v: "C", t: "Has it changed? (two-tailed)", m: 5,
           q: "Five years ago 62% of the pupils at a school walked to school. In a random sample of 32 pupils this year, 14 walk. Test, at the 5% level, whether the proportion has changed.",
           steps: [["$H_0: p = 0.62$, $H_1: p \\ne 0.62$", "B1", "\"Changed\": two-tailed"],
             ["$X \\sim \\mathrm{B}(32, 0.62)$; $np = 19.84$, so use the lower tail.", "M1", "14 is below the expected number"],
-            ["$P(X \\le 14) = 0.0275$", "A1", "awrt 0.0275"],
+            ["$P(X \\le 14) = 0.0275$", "A1", "awrt 0.0275, or the lower critical region $X \\le 13$, from $P(X \\le 13) = 0.0115$"],
             ["$0.0275 > 0.025$, so do not reject $H_0$.", "M1", "Half the level in one tail"],
             ["There is insufficient evidence that the proportion of pupils who walk to school has changed.", "A1", "In context, not \"it has not changed\""]],
           trap: "Compared with 0.05 the result looks significant. In a two-tailed test compare with 0.025, or double the tail: $0.0549 > 0.05$." },
@@ -1703,13 +1703,13 @@
       ]
     }],
     practice: [
-      [1, 5, "A gym says that 70% of its members renew their membership. After a new pool opens, 26 of a random sample of 30 members renew. Test, at the 5% level, whether the proportion has increased.", ["B1: $H_0: p = 0.7$, $H_1: p > 0.7$", "M1: uses $X \\sim \\mathrm{B}(30, 0.7)$", "A1: $P(X \\ge 26) = 0.0302$ (awrt)", "M1: $0.0302 < 0.05$, so reject $H_0$", "A1: there is evidence that the proportion of members who renew has increased"], { arch: "m.binomial-test" }],
+      [1, 5, "A gym says that 70% of its members renew their membership. After a new pool opens, 26 of a random sample of 30 members renew. Test, at the 5% level, whether the proportion has increased.", ["B1: $H_0: p = 0.7$, $H_1: p > 0.7$", "M1: uses $X \\sim \\mathrm{B}(30, 0.7)$", "A1: $P(X \\ge 26) = 0.0302$ (awrt), or the critical region $X \\ge 26$", "M1: $0.0302 < 0.05$, so reject $H_0$", "A1: there is evidence that the proportion of members who renew has increased"], { arch: "m.binomial-test" }],
       [1, 3, "A test of $H_0: p = 0.4$ against $H_1: p < 0.4$ has a $p$-value of 0.068. A student writes \"Accept $H_0$, so 40% is correct.\"", [], { parts: [
         [1, "State whether the result is significant at the 5% level.", ["B1: no, as $0.068 > 0.05$"]],
         [2, "Correct the student's conclusion, and explain why it was wrong.", ["B1: there is insufficient evidence that $p$ is less than 0.4", "B1: the test has not shown that $p = 0.4$: other values near it would also fit the data"]]
       ], arch: "m.significance" }],
       [2, 6, "In a wood 25% of the oak trees had a certain disease ten years ago. A ranger examines a random sample of 24 oak trees and finds that 2 have it.", [], { parts: [
-        [5, "Test, at the 5% level, whether the proportion has changed.", ["B1: $H_0: p = 0.25$, $H_1: p \\ne 0.25$", "M1: $P(X \\le 2)$ with $X \\sim \\mathrm{B}(24, 0.25)$", "A1: 0.0398 (awrt)", "M1: $0.0398 > 0.025$, so do not reject $H_0$", "A1: there is insufficient evidence that the proportion of oak trees with the disease has changed"]],
+        [5, "Test, at the 5% level, whether the proportion has changed.", ["B1: $H_0: p = 0.25$, $H_1: p \\ne 0.25$", "M1: $P(X \\le 2)$ with $X \\sim \\mathrm{B}(24, 0.25)$", "A1: 0.0398 (awrt), or the lower critical region $X \\le 1$", "M1: $0.0398 > 0.025$, so do not reject $H_0$", "A1: there is insufficient evidence that the proportion of oak trees with the disease has changed"]],
         [1, "The ranger had believed, before the survey, that the disease had become less common. State how the result of the test would differ.", ["B1: a one-tailed test: $0.0398 < 0.05$, so there would be evidence of a decrease"]]
       ], arch: "m.binomial-test" }],
       [2, 7, "12% of the books borrowed from a library used to be returned late. The library now sends reminders. A random sample of 90 loans is checked.", [], { parts: [
@@ -1722,12 +1722,12 @@
         [2, "Explain why Ravi should use a much larger sample.", ["B1: with a small sample even one user aged 21 or over would make the result not significant", "B1: so a true proportion a little above 40% would usually be missed"]]
       ], arch: "m.significance" }],
       [3, 7, "30% of the voters in a town supported a plan last year. This year 12 out of a random sample of 65 support it.", [], { parts: [
-        [5, "Test, at the 5% level, whether the level of support has changed.", ["B1: $H_0: p = 0.3$, $H_1: p \\ne 0.3$", "M1: $P(X \\le 12)$ with $X \\sim \\mathrm{B}(65, 0.3)$", "A1: 0.0253 (awrt)", "M1: $0.0253 > 0.025$, so do not reject $H_0$", "A1: there is insufficient evidence that the proportion who support the plan has changed"]],
+        [5, "Test, at the 5% level, whether the level of support has changed.", ["B1: $H_0: p = 0.3$, $H_1: p \\ne 0.3$", "M1: $P(X \\le 12)$ with $X \\sim \\mathrm{B}(65, 0.3)$", "A1: 0.0253 (awrt), or the lower critical region $X \\le 11$", "M1: $0.0253 > 0.025$, so do not reject $H_0$", "A1: there is insufficient evidence that the proportion who support the plan has changed"]],
         [2, "Find the greatest number of supporters in the sample that would have been evidence of a change in this direction, giving the probability that you use.", ["M1: $P(X \\le 11) = 0.0121$ (awrt)", "A1: 11"]]
       ], arch: "m.binomial-test" }],
       [3, 9, "The length of a nail made by a machine is modelled by $\\mathrm{N}(20, 1.56^2)$, in mm. Nails shorter than 18 mm are rejected.", [], { parts: [
         [1, "Show that the probability that a nail is rejected is approximately 0.1.", ["B1: $P(L < 18) = 0.0999$, which is approximately 0.1"]],
-        [5, "After a repair, 11 nails in a random sample of 60 are rejected. Using $p = 0.1$ for the old machine, test, at the 5% level, whether the proportion rejected has increased.", ["B1: $H_0: p = 0.1$, $H_1: p > 0.1$", "M1: $P(X \\ge 11)$ with $X \\sim \\mathrm{B}(60, 0.1)$", "A1: 0.0342 (awrt)", "M1: $0.0342 < 0.05$, so reject $H_0$", "A1: there is evidence that the proportion of nails rejected has increased"]],
+        [5, "After a repair, 11 nails in a random sample of 60 are rejected. Using $p = 0.1$ for the old machine, test, at the 5% level, whether the proportion rejected has increased.", ["B1: $H_0: p = 0.1$, $H_1: p > 0.1$", "M1: $P(X \\ge 11)$ with $X \\sim \\mathrm{B}(60, 0.1)$", "A1: 0.0342 (awrt), or the critical region $X \\ge 11$", "M1: $0.0342 < 0.05$, so reject $H_0$", "A1: there is evidence that the proportion of nails rejected has increased"]],
         [3, "Give two different ways in which the distribution of the lengths could have changed to cause this, and say what to measure to find out which has happened.", ["B1: the mean length could have decreased", "B1: the standard deviation could have increased", "B1: find the mean and the standard deviation of the lengths of a sample of nails"]]
       ], arch: "m.binomial-test" }],
       [3, 8, "A company says that 45% of people prefer its tea. In a random sample of 28 people, 18 prefer it. The company then says, \"We have shown that more than 45% of people prefer our tea.\"", [], { parts: [
