@@ -358,8 +358,8 @@
   /* ================= 4.4.4.4 Tractability and the limits of computation ================= */
   var TOWNS_FIG = { items: [
     { node: "D", at: [40, 130], r: 18, fill: "accent" }, { node: "P", at: [150, 40], r: 18 }, { node: "Q", at: [300, 40], r: 18 }, { node: "R", at: [370, 150], r: 18 }, { node: "S", at: [200, 230], r: 18 },
-    { edge: ["D", "P"], label: "3" }, { edge: ["D", "Q"], label: "6", lpos: 0.35 }, { edge: ["D", "R"], label: "8", lpos: 0.42 }, { edge: ["D", "S"], label: "14" },
-    { edge: ["P", "Q"], label: "4" }, { edge: ["P", "R"], label: "7", lpos: 0.62 }, { edge: ["P", "S"], label: "9", lpos: 0.72 }, { edge: ["Q", "R"], label: "2" }, { edge: ["Q", "S"], label: "8", lpos: 0.7 }, { edge: ["R", "S"], label: "7" }],
+    { edge: ["D", "P"], label: "3" }, { edge: ["D", "Q"], label: "6", lpos: 0.35 }, { edge: ["D", "R"], label: "8", lpos: 0.24 }, { edge: ["D", "S"], label: "14" },
+    { edge: ["P", "Q"], label: "4" }, { edge: ["P", "R"], label: "7", lpos: 0.8 }, { edge: ["P", "S"], label: "9", lpos: 0.72 }, { edge: ["Q", "R"], label: "2" }, { edge: ["Q", "S"], label: "8", lpos: 0.7 }, { edge: ["R", "S"], label: "7" }],
     cap: "The depot D and four customers, with the distance in km between each pair." };
 
   L["4.4.4.4"] = {
