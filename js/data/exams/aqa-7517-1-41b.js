@@ -541,4 +541,80 @@
       [3, 3, "The designers of a very simple processor keep each subroutine's return address in one fixed memory location that belongs to that subroutine, instead of on a stack. Explain why this works when `A` calls `B`, but fails when a subroutine calls itself.", ["`A` and `B` have different locations, so both return addresses are kept (1)", "When a subroutine calls itself, the second call writes its return address over the first one in the same location (1)", "The address needed to return to the original caller is lost; a stack keeps one for each call and gives them back in reverse order (1)"], { arch: "cs.frame-contents" }]
     ]
   };
+
+  /* ================= 4.1.2.1 Programming paradigms ================= */
+  var DIM_CODE = ["static int Brighten(int level, int by)", "{", "    level = level + by;", "    if (level > 100) level = 100;", "    return level;", "}", "", "static int Dim(int level, int by)", "{", "    level = level - by;", "    if (level < 0) level = 0;", "    return level;", "}", "", "int stage = 60;", "int hall = 60;", "stage = Brighten(stage, 50);", "hall = Dim(hall, 45);", "hall = hall - 30;"];
+  L["4.1.2.1"] = {
+    archetypes: [
+      { id: "cs.paradigm-compare", title: "Compare the procedural and object-oriented paradigms, or choose one", match: "paradigm",
+        rules: ["A paradigm is a style or approach to programming, not a language. C# can be used for both of these.",
+          "Procedural: the program is a sequence of instructions grouped into subroutines. The data are held separately and passed to the subroutines.",
+          "Object-oriented: the program is a set of objects. Each object holds its data (attributes) together with the subroutines (methods) that use them.",
+          "Contrast the same thing on both sides: where the data are, how the program is broken up, how code is reused.",
+          "Choosing one? Name a feature of the paradigm AND the part of the scenario that needs it."],
+        traps: [{ text: "\"Object-oriented programs do not use sequence, selection and iteration.\" They do, inside every method. The paradigm changes how code and data are grouped." },
+          { text: "\"Object-oriented programming is better because it is more modern.\" Name a feature, such as inheritance or private attributes, and say what it gives this program." }],
+        variations: [
+          { v: "A", t: "Compare the two for one system", m: 4,
+            q: "A vet's surgery needs a program that stores details of animals and their owners and works out bills. Compare how the program would be organised if it were written using the procedural paradigm with how it would be organised using the object-oriented paradigm.",
+            steps: [["Procedural: the task is broken down into subroutines, such as `FindOwner`, `AddVisit` and `PrintBill`, that are called in order.", "MP1", "Organised around what the program DOES"],
+              ["The data about animals and owners are held separately, for example in arrays of records, and passed to the subroutines as parameters.", "MP2", "Data separate from code"],
+              ["Object-oriented: the program is organised around classes such as `Animal` and `Owner`, and an object is created for each animal and owner.", "MP3", "Organised around the THINGS in the problem"],
+              ["Each object holds its own data together with the methods that use them, for example an `Animal` with a method `AddVisit`.", "MP4", "Data and code together. A. the attributes are private"]] },
+          { v: "B", t: "Choose a paradigm and justify it", m: 4,
+            q: "For each program, state which of the two paradigms is more suitable and justify your choice.\n\n(i) A short program that is run once, to read a text file of temperatures in °F and write them to another file in °C.\n(ii) A strategy game with 30 kinds of unit. All of them can move and be damaged, but each kind attacks in its own way.",
+            steps: [["(i) Procedural …", "MP1", ""],
+              ["… because it is one short sequence of steps on simple data; classes would add code without any benefit.", "MP2", "The scenario's word is \"short\""],
+              ["(ii) Object-oriented …", "MP3", ""],
+              ["… because the shared behaviour can be written once in a base class `Unit` and inherited, and each kind can override the attack method.", "MP4", "Inheritance and polymorphism, tied to this game"]] },
+          { v: "C", t: "Match the characteristics", m: 3,
+            q: "State whether each characteristic describes the procedural paradigm, the object-oriented paradigm or both: (i) attributes can be declared as private; (ii) the program contains selection and iteration; (iii) the design is usually shown as a hierarchy chart; (iv) a new kind of item can be made by inheriting from an existing one; (v) code is written in subroutines that can have parameters; (vi) the data are normally kept apart from the subroutines that process them.",
+            steps: [["(i) and (iv): object-oriented.", "MP1", "Encapsulation; inheritance"],
+              ["(iii) and (vi): procedural.", "MP2", "Top-down design; separate data"],
+              ["(ii) and (v): both.", "MP3", "A method is a subroutine too"]] },
+          { v: "D", t: "What happens when the data change?", m: 3,
+            q: "A program stores a concert hall's seats in a two-dimensional array, and 14 procedures use the array directly. The seats must now be stored in a dictionary. Explain what must be changed in this program, and why less would have to change if the array had been a private attribute of a class `Hall`.",
+            steps: [["All 14 procedures must be rewritten, because each one contains code that depends on the array.", "MP1", "A change to the data spreads through the program"],
+              ["With a class, only the methods of `Hall` could use the array directly, because it is private.", "MP2", "Encapsulation"],
+              ["So only the code inside `Hall` changes. As long as its public methods keep the same interfaces, the rest of the program stays as it is.", "MP3", "NE. \"no code has to be changed\""]] }
+        ] },
+      { id: "cs.paradigm-code", title: "Recognise a paradigm in code, or rewrite code in the other one", match: "rewrite .* (class|object)",
+        rules: ["Signs of object-oriented code: `class`, `new`, private attributes, a dot before a method call (`hall.Dim(45)`).",
+          "Signs of procedural code: the data are in variables or arrays, are passed to subroutines, and come back as returned values.",
+          "To turn procedures into a class: the variable they share becomes a private attribute, the starting value goes into the constructor, and each procedure becomes a public method.",
+          "The shared variable then disappears from the parameter lists: the object already has it."],
+        traps: [{ text: "Keeping the shared value as a parameter of every method, as well as making it an attribute. The method should use the object's own attribute." }],
+        variations: [
+          { v: "A", t: "Recognise the paradigm from its features", m: 3,
+            code: DIM_CODE,
+            q: "This program controls the lights in a theatre. State which paradigm it uses, giving a reason. State the final values of `stage` and `hall`, and explain what the value of `hall` shows about this design.",
+            steps: [["Procedural: the light levels are held in variables outside the subroutines, and are passed as parameters and returned.", "MP1", "The reason is needed. A. there are no classes or objects"],
+              ["`stage` is 100 and `hall` is −15.", "MP2", "60 + 50 is limited to 100; 60 − 45 = 15, then 15 − 30"],
+              ["Any statement can change the variable without using `Dim`, so its check can be missed and the data can become invalid.", "MP3", "An attribute could be private"]] },
+          { v: "B", t: "Rewrite procedures as a class", m: 5,
+            code: DIM_CODE,
+            q: "Write a C# class `Dimmer` to replace this program's two subroutines. A `Dimmer` object is created with a starting level, must never have a level outside the range 0 to 100 as a result of `Brighten` or `Dim`, and has a method that returns the level.",
+            steps: [["`private int level;`", "MP1", "The shared data become a private attribute"],
+              ["`public Dimmer(int start) { level = start; }`", "MP2", "The constructor sets the starting value"],
+              ["`Brighten` is a public method that has only `by` as a parameter, and limits the attribute to 100.", "MP3", "It uses the object's own `level`"],
+              ["`Dim` does the same, with a limit of 0.", "MP4", ""],
+              ["`GetLevel` returns the attribute.\n\n```cs\nclass Dimmer\n{\n    private int level;\n\n    public Dimmer(int start) { level = start; }\n\n    public void Brighten(int by)\n    {\n        level = level + by;\n        if (level > 100) level = 100;\n    }\n\n    public void Dim(int by)\n    {\n        level = level - by;\n        if (level < 0) level = 0;\n    }\n\n    public int GetLevel() { return level; }\n}\n```", "MP5", "The statement that made `hall` negative can no longer be written"]] },
+          { v: "C", t: "The same step in two styles", m: 2,
+            code: ["Program 1:", "    lengths = AddLengths(lengths, 12);", "", "Program 2:", "    log.AddLengths(12);"],
+            q: "Both statements add 12 lengths to a swimmer's record. Explain, for each program, where the number of lengths is stored and how the subroutine gets it.",
+            steps: [["Program 1 (procedural): in the variable `lengths` in the calling code. It is passed to `AddLengths` as a parameter, and the new value is returned and stored.", "MP1", ""],
+              ["Program 2 (object-oriented): inside the object `log`, as an attribute. The method changes the attribute of the object it is called on, so only the 12 is passed.", "MP2", ""]] }
+        ] }
+    ],
+    practice: [
+      [1, 1, "State what is meant by a programming paradigm.", ["A style of / approach to programming: a way of organising a program (1)"], { arch: "cs.paradigm-compare" }],
+      [1, 1, "In the object-oriented paradigm, state the two kinds of thing that are combined in an object.", ["Its data (attributes) and the subroutines that use them (methods) (1)"], { arch: "cs.paradigm-compare" }],
+      [1, 2, "Give two features of this program that show it uses the object-oriented paradigm.", ["It defines a class / creates an object from it with `new` (1)", "It has a private attribute, which is used through a public method / data and methods are kept together (1)"], { arch: "cs.paradigm-code", code: ["class Parcel", "{", "    private double kg;", "    public Parcel(double weight) { kg = weight; }", "    public double Price() { return 2.5 + kg * 1.2; }", "}", "", "Parcel p = new Parcel(3.5);", "Console.WriteLine(p.Price());"] }],
+      [2, 2, "A student says, \"My C# program must be object-oriented, because C# is an object-oriented language.\" Explain why the student may be wrong.", ["A paradigm is how the program is organised, and C# supports more than one (1)", "The program could consist only of static subroutines that pass data to each other as parameters, which is procedural (1)"], { arch: "cs.paradigm-compare" }],
+      [2, 2, "State which paradigm is more suitable for a drawing program in which hundreds of shapes on the screen each have a position, a colour and a way of drawing themselves. Justify your answer.", ["Object-oriented (1)", "Each shape can be an object that holds its own data and has its own draw method // common data and methods can be inherited from a base class (1)"], { arch: "cs.paradigm-compare" }],
+      [2, 3, "A large company has written its payroll program using the procedural paradigm, with the staff records in global arrays. Explain three problems that the object-oriented paradigm could help with.", ["Any subroutine can change the records; private attributes can only be changed through methods that check the new value (1)", "A change to the structure of the records affects every subroutine that uses them; with a class, only its own methods change (1)", "Code for similar kinds of staff is repeated; common data and methods can be inherited from a base class (1)"], { arch: "cs.paradigm-compare" }],
+      [3, 5, "A procedural program keeps the number of litres in a water tank in a variable, `litres`, and its size in another, `capacity`. A function `Add(litres, capacity, n)` adds n litres if there is room. Write a C# class `WaterTank` to replace them. A new tank is empty, and its size is given when it is created. The method `Add` must return whether the water was added.", ["`litres` and `capacity` are private integer attributes (1)", "A public constructor takes the size, stores it in `capacity`, and sets `litres` to 0 (1)", "`public bool Add(int n)`, with only n as a parameter (1)", "Returns false and leaves `litres` the same if `litres + n > capacity` (1)", "Otherwise adds n to `litres` and returns true (1)"], { arch: "cs.paradigm-code" }],
+      [3, 3, "\"The object-oriented paradigm still depends on ideas from the procedural paradigm.\" Discuss this statement, giving one idea that they share and two that only the object-oriented paradigm adds.", ["Shared: methods are subroutines, built from sequence, selection and iteration, with parameters and local variables (1)", "Added: data and methods are encapsulated in objects, so attributes can be private (1)", "Added: a class can inherit from another and override its methods (inheritance / polymorphism) (1)"], { arch: "cs.paradigm-compare" }]
+    ]
+  };
 })();
