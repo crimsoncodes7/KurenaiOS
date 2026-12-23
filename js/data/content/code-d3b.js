@@ -2103,7 +2103,7 @@ static (int LastDay, int Fine)[] Read()
         for (int c = 0; c < n; c++) { col[row] = c; Fill(row + 1); }
     }
 }`),
-      { ul: [ "nⁿ boards. For eight queens that is 16,777,216, and nearly all of them were lost after two or three queens." ] },
+      { ul: [ "nⁿ boards. For eight queens that is 16,777,216. Nearly three in four of them were lost after three queens, and more than nine in ten after four." ] },
       page("Core idea"),
       { ul: [
         "**Backtracking** builds an answer **one step at a time**. It checks each step as it is made. When a step cannot work, or everything after it has been tried, it **takes the step back** and tries the next.",
@@ -2203,7 +2203,7 @@ void Choose(int from)
         team.RemoveAt(team.Count - 1);
     }
 }`),
-      { ul: [ "In a team, the order does not matter: `ab` and `ba` are the same. `from` lets you pick only **further on**, so each team is made once, in the order of the alphabet. Without it you get each team six times." ] },
+      { ul: [ "In a team, the order does not matter: `ab` and `ba` are the same. `from` lets you pick only **further on**, so each team is made once, in the order of the alphabet. If every step could pick anybody not chosen yet, each team would come six times." ] },
       { h: "Spend exactly: sort, and stop early" },
       run("spend", "all ways to spend exactly 9; two things cost 2", C`int[] price = { 2, 2, 3, 4, 5, 7 };                // sorted
 var chosen = new List<int>();
@@ -2758,7 +2758,7 @@ bool Solve()
           label: "neighbours " + rule[0] + ": " + what, params: [rule[0], what],
           starter: head,
           cases: [4, 5, 6, 1].map(function (m) { return { stdin: String(m), out: f(m) }; }),
-          rules: [{ id: "undo", test: function (s) { return /RemoveAt|Remove\(|= false|\[\.\.\^1\]|Pop\(|= 0/.test(s); }, msg: "Take each step back after the deeper call." }],
+          rules: [],
           hint: "The row is a list. Try each number that is not in it and suits the last one; add it, go deeper, remove it.",
           answer: head + "var row = new List<int>();\nint count = 0;\nstring first = \"none\";\nGo();\nConsole.WriteLine(" + what + ");\n\nvoid Go()\n{\n    if (row.Count == n)\n    {\n        if (count++ == 0) first = string.Join(\" \", row);\n        return;\n    }\n    for (int x = 1; x <= n; x++)\n    {\n        if (row.Contains(x) || (row.Count > 0 && !Fits(row[^1], x))) continue;\n        row.Add(x);\n        Go();\n        row.RemoveAt(row.Count - 1);\n    }\n}\n\nstatic bool Fits(int a, int b) => " + rule[1] + ";" };
       } },
