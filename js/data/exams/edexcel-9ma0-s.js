@@ -976,10 +976,235 @@
         [2, "Determine whether $A$ and $B$ are independent.", ["M1: $P(A) = 0.6$, compared with $P(A \\mid B) = 0.4$ (or $0.6 \\times 0.5 = 0.3$ with 0.2)", "A1: not equal, so not independent"]]
       ], arch: "m.conditional", fig: venn([[140, 105, 70, "A", -52, -58], [235, 105, 70, "B", 52, -58]], [[110, 105, "x"], [187, 105, "0.2"], [265, 105, "y"], [345, 185, "z"]]) }],
       [3, 6, "$P(C) = 0.35$, $P(D) = 0.6$ and $P(C \\cap D) = k$.", [], { parts: [
-        [2, "Find the range of possible values of $k$.", ["B1: $k \\le 0.35$ (the smaller event)", "B1: $k \\ge 0$, as $0.35 + 0.6 = 0.95 < 1$ sets no higher limit"]],
+        [2, "Find the range of possible values of $k$.", ["B1: $k \\le 0.35$ (the smaller event)", "B1: $k \\ge 0$, as $0.35 + 0.6 = 0.95$ is less than 1, so the events need not overlap"]],
         [2, "Find, in terms of $k$, an expression for $P(C \\mid D')$, and hence its greatest possible value.", ["M1: $\\frac{0.35 - k}{0.4}$", "A1: 0.875, when $k = 0$"]],
         [2, "Find the value of $k$ for which $P(C \\mid D) = P(C \\mid D')$, and state what this means about $C$ and $D$.", ["M1: $\\frac{k}{0.6} = \\frac{0.35 - k}{0.4}$", "A1: $k = 0.21$: $C$ and $D$ are independent"]]
       ], arch: "m.conditional" }]
+    ]
+  };
+
+  /* ================= S3.3 Modelling with probability ================= */
+  L["S3.3"] = {
+    archetypes: [{
+      id: "m.probability-model", title: "Criticise a probability model and improve it", match: "model|assum",
+      rules: ["Three assumptions to look for: outcomes equally likely (fair), trials independent, probability constant.",
+        "Name the assumption in the words of the question, then say why it may fail HERE.",
+        "To test a model against data, work out what the model predicts and put the two numbers side by side.",
+        "An improvement is specific: a new probability, a condition on the day before, a different range of values.",
+        "Any model that gives a probability below 0 or above 1 has failed for those values."],
+      traps: [{ text: "\"It may be biased\" with no context. Say what is not fair and what evidence there is." },
+        { text: "Calling a model wrong because the data are not exactly equal to the prediction. Small differences are expected by chance." }],
+      variations: [
+        { v: "A", t: "Name the assumptions", m: 4,
+          q: "Three friends were born in different years. Lena models the probability that at least two of them have birthdays in the same month as $1 - \\frac{11}{12} \\times \\frac{10}{12}$. (a) Calculate this probability. (1) (b) State two assumptions that Lena has made. (2) (c) Explain why one of them is not exactly true. (1)",
+          steps: [["(a) $1 - \\frac{110}{144} = \\frac{17}{72}$", "B1", "Or awrt 0.236"],
+            ["(b) A person is equally likely to be born in each of the 12 months.", "B1", "Fair outcomes"],
+            ["The friends' birthdays are independent of each other.", "B1", "Independence"],
+            ["(c) The months have different numbers of days, so a birthday is less likely in February than in a month with 31 days.", "B1", "Or births are more common at some times of year"]] },
+        { v: "B", t: "Test a model with data", m: 5,
+          q: "A bottle top is thrown and lands either flat side up or flat side down. Milo's model is that the two are equally likely. In 400 throws the top lands flat side up 148 times. (a) Comment on the suitability of Milo's model. (2) (b) Suggest a better value for the probability of flat side up, and use it to find the probability that at least one of three throws lands flat side up. (3)",
+          steps: [["(a) The model predicts $400 \\times 0.5 = 200$.", "M1", "A number to compare"],
+            ["148 is much less than 200 for so many throws, so the model is not suitable.", "A1", "Comparison and verdict"],
+            ["(b) $\\frac{148}{400} = 0.37$", "B1", "Relative frequency"],
+            ["$1 - 0.63^3$", "M1", "At least one"],
+            ["$= 0.750$", "A1", "awrt 0.750; Milo's model gives 0.875"]] },
+        { v: "C", t: "A more realistic assumption", m: 5,
+          q: "In April the probability of rain on any day in a town is 0.4. (a) Assuming that days are independent, find the probability that both days of a weekend are dry. (1) (b) Give a reason why this assumption may not be realistic. (1) (c) Records show that when Saturday is dry, the probability of rain on Sunday is only 0.25. Find a better value for the probability that both days are dry, and state the effect of the assumption of independence on the first answer. (3)",
+          steps: [["(a) $0.6^2 = 0.36$", "B1", "Independent days"],
+            ["(b) Weather often stays the same for several days, so a dry day is more likely to be followed by another dry day.", "B1", "Why independence fails, in context"],
+            ["(c) $0.6 \\times (1 - 0.25)$", "M1", "Uses the conditional probability"],
+            ["$= 0.45$", "A1", "cao"],
+            ["The assumption of independence gave a probability that was too low.", "B1", "The effect of the more realistic assumption"]] },
+        { v: "D", t: "Where does the model break down?", m: 4,
+          q: "The probability that Kofi scores with a basketball shot from $d$ metres is modelled by $p = 1.2 - 0.05d$. (a) Find the probability that he scores from 8 m. (1) (b) Find the range of values of $d$ for which the model could be valid. (2) (c) Give one other factor that the model does not take into account. (1)",
+          steps: [["(a) $1.2 - 0.4 = 0.8$", "B1", "cao"],
+            ["(b) $0 \\le 1.2 - 0.05d \\le 1$", "M1", "A probability is between 0 and 1"],
+            ["$4 \\le d \\le 24$", "A1", "Below 4 m it gives more than 1"],
+            ["(c) For example the angle of the shot, tiredness, or whether another player is in the way.", "B1", "A sensible factor in context"]] }
+      ]
+    }, {
+      id: "m.relative-frequency", title: "Estimate a probability from data and predict with it", match: "relative frequency|expected frequency",
+      rules: ["Relative frequency $= \\frac{\\text{number of times it happened}}{\\text{number of trials}}$. It is an estimate of the probability.",
+        "The more trials, the better the estimate. To combine experiments, add the counts, then divide.",
+        "Expected frequency $= n \\times p$. It is an average and need not be a whole number.",
+        "Say whether the conditions of the prediction are the same as those of the experiment."],
+      traps: [{ text: "Averaging relative frequencies from samples of different sizes instead of adding the counts." },
+        { text: "Rounding a probability before it is multiplied by a large number." }],
+      variations: [
+        { v: "A", t: "Predict from an experiment", m: 4,
+          q: "In a laboratory, 435 of 500 seeds germinate. (a) Estimate the probability that a seed germinates. (1) (b) A gardener plants 1200 of these seeds. Estimate how many will germinate. (2) (c) Give a reason why the number could be much smaller. (1)",
+          steps: [["(a) $\\frac{435}{500} = 0.87$", "B1", "Relative frequency"],
+            ["(b) $1200 \\times 0.87$", "M1", "Expected frequency"],
+            ["$= 1044$", "A1", "cao"],
+            ["(c) The laboratory has controlled conditions; outdoors, cold weather or birds would lower the probability.", "B1", "The conditions are not the same"]] },
+        { v: "B", t: "Combine experiments", m: 4,
+          q: "Three students each drop a drawing pin several times and record how often it lands point up.\n\n| Student | Drops | Point up |\n|---|---|---|\n| Asha | 10 | 6 |\n| Ben | 50 | 24 |\n| Cleo | 400 | 172 |\n\n(a) State, with a reason, whose results give the best estimate of the probability of point up. (1) (b) Use all the results to find a better estimate. (2) (c) State an assumption you have made. (1)",
+          steps: [["(a) Cleo's, because she had the largest number of trials.", "B1", "Name and reason"],
+            ["(b) $\\frac{6 + 24 + 172}{10 + 50 + 400}$", "M1", "Adds the counts first"],
+            ["$= \\frac{202}{460} = 0.439$", "A1", "awrt 0.439"],
+            ["(c) The three pins (and the ways of dropping them) are the same.", "B1", "The probability is constant across the experiments"]],
+          trap: "The mean of 0.6, 0.48 and 0.43 gives ten drops as much weight as 400." },
+        { v: "C", t: "Is the spinner fair?", m: 5,
+          q: "A spinner has five equal sections numbered 1 to 5. It is spun 250 times.\n\n| Score | 1 | 2 | 3 | 4 | 5 |\n|---|---|---|---|---|---|\n| Frequency | 41 | 62 | 48 | 53 | 46 |\n\n(a) Find the frequency of each score that is expected if the spinner is fair. (1) (b) Comment on whether the results suggest that the spinner is biased. (2) (c) Use the results to estimate the probability of an odd score, and compare it with the probability for a fair spinner. (2)",
+          steps: [["(a) $\\frac{250}{5} = 50$", "B1", "Equally likely"],
+            ["(b) Most of the frequencies are near 50, but 2 has come up 12 more times than expected and 1 has come up 9 fewer.", "B1", "Uses the numbers"],
+            ["Some variation is expected by chance, so there may be a small bias towards 2 but more spins are needed.", "B1", "A sensible, careful conclusion"],
+            ["(c) $\\frac{41 + 48 + 46}{250} = 0.54$", "B1", "Relative frequency"],
+            ["This is less than the 0.6 for a fair spinner.", "B1", "Three of the five scores are odd"]] }
+      ]
+    }],
+    practice: [
+      [1, 2, "A model for a queue says that each customer pays by card with probability 0.8, independently of the others. Give one reason, in context, why the independence might not be realistic.", ["B1: identifies that one customer's choice may be linked to another's", "B1: a reason, e.g. families or friends shop together and pay in the same way, or the card machine may stop working for everyone"], { arch: "m.probability-model" }],
+      [1, 3, "A biscuit factory checks 250 packets and finds that 15 are underweight.", [], { parts: [
+        [1, "Estimate the probability that a packet is underweight.", ["B1: $\\frac{15}{250} = 0.06$"]],
+        [2, "Estimate the number of underweight packets in a day's output of 4300.", ["M1: $4300 \\times 0.06$", "A1: 258"]]
+      ], arch: "m.relative-frequency" }],
+      [2, 5, "A student guesses the answers to a quiz of five questions, each with four options. She models the probability that she gets a question right as 0.25.", [], { parts: [
+        [2, "Use the model to find the probability that she gets at least one right.", ["M1: $1 - 0.75^5$", "A1: 0.763 (awrt)"]],
+        [1, "State an assumption that the model makes about each question.", ["B1: each of the four options is equally likely to be chosen (or to be right)"]],
+        [2, "She can in fact rule out one wrong option in every question. Find a better value for the probability, and state the effect on your first answer.", ["B1: $\\frac{1}{3}$", "B1: it increases (to 0.868)"]]
+      ], arch: "m.probability-model" }],
+      [2, 4, "A computer has two independent back-up systems. Each fails on a given day with probability 0.05.", [], { parts: [
+        [1, "Find the probability that both fail on the same day.", ["B1: $0.0025$"]],
+        [1, "Give a reason why the failures may not be independent.", ["B1: a common cause, e.g. a power cut or a fire could stop both"]],
+        [2, "Tests show that when one system fails, the other fails with probability 0.3. Find a better value for the probability that both fail, and state how many times greater it is than the first.", ["M1: $0.05 \\times 0.3 = 0.015$", "A1: 6 times greater"]]
+      ], arch: "m.probability-model" }],
+      [2, 4, "The probability that a plant survives when it is given $w$ litres of water a week is modelled by $p = 0.3w$.", [], { parts: [
+        [1, "Find the probability of survival for a plant given 2.5 litres a week.", ["B1: 0.75"]],
+        [2, "Find the greatest value of $w$ for which the model could be valid.", ["M1: $0.3w \\le 1$", "A1: $w = \\frac{10}{3}$ (3.33)"]],
+        [1, "Explain why the model is unlikely to be suitable near this value.", ["B1: it says that survival becomes certain, but too much water can harm a plant (or other causes can kill it)"]]
+      ], arch: "m.probability-model" }],
+      [2, 4, "Two factories test the same type of lamp. In factory X, 12 of 80 lamps fail within a year. In factory Y, 54 of 600 lamps fail.", [], { parts: [
+        [2, "Use both sets of results to estimate the probability that a lamp fails within a year.", ["M1: $\\frac{12 + 54}{80 + 600}$", "A1: 0.0971 (awrt)"]],
+        [2, "Explain why it might be better not to combine the results.", ["B1: the relative frequencies, 0.15 and 0.09, are quite different", "B1: the lamps or the test conditions may differ between the factories, so the probability may not be the same"]]
+      ], arch: "m.relative-frequency" }],
+      [3, 8, "A footballer has taken 60 penalties and scored 45. Sam models the number of goals from her next penalties by assuming that she scores each one with a constant probability, independently.", [], { parts: [
+        [3, "Use Sam's model to find the probability that she scores at least two of her next three penalties.", ["B1: $p = 0.75$", "M1: $0.75^3 + 3 \\times 0.75^2 \\times 0.25$", "A1: 0.844 (awrt)"]],
+        [3, "A second model says that she scores the first penalty with probability 0.75, but that the probability falls to 0.6 for a penalty that follows a miss and rises to 0.8 for one that follows a goal. Find the probability, using this model, that she scores exactly one of her next two.", ["M1: goal then miss, $0.75 \\times 0.2$, or miss then goal, $0.25 \\times 0.6$", "M1: adds both", "A1: 0.3"]],
+        [2, "State which assumption of Sam's model the second model changes, and give a reason why the change may be realistic.", ["B1: independence (the result of one penalty now affects the next)", "B1: her confidence may rise after a goal and fall after a miss"]]
+      ], arch: "m.probability-model" }]
+    ]
+  };
+
+  /* ================= S4.1 Discrete distributions and the binomial ================= */
+  L["S4.1"] = {
+    archetypes: [{
+      id: "m.binomial-prob",
+      rules: ["Write the model first: $X \\sim \\mathrm{B}(n, p)$, with both numbers.",
+        "Rewrite the question for the calculator: $P(X \\ge 5) = 1 - P(X \\le 4)$ and $P(6 \\le X < 10) = P(X \\le 9) - P(X \\le 5)$.",
+        "Conditions, in context: a fixed number of trials, two outcomes, independent, constant probability.",
+        "When a \"success\" is itself a binomial event, find its probability first and use it, unrounded, as the $p$ of a second binomial.",
+        "Give probabilities to at least 3 significant figures."],
+      traps: [{ text: "Using $1 - P(X \\le 5)$ for $P(X \\ge 5)$. List the whole numbers you want." },
+        { text: "Stating \"only two outcomes\" when asked for an assumption that might fail. Choose independence or constant probability, in context." },
+        { text: "Rounding the first probability to 2 figures before it is used in a second binomial." }],
+      variations: [
+        { v: "A", t: "Point, tail and interval", m: 5,
+          q: "The random variable $X \\sim \\mathrm{B}(30, 0.22)$. Find (a) $P(X = 5)$, (1) (b) $P(X > 4)$, (2) (c) $P(6 \\le X < 10)$. (2)",
+          steps: [["(a) $0.147$", "B1", "awrt 0.147, from the calculator or $\\binom{30}{5}0.22^5 \\times 0.78^{25}$"],
+            ["(b) $1 - P(X \\le 4) = 1 - 0.1787\\ldots$", "M1", "The complement of 4 or fewer"],
+            ["$= 0.821$", "A1", "awrt 0.821"],
+            ["(c) $P(X \\le 9) - P(X \\le 5)$", "M1", "The values 6, 7, 8 and 9"],
+            ["$= 0.570$", "A1", "awrt 0.570"]] },
+        { v: "B", t: "Is the binomial a good model?", m: 6,
+          q: "On average 6% of the people who book a place on a guided walk do not turn up. For one walk 45 people have booked. (a) Suggest a suitable model for the number who do not turn up. (1) (b) State one assumption needed for this model, and explain why it may not hold. (2) (c) Find the probability that (i) exactly 3, (ii) more than 4 do not turn up. (3)",
+          steps: [["(a) $X \\sim \\mathrm{B}(45, 0.06)$", "B1", "Both numbers"],
+            ["(b) Whether one person turns up is independent of whether any other person does.", "B1", "In context; constant probability also scores"],
+            ["Families and friends book together, so if one stays away the others may too.", "B1", "Why it could fail here"],
+            ["(c) (i) $P(X = 3) = 0.228$", "B1", "awrt 0.228"],
+            ["(ii) $1 - P(X \\le 4)$", "M1", "More than 4 starts at 5"],
+            ["$= 0.131$", "A1", "awrt 0.131"]] },
+        { v: "C", t: "A binomial of binomials", m: 5,
+          q: "A manufacturer sells batteries in packs of 12. Each battery is faulty with probability 0.08, independently. (a) Find the probability that a pack contains at least 2 faulty batteries. (2) (b) A shop buys 20 packs. Find the probability that more than 5 of them contain at least 2 faulty batteries. (3)",
+          steps: [["(a) $X \\sim \\mathrm{B}(12, 0.08)$ and $P(X \\ge 2) = 1 - P(X \\le 1)$", "M1", "Model and complement"],
+            ["$= 0.2486\\ldots$", "A1", "awrt 0.249"],
+            ["(b) $Y \\sim \\mathrm{B}(20, 0.2486\\ldots)$", "M1", "A new count: packs, not batteries"],
+            ["$P(Y > 5) = 1 - P(Y \\le 5)$", "M1", "Six or more packs"],
+            ["$= 0.378$", "A1", "awrt 0.378"]] },
+        { v: "D", t: "Find the number of trials", m: 4,
+          q: "The probability that a scratch card wins a prize is 0.15. Find the least number of cards that must be bought so that the probability of winning at least one prize is more than 0.95.",
+          steps: [["$P(\\text{at least one}) = 1 - 0.85^n$", "M1", "Complement of no prizes"],
+            ["$0.85^n < 0.05$", "A1", "The inequality reversed correctly"],
+            ["$n > \\frac{\\log 0.05}{\\log 0.85} = 18.4\\ldots$", "M1", "Logs or trial: $0.85^{18} = 0.0536$, $0.85^{19} = 0.0456$"],
+            ["$n = 19$", "A1", "A whole number"]],
+          methods: [{ name: "Logarithms", rec: true, when: "Always gives the value at once.", lines: [["$0.85^n < 0.05$", "M1 A1"], ["$n > \\frac{\\log 0.05}{\\log 0.85} = 18.4$, so 19", "M1 A1"]], slip: "$\\log 0.85$ is negative, so the inequality turns round when you divide." },
+            { name: "Trial on the calculator", when: "Accepted if BOTH sides of the boundary are shown.", lines: [["$1 - 0.85^{18} = 0.946$ and $1 - 0.85^{19} = 0.954$", "M1 A1 M1"], ["19", "A1"]] }] }
+      ]
+    }, {
+      id: "m.discrete",
+      rules: ["All the probabilities add to 1. Substitute every value of $x$, add, and solve for the constant.",
+        "For two observations, list every pair that gives the total, in both orders, multiply within a pair, then add.",
+        "\"Until\" means a stopping rule: failures first, then the success. There is no fixed $n$, so it is not binomial.",
+        "Discrete uniform: $n$ values, each with probability $\\frac{1}{n}$.",
+        "Exact fractions are safest, and are needed when the question says \"exact\"."],
+      traps: [{ text: "Missing the second order: a total of 7 from 2 and 5 can also be 5 and 2." },
+        { text: "Substituting only the largest value when finding $k$ from a function." }],
+      variations: [
+        { v: "A", t: "Find the constant in a function", m: 4,
+          q: "The discrete random variable $X$ has probability function $P(X = x) = k(x^2 + 1)$ for $x = 1, 2, 3, 4$. (a) Show that $k = \\frac{1}{34}$. (2) (b) Find $P(X \\ge 3)$. (2)",
+          steps: [["(a) $2k + 5k + 10k + 17k = 1$", "M1", "All four values substituted, sum equal to 1"],
+            ["$34k = 1 \\Rightarrow k = \\frac{1}{34}$", "A1*", "Given answer, sum seen"],
+            ["(b) $\\frac{10}{34} + \\frac{17}{34}$", "M1", "Values 3 and 4"],
+            ["$= \\frac{27}{34}$", "A1", "Or awrt 0.794"]] },
+        { v: "B", t: "The total of two observations", m: 5,
+          q: "The points, $X$, scored in one turn of a game have the distribution below.\n\n| $x$ | 0 | 1 | 2 | 5 |\n|---|---|---|---|---|\n| $P(X = x)$ | 0.1 | 0.3 | 0.4 | 0.2 |\n\nTwo independent turns are taken. Find the probability that (a) the two scores are equal, (2) (b) the total is at least 6. (3)",
+          steps: [["(a) $0.1^2 + 0.3^2 + 0.4^2 + 0.2^2$", "M1", "Four ways to be equal"],
+            ["$= 0.3$", "A1", "cao"],
+            ["(b) The pairs are (1, 5), (5, 1), (2, 5), (5, 2) and (5, 5).", "M1", "Lists the pairs, both orders"],
+            ["$2 \\times 0.3 \\times 0.2 + 2 \\times 0.4 \\times 0.2 + 0.2^2$", "M1", "Products added"],
+            ["$= 0.32$", "A1", "cao"]] },
+        { v: "C", t: "A stopping rule", m: 5,
+          q: "A child picks a card at random from four different cards, looks at it and puts it back. She stops when she picks the star, or after 4 picks. $N$ is the number of picks she makes. (a) Find the probability distribution of $N$. (4) (b) State why $N$ does not have a binomial distribution. (1)",
+          steps: [["(a) $P(N = 1) = \\frac{1}{4}$ and $P(N = 2) = \\frac{3}{4} \\times \\frac{1}{4} = \\frac{3}{16}$", "M1", "Misses, then the star"],
+            ["$P(N = 3) = \\left(\\frac{3}{4}\\right)^2 \\times \\frac{1}{4} = \\frac{9}{64}$", "A1", "First three correct"],
+            ["$P(N = 4) = \\left(\\frac{3}{4}\\right)^3$", "M1", "She stops at 4 whether or not the last is the star: only three misses are needed"],
+            ["$= \\frac{27}{64}$, and the four probabilities add to 1.", "A1", "A full table with this value"],
+            ["(b) The number of trials is not fixed: she stops when she finds the star.", "B1", "The condition that fails"]],
+          trap: "$P(N = 4)$ is not $\\left(\\frac{3}{4}\\right)^3 \\times \\frac{1}{4}$. She also stops after four misses." },
+        { v: "D", t: "Recognise the uniform distribution, then count", m: 5,
+          q: "A fair eight-sided die has faces numbered 1 to 8. (a) Name the distribution of the score, and write down the probability that the score is more than 5. (2) (b) The die is rolled 20 times. Find the probability that a score of 8 comes up at least 5 times. (3)",
+          steps: [["(a) Discrete uniform distribution.", "B1", "Both words"],
+            ["$P(\\text{score} > 5) = \\frac{3}{8}$", "B1", "6, 7 and 8"],
+            ["(b) $X \\sim \\mathrm{B}\\left(20, \\frac{1}{8}\\right)$", "B1", "The count is binomial, the score is uniform"],
+            ["$1 - P(X \\le 4)$", "M1", "At least 5"],
+            ["$= 0.0950$", "A1", "awrt 0.0950"]] }
+      ]
+    }],
+    practice: [
+      [1, 4, "$X \\sim \\mathrm{B}(18, 0.35)$.", [], { parts: [
+        [1, "Find $P(X = 7)$.", ["B1: 0.179 (awrt)"]],
+        [3, "Find $P(X \\ge 9)$, showing how you used $P(X \\le x)$.", ["M1: $1 - P(X \\le 8)$", "A1: $P(X \\le 8) = 0.8609$", "A1: 0.139 (awrt)"]]
+      ], arch: "m.binomial-prob" }],
+      [1, 3, "The random variable $X$ has $P(X = x) = \\frac{k}{x}$ for $x = 1, 2, 3, 6$. Find the value of $k$.", ["M1: $k + \\frac{k}{2} + \\frac{k}{3} + \\frac{k}{6} = 1$", "A1: $2k = 1$", "A1: $k = \\frac{1}{2}$"], { arch: "m.discrete" }],
+      [2, 6, "In a town 30% of households have a dog. A random sample of 25 households is taken.", [], { parts: [
+        [1, "State the distribution of the number of households in the sample with a dog.", ["B1: $\\mathrm{B}(25, 0.3)$"]],
+        [2, "Find the probability that at least 10 of the households have a dog.", ["M1: $1 - P(X \\le 9)$", "A1: 0.189 (awrt)"]],
+        [1, "Find the expected number of households in the sample with a dog.", ["B1: $25 \\times 0.3 = 7.5$"]],
+        [2, "A second sample is made up of 25 households in one block of flats. Give two reasons why the same model may not be suitable.", ["B1: the probability may not be 0.3 there, e.g. flats often do not allow dogs", "B1: the households are not chosen at random, or are not independent as they share the same rules"]]
+      ], arch: "m.binomial-prob" }],
+      [2, 5, "The discrete random variable $X$ takes the values 1, 2, 3 and 6 with probabilities $\\frac{1}{2}$, $\\frac{1}{4}$, $\\frac{1}{6}$ and $\\frac{1}{12}$. Two independent observations of $X$ are made.", [], { parts: [
+        [3, "Find the probability that their total is 4.", ["M1: the pairs (1, 3), (3, 1) and (2, 2)", "M1: $2 \\times \\frac{1}{2} \\times \\frac{1}{6} + \\left(\\frac{1}{4}\\right)^2$", "A1: $\\frac{11}{48}$ (or awrt 0.229)"]],
+        [2, "The probability that the two observations are equal is $\\frac{25}{72}$. Use this to find the probability that the first is greater than the second.", ["M1: $\\frac{1}{2}\\left(1 - \\frac{25}{72}\\right)$, by symmetry", "A1: $\\frac{47}{144}$ (or awrt 0.326)"]]
+      ], arch: "m.discrete" }],
+      [2, 5, "A shop sells light bulbs in boxes of 40. Each bulb is broken with probability 0.05, independently.", [], { parts: [
+        [2, "Find the probability that a box has no broken bulbs.", ["M1: $0.95^{40}$", "A1: 0.129 (awrt)"]],
+        [3, "Eight boxes are opened. Find the probability that exactly 2 of them have no broken bulbs.", ["M1: $Y \\sim \\mathrm{B}(8, 0.1285\\ldots)$", "M1: $\\binom{8}{2}0.1285^2 \\times 0.8715^6$", "A1: 0.203 (awrt)"]]
+      ], arch: "m.binomial-prob" }],
+      [3, 5, "An airline sells 104 tickets for a flight with 100 seats. Each passenger who has bought a ticket fails to arrive with probability 0.05, independently.", [], { parts: [
+        [3, "Find the probability that more passengers arrive than there are seats.", ["B1: the number who do not arrive is $X \\sim \\mathrm{B}(104, 0.05)$", "M1: $P(X \\le 3)$", "A1: 0.231 (awrt)"]],
+        [2, "Many of the tickets were bought by one group travelling to a conference. Explain the effect this could have on the model.", ["B1: the passengers are not independent: the whole group may arrive or fail to arrive together", "B1: so the binomial model may not be suitable, and the probability could be quite different"]]
+      ], arch: "m.binomial-prob" }],
+      [3, 10, "The random variable $R$ takes the values $3, 6, 9, \\ldots, 3n$ with $P(R = r) = \\frac{r}{k}$, where $k$ is a constant.", [], { parts: [
+        [3, "Show that $k = \\frac{3}{2}n(n + 1)$.", ["M1: $\\frac{3 + 6 + 9 + \\ldots + 3n}{k} = 1$", "M1: uses the sum of an arithmetic series, $\\frac{n}{2}(3 + 3n)$", "A1*: $k = \\frac{3}{2}n(n + 1)$ (cso)"]],
+        [3, "For $n = 12$, find the exact value of $P(15 \\le R < 27)$.", ["B1: $k = 234$", "M1: $\\frac{15 + 18 + 21 + 24}{234}$", "A1: $\\frac{1}{3}$"]],
+        [4, "For $n = 12$, a value $g$ of $R$ is chosen and used to form the equation $x^2 + 24x + 6g = 0$. Find the exact probability that the equation has two distinct real roots.", ["M1: $24^2 - 4 \\times 6g > 0$", "A1: $g < 24$", "M1: $\\frac{3 + 6 + 9 + 12 + 15 + 18 + 21}{234}$", "A1: $\\frac{14}{39}$"]]
+      ], arch: "m.discrete" }],
+      [3, 8, "$T$ is the number of attempts that a learner needs to pass a driving test.", [], { parts: [
+        [2, "Model 1 says that each attempt is passed with probability 0.45, independently. Find $P(T = 4)$.", ["M1: $0.55^3 \\times 0.45$", "A1: 0.0749 (awrt)"]],
+        [3, "Model 2 says that the probability of passing is 0.45 at the first attempt and rises by 0.1 at each attempt after that, up to the greatest value possible. Find $P(T = 4)$ for this model.", ["M1: probabilities of passing 0.45, 0.55, 0.65, 0.75", "M1: $0.55 \\times 0.45 \\times 0.35 \\times 0.75$", "A1: 0.0650 (awrt)"]],
+        [2, "State the greatest number of attempts that a learner could need under Model 2, with a reason.", ["M1: the probability of passing reaches 0.95 at the 6th attempt and cannot be more than 1", "A1: 7, as the 7th attempt is passed with probability 1"]],
+        [1, "State, with a reason, which model is more realistic.", ["B1: Model 2, as learners improve with practice (or Model 1, as the same person may keep making the same mistakes)"]]
+      ], arch: "m.discrete" }]
     ]
   };
 
