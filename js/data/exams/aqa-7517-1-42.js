@@ -251,7 +251,7 @@
               ["The data cannot get out of step: when the runners are sorted by time, whole records are swapped, instead of having to make the same swap in three arrays.", "MP2", "A forgotten swap would give a runner someone else's time"]] },
           { v: "D", t: "Trace an update to an array of records", m: 3,
             code: ["Index  Item    Stock  MinStock", "-----  ------  -----  --------", "0      Pens    40     50", "1      Rulers  75     30", "2      Glue    12     12", "3      Paper   5      20"],
-            ctx: "The array of records `Store` is shown, followed by an algorithm that uses it.\n\n```pseudo\nOrders ← 0\nFOR i ← 0 TO 3\n  IF Store[i].Stock < Store[i].MinStock THEN\n    Store[i].Stock ← Store[i].MinStock * 2\n    Orders ← Orders + 1\n  ENDIF\nENDFOR\n```",
+            ctx: "This algorithm works on the array of records `Store`, whose contents are shown under it.\n\n```pseudo\nOrders ← 0\nFOR i ← 0 TO 3\n  IF Store[i].Stock < Store[i].MinStock THEN\n    Store[i].Stock ← Store[i].MinStock * 2\n    Orders ← Orders + 1\n  ENDIF\nENDFOR\n```",
             q: "State which records are changed, their new `Stock` values, and the final value of `Orders`.",
             steps: [["Pens (index 0): 40 < 50, so `Stock` becomes 100.", "MP1", ""],
               ["Paper (index 3): 5 < 20, so `Stock` becomes 40.", "MP2", ""],
@@ -329,6 +329,92 @@
       [2, 3, "`Trip` is an array of 50 records with the fields `Driver` (String), `Km` (Real) and `Paid` (Boolean). Write pseudo-code that outputs the total distance of the trips that have not been paid.", ["`Total ← 0` before a loop `FOR i ← 0 TO 49` (1)", "`IF NOT Trip[i].Paid THEN` (1)", "`Total ← Total + Trip[i].Km` inside the selection, with `OUTPUT Total` after the loop (1)"], { arch: "cs.record-fields" }],
       [3, 4, "Write C# statements that save the integer array `best`, which can be of any length, to the binary file `best.bin`, so that another program can read it back without knowing the length in advance.", ["`using (var bw = new BinaryWriter(File.Open(\"best.bin\", FileMode.Create)))` (1)", "`bw.Write(best.Length);` first, so the reader knows how many follow (1)", "`foreach (int b in best)` (1)", "`bw.Write(b);` inside the loop (1)"], { arch: "cs.file-code" }],
       [3, 4, "The records in a binary file are 64 bytes long. Those in a text file have the same fields, separated by commas. Explain how a program would read record 900 (counting from 0) from each file, and why one is much quicker.", ["Binary: the record starts at byte $900 \\times 64 = 57\\,600$ (1)", "so the program moves straight to that position and reads 64 bytes (1)", "Text: the lines have different lengths, so the position of line 900 cannot be calculated (1)", "and the 900 lines before it must be read first, which takes much longer (1)"], { arch: "cs.record-fields" }]
+    ]
+  };
+
+  /* ================= 4.2.1.4 Abstract data types ================= */
+  var PLANTS = ["Index  Data   Next", "-----  -----  ----", "0      Moss   4", "1      Aster  3", "2      Rose   -1", "3      Fern   0", "4      Poppy  2", "5             6", "6             7", "7             -1"];
+  L["4.2.1.4"] = {
+    archetypes: [
+      { id: "cs.adt-define", title: "Abstract data types: behaviour, set-up and implementation", match: "abstract data type",
+        rules: ["An abstract data type is defined by its operations and how they behave; how the data are actually stored is hidden.",
+          "Keep the two levels apart: \"push, pop, last in first out\" is the abstract level; \"add 1 to Top, store at S[Top]\" is the array level. Answer at the level the question is asked at.",
+          "Creating a structure means giving its storage AND its pointers their starting values.",
+          "No built-in type? Build it: a stack or queue from an array and pointers; a graph from a matrix or lists; a tree from three arrays or from nodes with pointers.",
+          "Because the implementation is hidden, it can be changed without changing the code that uses it."],
+        traps: [{ text: "\"A stack is an array with a pointer\" describes one IMPLEMENTATION. The abstract data type is the last in, first out behaviour and its operations." }],
+        variations: [
+          { v: "A", t: "Change the implementation, keep the program", m: 2,
+            q: "A program uses a queue only through the subroutines `Enqueue`, `Dequeue` and `IsEmpty`, which were written using an array. The programmer rewrites the three subroutines to use a linked list. Explain why the rest of the program still works without being changed.",
+            steps: [["A queue is an abstract data type: the rest of the program depends only on what the operations do, not on how the data are stored.", "MP1", "The representation is hidden"],
+              ["The three subroutines keep the same names and parameters and still behave as first in, first out, so every call to them has the same effect as before.", "MP2", "Same interface, same behaviour"]] },
+          { v: "B", t: "Match the abstract data type", m: 4,
+            q: "Name the abstract data type described. (i) Items are linked in a hierarchy from a single root, with no cycles. (ii) Values are looked up using unique keys. (iii) Nodes can be joined to any other nodes by edges, which may have weights. (iv) An ordered set of numbers that can be drawn as an arrow, scaled, and added to another of the same length.",
+            steps: [["(i) Tree.", "MP1", "\"Hierarchy\", \"root\""], ["(ii) Dictionary.", "MP2", "A. hash table"], ["(iii) Graph.", "MP3", ""], ["(iv) Vector.", "MP4", "\"Scaled\", \"added\", \"arrow\""]] },
+          { v: "C", t: "Create each structure, empty", m: 3,
+            q: "A programming language has arrays but no other built-in data structures. Describe how a program would create, ready for use and empty, (i) a stack, (ii) a circular queue and (iii) a hash table.",
+            steps: [["(i) Declare an array of the maximum size, and set the top pointer to −1 (no item is on the stack).", "MP1", "Array and pointer"],
+              ["(ii) Declare an array of the maximum size, and set the front pointer to 0, the rear pointer to −1 and the count of items to 0.", "MP2", "The first add moves the rear to 0"],
+              ["(iii) Declare an array with more elements than the records expected, and set every element to a value meaning \"empty\" (such as null).", "MP3", "An empty marker, so that a free location can be recognised"]] },
+          { v: "D", t: "A queue made from two stacks", m: 4,
+            ctx: "A language provides stacks but no queue. A programmer builds a queue from two stacks, `In` and `Out`. `Add(x)` pushes x onto `In`. `Remove()` first checks `Out`: if it is empty, every item is popped from `In` and pushed onto `Out`; then the top item of `Out` is popped and returned.",
+            q: "Starting empty, the operations Add(P), Add(Q), Add(R), Remove(), Add(S), Remove() are carried out. State the items returned and the final contents of both stacks, and explain why this behaves as a queue.",
+            steps: [["The first `Remove()` moves R, Q, P onto `Out`, leaving P on top, and returns P.", "MP1", "The order is reversed by the move", T(["Operation", "In (bottom → top)", "Out (bottom → top)", "Returned"], [["Add(P)", "P", "", ""], ["Add(Q)", "PQ", "", ""], ["Add(R)", "PQR", "", ""], ["Remove()", "", "RQ", "P"], ["Add(S)", "S", "RQ", ""], ["Remove()", "S", "R", "Q"]], [90, 130, 130, 80], "Both stacks after each operation.")],
+              ["S is pushed onto `In`; the second `Remove()` finds `Out` is not empty, so it returns Q.", "MP2", "Nothing is moved this time"],
+              ["Finally `In` holds S and `Out` holds R.", "MP3", ""],
+              ["Moving the items from one stack to the other reverses them, so the item added first is on top of `Out` and is removed first: first in, first out.", "MP4", "The behaviour defines the type, not the way it is built"]] }
+        ] },
+      { id: "cs.linked-list", title: "A dynamic structure from data and pointers: the linked list", match: "linked list",
+        rules: ["Each node holds a data item and a pointer to the next node; a start pointer finds the first; a null pointer (often −1) marks the end.",
+          "The order of the list comes from the POINTERS, never from the positions in the array.",
+          "Insert: point the new node at the node that follows it FIRST, then point the node before at the new one.",
+          "Delete: make the node before point to the node after the deleted one, and return the freed node to the free list (the heap).",
+          "Against an array: no shuffling to insert or delete, but the pointers take memory and there is no direct access to item n."],
+        traps: [{ sitting: "2022-06", q: "Q02.2", text: "Differences between static and dynamic structures were often cut short at \"fixed size\". In a linked list you can point at the others: memory is allocated from the heap at run time, and each node carries the overhead of a pointer." },
+          { text: "Changing the previous node's pointer first loses the rest of the list: nothing points to it any more." }],
+        variations: [
+          { v: "A", t: "Follow the pointers", m: 2, code: PLANTS,
+            q: "A linked list of plant names is stored in the array of records shown. `Start` is 1 and −1 is a null pointer. Unused records are linked together from `Free`, which is 5. List the plants in the order in which they appear in the list, and state what that order is.",
+            steps: [["Aster, Fern, Moss, Poppy, Rose (records 1 → 3 → 0 → 4 → 2).", "MP1", "Begin at `Start`, not at index 0"],
+              ["Alphabetical order.", "MP2", "Kept by the pointers: in the array the names are in no order"]] },
+          { v: "B", t: "Insert in order", m: 4, code: PLANTS,
+            q: "The linked list shown is kept in alphabetical order. `Start` is 1 and `Free` is 5. Describe the changes made to insert Holly.",
+            steps: [["Take the first free record, 5, and store Holly in its `Data` field; `Free` becomes 6.", "MP1", "The next record in the free list"],
+              ["Follow the pointers to find the place: Holly comes after Fern (record 3) and before Moss (record 0).", "MP2", "The search goes along the list"],
+              ["Set the `Next` of record 5 to 0, so that Holly points to Moss.", "MP3", "The new node's pointer first"],
+              ["Set the `Next` of record 3 to 5, so that Fern points to Holly.", "MP4", "No other record changes", strip(["Aster", "Fern", "Holly", "Moss", "Poppy", "Rose"], 74, "The list in pointer order after the insertion (the numbers count positions in the list, not array indices).", [2])]],
+            trap: "Moving Moss, Poppy and Rose down the array is what an array needs. Here only two pointers and `Free` change." },
+          { v: "C", t: "Delete and return the memory", m: 3, code: PLANTS,
+            q: "Poppy is deleted from the linked list shown (`Start` = 1, `Free` = 5). Describe the changes to the pointers, including those that make the record available again.",
+            steps: [["Set the `Next` of record 0 (Moss) to 2, so that Moss points to Rose and Poppy is bypassed.", "MP1", "previous.Next ← deleted.Next"],
+              ["Set the `Next` of record 4 to 5, the old value of `Free`.", "MP2", "The freed record joins the front of the free list"],
+              ["Set `Free` to 4.", "MP3", "Without these last two steps the record could never be used again: a memory leak"]] },
+          { v: "D", t: "Count the nodes in C#", m: 4,
+            code: ["class Node", "{", "    public string Data;", "    public Node Next;    // null at the end", "}"],
+            q: "Write a C# subroutine that takes the first node of a linked list and returns the number of nodes in the list. It must work for an empty list.",
+            steps: [["`static int CountNodes(Node start)`, with `int count = 0;`", "MP1", ""],
+              ["`Node current = start;` then `while (current != null)`", "MP2", "Tested before the body, so an empty list gives 0"],
+              ["`count++; current = current.Next;`", "MP3", "Counts the node AND moves on"],
+              ["`return count;` after the loop.", "MP4", ""]],
+            methods: [{ name: "Iterative", rec: true, when: "A loop with a `current` pointer. Safe for a list of any length.", slip: "Testing `current.Next != null` misses the last node, and crashes on an empty list.", lines: [["`int count = 0;`", "MP1"], ["`Node current = start; while (current != null)`", "MP2"], ["`{ count++; current = current.Next; }`", "MP3"], ["`return count;`", "MP4"]] },
+              { name: "Recursive", when: "Short, because a list is a node followed by a smaller list. Each node adds a stack frame, so a very long list could overflow the stack.", lines: [["`static int CountNodes(Node start)`", "MP1"], ["`if (start == null) return 0;`", "MP2"], ["`return 1 + CountNodes(start.Next);`", "MP3 MP4"]] }] },
+          { v: "E", t: "Linked list or array for this job", m: 3,
+            ctx: "A news site keeps its 10,000 most recent headlines in order, newest first. A new headline is added at the front every few seconds. Readers normally see only the first 20.",
+            q: "Compare the work done to add a headline when the headlines are stored in an array and in a linked list, and state which is more suitable.",
+            steps: [["Array: all 10,000 headlines must move along one place before the new one can be stored at index 0.", "MP1", "O(n) moves for each new headline"],
+              ["Linked list: the new node is pointed at the current first node and the start pointer is changed to the new node, whatever the length of the list.", "MP2", "Two pointer changes, O(1)"],
+              ["The linked list: headlines are added often, and its weakness, slow access to an item far down the list, hardly matters when only the first 20 are read.", "MP3", "A conclusion that uses the context"]] }
+        ] }
+    ],
+    practice: [
+      [1, 1, "State one way in which a graph can be represented in a language that has no built-in graph type.", ["An adjacency matrix in a two-dimensional array / an adjacency list, e.g. an array of lists (1)"], { arch: "cs.adt-define" }],
+      [1, 1, "State what a null pointer is used for in a linked list.", ["It marks the end of the list: there is no next node (1)"], { arch: "cs.linked-list" }],
+      [2, 3, "A program needs to store a binary tree of integers, but the language has only one-dimensional arrays. Describe how the tree could be stored.", ["Use three arrays (or an array of records): one for the data, one for the index of the left child and one for the index of the right child (1)", "Elements with the same index describe the same node (1)", "A null value such as −1 shows that there is no child, and a variable holds the index of the root (1)"], { arch: "cs.adt-define" }],
+      [2, 3, "The array of records shows a linked list. `Start` is 4 and −1 is a null pointer. List the items in order, and state the new values of the two pointers that change when the unused record 5 is used to insert \"Kiwi\" at the front of the list.", ["Lime, Date, Plum, Fig, Pear (1)", "Record 5's `Next` becomes 4 (1)", "`Start` becomes 5 (1)"], { arch: "cs.linked-list", code: ["Index  Data  Next", "-----  ----  ----", "0      Fig   3", "1      Plum  0", "2      Date  1", "3      Pear  -1", "4      Lime  2", "5"] }],
+      [2, 2, "Explain why a linked list has no \"full\" state in the way that a stack stored in an array does, and state what does limit its size.", ["Memory for each new node is allocated while the program runs, so no maximum size is fixed in advance (1)", "It is limited by the amount of free memory (on the heap) (1)"], { arch: "cs.linked-list" }],
+      [2, 2, "A hash table, a stack and a queue can each be implemented using an array. Explain why they are nevertheless three different abstract data types.", ["An abstract data type is defined by its operations and behaviour, not by its storage (1)", "Their behaviour differs: the stack removes the last item added, the queue the first, and the hash table finds an item from its key (1)"], { arch: "cs.adt-define" }],
+      [3, 4, "Using the `Node` class shown, write a C# subroutine that returns true if a linked list contains the name `target`, and false if it does not. The list is in alphabetical order, and the search should stop as soon as the name cannot be found.", ["Subroutine with parameters for the first node and `target`, returning a `bool` (1)", "`while (current != null)` with `current = current.Next;` in the loop (1)", "`if (current.Data == target) return true;` (1)", "Stops early when `string.Compare(current.Data, target) > 0`, and returns false there and after the loop (1)"], { arch: "cs.linked-list", code: ["class Node", "{", "    public string Data;", "    public Node Next;    // null at the end", "}"] }],
+      [3, 4, "A delivery firm holds today's parcels in the order of their stops. During the day, parcels are added and removed at any point in the order. Compare storing them in a static array and in a linked list.", ["Array: an insertion or deletion means moving all the later parcels one place (1)", "Linked list: only pointers change, once the place has been found (1)", "Array: a fixed maximum, which may be reached or may waste memory; the linked list grows and shrinks with the number of parcels (1)", "Linked list: extra memory for each pointer / stop number n is reached only by following the pointers, where an array gives direct access (1)"], { arch: "cs.linked-list" }]
     ]
   };
 })();
