@@ -100,7 +100,7 @@
         "Stratified and quota samples both use proportional numbers. Stratified picks at random from a list; quota takes whoever is available until each group is full.",
         "Systematic: work out $k = \\frac{\\text{population}}{\\text{sample}}$, start at a RANDOM place from 1 to $k$, then take every $k$th.",
         "A reason must belong to this situation: say who would be missed, or why no list exists. \"It is biased\" on its own earns nothing.",
-        "No sampling frame means no random sample of any kind, so the answer is quota or opportunity."],
+        "With no sampling frame you cannot take a simple random or a stratified sample, so the answer is usually quota or opportunity."],
       traps: [{ text: "Leaving out the word \"random\". \"Take 18 from the under-16s\" could be a quota sample, so the mark for random selection is lost." },
         { text: "Starting a systematic sample at item 1. Without a random start, most items can never be chosen." },
         { text: "Writing \"randomly choose\" in a description of quota sampling. That contradicts the method and loses the mark." }],
@@ -169,7 +169,7 @@
         { text: "Using the data to say something about a whole year, or about a trend: it covers May to October in two years only." }],
       variations: [
         { v: "A", t: "Which variable is this?", m: 3,
-          q: "Four columns copied from the large data set for Heathrow, July 2015, have lost their headings. Three of the columns begin as follows.\n\n| Column | Day 1 | Day 2 | Day 3 | Day 4 |\n|---|---|---|---|---|\n| P | 7 | 3 | 8 | 5 |\n| Q | 1013 | 1016 | 1009 | 1011 |\n| R | 2700 | 1900 | 3100 | 2400 |\n\nUsing your knowledge of the large data set, name the variable in each column and state its units.",
+          q: "Four columns copied from the large data set for Heathrow, July 2015, have lost their headings. Three of the columns begin as follows. No value anywhere in column P is greater than 8.\n\n| Column | Day 1 | Day 2 | Day 3 | Day 4 |\n|---|---|---|---|---|\n| P | 7 | 3 | 8 | 5 |\n| Q | 1013 | 1016 | 1009 | 1011 |\n| R | 2700 | 1900 | 3100 | 2400 |\n\nUsing your knowledge of the large data set, name the variable in each column and state its units.",
           steps: [["P: Daily Mean Total Cloud Cover, in oktas. Whole numbers from 0 to 8.", "B1", "Name and unit"],
             ["Q: Daily Mean Pressure, in hPa. Values near 1000 to 1030.", "B1", "Name and unit"],
             ["R: Daily Mean Visibility, in decametres (Dm). 2700 Dm is 27 km.", "B1", "Name and unit; metres is wrong"]] },
@@ -202,7 +202,7 @@
         [2, "Calculate the number to be sampled from each group.", ["M1: a correct expression for one group, e.g. $\\frac{152}{355} \\times 50 = 21.4\\ldots$", "A1: 21 guides, 17 in the shop and 12 in the archive (total 50)"]],
         [2, "Describe how the volunteers from the archive should be chosen.", ["B1: number the archive volunteers from 1 to 85", "B1: use random numbers to choose 12 different ones (ignoring repeats)"]]
       ], arch: "m.sampling" }],
-      [2, 3, "A council wants to know what residents think of a new park. One officer plans to telephone every 30th name in the telephone directory, starting from a random name on the first page. Name the method, and give one advantage and one disadvantage of it in this context.", ["B1: systematic sampling", "B1: advantage, e.g. quick and simple for a long list / spread through the whole directory", "B1: disadvantage in context, e.g. residents who are not in the directory (many have only a mobile phone) can never be chosen"], { arch: "m.sampling" }],
+      [2, 3, "A council wants to know what residents think of a new park. One officer plans to telephone every 30th name in the telephone directory, starting from a name chosen at random from the first 30. Name the method, and give one advantage and one disadvantage of it in this context.", ["B1: systematic sampling", "B1: advantage, e.g. quick and simple for a long list / spread through the whole directory", "B1: disadvantage in context, e.g. residents who are not in the directory (many have only a mobile phone) can never be chosen"], { arch: "m.sampling" }],
       [2, 4, "Mina uses the large data set to study the Daily Maximum Gust at Hurn in 2015. She takes a sample of 23 days.", [], { parts: [
         [1, "State the units of Daily Maximum Gust.", ["B1: knots"]],
         [2, "Describe how Mina could take a simple random sample of 23 days.", ["B1: number the 184 days from 1 to 184", "B1: use a random number generator to choose 23 different numbers and take the days with those numbers"]],
