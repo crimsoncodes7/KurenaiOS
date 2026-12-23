@@ -1681,8 +1681,8 @@
             ["$n > \\frac{\\log 0.05}{\\log 0.93} = 41.3$", "M1", "Or trial with both $n = 41$ (0.0510) and $n = 42$ (0.0475)"],
             ["$n = 42$", "A1", "cao"]] },
         { v: "C", t: "Judge a claim made from a test", m: 5,
-          q: "30% of the students at a college eat breakfast there. The college starts to play music in the hall. The next week, 34 of the first 85 students to arrive on Monday eat breakfast. The $p$-value for a test of whether the proportion has increased is 0.032. A manager says, \"This proves that music makes students eat breakfast.\" (a) State, with a reason, whether the result is significant at the 5% level. (1) (b) Give three criticisms of the manager's statement or of the method. (3) (c) Suggest one improvement to the method. (1)",
-          steps: [["(a) Yes, as $0.032 < 0.05$.", "B1", "Compared with the level"],
+          q: "30% of the students at a college eat breakfast there. The college starts to play music in the hall. The next week, 34 of the first 85 students to arrive on Monday eat breakfast. The $p$-value for a test of whether the proportion has increased is 0.031. A manager says, \"This proves that music makes students eat breakfast.\" (a) State, with a reason, whether the result is significant at the 5% level. (1) (b) Give three criticisms of the manager's statement or of the method. (3) (c) Suggest one improvement to the method. (1)",
+          steps: [["(a) Yes, as $0.031 < 0.05$.", "B1", "Compared with the level"],
             ["(b) A test gives evidence, not proof.", "B1", "The word \"proves\""],
             ["Another change, such as colder weather or a new menu, could be the cause.", "B1", "Significant does not mean caused by"],
             ["The first 85 to arrive are not a random sample: early students may be more likely to want breakfast.", "B1", "Bias in the sample"],
@@ -1722,6 +1722,129 @@
         [2, "State the conclusion at the 5% level and at the 2.5% level.", ["B1: significant at 5%: evidence that the proportion is more than 45%", "B1: not significant at 2.5%, as $0.0315 > 0.025$"]],
         [3, "Comment on the company's statement, and on its choice of significance level, if the level was chosen after the sample had been taken.", ["B1: \"shown\" is too strong: the test gives evidence only", "B1: the evidence is not strong, as it depends on the level used", "B1: the level should be fixed before the data are seen, or it can be chosen to give the result that is wanted"]]
       ], arch: "m.significance" }]
+    ]
+  };
+
+  /* ================= S5.3 Test for the mean of a Normal distribution ================= */
+  L["S5.3"] = {
+    archetypes: [{
+      id: "m.normal-test",
+      rules: ["Hypotheses in $\\mu$, the population mean. $\\bar{x}$ is the evidence, never part of a hypothesis.",
+        "Under $H_0$, $\\bar{X} \\sim \\mathrm{N}\\left(\\mu_0, \\frac{\\sigma^2}{n}\\right)$: the standard deviation of the mean is $\\frac{\\sigma}{\\sqrt{n}}$.",
+        "Find the probability of a mean at least as far from $\\mu_0$ as $\\bar{x}$, on the side where $\\bar{x}$ lies.",
+        "Compare with the level, or with half of it for a two-tailed test.",
+        "Conclude about the population mean, in context."],
+      traps: [{ text: "Using $\\sigma$ instead of $\\frac{\\sigma}{\\sqrt{n}}$: that tests one observation, not a mean." },
+        { text: "Centring the distribution on $\\bar{x}$ instead of on $\\mu_0$." },
+        { text: "Using a continuity correction: the mean of a Normal variable is continuous." }],
+      variations: [
+        { v: "A", t: "Has the mean increased?", m: 5,
+          q: "The typing speeds of the staff in an office were Normally distributed with mean 64 and standard deviation 5.2 words per minute. After a course, a random sample of 20 staff has a mean speed of 66.1 words per minute. Assuming that the standard deviation has not changed, test at the 5% level whether the mean speed has increased.",
+          steps: [["$H_0: \\mu = 64$, $H_1: \\mu > 64$", "B1", "Both, in $\\mu$"],
+            ["Under $H_0$, $\\bar{X} \\sim \\mathrm{N}\\left(64, \\frac{5.2^2}{20}\\right)$", "M1", "Variance divided by $n$"],
+            ["$P(\\bar{X} > 66.1) = 0.0355$", "A1", "awrt 0.0355"],
+            ["$0.0355 < 0.05$, so reject $H_0$.", "M1", "Comparison"],
+            ["There is evidence that the mean typing speed has increased.", "A1", "In context"]],
+          methods: [{ name: "Probability", rec: true, when: "One calculator step, and it gives the $p$-value.", lines: [["$P(\\bar{X} > 66.1) = 0.0355 < 0.05$", "A1 M1"]] },
+            { name: "Test statistic", when: "When the question gives or asks for $z$.", lines: [["$z = \\frac{66.1 - 64}{5.2 / \\sqrt{20}} = 1.806$", "A1"], ["$1.806 > 1.6449$, so reject $H_0$", "M1"]], slip: "Compare $z$ with a $z$ value, not with 0.05." }] },
+        { v: "B", t: "Has the mean changed? (two-tailed)", m: 6,
+          q: "A machine fills jars with honey. The mass of honey in a jar is Normally distributed with mean 340 g and standard deviation 11 g. After the machine has been moved, a random sample of 25 jars has a mean mass of 335.4 g. (a) Test, at the 5% level, whether the mean mass has changed. (5) (b) State the $p$-value of the test. (1)",
+          steps: [["(a) $H_0: \\mu = 340$, $H_1: \\mu \\ne 340$", "B1", "\"Changed\""],
+            ["$\\bar{X} \\sim \\mathrm{N}\\left(340, \\frac{11^2}{25}\\right)$, standard deviation 2.2", "M1", "Model for the mean"],
+            ["$P(\\bar{X} < 335.4) = 0.0183$", "A1", "awrt 0.0183", normal(340, 2.2, [[320, 335.4]], [[335.4, "335.4"]], { xl: "sample mean (g)" })],
+            ["$0.0183 < 0.025$, so reject $H_0$.", "M1", "Half the level in each tail"],
+            ["There is evidence that the mean mass of honey in a jar has changed.", "A1", "In context"],
+            ["(b) $2 \\times 0.0183 = 0.0365$", "B1", "awrt 0.037; two tails"]] },
+        { v: "C", t: "Not significant", m: 6,
+          q: "The time that a train takes for a journey is Normally distributed with mean 52 minutes and standard deviation 6.4 minutes. The timetable is changed. A random sample of 36 journeys then has a mean time of 50.4 minutes. (a) Test, at the 5% level, whether the mean time has decreased. (5) (b) State an assumption that you made about the times. (1)",
+          steps: [["(a) $H_0: \\mu = 52$, $H_1: \\mu < 52$", "B1", "\"Decreased\""],
+            ["$\\bar{X} \\sim \\mathrm{N}\\left(52, \\frac{6.4^2}{36}\\right)$", "M1", "Model for the mean"],
+            ["$P(\\bar{X} < 50.4) = 0.0668$", "A1", "awrt 0.0668, or $z = -1.5$"],
+            ["$0.0668 > 0.05$, so do not reject $H_0$.", "M1", "Or $-1.5 > -1.6449$"],
+            ["There is insufficient evidence that the mean journey time has decreased.", "A1", "Not \"it has stayed the same\""],
+            ["(b) The standard deviation is still 6.4 minutes.", "B1", "Or: the times are still Normally distributed"]] },
+        { v: "D", t: "From raw data, at two levels", m: 7,
+          q: "The lengths of the leaves on a type of plant are Normally distributed with mean 20.5 cm and standard deviation 1.3 cm. A gardener uses a new plant food and measures 8 leaves chosen at random. Their lengths, in cm, are\n\n21.4, 19.8, 22.7, 20.9, 23.1, 21.8, 20.2, 22.5\n\nTest whether the mean length is greater with the new food (a) at the 5% level, (6) (b) at the 1% level. (1)",
+          steps: [["(a) $\\bar{x} = \\frac{172.4}{8} = 21.55$", "B1", "cao"],
+            ["$H_0: \\mu = 20.5$, $H_1: \\mu > 20.5$", "B1", "In $\\mu$"],
+            ["$\\bar{X} \\sim \\mathrm{N}\\left(20.5, \\frac{1.3^2}{8}\\right)$", "M1", "Uses the given $\\sigma$, not the sample's"],
+            ["$P(\\bar{X} > 21.55) = 0.0112$", "A1", "awrt 0.0112"],
+            ["$0.0112 < 0.05$, so reject $H_0$.", "M1", "Comparison"],
+            ["There is evidence that the mean length is greater with the new food.", "A1", "In context"],
+            ["(b) $0.0112 > 0.01$: at the 1% level there is insufficient evidence of this.", "B1", "Only the comparison changes"]] }
+      ]
+    }, {
+      id: "m.normal-critical", title: "Critical region for a sample mean, and working backwards", match: "critical region for the (sample )?mean|sample mean",
+      rules: ["One-tailed: the critical value is $\\mu_0 \\pm z\\frac{\\sigma}{\\sqrt{n}}$ with $z = 1.6449$ at 5% and 2.3263 at 1%.",
+        "Two-tailed: $z = 1.9600$ at 5% and 2.5758 at 1%, with a region at each end.",
+        "The variable is continuous, so the actual significance level is exactly the level chosen.",
+        "Unknown $n$ or $\\sigma$: put the letter in $\\frac{\\bar{x} - \\mu_0}{\\sigma / \\sqrt{n}}$, set up an inequality with $z$ and solve.",
+        "Round $n$ up to a whole number."],
+      traps: [{ text: "Giving the critical region in terms of $X$ instead of $\\bar{X}$." },
+        { text: "Forgetting to square at the end: $\\sqrt{n} > 8.22$ gives $n > 67.6$." }],
+      variations: [
+        { v: "A", t: "One tail, then judge a sample", m: 5,
+          q: "The number of hours, $X$, that adults in a town sleep each night is modelled by a Normal distribution with mean 7.2 and standard deviation 1.5. A doctor believes that shift workers sleep for less time. She takes a random sample of 45 shift workers. (a) Find the critical region for the sample mean, for a test at the 5% level. (4) (b) The sample mean is 6.8 hours. State the conclusion. (1)",
+          steps: [["(a) $H_0: \\mu = 7.2$, $H_1: \\mu < 7.2$", "B1", "Lower tail"],
+            ["$\\bar{X} \\sim \\mathrm{N}\\left(7.2, \\frac{1.5^2}{45}\\right)$", "M1", "Model for the mean"],
+            ["$7.2 - 1.6449 \\times \\frac{1.5}{\\sqrt{45}}$", "M1", "Or inverse Normal with area 0.05"],
+            ["$\\bar{X} < 6.83$", "A1", "awrt 6.83"],
+            ["(b) $6.8 < 6.83$, so there is evidence that shift workers sleep for less time on average.", "B1ft", "Their region, in context"]] },
+        { v: "B", t: "Two tails", m: 5,
+          q: "$X \\sim \\mathrm{N}(\\mu, 4.8^2)$. A random sample of 50 observations is used to test $H_0: \\mu = 30$ against $H_1: \\mu \\ne 30$ at the 5% level. (a) Find the critical region for $\\bar{X}$. (4) (b) Write down the probability of rejecting $H_0$ when $\\mu = 30$. (1)",
+          steps: [["(a) $\\bar{X} \\sim \\mathrm{N}\\left(30, \\frac{4.8^2}{50}\\right)$", "M1", "Under $H_0$"],
+            ["$z = 1.9600$", "B1", "2.5% in each tail"],
+            ["$30 \\pm 1.96 \\times \\frac{4.8}{\\sqrt{50}}$", "M1", "Both ends"],
+            ["$\\bar{X} < 28.7$ or $\\bar{X} > 31.3$", "A1", "awrt both (28.67 and 31.33)", normal(30, 0.6788, [[26, 28.67], [31.33, 34]], [[28.67, "28.67"], [31.33, "31.33"]], { xl: "sample mean" })],
+            ["(b) 0.05", "B1", "Exactly the level, as $\\bar{X}$ is continuous"]] },
+        { v: "C", t: "Find the least sample size", m: 5,
+          q: "The masses of the bread rolls made by a baker are Normally distributed with standard deviation 6 g. A test of $H_0: \\mu = 40$ against $H_1: \\mu < 40$, at the 5% level, uses a random sample of $n$ rolls. The sample mean is 38.8 g. Find the least value of $n$ for which this is evidence that the mean mass is less than 40 g.",
+          steps: [["$z = \\frac{38.8 - 40}{6 / \\sqrt{n}}$", "M1", "Standardises with $\\sqrt{n}$"],
+            ["$\\frac{-1.2\\sqrt{n}}{6} < -1.6449$", "M1", "An inequality with the critical value"],
+            ["$\\sqrt{n} > 8.2245$", "A1", "awrt 8.22"],
+            ["$n > 67.6$", "M1", "Squares"],
+            ["$n = 68$", "A1", "Rounded up"]] },
+        { v: "D", t: "Find the possible values of $\\sigma$", m: 5,
+          q: "A random sample of 36 observations from $\\mathrm{N}(\\mu, \\sigma^2)$ has a mean that is 2.4 more than the value of $\\mu$ in $H_0$. The result is significant in a one-tailed test at the 5% level, but not in a two-tailed test at the 5% level. Find the range of possible values of $\\sigma$.",
+          steps: [["$z = \\frac{2.4}{\\sigma / \\sqrt{36}} = \\frac{14.4}{\\sigma}$", "M1", "The test statistic in terms of $\\sigma$"],
+            ["One-tailed: $\\frac{14.4}{\\sigma} > 1.6449$", "M1", "In the critical region"],
+            ["$\\sigma < 8.75$", "A1", "awrt 8.75"],
+            ["Two-tailed: $\\frac{14.4}{\\sigma} < 1.96$", "M1", "Not in the critical region"],
+            ["$\\sigma > 7.35$, so $7.35 < \\sigma < 8.75$", "A1", "awrt both"]] }
+      ]
+    }],
+    practice: [
+      [1, 5, "The wingspans of a type of moth are Normally distributed with mean 18.5 mm and standard deviation 3.6 mm. A random sample of 40 moths from an island has a mean wingspan of 19.7 mm. Test, at the 5% level, whether the mean wingspan is greater on the island. Assume that the standard deviation is the same.", ["B1: $H_0: \\mu = 18.5$, $H_1: \\mu > 18.5$", "M1: uses $\\mathrm{N}\\left(18.5, \\frac{3.6^2}{40}\\right)$", "A1: $P(\\bar{X} > 19.7) = 0.0175$ (awrt), or $z = 2.108$", "M1: $0.0175 < 0.05$, so reject $H_0$", "A1: there is evidence that the mean wingspan is greater on the island"], { arch: "m.normal-test" }],
+      [1, 3, "$X \\sim \\mathrm{N}(25, 4^2)$, and $\\bar{X}$ is the mean of a random sample of 30 observations.", [], { parts: [
+        [1, "Write down the distribution of $\\bar{X}$.", ["B1: $\\mathrm{N}\\left(25, \\frac{16}{30}\\right)$"]],
+        [2, "Find $P(X > 26)$ and $P(\\bar{X} > 26)$.", ["B1: $P(X > 26) = 0.401$ (awrt)", "B1: $P(\\bar{X} > 26) = 0.0855$ (awrt 0.085)"]]
+      ], arch: "m.normal-test" }],
+      [2, 6, "The thickness of a sheet of plastic should have mean 1.25 mm. The thickness is Normally distributed with standard deviation 0.08 mm. A random sample of 30 sheets has a mean thickness of 1.219 mm.", [], { parts: [
+        [5, "Test, at the 1% level, whether the mean thickness is less than it should be.", ["B1: $H_0: \\mu = 1.25$, $H_1: \\mu < 1.25$", "M1: uses $\\mathrm{N}\\left(1.25, \\frac{0.08^2}{30}\\right)$", "A1: $P(\\bar{X} < 1.219) = 0.0169$ (awrt), or $z = -2.122$", "M1: $0.0169 > 0.01$, so do not reject $H_0$", "A1: there is insufficient evidence that the mean thickness is less than 1.25 mm"]],
+        [1, "Find the smallest of the levels 5%, 2.5% and 1% at which the result is significant.", ["B1: 2.5%, as $0.0169 < 0.025$"]]
+      ], arch: "m.normal-test" }],
+      [2, 7, "The time that a phone app takes to load a map is Normally distributed with mean 240 milliseconds and standard deviation 18 milliseconds. After an update, 12 loading times are recorded.", [], { parts: [
+        [4, "Find the critical region for the sample mean, for a test at the 5% level of whether the mean time has changed.", ["B1: $H_0: \\mu = 240$, $H_1: \\mu \\ne 240$ and $z = 1.96$", "M1: $240 \\pm 1.96 \\times \\frac{18}{\\sqrt{12}}$", "A1: $\\bar{X} < 229.8$ (awrt 230)", "A1: $\\bar{X} > 250.2$ (awrt 250)"]],
+        [2, "The mean of the 12 times is 250.3 milliseconds. State the conclusion.", ["M1: $250.3 > 250.18$, so it is in the critical region", "A1: there is evidence that the mean loading time has changed"]],
+        [1, "The 12 times were recorded one after another on one phone. Explain why this matters.", ["B1: they are not a random sample of loading times (or not independent), so the test may not be valid for other phones and other times"]]
+      ], arch: "m.normal-critical" }],
+      [2, 4, "A student tests $H_0: \\bar{x} = 85$ against $H_1: \\bar{x} < 85$ for a Normal population with standard deviation 9. A random sample of 16 has mean 81.2. The student finds $P(X < 81.2) = 0.336$ from $\\mathrm{N}(85, 9^2)$ and does not reject $H_0$ at the 5% level.", [], { parts: [
+        [2, "Identify two errors in the student's work.", ["B1: the hypotheses should be about the population mean $\\mu$, not $\\bar{x}$", "B1: the distribution of the sample mean, $\\mathrm{N}\\left(85, \\frac{9^2}{16}\\right)$, should be used"]],
+        [2, "Find the correct probability and the correct conclusion.", ["B1: 0.0456 (awrt)", "B1: $0.0456 < 0.05$, so reject $H_0$: there is evidence that the population mean is less than 85"]]
+      ], arch: "m.normal-test" }],
+      [3, 8, "The volume of water, $V$ litres, that a person uses in a shower is modelled by $V \\sim \\mathrm{N}(50, 5.5^2)$. After a campaign, the volumes for a random sample of 60 people have $\\sum v = 2916$.", [], { parts: [
+        [6, "Test, at the 5% level, whether the mean volume has changed.", ["B1: $\\bar{v} = \\frac{2916}{60} = 48.6$", "B1: $H_0: \\mu = 50$, $H_1: \\mu \\ne 50$", "M1: uses $\\mathrm{N}\\left(50, \\frac{5.5^2}{60}\\right)$", "A1: $P(\\bar{V} < 48.6) = 0.0243$ (awrt), or $z = -1.972$", "M1: $0.0243 < 0.025$, so reject $H_0$", "A1: there is evidence that the mean volume used in a shower has changed"]],
+        [2, "The campaign's organiser says that the test shows that the campaign saves a lot of water. Give two comments on this.", ["B1: the mean has changed by only 1.4 litres (about 3%): significant does not mean large", "B1: the test does not show the cause, e.g. the weather may have changed"]]
+      ], arch: "m.normal-test" }],
+      [3, 8, "The hours of sleep of adults in a town are modelled by $\\mathrm{N}(7.2, 1.5^2)$. For a random sample of 45 shift workers, a test of $H_0: \\mu = 7.2$ against $H_1: \\mu < 7.2$ has the critical region $\\bar{X} < 6.832$.", [], { parts: [
+        [2, "Verify that the test has a 5% level of significance.", ["M1: $P(\\bar{X} < 6.832)$ with $\\mathrm{N}\\left(7.2, \\frac{1.5^2}{45}\\right)$", "A1: 0.0499, which is 5% to 2 significant figures"]],
+        [3, "The mean for all shift workers is in fact 6.6 hours, with the same standard deviation. Find the probability that the test gives evidence of a lower mean.", ["M1: uses $\\mathrm{N}\\left(6.6, \\frac{1.5^2}{45}\\right)$", "M1: $P(\\bar{X} < 6.832)$", "A1: 0.850 (awrt)"]],
+        [3, "The sample size is changed to 90, with the level still at 5%. Find the new critical region, and state the effect on the probability in the last part.", ["M1: $7.2 - 1.6449 \\times \\frac{1.5}{\\sqrt{90}}$", "A1: $\\bar{X} < 6.94$ (awrt)", "B1: it increases: a larger sample is more likely to detect the difference"]]
+      ], arch: "m.normal-critical" }],
+      [3, 6, "A Normal population has standard deviation 7. A random sample of $n$ observations has mean 52.1, and is used to test $H_0: \\mu = 50$ against $H_1: \\mu \\ne 50$.", [], { parts: [
+        [4, "Find the least value of $n$ for which the result is significant at the 5% level.", ["M1: $\\frac{52.1 - 50}{7 / \\sqrt{n}} > 1.96$", "A1: $\\sqrt{n} > 6.533$ (awrt)", "M1: squares: $n > 42.7$", "A1: $n = 43$"]],
+        [2, "State, with a reason, whether the result with this value of $n$ would also be significant at the 1% level.", ["M1: $z = 1.967$, compared with 2.5758", "A1: no, as $1.967 < 2.5758$"]]
+      ], arch: "m.normal-critical" }]
     ]
   };
 
