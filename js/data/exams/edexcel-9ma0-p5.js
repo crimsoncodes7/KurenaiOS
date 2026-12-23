@@ -1230,7 +1230,7 @@
         traps: [
           { text: "Calling the first new value $x_1$. If $x_1$ is given, the first press gives $x_2$." },
           { text: "Calculator in degrees with $\\sin\\theta$ in the formula. The values still settle, but to a wrong number." },
-          { text: "Stopping when two terms agree and calling that a proof. Terms that alternate can agree to 2 d.p. before they settle." },
+          { text: "Stopping when two terms agree and calling that a proof. Terms that creep towards the root from one side can agree to 2 d.p. and still move on." },
           { text: "Putting the rounded value of $x_2$ back into the formula, so that $x_4$ is wrong in the last figure." }],
         variations: [
           { v: "A", t: "Rearrange, iterate, prove", m: 7,
