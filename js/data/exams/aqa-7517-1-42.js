@@ -194,7 +194,7 @@
           { v: "C", t: "Delete an item and close the gap", m: 4,
             q: "`Name` is an array indexed from 0 in which the first `N` elements are in use. Write a pseudo-code algorithm that deletes the item at position `P`, keeping the other items in order with no gap.",
             steps: [["Check that the position is in use: `IF P >= 0 AND P < N THEN`.", "MP1", "Nothing is deleted for an invalid position"],
-              ["`FOR i ← P TO N - 2`", "MP2", "Starts at the gap and stops one before the last used element"],
+              ["`FOR i ← P TO N - 2`", "MP2", "Starts at the gap and stops one before the last used element. A. P + 1 to N − 1 with `Name[i - 1] ← Name[i]`"],
               ["`Name[i] ← Name[i + 1]`", "MP3", "Each later item moves one place towards the start"],
               ["`N ← N - 1`", "MP4", "One fewer element is in use"]],
             trap: "Running the loop to N − 1 copies `Name[N]`, which is not in use (or does not exist)." },
@@ -202,7 +202,7 @@
             ctx: "A multi-storey car park has 4 floors. Each floor has 10 rows of 25 bays. The array `taken[floor, row, bay]` holds `true` for each bay that is occupied.",
             q: "State the number of elements in the array, and write C# statements that count the free bays on the floor held in the variable `f`.",
             steps: [["4 × 10 × 25 = 1000 elements.", "MP1", "Indexed by a tuple of three integers"],
-              ["`int free = 0;` then `for (int r = 0; r < 10; r++)` with `for (int b = 0; b < 25; b++)` inside it.", "MP2", "Two nested loops: the floor is fixed"],
+              ["`int free = 0;` then `for (int r = 0; r < 10; r++)` with `for (int b = 0; b < 25; b++)` inside it.", "MP2", "Two nested loops: the floor is fixed. A. `GetLength(1)` and `GetLength(2)`"],
               ["`if (!taken[f, r, b])`", "MP3", "All three indices, in the declared order"],
               ["`free++;`", "MP4", "Only inside the selection"]] },
           { v: "E", t: "A grid stored in one dimension", m: 3,
@@ -220,7 +220,7 @@
       [2, 2, "A club wants to store each member's name, age and whether they have paid. Explain why a single two-dimensional array is not suitable, and suggest a better structure.", ["All the elements of an array must have the same data type, but these are a string, an integer and a Boolean (1)", "An array (or list) of records, one record for each member (1)"], { arch: "cs.array-design" }],
       [2, 2, "`A` holds [2, 7, 1, 8], indexed from 0. State the final contents of `A` and what each element then represents.", ["[2, 9, 10, 18] (1)", "Each element is the sum of all the original values up to and including its position (a running total) (1)"], { arch: "cs.array-trace", code: ["FOR i ← 1 TO 3", "  A[i] ← A[i] + A[i - 1]", "ENDFOR"] }],
       [3, 4, "A square two-dimensional array of integers holds the distances between towns. Write a C# subroutine that takes the array and returns true if the distance from town a to town b is the same as from b to a for every pair of towns, and false otherwise.", ["Subroutine takes an `int[,]` and returns a `bool` (1)", "Nested loops over the rows and the columns, using `GetLength(0)` / `GetLength(1)` (1)", "`if (d[r, c] != d[c, r]) return false;` (1)", "`return true;` only after both loops have finished (1)"], { arch: "cs.array-design" }],
-      [3, 3, "A seating plan with 9 seats in each row is stored row by row in a one-dimensional array `S`, indexed from 0. State the row and column (counted from 0) stored at index 43, and write the pseudo-code that swaps the people in row 4, column 7 and row 0, column 2.", ["43 DIV 9 = 4 and 43 MOD 9 = 7: row 4, column 7 (1)", "Row 0, column 2 is index 2 (1)", "`Temp ← S[43]`, `S[43] ← S[2]`, `S[2] ← Temp` (1)"], { arch: "cs.array-design" }]
+      [3, 3, "A seating plan with 9 seats in each row is stored row by row in a one-dimensional array `S`, indexed from 0. State the row and column (counted from 0) stored at index 43, and write the pseudo-code that swaps the people in row 2, column 5 and row 6, column 0.", ["43 DIV 9 = 4 and 43 MOD 9 = 7: row 4, column 7 (1)", "The two seats are at indices 2 × 9 + 5 = 23 and 6 × 9 + 0 = 54 (1)", "`Temp ← S[23]`, `S[23] ← S[54]`, `S[54] ← Temp` (1)"], { arch: "cs.array-design" }]
     ]
   };
 
