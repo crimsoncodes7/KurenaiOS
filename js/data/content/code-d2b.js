@@ -938,4 +938,735 @@ class Disk(CancellationTokenSource user, int writesBeforeStop)
       } }
   } });
 
+  /* ================================================================
+     D2.7 Interlocked, semaphores and concurrent collections
+     ================================================================ */
+  /* the step scheduler of code-d2a.js, copied exactly */
+  var RUN = C`static void Run(string order, params IEnumerator<string>[] threads)
+{
+    foreach (char who in order)
+    {
+        var thread = threads[who - 'A'];
+        if (thread.MoveNext()) Console.WriteLine($"{who}: {thread.Current}");
+    }
+}`;
+
+  K.add({ concepts: {
+    "interlocked": { name: "Interlocked", lesson: "D2.7", about: "read, change and write one variable as a single step, and get the result back" },
+    "cas-loop": { name: "Compare and swap", lesson: "D2.7", about: "write only if nobody changed it since you looked; if somebody did, try again" },
+    "semaphore-limit": { name: "At most N at a time", lesson: "D2.7", about: "SemaphoreSlim: WaitAsync takes a place, Release in a finally gives it back" },
+    "concurrent-dict": { name: "ConcurrentDictionary", lesson: "D2.7", about: "every call is safe and whole; two calls in a row are not" }
+  } });
+  lesson("D2.7", {
+    notes: [
+      page("The problem it solves"),
+      { ul: [
+        "A `lock` (D2.4) can protect anything. But you must write it at **every** use of the data, and forgetting one brings the race back.",
+        "Three needs come up so often that .NET has a ready tool for each:",
+        "**one number** that many threads change;",
+        "**at most N** jobs at the same moment, such as four downloads;",
+        "**one collection** that many threads fill."
+      ] },
+      run("problem", "the lost update of D2.3 beside a one-step update", C`int plain = 10, safe = 10;
+Run("ABAB", Plain(), Plain());
+Run("AB", OneStep(), OneStep());
+Console.WriteLine($"plain {plain}, safe {safe}");
+
+IEnumerator<string> Plain()
+{
+    int seen = plain;
+    yield return $"reads {seen}";
+    plain = seen + 1;
+    yield return $"writes {seen + 1}";
+}
+
+IEnumerator<string> OneStep()
+{
+    int now = Interlocked.Increment(ref safe);
+    yield return $"makes it {now}";
+}
+
+${RUN}`),
+      { ul: [
+        "`plain++` is a read and then a write, and another thread fits between them.",
+        "`Interlocked.Increment` reads, adds and writes as **one** step. There is no place for anybody to come between, so its \"thread\" has one `yield`."
+      ] },
+      page("Core idea"),
+      { table: { head: ["Tool", "What it makes safe", "The usual call"], rows: [
+        ["**`Interlocked`**", "one variable", "`Interlocked.Increment(ref hits)`"],
+        ["**`SemaphoreSlim`**", "how many are inside at once", "`await gate.WaitAsync()`, `gate.Release()`"],
+        ["**`ConcurrentDictionary`**", "each call on a dictionary", "`counts.AddOrUpdate(word, 1, (_, n) => n + 1)`"]
+      ] } },
+      run("core", "three tasks, one counter, one dictionary, and no lock of yours", C`using System.Collections.Concurrent;
+
+string[] pages = { "red fish blue fish", "one fish", "old fish new fish" };
+int words = 0;
+var counts = new ConcurrentDictionary<string, int>();
+
+await Task.WhenAll(pages.Select(page => Task.Run(() =>
+{
+    foreach (string word in page.Split(' '))
+    {
+        Interlocked.Increment(ref words);
+        counts.AddOrUpdate(word, 1, (_, n) => n + 1);
+    }
+})));
+
+Console.WriteLine($"{words} words, {counts.Count} different");
+Console.WriteLine($"fish: {counts["fish"]}");`),
+      { ul: [
+        "`ref` hands over the variable itself, not a copy of its value (3.5). `Interlocked` has to change it in place.",
+        "`AddOrUpdate(key, first, change)`: a new key gets `first`; an old one gets what `change` makes of its key and value.",
+        "In this app the tasks take turns. On your computer they run on several cores, and the answer is the same."
+      ] },
+      { h: "On real threads" },
+      cs("eight threads, 100,000 steps each", C`int hits = 0;
+var threads = Enumerable.Range(0, 8).Select(_ => new Thread(() =>
+{
+    for (int i = 0; i < 100_000; i++) Interlocked.Increment(ref hits);
+})).ToList();
+foreach (var t in threads) t.Start();
+foreach (var t in threads) t.Join();
+Console.WriteLine(hits);`),
+      txt("its output, every time", C`800000`),
+      page("Rules"),
+      { h: "What each call gives back" },
+      run("returns", "some give the new value, some the old one", C`int n = 5;
+Console.WriteLine($"Increment       {Interlocked.Increment(ref n)}  n is {n}");
+Console.WriteLine($"Add 10          {Interlocked.Add(ref n, 10)} n is {n}");
+Console.WriteLine($"Exchange 1      {Interlocked.Exchange(ref n, 1)} n is {n}");
+Console.WriteLine($"1 becomes 9?    {Interlocked.CompareExchange(ref n, 9, 1)}  n is {n}");
+Console.WriteLine($"1 becomes 7?    {Interlocked.CompareExchange(ref n, 7, 1)}  n is {n}");`),
+      { table: { head: ["Call", "Does, in one step", "Returns"], rows: [
+        ["`Increment(ref n)`, `Decrement(ref n)`", "adds or takes away 1", "the **new** value"],
+        ["`Add(ref n, by)`", "adds `by`", "the **new** value"],
+        ["`Exchange(ref n, value)`", "writes `value`", "the **old** value"],
+        ["`CompareExchange(ref n, value, expected)`", "writes `value` only if `n` equals `expected`", "the **old** value, whether it wrote or not"]
+      ] } },
+      { ul: [
+        "Use the value that comes back. Reading `n` again is a second step, and by then it may be different.",
+        "`Increment` and `Add` are for `int`, `long` and their unsigned kinds. `Exchange` and `CompareExchange` also take `double`, `bool` and references.",
+        "It works only if **everybody** who writes the variable uses `Interlocked`. One plain `n++` elsewhere, and updates are lost again.",
+        "To read a counter while others write it: `Volatile.Read(ref n)`."
+      ] },
+      { h: "A semaphore is a count of free places" },
+      run("places", "two places, and nobody owns them", C`using var gate = new SemaphoreSlim(2);
+Console.WriteLine($"free: {gate.CurrentCount}");
+await gate.WaitAsync();
+await gate.WaitAsync();
+Console.WriteLine($"free: {gate.CurrentCount}");
+
+Task third = gate.WaitAsync();
+Console.WriteLine($"the third is in: {third.IsCompleted}");
+gate.Release();
+await third;
+Console.WriteLine($"now the third is in; free: {gate.CurrentCount}");`),
+      { ul: [
+        "`WaitAsync` takes a place. If none is free, its task finishes when somebody gives one back. No thread is blocked while it waits.",
+        "`Release` gives a place back. **Anybody** may call it: unlike a `lock` (D2.4), a semaphore does not know who is inside.",
+        "Nothing promises that those who wait get in the order they came."
+      ] },
+      { h: "What a concurrent collection promises" },
+      { ul: [
+        "Each single call is whole. Two threads may add at the same moment, and both items are there.",
+        "**Two calls in a row are two steps.** Others may come between them.",
+        "You may loop over it while others change it. The loop does not throw, but it may or may not show their changes."
+      ] },
+      page("Variations"),
+      { h: "Only the first one" },
+      run("once", "three callers want to close the shop; one does", C`bool closed = false;
+foreach (string who in new[] { "Ann", "Bo", "Cy" }) Close(who);
+
+void Close(string who)
+{
+    if (Interlocked.Exchange(ref closed, true)) return;     // it was closed already
+    Console.WriteLine($"{who} locks the door");
+}`),
+      { ul: [ "`Exchange` writes `true` and tells you what was there. Only one caller can ever get `false` back. This is a safe \"check, then act\" in one step." ] },
+      { h: "Your own one-step change: compare and swap" },
+      run("cas", "B is quicker each time, and A has to look again", C`int best = 50;
+Run("ABBA", Raise(70), Raise(80));
+Console.WriteLine($"best: {best}");
+Run("ABBAA", Raise(90), Raise(85));
+Console.WriteLine($"best: {best}");
+
+IEnumerator<string> Raise(int score)
+{
+    while (true)
+    {
+        int seen = best;
+        if (score <= seen) { yield return $"{score} is no record, best is {seen}"; yield break; }
+        yield return $"looks: best is {seen}, tries {score}";
+        if (Interlocked.CompareExchange(ref best, score, seen) == seen) { yield return $"{score} is in"; yield break; }
+    }
+}
+
+${RUN}`),
+      { ul: [
+        "A says: set `best` to 90, but only if it is still 80. B was quicker, so nothing is written, and A looks again.",
+        "This loop is called **compare and swap** (CAS). It gives you any change of one variable in one step: a maximum, a `double` total, a multiplication.",
+        "Keep the work between the look and the swap short, and without side effects: it may run several times.",
+        "In the first run A finds 80 at its second look, and 70 is no record any more. A plain write would have put `best` back to 70."
+      ] },
+      { h: "Swap a whole object" },
+      run("immutable", "the basket is replaced, never changed", C`using System.Collections.Immutable;
+
+var basket = ImmutableList<string>.Empty;
+await Task.WhenAll(Enumerable.Range(1, 20).Select(i => Task.Run(() =>
+    ImmutableInterlocked.Update(ref basket, (old, x) => old.Add(x), $"item {i}"))));
+
+var now = basket;            // one read: this list will never change
+Console.WriteLine($"{now.Count} items, {now.Distinct().Count()} different");`),
+      { ul: [ "`ImmutableInterlocked.Update` is that same loop, for an immutable collection (D1.5). Readers need nothing at all: whatever they pick up stays as it is." ] },
+      { h: "At most N at a time" },
+      run("limit", "six downloads, two at once", C`using var gate = new SemaphoreSlim(2, 2);
+var network = new TaskCompletionSource();      // no data flows until this is set
+int inside = 0;
+
+string[] files = { "a", "b", "c", "d", "e", "f" };
+Task<int[]> all = Task.WhenAll(files.Select(DownloadAsync));
+Console.WriteLine($"started: {files.Length}, downloading: {inside}");
+
+network.SetResult();
+int[] sizes = await all;
+Console.WriteLine($"{sizes.Sum()} MB, downloading: {inside}, free places: {gate.CurrentCount}");
+
+async Task<int> DownloadAsync(string file)
+{
+    await gate.WaitAsync();
+    try
+    {
+        Interlocked.Increment(ref inside);
+        await network.Task;
+        Interlocked.Decrement(ref inside);
+        return 10;
+    }
+    finally { gate.Release(); }
+}`),
+      { ul: [
+        "All six tasks are started, but only two get past `WaitAsync`. As one leaves, the next goes in.",
+        "The `Release` is in a `finally`, so a failed download gives its place back too (D2.5).",
+        "Keep the semaphore for the part that is scarce. Work that needs no place goes before it or after it."
+      ] },
+      { h: "Make it once for each key" },
+      run("cache", "ten tasks ask for two pages; each page is loaded once", C`using System.Collections.Concurrent;
+
+int loads = 0;
+var cache = new ConcurrentDictionary<string, Lazy<string>>();
+
+string[] seen = await Task.WhenAll(Enumerable.Range(0, 10).Select(i =>
+    Task.Run(() => Get(i % 2 == 0 ? "home" : "news"))));
+Console.WriteLine($"{seen.Length} answers, {loads} loads");
+
+string Get(string page) => cache.GetOrAdd(page, key => new Lazy<string>(() => Load(key))).Value;
+
+string Load(string page)
+{
+    Interlocked.Increment(ref loads);
+    return $"<{page}>";
+}`),
+      { ul: [
+        "`GetOrAdd` may call your lambda on two threads at once and keep only one result. For something slow that is a waste; for something with side effects, a bug.",
+        "So the lambda makes only a `Lazy` (D2.4), which is cheap. One `Lazy` is kept, everybody gets that one, and its `Value` is made once."
+      ] },
+      page("Under the hood"),
+      { ul: [
+        "An `Interlocked` call becomes one special instruction, or a short loop of them. While it runs, no other core may touch that piece of memory.",
+        "Each core keeps copies of memory in a **cache** of its own. A counter that all cores change has to travel from core to core at every step. That is far quicker than a thread waiting for a lock, but it is not free.",
+        "So a hot loop should count in a **local** variable and add its total once at the end. D2.9 does this."
+      ] },
+      { h: "How a dictionary can serve many threads" },
+      run("stripes", "several small dictionaries, each with a lock of its own", C`var counts = new Striped(4);
+await Task.WhenAll(Enumerable.Range(0, 4).Select(t => Task.Run(() =>
+{
+    for (int i = 0; i < 1000; i++) counts.Add(i % 10);
+})));
+Console.WriteLine($"key 7: {counts.Get(7)}, all: {counts.Total()}");
+
+class Striped(int stripes)
+{
+    private readonly Lock[] locks = Enumerable.Range(0, stripes).Select(_ => new Lock()).ToArray();
+    private readonly Dictionary<int, int>[] parts = Enumerable.Range(0, stripes).Select(_ => new Dictionary<int, int>()).ToArray();
+
+    public void Add(int key)
+    {
+        int s = key % stripes;           // the key decides which part
+        lock (locks[s]) parts[s][key] = parts[s].GetValueOrDefault(key) + 1;
+    }
+
+    public int Get(int key)
+    {
+        int s = key % stripes;
+        lock (locks[s]) return parts[s].GetValueOrDefault(key);
+    }
+
+    public int Total()
+    {
+        int sum = 0;
+        for (int s = 0; s < stripes; s++) lock (locks[s]) sum += parts[s].Values.Sum();
+        return sum;
+    }
+}`),
+      { ul: [
+        "Two threads wait for each other only if their keys fall into the same part.",
+        "`ConcurrentDictionary` works on this idea, with the hash code of the key (12.10). Its reads take no lock at all.",
+        "`Total` visits every part. In today's version `Count` takes **all** the locks, so do not ask for it in a loop: `IsEmpty` is cheaper."
+      ] },
+      page("Pitfalls"),
+      { h: "A property is not a variable — CS0206" },
+      run("pit-prop", "Interlocked needs the place where the number is kept", C`var page = new Page();
+Interlocked.Increment(ref page.Hits);
+
+class Page { public int Hits { get; set; } }`),
+      "A property is a pair of methods, so there is nothing to pass by `ref`. Keep a private field `hits`, change that with `Interlocked`, and let the property return it.",
+      { h: "Two safe calls are not one safe step" },
+      run("pit-two", "every call is safe, and a like is lost", C`using System.Collections.Concurrent;
+
+var likes = new ConcurrentDictionary<string, int> { ["cat"] = 5 };
+Run("ABAB", Like(), Like());
+Console.WriteLine($"likes: {likes["cat"]}");
+
+IEnumerator<string> Like()
+{
+    int seen = likes["cat"];
+    yield return $"reads {seen}";
+    likes["cat"] = seen + 1;
+    yield return $"writes {seen + 1}";
+}
+
+${RUN}`),
+      "`likes[\"cat\"]++` does just this: a read, then a write. Say it in one call: `likes.AddOrUpdate(\"cat\", 1, (_, n) => n + 1)`. The same goes for `ContainsKey` followed by an add: use `TryAdd`.",
+      { h: "Reading again after the step" },
+      run("pit-again", "two jobs are left; the last one should say so, once", C`int left = 2;
+Run("ABAB", Job(), Job());
+
+IEnumerator<string> Job()
+{
+    Interlocked.Decrement(ref left);
+    yield return "finishes its work";
+    yield return left == 0 ? "was the last" : "was not the last";
+}
+
+${RUN}`),
+      "Both look after both have finished, so both see 0. The step told each of them its own answer. Use it: `if (Interlocked.Decrement(ref left) == 0)`.",
+      { h: "Giving back a place you never had" },
+      run("pit-cancel", "the wait is cancelled, and the finally still releases", C`using var gate = new SemaphoreSlim(1);
+using var cts = new CancellationTokenSource();
+cts.Cancel();
+try { await SaveAsync(cts.Token); }
+catch (OperationCanceledException) { Console.WriteLine($"stopped; free places: {gate.CurrentCount}"); }
+
+async Task SaveAsync(CancellationToken token)
+{
+    try
+    {
+        await gate.WaitAsync(token);
+        await Task.Yield();
+    }
+    finally { gate.Release(); }
+}`),
+      "There was one place; now there are two, and two may write at once. Put `WaitAsync` **before** the `try`. If it throws, you hold nothing and there is nothing to give back.",
+      { h: "One Release too many" },
+      run("pit-full", "a semaphore that knows its limit complains", C`using var gate = new SemaphoreSlim(1, 1);
+await gate.WaitAsync();
+gate.Release();
+gate.Release();`),
+      "The second number is the **maximum**. With it, a surplus `Release` throws `SemaphoreFullException`. Without it, as above, the count grows and nobody notices. Always give it.",
+      page("Choosing"),
+      { table: { head: ["You have…", "Use"], rows: [
+        ["one counter, or one flag", "`Interlocked`"],
+        ["one variable with a rule of its own", "a compare-and-swap loop, or simply a `lock`"],
+        ["two values that must change together", "a `lock` (D2.4): no tool here covers two"],
+        ["a cache, or counts by key", "`ConcurrentDictionary`"],
+        ["a limit on how many at once, with `await`", "`SemaphoreSlim`"],
+        ["work handed from some tasks to others", "a channel (D2.8), rather than a `ConcurrentQueue` that you keep looking into"],
+        ["data filled by one thread and then only read", "a plain `Dictionary`: reading together is safe"]
+      ] } },
+      page("Connections"),
+      { ul: [
+        "**Back:** D2.3 the lost update and check-then-act; D2.4 locks; D2.5 `Release` in a `finally`; D1.5 immutable collections; 12.10 hash tables.",
+        "**Next:** D2.8 a queue that tells you when something arrives; D2.9 a total for each thread, combined at the end.",
+        "**AQA:** 4.7.3.7 names several cores and cache memory among the things that make a processor fast. Cores that keep changing one variable give away part of both."
+      ] },
+      page("Good practice"),
+      { ul: [
+        "First ask whether the data must be shared at all. A task that returns its answer needs none of this.",
+        "Prefer a `lock` while you are unsure. These tools are for simple cases, and clever code without locks is hard to get right.",
+        "One change, one call. If you need two calls, you need a lock.",
+        "Write `new SemaphoreSlim(n, n)`, then wait, then `try`, then `Release` in the `finally`."
+      ] },
+      page("Practise"),
+      { ul: [ "**Tasks:** *The record*, *Two pans* and *Load it once*." ] },
+      page("Quick reference"),
+      run("qr", "a limit, a counter and a dictionary together", C`using System.Collections.Concurrent;
+
+using var gate = new SemaphoreSlim(3, 3);
+int done = 0;
+var lengths = new ConcurrentDictionary<string, int>();
+
+await Task.WhenAll(new[] { "tea", "milk", "sugar", "cups" }.Select(async item =>
+{
+    await gate.WaitAsync();
+    try
+    {
+        await Task.Yield();
+        lengths[item] = item.Length;
+        Interlocked.Increment(ref done);
+    }
+    finally { gate.Release(); }
+}));
+Console.WriteLine($"{done} done, {lengths.Values.Sum()} letters");`),
+      { ul: [
+        "`Increment`, `Decrement`, `Add` return the new value; `Exchange`, `CompareExchange` the old one.",
+        "`CompareExchange(ref x, wanted, seen) == seen` means: your write happened.",
+        "`await gate.WaitAsync();` `try { … } finally { gate.Release(); }`",
+        "`GetOrAdd(key, make)` · `AddOrUpdate(key, first, (k, old) => …)` · `TryAdd` · `TryRemove`.",
+        "Each call is whole. Two calls are not."
+      ] },
+      { table: { head: ["Error", "Means", "Page"], rows: [
+        ["CS0206", "`ref` to a property: `Interlocked` needs a field or a local variable", "Pitfalls"],
+        ["CS1503", "`Interlocked.Add` on a `double`: write a compare-and-swap loop", "Variations"],
+        ["SemaphoreFullException", "more `Release` than `WaitAsync`", "Pitfalls"]
+      ] } }
+    ],
+    practice: {
+      predict: [
+        { id: "p1", src: C`int x = 3;
+int a = Interlocked.Add(ref x, 4);
+int b = Interlocked.Exchange(ref x, 20);
+int c = Interlocked.CompareExchange(ref x, 50, 7);
+int d = Interlocked.Decrement(ref x);
+Console.WriteLine($"{a} {b} {c} {d}");`, why: "Add gives the new 7, Exchange the old 7. x is 20, not 7, so nothing is swapped and 20 comes back. Then 19.", concepts: ["interlocked"] },
+        { id: "p2", src: C`int stock = 10;
+Run("ABBAA", Double(), Double());
+Console.WriteLine(stock);
+
+IEnumerator<string> Double()
+{
+    while (true)
+    {
+        int seen = stock;
+        yield return $"saw {seen}";
+        if (Interlocked.CompareExchange(ref stock, seen * 2, seen) == seen) break;
+    }
+    yield return "done";
+}
+
+${RUN}`, why: "Both see 10. B swaps first: 20. A's swap finds 20 instead of 10, so A looks again and doubles 20.", concepts: ["cas-loop"] },
+        { id: "p3", src: C`using System.Collections.Concurrent;
+var d = new ConcurrentDictionary<string, int>();
+Console.Write(d.GetOrAdd("a", 5) + " ");
+Console.Write(d.GetOrAdd("a", 9) + " ");
+Console.Write(d.AddOrUpdate("a", 1, (_, n) => n * 2) + " ");
+Console.Write(d.TryAdd("a", 7) + " ");
+Console.WriteLine(d["a"]);`, why: "The key is added once with 5. Asking again gives 5, the update doubles it, and TryAdd refuses a key that is there.", concepts: ["concurrent-dict"] }
+      ],
+      fill: [
+        { id: "f1", q: "Each customer needs a ticket number of his own. Fill the gap.", src: C`int last = 0;
+int[] tickets = await Task.WhenAll(Enumerable.Range(0, 100).Select(_ => Task.Run(() => @@)));
+Console.WriteLine($"{tickets.Distinct().Count()} different, highest {tickets.Max()}");`, out: "100 different, highest 100", answer: "Interlocked.Increment(ref last)", concepts: ["interlocked"] },
+        { id: "f2", q: "Fill the gap with the call that adds 1 for a new letter, and 1 to an old one, in one step.", src: C`using System.Collections.Concurrent;
+var counts = new ConcurrentDictionary<char, int>();
+foreach (char c in "banana") counts.@@(c, 1, (_, n) => n + 1);
+Console.WriteLine($"a{counts['a']} b{counts['b']} n{counts['n']}");`, out: "a3 b1 n2", answer: "AddOrUpdate", concepts: ["concurrent-dict"] }
+      ],
+      bug: [
+        { id: "b1", q: "Exactly one of the two jobs should print that everything is ready.", src: C`int left = 2;
+Run("ABAB", Job("oven"), Job("table"));
+
+IEnumerator<string> Job(string name)
+{
+    Interlocked.Decrement(ref left);
+    yield return $"{name} done";
+    if (left == 0) yield return "all ready";
+}
+
+${RUN}`, out: "A: oven done\nB: table done\nB: all ready", fixedText: "only B says all ready", why: "left is read again, after both have finished. Keep what the step returned: int now = Interlocked.Decrement(ref left); and test now.", concepts: ["interlocked"] },
+        { id: "b2", q: "The wait was cancelled, so nobody ever got in. There should still be 1 free place.", src: C`using var gate = new SemaphoreSlim(1);
+using var cts = new CancellationTokenSource();
+cts.Cancel();
+try
+{
+    try { await gate.WaitAsync(cts.Token); }
+    finally { gate.Release(); }
+}
+catch (OperationCanceledException) { }
+Console.WriteLine($"{gate.CurrentCount} free");`, out: "1 free", fixedText: "prints 1 free", why: "The finally gives back a place that was never taken. Wait before the try, so that the finally only runs once you are in.", concepts: ["semaphore-limit"] }
+      ]
+    },
+    flashcards: [
+      ["What does Interlocked.Increment do that n++ does not?", "It reads, adds and writes as one step, so no other thread can come between."],
+      ["Which Interlocked calls return the old value?", "Exchange and CompareExchange. Increment, Decrement and Add return the new one."],
+      ["When does CompareExchange(ref x, wanted, seen) write?", "Only if x still equals seen. Either way it returns what was there before."],
+      ["What does a compare-and-swap loop do when its swap fails?", "It looks at the new value, works out its change again and tries again."],
+      ["What does a SemaphoreSlim count?", "The free places. WaitAsync takes one, Release gives one back."],
+      ["Why does WaitAsync go before the try and not inside it?", "If the wait is cancelled you hold no place, so the finally must not release one."],
+      ["What does the second number in new SemaphoreSlim(1, 1) do?", "It is the maximum: a Release too many throws instead of quietly making an extra place."],
+      ["What does a ConcurrentDictionary not make safe?", "Several calls together, such as a read followed by a write. Use one call: AddOrUpdate, GetOrAdd or TryAdd."],
+      ["GetOrAdd's lambda is slow or has side effects. What do you store instead?", "A Lazy<T>. The lambda may run twice, but only one Lazy is kept, and its value is made once."]
+    ],
+    quiz: [
+      { q: "Four threads each run `Interlocked.Increment(ref n)` 1,000 times, and a fifth runs `n++` 1,000 times. What is n at the end?", opts: ["always 5,000", "always 4,000", "5,000, or less", "5,000, or more"], ans: 2, why: "The plain n++ reads and writes in two steps, so it can wipe out updates that came between." },
+      { q: "`if (!d.ContainsKey(k)) d[k] = Make();` on a ConcurrentDictionary, from two threads. What can happen?", opts: ["an exception from ContainsKey", "Make runs twice and one value is lost", "the dictionary's memory is damaged", "one thread waits for ever"], ans: 1, why: "Each call is safe, but both threads can pass the check before either of them writes." },
+      { q: "A site allows 4 requests at a time and you have 100. Which fits best?", opts: ["a lock around each request", "an Interlocked counter of 4", "100 tasks and a random pause", "a SemaphoreSlim with 4 places"], ans: 3, why: "It lets four in and makes the others wait without a thread. A lock cannot hold an await." },
+      { q: "Two totals, `sum` and `count`, must always match. What do you use?", opts: ["a lock around both changes", "Interlocked.Add on each one", "two semaphores in a fixed order", "volatile on both of the fields"], ans: 0, why: "Two one-step changes are still two steps: a reader can see the first without the second." },
+      { q: "`CompareExchange(ref x, 8, 5)` returned 6. What happened?", opts: ["x was 5 and is 8 now", "x is still 6", "x was 6 and is 8 now", "x is 5 now"], ans: 1, why: "It returns the old value. That was 6 and not the expected 5, so nothing was written." }
+    ]
+  });
+  K.add({ tasks: {
+    "D2.7-record": { lesson: "D2.7", title: "The record", tier: "core", minutes: 25, concepts: ["cas-loop", "interlocked"],
+      statement: ["`board.Best` holds the best score, and other players change it while you work. Write `Raise(board, score)`: it raises `Best` to `score` if that is higher, and never lowers it.", "Between your look at `Best` and your swap, call `board.Others()` once. It lets the other players move, as they would on a real computer.", "Return how many times you looked, and whether your score went in. If the score is not higher than what you saw, stop: it is no record. The first input line lists the others' scores, in the order they come; each further line is `NAME SCORE`."],
+      starter: C`var board = new Board((Console.ReadLine() ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(int.Parse));
+while (Console.ReadLine() is string line)
+{
+    string[] w = line.Split(' ');
+    var (looks, isIn) = Raise(board, int.Parse(w[1]));
+    Console.WriteLine($"{w[0]}: {(isIn ? "record" : "no record")}, looks: {looks}");
+}
+Console.WriteLine($"best {board.Best}");
+
+static (int Looks, bool IsIn) Raise(Board board, int score)
+{
+    return (0, false);
+}
+
+class Board(IEnumerable<int> scores)
+{
+    private readonly Queue<int> coming = new(scores);
+    public int Best;
+
+    public void Others()
+    {
+        if (coming.TryDequeue(out int next) && next > Best) Best = next;
+    }
+}
+`,
+      examples: [{ stdin: "0 30 0 60\nAnn 20\nBo 40\nCy 50", out: "Ann: record, looks: 1\nBo: record, looks: 2\nCy: no record, looks: 2\nbest 60" }],
+      hidden: [{ stdin: "\nA 5\nB 5\nC 6", out: "A: record, looks: 1\nB: no record, looks: 1\nC: record, looks: 1\nbest 6" }, { stdin: "1 2 3 4 5\nA 100", out: "A: record, looks: 6\nbest 100" }, { stdin: "7 8\nA 8\nB 9", out: "A: no record, looks: 3\nB: record, looks: 1\nbest 9" }],
+      rules: [uses(/Interlocked\s*\.\s*CompareExchange\s*\(\s*ref\s+board\.Best/, "Write with Interlocked.CompareExchange(ref board.Best, …).", "cas"), uses(/board\.Others\s*\(\s*\)/, "Call board.Others() between the look and the swap.", "others")],
+      hints: ["A loop: looks++; int seen = board.Best; if (score <= seen) return (looks, false);", "Then board.Others(); and the swap. CompareExchange(ref board.Best, score, seen) returns what was there.", "If it returned seen, your score is in: return (looks, true). Otherwise the loop goes round again."],
+      answer: C`var board = new Board((Console.ReadLine() ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(int.Parse));
+while (Console.ReadLine() is string line)
+{
+    string[] w = line.Split(' ');
+    var (looks, isIn) = Raise(board, int.Parse(w[1]));
+    Console.WriteLine($"{w[0]}: {(isIn ? "record" : "no record")}, looks: {looks}");
+}
+Console.WriteLine($"best {board.Best}");
+
+static (int Looks, bool IsIn) Raise(Board board, int score)
+{
+    for (int looks = 1; ; looks++)
+    {
+        int seen = board.Best;
+        if (score <= seen) return (looks, false);
+        board.Others();
+        if (Interlocked.CompareExchange(ref board.Best, score, seen) == seen) return (looks, true);
+    }
+}
+
+class Board(IEnumerable<int> scores)
+{
+    private readonly Queue<int> coming = new(scores);
+    public int Best;
+
+    public void Others()
+    {
+        if (coming.TryDequeue(out int next) && next > Best) Best = next;
+    }
+}` },
+    "D2.7-pans": { lesson: "D2.7", title: "Two pans", tier: "core", minutes: 25, concepts: ["semaphore-limit"],
+      statement: ["The first line is the number of pans, the second the dishes. Write `CookAllAsync(kitchen, pans, dishes)`. It starts all the dishes, but never has more than `pans` of them inside `kitchen.CookAsync` at once.", "`CookAsync` returns the finished dish. It throws `InvalidOperationException` for a dish that burns, and `CookAllAsync` then answers `burnt` for that dish. Its pan must be free again.", "Return the answers in the order of the dishes. The fire is lit only after `CookAllAsync` has given back its task: the first line of the output shows how many dishes had got a pan by then."],
+      starter: C`int pans = int.Parse(Console.ReadLine() ?? "1");
+string[] dishes = (Console.ReadLine() ?? "").Split(' ');
+var kitchen = new Kitchen(pans);
+Task<string[]> all = CookAllAsync(kitchen, pans, dishes);
+Console.WriteLine($"in the pans: {kitchen.Cooking}");
+kitchen.LightTheFire();
+Console.WriteLine(string.Join(", ", await all));
+
+static async Task<string[]> CookAllAsync(Kitchen kitchen, int pans, string[] dishes)
+{
+    await Task.Yield();
+    return [];
+}
+
+class Kitchen(int pans)
+{
+    private readonly TaskCompletionSource fire = new();
+    private int cooking;
+    public int Cooking => Volatile.Read(ref cooking);
+    public void LightTheFire() => fire.SetResult();
+
+    public async Task<string> CookAsync(string dish)
+    {
+        if (Interlocked.Increment(ref cooking) > pans) throw new Exception("not enough pans");
+        await fire.Task;
+        Interlocked.Decrement(ref cooking);
+        if (dish.StartsWith("burnt-")) throw new InvalidOperationException(dish);
+        return $"hot {dish}";
+    }
+}
+`,
+      examples: [{ stdin: "2\nsoup burnt-toast rice eggs", out: "in the pans: 2\nhot soup, burnt, hot rice, hot eggs" }],
+      hidden: [{ stdin: "1\nburnt-a burnt-b c", out: "in the pans: 1\nburnt, burnt, hot c" }, { stdin: "5\na b c", out: "in the pans: 3\nhot a, hot b, hot c" }, { stdin: "3\na b c d e burnt-f g h", out: "in the pans: 3\nhot a, hot b, hot c, hot d, hot e, burnt, hot g, hot h" }],
+      rules: [uses(/new\s+SemaphoreSlim\s*\(\s*pans/, "Make a SemaphoreSlim with as many places as there are pans.", "semaphore"), uses(/finally/, "Give the pan back in a finally.", "finally"), uses(/WhenAll/, "Start all the dishes and wait for them with Task.WhenAll.", "whenall")],
+      hints: ["using var free = new SemaphoreSlim(pans, pans); then return await Task.WhenAll(dishes.Select(OneAsync)); with a local async function.", "In OneAsync: await free.WaitAsync(); and only then try { return await kitchen.CookAsync(dish); }", "catch (InvalidOperationException) { return \"burnt\"; } finally { free.Release(); }"],
+      answer: C`int pans = int.Parse(Console.ReadLine() ?? "1");
+string[] dishes = (Console.ReadLine() ?? "").Split(' ');
+var kitchen = new Kitchen(pans);
+Task<string[]> all = CookAllAsync(kitchen, pans, dishes);
+Console.WriteLine($"in the pans: {kitchen.Cooking}");
+kitchen.LightTheFire();
+Console.WriteLine(string.Join(", ", await all));
+
+static async Task<string[]> CookAllAsync(Kitchen kitchen, int pans, string[] dishes)
+{
+    using var free = new SemaphoreSlim(pans, pans);
+    return await Task.WhenAll(dishes.Select(OneAsync));
+
+    async Task<string> OneAsync(string dish)
+    {
+        await free.WaitAsync();
+        try { return await kitchen.CookAsync(dish); }
+        catch (InvalidOperationException) { return "burnt"; }
+        finally { free.Release(); }
+    }
+}
+
+class Kitchen(int pans)
+{
+    private readonly TaskCompletionSource fire = new();
+    private int cooking;
+    public int Cooking => Volatile.Read(ref cooking);
+    public void LightTheFire() => fire.SetResult();
+
+    public async Task<string> CookAsync(string dish)
+    {
+        if (Interlocked.Increment(ref cooking) > pans) throw new Exception("not enough pans");
+        await fire.Task;
+        Interlocked.Decrement(ref cooking);
+        if (dish.StartsWith("burnt-")) throw new InvalidOperationException(dish);
+        return $"hot {dish}";
+    }
+}` },
+    "D2.7-load": { lesson: "D2.7", title: "Load it once", tier: "stretch", minutes: 35, concepts: ["concurrent-dict"],
+      statement: ["Write `Cache.GetAsync(key)`. The first time a key is asked for it calls `load(key)`. Everybody who asks while that load is still running gets the **same** load, and so does everybody after it.", "A load that fails must not stay in the cache: all who waited for it see the exception, and the next call loads again.", "Each line of input is a group of keys that are asked for at the same moment. A key that begins with `!` fails the first time. The printing is done for you."],
+      starter: C`using System.Collections.Concurrent;
+
+var failed = new HashSet<string>();
+var cache = new Cache(async key =>
+{
+    Console.WriteLine($"  loading {key}");
+    await Task.Yield();
+    if (key.StartsWith('!') && failed.Add(key)) throw new InvalidOperationException(key);
+    return key.ToUpper();
+});
+while (Console.ReadLine() is string line)
+{
+    var asked = line.Split(' ').Select(cache.GetAsync).ToList();
+    var answers = new List<string>();
+    foreach (var task in asked)
+    {
+        try { answers.Add(await task); }
+        catch (InvalidOperationException) { answers.Add("failed"); }
+    }
+    Console.WriteLine(string.Join(" ", answers));
+}
+
+class Cache(Func<string, Task<string>> load)
+{
+    private readonly ConcurrentDictionary<string, Lazy<Task<string>>> loads = new();
+
+    public async Task<string> GetAsync(string key)
+    {
+        return await load(key);
+    }
+}
+`,
+      examples: [{ stdin: "tea tea milk\nmilk tea", out: "  loading tea\n  loading milk\nTEA TEA MILK\nMILK TEA" }, { stdin: "!jam !jam\n!jam\n!jam", out: "  loading !jam\nfailed failed\n  loading !jam\n!JAM\n!JAM" }],
+      hidden: [{ stdin: "a\nb a\nb b b", out: "  loading a\nA\n  loading b\nB A\nB B B" }, { stdin: "!x a !x\na !x", out: "  loading !x\n  loading a\nfailed A failed\n  loading !x\nA !X" }],
+      rules: [uses(/GetOrAdd\s*\(/, "Find or add the load with GetOrAdd.", "getoradd"), uses(/new\s+Lazy\s*</, "Store a Lazy<Task<string>>, so that a load that loses the race never starts.", "lazy"), uses(/TryRemove\s*\(/, "Take a failed load out with TryRemove.", "remove")],
+      hints: ["var entry = loads.GetOrAdd(key, k => new Lazy<Task<string>>(() => load(k))); entry.Value starts the load, once.", "try { return await entry.Value; } catch { … throw; }", "In the catch remove only your own entry, not a newer one: loads.TryRemove(new KeyValuePair<string, Lazy<Task<string>>>(key, entry));"],
+      answer: C`using System.Collections.Concurrent;
+
+var failed = new HashSet<string>();
+var cache = new Cache(async key =>
+{
+    Console.WriteLine($"  loading {key}");
+    await Task.Yield();
+    if (key.StartsWith('!') && failed.Add(key)) throw new InvalidOperationException(key);
+    return key.ToUpper();
+});
+while (Console.ReadLine() is string line)
+{
+    var asked = line.Split(' ').Select(cache.GetAsync).ToList();
+    var answers = new List<string>();
+    foreach (var task in asked)
+    {
+        try { answers.Add(await task); }
+        catch (InvalidOperationException) { answers.Add("failed"); }
+    }
+    Console.WriteLine(string.Join(" ", answers));
+}
+
+class Cache(Func<string, Task<string>> load)
+{
+    private readonly ConcurrentDictionary<string, Lazy<Task<string>>> loads = new();
+
+    public async Task<string> GetAsync(string key)
+    {
+        var entry = loads.GetOrAdd(key, k => new Lazy<Task<string>>(() => load(k)));
+        try { return await entry.Value; }
+        catch
+        {
+            loads.TryRemove(new KeyValuePair<string, Lazy<Task<string>>>(key, entry));
+            throw;
+        }
+    }
+}` }
+  }, cards: {
+    "uD27-returns": { title: "Old value or new?", lesson: "D2.7", concepts: ["interlocked"], kind: "predict",
+      vary: function (r, n) {
+        var x = 2 + r(6), calls = [], vals = [["Increment", ""], ["Add", ", " + (3 + r(5))], ["Exchange", ", " + (20 + r(9))], ["Decrement", ""]];
+        for (var i = 0; i < 3; i++) calls.push(vals.splice(r(vals.length), 1)[0]);
+        return { prompt: "What does this print?", label: "n starts at " + x + ": " + calls.map(function (c) { return c[0]; }).join(", "), params: [],
+          src: "int n = " + x + ";\n" + calls.map(function (c) { return "Console.Write(Interlocked." + c[0] + "(ref n" + c[1] + ") + \" \");\n"; }).join("") + "Console.WriteLine($\"n={n}\");",
+          hint: "Increment, Decrement and Add return the new value. Exchange returns the old one." };
+      } },
+    "uD27-cas": { title: "Did the swap happen?", lesson: "D2.7", concepts: ["cas-loop"], kind: "predict",
+      vary: function (r, n) {
+        var x = 10 + r(5), a = 1 + r(5), b = 1 + r(5), order = pick(r, ["ABAB", "ABBA", "AABB", "BAAB"]);
+        return { prompt: "What does this print? The order may stop a thread before its swap.", label: "+" + a + " and +" + b + " in the order " + order, params: [],
+          src: "int x = " + x + ";\nRun(\"" + order + "\", Add(" + a + "), Add(" + b + "));\nConsole.WriteLine($\"x = {x}\");\n\nIEnumerator<string> Add(int by)\n{\n    int seen;\n    do\n    {\n        seen = x;\n        yield return $\"saw {seen}\";\n    } while (Interlocked.CompareExchange(ref x, seen + by, seen) != seen);\n    yield return \"added\";\n}\n\n" + RUN,
+          hint: "The swap happens only if x is still what this thread saw. If not, the thread looks again: that is its next step." };
+      } },
+    "uD27-places": { title: "How many places are free?", lesson: "D2.7", concepts: ["semaphore-limit"], kind: "predict",
+      vary: function (r, n) {
+        var free = 1 + r(3), waits = free + 1 + r(2), back = 1 + r(waits);
+        return { prompt: "What does this print?", label: free + (free === 1 ? " place, " : " places, ") + waits + " who want in, " + back + " given back", params: [],
+          src: "using var gate = new SemaphoreSlim(" + free + ");\nvar tasks = new List<Task>();\nfor (int i = 0; i < " + waits + "; i++) tasks.Add(gate.WaitAsync());\nConsole.WriteLine($\"{tasks.Count(t => t.IsCompleted)} in, {gate.CurrentCount} free\");\ngate.Release(" + back + ");\nConsole.WriteLine($\"{gate.CurrentCount} free\");",
+          hint: "A place that is given back goes to somebody who waits. Only what is left over is free." };
+      } },
+    "uD27-dict": { title: "One call at a time", lesson: "D2.7", concepts: ["concurrent-dict"], kind: "predict",
+      vary: function (r, n) {
+        var k = pick(r, ["ann", "tea", "red"]), a = 2 + r(5), by = 2 + r(3), two = r(2) === 0;
+        return { prompt: "What does this print?", label: "a key asked for, updated and " + (two ? "added again" : "removed"), params: [],
+          src: "using System.Collections.Concurrent;\nvar d = new ConcurrentDictionary<string, int>();\nConsole.Write(d.AddOrUpdate(\"" + k + "\", " + a + ", (_, n) => n * " + by + ") + \" \");\nConsole.Write(d.AddOrUpdate(\"" + k + "\", " + a + ", (_, n) => n * " + by + ") + \" \");\nConsole.Write(d.GetOrAdd(\"" + k + "\", 0) + \" \");\n" + (two ? "Console.Write(d.TryAdd(\"" + k + "\", 1) + \" \");\n" : "Console.Write(d.TryRemove(\"" + k + "\", out int old) + \" \");\nConsole.Write(old + \" \");\n") + "Console.WriteLine(d.Count);",
+          hint: "AddOrUpdate writes the first value for a new key, and runs the lambda for one that is there. GetOrAdd never changes a key that is there." };
+      } },
+    "uD27-count": { title: "Count from many tasks", lesson: "D2.7", concepts: ["concurrent-dict"], kind: "write",
+      vary: function (r, n) {
+        var f = pick(r, [["first letter", "w[0].ToString()", function (w) { return w[0]; }], ["length", "w.Length.ToString()", function (w) { return String(w.length); }], ["last letter", "w[^1].ToString()", function (w) { return w[w.length - 1]; }]]);
+        var texts = ["red rat\nblue bat big", "one\ntwo\nthree", "aa ab ba bb aa"];
+        return { prompt: "Each line of input is a list of words. Start one `Task.Run` for each line, and count all the words by their " + f[0] + " in one `ConcurrentDictionary<string, int>`. Print `KEY COUNT` for each key, sorted by the key.",
+          label: "words by " + f[0], params: [f[0]],
+          starter: "using System.Collections.Concurrent;\nvar lines = new List<string>();\nwhile (Console.ReadLine() is string line) lines.Add(line);\nvar counts = new ConcurrentDictionary<string, int>();\n",
+          cases: texts.map(function (t) { var m = {}; t.split(/\s/).forEach(function (w) { var k = f[2](w); m[k] = (m[k] || 0) + 1; }); return { stdin: t, out: Object.keys(m).sort().map(function (k) { return k + " " + m[k]; }).join("\n") }; }),
+          rules: [uses(/Task\.Run\s*\(/, "Give each line to a Task.Run.", "run"), uses(/AddOrUpdate\s*\(/, "Count with one call: AddOrUpdate.", "aou")],
+          hint: "await Task.WhenAll(lines.Select(l => Task.Run(() => { … })); inside: counts.AddOrUpdate(key, 1, (_, n) => n + 1);",
+          answer: "using System.Collections.Concurrent;\nvar lines = new List<string>();\nwhile (Console.ReadLine() is string line) lines.Add(line);\nvar counts = new ConcurrentDictionary<string, int>();\nawait Task.WhenAll(lines.Select(l => Task.Run(() =>\n{\n    foreach (string w in l.Split(' ')) counts.AddOrUpdate(" + f[1] + ", 1, (_, n) => n + 1);\n})));\nforeach (var (key, count) in counts.OrderBy(p => p.Key, StringComparer.Ordinal)) Console.WriteLine($\"{key} {count}\");" };
+      } }
+  } });
+
 })();
