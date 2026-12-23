@@ -1440,4 +1440,1618 @@ static int[] Read()
           answer: head + "var keep = new PriorityQueue<int, int>(" + (big ? "" : "Comparer<int>.Create((a, b) => b.CompareTo(a))") + ");\nforeach (int x in " + noun + ")\n{\n    keep.Enqueue(x, x);\n    if (keep.Count > " + k + ") keep.Dequeue();\n}\nvar best = new List<int>();\nwhile (keep.Count > 0) best.Add(keep.Dequeue());\nConsole.WriteLine(string.Join(\" \", best));" };
       } }
   } });
+
+  /* ================================================================
+     D3.3 Tries
+     ================================================================ */
+  K.add({ concepts: {
+    "trie": { name: "Nodes, letters and end marks", lesson: "D3.3", about: "one node a letter, shared beginnings, IsWord" },
+    "trie-counts": { name: "Counts on the way down", lesson: "D3.3", about: "how many words pass through a node" },
+    "trie-collect": { name: "Everything below a node", lesson: "D3.3", about: "walk down from a beginning and collect the words, in order" },
+    "trie-longest": { name: "The longest stored beginning", lesson: "D3.3", about: "follow the text and remember the last end mark" }
+  } });
+  /* the seven words every small program of the lesson uses */
+  var TRIE_WORDS = C`new[] { "car", "card", "care", "cat", "do", "dog", "we" }`;
+  lesson("D3.3", {
+    aqa: "4.2.5.1",
+    notes: [
+      page("The problem it solves"),
+      { ul: [
+        "You type `qui` into a search box, and it offers `quick`, `quiet`, `quiz`. It does this **after every letter**, over a whole dictionary.",
+        "A `HashSet` cannot help: it answers \"is `quiet` here?\", but a hash says nothing about what a word **begins** with.",
+        "Checking every word with `StartsWith` works, and looks at every word each time."
+      ] },
+      run("scan", "every three-letter word from aaa to zzz: which begin with qui?", C`var words = new List<string>();
+for (char a = 'a'; a <= 'z'; a++)
+    for (char b = 'a'; b <= 'z'; b++)
+        for (char c = 'a'; c <= 'z'; c++) words.Add($"{a}{b}{c}");
+
+string typed = "qui";
+int compared = 0, found = 0;
+foreach (string w in words)
+{
+    int same = 0;
+    while (same < typed.Length)
+    {
+        compared++;
+        if (w[same] != typed[same]) break;
+        same++;
+    }
+    if (same == typed.Length) found++;
+}
+Console.WriteLine($"{words.Count:N0} words, {compared:N0} letters compared, {found} found");`),
+      { ul: [
+        "A **trie** answers in **three** steps here, one for each letter typed, however many words there are.",
+        "The name comes from re**trie**val. Most people say it like *try*, to keep it apart from *tree*."
+      ] },
+      page("Core idea"),
+      { ul: [
+        "A trie is a tree of letters. Each **step down** is one letter, so a word is a path from the top.",
+        "Words that begin the same way **share** the start of their path.",
+        "A node does not store its word. The path spells it.",
+        "Some nodes are marked: **a word ends here**. Without the mark you could not tell the word `car` from the beginning of `card`."
+      ] },
+      { fig: { items: [{ tree: ["top", ["c", ["a", ["r*", "d*", "e*"], ["t*"]]], ["d", ["o*", "g*"]], ["w", ["e*"]]], at: [0, 0], dx: 58, dy: 56 }], cap: "car, card, care, cat, do, dog and we. A star marks the end of a word." } },
+      run("build", "add seven words, then ask", C`var top = new Node();
+int letters = 0, nodes = 0;
+foreach (string word in ` + TRIE_WORDS + C`) Add(word);
+Console.WriteLine($"{letters} letters, {nodes} nodes");
+
+foreach (string text in new[] { "care", "ca", "cow" })
+{
+    Node? end = Find(text);
+    Console.WriteLine($"{text}: {(end == null ? "nothing begins so" : end.IsWord ? "a word" : "only a beginning")}");
+}
+
+void Add(string word)
+{
+    Node at = top;
+    foreach (char c in word)
+    {
+        letters++;
+        if (!at.Next.TryGetValue(c, out Node? next))
+        {
+            next = new Node();
+            nodes++;
+            at.Next[c] = next;
+        }
+        at = next;
+    }
+    at.IsWord = true;
+}
+
+Node? Find(string text)
+{
+    Node at = top;
+    foreach (char c in text)
+    {
+        if (!at.Next.TryGetValue(c, out Node? next)) return null;
+        at = next;
+    }
+    return at;
+}
+
+class Node
+{
+    public Dictionary<char, Node> Next { get; } = new();
+    public bool IsWord { get; set; }
+}`),
+      { ul: [
+        "`Add` follows the letters and makes a node only where there is none.",
+        "`Find` follows the letters and gives up at the first one missing. `cow` stops at its second letter.",
+        "Three answers, not two: a word, only a beginning, or nothing."
+      ] },
+      page("Rules"),
+      { table: { head: ["Work", "Cost", "Grows with"], rows: [
+        ["add a word of L letters", "O(L)", "the word"],
+        ["is it a word? does anything begin so?", "O(L)", "what you typed"],
+        ["list the words that begin so", "O(L + nodes below)", "how much there is to list"],
+        ["memory", "at most one node a letter added", "letters **not** shared"]
+      ] } },
+      { ul: [
+        "The number of words, n, is in **none** of the look-up costs.",
+        "The **empty** beginning is the top node: every word begins with it.",
+        "`C` and `c` are two different letters. Change the case once, going in **and** when asking (5.6).",
+        "Adding a word twice changes nothing, unless you count.",
+        "Compare text by `char`, not by culture. `text.StartsWith(\"ca\")` uses the computer's culture; `StartsWith(\"ca\", StringComparison.Ordinal)` compares the letters themselves, as a trie does."
+      ] },
+      run("rules", "the empty beginning, a word added twice, and a capital letter", C`var top = new Node();
+foreach (string word in new[] { "tea", "tea", "Tea", "ten" }) Add(word);
+Console.WriteLine($"words: {Words(top)}");
+Console.WriteLine($"first letters: {string.Join(" ", top.Next.Keys.Order())}");
+
+void Add(string word)
+{
+    Node at = top;
+    foreach (char c in word)
+    {
+        if (!at.Next.ContainsKey(c)) at.Next[c] = new Node();
+        at = at.Next[c];
+    }
+    at.IsWord = true;
+}
+
+static int Words(Node at) => (at.IsWord ? 1 : 0) + at.Next.Values.Sum(Words);
+
+class Node
+{
+    public Dictionary<char, Node> Next { get; } = new();
+    public bool IsWord { get; set; }
+}`),
+      page("Variations"),
+      { h: "Finish the word: collect what is below" },
+      run("collect", "walk to the beginning, then visit everything under it", C`var top = new Node();
+foreach (string word in ` + TRIE_WORDS + C`)
+{
+    Node at = top;
+    foreach (char c in word)
+    {
+        if (!at.Next.ContainsKey(c)) at.Next[c] = new Node();
+        at = at.Next[c];
+    }
+    at.IsWord = true;
+}
+
+foreach (string typed in new[] { "ca", "do", "x" })
+    Console.WriteLine($"{typed}: {string.Join(", ", Matches(typed))}");
+
+List<string> Matches(string typed)
+{
+    var found = new List<string>();
+    Node at = top;
+    foreach (char c in typed)
+    {
+        if (!at.Next.TryGetValue(c, out Node? next)) return found;
+        at = next;
+    }
+    Collect(at, typed, found);
+    return found;
+}
+
+static void Collect(Node at, string soFar, List<string> found)
+{
+    if (at.IsWord) found.Add(soFar);
+    foreach (var (letter, next) in at.Next) Collect(next, soFar + letter, found);
+}
+
+class Node
+{
+    public SortedDictionary<char, Node> Next { get; } = new();    // letters in order
+    public bool IsWord { get; set; }
+}`),
+      { ul: [
+        "`SortedDictionary` hands out its letters in order, so the words come out in **alphabetical order** with no sorting.",
+        "A word is added **before** what is under it: `car` comes before `card`.",
+        "`soFar + letter` makes a new string at each step, so nothing has to be undone on the way back up."
+      ] },
+      { h: "How many begin so? Count on the way in" },
+      run("counts", "each node counts the words that pass through it", C`var top = new Node();
+foreach (string word in ` + TRIE_WORDS + C`)
+{
+    Node at = top;
+    at.Count++;
+    foreach (char c in word)
+    {
+        if (!at.Next.ContainsKey(c)) at.Next[c] = new Node();
+        at = at.Next[c];
+        at.Count++;
+    }
+}
+foreach (string typed in new[] { "", "c", "car", "cart" })
+    Console.WriteLine($"\"{typed}\": {HowMany(typed)}");
+
+int HowMany(string typed)
+{
+    Node at = top;
+    foreach (char c in typed)
+    {
+        if (!at.Next.TryGetValue(c, out Node? next)) return 0;
+        at = next;
+    }
+    return at.Count;
+}
+
+class Node
+{
+    public Dictionary<char, Node> Next { get; } = new();
+    public int Count { get; set; }
+}`),
+      { ul: [ "No walk below the node: the answer was prepared on the way in. This is D3.1's *add up beforehand* again." ] },
+      { h: "The longest beginning you know" },
+      run("longest", "which shelf rule fits this book code best?", C`var top = new Node();
+foreach (var (code, shelf) in new[] { ("B", "ground floor"), ("BK", "novels"), ("BK7", "crime"), ("M", "music") })
+{
+    Node at = top;
+    foreach (char c in code)
+    {
+        if (!at.Next.ContainsKey(c)) at.Next[c] = new Node();
+        at = at.Next[c];
+    }
+    at.Value = shelf;
+}
+foreach (string book in new[] { "BK72", "BK1", "BX9", "Z4" })
+    Console.WriteLine($"{book}: {Best(book) ?? "no rule"}");
+
+string? Best(string text)
+{
+    string? best = null;
+    Node at = top;
+    foreach (char c in text)
+    {
+        if (!at.Next.TryGetValue(c, out Node? next)) break;
+        at = next;
+        if (at.Value != null) best = at.Value;      // a longer match replaces a shorter one
+    }
+    return best;
+}
+
+class Node
+{
+    public Dictionary<char, Node> Next { get; } = new();
+    public string? Value { get; set; }
+}`),
+      { ul: [
+        "A node may hold a **value** in place of the mark: the trie is then a dictionary whose keys share their beginnings.",
+        "One walk finds the best rule. Network routers choose where to send a packet by the same longest-match rule."
+      ] },
+      { h: "A dot for any letter" },
+      run("dots", "at a dot, try every branch", C`var top = new Node();
+foreach (string word in ` + TRIE_WORDS + C`)
+{
+    Node at = top;
+    foreach (char c in word)
+    {
+        if (!at.Next.ContainsKey(c)) at.Next[c] = new Node();
+        at = at.Next[c];
+    }
+    at.IsWord = true;
+}
+foreach (string pattern in new[] { "ca.", ".o", "c.r.", "..." })
+    Console.WriteLine($"{pattern}: {Fits(top, pattern, 0)}");
+
+static int Fits(Node at, string pattern, int i)
+{
+    if (i == pattern.Length) return at.IsWord ? 1 : 0;
+    if (pattern[i] == '.') return at.Next.Values.Sum(next => Fits(next, pattern, i + 1));
+    return at.Next.TryGetValue(pattern[i], out Node? one) ? Fits(one, pattern, i + 1) : 0;
+}
+
+class Node
+{
+    public Dictionary<char, Node> Next { get; } = new();
+    public bool IsWord { get; set; }
+}`),
+      { ul: [ "A crossword helper. Each letter you know cuts away every other branch; a pattern of dots alone visits them all." ] },
+      page("Under the hood"),
+      { h: "An array of 26, or a dictionary" },
+      run("array", "the same trie with a slot for every letter", C`var top = new Node();
+int nodes = 1;
+foreach (string word in ` + TRIE_WORDS + C`)
+{
+    Node at = top;
+    foreach (char c in word)
+    {
+        int slot = c - 'a';                       // 'a' is 0, 'z' is 25
+        if (at.Next[slot] == null) { at.Next[slot] = new Node(); nodes++; }
+        at = at.Next[slot]!;
+    }
+    at.IsWord = true;
+}
+Console.WriteLine($"{nodes} nodes, {nodes * 26} slots, {nodes - 1} in use");
+for (int i = 0; i < 26; i++)
+    if (top.Next[i] != null) Console.Write((char)('a' + i) + " ");
+Console.WriteLine();
+
+class Node
+{
+    public Node?[] Next { get; } = new Node?[26];
+    public bool IsWord { get; set; }
+}`),
+      { table: { head: ["Children in", "Good", "Bad"], rows: [
+        ["`Node?[26]`", "the quickest step: one index, no hashing; letters in order", "most slots are empty, and only a to z fit"],
+        ["`Dictionary<char, Node>`", "any character, and only the children there are", "an object with its own arrays in every node"],
+        ["`SortedDictionary<char, Node>`", "any character, handed out in order", "a small tree in every node, and a slower step"]
+      ] } },
+      { ul: [
+        "A trie of real words is mostly long thin tails. A **compressed** trie (also called a radix tree) joins a chain of single children into one node that holds several letters."
+      ] },
+      { h: "The rival: a sorted array" },
+      run("sorted", "words that begin the same way sit side by side", C`string[] words = ` + TRIE_WORDS + C`;
+Array.Sort(words, StringComparer.Ordinal);
+foreach (string typed in new[] { "ca", "d", "x" })
+{
+    int at = Array.BinarySearch(words, typed, StringComparer.Ordinal);
+    if (at < 0) at = ~at;                         // not there: where it would go
+    var found = new List<string>();
+    while (at < words.Length && words[at].StartsWith(typed, StringComparison.Ordinal)) found.Add(words[at++]);
+    Console.WriteLine($"{typed}: {string.Join(", ", found)}");
+}`),
+      { ul: [
+        "`BinarySearch` answers a negative number when the text is missing; `~` turns it into the place where it would go.",
+        "About log₂ n comparisons, no nodes, and far less memory. When the words **never change**, this is often the better choice.",
+        "The trie wins when words come and go, when you follow the typing letter by letter, or for longest match, counts and patterns."
+      ] },
+      page("Pitfalls"),
+      { h: "From a slot back to a letter — CS0266" },
+      run("pit-char", "'a' + i is an int, and an int does not fit a char by itself", C`for (int i = 0; i < 3; i++)
+{
+    char letter = 'a' + i;
+    Console.Write(letter);
+}`),
+      "Cast it: `(char)('a' + i)`.",
+      { h: "A capital letter in an array of 26 — IndexOutOfRangeException" },
+      run("pit-slot", "'D' comes before 'a', so its slot is negative", C`int[] slots = new int[26];
+foreach (char c in "aDa")
+{
+    int slot = c - 'a';
+    Console.WriteLine($"{c} goes to {slot}");
+    slots[slot]++;
+}`),
+      "Change the case first, and decide what to do with spaces, hyphens and é. Or use a dictionary, which takes any character.",
+      { h: "Reaching the node and calling it a word" },
+      run("pit-mark", "every beginning looks like a word", C`var top = new Node();
+Node at = top;
+foreach (char c in "card") { at.Next[c] = new Node(); at = at.Next[c]; }
+at.IsWord = true;
+
+foreach (string text in new[] { "card", "car" })
+{
+    Node? node = top;
+    foreach (char c in text) node = node?.Next.GetValueOrDefault(c);
+    Console.WriteLine($"{text}: reached {node != null}, a word {node?.IsWord ?? false}");
+}
+
+class Node
+{
+    public Dictionary<char, Node> Next { get; } = new();
+    public bool IsWord { get; set; }
+}`),
+      { h: "A shared StringBuilder that is never undone" },
+      run("pit-undo", "the letter added for one branch is still there in the next", C`var top = Build("car", "cat", "cow");
+var soFar = new System.Text.StringBuilder();
+Collect(top);
+
+void Collect(Node at)
+{
+    if (at.IsWord) Console.WriteLine(soFar);
+    foreach (var (letter, next) in at.Next)
+    {
+        soFar.Append(letter);
+        Collect(next);
+        // missing: soFar.Length--;
+    }
+}
+
+static Node Build(params string[] words)
+{
+    var top = new Node();
+    foreach (string word in words)
+    {
+        Node at = top;
+        foreach (char c in word)
+        {
+            if (!at.Next.ContainsKey(c)) at.Next[c] = new Node();
+            at = at.Next[c];
+        }
+        at.IsWord = true;
+    }
+    return top;
+}
+
+class Node
+{
+    public SortedDictionary<char, Node> Next { get; } = new();
+    public bool IsWord { get; set; }
+}`),
+      "Take the letter off again after the call. Do, go on, undo: D3.9 builds a whole lesson on it.",
+      page("Choosing"),
+      { table: { head: ["You ask", "Use"], rows: [
+        ["is this exact word here?", "`HashSet<string>`"],
+        ["which words begin so? the words are fixed", "a sorted array and `BinarySearch`"],
+        ["which words begin so? words come and go", "a trie"],
+        ["what is the longest rule that fits this text?", "a trie"],
+        ["which words contain these letters in the middle?", "neither: search the text (D3.14)"]
+      ] } },
+      page("Connections"),
+      { ul: [
+        "**Back:** 12.11 trees of nodes; 12.6 recursion; 4.3 dictionaries; 5.6 comparing text.",
+        "**Next:** D3.9 cuts off a word search early with a trie; D3.14 searches inside a text.",
+        "**AQA:** 4.2.5.1 trees: a rooted tree, though not a binary one. The trie itself goes beyond the specification."
+      ] },
+      page("Good practice"),
+      { ul: [
+        "Hide the nodes in a class of your own with `Add`, `Contains` and `StartingWith`. Callers need words, not nodes.",
+        "Clean the text in **one** place: trim it, change its case, then add or ask.",
+        "Stop collecting when you have enough. A search box shows ten words, not ten thousand.",
+        "Measure memory before you pick a trie for a large fixed list."
+      ] },
+      page("Practise"),
+      { ul: [ "**Tasks:** *How many begin so?*, *Finish the word*, *The price of a call* and *The shortest nickname*." ] },
+      page("Quick reference"),
+      run("qr", "add, find, and the three answers", C`var top = new Node();
+foreach (string word in new[] { "to", "tom" })
+{
+    Node at = top;
+    foreach (char c in word)
+    {
+        if (!at.Next.ContainsKey(c)) at.Next[c] = new Node();
+        at = at.Next[c];
+    }
+    at.IsWord = true;
+}
+foreach (string text in new[] { "to", "t", "ta" })
+{
+    Node? at = top;
+    foreach (char c in text)
+        if ((at = at.Next.GetValueOrDefault(c)) == null) break;
+    Console.WriteLine($"{text}: {(at == null ? "nothing" : at.IsWord ? "word" : "beginning")}");
+}
+
+class Node
+{
+    public Dictionary<char, Node> Next { get; } = new();
+    public bool IsWord { get; set; }
+}`),
+      { ul: [
+        "One step a letter; shared beginnings share nodes; mark where a word ends.",
+        "Add and find cost O(letters), whatever the number of words.",
+        "Count on the way in for \"how many begin so?\".",
+        "Remember the last mark you passed for the longest match.",
+        "Children in a `SortedDictionary`, or an array of 26, come out in order."
+      ] },
+      { table: { head: ["Error", "Means", "Page"], rows: [
+        ["CS0266", "`'a' + i` is an `int`: cast it to `char`", "Pitfalls"],
+        ["IndexOutOfRangeException", "a character outside a to z in an array of 26", "Pitfalls"]
+      ] } }
+    ],
+    practice: {
+      predict: [
+        { id: "p1", src: C`var shared = new HashSet<string>();
+int letters = 0;
+foreach (string word in new[] { "sun", "sung", "sand" })
+{
+    letters += word.Length;
+    for (int i = 1; i <= word.Length; i++) shared.Add(word[..i]);
+}
+Console.WriteLine($"{letters} letters, {shared.Count} nodes");`, why: "A trie has one node for each different beginning: s, su, sun, sung, sa, san, sand.", concepts: ["trie"] },
+        { id: "p2", src: C`var top = new Node();
+foreach (string w in new[] { "in", "inn", "ink", "on" })
+{
+    Node at = top;
+    foreach (char c in w)
+    {
+        if (!at.Next.ContainsKey(c)) at.Next[c] = new Node();
+        at = at.Next[c];
+        at.Count++;
+    }
+}
+Console.WriteLine($"{top.Count} {top.Next['i'].Count} {top.Next['i'].Next['n'].Next['n'].Count}");
+
+class Node { public Dictionary<char, Node> Next = new(); public int Count; }`, why: "This version never counts at the top, so that is 0. Three words pass through i, and only inn reaches i-n-n.", concepts: ["trie-counts"] },
+        { id: "p3", src: C`string[] rules = { "a", "ab", "abcd" };
+string text = "abce", best = "none";
+for (int i = 1; i <= text.Length; i++)
+    if (rules.Contains(text[..i])) best = text[..i];
+Console.WriteLine(best);`, why: "The beginnings of abce are a, ab, abc and abce. The rules hold a and then ab; abcd does not fit.", concepts: ["trie-longest"] }
+      ],
+      fill: [
+        { id: "f1", q: "Fill the gap so that `ca` is not reported as a word.", src: C`var top = new Node();
+Node at = top;
+foreach (char c in "cab") { at.Next[c] = new Node(); at = at.Next[c]; }
+at.IsWord = true;
+
+Node ca = top.Next['c'].Next['a'];
+Console.WriteLine($"{ca.@@} {ca.Next['b'].@@}");
+
+class Node { public Dictionary<char, Node> Next = new(); public bool IsWord; }`, out: "False True", answer: ["IsWord", "IsWord"], concepts: ["trie"] },
+        { id: "f2", q: "Fill the gap so the words come out in alphabetical order.", src: C`var top = new Node();
+foreach (string w in new[] { "b", "ba", "a" })
+{
+    Node at = top;
+    foreach (char c in w) { if (!at.Next.ContainsKey(c)) at.Next[c] = new Node(); at = at.Next[c]; }
+    at.IsWord = true;
+}
+Show(top, "");
+Console.WriteLine();
+
+static void Show(Node at, string soFar)
+{
+    if (at.IsWord) Console.Write(soFar + " ");
+    foreach (var (c, next) in at.Next) Show(next, @@);
+}
+
+class Node { public SortedDictionary<char, Node> Next = new(); public bool IsWord; }`, out: "a b ba", answer: "soFar + c", concepts: ["trie-collect"] }
+      ],
+      bug: [
+        { id: "b1", q: "It should count the words that begin with `st`: 2.", src: C`var top = new Node();
+foreach (string w in new[] { "star", "stop", "sun" })
+{
+    Node at = top;
+    foreach (char c in w)
+    {
+        if (!at.Next.ContainsKey(c)) { at.Next[c] = new Node(); at.Next[c].Count++; }
+        at = at.Next[c];
+    }
+}
+Console.WriteLine(top.Next['s'].Next['t'].Count);
+
+class Node { public Dictionary<char, Node> Next = new(); public int Count; }`, out: "2", fixedText: "prints 2", why: "The count goes up only when a node is new. Every word that passes must be counted: move on first, then at.Count++ outside the if.", concepts: ["trie-counts"] },
+        { id: "b2", q: "It should print the longest rule that fits BK9: BK.", src: C`string text = "BK9";
+var rules = new HashSet<string> { "B", "BK", "BK7" };
+string best = "none";
+for (int i = 1; i <= text.Length; i++)
+{
+    if (!rules.Contains(text[..i])) continue;
+    best = text[..i];
+    break;
+}
+Console.WriteLine(best);`, out: "BK", fixedText: "prints BK", why: "It stops at the first rule that fits, which is the shortest. Go on, and let each longer match replace the last.", concepts: ["trie-longest"] }
+      ]
+    },
+    flashcards: [
+      ["What is a trie?", "A tree of letters: each step down is one letter, so a word is a path from the top and shared beginnings share nodes."],
+      ["Why does a trie's node need an end-of-word mark?", "To tell a stored word from the mere beginning of a longer one, such as car inside card."],
+      ["What does it cost to look up a word of L letters in a trie of n words?", "O(L). The number of words does not matter."],
+      ["Why can a HashSet not answer \"which words begin with ca\"?", "A hash of the whole word says nothing about how the word begins."],
+      ["How do you answer \"how many words begin so?\" without walking below the node?", "Count at every node each word passes through while adding it."],
+      ["How do you list a trie's words in alphabetical order?", "Visit the children in letter order, and report a node's own word before going below it."],
+      ["How do you find the longest stored beginning of a text?", "Follow the text down and remember the last marked node you passed."],
+      ["An array of 26 children or a dictionary: what is the trade?", "The array steps fastest but wastes slots and fits only a to z; the dictionary takes any character."],
+      ["The words never change. What often beats a trie for \"begins with\"?", "A sorted array with binary search: words that begin alike sit side by side, with far less memory."]
+    ],
+    quiz: [
+      { q: "A trie holds `sand` and `sang`. How many nodes lie below the top?", opts: ["8", "7", "5", "4"], ans: 2, why: "s, a and n are shared; d and g are two more. That makes five." },
+      { q: "You typed four letters. A trie of a million words is asked if any word begins so. How many steps?", opts: ["at most 4", "about 20", "about 1,000", "a million"], ans: 0, why: "One step a letter, or fewer if a letter is missing on the way." },
+      { q: "`Find(\"in\")` reaches a node whose IsWord is false. What do you know?", opts: ["`in` was stored, then taken out", "nothing stored begins with `in`", "the trie was built in the wrong order", "a longer word begins with `in`"], ans: 3, why: "The node exists because a word passed through it, but no word ended there." },
+      { q: "A fixed list of 100,000 place names is searched by its first letters. Memory is tight. Which fits?", opts: ["a trie with an array of 26 a node", "a sorted array and binary search", "a HashSet holding every name", "a queue of names, oldest first"], ans: 1, why: "A sorted array needs no nodes, and names that begin alike sit together." },
+      { q: "Which question suits a trie LEAST?", opts: ["which rule matches the most of this code?", "which words fit the pattern c.t?", "which words end in ing?", "how many words begin with un?"], ans: 2, why: "The path starts at the first letter, so an ending is spread over every branch. (A trie of reversed words would do it.)" }
+    ]
+  });
+  /* words and beginnings, typed in or made from a seed */
+  var WORDS = C`
+/* the first line is the words, the second the beginnings;
+   or: made WORDS QUESTIONS SEED */
+static (string[] Words, string[] Typed) Read()
+{
+    string[] first = (Console.ReadLine() ?? "").Split(' ');
+    if (first[0] != "made") return (first, (Console.ReadLine() ?? "").Split(' '));
+    int n = int.Parse(first[1]), q = int.Parse(first[2]), seed = int.Parse(first[3]);
+    return (Made(n, seed, 0, 26 * 26 * 26 * 26 - 1).Select(x => Spell(x, 4)).ToArray(),
+            Made(q, seed + 1, 0, 26 * 26 - 1).Select(x => Spell(x, 2)).ToArray());
+}
+
+static string Spell(int number, int length)
+{
+    string s = "";
+    for (int i = 0; i < length; i++, number /= 26) s = (char)('a' + number % 26) + s;
+    return s;
+}
+` + GEN;
+  K.add({ tasks: {
+    "D3.3-count": { lesson: "D3.3", title: "How many begin so?", tier: "core", minutes: 25, concepts: ["trie-counts", "trie"],
+      statement: ["The starter reads `words` and `typed`, a list of beginnings. For each beginning, add to `answers` how many of the words begin with it. A word given twice counts twice.", "**The budget.** Add 1 to `steps` for each letter you follow, going in and asking. `Report` prints up to five answers, their sum, and whether `steps` stayed within the number of letters you were given. A hidden case has 6,000 words and 6,000 questions, too many for a look at every word each time."],
+      starter: C`var (words, typed) = Read();
+long steps = 0;
+var answers = new List<int>();
+
+// your code here
+
+Report();
+
+void Report()
+{
+    foreach (int a in answers.Take(5)) Console.WriteLine(a);
+    Console.WriteLine($"sum {answers.Sum()}");
+    Console.WriteLine(steps <= words.Sum(w => w.Length) + typed.Sum(t => t.Length) ? "within budget" : $"over budget: {steps} steps");
+}
+` + WORDS,
+      examples: [{ stdin: "car card care cat do dog\nca car dot d", out: "4\n3\n0\n2\nsum 9\nwithin budget" }],
+      hidden: [{ stdin: "tea tea ten\ntea t x", out: "2\n3\n0\nsum 5\nwithin budget" }, { stdin: "made 6000 6000 31", out: "7\n9\n9\n10\n9\nsum 53192\nwithin budget" }],
+      rules: [uses(/class\s+\w+/, "Write a Node class for the trie.", "node"), noUse(/StartsWith|IndexOf|GroupBy|\[\s*\.\.\s*\w+\s*\]/, "Follow letters from node to node: no StartsWith and no cutting up of words.")],
+      hints: ["class Node { public Dictionary<char, Node> Next = new(); public int Count; } goes at the very end of the file.", "Adding: at = top; for each letter: steps++; make the child if it is missing; move to it; at.Count++.", "Asking: follow the letters, steps++ for each. If one is missing the answer is 0; otherwise it is at.Count."],
+      answer: C`var (words, typed) = Read();
+long steps = 0;
+var answers = new List<int>();
+
+var top = new Node();
+foreach (string word in words)
+{
+    Node at = top;
+    foreach (char c in word)
+    {
+        steps++;
+        if (!at.Next.TryGetValue(c, out Node? next)) at.Next[c] = next = new Node();
+        at = next;
+        at.Count++;
+    }
+}
+foreach (string t in typed)
+{
+    Node? at = top;
+    foreach (char c in t)
+    {
+        steps++;
+        if ((at = at.Next.GetValueOrDefault(c)) == null) break;
+    }
+    answers.Add(at?.Count ?? 0);
+}
+
+Report();
+
+void Report()
+{
+    foreach (int a in answers.Take(5)) Console.WriteLine(a);
+    Console.WriteLine($"sum {answers.Sum()}");
+    Console.WriteLine(steps <= words.Sum(w => w.Length) + typed.Sum(t => t.Length) ? "within budget" : $"over budget: {steps} steps");
+}
+` + WORDS + C`
+class Node
+{
+    public Dictionary<char, Node> Next = new();
+    public int Count;
+}` },
+    "D3.3-finish": { lesson: "D3.3", title: "Finish the word", tier: "core", minutes: 25, concepts: ["trie", "trie-collect"],
+      statement: ["The first line holds words in lower case, separated by spaces. Each line after it is what somebody has typed. For each, print the first **three** stored words that begin so, in alphabetical order, separated by spaces, or `nothing`.", "The typed word itself counts when it is stored. A word given twice is offered once. Keep the words in a trie, and stop collecting when you have three."],
+      starter: C`string[] words = (Console.ReadLine() ?? "").Split(' ');
+while (Console.ReadLine() is string typed && typed != "")
+{
+}
+`,
+      examples: [{ stdin: "quiz quiet quick quilt queen tea\nqui\nque\nteas", out: "quick quiet quilt\nqueen\nnothing" }],
+      hidden: [{ stdin: "card car care car cart cat\ncar\nca\nc", out: "car card care\ncar card care\ncar card care" }, { stdin: "a ab b\nb\na\nba", out: "b\na ab\nnothing" }],
+      rules: [uses(/class\s+\w+/, "Write a Node class for the trie.", "node"), noUse(/StartsWith|\.Order(By)?\s*\(|\.Sort\s*\(|SortedSet/, "Let the trie do it: no StartsWith and no sorting of words.")],
+      hints: ["Keep the children in a SortedDictionary<char, Node>, so that foreach hands them out in letter order.", "Walk down the typed letters first. A missing letter means nothing.", "Collect(Node at, string soFar, List<string> found): return at once when found.Count == 3; add soFar if IsWord; then go into each child with soFar + letter."],
+      answer: C`string[] words = (Console.ReadLine() ?? "").Split(' ');
+var top = new Node();
+foreach (string word in words)
+{
+    Node at = top;
+    foreach (char c in word)
+    {
+        if (!at.Next.ContainsKey(c)) at.Next[c] = new Node();
+        at = at.Next[c];
+    }
+    at.IsWord = true;
+}
+while (Console.ReadLine() is string typed && typed != "")
+{
+    var found = new List<string>();
+    Node? at = top;
+    foreach (char c in typed)
+        if (!at.Next.TryGetValue(c, out at)) break;
+    if (at != null) Collect(at, typed, found);
+    Console.WriteLine(found.Count == 0 ? "nothing" : string.Join(" ", found));
+}
+
+static void Collect(Node at, string soFar, List<string> found)
+{
+    if (found.Count == 3) return;
+    if (at.IsWord) found.Add(soFar);
+    foreach (var (letter, next) in at.Next) Collect(next, soFar + letter, found);
+}
+
+class Node
+{
+    public SortedDictionary<char, Node> Next { get; } = new();
+    public bool IsWord { get; set; }
+}` },
+    "D3.3-calls": { lesson: "D3.3", title: "The price of a call", tier: "core", minutes: 25, concepts: ["trie-longest"],
+      statement: ["A phone company charges by the way a number begins, and the **longest** code that fits decides. Read lines `CODE PENCE` (pence a minute, a whole number) until a line that says `calls`. Then each line is `NUMBER MINUTES`.", "Print the cost of each call in pence, or `no code` when nothing fits. A code given twice takes the later price. All codes and prices here are made up."],
+      starter: C`while (Console.ReadLine() is string line && line != "calls")
+{
+    string[] p = line.Split(' ');
+}
+while (Console.ReadLine() is string call && call != "")
+{
+    string[] p = call.Split(' ');
+}
+`,
+      examples: [{ stdin: "7 10\n79 4\n7911 0\ncalls\n790055 3\n791100 60\n740000 2\n555 1", out: "12\n0\n20\nno code" }],
+      hidden: [{ stdin: "12 5\n1234 9\ncalls\n12 2\n1235 2\n1234567 2\n1 2", out: "10\n10\n18\nno code" }, { stdin: "8 3\n8 6\ncalls\n88 5", out: "30" }],
+      rules: [uses(/class\s+\w+/, "Write a Node class for the trie.", "node"), noUse(/StartsWith|OrderBy|\[\s*\.\.\s*\w+\s*\]|Substring/, "Follow the digits down the trie: no StartsWith and no cutting up of numbers.")],
+      hints: ["Give Node an int? Pence: null means that no code ends here. A price of 0 is a real price.", "For a call, keep int? best = null. Follow the digits; after each step, if at.Pence != null, best = at.Pence. Stop when a digit is missing.", "best == null ? \"no code\" : (best * minutes).ToString()"],
+      answer: C`var top = new Node();
+while (Console.ReadLine() is string line && line != "calls")
+{
+    string[] p = line.Split(' ');
+    Node at = top;
+    foreach (char c in p[0])
+    {
+        if (!at.Next.ContainsKey(c)) at.Next[c] = new Node();
+        at = at.Next[c];
+    }
+    at.Pence = int.Parse(p[1]);
+}
+while (Console.ReadLine() is string call && call != "")
+{
+    string[] p = call.Split(' ');
+    int minutes = int.Parse(p[1]);
+    int? best = null;
+    Node at = top;
+    foreach (char c in p[0])
+    {
+        if (!at.Next.TryGetValue(c, out Node? next)) break;
+        at = next;
+        if (at.Pence != null) best = at.Pence;
+    }
+    Console.WriteLine(best == null ? "no code" : (best * minutes).ToString());
+}
+
+class Node
+{
+    public Dictionary<char, Node> Next { get; } = new();
+    public int? Pence { get; set; }
+}` },
+    "D3.3-nickname": { lesson: "D3.3", title: "The shortest nickname", tier: "stretch", minutes: 30, concepts: ["trie-counts"],
+      statement: ["Every name on the line is different. For each, in the order given, print `NAME NICKNAME`: the shortest beginning of the name that **no other** name on the line shares. If even the whole name begins another one, print `NAME -`.", "Last, print `saved S of T letters`: T is the letters in all the names, and S is how many you save by writing nicknames. A name with `-` saves nothing. Build one trie and walk each name once more; do not compare names with each other."],
+      starter: C`string[] names = (Console.ReadLine() ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries);
+`,
+      examples: [{ stdin: "mina milo tom", out: "mina min\nmilo mil\ntom t\nsaved 4 of 11 letters" }],
+      hidden: [{ stdin: "sam samir ada", out: "sam -\nsamir sami\nada a\nsaved 3 of 11 letters" }, { stdin: "zoe", out: "zoe z\nsaved 2 of 3 letters" }, { stdin: "abcd abce abdd", out: "abcd abcd\nabce abce\nabdd abd\nsaved 1 of 12 letters" }],
+      rules: [uses(/class\s+\w+/, "Write a Node class for the trie.", "node"), noUse(/StartsWith|names\s*\.\s*(Count|Any|All|Where)\s*\(/, "Ask the trie, not the other names.")],
+      hints: ["Count at every node how many names pass through it.", "Walk a name again: the first node with a count of 1 is one that only this name reaches. The letters so far are the nickname.", "If the walk ends and no count was 1, another name goes on from here: print -."],
+      answer: C`string[] names = (Console.ReadLine() ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries);
+var top = new Node();
+foreach (string name in names)
+{
+    Node at = top;
+    foreach (char c in name)
+    {
+        if (!at.Next.ContainsKey(c)) at.Next[c] = new Node();
+        at = at.Next[c];
+        at.Count++;
+    }
+}
+int saved = 0;
+foreach (string name in names)
+{
+    Node at = top;
+    int length = 0;
+    bool alone = false;
+    foreach (char c in name)
+    {
+        at = at.Next[c];
+        length++;
+        if (at.Count == 1) { alone = true; break; }
+    }
+    Console.WriteLine($"{name} {(alone ? name[..length] : "-")}");
+    if (alone) saved += name.Length - length;
+}
+Console.WriteLine($"saved {saved} of {names.Sum(n => n.Length)} letters");
+
+class Node
+{
+    public Dictionary<char, Node> Next { get; } = new();
+    public int Count { get; set; }
+}` }
+  }, cards: (function () {
+    var SETS = [["car", "card", "cow", "do"], ["pin", "pine", "pit", "so"], ["ten", "tent", "tea", "to"], ["bar", "barn", "bat", "by"], ["win", "wind", "wig", "we"], ["map", "maps", "mat", "my"]];
+    var NODE = "class Node\n{\n    public SortedDictionary<char, Node> Next = new();\n    public bool IsWord;\n    public int Count;\n}";
+    var BUILD = "var top = new Node();\nforeach (string word in (Console.ReadLine() ?? \"\").Split(' '))\n{\n    Node at = top;\n    foreach (char c in word)\n    {\n        if (!at.Next.ContainsKey(c)) at.Next[c] = new Node();\n        at = at.Next[c];\n        at.Count++;\n    }\n    at.IsWord = true;\n}\n";
+    var rule = { id: "walk", test: function (s) { return !/StartsWith|Substring/.test(s); }, msg: "Follow the letters from node to node." };
+    return {
+      "uD33-trie": { title: "Word, beginning or nothing", lesson: "D3.3", concepts: ["trie"], kind: "predict",
+        vary: function (r, n) {
+          var w = pick(r, SETS), a = pick(r, [w[0].slice(0, 2), w[1], w[0]]), b = pick(r, [w[3], w[2].slice(0, 1), w[1].slice(0, 3)]), c = pick(r, [w[2] + "s", w[3].slice(0, 1) + "z", w[2]]);
+          return { prompt: "What does this print?", label: "a trie of " + w.join(", "), params: [],
+            src: "var top = new Node();\nforeach (string word in new[] { " + w.map(function (x) { return "\"" + x + "\""; }).join(", ") + " })\n{\n    Node at = top;\n    foreach (char c in word)\n    {\n        if (!at.Next.ContainsKey(c)) at.Next[c] = new Node();\n        at = at.Next[c];\n    }\n    at.IsWord = true;\n}\nforeach (string text in new[] { \"" + a + "\", \"" + b + "\", \"" + c + "\" })\n{\n    Node? at = top;\n    foreach (char ch in text) at = at?.Next.GetValueOrDefault(ch);\n    Console.Write(at == null ? \"nothing \" : at.IsWord ? \"word \" : \"beginning \");\n}\nConsole.WriteLine();\n\nclass Node { public Dictionary<char, Node> Next = new(); public bool IsWord; }",
+            hint: "Can you follow the letters? If so, did a stored word end exactly there?" };
+        } },
+      "uD33-counts": { title: "How many pass here?", lesson: "D3.3", concepts: ["trie-counts"], kind: "write",
+        vary: function (r, n) {
+          var w = pick(r, SETS), v = pick(r, SETS), name = pick(r, ["HowMany", "Starting", "CountFrom"]), none = n % 2 === 0 ? 0 : -1;
+          var f = function (ws, t) { var c = ws.filter(function (x) { return x.indexOf(t) === 0; }).length; return c || none; };
+          var tail = "Console.WriteLine(" + name + "(top, Console.ReadLine() ?? \"\"));\n";
+          var out = function (ws, t) { return { stdin: ws.join(" ") + "\n" + t, out: String(f(ws, t)) }; };
+          return { prompt: "The starter builds a trie whose nodes count the words that pass through them. Write `static int " + name + "(Node top, string typed)`: how many words begin with `typed`, or " + none + " when none do. `typed` has at least one letter.",
+            label: name + ", " + none + " when none do", params: [name, String(none)],
+            starter: BUILD + tail + "\n" + NODE,
+            cases: [out(w, w[0].slice(0, 2)), out(v, v[1]), out(w, "zz"), out(v, v[0])],
+            rules: [rule],
+            hint: "Follow the letters with TryGetValue. The last node's Count is the answer.",
+            answer: BUILD + tail + "\nstatic int " + name + "(Node top, string typed)\n{\n    Node at = top;\n    foreach (char c in typed)\n    {\n        if (!at.Next.TryGetValue(c, out Node? next)) return " + none + ";\n        at = next;\n    }\n    return at.Count;\n}\n\n" + NODE };
+        } },
+      "uD33-collect": { title: "In what order?", lesson: "D3.3", concepts: ["trie-collect"], kind: "predict",
+        vary: function (r, n) {
+          var w = pick(r, SETS).slice(), after = n % 2 === 0;
+          w.push(w.splice(r(3), 1)[0]);
+          return { prompt: "What does this print?", label: (after ? "own word after its branches" : "own word before its branches") + ": " + w.join(", "), params: [],
+            src: "var top = new Node();\nforeach (string word in new[] { " + w.map(function (x) { return "\"" + x + "\""; }).join(", ") + " })\n{\n    Node at = top;\n    foreach (char c in word)\n    {\n        if (!at.Next.ContainsKey(c)) at.Next[c] = new Node();\n        at = at.Next[c];\n    }\n    at.IsWord = true;\n}\nShow(top, \"\");\nConsole.WriteLine();\n\nstatic void Show(Node at, string soFar)\n{\n" + (after ? "" : "    if (at.IsWord) Console.Write(soFar + \" \");\n") + "    foreach (var (c, next) in at.Next) Show(next, soFar + c);\n" + (after ? "    if (at.IsWord) Console.Write(soFar + \" \");\n" : "") + "}\n\nclass Node { public SortedDictionary<char, Node> Next = new(); public bool IsWord; }",
+            hint: "The order they were added does not matter. Children come in letter order; then ask when a node prints its own word." };
+        } },
+      "uD33-longest": { title: "The longest that fits", lesson: "D3.3", concepts: ["trie-longest"], kind: "write",
+        vary: function (r, n) {
+          var w = pick(r, SETS), v = pick(r, SETS), len = n % 2 === 0, name = pick(r, ["Longest", "BestStart", "Known"]);
+          var f = function (ws, t) { var best = ""; ws.forEach(function (x) { if (t.indexOf(x) === 0 && x.length > best.length) best = x; }); return len ? String(best.length) : best || "none"; };
+          var type = len ? "int" : "string", tail = "Console.WriteLine(" + name + "(top, Console.ReadLine() ?? \"\"));\n";
+          var out = function (ws, t) { return { stdin: ws.join(" ") + "\n" + t, out: f(ws, t) }; };
+          return { prompt: "The starter builds a trie. Write `static " + type + " " + name + "(Node top, string text)`: " + (len ? "the **length** of the longest stored word that `text` begins with, or 0." : "the longest stored word that `text` begins with, or `none`."),
+            label: name + ", as " + (len ? "a length" : "a word"), params: [name, type],
+            starter: BUILD + tail + "\n" + NODE,
+            cases: [out(w, w[1] + "xyz"), out(w, w[0] + "q"), out(v, v[0].slice(0, 2)), out(v, v[1])],
+            rules: [rule],
+            hint: "Walk down the text and note every end mark you pass. The last one noted is the longest.",
+            answer: BUILD + tail + "\nstatic " + type + " " + name + "(Node top, string text)\n{\n    Node at = top;\n    int best = 0;\n    for (int i = 0; i < text.Length; i++)\n    {\n        if (!at.Next.TryGetValue(text[i], out Node? next)) break;\n        at = next;\n        if (at.IsWord) best = i + 1;\n    }\n    return " + (len ? "best" : "best == 0 ? \"none\" : text[..best]") + ";\n}\n\n" + NODE };
+        } }
+    };
+  })() });
+
+  /* ================================================================
+     D3.4 Union-find
+     ================================================================ */
+  K.add({ concepts: {
+    "disjoint-sets": { name: "Groups by their root", lesson: "D3.4", about: "a parent array, Find and Union" },
+    "union-by-size": { name: "Join the small under the big", lesson: "D3.4", about: "keeps every tree at most log2 n deep" },
+    "path-compression": { name: "Shorten the path as you climb", lesson: "D3.4", about: "each Find leaves the next one less to do" },
+    "spare-links": { name: "The link that closes a loop", lesson: "D3.4", about: "a join inside one group adds nothing" }
+  } });
+  lesson("D3.4", {
+    aqa: "4.2.4.1",
+    notes: [
+      page("The problem it solves"),
+      { ul: [
+        "Cables are laid between computers, one at a time. After any cable you may be asked: **can these two reach each other yet?**",
+        "Breadth-first search (12.12) answers it once. But each new cable means searching again, because the last answer may be out of date.",
+        "You do not need the **route**, only whether there is one. Asking for less should cost less."
+      ] },
+      run("search", "a search after every cable: computers visited", C`foreach (int n in new[] { 100, 200, 400 })
+{
+    var next = new List<int>[n];
+    for (int i = 0; i < n; i++) next[i] = new List<int>();
+    long visited = 0;
+    for (int i = 0; i + 1 < n; i++)
+    {
+        next[i].Add(i + 1);                        // the new cable
+        next[i + 1].Add(i);
+        var seen = new bool[n];                    // is 0 joined to i + 1 now?
+        var queue = new Queue<int>();
+        queue.Enqueue(0);
+        seen[0] = true;
+        while (queue.TryDequeue(out int at))
+        {
+            visited++;
+            foreach (int to in next[at])
+                if (!seen[to]) { seen[to] = true; queue.Enqueue(to); }
+        }
+    }
+    Console.WriteLine($"{n} computers: {visited,6:N0} visits");
+}`),
+      { ul: [ "Twice the computers, four times the visits: O(n²). **Union-find** brings each question down to a step or two." ] },
+      page("Core idea"),
+      { ul: [
+        "Every group picks one member to stand for it, its **root**. Two members are together exactly when they have the **same root**.",
+        "Each member keeps one number: its **parent**, a step nearer the root. A root is its own parent.",
+        "**Find** climbs from a member to its root. **Union** finds both roots and hangs one under the other.",
+        "The books call it a **disjoint-set** structure: *disjoint* means that no member is in two groups."
+      ] },
+      { fig: { items: [{ tree: ["0", "1", ["2", "3", "6", "7"], "8"], at: [0, 0], dx: 54, dy: 56 }, { tree: ["4", "5"], at: [290, 0], dx: 54, dy: 56 }], cap: "Two groups. 3 climbs to 2 and then to 0; 1 climbs to 0. Same root, so 1 and 3 are together. 5 has root 4, so it is not with them." } },
+      run("core", "one array is the whole structure", C`int[] parent = { 0, 1, 2, 3, 4, 5 };                 // six members, each its own root
+foreach (var (a, b) in new[] { (0, 1), (2, 3), (1, 3), (0, 2), (4, 5) })
+{
+    bool joined = Union(a, b);
+    Console.WriteLine($"{a}-{b} {(joined ? "joined " : "already")} parents {string.Join(" ", parent)}");
+}
+Console.WriteLine($"3 and 0 together: {Find(3) == Find(0)}");
+Console.WriteLine($"3 and 4 together: {Find(3) == Find(4)}");
+
+int Find(int x)
+{
+    while (parent[x] != x) x = parent[x];
+    return x;
+}
+
+bool Union(int a, int b)
+{
+    int rootA = Find(a), rootB = Find(b);
+    if (rootA == rootB) return false;                // nothing to do
+    parent[rootB] = rootA;
+    return true;
+}`),
+      { ul: [
+        "`1-3` did not touch 1 or 3. It hung 3's root, 2, under 1's root, 0. That one change moved the whole of 2's group.",
+        "`Union` answers whether it changed anything. You will use that answer often."
+      ] },
+      page("Rules"),
+      { table: { head: ["Rule", "Why"], rows: [
+        ["start with `parent[i] = i`", "everybody is alone, so everybody is a root"],
+        ["compare **roots**, never parents", "two members of one group can have different parents"],
+        ["join **roots**, never members", "moving a member leaves the rest of its group behind"],
+        ["groups left = members − joins that answered true", "each real join turns two groups into one"],
+        ["there is no way to split a group", "the array has forgotten which join did what"]
+      ] } },
+      { h: "Keep the trees low" },
+      run("depth", "the same joins, three ways: the climb from each member to its root", C`const int n = 512;
+foreach (string way in new[] { "any order", "by size", "halving" })
+{
+    int[] parent = Enumerable.Range(0, n).ToArray(), size = Enumerable.Repeat(1, n).ToArray();
+    int steps = 0;
+    for (int i = 1; i < n; i++) Union(i, 0);
+    int longest = 0, total = 0;
+    for (int i = 0; i < n; i++)
+    {
+        steps = 0;
+        Find(i);
+        longest = Math.Max(longest, steps);
+        total += steps;
+    }
+    Console.WriteLine($"{way,-9}: longest climb {longest,3}, all of them {total,6}");
+
+    int Find(int x)
+    {
+        while (parent[x] != x)
+        {
+            if (way == "halving") parent[x] = parent[parent[x]];
+            x = parent[x];
+            steps++;
+        }
+        return x;
+    }
+    void Union(int a, int b)
+    {
+        a = Find(a);
+        b = Find(b);
+        if (a == b) return;
+        if (way == "by size" && size[a] < size[b]) (a, b) = (b, a);
+        parent[b] = a;
+        size[a] += size[b];
+    }
+}`),
+      { ul: [
+        "Joined carelessly, 512 members made one long chain. A climb is then as slow as a walk along a list.",
+        "**Union by size**: hang the **smaller** group under the root of the bigger. `size` is only kept up to date at the roots.",
+        "**Halving** the path as you climb (*Under the hood*) repairs a bad chain while you use it. Either rule helps, and they are used together: n operations then cost so close to O(n) that you may count a `Find` as a few steps."
+      ] },
+      page("Variations"),
+      { h: "How many groups, and how big?" },
+      run("sizes", "count down on each real join; ask the root for the size", C`var groups = new UnionFind(8);
+foreach (var (a, b) in new[] { (0, 1), (1, 2), (2, 0), (5, 6), (4, 6), (6, 0) }) groups.Union(a, b);
+Console.WriteLine($"{groups.Count} groups; 4 is in one of {groups.SizeOf(4)}, 7 in one of {groups.SizeOf(7)}");
+
+class UnionFind
+{
+    private readonly int[] parent, size;
+    public int Count { get; private set; }
+
+    public UnionFind(int n)
+    {
+        parent = Enumerable.Range(0, n).ToArray();
+        size = Enumerable.Repeat(1, n).ToArray();
+        Count = n;
+    }
+
+    public int Find(int x)
+    {
+        while (parent[x] != x) x = parent[x] = parent[parent[x]];
+        return x;
+    }
+
+    public bool Union(int a, int b)
+    {
+        a = Find(a);
+        b = Find(b);
+        if (a == b) return false;
+        if (size[a] < size[b]) (a, b) = (b, a);
+        parent[b] = a;
+        size[a] += size[b];
+        Count--;
+        return true;
+    }
+
+    public int SizeOf(int x) => size[Find(x)];
+}`),
+      { ul: [ "This is the class to keep. Everything below uses it, or its two methods." ] },
+      { h: "The cable that closes a loop" },
+      run("loop", "Union answers false: the two ends were together already", C`int[] parent = Enumerable.Range(0, 5).ToArray();
+foreach (var (a, b) in new[] { (0, 1), (1, 2), (3, 4), (2, 0), (2, 3), (4, 1) })
+    if (!Union(a, b)) Console.WriteLine($"{a}-{b} closes a loop");
+
+int Find(int x)
+{
+    while (parent[x] != x) x = parent[x];
+    return x;
+}
+bool Union(int a, int b)
+{
+    a = Find(a);
+    b = Find(b);
+    parent[b] = a;
+    return a != b;
+}`),
+      { ul: [
+        "A link inside one group connects nothing new, so there are now two ways round. Kruskal's algorithm (D3.7) refuses exactly these links.",
+        "A graph with n vertices that is connected and has no loop has n − 1 edges: a **tree** (AQA 4.2.5)."
+      ] },
+      { h: "Names in place of numbers" },
+      run("names", "a dictionary holds the parents", C`var parent = new Dictionary<string, string>();
+foreach (var (a, b) in new[] { ("Mina", "Tom"), ("Ade", "Kai"), ("Tom", "Zoe") }) parent[Find(b)] = Find(a);
+
+foreach (var group in parent.Keys.ToList().GroupBy(Find))
+    Console.WriteLine(string.Join(", ", group.Order()));
+
+string Find(string x)
+{
+    parent.TryAdd(x, x);                       // a new name begins alone
+    while (parent[x] != x) x = parent[x];
+    return x;
+}`),
+      { h: "Land rising from the sea" },
+      run("islands", "after each new square of land, how many islands?", C`const int rows = 3, cols = 4;
+int[] parent = Enumerable.Range(0, rows * cols).ToArray();
+var land = new bool[rows * cols];
+int islands = 0;
+foreach (var (r, c) in new[] { (0, 0), (0, 2), (2, 3), (0, 1), (1, 3), (1, 2) })
+{
+    int here = r * cols + c;                                  // number the squares row by row
+    land[here] = true;
+    islands++;                                                // an island of its own, at first
+    foreach (var (nr, nc) in new[] { (r - 1, c), (r + 1, c), (r, c - 1), (r, c + 1) })
+    {
+        if (nr < 0 || nc < 0 || nr >= rows || nc >= cols) continue;
+        int there = nr * cols + nc;
+        if (!land[there] || Find(there) == Find(here)) continue;
+        parent[Find(there)] = Find(here);
+        islands--;
+    }
+    Console.WriteLine($"({r},{c}): {islands}");
+}
+
+int Find(int x)
+{
+    while (parent[x] != x) x = parent[x];
+    return x;
+}`),
+      { ul: [ "12.12 counted the islands of a finished map with a search. Here the map **changes**, and each square costs only its four neighbours." ] },
+      page("Under the hood"),
+      { h: "Shorten the path as you climb" },
+      run("halve", "each member on the way is hung from its grandparent", C`int[] parent = { 0, 0, 1, 2, 3, 4, 5, 6 };
+for (int again = 1; again <= 3; again++)
+{
+    int steps = 0, x = 7;
+    while (parent[x] != x)
+    {
+        parent[x] = parent[parent[x]];
+        x = parent[x];
+        steps++;
+    }
+    Console.WriteLine($"{steps} steps, then {string.Join(" ", parent)}");
+}`),
+      { ul: [
+        "One extra assignment, and the path is half as long next time. It is called **path halving**, a kind of **path compression**.",
+        "It never changes which group anybody is in: a grandparent has the same root.",
+        "Compression can also be written as recursion that hangs everybody straight from the root. The loop needs no stack frames (12.6), so a long chain cannot overflow the stack."
+      ] },
+      { h: "Why the smaller group goes under" },
+      run("double", "when does a member get one step deeper?", C`const int n = 64;
+int[] parent = Enumerable.Range(0, n).ToArray(), size = Enumerable.Repeat(1, n).ToArray();
+for (int gap = 1; gap < n; gap *= 2)
+{
+    for (int i = 0; i < n; i += 2 * gap) Union(i, i + gap);          // equal sizes: the worst case
+    int deepest = Enumerable.Range(0, n).Max(Depth);
+    Console.WriteLine($"groups of {size[Find(0)],2}: deepest {deepest}");
+}
+
+int Depth(int x) { int d = 0; while (parent[x] != x) { x = parent[x]; d++; } return d; }
+int Find(int x) { while (parent[x] != x) x = parent[x]; return x; }
+void Union(int a, int b)
+{
+    a = Find(a);
+    b = Find(b);
+    if (size[a] < size[b]) (a, b) = (b, a);
+    parent[b] = a;
+    size[a] += size[b];
+}`),
+      { ul: [
+        "You sink one step only when your group hangs under one **at least as big**. So each step down at least **doubles** the group you are in.",
+        "n members can double only log₂ n times. That is the greatest depth: 20 for a million."
+      ] },
+      { table: { head: ["Kept low by", "One Find, at worst", "Many, on average"], rows: [
+        ["nothing", "O(n)", "O(n)"],
+        ["size", "O(log n)", "O(log n)"],
+        ["size and compression", "O(log n)", "almost constant: at most 4 or so for any n you could store"]
+      ] } },
+      { ul: [ "The exact bound is written α(n), the inverse of the Ackermann function. α grows so slowly that nobody meets a value above 4. It is **not** quite O(1), which is why the books are careful." ] },
+      page("Pitfalls"),
+      { h: "A Find with no answer — CS0161" },
+      run("pit-return", "the loop ends at the root, and then nothing is returned", C`int[] parent = { 0, 0, 1 };
+Console.WriteLine(Find(parent, 2));
+
+static int Find(int[] parent, int x)
+{
+    while (parent[x] != x) x = parent[x];
+}`),
+      { h: "Joining the members, not the roots" },
+      run("pit-members", "1 moves to 2's group and leaves 0 behind", C`int[] parent = { 0, 0, 2, 3 };          // 0 and 1 are together
+parent[1] = 2;                          // meant to join both of them to 2
+Console.WriteLine($"1 and 2: {Find(1) == Find(2)}");
+Console.WriteLine($"0 and 2: {Find(0) == Find(2)}");
+
+int Find(int x)
+{
+    while (parent[x] != x) x = parent[x];
+    return x;
+}`),
+      { h: "An array that starts full of zeros" },
+      run("pit-zeros", "everybody's parent is 0, so everybody is together", C`int[] parent = new int[5];
+Console.WriteLine($"3 and 4 together: {Find(3) == Find(4)}");
+
+int Find(int x)
+{
+    while (parent[x] != x) x = parent[x];
+    return x;
+}`),
+      "Fill it first: `Enumerable.Range(0, n).ToArray()`.",
+      { h: "Members numbered from 1 — IndexOutOfRangeException" },
+      run("pit-range", "five computers called 1 to 5, and places 0 to 4", C`int[] parent = Enumerable.Range(0, 5).ToArray();
+foreach (int computer in new[] { 1, 5 })
+    Console.WriteLine($"computer {computer} has parent {parent[computer]}");`),
+      "Take 1 away as you read, or make the array one longer. A spare place 0 then counts as a group of its own.",
+      page("Choosing"),
+      { table: { head: ["You need", "Use"], rows: [
+        ["are these two connected, while links are **added**", "union-find"],
+        ["the **route** between two", "BFS or Dijkstra (12.12, 12.13)"],
+        ["one question about a graph that does not change", "BFS or DFS: nothing to build"],
+        ["links that are **taken away**", "go through them backwards, adding (this lesson's last task)"],
+        ["the cheapest way to connect everybody", "Kruskal, on top of union-find (D3.7)"]
+      ] } },
+      page("Connections"),
+      { ul: [
+        "**Back:** 12.12 graphs, BFS and islands; 12.6 stack frames; D3.1 asking only for what you need.",
+        "**Next:** D3.7 Kruskal's minimum spanning tree is a sort and a union-find.",
+        "**AQA:** 4.2.4.1 graphs and 4.2.5.1 trees (connected, no cycles) are the words it uses. The structure goes beyond the specification."
+      ] },
+      page("Good practice"),
+      { ul: [
+        "Write the class once, with both rules, and reuse it. Fifteen lines are not worth inventing again.",
+        "Let `Union` return a `bool`: \"did that change anything?\" counts groups and finds loops.",
+        "Keep `Find`'s habit of moving members to yourself: callers should not notice that asking changes the array.",
+        "For names, turn each into a number once, or use a dictionary of parents for small data."
+      ] },
+      page("Practise"),
+      { ul: [ "**Tasks:** *Who can reach whom?*, *Keep it low*, *Spare cables* and *Cut one at a time*." ] },
+      page("Quick reference"),
+      run("qr", "both rules, in full", C`int[] parent = Enumerable.Range(0, 6).ToArray(), size = Enumerable.Repeat(1, 6).ToArray();
+Console.WriteLine($"{Union(0, 1)} {Union(2, 3)} {Union(1, 2)} {Union(3, 0)}");
+Console.WriteLine($"0 with 3: {Find(0) == Find(3)}, 0 with 5: {Find(0) == Find(5)}, size {size[Find(0)]}");
+
+int Find(int x)
+{
+    while (parent[x] != x) x = parent[x] = parent[parent[x]];
+    return x;
+}
+bool Union(int a, int b)
+{
+    a = Find(a);
+    b = Find(b);
+    if (a == b) return false;
+    if (size[a] < size[b]) (a, b) = (b, a);
+    parent[b] = a;
+    size[a] += size[b];
+    return true;
+}`),
+      { ul: [
+        "Same root = same group. A root is its own parent.",
+        "Union joins **roots**: the smaller under the bigger.",
+        "Find halves the path: `parent[x] = parent[parent[x]]`.",
+        "Union answers false when the link closes a loop.",
+        "Groups = members − joins that answered true. No splitting."
+      ] },
+      { table: { head: ["Error", "Means", "Page"], rows: [
+        ["CS0161", "`Find` can end without returning the root", "Pitfalls"],
+        ["IndexOutOfRangeException", "members numbered from 1 in an array from 0", "Pitfalls"]
+      ] } }
+    ],
+    practice: {
+      predict: [
+        { id: "p1", src: C`int[] parent = { 1, 4, 2, 2, 4, 3 };
+Console.WriteLine($"{Find(0)} {Find(5)} {Find(0) == Find(5)}");
+
+int Find(int x) { while (parent[x] != x) x = parent[x]; return x; }`, why: "0 climbs to 1 and then 4. 5 climbs to 3 and then 2. The roots differ.", concepts: ["disjoint-sets"] },
+        { id: "p2", src: C`int[] parent = { 0, 0, 1, 2, 3 };
+int x = 4;
+while (parent[x] != x)
+{
+    parent[x] = parent[parent[x]];
+    x = parent[x];
+}
+Console.WriteLine(string.Join(" ", parent));`, why: "4 is hung from its grandparent 2, and the climb goes on from 2, which is hung from 0. 3 and 1 were stepped over.", concepts: ["path-compression"] },
+        { id: "p3", src: C`int[] parent = { 0, 1, 2, 3, 4 }, size = { 1, 1, 1, 1, 1 };
+foreach (var (a, b) in new[] { (0, 1), (2, 0), (3, 4), (4, 1) }) Union(a, b);
+Console.WriteLine($"{string.Join(" ", parent)} | size {size[0]}");
+
+int Find(int x) { while (parent[x] != x) x = parent[x]; return x; }
+void Union(int a, int b)
+{
+    a = Find(a); b = Find(b);
+    if (a == b) return;
+    if (size[a] < size[b]) (a, b) = (b, a);
+    parent[b] = a;
+    size[a] += size[b];
+}`, why: "2 is alone, so it goes under 0. The pair led by 3 is smaller than the three led by 0, so 3 goes under 0; 4 keeps its parent, 3.", concepts: ["union-by-size"] }
+      ],
+      fill: [
+        { id: "f1", q: "Fill the gap so the smaller group is hung under the bigger one.", src: C`int[] parent = { 0, 0, 0, 3, 3 }, size = { 3, 1, 1, 2, 1 };
+int a = 3, b = 0;                       // the two roots
+if (size[a] @@ size[b]) (a, b) = (b, a);
+parent[b] = a;
+size[a] += size[b];
+Console.WriteLine($"{string.Join(" ", parent)}, size {size[a]}");`, out: "0 0 0 0 3, size 5", answer: "<", concepts: ["union-by-size"] },
+        { id: "f2", q: "Count the spare cables. Fill the gap with the test for two ends that are together already.", src: C`int[] parent = { 0, 1, 2, 3 };
+int spare = 0;
+foreach (var (a, b) in new[] { (0, 1), (1, 2), (0, 2), (2, 3), (3, 1) })
+{
+    int x = Find(a), y = Find(b);
+    if (@@) spare++;
+    parent[y] = x;
+}
+Console.WriteLine(spare);
+
+int Find(int x) { while (parent[x] != x) x = parent[x]; return x; }`, out: "2", answer: "x == y", concepts: ["spare-links"] }
+      ],
+      bug: [
+        { id: "b1", q: "0, 1, 2 and 3 are joined in a line, so 0 and 3 are together: it should print True.", src: C`int[] parent = { 0, 1, 2, 3 };
+foreach (var (a, b) in new[] { (1, 0), (2, 1), (3, 2) }) parent[Find(b)] = Find(a);
+Console.WriteLine(parent[0] == parent[3]);
+
+int Find(int x) { while (parent[x] != x) x = parent[x]; return x; }`, out: "True", fixedText: "prints True", why: "It compares parents. 0's parent is 1 and 3 is its own. Only the roots tell: Find(0) == Find(3).", concepts: ["disjoint-sets"] },
+        { id: "b2", q: "It should print the number of groups left: 2.", src: C`int[] parent = { 0, 1, 2, 3 };
+int groups = 4;
+foreach (var (a, b) in new[] { (0, 1), (1, 2), (2, 0) })
+{
+    parent[Find(b)] = Find(a);
+    groups--;
+}
+Console.WriteLine(groups);
+
+int Find(int x) { while (parent[x] != x) x = parent[x]; return x; }`, out: "2", fixedText: "prints 2", why: "2-0 joins nothing: both ends are together already. Take one away only when the roots differ.", concepts: ["spare-links", "disjoint-sets"] }
+      ]
+    },
+    flashcards: [
+      ["What question does union-find answer?", "Are these two in the same group, while groups are being joined? It gives no route."],
+      ["When are two members in the same group?", "When Find gives the same root for both. Different parents do not matter."],
+      ["What does Union(a, b) change?", "One place in the array: the parent of one ROOT becomes the other root."],
+      ["How must the parent array start?", "parent[i] = i: everybody is alone, and each is its own root."],
+      ["What is union by size?", "Hang the smaller group's root under the bigger group's root."],
+      ["Why does union by size keep trees at most log₂ n deep?", "A member sinks a step only when its group at least doubles, and n allows only log₂ n doublings."],
+      ["What does path halving do during Find?", "Hangs each member it stops at from its grandparent, so the path is about half as long next time."],
+      ["What does it mean when Union finds one root for both ends?", "They were together already: the new link closes a loop and is spare."],
+      ["How do you count groups without looking at the array again?", "Start with n and take one away for each join that changed something."],
+      ["Union-find cannot split a group. How can you handle links being cut?", "Work through the cuts backwards, so that each cut becomes a join."]
+    ],
+    quiz: [
+      { q: "parent is 0 0 1 3 3. How many groups are there?", opts: ["2", "3", "4", "5"], ans: 0, why: "Only 0 and 3 are their own parents, so there are two roots." },
+      { q: "With union by size alone, how deep can a tree of 1,000 members be?", opts: ["at most 1", "at most 9", "at most 100", "at most 999"], ans: 1, why: "Each step down doubles the group: 2⁹ = 512 fits in 1,000 and 2¹⁰ = 1,024 does not." },
+      { q: "Which job is union-find the WRONG tool for?", opts: ["counting groups of friends as pairs meet", "spotting the cable that makes a loop", "finding the shortest way between two towns", "joining squares of land into islands"], ans: 2, why: "It knows only whether two members are together. A route needs a search." },
+      { q: "Ten members, and nine calls of Union, one of which answered false. How many groups?", opts: ["9", "0", "1", "2"], ans: 3, why: "Eight joins changed something: 10 − 8 = 2." },
+      { q: "Find with path halving changes the parent array. Why is that safe?", opts: ["the groups are worked out again later", "every member keeps the same root", "it only runs when a group is full", "the sizes are put right by the next Find"], ans: 1, why: "A grandparent lies on the same path, so climbing from it ends at the same root." }
+    ]
+  });
+  K.add({ tasks: {
+    "D3.4-reach": { lesson: "D3.4", title: "Who can reach whom?", tier: "core", minutes: 25, concepts: ["disjoint-sets"],
+      statement: ["The first line is the number of computers, numbered from **1**. Then come commands. `join A B` lays a cable and prints nothing. `ask A B` prints `yes` or `no`. `groups` prints how many separate groups there are. `size A` prints how many computers are in A's group, A included.", "Use union-find. A cable may be laid twice, or run from a computer to itself."],
+      starter: C`int n = int.Parse(Console.ReadLine() ?? "0");
+while (Console.ReadLine() is string line && line != "")
+{
+    string[] p = line.Split(' ');
+}
+`,
+      examples: [{ stdin: "5\njoin 1 2\njoin 4 5\nask 1 5\njoin 2 5\nask 1 4\ngroups\nsize 5", out: "no\nyes\n2\n4" }],
+      hidden: [{ stdin: "3\ngroups\nsize 3\njoin 1 1\njoin 1 2\njoin 2 1\ngroups\nsize 1\nask 3 3", out: "3\n1\n2\n2\nyes" }, { stdin: "6\njoin 6 5\njoin 4 3\njoin 2 1\njoin 5 4\nsize 3\njoin 1 6\nsize 2\ngroups\nask 2 3", out: "4\n6\n1\nyes" }],
+      rules: [uses(/\bFind\s*\(/, "Write a Find method that climbs to the root.", "find"), noUse(/HashSet|Queue</, "One array of parents is enough: no sets and no search.")],
+      hints: ["Make the arrays n + 1 long and use the numbers as they are. Keep the number of groups in a variable that starts at n, so place 0 never counts.", "Union: find both roots; if they are the same, return; otherwise join them, add the sizes and take one from the groups.", "ask compares Find(a) with Find(b); size prints size[Find(a)]."],
+      answer: C`int n = int.Parse(Console.ReadLine() ?? "0");
+int[] parent = Enumerable.Range(0, n + 1).ToArray(), size = Enumerable.Repeat(1, n + 1).ToArray();
+int groups = n;
+while (Console.ReadLine() is string line && line != "")
+{
+    string[] p = line.Split(' ');
+    if (p[0] == "groups") { Console.WriteLine(groups); continue; }
+    int a = Find(int.Parse(p[1]));
+    if (p[0] == "size") { Console.WriteLine(size[a]); continue; }
+    int b = Find(int.Parse(p[2]));
+    if (p[0] == "ask") { Console.WriteLine(a == b ? "yes" : "no"); continue; }
+    if (a == b) continue;
+    if (size[a] < size[b]) (a, b) = (b, a);
+    parent[b] = a;
+    size[a] += size[b];
+    groups--;
+}
+
+int Find(int x)
+{
+    while (parent[x] != x) x = parent[x] = parent[parent[x]];
+    return x;
+}` },
+    "D3.4-low": { lesson: "D3.4", title: "Keep it low", tier: "core", minutes: 25, concepts: ["union-by-size", "path-compression"],
+      statement: ["The `UnionFind` in the starter is correct and slow. Make it fast: join by size, and shorten the path in `Find`. Keep `Steps` honest: add 1 each time `Find` moves from a member to another one.", "The starter joins n members in two bad orders, then looks everybody up three times. **The budget** is 2 steps for each `Find`. As it stands, the first order makes a chain that a hidden case cannot climb in time, and size alone is not enough for the second."],
+      starter: C`int n = int.Parse(Console.ReadLine() ?? "8");
+
+var line = new UnionFind(n);                 // each newcomer first, then the whole crowd
+for (int i = 1; i < n; i++) line.Union(i, 0);
+Report("one by one", line);
+
+var pairs = new UnionFind(n);                // pairs, then pairs of pairs, and so on
+for (int gap = 1; gap < n; gap *= 2)
+    for (int i = 0; i + gap < n; i += 2 * gap) pairs.Union(i, i + gap);
+Report("in pairs", pairs);
+
+void Report(string order, UnionFind groups)
+{
+    int root = groups.Find(0), together = 0;
+    for (int round = 0; round < 3; round++)
+        for (int i = 0; i < n; i++) if (groups.Find(i) == root) together++;
+    Console.WriteLine($"{order}: {together / 3} together, {(groups.Steps <= 2 * groups.Finds ? "within budget" : "over budget")}");
+}
+
+class UnionFind
+{
+    private readonly int[] parent;
+    public long Steps, Finds;
+
+    public UnionFind(int n)
+    {
+        parent = Enumerable.Range(0, n).ToArray();
+    }
+
+    public int Find(int x)
+    {
+        Finds++;
+        while (parent[x] != x)
+        {
+            x = parent[x];
+            Steps++;
+        }
+        return x;
+    }
+
+    public bool Union(int a, int b)
+    {
+        a = Find(a);
+        b = Find(b);
+        if (a == b) return false;
+        parent[b] = a;
+        return true;
+    }
+}
+`,
+      examples: [{ stdin: "64", out: "one by one: 64 together, within budget\nin pairs: 64 together, within budget" }],
+      hidden: [{ stdin: "1", out: "one by one: 1 together, within budget\nin pairs: 1 together, within budget" }, { stdin: "8192", out: "one by one: 8192 together, within budget\nin pairs: 8192 together, within budget" }],
+      rules: [uses(/size\s*\[|sizes\s*\[|count\s*\[|rank\s*\[/i, "Keep the size of each group in an array.", "size"), uses(/parent\s*\[\s*parent\s*\[|parent\s*\[\s*\w+\s*\]\s*=\s*(root|Find\s*\()/, "Shorten the path inside Find.", "halve"), uses(/Steps\s*(\+\+|\+=)|\+\+Steps/, "Keep counting Steps in Find.", "steps")],
+      hints: ["Add int[] size, all 1s. In Union, after the two Finds: if (size[a] < size[b]) swap a and b; then parent[b] = a; size[a] += size[b].", "In Find's loop, before moving: parent[x] = parent[parent[x]];", "Then x = parent[x]; Steps++; as before. Moving to the grandparent is one move, because that is where x's parent now points."],
+      answer: C`int n = int.Parse(Console.ReadLine() ?? "8");
+
+var line = new UnionFind(n);                 // each newcomer first, then the whole crowd
+for (int i = 1; i < n; i++) line.Union(i, 0);
+Report("one by one", line);
+
+var pairs = new UnionFind(n);                // pairs, then pairs of pairs, and so on
+for (int gap = 1; gap < n; gap *= 2)
+    for (int i = 0; i + gap < n; i += 2 * gap) pairs.Union(i, i + gap);
+Report("in pairs", pairs);
+
+void Report(string order, UnionFind groups)
+{
+    int root = groups.Find(0), together = 0;
+    for (int round = 0; round < 3; round++)
+        for (int i = 0; i < n; i++) if (groups.Find(i) == root) together++;
+    Console.WriteLine($"{order}: {together / 3} together, {(groups.Steps <= 2 * groups.Finds ? "within budget" : "over budget")}");
+}
+
+class UnionFind
+{
+    private readonly int[] parent, size;
+    public long Steps, Finds;
+
+    public UnionFind(int n)
+    {
+        parent = Enumerable.Range(0, n).ToArray();
+        size = Enumerable.Repeat(1, n).ToArray();
+    }
+
+    public int Find(int x)
+    {
+        Finds++;
+        while (parent[x] != x)
+        {
+            parent[x] = parent[parent[x]];
+            x = parent[x];
+            Steps++;
+        }
+        return x;
+    }
+
+    public bool Union(int a, int b)
+    {
+        a = Find(a);
+        b = Find(b);
+        if (a == b) return false;
+        if (size[a] < size[b]) (a, b) = (b, a);
+        parent[b] = a;
+        size[a] += size[b];
+        return true;
+    }
+}` },
+    "D3.4-spare": { lesson: "D3.4", title: "Spare cables", tier: "core", minutes: 25, concepts: ["spare-links", "disjoint-sets"],
+      statement: ["The first line is the number of computers, numbered from 0. Each line after it is a cable, `A B`, in the order they were laid. A cable is **spare** if its two ends could already reach each other when it was laid.", "Print `spare:` and the spare cables as `A-B`, separated by spaces, or `spare: none`. Then print `needs N`, the fewest cables that would connect everybody, and `move them` if there are enough spare ones to do it, `buy K` if K more are needed, or `connected` when N is 0."],
+      starter: C`int n = int.Parse(Console.ReadLine() ?? "1");
+while (Console.ReadLine() is string line && line != "")
+{
+    int[] p = line.Split(' ').Select(int.Parse).ToArray();
+}
+`,
+      examples: [{ stdin: "6\n0 1\n1 2\n0 2\n3 4", out: "spare: 0-2\nneeds 2\nbuy 1" }],
+      hidden: [{ stdin: "4\n0 1\n1 0\n2 2", out: "spare: 1-0 2-2\nneeds 2\nmove them" }, { stdin: "3\n2 1\n1 0", out: "spare: none\nneeds 0\nconnected" }, { stdin: "1", out: "spare: none\nneeds 0\nconnected" }, { stdin: "5", out: "spare: none\nneeds 4\nbuy 4" }],
+      rules: [uses(/\bFind\s*\(/, "Write a Find method that climbs to the root.", "find")],
+      hints: ["Union answers whether it joined two groups. When it answers false, the cable is spare.", "groups starts at n and goes down by one for each real join. Connecting everybody needs groups - 1 cables.", "needs == 0 → connected; spare count >= needs → move them; otherwise buy needs − spare count."],
+      answer: C`int n = int.Parse(Console.ReadLine() ?? "1");
+int[] parent = Enumerable.Range(0, n).ToArray(), size = Enumerable.Repeat(1, n).ToArray();
+var spare = new List<string>();
+int groups = n;
+while (Console.ReadLine() is string line && line != "")
+{
+    int[] p = line.Split(' ').Select(int.Parse).ToArray();
+    if (Union(p[0], p[1])) groups--;
+    else spare.Add($"{p[0]}-{p[1]}");
+}
+int needs = groups - 1;
+Console.WriteLine($"spare: {(spare.Count == 0 ? "none" : string.Join(" ", spare))}");
+Console.WriteLine($"needs {needs}");
+Console.WriteLine(needs == 0 ? "connected" : spare.Count >= needs ? "move them" : $"buy {needs - spare.Count}");
+
+int Find(int x)
+{
+    while (parent[x] != x) x = parent[x] = parent[parent[x]];
+    return x;
+}
+
+bool Union(int a, int b)
+{
+    a = Find(a);
+    b = Find(b);
+    if (a == b) return false;
+    if (size[a] < size[b]) (a, b) = (b, a);
+    parent[b] = a;
+    size[a] += size[b];
+    return true;
+}` },
+    "D3.4-cuts": { lesson: "D3.4", title: "Cut one at a time", tier: "stretch", minutes: 35, concepts: ["disjoint-sets", "spare-links"],
+      statement: ["A network of `n` computers has the cables in `cables`. They are cut one at a time, **in the order of the list**, until none is left. After each cut, how many separate groups are there? Put the answers in `groupsAfter`, the first cut first.", "`Report` prints the first five and the sum. A hidden case has 3,000 computers and 4,000 cables: searching the network again after each cut cannot finish."],
+      starter: C`var (n, cables) = Read();
+var groupsAfter = new int[cables.Length];
+
+// your code here
+
+Report();
+
+void Report()
+{
+    Console.WriteLine(string.Join(" ", groupsAfter.Take(5)));
+    Console.WriteLine($"sum {groupsAfter.Sum()}");
+}
+
+/* the number of computers, then one cable a line;
+   or: made COMPUTERS CABLES SEED */
+static (int Computers, (int A, int B)[] Cables) Read()
+{
+    string[] first = (Console.ReadLine() ?? "").Split(' ');
+    if (first[0] == "made")
+    {
+        int n = int.Parse(first[1]), m = int.Parse(first[2]);
+        int[] ends = Made(2 * m, int.Parse(first[3]), 0, n - 1);
+        return (n, Enumerable.Range(0, m).Select(i => (ends[2 * i], ends[2 * i + 1])).ToArray());
+    }
+    var list = new List<(int, int)>();
+    while (Console.ReadLine() is string line && line != "")
+    {
+        string[] p = line.Split(' ');
+        list.Add((int.Parse(p[0]), int.Parse(p[1])));
+    }
+    return (int.Parse(first[0]), list.ToArray());
+}
+` + GEN,
+      examples: [{ stdin: "4\n0 1\n1 2\n2 0\n2 3", out: "1 2 3 4\nsum 10" }],
+      hidden: [{ stdin: "3\n0 1", out: "3\nsum 3" }, { stdin: "5\n0 1\n0 1\n3 4\n1 3", out: "2 3 4 5\nsum 14" }, { stdin: "made 3000 4000 77", out: "246 246 246 246 246\nsum 5122264" }],
+      rules: [uses(/\bFind\s*\(/, "Write a Find method that climbs to the root.", "find"), noUse(/HashSet|Queue</, "No searching: union-find is enough.")],
+      hints: ["Union-find can join and cannot cut. Read the story from its end: the cables come back, last one first.", "After the LAST cut there are no cables, so there are n groups. That answer goes in the last place.", "for (int i = cables.Length - 1; i >= 0; i--) { groupsAfter[i] = groups; then join cable i, taking one from groups if it joined two. }"],
+      answer: C`var (n, cables) = Read();
+var groupsAfter = new int[cables.Length];
+
+int[] parent = Enumerable.Range(0, n).ToArray(), size = Enumerable.Repeat(1, n).ToArray();
+int groups = n;
+for (int i = cables.Length - 1; i >= 0; i--)
+{
+    groupsAfter[i] = groups;              // cables i + 1 onwards are in place, i is cut
+    if (Union(cables[i].A, cables[i].B)) groups--;
+}
+
+Report();
+
+int Find(int x)
+{
+    while (parent[x] != x) x = parent[x] = parent[parent[x]];
+    return x;
+}
+
+bool Union(int a, int b)
+{
+    a = Find(a);
+    b = Find(b);
+    if (a == b) return false;
+    if (size[a] < size[b]) (a, b) = (b, a);
+    parent[b] = a;
+    size[a] += size[b];
+    return true;
+}
+
+void Report()
+{
+    Console.WriteLine(string.Join(" ", groupsAfter.Take(5)));
+    Console.WriteLine($"sum {groupsAfter.Sum()}");
+}
+
+static (int Computers, (int A, int B)[] Cables) Read()
+{
+    string[] first = (Console.ReadLine() ?? "").Split(' ');
+    if (first[0] == "made")
+    {
+        int n = int.Parse(first[1]), m = int.Parse(first[2]);
+        int[] ends = Made(2 * m, int.Parse(first[3]), 0, n - 1);
+        return (n, Enumerable.Range(0, m).Select(i => (ends[2 * i], ends[2 * i + 1])).ToArray());
+    }
+    var list = new List<(int, int)>();
+    while (Console.ReadLine() is string line && line != "")
+    {
+        string[] p = line.Split(' ');
+        list.Add((int.Parse(p[0]), int.Parse(p[1])));
+    }
+    return (int.Parse(first[0]), list.ToArray());
+}
+` + GEN }
+  }, cards: {
+    "uD34-roots": { title: "Same root?", lesson: "D3.4", concepts: ["disjoint-sets"], kind: "predict",
+      vary: function (r, n) {
+        var names = [0, 1, 2, 3, 4, 5], pairs = [];
+        while (pairs.length < 4) { var a = names[r(6)], b = names[r(6)]; if (a !== b) pairs.push([a, b]); }
+        var show = n % 2 === 0;
+        return { prompt: "What does this print?", label: "joins " + pairs.map(function (p) { return p.join("-"); }).join(", "), params: [],
+          src: "int[] parent = { 0, 1, 2, 3, 4, 5 };\nforeach (var (a, b) in new[] { " + pairs.map(function (p) { return "(" + p.join(", ") + ")"; }).join(", ") + " })\n    parent[Find(b)] = Find(a);\n" + (show ? "Console.WriteLine(string.Join(\" \", parent));" : "Console.WriteLine($\"{Find(" + pairs[0][1] + ") == Find(" + pairs[2][0] + ")} {parent.Where((p, i) => p == i).Count()} groups\");") + "\n\nint Find(int x) { while (parent[x] != x) x = parent[x]; return x; }",
+          hint: "The root of the second goes under the root of the first. If the roots are the same, nothing changes." };
+      } },
+    "uD34-size": { title: "Which root goes under?", lesson: "D3.4", concepts: ["union-by-size"], kind: "predict",
+      vary: function (r, n) {
+        var p = [0, 1, 2, 3, 4], perm = []; while (p.length) perm.push(p.splice(r(p.length), 1)[0]);
+        var j = n % 2 === 0 ? [[perm[0], perm[1]], [perm[2], perm[0]], [perm[3], perm[4]], [perm[4], perm[2]]] : [[perm[0], perm[1]], [perm[2], perm[3]], [perm[4], perm[1]], [perm[3], perm[4]]];
+        return { prompt: "What does this print?", label: "joining by size: " + j.map(function (q) { return q.join("-"); }).join(", "), params: [],
+          src: "int[] parent = { 0, 1, 2, 3, 4 }, size = { 1, 1, 1, 1, 1 };\nforeach (var (a, b) in new[] { " + j.map(function (q) { return "(" + q.join(", ") + ")"; }).join(", ") + " }) Union(a, b);\nConsole.WriteLine(string.Join(\" \", parent));\n\nint Find(int x) { while (parent[x] != x) x = parent[x]; return x; }\nvoid Union(int a, int b)\n{\n    a = Find(a); b = Find(b);\n    if (a == b) return;\n    if (size[a] < size[b]) (a, b) = (b, a);\n    parent[b] = a;\n    size[a] += size[b];\n}",
+          hint: "Write down the groups and their sizes. On equal sizes the first keeps its root." };
+      } },
+    "uD34-halve": { title: "Halve the path", lesson: "D3.4", concepts: ["path-compression"], kind: "write",
+      vary: function (r, n) {
+        var name = pick(r, ["Find", "Root", "Leader"]), arr = pick(r, ["parent", "above", "boss"]), len = 6 + r(3);
+        var chain = []; for (var i = 0; i < len; i++) chain.push(Math.max(0, i - 1));
+        var f = function (p, x) { p = p.slice(); while (p[x] !== x) { p[x] = p[p[x]]; x = p[x]; } return x + " | " + p.join(" "); };
+        var two = [2, 2, 2, 0, 3, 4], head = "int[] " + arr + " = (Console.ReadLine() ?? \"\").Split(' ').Select(int.Parse).ToArray();\nint start = int.Parse(Console.ReadLine() ?? \"0\");\nint root = " + name + "(start);\nConsole.WriteLine($\"{root} | {string.Join(\" \", " + arr + ")}\");\n";
+        return { prompt: "Write the local function `int " + name + "(int x)`: climb from x to its root, hanging **each member you stop at** from its grandparent on the way (path halving). The starter prints the root and the array afterwards.",
+          label: name + " over " + arr, params: [name, arr],
+          starter: head,
+          cases: [{ stdin: chain.join(" ") + "\n" + (len - 1), out: f(chain, len - 1) }, { stdin: two.join(" ") + "\n5", out: f(two, 5) }, { stdin: "0 1 2\n1", out: f([0, 1, 2], 1) }],
+          rules: [{ id: "loop", test: function (s) { return /while|for/.test(s); }, msg: "Climb with a loop." }],
+          hint: "While x is not its own parent: give x its grandparent as parent, then move x there.",
+          answer: head + "\nint " + name + "(int x)\n{\n    while (" + arr + "[x] != x)\n    {\n        " + arr + "[x] = " + arr + "[" + arr + "[x]];\n        x = " + arr + "[x];\n    }\n    return x;\n}" };
+      } },
+    "uD34-spare": { title: "Count the loops", lesson: "D3.4", concepts: ["spare-links"], kind: "write",
+      vary: function (r, n) {
+        var want = pick(r, ["spare", "groups"]), noun = pick(r, ["roads", "pipes", "cables"]);
+        var f = function (m, ps) { var p = []; for (var i = 0; i < m; i++) p.push(i); var find = function (x) { while (p[x] !== x) x = p[x]; return x; }; var s = 0, g = m; ps.forEach(function (q) { var a = find(q[0]), b = find(q[1]); if (a === b) s++; else { p[b] = a; g--; } }); return String(want === "spare" ? s : g); };
+        var mk = function (m, k) { var ps = []; for (var i = 0; i < k; i++) ps.push([r(m), r(m)]); return { stdin: m + "\n" + ps.map(function (q) { return q.join(" "); }).join("\n"), out: f(m, ps) }; };
+        var ring = [[0, 1], [1, 2], [2, 3], [3, 0]];
+        var head = "int n = int.Parse(Console.ReadLine() ?? \"0\");\n";
+        return { prompt: "The first line is how many places there are, numbered from 0. Each other line, `A B`, is one of the " + noun + ". Print " + (want === "spare" ? "how many of the " + noun + " **closed a loop**: their two ends could already reach each other when they came." : "how many separate **groups** of places there are at the end."),
+          label: noun + ": " + (want === "spare" ? "loops" : "groups"), params: [want],
+          starter: head,
+          cases: [{ stdin: "4\n" + ring.map(function (q) { return q.join(" "); }).join("\n"), out: f(4, ring) }, mk(6, 5), mk(5, 6)],
+          rules: [{ id: "find", test: function (s) { return !/Queue<|HashSet/.test(s); }, msg: "Use a parent array, not a search." }],
+          hint: "parent[i] = i to begin. For each line compare the two roots, and join them when they differ.",
+          answer: head + "int[] parent = Enumerable.Range(0, n).ToArray();\nint spare = 0, groups = n;\nwhile (Console.ReadLine() is string line && line != \"\")\n{\n    int[] p = line.Split(' ').Select(int.Parse).ToArray();\n    int a = Find(p[0]), b = Find(p[1]);\n    if (a == b) { spare++; continue; }\n    parent[b] = a;\n    groups--;\n}\nConsole.WriteLine(" + want + ");\n\nint Find(int x)\n{\n    while (parent[x] != x) x = parent[x];\n    return x;\n}" };
+      } }
+  } });
 })();
