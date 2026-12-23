@@ -1455,4 +1455,274 @@
     ]
   };
 
+  /* ================= S5.1 The language of tests; correlation tests ================= */
+  L["S5.1"] = {
+    archetypes: [{
+      id: "m.pmcc-test",
+      rules: ["Hypotheses in $\\rho$, the population correlation: $H_0: \\rho = 0$ and $H_1: \\rho > 0$, $< 0$ or $\\ne 0$.",
+        "Read the critical value from the table: the row is the number of PAIRS, the column the one-tail level. A two-tailed 5% test uses the 2.5% column.",
+        "Compare sizes: reject $H_0$ when $|r|$ is greater than the critical value and $r$ has the right sign.",
+        "Conclude in context: \"there is evidence of a positive correlation between … and …\"."],
+      traps: [{ text: "Writing the hypotheses with $r$. The test is about the population, $\\rho$." },
+        { text: "Halving the level for a one-tailed test, or forgetting to halve it for a two-tailed one." },
+        { text: "Concluding that one variable causes the other." }],
+      variations: [
+        { v: "A", t: "One-tailed, significant", m: 3,
+          q: "For a random sample of 12 allotments, the PMCC between the mass of compost used and the mass of beans picked is 0.538. The critical value for a one-tailed 5% test with $n = 12$ is 0.4973. Test, at the 5% level, whether there is a positive correlation between the two masses. State your hypotheses clearly.",
+          steps: [["$H_0: \\rho = 0$, $H_1: \\rho > 0$", "B1", "\"Positive\" is one-tailed"],
+            ["$0.538 > 0.4973$, so reject $H_0$ (the result is significant).", "M1", "Compares $r$ with the critical value"],
+            ["There is evidence of a positive correlation between the mass of compost and the mass of beans.", "A1", "In context"]] },
+        { v: "B", t: "Two-tailed, choose the value from a table", m: 4,
+          q: "For 18 randomly chosen towns, the PMCC between the number of cinemas per 10 000 people and the number of gyms per 10 000 people is $-0.441$. The table gives critical values for $n = 18$.\n\n| One-tail level | 10% | 5% | 2.5% | 1% |\n|---|---|---|---|---|\n| Critical value | 0.3170 | 0.4000 | 0.4683 | 0.5425 |\n\nTest, at the 5% level, whether there is a correlation between the two variables.",
+          steps: [["$H_0: \\rho = 0$, $H_1: \\rho \\ne 0$", "B1", "No direction is given"],
+            ["Critical values $\\pm 0.4683$", "B1", "2.5% in each tail"],
+            ["$-0.441 > -0.4683$, so do not reject $H_0$.", "M1", "$|r| = 0.441$ is less than 0.4683"],
+            ["There is insufficient evidence of a correlation between the numbers of cinemas and gyms per 10 000 people.", "A1", "\"Insufficient evidence\", not \"there is none\""]],
+          trap: "With the 5% column (0.4000) you would reject $H_0$ wrongly." },
+        { v: "C", t: "A test on logarithms", m: 6,
+          q: "A scientist records the length, $x$ cm, and the mass, $y$ g, of 10 randomly chosen fish. The PMCC between $\\log_{10} x$ and $\\log_{10} y$ is 0.981. The critical value for a one-tailed 1% test with $n = 10$ is 0.7155. (a) Test, at the 1% level, whether there is a positive correlation between $\\log_{10} x$ and $\\log_{10} y$. (3) (b) The regression line of $\\log_{10} y$ on $\\log_{10} x$ is $\\log_{10} y = 2.9\\log_{10} x - 1.7$. Write $y$ in the form $ax^n$. (2) (c) Explain how the test in (a) supports this form. (1)",
+          steps: [["(a) $H_0: \\rho = 0$, $H_1: \\rho > 0$", "B1", "$\\rho$ is the correlation of the logs"],
+            ["$0.981 > 0.7155$, so reject $H_0$.", "M1", "Comparison"],
+            ["There is evidence of a positive correlation between $\\log_{10} x$ and $\\log_{10} y$.", "A1", "Names the variables that were tested"],
+            ["(b) $y = 10^{-1.7} \\times x^{2.9}$", "M1", "Undoes the logs"],
+            ["$y = 0.0200x^{2.9}$", "A1", "awrt 0.0200"],
+            ["(c) $y = ax^n$ gives a straight line when $\\log y$ is plotted against $\\log x$, and $r$ is very close to 1.", "B1", "Linear in the logs"]] },
+        { v: "D", t: "At which levels is it significant?", m: 4,
+          q: "For a sample of 15 pairs, $r = 0.497$. The one-tail critical values for $n = 15$ are 0.3507 (10%), 0.4409 (5%), 0.5140 (2.5%) and 0.5923 (1%). (a) State the levels in this list at which a one-tailed test for positive correlation would be significant. (2) (b) State, with a reason, the result of a two-tailed test at the 5% level. (2)",
+          steps: [["(a) $0.497 > 0.4409$ but $0.497 < 0.5140$", "M1", "Finds where $r$ falls"],
+            ["Significant at 10% and 5%, but not at 2.5% or 1%.", "A1", "All four"],
+            ["(b) A two-tailed 5% test uses the 2.5% column, 0.5140.", "M1", "Half in each tail"],
+            ["$0.497 < 0.5140$, so there is insufficient evidence of a correlation.", "A1", "The same data, a different alternative"]] }
+      ]
+    }, {
+      id: "m.critical-region",
+      rules: ["Write the distribution under $H_0$: $X \\sim \\mathrm{B}(n, p_0)$.",
+        "Find the boundary by showing TWO probabilities: the last one inside the limit and the first one outside.",
+        "Upper tail: $P(X \\ge c) = 1 - P(X \\le c - 1)$.",
+        "Two-tailed: a region at each end, each with at most half of the level (or as close as possible to it, if the question says so).",
+        "Actual significance level = the total probability of the critical region under $H_0$. The rest of the values are the acceptance region."],
+      traps: [{ text: "Writing the critical region as a probability, $P(X \\ge 12)$. It is a set of values: $X \\ge 12$." },
+        { text: "Taking the first value whose probability is above the limit because it is \"nearer\". Check which of the two the question asks for." }],
+      variations: [
+        { v: "A", t: "Upper tail", m: 5,
+          q: "A test of $H_0: p = 0.2$ against $H_1: p > 0.2$ uses a random sample of 35 and a 5% level of significance. $X$ is the number of successes. (a) Find the critical region. (3) (b) State the actual significance level. (1) (c) The sample has 11 successes. State the conclusion of the test. (1)",
+          steps: [["(a) $X \\sim \\mathrm{B}(35, 0.2)$ under $H_0$", "M1", "The model"],
+            ["$P(X \\ge 11) = 0.0747$ and $P(X \\ge 12) = 0.0344$", "A1", "Both sides of 0.05"],
+            ["Critical region: $X \\ge 12$", "A1", "A set of values"],
+            ["(b) $0.0344$, or 3.44%", "B1", "awrt 0.0344"],
+            ["(c) 11 is not in the critical region, so there is insufficient evidence that $p$ is greater than 0.2.", "B1ft", "Their region"]] },
+        { v: "B", t: "Two tails", m: 6,
+          q: "A test of $H_0: p = 0.3$ against $H_1: p \\ne 0.3$ uses a random sample of 40. (a) Find the critical region at the 5% level, with no more than 2.5% in each tail. (5) (b) Find the actual significance level. (1)",
+          steps: [["(a) $X \\sim \\mathrm{B}(40, 0.3)$", "M1", "The model under $H_0$"],
+            ["$P(X \\le 6) = 0.0238$ and $P(X \\le 7) = 0.0553$", "M1", "Lower tail compared with 0.025"],
+            ["$X \\le 6$", "A1", "Lower region"],
+            ["$P(X \\ge 18) = 0.0320$ and $P(X \\ge 19) = 0.0148$", "M1", "Upper tail compared with 0.025"],
+            ["$X \\ge 19$, so the critical region is $X \\le 6$ or $X \\ge 19$", "A1", "Both parts"],
+            ["(b) $P(X \\le 6) + P(X \\ge 19) = 0.0385$", "B1", "awrt 0.0385 (0.0386 from rounded values)"]] },
+        { v: "C", t: "Lower tail in context", m: 6,
+          q: "In the past 16% of the visitors to a museum have joined a guided tour. The museum raises the price of the tour. A random sample of 50 visitors is taken to test whether the proportion has fallen. (a) Write down the hypotheses. (1) (b) Using a 5% level, find the critical region. (3) (c) Four of the 50 join a tour. Comment on this result. (2)",
+          steps: [["(a) $H_0: p = 0.16$, $H_1: p < 0.16$", "B1", "\"Fallen\""],
+            ["(b) $X \\sim \\mathrm{B}(50, 0.16)$", "M1", "The model under $H_0$"],
+            ["$P(X \\le 3) = 0.0312$ and $P(X \\le 4) = 0.0808$", "A1", "Both sides of 0.05"],
+            ["$X \\le 3$", "A1", "cao"],
+            ["(c) 4 is not in the critical region.", "M1", "Compares"],
+            ["There is insufficient evidence that the proportion of visitors who join a tour has fallen.", "A1", "In context"]] },
+        { v: "D", t: "When one tail is empty", m: 5,
+          q: "A test of $H_0: p = 0.08$ against $H_1: p \\ne 0.08$ uses a random sample of 25 and a 5% level, with no more than 2.5% in each tail. (a) Show that there is no critical region in the lower tail. (2) (b) Find the critical region. (2) (c) Suggest how the test could be changed so that it could detect a decrease. (1)",
+          steps: [["(a) $P(X = 0) = 0.92^{25} = 0.124$", "M1", "The smallest possible lower tail"],
+            ["$0.124 > 0.025$, so even 0 successes is not significant.", "A1", "Reason complete"],
+            ["(b) $P(X \\ge 5) = 0.0451$ and $P(X \\ge 6) = 0.0123$", "M1", "Upper tail compared with 0.025"],
+            ["$X \\ge 6$", "A1", "cao"],
+            ["(c) Take a larger sample.", "B1", "$0.92^n$ becomes smaller as $n$ increases"]] }
+      ]
+    }, {
+      id: "m.test-language", title: "Explain the terms and find the errors in a test", match: "explain|critici|errors|p-value",
+      rules: ["$H_0$ is the value assumed true; $H_1$ says what you suspect. Both are about a population parameter: $p$, $\\mu$ or $\\rho$.",
+        "Significance level: the probability of rejecting $H_0$ when it is in fact true.",
+        "$p$-value: the probability, if $H_0$ is true, of a result at least as extreme as the one observed.",
+        "A test gives evidence, not proof. Not rejecting $H_0$ does not show that it is true."],
+      traps: [{ text: "Saying that the $p$-value is the probability that $H_0$ is true." },
+        { text: "Giving a definition with no reference to the situation when the question says \"in context\"." }],
+      variations: [
+        { v: "A", t: "Explain the terms", m: 4,
+          q: "A baker thinks that more than 30% of her customers would buy a new loaf. She asks a random sample of customers and carries out a test at the 5% level. (a) State the null and alternative hypotheses, and define the letter that you use. (2) (b) Explain, in context, the meaning of the 5% significance level. (1) (c) Explain what is meant by the critical region of the test. (1)",
+          steps: [["(a) $p$ is the proportion of all her customers who would buy the loaf.", "B1", "All customers, not the sample"],
+            ["$H_0: p = 0.3$, $H_1: p > 0.3$", "B1", "\"More than\""],
+            ["(b) There is a probability of at most 0.05 of concluding that more than 30% would buy it when in fact the proportion is 30%.", "B1", "Wrongly rejecting $H_0$, in context"],
+            ["(c) The numbers of customers in the sample who say they would buy it that would lead her to reject $H_0$.", "B1", "Values of the test statistic"]] },
+        { v: "B", t: "Find the errors", m: 5,
+          q: "To test whether a coin is biased towards heads, Finn throws it 20 times and gets 14 heads. He writes:\n\n\"$H_0: X = 10$, $H_1: X > 10$. $P(X = 14) = 0.037 < 0.05$. So the coin is biased.\"\n\n(a) Identify three errors in his work. (3) (b) Carry out the last two steps of the test correctly. (2)",
+          steps: [["(a) The hypotheses should be about the probability of a head: $H_0: p = 0.5$, $H_1: p > 0.5$.", "B1", "Parameter, not the count"],
+            ["He should find $P(X \\ge 14)$, not $P(X = 14)$.", "B1", "\"At least as extreme\""],
+            ["The conclusion is too certain: it should be about evidence that the coin is biased towards heads.", "B1", "Not proof"],
+            ["(b) $P(X \\ge 14) = 0.0577$", "M1", "$1 - P(X \\le 13)$ with $\\mathrm{B}(20, 0.5)$"],
+            ["$0.0577 > 0.05$, so there is insufficient evidence that the coin is biased towards heads.", "A1", "The opposite of Finn's conclusion"]] },
+        { v: "C", t: "Many tests at 5%", m: 5,
+          q: "A company tests 60 foods, one at a time, to see whether any is linked with better sleep. Each test is at the 5% level. In fact none of the foods has any effect. (a) Find the expected number of significant results. (1) (b) Find the probability of at least one significant result in the first 10 independent tests, taking the probability of a significant result as 0.05. (2) (c) The company reports only one result: \"Test shows that cherries improve sleep\". Give two criticisms of this report. (2)",
+          steps: [["(a) $60 \\times 0.05 = 3$", "B1", "$H_0$ is wrongly rejected in about 1 test in 20"],
+            ["(b) $1 - 0.95^{10}$", "M1", "At least one"],
+            ["$= 0.401$", "A1", "awrt 0.401"],
+            ["(c) With 60 tests, a few significant results are expected by chance alone, so this one may be such a result.", "B1", "Uses the meaning of the level"],
+            ["A test gives evidence, not proof, and the other 59 tests should be reported (or the cherry test repeated with new data).", "B1", "A second, different point"]] }
+      ]
+    }],
+    practice: [
+      [1, 3, "For a random sample of 9 days, the PMCC between the temperature at noon and the number of hot drinks sold by a kiosk is $-0.644$. The critical value for a one-tailed 5% test with $n = 9$ is 0.5822. Test, at the 5% level, whether there is a negative correlation. State your hypotheses.", ["B1: $H_0: \\rho = 0$, $H_1: \\rho < 0$", "M1: $-0.644 < -0.5822$, so reject $H_0$", "A1: there is evidence of a negative correlation between temperature and hot drinks sold"], { arch: "m.pmcc-test" }],
+      [1, 3, "A test of $H_0: p = 0.45$ against $H_1: p > 0.45$ uses a random sample of 28. Find the critical region for a 5% level of significance.", ["M1: uses $X \\sim \\mathrm{B}(28, 0.45)$", "A1: $P(X \\ge 17) = 0.0696$ and $P(X \\ge 18) = 0.0315$", "A1: $X \\ge 18$"], { arch: "m.critical-region" }],
+      [2, 6, "A researcher has data for the 14 largest lakes in a country. She finds that the PMCC between depth and surface area is 0.55. One-tail critical values for $n = 14$ are 0.4575 (5%), 0.5324 (2.5%) and 0.6120 (1%).", [], { parts: [
+        [3, "Test, at the 5% level, whether there is a correlation between depth and surface area.", ["B1: $H_0: \\rho = 0$, $H_1: \\rho \\ne 0$, critical value 0.5324", "M1: $0.55 > 0.5324$, so reject $H_0$", "A1: there is evidence of a correlation between the depth and the surface area of the lakes"]],
+        [1, "State whether the conclusion would be the same at the 2% level.", ["B1: no: the critical value is 0.6120 and $0.55 < 0.6120$"]],
+        [2, "Give a reason why the data are not suitable for a test about all the lakes in the country.", ["B1: the 14 largest lakes are not a random sample", "B1: they are likely to differ from the smaller lakes, so the result may not apply to them"]]
+      ], arch: "m.pmcc-test" }],
+      [2, 7, "A test of $H_0: p = 0.05$ against $H_1: p \\ne 0.05$ uses a random sample of 70 and a 5% level of significance. The probability in each tail should be as close as possible to 2.5%.", [], { parts: [
+        [5, "Find the critical region.", ["M1: uses $X \\sim \\mathrm{B}(70, 0.05)$", "M1: $P(X = 0) = 0.0276$ and $P(X \\le 1) = 0.1292$", "A1: $X = 0$ in the lower tail", "M1: $P(X \\ge 8) = 0.0234$ and $P(X \\ge 7) = 0.0604$", "A1: $X \\ge 8$ in the upper tail"]],
+        [1, "Find the actual significance level.", ["B1: $0.0276 + 0.0234 = 0.051$ (awrt 0.051)"]],
+        [1, "Explain how the critical region changes if neither tail may be more than 2.5%.", ["B1: $X = 0$ is no longer in it, as $0.0276 > 0.025$, so it is only $X \\ge 8$"]]
+      ], arch: "m.critical-region" }],
+      [2, 4, "A newspaper says: \"A study tested whether a new lamp helps plants to grow taller. The $p$-value was 0.03, so there is a 97% probability that the lamp works.\"", [], { parts: [
+        [2, "Explain what the $p$-value of 0.03 means here.", ["B1: it is a probability found on the assumption that the lamp has no effect ($H_0$ true)", "B1: it is the probability of a result at least as extreme as the one in the study"]],
+        [2, "Write a correct conclusion for a test at the 5% level, and state how it would change for a test at the 1% level.", ["B1: $0.03 < 0.05$: there is evidence that the lamp helps plants to grow taller", "B1: $0.03 > 0.01$: at the 1% level there is insufficient evidence"]]
+      ], arch: "m.test-language" }],
+      [2, 5, "A test uses $X \\sim \\mathrm{B}(24, 0.25)$ and the critical region $X \\le 1$ or $X \\ge 11$.", [], { parts: [
+        [2, "Write down the null and alternative hypotheses of the test.", ["B1: $H_0: p = 0.25$", "B1: $H_1: p \\ne 0.25$"]],
+        [2, "Find the actual significance level of the test.", ["M1: $P(X \\le 1) + P(X \\ge 11) = 0.0090 + 0.0213$", "A1: 0.0304 (awrt 0.030)"]],
+        [1, "Write down the acceptance region.", ["B1: $2 \\le X \\le 10$"]]
+      ], arch: "m.critical-region" }],
+      [3, 8, "An engineer believes that the time, $t$ seconds, that a pan takes to cool and its temperature, $y$ degrees above the room, are linked by $y = ab^t$. For 11 randomly chosen times she finds that the PMCC between $t$ and $\\log_{10} y$ is $-0.992$, and that the PMCC between $t$ and $y$ is $-0.934$. The critical value for a one-tailed 0.5% test with $n = 11$ is 0.7348.", [], { parts: [
+        [3, "Test, at the 1% level, whether there is a correlation between $t$ and $\\log_{10} y$.", ["B1: $H_0: \\rho = 0$, $H_1: \\rho \\ne 0$", "M1: $0.992 > 0.7348$ (0.5% in each tail), so reject $H_0$", "A1: there is evidence of a correlation between $t$ and $\\log_{10} y$"]],
+        [2, "Explain which of the two values of the PMCC supports her model, and why.", ["B1: $-0.992$, between $t$ and $\\log_{10} y$, as $\\log_{10} y = \\log_{10} a + t\\log_{10} b$ is linear in $t$", "B1: it is closer to $-1$ than $-0.934$, so the points for the logs lie closer to a straight line"]],
+        [3, "The regression line is $\\log_{10} y = 1.88 - 0.0031t$. Find $a$ and $b$, and interpret $a$ in context.", ["M1: $a = 10^{1.88}$ or $b = 10^{-0.0031}$", "A1: $a = 75.9$ and $b = 0.993$", "B1: the pan starts about 76 degrees above the temperature of the room"]]
+      ], arch: "m.pmcc-test" }],
+      [3, 8, "A machine is said to be faulty if more than 20% of the seals it makes leak. A random sample of 35 seals is tested, using $H_0: p = 0.2$ and $H_1: p > 0.2$, and the machine is stopped if 12 or more leak.", [], { parts: [
+        [2, "Find the probability that the machine is stopped when $p$ is in fact 0.2, and state the name for this probability.", ["B1: $P(X \\ge 12) = 0.0344$ (awrt)", "B1: the actual significance level"]],
+        [2, "Find the probability that the machine is NOT stopped when $p$ is in fact 0.35.", ["M1: $P(X \\le 11)$ with $X \\sim \\mathrm{B}(35, 0.35)$", "A1: 0.402 (awrt)"]],
+        [2, "The manager says \"the machine was not stopped, so no more than 20% of the seals leak\". Use your last answer to explain why this is wrong.", ["B1: even when 35% leak there is a probability of about 0.4 that the machine is not stopped", "B1: so a result that is not significant is not proof that $H_0$ is true"]],
+        [2, "The rule is changed to \"stop if 11 or more leak\". State the effect on each of the two probabilities.", ["B1: the significance level increases (to 0.0747)", "B1: the probability of missing a faulty machine decreases"]]
+      ], arch: "m.test-language" }]
+    ]
+  };
+
+  /* ================= S5.2 Test for a proportion ================= */
+  L["S5.2"] = {
+    archetypes: [{
+      id: "m.binomial-test",
+      rules: ["$H_0: p = p_0$ keeps the old value. The words of the claim give $H_1$: more is $>$, fewer is $<$, changed is $\\ne$.",
+        "State the model under $H_0$: $X \\sim \\mathrm{B}(n, p_0)$.",
+        "Find the tail that contains the observed value: $P(X \\ge x)$ when $x$ is above $np_0$, $P(X \\le x)$ when it is below.",
+        "Compare with the level. For a two-tailed test compare one tail with HALF the level.",
+        "Two sentences to finish: reject or do not reject $H_0$; then the evidence about the proportion, in context."],
+      traps: [{ text: "Using $P(X = x)$. A single value is nearly always small and shows nothing." },
+        { text: "Writing $P(X \\ge 22) = 1 - P(X \\le 22)$: it is $1 - P(X \\le 21)$." },
+        { text: "\"Accept $H_0$, so the proportion has not changed.\" Say \"insufficient evidence\"." }],
+      variations: [
+        { v: "A", t: "Has it increased?", m: 5,
+          q: "In the past 35% of the calls to a help line were solved in under five minutes. After the staff have been trained, a random sample of 45 calls contains 22 that were solved in under five minutes. Test, at the 5% level, whether the proportion has increased. State your hypotheses clearly.",
+          steps: [["$H_0: p = 0.35$, $H_1: p > 0.35$", "B1", "Both, in $p$"],
+            ["Under $H_0$, $X \\sim \\mathrm{B}(45, 0.35)$", "M1", "The model stated or used"],
+            ["$P(X \\ge 22) = 1 - P(X \\le 21) = 0.0382$", "A1", "awrt 0.0382"],
+            ["$0.0382 < 0.05$, so reject $H_0$.", "M1", "A correct comparison"],
+            ["There is evidence that the proportion of calls solved in under five minutes has increased.", "A1", "In context"]],
+          methods: [{ name: "The $p$-value", rec: true, when: "Quickest: one probability.", lines: [["$P(X \\ge 22) = 0.0382 < 0.05$", "M1 A1 M1"]] },
+            { name: "The critical region", when: "When the question asks for it, or several samples are to be judged.", lines: [["$P(X \\ge 21) = 0.0708$, $P(X \\ge 22) = 0.0382$, so $X \\ge 22$", "M1 A1"], ["22 is in the critical region", "M1"]], slip: "Show both probabilities, not only the one that works." }] },
+        { v: "B", t: "Has it decreased?", m: 5,
+          q: "A council finds that 22% of its recycling bins contain the wrong kinds of rubbish. It sends every home a leaflet. Afterwards 11 bins in a random sample of 80 contain the wrong kinds of rubbish. Test, at the 5% level, whether the leaflet has been followed by a fall in the proportion.",
+          steps: [["$H_0: p = 0.22$, $H_1: p < 0.22$", "B1", "\"Fall\""],
+            ["$X \\sim \\mathrm{B}(80, 0.22)$", "M1", "Under $H_0$; 17.6 expected"],
+            ["$P(X \\le 11) = 0.0445$", "A1", "awrt 0.0445"],
+            ["$0.0445 < 0.05$, so reject $H_0$.", "M1", "Comparison"],
+            ["There is evidence that the proportion of bins with the wrong kinds of rubbish has fallen.", "A1", "The test does not show that the leaflet was the cause"]] },
+        { v: "C", t: "Has it changed? (two-tailed)", m: 5,
+          q: "Five years ago 62% of the pupils at a school walked to school. In a random sample of 32 pupils this year, 14 walk. Test, at the 5% level, whether the proportion has changed.",
+          steps: [["$H_0: p = 0.62$, $H_1: p \\ne 0.62$", "B1", "\"Changed\": two-tailed"],
+            ["$X \\sim \\mathrm{B}(32, 0.62)$; $np = 19.84$, so use the lower tail.", "M1", "14 is below the expected number"],
+            ["$P(X \\le 14) = 0.0275$", "A1", "awrt 0.0275"],
+            ["$0.0275 > 0.025$, so do not reject $H_0$.", "M1", "Half the level in one tail"],
+            ["There is insufficient evidence that the proportion of pupils who walk to school has changed.", "A1", "In context, not \"it has not changed\""]],
+          trap: "Compared with 0.05 the result looks significant. In a two-tailed test compare with 0.025, or double the tail: $0.0549 > 0.05$." },
+        { v: "D", t: "A large sample: use a Normal approximation", m: 8,
+          q: "A radio station believes that 55% of adults in its area listen to it. In a random sample of 500 adults, 252 say that they listen. Use a suitable approximation to test, at the 5% level, whether the station's figure is wrong.",
+          steps: [["$H_0: p = 0.55$, $H_1: p \\ne 0.55$", "B1", "\"Wrong\": either way"],
+            ["$X \\sim \\mathrm{B}(500, 0.55)$", "B1", "The exact model"],
+            ["$n$ is large and $p$ is close to 0.5, so $Y \\sim \\mathrm{N}(275, 123.75)$", "M1", "$np$ and $np(1 - p)$"],
+            ["$P(X \\le 252) \\approx P(Y < 252.5)$", "M1", "Continuity correction"],
+            ["$P\\left(Z < \\frac{252.5 - 275}{\\sqrt{123.75}}\\right) = P(Z < -2.02\\ldots)$", "M1", "Standardises; may be implied"],
+            ["$= 0.0216$", "A1", "awrt 0.0216"],
+            ["$0.0216 < 0.025$, so reject $H_0$.", "M1", "Half the level"],
+            ["There is evidence that the proportion of adults who listen is not 55%.", "A1", "In context"]] },
+        { v: "E", t: "One $p$-value, two levels", m: 6,
+          q: "A fairground wheel has eight equal sections, one of them red. The owner says that it is fair. In 36 spins it stops on red 9 times. (a) Find the $p$-value for a test of whether the probability of red is greater than $\\frac{1}{8}$. (3) (b) State the conclusion at (i) the 5% level, (ii) the 1% level. (2) (c) State an assumption about the spins that the test needs. (1)",
+          steps: [["(a) $H_0: p = \\frac{1}{8}$, $H_1: p > \\frac{1}{8}$", "B1", "In $p$"],
+            ["$X \\sim \\mathrm{B}\\left(36, \\frac{1}{8}\\right)$, $P(X \\ge 9) = 1 - P(X \\le 8)$", "M1", "The upper tail"],
+            ["$= 0.0299$", "A1", "awrt 0.0299"],
+            ["(b) (i) $0.0299 < 0.05$: there is evidence that red comes up more often than on a fair wheel.", "B1", "Significant at 5%"],
+            ["(ii) $0.0299 > 0.01$: there is insufficient evidence of this.", "B1", "Not significant at 1%"],
+            ["(c) The spins are independent, with the same probability of red each time.", "B1", "A binomial condition in context"]] }
+      ]
+    }, {
+      id: "m.significance", title: "What a significant result does and does not show", match: "sample size|significan",
+      rules: ["The same sample proportion is stronger evidence when the sample is larger.",
+        "With a small sample a real change can easily be missed.",
+        "Significant means \"unlikely by chance if $H_0$ is true\". It does not mean large, important or caused by something.",
+        "A conclusion reaches only the population that was sampled at random."],
+      traps: [{ text: "Comparing two samples by their proportions alone, with no thought for their sizes." },
+        { text: "Writing \"the training caused the increase\" at the end of a test." }],
+      variations: [
+        { v: "A", t: "The same proportion, three sample sizes", m: 5,
+          q: "A test uses $H_0: p = 0.2$ and $H_1: p > 0.2$ at the 5% level. In each of three random samples, 30% are successes: 6 out of 20, 18 out of 60 and 30 out of 100. (a) Find the $p$-value for each sample. (3) (b) State which are significant, and what this shows about the size of a sample. (2)",
+          steps: [["(a) $P(X \\ge 6) = 0.196$ for $\\mathrm{B}(20, 0.2)$", "B1", "awrt 0.196"],
+            ["$P(X \\ge 18) = 0.0427$ for $\\mathrm{B}(60, 0.2)$", "B1", "awrt 0.0427"],
+            ["$P(X \\ge 30) = 0.0112$ for $\\mathrm{B}(100, 0.2)$", "B1", "awrt 0.011"],
+            ["(b) The samples of 60 and 100 are significant; the sample of 20 is not.", "B1", "Each compared with 0.05"],
+            ["The same proportion gives stronger evidence from a larger sample.", "B1", "Less variation by chance"]] },
+        { v: "B", t: "How large must the sample be?", m: 4,
+          q: "7% of the eggs from a farm are cracked. A new box is tried, and a random sample of $n$ eggs contains no cracked eggs. Find the least value of $n$ for which this is evidence, at the 5% level, that the proportion of cracked eggs has fallen.",
+          steps: [["Under $H_0: p = 0.07$, $P(X = 0) = 0.93^n$", "M1", "The $p$-value when none is cracked"],
+            ["$0.93^n < 0.05$", "M1", "Must be below the level"],
+            ["$n > \\frac{\\log 0.05}{\\log 0.93} = 41.3$", "M1", "Or trial with both $n = 41$ (0.0510) and $n = 42$ (0.0475)"],
+            ["$n = 42$", "A1", "cao"]] },
+        { v: "C", t: "Judge a claim made from a test", m: 5,
+          q: "30% of the students at a college eat breakfast there. The college starts to play music in the hall. The next week, 34 of the first 85 students to arrive on Monday eat breakfast. The $p$-value for a test of whether the proportion has increased is 0.032. A manager says, \"This proves that music makes students eat breakfast.\" (a) State, with a reason, whether the result is significant at the 5% level. (1) (b) Give three criticisms of the manager's statement or of the method. (3) (c) Suggest one improvement to the method. (1)",
+          steps: [["(a) Yes, as $0.032 < 0.05$.", "B1", "Compared with the level"],
+            ["(b) A test gives evidence, not proof.", "B1", "The word \"proves\""],
+            ["Another change, such as colder weather or a new menu, could be the cause.", "B1", "Significant does not mean caused by"],
+            ["The first 85 to arrive are not a random sample: early students may be more likely to want breakfast.", "B1", "Bias in the sample"],
+            ["(c) Take a random sample of students over several days.", "B1", "Fixes one of the faults"]] }
+      ]
+    }],
+    practice: [
+      [1, 5, "A gym says that 70% of its members renew their membership. After a new pool opens, 26 of a random sample of 30 members renew. Test, at the 5% level, whether the proportion has increased.", ["B1: $H_0: p = 0.7$, $H_1: p > 0.7$", "M1: uses $X \\sim \\mathrm{B}(30, 0.7)$", "A1: $P(X \\ge 26) = 0.0302$ (awrt)", "M1: $0.0302 < 0.05$, so reject $H_0$", "A1: there is evidence that the proportion of members who renew has increased"], { arch: "m.binomial-test" }],
+      [1, 3, "A test of $H_0: p = 0.4$ against $H_1: p < 0.4$ has a $p$-value of 0.068. A student writes \"Accept $H_0$, so 40% is correct.\"", [], { parts: [
+        [1, "State whether the result is significant at the 5% level.", ["B1: no, as $0.068 > 0.05$"]],
+        [2, "Correct the student's conclusion, and explain why it was wrong.", ["B1: there is insufficient evidence that $p$ is less than 0.4", "B1: the test has not shown that $p = 0.4$: other values near it would also fit the data"]]
+      ], arch: "m.significance" }],
+      [2, 6, "In a wood 25% of the oak trees had a certain disease ten years ago. A ranger examines a random sample of 24 oak trees and finds that 2 have it.", [], { parts: [
+        [5, "Test, at the 5% level, whether the proportion has changed.", ["B1: $H_0: p = 0.25$, $H_1: p \\ne 0.25$", "M1: $P(X \\le 2)$ with $X \\sim \\mathrm{B}(24, 0.25)$", "A1: 0.0398 (awrt)", "M1: $0.0398 > 0.025$, so do not reject $H_0$", "A1: there is insufficient evidence that the proportion of oak trees with the disease has changed"]],
+        [1, "The ranger had believed, before the survey, that the disease had become less common. State how the result of the test would differ.", ["B1: a one-tailed test: $0.0398 < 0.05$, so there would be evidence of a decrease"]]
+      ], arch: "m.binomial-test" }],
+      [2, 7, "12% of the books borrowed from a library used to be returned late. The library now sends reminders. A random sample of 90 loans is checked.", [], { parts: [
+        [4, "Find the critical region for a test, at the 5% level, of whether the proportion has fallen.", ["B1: $H_0: p = 0.12$, $H_1: p < 0.12$", "M1: uses $X \\sim \\mathrm{B}(90, 0.12)$", "A1: $P(X \\le 5) = 0.0337$ and $P(X \\le 6) = 0.0740$", "A1: $X \\le 5$"]],
+        [1, "State the actual significance level.", ["B1: 0.0337 (awrt)"]],
+        [2, "Five of the 90 loans were returned late. Complete the test.", ["M1: 5 is in the critical region, so reject $H_0$", "A1: there is evidence that the proportion returned late has fallen"]]
+      ], arch: "m.binomial-test" }],
+      [2, 5, "A website says that 40% of its users are under 21. Ravi thinks that the true proportion is higher. He asks $n$ users chosen at random, and all of them are under 21.", [], { parts: [
+        [3, "Find the least value of $n$ for which this is evidence for Ravi's belief at the 5% level.", ["M1: $0.4^n < 0.05$", "M1: $0.4^3 = 0.064$ and $0.4^4 = 0.0256$ (or logs)", "A1: $n = 4$"]],
+        [2, "Explain why Ravi should use a much larger sample.", ["B1: with a small sample even one user aged 21 or over would make the result not significant", "B1: so a true proportion a little above 40% would usually be missed"]]
+      ], arch: "m.significance" }],
+      [3, 7, "30% of the voters in a town supported a plan last year. This year 12 out of a random sample of 65 support it.", [], { parts: [
+        [5, "Test, at the 5% level, whether the level of support has changed.", ["B1: $H_0: p = 0.3$, $H_1: p \\ne 0.3$", "M1: $P(X \\le 12)$ with $X \\sim \\mathrm{B}(65, 0.3)$", "A1: 0.0253 (awrt)", "M1: $0.0253 > 0.025$, so do not reject $H_0$", "A1: there is insufficient evidence that the proportion who support the plan has changed"]],
+        [2, "Find the greatest number of supporters in the sample that would have been evidence of a change in this direction, giving the probability that you use.", ["M1: $P(X \\le 11) = 0.0121$ (awrt)", "A1: 11"]]
+      ], arch: "m.binomial-test" }],
+      [3, 9, "The length of a nail made by a machine is modelled by $\\mathrm{N}(20, 1.56^2)$, in mm. Nails shorter than 18 mm are rejected.", [], { parts: [
+        [1, "Show that the probability that a nail is rejected is approximately 0.1.", ["B1: $P(L < 18) = 0.0999$, which is approximately 0.1"]],
+        [5, "After a repair, 11 nails in a random sample of 60 are rejected. Using $p = 0.1$ for the old machine, test, at the 5% level, whether the proportion rejected has increased.", ["B1: $H_0: p = 0.1$, $H_1: p > 0.1$", "M1: $P(X \\ge 11)$ with $X \\sim \\mathrm{B}(60, 0.1)$", "A1: 0.0342 (awrt)", "M1: $0.0342 < 0.05$, so reject $H_0$", "A1: there is evidence that the proportion of nails rejected has increased"]],
+        [3, "Give two different ways in which the distribution of the lengths could have changed to cause this, and say what to measure to find out which has happened.", ["B1: the mean length could have decreased", "B1: the standard deviation could have increased", "B1: find the mean and the standard deviation of the lengths of a sample of nails"]]
+      ], arch: "m.binomial-test" }],
+      [3, 8, "A company says that 45% of people prefer its tea. In a random sample of 28 people, 18 prefer it. The company then says, \"We have shown that more than 45% of people prefer our tea.\"", [], { parts: [
+        [3, "Find the $p$-value for a test of whether the proportion is more than 45%.", ["B1: $H_0: p = 0.45$, $H_1: p > 0.45$", "M1: $1 - P(X \\le 17)$ with $X \\sim \\mathrm{B}(28, 0.45)$", "A1: 0.0315 (awrt)"]],
+        [2, "State the conclusion at the 5% level and at the 2.5% level.", ["B1: significant at 5%: evidence that the proportion is more than 45%", "B1: not significant at 2.5%, as $0.0315 > 0.025$"]],
+        [3, "Comment on the company's statement, and on its choice of significance level, if the level was chosen after the sample had been taken.", ["B1: \"shown\" is too strong: the test gives evidence only", "B1: the evidence is not strong, as it depends on the level used", "B1: the level should be fixed before the data are seen, or it can be chosen to give the result that is wanted"]]
+      ], arch: "m.significance" }]
+    ]
+  };
+
 })();
