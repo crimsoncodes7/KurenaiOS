@@ -123,7 +123,7 @@
       ] },
       { t: "How big is big enough?", blocks: [
         { p: "In this unit the page is 1080 wide and 1528 high. That is the shape of A3 and A4 paper, and very nearly the shape of a small Japanese paperback, which is A6." },
-        { p: "The test is a copy 108 wide: a tenth of the page, about as big as a cover in a list on a phone. On that copy every size is a tenth too." },
+        { p: "The test is a copy 108 wide: a tenth of the page, roughly what a cover gets in a list on a phone. On that copy every size is a tenth too." },
         { ex: { label: "The same title, on the page and on the copy", text: "Size 60 on the page is 6 on the copy: a grey line\nSize 100 is 10: you can read it if you try\nSize 160 is 16: easy, the size of ordinary text on a web page\nSize 240 is 24: it leads", note: "So this unit's rule is 160 or more on the full page. That is about a seventh of the page's width." } },
         { p: "It will feel far too big while you work, because you are sitting right in front of it. Trust the copy, not the feeling." },
         { callout: { t: "Smaller pages", body: "The rule shrinks with the page. On a cover 540 wide it is 80. On a thumbnail 270 wide it is 40." } }
@@ -132,7 +132,8 @@
         { p: "A title is as big as its LONGEST line lets it be. Here is one title on a page 1080 wide, with margins of 60, so there are 960 to fill." },
         { ex: { label: "A Short History of Puddles", text: "All on one line: the biggest size that fits is 75\n\nA Short History\nof Puddles\nThe biggest size is 130\n\nA Short\nHistory\nof Puddles\nThe biggest size is 187", note: "Measured in Arial Bold. The same words, two and a half times bigger, just by pressing Enter twice. Only the last one passes 160." } },
         { p: "Nothing was cut and nothing was squeezed. A page is taller than it is wide, so let the title use the height." },
-        { p: "Bring the lines close together. The 1.5 leading from Design 2 is for paragraphs. A big title wants about 1.0 to 1.1, so that it reads as one block. Then check that no tail, as in g or y, hits a letter below." },
+        { p: "Bring the lines close together. The 1.5 leading from Design 2 is for paragraphs. A big title wants about 1.0 to 1.1, so that it reads as one block." },
+        { p: "Then check that no tail, as in g or y, hits a letter below." },
         { callout: { t: "Never stretch it", body: "Pulling a title wider makes its letters look wrong. Change the breaks or change the typeface." } }
       ] },
       { t: "Break it where you'd breathe", blocks: [
@@ -143,7 +144,8 @@
         { callout: { t: "A trick for small words", body: "\"The\", \"of\" and \"and\" can be set at half the size and tucked beside a big word. Do it once in a title. Twice looks like a puzzle." } }
       ] },
       { t: "Give it a calm place", blocks: [
-        { p: "Design 4 said that no single colour is safe all over a photo. So don't look for a magic colour. Look for a calm PLACE: a part of the picture that is one even tone, and big enough for the whole title." },
+        { p: "Design 4 said that no single colour is safe all over a photo. So don't look for a magic colour. Look for a calm place." },
+        { p: "A calm place is a part of the picture that is one even tone, and big enough for the whole title:" },
         { list: ["A clear sky, a wall, water, a floor, a shadow, somebody's plain coat.", "Not leaves, crowds, windows or a pattern.", "Not half on and half off something. Either the title is clearly beside a shape, or clearly on it."] },
         { p: "If you are making the picture yourself, build the place in. Move the horizon down and you have more sky." },
         { ex: { label: "The words sit in the empty part", text: "█████████▁  title, on plain sky\n██████▁▁▁▁  title, second line\n▁▁▁▁▁▁▁▁▁▁  sky\n▁▁▁▁▁▁▁██▁  a small house\n██████████  a hill", note: "The house is on the right, so the title's second line is short and stops well before it. Neither has to move for the other." } },
@@ -165,7 +167,8 @@
       ] },
       { t: "Material for the studies", blocks: [
         { p: "All three studies use one page: 1800 wide and 1080 high, white. It holds three covers, each 540 wide and 764 high, all at top 45, with their left sides at 45, 630 and 1215." },
-        { p: "When the covers are done, group each one and put a copy of it, 108 wide and 153 high, right below it at top 849. Everything on a cover, words too, has to shrink together: use your app's way of scaling a whole group. All the numbers below are measured from a cover's own top left corner." },
+        { p: "When the covers are done, group each one and put a copy of it, 108 wide and 153 high, right below it at top 849. Everything has to shrink together, words too: use your app's way of scaling a whole group." },
+        { p: "All the numbers below are measured from a cover's own top left corner." },
         { ex: { label: "D6.2·a · Three sizes", text: "Each cover: background #1F3A56. Four yellow squares, #F2C84B, 70 by 70, for the lit windows: at 330 and 430 across, 520 and 620 down.\nThe title, on two lines, white, in one plain bold typeface, 30 across and 40 down:\nThe Snow\nOffice\nThe author, Hana Lindqvist: size 20, white, 30 across and 704 down\n\nCover 1: title size 40\nCover 2: title size 70\nCover 3: title size 100\nPut the lines as far apart as the type is big: leading 1.0.\n\nUnder the small copies, write which is the smallest title you can still read, and which one leads.", note: "On the copies the titles are 8, 14 and 20. At 100, \"The Snow\" is 472 wide in Arial Bold. If it is wider than 480 in your typeface, use the biggest size that fits." } },
         { ex: { label: "D6.2·b · Three breaks", text: "Each cover: background #F4E9CD, and one title in #1F1F1F, in a plain bold typeface, 30 across and 40 down, leading 1.0:\nThe Fox Who Borrowed Tuesday\n\nBreak it in three different ways. Every line has to fit in 480. The biggest size, in Arial Bold, if the longest line is:\nThe Fox Who Borrowed: 42\nBorrowed Tuesday: 53\nWho Borrowed: 67\nThe Fox Who: 76\nBorrowed: 102\n\nMake each title as big as its longest line allows. Star the one that works best on the small copy and still sounds right.", note: "You choose only the breaks. The size follows from them, and all the words in one title are the same size." } },
         { ex: { label: "D6.2·c · A calm place", text: "The same picture on each cover:\n1. The sky: the whole cover, #1B2A41\n2. The moon: a circle 200 wide, #F4E9CD, 290 across and 50 down\n3. The snow: a rectangle 540 wide and 184 high, #DCE6EE, 580 down\n4. The office: a rectangle 140 wide and 120 high, #5B7A94, 60 across and 460 down\n5. Its lit window: a square 40 wide, #F2C84B, 110 across and 500 down\n\nThe title, on two lines, plain and bold, size 80, leading 1.0, so it is 160 high:\nThe Snow\nOffice\n\nIt is white on the sky and #1F1F1F on the snow:\n#FFFFFF on #1B2A41 is 14.44 : 1\n#1F1F1F on #DCE6EE is 13.03 : 1\n#FFFFFF on #F4E9CD is 1.21 : 1\n#FFFFFF on #5B7A94 is 4.51 : 1\n\nTry the title in three different places. On purpose, let it cross the moon on one of them. Star the best.", note: "The picture, the words and the size stay the same. Try left, right, high and low before you settle." } }
@@ -230,7 +233,8 @@
         { callout: { t: "Don't fill the gap between", body: "A line at 90 belongs to nobody: too small for far, too loud for near." } }
       ] },
       { t: "The parts of a front cover", blocks: [
-        { p: "A book has three distances too: a tiny picture in a list, the book in your hand, and your nose right up to it. But its parts are different. A light novel, a short illustrated novel first made popular in Japan, often has all of these:" },
+        { p: "A book has three distances too: a tiny picture in a list, the book in your hand, and your nose right up to it. But its parts are different." },
+        { p: "A light novel is a short illustrated novel, a kind first made popular in Japan. Its cover often has all of these:" },
         { list: ["The title.", "The series line: which set of books it belongs to.", "The volume number.", "The writer, and the artist.", "The publisher's name or logo, very small."] },
         { ex: { label: "The Snow Office, sorted by how loud each part is", text: "1. The Snow Office\n2. The number 1\n3. Hana Lindqvist, and pictures by Sol Perera\n4. A Weather Bureau story\n5. Small Lamp", note: "Title, number, people, series, publisher. The number is loud because somebody with volumes 1 to 6 at home needs to find 7." } },
         { p: "If a writer is famous, publishers turn it round and make the name the biggest thing. Yours isn't famous yet, so let the title lead." },
@@ -239,7 +243,7 @@
       { t: "Keep the small parts in order", blocks: [
         { p: "Four or five small parts can spread over a cover like crumbs. Three habits stop that." },
         { steps: ["Group them. The series line and the number go with the title. The writer and the artist go together. The publisher goes alone.", "Give each group one place, on an edge you already use.", "Give them all one typeface, and two sizes at most."] },
-        { ex: { label: "Scattered", text: "█████▁▁▁▁▁  series line\n▁▁████████  title\n████▁▁▁▁▁▁  writer\n▁▁▁▁▁▁▁██▁  number\n▁▁▁██▁▁▁▁▁  publisher\n▁▁▁▁▁▁████  artist", note: "Six parts in six places. Nobody can tell what goes with what." } },
+        { ex: { label: "Scattered", text: "█████▁▁▁▁▁  series line\n▁▁████████  title\n▁████▁▁▁▁▁  writer\n▁▁▁▁▁▁▁██▁  number\n▁▁▁██▁▁▁▁▁  publisher\n▁▁▁▁▁▁████  artist", note: "Six parts, six left edges. Nobody can tell what goes with what." } },
         { ex: { label: "In three groups, on one left edge", text: "█████▁▁▁▁▁  series line\n█████████▁  title\n██▁▁▁▁▁▁▁▁  number\n▁▁▁▁▁▁▁▁▁▁\n▁▁▁▁▁▁▁▁▁▁  the picture fills all this\n▁▁▁▁▁▁▁▁▁▁\n█████▁▁▁▁▁  writer\n████▁▁▁▁▁▁  artist\n▁▁▁▁▁▁▁▁██  publisher", note: "Three groups and one left edge. The publisher is alone in the corner, where people expect it." } },
         { callout: { t: "It is a promise to volume two", body: "Next time the picture, the number and perhaps the colours change. The places don't. That is what makes a row of books look like a set." } }
       ] },
@@ -248,7 +252,7 @@
         { p: "Its width comes from the paper. One big print service works it out as 0.0635 mm for every page on cream paper:" },
         { ex: { label: "A book of 200 pages", text: "200 × 0.0635 = 12.7 mm\nOn our page 105 mm is 1080, so 12.7 mm is about 130.", note: "A strip 130 wide and 1528 high. The same service wants 1.6 mm clear on each side of the words, which is about 16. That leaves 98. It prints no words at all on the spine of a book shorter than 79 pages." } },
         { list: ["Put the title first, as big as the width lets you.", "Then the number, then the writer. The publisher goes at the foot.", "Everything sits on one centre line.", "No more than a word or two of anything else."] },
-        { p: "The words run from top to bottom. That is what the international standard for spines (ISO 6357) asks for when the words run along the book, because then you can read them when it lies on a table with its front cover up." },
+        { p: "Words that run along a spine go from top to bottom. An international standard (ISO 6357) says so. Then you can read them when the book lies on a table with its front cover up." },
         { callout: { t: "Design it lying down", body: "Draw the spine as a long flat strip and type normally, from left to right. When it is finished, turn the whole strip a quarter turn clockwise. The left end becomes the top." } }
       ] },
       { t: "Learn from a cover you own", blocks: [
