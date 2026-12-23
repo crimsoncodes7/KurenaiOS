@@ -38,6 +38,7 @@ function check(app, pid, refs) {
     l.practice.forEach((p) => {
       const ch = P.chips({ marks: p.marks, ms: p.ms });
       if (!p.ms.length || ch.reduce((s, c) => s + c.value, 0) !== p.marks || ch.some((c) => /^\d+$/.test(c.label))) bad.push(l.ref + " practice " + (p.i + 1) + ": its scheme does not add up to " + p.marks);
+      (p.parts || []).forEach((x) => { const pc = P.chips({ marks: x.marks, ms: x.ms }); if (!x.q || pc.reduce((s, c) => s + c.value, 0) !== x.marks) bad.push(l.ref + " practice " + (p.i + 1) + " " + x.label + ": its scheme does not add up to " + x.marks); });
       if (p.arch && !d.byArch[p.arch]) bad.push(l.ref + " practice " + (p.i + 1) + ": no shape " + p.arch);
     });
   });

@@ -345,6 +345,12 @@
     return u.card([u.chead("Sandbox", lab.title || lab.id), host, el("span", { class: "k-ex-grow" }),
       el("div", { class: "k-ex-actions" }, [u.btn("Open in Labs", "quiet sm", function () { KOS.sims.open(lab.id); })])], "k-ex-fill", "exams.deep-lab");
   }
+  /* a question in parts: its stem, then each part with its own marks */
+  function partsList(p) {
+    return el("div", {}, [p.stem ? html("div", "k-prose", rich(p.stem)) : null].concat(p.parts.map(function (x) {
+      return html("div", "k-ex-pq-part", "<b>" + x.label + "</b> " + inline(x.q) + ' <span class="k-mono k-ex-muted">(' + x.marks + ")</span>");
+    })).filter(Boolean));
+  }
   function practiceCard(a, pid, x) {
     var u = U(), showMs = false, list = el("ol", { class: "k-ex-pset", "data-ui": "exams.deep-practice" });
     var mine = x.practice.filter(function (p) { return !p.arch || p.arch === x.a.id; }), rest = x.practice.filter(function (p) { return p.arch && p.arch !== x.a.id; });
@@ -353,7 +359,7 @@
       list.textContent = "";
       all.forEach(function (p, i) {
         list.appendChild(el("li", { class: "k-ex-pq-row" }, [el("span", { class: "k-mono", text: String(i + 1) }),
-          el("div", {}, [p.ctx ? html("div", "k-prose", rich(p.ctx)) : null, p.code ? code(p.code) : null, html("div", "", inline(p.q)),
+          el("div", {}, [p.ctx ? html("div", "k-prose", rich(p.ctx)) : null, p.code ? code(p.code) : null, p.parts ? partsList(p) : html("div", "", inline(p.q)),
             p.fig && KOS.figures ? html("div", "k-prose", KOS.figures.renderAll(p.fig)) : null,
             showMs ? html("div", "k-ex-ms", p.ms.map(inline).join("<br>") + (p.msFig && KOS.figures ? KOS.figures.renderAll(p.msFig) : "")) : null].filter(Boolean)),
           el("span", { class: "k-ex-pq-meta" }, [diff(p.d), el("span", { class: "k-mono k-ex-muted", text: "(" + p.marks + ")" })])]));

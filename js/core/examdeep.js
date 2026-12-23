@@ -48,6 +48,13 @@
   }
   function tokens(t) { return String(t || "").match(TOKEN) || []; }
 
+  /* a practice question in parts (Edexcel's form): r[2] is its stem and
+     `parts` its [marks, question, scheme, {msFig}] rows. Every surface that
+     reads one string gets the parts joined; a paper gets them as parts. */
+  function partsOf(list) { return list.map(function (p, j) { return { label: "(" + "abcdefghij".charAt(j) + ")", marks: p[0], q: p[1], ms: p[2] || [], msFig: (p[3] || {}).msFig }; }); }
+  function joinedQ(stem, ps) { return (stem ? [stem] : []).concat(ps.map(function (p) { return p.label + " " + p.q; })).join(" "); }
+  function joinedMs(ps) { return ps.reduce(function (o, p) { return o.concat(p.ms.map(function (t) { return p.label + " " + t; })); }, []); }
+
   var CACHE = {};
   function catalogue() {
     var by = {};
@@ -82,8 +89,8 @@
       var leaf = { ref: ref, key: key, title: n ? n.title : ref, unit: n ? n.unit : ref.split(".").slice(0, 2).join("."), unitTitle: n ? n.unitTitle : null,
         archetypes: (L.archetypes || []).map(function (x) { return norm(x, ref); }),
         practice: (L.practice || []).map(function (r, i) {
-          var o = r[4] || {};
-          return { id: pid + ":" + ref + ":" + i, i: i, d: r[0], marks: r[1], q: r[2], ms: r[3] || [], code: o.code || null, ctx: o.ctx || null, fig: o.fig, msFig: o.msFig, arch: o.arch || null, key: key, ref: ref };
+          var o = r[4] || {}, ps = o.parts ? partsOf(o.parts) : null;
+          return { id: pid + ":" + ref + ":" + i, i: i, d: r[0], marks: r[1], q: ps ? joinedQ(r[2], ps) : r[2], ms: ps ? joinedMs(ps) : r[3] || [], stem: ps ? r[2] : null, parts: ps, code: o.code || null, ctx: o.ctx || null, fig: o.fig, msFig: o.msFig, arch: o.arch || null, key: key, ref: ref };
         }) };
       d.leaves.push(leaf);
       d.byLeaf[ref] = leaf;
@@ -112,7 +119,9 @@
     var own = C().indexPaperOf(a), list = [];
     if (own && DP()[own]) list.push(own);
     if (own && DP()[own] && !data(own).partial) return list;
-    Object.keys(DP()).filter(function (p) { return p !== own; })
+    /* Edexcel's Papers 1 and 2 hold the same Pure leaves (one object, two
+       papers): a scope over them reads the first, never both */
+    Object.keys(DP()).filter(function (p, i, all) { return p !== own && !all.slice(0, i).some(function (q) { return DP()[q].leaves === DP()[p].leaves; }); })
       .map(function (p) { return [p, overlap(a, p)]; }).filter(function (x) { return x[1] > 0; })
       .sort(function (x, y) { return y[1] - x[1]; }).forEach(function (x) { list.push(x[0]); });
     return list;
@@ -237,8 +246,8 @@
   /* ---------------- the bank: original questions as paper items ---------------- */
   function itemOf(d, p, leaf) {
     var arch = p.arch && d.byArch[p.arch] ? d.byArch[p.arch] : leaf && leaf.archetypes[0];
-    return { id: p.id, key: p.key || (leaf ? leaf.key : null), ref: p.ref || (leaf ? leaf.ref : ""), title: leaf ? leaf.title : "Extended answer", ctx: p.ctx, code: p.code, fig: p.fig,
-      parts: [{ q: p.q, marks: p.marks, ms: p.ms, code: p.code, msFig: p.msFig }], marks: p.marks, d: p.d, arch: arch ? arch.id : null,
+    return { id: p.id, key: p.key || (leaf ? leaf.key : null), ref: p.ref || (leaf ? leaf.ref : ""), title: leaf ? leaf.title : "Extended answer", ctx: p.parts ? [p.ctx, p.stem].filter(Boolean).join("\n\n") || null : p.ctx, code: p.code, fig: p.fig,
+      parts: p.parts ? p.parts.map(function (x) { return { q: x.q, marks: x.marks, ms: x.ms, msFig: x.msFig }; }) : [{ q: p.q, marks: p.marks, ms: p.ms, code: p.code, msFig: p.msFig }], marks: p.marks, d: p.d, arch: arch ? arch.id : null,
       src: null, origin: "KurenaiOS · " + (arch ? arch.title : "original") };
   }
   function bank(pid, keys) {
