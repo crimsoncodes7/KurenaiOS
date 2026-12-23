@@ -1084,7 +1084,7 @@
       rules: ["Learn the proof: write $S_n$, write $rS_n$ underneath, subtract, factorise, divide by $1 - r$.",
         "$S_\\infty = \\dfrac{a}{1 - r}$ exists only when $|r| < 1$. Write that check, with the modulus, each time you use it.",
         "To compare two sums, divide. The $a$ and the $1 - r$ cancel and leave an equation in $r$.",
-        "$S_\\infty$ and one term give a quadratic in $r$. Both roots may be good: test each one.",
+        "$S_\\infty$ and the second term give a quadratic in $r$. Both roots may be good: test each one.",
         "With trig terms, find the ratio or use $(\\text{middle})^2 = \\text{first} \\times \\text{third}$, then an identity."],
       traps: [{ text: "Writing $r < 1$ for the condition. $r = -3$ fits that, and the series does not converge." },
         { text: "Leaving out the last line of the proof, or not saying that $r \\neq 1$." },
