@@ -834,4 +834,118 @@
     ]
   };
 
+  /* ================= 7.2 Differentiating x^n, e^(kx), a^(kx), trig and ln x ================= */
+  L["7.2"] = {
+    archetypes: [{
+      id: "m.differentiate", title: "Rewrite the function, then differentiate each term", match: "first and second derivative|derivative in form",
+      rules: ["There is no rule yet for a bracket or a fraction as it stands: expand it, or split it into separate powers of $x$.",
+        "Roots and reciprocals become powers: $\\sqrt{x} = x^{\\frac12}$, $\\dfrac{4}{x^2} = 4x^{-2}$.",
+        "Multiply by the power, then take 1 from the power. Taking 1 from a negative power makes it more negative.",
+        "$\\sin kx \\to k\\cos kx$, $\\cos kx \\to -k\\sin kx$, $\\tan kx \\to k\\sec^2 kx$, all in radians.",
+        "$\\ln kx \\to \\dfrac1x$ for any $k$, and $a^{kx} \\to ka^{kx}\\ln a$."],
+      traps: [{ text: "Differentiating top and bottom of a fraction separately. $\\frac{x^2 - 6x + 8}{\\sqrt{x}}$ has to be divided out first (or use the quotient rule)." },
+        { text: "Treating $5^{2x}$ like a power of $x$. The $x$ is in the power, so the answer contains $\\ln 5$." },
+        { text: "Giving $\\frac{\\mathrm{d}}{\\mathrm{d}x}(\\ln 7x) = \\frac{1}{7x}$. Since $\\ln 7x = \\ln 7 + \\ln x$, it is $\\frac1x$." }],
+      variations: [
+        { v: "A", t: "Expand a bracket over $x$", m: 4,
+          q: "Given that $y = \\dfrac{\\left(3x^2 - 4\\right)^2}{x}$, $x \\neq 0$, find $\\dfrac{\\mathrm{d}y}{\\mathrm{d}x}$ in its simplest form.",
+          steps: [["$\\left(3x^2 - 4\\right)^2 = 9x^4 - 24x^2 + 16$", "M1", "Three terms, not two"],
+            ["$y = 9x^3 - 24x + 16x^{-1}$", "A1", "Divide each term by $x$"],
+            ["$\\dfrac{\\mathrm{d}y}{\\mathrm{d}x} = 27x^2 - 24 - 16x^{-2}$", "M1", "At least one power reduced by 1"],
+            ["$= 27x^2 - 24 - \\dfrac{16}{x^2}$", "A1", "$16 \\times (-1) = -16$"]] },
+        { v: "B", t: "Split a fraction with a root, and reach a given form", m: 5,
+          q: "Given that $y = \\dfrac{x^2 - 6x + 8}{\\sqrt{x}}$, $x > 0$, show that $\\dfrac{\\mathrm{d}y}{\\mathrm{d}x} = \\dfrac{ax^2 + bx + c}{2x\\sqrt{x}}$, where $a$, $b$ and $c$ are integers to be found.",
+          steps: [["$y = x^{\\frac32} - 6x^{\\frac12} + 8x^{-\\frac12}$", "M1 A1", "Subtract $\\frac12$ from each power"],
+            ["$\\dfrac{\\mathrm{d}y}{\\mathrm{d}x} = \\frac32 x^{\\frac12} - 3x^{-\\frac12} - 4x^{-\\frac32}$", "M1", "$8 \\times \\left(-\\frac12\\right) = -4$ and $-\\frac12 - 1 = -\\frac32$"],
+            ["$= \\dfrac{3x^2 - 6x - 8}{2x^{\\frac32}}$", "M1", "Common denominator $2x^{\\frac32}$: multiply each term by it to find the top"],
+            ["$x^{\\frac32} = x\\sqrt{x}$, so $a = 3$, $b = -6$, $c = -8$", "A1", ""]] },
+        { v: "C", t: "A mixture of standard functions", m: 4,
+          q: "Given that $y = 5\\mathrm{e}^{-2x} + 3\\cos 4x - \\tan\\left(\\dfrac{x}{2}\\right) + \\ln 7x$, $0 < x < \\pi$, find $\\dfrac{\\mathrm{d}y}{\\mathrm{d}x}$.",
+          steps: [["$5\\mathrm{e}^{-2x} \\to -10\\mathrm{e}^{-2x}$", "B1", ""],
+            ["$3\\cos 4x \\to -12\\sin 4x$", "B1", "Cos differentiates to minus sin"],
+            ["$-\\tan\\left(\\dfrac{x}{2}\\right) \\to -\\frac12\\sec^2\\left(\\dfrac{x}{2}\\right)$", "B1", "The angle does not change"],
+            ["$\\ln 7x \\to \\dfrac1x$", "B1", "$\\ln 7$ is a constant"]] },
+        { v: "D", t: "$a^t$ in a model: a rate", m: 4,
+          q: "The value, £$V$, of a van $t$ years after it was bought is modelled by $V = 24\\,000 \\times 0.85^t$. Find the rate at which the value is decreasing 3 years after it was bought, giving your answer to 3 significant figures.",
+          steps: [["$\\dfrac{\\mathrm{d}V}{\\mathrm{d}t} = 24\\,000 \\times 0.85^t\\ln 0.85$", "M1 A1", "$a^t \\to a^t\\ln a$"],
+            ["$t = 3$: $24\\,000 \\times 0.85^3 \\times \\ln 0.85$", "M1", "$\\ln 0.85$ is negative"],
+            ["$= -2395$: the value is decreasing at £2400 a year", "A1", "awrt 2400, with units, and stated as a decrease"]],
+          trap: "$24\\,000 \\times 3 \\times 0.85^2$ treats $t$ as if it were the base." }
+      ]
+    }, {
+      id: "m.gradient-conditions", title: "Use the gradient: solve for $x$, or for unknown constants", match: "f'\\(x\\)=.*(k|a)\\b",
+      rules: ["Differentiate with the letters still in. Substitute afterwards.",
+        "\"Gradient 6 at $x = \\ldots$\" is an equation in $\\frac{\\mathrm{d}y}{\\mathrm{d}x}$; \"passes through\" is an equation in $y$. Two unknowns need two equations.",
+        "Clear fractions by multiplying by a power of $x$, then solve the polynomial.",
+        "Check every solution against the domain: a curve with $\\ln x$ in it needs $x > 0$.",
+        "Trig: solve in radians and give every solution in the interval."],
+      traps: [{ text: "Substituting the point into $\\frac{\\mathrm{d}y}{\\mathrm{d}x}$ when the information was about $y$." },
+        { text: "Keeping $x = -1$ for a curve that contains $\\ln x$." }],
+      variations: [
+        { v: "A", t: "Where the gradient takes a given value", m: 5,
+          q: "The curve $C$ has equation $y = x^2 - 8\\ln x$, $x > 0$. Find the $x$-coordinate of the point on $C$ at which the gradient is 6",
+          steps: [["$\\dfrac{\\mathrm{d}y}{\\mathrm{d}x} = 2x - \\dfrac8x$", "M1 A1", ""],
+            ["$2x - \\dfrac8x = 6 \\Rightarrow x^2 - 3x - 4 = 0$", "M1", "Multiply by $x$, then divide by 2"],
+            ["$(x - 4)(x + 1) = 0$", "M1", ""],
+            ["$x = 4$ only, because $x > 0$", "A1", "Reason for rejecting $-1$"]] },
+        { v: "B", t: "Two unknown constants", m: 5,
+          q: "The curve with equation $y = ax^2 + \\dfrac{b}{x}$, where $a$ and $b$ are constants, passes through the point $(2, 14)$. The gradient of the curve at this point is 11. Find the value of $a$ and the value of $b$.",
+          steps: [["$14 = 4a + \\dfrac{b}{2}$", "B1", "The point is on the curve"],
+            ["$\\dfrac{\\mathrm{d}y}{\\mathrm{d}x} = 2ax - \\dfrac{b}{x^2}$", "M1", "$bx^{-1} \\to -bx^{-2}$"],
+            ["$11 = 4a - \\dfrac{b}{4}$", "A1", "The gradient condition"],
+            ["Subtract: $3 = \\dfrac{3b}{4}$", "M1", "$4a$ is in both"],
+            ["$b = 4$, $a = 3$", "A1", "Check: $4 \\times 3 - 1 = 11$"]] },
+        { v: "C", t: "A trig curve: every solution in the interval", m: 5,
+          q: "The curve $C$ has equation $y = x + 2\\cos x$, $0 \\leq x \\leq 2\\pi$. Find the exact coordinates of the two points on $C$ at which the gradient is zero.",
+          steps: [["$\\dfrac{\\mathrm{d}y}{\\mathrm{d}x} = 1 - 2\\sin x$", "M1", ""],
+            ["$\\sin x = \\frac12$", "A1", ""],
+            ["$x = \\dfrac{\\pi}{6}$ or $x = \\dfrac{5\\pi}{6}$", "M1", "$\\pi - \\frac{\\pi}{6}$ gives the second"],
+            ["$\\left(\\dfrac{\\pi}{6},\\ \\dfrac{\\pi}{6} + \\sqrt3\\right)$", "A1", "$2\\cos\\frac{\\pi}{6} = \\sqrt3$"],
+            ["$\\left(\\dfrac{5\\pi}{6},\\ \\dfrac{5\\pi}{6} - \\sqrt3\\right)$", "A1", "Cos is negative in the second quadrant"]] }
+      ]
+    }, {
+      id: "m.tangents",
+      rules: ["You need a point and a gradient. Find $y$ from the curve and $m$ from the derivative, both at the same $x$.",
+        "Tangent: $y - y_1 = m(x - x_1)$. Normal: gradient $-\\dfrac1m$ through the same point.",
+        "Parallel lines have equal gradients: set $\\frac{\\mathrm{d}y}{\\mathrm{d}x}$ equal to the gradient of the line.",
+        "Finish in the form asked for: \"integers\" means clear the fractions, \"exact\" means keep $\\pi$, $\\ln$ and roots."],
+      traps: [{ text: "Using the derivative as the gradient of the line without putting in the $x$ value. $m$ must be a number." },
+        { text: "Finding the tangent when the normal was asked for." }],
+      variations: [
+        { v: "A", t: "The tangent to a trig curve", m: 5,
+          q: "The curve $C$ has equation $y = \\tan 2x$, $-\\dfrac{\\pi}{4} < x < \\dfrac{\\pi}{4}$. Find the exact equation of the tangent to $C$ at the point where $x = \\dfrac{\\pi}{8}$, giving your answer in the form $y = mx + c$.",
+          steps: [["$x = \\dfrac{\\pi}{8}$: $y = \\tan\\dfrac{\\pi}{4} = 1$", "B1", "Radians"],
+            ["$\\dfrac{\\mathrm{d}y}{\\mathrm{d}x} = 2\\sec^2 2x$", "M1", ""],
+            ["$2\\sec^2\\dfrac{\\pi}{4} = 2 \\times 2 = 4$", "A1", "$\\cos\\frac{\\pi}{4} = \\frac{1}{\\sqrt2}$, so $\\sec^2\\frac{\\pi}{4} = 2$"],
+            ["$y - 1 = 4\\left(x - \\dfrac{\\pi}{8}\\right)$", "M1", ""],
+            ["$y = 4x + 1 - \\dfrac{\\pi}{2}$", "A1", ""]] },
+        { v: "B", t: "A normal, and a property to show", m: 5,
+          q: "The curve $C$ has equation $y = x^2 - 3\\ln x$, $x > 0$. The point $P$ on $C$ has $x$-coordinate 1. Show that the normal to $C$ at $P$ passes through the origin.",
+          steps: [["At $P$, $y = 1 - 3\\ln 1 = 1$", "B1", "$\\ln 1 = 0$"],
+            ["$\\dfrac{\\mathrm{d}y}{\\mathrm{d}x} = 2x - \\dfrac3x$", "M1", ""],
+            ["At $P$ the gradient is $2 - 3 = -1$, so the normal has gradient 1", "M1", "Negative reciprocal"],
+            ["$y - 1 = 1(x - 1) \\Rightarrow y = x$", "A1", ""],
+            ["$x = 0$ gives $y = 0$, so the normal passes through the origin.", "A1*", "Say it: the question asked you to show it"]] },
+        { v: "C", t: "Tangents parallel to a given line", m: 7,
+          q: "The curve $C$ has equation $y = x^3 - 6x^2 + 5x + 2$. Find the equations of the two tangents to $C$ that are parallel to the line with equation $4x + y = 7$",
+          steps: [["The line is $y = 7 - 4x$, with gradient $-4$", "B1", "Make $y$ the subject"],
+            ["$\\dfrac{\\mathrm{d}y}{\\mathrm{d}x} = 3x^2 - 12x + 5$", "M1", ""],
+            ["$3x^2 - 12x + 5 = -4 \\Rightarrow x^2 - 4x + 3 = 0$", "M1", "Equal gradients"],
+            ["$x = 1$ or $x = 3$", "A1", ""],
+            ["$y = 2$ at $x = 1$ and $y = -10$ at $x = 3$", "M1", "From the curve, not from the line"],
+            ["$y - 2 = -4(x - 1) \\Rightarrow y = -4x + 6$", "A1", ""],
+            ["$y + 10 = -4(x - 3) \\Rightarrow y = -4x + 2$", "A1", ""]] }
+      ]
+    }],
+    practice: [
+      [1, 3, "Given that $y = 4x^3 - \\dfrac{6}{x^2} + 5\\sqrt{x}$, $x > 0$, find $\\dfrac{\\mathrm{d}y}{\\mathrm{d}x}$.", ["M1: at least one power reduced by 1", "A1: two terms correct", "A1: $12x^2 + 12x^{-3} + \\frac52 x^{-\\frac12}$ oe"], { arch: "m.differentiate" }],
+      [1, 3, "Differentiate $2\\sin 5x - 3\\cos\\left(\\dfrac{x}{3}\\right) + \\tan 4x$ with respect to $x$.", ["B1: $10\\cos 5x$", "B1: $+\\sin\\left(\\dfrac{x}{3}\\right)$", "B1: $4\\sec^2 4x$"], { arch: "m.differentiate" }],
+      [2, 5, "Given that $y = \\dfrac{\\left(2\\sqrt{x} - 3\\right)^2}{x}$, $x > 0$, find the gradient of the curve at the point where $x = 9$, giving your answer as an exact fraction.", ["M1: expands the bracket: $4x - 12\\sqrt{x} + 9$", "A1: $y = 4 - 12x^{-\\frac12} + 9x^{-1}$", "M1: differentiates, at least one power reduced by 1", "A1: $6x^{-\\frac32} - 9x^{-2}$", "A1: $\\frac{6}{27} - \\frac{9}{81} = \\frac19$"], { arch: "m.differentiate" }],
+      [2, 8, "The curve $C$ has equation $y = \\dfrac{x^2}{2} - 6\\ln x$, $x > 0$. The point $P$ on $C$ has $x$-coordinate 2.", [], { parts: [[5, "Show that the normal to $C$ at $P$ has equation $y = x - 6\\ln 2$", ["B1: $y = 2 - 6\\ln 2$ at $P$", "M1: $\\dfrac{\\mathrm{d}y}{\\mathrm{d}x} = x - \\dfrac6x$", "A1: gradient at $P$ is $-1$", "M1: normal gradient 1 in $y - (2 - 6\\ln 2) = 1(x - 2)$", "A1*: $y = x - 6\\ln 2$"]], [3, "Find the $x$-coordinate of the point on $C$ at which the gradient is 5", ["M1: $x - \\dfrac6x = 5 \\Rightarrow x^2 - 5x - 6 = 0$", "M1: solves their quadratic", "A1: $x = 6$ only (rejects $-1$ because $x > 0$)"]]], arch: "m.tangents" }],
+      [2, 6, "The number, $N$, of insects in a colony after $t$ weeks is modelled by $N = 500 \\times 3^{\\frac12 t}$", [], { parts: [[3, "Find an expression for the rate at which the number of insects is increasing after $t$ weeks.", ["M1: uses $a^{kt} \\to ka^{kt}\\ln a$", "A1: $500 \\times \\frac12 \\times 3^{\\frac12 t}\\ln 3$", "A1: $250 \\times 3^{\\frac12 t}\\ln 3$ oe"]], [3, "Find the time at which the number of insects is increasing at a rate of 2000 per week, to 3 significant figures.", ["M1: $3^{\\frac12 t} = \\dfrac{8}{\\ln 3}$ $(= 7.28\\ldots)$", "M1: takes logs to find $t$", "A1: awrt 3.61 weeks"]]], arch: "m.differentiate" }],
+      [3, 6, "The curve with equation $y = p\\sin x + q\\cos 2x$, where $p$ and $q$ are constants, passes through the point $\\left(\\dfrac{\\pi}{6}, 3\\right)$. The gradient of the curve at this point is zero. Find the value of $p$ and the value of $q$.", ["M1: substitutes the point: $\\frac12 p + \\frac12 q = 3$", "M1: $\\dfrac{\\mathrm{d}y}{\\mathrm{d}x} = p\\cos x - 2q\\sin 2x$", "A1: $\\dfrac{\\sqrt3}{2}p - \\sqrt3 q = 0$", "M1: simplifies to $p = 2q$ and solves simultaneously", "A1: $q = 2$", "A1: $p = 4$"], { arch: "m.gradient-conditions" }],
+      [3, 8, "The curve $C$ has equation $y = x^2 + 3$. The point $P$ on $C$ has $x$-coordinate $a$.", [], { parts: [[3, "Show that the tangent to $C$ at $P$ has equation $y = 2ax - a^2 + 3$", ["B1: gradient $2a$ and point $\\left(a, a^2 + 3\\right)$", "M1: $y - \\left(a^2 + 3\\right) = 2a(x - a)$", "A1*: $y = 2ax - a^2 + 3$"]], [5, "Two tangents to $C$ pass through the point $(1, 0)$. Find the equation of each tangent.", ["M1: substitutes $(1, 0)$: $0 = 2a - a^2 + 3$", "M1: solves $a^2 - 2a - 3 = 0$", "A1: $a = 3$ and $a = -1$", "A1: $y = 6x - 6$", "A1: $y = -2x + 2$"]]], arch: "m.tangents" }]
+    ]
+  };
+
 })();
